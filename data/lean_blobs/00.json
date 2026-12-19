@@ -18236,6 +18236,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 3.12 is false beyond a mere 4k-6/4k-4 typo: its printed multiplicity n(k-2) for the extra eigenvalues (and the accompanying energy term 2(k-2)n) confuse the degree 2(k-1) of the line graph with the degree k of the product; the correct extra multiplicity is nk/2-n. The Lean counterexample with a single K2 factor also defeats the printed 4k-6 bound. Theorem 3.12 is a regular line-graph side result that does not feed the paper's main Theorem 3.1, so the main theorem survives.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2010.10.026",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: r=1, Sigma_1 = (+K_2), k_1=k=1, n=2.\nSpectrum of K_2 (signed +): [Fraction(-1, 1), Fraction(1, 1)]\nLine graph has one vertex; actual adjacency spectrum: [Fraction(0, 1)]\nActual line-graph Laplacian spectrum: [Fraction(0, 1)]\nActual line-graph energy = 0\nActual line-graph Laplacian energy = 0\n\nPrinted base line-graph adjacency eigenvalues: [Fraction(0, 1), Fraction(2, 1)]\nPrinted additional eigenvalue multiplicity n(k-2): -2\nThe line graph is 2(k-1)=0-regular: True\nb(Sigma)=b(-Sigma)=1 (here 1)\nCounts in printed base list: count(2)=1, count(0)=1\nPrinted Laplacian base eigenvalues: [Fraction(-2, 1), Fraction(0, 1)]\nPrinted Laplacian remainder condition 2k-4 < z <= 4k-6 holds: False (both bounds equal -2)\n\nPrinted energy formula value: -2\nActual energy / Laplacian energy: 0 / 0\n\nFAILURE: additional eigenvalue multiplicity n(k-2) exceeds the supplied 2's\nFAILURE: Laplacian remainder bound 2k-4 < z <= 4k-6 fails\nFAILURE: printed energy formula gives -2, actual is 0\nFAILURE: printed Laplacian-energy formula gives -2, actual is 0\nThe printed statement therefore fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import isqrt\nfrom collections import Counter\n\ndef mat_degree(A):\n    \"\"\"Signed-graph degree: sum of absolute values in each row.\"\"\"\n    return [sum(abs(x) for x in row) for row in A]\n\ndef mat_laplacian(A):\n    deg = mat_degree(A)\n    n = len(A)\n    return [\n        [\n            (Fraction(deg[i]) if i == j else Fraction(0)) - Fraction(A[i][j])\n            for j in range(n)\n        ]\n        for i in range(n)\n    ]\n\ndef exact_spectrum_small(A):\n    \"\"\"Exact spectra for the 1x1 and 2x2 matrices occurring here.\"\"\"\n    n = len(A)\n    if n == 1:\n        return [Fraction(A[0][0])]\n    if n == 2:\n        a, b = Fraction(A[0][0]), Fraction(A[0][1])\n        c, d = Fraction(A[1][0]), Fraction(A[1][1])\n        tr = a + d\n        det = a * d - b * c\n        disc = tr * tr - 4 * det\n        if disc < 0:\n            raise ValueError(\"non-real eigenvalue\")\n        num = disc.numerator\n        den = disc.denominator\n        if den != 1:\n            raise ValueError(\"non-rational discriminant\")\n        r = isqrt(num)\n        if r * r != num:\n            raise ValueError(\"irrational eigenvalues in this small checker\")\n        r = Fraction(r)\n        return sorted([(tr - r) / 2, (tr + r) / 2])\n    raise ValueError(\"only 1x1 and 2x2 matrices are needed\")\n\ndef count_equal(values, target):\n    return sum(1 for x in values if x == target)\n\n# ----------------------------------------------------------------------\n# Counterexample instance:\n# r = 1, Sigma_1 = (+K_2), i.e. a positive edge on two vertices.\n# Its underlying graph is 1-regular, so k = 1.\n# The Cartesian product with one factor is Sigma_1 itself.\n# ----------------------------------------------------------------------\n\n# Signed adjacency matrix of Sigma_1 = (+K_2)\nA_sigma = [\n    [Fraction(0), Fraction(1)],\n    [Fraction(1), Fraction(0)],\n]\n\nn1 = 2\nn = n1\nk = 1\n\n# Verify regularity and underlying edge count\ndeg_sigma = mat_degree(A_sigma)\nassert deg_sigma == [1, 1]\nassert all(Fraction(d) == Fraction(k) for d in deg_sigma)\n\n# Incidence matrix H of the single positive edge:\n# H[0,0] = 1, H[1,0] = -1, so H[0,0]*H[1,0] = -1 = -sigma(edge).\nH = [\n    [Fraction(1)],\n    [Fraction(-1)],\n]\n\n# Paper's line-graph formula A(Lambda(Sigma)) = 2 I - H^T H.\nm_edges = 1\nA_line = []\nfor e in range(m_edges):\n    row = []\n    for f in range(m_edges):\n        val = Fraction(2) if e == f else Fraction(0)\n        val -= sum(H[v][e] * H[v][f] for v in range(2))\n        row.append(val)\n    A_line.append(row)\n\n# For this instance Lambda(Sigma) has one vertex and adjacency matrix [0].\nassert A_line == [[Fraction(0)]]\n\n# Actual spectra and energies\nspec_sigma = exact_spectrum_small(A_sigma)       # [-1, 1]\nspec_line_actual = exact_spectrum_small(A_line)  # [0]\n\nL_line = mat_laplacian(A_line)\nspec_line_L_actual = exact_spectrum_small(L_line)  # [0]\n\nenergy_line_actual = sum(abs(x) for x in spec_line_actual)\navg_degree_line_actual = sum(mat_degree(A_line)) / len(A_line)\nlap_energy_line_actual = sum(\n    abs(x - Fraction(avg_degree_line_actual)) for x in spec_line_L_actual\n)\n\n# Balance data. Both K_2 and -K_2 are trees, hence have no cycles and\n# are vacuously balanced. Their only connected component is balanced.\nb_sigma = 1\nb_neg_sigma = 1\n\n# ----------------------------------------------------------------------\n# Values asserted/formula-generated from the printed Theorem 3.12\n# ----------------------------------------------------------------------\n\n# Printed adjacency eigenvalue formula for the line graph:\n# lambda_j = 2 - k + lambda_j(Sigma)\nclaimed_adj_base = sorted([\n    Fraction(2 - k) + lam for lam in spec_sigma\n])  # [0, 2]\n\n# Printed \"additional\" eigenvalue multiplicity n(k-2)\nclaimed_extra_count = n * (k - 2)  # = -2\n\n# Printed Laplacian formula:\n# lambda^L = 3k - 4 - lambda(Sigma)\nclaimed_lap_base = sorted([\n    Fraction(3 * k - 4) - lam for lam in spec_sigma\n])  # [-2, 0]\n\nlower = Fraction(2 * k - 4)   # -2\nupper = Fraction(4 * k - 6)   # -2\n\n# Remainder theorem: every value different from lower must satisfy\n# lower < value <= upper.\nlap_remainder_bound_ok = True\nfor z in claimed_lap_base:\n    if z != lower:\n        if not (lower < z <= upper):\n            lap_remainder_bound_ok = False\n\n# Printed energy formula\nclaimed_energy = (\n    sum(abs(lam + Fraction(2 - k)) for lam in spec_sigma)\n    + Fraction(2 * (k - 2) * n)\n)  # |1+1| + |-1+1| + 2*(-1)*2 = 2 - 4 = -2\n\n# Regularity assertion\nregularity_ok = all(\n    Fraction(d) == Fraction(2 * (k - 1)) for d in mat_degree(A_line)\n)\n\n# Printed adjacency count assertions\ncount_two_in_base = count_equal(claimed_adj_base, Fraction(2))\ncount_minus_two_k_minus_one = count_equal(\n    claimed_adj_base, Fraction(-2 * (k - 1))\n)\n\n# Exact comparison summary\nfailures = []\n\nif not regularity_ok:\n    failures.append(\"line-graph regular degree mismatch\")\n\n# Even before handling the negative 'additional' multiplicity n(k-2) = -2,\n# the actual line-graph adjacency spectrum has no eigenvalue 2, while the\n# theorem's base formula already supplies one 2 and calls for two deductions.\nif claimed_extra_count < count_equal(claimed_adj_base, Fraction(2)):\n    failures.append(\n        \"additional eigenvalue multiplicity n(k-2) exceeds the supplied 2's\"\n    )\n\n# In the Laplacian remainder assertion, for k=1 we have\n# 2k-4 = 4k-6 = -2, so a value 0 different from -2 cannot satisfy <= -2.\nif not lap_remainder_bound_ok:\n    failures.append(\"Laplacian remainder bound 2k-4 < z <= 4k-6 fails\")\n\n# Energy formula gives a negative number, while actual energy is 0.\nif claimed_energy != energy_line_actual:\n    failures.append(\n        f\"printed energy formula gives {claimed_energy}, actual is {energy_line_actual}\"\n    )\n\n# Also compute the printed Laplacian-energy assertion explicitly.\n# The theorem says E(lambda(Sigma)) = E_L(lambda(Sigma)) and gives the same formula.\n# Actual E_L is 0 here.\nif claimed_energy != lap_energy_line_actual:\n    failures.append(\n        f\"printed Laplacian-energy formula gives {claimed_energy}, actual is {lap_energy_line_actual}\"\n    )\n\n# ----------------------------------------------------------------------\n# Output short explanation\n# ----------------------------------------------------------------------\n\nprint(\"Instance: r=1, Sigma_1 = (+K_2), k_1=k=1, n=2.\")\nprint(f\"Spectrum of K_2 (signed +): {spec_sigma}\")\nprint(f\"Line graph has one vertex; actual adjacency spectrum: {spec_line_actual}\")\nprint(f\"Actual line-graph Laplacian spectrum: {spec_line_L_actual}\")\nprint(f\"Actual line-graph energy = {energy_line_actual}\")\nprint(f\"Actual line-graph Laplacian energy = {Fraction(lap_energy_line_actual)}\")\nprint()\nprint(f\"Printed base line-graph adjacency eigenvalues: {claimed_adj_base}\")\nprint(f\"Printed additional eigenvalue multiplicity n(k-2): {claimed_extra_count}\")\nprint(f\"The line graph is 2(k-1)={2*(k-1)}-regular: {regularity_ok}\")\nprint(f\"b(Sigma)=b(-Sigma)={b_sigma} (here {b_sigma})\")\nprint(f\"Counts in printed base list: count(2)={count_two_in_base}, \"\n      f\"count({-2*(k-1)})={count_minus_two_k_minus_one}\")\nprint(f\"Printed Laplacian base eigenvalues: {claimed_lap_base}\")\nprint(f\"Printed Laplacian remainder condition 2k-4 < z <= 4k-6 holds: \"\n      f\"{lap_remainder_bound_ok} (both bounds equal {lower})\")\nprint()\nprint(f\"Printed energy formula value: {claimed_energy}\")\nprint(f\"Actual energy / Laplacian energy: \"\n      f\"{Fraction(energy_line_actual)} / {Fraction(lap_energy_line_actual)}\")\nprint()\nfor f in failures:\n    print(\"FAILURE:\", f)\n\nif failures:\n    print(\"The printed statement therefore fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的定理 3.12，在 r=1、Σ1 为正边 K2（k=1，n=2）时，Λ(Σ) 的能量按公式应为 -2，实际是 0。",
+    "at": "2026-12-19T14:21:17Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:21:17Z"
    }
   },
   "A3374.claim_22": {
@@ -28045,6 +28079,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In arXiv 1106.3625v1, Definition 12 and the equivalences following it quantify over every vector in L, but 0 ∈ L has empty support and therefore invalidates the printed condition for every S; the Lean refutation exploits exactly this. The authors' intended notion is evidently that no nonzero vector of L has support contained in S, and with that repair the stated equivalences are true, as the formal proof shows. This omission of the “nonzero” qualifier is a slip in that definition/equivalence and does not affect the main theorem, Theorem 5.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2012.2208937",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: F_2; ambient length n=1\nL = {(0,)} = {0}, dim(L)=0\nL^perp basis / generator matrix rows = [[1]], dim(L^perp)=1\nS={1}, |S|=1\nZero vector support = set(); subset of S? True\nk-core by paper's literal definition: False\nCorresponding generator-matrix columns independent: True\nS contained in a set of information coordinates of L^perp: True\nRank of selected columns = 1; required = 1\nCONFIRMED\n",
+     "script": "from itertools import product\n\nQ = 2\nN = 1\n\ndef dot_mod2(a, b):\n    return sum(x * y for x, y in zip(a, b)) % Q\n\ndef rank_mod2(matrix):\n    \"\"\"Exact rank over F_2.\"\"\"\n    if not matrix:\n        return 0\n    a = [[x % 2 for x in row] for row in matrix]\n    nrows = len(a)\n    ncols = len(a[0]) if nrows else 0\n    r = 0\n    for c in range(ncols):\n        pivot = None\n        for i in range(r, nrows):\n            if a[i][c]:\n                pivot = i\n                break\n        if pivot is None:\n            continue\n        a[r], a[pivot] = a[pivot], a[r]\n        for i in range(nrows):\n            if i != r and a[i][c]:\n                a[i] = [a[i][j] ^ a[r][j] for j in range(ncols)]\n        r += 1\n    return r\n\ndef all_vectors(n):\n    return list(product((0, 1), repeat=n))\n\ndef basis_from_vectors(vectors, n):\n    basis = []\n    current_rank = 0\n    for v in vectors:\n        new_rank = rank_mod2(basis + [list(v)])\n        if new_rank > current_rank:\n            basis.append(list(v))\n            current_rank = new_rank\n    return basis\n\ndef span_mod2(basis, n):\n    if not basis:\n        return [(0,) * n]\n    out = set()\n    for coeffs in product((0, 1), repeat=len(basis)):\n        v = [0] * n\n        for c, b in zip(coeffs, basis):\n            if c:\n                v = [x ^ y for x, y in zip(v, b)]\n        out.add(tuple(v))\n    return sorted(out)\n\n# L = {0} = span_F2(empty set), a subspace of F_2^1.\nL_basis = []\nL_vectors = span_mod2(L_basis, N)\n\n# Compute L^perp directly from the paper's definition.\nall_v = all_vectors(N)\north_vectors = [\n    y for y in all_v\n    if all(dot_mod2(x, y) == 0 for x in L_vectors)\n]\north_basis = basis_from_vectors(orth_vectors, N)\n\n# Generator matrix of L^perp: rows are a basis of L^perp.\nG = orth_basis\n\n# S = {1} in paper's 1-based coordinates, represented here as {0}.\nS = {0}\nk = len(S)\n\n# Left-hand side of the printed equivalence, using the paper's literal\n# definition of a k-core: for every v in L, Supp(v) is not a subset of S.\nsupports = [\n    {i for i, x in enumerate(v) if x != 0}\n    for v in L_vectors\n]\nis_k_core = all(not supp.issubset(S) for supp in supports)\n\n# Right-hand side 1: the columns of G indexed by S are linearly independent.\nrank_L = rank_mod2(L_basis)\nrank_Lperp = len(orth_basis)\nassert rank_Lperp == N - rank_L\n\nselected_columns_as_rows = [\n    [G[r][j] for r in range(rank_Lperp)]\n    for j in sorted(S)\n]\ncolumn_matrix = [\n    [G[r][j] for j in sorted(S)]\n    for r in range(rank_Lperp)\n]\ncolumns_independent = rank_mod2(column_matrix) == k\n\n# Right-hand side 2: S is contained in a set of information coordinates of L^perp.\nhas_information_extension = False\nfor U in product(range(N), repeat=rank_Lperp):\n    if len(set(U)) != rank_Lperp:\n        continue\n    if not S.issubset(set(U)):\n        continue\n    mat = [[G[r][j] for j in U] for r in range(rank_Lperp)]\n    if rank_mod2(mat) == rank_Lperp:\n        has_information_extension = True\n        break\n\nprint(f\"Field: F_{Q}; ambient length n={N}\")\nprint(f\"L = {{(0,)}} = {{0}}, dim(L)={rank_L}\")\nprint(f\"L^perp basis / generator matrix rows = {G}, dim(L^perp)={rank_Lperp}\")\nprint(f\"S={{1}}, |S|={k}\")\nprint(f\"Zero vector support = {set()}; subset of S? {set().issubset({0})}\")\nprint(f\"k-core by paper's literal definition: {is_k_core}\")\nprint(f\"Corresponding generator-matrix columns independent: {columns_independent}\")\nprint(f\"S contained in a set of information coordinates of L^perp: {has_information_extension}\")\nprint(f\"Rank of selected columns = {rank_mod2(column_matrix)}; required = {k}\")\n\nprinted_statement_fails = (\n    is_k_core != columns_independent\n    or is_k_core != has_information_extension\n)\n\nprint(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第5.2节 Definition 12 后的等价陈述，在 q=2、n=1、L={0}、S={1}、|S|=1 时，S 为 1-core 的判定应为 真（对应生成矩阵的 1 列线性无关且可作为信息坐标集），实际按定义计算为 假（零向量的空支撑包含于 S）。",
+    "at": "2026-12-19T14:21:17Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:21:17Z"
    }
   },
   "A3748.claim_52": {
