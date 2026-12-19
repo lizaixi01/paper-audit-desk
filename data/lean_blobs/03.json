@@ -39233,6 +39233,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "原版: ...: Type ) [ LinearOrder I ] ( G : Pieces ℝ I ) , G . segments → ( ∀ i , onTN... ；第二版: ...: Type ) [ LinearOrder I ] ( a b : I → ℝ ) ( P : I → ℝ → ℝ...",
+      "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Theorem 1.1, stated subinterval domains with displayed rescaling 的条件，原版有所省略，按印刷版应取 second。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版把区间 tnorm 延拓到整个 ℝ，直接调用其未被假设约束的区间外值；第二版显式要求缩放后的输入仍在局部 tnorm 的定义域。",
+      "why": "Theorem 1.1 印刷先声明 T_i 定义在 [a_i,b_i]，再代入 (x−a_i)/(b_i−a_i)∈[0,1]。例如 [1/2,1] 与 x=1/2 就越界，确有独立的印刷定义域错误。第二版直接表达公式定义良好和 tnorm 两个要求；第一版反例用了外域 clamp 延拓，该延拓是形式化自行引入的值而非原文定义。此票保留公式确实越界的事实。"
+     }
+    ],
+    "at": "2026-12-19T12:48:55Z",
+    "rule": 2
    }
   },
   "A3006s10.claim_1": {
