@@ -1959,6 +1959,22 @@
      "why": "第 25 页式 (4.13) 中的频率截止值使用 |c′_r|，前文定义的是 c_r，式后证明也改用 |c_r|。带撇量没有独立定义，无法确定有限和的上下界或证明分母非零，故未替换符号。"
     }
    ]
+  },
+  "A8142": {
+   "skipped": [
+    {
+     "label": "Theorem 1",
+     "why": "External cited theorem from Blumensath and Davies [6] (IEEE Trans. Inf. Theory, 2009). The printed statement leaves entry normalization (zero mean, variance 1/M) and the subgaussian parameter determining c > 0 implicit, and Mathlib v4.36.0 lacks subgaussian quadratic-form/RIP covering-number concentration theorems."
+    },
+    {
+     "label": "Theorem 2",
+     "why": "Printed statement specifies i.i.d. subgaussian entries without normalization or a subgaussian-parameter constant c; Appendix A invokes normalized Gaussian Davidson-Szarek singular-value concentration while dropping the subgaussian term beta (false for variance-1/M sparse Rademacher: N=2, K=1, R_j=1, eps=1, r=1, t=1 gives M=40 and P(fail)>=0.627>e^-1), drops a factor of 2 on 2t (gives +4t, printed +2t), and replaces ceil(N/K) by N/K. Mathlib v4.36.0 also lacks Davidson-Szarek / Gordon Gaussian singular-value concentration."
+    },
+    {
+     "label": "Proposition 3",
+     "why": "Depends directly on Theorem 2 and inherits its unstated subgaussian normalization/constant issue (false for variance-1/M sparse Rademacher: N=4, K=1, eps=1, t=1 gives M=119 and P(fail)>=0.388>e^-1) and missing Davidson-Szarek concentration in Mathlib v4.36.0. Appendix F line 2267 also drops 3K in expanding 2K+4K(1+ln 2)=K(6+4 ln 2) (written K(3+4 ln 2)), and exact optimal rooted binary subtree approximation fails NAP."
+    }
+   ]
   }
  },
  "claims": {
@@ -45493,6 +45509,42 @@
   },
   "A2892s122.claim_1": {
    "original": "&& 85\\si_{14}+ 88\\si_{13}+ 62\\tsi_{10}+ 4\\si_{12}+ 26\\si_{11}+ 50\\tsi_8+ 4\\si_{10}+ 56\\si_9 + 516\\tsi_4+ 97\\tsi_3 + 72\\si_3 + 754\\tsi_1 \\nonumber\\\\ &&\\qquad=62\\si_{18}+ 26\\tsi_{12}+90\\tsi_9\n+ 99\\tsi_6+ 41\\si_8 + 234\\tsi_5+53\\si_7 + 190\\si_6  + 453\\si_2+ 582\\si_1+ 428\\,.\\nonumber\\end{eqnarray}}"
+  },
+  "A8142.claim_1": {
+   "original": "Let $\\x \\in \\aaprox_s$ be an $s$-structured compressible signal under a structured sparsity model $\\A$ that obeys the NAP. If $\\Phi$ has the $(\\epsilon_K,r)$-RAmP and $r=s-1$, then we have $\\|\\Phi(\\x -\\aalg(\\x,K))\\|_2 \\le C_s\\sqrt{1+\\epsilon_K}K^{-s}\\ln \\left\\lceil \\frac{N}{K} \\right\\rceil|\\x|_{\\aaprox_s}$, where $C_s$ is a constant that depends only on $s$.",
+   "plain": "设 $s > 0$，$1 \\le K \\le N$，$\\mathcal{M}$ 为满足嵌套逼近性质（NAP）的 $N$ 维结构化稀疏模型，$x \\in \\mathfrak{M}_s$ 为 $s$-结构化可压缩信号。若测量矩阵 $\\Phi$ 满足参数为 $(\\epsilon_K, s-1)$ 的受限放大性质（RAmP），则存在仅依赖于 $s$ 的常数 $C_s > 0$（证明中取 $C_s = 2^s + 1$），使得 $\\|\\Phi(x - \\mathbb{M}(x, K))\\|_2 \\le C_s \\sqrt{1 + \\epsilon_K} K^{-s} \\ln \\lceil N/K \\rceil |x|_{\\mathfrak{M}_s}$。注：$\\mathcal{M}_{jK}$ 在 $jK > N$ 时取全空间 $\\mathbb{R}^N$，此时误差为 $0$，与望远镜分解一致。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8142,
+    "at": "2026-12-19T16:28:52Z",
+    "module": "Audit.A8142",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8142.claim_5": {
+   "original": "The number of $K$-dimensional subspaces that comprise $\\R_{j,K}$ obeys $R_j \\le \\frac{(2e)^{K(2j+1)}}{(Kj+K+1)(Kj+1)}$.",
+   "plain": "对任意 $N \\ge 1, K \\ge 1, j \\ge 1$，统计二元小波树模型在嵌套条件下所有满足 $\\Omega_1 \\subseteq \\Omega_2$、$|\\Omega_1| = \\min((j-1)K, N)$、$|\\Omega_2| = \\min(jK, N)$ 的含根连通子树对产生的残差支持集 $\\Omega_2 \\setminus \\Omega_1$ 的个数 $R_j$（当 $jK \\le N$ 时每个残差支持集恰有 $K$ 个元素，对应 $\\mathcal{R}_{j,K}$ 的 $K$ 维坐标子空间），有 $R_j \\le \\frac{(2e)^{K(2j+1)}}{(Kj+K+1)(Kj+1)}$。注：论文中精确最优 $K$-子树逼近本身不满足 NAP（如 4 节点树权重 $[0,0,7,10]$ 下最优 2-子树为 $\\{0,2\\}$ 而最优 3-子树为 $\\{0,1,3\\}$），本形式化按论文第 790–799 行与 Proposition 2 的嵌套子空间定义给出计数上界。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8142,
+    "at": "2026-12-19T16:28:52Z",
+    "module": "Audit.A8142",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
