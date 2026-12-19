@@ -50304,6 +50304,60 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A8353.claim_5": {
+   "original": "(a) Under the assumptions of Theorem \\ref{thm:str_cvx}, if $W$ is chosen according to (\\ref{eq:metropolis_weights}) and $\\eta = \\frac{\\alpha}{\\beta^2}(\\frac{1}{426 U^2})^2$, then $\\rho(G(\\eta)) \\leq 1 - \\frac{1}{2}(\\frac{\\alpha}{\\beta}\\frac{1}{426 U^2})^2$ and the convergence results in Theorem \\ref{thm:str_cvx} hold. (b) Under the assumptions of Theorem \\ref{thm:nsc}, if $W$ is chosen according to (\\ref{eq:metropolis_weights}) and $0<\\eta\\leq \\frac{1}{160\\beta(71 U^2)^2}$, then the statements in Theorem \\ref{thm:nsc} and Corollary \\ref{cor:nsc} hold.",
+   "plain": "设 $G$ 为 $n \\ge 1$ 顶点的连通无向图，实数 $U \\ge n$，且 $W$ 按式 (2.4) 取懒惰 Metropolis 权重矩阵（已自包含证明 $W$ 满足共识矩阵条件且 $\\sigma \\le 1 - \\frac{1}{12 n^2} < 1 - \\frac{1}{71 n^2} \\le 1 - \\frac{1}{71 U^2}$，无需引用外部结论）：(a) 在 $N \\ge 1$ 及 Theorem 1 假设下，取 $\\eta = \\frac{\\alpha}{\\beta^2}(\\frac{1}{426 U^2})^2$ 得 $\\rho(G(\\eta)) \\le 1 - \\frac{1}{2}(\\frac{\\alpha}{\\beta}\\frac{1}{426 U^2})^2$ 且 Theorem 1 的全部收敛结论成立；(b) 在 Theorem 3 假设下，取 $0 < \\eta \\le \\frac{1}{160\\beta(71 U^2)^2}$ 得 Theorem 3(a)(b) 与 Corollary 4 的全部结论成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8353,
+    "at": "2026-12-19T19:34:29Z",
+    "module": "Audit.A8353",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8353.claim_6": {
+   "original": "Consider a simple case where $\\mathcal{N}=\\{1,2\\}$, i.e. there are only two agents. Assume the objective functions $f_1, f_2:\\mathbb{R}^N \\rightarrow \\mathbb{R}$ are $\\alpha$-strongly convex and $\\beta$-smooth. Suppose for any $f_1, f_2, x_1(0), x_2(0)$, $\\lim_{t\\rightarrow \\infty}x_i(t)=x^*$ under algorithm (\\ref{eq:alg-impossible}), where $x^*$ is the minimizer of $f_1+f_2$. Then there exist $f_1, f_2, x_1(0), x_2(0)$ such that for any $\\delta\\in (0,1)$ and $T\\geq 0$, there exist $t\\geq T$, s.t. $\\|x_i(t+1)-x^*\\| \\geq \\delta \\|x_i(t)-x^*\\|$.",
+   "plain": "双节点无历史一阶分布式算法不可能定理：设 $\\alpha>0,\\, \\alpha\\le\\beta$，$\\mathcal{H}, \\mathcal{F}: \\mathbb{R}^N \\times \\mathbb{R}^N \\to \\mathbb{R}^N$ 连续且 $\\mathcal{F}$ 对第二变量关于 $L$-Lipschitz（注：原文 Section III-B 第 44 行的修订句仅写了 $\\mathcal{F}$ 对第二变量 $L$-Lipschitz，但证明第 55、62 行明确调用了 $\\mathcal{F}$ 与 $\\mathcal{H}$ 的联合连续性，故此处如实加上 `Continuous F` 并显式披露），步长序列 $\\eta_t \\to \\eta^*$。若对所有 $\\alpha$-强凸、$\\beta$-光滑的 $f_1, f_2$ 及所有初值 $x_1(0), x_2(0)$，式 (3.2) 的两条轨迹均收敛到 $f_1+f_2$ 的极小点 $x^*$，则存在 $f_1, f_2, x_1(0), x_2(0)$ 使得对任意 $\\delta \\in (0,1)$ 和 $T \\in \\mathbb{N}$，存在 $t \\ge T$ 对两个节点均有 $\\|x_i(t+1)-x^*\\| \\ge \\delta \\|x_i(t)-x^*\\|$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8353,
+    "at": "2026-12-19T19:34:29Z",
+    "module": "Audit.A8353",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8353.claim_11": {
+   "original": "Let $f:\\mathbb{R}^N\\rightarrow\\mathbb{R}$ be $\\alpha$-strongly convex and $\\beta$-smooth, $\\forall x,y\\in\\mathbb{R}^N$, we have $\\langle \\nabla f(x) - \\nabla f(y), x-y\\rangle \\geq \\frac{\\alpha\\beta}{\\alpha+\\beta} \\|x - y\\|^2 + \\frac{1}{\\alpha+\\beta} \\|\\nabla f(x) - \\nabla f(y)\\|^2$. As a special case, let $y=x^*$ be the unique optimizer of $f$. Since $\\nabla f(x^*) = 0$, we have $\\langle \\nabla f(x), x-x^*\\rangle \\geq \\frac{\\alpha\\beta}{\\alpha+\\beta} \\|x - x^*\\|^2 + \\frac{1}{\\alpha+\\beta} \\|\\nabla f(x) \\|^2$.",
+   "plain": "设 $f: \\mathbb{R}^N \\to \\mathbb{R}$ 为 $\\alpha$-强凸且 $\\beta$-光滑（$\\alpha,\\beta>0$），则 (1) 对任意 $x, y \\in \\mathbb{R}^N$ 有 $\\langle \\nabla f(x)-\\nabla f(y), x-y\\rangle \\ge \\frac{\\alpha\\beta}{\\alpha+\\beta}\\|x-y\\|^2 + \\frac{1}{\\alpha+\\beta}\\|\\nabla f(x)-\\nabla f(y)\\|^2$；(2) 特例：对任意极小点 $x^*$ 与任意 $x$，有 $\\langle \\nabla f(x), x-x^*\\rangle \\ge \\frac{\\alpha\\beta}{\\alpha+\\beta}\\|x-x^*\\|^2 + \\frac{1}{\\alpha+\\beta}\\|\\nabla f(x)\\|^2$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8353,
+    "at": "2026-12-19T19:34:29Z",
+    "module": "Audit.A8353",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
