@@ -24078,14 +24078,6 @@
      "Failed to infer universe levels in type of binder `Y`\n  ModuleCat.{?u.23, 0} Aᵐᵒᵖ → Prop"
     ],
     "revived": 2
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）",
-     "L683:66 [other] `ring_nf` made no progress on the goal",
-     "L703:6 [tactic_failed] Tactic `apply` failed: could not unify the conclusion of `@TwoSidedIdeal.span_le` ∀ {s : Set ?R} {I : TwoSidedIdeal ?R}, TwoSidedIdeal.span s ≤ I ↔ s ⊆ ↑I with the goal Audit.A3543.twoSidedIdealMul I I ≤ a3543_idemSumIdeal I ∀ {R : Type ?u.18} [inst : NonUnitalNonAssocRing R] "
-    ]
    }
   },
   "A3543.claim_14": {
@@ -24722,6 +24714,30 @@
     "errors": [
      "模型出错：HTTP 404 peer: 404 page not found"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "任意有限顶点型与 Fin n、循环嵌入逐边与闭 IsCycle walk、关联素理想的 quotient 定义与 annihilator/colon 表示、最小素理想及单项式度数表示不同。",
+      "why": "Corollary 4.10 原文只要求连通图含奇圈 2k+1 且圈外全为叶，允许圈内弦；两版都保留这个范围。有限顶点重标号、闭简单圈与循环嵌入转换、商环元素 annihilator 对应理想 colon，单项式 totalDegree 等于指数和，因而陈述结构等价。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版使用任意有限类型 V [Fintype V]、条件 1 ≤ k 与嵌入 f : Fin (2 * k + 1) ↪ V、Clutter 边理想及商环的 associatedPrimes / minimalPrimes / Ideal.colon；第二版使用 Fin n、SimpleGraph.Walk.IsCycle（长度为 2*k+1）、显式二次单项式生成的边理想，以及通过 idealColonIdeal 显式定义的关联素理想、极小素理想和 MvPolynomial.totalDegree。",
+      "why": "对照 Corollary 4.10 原文（连通图 G 含长 2k+1 的奇圈，圈外顶点均为叶，圈内允许有弦；当 t ≥ k+1 时 Ass(R/I^t) = Min(R/I) ∪ {m} 且存在 2t-1 次单项式 c 使 m = (I^t : c)），两版均完整保留了连通性、奇圈及圈外全为叶的精确假设。结构上，任意非空有限类型 V 与 Fin n 存在双射并诱导多项式环同构；在 SimpleGraph 中，长度为 2k+1 的 IsCycle 自动蕴含长度 ≥ 3（即 k ≥ 1）且与无重复顶点的相邻循环嵌入 f : Fin (2k+1) ↪ V 一一对应；在交换环 R 中，商环 R/J 里元素 mk J c 的零化子就是理想冒号 {r | r * c ∈ J} = idealColonIdeal R J c，从而两版的关联素理想集与极小素理想集完全对应；对首一单项式 monomial s 1（域 K 上 1 ≠ 0），totalDegree 等于指数和 ∑ s i。因此两版在数学结构上等价且均忠实于原文。",
+      "conversation_id": "42a73989-f692-4149-b83d-1f9c6add9c52"
+     }
+    ],
+    "at": "2026-12-19T12:56:14Z",
+    "rule": 2
    }
   },
   "A3567.claim_2": {

@@ -30615,6 +30615,30 @@
     "errors": [
      "Verification rejected (meta_exec): leck-kernel rejected module: CHEAT_FORBIDDEN_META_DECL: `_DeskEquivCheck.isVacuousDir._sparseCasesOn_1` references meta/IO constant"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版写标准化解的数量6、每解为合法染色及特定展示染色，第二版写逐个 proper coloring 与存在相应标准化解的充要关系；右图无非零解相同。",
+      "why": "Example 1.4 明列同一组35个方程（包括 edge13 印错 a₂b₁ 的项）、u=1、w=0、六个解及展示染色。顶点方程令 c+id=(a+ib)^2、(a+ib)^3=1，因而每个染色唯一决定完整解。左图为共边两三角形，正好3×2种染色；数目6及每个解合法与逐染色存在互推，展示染色亦为其中之一。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版针对左图陈述标准化（u=1, w=0）实解的 Nat.card 为 6、每个标准化解诱导出相邻顶点不同色的三次单位根染色，并显式给出示例解 hlPrintedFigRe / hlPrintedFigIm；第二版则直接陈述对每个 f : Fin 4 → Fin 3，“f 为左图合法 3-染色 ↔ 存在实现该染色的标准化实解”，并以全零蕴含表达右图无非零实解。",
+      "why": "对照 Example 1.4 原文，两版均精确抄录了式 (grapheqs) 的全部 35 个方程（均忠实保留了第 32 式中的印刷笔误 2a_1b_1 + a_1b_3 + a_2b_1 + 2a_3b_3，即 a 1 * b 0 替代了 a_3 b_1）以及右图增加边 {2,4} 的两个方程。两者在结构上直接对应：由各顶点在 u=1 时的 6 个方程可得 (a_i+ib_i)(c_i+id_i)=1、c_i+id_i=(a_i+ib_i)^2 与 a_i+ib_i=(c_i+id_i)^2，从而强制 (a_i+ib_i)^3=1 且由 (a_i,b_i) 唯一确定 c_i, d_i，结合 w=0 给出标准化实解到合法 3-染色集合的单射。由于左图（共享边 {1,3} 的两个三角形）恰有 6 个合法 3-染色且包含示例染色 (![2,0,1,0])，故“解集基数为 6 且每个解给出合法染色并包含示例解”与“每个合法 3-染色都对应唯一一组 (a,b,c,d,w) 标准化解”相互等价；右图“不存在非零实解”与“所有实解必全为零”亦为等价改写（注：因印刷笔误 a_2 b_1，实际上左图 6 个合法染色中仅 x_1=1 的 2 个满足第 32 式，故原文及两版在此处均不成立，但二者的结构等价与对印刷文本的忠实度不受影响）。",
+      "conversation_id": "42a73989-f692-4149-b83d-1f9c6add9c52"
+     }
+    ],
+    "at": "2026-12-19T12:56:14Z",
+    "rule": 2
    }
   },
   "A3816.claim_23": {
@@ -36952,6 +36976,30 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版允许空 X_i 和 k=0，第二版限定各部非空和 k>0；退化范围不改变实质断言。",
+      "why": "Lemma 4.1 原样要求空边也有 2^k 个逆像。k>0 且有空部分时两侧均按空和为0；K 的组合存在与 X 无关，可由每部分取单点导出。k=0 时 J 不含空边因而为空，取 K 空及各 U_i 只有一个元素，乘积和平均恒等。已有反例用 k=r=t=2 和非空 Unit，落在两版共同范围。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版允许 k=0 及部分 X_j 为空，将基顶点固定为 Fin t 的前 r 个元素（Fin.castLE hrt），用 CopyVertex U = Σ i, U i 表示复制顶点，并用 ∀ i ∈ A, τ i = τ' i 刻画 A-函数；第二版要求 0<k 且以满射 X : Fin n → Fin r 编码非空有限部分，显式引入基映射 base 与单射 (π, tag) 编码复制顶点，并用 A.image τ = A.image τ' 刻画 A-函数（另函数 f 的定义域在类型写法上简写为 Fin r → n）。",
+      "why": "在 k>0 且各部非空的公共范围内两版存在严格结构对应：满射 X 对应非空有限类型族 X_j = {x | X x = j}；base 对应重排后的 Fin.castLE hrt；(A.image part).card = A.card 与分部映射在 A 上单射等价；CopyVertex U 与单射 (π, tag) 下的 Fin m 双射对应；因 τ, τ' ∈ T 保分部映射且 E 在 A ∈ J 上单射，A.image τ = A.image τ' 等价于 ∀ i ∈ A, τ i = τ' i；在 T, Ω 上求均值与在乘积类型上取 mean 一致。对于第一版多出的退化情形：k=0 时由 ∅ = initialIndices ∉ J 及向下封闭性必有 J=∅，取 K=∅ 与 U_i={0} 时不等式两侧为同一均值而恒成立；当存在空部分 X_j 时，K 的组合存在性与 X 无关（可由非空部分情形继承），且空和使不等式退化为 0≤0。两版同样忠实按原文 Lemma 4.1(ii) 要求所有 |A|<k（含 A=∅）都有 2^k 个原像（导致 k>0 时因原像只能为 B=∅ 最多 1 个而在公共范围内均不成立），故两者等价且均匹配原文。",
+      "conversation_id": "47849234-fe83-4f12-a44c-a90e14fcae3a"
+     }
+    ],
+    "at": "2026-12-19T12:56:14Z",
+    "rule": 2
    }
   },
   "A3562s16.claim_1": {
@@ -38781,12 +38829,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4765.claim_34": {
@@ -39036,12 +39078,6 @@
     "at": "2026-12-19T08:30:54Z",
     "passed": true,
     "publish_at": "2026-12-19T08:30:54Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4765.claim_40": {
@@ -39115,12 +39151,6 @@
     "at": "2026-12-19T08:30:54Z",
     "passed": true,
     "publish_at": "2026-12-19T08:30:54Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4784.claim_9": {
@@ -39370,12 +39400,6 @@
     "at": "2026-12-19T09:39:50Z",
     "passed": true,
     "publish_at": "2026-12-19T09:39:50Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4800.claim_49": {
@@ -39801,15 +39825,28 @@
    },
    "judge": {
     "severity": "笔误",
-    "agree": true,
-    "tiebreak": false,
-    "single": true,
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
     "reasons": [
      {
-      "severity": "笔误",
-      "reason": "In Lemma 3.3(ii), Eq. (eqn419) assigns U(x,y)=min(x,y) when (x,y) lies in [0,e]×[0,1] ∪ [0,1]×[0,e]; this includes (e,1) and forces U(e,1)=e, contradicting the required neutral-element identity U(e,1)=1. The endpoint condition is plainly a boundary slip and is repaired by using x<e or y<e, after which the Lean counterexample falls into case (ii). Lemma 3.3 belongs to the Section 3 nullnorm–uninorm classification and does not lie on the proof path of the desk's main Theorem 4.5, so the main theorem is not affected by this slip.",
-      "provider": "strong",
+      "severity": "轻微",
+      "reason": "印刷版 Lemma 3.3 的断言不成立：保留连续真 nullnorm、真合取型 WCU uninorm 和三种分段分类的充要性。用 block 对仿射归一化的区间逐点给出等式。情况 (ii) 按式 (3.16) 首行闭端点和原文重复的 T₁、T₁ 编码。该行使 U(e,1)=e，与中性元冲突，具有非幂等上段的合取型实例却满足 CD。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "provider": "deepseek",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "Lemma 3.3(ii) 式(3.16) 把混合域的 [0,e) 写成 [0,e]，于是对任何 a≥e，第一分支给 U(e,1)=e，直接违反中性元必须满足 U(e,1)=1。取 k=1/4,e=1/2,a=3/4，U 在上块使用缩放 Łukasiewicz t-conorm，混合区取 min，F 在上块使用缩放乘积 t-norm、下块取 max，并按 k 拼接；这种非幂等的条件分配构造不属于(i)、(iii)，印刷(ii)亦因中性元失败而排除。将两处 [0,e] 的右端改成开端点，恢复通常 U_min 的混合域及本意。正文下一主定理采用正确的条件分配构造；所引 Jočić 2013 全文尚未取得，本票针对本论文公式。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "1. 闭端点修改对反例的修复效果：印刷版 Lemma 3.3(ii) 在式(419)首行将混杂区域写为 $(x,y)\\in[0,e]\\times[0,1]\\cup[0,1]\\times[0,e]$，导致对任意 $a\\in[e,1)$ 均有 $U(e,1)=\\min(e,1)=e\\neq 1$，直接违反中性元公理（且在 $a=e$ 时与 $[a,1]^2$ 分支给出的 $1$ 冲突）。所给出的有理数反例（$k=1/4,e=1/2,a=3/4$）满足连续 nullnorm、合取型 $U\\in\\mathcal{WCU}$ 及 (CD)，但因上段非幂等（$U(7/8,7/8)=1>7/8$）不属于 (i)、因 $e>k$ 不属于 (iii)，又因闭端点被印刷版 (ii) 排除。将式(419)首行两处 $[0,e]$ 改为开端点 $[0,e)$ 后，反例与修正后的 (ii) 完全匹配：$U$ 在 $\\min(x,y)<e$ 取 $\\min$、在 $[a,1]^2$ 取缩放 Łukasiewicz t-conorm $S(u,v)=\\min(1,u+v)$（生成元 $s(u)=u$ 满足 $s(1)=1$）、其余取 $\\max$；$F$ 在式(420)中对应取 $S_1=\\max$、$T_1=T_2=\\min$ 及严格乘积 t-norm $T(u,v)=uv$（同以 $s(u)=u$ 为乘法生成元）。2. 情况(ii)中的其他问题：不存在推翻分类结构的实质性数学错误，但存在两处局部印刷/记号瑕疵——式(420)后文将“$T_1$ and $T_2$”误印为“$T_1$ and $T_1$”，遗漏了对 $T_2$ 的说明；此外条件允许 $a=e$，此时式(420)第三分支 $[e,a]^2$ 中的 $(x-e)/(a-e)$ 在 $(e,e)$ 处形式上出现分母为零（若按退化单点分支取值 $e$ 则与相邻分支连续衔接，反例 $a=3/4>e$ 不受影响）。3. 后续定理的依赖性：紧接定理声明“based on Lemma \\ref{theor414}, by a completely similar proof to Theorem \\ref{5theo3.4}”，其结论本身面向一般满足 (CD) 的 $(F,U)$ 而未硬编码错误区间，但若按印刷版 Lemma 3.3 逐字引用，则证明会因情况(ii)无有效 uninorm 而出现覆盖缺口；仅将 $[0,e]$ 改回 $[0,e)$（并补正 $T_2$ 下标）即可恢复证明链条而定理内容不变（未见到所引文献 \\cite{Dragan2013}、\\cite{Mas2002} 及前文 Theorem \\ref{5theo3.4}，不对其未给出部分作超出文本的推断）。综上，该问题属于可由局部印刷更正修复且不改变定理内容的 typo。",
+      "conversation_id": "7bda5b77-e4bf-450e-8ecf-94b7c5062ebb"
      }
     ],
     "scale": 3,
@@ -39825,11 +39862,11 @@
     },
     "recompute": {
      "ok": true,
-     "output": "Exact rational counterexample to Lemma 3.3 (conjunctive case):\n  e = 1/2, k = 1/4, a = 3/4\n  F and U are built from the product t-norm and Lukasiewicz t-conorm.\n  U is conjunctive: U(1,0) = 0, and U(e,1) = 1.\n  Exact (CD) sample: F(7/8, U(3/4,1/2)) = 3/4, U(F(7/8,3/4), F(7/8,1/2)) = 3/4.\n  (CD) checked exactly on 14625 rational triples with U(y,z)<1; no mismatch.\n  Case (i): expected U(7/8,7/8) = 7/8 for the printed max/min form, actual U(7/8,7/8) = 1; impossible.\n  Case (ii): every printed formula gives U(e,1) = 1/2 at (e,1), whereas a uninorm with neutral element e requires U(e,1) = 1 (constructed value: 1); impossible.\n  Case (iii): requires e < k, but e = 1/2 > 1/4 = k; impossible.\n  Thus (CD) holds, while none of the printed cases (i)-(iii) holds.\nCONFIRMED\n",
-     "script": "from fractions import Fraction as Q\n\nZERO, ONE = Q(0), Q(1)\n\ndef clip(x):\n    if x < ZERO:\n        return ZERO\n    if x > ONE:\n        return ONE\n    return x\n\n# Parameters obtained from the Lean counterexample:\n# 0 < k < 1/2 = e < a < 1.\ne = Q(1, 2)\nk = Q(1, 4)\na = Q(3, 4)\n\n# Paper's product t-norm and Lukasiewicz t-conorm.\ndef product(x, y):\n    return x * y\n\ndef lukasiewicz_conorm(x, y):\n    return min(x + y, ONE)\n\n# Affine coordinate used when rescaling [a,1] to [0,1].\ndef coord(x, left):\n    return clip((x - left) / (ONE - left))\n\ndef scaled(left, op, x, y):\n    # left + (1-left) * op((x-left)/(1-left), (y-left)/(1-left))\n    return left + (ONE - left) * op(coord(x, left), coord(y, left))\n\n# highT_a(T) from the construction, with T = product.\ndef high_product(a0, x, y):\n    s = scaled(a0, product, x, y)\n    return min(x, y, s)\n\n# highS_a(S) from the construction, with S = Lukasiewicz t-conorm.\ndef high_plus(a0, x, y):\n    if max(x, y) >= a0:\n        return scaled(a0, lukasiewicz_conorm, x, y)\n    return max(x, y)\n\n# The constructed uninorm U = minSide_e(highS_a).\ndef U(x, y):\n    if x >= e and y >= e:\n        return high_plus(a, x, y)\n    return min(x, y)\n\n# The constructed nullnorm F = saddle_k(highT_a(product)).\ndef F(x, y):\n    t = high_product(a, x, y)\n    return max(min(k, max(x, y)), t)\n\ndef fmt(x):\n    return str(x)\n\n# Basic exact witnesses.\nxstar = (a + ONE) / 2            # 7/8\nassert xstar == Q(7, 8)\nassert U(xstar, xstar) == ONE\nassert U(e, ONE) == ONE\nassert U(ONE, ZERO) == ZERO\nassert e > k\n\n# Rational grid containing 0,1/8,1/4,1/2,3/4,7/8,1, etc.\nD = 24\ngrid = sorted(set(Q(i, D) for i in range(D + 1)) |\n              {ZERO, ONE, k, e, a, xstar})\n\n# Verify the nullnorm/uninorm defining identities on the rational grid.\nfor x in grid:\n    assert F(ZERO, x) == x if x <= k else True\n    assert F(ONE, x) == x if x >= k else True\n    assert F(k, x) == k\n    assert U(e, x) == x\n    assert U(x, ZERO if x == ONE else 0) >= 0  # harmless exact-domain check\n\nfor x in grid:\n    for y in grid:\n        assert F(x, y) == F(y, x)\n        assert U(x, y) == U(y, x)\n\nfor x in grid:\n    for y in grid:\n        for z in grid:\n            assert F(F(x, y), z) == F(x, F(y, z))\n            assert U(U(x, y), z) == U(x, U(y, z))\n\n# Check conditional left distributivity exactly on the grid whenever U(y,z)<1.\ncd_count = 0\nfor y in grid:\n    for z in grid:\n        uz = U(y, z)\n        if uz < ONE:\n            for x in grid:\n                left = F(x, uz)\n                right = U(F(x, y), F(x, z))\n                assert left == right, (x, y, z, left, right)\n                cd_count += 1\n\n# A concrete nontrivial evaluation of both sides of (CD).\nx0, y0, z0 = Q(7, 8), Q(3, 4), Q(1, 2)\nlhs = F(x0, U(y0, z0))\nrhs = U(F(x0, y0), F(x0, z0))\nassert U(y0, z0) < ONE\nassert lhs == rhs == Q(3, 4)\n\n# Check why none of the three printed cases can hold.\n# Case (i): U would have to be max on [e,1]^2 and min elsewhere,\n# hence idempotent.  The constructed U is not idempotent at xstar.\ncase_i_expected_at_xstar = xstar\ncase_i_actual = U(xstar, xstar)\ncase_i_possible = (case_i_actual == case_i_expected_at_xstar)\n\n# Case (ii): for every printed formula of this type, (x,y)=(e,1)\n# satisfies the first condition x in [0,e], so the printed expression gives e.\n# A uninorm with neutral element e must instead give U(e,1)=1.\ncase_ii_printed_value_at_e_1 = min(e, ONE)   # e\ncase_ii_actual_value_at_e_1 = U(e, ONE)\ncase_ii_possible = (case_ii_printed_value_at_e_1 == case_ii_actual_value_at_e_1)\n\n# Case (iii) requires e < k.\ncase_iii_possible = (e < k)\n\nprint(\"Exact rational counterexample to Lemma 3.3 (conjunctive case):\")\nprint(f\"  e = {fmt(e)}, k = {fmt(k)}, a = {fmt(a)}\")\nprint(\"  F and U are built from the product t-norm and Lukasiewicz t-conorm.\")\nprint(f\"  U is conjunctive: U(1,0) = {fmt(U(ONE, ZERO))}, and U(e,1) = {fmt(U(e, ONE))}.\")\nprint(f\"  Exact (CD) sample: F(7/8, U(3/4,1/2)) = {fmt(lhs)}, \"\n      f\"U(F(7/8,3/4), F(7/8,1/2)) = {fmt(rhs)}.\")\nprint(f\"  (CD) checked exactly on {cd_count} rational triples with U(y,z)<1; no mismatch.\")\nprint(\"  Case (i): expected U(7/8,7/8) = 7/8 for the printed max/min form, \"\n      f\"actual U(7/8,7/8) = {fmt(case_i_actual)}; impossible.\")\nprint(\"  Case (ii): every printed formula gives U(e,1) = 1/2 at (e,1), \"\n      f\"whereas a uninorm with neutral element e requires U(e,1) = 1 \"\n      f\"(constructed value: {fmt(case_ii_actual_value_at_e_1)}); impossible.\")\nprint(\"  Case (iii): requires e < k, but e = 1/2 > 1/4 = k; impossible.\")\nprint(\"  Thus (CD) holds, while none of the printed cases (i)-(iii) holds.\")\nprint(\"CONFIRMED\")"
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\n\nk,e,a=Q(1,4),Q(1,2),Q(3,4)\nzero,one=Q(0),Q(1)\ndef F(x,y):\n    if x<=k and y<=k: return max(x,y)\n    if min(x,y)<=k: return k\n    if min(x,y)<a: return min(x,y)\n    return a+(x-a)*(y-a)/(1-a)\ndef U(x,y):\n    if min(x,y)<e: return min(x,y)\n    if min(x,y)<a: return max(x,y)\n    return min(one,x+y-a)\ndef normalized(x):return (x-a)/(1-a)\n# F consists of max below k, an absorbing mixed region, and the ordinal sum\n# of min and scaled product above k. Each piece is continuous, monotone,\n# symmetric and associative; boundaries agree. U has min below e and in\n# mixed pairs, and the ordinal sum of max and scaled bounded sum above e.\n# Thus U is associative with neutral e, conjunctive, with continuous\n# restricted t-norm and t-conorm. For any fixed x, F(x,-) is monotone.\n# CD in the min or max branches follows from monotonicity: F(x,t)<e for\n# t<e, and for t>=e, F(x,t)=max(k,x) if x<e, else F(x,t)>=e.\n# In the upper sum branch, x<a makes F(x,y)=F(x,z)=max(k,x) when y,z>=a,\n# and otherwise x>=a, y,z>=a: U(y,z)<1 implies normalized(y)+normalized(z)<1.\n# The normalized calculation is multiplication distributing over addition;\n# both sides stay below 1. This covers the full real domain, not just a grid.\ngrid=[Q(i,24) for i in range(25)]\nassert U(e,one)==one and U(zero,one)==zero\nfor x in grid:\n    assert F(k,x)==k and U(e,x)==x\n    if x<=k: assert F(zero,x)==x\n    if x>=k: assert F(one,x)==x\nfor x,y in product(grid,repeat=2):\n    assert F(x,y)==F(y,x) and U(x,y)==U(y,x)\n    assert zero<=F(x,y)<=one and zero<=U(x,y)<=one\n    for z in grid:\n        if y<=z: assert F(x,y)<=F(x,z) and U(x,y)<=U(x,z)\n        assert F(F(x,y),z)==F(x,F(y,z))\n        assert U(U(x,y),z)==U(x,U(y,z))\nchecks=0\nfor x,y,z in product(grid,repeat=3):\n    if U(y,z)<one:\n        assert F(x,U(y,z))==U(F(x,y),F(x,z)),(x,y,z)\n        checks+=1\n        if min(x,y,z)>=a:\n            p,q,r=map(normalized,(x,y,z))\n            assert q+r<1 and p*(q+r)==p*q+p*r<1\nv=Q(7,8)\nassert U(v,v)==one>v\n# Printed case ii forces min(e,1) on the closed mixed rectangle.\nassert min(e,one)==e!=U(e,one)\nassert e>k\nprint(f'k={k}, e={e}, a={a}; U(7/8,7/8)={U(v,v)}, U(e,1)={U(e,one)}, printed U(e,1)={e}')\nprint(f'{checks} exact CD checks; analytic min/max/upper-product split in script. Cases i, ii, iii fail respectively by nonidempotence, closed endpoint, e>k.')\nprint('CONFIRMED')\n",
+     "output": "k=1/4, e=1/2, a=3/4; U(7/8,7/8)=1, U(e,1)=1, printed U(e,1)=1/2\n14625 exact CD checks; analytic min/max/upper-product split in script. Cases i, ii, iii fail respectively by nonidempotence, closed endpoint, e>k.\nCONFIRMED\n"
     },
-    "fact": "按论文第3节的引理3.3，在 e=1/2、k=1/4、a=3/4 时，满足(CD)的该构造之 U(7/8,7/8) 在第(i)种形式中应为 7/8，实际是 1。",
-    "at": "2026-12-19T12:38:48Z",
+    "fact": "Lemma 3.3(ii) 式(3.16) 把混合域的 [0,e) 写成 [0,e]，于是对任何 a≥e，第一分支给 U(e,1)=e，直接违反中性元必须满足 U(e,1)=1。取 k=1/4,e=1/2,a=3/4，U 在上块使用缩放 Łukasiewicz t-conorm，混合区取 min，F 在上块使用缩放乘积 t-norm、下块取 max，并按 k 拼接；这种非幂等的条件分配构造不属于(i)、(iii)，印刷(ii)亦因中性元失败而排除。将两处 [0,e] 的右端改成开端点，恢复通常 U_min 的混合域及本意。正文下一主定理采用正确的条件分配构造；所引 Jočić 2013 全文尚未取得，本票针对本论文公式。",
+    "at": "2026-12-19T12:56:14Z",
     "passed": true,
     "publish_at": "2026-12-19T12:38:48Z"
    }
@@ -45715,9 +45752,6 @@
   },
   "A2223s1.claim_1": {
    "original": "The last row prints characteristic polynomial t⁵−5t³+5t+2 together with eigenvalue +2."
-  },
-  "A3766s30.claim_1": {
-   "original": "The learning theory literature distinguishes between {\\em strong} learning, in which the learning algorithm is required to produce hypotheses with arbitrarily low error (as in \\defref{PAC}, where the parameter $\\alpha$ can be arbitrarily small), and {\\em weak} learning, in which the learner is only required to produce a hypothesis with error bounded below $1/2$ by a polynomially small margin. The separation proved in this section (\\thmref{nasqnotsq}) applies only to {\\em strong} learning: although no nonadaptive SQ learner can produce a hypothesis with error much better than $1/4$,  it is simple to design a nonadaptive weak SQ learner for $\\mparity$ under the uniform distribution with error exactly 1/4."
   },
   "A7449.claim_1": {
    "original": "Theorem 1. If n ≥ 1 and A ⊆ Z_4^n is progression-free, then letting γ := max{ (1/2)(H(0.5 − ε) + H(2ε)) : 0 < ε < 0.25 } ≈ 0.926 we have |A| ≤ 4γ^n. (H(x) = −x log2 x − (1−x) log2(1−x), 0 < x < 1.)",
