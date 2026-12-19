@@ -44845,19 +44845,59 @@
   },
   "A7294.claim_2": {
    "original": "Suppose that $O_n$ are linear crossed octagonal graphs. Then\n$\\lim_{n\\rightarrow \\infty}\\frac{Kf(O_n)}{W(O_n)}=\\frac{1}{4}$.",
-   "plain": "W 是 Wiener 指数，即所有无序顶点对的最短路径距离之和，直接按图 1 的图定义（不采用第 10 页证明中算出的多项式；该多项式与图上的真实距离和从 n=1 起就不符，属原文笔误，不影响极限）。结论按印刷版：n→∞ 时 Kf(O_n)/W(O_n) 的极限为 1/4。"
+   "plain": "W 是 Wiener 指数，即所有无序顶点对的最短路径距离之和，直接按图 1 的图定义（不采用第 10 页证明中算出的多项式；该多项式与图上的真实距离和从 n=1 起就不符，属原文笔误，不影响极限）。结论按印刷版：n→∞ 时 Kf(O_n)/W(O_n) 的极限为 1/4。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7294,
+     "verdict": "ok",
+     "note": "The paper states, 'Suppose that O_n are linear crossed octagonal graphs. Then lim_{n→∞} Kf(O_n)/W(O_n)=1/4.' The Lean Wiener index is computed directly from shortest-path distances on the same graph, and using a natural-number-indexed limit is equivalent to the paper's integer n → ∞ limit.",
+     "readback": "As n tends to infinity through the natural numbers, the ratio of the graph's Kirchhoff index to its Wiener index—the latter being the sum of shortest-path distances over all unordered pairs—tends to 1/4.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7294.claim_3": {
    "original": "For linear crossed\n  octagonal graphs $O_n$,\n$Kf^*(O_n)=\\frac{507n^3+559n^2+204n+8}{6}$.",
-   "plain": "Kf* 是乘法度-Kirchhoff 指数：所有无序顶点对上 d_u d_v r_uv 之和，d 为顶点度，r 为电阻距离。结论按印刷版：n≥1 时 Kf*(O_n)=(507n^3+559n^2+204n+8)/6。"
+   "plain": "Kf* 是乘法度-Kirchhoff 指数：所有无序顶点对上 d_u d_v r_uv 之和，d 为顶点度，r 为电阻距离。结论按印刷版：n≥1 时 Kf*(O_n)=(507n^3+559n^2+204n+8)/6。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7294,
+     "verdict": "ok",
+     "note": "The paper states, 'For linear crossed octagonal graphs O_n, Kf*(O_n)=(507n^3+559n^2+204n+8)/6.' The Lean definition uses exactly the degree-weighted effective-resistance sum from the introduction, and the printed numerator and denominator are retained unchanged.",
+     "readback": "For every natural number n ≥ 1, the multiplicative degree-Kirchhoff index of the Lean graph O_n—defined as the sum over unordered pairs of the product of the two vertex degrees times their effective resistance—equals (507 n^3 + 559 n^2 + 204 n + 8) / 6.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_4": {
    "original": "y_3(n,k;\\lambda;a,b)=\\sum_{j=0}^{k}\\sum_{m=0}^{n}\\binom{n}{m}a^{m}b^{n-m}y_1(m,j;\\lambda)S_2(n-m,k-j).",
-   "plain": "y_1 按生成函数定义；S_2 为第二类 Stirling 数，按原文背景里的生成函数 (e^t-1)^v/v! 定义（Lean 里同样用形式幂级数系数）。命题对一般 n,k、λ、实数 a,b 陈述这一恒等式。"
+   "plain": "y_1 按生成函数定义；S_2 为第二类 Stirling 数，按原文背景里的生成函数 (e^t-1)^v/v! 定义（Lean 里同样用形式幂级数系数）。命题对一般 n,k、λ、实数 a,b 陈述这一恒等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The paper states y_3(n,k;λ;a,b)=∑_{j=0}^k∑_{m=0}^n binom(n,m)a^m b^{n-m} y_1(m,j;λ)S_2(n-m,k-j). The Lean sums have exactly these inclusive ranges, and the natural-number subtractions occur only inside bounded ranges, so no truncation issue arises.",
+     "readback": "For all nonnegative integers n and k, complex λ, and real a and b, y_3(n,k;λ;a,b) equals the double sum over j=0,...,k and m=0,...,n of binomial(n,m) a^m b^{n-m} y_1(m,j;λ) S_2(n-m,k-j), where y_1 and S_2 are the generating-function-defined numbers and Stirling numbers of the second kind.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_19": {
    "original": "W_n^{(-k)}(\\lambda)=(2k)!y_2(n,k;\\lambda).",
-   "plain": "W_n^{(-k)}(λ) 为 W 的负阶版本（生成函数 (λe^t+λ^{-1}e^{-t}+2)^k）。λ≠0。"
+   "plain": "W_n^{(-k)}(λ) 为 W 的负阶版本（生成函数 (λe^t+λ^{-1}e^{-t}+2)^k）。λ≠0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The paper states “W_n^{(-k)}(λ)=(2k)! y_2(n,k;λ).” The Lean definitions use exactly the positive k-th power of λe^t + λ^{-1}e^{-t} + 2 for W^{(-k)} and the reciprocal of (2k)! in y_2, so the two coefficient extractions match. The condition λ ≠ 0 is the implicit domain needed for λ^{-1}, and no further inversion of the series is involved.",
+     "readback": "For every natural number n and k and every nonzero complex λ, the negative-order coefficient W_n^{(-k)}(λ), defined by extracting n! times the t^n coefficient from (λe^t + λ^{-1}e^{-t} + 2)^k, equals (2k)! times y_2(n,k;λ).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3759s50.claim_1": {
    "original": "p. 2, paragraph after (2), using the linear encoding, exact Hamming distance and recovery from other symbols in Definitions 2–4, with greater message dimension and unchanged redundancy."

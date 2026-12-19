@@ -45224,7 +45224,17 @@
   },
   "A7289.claim_5": {
    "original": "Let $n\\ge\\sum_{i=1}^{s}n_i$, $n_i\\ge l_{i,1}+l_{i,2}+\\ldots+l_{i,t_i}$, $l_{i,1}\\ge l_{i,2}\\ge\\ldots\\ge l_{i,t_i}\\ge k_m$, $i\\in\\{1,2,\\ldots,s\\}$. If there is at most one odd in $\\{l_{1,1},\\ldots,l_{1,t_1},\\ldots,\\ldots,l_{s,1},\\ldots,l_{s,t_s},k_m\\}$, then $\\sum_{i=1}^{s}ex_{con}(n_i,P_{l_{i,1}}\\cup\\ldots\\cup P_{l_{i,t_i}}\\cup P_{k_m})+ex(n-\\sum_{i=1}^{s}n_i,P_{k_m})\\le \\max\\{[n,\\sum_{i=1}^{s}\\sum_{j=1}^{t_i}l_{i,j}+k_m,k_m],[n,\\sum_{i=1}^{s}\\sum_{j=1}^{t_i}l_{i,j}+k_m]\\}$.",
-   "plain": "s 组参数写成 Fin s 索引的 ls（每组的 l 列表）与 ns（每组的 n_i）。假设：每组 l 降序、每个 l≥k_m、所有 l 与 k_m 中至多一个奇数、n_i≥Σ_j l_{i,j}（照印，不含 k_m）、n≥Σ n_i。结论照印。"
+   "plain": "s 组参数写成 Fin s 索引的 ls（每组的 l 列表）与 ns（每组的 n_i）。假设：每组 l 降序、每个 l≥k_m、所有 l 与 k_m 中至多一个奇数、n_i≥Σ_j l_{i,j}（照印，不含 k_m）、n≥Σ n_i。结论照印。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7289,
+     "verdict": "problem",
+     "note": "The paper's context has km≥3, and the lemma requires indexed entries l_{i,1},...,l_{i,t_i} with a least entry at least km. Lean requires only every listed value to be at least km; it neither requires 3≤km nor nonempty lists or positive s. For km=0 or km=1, the final bracketThree evaluates with divisor km−1 equal to 0, where Lean's default division/modulo behavior enters—exactly the junk-value case the checklist forbids.",
+     "readback": "For any natural s, km and n, finite indexed lists of natural numbers, and numbers ni, if every list is non-increasing and all its entries are at least km, there is at most one odd among all list entries and km, ni is at least the sum of the i-th list, and sum ni≤n, then the sum of the connected Turán numbers for the corresponding forests with an added P_{km}, plus ex(n−sum ni,P_{km}), is at most max([n,sum list entries+km,km],[n,sum list entries+km]).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7292.claim_3": {
    "original": "Suppose r>1 and s<-1 are the only eigenvalues of G different from ±1. (i) One connected component of G has all vertex degrees at least 2, and all other connected components are isomorphic to K_2. (ii) Suppose u and v are distinct vertices with degrees d_u and d_v, and each neighbor of u is also a neighbor of v. Then d_v - d_u ≥ 3.",
@@ -45232,11 +45242,31 @@
   },
   "A7296.claim_8": {
    "original": "If n is an even integer, y_3(n,k;1;1,-1)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j}(-2)^{k-j}(2j)!T(n,j). If n is an odd integer, y_3(n,k;1;1,-1)=0.",
-   "plain": "中心阶乘数 T(n,j) 按原文 F_T(t,k)=1/(2k)!(e^t+e^{-t}-2)^k=∑ T(n,k)t^{2n}/(2n)! 定义（Lean 里取 t^{2n} 系数乘 (2n)!）。照印刷版保留 (-2)^{k-j} 与 T(n,j)。命题写成两个合取：偶数 n 的等式与奇数 n 的等式。"
+   "plain": "中心阶乘数 T(n,j) 按原文 F_T(t,k)=1/(2k)!(e^t+e^{-t}-2)^k=∑ T(n,k)t^{2n}/(2n)! 定义（Lean 里取 t^{2n} 系数乘 (2n)!）。照印刷版保留 (-2)^{k-j} 与 T(n,j)。命题写成两个合取：偶数 n 的等式与奇数 n 的等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The paper states the same even-n formula and the odd-n vanishing result. The Lean definition of T(n,j) uses the coefficient of t^{2n}/(2n)!, so its central-factorial indexing matches equation (CT-1).",
+     "readback": "For all nonnegative n and k, if n is even then y_3(n,k;1;1,-1) equals 1/k! times the sum from j=0 to k of binomial(k,j)(-2)^{k-j}(2j)! T(n,j); and if n is odd then the same y_3 value is zero, where T(n,j) are the second-kind central factorial numbers.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_9": {
    "original": "\\int_0^1 y_3(n,k;\\lambda;1,x)dx=\\frac{1}{n+1}\\sum_{m=0}^{n}k^{m}y_1(n-m,k;\\lambda) or \\int_0^1 y_3(n,k;\\lambda;1,x)dx=\\frac{1}{(n+1)k!}\\sum_{j=0}^{k}\\binom{k}{j}j^{n}\\lambda^{j}\\sum_{m=0}^{n}k^{m}j^{-m}.",
-   "plain": "照印刷版把两个「or」之后的等式都写成合取（原文以 or 连接，实为同一积分的两个表达式）。积分为 ℂ 值函数在 [0,1] 上的区间积分。第二个式子中的 j^{-m} 用整数幂；j=0 且 m>0 时 Lean 约定 0^{-m}=0（原文该处本身未处理 j=0 的奇点，照印刷版保留）。"
+   "plain": "照印刷版把两个「or」之后的等式都写成合取（原文以 or 连接，实为同一积分的两个表达式）。积分为 ℂ 值函数在 [0,1] 上的区间积分。第二个式子中的 j^{-m} 用整数幂；j=0 且 m>0 时 Lean 约定 0^{-m}=0（原文该处本身未处理 j=0 的奇点，照印刷版保留）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "problem",
+     "note": "The paper states “We have ∫₀¹ y₃(n,k;λ;1,x) dx = 1/(n+1) ∑ ... or ... = 1/((n+1)k!) ∑ ... j^n λ^j ∑ ... j^{−m}”. The printed inner sum starts at j=0 and contains j^{−m}, while the paper only defines 0^s for natural-number exponents and never defines 0^{−m}. Lean's complex inverse-power convention sets 0^{−m}=0 for m>0, so in the Lean conjunction the j=0, m=n>0 contribution is lost; for example n=k=1 gives second right-hand side λ but integral λ+1/2, making the proposition false.",
+     "readback": "The Lean proposition asserts, for every n, k ∈ ℕ and λ ∈ ℂ, that the complex-valued integral over [0,1] of y₃(n,k;λ;1,x) equals both (1/(n+1)) ∑_{m=0}^{n} k^m y₁(n−m,k;λ) and 1/((n+1)k!) ∑_{j=0}^{k} C(k,j) j^n λ^j ∑_{m=0}^{n} k^m j^{−m}, where y₁ and y₃ are defined by the corresponding exponential generating functions.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3761s50.claim_1": {
    "original": "The printed description of a positive distance layer by neighbors in the preceding layer."

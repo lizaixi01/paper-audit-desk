@@ -45636,11 +45636,31 @@
   },
   "A7292.claim_8": {
    "original": "A graph G ∈ G is determined by its spectrum, unless G is one of the following: G is of type (ii) and (a,k)=(1,16) or (2,7); G is of type (ii) with a=2 and k a composite number; G is of type (iii) and ℓm has a divisor strictly between ℓ and m; G is of type (iv).",
-   "plain": "DeterminedBySpectrum G 指任何与 G 同谱的有限图都同构于 G。“unless”解释为：对 G ∈ G，或者 G 被谱确定，或者 G 属于下列例外之一：类型 (ii) 且 (a,k)=(1,16) 或 (2,7)；类型 (ii) 且 a=2、k 为合数（在类型 (ii) 中 k≥2，故写成 ¬ Nat.Prime k）；类型 (iii) 且存在 d ∣ ℓm 满足 m<d<ℓ 或 ℓ<d<m（按字面保留“strictly between ℓ and m”两个方向；因为类型 (iii) 有 m≤ℓ，实际只有 m<d<ℓ 可能）；类型 (iv)（两个图之一）。"
+   "plain": "DeterminedBySpectrum G 指任何与 G 同谱的有限图都同构于 G。“unless”解释为：对 G ∈ G，或者 G 被谱确定，或者 G 属于下列例外之一：类型 (ii) 且 (a,k)=(1,16) 或 (2,7)；类型 (ii) 且 a=2、k 为合数（在类型 (ii) 中 k≥2，故写成 ¬ Nat.Prime k）；类型 (iii) 且存在 d ∣ ℓm 满足 m<d<ℓ 或 ℓ<d<m（按字面保留“strictly between ℓ and m”两个方向；因为类型 (iii) 有 m≤ℓ，实际只有 m<d<ℓ 可能）；类型 (iv)（两个图之一）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7292,
+     "verdict": "ok",
+     "note": "The paper says: \"A graph G∈G is determined by its spectrum, unless G is one of the following\" and then lists the same four exceptions. The Lean proposition expresses this as determination-by-spectrum or membership in one of those exceptions, which has the same classical truth conditions; because type (ii) already requires k ≥ 2, \"¬ Nat.Prime k\" is exactly the composite case, and the divisor is required to be strictly between the two Type-III parameters.",
+     "readback": "Every finite connected graph G having exactly two eigenvalues outside {1, -1}, one greater than 1 and the other less than -1, is either determined by its adjacency spectrum among all finite simple graphs, or it belongs to one of four exceptional classes: type (ii) with (a,k) = (1,16) or (2,7); type (ii) with a = 2 and k non-prime (hence composite because k ≥ 2); type (iii) for which l*m has a divisor strictly between m and l; or type (iv).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_15": {
    "original": "W_n(\\lambda)=\\frac{\\lambda}{4}\\sum_{m=0}^{n}\\binom{n}{m}E_m^{*}(1;\\lambda)E_{n-m}^{*}(1;\\lambda).",
-   "plain": "E_m^{*}(1;λ)=E_m^{*(1)}(1;λ)，按原文 (Eul.2) 的第二类 Apostol 型 Euler 多项式定义（x=1，阶 k=1）。W_n 同前，λ≠0。"
+   "plain": "E_m^{*}(1;λ)=E_m^{*(1)}(1;λ)，按原文 (Eul.2) 的第二类 Apostol 型 Euler 多项式定义（x=1，阶 k=1）。W_n 同前，λ≠0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "problem",
+     "note": "The paper states “W_n(λ) = λ/4 Σ ... E_m^*(1;λ) E_{n-m}^*(1;λ).” The Lean equation matches that printed expression, but it quantifies over every λ ≠ 0. The W-series requires λ ≠ -1, since λ + λ^{-1} + 2 = (λ+1)^2/λ, and the E*-series requires λ^2 ≠ -1, since λ + λ^{-1} must not vanish. At those points Lean uses the default inverse of a non-unit power series; for example at λ = i the right-hand E* series becomes the junk zero series, so the universal proposition is not the printed, well-defined statement.",
+     "readback": "For every natural number n and every nonzero complex number λ, the number W_n(λ), defined as n! times the coefficient of t^n in the formal power-series inverse of λe^t + λ^{-1}e^{-t} + 2, equals λ/4 times the sum from m = 0 to n of C(n,m) E_m^{*(1)}(1;λ) E_{n-m}^{*(1)}(1;λ), where E^{*(1)} is the second-kind Apostol-type Euler family with generating function (2/(λe^t + λ^{-1}e^{-t})) e^{t x} at order 1.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3835s55.claim_1": {
    "original": "The assertion of equality throughout the printed chain (9) under the strict spectral branch."

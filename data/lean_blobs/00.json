@@ -47221,7 +47221,17 @@
   },
   "A7293.claim_7": {
    "original": "For positive integers n and r, we have that \\widetilde{A}^+_{n,r}(z) = p_{n,0}^\\mathbf{s}(z) and \\widetilde{A}^-_{n,r}(z) = \\sum_{k=1}^{r-1} p_{n,k}^{\\mathbf{s}}(z), where \\mathbf{s}= (rn,\\ldots, 2r,r). In particular, \\widetilde{A}^+_{n,r}(z) = \\widetilde{E}_{n-1}^{(rn,\\ldots, 2r)}(z).",
-   "plain": "s=(rn,\\ldots,2r,r) 即 s_i=(n-i+1)r（1≤i≤n）、s_0=1。\\widetilde{A}^{\\pm} 同 Theorem 3.2，p、\\widetilde{E} 同 Theorem 1.1。最后一行的 (rn,\\ldots,2r) 长 n-1，取 s'_i=(n-i+1)r（1≤i≤n-1）。"
+   "plain": "s=(rn,\\ldots,2r,r) 即 s_i=(n-i+1)r（1≤i≤n）、s_0=1。\\widetilde{A}^{\\pm} 同 Theorem 3.2，p、\\widetilde{E} 同 Theorem 1.1。最后一行的 (rn,\\ldots,2r) 长 n-1，取 s'_i=(n-i+1)r（1≤i≤n-1）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7293,
+     "verdict": "problem",
+     "note": "The paper states: “For positive integers n and r, we have ... \\widetilde{A}^+_{n,r}(z) = p_{n,0}^{\\mathbf{s}}(z) ... \\widetilde{A}^-_{n,r}(z) = \\sum_{k=1}^{r-1} p_{n,k}^{\\mathbf{s}}(z)” and “In particular, \\widetilde{A}^+_{n,r}(z) = \\widetilde{E}_{n-1}^{(rn,\\ldots,2r)}(z).” However, Lean defines pa_ATildePlus and pa_ATildeMinus through pa_dPlus/pa_dMinus, whose pa_colDes compares the next entry with the current entry, opposite to the paper’s descent condition c_i > c_{i+1} (or equal colors and π_i > π_{i+1}). In addition, pa_isBad uses permutation values 0,...,n−1 while retaining the boundary convention π_0 = 0, so the printed condition π_{j-1} < π_k does not automatically hold at j = 1 as it does for [n] = {1,...,n}; hence the colored polynomials being equated are not the paper’s.",
+     "readback": "For all positive natural numbers n and r, assuming n ≥ 1 and r ≥ 1, the Lean polynomial pa_ATildePlus n r equals p_{n,0} for the size sequence (rn,(n−1)r,...,r), pa_ATildeMinus n r equals the sum of p_{n,k} for 1 ≤ k < r, and pa_ATildePlus n r equals the refined binomial Eulerian polynomial of length n−1 for sizes (rn,(n−1)r,...,2r).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7295.claim_1": {
    "original": "For positive integers r and n, h \\left(\\Delta \\left( \\esd_r \\left(2^{[n]}\\right) \\right), z  \\right) = {\\rm E}_r \\left(  (1 + z + z^2 + \\cdots + z^{r})^n \\right).",
@@ -47229,7 +47239,17 @@
   },
   "A7296.claim_5": {
    "original": "y_3(n,k;\\lambda;a,b)=\\sum_{j=0}^{n}\\binom{n}{j}(a-b)^{j}(bk)^{n-j}y_1(j,k;\\lambda).",
-   "plain": "同上的 y_3、y_1 定义。注意右边 (bk)^{n-j} 中 b,k 为实数 k 为自然数，先按实数算再嵌入复数；左边在下指标 (n-j) 处用自然数减法，但 j 在 0..n 内所以无截断问题。"
+   "plain": "同上的 y_3、y_1 定义。注意右边 (bk)^{n-j} 中 b,k 为实数 k 为自然数，先按实数算再嵌入复数；左边在下指标 (n-j) 处用自然数减法，但 j 在 0..n 内所以无截断问题。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The paper states y_3(n,k;λ;a,b)=∑_{j=0}^n binom(n,j)(a-b)^j(bk)^{n-j}y_1(j,k;λ). The Lean proposition matches the sum, powers, and y_1 indices exactly.",
+     "readback": "For all nonnegative integers n and k, complex λ, and real a and b, y_3(n,k;λ;a,b) equals the sum from j=0 to n of binomial(n,j)(a-b)^j(bk)^{n-j}y_1(j,k;λ).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3829s6.claim_1": {
    "original": "Theorem 3.6 and Eq. (6), including probability 1 − δ and the empirical baseline."

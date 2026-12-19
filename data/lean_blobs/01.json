@@ -45934,15 +45934,45 @@
   },
   "A7296.claim_3": {
    "original": "y_3(n,k;\\lambda;a,b)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j}\\lambda^{j}(bk+j(a-b))^{n}.",
-   "plain": "y_3 按原文 F_{y_3}(t,k;λ;a,b)=e^{bkt}/k!(λe^{(a-b)t}+1)^k（原文 (St2a1)）定义；a,b 为实数（按原文），λ 为复数（原文「real or complex」）。命题：对所有 n,k≥0、λ、实数 a,b 成立。"
+   "plain": "y_3 按原文 F_{y_3}(t,k;λ;a,b)=e^{bkt}/k!(λe^{(a-b)t}+1)^k（原文 (St2a1)）定义；a,b 为实数（按原文），λ 为复数（原文「real or complex」）。命题：对所有 n,k≥0、λ、实数 a,b 成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The paper states y_3(n,k;λ;a,b)=1/k!∑_{j=0}^k binom(k,j)λ^j(bk+j(a-b))^n. Every index range, sign, power, and factorial factor in the Lean proposition agrees with this sentence.",
+     "readback": "For all nonnegative integers n and k, complex λ, and real a and b, y_3(n,k;λ;a,b) equals 1/k! times the sum from j=0 to k of binomial(k,j) λ^j (bk+j(a-b))^n.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_10": {
    "original": "Let k be a positive integer. Then y_3(n+1,k;\\lambda;a,b)=bky_3(n,k;\\lambda;a,b)+(a-b)y_3(n,k-1;\\lambda;a,b).",
-   "plain": "照印刷版：第二项没有 λ（尽管推导中偏微分方程给出的是 (a-b)λF(t,k-1)）。k 为正整数（原文），所以 k-1 无自然数减法截断问题。"
+   "plain": "照印刷版：第二项没有 λ（尽管推导中偏微分方程给出的是 (a-b)λF(t,k-1)）。k 为正整数（原文），所以 k-1 无自然数减法截断问题。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The printed theorem states exactly “Let k be a positive integer. Then we have y₃(n+1,k;λ;a,b)=bky₃(n,k;λ;a,b)+(a−b)y₃(n,k−1;λ;a,b).” The Lean proposition keeps the positive-k hypothesis and, notably, also preserves the printed absence of an explicit factor λ on the last term, even though the preceding displayed differential equation has one.",
+     "readback": "For all nonnegative integers n and all positive integers k, every complex λ, and every real a,b, the sequence y₃ satisfies y₃(n+1,k;λ;a,b)=bk y₃(n,k;λ;a,b)+(a−b)y₃(n,k−1;λ;a,b), with the final y₃ term evaluated at k−1 and with no supplementary factor of λ.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_13": {
    "original": "E_n^{*(-k)}(\\lambda)=\\frac{k!2^{n-k}}{\\lambda^{k}}y_3\\left(n,k;\\lambda^{2};\\frac{1}{2},-\\frac{1}{2}\\right).",
-   "plain": "E_n^{*(-k)}(λ)=E_n^{*(-k)}(0;λ)。同样用整数幂 2^{n-k}，并显式加 λ≠0。"
+   "plain": "E_n^{*(-k)}(λ)=E_n^{*(-k)}(0;λ)。同样用整数幂 2^{n-k}，并显式加 λ≠0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The printed corollary says “Let n be nonnegative integers. Then we have E_n^{*(-k)}(λ)=k!2^{n-k}/λ^k y₃(n,k;λ²;1/2,−1/2).” This is obtained by setting x=0, and Lean's notation smkEsneg is exactly the x=0 specialization. The case k=0 causes no division by k after substitution and is handled consistently.",
+     "readback": "For all nonnegative n and k and every nonzero complex λ, E_n^{*(-k)}(0;λ) equals k!·2^(n−k)/λ^k times y₃(n,k;λ²;1/2,−1/2).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3791s51.claim_1": {
    "original": "The opening of section 5 as printed, giving the coordinate partition and the two locality ranges."

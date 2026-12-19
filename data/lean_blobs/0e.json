@@ -46450,15 +46450,45 @@
   },
   "A7294.claim_6": {
    "original": "Assume that $O_n$ are the linear crossed octagonal graphs. Then\n$Kf(O_n)=2\\cdot(3n+1)\\cdot(\\sum_{i=2}^{3n+1}\\frac{1}{\\alpha_i}+\\sum_{j=1}^{3n+1}\\frac{1}{\\beta_j})$.",
-   "plain": "L_A=L_{V1V1}+L_{V1V2}，L_S=L_{V1V1}-L_{V1V2}，即原文 (2.3) 的分块；V1、V2 是对合 π 交换的两半（编号偶数/奇数）。α_i 为 L_A 的全部特征值（含重数，其中 α_1=0），β_j 为 L_S 的全部特征值；特征值用特征多项式的根表示。结论按印刷版：Kf(O_n)=2(3n+1)(Σ_{i=2}^{3n+1}1/α_i+Σ_{j=1}^{3n+1}1/β_j)。"
+   "plain": "L_A=L_{V1V1}+L_{V1V2}，L_S=L_{V1V1}-L_{V1V2}，即原文 (2.3) 的分块；V1、V2 是对合 π 交换的两半（编号偶数/奇数）。α_i 为 L_A 的全部特征值（含重数，其中 α_1=0），β_j 为 L_S 的全部特征值；特征值用特征多项式的根表示。结论按印刷版：Kf(O_n)=2(3n+1)(Σ_{i=2}^{3n+1}1/α_i+Σ_{j=1}^{3n+1}1/β_j)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7294,
+     "verdict": "ok",
+     "note": "The paper states, 'Kf(O_n)=2·(3n+1)·(∑_{i=2}^{3n+1}1/α_i+∑_{j=1}^{3n+1}1/β_j).' The Lean block matrices are L_{V1V1} ± L_{V1V2} as printed; erasing the single zero eigenvalue from the A-block matches the omission of α_1, while the S-block has no zero eigenvalue for n ≥ 1.",
+     "readback": "For every natural number n ≥ 1, the Kirchhoff index of O_n equals 2(3n+1) times the sum of the reciprocals of all nonzero eigenvalues of the block L_A, plus the sum of the reciprocals of all eigenvalues of the block L_S, where eigenvalues are taken as roots of the corresponding real characteristic polynomials.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7294.claim_7": {
    "original": "Assume that $0=\\alpha_1< \\alpha_2\\leq \\cdots\\leq \\alpha_{3n+1}$\nare the eigenvalues of $L_{A}$. One gets\n$\\sum_{i=2}^{3n+1}\\frac{1}{\\alpha_i}=\\frac{n(3n+2)}{4}$.",
-   "plain": "L_A 同 Lemma 3.1（L_{V1V1}+L_{V1V2}）。若 0=α_1<α_2≤…≤α_{3n+1} 是 L_A 的特征值，则 Σ_{i=2}^{3n+1}1/α_i=n(3n+2)/4。n≥1。"
+   "plain": "L_A 同 Lemma 3.1（L_{V1V1}+L_{V1V2}）。若 0=α_1<α_2≤…≤α_{3n+1} 是 L_A 的特征值，则 Σ_{i=2}^{3n+1}1/α_i=n(3n+2)/4。n≥1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7294,
+     "verdict": "ok",
+     "note": "The paper states: “Assume that 0=α1<α2≤⋯≤α_{3n+1} are the eigenvalues of L_A. One gets ∑_{i=2}^{3n+1} 1/α_i = n(3n+2)/4.” The Lean block construction reproduces L_A and removes the zero eigenvalue before taking reciprocals, so it states exactly this formula for the paper's positive values of n.",
+     "readback": "For every natural number n with n ≥ 1, form the Laplacian of the constructed linear crossed octagonal graph O_n, take the 3n+1 dimensional block L_A obtained from the even/odd pairing, collect all real characteristic roots, delete a zero root, and sum the reciprocals of the remaining roots; the sum is n(3n+2)/4.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_11": {
    "original": "Let k be nonnegative integer. Then E_n^{(-k)}(\\lambda)=k!2^{-k}y_1(n,k;\\lambda).",
-   "plain": "E_n^{(-k)}(λ) 按原文 ((λe^t+1)/2)^k 的生成函数定义；2^{-k} 用 (2^k)^{-1}。"
+   "plain": "E_n^{(-k)}(λ) 按原文 ((λe^t+1)/2)^k 的生成函数定义；2^{-k} 用 (2^k)^{-1}。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The paper states “Let k be nonnegative integer. Then we have E_n^{(-k)}(λ)=k!2^(−k)y₁(n,k;λ).” The Lean expression (2^k)⁻¹ is the same factor as 2^(−k) over ℂ, and the generating-function definition matches equation (ae-1).",
+     "readback": "For every nonnegative integer n, nonnegative integer k, and complex λ, the coefficient-defined negative-order first-kind Apostol–Euler number E_n^{(-k)}(λ) equals k!·2^(−k)·y₁(n,k;λ).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3789s50.claim_1": {
    "original": "The printed description of a positive distance layer by neighbors in the preceding layer."

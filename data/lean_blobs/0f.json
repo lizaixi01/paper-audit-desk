@@ -49206,7 +49206,17 @@
   },
   "A7296.claim_18": {
    "original": "W_n^{(k)}(x;\\lambda)=\\frac{1}{4^{k}}\\sum_{m=0}^{n}(-1)^{n-m}\\binom{n}{m}E_m^{(k)}\\left(\\frac{x}{2};\\lambda\\right)E_{n-m}^{(k)}\\left(\\frac{x}{2};\\lambda^{-1}\\right).",
-   "plain": "E_m^{(k)}(x/2;λ) 按原文 (Cad3) 第一类 Apostol-Euler 多项式定义。λ≠0（含 λ^{-1}）。"
+   "plain": "E_m^{(k)}(x/2;λ) 按原文 (Cad3) 第一类 Apostol-Euler 多项式定义。λ≠0（含 λ^{-1}）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "problem",
+     "note": "The paper states equation (w1c), “W_n^{(k)}(x;λ) = 1/4^k Σ ...”, with the same factor and sign. Lean only assumes λ ≠ 0, but λ = -1 makes all three relevant denominators λe^t + λ^{-1}e^{-t} + 2, λe^t + 1, and λ^{-1}e^t + 1 have zero constant terms. This is not harmless: with k = 0, n = 1, x = 1, and λ = -1 the Lean left side is 1 while the right-side convolution is 0, so the extra singular value makes the proposition false.",
+     "readback": "For every natural number n and k, every real x, and every nonzero complex λ, W_n^{(k)}(x;λ) equals 4^{-k} times the sum from m = 0 to n of (-1)^{n-m} C(n,m) E_m^{(k)}(x/2;λ) E_{n-m}^{(k)}(x/2;λ^{-1}), where the first-kind Apostol-Euler polynomials E_n^{(k)}(z;λ) come from (2/(λe^t + 1))^k e^{t z}.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3663s51.claim_1": {
    "original": "The opening of section 5 as printed, giving the coordinate partition and the two locality ranges."

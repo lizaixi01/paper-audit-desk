@@ -44893,11 +44893,31 @@
   },
   "A7289.claim_2": {
    "original": "Let $n\\ge 10$. Then $ex(n,P_5\\cup P_5)=\\max\\{[n,10,5],3n-5\\}$. Moreover, the extremal graphs are $K_9\\cup Ex(n,P_5)$ and $K_3+(K_2\\cup\\overline{K}_{n-5})$.",
-   "plain": "极值图列表中 K_9 已占 9 个顶点，故 Ex(n,P_5) 只能读作 n-9 个顶点上的极值图（印刷版的 n 应为 n-9，属笔误）；其余照印。本命题同时写了数值等式与极值图的完备分类：任何 n 顶点极值图都同构于这两类之一。"
+   "plain": "极值图列表中 K_9 已占 9 个顶点，故 Ex(n,P_5) 只能读作 n-9 个顶点上的极值图（印刷版的 n 应为 n-9，属笔误）；其余照印。本命题同时写了数值等式与极值图的完备分类：任何 n 顶点极值图都同构于这两类之一。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7289,
+     "verdict": "problem",
+     "note": "The printed theorem says: “Moreover, the extremal graphs are K9∪Ex(n,P5) and K3+(K2∪\\overline{K}_{n-5}).” Since Ex(n,P5) is defined to have n vertices, K9∪Ex(n,P5) would have n+9 vertices; the Lean silently changes this to an extremal graph on n−9 vertices. That is an evident correction of the printed index and is forbidden by as_printed.",
+     "readback": "For every n≥10, ex(n,P5 disjoint union P5) equals max([n,10,5],3n−5), and every extremal graph on n vertices is isomorphic either to K9 joined disjointly with an extremal P5-free graph on n−9 vertices or to K3 joined to (K2 disjoint union an independent set of size n−5).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7289.claim_4": {
    "original": "Let $G$ be a graph with $n$ vertices. If $k_1\\ge k_2\\ge 3$, $n\\ge k_1+k_2$, $k_1,k_2$ are not both odd, then $ex(n,P_{k_1}\\cup P_{k_2})= \\max\\{[n,k_1,k_1],[n,k_1+k_2,k_2],[n,k_1+k_2]\\}$. Moreover, if $k_1,k_2$ are both even, then the extremal graphs are $Ex(n,P_{k_1})$, $K_{k_1+k_2-1}\\cup Ex(n-k_1-k_2+1,P_{k_2})$, $K_{\\frac{k_1+k_2}{2}-1}+\\overline{K}_{n-\\frac{k_1+k_2}{2}+1}$.",
-   "plain": "照印。极值图的三类写成完备分类（每个极值图同构于其一）：Ex(n,P_{k_1})；K_{k_1+k_2-1} 与 n-k_1-k_2+1 顶点上 P_{k_2} 的极值图的并；K_{(k_1+k_2)/2-1} 与 K̄_{n-(k_1+k_2)/2+1} 的联。"
+   "plain": "照印。极值图的三类写成完备分类（每个极值图同构于其一）：Ex(n,P_{k_1})；K_{k_1+k_2-1} 与 n-k_1-k_2+1 顶点上 P_{k_2} 的极值图的并；K_{(k_1+k_2)/2-1} 与 K̄_{n-(k_1+k_2)/2+1} 的联。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7289,
+     "verdict": "ok",
+     "note": "The printed lemma states the same maximum and lists “Ex(n,P_{k1}), K_{k1+k2-1}∪Ex(n-k1-k2+1,P_{k2}), K_{(k1+k2)/2-1}+\\overline{K}_{n-(k1+k2)/2+1}” when both parameters are even. The Lean hypotheses, non-both-odd condition, n≥k1+k2 bound, and all three extremal alternatives agree.",
+     "readback": "For k1≥k2≥3 and n≥k1+k2, provided k1,k2 are not both odd, ex(n,P_{k1} disjoint union P_{k2}) equals max([n,k1,k1],[n,k1+k2,k2],[n,k1+k2]); when both are even, every extremal graph is isomorphic to an extremal P_{k1}-free graph on n vertices, to K_{k1+k2−1} disjoint from an extremal P_{k2}-free graph on n−k1−k2+1 vertices, or to K_{(k1+k2)/2−1} joined to an independent set of size n−(k1+k2)/2+1.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7293.claim_5": {
    "original": "For positive integers n, r with r \\ge 2 we have that \\widetilde{A}^+_{n,r}(z) \\ll \\widetilde{A}^-_{n,r}(z) and hence \\widetilde{A}_{n,r}(z) = \\widetilde{A}^+_{n,r}(z) + \\widetilde{A}^-_{n,r}(z) has only real roots.",
@@ -44905,11 +44925,31 @@
   },
   "A7294.claim_1": {
    "original": "Suppose that $O_n$ are the linear crossed octagonal graphs. Then\n$Kf(O_n)=\\frac{27n^3+51n^2+26n+4}{6}$.",
-   "plain": "O_n 是图 1 的线性交叉八边形图：6n+2 个顶点排成 3n+1 列、每列两个顶点，相邻列之间任意两点相连，列号为 3 的倍数时同列两点相连（沿用已有形式化 A1747 的图模型）。Kf 是 Kirchhoff 指数，即所有无序顶点对的电阻距离之和；电阻距离 r_uv 用拉普拉斯矩阵删去一个顶点后的主子矩阵 L0 的逆上的二次型 (e_u-e_v)^T L0^{-1} (e_u-e_v) 定义，这是等效电阻的标准矩阵刻画。结论按印刷版：n≥1 时 Kf(O_n)=(27n^3+51n^2+26n+4)/6。"
+   "plain": "O_n 是图 1 的线性交叉八边形图：6n+2 个顶点排成 3n+1 列、每列两个顶点，相邻列之间任意两点相连，列号为 3 的倍数时同列两点相连（沿用已有形式化 A1747 的图模型）。Kf 是 Kirchhoff 指数，即所有无序顶点对的电阻距离之和；电阻距离 r_uv 用拉普拉斯矩阵删去一个顶点后的主子矩阵 L0 的逆上的二次型 (e_u-e_v)^T L0^{-1} (e_u-e_v) 定义，这是等效电阻的标准矩阵刻画。结论按印刷版：n≥1 时 Kf(O_n)=(27n^3+51n^2+26n+4)/6。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7294,
+     "verdict": "ok",
+     "note": "The paper states, 'Suppose that O_n are the linear crossed octagonal graphs. Then Kf(O_n)=(27n^3+51n^2+26n+4)/6.' The Lean adjacency gives 6n+2 vertices and reproduces the printed Laplacian blocks, while the n ≥ 1 restriction is the paper's natural range and avoids any degenerate interpretation.",
+     "readback": "For every natural number n ≥ 1, the Kirchhoff index of the Lean graph O_n—defined as the sum, over all unordered vertex pairs, of effective resistances obtained from the reduced graph Laplacian—equals (27 n^3 + 51 n^2 + 26 n + 4) / 6 as a real number.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_16": {
    "original": "Let n be a positive integer. Then \\sum_{m=0}^{n}\\binom{n}{m}W_{n-m}^{(k)}(\\lambda)y_2(m,k;\\lambda)=0.",
-   "plain": "W_n^{(k)}(λ) 按 1/(λe^t+λ^{-1}e^{-t}+2)^k 定义，y_2 按 (C1) 定义。λ≠0（含 λ^{-1}）。"
+   "plain": "W_n^{(k)}(λ) 按 1/(λe^t+λ^{-1}e^{-t}+2)^k 定义，y_2 按 (C1) 定义。λ≠0（含 λ^{-1}）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "problem",
+     "note": "The paper says “Let n be a positive integer. Then we have Σ_{m=0}^n C(n,m) W_{n-m}^{(k)}(λ) y_2(m,k;λ)=0.” The indices and sum bounds are correct, but the Lean hypothesis λ ≠ 0 permits λ = -1, where the formal series W_n^{(k)} is an inverse of a series with zero constant term and hence uses Lean's default non-unit inverse. Even though the displayed convolution may happen to become zero there for some k, that is junk-value behavior rather than the printed generating-function statement.",
+     "readback": "For every positive natural number n, every natural number k, and every nonzero complex λ, the binomial convolution sum from m = 0 to n of C(n,m) W_{n-m}^{(k)}(λ) y_2(m,k;λ) is zero, where W_n^{(k)} is obtained from (λe^t + λ^{-1}e^{-t} + 2)^{-k} and y_2 from 1/(2k)! times the k-th power of λe^t + λ^{-1}e^{-t} + 2.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3805s15.claim_1": {
    "original": "The printed Eq. (4), retaining its degree-d factors on the right side."

@@ -48477,11 +48477,31 @@
   },
   "A7296.claim_17": {
    "original": "W_n^{(k)}(x;\\lambda)=\\sum_{m=0}^{n}\\binom{n}{m}x^{n-m}W_m^{(k)}(\\lambda).",
-   "plain": "W_n^{(k)}(x;λ) 按原文 G_w(t,x,k;λ)=e^{tx}F_w(t,k;λ) 定义。λ≠0。"
+   "plain": "W_n^{(k)}(x;λ) 按原文 G_w(t,x,k;λ)=e^{tx}F_w(t,k;λ) 定义。λ≠0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "problem",
+     "note": "The printed theorem is “W_n^{(k)}(x;λ) = Σ_{m=0}^n C(n,m) x^{n-m} W_m^{(k)}(λ).” Its Lean translation has the right summation, powers, and real-x domain, but again omits the necessary regularity condition λ ≠ -1. At λ = -1 the defining inverse of λe^t + λ^{-1}e^{-t} + 2 has zero constant term and Lean falls back on its default inverse instead of the printed object.",
+     "readback": "For every natural number n and k, every real x, and every nonzero complex λ, the number W_n^{(k)}(x;λ), defined by extracting n! times the t^n coefficient from e^{x t}/(λe^t + λ^{-1}e^{-t} + 2)^k, equals the sum from m = 0 to n of C(n,m) x^{n-m} W_m^{(k)}(λ).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_20": {
    "original": "E_n^{*(-k)}(\\lambda)=\\sum_{m=0}^{k}\\binom{k}{m}\\frac{1}{2^{m}}W_n^{(-m)}(\\lambda).",
-   "plain": "照印刷版转写，1/2^m 写成 (2^m)^{-1}。λ≠0。"
+   "plain": "照印刷版转写，1/2^m 写成 (2^m)^{-1}。λ≠0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The printed statement is E_n^{*(-k)}(λ)=∑_{m=0}^k binom(k,m)2^{-m}W_n^{(-m)}(λ). The Lean statement has the same index range, coefficient, and definition of W_n^{(-m)}. The condition λ≠0 only makes explicit the domain required by the occurring λ^{-1}.",
+     "readback": "For every pair of nonnegative integers n and k and every nonzero complex number λ, the second-kind Apostol-type Euler number E_n^{*(-k)}(λ) equals the sum from m=0 to k of binomial(k,m) times 2^{-m} times W_n^{(-m)}(λ), where W_n^{(-m)} is defined by the coefficient of t^n/n! in (λe^t+λ^{-1}e^{-t}+2)^m.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3348s56.claim_1": {
    "original": "The assertion that the binomial sequence with lower argument the floor of j divided by p is log concave."
