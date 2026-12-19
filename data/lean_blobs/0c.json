@@ -48789,11 +48789,31 @@
   },
   "A7347.claim_2": {
    "original": "Let the real function f(u) and the monotone function g(u) satisfy the conditions: f′(u) is monotone, |f′(u)| ≥ m1 > 0 and |g(u)| ≤ M. Then the estimate holds: ∫_a^b g(u)e(f(u))du ≪ M/m1.",
-   "plain": "第一导数型积分估计。对实函数 f、g 与实数 a≤b，若 f′ 在 [a,b] 上单调（增或减）、g 在 [a,b] 上单调、m1>0、|f′|≥m1、|g|≤M，则 |∫_a^b g(u)e(f(u))du|≤C·M/m1，C 为绝对常数（用 ∃C, 0≤C 表达）。读法：原文积分默认 a<b，故补上 a≤b；『monotone』按增或减两种都算；e(f(u))=exp(2πi f(u))。"
+   "plain": "第一导数型积分估计。对实函数 f、g 与实数 a≤b，若 f′ 在 [a,b] 上单调（增或减）、g 在 [a,b] 上单调、m1>0、|f′|≥m1、|g|≤M，则 |∫_a^b g(u)e(f(u))du|≤C·M/m1，C 为绝对常数（用 ∃C, 0≤C 表达）。读法：原文积分默认 a<b，故补上 a≤b；『monotone』按增或减两种都算；e(f(u))=exp(2πi f(u))。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7347,
+     "verdict": "ok",
+     "note": "The paper states: if f′ is monotone, |f′(u)|≥m1>0 and |g(u)|≤M for monotone g, then ∫_a^b g(u)e(f(u))du≪M/m1. The Lean proposition uses the same intervalwise monotonicity and derivative hypotheses, the same complex exponential normalization, and a uniform constant C.",
+     "readback": "There is an absolute C≥0 such that for all real functions f,g and real a≤b,m1,M, if g is monotone on [a,b], either f′ is monotone or antitone on [a,b], 0<m1, |f′(u)|≥m1 for every u in [a,b], and |g(u)|≤M there, then the norm of ∫_a^b g(u)e(f(u))du is at most C M/m1.",
+     "at": "2026-12-19T17:14:32Z"
+    }
+   ]
   },
   "A7347.claim_4": {
    "original": "For a suitable c>0 the function L(s,χ), s=σ+it, has no zeros in the region σ ≥ 1−δ(q,t), δ(q,t) = c/max(ln q, ln^{3/4}(|t|+3) ln^{3/4} ln(|t|+3)), for all characters χ modulo q, except possibly for a simple real zero β1 of the L-function defined by an exceptional character χ1.",
-   "plain": "无零点区域。存在 c>0，使对任意模 q≥1、任意实数 t,σ 满足 σ≥1−δ(q,t)（δ(q,t)=c/max(ln q, (ln(|t|+3))^{3/4}(ln ln(|t|+3))^{3/4})）及任意模 q 的 Dirichlet 特征 χ，L(σ+it,χ) 的任一零点 s=σ+it 都是例外实零点：存在实值特征 χ1 与实数 β1，使 χ1 每点取值都是实数、L(β1,χ1)=0、L(·,χ1) 在 β1 的导数非零（即单零点）、s=β1，并且该区域内（t=0 时）这样的实零点对 (χ,β) 至多一个。读法：q≥1 用类型类 [NeZero q] 表达；『exceptional character』按『实特征（取值全为实数）』理解；『simple』写成导数非零；把『except possibly for a simple real zero β1 … χ1』中隐含的唯一性也一并写出。"
+   "plain": "无零点区域。存在 c>0，使对任意模 q≥1、任意实数 t,σ 满足 σ≥1−δ(q,t)（δ(q,t)=c/max(ln q, (ln(|t|+3))^{3/4}(ln ln(|t|+3))^{3/4})）及任意模 q 的 Dirichlet 特征 χ，L(σ+it,χ) 的任一零点 s=σ+it 都是例外实零点：存在实值特征 χ1 与实数 β1，使 χ1 每点取值都是实数、L(β1,χ1)=0、L(·,χ1) 在 β1 的导数非零（即单零点）、s=β1，并且该区域内（t=0 时）这样的实零点对 (χ,β) 至多一个。读法：q≥1 用类型类 [NeZero q] 表达；『exceptional character』按『实特征（取值全为实数）』理解；『simple』写成导数非零；把『except possibly for a simple real zero β1 … χ1』中隐含的唯一性也一并写出。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7347,
+     "verdict": "ok",
+     "note": "The paper says L(s,χ) has no zeros in σ≥1−δ(q,t) for all characters modulo q, except possibly for a simple real zero β1 belonging to an exceptional character. Lean preserves the δ(q,t) formula, the real-valued-character requirement, simplicity of the exceptional zero, and the absence of any other zero in the region. The |t|+3 and iterated-log terms are also retained.",
+     "readback": "There exists c>0 such that for every positive modulus q, every real σ,t with σ≥1−c/max(log q,(log(|t|+3))^(3/4)(log(log(|t|+3)))^(3/4)), and every complex Dirichlet character χ mod q, if L(σ+it,χ)=0 then there exist a real-valued character χ1 mod q and real β1 which is a simple zero of its L-function, equals σ+it, and is the unique real zero (with real-valued character) satisfying β≥1−c/max(log q,(log 3)^(3/4)(log log 3)^(3/4)).",
+     "at": "2026-12-19T17:14:32Z"
+    }
+   ]
   },
   "A3306s17.claim_1": {
    "original": "In fact, for $n\\ge n_0$ W_{9 n}\\equiv\\begin{cases} (-1)^n\\pmod{3^{\\frac{3 n_0-1}{2}}}&\\text{if $n_0$ is odd}; (-1)^n\\pmod{3^{\\frac{3 n_0}{2}-1}}&\\text{if $n_0$ is even}. \\end{cases}"
