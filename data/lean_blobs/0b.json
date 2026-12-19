@@ -46453,7 +46453,17 @@
   },
   "A7289.claim_9": {
    "original": "Let $G\\neq K_{2l+3}\\cup M_{n-2l-3}$ be a graph with $n$ vertices and $e(G)\\ge\\binom{2l+3}{2}+\\lfloor\\frac{n-2l-3}{2}\\rfloor$. If $G$ contains either $C_{2l+2}$ or $C_{2l+3}$, then $G$ contains $P_{2l+1}\\cup P_3$.",
-   "plain": "G≠K_{2l+3}∪M_{n-2l-3} 按图不同构理解（后者是 K_{2l+3} 与最大匹配的并）。e(G) 是边数。C_k 用 cycleGraph k。G 取任意有限类型 α，|V(G)|=n。前提与结论均照印。"
+   "plain": "G≠K_{2l+3}∪M_{n-2l-3} 按图不同构理解（后者是 K_{2l+3} 与最大匹配的并）。e(G) 是边数。C_k 用 cycleGraph k。G 取任意有限类型 α，|V(G)|=n。前提与结论均照印。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7289,
+     "verdict": "ok",
+     "note": "The paper states: “Let G≠K_{2l+3}∪M_{n−2l−3} be a graph with n vertices and e(G)≥binom(2l+3,2)+\\lfloor(n−2l−3)/2\\rfloor. If G contains either C_{2l+2} or C_{2l+3}, then G contains P_{2l+1}∪P_3.” Lean reproduces the exclusion up to isomorphism, the non-strict edge bound, the either-cycle hypothesis, and the disjoint-path conclusion. If n<2l+3 the subtraction in the matching truncates, but the edge lower bound is then unattainable, and at n=2l+3 the sole graph reaching the bound is excluded, so no live case is distorted.",
+     "readback": "For every l,n and every n-vertex graph G, if G is not isomorphic to K_{2l+3} disjointly united with a maximum matching on n−2l−3 vertices, if e(G)≥binom(2l+3,2)+⌊(n−2l−3)/2⌋, and if G contains either C_{2l+2} or C_{2l+3} as a subgraph, then G contains P_{2l+1}∪P_3 as a subgraph.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7292.claim_9": {
    "original": "The vertex set of C can be partitioned into two nonempty subsets X and Y (say), such that the neighborhood of any vertex outside C intersects C in X, Y, or ∅.",
@@ -46558,15 +46568,45 @@
   },
   "A7309.claim_10": {
    "original": "If $\\mathbf{c}<0$, then    $\\mathbf{c}$  appears in \\eqref{jihe} exactly once.",
-   "plain": "与 Proposition 5.3 同样的设定：n ≥ 1，Γ 为 Γ_n 的任意截面，c ∈ F_n^{a,b}，但 c 为负路径（不是非负路径，即存在前缀和 < 0）。则 c 在 (5.3) 的列表里带符号地恰好出现一次。计数与 C̄_m^{a,b}、T(σ) 的定义同 Proposition 5.3。"
+   "plain": "与 Proposition 5.3 同样的设定：n ≥ 1，Γ 为 Γ_n 的任意截面，c ∈ F_n^{a,b}，但 c 为负路径（不是非负路径，即存在前缀和 < 0）。则 c 在 (5.3) 的列表里带符号地恰好出现一次。计数与 C̄_m^{a,b}、T(σ) 的定义同 Proposition 5.3。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7309,
+     "verdict": "ok",
+     "note": "The paper states: “If c<0, then c appears in (jihe) exactly once.” Lean represents c<0 as c belonging to F_n^{a,b} while its cumulative-prefix nonnegativity fails, and it faithfully replaces the coefficient nd(σ)/ℓ(σ) by the sum of a least period, which the paper identifies as T(σ). The list multiplicities and alternating signs match (jihe).",
+     "readback": "For every n ≥ 1, nonnegative a,b,t, every transversal Γ of cyclic equivalence classes of compositions of n into at least two parts all greater than 1, and every sequence c in F_n^{a,b} that is not cumulative-nonnegative, the signed count of its appearances among the n rotations of Cbar_n and, for each σ in Γ, the period-sum rotations of tuples from Cbar_{σ_1}×…×Cbar_{σ_l}, with sign (-1)^{l-1}, equals 1.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7320.claim_5": {
    "original": "Let H be a numerical semigroup. Then Ap(H*, m(H)) = PF(H) \\cup L(H).",
-   "plain": "H*=M-M=H∪PF(H)（原文第 2 节），L(H)={a∈H | a-m(H)∉H*}，Ap(H,n)={h∈H | h-n∉H}（h-n 按整数理解）。等式左边的 Ap 是 ℕ 的子集，右边的 PF(H) 是 ℤ 的子集；我按“PF(H) 中的非负元素”与 ℕ 比较。"
+   "plain": "H*=M-M=H∪PF(H)（原文第 2 节），L(H)={a∈H | a-m(H)∉H*}，Ap(H,n)={h∈H | h-n∉H}（h-n 按整数理解）。等式左边的 Ap 是 ℕ 的子集，右边的 PF(H) 是 ℤ 的子集；我按“PF(H) 中的非负元素”与 ℕ 比较。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7320,
+     "verdict": "ok",
+     "note": "The paper says, “Let H be a numerical semigroup. Then Ap(H*, m(H)) = PF(H) ∪ L(H).” Lean correctly uses M - M for H* and interprets subtraction from a - m(H) over the integers, avoiding natural-number truncation. The restriction H ≠ ℕ is consistent with the paper's Frobenius/PF setting.",
+     "readback": "For every proper numerical semigroup H, the Apéry set of H* with respect to m(H) equals the union of the natural-number reprsentatives of the pseudo-Frobenius numbers of H and the set of a ∈ H for which a - m(H) does not belong to H* = M - M.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7320.claim_8": {
    "original": "Let H=\\langle a_1,...,a_n\\rangle be a numerical semigroup and let n<a_1. If H is almost symmetric, then max Ap(H,a_1) \\neq a_n.",
-   "plain": "a_1=m(H)（重数），n=e(H)（嵌入维数），a_n=最大极小生成元=sSup (MinGens H)。结论即 sSup(Ap(H,m(H))) ≠ sSup(MinGens H)。"
+   "plain": "a_1=m(H)（重数），n=e(H)（嵌入维数），a_n=最大极小生成元=sSup (MinGens H)。结论即 sSup(Ap(H,m(H))) ≠ sSup(MinGens H)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7320,
+     "verdict": "ok",
+     "note": "The paper states, “Let H = ⟨a1, a2, ..., an⟩ be a numerical semigroup and let n < a1. If H is almost symmetric, then max Ap(H, a1) ≠ an.” Lean represents n < a1 as e(H) < m(H), and identifies an with the supremum of the minimal generators; under the stated properness and size hypotheses both suprema are maxima of nonempty finite sets.",
+     "readback": "For every proper numerical semigroup H whose embedding dimension is less than its multiplicity, if H is almost symmetric, then the maximum of Ap(H, m(H)) is not equal to the largest minimal generator of H.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7320.claim_14": {
    "original": "Opened modular numerical semigroups are almost symmetric.  (arXiv v1 印刷编号为 Corollary 4.13；任务池 missing 列表编号为 4.9)",
@@ -46595,7 +46635,17 @@
   },
   "A7338.claim_2": {
    "original": "Let $N\\in\\mathbb N$ be given. For every $\\delta\\mid N$, there are $\\varphi(\\frac N\\delta)\\varphi(\\delta)\\frac N\\delta$ cusps $\\varrho=\\gamma(i\\infty)$ modulo $\\Gamma(N)$ with $\\gamma=\\left(\\begin{smallmatrix}a&b\\\\ c&d\\end{smallmatrix}\\right)\\in \\mathrm{SL}_2(\\mathbb Z)$ for which $(c,N)=\\delta$.",
-   "plain": "N∈ℕ 用 [NeZero N] 表示（N≠0）。尖点用 Mathlib 的 CuspOrbits（Γ(N) 在尖点集上的轨道）。对尖点 c 定义 cuspGcd N δ c 为：存在 g∈SL(2,ℤ) 使 cosetToCuspOrbit 把 g 所在的陪集映到 c，且 gcd(|g 的左下角元素|,N)=δ。取 g 与原文的 γ 相差 g^{-1}，左下角元素只差符号，gcd 相同；且该 gcd 在同一个尖点的不同代表下模 N 不变，故是尖点的良定义性质。命题断言：对每个 δ|N，gcd 为 δ 的尖点恰有 φ(N/δ)φ(δ)(N/δ) 个，用 Nat.card 计数。"
+   "plain": "N∈ℕ 用 [NeZero N] 表示（N≠0）。尖点用 Mathlib 的 CuspOrbits（Γ(N) 在尖点集上的轨道）。对尖点 c 定义 cuspGcd N δ c 为：存在 g∈SL(2,ℤ) 使 cosetToCuspOrbit 把 g 所在的陪集映到 c，且 gcd(|g 的左下角元素|,N)=δ。取 g 与原文的 γ 相差 g^{-1}，左下角元素只差符号，gcd 相同；且该 gcd 在同一个尖点的不同代表下模 N 不变，故是尖点的良定义性质。命题断言：对每个 δ|N，gcd 为 δ 的尖点恰有 φ(N/δ)φ(δ)(N/δ) 个，用 Nat.card 计数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7338,
+     "verdict": "problem",
+     "note": "The printed lemma begins 'Let N∈N be given. For every δ|N, there are φ(N/δ)φ(δ)(N/δ) cusps ... modulo Γ(N) ... for which (c,N)=δ.' As in Lemma 2.1, Lean uses Mathlib's standard Γ(N) with vanishing off-diagonal entries, whereas the paper as printed defines Γ(N) with the repeated-congruence 'c≡d≡0'. Hence the cusp count is for a silently corrected subgroup rather than the one literally printed.",
+     "readback": "For every positive N and every δ dividing N, Lean counts the Γ(N)-cusp orbits having a representative g in SL2(Z) whose lower-left entry c satisfies gcd(|c|,N)=δ, and asserts that their number is φ(N/δ)·φ(δ)·(N/δ).",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7389.claim_13": {
    "original": "For any finite subset E of a projective space P satisfying the printed line axioms, the collection {E∩S : S is a subspace of P} has the structure of a matroid.",

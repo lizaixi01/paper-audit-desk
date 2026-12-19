@@ -47063,11 +47063,31 @@
   },
   "A7309.claim_5": {
    "original": "A Schubert matroid ${\\rm SM}_n(S)$ of rank $n-k$ is sparse paving if and only if it is uniform or $r(S)=(k-1,1,1,n-k-1)$, i.e.,\n\\[\nS=\\{k+1,\\ldots,n\\}\\ \\ \\text{or}\\ \\ \\{k,k+2,\\ldots,n\\}.\n\\]",
-   "plain": "对 n,k 满足 2 ≤ k < n，以及 S ⊆ [n]（用 Fin n 的 0 基下标表示 1..n）且 |S| = n-k（即秩为 n-k）：SM_n(S) 是 sparse paving 当且仅当它是均匀拟阵（所有 n-k 元子集都是基）或 S={k,k+2,...,n}。这里 sparse paving 用论文第 2 节自己引用的判据：每个大小为秩的子集要么是基、要么是 circuit-hyperplane；基集按 Schubert 拟阵的定义 {T : |T|=|S|, T≤S}；并附上「均匀 ↔ S={k+1,...,n}」这一 i.e. 的另一半。"
+   "plain": "对 n,k 满足 2 ≤ k < n，以及 S ⊆ [n]（用 Fin n 的 0 基下标表示 1..n）且 |S| = n-k（即秩为 n-k）：SM_n(S) 是 sparse paving 当且仅当它是均匀拟阵（所有 n-k 元子集都是基）或 S={k,k+2,...,n}。这里 sparse paving 用论文第 2 节自己引用的判据：每个大小为秩的子集要么是基、要么是 circuit-hyperplane；基集按 Schubert 拟阵的定义 {T : |T|=|S|, T≤S}；并附上「均匀 ↔ S={k+1,...,n}」这一 i.e. 的另一半。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7309,
+     "verdict": "ok",
+     "note": "The paper states: “A Schubert matroid SM_n(S) of rank n-k is sparse paving if and only if it is uniform or r(S)=(k-1,1,1,n-k-1), i.e., S={k+1,…,n} or {k,k+2,…,n}.” Lean uses zero-based Fin n labels, so its filter k-1 ≤ i.val and i.val ≠ k corresponds exactly to {k,k+2,…,n} in the paper, while k ≤ i.val corresponds to {k+1,…,n}.",
+     "readback": "For natural numbers n > k ≥ 2 and every subset S of an n-element ground set with |S|=n−k, the Schubert matroid determined by S is sparse paving if and only if it is uniform or S (in 1-based labels) is {k,k+2,…,n}; moreover, it is uniform if and only if S={k+1,…,n}.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7320.claim_6": {
    "original": "Let H be a numerical semigroup. Then there exists a numerical semigroup T \\subset H such that T^*=H.",
-   "plain": "T*=T-M_T，M_T=T\\{0}。T 取自 H 的 Apéry 集构造：取 h∈H、Ap(H,h)={0<α_1<...<α_{h-1}}，令 T=⟨h,h+α_1,...,h+α_{h-1}⟩，则 T 有最大嵌入维数、PF(T)={α_i}，故 T*=T∪PF(T)=H。按印刷版用真包含 T⊂H。"
+   "plain": "T*=T-M_T，M_T=T\\{0}。T 取自 H 的 Apéry 集构造：取 h∈H、Ap(H,h)={0<α_1<...<α_{h-1}}，令 T=⟨h,h+α_1,...,h+α_{h-1}⟩，则 T 有最大嵌入维数、PF(T)={α_i}，故 T*=T∪PF(T)=H。按印刷版用真包含 T⊂H。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7320,
+     "verdict": "ok",
+     "note": "The paper states, “Let H be a numerical semigroup. Then there exists a numerical semigroup T ⊂ H such that T* = H.” The Lean statement preserves the existential quantifier, strict inclusion into H, and equality T* = H.",
+     "readback": "For every proper numerical semigroup H, there exists a numerical semigroup T that is a proper subset of H and whose maximal-ideal dual T* equals H.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7320.claim_12": {
    "original": "Let H=S(]b/a, b/(a-1)[) be an opened modular numerical semigroup. Then H^*=S([b/a, b/(a-1)]).  (arXiv v1 印刷编号为 Corollary 4.9；任务池 missing 列表编号为 4.5)",

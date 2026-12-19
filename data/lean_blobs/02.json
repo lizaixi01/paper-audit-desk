@@ -48255,7 +48255,17 @@
   },
   "A7289.claim_8": {
    "original": "Let $G$ be a graph with $n$ vertices. If $n\\ge 8$, then $ex(n,P_5\\cup P_3)= \\max\\left\\{21+\\lfloor\\frac{n-7}{2}\\rfloor,2(n-1)\\right\\}$. Moreover, the extremal graphs are $K_7\\cup M_{n-7}$ and $K_2+(K_2\\cup\\overline{K}_{n-4})$.",
-   "plain": "照印。M_{n-7} 是 n-7 个顶点上的最大匹配（IsMaximumMatching：每个顶点至多一条关联边且边数=⌊顶点数/2⌋）。极值图两类写成完备分类。"
+   "plain": "照印。M_{n-7} 是 n-7 个顶点上的最大匹配（IsMaximumMatching：每个顶点至多一条关联边且边数=⌊顶点数/2⌋）。极值图两类写成完备分类。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7289,
+     "verdict": "ok",
+     "note": "The paper says: “If n≥8, then ex(n,P_5∪P_3)=max{21+\\lfloor(n−7)/2\\rfloor,2(n−1)}. Moreover, the extremal graphs are K_7∪M_{n−7} and K_2+(K_2∪\\overline K_{n−4}).” Lean states exactly this, encoding M_{n−7} as a maximum matching on n−7 vertices and expressing the two listed graphs up to isomorphism. All subtractions occur in ranges where they are safe.",
+     "readback": "For every n≥8, ex(n,P_5∪P_3)=max{21+⌊(n−7)/2⌋,2(n−1)}; moreover every extremal graph is isomorphic either to K_7 disjointly united with a maximum matching on n−7 vertices, or to K_2 completely joined to K_2 disjointly united with an independent set of size n−4.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7289.claim_10": {
    "original": "Let $G$ be a connected graph with $n$ vertices. If $n\\ge 10$, then $ex_{con}(n,P_5\\cup P_5)\\le \\max\\{[n,10,5],3n-5\\}$. Moreover if $ex_{con}(n,P_5\\cup P_5)=3n-5$, then $G=(K_2\\cup\\overline{K}_{n-5})+K_3$.",
@@ -48325,15 +48335,45 @@
   },
   "A7341.claim_1": {
    "original": "$\\mathcal{C}$ is an MDS symbol-pair code with minmum symbol-pair distance $d_p=6$, if ${r_1}$, ${r_2}$ and ${r_3}$ meet the conditions in Table \\ref{table-1}. Table 1 (MDS symbol-pair codes of Theorem 3.1): rows $(r_1,r_2,r_3)=(4,0,0)\\mapsto(p,6)_p$, $(3,0,1)\\mapsto(lp,6)_p$, $(2,1,1)\\mapsto(klp,6)_p$, $(2,0,2)\\mapsto(lp,6)_p$; footnotes: when $l$ even, $(klp,6)_p$ means $(klp,6)_p=(lp,6)_p$; when $l$ odd, $(klp,6)_p$ means $(klp,6)_p=(2lp,6)_p$.",
-   "plain": "取奇素数 p、l>2、ω 为 F_p 中的本原 l 次单位根，g=(x-1)^r1(x+1)^r2(x-ω)^r3，r1+r2+r3=4，C 为 F_p[x]/(x^n-1) 中由 g 生成的循环码。表 1 的四行 (r1,r2,r3)=(4,0,0)、(3,0,1)、(2,1,1)、(2,0,2) 分别取码长 n=p、lp、klp、lp；按脚注，l 偶时 klp=lp，l 奇时 klp=2lp，即 n=lcm(2,l)p。MDS 按引理 2.1 定义：最小符号对距离为 6，且码字数等于 p 的 n-6+2 次幂（n-4）。"
+   "plain": "取奇素数 p、l>2、ω 为 F_p 中的本原 l 次单位根，g=(x-1)^r1(x+1)^r2(x-ω)^r3，r1+r2+r3=4，C 为 F_p[x]/(x^n-1) 中由 g 生成的循环码。表 1 的四行 (r1,r2,r3)=(4,0,0)、(3,0,1)、(2,1,1)、(2,0,2) 分别取码长 n=p、lp、klp、lp；按脚注，l 偶时 klp=lp，l 奇时 klp=2lp，即 n=lcm(2,l)p。MDS 按引理 2.1 定义：最小符号对距离为 6，且码字数等于 p 的 n-6+2 次幂（n-4）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7341,
+     "verdict": "ok",
+     "note": "The paper says: “C is an MDS symbol-pair code with minmum symbol-pair distance d_p=6, if r1, r2 and r3 meet the conditions in Table 1.” The four Lean conjuncts match the four table rows, and lcm(2,l) faithfully implements the footnotes that the length is lp for even l and 2lp for odd l; the global odd-prime and l > 2 assumptions are retained.",
+     "readback": "For every odd prime p, every integer l with l > 2, and every element ω of F_p of exact multiplicative order l, the four cyclic codes generated in F_p[x]/(x^n−1) by (x−1)^r1(x+1)^r2(x−ω)^r3 have minimum symbol-pair distance exactly 6 and MDS cardinality p^(n−4), for the parameter-length combinations (n,r1,r2,r3) = (p,4,0,0), (lp,3,0,1), (lcm(2,l)p,2,1,1), and (lp,2,0,2).",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7341.claim_2": {
    "original": "$\\mathcal{C}$ is an MDS symbol-pair code with $d_p=6$, if one of $\\left( {r_1},{r_2},{r_3}\\right) =\\left(2,1,1 \\right) $, $\\left(1,2,1 \\right)$ and $\\left(1,1,2 \\right) $ is satisfied.",
-   "plain": "同样取 l>2、ω 本原 l 次单位根、g=(x-1)^r1(x+1)^r2(x-ω)^r3，码长 n=lcm(2,l)p（含 x+1 因子，l 奇时需 2lp）。若 (r1,r2,r3) 为 (2,1,1)、(1,2,1)、(1,1,2) 之一，则 C 是 MDS 符号对码：最小符号对距离为 6，码字数为 p 的 n-4 次幂。"
+   "plain": "同样取 l>2、ω 本原 l 次单位根、g=(x-1)^r1(x+1)^r2(x-ω)^r3，码长 n=lcm(2,l)p（含 x+1 因子，l 奇时需 2lp）。若 (r1,r2,r3) 为 (2,1,1)、(1,2,1)、(1,1,2) 之一，则 C 是 MDS 符号对码：最小符号对距离为 6，码字数为 p 的 n-4 次幂。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7341,
+     "verdict": "ok",
+     "note": "The paper states: “C is an MDS symbol-pair code with d_p=6, if one of (r1,r2,r3)=(2,1,1), (1,2,1) and (1,1,2) is satisfied.” Lean includes all three cases and uses length lcm(2,l)p, which is necessary precisely because each case contains the factor x+1; Remark 3.5 gives the even/odd-l rule.",
+     "readback": "For every odd prime p, integer l > 2, and primitive l-th root ω in F_p, each of the three cyclic codes of length lcm(2,l)·p with exponent triples (r1,r2,r3) equal to (2,1,1), (1,2,1), or (1,1,2) has minimum symbol-pair distance 6 and MDS cardinality p^(n−4).",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7341.claim_6": {
    "original": "$\\mathcal{C}_{r_{1}r_{2}r_{3}}$ is an MDS symbol-pair codes over ${\\Bbb F}_{p}$, if one of the following two conditions is true: (1) $r_{1}\\le 5$, $0\\le r_{2}-r_{3}\\le 1$ and ${r_{1}} = r_{2}+r_{3}$; (2) $r_{1}< 5$, $0\\le r_{2}-r_{3}\\le 1$ and ${r_{1}} = r_{2}+r_{3}+1$.",
-   "plain": "取奇素数 p，ω 为 F_p 的本原三次单位根，r_i≤p-1 且 p-1≥r1≥r2≥r3≥0，C_{r1r2r3} 是 F_p[x]/(x^{3p}-1) 中由 (x-1)^r1(x-ω)^r2(x-ω^2)^r3 生成的循环码。若 r1≤5、r2-r3 为 0 或 1 且 r1=r2+r3，或 r1<5、r2-r3 为 0 或 1 且 r1=r2+r3+1，则 C 是 MDS 符号对码：最小符号对距离为 r1+r2+r3+2，码字数为 p 的 3p-(r1+r2+r3) 次幂。"
+   "plain": "取奇素数 p，ω 为 F_p 的本原三次单位根，r_i≤p-1 且 p-1≥r1≥r2≥r3≥0，C_{r1r2r3} 是 F_p[x]/(x^{3p}-1) 中由 (x-1)^r1(x-ω)^r2(x-ω^2)^r3 生成的循环码。若 r1≤5、r2-r3 为 0 或 1 且 r1=r2+r3，或 r1<5、r2-r3 为 0 或 1 且 r1=r2+r3+1，则 C 是 MDS 符号对码：最小符号对距离为 r1+r2+r3+2，码字数为 p 的 3p-(r1+r2+r3) 次幂。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7341,
+     "verdict": "ok",
+     "note": "The paper states, after assuming p−1 ≥ r1 ≥ r2 ≥ r3 ≥ 0, that C_{r1r2r3} is an MDS symbol-pair code if either stated pair of conditions holds. Lean preserves the crucial distinction r1 ≤ 5 in the first condition and r1 < 5 in the second, and it retains the bounded differences; fixing d_p = r1+r2+r3+2 is forced by the generator degree together with the MDS size condition.",
+     "readback": "For every odd prime p and primitive cube root ω in F_p, and for nonnegative integers r1 ≥ r2 ≥ r3 with each ri ≤ p−1, if either (r1 ≤ 5, 0 ≤ r2−r3 ≤ 1, and r1=r2+r3) or (r1 < 5, 0 ≤ r2−r3 ≤ 1, and r1=r2+r3+1), then the length-3p cyclic code generated by (x−1)^r1(x−ω)^r2(x−ω^2)^r3 has minimum symbol-pair distance r1+r2+r3+2 and MDS cardinality p^(3p−r1−r2−r3).",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A1725s1.claim_1": {
    "original": "For nonnegative integers \\(p,q\\) with \\(2q\\le p(p-1)\\), \\(f(x)=(x-1)/2+\\sqrt{2q-px+(1+x)^2/4}\\) is decreasing on \\(0\\le x\\le p-1\\)."

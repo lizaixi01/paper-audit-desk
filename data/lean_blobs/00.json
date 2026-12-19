@@ -47346,7 +47346,17 @@
   },
   "A7295.claim_1": {
    "original": "For positive integers r and n, h \\left(\\Delta \\left( \\esd_r \\left(2^{[n]}\\right) \\right), z  \\right) = {\\rm E}_r \\left(  (1 + z + z^2 + \\cdots + z^{r})^n \\right).",
-   "plain": "h(\\Delta(\\esd_r(2^{[n]})),z) 按标准构造写：\\esd_r(2^{[F]}) 的顶点是 \\Omega_r(F)={a\\in N^F: \\sum a=r}（Lean 里用 Fin n → Fin(r+1)、支在 F 上、和为 r 表示），G\\subseteq\\Omega_r(F) 是面当且仅当任意 a,b\\in G 都有 \\iota(a)-\\iota(b)\\in\\{0,1\\}^n 或 \\iota(b)-\\iota(a)\\in\\{0,1\\}^n（\\iota 为前缀和），这是 Athanasiadis 对 edgewise subdivision 的定义；\\Delta(\\Gamma) 的面是 E\\cup G，E={u_i: i\\in I}，G 是 \\Gamma_{[n]\\setminus I} 的面。h 用标准公式 h(\\Delta,z)=\\sum_{i=0}^{n} f_{i-1} z^i (1-z)^{n-i}（f_{-1}=1，f_j 是 j 维面数）。E_r 按原文：E_r(x^m)=x^{m/r}（r|m），否则 0。"
+   "plain": "h(\\Delta(\\esd_r(2^{[n]})),z) 按标准构造写：\\esd_r(2^{[F]}) 的顶点是 \\Omega_r(F)={a\\in N^F: \\sum a=r}（Lean 里用 Fin n → Fin(r+1)、支在 F 上、和为 r 表示），G\\subseteq\\Omega_r(F) 是面当且仅当任意 a,b\\in G 都有 \\iota(a)-\\iota(b)\\in\\{0,1\\}^n 或 \\iota(b)-\\iota(a)\\in\\{0,1\\}^n（\\iota 为前缀和），这是 Athanasiadis 对 edgewise subdivision 的定义；\\Delta(\\Gamma) 的面是 E\\cup G，E={u_i: i\\in I}，G 是 \\Gamma_{[n]\\setminus I} 的面。h 用标准公式 h(\\Delta,z)=\\sum_{i=0}^{n} f_{i-1} z^i (1-z)^{n-i}（f_{-1}=1，f_j 是 j 维面数）。E_r 按原文：E_r(x^m)=x^{m/r}（r|m），否则 0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7295,
+     "verdict": "ok",
+     "note": "The paper states: “For positive integers r and n, h(Δ(esd_r(2^{[n]})), z) = E_r((1+z+z^2+⋯+z^r)^n).” The Lean polynomial hDelta is the standard h-polynomial from the face counts, E_r drops precisely the nondivisible exponents, and the positivity requirements on n and r are retained.",
+     "readback": "For every positive natural n and r, the h-polynomial constructed from the face numbers of the complex obtained from the r-edgewise subdivision of the simplex on n vertices equals the integer polynomial obtained from (1+z+⋯+z^r)^n by keeping only monomials whose exponent is divisible by r and dividing those exponents by r.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7296.claim_5": {
    "original": "y_3(n,k;\\lambda;a,b)=\\sum_{j=0}^{n}\\binom{n}{j}(a-b)^{j}(bk)^{n-j}y_1(j,k;\\lambda).",
@@ -47441,7 +47451,17 @@
   },
   "A7338.claim_5": {
    "original": "Let $Q$ be a quadratic form, as in (2.4) with $a_{ij}\\in\\mathbb Q$, $M\\in\\mathbb N$, and $\\bm r\\in \\mathbb Z^{\\ell}$ be given. Then for $R_{Q,\\bm r,M}(n):=\\#\\{\\bm x\\in\\mathbb Z^{\\ell}: Q(\\bm x)\\leq n,\\, \\bm x\\equiv \\bm r\\pmod{M}\\}$, we have $R_{Q,\\bm r,M}(n)\\leq \\frac{\\left(\\frac2M+1\\right)^{\\ell}(2n)^{\\frac{\\ell}{2}}}{\\sqrt{\\Delta_Q}} + \\ell\\left(\\frac2M+1\\right)^{\\ell-1} n^{\\frac{\\ell-1}{2}}$.",
-   "plain": "取 ℓ≥1，A 为 Q 的 Gram 矩阵 A_Q（对称有理矩阵，Q(x)=½xᵀAx；按全文 §2.5 约定 Q 正定，记为 A.PosDef），Δ_Q=det A。x∈ℤ^ℓ 写成 Fin ℓ→ℤ，Q(x) 用 qform A x（把 x 提升到 ℚ 计算）。R_{Q,r,M}(n) 是满足 Q(x)≤n 且每个分量 x_i≡r_i (mod M) 的 x 的基数（Nat.card 后 cast 到 ℝ）。原文未限定 n 的定义域，这里取 n 为实数且 n≥0（证明只用实不等式）；M∈ℕ 取 1≤M。右边照印刷版：((2/M+1)^ℓ (2n)^{ℓ/2})/√Δ_Q + ℓ(2/M+1)^{ℓ-1} n^{(ℓ-1)/2}，其中 (2n)^{ℓ/2} 用实指数幂 Real.rpow，n^{(ℓ-1)/2} 因 ℓ-1 为偶数用自然数幂，二者在 n≥0 时与实指数幂一致。"
+   "plain": "取 ℓ≥1，A 为 Q 的 Gram 矩阵 A_Q（对称有理矩阵，Q(x)=½xᵀAx；按全文 §2.5 约定 Q 正定，记为 A.PosDef），Δ_Q=det A。x∈ℤ^ℓ 写成 Fin ℓ→ℤ，Q(x) 用 qform A x（把 x 提升到 ℚ 计算）。R_{Q,r,M}(n) 是满足 Q(x)≤n 且每个分量 x_i≡r_i (mod M) 的 x 的基数（Nat.card 后 cast 到 ℝ）。原文未限定 n 的定义域，这里取 n 为实数且 n≥0（证明只用实不等式）；M∈ℕ 取 1≤M。右边照印刷版：((2/M+1)^ℓ (2n)^{ℓ/2})/√Δ_Q + ℓ(2/M+1)^{ℓ-1} n^{(ℓ-1)/2}，其中 (2n)^{ℓ/2} 用实指数幂 Real.rpow，n^{(ℓ-1)/2} 因 ℓ-1 为偶数用自然数幂，二者在 n≥0 时与实指数幂一致。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7338,
+     "verdict": "problem",
+     "note": "The printed bound ends with '+ ℓ(2/M+1)^{ℓ−1} n^{(ℓ−1)/2}', where the exponent is a real half-integer when ℓ is even. In the Lean expression n ^ ((ℓ - 1) / 2), the subtraction and division are natural-number operations, so for ℓ=4 the exponent is 1 rather than 3/2, and for ℓ=2 there are similar truncation and 0^0-at-n=0 issues. Thus the Lean bound has a different exponent from the printed bound and is not as printed.",
+     "readback": "For every positive rank ℓ, positive-definite rational Gram matrix A, positive integer M, integer vector r and real n≥0, Lean bounds the number of integer vectors x satisfying (1/2)∑ᵢⱼ xᵢAᵢⱼxⱼ≤n and xᵢ≡rᵢ mod M by ((2/M+1)^ℓ (2n)^{ℓ/2})/sqrt(det A) plus ℓ(2/M+1)^{ℓ−1} times n raised to the special Lean exponent obtained by natural-number division (ℓ−1)/2.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7344.claim_2": {
    "original": "If n_1=o(\\sqrt m) and n_2=o(m) then whp G is connected. If n_1<2 and n_2<2 then the probability G is disconnected is O(\\frac{n_3^4+n}{m^6}).",
