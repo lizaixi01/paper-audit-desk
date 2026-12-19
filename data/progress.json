@@ -1455,10 +1455,10 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1132,
-   "todo": 29,
-   "wait": 908,
+   "todo": 37,
+   "wait": 895,
    "done": 156,
-   "act_papers": 20,
+   "act_papers": 23,
    "claimed": 0,
    "papers": [
     {
@@ -1536,7 +1536,7 @@
      "rows": [
       {
        "id": "A6815.claim_1",
-       "k": "pending",
+       "k": "frozen",
        "label": "Proposition (Section 6, volume polynomial)"
       },
       {
@@ -1581,13 +1581,13 @@
      ],
      "stages": [
       0,
-      1,
       0,
+      1,
       1,
       0
      ],
-     "todo": 0,
-     "wait": 2,
+     "todo": 1,
+     "wait": 1,
      "done": 0,
      "act": true
     },
@@ -1596,19 +1596,19 @@
      "title": "Packing Lines, Planes, etc.: Packings in Grassmannian Space",
      "rows": [
       {
-       "id": "A6764.claim_2",
+       "id": "A6764.claim_6",
        "k": "frozen",
+       "label": "Corollary (ii)"
+      },
+      {
+       "id": "A6764.claim_2",
+       "k": "refuted_wait",
        "label": "Theorem 2"
       },
       {
        "id": "A6764.claim_3",
-       "k": "frozen",
+       "k": "proved_wait",
        "label": "Theorem 1, the $(-\\ell,-r)$ identification"
-      },
-      {
-       "id": "A6764.claim_6",
-       "k": "frozen",
-       "label": "Corollary (ii)"
       },
       {
        "id": "A5820.claim_4",
@@ -1741,12 +1741,12 @@
      "stages": [
       0,
       0,
-      3,
-      0,
+      1,
+      2,
       2
      ],
-     "todo": 3,
-     "wait": 0,
+     "todo": 1,
+     "wait": 2,
      "done": 2,
      "act": true
     },
@@ -2240,34 +2240,37 @@
      "title": "New constructions of Z-complementary code sets and mutually orthogonal complementary sequence sets",
      "rows": [
       {
-       "id": "A6751.claim_1",
-       "k": "pending",
-       "label": "Lemma (Suehiro-1988)"
-      },
-      {
        "id": "A6751.claim_2",
-       "k": "pending",
-       "label": "Lemma (Feng-2013)"
-      },
-      {
-       "id": "A6751.claim_3",
-       "k": "pending",
-       "label": "Theorem th-moscc"
+       "k": "disputed",
+       "label": "Lemma (Feng-2013)",
+       "why": "The paper states the bound “M≤N⌊L/Z⌋” for a (M,N,L,Z)-ZCCS. Lean only requires 1≤Z and omits the usual ZCZ-width convention 1≤Z≤L. Consequently, with q=2, M=N=L=1 and Z=2, a one-sequence family satisfies Lean's IsZCCS because shifts ±1 lie outside the sequence support, but the asserted right side is"
       },
       {
        "id": "A6751.claim_4",
-       "k": "pending",
-       "label": "Eqs. (21)-(23) in proof of Theorem th-zccs"
-      },
-      {
-       "id": "A6751.claim_5",
-       "k": "pending",
-       "label": "Example after Theorem th-css (intended)"
+       "k": "disputed",
+       "label": "Eqs. (21)-(23) in proof of Theorem th-zccs",
+       "why": "The supplied source has only “% [proof omitted]” after Theorem th-zccs, so the cited printed equations (21)-(23) are not present and this strengthened two-part shift-invariance assertion cannot be matched to the paper. In addition, Lean replaces the condition on π by IsPartition, namely π(k)<m−v and"
       },
       {
        "id": "A6751.claim_6",
-       "k": "pending",
-       "label": "Theorem th-zccs"
+       "k": "disputed",
+       "label": "Theorem th-zccs",
+       "why": "The paper says “π be a partition of {1,2,…,m-v}” and then uses π(1), π(k) and π(m-v) in the definition of f and s_n^p; this is either the printed misprint for permutation or an undefined ordering of a set partition. Lean instead imposes the retraction condition IsPartition π (m−v), which does not re"
+      },
+      {
+       "id": "A6751.claim_1",
+       "k": "frozen",
+       "label": "Lemma (Suehiro-1988)"
+      },
+      {
+       "id": "A6751.claim_3",
+       "k": "frozen",
+       "label": "Theorem th-moscc"
+      },
+      {
+       "id": "A6751.claim_5",
+       "k": "frozen",
+       "label": "Example after Theorem th-css (intended)"
       },
       {
        "id": "A3351.claim_14",
@@ -2278,11 +2281,6 @@
        "id": "A3351.claim_19",
        "k": "stuck",
        "label": "Theorem th-ccc"
-      },
-      {
-       "id": "A3351.claim_2",
-       "k": "stuck",
-       "label": "Lemma (Suehiro-1988)"
       },
       {
        "id": "A3351.claim_5",
@@ -2313,11 +2311,6 @@
        "id": "A3351.claim_15",
        "k": "proved_wait",
        "label": "Theorem th-escss"
-      },
-      {
-       "id": "A3351.claim_16",
-       "k": "refuted_wait",
-       "label": "Theorem th-moscc"
       },
       {
        "id": "A3351.claim_18",
@@ -2753,17 +2746,31 @@
        "why": "The printed setting is \"Let $q\\geq2$, $m\\geq 2$ and $v\\leq m$ be a nonnegative integer, $\\pi$ be a partition of $\\{1,2,\\cdots,m-v\\}$\", but the Lean hypothesis is IsPermRange π (m-v), i.e. a permutation — exactly the silent correction the translator itself gave as the reason for skipping th-zccs. Secondarily, Eq. (21) prints block constants d_1,…,d_{q^v-1} with no n-index (and the proof later pulls ξ^{x_k-y_k} out of the sum over n), whereas the Lean puts ∃d inside ∀n, a weaker reading; and at th",
        "replacement": "A6751",
        "matched": true
+      },
+      {
+       "id": "A3351.claim_16",
+       "label": "Theorem th-moscc",
+       "why": "",
+       "replacement": "A6751",
+       "matched": true
+      },
+      {
+       "id": "A3351.claim_2",
+       "label": "Lemma (Suehiro-1988)",
+       "why": "卡在 Suehiro 界本身的证明：已知证明需把 MOCSS 各集的对应多项式/矩阵论证为 ℂ 上线性无关集（维数界 N），原文未展开、Mathlib 无 MOCSS 多项式对应与秩界引理。已试：L=1 时由交叉项 τ=0 约束直接得 M≤N（平凡情形），一般 L 未闭环；正参数下小参数枚举（q=2，L≤3，N≤2）未见反例。",
+       "replacement": "A6751",
+       "matched": true
       }
      ],
      "stages": [
       0,
-      6,
-      5,
-      8,
+      3,
+      7,
+      7,
       4
      ],
-     "todo": 0,
-     "wait": 19,
+     "todo": 6,
+     "wait": 11,
      "done": 4,
      "act": true
     },
@@ -2878,6 +2885,177 @@
      ],
      "todo": 0,
      "wait": 3,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1905.02167",
+     "title": "Counterexamples to Hedetniemi's conjecture",
+     "rows": [
+      {
+       "id": "A6820.claim_2",
+       "k": "frozen",
+       "label": "Claim 2"
+      },
+      {
+       "id": "A2868.claim_3",
+       "k": "stuck",
+       "label": "Claim 3"
+      },
+      {
+       "id": "A2868.claim_1",
+       "k": "proved_wait",
+       "label": "Observation 1"
+      },
+      {
+       "id": "A2868.claim_10",
+       "k": "proved_wait",
+       "label": "Proof step: inequality (H) lift (introduction)"
+      },
+      {
+       "id": "A2868.claim_11",
+       "k": "proved_wait",
+       "label": "Main result: strictness of (H) (final paragraph)"
+      },
+      {
+       "id": "A2868.claim_4",
+       "k": "proved_wait",
+       "label": "Proof step: suited relabeling (paragraph before Observation 1)"
+      },
+      {
+       "id": "A2868.claim_8",
+       "k": "proved_wait",
+       "label": "Proof step: restriction to exponential graph of Gamma_G (proof of Claim 3)"
+      },
+      {
+       "id": "A2868.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: evaluation coloring of the tensor product (final paragraph)"
+      }
+     ],
+     "history": [
+      {
+       "id": "A2736.claim_1",
+       "label": "Observation 1",
+       "why": "",
+       "replacement": "A2868",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_10",
+       "label": "Proof step: evaluation coloring of the tensor product (final paragraph)",
+       "why": "",
+       "replacement": "A2868",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_11",
+       "label": "Proof step: inequality (H) lift (introduction)",
+       "why": "",
+       "replacement": "A2868",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_12",
+       "label": "Main result: strictness of (H) (final paragraph)",
+       "why": "证明卡在分数色数与存在性两处：Mathlib 没有分数色数 chi_f 的定义，也没有不等式 chi(G 强乘 K_q) 大于等于 q 乘 chi_f(G) 与 Erdős [Erd] 的存在性定理 (任意大围长且 chi_f 大于 3.1 的图)；本条另依赖 claim_3 (本包 open) 的指数图色数下界。本包已证 claim_9 与 claim_10 的限制、求值步，但无法据此完成存在性拼装。反例方向：仅核对最终陈述两否定项的来源链 (Claim 3 与 q 乘 chi_f 大于 ceil(3.1q)) 的算术在小 q 成立，未见可证伪证据。",
+       "replacement": "A2868",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_2",
+       "label": "Claim 2",
+       "why": "证明卡在拼装步：本包已证大类鲁棒性 claim_5 (含避开映射的计数引理)、覆盖界 claim_6、避开映射乘积计数 claim_7 与最小因子乘积界 claim_8，但尚未拼成主结论——需由反设 (每 v 的非鲁棒色超过根式) 经 claim_5 的逆否把可用色数下界转成乘积下界并与覆盖界 n^3 c^(n-1) 对碰，其中实数根式与整数幂的等价转换及 n=1 边界 (此时阈值截断、且单点图每色皆鲁棒) 未形式化。反例方向：未做极小参数穷举 (n=2,3 的路、圈、完全图及其指数图全部 suited 染色规模过大)；印刷界在 n=1 时为 c-1 且与单点图全鲁棒不矛盾，未见可证伪证据。",
+       "replacement": "A6820",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_3",
+       "label": "Claim 3",
+       "why": "The printed statement says, “Let G be a finite simple graph with finite girth ≥ 6.” The Lean hypothesis “(6 : ℕ∞) ≤ G.egirth” does not explicitly encode that the girth is finite (i.e., that G has a cycle), so it may admit acyclic graphs under an extended-girth convention. For example, a one-vertex acyclic graph would give G⊠K_q=K_q and the exponential graph has a proper c-coloring by evaluation at one coordinate, so the claimed non-existence would fail.",
+       "replacement": "A2868",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_4",
+       "label": "Proof step: suited relabeling (paragraph before Observation 1)",
+       "why": "",
+       "replacement": "A2868",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_5",
+       "label": "Proof step: large class is robust (proof of Claim 2, paragraph 1)",
+       "why": "The paper writes that a large class “contains more than n^2 c^{n-2} elements.” In Lean the exponent is “Fintype.card V - 2” as a natural number, so for n=1 it truncates to 0 and changes the threshold from c^{-1} to c^0=1. This silent natural-subtraction convention is not faithful to the printed inequality.",
+       "replacement": "A6820",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_6",
+       "label": "Proof step: cover bound (proof of Claim 2, paragraph 2)",
+       "why": "",
+       "replacement": "A6820",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_7",
+       "label": "Proof step: number of avoiding mappings (proof of Claim 2, paragraph 2)",
+       "why": "",
+       "replacement": "A6820",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_8",
+       "label": "Proof step: product lower bound (proof of Claim 2, paragraph 2)",
+       "why": "",
+       "replacement": "A6820",
+       "matched": true
+      },
+      {
+       "id": "A2736.claim_9",
+       "label": "Proof step: restriction to exponential graph of Gamma_G (proof of Claim 3)",
+       "why": "",
+       "replacement": "A2868",
+       "matched": true
+      },
+      {
+       "id": "A2868.claim_2",
+       "label": "Claim 2",
+       "why": "In line 113 of 1905.02167.txt, Claim 2 literally states: \"Consider a graph $\\Gamma$ with $|V(G)|=n$ and a suited proper $c$-coloring $\\Psi$ of $\\E_c(\\Gamma)$.\" No graph $G$ is introduced in Claim 2 (or in this section); $|V(G)|$ is a printed misprint for $|V(\\Gamma)|$. The Lean formalization silently corrects this misprint by using `Fintype.card V` (the cardinality of $\\Gamma$'s vertex type `V`) in place of $n = |V(G)|$. Under the strict rule that the printed text is standard (misprints included",
+       "replacement": "A6820",
+       "matched": true
+      },
+      {
+       "id": "A2868.claim_5",
+       "label": "Proof step: cover bound (proof of Claim 2, paragraph 2)",
+       "why": "",
+       "replacement": "A6820",
+       "matched": true
+      },
+      {
+       "id": "A2868.claim_6",
+       "label": "Proof step: number of avoiding mappings (proof of Claim 2, paragraph 2)",
+       "why": "",
+       "replacement": "A6820",
+       "matched": true
+      },
+      {
+       "id": "A2868.claim_7",
+       "label": "Proof step: product lower bound (proof of Claim 2, paragraph 2)",
+       "why": "",
+       "replacement": "A6820",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      2,
+      6,
+      0
+     ],
+     "todo": 1,
+     "wait": 7,
      "done": 0,
      "act": true
     },
@@ -3383,6 +3561,97 @@
      "todo": 1,
      "wait": 11,
      "done": 2,
+     "act": true
+    },
+    {
+     "paper": "1505.06411",
+     "title": "Markoff triples and strong approximation",
+     "rows": [
+      {
+       "id": "A6843.claim_13",
+       "k": "frozen",
+       "label": "Proof step: trivial bound 2|H2| for solutions of equation (5)"
+      },
+      {
+       "id": "A3068.claim_1",
+       "k": "stuck",
+       "label": "Conjecture 1"
+      },
+      {
+       "id": "A3068.claim_2",
+       "k": "stuck",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A3068.claim_3",
+       "k": "stuck",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A3068.claim_4",
+       "k": "stuck",
+       "label": "Theorem 3"
+      },
+      {
+       "id": "A3068.claim_10",
+       "k": "proved_wait",
+       "label": "Proof step: equation (6) AM-GM step"
+      },
+      {
+       "id": "A3068.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: integer Markoff triples reduce modulo p"
+      },
+      {
+       "id": "A3068.claim_12",
+       "k": "proved_wait",
+       "label": "Proof step: the orbit relation is symmetric"
+      },
+      {
+       "id": "A3068.claim_5",
+       "k": "proved_wait",
+       "label": "Proof step: Vieta involution R3 preserves the Markoff equation"
+      },
+      {
+       "id": "A3068.claim_6",
+       "k": "proved_wait",
+       "label": "Proof step: Vieta involutions R1, R2 preserve the equation and R3 is an involution"
+      },
+      {
+       "id": "A3068.claim_7",
+       "k": "proved_wait",
+       "label": "Proof step: coordinate permutations preserve the equation"
+      },
+      {
+       "id": "A3068.claim_8",
+       "k": "proved_wait",
+       "label": "Proof step: every point of the integer orbit of (1,1,1) satisfies the equation"
+      },
+      {
+       "id": "A3068.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: the orbit of the zero point modulo p is a singleton"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3068.claim_13",
+       "label": "Proof step: trivial bound 2|H2| for solutions of equation (5)",
+       "why": "Paper (5): \"$x+\\frac bx=y+\\frac 1y, b\\not=1$ ... with $x\\in H_1, y\\in H_2$ with $H_1, H_2$ subgroups of ${\\mathbb F}_p^*$ (or ${\\mathbb F}_{p^2}^*$)\", and \"We assume that $|H_1|\\geq |H_2|$ so that the trivial upper bound for the number of solutions to (5) is $2|H_2|$.\" The Lean drops the printed hypotheses b ≠ 1 and |H1| ≥ |H2|, replaces the subgroups of F_p^* (or F_{p^2}^*) by arbitrary finsets of nonzero residues, and ignores the F_{p^2} alternative; it is a strictly stronger, more general lem",
+       "replacement": "A6843",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      5,
+      8,
+      0
+     ],
+     "todo": 1,
+     "wait": 12,
+     "done": 0,
      "act": true
     },
     {
@@ -4700,6 +4969,165 @@
      "todo": 4,
      "wait": 13,
      "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1205.3300",
+     "title": "Non-D-finite excursions in the quarter plane",
+     "rows": [
+      {
+       "id": "A6850.claim_3",
+       "k": "disputed",
+       "label": "Theorem 4 (Denisov & Wachtel)",
+       "why": "The printed theorem says: “Let S ⊆ {0,±1}² be the step set of a walk in the quarter plane N², which is not contained in a half-plane,” and does not itself list nondegeneracy among the hypotheses. The Lean proposition adds the extra premise that every point of N² is reachable, thereby narrowing the q"
+      },
+      {
+       "id": "A3311.claim_1",
+       "k": "stuck",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A3311.claim_2",
+       "k": "stuck",
+       "label": "Theorem 3"
+      },
+      {
+       "id": "A3311.claim_11",
+       "k": "proved_wait",
+       "label": "Theorem 4 counterexample step: period 3 invariant"
+      },
+      {
+       "id": "A3311.claim_4",
+       "k": "proved_wait",
+       "label": "Proof of Theorem 4: drift formulas"
+      },
+      {
+       "id": "A3311.claim_5",
+       "k": "proved_wait",
+       "label": "Proof of Theorem 4: second moments at a critical point"
+      },
+      {
+       "id": "A3311.claim_6",
+       "k": "proved_wait",
+       "label": "Proof of Theorem 4: correlation coefficient formula"
+      },
+      {
+       "id": "A3311.claim_8",
+       "k": "proved_wait",
+       "label": "Example: derivative numerators, equation (system-example)"
+      },
+      {
+       "id": "A3311.claim_9",
+       "k": "proved_wait",
+       "label": "Example Step 4: polynomial R"
+      },
+      {
+       "id": "A3311.claim_10",
+       "k": "proved",
+       "label": "Theorem 4 counterexample step: e_3 for {(1,0),(0,1),(-1,-1)}"
+      },
+      {
+       "id": "A3311.claim_7",
+       "k": "proved",
+       "label": "Example 23: characteristic polynomial"
+      }
+     ],
+     "history": [
+      {
+       "id": "A2703.claim_1",
+       "label": "Theorem 1",
+       "why": "卡在证明链的三处接口, Mathlib 均无现成理论: (1) Theorem 4 在 51 例上的专门化, 其中周期支须逐例确认周期为 2 (附录星号 8 例), 而 Theorem 4 的全称印刷版为假 (见 claim_3), 不能直接引用; (2) Theorem 3 的 G 函数算术 (Chudnovsky-Andre 全局幂零 + Katz 有理指数), Mathlib 无 G 函数与全局幂零概念; (3) 51 例的 minimal polynomial 与不可约/非 cyclotomic 判定 (附录 Table 2 只给 mu_rho, mu_c, 论文以 Maple 的 irreduc 与 iscyclotomic 完成, Mathlib 无 Q[x] 不可约判定链与 Phi_N 系数界). 反例试过: Python 复算 51 例游历数与 Table 1 一致, 未发现任何一例生成函数实际 D-finite; 陈述预期为真, 但目前证不出.",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_10",
+       "label": "Theorem 4 counterexample step: e_3 for {(1,0),(0,1),(-1,-1)}",
+       "why": "",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_11",
+       "label": "Theorem 4 counterexample step: period 3 invariant",
+       "why": "",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_2",
+       "label": "Theorem 3",
+       "why": "Printed: \"Let $(a_n)_{n \\geq 0}$ be an integer-valued sequence whose $n$-th term $a_n$ behaves asymptotically like $K \\cdot \\rho^n \\cdot n^\\alpha$, for some real constant $K>0$. If the growth constant~$\\rho$ is transcendental, or if the singular exponent~$\\alpha$ is irrational, then ... not D-finite.\" The Lean silently adds the hypothesis 0 < ρ, which the printed theorem does not assume; the case ρ < 0 is genuinely possible for integer-valued a (e.g. a n = round((-2)^n n^√2), K = 1, α = √2) and ",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_3",
+       "label": "Theorem 4 (Denisov & Wachtel)",
+       "why": "",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_4",
+       "label": "Proof of Theorem 4: drift formulas",
+       "why": "",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_5",
+       "label": "Proof of Theorem 4: second moments at a critical point",
+       "why": "",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_6",
+       "label": "Proof of Theorem 4: correlation coefficient formula",
+       "why": "",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_7",
+       "label": "Example 23: characteristic polynomial",
+       "why": "",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_8",
+       "label": "Example: derivative numerators, equation (system-example)",
+       "why": "",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A2703.claim_9",
+       "label": "Example Step 4: polynomial R",
+       "why": "",
+       "replacement": "A3311",
+       "matched": true
+      },
+      {
+       "id": "A3311.claim_3",
+       "label": "Theorem 4 (Denisov & Wachtel)",
+       "why": "Hypothesis list and the periodic branch. First: `∀ S : Finset (ℤ × ℤ), smallStepSetB S → ¬ inHalfPlaneB S → (∃! p ...)` with the second case guarded by `(¬ aperiodicB S → (∀ n : ℕ, excursionCountB S (2 * n + 1) = 0) ∧ ...)`. Second: `S ⊆ (Finset.Icc (-1 : ℤ) 1) ×ˢ (Finset.Icc (-1 : ℤ) 1) → notInHalf；Audit.A3311.claim_3 assumes only \"smallStepSetB S → ¬ inHalfPlaneB S\" and in the periodic branch has \"(¬ aperiodicB S → (∀ n, excursionCountB S (2 * n + 1) = 0) ∧ ...)\" with no nondegeneracy hypothes",
+       "replacement": "A6850",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      2,
+      6,
+      2
+     ],
+     "todo": 1,
+     "wait": 8,
+     "done": 2,
      "act": true
     },
     {
@@ -6917,11 +7345,6 @@
      "title": "A characterization of prime $v$-palindromes",
      "rows": [
       {
-       "id": "A6826.claim_12",
-       "k": "pending",
-       "label": "Lemma 3.2"
-      },
-      {
        "id": "A3538.claim_11",
        "k": "proved_wait",
        "label": "Lemma 3.1"
@@ -6940,6 +7363,11 @@
        "id": "A3538.claim_6",
        "k": "proved_wait",
        "label": "Lemma 2.5"
+      },
+      {
+       "id": "A6826.claim_12",
+       "k": "proved_wait",
+       "label": "Lemma 3.2"
       },
       {
        "id": "A1636.claim_10",
@@ -7145,7 +7573,7 @@
        "id": "A2450.claim_12",
        "label": "Lemma 3.2",
        "why": "",
-       "replacement": "A3538",
+       "replacement": "A6826",
        "matched": true
       },
       {
@@ -7214,9 +7642,9 @@
      ],
      "stages": [
       0,
-      1,
       0,
-      4,
+      0,
+      5,
       20
      ],
      "todo": 0,
@@ -8603,171 +9031,6 @@
      ],
      "todo": 0,
      "wait": 9,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1905.02167",
-     "title": "Counterexamples to Hedetniemi's conjecture",
-     "rows": [
-      {
-       "id": "A6820.claim_2",
-       "k": "pending",
-       "label": "Claim 2"
-      },
-      {
-       "id": "A2868.claim_3",
-       "k": "stuck",
-       "label": "Claim 3"
-      },
-      {
-       "id": "A2868.claim_1",
-       "k": "proved_wait",
-       "label": "Observation 1"
-      },
-      {
-       "id": "A2868.claim_10",
-       "k": "proved_wait",
-       "label": "Proof step: inequality (H) lift (introduction)"
-      },
-      {
-       "id": "A2868.claim_11",
-       "k": "proved_wait",
-       "label": "Main result: strictness of (H) (final paragraph)"
-      },
-      {
-       "id": "A2868.claim_4",
-       "k": "proved_wait",
-       "label": "Proof step: suited relabeling (paragraph before Observation 1)"
-      },
-      {
-       "id": "A2868.claim_5",
-       "k": "proved_wait",
-       "label": "Proof step: cover bound (proof of Claim 2, paragraph 2)"
-      },
-      {
-       "id": "A2868.claim_6",
-       "k": "proved_wait",
-       "label": "Proof step: number of avoiding mappings (proof of Claim 2, paragraph 2)"
-      },
-      {
-       "id": "A2868.claim_7",
-       "k": "proved_wait",
-       "label": "Proof step: product lower bound (proof of Claim 2, paragraph 2)"
-      },
-      {
-       "id": "A2868.claim_8",
-       "k": "proved_wait",
-       "label": "Proof step: restriction to exponential graph of Gamma_G (proof of Claim 3)"
-      },
-      {
-       "id": "A2868.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: evaluation coloring of the tensor product (final paragraph)"
-      }
-     ],
-     "history": [
-      {
-       "id": "A2736.claim_1",
-       "label": "Observation 1",
-       "why": "",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_10",
-       "label": "Proof step: evaluation coloring of the tensor product (final paragraph)",
-       "why": "",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_11",
-       "label": "Proof step: inequality (H) lift (introduction)",
-       "why": "",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_12",
-       "label": "Main result: strictness of (H) (final paragraph)",
-       "why": "证明卡在分数色数与存在性两处：Mathlib 没有分数色数 chi_f 的定义，也没有不等式 chi(G 强乘 K_q) 大于等于 q 乘 chi_f(G) 与 Erdős [Erd] 的存在性定理 (任意大围长且 chi_f 大于 3.1 的图)；本条另依赖 claim_3 (本包 open) 的指数图色数下界。本包已证 claim_9 与 claim_10 的限制、求值步，但无法据此完成存在性拼装。反例方向：仅核对最终陈述两否定项的来源链 (Claim 3 与 q 乘 chi_f 大于 ceil(3.1q)) 的算术在小 q 成立，未见可证伪证据。",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_2",
-       "label": "Claim 2",
-       "why": "证明卡在拼装步：本包已证大类鲁棒性 claim_5 (含避开映射的计数引理)、覆盖界 claim_6、避开映射乘积计数 claim_7 与最小因子乘积界 claim_8，但尚未拼成主结论——需由反设 (每 v 的非鲁棒色超过根式) 经 claim_5 的逆否把可用色数下界转成乘积下界并与覆盖界 n^3 c^(n-1) 对碰，其中实数根式与整数幂的等价转换及 n=1 边界 (此时阈值截断、且单点图每色皆鲁棒) 未形式化。反例方向：未做极小参数穷举 (n=2,3 的路、圈、完全图及其指数图全部 suited 染色规模过大)；印刷界在 n=1 时为 c-1 且与单点图全鲁棒不矛盾，未见可证伪证据。",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_3",
-       "label": "Claim 3",
-       "why": "The printed statement says, “Let G be a finite simple graph with finite girth ≥ 6.” The Lean hypothesis “(6 : ℕ∞) ≤ G.egirth” does not explicitly encode that the girth is finite (i.e., that G has a cycle), so it may admit acyclic graphs under an extended-girth convention. For example, a one-vertex acyclic graph would give G⊠K_q=K_q and the exponential graph has a proper c-coloring by evaluation at one coordinate, so the claimed non-existence would fail.",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_4",
-       "label": "Proof step: suited relabeling (paragraph before Observation 1)",
-       "why": "",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_5",
-       "label": "Proof step: large class is robust (proof of Claim 2, paragraph 1)",
-       "why": "The paper writes that a large class “contains more than n^2 c^{n-2} elements.” In Lean the exponent is “Fintype.card V - 2” as a natural number, so for n=1 it truncates to 0 and changes the threshold from c^{-1} to c^0=1. This silent natural-subtraction convention is not faithful to the printed inequality.",
-       "replacement": "A6820",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_6",
-       "label": "Proof step: cover bound (proof of Claim 2, paragraph 2)",
-       "why": "",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_7",
-       "label": "Proof step: number of avoiding mappings (proof of Claim 2, paragraph 2)",
-       "why": "",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_8",
-       "label": "Proof step: product lower bound (proof of Claim 2, paragraph 2)",
-       "why": "",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2736.claim_9",
-       "label": "Proof step: restriction to exponential graph of Gamma_G (proof of Claim 3)",
-       "why": "",
-       "replacement": "A2868",
-       "matched": true
-      },
-      {
-       "id": "A2868.claim_2",
-       "label": "Claim 2",
-       "why": "In line 113 of 1905.02167.txt, Claim 2 literally states: \"Consider a graph $\\Gamma$ with $|V(G)|=n$ and a suited proper $c$-coloring $\\Psi$ of $\\E_c(\\Gamma)$.\" No graph $G$ is introduced in Claim 2 (or in this section); $|V(G)|$ is a printed misprint for $|V(\\Gamma)|$. The Lean formalization silently corrects this misprint by using `Fintype.card V` (the cardinality of $\\Gamma$'s vertex type `V`) in place of $n = |V(G)|$. Under the strict rule that the printed text is standard (misprints included",
-       "replacement": "A6820",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      1,
-      9,
-      0
-     ],
-     "todo": 0,
-     "wait": 11,
      "done": 0,
      "act": false
     },
@@ -10304,97 +10567,6 @@
      ],
      "todo": 0,
      "wait": 3,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1505.06411",
-     "title": "Markoff triples and strong approximation",
-     "rows": [
-      {
-       "id": "A6843.claim_13",
-       "k": "pending",
-       "label": "Proof step: trivial bound 2|H2| for solutions of equation (5)"
-      },
-      {
-       "id": "A3068.claim_1",
-       "k": "stuck",
-       "label": "Conjecture 1"
-      },
-      {
-       "id": "A3068.claim_2",
-       "k": "stuck",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A3068.claim_3",
-       "k": "stuck",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A3068.claim_4",
-       "k": "stuck",
-       "label": "Theorem 3"
-      },
-      {
-       "id": "A3068.claim_10",
-       "k": "proved_wait",
-       "label": "Proof step: equation (6) AM-GM step"
-      },
-      {
-       "id": "A3068.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: integer Markoff triples reduce modulo p"
-      },
-      {
-       "id": "A3068.claim_12",
-       "k": "proved_wait",
-       "label": "Proof step: the orbit relation is symmetric"
-      },
-      {
-       "id": "A3068.claim_5",
-       "k": "proved_wait",
-       "label": "Proof step: Vieta involution R3 preserves the Markoff equation"
-      },
-      {
-       "id": "A3068.claim_6",
-       "k": "proved_wait",
-       "label": "Proof step: Vieta involutions R1, R2 preserve the equation and R3 is an involution"
-      },
-      {
-       "id": "A3068.claim_7",
-       "k": "proved_wait",
-       "label": "Proof step: coordinate permutations preserve the equation"
-      },
-      {
-       "id": "A3068.claim_8",
-       "k": "proved_wait",
-       "label": "Proof step: every point of the integer orbit of (1,1,1) satisfies the equation"
-      },
-      {
-       "id": "A3068.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: the orbit of the zero point modulo p is a singleton"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3068.claim_13",
-       "label": "Proof step: trivial bound 2|H2| for solutions of equation (5)",
-       "why": "Paper (5): \"$x+\\frac bx=y+\\frac 1y, b\\not=1$ ... with $x\\in H_1, y\\in H_2$ with $H_1, H_2$ subgroups of ${\\mathbb F}_p^*$ (or ${\\mathbb F}_{p^2}^*$)\", and \"We assume that $|H_1|\\geq |H_2|$ so that the trivial upper bound for the number of solutions to (5) is $2|H_2|$.\" The Lean drops the printed hypotheses b ≠ 1 and |H1| ≥ |H2|, replaces the subgroups of F_p^* (or F_{p^2}^*) by arbitrary finsets of nonzero residues, and ignores the F_{p^2} alternative; it is a strictly stronger, more general lem",
-       "replacement": "A6843",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      4,
-      8,
-      0
-     ],
-     "todo": 0,
-     "wait": 13,
      "done": 0,
      "act": false
     },
@@ -12374,164 +12546,6 @@
      "todo": 0,
      "wait": 1,
      "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1205.3300",
-     "title": "Non-D-finite excursions in the quarter plane",
-     "rows": [
-      {
-       "id": "A6850.claim_3",
-       "k": "pending",
-       "label": "Theorem 4 (Denisov & Wachtel)"
-      },
-      {
-       "id": "A3311.claim_1",
-       "k": "stuck",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A3311.claim_2",
-       "k": "stuck",
-       "label": "Theorem 3"
-      },
-      {
-       "id": "A3311.claim_11",
-       "k": "proved_wait",
-       "label": "Theorem 4 counterexample step: period 3 invariant"
-      },
-      {
-       "id": "A3311.claim_4",
-       "k": "proved_wait",
-       "label": "Proof of Theorem 4: drift formulas"
-      },
-      {
-       "id": "A3311.claim_5",
-       "k": "proved_wait",
-       "label": "Proof of Theorem 4: second moments at a critical point"
-      },
-      {
-       "id": "A3311.claim_6",
-       "k": "proved_wait",
-       "label": "Proof of Theorem 4: correlation coefficient formula"
-      },
-      {
-       "id": "A3311.claim_8",
-       "k": "proved_wait",
-       "label": "Example: derivative numerators, equation (system-example)"
-      },
-      {
-       "id": "A3311.claim_9",
-       "k": "proved_wait",
-       "label": "Example Step 4: polynomial R"
-      },
-      {
-       "id": "A3311.claim_10",
-       "k": "proved",
-       "label": "Theorem 4 counterexample step: e_3 for {(1,0),(0,1),(-1,-1)}"
-      },
-      {
-       "id": "A3311.claim_7",
-       "k": "proved",
-       "label": "Example 23: characteristic polynomial"
-      }
-     ],
-     "history": [
-      {
-       "id": "A2703.claim_1",
-       "label": "Theorem 1",
-       "why": "卡在证明链的三处接口, Mathlib 均无现成理论: (1) Theorem 4 在 51 例上的专门化, 其中周期支须逐例确认周期为 2 (附录星号 8 例), 而 Theorem 4 的全称印刷版为假 (见 claim_3), 不能直接引用; (2) Theorem 3 的 G 函数算术 (Chudnovsky-Andre 全局幂零 + Katz 有理指数), Mathlib 无 G 函数与全局幂零概念; (3) 51 例的 minimal polynomial 与不可约/非 cyclotomic 判定 (附录 Table 2 只给 mu_rho, mu_c, 论文以 Maple 的 irreduc 与 iscyclotomic 完成, Mathlib 无 Q[x] 不可约判定链与 Phi_N 系数界). 反例试过: Python 复算 51 例游历数与 Table 1 一致, 未发现任何一例生成函数实际 D-finite; 陈述预期为真, 但目前证不出.",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_10",
-       "label": "Theorem 4 counterexample step: e_3 for {(1,0),(0,1),(-1,-1)}",
-       "why": "",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_11",
-       "label": "Theorem 4 counterexample step: period 3 invariant",
-       "why": "",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_2",
-       "label": "Theorem 3",
-       "why": "Printed: \"Let $(a_n)_{n \\geq 0}$ be an integer-valued sequence whose $n$-th term $a_n$ behaves asymptotically like $K \\cdot \\rho^n \\cdot n^\\alpha$, for some real constant $K>0$. If the growth constant~$\\rho$ is transcendental, or if the singular exponent~$\\alpha$ is irrational, then ... not D-finite.\" The Lean silently adds the hypothesis 0 < ρ, which the printed theorem does not assume; the case ρ < 0 is genuinely possible for integer-valued a (e.g. a n = round((-2)^n n^√2), K = 1, α = √2) and ",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_3",
-       "label": "Theorem 4 (Denisov & Wachtel)",
-       "why": "",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_4",
-       "label": "Proof of Theorem 4: drift formulas",
-       "why": "",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_5",
-       "label": "Proof of Theorem 4: second moments at a critical point",
-       "why": "",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_6",
-       "label": "Proof of Theorem 4: correlation coefficient formula",
-       "why": "",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_7",
-       "label": "Example 23: characteristic polynomial",
-       "why": "",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_8",
-       "label": "Example: derivative numerators, equation (system-example)",
-       "why": "",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A2703.claim_9",
-       "label": "Example Step 4: polynomial R",
-       "why": "",
-       "replacement": "A3311",
-       "matched": true
-      },
-      {
-       "id": "A3311.claim_3",
-       "label": "Theorem 4 (Denisov & Wachtel)",
-       "why": "Hypothesis list and the periodic branch. First: `∀ S : Finset (ℤ × ℤ), smallStepSetB S → ¬ inHalfPlaneB S → (∃! p ...)` with the second case guarded by `(¬ aperiodicB S → (∀ n : ℕ, excursionCountB S (2 * n + 1) = 0) ∧ ...)`. Second: `S ⊆ (Finset.Icc (-1 : ℤ) 1) ×ˢ (Finset.Icc (-1 : ℤ) 1) → notInHalf；Audit.A3311.claim_3 assumes only \"smallStepSetB S → ¬ inHalfPlaneB S\" and in the periodic branch has \"(¬ aperiodicB S → (∀ n, excursionCountB S (2 * n + 1) = 0) ∧ ...)\" with no nondegeneracy hypothes",
-       "replacement": "A6850",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      2,
-      6,
-      2
-     ],
-     "todo": 0,
-     "wait": 9,
-     "done": 2,
      "act": false
     },
     {
@@ -32821,8 +32835,8 @@
   "manganese-ds": {
    "user": "manganese-ds",
    "points": 2219,
-   "todo": 12,
-   "wait": 59,
+   "todo": 10,
+   "wait": 61,
    "done": 0,
    "act_papers": 4,
    "claimed": 0,
@@ -33003,24 +33017,9 @@
        "label": "Proposition 4"
       },
       {
-       "id": "A6806.claim_6",
-       "k": "pending",
-       "label": "Proposition 5"
-      },
-      {
-       "id": "A6806.claim_7",
-       "k": "pending",
-       "label": "Proposition 6"
-      },
-      {
        "id": "A6806.claim_8",
        "k": "pending",
        "label": "Proposition 7"
-      },
-      {
-       "id": "A6806.claim_9",
-       "k": "pending",
-       "label": "Proposition 8"
       },
       {
        "id": "A6806.claim_2",
@@ -33036,6 +33035,21 @@
        "id": "A6806.claim_5",
        "k": "proved_wait",
        "label": "Lemma 1"
+      },
+      {
+       "id": "A6806.claim_6",
+       "k": "proved_wait",
+       "label": "Proposition 5"
+      },
+      {
+       "id": "A6806.claim_7",
+       "k": "proved_wait",
+       "label": "Proposition 6"
+      },
+      {
+       "id": "A6806.claim_9",
+       "k": "proved_wait",
+       "label": "Proposition 8"
       }
      ],
      "missing": [
@@ -33044,9 +33058,9 @@
      ],
      "stages": [
       0,
-      7,
+      4,
       0,
-      3,
+      6,
       0
      ],
      "todo": 2,
@@ -33059,16 +33073,14 @@
      "title": "A Singular Value Thresholding Algorithm for Matrix Completion",
      "rows": [
       {
-       "id": "A6675.claim_3",
-       "k": "disputed",
-       "label": "Lemma 4.1",
-       "why": "The paper introduces f_τ by saying “we set f_τ(X) = τ‖X‖_* + (1/2)‖X‖_F² for some fixed τ > 0” before stating: “Let Z ∈ ∂f_τ(X) and Z′ ∈ ∂f_τ(X′). Then ⟨Z−Z′, X−X′⟩ ≥ ‖X−X′‖_F².” Lean instead quantifies over every τ ≥ 0, so it strictly widens the printed range even though the inequality is also true"
+       "id": "A7469.claim_1",
+       "k": "pending",
+       "label": "Lemma 4.1"
       },
       {
-       "id": "A6675.claim_5",
-       "k": "disputed",
-       "label": "Lemma 4.3",
-       "why": "The paper states: “Let (X*,y*) be a primal-dual optimal pair for (3.2). Then for each δ > 0, y* obeys y* = [y* + δF(X*)]_+.” The surrounding section fixes τ > 0, specializes F to convex component functions, and assumes F is Lipschitz before this lemma. Lean drops the positivity condition on τ and im"
+       "id": "A7469.claim_2",
+       "k": "pending",
+       "label": "Lemma 4.3"
       },
       {
        "id": "A6675.claim_1",
@@ -33100,6 +33112,22 @@
       "Lemma 4.1",
       "Lemma 4.3"
      ],
+     "history": [
+      {
+       "id": "A6675.claim_3",
+       "label": "Lemma 4.1",
+       "why": "The paper introduces f_τ by saying “we set f_τ(X) = τ‖X‖_* + (1/2)‖X‖_F² for some fixed τ > 0” before stating: “Let Z ∈ ∂f_τ(X) and Z′ ∈ ∂f_τ(X′). Then ⟨Z−Z′, X−X′⟩ ≥ ‖X−X′‖_F².” Lean instead quantifies over every τ ≥ 0, so it strictly widens the printed range even though the inequality is also true at τ = 0.",
+       "replacement": "A7469",
+       "matched": true
+      },
+      {
+       "id": "A6675.claim_5",
+       "label": "Lemma 4.3",
+       "why": "The paper states: “Let (X*,y*) be a primal-dual optimal pair for (3.2). Then for each δ > 0, y* obeys y* = [y* + δF(X*)]_+.” The surrounding section fixes τ > 0, specializes F to convex component functions, and assumes F is Lipschitz before this lemma. Lean drops the positivity condition on τ and imposes neither convexity nor the Lipschitz assumption, merely assuming the stronger saddle-point predicate; this is a broader proposition than the printed one even though it is mathematically true.",
+       "replacement": "A7469",
+       "matched": true
+      }
+     ],
      "stages": [
       0,
       2,
@@ -33107,8 +33135,8 @@
       5,
       0
      ],
-     "todo": 2,
-     "wait": 5,
+     "todo": 0,
+     "wait": 7,
      "done": 0,
      "act": true
     },
@@ -33227,25 +33255,25 @@
      "rows": [
       {
        "id": "A6803.claim_1",
-       "k": "pending",
+       "k": "proved_wait",
        "label": "Theorem 1"
       },
       {
        "id": "A6803.claim_2",
-       "k": "pending",
+       "k": "proved_wait",
        "label": "Lemma 1"
       },
       {
        "id": "A6803.claim_3",
-       "k": "pending",
+       "k": "proved_wait",
        "label": "Lemma 2"
       }
      ],
      "stages": [
       0,
+      0,
+      0,
       3,
-      0,
-      0,
       0
      ],
      "todo": 0,
@@ -33326,40 +33354,40 @@
       },
       {
        "id": "A6738.claim_4",
-       "k": "pending",
+       "k": "proved_wait",
        "label": "Theorem 6.1"
       },
       {
        "id": "A6738.claim_5",
-       "k": "pending",
+       "k": "proved_wait",
        "label": "Corollary 6.2"
       },
       {
        "id": "A6738.claim_6",
-       "k": "pending",
+       "k": "proved_wait",
        "label": "Proposition 6.3"
       },
       {
        "id": "A6738.claim_7",
-       "k": "pending",
+       "k": "proved_wait",
        "label": "Theorem 7.1"
       },
       {
        "id": "A6738.claim_8",
-       "k": "pending",
+       "k": "proved_wait",
        "label": "Theorem 7.2"
       },
       {
        "id": "A6738.claim_9",
-       "k": "pending",
+       "k": "proved_wait",
        "label": "Theorem 7.3"
       }
      ],
      "stages": [
       0,
-      12,
+      6,
       0,
-      0,
+      6,
       0
      ],
      "todo": 0,
@@ -112075,15 +112103,37 @@
      "until": "2026-12-20T03:50:52Z"
     },
     {
-     "id": "A4832.claim_6",
+     "id": "A4369.claim_22",
      "k": "duty",
-     "paper": "2404.07500",
-     "title": "Exact bounds for the sum of the inverse-power of element orders in non-cyclic finite groups",
-     "next": "python3 desk.py second A4832.claim_6 second.lean --wait --json",
-     "say": "复核：只照论文原文把 Theorem 1.4, p. 2 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "Theorem 1.4, p. 2",
-     "since": "2026-12-18T05:33:15Z",
-     "until": "2026-12-19T05:33:15Z"
+     "paper": "2412.04944",
+     "title": "Triangular norms on finite lattices",
+     "next": "python3 desk.py second A4369.claim_22 second.lean --wait --json",
+     "say": "复核：只照论文原文把 §2, after Definition 2.2, spanning 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "§2, after Definition 2.2, spanning",
+     "since": "2026-12-19T05:29:55Z",
+     "until": "2026-12-20T05:29:55Z"
+    },
+    {
+     "id": "A4369.claim_38",
+     "k": "duty",
+     "paper": "2412.04944",
+     "title": "Triangular norms on finite lattices",
+     "next": "python3 desk.py second A4369.claim_38 second.lean --wait --json",
+     "say": "复核：只照论文原文把 §5, displayed order isomorphism before the power set argument 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "§5, displayed order isomorphism before the power set argument",
+     "since": "2026-12-19T05:29:55Z",
+     "until": "2026-12-20T05:29:55Z"
+    },
+    {
+     "id": "A4369.claim_5",
+     "k": "duty",
+     "paper": "2412.04944",
+     "title": "Triangular norms on finite lattices",
+     "next": "python3 desk.py second A4369.claim_5 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 4.1 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 4.1",
+     "since": "2026-12-19T05:29:55Z",
+     "until": "2026-12-20T05:29:55Z"
     }
    ]
   },

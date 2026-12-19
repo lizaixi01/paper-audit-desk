@@ -2357,7 +2357,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 524 peer: error code: 524"
     ]
    }
   },
@@ -11076,7 +11076,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    },
    "differ": {
@@ -13444,7 +13444,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -22250,7 +22250,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -30467,7 +30467,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -44729,6 +44729,30 @@
   "A6738.claim_8": {
    "original": "Let $W_i$ be independent $\\mathcal{N}(0,\\sigma^2)$ random variables with $\\sigma^2 > 0$. Let all the diagonal elements of $X^T X / n$ be equal to $1$, and $\\mathcal{M}(\\beta^*) \\le s$ where $1 \\le s \\le M$, $n \\ge 1$, $M \\ge 2$. Let Assumption $\\mathrm{RE}(s, 3)$ be satisfied. Consider the Lasso estimator $\\widehat{\\beta}_L$ with $r = A\\sigma\\sqrt{\\frac{\\log M}{n}}$ and $A > 2\\sqrt{2}$. Then, with probability at least $1 - M^{1 - A^2/8}$, we have $|\\widehat{\\beta}_L - \\beta^*|_1 \\le \\frac{16A}{\\kappa^2(s,3)} \\sigma s \\sqrt{\\frac{\\log M}{n}}$, $|X(\\widehat{\\beta}_L - \\beta^*)|_2^2 \\le \\frac{16 A^2}{\\kappa^2(s,3)} \\sigma^2 s \\log M$, and $\\mathcal{M}(\\widehat{\\beta}_L) \\le \\frac{64 \\phi_{\\max}}{\\kappa^2(s,3)} s$. If Assumption $\\mathrm{RE}(s, m, 3)$ is satisfied, then with the same probability, simultaneously for all $1 < p \\le 2$, $|\\widehat{\\beta}_L - \\beta^*|_p^p \\le 16 \\{1 + 3\\sqrt{s/m}\\}^{2(p-1)} s \\left(\\frac{A\\sigma}{\\kappa^2(s,m,3)}\\sqrt{\\frac{\\log M}{n}}\\right)^p$.",
    "plain": "在线性回归模型 $y = X\\beta^* + W$ 中，设 $W_i \\stackrel{\\text{i.i.d.}}{\\sim} \\mathcal{N}(0,\\sigma^2)$、$X^T X/n$ 对角元全为 $1$、$\\mathcal{M}(\\beta^*) \\le s$ 且满足 $\\mathrm{RE}(s,3)$，取 $r = A\\sigma\\sqrt{\\log M/n}$（$A > 2\\sqrt{2}$）。则以至少 $1 - M^{1 - A^2/8}$ 的概率，Lasso 估计量同时满足 $\\ell_1$ 误差界、预测误差平方界与稀疏度上界 $\\mathcal{M}(\\widehat{\\beta}_L) \\le 64\\phi_{\\max} s/\\kappa^2(s,3)$；若进一步满足 $\\mathrm{RE}(s,m,3)$，则对一切 $1 < p \\le 2$ 同时满足 $\\ell_p^p$ 误差界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "ok",
+     "note": "The printed theorem has coefficient 16 in both the ℓ1 bound and the p-dependent factor, 16A² in the prediction bound, and 64φmax in the sparsity estimate. The Lean statement preserves all of these, the hypothesis RE(s,3), the Lasso criterion, and the strict range 1<p≤2 under RE(s,m,3). The normalized columns make the linear-section Dantzig normalization consonant with the general one.",
+     "readback": "For normalized design columns, n≥1, M≥2, 1≤s≤M, σ>0, A>2√2, a Gaussian-noise linear model with sparsity(β*)≤s, and RE(s,3), every Lasso solution with r=Aσ√(log M/n) satisfies, with probability at least 1-M^(1-A²/8), the ℓ1 bound 16Aκ(s,3)^{-2}σs√(log M/n), the prediction bound 16A²κ(s,3)^{-2}σ²s log M, and sparsity(βL)≤64φmaxκ(s,3)^{-2}s; under RE(s,m,3), for every eligible m and all 1<p≤2, the same event also gives the printed ℓp^p bound with factor 16(1+3√(s/m))^{2(p-1)}.",
+     "at": "2026-12-19T05:46:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6738,
+    "at": "2026-12-19T05:46:25Z",
+    "module": "Audit.A6738",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -44807,6 +44831,30 @@
   "A6806.claim_9": {
    "original": "For almost any (that is, except on a set of Lebesgue measure zero) triple $(A,B,C)$, the number of correctable errors (sensor and actuator errors) after $T = n$ steps is maximal and equal to $\\lceil p/2 - 1 \\rceil$.",
    "plain": "对几乎所有（除勒贝格零测集外）三元组 $(A,B,C) \\in \\mathbb{R}^{n\\times n} \\times \\mathbb{R}^{n\\times m} \\times \\mathbb{R}^{p\\times n}$，$T=n$ 步后对传感器与执行器联合攻击的最大可纠正攻击数达到理论上界 $\\lceil p/2 - 1 \\rceil$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6806,
+     "verdict": "ok",
+     "note": "The paper says: “For almost any triple (A,B,C), the number of correctable errors ... after T = n steps is maximal and equal to ceil(p/2−1).” Lean expresses “almost any” as a measure-zero exceptional set, and (p−1)/2 equals ceil(p/2−1) for p ≥ 1. Correctability of (A,B,C) is independent of the feedback law by the preceding result, so quantifying over every Klaw matches the triple-only printed statement.",
+     "readback": "For every n ≥ 1, m, and p ≥ 1, the set of triples (A,B,C) for which it is not true that, for every output-feedback law Klaw, the system is resilient to (p−1)/2 combined attacks after n steps and no larger q is resilient, has Lebesgue measure zero.",
+     "at": "2026-12-19T05:46:24Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6806,
+    "at": "2026-12-19T05:46:24Z",
+    "module": "Audit.A6806",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -44852,15 +44900,45 @@
   },
   "A6820.claim_2": {
    "original": "Consider a graph $\\Gamma$ with $|V(G)|=n$ and a suited proper $c$-coloring $\\Psi$ of $\\mathcal{E}_c(\\Gamma)$. Then there is a vertex $v=v(\\Psi)$ of $\\Gamma$ such that $\\geqslant c-\\sqrt[n]{n^3c^{n-1}}$ color classes $\\Psi^{-1}(b)$ are $v$-robust, which means that, for any $\\varphi_b\\in\\Psi^{-1}(b)$, there is a $w\\in N(v)$ satisfying $\\varphi_b(w)=b$, where $N(v)$ stands for the closed neighborhood of $v$ in $\\Gamma$.",
-   "plain": "照印刷版：假设 |V(G)| = n，其中 G 在原文（本节与 Claim 2）从未被引入。本条不做「G 是 Gamma 的笔误」的替换，而是把 G 也当作一个变量：G 是有限非空顶点类型 W 上的图，n = |V(G)| = Fintype.card W；结论里的 n 就是 |V(G)|，没有用 |V(Gamma)| 代换（若按作者本意读可把 G 认作 Gamma，但那是解释，不是 Lean 里写下的东西）。c 按第 99 行全局约定取正整数。Gamma 是允许环的有限图，编码为对称关系 R；闭邻域 N(v) 读作 {v} 与经 R 与 v 相邻的点之并。v-robust 按原文：对该色类中任一映射 varphi_b，存在 w 属于 N(v) 使 varphi_b(w) = b；「至少 c 减 n 次根号下 n^3 c^{n-1} 个色类 v-robust」即 v-robust 的颜色个数 robustCount 大于等于 c - (n^3 c^{n-1})^(1/n)（实数根式 Real.rpow）。G 取非空使 n 大于等于 1（Gamma 有顶点 v，印刷式的 n 次根在 n = 0 处无意义），此外不加任何假设。"
+   "plain": "照印刷版：假设 |V(G)| = n，其中 G 在原文（本节与 Claim 2）从未被引入。本条不做「G 是 Gamma 的笔误」的替换，而是把 G 也当作一个变量：G 是有限非空顶点类型 W 上的图，n = |V(G)| = Fintype.card W；结论里的 n 就是 |V(G)|，没有用 |V(Gamma)| 代换（若按作者本意读可把 G 认作 Gamma，但那是解释，不是 Lean 里写下的东西）。c 按第 99 行全局约定取正整数。Gamma 是允许环的有限图，编码为对称关系 R；闭邻域 N(v) 读作 {v} 与经 R 与 v 相邻的点之并。v-robust 按原文：对该色类中任一映射 varphi_b，存在 w 属于 N(v) 使 varphi_b(w) = b；「至少 c 减 n 次根号下 n^3 c^{n-1} 个色类 v-robust」即 v-robust 的颜色个数 robustCount 大于等于 c - (n^3 c^{n-1})^(1/n)（实数根式 Real.rpow）。G 取非空使 n 大于等于 1（Gamma 有顶点 v，印刷式的 n 次根在 n = 0 处无意义），此外不加任何假设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6820,
+     "verdict": "ok",
+     "note": "The printed statement says, “Consider a graph Γ with |V(G)|=n and a suited proper c-coloring Ψ of E_c(Γ).” The Lean statement preserves the printed use of G rather than silently replacing it by Γ: it takes n to be the cardinality of a separate finite simple graph G, while the exponential graph is built on V. It also requires c > 0 and n > 0, ensuring the nth root and all Fin c objects are well-defined.",
+     "readback": "The Lean proposition quantifies over a finite nonempty vertex type V with a symmetric adjacency relation R (loops allowed), a separate finite nonempty simple graph G on vertex type W with n = |V(G)|, a positive integer c, and a suited proper c-coloring Ψ of the exponential graph on all maps V → {1,...,c}. It asserts that some v ∈ V has at least c − (n^3 c^(n−1))^(1/n) colors b such that every φ satisfying Ψ(φ) = b takes the value b at some vertex in the closed R-neighborhood of v.",
+     "at": "2026-12-19T05:55:25Z"
+    }
+   ]
   },
   "A6843.claim_13": {
    "original": "$x+\\frac bx=y+\\frac 1y, b\\not=1$ with $x\\in H_1, y\\in H_2$ with $H_1, H_2$ subgroups of ${\\mathbb F}_p^*$ (or ${\\mathbb F}_{p^2}^*$). We assume that $|H_1|\\geq |H_2|$ so that the trivial upper bound for the number of solutions to (5) is $2|H_2|$.",
-   "plain": "式 (5) 的解数上界：p 为素数，F 为 p 元或 p^2 元的有限域（原文写 H1, H2 是 F_p^* 或 F_{p^2}^* 的子群；同基数的有限域同构，故统一写成基数为 p 或 p^2 的有限域），H1, H2 为 F^× 的子群，b ∈ F，b ≠ 1，且 |H1| ≥ |H2|。则满足 x + b/x = y + 1/y 的 (x, y) ∈ H1 × H2 至多 2|H2| 个：固定 y 后 x 满足 x^2 − (y + y^{-1})x + b = 0，至多两根。原文只给 b ≠ 1、没有限制 b 的取值域，故 b 取在 F 中；x, y 都是单位（非零），b/x 与 1/y 不会落进除零默认值；解数用有限子类型元素个数（Nat.card）表示。"
+   "plain": "式 (5) 的解数上界：p 为素数，F 为 p 元或 p^2 元的有限域（原文写 H1, H2 是 F_p^* 或 F_{p^2}^* 的子群；同基数的有限域同构，故统一写成基数为 p 或 p^2 的有限域），H1, H2 为 F^× 的子群，b ∈ F，b ≠ 1，且 |H1| ≥ |H2|。则满足 x + b/x = y + 1/y 的 (x, y) ∈ H1 × H2 至多 2|H2| 个：固定 y 后 x 满足 x^2 − (y + y^{-1})x + b = 0，至多两根。原文只给 b ≠ 1、没有限制 b 的取值域，故 b 取在 F 中；x, y 都是单位（非零），b/x 与 1/y 不会落进除零默认值；解数用有限子类型元素个数（Nat.card）表示。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6843,
+     "verdict": "ok",
+     "note": "The paper states equation (5) as x + b/x = y + 1/y with b ≠ 1 and x ∈ H1, y ∈ H2, where H1 and H2 are subgroups of F_p^× (or F_{p^2}^×). It then says: \"We assume that |H1| ≥ |H2| so that the trivial upper bound for the number of solutions to (5) is 2|H2|.\" The Lean statement preserves the field alternatives, the subgroup restriction, the order hypothesis, and the bound without adding or correcting any condition. Since x and y range over units, the divisions involved cannot hit zero.",
+     "readback": "For every prime p, every finite field F of cardinality p or p^2, every b ∈ F with b ≠ 1, and every pair of subgroups H1, H2 of F^× satisfying |H2| ≤ |H1|, the number of pairs (x,y) ∈ H1 × H2 such that x + b/x = y + 1/y is at most 2|H2|.",
+     "at": "2026-12-19T06:20:44Z"
+    }
+   ]
   },
   "A6850.claim_3": {
    "original": "Let $\\mathfrak{S} \\subseteq \\{0,± 1 }^2$ be the step set of a walk in the quarter plane~$\\mathbb{N}^2$, which is not contained in a half-plane. Let $e_n = e^{\\mathfrak{S}}_n$ denote the number of ${\\mathfrak{S}}$-excursions of length $n$ using only steps in~$\\mathfrak{S}$, and let $\\chi = \\chi_{\\mathfrak{S}}$ denote the characteristic polynomial $\\sum_{(i,j)\\in \\mathfrak{S}}x^{i}y^{j}$. Then, the system $\\frac{\\partial \\chi}{\\partial x} = \\frac{\\partial \\chi}{\\partial y} = 0$ has a unique solution $(x_0,y_0) \\in \\mathbb{R}_{> 0}^2$. Next, define $\\rho := \\chi(x_0,y_0)$, $c := \\frac{\\frac{\\partial^2 \\chi}{\\partial x \\partial y}}{\\sqrt{\\frac{\\partial^2 \\chi}{\\partial x^2} \\cdot \\frac{\\partial^2 \\chi}{\\partial y^2}}}(x_0, y_0)$, $\\alpha := -1 - \\pi/\\arccos(-c)$. Then, there exists a constant~$K>0$, which depends only on~$\\mathfrak{S}$, such that: if the walk is aperiodic, $e_n \\sim K \\cdot \\rho^n \\cdot n^\\alpha$; if the walk is periodic (then of period $2$), $e_{2n} \\sim K \\cdot \\rho^{2n} \\cdot (2n)^\\alpha$, $e_{2n+1} = 0$.",
-   "plain": "照印刷版全量转写 Theorem 4 (theo:proba)，并带上紧前 462-463 行的约定: (1) 非退化假设 nondegenerateB: 对每个 (i,j) ∈ N² 存在 n 使 f(i,j,n) ≠ 0; (2) periodicB := nondegenerateB ∧ ¬ aperiodicB，即不是 aperiodic 时按原文称 periodic（周期支仍照印刷版含 e_{2n+1}=0 与 e_{2n} 渐近两项）。 其余读法: chi 与各阶导数写成单项式求和（chiB, chiXB 等，即逐项导数公式）; 半平面按过原点的闭半平面读（任意平移半平面总能包含有限步集，故只能作此读）; aperiodic 按定义转写为对每个终点 (i,j) 不存在 d>1 整除所有使 f(i,j,n) 非零的 n（即该集合的 gcd 为 1）; rho,c,alpha 由任一正临界点给出（印刷版先断言其唯一，Lean 对一切临界点量化与此等价）。 印刷版「periodic 则周期为 2」在全称量词下为假: 步集 {(1,0),(0,1),(-1,-1)} 满足小步、非退化且不在任何过原点半平面内，每步坐标和 mod 3 增 1，故 e_n 非零时 3 整除 n，按印刷定义不 aperiodic（原点处 gcd=3）而 e_3=2 非零，与周期支 e_{2n+1}=0 矛盾; 作者 598 行只在 74 个无奇异模型中检查周期例，定理陈述并未如此限定。本条照印保留该断言，未作修正。"
+   "plain": "照印刷版全量转写 Theorem 4 (theo:proba)，并带上紧前 462-463 行的约定: (1) 非退化假设 nondegenerateB: 对每个 (i,j) ∈ N² 存在 n 使 f(i,j,n) ≠ 0; (2) periodicB := nondegenerateB ∧ ¬ aperiodicB，即不是 aperiodic 时按原文称 periodic（周期支仍照印刷版含 e_{2n+1}=0 与 e_{2n} 渐近两项）。 其余读法: chi 与各阶导数写成单项式求和（chiB, chiXB 等，即逐项导数公式）; 半平面按过原点的闭半平面读（任意平移半平面总能包含有限步集，故只能作此读）; aperiodic 按定义转写为对每个终点 (i,j) 不存在 d>1 整除所有使 f(i,j,n) 非零的 n（即该集合的 gcd 为 1）; rho,c,alpha 由任一正临界点给出（印刷版先断言其唯一，Lean 对一切临界点量化与此等价）。 印刷版「periodic 则周期为 2」在全称量词下为假: 步集 {(1,0),(0,1),(-1,-1)} 满足小步、非退化且不在任何过原点半平面内，每步坐标和 mod 3 增 1，故 e_n 非零时 3 整除 n，按印刷定义不 aperiodic（原点处 gcd=3）而 e_3=2 非零，与周期支 e_{2n+1}=0 矛盾; 作者 598 行只在 74 个无奇异模型中检查周期例，定理陈述并未如此限定。本条照印保留该断言，未作修正。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6850,
+     "verdict": "problem",
+     "note": "The printed theorem says: “Let S ⊆ {0,±1}² be the step set of a walk in the quarter plane N², which is not contained in a half-plane,” and does not itself list nondegeneracy among the hypotheses. The Lean proposition adds the extra premise that every point of N² is reachable, thereby narrowing the quantified step sets and omitting the unconditional unique-critical-point assertion for sets that do not meet this added condition. For example, S={(1,1),(1,-1),(-1,1),(-1,-1)} is small-step, is not contained in a half-plane, and has the unique positive critical point (1,1), but cannot reach (1,0). Thus the Lean statement silently adds a hypothesis rather than reproducing the printed result as stated.",
+     "readback": "For every finite step set S whose coordinates all lie in {-1,0,1}, which is not contained in any closed half-plane through the origin and from which every point of the nonnegative quadrant is reachable in some number of steps, there is a unique pair (x0,y0) of positive reals satisfying the explicit partial derivatives χ_x=χ_y=0; moreover, for every such positive solution there is K>0 such that, if the walk is aperiodic, the excursion counts satisfy e_n/(K·χ(x0,y0)^n·n^α)→1, while if it is periodic, then e_{2n+1}=0 for all n and e_{2n}/(K·χ(x0,y0)^{2n}·(2n)^α)→1, where α is the Lean formula defined from χ_xy and sqrt(χ_xx·χ_yy).",
+     "at": "2026-12-19T06:35:40Z"
+    }
+   ]
   },
   "A5313s63.claim_1": {
    "original": "p. 5–6, Proposition 3.2(i), with Definition 3.1, preserving the printed equality of triple and double negation on the whole unit interval."

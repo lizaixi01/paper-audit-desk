@@ -2459,7 +2459,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 524 peer: error code: 524"
     ]
    }
   },
@@ -47071,7 +47071,17 @@
   },
   "A6751.claim_1": {
    "original": "For a $(M,N,L)$-MOCSS, the upper bound of family size satisfies $M\\leq N$. When the equal sign holds, MOCSS is called a complete complementary code (CCC), denoted by $(M,L)$-CCC.",
-   "plain": "对 $(M,N,L)$-MOCSS，族的大小满足 $M\\le N$。$q>0$ 是序列所在环 $\\mathbb{Z}_q$ 的模数，$N$ 为每套序列的条数、$L$ 为长度（取正，与原文序列集的非空约定一致；$N=0$ 时零族仍满足 ZCCS 定义，$M\\le N$ 会失败，故须带 $0<N$）。等号成立时称 $(M,L)$-CCC。"
+   "plain": "对 $(M,N,L)$-MOCSS，族的大小满足 $M\\le N$。$q>0$ 是序列所在环 $\\mathbb{Z}_q$ 的模数，$N$ 为每套序列的条数、$L$ 为长度（取正，与原文序列集的非空约定一致；$N=0$ 时零族仍满足 ZCCS 定义，$M\\le N$ 会失败，故须带 $0<N$）。等号成立时称 $(M,L)$-CCC。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6751,
+     "verdict": "ok",
+     "note": "The paper states: “For a (M,N,L)-MOCSS, the upper bound of family size satisfies M≤N.” The Lean definition expands MOCSS exactly as the ZCCS conditions with Z=L, including the value NL at shift zero and vanishing correlations elsewhere, and concludes M≤N. No bound or hypothesis has been altered.",
+     "readback": "For every positive q, N and L, every q-ary sequence family of M sets, each containing N length-L sequences and satisfying the (M,N,L)-MOCSS correlation conditions, must satisfy M ≤ N.",
+     "at": "2026-12-19T06:20:45Z"
+    }
+   ]
   },
   "A6806.claim_3": {
    "original": "For almost all (that is, except on a set of Lebesgue measure zero) pairs $(A,C) \\in \\mathbb{R}^{n \\times n} \\times \\mathbb{R}^{p \\times n}$ the number of correctable errors after $T=n$ steps is maximal and equal to $\\lceil p/2 - 1 \\rceil$.",
@@ -47300,6 +47310,24 @@
   "A7416.claim_1": {
    "original": "Hasse's theorem: \\bigl|N_q-(q+1)\\bigr|\\le 2\\sqrt{q}, where N_q is the number of points of the elliptic curve over the finite field and a_q=q+1-N_q.",
    "plain": "设 F 为有限域（即原文的 F_q，q = #F = p^r），W 为 F 上的椭圆曲线 E。取 N = #E(F_q) 为 W 的 F-有理点个数（WeierstrassCurve.Affine.Point W，含无穷远点），则 |N − (q + 1)| ≤ 2·sqrt(q)。这里 Fintype.card F 就是 q。"
+  },
+  "A7469.claim_1": {
+   "original": "Let $\\mathbf{Z} \\in \\partial f_\\tau(\\mathbf{X})$ and $\\mathbf{Z}' \\in \\partial f_\\tau(\\mathbf{X}')$. Then $\\langle \\mathbf{Z} - \\mathbf{Z}', \\mathbf{X} - \\mathbf{X}' \\rangle \\ge \\|\\mathbf{X} - \\mathbf{X}'\\|_F^2$.",
+   "plain": "对任意固定 $\\tau > 0$ 与 $f_\\tau(X) = \\tau\\|X\\|_* + \\frac{1}{2}\\|X\\|_F^2$ 的任意两个次梯度 $Z \\in \\partial f_\\tau(X)$、$Z' \\in \\partial f_\\tau(X')$，有 Frobenius 内积强单调性不等式 $\\langle Z - Z', X - X' \\rangle_F \\ge \\|X - X'\\|_F^2$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7469,
+    "at": "2026-12-19T06:37:29Z",
+    "module": "Audit.A7469",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }

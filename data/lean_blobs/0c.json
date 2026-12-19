@@ -12161,7 +12161,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "differ": {
@@ -47066,6 +47066,30 @@
   "A6738.claim_6": {
    "original": "Let $W_i$ be independent $\\mathcal{N}(0,\\sigma^2)$ random variables with $\\sigma^2 > 0$. Fix $\\varepsilon > 0$ and integers $n \\ge 1$, $M \\ge 2$. Let $f$ obey the weak sparsity assumption for some $0 \\le C_0 < \\infty$ and $s$ such that $1 \\le s \\max\\{C_1(\\varepsilon), 1\\} \\le M$, where $C_1(\\varepsilon) = 4[(1+\\varepsilon)C_0 + C(\\varepsilon)] \\frac{\\phi_{\\max} f_{\\max}^2}{\\kappa^2 f_{\\min}^2}$. Suppose further that Assumption $\\mathrm{RE}(s\\max\\{C_1(\\varepsilon),1\\}, (3+4/\\varepsilon)f_{\\max}/f_{\\min})$ is satisfied. Consider the Dantzig estimator $\\widehat{f}_D$ with $r = A\\sigma\\sqrt{\\frac{\\log M}{n}}$ and $A > 2\\sqrt{2}$. Then, with probability at least $1 - M^{1 - A^2/8}$, we have $\\|\\widehat{f}_D - f\\|_n^2 \\le (1+\\varepsilon) \\inf_{\\beta \\in \\mathbb{R}^M : \\mathcal{M}(\\beta) = s} \\|f_\\beta - f\\|_n^2 + C_2(\\varepsilon) \\frac{f_{\\max}^2 A^2 \\sigma^2}{\\kappa_0^2} \\frac{s \\log M}{n}$, where $C_2(\\varepsilon) = 16 C_1(\\varepsilon) + C(\\varepsilon)$ and $\\kappa_0 = \\kappa(\\max(C_1(\\varepsilon), 1)s, (3+4/\\varepsilon)f_{\\max}/f_{\\min})$.",
    "plain": "在独立高斯噪声与弱稀疏假设（存在 $\\bar{\\beta}$ 使 $\\mathcal{M}(\\bar{\\beta})\\le s$ 且 $\\|f_{\\bar{\\beta}}-f\\|_n^2 \\le C_0 f_{\\max}^2 r^2 \\kappa^{-2}\\mathcal{M}(\\bar{\\beta})$，$C_0 \\ge 0$）以及 $\\mathrm{RE}(s\\max\\{C_1(\\varepsilon),1\\}, (3+4/\\varepsilon)f_{\\max}/f_{\\min})$ 条件下，取 $r = A\\sigma\\sqrt{\\log M/n}$（$A > 2\\sqrt{2}$），则以至少 $1 - M^{1 - A^2/8}$ 的概率，Dantzig 估计量满足预测神谕不等式 $\\|\\widehat{f}_D - f\\|_n^2 \\le (1+\\varepsilon)\\inf_{\\mathcal{M}(\\beta)=s}\\|f_\\beta - f\\|_n^2 + C_2(\\varepsilon)\\frac{f_{\\max}^2 A^2\\sigma^2}{\\kappa_0^2}\\frac{s\\log M}{n}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "ok",
+     "note": "The printed statement defines C1 and C2 by the same formulas, requires weak sparsity for C0 and s, requires 1≤s·max(C1,1)≤M and RE(s·max(C1,1),c0), and retains the printed infimum over scm(β)=s rather than ≤s. The Lean statement preserves the exact equality `sparsity β = s`, the constants C1, C2 and κ0, and the Dantzig selector. All potentially vanishing denominators are protected by the assumed positive restricted eigenvalue.",
+     "readback": "For every ε>0 there is C>0 depending only on ε such that, for every admissible design, Gaussian noise vector, σ>0, A>2√2, C0≥0, n≥1, M≥2 and 1≤s≤M, put c0=(3+4/ε)fmax/fmin and κ=κ(s,c0); then C1=4((1+ε)C0+C)φmax fmax²/(κ² fmin²), s'=s·max(C1,1), κ0=κ(s',c0), and C2=16C1+C. If weak sparsity holds—there is βbar with sparsity≤s and approximation loss at most C0 fmax² r² κ^{-2} sparsity βbar—and 1≤s'≤M and RE(s',c0) holds, then every Dantzig solution for r=Aσ√(log M/n) satisfies, with probability at least 1-M^(1-A²/8), prediction loss≤(1+ε) inf_{sparsity β=s} approximation loss + C2 fmax²A²σ²κ0^{-2}(s log M/n).",
+     "at": "2026-12-19T05:46:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6738,
+    "at": "2026-12-19T05:46:25Z",
+    "module": "Audit.A6738",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47176,6 +47200,30 @@
   "A6803.claim_3": {
    "original": "Let $I$ be the identity in $\\mathbb{R}^{np \\times np}$ and $e \\in \\mathbb{R}^{np \\times p}$ be defined by stacking identity matrices as in (5). If $\\alpha$ and $\\beta$ are non-zero real-valued scalars, then it holds that $(\\alpha(I - \\frac{1}{n}ee^\\top) + \\beta(\\frac{1}{n}ee^\\top))^{-1} = \\frac{1}{\\alpha}(I - \\frac{1}{n}ee^\\top) + \\frac{1}{\\beta}(\\frac{1}{n}ee^\\top)$.",
    "plain": "设 $n \\ge 1$，$I$ 为 $\\mathbb{R}^{np \\times np}$ 单位矩阵，$e \\in \\mathbb{R}^{np \\times p}$ 为 $n$ 个 $p \\times p$ 单位矩阵纵向堆叠而成的分块矩阵。对任意非零实数 $\\alpha, \\beta \\ne 0$，矩阵 $\\alpha(I - \\frac{1}{n}ee^\\top) + \\beta(\\frac{1}{n}ee^\\top)$ 的逆矩阵精确等于 $\\frac{1}{\\alpha}(I - \\frac{1}{n}ee^\\top) + \\frac{1}{\\beta}(\\frac{1}{n}ee^\\top)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6803,
+     "verdict": "ok",
+     "note": "The paper states: “If α and β are non-zero real-valued scalars, then it holds that” the displayed inverse identity. The Lean definition of e is exactly the stacking of n identity matrices, P is (1/n)eeᵀ, and the hypotheses α ≠ 0, β ≠ 0 and n > 0 ensure that the matrix being inverted is genuinely invertible, so the matrix inverse does not invoke a singular-matrix default.",
+     "readback": "For every positive n and any nonzero real α and β, if e stacks n copies of the p-dimensional identity and P = (1/n)e eᵀ, then the inverse of α(I - P) + βP equals α⁻¹(I - P) + β⁻¹P as matrices.",
+     "at": "2026-12-19T05:46:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6803,
+    "at": "2026-12-19T05:46:25Z",
+    "module": "Audit.A6803",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

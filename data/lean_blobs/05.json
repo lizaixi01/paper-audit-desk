@@ -18539,7 +18539,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 524 peer: error code: 524"
     ]
    }
   },
@@ -43814,6 +43814,30 @@
   "A6738.claim_7": {
    "original": "Let $W_i$ be independent $\\mathcal{N}(0,\\sigma^2)$ random variables with $\\sigma^2 > 0$, let all the diagonal elements of $X^T X / n$ be equal to $1$, and $\\mathcal{M}(\\beta^*) \\le s$, where $1 \\le s \\le M$, $n \\ge 1$, $M \\ge 2$. Let Assumption $\\mathrm{RE}(s, 1)$ be satisfied. Consider the Dantzig selector $\\widehat{\\beta}_D$ with $r = A\\sigma\\sqrt{\\frac{\\log M}{n}}$ and $A > \\sqrt{2}$. Then, with probability at least $1 - M^{1 - A^2/2}$, we have $|\\widehat{\\beta}_D - \\beta^*|_1 \\le \\frac{8A}{\\kappa^2(s,1)} \\sigma s \\sqrt{\\frac{\\log M}{n}}$ and $|X(\\widehat{\\beta}_D - \\beta^*)|_2^2 \\le \\frac{16 A^2}{\\kappa^2(s,1)} \\sigma^2 s \\log M$. If Assumption $\\mathrm{RE}(s, m, 1)$ is satisfied, then with the same probability, simultaneously for all $1 < p \\le 2$, $|\\widehat{\\beta}_D - \\beta^*|_p^p \\le 2^{p-1} 8 \\{1 + \\sqrt{s/m}\\}^{2(p-1)} s \\left(\\frac{A\\sigma}{\\kappa^2(s,m,1)}\\sqrt{\\frac{\\log M}{n}}\\right)^p$.",
    "plain": "在线性回归模型 $y = X\\beta^* + W$ 中，设 $W_i \\stackrel{\\text{i.i.d.}}{\\sim} \\mathcal{N}(0,\\sigma^2)$、Gram 矩阵 $X^T X/n$ 对角元全为 $1$、$\\mathcal{M}(\\beta^*) \\le s$ 且满足 $\\mathrm{RE}(s,1)$，取 $r = A\\sigma\\sqrt{\\log M/n}$（$A > \\sqrt{2}$）。则以至少 $1 - M^{1 - A^2/2}$ 的概率，Dantzig 选择子同时满足 $\\ell_1$ 估计误差界与预测误差平方界；若进一步满足 $\\mathrm{RE}(s,m,1)$，则在同概率事件上对一切 $1 < p \\le 2$ 同时满足 $\\ell_p^p$ 估计误差界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "ok",
+     "note": "The paper states the ℓ1 and prediction bounds under RE(s,1) and then the simultaneous 1<p≤2 bound under RE(s,m,1), with probability 1-M^{1-A²/2}. The Lean proposition retains the normalized diagonal assumption, A>√2, sparsity(β*)≤s, both constants 8 and 16, and the exact factor 2^{p-1}8{1+√(s/m)}^{2(p-1)}. Both s,m are positive whenever m is eligible, so the square root and divisions do not hit junk values.",
+     "readback": "For normalized design columns, sample size n≥1, dictionary size M≥2, 1≤s≤M, σ>0, A>√2, a Gaussian-noise linear model y=Xβ*+W with sparsity(β*)≤s, and RE(s,1), every Dantzig solution with r=Aσ√(log M/n) satisfies, with probability at least 1-M^(1-A²/2), both the ℓ1 coefficient bound 8Aκ^{-2}σ s√(log M/n) and the prediction bound |X(βD-β*)|₂²≤16A²κ^{-2}σ²s log M; moreover, for every m with s≤m and s+m≤M for which RE(s,m,1) holds, the same event simultaneously gives for all 1<p≤2 the printed ℓp^p bound with factor 2^{p-1}·8(1+√(s/m))^{2(p-1)}s and denominator κ(s,m,1)².",
+     "at": "2026-12-19T05:46:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6738,
+    "at": "2026-12-19T05:46:25Z",
+    "module": "Audit.A6738",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -43859,7 +43883,17 @@
   },
   "A6751.claim_2": {
    "original": "For any $(M,N,L,Z)$-ZCCS, there exists an inequality given as $M\\leq N\\left\\lfloor\\frac{L}{Z}\\right\\rfloor$. When the equal sign holds, the ZCCS is said to be optimal.",
-   "plain": "对任意 $(M,N,L,Z)$-ZCCS，有 $M\\le N\\lfloor L/Z\\rfloor$。$Z\\ge1$ 为零相关区宽度；原文没写 $Z\\le L$，这里照印刷版不加该前提。注意 $Z>L$ 时零相关区条件自动满足（相关在 $|\\tau|\\ge L$ 处本来就是空和 0），而 $\\lfloor L/Z\\rfloor=0$，该界不成立（如 $q=2,M=1,N=1,L=1,Z=2$ 的零序列），可见原文该引理隐含 $Z\\le L$。等号成立称 optimal。"
+   "plain": "对任意 $(M,N,L,Z)$-ZCCS，有 $M\\le N\\lfloor L/Z\\rfloor$。$Z\\ge1$ 为零相关区宽度；原文没写 $Z\\le L$，这里照印刷版不加该前提。注意 $Z>L$ 时零相关区条件自动满足（相关在 $|\\tau|\\ge L$ 处本来就是空和 0），而 $\\lfloor L/Z\\rfloor=0$，该界不成立（如 $q=2,M=1,N=1,L=1,Z=2$ 的零序列），可见原文该引理隐含 $Z\\le L$。等号成立称 optimal。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6751,
+     "verdict": "problem",
+     "note": "The paper states the bound “M≤N⌊L/Z⌋” for a (M,N,L,Z)-ZCCS. Lean only requires 1≤Z and omits the usual ZCZ-width convention 1≤Z≤L. Consequently, with q=2, M=N=L=1 and Z=2, a one-sequence family satisfies Lean's IsZCCS because shifts ±1 lie outside the sequence support, but the asserted right side is 1·(1/2)=0, so M≤N·(L/Z) fails.",
+     "readback": "For positive q, N and L, for Z ≥ 1, every q-ary (M,N,L,Z)-ZCCS satisfies M ≤ N·⌊L/Z⌋, where Lean uses natural-number division.",
+     "at": "2026-12-19T06:20:45Z"
+    }
+   ]
   },
   "A6759.claim_8": {
    "original": "Theorem 4.2: $K(\\tau^n(G))=2K(\\tau^{n-1}(G))-\\frac{N_0}{3}+\\frac{5^{n-1}+1}{6}E_0$ and the general expression $K(\\tau^n(G))=2^nK(G)+\\frac{1-2^n}{3}N_0+\\frac{5\\cdot3^n-2^{n+2}-1}{6}E_0$.",
@@ -43934,6 +43968,30 @@
   "A6806.claim_6": {
    "original": "Assume that $q$ errors are correctable after $T$ steps, i.e., that $|\\mathrm{supp}(Cz)\\cup\\dots\\cup\\mathrm{supp}(CA^{T-1} z)| > 2q$ for all $z \\neq 0$. Then the decoder $D_0^T$ corrects $q$ errors, i.e., for any $x^{(0)} \\in \\mathbb{R}^n$, and any $e^{(0)}, \\dots, e^{(T-1)}$ in $\\mathbb{R}^p$ such that $\\mathrm{supp}(e^{(t)}) \\subset K$ with $|K| \\leq q$, we have $D_0^T(y^{(0)}, \\dots, y^{(T-1)})=x^{(0)}$ where $y^{(t)} = CA^t x^{(0)} + e^{(t)}$.",
    "plain": "若系统在 $T$ 步后可纠正 $q$ 个错误，则最小化行支撑基数的 $\\ell_0$ 解码器 $D_0^T$ 能精确纠正任意不超过 $q$ 个受攻击传感器上的错误，唯一恢复真实初始状态 $x^{(0)}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6806,
+     "verdict": "ok",
+     "note": "The paper says: “Assume that q errors are correctable after T steps ... Then the decoder D_0^T corrects q errors.” Minimizing |K| subject to all residuals being supported in K is the same as minimizing the cardinality of their union, which is exactly l0Obj. Under correctability an alternative minimizer cannot exist, so quantifying over all minimizers does not change the printed assertion.",
+     "readback": "For all dimensions, T, q, real A and C, if T ≥ 1 and q errors are correctable after T steps, then every decoder D which, for every received sequence y, chooses an x minimizing the number of sensor rows that are nonzero somewhere across the T residual vectors, necessarily recovers every admissible initial state.",
+     "at": "2026-12-19T05:46:24Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6806,
+    "at": "2026-12-19T05:46:24Z",
+    "module": "Audit.A6806",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

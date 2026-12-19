@@ -44932,6 +44932,30 @@
   "A6806.claim_7": {
    "original": "The following are equivalent: (i) The decoder $D_{1,r}^T$ can correct $q$ errors after $T$ steps; (ii) For all $K \\subset \\{1,\\dots,p\\}$ with $|K|=q$ and for all $G=\\Phi^{(T)} z$ with $z \\in \\mathbb{R}^n \\backslash \\{0\\}$ we have $\\sum_{i \\in K} \\|G_i\\|_{\\ell_r} < \\sum_{i \\in K^c} \\|G_i\\|_{\\ell_r}$.",
    "plain": "对 $r \\ge 1$，以下等价：(i) 凸松弛 $\\ell_1/\\ell_r$ 解码器 $D_{1,r}^T$ 能在 $T$ 步后纠正 $q$ 个错误；(ii) 对任意基数为 $q$ 的传感器子集 $K$ 与一切非零 $z \\in \\mathbb{R}^n \\setminus \\{0\\}$，矩阵 $G = \\Phi^{(T)} z$ 满足零空间性质 $\\sum_{i \\in K} \\|G_i\\|_{\\ell_r} < \\sum_{i \\in K^c} \\|G_i\\|_{\\ell_r}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6806,
+     "verdict": "ok",
+     "note": "The paper states the equivalence between “The decoder D_{1,r}^T can correct q errors after T steps” and the strict inequality for every K with |K|=q and every nonzero z. Using T ≥ 1 and r ≥ 1 ensures the finite ℓ_r norms involve no zero or negative real powers, and q ≤ p avoids a vacuous K-quantifier. The strict inequality is preserved exactly.",
+     "readback": "For every n, p, T, q, real r ≥ 1, A, and C with T ≥ 1 and q ≤ p, the condition that every minimizer D of the sum over sensors i of the ℓ_r norm across time of the residual row y_t−CA^t D(y), for every y, corrects q errors is equivalent to: for every q-element set K of sensors and every nonzero state vector z, the sum over i∈K of the ℓ_r norms of the rows (CA^t z)_{t=0}^{T-1} is strictly less than the corresponding sum over i∉K.",
+     "at": "2026-12-19T05:46:24Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6806,
+    "at": "2026-12-19T05:46:24Z",
+    "module": "Audit.A6806",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -44949,7 +44973,17 @@
   },
   "A6815.claim_1": {
    "original": "The volume of the generalized permutohedron $P_n(\\{z_I\\})$ is a polynomial function of the $z_I$'s defined on the deformation cone $\\D_n$. The number of lattice points $P_n(\\{z_I\\})\\cap \\Z^{n}$ in the generalized permutohedron is a polynomial function of the $z_I$'s defined on the lattice points $\\D_n\\cap\\Z^{2^{n}-1}$ of the deformation cone.",
-   "plain": "对 n ≥ 1：存在实系数多项式 p，使得对任意 z ∈ D_n，广义 permutohedron P_n^z 的体积等于 p(z)；并且存在有理系数多项式 q，使得对任意整点 z（每个 z_I ∈ ℤ）且 z ∈ D_n，P_n^z 的整点个数等于 q(z)。读法：(1) 体积按论文第 2 节的约定，取投影 p(t_1,…,t_n)=(t_1,…,t_{n-1}) 后 R^{n-1} 上的通常 (n-1) 维体积（与 H_c 上格子的归一化一致），不是 R^n 的 n 维体积；(2) D_n 按论文第 6 节与附录定义为变形锥：z 由广义 permutohedron P_n^z 决定，z_I 是 sum_{i∈I} t_i 在 P_n^z 上的最小值（即第 6 节 z_I = sum_{J⊆I} y_J 参数化的一般形式），并取 z_∅ = 0，与论文只列 2^n-1 个非空子集坐标一致；(3) 广义 permutohedron 按论文第 6 节的定义：P = ConvexHull(v_w | w ∈ S_n)，且对任意 w 与相邻换位 s_i 有 v_w - v_{w s_i} = k_{w,i}(e_{w(i)} - e_{w(i+1)})，k_{w,i} ≥ 0。"
+   "plain": "对 n ≥ 1：存在实系数多项式 p，使得对任意 z ∈ D_n，广义 permutohedron P_n^z 的体积等于 p(z)；并且存在有理系数多项式 q，使得对任意整点 z（每个 z_I ∈ ℤ）且 z ∈ D_n，P_n^z 的整点个数等于 q(z)。读法：(1) 体积按论文第 2 节的约定，取投影 p(t_1,…,t_n)=(t_1,…,t_{n-1}) 后 R^{n-1} 上的通常 (n-1) 维体积（与 H_c 上格子的归一化一致），不是 R^n 的 n 维体积；(2) D_n 按论文第 6 节与附录定义为变形锥：z 由广义 permutohedron P_n^z 决定，z_I 是 sum_{i∈I} t_i 在 P_n^z 上的最小值（即第 6 节 z_I = sum_{J⊆I} y_J 参数化的一般形式），并取 z_∅ = 0，与论文只列 2^n-1 个非空子集坐标一致；(3) 广义 permutohedron 按论文第 6 节的定义：P = ConvexHull(v_w | w ∈ S_n)，且对任意 w 与相邻换位 s_i 有 v_w - v_{w s_i} = k_{w,i}(e_{w(i)} - e_{w(i+1)})，k_{w,i} ≥ 0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6815,
+     "verdict": "ok",
+     "note": "The paper states: “The volume of the generalized permutohedron P_n({z_I}) is a polynomial function of the z_I's defined on the deformation cone D_n. The number of lattice points ... is a polynomial function of the z_I's defined on the lattice points D_n∩Z^{2^n-1} of the deformation cone.” The Lean proposition preserves both clauses, the universal range over n, the deformation-cone restriction, and the distinction between real volume and integer lattice-point coordinates. Fixing the extra empty-subset coordinate z_∅ to zero does not alter the statement because the paper indexes z only by nonempty subsets.",
+     "readback": "For every integer n ≥ 1, there exists a real multivariate polynomial in the facet-offset coordinates z_I such that, for every z in the deformation cone D_n (with z_∅ fixed to 0), the projected (n−1)-dimensional volume of P_n^z equals the evaluation of that polynomial at z. In addition, there exists a rational multivariate polynomial q such that for every integer coordinate vector z whose real casting belongs to D_n, the number of integer points of P_n^z equals q evaluated at z.",
+     "at": "2026-12-19T05:55:25Z"
+    }
+   ]
   },
   "A5169s6.claim_1": {
    "original": "Remark 2.2(i), p. 3, with Definitions 2.6 and 2.7; the uni-nullnorm neutral element is strictly below a."
