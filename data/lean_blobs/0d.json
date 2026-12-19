@@ -11852,6 +11852,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false claim is the recalled complete-graph spectrum stating that K_n has 0 with multiplicity n−1 and n−1 once; the adjacency spectrum is −1 with multiplicity n−1 and n−1 once. The paper also propagates the 0 in its line-graph corollary for +K_n, so this is not merely an isolated misprint exposed by later use. It is nevertheless a side recalled fact/corollary and does not affect Theorem 3.1 or its proof.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2010.10.026",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample instance: n = 3, complete graph K_3.\nA(K_3) = [[0, 1, 1], [1, 0, 1], [1, 1, 0]]\nPrinted claim predicts spectrum: [0, 0, 2]\nExact witness eigenvectors show actual spectrum: [-1, -1, 2]\nThree independent witnesses: ones, (1,-1,0), (1,1,-2), determinant = 6\nTrace: claimed = 2 actual = 0\nDet(A): actual = 2 would be 0 if 0 had multiplicity 2\nThus the recalled printed statement fails already for n = 3.\nCONFIRMED\n",
+     "script": "# Self-contained exact check of the recalled statement about K_n.\n# Uses only integer arithmetic; no floating point.\n\nimport itertools\n\n\ndef mat_vec(A, x):\n    return [sum(A[i][j] * x[j] for j in range(len(x))) for i in range(len(A))]\n\n\ndef det3(M):\n    return (\n        M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1])\n        - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0])\n        + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0])\n    )\n\n\ndef det_integer_matrix(M):\n    n = len(M)\n    total = 0\n    for perm in itertools.permutations(range(n)):\n        inversions = sum(perm[i] > perm[j] for i in range(n) for j in range(i + 1, n))\n        prod = 1\n        for i in range(n):\n            prod *= M[i][perm[i]]\n        total += (-1 if inversions % 2 else 1) * prod\n    return total\n\n\n# Counterexample instance from the refutation: n = 3.\nn = 3\n\n# Adjacency matrix of K_3 under the paper's definition:\n# diagonal 0, off-diagonal 1.\nA = [[0 if i == j else 1 for j in range(n)] for i in range(n)]\n\n# Claimed spectrum from the printed statement:\n# 0 with multiplicity n-1, and n-1 with multiplicity 1.\nclaimed = [0] * (n - 1) + [n - 1]\n\n# Exact eigenvectors proving the actual spectrum.\nones = [1, 1, 1]\nv1 = [1, -1, 0]\nv2 = [1, 1, -2]\n\nassert mat_vec(A, ones) == [2 * x for x in ones]       # eigenvalue 2\nassert mat_vec(A, v1) == [-x for x in v1]              # eigenvalue -1\nassert mat_vec(A, v2) == [-x for x in v2]              # eigenvalue -1\n\n# The three witness vectors are independent: determinant of columns = 6.\nbasis_cols = [[ones[i], v1[i], v2[i]] for i in range(3)]\nindependent = det_integer_matrix(basis_cols) != 0\nassert independent\n\n# Therefore the actual spectrum is exactly {-1, -1, 2}.\nactual = [-1, -1, 2]\n\nactual_trace = sum(A[i][i] for i in range(n))\nclaimed_trace = sum(claimed)\nactual_det = det3(A)\nclaimed_det = 0 * 0 * (n - 1)\n\nassert actual_trace == sum(actual) == 0\nassert claimed_trace == 2\nassert actual_det == 2\nassert actual_trace != claimed_trace          # multisets already disagree in trace\nassert actual_det != claimed_det              # in particular, 0 is not an eigenvalue\n\nprint(\"Counterexample instance: n = 3, complete graph K_3.\")\nprint(\"A(K_3) =\", A)\nprint(\"Printed claim predicts spectrum:\", sorted(claimed))\nprint(\"Exact witness eigenvectors show actual spectrum:\", sorted(actual))\nprint(\"Three independent witnesses: ones, (1,-1,0), (1,1,-2), determinant =\",\n      det_integer_matrix(basis_cols))\nprint(\"Trace: claimed =\", claimed_trace, \"actual =\", actual_trace)\nprint(\"Det(A): actual =\", actual_det, \"would be 0 if 0 had multiplicity 2\")\nprint(\"Thus the recalled printed statement fails already for n = 3.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 4.6 节（Line graphs of homogeneously signed regular graphs）关于 K_n 的邻接特征值的陈述，在 n=3 时，K_3 的特征值多重集应为 {0, 0, 2}，实际是 {-1, -1, 2}。",
+    "at": "2026-12-19T13:43:21Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:43:21Z"
    }
   },
   "A3226.claim_1": {
@@ -44640,7 +44674,17 @@
   },
   "A7277.claim_5": {
    "original": "With positive probability all the following three properties hold. (i) For all $k \\in \\mathbb{Z}\\setminus \\{0\\}$ we have $|A_N \\cap \\left(A_N +k \\right)| \\leq \\frac{2N}{K_N}$, (ii) For all $k \\in \\mathbb{Z}\\setminus \\{0\\},~|k| < \\frac {K_N N}{10}$, we have $|A_N \\cap \\left(A_N +k \\right)| > \\frac{N}{2 K_N}$. (iii) We have $N/2 \\leq |A_N| \\leq 2 N$. Here $A_N = \\{K_N N + n : 1 \\leq n \\leq K_N N \\text{ and } \\xi_n^{(N)}(\\omega)=1\\}$, where $\\xi_1^{(N)}, \\dots, \\xi_{K_N N}^{(N)}$ are independent, $\\{0,1\\}$-valued random variables with mean $1/K_N$.",
-   "plain": "概率空间取 Fin (K_N·N) → Bool 上的乘积 Bernoulli 测度（每个坐标取 true 的概率是 1/K_N，即 ξ_n 的均值 1/K_N）；「with positive probability」写成该测度下事件的值 > 0。A_N 是 {K_N·N+n : 1≤n≤K_N·N, ξ_n=1}，A_N+k 是 {a+k : a ∈ A_N}，|·| 是 Finset 基数，与实数比较时转成 ℝ。K_N 取任意正整数值函数：原文的「very slowly growing」只是后面应用时的取法，不是引理的形式前提；N 也任意。"
+   "plain": "概率空间取 Fin (K_N·N) → Bool 上的乘积 Bernoulli 测度（每个坐标取 true 的概率是 1/K_N，即 ξ_n 的均值 1/K_N）；「with positive probability」写成该测度下事件的值 > 0。A_N 是 {K_N·N+n : 1≤n≤K_N·N, ξ_n=1}，A_N+k 是 {a+k : a ∈ A_N}，|·| 是 Finset 基数，与实数比较时转成 ℝ。K_N 取任意正整数值函数：原文的「very slowly growing」只是后面应用时的取法，不是引理的形式前提；N 也任意。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7277,
+     "verdict": "problem",
+     "note": "The paper only introduces “K_N be a very slowly growing integer-valued function of N” before asserting “With positive probability” that the three properties hold. The Lean statement instead asserts the result for every everywhere-positive K and every N without any growth or largeness condition. For example, at N=3 any K>6 makes the first bound less than 1 and hence forbids any two selected points, while the third condition requires at least two points, so the event has probability zero.",
+     "readback": "For every positive integer-valued function K of N and every natural N, under independent selection of each of K(N)·N positions with probability 1/K(N), there is positive probability that all three listed properties hold: every nonzero difference occurs at most 2N/K(N) times, every nonzero difference of absolute size below K(N)N/10 occurs more than N/(2K(N)) times, and the selected set has cardinality between N/2 and 2N.",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7293.claim_4": {
    "original": "For any positive integer n, the binomial Eulerian polynomial \\widetilde{A}_{n}(z) has only real roots.",

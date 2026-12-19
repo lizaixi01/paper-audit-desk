@@ -17252,6 +17252,39 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Theorem 3.12 the printed endpoint 4k−6 is incompatible with its own formula λ^L=3k−4−λ and with Theorem 3.10, which give 4k−4; the Lean counterexample K2 with k=1 directly exposes this constant slip. The printed extra multiplicity/energy also confuse m−n=n(k/2−1) with n(k−2), as later toroidal-grid cases and the derivation indicate. The intended regular line-graph statement is therefore true up to these algebra/constant corrections, and the paper's main Theorem 3.1 is not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2010.10.026",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-19T13:43:21Z",
+    "passed": false
    }
   },
   "A3313.claim_26": {
@@ -48133,7 +48166,17 @@
   },
   "A7274.claim_1": {
    "original": "Let $g\\colon\\mathbb{R}^n\\rightarrow\\mathbb{R}$ be a differentiable convex function and $\\mathcal{C}=\\{x\\in\\mathbb{R}^n\\mid g(x)\\leq0\\}$, and suppose that there exists $\\hat{x}\\in\\mathcal{C}$ such that $g(\\hat{x})<0$. Consider Algorithm~2 and let $x^*=\\operatorname{proj}(x_0,\\mathcal{C})$. Then, for all $t\\in\\mathbb{N}$,\n\\begin{align}\n\\|x^*-x_0\\|_2^2-\\|x_t-x_0\\|_2^2\n\\leq\\frac{\\max\\{8\\rho^2,2\\}\\|x_0-x^*\\|_2^2}{t+2},\n\\end{align}\nand\n\\begin{align}\n\\|x_t-x^*\\|_2\n\\leq\\frac{\\max\\{2\\sqrt{2}\\rho,\\sqrt{2}\\}\\|x_0-x^*\\|_2}{\\sqrt{t+2}},\n\\end{align}\nwhere $\\rho=(-1/g(\\hat{x}))\\sup_{t\\in\\mathbb{N}}\\|\\nabla g(x_t)\\|_2\\|x_t-\\hat{x}\\|_2<+\\infty$.",
-   "plain": "空间取 ℝ^n = EuclideanSpace ℝ (Fin n)（标准内积与 ℓ2 范数），H(a,b) 定义为 {x | ⟨x−b, a−b⟩ ≤ 0}。算法 2 用谓词 HgzIterates 编码：对每个 t ∈ ℕ，z_t = x_t − [g(x_t)/‖∇g(x_t)‖²]·1_{g(x_t)>0}·∇g(x_t)，且 x_{t+1} 是 x_0 到 H(x_0,x_t)∩H(x_t,z_t) 的投影；IsProjection x C y 表示 y ∈ C 且 y 到 x 的距离在 C 中最小（Hilbert 空间中投影唯一）。算法循环写的是 t = 0 到 T−1，但定理对一切 t ∈ ℕ 断言，故用无限序列编码。x* = proj(x_0,C) 同样用 IsProjection 表示，C = {p | g p ≤ 0}。原文说“存在 x̂ ∈ C 使 g(x̂) < 0”：由于 ρ 依赖 x̂ 的选取，而证明对任意这样的 x̂ 一致成立，故 Lean 写成 ∀ x̂, g x̂ ≤ 0 → g x̂ < 0 →（g x̂ ≤ 0 即 x̂ ∈ C）。ρ = (−1/g(x̂))·sup_{t∈ℕ}‖∇g(x_t)‖‖x_t−x̂‖ 用辅助定义 rho 表示，sup 用 ⨆，原文的“< +∞”用 BddAbove 表示；t+2 写成 (t : ℝ) + 2。注意 g(x_t) > 0 时由凸性必有 ∇g(x_t) ≠ 0（否则 x_t 是全局最小值点，与 g(x̂) < 0 矛盾），故除法不会落入 Lean 的 0 除默认值。"
+   "plain": "空间取 ℝ^n = EuclideanSpace ℝ (Fin n)（标准内积与 ℓ2 范数），H(a,b) 定义为 {x | ⟨x−b, a−b⟩ ≤ 0}。算法 2 用谓词 HgzIterates 编码：对每个 t ∈ ℕ，z_t = x_t − [g(x_t)/‖∇g(x_t)‖²]·1_{g(x_t)>0}·∇g(x_t)，且 x_{t+1} 是 x_0 到 H(x_0,x_t)∩H(x_t,z_t) 的投影；IsProjection x C y 表示 y ∈ C 且 y 到 x 的距离在 C 中最小（Hilbert 空间中投影唯一）。算法循环写的是 t = 0 到 T−1，但定理对一切 t ∈ ℕ 断言，故用无限序列编码。x* = proj(x_0,C) 同样用 IsProjection 表示，C = {p | g p ≤ 0}。原文说“存在 x̂ ∈ C 使 g(x̂) < 0”：由于 ρ 依赖 x̂ 的选取，而证明对任意这样的 x̂ 一致成立，故 Lean 写成 ∀ x̂, g x̂ ≤ 0 → g x̂ < 0 →（g x̂ ≤ 0 即 x̂ ∈ C）。ρ = (−1/g(x̂))·sup_{t∈ℕ}‖∇g(x_t)‖‖x_t−x̂‖ 用辅助定义 rho 表示，sup 用 ⨆，原文的“< +∞”用 BddAbove 表示；t+2 写成 (t : ℝ) + 2。注意 g(x_t) > 0 时由凸性必有 ∇g(x_t) ≠ 0（否则 x_t 是全局最小值点，与 g(x̂) < 0 矛盾），故除法不会落入 Lean 的 0 除默认值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7274,
+     "verdict": "ok",
+     "note": "The paper states: “Let g: ℝⁿ → ℝ be a differentiable convex function and C = {x | g(x) ≤ 0}, and suppose that there exists xhat ∈ C such that g(xhat) < 0.” It then gives the two displayed bounds for every t ∈ ℕ, with rho = (-1/g(xhat)) sup_t ‖∇g(x_t)‖₂‖x_t − xhat‖₂ < +∞. The Lean statement retains the projection description of the recursion, the strict feasible-point condition, the bounded-supremum requirement, both exact max constants, and the indices t ≥ 0 and denominators t+2 and √(t+2). Division by a zero gradient cannot arise in the positive-g branch under the strict feasible-point and convex-differentiability assumptions.",
+     "readback": "For every natural dimension n, every convex differentiable function g from Euclidean n-space to the reals, and every point xhat with g(xhat) ≤ 0 and g(xhat) < 0, consider every sequence (x_t, z_t) satisfying the Haugazeau recursion: z_t equals x_t minus g(x_t) times the gradient divided by the squared gradient norm when g(x_t) > 0, otherwise z_t equals x_t; and x_{t+1} is a Euclidean projection of x_0 onto H(x_0, x_t) ∩ H(x_t, z_t). If xstar is a Euclidean projection of x_0 onto {p | g(p) ≤ 0}, then the products ‖∇g(x_t)‖·‖x_t − xhat‖ are bounded above, and for every natural t, including 0, both printed convergence inequalities hold with rho equal to (-1/g(xhat)) times the supremum of those products and with the stated max constants 8, 2, 2√2, and √2.",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7289.claim_6": {
    "original": "Let $G$ be a graph with $n$ vertices. If $l$ is an even number, then $ex(n,k\\cdot P_l)= \\max\\{[n,kl,l],[n,kl]\\}$. Moreover the extremal graphs are $Ex(n-kl+1,P_l)\\cup K_{kl-1}$, $K_{\\frac{kl}{2}-1}+\\overline{K}_{n-\\frac{kl}{2}+1}$.",

@@ -15100,6 +15100,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Eq. (21) prints the b.c.c. hypergeometric factor with parameter -1/4, but the correct factor uses +1/4; this single sign slip makes the displayed series have a negative z² coefficient, contradicting the positive Taylor coefficients of the integral. The +1/4 form agrees with the paper's preceding Maradudin/complete-elliptic-integral representation and with Clausen's identity, so the intended statement is true. The paper's main results and contributions are therefore not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1088/1751-8113/43/30/305205",
+      "venue": "Journal of Physics A Mathematical and Theoretical",
+      "year": 2010,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to printed Eq. (21): z = 1/2.\nFrom the paper's integral definition, expanding exactly gives\n  P_bcc(1/2) = sum_{m>=0} binom(2m,m)^3 / 256^m.\nExact partial sum through m=16: 44029163589827840889736659529091031675/42535295865117307932921825928971026432\nRigorous rational interval for P_bcc(1/2): [44029163589827840889736659529091031675/42535295865117307932921825928971026432, 352233308718688915458382249376433263025/340282366920938463463374607431768211456]\nand in particular P_bcc(1/2) > 1 .\n\nThe printed right-hand side has H = 2F1(1/4,-1/4;1;1/4), with\nExact partial sum through n=16: 83653541175022003390839132569698848009/85070591730234615865843651857942052864\nRigorous rational interval for H: [1338456658800331408048648590211612895469/1361129467683753853853498429727072845824, 83653541175022003390839132569698848009/85070591730234615865843651857942052864]\nso 0 < H < 1 and therefore H^2 < 1, whereas P_bcc(1/2) > 1.\nThus the two sides of Eq. (21) cannot be equal at z = 1/2.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import comb\n\n# Counterexample instance used in the Lean refutation: z = 1/2.\n#\n# Paper's b.c.c. definition:\n#   P_bcc(z) = (1/pi^3) ∫_0^pi ∫_0^pi ∫_0^pi\n#                1 / (1 - z cos(k1) cos(k2) cos(k3)) dk1 dk2 dk3.\n#\n# For |z| < 1, expanding the geometric series and using\n#   (1/pi) ∫_0^pi cos^(2m)(k) dk = binom(2m,m) / 4^m\n# gives the exact convergent series\n#   P_bcc(z) = sum_{m>=0} binom(2m,m)^3 * (z^2 / 64)^m.\n# At z = 1/2 this is\n#   P_bcc(1/2) = sum_{m>=0} binom(2m,m)^3 / 256^m.\n#\n# The printed Eq. (21) instead claims for H(z) = 2F1(1/4,-1/4;1;z^2):\n#   P_bcc(z) = H(z)^2.\n# At z = 1/2, H is the series\n#   H = 2F1(1/4,-1/4;1;1/4)\n#     = sum_{n>=0} ((1/4)_n (-1/4)_n / (n!)^2) * (1/4)^n.\n\nN = 16\n\n# ---------- Left-hand side: exact partial sum and rigorous tail bound ----------\n\ndef bcc_term(m: int) -> Fraction:\n    return Fraction(comb(2 * m, m) ** 3, 256 ** m)\n\nlhs_partial = sum((bcc_term(m) for m in range(N + 1)), Fraction(0))\n\n# Ratio of consecutive positive terms is\n#   (binom(2m+2,m+1)/binom(2m,m))^3 / 256\n#   = (2(2m+1)/(m+1))^3 / 256 < 64/256 = 1/4.\nlhs_tail_bound = Fraction(4, 3) * bcc_term(N + 1)\nlhs_lower = lhs_partial\nlhs_upper = lhs_partial + lhs_tail_bound\n\n# ---------- Right-hand side: exact hypergeometric partial sum and bound -------\n\nt = Fraction(1)          # term n = 0\nrhs_partial = Fraction(0)\n\nfor n in range(N + 1):\n    rhs_partial += t\n    # Exact recurrence for term n+1 from term n:\n    # t_{n+1}/t_n = (n+1/4)(n-1/4) / (n+1)^2 * (1/4).\n    ratio = (\n        (Fraction(n, 1) + Fraction(1, 4))\n        * (Fraction(n, 1) - Fraction(1, 4))\n        / ((n + 1) ** 2)\n        * Fraction(1, 4)\n    )\n    t *= ratio\n\n# t is now term N+1. For n >= 1 all terms are negative, and their\n# absolute consecutive ratio is < 1/4. Hence the remaining negative tail\n# has absolute value at most |t_{N+1}| / (1 - 1/4).\nrhs_tail_abs_bound = Fraction(4, 3) * abs(t)\nrhs_lower = rhs_partial - rhs_tail_abs_bound\nrhs_upper = rhs_partial\n\n# The printed right-hand side is H^2. We have 0 < H < 1, so H^2 < 1.\nassert lhs_lower > 1\nassert rhs_lower > 0\nassert rhs_upper < 1\nassert lhs_lower > rhs_upper ** 2\n\nprint(\"Counterexample to printed Eq. (21): z = 1/2.\")\nprint(\"From the paper's integral definition, expanding exactly gives\")\nprint(\"  P_bcc(1/2) = sum_{m>=0} binom(2m,m)^3 / 256^m.\")\nprint(f\"Exact partial sum through m={N}: {lhs_partial}\")\nprint(f\"Rigorous rational interval for P_bcc(1/2): [{lhs_lower}, {lhs_upper}]\")\nprint(\"and in particular P_bcc(1/2) >\", Fraction(1), \".\")\nprint()\nprint(\"The printed right-hand side has H = 2F1(1/4,-1/4;1;1/4), with\")\nprint(f\"Exact partial sum through n={N}: {rhs_partial}\")\nprint(f\"Rigorous rational interval for H: [{rhs_lower}, {rhs_upper}]\")\nprint(\"so 0 < H < 1 and therefore H^2 < 1, whereas P_bcc(1/2) > 1.\")\nprint(\"Thus the two sides of Eq. (21) cannot be equal at z = 1/2.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第1.3节式(21)，在 z=1/2 时，P_bcc(z) 应为 [2F1(1/4,-1/4;1;z^2)]^2（其在 z=1/2 时小于 1），实际按论文积分及相应级数定义的 P_bcc(1/2) 大于 1。",
+    "at": "2026-12-19T13:43:21Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:43:21Z"
    }
   },
   "A3250.claim_8": {
@@ -15219,6 +15253,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The Section 1.1 diamond Watson display has a garbled prefactor: 3/π³ is inconsistent with the paper's own stated value ≈1.79288, whereas the standard true coefficient is 3/(2^(8/3)π⁴)·Γ(1/3)^6 (equiv. 4/3 of the correct fcc value). The intended integral statement is therefore true; only a constant/π-power prefactor is wrong, apparently as part of a denominator slip also affecting adjacent displays. This is background material in the introduction, not the paper's main survey/theorem contribution, whose conclusions do not depend on it.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1088/1751-8113/43/30/305205",
+      "venue": "Journal of Physics A Mathematical and Theoretical",
+      "year": 2010,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: 3D diamond lattice, z = 1, printed Section 1.1 Watson integral.\nUsing the paper's coefficient formula, the integral is the positive series\n  sum_{n>=0} a_{2n}/16^n.\nExact rational partial sum through n=100: 17362752746140206386393979770678806649911845730243955721223234524817578504369483404495997056664211380167191676337399011/10086913586276986678343434265636765134100413253239154346994763111486904773503285916522052161250538404046496765518544896\n  (approximately 1.721315)\nExact rational upper bound for the integral: 127161418075808978645343635915941093785960881664176395994095225070035511615860560688568193928323210517021945443761174639/50434567931384933391717171328183825670502066266195771734973815557434523867516429582610260806252692020232483827592724480\n  (approximately 2.521315)\nPrinted right-hand side = (3/pi^3) * Gamma(1/3)^6.\nUsing Gamma(1/3) > 9/4 and pi < 4 gives the exact rational lower bound:\n  1594323/262144  (approximately 6.081860)\nThus integral <= 127161418075808978645343635915941093785960881664176395994095225070035511615860560688568193928323210517021945443761174639/50434567931384933391717171328183825670502066266195771734973815557434523867516429582610260806252692020232483827592724480 < 1594323/262144 <= printed right-hand side.\nThe two printed sides cannot be equal on this instance.\nCONFIRMED\n",
+     "script": "import math\nfrom fractions import Fraction\n\n# Counterexample/instance:\n#   Section 1.1, 3D diamond lattice, z = 1\n#   lambda_diamond(k) = (1 + cos(k1)cos(k2) + cos(k2)cos(k3)\n#                         + cos(k1)cos(k3)) / 4\n#\n# The paper's own coefficient expansion gives\n#   P(0;1)_diamond = sum_{n>=0} a_{2n} / 16^n,\n# where\n#   a_{2n} = sum_{j=0}^n C(n,j)^2 C(2j,j) C(2n-2j,n-j).\n#\n# We use only rational arithmetic for the decisive comparison.\n# For multinomial collision probabilities\n#   p_n = a_{2n}/16^n,\n# the standard central-binomial/Stirling estimate gives\n#   p_n <= 4/(n+1)^(3/2)   for every n >= 0.\n# Hence the tail after N terms is bounded by\n#   sum_{n>N} p_n <= 4 * integral_{N+1}^\\infty x^(-3/2) dx\n#                   = 8/sqrt(N+1).\n\nN = 100\n\nlhs_partial = Fraction(0, 1)\nfor n in range(N + 1):\n    a2n = 0\n    for j in range(n + 1):\n        term = (\n            math.comb(n, j) ** 2\n            * math.comb(2 * j, j)\n            * math.comb(2 * n - 2 * j, n - j)\n        )\n        a2n += term\n    lhs_partial += Fraction(a2n, 16 ** n)\n\n# sqrt(N+1) > 10 for N=100, so the tail is strictly below 8/10.\nlhs_upper = lhs_partial + Fraction(8, 10)\n\n# For Gamma(1/3):\n#   Gamma(1/3) = integral_0^infty x^(-2/3) exp(-x) dx\n#              > integral_0^1 x^(-2/3) (1 - x) dx\n#              = 3 - 3/4 = 9/4.\n# Also pi < 4, hence pi^3 < 64.\n#\n# Therefore the printed right-hand side satisfies\n#   (3/pi^3) Gamma(1/3)^6 > (3/64) * (9/4)^6.\nrhs_lower = Fraction(3, 64) * Fraction(9, 4) ** 6\n\nprint(\"Instance: 3D diamond lattice, z = 1, printed Section 1.1 Watson integral.\")\nprint(\"Using the paper's coefficient formula, the integral is the positive series\")\nprint(\"  sum_{n>=0} a_{2n}/16^n.\")\nprint(f\"Exact rational partial sum through n={N}: {lhs_partial}\")\nprint(f\"  (approximately {float(lhs_partial):.6f})\")\nprint(f\"Exact rational upper bound for the integral: {lhs_upper}\")\nprint(f\"  (approximately {float(lhs_upper):.6f})\")\nprint(\"Printed right-hand side = (3/pi^3) * Gamma(1/3)^6.\")\nprint(\"Using Gamma(1/3) > 9/4 and pi < 4 gives the exact rational lower bound:\")\nprint(f\"  {rhs_lower}  (approximately {float(rhs_lower):.6f})\")\nprint(\"Thus integral <= {} < {} <= printed right-hand side.\"\n      .format(lhs_upper, rhs_lower))\n\nif lhs_upper < rhs_lower:\n    print(\"The two printed sides cannot be equal on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The rational bounds did not separate the two sides.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 1.1 节的三维金刚石 Watson 积分（line 122）公式，在 z=1 且 λ_diamond(k)=[1+cos k1 cos k2+cos k2 cos k3+cos k1 cos k3]/4 时，P(0;1)_diamond 按印刷等式应为 (3/π^3)Γ(1/3)^6（约 35.7），而按论文自身系数展开的积分实际约为 1.79288（并经有理上下界验证小于 2.6）。",
+    "at": "2026-12-19T13:43:21Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:43:21Z"
    }
   },
   "A3250.claim_13": {
@@ -41945,7 +42013,17 @@
   },
   "A4849.claim_11": {
    "original": "Let α∈[0,1), G be a graph, and x a nonnegative eigenvector to λ(A_α(G)): (a) if G is connected, x is positive and unique up to scaling; (b) if G is not connected and P is the set of vertices with positive entries in x, then the subgraph induced by P is a union of components H of G with λ(A_α(H))=λ(A_α(G)); (c) if G is connected and μ is an eigenvalue of A_α(G) with a nonnegative eigenvector, then μ=λ(A_α(G)); (d) if G is connected and H is a proper subgraph of G, then λ(A_α(H))<λ(A_α(G)).",
-   "plain": "完整写出 (a)-(d)。(b) 中 P={v|0<x_v}，要求 P 的诱导图每个连通分支都是 G 的极大连通诱导子集且最大特征值等于全图；(d) 的真子图条件写为子图顶点集不等于 univ。"
+   "plain": "完整写出 (a)-(d)。(b) 中 P={v|0<x_v}，要求 P 的诱导图每个连通分支都是 G 的极大连通诱导子集且最大特征值等于全图；(d) 的真子图条件写为子图顶点集不等于 univ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4849,
+     "verdict": "problem",
+     "note": "The paper states: “If G is connected, and H is a proper subgraph of G, then λ(Aα(H)) < λ(Aα(G)) for any α∈[0,1).” The Lean condition H.verts ≠ Set.univ covers only subgraphs that delete at least one vertex, omitting spanning proper subgraphs obtained by deleting an edge, such as K2 with its unique edge removed. It also permits the empty subgraph; for a connected one-vertex graph, subgraphLambdaMax of the empty subgraph evaluates sSup over an empty eigenvalue set as 0, making the required strict inequality fail. The α range, nonnegative-eigenvector hypotheses, component support clause, and other eigenvalue cases otherwise match the printed proposition.",
+     "readback": "For every finite simple graph G, every real α with 0 ≤ α < 1, and every nonzero nonnegative real vector x satisfying Aα(G)x = λ(Aα(G))x, the Lean proposition asserts four things: if G is connected then x is strictly positive and every other nonnegative eigenvector for the same eigenvalue is a nonzero real multiple of x; if G is disconnected then every connected component of the subgraph induced by the positive support of x is a maximal connected vertex set in G and has the same spectral maximum as G; if G is connected then any nonnegative eigenvector for any eigenvalue μ forces μ = λ(Aα(G)); and if G is connected, every subgraph H missing at least one vertex of G satisfies λ(Aα(H)) < λ(Aα(G)).",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A4849.claim_19": {
    "original": "For any graph G, λ(A_α)≤max_{ {u,v}∈E(G)} (αd(u)+(1-α)d(v)) and λ(A_α)≥min_{ {u,v}∈E(G)} (αd(u)+(1-α)d(v)).",
@@ -47747,7 +47825,17 @@
   },
   "A7271.claim_9": {
    "original": "\\begin{lemma} \\label{lem:beta2n}\n\\begin{equation} \\label{e:beta2n}\n  \\alpha \\leq \\n, \\quad \\beta \\leq 2\\n, \\quad |A_j| \\leq \\omega+1 \\quad \\text{for all $j$}.\n\\end{equation}\n\\end{lemma}",
-   "plain": "第17页。按外端点在环带中的连通分量将边界边划分成类。大小大于1的类至多ω个，这些类合计至多2ω条边，每个类至多ω+1条。不同边即使外端点相同仍分开计数。"
+   "plain": "第17页。按外端点在环带中的连通分量将边界边划分成类。大小大于1的类至多ω个，这些类合计至多2ω条边，每个类至多ω+1条。不同边即使外端点相同仍分开计数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7271,
+     "verdict": "ok",
+     "note": "The paper states: “α ≤ ω, β ≤ 2ω, |A_j| ≤ ω+1 for all j,” where α counts nontrivial equivalence classes of boundary indices, β counts the indices in those classes, and classes are defined by connectedness in the annulus. Lean's image of directed boundary pairs under annulus reachability gives exactly these equivalence classes, including the possibility that several boundary edges share the same outside endpoint. The finite ordering l<R ensures that every boundary endpoint lies in the radius-R ball; all three cardinality bounds match the printed lemma.",
+     "readback": "For every finite simple d-regular graph with d ≥ 3, center o, radii R and l with l<R, and w such that the radius-R ball has excess at most w, group the boundary edges leaving the radius-l ball according to whether their outside endpoints lie in the same connected component of the annulus obtained by deleting the radius-l ball from the radius-R ball. The number of groups of size greater than one is at most w, the total number of boundary edges lying in these groups is at most 2w, and every group has size at most w+1.",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7271.claim_11": {
    "original": "\\begin{proposition}\\label{boundPij}\nLet $\\n \\geq 6$ and $\\sqrt{d-1} \\geq 2^{\\n+2}$.\nLet $\\cG_0$ be a finite graph with vertex set $\\bG_0$ and deficit function $g$.\nAssume that\n(\\rn{1}) any connected component of $\\cal G_0$ has excess at most $\\omega$,\nand that\n(\\rn{2}) the sum of deficit function over any connected component of $\\cal G_0$ satisfies $\\sum g(v)\\leq 8\\n$.\nThen the following holds for all $z \\in \\C_+$ and all $i,j\\in \\bG_0$.\n\\begin{enumerate}\n\\item\nThe Green's function $P_{ij}(\\cG_0)$ of $\\TE(\\cG_0)$ satisfies\n\\begin{equation} \\label{e:boundPij}\n\\left|P_{ij}(\\cG_0,z)\\right|\n\\leq 2^{\\n+2}|\\msc(z)|q^{\\dist_{\\cG_0}(i,j)},\n\\end{equation}\nand the diagonal terms satisfy the better estimate\n\\begin{equation} \\label{e:boundPii}\n\\left| P_{ii}(\\cG_0,z)-\\md(z) \\right| \\leq \\frac{|\\msc(z)|}{4}.\n\\end{equation}\n\\item\nLet $\\cH_0 \\subset \\cG_0$ be a subgraph with vertex set $\\bH_0$.\nThen for any two vertices $i,j$ in $\\cH_0$ such that \n$\\cE_\\ell(i,j) \\subset \\cH_0$,\nthe $ij$-th entries of the Green's functions of the tree extensions of $\\cal G_0$ and $\\cal H_0$ satisfy\n\\begin{align} \\label{e:compatibility}\n\\left|P_{ij}(\\cG_0, z)-P_{ij}(\\cal H_0,z)\\right|\n\\leq 2^{2\\n+3}|\\msc(z)|q^{\\ell+1}.\n\\end{align}\n\\end{enumerate}\n\\end{proposition}",
@@ -47763,7 +47851,17 @@
   },
   "A7277.claim_3": {
    "original": "We have $\\int_0^1 \\left( R_2 \\big([-s,s],\\alpha,N\\big)  -  \\frac{2(N-1)s}{N} \\right)^2 ~d \\alpha \\ll E(A_N) N^{-3} \\exp \\left(\\frac{\\hat{\\kappa} \\sqrt{\\log N \\log \\log \\log N}}{\\sqrt{\\log \\log N}}\\right)$, where $\\hat{\\kappa}$ is an absolute constant. (We assume that $N$ is so large that all logarithms are well-defined and positive.)",
-   "plain": "积分是 [0,1] 上的 Lebesgue 积分，被积函数是平方（印刷版左端带平方，不是绝对值）；右端 N^{-3} 用整数幂 zpow 写。(N−1)s/N 里的除按实数理解。≪ 的常数 C 只依赖 s，与 N、a 无关。「N 足够大」写成 ∃ N₀, ∀ N ≥ N₀（对应原文括号里的假设）。a 取互异整数序列（A_N 由前 N 项构成）。s 只要求 2s ≤ N，与印刷版一致（原文未写 s ≥ 0）。"
+   "plain": "积分是 [0,1] 上的 Lebesgue 积分，被积函数是平方（印刷版左端带平方，不是绝对值）；右端 N^{-3} 用整数幂 zpow 写。(N−1)s/N 里的除按实数理解。≪ 的常数 C 只依赖 s，与 N、a 无关。「N 足够大」写成 ∃ N₀, ∀ N ≥ N₀（对应原文括号里的假设）。a 取互异整数序列（A_N 由前 N 项构成）。s 只要求 2s ≤ N，与印刷版一致（原文未写 s ≥ 0）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7277,
+     "verdict": "problem",
+     "note": "The paper sets up the estimate with “Let s and N be given, and assume that 2s ≤ N” and its pair-correlation parameters s are nonnegative, as in “for all s ≥ 0”. The Lean statement omits 0≤s and therefore also quantifies over negative s. For example, with s=−1 and a(n)=2^n, the Lean pair correlation is zero because it compares against a negative threshold, the squared deviation tends to 4, while the claimed right side is O(N^{-1+o(1)}) and tends to zero; hence the proposition is false.",
+     "readback": "There are absolute constants κhat>0 and N₀ such that for every real s (with no sign condition beyond 2s≤N at a given N), for every N≥N₀ there is C>0 independent of N and the integer sequence so that, for every positive-index-distinct sequence a, the integral from 0 to 1 of the squared deviation of the pair correlation from 2(N−1)s/N is bounded by C·E(A_N)·N^{-3}·exp(κhat·sqrt(log N·log log log N)/sqrt(log log N)).",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7280.claim_6": {
    "original": "\\begin{lemma}\\label{L:irreducible} Let $p_0$ be a prime not dividing $n(n-1)$. Then there exist infinitely many primes $p_1$ modulo which the polynomial $R(x) = x^n - p_0^{n-1}x + p_0$ is irreducible and its derivative $R'(x) = nx^{n-1} - p_0^{n-1}$ splits into distinct linear factors.\\end{lemma}",

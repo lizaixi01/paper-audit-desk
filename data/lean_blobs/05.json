@@ -16045,6 +16045,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Corollary 5.2 says it follows from Corollary 2.8 applied with subset size k+1, but in characteristic 2 Corollary 2.8 requires k+1 < q-3, i.e. k < q-4 rather than the printed k < q-3. The Lean counterexample q=8, k=4 is exactly the excluded boundary value, so an off-by-one change of the bounding constant repairs the corollary and matches its proof. Theorem 1.1 itself is not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2008.05.003",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Finite field: GF(8) = F_2[x]/(x^3+x+1), elements represented by bits 000..111.\nParameters: q=8, n=7, k=4, D=F_8^*=[1, 2, 3, 4, 5, 6, 7].\nWord u is the evaluation on D of the polynomial X^5.\nInterpolated polynomial coefficients (low-to-high, GF(8) bit encoding): [0, 0, 0, 0, 0, 1]\nd(u) = degree of interpolation polynomial = 5; k+1 = 5.\nNumber of size-5 subsets of D summing to 0: 0.\nMaximum agreements with a degree<=3 codeword: 4 (witness coeffs (0, 1, 1, 1)).\nMinimum Hamming distance to D_{7,4}: 3.\nDeep-hole threshold n-k = 3; deep hole? True.\nCorollary conditions and d(u)=k+1 satisfied? True.\nPrinted conclusion 'u cannot be a deep hole': False.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Standard-library-only check of Corollary 5.2 using the paper's definitions.\n#\n# Counterexample instance (from the Lean refutation):\n#   F = GF(8), D = F_8^* (so n = 7, q = 8), k = 4,\n#   u(x) = x^5 on D, so d(u) = 5 = k + 1.\n#\n# Paper definitions (Section 5):\n#   - D_{n,k} consists of evaluations on D of polynomials of degree <= k-1.\n#   - d(u) is the degree of the unique interpolation polynomial of u on D.\n#   - d(u, D_{n,k}) is the minimum Hamming distance from u to D_{n,k}.\n#   - u is a deep hole if d(u, D_{n,k}) = n - k.\n\nfrom itertools import product, combinations\n\n# GF(8) represented by 3-bit integers.  Addition is XOR.\n# Multiplication is modulo the irreducible polynomial x^3+x+1 (0b1011).\nMOD_POLY = 0b1011\n\ndef gf_add(a, b):\n    return a ^ b\n\ndef gf_mul(a, b):\n    res = 0\n    while b:\n        if b & 1:\n            res ^= a\n        b >>= 1\n        a <<= 1\n        if a & 0b1000:\n            a ^= MOD_POLY\n    return res & 0b111\n\ndef gf_pow(a, e):\n    res = 1\n    base = a\n    while e:\n        if e & 1:\n            res = gf_mul(res, base)\n        base = gf_mul(base, base)\n        e >>= 1\n    return res\n\ndef gf_inv(a):\n    assert a != 0\n    # For nonzero a in GF(8), a^7 = 1, hence a^(-1) = a^6.\n    return gf_pow(a, 6)\n\ndef gf_div(a, b):\n    return gf_mul(a, gf_inv(b))\n\ndef poly_trim(p):\n    p = list(p)\n    while len(p) > 1 and p[-1] == 0:\n        p.pop()\n    return p\n\ndef poly_add(p, q):\n    m = max(len(p), len(q))\n    r = [0] * m\n    for i in range(m):\n        a = p[i] if i < len(p) else 0\n        b = q[i] if i < len(q) else 0\n        r[i] = gf_add(a, b)\n    return poly_trim(r)\n\ndef poly_scale(p, s):\n    return poly_trim([gf_mul(c, s) for c in p])\n\ndef poly_mul(p, q):\n    r = [0] * (len(p) + len(q) - 1)\n    for i, a in enumerate(p):\n        for j, b in enumerate(q):\n            r[i + j] ^= gf_mul(a, b)\n    return poly_trim(r)\n\ndef poly_eval(p, x):\n    res = 0\n    for c in reversed(p):\n        res = gf_mul(res, x) ^ c\n    return res\n\ndef poly_degree(p):\n    p = poly_trim(p)\n    if len(p) == 1 and p[0] == 0:\n        return -1  # zero polynomial\n    return len(p) - 1\n\ndef interpolate(points, values):\n    \"\"\"Lagrange interpolation over GF(8). Returns coefficients low-to-high.\"\"\"\n    result = [0]\n    for i, xi in enumerate(points):\n        basis = [1]\n        denom = 1\n        for j, xj in enumerate(points):\n            if i == j:\n                continue\n            # In characteristic 2, X - xj = X + xj.\n            basis = poly_mul(basis, [xj, 1])\n            denom = gf_mul(denom, gf_add(xi, xj))\n        scale = gf_div(values[i], denom)\n        result = poly_add(result, poly_scale(basis, scale))\n    return poly_trim(result)\n\ndef main():\n    q = 8\n    D = list(range(1, 8))  # F_8^*\n    n = len(D)\n    k = 4\n\n    # Construct the word u from the polynomial X^5.\n    u_values = [gf_pow(x, 5) for x in D]\n\n    # Recover the unique interpolation polynomial of degree < n = 7.\n    p = interpolate(D, u_values)\n    degree_u = poly_degree(p)\n\n    # Enumerate every codeword of D_{7,4}, i.e. every polynomial of degree <= 3.\n    # There are 8^4 = 4096 such polynomials.\n    max_agreements = -1\n    witness = None\n    for coeffs in product(range(8), repeat=4):\n        cp = list(coeffs)  # degree <= 3\n        agreements = 0\n        for x, uv in zip(D, u_values):\n            if poly_eval(cp, x) == uv:\n                agreements += 1\n        if agreements > max_agreements:\n            max_agreements = agreements\n            witness = coeffs\n\n    distance = n - max_agreements\n    deep_threshold = n - k\n    is_deep = (distance == deep_threshold)\n\n    # Also check the subset-sum count N(5, 0, D), relevant to d(u)=5.\n    count_subsets_size5_sum0 = 0\n    for subset in combinations(D, 5):\n        s = 0\n        for a in subset:\n            s ^= a  # addition in characteristic 2\n        if s == 0:\n            count_subsets_size5_sum0 += 1\n\n    antecedent = (\n        q >= n >= q - 1 and\n        q > 5 and\n        degree_u == k + 1 and\n        2 < k < q - 3\n    )\n    claim_cannot_be_deep = not is_deep\n\n    print(\"Finite field: GF(8) = F_2[x]/(x^3+x+1), elements represented by bits 000..111.\")\n    print(f\"Parameters: q={q}, n={n}, k={k}, D=F_8^*={D}.\")\n    print(\"Word u is the evaluation on D of the polynomial X^5.\")\n    print(f\"Interpolated polynomial coefficients (low-to-high, GF(8) bit encoding): {p}\")\n    print(f\"d(u) = degree of interpolation polynomial = {degree_u}; k+1 = {k+1}.\")\n    print(f\"Number of size-5 subsets of D summing to 0: {count_subsets_size5_sum0}.\")\n    print(f\"Maximum agreements with a degree<=3 codeword: {max_agreements} (witness coeffs {witness}).\")\n    print(f\"Minimum Hamming distance to D_{{7,4}}: {distance}.\")\n    print(f\"Deep-hole threshold n-k = {deep_threshold}; deep hole? {is_deep}.\")\n    print(f\"Corollary conditions and d(u)=k+1 satisfied? {antecedent}.\")\n    print(f\"Printed conclusion 'u cannot be a deep hole': {claim_cannot_be_deep}.\")\n    print(\"CONFIRMED\" if antecedent and not claim_cannot_be_deep else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第5节推论5.2的表述，在 q=8、n=7、k=4、d(u)=5 时，“u 不能是深洞（deep hole）”的判定值应为 真，实际为 假。",
+    "at": "2026-12-19T13:43:21Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:43:21Z"
    }
   },
   "A3348.claim_92": {
@@ -44614,7 +44648,17 @@
   },
   "A7268.claim_3": {
    "original": "Let $G_{0}$ be a connected graph with the vertex $x$ $($$d_{G_{0}}(x)=1$ or $2$$)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P_{1}$ and $P_{2}$ by attaching vertices $u_{1}x$ and $v_{1}x$. Let $G_{2}=G_{1}-u_{1}x+u_{1}v_{l}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
-   "plain": "G0 连通；x 的度数 1 或 2。P1、P2 分别为 k+1、l+1 个顶点的标准路径图。G1 由 G0、P1、P2 不交并再加边 u1x、v1x 得到；G2 = G1 - u1x + u1vl。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。路径取标准路径图，理由同 Lemma 2.2。"
+   "plain": "G0 连通；x 的度数 1 或 2。P1、P2 分别为 k+1、l+1 个顶点的标准路径图。G1 由 G0、P1、P2 不交并再加边 u1x、v1x 得到；G2 = G1 - u1x + u1vl。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。路径取标准路径图，理由同 Lemma 2.2。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7268,
+     "verdict": "ok",
+     "note": "The paper states: ‘Let G2=G1-u1x+u1vl. Then SO(G1)>SO(G2) and SO_red(G1)>SO_red(G2).’ The Lean construction keeps v1x and replaces only u1x by u1vl, with the same order of strict inequality. The path indexing covers every nonempty finite length.",
+     "readback": "For every finite connected simple graph G0 with vertex x and every pair of finite paths P1 and P2, if deg_G0(x) is 1 or 2, then the graph obtained by joining the first vertex of each path to x has strictly larger Sombor and reduced Sombor indices than the graph obtained by retaining the join from P2 to x and moving the join of the first vertex of P1 from x to the last vertex of P2.",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7271.claim_5": {
    "original": "\\begin{proposition} \\label{prop:structure}\nLet $\\delta > 0$ and $\\n \\geq 1$ be an integer. There is $\\kappa>0$ such that, if $R=\\floor{\\kappa \\log_{d-1} N}$,\nthen the following holds for a uniformly chosen random $d$-regular graph $\\cG$ on $\\qq{N}$,\nwith probability at least $1-o(N^{-\\n+\\delta})$\nfor $N \\geq N_0(d,\\n,\\delta)$ large enough.\n\\begin{itemize}\n\\item All $R$-neighborhoods have excess at most $\\omega$:\n\\begin{equation}\n\\label{e:structure1}\n\\text{for all $i \\in \\qq{N}$, the subgraph $\\cB_R(i,\\cG)$ has excess at most $\\n$.}\n\\end{equation}\n\\item Most $R$-neighborhoods are trees:\n\\begin{equation}\n\\label{e:structure2}\n|\\{i \\in \\qq{N}: \\text{the subgraph $\\cB_R(i,\\cG)$ contains a cycle}\\}| \\leq N^{\\delta}.\n\\end{equation}\n\\end{itemize}\nIn fact, one can take $\\kappa < \\delta/(2\\omega+2)$.\n\\end{proposition}",

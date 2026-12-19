@@ -12722,6 +12722,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In §5, the text immediately after the definition of W_{r,n}^{(α)} says that when r=3 and α=1, the original W_n equals W_{1,n}^{(1)}. The surrounding definition and generating function show the index should be 3, namely W_{3,n}^{(1)}; the Lean refutation of the printed W_{1,n}^{(1)} specialization confirms that only this index is wrong. The paper's main results are unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample index: n = 1\nOriginal Lehmer-Euler W_1 (r = 3, alpha = 1): 0\nPrinted right-hand side W_{1,1}^{(1)} (r = 1, alpha = 1): -1\nAre they equal? False\nFor n=1, the series with r=3 has no t^1 term in its denominator,\nso its inverse coefficient of t^1 is 0; with r=1 the denominator\nis exp(t), whose inverse is exp(-t), giving coefficient -1.\nHence the printed equality fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Work with ordinary coefficients of an exponential generating function:\n#     F(t) = sum_{n >= 0} c[n] t^n.\n# The corresponding sequence value is n! * c[n].\n\ndef denominator_series(r, degree):\n    \"\"\"\n    Coefficients through t^degree of\n        sum_{l >= 0} t^(r*l) / (r*l)!,\n    as specified in the paper's definition of W_{r,n}^{(alpha)}.\n    \"\"\"\n    coeff = [Fraction(0) for _ in range(degree + 1)]\n    for n in range(degree + 1):\n        if n % r == 0:\n            coeff[n] = Fraction(1, factorial(n))\n    return coeff\n\ndef inverse_series(f, degree):\n    \"\"\"\n    Formal power-series inverse through t^degree, over exact rationals.\n    Requires f[0] != 0.\n    \"\"\"\n    assert f[0] != 0\n    g = [Fraction(0) for _ in range(degree + 1)]\n    g[0] = Fraction(1, 1) / f[0]\n    for n in range(1, degree + 1):\n        s = Fraction(0)\n        for k in range(1, n + 1):\n            s += f[k] * g[n - k]\n        g[n] = -s / f[0]\n    return g\n\ndef W_r_alpha_1(r, n):\n    \"\"\"\n    Paper's generalized number W_{r,n}^{(1)}, obtained from\n        (sum_{l >= 0} t^(r*l)/(r*l)!)^{-1}.\n    \"\"\"\n    f = denominator_series(r, n)\n    inv = inverse_series(f, n)\n    return Fraction(factorial(n), 1) * inv[n]\n\n# Counterexample used by the Lean refutation: index n = 1.\nn = 1\n\n# Left side in the printed specialization: the original Lehmer-Euler number,\n# whose denominator uses r = 3.\nW_n = W_r_alpha_1(3, n)\n\n# Printed right side W_{1,n}^{(1)}: r = 1 and alpha = 1.\nW_1_n_1 = W_r_alpha_1(1, n)\n\nprint(\"Counterexample index: n = 1\")\nprint(\"Original Lehmer-Euler W_1 (r = 3, alpha = 1):\", W_n)\nprint(\"Printed right-hand side W_{1,1}^{(1)} (r = 1, alpha = 1):\", W_1_n_1)\nprint(\"Are they equal?\", W_n == W_1_n_1)\nprint(\"For n=1, the series with r=3 has no t^1 term in its denominator,\")\nprint(\"so its inverse coefficient of t^1 is 0; with r=1 the denominator\")\nprint(\"is exp(t), whose inverse is exp(-t), giving coefficient -1.\")\nprint(\"Hence the printed equality fails on this instance.\")\n\nif W_n != W_1_n_1:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第5节的广义 Lehmer–Euler 数定义（式(5)后的特化），在 r=3、α=1、n=1 时，原 Lehmer–Euler 数 W_n 应为 0，实际出现的 W_{1,n}^{(1)} 是 -1。",
+    "at": "2026-12-19T13:43:21Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:43:21Z"
    }
   },
   "A3244.claim_78": {
@@ -49119,7 +49153,17 @@
   },
   "A7271.claim_8": {
    "original": "\\begin{proposition} \\label{p:deficitbound}\nLet $\\cal G$ be a $d$-regular graph on $\\qq{N}$,  and assume\nthat $\\cB:=\\cB_R(1,\\cG)$ has excess at most $\\n$. Then the following hold.\n\\begin{itemize}\n\\item\nLet $\\cA$ be the annulus obtained by removing $\\T$ from $\\cB$.\nThen the {sum of the} deficit function over any connected component of $\\cA$ satisfies $\\sum g(v)\\leq \\n+1$.\n\\item\nGiven $\\bU\\subset \\bB_\\ell(1,\\cG)$, let $\\cB^{(\\bU)}$ be the subgraph given by removing the vertices $\\bU$ from $\\cB$.\n% (with restricted deficit function from $\\cG^{(\\bU)}$).\nThen the sum of the deficit function over any connected component of $\\cB^{(\\bU)}$ satisfies $\\sum g(v)\\leq \\n+|\\bU|$. \n\\end{itemize}\nFor the above statements,\nrecall that we view $\\cal A$ and $\\cB^{(\\bU)}$ as subgraphs of $\\cB$ (which has zero deficit function)\nand that their deficit functions are given by our conventions in Section~\\ref{sec:intro-TE}.\n\\end{proposition}",
-   "plain": "第17页。在零亏量的半径R球中删去整个ℓ球或其任意顶点子集U。每个剩余连通分量的亏量总和分别至多ω+1和ω+|U|。亏量取删点前后在该球内的度数差。"
+   "plain": "第17页。在零亏量的半径R球中删去整个ℓ球或其任意顶点子集U。每个剩余连通分量的亏量总和分别至多ω+1和ω+|U|。亏量取删点前后在该球内的度数差。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7271,
+     "verdict": "ok",
+     "note": "The paper says: “Let A be the annulus obtained by removing T from B. Then the sum of the deficit function over any connected component of A satisfies ∑g(v) ≤ ω+1,” and similarly “≤ ω+|U|” after removing U from B. The Lean deficit is computed as deg_B(v) - deg_{B^(U)}(v), which is exactly the deficit convention for removing vertices from a subgraph of a regular graph. Natural-number subtraction is safe because the removed-vertex graph has degree at most the ambient graph degree. No printed constant or inequality is changed.",
+     "readback": "For every finite simple d-regular graph with d ≥ 3, center o, radii R and l, and excess bound w, if the radius-R ball at o has excess at most w, then removing the radius-l ball from it gives a graph whose deficit sum on each connected component is at most w+1; moreover, for every vertex subset U of the radius-l ball, removing U gives a graph whose deficit sum on each connected component is at most w+|U|.",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7281.claim_6": {
    "original": "For n large, there exists a family of 2^{floor(n/13)} non-isomorphic, mutually cospectral graphs with respect to the matrix A + tD.",
