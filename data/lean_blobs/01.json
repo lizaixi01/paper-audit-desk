@@ -38870,6 +38870,37 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Example 4.1/Table 7, the entries at (a,b) and (b,a) are printed as a, whereas Table 6 gives f0(a)=0 and f0(b)=a, so the construction in Theorem 4.1 requires the meet to be 0. This is a constant-entry slip, as the Lean refutation occurs at the corresponding pair; correcting those two symmetric entries restores agreement. The error is confined to the illustrative example and does not affect the main Theorem 4.1.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "f0(f0(b)) = 0 but f0(b) = a so f0 is not idempotent and hence not a weak f-mapping.\nMismatching Table 7 cells (x,y, computed, printed): [('a', 'b', '0', 'a'), ('b', 'a', '0', 'a')]\nPrinted Table 7 associativity witness (c,c,b): T(T(c,c),b) = a versus T(c,T(c,b)) = b\nPrinted Table 7 is associative: False\nCONFIRMED\n",
+     "script": "# Self-contained check of Example 4.1 / Table 7 (arXiv:2601.07146v1)\n# Uses only the paper's finite-lattice definitions and exact integer elements.\n\n# Elements of Fig. 3 in the column order of Table 7:\n# 0, a, b, c, d, h, g, e, f, 1\nNAMES = [\"0\", \"a\", \"b\", \"c\", \"d\", \"h\", \"g\", \"e\", \"f\", \"1\"]\nNAME_TO_ID = {s: i for i, s in enumerate(NAMES)}\nN = len(NAMES)\n\n# The order of the finite lattice in Fig. 3.\n# Bit y of masks[x] is 1 exactly when element x <= element y.\nMASKS = [1023, 1022, 1020, 968, 976, 992, 960, 640, 768, 512]\n\ndef le(x, y):\n    return ((MASKS[x] >> y) & 1) != 0\n\ndef strict_le(x, y):\n    return x != y and le(x, y)\n\ndef sup_set(S):\n    \"\"\"Least upper bound in the finite complete lattice.\"\"\"\n    S = list(set(S))\n    assert S\n    uppers = [u for u in range(N) if all(le(s, u) for s in S)]\n    # Unique least element of the upper bounds.\n    for u in uppers:\n        if all(le(u, v) for v in uppers):\n            return u\n    raise AssertionError(\"No supremum\")\n\ndef inf(x, y):\n    \"\"\"Greatest lower bound.\"\"\"\n    lowers = [u for u in range(N) if le(u, x) and le(u, y)]\n    for u in lowers:\n        if all(le(v, u) for v in lowers):\n            return u\n    raise AssertionError(\"No infimum\")\n\ndef icc(a, b):\n    return [x for x in range(N) if le(a, x) and le(x, b)]\n\ndef ioc(a, b):\n    # (a, b] = {x | a < x <= b}\n    return [x for x in range(N) if strict_le(a, x) and le(x, b)]\n\ndef inside(a, b, x, y):\n    I = set(ioc(a, b))\n    return x in I and y in I\n\n# Table 4: f_0 on [0,b], in Fig. 3 indices 0,1,2.\n# f_0(0)=0, f_0(a)=0, f_0(b)=a.\nf0 = {0: 0, 1: 0, 2: 1}\n\ndef local_ind(a, b, f, x, y):\n    \"\"\"\n    Meet in the image of f below f(x) and f(y), on Icc(a,b):\n      sup( f(Icc(a,b)) intersect Iic(f(x) inf f(y)) ).\n    This uses the paper's convention for the image-restricted meet.\n    \"\"\"\n    S = icc(a, b)\n    bound = inf(f[x], f[y])\n    values = [f[z] for z in S]\n    eligible = [v for v in set(values) if le(v, bound)]\n    assert eligible                 # f(a) is always <= bound in this instance\n    return sup_set(eligible)\n\n# Construct T by the paper's Eq. (2) / Theorem 4.1 on this one-interval\n# semi-linear sum.  Here [a_1,b_1]=[b,g], b_1=g<1, and T_2 is meet.\ndef constructed_T(x, y):\n    # (g,1]^2 : T_2 = meet\n    if inside(6, 9, x, y):\n        return inf(x, y)\n    # (b,g]^2 : T_1 from Table 3, constantly b (= index 2)\n    if inside(2, 6, x, y):\n        return NAME_TO_ID[\"b\"]\n    # (0,b]^2 : image-restricted meet of f_0\n    if inside(0, 2, x, y):\n        return local_ind(0, 2, f0, x, y)\n    # Otherwise meet\n    return inf(x, y)\n\ncomputed = [[constructed_T(x, y) for y in range(N)] for x in range(N)]\n\n# Table 7 (source label Tab:05), exactly as printed.\nprinted_symbols = [\n    [\"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\", \"0\"],\n    [\"0\", \"0\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\"],\n    [\"0\", \"a\", \"a\", \"b\", \"b\", \"b\", \"b\", \"b\", \"b\", \"b\"],\n    [\"0\", \"a\", \"b\", \"b\", \"b\", \"b\", \"b\", \"c\", \"c\", \"c\"],\n    [\"0\", \"a\", \"b\", \"b\", \"b\", \"b\", \"b\", \"d\", \"d\", \"d\"],\n    [\"0\", \"a\", \"b\", \"b\", \"b\", \"b\", \"b\", \"h\", \"h\", \"h\"],\n    [\"0\", \"a\", \"b\", \"b\", \"b\", \"b\", \"b\", \"g\", \"g\", \"g\"],\n    [\"0\", \"a\", \"b\", \"c\", \"d\", \"h\", \"g\", \"e\", \"g\", \"e\"],\n    [\"0\", \"a\", \"b\", \"c\", \"d\", \"h\", \"g\", \"g\", \"f\", \"f\"],\n    [\"0\", \"a\", \"b\", \"c\", \"d\", \"h\", \"g\", \"e\", \"f\", \"1\"],\n]\nprinted = [[NAME_TO_ID[s] for s in row] for row in printed_symbols]\n\n# 1. Check f_0 idempotence, required for a weak f-mapping.\nb_id = NAME_TO_ID[\"b\"]\na_id = NAME_TO_ID[\"a\"]\nf0_b = f0[b_id]\nf0_f0_b = f0[f0_b]\nf0_idempotence_ok = (f0_f0_b == f0_b)\n\n# 2. Compare the operator prescribed by the paper's construction with Table 7.\nmismatches = []\nfor x in range(N):\n    for y in range(N):\n        if computed[x][y] != printed[x][y]:\n            mismatches.append(\n                (NAMES[x], NAMES[y],\n                 NAMES[computed[x][y]], NAMES[printed[x][y]])\n            )\n\n# 3. Check associativity of the printed Table 7 at (c,c,b).\nc_id = NAME_TO_ID[\"c\"]\nleft = printed[printed[c_id][c_id]][b_id]       # T(T(c,c),b)\nright = printed[c_id][printed[c_id][b_id]]      # T(c,T(c,b))\nassoc_ok_at_witness = (left == right)\n\n# 4. Also check whether the printed table is associative anywhere.\nprinted_is_associative = True\nfor x in range(N):\n    for y in range(N):\n        for z in range(N):\n            if printed[printed[x][y]][z] != printed[x][printed[y][z]]:\n                printed_is_associative = False\n                break\n        if not printed_is_associative:\n            break\n    if not printed_is_associative:\n        break\n\nprint(\"f0(f0(b)) =\", NAMES[f0_f0_b], \"but f0(b) =\", NAMES[f0_b],\n      \"so f0 is not idempotent and hence not a weak f-mapping.\")\nprint(\"Mismatching Table 7 cells (x,y, computed, printed):\", mismatches)\nprint(\"Printed Table 7 associativity witness (c,c,b):\",\n      \"T(T(c,c),b) =\", NAMES[left], \"versus T(c,T(c,b)) =\", NAMES[right])\nprint(\"Printed Table 7 is associative:\", printed_is_associative)\n\nstatement_fails = (\n    (not f0_idempotence_ok)\n    or (len(mismatches) != 0)\n    or (not assoc_ok_at_witness)\n    or (not printed_is_associative)\n)\n\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节的 Example 4.1 与 Theorem 4.1，在有限格 Fig. 3 的 a、b 上且 f0(a)=0、f0(b)=a 时，式(4.2) 的像内下确界 T(a,b) 应为 0，而表 7 实际列为 a。",
+    "at": "2026-12-19T08:30:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:30:54Z"
    }
   },
   "A4765.claim_40": {
@@ -38912,6 +38943,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Remark 4.1(1) claims that touching endpoints a_1=0, b_n=1 and b_i=a_j already make L a linear sum, but it omits the comparability/coverage condition from Definition 4.2; the Lean refutation uses the five-element M3-like split lattice to exhibit uncovered incomparable elements. This is a false side remark rather than a typographical slip, but the paper's main Theorem 4.1 assumes that L is already a linear sum and does not rely on Remark 4.1(1). Adding the semi-linear-sum comparability hypothesis repairs the remark without affecting the main theorem's scope.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Five-element complete lattice: bottom=0, top=1, atoms 2,3,4 pairwise incomparable.\nIntervals: [a_1,b_1]=[0,2]=[0, 2], [a_2,b_2]=[2,1]=[1, 2].\na_1=bottom: True; b_2=top: True; b_1=a_2: True; strict intervals: True.\nUnion of the two intervals = [0, 1, 2]; |L|=5, |union|=3.\nCoverage required for a linear sum: False; generated order agrees: False.\nHypotheses of Remark 4.1(1): True; conclusion 'L is a linear sum': False.\nPrinted implication holds on this instance: False.\nCONFIRMED\n",
+     "script": "from itertools import product\n\n# Five-element lattice L = {0,1,2,3,4}:\n#   0 is bottom, 1 is top, and 2,3,4 are pairwise incomparable atoms.\nE = [0, 1, 2, 3, 4]\nbottom, top = 0, 1\n\ndef le(x, y):\n    return x == y or x == bottom or y == top\n\n# Verify that this is a partial order.\nfor x in E:\n    assert le(x, x)\nfor x, y, z in product(E, repeat=3):\n    if le(x, y) and le(y, z):\n        assert le(x, z)\nfor x, y in product(E, repeat=2):\n    if le(x, y) and le(y, x):\n        assert x == y\n\n# Verify completeness by checking every subset, including the empty subset.\nsubsets = []\nfor mask in range(1 << len(E)):\n    subsets.append({E[i] for i in range(len(E)) if (mask >> i) & 1})\n\nfor S in subsets:\n    uppers = {u for u in E if all(le(x, u) for x in S)}\n    least_uppers = {u for u in uppers if all(le(u, v) for v in uppers)}\n    assert len(least_uppers) == 1\n\n    lowers = {l for l in E if all(le(l, x) for x in S)}\n    greatest_lowers = {l for l in lowers if all(le(v, l) for v in lowers)}\n    assert len(greatest_lowers) == 1\n\ndef interval(a, b):\n    # Paper's definition [a,b] = {x | a <= x and x <= b}.\n    return {x for x in E if le(a, x) and le(x, b)}\n\n# Two intervals, indexed as in the paper by 1 and 2.\na = {1: 0, 2: 2}\nb = {1: 2, 2: 1}\n\nints = [interval(a[i], b[i]) for i in (1, 2)]\n\n# Check the endpoint and touching hypotheses.\na1_is_bottom = (a[1] == bottom)\nbn_is_top = (b[2] == top)\ntouching = all(b[i] == a[i + 1] for i in (1,))\nstrict_intervals = all(a[i] != b[i] and le(a[i], b[i]) for i in (1, 2))\n\n# Check the paper's condition that distinct ordered intervals are disjoint\n# or meet at the allowed endpoint.\nallowed_interval_family = True\nfor i in (1, 2):\n    for j in (1, 2):\n        if i < j:\n            if not (ints[i - 1].isdisjoint(ints[j - 1]) or b[i] == a[j]):\n                allowed_interval_family = False\n\nunion_of_intervals = ints[0] | ints[1]\n\n# Independently test the paper's \"linear sum\" conclusion:\n# first, the union of the intervals must equal L; second, the order generated\n# by the definition must agree with L's order.\ndef generated_linear_order_le(x, y):\n    # Either both lie in one interval and x <= y there,\n    # or they lie on opposite sides of an ordered pair of intervals.\n    for S in ints:\n        if x in S and y in S and le(x, y):\n            return True\n    for i in (1, 2):\n        for j in (1, 2):\n            if i < j and le(x, b[i]) and le(a[j], y):\n                return True\n    return False\n\ncoverage_ok = (union_of_intervals == set(E))\norder_agrees = all(\n    generated_linear_order_le(x, y) == le(x, y)\n    for x, y in product(E, repeat=2)\n)\nis_linear_sum = coverage_ok and order_agrees and allowed_interval_family\n\nhypotheses_hold = (\n    a1_is_bottom\n    and bn_is_top\n    and touching\n    and strict_intervals\n    and allowed_interval_family\n)\n\nstatement_holds = (not hypotheses_hold) or is_linear_sum\nconfirmed = hypotheses_hold and not is_linear_sum\n\nprint(\"Five-element complete lattice: bottom=0, top=1, atoms 2,3,4 pairwise incomparable.\")\nprint(f\"Intervals: [a_1,b_1]=[0,2]={sorted(ints[0])}, [a_2,b_2]=[2,1]={sorted(ints[1])}.\")\nprint(f\"a_1=bottom: {a1_is_bottom}; b_2=top: {bn_is_top}; b_1=a_2: {touching}; strict intervals: {strict_intervals}.\")\nprint(f\"Union of the two intervals = {sorted(union_of_intervals)}; |L|={len(E)}, |union|={len(union_of_intervals)}.\")\nprint(f\"Coverage required for a linear sum: {coverage_ok}; generated order agrees: {order_agrees}.\")\nprint(f\"Hypotheses of Remark 4.1(1): {hypotheses_hold}; conclusion 'L is a linear sum': {is_linear_sum}.\")\nprint(f\"Printed implication holds on this instance: {statement_holds}.\")\nprint(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的 Remark 4.1 (1)，在五元格 L={0,1,2,3,4}（0 为底、1 为顶、2、3、4 两两不可比）取 [a_1,b_1]=[0,2]、[a_2,b_2]=[2,1] 时，L 作为这两个区间线性和的并集基数应为 5，而实际并集 {0,1,2} 的基数是 3。",
+    "at": "2026-12-19T08:30:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:30:54Z"
    }
   },
   "A4784.claim_9": {

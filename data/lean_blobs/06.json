@@ -41074,6 +41074,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Example 4.1/Table 6 presents f0(0)=0, f0(a)=0, f0(b)=a as a weak f-mapping, but idempotence fails because f0(f0(b))=f0(a)=0≠a. This is not a single-symbol misprint: the same values underlie T(a,a)=0 and T(b,b)=a in Table 7, so the intended example itself is defective. It is only a worked example illustrating the later ordinal-sum result, not a dependency of the paper's main Theorem 4.1, so this defect does not affect the main theorem.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample check for Example 4.1, Table 6\nLattice [0,b] = {0 < a < b}; exact integer ranks 0,1,2\nf0: {'0': '0', 'a': '0', 'b': 'a'}\ncontractive f0(x) <= x: True\njoin-preserving on all nonempty subsets: True\nimage of f0: ['0', 'a']\nimage join-closed: True\nimage join-infinite distributive: True\nidempotence comparisons f0(f0(x)) versus f0(x):\n  x=0: f0(f0(x))=0, f0(x)=0, equal=True\n  x=a: f0(f0(x))=0, f0(x)=0, equal=True\n  x=b: f0(f0(x))=0, f0(x)=a, equal=False\nAll weak-f conditions hold: False\n\nAt x=b, weak-f condition (iii) requires f0(f0(b)) = f0(b).\nRequired value: a; computed value: 0.\nThus the claim that f0 is a weak f-mapping on [0,b] fails.\nCONFIRMED\n",
+     "script": "from itertools import combinations\n\n# [0, b] in Fig. 3 of the paper is the three-element chain 0 < a < b.\n# Use integer ranks 0, 1, 2 as exact representatives.\nNAMES = {0: \"0\", 1: \"a\", 2: \"b\"}\nU = (0, 1, 2)\n\ndef le(x, y):\n    return x <= y\n\ndef join_of(s):\n    # Joins in a chain are maxima.\n    return max(s)\n\ndef meet_of(s):\n    # Meets in a chain are minima.\n    return min(s)\n\n# Table 6 (paper Table 4): f_0(0)=0, f_0(a)=0, f_0(b)=a.\nf0 = {0: 0, 1: 0, 2: 1}\n\n# Check condition (ii): f <= id.\ncontractive = all(le(f0[x], x) for x in U)\n\n# Check condition (iii): f(f(x)) = f(x).\nidempotent_by_x = {\n    x: (f0[f0[x]], f0[x], f0[f0[x]] == f0[x])\n    for x in U\n}\nidempotent = all(v[2] for v in idempotent_by_x.values())\n\n# Check condition (iv): f preserves all nonempty joins.\njoin_preserving = True\nfor r in range(1, len(U) + 1):\n    for subset in combinations(U, r):\n        S = set(subset)\n        lhs = f0[join_of(S)]\n        rhs = join_of({f0[x] for x in S})\n        if lhs != rhs:\n            join_preserving = False\n\n# Image of f0.\nimage = sorted(set(f0.values()))\n\n# Check that the image is closed under its finite joins and is\n# join-infinite distributive in this finite case.\nimage_join_closed = all(\n    max(S) in image\n    for r in range(1, len(image) + 1)\n    for S in combinations(image, r)\n)\n\n# Meet in the subchain image is min; joins are max.\nimage_join_infinite_distributive = True\nfor a in image:\n    for r in range(1, len(image) + 1):\n        for S_tuple in combinations(image, r):\n            S = list(S_tuple)\n            lhs = min(a, max(S))                 # a ∧ (∨ S)\n            rhs = max(min(a, s) for s in S)      # ∨_{s∈S}(a ∧ s)\n            if lhs != rhs:\n                image_join_infinite_distributive = False\n\nweak_f = (\n    contractive\n    and idempotent\n    and join_preserving\n    and image_join_closed\n    and image_join_infinite_distributive\n)\n\nprint(\"Counterexample check for Example 4.1, Table 6\")\nprint(\"Lattice [0,b] = {0 < a < b}; exact integer ranks 0,1,2\")\nprint(\"f0:\", {NAMES[k]: NAMES[v] for k, v in f0.items()})\nprint(\"contractive f0(x) <= x:\", contractive)\nprint(\"join-preserving on all nonempty subsets:\", join_preserving)\nprint(\"image of f0:\", [NAMES[x] for x in image])\nprint(\"image join-closed:\", image_join_closed)\nprint(\"image join-infinite distributive:\", image_join_infinite_distributive)\nprint(\"idempotence comparisons f0(f0(x)) versus f0(x):\")\nfor x in U:\n    lhs, rhs, ok = idempotent_by_x[x]\n    print(f\"  x={NAMES[x]}: f0(f0(x))={NAMES[lhs]}, f0(x)={NAMES[rhs]}, equal={ok}\")\nprint(\"All weak-f conditions hold:\", weak_f)\nprint()\nprint(\"At x=b, weak-f condition (iii) requires f0(f0(b)) = f0(b).\")\nprint(f\"Required value: {NAMES[f0[2]]}; computed value: {NAMES[f0[f0[2]]]}.\")\nprint(\"Thus the claim that f0 is a weak f-mapping on [0,b] fails.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第4节的 Example 4.1（Table 6），在 x=b 时，f_0(f_0(b)) 应为 a，实际是 0。",
+    "at": "2026-12-19T08:30:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:30:54Z"
    }
   },
   "A4765.claim_29": {
