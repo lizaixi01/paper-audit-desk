@@ -48311,7 +48311,17 @@
   },
   "A7033.claim_5": {
    "original": "Let $n$ and $\\ell$ be positive integers satisfying $7\\leq \\ell\\leq \\frac{n-1}{2}$. Then $t(n,3,\\ell)\\leq n+t+{t\\choose 2}(n-2-\\lfloor\\frac{n-2}{\\ell-3}\\rfloor(\\ell-3))+{t+\\lfloor\\frac{n-2}{\\ell-3}\\rfloor-\\lceil\\frac{n-2}{\\ell-3}\\rceil\\choose 2}(\\ell+1-n+\\lfloor\\frac{n-2}{\\ell-3}\\rfloor(\\ell-3))$, where $t=\\lceil\\frac{n-2}{\\ell-3}\\rceil$.",
-   "plain": "对满足 7≤l 且 2l≤n-1（即 l≤(n-1)/2）的自然数 n,l，tMin n 3 l 不超过印版公式 thm211RHS。其中 t=⌈(n-2)/(l-3)⌉ 用 ceilDivNat a b=(a+b-1)/b 实现，q=⌊(n-2)/(l-3)⌋ 用 Nat 除法；印版第二项里的 (l+1-n+q(l-3)) 在 ℕ 中若按左结合先算 l+1-n 会被截断，故写成 (l+1+q(l-3))-n，数值与印版整数表达式一致。"
+   "plain": "对满足 7≤l 且 2l≤n-1（即 l≤(n-1)/2）的自然数 n,l，tMin n 3 l 不超过印版公式 thm211RHS。其中 t=⌈(n-2)/(l-3)⌉ 用 ceilDivNat a b=(a+b-1)/b 实现，q=⌊(n-2)/(l-3)⌋ 用 Nat 除法；印版第二项里的 (l+1-n+q(l-3)) 在 ℕ 中若按左结合先算 l+1-n 会被截断，故写成 (l+1+q(l-3))-n，数值与印版整数表达式一致。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7033,
+     "verdict": "ok",
+     "note": "The paper states: 'Let n and ℓ be positive integers satisfying 7≤ℓ≤(n−1)/2. Then ...', with t=ceil((n−2)/(ℓ−3)) in the displayed bound. Under integer order, Lean's 2l≤n−1 is equivalent to l≤(n−1)/2; it preserves the t, floor and ceiling expression, and its divisions have nonzero denominators because l−3≥4. The natural-number subtraction and regrouping do not truncate under this range.",
+     "readback": "For all natural numbers n and l with l≥7 and 2l≤n−1, the minimum edge size of a connected order-n graph whose 3-rainbow index is at most l is bounded above by n+t+binom(t,2)·(n−2−q(l−3))+binom(t+q−t,2)·(l+1+q(l−3)−n), where t=ceil((n−2)/(l−3)) and q=floor((n−2)/(l−3)).",
+     "at": "2026-12-19T09:39:50Z"
+    }
+   ]
   },
   "A7035.claim_6": {
    "original": "Let $I \\subset S$ be a square-free monomial ideal of height $2$ in a polynomial ring over a field. If $S/I$ satisfies condition  $S_k$ for some $k\\geq 2$ then $$ \\cd(S,I) = \\pd(S/I) \\leq \\log_{\\frac{k+3}{2}}\\left( \\frac{(n - 1) \\ln \\left( \\frac{k+3}{2}\\right)}{k} + \\frac{2}{k+3} \\right) +3.$$",

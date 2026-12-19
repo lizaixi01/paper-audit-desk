@@ -41688,13 +41688,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Lattice: {0 < 1 < 2}, bottom=0, e=1, top=2\nI_e = []\nSeparating hypothesis holds: True\nT is a t-norm on [0,e]: True\nR is a t-subconorm on L: True\nU_R^e table (rows/columns 0,1,2):\n  [0, 0, 2]\n  [0, 1, 2]\n  [2, 2, 2]\nU_R^e commutative: True\nU_R^e associative: True\nU_R^e monotone:   True\nU_R^e has neutral element e: True\nHence U_R^e is a uninorm: True\nCondition 'R(x,y) < top for all x,y < top': False\nViolations (x,y,R(x,y)): [(0, 0, 2), (0, 1, 2), (1, 0, 2), (1, 1, 2)]\nUnder the hypotheses, printed biconditional holds: False\nThe necessity argument in the paper uses some z in I_e; here I_e is empty.\nCONFIRMED\n",
+     "script": "# Self-contained exact check of the Fin(3) counterexample to\n# Theorem 4.2(i) / Remark 4.3 as printed in arXiv:2208.06254v2.\n\nL = [0, 1, 2]          # chain 0 < 1 < 2\nbottom, e, top = 0, 1, 2\n\ndef le(x, y):\n    return x <= y\n\ndef sup(x, y):\n    return max(x, y)\n\ndef inf(x, y):\n    return min(x, y)\n\n# I_e: elements incomparable with e\nI_e = [x for x in L if not le(x, e) and not le(e, x)]\n\n# Paper's D(e)\nlow = lambda x: bottom <= x <= e                 # [0,e]\nhigh_closed = lambda x: e <= x <= top           # [e,1]\nabove_e = lambda x: e < x <= top                # ]e,1]\nhigh_half_open = lambda x: e <= x < top         # [e,1[\n\ndef in_D_e(x, y):\n    return (\n        any(x == z and y == top for z in I_e)\n        or any(x == top and y == z for z in I_e)\n        or (low(x) and y == top)\n        or (x == top and low(y))\n        or (high_closed(x) and y == e)\n        or (x == e and high_closed(y))\n    )\n\n# T_e = meet on [0,e]\ndef T(x, y):\n    assert low(x) and low(y)\n    return inf(x, y)\n\n# R is the constant-top operation on L\ndef R(x, y):\n    return top\n\n# Separating hypothesis in the theorem\nseparated = all(\n    (not le(x, y) and not le(y, x))\n    for x in I_e\n    for y in L\n    if e <= y < top\n)\n\n# Check that T is a t-norm on [0,e]\ndef general_checks(op, domain):\n    comm = all(op(x, y) == op(y, x) for x in domain for y in domain)\n    assoc = all(\n        op(op(x, y), z) == op(x, op(y, z))\n        for x in domain for y in domain for z in domain\n    )\n    inc = all(\n        (not le(x, y)) or\n        all(le(op(x, z), op(y, z)) and le(op(z, x), le(op(z, y), op(z, y)) and op(z, y))\n            for z in domain)\n        for x in domain for y in domain\n    )\n    # The expression above is intentionally replaced below by a crystal-clear check.\n    inc = True\n    for x in domain:\n        for y in domain:\n            if le(x, y):\n                for z in domain:\n                    if not (le(op(x, z), op(y, z)) and le(op(z, x), op(z, y))):\n                        inc = False\n    return comm and assoc and inc\n\nlow_domain = [0, 1]\nT_tnorm = (\n    all(opval in low_domain for x in low_domain for y in low_domain\n        for opval in [T(x, y)])\n    and general_checks(T, low_domain)\n    and all(T(e, x) == x and T(x, e) == x for x in low_domain)\n)\n\n# R must be a t-subconorm on L: commutative, associative, increasing,\n# and R(x,y) >= sup(x,y)\nR_t_subconorm = (\n    general_checks(R, L)\n    and all(le(sup(x, y), R(x, y)) for x in L for y in L)\n)\n\n# Paper's own piecewise definition of U_R^e\ndef U_R_e(x, y):\n    # 1. (x,y) in [0,e]^2\n    if low(x) and low(y):\n        return T(x, y)\n\n    # 2. x in I_e and y in [0,e] or [e,1[\n    if x in I_e and (low(y) or high_half_open(y)):\n        return x\n\n    # 3. y in I_e and x in [0,e] or [e,1[\n    if y in I_e and (low(x) or high_half_open(x)):\n        return y\n\n    # 4. (x,y) in I_e^2 or ]e,1]^2\n    if (x in I_e and y in I_e) or (above_e(x) and above_e(y)):\n        return R(x, y)\n\n    # 5. (x,y) in D(e)\n    if in_D_e(x, y):\n        return sup(x, y)\n\n    # 6. otherwise\n    return inf(x, y)\n\n# Check U_R^e is a uninorm with neutral element e\nU_comm = all(U_R_e(x, y) == U_R_e(y, x) for x in L for y in L)\nU_assoc = all(\n    U_R_e(U_R_e(x, y), z) == U_R_e(x, U_R_e(y, z))\n    for x in L for y in L for z in L\n)\nU_inc = True\nfor x in L:\n    for y in L:\n        if le(x, y):\n            for z in L:\n                if not (le(U_R_e(x, z), U_R_e(y, z))\n                        and le(U_R_e(z, x), U_R_e(z, y))):\n                    U_inc = False\nU_neutral = all(U_R_e(e, x) == x and U_R_e(x, e) == x for x in L)\nU_is_uninorm = U_comm and U_assoc and U_inc and U_neutral\n\n# Right-hand side of the printed iff:\n# R(x,y) < top for all x,y < top\nbelow_top = all(R(x, y) < top for x in L for y in L if x < top and y < top)\nviolations = [\n    (x, y, R(x, y))\n    for x in L for y in L\n    if x < top and y < top and not (R(x, y) < top)\n]\n\nassumptions_hold = (\n    bottom < e < top\n    and separated\n    and T_tnorm\n    and R_t_subconorm\n)\n\nbiconditional_holds = (U_is_uninorm == below_top)\nstatement_fails = assumptions_hold and not biconditional_holds\n\nprint(\"Lattice: {0 < 1 < 2}, bottom=0, e=1, top=2\")\nprint(\"I_e =\", I_e)\nprint(\"Separating hypothesis holds:\", separated)\nprint(\"T is a t-norm on [0,e]:\", T_tnorm)\nprint(\"R is a t-subconorm on L:\", R_t_subconorm)\nprint(\"U_R^e table (rows/columns 0,1,2):\")\nfor x in L:\n    print(\" \", [U_R_e(x, y) for y in L])\nprint(\"U_R^e commutative:\", U_comm)\nprint(\"U_R^e associative:\", U_assoc)\nprint(\"U_R^e monotone:  \", U_inc)\nprint(\"U_R^e has neutral element e:\", U_neutral)\nprint(\"Hence U_R^e is a uninorm:\", U_is_uninorm)\nprint(\"Condition 'R(x,y) < top for all x,y < top':\", below_top)\nprint(\"Violations (x,y,R(x,y)):\", violations)\nprint(\"Under the hypotheses, printed biconditional holds:\",\n      biconditional_holds)\nprint(\"The necessity argument in the paper uses some z in I_e; here I_e is empty.\")\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第 4.2(i) 节及 Remark 4.3 的 U_R^e 定义，在三元链 0<1<2、e=1、T_e=min、R≡2 时，对 x=y=1<2 的 R(x,y)<2 应为 true，实际为 false，且 U_R^e 为 uninorm 的值为 true。",
     "at": "2026-12-19T09:25:38Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-19T09:39:50Z"
    }
   },
   "A4832.claim_28": {
@@ -47245,7 +47246,17 @@
   },
   "A7033.claim_1": {
    "original": "Let $n\\geq3$ be a positive integer. Then (1) $t(n,3,2)=2$ if $n=3$; $4$ if $n=4$; $\\binom{5}{2}$ if $n=5$. Furthermore, when $n\\geq6$, there does not exist a connected graph $G$ such that $rx_3(G)\\leq2$. (2) $t(n,3,3)=2$ if $n=3$; $3$ if $n=4$; $5$ if $n=5$. Furthermore, when $n\\geq6$, $t(n,3,3)\\leq n^2/4$ if $n$ is even; $(n+3)(n-1)/4$ if $n$ is odd.",
-   "plain": "定义 tMin n k l 为论文的 t(n,k,l)：n 阶连通图 G 中满足 3-彩虹指数 rxIndexLe G k l 的最小边数，无此图时取 ⊤。rxIndexLe G k l 表示存在用 l 种颜色的 k-彩虹边着色：任一 k 元点集 S 都有一棵包含 S 的彩虹 S-树（树是 G 的子图，树边颜色两两不同）。命题按印刷版拆成三段合取：n=3,4,5 时 t(n,3,2) 的三个精确值（C(5,2) 写作 Nat.choose 5 2）；n≥6 时不存在 rx_3≤2 的连通图；n=3,4,5 时 t(n,3,3)=2,3,5，以及 n≥6 时偶数取 n^2/4、奇数取 (n+3)(n-1)/4 的上界。n=3 时 t(3,3,3) 的 l=3 已超出论文 t 的定义范围 2≤l≤n-1，但原文明确给出该值，故照写。"
+   "plain": "定义 tMin n k l 为论文的 t(n,k,l)：n 阶连通图 G 中满足 3-彩虹指数 rxIndexLe G k l 的最小边数，无此图时取 ⊤。rxIndexLe G k l 表示存在用 l 种颜色的 k-彩虹边着色：任一 k 元点集 S 都有一棵包含 S 的彩虹 S-树（树是 G 的子图，树边颜色两两不同）。命题按印刷版拆成三段合取：n=3,4,5 时 t(n,3,2) 的三个精确值（C(5,2) 写作 Nat.choose 5 2）；n≥6 时不存在 rx_3≤2 的连通图；n=3,4,5 时 t(n,3,3)=2,3,5，以及 n≥6 时偶数取 n^2/4、奇数取 (n+3)(n-1)/4 的上界。n=3 时 t(3,3,3) 的 l=3 已超出论文 t 的定义范围 2≤l≤n-1，但原文明确给出该值，故照写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7033,
+     "verdict": "ok",
+     "note": "The paper states: 'Let n≥3 be a positive integer. Then (1) ... Furthermore, when n≥6, there does not exist a connected graph G such that rx_3(G)≤2; (2) ... Furthermore, when n≥6, t(n,3,3)≤ ...'. The Lean preserves the exact values, the nonexistence statement, and both even and odd upper bounds without changing a hypothesis or bound.",
+     "readback": "The Lean asserts all parts of Proposition 2.1: the exact values of t(n,3,2) for n=3,4,5 and nonexistence of a connected order-n graph with rx_3≤2 for every n≥6; the exact values of t(n,3,3) for n=3,4,5 together with the n²/4 bound for every even n≥6; and the (n+3)(n−1)/4 bound for every odd n≥6.",
+     "at": "2026-12-19T09:39:50Z"
+    }
+   ]
   },
   "A3489s18.claim_1": {
    "original": "pp. 4–5, 6, 8–9, outer fixed spins and nonfixed lag, chain extrema from (24)–(25), granularity (19), centered residue convention from (16), and the sign as printed in the second branch of (21)."
@@ -47256,7 +47267,17 @@
   },
   "A7056.claim_9": {
    "original": "Let b>0, m1∈R\\(0,b], m_i∈R\\(0,b) for i∈{2,3,...,l} such that (m_j,...,m_l)≠(1,0,...,0) for all j∈{1,...,l}. If H_{m1,...,ml}(x+b) is defined for x>0: H_{m1,...,ml}(x+b) = H_{m1,...,ml}(b) + H_{m1-b}(x)H_{m2,...,ml}(b) + H_{m1-b,m2-b}(x)H_{m3,...,ml}(b) + ... + H_{m1-b,...,m_{l-1}-b}(x)H_{ml}(b) + H_{m1-b,...,ml-b}(x).",
-   "plain": "m1∉(0,b] 写成 m1∉Ioo(0,b) 且 m1≠b；i≥2 的 m_i∉(0,b) 写成 ∉Ioo(0,b)。『所有后缀 (m_j,...,m_l)≠(1,0,...,0)』写成对每个 j 否定 is10s (m.drop j)。H 的迭代积分定义同前，HDefined 编码定义域。"
+   "plain": "m1∉(0,b] 写成 m1∉Ioo(0,b) 且 m1≠b；i≥2 的 m_i∉(0,b) 写成 ∉Ioo(0,b)。『所有后缀 (m_j,...,m_l)≠(1,0,...,0)』写成对每个 j 否定 is10s (m.drop j)。H 的迭代积分定义同前，HDefined 编码定义域。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7056,
+     "verdict": "ok",
+     "note": "The printed lemma says: “Let b>0, m1 ∈ R \\ (0,b], m_i ∈ R \\ (0,b) for i∈{2,3,...,l} such that (m_j,...,m_l)≠(1,0,...,0) for all j∈{1,...,l}. If H_{m1,...,m_l}{x+b} is defined for x>0,” followed by the expansion. The Lean statement reproduces the endpoint distinctions (0,b] versus (0,b), all suffix exclusions, the finiteness hypothesis through HDefined, and every term of the printed expansion, including the final all-shifted term. Quantifying suffix exclusion over every natural j adds only harmless indices beyond the list length.",
+     "readback": "For every real number m1, every real list ms representing the remaining indices of a nonempty vector (m1,...,m_l), and every real b and x with b>0 and x>0, if m1 is not in (0,b], every listed index in ms is not in (0,b), no suffix of (m1,...,m_l) equals (1,0,...,0), and the generalized polylogarithm H_{m1,...,m_l} is defined at x+b under the paper's finiteness convention, then H_{m1,...,m_l}(x+b) equals the sum over j=0,...,l-1 of H_{m1-b,...,m_j-b}(x) times H_{m_{j+1},...,m_l}(b), with the empty H equal to 1, plus H_{m1-b,...,m_l-b}(x).",
+     "at": "2026-12-19T09:39:50Z"
+    }
+   ]
   },
   "A7056.claim_6": {
    "original": "Let h(z) be a function of C-type. If h(n)=0 for all n∈N then h=0.",

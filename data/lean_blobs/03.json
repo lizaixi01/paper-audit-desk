@@ -39110,13 +39110,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Counterexample parameters:\n  singleton index set; [a, b] = [1/2, 1]\n  T_i(x, y) = max(1/2, x) ⊓ max(1/2, y)\n  On [1/2, 1], T_i(x, y) = min(x, y), hence it is a t-norm there.\n\nEvaluation at (x, y) = (1, 1/2):\n  normalized inputs are (1, 0)\n  T_i(1, 0) = 1/2\n  displayed formula gives T(1, 1/2) = 3/4\n  t-norm neutrality requires T(1, 1/2) = 1/2\n\nEvaluation at (x, y) = (1/2, 1/2):\n  normalized inputs are (0, 0)\n  T_i(0, 0) = 1/2\n  displayed formula gives T(1/2, 1/2) = 3/4\n  t-norm consequence T(x,y) <= x ⊓ y requires a value <= 1/2\n\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# The counterexample uses a singleton index set, so pairwise disjointness is vacuous.\n# The single subinterval is [a, b] = [1/2, 1].\na = Fraction(1, 2)\nb = Fraction(1, 1)\none = Fraction(1, 1)\n\n# Define T_i on all rational arguments, while its restriction to [a, b]\n# is the usual meet x ⊓ y = min{x, y}.  This is the same formula used\n# in the Lean instance: max(1/2, x) ⊓ max(1/2, y).\ndef T_i(x: Fraction, y: Fraction) -> Fraction:\n    return min(max(a, x), max(a, y))\n\ndef in_interval(x: Fraction) -> bool:\n    return a <= x <= b\n\n# The binary operation literally displayed in the printed theorem.\ndef printed_T(x: Fraction, y: Fraction) -> Fraction:\n    if in_interval(x) and in_interval(y):\n        u = (x - a) / (b - a)\n        v = (y - a) / (b - a)\n        return a + (b - a) * T_i(u, v)\n    return min(x, y)\n\n# On [a, b], T_i(x, y) = min(x, y), which is the meet t-norm on the\n# bounded lattice [a, b], with top element b = 1 and bottom a = 1/2.\nassert a < b\nassert T_i(b, a) == a\nassert T_i(b, b) == b\nassert T_i(a, b) == a\n\nx = Fraction(1, 2)\n\n# t-norm neutrality would require T(1, 1/2) = 1/2.\nactual_neutrality = printed_T(one, x)\nrequired_neutrality = x\n\n# Also T(1/2, 1/2) must be <= 1/2 by T(x,y) <= x ⊓ y.\nactual_diagonal = printed_T(x, x)\nrequired_diagonal_upper_bound = x\n\nprint(\"Counterexample parameters:\")\nprint(\"  singleton index set; [a, b] = [1/2, 1]\")\nprint(\"  T_i(x, y) = max(1/2, x) ⊓ max(1/2, y)\")\nprint(\"  On [1/2, 1], T_i(x, y) = min(x, y), hence it is a t-norm there.\")\nprint()\nprint(\"Evaluation at (x, y) = (1, 1/2):\")\nprint(\"  normalized inputs are (1, 0)\")\nprint(f\"  T_i(1, 0) = {T_i(Fraction(1), Fraction(0))}\")\nprint(f\"  displayed formula gives T(1, 1/2) = {actual_neutrality}\")\nprint(f\"  t-norm neutrality requires T(1, 1/2) = {required_neutrality}\")\nprint()\nprint(\"Evaluation at (x, y) = (1/2, 1/2):\")\nprint(\"  normalized inputs are (0, 0)\")\nprint(f\"  T_i(0, 0) = {T_i(Fraction(0), Fraction(0))}\")\nprint(f\"  displayed formula gives T(1/2, 1/2) = {actual_diagonal}\")\nprint(f\"  t-norm consequence T(x,y) <= x ⊓ y requires a value <= {required_diagonal_upper_bound}\")\nprint()\n\nfailed = (\n    actual_neutrality != required_neutrality\n    or actual_diagonal > required_diagonal_upper_bound\n)\n\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第1节的定理1.1，在 a=1/2、b=1、T_i(x,y)=max(1/2,x)⊓max(1/2,y) 时，T(1,1/2) 应为 1/2，实际是 3/4。",
     "at": "2026-12-19T09:25:38Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-19T09:39:50Z"
    }
   },
   "A3006s10.claim_1": {
