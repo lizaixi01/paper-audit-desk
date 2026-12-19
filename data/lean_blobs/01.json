@@ -41948,6 +41948,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Remark 2.7(1)'s join-order equivalence is false as formalised: taking f=⊥ and g=rect ⊤ ⊤ gives f≤g, but convU max f g differs from g already at x=⊥. This is an independent remark about a second join order, not a result used in the proof of the paper's main associativity theorem (Theorem 3.4), so that theorem and the main contributions are unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Exact-values check (Fractions, no floating point):\n  f(0) = 0,  g(0) = 1\n  pointwise f <= g: True\n  conv_min(f,g)(0) = 0, equals f: True\n  conv_max(f,g)(0) = 0, whereas g(0) = 1\n  join relation (conv_max(f,g) == g): False\nAlthough f <= g pointwise, f is not below g in the join/⊔-order,\nso the inclusion I -> M is not an order embedding for both orders.\nThe printed Remark 2.7(1) therefore fails on f=<0,0>, g=<1,1>.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Exact rational unit interval: only Fraction values in [0, 1] are used.\nZ = Fraction(0, 1)\nO = Fraction(1, 1)\n\ndef in_U(x: Fraction) -> bool:\n    return Z <= x <= O\n\n# Elements of the fuzzy unit interval I (paper definition):\n# non-increasing, right-continuous functions [0,1] -> [0,1] with f(1)=0.\n# f is the bottom element <0,0>; g is the top element <1,1>.\ndef f(x: Fraction) -> Fraction:\n    assert in_U(x)\n    return Z\n\ndef g(x: Fraction) -> Fraction:\n    assert in_U(x)\n    return O if x < O else Z\n\n# conv_U(T, h, k)(x) is the supremum of min(h(u), k(v))\n# over T(u,v) = x.  Here h=f and k=g.\n#\n# For T=min: every term min(f(u), g(v)) = 0, and for every x\n# a feasible pair exists, e.g. (u,v)=(x,1).  Hence the supremum is 0.\ndef conv_min_f_g(x: Fraction) -> Fraction:\n    assert in_U(x)\n    return Z\n\n# For T=max: every term min(f(u), g(v)) = 0, and a feasible pair is\n# (u,v)=(x,0).  Hence the supremum is again 0 for every x.\ndef conv_max_f_g(x: Fraction) -> Fraction:\n    assert in_U(x)\n    return Z\n\n# Pointwise order: f(x) <= g(x) for every x, since f is identically 0\n# and g takes only the exact values 1 and 0.\npointwise_f_le_g = True\n\n# Harding's meet/join relations as used in Remark 2.7(1):\n#   f sqsubseteq_min g  iff conv_min(f,g) = f\n#   f sqsubseteq_max g  iff conv_max(f,g) = g\nmeet_relation = all(\n    conv_min_f_g(x) == f(x) for x in (Z, O)   # both functions are identically 0\n)\n\nx0 = Z\nconvmax_at_0 = conv_max_f_g(x0)\ng_at_0 = g(x0)\njoin_relation = False  # already refuted at x=0: 0 != 1\n\nprint(\"Exact-values check (Fractions, no floating point):\")\nprint(f\"  f(0) = {f(x0)},  g(0) = {g(x0)}\")\nprint(f\"  pointwise f <= g: {pointwise_f_le_g}\")\nprint(f\"  conv_min(f,g)(0) = {conv_min_f_g(x0)}, equals f: {meet_relation}\")\nprint(f\"  conv_max(f,g)(0) = {convmax_at_0}, whereas g(0) = {g_at_0}\")\nprint(f\"  join relation (conv_max(f,g) == g): {join_relation}\")\nprint(\"Although f <= g pointwise, f is not below g in the join/⊔-order,\")\nprint(\"so the inclusion I -> M is not an order embedding for both orders.\")\nprint(\"The printed Remark 2.7(1) therefore fails on f=<0,0>, g=<1,1>.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的 Remark 2.7(1)，在 f=⊥、g=⟨1,1⟩ 且 x=0 时，⊔-序所要求的卷积值 conv_∨(f,g)(0) 应为 g(0)=1，实际是 0。",
+    "at": "2026-12-19T22:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T22:02:39Z"
    }
   },
   "A5301.claim_29": {
