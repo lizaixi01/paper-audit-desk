@@ -44900,7 +44900,17 @@
   },
   "A6820.claim_2": {
    "original": "Consider a graph $\\Gamma$ with $|V(G)|=n$ and a suited proper $c$-coloring $\\Psi$ of $\\mathcal{E}_c(\\Gamma)$. Then there is a vertex $v=v(\\Psi)$ of $\\Gamma$ such that $\\geqslant c-\\sqrt[n]{n^3c^{n-1}}$ color classes $\\Psi^{-1}(b)$ are $v$-robust, which means that, for any $\\varphi_b\\in\\Psi^{-1}(b)$, there is a $w\\in N(v)$ satisfying $\\varphi_b(w)=b$, where $N(v)$ stands for the closed neighborhood of $v$ in $\\Gamma$.",
-   "plain": "照印刷版：假设 |V(G)| = n，其中 G 在原文（本节与 Claim 2）从未被引入。本条不做「G 是 Gamma 的笔误」的替换，而是把 G 也当作一个变量：G 是有限非空顶点类型 W 上的图，n = |V(G)| = Fintype.card W；结论里的 n 就是 |V(G)|，没有用 |V(Gamma)| 代换（若按作者本意读可把 G 认作 Gamma，但那是解释，不是 Lean 里写下的东西）。c 按第 99 行全局约定取正整数。Gamma 是允许环的有限图，编码为对称关系 R；闭邻域 N(v) 读作 {v} 与经 R 与 v 相邻的点之并。v-robust 按原文：对该色类中任一映射 varphi_b，存在 w 属于 N(v) 使 varphi_b(w) = b；「至少 c 减 n 次根号下 n^3 c^{n-1} 个色类 v-robust」即 v-robust 的颜色个数 robustCount 大于等于 c - (n^3 c^{n-1})^(1/n)（实数根式 Real.rpow）。G 取非空使 n 大于等于 1（Gamma 有顶点 v，印刷式的 n 次根在 n = 0 处无意义），此外不加任何假设。"
+   "plain": "照印刷版：假设 |V(G)| = n，其中 G 在原文（本节与 Claim 2）从未被引入。本条不做「G 是 Gamma 的笔误」的替换，而是把 G 也当作一个变量：G 是有限非空顶点类型 W 上的图，n = |V(G)| = Fintype.card W；结论里的 n 就是 |V(G)|，没有用 |V(Gamma)| 代换（若按作者本意读可把 G 认作 Gamma，但那是解释，不是 Lean 里写下的东西）。c 按第 99 行全局约定取正整数。Gamma 是允许环的有限图，编码为对称关系 R；闭邻域 N(v) 读作 {v} 与经 R 与 v 相邻的点之并。v-robust 按原文：对该色类中任一映射 varphi_b，存在 w 属于 N(v) 使 varphi_b(w) = b；「至少 c 减 n 次根号下 n^3 c^{n-1} 个色类 v-robust」即 v-robust 的颜色个数 robustCount 大于等于 c - (n^3 c^{n-1})^(1/n)（实数根式 Real.rpow）。G 取非空使 n 大于等于 1（Gamma 有顶点 v，印刷式的 n 次根在 n = 0 处无意义），此外不加任何假设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6820,
+     "verdict": "ok",
+     "note": "The printed statement says, “Consider a graph Γ with |V(G)|=n and a suited proper c-coloring Ψ of E_c(Γ).” The Lean statement preserves the printed use of G rather than silently replacing it by Γ: it takes n to be the cardinality of a separate finite simple graph G, while the exponential graph is built on V. It also requires c > 0 and n > 0, ensuring the nth root and all Fin c objects are well-defined.",
+     "readback": "The Lean proposition quantifies over a finite nonempty vertex type V with a symmetric adjacency relation R (loops allowed), a separate finite nonempty simple graph G on vertex type W with n = |V(G)|, a positive integer c, and a suited proper c-coloring Ψ of the exponential graph on all maps V → {1,...,c}. It asserts that some v ∈ V has at least c − (n^3 c^(n−1))^(1/n) colors b such that every φ satisfying Ψ(φ) = b takes the value b at some vertex in the closed R-neighborhood of v.",
+     "at": "2026-12-19T05:55:25Z"
+    }
+   ]
   },
   "A6843.claim_13": {
    "original": "$x+\\frac bx=y+\\frac 1y, b\\not=1$ with $x\\in H_1, y\\in H_2$ with $H_1, H_2$ subgroups of ${\\mathbb F}_p^*$ (or ${\\mathbb F}_{p^2}^*$). We assume that $|H_1|\\geq |H_2|$ so that the trivial upper bound for the number of solutions to (5) is $2|H_2|$.",
