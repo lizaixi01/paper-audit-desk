@@ -1,87 +1,49 @@
-import Mathlib
 import Audit.A2586
 import Audit.A2586s11
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2586s11
 
-theorem solution : Audit.A2586.claim_11 ↔ Audit.A2586s11.claim_1 := by
-  have h1 : ¬ Audit.A2586.claim_11 := Audit.A2586.refute_claim_11
-  have h2 : ¬ Audit.A2586s11.claim_1 := by
-    intro h
-    have hne : (!![1] : Matrix (Fin 1) (Fin 1) ℤ) ≠ !![-1] := by
-      intro heq
-      have hh := congrFun (congrFun heq 0) 0
-      exact absurd hh (by decide)
-    have hw1 : Audit.A2586s11.IsWeighingMatrix 1 1 (!![1] : Matrix (Fin 1) (Fin 1) ℤ) := by
-      refine ⟨?_, by decide⟩
-      intro i j
-      fin_cases i <;> fin_cases j <;> simp
-    have hw2 : Audit.A2586s11.IsWeighingMatrix 1 1 (!![-1] : Matrix (Fin 1) (Fin 1) ℤ) := by
-      refine ⟨?_, by decide⟩
-      intro i j
-      fin_cases i <;> fin_cases j <;> simp
-    have hreal1 : Audit.A2586s11.IsWeighingMatrixReal 1 1
-        ((Real.sqrt ((1 : ℕ) : ℝ))⁻¹ •
-          (((!![1] : Matrix (Fin 1) (Fin 1) ℤ).map (fun x : ℤ => (x : ℝ))) *
-            ((!![-1] : Matrix (Fin 1) (Fin 1) ℤ).map (fun x : ℤ => (x : ℝ))).transpose)) := by
-      have hm : ((Real.sqrt ((1 : ℕ) : ℝ))⁻¹ •
-          (((!![1] : Matrix (Fin 1) (Fin 1) ℤ).map (fun x : ℤ => (x : ℝ))) *
-            ((!![-1] : Matrix (Fin 1) (Fin 1) ℤ).map (fun x : ℤ => (x : ℝ))).transpose)) =
-          (!![(-1 : ℝ)] : Matrix (Fin 1) (Fin 1) ℝ) := by
-        ext i j
-        fin_cases i <;> fin_cases j <;>
-          simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one]
-      rw [hm]
-      refine ⟨?_, ?_⟩
-      · intro i j
-        fin_cases i <;> fin_cases j <;> simp
-      · ext i j
-        fin_cases i <;> fin_cases j <;>
-          simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one]
-    have hreal2 : Audit.A2586s11.IsWeighingMatrixReal 1 1
-        ((Real.sqrt ((1 : ℕ) : ℝ))⁻¹ •
-          (((!![-1] : Matrix (Fin 1) (Fin 1) ℤ).map (fun x : ℤ => (x : ℝ))) *
-            ((!![1] : Matrix (Fin 1) (Fin 1) ℤ).map (fun x : ℤ => (x : ℝ))).transpose)) := by
-      have hm : ((Real.sqrt ((1 : ℕ) : ℝ))⁻¹ •
-          (((!![-1] : Matrix (Fin 1) (Fin 1) ℤ).map (fun x : ℤ => (x : ℝ))) *
-            ((!![1] : Matrix (Fin 1) (Fin 1) ℤ).map (fun x : ℤ => (x : ℝ))).transpose)) =
-          (!![(-1 : ℝ)] : Matrix (Fin 1) (Fin 1) ℝ) := by
-        ext i j
-        fin_cases i <;> fin_cases j <;>
-          simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one]
-      rw [hm]
-      refine ⟨?_, ?_⟩
-      · intro i j
-        fin_cases i <;> fin_cases j <;> simp
-      · ext i j
-        fin_cases i <;> fin_cases j <;>
-          simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one]
-    have hu1 : Audit.A2586s11.IsUnbiased 1 1
-        (!![1] : Matrix (Fin 1) (Fin 1) ℤ) !![-1] := ⟨hw1, hw2, hreal1⟩
-    have hu2 : Audit.A2586s11.IsUnbiased 1 1
-        (!![-1] : Matrix (Fin 1) (Fin 1) ℤ) !![1] := ⟨hw2, hw1, hreal2⟩
-    have hex : Audit.A2586s11.ExistsMutuallyUnbiasedWeighingMatrices 2 1 1 := by
-      refine ⟨{!![1], !![-1]}, Finset.card_pair hne, ?_, ?_⟩
-      · intro W hW
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hW
-        rcases hW with rfl | rfl
-        · exact hw1
-        · exact hw2
-      · intro W₁ hW₁ W₂ hW₂ hne12
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hW₁ hW₂
-        rcases hW₁ with rfl | rfl <;> rcases hW₂ with rfl | rfl
-        · exact absurd rfl hne12
-        · exact hu1
-        · exact hu2
-        · exact absurd rfl hne12
-    have hb := (h 2 1 1 (by norm_num) (by norm_num) (by norm_num) hex).1
-    norm_num at hb
+open Matrix Finset
+
+theorem weighing_iff {n k : ℕ} (W : Matrix (Fin n) (Fin n) ℤ) :
+    Audit.A2586.weighIs (Fin n) k W ↔ Audit.A2586s11.weighing W k := by
+  unfold Audit.A2586.weighIs Audit.A2586s11.weighing
   constructor
-  · intro hh
-    exact absurd hh h1
-  · intro hh
-    exact absurd hh h2
+  · rintro ⟨h,ht⟩
+    refine ⟨?_,ht⟩
+    intro i j
+    rw [mem_insert,mem_insert,mem_singleton]
+    exact h i j
+  · rintro ⟨h,ht⟩
+    refine ⟨?_,ht⟩
+    intro i j
+    have hi := h i j
+    rw [mem_insert,mem_insert,mem_singleton] at hi
+    exact hi
+
+theorem unbiased_iff {n k : ℕ} (W V : Matrix (Fin n) (Fin n) ℤ) :
+    Audit.A2586.weighUnb (Fin n) k W V ↔ Audit.A2586s11.unbiased W V k := by
+  unfold Audit.A2586.weighUnb Audit.A2586s11.unbiased
+  constructor
+  · rintro ⟨m,U,hk,hU,hM⟩
+    exact ⟨m,U,hk,(weighing_iff U).mp hU,hM⟩
+  · rintro ⟨m,U,hk,hU,hM⟩
+    exact ⟨m,U,hk,(weighing_iff U).mpr hU,hM⟩
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
+theorem solution : Audit.A2586.claim_11 ↔ Audit.A2586s11.claim_1 := by
+  unfold Audit.A2586.claim_11 Audit.A2586s11.claim_1 Audit.A2586.mutUnb
+  constructor
+  · intro h n k S hW hU
+    exact h n k S.card S rfl
+      ⟨fun W hw => (weighing_iff W).mpr (hW W hw),
+        fun W hw V hv hne => (unbiased_iff W V).mpr (hU W hw V hv hne)⟩
+  · intro h n k f S hf hS
+    rw [← hf]
+    exact h n k S (fun W hw => (weighing_iff W).mp (hS.1 W hw))
+      (fun W hw V hv hne => (unbiased_iff W V).mp (hS.2 W hw V hv hne))
 
 end Sub.S2586s11

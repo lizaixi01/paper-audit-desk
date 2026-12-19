@@ -4,46 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3755s41
 
-universe u
+open Finset
 
-variable {F : Type u} [Field F]
+def hasOutsideSupport {F J : Type} [Field F] [DecidableEq J]
+    (L : Submodule F (J → F)) (S : Finset J) : Prop :=
+  ∀ v ∈ L, ∃ i, i ∉ S ∧ v i ≠ 0
 
-open Classical
+def evaluatesDual {F J : Type} [Field F] [Fintype J] {m : ℕ}
+    (G : J → Fin m → F) (L : Submodule F (J → F)) : Prop :=
+  ∀ y : J → F, (∀ v ∈ L, ∑ j, v j * y j = 0) ↔
+    ∃ x : Fin m → F, ∀ j, (∑ i, G j i * x i) = y j
 
-noncomputable def Suppv {n : ℕ} (x : Fin n → F) : Finset (Fin n) :=
-  Finset.univ.filter (fun i => x i ≠ 0)
+noncomputable def rankOn {F J : Type} [Field F] {m : ℕ} (G : J → Fin m → F) (S : Finset J) : ℕ :=
+  Module.finrank F (Submodule.span F (Set.range fun i : S => G i.val))
 
-def kcore {n : ℕ} (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
-  ∀ v ∈ L, ¬ (Suppv v ⊆ S)
-
-/-- The linear functional $y \mapsto \sum_i v_i y_i$. -/
-def dotLin {n : ℕ} (v : Fin n → F) : (Fin n → F) →ₗ[F] F :=
-  ∑ i, (v i) • (LinearMap.proj i : (Fin n → F) →ₗ[F] F)
-
-/-- The orthogonal complement $L^{\perp}$ with respect to the standard dot product. -/
-def dualSpace {n : ℕ} (L : Submodule F (Fin n → F)) : Submodule F (Fin n → F) :=
-  ⨅ v ∈ L, LinearMap.ker (dotLin v)
-
-/-- A generator matrix for $W$: its rows lie in $W$, are linearly independent,
-and span $W$. -/
-def isGenMatrix {n r : ℕ} (W : Submodule F (Fin n → F)) (M : Fin r → Fin n → F) : Prop :=
-  (∀ i, M i ∈ W) ∧ LinearIndependent F M ∧ Submodule.span F (Set.range M) = W
-
-/-- The columns of $M$ indexed by $S$ are linearly independent. -/
-def colsIndep {n r : ℕ} (M : Fin r → Fin n → F) (S : Finset (Fin n)) : Prop :=
-  LinearIndependent F (fun j : S => (fun i => M i (j : Fin n)))
-
-/-- $T$ is a set of information coordinates for $W$: for some generator matrix of $W$,
-the columns indexed by $T$ are linearly independent. -/
-def infoCoord {n : ℕ} (W : Submodule F (Fin n → F)) (T : Finset (Fin n)) : Prop :=
-  ∃ (r : ℕ) (M : Fin r → Fin n → F), isGenMatrix W M ∧ colsIndep M T
-
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n k : ℕ) (S : Finset (Fin n)), S.card = k →
-    ∀ (L : Submodule F (Fin n → F)),
-      (kcore L S ↔
-        ∃ T : Finset (Fin n), S ⊆ T ∧ infoCoord (dualSpace L) T) ∧
-      (kcore L S ↔
-        ∀ (r : ℕ) (M : Fin r → Fin n → F), isGenMatrix (dualSpace L) M → colsIndep M S)
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (m k : ℕ) (G : J → Fin m → F) (L : Submodule F (J → F)) (S : Finset J),
+    S.card = k → evaluatesDual G L → rankOn G univ = m →
+    (hasOutsideSupport L S ↔ ∃ T : Finset J, S ⊆ T ∧ rankOn G T = m ∧ T.card = m) ∧
+    (hasOutsideSupport L S ↔ LinearIndependent F (fun i : S => G i.val))
 
 end Audit.A3755s41

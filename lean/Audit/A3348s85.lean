@@ -4,29 +4,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3348s85
 
-open Classical in
-noncomputable def wordDist {K : Type*} {n : ℕ} (u v : Fin n → K) : ℕ :=
-  (Finset.univ.filter (fun i => u i ≠ v i)).card
+open Polynomial Finset
 
-noncomputable def interpPoly {K : Type*} [Field K] {n : ℕ} (x u : Fin n → K) :
-    Polynomial K :=
-  ∑ i : Fin n,
-    Polynomial.C (u i * (∏ j ∈ Finset.univ.erase i, (x i - x j))⁻¹) *
-      ∏ j ∈ Finset.univ.erase i, (Polynomial.X - Polynomial.C (x j))
+def extendWord {F : Type} [Field F] [DecidableEq F] (D : Finset F) (u : D → F) : F → F :=
+  fun x => if hx : x∈D then u ⟨x,hx⟩ else 0
 
-noncomputable def codeDist {K : Type*} [Field K] {n : ℕ} (x u : Fin n → K)
-    (k : ℕ) : ℕ :=
-  sInf {d : ℕ | ∃ f : Polynomial K, f.natDegree < k ∧
-    d = wordDist u (fun i => f.eval (x i))}
+noncomputable def interpolateWord {F : Type} [Field F] [DecidableEq F]
+    (D : Finset F) (u : D → F) : F[X] :=
+  Lagrange.interpolate D id (extendWord D u)
 
+def evaluated {F : Type} [Field F] (D : Finset F) (f : F[X]) : D → F :=
+  fun x => f.eval x.val
+
+def hamming {F : Type} [Field F] [DecidableEq F] (D : Finset F) (u v : D → F) : ℕ :=
+  (D.filter (fun x => extendWord D u x ≠ extendWord D v x)).card
+
+noncomputable def distanceToCode {F : Type} [Field F] [DecidableEq F]
+    (D : Finset F) (k : ℕ) (u : D → F) : ℕ :=
+  sInf {j : ℕ | ∃ g : F[X], g.degree < (k : WithBot ℕ) ∧ hamming D u (evaluated D g)=j}
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (K : Type) [Field K] [Fintype K] (n k : ℕ) (x u : Fin n → K),
-    Function.Injective x →
-    0 < n → 1 ≤ k → k ≤ n →
-    n ≤ Fintype.card K → Fintype.card K - 1 ≤ n → 5 < Fintype.card K →
-    2 < k → k < Fintype.card K - 3 →
-    k ≤ (interpPoly x u).natDegree → (interpPoly x u).natDegree ≤ n - 1 →
-    (interpPoly x u).natDegree = k + 1 →
-    codeDist x u k ≠ n - k
+  ∀ (F : Type) [Field F] [DecidableEq F] [Fintype F],
+    ∀ (D : Finset F) (k : ℕ) (u : D → F),
+      5<Fintype.card F ∧ Fintype.card F-1≤D.card ∧ D.card≤Fintype.card F ∧
+        2<k ∧ k<Fintype.card F-3 →
+      (interpolateWord D u).degree = ((k+1:ℕ):WithBot ℕ) →
+      distanceToCode D k u ≠ D.card-k
 
 end Audit.A3348s85

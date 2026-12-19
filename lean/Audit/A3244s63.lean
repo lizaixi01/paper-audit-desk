@@ -4,15 +4,23 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3244s63
 
-noncomputable def lehmerEulerBase (r : ℕ) : PowerSeries ℂ :=
-  PowerSeries.mk (fun n => if r ∣ n then 1 / (n.factorial : ℂ) else 0)
+open scoped PowerSeries
 
-noncomputable def lehmerEulerW (n : ℕ) : ℂ :=
-  (n.factorial : ℂ) * PowerSeries.coeff n (lehmerEulerBase 3)⁻¹
+noncomputable def cubicSeries : ℚ⟦X⟧ :=
+  PowerSeries.mk (fun k => ((3 * k).factorial : ℚ)⁻¹)
 
-noncomputable def lehmerEulerWOrder (r α n : ℕ) : ℂ :=
-  (n.factorial : ℂ) * PowerSeries.coeff n ((lehmerEulerBase r)⁻¹ ^ α)
+noncomputable def exponentialSeries : ℂ⟦X⟧ :=
+  PowerSeries.mk (fun k => (k.factorial : ℂ)⁻¹)
 
-def claim_1 : Prop := ∀ n : ℕ, lehmerEulerW n = lehmerEulerWOrder 1 1 n
+noncomputable def cubicEulerNumber (n : ℕ) : ℤ :=
+  if n % 3 = 0 then
+    (((3 * (n / 3)).factorial : ℚ) * PowerSeries.coeff (n / 3) cubicSeries⁻¹).num
+  else 0
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ n : ℕ, (cubicEulerNumber n : ℂ) =
+    (n.factorial : ℂ) * PowerSeries.coeff n exponentialSeries⁻¹
 
 end Audit.A3244s63

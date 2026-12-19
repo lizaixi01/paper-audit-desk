@@ -4,41 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3755s18
 
-open Classical
+open Finset
+open scoped Classical
 
-noncomputable def paperSupp {F : Type*} [Zero F] {n : ℕ} (v : Fin n → F) : Finset (Fin n) :=
-  Finset.univ.filter (fun i => v i ≠ 0)
+noncomputable def support {F I : Type} [Field F] [Fintype I] (c : I → F) :=
+  univ.filter (fun i => c i ≠ 0)
 
-noncomputable def paperKCore {F : Type*} [Field F] {n k : ℕ}
-    (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
-  S.card = k ∧ ∀ v ∈ L, ¬ (paperSupp v ⊆ S)
+def isKCore {F I : Type} [Field F] [Fintype I] (L : Submodule F (I → F))
+    (S : Finset I) : Prop := ∀ v ∈ L, ¬ support v ⊆ S
 
+def blockFamily {I : Type} {t : ℕ} (P : Fin t → Finset I) (r : ℕ) : Prop :=
+  (∀ i, (P i).card = r+1) ∧ Pairwise (fun i j => Disjoint (P i) (P j))
+
+def uniformValues {F I : Type} [Field F] (u : I → F) : Prop :=
+  ∀ x y, u x ≠ 0 → u y ≠ 0 → u x = u y
+
+def uniqueValues {F I : Type} [Field F] (u : I → F) : Prop :=
+  ∀ x y, u x ≠ 0 → u y ≠ 0 → u x = u y → x = y
+
+def misses {I : Type} [DecidableEq I] (P Q S : Finset I) (a : ℕ) : Prop :=
+  (P ∩ Q ∩ S).card < a ∨ ((P ∩ Q ∩ S).card = a ∧ ¬ P \ Q ⊆ S)
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] (n k r d t : ℕ),
-    0 < n → 0 < k → 0 < r → 0 < d →
-    2 < d → d < r + 3 → r < k → r ∣ k →
-    (∃ p m : ℕ, p.Prime ∧ 0 < m ∧ Fintype.card F = p ^ m) →
-    k * n ^ k < Fintype.card F →
-    n = k + k / r + d - 2 →
-    t = k / r →
-    ∀ (P : ℕ → Finset (Fin n)) (v : ℕ → (Fin n → F)),
-      ((P 0).card : ℤ) = (k : ℤ) - ((t : ℤ) - 1) * ((d : ℤ) - 3) + 1 →
-      (∀ i ∈ Finset.Icc 1 t, (P i).card = r + 1) →
-      (∀ i ∈ Finset.Icc 1 t, ∀ j ∈ Finset.Icc 1 t, i ≠ j → Disjoint (P i) (P j)) →
-      (∀ i ∈ Finset.Icc 1 t, ((P 0 ∩ P i).card : ℤ) = (r : ℤ) - (d : ℤ) + 3) →
-      (∀ i ∈ Finset.range (t + 1), paperSupp (v i) = P i) →
-      (∀ a ∈ P 0, ∀ b ∈ P 0, v 0 a = v 0 b) →
-      (∀ i ∈ Finset.Icc 1 t, ∀ a ∈ P i, ∀ b ∈ P i, a ≠ b → v i a ≠ v i b) →
-      let L := Submodule.span F (Set.range (fun i : Fin (t + 1) => v i.val));
-      let M := P 0 \ (Finset.biUnion (Finset.Icc 1 t) (fun i => P i));
-      ∀ K : Finset (Fin n), K.card = k →
-        (paperKCore (F := F) (n := n) (k := k) L K ↔
-          ((∀ i ∈ Finset.Icc 1 t, ¬ (P i ⊆ K)) ∧
-            (¬ (M ⊆ K) ∨
-              (M ⊆ K ∧
-                ∃ i ∈ Finset.Icc 1 t,
-                  ((P i ∩ P 0 ∩ K).card : ℤ) < (r : ℤ) - (d : ℤ) + 2 ∨
-                    (((P i ∩ P 0 ∩ K).card : ℤ) = (r : ℤ) - (d : ℤ) + 2 ∧
-                      ¬ ((P i \ P 0) ⊆ K))))))
+  ∀ (F : Type) [Field F] [Fintype F] (I : Type) [Fintype I] [DecidableEq I]
+    (t r d : ℕ) (v₀ : I → F) (v : Fin t → I → F),
+    0 < r → r < t*r → 2 < d → d < r+3 →
+    Fintype.card I+2 = t*r+t+d → t*r*(Fintype.card I)^(t*r) < Fintype.card F →
+    let P₀ := support v₀
+    let P := fun i => support (v i)
+    P₀.card+(t-1)*(d-3) = t*r+1 → blockFamily P r →
+    (∀ i, (P i ∩ P₀).card = r+3-d) →
+    uniformValues v₀ → (∀ i, uniqueValues (v i)) →
+    let L := Submodule.span F (insert v₀ (Set.range v))
+    let M := P₀ \ univ.biUnion P
+    M.card+2=d → ∀ S : Finset I, S.card=t*r →
+      (((∀ i, ¬P i ⊆ S) ∧
+        (¬M ⊆ S ∨ M ⊆ S ∧ ∃ i, misses (P i) P₀ S (r+2-d))) ↔ isKCore L S)
 
 end Audit.A3755s18

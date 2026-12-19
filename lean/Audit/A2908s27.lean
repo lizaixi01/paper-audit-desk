@@ -1,29 +1,30 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2908s27
 
-noncomputable def y2num (n k : ℕ) (lam : ℂ) : ℂ :=
-  ((Nat.factorial (2 * k) : ℂ))⁻¹ *
-    ∑ j ∈ Finset.range (k + 1),
-      (Nat.choose k j : ℂ) * (2 : ℂ) ^ (k - j) *
-        ∑ l ∈ Finset.range (j + 1),
-          (Nat.choose j l : ℂ) *
-            (((2 * (l : ℤ) - (j : ℤ) : ℤ) : ℂ)) ^ n *
-            lam ^ (2 * (l : ℤ) - (j : ℤ))
+open PowerSeries
+open scoped BigOperators
 
-noncomputable def eulerNegPoly (n l : ℕ) (x mu : ℂ) : ℂ :=
-  ((2 : ℂ) ^ l)⁻¹ *
-    ∑ j ∈ Finset.range (l + 1),
-      (Nat.choose l j : ℂ) * mu ^ j * (x + (j : ℂ)) ^ n
+private noncomputable def constantTaylor (n : ℕ) (f : PowerSeries ℂ) : ℂ :=
+  coeff n f * (n.factorial : ℂ)
 
+private noncomputable def centralQuantity (n k : ℕ) (a : ℂ) : ℂ :=
+  constantTaylor n
+    (PowerSeries.C (1 / (((2 * k).factorial : ℕ) : ℂ)) *
+      (PowerSeries.C a * exp ℂ + PowerSeries.C a⁻¹ * rescale (-1 : ℂ) (exp ℂ) + 2) ^ k)
+
+private noncomputable def apostolEulerNegative (n j : ℕ) (x a : ℂ) : ℂ :=
+  constantTaylor n
+    (((PowerSeries.C a * exp ℂ + 1) * PowerSeries.C (1 / 2 : ℂ)) ^ j * rescale x (exp ℂ))
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n k : ℕ) (lam : ℂ), lam ≠ 0 →
-    y2num n k lam =
-      ((-1 : ℂ) ^ n * (2 : ℂ) ^ (n + k) / (Nat.factorial (2 * k) : ℂ)) *
-        ∑ l ∈ Finset.range (k + 1),
-          (Nat.choose k l : ℂ) * lam ^ (-(l : ℤ)) *
-            eulerNegPoly n l (-(l : ℂ) / 2) (lam ^ 2)
+  ∀ (n k : ℕ) (a : ℂ), a ≠ 0 →
+    centralQuantity n k a = ((-1 : ℂ) ^ n * (2 : ℂ) ^ (n + k) / ((2 * k).factorial : ℂ)) *
+      (∑ j ∈ Finset.range (k + 1), (Nat.choose k j : ℂ) * (a⁻¹) ^ j *
+        apostolEulerNegative n j (-(j : ℂ) / 2) (a ^ 2))
 
 end Audit.A2908s27

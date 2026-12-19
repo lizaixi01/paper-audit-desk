@@ -4,36 +4,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3588s27
 
-def BoundedGeometrySpace (α : Type) [MetricSpace α] : Prop :=
-  ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ x : α,
-    (Metric.ball x r).Finite ∧ (Metric.ball x r).ncard ≤ N
+open scoped Classical
 
-def IsExactSpace (α : Type) [MetricSpace α] : Prop :=
-  ∀ R : ℝ, 0 < R → ∀ ε : ℝ, 0 < ε →
-    ∃ (ι : Type) (U : ι → Set α) (ψ : ι → α → ℝ),
-      (∀ x : α, ∃ i : ι, x ∈ U i) ∧
-      (∀ i : ι, ∀ x : α, x ∉ U i → ψ i x = 0) ∧
-      (∀ i : ι, ∀ x : α, 0 ≤ ψ i x ∧ ψ i x ≤ 1) ∧
-      (∀ x : α, ∑' i : ι, ψ i x = 1) ∧
-      (∃ B : ℝ, ∀ i : ι, Metric.diam (U i) ≤ B) ∧
-      (∀ x y : α, dist x y ≤ R →
-        ∑' i : ι, |ψ i x - ψ i y| ≤ ε)
+def boundedGeometry (X : Type) [MetricSpace X] : Prop :=
+  ∀ R : ℝ, 0 < R → ∃ N : ℕ, ∀ x : X, ∀ S : Finset X,
+    (∀ y ∈ S, dist x y ≤ R) → S.card ≤ N
 
-def HasPropertyASpace (α : Type) [MetricSpace α] : Prop :=
-  ∀ R : ℝ, 0 < R → ∀ ε : ℝ, 0 < ε →
-    ∃ (ι : Type) (U : ι → Set α) (ψ : ι → α → ℝ),
-      (∀ x : α, ∃ i : ι, x ∈ U i) ∧
-      (∀ i : ι, ∀ x : α, x ∉ U i → ψ i x = 0) ∧
-      (∀ i : ι, ∀ x : α, 0 ≤ ψ i x ∧ ψ i x ≤ 1) ∧
-      (∀ x : α, ∑' i : ι, ψ i x = 1) ∧
-      (∀ x : α, {i : ι | ψ i x ≠ 0}.Finite) ∧
-      (∃ B : ℝ, ∀ i : ι, Metric.diam (U i) ≤ B) ∧
-      (∀ x y : α, dist x y ≤ R →
-        ∑' i : ι, |ψ i x - ψ i y| ≤ ε)
+def propertyA (X : Type) [MetricSpace X] : Prop :=
+  ∀ R : ℝ, 0 < R → ∀ ε : ℝ, 0 < ε → ∃ S : ℝ, 0 < S ∧
+    ∃ A : X → Finset (X × ℕ), (∀ x, (A x).Nonempty) ∧
+      (∀ x y, dist x y ≤ R →
+        (((A x \ A y) ∪ (A y \ A x)).card : ℝ) < ε*(A x ∩ A y).card) ∧
+      ∀ x t, t ∈ A x → dist x t.1 ≤ S
 
+def partition {X : Type} [MetricSpace X] (W : Set X) {I : Type}
+    (cover : I → Set X) (R ε B : ℝ) : Prop :=
+  (∀ i, cover i ⊆ W) ∧ (∀ x ∈ W, ∃ i, x ∈ cover i) ∧
+  (∀ i, ∀ x ∈ cover i, ∀ y ∈ cover i, dist x y ≤ B) ∧
+  ∃ φ : I → W → ℝ,
+    (∀ i x, 0 ≤ φ i x ∧ φ i x ≤ 1 ∧ (x.val ∉ cover i → φ i x = 0)) ∧
+    (∀ x : W, HasSum (fun i => φ i x) 1) ∧
+    ∀ x y : W, dist x.val y.val ≤ R →
+      ∃ v : ℝ, v ≤ ε ∧ HasSum (fun i => |φ i x - φ i y|) v
+
+def exactSpace (X : Type) [MetricSpace X] : Prop :=
+  ∀ R : ℝ, 0 < R → ∀ ε : ℝ, 0 < ε → ∃ B : ℝ,
+    ∃ U : Set (Set X), U.Countable ∧ partition Set.univ (fun u : U => u.val) R ε B
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (α : Type) [MetricSpace α],
-    (HasPropertyASpace α → IsExactSpace α) ∧
-    (BoundedGeometrySpace α → IsExactSpace α → HasPropertyASpace α)
+  ∀ (X : Type) [MetricSpace X],
+    (boundedGeometry X → exactSpace X → propertyA X) ∧ (propertyA X → exactSpace X)
 
 end Audit.A3588s27

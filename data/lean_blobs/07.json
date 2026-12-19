@@ -20648,12 +20648,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
    }
   },
   "A3523.claim_10": {
@@ -21984,35 +21978,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first statement’s `grExact {Set.univ}` requires `U.Countable` and its `grYu` conclusion requires finite sets `A x` with a symmetric-difference cardinality bound, whereas the second statement’s `IsExactSpace` allows a",
-     ".check/Sub_S3588s27.lean:16:12: error: don't know how to synthesize placeholder"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∃ U : Set (Set X), U.Countable ∧ grPartition W (fun i : U => i.val) R ε B', where grPartition requires '∀ i, ∀ x ∈ U i, ∀ y ∈ U i, dist x y ≤ B' and HasSum variation, while Property A is grYu's finite sets A_x with the symmetric-difference/intersection cardinality inequality. Second: '∃ (ι : Type) (U : ι → Set α) (ψ : ι → α → ℝ), … (∃ B : ℝ, ∀ i : ι, Metric.diam (U i) ≤ B)' with tsum variation, and HasPropertyASpace merely adds finite support to the same partition conditions.",
-      "why": "The paper's metric families and covers are countable and bounded means uniformly finite diameter, and Property A is Yu's finite-set condition in the cited DG proposition. The second's arbitrary index and Lean Metric.diam bound are vacuous for unbounded sets (diam of univ is 0), so the one-set cover {univ} with ψ≡1 makes its exactness and Property A hold for every space.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "In the definition of exactness. Audit.A3588.grExact forces the cover to be a countable set of sets: `∀ W ∈ A, ∃ U : Set (Set X), U.Countable ∧ grPartition W (fun i : U => i.val) R ε B`, i.e. the partition of unity is indexed by the countable subtype `U`. Audit.A3588s27.IsExactSpace (and HasPropertyASpace) put no cardinality restriction on the index set: `∃ (ι : Type) (U : ι → Set α) (ψ : ι → α → ℝ)` with `(∀ x : α, ∃ i : ι, x ∈ U i)` and `(∃ B : ℝ, ∀ i : ι, Metric.diam (U i) ≤ B)`. So `grExact {univ}` is strictly stronger than `IsExactSpace`: e.g. an uncountable family of rays glued at a hub (d((i,s),(j,t)) = |s-t| if i=j, else s+t+1) has Yu's Property A, but for any bound B every piece of diameter ≤ B lying above height B lives in a single branch, so no countable uniformly bounded cover exists — claim_27's first conjunct is false there while claim_1 holds. (The other apparent gap, grYu's finite sets `A : X → Finset (X × ℕ)` versus `∀ x : α, {i : ι | ψ i x ≠ 0}.Finite`, is only a chang",
-      "why": "The parenthetical '(countable)' on p.4 is a convention about metric families of spaces, not about the covers of Definition 4.3 (p.17), where a partition of unity is indexed by an arbitrary cover 𝒰_X of X and the only relaxation stated is 'We do not require that the sum is finite for any particular x'; importing countability into the cover adds a hypothesis the paper never makes (and it is exactly the point-finiteness, not countability, that separates Property A from exactness in Theorem 4.5). Hence only the second statement says what the paper says.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     }
-    ],
-    "at": "2026-12-14T19:01:35Z"
    }
   },
   "A3588.claim_28": {
@@ -27834,42 +27799,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Type mismatch\n  G.neighborFinset v\nhas type\n  Finset.{u_1} V\nof sort `Type u_1` but is expected to have type\n  Finset.{0} (?m.42 v)\nof sort `Type`",
-     "failed to synthesize instance of type class\n  Fintype ↑(G.neighborSet v)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "unsolved goals\ncase mp\nh : Audit.A3780s15.claim_1\nV : Type\ninst : Fintype V\ninst_1 : DecidableEq V\nG : SimpleGraph V\nhc : G.Connected\nw : V\np : ℝ\nhmaxAt : Audit.A3780.maximumAt G Finset.univ w\nhlam : 0 < p\nv u : V\na : G.Adj v u\n⊢ u ∈ sorry ()\n\ncase mpr\nh : Audit.A3780s15.claim_1\nV : Type\ninst : Fint"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none mathematically: `nb G univ w` = `Vk G w 1` = N(w); `layer2 G univ w` = `Vk G w 2` = distance‑2 vertices; `deg G (restV G univ w) u` = `f G w u` for u at distance 2 (restV = V∖({w}∪N(w)), and such u is not adjacent to w, so 'neighbours in V_{≥2}' = 'neighbours with dist w ≠ 1' = d_u − e_u); `maximumAt G univ w` = `d G w = Δ ∧ ∀ v, d G v ≤ Δ`; the products, the ratio ((f+1)λ+1)^{1/(f+1)}/((d+1)λ+1)^{1/(d+1)}, the factor λ, and the RHS ((Δ+1)λ+1)^{1/(Δ+1)}·∏_{V1}(d_vλ+1)^{1/d_v} coincide. The only mismatch is formal bureaucracy: `∀ (V : Type)` (universe 0) versus the universe‑polymorphic `∀ (V : Type*)`, plus the extra `(_ : DecidableRel G.Adj)` data binder and different definitional packagings.",
-      "why": "Equation (4) is the lower‑bound recursion for a general connected graph, where f_u is the number of neighbours of u∈V_2 outside V_1 (i.e. in V_2∪V_3, not only V_3) and Δ=d_w is the maximum degree — both formalisations compute exactly this, so they say the same thing as the paper. The equivalence attempts fail only because `claim_15` is stated at `Type` while `claim_1` is universe‑polymorphic (`Type*`) with an extra decidability instance binder, so no `iff` can be proved without fixing the universe and unfolding the different definitions.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none: maximumAt/deg-univ in Audit.A3780.claim_15 versus D=d G w with forall v, d G v<=D in Audit.A3780s15.claim_1, and layer2/restV-degree versus Vk/dist with f counting neighbours at distance !=1, coincide for connected G and maximum-degree w",
-      "why": "Equation (4) in its connected, maximum-degree-w context has V1=N(w), V2 the distance-2 vertices, and f_v the neighbours of a V2-vertex outside V1 (equivalently in V_{>=2}); both statements encode exactly these data and the printed products, with only instance/universe and definitional differences.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T01:48:47Z"
    }
   },
   "A3780.claim_20": {

@@ -4,26 +4,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3496s50
 
-noncomputable def deg4 (H : Finset (Finset ℕ)) (v : ℕ) : ℕ :=
-  (H.filter fun e => v ∈ e).card
-noncomputable def deltaMax4 (n : ℕ) (H : Finset (Finset ℕ)) : ℕ :=
-  (Finset.range n).sup (fun v => deg4 H v)
-noncomputable def deltaMin4 (n : ℕ) (H : Finset (Finset ℕ)) : ℕ :=
-  (((Finset.range n).image fun v => deg4 H v).min).getD 0
-noncomputable def codeg4 (H : Finset (Finset ℕ)) (u v : ℕ) : ℕ :=
-  (H.filter fun e => u ∈ e ∧ v ∈ e).card
+open Finset
+
+def vertexDegree (H : Multiset (Finset ℕ)) (v : ℕ) : ℕ :=
+  (H.filter fun A => v ∈ A).card
+
+def maximum (H : Multiset (Finset ℕ)) (n : ℕ) : ℕ :=
+  (Icc 1 n).sup fun v => vertexDegree H v
+
+noncomputable def minimum (H : Multiset (Finset ℕ)) (n : ℕ) : ℕ :=
+  if h : (Icc 1 n).Nonempty then (Icc 1 n).inf' h (vertexDegree H) else 0
+
+def pairDegree (H : Multiset (Finset ℕ)) (v w : ℕ) : ℕ :=
+  (H.filter fun A => v ∈ A ∧ w ∈ A).card
+
+def admissible (n r : ℕ) (H : Multiset (Finset ℕ)) : Prop :=
+  ∀ A ∈ H, A ⊆ Icc 1 n ∧ A.card = r
+
+def matching (M : Finset (Finset ℕ)) : Prop :=
+  ∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ k : ℕ, ∀ δ : ℝ, 0 < δ →
-  ∃ n0 : ℕ, ∃ ε : ℝ, 0 < ε ∧ ∀ n : ℕ, n0 ≤ n → ∀ r : ℕ,
-    ∀ H : Finset (Finset ℕ),
-      (∀ e ∈ H, e.card = r ∧ e ⊆ Finset.range n) →
-      (deltaMin4 n H : ℝ) ≥ (1 - ε) * (deltaMax4 n H : ℝ) →
-      (∀ u ∈ Finset.range n, ∀ v ∈ Finset.range n,
-        (codeg4 H u v : ℝ) ≤ ε * (deltaMax4 n H : ℝ)) →
-      ∃ m : ℕ, ∃ P : ℕ → Finset (Finset ℕ),
-        (m : ℝ) = (1 + δ) * (deltaMax4 n H : ℝ) ∧
-        (∀ i : ℕ, i < m → P i ⊆ H ∧
-          ∀ e ∈ P i, ∀ f ∈ P i, e ≠ f → Disjoint e f) ∧
-        (∀ e ∈ H, ∃! i : ℕ, i < m ∧ e ∈ P i)
+  ∀ k : ℕ, ∀ δ : ℝ, 1 ≤ k → 0 < δ →
+    ∃ ε : ℝ, 0 < ε ∧ ∃ N : ℕ,
+      ∀ (n r : ℕ) (H : Multiset (Finset ℕ)),
+        N ≤ n ∧ 1 ≤ n ∧ 1 ≤ r → admissible n r H →
+        (1-ε) * (maximum H n : ℝ) ≤ (minimum H n : ℝ) →
+        (∀ v ∈ Icc 1 n, ∀ w ∈ Icc 1 n, v ≠ w → (pairDegree H v w : ℝ) ≤ ε * maximum H n) →
+        ∃ t : ℕ, ∃ P : Fin t → Finset (Finset ℕ),
+          (∀ i, matching (P i)) ∧
+          (∑ i : Fin t, (P i).val) = H ∧ (t : ℝ) ≤ (1+δ) * maximum H n
 
 end Audit.A3496s50
