@@ -39917,6 +39917,54 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Lemma 4.3's classification for U_min is refuted by a parameterized family with 0<k<1/2<e<a<1: CDl holds, but neither printed alternative applies—the displayed formula at (e,⊤) violates the neutral element, and rawTop on a nonzero a is impossible. This is not a single boundary slip and the failure covers an infinite family allowed by the lemma. The Lean development also directly refutes the CDr/U_max implication corresponding to the paper's main Theorem 4.5, so the main theorem is affected.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "Lemma 4.3(ii) reuses Eq. (3.16), whose closed endpoint makes U(e,1)=e despite e neutral. It also writes an unscaled product on [a,1]^2: at a=3/4 this gives a²=9/16<a, contradicting the stated closure. For k=1/4,e=1/2,a=3/4, the exact CDl example has nonidempotent U with corrected mixed region min(x,y)<e, scaled bounded sum above a, and F with lower max, middle/otherwise min, and properly scaled product above a; it satisfies the other indicated block/unit conditions. Both defects are local endpoint/normalization notation corrections and restore this witness to case (ii), with no change of the claimed domain. The next left-distributivity theorem explicitly cites Lemma 4.3; the separate printed right-distributivity formula has its own operator-order issue, which does not establish that this lemma is substantively false. The cited original 2013 article abstract is accessible; its full classification was not verified, so this vote assesses the demonstrated printed defects."
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "独立重算所展示的反例（如 k=1/4, e=1/2, a=3/4）仅击中了引理（标签 lem45，即 Lemma 4.3）字面表达上的两处局部端点与归一化记号错误：一是引用的式 (eqn419) 将混合区域写为闭区间 [0,e]×[0,1]∪[0,1]×[0,e]，导致 U(e,1)=e≠1 而违背中性元定义；二是情形 (ii) 在同一句要求 B_2(x,y)∈[a,1] 的情况下，将限制简记为未缩放的 B=T_P（同时漏写下标 2），字面上在 (a,a) 处得到 a^2<a 与闭性矛盾。只需将式 (eqn419) 的混合区域端点改为严格小于 e（即 min(x,y)<e），并将情形 (ii) 补全为 B_2 在 [a,1]^2 上取按 [a,1] 仿射归一化后的乘积 t-模 a+(1-a)T_P((x-a)/(1-a),(y-a)/(1-a))，即可完整修复预期陈述并将该反例归入情形 (ii)，无需改变参数范围。后续左分配律定理 (th3.8) 依赖的是 (CDl) 的实质刻画而非这两处记号笔误；论文别处关于 (CDr) 的独立错误不应抬高本条声明的严重程度，因此判定为 typo。",
+      "conversation_id": "17168509-a93b-48d1-a21e-a39fbe558e4b"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\n\nk,e,a=Q(1,4),Q(1,2),Q(3,4)\nzero,one=Q(0),Q(1)\ndef F(x,y):\n    if x<=k and y<=k: return max(x,y)\n    if min(x,y)<=k: return k\n    if min(x,y)<a: return min(x,y)\n    return a+(x-a)*(y-a)/(1-a)\ndef U(x,y):\n    if min(x,y)<e: return min(x,y)\n    if min(x,y)<a: return max(x,y)\n    return min(one,x+y-a)\ndef normalized(x):return (x-a)/(1-a)\n# F consists of max below k, an absorbing mixed region, and the ordinal sum\n# of min and scaled product above k. Each piece is continuous, monotone,\n# symmetric and associative; boundaries agree. U has min below e and in\n# mixed pairs, and the ordinal sum of max and scaled bounded sum above e.\n# Thus U is associative with neutral e, conjunctive, with continuous\n# restricted t-norm and t-conorm. For any fixed x, F(x,-) is monotone.\n# CD in the min or max branches follows from monotonicity: F(x,t)<e for\n# t<e, and for t>=e, F(x,t)=max(k,x) if x<e, else F(x,t)>=e.\n# In the upper sum branch, x<a makes F(x,y)=F(x,z)=max(k,x) when y,z>=a,\n# and otherwise x>=a, y,z>=a: U(y,z)<1 implies normalized(y)+normalized(z)<1.\n# The normalized calculation is multiplication distributing over addition;\n# both sides stay below 1. This covers the full real domain, not just a grid.\ngrid=[Q(i,24) for i in range(25)]\nassert U(e,one)==one and U(zero,one)==zero\nfor x in grid:\n    assert F(k,x)==k and U(e,x)==x\n    if x<=k: assert F(zero,x)==x\n    if x>=k: assert F(one,x)==x\nfor x,y in product(grid,repeat=2):\n    assert F(x,y)==F(y,x) and U(x,y)==U(y,x)\n    assert zero<=F(x,y)<=one and zero<=U(x,y)<=one\n    for z in grid:\n        if y<=z: assert F(x,y)<=F(x,z) and U(x,y)<=U(x,z)\n        assert F(F(x,y),z)==F(x,F(y,z))\n        assert U(U(x,y),z)==U(x,U(y,z))\nchecks=0\nfor x,y,z in product(grid,repeat=3):\n    if U(y,z)<one:\n        assert F(x,U(y,z))==U(F(x,y),F(x,z)),(x,y,z)\n        checks+=1\n        if min(x,y,z)>=a:\n            p,q,r=map(normalized,(x,y,z))\n            assert q+r<1 and p*(q+r)==p*q+p*r<1\nv=Q(7,8)\nassert U(v,v)==one>v\n# Printed case ii forces min(e,1) on the closed mixed rectangle.\nassert min(e,one)==e!=U(e,one)\nassert e>k\nprint(f'k={k}, e={e}, a={a}; U(7/8,7/8)={U(v,v)}, U(e,1)={U(e,one)}, printed U(e,1)={e}')\nprint(f'{checks} exact CD checks; analytic min/max/upper-product split in script. The two printed alternatives fail respectively by nonidempotence and the closed endpoint; the required k<e is satisfied.')\n# In Lemma 4.3(ii) the additional literal unscaled product condition is\n# incompatible with closure on [a,1]: a*a<a. The ordinal sum F at (a,a)\n# instead equals a, precisely its normalized product on that interval.\nassert F(a,a)==a and a*a<a\nassert F(a,a)==a+(1-a)*normalized(a)**2\nprint('Printed raw product at a=3/4 gives 9/16 outside [3/4,1]; the valid scaled product at (a,a) is 3/4.')\nprint('CONFIRMED')\n",
+     "output": "k=1/4, e=1/2, a=3/4; U(7/8,7/8)=1, U(e,1)=1, printed U(e,1)=1/2\n14625 exact CD checks; analytic min/max/upper-product split in script. The two printed alternatives fail respectively by nonidempotence and the closed endpoint; the required k<e is satisfied.\nPrinted raw product at a=3/4 gives 9/16 outside [3/4,1]; the valid scaled product at (a,a) is 3/4.\nCONFIRMED\n"
+    },
+    "fact": "Lemma 4.3(ii) reuses Eq. (3.16), whose closed endpoint makes U(e,1)=e despite e neutral. It also writes an unscaled product on [a,1]^2: at a=3/4 this gives a²=9/16<a, contradicting the stated closure. For k=1/4,e=1/2,a=3/4, the exact CDl example has nonidempotent U with corrected mixed region min(x,y)<e, scaled bounded sum above a, and F with lower max, middle/otherwise min, and properly scaled product above a; it satisfies the other indicated block/unit conditions. Both defects are local endpoint/normalization notation corrections and restore this witness to case (ii), with no change of the claimed domain. The next left-distributivity theorem explicitly cites Lemma 4.3; the separate printed right-distributivity formula has its own operator-order issue, which does not establish that this lemma is substantively false. The cited original 2013 article abstract is accessible; its full classification was not verified, so this vote assesses the demonstrated printed defects.",
+    "at": "2026-12-19T13:32:25Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:32:25Z"
    }
   },
   "A5082.claim_3": {

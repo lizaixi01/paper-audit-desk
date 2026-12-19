@@ -42421,6 +42421,54 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The sentence after Remark 3.1 asserting that the Yager–Rybalov uninorms are the only such examples is false: the formalisation's `crest` construction gives an idempotent uninorm with an inner neutral element distinct from both `lower` and `upper`, so this is not a mere misprint. That sentence is only a side remark and does not feed the proof of Theorem 4.5, but the paper's main theorem does not survive independently: `refute_claim_10` formalises the U_max∩WCU/CDr case of Theorem 4.5 and constructs a counterexample, so the claimed right distributive law is itself false.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "The exclusivity remark after Remark 3.1 is false both mathematically and as a pre-2019 literature assertion. For e=1/2, take the printed lower uninorm on [0,1)^2 and make 1 absorbing; it is associative and idempotent by adjoining a greatest-priority element, and monotone in the usual order. Values at (0,1) and (0,3/4) distinguish it from the two printed functions. In addition, Ruiz and Torrens (Kybernetika 40, 2004, Example 2, p.29) explicitly give the right-continuous idempotent uninorm min(x,y) if x+y<1 and max otherwise, with neutral 1/2; at (1/4,7/8) and (1/4,5/8) it differs from the two printed examples. This refutes the historical reading as well. The remark is independent of the later distributivity theorems, which have their own separate claims; grading it as substantive because another theorem is false would conflate distinct errors. Source: https://dml.cz/bitstream/handle/10338.dmlcz/135576/Kybernetika_40-2004-1_3.pdf#page=10"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "轻微",
+      "reason": "所评估的断言是 Remark 4 之后的一句叙述（“These uninorms are the only explicit examples of idempotent uninorms.”），主张 Yager 与 Rybalov 构造的 $\\underline{U}$ 和 $\\overline{U}$ 是幂等一致模仅有的显式例子。该断言在数学与文献事实上均不成立，并非笔误，也不能通过局部端点、符号或归一化修正来修复：其一，利用 `crest` 构造（在 $[0,1)^2$ 上取 $\\underline{U}$，并令 $1$ 为吸收元，中性元为 $1/2$）在 $(0,1)$ 与 $(0,3/4)$ 处分别不同于 $\\underline{U}$ 和 $\\overline{U}$，且满足幂等一致模全部公理；其二，Ruiz 与 Torrens（Kybernetika 40, 2004, Example 2）已公开发表显式幂等一致模 $U(x,y)=\\min(x,y)$（当 $x+y<1$）及 $\\max(x,y)$（否则），中性元为 $1/2$，在 $(1/4,7/8)$ 与 $(1/4,5/8)$ 处同样不同于文中两例。然而，该句仅属于背景介绍性的旁注，并非论文核心贡献（分配律主定理）的前提或证明步骤。第一份评审虽将其判为“实质性”，但明确说明该句本身只是旁注，升格的原因是另一处主定理（`refute_claim_10`）存在反例；依据只就本断言独立定级、不因论文其他无关错误而提高严重程度的准则，本断言应判定为 minor。",
+      "conversation_id": "08644ed6-ef70-4f84-8e55-e1da96f946e0"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\ne=Q(1,2)\ndef lower(x,y):\n    return max(x,y) if x>=e and y>=e else min(x,y)\ndef upper(x,y):\n    return min(x,y) if x<=e and y<=e else max(x,y)\ndef crest(x,y):\n    return Q(1) if x==1 or y==1 else lower(x,y)\n# The lower operation chooses the dominant element in a total priority\n# order: e least, upper elements above e in their usual order, then lower\n# elements below e in reverse order. Adding 1 as a greatest element of\n# this priority order gives crest. Thus it is commutative, associative,\n# and idempotent. For fixed y<e, crest is min(x,y) while x<e, then\n# constant y on [e,1), then 1 at x=1. For e≤y<1, it equals x below e\n# and max(x,y) above e. For y=1 it is constant 1. These monotone\n# real-domain cases establish the uninorm axioms and e is neutral.\ngrid=[Q(i,16) for i in range(17)]\nfor x,y,z in product(grid,repeat=3):\n    assert crest(x,x)==x and crest(x,e)==x\n    assert crest(x,y)==crest(y,x)\n    assert crest(crest(x,y),z)==crest(x,crest(y,z))\n    if y<=z:assert crest(x,y)<=crest(x,z)\nassert crest(Q(0),Q(1))==1!=lower(Q(0),Q(1))\nassert crest(Q(0),Q(3,4))==0!=upper(Q(0),Q(3,4))\n# A pre-2019 published explicit example also answers the historical\n# reading: Ruiz and Torrens (Kybernetika, 2004), Example 2.\ndef historical(x,y):\n    return min(x,y) if x+y<1 else max(x,y)\nfor x,y,z in product(grid,repeat=3):\n    assert historical(x,x)==x and historical(x,e)==x\n    assert historical(x,y)==historical(y,x)\n    assert historical(historical(x,y),z)==historical(x,historical(y,z))\n    if y<=z:assert historical(x,y)<=historical(x,z)\nassert historical(Q(1,4),Q(7,8))==Q(7,8)!=lower(Q(1,4),Q(7,8))\nassert historical(Q(1,4),Q(5,8))==Q(1,4)!=upper(Q(1,4),Q(5,8))\nprint('crest is idempotent with neutral 1/2: different from lower at (0,1), from upper at (0,3/4).')\nprint('Historical explicit construction: Ruiz and Torrens (2004), Example 2, U=min if x+y<1 and max otherwise; exact rational comparisons at (1/4,7/8) and (1/4,5/8).')\nprint('CONFIRMED')\n",
+     "output": "crest is idempotent with neutral 1/2: different from lower at (0,1), from upper at (0,3/4).\nHistorical explicit construction: Ruiz and Torrens (2004), Example 2, U=min if x+y<1 and max otherwise; exact rational comparisons at (1/4,7/8) and (1/4,5/8).\nCONFIRMED\n"
+    },
+    "fact": "The exclusivity remark after Remark 3.1 is false both mathematically and as a pre-2019 literature assertion. For e=1/2, take the printed lower uninorm on [0,1)^2 and make 1 absorbing; it is associative and idempotent by adjoining a greatest-priority element, and monotone in the usual order. Values at (0,1) and (0,3/4) distinguish it from the two printed functions. In addition, Ruiz and Torrens (Kybernetika 40, 2004, Example 2, p.29) explicitly give the right-continuous idempotent uninorm min(x,y) if x+y<1 and max otherwise, with neutral 1/2; at (1/4,7/8) and (1/4,5/8) it differs from the two printed examples. This refutes the historical reading as well. The remark is independent of the later distributivity theorems, which have their own separate claims; grading it as substantive because another theorem is false would conflate distinct errors. Source: https://dml.cz/bitstream/handle/10338.dmlcz/135576/Kybernetika_40-2004-1_3.pdf#page=10",
+    "at": "2026-12-19T13:32:25Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:32:25Z"
    }
   },
   "A5082.claim_7": {
