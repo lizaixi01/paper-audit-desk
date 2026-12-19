@@ -46986,6 +46986,24 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8192.claim_10": {
+   "original": "Let $A'=A + xx^T$, where $x\\in {\\mathbb R}^d, A, A'\\in {\\mathbb R}^{d\\times d}$, and all the eigenvalues $\\lambda_j,j=1,\\ldots, d$ of $A$ are greater than or equal to $1$. Then, the eigenvalues $\\lambda'_j, j=1,\\ldots, d$ of $A'$ can be arranged so that $\\lambda_j \\le \\lambda'_{j}$ for all $j$, and $x^TA^{-1}x \\le 10 \\sum_{j=1}^d \\frac{\\lambda'_j-\\lambda_j}{\\lambda_j}$.",
+   "plain": "矩阵秩一更新特征值不等式（引用 Auer 2002 Lemma 11）。注：该印刷版命题实为假命题——遗漏了 $\\|x\\|_2 \\le 1$（或 $x^T A^{-1} x \\le 1$）前提。取 $d=2, A = \\operatorname{diag}(1, 50), x = (50, 50)$ 时，左端 $x^T A^{-1} x = 2550$，而 $A'$ 的特征值满足 $\\lambda'_1 + \\lambda'_2 = 5051, \\lambda'_1\\lambda'_2 = 127550$（即 $\\lambda'_1 \\in (25, 26), \\lambda'_2 \\in (5025, 5026)$），唯一满足 $\\lambda_j \\le \\lambda'_j$ 的配对给出右端 $< 10(25 + 99.52) = 1245.2 < 2550$，已直接证伪。（正确的行列式椭圆势引理已在 Theorem 1 中完整证出。）",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8192,
+    "at": "2026-12-19T16:48:30Z",
+    "module": "Audit.A8192",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
