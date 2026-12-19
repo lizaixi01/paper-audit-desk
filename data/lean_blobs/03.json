@@ -45791,7 +45791,17 @@
   },
   "A7273.claim_18": {
    "original": "\\begin{proposition} \\label{prop:resample}\nGiven events $\\Omega \\subset \\Omega^+\\subset\\bar\\Omega \\subset \\GNd$ and $\\Omega'\\subset \\bar\\Omega$,\nassume\n\\begin{enumerate}\n% (\\rn 1)\n\\item\n$\\P(\\GNd \\setminus \\bar\\Omega)\\leq q_0$,\n%(\\rn 2)\n\\item\n$\\P_{\\cG}(T_{\\bf S}(\\cal G) \\in \\bar\\Omega\\setminus \\Omega^+) \\leq q_1$ for all $\\cal G \\in \\Omega$,\nand\n%(\\rn 3)\n\\item\n$\\P_{\\cG}(T_{\\bf S}(\\cal G) \\in \\bar\\Omega\\setminus \\Omega') \\leq q_2$ for all $\\cal G \\in \\Omega^+$.\n\\end{enumerate}\nThen\n$\n  \\P(\\Omega \\setminus (\\Omega \\cap \\Omega')) \\leq q_0+q_1+q_2\n$.\n\\end{proposition}",
-   "plain": "第30页。对任意满足嵌套关系的四个图事件，若大事件外概率、从Ω与从Ω⁺分别换到两类坏事件的条件概率有给定上界，则Ω内未落入Ω′的概率至多三个上界之和。q取非负概率上界。"
+   "plain": "第30页。对任意满足嵌套关系的四个图事件，若大事件外概率、从Ω与从Ω⁺分别换到两类坏事件的条件概率有给定上界，则Ω内未落入Ω′的概率至多三个上界之和。q取非负概率上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7273,
+     "verdict": "ok",
+     "note": "The paper's Proposition 7.5 assumes inclusions Ω ⊂ Ω⁺ ⊂ barΩ ⊂ GNd, Ω' ⊂ barΩ, the corresponding three probability bounds, and concludes P(Ω\\(Ω∩Ω')) ≤ q₀+q₁+q₂. The Lean sets A,B,C,D and `switchedChance` reproduce these assumptions and the same conclusion, with nonnegative error parameters.",
+     "readback": "Given sets A ⊆ B ⊆ C ⊆ graphs and D ⊆ C and nonnegative q₀,q₁,q₂, if at most q₀ of the d-regular graphs lie outside C, at most q₁ of the conditional resampling outcomes for every G in A land in C\\B, and at most q₂ for every G in B land in C\\D, then the uniform fraction of graphs in A\\(A∩D) is at most q₀+q₁+q₂.",
+     "at": "2026-12-19T18:53:14Z"
+    }
+   ]
   },
   "A7277.claim_1": {
    "original": "Let $\\{a(x)\\}_{x \\geq 1}$ be a sequence of distinct integers, and suppose that there exists a fixed constant $\\varepsilon >0$ such that $E(A_N) \\ll N^{3-\\varepsilon}$ as $N \\to \\infty$. Then for almost all $\\alpha$ one has $R_2 \\big([-s,s],\\alpha,N\\big) \\to 2 s$ as $N \\to \\infty$ for all $s \\geq 0$. Moreover if $a(x) \\ll x^d$, then the Hausdorff dimension of the set of $\\alpha$ for which this fails is at most $\\frac{d+3-\\varepsilon}{d+3}$.",
@@ -46367,6 +46377,60 @@
      "model_signal": "codex-session",
      "effort_signal": "codex-session",
      "harness_confidence": "high"
+    }
+   }
+  },
+  "A8330.claim_1": {
+   "original": "Assume that the measurement matrix $\\Phi$ satisfies the Restricted Isometry Condition with parameters $(3n, 0.2)$. Then every $n$-sparse vector $x$ can be exactly recovered from its measurements $\\Phi x$ as a unique solution to the convex optimization problem $(L_1)$.",
+   "plain": "对任意 $N, d, n \\in \\mathbb{N}$ 及 $N \\times d$ 实矩阵 $\\Phi$，若 $\\Phi$ 满足参数为 $(3n, 0.2)$ 的受限等距条件（RIC，Definition 1.1），则对任意 $n$-稀疏向量 $x \\in \\mathbb{R}^d$，$x$ 是线性测量约束 $\\Phi u = \\Phi x$ 下 $\\ell_1$-范数最小化问题 $(L_1)$ 的唯一全局最优解（即对任意满足 $\\Phi u = \\Phi x$ 的 $u$，均有 $\\|x\\|_1 \\le \\|u\\|_1$，且取等仅当 $u = x$）。注：原文引用 Candès–Tao [CT decoding] 未附证明，本形式化给出完全自洽的初等分块证明（对包含 $n=0$ 的所有参数均成立）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8330,
+    "at": "2026-12-19T18:53:34Z",
+    "module": "Audit.A8330",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8330.claim_2": {
+   "original": "Assume a measurement matrix $\\Phi$ satisfies the Restricted Isometry Condition with parameters $(2n, \\varepsilon)$ for $\\varepsilon = 0.03 / \\sqrt{\\log n}$. Let $v$ be an $n$-sparse vector in $\\mathbb{R}^d$ with measurements $x = \\Phi v$. Then ROMP in at most $n$ iterations outputs a set $I$ such that $\\operatorname{supp}(v) \\subset I$ and $|I| \\leq 2n$.",
+   "plain": "对任意 $N, d, n \\in \\mathbb{N}$、实矩阵 $\\Phi \\in \\mathbb{R}^{N \\times d}$ 及 $\\varepsilon = 0.03 / \\sqrt{\\log_2 n}$，若 $\\Phi$ 满足参数为 $(2n, \\varepsilon)$ 的 RIC（按 Definition 1.1 隐含 $\\varepsilon \\in (0, 1)$，故自然排除 $n = 0, 1$），且 $v \\in \\mathbb{R}^d$ 是 $n$-稀疏向量，$x = \\Phi v$，则对 ROMP 算法任意合法执行轨迹 $(I_k, r_k)_{k=0}^t$（允许 Identify 与 Regularize 步骤的任意平局打破方式）：均有 $t \\le n$；若 $r_t = 0$（终止），则 $\\operatorname{supp}(v) \\subseteq I_t$ 且 $|I_t| \\le 2n$；若 $r_t \\ne 0$，则 $t < n$ 且存在合法的下一步迭代。注：此处按 Lemma 3.7 证明（原文第 866 行 $k_0 = \\lceil \\log m \\rceil + 1 \\implies 2^{-k_0} \\le 1/m$）以及常数 $2.03$（在 $n=2$ 时 $\\varepsilon = 0.03 / \\sqrt{\\log_2 2} = 0.03$，$(1+0.03)^2 - 1 = 2.03 \\times 0.03$）确认原文 $\\log$ 表示以 $2$ 为底的对数 $\\log_2$（即 `Real.logb 2`）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8330,
+    "at": "2026-12-19T18:53:34Z",
+    "module": "Audit.A8330",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8330.claim_4": {
+   "original": "Assume a measurement matrix $\\Phi$ satisfies the Restricted Isometry Condition with parameters $(2n, \\varepsilon)$. Then the following holds. 1. (Local approximation) For every $n$-sparse vector $v \\in \\mathbb{R}^d$ and every set $I \\subset \\{1, \\ldots, d\\}$, $|I| \\le n$, the observation vector $u = \\Phi^* \\Phi x$ satisfies $\\|u|_I - v|_I\\|_2 \\le 2.03 \\varepsilon \\|v\\|_2$.",
+   "plain": "按印刷版假设（仅由 Definition 1.1 限定 $\\varepsilon \\in (0, 1)$，未附加 $\\varepsilon \\le 0.03$），对任意 $N, d, n \\in \\mathbb{N}$、满足 $(2n, \\varepsilon)$-RIC 的实矩阵 $\\Phi$、$n$-稀疏向量 $v$ 及 $|I| \\le n$，声称 $\\|(\\Phi^\\top \\Phi v)|_I - v|_I\\|_2 \\le 2.03 \\varepsilon \\|v\\|_2$。注：（a）原文第 620 行 $u = \\Phi^* \\Phi x$ 中的 $x$ 为 $v$ 的笔误（Proposition 3.2 中未引入 $x$，按 $v$ 形式化）；（b）由于陈述遗漏了 $\\varepsilon \\le 0.03$（证明第 650 行使用 $(1+\\varepsilon)^2 - 1 \\le 2.03\\varepsilon$，当且仅当 $\\varepsilon \\le 0.03$），该命题按印刷版不成立，已给出反例证伪：$N = d = n = 2$、$\\varepsilon = 1/2$、$\\Phi = \\frac{3}{2} I_2$、$v = (1, 0)$、$I = \\{0, 1\\}$，此时 $(4, 1/2)$-RIC 成立，但 $\\|u|_I - v|_I\\|_2 = 5/4 > 203/200 = 2.03 \\cdot \\frac{1}{2} \\cdot 1$。补加 $\\varepsilon \\le 0.03$ 后成立（已在 Lean 文件中作为辅助引理 `ric_local_approx_of_le` 证明）。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8330,
+    "at": "2026-12-19T18:53:34Z",
+    "module": "Audit.A8330",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
     }
    }
   }

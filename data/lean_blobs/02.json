@@ -48367,7 +48367,17 @@
   },
   "A7273.claim_20": {
    "original": "\\begin{proposition} \\label{prop:distdeg}\nFor any graph $\\cG \\in \\bar\\Omega$ (as in Section~\\ref{sec:outline-structure}),\nthe following holds with $\\P_{\\cG}$-probability at least $1-o(N^{-\\omega+\\delta})$:\n\\begin{itemize}\n\\item\nAny vertex $x\\in \\qq{N}\\setminus\\T$ is far away from most vertices in $\\{b_1, b_2,\\dots, b_\\mu\\}$:\n\\begin{align}\n{\\label{distfinitedegb}}|\\{i\\in\\qq{1,\\mu}:\\dist_{\\cGT}(x,b_i)\\leq R/2\\}|<\\n.\n\\end{align}\n\\item\nMost indices $i \\in \\qq{1,\\mu}$ are good:\n\\begin{align}\n\\label{distdega}\n|\\sBa| &< 3\\n,&\n\\text{with } \\sBa &=\\{i\\in \\qq{1,\\mu}: {\\dist_{\\cGT}(a_i, \\{a_j, b_k: j\\in\\qq{1,\\mu}\\setminus \\{i\\}, k\\in \\qq{1,\\mu}\\})\\leq R/2}\\},\n\\\\\n\\label{distdegb}\n|\\sBb| &<2\\n, &\n\\text{with } \\sBb &=\\{i\\in \\qq{1,\\mu}: {\\dist_{\\cGT}(b_i, \\{a_j, b_k: j\\in\\qq{1,\\mu}, k\\in \\qq{1,\\mu}\\setminus \\{i\\}\\})\\leq R/2}\\},\n\\\\\n\\label{treeneighbor}\n|\\sBc| &< \\n,&\n\\text{with } \\sBc &=\\{i\\in \\qq{1, \\mu}: \\text{$\\cB_R(c_i, \\cGT)$ is not a tree }\\}.\n\\end{align}\n\\end{itemize}\n\\end{proposition}",
-   "plain": "第35页。对每个满足Ω̄的原图，以条件概率至少1−o(N^(δ−ω))同时控制任意球外顶点周围的b指标数与坏指标集A、B、C的大小，严格上界分别为ω、3ω、2ω、ω。半径和距离均在未换边的删球图中计算。"
+   "plain": "第35页。对每个满足Ω̄的原图，以条件概率至少1−o(N^(δ−ω))同时控制任意球外顶点周围的b指标数与坏指标集A、B、C的大小，严格上界分别为ω、3ω、2ω、ω。半径和距离均在未换边的删球图中计算。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7273,
+     "verdict": "ok",
+     "note": "The paper states for G∈barΩ that, with probability at least 1-o(N^{-ω+δ}), any outside vertex is close to fewer than ω of the b_i, the sets S_a,S_b,S_c have sizes strictly below 3ω, 2ω and ω respectively, where S_a,S_b use exactly the indicated exclusions of i. The Lean `badA`, `badB` and non-tree c_i conditions reproduce those unions and strict bounds, and natural-number division by 2 represents the integer distance bound ≤R/2.",
+     "readback": "For every admissible parameter package p and every ε>0, eventually for all sufficiently large valid N, every simple d-regular graph G whose radius-R balls all have excess at most w and of which at most N^δ have a cyclic R-ball, every permitted centre and radius l, and random resampling, the probability of failure is at most ε N^(δ-w) that: every vertex x outside the radius-l ball is within distance R/2 of fewer than w of the b_i; fewer than 3w indices i have a_i close to an a_j with j≠i or to some b_j; fewer than 2w indices i have b_i close to a b_j with j≠i or to some a_j; and fewer than w of the c_i have non-acyclic radius-R balls in the graph with the radius-l ball removed.",
+     "at": "2026-12-19T18:53:14Z"
+    }
+   ]
   },
   "A7272.claim_13": {
    "original": "\\begin{proposition} \\label{prop:betacomp}\nLet $\\n\\geq 6$, $\\sqrt{d-1}\\geq 2^{\\n+2}$ and $N\\geq N_0(\\n, d)$ large enough.\nLet $\\cG$ be a $d$-regular graph on $N$ vertices, with excess at most $\\n$ in any radius-$R$ neighborhood.\nThen for any $z \\in \\C_+$ with $|z|\\geq 2d-1$, and any $i,j \\in \\bG$, the Green's function of $\\cG$ satisfies\n \\begin{align}\\label{largedgreen}\n  \\left|G_{ij}(z)-P_{ij}(\\cE_r(i,j,\\cal G),z)\\right|\\leq \\frac{1}{2}|\\msc|q^{r}.\n \\end{align}\n\\end{proposition}",
@@ -49248,6 +49258,24 @@
      "model_signal": "codex-session",
      "effort_signal": "codex-session",
      "harness_confidence": "high"
+    }
+   }
+  },
+  "A8330.claim_10": {
+   "original": "We have $\\|u|_J\\|_2 \\ge 0.8 \\|v_0\\|_2$.",
+   "plain": "在 Theorem 3.1 证明的迭代上下文（`ROMPIterContext`）下，令 $v_0 = v|_{\\operatorname{supp}(v) \\setminus I}$、$u = \\Phi^\\top r$，则 $\\|u|_J\\|_2 \\ge 0.8 \\|v_0\\|_2$。注：原文证明第 826 行将 $\\|u|_J\\|_2 \\ge \\|u|_S\\|_2$ 误印为 $\\|u_0|_J\\|_2 \\ge \\|u_0|_S\\|_2$，此处直接由 $J$ 对 $u$ 的极大性及 Lemma 3.5 修正证明过程，命题结论严格成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8330,
+    "at": "2026-12-19T18:53:34Z",
+    "module": "Audit.A8330",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
     }
    }
   }
