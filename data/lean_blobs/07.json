@@ -1810,6 +1810,22 @@
      "why": "Pure sublinear-time computational complexity bound (time polynomial in delta, log n, and |supp(p)| for q-ary BCH syndrome evaluation, and polynomial in delta and log n for decoding via Berlekamp/EEA and equal-degree factorization). Mathlib lacks a Turing-machine / bit-complexity model for finite-field polynomial factorization."
     }
    ]
+  },
+  "A8196": {
+   "skipped": [
+    {
+     "label": "Lemma 1",
+     "why": "原文陈述 $\\mathrm{deg}_{\\mathrm{max}}(A^\\star) \\le \\frac{m}{n}\\log(n)$ with high probability（引自 Bollobas 2001，未附证明）：(1) 未给出高概率的定量失败率或渐近阶（如 $1 - o(1)$ 与 $1 - O(n^{-c})$ 不可分辨）；(2) 缺少对支撑大小 $m$ 的下界假设（例如当 $m = 1$ 时对任意 $n \\ge 1$ 均有 $\\frac{1}{n}\\log n < 1 = \\mathrm{deg}_{\\mathrm{max}}(A^\\star)$，结论直接失效），且原文未指定 $m$ 与 $n$ 的适用区间，无法在不篡改前提或编造常数的前提下忠实形式化。"
+    },
+    {
+     "label": "Lemma 2",
+     "why": "原文陈述 $\\mathrm{inc}(B^\\star) \\lesssim \\sqrt{\\max(k,\\log n)/n}$ with very high probability（引自 Candes-Recht 2008，未附证明）：(1) 同时包含未指定通用常数的 $\\lesssim$ 符号与未定量化的 very high probability 速率；(2) 随机正交模型要求奇异向量矩阵 $U, V$ 在 Stiefel 流形（$\\mathbb{R}^{n \\times k}$ 中秩为 $k$ 的部分等距矩阵集合）上服从均匀 Haar 概率测度，Mathlib v4.36.0 尚无 Stiefel 流形均匀测度及相关集中不等式的定义与引理。"
+    },
+    {
+     "label": "Corollary 4",
+     "why": "原文直接组合 Corollary 3 与 Lemma 1、Lemma 2，陈述当 $m \\lesssim n^{1.5} / (\\log n \\sqrt{\\max(k,\\log n)})$ 时 SDP 以高概率唯一精确恢复 $(A^\\star, B^\\star)$；其陈述同时包含未指定常数的 $\\lesssim$ 与未定量化的 with high probability，并直接依赖未形式化的随机稀疏模型（缺 $m$ 下界）及随机正交模型（Stiefel 流形 Haar 测度），在不人为补常数或弱化结论的前提下无法忠实形式化。"
+    }
+   ]
   }
  },
  "claims": {
