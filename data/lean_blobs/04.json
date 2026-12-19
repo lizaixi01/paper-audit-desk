@@ -47130,7 +47130,17 @@
   },
   "A6842.claim_2": {
    "original": "Let $q\\geq \\max\\{r+\\delta,m+1\\}$. Then the code $\\cC$ from Construction (cons_PMDS) is an $(n=m(r+\\delta-1),r,h,\\delta,q^h)$-MR code with the minimum Hamming distance $d=(\\lfloor\\frac{h}{r}\\rfloor+1)(\\delta-1)+h+1$.",
-   "plain": "编码范围：只编码本条的最小 Hamming 距离等式分量（MR 断言本体见原提交的 skipped）。码按 Construction 逐项定义：F 为 F_q、K 为 F_{q^h}、ι 为域嵌入，αs 为 F 中互异非零元（长度 r+δ-1），Γ 为 K 在 ι(F) 上的基（独立性与张成均按 ι(c) 写出），γ 为 K 的本原元（IsPrimitiveRoot γ (card K - 1)），σ(x)=x^(card F)，β_j=Σ_u Γ_u*(ι α_j)^(δ-1+u)，H 的上块为 m 个 P1 块（块内 (ι α_j)^s，s<δ-1），下块为 D 条目 σ^[s](β_j)*norm_s(γ^t)（s<h），码为 H 的右核，codeMinDist 为非零码字的最小 Hamming 重量。按复核意见修正：补上印刷版上下文 δ≥2 与 h<mr（定义中 h=mr-k，k 为维数且 k≥1，等价于 h<mr；Corollary 1 也明确写 δ≥2），删去原先过宽的范围（原反例取 h=mr 或 h>mr，不在此上下文内）。修正后的范围内，对 F_3、F_5、F_25 等小域穷举核码最小距离，均与公式 (⌊h/r⌋+1)(δ-1)+h+1 一致，未找到反例。"
+   "plain": "编码范围：只编码本条的最小 Hamming 距离等式分量（MR 断言本体见原提交的 skipped）。码按 Construction 逐项定义：F 为 F_q、K 为 F_{q^h}、ι 为域嵌入，αs 为 F 中互异非零元（长度 r+δ-1），Γ 为 K 在 ι(F) 上的基（独立性与张成均按 ι(c) 写出），γ 为 K 的本原元（IsPrimitiveRoot γ (card K - 1)），σ(x)=x^(card F)，β_j=Σ_u Γ_u*(ι α_j)^(δ-1+u)，H 的上块为 m 个 P1 块（块内 (ι α_j)^s，s<δ-1），下块为 D 条目 σ^[s](β_j)*norm_s(γ^t)（s<h），码为 H 的右核，codeMinDist 为非零码字的最小 Hamming 重量。按复核意见修正：补上印刷版上下文 δ≥2 与 h<mr（定义中 h=mr-k，k 为维数且 k≥1，等价于 h<mr；Corollary 1 也明确写 δ≥2），删去原先过宽的范围（原反例取 h=mr 或 h>mr，不在此上下文内）。修正后的范围内，对 F_3、F_5、F_25 等小域穷举核码最小距离，均与公式 (⌊h/r⌋+1)(δ-1)+h+1 一致，未找到反例。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6842,
+     "verdict": "problem",
+     "note": "The printed result says: \"Let q ≥ max{r+δ,m+1}. Then the code C from Construction A is an (n=m(r+δ−1),r,h,δ,q^h)-MR code with the minimum Hamming distance d=(⌊h/r⌋+1)(δ−1)+h+1.\" The Lean proposition verifies only the minimum-distance equality and omits the assertion that the code is maximally recoverable. It also restricts the statement with hypotheses not printed in Theorem 2, notably 2 ≤ δ and h < m r; the latter may be implicit in being an MR code with positive dimension, but it cannot replace the omitted MR assertion without changing the printed theorem. The matrix construction, quantifiers over valid α-sequences, bases Γ, primitive γ, and the distance formula themselves otherwise match the paper.",
+     "readback": "Lean asserts that for every pair of finite fields F and K with a ring homomorphism F → K, and for all natural numbers h, r, δ, m satisfying h > 0, r > 0, δ ≥ 2, m > 0 and h < m r, with |K| = |F|^h and |F| ≥ max{r + δ, m + 1}, and for every injective nonzero sequence α_1,...,α_{r+δ−1} in F, every F-basis Γ_1,...,Γ_h of K, and every primitive element γ of K, the kernel of the corresponding parity-check matrix H—formed from m diagonal Vandermonde blocks and h bottom rows σ^s(β_j)∏_{u<s}σ^u(γ^i), where β_j = Σ_u Γ_u α_j^(δ−1+u)—has minimum Hamming weight (⌊h/r⌋ + 1)(δ − 1) + h + 1.",
+     "at": "2026-12-19T07:53:44Z"
+    }
+   ]
   },
   "A6844.claim_3": {
    "original": "Solve the LMI $\\begin{bmatrix} AQ+QA^T- \\tau BB^T+\\gamma^2 D_1T D_1^T & Q \\\\ Q & -T\\end{bmatrix}<0$ to get a matrix $Q>0$, a scalar $\\tau>0$ and a diagonal matrix $T>0$. Then, the $N$ agents described by $\\dot{x}_i = Ax_i + D_1 f(x_i) + Bu_i$ (with $\\|f(x)-f(y)\\|\\le \\gamma\\|x-y\\|$, $\\gamma>0$) reach global consensus under the adaptive protocol $u_i = F \\sum_{j=1}^N c_{ij} a_{ij} (x_i - x_j)$, $\\dot{c}_{ij} = \\kappa_{ij} a_{ij} (x_i - x_j)^T \\Gamma (x_i - x_j)$ with $F=-B^TQ^{-1}$ and $\\Gamma=Q^{-1}BB^TQ^{-1}$ for any connected communication graph $\\mathcal{G}$. Furthermore, each coupling weight $c_{ij}$ converges to some finite steady-state value.",

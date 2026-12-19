@@ -48246,7 +48246,17 @@
   },
   "A6873.claim_1": {
    "original": "Given an initial value $x_0\\in \\mathbb{Z}_{3^n}$, the period of sequence $S(x_0; \\mu, 3^n)$ is $$L(x_0; \\mu, 3^n)=\\bar{\\mu}\\cdot 3^{n-v_{x_0}}$$ when $n\\ge v_{x_0}$; $L(x_0; \\mu, 3^n)\\leq \\bar{\\mu}$ otherwise, where $\\bar{\\mu}=\\mu\\bmod 3$, $$v_{x_0}=\\max\\{t \\mid F^{\\bar{\\mu}}(x_{i^*})\\equiv x_{i^*} \\pmod {3^t}\\},$$ and $$i^*=\\begin{cases}0& \\mbox{if } x_0\\bmod 3=0;\\\\ 1& \\mbox{if } x_0\\bmod 3=2;\\\\ 2& \\mbox{if } x_0\\bmod 3=1.\\end{cases}$$",
-   "plain": "环上逻辑斯蒂映射取 f(x)=μx(x+1) mod 3^n，序列 S 的周期取最终周期（最小正 L，使某时刻 m 之后 x_{k+m+L}=x_{k+m}），与原定义一致。i* 严格按印刷版：x0 mod 3 = 0 时为 0，= 2 时为 1，= 1 时为 2；x_{i*} 是环上轨道第 i* 个元素的规范整数代表元。v_{x0} 原文写成集合 {t | F^{μ̄}(x_{i*}) ≡ x_{i*} mod 3^t} 的 max；Lean 中写成 IsGreatest 该集合 v（即 v 属于集合且不小于集合中的任何 t）。若该集合无界（例如 x_{i*} 是 F^{μ̄} 的不动点），则不存在这样的 v，命题的前提不成立，不另加截断或修补。F^{μ̄} 表示整数多项式 F(x)=μx(x+1) 的迭代 μ̄ 次，不是把参数 μ 乘以 μ̄。原文未显式限制 n，但 Z_{3^n} 在 n=0 时是零环且文中未讨论，故按非平凡环惯例取 0<n。两个周期分支分别照印刷版保留 n≥v 的等式与 n<v 的不等式。"
+   "plain": "环上逻辑斯蒂映射取 f(x)=μx(x+1) mod 3^n，序列 S 的周期取最终周期（最小正 L，使某时刻 m 之后 x_{k+m+L}=x_{k+m}），与原定义一致。i* 严格按印刷版：x0 mod 3 = 0 时为 0，= 2 时为 1，= 1 时为 2；x_{i*} 是环上轨道第 i* 个元素的规范整数代表元。v_{x0} 原文写成集合 {t | F^{μ̄}(x_{i*}) ≡ x_{i*} mod 3^t} 的 max；Lean 中写成 IsGreatest 该集合 v（即 v 属于集合且不小于集合中的任何 t）。若该集合无界（例如 x_{i*} 是 F^{μ̄} 的不动点），则不存在这样的 v，命题的前提不成立，不另加截断或修补。F^{μ̄} 表示整数多项式 F(x)=μx(x+1) 的迭代 μ̄ 次，不是把参数 μ 乘以 μ̄。原文未显式限制 n，但 Z_{3^n} 在 n=0 时是零环且文中未讨论，故按非平凡环惯例取 0<n。两个周期分支分别照印刷版保留 n≥v 的等式与 n<v 的不等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6873,
+     "verdict": "ok",
+     "note": "The paper states: “the period ... is L(x₀;μ,3^n)=bar μ·3^(n−v_{x₀}) when n≥v_{x₀}; L(x₀;μ,3^n)≤bar μ otherwise,” with v defined by F^{bar μ}(x_{i*})≡x_{i*} mod 3^t and i*=0,1,2 for x₀ mod 3 equal to 0,2,1. The Lean mirrors this index choice, the iterated-polynomial congruence, the strict split n≥v versus n<v, and the exact bounds. Its greatest-element hypothesis guards cases where the printed maximum is undefined, such as the degenerate t-unbounded cases.",
+     "readback": "The Lean claim says that for every positive n, every natural μ, and every x₀ in Z/3^n, define i as 0, 1, or 2 according as x₀ mod 3 is 0, 2, or 1, let x be the canonical integer representative of the i-th orbit iterate, and let v be the greatest t such that the integer polynomial μX(X+1), iterated μ mod 3 times, sends x back congruent to x modulo 3^t. Then, whenever n ≥ v, the minimum eventual period of the orbit of x₀ is (μ mod 3)·3^(n−v), while whenever n < v it is at most μ mod 3.",
+     "at": "2026-12-19T07:53:44Z"
+    }
+   ]
   },
   "A6872.claim_2": {
    "original": "Let $c_1, c_2, \\ldots, c_n : S \\rightarrow \\mathbb{R}$ be a sequence of convex, differentiable functions. Let $x_1, x_2, \\ldots, x_n \\in S$ be defined by $x_1 = 0$ and $x_{t+1} = \\mathcal{P}_S(x_t - \\eta g_t)$, where $\\eta > 0$ and $g_1, \\dots, g_n$ are vector-valued random variables with $\\mathbb{E}[g_t \\mid x_t] = \\nabla c_t(x_t)$ and $\\|g_t\\| \\leq G$, for some $G > 0$. Then, for $\\eta = \\frac{R}{G\\sqrt{n}}$, $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq R G \\sqrt{n}$.",
