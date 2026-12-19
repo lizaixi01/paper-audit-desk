@@ -45023,7 +45023,17 @@
   },
   "A6676.claim_1": {
    "original": "Fix $D=D_{\\C A}$ and the values of $|\\C A_x|$ for $x \\in D$. Subject to these restrictions, the expected number of families $\\C A \\subset \\nr$ of maximum degree at most $(1-\\eps/2)\\NN/(r+1)$ which induce independent sets in $K_p(n,r)$ is at most $(r/n)^{(3/10+o(1))\\NN}$.（前一句语境：Let $\\C A \\subset \\nr$ be such that $|\\C A| = \\NN$ and $d(\\C A) < (1-\\eps/2)\\NN/(r+1)$。Lemma 3.1 照印刷版）",
-   "plain": "编码：ε∈(0,1/2) 固定，p=(1+ε)·pcFun n r（§3 上界证明所设）；bigN 为 N=C(n-1,r-1)，starDeg A x 为 |A_x|，DA 为 α_x=|A_x|/N≥(log n)^{-2} 的 x 集（阈值用 Real.rpow (log n) (-2)）。expectedIndepCount 按保留边子集 S 加权 p^|S|(1-p)^(|E|-|S|)，再乘在 S 中独立、基数恰为 N、最大度≤(1-ε/2)N/(r+1)、其 D_A 等于给定 D 且 D 上星度等于给定剖面的族个数。引理量化为：对每个满足 |A|=N 且 d(A) 严格小于 (1-ε/2)N/(r+1) 的参照族 A，固定其 D_A 与星度，期望数受右端控制；外层严格 < 照引理前一句，内部族类 ≤ 照引理正文的 at most。o(1) 读成对每个 δ>0 最终不超过 (r/n)^{3/10-δ} 次幂。"
+   "plain": "编码：ε∈(0,1/2) 固定，p=(1+ε)·pcFun n r（§3 上界证明所设）；bigN 为 N=C(n-1,r-1)，starDeg A x 为 |A_x|，DA 为 α_x=|A_x|/N≥(log n)^{-2} 的 x 集（阈值用 Real.rpow (log n) (-2)）。expectedIndepCount 按保留边子集 S 加权 p^|S|(1-p)^(|E|-|S|)，再乘在 S 中独立、基数恰为 N、最大度≤(1-ε/2)N/(r+1)、其 D_A 等于给定 D 且 D 上星度等于给定剖面的族个数。引理量化为：对每个满足 |A|=N 且 d(A) 严格小于 (1-ε/2)N/(r+1) 的参照族 A，固定其 D_A 与星度，期望数受右端控制；外层严格 < 照引理前一句，内部族类 ≤ 照引理正文的 at most。o(1) 读成对每个 δ>0 最终不超过 (r/n)^{3/10-δ} 次幂。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6676,
+     "verdict": "problem",
+     "note": "The paper's proof text refers to E[X_i] summed over i > (r+ε/2)N/(r+1) and says that, for each such i, X_i vanishes with high probability. The Lean claim instead fixes both A and the counted families to cardinality bigN (that is, i = N), so it does not cover all family sizes appearing in the printed argument. The text also states that the degree values on D satisfy ∑_{x∈D}|A_x| ≤ 11N/10, a condition absent from the Lean quantifier over arbitrary A, and the Lean counted-family filter uses ≤ for the maximum-degree bound where the printed condition uses the strict bound d(A) < (1−ε/2)N/(r+1).",
+     "readback": "For every ε with 0 < ε < 1/2 and every sequence r_n that is eventually between 2 and log n, and for every δ > 0, eventually as n → ∞ the following holds: for every r_n-uniform family A on [n] of size N_n = C(n−1, r_n−1) whose every element-degree is strictly below (1−ε/2)N_n/(r_n+1), putting D_A = {x : deg_A(x)/N_n ≥ (log n)^(-2)} and d_x = deg_A(x), the expected number of N_n-element families A′ which are independent in a random subgraph retaining each Kneser edge with probability p = (1+ε)p_c(n,r_n), have all degrees at most (1−ε/2)N_n/(r_n+1), satisfy D_{A′} = D_A, and have deg_{A′}(x) = d_x for every x ∈ D_A, is at most (r_n/n)^((3/10−δ)N_n).",
+     "at": "2026-12-19T03:58:16Z"
+    }
+   ]
   },
   "A6726.claim_13": {
    "original": "For every $n\\ge 1$, write $n=n_1+\\cdots+n_s$ a sum of non-negative integers and let $P_{n_1, \\ldots, n_s}\\subseteq P^G_n$ be the space of multilinear graded polynomials in which the first $n_1$ variables have homogeneous degree $g_1,$ the next $n_2$ variables have homogeneous degree $g_2$ and so on. … $c_{n_1,\\ldots, n_s}(A)=\\dim P_{n_1, \\ldots, n_s}(A)$ … $\\binom{n}{n_1, \\ldots, n_s}=\\frac{n!}{n_1!\\cdots n_s!}$ denotes the multinomial coefficient. (Section 3 standing setting: $F$ algebraically closed of characteristic zero, $G$ finite.)",

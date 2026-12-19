@@ -47885,6 +47885,30 @@
   "A6675.claim_2": {
    "original": "Let $\\mathbf{X}_\\tau^\\star$ be the solution to (3.4) and $\\mathbf{X}_\\infty$ be the minimum Frobenius-norm solution to (1.5) defined as $\\mathbf{X}_\\infty := \\arg\\min_{\\mathbf{X}} \\{\\|\\mathbf{X}\\|_F^2 : \\mathbf{X} \\text{ is a solution of (1.5)}\\}$. Assume that the $f_i(\\mathbf{X})$'s, $1 \\le i \\le m$, are convex and lower semi-continuous. Then $\\lim_{\\tau \\to \\infty} \\|\\mathbf{X}_\\tau^\\star - \\mathbf{X}_\\infty\\|_F = 0$.",
    "plain": "设 $f_1, \\dots, f_m$ 为凸且下半连续泛函，对每个 $\\tau > 0$，$X_\\tau^\\star$ 在可行集 $\\{X : \\forall i, f_i(X) \\le 0\\}$ 上极小化 $f_\\tau(X) = \\tau\\|X\\|_* + \\frac{1}{2}\\|X\\|_F^2$，且 $X_\\infty$ 是在所有可行核范数极小解中 Frobenius 范数最小者，则当 $\\tau \\to \\infty$ 时 $\\|X_\\tau^\\star - X_\\infty\\|_F \\to 0$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6675,
+     "verdict": "ok",
+     "note": "The theorem says: “Let X_τ* be the solution to (3.2) and X_∞ be the minimum Frobenius-norm solution ... Assume that the f_i(X)'s are convex and lower semi-continuous. Then lim_{τ→∞}‖X_τ*−X_∞‖_F = 0.” Lean correctly encodes X_∞ as first minimizing the nuclear norm and then choosing the least Frobenius norm among those minimizers.",
+     "readback": "For any dimensions and convex lower semicontinuous constraint functions f_i, if for every τ > 0 the matrix X_τ* is feasible for all f_i ≤ 0 and minimizes τ‖X‖_* + (1/2)‖X‖_F² over that feasible set, while X_∞ is feasible for all constraints and minimizes the nuclear norm and then the squared Frobenius norm among all nuclear-norm minimizers, then ‖X_τ* − X_∞‖_F tends to zero as τ tends to +∞.",
+     "at": "2026-12-19T03:58:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-19T03:58:16Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
