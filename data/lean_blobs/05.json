@@ -18539,7 +18539,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -29355,7 +29355,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 524 strong: error code: 524"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -43767,7 +43767,17 @@
   },
   "A6602.claim_5": {
    "original": "There is a fixed $C>0$ so that for any $K>1+\\eps$, $m$ and $\\ga$, $\\Pr(B(m,\\ga)\\geq Km\\ga)<\\min\\{(e/K)^{Km\\ga},\\exp[-C\\eps^2Km\\ga]\\}$.",
-   "plain": "照印刷版：存在固定的 C>0（C 与 ε、K、m、α 无关），使得对任意 K>1+ε、m 与 α，都有 Pr(B(m,α) ≥ Kmα) < min{(e/K)^{Kmα}, exp(-C ε² Kmα)}，其中 B(m,α) 是参数为 (m,α) 的二项随机变量（Lean 里用显式二项和 binProb 定义）。ε 是全文固定的正参数（文中说 δ 乃至 ε 是 fixed but small，故带 0<ε 与 ε≤1 的前提，不把 ε 存在量化）；按二项分布的参数范围带 0<α≤1、1≤m：m=0 或 α=0 时两边都等于 1，印刷版的严格不等式本身不成立，属退化情形，故排除；α=1 保留（此时 Kmα>m，尾部概率为 0，不等式成立）。"
+   "plain": "照印刷版：存在固定的 C>0（C 与 ε、K、m、α 无关），使得对任意 K>1+ε、m 与 α，都有 Pr(B(m,α) ≥ Kmα) < min{(e/K)^{Kmα}, exp(-C ε² Kmα)}，其中 B(m,α) 是参数为 (m,α) 的二项随机变量（Lean 里用显式二项和 binProb 定义）。ε 是全文固定的正参数（文中说 δ 乃至 ε 是 fixed but small，故带 0<ε 与 ε≤1 的前提，不把 ε 存在量化）；按二项分布的参数范围带 0<α≤1、1≤m：m=0 或 α=0 时两边都等于 1，印刷版的严格不等式本身不成立，属退化情形，故排除；α=1 保留（此时 Kmα>m，尾部概率为 0，不等式成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6602,
+     "verdict": "problem",
+     "note": "The paper says: “There is a fixed C>0 so that for any K>1+eps, m and ga, ...” In the paper, ε is already a fixed small parameter from the surrounding set-up, so C need only be fixed for that ε. The Lean statement instead puts ∃C before a universal quantifier over every 0 < ε ≤ 1, demanding a single constant uniform in ε and thereby changing the quantifier order and dependence. The additional restrictions α > 0 and m ≥ 1 are otherwise appropriate because the strict claimed inequality fails for α = 0 or m = 0.",
+     "readback": "There is a positive real constant C such that, for every ε with 0 < ε ≤ 1, every real K > 1 + ε, every integer m ≥ 1, and every real 0 < α ≤ 1, the probability that a Bin(m, α) random variable is at least K m α is strictly less than the minimum of (e/K)^(K m α) and exp(-C ε^2 K m α).",
+     "at": "2026-12-19T03:43:27Z"
+    }
+   ]
   },
   "A6660.claim_1": {
    "original": "Fix $D=D_{\\C A}$ and the values of $|\\C A_x|$ for $x \\in D$. Subject to these restrictions, the expected number of families $\\C A \\subset \\nr$ of maximum degree at most $(1-\\eps/2)\\NN/(r+1)$ which induce independent sets in $K_p(n,r)$ is at most $(r/n)^{(3/10+o(1))\\NN}$.（前一句语境：Let $\\C A \\subset \\nr$ be such that $|\\C A| = \\NN$ and $d(\\C A) < (1-\\eps/2)\\NN/(r+1)$。Lemma 3.1 照印刷版）",
