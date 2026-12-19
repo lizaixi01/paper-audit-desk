@@ -44825,7 +44825,17 @@
   },
   "A7286.claim_1": {
    "original": "Let V be a finite set of mutually independent variables in a probability space, and let A be a finite family of events determined by these variables. If there are real numbers 0 < μ_A < ∞ (A ∈ A) such that P(A) ≤ μ_A / (Σ_{I ⊂ Γ̄(A), I indep.} Π_{B ∈ I} μ_B), then there exists an assignment to the variables V which corresponds to no occurrence of any event from A. Moreover, the Moser-Tardos algorithm resamples an event A at most an expected μ_A times before finding the evaluation, thus the total number of resampling steps is Σ_{A ∈ A} μ_A in expectation.",
-   "plain": "MTSetup 编码 Moser-Tardos 框架：变量指标 P 有限，每个变量的取值空间 X p 带概率测度 ν p，样本空间是乘积空间、概率是乘积测度（这正是「相互独立的变量」）；事件指标 E 有限，event A 可测，vbl A 是 A 依赖的变量集，depends 说明 A 是否发生只由 vbl A 上的取值决定。依赖图取 Moser-Tardos 的「共享变量即相邻」图；Γ̄(A) 是闭邻域（含 A 自身），独立集按两两不相邻，独立集和里空集与 {A} 都计入，故分母 ≥ 1。结论三分：(1) 存在赋值 ω 避开所有事件；(2) 对每个 A，Moser-Tardos 算法重采样 A 的期望次数 ≤ μ_A；(3) 总重采样次数的期望 ≤ Σ μ_A。算法按论文描述：从随机评估开始，每步任选一个被违反的事件并重采样它的变量；Lean 里用 Classical.choose 固定一种选法（论文说任选即可，界对每种选法都成立），初始与每次重采样都用独立同分布的乘积测度评估。期望用 ℝ≥0∞ 积分表示。"
+   "plain": "MTSetup 编码 Moser-Tardos 框架：变量指标 P 有限，每个变量的取值空间 X p 带概率测度 ν p，样本空间是乘积空间、概率是乘积测度（这正是「相互独立的变量」）；事件指标 E 有限，event A 可测，vbl A 是 A 依赖的变量集，depends 说明 A 是否发生只由 vbl A 上的取值决定。依赖图取 Moser-Tardos 的「共享变量即相邻」图；Γ̄(A) 是闭邻域（含 A 自身），独立集按两两不相邻，独立集和里空集与 {A} 都计入，故分母 ≥ 1。结论三分：(1) 存在赋值 ω 避开所有事件；(2) 对每个 A，Moser-Tardos 算法重采样 A 的期望次数 ≤ μ_A；(3) 总重采样次数的期望 ≤ Σ μ_A。算法按论文描述：从随机评估开始，每步任选一个被违反的事件并重采样它的变量；Lean 里用 Classical.choose 固定一种选法（论文说任选即可，界对每种选法都成立），初始与每次重采样都用独立同分布的乘积测度评估。期望用 ℝ≥0∞ 积分表示。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7286,
+     "verdict": "ok",
+     "note": "The paper says: “If ... then there exists an assignment to the variables V which corresponds to no occurrence of any event ... Moreover, the Moser-Tardos algorithm resamples an event A at most an expected μ_A times ... thus the total ... is ∑ μ_A in expectation.” The Lean statement preserves the probability bound with the same closed-neighborhood independent-set sum, the existence conclusion, the per-event expected bound, and the total expected bound. Positive μ_A makes the independent-set denominator nonzero, and all bounds are non-strict as needed.",
+     "readback": "For every finite Moser–Tardos setup—finitely many independent coordinate variables with probability measures, finitely many measurable events each depending on a listed finite set of coordinates, and positive real parameters μ_A—if every event A has probability at most μ_A divided by the sum, over all independent subsets I of the closed overlap-neighborhood of A, of ∏_{B∈I} μ_B, then under the algorithm that initially samples all coordinates and repeatedly picks a violated event and redraws its coordinates: there is an outcome avoiding all events, the expected number of times each A is resampled is at most μ_A, and the expected total number of resamplings is at most ∑_A μ_A.",
+     "at": "2026-12-19T14:40:26Z"
+    }
+   ]
   },
   "A7289.claim_2": {
    "original": "Let $n\\ge 10$. Then $ex(n,P_5\\cup P_5)=\\max\\{[n,10,5],3n-5\\}$. Moreover, the extremal graphs are $K_9\\cup Ex(n,P_5)$ and $K_3+(K_2\\cup\\overline{K}_{n-5})$.",
