@@ -46194,11 +46194,31 @@
   },
   "A7281.claim_3": {
    "original": "Let P_1 and P_2 be bipartite, cospectral with respect to the adjacency matrix, (k,l)-biregular graphs on the vertex set B ∪ C such that all vertices in B have degree k and all vertices in C have degree l and edges go between B and C. Further, the dimension of the eigenspace associated with λ = 0 for the adjacency matrix intersected with the subspace of vectors which are nonzero only on B is the same for both P_1 and P_2. Let G_1 be a graph on the vertices A ∪ A' ∪ B ∪ C where G_1[A ∪ A'] is an arbitrary graph; G_1[B] and G_1[C] have no edges; there are no edges going between A and B, between A and C, or between A' and C; G_1[A' ∪ B] is a complete bipartite graph; and G_1[B ∪ C] = P_1. The graph G_2 is defined similarly except that G_2[B ∪ C] = P_2. Then G_1 and G_2 are cospectral with respect to the matrix A + tD for t arbitrary. Similarly, the graphs H_1 and H_2 are also cospectral with respect to A + tD for t arbitrary, where H_1 only differs from G_1 in that H_1[B] is the complete graph and similarly H_2 only differs from G_2 in that H_2[B] is the complete graph.",
-   "plain": "照原文。读法：A + tD 的 cospectral 用特征多项式相等表示，t 任意即对所有实数 t；维数用 (B ∪ C) 行、B 列子矩阵的核维数表达（card B - rank）；H 为在 B 上加完全图；其余约定同 Theorem 1。"
+   "plain": "照原文。读法：A + tD 的 cospectral 用特征多项式相等表示，t 任意即对所有实数 t；维数用 (B ∪ C) 行、B 列子矩阵的核维数表达（card B - rank）；H 为在 B 上加完全图；其余约定同 Theorem 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7281,
+     "verdict": "problem",
+     "note": "The paper again requires \"$G_1[A'\\cup B]$ is a complete bipartite graph\", which under the paper's induced-subgraph notation forces A' to contain no internal edges. The Lean configuration only enforces completeness of the A'–B cross edges and G[B] being edgeless, omitting independence of A'; hence the Lean statement admits graphs not covered by the printed hypothesis.",
+     "readback": "For finite simple graphs with the same A, A', B and C decomposition, if G1 and G2 have the specified attachments with induced pieces P1 and P2, agree on A∪A', P1 and P2 are (k,l)-biregular between B and C and adjacency-cospectral, and the adjacency eigenvalue-0 eigenspaces supported on B have equal dimension, then G1 and G2 are cospectral for A+tD for every real t, and adding a clique on B to each graph also preserves cospectrality for every real t.",
+     "at": "2026-12-19T17:54:05Z"
+    }
+   ]
   },
   "A7281.claim_5": {
    "original": "For n large, there exists a family of 2^{floor(n/7)} non-isomorphic, mutually cospectral graphs with respect to the normalized Laplacian.",
-   "plain": "照原文。读法：n 大指存在 N 使所有 n ≥ N；家族用 Fin (2^(n/7)) 索引、图在 Fin (7*(n/7)) 上（7*floor(n/7) ≤ n）；非同构指不存在 SimpleGraph.Iso；互相 cospectral 指两两归一化 Laplacian 特征多项式相等。"
+   "plain": "照原文。读法：n 大指存在 N 使所有 n ≥ N；家族用 Fin (2^(n/7)) 索引、图在 Fin (7*(n/7)) 上（7*floor(n/7) ≤ n）；非同构指不存在 SimpleGraph.Iso；互相 cospectral 指两两归一化 Laplacian 特征多项式相等。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7281,
+     "verdict": "ok",
+     "note": "The printed theorem says: \"For $n$ large, there exists a family of $2^{\\lfloor n/7\\rfloor}$ non-isomorphic, mutually cospectral graphs with respect to the normalized Laplacian.\" The Lean uses exact family cardinality and pairwise non-isomorphism and natural-number division for the floor; fixing the common vertex set to size 7⌊n/7⌋ is consistent with the block construction used by the paper.",
+     "readback": "There is a threshold N such that for every integer n≥N there is a family of exactly 2^(⌊n/7⌋) pairwise non-isomorphic, mutually normalized-Laplacian-cospectral graphs, all on a vertex set of cardinality 7⌊n/7⌋.",
+     "at": "2026-12-19T17:54:05Z"
+    }
+   ]
   },
   "A7285.claim_7": {
    "original": "For every 2-edge-coloring of K_N with N=2^{84Δ+2}Δ^{32Δ}n, at least one of the color classes contains a copy of every graph on n vertices with maximum degree Δ ≥ 2.",
