@@ -46015,6 +46015,30 @@
   "A6871.claim_2": {
    "original": "Suppose Assumptions 1, 2 and 3 are satisfied. If the MPC problem (3) is feasible at initial time $t=0$, then (i) it is feasible at any $t\\in\\mathbb{N}$, (ii) the closed loop satisfies the constraints, i.e., $u_t\\in\\mathbb{U}$ and $y_t\\in\\mathbb{Y}$ for all $t\\in\\mathbb{N}$, (iii) the equilibrium $x^s=0$ is exponentially stable for the resulting closed loop.",
    "plain": "在名义无噪数据驱动 MPC（含终端等式约束与闭约束集 $\\mathbb{U}, \\mathbb{Y}$，$0 \\in \\operatorname{int}(\\mathbb{U} \\times \\mathbb{Y})$，$Q, R \\succ 0$）中，设最优值函数满足二次上界假设（Assumption 1）、数据输入 $u^d$ 为 $L+2n$ 阶持续激励（Assumption 2）且预测时域满足 $L \\ge n$（Assumption 3）。若问题 (3) 在初始时刻 $t=0$ 可行，则 (i) 对所有 $t \\in \\mathbb{N}$ 递归可行，(ii) 闭环轨迹满足所有输入输出约束 $u_t \\in \\mathbb{U}, y_t \\in \\mathbb{Y}$，(iii) 平衡点 $x^s = 0$ 对闭环系统是指数稳定的。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6871,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 2）：∀ {n m p N L : ℕ} (G : LTISystem n m p) (ud : Fin N → Fin m → ℝ) (yd : Fin N → Fin p → ℝ) (U : Set (Fin m → ℝ)) (Y : Set (Fin p → ℝ)) (R : Matrix (Fin m) (Fin m) ℝ) (Q : Matrix (Fin p) (Fin p) ℝ) (cu : ℝ), ∀ (hn : 0 < n), IsMinimal G → IsTrajectory G ud yd → IsClosed U → IsClosed Y → (0 : Fin m → ℝ) ∈ interior U → (0 : Fin p → ℝ) ∈ interior Y → R.PosDef → Q.PosDef → 0 < cu → (∀ (u0 : Fin n → Fin m → ℝ) (y0 : Fin n → Fin p → ℝ) (x0 : Fin (n + 1) → Fin n → ℝ), IsStateTrajectory G u0 y0 x0 → IsNomMPCFeasible L ud yd U …",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6871,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6871",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -46052,7 +46076,17 @@
   },
   "A7035.claim_3": {
    "original": "Let $G$ be a graph with $n$ vertices, and let $D$ be the maximum degree of an edge of $G$. Then $\\pd(S/I(G))\\leq n(1-\\frac {1}{D})$.",
-   "plain": "设 G 是 n 个顶点的图，D 是 G 中一条边的最大度数，边 (x,y) 的度数定义为 deg x + deg y − |公共邻点|。则 pd(S/I(G)) ≤ n(1 − 1/D)。为避免 ℕ∞ 到实数的默认值转换，按 D ≥ 1 把不等式等价写成整数形式 D·pd ≤ n·(D−1)；无边的图 D = 0、pd = 0，两式都成立。"
+   "plain": "设 G 是 n 个顶点的图，D 是 G 中一条边的最大度数，边 (x,y) 的度数定义为 deg x + deg y − |公共邻点|。则 pd(S/I(G)) ≤ n(1 − 1/D)。为避免 ℕ∞ 到实数的默认值转换，按 D ≥ 1 把不等式等价写成整数形式 D·pd ≤ n·(D−1)；无边的图 D = 0、pd = 0，两式都成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7035,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 5.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 5.3）：∀ (V : Type) [Fintype V] [DecidableEq V] (K : Type) [Field K] (G : SimpleGraph V) [DecidableRel G.Adj], (maxEdgeDegree G : ℕ∞) * (pdOfGraph (K := K) G).unbotD ⊤ ≤ (Fintype.card V : ℕ∞) * ((maxEdgeDegree G - 1 : ℕ) : ℕ∞)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7081.claim_4": {
    "original": "Cospectral regular graphs have the same coronal.",
@@ -46084,7 +46118,17 @@
   },
   "A7085.claim_1": {
    "original": "For every $\\vare > 0$ and $k \\ge 3$, $Prob\\big(\\lambda(X) \\le 2 \\sqrt{k-1} + \\vare\\big) = 1 - o_k(1)$ when $X$ is a random $(n,k)$-graph, i.e., almost every such $X$ is almost Ramanujan.",
-   "plain": "设 X 是在 n 个顶点上的随机 (n,k)-图，即均匀随机的简单 k-正则无向图（本文件用对称的 0/1 邻接矩阵、对角线为 0 来计数），λ(X) 是排除 |λ|=k 后的最大绝对值特征值。结论：对每个 ε>0 和 k≥3，概率 P(λ(X) ≤ 2√(k−1)+ε) 随 n→∞ 趋于 1；本文件把 1−o_k(1) 展开成：对每个 δ>0 存在 N，使所有 n≥N（且 nk 为偶数，否则 k-正则图不存在；此时概率定义为 0）都有 1−δ ≤ P(...)。"
+   "plain": "设 X 是在 n 个顶点上的随机 (n,k)-图，即均匀随机的简单 k-正则无向图（本文件用对称的 0/1 邻接矩阵、对角线为 0 来计数），λ(X) 是排除 |λ|=k 后的最大绝对值特征值。结论：对每个 ε>0 和 k≥3，概率 P(λ(X) ≤ 2√(k−1)+ε) 随 n→∞ 趋于 1；本文件把 1−o_k(1) 展开成：对每个 δ>0 存在 N，使所有 n≥N（且 nk 为偶数，否则 k-正则图不存在；此时概率定义为 0）都有 1−δ ≤ P(...)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7085,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 2.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 2.1）：∀ (eps : ℝ) (k : ℕ), 0 < eps → 3 ≤ k → ∀ delta : ℝ, 0 < delta → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even (n * k) → 1 - delta ≤ egProb n k (fun A => egLambda (egGraphOf A) k ≤ 2 * Real.sqrt ((k : ℝ) - 1) + eps)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7116.claim_5": {
    "original": "If the groups $\\,G_1$ and $\\,G_2$ are Jordan, then $G_1\\times G_2$ is Jordan.",

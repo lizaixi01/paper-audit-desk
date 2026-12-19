@@ -49027,7 +49027,17 @@
   },
   "A7085.claim_3": {
    "original": "For a fixed $n$, and a fixed finite symmetric set of generators $\\Sigma$ of $SL_n(\\mathbb{Z})$ the family of Cayley graphs $Cay(SL_n(\\mathbb{Z}/p\\mathbb{Z}), \\Sigma)$ are all $k$-regular $\\vare$-expanders for $k = |\\Sigma|$ and some $\\vare = \\vare(n, \\Sigma) > 0$.",
-   "plain": "对固定的 n 和 SL_n(ℤ) 的有限对称生成集 Σ，存在 ε>0（只依赖 n 和 Σ），使得对所有素数 p，Cayley 图 Cay(SL_n(ℤ/pℤ), Σ 在模 p 下的像) 都是 ε-expander。本文件用 ZMod p 表示 ℤ/pℤ，Σ 的像由 SpecialLinearGroup.map (Int.castRingHom (ZMod p)) 得到。原文还说这些图是 k=|Σ| 正则；小素数下像的基数可能小于 |Σ|，故本命题只陈述 expander 部分（正则性由像的基数决定）。"
+   "plain": "对固定的 n 和 SL_n(ℤ) 的有限对称生成集 Σ，存在 ε>0（只依赖 n 和 Σ），使得对所有素数 p，Cayley 图 Cay(SL_n(ℤ/pℤ), Σ 在模 p 下的像) 都是 ε-expander。本文件用 ZMod p 表示 ℤ/pℤ，Σ 的像由 SpecialLinearGroup.map (Int.castRingHom (ZMod p)) 得到。原文还说这些图是 k=|Σ| 正则；小素数下像的基数可能小于 |Σ|，故本命题只陈述 expander 部分（正则性由像的基数决定）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7085,
+     "verdict": "ok",
+     "note": "对照印刷版 Corollary 2.4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Corollary 2.4）：∀ (n : ℕ) (Sigma : Finset (Matrix.SpecialLinearGroup (Fin n) ℤ)) (hSigma : ∀ s ∈ Sigma, s⁻¹ ∈ Sigma), Subgroup.closure (Sigma : Set (Matrix.SpecialLinearGroup (Fin n) ℤ)) = ⊤ → ∃ eps : ℝ, 0 < eps ∧ ∀ (p : ℕ) [Fact p.Prime], @egExpander (Matrix.SpecialLinearGroup (Fin n) (ZMod p)) (inferInstance) (inferInstance) (egCayley (egSLImage (p := p) Sigma) (egSLImage_symm Sigma hSigma)) eps",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7118.claim_1": {
    "original": "Let G be a triangle-free graph of order at least 3 with m edges. Then λ₁²+λ₂²≤m, where equality holds if and only if G is a blow-up of some member of 𝒢, in which 𝒢={P₂∪K₁,2P₂∪K₁,P₄∪K₁,P₅∪K₁}.",
@@ -49090,7 +49100,17 @@
   },
   "A7194.claim_17": {
    "original": "If X is a countably based quasi-metric space and Y⊆X is quasi-Polish, then Y∈Π⁰_2(X).",
-   "plain": "(X,d) 是准度量空间（拓扑为 τ_d）且有可数基，Y⊆X 作为子空间是拟 Polish，则 Y∈Π⁰_2(X)。"
+   "plain": "(X,d) 是准度量空间（拓扑为 τ_d）且有可数基，Y⊆X 作为子空间是拟 Polish，则 Y∈Π⁰_2(X)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4.7：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4.7）：∀ (X : Type u) [TopologicalSpace X] (d : QuasiMetric X), d.toTopologicalSpace = ‹TopologicalSpace X› → SecondCountableTopology X → ∀ Y : Set X, @IsQuasiPolish Y inferInstance → Pi0 (2 : Ordinal) Y",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A4346s18.claim_1": {
    "original": "The opening sentence of section 6 in arXiv:1708.01434v1 and the displayed definition of I_i^+ in section 2.1. Preserve the printed direction of a positive influence (the lower vertex has value -1, the upper vertex value 1), the simply-rooted family of negative values, and I^+(f) ≤ 1. The printed prose following the influence display reverses the signs, so take the displayed formula literally."

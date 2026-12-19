@@ -45551,7 +45551,17 @@
   },
   "A7056.claim_12": {
    "original": "Let H_{m1,m2,...,mk}x be a generalized polylogarithm with m_i∈R\\(0,1] for 1≤i≤k. Then H..., H.../(c+x) and (H...-H...1)/(c-x) are analytic for |c|≥1 and x∈(0,1].",
-   "plain": "解析性写成 AnalyticOn ℝ（实解析）于区间 (0,1]。m_i∈R\\(0,1] 写成 m_i∉Ioo(0,1)。照印刷版取 |c|≥1：注意 c=1 时第三式在 x=1 处为 0/0，Lean 总函数取 0，印刷版此处应指解析延拓。"
+   "plain": "解析性写成 AnalyticOn ℝ（实解析）于区间 (0,1]。m_i∈R\\(0,1] 写成 m_i∉Ioo(0,1)。照印刷版取 |c|≥1：注意 c=1 时第三式在 x=1 处为 0/0，Lean 总函数取 0，印刷版此处应指解析延拓。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7056,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 11.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 11.1）：∀ (m : List ℝ) (c : ℝ), (∀ a ∈ m, a ∉ Set.Ioo 0 1) → 1 ≤ |c| → AnalyticOn ℝ (fun x => H m x) (Set.Ioc 0 1) ∧ AnalyticOn ℝ (fun x => H m x / (c + x)) (Set.Ioc 0 1) ∧ AnalyticOn ℝ (fun x => (H m x - H m 1) / (c - x)) (Set.Ioc 0 1)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7081.claim_6": {
    "original": "Let $H$ be the complete $k$-partite graph $K_{n_1,n_2,\\ldots,n_k}$. Then $\\chi_H(\\lambda)=\\left(\\frac{\\prod_{j=1}^k(n_j+\\lambda)}{\\sum_{j=1}^kn_j\\prod_{i\\neq j}(n_i+\\lambda)}-1\\right)^{-1}=\\frac{\\sum_{j=1}^kjC_j\\lambda^{k-j}}{\\lambda^k-\\sum_{j=2}^k(j-1)C_j\\lambda^{k-j}}$ where $C_j$ is the sum of the $\\binom{k}{j}$ products of the form $n_{i_1}n_{i_2}\\cdots n_{i_j}$ with distinct indices.",
@@ -45597,11 +45607,31 @@
   },
   "A7194.claim_3": {
    "original": "If X is a subspace of Y, then Σ⁰_α(X)={A∩X | A∈Σ⁰_α(Y)} and Π⁰_α(X)={A∩X | A∈Π⁰_α(Y)}.",
-   "plain": "X 是 Y 的子空间（Lean 里 X : Set Y，取子类型拓扑），任意序数 α：A∈Σ⁰_α(X) 当且仅当存在 B∈Σ⁰_α(Y) 使 A = B∩X（写成 Subtype.val ⁻¹' B）；Π⁰ 同理。原文没有写 α 的范围，照印刷版不额外加限制。"
+   "plain": "X 是 Y 的子空间（Lean 里 X : Set Y，取子类型拓扑），任意序数 α：A∈Σ⁰_α(X) 当且仅当存在 B∈Σ⁰_α(Y) 使 A = B∩X（写成 Subtype.val ⁻¹' B）；Π⁰ 同理。原文没有写 α 的范围，照印刷版不额外加限制。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 2.4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 2.4）：∀ (Y : Type u) [TopologicalSpace Y] (X : Set Y) (α : Ordinal.{0}), (∀ A : Set X, Sigma0 α A ↔ ∃ B : Set Y, Sigma0 α B ∧ A = ((Subtype.val : X → Y) ⁻¹' B)) ∧ (∀ A : Set X, Pi0 α A ↔ ∃ B : Set Y, Pi0 α B ∧ A = ((Subtype.val : X → Y) ⁻¹' B))",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7194.claim_6": {
    "original": "If X is a metrizable space then every A∈Σ⁰_2(X) is F_σ.",
-   "plain": "X 可度量化（Mathlib 的 TopologicalSpace.MetrizableSpace），A∈Σ⁰_2 推出 A 是可数多个闭集之并（F_σ，自己按定义写出）。"
+   "plain": "X 可度量化（Mathlib 的 TopologicalSpace.MetrizableSpace），A∈Σ⁰_2 推出 A 是可数多个闭集之并（F_σ，自己按定义写出）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 2.7：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 2.7）：∀ (X : Type u) [TopologicalSpace X], TopologicalSpace.MetrizableSpace X → ∀ A : Set X, Sigma0 (2 : Ordinal) A → IsFsigma A",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7194.claim_10": {
    "original": "Let (X,d) be a quasi-metric space. Every basic open ball B_{d̂}(x,ε) is in Σ⁰_2(X,τ_d).",
@@ -45619,22 +45649,62 @@
   },
   "A7194.claim_20": {
    "original": "A space is quasi-Polish if and only if it is homeomorphic to a Π⁰_2-subset of P(ω).",
-   "plain": "X 拟 Polish 当且仅当存在 A⊆P(ω) 使 A∈Π⁰_2(P(ω)) 且 X 同胚于 A（子空间）。P(ω) 是 ℕ 的幂集按包含序取 Scott 拓扑（Mathlib 的 Topology.WithScott (Set ℕ)）。同胚写成 Nonempty (Homeomorph X A)。"
+   "plain": "X 拟 Polish 当且仅当存在 A⊆P(ω) 使 A∈Π⁰_2(P(ω)) 且 X 同胚于 A（子空间）。P(ω) 是 ℕ 的幂集按包含序取 Scott 拓扑（Mathlib 的 Topology.WithScott (Set ℕ)）。同胚写成 Nonempty (Homeomorph X A)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4.10：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4.10）：∀ (X : Type u) [TopologicalSpace X], IsQuasiPolish X ↔ ∃ A : Set (Topology.WithScott (Set ℕ)), @Pi0 (Topology.WithScott (Set ℕ)) inferInstance (2 : Ordinal) A ∧ Nonempty (Homeomorph X A)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7215.claim_1": {
    "original": "\\begin{lemma} \\label{ss_conditions}\n Let $H_1=g_1H_v$ and $H_2=g_2H_w$.  Then\n\\begin{enumerate}\n\\item $H_1$ intersects $H_2$ $\\iff$  $v,w$ commute and $g_1^{-1}g_2 \\in\nL_v L_w$.\n\\item  $\\exists ~H_3$ intersecting both $H_1$ and $H_2$ $\\iff$   $\\exists ~u \\in st(v) \\cap st(w)$ such that $g_1^{-1}g_2 \\in L_v L_u  L_w$. \n\\end{enumerate}\nHere (2)  includes the case in which $H_3$ is equal to $H_1$ or $H_2$, hence\n $H_1$ and $H_2$ are strongly separated if and only if the conditions in (2) are not satisfied.\n\\end{lemma}",
-   "plain": "墙 W 由底点 base 与类型 dir 组成，W 对应左陪集 base·L_dir（L_v 是 lk(v) 生成的子群）。两堵墙相交定义为：存在同一个顶点 x 同时落在两条陪集里，且两个类型相同或相邻（即对应边同处一个立方体）。命题 (1)：相交当且仅当 v,w 交换且 g1⁻¹g2 ∈ L_v·L_w。命题 (2)：存在第三堵墙同时与两墙相交，当且仅当存在 u∈st(v)∩st(w) 使 g1⁻¹g2 ∈ L_v·L_u·L_w。"
+   "plain": "墙 W 由底点 base 与类型 dir 组成，W 对应左陪集 base·L_dir（L_v 是 lk(v) 生成的子群）。两堵墙相交定义为：存在同一个顶点 x 同时落在两条陪集里，且两个类型相同或相邻（即对应边同处一个立方体）。命题 (1)：相交当且仅当 v,w 交换且 g1⁻¹g2 ∈ L_v·L_w。命题 (2)：存在第三堵墙同时与两墙相交，当且仅当存在 u∈st(v)∩st(w) 使 g1⁻¹g2 ∈ L_v·L_u·L_w。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7215,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 3.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 3.1）：∀ (V : Type) (Γ : SimpleGraph V) (W₁ W₂ : Wall Γ), (W₁.intersects W₂ ↔ W₁.commutes W₂ ∧ W₁.base⁻¹ * W₂.base ∈ setProduct (linkSubgroup Γ W₁.dir : Set (RAAG Γ)) (linkSubgroup Γ W₂.dir : Set (RAAG Γ))) ∧ (W₁.meetsTwo W₂ ↔ ∃ u ∈ starSet Γ W₁.dir ∩ starSet Γ W₂.dir, W₁.base⁻¹ * W₂.base ∈ setProduct (setProduct (linkSubgroup Γ W₁.dir : Set (RAAG Γ)) (linkSubgroup Γ u : Set (RAAG Γ))) (linkSubgroup Γ W₂.dir : Set (RAAG Γ)))",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A4067s9.claim_1": {
    "original": "Theorem 2 in arXiv:2107.11599v1, with the definitions of aperiodic autocorrelation, binary representation, and the two zero-correlation-zone pair conditions. Preserve the printed polynomial over Z_q, especially the complete nine-term second factor without reduction modulo 2 before multiplication, the row/column sizes and flattening, the addition of (q/2)y_{π(1)}, and the n=m sequence-pair conclusion."
   },
   "A7259.claim_2": {
    "original": "Let $C_n$ be the $n$-cycle and let $I = I(C_n)$ be its edge ideal. Let $\\nu = \\lfloor \\frac{n}{3} \\rfloor$ denote the induced matching number of $C_n$. Then $$\\reg(I) = \\left\\{ \\begin{array}{rcll} \\nu + 1 & \\text{if} & n \\equiv 0,1 & (\\text{mod } 3) \\\\ \\nu + 2 & \\text{if} & n \\equiv 2 & (\\text{mod } 3), \\end{array} \\right.$$ and for all $s \\ge 2$, we have $$\\reg(I^s) = 2s + \\nu-1.$$",
-   "plain": "C_n = SimpleGraph.cycleGraph n（n ≥ 3，n-cycle 的隐含约定），I = I(C_n)，ν = ⌊n/3⌋ 按定理原文直接写成 n / 3（第 2 节的 Remark 说明它等于 C_n 的诱导匹配数）。结论分两部分：reg(I) = ν+1（n ≡ 0,1 mod 3）或 ν+2（n ≡ 2 mod 3）；且对所有 s ≥ 2，reg(I^s) = 2s + ν − 1。reg 定义同 claim_1。"
+   "plain": "C_n = SimpleGraph.cycleGraph n（n ≥ 3，n-cycle 的隐含约定），I = I(C_n)，ν = ⌊n/3⌋ 按定理原文直接写成 n / 3（第 2 节的 Remark 说明它等于 C_n 的诱导匹配数）。结论分两部分：reg(I) = ν+1（n ≡ 0,1 mod 3）或 ν+2（n ≡ 2 mod 3）；且对所有 s ≥ 2，reg(I^s) = 2s + ν − 1。reg 定义同 claim_1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1.2）：∀ n : ℕ, 3 ≤ n → cycleTheorem n",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7259.claim_12": {
    "original": "Let $C_n$ be an $n$-cycle. Let $I = I(C_n)$ and let $\\nu = \\lfloor \\frac{n}{3} \\rfloor$ denote the induced matching number of $C_n$. Then $$\\reg(I) = \\left\\{ \\begin{array}{rcll} \\nu + 1 & \\text{if} & n \\equiv 0,1 & (\\text{mod } 3) \\\\ \\nu + 2 & \\text{if} & n \\equiv 2 & (\\text{mod } 3), \\end{array} \\right.$$ and for all $s \\ge 2$, we have $$\\reg(I^s) = 2s + \\nu -1.$$",
-   "plain": "与 claim_2（Theorem 1.2）同一印刷结论的第 5 节版本：C_n = cycleGraph n（n ≥ 3），ν = ⌊n/3⌋，reg(I) 按 n mod 3 取 ν+1 或 ν+2，且 s ≥ 2 时 reg(I^s) = 2s + ν − 1。"
+   "plain": "与 claim_2（Theorem 1.2）同一印刷结论的第 5 节版本：C_n = cycleGraph n（n ≥ 3），ν = ⌊n/3⌋，reg(I) 按 n mod 3 取 ν+1 或 ν+2，且 s ≥ 2 时 reg(I^s) = 2s + ν − 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 5.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 5.2）：∀ n : ℕ, 3 ≤ n → cycleTheorem n",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7268.claim_12": {
    "original": "\\cite{ghas2018,ggda2017} $G\\in CTG_{n}$ and $n_{1}(G)\\leq 1$ if and only if $G$ belongs to one of equivalence classes given in Table \\ref{table6}.",

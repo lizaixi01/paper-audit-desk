@@ -47278,6 +47278,30 @@
   "A6871.claim_5": {
    "original": "Suppose Assumption 2 and 4 hold. Then, for any $V_{ROA}>0$, there exists an $\\bar{\\varepsilon}_0>0$ such that for all $\\bar{\\varepsilon}\\leq\\bar{\\varepsilon}_0$, if $V_t\\leq V_{ROA}$ for some $t\\geq 0$, then the optimization problem (7) is feasible at time $t+n$.",
    "plain": "设数据输入满足 $L+2n$ 阶持续激励（Assumption 2）且预测时域 $L \\ge 2n$（Assumption 4）。则对任意子水平集半径 $V_{\\mathrm{ROA}} > 0$，存在噪声阈值 $\\bar{\\varepsilon}_0 > 0$，使得对所有 $\\bar{\\varepsilon} \\in (0, \\bar{\\varepsilon}_0]$，只要在某时刻 $t \\ge 0$ 满足 $V_t \\le V_{\\mathrm{ROA}}$ 且在 $[t, t+n-1]$ 施加问题 (7) 的最优控制前 $n$ 步，鲁棒 MPC 问题 (7) 在时刻 $t+n$ 必可行。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6871,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 1）：∀ {n m p N L : ℕ} (G : LTISystem n m p) (ud : Fin N → Fin m → ℝ) (yd : Fin N → Fin p → ℝ) (U : Set (Fin m → ℝ)) (R : Matrix (Fin m) (Fin m) ℝ) (Q : Matrix (Fin p) (Fin p) ℝ) (P : Matrix ((Fin n × Fin m) ⊕ (Fin n × Fin p)) ((Fin n × Fin m) ⊕ (Fin n × Fin p)) ℝ) (lam_α lam_σ γ VROA : ℝ), ∀ (hn : 0 < n), IsMinimal G → IsTrajectory G ud yd → IsPersistentlyExciting (L + 2 * n) ud → ∀ (h2n : 2 * n ≤ L), IsClosed U → (0 : Fin m → ℝ) ∈ interior U → R.PosDef → Q.PosDef → P.PosDef → 0 < lam_α → 0 < lam_σ → 0 < γ → 0 < VROA → …",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6871,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6871",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47338,7 +47362,17 @@
   },
   "A7035.claim_1": {
    "original": "Let $G$ be gap-free, and let $x$ be a vertex of $G$ of highest degree. Then $d(x, y) \\leq 2$ for all vertices $y$ of $G$.",
-   "plain": "设 G 是无间隙图（gap-free：任意两条不相交的边 (w,x)、(y,z) 之间都有一条横跨边，等价于 G^c 不含诱导 C4），x 是 G 中度数最大的顶点。则对任意顶点 y，x 到 y 的距离 d(x,y) ≤ 2。距离用 SimpleGraph.edist（扩展距离，不连通时为 ⊤）表示：原文的 d(x,y) 在两点不连通时没有定义，这里取「最短路径长度」的忠实读法。"
+   "plain": "设 G 是无间隙图（gap-free：任意两条不相交的边 (w,x)、(y,z) 之间都有一条横跨边，等价于 G^c 不含诱导 C4），x 是 G 中度数最大的顶点。则对任意顶点 y，x 到 y 的距离 d(x,y) ≤ 2。距离用 SimpleGraph.edist（扩展距离，不连通时为 ⊤）表示：原文的 d(x,y) 在两点不连通时没有定义，这里取「最短路径长度」的忠实读法。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7035,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 3.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 3.3）：∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (x : V), IsGapFree G → (∀ y : V, G.degree y ≤ G.degree x) → ∀ y : V, G.edist x y ≤ 2",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7056.claim_9": {
    "original": "Let b>0, m1∈R\\(0,b], m_i∈R\\(0,b) for i∈{2,3,...,l} such that (m_j,...,m_l)≠(1,0,...,0) for all j∈{1,...,l}. If H_{m1,...,ml}(x+b) is defined for x>0: H_{m1,...,ml}(x+b) = H_{m1,...,ml}(b) + H_{m1-b}(x)H_{m2,...,ml}(b) + H_{m1-b,m2-b}(x)H_{m3,...,ml}(b) + ... + H_{m1-b,...,m_{l-1}-b}(x)H_{ml}(b) + H_{m1-b,...,ml-b}(x).",
@@ -47478,7 +47512,17 @@
   },
   "A7259.claim_6": {
    "original": "Let $G$ be a Hamiltonian graph on $n$ vertices. Assume that $x_1, \\dots, x_n, x_1$ forms a Hamiltonian cycle in $G$, and there exists a value $t$ so that $\\{x_{t-1}, x_{t+2}\\}$ is an edge in $G$. Then $$\\reg(G) \\le \\BL \\dfrac{n}{3} \\BR + 1.$$",
-   "plain": "G 是 Fin n 上的简单图，c : ZMod n → Fin n 给出哈密顿圈顺序 x_1,...,x_n,x_1（IsCyclicOrdering：c 双射，且对所有 i 有边 c i – c (i+1)，下标在 ZMod n 中循环）；并存在 t 使 {x_{t−1}, x_{t+2}} 是边（HasChordOfLengthThree：G.Adj (c (t−1)) (c (t+2))，下标模 n 的平移不影响存在性）。n ≥ 3 是 Hamilton 圈的隐含约定。结论：reg(I(G)) ≤ ⌊n/3⌋ + 1。"
+   "plain": "G 是 Fin n 上的简单图，c : ZMod n → Fin n 给出哈密顿圈顺序 x_1,...,x_n,x_1（IsCyclicOrdering：c 双射，且对所有 i 有边 c i – c (i+1)，下标在 ZMod n 中循环）；并存在 t 使 {x_{t−1}, x_{t+2}} 是边（HasChordOfLengthThree：G.Adj (c (t−1)) (c (t+2))，下标模 n 的平移不影响存在性）。n ≥ 3 是 Hamilton 圈的隐含约定。结论：reg(I(G)) ≤ ⌊n/3⌋ + 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 3.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 3.2）：∀ (n : ℕ) (G : SimpleGraph (Fin n)) (c : ZMod n → Fin n), 3 ≤ n → IsCyclicOrdering G c → HasChordOfLengthThree G c → reg (powGens G 1) ≤ n / 3 + 1",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7268.claim_5": {
    "original": "Let $T^{*}\\in CT_{n}$ $($$n\\geq 9$$)$, $\\Delta(T^{*})=4$. If $T^{*}\\notin \\Phi(n)$, then there exists $T\\in \\Phi(n)$, such that $SO(T)<SO(T^{*})$ and $SO_{red}(T)<SO_{red}(T^{*})$.",

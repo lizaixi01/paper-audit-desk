@@ -46474,6 +46474,30 @@
   "A6894.claim_4": {
    "original": "Let a,d,k be positive integers with \\gcd(a,d)=1 and 2\\le k\\le a. Let q and r be nonnegative integers with a-1=q(k-1)+r and 0\\le r<k-1. Assume that \\lambda\\ne 0 and \\lambda^{a}\\ne 1 and \\lambda^d=1. Then for a positive integer \\mu, s_\\mu^{(\\lambda)}(a,a+d,\\dots,a+(k-1)d)=\\sum_{n=0}^\\mu\\frac{(-a)^n}{(\\lambda^{a}-1)^{n+1}}\\binom{\\mu}{n}\\sum_{j=0}^n\\eul{n}{n-j}\\lambda^{j a}\\times\\sum_{\\ell=0}^{\\mu-n}\\binom{\\mu-n}{\\ell}\\frac{d^\\ell}{\\ell+1}\\sum_{j=0}^\\ell\\binom{\\ell+1}{j}B_j\\biggl(-\\lambda^a a^{\\mu-n-\\ell} -\\sum_{s=1}^q\\bigl(\\lambda^{(s+1)a}((s+1)a)^{\\mu-n-\\ell}-\\lambda^{s a}(s a)^{\\mu-n-\\ell}\\bigr)\\bigl(s(k-1)+1\\bigr)^{\\ell+1-j} +\\lambda^{(q+1)a}\\bigl((q+1)a\\bigr)^{\\mu-n-\\ell}\\bigl(q(k-1)+r+1\\bigr)^{\\ell+1-j}\\biggr) +\\frac{(-1)^{\\mu+1}}{(\\lambda-1)^{\\mu+1}}\\sum_{j=0}^\\mu\\eul{\\mu}{\\mu-j}\\lambda^j.",
    "plain": "对等差数列 a,a+d,...,a+(k−1)d（gcd(a,d)=1, 2≤k≤a, a−1=q(k−1)+r, 0≤r<k−1），在 λ≠0、λ^a≠1、λ^d=1、μ≥1 时照印刷版写下加权幂和公式。该印刷公式经反例检验并不成立：a=3,d=2,k=2,q=2,r=0,λ=−1,μ=1 时左端为 −2，右端不为 −2；本命题忠实保留印刷版，并附 refute_claim_4 给出 Lean 反例。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6894,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4 (th:wpw-arith-d1)：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4 (th:wpw-arith-d1)）：∀ (a d k q r μ : ℕ) (lam : ℂ), 0 < a → 0 < d → Nat.gcd a d = 1 → 2 ≤ k → k ≤ a → a - 1 = q * (k - 1) + r → r < k - 1 → lam ≠ 0 → lam ^ a ≠ 1 → lam ^ d = 1 → 1 ≤ μ → sylvWeightedPowerSum (arithSeq a d k) lam μ = ∑ n ∈ Finset.range (μ + 1), (((-(a : ℂ)) ^ n) / (lam ^ a - 1) ^ (n + 1)) * (Nat.choose μ n : ℂ) * (∑ j ∈ Finset.range (n + 1), (eulerian n (n - j) : ℂ) * lam ^ (j * a)) * (∑ ell ∈ Finset.range (μ - n + 1), (Nat.choose (μ - n) ell : ℂ) * ((d : ℂ) ^ ell / ((ell : ℂ) + 1)) * ∑ j ∈ Finset.range (ell + 1), (Nat.c …",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 6894,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6894",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ff66ccff",
@@ -46736,11 +46760,31 @@
   },
   "A7056.claim_1": {
    "original": "Let a1,a2,...ak ∈ N and x1,x2,...xk ∈ R* for k ∈ N. The S-sum Sa1,a2,...,ak(x1,x2,...,xk;n) is absolutely convergent, when n→∞, if and only if one of the following conditions holds: 1. |x1|<1 ∧ |x1x2|≤1 ∧ ... ∧ |x1x2···xk|≤1; 2. a1>1 ∧ |x1|=1 ∧ |x2|≤1 ∧ ... ∧ |x2···xk|≤1. In addition the S-sum is conditional convergent (convergent but not absolutely convergent) if and only if 3. a1=1 ∧ x1=-1 ∧ |x2|≤1 ∧ ... ∧ |x2···xk|≤1.",
-   "plain": "按式 (2.1) 把 S-sum 定义为有限嵌套和（n 层上限逐层递减）。绝对收敛写成全正项嵌套级数有限：递归地要求最外层非负级数可和，内层用同结构的绝对值和。收敛写成部分和序列当 n→∞ 有极限；条件收敛 = 收敛且不绝对收敛。条件 1–3 逐字照印刷版：条件 1 的乘积从 x1 起，条件 2、3 的乘积从 x2 起。k∈N 即列表非空。x_i∈R* 写成 x_i≠0。"
+   "plain": "按式 (2.1) 把 S-sum 定义为有限嵌套和（n 层上限逐层递减）。绝对收敛写成全正项嵌套级数有限：递归地要求最外层非负级数可和，内层用同结构的绝对值和。收敛写成部分和序列当 n→∞ 有极限；条件收敛 = 收敛且不绝对收敛。条件 1–3 逐字照印刷版：条件 1 的乘积从 x1 起，条件 2、3 的乘积从 x2 起。k∈N 即列表非空。x_i∈R* 写成 x_i≠0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7056,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 2.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 2.1）：∀ l : List (ℕ × ℝ), 1 ≤ l.length → (∀ p ∈ l, 1 ≤ p.1) → (∀ p ∈ l, p.2 ≠ 0) → (AbsConv l ↔ cond1 l ∨ cond2 l) ∧ (Conv l ∧ ¬ AbsConv l ↔ cond3 l)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7068.claim_6": {
    "original": "(i) For every $0 < \\vare' \\in\\bbr$, there exists $\\vare = f_1 (\\vare')> 0 $ s.t. if $G$ is a finite group with a symmetric set of generators $\\Sigma$ and Kazhdan constant $\\vare'$, then $\\vare(Cay (G;\\Sigma)) \\ge \\vare$, i.e., $Cay (G; \\Sigma)$ is an $\\vare$-expander. (ii) For every $k \\in \\bbn$ and every $0 < \\vare \\in \\bbr$, there exists $\\vare' = f_2 (k, \\vare)$, such that if $G$ is a finite group with a symmetric set of $k$ generators $\\Sigma$ with $\\vare(Cay (G;\\Sigma)) \\ge \\vare$, $\\vare' = f_2 (k, \\vare)$ is a Kazhdan constant for $G$ w.r.t. $\\Sigma$.",
-   "plain": "设 G 为有限群，Σ 为有限对称生成集。(i) 对每个 ε'>0 存在 ε>0，使得若 ε' 是 G 关于 Σ 的 Kazhdan 常数，则 Cayley 图 Cay(G;Σ) 是 ε-expander。(ii) 对每个 k 和每个 ε>0 存在 ε'>0，使得若 |Σ|=k、Σ 生成 G 且 Cay(G;Σ) 是 ε-expander，则 ε' 是 G 关于 Σ 的 Kazhdan 常数。Kazhdan 常数的定义按原文 Definition 1.9：对所有没有非零不变向量的酉表示 ρ:G→U(H) 和所有 v≠0，存在 s∈Σ 使 ‖ρ(s)v−v‖ ≥ ε'‖v‖；本文件把酉表示写成 Hilbert 空间 H 到自身的线性等距同构群 G→* (H≃ₗᵢ[ℂ]H)，并对所有 Hilbert 空间 H 量化。Cayley 图按原文取 a 与 {s·a | s∈Σ} 相连。"
+   "plain": "设 G 为有限群，Σ 为有限对称生成集。(i) 对每个 ε'>0 存在 ε>0，使得若 ε' 是 G 关于 Σ 的 Kazhdan 常数，则 Cayley 图 Cay(G;Σ) 是 ε-expander。(ii) 对每个 k 和每个 ε>0 存在 ε'>0，使得若 |Σ|=k、Σ 生成 G 且 Cay(G;Σ) 是 ε-expander，则 ε' 是 G 关于 Σ 的 Kazhdan 常数。Kazhdan 常数的定义按原文 Definition 1.9：对所有没有非零不变向量的酉表示 ρ:G→U(H) 和所有 v≠0，存在 s∈Σ 使 ‖ρ(s)v−v‖ ≥ ε'‖v‖；本文件把酉表示写成 Hilbert 空间 H 到自身的线性等距同构群 G→* (H≃ₗᵢ[ℂ]H)，并对所有 Hilbert 空间 H 量化。Cayley 图按原文取 a 与 {s·a | s∈Σ} 相连。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7068,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 1.11：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 1.11）：(∀ eps' : ℝ, 0 < eps' → ∃ eps : ℝ, 0 < eps ∧ ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G] (Sigma : Finset G) (hSigma : ∀ s ∈ Sigma, s⁻¹ ∈ Sigma), Subgroup.closure (Sigma : Set G) = ⊤ → egKazhdanConst G Sigma eps' → egExpander (egCayley Sigma hSigma) eps) ∧ (∀ (k : ℕ) (eps : ℝ), 0 < eps → ∃ eps' : ℝ, 0 < eps' ∧ ∀ (G : Type) [Group G] [Fintype G] [DecidableEq G] (Sigma : Finset G) (hSigma : ∀ s ∈ Sigma, s⁻¹ ∈ Sigma), Sigma.card = k → Subgroup.closure (Sigma : Set G) = ⊤ → egExpander (egCayley Sigma hSigma) eps  …",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7118.claim_8": {
    "original": "Let G be a graph with order n and odd girth at least 2k+3 where k≥1. If G is non-bipartite, then e(G)≤((n−(2k−1))/2)²+2k−1.",
@@ -46790,22 +46834,62 @@
   },
   "A7194.claim_7": {
    "original": "If X is a countably based T₀-space then every singleton set {x}⊆X is in Π⁰_2(X).",
-   "plain": "X 有可数基且是 T₀ 空间，则每个单点集 {x} 属于 Π⁰_2(X)（可数基用 Mathlib 的 SecondCountableTopology）。"
+   "plain": "X 有可数基且是 T₀ 空间，则每个单点集 {x} 属于 Π⁰_2(X)（可数基用 Mathlib 的 SecondCountableTopology）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 2.8：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 2.8）：∀ (X : Type u) [TopologicalSpace X], SecondCountableTopology X → T0Space X → ∀ x : X, Pi0 (2 : Ordinal) ({x} : Set X)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7194.claim_18": {
    "original": "Every Π⁰_2-subspace of a complete quasi-metric space is completely quasi-metrizable.",
-   "plain": "完全准度量空间 (X,d)（拓扑为 τ_d）的任意 Π⁰_2 子空间 Y 都完全准可度量化（存在完全准度量诱导 Y 的子空间拓扑）。原文注明不需要可数基。"
+   "plain": "完全准度量空间 (X,d)（拓扑为 τ_d）的任意 Π⁰_2 子空间 Y 都完全准可度量化（存在完全准度量诱导 Y 的子空间拓扑）。原文注明不需要可数基。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4.8：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4.8）：∀ (X : Type u) [TopologicalSpace X] (d : QuasiMetric X), d.toTopologicalSpace = ‹TopologicalSpace X› → d.Complete → ∀ Y : Set X, Pi0 (2 : Ordinal) Y → @CompletelyQuasiMetrizable Y inferInstance",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A4346s12.claim_1": {
    "original": "Observation 2.2 and the displayed definitions of the Fourier coefficients and positive/negative influences in section 2.1 of arXiv:1708.01434v1. Preserve the constant coefficient's dependence on the number of negative values and the printed difference I_i^+ - I_i^- for a singleton character. Use the displayed influence definitions, with positive transition -1 to 1 and negative transition 1 to -1 from the lower vertex."
   },
   "A7259.claim_8": {
    "original": "Let $G$ be a graph and let $H$ be an induced subgraph of $G$. Then, for all $s \\ge 1$, $$\\reg I(H)^s \\le \\reg I(G)^s.$$",
-   "plain": "同 claim_7 的设定：H 是 G 的诱导子图（同一顶点集上，W 外孤立）。对 s ≥ 1，reg(I(H)^s) ≤ reg(I(G)^s)。"
+   "plain": "同 claim_7 的设定：H 是 G 的诱导子图（同一顶点集上，W 外孤立）。对 s ≥ 1，reg(I(H)^s) ≤ reg(I(G)^s)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Corollary 4.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Corollary 4.2）：∀ (n s : ℕ) (H G : SimpleGraph (Fin n)), IsInducedSubgraph H G → 1 ≤ s → reg (powGens H s) ≤ reg (powGens G s)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7259.claim_9": {
    "original": "Let $G$ be a graph with edge ideal $I = I(G)$, and let $\\nu(G)$ denote its induced matching number. Then for all $s \\ge 1$, we have $$\\reg(I^s) \\ge 2s+\\nu(G)-1.$$",
-   "plain": "G 是 Fin n 上的任意简单图，ν(G) = inducedMatchingNumber G。对 s ≥ 1，2s + ν(G) − 1 ≤ reg(I(G)^s)（即原文的 reg(I^s) ≥ 2s + ν(G) − 1）。"
+   "plain": "G 是 Fin n 上的任意简单图，ν(G) = inducedMatchingNumber G。对 s ≥ 1，2s + ν(G) − 1 ≤ reg(I(G)^s)（即原文的 reg(I^s) ≥ 2s + ν(G) − 1）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4.4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4.4）：∀ (n s : ℕ) (G : SimpleGraph (Fin n)), 1 ≤ s → 2 * s + inducedMatchingNumber G - 1 ≤ reg (powGens G s)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7271.claim_7": {
    "original": "\\begin{proposition}\\label{GTstructure}\nLet $\\cal G$ be a $d$-regular graph on $\\qq{N}$, assume\nthat $\\cB_R(1,\\cG)$ has excess at most $\\n$, and that $\\ell\\ll R$.\nThen the following hold.\n\\begin{itemize}\n\\item\nAfter removing $\\T$, most boundary vertices of $\\cT$ are isolated from the other boundary vertices:\n\\begin{align}\\label{fewclose}\n|\\{p\\in \\qq{1,\\mu}: \\exists q\\in \\qq{1,\\mu} \\setminus \\{p\\}, \\dist_{\\cGT}(a_p, a_q)\\leq R/2\\}|\\leq 2\\n.\n\\end{align}\n\\item\nAfter removing $\\T$, any vertex $x\\in \\qq{N} \\setminus \\T$ can only be close to few boundary vertices of $\\bT$:\n\\begin{align}\n\\label{distfinitedega}\n|\\{p\\in\\qq{1,\\mu}: \\dist_{\\cGT}(x,a_p)\\leq R/2\\}|\\leq \\n+1,\n\\\\\n\\label{distfinitedegl}\n |\\{v\\in \\T_\\ell: \\dist_{\\cG \\setminus \\cT}(x,v)\\leq R/2\\}|\\leq \\n+1.\n\\end{align}\n\\end{itemize}\n\\end{proposition}",
