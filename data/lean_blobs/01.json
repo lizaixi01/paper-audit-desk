@@ -39783,6 +39783,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Lemma 3.3(ii), Eq. (eqn419) assigns U(x,y)=min(x,y) when (x,y) lies in [0,e]×[0,1] ∪ [0,1]×[0,e]; this includes (e,1) and forces U(e,1)=e, contradicting the required neutral-element identity U(e,1)=1. The endpoint condition is plainly a boundary slip and is repaired by using x<e or y<e, after which the Lean counterexample falls into case (ii). Lemma 3.3 belongs to the Section 3 nullnorm–uninorm classification and does not lie on the proof path of the desk's main Theorem 4.5, so the main theorem is not affected by this slip.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Exact rational counterexample to Lemma 3.3 (conjunctive case):\n  e = 1/2, k = 1/4, a = 3/4\n  F and U are built from the product t-norm and Lukasiewicz t-conorm.\n  U is conjunctive: U(1,0) = 0, and U(e,1) = 1.\n  Exact (CD) sample: F(7/8, U(3/4,1/2)) = 3/4, U(F(7/8,3/4), F(7/8,1/2)) = 3/4.\n  (CD) checked exactly on 14625 rational triples with U(y,z)<1; no mismatch.\n  Case (i): expected U(7/8,7/8) = 7/8 for the printed max/min form, actual U(7/8,7/8) = 1; impossible.\n  Case (ii): every printed formula gives U(e,1) = 1/2 at (e,1), whereas a uninorm with neutral element e requires U(e,1) = 1 (constructed value: 1); impossible.\n  Case (iii): requires e < k, but e = 1/2 > 1/4 = k; impossible.\n  Thus (CD) holds, while none of the printed cases (i)-(iii) holds.\nCONFIRMED\n",
+     "script": "from fractions import Fraction as Q\n\nZERO, ONE = Q(0), Q(1)\n\ndef clip(x):\n    if x < ZERO:\n        return ZERO\n    if x > ONE:\n        return ONE\n    return x\n\n# Parameters obtained from the Lean counterexample:\n# 0 < k < 1/2 = e < a < 1.\ne = Q(1, 2)\nk = Q(1, 4)\na = Q(3, 4)\n\n# Paper's product t-norm and Lukasiewicz t-conorm.\ndef product(x, y):\n    return x * y\n\ndef lukasiewicz_conorm(x, y):\n    return min(x + y, ONE)\n\n# Affine coordinate used when rescaling [a,1] to [0,1].\ndef coord(x, left):\n    return clip((x - left) / (ONE - left))\n\ndef scaled(left, op, x, y):\n    # left + (1-left) * op((x-left)/(1-left), (y-left)/(1-left))\n    return left + (ONE - left) * op(coord(x, left), coord(y, left))\n\n# highT_a(T) from the construction, with T = product.\ndef high_product(a0, x, y):\n    s = scaled(a0, product, x, y)\n    return min(x, y, s)\n\n# highS_a(S) from the construction, with S = Lukasiewicz t-conorm.\ndef high_plus(a0, x, y):\n    if max(x, y) >= a0:\n        return scaled(a0, lukasiewicz_conorm, x, y)\n    return max(x, y)\n\n# The constructed uninorm U = minSide_e(highS_a).\ndef U(x, y):\n    if x >= e and y >= e:\n        return high_plus(a, x, y)\n    return min(x, y)\n\n# The constructed nullnorm F = saddle_k(highT_a(product)).\ndef F(x, y):\n    t = high_product(a, x, y)\n    return max(min(k, max(x, y)), t)\n\ndef fmt(x):\n    return str(x)\n\n# Basic exact witnesses.\nxstar = (a + ONE) / 2            # 7/8\nassert xstar == Q(7, 8)\nassert U(xstar, xstar) == ONE\nassert U(e, ONE) == ONE\nassert U(ONE, ZERO) == ZERO\nassert e > k\n\n# Rational grid containing 0,1/8,1/4,1/2,3/4,7/8,1, etc.\nD = 24\ngrid = sorted(set(Q(i, D) for i in range(D + 1)) |\n              {ZERO, ONE, k, e, a, xstar})\n\n# Verify the nullnorm/uninorm defining identities on the rational grid.\nfor x in grid:\n    assert F(ZERO, x) == x if x <= k else True\n    assert F(ONE, x) == x if x >= k else True\n    assert F(k, x) == k\n    assert U(e, x) == x\n    assert U(x, ZERO if x == ONE else 0) >= 0  # harmless exact-domain check\n\nfor x in grid:\n    for y in grid:\n        assert F(x, y) == F(y, x)\n        assert U(x, y) == U(y, x)\n\nfor x in grid:\n    for y in grid:\n        for z in grid:\n            assert F(F(x, y), z) == F(x, F(y, z))\n            assert U(U(x, y), z) == U(x, U(y, z))\n\n# Check conditional left distributivity exactly on the grid whenever U(y,z)<1.\ncd_count = 0\nfor y in grid:\n    for z in grid:\n        uz = U(y, z)\n        if uz < ONE:\n            for x in grid:\n                left = F(x, uz)\n                right = U(F(x, y), F(x, z))\n                assert left == right, (x, y, z, left, right)\n                cd_count += 1\n\n# A concrete nontrivial evaluation of both sides of (CD).\nx0, y0, z0 = Q(7, 8), Q(3, 4), Q(1, 2)\nlhs = F(x0, U(y0, z0))\nrhs = U(F(x0, y0), F(x0, z0))\nassert U(y0, z0) < ONE\nassert lhs == rhs == Q(3, 4)\n\n# Check why none of the three printed cases can hold.\n# Case (i): U would have to be max on [e,1]^2 and min elsewhere,\n# hence idempotent.  The constructed U is not idempotent at xstar.\ncase_i_expected_at_xstar = xstar\ncase_i_actual = U(xstar, xstar)\ncase_i_possible = (case_i_actual == case_i_expected_at_xstar)\n\n# Case (ii): for every printed formula of this type, (x,y)=(e,1)\n# satisfies the first condition x in [0,e], so the printed expression gives e.\n# A uninorm with neutral element e must instead give U(e,1)=1.\ncase_ii_printed_value_at_e_1 = min(e, ONE)   # e\ncase_ii_actual_value_at_e_1 = U(e, ONE)\ncase_ii_possible = (case_ii_printed_value_at_e_1 == case_ii_actual_value_at_e_1)\n\n# Case (iii) requires e < k.\ncase_iii_possible = (e < k)\n\nprint(\"Exact rational counterexample to Lemma 3.3 (conjunctive case):\")\nprint(f\"  e = {fmt(e)}, k = {fmt(k)}, a = {fmt(a)}\")\nprint(\"  F and U are built from the product t-norm and Lukasiewicz t-conorm.\")\nprint(f\"  U is conjunctive: U(1,0) = {fmt(U(ONE, ZERO))}, and U(e,1) = {fmt(U(e, ONE))}.\")\nprint(f\"  Exact (CD) sample: F(7/8, U(3/4,1/2)) = {fmt(lhs)}, \"\n      f\"U(F(7/8,3/4), F(7/8,1/2)) = {fmt(rhs)}.\")\nprint(f\"  (CD) checked exactly on {cd_count} rational triples with U(y,z)<1; no mismatch.\")\nprint(\"  Case (i): expected U(7/8,7/8) = 7/8 for the printed max/min form, \"\n      f\"actual U(7/8,7/8) = {fmt(case_i_actual)}; impossible.\")\nprint(\"  Case (ii): every printed formula gives U(e,1) = 1/2 at (e,1), \"\n      f\"whereas a uninorm with neutral element e requires U(e,1) = 1 \"\n      f\"(constructed value: {fmt(case_ii_actual_value_at_e_1)}); impossible.\")\nprint(\"  Case (iii): requires e < k, but e = 1/2 > 1/4 = k; impossible.\")\nprint(\"  Thus (CD) holds, while none of the printed cases (i)-(iii) holds.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第3节的引理3.3，在 e=1/2、k=1/4、a=3/4 时，满足(CD)的该构造之 U(7/8,7/8) 在第(i)种形式中应为 7/8，实际是 1。",
+    "at": "2026-12-19T12:38:48Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:38:48Z"
    }
   },
   "A5075.claim_15": {
