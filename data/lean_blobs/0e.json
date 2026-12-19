@@ -25352,13 +25352,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Counterexample instance: n = 3, adjacency matrix of K_3:\n  [0, 1, 1]\n  [1, 0, 1]\n  [1, 1, 0]\nCharacteristic polynomial coefficients (ascending powers of x): ['-2', '-3', '0', '1']\nActual eigenvalue multiset of K_3: {-1, -1, 2}\nMultiset claimed by the printed statement at n = 3: {0, 0, 2}\nTrace(A) = 0\nSum of actual eigenvalues = 0\nSum of claimed eigenvalues = 2\nThe two multisets are unequal, so the printed statement fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import permutations\n\n# Construct K_3 as the adjacency matrix of the complete graph on 3 vertices.\nA = [\n    [0, 1, 1],\n    [1, 0, 1],\n    [1, 1, 0],\n]\n\n\ndef poly_mul(p, q):\n    \"\"\"Multiply polynomials represented by coefficient lists in ascending order.\"\"\"\n    res = [Fraction(0) for _ in range(len(p) + len(q) - 1)]\n    for i, a in enumerate(p):\n        for j, b in enumerate(q):\n            res[i + j] += a * b\n    return res\n\n\ndef permutation_sign(perm):\n    inversions = 0\n    for i in range(len(perm)):\n        for j in range(i + 1, len(perm)):\n            if perm[i] > perm[j]:\n                inversions += 1\n    return -1 if inversions % 2 else 1\n\n\ndef characteristic_polynomial(matrix):\n    \"\"\"\n    Compute det(x I - A) exactly using the Leibniz formula.\n    Coefficients are returned in ascending powers of x.\n    \"\"\"\n    n = len(matrix)\n    total = [Fraction(0) for _ in range(n + 1)]\n\n    for perm in permutations(range(n)):\n        term = [Fraction(1)]\n        for i in range(n):\n            j = perm[i]\n            if i == j:\n                # x - A[i][i]\n                entry = [Fraction(-matrix[i][j]), Fraction(1)]\n            else:\n                # 0 - A[i][j]\n                entry = [Fraction(-matrix[i][j])]\n            term = poly_mul(term, entry)\n\n        sign = permutation_sign(perm)\n        for k, c in enumerate(term):\n            total[k] += sign * c\n\n    return total\n\n\ndef poly_eval(poly, x):\n    \"\"\"Evaluate an ascending-order polynomial at Fraction x.\"\"\"\n    result = Fraction(0)\n    power = Fraction(1)\n    for c in poly:\n        result += c * power\n        power *= x\n    return result\n\n\ndef divide_by_linear(poly, root):\n    \"\"\"\n    Divide ascending-order poly by (x - root), exactly.\n    \"\"\"\n    desc = list(reversed(poly))\n    quotient_desc = [desc[0]]\n\n    for c in desc[1:-1]:\n        quotient_desc.append(c + root * quotient_desc[-1])\n\n    remainder = desc[-1] + root * quotient_desc[-1]\n    if remainder != 0:\n        raise ArithmeticError(\"Root check failed during exact division\")\n\n    return list(reversed(quotient_desc))\n\n\ndef positive_divisors(n):\n    n = abs(n)\n    return [d for d in range(1, n + 1) if n % d == 0]\n\n\ndef integer_rational_roots(poly):\n    \"\"\"\n    Find all roots with multiplicity for the monic integer polynomial here.\n    Rational-root candidates are obtained from the constant term and leading term.\n    \"\"\"\n    poly = list(poly)\n    roots = []\n\n    while len(poly) > 1:\n        if poly[0] == 0:\n            roots.append(Fraction(0))\n            poly = poly[1:]  # divide by x\n            continue\n\n        if len(poly) == 2:\n            roots.append(-poly[0] / poly[1])\n            break\n\n        # The polynomials in this check have integer coefficients.\n        const_num = abs(poly[0].numerator)\n        lead_num = abs(poly[-1].numerator)\n\n        candidates = set()\n        for p in positive_divisors(const_num):\n            for q in positive_divisors(lead_num):\n                candidates.add(Fraction(p, q))\n                candidates.add(Fraction(-p, q))\n\n        found = None\n        for r in sorted(candidates):\n            if poly_eval(poly, r) == 0:\n                found = r\n                break\n\n        if found is None:\n            raise ArithmeticError(\"No exact rational root found\")\n\n        roots.append(found)\n        poly = divide_by_linear(poly, found)\n\n    return roots\n\n\ndef fmt_fraction(x):\n    x = Fraction(x)\n    if x.denominator == 1:\n        return str(x.numerator)\n    return f\"{x.numerator}/{x.denominator}\"\n\n\ndef fmt_multiset(values):\n    values = sorted(values)\n    return \"{\" + \", \".join(fmt_fraction(v) for v in values) + \"}\"\n\n\n# Exact characteristic polynomial of K_3.\ncharpoly = characteristic_polynomial(A)\nactual_roots = integer_rational_roots(charpoly)\n\n# The printed statement, evaluated at n = 3:\n# n - 1 = 2, so it claims two zeros and the singleton n - 1 = 2.\nn = 3\nclaimed_roots = [Fraction(0), Fraction(0), Fraction(n - 1)]\n\ntrace_A = Fraction(sum(A[i][i] for i in range(3)))\nsum_actual = sum(actual_roots, Fraction(0))\nsum_claimed = sum(claimed_roots, Fraction(0))\n\nprint(\"Counterexample instance: n = 3, adjacency matrix of K_3:\")\nfor row in A:\n    print(\" \", row)\n\nprint(\"Characteristic polynomial coefficients (ascending powers of x):\",\n      [fmt_fraction(c) for c in charpoly])\nprint(\"Actual eigenvalue multiset of K_3:\", fmt_multiset(actual_roots))\nprint(\"Multiset claimed by the printed statement at n = 3:\",\n      fmt_multiset(claimed_roots))\nprint(\"Trace(A) =\", fmt_fraction(trace_A))\nprint(\"Sum of actual eigenvalues =\", fmt_fraction(sum_actual))\nprint(\"Sum of claimed eigenvalues =\", fmt_fraction(sum_claimed))\nprint(\"The two multisets are unequal, so the printed statement fails on this instance.\")\n\nprint(\"CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第4.6小节的 K_n 齐次签名特征值陈述，在 n=3 时，K_3 邻接矩阵的特征值多重集应为 {0,0,2}，实际是 {-1,-1,2}。",
     "at": "2026-12-19T14:02:39Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-19T14:21:17Z"
    }
   },
   "A3592.claim_4": {
@@ -28619,6 +28620,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Definition 12 (pp. 9–11) as printed quantifies over every vector v ∈ L, including v = 0, so Supp(v) ⊆ S and no S can ever be a core; Equation (15) inherits this slip. The intended condition clearly excludes the zero vector (equivalently Supp(v) ⊆ S ⇒ v = 0), as the paper's own characterization and subsequent use indicate; replacing the condition by this intended core makes the claimed equivalence valid, matching Lean's blockCore argument. The paper's main theorem, Theorem 5, is not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2012.2208937",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: F_53\nParameters: n=5, t=2, r=1, d=3, k=t*r=2\nP_0 = Supp(u) = [1, 3, 5]\nP_1, P_2 = [[1, 2], [3, 4]]\nM = [5]\nS = [1, 3], |S|=2\nVectors of L whose support is contained in S: 1\nWitness in L with support contained in S: coefficients=(0, 0, 0), vector=(0, 0, 0, 0, 0), support=[]\nDefinition 12 left side (S is a k-core): False (the zero vector in L has empty support, hence is a witness)\nAll P_i are not subsets of S: True\n|P_i ∩ P_0 ∩ S| values: [1, 1]; threshold r-d+2 = 0\nM ⊆ S: False; M ⊄ S: True\nGap condition: False\nRight-hand side of printed statement: True\nPrinted equivalence fails on this instance.\nCONFIRMED\n",
+     "script": "MOD = 53\n\n# Paper coordinates are 1-based: [5] = {1,2,3,4,5}.\ndef support_1based(vec):\n    return {i + 1 for i, value in enumerate(vec) if value % MOD != 0}\n\n# Counterexample from the Lean instance:\n# u corresponds to v_0, and the two vectors below correspond to v_1, v_2.\nu = (1, 0, 1, 0, 1)\nv = (\n    (1, 2, 0, 0, 0),\n    (0, 0, 1, 2, 0),\n)\n\nt = 2\nr = 1\nd = 3\nn = 5\nk = t * r  # dimension and |K|, here 2\n\nP0 = support_1based(u)\nPs = [support_1based(w) for w in v]\nM = P0.difference(*Ps) if len(Ps) > 1 else P0.difference(Ps[0])\n\n# Lean's Finset {0,2} on Fin 5, translated to paper's 1-based coordinates.\nS = {1, 3}\n\n# Check all parameters stated in the printed result.\nassert len(S) == k == 2\nassert n == 5\nassert n + 2 == t * r + t + d\nassert len(P0) + (t - 1) * (d - 3) == t * r + 1\nassert all(len(P) == r + 1 for P in Ps)\nassert len(Ps[0] & Ps[1]) == 0\nassert len(M) + 2 == d\n\n# Enumerate L = span{u, v_1, v_2} over F_53 exactly.\n# A general element is a*u + b*v_1 + c*v_2.\n#\n# Its coordinates are:\n#   1: a + b\n#   2: 2b\n#   3: a + c\n#   4: 2c\n#   5: a\ncount_with_support_subset_S = 0\nfirst_witness = None\n\nfor a in range(MOD):\n    for b in range(MOD):\n        for c in range(MOD):\n            w = (\n                (a + b) % MOD,\n                (2 * b) % MOD,\n                (a + c) % MOD,\n                (2 * c) % MOD,\n                a % MOD,\n            )\n            supp = support_1based(w)\n            if supp.issubset(S):\n                count_with_support_subset_S += 1\n                if first_witness is None:\n                    first_witness = ((a, b, c), w, supp)\n\n# Definition 12 as printed: S is a k-core iff for every w in L,\n# Supp(w) is NOT a subset of S.\nlhs_is_k_core = (count_with_support_subset_S == 0)\n\n# Evaluate the right-hand side of the printed criterion exactly.\nall_Pi_not_subset_S = all(not P.issubset(S) for P in Ps)\nthreshold = r - d + 2  # = 0 in this instance\n\ngap_condition = False\nintersection_sizes = []\nfor P in Ps:\n    card = len(P & P0 & S)\n    intersection_sizes.append(card)\n    if card < threshold:\n        gap_condition = True\n    elif card == threshold and not (P - P0).issubset(S):\n        gap_condition = True\n\nM_not_subset_S = not M.issubset(S)\nM_subset_S = M.issubset(S)\n\nrhs = all_Pi_not_subset_S and (\n    M_not_subset_S or (M_subset_S and gap_condition)\n)\n\nprint(f\"Field: F_{MOD}\")\nprint(f\"Parameters: n={n}, t={t}, r={r}, d={d}, k=t*r={k}\")\nprint(f\"P_0 = Supp(u) = {sorted(P0)}\")\nprint(f\"P_1, P_2 = {[sorted(P) for P in Ps]}\")\nprint(f\"M = {sorted(M)}\")\nprint(f\"S = {sorted(S)}, |S|={len(S)}\")\nprint(f\"Vectors of L whose support is contained in S: {count_with_support_subset_S}\")\nif first_witness is not None:\n    coefficients, witness, witness_support = first_witness\n    print(\n        \"Witness in L with support contained in S: \"\n        f\"coefficients={coefficients}, vector={witness}, support={sorted(witness_support)}\"\n    )\nprint(\n    \"Definition 12 left side (S is a k-core):\",\n    lhs_is_k_core,\n    \"(the zero vector in L has empty support, hence is a witness)\"\n)\nprint(f\"All P_i are not subsets of S: {all_Pi_not_subset_S}\")\nprint(f\"|P_i ∩ P_0 ∩ S| values: {intersection_sizes}; threshold r-d+2 = {threshold}\")\nprint(f\"M ⊆ S: {M_subset_S}; M ⊄ S: {M_not_subset_S}\")\nprint(f\"Gap condition: {gap_condition}\")\nprint(f\"Right-hand side of printed statement: {rhs}\")\n\nif lhs_is_k_core != rhs:\n    print(\"Printed equivalence fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"Printed equivalence did not fail on this instance.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的式 (15) 与定义 12，在 q=53、n=5、t=2、r=1、d=3、k=2、P_0={1,3,5}、P_1={1,2}、P_2={3,4}、M={5}、S={1,3} 时，左端“S 是 L 的 2-core”的真值应为 false，右端条件的真值实际是 true。",
+    "at": "2026-12-19T14:21:17Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:21:17Z"
    }
   },
   "A3748.claim_31": {

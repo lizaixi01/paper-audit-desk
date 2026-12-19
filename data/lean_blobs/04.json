@@ -22231,6 +22231,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section 5, the proof of Lemma 5.6 counts only nontrivial additive relations (bounding those supported on at most 2mk elements), and the subsequent smoothing argument explicitly refers to “non-trivial” 2m-tuples. The printed version omits that qualifier, so E_{2m}(S) also includes diagonal tuples, which is precisely what the Lean refutation uses (for m=4, k=1 and additiveEnergy_ge_card_pow). Restoring the intended exclusion of trivial relations repairs the lemma without changing its applications, so Theorem 1.1 is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/s0894-0347-2011-00725-x",
+      "venue": "Journal of the American Mathematical Society",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper Lemma 5.6/claim_27 check, using E_{2m} with m = 4.\nCounterexample family: S_N = {e_1,...,e_N, e_1+e_2} in F_3^N, N >= 2.\nFor every N: |S_N| = N+1, rank(span S_N) = N, nullity k = 1.\n\nN= 4: d= 5, rank= 4, k=1, E_8(S_N)=9005, k^8=1, E_8(S_N)/k^8=9005\nN= 8: d= 9, rank= 8, k=1, E_8(S_N)=119961, k^8=1, E_8(S_N)/k^8=119961\nN=12: d=13, rank=12, k=1, E_8(S_N)=569413, k^8=1, E_8(S_N)/k^8=569413\nN=16: d=17, rank=16, k=1, E_8(S_N)=1741361, k^8=1, E_8(S_N)/k^8=1741361\n\nThe printed statement requires one finite constant C_4 such that\nE_8(S_N) <= C_4 * k^8 = C_4 for every N.\nHowever, pairing every ordered 4-tuple with itself already gives\nE_8(S_N) >= |S_N|^4 = (N+1)^4 for every N >= 2.\nThe exact integer ratio E_8(S_N)/k^8 is therefore unbounded as N grows,\nso no finite C_4 can satisfy the printed uniform statement.\nCONFIRMED\n",
+     "script": "import sys\nfrom collections import Counter\nfrom fractions import Fraction\nfrom itertools import product\n\n\ndef rank_mod3(vectors, n):\n    \"\"\"Exact rank over F_3 by Gaussian elimination.\"\"\"\n    rows = [[x % 3 for x in v] for v in vectors]\n    rank = 0\n    for col in range(n):\n        pivot = None\n        for r in range(rank, len(rows)):\n            if rows[r][col] % 3 != 0:\n                pivot = r\n                break\n        if pivot is None:\n            continue\n        rows[rank], rows[pivot] = rows[pivot], rows[rank]\n\n        # Inverse of 1 or 2 modulo 3 is itself.\n        inv = rows[rank][col] % 3\n        rows[rank] = [(x * inv) % 3 for x in rows[rank]]\n\n        for r in range(len(rows)):\n            if r != rank and rows[r][col] % 3 != 0:\n                factor = rows[r][col] % 3\n                rows[r] = [\n                    (rows[r][c] - factor * rows[rank][c]) % 3\n                    for c in range(n)\n                ]\n        rank += 1\n    return rank\n\n\ndef counterexample_set(n):\n    \"\"\"\n    S = {e_1,...,e_n} union {e_1+e_2}.\n    Its size is n+1, its span has dimension n, hence nullity is 1.\n    \"\"\"\n    if n < 2:\n        raise ValueError(\"Need n >= 2\")\n    vectors = []\n    for i in range(n):\n        v = [0] * n\n        v[i] = 1\n        vectors.append(tuple(v))\n    v = [0] * n\n    v[0] = 1\n    v[1] = 1\n    vectors.append(tuple(v))\n    assert len(set(vectors)) == n + 1\n    return vectors\n\n\ndef additive_energy_m(S, n, m):\n    \"\"\"\n    E_{2m}(S): number of ordered pairs of m-tuples\n    (x_1,...,x_m), (y_1,...,y_m) with equal sums in F_3^n.\n    Computed exactly as sum_t r_m(t)^2.\n    \"\"\"\n    counts = Counter()\n    for tup in product(S, repeat=m):\n        total = [0] * n\n        for v in tup:\n            for i in range(n):\n                total[i] = (total[i] + v[i]) % 3\n        counts[tuple(total)] += 1\n    return sum(c * c for c in counts.values())\n\n\ndef main():\n    m = 4  # as in the Lean refutation: E_8 = additiveEnergy 4\n    print(\"Paper Lemma 5.6/claim_27 check, using E_{2m} with m = 4.\")\n    print(\"Counterexample family: S_N = {e_1,...,e_N, e_1+e_2} in F_3^N, N >= 2.\")\n    print(\"For every N: |S_N| = N+1, rank(span S_N) = N, nullity k = 1.\")\n    print()\n\n    for n in (4, 8, 12, 16):\n        S = counterexample_set(n)\n        d = len(S)\n        r = rank_mod3(S, n)\n        k = d - r\n        assert k == 1\n\n        energy = additive_energy_m(S, n, m)       # exact E_8(S)\n        rhs_factor = k ** (2 * m)                # exact k^{2m}\n        ratio = Fraction(energy, rhs_factor)\n\n        print(\n            f\"N={n:2d}: d={d:2d}, rank={r:2d}, k={k}, \"\n            f\"E_8(S_N)={energy}, k^8={rhs_factor}, \"\n            f\"E_8(S_N)/k^8={ratio}\"\n        )\n\n    print()\n    print(\"The printed statement requires one finite constant C_4 such that\")\n    print(\"E_8(S_N) <= C_4 * k^8 = C_4 for every N.\")\n    print(\"However, pairing every ordered 4-tuple with itself already gives\")\n    print(\"E_8(S_N) >= |S_N|^4 = (N+1)^4 for every N >= 2.\")\n    print(\"The exact integer ratio E_8(S_N)/k^8 is therefore unbounded as N grows,\")\n    print(\"so no finite C_4 can satisfy the printed uniform statement.\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 5 节的 Lemma 5.6，在 m=4、nullity k=1、S_N={e_1,…,e_N,e_1+e_2}（N≥2）时，E_8(S_N) 的统一上界应为 C_4 k^8=C_4，实际 E_8(S_N) 至少为 (N+1)^4 且随 N 无界。",
+    "at": "2026-12-19T14:21:17Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:21:17Z"
    }
   },
   "A3491.claim_9": {

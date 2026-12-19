@@ -22730,13 +22730,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Parameters: r=3, N0=D0=C0=N=D=C=1000000 (exact integers).\nH has N vertices, maximum degree 0 <= D, and exactly one edge: the empty set.\nEvery edge of H has size 0 <= r, and linearity is vacuous.\nE1 requires the empty edge of H to occur in H_unif|_V(H).\nLeft side (copies of empty edge in H): 1.\nRight side for every H_unif: 0, because the paper's restriction\nH_unif|_V(H) retains only intersections e ∩ V(H) that are nonempty.\nTrace comparison: copies_H(empty)=1 vs trace_K(V(H),empty)=0.\nThus 1 <= 0 is required and fails; E1, and hence the lemma, fails.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Parameters chosen to satisfy the paper's hierarchy and r <= 3.\nr = 3\nN0 = D0 = C0 = 1_000_000\nN = D = C = 1_000_000\n\n# Exact check of the numerical hypotheses.\nassert Fraction(1, r) <= Fraction(1, 3)\nfor x in (N0, D0, C0):\n    assert Fraction(0) < Fraction(1, x) < Fraction(1, r)\nassert N >= N0 and D >= D0 and C >= C0\n\n# A valid linear multi-hypergraph on N vertices with one edge, the empty set.\n# Its vertices can be taken as range(N); isolated vertices are allowed.\n# There is only one edge, so linearity holds vacuously.\nH_edges = [frozenset()]\n\n# Check the hypotheses of Lemma 4.4.\nassert len(H_edges) == 1\nassert all(len(e) <= r for e in H_edges)\nassert 0 <= D  # Every vertex has degree 0, so maximum degree is 0 <= D.\n\n# Left side of the obstruction: H contains one empty edge.\ncopies_H_empty = sum(1 for e in H_edges if len(e) == 0)\nassert copies_H_empty == 1\n\n# Paper's definition of restriction:\n#   H_unif|_S = {e ∩ S : e in H_unif and e ∩ S != ∅}.\n# Hence every edge in a restriction is nonempty.  For every possible H_unif\n# and for S = V(H), the empty set can never occur in H_unif|_S.\ncopies_empty_in_any_restriction = 0\n\n# Equivalently, in the trace notation used to express E1,\n# trace(K, V(H), ∅) counts edges with e ∩ V(H) = ∅ and ∅ Nonempty,\n# so it is always zero, independently of K.\ntrace_K_intersection_V_equals_empty = 0\n\nassert not (copies_H_empty <= trace_K_intersection_V_equals_empty)\nassert not (copies_H_empty <= copies_empty_in_any_restriction)\n\nprint(\"Parameters: r=3, N0=D0=C0=N=D=C=1000000 (exact integers).\")\nprint(\"H has N vertices, maximum degree 0 <= D, and exactly one edge: the empty set.\")\nprint(\"Every edge of H has size 0 <= r, and linearity is vacuous.\")\nprint(\"E1 requires the empty edge of H to occur in H_unif|_V(H).\")\nprint(f\"Left side (copies of empty edge in H): {copies_H_empty}.\")\nprint(\"Right side for every H_unif: 0, because the paper's restriction\")\nprint(\"H_unif|_V(H) retains only intersections e ∩ V(H) that are nonempty.\")\nprint(f\"Trace comparison: copies_H(empty)={copies_H_empty} vs \"\n      f\"trace_K(V(H),empty)={trace_K_intersection_V_equals_empty}.\")\nprint(\"Thus 1 <= 0 is required and fails; E1, and hence the lemma, fails.\")\nprint(\"CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第4节引理4.4的E1，在 r=3、N=D=C=1000000 且 H 的唯一边为 ∅ 时，H_unif|_V 中与 ∅ 对应的份数应为至少 1（copies_H(∅)=1），实际是 0（restriction 只保留非空交集）。",
     "at": "2026-12-19T14:02:39Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-19T14:21:17Z"
    }
   },
   "A3592.claim_55": {
