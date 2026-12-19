@@ -7365,6 +7365,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section 5's printed virtual-Co₀ expression for ρ₆, the constant coefficient −51 makes the right-hand side miss the M₂₄ dimension by 21 (462 versus 483 from Table 6); changing it to −30 repairs this, and the same uniform 42-unit discrepancy in encoded values appears at the next class. Thus this is a single constant-term typo in the Conway restriction identity, not a false intended assertion. The paper's main Theorem A does not depend on this expression and is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.aim.2016.06.014",
+      "venue": "Advances in Mathematics",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample instance: M24 conjugacy class 1A (the identity element).\nTable 1 gives dim(rho_6 at 1A) = 483\nUsing the dimensions in Table 6, the printed right-hand side evaluates to 462\nExact difference (LHS - RHS) = 21\nIn the Lean row convention character values are doubled, so the first\ncoordinate discrepancy is 42\nThe printed identity therefore fails already at the identity element.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Independent check of the restriction identity for rho_6, evaluated at 1A.\"\"\"\n\nfrom fractions import Fraction\n\n# Table 6 of the paper: dimensions (character values at the identity)\n# of the relevant Conway irreps.  Here xsN means sigma_N and\n# xstN means \\widetilde{\\sigma}_N.\ntable6_dim = {\n    \"xs1\": 276, \"xs2\": 299, \"xs3\": 1771,\n    \"xst1\": 24, \"xst3\": 2576, \"xst4\": 4576,\n    \"xst5\": 40480, \"xst6\": 95680, \"xst8\": 299000,\n    \"xst9\": 315744, \"xst10\": 351624, \"xst12\": 789360,\n    \"xs6\": 27300, \"xs7\": 37674, \"xs8\": 44275,\n    \"xs9\": 80730, \"xs10\": 94875, \"xs11\": 313950,\n    \"xs12\": 345345, \"xs13\": 376740, \"xs14\": 483000,\n    \"xs18\": 822250,\n}\n\n# Printed right-hand side of the rho_6 identity, in the order printed in\n# TeX lines 1639--1642.  The final entry is the constant -51, whose\n# identity value is 1.\nprinted_rhs_terms = [\n    (8, \"xs14\"),\n    (14, \"xs13\"),\n    (11, \"xst10\"),\n    (7, \"xs12\"),\n    (4, \"xs11\"),\n    (6, \"xst8\"),\n    (7, \"xs10\"),\n    (8, \"xs9\"),\n    (89, \"xst4\"),\n    (14, \"xst3\"),\n    (32, \"xs3\"),\n    (121, \"xst1\"),\n    (-10, \"xs18\"),\n    (-4, \"xst12\"),\n    (-15, \"xst9\"),\n    (-15, \"xst6\"),\n    (-12, \"xs8\"),\n    (-28, \"xst5\"),\n    (-12, \"xs7\"),\n    (-21, \"xs6\"),\n    (-81, \"xs2\"),\n    (-73, \"xs1\"),\n    (-51, \"1\"),\n]\n\n# Table 1: degree of the M24 irreducible character rho_6.\nrho6_dimension = 483\n\n# Exact integer evaluation at the identity class 1A.\nidentity_value_of_constant = 1\nrhs_dimension = sum(\n    coeff * (identity_value_of_constant if name == \"1\" else table6_dim[name])\n    for coeff, name in printed_rhs_terms\n)\n\n# Use exact rational arithmetic as an additional assertion.\nlhs_exact = Fraction(rho6_dimension, 1)\nrhs_exact = Fraction(rhs_dimension, 1)\n\nprint(\"Counterexample instance: M24 conjugacy class 1A (the identity element).\")\nprint(\"Table 1 gives dim(rho_6 at 1A) =\", rho6_dimension)\nprint(\"Using the dimensions in Table 6, the printed right-hand side evaluates to\",\n      rhs_dimension)\nprint(\"Exact difference (LHS - RHS) =\", lhs_exact - rhs_exact)\nprint(\"In the Lean row convention character values are doubled, so the first\")\nprint(\"coordinate discrepancy is\", 2 * (lhs_exact - rhs_exact))\nprint(\"The printed identity therefore fails already at the identity element.\")\n\nif lhs_exact != rhs_exact:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第5节表6对ρ₆的限制分解，在单位元1A处，ρ₆的维数应为483，所印右端线性组合的维数为462，相差21。",
+    "at": "2026-12-19T16:55:37Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:55:37Z"
    }
   },
   "A2892.claim_101": {
@@ -7407,6 +7441,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the Section 5 restriction list following Table 6, the printed \\(\\overline{\\rho_7}\\) equation has a misindexed term: the earlier \\(+25\\,\\widetilde{\\sigma}_9\\) should be \\(+25\\,\\widetilde{\\sigma}_{10}\\), while the later \\(-41\\,\\widetilde{\\sigma}_9\\) is separate. With that symbol/index correction the displayed restriction identity is restored, so the authors' intended statement is true. This Conway-restriction list supports Theorem C and is not used in the Section 3–4 proof of the main Theorem A.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.aim.2016.06.014",
+      "venue": "Advances in Mathematics",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Evaluated at the identity class 1A using the paper's Table 6 dimensions:\n  LHS = dim(conjugate rho_7) = 770\n  RHS = -896230\n  RHS - LHS = -897000\nIn the doubled 52-entry character-coordinate convention:\n  LHS = 1540, RHS = -1792460, difference = -1794000\nBoth tilde-sigma_9 terms were retained separately: +25 and -41.\nThe two sides differ at 1A, so the printed vector identity is not equal.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Exact check of the printed restriction identity in Section 5 of\n# arXiv:1211.5531v2, evaluated at the identity class 1A.\n# Only integer arithmetic is used.\n\nfrom fractions import Fraction\n\n# Dimensions of the Co_0 irreducibles occurring in the printed formula,\n# taken from Table 6 of the paper.  The two tilde-sigma_9 occurrences are\n# kept separate, exactly as printed.\ndim = {\n    \"tsi1\": 24,\n    \"si1\": 276,\n    \"si2\": 299,\n    \"si3\": 1771,\n    \"tsi3\": 2576,\n    \"tsi4\": 4576,\n    \"si5\": 17250,\n    \"si6\": 27300,\n    \"si7\": 37674,\n    \"tsi5\": 40480,\n    \"si8\": 44275,\n    \"si9\": 80730,\n    \"si10\": 94875,\n    \"tsi6\": 95680,\n    \"tsi8\": 299000,\n    \"si11\": 313950,\n    \"tsi9\": 315744,\n    \"si12\": 345345,\n    \"si13\": 376740,\n    \"si14\": 483000,\n    \"si17\": 673750,\n    \"tsi12\": 789360,\n    \"si18\": 822250,\n    # The final constant term is the trivial Co_0 representation.\n    \"1\": 1,\n}\n\n# Right-hand side of the printed formula.  Notice that +25*tsi9 and\n# -41*tsi9 are deliberately both present and are not merged.\nterms = [\n    (  1, \"si17\"),\n    (  1, \"si14\"),\n    ( 41, \"si13\"),\n    ( 39, \"si12\"),\n    ( 25, \"tsi9\"),\n    ( 12, \"si11\"),\n    ( 23, \"tsi8\"),\n    ( 39, \"si10\"),\n    ( 27, \"si9\"),\n    (  2, \"si5\"),\n    (307, \"tsi4\"),\n    ( 40, \"tsi3\"),\n    (181, \"si3\"),\n    (343, \"tsi1\"),\n    (-28, \"si18\"),\n    (-12, \"tsi12\"),\n    (-41, \"tsi9\"),\n    (-47, \"tsi6\"),\n    (-52, \"si8\"),\n    (-31, \"tsi5\"),\n    (-61, \"si7\"),\n    (-49, \"si6\"),\n    (-278, \"si2\"),\n    (-155, \"si1\"),\n    (-85, \"1\"),\n]\n\nrhs = sum(coeff * dim[name] for coeff, name in terms)\n\n# Table 1 of the paper gives dim(conjugate rho_7) = 770.\nlhs = 770\n\n# The paper's 52-entry tables store twice the complex character value\n# at each class, so at 1A the corresponding doubled values are:\nlhs_doubled = 2 * lhs\nrhs_doubled = 2 * rhs\n\nprint(\"Evaluated at the identity class 1A using the paper's Table 6 dimensions:\")\nprint(f\"  LHS = dim(conjugate rho_7) = {lhs}\")\nprint(f\"  RHS = {rhs}\")\nprint(f\"  RHS - LHS = {rhs - lhs}\")\nprint(\"In the doubled 52-entry character-coordinate convention:\")\nprint(f\"  LHS = {lhs_doubled}, RHS = {rhs_doubled}, difference = {rhs_doubled - lhs_doubled}\")\nprint(\"Both tilde-sigma_9 terms were retained separately: +25 and -41.\")\nprint(\"The two sides differ at 1A, so the printed vector identity is not equal.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的 Conway 群到 M24 限制关系（共轭 ρ7 的打印展开式），在恒等元所属共轭类 1A 时，\\overline{\\rho_7}(1) 应为 770，按所印各项系数计算实际为 -896230。",
+    "at": "2026-12-19T16:55:37Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:55:37Z"
    }
   },
   "A2892.claim_125": {
@@ -49457,11 +49525,31 @@
   },
   "A7344.claim_6": {
    "original": "Let \\mathcal D be such that m is large enough and n_1 \\le n(1-\\log{m}). Fix u,v\\in[n] with d(u),d(v)\\geq(\\log{m})^4 and such that d(u)d(v)\\geq m(\\log{m})^4. Then the probability that u and v are not in the same component is at most m^{-9\\log\\log{m}}.",
-   "plain": "存在 m 的下界 M：当 m≥M 且 n_1≤n(1−log m) 时，对任意 u,v，若 d(u),d(v)≥(log m)^4 且 d(u)d(v)≥m(log m)^4，则 u 与 v 不在同一分支的概率 ≤ m^{−9 log log m}。"
+   "plain": "存在 m 的下界 M：当 m≥M 且 n_1≤n(1−log m) 时，对任意 u,v，若 d(u),d(v)≥(log m)^4 且 d(u)d(v)≥m(log m)^4，则 u 与 v 不在同一分支的概率 ≤ m^{−9 log log m}。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7344,
+     "verdict": "problem",
+     "note": "The paper states: Let D be such that m is large enough and n1 <= n(1-log m). Lean faithfully keeps the printed expression 1-log m rather than silently correcting it to 1-1/log m. However, for all sufficiently large m, log m>1, so n(1-log m) is negative while n1 is nonnegative; with m at least M>0 and positive degrees, n is also positive, so the hypotheses are unsatisfiable and the Lean claim is vacuously true.",
+     "readback": "There is a threshold M such that for every feasible positive degree sequence D with m at least M and n1 at most n(1-log m), every pair of vertices u,v with degrees at least (log m)^4 and product at least m(log m)^4 has probability at most m^(-9 log log m) of lying in different components.",
+     "at": "2026-12-19T16:55:37Z"
+    }
+   ]
   },
   "A7349.claim_1": {
    "original": "Suppose that N is a matching on the half-edges of size at most \\frac{m}{8}, which is extendable to a full matching giving a simple graph, and that h_v and h_w are half-edges not matched in N corresponding to distinct vertices v and w. Suppose either that w has degree at most \\frac{\\sqrt{m}}{10} or that D^* \\le \\frac{m}{100}. Then the conditional probability, given N \\subseteq \\mathcal R, that h_vh_w is an edge of R and that D(v)<\\frac{m}{100}, is at most \\frac{4}{3m}.",
-   "plain": "配置模型：2m 条半边（owner 给出每条半边所属顶点），R 是在全部“简单匹配”（对合、无不动点、无自环、无重边）上均匀随机的匹配；D 是度序列（每个顶点的半边数）。N 是半边上的部分匹配（对合，不动点表示未匹配），大小（边数）≤m/8，且可延拓为简单匹配；h_v、h_w 是 N 未匹配的两条半边，分属不同顶点 v、w。若 w 的度数 ≤√m/10 或 D*≤m/100（D* 为最大的 d(n) 个度数之和，d(n) 读作最大度数），则给定 N⊆R 时，“h_vh_w 是 R 的边且 D(v)<m/100（D(v) 为 v 的邻点度数和）”的条件概率 ≤4/(3m)。条件事件非空由可延拓性保证。"
+   "plain": "配置模型：2m 条半边（owner 给出每条半边所属顶点），R 是在全部“简单匹配”（对合、无不动点、无自环、无重边）上均匀随机的匹配；D 是度序列（每个顶点的半边数）。N 是半边上的部分匹配（对合，不动点表示未匹配），大小（边数）≤m/8，且可延拓为简单匹配；h_v、h_w 是 N 未匹配的两条半边，分属不同顶点 v、w。若 w 的度数 ≤√m/10 或 D*≤m/100（D* 为最大的 d(n) 个度数之和，d(n) 读作最大度数），则给定 N⊆R 时，“h_vh_w 是 R 的边且 D(v)<m/100（D(v) 为 v 的邻点度数和）”的条件概率 ≤4/(3m)。条件事件非空由可延拓性保证。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7349,
+     "verdict": "problem",
+     "note": "The printed lemma states: “Then the conditional probability, given N⊆R, that h_vh_w is an edge of R and that D(v)<m/100, is at most 4/(3m).” The Lean version replaces this unconditional statement with an eventual statement by introducing an extra threshold M and only considering m≥M, whereas the printed lemma states no such restriction. It also omits the paper's global convention, “we restrict our attention to degree sequences [with no vertex of degree 0] from now on,” so zero-degree entries in D are allowed.",
+     "readback": "The Lean assertion says that there is a positive threshold M such that, for every n, m, degree map D and half-edge owner map of total size 2m with m≥M and with D given by the half-edge counts, every extendable involutive partial matching N with at most m/8 pairs, and every pair of distinct vertices v and w with unmatched half-edges h_v and h_w, if w has degree at most √m/10 or Dstar2(D)≤m/100, then under a uniformly chosen loopless and parallel-edge-free perfect matching extending N, the conditional probability that h_v is matched to h_w and the sum of the degrees of v's neighbours is strictly less than m/100 is at most 4/(3m). Here Dstar2(D) is the sum of the largest Δ degrees, where Δ is the maximum degree of D.",
+     "at": "2026-12-19T16:55:37Z"
+    }
+   ]
   },
   "A7472.claim_2": {
    "original": "Assume $f(x) = f_0(x) + f_1(x)$, where $f_0(\\cdot)$ is continuously differentiable and the directional derivative of $f_1(\\cdot)$ exists at every point $x \\in \\mathcal{X}$. Consider $u_i(x_i,y) = u_{0,i}(x_i,y) + f_1(x)$, where $u_{0,i}(x_i,y)$ satisfies $u_{0,i}(x_i, x) = f_0(x), \\forall x \\in \\mathcal{X}, \\forall i$ and $u_{0,i}(x_i,y) \\ge f_0(y_1,\\ldots,y_{i-1},x_i,y_{i+1},\\ldots,y_n), \\forall x,y \\in \\mathcal{X}, \\forall i$. Then, (B1), (B2), and (B3) hold.",

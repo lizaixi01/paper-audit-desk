@@ -30586,6 +30586,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The paper's Johnson–Lindenstrauss lemma (Lemma 7) is false as printed because it omits an upper restriction on ε; the Lean counterexample uses n=2^32, k=1, d=30, ε=28, where a sign matrix fails the required projection estimates and the asserted probability cannot hold. This is a boundary-case failure that is repaired by restricting to ε≤1, which all applications in the main Theorem 1 already satisfy. Theorem 1's proof does not depend on this lemma, so the main theorem and claimed polynomial sparsification guarantee survive.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "doi": "10.1137/080734029",
+      "venue": "SIAM Journal on Computing",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to printed Lemma 7 of arXiv:0803.0929v4\nn = 4294967296, d = 30, k = 1, epsilon = 28\nVectors: one all-ones vector in R^30 and n-1 zero vectors.\nAllowed squared projection interval: [-810, 870]\nTotal sign matrices Q: 1073741824 (2^30)\nSuccessful Q count: 1073741822\nFailing Q grouped by |sum of signs|: {30: 2}\nFailures occur only for all-plus and all-minus rows (S = +/-30).\n24*log(n)/epsilon^2 <= 24*32/784 = 48/49 < 1 = k\nPrinted lower bound on probability: 4294967295/4294967296 = 4294967295/4294967296\nActual probability: 536870911/536870912 = 536870911/536870912\nActual - required: -7/4294967296\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import comb\n\n\ndef main():\n    # Counterexample taken from the Lean refutation:\n    # n = 2^32, d = 30, k = 1, epsilon = 28,\n    # one vector is (1,...,1) in R^30, all other n-1 vectors are zero.\n    n = 1 << 32\n    d = 30\n    k = 1\n    eps = 28\n\n    # The two possible nonzero squared distances between witness vectors:\n    # +30 between the all-ones vector and a zero vector,\n    # 0 between two zero vectors.\n    norm_sq = Fraction(d)\n    lower = (1 - eps) * norm_sq       # -810\n    upper = (1 + eps) * norm_sq       # 870\n\n    # For k = 1, a sign row has entries in {-1,+1}^30.\n    # Let r be the number of -1 entries. Then\n    # S = sum of signs = 30 - 2r, and ||Q v_0||^2 = S^2.\n    # There are C(30, r) sign rows with this r.\n    total_outcomes = 0\n    successful_outcomes = 0\n    failing_abs_sums = {}\n\n    for r in range(d + 1):\n        count = comb(d, r)\n        total_outcomes += count\n\n        s = d - 2 * r\n        projected_sq = Fraction(s * s)\n\n        # The zero-vs-zero pairs always give 0 on both sides and pass.\n        # Thus the event is determined by the nonzero vector's projection.\n        ok = (lower <= projected_sq <= upper)\n        if ok:\n            successful_outcomes += count\n        else:\n            failing_abs_sums[abs(s)] = failing_abs_sums.get(abs(s), 0) + count\n\n    assert total_outcomes == (1 << d)\n\n    actual_probability = Fraction(successful_outcomes, total_outcomes)\n    required_probability = Fraction(n - 1, n)  # 1 - 1/n\n\n    # Check the printed size hypothesis. For both natural log and base-2 log,\n    # log(n) <= 32 because n = 2^32. Hence\n    # 24*log(n)/28^2 <= 24*32/28^2 = 48/49 < 1 = k.\n    size_upper_bound = Fraction(24 * 32, eps * eps)  # 48/49\n    size_hypothesis_holds = Fraction(k) >= size_upper_bound\n\n    hypotheses_hold = (\n        n > 0 and k > 0 and eps > 0 and size_hypothesis_holds\n    )\n\n    # The printed statement requires actual_probability >= 1 - 1/n.\n    statement_fails = hypotheses_hold and actual_probability < required_probability\n\n    print(\"Counterexample to printed Lemma 7 of arXiv:0803.0929v4\")\n    print(f\"n = {n}, d = {d}, k = {k}, epsilon = {eps}\")\n    print(\"Vectors: one all-ones vector in R^30 and n-1 zero vectors.\")\n    print(f\"Allowed squared projection interval: [{lower}, {upper}]\")\n    print(f\"Total sign matrices Q: {total_outcomes} (2^30)\")\n    print(f\"Successful Q count: {successful_outcomes}\")\n    print(f\"Failing Q grouped by |sum of signs|: {failing_abs_sums}\")\n    print(\"Failures occur only for all-plus and all-minus rows (S = +/-30).\")\n    print(f\"24*log(n)/epsilon^2 <= 24*32/784 = {size_upper_bound} < 1 = k\")\n    print(f\"Printed lower bound on probability: {required_probability} \"\n          f\"= {required_probability.numerator}/{required_probability.denominator}\")\n    print(f\"Actual probability: {actual_probability} \"\n          f\"= {actual_probability.numerator}/{actual_probability.denominator}\")\n    print(f\"Actual - required: {actual_probability - required_probability}\")\n\n    print(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 4 节中编号为 7 的引理，在 n=2^32、d=30、k=1、ε=28，且固定向量为一个 30 维全 1 向量和 2^32−1 个零向量时，Johnson–Lindenstrauss 条件成立的概率应至少为 (2^32−1)/2^32，实际是 (2^29−1)/2^29。",
+    "at": "2026-12-19T16:55:37Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:55:37Z"
    }
   },
   "A3800.claim_12": {
