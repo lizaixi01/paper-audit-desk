@@ -1455,8 +1455,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1132,
-   "todo": 33,
-   "wait": 899,
+   "todo": 32,
+   "wait": 900,
    "done": 156,
    "act_papers": 22,
    "claimed": 0,
@@ -3659,12 +3659,6 @@
      "title": "A proof of the stability of extremal graphs, Simonovits' stability from Szemerédi's regularity",
      "rows": [
       {
-       "id": "A6708.claim_11",
-       "k": "disputed",
-       "label": "Proof step: Turan candidate bound in the proof of Theorem 1",
-       "why": "The paper first says “The sum of the right hand sides is exactly e(K(V_1, V_2, ..., V_s))”, but then prints “e(K(V_1, V_2, ..., V_p)) ≤ e(T_{n,p})”. The Lean statement silently uses the s-part count and bounds it by the p-part maximum, effectively correcting the printed subscript p to s (or implicit"
-      },
-      {
        "id": "A6708.claim_10",
        "k": "frozen",
        "label": "Proof step: the step centers form a clique (s ≤ p)"
@@ -3688,6 +3682,11 @@
        "id": "A6708.claim_8",
        "k": "frozen",
        "label": "Homomorphism criterion (intended): s ≥ χ(F)"
+      },
+      {
+       "id": "A7473.claim_11",
+       "k": "pending",
+       "label": "Proof step: Turan candidate bound in the proof of Theorem 1"
       },
       {
        "id": "A2878.claim_12",
@@ -3821,14 +3820,14 @@
        "id": "A2878.claim_11",
        "label": "Proof step: Turan candidate bound in the proof of Theorem 1",
        "why": "The two claims assert different inequalities. First (Audit.A2878.claim_11): \"∀ (a m p : ℕ), m = 0 ∨ 0 < p → a * m + turanEdges m p ≤ turanEdges (a + m) (p + 1)\" — an 'add one more part of size a to a p-partite graph on m vertices' inequality. Second (Audit.A2878s11.claim_1): \"∀ (n p s : ℕ), 1 ≤ n → ；First: '∀ (a m p : ℕ), m = 0 ∨ 0 < p → a * m + turanEdges m p ≤ turanEdges (a + m) (p + 1)'. Second: '∀ (n p s : Nat), 1 ≤ n → 1 ≤ p → s ≤ p → ∀ a : Fin s → Nat, (∑ i, a i) = n → (∀ i, 1 ≤ a i) → (∑ ",
-       "replacement": "A6708",
+       "replacement": "A7473",
        "matched": true
       },
       {
        "id": "A2878.claim_14",
        "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2",
        "why": "Audit.A2878.claim_14 quantifies over unrestricted '(p : ℕ) (α : ℝ)', whereas Audit.A2878s14.claim_1 includes the hypotheses '1 ≤ p →' and '0 < α →' in '∀ (n p : ℕ), 1 ≤ p → ∀ (α : ℝ), 0 < α →'.；Audit.A2878.claim_14 uses an arbitrary type V with Fintype V and omits hypotheses 1 ≤ p and 0 < α, whereas Audit.A2878s14.claim_1 uses Fin n and explicitly includes 1 ≤ p and 0 < α.",
-       "replacement": "A6708",
+       "replacement": "A7473",
        "matched": true
       },
       {
@@ -3851,6 +3850,13 @@
        "why": "",
        "replacement": "A6708",
        "matched": true
+      },
+      {
+       "id": "A6708.claim_11",
+       "label": "Proof step: Turan candidate bound in the proof of Theorem 1",
+       "why": "The paper first says “The sum of the right hand sides is exactly e(K(V_1, V_2, ..., V_s))”, but then prints “e(K(V_1, V_2, ..., V_p)) ≤ e(T_{n,p})”. The Lean statement silently uses the s-part count and bounds it by the p-part maximum, effectively correcting the printed subscript p to s (or implicitly padding the undefined parts with zeros), which violates the as-printed rule.",
+       "replacement": "A7473",
+       "matched": true
       }
      ],
      "stages": [
@@ -3860,8 +3866,8 @@
       2,
       2
      ],
-     "todo": 6,
-     "wait": 5,
+     "todo": 5,
+     "wait": 6,
      "done": 2,
      "act": true
     },
