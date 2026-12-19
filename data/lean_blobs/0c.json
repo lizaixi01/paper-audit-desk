@@ -47574,11 +47574,31 @@
   },
   "A7081.claim_2": {
    "original": "The spectrum of the corona $G\\circ H$ is determined by the spectrum of $G$ and the spectra of the proper subgraphs of $H$ (or more economically, only from the spectra of those subgraphs obtained by deleting paths from $H$).",
-   "plain": "「同谱」用特征多项式相同表示。cofSum H i j 取 (XI-B) 的伴随矩阵的 (i,j) 元；由论文中的 Schwenk 定理它正是「删去 i 到 j 的路径后所得子图」的特征多项式之和，对应括号里的经济说法。结论：若 f_{G₁}=f_{G₂}、f_{H₁}=f_{H₂} 且所有 cofSum 相同，则 G₁∘H₁ 与 G₂∘H₂ 的特征多项式相同（谱相同）。印刷版只写 proper subgraphs；但删路径子图的谱只给出伴随矩阵（分子），定出 χ_H 还需要分母 f_H：例如 K₂ 与两条孤立边 2K₁ 的所有真子图谱相同，而 coronal 分别为 2/(λ-1) 与 2/λ，故这里把 H 自身的谱也列入前提。"
+   "plain": "「同谱」用特征多项式相同表示。cofSum H i j 取 (XI-B) 的伴随矩阵的 (i,j) 元；由论文中的 Schwenk 定理它正是「删去 i 到 j 的路径后所得子图」的特征多项式之和，对应括号里的经济说法。结论：若 f_{G₁}=f_{G₂}、f_{H₁}=f_{H₂} 且所有 cofSum 相同，则 G₁∘H₁ 与 G₂∘H₂ 的特征多项式相同（谱相同）。印刷版只写 proper subgraphs；但删路径子图的谱只给出伴随矩阵（分子），定出 χ_H 还需要分母 f_H：例如 K₂ 与两条孤立边 2K₁ 的所有真子图谱相同，而 coronal 分别为 2/(λ-1) 与 2/λ，故这里把 H 自身的谱也列入前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7081,
+     "verdict": "problem",
+     "note": "The printed corollary says: 'The spectrum of the corona G∘H is determined by the spectrum of G and the spectra of the proper subgraphs of H (or more economically, only from the spectra of those subgraphs obtained by deleting paths from H).' The Lean claim instead assumes equality of the characteristic polynomial of H and of every labelled entry of the adjugate of λI−A(H); it does not state the printed hypothesis about the spectra of all path-deleted subgraphs. Thus it formalises a different, intermediate cofactor-determinacy statement rather than the corollary as printed.",
+     "readback": "For every m,n and every pair of simple graphs G₁,G₂ on m vertices and H₁,H₂ on n vertices, if G₁ and G₂ have the same characteristic polynomial, H₁ and H₂ have the same characteristic polynomial, and every labelled entry (i,j) of the polynomial adjugate of λI−A(H₁) equals the corresponding entry for H₂, then the corona characteristic polynomials of G₁∘H₁ and G₂∘H₂ are equal.",
+     "at": "2026-12-19T10:31:23Z"
+    }
+   ]
   },
   "A7081.claim_3": {
    "original": "Let $H$ be $r$-regular on $n$ vertices. Then $\\chi_H(\\lambda)=\\frac{n}{\\lambda-r}$. Thus for any graph $G$, the spectrum of $G\\circ H$ is precisely: every non-maximal eigenvalue of $H$, each with multiplicity $|G|$; the two eigenvalues $\\frac{\\mu+r\\pm\\sqrt{(r-\\mu)^2+4n}}{2}$ for each eigenvalue $\\mu$ of $G$.",
-   "plain": "n>0 取论文的非空图约定；r-正则指每个顶点的度都是 r。谱用 ℂ 上特征多项式根的重集表示：old 部分按字面读法取 f_H 的所有 ≠ r 的根（保留各自重数），再整体重复 |G| 份；new 部分对 f_G 的每个根 μ（带重数）取二次多项式 λ²-(μ+r)λ+(μr-n) 的两根，即印刷的 (μ+r±√((r-μ)²+4n))/2。注意：若 H 不连通，f_H 中 r 的重数为分支数，字面读法与真实谱可能不一致；论文正文另说 old 部分是「g 的根」，按那读法则应只删去一个 r。"
+   "plain": "n>0 取论文的非空图约定；r-正则指每个顶点的度都是 r。谱用 ℂ 上特征多项式根的重集表示：old 部分按字面读法取 f_H 的所有 ≠ r 的根（保留各自重数），再整体重复 |G| 份；new 部分对 f_G 的每个根 μ（带重数）取二次多项式 λ²-(μ+r)λ+(μr-n) 的两根，即印刷的 (μ+r±√((r-μ)²+4n))/2。注意：若 H 不连通，f_H 中 r 的重数为分支数，字面读法与真实谱可能不一致；论文正文另说 old 部分是「g 的根」，按那读法则应只删去一个 r。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7081,
+     "verdict": "ok",
+     "note": "The paper states χ_H(λ)=n/(λ−r), followed by all non-maximal eigenvalues of H to multiplicity |G| and the quadratic eigenvalues for each eigenvalue μ of G. The Lean multiset formula preserves those multiplicities through the root multiset and reproduces the quadratic obtained from λ−n/(λ−r)=μ.",
+     "readback": "For every positive n, every r and every simple graph H on n vertices in which every vertex has degree r, the coronal of H is n/(λ−r). Furthermore, for every simple graph G on m vertices, the multiset of all complex roots, with multiplicity, of the corona characteristic polynomial consists of m copies of every root of f_H other than r, together with, for every root μ of f_G, the roots of X²−(μ+r)X+μr−n.",
+     "at": "2026-12-19T10:31:23Z"
+    }
+   ]
   },
   "A7116.claim_4": {
    "original": "Let $H$ be a normal torsion-free subgroup of a group $\\,G$. If $\\,G/H$ is Jordan, then $G$ is Jordan with $J_{G}=J_{G\\!/\\!H}$.",

@@ -37810,6 +37810,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Example 3.2, Table 3 prints the symmetric entries U*(c,q)=U*(q,c)=q. Since c∥q, U*(c,0)=c, and U*(e,q)=q, monotonicity forces U*(c,q) to dominate both c and q, hence to equal their join ρ; replacing that single symmetric value by ρ repairs the table. Thus the defect is a constant/table-entry slip, not an intended counterexample, and it does not affect Theorems 3.1–3.4, which quantify abstractly over a valid input uninorm satisfying the stated hypotheses.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2024
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "[0,rho] = indices 0..5: True\nClosure, commutative, associative, unit e, increasing: True True True True False\nq in I_e^rho: True ; U* in U_b: True\nNeutral(Low(rho), e, U*): False\nMonotonicity violation at x=c, 0 <= q:\n  U*(c,0) = 3 (c), U*(c,q) = 4 (q), c <= q = False\nMonotonicity condition fails: True\nCONFIRMED\n",
+     "script": "# Independent check using the definitions of the paper:\n# A uninorm on a sublattice must be closed, commutative, associative,\n# increasing in each argument, and have the specified neutral element.\n\n# Fig. 1.2 of the paper: order relation encoded by the set of upper elements\n# for the 11 lattice points, in the order\n# 0, f, e, c, q, rho, *, *, *, d, 1.\n# Bit y of row[x] is 1 exactly when x <= y.\nrows = [\n    2047, 1918, 1644, 1576, 1584, 1568,\n    1600, 1152, 1280, 1536, 1024\n]\n\ndef le(x, y):\n    return ((rows[x] >> y) & 1) == 1\n\n# Indices of the elements used in the paper's Example 3.2 / Table 3\nzero = 0\nf    = 1\ne    = 2\nc    = 3\nq    = 4\nrho  = 5\n\n# Table 3: U* on [0, rho] = {0, f, e, c, q, rho}.\nU = [\n    [0, 0, 0, 3, 4, 5],\n    [0, 1, 1, 3, 4, 5],\n    [0, 1, 2, 3, 4, 5],\n    [3, 3, 3, 3, 4, 5],\n    [4, 4, 4, 4, 4, 5],\n    [5, 5, 5, 5, 5, 5],\n]\n\ndomain = range(6)  # exactly the elements <= rho\n\n# Verify the interval [0, rho] consists of indices 0,...,5.\nlow_rho = [x for x in range(11) if le(x, rho)]\nfilled = (low_rho == list(domain))\n\nclosure = all(U[x][y] in domain for x in domain for y in domain)\ncommutative = all(U[x][y] == U[y][x] for x in domain for y in domain)\nassociative = all(\n    U[U[x][y]][z] == U[x][U[y][z]]\n    for x in domain for y in domain for z in domain\n)\nunit_e = all(U[e][x] == x for x in domain)\n\n# Increasingness in each argument, according to the lattice order.\ninc_right = all(\n    le(U[a][x], U[a][y])\n    for a in domain for x in domain for y in domain\n    if le(x, y)\n)\ninc_left = all(\n    le(U[x][a], U[y][a])\n    for a in domain for x in domain for y in domain\n    if le(x, y)\n)\nincreasing = inc_left and inc_right\n\nneutral_on_low_rho = (\n    closure and commutative and associative and increasing and unit_e\n)\n\n# Additional conditions printed in the Example / Theorem 3.1.\nq_in_I_e_rho = (\n    (not le(q, e)) and (not le(e, q)) and (le(q, rho) or le(rho, q))\n)\n\n# U* is in U_b if U*(x,y) <= e implies x <= e and y <= e.\nU_in_Ub = all(\n    (le(x, e) and le(y, e))\n    for x in domain for y in domain\n    if le(U[x][y], e)\n)\n\n# Exact obstruction: 0 <= q, but U*(c,0)=c and U*(c,q)=q,\n# although c <= q is false in L_B12.\nlhs = U[c][zero]\nrhs = U[c][q]\nmonotonicity_counterexample = (\n    le(zero, q) and not le(lhs, rhs)\n)\n\nprint(\"[0,rho] = indices 0..5:\", filled)\nprint(\"Closure, commutative, associative, unit e, increasing:\",\n      closure, commutative, associative, unit_e, increasing)\nprint(\"q in I_e^rho:\", q_in_I_e_rho, \"; U* in U_b:\", U_in_Ub)\nprint(\"Neutral(Low(rho), e, U*):\", neutral_on_low_rho)\nprint(\"Monotonicity violation at x=c, 0 <= q:\")\nprint(\"  U*(c,0) =\", lhs, \"(c), U*(c,q) =\", rhs, \"(q), c <= q =\", le(c, q))\nprint(\"Monotonicity condition fails:\", monotonicity_counterexample)\n\nprinted_statement_holds = filled and neutral_on_low_rho\nprint(\"CONFIRMED\" if not printed_statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节定理 3.1 与例 3.2 表 3，在 L_{B,12} 中 0≤q 且 c 与 q 不可比、U*(c,0)=c 和 U*(c,q)=q 时，第二变量单调性所要求的 c≤q 应为 true，实际是 c≤q=false。",
+    "at": "2026-12-19T10:31:23Z",
+    "passed": true,
+    "publish_at": "2026-12-19T10:31:23Z"
    }
   },
   "A4985.claim_28": {

@@ -38139,6 +38139,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Example 3.3, Fig. 1.3 places s below ρ, so [0,ρ] contains five elements, whereas Table 5's listed domain omits s; the Lean counterexample is just the omitted index ⟨4⟩. This is a single omitted-element/domain-list slip, and the paper's own later use of s with m relies on s being in the interval below ρ. Example 3.3 is illustrative only, and none of the main Theorems 3.1–3.4 depends on it, so the main results are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2024
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Elements of Fig. 1.3 lattice: 0, q, e, rho, s, t, m, d, 1\nOrder facts: 0 < q < e < rho < d < 1; s <= rho and s <= t.\n[0,rho] computed from Fig. 1.3 = {'s', '0', 'rho', 'q', 'e'}\nDomain represented by Table 5/Tab:0121 = {'rho', '0', 'q', 'e'}\nElements of [0,rho] absent from Table 5 = {'s'}\nElements in Table 5 not in [0,rho] = set()\nIndeed, s <= rho is True and 0 <= s is True\nHence Table 5 omits U*(s,y) for every y in [0,rho], so the printed\nmap U*: [0,rho]^2 -> [0,rho] is not defined on all of its stated domain.\nQuoted cells from Eq. (1): U(t,m) = d and U(s,m) = 1\nSince s <= t is True but U(s,m) <= U(t,m) is False , the stated monotonicity violation is reproduced.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Standard library only.\n\nELEMENTS = (\"0\", \"q\", \"e\", \"rho\", \"s\", \"t\", \"m\", \"d\", \"1\")\n\n# Cover relations read from Fig. 1.3 of the paper.\nCOVERS = (\n    (\"0\", \"q\"),\n    (\"0\", \"s\"),\n    (\"0\", \"m\"),\n    (\"q\", \"e\"),\n    (\"e\", \"rho\"),\n    (\"rho\", \"d\"),\n    (\"s\", \"rho\"),\n    (\"s\", \"t\"),\n    (\"t\", \"d\"),\n    (\"m\", \"d\"),\n    (\"d\", \"1\"),\n)\n\ndef build_order():\n    \"\"\"Reflexive-transitive closure of the cover relations.\"\"\"\n    le = {(x, x) for x in ELEMENTS}\n    le.update(COVERS)\n    changed = True\n    while changed:\n        changed = False\n        new_pairs = set()\n        for x in ELEMENTS:\n            for y in ELEMENTS:\n                if (x, y) not in le:\n                    continue\n                for z in ELEMENTS:\n                    if (y, z) in le and (x, z) not in le:\n                        new_pairs.add((x, z))\n        if new_pairs:\n            le.update(new_pairs)\n            changed = True\n    return le\n\nLE = build_order()\n\ndef leq(x, y):\n    return (x, y) in LE\n\ndef comparable(x, y):\n    return leq(x, y) or leq(y, x)\n\ndef parallel(x, y):\n    return not comparable(x, y)\n\ndef join(x, y):\n    \"\"\"Unique least upper bound in this finite lattice.\"\"\"\n    uppers = [z for z in ELEMENTS if leq(x, z) and leq(y, z)]\n    least = [z for z in uppers if all(leq(z, w) for w in uppers)]\n    assert len(least) == 1, (x, y, least)\n    return least[0]\n\ndef main():\n    # Basic checks that the order is a bounded partial order.\n    assert all(\n        not (leq(x, y) and leq(y, x) and x != y)\n        for x in ELEMENTS for y in ELEMENTS\n    )\n    assert all(leq(\"0\", x) and leq(x, \"1\") for x in ELEMENTS)\n\n    # The paper's interval [0, rho], using its own definition:\n    # [a,b] = {x : a <= x <= b}.\n    interval_0_rho = [\n        x for x in ELEMENTS if leq(\"0\", x) and leq(x, \"rho\")\n    ]\n\n    # Domain actually appearing as row/column labels in Table 5 (Tab:0121).\n    table5_domain = [\"0\", \"q\", \"e\", \"rho\"]\n\n    actual_set = set(interval_0_rho)\n    table_set = set(table5_domain)\n    missing_from_table = actual_set - table_set\n    extra_in_table = table_set - actual_set\n\n    # Table 5 itself, included to make the object being tested explicit.\n    table5 = {\n        (\"0\", \"0\"): \"0\",   (\"0\", \"q\"): \"0\",   (\"0\", \"e\"): \"0\",   (\"0\", \"rho\"): \"rho\",\n        (\"q\", \"0\"): \"0\",   (\"q\", \"q\"): \"q\",   (\"q\", \"e\"): \"q\",   (\"q\", \"rho\"): \"rho\",\n        (\"e\", \"0\"): \"0\",   (\"e\", \"q\"): \"q\",   (\"e\", \"e\"): \"e\",   (\"e\", \"rho\"): \"rho\",\n        (\"rho\", \"0\"): \"rho\", (\"rho\", \"q\"): \"rho\", (\"rho\", \"e\"): \"rho\", (\"rho\", \"rho\"): \"rho\",\n    }\n    assert set(table5) == {\n        (x, y) for x in table5_domain for y in table5_domain\n    }\n\n    # Compute Eq. (1) of the paper in the cases relevant to the two cells\n    # quoted in Example 3.3. These cases do not depend on an unprovided U*(s,.).\n    low_rho = actual_set\n    low_e = {x for x in ELEMENTS if leq(x, \"e\")}\n    I_e_rho = {\n        x for x in ELEMENTS if parallel(x, \"e\") and parallel(x, \"rho\")\n    }\n\n    def formula_value(x, y):\n        if x in low_rho and y in low_rho:\n            if (x, y) not in table5:\n                raise KeyError(\n                    f\"U*({x},{y}) is required by Eq. (1) but absent from Table 5\"\n                )\n            return table5[(x, y)]\n        if x not in low_rho and y in low_e:\n            return x\n        if x in low_e and y not in low_rho:\n            return y\n        if x in I_e_rho and y in I_e_rho:\n            return join(join(x, y), \"q\")\n        return \"1\"\n\n    value_t_m = formula_value(\"t\", \"m\")\n    value_s_m = formula_value(\"s\", \"m\")\n\n    # The interval mismatch is the decisive failure.\n    printed_domain_statement_fails = bool(missing_from_table or extra_in_table)\n\n    # Independently check the quoted values and the claimed monotonicity failure.\n    s_is_below_t = leq(\"s\", \"t\")\n    monotonicity_witness = not leq(value_s_m, value_t_m)\n\n    print(\"Elements of Fig. 1.3 lattice:\", \", \".join(ELEMENTS))\n    print(\"Order facts: 0 < q < e < rho < d < 1; s <= rho and s <= t.\")\n    print(\"[0,rho] computed from Fig. 1.3 =\", set(actual_set))\n    print(\"Domain represented by Table 5/Tab:0121 =\", table_set)\n    print(\"Elements of [0,rho] absent from Table 5 =\", set(missing_from_table))\n    print(\"Elements in Table 5 not in [0,rho] =\", set(extra_in_table))\n    print(\"Indeed, s <= rho is\", leq(\"s\", \"rho\"), \"and 0 <= s is\", leq(\"0\", \"s\"))\n    print(\"Hence Table 5 omits U*(s,y) for every y in [0,rho], so the printed\")\n    print(\"map U*: [0,rho]^2 -> [0,rho] is not defined on all of its stated domain.\")\n    print(\"Quoted cells from Eq. (1): U(t,m) =\", value_t_m,\n          \"and U(s,m) =\", value_s_m)\n    print(\"Since s <= t is\", s_is_below_t, \"but U(s,m) <= U(t,m) is\",\n          leq(value_s_m, value_t_m), \", the stated monotonicity violation is reproduced.\")\n\n    if printed_domain_statement_fails:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第3节的例3.3（Table 5），在 L_B13 取 Fig.1.3 的格序且 r=ρ 时，[0,ρ] 的定义域应为 {0,q,e,s,ρ}，实际是 {0,q,e,ρ}。",
+    "at": "2026-12-19T10:31:23Z",
+    "passed": true,
+    "publish_at": "2026-12-19T10:31:23Z"
    }
   },
   "A4985.claim_25": {

@@ -40771,6 +40771,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The failure is in the preliminary global-operations construction (Theorem 2.6 / label th2.5, especially the second formula in the displayed theorem): the Lean counterexample on a three-element chain with e=a=1 and an admissible global t-norm shows the proposed operation does not even have e as neutral element at (e,e). This is not a one-symbol misprint; the statement needs its global T/S hypotheses corrected to interval operations neutral at e (and the parameter a specified), as the paper's later iterative construction effectively does. The paper's main Theorem 2.1 and the interval-restricted construction do not depend on the false global claim, so the main result survives.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3233/jifs-224537",
+      "venue": "Journal of Intelligent & Fuzzy Systems",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Lattice elements represented as {0,1,2} with reversed order:\n    2 = 0_L <_L 1 <_L 0 = 1_L\nNeutral element: e = 1, parameter a = 1\nT(x,y) = max(x,y), S(x,y) = y if x=2, else x if y=2, else 0\n\nVerified: T is a global t-norm and S is a global t-conorm as defined by the paper.\nVerified: e is distinct from 0_L=2 and 1_L=0.\n\nPaper's U_c cases at (e,e):\n  e belongs to [e, 1_L], so the second case applies.\n  U_c(e,e) = S(1,1) = 0 = 1_L.\n\nRequired by neutral element e: U_c(e,e) = e = 1\nComputed from paper's formula: U_c(e,e) = 0\nNeutral-element failures found: [(1, 1, 0, 1), (1, 1, 0, 1)]\n\nTherefore U_c is not a uninorm with neutral element e on this instance.\nThe printed second-construction claim fails.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nCounterexample check for the second construction (U_c) on a bounded lattice,\nfollowing the paper's definitions directly.\n\nThree-element lattice used by the Lean counterexample:\n    elements {0,1,2}, with the order reversed from the natural order on Fin 3:\n        2 = 0_L  <_L  1  <_L  0 = 1_L.\nThus:\n    le_L(x,y)  <=>  x >= y   (ordinary integer comparison).\n\nChoose e = a = 1.\nGlobal operations:\n    T(x,y) = max(x,y)  (ordinary max), a t-norm w.r.t. this order, neutral 1_L=0.\n    S(x,y) = y if x=2; x if y=2; otherwise 0,\nwhich is a t-conorm w.r.t. this order, neutral 0_L=2.\n\"\"\"\n\nfrom itertools import product\n\nELEMENTS = (0, 1, 2)\n\n# Order of L: reversed integer order.\ndef le_L(x, y):\n    return x >= y\n\nBOT = 2      # 0_L\nTOP = 0      # 1_L\nE = 1\nA = 1\n\n# Lattice meet in L: max in ordinary integer order.\ndef meet_L(x, y):\n    return max(x, y)\n\n# Global t-norm with neutral TOP=0.\ndef T(x, y):\n    return max(x, y)\n\n# Global t-conorm with neutral BOT=2.\ndef S(x, y):\n    if x == BOT:\n        return y\n    if y == BOT:\n        return x\n    return TOP\n\ndef is_commutative(P):\n    return all(P(x, y) == P(y, x) for x, y in product(ELEMENTS, repeat=2))\n\ndef is_associative(P):\n    return all(\n        P(P(x, y), z) == P(x, P(y, z))\n        for x, y, z in product(ELEMENTS, repeat=3)\n    )\n\ndef is_order_monotone(P):\n    # Increase in each argument; commutativity reduces both to the second.\n    for x, y, z in product(ELEMENTS, repeat=3):\n        if le_L(y, z) and not le_L(P(x, y), P(x, z)):\n            return False\n    return True\n\ndef has_neutral(P, e):\n    return all(P(e, x) == x and P(x, e) == x for x in ELEMENTS)\n\nassert is_commutative(T) and is_associative(T) and is_order_monotone(T)\nassert has_neutral(T, TOP)\n\nassert is_commutative(S) and is_associative(S) and is_order_monotone(S)\nassert has_neutral(S, BOT)\n\n# Verify e is neither bottom nor top.\nassert E != BOT and E != TOP\n\n# Paper's intervals and incomparability set for L.\n# [0_L, e) consists of x with x <=_L e and x != e.\ndef in_bottom_interval_strict(x):\n    return le_L(x, E) and x != E\n\n# [e, 1_L].\ndef in_high_interval(x):\n    return le_L(E, x) and le_L(x, TOP)\n\n# I_e = incomparable with e.\ndef incomparable_with_e(x):\n    return (not le_L(x, E)) and (not le_L(E, x))\n\n# I_e union [0_L,e).\ndef low_or_incomp(x):\n    return incomparable_with_e(x) or in_bottom_interval_strict(x)\n\n# Paper's second construction U_c, with parameter a.\ndef U_c(x, y):\n    if in_bottom_interval_strict(x) and in_bottom_interval_strict(y):\n        return T(x, y)\n    if in_high_interval(x) and in_high_interval(y):\n        return S(x, y)\n    if low_or_incomp(x) and in_high_interval(y):\n        return x\n    if in_high_interval(x) and low_or_incomp(y):\n        return y\n    return T(meet_L(x, A), meet_L(y, A))\n\n# Check the neutral-element condition, which a uninorm with neutral e must satisfy.\nneutral_failures = []\nfor x in ELEMENTS:\n    if U_c(E, x) != x:\n        neutral_failures.append((E, x, U_c(E, x), x))\n    if U_c(x, E) != x:\n        neutral_failures.append((x, E, U_c(x, E), x))\n\n# The decisive value, matching the Lean refutation:\nactual = U_c(E, E)\nexpected = E\n\nprint(\"Lattice elements represented as {0,1,2} with reversed order:\")\nprint(\"    2 = 0_L <_L 1 <_L 0 = 1_L\")\nprint(\"Neutral element: e = 1, parameter a = 1\")\nprint(\"T(x,y) = max(x,y), S(x,y) = y if x=2, else x if y=2, else 0\")\nprint()\nprint(\"Verified: T is a global t-norm and S is a global t-conorm as defined by the paper.\")\nprint(\"Verified: e is distinct from 0_L=2 and 1_L=0.\")\nprint()\nprint(\"Paper's U_c cases at (e,e):\")\nprint(\"  e belongs to [e, 1_L], so the second case applies.\")\nprint(\"  U_c(e,e) = S(1,1) = 0 = 1_L.\")\nprint()\nprint(f\"Required by neutral element e: U_c(e,e) = e = {expected}\")\nprint(f\"Computed from paper's formula: U_c(e,e) = {actual}\")\nprint(f\"Neutral-element failures found: {neutral_failures}\")\nprint()\nprint(\"Therefore U_c is not a uninorm with neutral element e on this instance.\")\nprint(\"The printed second-construction claim fails.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第2节定理2.6的第二种构造 U_c，在元素集 {0,1,2} 取反向序（2=0_L <_L 1 <_L 0=1_L）、e=a=1、全局 t-范数 T(x,y)=max(x,y) 以及全局 t-余范数 S（S(2,y)=y，S(x,2)=x，其余为 0）时，中性条件要求的 U_c(e,e) 应为 e=1，实际是 1_L=0。",
+    "at": "2026-12-19T10:31:23Z",
+    "passed": true,
+    "publish_at": "2026-12-19T10:31:23Z"
    }
   },
   "A4832.claim_4": {
