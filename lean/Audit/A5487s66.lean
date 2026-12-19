@@ -1,0 +1,27 @@
+import Mathlib
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Audit.A5487s66
+
+open Set
+abbrev D := ENNReal
+abbrev I := Set.Icc (0 : ℝ) 1
+abbrev F := D → I
+
+def distLaw (f : F) :=
+  f 0 = 0 ∧ f ⊤ = 1 ∧ Monotone f ∧
+  ∀ t ∈ Ioo (0 : D) ⊤, ContinuousWithinAt f (Iic t) t
+
+def opLaw {A : Type} [Preorder A] (e : A) (m : A → A → A) :=
+  (∀ x, m e x = x) ∧ (∀ x y, m x y = m y x) ∧
+  (∀ x y z, m x (m y z) = m (m x y) z) ∧
+  (∀ x, Monotone (m x)) ∧ (∀ y, Monotone fun x => m x y)
+
+noncomputable def tau (T : I → I → I) (f g : F) (x : D) : I :=
+  sSup {z | ∃ u v : D, u+v=x ∧ z=T (f u) (g v)}
+
+def claim_1 : Prop := ∀ T : I → I → I, opLaw 1 T → Continuous (Function.uncurry T) →
+    ∀ f g : F, distLaw f → distLaw g → (Continuous f ∨ Continuous g) → Continuous (tau T f g)
+
+end Audit.A5487s66
