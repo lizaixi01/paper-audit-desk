@@ -21180,7 +21180,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -22755,7 +22755,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -31886,9 +31886,10 @@
    },
    "second_hint": "- Lean: `output_typical_dimension : ℕ → ℝ → ℕ` is an arbitrary field of the universally quantified setting, applied as `output_typical_dimension m setting.delta2`; it is not defined to be the dimension of the paper's typical subspace. Paper (§II.B, Eq. (40) and preceding definition): the middle term is `lim_{m→∞} 1/m dim T_{mn,δ2,N(ρ)}`, where `T_{mn,δ2,N(ρ)}` is the `δ2`-typical subspace for `N(ρ)^{⊗ mn}`. The Lean term has no enforced dependence on `mn`, on `N(ρ)`, or on the typical-subspace construction, and uses `m` rather than `mn` as the displayed index.\n- Lean: `pi` is an arbitrary `DensityMatrix H`; the only link is `source_density = channel.tensor_power n pi` plus a field `pi_is_normalized_projection : Prop`. The `typical` field is unused in the conclusion. Paper (§II.B, Lemma proof and Eq. (40)): `pi` must be `π_{T_{n,δ1,ρ}}`, the normalized (unit-trace) projection onto the `δ1`-typical subspace of `ρ^{⊗ n}`, and the source is `N^{⊗ n}(π_{T_{n,δ1,ρ}})`.\n- Lean: `delta2` and `delta3` are arbitrary real fields of the setting; the conclusion is asserted for every such choice. Paper (§II.B, proof of Lemma typical-lemma and Eq. (40)): `δ2` is determined from `δ1` (a linear function, e.g. `δ2=(d+1)δ1` in the displayed estimate) and `δ3 = δ2 d_out log(ω_max/ω_min)` for eigenvalues of `N(ρ)`. No Lean equation ties `δ2` or `δ3` to `δ1`, `ρ`, `N(ρ)`, or these formulas.\n- Lean: the standing hypotheses are only Prop-valued fields (`rho_has_unit_trace`, `rho_is_positive`, `channel_is_trace_preserving`, `channel_is_completely_positive`, `delta1_positive`, `epsilon_positive`, `average_projection_fidelity`, `average_fidelity_at_least_one_minus_epsilon`, `delta2_positive`, `delta3_nonnegative`); as fields of type `Prop` they need not hold, and several (notably the fidelity and `epsilon`) are unused, while the claim quantifies over all `n`, including cases excluded by the paper's 'sufficiently large' qualifications. Paper (§II.B, Lemma typical-lemma and text/key inequ",
    "ai_equiv": {
-    "tries": 1,
+    "tries": 3,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "结构不等价早停转 differ：`Audit.A3828.claim_18` assumes only `bsProbability p` and `bsProbability ω` (permitting zero entries) and the averaged eventual condition `(∀ ε > 0, ∀ᶠ m in atTop, 1 - ε ≤ bsCompressionProjectionMass ω δ₂ (Wᴴ * Q * W) m)",
+     "回复里没有 Lean 代码块"
     ]
    },
    "differ": {
