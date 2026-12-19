@@ -41447,6 +41447,55 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Theorem 2.1(2) asserts an iff between the t-conorm extension S1* and the lattice-only condition x∥y for every x∈I_a and y∈(0,a]. On the 3×2 product lattice with a=(2,0) and W the join operation, (1,1) is incomparable with a but comparable with (1,0), yet S1* is simply the global join and is therefore a t-conorm; this faithfully refutes the printed fixed-W statement. The true criterion depends on W, as the paper's later proposition on S1 confirms, so this is not a symbol or inequality misprint. Because the desk-designated main Theorem 2.1 is itself false, the failure is substantive.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "取 L={0,1,2}×{0,1}，a=(2,0)，令 W 为区间上的 join；扩张就是全格 join，满足 t-conorm。x=(1,1) 与 a 不可比，但 y=(1,0)≤a 且 y≤x，违反印出的格条件。原引 Saminger 2006 Theorem 4.8 (p.1410) 及其对偶针对所有区间 t-norm/t-conorm 的扩张同时保持性质；本文 Proposition co31 和其后 Remark 已区分固定 S 与格条件。把全称量词置于左边蕴含范围，即恢复原引结论与作者意图。来源 https://www.flll.jku.at/div/people/staff/saminger/habilitation/SamingerPlatz_Habilitationsschrift.pdf#page=88。"
+     },
+     {
+      "severity": "笔误",
+      "reason": "Theorem 2.1(2) 明确作为预备知识引用 \\cite{SS06}（Saminger 2006 Theorem 4.8）。原定理在 iff 左端同时对所有 t-余范数 W 全称量化（纯格条件），本文转述时遗漏该量词作用域，导致固定 W 的字面陈述对 L=3×2 链积、a=(2,0)、W=∨（给出全局并，且 x=(1,1)∈I_a 与 y=(1,0)∈(0,a] 可比）不成立；但论文真正贡献是后续命题 \\ref{co31}（固定 t-余范数准则），且其后注记明确将本文“t-余范数视角”与 Theorem 2.1 的“格 L 视角”对照。仅需在 iff 左端补回对所有 W 的全称量词即可局部修复，属引用转述笔误而非实质性错误。",
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.2298/fil2502533x",
+      "venue": "Filomat",
+      "year": 2025,
+      "checked": true
+     },
+     "quote": "Filomat 39:2 (2025), p.535, Proposition 2.13(1)/(2) retains the fixed-operation phrasing immediately after citing Saminger Theorem 4.8 and taking b=1. https://www.pmf.ni.ac.rs/filomat-content/2025/39-2/39-2-11-23692.pdf#page=3"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\n# Three-element chain times two-element chain.\nL=list(product(range(3),range(2)))\nbot=(0,0);top=(2,1);a=(2,0)\ndef le(x,y):return all(u<=v for u,v in zip(x,y))\ndef join(x,y):return tuple(map(max,x,y))\ndef inc(x,y):return not le(x,y) and not le(y,x)\ndef S(x,y):return join(x,y)\ndef ext(x,y):\n    return S(x,y) if le(x,a) and le(y,a) else join(x,y)\nassert bot!=a!=top and le(bot,a) and le(a,top)\nassert all(ext(x,bot)==x for x in L)\nassert all(ext(x,y)==ext(y,x) for x,y in product(L,repeat=2))\nassert all(ext(ext(x,y),z)==ext(x,ext(y,z)) for x,y,z in product(L,repeat=3))\nassert all(le(ext(x,z),ext(y,z)) for x,y,z in product(L,repeat=3) if le(x,y))\nassert all(le(S(x,y),a) for x,y in product(L,repeat=2) if le(x,a) and le(y,a))\nx,y=(1,1),(1,0)\nassert inc(x,a) and le(bot,y) and y!=bot and le(y,a) and le(y,x)\nprint('global join is t-conorm, lattice-only criterion fails',a,x,y)\nprint('CONFIRMED')\n",
+     "output": "global join is t-conorm, lattice-only criterion fails (2, 0) (1, 1) (1, 0)\nCONFIRMED\n"
+    },
+    "fact": "取 L={0,1,2}×{0,1}，a=(2,0)，令 W 为区间上的 join；扩张就是全格 join，满足 t-conorm。x=(1,1) 与 a 不可比，但 y=(1,0)≤a 且 y≤x，违反印出的格条件。原引 Saminger 2006 Theorem 4.8 (p.1410) 及其对偶针对所有区间 t-norm/t-conorm 的扩张同时保持性质；本文 Proposition co31 和其后 Remark 已区分固定 S 与格条件。把全称量词置于左边蕴含范围，即恢复原引结论与作者意图。来源 https://www.flll.jku.at/div/people/staff/saminger/habilitation/SamingerPlatz_Habilitationsschrift.pdf#page=88。",
+    "at": "2026-12-19T12:35:45Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:35:45Z"
    }
   },
   "A5056.claim_44": {
