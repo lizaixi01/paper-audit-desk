@@ -48684,7 +48684,17 @@
   },
   "A6915.claim_5": {
    "original": "Let $A_1, A_2,\\cdots, A_k$ (repetitions permitted) be $r \\times r$ SIA matrices with the property that for any $1\\leq k_1< k_2\\leq k$, $\\prod_{i=k_1}^{k_2} A_i$ is SIA. If $k>\\num(r)$, then $\\prod_{i=1}^k A_i$ is a scrambling matrix.",
-   "plain": "设 A_1,…,A_k 是 r×r 的 SIA 矩阵（允许重复），且对任意 1≤k1<k2≤k，乘积 ∏_{i=k1}^{k2}A_i 也是 SIA。若 k>num(r)，则 ∏_{i=1}^k A_i 是 scrambling 矩阵。读法：SIA 按论文开头的定义（第 288–290 行）为随机矩阵且存在 f 使 A^k→𝟙fᵀ；type 指零元素与正元素的位置相同，num(r) 是 r×r SIA 矩阵的不同 type 数；scrambling 按论文定义 λ(A)=1−min_{i1,i2}Σ_j min(a_{i1,j},a_{i2,j})<1，本文件用等价的「任意两行有共同的正元素列」；乘积严格按论文第 287–288 行的左乘积约定 ∏_{i=1}^k A_i = A_k⋯A_1 实现（matProdL A k1 k2 = A(k2−1)⋯A(k1)）。这一条替代同一 label 在 A6897 中的待审版本（那版乘积次序反了）。"
+   "plain": "设 A_1,…,A_k 是 r×r 的 SIA 矩阵（允许重复），且对任意 1≤k1<k2≤k，乘积 ∏_{i=k1}^{k2}A_i 也是 SIA。若 k>num(r)，则 ∏_{i=1}^k A_i 是 scrambling 矩阵。读法：SIA 按论文开头的定义（第 288–290 行）为随机矩阵且存在 f 使 A^k→𝟙fᵀ；type 指零元素与正元素的位置相同，num(r) 是 r×r SIA 矩阵的不同 type 数；scrambling 按论文定义 λ(A)=1−min_{i1,i2}Σ_j min(a_{i1,j},a_{i2,j})<1，本文件用等价的「任意两行有共同的正元素列」；乘积严格按论文第 287–288 行的左乘积约定 ∏_{i=1}^k A_i = A_k⋯A_1 实现（matProdL A k1 k2 = A(k2−1)⋯A(k1)）。这一条替代同一 label 在 A6897 中的待审版本（那版乘积次序反了）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6915,
+     "verdict": "ok",
+     "note": "The paper states: \"Let A_1, A_2,...,A_k (repetitions permitted) be r × r SIA matrices with the property that for any 1≤ k_1< k_2≤ k, ∏_{i=k_1}^{k_2} A_i is SIA. If k>num(r), then ∏_{i=1}^k A_i is a scrambling matrix.\" The Lean product matProdL follows the paper's standing convention ∏_{i=1}^k A_i=A_k...A_1. IsSIAL matches the entrywise limit to a matrix with identical rows f, numSIAL counts the zero/positive support types of SIA matrices, and IsScramblingL is equivalent to λ(A)<1 because it requires 1-min_{i1,i2}∑_j min(a_{i1j},a_{i2j})<1. No hypothesis is dropped and no printed misprint is corrected.",
+     "readback": "For every natural number r and k and every sequence A of r-by-r real matrices, if each A_i with 1≤i≤k is a nonnegative row-stochastic matrix whose powers converge entrywise to limits independent of the row, if every product A_{k2} A_{k2-1} ... A_{k1} for 1≤k1<k2≤k is likewise SIA, and if k is strictly greater than the number of zero/positive support patterns realized by r-by-r SIA matrices, then A_k ... A_1 is scrambling, meaning that every pair of its rows has a strictly positive sum of columnwise minima.",
+     "at": "2026-12-19T07:53:44Z"
+    }
+   ]
   },
   "A6964.claim_6": {
    "original": "The number of positive square offsets c≤Y with positive density ρ_(0,c) is bounded below by a positive constant times √Y/log Y for large Y. Distinct such offsets give disjoint infinite families of exceptional orders with invariant 2n−2d+1 at the canonical parameter d.",
