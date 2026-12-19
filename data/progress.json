@@ -1535,10 +1535,10 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1132,
-   "todo": 26,
-   "wait": 904,
+   "todo": 23,
+   "wait": 907,
    "done": 156,
-   "act_papers": 22,
+   "act_papers": 21,
    "claimed": 0,
    "papers": [
     {
@@ -3457,193 +3457,6 @@
      "todo": 1,
      "wait": 10,
      "done": 0,
-     "act": true
-    },
-    {
-     "paper": "1604.08657",
-     "title": "On the Erdős-Szekeres convex polygon problem",
-     "rows": [
-      {
-       "id": "A6739.claim_5",
-       "k": "disputed",
-       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
-       "why": "The paper says “Set k = ⌈n^{2/3}⌉” and, for a fixed i in {2,...,k+1}, “By Dilworth's Theorem, P_i contains either a chain ... or an antichain ...”. The Lean statement lets k be arbitrary, replaces the specific P_i by an arbitrary finite P, and quantifies over an arbitrary n0 so that n=0 is allowed; "
-      },
-      {
-       "id": "A6739.claim_6",
-       "k": "disputed",
-       "label": "Proof step: binomial bound in equation (p2)",
-       "why": "The paper states, in the context where n is sufficiently large, “for all i ≤ ⌈n^{1/3}⌉ we have (p2) \\binom{n+K-4}{iK-2} ≤ 2^{n+⌈n^{2/3}⌉-4}”. Lean instead uses every n≥1 and natural-number subtraction; for example n=1 makes both n+K−4 and iK−2 truncate to zero. The formula for sufficiently large n i"
-      },
-      {
-       "id": "A6739.claim_8",
-       "k": "disputed",
-       "label": "Proof step: disjoint union counting in Case 1",
-       "why": "The paper concludes “|S| = |S_{j_1} ∪ ⋯ ∪ S_{j_t}| ≥ (n^{1/3}/2)(2n^{2/3}) = n”. Lean correctly captures the ceiling, exact cap cardinalities, disjointness and the weak inequality, and the displayed product genuinely equals n. However it quantifies over every natural n instead of retaining the proof"
-      },
-      {
-       "id": "A3319.claim_1",
-       "k": "stuck",
-       "label": "Theorem 1.1"
-      },
-      {
-       "id": "A3319.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: monotonicity of the ES threshold predicate"
-      },
-      {
-       "id": "A3319.claim_3",
-       "k": "refuted_wait",
-       "label": "Theorem 2.2"
-      },
-      {
-       "id": "A3319.claim_4",
-       "k": "refuted_wait",
-       "label": "Theorem 2.3"
-      },
-      {
-       "id": "A3319.claim_10",
-       "k": "proved",
-       "label": "Proof step: ceiling product at the end of Case 2"
-      },
-      {
-       "id": "A3319.claim_12",
-       "k": "proved",
-       "label": "Proof step: ceil(n^(2/3)) <= n"
-      },
-      {
-       "id": "A3319.claim_2",
-       "k": "proved",
-       "label": "Lemma 2.1"
-      },
-      {
-       "id": "A3319.claim_7",
-       "k": "proved",
-       "label": "Proof step: f(iK, n-iK+K) index arithmetic"
-      },
-      {
-       "id": "A3319.claim_9",
-       "k": "proved",
-       "label": "Proof step: ceiling product in Case 1"
-      }
-     ],
-     "history": [
-      {
-       "id": "A2717.claim_1",
-       "label": "Theorem 1.1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_10",
-       "label": "Proof step: ceiling product at the end of Case 2",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_11",
-       "label": "Proof step: monotonicity of the ES threshold predicate",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_12",
-       "label": "Proof step: ceil(n^(2/3)) <= n",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_2",
-       "label": "Lemma 2.1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_3",
-       "label": "Theorem 2.2",
-       "why": "Paper: \"Let $f(k,\\ell)$ be the smallest integer $N$ such that any $N$-element planar point set in the plane in general position contains a $k$-cup or an $\\ell$-cap.  Then $f(k,\\ell) = {k + \\ell - 4\\choose k - 2} + 1.$\", with general position defined only as \"No three of the points are on a line.\" CupCapProp adds the extra hypothesis XDistinct P (pairwise different abscissae), which is not in the printed statement and silently repairs it: under the printed conventions the set {(0,0),(0,1),(1,1/2)",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_4",
-       "label": "Theorem 2.3",
-       "why": "证明卡在原文的等价性观察本身：原文称此为 Hubard 等的组合重述（只给引用 [7] 与 [9,16]，未在本文给出证明），把三元组按斜率着色得到传递染色的构造与由传递染色回到几何 cup/cap 的转换均不在 Mathlib 中，本包未形式化该转换，故无法照原文证明附证。反例方向：对 (k,l)=(3,3)、N=3 与 (3,4)、N=4 穷举全部传递 2-染色（分别为 2 与 10 种），逐一核对红 3 团或蓝团存在，无反例；较大参数的穷举规模过大未做。",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_5",
-       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_6",
-       "label": "Proof step: binomial bound in equation (p2)",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_7",
-       "label": "Proof step: f(iK, n-iK+K) index arithmetic",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_8",
-       "label": "Proof step: disjoint union counting in Case 1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_9",
-       "label": "Proof step: ceiling product in Case 1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A3319.claim_5",
-       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
-       "why": "Audit.A3319.claim_5 is an abstract Dilworth alternative for an arbitrary preorder with a free parameter r: '∀ {α : Type*} [Preorder α] ... ∀ (P : Finset α) (r : ℕ), 0 < r → (∃ C ⊆ P, ChainOf C ∧ r ≤ C.card) ∨ (∃ A ⊆ P, AntichainOf A ∧ P.card ≤ A.card * r)', with ChainOf/AntichainOf defined via the a；The quantified data and the two size bounds differ. First (Audit.A3319.claim_5) is a generic Dilworth statement over an arbitrary partial order and an arbitrary positive integer r: '∀ {α : Type*} [Pr",
-       "replacement": "A6739",
-       "matched": true
-      },
-      {
-       "id": "A3319.claim_6",
-       "label": "Proof step: binomial bound in equation (p2)",
-       "why": "The first statement, Audit.A3319.claim_6, says '∀ n k : ℕ, n.choose k ≤ 2 ^ n' — a generic bound with no K, no index i, and no constraint on i. The second, Audit.A3319s6.claim_1, says '∀ n i : ℕ, n ≥ 1 → 1 ≤ i → i ≤ ⌈(n : ℝ) ^ (1/3 : ℝ)⌉₊ → let K := ⌈(n : ℝ) ^ (2/3 : ℝ)⌉₊; Nat.choose (n + K - 4) (i ；The first statement throws away the whole structure of (p2): it is the generic bound \"∀ n k : ℕ, n.choose k ≤ 2 ^ n\" (no K, no i, no range restriction, exponent just n). The second keeps the printed ",
-       "replacement": "A6739",
-       "matched": true
-      },
-      {
-       "id": "A3319.claim_8",
-       "label": "Proof step: disjoint union counting in Case 1",
-       "why": "Audit.A3319.claim_8 is an abstract counting lemma: '∀ {α : Type*} [DecidableEq α] (s : Finset (Finset α)) (m : ℕ), ((s : Set (Finset α))).PairwiseDisjoint id → (∀ t ∈ s, m ≤ t.card) → s.card * m ≤ (s.biUnion id).card' — it mentions neither n, nor the exponentials, nor the ceilings. Audit.A3319s8.cla；first: '∀ {α : Type*} [DecidableEq α] (s : Finset (Finset α)) (m : ℕ), ((s : Set (Finset α))).PairwiseDisjoint id → (∀ t ∈ s, m ≤ t.card) → s.card * m ≤ (s.biUnion id).card' vs second: '∀ n : ℕ, ∀ t ",
-       "replacement": "A6739",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      3,
-      1,
-      3,
-      5
-     ],
-     "todo": 3,
-     "wait": 4,
-     "done": 5,
      "act": true
     },
     {
@@ -9959,6 +9772,211 @@
      "todo": 0,
      "wait": 5,
      "done": 0,
+     "act": false
+    },
+    {
+     "paper": "1604.08657",
+     "title": "On the Erdős-Szekeres convex polygon problem",
+     "rows": [
+      {
+       "id": "A7500.claim_5",
+       "k": "pending",
+       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1"
+      },
+      {
+       "id": "A7500.claim_6",
+       "k": "pending",
+       "label": "Proof step: binomial bound in equation (p2)"
+      },
+      {
+       "id": "A7500.claim_8",
+       "k": "pending",
+       "label": "Proof step: disjoint union counting in Case 1"
+      },
+      {
+       "id": "A3319.claim_1",
+       "k": "stuck",
+       "label": "Theorem 1.1"
+      },
+      {
+       "id": "A3319.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: monotonicity of the ES threshold predicate"
+      },
+      {
+       "id": "A3319.claim_3",
+       "k": "refuted_wait",
+       "label": "Theorem 2.2"
+      },
+      {
+       "id": "A3319.claim_4",
+       "k": "refuted_wait",
+       "label": "Theorem 2.3"
+      },
+      {
+       "id": "A3319.claim_10",
+       "k": "proved",
+       "label": "Proof step: ceiling product at the end of Case 2"
+      },
+      {
+       "id": "A3319.claim_12",
+       "k": "proved",
+       "label": "Proof step: ceil(n^(2/3)) <= n"
+      },
+      {
+       "id": "A3319.claim_2",
+       "k": "proved",
+       "label": "Lemma 2.1"
+      },
+      {
+       "id": "A3319.claim_7",
+       "k": "proved",
+       "label": "Proof step: f(iK, n-iK+K) index arithmetic"
+      },
+      {
+       "id": "A3319.claim_9",
+       "k": "proved",
+       "label": "Proof step: ceiling product in Case 1"
+      }
+     ],
+     "history": [
+      {
+       "id": "A2717.claim_1",
+       "label": "Theorem 1.1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_10",
+       "label": "Proof step: ceiling product at the end of Case 2",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_11",
+       "label": "Proof step: monotonicity of the ES threshold predicate",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_12",
+       "label": "Proof step: ceil(n^(2/3)) <= n",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_2",
+       "label": "Lemma 2.1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_3",
+       "label": "Theorem 2.2",
+       "why": "Paper: \"Let $f(k,\\ell)$ be the smallest integer $N$ such that any $N$-element planar point set in the plane in general position contains a $k$-cup or an $\\ell$-cap.  Then $f(k,\\ell) = {k + \\ell - 4\\choose k - 2} + 1.$\", with general position defined only as \"No three of the points are on a line.\" CupCapProp adds the extra hypothesis XDistinct P (pairwise different abscissae), which is not in the printed statement and silently repairs it: under the printed conventions the set {(0,0),(0,1),(1,1/2)",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_4",
+       "label": "Theorem 2.3",
+       "why": "证明卡在原文的等价性观察本身：原文称此为 Hubard 等的组合重述（只给引用 [7] 与 [9,16]，未在本文给出证明），把三元组按斜率着色得到传递染色的构造与由传递染色回到几何 cup/cap 的转换均不在 Mathlib 中，本包未形式化该转换，故无法照原文证明附证。反例方向：对 (k,l)=(3,3)、N=3 与 (3,4)、N=4 穷举全部传递 2-染色（分别为 2 与 10 种），逐一核对红 3 团或蓝团存在，无反例；较大参数的穷举规模过大未做。",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_5",
+       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_6",
+       "label": "Proof step: binomial bound in equation (p2)",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_7",
+       "label": "Proof step: f(iK, n-iK+K) index arithmetic",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_8",
+       "label": "Proof step: disjoint union counting in Case 1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_9",
+       "label": "Proof step: ceiling product in Case 1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A3319.claim_5",
+       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
+       "why": "Audit.A3319.claim_5 is an abstract Dilworth alternative for an arbitrary preorder with a free parameter r: '∀ {α : Type*} [Preorder α] ... ∀ (P : Finset α) (r : ℕ), 0 < r → (∃ C ⊆ P, ChainOf C ∧ r ≤ C.card) ∨ (∃ A ⊆ P, AntichainOf A ∧ P.card ≤ A.card * r)', with ChainOf/AntichainOf defined via the a；The quantified data and the two size bounds differ. First (Audit.A3319.claim_5) is a generic Dilworth statement over an arbitrary partial order and an arbitrary positive integer r: '∀ {α : Type*} [Pr",
+       "replacement": "A7500",
+       "matched": true
+      },
+      {
+       "id": "A3319.claim_6",
+       "label": "Proof step: binomial bound in equation (p2)",
+       "why": "The first statement, Audit.A3319.claim_6, says '∀ n k : ℕ, n.choose k ≤ 2 ^ n' — a generic bound with no K, no index i, and no constraint on i. The second, Audit.A3319s6.claim_1, says '∀ n i : ℕ, n ≥ 1 → 1 ≤ i → i ≤ ⌈(n : ℝ) ^ (1/3 : ℝ)⌉₊ → let K := ⌈(n : ℝ) ^ (2/3 : ℝ)⌉₊; Nat.choose (n + K - 4) (i ；The first statement throws away the whole structure of (p2): it is the generic bound \"∀ n k : ℕ, n.choose k ≤ 2 ^ n\" (no K, no i, no range restriction, exponent just n). The second keeps the printed ",
+       "replacement": "A7500",
+       "matched": true
+      },
+      {
+       "id": "A3319.claim_8",
+       "label": "Proof step: disjoint union counting in Case 1",
+       "why": "Audit.A3319.claim_8 is an abstract counting lemma: '∀ {α : Type*} [DecidableEq α] (s : Finset (Finset α)) (m : ℕ), ((s : Set (Finset α))).PairwiseDisjoint id → (∀ t ∈ s, m ≤ t.card) → s.card * m ≤ (s.biUnion id).card' — it mentions neither n, nor the exponentials, nor the ceilings. Audit.A3319s8.cla；first: '∀ {α : Type*} [DecidableEq α] (s : Finset (Finset α)) (m : ℕ), ((s : Set (Finset α))).PairwiseDisjoint id → (∀ t ∈ s, m ≤ t.card) → s.card * m ≤ (s.biUnion id).card' vs second: '∀ n : ℕ, ∀ t ",
+       "replacement": "A7500",
+       "matched": true
+      },
+      {
+       "id": "A6739.claim_5",
+       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
+       "why": "The paper says “Set k = ⌈n^{2/3}⌉” and, for a fixed i in {2,...,k+1}, “By Dilworth's Theorem, P_i contains either a chain ... or an antichain ...”. The Lean statement lets k be arbitrary, replaces the specific P_i by an arbitrary finite P, and quantifies over an arbitrary n0 so that n=0 is allowed; it also omits the prior lower bound on |P_i|. Thus Real.logb 2 0=0, zero bases in real powers, and empty P can occur. The α formula, index bounds, convex-hull definition of r, and weak cardinal inequa",
+       "replacement": "A7500",
+       "matched": true
+      },
+      {
+       "id": "A6739.claim_6",
+       "label": "Proof step: binomial bound in equation (p2)",
+       "why": "The paper states, in the context where n is sufficiently large, “for all i ≤ ⌈n^{1/3}⌉ we have (p2) \\binom{n+K-4}{iK-2} ≤ 2^{n+⌈n^{2/3}⌉-4}”. Lean instead uses every n≥1 and natural-number subtraction; for example n=1 makes both n+K−4 and iK−2 truncate to zero. The formula for sufficiently large n is the printed one, and no printed misprint was changed, but the unrestricted small-n cases fall into the Nat-subtraction convention rather than the paper's domain.",
+       "replacement": "A7500",
+       "matched": true
+      },
+      {
+       "id": "A6739.claim_8",
+       "label": "Proof step: disjoint union counting in Case 1",
+       "why": "The paper concludes “|S| = |S_{j_1} ∪ ⋯ ∪ S_{j_t}| ≥ (n^{1/3}/2)(2n^{2/3}) = n”. Lean correctly captures the ceiling, exact cap cardinalities, disjointness and the weak inequality, and the displayed product genuinely equals n. However it quantifies over every natural n instead of retaining the proof's sufficiently-large-n context (n≥n0) that yields t, the cap sizes, and the selected sets. This is a domain mismatch even though the isolated counting inequality and identity happen to remain true at",
+       "replacement": "A7500",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      3,
+      1,
+      3,
+      5
+     ],
+     "todo": 0,
+     "wait": 7,
+     "done": 5,
      "act": false
     },
     {
