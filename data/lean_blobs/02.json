@@ -37040,6 +37040,30 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "一版用剩余顶点集合 R、邻接独立集乘积及二层邻点定义；另一版用距离层、独立集 powerset 过滤及 λ^|I|。",
+      "why": "第3节原印 λP_{G-w-N(w)} 而非 P^-，并将二层及三层以上乘积相等。两版都保留该误印：连通图 R 是距离≥2，R\\V2 即距离≥3，层2等于非邻且有共同邻点，独立集积为 λ^|I|，度数与幂次一致。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "仅存在编码与量词写法差异：第一版用 `V : Type`、`[DecidableEq V]`、`maximumAt G univ w` 表示最大度顶点，通过 `restV`/`layer2`/`R \\ B` 刻画剩余图与各层顶点，并用 `part`/`stableIn` 定义 `indPoly`；第二版用 `{V : Type*}`、显式引入 `Delta : ℕ` 配合 `(∀ v, deg G v ≤ Delta)` 与 `deg G w = Delta`，通过图距离 `G.dist w v = 2` 与 `3 ≤ G.dist w v` 划分 `V_2` 与 `V_{\\ge 3}`，并用 `G.IsIndepSet` 与 `lam ^ I.card` 定义 `indPolyOn`。",
+      "why": "两版均忠实保留了原文公式 $\\lambda P_{G-w-N(w)}(\\lambda) = \\lambda \\prod_{v\\in V_2} ((f_v+1)\\lambda+1)^{\\frac{1}{f_v+1}} \\prod_{v\\in V_{\\ge 3}} ((d_v+1)\\lambda+1)^{\\frac{1}{d_v+1}}$（包括左端未写上标 $^-$ 的印刷误印），且两版核心数学对象逐一等价：在连通有限简单图 `G.Connected` 与 `0 < \\lambda` 下，任意 `V : Type*` 上有限图与 `Fin n : Type` 同构；`∀ Δ, (∀ v, d_v ≤ Δ) → d_w = Δ → ·` 等价于 `maximumAt G univ w`；`restV G univ w` 与 `remVerts G w` 同为 $V \\setminus (\\{w\\} \\cup N(w))$；因图无自环，`stableIn G T` 等价于 `G.IsIndepSet (T : Set V)` 且 $\\prod_{i\\in T} p = p^{|T|}$，故 `indPoly` 与 `indPolyOn` 一致；因 `G.Connected` 保证所有顶点与 `w` 连通且 `G.dist w v ∈ {0,1}` 分别等价于 `v = w` 与 `G.Adj w v`，故 `layer2 G univ w` 等价于 `G.dist w v = 2`（即 $V_2$），`R \\ B` 等价于 `3 ≤ G.dist w v`（即 $V_{\\ge 3}$），且 `deg G R u = fOf G w u = f_u`。",
+      "conversation_id": "a1026f69-99a3-43ca-b938-4ed367237fef"
+     }
+    ],
+    "at": "2026-12-19T12:56:14Z",
+    "rule": 2
    }
   },
   "A4031.claim_16": {
@@ -38256,12 +38280,6 @@
      "harness_signal": "AI_AGENT",
      "harness_confidence": "high"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4068.claim_4": {
@@ -41632,12 +41650,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4784.claim_4": {
@@ -41849,12 +41861,6 @@
     "at": "2026-12-19T09:25:38Z",
     "passed": true,
     "publish_at": "2026-12-19T09:39:50Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4832.claim_28": {

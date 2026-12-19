@@ -36452,6 +36452,30 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "两版均限定连通有限简单图、最大度顶点与 λ>0；第一版用二层邻接定义，第二版用图距离=2，剩余度数定义相同。",
+      "why": "第3节 equation lower-expand-divide 原印右侧仍是 d_vλ+1 的 1/d_v 次幂，两版均保留。对连通图 V1=N(w)、V2=两步且非一步/零步的顶点，f_v 为剩余子图度数；各乘积项与条件完全一致。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "仅存在编码与量词写法差异：第一版用 `V : Type`、`[DecidableEq V]`、`maximumAt G univ w` 及辅助函数 `afterL`、`layer2`、`restV`、`rootL`；第二版用 `{V : Type*}`、显式 `Delta : ℕ` 及图距离层 `layer G w 1`、`layer G w 2`、剩余邻接计数 `fOf` 与 `term1`/`term2`。",
+      "why": "两版均忠实保留了原文公式 (4) $\\prod_{v\\in V_1}(d_v\\lambda+1)^{\\frac{1}{d_v}} + \\lambda \\prod_{v\\in V_2}\\frac{((f_v+1)\\lambda+1)^{\\frac{1}{f_v+1}}}{((d_v+1)\\lambda+1)^{\\frac{1}{d_v+1}}} \\ge ((\\Delta+1)\\lambda+1)^{\\frac{1}{\\Delta+1}}\\prod_{v\\in V_1}(d_v\\lambda+1)^{\\frac{1}{d_v}}$（包括右端因子仍为 $(d_v\\lambda+1)^{\\frac{1}{d_v}}$ 的印刷误印）。在 `G.Connected` 与 `0 < \\lambda` 下：两版全称量化有限图及最大度顶点 `w` 的方式等价；`G.dist w v = 1 ↔ G.Adj w v` 使 `layer G w 1 = nb G univ w = V_1`；`layer G w 2 = layer2 G univ w = V_2`；`fOf G w v = deg G (restV G univ w) v = f_v`；且 `rootL lam (deg G univ v)` 与 `term1 (deg G v) lam` 均为 $(d_v\\lambda+1)^{1/d_v}$，`rootL lam (f_v+1) / rootL lam (d_v+1)` 与 `term2 (fOf G w v) (deg G v) lam` 均为 $\\frac{((f_v+1)\\lambda+1)^{1/(f_v+1)}}{((d_v+1)\\lambda+1)^{1/(d_v+1)}}$，右端幂底数 `deg G univ w + 1` 与 `Delta + 1` 亦一致。",
+      "conversation_id": "a1026f69-99a3-43ca-b938-4ed367237fef"
+     }
+    ],
+    "at": "2026-12-19T12:56:14Z",
+    "rule": 2
    }
   },
   "A4031.claim_30": {
@@ -40679,12 +40703,6 @@
     "at": "2026-12-19T09:25:38Z",
     "passed": true,
     "publish_at": "2026-12-19T09:39:50Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4800.claim_40": {

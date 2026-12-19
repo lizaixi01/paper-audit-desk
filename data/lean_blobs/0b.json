@@ -12085,6 +12085,30 @@
     "errors": [
      "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "第一版把附录 D 的唯一分解整环背景放宽为任意交换环；其 ZMod 4 反例不满足原文背景。第二版陈述另一条关于素数集合多项式构型的结论。",
+      "why": "原文附录 D 在 Lemma D.1 前明确说明接下来在 unique factorization domain 的背景下工作，紧接着引用 UFD 上的因式定理。Baby Nullstellensatz 是该引理的推论；D.3 的 ring R 继承此前背景。因此 ZMod 4 的零因子不能证明论文错误。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "第一版针对任意交换环 R 上的 D 元多项式 P（总次数 ≤ d 且 P ≠ 0）陈述均匀随机抽样的零点比例上界 (Dd)/M；第二版则是关于素数集中正相对上密度子集 A 内存在无穷多组以零常数项整系数多项式构成的构型 x + P_i(m) ∈ A 的定理，二者属于完全不同的数学命题。",
+      "why": "印刷版 Lemma D.3 的局部引理虽简写为 over a ring R，但紧邻上文（Lemma D.1 之前）明确设定了整节在唯一分解整环（UFD）的背景下工作，并直接调用 UFD 上的因式定理推进归纳。第一版将 R 放宽为任意交换环 [CommRing R]，丢失了无零因子/UFD 假设：取 R = Z/4Z、D = 1、d = 1、P = 2x_1 ≠ 0、A_1 = Z/4Z 且 M = 4 时，P(0) = P(2) = 0，原式左端期望为 2/4 = 1/2，严格大于右端 Dd/M = 1/4，构成反例。第二版则形式化了主定理（素数子集中的多项式算术构型），与目标 Lemma D.3 无关。因此两版均不忠实于原文。",
+      "conversation_id": "a886739f-4020-42a1-a9a0-a67293962c9b"
+     }
+    ],
+    "at": "2026-12-19T12:56:14Z",
+    "rule": 2
    }
   },
   "A3222.claim_25": {
@@ -37525,6 +37549,38 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "原版: ...∀ n : ℕ , 1 ≤ n → ∀ f : Cube n → ℝ , BooleanFn f... ；第二版: ...∀ n : ℕ , 0 < n → ∀ F : Finset ( Finset ( Fin n )...",
+      "why": "两版使用不同定义与编码陈述印刷版 §6, p. 11, strict inequality preceding Conjecture 6.1，量词与假设的写法互有出入，印刷版文字本身允许这两种读法，判 neither。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "first",
+      "difference": "正 influence 的方向不同：显示公式的 absent−1/present+1，第二版 negative family 的删除出界即 absent+1/present−1。",
+      "why": "§2 的显示公式与文字说明互相冲突；Lemma 6 前这条 strict inequality 按印刷 I_i^+ 计算时第一版 plusPrinted 定义正确。第二版采用后续证明实际使用的上界方向，属于修正读法，非显示式原样。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "equivalent": false,
+      "matches": "both",
+      "difference": "第一版以 BooleanFn f（Cube n → ℝ）编码，第二版以子集族 F=f^{-1}(-1) 编码，1≤n 与 0<n、RootsFn f 与 rootedFamily F、coeff f ∅ 与 constantTerm F（由 Observation 2.2(1) 的 \\hat{f}(∅)=1-2^{1-n}|f^{-1}(-1)| 保证）均等价；唯一实质差异仍为 I^+(f) 的方向：第一版 plusPrinted 计算 f(x^S)=-1 ∧ f(x^{S∪{i}})=1，第二版 positiveInf 计算 f(x^S)=1 ∧ f(x^{S∪{i}})=-1。",
+      "why": "两版分别对应 §2 中彼此矛盾的两种印刷定义：第一版严格按 §2 显示公式 I_i^+(f)=P(f(x^S)=-1 ∧ f(x^{S∪{i}})=1) 形式化；在此定义下该不等式实际为假——例如取 n=5 与 F={A⊆Fin 5 | 1≤|A|≤3}，任意 A∈F 可取其中任一元作为根，故满足 SimplyRooted，且 |F|=25 使 \\hat{f}(∅)=1-50/32=-9/16<-1/2，但所有 |S|=3 的集合有 10 个且各有 2 个元素不在其中，使 |S∪{i}|=4∉F，从而 plusPrinted f = 20/16 = 5/4 > 1。第二版则按 §2 随后的文字说明（f(x)=1 且 f(x⊕e_i)=-1）及 Observation 2.2(2) 与 §6 上下文实际使用的方向形式化 positiveInf F < 1，二者在逻辑与真值上不等价；鉴于 §2 印刷原文自身同时写明了这两种定义，两版均忠实反映了各自的印刷依据。",
+      "conversation_id": "34135767-c937-43f5-b93d-83c4c46d4728"
+     }
+    ],
+    "at": "2026-12-19T12:56:14Z",
+    "rule": 2
    }
   },
   "A3819s7.claim_1": {
@@ -38373,12 +38429,6 @@
     "at": "2026-12-19T09:06:48Z",
     "passed": true,
     "publish_at": "2026-12-19T09:06:48Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4800.claim_50": {
