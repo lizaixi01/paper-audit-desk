@@ -1,0 +1,60 @@
+import Mathlib
+import Audit.A5075
+import Audit.A5075s3
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Sub.S7898
+
+open Audit.A5075
+open Audit.A5075s3 hiding Op
+
+variable {F U D : Audit.A5075.Op} {a b k e x y : Pt}
+
+theorem orderBoth : inc2 F ↔ orderPreserving F := by
+  constructor
+  · intro p
+    exact ⟨fun _ _ _ h => p le_rfl h, fun _ _ _ h => p h le_rfl⟩
+  rintro ⟨p,q⟩ x y z w i j
+  exact (q z i).trans (p y j)
+
+theorem sameUnit : Uni U e ↔ unitOp U e := by
+  constructor
+  · intro p
+    exact ⟨orderBoth.mp p.inc,p.comm,p.assoc,p.unit⟩
+  rintro ⟨inc,c,d,u⟩
+  exact ⟨⟨c,d,orderBoth.mpr inc⟩,u⟩
+
+theorem sameNull : Null F k ↔ relaxed F k ∧ (∀ x y, F x y = F y x) ∧
+    (∀ x y z, F (F x y) z = F x (F y z)) := by
+  constructor
+  · intro p
+    exact ⟨⟨orderBoth.mp p.inc,p.atBot,p.atTop,fun x => ⟨p.absorb x,p.rightAbsorb x⟩⟩,
+      p.comm,p.assoc⟩
+  rintro ⟨⟨inc,lo,hi,_⟩,c,d⟩
+  exact ⟨⟨c,d,orderBoth.mpr inc⟩,lo,hi⟩
+
+theorem sameExt (D : Audit.A5075.Op) : extOp D = extension D := by
+  funext f g x
+  apply le_antisymm
+  · apply conv_le
+    intro y z h
+    exact le_sSup (s := {u | ∃ y z, D y z = x ∧ u = min (f y) (g z)}) ⟨y,z,h,rfl⟩
+  apply sSup_le
+  rintro _ ⟨y,z,h,rfl⟩
+  exact le_conv (S := (· ⊓ ·)) (f := f) (g := g) h
+
+theorem sameLaw : extLeft F U ↔ (∀ f, convexTruth f → ∀ g h,
+    extension F f (extension U g h) = extension U (extension F f g) (extension F f h)) := by
+  simp only [extLeft,sameExt]
+  rfl
+
+theorem solution : Audit.A5075.claim_3 ↔ Audit.A5075s3.claim_1 := by
+  constructor
+  · intro old F U k e r c d cf unit idem
+    exact sameLaw.mp (old F k U e (sameNull.mpr ⟨r,c,d⟩) cf (sameUnit.mpr unit) idem)
+  intro alt F k U e p cf unit idem
+  obtain ⟨r,c,d⟩ := sameNull.mp p
+  exact sameLaw.mpr (alt F U k e r c d cf (sameUnit.mp unit) idem)
+
+end Sub.S7898
