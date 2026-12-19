@@ -47408,7 +47408,17 @@
   },
   "A7309.claim_7": {
    "original": "For $3\\le k\\le\\frac{n}{2}$, we have the coefficient-wise relation\n\\[i(U_{2,n},t)\\le i(U_{k,n},t).\\]",
-   "plain": "对 3 ≤ k 且 2k ≤ n 及任意 m：m!·[t^m] i(U_{2,n},t) ≤ m!·[t^m] i(U_{k,n},t)。这里 m!·[t^m]p = ∑_{i=0}^m (-1)^{m-i} C(m,i) p(i) 是第 m 阶有限差分（对次数 < n 的多项式精确成立），因为 m! > 0，这与原文逐系数（coefficient-wise）比较 i(U_{2,n},t) ≤ i(U_{k,n},t) 等价。"
+   "plain": "对 3 ≤ k 且 2k ≤ n 及任意 m：m!·[t^m] i(U_{2,n},t) ≤ m!·[t^m] i(U_{k,n},t)。这里 m!·[t^m]p = ∑_{i=0}^m (-1)^{m-i} C(m,i) p(i) 是第 m 阶有限差分（对次数 < n 的多项式精确成立），因为 m! > 0，这与原文逐系数（coefficient-wise）比较 i(U_{2,n},t) ≤ i(U_{k,n},t) 等价。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7309,
+     "verdict": "problem",
+     "note": "The paper states: “For 3≤k≤n/2, we have the coefficient-wise relation i(U_{2,n},t)≤i(U_{k,n},t).” The Lean expression ehrhartDiff is a forward finite difference, not extraction of the coefficient of t^m. For p(t)=Σ c_r t^r one has Δ^m p(0)=m!Σ_{r≥m} c_r S(r,m), so the Lean inequality combines all higher coefficients and does not assert the printed coefficient-wise comparison.",
+     "readback": "For all natural numbers n, k, and m with k ≥ 3 and 2k ≤ n, the m-th forward finite difference at zero, Σ_{i=0}^m (-1)^(m−i) binom(m,i) p(i), of p(t)=i(U_{2,n},t) is at most the corresponding finite difference of q(t)=i(U_{k,n},t).",
+     "at": "2026-12-19T16:09:47Z"
+    }
+   ]
   },
   "A7320.claim_2": {
    "original": "Let H be a numerical semigroup. Then the following conditions are equivalent. (1) K_H \\subset M-M. (2) z \\not\\in H implies that either F(H)-z \\in H or z \\in PF(H). (3) 2g(H)=F(H)+t(H). (4) K_{M-M} = M - m(H).",
