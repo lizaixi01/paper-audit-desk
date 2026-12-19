@@ -27477,6 +27477,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The false equivalences immediately after Definition 12 use the printed k-core condition that every vector in L has support not contained in S; since 0∈L and supp(0)=∅⊆S, no such core can exist. The paper clearly intends nonzero vectors, as shown by the following discussion of information coordinates and the later general-position definition. Adding the missing v≠0 condition makes both equivalences true via column independence and basis extension, so this is a slip and does not affect the main theorem, Theorem 5.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2012.2208937",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: q=2, n=1, L={0}, k=1, S={1}.\nL^perp = F_2^1 has generator matrix [1]; rank on S = 1\nZero vector is in L and support(0) = empty set is a subset of S.\nDefinition 12 k-core value: False\nColumns on S linearly independent: True\nExtends to an information-coordinate set: True\nPrinted equivalence 1 holds: False\nPrinted equivalence 2 holds: False\nPrinted statement fails on this instance: True\nCONFIRMED\n",
+     "script": "from itertools import product, combinations\n\n# Exact arithmetic in F_2: elements are Python integers reduced modulo 2.\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b)) % 2\n\ndef all_vectors(length):\n    return list(product((0, 1), repeat=length))\n\n# Exact rank over F_2.\ndef rank_mod2(vectors):\n    rows = [list(v) for v in vectors if any(x % 2 for x in v)]\n    if not rows:\n        return 0\n    width = len(rows[0])\n    r = 0\n    for col in range(width):\n        pivot = None\n        for i in range(r, len(rows)):\n            if rows[i][col] % 2 == 1:\n                pivot = i\n                break\n        if pivot is None:\n            continue\n        rows[r], rows[pivot] = rows[pivot], rows[r]\n        for i in range(len(rows)):\n            if i != r and rows[i][col] % 2 == 1:\n                rows[i] = [(a ^ b) for a, b in zip(rows[i], rows[r])]\n        r += 1\n        if r == len(rows):\n            break\n    return r\n\n# A row basis over F_2.\ndef basis_rows_mod2(vectors):\n    rows = [list(v) for v in vectors if any(x % 2 for x in v)]\n    if not rows:\n        return []\n    width = len(rows[0])\n    r = 0\n    for col in range(width):\n        pivot = None\n        for i in range(r, len(rows)):\n            if rows[i][col] % 2 == 1:\n                pivot = i\n                break\n        if pivot is None:\n            continue\n        rows[r], rows[pivot] = rows[pivot], rows[r]\n        for i in range(len(rows)):\n            if i != r and rows[i][col] % 2 == 1:\n                rows[i] = [(a ^ b) for a, b in zip(rows[i], rows[r])]\n        r += 1\n        if r == len(rows):\n            break\n    return [tuple(row) for row in rows if any(row)]\n\ndef support(v):\n    return frozenset(i for i, x in enumerate(v) if x != 0)\n\n# Counterexample used in the Lean refutation:\n# F_q = F_2, n = 1, L = {0}, k = |S| = 1, S = {1}.\nq = 2\nn = 1\n\n# L is the zero subspace of F_2^1.\nL = [(0,)]\nassert basis_rows_mod2(L) == []\n\n# Exact dimension of L and codimension m = n - dim(L).\ndim_L = rank_mod2(L)\nm = n - dim_L\nassert m == 1\n\n# L^perp = {y in F_2^1 : x dot y = 0 for every x in L}.\north_L = [v for v in all_vectors(n) if all(dot(x, v) == 0 for x in L)]\nassert set(orth_L) == {(0,), (1,)}\n\n# Row basis of L^perp gives an m-by-n generator matrix.\ngenerator_rows = basis_rows_mod2(orth_L)\nassert len(generator_rows) == m\n\n# Columns C_i of that generator matrix, as elements of F_2^m.\nC = tuple(tuple(row[i] for row in generator_rows) for i in range(n))\nassert C == ((1,),)\n\n# enc(x)_i = C_i dot x.  Check that enc(C) ranges exactly over L^perp.\nencoded_range = {\n    tuple(dot(C[i], x) for i in range(n))\n    for x in all_vectors(m)\n}\nassert encoded_range == set(orth_L)\n\n# S = all coordinates, so |S| = 1.\nS = frozenset({0})\nk = len(S)\nassert k == 1\n\n# Paper's Definition 12, literally: S is a k-core if for every v in L,\n# support(v) is NOT a subset of S.\nis_k_core = all(not (support(v) <= S) for v in L)\n\n# Right side 1: the k columns corresponding to S are linearly independent.\nrank_S = rank_mod2([C[i] for i in sorted(S)])\nlinearly_independent = (rank_S == k)\n\n# Right side 2: S extends to an information-coordinate set U of size m\n# whose columns have rank m.\nextends_to_information_coordinates = any(\n    S <= frozenset(U)\n    and len(U) == m\n    and rank_mod2([C[i] for i in U]) == m\n    for U in combinations(range(n), m)\n)\n\nequiv_linear_independent = (is_k_core == linearly_independent)\nequiv_information_coordinates = (is_k_core == extends_to_information_coordinates)\nprinted_statement_fails = not (\n    equiv_linear_independent and equiv_information_coordinates\n)\n\nprint(\"Instance: q=2, n=1, L={0}, k=1, S={1}.\")\nprint(\"L^perp = F_2^1 has generator matrix [1]; rank on S =\", rank_S)\nprint(\"Zero vector is in L and support(0) = empty set is a subset of S.\")\nprint(\"Definition 12 k-core value:\", is_k_core)\nprint(\"Columns on S linearly independent:\", linearly_independent)\nprint(\"Extends to an information-coordinate set:\", extends_to_information_coordinates)\nprint(\"Printed equivalence 1 holds:\", equiv_linear_independent)\nprint(\"Printed equivalence 2 holds:\", equiv_information_coordinates)\nprint(\"Printed statement fails on this instance:\", printed_statement_fails)\n\nif printed_statement_fails:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第5节的定义12，在 q=2、n=1、L={0}、k=1、S={1} 时，k-core 判定值按所印等价关系的线性独立一侧应为真，实际按定义因 Supp(0)=∅⊆S 计算为假。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3755.claim_51": {
@@ -33759,6 +33793,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Immediately after Eq. (5) in §5, the paper states that for r=3 and α=1 one has W_n = W_{1,n}^{(1)}, which is refuted by the Lean formalization using highL 1 1. The intended statement is evidently W_n = W_{3,n}^{(1)}, since original Lehmer–Euler numbers correspond to r=3 as shown by the generating function and the same sentence's specification r=3. Thus the defect is a single wrong subscript/index, not a failure of the intended result, and it does not affect the paper's main theorems.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Exact formal-power-series comparison (Fraction arithmetic):\nn   W_n (original, r=3)   W_{1,n}^{(1)}   equal\n0   1                     1              True\n1   0                     -1             False\n2   0                     1              False\n3   -1                    -1             True\n4   0                     1              False\n5   0                     -1             False\n6   19                    1              False\n\nCounterexample at n = 1:\n  W_1 = 0\n  W_{1,1}^(1) = -1  (indeed, r=1 gives exp(-t), so the value is (-1)^1)\nThus the printed claim W_n = W_{1,n}^{(1)} is false already at n=1.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Paper definition: for r, alpha = 1,\n#   sum_{n>=0} W_{r,n}^{(1)} t^n/n! = (sum_{l>=0} t^{r*l}/(r*l)!)^{-1}.\n# The original Lehmer-Euler numbers W_n use r = 3.\n# The printed specialization uses r = 1 on the right-hand side.\n\nN = 6\n\ndef denominator_series(r):\n    # Coefficients of sum_{l>=0} t^{r*l}/(r*l)! up to degree N.\n    return [\n        Fraction(1, factorial(k)) if k % r == 0 else Fraction(0)\n        for k in range(N + 1)\n    ]\n\ndef inverse_series(f):\n    # Exact formal-power-series inverse modulo t^(N+1).\n    assert f[0] != 0\n    g = [Fraction(0) for _ in range(N + 1)]\n    g[0] = 1 / f[0]\n    for n in range(1, N + 1):\n        s = sum(f[k] * g[n - k] for k in range(1, n + 1))\n        g[n] = -s / f[0]\n    return g\n\ndef generalized_numbers(r):\n    # W_{r,n}^{(1)} = n! [t^n] (denominator)^{-1}.\n    inv = inverse_series(denominator_series(r))\n    return [Fraction(factorial(n)) * inv[n] for n in range(N + 1)]\n\n# Left side: original Lehmer-Euler numbers (r = 3).\nW_original = generalized_numbers(3)\n\n# Right side of the printed statement: W_{1,n}^{(1)}.\nW_r1 = generalized_numbers(1)\n\n# Exact arithmetic should produce integral values here.\nassert all(v.denominator == 1 for v in W_original + W_r1)\n\nmismatches = [n for n in range(N + 1) if W_original[n] != W_r1[n]]\n\nprint(\"Exact formal-power-series comparison (Fraction arithmetic):\")\nprint(\"n   W_n (original, r=3)   W_{1,n}^{(1)}   equal\")\nfor n in range(N + 1):\n    print(f\"{n:<3} {str(W_original[n]):<21} {str(W_r1[n]):<14} \"\n          f\"{W_original[n] == W_r1[n]}\")\n\nprint()\nprint(\"Counterexample at n = 1:\")\nprint(f\"  W_1 = {W_original[1]}\")\nprint(f\"  W_{{1,1}}^(1) = {W_r1[1]}  (indeed, r=1 gives exp(-t), so the value is (-1)^1)\")\nprint(\"Thus the printed claim W_n = W_{1,n}^{(1)} is false already at n=1.\")\n\nif mismatches:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第5节式(5)后的 r=3、α=1 专门化，在 n=1 时 W_1 应等于 W_{1,1}^{(1)}=-1，实际 W_1=0。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3921.claim_67": {
@@ -35201,6 +35269,40 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false assertion is in Section 5's discussion of deep holes and the Cheng–Murray conjecture, where the paper says the conjecture holds for p sufficiently large compared to k. The Lean counterexample uses the reciprocal-type word f(X)=X^{p-2} on F_p^*, which is deep for every k<p-2 although its interpolating polynomial has degree p-2, so the intended assertion itself fails for infinitely many large primes. This is not a typographical slip and does not affect Theorem 1.1, whose subset-sum bounds do not depend on this Section 5 claim.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2008.05.003",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample family: for any prime p > 6, D = F_p^*, k = 4, u(x) = x^(p-2).\nIndeed, for every polynomial v with deg(v) < 4, agreement on x in F_p^* gives\nx*v(x) - 1 = 0, a nonzero polynomial of degree <= 4, so at most 4 agreements;\ninterpolation at any 4 points attains 4 agreements.\n\nExplicit exact check at p=11, D=F_11^*, n=10, k=4, n-k=6:\ninterpolation polynomial = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1] (coeffs low to high mod 11)\nd(u) = 9\nd(u) == k ? False\nmaximum agreements with any polynomial of degree < 4: 4\ndist(u, RS) = n - max_agreements = 6\ndeep hole (dist == n-k) ? True\nThus deep-hole membership is True, while d(u)=k is False.\nThe same argument works for arbitrarily large primes p > 6 with fixed k = 4,\nso no finite sufficiently-large threshold can make the printed assertion true.\nCONFIRMED\n",
+     "script": "# Exact check over F_p for p = 11, k = 4, using the paper's definitions.\n# The construction applies to every prime p > 6, so it rules out any\n# finite threshold in the \"sufficiently large p\" assertion.\n\nK = 4\nP = 11\n\ndef poly_mul(a, b, p):\n    c = [0] * (len(a) + len(b) - 1)\n    for i, ai in enumerate(a):\n        for j, bj in enumerate(b):\n            c[i + j] = (c[i + j] + ai * bj) % p\n    while len(c) > 1 and c[-1] == 0:\n        c.pop()\n    return c\n\ndef poly_add(a, b, p):\n    n = max(len(a), len(b))\n    c = [0] * n\n    for i in range(n):\n        c[i] = ((a[i] if i < len(a) else 0) +\n                (b[i] if i < len(b) else 0)) % p\n    while len(c) > 1 and c[-1] == 0:\n        c.pop()\n    return c\n\ndef interpolate(xs, ys, p):\n    \"\"\"Exact Lagrange interpolation: returns coefficients low to high.\"\"\"\n    out = [0]\n    n = len(xs)\n    for i in range(n):\n        basis = [1]\n        denom = 1\n        for j in range(n):\n            if i == j:\n                continue\n            basis = poly_mul(basis, [(-xs[j]) % p, 1], p)\n            denom = (denom * (xs[i] - xs[j])) % p\n        scale = (ys[i] * pow(denom, p - 2, p)) % p\n        term = [(scale * c) % p for c in basis]\n        out = poly_add(out, term, p)\n    while len(out) > 1 and out[-1] == 0:\n        out.pop()\n    return out\n\ndef eval_poly(coeffs, x, p):\n    value = 0\n    for c in reversed(coeffs):\n        value = (value * x + c) % p\n    return value\n\ndef degree(coeffs):\n    for i in range(len(coeffs) - 1, -1, -1):\n        if coeffs[i] != 0:\n            return i\n    return -1\n\n# D = F_p^*, n = |D| = p - 1.\nD = list(range(1, P))\nn = len(D)\n\n# u(x) = x^(p-2) = x^{-1} on F_p^*.\nu_values = [pow(x, P - 2, P) for x in D]\n\n# Unique interpolation polynomial u(X) of degree <= n-1.\nu_poly = interpolate(D, u_values, P)\nd_u = degree(u_poly)\n\n# Distance to RS code with evaluation set D and dimension parameter k:\n# codewords come from polynomials of degree < k.\n# For k = 4, enumerate all p^4 polynomials exactly.\nmax_agreements = -1\nfor c0 in range(P):\n    for c1 in range(P):\n        for c2 in range(P):\n            for c3 in range(P):\n                coeffs = [c0, c1, c2, c3]\n                matches = 0\n                for idx, x in enumerate(D):\n                    if eval_poly(coeffs, x, P) == u_values[idx]:\n                        matches += 1\n                if matches > max_agreements:\n                    max_agreements = matches\n\ndistance = n - max_agreements\ndeep = (distance == n - K)\ndegree_equals_k = (d_u == K)\n\nprint(\"Counterexample family: for any prime p > 6, D = F_p^*, k = 4, u(x) = x^(p-2).\")\nprint(\"Indeed, for every polynomial v with deg(v) < 4, agreement on x in F_p^* gives\")\nprint(\"x*v(x) - 1 = 0, a nonzero polynomial of degree <= 4, so at most 4 agreements;\")\nprint(\"interpolation at any 4 points attains 4 agreements.\")\nprint()\nprint(f\"Explicit exact check at p={P}, D=F_{P}^*, n={n}, k={K}, n-k={n-K}:\")\nprint(f\"interpolation polynomial = {u_poly} (coeffs low to high mod {P})\")\nprint(f\"d(u) = {d_u}\")\nprint(f\"d(u) == k ? {degree_equals_k}\")\nprint(f\"maximum agreements with any polynomial of degree < {K}: {max_agreements}\")\nprint(f\"dist(u, RS) = n - max_agreements = {distance}\")\nprint(f\"deep hole (dist == n-k) ? {deep}\")\nprint(f\"Thus deep-hole membership is {deep}, while d(u)=k is {degree_equals_k}.\")\nprint(\"The same argument works for arbitrarily large primes p > 6 with fixed k = 4,\")\nprint(\"so no finite sufficiently-large threshold can make the printed assertion true.\")\n\nif deep and not degree_equals_k:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第5节印刷 conjecture 及其“p充分大时成立”的断言，在 q=p=11、D=F_11^*、k=4、u(x)=x^{p-2} 时，若 u 属于该断言给出的深洞集合则其关联插值多项式次数应为 k=4，实际 d(u)=9 且 dist(u,D_{10,4})=6=|D|-4，并且同一构造适用于每个素数 p>6。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A4031.claim_17": {

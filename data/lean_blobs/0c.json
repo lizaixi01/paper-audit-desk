@@ -36211,6 +36211,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false statement is the Section 2 assertion (p. 6, lines 483–486) that after k LARS steps exactly k coefficients are nonzero; the Lean counterexample gives a valid single-entry ordinary LARS run where an older coefficient becomes zero at a step endpoint. This is a boundary coincidence of ordinary LARS, not a misprint, but the paper's main theorem (Theorem 1, the LARS–Lasso equivalence) does not rely on it, and a generic nonzero-coefficient hypothesis repairs it without affecting that theorem.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1214/009053604000000067",
+      "venue": "The Annals of Statistics",
+      "year": 2004,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "after 1 step(s): beta=['3', '0', '0', '0'], support=[0], |support|=1, C=4, max-active=[0, 1]\nafter 2 step(s): beta=['4', '1', '0', '0'], support=[0, 1], |support|=2, C=7/3, max-active=[0, 1, 2]\nafter 3 step(s): beta=['0', '5', '4', '0'], support=[1, 2], |support|=2, C=1, max-active=[0, 1, 2, 3]\nPrinted assertion after three steps: expected nonzero beta_j count = 3\nExact computed nonzero beta_j count = 2\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\n\n# Exact counterexample instance (n=8, m=4) obtained from the stated refutation.\nn, m = 8, 4\n\nX = [\n    # x_0\n    [F(2,3), F(0), F(0), F(-2,3),\n     F(1,6), F(1,6), F(-1,6), F(-1,6)],\n    # x_1\n    [F(1,2), F(1,2), F(-1,2), F(-1,2),\n     F(0), F(0), F(0), F(0)],\n    # x_2\n    [F(1,2), F(-1,2), F(1,2), F(-1,2),\n     F(0), F(0), F(0), F(0)],\n    # x_3\n    [F(0), F(0), F(0), F(0),\n     F(1,2), F(-1,2), F(1,2), F(-1,2)],\n]\n\ny = [\n    F(11,2), F(1,2), F(-1,2), F(-11,2),\n    F(0), F(-1), F(1), F(0)\n]\n\n\ndef dot(a, b):\n    return sum((u * v for u, v in zip(a, b)), F(0))\n\n\ndef fit(beta):\n    out = [F(0) for _ in range(n)]\n    for j in range(m):\n        for i in range(n):\n            out[i] += beta[j] * X[j][i]\n    return out\n\n\ndef correlations(beta):\n    pred = fit(beta)\n    residual = [y[i] - pred[i] for i in range(n)]\n    return [dot(X[j], residual) for j in range(m)]\n\n\ndef solve_linear(A, b):\n    \"\"\"Exact Gaussian elimination over Fraction.\"\"\"\n    size = len(A)\n    aug = [A[i][:] + [b[i]] for i in range(size)]\n    for col in range(size):\n        pivot = None\n        for r in range(col, size):\n            if aug[r][col] != 0:\n                pivot = r\n                break\n        if pivot is None:\n            raise ValueError(\"singular matrix\")\n        if pivot != col:\n            aug[col], aug[pivot] = aug[pivot], aug[col]\n\n        pv = aug[col][col]\n        for c in range(col, size + 1):\n            aug[col][c] /= pv\n\n        for r in range(size):\n            if r == col:\n                continue\n            factor = aug[r][col]\n            if factor != 0:\n                for c in range(col, size + 1):\n                    aug[r][c] -= factor * aug[col][c]\n\n    return [aug[i][size] for i in range(size)]\n\n\ndef sign(a):\n    if a > 0:\n        return 1\n    if a < 0:\n        return -1\n    return 0\n\n\ndef lars_move(beta):\n    \"\"\"\n    One exact ordinary-LARS move according to the paper's equiangular\n    construction.  Let h = G_A^{-1} 1 and A_A = (1'G_A^{-1}1)^(-1/2).\n    The change in the common correlation is Delta = gamma*A_A, so the\n    square root A_A cancels from both the coefficient update and the\n    breakpoint equations.\n    \"\"\"\n    c = correlations(beta)\n    C = max(abs(v) for v in c)\n    active = [j for j in range(m) if abs(c[j]) == C]\n    s = [sign(c[j]) for j in active]\n    r = len(active)\n\n    # Gram matrix for the signed active columns.\n    G = [[F(0) for _ in range(r)] for _ in range(r)]\n    for a in range(r):\n        for b in range(r):\n            G[a][b] = (\n                F(s[a] * s[b]) *\n                dot(X[active[a]], X[active[b]])\n            )\n\n    h = solve_linear(G, [F(1) for _ in range(r)])\n\n    # X_A h with signed columns; its inner product with each active\n    # signed column is 1.\n    mix_h = [F(0) for _ in range(n)]\n    for a in range(r):\n        coeff = F(s[a]) * h[a]\n        for i in range(n):\n            mix_h[i] += coeff * X[active[a]][i]\n\n    if r == m:\n        delta = C\n        chosen = None\n    else:\n        candidates = []\n        for j in range(m):\n            if j in active:\n                continue\n            d = dot(X[j], mix_h)\n\n            # c_j - Delta*d =  C - Delta\n            den1 = F(1) - d\n            num1 = C - c[j]\n            if den1 > 0:\n                delta1 = num1 / den1\n                if F(0) < delta1 <= C:\n                    candidates.append((delta1, j, \"positive\"))\n\n            # c_j - Delta*d = -(C - Delta)\n            den2 = F(1) + d\n            num2 = C + c[j]\n            if den2 > 0:\n                delta2 = num2 / den2\n                if F(0) < delta2 <= C:\n                    candidates.append((delta2, j, \"negative\"))\n\n        if not candidates:\n            delta = C\n            chosen = None\n        else:\n            delta, chosen_j, branch = min(candidates, key=lambda t: t[0])\n            chosen = (chosen_j, branch)\n\n    new_beta = beta[:]\n    for a, j in enumerate(active):\n        new_beta[j] += F(s[a]) * h[a] * delta\n\n    return new_beta, C, c, active, delta, chosen\n\n\n# Basic normalization checks from equation (1.1).\nassert sum(y, F(0)) == 0\nfor x in X:\n    assert sum(x, F(0)) == 0\n    assert dot(x, x) == 1\n\nbeta = [F(0) for _ in range(m)]\nfor step in range(1, 4):\n    beta, C_before, c_before, active_before, delta, event = lars_move(beta)\n    c_after = correlations(beta)\n    C_after = max(abs(v) for v in c_after)\n    active_after = [j for j in range(m) if abs(c_after[j]) == C_after]\n    support = [j for j in range(m) if beta[j] != 0]\n    print(\n        f\"after {step} step(s): beta={[str(v) for v in beta]}, \"\n        f\"support={support}, |support|={len(support)}, \"\n        f\"C={C_after}, max-active={active_after}\"\n    )\n\n# After three LARS updates the support is {1,2}, hence has size 2.\nsupport3 = [j for j in range(m) if beta[j] != 0]\nexpected = 3\nactual = len(support3)\n\nprint(\"Printed assertion after three steps: expected nonzero beta_j count =\", expected)\nprint(\"Exact computed nonzero beta_j count =\", actual)\nprint(\"CONFIRMED\" if actual != expected else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的 LARS 构建说明，在 n=8、m=4 且沿该三步 LARS 路径计算时，第 3 步后非零 β_j 的个数应为 3，实际是 2。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A4038.claim_29": {
@@ -47638,6 +47672,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The Introduction's displayed identity $(1+\\cos\\varphi)^2=\\frac32+2\\cos\\varphi+\\cos2\\varphi$ has the coefficient of $\\cos2\\varphi$ missing its factor $1/2$; the intended identity is true and follows directly from expanding $(1+\\cos\\varphi)^2$. This is a local coefficient slip, not a false intended claim, and the paper's main Theorem 1 does not depend on it.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.jnt.2015.05.010",
+      "venue": "Journal of Number Theory",
+      "year": 2015,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Evaluating the printed identity at φ = 0 with cos(φ) = cos(2φ) = 1 exactly:\n  left side  (1 + cos φ)^2 = 4\n  printed right side       = 9/2\n  corrected right side     = 4\n  printed RHS - LHS        = 1/2\nThe printed expression has coefficient 1 on cos(2φ); exact expansion gives 1/2.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Counterexample point: φ = 0.\n# At this point cos(φ) = 1 and cos(2φ) = 1 exactly,\n# so no floating-point trigonometry is needed.\ncos_phi = Fraction(1, 1)\ncos_2phi = Fraction(1, 1)\n\n# Printed statement:\n# (1 + cos φ)^2 = 3/2 + 2 cos φ + cos(2φ)\nlhs = (1 + cos_phi) ** 2\nprinted_rhs = Fraction(3, 2) + 2 * cos_phi + cos_2phi\n\n# Correct expansion of (1 + cos φ)^2 is\n# 3/2 + 2 cos φ + (1/2) cos(2φ).\ncorrected_rhs = Fraction(3, 2) + 2 * cos_phi + Fraction(1, 2) * cos_2phi\n\nprint(\"Evaluating the printed identity at φ = 0 with cos(φ) = cos(2φ) = 1 exactly:\")\nprint(f\"  left side  (1 + cos φ)^2 = {lhs}\")\nprint(f\"  printed right side       = {printed_rhs}\")\nprint(f\"  corrected right side     = {corrected_rhs}\")\nprint(f\"  printed RHS - LHS        = {printed_rhs - lhs}\")\nprint(\"The printed expression has coefficient 1 on cos(2φ); exact expansion gives 1/2.\")\n\nfailed = (lhs != printed_rhs)\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第1节 Introduction 给出的 de la Vallée Poussin 多项式等式，在 φ=0 时，右侧应等于左侧 (1+cos φ)^2 的取值 4，实际印刷的右侧 3/2+2cosφ+cos2φ 取值为 9/2。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A6791.claim_1": {

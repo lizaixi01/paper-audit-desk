@@ -45827,6 +45827,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 2.5.1 (lemmaF) is false only at the zero/identity element, whose multiplicative and additive orders are both 1 rather than p; every nonzero element does have order p under m+1 ≤ p, as the Lean counterexample with B = (Z/2)^1 and x = 0 shows. This is a degenerate boundary exception repaired by restricting to x ≠ 0 or weakening the conclusion to p-torsion/exponent dividing p, which suffices for the proof's use of the lemma. The paper's Theorem 2 (feather) and main Theorem 3.1 are therefore not substantively affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.jalgebra.2016.01.011",
+      "venue": "Journal of Algebra",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to Lemma 2.5.1 (lemmaF):\np = 2, m = 1; condition m + 1 <= p is 2 <= 2, hence satisfied.\nB = (Z/2Z)^1, with additive group as coordinatewise addition modulo 2\nand brace multiplication defined by a·b = a + b.\nVerified paper's definitions: additive group = True\nmultiplicative group = True ; left-brace axiom = True\nExact orders (element, o_+, o_·):\n  x=(0,): o_+(x)=1, o_·(x)=1\n  x=(1,): o_+(x)=2, o_·(x)=2\nPrinted statement requires both orders to equal p = 2 for every x.\nFor x=(0,), the identity, both actual orders are 1, not p=2;\nfor x=(1,), both actual orders are 2. Thus the universal claim fails.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Counterexample instance from the Lean refutation:\n# p = 2, m = 1, B = (Z/2Z)^1, with multiplication equal to addition.\n\np = 2\nm = 1\n\n# Elements of (Z/2Z)^1, represented as 1-tuples.\nelements = [(0,), (1,)]\n\nzero = (0,)\nadditive_identity = zero\n\ndef add(x, y):\n    return tuple((x[i] + y[i]) % p for i in range(m))\n\ndef neg(x):\n    return tuple((-x[i]) % p for i in range(m))\n\n# Paper's brace multiplication for this counterexample.\ndef mul(x, y):\n    return add(x, y)\n\ndef add_order(x):\n    \"\"\"Least positive n with n*x = 0; exact integer computation.\"\"\"\n    acc = tuple(0 for _ in range(m))\n    for n in range(1, 1000):\n        acc = add(acc, x)\n        if acc == additive_identity:\n            return n\n    raise RuntimeError(\"additive order not found\")\n\ndef mul_order(x):\n    \"\"\"Least positive n with x^n equal to the multiplicative identity 0.\"\"\"\n    acc = additive_identity  # multiplicative identity is also zero in this brace\n    for n in range(1, 1000):\n        acc = mul(acc, x)\n        if acc == additive_identity:\n            return n\n    raise RuntimeError(\"multiplicative order not found\")\n\ndef check_additive_group():\n    # Identity and inverses.\n    for x in elements:\n        if add(x, zero) != x or add(zero, x) != x:\n            return False\n        if add(x, neg(x)) != zero or add(neg(x), x) != zero:\n            return False\n\n    # Associativity and commutativity.\n    for a in elements:\n        for b in elements:\n            if add(a, b) != add(b, a):\n                return False\n            for c in elements:\n                if add(add(a, b), c) != add(a, add(b, c)):\n                    return False\n    return True\n\ndef check_multiplicative_group():\n    # Here zero is also the multiplicative identity.\n    for x in elements:\n        if mul(x, zero) != x or mul(zero, x) != x:\n            return False\n        # In an exponent-2 additive group, the inverse is x itself.\n        if mul(x, x) != zero:\n            return False\n\n    # Associativity.\n    for a in elements:\n        for b in elements:\n            for c in elements:\n                if mul(mul(a, b), c) != mul(a, mul(b, c)):\n                    return False\n    return True\n\ndef check_left_brace_axiom():\n    # Paper's axiom: a·(b+c) + a = (a·b) + (a·c).\n    for a in elements:\n        for b in elements:\n            for c in elements:\n                lhs = add(mul(a, add(b, c)), a)\n                rhs = add(mul(a, b), mul(a, c))\n                if lhs != rhs:\n                    return False\n    return True\n\nis_add_group = check_additive_group()\nis_mul_group = check_multiplicative_group()\nis_brace_axiom = check_left_brace_axiom()\n\nassert is_add_group\nassert is_mul_group\nassert is_brace_axiom\n\norders = []\nfor x in elements:\n    orders.append((x, add_order(x), mul_order(x)))\n\n# The printed statement requires o_·(x) = o_+(x) = p for every x.\nprinted_statement_fails = any(\n    not (aord == p and mord == p) for _, aord, mord in orders\n)\n\nprint(\"Counterexample to Lemma 2.5.1 (lemmaF):\")\nprint(f\"p = {p}, m = {m}; condition m + 1 <= p is {m + 1} <= {p}, hence satisfied.\")\nprint(\"B = (Z/2Z)^1, with additive group as coordinatewise addition modulo 2\")\nprint(\"and brace multiplication defined by a·b = a + b.\")\nprint(\"Verified paper's definitions: additive group =\", is_add_group)\nprint(\"multiplicative group =\", is_mul_group, \"; left-brace axiom =\", is_brace_axiom)\nprint(\"Exact orders (element, o_+, o_·):\")\nfor x, aord, mord in orders:\n    print(f\"  x={x}: o_+(x)={Fraction(aord)}, o_·(x)={Fraction(mord)}\")\nprint(\"Printed statement requires both orders to equal p =\", p, \"for every x.\")\nprint(\"For x=(0,), the identity, both actual orders are 1, not p=2;\")\nprint(\"for x=(1,), both actual orders are 2. Thus the universal claim fails.\")\n\nprint(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的引理 2.5.1（lemmaF），在 p=2、m=1、B=(Z/2Z)^1 且乘法定义为 a·b=a+b 时，对元素 x=0 的乘法阶 o_·(x) 与加法阶 o_+(x) 应均为 p=2，实际均为 1。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A6003.claim_15": {

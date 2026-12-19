@@ -25326,6 +25326,39 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The paper's assertion before Corollary cline+complete that K_n has eigenvalue 0 with multiplicity n−1 is false; the correct repeated eigenvalue is −1, as the trace argument in refute_claim_77 shows. The error propagates into the paper's 3−n values for Λ(+K_n), so it is not merely an isolated misprint. However, this is a side complete-graph/line-graph corollary; the main Theorem 3.1 on NEPS adjacency spectra and energy does not rely on it.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2010.10.026",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": false
    }
   },
   "A3592.claim_4": {
@@ -28628,6 +28661,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Theorem 28 (the appendix theorem on supports spanned by general-position vectors), the printed condition ranges over every I′ ⊆ I, including I′ = ∅, where 0 > 0 is impossible and thus falsifies the equivalence. The proof of Theorem 27 and the appendix argument implicitly restrict to nonempty I′, and inserting that restriction gives the intended support characterization (the Lean theorem using strictHall with S.Nonempty confirms this repair). The paper's main Theorem 5, the redundancy lower bound, is not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2012.2208937",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: k=1, h=2, n=3, q=5 over F_5.\nBoth parity columns are [1], with support {1}.\nGraph G has Gamma(1)=Gamma(2)={1} (paper indexing).\nHypothesis checks:\n  q >= n: yes\n  supports match G: yes\n  general position: yes\n\nLeft side  Supp(V) computed by enumerating all 5^2 linear combinations:\n  supports = [(), (1,)]  count = 2\nRight side qualifying (J,I) pairs when every I' subseteq I is tested:\n  qualifying pairs = []  count = 0\nRight side resulting support family:\n  supports = []  count = 0\n\nReason: taking I' = empty set gives |Gamma_J(empty)| = 0, so the\nrequired strict inequality 0 > 0 is false for every J and every I.\nTherefore the right side produces no sets, while Supp(V) contains\nboth the empty support and the support {1}.\nThe printed equality fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nCheck the counterexample to the support-characterization theorem quoted\nin the prompt, using only the paper's definitions and exact finite-field\narithmetic over F_5.\n\nPaper indexing uses [k] = {1,...,k}, [h] = {1,...,h}.  Python uses 0-based\nindices, so row 0 below is row 1 in the paper.\n\"\"\"\n\nfrom itertools import product\n\n# ----------------------------------------------------------------------\n# Parameters of the counterexample (matching the supplied Lean instance)\n# ----------------------------------------------------------------------\nq = 5                  # F_5; 5 is prime, and q >= n\nk = 1                  # information coordinates\nh = 2                  # parity columns\nn = k + h              # 3\n\n# G: bipartite graph with h right vertices and k left vertices.\n# Both columns have neighborhood {row 0}, i.e. {1} in paper indexing.\nG = [{0}, {0}]\n\n# C[j][i] = entry in column j at information coordinate i.\n# Both columns are (1) over F_5.\nC = [\n    [1],               # column 0\n    [1],               # column 1\n]\n\n\ndef popcount(mask: int) -> int:\n    return mask.bit_count()\n\n\ndef submasks(mask: int):\n    \"\"\"Yield every submask of mask, INCLUDING the empty submask 0.\"\"\"\n    sub = mask\n    while True:\n        yield sub\n        if sub == 0:\n            break\n        sub = (sub - 1) & mask\n\n\ndef selected_indices(mask: int, count: int):\n    return [i for i in range(count) if (mask >> i) & 1]\n\n\ndef has_perfect_matching(col_mask: int, row_mask: int) -> bool:\n    \"\"\"\n    Whether G has a perfect matching from the selected columns in col_mask\n    to the selected rows in row_mask.  An empty-to-empty matching exists.\n    \"\"\"\n    if popcount(col_mask) != popcount(row_mask):\n        return False\n\n    cols = selected_indices(col_mask, h)\n\n    def rec(pos: int, remaining_rows: int) -> bool:\n        if pos == len(cols):\n            return remaining_rows == 0\n        j = cols[pos]\n        choices = 0\n        for i in G[j]:\n            if (remaining_rows >> i) & 1:\n                choices |= 1 << i\n        while choices:\n            bit = choices & -choices\n            choices -= bit\n            if rec(pos + 1, remaining_rows ^ bit):\n                return True\n        return False\n\n    return rec(0, row_mask)\n\n\ndef submatrix_invertible_mod_p(col_mask: int, row_mask: int, p: int) -> bool:\n    \"\"\"\n    Test invertibility of C_{I,J} over F_p.\n    Rows of the submatrix are information coordinates (row_mask),\n    columns are parity coordinates (col_mask).\n    \"\"\"\n    rows = selected_indices(row_mask, k)\n    cols = selected_indices(col_mask, h)\n    if len(rows) != len(cols):\n        return False\n    if not rows:\n        return True  # the empty square matrix is invertible\n\n    a = [[C[j][i] % p for j in cols] for i in rows]\n    size = len(a)\n\n    for col in range(size):\n        pivot = None\n        for r in range(col, size):\n            if a[r][col] % p != 0:\n                pivot = r\n                break\n        if pivot is None:\n            return False\n        a[col], a[pivot] = a[pivot], a[col]\n\n        inv_pivot = pow(a[col][col] % p, p - 2, p)\n        for r in range(col + 1, size):\n            if a[r][col] % p != 0:\n                factor = (a[r][col] * inv_pivot) % p\n                for c in range(col, size):\n                    a[r][c] = (a[r][c] - factor * a[col][c]) % p\n\n    return True\n\n\n# ----------------------------------------------------------------------\n# Verify hypotheses from the paper's definitions\n# ----------------------------------------------------------------------\nassumption_results = {}\n\nassumption_results[\"q >= n\"] = (q >= n)  # 5 >= 3\n\n# Supports matching G:\n# Supp(C_j) must equal Gamma(j) for every parity column j.\nsupport_matching = True\nfor j in range(h):\n    actual_support = {i for i in range(k) if C[j][i] % q != 0}\n    if actual_support != G[j]:\n        support_matching = False\nassumption_results[\"supports match G\"] = support_matching\n\n# General position:\n# For every I subset of [h], J subset of [k] such that G has a perfect\n# matching from I to J, the submatrix C_{I,J} must be invertible.\ngeneral_position = True\nfor col_mask in range(1 << h):\n    for row_mask in range(1 << k):\n        if has_perfect_matching(col_mask, row_mask):\n            if not submatrix_invertible_mod_p(col_mask, row_mask, q):\n                general_position = False\nassumption_results[\"general position\"] = general_position\n\nall_hypotheses_hold = all(assumption_results.values())\n\n\n# ----------------------------------------------------------------------\n# Left side: actual Supp(V), where V = span{c_1,...,c_h}\n# ----------------------------------------------------------------------\n# Enumerate every linear combination over F_q exactly as integers modulo q.\nactual_supports = set()\nfor coeffs in product(range(q), repeat=h):\n    vector = [0] * k\n    for j, a in enumerate(coeffs):\n        if a:\n            for i in range(k):\n                vector[i] = (vector[i] + a * C[j][i]) % q\n    support = frozenset(i for i, value in enumerate(vector) if value % q != 0)\n    actual_supports.add(support)\n\n\n# ----------------------------------------------------------------------\n# Right side: sets ∪_{j∈J} Γ(j) \\ I for which\n#   |Γ_J(I')| > |I'| for every I' ⊆ I,\n# with every subset including I' = ∅.\n# ----------------------------------------------------------------------\nclaimed_supports = set()\nqualifying_pairs = []\n\nfor J_mask in range(1 << h):\n    J = selected_indices(J_mask, h)\n\n    for I_mask in range(1 << k):\n        strict_hall_holds = True\n\n        # Every submask, including the empty subset.\n        for Ip_mask in submasks(I_mask):\n            ip_size = popcount(Ip_mask)\n            gamma_count = 0\n            for j in J:\n                # j is in Γ_{J}(I') iff its support meets I'.\n                if any((Ip_mask >> i) & 1 for i in G[j]):\n                    gamma_count += 1\n            if not (gamma_count > ip_size):\n                strict_hall_holds = False\n                break\n\n        if strict_hall_holds:\n            qualifying_pairs.append((J_mask, I_mask))\n            union_rows = set()\n            for j in J:\n                union_rows.update(G[j])\n            removed = {i for i in range(k) if (I_mask >> i) & 1}\n            claimed_supports.add(frozenset(union_rows - removed))\n\n\ndef display_supports(family):\n    # Paper indexing: Python row i is displayed as i+1.\n    return sorted([tuple(sorted(i + 1 for i in support)) for support in family])\n\n\nactual_display = display_supports(actual_supports)\nclaimed_display = display_supports(claimed_supports)\n\n\n# ----------------------------------------------------------------------\n# Check the printed statement on this instance\n# ----------------------------------------------------------------------\nstatement_fails = all_hypotheses_hold and (actual_supports != claimed_supports)\n\nprint(\"Parameters: k=1, h=2, n=3, q=5 over F_5.\")\nprint(\"Both parity columns are [1], with support {1}.\")\nprint(\"Graph G has Gamma(1)=Gamma(2)={1} (paper indexing).\")\nprint(\"Hypothesis checks:\")\nfor name, value in assumption_results.items():\n    print(f\"  {name}: {'yes' if value else 'no'}\")\nprint()\nprint(\"Left side  Supp(V) computed by enumerating all 5^2 linear combinations:\")\nprint(\"  supports =\", actual_display, \" count =\", len(actual_supports))\nprint(\"Right side qualifying (J,I) pairs when every I' subseteq I is tested:\")\nprint(\"  qualifying pairs =\", qualifying_pairs, \" count =\", len(qualifying_pairs))\nprint(\"Right side resulting support family:\")\nprint(\"  supports =\", claimed_display, \" count =\", len(claimed_supports))\nprint()\nprint(\"Reason: taking I' = empty set gives |Gamma_J(empty)| = 0, so the\")\nprint(\"required strict inequality 0 > 0 is false for every J and every I.\")\nprint(\"Therefore the right side produces no sets, while Supp(V) contains\")\nprint(\"both the empty support and the support {1}.\")\nprint(\"The printed equality fails on this instance.\" if statement_fails\n      else \"The printed equality does not fail on this instance.\")\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 A 节的定理 28，在 k=1、h=2、n=3、q=5 且两列均为支撑 {1} 的 1 向量时，由于空子集 I'=∅ 满足 |Γ_J(∅)|=0 而不满足 0>0，定理右侧严格 Hall 条件所给出的支撑数应为 0，而 Supp(V) 实际含 ∅ 与 {1} 共 2 个支撑。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3748.claim_44": {
@@ -29200,6 +29267,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (4) on p. 6 (the `lower-expand-divide` display) prints the V1 factor on the right as ∏((d_v λ+1)^{1/d_v}); dividing the preceding inequality by the V2 factors should retain ∏(((d_v+1)λ+1)^{1/(d_v+1)}), as used in the paper's next displayed inequality and subsequent reduction. Thus the cited Lean refutation (for K₂) exposes a typographical/index slip, not a false intended statement. The main Theorem 1.2 upper bound and its proof do not depend on this lower-bound display.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.jctb.2019.01.007",
+      "venue": "Journal of Combinatorial Theory Series B",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: G = K_2, w = either vertex, lambda = 1.\nDelta = 1, V1 = [1], V2 = [].\nLHS = 3\nRHS = 2*sqrt(3)\nExact positive-square comparison: LHS^2 = 9, RHS^2 = 12.\nThus LHS < RHS, so the printed inequality fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom collections import deque\n\n# Exact arithmetic in Q(sqrt(3)): a + b*sqrt(3), with a,b in Q.\nclass Surd3:\n    __slots__ = (\"a\", \"b\")\n\n    def __init__(self, a=0, b=0):\n        self.a = a if isinstance(a, Fraction) else Fraction(a)\n        self.b = b if isinstance(b, Fraction) else Fraction(b)\n\n    def __add__(self, other):\n        return Surd3(self.a + other.a, self.b + other.b)\n\n    def __sub__(self, other):\n        return Surd3(self.a - other.a, self.b - other.b)\n\n    def __mul__(self, other):\n        # (a+b√3)(c+d√3) = (ac+3bd) + (ad+bc)√3\n        return Surd3(\n            self.a * other.a + 3 * self.b * other.b,\n            self.a * other.b + self.b * other.a,\n        )\n\n    def __truediv__(self, other):\n        # Multiply by the conjugate c-d√3.\n        den = other.a * other.a - 3 * other.b * other.b\n        if den == 0:\n            raise ZeroDivisionError(\"zero in Q(sqrt(3))\")\n        num_a = self.a * other.a - 3 * self.b * other.b\n        num_b = self.b * other.a - self.a * other.b\n        return Surd3(num_a / den, num_b / den)\n\n    def __eq__(self, other):\n        return self.a == other.a and self.b == other.b\n\n    def sign(self):\n        \"\"\"Exact sign of a + b*sqrt(3).\"\"\"\n        a, b = self.a, self.b\n        if a == 0 and b == 0:\n            return 0\n        if b == 0:\n            return 1 if a > 0 else -1\n        if a == 0:\n            return 1 if b > 0 else -1\n        if a > 0 and b > 0:\n            return 1\n        if a < 0 and b < 0:\n            return -1\n        if a > 0 and b < 0:\n            d = a * a - 3 * b * b\n            return 1 if d > 0 else (-1 if d < 0 else 0)\n        # a < 0 and b > 0\n        d = 3 * b * b - a * a\n        return 1 if d > 0 else (-1 if d < 0 else 0)\n\n    def __lt__(self, other):\n        return (self - other).sign() < 0\n\n    def __le__(self, other):\n        return (self - other).sign() <= 0\n\n    def __str__(self):\n        a, b = self.a, self.b\n        if b == 0:\n            return str(a)\n        if a == 0:\n            if b == 1:\n                return \"sqrt(3)\"\n            if b == -1:\n                return \"-sqrt(3)\"\n            return f\"{b}*sqrt(3)\"\n        if b > 0:\n            return f\"{a}+{b}*sqrt(3)\"\n        return f\"{a}-{-b}*sqrt(3)\"\n\n\ndef squarefree_split(n):\n    \"\"\"Return (s, r) with n = s^2 * r and r squarefree, for n >= 1.\"\"\"\n    s = 1\n    r = n\n    p = 2\n    while p * p <= r:\n        while r % (p * p) == 0:\n            r //= p * p\n            s *= p\n        p += 1\n    return s, r\n\n\ndef positive_rational_root(base, n):\n    \"\"\"\n    Exact positive n-th root for the only roots needed in this instance:\n    n=1 gives a rational; n=2 is supported when the squarefree part is 1 or 3.\n    \"\"\"\n    base = base if isinstance(base, Fraction) else Fraction(base)\n    if base <= 0:\n        raise ValueError(\"base must be positive\")\n    if n == 1:\n        return Surd3(base, 0)\n    if n == 2:\n        # sqrt(num/den) = sqrt(num*den) / den\n        num = base.numerator\n        den = base.denominator\n        s, r = squarefree_split(num * den)\n        if r == 1:\n            return Surd3(Fraction(s, den), 0)\n        if r == 3:\n            return Surd3(0, Fraction(s, den))\n        raise NotImplementedError(f\"unsupported squarefree part {r}\")\n    raise NotImplementedError(f\"unsupported root exponent 1/{n}\")\n\n\ndef rootL(lam, d):\n    \"\"\"Paper's (d*lam + 1)^(1/d).\"\"\"\n    return positive_rational_root(Fraction(d) * lam + 1, d)\n\n\ndef prod_surd(values):\n    out = Surd3(1, 0)\n    for x in values:\n        out = out * x\n    return out\n\n\n# Construct the counterexample from the Lean refutation:\n# G = K_2, w = vertex 0, lambda = 1.\nvertices = (0, 1)\nadj = {0: {1}, 1: {0}}\nw = 0\nlam = Fraction(1, 1)\n\ndegree = {v: len(adj[v]) for v in vertices}\nDelta = degree[w]\n\n# Distances from w, following the paper's definitions of V_k.\ndist = {w: 0}\nq = deque([w])\nwhile q:\n    v = q.popleft()\n    for u in adj[v]:\n        if u not in dist:\n            dist[u] = dist[v] + 1\n            q.append(u)\n\nV1 = sorted(v for v in vertices if dist.get(v) == 1)\nV2 = sorted(v for v in vertices if dist.get(v) == 2)\n\n# For v in V2, f_v is the number of remaining neighbours after removing\n# the neighbours in V1 (equivalently d_v minus its neighbours in V1).\ndef f_value(v):\n    return degree[v] - sum(1 for u in adj[v] if u in V1)\n\n# Left side of Equation (4).\nfirst_product = prod_surd(rootL(lam, degree[v]) for v in V1)\n\nsecond_product = Surd3(1, 0)\nfor v in V2:\n    fv = f_value(v)\n    numerator = rootL(lam, fv + 1)\n    denominator = rootL(lam, degree[v] + 1)\n    second_product = second_product * (numerator / denominator)\n\nlhs = first_product + Surd3(lam, 0) * second_product\n\n# Right side of Equation (4).\nrhs = rootL(lam, Delta + 1) * first_product\n\n# Exact comparison (no floats).\nlhs_sq = lhs * lhs\nrhs_sq = rhs * rhs\nfails = lhs < rhs\n\nprint(\"Counterexample: G = K_2, w = either vertex, lambda = 1.\")\nprint(f\"Delta = {Delta}, V1 = {V1}, V2 = {V2}.\")\nprint(f\"LHS = {lhs}\")\nprint(f\"RHS = {rhs}\")\nprint(f\"Exact positive-square comparison: LHS^2 = {lhs_sq}, RHS^2 = {rhs_sq}.\")\nprint(\"Thus LHS < RHS, so the printed inequality fails on this instance.\")\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的式 (4)，在 G=K_2、λ=1、w 为任一顶点（故 Δ=1）时，不等式左侧应为不小于 2√3 的量，实际是 3。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3761.claim_23": {

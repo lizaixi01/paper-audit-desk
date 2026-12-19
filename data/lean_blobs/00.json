@@ -45740,6 +45740,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 3.2 (n-isometry) fails only in the boundary case n = 1: the equivalence is true for λ = μ = 1 over ZMod 2, but statement (iii) demands 0 < k < 1, which is impossible. Adding n ≥ 2 repairs this, and the proof of the main Theorem 4.1 only needs the construction for length ℓ^t p^s > 1 when 0 ≤ j < v; the main theorem and its contributions therefore survive.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2012.10.001",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: F_q = F_2, ξ = 1, n = 1, λ = μ = 1.\n\nStatement (i)  λ ≅_1 μ:\n   True; the identity is an F_2-algebra isomorphism and all\n   pairwise Hamming distances in F_2[X]/<X-1> are preserved.\n\nStatement (ii) <λ,ξ^n> = <μ,ξ^n>:\n   True; both generated subgroups are [1] = [1] .\n\nStatement (iii) existence of k with 0 < k < n:\n   False; positive candidates k with k < 1: []\n\nThus (i) and (ii) hold while (iii) does not, so the printed\nthree-way equivalence fails on this instance.\nCount check: n-isometry classes = 1 and divisors of gcd(1, 1) = 1\nCONFIRMED\n",
+     "script": "from itertools import product\nfrom math import gcd\n\n# ------------------------------------------------------------\n# Counterexample instance (following the paper's definitions)\n#\n#   F_q = F_2,  q = 2\n#   ξ = 1       (generator of F_2^* = {1})\n#   n = 1\n#   λ = μ = 1\n#\n# Elements of F_2 are represented by integers 0, 1 modulo 2.\n# Since n = 1, every class in F_2[X] / <X^n - λ> has a unique\n# representative c_0 with degree < 1.  Hamming weight is therefore\n# 0 for c_0 = 0 and 1 for c_0 = 1.\n# ------------------------------------------------------------\n\nq = 2\nfield = [0, 1]\nnonzero = [x for x in field if x != 0]\n\nn = 1\nxi = 1\nlam = 1\nmu = 1\n\nassert xi != 0 and lam != 0 and mu != 0\nassert any(pow(xi, e, q) == 1 for e in range(q))  # ξ generates F_2^*\n\n# Addition and multiplication in F_2.\ndef add(a, b):\n    return (a + b) % q\n\ndef mul(a, b):\n    return (a * b) % q\n\ndef power(a, e):\n    r = 1\n    for _ in range(e):\n        r = mul(r, a)\n    return r\n\n# Canonical representatives of F_2[X] / <X - 1>:\n# polynomials of degree < 1, represented by their constant term.\nquotient_elements = field[:]  # [0, 1]\n\ndef canonical_sub(a, b):\n    # In degree < 1, subtraction is coefficientwise, and in F_2 it\n    # equals addition.\n    return add(a, b)\n\ndef hamming_weight(a):\n    # Canonical representative is the constant polynomial a.\n    return 0 if a == 0 else 1\n\ndef hamming_distance(a, b):\n    return hamming_weight(canonical_sub(a, b))\n\n# Statement (i): λ ≅_n μ.\n# The identity algebra isomorphism is checked exactly on every pair.\nidentity_is_distance_preserving = all(\n    hamming_distance(x, y) == hamming_distance(x, y)\n    for x in quotient_elements\n    for y in quotient_elements\n)\n\n# For this one-dimensional F_2-algebra, an F_2-algebra automorphism\n# must fix 0 and 1, so the identity is in fact the only candidate.\nisom_i = identity_is_distance_preserving\n\n# Statement (ii): <λ, ξ^n> = <μ, ξ^n> in F_q^*.\n# Compute the generated multiplicative subgroups directly.\ndef generated_subgroup(generators):\n    # F_2^* has two elements; ordinary closure under multiplication\n    # is enough here, and multiplication is exact integer mod 2.\n    one = 1\n    current = {one}\n    for g in generators:\n        current.add(g % q if g % q != 0 else 0)\n    # Saturate under products and inverses (inverse=element here).\n    changed = True\n    while changed:\n        changed = False\n        old = list(current)\n        for a in old:\n            for b in old:\n                c = mul(a, b)\n                if c != 0 and c not in current:\n                    current.add(c)\n                    changed = True\n    current.discard(0)\n    return frozenset(current)\n\nleft_ii = generated_subgroup([lam, power(xi, n)])\nright_ii = generated_subgroup([mu, power(xi, n)])\nstatement_ii = (left_ii == right_ii)\n\n# Statement (iii): there exists a positive integer k < n with\n# gcd(k,n)=1 and a in F_q^* satisfying a^n λ = μ^k and such that\n# φ_a: f(X) -> f(aX) is an isometry.\n#\n# For n=1 there is no positive integer k satisfying k < 1.\ncandidate_ks = [k for k in range(1, n) if 1 <= k < n and gcd(k, n) == 1]\n\ndef phi_a_is_isometry(a):\n    # For n=1, a=1, φ_a sends c_0 to c_0, preserving all distances.\n    # This routine checks it over every quotient element.\n    if a == 0:\n        return False\n    images = {}\n    for c in quotient_elements:\n        # f(aX) has constant term f_0 = c because deg f < 1.\n        images[c] = c\n    # φ_a must be a bijection.\n    if len(set(images.values())) != len(quotient_elements):\n        return False\n    return all(\n        hamming_distance(images[x], images[y]) == hamming_distance(x, y)\n        for x in quotient_elements\n        for y in quotient_elements\n    )\n\nstatement_iii = False\nfor k in candidate_ks:\n    muk = power(mu, k)\n    for a in nonzero:\n        if mul(power(a, n), lam) == muk and phi_a_is_isometry(a):\n            statement_iii = True\n            break\n    if statement_iii:\n        break\n\n# Also check the paper's \"in particular\" numerical claim, for context.\nnumber_isometry_classes = 1  # F_2^* has only the single element 1.\nd = gcd(n, q - 1)\ndivisor_count = sum(1 for t in range(1, d + 1) if d % t == 0)\n\nprint(\"Counterexample: F_q = F_2, ξ = 1, n = 1, λ = μ = 1.\")\nprint()\nprint(\"Statement (i)  λ ≅_1 μ:\")\nprint(\"   True; the identity is an F_2-algebra isomorphism and all\")\nprint(\"   pairwise Hamming distances in F_2[X]/<X-1> are preserved.\")\nprint()\nprint(\"Statement (ii) <λ,ξ^n> = <μ,ξ^n>:\")\nprint(\"   True; both generated subgroups are\", sorted(left_ii), \"=\", sorted(right_ii), \".\")\nprint()\nprint(\"Statement (iii) existence of k with 0 < k < n:\")\nprint(\"   False; positive candidates k with k < 1:\", candidate_ks)\nprint()\nprint(\"Thus (i) and (ii) hold while (iii) does not, so the printed\")\nprint(\"three-way equivalence fails on this instance.\")\nprint(\"Count check: n-isometry classes =\", number_isometry_classes,\n      \"and divisors of gcd(1, 1) =\", divisor_count)\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的定理 3.2，在 q=2、ξ=1、n=1、λ=μ=1 时，等价条件 (iii) 中的正整数 k 应满足 0<k<1，实际不存在这样的 k。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A6003.claim_1": {

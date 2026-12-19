@@ -32643,6 +32643,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In §III.A, Eq. (80) (r-0-bounds-bigk) conflicts with the authors' preceding derivation: for k≤1 the coherent-basis measurement should add noise N+1, not the printed N/k²+1 = (N+k²)/k². The Lean counterexample k=1/2, N=4, S=24 confirms the printed lower bound fails, while the intended log₂(1+k²S/(N+1)) is exactly the type of branch-swap slip the derivation identifies. This is a misprint in a Gaussian-channel example and does not affect the main Theorem 1 capacity formula.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2002.802612",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2002,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample parameters: k = 1/2, N = 4, S = 24\nGaussian output energy S' = 10\nDiscriminant D = 25\nThermal-entropy arguments: 5 and 19\nC_E = g(24) + g(10) - g(5) - g(19)\nC_E = log2(168224041797543594969841208603883138000965118408203125/70061121757198760491514743092527313037100637638098944)\nprinted lower bound = log2(41/17)\nprinted upper bound = log2(37/12)\nPrinted lower inequality holds? False\nPrinted upper inequality holds? True\nExact comparison: C_E log argument < lower-bound log argument? True\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import isqrt\n\n\ndef exact_sqrt(q: Fraction) -> Fraction:\n    \"\"\"Exact square root of a nonnegative rational that is a rational square.\"\"\"\n    if q < 0:\n        raise ValueError(\"square root of negative rational\")\n    n = isqrt(q.numerator)\n    d = isqrt(q.denominator)\n    if n * n != q.numerator or d * d != q.denominator:\n        raise ValueError(\"rational is not an exact rational square\")\n    return Fraction(n, d)\n\n\ndef thermal_log_argument_int(x: Fraction) -> Fraction:\n    \"\"\"\n    For a positive integer m, the paper's thermal entropy is\n        g(m) = (m+1) log2(m+1) - m log2(m)\n             = log2((m+1)^(m+1) / m^m).\n    Return the exact argument of log2.\n    \"\"\"\n    if x.denominator != 1 or x <= 0:\n        raise ValueError(\"this counterexample only needs positive integers\")\n    m = x.numerator\n    return Fraction((m + 1) ** (m + 1), m ** m)\n\n\ndef show_log2_argument(name: str, q: Fraction) -> None:\n    print(f\"{name} = log2({q.numerator}/{q.denominator})\")\n\n\ndef main() -> None:\n    # Counterexample supplied by the Lean refutation.\n    k = Fraction(1, 2)\n    N = Fraction(4, 1)\n    S = Fraction(24, 1)\n\n    assert 0 < k <= 1 and 1 < N and 0 <= S\n\n    k2 = k * k\n\n    # Paper's Gaussian output energy for k <= 1.\n    output_energy = k2 * S + N\n\n    # Paper's discriminant:\n    # sqrt((S + S' + 1)^2 - 4 k^2 S (S+1)).\n    disc_sq = (S + output_energy + 1) ** 2 - 4 * k2 * S * (S + 1)\n    disc = exact_sqrt(disc_sq)\n\n    # The two arguments entering the four thermal entropies of C_E.\n    entropy_arg_1 = (disc + output_energy - S - 1) / 2\n    entropy_arg_2 = (disc - output_energy + S - 1) / 2\n\n    assert output_energy == 10\n    assert disc == 25\n    assert entropy_arg_1 == 5\n    assert entropy_arg_2 == 19\n\n    # C_E = g(S) + g(S') - g(entropy_arg_1) - g(entropy_arg_2)\n    #     = g(24) + g(10) - g(5) - g(19).\n    # Since g(m) = log2((m+1)^(m+1)/m^m), C_E is exactly one log2.\n    A24 = thermal_log_argument_int(S)\n    A10 = thermal_log_argument_int(output_energy)\n    A5 = thermal_log_argument_int(entropy_arg_1)\n    A19 = thermal_log_argument_int(entropy_arg_2)\n    ce_log_argument = (A24 * A10) / (A5 * A19)\n\n    # Printed lower bound for k <= 1:\n    # log2(1 + S / (N/k^2 + 1)).\n    printed_lower_argument = 1 + S / (N / k2 + 1)\n\n    # Printed upper bound for k <= 1:\n    # log2(1 + k^2 (S+1)/(N-1)).\n    printed_upper_argument = 1 + k2 * (S + 1) / (N - 1)\n\n    print(\"Counterexample parameters: k = 1/2, N = 4, S = 24\")\n    print(f\"Gaussian output energy S' = {output_energy}\")\n    print(f\"Discriminant D = {disc}\")\n    print(f\"Thermal-entropy arguments: 5 and 19\")\n    print(\"C_E = g(24) + g(10) - g(5) - g(19)\")\n    show_log2_argument(\"C_E\", ce_log_argument)\n    show_log2_argument(\"printed lower bound\", printed_lower_argument)\n    show_log2_argument(\"printed upper bound\", printed_upper_argument)\n\n    # log2 is strictly increasing on positive rationals, so these rational\n    # comparisons are exact and avoid floating point entirely.\n    lower_holds = printed_lower_argument <= ce_log_argument\n    upper_holds = ce_log_argument <= printed_upper_argument\n\n    print(f\"Printed lower inequality holds? {lower_holds}\")\n    print(f\"Printed upper inequality holds? {upper_holds}\")\n    print(\n        \"Exact comparison: \"\n        f\"C_E log argument < lower-bound log argument? \"\n        f\"{ce_log_argument < printed_lower_argument}\"\n    )\n\n    statement_holds = lower_holds and upper_holds\n    print(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 III.A 节式 (80) 的衰减器容量下界，在 k=1/2、N=4、S=24 时，C_E 应不小于 log2(41/17)，实际按论文的热态熵公式计算为 log2((25^25·11^11·5^5·19^19)/(24^24·10^10·6^6·20^20))，且该对数的真数小于 41/17。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3828.claim_4": {

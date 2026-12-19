@@ -21723,6 +21723,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the Pippenger–Spencer theorem quoted as Theorem 31, the paper quantifies k but mistakenly calls the hypergraph “r-uniform,” leaving r unrestricted; Lean’s projective-plane construction exploits exactly this with r=q+1 growing while k stays fixed, forcing about q² matchings despite Δ=q+1. The intended statement fixes the uniformity to k, which is the true Pippenger–Spencer theorem and matches the way the paper subsequently applies it. This is a variable slip in a supporting theorem and does not affect the main Theorem 1.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.jctb.2022.08.002",
+      "venue": "Journal of Combinatorial Theory Series B",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Projective-plane counterexample to the printed Theorem 31:\n  q = 31, n = q^2+q+1 = 993, r = q+1 = 32\n  number of hyperedges = 993\n  degrees: min = 32, max = Delta = 32\n  maximum codegree of two distinct vertices = 1\n  epsilon = 1/16: (1-epsilon)*Delta = 30, epsilon*Delta = 2\n  delta = 1/1, so the statement allows at most (1+delta)*Delta = 64 matchings.\n  Every two distinct projective lines intersect, so every matching\n  contains at most one edge. Therefore any partition needs exactly\n  993 matchings (and this many singleton matchings suffice).\n  The required partition count is 993, exceeding 64.\n  The same construction works for arbitrarily large primes q: for every\n  positive epsilon one has 1 <= epsilon*(q+1) eventually, while\n  q^2+q+1 > (1+delta)*(q+1) for large q. Hence no fixed epsilon,n0 repair it.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# Prime order of the finite projective plane PG(2, q).\nq = 31\nassert all(q % d for d in range(2, int(q**0.5) + 1)), \"q must be prime\"\n\n# Canonical representatives of the 1-dimensional subspaces of F_q^3:\n# the first nonzero coordinate is normalized to 1.\nvecs = []\nfor y in range(q):\n    for z in range(q):\n        vecs.append((1, y, z))\nfor z in range(q):\n    vecs.append((0, 1, z))\nvecs.append((0, 0, 1))\n\nn = len(vecs)\nassert n == q * q + q + 1\n\ndef dot_mod(a, b):\n    return (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) % q\n\n# Points and lines are both indexed by canonical nonzero vectors;\n# point v lies on line a exactly when a dot v = 0 mod q.\nlines = []\nfor a in vecs:\n    pts = frozenset(i for i, v in enumerate(vecs) if dot_mod(a, v) == 0)\n    lines.append(pts)\n\nm = len(lines)\nr = q + 1\n\n# Structural checks for PG(2, q).\nassert n == q * q + q + 1 == m\nassert all(len(L) == r for L in lines)\nassert len(set(lines)) == m, \"distinct lines must give distinct edges\"\n\ndegrees = [0] * n\nfor L in lines:\n    for v in L:\n        degrees[v] += 1\nassert min(degrees) == max(degrees) == r\n\n# Compute all pair codegrees exactly.  In PG(2, q) every pair of\n# distinct points is on exactly one line.\ncodeg = [[0] * n for _ in range(n)]\nfor L in lines:\n    for u, v in combinations(L, 2):\n        codeg[u][v] += 1\n        codeg[v][u] += 1\n\nfor u in range(n):\n    for v in range(u + 1, n):\n        assert codeg[u][v] == 1\n\n# Every two distinct lines intersect: hence a matching of lines has size <= 1.\nfor i in range(m):\n    for j in range(i + 1, m):\n        assert not lines[i].isdisjoint(lines[j])\n\n# Thus the exact maximum matching size in this hypergraph is 1,\n# and the exact minimum number of matchings needed for a partition is m.\nmax_matching_size = 1\nmin_partition_matchings = m\n\n# Select exact rational parameters that satisfy the theorem's hypotheses.\n# The Lean refutation uses delta = 1; any small epsilon works once q is large.\ndelta = Fraction(1, 1)          # delta > 0\neps = Fraction(1, 16)           # chosen so 1 <= eps * (q+1)\n\nDelta = max(degrees)\ndelta_min = min(degrees)\n\nassert Fraction(1 - eps) * Delta <= delta_min\nassert Fraction(1, 1) <= eps * Delta  # pair codegree 1 <= eps * Delta\n\nallowed_matchings = (Fraction(1, 1) + delta) * Delta\n\nprint(\"Projective-plane counterexample to the printed Theorem 31:\")\nprint(f\"  q = {q}, n = q^2+q+1 = {n}, r = q+1 = {r}\")\nprint(f\"  number of hyperedges = {m}\")\nprint(f\"  degrees: min = {delta_min}, max = Delta = {Delta}\")\nprint(f\"  maximum codegree of two distinct vertices = 1\")\nprint(f\"  epsilon = {eps.numerator}/{eps.denominator}: \"\n      f\"(1-epsilon)*Delta = {Fraction(1-eps)*Delta}, \"\n      f\"epsilon*Delta = {Fraction(eps)*Delta}\")\nprint(f\"  delta = {delta.numerator}/{delta.denominator}, so the statement allows \"\n      f\"at most (1+delta)*Delta = {allowed_matchings} matchings.\")\nprint(\"  Every two distinct projective lines intersect, so every matching\")\nprint(\"  contains at most one edge. Therefore any partition needs exactly\")\nprint(f\"  {min_partition_matchings} matchings (and this many singleton matchings suffice).\")\nassert min_partition_matchings > allowed_matchings\nprint(f\"  The required partition count is {min_partition_matchings}, exceeding \"\n      f\"{allowed_matchings}.\")\nprint(\"  The same construction works for arbitrarily large primes q: for every\")\nprint(\"  positive epsilon one has 1 <= epsilon*(q+1) eventually, while\")\nprint(\"  q^2+q+1 > (1+delta)*(q+1) for large q. Hence no fixed epsilon,n0 repair it.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第7.1节的定理31，在 k=2、δ=1、q=31 的射影平面超图（n=993，r=32，最大度与最小度均为32，任意两点余度为1，取 ε=1/16）时，允许的匹配数应为不超过 (1+δ)Δ=64，实际最少需要 993 个匹配。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3500.claim_6": {
@@ -29171,6 +29205,38 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The printed lemma in Appendix D (safe-policy-improvement analysis) has |D(s)| rather than sqrt(|D(s)|) in the denominator, while its derivation and the immediately following Theorem D.4.1 use the square-root denominator. Restoring that square root repairs the bound, as the Lean counterexample itself shows. This is a symbol slip in a proof lemma, so the paper's main conservative-Q-learning and safe-policy-improvement claims are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "venue": "neural information processing systems",
+      "year": 2020
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "One-state, two-action instance:\n  gamma = 1/2, pi(False) = 1, beta(False) = 1/100\n  counts(False), counts(True) = (1, 99), so |D(s)| = 100\n  Cr = 1, CT = 0, Rmax = 1\n\nJ(pi, Mhat) = 2, J(pi, M) = 0, difference = 2\nD_CQL(pi, beta)(s) = 99, hence D_CQL + 1 = 100\nCoefficient = 2\n\nPaper's printed bound uses sqrt(|D(s)|) in the denominator:\n  RHS^2 = 8\n  RHS = 2*sqrt(2)\n  Printed inequality fails: False\n\nThe supplied formalisation omits sqrt around |D(s)|:\n  RHS^2 = 2/25\n  RHS = sqrt(2)/5\n  No-sqrt inequality fails: True\n\nThe stated instance refutes the no-square-root formalisation;\nthe paper's printed expression with sqrt(|D(s)|) is larger.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import gcd, isqrt\n\n# Instance taken from the Lean refutation:\n# one state, two actions (False, True).\ngamma = Fraction(1, 2)\nCr = Fraction(1, 1)\nCT = Fraction(0, 1)\nRmax = Fraction(1, 1)\n\ncount_false = 1\ncount_true = 99\ncount_total = count_false + count_true       # |D(s)| = 100\naction_count = 2                             # |A| = 2\n\npi_false = Fraction(1, 1)\npi_true = Fraction(0, 1)\n\nbeta_false = Fraction(1, 100)\nbeta_true = Fraction(99, 100)\n\n# D_CQL(pi, beta)(s) = sum_a pi(a|s) * (pi(a|s) / beta(a|s) - 1)\nD_CQL = (\n    pi_false * (pi_false / beta_false - 1)\n    + pi_true * (pi_true / beta_true - 1)\n)\nassert D_CQL == 99\nD_plus_1 = D_CQL + 1\nassert D_plus_1 == 100\n\n# One-state discounted return:\n# J(pi, Mhat) = 1/(1-gamma) = 2, J(pi, M) = 0.\nJ_Mhat = Fraction(1, 1) / (1 - gamma)\nJ_M = Fraction(0, 1)\nlhs = abs(J_Mhat - J_M)\nassert J_Mhat == 2 and J_M == 0 and lhs == 2\n\n# In a one-state MDP the normalized discounted occupancy equals 1.\noccupancy = Fraction(1, 1)\n\n# Coefficient from Lemma D.4.1.\ncoef = Cr / (1 - gamma) + gamma * Rmax * CT / (1 - gamma) ** 2\nassert coef == 2\n\n# The paper's printed factor is\n# sqrt(|A|) / sqrt(|D(s)|) * sqrt(D_CQL + 1).\n# Both sides are nonnegative, so comparisons can be made by squaring.\npaper_rhs_sq = (\n    coef * coef\n    * occupancy * occupancy\n    * Fraction(action_count, 1)\n    * D_plus_1\n    / count_total\n)\nassert paper_rhs_sq == 8             # RHS = 2*sqrt(2)\n\n# The supplied Lean formalisation instead uses |D(s)| without the square root.\nlean_nosqrt_rhs_sq = (\n    coef * coef\n    * occupancy * occupancy\n    * Fraction(action_count, 1)\n    * D_plus_1\n    / (count_total * count_total)\n)\nassert lean_nosqrt_rhs_sq == Fraction(2, 25)   # RHS = sqrt(2)/5\n\npaper_fails = lhs * lhs > paper_rhs_sq\nlean_nosqrt_fails = lhs * lhs > lean_nosqrt_rhs_sq\n\nassert not paper_fails\nassert lean_nosqrt_fails\n\ndef sqrt_fraction_string(q: Fraction) -> str:\n    \"\"\"Exact symbolic rendering of sqrt(q) for positive rational q.\"\"\"\n    num, den = q.numerator, q.denominator\n    m = num * den\n    square = 1\n    for k in range(isqrt(m), 0, -1):\n        if m % (k * k) == 0:\n            square = k\n            break\n    rest = m // (square * square)\n    g = gcd(square, den)\n    a, b = square // g, den // g\n    if rest == 1:\n        return str(Fraction(a, b))\n    prefix = f\"{a}*\" if a != 1 else \"\"\n    if b == 1:\n        return f\"{prefix}sqrt({rest})\"\n    return f\"{prefix}sqrt({rest})/{b}\"\n\nprint(\"One-state, two-action instance:\")\nprint(\"  gamma = 1/2, pi(False) = 1, beta(False) = 1/100\")\nprint(\"  counts(False), counts(True) = (1, 99), so |D(s)| = 100\")\nprint(\"  Cr = 1, CT = 0, Rmax = 1\")\nprint()\nprint(f\"J(pi, Mhat) = {J_Mhat}, J(pi, M) = {J_M}, difference = {lhs}\")\nprint(f\"D_CQL(pi, beta)(s) = {D_CQL}, hence D_CQL + 1 = {D_plus_1}\")\nprint(f\"Coefficient = {coef}\")\nprint()\nprint(\"Paper's printed bound uses sqrt(|D(s)|) in the denominator:\")\nprint(f\"  RHS^2 = {paper_rhs_sq}\")\nprint(f\"  RHS = {sqrt_fraction_string(paper_rhs_sq)}\")\nprint(f\"  Printed inequality fails: {paper_fails}\")\nprint()\nprint(\"The supplied formalisation omits sqrt around |D(s)|:\")\nprint(f\"  RHS^2 = {lean_nosqrt_rhs_sq}\")\nprint(f\"  RHS = {sqrt_fraction_string(lean_nosqrt_rhs_sq)}\")\nprint(f\"  No-sqrt inequality fails: {lean_nosqrt_fails}\")\nprint()\nprint(\"The stated instance refutes the no-square-root formalisation;\")\nprint(\"the paper's printed expression with sqrt(|D(s)|) is larger.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文附录 D.4 的 Lemma D.4.1，在单状态二动作、γ=1/2、π(False)=1、β(False)=1/100、计数(1,99)、C_r=1、C_T=0、R_max=1 时，论文含 √|D(s)| 的右侧上界为 2√2，策略回报差的绝对值为 2；所给形式化省略该平方根后的对应上界为 √2/5。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3755.claim_3": {
