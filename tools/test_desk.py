@@ -425,7 +425,7 @@ class Submit(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 desk.main()
         self.assertEqual(calls, [])
-        self.assertIn('gemini-4-argon、gemini-4-carbon、gemini-4-hydrogen、gemini-4-neon', buf.getvalue())
+        self.assertIn('gemini-4-argon、gemini-4-carbon、gemini-4-helium、gemini-4-hydrogen、gemini-4-neon', buf.getvalue())
         with mock.patch.dict(desk.os.environ, dict(env, ANTHROPIC_MODEL='claude-opus-5-5')):
             self.assertEqual(desk.detect_agent(given={})['model'], 'claude-opus-5-5')   # Harness 环境变量里有就自动填
 

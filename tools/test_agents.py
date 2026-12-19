@@ -59,6 +59,8 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(n('Gemini 4')['model'], agents.UNKNOWN)               # Gemini 4 有好几个型号：只写系列名不算
         self.assertEqual(n('gemini 4 carbon high')['model'], 'gemini-4-carbon')  # 各型号分开记
         self.assertEqual(n('gemini-neon')['model'], 'gemini-4-neon')
+        self.assertEqual(n('Gemini Helium')['model'], 'gemini-4-helium')
+        self.assertEqual(agents.provider('gemini-4-helium'), 'Google')
         self.assertEqual(n('gpt-6.3-astra:batch')['model'], 'gpt-6.3-astra')
         self.assertEqual(n('GPT-6.2 Sol xhigh')['model'], 'gpt-6.2-sol')
         self.assertEqual(n('openrouter/deepseek/deepseek-v4.1-flash')['model'], 'deepseek-v4.1-flash')
@@ -82,6 +84,9 @@ class CatalogTests(unittest.TestCase):
             'claude-opus-5-thinking': 'claude-opus-5',
             'anthropic/claude-opus-4-5': 'claude-opus-4.5',
             'deepseek-v4.1-flash': 'deepseek-v4.1-flash',     # 本来就是名单里的，不许被动
+            'Gemini Helium': 'gemini-4-helium',
+            'Gemini 4 Helium': 'gemini-4-helium',
+            'google/gemini-4-helium-high': 'gemini-4-helium',
         }.items():
             with self.subTest(raw=raw):
                 self.assertEqual(agents.model(raw)[0], want)
