@@ -43071,6 +43071,30 @@
   "A6872.claim_3": {
    "original": "The optimum in $(1-\\alpha)S$ is near the optimum in $S$, $\\min_{x \\in (1-\\alpha)S} \\sum_{t=1}^n c_t(x) \\leq 2 \\alpha C n + \\min_{x \\in S} \\sum_{t=1}^n c_t(x)$.",
    "plain": "设 $S \\subseteq \\mathbb{R}^d$ 为包含原点的凸集，$\\alpha \\in [0, 1]$，$C \\ge 0$，$c_1, \\dots, c_n$ 在 $S$ 上凸且满足 $|c_t(x)| \\le C$。则对任意 $x^* \\in S$，存在收缩集中的点 $x' \\in (1-\\alpha)S$ 使得 $\\sum_{t=1}^n c_t(x') \\le 2\\alpha C n + \\sum_{t=1}^n c_t(x^*)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6872,
+     "verdict": "ok",
+     "note": "对照印刷版 Observation 1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Observation 1）：∀ (d n : ℕ) (C α : ℝ), 0 ≤ C → 0 ≤ α → α ≤ 1 → ∀ (S : Set (EuclideanSpace ℝ (Fin d))), Convex ℝ S → (0 : EuclideanSpace ℝ (Fin d)) ∈ S → ∀ (c : Fin n → EuclideanSpace ℝ (Fin d) → ℝ), (∀ t, ConvexOn ℝ S (c t)) → (∀ t, ∀ x ∈ S, |c t x| ≤ C) → ∀ xStar ∈ S, ∃ x' ∈ bgdScale (1 - α) S, ∑ t : Fin n, c t x' ≤ 2 * α * C * (n : ℝ) + ∑ t : Fin n, c t xStar",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -43161,7 +43185,17 @@
   },
   "A6942.claim_1": {
    "original": "Let $X$ be a finite set, let $S$ be a homogeneous collection of ordered subsets of $X$, each of size $k$, and suppose that $S$ has two degrees of freedom. Let $U_1,\\dots,U_k$ be random subsets of $X$ with associated measures $\\mu_1,\\dots,\\mu_k$, each chosen binomially with probability $p$. Let $1\\leq j\\leq k$ and let $L$ be a subset of $\\{1,2,\\dots,k\\}\\setminus\\{j\\}$ of cardinality $l < k - 1$. For each $i\\leq k$, let $\\nu_i=\\mu_i$ if $i\\in L$ and 1 otherwise. Let $x\\in\\mathbb{Z}_n$. Then the probability that $*_j(\\nu_1,\\dots,\\nu_{j-1},\\nu_{j+1},\\dots,\\nu_k)(x) \\leq \\frac{3}{2}$ is at least $1 - 2\\exp(-p^l |S_j(x)|/16)$.",
-   "plain": "两自由度系统的 L∞ 卷积尾估计（按印刷版）。原文先说 X 是任意有限集，随后却写 x∈ℤ_n（n 未定义，而 S_j(x) 只在 x∈X 时有定义）；为忠实印刷版，这里保留 x∈ℤ_n：取 X 为 ℤ_n 的有限子集、S 为落在 X 内的 k 元组族，x 在 ℤ_n 中取值（当 x∉X 时 S_j(x) 为空集，右端为 −1，结论平凡成立）。j : Fin k 对应印刷版的 1≤j≤k；L⊆{1,…,k}\\{j} 且 |L|=l<k−1；U_i 为 X 上的独立二项随机子集（参数 p），μ_i 为 associated measure（x∈U_i 时为 p⁻¹，否则为 0），ν_i 在 i∈L 时取 μ_i、否则取常数 1，*j 为对 s∈S_j(x) 的平均。结论：P(*j(ν)(x) ≤ 3/2) ≥ 1 − 2exp(−p^l |S_j(x)|/16)。"
+   "plain": "两自由度系统的 L∞ 卷积尾估计（按印刷版）。原文先说 X 是任意有限集，随后却写 x∈ℤ_n（n 未定义，而 S_j(x) 只在 x∈X 时有定义）；为忠实印刷版，这里保留 x∈ℤ_n：取 X 为 ℤ_n 的有限子集、S 为落在 X 内的 k 元组族，x 在 ℤ_n 中取值（当 x∉X 时 S_j(x) 为空集，右端为 −1，结论平凡成立）。j : Fin k 对应印刷版的 1≤j≤k；L⊆{1,…,k}\\{j} 且 |L|=l<k−1；U_i 为 X 上的独立二项随机子集（参数 p），μ_i 为 associated measure（x∈U_i 时为 p⁻¹，否则为 0），ν_i 在 i∈L 时取 μ_i、否则取常数 1，*j 为对 s∈S_j(x) 的平均。结论：P(*j(ν)(x) ≤ 3/2) ≥ 1 − 2exp(−p^l |S_j(x)|/16)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6942,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 7.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 7.2）：∀ (n : ℕ) (X : Finset (ZMod n)) (k : ℕ) (S : Finset (Fin k → X)), pHomogeneous S → pTwoDegrees S → ∀ (p : ℝ), 0 < p → p ≤ 1 → ∀ (j : Fin k) (L : Finset (Fin k)), j ∉ L → L.card + 1 < k → ∀ x : ZMod n, 1 - 2 * Real.exp (-(p ^ L.card * ((pSjZ S j x).card : ℝ) / 16)) ≤ pBinomProb (m := k) p (fun U => pConvZ S j (fun i => if i ∈ L then pAssoc p (U i) else fun _ => 1) x ≤ 3 / 2)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A6953.claim_2": {
    "original": "Let $Q(x)$ be a quadratic form from $\\mathbb{F}_{p^m}$ to $\\mathbb{F}_{p}$ with full rank $m$. Then $\\left| \\sum_{x\\in \\mathbb{F}_{p^m}}\\omega_p^{Q(x)-\\operatorname{Tr}^m_1\\left(\\lambda x\\right)}\\right|=p^{m/2}$ for any $\\lambda \\in \\mathbb{F}_{p^m}$.",
@@ -43213,7 +43247,17 @@
   },
   "A7035.claim_4": {
    "original": "Let $G$ be a graph on $n$ vertices. Let $C$ be the maximum value of $( d + \\left\\lfloor\\frac{e}{2}\\right\\rfloor + 1)$ where $d$ (respectively $e$) runs through the set of all degrees of all vertices $x$ (respectively $y$) such that $(x, y)$ is an edge of $G$. If $G$ is claw-free, then $\\pd(S_G)\\leq n\\left(1-\\frac{1}{C}\\right)$.",
-   "plain": "设 G 是 n 个顶点的爪自由图（不含诱导 K_{1,3}），C 是所有相邻有序点对 (x,y) 上 deg x + ⌊deg y/2⌋ + 1 的最大值（G 无向，(x,y) 与 (y,x) 都算边）。则 pd(S_G) ≤ n(1 − 1/C)；原文 S_G 按 Example 5.4 的用法指 S_G/I(G)，即顶点上多项式环模边理想。同样写成整数形式 C·pd ≤ n·(C−1)。"
+   "plain": "设 G 是 n 个顶点的爪自由图（不含诱导 K_{1,3}），C 是所有相邻有序点对 (x,y) 上 deg x + ⌊deg y/2⌋ + 1 的最大值（G 无向，(x,y) 与 (y,x) 都算边）。则 pd(S_G) ≤ n(1 − 1/C)；原文 S_G 按 Example 5.4 的用法指 S_G/I(G)，即顶点上多项式环模边理想。同样写成整数形式 C·pd ≤ n·(C−1)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7035,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 5.5：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 5.5）：∀ (V : Type) [Fintype V] [DecidableEq V] (K : Type) [Field K] (G : SimpleGraph V) [DecidableRel G.Adj], IsClawFree G → (clawBound G : ℕ∞) * (pdOfGraph (K := K) G).unbotD ⊤ ≤ (Fintype.card V : ℕ∞) * ((clawBound G - 1 : ℕ) : ℕ∞)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7068.claim_8": {
    "original": "The group  $\\Gamma$ has property $(\\tau)$ w.r.t. $\\call=\\{ N_i\\}_{i\\in I}$ if and  only if there exists a symmetric subset $\\Sigma$ of $\\Gamma$ and $\\vare > 0$, such that all the Cayley graphs $Cay(\\Gamma/N_i; \\Sigma)$ are $\\vare$-expanders.",
@@ -43304,19 +43348,59 @@
   },
   "A7194.claim_15": {
    "original": "Let (X,d) be a quasi-metric space, (Y,d') a complete quasi-metric space, and f:⊆X→Y partial continuous. Then dom(f)⊆Q(f) and f extends to a continuous function g:Q(f)→Y.",
-   "plain": "X 带 τ_d、Y 带 τ_{d'}（用 hd : τ_d = 拓扑、hd' : τ_{d'} = 拓扑 表示「是准度量空间」），d' 完全，f 是部分连续映射（定义域 dom 带子空间拓扑）。Q(f,ε) 照原文：x 的每个开邻域 U 里存在开邻域 V⊆U 与 y∈f(V) 使 f(V)⊆B_{d'}(y,ε)；f(V) 指 V∩dom(f) 的像；Q(f)=⋂_n Q(f,2^{-n})。结论：dom(f)⊆Q(f)，且存在连续 g:Q(f)→Y 在 dom(f) 上等于 f。"
+   "plain": "X 带 τ_d、Y 带 τ_{d'}（用 hd : τ_d = 拓扑、hd' : τ_{d'} = 拓扑 表示「是准度量空间」），d' 完全，f 是部分连续映射（定义域 dom 带子空间拓扑）。Q(f,ε) 照原文：x 的每个开邻域 U 里存在开邻域 V⊆U 与 y∈f(V) 使 f(V)⊆B_{d'}(y,ε)；f(V) 指 V∩dom(f) 的像；Q(f)=⋂_n Q(f,2^{-n})。结论：dom(f)⊆Q(f)，且存在连续 g:Q(f)→Y 在 dom(f) 上等于 f。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4.5：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4.5）：∀ (X : Type u) (Y : Type v) [TopologicalSpace X] [TopologicalSpace Y] (d : QuasiMetric X) (d' : QuasiMetric Y), d.toTopologicalSpace = ‹TopologicalSpace X› → d'.toTopologicalSpace = ‹TopologicalSpace Y› → d'.Complete → ∀ (f : PartialMap X Y), Continuous f.toFun → f.dom ⊆ QfunAll d d' f ∧ ∃ g : QfunAll d d' f → Y, Continuous g ∧ ∀ (x : X) (hx : x ∈ f.dom) (hq : x ∈ QfunAll d d' f), g ⟨x, hq⟩ = f.toFun ⟨x, hx⟩",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7215.claim_2": {
    "original": "For any $g \\in \\AG$,\n$$ \\ell_S(g) \\leq \\ell_J(g) \\leq 2\\ell_S(g)+1. $$\nThus a bi-infinite geodesic has infinite join length if and only if it has infinite separation length.",
-   "plain": "ℓ_S(g) 取遍 g 的全部最短自由群代表字，取其所穿墙序列中两两强分离的最大条数（上确界，取值于 ℕ∞）。ℓ_J(g) 是把 g 写成 join 子群元素之积所需的最少因子数（下确界，取值于 ℕ∞；写不出时为 ∞）。命题即 ℓ_S(g) ≤ ℓ_J(g) ≤ 2ℓ_S(g)+1。第二句关于双向测地线，需要沿测地线的长度极限，本文件没有相应构造。"
+   "plain": "ℓ_S(g) 取遍 g 的全部最短自由群代表字，取其所穿墙序列中两两强分离的最大条数（上确界，取值于 ℕ∞）。ℓ_J(g) 是把 g 写成 join 子群元素之积所需的最少因子数（下确界，取值于 ℕ∞；写不出时为 ∞）。命题即 ℓ_S(g) ≤ ℓ_J(g) ≤ 2ℓ_S(g)+1。第二句关于双向测地线，需要沿测地线的长度极限，本文件没有相应构造。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7215,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 3.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 3.3）：∀ (V : Type) [Fintype V] (Γ : SimpleGraph V) (g : RAAG Γ), separationLength Γ g ≤ joinLength Γ g ∧ joinLength Γ g ≤ 2 * separationLength Γ g + 1",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7215.claim_3": {
    "original": "\\begin{lemma} \\label{centralizer}\n Let $g=\\bar g$ be a cyclically reduced element of $\\AG$.  Then the following are equivalent.\n\\begin{enumerate}\n\\item $g$ is contained in a join subgroup.\n\\item The centralizer of $g$ is non-cyclic.\n\\item The centralizer of $g$ is contained in a join subgroup.\n\\end{enumerate}\n\\end{lemma}",
-   "plain": "A_Γ 用标准展示 ⟨V | vw=wv（v,w 相邻）⟩ 定义。循环约化指 g 的极小字数在共轭类中达到最小。join 子群指 J 为完全子图且可分解为非平凡 join 时的 A_J。命题：对循环约化的 g，下列三条等价：(1) g 落在某个 join 子群中；(2) g 的中心化子非循环；(3) g 的中心化子落在某个 join 子群中。"
+   "plain": "A_Γ 用标准展示 ⟨V | vw=wv（v,w 相邻）⟩ 定义。循环约化指 g 的极小字数在共轭类中达到最小。join 子群指 J 为完全子图且可分解为非平凡 join 时的 A_J。命题：对循环约化的 g，下列三条等价：(1) g 落在某个 join 子群中；(2) g 的中心化子非循环；(3) g 的中心化子落在某个 join 子群中。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7215,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 5.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 5.1）：∀ (V : Type) [Fintype V] (Γ : SimpleGraph V) (g : RAAG Γ), IsCyclicallyReduced g → (InSomeJoinSubgroup g ↔ HasNoncyclicCentralizer g) ∧ (InSomeJoinSubgroup g ↔ CentralizerInSomeJoinSubgroup g)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7259.claim_5": {
    "original": "Let $G$ be a graph on $n$ vertices. Assume that $G$ contains a Hamiltonian path. Then $$\\reg(G) \\le \\Big\\lfloor \\dfrac{n+1}{3} \\Big\\rfloor + 1.$$",
-   "plain": "与 claim_3（Theorem 1.3(1)）同一印刷结论：G 含 Hamiltonian path，则 reg(I(G)) ≤ ⌊(n+1)/3⌋ + 1。原文 reg(G) 按 Remark 2 就是 reg(I(G))。"
+   "plain": "与 claim_3（Theorem 1.3(1)）同一印刷结论：G 含 Hamiltonian path，则 reg(I(G)) ≤ ⌊(n+1)/3⌋ + 1。原文 reg(G) 按 Remark 2 就是 reg(I(G))。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 3.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 3.1）：∀ (n : ℕ) (G : SimpleGraph (Fin n)), (∃ (a b : Fin n) (p : G.Walk a b), p.IsHamiltonian) → reg (powGens G 1) ≤ (n + 1) / 3 + 1",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7293.claim_6": {
    "original": "For positive integers n and r, we have that \\widetilde{A}^+_{n,r}(z) := \\sum_{w \\in (\\ZZ_r \\wr \\fS_n)^+} (1+z)^{\\bad (w)} z^{\\des(w)}, \\widetilde{A}^-_{n,r}(z) := \\sum_{w \\in (\\ZZ_r \\wr \\fS_n)^-} (1+z)^{\\bad (w)} z^{\\des(w)}.",

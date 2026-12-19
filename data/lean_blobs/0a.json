@@ -44859,7 +44859,17 @@
   },
   "A7068.claim_2": {
    "original": "(a) $X$ is connected iff $\\la_1 < \\la_0 = k$\n\n(b) $X$ is bipartite iff $\\la_{n-1} = - k$.",
-   "plain": "设 X 是 k-正则无向图，n=|V|≥2，λ0 ≥ λ1 ≥ … ≥ λ_{n−1} 是邻接矩阵 A 的特征值（本文件用 Mathlib 的 Hermitian 矩阵特征值按降序排列）。(a) X 连通当且仅当 λ1 < λ0 且 λ0 = k；(b) X 二部当且仅当 λ_{n−1} = −k。n≥2 是记号 λ1、λ_{n−1} 有意义所隐含的。连通性读作邻接关系生成的可达性；二部性读作存在 V→Bool 的染色使每条边的两端异色（有自环时自动非二部）。"
+   "plain": "设 X 是 k-正则无向图，n=|V|≥2，λ0 ≥ λ1 ≥ … ≥ λ_{n−1} 是邻接矩阵 A 的特征值（本文件用 Mathlib 的 Hermitian 矩阵特征值按降序排列）。(a) X 连通当且仅当 λ1 < λ0 且 λ0 = k；(b) X 二部当且仅当 λ_{n−1} = −k。n≥2 是记号 λ1、λ_{n−1} 有意义所隐含的。连通性读作邻接关系生成的可达性；二部性读作存在 V→Bool 的染色使每条边的两端异色（有自环时自动非二部）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7068,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 1.4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 1.4）：∀ (V : Type) [Fintype V] [DecidableEq V] (X : EgGraph V) (k : ℕ) (hn : 2 ≤ Fintype.card V), egRegular X k → (egConnected X ↔ (egEig X ⟨1, by omega⟩ < egEig X ⟨0, by omega⟩ ∧ egEig X ⟨0, by omega⟩ = (k : ℝ))) ∧ (egBipartite X ↔ egEig X ⟨Fintype.card V - 1, by omega⟩ = -(k : ℝ))",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7173.claim_9": {
    "original": "Theorem 4.5. Let G be a connected graph with n ≥ 2 vertices and m edges. Then R^*(T(G)) = 8R^*(G) + 8m^2 - 4mn.",
