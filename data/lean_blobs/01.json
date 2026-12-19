@@ -39237,6 +39237,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 4.2(i) claims that if U_R^e is a uninorm then R(x,y)<1 for all x,y<1, but the proof only addresses x,y∈]e,1[. In the separated four-element Boolean lattice with e={true}, T_e = meet, and R≡⊤, U_R^e is a uninorm while R(west,west)=⊤ for the sideways element west, refuting the stated global conclusion. The result is a side constraint/modification claim whose repair—restricting to proper upper-cone pairs or separately controlling I_e×I_e—does not affect the paper's main theorem Theorem 2.1.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3233/jifs-224537",
+      "venue": "Journal of Intelligent & Fuzzy Systems",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "L = P({a,b}) = {0, a, b, a+b}, with top = a+b; e = b.\nI_e = {a}; chosen z = a in I_e.\nCondition x || y for x in I_e and y in [e,1[: True.\nT_e = intersection on [0,e]; R(x,y) = top for every x,y.\nR(e,e) = 3 (top), while e < top.\nElements strictly in ]e,1[: []\nU table rows x=0,1,2,3:\n  [0, 1, 0, 3]\n  [1, 3, 1, 3]\n  [0, 1, 2, 3]\n  [3, 3, 3, 3]\nCommutative: True Associative: True Neutral element e: True Monotone: True\nU_R^e is a uninorm: True\nR(x,y) < top for all x,y < top: False\nPrinted iff true on this instance: False\nThe necessity argument only assumes x,y in ]e,1[, which is empty here;\nnevertheless the printed universal condition fails at (e,e), while U is a uninorm.\nCONFIRMED\n",
+     "script": "# Self-contained Python 3 check of the counterexample to the necessity claim in\n# Theorem 4.2(i) of arXiv:2208.06254v2, using the paper's definitions.\n\nfrom itertools import product\n\n# Represent the Boolean lattice P({a,b}) by bit masks:\n# 0 = empty, 1 = {a}, 2 = {b}, 3 = {a,b}.\nBOT, A, B, TOP = 0, 1, 2, 3\nE = B\nELEMS = (BOT, A, B, TOP)\n\ndef leq(x, y):\n    \"\"\"x <= y under set inclusion.\"\"\"\n    return (x & y) == x\n\ndef join(x, y):\n    return x | y\n\ndef meet(x, y):\n    return x & y\n\ndef lt(x, y):\n    return leq(x, y) and x != y\n\n# I_e = elements incomparable with e.\nIe = tuple(x for x in ELEMS if not leq(x, E) and not leq(E, x))\nassert Ie == (A,)\n\n# T_e is intersection restricted to [0,e], i.e. a t-norm on [0,e].\ndef T(x, y):\n    assert leq(x, E) and leq(y, E)\n    return x & y\n\n# R is the constant-top operation; it is a t-subconorm on L.\ndef R(x, y):\n    return TOP\n\n# Paper's D(e).\ndef in_D(x, y):\n    in_Ie_x = (x in Ie)\n    in_Ie_y = (y in Ie)\n    low_x = leq(x, E)\n    low_y = leq(y, E)\n    high_x = leq(E, x) or x == E   # [e,1] here has no upper issue: all <= TOP\n    high_y = leq(E, y) or y == E\n    return (\n        (in_Ie_x and y == TOP) or\n        (x == TOP and in_Ie_y) or\n        (low_x and y == TOP) or\n        (x == TOP and low_y) or\n        (high_x and y == E) or\n        (x == E and high_y)\n    )\n\n# U_R^e as printed in Theorem 4.2(i), evaluated in the paper's case order.\ndef U(x, y):\n    low_x, low_y = leq(x, E), leq(y, E)\n    in_Ie_x, in_Ie_y = x in Ie, y in Ie\n\n    # [0,e] x [0,e]\n    if low_x and low_y:\n        return T(x, y)\n\n    # I_e x ([0,e] U [e,1[)\n    if in_Ie_x and (low_y or (leq(E, y) and y != TOP)):\n        return x\n\n    # ([0,e] U [e,1[) x I_e\n    if (low_x or (leq(E, x) and x != TOP)) and in_Ie_y:\n        return y\n\n    # I_e^2 U ]e,1]^2\n    in_above_e_open_to_top_x = leq(E, x) and x != E\n    in_above_e_open_to_top_y = leq(E, y) and y != E\n    if (in_Ie_x and in_Ie_y) or (\n        in_above_e_open_to_top_x and in_above_e_open_to_top_y\n    ):\n        return R(x, y)\n\n    # D(e)\n    if in_D(x, y):\n        return join(x, y)\n\n    # Otherwise\n    return meet(x, y)\n\n# Verify T is a t-norm on [0,e].\nlow = tuple(x for x in ELEMS if leq(x, E))\nassert all(T(x, y) == T(y, x) for x, y in product(low, repeat=2))\nassert all(\n    T(T(x, y), z) == T(x, T(y, z))\n    for x, y, z in product(low, repeat=3)\n)\nassert all(T(E, x) == x for x in low)\nassert all(\n    T(x, y) <= T(x, z) if False else leq(T(x, y), T(x, z))\n    for x in low\n    for y in low\n    for z in low\n    if leq(y, z)\n)\n\n# Verify R is a t-subconorm on L.\nassert all(R(x, y) == R(y, x) for x, y in product(ELEMS, repeat=2))\nassert all(\n    R(R(x, y), z) == R(x, R(y, z))\n    for x, y, z in product(ELEMS, repeat=3)\n)\nassert all(leq(join(x, y), R(x, y)) for x, y in product(ELEMS, repeat=2))\nassert all(\n    leq(R(x, y), R(x, z))\n    for x in ELEMS\n    for y in ELEMS\n    for z in ELEMS\n    if leq(y, z)\n)\n\n# Check the theorem's lattice condition:\n# x || y for every x in I_e and y in [e,1[.\nup_below_top = tuple(y for y in ELEMS if leq(E, y) and y != TOP)\nseparation_condition = all(\n    not leq(x, y) and not leq(y, x)\n    for x in Ie\n    for y in up_below_top\n)\nassert separation_condition\nassert up_below_top == (E,)\nassert A in Ie                    # z = A is in I_e\n\n# Check that U is a uninorm on L with neutral element E.\ncomm = all(U(x, y) == U(y, x) for x, y in product(ELEMS, repeat=2))\nassoc = all(\n    U(U(x, y), z) == U(x, U(y, z))\n    for x, y, z in product(ELEMS, repeat=3)\n)\nneutral = all(U(E, x) == x and U(x, E) == x for x in ELEMS)\nmonotone = True\nfor x, y, z in product(ELEMS, repeat=3):\n    if leq(x, y):\n        monotone &= leq(U(x, z), U(y, z))\n        monotone &= leq(U(z, x), U(z, y))\n\nU_is_uninorm = comm and assoc and neutral and monotone\nassert U_is_uninorm\n\n# The printed right-hand condition: R(x,y) < 1 for all x,y < 1.\nbelow_top = tuple(x for x in ELEMS if x != TOP)\nR_below_top = all(R(x, y) != TOP for x, y in product(below_top, repeat=2))\nassert not R_below_top\nassert R(E, E) == TOP and E != TOP\n\n# The printed iff statement fails: left side true, right side false.\niff_holds = (U_is_uninorm == R_below_top)\nassert not iff_holds\n\nprint(\"L = P({a,b}) = {0, a, b, a+b}, with top = a+b; e = b.\")\nprint(\"I_e = {a}; chosen z = a in I_e.\")\nprint(\"Condition x || y for x in I_e and y in [e,1[: True.\")\nprint(\"T_e = intersection on [0,e]; R(x,y) = top for every x,y.\")\nprint(\"R(e,e) =\", R(E, E), \"(top), while e < top.\")\nprint(\"Elements strictly in ]e,1[:\", [x for x in ELEMS if lt(E, x) and x != TOP])\nprint(\"U table rows x=0,1,2,3:\")\nfor x in ELEMS:\n    print(\" \", [U(x, y) for y in ELEMS])\nprint(\"Commutative:\", comm, \"Associative:\", assoc,\n      \"Neutral element e:\", neutral, \"Monotone:\", monotone)\nprint(\"U_R^e is a uninorm:\", U_is_uninorm)\nprint(\"R(x,y) < top for all x,y < top:\", R_below_top)\nprint(\"Printed iff true on this instance:\", iff_holds)\nprint(\"The necessity argument only assumes x,y in ]e,1[, which is empty here;\")\nprint(\"nevertheless the printed universal condition fails at (e,e), while U is a uninorm.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的定理 4.2(i)，在 L=P({a,b})、e={b}、z={a}∈I_e、T_e=∩、R≡⊤ 时，R(e,e) 应为 <1，实际为 =⊤。",
+    "at": "2026-12-19T09:39:50Z",
+    "passed": true,
+    "publish_at": "2026-12-19T09:39:50Z"
    }
   },
   "A4800.claim_49": {
