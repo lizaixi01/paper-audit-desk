@@ -46121,7 +46121,17 @@
   },
   "A6751.claim_4": {
    "original": "\\begin{align}\\label{eq-21} \\mathbf{s}_n^p = \\mathbf{s}_{n,0}^p|(\\mathbf{s}_{n,0}^p\\oplus d_1)|\\cdots|(\\mathbf{s}_{n,0}^p\\oplus d_{q^v-1}) \\end{align} where $d_i\\in\\mathbb{Z}_q$. ... \\begin{align} \\label{eq-22}\\mathbf{s}_n^{r} = \\mathbf{s}_{n,0}^{r}|(\\mathbf{s}_{n,0}^{r}\\oplus x_1)|\\cdots|(\\mathbf{s}_{n,0}^{r}\\oplus x_{q^v-1}),\\\\ \\label{eq-23}\\mathbf{s}_n^{t} = \\mathbf{s}_{n,0}^{t}|(\\mathbf{s}_{n,0}^{t}\\oplus y_1)|\\cdots|(\\mathbf{s}_{n,0}^{t}\\oplus y_{q^v-1}), \\end{align} where $x_i,~y_i\\in \\mathbb{Z}_q$.",
-   "plain": "th-zccs 证明中的 Eq.(21)-(23)：把 $\\mathbf{s}_n^p$ 按长度 $q^{m-v}$ 分成 $q^v$ 块，第 $b$ 块整体等于第 0 块加一个常数 $d_b$，且 $d_b$ 与 $n$ 无关（原文 $d_i$ 不带 $n$ 下标，证明里把 $\\xi^{x_k-y_k}$ 提到 $\\sum_n$ 外面）；对 $\\mathbf{s}_n^r,\\mathbf{s}_n^t$（$r\\ne t$）同理，常数记 $x_b,y_b$。Lean 里 $\\pi$ 按划分编码：幂等自映射 $\\pi$ 满足 $\\pi(k)<m-v$ 且 $\\pi(\\pi k)=\\pi k$，纤维即块；$v\\le m$ 照印刷版。$v=m$ 时集合 $\\{0,\\dots,m-v-1\\}$ 为空，不存在这样的 $\\pi$，命题空真（原文此时 $\\pi(m-v)=\\pi(0)$ 本身也无定义）。"
+   "plain": "th-zccs 证明中的 Eq.(21)-(23)：把 $\\mathbf{s}_n^p$ 按长度 $q^{m-v}$ 分成 $q^v$ 块，第 $b$ 块整体等于第 0 块加一个常数 $d_b$，且 $d_b$ 与 $n$ 无关（原文 $d_i$ 不带 $n$ 下标，证明里把 $\\xi^{x_k-y_k}$ 提到 $\\sum_n$ 外面）；对 $\\mathbf{s}_n^r,\\mathbf{s}_n^t$（$r\\ne t$）同理，常数记 $x_b,y_b$。Lean 里 $\\pi$ 按划分编码：幂等自映射 $\\pi$ 满足 $\\pi(k)<m-v$ 且 $\\pi(\\pi k)=\\pi k$，纤维即块；$v\\le m$ 照印刷版。$v=m$ 时集合 $\\{0,\\dots,m-v-1\\}$ 为空，不存在这样的 $\\pi$，命题空真（原文此时 $\\pi(m-v)=\\pi(0)$ 本身也无定义）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6751,
+     "verdict": "problem",
+     "note": "The supplied source has only “% [proof omitted]” after Theorem th-zccs, so the cited printed equations (21)-(23) are not present and this strengthened two-part shift-invariance assertion cannot be matched to the paper. In addition, Lean replaces the condition on π by IsPartition, namely π(k)<m−v and π(π(k))=π(k); this is neither the printed set-partition concept nor the permutation indicated by the formulas using π(1) and π(k). Hence the hypotheses and quantifier structure do not match any printed equation available in the source.",
+     "readback": "For q,m≥2 and v≤m, any π satisfying the stated idempotent retraction condition on m−v, any units α and β, and any distinct r,t<q^(v+1), each of r and t has the property that every shift by b·q^(m−v), for b<q^v, changes the corresponding zccsSeq values by a constant d independent of n and i.",
+     "at": "2026-12-19T06:20:45Z"
+    }
+   ]
   },
   "A6764.claim_2": {
    "original": "The representation of $n$-planes $P\\in G(m,n)$ by their projection matrices $\\bar{\\mathcal P}$ gives an isometric embedding of $G(m,n)$ into a sphere of radius $\\sqrt{n(m-n)/n}$ in $\\RR^D$, $D= {\\binom{m+1}{2}} -1$, with $d_c (P,Q) = \\frac{1}{\\sqrt{2}} \\| \\mathcal P - \\mathcal Q \\|$.",

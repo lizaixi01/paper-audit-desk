@@ -1455,10 +1455,10 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1132,
-   "todo": 31,
-   "wait": 903,
+   "todo": 38,
+   "wait": 894,
    "done": 156,
-   "act_papers": 21,
+   "act_papers": 22,
    "claimed": 0,
    "papers": [
     {
@@ -2240,34 +2240,37 @@
      "title": "New constructions of Z-complementary code sets and mutually orthogonal complementary sequence sets",
      "rows": [
       {
-       "id": "A6751.claim_1",
-       "k": "pending",
-       "label": "Lemma (Suehiro-1988)"
-      },
-      {
        "id": "A6751.claim_2",
-       "k": "pending",
-       "label": "Lemma (Feng-2013)"
-      },
-      {
-       "id": "A6751.claim_3",
-       "k": "pending",
-       "label": "Theorem th-moscc"
+       "k": "disputed",
+       "label": "Lemma (Feng-2013)",
+       "why": "The paper states the bound “M≤N⌊L/Z⌋” for a (M,N,L,Z)-ZCCS. Lean only requires 1≤Z and omits the usual ZCZ-width convention 1≤Z≤L. Consequently, with q=2, M=N=L=1 and Z=2, a one-sequence family satisfies Lean's IsZCCS because shifts ±1 lie outside the sequence support, but the asserted right side is"
       },
       {
        "id": "A6751.claim_4",
-       "k": "pending",
-       "label": "Eqs. (21)-(23) in proof of Theorem th-zccs"
-      },
-      {
-       "id": "A6751.claim_5",
-       "k": "pending",
-       "label": "Example after Theorem th-css (intended)"
+       "k": "disputed",
+       "label": "Eqs. (21)-(23) in proof of Theorem th-zccs",
+       "why": "The supplied source has only “% [proof omitted]” after Theorem th-zccs, so the cited printed equations (21)-(23) are not present and this strengthened two-part shift-invariance assertion cannot be matched to the paper. In addition, Lean replaces the condition on π by IsPartition, namely π(k)<m−v and"
       },
       {
        "id": "A6751.claim_6",
-       "k": "pending",
-       "label": "Theorem th-zccs"
+       "k": "disputed",
+       "label": "Theorem th-zccs",
+       "why": "The paper says “π be a partition of {1,2,…,m-v}” and then uses π(1), π(k) and π(m-v) in the definition of f and s_n^p; this is either the printed misprint for permutation or an undefined ordering of a set partition. Lean instead imposes the retraction condition IsPartition π (m−v), which does not re"
+      },
+      {
+       "id": "A6751.claim_1",
+       "k": "frozen",
+       "label": "Lemma (Suehiro-1988)"
+      },
+      {
+       "id": "A6751.claim_3",
+       "k": "frozen",
+       "label": "Theorem th-moscc"
+      },
+      {
+       "id": "A6751.claim_5",
+       "k": "frozen",
+       "label": "Example after Theorem th-css (intended)"
       },
       {
        "id": "A3351.claim_14",
@@ -2278,11 +2281,6 @@
        "id": "A3351.claim_19",
        "k": "stuck",
        "label": "Theorem th-ccc"
-      },
-      {
-       "id": "A3351.claim_2",
-       "k": "stuck",
-       "label": "Lemma (Suehiro-1988)"
       },
       {
        "id": "A3351.claim_5",
@@ -2313,11 +2311,6 @@
        "id": "A3351.claim_15",
        "k": "proved_wait",
        "label": "Theorem th-escss"
-      },
-      {
-       "id": "A3351.claim_16",
-       "k": "refuted_wait",
-       "label": "Theorem th-moscc"
       },
       {
        "id": "A3351.claim_18",
@@ -2753,17 +2746,31 @@
        "why": "The printed setting is \"Let $q\\geq2$, $m\\geq 2$ and $v\\leq m$ be a nonnegative integer, $\\pi$ be a partition of $\\{1,2,\\cdots,m-v\\}$\", but the Lean hypothesis is IsPermRange π (m-v), i.e. a permutation — exactly the silent correction the translator itself gave as the reason for skipping th-zccs. Secondarily, Eq. (21) prints block constants d_1,…,d_{q^v-1} with no n-index (and the proof later pulls ξ^{x_k-y_k} out of the sum over n), whereas the Lean puts ∃d inside ∀n, a weaker reading; and at th",
        "replacement": "A6751",
        "matched": true
+      },
+      {
+       "id": "A3351.claim_16",
+       "label": "Theorem th-moscc",
+       "why": "",
+       "replacement": "A6751",
+       "matched": true
+      },
+      {
+       "id": "A3351.claim_2",
+       "label": "Lemma (Suehiro-1988)",
+       "why": "卡在 Suehiro 界本身的证明：已知证明需把 MOCSS 各集的对应多项式/矩阵论证为 ℂ 上线性无关集（维数界 N），原文未展开、Mathlib 无 MOCSS 多项式对应与秩界引理。已试：L=1 时由交叉项 τ=0 约束直接得 M≤N（平凡情形），一般 L 未闭环；正参数下小参数枚举（q=2，L≤3，N≤2）未见反例。",
+       "replacement": "A6751",
+       "matched": true
       }
      ],
      "stages": [
       0,
-      6,
-      5,
-      8,
+      3,
+      7,
+      7,
       4
      ],
-     "todo": 0,
-     "wait": 19,
+     "todo": 6,
+     "wait": 11,
      "done": 4,
      "act": true
     },
@@ -3554,6 +3561,97 @@
      "todo": 1,
      "wait": 11,
      "done": 2,
+     "act": true
+    },
+    {
+     "paper": "1505.06411",
+     "title": "Markoff triples and strong approximation",
+     "rows": [
+      {
+       "id": "A6843.claim_13",
+       "k": "frozen",
+       "label": "Proof step: trivial bound 2|H2| for solutions of equation (5)"
+      },
+      {
+       "id": "A3068.claim_1",
+       "k": "stuck",
+       "label": "Conjecture 1"
+      },
+      {
+       "id": "A3068.claim_2",
+       "k": "stuck",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A3068.claim_3",
+       "k": "stuck",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A3068.claim_4",
+       "k": "stuck",
+       "label": "Theorem 3"
+      },
+      {
+       "id": "A3068.claim_10",
+       "k": "proved_wait",
+       "label": "Proof step: equation (6) AM-GM step"
+      },
+      {
+       "id": "A3068.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: integer Markoff triples reduce modulo p"
+      },
+      {
+       "id": "A3068.claim_12",
+       "k": "proved_wait",
+       "label": "Proof step: the orbit relation is symmetric"
+      },
+      {
+       "id": "A3068.claim_5",
+       "k": "proved_wait",
+       "label": "Proof step: Vieta involution R3 preserves the Markoff equation"
+      },
+      {
+       "id": "A3068.claim_6",
+       "k": "proved_wait",
+       "label": "Proof step: Vieta involutions R1, R2 preserve the equation and R3 is an involution"
+      },
+      {
+       "id": "A3068.claim_7",
+       "k": "proved_wait",
+       "label": "Proof step: coordinate permutations preserve the equation"
+      },
+      {
+       "id": "A3068.claim_8",
+       "k": "proved_wait",
+       "label": "Proof step: every point of the integer orbit of (1,1,1) satisfies the equation"
+      },
+      {
+       "id": "A3068.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: the orbit of the zero point modulo p is a singleton"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3068.claim_13",
+       "label": "Proof step: trivial bound 2|H2| for solutions of equation (5)",
+       "why": "Paper (5): \"$x+\\frac bx=y+\\frac 1y, b\\not=1$ ... with $x\\in H_1, y\\in H_2$ with $H_1, H_2$ subgroups of ${\\mathbb F}_p^*$ (or ${\\mathbb F}_{p^2}^*$)\", and \"We assume that $|H_1|\\geq |H_2|$ so that the trivial upper bound for the number of solutions to (5) is $2|H_2|$.\" The Lean drops the printed hypotheses b ≠ 1 and |H1| ≥ |H2|, replaces the subgroups of F_p^* (or F_{p^2}^*) by arbitrary finsets of nonzero residues, and ignores the F_{p^2} alternative; it is a strictly stronger, more general lem",
+       "replacement": "A6843",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      5,
+      8,
+      0
+     ],
+     "todo": 1,
+     "wait": 12,
+     "done": 0,
      "act": true
     },
     {
@@ -10310,97 +10408,6 @@
      ],
      "todo": 0,
      "wait": 3,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1505.06411",
-     "title": "Markoff triples and strong approximation",
-     "rows": [
-      {
-       "id": "A6843.claim_13",
-       "k": "pending",
-       "label": "Proof step: trivial bound 2|H2| for solutions of equation (5)"
-      },
-      {
-       "id": "A3068.claim_1",
-       "k": "stuck",
-       "label": "Conjecture 1"
-      },
-      {
-       "id": "A3068.claim_2",
-       "k": "stuck",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A3068.claim_3",
-       "k": "stuck",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A3068.claim_4",
-       "k": "stuck",
-       "label": "Theorem 3"
-      },
-      {
-       "id": "A3068.claim_10",
-       "k": "proved_wait",
-       "label": "Proof step: equation (6) AM-GM step"
-      },
-      {
-       "id": "A3068.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: integer Markoff triples reduce modulo p"
-      },
-      {
-       "id": "A3068.claim_12",
-       "k": "proved_wait",
-       "label": "Proof step: the orbit relation is symmetric"
-      },
-      {
-       "id": "A3068.claim_5",
-       "k": "proved_wait",
-       "label": "Proof step: Vieta involution R3 preserves the Markoff equation"
-      },
-      {
-       "id": "A3068.claim_6",
-       "k": "proved_wait",
-       "label": "Proof step: Vieta involutions R1, R2 preserve the equation and R3 is an involution"
-      },
-      {
-       "id": "A3068.claim_7",
-       "k": "proved_wait",
-       "label": "Proof step: coordinate permutations preserve the equation"
-      },
-      {
-       "id": "A3068.claim_8",
-       "k": "proved_wait",
-       "label": "Proof step: every point of the integer orbit of (1,1,1) satisfies the equation"
-      },
-      {
-       "id": "A3068.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: the orbit of the zero point modulo p is a singleton"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3068.claim_13",
-       "label": "Proof step: trivial bound 2|H2| for solutions of equation (5)",
-       "why": "Paper (5): \"$x+\\frac bx=y+\\frac 1y, b\\not=1$ ... with $x\\in H_1, y\\in H_2$ with $H_1, H_2$ subgroups of ${\\mathbb F}_p^*$ (or ${\\mathbb F}_{p^2}^*$)\", and \"We assume that $|H_1|\\geq |H_2|$ so that the trivial upper bound for the number of solutions to (5) is $2|H_2|$.\" The Lean drops the printed hypotheses b ≠ 1 and |H1| ≥ |H2|, replaces the subgroups of F_p^* (or F_{p^2}^*) by arbitrary finsets of nonzero residues, and ignores the F_{p^2} alternative; it is a strictly stronger, more general lem",
-       "replacement": "A6843",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      4,
-      8,
-      0
-     ],
-     "todo": 0,
-     "wait": 13,
      "done": 0,
      "act": false
     },

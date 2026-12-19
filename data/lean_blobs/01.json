@@ -44914,7 +44914,17 @@
   },
   "A6843.claim_13": {
    "original": "$x+\\frac bx=y+\\frac 1y, b\\not=1$ with $x\\in H_1, y\\in H_2$ with $H_1, H_2$ subgroups of ${\\mathbb F}_p^*$ (or ${\\mathbb F}_{p^2}^*$). We assume that $|H_1|\\geq |H_2|$ so that the trivial upper bound for the number of solutions to (5) is $2|H_2|$.",
-   "plain": "式 (5) 的解数上界：p 为素数，F 为 p 元或 p^2 元的有限域（原文写 H1, H2 是 F_p^* 或 F_{p^2}^* 的子群；同基数的有限域同构，故统一写成基数为 p 或 p^2 的有限域），H1, H2 为 F^× 的子群，b ∈ F，b ≠ 1，且 |H1| ≥ |H2|。则满足 x + b/x = y + 1/y 的 (x, y) ∈ H1 × H2 至多 2|H2| 个：固定 y 后 x 满足 x^2 − (y + y^{-1})x + b = 0，至多两根。原文只给 b ≠ 1、没有限制 b 的取值域，故 b 取在 F 中；x, y 都是单位（非零），b/x 与 1/y 不会落进除零默认值；解数用有限子类型元素个数（Nat.card）表示。"
+   "plain": "式 (5) 的解数上界：p 为素数，F 为 p 元或 p^2 元的有限域（原文写 H1, H2 是 F_p^* 或 F_{p^2}^* 的子群；同基数的有限域同构，故统一写成基数为 p 或 p^2 的有限域），H1, H2 为 F^× 的子群，b ∈ F，b ≠ 1，且 |H1| ≥ |H2|。则满足 x + b/x = y + 1/y 的 (x, y) ∈ H1 × H2 至多 2|H2| 个：固定 y 后 x 满足 x^2 − (y + y^{-1})x + b = 0，至多两根。原文只给 b ≠ 1、没有限制 b 的取值域，故 b 取在 F 中；x, y 都是单位（非零），b/x 与 1/y 不会落进除零默认值；解数用有限子类型元素个数（Nat.card）表示。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6843,
+     "verdict": "ok",
+     "note": "The paper states equation (5) as x + b/x = y + 1/y with b ≠ 1 and x ∈ H1, y ∈ H2, where H1 and H2 are subgroups of F_p^× (or F_{p^2}^×). It then says: \"We assume that |H1| ≥ |H2| so that the trivial upper bound for the number of solutions to (5) is 2|H2|.\" The Lean statement preserves the field alternatives, the subgroup restriction, the order hypothesis, and the bound without adding or correcting any condition. Since x and y range over units, the divisions involved cannot hit zero.",
+     "readback": "For every prime p, every finite field F of cardinality p or p^2, every b ∈ F with b ≠ 1, and every pair of subgroups H1, H2 of F^× satisfying |H2| ≤ |H1|, the number of pairs (x,y) ∈ H1 × H2 such that x + b/x = y + 1/y is at most 2|H2|.",
+     "at": "2026-12-19T06:20:44Z"
+    }
+   ]
   },
   "A6850.claim_3": {
    "original": "Let $\\mathfrak{S} \\subseteq \\{0,± 1 }^2$ be the step set of a walk in the quarter plane~$\\mathbb{N}^2$, which is not contained in a half-plane. Let $e_n = e^{\\mathfrak{S}}_n$ denote the number of ${\\mathfrak{S}}$-excursions of length $n$ using only steps in~$\\mathfrak{S}$, and let $\\chi = \\chi_{\\mathfrak{S}}$ denote the characteristic polynomial $\\sum_{(i,j)\\in \\mathfrak{S}}x^{i}y^{j}$. Then, the system $\\frac{\\partial \\chi}{\\partial x} = \\frac{\\partial \\chi}{\\partial y} = 0$ has a unique solution $(x_0,y_0) \\in \\mathbb{R}_{> 0}^2$. Next, define $\\rho := \\chi(x_0,y_0)$, $c := \\frac{\\frac{\\partial^2 \\chi}{\\partial x \\partial y}}{\\sqrt{\\frac{\\partial^2 \\chi}{\\partial x^2} \\cdot \\frac{\\partial^2 \\chi}{\\partial y^2}}}(x_0, y_0)$, $\\alpha := -1 - \\pi/\\arccos(-c)$. Then, there exists a constant~$K>0$, which depends only on~$\\mathfrak{S}$, such that: if the walk is aperiodic, $e_n \\sim K \\cdot \\rho^n \\cdot n^\\alpha$; if the walk is periodic (then of period $2$), $e_{2n} \\sim K \\cdot \\rho^{2n} \\cdot (2n)^\\alpha$, $e_{2n+1} = 0$.",

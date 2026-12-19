@@ -46978,7 +46978,17 @@
   },
   "A6751.claim_6": {
    "original": "Let $q\\geq2$, $m\\geq 2$ and $v\\leq m$ be a nonnegative integer, $\\pi$ be a partition of $\\{1,2,\\cdots,m-v\\}$. Let $f(\\mathbf{x}) = \\alpha\\sum\\limits_{k=1}^{m-v-1}x_{\\pi(k)}x_{\\pi(k+1)}+\\sum_{l=1}^{q-1}\\sum_{k=1}^{m}c_{l,k}x_k^l+c_0,$ where $\\alpha\\in\\mathbb{Z}_q^{*}$ and $\\alpha$ is coprime with $q$, $c_0,c_{l,k}\\in\\mathbb{Z}_q$. Then, $\\mathcal{S}=\\{\\mathbf{S}^0,\\mathbf{S}^1,\\cdots,\\mathbf{S}^{q^{v+1}-1}\\}$ is a $(q^{v+1},q,q^m,q^{m-v})$-ZCCS, where $\\mathbf{S}^{p}=\\{\\mathbf{s}_0^p,\\mathbf{s}_1^p,\\cdots,\\mathbf{s}_{q-1}^p\\}$ and $s_n^p(\\mathbf{x}) = f(\\mathbf{x})+nx_{\\pi(1)}+\\beta\\left({p_1x_{\\pi(m-v)}}+\\sum_{k=1}^{v}p_{k+1}x_{m-v+k}\\right)$ for $n=0,1,\\cdots,q-1$ and $p=0,1,\\cdots,q^{v+1}-1$ with $q$-ary representation $(p_1,p_2,\\cdots,p_{v+1})$, where $\\beta\\in\\mathbb{Z}_q^{*}$ and $\\beta$ is coprime with $q$.",
-   "plain": "印刷版 th-zccs：$q\\ge2$，$m\\ge2$，$0\\le v\\le m$，$\\pi$ 是 $\\{1,\\dots,m-v\\}$ 的划分，$\\alpha,\\beta\\in\\mathbb{Z}_q^\\times$，则 $\\mathcal{S}=\\{\\mathbf{S}^p\\}_{p=0}^{q^{v+1}-1}$ 是 $(q^{v+1},q,q^m,q^{m-v})$-ZCCS，其中 $\\mathbf{S}^p=\\{\\mathbf{s}_n^p\\}_{n=0}^{q-1}$，$s_n^p=f+n\\,x_{\\pi(1)}+\\beta\\big(p_1x_{\\pi(m-v)}+\\sum_{k=1}^{v}p_{k+1}x_{m-v+k}\\big)$，$p$ 的 $q$ 进制为 $(p_1,\\dots,p_{v+1})$（最低位为 $p_1$）。$\\pi$ 用幂等自映射编码（纤维为块）；$v=m$ 时没有这样的 $\\pi$，命题空真。原文把 $\\pi$ 写成 partition，但后面的证明引用的 th-css 要求 $\\pi$ 是置换；这里照印刷版用划分。"
+   "plain": "印刷版 th-zccs：$q\\ge2$，$m\\ge2$，$0\\le v\\le m$，$\\pi$ 是 $\\{1,\\dots,m-v\\}$ 的划分，$\\alpha,\\beta\\in\\mathbb{Z}_q^\\times$，则 $\\mathcal{S}=\\{\\mathbf{S}^p\\}_{p=0}^{q^{v+1}-1}$ 是 $(q^{v+1},q,q^m,q^{m-v})$-ZCCS，其中 $\\mathbf{S}^p=\\{\\mathbf{s}_n^p\\}_{n=0}^{q-1}$，$s_n^p=f+n\\,x_{\\pi(1)}+\\beta\\big(p_1x_{\\pi(m-v)}+\\sum_{k=1}^{v}p_{k+1}x_{m-v+k}\\big)$，$p$ 的 $q$ 进制为 $(p_1,\\dots,p_{v+1})$（最低位为 $p_1$）。$\\pi$ 用幂等自映射编码（纤维为块）；$v=m$ 时没有这样的 $\\pi$，命题空真。原文把 $\\pi$ 写成 partition，但后面的证明引用的 th-css 要求 $\\pi$ 是置换；这里照印刷版用划分。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6751,
+     "verdict": "problem",
+     "note": "The paper says “π be a partition of {1,2,…,m-v}” and then uses π(1), π(k) and π(m-v) in the definition of f and s_n^p; this is either the printed misprint for permutation or an undefined ordering of a set partition. Lean instead imposes the retraction condition IsPartition π (m−v), which does not require injectivity or surjectivity and therefore admits non-permutation maps that change the construction. It also makes the antecedent impossible when v=m because π(k)<0 cannot hold, whereas the printed theorem permits v≤m. Thus the Lean hypothesis on π is not faithful to the printed theorem or its evident index usage.",
+     "readback": "For every q,m≥2 and v≤m, every π satisfying π(k)<m−v and idempotence, every unit α and β in ZMod q, and every coefficient array c and constant c0, the q^(v+1) sets of q sequences defined by zccsSeq form a (q^(v+1),q,q^m,q^(m−v))-ZCCS.",
+     "at": "2026-12-19T06:20:45Z"
+    }
+   ]
   },
   "A6755.claim_13": {
    "original": "We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$, and we set $y_m = \\# \\Big\\{ 1 \\leq n \\leq N:~x_n \\in I_m \\Big\\}$. Then trivially we have $\\sum_{m=1}^M y_m = N$.",

@@ -43883,7 +43883,17 @@
   },
   "A6751.claim_2": {
    "original": "For any $(M,N,L,Z)$-ZCCS, there exists an inequality given as $M\\leq N\\left\\lfloor\\frac{L}{Z}\\right\\rfloor$. When the equal sign holds, the ZCCS is said to be optimal.",
-   "plain": "对任意 $(M,N,L,Z)$-ZCCS，有 $M\\le N\\lfloor L/Z\\rfloor$。$Z\\ge1$ 为零相关区宽度；原文没写 $Z\\le L$，这里照印刷版不加该前提。注意 $Z>L$ 时零相关区条件自动满足（相关在 $|\\tau|\\ge L$ 处本来就是空和 0），而 $\\lfloor L/Z\\rfloor=0$，该界不成立（如 $q=2,M=1,N=1,L=1,Z=2$ 的零序列），可见原文该引理隐含 $Z\\le L$。等号成立称 optimal。"
+   "plain": "对任意 $(M,N,L,Z)$-ZCCS，有 $M\\le N\\lfloor L/Z\\rfloor$。$Z\\ge1$ 为零相关区宽度；原文没写 $Z\\le L$，这里照印刷版不加该前提。注意 $Z>L$ 时零相关区条件自动满足（相关在 $|\\tau|\\ge L$ 处本来就是空和 0），而 $\\lfloor L/Z\\rfloor=0$，该界不成立（如 $q=2,M=1,N=1,L=1,Z=2$ 的零序列），可见原文该引理隐含 $Z\\le L$。等号成立称 optimal。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6751,
+     "verdict": "problem",
+     "note": "The paper states the bound “M≤N⌊L/Z⌋” for a (M,N,L,Z)-ZCCS. Lean only requires 1≤Z and omits the usual ZCZ-width convention 1≤Z≤L. Consequently, with q=2, M=N=L=1 and Z=2, a one-sequence family satisfies Lean's IsZCCS because shifts ±1 lie outside the sequence support, but the asserted right side is 1·(1/2)=0, so M≤N·(L/Z) fails.",
+     "readback": "For positive q, N and L, for Z ≥ 1, every q-ary (M,N,L,Z)-ZCCS satisfies M ≤ N·⌊L/Z⌋, where Lean uses natural-number division.",
+     "at": "2026-12-19T06:20:45Z"
+    }
+   ]
   },
   "A6759.claim_8": {
    "original": "Theorem 4.2: $K(\\tau^n(G))=2K(\\tau^{n-1}(G))-\\frac{N_0}{3}+\\frac{5^{n-1}+1}{6}E_0$ and the general expression $K(\\tau^n(G))=2^nK(G)+\\frac{1-2^n}{3}N_0+\\frac{5\\cdot3^n-2^{n+2}-1}{6}E_0$.",
