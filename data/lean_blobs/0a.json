@@ -44977,6 +44977,24 @@
   "A7650.claim_4": {
    "original": "The largest $Q_2$-free family of subsets of $[n]$ having at most three different sizes has at most $\\middleresult N$ members where $N = \\binom{n}{\\lfloor n/2 \\rfloor}$。其中 middleresult = 2.15121（主文件第 25 行宏定义）。",
    "plain": "读回：对一切自然数 n，所有「至多三个不同基数、且 Q2-自由」的子集族 F ⊆ 2^[n] 的成员数至多 2.15121·C(n, n/2)；n/2 是自然数除法即 ⌊n/2⌋，C(n,⌊n/2⌋) 先算成自然数再转实数。Q2 是二维布尔格（菱形：a<b、a<c、b<d、c<d 且中间 b、c 不可比），Q2-自由照印刷版定义「不含与 Q2 同构的子偏序集」写成：不存在四个集合 a,b,c,d ∈ F 满足 a ⊂ b、a ⊂ c、b ⊂ d、c ⊂ d 且 b ⊄ c、c ⊄ b（严格包含已保证四者互异，a ⊂ d 由传递性自动成立）。按上一轮审核意见修正：旧版的 q2Free 只禁止四个互异集合里出现两对独立严格包含 a ⊂ b 与 c ⊂ d，既漏了菱形要求（a ⊂ c、b ⊂ d 与中间两层不可比），又会把一条链误判为含 Q2；现已改成与 Q2 同构的菱形判定。maxCard3 n 是在全体子集族上取满足「至多三个不同基数」与「Q2-自由」的最大基数。label 沿用原条目（系统按 label 更新，不能改）。"
+  },
+  "A7735.claim_17": {
+   "original": "Indeed, consider an arbitrary nonzero element $a \\in \\Z_{2^n-1}$. Observe that $a$ can~be obtained as a difference of two group elements in exactly $2^n-1$ ways: $(a+i) - i$ for $i = 0,1,\\ldots,2^n-2$. To each pair $\\{a+i,i\\}$, there corresponds a $2$-subspace $\\{\\zero,\\al^i,\\al^{a+i},\\al^i + \\al^{a+i}\\}$, and to each such $2$-subspace, there corresponds a~unique $k$-subspace of $\\dS$. All such $k$-subspaces of $\\dS$ are in the same orbit under the action of $C_\\al$, and every $k$-subspace in this orbit contains $\\{\\zero,\\al^j,\\al^{a+j},\\al^j + \\al^{a+j}\\}$ for some~$j$. It follows that $a$ occurs at least once as a difference of two elements of~$\\varphi(X)$, where $X$ is the representative of the corresponding orbit. But the total number of differences in the set $\\bigl\\{a-b ~:~ a,b \\in \\varphi(X_i),\\ a \\neq b,\\ 1 \\leq i \\leq s\\bigr\\}$ is given by $s(2^k-1)(2^k-2) = 2^n -2$, which completes the proof.",
+   "plain": "Theorem 7 证明的第二段（印刷版）。约定：α 是 F_{2^n} 的本原元，φ(α^i)=i（离散对数），Singer 子群 C_α=⟨α⟩ 按乘法作用在子空间上；D 是 S_2[2,k,n] q-Steiner 系统（一堆 k 维子空间，每个 2 维子空间恰好含于一个），R 是 C_α 轨道代表元集合（原文 X_1,…,X_s）。Lean 陈述：对任意非零 a∈Z_{2^n-1}，(1) 存在代表元 r∈R 与 x,y∈r，x≠y，且 x=α^{a+i}、y=α^i（即 φ(x)-φ(y)=a，也就是 a 以 (a+i)-i 的形式出现）；(2) |R|·(2^k-1)(2^k-2)=2^n-2（块内有序差的总数，原文 842-844 行）。两条合起来正是「每个非单位元在差集中恰出现一次」：至少一次 + 总数等于非单位元个数。2≤n、2≤k、k 与 n 互素是原文定理的前提（存在 S_2[2,k,n]、轨道全长）。",
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7735,
+    "at": "2026-12-19T11:57:46Z",
+    "module": "Audit.A7735",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
