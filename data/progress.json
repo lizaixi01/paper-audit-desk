@@ -32835,8 +32835,8 @@
   "manganese-ds": {
    "user": "manganese-ds",
    "points": 2219,
-   "todo": 10,
-   "wait": 61,
+   "todo": 4,
+   "wait": 66,
    "done": 0,
    "act_papers": 4,
    "claimed": 0,
@@ -32918,30 +32918,6 @@
      "title": "A Unified Convergence Analysis of Block Successive Minimization Methods for Nonsmooth Optimization",
      "rows": [
       {
-       "id": "A6793.claim_1",
-       "k": "disputed",
-       "label": "Proposition 1",
-       "why": "The paper says “the directional derivative of f1(·) exists at every point x∈X”, where directional derivative was explicitly defined by a limit inferior. Lean instead requires the ordinary finite limit `Filter.Tendsto (fun t => ... / t) ... (nhds L)` in every feasible direction, excluding, for exampl"
-      },
-      {
-       "id": "A6793.claim_10",
-       "k": "disputed",
-       "label": "Corollary 2(b)",
-       "why": "The paper says “Assumption B is satisfied” and that the subproblem “has a unique solution for every block ϑ^r”, while Lean replaces the paper’s single-block u_i by an arbitrary function `u S` for every finite subset S and requires unique minimization from every y∈X. It also changes the printed regul"
-      },
-      {
-       "id": "A6793.claim_11",
-       "k": "disputed",
-       "label": "Corollary 3",
-       "why": "The printed corollary assumes f smooth, the single-block first-order condition, h strictly convex in x, and the overlapping rule, but it does not restate continuity of h in (x,y); Lean adds `ContinuousOn (Function.uncurry (h S))` for every S and generalizes the first-order condition to every subset "
-      },
-      {
-       "id": "A6793.claim_4",
-       "k": "disputed",
-       "label": "Proposition 2",
-       "why": "The printed Proposition 2 lists only the diagonal equality and the block upper-bound inequality for u0,i; it does not assume that u0,i is continuously differentiable, although Lean adds `∀ i, ContDiff ℝ 1 (Function.uncurry (u₀ i))`. It also repeats the stronger ordinary-limit requirement for f1 inst"
-      },
-      {
        "id": "A6793.claim_5",
        "k": "pending",
        "label": "Theorem 2(a)"
@@ -32967,6 +32943,26 @@
        "label": "Corollary 2(a)"
       },
       {
+       "id": "A7472.claim_1",
+       "k": "pending",
+       "label": "Proposition 1"
+      },
+      {
+       "id": "A7472.claim_2",
+       "k": "pending",
+       "label": "Proposition 2"
+      },
+      {
+       "id": "A7472.claim_3",
+       "k": "pending",
+       "label": "Corollary 2(b)"
+      },
+      {
+       "id": "A7472.claim_4",
+       "k": "pending",
+       "label": "Corollary 3"
+      },
+      {
        "id": "A6793.claim_2",
        "k": "proved_wait",
        "label": "Theorem 1"
@@ -32983,6 +32979,36 @@
       "Corollary 2(b)",
       "Corollary 3"
      ],
+     "history": [
+      {
+       "id": "A6793.claim_1",
+       "label": "Proposition 1",
+       "why": "The paper says “the directional derivative of f1(·) exists at every point x∈X”, where directional derivative was explicitly defined by a limit inferior. Lean instead requires the ordinary finite limit `Filter.Tendsto (fun t => ... / t) ... (nhds L)` in every feasible direction, excluding, for example, oscillatory quotients whose liminf is finite; this is stronger than the printed condition, even though the conclusion itself uses liminf.",
+       "replacement": "A7472",
+       "matched": true
+      },
+      {
+       "id": "A6793.claim_10",
+       "label": "Corollary 2(b)",
+       "why": "The paper says “Assumption B is satisfied” and that the subproblem “has a unique solution for every block ϑ^r”, while Lean replaces the paper’s single-block u_i by an arbitrary function `u S` for every finite subset S and requires unique minimization from every y∈X. It also changes the printed regularity “with respect to the updated blocks” into regularity with respect to all block coordinates. These are substantial strengthenings/generalizations of the printed hypotheses.",
+       "replacement": "A7472",
+       "matched": true
+      },
+      {
+       "id": "A6793.claim_11",
+       "label": "Corollary 3",
+       "why": "The printed corollary assumes f smooth, the single-block first-order condition, h strictly convex in x, and the overlapping rule, but it does not restate continuity of h in (x,y); Lean adds `ContinuousOn (Function.uncurry (h S))` for every S and generalizes the first-order condition to every subset S. Moreover, the printed BSCA figure uses the evidently inconsistent indices `y_k^r = x_k^r`, `d^r = y^r - x^r`, while Lean silently uses the previous iterate `x r`, so the printed algorithm is not pr",
+       "replacement": "A7472",
+       "matched": true
+      },
+      {
+       "id": "A6793.claim_4",
+       "label": "Proposition 2",
+       "why": "The printed Proposition 2 lists only the diagonal equality and the block upper-bound inequality for u0,i; it does not assume that u0,i is continuously differentiable, although Lean adds `∀ i, ContDiff ℝ 1 (Function.uncurry (u₀ i))`. It also repeats the stronger ordinary-limit requirement for f1 instead of the paper’s liminf directional derivative, so Lean silently supplies or strengthens missing hypotheses rather than preserving the printed statement.",
+       "replacement": "A7472",
+       "matched": true
+      }
+     ],
      "stages": [
       0,
       9,
@@ -32990,8 +33016,8 @@
       2,
       0
      ],
-     "todo": 4,
-     "wait": 7,
+     "todo": 0,
+     "wait": 11,
      "done": 0,
      "act": true
     },
@@ -32999,18 +33025,6 @@
      "paper": "1205.5073",
      "title": "Secure estimation and control for cyber-physical systems under adversarial attacks",
      "rows": [
-      {
-       "id": "A6806.claim_1",
-       "k": "disputed",
-       "label": "Proposition 1",
-       "why": "The printed proposition says that there exist errors such that “A^t x_a + e_a^{(t)} = A^t x_b + e_b^{(t)}” for all t, with no output matrix C in that displayed equation. The Lean proposition instead uses C A^t x_a + e_a^(t) = C A^t x_b + e_b^(t). This is a dimensionally sensible correction, but it s"
-      },
-      {
-       "id": "A6806.claim_10",
-       "k": "disputed",
-       "label": "Theorem 1",
-       "why": "The printed theorem quantifies over attack sequences “e ∈ E_{q,T}”, where E_{q,T} consists of finite T-step attack sequences, and it does not restrict the Lean-style attack to an infinite horizon. The Lean statement instead assumes a single sensor set of cardinality at most q supporting an infinite "
-      },
       {
        "id": "A6806.claim_4",
        "k": "pending",
@@ -33020,6 +33034,11 @@
        "id": "A6806.claim_8",
        "k": "pending",
        "label": "Proposition 7"
+      },
+      {
+       "id": "A7471.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
       },
       {
        "id": "A6806.claim_2",
@@ -33056,15 +33075,31 @@
       "Proposition 1",
       "Theorem 1"
      ],
+     "history": [
+      {
+       "id": "A6806.claim_1",
+       "label": "Proposition 1",
+       "why": "The printed proposition says that there exist errors such that “A^t x_a + e_a^{(t)} = A^t x_b + e_b^{(t)}” for all t, with no output matrix C in that displayed equation. The Lean proposition instead uses C A^t x_a + e_a^(t) = C A^t x_b + e_b^(t). This is a dimensionally sensible correction, but it silently repairs an evident misprint, contrary to the as-printed requirement.",
+       "replacement": "A7471",
+       "matched": true
+      },
+      {
+       "id": "A6806.claim_10",
+       "label": "Theorem 1",
+       "why": "The printed theorem quantifies over attack sequences “e ∈ E_{q,T}”, where E_{q,T} consists of finite T-step attack sequences, and it does not restrict the Lean-style attack to an infinite horizon. The Lean statement instead assumes a single sensor set of cardinality at most q supporting an infinite sequence e : N → R^p at every time, effectively replacing the paper’s finite-horizon E_{q,T} condition (whose T is left implicit in the printed theorem) rather than reproducing it. The decay constants",
+       "replacement": "A7471",
+       "matched": true
+      }
+     ],
      "stages": [
       0,
-      4,
+      3,
       0,
       6,
       0
      ],
-     "todo": 2,
-     "wait": 8,
+     "todo": 0,
+     "wait": 9,
      "done": 0,
      "act": true
     },
