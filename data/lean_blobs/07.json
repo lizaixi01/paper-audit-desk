@@ -44256,7 +44256,17 @@
   },
   "A7347.claim_1": {
    "original": "Let x ≥ x0, k ≥ 3 be a fixed integer, A, b1, b be arbitrary fixed positive numbers, 1 ≤ q ≤ ℒ^b, α = a/q + λ, (a,q) = 1, |λ| ≤ 1/(qτ), τ = y^{2k−1}/x^{k−1} ℒ^{−b1}. Then for λ ≤ (2πk²x^{k−2}y²)^{−1} and y ≥ x^{5/8} ℒ^{1.5A+0.25b+18} the equality S_k(α;x,y) = (1/φ(q)) Σ_{n=1,(a,q)=1}^q e(an^k/q) ∫_{x−y}^x e(λu^k)du + O(y ℒ^{−A}) holds, and for λ > (2πk²x^{k−2}y²)^{−1} and y ≥ x^{1−1/(2k−1+η_k)} ℒ^{c_k}, where η_k = 2/(4k−5+2√((2k−2)(2k−3))), c_k = (2A+22+(2√(2k−3)/√(2k−2)−1)b1)/(2√((2k−2)(2k−3))−(2k−3)), the estimate S_k(α;x,y) ≪ y ℒ^{−A} holds.",
-   "plain": "主定理，两条结论合写为一个命题。设 k≥3、A,b,b1>0、x≥x0、1≤q≤L^b、a 与 q 互素、α=a/q+λ、|λ|≤1/(qτ)、τ=y^{2k−1}/x^{k−1}·L^{−b1}（L=ln(xq)）。第一条：若 λ≤(2πk²x^{k−2}y²)^{−1} 且 y≥x^{5/8}L^{1.5A+0.25b+18}，则 S_k(α;x,y) 与 (1/φ(q))·(Σ_{n=1}^{q} e(an^k/q))·(∫_{x−y}^{x}e(λu^k)du) 之差不超过 C·y·L^{−A}。第二条：若 λ>(2πk²x^{k−2}y²)^{−1} 且 y≥x^{1−1/(2k−1+η_k)}L^{c_k}，则 |S_k(α;x,y)|≤C·y·L^{−A}。读法：(1) L 取 ln(xq)；(2) 印刷版主项求和下标写的是 (a,q)=1，这与本定理前提重复，疑为 (n,q)=1 之误；按 as_printed 规则照印刷版写，即在 (a,q)=1 恒成立时对 n=1..q 全和，plain 在此说明疑似笔误与本意；(3) O(·) 的常数与 x0 只依赖固定的 k,A,b,b1，用存在量词 ∃x0 C 加 1<x0、0≤C 表达；(4) S_k 按 x−y<n≤x 对 n∈ℕ 求和，Λ 为 von Mangoldt 函数，e(t)=exp(2πit)；(5) 原文 λ≤… 与 λ>… 两段合起来覆盖所有 λ，命题按此分两段。"
+   "plain": "主定理，两条结论合写为一个命题。设 k≥3、A,b,b1>0、x≥x0、1≤q≤L^b、a 与 q 互素、α=a/q+λ、|λ|≤1/(qτ)、τ=y^{2k−1}/x^{k−1}·L^{−b1}（L=ln(xq)）。第一条：若 λ≤(2πk²x^{k−2}y²)^{−1} 且 y≥x^{5/8}L^{1.5A+0.25b+18}，则 S_k(α;x,y) 与 (1/φ(q))·(Σ_{n=1}^{q} e(an^k/q))·(∫_{x−y}^{x}e(λu^k)du) 之差不超过 C·y·L^{−A}。第二条：若 λ>(2πk²x^{k−2}y²)^{−1} 且 y≥x^{1−1/(2k−1+η_k)}L^{c_k}，则 |S_k(α;x,y)|≤C·y·L^{−A}。读法：(1) L 取 ln(xq)；(2) 印刷版主项求和下标写的是 (a,q)=1，这与本定理前提重复，疑为 (n,q)=1 之误；按 as_printed 规则照印刷版写，即在 (a,q)=1 恒成立时对 n=1..q 全和，plain 在此说明疑似笔误与本意；(3) O(·) 的常数与 x0 只依赖固定的 k,A,b,b1，用存在量词 ∃x0 C 加 1<x0、0≤C 表达；(4) S_k 按 x−y<n≤x 对 n∈ℕ 求和，Λ 为 von Mangoldt 函数，e(t)=exp(2πit)；(5) 原文 λ≤… 与 λ>… 两段合起来覆盖所有 λ，命题按此分两段。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7347,
+     "verdict": "ok",
+     "note": "The printed theorem says: for λ≤(2πk²x^(k-2)y²)^(-1) and the stated lower bound on y the displayed asymptotic equality holds, while for λ>(2πk²x^(k-2)y²)^(-1) the estimate S_k≪yL^(-A) holds. The Lean version preserves both strict/non-strict boundaries, the major-arc and τ conditions, and the constants 22, 5/8, 3/2 and 1/4. In particular it sums over all n=1,…,q, matching the printed subscript (a,q)=1 rather than silently changing it to (n,q)=1.",
+     "readback": "For every integer k≥3 and positive reals A,b,b1 there exist x0>1 and C≥0 such that, whenever x≥x0, y is real, q,a are natural numbers with q≥1, gcd(a,q)=1 and q≤(log(xq))^b, and real λ satisfies |λ|≤1/(q·(y^(2k-1)/x^(k-1)·(log(xq))^(-b1))), the following two assertions hold: if λ≤1/(2πk²x^(k-2)y²) and y≥x^(5/8)(log(xq))^(3A/2+b/4+18), then the short von Mangoldt sum S_k(a/q+λ;x,y) differs from a supremum-norm bound by a term obtained as 1/φ(q) times the literal finite sum ∑_{n=1}^q e(a n^k/q) times ∫_{x-y}^x e(λu^k)du, with error at most C y(log(xq))^(-A); and if λ>1/(2πk²x^(k-2)y²) and y≥x^(1-1/(2k-1+η_k))(log(xq))^(c_k), then |S_k|≤C y(log(xq))^(-A), with the printed formulas for η_k and c_k.",
+     "at": "2026-12-19T17:14:32Z"
+    }
+   ]
   },
   "A2389s2.claim_1": {
    "original": "∂R₁(t,θ)/∂θ = (((3−θ)t+2)t²)/(16(1+θt)^{5/2}) > 0; with |t|≤0.1 and 0<θ<1."
