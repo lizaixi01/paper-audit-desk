@@ -43062,6 +43062,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The displayed multinomial formula after (5) pairs injective tuples over p indices with a right-hand sum up to n; the Lean counterexample m=2, n=2, p=1 exposes exactly this mismatch. The paper's own derivation of (Qtilde) requires the sum over the p block sizes |I_j|, and the intended identity is true once the right-hand sum is taken to p (equivalently, both indices are made consistent). This auxiliary slip does not affect the main theorem, Theorem 1.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.disc.2020.112270",
+      "venue": "Discrete Mathematics",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: m = 2, n = 2, p = 1, x_1 = x_2 = 1\nq ranges from 1 to min(m-1, n) = 1.\nThe only partition of {1} is {{1}}, and p = 1 gives one index tuple (1).\nPrinted-statement LHS = 1\nPrinted-statement RHS = (x_1 + x_2)^(m-1) = 2\nThe two sides are unequal.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import permutations\n\n\ndef set_partitions(elements, q):\n    \"\"\"All unordered partitions of 'elements' into exactly q nonempty blocks.\"\"\"\n    elements = tuple(elements)\n\n    if q < 0 or q > len(elements):\n        return []\n    if q == 0:\n        return [()] if len(elements) == 0 else []\n    if len(elements) == q:\n        return [tuple((x,) for x in elements)]\n    if len(elements) == 0:\n        return []\n\n    first, rest = elements[0], elements[1:]\n    found = set()\n\n    # Put 'first' into one of q blocks of a partition of the remaining set.\n    for part in set_partitions(rest, q):\n        for i in range(len(part)):\n            new_part = list(part)\n            new_part[i] = tuple(sorted((first,) + new_part[i]))\n            found.add(tuple(sorted(new_part)))\n\n    # Make 'first' a singleton block.\n    for part in set_partitions(rest, q - 1):\n        new_part = list(part) + [(first,)]\n        found.add(tuple(sorted(new_part)))\n\n    return sorted(found)\n\n\ndef printed_statement_lhs(m, n, p, x):\n    \"\"\"\n    Paper's definitions:\n      - partitions of {1,...,m-1} into q nonempty blocks;\n      - (j_k) are ordered q-tuples of pairwise distinct indices from {1,...,p};\n      - the kth block receives index j_k;\n      - x is 0-based here, so paper index j corresponds to x[j-1].\n    \"\"\"\n    universe = list(range(m - 1))\n    total = Fraction(0)\n\n    for q in range(1, min(m - 1, n) + 1):\n        for partition in set_partitions(universe, q):\n            # An injection from the q blocks to {1,...,p} is an ordered\n            # q-tuple of distinct indices for a fixed ordering of the blocks.\n            for tuple_of_indices in permutations(range(p), q):\n                term = Fraction(1)\n                for index, block in zip(tuple_of_indices, partition):\n                    term *= x[index] ** len(block)\n                total += term\n\n    return total\n\n\ndef printed_statement_rhs(m, n, x):\n    return sum(x[:n], Fraction(0)) ** (m - 1)\n\n\ndef main():\n    # Counterexample from the Lean refutation:\n    # m = 2, n = 2, p = 1, x_j = 1 for all j.\n    m, n, p = 2, 2, 1\n    x = [Fraction(1), Fraction(1)]\n\n    lhs = printed_statement_lhs(m, n, p, x)\n    rhs = printed_statement_rhs(m, n, x)\n\n    print(\"Parameters: m = 2, n = 2, p = 1, x_1 = x_2 = 1\")\n    print(\"q ranges from 1 to min(m-1, n) = 1.\")\n    print(\"The only partition of {1} is {{1}}, and p = 1 gives one index tuple (1).\")\n    print(f\"Printed-statement LHS = {lhs}\")\n    print(f\"Printed-statement RHS = (x_1 + x_2)^(m-1) = {rhs}\")\n    print(\"The two sides are unequal.\" if lhs != rhs else \"The two sides are equal.\")\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 2 节式 (5) 之后未编号的多项式恒等式，在 m=2、n=2、p=1 且 x_1=x_2=1 时，左端求和应为 1，右端实际为 2。",
+    "at": "2026-12-19T18:14:56Z",
+    "passed": true,
+    "publish_at": "2026-12-19T18:14:56Z"
    }
   },
   "A5117.claim_5": {
