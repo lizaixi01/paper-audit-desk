@@ -42597,6 +42597,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Remark 3.7 (p. 8), in its claim about objects, asserts that X\\X' is reducible iff every removed object is individually reducible using some subset of X\\{x}; the Lean refutation with the constantly-false relation and X'=∅ shows this fails because objects can circularly certify one another even though no representation from X' exists. This is a false side remark rather than a mere typo, since it misstates the global reducibility condition by ignoring dependence on the retained set X'. The paper's main theorem Theorem 3.2 does not rely on this remark, so its main thesis and contributions survive.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "year": 2025
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper definitions used:\n  uR(S) = { y in Y : for all x in S, (x,y) in R }\n  phi^up(mu)(y) = for all x, mu(x) implies R(x,y)\n\nCrisp context:\n  X  = {0, 1}\n  Y  = {'*'}\n  R  = empty relation\n  X' = empty set\n  X \\ X' = {0, 1}\n\nLEFT: X\\X' is R-reducible in the sense of Definition phi-reducible\n  exact Boolean value = False\n  witness L-subset mu has True-support {0}\n  phi^up(mu) as subset of Y = set()\n  since X' is empty, every restricted phi^up is {'*'}\n\nRIGHT: every x in X\\X' is reducible in the classical sense\n  exact Boolean value = True\n  x=0: uR({0}) = set(); witness U={1} gives uR(U) = set()\n  x=1: uR({1}) = set(); witness U={0} gives uR(U) = set()\n\nPrinted equivalence (LEFT iff RIGHT):\n  LEFT=False, RIGHT=True, equivalence value=False\n\nTherefore the printed statement fails on this instance.\n\nCONFIRMED\n",
+     "script": "from itertools import combinations, chain\n\n# ------------------------------------------------------------\n# Counterexample to the first bullet of Remark 3.7 (p. 8)\n#\n# Crisp context:\n#   X  = {0, 1}\n#   Y  = {*}\n#   R  = empty relation\n#   X' = empty set\n#\n# Thus X \\ X' = {0, 1}.\n# L is the two-element Boolean lattice {False, True} == {0, 1}.\n# An L-subset mu : X -> L is represented by the subset of X\n# on which mu is True.\n# ------------------------------------------------------------\n\nX = (0, 1)\nY = (\"*\",)\nR = set()                  # no pairs (x, y) belong to R\nX_prime = frozenset()      # X' = empty set\n\ndef all_subsets(seq):\n    seq = tuple(seq)\n    for k in range(len(seq) + 1):\n        for c in combinations(seq, k):\n            yield frozenset(c)\n\ndef u_R(S):\n    \"\"\"\n    Paper's crisp upper-map:\n        uR(S)(y)  iff  for all x in S, (x,y) in R.\n    Return the set of y for which this is True.\n    \"\"\"\n    S = frozenset(S)\n    return frozenset(\n        y for y in Y\n        if all((x, y) in R for x in S)\n    )\n\n# In the crisp/Boolean case, the paper's phi^up on an L-subset\n# represented by its True-support S is exactly u_R(S).\ndef phi_up_on(domain, support):\n    \"\"\"\n    phi^up(mu)(y) = bigwedge_{x in domain} (mu(x) -> R(x,y)).\n    support is the subset of domain where mu(x) is True.\n    \"\"\"\n    assert support <= frozenset(domain)\n    return u_R(support)\n\n# ------------------------------------------------------------\n# LEFT SIDE of the printed statement:\n# \"X \\ X' is R-reducible in the sense of Definition phi-reducible\"\n#\n# In crisp Boolean form, for every mu : X -> {0,1}, there must\n# exist mu' : X' -> {0,1} with\n#     phi^up(mu) = (phi_{X',Y})^up(mu').\n# ------------------------------------------------------------\n\nleft_side = True\nleft_counterexample = None\n\nsubsets_of_X_prime = list(all_subsets(X_prime))  # with X' empty: only empty subset\n\nfor mu_support in all_subsets(X):\n    lhs_value = phi_up_on(X, mu_support)\n\n    representable = False\n    for mu_prime_support in subsets_of_X_prime:\n        rhs_value = phi_up_on(X_prime, mu_prime_support)\n        if lhs_value == rhs_value:\n            representable = True\n            break\n\n    if not representable:\n        left_side = False\n        left_counterexample = (mu_support, lhs_value, rhs_value)\n        break\n\n# ------------------------------------------------------------\n# RIGHT SIDE of the printed statement:\n# \"every x in X \\ X' is reducible\" in the classical FCA sense:\n#\n# For each x in X \\ X', there exists U subseteq X \\ {x} such that\n#       uR({x}) = uR(U).\n# ------------------------------------------------------------\n\nright_side = True\nright_witnesses = {}\n\nfor x in X:\n    if x in X_prime:\n        continue\n\n    singleton_value = u_R({x})\n    found_witness = None\n\n    remaining = tuple(z for z in X if z != x)\n    for U in all_subsets(remaining):\n        if u_R(U) == singleton_value:\n            found_witness = U\n            break\n\n    if found_witness is None:\n        right_side = False\n        break\n    else:\n        right_witnesses[x] = found_witness\n\n# Exact comparison of both sides of the printed equivalence.\nprinted_statement_holds = (left_side == right_side)\n\n# ------------------------------------------------------------\n# Short exact report.\n# ------------------------------------------------------------\n\nprint(\"Paper definitions used:\")\nprint(\"  uR(S) = { y in Y : for all x in S, (x,y) in R }\")\nprint(\"  phi^up(mu)(y) = for all x, mu(x) implies R(x,y)\")\nprint()\nprint(\"Crisp context:\")\nprint(\"  X  = {0, 1}\")\nprint(\"  Y  = {'*'}\")\nprint(\"  R  = empty relation\")\nprint(\"  X' = empty set\")\nprint(\"  X \\\\ X' = {0, 1}\")\nprint()\nprint(\"LEFT: X\\\\X' is R-reducible in the sense of Definition phi-reducible\")\nprint(f\"  exact Boolean value = {left_side}\")\nif left_counterexample is not None:\n    mu_support, lhs_value, rhs_value = left_counterexample\n    print(f\"  witness L-subset mu has True-support {set(mu_support)}\")\n    print(f\"  phi^up(mu) as subset of Y = {set(lhs_value)}\")\n    print(f\"  since X' is empty, every restricted phi^up is {set(rhs_value)}\")\nprint()\nprint(\"RIGHT: every x in X\\\\X' is reducible in the classical sense\")\nprint(f\"  exact Boolean value = {right_side}\")\nfor x, U in right_witnesses.items():\n    print(f\"  x={x}: uR({{{x}}}) = {set(u_R({x}))}; \"\n          f\"witness U={set(U)} gives uR(U) = {set(u_R(U))}\")\nprint()\nprint(\"Printed equivalence (LEFT iff RIGHT):\")\nprint(f\"  LEFT={left_side}, RIGHT={right_side}, \"\n      f\"equivalence value={printed_statement_holds}\")\nprint()\nprint(\"Therefore the printed statement fails on this instance.\"\n      if not printed_statement_holds\n      else \"The printed statement does not fail on this instance.\")\nprint()\nprint(\"CONFIRMED\" if not printed_statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节的 Remark 3.7，在 X={0,1}、Y={*}、R=∅、X'=∅ 时，X\\X' 按 Definition 的 R-可约性应为 True，实际为 False（右端“每个 x∈X\\X' 可约”的值为 True）。",
+    "at": "2026-12-19T22:58:22Z",
+    "passed": true,
+    "publish_at": "2026-12-19T22:58:22Z"
    }
   },
   "A5463.claim_54": {

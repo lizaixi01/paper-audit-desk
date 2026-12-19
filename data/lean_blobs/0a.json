@@ -43023,6 +43023,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In the paper's Wine example (Example 7.4/Table attribute-removal test, pp. 20–21), the claim that under Gödel logic the three criteria show “no formal inclusion” is false: the Lean refutation proves wineFset wineG ⊊ wineNset wineG (and wineKset wineG ⊊ wineNset wineG), contradicting claim_40. This is an experimental/side example rather than a load-bearing result, and the intended assertion itself is false rather than a simple symbol or inequality-direction slip. The paper's main Theorem 3.2 is not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "year": 2025
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Quantized Gödel matrix:\n  [4, 1, 4, 2, 4, 4, 4]\n  [0, 1, 0, 0, 0, 2, 1]\n  [2, 0, 2, 0, 3, 3, 1]\n  [1, 2, 3, 4, 0, 0, 0]\n  [2, 4, 2, 1, 0, 1, 0]\n\nFCA Y-reducible attributes  = {4:Magnesium} count = 1\nRST Y-reducible attributes  = {2:Ash} count = 1\nNRST Y-reducible attributes = {0:Alcohol, 2:Ash, 3:Alcalinity of ash, 4:Magnesium} count = 4\n\nFset subset Nset: True\nKset subset Nset: True\nFset == Kset: False\nFset subset Kset: False\nKset subset Fset: False\nSix-way no-inclusion assertion: False\nTherefore the printed no-inclusion assertion fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Self-contained check of Example 7.4 (Gödel case) on the quantized Wine data.\n# Standard library only.\n\nTOP = 4          # Gödel chain {0, 1/4, 1/2, 3/4, 1}, represented by 0..4\nBOT = 0\n\ndef imp(a, b):\n    # Gödel implication on the 5-element chain\n    return TOP if a <= b else b\n\ndef mul(a, b):\n    # Gödel t-norm = minimum\n    return min(a, b)\n\ndef neg(a):\n    return imp(a, BOT)\n\ndef inf_vals(vals):\n    vals = list(vals)\n    return min(vals) if vals else TOP\n\ndef sup_vals(vals):\n    vals = list(vals)\n    return max(vals) if vals else BOT\n\n# Raw data used in the Lean instance; values are 100 times the table entries.\nraw = [\n    [1383, 157, 262, 2000, 11500, 295, 340],\n    [1264, 136, 202, 1680, 10000, 202, 141],\n    [1334,  94, 236, 1700, 11000, 253, 130],\n    [1281, 231, 240, 2400,  9800, 115, 109],\n    [1323, 330, 228, 1850,  9800, 180,  83],\n]\n\nnames = [\n    \"Alcohol\",\n    \"Malic acid\",\n    \"Ash\",\n    \"Alcalinity of ash\",\n    \"Magnesium\",\n    \"Total phenols\",\n    \"Flavanoids\",\n]\n\n# Column minima and maxima, as in the quantization used by the Lean instance.\nlow  = [min(raw[x][j] for x in range(5)) for j in range(7)]\nhigh = [max(raw[x][j] for x in range(5)) for j in range(7)]\n\ndef quant(x, a, b):\n    # Integer floor division of  (8*(x-a)+(b-a)) / (2*(b-a)).\n    assert a <= x <= b and a < b\n    return (8 * (x - a) + (b - a)) // (2 * (b - a))\n\np = [[quant(raw[x][j], low[j], high[j]) for j in range(7)] for x in range(5)]\n\nexpected_p = [\n    [4, 1, 4, 2, 4, 4, 4],\n    [0, 1, 0, 0, 0, 2, 1],\n    [2, 0, 2, 0, 3, 3, 1],\n    [1, 2, 3, 4, 0, 0, 0],\n    [2, 4, 2, 1, 0, 1, 0],\n]\nassert p == expected_p\n\n# For a relation p : X × Y -> L and retained columns B, these implement\n# toF, backF, toK, backK and hence clF/backF∘toF, clK/backK∘toK.\ndef toF_on_B(p, B, m):\n    # m : X -> L; result is indexed by positions in B\n    return [inf_vals(imp(m[x], p[x][j]) for x in range(len(p)))\n            for j in B]\n\ndef backF_on_B(p, B, l):\n    # l has length |B|; result is an X-indexed function\n    return [inf_vals(imp(l[i], p[x][B[i]]) for i in range(len(B)))\n            for x in range(len(p))]\n\ndef toK_on_B(p, B, m):\n    return [sup_vals(mul(m[x], p[x][j]) for x in range(len(p)))\n            for j in B]\n\ndef backK_on_B(p, B, l):\n    return [inf_vals(imp(p[x][B[i]], l[i]) for i in range(len(B)))\n            for x in range(len(p))]\n\ndef clF_on_B(p, B, m):\n    return backF_on_B(p, B, toF_on_B(p, B, m))\n\ndef clK_on_B(p, B, m):\n    return backK_on_B(p, B, toK_on_B(p, B, m))\n\ndef YRedF(p, removed):\n    # Equivalent to the paper's definition by ct_F:\n    # clF of the removed column in the retained subcontext equals that column.\n    B = [j for j in range(len(p[0])) if j != removed]\n    m = [p[x][removed] for x in range(len(p))]\n    return clF_on_B(p, B, m) == m\n\ndef YRedK(p, removed):\n    # Equivalent to the paper's definition by ct_K:\n    # for every t in L, clK of x |-> imp(p[x][removed], t) is unchanged.\n    B = [j for j in range(len(p[0])) if j != removed]\n    for t in range(5):\n        m = [imp(p[x][removed], t) for x in range(len(p))]\n        if clK_on_B(p, B, m) != m:\n            return False\n    return True\n\ndef neg_relation(p):\n    # negP: (negP p)(x,y) = neg(p(x,y))\n    return [[neg(p[x][j]) for j in range(len(p[0]))] for x in range(len(p))]\n\np_neg = neg_relation(p)\n\nFset = {j for j in range(7) if YRedF(p, j)}        # FCA\nKset = {j for j in range(7) if YRedK(p, j)}        # RST\nNset = {j for j in range(7) if YRedK(p_neg, j)}    # NRST (negated relation)\n\ndef show_set(s):\n    return \"{\" + \", \".join(f\"{j}:{names[j]}\" for j in sorted(s)) + \"}\"\n\nprint(\"Quantized Gödel matrix:\")\nfor row in p:\n    print(\" \", row)\nprint()\nprint(\"FCA Y-reducible attributes  =\", show_set(Fset), \"count =\", len(Fset))\nprint(\"RST Y-reducible attributes  =\", show_set(Kset), \"count =\", len(Kset))\nprint(\"NRST Y-reducible attributes =\", show_set(Nset), \"count =\", len(Nset))\nprint()\n\n# The printed no-inclusion assertion in Example 7.4 says that under Gödel\n# logic the three criteria show no formal inclusion or equivalence.  In the\n# Lean refutation this is the six oriented non-inclusion assertions.\nno_inclusion_claim = (\n    (not (Fset <= Nset)) and (not (Nset <= Fset)) and\n    (not (Kset <= Nset)) and (not (Nset <= Kset)) and\n    (not (Fset <= Kset)) and (not (Kset <= Fset))\n)\n\nprint(\"Fset subset Nset:\", Fset <= Nset)\nprint(\"Kset subset Nset:\", Kset <= Nset)\nprint(\"Fset == Kset:\", Fset == Kset)\nprint(\"Fset subset Kset:\", Fset <= Kset)\nprint(\"Kset subset Fset:\", Kset <= Fset)\nprint(\"Six-way no-inclusion assertion:\", no_inclusion_claim)\nprint(\"Therefore the printed no-inclusion assertion fails on this instance.\"\n      if not no_inclusion_claim else\n      \"The printed no-inclusion assertion holds on this instance.\")\nprint(\"CONFIRMED\" if not no_inclusion_claim else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 7 节 Example 7.4，在 Gödel 逻辑和 5 对象 7 属性的量化 Wine 数据下，三项可约属性集合之间应为两两不存在包含或等价关系，实际 FCA 可约集合 {Magnesium} 是 NRST 可约集合 {Alcohol, Ash, Alcalinity of ash, Magnesium} 的真子集。",
+    "at": "2026-12-19T22:58:22Z",
+    "passed": true,
+    "publish_at": "2026-12-19T22:58:22Z"
    }
   },
   "A5463.claim_50": {

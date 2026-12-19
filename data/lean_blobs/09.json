@@ -44281,6 +44281,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Remark 3.7 of the paper claims that global reducibility is equivalent to every removed object/property being individually reducible using the complement of singleton; the Boolean counterexample with the identically-false relation and empty retained set shows this equivalence is genuinely false because two redundant elements can support each other circularly. The correct characterization must use the retained set itself (or an additional non-circularity hypothesis), so this is not merely a typographical change to the stated classical-reducibility claim. It is only a remark, and neither its argument nor the paper's main theorem depends on it, so the main result survives.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "year": 2025
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Context: X = {0}, Y = {0,1}, R = empty, Y' = empty.\nLeft side, Y minus Y' is R-reducible under Definition 3.6: False\n  Counterexample to reducibility: lambda = {0} gives dR(lambda) = {}; lambda' = empty is the only subset of Y' and gives dR(lambda') = {0}.\nRight side, every y in Y minus Y' is classically reducible: True\n  y = 0: dR({y}) = {}; classically reducible = True; witness V = {1}.\n  y = 1: dR({y}) = {}; classically reducible = True; witness V = {0}.\nThe printed iff has left = False and right = True.\nCONFIRMED\n",
+     "script": "# Self-contained check of Remark 3.7 in arXiv:2509.13059v2.\n# Uses exact finite-set operations only (no floats).\n\nX = (0,)\nY = (0, 1)\nR = frozenset()          # empty relation in X × Y\nY_prime = frozenset()    # empty subset of Y\n\n\ndef powerset(items):\n    items = tuple(items)\n    out = []\n    for mask in range(1 << len(items)):\n        out.append(frozenset(\n            items[i] for i in range(len(items)) if mask & (1 << i)\n        ))\n    return out\n\n\ndef dR(S):\n    # dR(S) = { x in X | for every y in S, (x,y) in R }\n    S = frozenset(S)\n    return frozenset(x for x in X if all((x, y) in R for y in S))\n\n\ndef show_set(S):\n    if S is None:\n        return \"None\"\n    if not S:\n        return \"{}\"\n    return \"{\" + \", \".join(str(v) for v in sorted(S)) + \"}\"\n\n\ndef reducible_definition_3_6(Yp):\n    # Y \\ Yp is R-reducible in the sense of Definition 3.6 iff\n    # for every lambda subset Y there exists lambda' subset Yp\n    # such that dR(lambda) = dR(lambda').\n    Yp = frozenset(Yp)\n    lambda_primes = powerset(Yp)\n    for lam in powerset(Y):\n        if not any(dR(lam) == dR(lam_prime) for lam_prime in lambda_primes):\n            return False, lam\n    return True, None\n\n\ndef classically_reducible(y):\n    # Classical FCA reducibility of a property y:\n    # exists V subset Y \\ {y} with dR({y}) = dR(V).\n    others = tuple(z for z in Y if z != y)\n    target = dR(frozenset((y,)))\n    for V in powerset(others):\n        if dR(V) == target:\n            return True, V\n    return False, None\n\n\nleft_value, failing_lambda = reducible_definition_3_6(Y_prime)\n\nright_value = True\nwitnesses = {}\nfor y in Y:\n    if y not in Y_prime:\n        ok, witness = classically_reducible(y)\n        witnesses[y] = (ok, witness)\n        if not ok:\n            right_value = False\n\nprint(\"Context: X = {0}, Y = {0,1}, R = empty, Y' = empty.\")\nprint(f\"Left side, Y minus Y' is R-reducible under Definition 3.6: {left_value}\")\n\nif failing_lambda is not None:\n    # Y' is empty, so the only subset of Y' is the empty set.\n    lam_prime = frozenset()\n    print(\n        \"  Counterexample to reducibility: \"\n        f\"lambda = {show_set(failing_lambda)} gives dR(lambda) = \"\n        f\"{show_set(dR(failing_lambda))}; lambda' = empty is the only subset of Y' \"\n        f\"and gives dR(lambda') = {show_set(dR(lam_prime))}.\"\n    )\n\nprint(f\"Right side, every y in Y minus Y' is classically reducible: {right_value}\")\n\nfor y in Y:\n    if y not in Y_prime:\n        ok, witness = witnesses[y]\n        target = dR(frozenset((y,)))\n        print(\n            f\"  y = {y}: dR({{y}}) = {show_set(target)}; \"\n            f\"classically reducible = {ok}; witness V = {show_set(witness) if ok else 'none'}.\"\n        )\n\nprint(f\"The printed iff has left = {left_value} and right = {right_value}.\")\nstatement_fails = (left_value != right_value)\n\n# Last line must be exactly CONFIRMED or NOT CONFIRMED.\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Remark 3.7，在 X={0}、Y={0,1}、R=∅、Y′=∅ 时，右端“每个 y∈Y\\Y′ 古典可约”为 True，按所打印的当且仅当左端“Y\\Y′ 按定义 3.6 为 R-可约”应为 True，实际是 False。",
+    "at": "2026-12-19T22:58:22Z",
+    "passed": true,
+    "publish_at": "2026-12-19T22:58:22Z"
    }
   },
   "A5463.claim_39": {
