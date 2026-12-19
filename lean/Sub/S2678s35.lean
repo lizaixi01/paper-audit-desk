@@ -3,82 +3,179 @@ import Audit.A2678
 import Audit.A2678s35
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2678s35
 
+theorem auxEvalRest {m : ℕ} (p : MvPolynomial (Fin m) ℝ) (z : Fin m → ℝ) (i : Fin m) (t : ℝ) :
+    Polynomial.eval t (Audit.A2678s35.Restriction p z i) =
+      MvPolynomial.eval (Function.update z i t) p := by
+  have hadd : ∀ a b : MvPolynomial (Fin m) ℝ,
+      Audit.A2678s35.Restriction (a + b) z i =
+        Audit.A2678s35.Restriction a z i + Audit.A2678s35.Restriction b z i := by
+    intro a b
+    simp [Audit.A2678s35.Restriction]
+  have hmul : ∀ a b : MvPolynomial (Fin m) ℝ,
+      Audit.A2678s35.Restriction (a * b) z i =
+        Audit.A2678s35.Restriction a z i * Audit.A2678s35.Restriction b z i := by
+    intro a b
+    simp [Audit.A2678s35.Restriction]
+  have hX : ∀ j : Fin m, Audit.A2678s35.Restriction (MvPolynomial.X j) z i =
+      if j = i then Polynomial.X else Polynomial.C (z j) := by
+    intro j
+    simp [Audit.A2678s35.Restriction]
+  induction p using MvPolynomial.induction_on with
+  | C a => simp [Audit.A2678s35.Restriction]
+  | add p q hp hq =>
+      rw [hadd, Polynomial.eval_add, MvPolynomial.eval_add, hp, hq]
+  | mul_X p j hp =>
+      rw [hmul, hX, Polynomial.eval_mul, MvPolynomial.eval_mul, hp]
+      by_cases e : j = i
+      · subst e
+        simp
+      · simp [e]
+
+theorem auxDerivRest {m : ℕ} (p : MvPolynomial (Fin m) ℝ) (z : Fin m → ℝ) (i : Fin m) :
+    Polynomial.derivative (Audit.A2678s35.Restriction p z i) =
+      Audit.A2678s35.Restriction (MvPolynomial.pderiv i p) z i := by
+  have hadd : ∀ a b : MvPolynomial (Fin m) ℝ,
+      Audit.A2678s35.Restriction (a + b) z i =
+        Audit.A2678s35.Restriction a z i + Audit.A2678s35.Restriction b z i := by
+    intro a b
+    simp [Audit.A2678s35.Restriction]
+  have hmul : ∀ a b : MvPolynomial (Fin m) ℝ,
+      Audit.A2678s35.Restriction (a * b) z i =
+        Audit.A2678s35.Restriction a z i * Audit.A2678s35.Restriction b z i := by
+    intro a b
+    simp [Audit.A2678s35.Restriction]
+  have hX : ∀ j : Fin m, Audit.A2678s35.Restriction (MvPolynomial.X j) z i =
+      if j = i then Polynomial.X else Polynomial.C (z j) := by
+    intro j
+    simp [Audit.A2678s35.Restriction]
+  induction p using MvPolynomial.induction_on with
+  | C a => simp [Audit.A2678s35.Restriction]
+  | add p q hp hq =>
+      rw [hadd, Polynomial.derivative_add, hp, hq]
+      simp [hadd]
+  | mul_X p j hp =>
+      rw [hmul, Polynomial.derivative_mul, hp, MvPolynomial.pderiv_mul, hadd, hmul, hmul, hX]
+      by_cases e : j = i
+      · subst e
+        simp [Audit.A2678s35.Restriction, add_comm]
+      · simp [Audit.A2678s35.Restriction, e, MvPolynomial.pderiv_X_of_ne e]
+
+theorem auxEvalAtZ {m : ℕ} (p : MvPolynomial (Fin m) ℝ) (z : Fin m → ℝ) (i : Fin m) :
+    Polynomial.eval (z i) (Audit.A2678s35.Restriction p z i) = MvPolynomial.eval z p := by
+  rw [auxEvalRest, Function.update_eq_self]
+
+theorem auxDerivEvalAtZ {m : ℕ} (p : MvPolynomial (Fin m) ℝ) (z : Fin m → ℝ) (i : Fin m) :
+    Polynomial.eval (z i) (Polynomial.derivative (Audit.A2678s35.Restriction p z i)) =
+      MvPolynomial.eval z (MvPolynomial.pderiv i p) := by
+  rw [auxDerivRest, auxEvalRest, Function.update_eq_self]
+
+theorem auxDerivSlice {m : ℕ} (p : MvPolynomial (Fin m) ℝ) (z : Fin m → ℝ) (i : Fin m) :
+    deriv (fun t => MvPolynomial.eval (Function.update z i t) p) (z i) =
+      MvPolynomial.eval z (MvPolynomial.pderiv i p) := by
+  have hfun : (fun t => MvPolynomial.eval (Function.update z i t) p) =
+      fun t => Polynomial.eval t (Audit.A2678s35.Restriction p z i) :=
+    funext fun t => (auxEvalRest p z i t).symm
+  rw [hfun, (Polynomial.hasDerivAt (Audit.A2678s35.Restriction p z i) (z i)).deriv,
+    auxDerivEvalAtZ]
+
+theorem auxBarrierRest {m : ℕ} (p : MvPolynomial (Fin m) ℝ) (z : Fin m → ℝ) (i : Fin m) :
+    Audit.A2678s35.Barrier p z i =
+      Polynomial.eval (z i) (Polynomial.derivative (Audit.A2678s35.Restriction p z i)) /
+        Polynomial.eval (z i) (Audit.A2678s35.Restriction p z i) := by
+  unfold Audit.A2678s35.Barrier
+  rw [auxDerivSlice, auxDerivEvalAtZ, auxEvalAtZ]
+
+theorem auxStableEq {m : ℕ} (p : MvPolynomial (Fin m) ℝ) (z : Fin m → ℂ) :
+    MvPolynomial.eval₂ Complex.ofRealHom z p =
+      MvPolynomial.eval z (MvPolynomial.map (algebraMap ℝ ℂ) p) := by
+  have hhom : (algebraMap ℝ ℂ) = Complex.ofRealHom := by
+    ext r
+    simp
+  rw [MvPolynomial.eval₂_eq_eval_map, ← hhom]
+
+theorem auxStableIff {m : ℕ} (p : MvPolynomial (Fin m) ℝ) :
+    Audit.A2678.realStable p ↔ Audit.A2678s35.IsRealStable p := by
+  constructor
+  · intro h z hz
+    have hne := h z hz
+    rwa [auxStableEq] at hne
+  · intro h z hz
+    have hne := h z hz
+    rwa [← auxStableEq] at hne
+
+theorem auxAboveIff {m : ℕ} (p : MvPolynomial (Fin m) ℝ) (z : Fin m → ℝ) :
+    Audit.A2678.isAbove p z ↔ Audit.A2678s35.IsAbove p z := by
+  constructor <;> intro h t ht
+  · simpa [Audit.A2678.isAbove, Audit.A2678.valR, Audit.A2678s35.IsAbove, Pi.add_def] using h t ht
+  · simpa [Audit.A2678.isAbove, Audit.A2678.valR, Audit.A2678s35.IsAbove, Pi.add_def] using h t ht
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A2678.claim_35 ↔ Audit.A2678s35.claim_1 := by
   constructor
-  · intro h35
-    intro m p z i hpS hzS
-    have hp' : Audit.A2678.realStable p := by
-      intro w hw
-      rw [MvPolynomial.eval₂_eq_eval_map]
-      exact hpS w hw
-    have hz' : Audit.A2678.isAbove p z := by
-      intro t ht
-      exact hzS t ht
-    have evalRgen : ∀ (t : ℝ) (p' : MvPolynomial (Fin m) ℝ),
-        Polynomial.eval t (Audit.A2678s35.RestrictionPoly p' z i) =
-          MvPolynomial.eval (Function.update z i t) p' := by
-      intro t p'
-      induction p' using MvPolynomial.induction_on with
-      | C a => simp [Audit.A2678s35.RestrictionPoly]
-      | add p q hp hq =>
-        simp only [Audit.A2678s35.RestrictionPoly] at hp hq ⊢
-        simp [hp, hq]
-      | mul_X p j hp =>
-        simp only [Audit.A2678s35.RestrictionPoly] at hp ⊢
-        by_cases hji : j = i
-        · subst hji
-          simp [hp]
-        · have hjup : Function.update z i t j = z j := Function.update_of_ne hji _ _
-          simp [hp, hji, hjup]
-    have H := h35 m p z i hp' hz'
-    dsimp only at H
-    obtain ⟨r, l, c, hc, hprod, hne, hb1, hb2⟩ := H
-    have hprodt : ∀ t : ℝ, MvPolynomial.eval (Function.update z i t) p =
-        c * ∏ j, (t - l j) := hprod
-    have hfact : Audit.A2678s35.RestrictionPoly p z i =
-        Polynomial.C c * ∏ j, (Polynomial.X - Polynomial.C (l j)) := by
+  · intro h m p z i hst hab
+    have hst1 := (auxStableIff p).mpr hst
+    have hab1 := (auxAboveIff p z).mpr hab
+    have hex := h m p z i hst1 hab1
+    dsimp only at hex
+    obtain ⟨r, l, c, hc, hprod, hne, hbar1, hbar2⟩ := hex
+    have hpoly : Audit.A2678s35.Restriction p z i =
+        Polynomial.C c * ∏ j : Fin r, (Polynomial.X - Polynomial.C (l j)) := by
       apply Polynomial.funext
       intro t
-      rw [evalRgen t p, hprodt t, Polynomial.eval_mul, Polynomial.eval_C]
-      first
-        | rw [Polynomial.eval_finsetProd]
-        | rw [Polynomial.eval_prod]
-        | rw [← Polynomial.coe_evalRingHom, map_prod]
+      rw [auxEvalRest]
+      have ht := hprod t
+      simp only [Audit.A2678.valR] at ht
+      rw [ht]
+      simp [Polynomial.eval_prod]
+    refine ⟨r, l, c, hc, hpoly, ?_, ?_, auxBarrierRest p z i, ?_⟩
+    · intro j
+      rw [hpoly]
+      simp only [Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_sub,
+        Polynomial.eval_X, Polynomial.eval_C]
+      rw [Finset.prod_eq_zero (Finset.mem_univ j) (sub_self (l j)), mul_zero]
+    · intro w hw
+      have hmap : Polynomial.map (algebraMap ℝ ℂ) (Audit.A2678s35.Restriction p z i) =
+          Polynomial.C ((c : ℂ)) * ∏ j : Fin r, (Polynomial.X - Polynomial.C ((l j : ℂ))) := by
+        rw [hpoly]
+        simp [Polynomial.map_prod]
+      rw [hmap] at hw
+      simp only [Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_sub,
+        Polynomial.eval_X, Polynomial.eval_C] at hw
+      have hcC : (c : ℂ) ≠ 0 := by exact_mod_cast hc
+      have hprod0 : ∏ j : Fin r, (w - (l j : ℂ)) = 0 :=
+        (mul_eq_zero.mp hw).resolve_left hcC
+      obtain ⟨j, _, hj⟩ := Finset.prod_eq_zero_iff.mp hprod0
+      have hwj : w = (l j : ℂ) := sub_eq_zero.mp hj
+      rw [hwj]
       simp
-    have hzero : ∀ j, Polynomial.eval (l j) (Audit.A2678s35.RestrictionPoly p z i) = 0 := by
-      intro j
-      rw [evalRgen (l j) p, hprodt (l j)]
-      have hzprod : (∏ k, (l j - l k)) = 0 :=
-        Finset.prod_eq_zero (Finset.mem_univ j) (by simp)
-      rw [hzprod, mul_zero]
-    have hfun : (fun t : ℝ => MvPolynomial.eval (Function.update z i t) p) =
-        fun t : ℝ => Polynomial.eval t (Audit.A2678s35.RestrictionPoly p z i) := by
-      funext t
-      exact (evalRgen t p).symm
-    have hderiv_eq : deriv (fun t : ℝ => MvPolynomial.eval (Function.update z i t) p) (z i) =
-        Polynomial.eval (z i) (Polynomial.derivative (Audit.A2678s35.RestrictionPoly p z i)) := by
-      rw [hfun]
-      exact ((Audit.A2678s35.RestrictionPoly p z i).hasDerivAt (z i)).deriv
-    have hbar1' : Audit.A2678s35.BarrierPhi p i z =
-        deriv (fun t : ℝ => MvPolynomial.eval (Function.update z i t) p) (z i) /
-          MvPolynomial.eval (Function.update z i (z i)) p := hb1
-    have hbar2' : deriv (fun t : ℝ => MvPolynomial.eval (Function.update z i t) p) (z i) /
-          MvPolynomial.eval (Function.update z i (z i)) p =
-        ∑ j, 1 / (z i - l j) := hb2
-    have hcomp4 : Audit.A2678s35.BarrierPhi p i z =
-        Polynomial.eval (z i) (Polynomial.derivative (Audit.A2678s35.RestrictionPoly p z i)) /
-          Polynomial.eval (z i) (Audit.A2678s35.RestrictionPoly p z i) := by
-      rw [hbar1', hderiv_eq, ← evalRgen (z i) p]
-    have hcomp5 : Audit.A2678s35.BarrierPhi p i z = ∑ j, (z i - l j)⁻¹ := by
-      rw [hbar1', hbar2']
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [one_div]
-    refine ⟨r, l, c, hc, hfact, hzero, fun t => evalRgen t p, hcomp4, hcomp5⟩
-  · intro _
-    exact Audit.A2678.prove_claim_35
+    · have hb2 : Audit.A2678s35.Barrier p z i = Audit.A2678.barrier p i z := by
+        simp only [Audit.A2678s35.Barrier, Audit.A2678.barrier, Audit.A2678.valR, auxDerivSlice]
+      rw [← auxBarrierRest p z i, hb2]
+      exact hbar1.trans hbar2
+  · intro h m p z i hst hab
+    have hst2 := (auxStableIff p).mp hst
+    have hab2 := (auxAboveIff p z).mp hab
+    obtain ⟨r, rt, a, ha, hpoly, hroots, hcomplex, hbarRest, hsumRest⟩ :=
+      h m p z i hst2 hab2
+    dsimp only
+    refine ⟨r, rt, a, ha, ?_, ?_, ?_, ?_⟩
+    · intro t
+      show MvPolynomial.eval (Function.update z i t) p = a * ∏ j : Fin r, (t - rt j)
+      rw [← auxEvalRest, hpoly]
+      simp [Polynomial.eval_prod]
+    · intro j he
+      have hzero := hroots j
+      rw [auxEvalRest, ← he, Function.update_eq_self] at hzero
+      have hpos : 0 < MvPolynomial.eval z p := by
+        have hz0 := hab2 (0 : Fin m → ℝ) (by simp)
+        simpa using hz0
+      exact (ne_of_gt hpos) hzero
+    · simp only [Audit.A2678.barrier, Audit.A2678.valR, auxDerivSlice, Function.update_eq_self]
+    · rw [auxDerivEvalAtZ, auxEvalAtZ] at hsumRest
+      simp only [Audit.A2678.valR, auxDerivSlice, Function.update_eq_self]
+      exact hsumRest
 
 end Sub.S2678s35

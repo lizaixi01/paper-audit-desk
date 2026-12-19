@@ -4,48 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3800s7
 
-noncomputable def rademacherEntry (k : ℕ) (b : Bool) : ℝ :=
-  if b then 1 / Real.sqrt (k : ℝ) else -(1 / Real.sqrt (k : ℝ))
+noncomputable def sqnorm (d : ℕ) (w : Fin d → ℝ) : ℝ := ∑ i, (w i) ^ 2
 
-noncomputable def rademacherMatrix (k d : ℕ) (s : Fin k → Fin d → Bool) :
-    Fin k → Fin d → ℝ :=
-  fun a i => rademacherEntry k (s a i)
+noncomputable def constructQ (k d : ℕ) (ω : Fin k → Fin d → Bool) : Matrix (Fin k) (Fin d) ℝ :=
+  fun i j => if ω i j then 1 / Real.sqrt (k : ℝ) else -1 / Real.sqrt (k : ℝ)
 
-noncomputable def projectedVector (k d : ℕ)
-    (Q : Fin k → Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) : Fin k → ℝ :=
-  fun a => ∑ i, Q a i * x i
+noncomputable def uniformProb (k d : ℕ) (S : Set (Fin k → Fin d → Bool)) : ℝ :=
+  (S.ncard : ℝ) / (2 ^ (k * d) : ℝ)
 
-noncomputable def vectorDistanceSquared {d : ℕ}
-    (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
-  ∑ i, (x i - y i) ^ 2
-
-noncomputable def projectedDistanceSquared (k d : ℕ)
-    (Q : Fin k → Fin d → ℝ) (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
-  ∑ a, (projectedVector k d Q x a - projectedVector k d Q y a) ^ 2
-
-noncomputable def rademacherGood (k d n : ℕ) (ε : ℝ)
-    (v : Fin n → EuclideanSpace ℝ (Fin d))
-    (s : Fin k → Fin d → Bool) : Prop :=
-  let Q := rademacherMatrix k d s
-  ∀ i j : Fin n,
-    (1 - ε) * vectorDistanceSquared (v i) (v j) ≤
-      projectedDistanceSquared k d Q (v i) (v j) ∧
-    projectedDistanceSquared k d Q (v i) (v j) ≤
-      (1 + ε) * vectorDistanceSquared (v i) (v j)
-
-noncomputable def rademacherProbability (n k d : ℕ) (ε : ℝ)
-    (v : Fin n → EuclideanSpace ℝ (Fin d)) : ℝ := by
-  classical
-  exact
-    let good : Finset (Fin k → Fin d → Bool) :=
-      Finset.univ.filter (fun s => rademacherGood k d n ε v s)
-    (good.card : ℝ) / (Fintype.card (Fin k → Fin d → Bool) : ℝ)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n k d : ℕ), 0 < n →
-    ∀ ε : ℝ, 0 < ε →
-      24 * Real.log (n : ℝ) / ε ^ 2 ≤ k →
-      ∀ v : Fin n → EuclideanSpace ℝ (Fin d),
-        1 - 1 / (n : ℝ) ≤ rademacherProbability n k d ε v
+  ∀ (n d : ℕ) (hn : 1 ≤ n) (ε : ℝ) (hε : 0 < ε)
+    (v : Fin n → (Fin d → ℝ)) (k : ℕ) (hk : 0 < k)
+    (hk2 : (k : ℝ) ≥ 24 * Real.log (n : ℝ) / ε ^ 2),
+    uniformProb k d {ω : Fin k → Fin d → Bool |
+      ∀ i j : Fin n,
+        (1 - ε) * sqnorm d (v i - v j) ≤
+          sqnorm k (Matrix.mulVec (constructQ k d ω) (v i) - Matrix.mulVec (constructQ k d ω) (v j)) ∧
+          sqnorm k (Matrix.mulVec (constructQ k d ω) (v i) - Matrix.mulVec (constructQ k d ω) (v j)) ≤
+          (1 + ε) * sqnorm d (v i - v j)
+    } ≥ 1 - 1 / (n : ℝ)
 
 end Audit.A3800s7

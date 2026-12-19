@@ -4,16 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2787s15
 
-def denum (a b n : ℕ) : ℕ :=
-  (Finset.filter (fun xy : ℕ × ℕ => xy.1 * a + xy.2 * b = n)
-    (Finset.range (n + 1) ×ˢ Finset.range (n + 1))).card
+set_option maxHeartbeats 100000 in
+def denumerant75 (n : ℕ) : ℕ :=
+  ∑ y ∈ Finset.range (n / 5 + 1), if 7 ∣ n - 5 * y then 1 else 0
 
-noncomputable def weighted (z : ℂ) (p a b : ℕ) : ℂ :=
-  ∑' n : ℕ, if denum a b n ≤ p then z ^ n * (n : ℂ) else 0
+set_option maxHeartbeats 100000 in
+noncomputable def weightedSylvester75 (lam : ℂ) (p : ℕ) : ℂ :=
+  ∑ᶠ n : ℕ, if denumerant75 n ≤ p then lam ^ n * (n : ℂ) else 0
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ z : ℂ, IsPrimitiveRoot z 5 →
-    weighted z 2 7 5 =
-      784 * z + 555 * z ^ 2 + 912 * z ^ 3 + 664 * z ^ 4 + 455
+  ∀ ζ : ℂ, IsPrimitiveRoot ζ 5 →
+    weightedSylvester75 ζ 3 = 1525 * ζ + 1199 * ζ ^ 2 + 1703 * ζ ^ 3 + 1357 * ζ ^ 4 + 1050
 
 end Audit.A2787s15

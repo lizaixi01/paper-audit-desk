@@ -30431,12 +30431,6 @@
      "effort": "max"
     }
    },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "fail to show termination for\n  Audit.A3789s66.fmax\nwith errors\nfailed to infer structural recursion:\nNot considering parameter ρ of Audit.A3789s66.fmax:\n  its type is not an inductive\nNot considering parameter lam of Audit.A3789s66.fmax:\n  it is unchanged in the recursive calls\nno parameters suitable for structural recursion\n\nCould not find a decreasing measure.\nThe basic measures relate at each r"
-    ]
-   },
    "judge": {
     "severity": "轻微",
     "agree": true,
@@ -30469,37 +30463,6 @@
     "at": "2026-12-15T01:49:48Z",
     "passed": true,
     "publish_at": "2026-12-15T01:49:48Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_66 terminates when 'τ.support.erase 0 = ∅' (all mass at degree 0, process is stuck since peel requires a,b ∈ support.erase 0), while claim_1 terminates when 'deltaOf (updStep^[N] ρ) = -1' (completely empty support)",
-     "unsolved goals\nhA : Audit.A3789.claim_66\nhB : ¬Audit.A3789s66.claim_1\nhclaim : Audit.A3789s66.claim_1\nρA : Audit.A3789.Degrees := fun₀ | 1 => 1\nd : ℕ\n⊢ 0 ≤ (fun₀ | 1 => 1) d",
-     "unsolved goals\nhA : Audit.A3789.claim_66\nhB : ¬Audit.A3789s66.claim_1\nhclaim : Audit.A3789s66.claim_1\nρA : Audit.A3789.Degrees := fun₀ | 1 => 1\nhnonneg : Audit.A3789.nonnegLaw ρA\nhpeel : Audit.A3789.peel ρA (Audit.A3789.takeSmall ρA 1 1)\nhstrictA : (Audit.A3789.takeSmall ρA 1 1).support ⊂ ρA.support"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "second includes the full fmax recursion equations (not just support shrinkage and finite termination), defines deltaOf/DeltaOf over ρ.support without excluding index 0 (so δ = 0 is not excluded and termination requires ρ = 0), subtracts eOf (deltaOf ρ).toNat twice in upd1 instead of eOf (DeltaOf ρ).toNat, and uses ρ (deltaOf ρ).toNat instead of ρ (DeltaOf ρ).toNat in upd2 and claim_1's third branch.",
-      "why": "The paper defines 'Let Δ(ρ) and δ(ρ) denote the largest and smallest nonzero indices in ρ, respectively', gives updates ρ - ρ_δ e_δ - (δ/Δ)ρ_δ e_Δ and ρ - (Δ/δ)ρ_Δ e_δ - ρ_Δ e_Δ, and states 'This recursion terminates after a finite number of steps, since the support of ρ becomes strictly smaller at each step.' first matches these definitions and updates via support.erase 0, takeSmall, and takeLarge, whereas second includes index 0 in deltaOf/DeltaOf and has wrong indices/coefficients in upd1/upd2.",
-      "provider": "antigravity",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Second formalisation diverges from the printed recursion and from the first in three ways. (1) Its deltaOf/DeltaOf range over the whole support (ρ.support.min'/max'), so index 0 is included, whereas the paper's δ, Δ are the smallest/largest nonzero indices (the first formalisation's support.erase 0). Consequently its base case δ=-1 holds only when ρ=0, so 2^{ρ0} is never produced for ρ0>0, and its termination target (deltaOf=-1, i.e. ρ=0) differs from the paper's stop when only degree-0 mass remains. (2) Its upd2 subtracts ((Δ/δ)·ρ(δ))•e_δ instead of the printed ((Δ/δ)·ρ_Δ)•e_δ; the first formalisation's takeLarge correctly uses ρ_Δ. (3) Its claim's branch-3 hypothesis is Δ·ρ_δ ≤ δ·ρ_δ instead of the printed Δ·ρ_Δ ≤ δ·ρ_δ. The first formalisation's peel/takeSmall/takeLarge reproduce both displayed updates (with ρ_Δ) plus the strict-support-decrease and finite-termination assertions.",
-      "why": "The paper says the updates are ρ - ρ_δ e_δ - (δ/Δ)ρ_δ e_Δ and ρ - (Δ/δ)ρ_Δ e_δ - ρ_Δ e_Δ, that 'the support of ρ becomes strictly smaller at each step' and 'This recursion terminates after a finite number of steps'; the first formalisation encodes exactly these (takeLarge using ρ_Δ), while the second uses ρ_δ in upd2 and includes index 0 in δ/Δ.",
-      "provider": "opencode",
-      "model": "deepseek-v4.1-flash-free"
-     }
-    ],
-    "at": "2026-12-16T09:42:15Z",
-    "rule": 2
    }
   },
   "A3791.claim_18": {
