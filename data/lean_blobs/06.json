@@ -1427,35 +1427,6 @@
      "failed to synthesize instance of type class\n  Decidable (x ∈ S)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ],
     "revived": 2
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "In the second conjunct, `Audit.A1640.claim_9` (first) states `isRelInterior (labeledMatroidPolytope (n * b) (n * (a + b))) (matroidIndicator (catalanMatroid n a b))` (relative interior of the polytope), whereas `Audit.A1640s9.claim_1` (second) states `catalanPoint a b n ∈ interior (omegaBar a b n)` (ambient topological `interior` in `schubertIndex a b n → ℝ`, which is empty because `omegaBar a b n` lies in the proper affine hyperplane `∑ S, y S = 1`).",
-      "why": "Proposition 3.5 states \"Moreover, the $(a,b)$-Catalan point  is an interior point in the polytope of all matroids $\\overline{\\Omega}_{r,n}$.\" In convex polytope theory, an interior point of a polytope means a point in its relative interior (`isRelInterior` in `first`), whereas the ambient topological `interior` used in `second` is empty because $\\overline{\\Omega}_{k,N}$ lies in the affine hyperplane $\\sum_S c_S = 1$.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two formalisations agree on the first conjunct (the indicator-function sum over Nat.Partition n) but differ fundamentally on the second conjunct (\"interior point in \\overline{\\Omega}_{r,n}\"): (1) first uses `isRelInterior (labeledMatroidPolytope (n * b) (n * (a + b))) (matroidIndicator (catalanMatroid n a b))` (relative interior in the convex hull of all matroid polytope indicators `matroidIndicator M` for `M : FinMatroid N` of `matroidRank M = k`), whereas second uses topological `interior (omegaBar a b n)` in `schubertIndex a b n → ℝ` (which is empty because the polytope has positive codimension). (2) second's `isMatroidBases` writes basis exchange as `∃ j ∈ B' \\ B, insert j B ∈ Bases` without removing `i`, contradicting `B.card = n * b` unless `Bases` is a singleton, whereas first's `FinMatroid` uses the standard independent-set exchange axiom. (3) second's `expands`/`coeffVec` restricts the Schubert basis to standard-order `schubertBases (k := n * b) S.val` and falls back to `e",
-      "why": "Proposition 3.5 states `\\indicator{\\mathcal{P}(C^{a,b}_n)} = \\sum_{\\lambda \\vdash n} \\frac{1}{z_\\lambda} \\, \\indicator{\\mathcal{P}(U^{a,b}_\\lambda)}` and \"Moreover, the $(a,b)$-Catalan point is an interior point in the polytope of all matroids $\\overline{\\Omega}_{r,n}$\", where Section 1 defines the labeled polytope $\\overline{\\Omega}_{k,n}$ via the unique expansion of $\\indicator{\\mathcal{P}(M)}$ and Section 2 defines matroids via independent sets (lines 138–142). Only `Audit.A1640.claim_9` (first) faithfully formalizes matroids, the labeled polytope $\\overline{\\Omega}_{nb,n(a+b)}$, and relative interior (`isRelInterior`), whereas `Audit.A1640s9.claim_1` (second) breaks basis exchange (omitting removal of `i`), restricts Schubert expansions to standard-order `schubertBases` with an `else 0` fallback, and uses ambient topological `interior`.",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T10:10:58Z",
-    "rule": 2
    }
   },
   "A1640.claim_11": {
