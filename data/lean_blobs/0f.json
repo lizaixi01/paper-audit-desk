@@ -1878,7 +1878,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -20432,7 +20432,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -23882,7 +23882,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -29389,7 +29389,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -32724,7 +32724,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -47840,7 +47840,17 @@
   },
   "A6482.claim_1": {
    "original": "The maximum value of \\rho(G)+\\rho\\left(\\mkern 1.5mu\\overline{\\mkern-1.5muG\\mkern-1.5mu}\\mkern 1.5mu\\right) among graphs G of order n is attained by the complete split graph K_{\\lfloor\\frac{n}{3}\\rfloor}\\vee N_{\\lceil\\frac{2n}{3}\\rceil} and its complement. If n\\equiv 2\\ (\\text{mod }3) , the maximum is also attained by K_{\\lceil\\frac{n}{3}\\rceil}\\vee N_{\\lfloor\\frac{2n}{3}\\rfloor} and its complement.",
-   "plain": "各阶图谱半径与补图谱半径之和由指定完全分裂图及其补图取到最大值。"
+   "plain": "各阶图谱半径与补图谱半径之和由指定完全分裂图及其补图取到最大值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6482,
+     "verdict": "ok",
+     "note": "The paper states: \"The maximum value of ρ(G)+ρ(complement G) among graphs G of order n is attained by the complete split graph K_floor(n/3) ∨ N_ceil(2n/3) and its complement\", with the additional case when n ≡ 2 mod 3. Lean quantifies over all positive n and all simple graphs, and natural-number division correctly represents the two floor/ceil indices; the comparison with both each split graph and its complement is harmless because the radius sum is complement-invariant.",
+     "readback": "For every positive integer n and every finite simple graph G on Fin n, the sum of the spectral radii of G and its complement is at most the corresponding sum for the complete split graph on floor(n/3) clique vertices and the rest independent, and at most that of the complement of this split graph; moreover, when n is congruent to 2 modulo 3, it is also at most the corresponding sums for the split graph with ceil(n/3) clique vertices and its complement.",
+     "at": "2026-12-19T00:29:49Z"
+    }
+   ]
   },
   "A3269s48.claim_1": {
    "original": "The printed opposite-sign inequality in Lemma 4.3 proof, p. 11, with R² and S from (3.2)–(3.3) and the standing subset-size range."
