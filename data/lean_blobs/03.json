@@ -45981,6 +45981,96 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8161.claim_6": {
+   "original": "Fix $\\delta > 0$. Then there are positive numerical constants $c_0$ and $\\gamma_0$ such that if $m \\ge c_0 \\, [\\delta^{-2} \\log \\delta^{-1}] \\, n$, $\\cA$ obeys the following property with probability at least $1 - 3 e^{-\\gamma_0 m\\delta^2}$: for any symmetric rank-2 matrix $\\bX$, $\\frac{1}{m} \\|\\cA(\\bX)\\|_1 \\ge 0.94 (1-\\delta) \\|\\bX\\|$.",
+   "plain": "【印刷版有实质性错误，已证伪】按原文照写：存在绝对数值常数 $c_0, \\gamma_0 > 0$，使得对所有 $\\delta > 0$、$n \\ge 1$、$m \\ge 1$，只要 $m \\ge c_0 [\\delta^{-2} \\log(\\delta^{-1})] n$，独立标准高斯测量算子 $\\cA$ 以至少 $1 - 3 e^{-\\gamma_0 m \\delta^2}$ 的概率对所有实对称秩 2 矩阵 $\\bX$ 满足 $m^{-1}\\|\\cA(\\bX)\\|_1 \\ge 0.94(1-\\delta)\\|\\bX\\|_{\\mathrm{op}}$。错在覆盖数界需要 $\\log(60/(0.94\\delta))$ 而非 $\\log(\\delta^{-1})$：当 $\\delta \\to 1^-$ 时 $\\log(\\delta^{-1}) \\to 0$。对任意 $c_0, \\gamma_0 > 0$，取 $m = \\lceil 4\\log 4 / \\gamma_0 \\rceil + 1$、$n = m + 2$、$\\delta = 1 - \\min(1/2, m/(8 c_0 n)) \\in [1/2, 1)$，则 $m \\ge c_0 \\delta^{-2} \\log(\\delta^{-1}) n$ 且 $1 - 3 e^{-\\gamma_0 m \\delta^2} > 1/4$，但总存在与全部 $\\bz_i$ 正交的标准正交对 $\\bu_1, \\bu_2$，使秩 2 矩阵 $\\bX = \\bu_1\\bu_1^* - \\bu_2\\bu_2^*$ 满足 $\\cA(\\bX) = 0 < 0.94(1-\\delta)\\|\\bX\\|_{\\mathrm{op}}$，事件概率为 $0$。证明主定理时内部改用修正版 $0 < \\delta \\le 1/2$。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8161,
+    "at": "2026-12-19T16:38:09Z",
+    "module": "Audit.A8161",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8161.claim_12": {
+   "original": "Let $\\{X_i\\}$ be a finite sequence of independent random variables. Suppose that there exists $V$ and $c$ such that for all $k \\ge 3$, $\\sum_i \\E |X_i|^k \\le \\frac12 k! V c_0^{k-2}$. Then for all $t \\geq 0$, $\\P\\bigl(\\bigl|\\sum_i X_i -\\E X_i\\bigr| \\geq t\\bigr) \\leq 2 \\exp\\bigl(-\\frac{t^2}{2V + 2c_0t}\\bigr)$.",
+   "plain": "【印刷版有实质性错误，已证伪】按原文照写：假设阶矩条件 $\\sum_i \\E|X_i|^k \\le \\frac{1}{2} k! V c_0^{k-2}$ 仅对所有 $k \\ge 3$ 成立（漏掉了 $k=2$ 的方差上界 $\\sum_i \\E X_i^2 \\le V$；注意第 1509 行实际按 $k \\ge 2$ 使用）。即使额外限定 $V > 0, c_0 > 0$、随机变量有界、独立同分布且零均值，依然不成立：取 $m = 120$ 个独立同分布对称 Rademacher 变量 $X_i \\in \\{\\pm 1\\}$、$V = 40$、$c_0 = 1$、$t = 48$，对 $k=3$ 有 $120 = \\frac{1}{2} \\cdot 6 \\cdot 40 \\cdot 1$，对 $k \\ge 4$ 有 $120 \\le 20 k!$，但 $\\P(|\\sum X_i| \\ge 48) \\ge 2 \\binom{120}{84} 2^{-120} > 8.16 \\times 10^{-6} > 4.13 \\times 10^{-6} \\ge 2 e^{-144/11}$。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8161,
+    "at": "2026-12-19T16:38:09Z",
+    "module": "Audit.A8161",
+    "name": "refute_claim_12",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8155.claim_1": {
+   "original": "For an arbitrary pair $u, v \\in \\mathbb{R}^d$, we have $\\|\\Pi_{\\mathcal{X}}^{\\psi}(u, \\alpha) - \\Pi_{\\mathcal{X}}^{\\psi}(v, \\alpha)\\| \\le \\alpha \\|u - v\\|_*$.",
+   "plain": "（附录 A.3 引理 `lemma:projection`）设 $\\mathcal{X} \\subseteq \\mathbb{R}^d$ 为凸集，$\\psi$ 在 $\\mathcal{X}$ 上可微（有梯度 $\\nabla\\psi$）且关于一般范数 $\\|\\cdot\\|$ 为 $1$-强凸，步长 $\\alpha > 0$。则对任意 $u, v \\in \\mathbb{R}^d$，若 $w = \\Pi_{\\mathcal{X}}^\\psi(u, \\alpha)$ 与 $x = \\Pi_{\\mathcal{X}}^\\psi(v, \\alpha)$ 分别为对应近端投影极小值点，则 $\\|w - x\\| \\le \\alpha \\|u - v\\|_*$，其中 $\\|\\cdot\\|_*$ 为对偶范数。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-19T16:38:33Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8155.claim_11": {
+   "original": "For expanders with bounded ratio of minimum to maximum node degree, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\log(Tn)\\right)$.",
+   "plain": "（第 3.2 节推论 `corollary:graph-catalog` (d)）对任意度数比上界 $C_d \\ge 1$ 与拉普拉斯谱隙下界 $\\gamma_0 > 0$，存在常数 $C > 0$，使得对任意满足 $\\delta_{\\max} \\le C_d \\delta_{\\min}$ 与 $\\lambda_{n-1}(\\mathcal{L}) \\ge \\gamma_0$ 的连通图，在使用惰性随机游走矩阵 $\\frac{1}{2}(I + P_n(G))$ 与 Theorem 2 步长时，满足 $f(\\widehat{x}_i(T)) - f(x^*) \\le C \\frac{RL}{\\sqrt{T}} \\log(Tn)$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-19T16:38:33Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8155.claim_15": {
+   "original": "Let $\\alpha(t)$ be a decreasing sequence and $g(t) \\in \\mathbb{R}^d$ be an arbitrary sequence of vectors. If $x(t+1) = \\Pi_{\\mathcal{X}}^t(\\sum_{\\tau=1}^t g(\\tau))$, then for any $x^* \\in \\mathcal{X}$, $\\sum_{t=1}^T \\langle g(t), x(t) - x^* \\rangle + \\varphi(x(t)) - \\varphi(x^*) \\le \\frac{1}{\\alpha(T)}\\psi(x^*) + \\frac{1}{2}\\sum_{t=1}^T \\alpha(t-1)\\|g(t)\\|_*^2$.",
+   "plain": "（附录 D 命题 `proposition:linear-rda`，**已证伪**）印刷版仅假设正则项 $\\varphi$ 闭、凸且非负（L2994-2995），**遗漏了 $\\varphi(0) = 0$**（对比 Xiao 2010 原定理保留了 $\\varphi(x(1)) - \\varphi(x(T+1))$ 项）。反例：$d=1$，$\\mathcal{X} = [0, 1]$，$\\psi(x) = \\frac{1}{2}x^2$，$\\varphi(x) = (1-x)^2$（连续、凸、非负但 $\\varphi(0)=1$），$\\alpha(t) \\equiv 10$，$g(t) \\equiv 0$，$T=1$，$x^*=1$。此时 $x(1) = \\Pi_{\\mathcal{X}}^0(0) = 0$，左端 $= \\varphi(0) - \\varphi(1) = 1$，右端 $= \\frac{1}{10}\\cdot\\frac{1}{2} = 0.05$，$1 > 0.05$ 矛盾。注：补上假设 $\\varphi(0)=0$ 后（并将印刷版求和中的笔误 $g(t)$ 理解为 $g(\\tau)$），该命题成立。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-19T16:38:33Z",
+    "module": "Audit.A8155",
+    "name": "refute_claim_15",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }

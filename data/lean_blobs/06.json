@@ -49756,6 +49756,60 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8161.claim_2": {
+   "original": "Fix $\\bx \\in \\C^n$ or $\\R^n$ and assume the $\\bz_i$'s are uniformly sampled on the sphere of radius $\\sqrt{n}$. Under the hypotheses of Theorem \\ref{teo:main}, the solution to \\eqref{eq:traceminnoisy} obeys ($\\|\\bX\\|_2$ is the Frobenius norm of $\\bX$) $\\|\\hat{\\bX} - \\bx\\bx^*\\|_2 \\le C_0 \\, \\epsilon$ for some positive numerical constant $C_0$. We also have $\\|\\hat{\\bx} - e^{i\\phi} \\bx\\|_2 \\le C_0 \\, \\min(\\|\\bx\\|_2, \\epsilon/\\|\\bx\\|_2)$ for some $\\phi \\in [0,2\\pi]$. Both these estimates hold with nearly the same probability as in the noiseless case.",
+   "plain": "实数与复数两种模型下，存在绝对常数 $c_0, \\gamma, C_0 > 0$，使得对任意 $n \\ge 1$、$m \\ge c_0 n \\log n$、信号 $\\bx$、噪声界 $\\epsilon \\ge 0$ 与满足 $\\|\\vct{\\nu}\\|_2 \\le \\epsilon$ 的噪声 $\\vct{\\nu}$，当 $\\bz_i$ 独立均匀采样于半径 $\\sqrt{n}$ 的球面且 $b_i = |\\langle \\bx, \\bz_i\\rangle|^2 + \\nu_i$ 时，以至少 $1 - 3 e^{-\\gamma m/n}$ 的概率存在含噪迹最小化规划 (1.8) 的最优解，且其任意最优解 $\\hat{\\bX}$ 满足 $\\|\\hat{\\bX} - \\bx\\bx^*\\|_F \\le C_0 \\epsilon$，同时其任意最大特征值对应的单位特征向量 $\\hat{\\bu}_1$ 给出 $\\hat{\\bx} = \\sqrt{\\hat{\\lambda}_1}\\hat{\\bu}_1$ 满足存在单位相位因子（实数 $s \\in \\{\\pm 1\\}$，复数 $e^{i\\phi}, \\phi \\in [0, 2\\pi]$）使 $\\|\\hat{\\bx} - e^{i\\phi}\\bx\\|_2 \\le C_0 \\min(\\|\\bx\\|_2, \\epsilon / \\|\\bx\\|_2)$。$\\bx=0$ 时 $\\hat{\\bX}=0$、$\\min(0, \\epsilon/0)=0$ 亦成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8161,
+    "at": "2026-12-19T16:38:09Z",
+    "module": "Audit.A8161",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8155.claim_2": {
+   "original": "For any non-increasing sequence $\\{\\alpha(t)\\}_{t=0}^\\infty$ of positive stepsizes, and for any $x^* \\in \\mathcal{X}$, we have $\\sum_{t=1}^T \\langle g(t), x(t) - x^* \\rangle \\le \\frac{1}{2} \\sum_{t=1}^T \\alpha(t - 1) \\|g(t)\\|_*^2 + \\frac{1}{\\alpha(T)} \\psi(x^*)$.",
+   "plain": "（第 5.1 节引理 `lemma:ftrl-linear`）设 $(\\|\\cdot\\|, \\mathcal{X}, \\psi, \\nabla\\psi)$ 满足近端设置（$\\mathcal{X}$ 闭凸且 $0 \\in \\mathcal{X}$，$\\psi$ 在 $\\mathcal{X}$ 上可微、$1$-强凸、非负且 $\\psi(0) = 0$），$\\{\\alpha(t)\\}$ 为正的非增步长序列，$\\{g(t)\\}$ 为 $\\mathbb{R}^d$ 中任意向量序列，且 $x(t+1) = \\Pi_{\\mathcal{X}}^\\psi(\\sum_{s=1}^t g(s), \\alpha(t))$。则对任意 $T \\ge 1$ 与任意 $x^* \\in \\mathcal{X}$，线性化遗憾满足 $\\sum_{t=1}^T \\langle g(t), x(t) - x^* \\rangle \\le \\frac{1}{2} \\sum_{t=1}^T \\alpha(t-1) \\|g(t)\\|_*^2 + \\frac{1}{\\alpha(T)} \\psi(x^*)$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-19T16:38:33Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8155.claim_10": {
+   "original": "For random geometric graphs with connectivity radius $r = \\Omega(\\sqrt{\\log^{1+\\epsilon} n / n})$ for any $\\epsilon > 0$, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\sqrt{\\frac{n}{\\log n}} \\log(Tn)\\right)$ with high-probability.",
+   "plain": "（第 3.2 节推论 `corollary:graph-catalog` (c)）对任意 $\\epsilon > 0$ 与 $c_0 > 0$，存在常数 $C > 0$ 与序列 $\\eta_n \\to 0$，使得在 $[0,1)^2$ 上独立均匀采样 $n$ 个点、以半径 $r_n \\ge c_0 \\sqrt{(\\log n)^{1+\\epsilon}/n}$ 建图并采用惰性随机游走矩阵 $\\frac{1}{2}(I + P_n(G))$（见原文 L1694）时，以至少 $1 - \\eta_n$ 的概率图连通且分布式对偶平均满足 $f(\\widehat{x}_i(T)) - f(x^*) \\le C \\frac{RL}{\\sqrt{T}} \\sqrt{\\frac{n}{\\log n}} \\log(Tn)$。证明采用网格离散化、乘性 Chernoff 界与块平均 Poincaré 不等式，完全自包含。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-19T16:38:33Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
