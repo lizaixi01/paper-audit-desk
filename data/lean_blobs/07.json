@@ -42703,6 +42703,30 @@
   "A6803.claim_1": {
    "original": "With a constant step size of $\\alpha_k = \\frac{1}{16L}$, the SAG iterations satisfy for $k \\ge 1$: $\\mathbb{E}[g(\\bar{x}^k)] - g(x^*) \\le \\frac{32n}{k} C_0$, where if we initialize with $y_i^0 = 0$ we have $C_0 = g(x^0) - g(x^*) + \\frac{4L}{n}\\|x^0 - x^*\\|^2 + \\frac{\\sigma^2}{16L}$, and if we initialize with $y_i^0 = f_i'(x^0) - g'(x^0)$ we have $C_0 = \\frac{3}{2}[g(x^0) - g(x^*)] + \\frac{4L}{n}\\|x^0 - x^*\\|^2$. Further, if $g$ is $\\mu$-strongly convex we have $\\mathbb{E}[g(x^k)] - g(x^*) \\le (1 - \\min\\{\\frac{\\mu}{16L}, \\frac{1}{8n}\\})^k C_0$.",
    "plain": "设 $n \\ge 1$，每个 $f_i : \\mathbb{R}^p \\to \\mathbb{R}$ 凸且梯度 $L$-Lipschitz 连续（$L > 0$），$g(x) = \\frac{1}{n}\\sum_{i=1}^n f_i(x)$ 存在全局极小点 $x^*$，记 $\\sigma^2 = \\frac{1}{n}\\sum_{i=1}^n \\|f_i'(x^*)\\|^2$。取定步长 $\\alpha = \\frac{1}{16L}$ 运行随机平均梯度法（SAG），对两种初始化（$y_i^0 = 0$ 对应 $C_0 = g(x^0)-g(x^*) + \\frac{4L}{n}\\|x^0-x^*\\|^2 + \\frac{\\sigma^2}{16L}$；中心化梯度 $y_i^0 = f_i'(x^0)-g'(x^0)$ 对应 $C_0 = \\frac{3}{2}(g(x^0)-g(x^*)) + \\frac{4L}{n}\\|x^0-x^*\\|^2$）与任意 $k \\ge 1$：在一般凸情形下平均迭代点 $\\bar{x}^k = \\frac{1}{k}\\sum_{t=0}^{k-1} x^t$ 满足 $\\mathbb{E}[g(\\bar{x}^k)] - g(x^*) \\le \\frac{32n}{k}C_0$；进一步若 $g$ 为 $\\mu$-强凸（$\\mu > 0$），则满足线性收敛速率 $\\mathbb{E}[g(x^k)] - g(x^*) \\le (1 - \\min\\{\\frac{\\mu}{16L}, \\frac{1}{8n}\\})^k C_0$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6803,
+     "verdict": "ok",
+     "note": "The paper states: “With a constant step size of α_k = 1/(16L), the SAG iterations satisfy for k ≥ 1” the two expected-average bounds, and “Further, if g is μ-strongly convex” the displayed linear-rate bound. The Lean formalization preserves both initializations, both C0 formulas, the average over x^0 through x^{k-1}, the exponent k on the final iterate in the strongly-convex case, and the exact constants and strictness. Positive denominators n, L and k prevent junk values.",
+     "readback": "For every positive n, any p, every L > 0, every family of convex differentiable functions f_i on R^p whose gradients are L-Lipschitz, every minimizer x* of g = (1/n) sum f_i, every x^0, and every k ≥ 1, taking α = 1/(16L), the expected suboptimality of the average iterate x̄^k is at most (32n/k)C0 for both y_i^0 = 0 and y_i^0 = f_i'(x^0) - g'(x^0), with the two stated C0 formulas; moreover, if g is μ-strongly convex for some μ > 0, the expected suboptimality of the kth iterate x^k is at most (1 - min{μ/(16L), 1/(8n)})^k C0 for both initializations.",
+     "at": "2026-12-19T05:46:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6803,
+    "at": "2026-12-19T05:46:25Z",
+    "module": "Audit.A6803",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -42721,6 +42745,30 @@
   "A6803.claim_2": {
    "original": "If $P = \\begin{pmatrix} A & B \\\\ B^\\top & C \\end{pmatrix}$, for $A \\in \\mathbb{R}^{np \\times np}$, $B \\in \\mathbb{R}^{np \\times p}$ and $C \\in \\mathbb{R}^{p \\times p}$, then $\\mathbb{E}[(\\theta^k - \\theta^*)^\\top P (\\theta^k - \\theta^*) \\mid \\mathcal{F}_{k-1}] = (y^{k-1}-f'(x^*))^\\top[(1-\\frac{2}{n})S + \\frac{1}{n}\\mathrm{Diag}(\\mathrm{diag}(S))](y^{k-1}-f'(x^*)) + \\frac{1}{n}(f'(x^{k-1})-f'(x^*))^\\top \\mathrm{Diag}(\\mathrm{diag}(S))(f'(x^{k-1})-f'(x^*)) + \\frac{2}{n}(y^{k-1}-f'(x^*))^\\top[S - \\mathrm{Diag}(\\mathrm{diag}(S))](f'(x^{k-1})-f'(x^*)) + 2(1-\\frac{1}{n})(y^{k-1}-f'(x^*))^\\top[B - \\frac{\\alpha}{n}eC](x^{k-1}-x^*) + \\frac{2}{n}(f'(x^{k-1})-f'(x^*))^\\top[B - \\frac{\\alpha}{n}eC](x^{k-1}-x^*) + (x^{k-1}-x^*)^\\top C (x^{k-1}-x^*)$, with $S = A - \\frac{\\alpha}{n}Be^\\top - \\frac{\\alpha}{n}eB^\\top + \\frac{\\alpha^2}{n^2}eCe^\\top$.",
    "plain": "设 $n \\ge 1$，对称分块矩阵 $P = \\begin{pmatrix} A & B \\\\ B^\\top & C \\end{pmatrix}$（其中 $A \\in \\mathbb{R}^{np \\times np}$ 与 $C \\in \\mathbb{R}^{p \\times p}$ 对称，$B \\in \\mathbb{R}^{np \\times p}$），且在最优点 $x^*$ 处满足一阶最优性条件 $\\sum_{i=1}^n f_i'(x^*) = 0$。在给定前一步状态 $(y^{k-1}, x^{k-1})$ 下，按 SAG 一步更新规则等概率随机选取 $i_k \\in \\{1,\\dots,n\\}$ 后，二次型 $(\\theta^k - \\theta^*)^\\top P (\\theta^k - \\theta^*)$ 的条件期望精确等于以 $S = A - \\frac{\\alpha}{n}Be^\\top - \\frac{\\alpha}{n}eB^\\top + \\frac{\\alpha^2}{n^2}eCe^\\top$ 与块对角化算子 $\\mathrm{Diag}(\\mathrm{diag}(S))$ 表达的六项和。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6803,
+     "verdict": "ok",
+     "note": "The paper’s lemma says that with P = [[A,B],[Bᵀ,C]] and S as displayed, the conditional expectation expands into the displayed terms with coefficients 1 − 2/n, 1/n, 2/n and 2(1 − 1/n). The Lean version matches every coefficient, dimension and diagonal-block operation, with block symmetry represented by A and C being Hermitian; the zero-sum condition is the optimum condition g'(x*) = 0 from the surrounding appendix. No division by zero occurs because n > 0.",
+     "readback": "For positive n, scalar α, Hermitian matrices A and C and arbitrary B of the indicated block sizes, and any gradients with sum_i grad_i(x*) = 0, the uniform average over the selected index of (θ^k - θ*)ᵀP(θ^k - θ*) after one SAG step from an arbitrary state (y^{k-1}, x^{k-1}) equals the stated six-term expansion involving the previous differences, S = A - (α/n)Beᵀ - (α/n)eBᵀ + (α²/n²)eCeᵀ, and the block-diagonal projection of S.",
+     "at": "2026-12-19T05:46:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6803,
+    "at": "2026-12-19T05:46:25Z",
+    "module": "Audit.A6803",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

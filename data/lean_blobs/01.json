@@ -44729,6 +44729,30 @@
   "A6738.claim_8": {
    "original": "Let $W_i$ be independent $\\mathcal{N}(0,\\sigma^2)$ random variables with $\\sigma^2 > 0$. Let all the diagonal elements of $X^T X / n$ be equal to $1$, and $\\mathcal{M}(\\beta^*) \\le s$ where $1 \\le s \\le M$, $n \\ge 1$, $M \\ge 2$. Let Assumption $\\mathrm{RE}(s, 3)$ be satisfied. Consider the Lasso estimator $\\widehat{\\beta}_L$ with $r = A\\sigma\\sqrt{\\frac{\\log M}{n}}$ and $A > 2\\sqrt{2}$. Then, with probability at least $1 - M^{1 - A^2/8}$, we have $|\\widehat{\\beta}_L - \\beta^*|_1 \\le \\frac{16A}{\\kappa^2(s,3)} \\sigma s \\sqrt{\\frac{\\log M}{n}}$, $|X(\\widehat{\\beta}_L - \\beta^*)|_2^2 \\le \\frac{16 A^2}{\\kappa^2(s,3)} \\sigma^2 s \\log M$, and $\\mathcal{M}(\\widehat{\\beta}_L) \\le \\frac{64 \\phi_{\\max}}{\\kappa^2(s,3)} s$. If Assumption $\\mathrm{RE}(s, m, 3)$ is satisfied, then with the same probability, simultaneously for all $1 < p \\le 2$, $|\\widehat{\\beta}_L - \\beta^*|_p^p \\le 16 \\{1 + 3\\sqrt{s/m}\\}^{2(p-1)} s \\left(\\frac{A\\sigma}{\\kappa^2(s,m,3)}\\sqrt{\\frac{\\log M}{n}}\\right)^p$.",
    "plain": "在线性回归模型 $y = X\\beta^* + W$ 中，设 $W_i \\stackrel{\\text{i.i.d.}}{\\sim} \\mathcal{N}(0,\\sigma^2)$、$X^T X/n$ 对角元全为 $1$、$\\mathcal{M}(\\beta^*) \\le s$ 且满足 $\\mathrm{RE}(s,3)$，取 $r = A\\sigma\\sqrt{\\log M/n}$（$A > 2\\sqrt{2}$）。则以至少 $1 - M^{1 - A^2/8}$ 的概率，Lasso 估计量同时满足 $\\ell_1$ 误差界、预测误差平方界与稀疏度上界 $\\mathcal{M}(\\widehat{\\beta}_L) \\le 64\\phi_{\\max} s/\\kappa^2(s,3)$；若进一步满足 $\\mathrm{RE}(s,m,3)$，则对一切 $1 < p \\le 2$ 同时满足 $\\ell_p^p$ 误差界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "ok",
+     "note": "The printed theorem has coefficient 16 in both the ℓ1 bound and the p-dependent factor, 16A² in the prediction bound, and 64φmax in the sparsity estimate. The Lean statement preserves all of these, the hypothesis RE(s,3), the Lasso criterion, and the strict range 1<p≤2 under RE(s,m,3). The normalized columns make the linear-section Dantzig normalization consonant with the general one.",
+     "readback": "For normalized design columns, n≥1, M≥2, 1≤s≤M, σ>0, A>2√2, a Gaussian-noise linear model with sparsity(β*)≤s, and RE(s,3), every Lasso solution with r=Aσ√(log M/n) satisfies, with probability at least 1-M^(1-A²/8), the ℓ1 bound 16Aκ(s,3)^{-2}σs√(log M/n), the prediction bound 16A²κ(s,3)^{-2}σ²s log M, and sparsity(βL)≤64φmaxκ(s,3)^{-2}s; under RE(s,m,3), for every eligible m and all 1<p≤2, the same event also gives the printed ℓp^p bound with factor 16(1+3√(s/m))^{2(p-1)}.",
+     "at": "2026-12-19T05:46:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6738,
+    "at": "2026-12-19T05:46:25Z",
+    "module": "Audit.A6738",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -44807,6 +44831,30 @@
   "A6806.claim_9": {
    "original": "For almost any (that is, except on a set of Lebesgue measure zero) triple $(A,B,C)$, the number of correctable errors (sensor and actuator errors) after $T = n$ steps is maximal and equal to $\\lceil p/2 - 1 \\rceil$.",
    "plain": "对几乎所有（除勒贝格零测集外）三元组 $(A,B,C) \\in \\mathbb{R}^{n\\times n} \\times \\mathbb{R}^{n\\times m} \\times \\mathbb{R}^{p\\times n}$，$T=n$ 步后对传感器与执行器联合攻击的最大可纠正攻击数达到理论上界 $\\lceil p/2 - 1 \\rceil$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6806,
+     "verdict": "ok",
+     "note": "The paper says: “For almost any triple (A,B,C), the number of correctable errors ... after T = n steps is maximal and equal to ceil(p/2−1).” Lean expresses “almost any” as a measure-zero exceptional set, and (p−1)/2 equals ceil(p/2−1) for p ≥ 1. Correctability of (A,B,C) is independent of the feedback law by the preceding result, so quantifying over every Klaw matches the triple-only printed statement.",
+     "readback": "For every n ≥ 1, m, and p ≥ 1, the set of triples (A,B,C) for which it is not true that, for every output-feedback law Klaw, the system is resilient to (p−1)/2 combined attacks after n steps and no larger q is resilient, has Lebesgue measure zero.",
+     "at": "2026-12-19T05:46:24Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6806,
+    "at": "2026-12-19T05:46:24Z",
+    "module": "Audit.A6806",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

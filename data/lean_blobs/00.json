@@ -46020,6 +46020,30 @@
   "A6738.claim_4": {
    "original": "Let $W_i$ be independent $\\mathcal{N}(0,\\sigma^2)$ random variables with $\\sigma^2 > 0$. Fix some $\\varepsilon > 0$ and integers $n \\ge 1$, $M \\ge 2$, $1 \\le s \\le M$. Let Assumption $\\mathrm{RE}(s, (3+4/\\varepsilon)f_{\\max}/f_{\\min})$ be satisfied. Consider the Lasso estimator $\\widehat{f}_L$ with $r = A\\sigma\\sqrt{\\frac{\\log M}{n}}$ for some $A > 2\\sqrt{2}$. Then, with probability at least $1 - M^{1 - A^2/8}$, we have $\\|\\widehat{f}_L - f\\|_n^2 \\le (1+\\varepsilon) \\inf_{\\beta \\in \\mathbb{R}^M : \\mathcal{M}(\\beta) \\le s} \\left\\{ \\|f_\\beta - f\\|_n^2 + \\frac{C(\\varepsilon) f_{\\max}^2 A^2 \\sigma^2}{\\kappa^2} \\frac{\\mathcal{M}(\\beta)\\log M}{n} \\right\\}$, where $\\kappa = \\kappa(s, (3+4/\\varepsilon)f_{\\max}/f_{\\min})$ and $C(\\varepsilon) > 0$ depends only on $\\varepsilon$.",
    "plain": "对任意 $\\varepsilon > 0$ 存在仅依赖 $\\varepsilon$ 的常数 $C(\\varepsilon) > 0$，使得在独立高斯噪声 $W_i \\sim \\mathcal{N}(0,\\sigma^2)$、$n \\ge 1, M \\ge 2, 1 \\le s \\le M$、$\\mathrm{RE}(s, (3+4/\\varepsilon)f_{\\max}/f_{\\min})$ 及 $r = A\\sigma\\sqrt{\\log M / n}$（$A > 2\\sqrt{2}$）下，以至少 $1 - M^{1 - A^2/8}$ 的概率，Lasso 估计量满足稀疏神谕不等式 $\\|\\widehat{f}_L - f\\|_n^2 \\le (1+\\varepsilon)\\inf_{\\mathcal{M}(\\beta)\\le s}\\{ \\|f_\\beta - f\\|_n^2 + \\frac{C(\\varepsilon)f_{\\max}^2 A^2 \\sigma^2}{\\kappa^2}\\frac{\\mathcal{M}(\\beta)\\log M}{n} \\}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "ok",
+     "note": "The printed result requires RE(s,(3+4/ε)fmax/fmin), A>2√2, sparsity at most s in the infimum, and probability at least 1-M^{1-A²/8}. The Lean statement keeps all these hypotheses and also retains the exact coefficient C(ε)fmax²A²σ²/κ² and the restriction to sparsity≤s. The paper's global nonzero-column and n≥1, M≥2 assumptions are also present.",
+     "readback": "For every ε>0 there is a constant C>0 depending only on ε such that, for every probability space, integers n≥1, M≥2 and 1≤s≤M, σ>0, A>2√2, design matrix X with nonzero empirical column norms, Gaussian noise vector W with independent N(0,σ²) entries, true regression vector f, and Lasso solution βL for r=Aσ√(log M/n), if the restricted eigenvalue bound RE(s,(3+4/ε) fmax/fmin) holds, then with probability at least 1-M^(1-A²/8), the empirical squared prediction loss of βL is at most (1+ε) times the infimum over vectors β with sparsity at most s of the empirical approximation error plus C fmax² A² σ²/κ² times (sparsity β log M/n).",
+     "at": "2026-12-19T05:46:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6738,
+    "at": "2026-12-19T05:46:25Z",
+    "module": "Audit.A6738",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

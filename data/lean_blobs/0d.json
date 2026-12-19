@@ -43925,6 +43925,30 @@
   "A6738.claim_5": {
    "original": "Let $W_i$, $s$ and the Lasso estimator $\\widehat{f}_L$ be the same as in Theorem 6.1. Then, for all $n \\ge 1$, $\\varepsilon > 0$, and $\\gamma > 0$, with probability at least $1 - M^{1 - A^2/8}$ we have $\\|\\widehat{f}_L - f\\|_n^2 \\le (1+\\varepsilon) \\inf_{\\beta \\in \\bar{\\Lambda}_{s,\\gamma,\\varepsilon}} \\left\\{ \\|f_\\beta - f\\|_n^2 + \\frac{C(\\varepsilon) f_{\\max}^2 A^2 \\sigma^2}{\\gamma^2} \\frac{\\mathcal{M}(\\beta)\\log M}{n} \\right\\}$, where $\\bar{\\Lambda}_{s,\\gamma,\\varepsilon} = \\{\\beta \\in \\Lambda_{s,\\gamma,(3+4/\\varepsilon)f_{\\max}/f_{\\min}} : \\mathcal{M}(\\beta) \\le s\\}$.",
    "plain": "无需全局限制特征值假设，在定理 6.1 相同的模型与 Lasso 估计量下，对任意 $\\varepsilon > 0, \\gamma > 0$，以至少 $1 - M^{1 - A^2/8}$ 的概率，将下确界限制在局部满足特征值下界 $\\gamma$ 的集合 $\\bar{\\Lambda}_{s,\\gamma,\\varepsilon}$ 上时，稀疏神谕不等式以 $\\gamma$ 替代 $\\kappa$ 依然成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "ok",
+     "note": "The paper states the same infimum over β∈Λbar_{s,γ,ε}, where Λbar is defined via Λ_{s,γ,(3+4/ε)fmax/fmin} and sparsity≤s, and uses the denominator γ². The Lean λ-set definition says exactly that the support itself has cardinality≤s and satisfies the displayed restricted-eigenvalue inequality with lower bound γ. As explained after the corollary, the global RE hypothesis is dropped and replaced by the condition on the candidate support, which the Lean statement does.",
+     "readback": "For every ε>0 there is a constant C>0 depending only on ε such that, for every γ>0 and every admissible design, noise vector, σ>0, A>2√2, sample size n≥1, dictionary size M≥2 and 1≤s≤M, whenever βL is a Lasso solution with r=Aσ√(log M/n), then with probability at least 1-M^(1-A²/8), its empirical prediction loss is at most (1+ε) times the infimum over β whose support J satisfies |J|≤s and has the restricted-eigenvalue ratio at least γ under constant (3+4/ε)fmax/fmin, of approximation error plus C fmax²A²σ²/γ² times (sparsity β log M/n).",
+     "at": "2026-12-19T05:46:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6738,
+    "at": "2026-12-19T05:46:25Z",
+    "module": "Audit.A6738",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
