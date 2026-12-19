@@ -1,21 +1,18 @@
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Group.TypeTags.Finite
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4832s1
 
-noncomputable def mass (G : Type*) [Group G] [Fintype G] : ℝ :=
-  ∑ a : G, (1 : ℝ) / (orderOf a : ℝ)
+noncomputable def orderSum (G : Type) [Group G] [Fintype G] : ℚ :=
+  ∑ x : G, 1 / (orderOf x : ℚ)
 
-/-- Theorem 1.1 applies to all finite groups, including the trivial one. -/
+noncomputable def cyclicSum (n : ℕ) [NeZero n] : ℚ :=
+  orderSum (Multiplicative (ZMod n))
+
 def claim_1 : Prop :=
-  ∀ (G : Type*) [Group G] [Fintype G] (n : ℕ) [NeZero n],
-    Fintype.card G = n →
-    mass G ≥ mass (Multiplicative (ZMod n)) ∧
-    (mass G = mass (Multiplicative (ZMod n)) ↔
-      Nonempty (G ≃* Multiplicative (ZMod n)))
+  ∀ (G : Type) [Group G] [Fintype G] (n : ℕ) [NeZero n], Fintype.card G = n →
+    cyclicSum n ≤ orderSum G ∧
+      (orderSum G = cyclicSum n ↔ Nonempty (G ≃* Multiplicative (ZMod n)))
 
 end Audit.A4832s1
