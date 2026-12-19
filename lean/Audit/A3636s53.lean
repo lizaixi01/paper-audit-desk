@@ -4,33 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3636s53
 
-universe u
-
-def IsSigning {V : Type u} (Adj : V → V → Prop) (σ : V → V → ℤ) : Prop :=
-  (∀ x y : V, Adj x y → σ x y = 1 ∨ σ x y = -1) ∧
-  (∀ x y : V, ¬ Adj x y → σ x y = 0)
-
-def NEPSAdj {ν : ℕ} {V : Fin ν → Type u}
-    (Adj : ∀ i : Fin ν, V i → V i → Prop)
-    (β : Fin ν → ℤ)
-    (u v : ∀ i : Fin ν, V i) : Prop :=
-  (∀ i : Fin ν, β i = 0 → u i = v i) ∧
-  (∀ i : Fin ν, β i = 1 → Adj i (u i) (v i))
-
-open Classical in
-noncomputable def diffVec {ν : ℕ} {V : Fin ν → Type u}
-    (u v : ∀ i : Fin ν, V i) : Fin ν → ℤ :=
-  fun j => if u j = v j then 0 else 1
-
+def diffCoord (u v : ℕ → ℕ) (j : ℕ) : ℕ := if u j = v j then 0 else 1
+def adjNEPS (edge : ℕ → ℕ → ℕ → Prop) (u v β : ℕ → ℕ) : Prop :=
+  ∀ j : ℕ, (β j = 0 → u j = v j) ∧ (β j = 1 → edge j (u j) (v j))
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (ν : ℕ) (V : Fin ν → Type u)
-    (Adj : ∀ i : Fin ν, V i → V i → Prop)
-    (hsymm : ∀ i : Fin ν, ∀ x y : V i, Adj i x y → Adj i y x)
-    (hloop : ∀ i : Fin ν, ∀ x : V i, ¬ Adj i x x)
-    (σ : ∀ i : Fin ν, V i → V i → ℤ)
-    (hσ : ∀ i : Fin ν, IsSigning (Adj i) (σ i))
-    (β : Fin ν → ℤ) (hβ : ∀ i : Fin ν, β i = 0 ∨ β i = 1),
-    ∀ u v : ∀ i : Fin ν, V i,
-      NEPSAdj Adj β u v ↔ diffVec u v = β
+  ∀ ν : ℕ, ∀ edge : ℕ → ℕ → ℕ → Prop, ∀ u v β : ℕ → ℕ,
+    (∀ j : ℕ, j < ν → β j = 0 ∨ β j = 1) →
+    (∀ j : ℕ, j < ν → edge j (u j) (u j) → False) →
+      (adjNEPS edge u v β ↔ ∀ j : ℕ, j < ν → diffCoord u v j = β j) ∧
+      (∃! β' : ℕ → ℕ, (∀ j : ℕ, j < ν → β' j = 0 ∨ β' j = 1) ∧
+        adjNEPS edge u v β')
 
 end Audit.A3636s53

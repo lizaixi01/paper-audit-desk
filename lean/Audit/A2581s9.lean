@@ -4,26 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2581s9
 
-def PythagTriple (a b c : ℕ) : Prop :=
+def IsPythagoreanTriple (a b c : ℕ) : Prop :=
   a ^ 2 + b ^ 2 = c ^ 2
 
-def PositivePart (n : ℕ) (x : ℕ → Bool) : Finset ℕ :=
-  (Finset.Icc 1 n).filter (fun i => x i = true)
+def SatisfiesPythagoreanEncoding (n : ℕ) (x : ℕ → Bool) : Prop :=
+  ∀ a b c : ℕ,
+    1 ≤ a → a ≤ n → 1 ≤ b → b ≤ n → 1 ≤ c → c ≤ n →
+    IsPythagoreanTriple a b c →
+    (x a = true ∨ x b = true ∨ x c = true) ∧
+    (x a = false ∨ x b = false ∨ x c = false)
 
-def SatisfiesFn (n : ℕ) (x : ℕ → Bool) : Prop :=
-  ∀ a b c : ℕ, 1 ≤ a ∧ a ≤ n ∧ 1 ≤ b ∧ b ≤ n ∧ 1 ≤ c ∧ c ≤ n →
-    PythagTriple a b c →
-    (x a || x b || x c) = true ∧ ((!(x a)) || (!(x b)) || (!(x c))) = true
+def ComplementAssignment (x : ℕ → Bool) : ℕ → Bool :=
+  fun i => !(x i)
 
-def Flipped (x : ℕ → Bool) : ℕ → Bool :=
-  fun j => !(x j)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n i : ℕ), 1 ≤ i → i ≤ n →
-    (∀ x : ℕ → Bool, SatisfiesFn n x ↔ SatisfiesFn n (Flipped x)) ∧
-    (∀ x : ℕ → Bool, x i = true ↔ i ∈ PositivePart n x) ∧
-    (∀ x : ℕ → Bool, SatisfiesFn n x →
-      ∃ y : ℕ → Bool, SatisfiesFn n y ∧ y i = true ∧
-        i ∈ PositivePart n y ∧ (y = x ∨ y = Flipped x))
+  ∀ n : ℕ,
+    (∀ x : ℕ → Bool,
+      SatisfiesPythagoreanEncoding n x →
+      SatisfiesPythagoreanEncoding n (ComplementAssignment x)) ∧
+    ∀ i : ℕ, 1 ≤ i → i ≤ n →
+      (((∃ x : ℕ → Bool,
+          SatisfiesPythagoreanEncoding n x ∧ x i = true) ↔
+        (∃ x : ℕ → Bool, SatisfiesPythagoreanEncoding n x)) ∧
+      ∀ x : ℕ → Bool, SatisfiesPythagoreanEncoding n x →
+        x i = true ∨
+          (SatisfiesPythagoreanEncoding n (ComplementAssignment x) ∧
+            (ComplementAssignment x) i = true))
 
 end Audit.A2581s9
