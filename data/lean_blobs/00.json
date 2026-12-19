@@ -46115,7 +46115,17 @@
   },
   "A6791.claim_4": {
    "original": "\\log\\frac{R^{n}}{|r_{1} r_{2} \\cdots r_{n}|} = \\frac{1}{2\\pi}\\int_{0}^{2\\pi} \\log f(a+ Re^{i\\phi})\\, d\\phi - \\log |f(a)|.",
-   "plain": "照印刷版：被积函数是 log f（复对数），不是 log |f|。等式按复数的等号写：左边的 log(R^n/|r1...rn|) 与末项 log|f(a)| 由实数嵌入复数。f 在 |z-a| ≤ R 上解析（R > 0）、f(a) ≠ 0，z_1,...,z_n 是圆盘内全部零点且按重数列出（用除子条件）。这看起来是原文的笔误，Jensen 公式的本意应是 log|f|；按 as_printed 规则这里保留印刷版，不另写本意版。"
+   "plain": "照印刷版：被积函数是 log f（复对数），不是 log |f|。等式按复数的等号写：左边的 log(R^n/|r1...rn|) 与末项 log|f(a)| 由实数嵌入复数。f 在 |z-a| ≤ R 上解析（R > 0）、f(a) ≠ 0，z_1,...,z_n 是圆盘内全部零点且按重数列出（用除子条件）。这看起来是原文的笔误，Jensen 公式的本意应是 log|f|；按 as_printed 规则这里保留印刷版，不另写本意版。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6791,
+     "verdict": "problem",
+     "note": "The paper states: “Let the zeroes of f(z) inside the circle be z_k ... and let |z_k−a| = r_k”, and writes the Jensen integral with “log f(a+Re^{iφ})”. Lean replaces “inside the circle” by the closed ball, so boundary zeros are allowed, and it integrates the principal complex logarithm rather than the real logarithm of |f|; the latter also forces an imaginary-part condition absent from Jensen’s formula. With f constant equal to 1+i and n=0, the Lean hypotheses hold but the displayed complex equality fails. Boundary zeros also expose the Complex.log 0 = 0 junk value.",
+     "readback": "For all complex a and functions f, positive R, natural n and indexed points z_k lying in the closed ball |z−a| ≤ R, if f is analytic near that closed ball, f(a) ≠ 0, z_k are zeros whose multiplicities equal the meromorphic divisor of f on the whole closed ball, then the real number log(R^n/∏|z_k−a|), viewed as a complex number, equals the 2π-average over the boundary circle of the principal complex logarithm Complex.log(f(a+Re^{iφ})) minus the real number log|f(a)|.",
+     "at": "2026-12-19T05:28:33Z"
+    }
+   ]
   },
   "A2892s92.claim_1": {
    "original": "p. 30, the specified 12B case n=24,h=12, k>100; index of Γ₀(nh) in Γ₀(n;h) is printed as 12, and the Theorem 3 bound on Z_{12;12}(3/4) is divided by 12, using equations (4.5) and (4.11)."
