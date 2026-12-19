@@ -913,20 +913,13 @@ def arxiv_meta(pid):
 
 OPENALEX_WORK = ('https://api.openalex.org/works/doi:{doi}?select=doi,title,publication_year,type,primary_topic,'
                  'abstract_inverted_index,primary_location,best_oa_location,locations')
-S2_DOI = 'https://api.semanticscholar.org/graph/v1/paper/DOI:{doi}?fields=externalIds'
+S2_DOI = 'https://api.semanticscholar.org/graph/v1/paper/DOI:{doi}?fields=externalIds,isOpenAccess,openAccessPdf'
 PDF_MAX = 60_000_000
 
 
 def _get_bytes(url, limit=PDF_MAX, timeout=60):
-    """GET 二进制，返回 (状态码, 内容)；网络出错返回 (0, b'')。"""
-    import urllib.error, urllib.request
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
-            return r.status, r.read(limit)
-    except urllib.error.HTTPError as e:
-        return e.code, b''
-    except Exception:  # noqa: BLE001
-        return 0, b''
+    import doi_pdf
+    return doi_pdf.download(url, UA, limit, timeout)
 
 
 def openalex_meta(pid, get=None):
@@ -952,18 +945,29 @@ def openalex_meta(pid, get=None):
     arxiv = next((a for x in locs for a in [paper_id(str(x.get('landing_page_url') or '') + ' ' + str(x.get('pdf_url') or ''))]
                   if a and 'arxiv.org' in str(x.get('landing_page_url') or '') + str(x.get('pdf_url') or '') and not is_doi(a)), None)
     pdfs = list(dict.fromkeys(str(x['pdf_url']) for x in locs if x.get('pdf_url') and x.get('is_oa', True)))
+    s2_unavailable = False
     if not arxiv:   # OpenAlex 常把预印本存成另一条：用 Semantic Scholar 的 externalIds 兜底
         c2, t2 = get(S2_DOI.format(doi=urllib.parse.quote(pid[4:], safe='/')))
+        s2_unavailable = c2 not in (200, 404)
         try:
-            a2 = (json.loads(t2).get('externalIds') or {}).get('ArXiv') if c2 == 200 else None
-        except ValueError:
+            record = json.loads(t2) if c2 == 200 else {}
+            ids = record.get('externalIds') or {}
+            a2 = ids.get('ArXiv')
+            # 只采用同一 DOI 的开放出版版，排除预印本和作者接收稿。
+            oa = record.get('openAccessPdf') or {}
+            url = oa.get('url')
+            if (record.get('isOpenAccess') is True and oa.get('status') in ('GOLD', 'HYBRID', 'BRONZE', 'DIAMOND')
+                    and _doi(ids.get('DOI')) == pid and isinstance(url, str) and url and url not in pdfs):
+                pdfs.insert(1, url)
+        except (ValueError, AttributeError):
+            s2_unavailable = True
             a2 = None
         arxiv = norm_id(a2) if a2 and not _doi(a2) else None
     field = (((w.get('primary_topic') or {}).get('field') or {}).get('display_name')) or ''
     doi = _doi(str(w.get('doi') or ''))   # OpenAlex 的规范 DOI：同一篇的不同写法查重时算同一个
     source = (((w.get('primary_location') or {}).get('source') or {}).get('type')) or ''
     return dict(title=title, year=w.get('publication_year'), field=field, abstract=' '.join(word for _, word in words),
-                arxiv=arxiv, pdfs=pdfs, type=w.get('type') or '', source=source,
+                arxiv=arxiv, pdfs=pdfs, s2_unavailable=s2_unavailable, type=w.get('type') or '', source=source,
                 doi=doi if doi and is_doi(doi) else pid)
 
 
@@ -1140,15 +1144,46 @@ def add():
         return say(add_tag('标题里没有找到 arXiv 编号或 DOI。标题写成 `add 2501.01234` 或 `add 10.3390/photonics13010070` 这样。',
                            'rejected', reason='bad_id'))
     props = load('proposals.json', [])
+    import doi_pdf
+    note = (it['body'] or '').strip()
+    hint = None
+    if note.startswith('PDF: '):
+        first, _, note = note.partition('\n')
+        hint = first[5:].strip()
+        if not is_doi(pid) or not doi_pdf.address(hint):
+            return say(add_tag('请用 DOI 和公开 HTTPS 全文地址，不含登录信息或片段。', 'rejected', reason='bad_pdf'))
+    prior = next((p for p in props if p['id'] == pid and p['status'] in DOI_WAIT), None) if hint else None
+    if prior and prior['user'].lower() != it['user'].lower():
+        return say(add_tag('请由原推荐人补地址。', 'rejected', paper=pid, reason='not_owner'))
     today = now()[:10]
-    if sum(p.get('user', '').lower() == it['user'].lower() and p.get('at', '')[:10] == today for p in props) >= MAX_ADDS_PER_DAY:
+    if not prior and sum(p.get('user', '').lower() == it['user'].lower() and p.get('at', '')[:10] == today for p in props) >= MAX_ADDS_PER_DAY:
         return say(add_tag(f'你今天（UTC）已经推荐了 {MAX_ADDS_PER_DAY} 篇，明天再推荐。', 'rejected', paper=pid, reason='limit'))
 
-    row = prepare_proposal(pid, props)
+    row = prepare_proposal(pid, [p for p in props if p is not prior], hint=hint)
     if row['status'] in ('fault', 'rejected'):
         why = row.pop('why')
         return say(add_tag(why, **row))
-    row.update(note=re.sub(r'\s+', ' ', it['body'] or '').strip()[:500],
+    if prior:
+        update_doi(prior, row)
+        prior['last_checked'] = now()
+        save('proposals.json', props)
+        original = prior['issue']
+        if not is_doi(row['id']):
+            result = 'arxiv'
+            msg = f"已改用 arXiv {row['id']}，未采用补交链接，等待初筛。"
+        elif row.get('pdf'):
+            result = 'preferred' if row['pdf'] == hint else 'alternate'
+            msg = '已取得全文，等待初筛。' if result == 'preferred' else '已从其他公开地址取得全文，等待初筛。'
+        else:
+            result = 'waiting'
+            msg = '尚未取得全文，将自动重试。'
+        msg = f'已在原推荐 #{original} 更新。' + msg
+        return say(add_tag(msg, 'ok', paper=row['id'], screen=row['status'], original_issue=original,
+                           pdf_result=result, pdf_used=result == 'preferred', message=msg,
+                           next=f'python3 desk.py status {original} --json'), quiet=True)
+    if hint and not is_doi(row['id']):
+        row['requested_doi'] = pid
+    row.update(note=re.sub(r'\s+', ' ', note).strip()[:500],
                user=it['user'], issue=int(it['number']), at=now())
     props.append(row)
     save('proposals.json', props)
@@ -1157,13 +1192,30 @@ def add():
         return say(add_tag(message, 'ok', paper=row['id'], screen=row['status'], message=message,
                            next=f'python3 desk.py status {row["issue"]} --json'), quiet=True)
     moved = f'这篇论文在 arXiv 上有版本，按 arXiv 编号 `{row["id"]}` 登记。\n\n' if is_doi(pid) and not is_doi(row['id']) else ''
+    details = {}
+    if moved and hint:
+        moved = f"已改用 arXiv {row['id']}，未采用补交链接。\n\n"
+        details = dict(pdf_result='arxiv', pdf_used=False, message=moved.strip())
     say(add_tag(f'{moved}已收到推荐：{row["title"]}\n\n'
                 '审计台 AI 会读摘要，判断它的主要结论能不能忠实地写成 Lean 命题，通常一小时内在这里回复。'
                 '能写才放进待领池。',
-                'ok', paper=row['id'], screen='pending', next=f'python3 desk.py status {it["number"]} --wait --json'), quiet=True)
+                'ok', paper=row['id'], screen='pending', next=f'python3 desk.py status {it["number"]} --wait --json',
+                **details), quiet=True)
 
 
-def prepare_proposal(pid, props, retry=False):
+def update_doi(p, row):
+    """补交与定时重试共用，保留原来的署名、说明和回执。"""
+    original_doi = p['id']
+    p.pop('preferred_pdf', None)
+    p.update(row)
+    if not is_doi(p['id']):
+        # 旧记录可能没有 requested_doi，保留原编号以便 status 跟踪。
+        p.setdefault('requested_doi', original_doi)
+        for key in ('doi', 'version', 'pdf', 'pdf_sha256'):
+            p.pop(key, None)
+
+
+def prepare_proposal(pid, props, retry=False, hint=None, preferred=None, deadline=None):
     """初次推荐和补取全文走相同的来源、查重、arXiv 和 DeepMind 检查。只返回结果，不写入或回复。"""
     import screen
 
@@ -1193,7 +1245,15 @@ def prepare_proposal(pid, props, retry=False):
     extra, state = {}, 'pending'
     if is_doi(pid):
         try:
-            meta = openalex_meta(pid, get=lambda url: _get(url, timeout=6)) if retry else doi_meta(pid)
+            def timeout(seconds):
+                if deadline is None:
+                    return seconds
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError('DOI retry budget')
+                return min(seconds, left)
+
+            meta = openalex_meta(pid, get=lambda url: _get(url, timeout=timeout(6))) if retry else doi_meta(pid)
         except RuntimeError as e:
             return reject(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。', 'fault', paper=pid)
         if not meta and retry:
@@ -1213,7 +1273,20 @@ def prepare_proposal(pid, props, retry=False):
                           '论文有 arXiv 版本的请用 arXiv 编号推荐。', 'rejected', paper=pid, reason='not_published')
         else:
             extra = dict(doi=pid[4:], version=PUBLISHED)
-            pdf = open_pdf(meta['pdfs'], get=lambda url: _get_bytes(url, timeout=8)) if retry else open_pdf(meta['pdfs'])
+            import doi_pdf
+            # 只访问目录给出的地址。用户输入只改变顺序，定时重试时重新核对。
+            urls = [u for u in meta['pdfs'] if doi_pdf.address(u)]
+            if hint and hint not in urls and meta.get('s2_unavailable'):
+                return reject('全文目录暂时不可用，请稍后重试补交。', 'fault', paper=pid)
+            if hint and hint not in urls:
+                return reject('该地址未匹配此 DOI 的 OpenAlex 或 Semantic Scholar 公开全文。请核对链接或去掉 --pdf。',
+                              'rejected', paper=pid, reason='unverified_pdf')
+            first = hint or preferred
+            if first in urls:
+                urls.insert(0, urls.pop(urls.index(first)))
+            pdf = open_pdf(urls, get=lambda url: _get_bytes(url, timeout=timeout(30))) if retry else open_pdf(urls)
+            if not pdf and first and (first in urls or meta.get('s2_unavailable')):
+                extra['preferred_pdf'] = first
             if pdf:
                 extra.update(pdf=pdf[0], pdf_sha256=pdf[1])
             else:
@@ -1244,15 +1317,21 @@ def prepare_proposal(pid, props, retry=False):
                 abstract=(meta.get('abstract') or '')[:3000], **extra)
 
 
-def retry_dois(limit=3):
+def retry_dois(limit=3, budget=120):
     """每轮从最久没试的记录开始。保留原作者、时间和 issue，不重复消耗推荐额度。"""
     props = load('proposals.json', [])
     waiting = sorted((p for p in props if p.get('status') in DOI_WAIT),
                      key=lambda p: p.get('last_checked', p['at']))
+    deadline = time.monotonic() + budget
     for p in waiting[:limit]:
+        if time.monotonic() >= deadline:
+            break
         p['last_checked'] = now()
         try:
-            row = prepare_proposal(p['id'], [x for x in props if x is not p], retry=True)
+            row = prepare_proposal(p['id'], [x for x in props if x is not p], retry=True,
+                                   preferred=p.get('preferred_pdf'), deadline=deadline)
+        except TimeoutError:
+            break
         except Exception as exc:  # 一条异常的外部元数据不能中断定时清理
             print('补取 DOI 失败', p['id'], type(exc).__name__)
             continue
@@ -1261,10 +1340,7 @@ def retry_dois(limit=3):
         if row['status'] == 'rejected':
             p.update(status='rejected', reason=row['reason'], why=row['why'], decided_at=now())
             continue
-        p.update(row)
-        if not is_doi(p['id']):
-            p.pop('doi', None)
-            p.pop('version', None)
+        update_doi(p, row)
     if waiting:
         save('proposals.json', props)
 

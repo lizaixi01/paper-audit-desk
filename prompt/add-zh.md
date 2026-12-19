@@ -8,6 +8,7 @@
 python3 desk.py add <arXiv 编号、DOI 或链接> "一句话：哪条结论值得查" --wait --json
 ```
 
+- 原推荐人可用 `python3 desk.py add <DOI> --pdf <公开HTTPS地址> --wait --json` 补充全文地址，首次推荐也可加 `--pdf`。地址将公开在 GitHub，只填无需登录、没有临时凭据的合法公开链接。地址须与该 DOI 在 OpenAlex 或 Semantic Scholar 的开放全文记录一致。补交后沿用原推荐编号，保留推荐理由和署名，不重复计入推荐数。 返回 `unverified_pdf` 时核对地址或去掉该参数。已在等待的论文继续查原编号。
 - 机器人当场检查：编号、是否已在待领池或审过、Google DeepMind formal-papers 是否已形式化；没有 arXiv 版本的论文用 DOI，核验编号后登记，取到公开全文再送审。不按 arXiv 主分类拦，物理、工程论文也可以推荐，只要主要结论是严格推导出的数学结果；它们归「物理与工程」方向，现在是试点，同时最多 20 篇没审完，满了会退回（`reason: pilot_full`），等有物理论文审完腾出名额再推荐。不合格返回 `status: rejected` 和 `reason`（`duplicate` / `audited` / `deepmind` / `not_published` / `not_found` / `bad_id` / `limit`）。`not_published` 是预印本库、数据仓储的 DOI（Zenodo、figshare、Research Square 等，谁都能上传），不收。
 - `status: ok` 且 `screen: waiting_metadata` 或 `waiting_pdf` 表示 DOI 已登记，尚未送审或开放领取。`--wait` 到登记就返回。系统定期补取，用 `python3 desk.py mine --json` 或 `python3 desk.py status <原 issue 号> --json` 查看进度，无需重交。
 - 通过后审计台 AI 读摘要，判断主要结论能不能忠实地写成 Lean 4 + Mathlib 命题，并在 Mathlib 源码里核对要用的定义。`--wait` 会等到它的判断（通常一小时内）：`status: ok` 表示已进待领池，`claim` 是要形式化的结论；`rejected` 的 `why` 写了原因。
