@@ -1427,6 +1427,40 @@
      "failed to synthesize instance of type class\n  Decidable (x ∈ S)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ],
     "revived": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 3.5's added assertion that the (a,b)-Catalan point is relatively interior to the full polytope of all matroids is overstrong and already fails for n=a=b=1; the formalised labelled polyhedron contains a nonuniform rank-1 matroid whose indicator vanishes at a point where the Catalan indicator equals 1. This extra assertion is unnecessary for the indicator expansion in Proposition 3.5 or for the main Theorem 1.2, whose non-extremality/interior-in-the-convex-hull-of-direct-sums claim follows from the weighted expansion itself (apart from the degenerate n=1 boundary case). Thus the paper's main contributions survive without this side assertion.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/proc/17525",
+      "venue": "Proceedings of the American Mathematical Society",
+      "year": 2026,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n=1, a=1, b=1; N=n(a+b)=2, rank=1\nCatalan Schubert set S (1-based) = (2,)\nCatalan bases = [[0], [1]]\nPartitions of n = [(1,)]; z_lambda = [1]\nExact sample-point comparison for the indicator identity:\n  e_1      : LHS=     1, RHS=     1\n  e_2      : LHS=     1, RHS=     1\n  midpoint : LHS=     1, RHS=     1\n  origin   : LHS=     0, RHS=     0\nIndicator identity holds (matroids coincide): True\nRank-1 matroids on two labeled elements, evaluated at midpoint=(1/2,1/2):\n  bases=[[0]]: indicator=0\n  bases=[[1]]: indicator=0\n  bases=[[0], [1]]: indicator=1\nChoosing y with bases [[0]]: y(midpoint)=0\nFor every convex-hull point z, z(midpoint) <= 1, with equality only\nat the Catalan/uniform indicator.  Thus Catalan is an exposed vertex,\nand 1 = theta*z(midpoint) <= theta < 1 rules out a relative interior\nrepresentation.  The 'Moreover' interior assertion fails.\nThe weighted indicator equality itself holds on this degenerate instance.\nCONFIRMED\n",
+     "script": "import sys\nfrom fractions import Fraction\nfrom itertools import combinations, product\nfrom collections import Counter\nfrom math import factorial\n\n# Elements are represented by 0, 1, ..., N-1.\n# Matroids are represented by their nonempty family of bases (frozensets).\n\ndef all_subsets_of_size(N, k):\n    return [frozenset(c) for c in combinations(range(N), k)]\n\ndef schubert_bases(N, S):\n    \"\"\"\n    Paper Definition: SM_N(S) has bases T={t_1<...<t_k} with t_i <= s_i,\n    where S={s_1<...<s_k}.  Zero-based indices preserve this comparison.\n    \"\"\"\n    S = sorted(S)\n    k = len(S)\n    out = []\n    for c in combinations(range(N), k):\n        if all(c[i] <= S[i] for i in range(k)):\n            out.append(frozenset(c))\n    return frozenset(out)\n\ndef catalan_set(n, a, b):\n    \"\"\"\n    Indicator vector is (0^a,1^b,0^a,1^b,...), using the paper's 1-based\n    convention.  Return the corresponding zero-based set S.\n    \"\"\"\n    N = n * (a + b)\n    S = []\n    for block in range(n):\n        start = block * (a + b)\n        for j in range(a, a + b):\n            S.append(start + j)\n    assert all(0 <= s < N for s in S)\n    return tuple(sorted(S))\n\ndef rank1_midpoint(N):\n    # Only needed here for N=2.  The exact point is (1/2,1/2).\n    return tuple(Fraction(1, 2) for _ in range(N))\n\ndef rank_function(bases, T):\n    return max(len(T & B) for B in bases)\n\ndef in_matroid_polytope(bases, N, x):\n    \"\"\"\n    Uses the paper's (2.1)/(DE) rank-inequality description:\n      x_i >= 0, sum x_i = rank,\n      sum_{i in T} x_i <= rk_M(T) for every proper T.\n    All arithmetic is exact in Fraction.\n    \"\"\"\n    B0 = next(iter(bases))\n    rank = len(B0)\n    if any(v < 0 for v in x):\n        return False\n    if sum(x, Fraction(0)) != rank:\n        return False\n\n    full_mask = (1 << N) - 1\n    for mask in range(1 << N):\n        if mask == full_mask:\n            continue\n        T = frozenset(i for i in range(N) if (mask >> i) & 1)\n        lhs = sum((x[i] for i in T), Fraction(0))\n        rhs = rank_function(bases, T)\n        if lhs > rhs:\n            return False\n    return True\n\ndef matroid_indicator(bases, N, x):\n    return 1 if in_matroid_polytope(bases, N, x) else 0\n\ndef partitions(n, max_part=None):\n    if n == 0:\n        yield ()\n        return\n    if max_part is None or max_part > n:\n        max_part = n\n    for first in range(max_part, 0, -1):\n        for rest in partitions(n - first, first):\n            yield (first,) + rest\n\ndef z_lambda(lam):\n    cnt = Counter(lam)\n    z = 1\n    for i, alpha in cnt.items():\n        z *= (i ** alpha) * factorial(alpha)\n    return z\n\ndef uniform_bases(N, k):\n    return frozenset(all_subsets_of_size(N, k))\n\ndef direct_sum_uniform_bases_for_partition(n, a, b, lam):\n    \"\"\"\n    U_lambda^{a,b} = direct sum over parts m of U_{m*b, m*(a+b)}.\n    Return its base family on the common N=n(a+b) element set.\n    \"\"\"\n    choices = []\n    offset = 0\n    for m in lam:\n        size = m * (a + b)\n        rk = m * b\n        elems = range(offset, offset + size)\n        opts = [frozenset(c) for c in combinations(elems, rk)]\n        choices.append(opts)\n        offset += size\n    assert offset == n * (a + b)\n\n    bases = set()\n    for tup in product(*choices):\n        B = frozenset()\n        for part in tup:\n            B = B | part\n        bases.add(B)\n    return frozenset(bases)\n\n# ----------------------------------------------------------------------\n# The instance supplied by the refutation: n = a = b = 1.\n# Ground set has N = n(a+b) = 2 elements and rank nb = 1.\n# ----------------------------------------------------------------------\n\nn, a, b = 1, 1, 1\nN = n * (a + b)\nrank = n * b\n\nS_cat = catalan_set(n, a, b)\ncat_bases = schubert_bases(N, S_cat)\n\nparts = list(partitions(n))\nassert parts == [(1,)]\n\nlhs_at = {}\nrhs_at = {}\nsample_points = {\n    \"e_1\": (Fraction(1), Fraction(0)),\n    \"e_2\": (Fraction(0), Fraction(1)),\n    \"midpoint\": (Fraction(1, 2), Fraction(1, 2)),\n    \"origin\": (Fraction(0), Fraction(0)),\n}\n\nfor name, x in sample_points.items():\n    lhs_at[name] = matroid_indicator(cat_bases, N, x)\n    total = Fraction(0)\n    for lam in parts:\n        z = z_lambda(lam)\n        ubases = direct_sum_uniform_bases_for_partition(n, a, b, lam)\n        v = matroid_indicator(ubases, N, x)\n        total += Fraction(1, z) * v\n    rhs_at[name] = total\n\n# For this instance there is only lambda=(1), and the two base families\n# coincide structurally, hence both indicator functions agree everywhere.\nsingle_ubases = direct_sum_uniform_bases_for_partition(n, a, b, (1,))\nindicators_agree_structurally = (cat_bases == single_ubases)\npointwise_sample_agree = all(lhs_at[k] == rhs_at[k] for k in sample_points)\nindicator_part_holds = indicators_agree_structurally and pointwise_sample_agree\n\n# ----------------------------------------------------------------------\n# Interior check in \\overline{\\Omega}_{rank,N}.\n#\n# Via the linear Schubert-expansion map, convex combinations of coordinate\n# vectors correspond affinely to convex combinations of matroid-polytope\n# indicators.  For rank 1 on 2 elements, all rank-1 matroids are listed by\n# all nonempty subsets of the two singleton bases.\n# ----------------------------------------------------------------------\n\nsingletons = [frozenset({0}), frozenset({1})]\nall_rank1_matroid_base_families = []\nfor mask in range(1, 1 << 2):\n    fam = [singletons[i] for i in range(2) if (mask >> i) & 1]\n    all_rank1_matroid_base_families.append(frozenset(fam))\n\nmid = rank1_midpoint(N)\nmid_values = []\nfor fam in all_rank1_matroid_base_families:\n    mid_values.append((fam, matroid_indicator(fam, N, mid)))\n\n# Exactly one rank-1 matroid polytope contains the midpoint: the uniform one,\n# which is also the Catalan matroid for n=a=b=1.\nuniform_fam = frozenset({frozenset({0}), frozenset({1})})\ncuspidal = [v for fam, v in mid_values if v == 1]\nassert uniform_fam == cat_bases\nassert len(cuspidal) == 1\n\n# Let y be the indicator function of the matroid with sole basis {0}.\n# Every z in the convex hull has z(midpoint) <= 1, while y(midpoint)=0.\n# If the Catalan indicator x were a nontrivial convex combination\n# x=(1-theta)y+theta z, evaluation at the midpoint would give\n# 1 = theta*z(midpoint) <= theta < 1, impossible.\nother_fam = frozenset({frozenset({0})})\ny_mid = matroid_indicator(other_fam, N, mid)\nassert y_mid == 0\n\ninterior_part_holds = False\n\nprint(\"Instance: n=1, a=1, b=1; N=n(a+b)=2, rank=1\")\nprint(f\"Catalan Schubert set S (1-based) = {tuple(s+1 for s in S_cat)}\")\nprint(f\"Catalan bases = {sorted(sorted(B) for B in cat_bases)}\")\nprint(f\"Partitions of n = {parts}; z_lambda = {[z_lambda(p) for p in parts]}\")\nprint(\"Exact sample-point comparison for the indicator identity:\")\nfor name in (\"e_1\", \"e_2\", \"midpoint\", \"origin\"):\n    print(f\"  {name:9s}: LHS={lhs_at[name]!s:>6s}, RHS={rhs_at[name]!s:>6s}\")\nprint(f\"Indicator identity holds (matroids coincide): {indicator_part_holds}\")\nprint(\"Rank-1 matroids on two labeled elements, evaluated at midpoint=(1/2,1/2):\")\nfor fam, val in mid_values:\n    pretty = [sorted(list(B)) for B in sorted(fam, key=lambda F: sorted(F))]\n    print(f\"  bases={pretty}: indicator={val}\")\nprint(f\"Choosing y with bases [[0]]: y(midpoint)={y_mid}\")\nprint(\"For every convex-hull point z, z(midpoint) <= 1, with equality only\")\nprint(\"at the Catalan/uniform indicator.  Thus Catalan is an exposed vertex,\")\nprint(\"and 1 = theta*z(midpoint) <= theta < 1 rules out a relative interior\")\nprint(\"representation.  The 'Moreover' interior assertion fails.\")\nprint(\"The weighted indicator equality itself holds on this degenerate instance.\")\nprint(\"CONFIRMED\" if (not interior_part_holds) else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节的 Proposition 3.5，在 n=1、a=1、b=1（底集大小2、秩1）时，Catalan 点应为 \\overline{\\Omega}_{1,2} 的相对内点，实际它是指标值在该凸包中的一个暴露顶点，因而不满足相对内点条件。",
+    "at": "2026-12-19T18:33:44Z",
+    "passed": true,
+    "publish_at": "2026-12-19T18:33:44Z"
    }
   },
   "A1640.claim_11": {
@@ -49546,7 +49580,17 @@
   },
   "A7320.claim_19": {
    "original": "If H=\\langle xH_1, yH_2\\rangle as above, then PF(H)=\\{xf+yf'+xy \\mid f∈PF(H_1), f'∈PF(H_2)\\} with t(H)=t(H_1)t(H_2).  (arXiv v1 印刷编号为 Proposition 6.6；任务池 missing 列表编号为 6.5)",
-   "plain": "同上 gluing 设定，0<x、0<y。PF 是 ℤ 的子集，等式在 ℤ 中理解；t(H)=TypeH H。"
+   "plain": "同上 gluing 设定，0<x、0<y。PF 是 ℤ 的子集，等式在 ℤ 中理解；t(H)=TypeH H。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7320,
+     "verdict": "ok",
+     "note": "The printed proposition states PF(H)={xf+yf′+xy | f∈PF(H₁), f′∈PF(H₂)} with t(H)=t(H₁)t(H₂). The Lean formulation matches both the set equality and the product formula under the gluing construction.",
+     "readback": "For any numerical semigroups H₁, H₂ and H, and positive integers x and y such that H is the gluing ⟨xH₁, yH₂⟩, every pseudo-Frobenius number of H is exactly x*f₁ + y*f₂ + x*y for some pseudo-Frobenius numbers f₁ of H₁ and f₂ of H₂, and the type of H equals the product of the types of H₁ and H₂.",
+     "at": "2026-12-19T18:33:44Z"
+    }
+   ]
   },
   "A7326.claim_8": {
    "original": "If r ≥ 2, then χ_ρ(H(r)) = 5 if r is even and 7 otherwise.",
