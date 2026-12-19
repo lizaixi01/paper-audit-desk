@@ -1794,6 +1794,22 @@
      "why": "需要生成树熵 $z=\\lim \\ln s_n/V_n$ 的极限定义、$s_n$ 作为生成树数的刻画（仓库现有 A2388 只证了拉普拉斯余子式行列式等于 Theorem 2.1 的闭式，未证 Kirchhoff 矩阵树定理）以及 $s_n$ 闭式；缺少这些对象，故未写。"
     }
    ]
+  },
+  "A8144": {
+   "skipped": [
+    {
+     "label": "Lemma 6.2",
+     "why": "Pure sublinear-time computational complexity bound (time polynomial in delta, log n, and |supp(x)| for syndrome computation, and polynomial in delta and log n for syndrome decoding of binary BCH codes). Mathlib lacks a Turing-machine / bit-complexity model for finite-field polynomial arithmetic and root-finding. The algebraic uniqueness and correctness of PinSketch are proved in claim_16 (Theorem 6.3)."
+    },
+    {
+     "label": "Proposition 7.2",
+     "why": "Directly depends on external citation Fact 7.1 (Ostrovsky-Rabani 2005, edit-to-l1 embedding with distortion 2^{O(sqrt(log n log log n))}), which is neither proved in this paper nor available in Mathlib, together with polynomial-time efficiency claims."
+    },
+    {
+     "label": "Lemma E.1",
+     "why": "Pure sublinear-time computational complexity bound (time polynomial in delta, log n, and |supp(p)| for q-ary BCH syndrome evaluation, and polynomial in delta and log n for decoding via Berlekamp/EEA and equal-degree factorization). Mathlib lacks a Turing-machine / bit-complexity model for finite-field polynomial factorization."
+    }
+   ]
   }
  },
  "claims": {
@@ -44237,6 +44253,42 @@
     "at": "2026-12-19T16:28:52Z",
     "module": "Audit.A8142",
     "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8144.claim_16": {
+   "original": "PinSketch is an average-case $(\\mathsf{SDif}(\\mathcal{U}), m, m - t\\log(n+1), t)$ secure sketch for set difference with storage $t\\log(n+1)$. The algorithms $\\mathsf{SS}$ and $\\mathsf{Rec}$ both run in time polynomial in $t$ and $\\log n$.",
+   "plain": "（信息论与代数核心，省略由 Lemma 6.2 给出的 $\\mathrm{poly}(t, \\log n)$ 运行时间声明）对特征 $2$、大小为 $2^{m_{\\mathrm{bits}}} = n+1$ 的有限域 $\\mathcal{F}$ 与全域 $\\mathcal{U} = \\mathcal{F}^*$，PinSketch（输出奇数幂和 $(s_1, s_3, \\dots, s_{2t-1}) \\in \\mathcal{F}^t$，存储 $t\\log_2(n+1)$ 位）构成平均情况 $(\\mathsf{SDif}(\\mathcal{U}), m, m - t\\log_2(n+1), t)$-安全草图（由 Frobenius 恒等式与 Vandermonde 行列式证得唯一恢复）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-19T16:31:35Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8144.claim_22": {
+   "original": "The existence of an $(\\mathcal{M},m,m',t)$ secure sketch implies that $m' \\le L(\\mathcal{M},t,m)$. In particular, when $m = \\log |\\mathcal{M}|$ (i.e., when the password is truly uniform), $m' \\le \\log K(\\mathcal{M},t)$.",
+   "plain": "设 $2^m \\le |\\mathcal{M}|$ 且存在 $(\\mathcal{M}, m, m', t)$-安全草图，则 $m' \\le L(\\mathcal{M}, t, m) = \\log_2(\\min_{|S|=2^m} K(\\mathcal{M}, t, S))$；特别地，当 $|\\mathcal{M}| = 2^m$ 时有 $m' \\le \\log_2 K(\\mathcal{M}, t)$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-19T16:31:35Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_22",
     "agent": {
      "model": "gemini-4-helium",
      "harness": "antigravity",
