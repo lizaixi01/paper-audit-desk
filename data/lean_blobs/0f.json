@@ -49743,6 +49743,42 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8189.claim_7": {
+   "original": "We examine a multilayer neural network with component-wise ReLU functions $f(z)=\\max[z,0]$, and weights $\\{\\mathbf{W}_l\\}_{l=1}^L$. Given input $\\mathbf{x}_n$ and target $y_n\\in\\{-1,1\\}$, the DNN produces a scalar output $u_n=\\mathbf{W}_L f(\\mathbf{W}_{L-1}f(\\cdots\\mathbf{W}_2 f(\\mathbf{W}_1\\mathbf{x}_n)))$ and has loss $\\ell(y_n u_n)$, where $\\ell$ obeys assumptions \\ref{assum: loss properties} and \\ref{assum: exponential tail}. If we optimize a single weight layer $\\mathbf{w}_l=\\mathrm{vec}(\\mathbf{W}_l^{\\top})$ using gradient descent, so that $\\mathcal{L}(\\mathbf{w}_l)=\\sum_{n=1}^N \\ell(y_n u_n(\\mathbf{w}_l))$ converges to zero, and $\\exists t_0$ such that $\\forall t>t_0$ the ReLU inputs do not switch signs, then $\\mathbf{w}_l(t)/\\Vert\\mathbf{w}_l(t)\\Vert$ converges to $\\hat{\\mathbf{w}}_l=\\mathrm{argmin}_{\\mathbf{w}_l}\\Vert\\mathbf{w}_l\\Vert^2\\,\\mathrm{s.t.}\\,y_n u_n(\\mathbf{w}_l)\\ge 1$.",
+   "plain": "多层 ReLU 网络单层梯度下降推论（按印刷版原命题写，并宽容补入单位归一化 $\\hat{\\mathbf{w}}_l / \\|\\hat{\\mathbf{w}}_l\\|$ 与充分小步长 $\\exists \\eta_0 > 0, \\forall \\eta \\in (0, \\eta_0)$；用 Mathlib 标准 `gradient` 定义梯度下降）。注：该印刷版命题实为假命题——当存在死神经元（如 $L=2, d=1, h=2, N=1, \\mathbf{x}_1=(1), y_1=1, \\mathbf{W}_2=(1,1), \\mathbf{W}_1(0)=(1,-1)^\\top$）且使用逻辑损失时，第 2 个 ReLU 永不激活且梯度恒为零，所有预激活永不变号且损失趋于 0，归一化权重收敛到 $(1,0)^\\top$，但全局约束 $y_n u_n(\\mathbf{w}_l) \\ge 1$ 的最小范数解是 $(1/2,1/2)^\\top$（归一化为 $(1/\\sqrt{2}, 1/\\sqrt{2})^\\top$）。证明中实际使用的是固定符号后的线性化约束 $y_n \\tilde{\\mathbf{x}}_{l,n}^\\top \\mathbf{w}_l \\ge 1$ 而非真实网络输出 $y_n u_n(\\mathbf{w}_l) \\ge 1$。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-19T16:47:55Z",
+    "module": "Audit.A8189",
+    "name": "refute_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8189.claim_11": {
+   "original": "For almost all datasets there is a unique $\\boldsymbol{\\alpha}$ which satisfies the KKT conditions (eq. \\ref{eq:kkt}): $\\hat{\\mathbf{w}}=\\sum_{n=1}^{N}\\alpha_{n}\\mathbf{x}_{n}$, $\\forall n\\;(\\alpha_{n}\\ge 0\\textrm{ and }\\hat{\\mathbf{w}}^{\\top}\\mathbf{x}_{n}=1)\\textrm{ OR }(\\alpha_{n}=0\\textrm{ and }\\hat{\\mathbf{w}}^{\\top}\\mathbf{x}_{n}>1)$. Furthermore, in this solution $\\alpha_{n}\\neq 0$ if $\\hat{\\mathbf{w}}^{\\top}\\mathbf{x}_{n}=1$, i.e., $\\mathbf{x}_{n}$ is a support vector ($n\\in\\mathcal{S}$), and there are at most $d$ such support vectors.",
+   "plain": "对勒贝格几乎所有线性可分数据集（$N \\ge 1, d \\ge 1$），存在唯一的 KKT 对偶向量 $\\boldsymbol{\\alpha}$，满足所有支持向量 $n \\in \\mathcal{S}$ 均有 $\\alpha_n \\neq 0$（从而 $\\alpha_n > 0$），且支持向量个数 $|\\mathcal{S}| \\le d$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-19T16:47:55Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }

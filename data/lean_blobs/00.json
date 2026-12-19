@@ -47886,6 +47886,24 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8189.claim_6": {
+   "original": "For all multiclass datasets which are linearly separable (i.e. the constraints in eq.~\\ref{eq: K-class SVM} below are feasible) and for which the equation $\\forall k \\in [K], \\forall n \\in \\mathcal{S}_k:\\,\\eta\\exp(-\\mathbf{x}_{n}^{\\top}(\\tilde{\\mathbf{w}}_{y_n}-\\tilde{\\mathbf{w}}_{k}))=\\alpha_{n, k}$ has a solution $\\{\\tilde{\\mathbf{w}}_k\\}_{k=1}^K$, the following holds: for any starting point $\\mathbf{w}(0)$ and any small enough stepsize, the iterates of gradient descent on eq. \\ref{eq: multi loss} will behave as: $\\mathbf{w}_k(t) = \\hat{\\mathbf{w}}_k \\log(t)+\\boldsymbol{\\rho}_k(t)$, where the residual $\\boldsymbol{\\rho}_k(t)$ is bounded.",
+   "plain": "多分类 softmax 交叉熵主定理（2024 年修订版已补入方程 (13) 有解假设，且隐含 $N \\ge 1, K \\ge 2, d \\ge 1$）：在多分类线性可分且存在 $K$-类 SVM 最优解 $\\hat{\\mathbf{w}}$ 及在各支持向量集 $\\mathcal{S}_k = \\{n : (\\hat{\\mathbf{w}}_{y_n} - \\hat{\\mathbf{w}}_k)^\\top \\mathbf{x}_n = 1\\}$ 上严格为正的 KKT 对偶变量 $\\alpha_{n,k}$ 的前提下，存在 $\\eta_0 > 0$，对任意 $0 < \\eta < \\eta_0$，只要存在 $\\tilde{\\mathbf{w}}$ 满足 $\\forall k, \\forall n \\in \\mathcal{S}_k, \\eta \\exp(-\\mathbf{x}_n^\\top (\\tilde{\\mathbf{w}}_{y_n} - \\tilde{\\mathbf{w}}_k)) = \\alpha_{n,k}$，则从任意初值 $\\mathbf{w}(0)$ 出发的梯度下降迭代满足 $\\|\\mathbf{w}_k(t) - \\hat{\\mathbf{w}}_k \\log t\\| \\le C$（对所有 $t \\ge 1$ 与所有类 $k$）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-19T16:47:55Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }

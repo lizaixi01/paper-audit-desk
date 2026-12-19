@@ -48858,6 +48858,42 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8189.claim_2": {
+   "original": "For any dataset which is linearly separable (Assumption \\ref{assum: Linear sepereability}), any $\\beta$-smooth decreasing loss function (Assumption \\ref{assum: loss properties}) with an exponential tail (Assumption \\ref{assum: exponential tail}), any stepsize $\\eta<2\\beta^{-1}\\sigma_{\\max}^{-2}(\\mathbf{X})$ and any starting point $\\mathbf{w}(0)$, the gradient descent iterates (as in eq.~\\ref{eq: gradient descent linear}) will behave as: $\\mathbf{w}(t)=\\hat{\\mathbf{w}}\\log t+\\boldsymbol{\\rho}(t)$, where $\\hat{\\mathbf{w}}$ is the $L_{2}$ max margin vector $\\hat{\\mathbf{w}}=\\mathrm{argmin}_{\\mathbf{w}\\in\\mathbb{R}^{d}}\\Vert\\mathbf{w}\\Vert^{2}\\,\\mathrm{s.t.}\\,\\mathbf{w}^{\\top}\\mathbf{x}_{n}\\geq1$, and the residual grows at most as $\\Vert\\boldsymbol{\\rho}(t)\\Vert=O(\\log\\log(t))$, and so $\\lim_{t\\rightarrow\\infty}\\mathbf{w}(t)/\\Vert\\mathbf{w}(t)\\Vert=\\hat{\\mathbf{w}}/\\Vert\\hat{\\mathbf{w}}\\Vert$. Furthermore, for almost all data sets (all except measure zero), the residual $\\rho(t)$ is bounded.",
+   "plain": "论文主定理：对任意线性可分数据集（$N \\ge 1, d \\ge 1$）、满足 Assumption 2 及紧指数尾 Assumption 3（按原文第 310 行全局约定归一化 $a=c=1$）的损失、任意步长 $0 < \\eta < 2 \\beta^{-1} \\sigma_{\\max}^{-2}(\\mathbf{X})$ 与任意初值 $\\mathbf{w}(0)$，存在硬间隔 $L_2$ 最大间隔 SVM 解 $\\hat{\\mathbf{w}}$ 使得 $\\mathbf{w}(t) = \\hat{\\mathbf{w}}\\log t + \\boldsymbol{\\rho}(t)$ 且 $\\|\\boldsymbol{\\rho}(t)\\| = O(\\log\\log t)$，从而 $\\mathbf{w}(t)/\\|\\mathbf{w}(t)\\| \\to \\hat{\\mathbf{w}}/\\|\\hat{\\mathbf{w}}\\|$；且在勒贝格测度意义下对几乎所有数据集，残差 $\\boldsymbol{\\rho}(t)$ 一致有界。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-19T16:47:55Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8189.claim_5": {
+   "original": "Let $\\ell$ be the logistic loss, and $\\mathcal{V}$ be an independent validation set, for which $\\exists \\mathbf{x}\\in \\mathcal{V}$ such that $\\mathbf{x}^{\\top} \\hat{\\mathbf{w}} < 0$. Then the validation loss increases as $\\mathcal{L}_{\\mathrm{val}}(\\mathbf{w}(t))=\\sum_{\\mathbf{x}\\in\\mathcal{V}}\\ell(\\mathbf{w}(t)^{\\top}\\mathbf{x})=\\Omega(\\log(t))$.",
+   "plain": "取逻辑损失 $\\ell(u) = \\log(1 + e^{-u})$（光滑常数 $\\beta = 1/4$），设验证集 $\\mathcal{V}$ 中至少存在一样本 $\\mathbf{x}_j$ 满足 $\\mathbf{x}_j^\\top \\hat{\\mathbf{w}} < 0$，则存在 $c > 0$ 与 $T$ 使对所有 $t \\ge T$ 有 $\\mathcal{L}_{\\mathrm{val}}(\\mathbf{w}(t)) \\ge c \\log t$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-19T16:47:55Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
