@@ -49301,7 +49301,17 @@
   },
   "A7281.claim_2": {
    "original": "Let P be a bipartite graph on the vertices B ∪ C where all edges go between B and C and the vertices in B all have degree k. Further, if x is an eigenvector for the normalized Laplacian then we can write it as x = b + c where b is the vector x restricted to the vertices of B, and similarly for c. Then the following hold: (a) If L x = x, i.e., x is an eigenvector for the eigenvalue 1, then L b = b and L c = c. In other words, we can divide the eigenspace for the eigenvalue 1 between those which are nonzero only on the vertices of B and nonzero only on the vertices of C. (b) If x = b + c is an eigenvector associated with λ, then b - c is an eigenvector associated with 2 - λ. (c) If x_1 = 1_B + 1_C, ..., x_i = b_i + c_i, ..., x_m = 1_B - 1_C are a set of orthogonal harmonic eigenvectors of P, then for 1 < i < m we have b_i is orthogonal to 1_B and c_i is orthogonal to 1_C. In particular, for 1 < i < m the sum of the entries of b_i is 0.",
-   "plain": "照原文。读法：b、c 是 x 限制到 B、C 后其余坐标取 0；harmonic eigenvector 指满足 (D - A) y = λ D y；正交指关于 D 内积 y_2ᵀ D y_1 = 0；(c) 把 x_1,...,x_m 编码为 Fin m 族，端点 x_1 = 1_B + 1_C、x_m = 1_B - 1_C，中间下标 1 < i < m 对应 1 ≤ i.val 且 i.val + 2 ≤ m；b_i 的坐标和等价于在 B 上求和。P 是 B ∪ C 上的二部图，故 B ∪ C 覆盖全部顶点且 B 与 C 不交。"
+   "plain": "照原文。读法：b、c 是 x 限制到 B、C 后其余坐标取 0；harmonic eigenvector 指满足 (D - A) y = λ D y；正交指关于 D 内积 y_2ᵀ D y_1 = 0；(c) 把 x_1,...,x_m 编码为 Fin m 族，端点 x_1 = 1_B + 1_C、x_m = 1_B - 1_C，中间下标 1 < i < m 对应 1 ≤ i.val 且 i.val + 2 ≤ m；b_i 的坐标和等价于在 B 上求和。P 是 B ∪ C 上的二部图，故 B ∪ C 覆盖全部顶点且 B 与 C 不交。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7281,
+     "verdict": "ok",
+     "note": "The Lean matches the printed lemma, including the use of harmonic eigenvectors and D-weighted orthogonality in part (c), the endpoint vectors 1_B±1_C, and the strict interior indices 1<i<m translated to zero-based `1 ≤ i` and `i+2 ≤ m`. It also retains both the weighted orthogonality assertions and the printed consequence that the plain sum of the B entries is zero.",
+     "readback": "Let P have vertex set disjointly partitioned into B and C, with every edge crossing between B and C and every vertex of B having degree k. Then every normalized-Laplacian 1-eigenvector splits into B- and C-supported normalized-Laplacian 1-eigenvectors; any λ-eigenvector x gives a (2−λ)-eigenvector on bPart_B(x)−cPart_C(x); and if m≥2 and x_0,…,x_{m−1} are mutually orthogonal harmonic eigenvectors (with the D-weighted inner product) whose endpoints are 1_B+1_C and 1_B−1_C, then every strictly interior member is D-orthogonal to both 1_B and 1_C, and the unweighted sum of its B-supported entries is zero.",
+     "at": "2026-12-19T17:54:05Z"
+    }
+   ]
   },
   "A7285.claim_2": {
    "original": "There exists a constant c such that, for any n ∈ N and any (1/2, λ)-pseudo-random graph G on N vertices with λ ≤ 2^{-c n log n} N, every graph on n vertices occurs as an induced monochromatic copy in all 2-edge-colorings of G. Moreover, all of these induced monochromatic copies can be found in the same color.",
