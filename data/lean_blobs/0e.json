@@ -46165,6 +46165,24 @@
   "A7604.claim_6": {
    "original": "Let $q\\geq2$, $m\\geq 2$ and $v\\leq m$ be a nonnegative integer, $\\pi$ be a partition of $\\{1,2,\\cdots,m-v\\}$. Let $f(\\mathbf{x}) = \\alpha\\sum\\limits_{k=1}^{m-v-1}x_{\\pi(k)}x_{\\pi(k+1)}+\\sum_{l=1}^{q-1}\\sum_{k=1}^{m}c_{l,k}x_k^l+c_0,$ where $\\alpha\\in\\mathbb{Z}_q^{*}$ and $\\alpha$ is coprime with $q$, $c_0,c_{l,k}\\in\\mathbb{Z}_q$. Then, $\\mathcal{S}=\\{\\mathbf{S}^0,\\mathbf{S}^1,\\cdots,\\mathbf{S}^{q^{v+1}-1}\\}$ is a $(q^{v+1},q,q^m,q^{m-v})$-ZCCS, where $\\mathbf{S}^{p}=\\{\\mathbf{s}_0^p,\\mathbf{s}_1^p,\\cdots,\\mathbf{s}_{q-1}^p\\}$ and $s_n^p(\\mathbf{x}) = f(\\mathbf{x})+nx_{\\pi(1)}+\\beta\\left({p_1x_{\\pi(m-v)}}+\\sum_{k=1}^{v}p_{k+1}x_{m-v+k}\\right)$ for $n=0,1,\\cdots,q-1$ and $p=0,1,\\cdots,q^{v+1}-1$ with $q$-ary representation $(p_1,p_2,\\cdots,p_{v+1})$, where $\\beta\\in\\mathbb{Z}_q^{*}$ and $\\beta$ is coprime with $q$.",
    "plain": "th-zccs：$q\\ge2$，$m\\ge2$，$v<m$，$\\pi$ 是 $\\{1,\\dots,m-v\\}$ 的置换（原文印作 partition，但公式 $x_{\\pi(1)},x_{\\pi(k)},x_{\\pi(m-v)}$ 用的是置换；$v=m$ 时 $\\pi(1)$ 无定义且命题不成立，故要求 $v<m$），$\\alpha,\\beta\\in\\mathbb{Z}_q^\\times$，则 $\\mathcal{S}=\\{\\mathbf{S}^p\\}_{p=0}^{q^{v+1}-1}$ 是 $(q^{v+1},q,q^m,q^{m-v})$-ZCCS，其中 $\\mathbf{S}^p=\\{\\mathbf{s}_n^p\\}_{n=0}^{q-1}$，$s_n^p=f+n\\,x_{\\pi(1)}+\\beta\\big(p_1x_{\\pi(m-v)}+\\sum_{k=1}^{v}p_{k+1}x_{m-v+k}\\big)$，$p$ 的 $q$ 进制为 $(p_1,\\dots,p_{v+1})$（最低位为 $p_1$）。"
+  },
+  "A7666.claim_7": {
+   "original": "Section II-B, equation (2): $W_j(x)=\\prod_{i=0}^{2^j-1}(x+\\omega_i)$, where $0\\leq j\\leq r-1$. It can be seen that $deg(W_j(x))=2^j$.",
+   "plain": "照印刷版：$r\\geq 1$，$K=\\mathbb{F}_{2^r}$ 是含 $2^r$ 个元素的特征 2 有限域（Lean 里写成 $[Field\\ K]$、$[Fintype\\ K]$、$[CharP\\ K\\ 2]$、$[Algebra\\ (ZMod\\ 2)\\ K]$ 且 $Fintype.card\\ K = 2^r$）；$v_0,\\dots,v_{r-1}$ 张成这个 $r$ 维 $\\mathbb{F}_2$-空间，即它们是 $K$ 在 $\\mathbb{F}_2$ 上的一组基（Lean 里写成 $Module.Basis\\ (Fin\\ r)\\ (ZMod\\ 2)\\ K$）。元素按二进制展开 $\\omega_i=i_0v_0+\\dots+i_{r-1}v_{r-1}$ 枚举，$W_j(x)=\\prod_{i=0}^{2^j-1}(x+\\omega_i)$，其中 $0\\leq j\\leq r-1$（Lean 里写成 $j<r$）。则 $\\deg(W_j)=2^j$。Lean 用 natDegree：$W_j$ 是 $2^j$ 个首一一次因子的乘积，非零，所以次数就是 $2^j$。由于 $j<r$，乘积里用到的下标 $i<2^j\\leq 2^{r-1}<2^r$，都在论文的枚举范围之内，不会出现 $\\omega_i$ 高位截断。",
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7666,
+    "at": "2026-12-19T11:03:12Z",
+    "module": "Audit.A7666",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
