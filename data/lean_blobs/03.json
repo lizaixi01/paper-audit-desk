@@ -45121,7 +45121,17 @@
   },
   "A7056.claim_4": {
    "original": "If m_i∈R, m_l≠0 and x∈R- such that the generalized polylogarithm H_{m1,...,ml}(-x) is defined then H_{m1,...,ml}(-x) = (-1)^{l-k} H_{-m1,...,-ml}(x), here k denotes the number of m_i which equal zero.",
-   "plain": "R- 读作负实数（x<0），故 -x>0；HDefined 编码『H(-x) 有定义』。l-k 中 k 为 m 中零的个数（filter 计数），因 k≤l 自然数减法不截断。右端 H 在负自变量 x 处用同一迭代积分定义（区间积分按 0..x 定向）。"
+   "plain": "R- 读作负实数（x<0），故 -x>0；HDefined 编码『H(-x) 有定义』。l-k 中 k 为 m 中零的个数（filter 计数），因 k≤l 自然数减法不截断。右端 H 在负自变量 x 处用同一迭代积分定义（区间积分按 0..x 定向）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7056,
+     "verdict": "problem",
+     "note": "The paper says: “If m_i∈R, m_l≠0 and x∈R− such that H_{m_1,...,m_l}(-x) is defined then H_{m_1,...,m_l}(-x)=(-1)^{l-k}H_{-m_1,...,-m_l}(x), here k denotes the number of m_i which equal zero.” The exponent and sign convention are represented correctly, but the same over-broad HDefined predicate admits lists and positive arguments outside the printed domain of definition, including empty lists and vectors such as (1) whose recursive integral meets a pole. Consequently the Lean claim quantifies over cases the paper excludes and can invoke Mathlib's default zero for non-integrable Bochner integrals.",
+     "readback": "For every finite list m of real indices whose last entry is not 0 and every negative real x such that HDefined m (-x), H_m(-x) equals (-1) to the power (length of m minus the number of zero entries) times H with all indices negated, evaluated at x.",
+     "at": "2026-12-19T09:58:38Z"
+    }
+   ]
   },
   "A7068.claim_3": {
    "original": "\\frac{k-\\la_1}{2} \\le h (X) \\le \\sqrt{(k+\\lambda_1)(k-\\la_1)}",

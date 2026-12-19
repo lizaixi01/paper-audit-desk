@@ -44211,7 +44211,17 @@
   },
   "A7056.claim_8": {
    "original": "Let m_i∈R\\(0,1) and x>0 such that the generalized polylogarithm H_{m1,...,ml}(x+1) is defined. If (m1,...,ml)≠(1,0,...,0): H_{m1,...,ml}(x+1) = H_{m1,...,ml}(1) + H_{m1-1}(x)H_{m2,...,ml}(1) + ... + H_{m1-1,...,m_{l-1}-1}(x)H_{ml}(1) + H_{m1-1,...,ml-1}(x). If (m1,...,ml)=(1,0,...,0): H_{m1,...,ml}(x+1) = H_{1,0,...,0}(1) - H_{0,-1,...,-1}(x).",
-   "plain": "H 按第 2 节的迭代积分定义（含全零词的 (log x)^w/w! 约定）。定义域谓词 HDefined 按论文第 2 节末的三个条件编码（x<q；x=q 且 m1≠q；或词形如 p++[1]++0…0 且 x<q(p)）。求和为 j=0..l-1 的 H_{m1-1,...,mj-1}(x)·H_{m_{j+1},...,ml}(1)，再加最后一项；两个分支按 m 是否 (1,0,...,0) 用合取写出。"
+   "plain": "H 按第 2 节的迭代积分定义（含全零词的 (log x)^w/w! 约定）。定义域谓词 HDefined 按论文第 2 节末的三个条件编码（x<q；x=q 且 m1≠q；或词形如 p++[1]++0…0 且 x<q(p)）。求和为 j=0..l-1 的 H_{m1-1,...,mj-1}(x)·H_{m_{j+1},...,ml}(1)，再加最后一项；两个分支按 m 是否 (1,0,...,0) 用合取写出。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7056,
+     "verdict": "problem",
+     "note": "The printed Lemma 3.1 assumes that H_{m_1,...,m_l}(x+1) is defined, and its exceptional vector is “(1,0,...,0)”, for which H_{1,0,...,0}(1) is finite only when zeros are actually present. Lean's is10s predicate also classifies the one-entry list [1] as exceptional, while HDefined accepts any positive x+1 for [1] because the prefix is empty. In Lean, both H_[1](1) and H_[1](x+1) contain the non-integrable pole 1/(1-y) and therefore evaluate to Bochner's default 0, whereas H_[0](x)=log x; for example x=2 would assert 0=-log 2. Thus the Lean proposition includes an undefined printed case and is actually false there.",
+     "readback": "For every nonempty list m of real indices outside the open interval (0,1), every x>0 for which HDefined m (x+1), if m is not the vector (1,0,...,0) then H_m(x+1) equals the ordered sum over prefixes: H of each adjusted prefix at x times H of the remaining suffix at 1, plus H of all indices decreased by 1 at x; if m is (1,0,...,0), then H_m(x+1)=H_m(1)-H_{0,-1,...,-1}(x).",
+     "at": "2026-12-19T09:58:38Z"
+    }
+   ]
   },
   "A7068.claim_1": {
    "original": "\\frac{h(X)}{k} \\le \\vare (X) \\le h (X)",

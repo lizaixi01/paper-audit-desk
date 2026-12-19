@@ -45307,15 +45307,45 @@
   },
   "A7033.claim_8": {
    "original": "$t(n,n-1,n-2)\\leq 2n-4$.",
-   "plain": "对任意自然数 n，tMin n (n-1) (n-2) ≤ 2n-4。原文没写 n 的范围，照印刷版保留不加量词限制；n<4 时 k=n-1 或 l=n-2 已超出论文 t 的定义范围 2≤k≤n、2≤l≤n-1。"
+   "plain": "对任意自然数 n，tMin n (n-1) (n-2) ≤ 2n-4。原文没写 n 的范围，照印刷版保留不加量词限制；n<4 时 k=n-1 或 l=n-2 已超出论文 t 的定义范围 2≤k≤n、2≤l≤n-1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7033,
+     "verdict": "problem",
+     "note": "The paper defines t(n,k,ℓ) only “where 2≤ℓ≤n−1 and 2≤k≤n”, so for the printed statement “t(n,n−1,n−2)≤2n−4” the parameters require n≥4. Lean instead quantifies over every n : ℕ and uses truncated subtraction; for n=1, it evaluates to tMin 1 0 0 ≤ 0, while the required map into Fin 0 is impossible because Sym2 (Fin 1) is nonempty, making tMin infinite and the assertion false. The missing n≥4 restriction and the resulting degenerate subtraction values are not faithful to the paper's domain.",
+     "readback": "For every natural number n, including n below 4, the infimum number of edges among connected simple graphs on n vertices for which there is a coloring using at most n−2 colors such that every (n−1)-vertex subset lies in a rainbow tree is at most 2n−4, with all natural-number subtractions truncated at zero.",
+     "at": "2026-12-19T09:58:38Z"
+    }
+   ]
   },
   "A7056.claim_3": {
    "original": "If m_i∈R, m_l≠0, x∈R+ and k∈R+ such that the generalized polylogarithm H_{m1,...,ml}(k·x) is defined then H_{m1,...,ml}(k·x) = H_{m1/k,...,ml/k}(x).",
-   "plain": "m_l≠0 用 m.getLast?≠some 0；x>0、k>0；HDefined 编码『H(kx) 有定义』。右端 H 的自变量 x 为正，定义域由 kx<q(m) 自动蕴含 x<q(m/k)。"
+   "plain": "m_l≠0 用 m.getLast?≠some 0；x>0、k>0；HDefined 编码『H(kx) 有定义』。右端 H 的自变量 x 为正，定义域由 kx<q(m) 自动蕴含 x<q(m/k)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7056,
+     "verdict": "problem",
+     "note": "The paper says: “If m_i∈R, m_l≠0, x∈R+ and k∈R+ such that the generalized polylogarithm H_{m_1,...,m_l}{k·x} is defined then H_{m_1,...,m_l}{k·x}=H_{m_1/k,...,m_l/k}{x}.” The Lean predicate HDefined is broader than the paper's domain: its third clause accepts an empty prefix or a final 1 without trailing zeroes, and an empty index list is also allowed. Thus arguments at or beyond a pole can enter through Lean's total interval-integral definition, where a non-integrable integral silently becomes 0.",
+     "readback": "For every finite list m of real indices whose last entry is not 0, every positive real x and k satisfying the Lean predicate HDefined m (k*x), the generalized polylogarithm H_m(k*x) equals H with every index divided by k, evaluated at x.",
+     "at": "2026-12-19T09:58:38Z"
+    }
+   ]
   },
   "A7056.claim_5": {
    "original": "Let c>0. We have 0<c<1: H_0(c) = -S_1(1-c;∞); c=1: H_0(c)=0; 1<c≤2: H_0(c) = -S_1(1-c;∞); 2<c: H_0(c) = H_0(2) - H_0(c/2).",
-   "plain": "H_0(c) 即 H [0] c = log c。S_1(y;∞) 是有限 S-sum 的 n→∞ 极限，编码为 SInf（有极限时取极限，否则取 0 作 junk）；这四个区间内 1-c≤0 且 ≠1，极限都存在。四种情形照印刷版分为 c<1、c=1、1<c≤2、2<c，均带 0<c。"
+   "plain": "H_0(c) 即 H [0] c = log c。S_1(y;∞) 是有限 S-sum 的 n→∞ 极限，编码为 SInf（有极限时取极限，否则取 0 作 junk）；这四个区间内 1-c≤0 且 ≠1，极限都存在。四种情形照印刷版分为 c<1、c=1、1<c≤2、2<c，均带 0<c。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7056,
+     "verdict": "ok",
+     "note": "The paper's Lemma 5.1 states exactly the four cases 0<c<1, c=1, 1<c≤2, and 2<c, with H_0(c) replaced by the displayed S_1(1-c;∞) or H_0 expressions. Lean preserves the strict and non-strict endpoints and uses SInf only where the involved S_1 series converges (including conditional convergence at 1-c=-1 when c=2). No invalid logarithm argument or empty-limit default occurs.",
+     "readback": "For every real c>0: if 0<c<1 then log(c) equals minus the infinite S-sum S_1(1-c;∞); if c=1 then log(c)=0; if 1<c≤2 then log(c) again equals minus S_1(1-c;∞); and if c>2 then log(c)=log(2)-log(c/2).",
+     "at": "2026-12-19T09:58:38Z"
+    }
+   ]
   },
   "A2916s19.claim_1": {
    "original": "pp. 4–7, 19–21, Definition 2.1 tensor contraction, the Laplacian tensor and length-three hyperpath, and the four printed alternatives with global uniqueness as stated in (ii)–(iii)."
