@@ -47062,6 +47062,30 @@
   "A6738.claim_3": {
    "original": "Let the assumptions of Theorem 5.1 hold, but with $\\mathrm{RE}(s, 5)$ in place of $\\mathrm{RE}(s, 1)$, and let $\\|f_j\\|_n = 1$, $j = 1, \\dots, M$. If $\\mathcal{M}(\\widehat{\\beta}_D) \\le s$, then with probability at least $1 - M^{1 - A^2/8}$ we have $\\|\\widehat{f}_L - f\\|_n^2 \\le 10\\|\\widehat{f}_D - f\\|_n^2 + 81 A^2 \\frac{\\mathcal{M}(\\widehat{\\beta}_D)\\sigma^2}{n} \\frac{\\log M}{\\kappa^2(s,5)}$.",
    "plain": "在定理 5.1 的条件下将 $\\mathrm{RE}(s,1)$ 换为 $\\mathrm{RE}(s,5)$ 并假设各字典列归一化 $\\|f_j\\|_n = 1$。则以至少 $1 - M^{1 - A^2/8}$ 的概率，只要 $\\mathcal{M}(\\widehat{\\beta}_D) \\le s$，就有 $\\|\\widehat{f}_L - f\\|_n^2 \\le 10\\|\\widehat{f}_D - f\\|_n^2 + 81 A^2 \\frac{\\mathcal{M}(\\widehat{\\beta}_D)\\sigma^2}{n} \\frac{\\log M}{\\kappa^2(s,5)}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "ok",
+     "note": "The paper states the conclusion with constant 10 and additional term 81 A² sparsity(β̂_D) σ² log M/(n κ²(s,5)) under RE(s,5) and unit column norms. The Lean claim matches the sparsity condition, strict bounds on A, probability exponent, and constants exactly.",
+     "readback": "Under the setup of Theorem 5.1, with Assumption RE(s,5) instead of RE(s,1), all column empirical norms equal to 1, and A > 2√2, Lasso and Dantzig minimizers at r=Aσ√(log M/n) satisfy with probability at least 1−M^{1−A²/8}: if the Dantzig selector has sparsity at most s, then ‖Xβ_L−f‖_n² ≤ 10‖Xβ_D−f‖_n² + 81A²(sparsity(β_D)σ²/n) log M/κ(s,5)².",
+     "at": "2026-12-19T07:21:03Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6738,
+    "at": "2026-12-19T07:21:03Z",
+    "module": "Audit.A6738",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47256,6 +47280,30 @@
   "A6844.claim_2": {
    "original": "For any given connected graph $\\mathcal{G}$, the $N$ agents described by $\\dot{x}_i = A x_i + B u_i$ reach consensus under the adaptive protocol $u_i = F \\sum_{j=1}^N c_{ij} a_{ij} (x_i - x_j)$, $\\dot{c}_{ij} = \\kappa_{ij} a_{ij} (x_i - x_j)^T \\Gamma (x_i - x_j)$ ($\\kappa_{ij} = \\kappa_{ji} > 0$, $c_{ij}(0) = c_{ji}(0)$) with $F=-B^TP^{-1}$ and $\\Gamma=P^{-1}BB^TP^{-1}$, where $P>0$ is a solution to the LMI $AP+PA^T-2BB^T<0$. Moreover, each coupling weight $c_{ij}$ converges to some finite steady-state value.",
    "plain": "对任意连通无向图 $\\mathcal{G}$，若 $P>0$ 满足 $AP+PA^T-2BB^T<0$，取 $F=-B^TP^{-1}$、$\\Gamma=P^{-1}BB^TP^{-1}$ 以及对称正参数 $\\kappa_{ij}=\\kappa_{ji}>0$、对称初值 $c_{ij}(0)=c_{ji}(0)$，则线性多智能体系统在边自适应协议下渐近达成一致，且每条边的自适应耦合权重 $c_{ij}(t)$ 均收敛到有限稳态值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6844,
+     "verdict": "ok",
+     "note": "The paper says: “For any given connected graph G, the N agents described by (1) reach consensus under the protocol (4) ... Moreover, each coupling weight cᵢⱼ converges to some finite steady-state value.” The Lean proposition includes the protocol's positive symmetric κᵢⱼ, symmetric initial cᵢⱼ, the specified F and Γ, both differential equations, consensus, and finite limits of all weights.",
+     "readback": "For a connected graph and A, B, P satisfying the same positive-definite and strict LMI hypotheses, every symmetric positive family κ and every adaptive protocol trajectory with symmetric initial coupling weights cᵢⱼ(0)=cⱼᵢ(0), dynamics xᵢ′ = A xᵢ + B(−BᵀP⁻¹)∑ⱼ cᵢⱼaᵢⱼ(xᵢ−xⱼ), and cᵢⱼ′ = κᵢⱼaᵢⱼ(xᵢ−xⱼ)ᵀ(P⁻¹BBᵀP⁻¹)(xᵢ−xⱼ) reaches consensus for all pairs, and every cᵢⱼ converges to a finite real limit.",
+     "at": "2026-12-19T07:21:03Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6844,
+    "at": "2026-12-19T07:21:03Z",
+    "module": "Audit.A6844",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47274,6 +47322,30 @@
   "A6844.claim_4": {
    "original": "Assume that $\\mathcal{G}$ is connected and at least one follower can have access to the leader's state. Then, the states of the $N$ followers ($\\dot{x}_i = Ax_i + Bu_i$) asymptotically approach the state of the virtual leader ($\\dot{x}_0 = Ax_0$), under the protocol $u_i = \\hat{F}(\\sum_{j=1}^N c_{ij} a_{ij}(x_i - x_j) + c_i d_i (x_i - x_0))$, $\\dot{c}_{ij} = \\kappa_{ij} a_{ij} (x_i - x_j)^T \\hat{\\Gamma}(x_i - x_j)$, $\\dot{c}_i = \\kappa_i d_i (x_i - x_0)^T \\hat{\\Gamma}(x_i - x_0)$ with $\\hat{F}=-B^TP^{-1}$ and $\\hat{\\Gamma}=P^{-1}BB^TP^{-1}$, where $P>0$ is a solution to $AP+PA^T-2BB^T<0$, and the coupling weights $c_{ij}$ and $c_i$ converge to finite values.",
    "plain": "设跟随者无向图 $\\mathcal{G}$ 连通且至少有一个跟随者可获取虚拟领导者（$\\dot{x}_0=Ax_0$）状态（即 $d_i\\ge 0$ 且至少存在一个 $d_i>0$），$P>0$ 满足 $AP+PA^T-2BB^T<0$。在领导者-跟随者自适应协议（$\\hat{F}=-B^TP^{-1}, \\hat{\\Gamma}=P^{-1}BB^TP^{-1}$）下，所有跟随者状态渐近跟踪领导者状态，且耦合权重 $c_{ij}(t)$ 与 $c_i(t)$ 均收敛到有限值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6844,
+     "verdict": "ok",
+     "note": "The paper says: “Assume that G is connected and at least one follower can have access to the leader's state. Then, the states of the N followers asymptotically approach the state of the leader ... and the coupling weights cᵢⱼ and cᵢ converge to finite values.” Its first-q/rest-zero convention for d is represented up to renumbering by nonnegativity of all dᵢ and existence of at least one positive dᵢ, while the leader, follower, and adaptive-weight dynamics and all three conclusions are retained.",
+     "readback": "For a connected follower graph, A, B, P satisfying the positivity and strict LMI conditions, and a nonnegative vector d with at least one positive entry, under leader dynamics x₀′ = A x₀ and the adaptive follower and coupling equations with F = −BᵀP⁻¹, Γ = P⁻¹BBᵀP⁻¹, and gains d, every follower state converges to the leader state and both families of coupling weights cᵢⱼ and cᵢ converge to finite real limits.",
+     "at": "2026-12-19T07:21:03Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6844,
+    "at": "2026-12-19T07:21:03Z",
+    "module": "Audit.A6844",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

@@ -44033,6 +44033,30 @@
   "A6844.claim_1": {
    "original": "Suppose that $\\mathcal{G}$ is connected. The $N$ agents described by $\\dot{x}_i = A x_i + B u_i$ reach consensus (i.e., $\\lim_{t\\rightarrow \\infty}\\|x_i(t)- x_j(t)\\|=0$, $\\forall\\,i,j=1,\\cdots,N$) under the protocol $u_i = c K \\sum_{j=1}^N a_{ij}(x_i - x_j)$ with $K=-B^TP^{-1}$ and the coupling weight $c\\geq \\frac{1}{\\lambda_2}$, where $\\lambda_2$ is the smallest nonzero eigenvalue of $\\mathcal{L}$ and $P>0$ is a solution to the linear matrix inequality (LMI) $AP+PA^T-2BB^T<0$.",
    "plain": "设无向通信图 $\\mathcal{G}$ 连通，$P>0$ 满足线性矩阵不等式 $AP+PA^T-2BB^T<0$，$\\lambda_2$ 是拉普拉斯矩阵 $\\mathcal{L}$ 的最小非零特征值。若取静态反馈增益 $K=-B^TP^{-1}$ 且耦合权重 $c\\ge 1/\\lambda_2$，则线性多智能体系统 $\\dot{x}_i = Ax_i + Bu_i$ 在静态一致性协议下渐近达成一致。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6844,
+     "verdict": "ok",
+     "note": "The paper says: “Suppose that G is connected. The N agents described by (1) reach consensus ... under the protocol (2) with K = −BᵀP⁻¹ and the coupling weight c ≥ 1/λ₂”, where λ₂ is the smallest nonzero eigenvalue of the Laplacian. The Lean statement retains the connected-graph assumption, the P > 0 solution of AP + PAᵀ − 2BBᵀ < 0, the non-strict bound on c, and convergence of every pair of trajectories.",
+     "readback": "For natural dimensions N, n, p, a connected simple graph on Fin N, and real matrices A, B, P with P positive definite and AP + PAᵀ − 2BBᵀ negative definite, for every smallest nonzero eigenvalue λ₂ of the graph Laplacian and every real c satisfying 1/λ₂ ≤ c, every solution x with xᵢ′ = A xᵢ + B(cK∑ⱼ aᵢⱼ(xᵢ−xⱼ)) and K = −BᵀP⁻¹ for t ≥ 0 satisfies ‖xᵢ(t)−xⱼ(t)‖ → 0 for every pair i,j.",
+     "at": "2026-12-19T07:21:03Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6844,
+    "at": "2026-12-19T07:21:03Z",
+    "module": "Audit.A6844",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

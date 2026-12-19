@@ -45196,6 +45196,16 @@
   "A6738.claim_1": {
    "original": "Fix an integer $1 \\le s \\le M/2$ and a constant $c_0 > 0$. (i) Let Assumption 1 ($\\phi_{\\min}(2s) > c_0 \\theta_{s,2s}$) be satisfied. Then Assumptions $\\mathrm{RE}(s, c_0)$ and $\\mathrm{RE}(s, s, c_0)$ hold with $\\kappa(s, c_0) \\ge \\kappa(s, s, c_0) \\ge \\kappa_1(s, c_0) > 0$. Moreover, for any subset $J_0 \\subseteq \\{1,\\dots,M\\}$ with $|J_0| \\le s$ and any $\\delta \\in \\mathbb{R}^M$ such that $|\\delta_{J_0^c}|_1 \\le c_0 |\\delta_{J_0}|_1$, we have $\\frac{1}{\\sqrt{n}} |P_{01} X \\delta|_2 \\ge \\kappa_1(s, c_0) |\\delta_{J_{01}}|_2$. (ii) Let Assumption 2 ($m \\phi_{\\min}(s+m) > c_0^2 s \\phi_{\\max}(m)$ for $m \\ge s, s+m \\le M$) be satisfied. Then Assumptions $\\mathrm{RE}(s, c_0)$ and $\\mathrm{RE}(s, m, c_0)$ hold with $\\kappa(s, c_0) \\ge \\kappa(s, m, c_0) \\ge \\kappa_2(s, m, c_0) > 0$, and for any $|J_0| \\le s$ and $|\\delta_{J_0^c}|_1 \\le c_0 |\\delta_{J_0}|_1$, $\\frac{1}{\\sqrt{n}} |P_{01} X \\delta|_2 \\ge \\kappa_2(s, m, c_0) |\\delta_{J_{01}}|_2$.",
    "plain": "固定整数 $1 \\le s \\le M/2$ 与常数 $c_0 > 0$。(i) 若假设 1（$\\phi_{\\min}(2s) > c_0 \\theta_{s,2s}$）成立，则限制特征值条件 $\\mathrm{RE}(s, c_0)$ 与 $\\mathrm{RE}(s, s, c_0)$ 均成立且其常数下界为 $\\kappa_1(s, c_0) > 0$；进一步地，对任意 $|J_0| \\le s$ 与满足 $|\\delta_{J_0^c}|_1 \\le c_0|\\delta_{J_0}|_1$ 的 $\\delta$，有 $n^{-1/2}|P_{01}X\\delta|_2 \\ge \\kappa_1(s,c_0)|\\delta_{J_{01}}|_2$。(ii) 若对 $m \\ge s$、$s+m \\le M$ 满足假设 2（$m\\phi_{\\min}(s+m) > c_0^2 s\\phi_{\\max}(m)$），则 $\\mathrm{RE}(s, c_0)$ 与 $\\mathrm{RE}(s, m, c_0)$ 均成立且常数下界为 $\\kappa_2(s, m, c_0) > 0$，并有相应的投影下界 $n^{-1/2}|P_{01}X\\delta|_2 \\ge \\kappa_2(s,m,c_0)|\\delta_{J_{01}}|_2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "problem",
+     "note": "The paper says “where P₀₁ is the projector in ℝ^M on the linear span of the columns of X_{J₀₁}”, although those columns live in ℝ^n; Lean projects in ℝ^n and thus silently repairs this printed typo. Lean also states only the lower-bound inequalities κ₁ ≤ κ(s,s,c₀) ≤ κ(s,c₀), not the printed equality κ(s,c₀)=κ(s,s,c₀)=κ₁, and it omits the paper's global assumption ‖f_j‖_n ≠ 0.",
+     "readback": "For every n, M, integer s, positive c₀ and n-by-M real matrix X with n ≥ 1, s ≥ 1, 2s ≤ M and c₀ > 0, if φ_min(2s) > c₀ θ_{s,2s}, then κ₁ > 0, κ₁ ≤ κ(s,s,c₀) ≤ κ(s,c₀), and for every J₀ with |J₀| ≤ s, every top-s set J₁ outside J₀, and every vector D with |D_{J₀ᶜ}|₁ ≤ c₀|D_{J₀}|₁, one has κ₁‖D_{J₀∪J₁}‖₂ ≤ (1/√n)‖P_{cols(X_{J₀∪J₁})}XD‖₂. Likewise, whenever m ≥ s, s+m ≤ M and m φ_min(s+m) > c₀² s φ_max(m), the same conclusion holds with top-m selection and κ₂ in place of κ₁.",
+     "at": "2026-12-19T07:21:03Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

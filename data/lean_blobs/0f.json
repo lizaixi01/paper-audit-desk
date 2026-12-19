@@ -47986,6 +47986,30 @@
   "A6738.claim_2": {
    "original": "Let $W_i$ be independent $\\mathcal{N}(0,\\sigma^2)$ random variables with $\\sigma^2 > 0$. Fix $n \\ge 1$, $M \\ge 2$. Let Assumption $\\mathrm{RE}(s, 1)$ be satisfied with $1 \\le s \\le M$. Consider the Dantzig estimator $\\widehat{f}_D$ and the Lasso estimator $\\widehat{f}_L$ with $r = A\\sigma\\sqrt{\\frac{\\log M}{n}}$ where $A > 2\\sqrt{2}$. If $\\mathcal{M}(\\widehat{\\beta}_L) \\le s$, then with probability at least $1 - M^{1 - A^2/8}$ we have $|\\|\\widehat{f}_D - f\\|_n^2 - \\|\\widehat{f}_L - f\\|_n^2| \\le 16 A^2 \\frac{\\mathcal{M}(\\widehat{\\beta}_L)\\sigma^2}{n} \\frac{f_{\\max}^2}{\\kappa^2(s,1)} \\log M$.",
    "plain": "设误差 $W_1,\\dots,W_n$ 独立同分布于 $\\mathcal{N}(0,\\sigma^2)$（$\\sigma > 0$），$n \\ge 1, M \\ge 2$，$1 \\le s \\le M$ 且满足 $\\mathrm{RE}(s,1)$，取同一正则化参数 $r = A\\sigma\\sqrt{\\log M / n}$（$A > 2\\sqrt{2}$）构造 Dantzig 与 Lasso 估计量。则以至少 $1 - M^{1 - A^2/8}$ 的概率，只要 $\\mathcal{M}(\\widehat{\\beta}_L) \\le s$，两者预测误差平方之差不超过 $16 A^2 \\frac{\\mathcal{M}(\\widehat{\\beta}_L)\\sigma^2}{n} \\frac{f_{\\max}^2}{\\kappa^2(s,1)} \\log M$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "ok",
+     "note": "The printed theorem says that if sparsity(β̂_L) ≤ s, then with probability at least 1−M^{1−A²/8} the displayed absolute difference of prediction losses is bounded by the stated expression. The Lean proposition retains the strict A > 2√2 condition, the RE(s,1) hypothesis, the same probability, and all constants and factors in the bound.",
+     "readback": "On an arbitrary probability space, if n ≥ 1, M ≥ 2, 1 ≤ s ≤ M, σ > 0, A > 2√2, every column of X has positive empirical norm, the W_i are i.i.d. N(0,σ²), Assumption RE(s,1) holds, and for every outcome β_L and β_D are respectively a Lasso minimizer and a Dantzig minimizer for y=f+W with r=Aσ√(log M/n), then with probability at least 1−M^{1−A²/8}, whenever the Lasso selector has sparsity at most s one has |‖Xβ_D−f‖_n²−‖Xβ_L−f‖_n²| ≤ 16A²(sparsity(β_L)σ²/n)(f_max²/κ(s,1)²)log M.",
+     "at": "2026-12-19T07:21:03Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6738,
+    "at": "2026-12-19T07:21:03Z",
+    "module": "Audit.A6738",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
