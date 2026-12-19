@@ -1921,36 +1921,6 @@
     "at": "2026-12-14T05:00:24Z",
     "passed": true,
     "publish_at": "2026-12-14T05:00:24Z"
-   },
-   "second_hint": "- Lean universally quantifies over arbitrary types E,F, an arbitrary catalanPoint:F, arbitrary allMatroidsPolytope:Set F, arbitrary catalanPolytope:Set E and arbitrary uniformPolytope:Nat.Partition n -> Set E, with no hypotheses identifying them. The paper's Proposition (Theoindicator) is about the specific Catalan point p_[C_n], the specific labeled polytope \\overline{\\Omega}_{r,n} (defined in the Introduction as the convex hull of p_M for matroids on [n] of rank k), the specific Catalan matroid polytope \\mathcal{P}(C_n) (defined via C_n^{1,1} in the Introduction and equation (CC)), and the spe\n- Lean allows E and F to be unrelated arbitrary topological spaces, and catalanPoint to lie in F while the indicator identity is in E. In the paper, \\mathcal{P}(C_n) and \\mathcal{P}(U_\\lambda) are subsets of \\mathbb{R}^{2n} (equation (CC) and the preceding discussion), the Catalan point is the coordinate vector p_{[C_n]} of that matroid, and interior is taken in \\overline{\\Omega}_{r,n} in its ambient coordinate space. No such identification or relation between r, n, the ambient space, the point, or the polytopes appears in the Lean statement; r is quantified but never used.\n- Because of the above quantification, Lean asserts the indicator identity and interior assertion for every choice of sets and point, e.g. empty or arbitrary sets, whereas the paper asserts it only for the concrete Catalan and uniform matroid polytopes and the concrete Catalan point in \\overline{\\Omega}_{r,n} in Proposition Theoindicator.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "In Audit.A1640.claim_8 (first), the second conjunct uses relative interior (`isRelInterior`) of `labeledMatroidPolytope n (2 * n)` (a `convexHull ℝ` of `matroidIndicator M`) and restricts to `1 ≤ n`. In Audit.A1640s8.claim_1 (second), the second conjunct uses the ambient topological `interior` of `omegaBar n (2 * n)` (a `convexHull ℚ` in `Coord n (2 * n) := {S : Finset (Fin (2 * n)) // S.card = n} → ℚ`), which is always empty because every matroid's Schubert-expansion vector satisfies `∑ S, c S = 1`, and it quantifies over all `n : ℕ` (including `n = 0`).",
-      "why": "Proposition 3.4 states: \"Moreover, the Catalan point is an interior point in the polytope of all matroids $\\overline{\\Omega}_{r,n}$\", under the standing setup where $C_n$ is a matroid on $[2n]$ with $r(S) = (1,1,\\ldots,1,1)$ of length $2n$ ($n \\ge 1$). Because $\\overline{\\Omega}_{n,2n}$ lies in the proper affine hyperplane $\\sum_S c_S = 1$, its ambient topological `interior` in `second` is empty for all $n$, whereas `first` properly formalizes interiority in the polytope via `isRelInterior`.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A1640.claim_8 restricts to `1 ≤ n`, states the indicator identity over `ℝ` (`matroidIndicator`), and formalises the second conjunct as `isRelInterior (labeledMatroidPolytope n (2 * n)) (matroidIndicator (catalanMatroidStd n))` (relative interior of `convexHull ℝ` of indicator functions of rank-`n` `FinMatroid (2 * n)`s). By contrast, Audit.A1640s8.claim_1 quantifies over all `n : ℕ` (including `n = 0`), states the identity over `ℚ` (`indQ`), and writes `catalanPoint n ∈ interior (omegaBar n (2 * n))`—using ambient topological `interior` in `{S : Finset (Fin (2 * n)) // S.card = n} → ℚ` of `convexHull ℚ` of `pOf Bases`, where `pOf` uses `Classical.epsilon` to expand in fixed-order `schubertPolytope s.val` (unsatisfiable for non-standard matroids) and `IsMatroidBases` writes `insert x (B₁.erase y) ∈ Bases` for `x ∈ B₁, y ∉ B₁` (making basis exchange vacuous).",
-      "why": "Proposition 3.4 prints \"In the space of indicator functions, \\indicator{\\mathcal{P}(C_n)} = \\sum_{\\lambda \\vdash n} \\frac{1}{z_\\lambda} \\, \\indicator{\\mathcal{P}(U_\\lambda)}\" and \"Moreover, the Catalan point is an interior point in the polytope of all matroids \\overline{\\Omega}_{r,n}\", under the standing conventions `[n]:=\\{1,2,\\ldots,n\\}` and `r(S)=(1,1,\\ldots,1,1)` of length `2n` (`1 ≤ n`). Audit.A1640.claim_8 matches this printed statement via relative interior in the real labeled matroid polytope, whereas Audit.A1640s8.claim_1 drops `1 ≤ n`, uses ambient topological `interior` and `convexHull ℚ`, renders basis exchange vacuous via `insert x (B₁.erase y)`, and makes `pOf` ill-defined (`Classical.epsilon`) over fixed-order `schubertPolytope`s.",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T10:10:58Z",
-    "rule": 2
    }
   },
   "A1648.claim_6": {
@@ -44204,7 +44174,25 @@
      "readback": "For every proper almost symmetric numerical semigroup H with e(H) < m(H), one has e(H) + 1 ≤ t(H) + t(H*) ≤ m(H) and also t(H*) ≤ e(H).",
      "at": "2026-12-19T16:29:23Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ysuny1172",
+    "issue": 8210,
+    "at": "2026-12-19T17:01:19Z",
+    "module": "Sub.S8210",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A7326.claim_3": {
    "original": "If k ≥ 5, then χ_ρ(S^k) = 8.",
