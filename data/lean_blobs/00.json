@@ -40708,6 +40708,56 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Section 3's assertion A in the proof of Theorem 3.4 is genuinely false as printed, not a symbol slip: the claimed inequality fails for convex functions in the paper's own [a,1] regime. The failure also cannot be isolated to a harmless proof remark, because the paper's main Theorem 4.5 is itself refuted under its stated hypotheses (a continuous nullnorm and the Umax uninorm yield CDr, yet the required convolution distributivity fails for convex point-indicator functions). Hence the main theorem and a proof result it relies on are not merely boundary-case blemishes.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "原断言 A 对任意 y′ 声称凸性比较。取 a=1/2,k=1/4,e=1/8，上段缩放乘积和截断和，p=q=s=t=a、y′=1、z=a，两条算子等式均成立且 U(q,t)=a<1，但点示函数 f=δ_a 在 y′=1 处为 0，在 p,s 处为 1。此处可局部修复：令 Φ(y)=U(F(y,q),F(y,t))，若 p≤s，由单调性 Φ(p)≤z≤Φ(s)，高段连续性及中值定理给出 y′∈[p,s] 使 Φ(y′)=z；此时凸性比较成立。这正是反向证明需要的存在量词。其余饱和端点另有实际主定理错误，不能归因于本处任意/存在量词遗漏。"
+     },
+     {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5-medium",
+      "severity": "轻微",
+      "reason": "所印断言 A 要求对任意 y′ 都成立凸性比较，这样写确实过强：在 B 给出的反例中（a=1/2, k=1/4, e=1/8, p=q=s=t=a, y′=1, z=a，f=g=h 为 a 处的点示函数），两条算子等式成立，但 f(y′)=0 而 f(p)=f(s)=1，所以按“任意 y′”的读法，断言不成立。不过反向证明只需要存在这样的 y′。令 Φ(y)=U(F(y,q),F(y,t))，它在高段连续且单调。若 p≤s，则 Φ(p)≤z≤Φ(s)，由中值定理可得 y′∈[p,s] 满足 Φ(y′)=z，此时凸性比较成立。因此这是一处局部的量词或条件遗漏，可以修复，修复后论文主要结论不受影响。A 所说主定理 4.5 的失败是另一处独立错误，不应算在本处断言上。我只核对了 B 的反例和修复思路，没有重新推导整篇论文，所以不完全确定。",
+      "conversation_id": "8311de51-7022-4072-8c23-75c15b080af6",
+      "uncertain": true,
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\ne,k,a=Q(1,8),Q(1,4),Q(1,2)\ndef med(x,y,k=k):\n    return max(min(k,max(x,y)),min(x,y))\ndef crest(x,y,e=a):\n    if x==1 or y==1:return Q(1)\n    return max(x,y) if x>=e and y>=e else min(x,y)\ndef S(x,y):\n    return min(Q(1),x+y-a) if x>=a and y>=a else max(x,y)\ndef F(x,y):\n    if x<=k and y<=k:return max(x,y)\n    if min(x,y)<=k<=max(x,y):return k\n    if x>=a and y>=a:return a+(x-a)*(y-a)/(1-a)\n    return min(x,y)\ndef U(x,y):\n    if x<=e and y<=e:return min(x,y)\n    return S(x,y)\ndef check_cond(Fn,Un):\n    grid=[Q(i,16) for i in range(17)]\n    for x,y,z in product(grid,repeat=3):\n        if Un(y,z)<1:\n            assert Fn(x,Un(y,z))==Un(Fn(x,y),Fn(x,z))\n\ncheck_cond(F,U)\nassert F(a,a)==F(1,a)==a and U(a,a)==a\n# Point indicators at the common p=q=s=t=a are convex; y'=1 lies outside [p,s].\nf=lambda x:int(x==a)\nassert f(a)==1 and f(1)==0\nprint('p=q=s=t=a=1/2,yprime=1,z=a, both operator equalities hold; f(yprime)=0<f(p)=f(s)=1')\nprint('CONFIRMED')\n",
+     "output": "p=q=s=t=a=1/2,yprime=1,z=a, both operator equalities hold; f(yprime)=0<f(p)=f(s)=1\nCONFIRMED\n"
+    },
+    "fact": "p=q=s=t=a=1/2,y′=1，算子等式均满足，但 f=δ_a 使凸性比较 0≥1 失败；在 [p,s] 内选 y′ 可修复。",
+    "at": "2026-12-19T16:39:36Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:39:36Z"
    }
   },
   "A5082.claim_10": {

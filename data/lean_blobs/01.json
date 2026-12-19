@@ -40033,6 +40033,47 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The stated Theorem 3.2 is genuinely false for interior parameters: the Lean counterexample takes a continuous proper nullnorm med(k) with 0<k<1/2 and the idempotent uninorm crest(1/2), so this is not a symbol or boundary slip. More importantly, the paper's main Theorem 4.5 (the right distributive law for generalized nullnorms and U_max) is itself refuted by the med(1/2)/upper(e) construction, which satisfies its hypotheses but violates extRightPrint. Thus the main theorem and contribution are affected, and no simple repair preserves the claimed scope.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "令 k=1/4，e=1/2，F(x,y)=med(x,y,k)，为连续 nullnorm；U 在任一输入为 1 时取 1，否则在 x,y≥e 时取 max，其余取 min，是具有中性 e 的幂等 uninorm。取 y=e,u=0,v=1，F(y,U(u,v))=e，但 U(F(y,u),F(y,v))=U(k,e)=k≠e。以三个点示性凸函数作扩张运算，分别得到不同点示函数。这个反例满足主定理 3.2 的全部假设，故是实际分配律失败，不能局部更正等式以保留原范围。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\ne,k,a=Q(1,8),Q(1,4),Q(1,2)\ndef med(x,y,k=k):\n    return max(min(k,max(x,y)),min(x,y))\ndef crest(x,y,e=a):\n    if x==1 or y==1:return Q(1)\n    return max(x,y) if x>=e and y>=e else min(x,y)\ndef S(x,y):\n    return min(Q(1),x+y-a) if x>=a and y>=a else max(x,y)\ndef F(x,y):\n    if x<=k and y<=k:return max(x,y)\n    if min(x,y)<=k<=max(x,y):return k\n    if x>=a and y>=a:return a+(x-a)*(y-a)/(1-a)\n    return min(x,y)\ndef U(x,y):\n    if x<=e and y<=e:return min(x,y)\n    return S(x,y)\ndef check_cond(Fn,Un):\n    grid=[Q(i,16) for i in range(17)]\n    for x,y,z in product(grid,repeat=3):\n        if Un(y,z)<1:\n            assert Fn(x,Un(y,z))==Un(Fn(x,y),Fn(x,z))\n\ncheck_cond(med,crest)\nassert crest(0,1)==1 and med(a,1)==a and med(a,0)==k\nassert crest(med(a,0),med(a,1))==k!=a\nprint('m=med(1/4), idempotent crest neutral 1/2: scalar distributivity sides 1/2 and 1/4')\nprint('CONFIRMED')\n",
+     "output": "m=med(1/4), idempotent crest neutral 1/2: scalar distributivity sides 1/2 and 1/4\nCONFIRMED\n"
+    },
+    "fact": "k=1/4,e=1/2；连续中值 nullnorm 与幂等 crest uninorm 的标量分配两边为 1/2 与 1/4，点示函数反例。",
+    "at": "2026-12-19T16:39:36Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:39:36Z"
    }
   },
   "A5075.claim_12": {

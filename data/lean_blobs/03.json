@@ -35090,6 +35090,56 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Corollary 5.2 is refuted in characteristic 2 by q=8, D=F_8^*, k=4: a degree-5 interpolant can still be a deep hole because no 5-subset of F_8^* sums to 0. Moreover, this is not confined to the corollary: Theorem 1.1 itself fails for infinitely many p>3 with q=p^2, D=F_q\\{0,1}, k=2 and b=0, where qN-C(q-2,2)=q-3 exceeds the stated bound q-p. Thus the paper's main theorem is affected and no mild boundary repair preserves its stated scope.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "取 F₈、D=F₈*、k=4、u(x)=x⁵。5 个非零元素若和为 0，则补集两个不同非零元素和为 0，特征 2 下不可能，故 u 与次数≤3 多项式最多在 4 点相同，为深洞。Cor 5.2 需要把 Cor 2.8 的子集大小条件代入 k+1；特征 2、n=q−1 时应为 k<q−4。这项边界修正保留原子集和计数主定理，其他适用范围可继续保留。"
+     },
+     {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5-medium",
+      "severity": "轻微",
+      "reason": "推论5.2的证明用推论2.8取子集大小s=k+1。特征2时推论2.8要求2<s<q-3，即k<q-4，而推论5.2写的是k<q-3，漏掉了边界k=q-4。反例：q=8、D=F_8^*、k=4，5个互异非零元之和不可能为0（补集两个不同元素和为0在特征2下不可能），所以u是深洞。修正为特征2时k<q-4即可，这是局部的范围修正，主定理1.1（要求n≤q-2）与该推论无关，主要结果不受影响。A关于定理1.1失效的说法我没有验证，并且与本推论所判断的陈述无关。",
+      "conversation_id": "9beba20f-f984-430f-8191-8856833c9033",
+      "uncertain": false,
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2008.05.003",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\n# F8 = F2[X]/(X^3 + X + 1), punctured evaluation domain.\ndef mul(a,b):\n    z=0\n    while b:\n        if b&1:z^=a\n        b>>=1;a<<=1\n        if a&8:a^=0b1011\n    return z\ndef power(a,j):\n    z=1\n    for _ in range(j):z=mul(z,a)\n    return z\nD=range(1,8)\ndef evaluate(c,x):\n    y=0\n    for a in reversed(c):y=mul(y,x)^a\n    return y\nbest=max(sum(evaluate(c,x)==power(x,5) for x in D) for c in product(range(8),repeat=4))\nassert best==4\nfor R in combinations(D,5):\n    z=0\n    for x in R:z^=x\n    assert z\nassert 2<4<8-3 and len(D)==8-1\nprint('F8*, k=4, u=X^5, maximum agreements=4, exact distance=3=n-k')\nprint('CONFIRMED')\n",
+     "output": "F8*, k=4, u=X^5, maximum agreements=4, exact distance=3=n-k\nCONFIRMED\n"
+    },
+    "fact": "F₈* 上取 k=4、u=X⁵，穷举全部次数≤3 的码多项式，最大一致点数为 4，故距离 3=n−k。",
+    "at": "2026-12-19T16:39:36Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:39:36Z"
    }
   },
   "A4030.claim_99": {
