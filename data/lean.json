@@ -486296,7 +486296,15 @@
      "at": "2026-12-17T04:05:27Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4030s87.claim_1",
+     "user": "ysuny1172",
+     "issue": 7922,
+     "module": "Sub.S7922",
+     "at": "2026-12-19T13:33:14Z"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -486308,10 +486316,10 @@
    },
    "attached": true,
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
@@ -599045,23 +599053,48 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "实质性",
-      "reason": "Lemma 4.3's classification for U_min is refuted by a parameterized family with 0<k<1/2<e<a<1: CDl holds, but neither printed alternative applies—the displayed formula at (e,⊤) violates the neutral element, and rawTop on a nonzero a is impossible. This is not a single boundary slip and the failure covers an infinite family allowed by the lemma. The Lean development also directly refutes the CDr/U_max implication corresponding to the paper's main Theorem 4.5, so the main theorem is affected.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+   "severity": "笔误",
+   "judge_tries": 1,
+   "judge_held_history": [
+    {
+     "votes": [
+      {
+       "severity": "实质性",
+       "reason": "Lemma 4.3's classification for U_min is refuted by a parameterized family with 0<k<1/2<e<a<1: CDl holds, but neither printed alternative applies—the displayed formula at (e,⊤) violates the neutral element, and rawTop on a nonzero a is impossible. This is not a single boundary slip and the failure covers an infinite family allowed by the lemma. The Lean development also directly refutes the CDr/U_max implication corresponding to the paper's main Theorem 4.5, so the main theorem is affected.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "key": "Audit.A5075.refute_claim_15"
+    }
+   ],
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
      }
-    ],
-    "key": "Audit.A5075.refute_claim_15"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "Lemma 4.3(ii) reuses Eq. (3.16), whose closed endpoint makes U(e,1)=e despite e neutral. It also writes an unscaled product on [a,1]^2: at a=3/4 this gives a²=9/16<a, contradicting the stated closure. For k=1/4,e=1/2,a=3/4, the exact CDl example has nonidempotent U with corrected mixed region min(x,y)<e, scaled bounded sum above a, and F with lower max, middle/otherwise min, and properly scaled product above a; it satisfies the other indicated block/unit conditions. Both defects are local endpoint/normalization notation corrections and restore this witness to case (ii), with no change of the claimed domain. The next left-distributivity theorem explicitly cites Lemma 4.3; the separate printed right-distributivity formula has its own operator-order issue, which does not establish that this lemma is substantively false. The cited original 2013 article abstract is accessible; its full classification was not verified, so this vote assesses the demonstrated printed defects.",
+    "at": "2026-12-19T13:32:25Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:32:25Z"
    }
   },
   "A5075.claim_16": {
@@ -599432,23 +599465,48 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "实质性",
-      "reason": "The sentence after Remark 3.1 asserting that the Yager–Rybalov uninorms are the only such examples is false: the formalisation's `crest` construction gives an idempotent uninorm with an inner neutral element distinct from both `lower` and `upper`, so this is not a mere misprint. That sentence is only a side remark and does not feed the proof of Theorem 4.5, but the paper's main theorem does not survive independently: `refute_claim_10` formalises the U_max∩WCU/CDr case of Theorem 4.5 and constructs a counterexample, so the claimed right distributive law is itself false.",
-      "provider": "peer",
-      "model": "deepseek-v4.1-flash"
+   "severity": "轻微",
+   "judge_tries": 1,
+   "judge_held_history": [
+    {
+     "votes": [
+      {
+       "severity": "实质性",
+       "reason": "The sentence after Remark 3.1 asserting that the Yager–Rybalov uninorms are the only such examples is false: the formalisation's `crest` construction gives an idempotent uninorm with an inner neutral element distinct from both `lower` and `upper`, so this is not a mere misprint. That sentence is only a side remark and does not feed the proof of Theorem 4.5, but the paper's main theorem does not survive independently: `refute_claim_10` formalises the U_max∩WCU/CDr case of Theorem 4.5 and constructs a counterexample, so the claimed right distributive law is itself false.",
+       "provider": "peer",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "key": "Audit.A5075.refute_claim_25"
+    }
+   ],
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
      }
-    ],
-    "key": "Audit.A5075.refute_claim_25"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "The exclusivity remark after Remark 3.1 is false both mathematically and as a pre-2019 literature assertion. For e=1/2, take the printed lower uninorm on [0,1)^2 and make 1 absorbing; it is associative and idempotent by adjoining a greatest-priority element, and monotone in the usual order. Values at (0,1) and (0,3/4) distinguish it from the two printed functions. In addition, Ruiz and Torrens (Kybernetika 40, 2004, Example 2, p.29) explicitly give the right-continuous idempotent uninorm min(x,y) if x+y<1 and max otherwise, with neutral 1/2; at (1/4,7/8) and (1/4,5/8) it differs from the two printed examples. This refutes the historical reading as well. The remark is independent of the later distributivity theorems, which have their own separate claims; grading it as substantive because another theorem is false would conflate distinct errors. Source: https://dml.cz/bitstream/handle/10338.dmlcz/135576/Kybernetika_40-2004-1_3.pdf#page=10",
+    "at": "2026-12-19T13:32:25Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:32:25Z"
    }
   },
   "A5075.claim_26": {
@@ -724677,11 +724735,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4030.claim_87",
+     "user": "ysuny1172",
+     "issue": 7922,
+     "module": "Sub.S7922",
+     "at": "2026-12-19T13:33:14Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -724796,8 +724862,8 @@
   "parts": {
    "lean_archive.json": "0b1d79fa32a8e28d18ddc48fa9cb3c53d2810d889ce9879b97aa46de1626be39",
    "lean_blobs/00.json": "51293585260febc8a3de71a0bc5389daba3fe1976d1768b7f2886afb8f8138f5",
-   "lean_blobs/01.json": "7a100ba052c24414565ac3c9248ff3820a3b111611abac0f7915018e0d21dd8d",
-   "lean_blobs/02.json": "60605a89037bf863233e1736c7b9469fdf2b36e396b131472a62903e256f8d47",
+   "lean_blobs/01.json": "7a4d2d8eefdddbf0b8b043b47f51ee8e1bad60f04d9b61913800f6ff5c8830bc",
+   "lean_blobs/02.json": "8493368352a0a02de08e090b5237c51f2234ddd470206cb45a8cf9ed639b39bb",
    "lean_blobs/03.json": "7ad5cda80e7b12f46228f00da4c617041e10f34e68ddaad0b3adb6dc4901cd82",
    "lean_blobs/04.json": "e9cf0cd35a4886bed090cde994901d64dd6f2c1a81ce54fc668b148a6e455f7f",
    "lean_blobs/05.json": "f61299fd9685fcab9e9a15a575e9cd0a358e3d06f3b20be5fd8350b21744dc62",
