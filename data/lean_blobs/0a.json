@@ -43116,6 +43116,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Example 6.6 (the product t-norm example), the paper prints the negation restriction as φ_{y,⋆} while the context listed is over {x}; a faithful formalisation keeping the y-row is indeed refuted. The same example's displayed computation uses φ_{x,⋆}, and the analogous three-chain example also keeps x, so changing the subscript y to x is the evident intended correction and makes the assertion true. This is only an illustrative example; the proof of Theorem 3.2 and the paper's main contributions do not depend on it.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "year": 2025
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Exact arithmetic with Fraction; a = 1/2\nphi(x,star) = 0 , phi(y,star) = 1/2\nneg phi(x,star) = 1 , neg phi(y,star) = 0\n\nPrinted FCA expression:\n  (mu -> 0) -> 0 = 1\n  (mu -> a) -> a = 1/2\n  full closure = 1/2\n  restriction to {x} = 1\n  restriction to {y} = 1/2\n\nRST reduct criterion, evaluated at lambda(star) = 1/2\n  (neg phi)^exists (neg phi)^forall full value = 1/2\n  same composition on retained subset {x}    = 1/2\n  same composition on retained subset {y}    = 0\n\nThe FCA calculation reproduces 1 * (1 -> a) = 1/2 = a.\nBut the retained-{y} RST composition is 0 whereas the full composition is 1/2 .\nSince these differ, retaining {y} does not satisfy the paper's RST reduct equality.\n(Retaining {x} gives 1/2 , consistent with the analogous three-chain case.)\n\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\n\n# Product t-norm on [0,1] and its residuum:\n#   x * y = x y\n#   x -> y = 1 if x <= y, else y / x\ndef mul(x, y):\n    return x * y\n\ndef imp(x, y):\n    if x <= y:\n        return ONE\n    return y / x          # here x > y >= 0, so x > 0\n\ndef neg(x):\n    return imp(x, ZERO)\n\ndef meet(values):\n    return min(values)\n\ndef join(values):\n    return max(values)\n\n# The counterexample uses a in (0,1); pick a = 1/2.\na = Fraction(1, 2)\n\n# Context ({x,y},{star}, phi), with phi(x,star)=0 and phi(y,star)=a.\nphi = {\"x\": ZERO, \"y\": a}\n\n# Negation of phi in the product residuated lattice.\nq = {obj: neg(val) for obj, val in phi.items()}\n\n# Printed formula for FCA: choose mu(star) = a, so 0 < mu <= a.\nmu = a\n\n# ((mu -> 0) -> 0)\ndouble_neg_mu = imp(imp(mu, ZERO), ZERO)\n\n# ((mu -> a) -> a)\nsecond_y = imp(imp(mu, a), a)\n\n# Full FCA closure at star: meet over objects x,y.\nfca_full = meet([\n    imp(imp(mu, phi[\"x\"]), phi[\"x\"]),\n    imp(imp(mu, phi[\"y\"]), phi[\"y\"]),\n])\n\n# Restriction retaining {x} or {y}.\nfca_keep_x = imp(imp(mu, phi[\"x\"]), phi[\"x\"])\nfca_keep_y = imp(imp(mu, phi[\"y\"]), phi[\"y\"])\n\n# RST composition (neg phi)^exists (neg phi)^forall acting on one-coordinate\n# lambda with lambda(star)=t.  For finite object set, exists = max, forall = meet.\ndef rst_composition(objs, t):\n    # (q^forall(lambda))(obj) = q(obj) -> t\n    # (q^exists(mu))(star) = max_obj mu(obj) * q(obj)\n    return join([\n        mul(imp(q[obj], t), q[obj])\n        for obj in objs\n    ])\n\nt = a\nrst_full = rst_composition([\"x\", \"y\"], t)\nrst_keep_x = rst_composition([\"x\"], t)\nrst_keep_y = rst_composition([\"y\"], t)   # the instance used by the Lean refutation\n\nprint(\"Exact arithmetic with Fraction; a =\", a)\nprint(\"phi(x,star) =\", phi[\"x\"], \", phi(y,star) =\", phi[\"y\"])\nprint(\"neg phi(x,star) =\", q[\"x\"], \", neg phi(y,star) =\", q[\"y\"])\nprint()\nprint(\"Printed FCA expression:\")\nprint(\"  (mu -> 0) -> 0 =\", double_neg_mu)\nprint(\"  (mu -> a) -> a =\", second_y)\nprint(\"  full closure =\", fca_full)\nprint(\"  restriction to {x} =\", fca_keep_x)\nprint(\"  restriction to {y} =\", fca_keep_y)\nprint()\nprint(\"RST reduct criterion, evaluated at lambda(star) =\", t)\nprint(\"  (neg phi)^exists (neg phi)^forall full value =\", rst_full)\nprint(\"  same composition on retained subset {x}    =\", rst_keep_x)\nprint(\"  same composition on retained subset {y}    =\", rst_keep_y)\nprint()\nprint(\"The FCA calculation reproduces 1 * (1 -> a) =\", fca_full, \"= a.\")\nprint(\"But the retained-{y} RST composition is\", rst_keep_y,\n      \"whereas the full composition is\", rst_full, \".\")\nprint(\"Since these differ, retaining {y} does not satisfy the paper's RST reduct equality.\")\nprint(\"(Retaining {x} gives\", rst_keep_x, \", consistent with the analogous three-chain case.)\")\n\n# The printed reduct claim fails on the {y} instance supplied by the Lean refutation.\nconfirmed = (\n    double_neg_mu == ONE\n    and fca_full == a\n    and fca_keep_x == ONE\n    and q[\"x\"] == ONE\n    and q[\"y\"] == ZERO\n    and rst_keep_y != rst_full\n)\n\nprint()\nif confirmed:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 6 节的 Example 6.6，在乘积 t-范数、a=1/2、保留对象子集 {y} 且取 λ(⋆)=1/2 时，RST 化简所要求的子上下文 (¬φ_{ {y},{⋆} })^∃(¬φ_{ {y},{⋆} })^∀(λ)(⋆) 应等于全上下文值 1/2，实际为 0。",
+    "at": "2026-12-19T23:35:41Z",
+    "passed": true,
+    "publish_at": "2026-12-19T23:35:41Z"
    }
   },
   "A5509.claim_15": {
