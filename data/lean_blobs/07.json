@@ -42846,6 +42846,30 @@
   "A6872.claim_7": {
    "original": "If each $c_t$ is $L$-Lipschitz, then for $n$ sufficiently large and $\\nu = \\frac{R}{C\\sqrt{n}}$, $\\alpha = \\frac{\\delta}{r}$, and $\\delta = n^{-.25}\\sqrt{\\frac{RdCr}{3(Lr+C)}}$, $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq 2n^{3/4}\\sqrt{3RdC(L+C/r)}$.",
    "plain": "设 $d \\ge 1$，$0 < r \\le R$，$C, L > 0$。存在阈值 $N_0$，使得对所有 $n \\ge N_0$、所有满足 $r\\mathbb{B} \\subseteq S \\subseteq R\\mathbb{B}$ 的闭凸集 $S$ 及所有 $S$ 上有界于 $[-C, C]$ 的 $L$-Lipschitz 凸函数 $c_1, \\dots, c_n$，取 $\\nu = \\frac{R}{C\\sqrt{n}}$、$\\delta = n^{-1/4}\\sqrt{\\frac{RdCr}{3(Lr+C)}}$、$\\alpha = \\frac{\\delta}{r}$ 时，BGD 的期望遗憾满足 $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\sum_{t=1}^n c_t(x^*) \\le 2n^{3/4}\\sqrt{3RdC(L+C/r)}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6872,
+     "verdict": "ok",
+     "note": "The paper says: “If each c_t is L-Lipschitz, then for n sufficiently large and ν = R/(C√n), α = δ/r, and δ = n^(-.25)√(RdCr/(3(Lr+C))), … the expected regret … is at most 2n^(3/4)√(3RdC(L+C/r)).” The Lean parameters, threshold quantifier, L-Lipschitz and bounded-convex hypotheses, and strict/non-strict bounds agree. Stating the bound against every x* ∈ S is equivalent to subtracting the minimum when S is compact, as ensured here.",
+     "readback": "For every positive dimension d and positive reals r, R, C, L with r ≤ R, there exists a threshold N0 such that, for every n ≥ N0 and every closed convex set S with r times the unit ball contained in S and S contained in R times the unit ball, every sequence of convex functions c_t : S → ℝ bounded by C and L-Lipschitz on S, setting ν = R/(C√n), δ = n^(-1/4)√(R d C r/(3(Lr+C))), and α = δ/r, the expected total cost of the BGD algorithm is at most the cost of every x* ∈ S plus 2 n^(3/4)√(3 R d C (L + C/r)).",
+     "at": "2026-12-19T07:38:50Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-19T07:38:50Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -42863,7 +42887,17 @@
   },
   "A6905.claim_7": {
    "original": "Let $A_1,\\cdots,A_{\\mmu}$ be $n \\times n$ nonnegative matrices and let $M_0,M_1,\\cdots,M_{\\mmu-1}$ be the block matrices displayed in Lemma 7. For any $i\\in\\{1,2,\\cdots,\\mmu-1\\}$, if $\\mathcal{G}(\\F(M_i))$ contains a spanning tree, then $M_i\\in\\Gamma_s$.",
-   "plain": "设 A_1,…,A_μ 是 n×n 非负矩阵。M_0 取论文展示的矩阵（首个对角块与次对角块为单位阵），M_i = M_0^i + N（N 的首个分块行是 [A_1,…,A_μ]，其余为零）；这正是论文证明里写下的恒等式 M_i = M_0^i + N，我按它定义 M_i。F(A) 是分块矩阵首个分块行的块和，于是 F(M_i) = I + Σ_j A_j。结论：对任意 1≤i≤μ−1，若 G(F(M_i)) 含生成树，则 M_i∈Γ_s，即 G(M_i) 含生成树且其根顶点有自环。读法：G(A) 按论文定义（边 (v_j,v_i) 当且仅当 a_ij>0）；生成树按论文第 323–330 行（根可沿路径到达所有顶点）；顶点集写成 Fin μ × Fin n（第 s 块第 j 个顶点是 u_{sn+j}）；并假设 μ>0（μ=0 时 i 的范围为空）。"
+   "plain": "设 A_1,…,A_μ 是 n×n 非负矩阵。M_0 取论文展示的矩阵（首个对角块与次对角块为单位阵），M_i = M_0^i + N（N 的首个分块行是 [A_1,…,A_μ]，其余为零）；这正是论文证明里写下的恒等式 M_i = M_0^i + N，我按它定义 M_i。F(A) 是分块矩阵首个分块行的块和，于是 F(M_i) = I + Σ_j A_j。结论：对任意 1≤i≤μ−1，若 G(F(M_i)) 含生成树，则 M_i∈Γ_s，即 G(M_i) 含生成树且其根顶点有自环。读法：G(A) 按论文定义（边 (v_j,v_i) 当且仅当 a_ij>0）；生成树按论文第 323–330 行（根可沿路径到达所有顶点）；顶点集写成 Fin μ × Fin n（第 s 块第 j 个顶点是 u_{sn+j}）；并假设 μ>0（μ=0 时 i 的范围为空）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6905,
+     "verdict": "ok",
+     "note": "The paper states: “For any i∈{1,2,…,μ̂−1}, if G(F(M_i)) contains a spanning tree, then M_i∈Γ_s.” The Lean statement preserves the nonnegativity hypothesis, the index range 1≤i≤μ−1, the block definitions M_i=M₀^i+N, and the top-row block sum F. Its graph reachability and positive diagonal condition are exactly the definition of Γ_s, namely a spanning tree whose root has a self-loop. No bound, hypothesis, or printed convention differs.",
+     "readback": "For every positive integer μ and every natural number n, every μ-tuple A₁,…,A_μ of nonnegative n×n real matrices, and every integer i with 1 ≤ i ≤ μ−1, if the graph of F(M_i) contains a spanning tree—where M_i=M₀^i+N and F sums the top block row—then M_i belongs to Γ_s, meaning its graph contains a spanning tree whose root has a positive diagonal self-loop.",
+     "at": "2026-12-19T07:38:50Z"
+    }
+   ]
   },
   "A3307s23.claim_1": {
    "original": "p. 25, vanishing inner product of a compact and a weak-mixing function along the same Følner sequence."
