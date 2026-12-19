@@ -2357,7 +2357,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -11076,7 +11076,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    },
    "differ": {
@@ -13444,7 +13444,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    },
    "differ": {
@@ -30467,7 +30467,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -44826,7 +44826,17 @@
   },
   "A6802.claim_7": {
    "original": "The information diffusion mechanism is weakly budget-balanced and its revenue is always greater than or equal to the revenue of the VCG in social networks.",
-   "plain": "照印刷版 Theorem 3 写成全称形式: 对任一剖面 (报告非负; 参与集 reachSet 非空), 对任一满足 IDM 数据与支付关系的 (n, seq, wp, pay) -- 即 seq 是最高报告者 m 的扩散临界序列 (末位为 m、恰含 m 与对 m 为扩散临界节点的全部买家、互异、相邻 dSet 递减), wp 是满足分配规则的首个位置, pay 按支付规则取值 (赢家付 v*_{-d_i}, 前段成员付相邻两项之差, 其余为 0) -- 都有 IDM 总收入非负, 且不小于同一剖面下 VCG 的总收入. 编码沿用第一版: init 为卖家初始告知集, diff i 为 i 的扩散集, reachSet 为参与集, dSet i = {i} 并 {j : i 是 j 的临界节点}, topVal 为集合上的最高报告 (空集取 0), VCG 支付按式 (1) 用 vcgWinner 的平局选择实现. 审核指出的弱点: 原写法断言存在一个满足支付关系的 pay, 把机制结果弱化成某个结果; 现改为对任意满足 IDM 规则的结果全称量化 (覆盖最高报告者平局与分配平局的所有可能), 不再有存在式弱化."
+   "plain": "照印刷版 Theorem 3 写成全称形式: 对任一剖面 (报告非负; 参与集 reachSet 非空), 对任一满足 IDM 数据与支付关系的 (n, seq, wp, pay) -- 即 seq 是最高报告者 m 的扩散临界序列 (末位为 m、恰含 m 与对 m 为扩散临界节点的全部买家、互异、相邻 dSet 递减), wp 是满足分配规则的首个位置, pay 按支付规则取值 (赢家付 v*_{-d_i}, 前段成员付相邻两项之差, 其余为 0) -- 都有 IDM 总收入非负, 且不小于同一剖面下 VCG 的总收入. 编码沿用第一版: init 为卖家初始告知集, diff i 为 i 的扩散集, reachSet 为参与集, dSet i = {i} 并 {j : i 是 j 的临界节点}, topVal 为集合上的最高报告 (空集取 0), VCG 支付按式 (1) 用 vcgWinner 的平局选择实现. 审核指出的弱点: 原写法断言存在一个满足支付关系的 pay, 把机制结果弱化成某个结果; 现改为对任意满足 IDM 规则的结果全称量化 (覆盖最高报告者平局与分配平局的所有可能), 不再有存在式弱化.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6802,
+     "verdict": "ok",
+     "note": "The paper states that IDM \"is weakly budget-balanced and its revenue is always greater than or equal to the revenue of the VCG in social networks.\" The Lean conclusion gives both inequalities in the required directions. The abstract reachability formulation preserves the printed d_i and -d_i definitions, and an empty maximum is treated as zero consistently with the zero reserve price.",
+     "readback": "The Lean claim says that for any finite set of agents, nonnegative bids, and nonempty reachable set, whenever a highest-bid diffusion sequence, a first qualifying winner position, and payment vector satisfy the IDM sequence, winner, and payment conditions, the sum of IDM payments is nonnegative and is at least the sum of the VCG payments computed from the same reachability and removal-of-critical-node sets.",
+     "at": "2026-12-19T06:54:09Z"
+    }
+   ]
   },
   "A6806.claim_9": {
    "original": "For almost any (that is, except on a set of Lebesgue measure zero) triple $(A,B,C)$, the number of correctable errors (sensor and actuator errors) after $T = n$ steps is maximal and equal to $\\lceil p/2 - 1 \\rceil$.",

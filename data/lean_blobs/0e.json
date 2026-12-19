@@ -24648,7 +24648,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -45814,7 +45814,17 @@
   },
   "A6802.claim_4": {
    "original": "For all $\\mathbf{a}^\\prime \\in A$, all $i\\in N_{-s}$, $p_i^{idm}(\\mathbf{a'})$ is independent of $v_i^\\prime$.",
-   "plain": "照印刷版 Lemma 2 写成: 对任一可行剖面 a (定义 1: 收不到信息的买家动作为 null; 参与买家 a i = some (v_i', r_i') 且 v_i' 非负、r_i' 包含于其邻居集 r_i) 与任一非卖家买家 i, 只把 i 的报告 v_i' 改成任意非负 newv (r_i' 与他人动作不变, 剖面经 update 得 a'), 则 IDM 支付函数在 i 处的取值不变: p_i^idm(a') = p_i^idm(a). 编码: 买家为有限类型 Fin n, 区分卖家 s; 邻居集 neb 满足 r_i 包含于 N\\{i} 且 r_i 非空; 信息到达用从 s 出发的可达关系 (卖家出边为 r_s, 参与买家出边为其上报的 r_i'); d_i = {i} 并 {j : i 是 j 的扩散临界节点}; -d_i = 非卖家买家去掉 d_i; v*_S 为 S 中非 null 者的最高报告 (空集取 0); C_i 为 i 的扩散临界序列; 赢家 w 由分配规则 (平局取 C_m 中最小下标) 确定; 支付 p_i^idm 为: i = w 时 v*_{-d_i}; i 在 C_w 中时 v*_{-d_i} - v*_{-d_next}; 否则 0. 注意: 按印刷版字面这条 Lemma 可能不成立 -- 论文的证明先固定买家身份 (倒霉/普通/在途/赢家) 再论支付, 但改 v_i' 可以改变最高报告者 m、临界序列与 i 的身份 (论文自己在 Figure 2 的注释里说普通买家 G 把报告改成 15 就能成为赢家), 此时 p_i 会从 0 变成正的 v*_{-d_i}; 本条照印刷版忠实形式化, 不顺手改陈述, 这个疑点留给后续证伪."
+   "plain": "照印刷版 Lemma 2 写成: 对任一可行剖面 a (定义 1: 收不到信息的买家动作为 null; 参与买家 a i = some (v_i', r_i') 且 v_i' 非负、r_i' 包含于其邻居集 r_i) 与任一非卖家买家 i, 只把 i 的报告 v_i' 改成任意非负 newv (r_i' 与他人动作不变, 剖面经 update 得 a'), 则 IDM 支付函数在 i 处的取值不变: p_i^idm(a') = p_i^idm(a). 编码: 买家为有限类型 Fin n, 区分卖家 s; 邻居集 neb 满足 r_i 包含于 N\\{i} 且 r_i 非空; 信息到达用从 s 出发的可达关系 (卖家出边为 r_s, 参与买家出边为其上报的 r_i'); d_i = {i} 并 {j : i 是 j 的扩散临界节点}; -d_i = 非卖家买家去掉 d_i; v*_S 为 S 中非 null 者的最高报告 (空集取 0); C_i 为 i 的扩散临界序列; 赢家 w 由分配规则 (平局取 C_m 中最小下标) 确定; 支付 p_i^idm 为: i = w 时 v*_{-d_i}; i 在 C_w 中时 v*_{-d_i} - v*_{-d_next}; 否则 0. 注意: 按印刷版字面这条 Lemma 可能不成立 -- 论文的证明先固定买家身份 (倒霉/普通/在途/赢家) 再论支付, 但改 v_i' 可以改变最高报告者 m、临界序列与 i 的身份 (论文自己在 Figure 2 的注释里说普通买家 G 把报告改成 15 就能成为赢家), 此时 p_i 会从 0 变成正的 v*_{-d_i}; 本条照印刷版忠实形式化, 不顺手改陈述, 这个疑点留给后续证伪.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6802,
+     "verdict": "ok",
+     "note": "The paper states: \"For all a'∈A, all i∈N_{-s}, p_i^{idm}(a') is independent of v_i'.\" The Lean statement expresses exactly this fixed-profile comparison, with the paper's feasibility, nonnegative-valuation, and reported-neighbor-subset requirements retained. Empty maxima default to zero, consistently with the seller's zero reserve price.",
+     "readback": "The Lean claim says that for every finite network with a distinguished seller and an irreflexive, nonempty neighbor set for every agent, every feasible action profile, every non-seller agent i, and every nonnegative replacement reported value, changing only i's reported value while keeping the rest of i's action fixed does not change i's IDM payment.",
+     "at": "2026-12-19T06:54:09Z"
+    }
+   ]
   },
   "A5169s4.claim_1": {
    "original": "Remark 2.1 p. 3, using the summand condition from Definition 2.5, p. 2 including the strict product condition."
