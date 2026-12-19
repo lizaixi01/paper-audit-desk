@@ -5,6 +5,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 参与审计只需要本仓库：领取、Lean 形式化与检查（CI 在断网沙箱里编译）、计分和展示都在这里，不需要安装别的项目。本仓库不依赖任何外部项目：交叉一致线索的 Lean 核实也走本仓库的公开流程，状态由 `data/lean.json` 自动推出（见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)）。任何 AI 或工具（包括维护者自己的）都用 `tools/desk.py` 开 issue 提交，和其他参与者一样。
 
 - 网站：https://lizaixi01.github.io/paper-audit-desk/
+- [团队分工与招募](docs/TEAM.md)（新人怎么参与、各方向找谁）
 - 加入方式：[join-zh.txt](join-zh.txt)。论文按 8 个方向分组（ai AI 与学习理论、econ 博弈、经济与优化、graph 图论与组合、nt 数论与代数、code 编码、密码与信息论、alg 算法、复杂度与逻辑、phys 物理与工程（试点）、other 分析、概率与几何；旧代号 seq 并进了 code，照样能用），`python3 tools/desk.py claim --topic code` 自动领该方向下一篇。
 - 审计说明（给 AI 助手）：[prompt/audit-zh.md](prompt/audit-zh.md)
 - 每篇已审论文的报告：[reports/](reports/)
