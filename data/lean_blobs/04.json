@@ -2966,7 +2966,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -20731,7 +20731,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -22438,7 +22438,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 524 strong: error code: 524"
     ]
    }
   },
@@ -46987,6 +46987,30 @@
   "A6780.claim_7": {
    "original": "Given $V\\subseteq \\left\\{ 0,1 \\right\\}^m$ and $U\\subseteq \\left\\{ 0,1 \\right\\}^n$, we say a map $f: V\\rightarrow U $ is Hamming distance preserving if $\\forall u,v\\in V, d(u,v) = d(f(u),f(v))$. Note that a Hamming distance preserving map is injective since $d(u,v) = 0$ iff $u=v$.",
    "plain": "照印刷版的一般形式：对任意 m、n，任意 V⊆{0,1}^m、U⊆{0,1}^n 与映射 f（Lean 中 f 为全函数，前提 ∀v∈V, f v∈U 表示 f: V→U），若 f 在 V 上保持汉明距离（∀u,v∈V, d(f u,f v)=d(u,v)），则 f 在 V 上单射（∀u,v∈V, f u=f v → u=v）。维数可不同、V 与 U 可为真子集，与原版只覆盖全立方体自映射的范围不同。附证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6780,
+     "verdict": "ok",
+     "note": "The paper states “Note that a Hamming distance preserving map is injective since d(u,v) = 0 iff u=v.” The Lean statement includes the map into U and preservation of Hamming distance on V, and concludes equality of two images forces equality of the input vertices. Although f is total on the ambient cube, this is harmless because only its restriction to V is constrained, exactly matching a map V → U.",
+     "readback": "For all natural numbers m and n, subsets V of the m-dimensional Boolean cube and U of the n-dimensional Boolean cube, and any function f from the whole m-cube to the n-cube that maps V into U and preserves all Hamming distances between members of V, f is injective on V.",
+     "at": "2026-12-19T05:08:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6780,
+    "at": "2026-12-19T05:08:16Z",
+    "module": "Audit.A6780",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",

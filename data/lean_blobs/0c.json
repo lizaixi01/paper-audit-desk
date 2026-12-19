@@ -47084,6 +47084,30 @@
   "A6744.claim_6": {
    "original": "If a sequence $\\{a_k\\} \\subset \\mathbb{R}$ obeys: $a_k \\ge 0$ and $\\sum_{t=1}^\\infty a_t < \\infty$, then we have: (i) $\\lim_{k\\to\\infty} a_k = 0$; (ii) $\\frac{1}{k}\\sum_{t=1}^k a_t = O(1/k)$; (iii) $\\min_{t\\le k}\\{a_t\\} = o(1/k)$.",
    "plain": "若非负实数列 $\\{a_k\\}$ 满足 $a_k \\ge 0$ 且 $\\sum_{t=1}^\\infty a_t < \\infty$，则 (i) $\\lim_{k\\to\\infty} a_k = 0$；(ii) 滑动平均 $\\frac{1}{k}\\sum_{t=1}^k a_t = O(1/k)$；(iii) 前 $k$ 项最小值 $\\min_{1\\le t\\le k} a_t = o(1/k)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6744,
+     "verdict": "ok",
+     "note": "The paper says: 'If a sequence {a_k} ... obeys: a_k >= 0 and sum_{t=1}^{infinity} a_t < infinity,' then its limit is 0, its running average is O(1/k), and its running minimum is o(1/k). Lean states all three conclusions with the sum starting at index 1; its value at k = 0 for the running minimum is irrelevant under the atTop filter.",
+     "readback": "For every nonnegative real sequence whose shifted series sum from t=1 to infinity is summable, the sequence tends to 0, the average of its first k terms is O(1/k), and the minimum among its first k terms is o(1/k).",
+     "at": "2026-12-19T05:08:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-19T05:08:17Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47119,7 +47143,17 @@
   },
   "A6791.claim_1": {
    "original": "|S(T)| \\leq 0.111 \\log T + 0.275 \\log\\log T + 2.450, for T \\geq e.",
-   "plain": "对所有实数 T ≥ e，|S(T)| ≤ 0.111 log T + 0.275 log log T + 2.450。S(T) 是临界线上 ζ 的辐角除以 π；Lean 里用标准关系 N(T) = θ(T)/π + 1 + S(T) 把它定义为 S(T) = N(T) - θ(T)/π - 1，其中 N(T) 是 0 < Re ρ < 1、0 < Im ρ < T 的 ζ 零点按重数计的总数，θ(T) = Im log Γ(1/4 + iT/2) - (T/2) log π 取 θ(0)=0 的连续分支。这正是论文 (N2) 给出的 S(T)（πN(T) = Δ_C arg π^{-s/2} + Δ_C arg s(s-1) + Δ_C arg Γ(s/2) + πS(T)）。"
+   "plain": "对所有实数 T ≥ e，|S(T)| ≤ 0.111 log T + 0.275 log log T + 2.450。S(T) 是临界线上 ζ 的辐角除以 π；Lean 里用标准关系 N(T) = θ(T)/π + 1 + S(T) 把它定义为 S(T) = N(T) - θ(T)/π - 1，其中 N(T) 是 0 < Re ρ < 1、0 < Im ρ < T 的 ζ 零点按重数计的总数，θ(T) = Im log Γ(1/4 + iT/2) - (T/2) log π 取 θ(0)=0 的连续分支。这正是论文 (N2) 给出的 S(T)（πN(T) = Δ_C arg π^{-s/2} + Δ_C arg s(s-1) + Δ_C arg Γ(s/2) + πS(T)）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6791,
+     "verdict": "ok",
+     "note": "The printed theorem says: “|S(T)| ≤ 0.111 log T + 0.275 log log T + 2.450, for T ≥ e.” The Lean statement has the same range, coefficients, strictness and bound, with the usual definition of S(T) via N(T) and the continuous Riemann–Siegel theta function.",
+     "readback": "For every real T ≥ e, with N(T) counting with multiplicity the nontrivial zeros of the Riemann zeta-function with 0 < Im(ρ) < T and 0 < Re(ρ) < 1, θ(T) = ∫_0^T (½ Re ψ(¼ + it/2) − ½ log π) dt, and S(T) = N(T) − θ(T)/π − 1, one has |S(T)| ≤ 0.111 log T + 0.275 log log T + 2.450.",
+     "at": "2026-12-19T05:28:33Z"
+    }
+   ]
   },
   "A6806.claim_8": {
    "original": "Let a control system of the form $x^{(t+1)} = Ax^{(t)} + B(K^{(t)}(y^{(0)}, \\dots, y^{(t)}) + w^{(t)})$, $y^{(t)} = Cx^{(t)} + e^{(t)}$ be given. The following are equivalent: (i) The system is not resilient against $q$ attacks after $T$ steps; (ii) There exists $x \\neq 0$, and vectors $w^{(0)}, \\dots, w^{(T-2)}$ and $e^{(0)}, \\dots, e^{(T-1)}$ with $|\\mathrm{supp}(w^{(0)})\\cup\\dots\\cup\\mathrm{supp}(w^{(T-2)})|+|\\mathrm{supp}(e^{(0)})\\cup\\dots\\cup\\mathrm{supp}(e^{(T-1)})| \\leq 2q$ such that $\\mathcal{O}_T x^{(0)} + \\mathcal{M}_T [Bw^{(0)}; \\dots; Bw^{(T-2)}] + [e^{(0)}; \\dots; e^{(T-1)}] = 0 \\in \\mathbb{R}^{pT}$.",
@@ -47384,6 +47418,10 @@
   },
   "A3306s17.claim_1": {
    "original": "In fact, for $n\\ge n_0$ W_{9 n}\\equiv\\begin{cases} (-1)^n\\pmod{3^{\\frac{3 n_0-1}{2}}}&\\text{if $n_0$ is odd}; (-1)^n\\pmod{3^{\\frac{3 n_0}{2}-1}}&\\text{if $n_0$ is even}. \\end{cases}"
+  },
+  "A7465.claim_1": {
+   "original": "Theorem 2.2. Let E be a nil evolution algebra with basis {e1, . . . , en}. Then for the elements of the matrix A = (aij) the following relation holds: (2.1) a_{i1 i2} a_{i2 i3} . . . a_{ik i1} = 0, for all i1, . . . , ik ∈ {1, . . . , n} and k ∈ {1, . . . , n}, with i_p ≠ i_q for p ≠ q.",
+   "plain": "用结构常数矩阵 A : Fin n → Fin n → K 在 K^n 上具体实现 evolution algebra：emul A x y 的第 k 个坐标 = Σ_i x_i y_i A i k（对应 e_i·e_j=0 (i≠j)，e_i·e_i=Σ_k a_ik e_k 的双线性延拓）。rightProd 为右结合幂（列表 foldl emul）；IsNil 即原文 Definition 2.1：每个 x 的某个右幂为 0。claim_1：n≥1、IsNil A，则对任意 1≤k≤n 及单射 i : Fin k → Fin n，循环乘积 ∏_j A(i j)(i (cycNext j)) = 0（cycNext 为循环后继，对应 a_{i1 i2}···a_{ik i1}）。"
   }
  }
 }

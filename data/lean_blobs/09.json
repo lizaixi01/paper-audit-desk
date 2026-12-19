@@ -15508,7 +15508,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -46054,6 +46054,30 @@
   "A6744.claim_1": {
    "original": "Assume $\\mathrm{null}\\{I-W\\}=\\mathrm{span}\\{\\mathbf{1}\\}$. If $\\mathbf{x}^* \\in \\mathbb{R}^{n\\times p}$ satisfies conditions: (1) $\\mathbf{x}^*=W\\mathbf{x}^*$ (consensus), (2) $\\mathbf{1}^\\top \\nabla \\mathbf{f}(\\mathbf{x}^*)=0$ (optimality), then $x^*=x_{(i)}^*$, for any $i$, is a solution to the consensus optimization problem (1).",
    "plain": "设 $n \\ge 1$，$W \\in \\mathbb{R}^{n\\times n}$ 满足 $\\mathrm{null}(I-W)=\\mathrm{span}(\\mathbf{1})$，且每个智能体的目标函数 $f_i : \\mathbb{R}^p \\to \\mathbb{R}$ 凸且可微。若矩阵 $\\mathbf{x}^* \\in \\mathbb{R}^{n\\times p}$ 满足一致性条件 $\\mathbf{x}^* = W\\mathbf{x}^*$ 以及一阶最优性条件 $\\sum_{i=1}^n \\nabla f_i(x_{(i)}^*) = 0$，则对任意 $i$，行向量 $x_{(i)}^*$ 都是共识优化问题 $\\min_{x \\in \\mathbb{R}^p} \\bar{f}(x) = \\frac{1}{n}\\sum_{i=1}^n f_i(x)$ 的全局最优解。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6744,
+     "verdict": "ok",
+     "note": "The paper says: 'Assume null(I-W)=span{1}. If bx* satisfies ... bx*=Wbx* ... one^T df(bx*)=0 ... then x*=x_(i)* ... is a solution.' The Lean conclusion that every row minimizes the averaged objective is equivalent under the stated null-space condition, and n > 0 avoids division by zero in the average.",
+     "readback": "For every positive n, every natural p, every n-by-n real matrix W whose I-W null space is exactly the real span of the all-ones vector, and every convex differentiable family of functions on R^p with the stated gradients, if XStar is fixed by W and the sum of the rows of the gradient matrix at XStar is zero, then every row of XStar minimizes the averaged objective.",
+     "at": "2026-12-19T05:08:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-19T05:08:17Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

@@ -13444,7 +13444,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -22250,7 +22250,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -30467,7 +30467,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -44746,15 +44746,45 @@
   },
   "A6780.claim_4": {
    "original": "The largest $Q_2$-free family of subsets of $[n]$ having at most three different sizes has at most $\\middleresult N$ members where $N = \\binom{n}{\\lfloor n/2 \\rfloor}$，其中 middleresult = 2.15121（主文件第25行宏定义）。",
-   "plain": "按审核意见改为印刷版精确陈述：对一切自然数 n，maxCard3 n ≤ 2.15121·C(n,⌊n/2⌋)，无 ε、无阈值。maxCard3 n 为至多三个不同基数且 Q2-自由的族的最大成员数，C(n, n/2) 中自然数除法 n/2 即 ⌊n/2⌋。原 (intended) 渐近读法（∀ε>0 ∃N0 ∀n≥N0, (2.15121+ε)·N）不是论文印刷的命题，已撤回；印刷版 Theorem 3 亦由 claim_3 一字不差地覆盖，本条按审核要求保留同一印刷版命题。"
+   "plain": "按审核意见改为印刷版精确陈述：对一切自然数 n，maxCard3 n ≤ 2.15121·C(n,⌊n/2⌋)，无 ε、无阈值。maxCard3 n 为至多三个不同基数且 Q2-自由的族的最大成员数，C(n, n/2) 中自然数除法 n/2 即 ⌊n/2⌋。原 (intended) 渐近读法（∀ε>0 ∃N0 ∀n≥N0, (2.15121+ε)·N）不是论文印刷的命题，已撤回；印刷版 Theorem 3 亦由 claim_3 一字不差地覆盖，本条按审核要求保留同一印刷版命题。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6780,
+     "verdict": "problem",
+     "note": "The paper defines Q_2 as “the poset with distinct elements a, b, c, d where a < b, c < d; i.e., the 2-dimensional Boolean lattice,” and then states “The largest Q_2-free family ... having at most three different sizes” has the claimed bound. Lean's q2Free only forbids two separate strict containments a ⊂ b and c ⊂ d among four distinct sets; it omits the remaining comparisons a ⊂ c and b ⊂ d (and the incomparability of the two middle elements) needed for a Boolean-lattice diamond. Thus it forbids many families that are in fact Q_2-free, such as two disjoint comparable pairs in two layers, and the resulting maximum is not the one in the printed theorem. The coefficient, three-size restriction, and central-binomial normalization otherwise match.",
+     "readback": "For every natural number n, the maximum cardinality of a family of subsets of an n-element set that uses at most three distinct subset sizes and in which no four distinct members a,b,c,d have both a a proper subset of b and c a proper subset of d is at most 2.15121 times binom(n, floor(n/2)).",
+     "at": "2026-12-19T05:08:16Z"
+    }
+   ]
   },
   "A6791.claim_2": {
    "original": "For T\\geq T_{0}\\geq e \\bigg|N(T) - \\frac{T}{2\\pi}\\log\\frac{T}{2\\pi e } -\\frac{7}{8}\\bigg| \\leq 0.111 \\log T + 0.275 \\log\\log T + 2.450 + \\frac{0.2}{T_{0}}.",
-   "plain": "对所有实数 T、T0，若 T ≥ T0 ≥ e，则 |N(T) - (T/2π) log(T/(2πe)) - 7/8| ≤ 0.111 log T + 0.275 log log T + 2.450 + 0.2/T0。N(T) 按论文定义：0 < Re ρ < 1 且 0 < Im ρ < T 的 ζ 零点 ρ 按重数计的总数。"
+   "plain": "对所有实数 T、T0，若 T ≥ T0 ≥ e，则 |N(T) - (T/2π) log(T/(2πe)) - 7/8| ≤ 0.111 log T + 0.275 log log T + 2.450 + 0.2/T0。N(T) 按论文定义：0 < Re ρ < 1 且 0 < Im ρ < T 的 ζ 零点 ρ 按重数计的总数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6791,
+     "verdict": "ok",
+     "note": "The paper states: “For T ≥ T₀ ≥ e” the displayed bound with final term “0.2/T₀”. Lean keeps the same ordering of T and T₀, the same logarithm, constant 7/8, and the T₀ rather than T denominator in the last term.",
+     "readback": "For all real numbers T and T₀ with e ≤ T₀ ≤ T, one has |N(T) − (T/(2π)) log(T/(2πe)) − 7/8| ≤ 0.111 log T + 0.275 log log T + 2.450 + 0.2/T₀.",
+     "at": "2026-12-19T05:28:33Z"
+    }
+   ]
   },
   "A6793.claim_4": {
    "original": "Assume $f(x) = f_0(x) + f_1(x)$, where $f_0(\\cdot)$ is continuously differentiable and the directional derivative of $f_1(\\cdot)$ exists at every point $x \\in \\mathcal{X}$. Consider $u_i(x_i,y) = u_{0,i}(x_i,y) + f_1(x)$, where $u_{0,i}(x_i,y)$ satisfies $u_{0,i}(x_i, x) = f_0(x), \\forall x \\in \\mathcal{X}, \\forall i$ and $u_{0,i}(x_i,y) \\ge f_0(y_1,\\ldots,y_{i-1},x_i,y_{i+1},\\ldots,y_n), \\forall x,y \\in \\mathcal{X}, \\forall i$. Then, (B1), (B2), and (B3) hold.",
    "plain": "设 $\\mathcal{X} = \\mathcal{X}_1 \\times \\cdots \\times \\mathcal{X}_n$ 为闭凸乘积集，$f = f_0 + f_1$，其中 $f_0$ 连续可微、$f_1$ 沿块可行方向的方向导数处处存在。令 $u_i(x_i, y) = u_{0,i}(x_i, y) + f_1(y_{-i}, x_i)$，其中每个 $u_{0,i}$ 连续可微且满足紧致上界条件 $u_{0,i}(y_i, y) = f_0(y)$ 与 $u_{0,i}(x_i, y) \\ge f_0(y_{-i}, x_i)$。则 $u_i$ 满足 Assumption 2 中的 (B1)、(B2) 和 (B3)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6793,
+     "verdict": "problem",
+     "note": "The printed Proposition 2 lists only the diagonal equality and the block upper-bound inequality for u0,i; it does not assume that u0,i is continuously differentiable, although Lean adds `∀ i, ContDiff ℝ 1 (Function.uncurry (u₀ i))`. It also repeats the stronger ordinary-limit requirement for f1 instead of the paper’s liminf directional derivative, so Lean silently supplies or strengthens missing hypotheses rather than preserving the printed statement.",
+     "readback": "For block variables in closed convex product sets, if f0 and every u0,i are C^1, f1 has a finite one-sided directional-quotient limit in each feasible block direction, and u0,i satisfies diagonal tightness and blockwise upper-bound inequalities, then u_i(x_i,y)=u0,i(x_i,y)+f1(y with its i-th block replaced by x_i) satisfies B1, B2, and B3.",
+     "at": "2026-12-19T05:28:33Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -44795,6 +44825,16 @@
   "A6806.claim_10": {
    "original": "Let $A,B,C$ be three matrices of appropriate sizes and assume that a control strategy given by the $(K^{(t)})_{t=0,1,\\dots}$ is such that: for any $x^{(0)} \\in \\mathbb{R}^n$ and for any sequence of error vectors $e \\in E_{q,\\infty}$, the sequence $(x^{(t)})$ defined by $x^{(t+1)} = Ax^{(t)}+BK^{(t)}(y^{(0)}, \\dots, y^{(t)})$, $y^{(t)} = Cx^{(t)} + e^{(t)}$ satisfies $\\|x^{(t)}\\| \\leq \\kappa \\alpha^t \\|x^{(0)}\\|$ where $\\kappa > 0$ and where $0 \\leq \\alpha < 1$ is small enough: $\\alpha < \\min\\{ |\\lambda| \\mid \\lambda \\text{ eigenvalue of } A\\}$. Then necessarily $q$ errors are correctable after $n$ steps.",
    "plain": "（估计与控制的分离原理）设输出反馈控制律 $(K^{(t)})$ 对任意初始状态 $x^{(0)}$ 与任意至多 $q$ 个受攻击传感器的攻击序列都能保证闭环状态以 $\\|x^{(t)}\\| \\le \\kappa \\alpha^t \\|x^{(0)}\\|$ 指数衰减，其中 $\\kappa > 0$ 且 $0 \\le \\alpha < 1$ 严格小于 $A$ 的一切特征值模长。则系统必然在 $n$ 步后可纠正 $q$ 个传感器错误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6806,
+     "verdict": "problem",
+     "note": "The printed theorem quantifies over attack sequences “e ∈ E_{q,T}”, where E_{q,T} consists of finite T-step attack sequences, and it does not restrict the Lean-style attack to an infinite horizon. The Lean statement instead assumes a single sensor set of cardinality at most q supporting an infinite sequence e : N → R^p at every time, effectively replacing the paper’s finite-horizon E_{q,T} condition (whose T is left implicit in the printed theorem) rather than reproducing it. The decay constants and conclusion after n steps otherwise match.",
+     "readback": "For every n ≥ 1 and every m, p, q, real A, B, C, output-feedback family, κ > 0 and 0 ≤ α < 1 with α smaller than the modulus of every eigenvalue of A, if every initial state and every infinite sensor-attack sequence whose support is contained for all times in one fixed set of at most q sensors yields a trajectory satisfying ||x^(t)|| ≤ κ α^t ||x^(0)|| for every t, then q sensor errors are correctable from n measurements for (A,C).",
+     "at": "2026-12-19T05:28:33Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

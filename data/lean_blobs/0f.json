@@ -1878,7 +1878,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 524 strong: error code: 524"
+     "模型出错：HTTP 524 peer: error code: 524"
     ]
    }
   },
@@ -20432,7 +20432,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -23882,7 +23882,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -29389,7 +29389,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -32600,7 +32600,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -48018,6 +48018,16 @@
   "A6744.claim_5": {
    "original": "Under Assumptions 1--3, if $\\alpha$ satisfies $0 < \\alpha < \\frac{2\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}}$, then $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 - \\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2 \\ge \\zeta \\|\\mathbf{z}^k - \\mathbf{z}^{k+1}\\|_G^2$, $k=0,1,\\ldots$, where $\\zeta = 1 - \\frac{\\alpha L_{\\mathbf{f}}}{2\\lambda_{\\min}(\\tilde{W})}$. Furthermore, $\\mathbf{z}^k$ converges to an optimal $\\mathbf{z}^*$.",
    "plain": "在假设 1–3 下，设 $L_{\\mathbf{f}} > 0$ 为各梯度 Lipschitz 常数的公共上界且步长满足 $0 < \\alpha < \\frac{2\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}}$，记 $\\mathbf{z}^k = (\\mathbf{q}^k, \\mathbf{x}^k)$、$G = \\mathrm{diag}(I, \\tilde{W})$ 及 $\\zeta = 1 - \\frac{\\alpha L_{\\mathbf{f}}}{2\\lambda_{\\min}(\\tilde{W})}$。则对任意满足引理 3.1 的最优对 $\\mathbf{z}^* = (\\mathbf{q}^*, \\mathbf{x}^*)$（其中 $\\mathbf{q}^* = U\\mathbf{p}$）与所有 $k \\in \\mathbb{N}$，成立收缩不等式 $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 - \\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2 \\ge \\zeta\\|\\mathbf{z}^k - \\mathbf{z}^{k+1}\\|_G^2$；进一步存在最优对 $\\mathbf{z}^*$ 使得 $\\mathbf{z}^k \\to \\mathbf{z}^*$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6744,
+     "verdict": "problem",
+     "note": "The paper allows each Lipschitz constant to satisfy L_{f_i} >= 0 and then states the condition alpha < 2 lambda_min(Wt)/Lf. Lean computes extraLf as the maximum of the L_i, which may be 0, and uses Real division, where 0 is the default value upon division by zero; consequently 0 < alpha < 0 becomes impossible whenever Lf = 0. This silently omits the constant-gradient case instead of handling the zero denominator, even though the printed bound is not meaningful at Lf = 0.",
+     "readback": "Under the mixing, convexity/Lipschitz, and existence assumptions, for alpha > 0 satisfying alpha < 2 times the smallest eigenvalue of Wt divided by Lf, the G-norm squared distance to every stationary pair decreases by at least zeta times the squared G-norm of the step difference, where zeta = 1 - alpha*Lf/(2*lambda_min(Wt)); moreover some stationary pair is the limit of (q^k,x^k).",
+     "at": "2026-12-19T05:08:17Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48092,6 +48102,16 @@
   "A6793.claim_1": {
    "original": "Assume $f(x) = f_0(x) + f_1(x)$, where $f_0(\\cdot)$ is continuously differentiable and the directional derivative of $f_1(\\cdot)$ exists at every point $x \\in \\mathcal{X}$. Consider $u(x,y) = u_0(x,y) + f_1(x)$, where $u_0(x,y)$ is a continuously differentiable function satisfying $u_0(y, y) = f_0(y), \\forall y \\in \\mathcal{X}$ and $u_0(x,y) \\ge f_0(x), \\forall x,y \\in \\mathcal{X}$. Then, (A1), (A2) and (A3) hold for $u(\\cdot,\\cdot)$.",
    "plain": "设 $\\mathcal{X} \\subseteq \\mathbb{R}^m$ 为闭凸集，$f(x) = f_0(x) + f_1(x)$，其中 $f_0$ 连续可微、$f_1$ 在 $\\mathcal{X}$ 内每点沿每个可行方向的方向导数存在（有限极限）。令 $u(x, y) = u_0(x, y) + f_1(x)$，其中 $u_0$ 连续可微且满足 $u_0(y, y) = f_0(y)$ 与 $u_0(x, y) \\ge f_0(x)$（$\\forall x, y \\in \\mathcal{X}$）。则 $u$ 满足假设 (A1)、(A2) 和一阶方向导数一致条件 (A3)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6793,
+     "verdict": "problem",
+     "note": "The paper says “the directional derivative of f1(·) exists at every point x∈X”, where directional derivative was explicitly defined by a limit inferior. Lean instead requires the ordinary finite limit `Filter.Tendsto (fun t => ... / t) ... (nhds L)` in every feasible direction, excluding, for example, oscillatory quotients whose liminf is finite; this is stronger than the printed condition, even though the conclusion itself uses liminf.",
+     "readback": "For every closed convex set X in a finite-dimensional Euclidean space and functions f0, f1, u0, if f0 and the joint function u0 are continuously differentiable, the one-sided difference quotient of f1 converges to a real limit in every feasible direction at every point of X, and u0 satisfies u0(y,y)=f0(y) and u0(x,y)≥f0(x), then u(x,y)=u0(x,y)+f1(x) satisfies conditions A1, A2, and A3.",
+     "at": "2026-12-19T05:28:33Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48128,6 +48148,16 @@
   "A6793.claim_10": {
    "original": "Assume the level set $\\mathcal{X}^0 = \\{x \\mid f(x) \\le f(x^0)\\}$ is compact and Assumption 2 is satisfied. Furthermore, assume that the overlapping essentially cyclic update rule is used and the subproblem (7) has a unique solution for every block $\\vartheta^r$. If $f(\\cdot)$ is regular (with respect to the updated blocks) at every point in the set of stationary points $\\mathcal{X}^*$, then the iterates generated by the BSUM algorithm converges to the set of stationary points, i.e., $\\lim_{r \\to \\infty} d(x^r,\\mathcal{X}^*) = 0$.",
    "plain": "在重叠本质循环规则下，设水平集 $\\mathcal{X}^0$ 紧致、满足 Assumption 2 且每个更新块子集的子问题均有唯一解。原文断言若 $f$ 在驻点集 $\\mathcal{X}^*$ 中的每一点处正则，则重叠本质循环 BSUM 迭代序列满足 $\\lim_{r \\to \\infty} d(x^r, \\mathcal{X}^*) = 0$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6793,
+     "verdict": "problem",
+     "note": "The paper says “Assumption B is satisfied” and that the subproblem “has a unique solution for every block ϑ^r”, while Lean replaces the paper’s single-block u_i by an arbitrary function `u S` for every finite subset S and requires unique minimization from every y∈X. It also changes the printed regularity “with respect to the updated blocks” into regularity with respect to all block coordinates. These are substantial strengthenings/generalizations of the printed hypotheses.",
+     "readback": "For closed convex product constraints with an overlapping essentially cyclic schedule, if a generalized Assumption B holds for every finite set of updated blocks, the BSUM overlap sequence exists, the level set is compact, every update over every set ϑ(r) has a unique minimizer from every point of X, and f is regular in all block coordinates at every stationary point, then the distance from x(r) to the stationary-point set tends to zero.",
+     "at": "2026-12-19T05:28:33Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
