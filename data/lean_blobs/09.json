@@ -46356,19 +46356,59 @@
   },
   "A7099.claim_1": {
    "original": "A linear code $\\mathcal{C}$ over $\\mathrm{GF}(q)$ is minimal if $\\frac{w_{\\min}}{w_{\\max}}> \\frac{q-1}{q}$, where $w_{\\min}$ and $w_{\\max}$ denote the minimum and maximum nonzero Hamming weights in the code $\\mathcal{C}$, respectively.",
-   "plain": "对任意有限域 F（q = |F|）、任意长度 n 和线性码 C ⊆ F^n：设 wmin、wmax 分别是 C 的非零码字汉明重量的最小值与最大值（二者都由非零码字取到，因此 C 含非零码字），若 wmin/wmax > (q-1)/q，则 C 是极小线性码（每个码字 u 只能覆盖形如 a·u 的码字）。这里 wmin、wmax 用「取到 + 界」的关系式定义，而不是任意的上下界。"
+   "plain": "对任意有限域 F（q = |F|）、任意长度 n 和线性码 C ⊆ F^n：设 wmin、wmax 分别是 C 的非零码字汉明重量的最小值与最大值（二者都由非零码字取到，因此 C 含非零码字），若 wmin/wmax > (q-1)/q，则 C 是极小线性码（每个码字 u 只能覆盖形如 a·u 的码字）。这里 wmin、wmax 用「取到 + 界」的关系式定义，而不是任意的上下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7099,
+     "verdict": "ok",
+     "note": "The paper says: “A linear code C over GF(q) is minimal if w_min/w_max > (q-1)/q.” The Lean statement supplies finite field cardinal q, defines wmin and wmax as actual minimum and maximum nonzero weights, preserves the strict inequality, and uses the paper's support-containment notion of covering. The denominator wmax is necessarily positive because wmax is attained by a nonzero codeword.",
+     "readback": "For every finite field F, every length-n linear subspace C of F^n, and natural numbers wmin and wmax that are respectively attained as the minimum and maximum Hamming weights of nonzero codewords of C, if wmin/wmax > (|F|-1)/|F|, then every codeword u of C covers only scalar multiples au of u in C, so C is minimal.",
+     "at": "2026-12-19T10:54:56Z"
+    }
+   ]
   },
   "A7116.claim_2": {
    "original": "Every linear algebraic group is Jordan.",
-   "plain": "按印刷版：线性代数群是 GL_n(k) 的闭子群。Mathlib 没有线性代数群与代数几何作用的定义，本条取论文证明中实际用到的一般群论内容：GL_n(k) 的任意子群都是 Jordan 群（论文原文：子群继承 Jordan 性，而每个线性代数群都同构于某个 GL_n(k) 的子群）。因此该命题涵盖原文结论，且所有线性代数群都在其量词范围内。"
+   "plain": "按印刷版：线性代数群是 GL_n(k) 的闭子群。Mathlib 没有线性代数群与代数几何作用的定义，本条取论文证明中实际用到的一般群论内容：GL_n(k) 的任意子群都是 Jordan 群（论文原文：子群继承 Jordan 性，而每个线性代数群都同构于某个 GL_n(k) 的子群）。因此该命题涵盖原文结论，且所有线性代数群都在其量词范围内。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7116,
+     "verdict": "problem",
+     "note": "The paper states: 'Every linear algebraic group is Jordan,' relying on the facts that 'every linear algebraic group is isomorphic to a subgroup of some GL_n(k)' and that subgroups of Jordan groups are Jordan. The Lean proposition instead ranges over every arbitrary subgroup of GL_n(k), including nonalgebraic subgroups. Although this stronger assertion follows from the printed theorem plus inheritance by subgroups, its quantified object class is not the one in the printed theorem.",
+     "readback": "For every natural number n and every algebraically closed field k of characteristic zero, every arbitrary subgroup G of GL_n(k), without any algebraicity or closedness assumption, is a Jordan group in the bounded-index sense.",
+     "at": "2026-12-19T10:54:56Z"
+    }
+   ]
   },
   "A7118.claim_5": {
    "original": "Let k∈ℤ, k≥2, and xⁱ∈ℝⁿ₊ where i∈[k]. If p>1 then ‖∑_{i=1}^k xⁱ‖_p≤∑_{i=1}^k‖xⁱ‖_p. Moreover, if xⁱ≠θ for all i, then equality holds if and only if there exists α_{i,j}>0 such that xⁱ=α_{i,j}xʲ for all i,j∈[n] with i≠j.",
-   "plain": "k≥2，x⁰,…,x^{k−1} 是有限个逐点非负向量，p>1。则 ‖∑ᵢxⁱ‖_p≤∑ᵢ‖xⁱ‖_p；且当每个 xⁱ 都非零时，等号成立当且仅当任意两个 xⁱ,xʲ（i≠j）相差一个正数倍（存在 α_{i,j}>0 使 xⁱ=α_{i,j}xʲ）。原文印作 i,j∈[n]，但 xⁱ 只对 i∈[k] 定义，按上下文应为 i,j∈[k]；Lean 用 Fin k。原文 k∈ℤ、k≥2，Lean 用 k:ℕ、2≤k。"
+   "plain": "k≥2，x⁰,…,x^{k−1} 是有限个逐点非负向量，p>1。则 ‖∑ᵢxⁱ‖_p≤∑ᵢ‖xⁱ‖_p；且当每个 xⁱ 都非零时，等号成立当且仅当任意两个 xⁱ,xʲ（i≠j）相差一个正数倍（存在 α_{i,j}>0 使 xⁱ=α_{i,j}xʲ）。原文印作 i,j∈[n]，但 xⁱ 只对 i∈[k] 定义，按上下文应为 i,j∈[k]；Lean 用 Fin k。原文 k∈ℤ、k≥2，Lean 用 k:ℕ、2≤k。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7118,
+     "verdict": "problem",
+     "note": "The printed lemma says “there exists α_{i,j}>0 such that x^i=α_{i,j}x^j for all i,j∈[n] with i≠j,” which is evidently a misprint for indices among the k summands because n is the ambient vector dimension and xʲ is indexed by j∈[k]. The Lean statement silently quantifies i and j over Fin k, thereby correcting the printed index range. Under the as-printed rule, that correction is not allowed.",
+     "readback": "For every integer k≥2, every real p>1, and every family of k nonnegative finite-dimensional vectors, the p-norm of their sum is at most the sum of their p-norms; when all k vectors are nonzero, equality holds exactly when every pair xⁱ and xʲ is related by a positive scalar multiplier, with both indices ranging over the k vectors.",
+     "at": "2026-12-19T10:54:56Z"
+    }
+   ]
   },
   "A7118.claim_7": {
    "original": "Let s,t be two integers. If t≥s≥1, then λ₁(S(K_{s+2,t+2}))>λ₁(S(K_{s+1,t+3})).",
-   "plain": "s,t 为整数且 t≥s≥1。λ₁ 表示最大特征值（谱半径）。结论：λ₁(S(K_{s+2,t+2})) > λ₁(S(K_{s+1,t+3}))。Lean 用 s,t:ℕ（条件 t≥s≥1 已排除负数）。"
+   "plain": "s,t 为整数且 t≥s≥1。λ₁ 表示最大特征值（谱半径）。结论：λ₁(S(K_{s+2,t+2})) > λ₁(S(K_{s+1,t+3}))。Lean 用 s,t:ℕ（条件 t≥s≥1 已排除负数）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7118,
+     "verdict": "ok",
+     "note": "The paper states: “Let s,t be two integers. If t≥s≥1, then λ1(S(K_{s+2,t+2}))>λ1(S(K_{s+1,t+3})).” Under the positivity hypothesis, quantifying over natural numbers is equivalent to quantifying over the relevant integers. The Lean subdivision construction correctly replaces one edge of K_{a,b} by a two-edge path, and the strict inequality and parameter orders match.",
+     "readback": "For all natural numbers s and t with 1 ≤ s ≤ t, the largest eigenvalue of the graph obtained by subdividing one edge of K_{s+2,t+2} is strictly greater than the largest eigenvalue of the graph obtained by subdividing one edge of K_{s+1,t+3}.",
+     "at": "2026-12-19T10:54:56Z"
+    }
+   ]
   },
   "A3065s1.claim_1": {
    "original": "pp. 15–16, framed quiver representation of dimension (n,r1,r2,r3), the trace of the printed cyclic potential B3 μ12+B2 μ13+B1 μ23, and the nine stated matrix derivatives evaluated along arbitrary complex directions. The printed sign of μ13 is retained."

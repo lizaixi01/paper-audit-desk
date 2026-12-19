@@ -48867,11 +48867,31 @@
   },
   "A7118.claim_1": {
    "original": "Let G be a triangle-free graph of order at least 3 with m edges. Then λ₁²+λ₂²≤m, where equality holds if and only if G is a blow-up of some member of 𝒢, in which 𝒢={P₂∪K₁,2P₂∪K₁,P₄∪K₁,P₅∪K₁}.",
-   "plain": "设 G 是无三角形的有限简单图，阶 |V(G)|≥3，边数 m=|E(G)|；λ₁≥λ₂ 是邻接矩阵按非增序排列的最大、第二大特征值。结论：λ₁²+λ₂²≤m，且等号成立当且仅当 G 是 𝒢={P₂∪K₁,2P₂∪K₁,P₄∪K₁,P₅∪K₁} 中某个图的 blow-up。blow-up 照原文定义（每个顶点 x 换成独立集 I_x，相邻顶点的部之间连所有边）；原文没有要求 I_x 非空，所以 Lean 采用允许空部的读法。"
+   "plain": "设 G 是无三角形的有限简单图，阶 |V(G)|≥3，边数 m=|E(G)|；λ₁≥λ₂ 是邻接矩阵按非增序排列的最大、第二大特征值。结论：λ₁²+λ₂²≤m，且等号成立当且仅当 G 是 𝒢={P₂∪K₁,2P₂∪K₁,P₄∪K₁,P₅∪K₁} 中某个图的 blow-up。blow-up 照原文定义（每个顶点 x 换成独立集 I_x，相邻顶点的部之间连所有边）；原文没有要求 I_x 非空，所以 Lean 采用允许空部的读法。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7118,
+     "verdict": "ok",
+     "note": "The paper states: “Let G be a triangle-free graph of order at least 3 with m edges. Then λ₁²+λ₂²≤m, where equality holds if and only if G is a blow-up of some member of G.” The Lean statement preserves the order bound, triangle-freeness, inequality, and exact four exceptional blow-up types, with λ₁ and λ₂ taken in non-increasing order.",
+     "readback": "For every finite graph G with at least three vertices that contains no K_3, if λ₁ and λ₂ are its largest and second-largest adjacency eigenvalues, then λ₁² + λ₂² ≤ |E(G)|, with equality if and only if G is an adjacency-preserving blow-up of one of P₂ ∪ K₁, 2P₂ ∪ K₁, P₄ ∪ K₁, or P₅ ∪ K₁.",
+     "at": "2026-12-19T10:54:56Z"
+    }
+   ]
   },
   "A7118.claim_3": {
    "original": "Let G be a non-bipartite graph with order n. If λ₁≥λ₁(S(K_{⌊(n−1)/2⌋,⌈(n−1)/2⌉})) where S(K_{⌊(n−1)/2⌋,⌈(n−1)/2⌉}) denotes a subdivision of K_{⌊(n−1)/2⌋,⌈(n−1)/2⌉} on one edge, then G contains a triangle unless G≅S(K_{⌊(n−1)/2⌋,⌈(n−1)/2⌉}).",
-   "plain": "G 是非二部图，阶 n=|V(G)|。a=⌊(n−1)/2⌋=(n−1)/2，b=⌈(n−1)/2⌉=n/2（ℕ 除法）；S(K_{a,b}) 是把完全二部图 K_{a,b} 的一条边细分一次得到的图（a+b+1 个顶点）。若 λ₁(G)≥λ₁(S(K_{a,b}))，则 G 含三角形，或 G 同构于 S(K_{a,b})。"
+   "plain": "G 是非二部图，阶 n=|V(G)|。a=⌊(n−1)/2⌋=(n−1)/2，b=⌈(n−1)/2⌉=n/2（ℕ 除法）；S(K_{a,b}) 是把完全二部图 K_{a,b} 的一条边细分一次得到的图（a+b+1 个顶点）。若 λ₁(G)≥λ₁(S(K_{a,b}))，则 G 含三角形，或 G 同构于 S(K_{a,b})。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7118,
+     "verdict": "ok",
+     "note": "The paper states this as the spectral comparison with λ₁(S(K_{⌊(n−1)/2⌋,⌈(n−1)/2⌉})). The Lean subdivision removes one edge of K_{a,b} and inserts a new vertex adjacent to its two endpoints, while (n−1)/2 and n/2 correctly encode floor((n−1)/2) and ceil((n−1)/2).",
+     "readback": "For every finite non-bipartite graph G of order n, if λ₁(G) is at least the spectral radius of K_{⌊(n−1)/2⌋,⌈(n−1)/2⌉} with one edge subdivided, then G either contains a triangle or is isomorphic to that subdivided complete bipartite graph.",
+     "at": "2026-12-19T10:54:56Z"
+    }
+   ]
   },
   "A2540s11.claim_1": {
    "original": "Lemma 9.9 in arXiv:math/0404188v6. Preserve m ≥ 1, the uniformly prime-indexed O_m(p^(-1/2)) factor, the product over prime divisors of the product of pairwise absolute differences, and the bounded positive real moments of the nonnegative weight. Use the paper's ambient fixed k ≥ 3 and large prime N; interpret the printed h_1,...,h_j as h_1,...,h_m by the preceding definition of Δ and the displayed sum."
