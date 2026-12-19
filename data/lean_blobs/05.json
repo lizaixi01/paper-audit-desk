@@ -38339,6 +38339,40 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample refutes only Remark 3.1's claim that when e=0 all four conditions of Theorem 3.1 hold automatically; the nontrivial third condition is exactly the constraint later imposed in Proposition 3.1. The result is a side remark concerning a boundary specialization and is not relied upon by the main theorem, which remains intact. The paper's necessary-and-sufficient construction and its main contributions therefore survive.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.2298/fil2502533x",
+      "venue": "Filomat",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Lattice: {0,1,2} x {0,1}, componentwise order.\ne = (0, 0)  a = (2, 0)  top = (2, 1)\na is strictly between bottom and top: True\nU* is Neutral on Low(a) with neutral element 0: True\nViolation counts for conditions (1),(2),(3),(4): 0 0 1 0\nWitness to condition (3) failure: z = (1, 1) , x = (1, 0) , y = (1, 0) , U*(x,y) = (2, 0)\nCondition (3) requires U*(x,y) comparable with z; actual comparable(U*(x,y), z) = False\nS1((1,0), S1((1,0),(1,1))) = (1, 1)\nS1(S1((1,0),(1,0)), (1,1)) = (2, 1)\nAssociativity therefore fails, so the constructed S1 is not a t-conorm/uninorm.\nCONFIRMED\n",
+     "script": "# Independent finite check of Remark 3.1, case e=0, in arXiv:2312.01383v1.\n# The lattice is {0,1,2} x {0,1} with the product (componentwise) order.\n\nfrom itertools import product\n\nL = [(i, j) for i in range(3) for j in range(2)]\nBOT = (0, 0)\nTOP = (2, 1)\na = (2, 0)\ne = BOT\n\n\ndef le(x, y):\n    return x[0] <= y[0] and x[1] <= y[1]\n\n\ndef join(x, y):\n    return (max(x[0], y[0]), max(x[1], y[1]))\n\n\ndef comparable(x, y):\n    return le(x, y) or le(y, x)\n\n\ndef incomparable(x, y):\n    return not comparable(x, y)\n\n\ndef strict_lt(x, y):\n    return le(x, y) and x != y\n\n\n# Verify that a= (2,0) is in the interior of the lattice.\nis_middle = strict_lt(BOT, a) and strict_lt(a, TOP)\n\n# [0,a]\nlow = [x for x in L if le(x, a)]\nassert low == [(0, 0), (1, 0), (2, 0)]\n\n# The given t-conorm U* on [0,a], equivalently ceilingSum in the Lean file:\n# U*(x,y) = y if x=0, x if y=0, and a otherwise.\ndef Ustar(x, y):\n    assert x in low and y in low\n    if x == BOT:\n        return y\n    if y == BOT:\n        return x\n    return a\n\n\n# Check the paper's Neutral(Low(a), bottom, U*) conditions exactly.\ncomm_ok = all(Ustar(x, y) == Ustar(y, x) for x in low for y in low)\nassoc_low_ok = all(\n    Ustar(Ustar(x, y), z) == Ustar(x, Ustar(y, z))\n    for x in low for y in low for z in low\n)\nneutral_ok = all(Ustar(BOT, x) == x and Ustar(x, BOT) == x for x in low)\ninc_ok = all(\n    le(Ustar(x, y), Ustar(x, z))\n    for x in low for y in low for z in low\n    if le(y, z)\n)\nneutral_low_ok = comm_ok and assoc_low_ok and neutral_ok and inc_ok\n\n# Relevant incomparability sets from the paper, specialized by direct checking.\n# I_p^q = {x : x incomparable with p and comparable with q}\nI_e_to_a = [x for x in L if incomparable(x, e) and comparable(x, a)]\nI_a_to_e = [x for x in L if incomparable(x, a) and comparable(x, e)]\n# I_{e,a}: incomparable with both e and a.\nI_e_a = [x for x in L if incomparable(x, e) and incomparable(x, a)]\n\n# (e,a]\npos_e_a = [x for x in L if strict_lt(e, x) and le(x, a)]\n\n\ndef violation_1():\n    # z in I_{e,a}; x,y in ((I_e^a union (e,a]) intersect comparable-to-z)\n    out = []\n    for z in I_e_a:\n        base = [x for x in set(I_e_to_a + pos_e_a) if comparable(x, z)]\n        for x in base:\n            for y in base:\n                if not comparable(Ustar(x, y), z):\n                    out.append((z, x, y, Ustar(x, y)))\n    return out\n\n\ndef violation_2():\n    # z in I_{e,a}; x in [0,a], y in base incomparable-to-z, etc.\n    out = []\n    for z in I_e_a:\n        base = [x for x in set(I_e_to_a + pos_e_a) if incomparable(x, z)]\n        for x in low:\n            for y in base:\n                if not incomparable(Ustar(x, y), z):\n                    out.append((z, x, y, Ustar(x, y)))\n                if not incomparable(Ustar(y, x), z):\n                    out.append((z, y, x, Ustar(y, x)))\n    return out\n\n\ndef violation_3():\n    # z in I_a^e; x,y in ((I_e^a union (e,a]) intersect comparable-to-z)\n    out = []\n    for z in I_a_to_e:\n        base = [x for x in set(I_e_to_a + pos_e_a) if comparable(x, z)]\n        for x in base:\n            for y in base:\n                if not comparable(Ustar(x, y), z):\n                    out.append((z, x, y, Ustar(x, y)))\n    return out\n\n\ndef violation_4():\n    # z in I_a^e; x in [0,a], y in base incomparable-to-z, etc.\n    out = []\n    for z in I_a_to_e:\n        base = [x for x in set(I_e_to_a + pos_e_a) if incomparable(x, z)]\n        for x in low:\n            for y in base:\n                if not incomparable(Ustar(x, y), z):\n                    out.append((z, x, y, Ustar(x, y)))\n                if not incomparable(Ustar(y, x), z):\n                    out.append((z, y, x, Ustar(y, x)))\n    return out\n\n\nv1 = violation_1()\nv2 = violation_2()\nv3 = violation_3()\nv4 = violation_4()\n\n# The construction forced by Theorem 3.1 when e=0:\n# S1(x,y) = U*(x,y) if x,y in [0,a], and x join y otherwise.\ndef S1(x, y):\n    if le(x, a) and le(y, a):\n        return Ustar(x, y)\n    return join(x, y)\n\n\n# Witness the exact associativity failure using the paper's own operation.\nu = (1, 0)\nz = (1, 1)\n\ninner_left = S1(u, z)                      # S1((1,0),(1,1))\nleft_grouped = S1(u, inner_left)           # S1( (1,0), S1((1,0),(1,1)) )\ninner_right = S1(u, u)                     # U*((1,0),(1,0))\nright_grouped = S1(inner_right, z)         # S1( S1((1,0),(1,0)), (1,1) )\n\n# Exact checks.\nassert is_middle\nassert neutral_low_ok\nassert not v1 and not v2 and v3 and not v4\nassert inner_left == z == (1, 1)\nassert inner_right == a == (2, 0)\nassert left_grouped == (1, 1)\nassert right_grouped == (2, 1)\nassert left_grouped != right_grouped\n\nprint(\"Lattice: {0,1,2} x {0,1}, componentwise order.\")\nprint(\"e =\", BOT, \" a =\", a, \" top =\", TOP)\nprint(\"a is strictly between bottom and top:\", is_middle)\nprint(\"U* is Neutral on Low(a) with neutral element 0:\", neutral_low_ok)\nprint(\"Violation counts for conditions (1),(2),(3),(4):\",\n      len(v1), len(v2), len(v3), len(v4))\nprint(\"Witness to condition (3) failure: z =\",\n      v3[0][0], \", x =\", v3[0][1], \", y =\", v3[0][2],\n      \", U*(x,y) =\", v3[0][3])\nprint(\"Condition (3) requires U*(x,y) comparable with z;\",\n      \"actual comparable(U*(x,y), z) =\", comparable(v3[0][3], v3[0][0]))\nprint(\"S1((1,0), S1((1,0),(1,1))) =\", left_grouped)\nprint(\"S1(S1((1,0),(1,0)), (1,1)) =\", right_grouped)\nprint(\"Associativity therefore fails, so the constructed S1 is not a t-conorm/uninorm.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Remark 3.1（e=0），在格 {0,1,2}×{0,1}、a=(2,0)、U*(x,y)=y（x=⊥）、x（y=⊥）、a（其余）时，条件 (3) 对 z=(1,1), x=y=(1,0) 要求的 U*(x,y) 与 z 的可比性应为 真，实际是 假。",
+    "at": "2026-12-19T12:12:47Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:12:47Z"
    }
   },
   "A5056.claim_38": {
