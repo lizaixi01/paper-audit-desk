@@ -38712,6 +38712,55 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Lemma 3.1 of the paper is already refuted by the Lean `skew` construction at (⊥,⊥). More importantly, the paper’s main Theorem 4.5 (right distributivity for a continuous Z_k operator and a U_max∩WCU uninorm under CDr) is itself refuted: `med half` and `upper e` with e < half satisfy all stated hypotheses and CDr, yet the required right distributive identity fails for a convex delta function, since F(⊤,⊤)=⊤ and F(⊤,half)=half while U(⊤,half)=⊤ and U(half,half)=half. Thus the failure affects the main theorem.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "原文 E 是去掉 [0,e]² 与 [e,1]² 的混合区域。取 e=1/2、g(x)=1−x；混合区及边界按原公式，唯独 U(0,0)=1，仍符合 (ii)，却不幂等。引用的完整刻画（Ruiz–Torrens 2004 Theorem 3 复述 Martín–Mayor–Torrens）规定整个单位正方形上的公式 https://dml.cz/bitstream/handle/10338.dmlcz/135576/Kybernetika_40-2004-1_3.pdf#page=5。补低区 min、高区 max（含中性线）即可排除这类遗漏。紧随其后的定理已经假设 U 是幂等 uninorm，只需要原刻画的正向；本处遗漏可局部修复。其他右分配律独立存在错误，不能仅凭它们给这一处定性为实质性。"
+     },
+     {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5-medium",
+      "severity": "轻微",
+      "reason": "引理3.1(ii)只规定了U在混合区域E上的取值,并要求g图上对称点处可交换。它没有给出[0,e]^2上的min和[e,1]^2上的max,也没有处理中性元线。所以(ii)⇒(i)不成立。反例是e=1/2、g(x)=1-x,令U(0,0)=1,其余按三情形公式取值。这个U满足E上的公式,U(0,0)=1≠0,所以它不是幂等uninorm。这是引理陈述中的局部遗漏。Martín等人和Ruiz–Torrens的原刻画是在整个单位正方形上给出该公式,所以把三情形公式扩展到全方块即可修复。紧随其后的定理只假设U已是幂等uninorm,只用到(i)⇒(ii)这一正向刻画,所以主要结论不受这个遗漏影响。论文中另有右分配律定理的独立错误,但那是另一个问题,不应算在这条引理上。因此判为minor,不是typo(不是笔误),也不是major。",
+      "conversation_id": "2b291916-993e-4c73-9a29-4efa3e369a83",
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\ne=Q(1,2)\ndef g(x):return 1-x\ndef U(x,y):\n    if x==0 and y==0:return Q(1)\n    return min(x,y) if y<=g(x) else max(x,y)\ngrid=[Q(i,16) for i in range(17)]\nassert g(e)==e\nfor x,y in product(grid,repeat=2):\n    assert (y==g(x))==(x==g(y))\n    if y==g(x):assert U(x,y)==U(y,x)\n    if (x<e<y) or (y<e<x):\n        assert U(x,y)==(min(x,y) if y<=g(x) else max(x,y))\nassert U(0,0)==1!=0\nprint('e=1/2, g(x)=1-x, U(0,0)=1; the mixed-region formula leaves (0,0) unrestricted.')\nprint('CONFIRMED')\n",
+     "output": "e=1/2, g(x)=1-x, U(0,0)=1; the mixed-region formula leaves (0,0) unrestricted.\nCONFIRMED\n"
+    },
+    "fact": "e=1/2,g(x)=1−x，混合区按原公式，U(0,0)=1，满足所印混合区条件而违反幂等。",
+    "at": "2026-12-19T16:14:35Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:14:35Z"
    }
   },
   "A5075.claim_10": {

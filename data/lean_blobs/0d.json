@@ -18900,6 +18900,47 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Theorem 9 is one of the four AGW-criterion PcN/APcN classes advertised in the abstract, conclusion, and Table 1, so it is a main contribution rather than a side result. The Lean counterexample takes q=5, n=2, u=1, g(X)=X^3 (which permutes F5) and c=2∈F5\\{1}; although 5∤2, two inputs give the same c-derivative. The error is substantive: the proof effectively treats g(x+Tr(a)) as an affine expression instead of accounting for the shift inside g, so the claim for arbitrary permutation g and every c cannot be repaired by a mere typographical or boundary correction.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "取 q=5,n=2,u=1,g(t)=t³,c=2,a=3。在 F₅⊂F₂₅ 上，Tr(x)=2x，g 是 F₅ 上的置换，5∤2。F(0)=0,F(3)=1,F(1)=3，因此 F(0+a)−2F(0)=1=F(3+a)−2F(3)。原文证明把 g(x+Tr(a)) 当成 g(x)+Tr(a)，对任意置换多项式不成立。摘要、第三节以及总结表将这一族作为主要构造，须限制 g 或重新刻画 c-差分，原定理所声称的全参数范围无法保留。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-021-00946-9",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "# F_5 inside F_25, trace(x)=2*x for x in the prime field.\np, n, u, c, shift = 5, 2, 1, 2, 3\ng = lambda x: pow(x, 3, p)\nassert sorted(g(x) for x in range(p)) == list(range(p))\nassert n % p and u != 0 and c != 1\ndef F(x):\n    return (u*(pow(x,p,p)-x) + g(n*x % p)) % p\ndef D(x):\n    return (F((x+shift)%p)-c*F(x)) % p\nassert 0 != 3 and D(0) == D(3) == 1\nprint('q=5,n=2; F(0),F(3),F(1):', F(0),F(3),F(1),'; D(0)=D(3)=',D(0))\nprint('CONFIRMED')\n",
+     "output": "q=5,n=2; F(0),F(3),F(1): 0 1 3 ; D(0)=D(3)= 1\nCONFIRMED\n"
+    },
+    "fact": "在 F₅⊂F₂₅ 中，g(t)=t³，c=2，a=3 时 c-差分在 0、3 均为 1，尽管 5∤2。",
+    "at": "2026-12-19T16:14:35Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:14:35Z"
    }
   },
   "A3450.claim_6": {
@@ -39095,6 +39136,47 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Lemma 4.1's classification is genuinely false: the Lean counterexample constructs continuous operators satisfying CDl while avoiding both printed cases, rather than merely exposing a notational slip. Moreover, the formalisation refutes the CDr-to-distributivity claim corresponding to the paper's Theorem 4.5 itself (claim_10/refute_claim_10). Hence the main theorem is affected and no simple repair preserves its claimed scope.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "印刷条件 B(x,y)=xy∈[a,1] 对 0<k≤a<1 在 x=y=a 即矛盾。确有满足 (CDl) 的分段构造：取 k=1/4,a=1/2，F 在低段为 max、中间为吸收 k、高段先取 min 再在 [a,1] 用仿射缩放乘积；S 为 [a,1] 上截断和，其余 max。当 S(u,v)<1 时，高段 F(y,·) 是关于 t−a 的线性缩放，其余低段因单调性保持 max；故满足 (CDl)。但取 y=3/4,u=v=7/8，S(u,v)=1，F(y,S(u,v))=3/4，而 S(F(y,u),F(y,v))=7/8。点示性函数具有凸性，扩张运算退化为点值，因此紧接引理的主分配律也失败；只将原 B 改成缩放乘积仍不足。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\nk,a=Q(1,4),Q(1,2)\ndef S(x,y):\n    return min(Q(1),x+y-a) if x>=a and y>=a else max(x,y)\ndef F(x,y):\n    if x<=k and y<=k:return max(x,y)\n    if min(x,y)<=k<=max(x,y):return k\n    if x>=a and y>=a:return a+(x-a)*(y-a)/(1-a)\n    return min(x,y)\ngrid=[Q(i,16) for i in range(17)]\nfor x,y,z in product(grid,repeat=3):\n    assert F(x,y)==F(y,x)\n    if y<=z:assert F(x,y)<=F(x,z)\n    if S(y,z)<1:assert F(x,S(y,z))==S(F(x,y),F(x,z))\nassert all(F(0,x)==x for x in grid if x<=k)\nassert all(F(1,x)==x for x in grid if x>=k)\nassert S(a+Q(1,8),a+Q(1,8))!=a+Q(1,8)\n# Any raw product on [t,1] for 0<k<=t<1 contradicts its own range.\nassert a*a<a and F(a,a)==a\n# Correctly rescaled product and truncated sum still fail unrestricted distributivity.\ny=Q(3,4);u=v=Q(7,8)\nlhs=F(y,S(u,v));rhs=S(F(y,u),F(y,v))\nassert lhs==Q(3,4) and rhs==Q(7,8)\nprint('k=1/4, a=1/2, both branches excluded as printed; scalar CD restricted check exact.')\nprint('S(u,v)=1; F(y,S(u,v))=',lhs,'S(F(y,u),F(y,v))=',rhs)\nprint('CONFIRMED')\n",
+     "output": "k=1/4, a=1/2, both branches excluded as printed; scalar CD restricted check exact.\nS(u,v)=1; F(y,S(u,v))= 3/4 S(F(y,u),F(y,v))= 7/8\nCONFIRMED\n"
+    },
+    "fact": "k=1/4,a=1/2 的缩放乘积和截断和满足条件分配，但 y=3/4,u=v=7/8 时无条件分配两边为 3/4 与 7/8。",
+    "at": "2026-12-19T16:14:35Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:14:35Z"
    }
   },
   "A5075.claim_29": {

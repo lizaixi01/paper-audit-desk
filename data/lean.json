@@ -584316,8 +584316,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -584329,19 +584329,7 @@
     "tries": 0,
     "escalate": true
    },
-   "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "实质性",
-      "reason": "Example 4.2's claim that Table 9 defines a left-continuous t-norm is refuted in Lean (`refute_claim_24`): associativity fails at the elements corresponding to c, e, f. This is not an isolated transcription slip; Lean also refutes the formal counterpart of the paper's main Theorem 4.1 (`refute_claim_28`) with a four-element chain whose `fourTable` fails associativity, and the semi-linear construction underlying Example 4.2 has the same boundary defect. Therefore the main theorem itself is false, not merely the displayed table.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
-     }
-    ],
-    "key": "Audit.A4765.refute_claim_24"
-   },
+   "judge_tries": 1,
    "vacuous_equiv": [
     {
      "other": "A4765s24.claim_1",
@@ -584394,6 +584382,40 @@
    "second_redone": "2026-12-19T12:56:14Z",
    "ai_equiv": {
     "tries": 1
+   },
+   "judge_held_history": [
+    {
+     "votes": [
+      {
+       "severity": "实质性",
+       "reason": "Example 4.2's claim that Table 9 defines a left-continuous t-norm is refuted in Lean (`refute_claim_24`): associativity fails at the elements corresponding to c, e, f. This is not an isolated transcription slip; Lean also refutes the formal counterpart of the paper's main Theorem 4.1 (`refute_claim_28`) with a four-element chain whose `fourTable` fails associativity, and the semi-linear construction underlying Example 4.2 has the same boundary defect. Therefore the main theorem itself is false, not merely the displayed table.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "key": "Audit.A4765.refute_claim_24"
+    }
+   ],
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "Table 9 中 (c⋆e)⋆f=c，c⋆(e⋆f)=b。四元链也违反同一分段构造的结合律。",
+    "at": "2026-12-19T16:14:35Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:14:35Z"
    }
   },
   "A4765.claim_25": {
@@ -596008,32 +596030,12 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "笔误",
-   "judge_tries": 1,
-   "judge": {
-    "severity": "笔误",
-    "agree": true,
-    "tiebreak": false,
-    "single": true,
-    "scale": 3,
-    "version": {
-     "latest": "v1",
-     "ok": true,
-     "journal": {
-      "year": 2024
-     }
-    },
-    "recompute": {
-     "ok": false
-    },
-    "fact": "",
-    "at": "2026-12-18T17:35:56Z",
-    "passed": false
-   },
+   "judge_tries": 2,
    "vacuous_equiv": [
     {
      "other": "A4907s41.claim_1",
@@ -596094,7 +596096,60 @@
    "ai_equiv": {
     "tries": 1
    },
-   "recompute_tries": 3
+   "recompute_tries": 3,
+   "judge_vote_history": [
+    {
+     "severity": "笔误",
+     "agree": true,
+     "tiebreak": false,
+     "single": true,
+     "reasons": [
+      {
+       "severity": "笔误",
+       "reason": "The false clause in the paper's printed formula near the duality paragraph before Proposition 3.11 has `StrictHi e x ∧ StrictHi e y`, which is unreachable after the earlier high-high case and omits the high × strict-low case. Replacing the second `StrictHi` by `StrictLo` is a one-inequality typo; it makes the formula agree with the capCon construction and with the one-closure degeneration stated from Theorem `th35` (Section 3). The main theorem, Theorem 3.1 (`th32`), does not depend on this slip and remains unaffected.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "scale": 3,
+     "version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "year": 2024
+      }
+     },
+     "recompute": {
+      "ok": false,
+      "output": "",
+      "script": ""
+     },
+     "fact": "",
+     "at": "2026-12-18T17:35:56Z",
+     "passed": false
+    }
+   ],
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2024
+     }
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "五元链上印版 U(3,1)=0，正确对偶公式给 U(3,1)=1。",
+    "at": "2026-12-19T16:14:35Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:14:35Z"
+   }
   },
   "A4888s3.claim_1": {
    "id": "A4888s3.claim_1",
@@ -602581,24 +602636,12 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "实质性",
-      "reason": "Lemma 3.1 of the paper is already refuted by the Lean `skew` construction at (⊥,⊥). More importantly, the paper’s main Theorem 4.5 (right distributivity for a continuous Z_k operator and a U_max∩WCU uninorm under CDr) is itself refuted: `med half` and `upper e` with e < half satisfy all stated hypotheses and CDr, yet the required right distributive identity fails for a convex delta function, since F(⊤,⊤)=⊤ and F(⊤,half)=half while U(⊤,half)=⊤ and U(half,half)=half. Thus the failure affects the main theorem.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
-     }
-    ],
-    "key": "Audit.A5075.refute_claim_2"
-   },
+   "severity": "轻微",
+   "judge_tries": 1,
    "vacuous_equiv": [
     {
      "other": "A5075s2.claim_1",
@@ -602613,6 +602656,43 @@
    ],
    "ai_equiv": {
     "tries": 1
+   },
+   "judge_held_history": [
+    {
+     "votes": [
+      {
+       "severity": "实质性",
+       "reason": "Lemma 3.1 of the paper is already refuted by the Lean `skew` construction at (⊥,⊥). More importantly, the paper’s main Theorem 4.5 (right distributivity for a continuous Z_k operator and a U_max∩WCU uninorm under CDr) is itself refuted: `med half` and `upper e` with e < half satisfy all stated hypotheses and CDr, yet the required right distributive identity fails for a convex delta function, since F(⊤,⊤)=⊤ and F(⊤,half)=half while U(⊤,half)=⊤ and U(half,half)=half. Thus the failure affects the main theorem.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "key": "Audit.A5075.refute_claim_2"
+    }
+   ],
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "e=1/2,g(x)=1−x，混合区按原公式，U(0,0)=1，满足所印混合区条件而违反幂等。",
+    "at": "2026-12-19T16:14:35Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:14:35Z"
    }
   },
   "A5075.claim_3": {
@@ -603152,24 +603232,12 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "实质性",
-      "reason": "Lemma 4.1's classification is genuinely false: the Lean counterexample constructs continuous operators satisfying CDl while avoiding both printed cases, rather than merely exposing a notational slip. Moreover, the formalisation refutes the CDr-to-distributivity claim corresponding to the paper's Theorem 4.5 itself (claim_10/refute_claim_10). Hence the main theorem is affected and no simple repair preserves its claimed scope.",
-      "provider": "peer",
-      "model": "deepseek-v4.1-flash"
-     }
-    ],
-    "key": "Audit.A5075.refute_claim_13"
-   },
+   "judge_tries": 1,
    "vacuous_equiv": [
     {
      "other": "A5075s13.claim_1",
@@ -603184,6 +603252,43 @@
    ],
    "ai_equiv": {
     "tries": 1
+   },
+   "judge_held_history": [
+    {
+     "votes": [
+      {
+       "severity": "实质性",
+       "reason": "Lemma 4.1's classification is genuinely false: the Lean counterexample constructs continuous operators satisfying CDl while avoiding both printed cases, rather than merely exposing a notational slip. Moreover, the formalisation refutes the CDr-to-distributivity claim corresponding to the paper's Theorem 4.5 itself (claim_10/refute_claim_10). Hence the main theorem is affected and no simple repair preserves its claimed scope.",
+       "provider": "peer",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "key": "Audit.A5075.refute_claim_13"
+    }
+   ],
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "k=1/4,a=1/2 的缩放乘积和截断和满足条件分配，但 y=3/4,u=v=7/8 时无条件分配两边为 3/4 与 7/8。",
+    "at": "2026-12-19T16:14:35Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:14:35Z"
    }
   },
   "A5075.claim_14": {
@@ -734679,21 +734784,21 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "6a8fccdb0acec548344fbec7765ed5622ceb873656b3dc94c76bfdad37b7299a",
+   "lean_archive.json": "320b3d75e57d4f655d1396e6f0f7bb5b241d876b6bbad6e852d41e8a9e91e799",
    "lean_blobs/00.json": "25d03d61e1fafbc9c18ddb4105da9ac7331f7f4e5bd3d5c09125d2222d6d6dec",
-   "lean_blobs/01.json": "9b95c1bef950b87dd3428c0b0a0b5ec3b6b8242367b3fc0469d55c235ead524f",
+   "lean_blobs/01.json": "630bbb4104f19bea582ed575a90162bd9a345fb61e6ac1c20551e55ec49aff9e",
    "lean_blobs/02.json": "801f4dd769f518504101fef95f2e3771b3ecf1e7361d789933177a4f16cb9c7b",
    "lean_blobs/03.json": "48ef75dfd6371c60269b96db6967949af4c2938ec692d0c5bdfb63b660e0695b",
    "lean_blobs/04.json": "a62c32dc30ed4a03a897dc7e8580b034022d6feeb7a610ebbf01b36f0449cc8b",
-   "lean_blobs/05.json": "ed21fdd85eb3a3ccf85bb97c49f924ae80d248252a7451fbad6dffdc429bdda8",
+   "lean_blobs/05.json": "90baf25b7232c7d60a39cee61f2d6090a7b2d849881adf781800efcb91c3b021",
    "lean_blobs/06.json": "db92253e35c2fc975f8bb9c58caf5e06378c3d3f69fa3f50cddcd41fc1799674",
    "lean_blobs/07.json": "3b433a51e9f7d318980eaa7d384cdc9f5b4318c5dc07e4d949a9d01c68ebe8cc",
-   "lean_blobs/08.json": "903338887a01f842e7dc307ccba7d6585743cb4f3fbfc52254d07f14731d6fe7",
+   "lean_blobs/08.json": "b9f2a87655e2a0f3a1b0b479ca55b061e62a7af4fc4219b0f499e4497310218e",
    "lean_blobs/09.json": "31b9598407e2d5e5acfc4415070f49022080b6c937a1f047a24c71c579f286c5",
    "lean_blobs/0a.json": "d97d53ded34a94e2fc30e42b9aca13b0ee0121d151132854501e060a7b0d74a3",
    "lean_blobs/0b.json": "78919e49911aa17e59760cdbd73a51b929351db7b28082a5c92931557ee6ef37",
    "lean_blobs/0c.json": "a7e2d0ff7f6121cbac79255fb7c6eff9018f394073ea61d4f3527d33fec02a3b",
-   "lean_blobs/0d.json": "30565773a929aba0cb8911c0bcb59ca14de3ca53a23b653c9059b94a5d1c2836",
+   "lean_blobs/0d.json": "d5d3a7faab3f53fa54289db4cf86bb4a1b3da80caab6529bf2b8312f9d498ef5",
    "lean_blobs/0e.json": "da29aa3d18112fc139a426976a03bbd3479998b79cf9d161af1824467af03cdb",
    "lean_blobs/0f.json": "3b0908ddc556e3a3a80d34a4e9bb2a3a037f39863daadd6682c8252e26bdd7f3"
   }
