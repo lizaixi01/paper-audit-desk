@@ -46106,6 +46106,42 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8373.claim_2": {
+   "original": "There exist $(k,n-k,r)$ Locally Repairable codes with logarithmic block locality $r=\\log(k)$ and distance $d_{\\text{LRC}} = n-\\left(1+\\delta_k\\right)k+1$. Hence, any subset of $k\\left(1+\\delta_k\\right)$ coded blocks can be used to reconstruct the file, where $\\delta_k = \\frac{1}{\\log(k)}-\\frac{1}{k}$.",
+   "plain": "按印刷版忠实形式化（并取信息论标准以 $2$ 为底的对数 $\\log_2$）：对任意 $k \\ge 2$ 与 $n \\ge k$，存在有限字母表 $\\alpha$（$|\\alpha| \\ge 2$）、编码 $G : \\alpha^k \\to \\alpha^n$、文件大小 $M > 0$ 及自然数局部性 $r = \\log_2 k$，使得每块熵为 $M/k$、全体熵为 $M$、具有一致局部性 $r$，且最小距离 $d_{\\mathrm{LRC}} = n - (1 + \\delta_k)k + 1$（其中 $\\delta_k = 1/\\log_2 k - 1/k$）。注意：印刷版省略了 $r = \\log_2 k \\in \\mathbb{N}$、$r \\mid k$、$(r+1) \\mid n$ 及向上取整 $\\lceil k/r \\rceil$；即便在 $k = 8, n = 16$（此时 $r = \\log_2 8 = 3$ 确为整数、$(r+1)=4 \\mid 16$ 且 $k + \\lceil k/r \\rceil - 1 = 10 \\le 16$）处，$d_{\\mathrm{LRC}} = 22/3$ 也严格大于 Theorem 2 给出的普遍上界 $16 - \\lceil 8/3 \\rceil - 8 + 2 = 7$，因此原命题为假并被证伪（若额外要求 $r = \\log_2 k \\in \\mathbb{N}$、$r \\mid k$、$(r+1) \\mid n$ 且 $k \\le rn/(r+1)$，则可由 Theorem 4 的存在性部分推出）。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8373,
+    "at": "2026-12-19T20:09:14Z",
+    "module": "Audit.A8373",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8373.claim_9": {
+   "original": "There exists a linear code over $\\mathbb{F}$ with locality $r$ and length $n$, such that $(r+1)|n$, that has distance $d=n-\\left\\lceil\\frac{k}{r}\\right\\rceil-k+2$, if $|\\mathbb{F}|=q>{{n}\\choose{k+\\left\\lceil\\frac{k}{r}\\right\\rceil-1}}=\\mathcal{O}\\left(2^{nH_2\\left(\\frac{r}{(r+1)R}\\right)}\\right).$ Moreover, we can construct explicit codes over $\\mathbb{F}$, with $|\\mathbb{F}|=q$, in time $\\mathcal{O}\\left(k^28^{nH_2\\left(\\frac{r}{(r+1)R}\\right)}\\right)$.",
+   "plain": "按印刷版忠实形式化：第一部分为 $|\\mathbb{F}| > \\binom{n}{k + \\lceil k/r \\rceil - 1}$ 时的最优 LRC 存在性（该部分本身为真，并在本文件中以 `exists_optimal_lrc` 完整证明，用于证明 Corollary 2 与 Theorem 3）；第二部分为印刷版宣称的渐近界 $\\binom{n}{k + \\lceil k/r \\rceil - 1} = \\mathcal{O}(2^{n H_2(r / ((r+1)R))})$（其中 $R = k/n$）。印刷版将二元熵 $H_2$ 的自变量写反：应为 $(r+1)R / r$ 而非 $r / ((r+1)R)$。对任意合法码 $k \\le rn/(r+1)$ 均有 $r/((r+1)R) \\ge 1$；特别取 $r = 1, k = m, n = 2m$（$R = 1/2$）时自变量恰好等于 $1$（甚至不涉及负对数），$H_2(1) = 0$，右边为常数 $C \\cdot 2^0 = C$，而左边 $\\binom{2m}{2m-1} = 2m \\to \\infty$，故原定理为假并被证伪。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8373,
+    "at": "2026-12-19T20:09:14Z",
+    "module": "Audit.A8373",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
