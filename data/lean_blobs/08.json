@@ -46185,7 +46185,17 @@
   },
   "A6739.claim_6": {
    "original": "For all $i \\leq \\lceil n^{1/3}\\rceil$ we have $${n + K - 4\\choose iK - 2} \\leq 2^{n + \\lceil n^{2/3}\\rceil -4}.$$ (equation (p2))",
-   "plain": "读法：原文先设 K=⌈n^{2/3}⌉，再对 i ≤ ⌈n^{1/3}⌉ 断言 C(n+K−4, iK−2) ≤ 2^{n+⌈n^{2/3}⌉−4}；结合上下文 i∈{1,…,⌈n^{1/3}⌉}，n 充分大。Lean 用 let K := ⌈(n:ℝ)^{2/3}⌉₊ 写出同一条不等式，右端指数写成 n+K−4（与原文 n+⌈n^{2/3}⌉−4 相同），并显式写出 1≤n、1≤i、i≤⌈n^{1/3}⌉。"
+   "plain": "读法：原文先设 K=⌈n^{2/3}⌉，再对 i ≤ ⌈n^{1/3}⌉ 断言 C(n+K−4, iK−2) ≤ 2^{n+⌈n^{2/3}⌉−4}；结合上下文 i∈{1,…,⌈n^{1/3}⌉}，n 充分大。Lean 用 let K := ⌈(n:ℝ)^{2/3}⌉₊ 写出同一条不等式，右端指数写成 n+K−4（与原文 n+⌈n^{2/3}⌉−4 相同），并显式写出 1≤n、1≤i、i≤⌈n^{1/3}⌉。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6739,
+     "verdict": "problem",
+     "note": "The paper states, in the context where n is sufficiently large, “for all i ≤ ⌈n^{1/3}⌉ we have (p2) \\binom{n+K-4}{iK-2} ≤ 2^{n+⌈n^{2/3}⌉-4}”. Lean instead uses every n≥1 and natural-number subtraction; for example n=1 makes both n+K−4 and iK−2 truncate to zero. The formula for sufficiently large n is the printed one, and no printed misprint was changed, but the unrestricted small-n cases fall into the Nat-subtraction convention rather than the paper's domain.",
+     "readback": "For all natural n and i with n≥1, i≥1, and i≤⌈n^{1/3}⌉, letting K=⌈n^{2/3}⌉, the natural-number binomial coefficient with top n+K−4 and bottom iK−2 is at most 2 raised to n+K−4, where both natural subtractions truncate at zero.",
+     "at": "2026-12-19T04:43:58Z"
+    }
+   ]
   },
   "A6744.claim_2": {
    "original": "Parts 2--4 of Assumption 1 imply $\\mathrm{null}\\{I-W\\}=\\mathrm{span}\\{\\mathbf{1}\\}$ and that the eigenvalues of $W$ lie in $(-1,1]$.",

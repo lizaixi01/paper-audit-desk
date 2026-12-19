@@ -2966,7 +2966,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 524 strong: error code: 524"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -46959,6 +46959,16 @@
   "A6755.claim_13": {
    "original": "We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$, and we set $y_m = \\# \\Big\\{ 1 \\leq n \\leq N:~x_n \\in I_m \\Big\\}$. Then trivially we have $\\sum_{m=1}^M y_m = N$.",
    "plain": "照印刷版：I_m = [m/M,(m+1)/M) 对 m = 1, …, M 求和（旧版用的是 Finset.range M = {0,…,M−1}，即修正过的 0 基划分，现改回印刷版的 1 基）。x_n 用论文的闭区间约定 [0,1]（Theorem 1 明写 [0,1]；旧版多加的 [0,1) 不是原文）。注意：按印刷版 I_1,…,I_M 只覆盖 [1/M, 1+1/M)，所以 Σ y_m 等于 N 减去落在 [0,1/M) 内的点数；这看起来是原文的 off-by-one 笔误（本意应是 0 基划分 I_m = [(m-1)/M, m/M)），但按规则只照印刷版写，不另写修正版。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6755,
+     "verdict": "problem",
+     "note": "The paper says “We partition the unit interval [0,1) into subintervals I_1, ..., I_M, where I_m = [m/M,(m+1)/M)”, and then “trivially we have ∑ y_m = N”. The Lean statement literally keeps the printed [m/M,(m+1)/M) formula, but only assumes x_n∈[0,1] and does not encode the asserted partition or its wrap/coverage of [0,1/M); for example N=1, M=2, x_1=0 gives sum 0 rather than 1. Thus the Lean proposition drops part of the printed setup and is not the stated partition-count identity; replacing the formula by [(m-1)/M,m/M) would instead silently correct the evident printed index misprint.",
+     "readback": "For every sequence x:ℕ→ℝ and natural numbers N and M with M>0, if x_n∈[0,1] for every 1≤n≤N, then the sum, over m=1,…,M, of the number of indices n∈{1,…,N} with x_n∈[m/M,(m+1)/M) equals N.",
+     "at": "2026-12-19T04:43:58Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "ff66ccff",
