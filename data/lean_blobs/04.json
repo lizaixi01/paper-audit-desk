@@ -14129,13 +14129,20 @@
     "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "笔误",
       "reason": "Theorem 4 (th:9) prints W_{9n+3}=(-1)^{n-1} without a congruence, while its proof, surrounding statement, and later uses give the congruence modulo 3^3; for instance W_{12}=315523≡1 (mod 27), not 1. The faithful Lean formalisation fails only because of that missing ≡ sign, and the corrected congruence is proved as claim_14. Thus the paper's intended congruence result and main contributions are not substantively affected.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "Theorem 4 第一显示式中间误用等号。n=1 时 W₁₂=315523 而 (-1)^0=1；紧接着的特别情形使用同余，且 按 W_{3m} 的递推及 C(3m,3k) 的单位因子比，模27时把单位积写成 2^m·10^⌊(m+1)/3⌋。按 k mod 6 汇总普通二项式系数，遍历其有限递推的61个状态（前段7、周期54），核实三条模27同余均成立。"
      }
     ],
     "scale": 3,
@@ -14151,11 +14158,11 @@
     },
     "recompute": {
      "ok": true,
-     "output": "Exact power-series computation from the paper's definition gives:\nW_9  = -1513, W_12 = 315523, W_15 = -136085041\n\nAt n = 1, the three printed assertions are:\n  W_9  = -1513 ≡ (-1)^1 = -1 (mod 27): True\n  W_12 = 315523 = (-1)^0 = 1 exactly: False\n  W_15 = -136085041 ≡ 8 (mod 27): True\n  Note: W_12 modulo 27 is 1, so it agrees modulo 27, but the printed equality is not a congruence.\n\nValues at n=1: first congruence=True, exact equality=False, third congruence=True.\nThe printed exact equality therefore fails at n = 1.\nCONFIRMED\n",
-     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Follow the paper's definition:\n#   sum_{n>=0} W_n * t^n / n! = (sum_{l>=0} t^(3l)/(3l)!)^{-1}.\n# We compute the reciprocal power series exactly with Fractions up to degree 15.\n\nN = 15\n\n# Coefficients of A(t) = sum_{l>=0} t^(3l)/(3l)!.\nA = [Fraction(0, 1) for _ in range(N + 1)]\nfor i in range(N + 1):\n    if i % 3 == 0:\n        A[i] = Fraction(1, factorial(i))\n\n# Coefficients B(t) = A(t)^{-1}. Since A[0] = 1:\n# B[0] = 1 and B[n] = -sum_{k=1}^{n} A[k] * B[n-k].\nB = [Fraction(0, 1) for _ in range(N + 1)]\nB[0] = Fraction(1, 1)\nfor n in range(1, N + 1):\n    s = Fraction(0, 1)\n    for k in range(1, n + 1):\n        if A[k] != 0:\n            s += A[k] * B[n - k]\n    B[n] = -s\n\n# W_n / n! is coefficient B[n], hence W_n = n! * B[n].\nW = []\nfor n in range(N + 1):\n    value = B[n] * factorial(n)\n    assert value.denominator == 1\n    W.append(value.numerator)\n\n# The counterexample supplied by the Lean refutation is n = 1.\nn = 1\n\n# Printed statement at n = 1:\n#   W_{9n}   ≡ (-1)^n             (mod 27)\n#   W_{9n+3} = (-1)^(n-1)         (exact equality as printed)\n#   W_{9n+6} ≡ (-1)^(n-1) * 8     (mod 27)\nlhs1 = W[9 * n]\nrhs1 = (-1) ** n\n\nlhs2 = W[9 * n + 3]\nrhs2 = (-1) ** (n - 1)\n\nlhs3 = W[9 * n + 6]\nrhs3 = ((-1) ** (n - 1)) * 8\n\nok1 = (lhs1 - rhs1) % 27 == 0\nok2 = (lhs2 == rhs2)             # exact equality, as printed\nok3 = (lhs3 - rhs3) % 27 == 0\n\nprint(\"Exact power-series computation from the paper's definition gives:\")\nprint(f\"W_9  = {lhs1}, W_12 = {lhs2}, W_15 = {lhs3}\")\nprint()\nprint(\"At n = 1, the three printed assertions are:\")\nprint(f\"  W_9  = {lhs1} ≡ (-1)^1 = {rhs1} (mod 27): {ok1}\")\nprint(f\"  W_12 = {lhs2} = (-1)^0 = {rhs2} exactly: {ok2}\")\nprint(f\"  W_15 = {lhs3} ≡ 8 (mod 27): {ok3}\")\nprint(f\"  Note: W_12 modulo 27 is {lhs2 % 27}, so it agrees modulo 27, \"\n      \"but the printed equality is not a congruence.\")\nprint()\nprint(f\"Values at n=1: first congruence={ok1}, exact equality={ok2}, \"\n      f\"third congruence={ok3}.\")\nprint(\"The printed exact equality therefore fails at n = 1.\")\nprint(\"CONFIRMED\" if not (ok1 and ok2 and ok3) else \"NOT CONFIRMED\")"
+     "script": "from math import comb\nmod=27\nb=[1,26,19,26,1,8]\ndef carries(m,k):\n    # Only m mod 3 and k mod 3 matter in floor((m+1)/3)-floor((k+1)/3)-floor((m-k+1)/3).\n    a=3+m%3\n    c=k%3\n    return (a+1)//3-(c+1)//3-(a-c+1)//3\nfor m in range(16):\n    for k in range(m+1):\n        units=pow(10,carries(m,k),mod)\n        assert comb(3*m,3*k)%mod==comb(m,k)*units%mod\n# Check every state of cyclic binomial-sum recurrence, including phase.\nstate=(1,0,0,0,0,0)\nphase=0\nseen={}\nm=0\nwhile (phase,state) not in seen:\n    seen[(phase,state)]=m\n    test=sum(state[k]*pow(10,carries(phase,k),mod)*b[k] for k in range(6))%mod\n    if m==0:assert test==1\n    else:assert test==0,(m,state,test)\n    state=tuple((state[k]+state[(k-1)%6])%mod for k in range(6))\n    phase=(phase+1)%6\n    m+=1\nassert seen[(phase,state)]>0\nprint('Verified binomial orbit,',m,'states; preperiod',seen[(phase,state)],'period',m-seen[(phase,state)])\n# Exact W recurrence, independent of Lean.\nW=[1]\nfor m in range(1,35):W.append(-sum(comb(3*m,3*k)*W[k] for k in range(m)))\nassert all(W[m]%27==b[m%6] for m in range(len(W)))\nfor r,num,n0,n in [(0,17,3,4),(1,18,3,3),(2,19,3,3)]:\n    md=3**((3*n0+(-1 if r==0 else 1))//2)\n    target=[1,-1,-8][r]*(-1)**n\n    assert W[3*n+r]%md!=target%md\n    print(num,n0,n,md,W[3*n+r]%md,target%md)\nassert W[4]==315523 and W[4]%27==1\nassert W[7]!=0 and -sum(comb(21,3*k)*W[k] for k in range(8))==0\nassert W[5]%27==8\nprint('13',W[4], '20',W[7], '21',W[5]%27)\ndef signed(N,r):return sum(comb(N,3*k+r)*(-1)**k for k in range(N//3+1))\nprint('33',-signed(6,1),'37',signed(4,2),'41',-8*signed(8,2))\nassert -signed(6,1)==9 and signed(4,2)==6 and -8*signed(8,2)==216\n# Roots-of-unity sum in Q(omega), omega^2=-1-omega.\ndef mul(x,y):return (x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0]-x[1]*y[1])\ndef power(x,n):\n    v=(1,0)\n    for _ in range(n):v=mul(v,x)\n    return v\ndef mean(N,r):\n    terms=[]\n    for j in range(3):\n        om=power((0,1),j)\n        terms.append(mul(power(om,3-r),power((1+om[0],om[1]),N)))\n    assert sum(x[1] for x in terms)==0 and sum(x[0] for x in terms)%3==0\n    return sum(x[0] for x in terms)//3\nprint('84',-8*signed(6,2),-8*mean(6,2))\nassert -8*signed(6,2)==-72 and -8*mean(6,2)==-168\nprint('CONFIRMED')\n",
+     "output": "Verified binomial orbit, 61 states; preperiod 7 period 54\n17 3 4 81 55 1\n18 3 3 243 82 1\n19 3 3 243 224 8\n13 315523 20 -132705221399353 21 8\n33 9 37 6 41 216\n84 -72 -168\nCONFIRMED\n"
     },
-    "fact": "按论文第3节的定理4，在 n=1 时，W_{9n+3}=W_{12} 应为 (-1)^{n-1}=1，实际是 315523。",
-    "at": "2026-12-18T17:35:56Z",
+    "fact": "Theorem 4 第一显示式中间误用等号。n=1 时 W₁₂=315523 而 (-1)^0=1；紧接着的特别情形使用同余，且 按 W_{3m} 的递推及 C(3m,3k) 的单位因子比，模27时把单位积写成 2^m·10^⌊(m+1)/3⌋。按 k mod 6 汇总普通二项式系数，遍历其有限递推的61个状态（前段7、周期54），核实三条模27同余均成立。",
+    "at": "2026-12-19T12:29:13Z",
     "passed": true,
     "publish_at": "2026-12-18T18:11:02Z"
    }
