@@ -6882,29 +6882,50 @@
   "title": "Guaranteed Minimum-Rank Solutions of Linear Matrix Equations via Nuclear Norm Minimization",
   "year": 2007,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "The affine rank minimization problem consists of finding a matrix of minimum rank that satisfies a given system of linear equality constraints. Such problems have appeared in the literature of a diverse set of fields including system identification and control, Euclidean embedding, and collaborative filtering. Although specific instances can often be solved with specialized algorithms, the general affine rank minimization problem is NP-hard. In this paper, we show that if a certain restricted isometry property holds for the linear transformation defining the constraints, the minimum rank solution can be recovered by solving a convex optimization problem, namely the minimization of the nuclear norm over the given affine space. We present several random ensembles of equations where the restricted isometry property holds with overwhelming probability. The techniques used in our analysis have strong parallels in the compressed sensing framework. We discuss how affine rank minimization generalizes this pre-existing concept and outline a dictionary relating concepts from cardinality minimization to those of rank minimization.",
   "note": "Theorem 3.2 (uniqueness of rank-r solution when delta_{2r}<1), Theorem 3.3 (exact recovery by nuclear norm minimization when delta_{5r}<1/10), Lemma 2.3 (nuclear norm additivity for orthogonal matrices), and Proposition 2.1 (dual norm of operator norm) are finite-dimensional matrix theorems directly formalisable in Mathlib.",
   "user": "wzhyhxn",
   "issue": 7659,
   "at": "2026-12-19T10:52:57Z",
-  "tries": 0,
-  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+  "tries": 1,
+  "why": "该结论是有限维实矩阵定理；秩、线性映射、Frobenius 范数及由分解式定义的核范数均可用少量基础线性代数自包含表达，不依赖 Mathlib 缺失的大块理论。",
+  "claim": "对有限实矩阵 X₀ 与线性映射 A，若 rank(X₀)=r 且 A 在秩不超过 5r 的矩阵上满足限制等距常数 δ_{5r}<1/10，则在 A(X)=A(X₀) 约束下核范数最小化的唯一解是 X₀。",
+  "mathlib": [
+   "Real",
+   "Matrix",
+   "Matrix.rank",
+   "LinearMap",
+   "Module.finrank",
+   "Finset.sum",
+   "Finset.univ"
+  ],
+  "decided_at": "2026-12-19T11:40:22Z"
  },
  {
   "id": "math/0410542",
   "title": "Near Optimal Signal Recovery From Random Projections: Universal Encoding Strategies?",
   "year": 2004,
   "field": "math.CA",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "Suppose we are given a vector $f$ in $\\R^N$. How many linear measurements do we need to make about $f$ to be able to recover $f$ to within precision $ε$ in the Euclidean ($\\ell_2$) metric? Or more exactly, suppose we are interested in a class ${\\cal F}$ of such objects--discrete digital signals, images, etc; how many linear measurements do we need to recover objects from this class to within accuracy $ε$? This paper shows that if the objects of interest are sparse or compressible in the sense that the reordered entries of a signal $f \\in {\\cal F}$ decay like a power-law (or if the coefficient sequence of $f$ in a fixed basis decays like a power-law), then it is possible to reconstruct $f$ to within very high accuracy from a small number of random measurements.",
   "note": "Theorems 1.1-1.3 and Lemmas 2.1-2.2 establish deterministic restricted-isometry / UUP recovery and l1-stability bounds for sparse signal recovery in finite-dimensional Euclidean space.",
   "user": "wzhyhxn",
   "issue": 7660,
   "at": "2026-12-19T10:53:05Z",
-  "tries": 0,
-  "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+  "tries": 1,
+  "why": "全部核心对象只是有限维实向量、有限实矩阵、支撑集及 ℓ1/ℓ2 范数，RIP/UUP 与 ℓ1 稳定恢复界可用不足 30 行自包含定义写出，不依赖 Mathlib 缺失的大块理论。",
+  "claim": "设实矩阵 Φ 满足足够小的 S 阶一致不确定性原则/受限等距条件；对带噪测量 y=Φf+e（||e||₂≤ε），任何满足 ||Φg-y||₂≤ε 的 ℓ1 极小解 g 都满足 ||f-g||₂ ≤ C₁ε + C₂σ_S(f)₁/√S，其中 σ_S(f)₁ 是保留最大 S 个分量后的最小 ℓ1 误差；且存在 m=O(S log(N/S)) 的随机/确定性投影矩阵满足该条件。",
+  "mathlib": [
+   "Real",
+   "Matrix",
+   "Matrix.mulVec",
+   "EuclideanSpace",
+   "LinearMap",
+   "NormedAddCommGroup",
+   "InnerProductSpace",
+   "Finset.sum"
+  ],
+  "decided_at": "2026-12-19T11:40:23Z"
  }
 ]
