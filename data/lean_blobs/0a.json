@@ -44917,6 +44917,10 @@
   "A7647.claim_1": {
    "original": "Let $a_i,b_j\\in\\mathbb{C}$ for $i=1,\\ldots,m$, $j=1,\\ldots,n$, $n\\geq2$, $m+n\\geq3$, such that none of the $a_i$ is collinear with any of the $b_j$ then $\\frac{1}{\\pi}\\int_{\\mathbb{C}}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}^2 x = \\sum_{i=1}^m\\left(\\prod_{k\\neq i}\\frac{1}{a_i-a_k}\\right)\\int_{\\overline{a_i}}^\\infty\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}x - \\sum_{j=1}^n\\left(\\prod_{k\\neq j}\\frac{1}{\\overline{b_j}-\\overline{b_k}}\\right)\\int_0^{b_j}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\mathrm{d}x$, where the integral contours are straight lines which originate from 0.",
    "plain": "照印刷版（as printed）：m,n 为自然数，n ≥ 2，m+n ≥ 3；a_i,b_j 为复数，任一对 (a_i,b_j) 不共线（二维叉积 (a_i).re*(b_j).im ≠ (a_i).im*(b_j).re）。a 与 b 各自两两互异：印刷版没有明说，但右端分母含 a_i-a_k 与 b̄_j-b̄_k，重根时是 0 的倒数（Lean 取 0），按印刷表达式有定义的要求补上互异。左端是 1/π 乘复平面上的二维 Lebesgue 积分。右端第一项沿从 0 出发、经过 ā_i 的直线射线，按印刷版字面读：参数 x = t·ā_i（t ≥ 1），故 dx = ā_i dt、x̄ = t·a_i，分母为 ∏(t·a_i - b̄_j)。第二项沿从 0 到 b_j 的直线段：x = t·b_j（t ∈ [0,1]），dx = b_j dt，分母为 ∏(t·b_j - a_i)。注意：论文证明（部分分式后出现 ln(R²/|a_i-b_j|²)）看起来把第一项的围道变量当作反全纯坐标（此时微分应为 dx̄），与印刷版的 dx 不一致，疑似印刷笔误；按 as_printed 规则仍照印刷版写。"
+  },
+  "A7650.claim_4": {
+   "original": "The largest $Q_2$-free family of subsets of $[n]$ having at most three different sizes has at most $\\middleresult N$ members where $N = \\binom{n}{\\lfloor n/2 \\rfloor}$。其中 middleresult = 2.15121（主文件第 25 行宏定义）。",
+   "plain": "读回：对一切自然数 n，所有「至多三个不同基数、且 Q2-自由」的子集族 F ⊆ 2^[n] 的成员数至多 2.15121·C(n, n/2)；n/2 是自然数除法即 ⌊n/2⌋，C(n,⌊n/2⌋) 先算成自然数再转实数。Q2 是二维布尔格（菱形：a<b、a<c、b<d、c<d 且中间 b、c 不可比），Q2-自由照印刷版定义「不含与 Q2 同构的子偏序集」写成：不存在四个集合 a,b,c,d ∈ F 满足 a ⊂ b、a ⊂ c、b ⊂ d、c ⊂ d 且 b ⊄ c、c ⊄ b（严格包含已保证四者互异，a ⊂ d 由传递性自动成立）。按上一轮审核意见修正：旧版的 q2Free 只禁止四个互异集合里出现两对独立严格包含 a ⊂ b 与 c ⊂ d，既漏了菱形要求（a ⊂ c、b ⊂ d 与中间两层不可比），又会把一条链误判为含 Q2；现已改成与 Q2 同构的菱形判定。maxCard3 n 是在全体子集族上取满足「至多三个不同基数」与「Q2-自由」的最大基数。label 沿用原条目（系统按 label 更新，不能改）。"
   }
  }
 }
