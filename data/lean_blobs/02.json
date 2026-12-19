@@ -49296,6 +49296,24 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8335.claim_4": {
+   "original": "Algorithm \\ref{alg:safe_PI} has following properties: \\emph{(i) Consistent Feasibility}, i.e., suppose the current policy $\\pi_k$ is feasible, then the updated policy $\\pi_{k+1}$ is also feasible, i.e., $\\mathcal D_{\\pi_k}(x_0)\\leq d_0$ implies $\\mathcal D_{\\pi_{k+1}}(x_0)\\leq d_0$; (ii) Monotonic Policy Improvement, i.e., the cumulative cost induced by $\\pi_{k+1}$ is lower than or equal to that by $\\pi_k$, i.e., $\\mathcal C_{\\pi_{k+1}}(x)\\leq \\mathcal C_{\\pi_k}(x)$ for any $x\\in\\mathcal X'$; {(iii) Convergence}, i.e., suppose a strictly concave regularizer is added to optimization problem \\eqref{eq:opt_eps_baseline} and a strictly convex regularizer is added to policy optimization step. Then the policy sequence asymptotically converges.",
+   "plain": "命题 1 断言安全策略迭代（SPI，Algorithm 1）同时满足：(i) 持续可行性；(ii) 单调策略改进；(iii) 在 LP (4) 中加入严格凹正则项 $r(\\epsilon)$、在策略优化步中加入严格凸正则项 $\\psi(p)$ 后，策略序列 $\\{\\pi_k\\}$ 渐近收敛。事实上 (i) 与 (ii) 对未正则化 SPI 均成立（见辅助定理 `prop1_part_i`、`prop1_part_ii`），但 (iii) 对一般严格凹/严格凸正则项不成立：构造 1 个瞬态态、2 个动作的瞬态 CMDP（$P(0|0,0)=9/10, P(0|0,1)=0, c(0,0)=10, c(0,1)=0, d(0)=0, d_0=0, \\overline{\\mathrm{T}}=10$），取严格凹正则项 $r(\\epsilon) = -\\epsilon(0)^2$ 与标准非负严格凸 KL 正则项 $\\psi(p) = \\mathrm{KL}(p \\| q)$（其中 $q = (\\frac{e^{20}}{1+e^{20}}, \\frac{1}{1+e^{20}})$ 在单纯形内部），每步 LP 唯一最优解为 $\\epsilon_k = 0$，每步策略优化唯一最优解为 $p_{k+1} = (1 + \\exp(\\frac{10}{1 - 0.9 p_k} - 20))^{-1}$。从可行初值 $p_0 = 0$ 出发，所有偶数步 $p_{2k} < 1/10$、所有奇数步 $p_{2k+1} > 9/10$，策略序列永不收敛。已证伪（`refute_claim_4`）。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8335,
+    "at": "2026-12-19T19:01:55Z",
+    "module": "Audit.A8335",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
