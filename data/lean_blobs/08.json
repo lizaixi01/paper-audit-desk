@@ -46798,6 +46798,26 @@
      "effort": "unknown"
     }
    }
+  },
+  "A7671.claim_1": {
+   "original": "The number of spanning subgraphs of $A(n)$ which consist of two trees such that one hub edge with its two hub vertices belongs to one tree while the third hub vertex of $A(n)$ is in the other tree equals $a_n$. (b) The number of spanning subgraphs of $A(n)$ such that they contain just one hub edge and one hub vertex which is connected to one of the hub vertices of this edge through edges of the tree is $b_n$. (c) The number of spanning subgraphs of $A(n)$ that include two hub edges is $a_n$.",
+   "plain": "先把对象写清楚。$A(n)$ 按 Definition 1 用逐代插点构造：$A(0)=K_3$（顶点编号 0,1,2 为三个 hub 顶点），每一代把新顶点插入上一代新产生的每个三角形面；Lean 里 paGen/paEdges/paApollonian 就是这个构造，paHub n i 是第 i 个 hub 顶点（0,1,2）。$a_n$ 是类 $A_n$ 的基数：生成子图是 forest、三个 hub 两两不在同一棵树、且每个顶点都与某个 hub 连通（等价于恰有三棵树且每棵含一个 hub）。$b_n$ 是类 $B_n$ 的基数：forest、恰有两棵树、hub 0 与 hub 1 在同一棵、hub 2 在另一棵、且不含任何 hub 边（$B'_n,B''_n$ 由对称性也是 $b_n$）。\n\n读法：原文 (a) 的 “one hub edge”、(b) 的 “just one hub edge”、(c) 的 “two hub edges” 按字面理解为“存在/任意一条（两条）hub 边”，而不是像 Figure 6 那样预先固定某一条 hub 边。Lean 的 paClassD 把三种 hub 边情形（01、02、12）并起来；paClassE 要求 forest、恰含一条 hub 边、第三个 hub 与该 hub 边某个端点同分量（论文 “through edges of the tree”）；paClassF 要求至少含两条不同的 hub 边（若理解为“恰含两条”，反证仍成立：n=0 时为 3 而非 1）。\n\n反例（按印刷文字）：$n=0$ 时 $A(0)=K_3$，$a_0=1$——类 $A_0$ 里只有空图（任何一条边都是 hub 边，会把两个 hub 放进同一棵树），Lean 中已证 paA_zero : paA 0 = 1。而 $D_0$ 至少有三个元素：单边子图 {01}、{02}、{12} 都恰有两棵树、含一条 hub 边且其两端在一棵树、第三个 hub 在另一棵树；Lean 中已证 paD_zero_ge : 3 ≤ paD 0。于是 (a) 在 $n=0$ 失败，整条 Lemma 2.2 的合取不成立。同理 (c) 在 $n=0$ 也失败：$K_3$ 中含至少两条 hub 边的生成子图有 4 个（三条二边路径加整个 $K_3$），不等于 $a_0=1$；另外按字面 (b) 在 $n=1$ 的计数是 6，也不等于 $b_1=1$（这两点仅为读数核对，未单独形式化）。\n\n结论：paper 证明里“remove the hub edge / add a hub edge”给出的双射只对 Figure 6 所画的固定 hub 边成立；若按固定边读，计数确为 $a_n$，但那是原文未写出的额外限定。本命题严格照印刷版写，故给反例 refute_claim_1；n=0 的反例已经足以否定整条 Lemma 2.2。",
+   "attached": {
+    "kind": "refute",
+    "user": "ZJYUESTC",
+    "issue": 7671,
+    "at": "2026-12-19T11:10:57Z",
+    "module": "Audit.A7671",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "deepseek-flash",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   }
   }
  }
 }
