@@ -4,17 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3921s63
 
-open PowerSeries
+open scoped PowerSeries
 
-noncomputable def innerSum (r : ℕ) : PowerSeries ℂ :=
-  PowerSeries.mk (fun n => if r ∣ n then (1 : ℂ) / (n.factorial : ℂ) else 0)
+noncomputable def cubicSeries : ℚ⟦X⟧ :=
+  PowerSeries.mk (fun k => ((3 * k).factorial : ℚ)⁻¹)
 
-noncomputable def W (n : ℕ) : ℂ :=
-  (n.factorial : ℂ) * ((innerSum 3)⁻¹).coeff n
+noncomputable def exponentialSeries : ℂ⟦X⟧ :=
+  PowerSeries.mk (fun k => (k.factorial : ℂ)⁻¹)
 
-noncomputable def Wgen (r α n : ℕ) : ℂ :=
-  (n.factorial : ℂ) * (((innerSum r) ^ α)⁻¹).coeff n
+noncomputable def cubicEulerNumber (n : ℕ) : ℤ :=
+  if n % 3 = 0 then
+    (((3 * (n / 3)).factorial : ℚ) * PowerSeries.coeff (n / 3) cubicSeries⁻¹).num
+  else 0
 
-def claim_1 : Prop := ∀ n : ℕ, W n = Wgen 1 1 n
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ n : ℕ, (cubicEulerNumber n : ℂ) =
+    (n.factorial : ℂ) * PowerSeries.coeff n exponentialSeries⁻¹
 
 end Audit.A3921s63

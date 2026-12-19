@@ -25145,36 +25145,6 @@
     },
     "tiebreak": false,
     "rejudged_at": "2026-12-14T19:24:04Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Application type mismatch: The argument\n  V\nhas type\n  Fin 1 → Type\nof sort `Type 1` but is expected to have type\n  ℕ\nof sort `Type` in the application\n  h1 V",
-     "空洞等价：证明里有一段不依赖前提、单独定出某一版真假的子证明（∀ (I : Type) [X : Fintype I] [P : Nonempty I] (hgraph : I → Type)\n  [u : (i : I) → Fintype (hgraph i)] [v : ∀ (i : I), Nonempty (hgraph i)] [hiff : (i : I) → DecidableEq (hgraph i)]\n  (huniq : (i : I) → Matrix (hgraph i) (hgraph i) ℝ),\n  (∀ (i : I), Audit.A3636.rdGraph"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean statements are logically false (when u_i ≠ v_i and u_i, v_i are non-adjacent, the difference vector equals b / β while rdEdge / NEPSAdj fails) and hence equivalent (False ↔ False), though direct structural translation fails because claim_53 assumes Fintype/Nonempty on I and X i whereas claim_1 uses ν : ℕ and unrestricted V : Fin ν → Type u. Both formalize the same printed biconditional based on the paper's NEPS edge definition \"E = { (u_{1},\\dots,u_\\nu)(v_{1},\\dots,v_\\nu) : u_i=v_i \\text{ if } \\beta_i = 0 \\text{ and } u_iv_i \\in E_i \\text{ if } \\beta_i = 1 }\" for \"\\beta = (\\beta_1,\\beta_2,\\ldots,\\beta_\\nu) \\in \\{0,1\\}^\\nu\" and signed graphs \"\\Sigma_i = (V_i,E_i,\\sigma_i)\", \"i=1,\\ldots,\\nu\".",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3636.claim_53 states: ∀ u v, (∀ b, rdEdge P b u v ↔ rdDiff u v = b) ∧ ((∃ d, rdEdge P d u v) → ∃! b, rdEdge P b u v), whereas Audit.A3636s53.claim_1 states: ∀ u v, NEPSAdj Adj β u v ↔ diffVec u v = β quantified over β, or rather in claim_1: ∀ u v : ∀ i, V i, NEPSAdj Adj β u v ↔ diffVec u v = β where β is quantified in the theorem parameters. More precisely, Audit.A3636.claim_53 asserts a universally quantified equivalence for all b and uniqueness given existence, while Audit.A3636s53.claim_1 asserts an equivalence for a fixed arbitrary β.",
-      "why": "The paper does not state a formal lemma or theorem of this exact logical form for the equivalence between edge condition and difference vector in NEPS; Lemma 2.9 (printed biconditional) defines the Kronecker product / NEPS adjacency and products rather than a quantified predicate equivalence over all boolean vectors b.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3637.claim_7": {
@@ -33771,37 +33741,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "second_hint": "- Lean asserts ∀ n, W n = Wg 3 1 n, i.e. W_n = W_{3,n}^{(1)} from definition (5) with r=3, α=1. The paper in §5 immediately after (5) (def:hle) prints: 'Hence, when r=3 and α=1, W_n=W_{1,n}^{(1)} is the original Lehmer-Euler number', with subscript 1, not 3. Following the printed text, misprint included, the Lean statement corrects this to W_{3,n}^{(1)} and therefore does not say what is printed.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：In claim_63, the power series `denL 3 unrestrictedL` has nonzero coefficients at every index k (namely 1/(3k)!), whereas in claim_1, `innerSum 3` has zero coefficients at indices not divisible by 3, so their inverses (an",
-     "等价证明禁止引用原模块的证明或反例（prove_claim_63），请证明两版陈述本身的结构等价"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "The paper prints \"Hence, when $r=3$ and $\\alpha=1$, $W_n=W_{1,n}^{(1)}$ is the original Lehmer-Euler number.\" Both versions are mathematically equivalent—`Audit.A3921.W n` compresses `denL 3 unrestrictedL` in $\\mathbb{Q}\\llbracket X\\rrbracket$ and takes `(valL 3 unrestrictedL (n/3)).num`, which equals `Audit.A3921s63.W n` since $(3m)![X^m](\\sum_{k\\ge 0} X^k/(3k)!)^{-1} \\in \\mathbb{Z}$ for all $m$, and `highL 1 1 n = Wgen 1 1 n`—and both follow the printed misprint $W_n = W_{1,n}^{(1)}$ verbatim.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean statements correctly formalize the generalized Lehmer-Euler number of order alpha 1 for r = 3 and n, using equivalent definitions of the power series coefficients and factorial scaling factors matching the paper's definition of W_n.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3921.claim_67": {
@@ -45273,6 +45212,9 @@
   },
   "A3520s2.claim_1": {
    "original": "Instead of Bethe equations, it is often better to use the Baxter equation (u^+)^L Q^{--} + (u^-)^L Q^{++} ∝ T Q. One demands that T is a polynomial in u. The demand can be implemented, in style of section III, as conditions on the coefficients c^{(k)}: 0 = Remainder[(u^{++})^L Q^- + (u^{--})^L Q^+, Q]."
+  },
+  "A5225s13.claim_1": {
+   "original": "For $n\\ge 0$, we have … W_{9 n}\\equiv(-1)^n,\\quad W_{9 n+3}=(-1)^{n-1},\\quad W_{9 n+6}\\equiv(-1)^{n-1}8\\pmod{3^3}\\,."
   }
  }
 }
