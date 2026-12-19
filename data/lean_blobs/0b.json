@@ -46466,7 +46466,17 @@
   },
   "A7304.claim_4": {
    "original": "If an arc $jk$ is not red (i.e., $jk \\notin \\red$), then $\\rho_{jk}$ is at most $\\max\\{\\frac{2\\mu+1}{\\mu+1}, 1+\\nu\\}$.",
-   "plain": "在参数条件与一般位置假设下，对两个不同工件 j、k，若 jk 不是红弧，则延迟比 ρ_{jk}=D(j,k)/D*(j,k) ≤ max{(2μ+1)/(μ+1), 1+ν}，其中 D*(j,k)=min{σ_j,σ_k}。"
+   "plain": "在参数条件与一般位置假设下，对两个不同工件 j、k，若 jk 不是红弧，则延迟比 ρ_{jk}=D(j,k)/D*(j,k) ≤ max{(2μ+1)/(μ+1), 1+ν}，其中 D*(j,k)=min{σ_j,σ_k}。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7304,
+     "verdict": "problem",
+     "note": "The paper states: “If an arc jk is not red (i.e., jk∉R), then ρ_jk is at most max{(2μ+1)/(μ+1), 1+ν}.” In the paper, jk is an arc only when σ_j<σ_k, but Lean merely quantifies arbitrary distinct j,k with ¬obligRed j,k. Consequently, when red holds in the opposite direction, Lean also applies the non-red bound to the same symmetric ratio; the two-job example in Figure 1 gives such a ratio arbitrarily close to 2, above this bound.",
+     "readback": "For every finite nonnegative general-position instance and admissible μ,ν, for any distinct jobs j and k such that the ordered red predicate red(j,k) fails, the delay ratio D(j,k)/min(σ_j,σ_k) is at most max{(2μ+1)/(μ+1), 1+ν}.",
+     "at": "2026-12-19T16:09:47Z"
+    }
+   ]
   },
   "A7309.claim_10": {
    "original": "If $\\mathbf{c}<0$, then    $\\mathbf{c}$  appears in \\eqref{jihe} exactly once.",
@@ -46490,7 +46500,17 @@
   },
   "A7326.claim_2": {
    "original": "Let k ≥ ℓ. If T^ℓ admits an (n,d)-packing b-coloring such that d + ⌊(b-1)/n⌋ ≤ 2^ℓ, then χ_ρ^{d,n}(S^k) ≤ b.",
-   "plain": "对自然数 k,ℓ,b,n,d：n ≥ 1、d ≥ 1、ℓ ≤ k；若 T^ℓ 存在 (n,d)-packing b-着色，且 d + ⌊(b-1)/n⌋ ≤ 2^ℓ（Nat 除法就是下取整），则 S^k 存在 (d,n)-packing b-着色（即 χ_ρ^{d,n}(S^k) ≤ b）。照印刷版保留 (n,d) 的写法：此处 (n,d)-packing 用 s_i = n + ⌊(i-1)/d⌋；但同一句的条件与结论都写成 (d,n)，疑似原文笔误（作者本意可能两处都是 (d,n)）。n,d ≥ 1 是原文「整数 n,d」为正的约定，也避免除以 0。S^k 的顶点是长度 k 的三进制词，T^ℓ 是 S^ℓ 再把三个极端顶点 i^ℓ 两两连边。"
+   "plain": "对自然数 k,ℓ,b,n,d：n ≥ 1、d ≥ 1、ℓ ≤ k；若 T^ℓ 存在 (n,d)-packing b-着色，且 d + ⌊(b-1)/n⌋ ≤ 2^ℓ（Nat 除法就是下取整），则 S^k 存在 (d,n)-packing b-着色（即 χ_ρ^{d,n}(S^k) ≤ b）。照印刷版保留 (n,d) 的写法：此处 (n,d)-packing 用 s_i = n + ⌊(i-1)/d⌋；但同一句的条件与结论都写成 (d,n)，疑似原文笔误（作者本意可能两处都是 (d,n)）。n,d ≥ 1 是原文「整数 n,d」为正的约定，也避免除以 0。S^k 的顶点是长度 k 的三进制词，T^ℓ 是 S^ℓ 再把三个极端顶点 i^ℓ 两两连边。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7326,
+     "verdict": "problem",
+     "note": "The quoted paper sentence is: 'If T^ℓ admits an (n,d)-packing b-coloring such that d + floor{(b−1)/n} ≤ 2^ℓ, then χ_ρ^{d,n}(S^k) ≤ b.' The Lean version correctly preserves the printed swapped '(n,d)' in the hypothesis and the printed d/n expression in the bound. However, the displayed definition of S^k uses the undefined j i^{n−1} and the impossible condition 'i = j', while sierpStep instead uses equal-length tails and distinct initial symbols; TGraph is therefore also built on a silently corrected graph definition. The printed prose itself has the further typo '0 1^{n-k}' where the figure and recursion require k−1.",
+     "readback": "For all natural numbers k, l, b, n and d with n ≥ 1, d ≥ 1 and l ≤ k, if T^l admits a b-coloring that is an (n,d)-packing coloring as literally printed, and d + floor((b−1)/n) ≤ 2^l, then S^k admits a (d,n)-packing b-coloring and hence has (d,n)-packing chromatic number at most b.",
+     "at": "2026-12-19T16:09:46Z"
+    }
+   ]
   },
   "A1988s1.claim_1": {
    "original": "The described path P=v₁,…,v₂ᵣ is the spanning path of the claimed graph with 2(r+1) vertices."

@@ -45786,11 +45786,31 @@
   },
   "A7309.claim_6": {
    "original": "We have\n\\[\ni({\\rm Sp}_{k,n},t)=i({\\rm Sp}_{n-k,n},t)=i(U_{k,n},t)-i(T_{k,n},t-1).\n\\]",
-   "plain": "对 2 ≤ k < n 与 t ≥ 1：i(Sp_{k,n},t) = i(Sp_{n-k,n},t) = i(U_{k,n},t) - i(T_{k,n},t-1)。其中 i(Sp_{k,n},t)=i((k-1,1,1,n-k-1),t)、i(T_{k,n},t)=i((1,k-1,n-k-1,1),t)（见原文 (4.1) 与 Corollary 1.3 前的讨论）、i(U_{k,n},t)=F(n-k,k,0,t)。t-1 按整数理解，所以限定 1 ≤ t（Lean 中 t 是 ℕ，t=0 时 t-1 会被截断成 0）。"
+   "plain": "对 2 ≤ k < n 与 t ≥ 1：i(Sp_{k,n},t) = i(Sp_{n-k,n},t) = i(U_{k,n},t) - i(T_{k,n},t-1)。其中 i(Sp_{k,n},t)=i((k-1,1,1,n-k-1),t)、i(T_{k,n},t)=i((1,k-1,n-k-1,1),t)（见原文 (4.1) 与 Corollary 1.3 前的讨论）、i(U_{k,n},t)=F(n-k,k,0,t)。t-1 按整数理解，所以限定 1 ≤ t（Lean 中 t 是 ℕ，t=0 时 t-1 会被截断成 0）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7309,
+     "verdict": "ok",
+     "note": "The paper's Lemma 6.2 states: “i(Sp_{k,n},t)=i(Sp_{n-k,n},t)=i(U_{k,n},t)-i(T_{k,n},t-1).” The two iS expressions are exactly the parameter sequences (k−1,1,1,n−k−1) and (n−k−1,1,1,k−1), while T_{k,n} has sequence (1,k−1,n−k−1,1). The hypothesis t ≥ 1 prevents natural-number truncation in t−1.",
+     "readback": "For all natural numbers k, n, and t with k ≥ 2, k < n, and t ≥ 1, the Schubert-matroid quantity i((k−1,1,1,n−k−1),t) equals i((n−k−1,1,1,k−1),t), and this common quantity equals i(U_{k,n},t) minus i((1,k−1,n−k−1,1),t−1), with all i-values expanded by the finite F-sum.",
+     "at": "2026-12-19T16:09:47Z"
+    }
+   ]
   },
   "A7326.claim_6": {
    "original": "χ_ρ^{2,3}(S^k) = 5 if k ∈ {2,3}; 6 if k ≥ 4.",
-   "plain": "当 k = 2 或 k = 3 时 χ_ρ^{2,3}(S^k) 恰为 5；当 k ≥ 4 时恰为 6。s_i = 2 + ⌊(i-1)/3⌋。k = 0,1 原文没有列，不做断言。"
+   "plain": "当 k = 2 或 k = 3 时 χ_ρ^{2,3}(S^k) 恰为 5；当 k ≥ 4 时恰为 6。s_i = 2 + ⌊(i-1)/3⌋。k = 0,1 原文没有列，不做断言。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7326,
+     "verdict": "problem",
+     "note": "The paper states that χ_ρ^{2,3}(S^k) is 5 for k in {2,3} and 6 for k ≥ 4. The two implications and sequence parameters in Lean match the displayed result. However, the referenced S^k is formalized using the silently corrected edge rule rather than the printed formula containing i=j and the undefined n−1 exponent.",
+     "readback": "The (2,3)-packing chromatic number of S^k equals 5 when k is 2 or 3, and equals 6 for every k ≥ 4.",
+     "at": "2026-12-19T16:09:46Z"
+    }
+   ]
   },
   "A7341.claim_4": {
    "original": "$\\mathcal{C}$ is an MDS symbol-pair code with $d_p=6$, if one of $\\left( {r_1},{r_2},{r_3}\\right) =\\left(2,0,2 \\right)$ and $\\left(0,2,2 \\right) $ is satisfied.",

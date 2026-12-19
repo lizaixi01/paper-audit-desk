@@ -49312,11 +49312,31 @@
   },
   "A7304.claim_3": {
    "original": "If $jk$ is a red arc, then $\\sigma_j\\le \\sigma_k$.",
-   "plain": "在参数条件与一般位置假设下，若 jk 是红弧（j 不平衡，且 m_j≥t_k≥ν·m_j、p_k≥ν·t_k），则工件大小 σ_j=t_j+p_j 不超过 σ_k=t_k+p_k。"
+   "plain": "在参数条件与一般位置假设下，若 jk 是红弧（j 不平衡，且 m_j≥t_k≥ν·m_j、p_k≥ν·t_k），则工件大小 σ_j=t_j+p_j 不超过 σ_k=t_k+p_k。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7304,
+     "verdict": "ok",
+     "note": "The paper states: “If jk is a red arc, then σ_j≤σ_k.” The Lean proposition keeps the nonnegativity, general-position, parameter, and red-condition hypotheses and concludes exactly σ_j≤σ_k; the omitted direction of jk is legitimately recovered by this lemma itself.",
+     "readback": "For every finite job set with nonnegative real test and processing times in general position, and for all admissible μ and ν satisfying μ>1, 0<ν<1, μ>1/ν and 1+1/μ≤ν+ν², any jobs j and k satisfying the red conditions—j is imbalanced, ν·m_j≤t_k≤m_j, and p_k≥ν·t_k—satisfy σ_j≤σ_k, where σ_j=t_j+p_j.",
+     "at": "2026-12-19T16:09:47Z"
+    }
+   ]
   },
   "A7304.claim_6": {
    "original": "Let job $k$ be a job with incoming red arcs, and let $r\\in P(k)$. Then the intersection of $N^-(k)$ and $N^-(r)$ is a (not necessarily proper) prefix of $N^-(k)$. Furthermore, $N^-(r)$ cannot contain any vertex in $V_I$ that comes after $N^-(k)$.",
-   "plain": "若 k 有入红弧、r∈P(k)，则 N^-(k)∩N^-(r) 是 N^-(k) 按 m 排序的前缀（j1 在交集中且 j2 更早，则 j2 也在 N^-(r) 中）；并且 N^-(r) 不含任何排在 N^-(k) 之后的顶点（每个 x∈N^-(r) 都不大于 N^-(k) 中某个元素的 m）。"
+   "plain": "若 k 有入红弧、r∈P(k)，则 N^-(k)∩N^-(r) 是 N^-(k) 按 m 排序的前缀（j1 在交集中且 j2 更早，则 j2 也在 N^-(r) 中）；并且 N^-(r) 不含任何排在 N^-(k) 之后的顶点（每个 x∈N^-(r) 都不大于 N^-(k) 中某个元素的 m）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7304,
+     "verdict": "ok",
+     "note": "The paper says the intersection is “a (not necessarily proper) prefix of N^-(k)” and that “N^-(r) cannot contain any vertex in V_I that comes after N^-(k).” The two Lean clauses correspond respectively to downward closure under m and to being bounded above by an element of N^-(k).",
+     "readback": "For every admissible general-position instance, if k has an incoming red edge and r∈P(k)—meaning t_r<t_k and some red predecessor of k is also red into r—then (i) within N^-(k), membership in N^-(r) is downward closed in the m-order, so the intersection is an initial segment of N^-(k), and (ii) every element of N^-(r) has m no larger than some element of N^-(k), so N^-(r) contains nothing after N^-(k).",
+     "at": "2026-12-19T16:09:47Z"
+    }
+   ]
   },
   "A7304.claim_14": {
    "original": "Algorithm SIDLE with $y=y_0 \\approx 1.35542$ has competitive ratio at most $\\frac{1}{2}(1-y_0+y_0^2+\\sqrt{9-2y_0-y_0^2-2y_0^3+y_0^4}) \\approx 1.58451\\le 1.585$. Here, $y_0$ is the second root of the polynomial $2y^3-9y^2+10y-2$.",
@@ -49328,7 +49348,17 @@
   },
   "A7326.claim_5": {
    "original": "If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8. Moreover χ_ρ^{2,2}(S^k) = 6 for k=2, and = 7 for k ∈ {3,4,5}.",
-   "plain": "三条合取：(1) 每个 k ≥ 6 都存在 8 色 (2,2)-packing 着色且不存在 6 色着色，即 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8；(2) χ_ρ^{2,2}(S^2) 恰为 6；(3) k = 3,4,5 时 χ_ρ^{2,2}(S^k) 恰为 7。s_i = 2 + ⌊(i-1)/2⌋。"
+   "plain": "三条合取：(1) 每个 k ≥ 6 都存在 8 色 (2,2)-packing 着色且不存在 6 色着色，即 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8；(2) χ_ρ^{2,2}(S^2) 恰为 6；(3) k = 3,4,5 时 χ_ρ^{2,2}(S^k) 恰为 7。s_i = 2 + ⌊(i-1)/2⌋。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7326,
+     "verdict": "problem",
+     "note": "The paper says: 'If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8', with value 6 at k=2 and value 7 for k in {3,4,5}. The Lean bound 'no 6-coloring' is equivalent to χ ≥ 7 because any coloring with fewer than six labels also gives a six-label coloring. The graph SGraph once again uses the corrected rather than the literally printed edge definition, so this does not match the printed S^k.",
+     "readback": "For every k ≥ 6, S^k has a (2,2)-packing 8-coloring but no (2,2)-packing 6-coloring, giving 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8; separately χ_ρ^{2,2}(S^2)=6 and χ_ρ^{2,2}(S^k)=7 for k = 3, 4, 5.",
+     "at": "2026-12-19T16:09:46Z"
+    }
+   ]
   },
   "A3244s17.claim_1": {
    "original": "In fact, for $n\\ge n_0$ W_{9 n}\\equiv\\begin{cases} (-1)^n\\pmod{3^{\\frac{3 n_0-1}{2}}}&\\text{if $n_0$ is odd}; (-1)^n\\pmod{3^{\\frac{3 n_0}{2}-1}}&\\text{if $n_0$ is even}. \\end{cases}"

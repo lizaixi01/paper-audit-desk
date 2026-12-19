@@ -48618,7 +48618,17 @@
   },
   "A7304.claim_5": {
    "original": "For any job $k$ that has incoming red arcs, the set $N^-(k)$ is a contiguous subset of $V_I$.",
-   "plain": "若 k 有入红弧，则 N^-(k) 是 V_I 的连续子集：任取 j1、j2∈N^-(k) 和任意不平衡工件 j，只要 m_{j1}≤m_j≤m_{j2}，就有 j∈N^-(k)。"
+   "plain": "若 k 有入红弧，则 N^-(k) 是 V_I 的连续子集：任取 j1、j2∈N^-(k) 和任意不平衡工件 j，只要 m_{j1}≤m_j≤m_{j2}，就有 j∈N^-(k)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7304,
+     "verdict": "ok",
+     "note": "The paper states: “For any job k that has incoming red arcs, the set N^-(k) is a contiguous subset of V_I.” Lean expresses exactly this interval property using the imbalanced predicate and inequalities on m, with no change to strictness or quantifier scope.",
+     "readback": "On every finite nonnegative general-position instance with admissible μ,ν, if k has at least one incoming red edge, then whenever j1 and j2 are both red predecessors of k and j is an imbalanced job whose m-value lies between m_j1 and m_j2, j is also a red predecessor of k; thus N^-(k) is contiguous in the imbalanced jobs ordered by m.",
+     "at": "2026-12-19T16:09:47Z"
+    }
+   ]
   },
   "A7304.claim_11": {
    "original": "If $|N^-(k)|=1$ and we take $C_k=\\{k,jk\\}$, where $jk$ is the single incoming red arc of~$k$, then the ratio $\\rho_{C_k}$ of the algorithms's delay over the optimal delay in $C_k$ is bounded by $\\frac{\\nu+\\nu^2+2+\\frac{2}{\\mu}}{\\nu+\\nu^2+1+\\frac{1}{\\mu}}$.",
@@ -48645,7 +48655,17 @@
   },
   "A7326.claim_1": {
    "original": "Let n ≥ ℓ. If n ≥ χ_ρ^{d,ℓ}(G), then χ_ρ^{d,n}(G) = χ_ρ^{d,ℓ}(G).",
-   "plain": "对任意图 G（顶点类型 V）与自然数 d,n,ℓ,m：ℓ ≥ 1 且 ℓ ≤ n；若 G 的 (d,ℓ)-packing 色数恰为 m（存在 m 色 S-packing 着色，且少于 m 色都不存在），又 m ≤ n（即 n ≥ χ_ρ^{d,ℓ}(G)），则 G 的 (d,n)-packing 色数也恰为 m。S-packing 用 s_i = d + ⌊(i-1)/n⌋（颜色 i 从 1 起）；「距离 > s」写成「不存在长度 ≤ s 的步行」，不连通时距离视为 ∞。多加 ℓ ≥ 1：原文把 n,ℓ 当正整数，且 ℓ = 0 会让 s_i 除以 0、落进 Lean 的默认值。"
+   "plain": "对任意图 G（顶点类型 V）与自然数 d,n,ℓ,m：ℓ ≥ 1 且 ℓ ≤ n；若 G 的 (d,ℓ)-packing 色数恰为 m（存在 m 色 S-packing 着色，且少于 m 色都不存在），又 m ≤ n（即 n ≥ χ_ρ^{d,ℓ}(G)），则 G 的 (d,n)-packing 色数也恰为 m。S-packing 用 s_i = d + ⌊(i-1)/n⌋（颜色 i 从 1 起）；「距离 > s」写成「不存在长度 ≤ s 的步行」，不连通时距离视为 ∞。多加 ℓ ≥ 1：原文把 n,ℓ 当正整数，且 ℓ = 0 会让 s_i 除以 0、落进 Lean 的默认值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7326,
+     "verdict": "ok",
+     "note": "The paper says: 'Let n ≥ ℓ. If n ≥ χ_ρ^{d,ℓ}(G), then χ_ρ^{d,n}(G) = χ_ρ^{d,ℓ}(G).' The Lean proposition encodes χ_ρ^{d,ℓ}(G)=m by PackingChromaticEq, replaces n ≥ m by m ≤ n, and states the same equality for (d,n). The added 1 ≤ ℓ is required because the denominator cannot be zero.",
+     "readback": "For every simple graph G and natural numbers d, n, l and m, if 1 ≤ l ≤ n, the (d,l)-packing chromatic number of G is exactly m, and m ≤ n, then the (d,n)-packing chromatic number of G is also exactly m.",
+     "at": "2026-12-19T16:09:46Z"
+    }
+   ]
   },
   "A7338.claim_4": {
    "original": "For $N\\in\\mathbb N$ we have $\\sigma_0(N)\\leq \\mathcal{C}_{\\alpha} N^{\\alpha}$, where $\\mathcal{C}_{\\alpha}:=\\prod_{p<2^{\\frac1\\alpha}}\\max\\left\\{\\frac{j+1}{p^{j\\alpha}}:j\\geq 1\\right\\}$. Specifically, we have $\\mathcal{C}_{\\frac1{10}}<4.175\\times 10^{10},\\qquad\\qquad \\mathcal{C}_{\\frac1{15}}<2.751\\times 10^{120}$.",
