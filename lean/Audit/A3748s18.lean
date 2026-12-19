@@ -4,43 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3748s18
 
-def suppSet {n : ℕ} {F : Type} [Zero F] (v : Fin n → F) : Set (Fin n) :=
-  {i | v i ≠ 0}
+open Finset
+open scoped Classical
 
-def kCore {n : ℕ} {F : Type} [Field F] (k : ℕ) (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
-  S.card = k ∧ ∀ v ∈ L, ¬ suppSet v ⊆ ↑S
+noncomputable def support {F I : Type} [Field F] [Fintype I] (c : I → F) :=
+  univ.filter (fun i => c i ≠ 0)
 
-def mSet {n t : ℕ} (P : Fin (t + 1) → Finset (Fin n)) : Finset (Fin n) :=
-  P 0 \ (Finset.univ.filter (fun i : Fin (t + 1) => 1 ≤ i.val)).biUnion P
+def isKCore {F I : Type} [Field F] [Fintype I] (L : Submodule F (I → F))
+    (S : Finset I) : Prop := ∀ v ∈ L, ¬ support v ⊆ S
 
+def blockFamily {I : Type} {t : ℕ} (P : Fin t → Finset I) (r : ℕ) : Prop :=
+  (∀ i, (P i).card = r+1) ∧ Pairwise (fun i j => Disjoint (P i) (P j))
+
+def uniformValues {F I : Type} [Field F] (u : I → F) : Prop :=
+  ∀ x y, u x ≠ 0 → u y ≠ 0 → u x = u y
+
+def uniqueValues {F I : Type} [Field F] (u : I → F) : Prop :=
+  ∀ x y, u x ≠ 0 → u y ≠ 0 → u x = u y → x = y
+
+def misses {I : Type} [DecidableEq I] (P Q S : Finset I) (a : ℕ) : Prop :=
+  (P ∩ Q ∩ S).card < a ∨ ((P ∩ Q ∩ S).card = a ∧ ¬ P \ Q ⊆ S)
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] (n k r d q t : ℕ),
-    q = Fintype.card F →
-    (∃ p e : ℕ, p.Prime ∧ e ≠ 0 ∧ q = p ^ e) →
-    q > k * n ^ k →
-    2 < d →
-    d < r + 3 →
-    r < k →
-    r ∣ k →
-    t * r = k →
-    n = k + t + d - 2 →
-    ∀ (v : Fin (t + 1) → (Fin n → F)) (L : Submodule F (Fin n → F)) (P : Fin (t + 1) → Finset (Fin n)),
-      L = Submodule.span F (Set.range v) →
-      (∀ i, ↑(P i) = suppSet (v i)) →
-      ((P 0).card : ℤ) = (k : ℤ) - ((t : ℤ) - 1) * ((d : ℤ) - 3) + 1 →
-      (∀ i, 1 ≤ i.val → (P i).card = r + 1) →
-      (∀ i j, 1 ≤ i.val → 1 ≤ j.val → i ≠ j → Disjoint (P i) (P j)) →
-      (∀ i, 1 ≤ i.val → ((P 0 ∩ P i).card : ℤ) = (r : ℤ) - (d : ℤ) + 3) →
-      (∀ a ∈ P 0, ∀ b ∈ P 0, v 0 a = v 0 b) →
-      (∀ i, 1 ≤ i.val → ∀ a ∈ P i, ∀ b ∈ P i, a ≠ b → v i a ≠ v i b) →
-      ((mSet P).card : ℤ) = (k : ℤ) - ((t : ℤ) - 1) * ((d : ℤ) - 3) + 1 - (t : ℤ) * ((r : ℤ) - (d : ℤ) + 3) ∧
-      ((mSet P).card : ℤ) = (d : ℤ) - 2 ∧
-      ∀ K : Finset (Fin n), K.card = k →
-        (kCore k L K ↔
-          (∀ i, 1 ≤ i.val → ¬ P i ⊆ K) ∧
-          (¬ mSet P ⊆ K ∨
-            (mSet P ⊆ K ∧ ∃ i, 1 ≤ i.val ∧
-              (((P i ∩ P 0 ∩ K).card : ℤ) < (r : ℤ) - (d : ℤ) + 2 ∨
-                (((P i ∩ P 0 ∩ K).card : ℤ) = (r : ℤ) - (d : ℤ) + 2 ∧ ¬ P i \ P 0 ⊆ K)))))
+  ∀ (F : Type) [Field F] [Fintype F] (I : Type) [Fintype I] [DecidableEq I]
+    (t r d : ℕ) (v₀ : I → F) (v : Fin t → I → F),
+    0 < r → r < t*r → 2 < d → d < r+3 →
+    Fintype.card I+2 = t*r+t+d → t*r*(Fintype.card I)^(t*r) < Fintype.card F →
+    let P₀ := support v₀
+    let P := fun i => support (v i)
+    P₀.card+(t-1)*(d-3) = t*r+1 → blockFamily P r →
+    (∀ i, (P i ∩ P₀).card = r+3-d) →
+    uniformValues v₀ → (∀ i, uniqueValues (v i)) →
+    let L := Submodule.span F (insert v₀ (Set.range v))
+    let M := P₀ \ univ.biUnion P
+    M.card+2=d → ∀ S : Finset I, S.card=t*r →
+      (((∀ i, ¬P i ⊆ S) ∧
+        (¬M ⊆ S ∨ M ⊆ S ∧ ∃ i, misses (P i) P₀ S (r+2-d))) ↔ isKCore L S)
 
 end Audit.A3748s18

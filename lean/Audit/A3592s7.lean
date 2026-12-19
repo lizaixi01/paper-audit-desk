@@ -4,29 +4,52 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3592s7
 
+open Finset
 open scoped Classical
-structure Hypergraph (α : Type*) where
-  edges : Finset (Finset α)
-def Hypergraph.degree {α : Type*} [DecidableEq α] (H : Hypergraph α) (v : α) : ℕ :=
-  (H.edges.filter fun e => v ∈ e).card
-def Hypergraph.IsLinear {α : Type*} [DecidableEq α] (H : Hypergraph α) : Prop :=
-  ∀ e ∈ H.edges, ∀ f ∈ H.edges, e ≠ f → (e ∩ f).card ≤ 1
-def Hypergraph.IsUniform {α : Type*} (H : Hypergraph α) (r : ℕ) : Prop :=
-  ∀ e ∈ H.edges, e.card = r
+
+abbrev Vertices := Finset ℕ
+abbrev MultiEdge := Vertices × ℕ
+abbrev MultiEdges := Finset MultiEdge
+
+noncomputable def reciprocal (n : ℕ) : ℝ := 1/(n:ℝ)
+
+def hierarchyFunction (f : ℝ → ℝ) : Prop :=
+  (∀ x : ℝ, 0 < x → x ≤ 1 → 0 < f x ∧ f x ≤ 1) ∧
+  ∀ x y : ℝ, 0 < x → x ≤ y → y ≤ 1 → f x ≤ f y
+
+def hierarchy (f : ℝ → ℝ) (N D C r : ℕ) : Prop :=
+  let tiers := [[reciprocal N,reciprocal D,reciprocal C],[reciprocal r]]
+  (∀ A ∈ tiers, ∀ x ∈ A, 0 < x ∧ x ≤ 1) ∧
+  tiers.IsChain (fun A B => ∀ a ∈ A, ∀ b ∈ B, a ≤ f b)
+
+def linearMulti (V : Vertices) (H : MultiEdges) : Prop :=
+  (∀ e ∈ H, e.1 ⊆ V) ∧
+  ∀ e ∈ H, ∀ g ∈ H, e ≠ g → (e.1 ∩ g.1).card ≤ 1
+
+def linear (V : Vertices) (H : MultiEdges) : Prop :=
+  linearMulti V H ∧ Set.InjOn Prod.fst (H : Set MultiEdge)
+def uniform (H : MultiEdges) (r : ℕ) : Prop :=
+  ∀ e ∈ H, e.1.card = r
+def degree (H : MultiEdges) (v : ℕ) : ℕ :=
+  (H.filter (fun e => v ∈ e.1)).card
+def multiplicity (H : MultiEdges) (s : Vertices) : ℕ :=
+  (H.filter fun e => e.1 = s).card
+def traceMultiplicity (H : MultiEdges) (V s : Vertices) : ℕ :=
+  (H.filter fun e => e.1 ∩ V = s ∧ s.Nonempty).card
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∃ thr : ℕ → ℕ, (∀ r : ℕ, 0 < thr r) ∧ ∀ (r N C D N0 D0 C0 : ℕ) (α : Type*) [Fintype α] [DecidableEq α] (H : Hypergraph α),
-    0 < 1 / (N0 : ℝ) → 0 < 1 / (D0 : ℝ) → 0 < 1 / (C0 : ℝ) →
-    1 / (N0 : ℝ) ≤ (thr r : ℝ)⁻¹ → 1 / (D0 : ℝ) ≤ (thr r : ℝ)⁻¹ → 1 / (C0 : ℝ) ≤ (thr r : ℝ)⁻¹ →
-    (1 : ℝ) / (r : ℝ) ≤ 1 / 3 → N0 ≤ N → C0 ≤ C → D0 ≤ D → Fintype.card α = N →
-    H.IsLinear → N = Fintype.card α → (∀ v : α, Hypergraph.degree H v ≤ D) →
-    (∀ e ∈ H.edges, e.card ≤ r) →
-    ∃ (β : Type*) (_ : Fintype β) (_ : DecidableEq β) (emb : α → β),
-      Function.Injective emb ∧ ∃ Hunif : Hypergraph β, Hunif.IsLinear ∧ Hunif.IsUniform r ∧
-      (∀ e ∈ H.edges, ∃ e' ∈ Hunif.edges, e' ∩ (Finset.univ.image emb) = e.image emb) ∧
-      (∀ e' ∈ Hunif.edges, e' ∩ (Finset.univ.image emb) ≠ ∅ →
-        (∃ e ∈ H.edges, e' ∩ (Finset.univ.image emb) = e.image emb) ∨ (e' ∩ (Finset.univ.image emb)).card = 1) ∧
-      (∀ v : β, (D : ℤ) - (C : ℤ) ≤ (Hypergraph.degree Hunif v : ℤ) ∧ Hypergraph.degree Hunif v ≤ D) ∧
-      (∀ a : α, (D : ℤ) - (C : ℤ) ≤ (Hypergraph.degree H a : ℤ) → Hypergraph.degree Hunif (emb a) = Hypergraph.degree H a) ∧
-      Fintype.card β ≤ r * (r - 1) ^ 2 * D ^ 3 * N
+  ∃ f, hierarchyFunction f ∧
+    ∀ (N₀ D₀ C₀ r N D C : ℕ),
+      hierarchy f N₀ D₀ C₀ r → 3 ≤ r → N₀ ≤ N → D₀ ≤ D → C₀ ≤ C →
+      ∀ (V : Vertices) (H : MultiEdges), V.card = N → linearMulti V H →
+        (∀ v ∈ V, (degree H v : ℝ) ≤ D) → (∀ e ∈ H, e.1.card ≤ r) →
+        ∃ (W : Vertices) (J : MultiEdges), V ⊆ W ∧ linear W J ∧ uniform J r ∧
+          W.card ≤ r*(r-1)^2*D^3*N ∧
+          (∀ s : Vertices, multiplicity H s ≤ traceMultiplicity J V s ∧
+            (multiplicity H s < traceMultiplicity J V s → s.card = 1)) ∧
+          (∀ v ∈ W, D ≤ degree J v+C ∧ degree J v ≤ D) ∧
+          (∀ v ∈ V, D ≤ degree H v+C → degree J v = degree H v)
 
 end Audit.A3592s7

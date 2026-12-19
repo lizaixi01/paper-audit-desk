@@ -4,49 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3759s41
 
-def dotFn {F : Type*} [Field F] {n : ℕ} (v x : Fin n → F) : F :=
-  ∑ i : Fin n, v i * x i
+open Finset
 
-def perp {F : Type*} [Field F] {n : ℕ} (L : Submodule F (Fin n → F)) :
-    Submodule F (Fin n → F) where
-  carrier := {w | ∀ v ∈ L, dotFn v w = 0}
-  zero_mem' := fun v _ => by simp [dotFn]
-  add_mem' := by
-    intro a b ha hb v hv
-    have ha' : ∑ i : Fin n, v i * a i = 0 := ha v hv
-    have hb' : ∑ i : Fin n, v i * b i = 0 := hb v hv
-    simp only [dotFn, Pi.add_apply, mul_add, Finset.sum_add_distrib, ha', hb', add_zero]
-  smul_mem' := by
-    intro c a ha v hv
-    have ha' : ∑ i : Fin n, v i * a i = 0 := ha v hv
-    have h : (∑ i : Fin n, v i * (c * a i)) = c * ∑ i : Fin n, v i * a i := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl (fun i _ => by ring)
-    simp only [dotFn, Pi.smul_apply, smul_eq_mul]
-    rw [h, ha', mul_zero]
+def hasOutsideSupport {F J : Type} [Field F] [DecidableEq J]
+    (L : Submodule F (J → F)) (S : Finset J) : Prop :=
+  ∀ v ∈ L, ∃ i, i ∉ S ∧ v i ≠ 0
 
-def IsKCore {F : Type*} [Field F] {n : ℕ} (L : Submodule F (Fin n → F))
-    (S : Finset (Fin n)) : Prop :=
-  ∀ v ∈ L, ¬ (Function.support v ⊆ (S : Set (Fin n)))
+def evaluatesDual {F J : Type} [Field F] [Fintype J] {m : ℕ}
+    (G : J → Fin m → F) (L : Submodule F (J → F)) : Prop :=
+  ∀ y : J → F, (∀ v ∈ L, ∑ j, v j * y j = 0) ↔
+    ∃ x : Fin m → F, ∀ j, (∑ i, G j i * x i) = y j
 
-def IsInformationCoords {F : Type*} [Field F] {n : ℕ}
-    (M : Submodule F (Fin n → F)) (T : Finset (Fin n)) : Prop :=
-  T.card = Module.finrank F M ∧
-    ∀ f : T → F, ∃ v ∈ M, ∀ i : T, v (i : Fin n) = f i
+noncomputable def rankOn {F J : Type} [Field F] {m : ℕ} (G : J → Fin m → F) (S : Finset J) : ℕ :=
+  Module.finrank F (Submodule.span F (Set.range fun i : S => G i.val))
 
-def IsGeneratorMatrix {F : Type*} [Field F] {n m : ℕ}
-    (M : Submodule F (Fin n → F)) (G : Matrix (Fin m) (Fin n) F) : Prop :=
-  LinearIndependent F (fun i : Fin m => G i) ∧
-    Submodule.span F (Set.range (fun i : Fin m => G i)) = M
-
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (q n k : ℕ) (_hq : ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ p ^ m = q)
-    (F : Type*) [Field F] [Fintype F] (_hF : Fintype.card F = q)
-    (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) (_hS : S.card = k),
-    (IsKCore L S ↔ ∃ T : Finset (Fin n), S ⊆ T ∧ IsInformationCoords (perp L) T) ∧
-    (IsKCore L S ↔
-      ∀ G : Matrix (Fin (n - Module.finrank F L)) (Fin n) F,
-        IsGeneratorMatrix (perp L) G →
-          LinearIndependent F (fun i : S => G.transpose (i : Fin n)))
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (m k : ℕ) (G : J → Fin m → F) (L : Submodule F (J → F)) (S : Finset J),
+    S.card = k → evaluatesDual G L → rankOn G univ = m →
+    (hasOutsideSupport L S ↔ ∃ T : Finset J, S ⊆ T ∧ rankOn G T = m ∧ T.card = m) ∧
+    (hasOutsideSupport L S ↔ LinearIndependent F (fun i : S => G i.val))
 
 end Audit.A3759s41

@@ -4963,9 +4963,6 @@
     }
    }
   },
-  "A2596s11.claim_1": {
-   "original": "Assume a set of $f$ mutually unbiased weighing matrices of order $n$ and weight $k$ exists. Then \\[ f \\le \\frac{(n-1)(n+4)}{6}. \\] If $3k -(n+2) >0$, then \\[ f\\le \\frac{k(n-1)}{3k-(n+2)}. \\]"
-  },
   "A2675.claim_9": {
    "original": "Theorem 5. $|\\zeta(\\frac{1}{2}+it)| \\ll |t|^{\\frac{13}{84}+\\varepsilon}$. (0.5)",
    "plain": "Theorem 5（临界线上黎曼 ζ 函数新上界）：对任意 ε > 0，存在常数 C > 0 与 T_0 ≥ 1，使对所有满足 |t| ≥ T_0 的实数 t，有 |ζ(1/2 + it)| ≤ C |t|^{13/84 + ε}。",
@@ -15223,36 +15220,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_83` concludes the universal property `cmRS F k` for every function on the nonzero points, whereas `claim_1` concludes the per-polynomial equivalence `U.natDegree = k ↔ isDeepHole p k U`.",
-     "Application type mismatch: The argument\n  D\nhas type\n  Finset G\nbut is expected to have type\n  Set (↥D → G)\nin the application\n  Set.InjOn (extRS D) D",
-     "failed to synthesize instance of type class\n  Membership (↥D → G) (Finset G)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none",
-      "why": "Both encode exactly the paper's conjecture for q=p, D=F_p^* (so n=p-1) and 1≤k≤p-2: distance to the degree-<k Reed–Solomon code equals n-k iff the word's interpolating polynomial has degree exactly k — Audit.A3269 indexes by words u : F_p^* → F_p with polyRS = Lagrange interpolant (degree < |D| = p-1), while Audit.A3269s83 indexes by the corresponding polynomials U.natDegree ≤ (p-1)-1, and evaluation/Lagrange interpolation is a degree-preserving bijection between these (k≥1 makes degree=⊥ vs natDegree=0 harmless, and CharP F p with card F = p forces F ≅ ZMod p). The failed equivalence attempts reflect the hard transport (field isomorphism, interpolation bijection, sInf-min vs ∀/∃ characterisation of the minimum), not a difference in content.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none",
-      "why": "Both encode the paper's punctured case D=Fp*, n=p-1, codewords of degree at most k-1, deep holes as minimum distance n-k, and d(u)=k under the implicit range 1<=k<=n-1 (k<p-1, i.e. k<=p-2). Functions u on Fp* correspond bijectively to interpolation polynomials of degree at most n-1, and a field of prime cardinality p is isomorphic to ZMod p, so the statements are semantically equivalent; proving this in Lean requires that isomorphism and interpolation transport.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T23:46:44Z"
    }
   },
   "A3269.claim_106": {
@@ -18493,12 +18460,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
    }
   },
   "A3374.claim_28": {
@@ -29437,36 +29398,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_41 has hypotheses `Set.range (enc C) = orth L → rk C univ = m →` linking a coding matrix C to L, and concludes with `printCore L S ↔ LinearIndependent K (fun i : S => C i.val)` for a fixed C; claim_1 has no such hy",
-     ".check/Sub_S3759s41.lean:14:10: error: Type mismatch",
-     ".check/Sub_S3759s41.lean:55:35: error: Application type mismatch: The argument"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both encode exactly the printed Definition 12 (∀ v ∈ L, supp(v) ⊄ S, taken literally including v = 0) together with the two equivalences stated right after it: S extends to a full information set of L^⊥ (|T| = dim L^⊥ and every pattern on T is realised), and the S-indexed columns of an (n − dim L)-by-n generator matrix of L^⊥ are linearly independent. The only structural difference is presentational: the first fixes one full-rank C with Set.range (enc C) = orth L and rk C univ = m (forcing m = dim L^⊥) and says '∃ U ⊇ S, U.card = m ∧ rk C U = m' / 'LinearIndependent K (fun i : S => C i.val)', while the second builds perp L internally and quantifies over all generator matrices G of perp L — equivalent because column (in)dependence and being an information set are invariant under change of generator basis; the failed Lean attempts reflect the needed duality/rank mathematics (and the shared degenerate zero-vector reading), not a mismatch of hypotheses or quantifiers.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both statements formalize Definition 12 and its two equivalences with exactly the same quantifiers as the printed paper (∀ v ∈ L, including v = 0 whose empty support lies in every S; k-core ↔ S extends to an information set of size dim L^⊥; k-core ↔ the columns of a full-rank (n−dim L)×n generator matrix of L^⊥ indexed by S are linearly independent); claim_41 just fixes one such generator matrix C via the hypotheses Set.range (enc C) = orth L and rk C univ = m, while claim_1 quantifies over all generator matrices G and information coordinates, and these are equivalent because any two full-rank generator matrices of the same space differ by an invertible row transformation. The failed equivalence attempts were fighting a technicality, not a semantic gap — indeed both propositions are even false for the same inherited reason (the paper's literal 'for all v ∈ L' includes v = 0, so no S is ever a k-core), which makes their equivalence trivially true.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
    }
   },
   "A3759.claim_48": {
@@ -39441,9 +39372,6 @@
   "A2515s5.claim_1": {
    "original": "For $N \\in \\mathbb{N}$, $n \\in \\mathbb{Z}_{+}$, we have\n\\begin{equation*}\n\\begin{split}\n\\sum_{l_1+ \\cdots +l_N=n}&\\binom{n}{l_1,\\cdots ,l_N!}H_{l_1}( u)H_{l_2}( u)\\cdots H_{l_N}( u)\n\\\\&=N  {\\Big( \\frac{1-u}{u}\\Big)}^{N-1}\\sum_{k=0}^{N-1}\\frac{1}{(k+1)!}\\sum_{l_1+\\cdots +l_{k+1}=N}\\frac{H_{n+k}( u)}{l_1l_2\\cdots l_{k+1}}.\n\\end{split}\n\\end{equation*}"
   },
-  "A3064s13.claim_1": {
-   "original": "$y_{2}(n,k;1)=\\frac{1}{(2k)!}\\sum_{j=0}^{k}\\left( \\begin{array}{c} k \\\\ j \\end{array} \\right) 2^{k-j}\\sum_{l=0}^{j}\\left( \\begin{array}{c} j \\\\ l \\end{array} \\right) \\left( 2l-j\\right) ^{2n}$ and also $\\sum_{j=0}^{k}\\left( \\begin{array}{c} k \\\\ j \\end{array} \\right) 2^{k-j}\\sum_{l=0}^{j}\\left( \\begin{array}{c} j \\\\ l \\end{array} \\right) \\left( 2l-j\\right) ^{2n+1}=0$."
-  },
   "A3322s13.claim_1": {
    "original": "Let $c_j$ be an arbitrary clause in $C$. Any edge metric generator must contain at least one of the vertices $\\{c_j^6,c_j^7\\}$ and at least one of the vertices $\\{c_j^9,c_j^{10}\\}$."
   },
@@ -39725,10 +39653,8 @@
     "publish_at": "2026-12-19T08:12:21Z"
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
+    "tries": 2,
+    "errors": []
    }
   },
   "A3264s1.claim_1": {
@@ -47248,6 +47174,12 @@
   "A7893.claim_5": {
    "original": "Let $k\\ge 2$ be an integer. For any $\\varepsilon>0$, we have \\mathfrak{S}_{\\delta}^{\\tau_k}(x, D) \\ll_{k, \\varepsilon} (x^kD^{4k-1})^{1/6k} x^{\\varepsilon} uniformly for $x\\ge 3$, $1\\le D\\le x^{\\min\\{4k/(5k+1), k/(2k-2)\\}}$ and $0\\le \\delta\\le \\varepsilon^{-1}$, where the implied constant depends on $k$ and $\\varepsilon$ only.",
    "plain": "对每个固定整数 k≥2 和正 ε 统一估计除数函数的锯齿和。依据第 7 页推导把印作 1/6k 的幂次读作 1/(6k)，D 的上界取两个指数中较小的一个。"
+  },
+  "A2596s11.claim_1": {
+   "original": "Assume a set of $f$ mutually unbiased weighing matrices of order $n$ and weight $k$ exists. Then $f\\le\\frac{(n-1)(n+4)}6$. If $3k-(n+2)>0$, then $f\\le\\frac{k(n-1)}{3k-(n+2)}$."
+  },
+  "A3064s13.claim_1": {
+   "original": "$y_{2}(n,k;1)=\\frac{1}{(2k)!}\\sum_{j=0}^{k}\\binom{k}{j}2^{k-j}\\sum_{l=0}^{j}\\binom{j}{l}(2l-j)^{2n}$ and also $\\sum_{j=0}^{k}\\binom{k}{j}2^{k-j}\\sum_{l=0}^{j}\\binom{j}{l}(2l-j)^{2n+1}=0$."
   }
  }
 }

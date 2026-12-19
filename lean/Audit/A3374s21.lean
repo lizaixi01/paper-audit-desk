@@ -11,6 +11,7 @@ structure RegularLineData where
   AverageDegreeSigma : ℤ
   AverageDegreeLine : ℤ
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
   ∀ D : RegularLineData,
     D.AverageDegreeSigma = D.k ∧

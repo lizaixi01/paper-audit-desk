@@ -4,18 +4,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3269s83
 
-def distOnNonzero (p : ℕ) [Fact p.Prime] (U V : Polynomial (ZMod p)) : ℕ :=
-  Fintype.card {x : ZMod p // x ≠ 0 ∧ Polynomial.eval x U ≠ Polynomial.eval x V}
+open Finset Polynomial
 
-def isDeepHole (p : ℕ) [Fact p.Prime] (k : ℕ) (U : Polynomial (ZMod p)) : Prop :=
-  (∀ V : Polynomial (ZMod p), V.natDegree ≤ k - 1 →
-    (p - 1) - k ≤ distOnNonzero p U V) ∧
-  (∃ V : Polynomial (ZMod p), V.natDegree ≤ k - 1 ∧
-    distOnNonzero p U V = (p - 1) - k)
+def punctured {F : Type} [Field F] [Fintype F] [DecidableEq F] : Finset F :=
+  univ.filter (fun x : F => x ≠ 0)
 
+def wordValues {F : Type} [Field F] [DecidableEq F] (D : Finset F) (u : D → F) (x : F) : F :=
+  if h : x ∈ D then u ⟨x,h⟩ else 0
+
+noncomputable def interpolated {F : Type} [Field F] [DecidableEq F] (D : Finset F) (u : D → F) : F[X] :=
+  ∑ x ∈ D, Polynomial.C (wordValues D u x) * Lagrange.basis D id x
+
+noncomputable def disagreements {F : Type} [Field F] [DecidableEq F]
+    (D : Finset F) (w : D → F) (p : F[X]) : ℕ := by
+  classical
+  exact (univ.filter (fun a : D => w a ≠ p.eval a.val)).card
+
+def atRadius {F : Type} [Field F] [DecidableEq F] (D : Finset F) (k : ℕ) (w : D → F) : Prop :=
+  (∀ p : F[X], p.degree < (k : WithBot ℕ) → D.card - k ≤ disagreements D w p) ∧
+  ∃ p : F[X], p.degree < (k : WithBot ℕ) ∧ disagreements D w p = D.card - k
+
+def holeSpec {F : Type} [Field F] [DecidableEq F] (D : Finset F) (k : ℕ) : Prop :=
+  ∀ w : D → F, atRadius D k w ↔ (interpolated D w).degree = (k : WithBot ℕ)
+
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime], ∀ (k : ℕ), 1 ≤ k → k ≤ p - 2 →
-    ∀ (U : Polynomial (ZMod p)), U.natDegree ≤ (p - 1) - 1 →
-      (U.natDegree = k ↔ isDeepHole p k U)
+  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (p : ℕ) [CharP F p],
+    Fintype.card F = p → ∀ k : ℕ, 1 ≤ k → k < p - 1 → holeSpec (punctured (F := F)) k
 
 end Audit.A3269s83

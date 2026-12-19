@@ -4,31 +4,9 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3064s17
 
-noncomputable def y2 (n k : ℕ) (lam : ℂ) : ℂ :=
-  (1 / (((2 * k).factorial : ℕ) : ℂ)) *
-    ∑ j ∈ Finset.range (k + 1),
-      ((k.choose j : ℕ) : ℂ) * (2 : ℂ) ^ (k - j) *
-        ∑ l ∈ Finset.range (j + 1),
-          ((j.choose l : ℕ) : ℂ) * (2 * (l : ℂ) - (j : ℂ)) ^ n *
-            lam ^ (2 * (l : ℤ) - (j : ℤ))
-
-noncomputable def lucasRootA : ℂ := (((1 + Real.sqrt 5) / 2 : ℝ) : ℂ)
-
-noncomputable def lucasRootB : ℂ := (((1 - Real.sqrt 5) / 2 : ℝ) : ℂ)
-
-noncomputable def lucasOrder (k n : ℕ) : ℂ :=
-  ∑ j ∈ Finset.range (k + 1),
-    ((k.choose j : ℕ) : ℂ) *
-      ((j : ℂ) * lucasRootA + ((k : ℂ) - (j : ℂ)) * lucasRootB) ^ n
-
-def claim_1 : Prop :=
-  ∀ (a b c : ℂ) (n k : ℕ),
-    a + b = 1 → a * b = -1 → (a - b) / 2 = c → c = ((Real.sqrt 5 : ℝ) : ℂ) / 2 →
-    lucasOrder k n =
-      ∑ j ∈ Finset.range (k + 1),
-        ((k.choose j : ℕ) : ℂ) * (((2 * j).factorial : ℕ) : ℂ) * (-2 : ℂ) ^ (k - j) *
-          ∑ m ∈ Finset.range (n / 2 + 1),
-            ((n.choose (2 * m) : ℕ) : ℂ) * c ^ (2 * m) * y2 m j 1 *
-              ((k : ℂ) / 2) ^ (n - 2 * m)
+noncomputable def y2 : ℕ → ℕ → ℝ := fun n k => (1 / ((Nat.factorial (2 * k) : ℝ))) * ∑ j ∈ Finset.range (k + 1), ((k.choose j : ℝ) * (2 : ℝ) ^ (k - j) * ∑ l ∈ Finset.range (j + 1), ((j.choose l : ℝ) * ((2 * (l : ℝ) - (j : ℝ)) ^ n)))
+noncomputable def lucasOrd : ℝ → ℝ → ℕ → ℕ → ℝ := fun a b n k => ∑ p ∈ Finset.range (k + 1), ((k.choose p : ℝ) * (((p : ℝ) * a + ((k : ℝ) - (p : ℝ)) * b) ^ n))
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop := ∀ (n k : ℕ) (a b c : ℝ), a + b = 1 → a * b = -1 → (a - b) / 2 = c → c = Real.sqrt 5 / 2 → lucasOrd a b n k = ∑ j ∈ Finset.range (k + 1), ((k.choose j : ℝ) * ((Nat.factorial (2 * j) : ℝ)) * (-2 : ℝ) ^ (k - j) * ∑ m ∈ Finset.range (n / 2 + 1), ((n.choose (2 * m) : ℝ) * c ^ (2 * m) * y2 m j * ((k : ℝ) / 2) ^ (n - 2 * m)))
 
 end Audit.A3064s17

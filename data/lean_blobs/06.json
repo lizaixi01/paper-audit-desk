@@ -12702,42 +12702,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_63` equates `W n = fullL 3 unrestrictedL n` (which is 0 when `3 ∤ n`) with `highL 1 1 n`, whereas `claim_1` equates the unrestricted coefficient `lehmerEulerW n` with `lehmerEulerWOrder 1 1 n`; in particular at `n",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  (PowerSeries.coeff ?n) (Audit.A3244.baseHL 3)\nin the target expression\n  PowerSeries.constantCoeff (Audit.A3244.baseHL 3) ≠ 0\n\n⊢ PowerSeries.constantCoeff (Audit.A3244.baseHL 3) ≠ 0",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  (PowerSeries.coeff ?k) (Audit.A3244.denL 3 Audit.A3244.unrestrictedL)\nin the target expression\n  PowerSeries.constantCoeff (Audit.A3244.denL 3 Audit.A3244.unrestrictedL) ≠ 0\n\n⊢ PowerSeries.constantCoeff (Audit.A3244.denL 3 Audit.A3"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both files assert the paper's literal specialization following (5), namely W_n = W_{1,n}^{(1)} = (-1)^n (the printed 'W_{1,n}^{(1)}' is evidently a typo for W_{3,n}^{(1)}, so the claim as printed is false, e.g. at n=6 where W_6 = 19 ≠ 1). The two Lean definitions of the left-hand side coincide: claim_63's W is n!·[u^{n/3}](∑_k u^k/(3k)!)⁻¹ (zero when 3∤n, numerator extraction harmless since W_{3m} ∈ ℤ), which equals claim_1's lehmerEulerW n = n!·[t^n](∑_{3|l} t^l/l!)⁻¹ via the substitution t ↦ t³, and both right-hand sides reduce to (-1)^n; the failed equivalence attempts were only due to the technically hard bridge between these intensionally different encodings, not to any semantic divergence.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both encode the printed specialization following (5), $W_n=W_{1,n}^{(1)}$: the left side is the original $r=3$ Lehmer-Euler number in both (in the first via rational coefficients and Rat.num, in the second directly over \\mathbb{C}; these agree because $W_{3n}\\in\\mathbb{Z}$), and the right side is $r=1,\\alpha=1$ in both. Hence the statements are the same proposition, with equivalence hard only due to the integrality/num step.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T03:33:38Z"
    }
   },
   "A3244.claim_78": {
@@ -21707,12 +21671,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
    }
   },
   "A3500.claim_6": {
@@ -29161,38 +29119,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean universally quantifies Mhat, beta-hat and Dcount independently. The paper's Lemma in 'Safe Policy Improvement Guarantee for CQL' concerns an empirical MDP \\hat M generated from the dataset sampled under \\hatbehavior, with |D(s)| the count of that same dataset at s; background.tex defines \\hatbehavior from the dataset counts, and appendix.tex defines \\hat M and its empirical rewards/transitions from D. Lean imposes no relation among Mhat, beta-hat and Dcount, so the bound is asserted for unrelated MDPs, policies and counts.\n- Lean universally quantifies Cr, CT and delta as independent arbitrary reals, with delta otherwise unused. The paper uses the specific constants C_{r,delta} and C_{T,delta} from the concentration Assumption in 'CQL with Empirical Dataset Distributions' (appendix.tex), where they bound |r-r(s,a)| and ||\\hat T-T||_1 with probability at least 1-delta. Lean drops the concentration hypotheses and the delta-dependence/linkage of Cr and CT, asserting the inequality deterministically for all values of these constants instead of the paper's constants under that assumption.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_8 states accuracy unconditionally: `(∀ s a, |Mhat.reward s a - M.reward s a| ≤ Cr / Real.sqrt (counts s a : ℝ))`, while claim_1 makes it conditional on positive counts: `(∀ s a, 0 < cntSA D s a → |hatR D s a - r s ",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  Audit.A3751s8.stateDist T ρ π n ?s\nin the target expression\n  ∑ s_1, ∑ a, Audit.A3751s8.stateDist T ρ π n s_1 * π s_1 a * T s_1 a s =\n    ∑ x, Audit.A3751.DistIter ρ (fun s s' => ∑ a, π s a * T s a s') n x * ∑ a, π x a * T x a s\n\nc",
-     "`simp` made no progress"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none: the syntactic differences (first: counts>0, beta relation, Cr/CT/Rmax>=0; second: delta in (0,1), big>=2Rmax/(1-gamma), guarded concentration) are redundant given Nonempty, hatBeta>0 forcing cntSA,cntS>0, and concentration, and both sides encode sqrt(|A|)/|D(s)|",
-      "why": "Printed Lemma D.4.1 has coefficient (C_{r,delta}/(1-gamma)+gamma Rmax C_{T,delta}/(1-gamma)^2) times E[ sqrt(|A|)/|D(s)| sqrt(D_CQL(pi,hatbeta)(s)+1) ] with no sqrt on |D(s)|. Both versions keep that printed denominator (first: sqrt(card A)/(sum_a counts s a); second: sqrt(card A)*invCntS with invCntS=1/cntS when cntS>0, forced by hatBeta>0), so both follow the printed misprint rather than repairing it to 1/sqrt(|D(s)|).",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "The printed Lemma D.4.1 reads |J(π,M̂)−J(π,M)| ≤ (C_{r,δ}/(1−γ) + γR_max·C_{T,δ}/(1−γ)²)·E_{s∼d^π_M̂}[ (√|A| / |D(s)|)·√(D_CQL(π,π̂_β)(s)+1) ] — note the denominator is |D(s)| with NO square root (unlike Theorem D.2's √|D(s)|), and both Lean versions keep exactly this misprint: claim_8 divides by '((∑ a, counts s a : ℕ) : ℝ)' and claim_1's invCntS gives '1 / (cntS D s : ℝ)' (its 'big' zero-count branch is dead code, since the hypothesis '(∀ s a, 0 < hatBeta D s a)' — the paper's standing assumption 'π̂_β(a|s) > 0' — forces every count positive, exactly as claim_8's IsEmpiricalMDP '∀ s a, 0 < counts s a' does). Hypothesis by hypothesis the two coincide: concentration '|r̂−r| ≤ C_r/√|D(s,a)|' and '||T̂−T||₁ ≤ C_T/√|D(s,a)|', '|r(s,a)| ≤ R_max', γ∈(0,1), π and π̂_β pinned to the empirical counts, occupancy (1−γ)∑γ^n d^n under π in M̂, and the identical constant; claim_1's extra '0<δ<1' and 'big ≥ 2·Rmax/(1−γ)' and claim_8's extra '0 ≤ Cr, CT, Rmax' are vacuous (δ is unused, big is univers",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-16T05:08:40Z",
-    "rule": 2
    }
   },
   "A3755.claim_3": {
@@ -39369,9 +39295,6 @@
     }
    ]
   },
-  "A3755s18.claim_1": {
-   "original": "Let $L\\subseteq \\mathbb{F}_q^n$ be a linear space and $S\\subseteq [n]$ be a set, $|S|=k.$ We say that $S$ is a $k$-core for $L$ if for all vectors ${\\bf v}\\in L,$ $\\Supp({\\bf v})\\not\\subseteq S.$ ... Let $t=\\frac{k}{r}.$ Fix some $t+1$ subsets $P_0,P_1,\\ldots,P_t$ of $[n]$ subject to the following constraints: 1. $|P_0|=k-\\left(t-1\\right)\\left(d-3\\right)+1;$ 2. For all $i\\in [t],$ $|P_i|=r+1;$ 3. For all $i,j\\in [t]$ such that $i\\ne j,$ $P_i\\cap P_j=\\emptyset;$ 4. For all $i\\in [t],$ $|P_0\\cap P_i|=r-d+3.$ For every set $P_i,$ $0\\leq i\\leq t$ we fix a vector ${\\bf v}_i\\in\\mathbb{F}_q^n,$ such that $\\Supp({\\bf v}_i)=P_i.$ We ensure that non-zero coordinates of ${\\bf v}_0$ contain the same value. We also ensure that for all $i\\in [t]$ non-zero coordinates of ${\\bf v}_i$ contain distinct values. ... Consider the space $L=\\Span\\left(\\{{\\bf v}_i\\}_{0\\leq i\\leq t}\\right).$ Let $M=P_0\\setminus \\bigsqcup_{i=1}^{t}P_i.$ ... Observe that a set $K\\subseteq [n],$ $|K|=k$ is a $k$-core for $L$ if and only if for all $i\\in [t],\\ P_i\\not\\subseteq K$ and $$ \\left[ \\begin{array}{l} M \\not\\subseteq K; \\mbox{ OR } \\\\ M \\subseteq K\\mbox{ and $\\exists i\\in [t]$ such that} \\left[ \\begin{array}{l} |P_i\\cap P_0\\cap K|<r-d+2; \\mbox{ OR }\\\\ |P_i\\cap P_0\\cap K|=r-d+2\\mbox{ and } P_i\\setminus P_0 \\not\\subseteq K. \\\\ \\end{array} \\right. \\\\ \\end{array} \\right. $$ (under the hypotheses of Theorem~\\ref{Theorem:ParityLocalityUpperGeneral}: Let $2 < d < r+3,$ $r<k,$ $r\\mid k.$ Let $q>kn^k$ be a prime power. Let $n=k+\\frac{k}{r}+d-2.$)"
-  },
   "A3370s21.claim_1": {
    "original": "\\begin{lemma}\n\\label{teo:P0(t)}\nFix $a_0 = .91$.  Suppose that $|T|$ obeys \\eqref{eq:goodE} and let\n$B_M$ be the set where $|\\Omega| < (1-\\epsilon_M) \\cdot |\\tau N|$\nwith $\\epsilon_M$ as in \\eqref{eq:tail-binomial2}.  For each $t \\in\n\\ZZ_N$, there is a set $A_t$ with the property\n\\[\n\\P(A_t) > 1 - \\epsilon_n, \\qquad \\epsilon_n = 2 (1 - \\epsilon_M)^{-2n}\n\\cdot n^2 \\, e^{-n} \\alpha^{2n} \\cdot (0.42)^{-2n},\n\\]\nand \n\\[\n|P_0(t)| < .91, \\quad |Q_0(t)| < .91 \\text{ on } A_t \\cap B_M^c.\n\\]\nAs a consequence, \n\\[\n\\P(\\sup_t |P_0(t)| > a_0) \\le N^{-M} + N \\epsilon_n,\n\\]\nand similarly for $Q_0$.\n\\end{lemma}"
   },
@@ -39431,9 +39354,6 @@
     }
    ]
   },
-  "A3748s41.claim_1": {
-   "original": "Let $L\\subseteq \\mathbb{F}_q^n$ be a linear space and $S\\subseteq [n]$ be a set, $|S|=k.$ We say that $S$ is a $k$-core for $L$ if for all vectors ${\\bf v}\\in L,$ $\\Supp({\\bf v})\\not\\subseteq S.$ It is not hard to verify that $S$ is a $k$-core for $L,$ if and only if $S$ is a subset of some set of information coordinates in the space $L^{\\perp}.$ In other words $S$ is a $k$-core for $L,$ if and only $k$ columns in the $(n-\\dim L)$-by-$n$ generator matrix of $L^\\perp$ that correspond to elements of $S$ are linearly independent."
-  },
   "A3461s1.claim_1": {
    "original": "For each integer $k \\ge 1$, there exists a connected graph $G_k$ satisfying $\\gamma_t(G_k \\cartprod K_2) - 2\\gamma(G_k) = k$."
   },
@@ -39476,9 +39396,6 @@
      "effort": "unknown"
     }
    }
-  },
-  "A3761s15.claim_1": {
-   "original": "\\prod_{v\\in V_1}(d_v\\lambda+1)^{\\frac{1}{d_v}} + \\lambda \\prod_{v\\in V_2}\\frac{((f_v+1)\\lambda+1)^\\frac{1}{f_v + 1}}{((d_v+1)\\lambda+1)^{\\frac{1}{d_v + 1}}} \\ge ((\\Delta+1)\\lambda+1)^{\\frac{1}{\\Delta+ 1}}\\prod_{v\\in V_1} (d_v\\lambda+1)^{\\frac{1}{d_v}}"
   },
   "A4267.claim_36": {
    "original": "In the presence of appropriately favourable Kakeya\nestimates, this value of $\\alpha$ may then be reduced by a\nrepeated application of the above proposition. In particular,\nProposition \\ref{MRiffMK}, along with implication \\eqref{equ},\neasily allows one to deduce the equivalence\n\\begin{equation*}\n\\re^*(2\\times\\cdot\\cdot\\cdot\\times 2\\rightarrow\n\\tfrac{2d}{d-1};\\epsilon)\\forall\\epsilon>0 \\iff\n\\ka^{*}(1\\times\\cdot\\cdot\\cdot\\times 1\\rightarrow\n\\tfrac{d}{d-1};\\epsilon)\\forall\\epsilon>0.\n\\end{equation*}",
@@ -49293,6 +49210,18 @@
   "A7893.claim_1": {
    "original": "Under the previous notation, the asymptotic formula (1.4) holds with $\\vartheta_{\\omega}=53/110$, $\\vartheta_{2^{\\omega}}=9/19$, $\\vartheta_{\\mu_2}=2/5$, $\\vartheta_{\\tau_k}=(5k-1)/(10k-1)$ for $k\\ge 2$. Formula (1.4): $\\sum_{n\\le x} f([x/n])=x\\sum_{d\\ge1}f(d)/(d(d+1))+O_{\\varepsilon}(x^{\\vartheta_f+\\varepsilon})$.",
    "plain": "四类算术函数各自的误差上界都取任意正 ε。级数下标从 1 开始并明确要求收敛。τₖ 用常一算术函数的 k 次狄利克雷卷积表示，对固定 k 给误差常数。"
+  },
+  "A3592s7.claim_1": {
+   "original": "\\begin{lemma}\\label{lem:embed}\nLet $0 < 1/N_0, 1/D_0, 1/C_0 \\ll 1/r \\leq 1/3$, where $r\\in\\mathbb N$.  Let $N \\geq N_0$, let $C \\geq C_0$, let $D \\geq D_0$, and let $\\cH$ be an $N$-vertex linear multi-hypergraph with $\\Delta(\\cH) \\leq D$.  If every $e\\in\\cH$ satisfies $|e| \\leq r$, then there exists an $r$-uniform linear hypergraph $\\cH_{\\rm unif}$ such that the following hold.\n\\begin{itemize}\n    \\item[\\mylabel{E1}{(\\ref{lem:embed}.1)}] $\\cH \\subseteq \\cH_{\\rm unif}|_{V(\\cH)}$ and $\\cH_{\\rm unif}|_{V(\\cH)} \\setminus \\cH$ only contains singleton edges.\n    \\item[\\mylabel{E2}{(\\ref{lem:embed}.2)}]For any $v \\in V(\\cH_{\\rm unif})$, $D-C \\leq d_{\\cH_{\\rm unif}}(v) \\leq D$. Moreover, if $d_{\\cH}(v) \\geq D-C$ for $v \\in V(\\cH)$, then $d_{\\cH_{\\rm unif}}(v) = d_{\\cH}(v)$.\n    \\item[\\mylabel{E3}{(\\ref{lem:embed}.3)}] $v(\\cH_{\\rm unif}) \\leq r(r-1)^2 D^3 N$.\n\\end{itemize}\n\\end{lemma}"
+  },
+  "A3748s41.claim_1": {
+   "original": "Let $L\\subseteq \\mathbb{F}_q^n$ be a linear space and $S\\subseteq [n]$ be a set, $|S|=k.$ We say that $S$ is a $k$-core for $L$ if for all vectors $\\mathbf{v}\\in L,$ $\\operatorname{Supp}(\\mathbf{v})\\not\\subseteq S.$ It is not hard to verify that $S$ is a $k$-core for $L,$ if and only if $S$ is a subset of some set of information coordinates in the space $L^{\\perp}.$ In other words $S$ is a $k$-core for $L,$ if and only $k$ columns in the $(n-\\dim L)$-by-$n$ generator matrix of $L^\\perp$ that correspond to elements of $S$ are linearly independent."
+  },
+  "A3755s18.claim_1": {
+   "original": "Let $L\\subseteq \\mathbb{F}_q^n$ be a linear space and $S\\subseteq [n]$ be a set, $|S|=k.$ We say that $S$ is a $k$-core for $L$ if for all vectors $\\mathbf{v}\\in L,$ $\\operatorname{Supp}(\\mathbf{v})\\not\\subseteq S.$ Consider the space $L=\\operatorname{Span}\\left(\\{\\mathbf{v}_i\\}_{0\\leq i\\leq t}\\right).$ Let $M=P_0\\setminus \\bigsqcup_{i=1}^{t}P_i.$ Observe that $$|M|=k-(t-1)(d-3)+1-t(r-d+3)=d-2.$$ Observe that a set $K\\subseteq [n],$ $|K|=k$ is a $k$-core for $L$ if and only if for all $i\\in [t],\\ P_i\\not\\subseteq K$ and $$ \\left[ \\begin{array}{l} M \\not\\subseteq K; \\mbox{ OR } \\\\ M \\subseteq K\\mbox{ and $\\exists i\\in [t]$ such that} \\left[ \\begin{array}{l} |P_i\\cap P_0\\cap K|<r-d+2; \\mbox{ OR }\\\\ |P_i\\cap P_0\\cap K|=r-d+2\\mbox{ and } P_i\\setminus P_0 \\not\\subseteq K. \\\\ \\end{array} \\right. \\\\ \\end{array} \\right. $$"
+  },
+  "A3761s15.claim_1": {
+   "original": "On the right-hand side, the only $V_0$ contribution is $v = w$ with $d_w = \\Delta$. Dividing both sides by the $V_2$ contributions, we see that the inequality is equivalent to \\prod_{v\\in V_1}(d_v\\lambda+1)^{\\frac{1}{d_v}} + \\lambda \\prod_{v\\in V_2}\\frac{((f_v+1)\\lambda+1)^\\frac{1}{f_v + 1}}{((d_v+1)\\lambda+1)^{\\frac{1}{d_v + 1}}} \\ge ((\\Delta+1)\\lambda+1)^{\\frac{1}{\\Delta+ 1}}\\prod_{v\\in V_1} (d_v\\lambda+1)^{\\frac{1}{d_v}}."
   }
  }
 }

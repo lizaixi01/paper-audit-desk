@@ -1,31 +1,26 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2596s11
 
-def IsTernaryMatrix {n : ℕ} (W : Matrix (Fin n) (Fin n) ℤ) : Prop :=
-  ∀ i j, W i j = 1 ∨ W i j = -1 ∨ W i j = 0
+open Matrix Finset
 
-def IsWeighingMatrix {n : ℕ} (k : ℕ) (W : Matrix (Fin n) (Fin n) ℤ) : Prop :=
-  IsTernaryMatrix W ∧ W * W.transpose = (k : ℤ) • 1
+def weighing {n : ℕ} (W : Matrix (Fin n) (Fin n) ℤ) (k : ℕ) : Prop :=
+  (∀ i j, W i j ∈ ({-1,0,1} : Finset ℤ)) ∧ W * W.transpose = (k : ℤ) • 1
 
-def IsRealWeighingMatrix {n : ℕ} (k : ℕ) (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  (∀ i j, M i j = 1 ∨ M i j = -1 ∨ M i j = 0) ∧ M * M.transpose = (k : ℝ) • 1
+def unbiased {n : ℕ} (W V : Matrix (Fin n) (Fin n) ℤ) (k : ℕ) : Prop :=
+  ∃ m : ℕ, ∃ U : Matrix (Fin n) (Fin n) ℤ,
+    k = m*m ∧ weighing U k ∧ W * V.transpose = (m : ℤ) • U
 
-def AreUnbiased {n : ℕ} (k : ℕ) (W1 W2 : Matrix (Fin n) (Fin n) ℤ) : Prop :=
-  IsWeighingMatrix k W1 ∧ IsWeighingMatrix k W2 ∧
-    IsRealWeighingMatrix k
-      (fun i j => (Real.sqrt (k : ℝ))⁻¹ * ((W1 * W2.transpose) i j : ℝ))
-
-def AreMutuallyUnbiased {f n : ℕ} (k : ℕ) (W : Fin f → Matrix (Fin n) (Fin n) ℤ) : Prop :=
-  (∀ i, IsWeighingMatrix k (W i)) ∧ ∀ i j, i ≠ j → AreUnbiased k (W i) (W j)
-
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ f n k : ℕ, 2 ≤ f → 1 < n → 0 < k →
-    (∃ W : Fin f → Matrix (Fin n) (Fin n) ℤ, AreMutuallyUnbiased k W) →
-    (f : ℝ) ≤ (((n : ℝ) - 1) * ((n : ℝ) + 4)) / 6 ∧
-      (0 < 3 * (k : ℝ) - ((n : ℝ) + 2) →
-        (f : ℝ) ≤ ((k : ℝ) * ((n : ℝ) - 1)) / (3 * (k : ℝ) - ((n : ℝ) + 2)))
+  ∀ (n k : ℕ) (S : Finset (Matrix (Fin n) (Fin n) ℤ)),
+    (∀ W ∈ S, weighing W k) →
+    (∀ W ∈ S, ∀ V ∈ S, W ≠ V → unbiased W V k) →
+    (S.card : ℚ) ≤ ((n : ℚ)-1)*((n : ℚ)+4)/6 ∧
+    (0 < 3*(k : ℚ)-((n : ℚ)+2) →
+      (S.card : ℚ) ≤ (k : ℚ)*((n : ℚ)-1)/(3*(k : ℚ)-((n : ℚ)+2)))
 
 end Audit.A2596s11

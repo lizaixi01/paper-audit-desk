@@ -4,29 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3780s15
 
-open Finset
+open scoped Classical
 
-variable {V : Type*} [Fintype V] [DecidableEq V]
-
-noncomputable def d (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
-  G.degree v
-
-noncomputable def Vk (G : SimpleGraph V) (w : V) (k : ℕ) : Finset V :=
-  Finset.univ.filter (fun v => G.dist w v = k)
-
-noncomputable def f (G : SimpleGraph V) [DecidableRel G.Adj] (w : V) (u : V) : ℕ :=
-  ((G.neighborFinset u).filter (fun v => G.dist w v ≠ 1)).card
-
-noncomputable def claim_1 : Prop :=
-  ∀ (V : Type*) (_ : Fintype V) (_ : DecidableEq V)
-    (G : SimpleGraph V) (_ : DecidableRel G.Adj) (_ : G.Connected)
-    (Δ : ℕ) (w : V) (_ : d G w = Δ) (_ : ∀ v : V, d G v ≤ Δ)
-    (lam : ℝ) (_ : 0 < lam),
-    (∏ v ∈ Vk G w 1, ((d G v : ℝ) * lam + 1) ^ (1 / (d G v : ℝ)))
-      + lam * ∏ v ∈ Vk G w 2,
-        (((f G w v : ℝ) + 1) * lam + 1) ^ (1 / ((f G w v : ℝ) + 1))
-          / (((d G v : ℝ) + 1) * lam + 1) ^ (1 / ((d G v : ℝ) + 1))
-    ≥ (((Δ : ℝ) + 1) * lam + 1) ^ (1 / ((Δ : ℝ) + 1))
-      * ∏ v ∈ Vk G w 1, ((d G v : ℝ) * lam + 1) ^ (1 / (d G v : ℝ))
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V),
+    G.Connected →
+    let d : V → ℕ := fun v => (Finset.univ.filter (fun x => G.Adj v x)).card
+    ∀ (Δ : ℕ) (w : V),
+      (∀ v : V, d v ≤ Δ) →
+      d w = Δ →
+      ∀ (lam : ℝ), 0 < lam →
+        let V1 : Finset V := Finset.univ.filter (fun x => G.Adj w x)
+        let rest : Finset V := Finset.univ \ insert w V1
+        let V2 : Finset V := rest.filter (fun u => ∃ v ∈ V1, G.Adj u v)
+        let f : V → ℕ := fun v => (rest.filter (fun x => G.Adj v x)).card
+        (∏ v ∈ V1, ((d v : ℝ) * lam + 1) ^ ((1 : ℝ) / (d v : ℝ))) +
+          lam * (∏ v ∈ V2,
+            (((f v : ℝ) + 1) * lam + 1) ^ ((1 : ℝ) / ((f v : ℝ) + 1)) /
+              (((d v : ℝ) + 1) * lam + 1) ^ ((1 : ℝ) / ((d v : ℝ) + 1))) ≥
+          (((Δ : ℝ) + 1) * lam + 1) ^ ((1 : ℝ) / ((Δ : ℝ) + 1)) *
+            (∏ v ∈ V1, ((d v : ℝ) * lam + 1) ^ ((1 : ℝ) / (d v : ℝ)))
 
 end Audit.A3780s15

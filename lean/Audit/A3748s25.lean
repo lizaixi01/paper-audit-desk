@@ -4,41 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3748s25
 
-def suppSet {k : ℕ} {F : Type*} [Field F] (x : Fin k → F) : Set (Fin k) :=
-  {i | x i ≠ 0}
+open Finset
+open scoped Classical
 
-def matchingProps {k h : ℕ} (E : Fin k → Fin h → Prop) (A : Finset (Fin k))
-    (B : Finset (Fin h)) (f : Fin k → Fin h) : Prop :=
-  (∀ i ∈ A, f i ∈ B ∧ E i (f i)) ∧
-    (∀ i ∈ A, ∀ i' ∈ A, f i = f i' → i = i') ∧
-    (∀ j ∈ B, ∃ i ∈ A, f i = j)
+private def generalPosition {K J : Type} [Field K] [Fintype J] [DecidableEq J]
+    {k : ℕ} (columns : J → Fin k → K) : Prop :=
+  ∀ (I : Finset (Fin k)) (B : Finset J),
+    (∃ matchEdge : I ≃ B, ∀ i : I, columns (matchEdge i).val i.val ≠ 0) →
+      Function.Bijective (fun a : B → K => fun i : I => ∑ j : B, columns j.val i.val * a j)
 
-def supportsMatchingG {k h : ℕ} {F : Type*} [Field F]
-    (E : Fin k → Fin h → Prop) (c : Fin h → Fin k → F) : Prop :=
-  ∀ j, suppSet (c j) = {i | E i j}
+private noncomputable def supportSet {K S : Type} [Field K] [Fintype S] (v : S → K) : Finset S :=
+  univ.filter (fun i => v i ≠ 0)
 
-def genPos {k h : ℕ} {F : Type*} [Field F]
-    (E : Fin k → Fin h → Prop) (c : Fin h → Fin k → F) : Prop :=
-  ∀ (A : Finset (Fin k)) (B : Finset (Fin h)) (f : Fin k → Fin h),
-    matchingProps E A B f →
-      Matrix.det (Matrix.of fun (i : ↥A) (j : ↥A) => c (f j.val) i.val) ≠ 0
-
-def eliminatedSet {k h : ℕ} {F : Type*} [Field F]
-    (E : Fin k → Fin h → Prop) (c : Fin h → Fin k → F)
-    (I : Finset (Fin k)) (J : Finset (Fin h)) : Prop :=
-  ∃ μ : Fin h → F, (∀ j ∈ J, μ j ≠ 0) ∧
-    (↑I : Set (Fin k)) =
-      ({i | ∃ j ∈ J, E i j} \
-        suppSet (fun i => ∑ j ∈ J, μ j * c j i))
-
+set_option maxHeartbeats 100000 in
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (k h q : ℕ) (F : Type*) [Field F] [Fintype F],
-    (∃ p e : ℕ, p.Prime ∧ 0 < e ∧ q = p ^ e) → Fintype.card F = q →
-    ∀ (E : Fin k → Fin h → Prop) (c : Fin h → Fin k → F),
-      supportsMatchingG E c → genPos E c →
-      ∀ (J : Finset (Fin h)) (I : Finset (Fin k)),
-        eliminatedSet E c I J →
-        ∀ I' : Finset (Fin k), I' ⊆ I →
-          I'.card < Set.ncard {j | j ∈ J ∧ ∃ i ∈ I', E i j}
+  ∀ (K : Type) [Field K] [Fintype K] (J : Type) [Fintype J] [DecidableEq J]
+    (k : ℕ) (columns : J → Fin k → K), generalPosition columns →
+      ∀ (B : Finset J) (a : J → K) (erased : Finset (Fin k)),
+        (∀ j : J, j ∈ B ↔ a j ≠ 0) →
+        erased = (B.biUnion (fun j => supportSet (columns j))) \ supportSet (∑ j, a j • columns j) →
+        ∀ T ⊆ erased, T.card < (B.filter fun j => ∃ i ∈ T, columns j i ≠ 0).card
 
 end Audit.A3748s25
