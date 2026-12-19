@@ -49810,6 +49810,42 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8189.claim_1": {
+   "original": "Let $\\mathbf{w}(t)$ be the iterates of gradient descent (eq. \\ref{eq: gradient descent linear}) with $\\eta<2\\beta^{-1}\\sigma_{\\max}^{-2}(\\mathbf{X})$ and any starting point $\\mathbf{w}(0)$. Under Assumptions \\ref{assum: Linear sepereability} and \\ref{assum: loss properties}, we have: (1) $\\lim_{t\\rightarrow\\infty}\\mathcal{L}(\\mathbf{w}(t))=0$, (2) $\\lim_{t\\rightarrow\\infty}\\Vert\\mathbf{w}(t)\\Vert=\\infty$, and (3) $\\forall n:\\,\\lim_{t\\rightarrow\\infty}\\mathbf{w}(t)^{\\top}\\mathbf{x}_{n}=\\infty$.",
+   "plain": "在线性可分数据（Assumption 1，不失一般性已将标签 $y_n$ 吸收进 $\\mathbf{x}_n$，隐含 $N \\ge 1, d \\ge 1$）与 $\\beta$-光滑正单调递减损失（Assumption 2，其中 $\\limsup_{u\\to -\\infty} \\ell'(u) < 0$ 等价于存在 $\\delta > 0, U \\in \\mathbb{R}$ 使 $\\forall u \\le U, \\ell'(u) \\le -\\delta$）下，取任意初值 $\\mathbf{w}(0)$ 与步长 $0 < \\eta < 2 \\beta^{-1} \\sigma_{\\max}^{-2}(\\mathbf{X})$，梯度下降迭代满足：(1) 经验损失 $\\mathcal{L}(\\mathbf{w}(t)) \\to 0$；(2) $\\|\\mathbf{w}(t)\\| \\to \\infty$；(3) 对所有样本 $n$，$\\mathbf{w}(t)^\\top \\mathbf{x}_n \\to \\infty$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-19T16:47:55Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8189.claim_12": {
+   "original": "For all datasets which are linearly separable (Assumption \\ref{assum: Linear sepereability}) and given a $\\beta$-smooth loss function (Assumption \\ref{assum: loss properties}) with an exponential tail (Assumption \\ref{assum: exponential tail}), gradient descent (as in eq. \\ref{eq: gradient descent linear}) with step size $\\eta<2\\beta^{-1}\\sigma_{\\max}^{-2}(\\mathbf{X})$ and any starting point $\\mathbf{w}(0)$, the iterates of gradient descent can be written as: $\\mathbf{w}(t)=\\sum_{m=1}^{M}\\hat{\\mathbf{w}}_{m}\\log^{\\circ m}(t)+\\boldsymbol{\\rho}(t)$, where $\\log^{\\circ m}(t)=\\log\\log\\cdots\\log(t)$ ($m$ times), $\\hat{\\mathbf{w}}_{m}$ is the $L_2$ max margin vector defined in eq. \\ref{eq:hatwm}, and the residual $\\boldsymbol{\\rho}(t)$ is bounded.",
+   "plain": "Appendix C 退化情形完整刻画主定理：对所有线性可分数据集（包括测度为零的退化情况），$\\mathbf{w}(t) = \\sum_{m=1}^M \\hat{\\mathbf{w}}_m \\log^{\\circ m}(t) + \\boldsymbol{\\rho}(t)$ 且残差 $\\boldsymbol{\\rho}(t)$ 一致有界。注：原文第 1511-1517 行存在三处明显排版笔误——(i) $\\mathcal{S}_m^= = \\bar{\\mathcal{S}}_m \\setminus \\mathcal{S}_m^+$ 应为 $\\bar{\\mathcal{S}}_{m-1} \\setminus \\mathcal{S}_m^+$；(ii) 文字叙述 \"not have support vectors with non-zero coefficients\" 应为 \"zero coefficients\"；(iii) 投影公式 $\\bar{\\mathbf{P}}_m = \\bar{\\mathbf{P}}_{m-1}(\\mathbf{I}_d - \\mathbf{X}_{\\mathcal{S}_m}\\mathbf{X}_{\\mathcal{S}_m}^\\dagger)$ 漏写了伪逆内的 $\\bar{\\mathbf{P}}_{m-1}$。本形式化严格按紧前文字定义（正交于此前所有 $\\mathcal{S}_k$ 的正交投影）书写。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-19T16:47:55Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
