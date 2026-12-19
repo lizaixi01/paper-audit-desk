@@ -45017,7 +45017,17 @@
   },
   "A6951.claim_1": {
    "original": "Let $a_i,b_j\\in\\mathbb{C}$ for $i=1,\\ldots,m$, $j=1,\\ldots,n$, $n\\geq2$, $m+n\\geq3$, such that none of the $a_i$ is collinear with any of the $b_j$ then $\\frac{1}{\\pi}\\int_{\\mathbb{C}}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}^2 x = \\sum_{i=1}^m\\left(\\prod_{k\\neq i}\\frac{1}{a_i-a_k}\\right)\\int_{\\overline{a_i}}^\\infty\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}x - \\sum_{j=1}^n\\left(\\prod_{k\\neq j}\\frac{1}{\\overline{b_j}-\\overline{b_k}}\\right)\\int_0^{b_j}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\mathrm{d}x$, where the integral contours are straight lines which originate from 0.",
-   "plain": "照印刷版：m,n 为自然数，n ≥ 2，m+n ≥ 3；a_i,b_j 为复数，任一对 (a_i,b_j) 不共线（用二维叉积 (a_i).re*(b_j).im ≠ (a_i).im*(b_j).re 表示）。左端是 1/π 乘复平面上的二维 Lebesgue 积分。右端第一项沿从 0 出发、经过 ̅a_i 的直线射线积分；第二项沿从 0 到 b_j 的直线段积分。第一项印刷为 ∫_{̅a_i}^∞ 1/∏(̅x-̅b_j) dx，但被积函数与论文证明（部分分式后出现 ln(R²/|a_i-b_j|²)）表明围道变量是反全纯坐标；我采用这一读法：参数 t ≥ 1，点取 t̅a_i，微分因子 ̅a_i dt，分母为 ∏(t̅a_i-̅b_j)（即印刷版的 dx 应理解为 d̅x，或 x 本身指反全纯坐标）。第二项参数 t ∈ [0,1]，点取 t b_j，微分因子 b_j dt，分母为 ∏(t b_j-a_i)。未额外加入互异或非零假设，保持印刷版。"
+   "plain": "照印刷版：m,n 为自然数，n ≥ 2，m+n ≥ 3；a_i,b_j 为复数，任一对 (a_i,b_j) 不共线（用二维叉积 (a_i).re*(b_j).im ≠ (a_i).im*(b_j).re 表示）。左端是 1/π 乘复平面上的二维 Lebesgue 积分。右端第一项沿从 0 出发、经过 ̅a_i 的直线射线积分；第二项沿从 0 到 b_j 的直线段积分。第一项印刷为 ∫_{̅a_i}^∞ 1/∏(̅x-̅b_j) dx，但被积函数与论文证明（部分分式后出现 ln(R²/|a_i-b_j|²)）表明围道变量是反全纯坐标；我采用这一读法：参数 t ≥ 1，点取 t̅a_i，微分因子 ̅a_i dt，分母为 ∏(t̅a_i-̅b_j)（即印刷版的 dx 应理解为 d̅x，或 x 本身指反全纯坐标）。第二项参数 t ∈ [0,1]，点取 t b_j，微分因子 b_j dt，分母为 ∏(t b_j-a_i)。未额外加入互异或非零假设，保持印刷版。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6951,
+     "verdict": "problem",
+     "note": "The paper states the formula with the first integral from overline{a_i} to infinity and adds 'the integral contours are straight lines which originate from 0.' On that contour x = t overline{a_i} with t ≥ 1, so dx = overline{a_i} dt and overline{x} = t a_i; the denominator should therefore be t a_i minus overline{b_j}. Lean instead uses t overline{a_i} minus overline{b_j}, so its parametrized first integral is different from the printed one. In addition, the quantifier permits repeated a_i or b_j, making factors a_i-a_k or overline{b_j}-overline{b_k} zero; Lean evaluates inverses of zero as 0 and can silently totalize divergent integrals, whereas the printed expression requires distinct entries or an appropriate limiting/definedness condition.",
+     "readback": "For all natural numbers m and n with n ≥ 2 and m+n ≥ 3, and all complex arrays a_i (i < m) and b_j (j < n) such that no a_i is real-linearly collinear with any b_j, Lean asserts that (1/π) times the Bochner integral over C of 1/∏_i(x-a_i) times 1/∏_j(conj x - conj b_j) equals a sum over i of 1/∏_{k≠i}(a_i-a_k) times the real t-integral from 1 to infinity of conj(a_i)/∏_j(t conj(a_i)-conj b_j), minus a sum over j of 1/∏_{k≠j}(conj b_j-conj b_k) times the real t-integral from 0 to 1 of b_j/∏_i(t b_j-a_i).",
+     "at": "2026-12-19T08:30:54Z"
+    }
+   ]
   },
   "A3471s4.claim_1": {
    "original": "p. 6, the printed uniform tightness assertion for any domain with at least two points, nonnegative calibrated losses vanishing at positive infinity, and the same adversarial radius."

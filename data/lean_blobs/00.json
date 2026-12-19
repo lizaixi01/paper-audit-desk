@@ -46251,11 +46251,31 @@
   },
   "A6945.claim_1": {
    "original": "Let $A \\subset \\mathbb{Z}$ be a finite set of integers. For any $c >0$ there exist $c_1, c_2 >0$ depending only on $c$ such that the following holds. If $E(A) \\geq c |A|^3$,\nthen there is a subset $B \\subset A$ such that\n\\begin{enumerate}[(i)]\n\\item \\quad $|B| \\geq c_1 |A|,$\n\\item \\quad $|B-B | \\leq c_2 |A|. $\n\\end{enumerate}",
-   "plain": "常数只依赖 c，须对所有有限整数集统一有效；大能量推出一个正比例子集有小差集。"
+   "plain": "常数只依赖 c，须对所有有限整数集统一有效；大能量推出一个正比例子集有小差集。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6945,
+     "verdict": "ok",
+     "note": "The paper says: “Let A ⊂ Z be a finite set of integers. For any c>0 there exist c1,c2>0 ... If E(A) ≥ c|A|^3, then there is a subset B ⊂ A such that |B| ≥ c1|A| and |B-B| ≤ c2|A|.” The Lean proposition preserves the order of quantifiers, the strict positivity conditions, both cardinality bounds, and the definition of additive energy as a count over ordered quadruples.",
+     "readback": "For every real c>0 there exist real c1,c2>0, depending only on c, such that for every finite set A of integers whose additive energy E(A) (the number of ordered quadruples a+b=c+d with all four entries in A) is at least c|A|^3, there is a finite subset B of A with |B| at least c1|A| and difference-set cardinality |B-B| at most c2|A|.",
+     "at": "2026-12-19T08:30:54Z"
+    }
+   ]
   },
   "A6953.claim_5": {
    "original": "Let $H(x)$ be the HG function defined by $H(x)=\\operatorname{Tr}^m_1 \\left(\\sum_{i=0}^{\\ell}u_{i}x^{(p^{2 i}+1)/2}\\right)$ where $m=2\\ell+1$, $1\\le s\\leq 2\\ell$ is an integer such that $\\gcd(s,2\\ell+1)=1$, $b_{0}=1$, $b_{is}=(-1)^{i}$ and $b_{i}=b_{2\\ell+1-i}$ for $i=1,2,\\cdots,\\ell$, $u_{0}=b_{0}/2=(p+1)/2$, and $u_{i}=b_{2i}$ for $i=1,2,\\cdots,\\ell$. Herein, all the indexes of $b$'s are taken mod $(2\\ell+1)$. Then $Q(x)=H(x^2)$ is a quadratic Bent function.",
-   "plain": "设 $p$ 为奇素数、$m=2\\ell+1$ 为正整数、$1\\le s\\le 2\\ell$ 且 $\\gcd(s,2\\ell+1)=1$，系数 $b$ 按模 $m$ 的指标定义并满足 $b_0=1$、$b_{is}=(-1)^i$、$b_i=b_{m-i}$（$1\\le i\\le \\ell$），$u_0=(p+1)/2$、$u_i=b_{2i}$；Helleseth–Gong 函数为 $H(x)=\\operatorname{Tr}(\\sum_{i=0}^{\\ell}u_i x^{(p^{2i}+1)/2})$。结论是 $Q(x)=H(x^2)=\\operatorname{Tr}(\\sum_i u_i x^{p^{2i}+1})$ 是二次 Bent 函数：Lean 陈述为存在二次型 $Q$ 与 $H(x^2)$ 逐点相等，且 $Q$ 的所有 Walsh 系数绝对值为 $p^{m/2}$。"
+   "plain": "设 $p$ 为奇素数、$m=2\\ell+1$ 为正整数、$1\\le s\\le 2\\ell$ 且 $\\gcd(s,2\\ell+1)=1$，系数 $b$ 按模 $m$ 的指标定义并满足 $b_0=1$、$b_{is}=(-1)^i$、$b_i=b_{m-i}$（$1\\le i\\le \\ell$），$u_0=(p+1)/2$、$u_i=b_{2i}$；Helleseth–Gong 函数为 $H(x)=\\operatorname{Tr}(\\sum_{i=0}^{\\ell}u_i x^{(p^{2i}+1)/2})$。结论是 $Q(x)=H(x^2)=\\operatorname{Tr}(\\sum_i u_i x^{p^{2i}+1})$ 是二次 Bent 函数：Lean 陈述为存在二次型 $Q$ 与 $H(x^2)$ 逐点相等，且 $Q$ 的所有 Walsh 系数绝对值为 $p^{m/2}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6953,
+     "verdict": "ok",
+     "note": "The paper states: “Let H(x) be the HG function defined by (…). Then Q(x)=H(x^2) is a quadratic Bent function.” The Lean version retains all printed conditions on m, l, s, b, and u_i=b_{2i}, uses u_0=(p+1)/2, and defines the trace expression with the printed exponents and wrapped indices. It then asserts existence of that function as a quadratic form and its Bent property, with no altered coefficient or domain restriction.",
+     "readback": "For every odd prime p, positive integers m,l,s, and coefficient function b satisfying m=2l+1, 1≤s≤2l, gcd(s,2l+1)=1, b_0=1, b_{is}=(-1)^i and b_i=b_{2l+1-i} for 1≤i≤l with indices modulo m, and for every finite field F of cardinality p^m, there exists a quadratic form Q on F such that Q(x) equals the trace of u_0x + ∑_{i=1}^l b_{2i}x^{(p^{2i}+1)/2} evaluated at x^2 for every x, and this Q has Walsh magnitude p^{m/2} at every point.",
+     "at": "2026-12-19T08:30:53Z"
+    }
+   ]
   },
   "A3471s2.claim_1": {
    "original": "p. 6, both printed upper bounds with the Section 2.1 sign-product definition of the boundary neighborhood, the nonnegative classification-calibrated surrogate, and φ(0)≥1."
