@@ -47310,11 +47310,31 @@
   },
   "A7081.claim_7": {
    "original": "Let $H=P_n$. Then $\\chi_H=\\frac{nf_n-2\\sum_{j=0}^{n-1}f_j}{(\\lambda-2)f_n}$.",
-   "plain": "P_n 用 Mathlib 的 pathGraph n（n 个顶点的路）。f_j 是 P_j 的特征多项式；论文约定 f_0=1，与 Mathlib 空矩阵的特征多项式为 1 一致。等式在有理函数域 ℂ(λ) 中成立。"
+   "plain": "P_n 用 Mathlib 的 pathGraph n（n 个顶点的路）。f_j 是 P_j 的特征多项式；论文约定 f_0=1，与 Mathlib 空矩阵的特征多项式为 1 一致。等式在有理函数域 ℂ(λ) 中成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7081,
+     "verdict": "ok",
+     "note": "The paper states: “Let H=P_n. Then χ_H = (nf_n-2∑_{j=0}^{n-1} f_j)/((λ-2)f_n).” The Lean expression preserves the numerator, denominator, summation endpoints, and the convention f_0=1, since the empty path graph has characteristic polynomial 1; the characteristic polynomial is det(XI-A) over ℂ as in the paper. Although Lean also covers n=0, the identity holds there as well and does not restrict or alter the printed statement.",
+     "readback": "For every natural number n, the coronal of the path graph on n vertices is the rational function obtained by dividing n times its characteristic polynomial minus twice the sum of the characteristic polynomials of the path graphs on j vertices for j = 0, ..., n-1 by (X - 2) times its own characteristic polynomial, with all rational-function arithmetic over ℂ.",
+     "at": "2026-12-19T10:31:23Z"
+    }
+   ]
   },
   "A7081.claim_8": {
    "original": "If $G_1$ and $G_2$ are cospectral, and $H$ is any graph, then $G_1\\circ H$ and $G_2\\circ H$ are cospectral. Further, if $H_1$ and $H_2$ are cospectral and $\\chi_{H_1}=\\chi_{H_2}$, and $G$ is any graph, then $G\\circ H_1$ and $G\\circ H_2$ are cospectral.",
-   "plain": "「同谱（cospectral）」用特征多项式相同表示（同谱必同阶，故对应图取在同一 Fin m / Fin n 上）。两段分别是：G₁ 与 G₂ 同谱则 G₁∘H 与 G₂∘H 同谱；H₁ 与 H₂ 同谱且 coronal 相同则 G∘H₁ 与 G∘H₂ 同谱。"
+   "plain": "「同谱（cospectral）」用特征多项式相同表示（同谱必同阶，故对应图取在同一 Fin m / Fin n 上）。两段分别是：G₁ 与 G₂ 同谱则 G₁∘H 与 G₂∘H 同谱；H₁ 与 H₂ 同谱且 coronal 相同则 G∘H₁ 与 G∘H₂ 同谱。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7081,
+     "verdict": "ok",
+     "note": "The paper states: “If G₁ and G₂ are cospectral, and H is any graph, then G₁∘H and G₂∘H are cospectral. Further, if H₁ and H₂ are cospectral and χ_{H₁}=χ_{H₂}, and G is any graph, then G∘H₁ and G∘H₂ are cospectral.” Lean expresses cospectrality by equality of complex characteristic polynomials and gives exactly both implications, with all finite graphs represented on Fin sets. The shared fixed orders m and n cause no mismatch, since equal characteristic polynomials already imply equal order.",
+     "readback": "For any finite graphs, if two graphs G₁ and G₂ have the same characteristic polynomial, then for every graph H the coronas G₁ ∘ H and G₂ ∘ H have the same characteristic polynomial; and if H₁ and H₂ have both the same characteristic polynomial and the same coronal, then for every graph G the coronas G ∘ H₁ and G ∘ H₂ have the same characteristic polynomial.",
+     "at": "2026-12-19T10:31:23Z"
+    }
+   ]
   },
   "A7118.claim_4": {
    "original": "Let x,y∈ℝⁿ₊={(z₁,…,zₙ)|zᵢ≥0,1≤i≤n}. If p>1, then ‖x+y‖_p≤‖x‖_p+‖y‖_p. Moreover, if x,y∈ℝⁿ₊, x≠θ, and y≠θ where θ=(0,0,…,0), then equality holds if and only if there exists α>0 such that x=αy.",
