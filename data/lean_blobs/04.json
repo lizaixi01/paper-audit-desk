@@ -47939,11 +47939,31 @@
   },
   "A7271.claim_12": {
    "original": "\\begin{lemma} \\label{lem:H2}\nLet $z\\in \\C_+$. Then for vertices $i,j\\in\\bG_0$,\n\\begin{align*}\nP_{ij}(\\cal G_0,z)=(H_2-z)^{-1}\n\\end{align*}\nwhere $H_2$ is the normalized $z$-dependent adjacency matrix obtained by attaching to\nany extensible vertex $v$ in $\\cG_0$ a self-loop with complex weight $-\\msc(z)(d-g(v)-\\deg_{\\cal G_0}(v))/\\sqrt{d-1}$.\n\\end{lemma}",
-   "plain": "第22页。树扩张在原顶点上的每一个Green函数项等于有效矩阵减zI的逆的对应项。原文右侧省去ij下标，按紧接的证明逐项读。给出的自环权再经过邻接矩阵的归一化，最终对角修正的分母是d−1。"
+   "plain": "第22页。树扩张在原顶点上的每一个Green函数项等于有效矩阵减zI的逆的对应项。原文右侧省去ij下标，按紧接的证明逐项读。给出的自环权再经过邻接矩阵的归一化，最终对角修正的分母是d−1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7271,
+     "verdict": "problem",
+     "note": "The printed Lemma 5.4 says: for z∈C_+ and vertices i,j of G_0, P_ij(G_0,z)=(H_2−z)^{-1}, where H_2 is obtained by attaching to every extensible vertex v a self-loop with complex weight −m_sc(z)(d−g(v)−deg_{G_0}(v))/sqrt(d−1). The paper's normalized adjacency matrix has off-diagonal entries 1/sqrt(d−1) and zero diagonal, so a self-loop weight should enter once, not an extra division by sqrt(d−1). The Lean's `effective` instead puts the diagonal as (-sc z * (d−g−deg)/scale d) / scale d, i.e. divides the specified complex self-loop weight by sqrt(d−1) a second time. This changes the matrix and is not faithful to the printed lemma.",
+     "readback": "For every d ≥ 3, every finite graph G on n vertices with a deficit function g satisfying deg(v)+g(v) ≤ d, and every z in the upper half-plane, the matrix A obtained from the normalized adjacency matrix of G plus diagonal entries −m_sc(z)·(d−g(v)−deg(v))/sqrt(d−1) and then subtracting z times the identity is invertible; moreover, for all i,j, the tree-extension Green's function P_ij(G,g,z) equals the corresponding entry of A^{-1}.",
+     "at": "2026-12-19T15:36:11Z"
+    }
+   ]
   },
   "A7285.claim_8": {
    "original": "If β ≥ 4(Δ₂+1)ρ and (α,β,ρ,f,Δ₁,Δ₂) is universal, then (½f(ρ,Δ₁)α,β,ρ,f,Δ₁,2Δ₂+1) is also universal.",
-   "plain": "与 Lemma 2.1 平行，但稠密条件里 ρ^{2d_i} 换成一般函数 f(ρ,d_i)；universal 按第 3 节定义：对任意图 G 的任意边二染色都 (α,β,ρ,f,Δ₁,Δ₂)-dense。"
+   "plain": "与 Lemma 2.1 平行，但稠密条件里 ρ^{2d_i} 换成一般函数 f(ρ,d_i)；universal 按第 3 节定义：对任意图 G 的任意边二染色都 (α,β,ρ,f,Δ₁,Δ₂)-dense。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7285,
+     "verdict": "ok",
+     "note": "The paper states: “If β ≥ 4(Δ_2+1)ρ and (α,β,ρ,f,Δ_1,Δ_2) is universal, then (1/2 f(ρ,Δ_1)α,β,ρ,f,Δ_1,2Δ_2+1) is also universal.” The Lean formulation keeps the exact inequality, both universal hypotheses and conclusions, and both modified parameters.",
+     "readback": "For all real α, β, ρ and all functions f, if β ≥ 4(Δ₂+1)ρ and the tuple (α, β, ρ, f, Δ₁, Δ₂) is universal for every graph and every two-edge-coloring, then the tuple ((1/2)·f(ρ, Δ₁)·α, β, ρ, f, Δ₁, 2Δ₂+1) is also universal.",
+     "at": "2026-12-19T15:36:11Z"
+    }
+   ]
   },
   "A7289.claim_7": {
    "original": "$ex(n,P_{6k}\\cup P_{6k}\\cup P_{4k})=ex(n,P_{8k}\\cup P_{4k}\\cup P_{4k})$ for all $n,k$. Moreover, if $n\\ge 14k$, the extremal graphs are $K_{16k-1}\\cup Ex(n-16k+1,4k)$ and $K_{8k-1}+\\overline{K}_{n-8k+1}$.",
@@ -48008,7 +48028,17 @@
   },
   "A7300.claim_7": {
    "original": "Let $A$ be a set in $\\mathbb{F}_p$  and $d\\ge 3$ odd. We have\n\\[f_d(A)\\gg \\min \\left\\lbrace f_{d-1}(A)^{1/2}|A|,~ p\\right\\rbrace.\\]",
-   "plain": "f_d(A) 为行列式取值个数。p 为奇素数，d 奇数且 d ≥ 3。结论为 scale·min{√(f_{d−1}(A))·|A|, p} ≤ f_d(A)（√ 用 Real.sqrt），≫ 的隐常数允许依赖 d（存在 scale > 0 与 p 的阈值）。"
+   "plain": "f_d(A) 为行列式取值个数。p 为奇素数，d 奇数且 d ≥ 3。结论为 scale·min{√(f_{d−1}(A))·|A|, p} ≤ f_d(A)（√ 用 Real.sqrt），≫ 的隐常数允许依赖 d（存在 scale > 0 与 p 的阈值）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7300,
+     "verdict": "problem",
+     "note": "The printed Lemma 2.5 states: “Let A be a set in F_p and d ≥ 3 odd. We have f_d(A) ≫ min{f_{d-1}(A)^{1/2}|A|, p}.” The Lean statement preserves the square root, minimum, scale direction, and parity and dimension conditions, but adds an existential threshold and asserts the inequality only for primes p above it. The paper defines ≪, and hence ≫, by an inequality with some constant and states no such eventual-p restriction, so the quantifier range has been weakened.",
+     "readback": "For every odd integer d ≥ 3, there exist a positive real constant and a natural-number threshold such that, for every odd prime p at least that threshold and every subset A of F_p, the number of distinct determinants of d×d matrices with entries in A is at least that constant times the smaller of p and |A|·sqrt(f_{d-1}(A)).",
+     "at": "2026-12-19T15:36:10Z"
+    }
+   ]
   },
   "A3306s12.claim_1": {
    "original": "In fact, these congruences hold for $\\pmod{3^l}$ ($\\forall l\\ge 1$) if $n$ is enough large."
