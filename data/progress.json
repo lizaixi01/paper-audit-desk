@@ -1454,11 +1454,11 @@
   },
   "ff66ccff": {
    "user": "ff66ccff",
-   "points": 1093,
-   "todo": 3,
-   "wait": 943,
+   "points": 1132,
+   "todo": 13,
+   "wait": 929,
    "done": 156,
-   "act_papers": 12,
+   "act_papers": 14,
    "claimed": 0,
    "papers": [
     {
@@ -2984,6 +2984,217 @@
      "act": true
     },
     {
+     "paper": "1501.03129",
+     "title": "A proof of the stability of extremal graphs, Simonovits' stability from Szemerédi's regularity",
+     "rows": [
+      {
+       "id": "A6708.claim_11",
+       "k": "disputed",
+       "label": "Proof step: Turan candidate bound in the proof of Theorem 1",
+       "why": "The paper first says “The sum of the right hand sides is exactly e(K(V_1, V_2, ..., V_s))”, but then prints “e(K(V_1, V_2, ..., V_p)) ≤ e(T_{n,p})”. The Lean statement silently uses the s-part count and bounds it by the p-part maximum, effectively correcting the printed subscript p to s (or implicit"
+      },
+      {
+       "id": "A6708.claim_10",
+       "k": "frozen",
+       "label": "Proof step: the step centers form a clique (s ≤ p)"
+      },
+      {
+       "id": "A6708.claim_14",
+       "k": "frozen",
+       "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2"
+      },
+      {
+       "id": "A6708.claim_5",
+       "k": "frozen",
+       "label": "Equation (3) (eq:co2) as printed: ed(K,T_{n,p}) ≤ n√(t/p)"
+      },
+      {
+       "id": "A6708.claim_6",
+       "k": "frozen",
+       "label": "Proof step: the more-exactly dev-square claim before Equation (3)"
+      },
+      {
+       "id": "A6708.claim_8",
+       "k": "frozen",
+       "label": "Homomorphism criterion (intended): s ≥ χ(F)"
+      },
+      {
+       "id": "A2878.claim_12",
+       "k": "stuck",
+       "label": "Equation (1) (Erdos-Stone-Simonovits asymptotic, as quoted)"
+      },
+      {
+       "id": "A2878.claim_3",
+       "k": "stuck",
+       "label": "Lemma 3 (A simple form of the Removal Lemma)"
+      },
+      {
+       "id": "A2878.claim_4",
+       "k": "stuck",
+       "label": "Equation (2) (Simonovits stability, proof via Lemma 3 and Corollary 2)"
+      },
+      {
+       "id": "A2878.claim_13",
+       "k": "proved_wait",
+       "label": "Proof of (2) step: edit distance triangle and spanning subgraph deletion count"
+      },
+      {
+       "id": "A2878.claim_2",
+       "k": "proved_wait",
+       "label": "Corollary 2 (Stability of ex(n, K_{p+1}))"
+      },
+      {
+       "id": "A2738.claim_7",
+       "k": "published_minor",
+       "label": "Homomorphism criterion as printed: s ≥ χ(H)"
+      },
+      {
+       "id": "A2878.claim_7",
+       "k": "published_minor",
+       "label": "Homomorphism criterion as printed: s ≥ χ(H)"
+      }
+     ],
+     "history": [
+      {
+       "id": "A2738.claim_1",
+       "label": "Theorem 1",
+       "why": "",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_10",
+       "label": "Proof step: the step centers form a clique (s ≤ p)",
+       "why": "The paper's stated step is: \"Note that s<=p because {x_1, x_2, ..., x_s} span a complete graph.\" The Lean proposition does not mention the selected centers or their size; it states a separate neighborhood-clique-free fact. It may be useful in a proof of that fact, but it is not the printed statement.",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_11",
+       "label": "Proof step: Turan candidate bound in the proof of Theorem 1",
+       "why": "",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_13",
+       "label": "Proof of (2) step: edit distance triangle and spanning subgraph deletion count",
+       "why": "",
+       "replacement": "A2878",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_14",
+       "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2",
+       "why": "",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_2",
+       "label": "Corollary 2 (Stability of ex(n, K_{p+1}))",
+       "why": "",
+       "replacement": "A2878",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_3",
+       "label": "Lemma 3 (A simple form of the Removal Lemma)",
+       "why": "The printed lemma says: \"it contains a hom(F)-free subgraph H with e(H)>e(G)-alpha n^2.\" The Lean conclusion uses ¬ Nonempty (F ↪g H), i.e. H is F-free as a subgraph, not hom(F)-free. That is a different and much weaker condition; H=G already satisfies the printed F-free hypothesis.",
+       "replacement": "A2878",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_4",
+       "label": "Equation (2) (Simonovits stability, proof via Lemma 3 and Corollary 2)",
+       "why": "照印刷证明链无法附证，卡点有三：其一依赖 claim_3 的 Removal Lemma（原文引用未证，本包 open）；其二 Proof of (2) 所用 Eq(3) 的常数错误（claim_5 已在 Lean 中证伪：n=4,p=2,t=1,部分 3,1 时左边编辑距离为 3 而右端 4√(1/2)<3）且其 dev 平方中间步亦误（claim_6）；其三 α 的选取桥梁未写（需取 α 使 7α+√(2α/p)<ε 且 δ≤α，印刷文只说 α arbitrary）。结论本身为经典 Simonovits 稳定性（修正常数后可由 claim_13/claim_14 的步骤得到 C(p)√α 型界），未发现命题本身的反例方向。",
+       "replacement": "A2878",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_5",
+       "label": "Equation (3) (eq:co2) as printed: ed(K,T_{n,p}) ≤ n√(t/p)",
+       "why": "The paper says: \"If e(K((V_1, ..., V_p)) >= e(T_{n,p})-2t, then ... ed(K,T_{n,p}) <= n sqrt(t/p).\" The Lean statement applies to an arbitrary graph G, not to a complete p-partite graph K. It also allows p=0, where division by zero in sqrt(t/p) is a Mathlib convention not present in the printed p>=1 context.",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_6",
+       "label": "Proof step: the more-exactly dev-square claim before Equation (3)",
+       "why": "",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_8",
+       "label": "Homomorphism criterion (intended): s ≥ χ(F)",
+       "why": "The same printed sentence uses chi(H) rather than chi(F). This Lean proposition silently corrects that apparent typo to the intended F on the right-hand side. Although it is mathematically correct, it is not what the printed text says.",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2738.claim_9",
+       "label": "Proof step: Equation (4) degree-sum bound (first step, iterated in the proof of Theorem 1)",
+       "why": "",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2878.claim_1",
+       "label": "Theorem 1",
+       "why": "",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2878.claim_11",
+       "label": "Proof step: Turan candidate bound in the proof of Theorem 1",
+       "why": "The two claims assert different inequalities. First (Audit.A2878.claim_11): \"∀ (a m p : ℕ), m = 0 ∨ 0 < p → a * m + turanEdges m p ≤ turanEdges (a + m) (p + 1)\" — an 'add one more part of size a to a p-partite graph on m vertices' inequality. Second (Audit.A2878s11.claim_1): \"∀ (n p s : ℕ), 1 ≤ n → ；First: '∀ (a m p : ℕ), m = 0 ∨ 0 < p → a * m + turanEdges m p ≤ turanEdges (a + m) (p + 1)'. Second: '∀ (n p s : Nat), 1 ≤ n → 1 ≤ p → s ≤ p → ∀ a : Fin s → Nat, (∑ i, a i) = n → (∀ i, 1 ≤ a i) → (∑ ",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2878.claim_14",
+       "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2",
+       "why": "Audit.A2878.claim_14 quantifies over unrestricted '(p : ℕ) (α : ℝ)', whereas Audit.A2878s14.claim_1 includes the hypotheses '1 ≤ p →' and '0 < α →' in '∀ (n p : ℕ), 1 ≤ p → ∀ (α : ℝ), 0 < α →'.；Audit.A2878.claim_14 uses an arbitrary type V with Fintype V and omits hypotheses 1 ≤ p and 0 < α, whereas Audit.A2878s14.claim_1 uses Fin n and explicitly includes 1 ≤ p and 0 < α.",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2878.claim_5",
+       "label": "Equation (3) (eq:co2) as printed: ed(K,T_{n,p}) ≤ n√(t/p)",
+       "why": "The quantifier/hypothesis block on n and t. First: \"∀ {V : Type} [Fintype V] [DecidableEq V] (p n t : ℕ) (c : V → Fin p), 0 < p → Fintype.card V = n → turanEdges n p ≤ ecount (multipartGraph c) + 2 * t → ...\" — t is a natural number and there is no hypothesis 1 ≤ n. Second: \"∀ (n p : ℕ) (hn : 1 ≤ n)；First binds '(p n t : ℕ)' with only '0 < p → Fintype.card V = n', whereas second binds '(n p : ℕ) (hn : 1 ≤ n) (hp : 1 ≤ p) (t : ℝ) (ht : 0 ≤ t)'; thus the first restricts t to naturals and permits n",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2878.claim_6",
+       "label": "Proof step: the more-exactly dev-square claim before Equation (3)",
+       "why": "The two statements quantify over different t and carry different side conditions. First: \"∀ {V : Type} [Fintype V] [DecidableEq V] (p n t : ℕ) (c : V → Fin p), Fintype.card V = n → turanEdges n p ≤ ecount (multipartGraph c) + 2 * t → ...\" — t is a natural number and no lower bounds on n or p are imp；First: '∀ {V : Type} [Fintype V] [DecidableEq V] (p n t : ℕ) (c : V → Fin p), Fintype.card V = n → turanEdges n p ≤ ecount (multipartGraph c) + 2 * t → (∑ i : Fin p, ((fiberCard c i : ℝ) - (n : ℝ) / ",
+       "replacement": "A6708",
+       "matched": true
+      },
+      {
+       "id": "A2878.claim_9",
+       "label": "Proof step: Equation (4) degree-sum bound (first step, iterated in the proof of Theorem 1)",
+       "why": "",
+       "replacement": "A6708",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      8,
+      2,
+      2
+     ],
+     "todo": 6,
+     "wait": 5,
+     "done": 2,
+     "act": true
+    },
+    {
      "paper": "1408.1288",
      "title": "On the stability of the Erdős–Ko–Rado theorem",
      "rows": [
@@ -2995,13 +3206,9 @@
       },
       {
        "id": "A6705.claim_1",
-       "k": "pending",
-       "label": "Proof step: total probability equals one"
-      },
-      {
-       "id": "A6705.claim_2",
-       "k": "pending",
-       "label": "Proof step: Markov counting bound"
+       "k": "disputed",
+       "label": "Proof step: total probability equals one",
+       "why": "The paper says: “Let K_p(n,r) denote the random subgraph of K(n,r) obtained by retaining each edge of K(n,r) independently with probability p.” Thus p is a probability, so the printed probabilistic step is under 0 ≤ p ≤ 1. The Lean statement quantifies over every real p and omits that domain restric"
       },
       {
        "id": "A3624.claim_17",
@@ -3019,7 +3226,7 @@
        "label": "Proof step: total probability equals one"
       },
       {
-       "id": "A3594.claim_9",
+       "id": "A6705.claim_2",
        "k": "proved_wait",
        "label": "Proof step: Markov counting bound"
       },
@@ -3420,6 +3627,13 @@
        "matched": true
       },
       {
+       "id": "A3594.claim_9",
+       "label": "Proof step: Markov counting bound",
+       "why": "",
+       "replacement": "A6705",
+       "matched": true
+      },
+      {
        "id": "A3612.claim_1",
        "label": "Theorem 1.2",
        "why": "证不出：Theorem 1.2 的完整证明分上下界两半（本文 §3、§4），依赖 K_p(n,r) 上一阶矩、二阶矩的指数级渐近估计，其中 §3 的 Case 3 又依赖 Lemma 3.1 的整体渐近界；Mathlib 没有随机 Kneser 图及其独立数的概率模型，我也没有在 Lean 中严格化 p_c 的指数估计。反例无从试起：这是 n→∞ 的渐近概率陈述，有限 n 没有确定真值。",
@@ -3583,13 +3797,13 @@
      ],
      "stages": [
       0,
-      3,
+      2,
       2,
       2,
       13
      ],
-     "todo": 1,
-     "wait": 6,
+     "todo": 2,
+     "wait": 4,
      "done": 13,
      "act": true
     },
@@ -3840,6 +4054,286 @@
      "todo": 0,
      "wait": 17,
      "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1204.3159",
+     "title": "Multialternating graded polynomials and growth of polynomial identities",
+     "rows": [
+      {
+       "id": "A6726.claim_2",
+       "k": "disputed",
+       "label": "Theorem 1.1 (particular sentence)",
+       "why": "The printed sentence is: “In particular the idempotents $1\\otimes e_{i,j}$ as well as the identity element of $A$ are homogeneous of degree $e\\in G$.” In the paper this is a consequence of an existential presentation of a fixed finite-dimensional G-graded simple algebra A. The Lean claim instead uni"
+      },
+      {
+       "id": "A6726.claim_14",
+       "k": "frozen",
+       "label": "Proof step: codimension depends only on component counts"
+      },
+      {
+       "id": "A6726.claim_17",
+       "k": "frozen",
+       "label": "Proof step: dimension bound merged form of (run2)"
+      },
+      {
+       "id": "A5891.claim_1",
+       "k": "stuck",
+       "label": "Theorem 1.1"
+      },
+      {
+       "id": "A5891.claim_3",
+       "k": "stuck",
+       "label": "Theorem 1.2"
+      },
+      {
+       "id": "A5891.claim_4",
+       "k": "stuck",
+       "label": "Proposition 1.3"
+      },
+      {
+       "id": "A5891.claim_5",
+       "k": "stuck",
+       "label": "Proposition 1.5"
+      },
+      {
+       "id": "A5891.claim_7",
+       "k": "stuck",
+       "label": "Theorem 2.2"
+      },
+      {
+       "id": "A5891.claim_8",
+       "k": "stuck",
+       "label": "Theorem 2.3"
+      },
+      {
+       "id": "A3523.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: monomial evaluation"
+      },
+      {
+       "id": "A3523.claim_12",
+       "k": "proved_wait",
+       "label": "Proof step: evaluation linearity in coefficients"
+      },
+      {
+       "id": "A3523.claim_13",
+       "k": "proved_wait",
+       "label": "Proof step: codimension at most n!"
+      },
+      {
+       "id": "A3523.claim_14",
+       "k": "proved_wait",
+       "label": "Proof step: codimension depends only on fibre counts"
+      },
+      {
+       "id": "A3523.claim_16",
+       "k": "proved_wait",
+       "label": "Proof step: polynomial domination"
+      },
+      {
+       "id": "A3523.claim_17",
+       "k": "proved_wait",
+       "label": "Proof step: dimension bound (run2)"
+      },
+      {
+       "id": "A3523.claim_18",
+       "k": "proved_wait",
+       "label": "Proof step: from two-sided bounds to root limit"
+      },
+      {
+       "id": "A3523.claim_19",
+       "k": "proved_wait",
+       "label": "Proof step: Grassmann envelope monomial multiplication"
+      },
+      {
+       "id": "A3523.claim_20",
+       "k": "proved_wait",
+       "label": "Proof step: graded components over a multiplicative set span a subalgebra"
+      },
+      {
+       "id": "A3523.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: alternating coefficients give alternating evaluation"
+      },
+      {
+       "id": "A5891.claim_10",
+       "k": "proved_wait",
+       "label": "Proof step: alternating polynomial vanishes on repeated values"
+      },
+      {
+       "id": "A5891.claim_18",
+       "k": "proved_wait",
+       "label": "Proof step: two-sided polynomial-exponential bound gives the root limit"
+      },
+      {
+       "id": "A5891.claim_19",
+       "k": "proved_wait",
+       "label": "Proof step: envelope monomial multiplication formula"
+      },
+      {
+       "id": "A5891.claim_20",
+       "k": "proved_wait",
+       "label": "Proof step: a multiplicatively closed degree set spans a subalgebra"
+      },
+      {
+       "id": "A5891.claim_21",
+       "k": "proved_wait",
+       "label": "Proof step: distinct graded components intersect trivially"
+      },
+      {
+       "id": "A5891.claim_6",
+       "k": "proved_wait",
+       "label": "Lemma 1.7"
+      },
+      {
+       "id": "A5891.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: alternating coefficient gives alternating evaluation"
+      },
+      {
+       "id": "A6726.claim_13",
+       "k": "proved_wait",
+       "label": "Proof step: pattern codimension is at most N!"
+      },
+      {
+       "id": "A5891.claim_11",
+       "k": "proved",
+       "label": "Proof step: monomial polynomial evaluation is the ordered product"
+      },
+      {
+       "id": "A5891.claim_12",
+       "k": "proved",
+       "label": "Proof step: evaluation is linear in the coefficients"
+      },
+      {
+       "id": "A5891.claim_15",
+       "k": "proved",
+       "label": "Proof step: binomial bound in (run2)"
+      },
+      {
+       "id": "A5891.claim_16",
+       "k": "proved",
+       "label": "Proof step: polynomial domination by a monomial"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3523.claim_1",
+       "label": "Theorem 1.1",
+       "why": "卡点：本文该定理是引文（[4] Bahturin-Sehgal-Zaicev），原文未给证明；有限维 G-分级单代数的呈现分类（扭曲群代数张量矩阵代数、初等分级 tuple）是深层结构定理，Mathlib 无 G-分级单代数与扭曲群代数呈现理论。已试方向：把结论逐字编码为模型坐标（modelComp/modelMul/二上循环），并核模型在 r=1、H 平凡、G 平凡等退化情形与印刷公式一致；未找到反例方向（特别句的问题见 claim_2），但存在性本身无形式化证明路线，故记 open。",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_10",
+       "label": "Proof step: alternating polynomial vanishes on repeated values",
+       "why": "The paper uses alternating behaviour on sets, e.g. 'f_t is alternating on each one of the sets X^j_g.' The Lean altCoeff condition includes i=j, where swap i i = 1, forcing c(pi)=-c(pi) and hence c=0 in characteristic zero whenever T is nonempty. Thus the hypothesis excludes every nonzero alternating coefficient function and makes the intended statement vacuous rather than encoding alternation only under genuine transpositions.",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_15",
+       "label": "Proof step: binomial bound in (run2)",
+       "why": "The paper prints \"\\(\\dim F[\\xi_i^{(t)}]_n = \\binom{(k+l)sm+n}{n}\\le (n+(k+l)s)^{(k+l)sm}\\)\". The Lean instead uses the single parameter N simultaneously as the binomial jump and as both the base offset and exponent, i.e. \"(N+n)^N\". This silently replaces the printed base offset (k+l)s by (k+l)sm and so does not reproduce the printed inequality, even though the Lean inequality is a true standard bound.",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_2",
+       "label": "Theorem 1.1 (particular sentence)",
+       "why": "The printed sentence says \"the idempotents \\(1\\otimes e_{i,j}\\) as well as the identity element of \\(A\\) are homogeneous of degree \\(e\\in G\\)\", in the context of components spanned by elements with \"\\(g=g_{i}^{-1}hg_{j}\\)\". The Lean quantifies over all independent pairs i,j, whereas an elementary matrix e_{i,j} is an idempotent only for i=j; for i!=j its model degree need not be 1, so the universal claim is not the printed idempotent statement and is false as formalised.",
+       "replacement": "A6726",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_21",
+       "label": "Proof step: distinct graded components intersect trivially",
+       "why": "",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_3",
+       "label": "Theorem 1.2",
+       "why": "卡点：构造走命题1.3 的循环子群路线（前件 claim_4 本身 open）：各页 Regev 多项式（Formanek [for]，Mathlib 无 Regev 中心多项式）、桥接变量 φ_S 的求值、把不同 f^s_i 同次数变量交错的步骤（原文仅概述）均未形式化；且呈现存在性依赖 claim_1（open）。已试方向：t=1、G 平凡（A=F）时交错集与求值形式可直接验证；模型坐标下 1⊗e_{i,j} 求值目标有定义。未发现反例，但一般构造卡在 Regev 多项式与桥接求值，记 open。",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_4",
+       "label": "Proposition 1.3",
+       "why": "卡点：证明给出的乘积构造 f_t=∏_{g∈G} f_{t,g} 在本文 Perm 系数多项式编码下需把不同变元集的多项式拼接（系数置换拼接、交错性保持、Y_{S} 基数求和 ≤|G|(r-1)）并桥接求值到 1⊗e_{1,1}，拼接引理未形式化；前件各循环子群多项式本身的构造（页 Regev 多项式）亦 open。另 π_{g^l}⊗e_{1,r} 的读法见 plain（需 g^l∈H 的代表元）使前件在某些呈现下可能空洞，此歧义亦未消解。已试方向：核对乘积路线在变元不交时交错与求值逐项相容；未找到反例，记 open。",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_5",
+       "label": "Proposition 1.5",
+       "why": "Proposition 1.5 is stated 'With the above notation' for a finite-dimensional G-graded simple A, but the Lean omits IsGradedSimple S. It also replaces the printed pages in item 3, 'B_{i,k}=span{π_{h_{u,v}}⊗e_{u,v}∈A_S∣…}', by pageSpan slices fixing one total degree γ∈⟨g⟩, so the Lean pages are homogeneous slices rather than the paper's k-pages; this silently changes the definition instead of following the printed proposition.",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_6",
+       "label": "Lemma 1.7",
+       "why": "",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_7",
+       "label": "Theorem 2.2",
+       "why": "The paper states: \"Let $B$ be a finite dimensional $G\\times \\mathbb{Z}_2$-graded algebra over an algebraically closed field of characteristic zero. Then there exist constants $C_1>0, C_2, k_1,k_2$ such that $C_1n^{k_1}p^n \\le c^G_n(E(B)) \\le C_2n^{k_2}p^n$, where $p=p(B)$ is the integer defined in (d).\" Earlier it fixes $B_1,\\ldots,B_k$ as \"$G\\times\\mathbb{Z}_2$-graded simple algebras\" from a Wedderburn-Malcev decomposition. The Lean quantifies over arbitrary Bs/J satisfying weaker conditions: i",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_8",
+       "label": "Theorem 2.3",
+       "why": "卡点：归结于 Theorem 2.2（claim_7 open）加基扩的余维不变性（原文一句带过：graded codimensions do not change by extension of the base field，未引文证明）与包络代数 B 的存在（引 [AB] 表示性定理）。解析步（双边界→根极限）已证（claim_18），但 var^G(A)=var^G(E(B)) 时两边余维数相等（恒等空间相同则商维数相同）在本文包络编码下的识别、以及任意域（非代数闭）到代数闭扩的余维不变性均未形式化。已试方向：c_n 恒为零（零代数，PI 平凡）时极限 0 为整数与结论相容；记 open。",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A5891.claim_13",
+       "label": "Proof step: pattern codimension is at most N!",
+       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ { F G A : Type * } [ Field F ] [... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero...；第一版允许 n=0 和任意底域、分次群，第二版沿用该处 n≥1 及全文固定的底域和群。",
+       "replacement": "A6726",
+       "matched": true
+      },
+      {
+       "id": "A5891.claim_14",
+       "label": "Proof step: codimension depends only on component counts",
+       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ { F G A : Type * } [ Field F ] [... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero...；第一版仅陈述对给定置换的不变性，第二版明确以每个分次的出现次数相同为假设。",
+       "replacement": "A6726",
+       "matched": true
+      },
+      {
+       "id": "A5891.claim_17",
+       "label": "Proof step: dimension bound merged form of (run2)",
+       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ ( N m : ℕ ) , ∃ C t : ℕ , ∀... ；第二版: ...∀ ( F W L : Type ) [ Field F ] [ CharZero F ] [ Ring W ] [ Algebra F W ] [ Ring L ] [ Algebra F L ] ( k l s m : ℕ ) , l ≤ k → 0 < s...；第一版只有抽象组合数的多项式界，省去 dim L_n 与 dim T_n 以及印刷的中间界。",
+       "replacement": "A6726",
+       "matched": true
+      },
+      {
+       "id": "A5891.claim_2",
+       "label": "Theorem 1.1 (particular sentence)",
+       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ ( F G : Type ) [ Field F ] [ Group G ]... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero F ]...；第一版把 e_{i,j} 改成对角的 e_{i,i}。",
+       "replacement": "A6726",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      8,
+      18,
+      4
+     ],
+     "todo": 3,
+     "wait": 24,
+     "done": 4,
      "act": true
     },
     {
@@ -9781,212 +10275,6 @@
      "act": false
     },
     {
-     "paper": "1501.03129",
-     "title": "A proof of the stability of extremal graphs, Simonovits' stability from Szemerédi's regularity",
-     "rows": [
-      {
-       "id": "A6708.claim_10",
-       "k": "pending",
-       "label": "Proof step: the step centers form a clique (s ≤ p)"
-      },
-      {
-       "id": "A6708.claim_11",
-       "k": "pending",
-       "label": "Proof step: Turan candidate bound in the proof of Theorem 1"
-      },
-      {
-       "id": "A6708.claim_14",
-       "k": "pending",
-       "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2"
-      },
-      {
-       "id": "A6708.claim_5",
-       "k": "pending",
-       "label": "Equation (3) (eq:co2) as printed: ed(K,T_{n,p}) ≤ n√(t/p)"
-      },
-      {
-       "id": "A6708.claim_6",
-       "k": "pending",
-       "label": "Proof step: the more-exactly dev-square claim before Equation (3)"
-      },
-      {
-       "id": "A6708.claim_8",
-       "k": "pending",
-       "label": "Homomorphism criterion (intended): s ≥ χ(F)"
-      },
-      {
-       "id": "A2878.claim_12",
-       "k": "stuck",
-       "label": "Equation (1) (Erdos-Stone-Simonovits asymptotic, as quoted)"
-      },
-      {
-       "id": "A2878.claim_3",
-       "k": "stuck",
-       "label": "Lemma 3 (A simple form of the Removal Lemma)"
-      },
-      {
-       "id": "A2878.claim_4",
-       "k": "stuck",
-       "label": "Equation (2) (Simonovits stability, proof via Lemma 3 and Corollary 2)"
-      },
-      {
-       "id": "A2878.claim_1",
-       "k": "proved_wait",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A2878.claim_13",
-       "k": "proved_wait",
-       "label": "Proof of (2) step: edit distance triangle and spanning subgraph deletion count"
-      },
-      {
-       "id": "A2878.claim_2",
-       "k": "proved_wait",
-       "label": "Corollary 2 (Stability of ex(n, K_{p+1}))"
-      },
-      {
-       "id": "A2878.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: Equation (4) degree-sum bound (first step, iterated in the proof of Theorem 1)"
-      },
-      {
-       "id": "A2738.claim_7",
-       "k": "published_minor",
-       "label": "Homomorphism criterion as printed: s ≥ χ(H)"
-      },
-      {
-       "id": "A2878.claim_7",
-       "k": "published_minor",
-       "label": "Homomorphism criterion as printed: s ≥ χ(H)"
-      }
-     ],
-     "history": [
-      {
-       "id": "A2738.claim_1",
-       "label": "Theorem 1",
-       "why": "",
-       "replacement": "A2878",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_10",
-       "label": "Proof step: the step centers form a clique (s ≤ p)",
-       "why": "The paper's stated step is: \"Note that s<=p because {x_1, x_2, ..., x_s} span a complete graph.\" The Lean proposition does not mention the selected centers or their size; it states a separate neighborhood-clique-free fact. It may be useful in a proof of that fact, but it is not the printed statement.",
-       "replacement": "A6708",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_11",
-       "label": "Proof step: Turan candidate bound in the proof of Theorem 1",
-       "why": "",
-       "replacement": "A2878",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_13",
-       "label": "Proof of (2) step: edit distance triangle and spanning subgraph deletion count",
-       "why": "",
-       "replacement": "A2878",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_14",
-       "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2",
-       "why": "",
-       "replacement": "A2878",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_2",
-       "label": "Corollary 2 (Stability of ex(n, K_{p+1}))",
-       "why": "",
-       "replacement": "A2878",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_3",
-       "label": "Lemma 3 (A simple form of the Removal Lemma)",
-       "why": "The printed lemma says: \"it contains a hom(F)-free subgraph H with e(H)>e(G)-alpha n^2.\" The Lean conclusion uses ¬ Nonempty (F ↪g H), i.e. H is F-free as a subgraph, not hom(F)-free. That is a different and much weaker condition; H=G already satisfies the printed F-free hypothesis.",
-       "replacement": "A2878",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_4",
-       "label": "Equation (2) (Simonovits stability, proof via Lemma 3 and Corollary 2)",
-       "why": "照印刷证明链无法附证，卡点有三：其一依赖 claim_3 的 Removal Lemma（原文引用未证，本包 open）；其二 Proof of (2) 所用 Eq(3) 的常数错误（claim_5 已在 Lean 中证伪：n=4,p=2,t=1,部分 3,1 时左边编辑距离为 3 而右端 4√(1/2)<3）且其 dev 平方中间步亦误（claim_6）；其三 α 的选取桥梁未写（需取 α 使 7α+√(2α/p)<ε 且 δ≤α，印刷文只说 α arbitrary）。结论本身为经典 Simonovits 稳定性（修正常数后可由 claim_13/claim_14 的步骤得到 C(p)√α 型界），未发现命题本身的反例方向。",
-       "replacement": "A2878",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_5",
-       "label": "Equation (3) (eq:co2) as printed: ed(K,T_{n,p}) ≤ n√(t/p)",
-       "why": "The paper says: \"If e(K((V_1, ..., V_p)) >= e(T_{n,p})-2t, then ... ed(K,T_{n,p}) <= n sqrt(t/p).\" The Lean statement applies to an arbitrary graph G, not to a complete p-partite graph K. It also allows p=0, where division by zero in sqrt(t/p) is a Mathlib convention not present in the printed p>=1 context.",
-       "replacement": "A6708",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_6",
-       "label": "Proof step: the more-exactly dev-square claim before Equation (3)",
-       "why": "",
-       "replacement": "A2878",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_8",
-       "label": "Homomorphism criterion (intended): s ≥ χ(F)",
-       "why": "The same printed sentence uses chi(H) rather than chi(F). This Lean proposition silently corrects that apparent typo to the intended F on the right-hand side. Although it is mathematically correct, it is not what the printed text says.",
-       "replacement": "A6708",
-       "matched": true
-      },
-      {
-       "id": "A2738.claim_9",
-       "label": "Proof step: Equation (4) degree-sum bound (first step, iterated in the proof of Theorem 1)",
-       "why": "",
-       "replacement": "A2878",
-       "matched": true
-      },
-      {
-       "id": "A2878.claim_11",
-       "label": "Proof step: Turan candidate bound in the proof of Theorem 1",
-       "why": "The two claims assert different inequalities. First (Audit.A2878.claim_11): \"∀ (a m p : ℕ), m = 0 ∨ 0 < p → a * m + turanEdges m p ≤ turanEdges (a + m) (p + 1)\" — an 'add one more part of size a to a p-partite graph on m vertices' inequality. Second (Audit.A2878s11.claim_1): \"∀ (n p s : ℕ), 1 ≤ n → ；First: '∀ (a m p : ℕ), m = 0 ∨ 0 < p → a * m + turanEdges m p ≤ turanEdges (a + m) (p + 1)'. Second: '∀ (n p s : Nat), 1 ≤ n → 1 ≤ p → s ≤ p → ∀ a : Fin s → Nat, (∑ i, a i) = n → (∀ i, 1 ≤ a i) → (∑ ",
-       "replacement": "A6708",
-       "matched": true
-      },
-      {
-       "id": "A2878.claim_14",
-       "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2",
-       "why": "Audit.A2878.claim_14 quantifies over unrestricted '(p : ℕ) (α : ℝ)', whereas Audit.A2878s14.claim_1 includes the hypotheses '1 ≤ p →' and '0 < α →' in '∀ (n p : ℕ), 1 ≤ p → ∀ (α : ℝ), 0 < α →'.；Audit.A2878.claim_14 uses an arbitrary type V with Fintype V and omits hypotheses 1 ≤ p and 0 < α, whereas Audit.A2878s14.claim_1 uses Fin n and explicitly includes 1 ≤ p and 0 < α.",
-       "replacement": "A6708",
-       "matched": true
-      },
-      {
-       "id": "A2878.claim_5",
-       "label": "Equation (3) (eq:co2) as printed: ed(K,T_{n,p}) ≤ n√(t/p)",
-       "why": "The quantifier/hypothesis block on n and t. First: \"∀ {V : Type} [Fintype V] [DecidableEq V] (p n t : ℕ) (c : V → Fin p), 0 < p → Fintype.card V = n → turanEdges n p ≤ ecount (multipartGraph c) + 2 * t → ...\" — t is a natural number and there is no hypothesis 1 ≤ n. Second: \"∀ (n p : ℕ) (hn : 1 ≤ n)；First binds '(p n t : ℕ)' with only '0 < p → Fintype.card V = n', whereas second binds '(n p : ℕ) (hn : 1 ≤ n) (hp : 1 ≤ p) (t : ℝ) (ht : 0 ≤ t)'; thus the first restricts t to naturals and permits n",
-       "replacement": "A6708",
-       "matched": true
-      },
-      {
-       "id": "A2878.claim_6",
-       "label": "Proof step: the more-exactly dev-square claim before Equation (3)",
-       "why": "The two statements quantify over different t and carry different side conditions. First: \"∀ {V : Type} [Fintype V] [DecidableEq V] (p n t : ℕ) (c : V → Fin p), Fintype.card V = n → turanEdges n p ≤ ecount (multipartGraph c) + 2 * t → ...\" — t is a natural number and no lower bounds on n or p are imp；First: '∀ {V : Type} [Fintype V] [DecidableEq V] (p n t : ℕ) (c : V → Fin p), Fintype.card V = n → turanEdges n p ≤ ecount (multipartGraph c) + 2 * t → (∑ i : Fin p, ((fiberCard c i : ℝ) - (n : ℝ) / ",
-       "replacement": "A6708",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      6,
-      3,
-      4,
-      2
-     ],
-     "todo": 0,
-     "wait": 13,
-     "done": 2,
-     "act": false
-    },
-    {
      "paper": "1410.3926",
      "title": "Nonnegative trigonometric polynomials and a zero-free region for the Riemann zeta-function",
      "rows": [
@@ -10724,21 +11012,6 @@
      "title": "Automorphism-invariant modules satisfy the exchange property",
      "rows": [
       {
-       "id": "A6723.claim_20",
-       "k": "pending",
-       "label": "Remark 2 (elementary part: elements of the eventually constant sequence ring are idempotent)"
-      },
-      {
-       "id": "A6723.claim_22",
-       "k": "pending",
-       "label": "Remark 2 (general step: an idempotent in the Jacobson radical is zero)"
-      },
-      {
-       "id": "A6723.claim_23",
-       "k": "pending",
-       "label": "Remark 2 (elementary part: the eventually constant sequence ring is commutative)"
-      },
-      {
        "id": "A3386.claim_1",
        "k": "stuck",
        "label": "Proposition 1"
@@ -10824,11 +11097,6 @@
        "label": "Introduction: directly-finite iff End(M) directly-finite"
       },
       {
-       "id": "A3386.claim_21",
-       "k": "proved_wait",
-       "label": "Remark 2 (elementary part: Jacobson radical of the eventually constant sequence ring is zero)"
-      },
-      {
        "id": "A3386.claim_8",
        "k": "proved_wait",
        "label": "Introduction hierarchy: substitution implies cancellation"
@@ -10837,6 +11105,21 @@
        "id": "A3386.claim_9",
        "k": "proved_wait",
        "label": "Introduction hierarchy: cancellation implies internal cancellation"
+      },
+      {
+       "id": "A6723.claim_20",
+       "k": "proved_wait",
+       "label": "Remark 2 (elementary part: elements of the eventually constant sequence ring are idempotent)"
+      },
+      {
+       "id": "A6723.claim_22",
+       "k": "proved_wait",
+       "label": "Remark 2 (general step: an idempotent in the Jacobson radical is zero)"
+      },
+      {
+       "id": "A6723.claim_23",
+       "k": "proved_wait",
+       "label": "Remark 2 (elementary part: the eventually constant sequence ring is commutative)"
       }
      ],
      "history": [
@@ -10844,6 +11127,13 @@
        "id": "A3386.claim_20",
        "label": "Remark 2 (elementary part: elements of the eventually constant sequence ring are idempotent)",
        "why": "The printed Remark only says: \"Also, as $R$ is von Neumann regular, $J(R)=0$.\" Nowhere does the paper assert that every element of the eventually constant sequence ring is idempotent; Boolean-ness is a strictly stronger property than the printed von Neumann regularity (regular does not imply Boolean). The Lean ring itself is read correctly (eventually constant = eventually equal to a fixed a ∈ F₂), and the statement is true, but it is the translator's own auxiliary step, not a proposition the pa",
+       "replacement": "A6723",
+       "matched": true
+      },
+      {
+       "id": "A3386.claim_21",
+       "label": "Remark 2 (elementary part: Jacobson radical of the eventually constant sequence ring is zero)",
+       "why": "",
        "replacement": "A6723",
        "matched": true
       },
@@ -10864,13 +11154,13 @@
      ],
      "stages": [
       0,
-      3,
+      0,
       7,
-      13,
+      15,
       0
      ],
      "todo": 0,
-     "wait": 23,
+     "wait": 22,
      "done": 0,
      "act": false
     },
@@ -11984,285 +12274,6 @@
      "todo": 0,
      "wait": 9,
      "done": 2,
-     "act": false
-    },
-    {
-     "paper": "1204.3159",
-     "title": "Multialternating graded polynomials and growth of polynomial identities",
-     "rows": [
-      {
-       "id": "A6726.claim_13",
-       "k": "pending",
-       "label": "Proof step: pattern codimension is at most N!"
-      },
-      {
-       "id": "A6726.claim_14",
-       "k": "pending",
-       "label": "Proof step: codimension depends only on component counts"
-      },
-      {
-       "id": "A6726.claim_17",
-       "k": "pending",
-       "label": "Proof step: dimension bound merged form of (run2)"
-      },
-      {
-       "id": "A6726.claim_2",
-       "k": "pending",
-       "label": "Theorem 1.1 (particular sentence)"
-      },
-      {
-       "id": "A5891.claim_1",
-       "k": "stuck",
-       "label": "Theorem 1.1"
-      },
-      {
-       "id": "A5891.claim_3",
-       "k": "stuck",
-       "label": "Theorem 1.2"
-      },
-      {
-       "id": "A5891.claim_4",
-       "k": "stuck",
-       "label": "Proposition 1.3"
-      },
-      {
-       "id": "A5891.claim_5",
-       "k": "stuck",
-       "label": "Proposition 1.5"
-      },
-      {
-       "id": "A5891.claim_7",
-       "k": "stuck",
-       "label": "Theorem 2.2"
-      },
-      {
-       "id": "A5891.claim_8",
-       "k": "stuck",
-       "label": "Theorem 2.3"
-      },
-      {
-       "id": "A3523.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: monomial evaluation"
-      },
-      {
-       "id": "A3523.claim_12",
-       "k": "proved_wait",
-       "label": "Proof step: evaluation linearity in coefficients"
-      },
-      {
-       "id": "A3523.claim_13",
-       "k": "proved_wait",
-       "label": "Proof step: codimension at most n!"
-      },
-      {
-       "id": "A3523.claim_14",
-       "k": "proved_wait",
-       "label": "Proof step: codimension depends only on fibre counts"
-      },
-      {
-       "id": "A3523.claim_16",
-       "k": "proved_wait",
-       "label": "Proof step: polynomial domination"
-      },
-      {
-       "id": "A3523.claim_17",
-       "k": "proved_wait",
-       "label": "Proof step: dimension bound (run2)"
-      },
-      {
-       "id": "A3523.claim_18",
-       "k": "proved_wait",
-       "label": "Proof step: from two-sided bounds to root limit"
-      },
-      {
-       "id": "A3523.claim_19",
-       "k": "proved_wait",
-       "label": "Proof step: Grassmann envelope monomial multiplication"
-      },
-      {
-       "id": "A3523.claim_20",
-       "k": "proved_wait",
-       "label": "Proof step: graded components over a multiplicative set span a subalgebra"
-      },
-      {
-       "id": "A3523.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: alternating coefficients give alternating evaluation"
-      },
-      {
-       "id": "A5891.claim_10",
-       "k": "proved_wait",
-       "label": "Proof step: alternating polynomial vanishes on repeated values"
-      },
-      {
-       "id": "A5891.claim_18",
-       "k": "proved_wait",
-       "label": "Proof step: two-sided polynomial-exponential bound gives the root limit"
-      },
-      {
-       "id": "A5891.claim_19",
-       "k": "proved_wait",
-       "label": "Proof step: envelope monomial multiplication formula"
-      },
-      {
-       "id": "A5891.claim_20",
-       "k": "proved_wait",
-       "label": "Proof step: a multiplicatively closed degree set spans a subalgebra"
-      },
-      {
-       "id": "A5891.claim_21",
-       "k": "proved_wait",
-       "label": "Proof step: distinct graded components intersect trivially"
-      },
-      {
-       "id": "A5891.claim_6",
-       "k": "proved_wait",
-       "label": "Lemma 1.7"
-      },
-      {
-       "id": "A5891.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: alternating coefficient gives alternating evaluation"
-      },
-      {
-       "id": "A5891.claim_11",
-       "k": "proved",
-       "label": "Proof step: monomial polynomial evaluation is the ordered product"
-      },
-      {
-       "id": "A5891.claim_12",
-       "k": "proved",
-       "label": "Proof step: evaluation is linear in the coefficients"
-      },
-      {
-       "id": "A5891.claim_15",
-       "k": "proved",
-       "label": "Proof step: binomial bound in (run2)"
-      },
-      {
-       "id": "A5891.claim_16",
-       "k": "proved",
-       "label": "Proof step: polynomial domination by a monomial"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3523.claim_1",
-       "label": "Theorem 1.1",
-       "why": "卡点：本文该定理是引文（[4] Bahturin-Sehgal-Zaicev），原文未给证明；有限维 G-分级单代数的呈现分类（扭曲群代数张量矩阵代数、初等分级 tuple）是深层结构定理，Mathlib 无 G-分级单代数与扭曲群代数呈现理论。已试方向：把结论逐字编码为模型坐标（modelComp/modelMul/二上循环），并核模型在 r=1、H 平凡、G 平凡等退化情形与印刷公式一致；未找到反例方向（特别句的问题见 claim_2），但存在性本身无形式化证明路线，故记 open。",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_10",
-       "label": "Proof step: alternating polynomial vanishes on repeated values",
-       "why": "The paper uses alternating behaviour on sets, e.g. 'f_t is alternating on each one of the sets X^j_g.' The Lean altCoeff condition includes i=j, where swap i i = 1, forcing c(pi)=-c(pi) and hence c=0 in characteristic zero whenever T is nonempty. Thus the hypothesis excludes every nonzero alternating coefficient function and makes the intended statement vacuous rather than encoding alternation only under genuine transpositions.",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_15",
-       "label": "Proof step: binomial bound in (run2)",
-       "why": "The paper prints \"\\(\\dim F[\\xi_i^{(t)}]_n = \\binom{(k+l)sm+n}{n}\\le (n+(k+l)s)^{(k+l)sm}\\)\". The Lean instead uses the single parameter N simultaneously as the binomial jump and as both the base offset and exponent, i.e. \"(N+n)^N\". This silently replaces the printed base offset (k+l)s by (k+l)sm and so does not reproduce the printed inequality, even though the Lean inequality is a true standard bound.",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_2",
-       "label": "Theorem 1.1 (particular sentence)",
-       "why": "The printed sentence says \"the idempotents \\(1\\otimes e_{i,j}\\) as well as the identity element of \\(A\\) are homogeneous of degree \\(e\\in G\\)\", in the context of components spanned by elements with \"\\(g=g_{i}^{-1}hg_{j}\\)\". The Lean quantifies over all independent pairs i,j, whereas an elementary matrix e_{i,j} is an idempotent only for i=j; for i!=j its model degree need not be 1, so the universal claim is not the printed idempotent statement and is false as formalised.",
-       "replacement": "A6726",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_21",
-       "label": "Proof step: distinct graded components intersect trivially",
-       "why": "",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_3",
-       "label": "Theorem 1.2",
-       "why": "卡点：构造走命题1.3 的循环子群路线（前件 claim_4 本身 open）：各页 Regev 多项式（Formanek [for]，Mathlib 无 Regev 中心多项式）、桥接变量 φ_S 的求值、把不同 f^s_i 同次数变量交错的步骤（原文仅概述）均未形式化；且呈现存在性依赖 claim_1（open）。已试方向：t=1、G 平凡（A=F）时交错集与求值形式可直接验证；模型坐标下 1⊗e_{i,j} 求值目标有定义。未发现反例，但一般构造卡在 Regev 多项式与桥接求值，记 open。",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_4",
-       "label": "Proposition 1.3",
-       "why": "卡点：证明给出的乘积构造 f_t=∏_{g∈G} f_{t,g} 在本文 Perm 系数多项式编码下需把不同变元集的多项式拼接（系数置换拼接、交错性保持、Y_{S} 基数求和 ≤|G|(r-1)）并桥接求值到 1⊗e_{1,1}，拼接引理未形式化；前件各循环子群多项式本身的构造（页 Regev 多项式）亦 open。另 π_{g^l}⊗e_{1,r} 的读法见 plain（需 g^l∈H 的代表元）使前件在某些呈现下可能空洞，此歧义亦未消解。已试方向：核对乘积路线在变元不交时交错与求值逐项相容；未找到反例，记 open。",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_5",
-       "label": "Proposition 1.5",
-       "why": "Proposition 1.5 is stated 'With the above notation' for a finite-dimensional G-graded simple A, but the Lean omits IsGradedSimple S. It also replaces the printed pages in item 3, 'B_{i,k}=span{π_{h_{u,v}}⊗e_{u,v}∈A_S∣…}', by pageSpan slices fixing one total degree γ∈⟨g⟩, so the Lean pages are homogeneous slices rather than the paper's k-pages; this silently changes the definition instead of following the printed proposition.",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_6",
-       "label": "Lemma 1.7",
-       "why": "",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_7",
-       "label": "Theorem 2.2",
-       "why": "The paper states: \"Let $B$ be a finite dimensional $G\\times \\mathbb{Z}_2$-graded algebra over an algebraically closed field of characteristic zero. Then there exist constants $C_1>0, C_2, k_1,k_2$ such that $C_1n^{k_1}p^n \\le c^G_n(E(B)) \\le C_2n^{k_2}p^n$, where $p=p(B)$ is the integer defined in (d).\" Earlier it fixes $B_1,\\ldots,B_k$ as \"$G\\times\\mathbb{Z}_2$-graded simple algebras\" from a Wedderburn-Malcev decomposition. The Lean quantifies over arbitrary Bs/J satisfying weaker conditions: i",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_8",
-       "label": "Theorem 2.3",
-       "why": "卡点：归结于 Theorem 2.2（claim_7 open）加基扩的余维不变性（原文一句带过：graded codimensions do not change by extension of the base field，未引文证明）与包络代数 B 的存在（引 [AB] 表示性定理）。解析步（双边界→根极限）已证（claim_18），但 var^G(A)=var^G(E(B)) 时两边余维数相等（恒等空间相同则商维数相同）在本文包络编码下的识别、以及任意域（非代数闭）到代数闭扩的余维不变性均未形式化。已试方向：c_n 恒为零（零代数，PI 平凡）时极限 0 为整数与结论相容；记 open。",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A5891.claim_13",
-       "label": "Proof step: pattern codimension is at most N!",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ { F G A : Type * } [ Field F ] [... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero...；第一版允许 n=0 和任意底域、分次群，第二版沿用该处 n≥1 及全文固定的底域和群。",
-       "replacement": "A6726",
-       "matched": true
-      },
-      {
-       "id": "A5891.claim_14",
-       "label": "Proof step: codimension depends only on component counts",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ { F G A : Type * } [ Field F ] [... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero...；第一版仅陈述对给定置换的不变性，第二版明确以每个分次的出现次数相同为假设。",
-       "replacement": "A6726",
-       "matched": true
-      },
-      {
-       "id": "A5891.claim_17",
-       "label": "Proof step: dimension bound merged form of (run2)",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ ( N m : ℕ ) , ∃ C t : ℕ , ∀... ；第二版: ...∀ ( F W L : Type ) [ Field F ] [ CharZero F ] [ Ring W ] [ Algebra F W ] [ Ring L ] [ Algebra F L ] ( k l s m : ℕ ) , l ≤ k → 0 < s...；第一版只有抽象组合数的多项式界，省去 dim L_n 与 dim T_n 以及印刷的中间界。",
-       "replacement": "A6726",
-       "matched": true
-      },
-      {
-       "id": "A5891.claim_2",
-       "label": "Theorem 1.1 (particular sentence)",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ ( F G : Type ) [ Field F ] [ Group G ]... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero F ]...；第一版把 e_{i,j} 改成对角的 e_{i,i}。",
-       "replacement": "A6726",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      4,
-      6,
-      17,
-      4
-     ],
-     "todo": 0,
-     "wait": 27,
-     "done": 4,
      "act": false
     },
     {

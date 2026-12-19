@@ -46004,7 +46004,17 @@
   },
   "A6708.claim_10": {
    "original": "Note that $s\\leq p$ because $\\{x_1, x_2, \\dots, x_s\\}$ span a complete graph. (proof of Theorem 1: let $x_i$ be a vertex of maximum degree of $G|V_{i-1}^+$, let $V_i:= V_{i-1}^+\\setminus N(x_i)$, $V_i^+:=V(G)\\setminus (V_1\\cup \\dots \\cup V_i)$; the procedure stops in $s$ steps when $V_1\\cup \\dots \\cup V_s=V(G)$.)",
-   "plain": "把贪心过程逐项编码：remaining k = V_k^+，remaining 0 = 全顶点集，remaining (i+1) = remaining i ∩ N(center i)（由 V_i=V_{i-1}^+∖N(x_i) 得 V_i^+ = V_{i-1}^+ ∩ N(x_i)）；center i = x_{i+1}，且 x_{i+1}∈V_{i+1} 编码为 center i ∈ remaining i ∖ remaining (i+1)；x_i 是 G|V_{i-1}^+ 的最大度点，编码为对 remaining i 中每个 v 有 |N(v)∩remaining i| ≤ |N(center i)∩remaining i|；过程停止 V_s^+=∅ 编码为 remaining s = ∅。结论即印刷句：中心两两相邻（张成完全图），故 G 无 K_{p+1} 时 s ≤ p。"
+   "plain": "把贪心过程逐项编码：remaining k = V_k^+，remaining 0 = 全顶点集，remaining (i+1) = remaining i ∩ N(center i)（由 V_i=V_{i-1}^+∖N(x_i) 得 V_i^+ = V_{i-1}^+ ∩ N(x_i)）；center i = x_{i+1}，且 x_{i+1}∈V_{i+1} 编码为 center i ∈ remaining i ∖ remaining (i+1)；x_i 是 G|V_{i-1}^+ 的最大度点，编码为对 remaining i 中每个 v 有 |N(v)∩remaining i| ≤ |N(center i)∩remaining i|；过程停止 V_s^+=∅ 编码为 remaining s = ∅。结论即印刷句：中心两两相邻（张成完全图），故 G 无 K_{p+1} 时 s ≤ p。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6708,
+     "verdict": "ok",
+     "note": "The paper says: “Note that s≤p because {x_1, x_2, ..., x_s} span a complete graph.” The Lean statement includes the maximum-degree selection steps and remaining-neighborhood recursion from the Erdős degree-majorization proof, and concludes both pairwise adjacency and s≤p.",
+     "readback": "For every finite simple graph G, every natural number p such that G has no clique of size p+1, and every sequence of s chosen centers c_0,...,c_{s-1} with nested remaining sets R_0=V(G), R_{i+1}=R_i∩N(c_i), if each c_i belongs to R_i, has maximum degree inside R_i among the vertices of R_i, is not in R_{i+1}, and R_s is empty, then the centers are pairwise adjacent and s≤p.",
+     "at": "2026-12-19T04:07:37Z"
+    }
+   ]
   },
   "A6738.claim_4": {
    "original": "Let $W_i$ be independent $\\mathcal{N}(0,\\sigma^2)$ random variables with $\\sigma^2 > 0$. Fix some $\\varepsilon > 0$ and integers $n \\ge 1$, $M \\ge 2$, $1 \\le s \\le M$. Let Assumption $\\mathrm{RE}(s, (3+4/\\varepsilon)f_{\\max}/f_{\\min})$ be satisfied. Consider the Lasso estimator $\\widehat{f}_L$ with $r = A\\sigma\\sqrt{\\frac{\\log M}{n}}$ for some $A > 2\\sqrt{2}$. Then, with probability at least $1 - M^{1 - A^2/8}$, we have $\\|\\widehat{f}_L - f\\|_n^2 \\le (1+\\varepsilon) \\inf_{\\beta \\in \\mathbb{R}^M : \\mathcal{M}(\\beta) \\le s} \\left\\{ \\|f_\\beta - f\\|_n^2 + \\frac{C(\\varepsilon) f_{\\max}^2 A^2 \\sigma^2}{\\kappa^2} \\frac{\\mathcal{M}(\\beta)\\log M}{n} \\right\\}$, where $\\kappa = \\kappa(s, (3+4/\\varepsilon)f_{\\max}/f_{\\min})$ and $C(\\varepsilon) > 0$ depends only on $\\varepsilon$.",

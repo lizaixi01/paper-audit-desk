@@ -47930,6 +47930,30 @@
   "A6723.claim_20": {
    "original": "Also, as $R$ is von Neumann regular, $J(R)=0$.",
    "plain": "Remark 2 末尾『R 是 von Neumann 正则』一句。R 为 $\\mathbb F_2$ 上最终常值的序列环（文件中 evConstSubring 的子环编码与上一版相同）。von Neumann 正则按标准定义写成 $\\forall a,\\ \\exists b,\\ a b a = a$（对任意环元 a 存在 b 使 a 是 a b a 的弱逆）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6723,
+     "verdict": "ok",
+     "note": "The paper says: \"Also, as $R$ is von Neumann regular, $J(R)=0$\", where $R$ is the ring of all eventually constant sequences over $\\mathbb{F}_2$. The Lean proposition states von Neumann regularity using the standard equation $a b a = a$ for every $a$ with some $b$, and `evConstSubring` correctly describes eventual constancy over `ZMod 2`.",
+     "readback": "For every element a of the subring R of the product (Z/2Z)^N consisting of eventually constant sequences, there exists an element b of R such that a * b * a = a; this is exactly the statement that R is a von Neumann regular ring.",
+     "at": "2026-12-19T04:07:37Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6723,
+    "at": "2026-12-19T04:07:37Z",
+    "module": "Audit.A6723",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -47947,7 +47971,17 @@
   },
   "A6726.claim_17": {
    "original": "Denote by $L_n$ the subspace of $L$ spanned by all products $w_1\\cdots w_i$, $1\\le i\\le n$, where $w_1, \\ldots, w_i$ run over the generators given in (run). Define $T_n$ accordingly on the relatively free generators given in (run1). Since $L$ is a homomorphic image of $T$, $\\dim L_n\\le \\dim T_n$ and we compute an upper bound of this last dimension. … Since $\\dim F[\\xi_i^{(t)}]_n = \\binom{(k+l)sm+n}{n}\\le (n+(k+l)s)^{(k+l)sm}$, we get that (run2) $\\dim L_n\\le \\dim T_n \\le m(n+(k+l)s)^{(k+l)sm}\\le Cn^t$, for some constants $C,t$.",
-   "plain": "第三节设定（F 为特征 0 的代数闭域）。设 k ≥ l ≥ 0，s = |G| ≥ 1，m = dim W（W 为有限维代数，b 为其 F-基）。L 是变体 V* 在 (k+l)s 个分次生成元上的相对自由代数，T 是 W ⊗ F[ξ_i^{(t)}] 上的相对自由代数；L_n、T_n 分别是长度 1..n 的生成元乘积张成的子空间。wordDim F g n 就是「长度 1..n 的 g 的乘积张成空间的维数」，故 wordDim F u n = dim L_n，wordDim F g n = dim T_n（g 为 W ⊗ F[ξ] 中的一般元素 ξ_(g_i,0)^(t) = Σ_j a_j ⊗ ξ_j^(t)）。假设 L 是 T 的同态像（用「g 的任一线性关系也是 u 的线性关系」表达），则存在 C、t，使对一切 n ≥ 1：dim L_n ≤ dim T_n ≤ m(n+(k+l)s)^((k+l)sm) ≤ C n^t。"
+   "plain": "第三节设定（F 为特征 0 的代数闭域）。设 k ≥ l ≥ 0，s = |G| ≥ 1，m = dim W（W 为有限维代数，b 为其 F-基）。L 是变体 V* 在 (k+l)s 个分次生成元上的相对自由代数，T 是 W ⊗ F[ξ_i^{(t)}] 上的相对自由代数；L_n、T_n 分别是长度 1..n 的生成元乘积张成的子空间。wordDim F g n 就是「长度 1..n 的 g 的乘积张成空间的维数」，故 wordDim F u n = dim L_n，wordDim F g n = dim T_n（g 为 W ⊗ F[ξ] 中的一般元素 ξ_(g_i,0)^(t) = Σ_j a_j ⊗ ξ_j^(t)）。假设 L 是 T 的同态像（用「g 的任一线性关系也是 u 的线性关系」表达），则存在 C、t，使对一切 n ≥ 1：dim L_n ≤ dim T_n ≤ m(n+(k+l)s)^((k+l)sm) ≤ C n^t。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6726,
+     "verdict": "ok",
+     "note": "The paper states “$\\dim L_n\\le \\dim T_n \\le m(n+(k+l)s)^{(k+l)sm}\\le Cn^t$” with N=(k+l)s and m the size of a basis of W. The Lean relation hypothesis is exactly preservation of the kernel needed for wordDim u n ≤ wordDim g n, and wordDim spans products of lengths 1 through n as in the paper. It also preserves the printed base $(n+(k+l)s)$ and exponent $(k+l)sm$ without changing the paper’s estimate.",
+     "readback": "Let F be an algebraically closed char-zero field, W an F-algebra possessing an m-element F-basis b, L an F-algebra, N=(k+l)s with 0<s and l≤k, and let g_j = Σ_i b_i ⊗ X_{j,i} in W ⊗ F[X] and let u_j in L preserve every nonempty-polynomial relation satisfied by the g_j. Then for every n≥1, the span dimension of nonempty products of at most n of the u_j is at most that for the g_j; the latter is at most m(n+N)^{Nm}; and m(n+N)^{Nm} is bounded by C n^t for some natural C,t and all n≥1.",
+     "at": "2026-12-19T04:07:37Z"
+    }
+   ]
   },
   "A6738.claim_2": {
    "original": "Let $W_i$ be independent $\\mathcal{N}(0,\\sigma^2)$ random variables with $\\sigma^2 > 0$. Fix $n \\ge 1$, $M \\ge 2$. Let Assumption $\\mathrm{RE}(s, 1)$ be satisfied with $1 \\le s \\le M$. Consider the Dantzig estimator $\\widehat{f}_D$ and the Lasso estimator $\\widehat{f}_L$ with $r = A\\sigma\\sqrt{\\frac{\\log M}{n}}$ where $A > 2\\sqrt{2}$. If $\\mathcal{M}(\\widehat{\\beta}_L) \\le s$, then with probability at least $1 - M^{1 - A^2/8}$ we have $|\\|\\widehat{f}_D - f\\|_n^2 - \\|\\widehat{f}_L - f\\|_n^2| \\le 16 A^2 \\frac{\\mathcal{M}(\\widehat{\\beta}_L)\\sigma^2}{n} \\frac{f_{\\max}^2}{\\kappa^2(s,1)} \\log M$.",
