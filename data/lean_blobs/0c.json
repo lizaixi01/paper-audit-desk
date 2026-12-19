@@ -48736,11 +48736,31 @@
   },
   "A7304.claim_11": {
    "original": "If $|N^-(k)|=1$ and we take $C_k=\\{k,jk\\}$, where $jk$ is the single incoming red arc of~$k$, then the ratio $\\rho_{C_k}$ of the algorithms's delay over the optimal delay in $C_k$ is bounded by $\\frac{\\nu+\\nu^2+2+\\frac{2}{\\mu}}{\\nu+\\nu^2+1+\\frac{1}{\\mu}}$.",
-   "plain": "若 k 的入红弧唯一为 jk，取 C_k={k,jk}，则 C_k 上的算法延迟和与最优延迟和之比 (σ_k+D(j,k))/(σ_k+D*(j,k)) ≤ (ν+ν²+2+2/μ)/(ν+ν²+1+1/μ)。"
+   "plain": "若 k 的入红弧唯一为 jk，取 C_k={k,jk}，则 C_k 上的算法延迟和与最优延迟和之比 (σ_k+D(j,k))/(σ_k+D*(j,k)) ≤ (ν+ν²+2+2/μ)/(ν+ν²+1+1/μ)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7304,
+     "verdict": "ok",
+     "note": "The paper states: “If |N^-(k)|=1 and we take C_k={k,jk}, where jk is the single incoming red arc of k,” then the displayed ratio is bounded by the given fraction. Lean's singleton condition, numerator σ_k+D(j,k), denominator σ_k+D*(j,k), and fraction all match, and the denominator is positive under a red-arc premise.",
+     "readback": "For every generic nonnegative instance, admissible μ,ν, and vertices j,k, if jk is a red arc and j is the only vertex with a red arc into k, then (σ_k+D(j,k))/(σ_k+min(σ_j,σ_k)) is at most (ν+ν²+2+2/μ)/(ν+ν²+1+1/μ).",
+     "at": "2026-12-19T17:34:51Z"
+    }
+   ]
   },
   "A7304.claim_13": {
    "original": "No deterministic algorithm can have competitive ratio strictly smaller than $\\sqrt{2}$ for the setting with obligatory tests and uniform test times.",
-   "plain": "对任意确定性在线算法 A（下一步只依赖已执行的操作和已揭示的加工时间）、任意 ε>0，都存在某个工件数 n>0 与非负加工时间向量 p，使 A 在该实例上的完工时间和与最优值之比 ≥ √2−ε。也就是竞争比（实例上的上确界）不可能严格小于 √2。"
+   "plain": "对任意确定性在线算法 A（下一步只依赖已执行的操作和已揭示的加工时间）、任意 ε>0，都存在某个工件数 n>0 与非负加工时间向量 p，使 A 在该实例上的完工时间和与最优值之比 ≥ √2−ε。也就是竞争比（实例上的上确界）不可能严格小于 √2。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7304,
+     "verdict": "ok",
+     "note": "The paper states: “No deterministic algorithm can have competitive ratio strictly smaller than √2 for the setting with obligatory tests and uniform test times.” Lean models the unknown processing times through the causal-prefix condition, enforces valid obligatory-test schedules, uses test duration 1, and gives the equivalent ∀ε>0 lower-bound formulation.",
+     "readback": "For every family of deterministic, causal, valid schedules for each finite job count and every ε>0, there are n>0 and nonnegative processing times for which the schedule's sum of completion times divided by the optimal SPT sum of completion times is at least √2−ε; test operations always have duration 1.",
+     "at": "2026-12-19T17:34:51Z"
+    }
+   ]
   },
   "A7309.claim_1": {
    "original": "For any nonnegative integers $a,b,c,d$, we have\n\\begin{align}\n i((a,b,c,d),t)+i((b,a,d,c),t)=i(U_{b+d,a+b+c+d},t)+i(U_{b,a+b},t)i(U_{d,c+d},t).\n\\end{align}",
