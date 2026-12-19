@@ -45800,7 +45800,17 @@
   },
   "A7268.claim_1": {
    "original": "Let $G_{0}$ be a connected graph with vertices $u_{1},u_{2},u_{3},u_{4}$ $($$d_{G_{0}}(u_{1})=1$, $d_{G_{0}}(u_{2})$ $=2$, $d_{G_{0}}(u_{3})=3$ or $4$, $d_{G_{0}}(u_{4})=1$, $\\{u_{1}u_{2},u_{3}u_{4}\\}\\subseteq E(G_{0})$$)$. Suppose that $P=v_{1}v_{2}\\cdots v_{l}$ is a path. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P$ by attaching vertices $u_{1}v_{1}$. Let $G_{2}=G_{1}-u_{1}v_{1}+u_{4}v_{1}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
-   "plain": "G0 连通；u1、u2、u3、u4 的度数分别为 1、2、3 或 4、1；u1u2 与 u3u4 是 G0 的边；P 是路径（树且每点度 ≤ 2），v1 是端点（度 ≤ 1）。G1 为 G0 与 P 的不交并再加边 u1v1，G2 为同一不交并再加边 u4v1（即 G1 - u1v1 + u4v1）。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。原文说 u1..u4 是 G0 的四个顶点，故 Lean 中显式排除唯一可能的重合 u1 = u4（若 u1 = u4 则 G1 = G2，严格不等式不成立）。"
+   "plain": "G0 连通；u1、u2、u3、u4 的度数分别为 1、2、3 或 4、1；u1u2 与 u3u4 是 G0 的边；P 是路径（树且每点度 ≤ 2），v1 是端点（度 ≤ 1）。G1 为 G0 与 P 的不交并再加边 u1v1，G2 为同一不交并再加边 u4v1（即 G1 - u1v1 + u4v1）。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。原文说 u1..u4 是 G0 的四个顶点，故 Lean 中显式排除唯一可能的重合 u1 = u4（若 u1 = u4 则 G1 = G2，严格不等式不成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7268,
+     "verdict": "ok",
+     "note": "The paper states: ‘Then SO(G1)> SO(G2) and SO_red(G1)> SO_red(G2).’ Its path P with distinguished first vertex is faithfully represented by a finite tree of maximum degree at most 2 whose distinguished vertex has degree at most 1. The extra inequality u1 != u4 is already forced by the stated degree requirements and edge hypotheses.",
+     "readback": "For every finite connected simple graph G0 with vertices u1, u2, u3, u4 and every finite simple tree P of maximum degree at most 2 with a vertex v1 of degree at most 1, if deg(u1)=1, deg(u2)=2, deg(u3) is 3 or 4, deg(u4)=1, u1u2 and u3u4 are edges, and u1 is different from u4, then the graph obtained by joining u1 to v1 has strictly larger Sombor and reduced Sombor indices than the graph obtained instead by joining u4 to v1.",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7268.claim_4": {
    "original": "Let $G_{0}$ be a connected graph with vertices $x$ and $y$ $($ $d_{G_{0}}(x)=2$ or $3$, $d_{G_{0}}(y)=2$ or $3$$)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P_{1}$ and $P_{2}$ by attaching vertices $u_{1}x$ and $v_{1}y$. Let $G_{2}=G_{1}-u_{1}x+u_{1}v_{l}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
@@ -45822,7 +45832,17 @@
   },
   "A7277.claim_2": {
    "original": "Let $m_1, \\dots, m_M$ be distinct positive integers, and let $b_1, \\dots, b_M$ be real numbers such that $b_1^2+ \\dots + b_M^2 \\leq 1$. Then there exists an absolute constant $\\kappa$ such that $\\sum_{k,\\ell=1}^M b_k b_\\ell \\frac{\\gcd(m_k,m_\\ell)}{\\sqrt{m_k m_\\ell}} \\leq \\exp \\left(\\frac{\\kappa \\sqrt{(\\log M) \\log \\log \\log M}}{\\sqrt{\\log \\log M}}\\right)$ (we assume that $M$ is so large that all the logarithmic terms are well-defined and positive).",
-   "plain": "m 是 Fin M → ℕ，取正值且单射（互异正整数 m_1..m_M）；b : Fin M → ℝ，平方和 ≤ 1。κ 是绝对常数（与 M、m、b 无关），「M 足够大」写成 ∃ M₀, ∀ M ≥ M₀。右端严格照印刷版：exp(κ · sqrt((log M)·(log log log M)) / sqrt(log log M))，分子整体在 sqrt 内。"
+   "plain": "m 是 Fin M → ℕ，取正值且单射（互异正整数 m_1..m_M）；b : Fin M → ℝ，平方和 ≤ 1。κ 是绝对常数（与 M、m、b 无关），「M 足够大」写成 ∃ M₀, ∀ M ≥ M₀。右端严格照印刷版：exp(κ · sqrt((log M)·(log log log M)) / sqrt(log log M))，分子整体在 sqrt 内。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7277,
+     "verdict": "ok",
+     "note": "The paper says: “Let m₁,...,m_M be distinct positive integers” with sum of b_i² at most 1, and assumes M is large enough that the logarithmic terms are defined and positive. The Lean statement matches the GCD kernel, the coefficient square-sum bound, and the displayed exponential estimate.",
+     "readback": "There are constants κ>0 and M₀ such that for every M≥M₀, every injective list of M positive integers, and every real vector b with sum of squares at most 1, the double GCD sum with coefficients b_i b_j is at most exp(κ times sqrt(log M · log log log M) divided by sqrt(log log M)).",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7281.claim_3": {
    "original": "Let P_1 and P_2 be bipartite, cospectral with respect to the adjacency matrix, (k,l)-biregular graphs on the vertex set B ∪ C such that all vertices in B have degree k and all vertices in C have degree l and edges go between B and C. Further, the dimension of the eigenspace associated with λ = 0 for the adjacency matrix intersected with the subspace of vectors which are nonzero only on B is the same for both P_1 and P_2. Let G_1 be a graph on the vertices A ∪ A' ∪ B ∪ C where G_1[A ∪ A'] is an arbitrary graph; G_1[B] and G_1[C] have no edges; there are no edges going between A and B, between A and C, or between A' and C; G_1[A' ∪ B] is a complete bipartite graph; and G_1[B ∪ C] = P_1. The graph G_2 is defined similarly except that G_2[B ∪ C] = P_2. Then G_1 and G_2 are cospectral with respect to the matrix A + tD for t arbitrary. Similarly, the graphs H_1 and H_2 are also cospectral with respect to A + tD for t arbitrary, where H_1 only differs from G_1 in that H_1[B] is the complete graph and similarly H_2 only differs from G_2 in that H_2[B] is the complete graph.",

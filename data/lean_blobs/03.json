@@ -45402,7 +45402,17 @@
   },
   "A7268.claim_2": {
    "original": "Let $G_{0}$, $G$ be two connected graphs with vertices $x\\in V(G_{0})$, $y\\in V(G)$ $($ $d_{G_{0}}(x)=1$ or $2$ and $d_{G}(y)=2$ or $3$ $)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths . Denote by $G_{1}$ the graph gotten from $G_{0}$, $G$, $P_{1}$ and $P_{2}$ by attaching vertices $v_{1}x$, $u_{1}x$ and $u_{k}y$. Let $G_{2}=G_{1}-\\{u_{1}x,u_{k}y\\}+\\{xy,u_{1}v_{l}\\}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
-   "plain": "G0、G 连通；x ∈ V(G0)，度数 1 或 2；y ∈ V(G)，度数 2 或 3（照印刷版；原文证明中写作 d_{G0}(y)，疑似笔误）。P1、P2 分别是 k+1、l+1 个顶点的标准路径图，u1、uk 为 P1 首末顶点，v1、vl 为 P2 首末顶点。G1 由四者不交并再加边 u1x、v1x、uky 得到；G2 = G1 - {u1x, uky} + {xy, u1vl}。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。任意 l 点路径都与标准路径图同构，Sombor 指数同构不变，故不损失一般性。"
+   "plain": "G0、G 连通；x ∈ V(G0)，度数 1 或 2；y ∈ V(G)，度数 2 或 3（照印刷版；原文证明中写作 d_{G0}(y)，疑似笔误）。P1、P2 分别是 k+1、l+1 个顶点的标准路径图，u1、uk 为 P1 首末顶点，v1、vl 为 P2 首末顶点。G1 由四者不交并再加边 u1x、v1x、uky 得到；G2 = G1 - {u1x, uky} + {xy, u1vl}。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。任意 l 点路径都与标准路径图同构，Sombor 指数同构不变，故不损失一般性。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7268,
+     "verdict": "ok",
+     "note": "The paper states: ‘Let G2=G1-{u1x,uky}+{xy,u1vl}. Then SO(G1)>SO(G2) and SO_red(G1)>SO_red(G2).’ The Lean graph constructions retain v1x and perform exactly those two deletions and two additions. Using paths with k+1 vertices simply indexes all nonempty finite path lengths by k>=0.",
+     "readback": "For every finite connected simple graph G0 with vertex x, finite connected simple graph G with vertex y, and every pair of finite paths P1 and P2, if deg_G0(x) is 1 or 2 and deg_G(y) is 2 or 3, then the graph formed by joining the first vertices of both paths to x and the last vertex of P1 to y has strictly larger Sombor and reduced Sombor indices than the graph formed by keeping the first edge from P2 to x and replacing the edge from the first vertex of P1 to x and the edge from the last vertex of P1 to y by x-y and an edge from the first vertex of P1 to the last vertex of P2.",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7273.claim_18": {
    "original": "\\begin{proposition} \\label{prop:resample}\nGiven events $\\Omega \\subset \\Omega^+\\subset\\bar\\Omega \\subset \\GNd$ and $\\Omega'\\subset \\bar\\Omega$,\nassume\n\\begin{enumerate}\n% (\\rn 1)\n\\item\n$\\P(\\GNd \\setminus \\bar\\Omega)\\leq q_0$,\n%(\\rn 2)\n\\item\n$\\P_{\\cG}(T_{\\bf S}(\\cal G) \\in \\bar\\Omega\\setminus \\Omega^+) \\leq q_1$ for all $\\cal G \\in \\Omega$,\nand\n%(\\rn 3)\n\\item\n$\\P_{\\cG}(T_{\\bf S}(\\cal G) \\in \\bar\\Omega\\setminus \\Omega') \\leq q_2$ for all $\\cal G \\in \\Omega^+$.\n\\end{enumerate}\nThen\n$\n  \\P(\\Omega \\setminus (\\Omega \\cap \\Omega')) \\leq q_0+q_1+q_2\n$.\n\\end{proposition}",
@@ -45410,11 +45420,31 @@
   },
   "A7277.claim_1": {
    "original": "Let $\\{a(x)\\}_{x \\geq 1}$ be a sequence of distinct integers, and suppose that there exists a fixed constant $\\varepsilon >0$ such that $E(A_N) \\ll N^{3-\\varepsilon}$ as $N \\to \\infty$. Then for almost all $\\alpha$ one has $R_2 \\big([-s,s],\\alpha,N\\big) \\to 2 s$ as $N \\to \\infty$ for all $s \\geq 0$. Moreover if $a(x) \\ll x^d$, then the Hausdorff dimension of the set of $\\alpha$ for which this fails is at most $\\frac{d+3-\\varepsilon}{d+3}$.",
-   "plain": "A_N 是序列前 N 项（a(1..N)），E 按印刷版定义统计有序四元组 a+b=c+d；almost all α 指 [0,1] 上坏集 Lebesgue 测度为 0（R_2 对 α 周期为 1）。ε 是固定的能量指数：对每个满足 E(A_N) ≤ C·N^(3−ε) 的 ε>0，后两段结论都用同一个 ε（印刷版是「存在 ε 使能量小，则…」，故写成 ∀ ε>0, 能量上界 → 结论）。Hausdorff 维数 dimH 取值在 ℝ≥0∞，与实数上界比较用 ENNReal.ofReal；不用 toReal（dimH = ∞ 时 toReal 会变成 0，反而恒真）。增长条件 a(x) ≪ x^d 写成 |a(n+1)| ≤ C·(n+1)^d（对所有 n）。"
+   "plain": "A_N 是序列前 N 项（a(1..N)），E 按印刷版定义统计有序四元组 a+b=c+d；almost all α 指 [0,1] 上坏集 Lebesgue 测度为 0（R_2 对 α 周期为 1）。ε 是固定的能量指数：对每个满足 E(A_N) ≤ C·N^(3−ε) 的 ε>0，后两段结论都用同一个 ε（印刷版是「存在 ε 使能量小，则…」，故写成 ∀ ε>0, 能量上界 → 结论）。Hausdorff 维数 dimH 取值在 ℝ≥0∞，与实数上界比较用 ENNReal.ofReal；不用 toReal（dimH = ∞ 时 toReal 会变成 0，反而恒真）。增长条件 a(x) ≪ x^d 写成 |a(n+1)| ≤ C·(n+1)^d（对所有 n）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7277,
+     "verdict": "ok",
+     "note": "The paper states: “Let {a(x)}_{x ≥ 1} be a sequence of distinct integers” with E(A_N) ≪ N^{3−ε}, convergence to 2s for all s≥0, and, if a(x) ≪ x^d, dimension at most (d+3−ε)/(d+3). The Lean proposition preserves the distinctness, asymptotic energy assumption, almost-everywhere convergence, growth hypothesis, and dimension bound.",
+     "readback": "For every integer sequence whose positive-index terms are pairwise distinct and every ε>0, if the additive energy of the first N terms is O(N^{3−ε}) eventually, then for Lebesgue-almost every α in [0,1] the pair-correlation statistic converges to 2s as N→∞ for every s≥0; moreover, for every d>0, if |a(n)|=O(n^d), then the Hausdorff dimension of the exceptional α is at most (d+3−ε)/(d+3).",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7277.claim_4": {
    "original": "Let $A \\subset \\mathbb{Z}$ be a finite set of integers. For any $c >0$ there exist $c_1, c_2 >0$ depending only on $c$ such that the following holds. If $E(A) \\geq c |A|^3$, then there is a subset $B \\subset A$ such that (i) $|B| \\geq c_1 |A|$, (ii) $|B-B | \\leq c_2 |A|$.",
-   "plain": "有限整数集用 Finset ℤ。c₁、c₂ 在 ∀ A 之前，只依赖 c（不依赖 A）。E(A) ≥ c|A|³ 写成 c·|A|³ ≤ E(A)。B−B 取所有有序差 b₁−b₂ 构成的集合，|B−B| 是其基数。"
+   "plain": "有限整数集用 Finset ℤ。c₁、c₂ 在 ∀ A 之前，只依赖 c（不依赖 A）。E(A) ≥ c|A|³ 写成 c·|A|³ ≤ E(A)。B−B 取所有有序差 b₁−b₂ 构成的集合，|B−B| 是其基数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7277,
+     "verdict": "ok",
+     "note": "The paper states the Balog–Szemerédi–Gowers conclusion: if E(A) ≥ c|A|³, then |B| ≥ c₁|A| and |B−B| ≤ c₂|A|. The Lean difference set and additive-energy definitions agree with those printed inequalities, including their non-strict directions.",
+     "readback": "For every c>0 there are c₁,c₂>0 such that every finite set A of integers with additive energy at least c·|A|³ contains a subset B⊆A with |B|≥c₁|A| and |B−B|≤c₂|A|.",
+     "at": "2026-12-19T13:43:21Z"
+    }
+   ]
   },
   "A7280.claim_7": {
    "original": "\\begin{lemma}\\label{L:distinct values} For any field $F$ of characteristic zero, there exist $a_1,\\dots,a_{n-1} \\in F$ such that the values $P_{a,0}(a_1/n), P_{a,0}(a_2),\\dots,P_{a,0}(a_{n-1})$ are pairwise distinct.\\end{lemma}",

@@ -15220,6 +15220,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refuted assertion is the Cheng–Murray conjecture stated in Section 5 for the punctured evaluation set D=F_p^*, not Theorem 1.1 or a step in its proof. The Lean result shows it fails already for F=ZMod 11 with k=4 (and more generally via X^(p-2) when k<p-2), so it is not merely a misprint, but it is an unproved side conjecture and does not affect the paper's main theorem or its subset-sum estimates.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2008.05.003",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "p = 11, k = 4, D = F_11^* = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], n = 10\nu(x) = x^9 mod 11 on D; its unique interpolation polynomial is X^9.\nd(u) = 9; conjecture's degree condition d(u)=k is False.\nExact minimum Hamming distance to degree<4 polynomials = 6 (witness coefficients (0, 1, 0, 6)).\nn-k = 6; therefore u is a deep hole: True.\nThe conjectured equality 'deep hole <=> d(u)=k' fails because u is deep but d(u) != k.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Exact check of the Cheng-Murray conjecture instance at p=11, k=4.\n\nPaper definitions used:\n  D = F_p^*,\n  n = |D| = p-1,\n  u : D -> F_p,\n  u(x) = x^9 = x^(p-2),\n  d(u) = degree of the unique interpolating polynomial on D,\n  dist(u, RS(D,k)) = min Hamming distance to polynomials of degree < k,\n  u is a deep hole iff dist(u, RS(D,k)) = n-k.\n\"\"\"\n\nfrom itertools import product\n\np = 11\nk = 4\nD = list(range(1, p))       # F_11^* = {1,...,10}\nn = len(D)                  # p - 1 = 10\n\n# Word used in the formal refutation: values of X^(q-2) on F_q^*.\n# For q=p this is X^9 on F_11^*.\nu = [pow(x, p - 2, p) for x in D]\nassert u == [pow(x, 9, p) for x in D]\n\n# The polynomial X^9 has degree 9 < n=10 and agrees with u on every x in D.\n# Hence, by uniqueness of interpolation at n distinct points, it is exactly\n# the interpolation polynomial associated with u.\ninterp_degree = 9\nassert all(pow(x, interp_degree, p) == u[i] for i, x in enumerate(D))\nassert interp_degree < n\n\n# Compute exactly the distance to the Reed-Solomon code of polynomials\n# with degree < k, i.e. degree at most 3, by enumerating all 11^4 such\n# polynomials and evaluating them on D.\ndef eval_deg_lt_k(coeffs, x):\n    # coeffs are c_0,c_1,c_2,c_3, so this is c0 + c1*x + c2*x^2 + c3*x^3.\n    value = 0\n    for c in reversed(coeffs):\n        value = (value * x + c) % p\n    return value\n\nmin_distance = n + 1\nbest_coeffs = None\nfor coeffs in product(range(p), repeat=k):\n    mismatches = 0\n    for i, x in enumerate(D):\n        if eval_deg_lt_k(coeffs, x) != u[i]:\n            mismatches += 1\n            if mismatches >= min_distance:\n                break\n    else:\n        if mismatches < min_distance:\n            min_distance = mismatches\n            best_coeffs = coeffs\n        continue\n\n# The 'for ... else' above is not reached when the inner loop breaks.\n# Do a second clean pass to make sure the exact minimum is recorded.\nmin_distance = n + 1\nbest_coeffs = None\nfor coeffs in product(range(p), repeat=k):\n    mismatches = sum(\n        eval_deg_lt_k(coeffs, x) != u[i]\n        for i, x in enumerate(D)\n    )\n    if mismatches < min_distance:\n        min_distance = mismatches\n        best_coeffs = coeffs\n\nexpected_deep_distance = n - k\nis_deep_hole = (min_distance == expected_deep_distance)\nhas_degree_equal_k = (interp_degree == k)\n\nprint(f\"p = {p}, k = {k}, D = F_{p}^* = {D}, n = {n}\")\nprint(\"u(x) = x^9 mod 11 on D; its unique interpolation polynomial is X^9.\")\nprint(f\"d(u) = {interp_degree}; conjecture's degree condition d(u)=k is \"\n      f\"{has_degree_equal_k}.\")\nprint(f\"Exact minimum Hamming distance to degree<{k} polynomials = \"\n      f\"{min_distance} (witness coefficients {best_coeffs}).\")\nprint(f\"n-k = {expected_deep_distance}; therefore u is a deep hole: \"\n      f\"{is_deep_hole}.\")\nprint(\"The conjectured equality 'deep hole <=> d(u)=k' fails because u is \"\n      \"deep but d(u) != k.\")\n\n# The printed statement fails exactly when a deep hole exists whose\n# interpolation degree is not k.\nstatement_fails = is_deep_hole and not has_degree_equal_k\n\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节给出的 Cheng–Murray 猜想，在 p=11、k=4、D=F_11^* 时，该深孔字 u=(x^9)_{x∈F_11^*} 的插值多项式次数 d(u) 应为 4，实际是 9。",
+    "at": "2026-12-19T13:43:21Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:43:21Z"
    }
   },
   "A3269.claim_106": {
@@ -18460,6 +18494,39 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Corollary 4.6 prints the path angles as 2jπ/(n+1) and 2jπ/n, whereas Lemma 4.2 (c1) and the proof's use of it require πj/(n+1) and πj/n; this produces the Lean counterexample m=3, n=2, i=m, j=1, where a term claimed positive is zero. The printed Laplacian-energy expression also has the corresponding spurious constant/sign slip, while the standard corrected formulas give the claimed Cartesian-product spectra and positivity. Thus this is a printed-formula error in an example corollary, and the main Theorem 3.1 is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2010.10.026",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-19T13:43:21Z",
+    "passed": false
    }
   },
   "A3374.claim_28": {
