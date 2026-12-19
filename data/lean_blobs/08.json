@@ -3141,6 +3141,24 @@
      "at": "2026-12-11T09:11:37Z"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7882,
+    "at": "2026-12-19T13:01:37Z",
+    "module": "Sub.S7882",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "ai_hunt": {
     "tries": 1,
     "holds": true,
@@ -3160,6 +3178,24 @@
      "at": "2026-12-11T09:11:37Z"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7882,
+    "at": "2026-12-19T13:01:37Z",
+    "module": "Sub.S7882",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "ai_hunt": {
     "tries": 1,
     "holds": true,
@@ -40575,7 +40611,17 @@
   },
   "A4849.claim_3": {
    "original": "Let 1 ≥ α > β ≥ 0. If G is a graph of order n with A_α(G)=A_α and A_β(G)=A_β, then λ_k(A_α)-λ_k(A_β)≥0 for any k∈[n]. If G is connected, then inequality is strict, unless k=1 and G is regular.",
-   "plain": "特征值按降序排列并计重数，Fin n 的下标 0 对应论文 k=1；写出 0≤β≤α≤1 时单调性，以及连通图除最大特征值且图正则外严格递增。"
+   "plain": "特征值按降序排列并计重数，Fin n 的下标 0 对应论文 k=1；写出 0≤β≤α≤1 时单调性，以及连通图除最大特征值且图正则外严格递增。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4849,
+     "verdict": "problem",
+     "note": "The paper says “Let 1 ≥ α > β ≥ 0” and “If G is connected, then inequality (in5) is strict, unless k = 1 and G is regular.” The Lean statement replaces the strict condition α > β by the non-strict β ≤ α, so it also quantifies over α = β. Consequently it is false even for connected K_2 at α = β = 0 and the second eigenvalue index, because equality holds while neither strictness nor the first-index regular exception applies. The correspondence k.val = 0 with the paper's k = 1 is otherwise correct.",
+     "readback": "For every finite simple graph G, all real α and β satisfying 0 ≤ β ≤ α ≤ 1, and every zero-based index k among the |V(G)| eigenvalues sorted in decreasing order, the k-th largest eigenvalue of A_α(G) is at least the k-th largest eigenvalue of A_β(G). If G is connected, then this inequality is strict unless k = 0, i.e. the paper's k = 1, and G is regular of some degree.",
+     "at": "2026-12-19T13:01:07Z"
+    }
+   ]
   },
   "A4849.claim_10": {
    "original": "Let G be a graph with Δ(G)=Δ. If α∈[0,1/2], then λ(A_α(G))≥α(Δ+1). If α∈[1/2,1), then λ(A_α(G))≥αΔ+1-α.",
