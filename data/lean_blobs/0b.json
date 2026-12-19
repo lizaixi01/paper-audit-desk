@@ -11755,7 +11755,25 @@
      "readback": "For every n, m and every (n+1)×m simple incidence matrix N, and every monotone list x of the roots of the characteristic polynomial of L = D − A with x 0 = 0, one has for every vertex i that the number of spanning trees (n-edge column subsets whose spanning submatrix is connected) equals det(L(i)), and that det(L(i)) equals the product of x 1 through x n divided by n+1.",
      "at": "2026-12-13T10:12:37Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8039,
+    "at": "2026-12-19T14:59:11Z",
+    "module": "Sub.S8039",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A3111.claim_11": {
    "original": "Let $H$ be a graph on $n$ vertices and $n-1$ edges with incidence matrix $N$ . If $H$ has a connected component which is a tree and an edge which is not on the tree, then $\\det(N(i;))=0$ for all vertices $i$ not on the tree.",
@@ -46264,7 +46282,17 @@
   },
   "A7272.claim_14": {
    "original": "\\begin{lemma}\\label{greendecay}\nFor any finite simple graph $\\cal G$ with degree bounded by $d$, \nand any $z$ with $|z|\\geq 2d-1$,\n\\begin{equation}\\label{betabound}\n |G_{ij}(z)| \\leq \\frac{1}{d}, \\qquad\n |G_{ij}(z)|\\leq \\frac{1}{(d-1)^{ \\dist_\\cal G(i,j)/2}}.\n\\end{equation}\n\\end{lemma}",
-   "plain": "第25页。对任意度至多d的有限简单图和任意|z|≥2d−1的复数，有限预解式可逆，逆的每个条目同时满足1/d与距离衰减两个上界。按原文整块圆盘外域写，不局限于抽取的谱参数。"
+   "plain": "第25页。对任意度至多d的有限简单图和任意|z|≥2d−1的复数，有限预解式可逆，逆的每个条目同时满足1/d与距离衰减两个上界。按原文整块圆盘外域写，不局限于抽取的谱参数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7272,
+     "verdict": "ok",
+     "note": "The paper states: “For any finite simple graph G with degree bounded by d, and any z with |z|≥2d-1, |G_ij(z)|≤1/d, and |G_ij(z)|≤1/(d-1)^{dist_G(i,j)/2}.” The Lean proposition matches both non-strict bounds and explicitly asserts invertibility of H-zI before taking the inverse. For a disconnected graph the off-component resolvent entry is zero, which is exactly the value used by the Lean decay convention; d≥3 avoids the degenerate normalization d-1=0.",
+     "readback": "For every integer d≥3, every finite simple graph on n vertices with all degrees at most d, and every complex z with |z|≥2d-1, the matrix H-zI, where H is the adjacency matrix divided by √(d-1), is invertible; writing G=(H-zI)⁻¹, every entry satisfies |G_ij|≤1/d and also |G_ij|≤(1/√(d-1))^dist(i,j), interpreted as zero when i and j are in different components.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7289.claim_9": {
    "original": "Let $G\\neq K_{2l+3}\\cup M_{n-2l-3}$ be a graph with $n$ vertices and $e(G)\\ge\\binom{2l+3}{2}+\\lfloor\\frac{n-2l-3}{2}\\rfloor$. If $G$ contains either $C_{2l+2}$ or $C_{2l+3}$, then $G$ contains $P_{2l+1}\\cup P_3$.",
@@ -46272,15 +46300,45 @@
   },
   "A7292.claim_9": {
    "original": "The vertex set of C can be partitioned into two nonempty subsets X and Y (say), such that the neighborhood of any vertex outside C intersects C in X, Y, or ∅.",
-   "plain": "带上第 4 节的上下文假设：G ∈ G（连通、恰两个非 ±1 特征值），G 非二部，C 是最大团（用 Finset 上的 SimpleGraph.IsMaximumClique）。结论：存在 X Y : Finset V，X、Y 非空，X ∪ Y = C，X 与 Y 不交，且对任意 v ∉ C，N(v) ∩ C 等于 X、Y 或 ∅（N(v) 用 neighborSet v，交集是集合交）。原题说 C 是“最大团”，并在此前选定了出边最少的一个；出边的选择只用于证明，未进入引理本身，故不写。分区即“两部分不交且并为 C”。"
+   "plain": "带上第 4 节的上下文假设：G ∈ G（连通、恰两个非 ±1 特征值），G 非二部，C 是最大团（用 Finset 上的 SimpleGraph.IsMaximumClique）。结论：存在 X Y : Finset V，X、Y 非空，X ∪ Y = C，X 与 Y 不交，且对任意 v ∉ C，N(v) ∩ C 等于 X、Y 或 ∅（N(v) 用 neighborSet v，交集是集合交）。原题说 C 是“最大团”，并在此前选定了出边最少的一个；出边的选择只用于证明，未进入引理本身，故不写。分区即“两部分不交且并为 C”。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7292,
+     "verdict": "problem",
+     "note": "Before the lemma the paper says: \"If there are more than one cliques of maximum size, we choose one for which the number of outgoing edges is minimal.\" It then states Lemma 4 about that selected C: \"The vertex set of C can be partitioned into two nonempty subsets X and Y ...\". The Lean statement universally quantifies over every maximum clique C and omits the minimal-outgoing-edges selection condition, so it is a stronger statement than the printed contextual lemma even though the lemma's short proof happens not to use that choice.",
+     "readback": "For every finite connected graph G with exactly two exceptional eigenvalues r > 1 and s < -1, if G is not bipartite and C is any clique of maximum cardinality in G, then C can be partitioned into two nonempty disjoint subsets X and Y such that every vertex outside C has its neighborhood in C equal to X, equal to Y, or empty.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7294.claim_5": {
    "original": "Suppose that $O_n$ are linear crossed octagonal graphs. Then\n$\\lim_{n\\rightarrow \\infty}\\frac{Kf^*(O_n)}{Gut(O_n)}=\\frac{1}{4}$.",
-   "plain": "Gut 是 Gutman 指数：所有无序顶点对上 d_u d_v d(u,v) 之和（最短路径距离乘两端点的度），直接按图 1 的图定义。结论按印刷版：n→∞ 时 Kf*(O_n)/Gut(O_n) 的极限为 1/4。"
+   "plain": "Gut 是 Gutman 指数：所有无序顶点对上 d_u d_v d(u,v) 之和（最短路径距离乘两端点的度），直接按图 1 的图定义。结论按印刷版：n→∞ 时 Kf*(O_n)/Gut(O_n) 的极限为 1/4。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7294,
+     "verdict": "ok",
+     "note": "The paper states, 'Suppose that O_n are linear crossed octagonal graphs. Then lim_{n→∞} Kf*(O_n)/Gut(O_n)=1/4.' The Lean Gutman index agrees with the paper's formula ∑_{i<j} d_i d_j d_ij, and the limit has the printed value 1/4.",
+     "readback": "As n tends to infinity through the natural numbers, the ratio of the multiplicative degree-Kirchhoff index to the Gutman index—defined as the sum over unordered pairs of degree-products times shortest-path distance—tends to 1/4.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7294.claim_8": {
    "original": "Assume that $O_n$ are the linear crossed octagonal graphs. Then\n$Kf^*(O_n)=2\\cdot(13n+1)\\cdot(\\sum_{i=2}^{3n+1}\\frac{1}{\\lambda_i}+\\sum_{j=1}^{3n+1}\\frac{1}{\\delta_j})$.",
-   "plain": "ℒ_A=ℒ_{V1V1}+ℒ_{V1V2}，ℒ_S=ℒ_{V1V1}-ℒ_{V1V2}（原文 (2.4)），ℒ 为归一化拉普拉斯矩阵。λ_i 为 ℒ_A 的全部特征值（含重数，λ_1=0），δ_j 为 ℒ_S 的全部特征值。结论按印刷版：Kf*(O_n)=2(13n+1)(Σ_{i=2}^{3n+1}1/λ_i+Σ_{j=1}^{3n+1}1/δ_j)。"
+   "plain": "ℒ_A=ℒ_{V1V1}+ℒ_{V1V2}，ℒ_S=ℒ_{V1V1}-ℒ_{V1V2}（原文 (2.4)），ℒ 为归一化拉普拉斯矩阵。λ_i 为 ℒ_A 的全部特征值（含重数，λ_1=0），δ_j 为 ℒ_S 的全部特征值。结论按印刷版：Kf*(O_n)=2(13n+1)(Σ_{i=2}^{3n+1}1/λ_i+Σ_{j=1}^{3n+1}1/δ_j)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7294,
+     "verdict": "ok",
+     "note": "The printed lemma states: “Assume that O_n are the linear crossed octagonal graphs. Then Kf*(O_n)=2·(13n+1)·(∑_{i=2}^{3n+1}1/λ_i+∑_{j=1}^{3n+1}1/δ_j).” The Lean definitions match the paper's definition of Kf* and the two normalized-Laplacian blocks, with the zero λ root excluded and the positive δ roots all included; for n ≥ 1 the reduced Laplacian is invertible and no junk reciprocal occurs.",
+     "readback": "For every natural number n ≥ 1, the multiplicative degree-Kirchhoff index of O_n, defined as the sum over unordered vertex pairs of the product of their degrees times their effective resistance, equals 2(13n+1) multiplied by the sum of the reciprocals of the nonzero characteristic roots of the normalized-Laplacian block L_A plus the sum of the reciprocals of all characteristic roots of the normalized-Laplacian block L_S.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3588s86.claim_1": {
    "original": "p. 24, TeX lines 1993–2002, the printed assertion that DU is the entire upper triangular group, together with its subgroups, conjugation, length and induced metrics."

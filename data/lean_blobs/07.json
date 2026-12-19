@@ -43765,7 +43765,17 @@
   },
   "A7293.claim_8": {
    "original": "Let r be a positive integer. Suppose that f(z) and g(z) are two polynomial with nonnegative coefficients satisfying \\left(1+z+\\dots+z^{r}\\right) f(z) = g(z). If the sequence \\left(f^{\\langle r, r-1 \\rangle}(z), \\ldots, f^{\\langle  r,1 \\rangle}(z), f^{\\langle r,0 \\rangle}(z)\\right) is interlacing, then so is \\big( g^{\\langle r, r-1 \\rangle}(z), \\ldots, g^{\\langle  r,1 \\rangle}(z), g^{\\langle r,0 \\rangle}(z) \\big).",
-   "plain": "f^{\\langle r,i\\rangle} 是唯一分解 f(z)=Σ_{i=0}^{r-1} z^i f^{\\langle r,i\\rangle}(z^r) 的分量；Lean 里按系数抽取写成 f^{\\langle r,i\\rangle}=Σ_{m≡i (mod r)} a_m z^{m/r}。序列 (f^{\\langle r,r-1\\rangle},\\ldots,f^{\\langle r,0\\rangle}) 用 Fin r 下标 i ↦ f^{\\langle r,r-1-i\\rangle} 表示。1+z+⋯+z^r 写成 Σ_{j<r+1}X^j。f、g 取 ℝ[X]，非负系数是假设。"
+   "plain": "f^{\\langle r,i\\rangle} 是唯一分解 f(z)=Σ_{i=0}^{r-1} z^i f^{\\langle r,i\\rangle}(z^r) 的分量；Lean 里按系数抽取写成 f^{\\langle r,i\\rangle}=Σ_{m≡i (mod r)} a_m z^{m/r}。序列 (f^{\\langle r,r-1\\rangle},\\ldots,f^{\\langle r,0\\rangle}) 用 Fin r 下标 i ↦ f^{\\langle r,r-1-i\\rangle} 表示。1+z+⋯+z^r 写成 Σ_{j<r+1}X^j。f、g 取 ℝ[X]，非负系数是假设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7293,
+     "verdict": "ok",
+     "note": "The paper states: “Let r be a positive integer. Suppose that f(z) and g(z) are two polynomial with nonnegative coefficients satisfying (1+z+\\dots+z^{r}) f(z) = g(z). If the sequence (f^{\\langle r,r-1\\rangle}(z),...,f^{\\langle r,0\\rangle}(z)) is interlacing, then so is (g^{\\langle r,r-1\\rangle}(z),...,g^{\\langle r,0\\rangle}(z)).” Lean preserves the factor through degree r, nonnegative coefficients, the residue-class decomposition modulo r, and the printed ordering and pairwise interlacing convention; no misprint is corrected or boundary changed.",
+     "readback": "For every positive integer r and all real polynomials f and g whose coefficients are all nonnegative, if (1 + z + ... + z^r) f(z) = g(z) and the r residue-class components of f, ordered f^{<r,r-1>},...,f^{<r,0>}, are pairwise interlacing in that order, then the corresponding residue-class components of g are pairwise interlacing in the same order.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7292.claim_2": {
    "original": "Let G be a graph with n vertices and adjacency matrix A. (i) If A has all its eigenvalues equal to ±1, then G = n/2 K_2. (ii) If A has all but one eigenvalue equal to ±1, then G is the disjoint union of complete graphs with all but one connected components equal to K_2. (iii) If A has just two eigenvalues, r and s (r ≥ s) different from ±1, then r > 1 and s < -1, or G is a disjoint union of complete graphs with two connected components different from K_2.",
@@ -43773,19 +43783,59 @@
   },
   "A7292.claim_7": {
    "original": "Suppose G and G' are nonisomorphic cospectral graphs with at most two eigenvalues different from ±1. Then G=H+αK_2 and G'=H'+α'K_2, where H and H' are one of the following pairs of graphs in G: Both H and H' are of type (iii) with parameters (ℓ,m) and (ℓ',m'), where ℓm=ℓ'm'; One is of type (iii) with ℓ,m≥2, and the other of type (ii) with a=2 and k=ℓm; One is of type (iv) and the other one of type (i) with m=4, or 5, respectively; One is of type (ii) with (a,k)=(1,16) or (2,7), and the other of type (vi) with (a,m)=(3,5), or (4,4), respectively.",
-   "plain": "G、G' 分别在有限类型 V、W 上，非同理（¬Nonempty (G ≃g G')）、同谱（Cospectral），且两者的例外特征值个数（带重数）至多 2。结论：存在 α, α' : ℕ 和 H : SimpleGraph S、H' : SimpleGraph S'，其中 S ⊆ V、S' ⊆ W 是有限子集（用 Finset 以便自动有 Fintype/DecidableEq），使 G ≃ H ⊕ K2 的 α 份不交并、G' ≃ H' ⊕ K2 的 α' 份不交并（⊕g 是 SimpleGraph.sum，即不交并），H, H' ∈ G，且 (H,H') 满足四类配对之一（前两条和“one is ... the other”对称出现，两个顺序都写成析取）：(1) 都存在 ℓ≥m≥2、ℓ'≥m'≥2 使 H、H' 分别为类型 (iii) 且 ℓm = ℓ'm'；(2) 一个是类型 (iii)（ℓ,m≥2），另一个是类型 (ii) 且 a=2、k=ℓm（两种顺序）；(3) 一个是类型 (iv)、另一个是类型 (i) 且 m=4 或 5，按 respectively 配对：类型 (iv) 的第一个图（谱 {±3,1^4,-1^4}）配 m=4，第二个（谱 {±4,1^5,-1^5}）配 m=5，两种顺序都写；(4) 一个是类型 (ii) 且 (a,k)=(1,16) 或 (2,7)，另一个是类型 (vi) 且 (a,m)=(3,5) 或 (4,4)，同样按 respectively 配对并写两种顺序。"
+   "plain": "G、G' 分别在有限类型 V、W 上，非同理（¬Nonempty (G ≃g G')）、同谱（Cospectral），且两者的例外特征值个数（带重数）至多 2。结论：存在 α, α' : ℕ 和 H : SimpleGraph S、H' : SimpleGraph S'，其中 S ⊆ V、S' ⊆ W 是有限子集（用 Finset 以便自动有 Fintype/DecidableEq），使 G ≃ H ⊕ K2 的 α 份不交并、G' ≃ H' ⊕ K2 的 α' 份不交并（⊕g 是 SimpleGraph.sum，即不交并），H, H' ∈ G，且 (H,H') 满足四类配对之一（前两条和“one is ... the other”对称出现，两个顺序都写成析取）：(1) 都存在 ℓ≥m≥2、ℓ'≥m'≥2 使 H、H' 分别为类型 (iii) 且 ℓm = ℓ'm'；(2) 一个是类型 (iii)（ℓ,m≥2），另一个是类型 (ii) 且 a=2、k=ℓm（两种顺序）；(3) 一个是类型 (iv)、另一个是类型 (i) 且 m=4 或 5，按 respectively 配对：类型 (iv) 的第一个图（谱 {±3,1^4,-1^4}）配 m=4，第二个（谱 {±4,1^5,-1^5}）配 m=5，两种顺序都写；(4) 一个是类型 (ii) 且 (a,k)=(1,16) 或 (2,7)，另一个是类型 (vi) 且 (a,m)=(3,5) 或 (4,4)，同样按 respectively 配对并写两种顺序。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7292,
+     "verdict": "ok",
+     "note": "The paper states: \"Suppose G and G' are nonisomorphic cospectral graphs with at most two eigenvalues different from ±1. Then G=H+αK_2 and G'=H'+α'K_2\" with H,H' from the listed pairs in G. The Lean statement preserves the cospectral and nonisomorphic hypotheses, the multiplicity-insensitive exception count, the disjoint union with K₂ copies, the requirement that H,H' lie in G, and all four pairings, including the parameter bounds for types (ii) and (iii).",
+     "readback": "For any two finite graphs G and G′ that are not isomorphic, have the same adjacency spectrum, and each have at most two eigenvalues counted with multiplicity outside {1, -1}, there exist natural numbers α and α′ and connected graphs H and H′ in the class G having exactly two exceptional eigenvalues r > 1 and s < -1 such that G is isomorphic to H disjoint-union α copies of K₂ and G′ is isomorphic to H′ disjoint-union α′ copies of K₂. Moreover, H and H′ must form one of the listed pairs: two type (iii) graphs whose parameters have equal products; a type (iii) graph and a type (ii) graph with a = 2 and k equal to the product; type (iv) paired with type (i) with m = 4 or 5 according to the type (iv) graph; or a type (ii) graph with parameters (1,16) or (2,7) paired with the corresponding type (vi) graph, in either order.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7294.claim_4": {
    "original": "For linear crossed\n  octagonal graphs $O_n,$\n$\\tau(O_n)=2^{8n+2}\\cdot3^{n-1}$.",
-   "plain": "τ(O_n) 是生成树个数：边集的所有子集中，恰含 6n+1 条边且连通全部 6n+2 个顶点的子集个数。结论按印刷版：n≥1 时 τ(O_n)=2^{8n+2}·3^{n-1}（自然数等式）。"
+   "plain": "τ(O_n) 是生成树个数：边集的所有子集中，恰含 6n+1 条边且连通全部 6n+2 个顶点的子集个数。结论按印刷版：n≥1 时 τ(O_n)=2^{8n+2}·3^{n-1}（自然数等式）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7294,
+     "verdict": "ok",
+     "note": "The paper states, 'For linear crossed octagonal graphs O_n, τ(O_n)=2^{8n+2}·3^{n-1}.' The Lean spanning-tree predicate correctly combines the edge count |V|-1 with connectedness, and the hypothesis n ≥ 1 prevents natural-number subtraction in n-1 from truncating at zero.",
+     "readback": "For every natural number n ≥ 1, the number of spanning trees of the Lean graph O_n—defined as the number of edge subsets of size 6n+1 connecting all of its 6n+2 vertices—equals 2^(8n+2) times 3^(n-1).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_7": {
    "original": "y_3(n,k;-\\lambda^2;a,b)=(-1)^{k}k!\\left(\\frac{a-b}{2}\\right)^{n}\\sum_{j=0}^{n}\\binom{n}{j}y_1(n,j;\\lambda)S_k^{n-j}\\left(\\frac{b}{a-b}\\right).",
-   "plain": "照印刷版逐字转写：求和项里印的是 y_1(n,j;λ)（第一个指标固定为 n），数组多项式印的是 S_k^{n-j}(b/(a-b))（无 λ 参数，即 λ=1；且是 b/(a-b) 而不是 2b/(a-b)）。数组多项式 S_k^{n}(x;λ) 按原文 F_A(t,x,k;λ)=1/k! e^{tx}(λe^t-1)^k 定义。因含 b/(a-b)，Lean 里显式加 a≠b（原文默认的分母非零条件）。"
+   "plain": "照印刷版逐字转写：求和项里印的是 y_1(n,j;λ)（第一个指标固定为 n），数组多项式印的是 S_k^{n-j}(b/(a-b))（无 λ 参数，即 λ=1；且是 b/(a-b) 而不是 2b/(a-b)）。数组多项式 S_k^{n}(x;λ) 按原文 F_A(t,x,k;λ)=1/k! e^{tx}(λe^t-1)^k 定义。因含 b/(a-b)，Lean 里显式加 a≠b（原文默认的分母非零条件）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The printed sentence is y_3(n,k;-λ^2;a,b)=(-1)^k k!((a-b)/2)^n∑_{j=0}^n binom(n,j)y_1(n,j;λ)S_k^{n-j}(b/(a-b)). The Lean version preserves the unusual y_1(n,j;λ) index rather than correcting it, and only makes the implicit a≠b domain of b/(a-b) explicit.",
+     "readback": "For every nonnegative n and k, complex λ, and real a and b with a≠b, y_3(n,k;-λ^2;a,b) equals (-1)^k k! ((a-b)/2)^n times the sum from j=0 to n of binomial(n,j) y_1(n,j;λ) S_k^{n-j}(b/(a-b);1), where S_k^r(x;1) is the array polynomial with parameter λ=1.",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A7296.claim_12": {
    "original": "Let n be nonnegative integers. Then E_n^{*(-k)}(x;\\lambda)=\\frac{k!2^{n-k}}{\\lambda^{k}}y_3\\left(n,k;\\lambda^{2};\\frac{x+k}{2k},\\frac{x-k}{2k}\\right).",
-   "plain": "E_n^{*(-k)}(x;λ) 取原文 (Cac3) 的 ((λe^t+λ^{-1}e^{-t})/2)^k 再乘 e^{tx}（定理 12 用到 x；x=0 时即推论 2）。原文的 2^{n-k} 指数可为负，用整数幂 2^{z}（z=n-k）而不是自然数截断。因分母含 k、λ，Lean 里显式加 k≠0、λ≠0（原文默认）。"
+   "plain": "E_n^{*(-k)}(x;λ) 取原文 (Cac3) 的 ((λe^t+λ^{-1}e^{-t})/2)^k 再乘 e^{tx}（定理 12 用到 x；x=0 时即推论 2）。原文的 2^{n-k} 指数可为负，用整数幂 2^{z}（z=n-k）而不是自然数截断。因分母含 k、λ，Lean 里显式加 k≠0、λ≠0（原文默认）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7296,
+     "verdict": "ok",
+     "note": "The paper states “E_n^{*(-k)}(x;λ)=k!2^{n-k}/λ^k y₃(n,k;λ²;(x+k)/(2k),(x−k)/(2k)).” The Lean hypotheses k≠0 and λ≠0 make the displayed divisions and λ^−1 in the generating function meaningful; they do not alter the intended positive-negative-order domain and prevent Lean's zero-inverse conventions from being used.",
+     "readback": "For all nonnegative n and k, all real x, and all nonzero complex λ, if k≠0 then the coefficient-defined E_n^{*(-k)}(x;λ) equals k!·2^(n−k)/λ^k times y₃ evaluated at n, k, λ², (x+k)/(2k), and (x−k)/(2k).",
+     "at": "2026-12-19T14:59:36Z"
+    }
+   ]
   },
   "A3713s50.claim_1": {
    "original": "p. 2, paragraph after (2), using the linear encoding, exact Hamming distance and recovery from other symbols in Definitions 2–4, with greater message dimension and unchanged redundancy."
