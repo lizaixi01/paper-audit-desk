@@ -46076,6 +46076,16 @@
   "A6738.claim_12": {
    "original": "Let $\\beta \\in \\mathbb{R}^M$ satisfy the Dantzig constraint $|\\frac{1}{n} D^{-1/2} X^T(y - X\\beta)|_\\infty \\le r$ and set $\\delta = \\widehat{\\beta}_D - \\beta$, $J_0 = J(\\beta)$. Then $|\\delta_{J_0^c}|_1 \\le |\\delta_{J_0}|_1$. Further, let the assumptions of Lemma B.1 be satisfied with $A > \\sqrt{2}$. Then with probability at least $1 - M^{1 - A^2/2}$ we have $|\\frac{1}{n} X^T(f - X\\widehat{\\beta}_D)|_\\infty \\le 2 r f_{\\max}$.",
    "plain": "若 $\\beta$ 满足 Dantzig 约束且 $\\widehat{\\beta}_D$ 为 Dantzig 选择子，则确定性地有锥不等式 $|\\delta_{J_0^c}|_1 \\le |\\delta_{J_0}|_1$（$\\delta = \\widehat{\\beta}_D - \\beta, J_0 = J(\\beta)$）；进一步在引理 B.1 相同的高斯模型及 $A > \\sqrt{2}$ 下，以至少 $1 - M^{1 - A^2/2}$ 的概率有 $|n^{-1} X^T(f - X\\widehat{\\beta}_D)|_\\infty \\le 2 r f_{\\max}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6738,
+     "verdict": "problem",
+     "note": "The paper's global setup fixes n ≥ 1, M ≥ 2, and says “We suppose that ‖f_j‖_n ≠ 0, j=1,…,M.” In the first conjunct Lean quantifies n, M and arbitrary matrices with no such restrictions, so the denominator n‖f_j‖_n in the Dantzig constraint can be zero; Lean's x/0=0 convention then changes the meaning of the constraint. The second conjunct does include the needed positivity and probability bounds.",
+     "readback": "The first part asserts, for arbitrary n, M, r, X, y, β and a Dantzig minimizer β_D, that if β satisfies the Dantzig constraint then |(β_D−β)_{J(β)ᶜ}|₁ ≤ |(β_D−β)_{J(β)}|₁. The second part asserts, under Gaussian errors, n ≥ 1, M ≥ 2, σ > 0, A > √2, positive column norms and Dantzig minimizers β_D for y=f+W with r=Aσ√(log M/n), that with probability at least 1−M^{1−A²/2}, ‖(1/n)Xᵀ(f−Xβ_D)‖_∞ ≤ 2rf_max.",
+     "at": "2026-12-19T07:21:03Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
