@@ -38993,6 +38993,44 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Example 4.2's claim that Table 9 defines a left-continuous t-norm is refuted in Lean (`refute_claim_24`): associativity fails at the elements corresponding to c, e, f. This is not an isolated transcription slip; Lean also refutes the formal counterpart of the paper's main Theorem 4.1 (`refute_claim_28`) with a four-element chain whose `fourTable` fails associativity, and the semi-linear construction underlying Example 4.2 has the same boundary defect. Therefore the main theorem itself is false, not merely the displayed table.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "按原印 Table 9，T(c,e)=c，T(c,f)=c，T(e,f)=g，而 T(c,g)=b，故 (c⋆e)⋆f=c≠b=c⋆(e⋆f)。这不是单格误植，原文分段公式在半开区间的乘积落到上一段端点后可再次下降。在四元链 0<1<2<3 上，前两个闭区间的常值下端子模及最高区间的 min 都满足有限链左连续条件，按原分段公式拼接得 (2⋆2)⋆1=0≠1=2⋆(2⋆1)。中心构造定理的充分条件需新增端点兼容条件，不能单改表格。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "# Published Table 9, with row labels 0,a,b,c,d,h,g,e,f,1.\ntable = [\n [0,0,0,0,0,0,0,0,0,0],\n [0,1,1,1,1,1,1,1,1,1],\n [0,1,2,2,2,2,2,2,2,2],\n [0,1,2,2,2,2,2,3,3,3],\n [0,1,2,2,2,2,2,4,4,4],\n [0,1,2,2,2,2,2,5,5,5],\n [0,1,2,2,2,2,2,6,6,6],\n [0,1,2,3,4,5,6,7,6,7],\n [0,1,2,3,4,5,6,6,8,8],\n [0,1,2,3,4,5,6,7,8,9]]\nc,e,f=3,7,8\nassert table[table[c][e]][f] == c\nassert table[c][table[e][f]] == 2\n# Independent four-element chain: two constant subnorms and meet above.\ncuts=[0,1,2,3]\nlocal=[lambda x,y:0,lambda x,y:1,min]\ndef T(x,y):\n    for lo,hi,op in zip(cuts,cuts[1:],local):\n        if lo < x <= hi and lo < y <= hi:\n            return op(x,y)\n    return min(x,y)\nfrom itertools import product\nfor lo,hi,op in zip(cuts,cuts[1:],local):\n    I=range(lo,hi+1)\n    for x,y,z in product(I,repeat=3):\n        assert lo<=op(x,y)<=min(x,y) and op(x,y)==op(y,x)\n        assert op(op(x,y),z)==op(x,op(y,z))\n        assert op(lo,y)==lo\n        if x<=y:assert op(x,z)<=op(y,z)\nassert all(local[-1](x,3)==x for x in [2,3])\n# Finite-chain monotone unary maps preserve nonempty suprema.\nassert T(T(2,2),1)==0 and T(2,T(2,1))==1\nprint('Table 9: (c*e)*f=c, c*(e*f)=b; four-chain: (2*2)*1=0, 2*(2*1)=1')\nprint('CONFIRMED')\n",
+     "output": "Table 9: (c*e)*f=c, c*(e*f)=b; four-chain: (2*2)*1=0, 2*(2*1)=1\nCONFIRMED\n"
+    },
+    "fact": "Table 9 中 (c⋆e)⋆f=c，c⋆(e⋆f)=b。四元链也违反同一分段构造的结合律。",
+    "at": "2026-12-19T16:14:35Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:14:35Z"
    }
   },
   "A4765.claim_34": {

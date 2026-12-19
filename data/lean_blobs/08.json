@@ -41085,17 +41085,30 @@
      "effort": "persistent"
     }
    },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "不调模型的自动等价没证出，等参与者交 equiv"
+    ]
+   },
    "judge": {
     "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "笔误",
       "reason": "The false clause in the paper's printed formula near the duality paragraph before Proposition 3.11 has `StrictHi e x ∧ StrictHi e y`, which is unreachable after the earlier high-high case and omits the high × strict-low case. Replacing the second `StrictHi` by `StrictLo` is a one-inequality typo; it makes the formula agree with the capCon construction and with the one-closure degeneration stated from Theorem `th35` (Section 3). The main theorem, Theorem 3.1 (`th32`), does not depend on this slip and remains unaffected.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "取五元链 0<1<2<3<4、中性元2，上区间 S=max，闭包和内部映射取恒等。Proposition 3.8 印刷第三个分支把反向的严格高、低输入误写为两个严格高输入，导致 U(1,3)=1 而 U(3,1)=0。对偶 Proposition 3.11 的两种混合输入分支均正确，序反后两值都为1。将第三分支中的第二个 ]e,1[ 改为 ]0,e[ 可恢复对偶关系及交换性。 复核新第二版 specialized / printedDual，正确地将两个混合区和误印的低×低分支按格反序逐项对应，同一反例及定性均保持。"
      }
     ],
     "scale": 3,
@@ -41107,19 +41120,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "e,end=2,4\ndef upper_printed(x,y):\n    if e<=x<end and e<=y<end:return max(x,y)\n    if (x<e and y==e) or (0<x<e<y<end):return x\n    if (x==e and y<e) or (e<x<end and e<y<end):return y\n    if x==end or y==end:return end\n    return 0\ndef lower_correct(x,y):\n    if 0<x<=e and 0<y<=e:return min(x,y)\n    if (e<x and y==e) or (e<x<end and 0<y<e):return x\n    if (x==e and e<y) or (0<x<e and e<y<end):return y\n    if x==0 or y==0:return 0\n    return end\ndef dual_lower(x,y):return end-lower_correct(end-x,end-y)\nassert upper_printed(1,3)==1\nassert upper_printed(3,1)==0\nassert dual_lower(1,3)==dual_lower(3,1)==1\nprint('five-point chain: printed upper U(3,1)=0; dual lower U(3,1)=1')\nprint('CONFIRMED')\n",
+     "output": "five-point chain: printed upper U(3,1)=0; dual lower U(3,1)=1\nCONFIRMED\n"
     },
-    "fact": "",
-    "at": "2026-12-18T17:35:56Z",
-    "passed": false
-   },
-   "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
+    "fact": "五元链上印版 U(3,1)=0，正确对偶公式给 U(3,1)=1。",
+    "at": "2026-12-19T16:14:35Z",
+    "passed": true,
+    "publish_at": "2026-12-19T16:14:35Z"
    }
   },
   "A5039.claim_10": {
