@@ -21234,7 +21234,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 524 strong: error code: 524"
     ]
    },
    "differ": {
@@ -44773,11 +44773,31 @@
   },
   "A7173.claim_9": {
    "original": "Theorem 4.5. Let G be a connected graph with n ≥ 2 vertices and m edges. Then R^*(T(G)) = 8R^*(G) + 8m^2 - 4mn.",
-   "plain": "按印版：对连通图 G（n ≥ 2，m 条边），三角化图的乘性度-基尔霍夫指标等于 8R^*(G)+8m²-4mn。"
+   "plain": "按印版：对连通图 G（n ≥ 2，m 条边），三角化图的乘性度-基尔霍夫指标等于 8R^*(G)+8m²-4mn。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7173,
+     "verdict": "ok",
+     "note": "The paper states: \"Let G be a connected graph with n≥2 vertices and m edges. Then R^*(T(G))=8R^*(G)+8m^2-4mn.\" The Lean claim matches this formula exactly and retains both the connectedness and n≥2 hypotheses.",
+     "readback": "For every finite graph G on a type X with decidable equality and adjacency, if G is connected and has at least two vertices, then the multiplicative degree-Kirchhoff index of its triangulation T(G) equals eight times the multiplicative degree-Kirchhoff index of G plus 8m^2 minus 4mn, where n and m are the vertex and edge counts of G viewed as real numbers.",
+     "at": "2026-12-19T11:24:50Z"
+    }
+   ]
   },
   "A7173.claim_13": {
    "original": "Theorem 5.3. Let G be a connected graph with n ≥ 2 vertices and m edges. Then R(T^k(G)) = (2/3)^k R(G) + [2^k/4 - 1/4(2/3)^k]R^+(G) + [5/132·8^k - 2^k/12 + 1/22(2/3)^k]R^*(G) + [57/200·9^k - 7/3·8^k - 11/84·3^k + 2683/46200(2/3)^k]m^2 - [8^k/33 - 11/42·3^k + 2^k/12 + 137/924(2/3)^k]mn - [2^k-(2/3)^k](n^2-n)/12 - [5/28·3^k - 2^k/12 - 2/21(2/3)^k]m - [1-(2/3)^k](m-2n)(m-2n+2)/24.",
-   "plain": "按印版：对 k ≥ 1 与连通图 G（n ≥ 2，m 条边），k 次迭代三角化的基尔霍夫指标按上式展开，m、n 是原图 G 的边数与顶点数。"
+   "plain": "按印版：对 k ≥ 1 与连通图 G（n ≥ 2，m 条边），k 次迭代三角化的基尔霍夫指标按上式展开，m、n 是原图 G 的边数与顶点数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7173,
+     "verdict": "ok",
+     "note": "The paper states the displayed formula beginning \"R(T^k(G))=(2/3)^kR(G)+...\". All powers, fractions, signs and grouping in Lean agree with the printed formula, including 57/200, 2683/46200, 137/924 and the final factor 1/24.",
+     "readback": "For every integer k≥1 and every finite simple connected graph G with at least two vertices, the Kirchhoff index of the k-fold triangulation equals the displayed linear combination of R(G), R^+(G), R^*(G), m², mn, n²−n, m, and (m−2n)(m−2n+2), using the printed powers and rational coefficients.",
+     "at": "2026-12-19T11:24:50Z"
+    }
+   ]
   },
   "A7173.claim_15": {
    "original": "Proposition 6.2. Let G be a connected graph with n ≥ 2 vertices and m edges. Then R(S(G)) ≥ m^2/2 + 5n^2/2 - 4n + 3/2, with equality if and only if G ≅ K_2.",

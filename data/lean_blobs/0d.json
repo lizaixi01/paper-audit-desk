@@ -12580,9 +12580,9 @@
     "revived": 2
    },
    "ai_equiv": {
-    "tries": 1,
+    "tries": 2,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "无法内联 Audit 模块到 MaxLean 云端校验"
     ]
    }
   },
@@ -44254,7 +44254,17 @@
   },
   "A7173.claim_14": {
    "original": "Proposition 6.1. Let G be a connected graph with n ≥ 2 vertices and m edges. Then ((δ+2)^2/2)R(G) + (m^2-n^2+n)/2 ≤ R(S(G)) ≤ ((Δ+2)^2/2)R(G) + (m^2-n^2+n)/2. Equalities in both sides hold if and only if G is regular.",
-   "plain": "按印版：G 连通、n ≥ 2，δ、Δ 是最小度与最大度，m 为边数。R(S(G)) 被同一常数项加 (δ+2)²/2 倍与 (Δ+2)²/2 倍的 R(G) 夹住；两侧等号当且仅当 G 正则（存在 d 使所有顶点度数为 d）。原文一句写两侧等号同时成立当且仅当正则，Lean 中写成每一侧取等号都当且仅当正则（正则时两侧确实都取等号）。"
+   "plain": "按印版：G 连通、n ≥ 2，δ、Δ 是最小度与最大度，m 为边数。R(S(G)) 被同一常数项加 (δ+2)²/2 倍与 (Δ+2)²/2 倍的 R(G) 夹住；两侧等号当且仅当 G 正则（存在 d 使所有顶点度数为 d）。原文一句写两侧等号同时成立当且仅当正则，Lean 中写成每一侧取等号都当且仅当正则（正则时两侧确实都取等号）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7173,
+     "verdict": "ok",
+     "note": "The paper states: \"Then ... ≤ R(S(G)) ≤ ... . Equalities in both sides hold if and only if G is regular.\" Lean preserves both non-strict inequalities and formalizes regularity as existence of a common degree; for connected graphs with n≥2, equality on either side indeed forces every degree to equal δ or Δ, so the split iff clauses are equivalent to the printed statement.",
+     "readback": "For every finite simple connected graph G with at least two vertices, writing n and m for its vertex and edge counts and δ and Δ for its real-cast minimum and maximum degrees, R(S(G)) lies between ((δ+2)^2/2)R(G)+(m²−n²+n)/2 and ((Δ+2)^2/2)R(G)+(m²−n²+n)/2, and equality at either bound holds exactly when G is regular.",
+     "at": "2026-12-19T11:24:50Z"
+    }
+   ]
   },
   "A7194.claim_13": {
    "original": "Every uncountable quasi-Polish space has cardinality 2^{ℵ₀}.",
