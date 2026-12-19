@@ -48465,6 +48465,26 @@
   "A7504.claim_6": {
    "original": "For all $n\\ge 0$ we have $$S_n(1342)=S_n(1342)=\\frac{7n^2-3n-2}{2}\\cdot(-1)^{n-1}+3\\sum_{i=2}^{n}2^{i+1}\\cdot\\frac{(2i-4)!}{i!\\,(i-2)!}\\binom{n-i+2}{2}\\cdot(-1)^{n-i}.$$",
    "plain": "对所有 n≥0，S_n(1342) 等于右边的双重表达式（在 ℚ 中验证，(-1) 的整数次幂用 zpow 处理 n=0 时的 (-1)^{-1}）。印刷版重复写了 S_n(1342)=S_n(1342)=...，这里只陈述等号右侧的公式。"
+  },
+  "A7536.claim_1": {
+   "original": "Let $G$ be a factor-critical graph on $n$ vertices. If $v_{i}\\in V(G)$ $(i=1, 2,..., n)$, then the number of maximum matchings of $G$ equals $\\sum_{i=1}^{n}M_{pm}(G-v_{i})$.",
+   "plain": "把图取为顶点集 $\\mathrm{Fin}\\,n$ 上的有限简单图。匹配是边的有限集合（边为无序对 $\\mathrm{Sym2}\\,V$），且每个顶点至多与其中一条边关联；$\\mathrm{paSat}\\,M$ 是 $M$ 饱和的顶点集。对顶点 $v$，$G-v$ 的完美匹配实现为满足 $\\mathrm{paSat}\\,M=\\mathrm{univ}.\\mathrm{erase}\\,v$ 的匹配 $M$；$\\mathrm{paPerfectCount}\\,G\\,S$ 计数饱和集恰为 $S$ 的匹配，故 $\\mathrm{paPerfectCount}\\,G\\,(\\mathrm{univ}.\\mathrm{erase}\\,v)$ 就是原文的 $M_{pm}(G-v)$。$\\mathrm{paMaxCount}\\,G$ 计数边数达到最大值的匹配，即原文的最大匹配数 $M_{\\max}(G)$。因子临界按原文定义实现为：$V$ 非空且对每个 $v\\in V$，$G-v$ 有完美匹配（空图不属于因子临界图，这是通常约定；没有这条时 $n=0$ 的空图会使命题两边一边为 $1$、一边为 $0$，故必须按标准定义排除空图）。结论对任意 $n$、任意有限简单图 $G$，若 $G$ 因子临界则 $M_{\\max}(G)=\\sum_{v\\in V(G)}M_{pm}(G-v)$，即 Lean 中的 $\\mathrm{paMaxCount}\\,G=\\sum_{v:\\mathrm{Fin}\\,n}\\mathrm{paPerfectCount}\\,G\\,(\\mathrm{univ}.\\mathrm{erase}\\,v)$。证明照原文的计数思路：取 $v_0$ 及 $G-v_0$ 的一个完美匹配 $P$，由 $2|P|=n-1$ 和任意匹配 $M'$ 满足 $2|M'|\\le n$ 得最大匹配的大小为 $(n-1)/2$；于是每个最大匹配恰好漏掉一个顶点 $v$，它与 $G-v$ 的完美匹配一一对应（完美匹配的边数为 $(n-1)/2$，必为最大匹配）。再按漏掉的顶点 $v$ 把最大匹配分纤维求和，即得结论。没有添加原文之外的前提。",
+   "attached": {
+    "kind": "prove",
+    "user": "ZJYUESTC",
+    "issue": 7536,
+    "at": "2026-12-19T08:16:16Z",
+    "module": "Audit.A7536",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "deepseek-flash",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   }
   }
  }
 }
