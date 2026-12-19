@@ -43984,7 +43984,25 @@
      "readback": "For every natural number n ≥ 1, the number of spanning trees of the Lean graph O_n—defined as the number of edge subsets of size 6n+1 connecting all of its 6n+2 vertices—equals 2^(8n+2) times 3^(n-1).",
      "at": "2026-12-19T14:59:36Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8146,
+    "at": "2026-12-19T16:33:18Z",
+    "module": "Sub.S8146",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A7296.claim_7": {
    "original": "y_3(n,k;-\\lambda^2;a,b)=(-1)^{k}k!\\left(\\frac{a-b}{2}\\right)^{n}\\sum_{j=0}^{n}\\binom{n}{j}y_1(n,j;\\lambda)S_k^{n-j}\\left(\\frac{b}{a-b}\\right).",
@@ -44289,6 +44307,42 @@
     "at": "2026-12-19T16:31:35Z",
     "module": "Audit.A8144",
     "name": "prove_claim_22",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8147.claim_4": {
+   "original": "If $\\vect{w}_1,\\ldots,\\vect{w}_m$ are i.i.d. generated from $N(\\vect{0},\\mat{I})$, then with probability at least $1-\\delta$, the following holds. For any set of weight vectors $\\vect{w}_1,\\ldots,\\vect{w}_m \\in \\mathbb{R}^{d}$ that satisfy for any $r \\in [m]$, $\\norm{\\vect{w}_r(0)-\\vect{w}_r}_2 \\le \\frac{c\\delta\\lambda_0}{n^2} \\triangleq R$ for some small positive constant $c$, then the matrix $\\mat{H} \\in \\mathbb{R}^{n \\times n}$ defined by $\\mat{H}_{ij} = \\frac{1}{m} \\vect{x}_i^\\top \\vect{x}_j \\sum_{r=1}^{m}\\indict\\{\\vect{w}_r^\\top \\vect{x}_i \\ge 0, \\vect{w}_r^\\top \\vect{x}_j \\ge 0\\}$ satisfies $\\norm{\\mat{H}-\\mat{H}(0)}_2 < \\frac{\\lambda_0}{4}$ and $\\lambda_{\\min}\\left(\\mat{H}\\right) > \\frac{\\lambda_0}{2}$.",
+   "plain": "存在常数 $c > 0$（证明取 $c = \\sqrt{2\\pi}/32$），使得对任意 $n, d, m \\ge 1$、单位向量 $x_i$、$\\lambda_0 > 0$ 与 $\\delta \\in (0, 1]$，令 $R = c \\delta \\lambda_0 / n^2$，则以至少 $1-\\delta$ 概率对所有满足 $\\|w_r(0) - w'_r\\|_2 \\le R$ 的权重 $W'$ 有 $\\|H(W') - H(0)\\|_2 < \\lambda_0/4$，且在初始化满足 $\\lambda_{\\min}(H(0)) \\ge \\frac{3}{4}\\lambda_0$（原文 Lemma 3.1 前提）时有 $\\lambda_{\\min}(H(W')) > \\lambda_0/2$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-19T16:32:57Z",
+    "module": "Audit.A8147",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8147.claim_15": {
+   "original": "With probability at least $1-\\delta$ over initialization, the following holds. Suppose for $0 \\le s \\le t$, $\\lambda_{\\min}\\left(\\mat{H}(s)\\right) \\ge \\frac{\\lambda_0}{2}$ and $\\norm{\\vect{w}_r(s)-\\vect{w}_r(0)}_2\\le R_w$. Then we have $\\abs{a(t)-a_r(0)} \\le R'_a$ for all $r\\in[m]$.",
+   "plain": "对任意 $n, d, m \\ge 1$、单位向量 $x_i$、$\\lambda_0 > 0$ 与 $\\delta \\in (0, 1/2]$，以至少 $1-\\delta$ 初始化概率，对任意 $y$、$a_r(0) \\in \\{-1, 1\\}$、双层梯度流轨迹 $(W, a)$ 及 $t \\ge 0$，只要在 $[0, t]$ 上满足 $\\lambda_{\\min}(H(s)) \\ge \\lambda_0/2$ 且 $\\forall r, \\|w_r(s) - w_r(0)\\|_2 \\le R_w$，便有 $\\forall r, |a_r(t) - a_r(0)| \\le R'_a = \\frac{8\\sqrt{n}\\|y - u(0)\\|_2\\sqrt{\\log(mn/\\delta)}}{\\sqrt{m}\\lambda_0}$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-19T16:32:57Z",
+    "module": "Audit.A8147",
+    "name": "prove_claim_15",
     "agent": {
      "model": "gemini-4-helium",
      "harness": "antigravity",

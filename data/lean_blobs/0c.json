@@ -48910,6 +48910,42 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8147.claim_5": {
+   "original": "Suppose for $0 \\le s \\le t$, $\\lambda_{\\min}\\left(\\mat{H}(s)\\right) \\ge \\frac{\\lambda_0}{2}$. Then we have $\\norm{\\vect{y}-\\vect{u}(t)}_2^2 \\le \\exp(-\\lambda_0 t)\\norm{\\vect{y}-\\vect{u}(0)}_2^2$ and for any $r \\in [m]$, $\\norm{\\vect{w}_r(t)-\\vect{w}_r(0)}_2 \\le \\frac{\\sqrt{n}\\norm{\\vect{y}-\\vect{u}(0)}_2}{\\sqrt{m}\\lambda_0}\\triangleq R'$.",
+   "plain": "已证伪（论文原稿真实常数错误）：原文第 141 行将权重漂移上界印为 $R' = \\frac{\\sqrt{n}\\|y - u(0)\\|_2}{\\sqrt{m}\\lambda_0}$，原因是第 165 行证明将 $\\exp(-\\lambda_0 s / 2)$ 误写为 $\\exp(-\\lambda_0 s)$，导致第 168 行积分漏掉了因子 $2$（正确值为 $2 R'$）。显式反例：$n=d=1, m=16, x_1=1$（$\\lambda_0=1/2$），$6$ 个激活神经元（$a_r = \\pm 1$ 各半，$w_r(0)=1$）与 $10$ 个未激活神经元（$a_r = \\pm 1$ 各半，$w_r(0)=-1$），$y_1=1/4$，则 $H(s) \\equiv 3/8 = \\frac{3}{4}\\lambda_0 > \\lambda_0/2$ 且全轨迹光滑无过零点，在 $t = \\frac{8}{3}\\ln 8$ 时 $|w_0(t) - w_0(0)| = 7/48 > 1/8 = R'$。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-19T16:32:57Z",
+    "module": "Audit.A8147",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8147.claim_7": {
+   "original": "Under the same assumptions as in Theorem~\\ref{thm:main_gf}, if we set the number of hidden nodes $m = \\Omega\\left(\\frac{n^6\\log(m/\\delta)}{\\lambda_0^4\\delta^3}\\right)$ and we i.i.d. initialize $\\vect{w}_r \\sim N(\\vect{0},\\mat{I})$, $a_r \\sim \\unif\\left[\\left\\{-1,1\\right\\}\\right]$ for $r \\in [m]$, with probability at least $1-\\delta$ over the initialization we have $\\norm{\\vect{u}(t)-\\vect{y}}_2^2 \\le \\exp(-\\lambda_0 t)\\norm{\\vect{u}(0)-\\vect{y}}_2^2$.",
+   "plain": "论文主定理（双层联合训练梯度流）：在 Theorem 3.2 同样的假设下（$\\lambda_0 > 0$，$\\|x_i\\|_2 = 1$，$|y_i| \\le C$），对任意 $C \\ge 0$ 存在 $c > 0$，使得对所有 $n, d, m \\ge 1$ 与 $\\delta \\in (0, 1/2]$，只要 $m \\ge c n^6 \\log(m/\\delta) / (\\lambda_0^4 \\delta^3)$，以至少 $1-\\delta$ 初始化概率，任意同时训练 $W(t)$ 与 $a(t)$ 的梯度流轨迹在所有 $t \\ge 0$ 满足 $\\|u(t) - y\\|_2^2 \\le e^{-\\lambda_0 t} \\|u(0) - y\\|_2^2$。证明修正了 Lemma A.3 中 $|a_r^2 - 1|$ 漏掉的 $R_a^2$ 项（用 Frobenius 范数界仍严格 $< \\lambda_0/4$）及原文两处记号笔误（第 193 行 $da_r/dt$ 误印为 $dw_r/dt$）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-19T16:32:57Z",
+    "module": "Audit.A8147",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
