@@ -41873,6 +41873,41 @@
    "ai_equiv": {
     "tries": 4,
     "errors": []
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The ratio inference printed in the proof of Theorem 1.4 is false: for odd n (so t=0), taking G=C_3^3 of order 27 gives m(C_27)/m(G)=9/29≤1/2, yet 1/2 is not ≥2/3. The same failure occurs across the infinite family G=C_p^3 (odd primes p), refuting Theorem 1.4's claimed lower bound across its stated scope, not merely a boundary case. The paper's main exact-bound Theorem 1.2 is separate and is not affected.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "The proof of Theorem 1.4 incorrectly infers a comparison of two upper bounds from a ratio below both. For n=27, t=0, G=C_3^3, the ratio is 9/29≤1/2 and ≤2/3; yet 1/2<2/3. This directly falsifies the printed implication, and the target theorem itself fails throughout C_p^r for large r since the ratio tends to 0. This proof defect underlies the claimed principal lower bound and the concluding two-sided inequality, so it cannot be fixed by a local proof edit while keeping the result."
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\nfrom math import gcd\n# Recompute the literal m(G) from the order of each element; no Lean data\n# is read by this script.\np=3\nrank=3\nn=p**rank\ncyclic=sum((Q(1,n//gcd(x,n)) for x in range(n)),Q(0))\nelementary_orders=[1 if all(v==0 for v in x) else p for x in product(range(p),repeat=rank)]\nelementary=sum((Q(1,o) for o in elementary_orders),Q(0))\nassert n==len(elementary_orders)==27\nassert max(elementary_orders)==3<n  # not cyclic, all elements order ≤ p\nassert n%2==1\nassert cyclic==3 and elementary==Q(29,3)\nbound=Q(1,p-1)\nratio=cyclic/elementary\nassert cyclic<bound*elementary and ratio<=bound<Q(2,3)\n# General family: C_p^r has p^r−1 nonidentity elements, all order p.\n# C_{p^r} has φ(p^i)=p^{i-1}(p−1) elements of order p^i, i=1..r.\n# Thus ratio [1+r(p−1)/p]/[1+(p^r−1)/p] tends to zero for each fixed odd p.\nfor prime in (3,5,7,11):\n for r in (3,4,5):\n  assert Q(1)+Q(r*(prime-1),prime)==sum((Q(1,prime**r//gcd(x,prime**r)) for x in range(prime**r)),Q(0))\n  assert (Q(1)+Q(r*(prime-1),prime))/(Q(1)+Q(prime**r-1,prime))<Q(1,prime-1)\nprint(f'n={n}, p={p}, t=0, m(C_27)={cyclic}, m(C_3^3)={elementary}, ratio={ratio}; claimed lower bound {bound}, claimed inference requires 1/2 >= 2/3.')\nprint('Family C_p^r, fixed odd prime p, rank r increasing: ratio tends to 0. This excludes any positive lower bound depending only on p.')\nprint('CONFIRMED')\n",
+     "output": "n=27, p=3, t=0, m(C_27)=3, m(C_3^3)=29/3, ratio=9/29; claimed lower bound 1/2, claimed inference requires 1/2 >= 2/3.\nFamily C_p^r, fixed odd prime p, rank r increasing: ratio tends to 0. This excludes any positive lower bound depending only on p.\nCONFIRMED\n"
+    },
+    "fact": "The proof of Theorem 1.4 incorrectly infers a comparison of two upper bounds from a ratio below both. For n=27, t=0, G=C_3^3, the ratio is 9/29≤1/2 and ≤2/3; yet 1/2<2/3. This directly falsifies the printed implication, and the target theorem itself fails throughout C_p^r for large r since the ratio tends to 0. This proof defect underlies the claimed principal lower bound and the concluding two-sided inequality, so it cannot be fixed by a local proof edit while keeping the result.",
+    "at": "2026-12-19T13:23:08Z",
+    "passed": true,
+    "publish_at": "2026-12-19T13:23:08Z"
    }
   },
   "A4849.claim_11": {
