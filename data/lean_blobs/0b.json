@@ -36097,7 +36097,25 @@
      "readback": "There exist a real constant C > 0 and a natural number N₀ such that for all n ≥ N₀, the number of 2-graphs on Fin n containing no induced copy of the 4-vertex path {{0,1}, {1,2}, {2,3}} is at most (n : ℝ)^(C * n).",
      "at": "2026-12-17T04:05:27Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8099,
+    "at": "2026-12-19T15:51:10Z",
+    "module": "Sub.S8099",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A4248.claim_48": {
    "original": "rule is specified in terms of the current state of this auxiliary\nstructure. The structure will be updated only when a vertex is in $T_1$ and\npasses the rule, so both modes of the algorithm have the information to\nupdate the structure properly.\n\nTo be more specific, here is the membership rule we use for $r=2$: the\nrequirement is of course to produce small sets~$T_1$ and not too large\nsets~$C_1$. Let $G$ be a $2$-graph with vertex set~$[n]$ and average\ndegree~$d$. Let~$\\zeta>0$. The algorithm uses an auxiliary set $\\Gamma_1\n\\subset [n]$, which is initally empty. For $v=1,\\ldots,n$, consider\n\\[\nF(v) = \\{w \\in [v+1,n] : \\{v,w\\} \\in E(G) \\mbox{ and } w \\not\\in \\Gamma_1 \\}.\n\\]\nWe take the following as the membership rule: that $|F(v)|\\ge \\zeta d(v)$.  In\naddition to checking the rule, if $v\\in T_1$ then the algorithm adds $F(v)$\nto~$\\Gamma_1$. Both modes of the algorithm know whether $v\\in T_1$: prune\nmode because it is constructing~$T_1$, and build mode because it is\ngiven~$T_1$. Hence both modes construct the same $\\Gamma_1$ and both are\nusing the same rule. \n\nNote that, as the algorithm proceeds, $\\Gamma_1$ is just the set of\nvertices which have an earlier neighbour in~$T_1$, because $F(v)$ is\nprecisely those vertices $w$ for which $v$ is an earlier neighbour but no\nother vertex yet in $T_1$~is.\n\nWe now use, for the first time, the fact that $I$ is independent. Because\nthe vertices in $\\Gamma_1$ are neighbours of those in~$T_1\\subset I$, we\nknow $I\\cap \\Gamma_1=\\emptyset$. We also know that $I\\subset C_1\\cup T_1$,\nthe set output by build mode. So our final container is $C(T_1)=(C_1\\cup\nT_1)-\\Gamma_1$. The notation $C(T_1)$ means that $C(T_1)$ can be\nconstructed just from~$T_1$.\n\nThe function $C:\\mathcal{P}[n] \\to \\mathcal{P}[n]$ satisfies the main points of\nTheorem~\\ref{thm:cover} for $r=2$. Recall from~\\S\\ref{subsec:codeg} that\n$\\delta(G,\\tau)\\le 1/\\tau d$ for a 2-graph, so take $\\tau=1/\\zeta d$. The\nset $T_0$ is not needed so take $T_0=\\emptyset$. We know $I\\subset C(T_1)$,\nwhich is assertion~(a) of the theorem. Now we check the measures of $T_1$\nand of $C(T_1)$.\n\nWhenever a vertex $v$ is added to~$T_1$, the rule is satisfied, so\n$\\Gamma_1$ increases by at least $\\zeta d(v)$. But $|\\Gamma_1|\\le n$, so $\n\\zeta \\mu(T_1) = (1/nd) \\sum_{v \\in T_1} \\zeta d(v) \\le (1/n\nd)|\\Gamma_1|\\le 1/d $. Therefore $\\mu(T_1)\\le 1/\\zeta d$, which gives\nTheorem~\\ref{thm:cover}(b) comfortably.\n\nWrite $C^*=C_1-\\Gamma_1$. Every $w$, with $vw\\in E(C^*)$ for some $v<w$, lies in\n$F(v)$ by definition of $C_1$. (Note here that $\\Gamma_1$ grows during the\nprocedure so, at the time $F(v)$ was defined, $\\Gamma_1$ might have been\nsmaller than it is at the end, or in other words there might have been\n$u\\in F(v)$ when the rule was tested, such that $u$ ends up in\n$\\Gamma_1$ and not in~$C^*$. But this only helps.) Since $v\\in C_1$, $v$\nfailed the rule, so $|F(v)|< \\zeta d(v)$. Therefore $ e(G[C^*]) \\le\n\\sum_{v\\in C^*} \\zeta d(v) \\le \\zeta nd $.  On the other hand,\n$e(G[C^*])\\ge (\\mu(C^*)-1/2)nd$ by inequality~(\\ref{eqn:mubig}). Thus\n$\\mu(C^*) \\le 1/2 + \\zeta$. Finally, $C(T_1) = (C_1\\cup\nT_1)-\\Gamma_1\\subset C^*\\cup T_1$ and so $ \\mu(C) \\le \\mu(C^*)+\\mu(T_1)\\le\n1/2 + \\zeta + 1/\\zeta d $, giving Theorem~\\ref{thm:cover}(d).",
