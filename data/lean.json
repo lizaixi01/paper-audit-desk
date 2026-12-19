@@ -83139,12 +83139,7 @@
    "package": true,
    "ai_review": {
     "tries": 1,
-    "deferred": {
-     "claims": [
-      "A6753.claim_10"
-     ],
-     "why": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
-    }
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
    },
    "coverage": {
     "results": [
@@ -84097,7 +84092,7 @@
    "package": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
    },
    "coverage": {
     "results": [
@@ -84473,7 +84468,7 @@
    "package": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
    }
   },
   "A6873": {
@@ -84524,7 +84519,7 @@
    "package": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 524 peer: error code: 524"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
    },
    "coverage": {
     "results": [
@@ -84640,7 +84635,7 @@
    "package": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
    },
    "coverage": {
     "results": [
@@ -85539,7 +85534,27 @@
     "effort": "unknown",
     "harness_claimed": "chatgpt-dot"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 0
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1",
+     "Lemma 2",
+     "Lemma 3",
+     "Theorem 4",
+     "Lemma 5",
+     "Corollary 6",
+     "Lemma 7",
+     "Theorem 8",
+     "Lemma 9",
+     "Lemma 10"
+    ],
+    "missing": [],
+    "main": "Theorem 1",
+    "at": "2026-12-19T08:49:17Z"
+   }
   },
   "A3408s2": {
    "id": "A3408s2",
@@ -85599,7 +85614,11 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 0,
+    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   }
   },
   "A3651s17": {
    "id": "A3651s17",
@@ -500221,7 +500240,9 @@
    "second_redone": "2026-12-18T11:07:43Z",
    "ai_equiv": {
     "tries": 3
-   }
+   },
+   "judge_tries": 0,
+   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
   },
   "A4062.claim_4": {
    "id": "A4062.claim_4",
@@ -557286,7 +557307,7 @@
    },
    "ai_misformal": {
     "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A4346.claim_13": {
@@ -577130,13 +577151,35 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_equiv": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第1节的定理1.2中的显示公式(eqq1)，在六元格L取区间[0,3]和[2,5]且x=y=2时，T(2,2)按[0,3]分支应为0，按[2,5]分支实际是2。",
+    "at": "2026-12-19T08:49:17Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:49:17Z"
    }
   },
   "A4765.claim_47": {
@@ -577266,7 +577309,9 @@
    "second_redone": "2026-12-18T11:07:43Z",
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "judge_tries": 0,
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
   },
   "A4765.claim_50": {
    "id": "A4765.claim_50",
@@ -673322,7 +673367,7 @@
    "severity": "轻微",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    },
    "judge_tries": 1,
    "judge": {
@@ -697235,8 +697280,15 @@
    "label": "Corollary 6",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "at": "2026-12-19T08:49:17Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -697245,7 +697297,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-19T08:49:17Z"
   },
   "A6964.claim_7": {
    "id": "A6964.claim_7",
@@ -697255,8 +697308,15 @@
    "label": "Lemma 7",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "at": "2026-12-19T08:49:17Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -697265,7 +697325,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-19T08:49:17Z"
   },
   "A6964.claim_8": {
    "id": "A6964.claim_8",
@@ -697275,8 +697336,15 @@
    "label": "Theorem 8",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "at": "2026-12-19T08:49:17Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -697285,7 +697353,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-19T08:49:17Z"
   },
   "A6964.claim_9": {
    "id": "A6964.claim_9",
@@ -697295,8 +697364,15 @@
    "label": "Lemma 9",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "at": "2026-12-19T08:49:17Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -697305,7 +697381,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-19T08:49:17Z"
   },
   "A6964.claim_10": {
    "id": "A6964.claim_10",
@@ -710356,20 +710433,20 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "119209b96c07eb68444be10e3d49f921e82c4840eb140e45a9bfb98ce8d3d3b4",
-   "lean_blobs/00.json": "f414b209a707686712734aa0a7c7998b524a711362dc0e2ba12443544039d35f",
+   "lean_archive.json": "a050e7f9f3b34b4e7f57b932ef37ce078e0c7091dff6688dc84726162a952d24",
+   "lean_blobs/00.json": "3eec4e572ff839d2c8c6407c0eef076550b86219e53899ed6f0e9a826a92b1df",
    "lean_blobs/01.json": "52c2752549a3ea6fde71b8796330259d9fa58c964b067deab540c25339a96092",
    "lean_blobs/02.json": "28b0b49add144fc86f586875530e05eadba93a6084e66490b93d87ac6ad56529",
    "lean_blobs/03.json": "96dac2c710fad83a3693fa6bfdb3043a8d3490b8b0da295f6a16a73dffeee2e2",
    "lean_blobs/04.json": "75706eab47f0bce6f4bce8f6f807532145cf699247311721307595a5632d7f4c",
    "lean_blobs/05.json": "7f7cf2183fc6b65ba0a80149f37a6fed9e217920344126a0be5a3311afa93dcb",
-   "lean_blobs/06.json": "7421c22dfdbc55a09bbf47293f7a95c62bee274c0a6119bf726f678bee409c00",
+   "lean_blobs/06.json": "5432c97a9c15164bdb9cc6bf3b8e7808f769b549fbc364ca7b71185a7e13eb8f",
    "lean_blobs/07.json": "9d19f2dafc41a6b74cc26a281ee23e9c2beb101728ccab89f944e73b5631ca7c",
-   "lean_blobs/08.json": "1693625f3e61294870ed60a85db9b08b4ce7837d86bb2b37024bfc3c46824464",
+   "lean_blobs/08.json": "fdf71201789130fbbc569b836ec3cb1115be19cb7cb9890adb526842cfb4c970",
    "lean_blobs/09.json": "f55a70b2f73338bc3ff149f7ee52092996883e00019845974636b1820a73d127",
    "lean_blobs/0a.json": "67633c0e83a51020b94246f5effcaf47866728ac8b9db3afbed2a1a99bd74324",
    "lean_blobs/0b.json": "a221f6f120ebdcd5842ed0f705fd9598779d2efd2752e6da74994d0c7b7679cd",
-   "lean_blobs/0c.json": "51dd0224b3747b27df423232d941c3f6bec2cc89a06cab55e14c7ef4ab386c63",
+   "lean_blobs/0c.json": "b52b7bdb5e7b827b2c9c1e8096120e3aead58d1c6df95cd11e1f0e78bb312fc3",
    "lean_blobs/0d.json": "5187601955973b110579ef72e555b4b835db1191be0f5195d7c2f23259ccc3ce",
    "lean_blobs/0e.json": "2855a79401acacf00fa1df12261bd0dec1e020a20afa38f3e0541123b52d0c03",
    "lean_blobs/0f.json": "b8089607635cdbace73ba8137dc7ecf722a1d2bd378f9009d6df7c3c4b931f96"

@@ -40095,6 +40095,37 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The failure concerns the introductory cited Theorem 1.2: pairwise disjoint open intervals do not ensure agreement when closed intervals overlap away from a shared top/bottom endpoint, so the displayed ordinal-sum operation need not be well-defined. This is a boundary-coherence omission repaired by an additional compatibility or endpoint-separation hypothesis, and it is not used by the proof of the paper's main Theorem 4.1, whose semi-linear-sum construction handles endpoints separately.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "L = {0,1,2,3,4,5}, with 0 < 1 < 2 < 3,4 < 5 and 3,4 incomparable.\n[0,3] = [0, 1, 2, 3]; [2,5] = [2, 3, 4, 5].\nOpen interiors: (0,3) = [1, 2]; (2,5) = [3, 4]; disjoint = True.\nBoth interval operations are t-norms on their intervals: T0=True, T1=True.\nAt (x,y)=(2,2), both 2 in [0,3] and 2 in [2,5] hold.\n  Using the [0,3] branch: T0(2,2) = 0.\n  Using the [2,5] branch: T1(2,2) = 2.\n  The lattice meet 2 meet 2 is 2 (the otherwise-branch value).\nThe two applicable interval-branch values differ: 0 != 2.\nCONFIRMED\n",
+     "script": "# Standard-library-only checker for the well-definedness failure of the\n# displayed ordinal-sum formula in Theorem 1.2 of the cited paper.\n\nfrom itertools import product\n\n# Six-element lattice:\n# 0 < 1 < 2 < 3 < 5,  0 < 1 < 2 < 4 < 5, with 3 and 4 incomparable.\n# Elements are integers 0,...,5.  le_rows[x] has bit y set iff x <= y.\nELEMENTS = tuple(range(6))\nle_rows = (63, 62, 60, 40, 48, 32)\n\ndef leq(x, y):\n    return ((le_rows[x] >> y) & 1) == 1\n\n# Basic finite-lattice verification.\nassert all(leq(x, x) for x in ELEMENTS)\nassert all(not (leq(x, y) and leq(y, x)) or x == y\n           for x, y in product(ELEMENTS, repeat=2))\nassert all((not (leq(x, y) and leq(y, z))) or leq(x, z)\n           for x, y, z in product(ELEMENTS, repeat=3))\nassert all(leq(0, x) and leq(x, 5) for x in ELEMENTS)  # bottom 0, top 5\n\n# Derive meet and join directly from the paper's lattice order.\ndef glb(x, y):\n    lower = [k for k in ELEMENTS if leq(k, x) and leq(k, y)]\n    greatest = [k for k in lower if all(leq(q, k) for q in lower)]\n    assert len(greatest) == 1\n    return greatest[0]\n\ndef lub(x, y):\n    upper = [k for k in ELEMENTS if leq(x, k) and leq(y, k)]\n    least = [k for k in upper if all(leq(k, q) for q in upper)]\n    assert len(least) == 1\n    return least[0]\n\nmeet_table = [[glb(x, y) for y in ELEMENTS] for x in ELEMENTS]\njoin_table = [[lub(x, y) for y in ELEMENTS] for x in ELEMENTS]\n\ndef interval(a, b):\n    return [x for x in ELEMENTS if leq(a, x) and leq(x, b)]\n\ndef open_interval(a, b):\n    return [x for x in interval(a, b) if x != a and x != b]\n\n# The two subintervals [0,3] and [2,5].\nS0 = interval(0, 3)   # {0,1,2,3}\nS1 = interval(2, 5)   # {2,3,4,5}\n\nassert S0 == [0, 1, 2, 3]\nassert S1 == [2, 3, 4, 5]\n\n# On [0,3], the interval t-norm with top 3:\n# T_0(x,y) = y if x=3, x if y=3, and 0 otherwise.\ndef T0(x, y):\n    if x == 3:\n        return y\n    if y == 3:\n        return x\n    return 0\n\n# On [2,5], the meet t-norm with top 5.\ndef T1(x, y):\n    return meet_table[x][y]\n\ndef check_tnorm_on_interval(a, b, op):\n    \"\"\"Check the paper's definition of a t-norm on the bounded interval [a,b].\"\"\"\n    S = interval(a, b)\n    SS = set(S)\n    top = b\n\n    closed = all(op(x, y) in SS for x, y in product(S, repeat=2))\n    neutral = all(op(top, x) == x for x in S)\n    monotone = all(\n        not leq(y, z) or leq(op(x, y), op(x, z))\n        for x, y, z in product(S, repeat=3)\n    )\n    commutative = all(op(x, y) == op(y, x) for x, y in product(S, repeat=2))\n    associative = all(\n        op(op(x, y), z) == op(x, op(y, z))\n        for x, y, z in product(S, repeat=3)\n    )\n    return closed and neutral and monotone and commutative and associative\n\nok0 = check_tnorm_on_interval(0, 3, T0)\nok1 = check_tnorm_on_interval(2, 5, T1)\nassert ok0 and ok1\n\n# Paper's semi-linear-sum disjointness condition uses the open interiors.\ninterior0 = open_interval(0, 3)\ninterior1 = open_interval(2, 5)\ninteriors_disjoint = set(interior0).isdisjoint(interior1)\nassert interiors_disjoint\n\n# Element 2 lies in both closed subintervals.\nin_both_for_2 = (\n    leq(0, 2) and leq(2, 3) and\n    leq(2, 2) and leq(2, 5)\n)\nassert in_both_for_2\n\n# Exact competing evaluations of the displayed formula at (x,y)=(2,2).\nv0 = T0(2, 2)                  # Branch for [0,3]\nv1 = T1(2, 2)                  # Branch for [2,5]\nlattice_meet = meet_table[2][2]  # Value would be 2 in the \"otherwise\" branch.\n\nfailed = (\n    ok0 and ok1 and interiors_disjoint and in_both_for_2 and v0 != v1\n)\n\nprint(\"L = {0,1,2,3,4,5}, with 0 < 1 < 2 < 3,4 < 5 and 3,4 incomparable.\")\nprint(f\"[0,3] = {S0}; [2,5] = {S1}.\")\nprint(f\"Open interiors: (0,3) = {interior0}; (2,5) = {interior1}; disjoint = {interiors_disjoint}.\")\nprint(f\"Both interval operations are t-norms on their intervals: T0={ok0}, T1={ok1}.\")\nprint(\"At (x,y)=(2,2), both 2 in [0,3] and 2 in [2,5] hold.\")\nprint(f\"  Using the [0,3] branch: T0(2,2) = {v0}.\")\nprint(f\"  Using the [2,5] branch: T1(2,2) = {v1}.\")\nprint(f\"  The lattice meet 2 meet 2 is {lattice_meet} (the otherwise-branch value).\")\nprint(f\"The two applicable interval-branch values differ: {v0} != {v1}.\")\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第1节的定理1.2中的显示公式(eqq1)，在六元格L取区间[0,3]和[2,5]且x=y=2时，T(2,2)按[0,3]分支应为0，按[2,5]分支实际是2。",
+    "at": "2026-12-19T08:49:17Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:49:17Z"
    }
   },
   "A4784.claim_6": {
