@@ -45155,6 +45155,30 @@
   "A6871.claim_6": {
    "original": "Suppose Assumptions 2 and 4 hold. Then, for any $V_{ROA}>0$, there exist constants $\\underline{\\lambda}_\\alpha,\\overline{\\lambda}_\\alpha,\\underline{\\lambda}_\\sigma,\\overline{\\lambda}_\\sigma>0$ such that, for all $\\lambda_\\alpha,\\lambda_\\sigma$ satisfying $\\underline{\\lambda}_\\alpha\\leq\\lambda_\\alpha\\leq\\overline{\\lambda}_\\alpha, \\underline{\\lambda}_\\sigma\\leq\\lambda_\\sigma\\leq\\overline{\\lambda}_\\sigma$, there exist constants $\\bar{\\varepsilon}_0,\\bar{c}_{pe}>0$, as well as a continuous, strictly increasing $\\beta:[0,\\bar{\\varepsilon}_0]\\to[0,V_{ROA}]$ with $\\beta(0)=0$, such that, for all $\\bar{\\varepsilon},c_{pe}$ satisfying $\\bar{\\varepsilon}\\leq\\bar{\\varepsilon}_0, c_{pe}\\bar{\\varepsilon}\\leq\\overline{c}_{pe}$, the sublevel set $V_t\\leq V_{ROA}$ is invariant and $V_t$ converges exponentially to $V_t\\leq\\beta(\\bar{\\varepsilon})$ in closed loop with the $n$-step MPC scheme for all initial conditions for which $V_0\\leq V_{ROA}$.",
    "plain": "设满足 Assumption 2（$L+2n$ 阶持续激励）与 Assumption 4（$L \\ge 2n$）。则对任意 $V_{\\mathrm{ROA}} > 0$，存在正则化参数区间 $[\\underline{\\lambda}_\\alpha, \\overline{\\lambda}_\\alpha]$ 与 $[\\underline{\\lambda}_\\sigma, \\overline{\\lambda}_\\sigma]$，使得对区间内任意 $\\lambda_\\alpha, \\lambda_\\sigma$，存在 $\\bar{\\varepsilon}_0, \\bar{c}_{pe} > 0$ 及连续严格递增函数 $\\beta : [0, \\bar{\\varepsilon}_0] \\to [0, V_{\\mathrm{ROA}}]$（$\\beta(0) = 0$），满足对所有 $\\bar{\\varepsilon} \\in (0, \\bar{\\varepsilon}_0]$ 及满足 $c_{pe} \\bar{\\varepsilon} \\le \\bar{c}_{pe}$ 的持续激励数据，在 $n$ 步鲁棒数据驱动 MPC 闭环下，子水平集 $V_t \\le V_{\\mathrm{ROA}}$ 正不变且 $V_{kn}$ 从任意 $V_0 \\le V_{\\mathrm{ROA}}$ 出发指数收敛到 $V \\le \\beta(\\bar{\\varepsilon})$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6871,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 3）：∀ {n m p N L : ℕ} (G : LTISystem n m p) (U : Set (Fin m → ℝ)) (R : Matrix (Fin m) (Fin m) ℝ) (Q : Matrix (Fin p) (Fin p) ℝ) (P : Matrix ((Fin n × Fin m) ⊕ (Fin n × Fin p)) ((Fin n × Fin m) ⊕ (Fin n × Fin p)) ℝ) (c1 c2 : ℝ), ∀ (hn : 0 < n) (h2n : 2 * n ≤ L), L + 2 * n ≤ N → IsMinimal G → IsClosed U → (0 : Fin m → ℝ) ∈ interior U → R.PosDef → Q.PosDef → IsIOSSMatrix P c1 c2 → ∃ γ : ℝ, 0 < γ ∧ ∀ VROA : ℝ, 0 < VROA → ∃ (lam_α_lo lam_α_hi lam_σ_lo lam_σ_hi : ℝ), 0 < lam_α_lo ∧ lam_α_lo ≤ lam_α_hi ∧ 0 < lam_σ_lo ∧ lam_σ_ …",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6871,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6871",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45238,7 +45262,17 @@
   },
   "A7035.claim_5": {
    "original": "Let $G$ be a graph on $n$ vertices, and assume that $d$ is the maximal degree of any vertex. Then $\\pd(S/ I(G))\\leq n\\left(1-\\frac{1}{2d}\\right)$.",
-   "plain": "设 G 是 n 个顶点的图，d 是顶点的最大度数。则 pd(S/I(G)) ≤ n(1 − 1/(2d))；为避免 ℕ∞ 到实数的默认值转换，等价写成 2d·pd ≤ n·(2d−1)。"
+   "plain": "设 G 是 n 个顶点的图，d 是顶点的最大度数。则 pd(S/I(G)) ≤ n(1 − 1/(2d))；为避免 ℕ∞ 到实数的默认值转换，等价写成 2d·pd ≤ n·(2d−1)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7035,
+     "verdict": "ok",
+     "note": "对照印刷版 Corollary 5.6：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Corollary 5.6）：∀ (V : Type) [Fintype V] [DecidableEq V] (K : Type) [Field K] (G : SimpleGraph V) [DecidableRel G.Adj], (G.maxDegree : ℕ∞) * (pdOfGraph (K := K) G).unbotD ⊤ ≤ (Fintype.card V : ℕ∞) * ((2 * G.maxDegree - 1 : ℕ) : ℕ∞)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7056.claim_4": {
    "original": "If m_i∈R, m_l≠0 and x∈R- such that the generalized polylogarithm H_{m1,...,ml}(-x) is defined then H_{m1,...,ml}(-x) = (-1)^{l-k} H_{-m1,...,-ml}(x), here k denotes the number of m_i which equal zero.",
@@ -45256,7 +45290,17 @@
   },
   "A7068.claim_3": {
    "original": "\\frac{k-\\la_1}{2} \\le h (X) \\le \\sqrt{(k+\\lambda_1)(k-\\la_1)}",
-   "plain": "设 X 是 k-正则无向图（k>0，n=|V|≥2），λ1 是第二大的特征值（按降序排列的第二个），h(X) 是 Cheeger 常数（定义同 Proposition 1.3）。则 (k−λ1)/2 ≤ h(X) ≤ √((k+λ1)(k−λ1))。"
+   "plain": "设 X 是 k-正则无向图（k>0，n=|V|≥2），λ1 是第二大的特征值（按降序排列的第二个），h(X) 是 Cheeger 常数（定义同 Proposition 1.3）。则 (k−λ1)/2 ≤ h(X) ≤ √((k+λ1)(k−λ1))。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7068,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 1.5：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 1.5）：∀ (V : Type) [Fintype V] [DecidableEq V] (X : EgGraph V) (k : ℕ) (hn : 2 ≤ Fintype.card V), egRegular X k → 0 < k → ((k : ℝ) - egEig X ⟨1, by omega⟩) / 2 ≤ egCheeger X ∧ egCheeger X ≤ Real.sqrt (((k : ℝ) + egEig X ⟨1, by omega⟩) * ((k : ℝ) - egEig X ⟨1, by omega⟩))",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7099.claim_3": {
    "original": "Let $\\mathcal{C}\\subseteq \\mathrm{GF}(q)^{n}$ be a two-weight $q$-ary linear code with nonzero weights $w_1$ and $w_2$, where $0<w_1<w_2< n$. Then $\\mathcal{C}$ is minimal, provided that $jw_1\\neq (j-1)w_2$ for any integer $j$ with $2\\leq j\\leq q$.",

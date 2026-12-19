@@ -45484,7 +45484,17 @@
   },
   "A6942.claim_2": {
    "original": "Let $H$ be a strictly $r$-balanced $r$-uniform hypergraph with $k$ edges. Let $X = K_n^{(r)}$ and let $S$ be the collection of labelled ordered copies of $H$ in $X$. Let $U_1,\\dots,U_k$ be random subsets of $X$, each chosen binomially with probability $p$, and let their characteristic measures be $\\mu_1,\\dots,\\mu_k$. Let $1\\leq j\\leq k$ and let $L$ be a subset of $\\{1,2,\\dots,k\\}\\setminus\\{j\\}$ of cardinality $l < k - 1$. For each $i\\leq k$, let $\\nu_i=\\mu_i$ if $i\\in L$ and 1 otherwise. Let $e\\in X$. Then for $p \\geq n^{-1/m_r(H)}$ there exist positive constants $a$ and $A$ such that the probability that $*_j(\\nu_1,\\dots,\\nu_{j-1},\\nu_{j+1},\\dots,\\nu_k)(e) \\leq \\frac{3}{2}$ is at least $1 - 2 n^{v_H} e^{-A n^a}$.",
-   "plain": "严格 r-平衡 r-一致超图系统的 L∞ 卷积尾估计（按印刷版）。H 以 Fin v 为顶点集、有 k 条互不相同的 r 元边（严格 r-平衡：对每个满足 |V'|>r 的真子超图 (V',E')，有 (|E'|−1)/(|V'|−r) < (k−1)/(v−r)）。X=K_n^{(r)} 为 [n] 的全部 r 元子集，S 为 H 的带标号有序拷贝（由单射 φ:Fin v↪Fin n 生成的边序列）。U_1,…,U_k 为 X 上的独立二项随机子集（参数 p），μ_i 照印刷版取 characteristic measure：x∈U_i 时为 |X|/|U_i|、否则为 0（注意原文证明里实际用的是 associated measure p⁻¹；按 as_printed 规则保留印刷版写法，不代改）。j∉L、|L|<k−1，ν_i 在 i∈L 时取 μ_i、否则取常数 1。对 e∈X 与 p≥n^{-1/m_r(H)}（m_r(H)=(k−1)/(v−r)），存在正的 a、A，使 P(*j(ν)(e) ≤ 3/2) ≥ 1 − 2 n^v exp(−A n^a)；a、A 的量词位置按印刷版放在 p 之后。"
+   "plain": "严格 r-平衡 r-一致超图系统的 L∞ 卷积尾估计（按印刷版）。H 以 Fin v 为顶点集、有 k 条互不相同的 r 元边（严格 r-平衡：对每个满足 |V'|>r 的真子超图 (V',E')，有 (|E'|−1)/(|V'|−r) < (k−1)/(v−r)）。X=K_n^{(r)} 为 [n] 的全部 r 元子集，S 为 H 的带标号有序拷贝（由单射 φ:Fin v↪Fin n 生成的边序列）。U_1,…,U_k 为 X 上的独立二项随机子集（参数 p），μ_i 照印刷版取 characteristic measure：x∈U_i 时为 |X|/|U_i|、否则为 0（注意原文证明里实际用的是 associated measure p⁻¹；按 as_printed 规则保留印刷版写法，不代改）。j∉L、|L|<k−1，ν_i 在 i∈L 时取 μ_i、否则取常数 1。对 e∈X 与 p≥n^{-1/m_r(H)}（m_r(H)=(k−1)/(v−r)），存在正的 a、A，使 P(*j(ν)(e) ≤ 3/2) ≥ 1 − 2 n^v exp(−A n^a)；a、A 的量词位置按印刷版放在 p 之后。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6942,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 7.4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 7.4）：∀ (r v k : ℕ) (edges : Fin k → Finset (Fin v)) (h : pStrictlyBalanced r v k edges), ∀ (n : ℕ) (j : Fin k) (L : Finset (Fin k)), j ∉ L → L.card + 1 < k → ∀ (e : { s : Finset (Fin n) // s.card = r }), ∀ (p : ℝ), (n : ℝ) ^ (-(1 / pMR r v k)) ≤ p → p ≤ 1 → ∃ (a A : ℝ), 0 < a ∧ 0 < A ∧ 1 - 2 * (n : ℝ) ^ v * Real.exp (-(A * (n : ℝ) ^ a)) ≤ pBinomProb (m := k) p (fun U => pConv (pCopies r n v k edges h.2.1) j (fun i => if i ∈ L then pCharMeas (U i) else fun _ => 1) e ≤ 3 / 2)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A3651s17.claim_1": {
    "original": "p. 42, full-measure open nested sets, locally fixed successive active sets differing by one, and locally linear LARS estimates, retaining printed inclusive endpoint k=m."
@@ -45542,11 +45552,31 @@
   },
   "A7194.claim_16": {
    "original": "If X, Y, and f:⊆X→Y are as in Theorem 4.5, and in addition X is countably based, then Q(f)∈Π⁰_2(X).",
-   "plain": "同 Theorem 4.5 的全部前提（X、Y 为准度量空间、d' 完全、f 部分连续），再加 X 有可数基，则 Q(f) 属于 Π⁰_2(X)。"
+   "plain": "同 Theorem 4.5 的全部前提（X、Y 为准度量空间、d' 完全、f 部分连续），再加 X 有可数基，则 Q(f) 属于 Π⁰_2(X)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4.6：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4.6）：∀ (X : Type u) (Y : Type v) [TopologicalSpace X] [TopologicalSpace Y] (d : QuasiMetric X) (d' : QuasiMetric Y), d.toTopologicalSpace = ‹TopologicalSpace X› → d'.toTopologicalSpace = ‹TopologicalSpace Y› → d'.Complete → SecondCountableTopology X → ∀ (f : PartialMap X Y), Continuous f.toFun → Pi0 (2 : Ordinal) (QfunAll d d' f)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7194.claim_19": {
    "original": "A subspace of a quasi-Polish space is quasi-Polish if and only if it is Π⁰_2.",
-   "plain": "X 拟 Polish，Y⊆X：Y（子空间）拟 Polish 当且仅当 Y∈Π⁰_2(X)。"
+   "plain": "X 拟 Polish，Y⊆X：Y（子空间）拟 Polish 当且仅当 Y∈Π⁰_2(X)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4.9：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4.9）：∀ (X : Type u) [TopologicalSpace X], IsQuasiPolish X → ∀ Y : Set X, @IsQuasiPolish Y inferInstance ↔ Pi0 (2 : Ordinal) Y",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7268.claim_1": {
    "original": "Let $G_{0}$ be a connected graph with vertices $u_{1},u_{2},u_{3},u_{4}$ $($$d_{G_{0}}(u_{1})=1$, $d_{G_{0}}(u_{2})$ $=2$, $d_{G_{0}}(u_{3})=3$ or $4$, $d_{G_{0}}(u_{4})=1$, $\\{u_{1}u_{2},u_{3}u_{4}\\}\\subseteq E(G_{0})$$)$. Suppose that $P=v_{1}v_{2}\\cdots v_{l}$ is a path. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P$ by attaching vertices $u_{1}v_{1}$. Let $G_{2}=G_{1}-u_{1}v_{1}+u_{4}v_{1}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",

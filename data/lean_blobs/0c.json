@@ -47374,6 +47374,30 @@
   "A6753.claim_10": {
    "original": "de la Vall\\'ee Poussin used the polynomial $(1+\\cos\\varphi)^2=\\frac{3}{2}+2\\cos\\varphi+\\cos2\\varphi$.",
    "plain": "照印版(as printed): 对所有实数 φ 断言 (1+cos φ)^2 = 3/2+2cos φ+cos(2φ). 注: 此处疑似笔误, 正确展开是 3/2+2cos φ+(1/2)cos(2φ)(作者本意), 但照印刷版原样写, 不顺手改. 本条原为 (intended) 读法, 按审核意见改成照印版; label 为系统匹配保留原样.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6753,
+     "verdict": "ok",
+     "note": "对照印刷版 Introduction example (intended)：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Introduction example (intended)）：∀ φ : ℝ, (1 + Real.cos φ) ^ 2 = 3 / 2 + 2 * Real.cos φ + Real.cos (2 * φ)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 6753,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6753",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ff66ccff",
@@ -47406,6 +47430,30 @@
   "A6806.claim_8": {
    "original": "Let a control system of the form $x^{(t+1)} = Ax^{(t)} + B(K^{(t)}(y^{(0)}, \\dots, y^{(t)}) + w^{(t)})$, $y^{(t)} = Cx^{(t)} + e^{(t)}$ be given. The following are equivalent: (i) The system is not resilient against $q$ attacks after $T$ steps; (ii) There exists $x \\neq 0$, and vectors $w^{(0)}, \\dots, w^{(T-2)}$ and $e^{(0)}, \\dots, e^{(T-1)}$ with $|\\mathrm{supp}(w^{(0)})\\cup\\dots\\cup\\mathrm{supp}(w^{(T-2)})|+|\\mathrm{supp}(e^{(0)})\\cup\\dots\\cup\\mathrm{supp}(e^{(T-1)})| \\leq 2q$ such that $\\mathcal{O}_T x^{(0)} + \\mathcal{M}_T [Bw^{(0)}; \\dots; Bw^{(T-2)}] + [e^{(0)}; \\dots; e^{(T-1)}] = 0 \\in \\mathbb{R}^{pT}$.",
    "plain": "对于同时存在传感器攻击与执行器攻击的线性控制系统，论文声称“(i) 系统在 $T$ 步后对 $q$ 次攻击不具弹性”等价于“(ii) 存在非零 $x \\neq 0$ 以及总支撑和不超过 $2q$ 的 $w, e$ 使 $\\mathcal{O}_T x + \\mathcal{M}_T [Bw] + e = 0$”。（该陈述按原文为假：条件 (ii) 漏掉了 $x=0$ 但 $Bw \\neq 0$ 的情形，存在 $n=2, m=1, p=4, T=2, q=1$ 的反例使 (i) 成立而 (ii) 不成立。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6806,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 7：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 7）：∀ (n m p T q : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) (C : Matrix (Fin p) (Fin n) ℝ) (Klaw : ∀ t : Fin T, (Fin (t.val + 1) → Fin p → ℝ) → (Fin m → ℝ)), 1 ≤ T → (¬ ActuatorResilient A B C Klaw q ↔ ∃ (x₀ : Fin n → ℝ) (w : Fin (T - 1) → Fin m → ℝ) (e : Fin T → Fin p → ℝ), x₀ ≠ 0 ∧ (Finset.univ.biUnion fun t : Fin (T - 1) => vecSupp (w t)).card + (Finset.univ.biUnion fun t : Fin T => vecSupp (e t)).card ≤ 2 * q ∧ ∀ t : Fin T, C.mulVec ((A ^ (t : ℕ)).mulVec x₀) + (∑ k : Fin (T - 1), if (k : ℕ)  …",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 6806,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6806",
+    "name": "refute_claim_8",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -47559,6 +47607,30 @@
   "A6871.claim_1": {
    "original": "Suppose $\\{u_k^d,y_k^d\\}_{k=0}^{N-1}$ is a trajectory of an LTI system $G$, where $u^d$ is persistently exciting of order $L+n$. Then, $\\{\\bar{u}_k,\\bar{y}_k\\}_{k=0}^{L-1}$ is a trajectory of $G$ if and only if there exists $\\alpha\\in\\mathbb{R}^{N-L+1}$ such that $\\begin{bmatrix}H_L(u^d)\\\\H_L(y^d)\\end{bmatrix}\\alpha=\\begin{bmatrix}\\bar{u}\\\\\\bar{y}\\end{bmatrix}$.",
    "plain": "设 $\\{u_k^d, y_k^d\\}_{k=0}^{N-1}$ 是阶为 $n$ 的最小实现 LTI 系统 $G$ 的一条输入-输出轨迹，且输入序列 $u^d$ 满足 $L+n$ 阶持续激励条件（$\\operatorname{rank}(H_{L+n}(u^d)) = m(L+n)$）。则长度为 $L$ 的输入-输出序列 $\\{\\bar{u}_k, \\bar{y}_k\\}_{k=0}^{L-1}$ 是 $G$ 的轨迹当且仅当存在向量 $\\alpha \\in \\mathbb{R}^{N-L+1}$ 使得 $\\begin{bmatrix}H_L(u^d)\\\\H_L(y^d)\\end{bmatrix}\\alpha = \\begin{bmatrix}\\bar{u}\\\\\\bar{y}\\end{bmatrix}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6871,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1）：∀ {n m p N L : ℕ} (G : LTISystem n m p) (ud : Fin N → Fin m → ℝ) (yd : Fin N → Fin p → ℝ) (ubar : Fin L → Fin m → ℝ) (ybar : Fin L → Fin p → ℝ), IsMinimal G → IsTrajectory G ud yd → IsPersistentlyExciting (L + n) ud → (IsTrajectory G ubar ybar ↔ ∃ α : Fin (N - L + 1) → ℝ, hankelMat L ud *ᵥ α = Function.uncurry ubar ∧ hankelMat L yd *ᵥ α = Function.uncurry ybar)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6871,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6871",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47807,11 +47879,31 @@
   },
   "A7194.claim_5": {
    "original": "For α>2, each A∈Σ⁰_α(X) can be expressed in the form A=⋃_{i∈ω}B_i, where for each i, B_i is in Π⁰_{β_i}(X) for some β_i<α.",
-   "plain": "α>2（原文没有再加 α<ω₁，照印刷版），A∈Σ⁰_α：存在 B:ℕ→Set X 与 β:ℕ→Ordinal，使每个 β_i<α、B_i∈Π⁰_{β_i}，且 A=⋃_i B_i。"
+   "plain": "α>2（原文没有再加 α<ω₁，照印刷版），A∈Σ⁰_α：存在 B:ℕ→Set X 与 β:ℕ→Ordinal，使每个 β_i<α、B_i∈Π⁰_{β_i}，且 A=⋃_i B_i。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 2.6：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 2.6）：∀ (X : Type u) [TopologicalSpace X] (α : Ordinal.{0}), 2 < α → ∀ A : Set X, Sigma0 α A → ∃ (B : ℕ → Set X) (β : ℕ → Ordinal.{0}), (∀ i, β i < α) ∧ (∀ i, Pi0 (β i) (B i)) ∧ A = ⋃ i, B i",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7259.claim_10": {
    "original": "Let $K$ be a forest and let $\\nu(K)$ be its induced matching number. Suppose that $G$ and $H$ are induced subgraphs of $K$ such that $$E_H \\cup E_G = E_K \\text{ and } E_H \\cap E_G = \\emptyset.$$ Then, for all $s \\ge 1$, we have $$\\reg(I(H)+I(G)^s) \\le 2s + \\nu(K)-1.$$",
-   "plain": "K 是 Fin n 上的森林（IsAcyclic），G、H 是 K 的诱导子图，且边集满足 E_H ∪ E_G = E_K、E_H ∩ E_G = ∅（Lean 里写成逐边等价 K.Adj u v ↔ H.Adj u v ∨ G.Adj u v，以及不相交 ∀ u v, ¬(H.Adj u v ∧ G.Adj u v)）。则对 s ≥ 1，reg(I(H) + I(G)^s) ≤ 2s + ν(K) − 1；其中 I(H)+I(G)^s 的生成元集取 edgeGens H ∪ powGens G s。"
+   "plain": "K 是 Fin n 上的森林（IsAcyclic），G、H 是 K 的诱导子图，且边集满足 E_H ∪ E_G = E_K、E_H ∩ E_G = ∅（Lean 里写成逐边等价 K.Adj u v ↔ H.Adj u v ∨ G.Adj u v，以及不相交 ∀ u v, ¬(H.Adj u v ∧ G.Adj u v)）。则对 s ≥ 1，reg(I(H) + I(G)^s) ≤ 2s + ν(K) − 1；其中 I(H)+I(G)^s 的生成元集取 edgeGens H ∪ powGens G s。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 4.5：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 4.5）：∀ (n s : ℕ) (K G H : SimpleGraph (Fin n)), K.IsAcyclic → IsInducedSubgraph G K → IsInducedSubgraph H K → (∀ u v, K.Adj u v ↔ H.Adj u v ∨ G.Adj u v) → (∀ u v, ¬ (H.Adj u v ∧ G.Adj u v)) → 1 ≤ s → reg (edgeGens H ∪ powGens G s) ≤ 2 * s + inducedMatchingNumber K - 1",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7268.claim_8": {
    "original": "\\cite{ghas2018,ggda2017} $G\\in CU_{n}$ and $n_{1}(G)\\leq 2$ if and only if $G$ belongs to one of equivalence classes given in Table \\ref{table2}.",

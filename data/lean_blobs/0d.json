@@ -44278,6 +44278,30 @@
   "A6806.claim_4": {
    "original": "Let $A \\in \\mathbb{R}^{n \\times n}$, $B \\in \\mathbb{R}^{n \\times 1}$ and $C \\in \\mathbb{R}^{p \\times n}$ and assume that the pair $(A,B)$ is controllable. Then there exists a finite set $F \\subset \\mathbb{C}$ such that for any choice of $n$ numbers $\\lambda_1, \\dots, \\lambda_n \\in \\mathbb{C}\\backslash F$ such that the $\\lambda_i$'s have distinct magnitudes, there exists $K \\in \\mathbb{R}^{1 \\times n}$ such that: the eigenvalues of the closed-loop matrix $A+BK$ are $\\lambda_1, \\dots, \\lambda_n$, and the number of correctable errors after $n$ steps for the pair $(A+BK,C)$ is maximal (equal to $\\lceil p/2 - 1 \\rceil$).",
    "plain": "设 $(A,B)$ 可控（$A \\in \\mathbb{R}^{n\\times n}, B \\in \\mathbb{R}^{n\\times 1}, C \\in \\mathbb{R}^{p\\times n}$）。论文声称存在有限集 $F \\subset \\mathbb{C}$，使得对任意 $n$ 个模长互异的 $\\lambda_1,\\dots,\\lambda_n \\in \\mathbb{C}\\setminus F$，存在实状态反馈矩阵 $K \\in \\mathbb{R}^{1\\times n}$ 使闭环矩阵 $A+BK$ 的特征值为 $\\lambda_1,\\dots,\\lambda_n$ 且 $(A+BK,C)$ 在 $n$ 步后可纠正最大数目 $\\lceil p/2 - 1 \\rceil$ 的错误。（该陈述按原文为假：既未排除 $C$ 含零行如 $C=0$，又允许任意非实且模长互异的复特征值由实矩阵 $A+BK$ 实现。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6806,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 4）：∀ (n p : ℕ), 1 ≤ n → 1 ≤ p → ∀ (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin 1) ℝ) (C : Matrix (Fin p) (Fin n) ℝ), IsControllable A B → ∃ F : Set ℂ, F.Finite ∧ ∀ lam : Fin n → ℂ, (∀ i, lam i ∉ F) → (∀ i j, i ≠ j → ‖lam i‖ ≠ ‖lam j‖) → ∃ K : Matrix (Fin 1) (Fin n) ℝ, ((A + B * K).map (algebraMap ℝ ℂ)).charpoly = ∏ i : Fin n, (Polynomial.X - Polynomial.C (lam i)) ∧ AreCorrectable (T := n) (A + B * K) C ((p - 1) / 2) ∧ ∀ q : ℕ, AreCorrectable (T := n) (A + B * K) C q → q ≤ (p - 1) / 2",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 6806,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6806",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -44412,7 +44436,17 @@
   },
   "A7085.claim_2": {
    "original": "In the notation above: if $A$ are expanders in a uniform way (i.e. same $k$ and $\\vare$) and $B$ is a bounded product of $A$, then $B$ are also expanders in a uniform way (for some $k'$ and $\\vare'$ which depend on $k$ and $\\vare$).",
-   "plain": "把群族 A={A_i}、B={B_j} 形式化为带有限生成集（对称）的有限群族。有界积：存在 m，使每个 B_j 都有 A_{i_1},…,A_{i_m} 和同态 φ_t: A_{i_t}→B_j，使 B_j 作为集合等于 φ_1(A_{i_1})···φ_m(A_{i_m})（即每个元素都能写成 m 个像中元素的乘积）。一致 expander：存在 k、ε>0，使族里每个生成集大小都是 k 且相应的 Cayley 图都是 ε-expander。结论：若 A 一致 expander 且 B 是 A 的有界积，则 B 也一致 expander（k'、ε' 依赖 k、ε）。"
+   "plain": "把群族 A={A_i}、B={B_j} 形式化为带有限生成集（对称）的有限群族。有界积：存在 m，使每个 B_j 都有 A_{i_1},…,A_{i_m} 和同态 φ_t: A_{i_t}→B_j，使 B_j 作为集合等于 φ_1(A_{i_1})···φ_m(A_{i_m})（即每个元素都能写成 m 个像中元素的乘积）。一致 expander：存在 k、ε>0，使族里每个生成集大小都是 k 且相应的 Cayley 图都是 ε-expander。结论：若 A 一致 expander 且 B 是 A 的有界积，则 B 也一致 expander（k'、ε' 依赖 k、ε）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7085,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 2.9：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 2.9）：∀ (F B : EgGroupFamily), EgUniformExpander F → EgBoundedProduct F B → EgUniformExpander B",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7173.claim_14": {
    "original": "Proposition 6.1. Let G be a connected graph with n ≥ 2 vertices and m edges. Then ((δ+2)^2/2)R(G) + (m^2-n^2+n)/2 ≤ R(S(G)) ≤ ((Δ+2)^2/2)R(G) + (m^2-n^2+n)/2. Equalities in both sides hold if and only if G is regular.",

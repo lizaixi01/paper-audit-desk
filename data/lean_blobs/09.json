@@ -46291,6 +46291,30 @@
   "A6872.claim_1": {
    "original": "Fix $\\delta > 0$, over random unit vectors $u$, $\\mathbb{E}_{u \\in \\mathbb{S}}[f(x + \\delta u) u] = \\frac{\\delta}{d} \\nabla \\hat{f}(x)$.",
    "plain": "设维度 $d \\ge 1$，步长 $\\delta > 0$，$f : \\mathbb{R}^d \\to \\mathbb{R}$ 连续，定义单位球平均平滑函数 $\\hat{f}(x) = \\mathbb{E}_{v \\in \\mathbb{B}}[f(x + \\delta v)]$。则对任意 $x \\in \\mathbb{R}^d$，$\\hat{f}$ 在 $x$ 处可微（存在梯度 $\\nabla \\hat{f}(x)$），且在单位球面 $\\mathbb{S}^{d-1}$ 上均匀随机取 $u$ 时满足 $\\mathbb{E}_{u \\in \\mathbb{S}}[f(x + \\delta u) u] = \\frac{\\delta}{d} \\nabla \\hat{f}(x)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6872,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 1）：∀ (d : ℕ), 0 < d → ∀ (δ : ℝ), 0 < δ → ∀ (f : EuclideanSpace ℝ (Fin d) → ℝ), Continuous f → ∀ (x : EuclideanSpace ℝ (Fin d)), ∃ g : EuclideanSpace ℝ (Fin d), HasGradientAt (bgdSmooth f δ) g x ∧ bgdSphereExpect d (fun u => f (x + δ • u.1) • u.1) = (δ / (d : ℝ)) • g",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -46414,6 +46438,30 @@
   "A7064.claim_1": {
    "original": "Let $\\alpha,c,n,m$ be such that $0<\\alpha\\leq1, 1\\leq c\\log n\\leq\\alpha m/2+1,$ and let $G$ be a bipartite graph with parts $A$ and $B$ of size $m$ and $n.$ If $e\\left( G\\right) \\geq\\alpha mn,$ then $G$ contains a $K_{2}\\left( s,t\\right) $ with parts $S\\subset A$ and $T\\subset B$ such that $\\left\\vert S\\right\\vert =\\left\\lfloor c\\log n\\right\\rfloor $ and $\\left\\vert T\\right\\vert =t>n^{1-c\\log\\alpha/2}.$",
    "plain": "按印刷版形式化二部图完全二部子图扩张引理：对实数 α,c 与自然数 n,m，若 0<α≤1、1≤c·log n≤α·m/2+1，且二部图 G（两部为大小 m 和 n 的 A、B）满足 e(G)≥α·m·n，则存在 S⊂A、T⊂B 使 S 与 T 之间全相邻（即 K_2(s,t)），且 |S|=⌊c·log n⌋、|T|>n^{1-c·log α/2}。读法说明：log 取自然对数（Real.log；原文未规定底数，邻近的 Lemma 4.2 用 exp(c^{-r}) 与 log n 配对，Mathlib 也只有自然对数）；K_2(s,t) 按完全二部图 K_{s,t} 读（原文第 387 行把诱导 4-圈写作 K_2(2)）；指数按 TeX 优先级把 log α/2 读作 (log α)/2，若读作 log(α/2) 结论同样为假。印刷版此条不成立：0<α≤1 且 c·log n≥1 时 1-c·log α/2≥1，于是 n^{1-c·log α/2}≥n≥|T|，与 |T|>n^{1-c·log α/2} 矛盾；具体反例取 K_{2,3}（α=1/2, c=1, n=3, m=2，此时 ⌊log 3⌋=1，而 3^{1+log 2/2}>3）。按 as_printed 原样保留印刷版，不做修正；claims.lean 里附带 refute_claim_1 给出该反例，供审计。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7064,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 4.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 4.3）：∀ (α c : ℝ) (n m : ℕ), 0 < α → α ≤ 1 → 1 ≤ c * Real.log (n : ℝ) → c * Real.log (n : ℝ) ≤ α * (m : ℝ) / 2 + 1 → ∀ (G : SimpleGraph (Fin m ⊕ Fin n)), (∀ u v, G.Adj u v → (u.isLeft ∧ v.isRight) ∨ (u.isRight ∧ v.isLeft)) → (G.edgeFinset.card : ℝ) ≥ α * (m : ℝ) * (n : ℝ) → ∃ (S : Finset (Fin m)) (T : Finset (Fin n)), (∀ a ∈ S, ∀ b ∈ T, G.Adj (Sum.inl a) (Sum.inr b)) ∧ S.card = Nat.floor (c * Real.log (n : ℝ)) ∧ (T.card : ℝ) > (n : ℝ) ^ (1 - c * Real.log α / 2)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 7064,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A7064",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ff66ccff",
@@ -46511,11 +46559,31 @@
   },
   "A7259.claim_1": {
    "original": "Let $G$ be a forest with edge ideal $I = I(G)$. Let $\\nu(G)$ denote the induced matching number of $G$. Then for all $s \\ge 1$, we have $$\\reg(I^s) = 2s + \\nu(G)-1.$$",
-   "plain": "G 是 Fin n 上的简单无环图（森林），I = I(G) 是边理想，ν(G) = inducedMatchingNumber G 是最大诱导匹配的大小。结论：对所有 s ≥ 1，reg(I^s) = 2s + ν(G) − 1。reg 是按论文定义 2.1 的 Castelnuovo–Mumford 正则度；文件里用 Taylor 复形的多重分次 Betti 数把它算出来（β_{i,α} = dim ker ∂_i − dim im ∂_{i+1}，reg(I) = max{|α| − i : β_{i,α} ≠ 0} + 1，最后 +1 是从 R/I 回到理想 I）。n 为顶点数，s ≥ 1。"
+   "plain": "G 是 Fin n 上的简单无环图（森林），I = I(G) 是边理想，ν(G) = inducedMatchingNumber G 是最大诱导匹配的大小。结论：对所有 s ≥ 1，reg(I^s) = 2s + ν(G) − 1。reg 是按论文定义 2.1 的 Castelnuovo–Mumford 正则度；文件里用 Taylor 复形的多重分次 Betti 数把它算出来（β_{i,α} = dim ker ∂_i − dim im ∂_{i+1}，reg(I) = max{|α| − i : β_{i,α} ≠ 0} + 1，最后 +1 是从 R/I 回到理想 I）。n 为顶点数，s ≥ 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1.1）：∀ (n s : ℕ) (G : SimpleGraph (Fin n)), G.IsAcyclic → 1 ≤ s → forestReg n s G",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7259.claim_11": {
    "original": "Let $G$ be a forest with edge ideal $I=I(G)$. Let $\\nu(G)$ denote the induced matching number of $G$. Then for all $s \\ge 1$, we have $$\\reg(I^s) = 2s + \\nu(G)-1.$$",
-   "plain": "与 claim_1（Theorem 1.1）同一印刷结论的第 4 节版本：G 为森林，I = I(G)，ν(G) 为诱导匹配数，则对所有 s ≥ 1，reg(I^s) = 2s + ν(G) − 1。"
+   "plain": "与 claim_1（Theorem 1.1）同一印刷结论的第 4 节版本：G 为森林，I = I(G)，ν(G) 为诱导匹配数，则对所有 s ≥ 1，reg(I^s) = 2s + ν(G) − 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4.6：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4.6）：∀ (n s : ℕ) (G : SimpleGraph (Fin n)), G.IsAcyclic → 1 ≤ s → forestReg n s G",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7273.claim_15": {
    "original": "\\begin{proposition}\n$\\pi$ is measure preserving: $\\P = \\Pp \\circ \\pi^{-1}$.\n\\end{proposition}",

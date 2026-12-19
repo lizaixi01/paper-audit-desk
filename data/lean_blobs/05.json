@@ -44337,6 +44337,30 @@
   "A6872.claim_5": {
    "original": "For any $x$ in $(1-\\alpha)S$ and any $y$ in $S$, $|c_t(x) - c_t(y)| \\leq \\frac{2C}{\\alpha r} |x - y|$.",
    "plain": "设 $S \\subseteq \\mathbb{R}^d$ 为凸集，$\\alpha \\in (0, 1]$，$r > 0$，$r\\mathbb{B} \\subseteq S$，$C \\ge 0$，$c$ 在 $S$ 上凸且满足 $|c(z)| \\le C$。则对任意 $x \\in (1-\\alpha)S$ 与 $y \\in S$，成立有效 Lipschitz 界 $|c(x) - c(y)| \\le \\frac{2C}{\\alpha r}\\|x - y\\|$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6872,
+     "verdict": "ok",
+     "note": "对照印刷版 Observation 3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Observation 3）：∀ (d : ℕ) (α r C : ℝ), 0 < α → α ≤ 1 → 0 < r → 0 ≤ C → ∀ (S : Set (EuclideanSpace ℝ (Fin d))), Convex ℝ S → Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) r ⊆ S → ∀ (c : EuclideanSpace ℝ (Fin d) → ℝ), ConvexOn ℝ S c → (∀ z ∈ S, |c z| ≤ C) → ∀ x ∈ bgdScale (1 - α) S, ∀ y ∈ S, |c x - c y| ≤ (2 * C / (α * r)) * ‖x - y‖",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-19T12:27:59Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -44458,7 +44482,17 @@
   },
   "A7035.claim_2": {
    "original": "Let $I$ be a square-free monomial ideal, and let $\\Lambda$ be any subset of the variables. We relabel the variables so that $\\Lambda = \\{x_1,...,x_i\\}$. Then either there exists a $j$ with $1\\leq j\\leq i$ such that $\\pd(S/I)  = \\pd(S/((I,x_1,...,x_{j-1}) \\colon x_j))$ or $\\pd(S/I) = \\pd(S/(I,x_1,...,x_i))$. (Wherever applicable, we set $x_0 = 0$).",
-   "plain": "设 I 是 S = K[x_1,…,x_n] 中的方自由单项式理想，Λ 是任意变量子集。原文说可重命名变量使 Λ = {x_1,…,x_i}，所以这里直接取 Λ 为前 i 个变量（i ≤ n）。则或者存在 j（1 ≤ j ≤ i）使 pd(S/I) = pd(S/((I, x_1,…,x_{j-1}) : x_j))，或者 pd(S/I) = pd(S/(I, x_1,…,x_i))。x_0 = 0 的约定对应 j = 1 时 span 空集。pd 用 Mathlib 模范畴的投射维数表示，S/I 是商模。"
+   "plain": "设 I 是 S = K[x_1,…,x_n] 中的方自由单项式理想，Λ 是任意变量子集。原文说可重命名变量使 Λ = {x_1,…,x_i}，所以这里直接取 Λ 为前 i 个变量（i ≤ n）。则或者存在 j（1 ≤ j ≤ i）使 pd(S/I) = pd(S/((I, x_1,…,x_{j-1}) : x_j))，或者 pd(S/I) = pd(S/(I, x_1,…,x_i))。x_0 = 0 的约定对应 j = 1 时 span 空集。pd 用 Mathlib 模范畴的投射维数表示，S/I 是商模。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7035,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 5.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 5.1）：∀ (n : ℕ) (K : Type) [Field K] (I : Ideal (MvPolynomial (Fin n) K)) (i : ℕ) (hi : i ≤ n), IsSquarefreeMonomialIdeal I → (∃ j : ℕ, ∃ (hj1 : 1 ≤ j), ∃ (hji : j ≤ i), pdOfIdeal I = pdOfIdeal ((I + varSpan K (j - 1)).colon {(MvPolynomial.X ⟨j - 1, by omega⟩ : MvPolynomial (Fin n) K)})) ∨ pdOfIdeal I = pdOfIdeal (I + varSpan K i)",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7056.claim_8": {
    "original": "Let m_i∈R\\(0,1) and x>0 such that the generalized polylogarithm H_{m1,...,ml}(x+1) is defined. If (m1,...,ml)≠(1,0,...,0): H_{m1,...,ml}(x+1) = H_{m1,...,ml}(1) + H_{m1-1}(x)H_{m2,...,ml}(1) + ... + H_{m1-1,...,m_{l-1}-1}(x)H_{ml}(1) + H_{m1-1,...,ml-1}(x). If (m1,...,ml)=(1,0,...,0): H_{m1,...,ml}(x+1) = H_{1,0,...,0}(1) - H_{0,-1,...,-1}(x).",
@@ -44476,19 +44510,59 @@
   },
   "A7068.claim_1": {
    "original": "\\frac{h(X)}{k} \\le \\vare (X) \\le h (X)",
-   "plain": "对有限无向图 X（邻接矩阵 A，允许重边与自环，按行和定义 k-正则），若 k>0，则 Cheeger 常数 h(X) 满足 h(X)/k ≤ ε(X) ≤ h(X)。这里 ε(X) 是使 X 成为 ε-expander 的最大 ε（本文件取集合 {ε | 0<ε 且 X 是 ε-expander} 的上确界）；h(X) 是对所有把顶点集分成两个非空部分的划分 V=Y1⊔Y2 取 |E(Y1,Y2)|/min(|Y1|,|Y2|) 的最小值。按原文，∂Y 是顶点边界（与 Y 相邻且在 Y 外的顶点），ε-expander 只对 |Y|≤|V|/2 的 Y 要求 |∂Y|≥ε|Y|；E(Y1,Y2) 的边数用邻接矩阵逐项求和（重边按重数计）。原文定义 h 时没有写明划分要求两部分非空，本文件加上非空以避免 min 为 0 时的除零；对通常的图这是标准读法。"
+   "plain": "对有限无向图 X（邻接矩阵 A，允许重边与自环，按行和定义 k-正则），若 k>0，则 Cheeger 常数 h(X) 满足 h(X)/k ≤ ε(X) ≤ h(X)。这里 ε(X) 是使 X 成为 ε-expander 的最大 ε（本文件取集合 {ε | 0<ε 且 X 是 ε-expander} 的上确界）；h(X) 是对所有把顶点集分成两个非空部分的划分 V=Y1⊔Y2 取 |E(Y1,Y2)|/min(|Y1|,|Y2|) 的最小值。按原文，∂Y 是顶点边界（与 Y 相邻且在 Y 外的顶点），ε-expander 只对 |Y|≤|V|/2 的 Y 要求 |∂Y|≥ε|Y|；E(Y1,Y2) 的边数用邻接矩阵逐项求和（重边按重数计）。原文定义 h 时没有写明划分要求两部分非空，本文件加上非空以避免 min 为 0 时的除零；对通常的图这是标准读法。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7068,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 1.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 1.3）：∀ (V : Type) [Fintype V] [DecidableEq V] (X : EgGraph V) (k : ℕ), egRegular X k → 0 < k → egCheeger X / (k : ℝ) ≤ egExpansion X ∧ egExpansion X ≤ egCheeger X",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7194.claim_2": {
    "original": "If β<α then Σ⁰_β(X)∪Π⁰_β(X)⊆Δ⁰_α(X).",
-   "plain": "任意拓扑空间 X，任意序数 β<α，任意 A：若 A∈Σ⁰_β 或 A∈Π⁰_β，则 A∈Δ⁰_α（即同时属于 Σ⁰_α 与 Π⁰_α）。"
+   "plain": "任意拓扑空间 X，任意序数 β<α，任意 A：若 A∈Σ⁰_β 或 A∈Π⁰_β，则 A∈Δ⁰_α（即同时属于 Σ⁰_α 与 Π⁰_α）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 2.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 2.3）：∀ (X : Type u) [TopologicalSpace X] (α β : Ordinal.{0}), β < α → ∀ A : Set X, (Sigma0 β A ∨ Pi0 β A) → Delta0 α A",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7259.claim_4": {
    "original": "If $G$ contains a Hamiltonian cycle then $$\\reg(I(G)) \\le \\Big\\lfloor \\dfrac{n}{3} \\Big\\rfloor + 1.$$",
-   "plain": "照印刷版（as_printed）：G 含 Hamiltonian cycle（存在 a 与 G.Walk a a 且 p.IsHamiltonianCycle，即经过每个顶点恰好一次并回到起点）。结论：reg(I(G)) ≤ ⌊n/3⌋ + 1，Lean 里为 n / 3 + 1。注意印刷版这一条没有 Theorem 3.2 里的弦条件；C_5 是该不等式的一个反例，疑似笔误，但按印刷版原样写，不擅自补条件。"
+   "plain": "照印刷版（as_printed）：G 含 Hamiltonian cycle（存在 a 与 G.Walk a a 且 p.IsHamiltonianCycle，即经过每个顶点恰好一次并回到起点）。结论：reg(I(G)) ≤ ⌊n/3⌋ + 1，Lean 里为 n / 3 + 1。注意印刷版这一条没有 Theorem 3.2 里的弦条件；C_5 是该不等式的一个反例，疑似笔误，但按印刷版原样写，不擅自补条件。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1.3(2)：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1.3(2)）：∀ (n : ℕ) (G : SimpleGraph (Fin n)), (∃ (a : Fin n) (p : G.Walk a a), p.IsHamiltonianCycle) → reg (powGens G 1) ≤ n / 3 + 1",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7259.claim_13": {
    "original": "Let $C_n$ be the $n$-cycle and assume that its vertices (in order) are $x_1, \\dots, x_n$. Let $I = I(C_n)$. Then $$x_n^2 \\in (I^{s+1} : M),$$ where $M$ is a minimal generator of $I^s$, if and only if $n$ is odd, say $n=2l+1$ for some $1 \\le l \\le s$, and $$M = (x_1x_2) \\dots (x_{2l-1}x_{2l})N \\text{ with } N \\in I^{s-l}.$$ In this case we also have $x_nx_j \\in I^{s+1} : M$ for all $j = 1, \\dots, n$.",
-   "plain": "C_n = cycleGraph n（n ≥ 3）。为了避开 Mathlib 没有分次模正则度的问题，这一条不用多项式环，而用单项式的指数向量 m : Fin n →₀ ℕ：inPow G s m 表示 m 能写成 s 条边（可重复）的指数和，也就是 m ∈ I(G)^s；vertex j 就是变量 x_j（x_1 对应 0，x_n 对应 n−1）。IsMinGen 表示 M 是 I^s 的极小生成元（M ∈ I^s，且 I^s 中任何整除 M 的元素都被 M 整除）。结论：(x_n^2 · M ∈ I^{s+1}) 当且仅当存在 l，1 ≤ l ≤ s，n = 2l+1，且 M = (x_1x_2)⋯(x_{2l−1}x_{2l}) · N（prefixSum n l hn）其中 N ∈ I^{s−l}；并且在此情形下对所有 j ∈ {1,...,n}，x_n x_j · M ∈ I^{s+1}（即 x_n x_j ∈ (I^{s+1} : M)）。"
+   "plain": "C_n = cycleGraph n（n ≥ 3）。为了避开 Mathlib 没有分次模正则度的问题，这一条不用多项式环，而用单项式的指数向量 m : Fin n →₀ ℕ：inPow G s m 表示 m 能写成 s 条边（可重复）的指数和，也就是 m ∈ I(G)^s；vertex j 就是变量 x_j（x_1 对应 0，x_n 对应 n−1）。IsMinGen 表示 M 是 I^s 的极小生成元（M ∈ I^s，且 I^s 中任何整除 M 的元素都被 M 整除）。结论：(x_n^2 · M ∈ I^{s+1}) 当且仅当存在 l，1 ≤ l ≤ s，n = 2l+1，且 M = (x_1x_2)⋯(x_{2l−1}x_{2l}) · N（prefixSum n l hn）其中 N ∈ I^{s−l}；并且在此情形下对所有 j ∈ {1,...,n}，x_n x_j · M ∈ I^{s+1}（即 x_n x_j ∈ (I^{s+1} : M)）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7259,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 5.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 5.1）：∀ (n s : ℕ) (h : 3 ≤ n) (M : Fin n →₀ ℕ), IsMinGen (SimpleGraph.cycleGraph n) s M → (inPow (SimpleGraph.cycleGraph n) (s + 1) (vertex (n := n) ⟨n - 1, by omega⟩ + vertex (n := n) ⟨n - 1, by omega⟩ + M) ↔ colonConclusion n s M) ∧ (colonConclusion n s M → ∀ j : Fin n, inPow (SimpleGraph.cycleGraph n) (s + 1) (vertex (n := n) ⟨n - 1, by omega⟩ + vertex j + M))",
+     "at": "2026-12-19T12:27:59Z"
+    }
+   ]
   },
   "A7268.claim_3": {
    "original": "Let $G_{0}$ be a connected graph with the vertex $x$ $($$d_{G_{0}}(x)=1$ or $2$$)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P_{1}$ and $P_{2}$ by attaching vertices $u_{1}x$ and $v_{1}x$. Let $G_{2}=G_{1}-u_{1}x+u_{1}v_{l}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
