@@ -1,0 +1,34 @@
+import Mathlib
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Audit.A5487s17
+
+open Set
+abbrev D := ENNReal
+abbrev I := Set.Icc (0 : ℝ) 1
+abbrev F := D → I
+
+def distLaw (f : F) :=
+  f 0 = 0 ∧ f ⊤ = 1 ∧ Monotone f ∧
+  ∀ t ∈ Ioo (0 : D) ⊤, ContinuousWithinAt f (Iic t) t
+
+def opLaw {A : Type} [Preorder A] (e : A) (m : A → A → A) :=
+  (∀ x, m e x = x) ∧ (∀ x y, m x y = m y x) ∧
+  (∀ x y z, m x (m y z) = m (m x y) z) ∧
+  (∀ x, Monotone (m x)) ∧ (∀ y, Monotone fun x => m x y)
+
+def strict (f : F) := distLaw f ∧ Continuous f ∧ StrictMono f
+
+noncomputable def combine (L : D → D → D) (T : I → I → I) (f g : F) (x : D) : I :=
+  if x = ⊤ then 1 else sSup {u | ∃ r s : D, L r s < x ∧ u = T (f r) (g s)}
+
+-- Closure in the ambient semigroup, retaining the printed order of the variables in TS.
+def claim_1 : Prop := ∀ (T : I → I → I) (L : D → D → D),
+    opLaw 1 T → Continuous (Function.uncurry T) → opLaw 0 L →
+    Continuous (Function.uncurry L) →
+    ((∀ f g : F, strict f → strict g → strict (combine L T f g)) ↔
+     (∀ x x' y y' : D, x < x' → y < y' → L x y < L x' y') ∧
+     (∀ x y x' y' : I, x < y → x' < y' → T x y < T x' y'))
+
+end Audit.A5487s17
