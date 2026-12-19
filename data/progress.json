@@ -2130,10 +2130,10 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1132,
-   "todo": 120,
-   "wait": 789,
+   "todo": 121,
+   "wait": 788,
    "done": 165,
-   "act_papers": 35,
+   "act_papers": 36,
    "claimed": 0,
    "papers": [
     {
@@ -4207,6 +4207,209 @@
      ],
      "todo": 7,
      "wait": 1,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1711.11176",
+     "title": "COMBINATORIAL APPLICATIONS OF THE HODGE–RIEMANN RELATIONS",
+     "rows": [
+      {
+       "id": "A7389.claim_13",
+       "k": "frozen",
+       "label": "Example 9"
+      },
+      {
+       "id": "A3515.claim_1",
+       "k": "stuck",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A3515.claim_2",
+       "k": "stuck",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A3515.claim_3",
+       "k": "stuck",
+       "label": "Theorem 4"
+      },
+      {
+       "id": "A6104.claim_4",
+       "k": "stuck",
+       "label": "Theorem 12"
+      },
+      {
+       "id": "A3515.claim_11",
+       "k": "proved_wait",
+       "label": "Definition 10"
+      },
+      {
+       "id": "A3515.claim_12",
+       "k": "proved_wait",
+       "label": "Definition 11"
+      },
+      {
+       "id": "A3515.claim_5",
+       "k": "proved_wait",
+       "label": "Proof step: signature implies the two-by-two determinant inequality"
+      },
+      {
+       "id": "A3515.claim_6",
+       "k": "proved_wait",
+       "label": "Definition 3"
+      },
+      {
+       "id": "A3515.claim_7",
+       "k": "proved_wait",
+       "label": "Example 5"
+      },
+      {
+       "id": "A3515.claim_8",
+       "k": "proved_wait",
+       "label": "Example 6"
+      },
+      {
+       "id": "A3515.claim_9",
+       "k": "proved_wait",
+       "label": "Example 13"
+      },
+      {
+       "id": "A6104.claim_10",
+       "k": "proved_wait",
+       "label": "Example 8"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3371.claim_1",
+       "label": "Theorem 1",
+       "why": "卡点：这就是 Aleksandrov 定理本身（Aleksandrov 1938，252 行引文）。证明需 C^d 上 HR（273 行 Timorin/Gromov）的 primitive 分解与签名论证，Mathlib 无 mixed discriminant 与 HR 形式签名理论。已试方向：claim_5 给出 interlacing 的一步（签名一且二次型非负推出 AF 不等式），但从 HR 在 primitive 超平面上的正定性推出签名恰一需 PD/HL 结构，未完成。反例方向：无，正文 253 行的非零假设已编码。",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_10",
+       "label": "Example 8",
+       "why": "Paper: \"Let $E$ be the set of edges of a finite graph $G$. Call a subset $F$ of $E$ a flat when there is no edge in $E \\setminus F$ whose endpoints are connected by a path in $F$. This defines a \\emph{graphic matroid} on $E$.\" The Lean only proves two of the four flat axioms (intersection-closure and ∅ being a flat); axiom (1) that E itself is a flat and axiom (3) on flats covering F, and hence the actual assertion that these flats form a matroid, are absent. It also drops the printed restrictio",
+       "replacement": "A6104",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_11",
+       "label": "Definition 10",
+       "why": "",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_12",
+       "label": "Definition 11",
+       "why": "Paper: \"A real-valued function $c$ on $2^E$ is said to be \\emph{strictly submodular} if $c_\\varnothing=0, \\quad c_E=0$, and, for any two incomparable subsets $I_1,I_2 \\subseteq E$, $c_{I_1}+c_{I_2} > c_{I_1\\,\\cap\\,I_2} +c_{I_1\\,\\cup\\,I_2}$\", followed by the definition of L_c and of the cone K(M). The Lean does not define strict submodularity for an arbitrary real-valued c, nor L_c ∈ A^1(M) or K(M); it merely verifies the conditions for one hard-coded instance c(I)=|I|·|E∖I| (true, since the diff",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_13",
+       "label": "Example 9",
+       "why": "Paper Example 9 defines a projective space by (1)–(3), defines subspaces, and asserts: \"For any finite subset $E$ of $\\mathbb{P}$, the collection of sets of the form $E \\cap \\mathbb{S}$ has the structure of a matroid.\" The Lean transcribes (1)–(3) correctly (three distinct points for 'more than two', unique line, all four non-collinearity conditions) but its conclusion is only a restatement of axiom (1) via (2); the subspace notion and the matroid assertion about E ∩ S — the actual content of th",
+       "replacement": "A7389",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_2",
+       "label": "Theorem 2",
+       "why": "Paper: \"$V(\\mathrm{P}_1,\\ldots,\\mathrm{P}_d)=\\frac{\\partial^d}{\\partial t_1 \\cdots \\partial t_d}\\text{vol}_\\mathbf{P}(0,\\ldots,0)$\" and \"The matrix $\\mathrm{AF}$ has exactly one positive eigenvalue\" (under \"If $\\textrm{AF}\\neq 0$\"). With that definition the Minkowski expansion is vol(∑t_iP_i) = ∑_f V(P∘f)∏t with NO prefactor; the Lean's axiom inserts 1/(m+2)!, so its Vfun is d!·V (e.g. Vfun(P,…,P) = d!·vol(P), whereas the paper's V(P,…,P)=vol(P)). The hypothesis is satisfiable (take Vfun = d!·V)",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_3",
+       "label": "Theorem 4",
+       "why": "卡点：428 行称此结论由 Theorem 12（claim_4）在文献 [HW] 中推出，434 行并称对任意 matroid 成立（[HW] Remark 15）；需要 matroid Chow 环 HR 在次数 q=1 的特例，Mathlib 无此结果。已试方向：434-440 行的 interlacing 与 3x3 行列式论证给出相关常数≤2 的推论路径，但 HR(M) 签名一本身依赖 claim_4。反例方向：无，388-389 行 Seymour-Welsh 的 36/35 例子与结论相容。",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_4",
+       "label": "Theorem 12",
+       "why": "The paper fixes \"Now let $d+1$ be the rank of $\\mathrm{M}$, and write ``deg'' for the unique linear isomorphism $\\text{deg}\\colon A^d(\\mathrm{M}) \\longrightarrow \\mathbb{R}$ which maps $x_{F_1}\\cdots x_{F_d}$ to $1$ for every maximal chain\"; the Lean instead universally quantifies d with no link to the rank of ℱ and allows an arbitrary linear map deg. If d ≠ rank−1 there is no saturated chain of length d, so the normalisation hypothesis is vacuous and the claim asserts PD/HL/HR for any deg (e.g.",
+       "replacement": "A6104",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_5",
+       "label": "Proof step: signature implies the two-by-two determinant inequality",
+       "why": "The printed step is \"has exactly one positive eigenvalue. Taking the determinant, we get an analog of the Alexandrov-Fenchel inequality\" (and likewise after Theorem 1: \"It follows from Cauchy's eigenvalue interlacing theorem that ... det(...) ≤ 0\"); there the 2×2 matrix itself has one positive and one nonpositive eigenvalue, so its determinant is ≤ 0 with no sign assumption on the diagonal entries. The Lean instead demands the extra hypotheses 0 ≤ xᵀAx and 0 ≤ yᵀAy, which the paper never assumes",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_6",
+       "label": "Definition 3",
+       "why": "",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_7",
+       "label": "Example 5",
+       "why": "",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_8",
+       "label": "Example 6",
+       "why": "",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3371.claim_9",
+       "label": "Example 13",
+       "why": "",
+       "replacement": "A3515",
+       "matched": true
+      },
+      {
+       "id": "A3515.claim_10",
+       "label": "Example 8",
+       "why": "Paper: \"This defines a \\emph{graphic matroid} on $E$\", i.e. the flats must satisfy Definition 7, whose axiom (3) is \"any element not in F is contained in exactly one flat covering F\", with \"a flat is said to cover another flat F if it is minimal among the flats properly containing F\". The Lean minimality clause is restricted to flats H' that also contain e, so it merely asserts existence of a least flat containing F ∪ {e}; that follows automatically from 'E is a flat' plus intersection-closure (",
+       "replacement": "A6104",
+       "matched": true
+      },
+      {
+       "id": "A3515.claim_13",
+       "label": "Example 9",
+       "why": "Paper: \"For any finite subset $E$ of $\\mathbb{P}$, the collection of sets of the form $E \\cap \\mathbb{S}$ has the structure of a matroid\", so Definition 7's axiom (3) must be verified: \"any element not in F is contained in exactly one flat covering F\", where covering means \"minimal among the flats properly containing F\". As in claim_10, the Lean minimality is restricted to flats that contain p, which makes the clause a formal consequence of intersection-closure together with E being a flat, so t",
+       "replacement": "A7389",
+       "matched": true
+      },
+      {
+       "id": "A3515.claim_4",
+       "label": "Theorem 12",
+       "why": "Definition 7 says \"If $F$ is a flat, then any element not in $F$ is contained in exactly one flat covering $F$\", where \"a flat is said to cover another flat $F$ if it is minimal among the flats properly containing $F$\". The Lean encodes minimality as `∀ H ∈ ℱ, F ⊂ H → G ⊆ H → H = G`, i.e. the inclusion is reversed: since univ ∈ ℱ and F ⊂ univ, this forces G = univ, so the third axiom becomes vacuous and ℱ is only required to be an intersection-closed family containing ∅ and E. The theorem is the",
+       "replacement": "A6104",
+       "matched": true
+      },
+      {
+       "id": "A6104.claim_13",
+       "label": "Example 9",
+       "why": "The paper says “A projective space P is a set with distinguished subsets, called lines” and then “For any finite subset E of P, the collection of sets of the form E ∩ S has the structure of a matroid.” It imposes finiteness only on E, not on P, the individual lines, or the collection of lines. The Lean file instead uses `lines : Finset (Finset P)`, requiring both every line and the entire line family to be finite, so it excludes ordinary infinite projective spaces such as real or complex project",
+       "replacement": "A7389",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      5,
+      8,
+      0
+     ],
+     "todo": 1,
+     "wait": 12,
      "done": 0,
      "act": true
     },
@@ -8419,209 +8622,6 @@
      ],
      "todo": 0,
      "wait": 3,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1711.11176",
-     "title": "COMBINATORIAL APPLICATIONS OF THE HODGE–RIEMANN RELATIONS",
-     "rows": [
-      {
-       "id": "A7389.claim_13",
-       "k": "pending",
-       "label": "Example 9"
-      },
-      {
-       "id": "A3515.claim_1",
-       "k": "stuck",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A3515.claim_2",
-       "k": "stuck",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A3515.claim_3",
-       "k": "stuck",
-       "label": "Theorem 4"
-      },
-      {
-       "id": "A6104.claim_4",
-       "k": "stuck",
-       "label": "Theorem 12"
-      },
-      {
-       "id": "A3515.claim_11",
-       "k": "proved_wait",
-       "label": "Definition 10"
-      },
-      {
-       "id": "A3515.claim_12",
-       "k": "proved_wait",
-       "label": "Definition 11"
-      },
-      {
-       "id": "A3515.claim_5",
-       "k": "proved_wait",
-       "label": "Proof step: signature implies the two-by-two determinant inequality"
-      },
-      {
-       "id": "A3515.claim_6",
-       "k": "proved_wait",
-       "label": "Definition 3"
-      },
-      {
-       "id": "A3515.claim_7",
-       "k": "proved_wait",
-       "label": "Example 5"
-      },
-      {
-       "id": "A3515.claim_8",
-       "k": "proved_wait",
-       "label": "Example 6"
-      },
-      {
-       "id": "A3515.claim_9",
-       "k": "proved_wait",
-       "label": "Example 13"
-      },
-      {
-       "id": "A6104.claim_10",
-       "k": "proved_wait",
-       "label": "Example 8"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3371.claim_1",
-       "label": "Theorem 1",
-       "why": "卡点：这就是 Aleksandrov 定理本身（Aleksandrov 1938，252 行引文）。证明需 C^d 上 HR（273 行 Timorin/Gromov）的 primitive 分解与签名论证，Mathlib 无 mixed discriminant 与 HR 形式签名理论。已试方向：claim_5 给出 interlacing 的一步（签名一且二次型非负推出 AF 不等式），但从 HR 在 primitive 超平面上的正定性推出签名恰一需 PD/HL 结构，未完成。反例方向：无，正文 253 行的非零假设已编码。",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_10",
-       "label": "Example 8",
-       "why": "Paper: \"Let $E$ be the set of edges of a finite graph $G$. Call a subset $F$ of $E$ a flat when there is no edge in $E \\setminus F$ whose endpoints are connected by a path in $F$. This defines a \\emph{graphic matroid} on $E$.\" The Lean only proves two of the four flat axioms (intersection-closure and ∅ being a flat); axiom (1) that E itself is a flat and axiom (3) on flats covering F, and hence the actual assertion that these flats form a matroid, are absent. It also drops the printed restrictio",
-       "replacement": "A6104",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_11",
-       "label": "Definition 10",
-       "why": "",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_12",
-       "label": "Definition 11",
-       "why": "Paper: \"A real-valued function $c$ on $2^E$ is said to be \\emph{strictly submodular} if $c_\\varnothing=0, \\quad c_E=0$, and, for any two incomparable subsets $I_1,I_2 \\subseteq E$, $c_{I_1}+c_{I_2} > c_{I_1\\,\\cap\\,I_2} +c_{I_1\\,\\cup\\,I_2}$\", followed by the definition of L_c and of the cone K(M). The Lean does not define strict submodularity for an arbitrary real-valued c, nor L_c ∈ A^1(M) or K(M); it merely verifies the conditions for one hard-coded instance c(I)=|I|·|E∖I| (true, since the diff",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_13",
-       "label": "Example 9",
-       "why": "Paper Example 9 defines a projective space by (1)–(3), defines subspaces, and asserts: \"For any finite subset $E$ of $\\mathbb{P}$, the collection of sets of the form $E \\cap \\mathbb{S}$ has the structure of a matroid.\" The Lean transcribes (1)–(3) correctly (three distinct points for 'more than two', unique line, all four non-collinearity conditions) but its conclusion is only a restatement of axiom (1) via (2); the subspace notion and the matroid assertion about E ∩ S — the actual content of th",
-       "replacement": "A7389",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_2",
-       "label": "Theorem 2",
-       "why": "Paper: \"$V(\\mathrm{P}_1,\\ldots,\\mathrm{P}_d)=\\frac{\\partial^d}{\\partial t_1 \\cdots \\partial t_d}\\text{vol}_\\mathbf{P}(0,\\ldots,0)$\" and \"The matrix $\\mathrm{AF}$ has exactly one positive eigenvalue\" (under \"If $\\textrm{AF}\\neq 0$\"). With that definition the Minkowski expansion is vol(∑t_iP_i) = ∑_f V(P∘f)∏t with NO prefactor; the Lean's axiom inserts 1/(m+2)!, so its Vfun is d!·V (e.g. Vfun(P,…,P) = d!·vol(P), whereas the paper's V(P,…,P)=vol(P)). The hypothesis is satisfiable (take Vfun = d!·V)",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_3",
-       "label": "Theorem 4",
-       "why": "卡点：428 行称此结论由 Theorem 12（claim_4）在文献 [HW] 中推出，434 行并称对任意 matroid 成立（[HW] Remark 15）；需要 matroid Chow 环 HR 在次数 q=1 的特例，Mathlib 无此结果。已试方向：434-440 行的 interlacing 与 3x3 行列式论证给出相关常数≤2 的推论路径，但 HR(M) 签名一本身依赖 claim_4。反例方向：无，388-389 行 Seymour-Welsh 的 36/35 例子与结论相容。",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_4",
-       "label": "Theorem 12",
-       "why": "The paper fixes \"Now let $d+1$ be the rank of $\\mathrm{M}$, and write ``deg'' for the unique linear isomorphism $\\text{deg}\\colon A^d(\\mathrm{M}) \\longrightarrow \\mathbb{R}$ which maps $x_{F_1}\\cdots x_{F_d}$ to $1$ for every maximal chain\"; the Lean instead universally quantifies d with no link to the rank of ℱ and allows an arbitrary linear map deg. If d ≠ rank−1 there is no saturated chain of length d, so the normalisation hypothesis is vacuous and the claim asserts PD/HL/HR for any deg (e.g.",
-       "replacement": "A6104",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_5",
-       "label": "Proof step: signature implies the two-by-two determinant inequality",
-       "why": "The printed step is \"has exactly one positive eigenvalue. Taking the determinant, we get an analog of the Alexandrov-Fenchel inequality\" (and likewise after Theorem 1: \"It follows from Cauchy's eigenvalue interlacing theorem that ... det(...) ≤ 0\"); there the 2×2 matrix itself has one positive and one nonpositive eigenvalue, so its determinant is ≤ 0 with no sign assumption on the diagonal entries. The Lean instead demands the extra hypotheses 0 ≤ xᵀAx and 0 ≤ yᵀAy, which the paper never assumes",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_6",
-       "label": "Definition 3",
-       "why": "",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_7",
-       "label": "Example 5",
-       "why": "",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_8",
-       "label": "Example 6",
-       "why": "",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3371.claim_9",
-       "label": "Example 13",
-       "why": "",
-       "replacement": "A3515",
-       "matched": true
-      },
-      {
-       "id": "A3515.claim_10",
-       "label": "Example 8",
-       "why": "Paper: \"This defines a \\emph{graphic matroid} on $E$\", i.e. the flats must satisfy Definition 7, whose axiom (3) is \"any element not in F is contained in exactly one flat covering F\", with \"a flat is said to cover another flat F if it is minimal among the flats properly containing F\". The Lean minimality clause is restricted to flats H' that also contain e, so it merely asserts existence of a least flat containing F ∪ {e}; that follows automatically from 'E is a flat' plus intersection-closure (",
-       "replacement": "A6104",
-       "matched": true
-      },
-      {
-       "id": "A3515.claim_13",
-       "label": "Example 9",
-       "why": "Paper: \"For any finite subset $E$ of $\\mathbb{P}$, the collection of sets of the form $E \\cap \\mathbb{S}$ has the structure of a matroid\", so Definition 7's axiom (3) must be verified: \"any element not in F is contained in exactly one flat covering F\", where covering means \"minimal among the flats properly containing F\". As in claim_10, the Lean minimality is restricted to flats that contain p, which makes the clause a formal consequence of intersection-closure together with E being a flat, so t",
-       "replacement": "A7389",
-       "matched": true
-      },
-      {
-       "id": "A3515.claim_4",
-       "label": "Theorem 12",
-       "why": "Definition 7 says \"If $F$ is a flat, then any element not in $F$ is contained in exactly one flat covering $F$\", where \"a flat is said to cover another flat $F$ if it is minimal among the flats properly containing $F$\". The Lean encodes minimality as `∀ H ∈ ℱ, F ⊂ H → G ⊆ H → H = G`, i.e. the inclusion is reversed: since univ ∈ ℱ and F ⊂ univ, this forces G = univ, so the third axiom becomes vacuous and ℱ is only required to be an intersection-closed family containing ∅ and E. The theorem is the",
-       "replacement": "A6104",
-       "matched": true
-      },
-      {
-       "id": "A6104.claim_13",
-       "label": "Example 9",
-       "why": "The paper says “A projective space P is a set with distinguished subsets, called lines” and then “For any finite subset E of P, the collection of sets of the form E ∩ S has the structure of a matroid.” It imposes finiteness only on E, not on P, the individual lines, or the collection of lines. The Lean file instead uses `lines : Finset (Finset P)`, requiring both every line and the entire line family to be finite, so it excludes ordinary infinite projective spaces such as real or complex project",
-       "replacement": "A7389",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      4,
-      8,
-      0
-     ],
-     "todo": 0,
-     "wait": 13,
      "done": 0,
      "act": false
     },
@@ -39364,8 +39364,8 @@
    "user": "tianhao2316-beep",
    "points": 3318,
    "todo": 195,
-   "wait": 2390,
-   "done": 547,
+   "wait": 2389,
+   "done": 548,
    "act_papers": 29,
    "claimed": 0,
    "papers": [
@@ -66209,11 +66209,6 @@
        "label": "Remark 2.7(1), pointwise and meet order"
       },
       {
-       "id": "A5301.claim_23",
-       "k": "confirmed_wait",
-       "label": "Remark 2.7(1), join order"
-      },
-      {
        "id": "A5301.claim_24",
        "k": "proved_wait",
        "label": "Continuous examples after Definition 2.8"
@@ -66432,18 +66427,23 @@
        "id": "A5301.claim_10",
        "k": "proved",
        "label": "Proposition 3.9"
+      },
+      {
+       "id": "A5301.claim_23",
+       "k": "published_minor",
+       "label": "Remark 2.7(1), join order"
       }
      ],
      "stages": [
       0,
       0,
       0,
-      56,
-      2
+      55,
+      3
      ],
      "todo": 0,
-     "wait": 56,
-     "done": 2,
+     "wait": 55,
+     "done": 3,
      "act": false
     },
     {
@@ -117257,17 +117257,6 @@
      "until": "2026-12-20T14:16:52Z"
     },
     {
-     "id": "A5313.claim_26",
-     "k": "duty",
-     "paper": "2601.21156",
-     "title": "Further results on fuzzy negations and implications induced by fuzzy conjunctions and disjunctions",
-     "next": "python3 desk.py second A5313.claim_26 second.lean --wait --json",
-     "say": "复核：只照论文原文把 Theorem 4.3 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "Theorem 4.3",
-     "since": "2026-12-19T21:50:26Z",
-     "until": "2026-12-20T21:50:26Z"
-    },
-    {
      "id": "A5313.claim_69",
      "k": "duty",
      "paper": "2601.21156",
@@ -117688,6 +117677,16 @@
      "say": "证明你的第二版和原版等价，证出来拿复核分",
      "label": "Example 3.2 (i) positive",
      "of": "A5169.claim_39"
+    },
+    {
+     "id": "A5313s26.claim_1",
+     "k": "peer_equiv",
+     "paper": "2601.21156",
+     "title": "Further results on fuzzy negations and implications induced by fuzzy conjunctions and disjunctions",
+     "next": "python3 desk.py equiv A5313.claim_26 A5313s26.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Theorem 4.3",
+     "of": "A5313.claim_26"
     }
    ]
   },
