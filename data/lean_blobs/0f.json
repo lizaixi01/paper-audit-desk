@@ -12502,6 +12502,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Appendix B prints S^(3)_{[2,1]} without the 1/n! factor in its delta-sum definition, while Eq. (S2nKeyFormula) retains 1/n!. The main text’s decomposition of Z_{3;sc}(n) already uses 1/(2n!) with this delta sum, and the appendix proof also introduces 1/n!, so restoring that omitted factor makes the identity consistent. This is a coefficient slip in an auxiliary identity and does not affect the paper’s main theorem.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.4171/aihpd/4",
+      "venue": "Annales de l’Institut Henri Poincaré D Combinatorics Physics and their Interactions",
+      "year": 2014,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n = 2\nLeft side is the displayed double sum over γ,σ in S_2.\nEvery γ in S_2 has γ^2 = identity, so each of the 4 pairs (γ,σ) contributes 1.\nLeft value  = 4\nFor p ⊢ 2:\n  p = (2,): Z^(2)_p = 0, Sym(p) = 2\n  p = (1, 1): Z^(2)_p = 2, Sym(p) = 2\nRight value = (1/2!) * 4 = 2\nThe two sides differ on this instance: 4 != 2.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of the printed Appendix B identity for S^(3)_{[2,1]}:\n    sum_{γ,σ in S_n} δ(γ^2 σ γ^{-2} σ^{-1})\n      = (1/n!) * sum_{p ⊢ n} Z^(2)_p Sym(p)\non the n = 2 instance used by the Lean refutation.\n\"\"\"\n\nfrom itertools import permutations\nfrom collections import Counter\nfrom fractions import Fraction\nfrom math import factorial\n\n\ndef compose(p, q):\n    \"\"\"Permutation product p∘q, with permutations represented as tuples.\"\"\"\n    return tuple(p[q[i]] for i in range(len(p)))\n\n\ndef inverse(p):\n    inv = [0] * len(p)\n    for i, j in enumerate(p):\n        inv[j] = i\n    return tuple(inv)\n\n\ndef identity(n):\n    return tuple(range(n))\n\n\ndef cycle_lengths(p):\n    n = len(p)\n    seen = [False] * n\n    lengths = []\n    for i in range(n):\n        if not seen[i]:\n            length = 0\n            j = i\n            while not seen[j]:\n                seen[j] = True\n                j = p[j]\n                length += 1\n            lengths.append(length)\n    return lengths\n\n\ndef cycle_structure(p):\n    return Counter(cycle_lengths(p))\n\n\ndef partitions(n, largest=None):\n    \"\"\"All integer partitions of n as non-increasing tuples.\"\"\"\n    if n == 0:\n        yield ()\n        return\n    if largest is None or largest > n:\n        largest = n\n    for first in range(largest, 0, -1):\n        for rest in partitions(n - first, first):\n            yield (first,) + rest\n\n\ndef partition_counts(parts):\n    \"\"\"Convert a tuple of cycle lengths into {length: multiplicity}.\"\"\"\n    return Counter(parts)\n\n\ndef sym_factor(parts):\n    \"\"\"Sym(p) = product_i i^{p_i} * p_i! from the paper.\"\"\"\n    counts = partition_counts(parts)\n    result = 1\n    for length, multiplicity in counts.items():\n        result *= (length ** multiplicity) * factorial(multiplicity)\n    return result\n\n\ndef delta(x):\n    \"\"\"Paper's group delta: 1 on the identity, 0 otherwise.\"\"\"\n    return 1 if all(x[i] == i for i in range(len(x))) else 0\n\n\ndef main():\n    n = 2\n    perms = list(permutations(range(n)))\n    ident = identity(n)\n\n    # Left side exactly as displayed in Appendix B:\n    # S^(3)_{[2,1]} = sum_{γ,σ} δ(γ^2 σ γ^{-2} σ^{-1}).\n    left = 0\n    for gamma in perms:\n        gamma2 = compose(gamma, gamma)\n        gamma2_inv = inverse(gamma2)\n        for sigma in perms:\n            sigma_inv = inverse(sigma)\n            expr = compose(compose(compose(gamma2, sigma), gamma2_inv), sigma_inv)\n            left += delta(expr)\n\n    # Compute Z^(2)_p for each partition p of n.\n    # By the paper's definition, Z^(2)_p counts γ whose square has\n    # cycle type p (coefficient of the corresponding class sum in Σ γ²).\n    part_info = []\n    for parts in partitions(n):\n        target = partition_counts(parts)\n        z = sum(1 for gamma in perms\n                if cycle_structure(compose(gamma, gamma)) == target)\n        sym = sym_factor(parts)\n        part_info.append((parts, z, sym))\n\n    right_numerator = sum(z * sym for _, z, sym in part_info)\n    right = Fraction(right_numerator, factorial(n))\n\n    print(\"Instance: n = 2\")\n    print(\"Left side is the displayed double sum over γ,σ in S_2.\")\n    print(\"Every γ in S_2 has γ^2 = identity, so each of the 4 pairs (γ,σ) contributes 1.\")\n    print(f\"Left value  = {left}\")\n    print(\"For p ⊢ 2:\")\n    for parts, z, sym in part_info:\n        print(f\"  p = {parts}: Z^(2)_p = {z}, Sym(p) = {sym}\")\n    print(f\"Right value = (1/2!) * {right_numerator} = {right}\")\n    print(\"The two sides differ on this instance: 4 != 2.\")\n    print(\"CONFIRMED\" if left != right else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文附录 B（第 B 节）的式 (S2nKeyFormula) 并采用该附录开头对 S^(3)_{[2,1]} 的显示定义，在 n=2 时，由右侧分区和算得的 S^(3)_{[2,1]} 应为 2，按左侧二重求和实际是 4。",
+    "at": "2026-12-19T14:40:27Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:40:27Z"
    }
   },
   "A3034s24.claim_1": {
@@ -41581,7 +41615,25 @@
      "readback": "从 Lean 命题读回（Proposition 3.7）：∀ (A : Type u) [Group A] (B : SkewLeftBrace A) (n : ℕ), Function.Bijective (guitar B n) ∧ (2 ≤ n → ∀ (i : Fin n) (h : i.val + 1 < n) (x : Fin n → A), guitar B n (rAct B i h x) = sAct B i h (guitar B n x))",
      "at": "2026-12-17T14:03:39Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8016,
+    "at": "2026-12-19T14:43:43Z",
+    "module": "Sub.S8016",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A4877.claim_12": {
    "original": "Let $A$ be a group and $H$ be a regular subgroup of $\\operatorname{Hol}(A)$. Then $\\pi_2|_H\\colon H\\to A$, $(f,a)\\mapsto a$, is bijective.",
@@ -49068,7 +49120,17 @@
   },
   "A7285.claim_2": {
    "original": "There exists a constant c such that, for any n ∈ N and any (1/2, λ)-pseudo-random graph G on N vertices with λ ≤ 2^{-c n log n} N, every graph on n vertices occurs as an induced monochromatic copy in all 2-edge-colorings of G. Moreover, all of these induced monochromatic copies can be found in the same color.",
-   "plain": "存在实常数 c：对任意 n、N、N 顶点图 G 与 λ，若 G 是 (1/2,λ)-伪随机的且 λ ≤ 2^{−c·n·log₂n}·N，则 G 是 n-Ramsey-universal，即任意边二染色下存在同一颜色 b，使每个 n 顶点图 H 都有边色为 b 的诱导单色副本。伪随机按引言定义：对任意非空顶点子集 A,B（d(A,B) 分母为 |A||B|），|d(A,B)−1/2| ≤ λ/√(|A||B|)，d 取 Mathlib 的 edgeDensity。"
+   "plain": "存在实常数 c：对任意 n、N、N 顶点图 G 与 λ，若 G 是 (1/2,λ)-伪随机的且 λ ≤ 2^{−c·n·log₂n}·N，则 G 是 n-Ramsey-universal，即任意边二染色下存在同一颜色 b，使每个 n 顶点图 H 都有边色为 b 的诱导单色副本。伪随机按引言定义：对任意非空顶点子集 A,B（d(A,B) 分母为 |A||B|），|d(A,B)−1/2| ≤ λ/√(|A||B|)，d 取 Mathlib 的 edgeDensity。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7285,
+     "verdict": "ok",
+     "note": "The paper states: \"There exists a constant c such that ... every graph on n vertices occurs as an induced monochromatic copy in all 2-edge-colorings of G. Moreover, all of these induced monochromatic copies can be found in the same color.\" The Lean quantifier order places one color after the given coloring and before all target graphs, matching the additional sentence.",
+     "readback": "There is a real constant c such that for every n and N, every (1/2,λ)-pseudo-random graph G on N vertices with λ ≤ 2^(-c n log_2 n) N, and every two-edge-coloring of G, there is a single color containing a monochromatic induced copy of every graph on n vertices.",
+     "at": "2026-12-19T14:40:27Z"
+    }
+   ]
   },
   "A7295.claim_3": {
    "original": "Let r be a positive integer. Suppose that \\left(1 + z + z^2 + \\cdots + z^{r}\\right)^n = h_{n,0}(z^r) + z h_{n,1}(z^r) + \\cdots + z^{r-1}h_{n,r-1}(z^{r}). Then the polynomial sequence  \\left(h_{n,r-1}(z),\\ldots, h_{n,1}(z), h_{n,0}(z)\\right) is interlacing. In particular, h \\left(\\Delta \\left( \\esd_r \\left( 2^{[n]}\\right) \\right), z  \\right)= h_{n,0}(z) has only real roots.",

@@ -39824,6 +39824,24 @@
      "issue": 4877
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8016,
+    "at": "2026-12-19T14:43:43Z",
+    "module": "Sub.S8016",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "ai_equiv": {
     "tries": 3,
     "errors": [
@@ -45174,7 +45192,17 @@
   },
   "A7285.claim_5": {
    "original": "If G is bi-(ε,ρ)-dense graph on n vertices with ε ≥ 1/n and B ⊂ V(G) with |B| ≥ 2εn, then there are less than 3εn vertices in G with fewer than (ρ/2)|B| neighbors in B.",
-   "plain": "设 n ≥ 1（1/n 要求 n 非零），G 是 n 顶点 bi-(ε,ρ)-稠密图，B ⊆ V(G)，|B| ≥ 2εn，则 G 中在 B 里邻居数少于 (ρ/2)|B| 的顶点少于 3εn 个。bi-dense 照原文：对 U 中任意不交的非空 A,B（|A|,|B| ≥ ε|U|）有 d(A,B) ≥ ρ；非空是密度定义隐含的前提。"
+   "plain": "设 n ≥ 1（1/n 要求 n 非零），G 是 n 顶点 bi-(ε,ρ)-稠密图，B ⊆ V(G)，|B| ≥ 2εn，则 G 中在 B 里邻居数少于 (ρ/2)|B| 的顶点少于 3εn 个。bi-dense 照原文：对 U 中任意不交的非空 A,B（|A|,|B| ≥ ε|U|）有 d(A,B) ≥ ρ；非空是密度定义隐含的前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7285,
+     "verdict": "ok",
+     "note": "The paper states: \"If G is a bi-(ε,ρ)-dense graph on n vertices with ε ≥ 1/n and B ⊂ V(G) with |B| ≥ 2ε n, then there are less than 3ε n vertices in G with fewer than ρ/2 |B| neighbors in B.\" The strict inequalities for both the exceptional vertex count and the neighbor count are preserved, and the explicit n > 0 guard prevents division-by-zero issues.",
+     "readback": "For every positive n, graph G on n vertices, reals ε and ρ, and vertex subset B, if G is bi-(ε,ρ)-dense, ε ≥ 1/n, and |B| ≥ 2εn, then strictly fewer than 3εn vertices of G have strictly fewer than (ρ/2)|B| neighbors in B.",
+     "at": "2026-12-19T14:40:27Z"
+    }
+   ]
   },
   "A7289.claim_5": {
    "original": "Let $n\\ge\\sum_{i=1}^{s}n_i$, $n_i\\ge l_{i,1}+l_{i,2}+\\ldots+l_{i,t_i}$, $l_{i,1}\\ge l_{i,2}\\ge\\ldots\\ge l_{i,t_i}\\ge k_m$, $i\\in\\{1,2,\\ldots,s\\}$. If there is at most one odd in $\\{l_{1,1},\\ldots,l_{1,t_1},\\ldots,\\ldots,l_{s,1},\\ldots,l_{s,t_s},k_m\\}$, then $\\sum_{i=1}^{s}ex_{con}(n_i,P_{l_{i,1}}\\cup\\ldots\\cup P_{l_{i,t_i}}\\cup P_{k_m})+ex(n-\\sum_{i=1}^{s}n_i,P_{k_m})\\le \\max\\{[n,\\sum_{i=1}^{s}\\sum_{j=1}^{t_i}l_{i,j}+k_m,k_m],[n,\\sum_{i=1}^{s}\\sum_{j=1}^{t_i}l_{i,j}+k_m]\\}$.",
