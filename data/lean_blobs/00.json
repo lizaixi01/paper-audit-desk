@@ -46055,6 +46055,30 @@
   "A6744.claim_3": {
    "original": "Given mixing matrices $W$ and $\\tilde{W}$, define $U = (\\tilde{W}-W)^{1/2}$ by letting $U \\triangleq V S^{1/2} V^\\top \\in \\mathbb{R}^{n\\times n}$ where $VSV^\\top = \\tilde{W}-W$ is the economical-form singular value decomposition. Then, under Assumptions 1--3, $\\mathbf{x}^*$ is consensual and $x_{(1)}^* \\equiv x_{(2)}^* \\equiv \\cdots \\equiv x_{(n)}^*$ is optimal to problem (1) if and only if there exists $\\mathbf{q}^* = U\\mathbf{p}$ for some $\\mathbf{p} \\in \\mathbb{R}^{n\\times p}$ such that $U\\mathbf{q}^* + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^*) = \\mathbf{0}$ and $U\\mathbf{x}^* = \\mathbf{0}$.",
    "plain": "在假设 1–3 与步长 $\\alpha > 0$ 下，设 $U \\in \\mathbb{R}^{n\\times n}$ 为 $\\tilde{W}-W$ 的对称半正定平方根（$U = U^\\top \\succeq 0$ 且 $U^2 = \\tilde{W}-W$）。则 $\\mathbf{x}^* \\in \\mathbb{R}^{n\\times p}$ 各行一致且其公共行向量为问题 (1) 的全局最优解，当且仅当存在 $\\mathbf{p} \\in \\mathbb{R}^{n\\times p}$ 使得 $\\mathbf{q}^* = U\\mathbf{p}$ 满足 $U\\mathbf{q}^* + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^*) = 0$ 且 $U\\mathbf{x}^* = 0$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6744,
+     "verdict": "ok",
+     "note": "The paper states that bx* is consensual and optimal if and only if 'there exists bq*=Up ... such that U bq* + alpha df(bx*)=0 ... [and] U bx*=0.' Lean represents U by the equivalent Hermitian positive-semidefinite square root of Wt-W and formalizes both optimality equations and the image condition faithfully.",
+     "readback": "For every positive n and natural p, matrices W, Wt and a symmetric positive-semidefinite square root U of Wt-W satisfying the mixing assumptions, a convex differentiable objective with Lipschitz gradients and a nonempty set of minimizers, and any alpha > 0, XStar is consensual with every row optimal if and only if there is a matrix QStar in the image of U such that U QStar + alpha grad(XStar) = 0 and U XStar = 0.",
+     "at": "2026-12-19T05:08:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-19T05:08:17Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -46076,7 +46100,17 @@
   },
   "A6764.claim_2": {
    "original": "The representation of $n$-planes $P\\in G(m,n)$ by their projection matrices $\\bar{\\mathcal P}$ gives an isometric embedding of $G(m,n)$ into a sphere of radius $\\sqrt{n(m-n)/n}$ in $\\RR^D$, $D= {\\binom{m+1}{2}} -1$, with $d_c (P,Q) = \\frac{1}{\\sqrt{2}} \\| \\mathcal P - \\mathcal Q \\|$.",
-   "plain": "定理 2 的印刷版。读法：$G(m,n)$ 里的 $n$ 维平面用正交投影矩阵 $\\mathcal P$（实 $m\\times m$ 对称幂等、$\\operatorname{tr}\\mathcal P=n$）表示，去迹矩阵 $\\bar{\\mathcal P}=\\mathcal P-\\frac{n}{m}I_m$。命题逐项写出定理 2 的内容：(a) $\\bar{\\mathcal P},\\bar{\\mathcal Q}$ 都是无迹对称矩阵（即落在环境空间 $\\mathbb R^D$ 里），该空间维数 $D=\\frac{m(m+1)}2-1=\\binom{m+1}{2}-1$，明确写成 finrank 等式 $D=\\binom{m+1}{2}-1$；(b) 像是球面上的：$\\|\\bar{\\mathcal P}\\|=\\sqrt{n(m-n)/n}$（印刷版的半径，见下）；(c) 表示是单射：$\\bar{\\mathcal P}=\\bar{\\mathcal Q}\\Rightarrow\\mathcal P=\\mathcal Q$，即等距嵌入；(d) 等距性：$d_c(P,Q)=\\sqrt{n-\\operatorname{tr}(\\mathcal P\\mathcal Q)}=\\frac1{\\sqrt2}\\|\\mathcal P-\\mathcal Q\\|$（$\\|M\\|^2=\\sum_{ij}M_{ij}^2$，用论文式 (32) 的等价刻画，Mathlib 没有主角度 API）。印刷的半径 $\\sqrt{n(m-n)/n}$ 与正文（图 15 说明和定理后一句都用 $\\sqrt{n(m-n)/m}$）矛盾，疑似把 $m$ 印成了 $n$；按 as_printed 规则照印刷版写，没有顺手改。附带的 refute_claim_2（$m=2,n=1$ 时印刷版给半径 1，实际 $\\|\\bar{\\mathcal P}\\|^2=1/2$）说明这一项为假，其余各项成立。"
+   "plain": "定理 2 的印刷版。读法：$G(m,n)$ 里的 $n$ 维平面用正交投影矩阵 $\\mathcal P$（实 $m\\times m$ 对称幂等、$\\operatorname{tr}\\mathcal P=n$）表示，去迹矩阵 $\\bar{\\mathcal P}=\\mathcal P-\\frac{n}{m}I_m$。命题逐项写出定理 2 的内容：(a) $\\bar{\\mathcal P},\\bar{\\mathcal Q}$ 都是无迹对称矩阵（即落在环境空间 $\\mathbb R^D$ 里），该空间维数 $D=\\frac{m(m+1)}2-1=\\binom{m+1}{2}-1$，明确写成 finrank 等式 $D=\\binom{m+1}{2}-1$；(b) 像是球面上的：$\\|\\bar{\\mathcal P}\\|=\\sqrt{n(m-n)/n}$（印刷版的半径，见下）；(c) 表示是单射：$\\bar{\\mathcal P}=\\bar{\\mathcal Q}\\Rightarrow\\mathcal P=\\mathcal Q$，即等距嵌入；(d) 等距性：$d_c(P,Q)=\\sqrt{n-\\operatorname{tr}(\\mathcal P\\mathcal Q)}=\\frac1{\\sqrt2}\\|\\mathcal P-\\mathcal Q\\|$（$\\|M\\|^2=\\sum_{ij}M_{ij}^2$，用论文式 (32) 的等价刻画，Mathlib 没有主角度 API）。印刷的半径 $\\sqrt{n(m-n)/n}$ 与正文（图 15 说明和定理后一句都用 $\\sqrt{n(m-n)/m}$）矛盾，疑似把 $m$ 印成了 $n$；按 as_printed 规则照印刷版写，没有顺手改。附带的 refute_claim_2（$m=2,n=1$ 时印刷版给半径 1，实际 $\\|\\bar{\\mathcal P}\\|^2=1/2$）说明这一项为假，其余各项成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6764,
+     "verdict": "ok",
+     "note": "The paper states that the projection matrices give \"an isometric embedding of G(m,n) into a sphere of radius \\sqrt{n(m-n)/n} in \\RR^D, D=\\binom{m+1}{2}-1,\" and immediately before it writes \"\\|\\bar{\\sP}\\|^2 = \\frac{n(m-n)}{n}.\" These are evidently misprints for a denominator m, but the Lean statement deliberately retains the printed denominator n rather than silently correcting it. It also includes injectivity and the stated distance formula.",
+     "readback": "For all positive natural numbers m and n with n ≤ m and all pairs P,Q of real m×m symmetric idempotent matrices of trace n, subtracting (n/m)I from P and Q produces symmetric traceless matrices in a space of dimension binom(m+1,2)−1; the resulting matrix has Frobenius norm equal to sqrt(n(m−n)/n), as printed with denominator n; the detraced matrices determine P and Q injectively; and sqrt(n − tr(PQ)) equals (1/√2) times the Frobenius norm of P−Q.",
+     "at": "2026-12-19T05:08:17Z"
+    }
+   ]
   },
   "A6791.claim_4": {
    "original": "\\log\\frac{R^{n}}{|r_{1} r_{2} \\cdots r_{n}|} = \\frac{1}{2\\pi}\\int_{0}^{2\\pi} \\log f(a+ Re^{i\\phi})\\, d\\phi - \\log |f(a)|.",

@@ -46200,6 +46200,30 @@
   "A6744.claim_2": {
    "original": "Parts 2--4 of Assumption 1 imply $\\mathrm{null}\\{I-W\\}=\\mathrm{span}\\{\\mathbf{1}\\}$ and that the eigenvalues of $W$ lie in $(-1,1]$.",
    "plain": "设 $n \\ge 1$，对称矩阵 $W, \\tilde{W} \\in \\mathbb{R}^{n\\times n}$ 满足假设 1 的第 2–4 条（对称性 $W=W^\\top, \\tilde{W}=\\tilde{W}^\\top$；零空间性质 $\\mathrm{null}(W-\\tilde{W})=\\mathrm{span}(\\mathbf{1})$ 且 $\\mathrm{span}(\\mathbf{1}) \\subseteq \\mathrm{null}(I-\\tilde{W})$；谱性质 $\\tilde{W} \\succ 0$ 且 $\\frac{I+W}{2} \\succeq \\tilde{W} \\succeq W$），则 $\\mathrm{null}(I-W)=\\mathrm{span}(\\mathbf{1})$ 且 $W$ 的所有特征值均落在区间 $(-1, 1]$ 内。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6744,
+     "verdict": "ok",
+     "note": "The paper states: 'Parts 2--4 of Assumption 2.1 imply null(I-W)=span{1} and that the eigenvalues of W lie in (-1,1].' The Lean condition extraAssump1 is exactly those parts 2--4, and its eigenvalue statement has the strict lower bound -1 < mu and the non-strict upper bound mu <= 1.",
+     "readback": "For every positive n and real matrices W and Wt satisfying symmetry, null(W-Wt)=span{1}, Wt fixing the all-ones vector, Wt positive definite, (I+W)/2 >= Wt >= W, the matrix I-W has null space span{1}, and every real eigenvalue of W lies strictly above -1 and at most 1.",
+     "at": "2026-12-19T05:08:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-19T05:08:17Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -46217,11 +46241,45 @@
   },
   "A6764.claim_6": {
    "original": "(ii) The orthoplex bound: for $N > {m+1 \\choose 2}$, $$d_c^2 \\le \\frac{n(m-n)}{m} ~.$$ Equality requires $N \\le 2D = (m-1)(m+2)$, and occurs if the $N$ points form a subset of the $2D$ vertices of a regular orthoplex. If $N=2D$ this condition is also necessary.",
-   "plain": "推论 (ii) 的完整印刷版。读法：$P_1,\\dots,P_N$ 是 $N$ 个互不相同的 $n$ 维平面的正交投影矩阵（对称幂等、迹 $n$；$N$ 个平面就是一个 packing），$d_c^2(P_i,P_j)=n-\\operatorname{tr}(P_iP_j)$（论文式 (32)），球半径平方 $r^2=n(m-n)/m$（推论前的正文和图 15 说明都用 $/m$，这里不是定理 2 印刷错的 $/n$），$D=\\binom{m+1}{2}-1$。四句话各对应一个合取项：(1) $N>\\binom{m+1}{2}$ 时存在 $i\\ne j$ 使 $d_c^2\\le r^2$（orthoplex 界 Eq (41)）；(2) 取等号（即所有两两 $d_c^2\\ge r^2$，有界时就是最小值 $=r^2$）要求 $N\\le 2D=(m-1)(m+2)$；(3) 若去迹点构成正则 orthoplex 的 $2D$ 个顶点的子集（orthoplexSubset：每点范数平方 $r^2$，两两内积为 $0$ 或 $-r^2$），则取等号（所有两两 $d_c^2\\ge r^2$ 且有一对 $=r^2$）；(4) $N=2D$ 时该条件也是必要的：所有两两 $d_c^2\\ge r^2$ 就推出 orthoplexSubset。等号条件按原文的四句话逐句写，没有省略。"
+   "plain": "推论 (ii) 的完整印刷版。读法：$P_1,\\dots,P_N$ 是 $N$ 个互不相同的 $n$ 维平面的正交投影矩阵（对称幂等、迹 $n$；$N$ 个平面就是一个 packing），$d_c^2(P_i,P_j)=n-\\operatorname{tr}(P_iP_j)$（论文式 (32)），球半径平方 $r^2=n(m-n)/m$（推论前的正文和图 15 说明都用 $/m$，这里不是定理 2 印刷错的 $/n$），$D=\\binom{m+1}{2}-1$。四句话各对应一个合取项：(1) $N>\\binom{m+1}{2}$ 时存在 $i\\ne j$ 使 $d_c^2\\le r^2$（orthoplex 界 Eq (41)）；(2) 取等号（即所有两两 $d_c^2\\ge r^2$，有界时就是最小值 $=r^2$）要求 $N\\le 2D=(m-1)(m+2)$；(3) 若去迹点构成正则 orthoplex 的 $2D$ 个顶点的子集（orthoplexSubset：每点范数平方 $r^2$，两两内积为 $0$ 或 $-r^2$），则取等号（所有两两 $d_c^2\\ge r^2$ 且有一对 $=r^2$）；(4) $N=2D$ 时该条件也是必要的：所有两两 $d_c^2\\ge r^2$ 就推出 orthoplexSubset。等号条件按原文的四句话逐句写，没有省略。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6764,
+     "verdict": "ok",
+     "note": "The paper states: \"for N > \\binom{m+1}{2}, d_c^2 \\le n(m-n)/m. Equality requires N \\le 2D=(m-1)(m+2), and occurs if the N points form a subset of the 2D vertices of a regular orthoplex. If N=2D this condition is also necessary.\" The Lean orthoplex condition—squared norm α and off-diagonal inner products 0 or −α—is exactly the Gram-matrix description of a subset of the vertices of a regular orthoplex on the embedded sphere.",
+     "readback": "For all m,n,N with m>0, n>0 and n≤m, and every injective sequence of N symmetric idempotent real m×m matrices of trace n, put α=n(m−n)/m and d(P,Q)=n−tr(PQ). When N>binom(m+1,2), some pair has d(P_i,P_j)≤α; if every pair has d(P_i,P_j)≥α, then N≤(m−1)(m+2). If the detraced matrices all have squared norm α and distinct pairs have product-trace either 0 or −α, then every pair has distance at least α and some pair has distance exactly α. Finally, when N=(m−1)(m+2), having every pair at distance at least α forces that detraced trace pattern.",
+     "at": "2026-12-19T05:08:17Z"
+    }
+   ]
   },
   "A6780.claim_6": {
    "original": "Note that the hypercube $\\Q_n$ has $2^n$ vertices and $n2^{n-1}$ edges.（引言第6行）",
    "plain": "边数用无序边计数：edgeCube n = eCube n / 2（eCube 是每个顶点邻居数的总和，每条边的两个端点各计一次，故除以二即边数）。命题：对一切 n，edgeCube n = n·2^(n-1)，即印刷版的边数公式；n=0 时两边都是 0，自然数减法截断不影响真值。附证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6780,
+     "verdict": "ok",
+     "note": "The paper says “Note that the hypercube Q_n has 2^n vertices and n2^{n-1} edges.” Lean models the vertices as Fin n → Bool, counts ordered pairs at Hamming distance one, and divides by two, which is exactly the number of unordered edges. At n=0 the truncated exponent gives 2^0 rather than 2^{-1}, but the coefficient is zero, so the equality remains correct and no edge-count distortion occurs.",
+     "readback": "For every natural number n, taking the sum over all vertices of the n-dimensional Boolean cube of the number of vertices at Hamming distance one, dividing by two, and using natural-number division gives n times 2^(n−1), with n−1 truncated to zero when n=0.",
+     "at": "2026-12-19T05:08:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6780,
+    "at": "2026-12-19T05:08:16Z",
+    "module": "Audit.A6780",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
