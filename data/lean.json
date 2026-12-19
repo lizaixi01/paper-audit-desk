@@ -171106,7 +171106,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 524 peer: error code: 524"
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A2892.claim_55": {
@@ -327059,7 +327059,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A3528.claim_17": {
@@ -330354,7 +330354,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A3543.claim_12": {
@@ -337309,7 +337309,7 @@
    "equiv_rescued": "2026-12-17T13:14:57Z",
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A3561.claim_10": {
@@ -354065,7 +354065,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A3616.claim_13": {
@@ -399322,7 +399322,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A3766.claim_3": {
@@ -400211,7 +400211,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A3766.claim_32": {
@@ -428722,7 +428722,7 @@
    "equiv_rescued": "2026-12-17T13:14:57Z",
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A3816.claim_3": {
@@ -500829,7 +500829,7 @@
      "issue": 7534,
      "module": "Sub.S7534",
      "at": "2026-12-19T08:14:22Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [
@@ -529246,16 +529246,7 @@
      "at": "2026-12-17T04:05:27Z"
     }
    ],
-   "equiv": [
-    {
-     "other": "A4259s1.claim_1",
-     "user": "Cicardo4657",
-     "issue": 7511,
-     "module": "Sub.S7511",
-     "at": "2026-12-19T07:42:48Z",
-     "nv_tries": 4
-    }
-   ],
+   "equiv": [],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -529267,7 +529258,7 @@
    },
    "attached": true,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -529280,11 +529271,18 @@
     "tries": 0,
     "escalate": true
    },
-   "second_redos": 1,
-   "second_redone": "2026-12-18T11:11:54Z",
-   "ai_equiv": {
-    "tries": 2
-   }
+   "vacuous_equiv": [
+    {
+     "other": "A4259s1.claim_1",
+     "user": "Cicardo4657",
+     "issue": 7511,
+     "module": "Sub.S7511",
+     "at": "2026-12-19T07:42:48Z",
+     "nv_tries": 5,
+     "why": "补查 5 轮都没查成（编译或检查失败），按现在的规则重新证明",
+     "revoked_at": "2026-12-19T09:53:36Z"
+    }
+   ]
   },
   "A4259.claim_2": {
    "id": "A4259.claim_2",
@@ -529367,7 +529365,8 @@
      "user": "Cicardo4657",
      "issue": 7583,
      "module": "Sub.S7583",
-     "at": "2026-12-19T09:16:45Z"
+     "at": "2026-12-19T09:16:45Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -558848,16 +558847,7 @@
      "at": "2026-12-17T13:14:57Z"
     }
    ],
-   "equiv": [
-    {
-     "other": "A4346s25.claim_1",
-     "user": "Cicardo4657",
-     "issue": 7510,
-     "module": "Sub.S7510",
-     "at": "2026-12-19T07:43:14Z",
-     "nv_tries": 4
-    }
-   ],
+   "equiv": [],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -558869,10 +558859,10 @@
    },
    "attached": true,
    "view": {
-    "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
    },
    "frozen_at": "2026-12-17T13:14:57Z",
    "severity": "轻微",
@@ -558882,11 +558872,6 @@
    "ai_second": {
     "tries": 0,
     "escalate": true
-   },
-   "second_redos": 1,
-   "second_redone": "2026-12-18T11:07:43Z",
-   "ai_equiv": {
-    "tries": 1
    },
    "judge_tries": 1,
    "judge": {
@@ -558909,7 +558894,19 @@
     "at": "2026-12-19T08:12:21Z",
     "passed": true,
     "publish_at": "2026-12-19T08:12:21Z"
-   }
+   },
+   "vacuous_equiv": [
+    {
+     "other": "A4346s25.claim_1",
+     "user": "Cicardo4657",
+     "issue": 7510,
+     "module": "Sub.S7510",
+     "at": "2026-12-19T07:43:14Z",
+     "nv_tries": 5,
+     "why": "补查 5 轮都没查成（编译或检查失败），按现在的规则重新证明",
+     "revoked_at": "2026-12-19T09:53:36Z"
+    }
+   ]
   },
   "A4346.claim_26": {
    "id": "A4346.claim_26",
@@ -575689,7 +575686,7 @@
      "issue": 7546,
      "module": "Sub.S7546",
      "at": "2026-12-19T08:28:02Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
@@ -576450,16 +576447,7 @@
      "at": "2026-12-17T14:03:39Z"
     }
    ],
-   "equiv": [
-    {
-     "other": "A4765s22.claim_1",
-     "user": "Cicardo4657",
-     "issue": 7522,
-     "module": "Sub.S7522",
-     "at": "2026-12-19T07:54:11Z",
-     "nv_tries": 4
-    }
-   ],
+   "equiv": [],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -576471,10 +576459,10 @@
    },
    "attached": true,
    "view": {
-    "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "轻微",
@@ -576485,8 +576473,6 @@
     "tries": 0,
     "escalate": true
    },
-   "second_redos": 1,
-   "second_redone": "2026-12-18T11:07:43Z",
    "judge_tries": 1,
    "judge": {
     "severity": "轻微",
@@ -576508,7 +576494,19 @@
     "at": "2026-12-19T08:12:21Z",
     "passed": true,
     "publish_at": "2026-12-19T08:12:21Z"
-   }
+   },
+   "vacuous_equiv": [
+    {
+     "other": "A4765s22.claim_1",
+     "user": "Cicardo4657",
+     "issue": 7522,
+     "module": "Sub.S7522",
+     "at": "2026-12-19T07:54:11Z",
+     "nv_tries": 5,
+     "why": "补查 5 轮都没查成（编译或检查失败），按现在的规则重新证明",
+     "revoked_at": "2026-12-19T09:53:36Z"
+    }
+   ]
   },
   "A4765.claim_23": {
    "id": "A4765.claim_23",
@@ -576667,16 +576665,7 @@
      "at": "2026-12-17T14:03:39Z"
     }
    ],
-   "equiv": [
-    {
-     "other": "A4765s26.claim_1",
-     "user": "Cicardo4657",
-     "issue": 7524,
-     "module": "Sub.S7524",
-     "at": "2026-12-19T07:55:50Z",
-     "nv_tries": 4
-    }
-   ],
+   "equiv": [],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -576688,10 +576677,10 @@
    },
    "attached": true,
    "view": {
-    "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "轻微",
@@ -576702,8 +576691,6 @@
     "tries": 0,
     "escalate": true
    },
-   "second_redos": 1,
-   "second_redone": "2026-12-18T11:07:43Z",
    "judge_tries": 1,
    "judge": {
     "severity": "轻微",
@@ -576725,7 +576712,19 @@
     "at": "2026-12-19T08:30:54Z",
     "passed": true,
     "publish_at": "2026-12-19T08:30:54Z"
-   }
+   },
+   "vacuous_equiv": [
+    {
+     "other": "A4765s26.claim_1",
+     "user": "Cicardo4657",
+     "issue": 7524,
+     "module": "Sub.S7524",
+     "at": "2026-12-19T07:55:50Z",
+     "nv_tries": 5,
+     "why": "补查 5 轮都没查成（编译或检查失败），按现在的规则重新证明",
+     "revoked_at": "2026-12-19T09:53:36Z"
+    }
+   ]
   },
   "A4765.claim_27": {
    "id": "A4765.claim_27",
@@ -577416,7 +577415,7 @@
      "issue": 7530,
      "module": "Sub.S7530",
      "at": "2026-12-19T08:09:16Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -577532,7 +577531,7 @@
      "issue": 7531,
      "module": "Sub.S7531",
      "at": "2026-12-19T08:11:00Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -577744,7 +577743,7 @@
      "issue": 7532,
      "module": "Sub.S7532",
      "at": "2026-12-19T08:13:41Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -577803,7 +577802,7 @@
      "issue": 7544,
      "module": "Sub.S7544",
      "at": "2026-12-19T08:26:46Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
@@ -577946,7 +577945,7 @@
      "issue": 7545,
      "module": "Sub.S7545",
      "at": "2026-12-19T08:28:22Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
@@ -579936,7 +579935,7 @@
      "issue": 7557,
      "module": "Sub.S7557",
      "at": "2026-12-19T08:45:29Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -580377,7 +580376,7 @@
      "issue": 7554,
      "module": "Sub.S7554",
      "at": "2026-12-19T08:43:12Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
@@ -580449,7 +580448,7 @@
      "issue": 7556,
      "module": "Sub.S7556",
      "at": "2026-12-19T08:46:35Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -580991,7 +580990,7 @@
      "issue": 7564,
      "module": "Sub.S7564",
      "at": "2026-12-19T08:58:58Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -581063,7 +581062,7 @@
      "issue": 7565,
      "module": "Sub.S7565",
      "at": "2026-12-19T09:00:09Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -581395,7 +581394,7 @@
      "issue": 7567,
      "module": "Sub.S7567",
      "at": "2026-12-19T09:04:22Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -581802,7 +581801,8 @@
      "user": "Cicardo4657",
      "issue": 7576,
      "module": "Sub.S7576",
-     "at": "2026-12-19T09:15:42Z"
+     "at": "2026-12-19T09:15:42Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -582077,7 +582077,8 @@
      "user": "Cicardo4657",
      "issue": 7577,
      "module": "Sub.S7577",
-     "at": "2026-12-19T09:14:27Z"
+     "at": "2026-12-19T09:14:27Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -583221,7 +583222,8 @@
      "user": "Cicardo4657",
      "issue": 7579,
      "module": "Sub.S7579",
-     "at": "2026-12-19T09:14:43Z"
+     "at": "2026-12-19T09:14:43Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -588004,7 +588006,8 @@
      "user": "weizhi-shu",
      "issue": 7600,
      "module": "Sub.S7600",
-     "at": "2026-12-19T09:31:00Z"
+     "at": "2026-12-19T09:31:00Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -588058,7 +588061,8 @@
      "user": "weizhi-shu",
      "issue": 7598,
      "module": "Sub.S7598",
-     "at": "2026-12-19T09:29:19Z"
+     "at": "2026-12-19T09:29:19Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -588112,7 +588116,8 @@
      "user": "weizhi-shu",
      "issue": 7597,
      "module": "Sub.S7597",
-     "at": "2026-12-19T09:31:19Z"
+     "at": "2026-12-19T09:31:19Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -588286,7 +588291,10 @@
     "step": "gate_wait"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性"
+   "severity": "实质性",
+   "ai_equiv": {
+    "tries": 1
+   }
   },
   "A4985.claim_28": {
    "id": "A4985.claim_28",
@@ -710048,7 +710056,7 @@
      "issue": 7534,
      "module": "Sub.S7534",
      "at": "2026-12-19T08:14:22Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -710201,7 +710209,8 @@
      "user": "Cicardo4657",
      "issue": 7583,
      "module": "Sub.S7583",
-     "at": "2026-12-19T09:16:45Z"
+     "at": "2026-12-19T09:16:45Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -710235,24 +710244,27 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   },
+   "vacuous_equiv": [
     {
      "other": "A4259.claim_1",
      "user": "Cicardo4657",
      "issue": 7511,
      "module": "Sub.S7511",
      "at": "2026-12-19T07:42:48Z",
-     "nv_tries": 4
+     "nv_tries": 5,
+     "why": "补查 5 轮都没查成（编译或检查失败），按现在的规则重新证明",
+     "revoked_at": "2026-12-19T09:53:36Z"
     }
-   ],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
+   ]
   },
   "A4259s8.claim_1": {
    "id": "A4259s8.claim_1",
@@ -710304,24 +710316,27 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   },
+   "vacuous_equiv": [
     {
      "other": "A4346.claim_25",
      "user": "Cicardo4657",
      "issue": 7510,
      "module": "Sub.S7510",
      "at": "2026-12-19T07:43:14Z",
-     "nv_tries": 4
+     "nv_tries": 5,
+     "why": "补查 5 轮都没查成（编译或检查失败），按现在的规则重新证明",
+     "revoked_at": "2026-12-19T09:53:36Z"
     }
-   ],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
+   ]
   },
   "A4346s17.claim_1": {
    "id": "A4346s17.claim_1",
@@ -710897,24 +710912,27 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   },
+   "vacuous_equiv": [
     {
      "other": "A4765.claim_22",
      "user": "Cicardo4657",
      "issue": 7522,
      "module": "Sub.S7522",
      "at": "2026-12-19T07:54:11Z",
-     "nv_tries": 4
+     "nv_tries": 5,
+     "why": "补查 5 轮都没查成（编译或检查失败），按现在的规则重新证明",
+     "revoked_at": "2026-12-19T09:53:36Z"
     }
-   ],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
+   ]
   },
   "A4765s24.claim_1": {
    "id": "A4765s24.claim_1",
@@ -710955,24 +710973,27 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   },
+   "vacuous_equiv": [
     {
      "other": "A4765.claim_26",
      "user": "Cicardo4657",
      "issue": 7524,
      "module": "Sub.S7524",
      "at": "2026-12-19T07:55:50Z",
-     "nv_tries": 4
+     "nv_tries": 5,
+     "why": "补查 5 轮都没查成（编译或检查失败），按现在的规则重新证明",
+     "revoked_at": "2026-12-19T09:53:36Z"
     }
-   ],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
+   ]
   },
   "A7520.claim_1": {
    "id": "A7520.claim_1",
@@ -711153,7 +711174,7 @@
      "issue": 7530,
      "module": "Sub.S7530",
      "at": "2026-12-19T08:09:16Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -711182,7 +711203,7 @@
      "issue": 7531,
      "module": "Sub.S7531",
      "at": "2026-12-19T08:11:00Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -711211,7 +711232,7 @@
      "issue": 7532,
      "module": "Sub.S7532",
      "at": "2026-12-19T08:13:41Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -711340,7 +711361,7 @@
      "issue": 7544,
      "module": "Sub.S7544",
      "at": "2026-12-19T08:26:46Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
@@ -711390,7 +711411,7 @@
      "issue": 7545,
      "module": "Sub.S7545",
      "at": "2026-12-19T08:28:22Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
@@ -711419,7 +711440,7 @@
      "issue": 7546,
      "module": "Sub.S7546",
      "at": "2026-12-19T08:28:02Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
@@ -711548,7 +711569,7 @@
      "issue": 7557,
      "module": "Sub.S7557",
      "at": "2026-12-19T08:45:29Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -711598,7 +711619,7 @@
      "issue": 7554,
      "module": "Sub.S7554",
      "at": "2026-12-19T08:43:12Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
@@ -711627,7 +711648,7 @@
      "issue": 7556,
      "module": "Sub.S7556",
      "at": "2026-12-19T08:46:35Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -711836,7 +711857,7 @@
      "issue": 7564,
      "module": "Sub.S7564",
      "at": "2026-12-19T08:58:58Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -711865,7 +711886,7 @@
      "issue": 7565,
      "module": "Sub.S7565",
      "at": "2026-12-19T09:00:09Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -711977,7 +711998,7 @@
      "issue": 7567,
      "module": "Sub.S7567",
      "at": "2026-12-19T09:04:22Z",
-     "nv_tries": 1
+     "nv_tries": 2
     }
    ],
    "reports": [],
@@ -712005,7 +712026,8 @@
      "user": "Cicardo4657",
      "issue": 7577,
      "module": "Sub.S7577",
-     "at": "2026-12-19T09:14:27Z"
+     "at": "2026-12-19T09:14:27Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -712033,7 +712055,8 @@
      "user": "Cicardo4657",
      "issue": 7576,
      "module": "Sub.S7576",
-     "at": "2026-12-19T09:15:42Z"
+     "at": "2026-12-19T09:15:42Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -712061,7 +712084,8 @@
      "user": "Cicardo4657",
      "issue": 7579,
      "module": "Sub.S7579",
-     "at": "2026-12-19T09:14:43Z"
+     "at": "2026-12-19T09:14:43Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -712409,7 +712433,8 @@
      "user": "weizhi-shu",
      "issue": 7597,
      "module": "Sub.S7597",
-     "at": "2026-12-19T09:31:19Z"
+     "at": "2026-12-19T09:31:19Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -712437,7 +712462,8 @@
      "user": "weizhi-shu",
      "issue": 7600,
      "module": "Sub.S7600",
-     "at": "2026-12-19T09:31:00Z"
+     "at": "2026-12-19T09:31:00Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -712505,7 +712531,8 @@
      "user": "weizhi-shu",
      "issue": 7598,
      "module": "Sub.S7598",
-     "at": "2026-12-19T09:29:19Z"
+     "at": "2026-12-19T09:29:19Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -713021,22 +713048,22 @@
   "version": 1,
   "parts": {
    "lean_archive.json": "8ff8416c76fc4feb2ac87f78ad2cf0ba329637f6cbed977303234b4540ee1d9e",
-   "lean_blobs/00.json": "571e8dbcbf4efa8afdb6faf41af402df9200234623fb6c1e3db30f5f9d33f1e9",
-   "lean_blobs/01.json": "10c16666180e24fcc4ebf563c31f38edd086c6d6dacf5ee95eb50bf796e742df",
+   "lean_blobs/00.json": "078a0812406c0d587fc9d1b5172795a7bf98dfb337a4acf8d9ee69d5c88bd2fd",
+   "lean_blobs/01.json": "df72470c94b836d6fac70bbe3145c357bd9343f2bfda89c9ebaf4afccb67b496",
    "lean_blobs/02.json": "85cc116065c537bc1576e048549264a33dcb094d90b257f5eb7658a906539df0",
-   "lean_blobs/03.json": "78878122617d30debf523d3422efdde633ca7fc14315f9ad10ac2a7f5a23ea31",
-   "lean_blobs/04.json": "6fad5765af70f07e9f376567ef1bcc319540a8a97a2bd1c29acfd739e335412d",
-   "lean_blobs/05.json": "dadf390ce198f2ce46499ddbb9bf41955c62cb87319c704df1e8d01669af3e1f",
-   "lean_blobs/06.json": "d9eadb0ec375111ad0f3fad2eee74779d41e671622cbd3de8fcd3d707608af12",
-   "lean_blobs/07.json": "fd7c9b17d8f7fb334c54102f2752678db94c8f6378ba7f07566c4aae53295391",
-   "lean_blobs/08.json": "e8656540299eb2bebed7448a4c5a29422290a71c61869e72db00bfa7e512b0b0",
-   "lean_blobs/09.json": "623acfb1abb3e39285b516c41566fd1539c93de5699a24d450f5267d5e19f216",
-   "lean_blobs/0a.json": "e6054b6092321b9b46c9c73e59564a0377447647d52819e473dabb165dd9437f",
+   "lean_blobs/03.json": "fa558d43087e67decd445d476b430fdc3905de2c8ae043589fb07ec10faee56e",
+   "lean_blobs/04.json": "095f6e0749d080acbaa00447569376d70bb0c3cd198a4f249fb6c66bdb0fff63",
+   "lean_blobs/05.json": "e324f3fcc5490b8ca0c3ee024e9c5e2074ca4c5991bd2e0c9d988564c2893166",
+   "lean_blobs/06.json": "f3179c13a572da703cbb13be9275b7bca0cae42b5064ce7c66e539ee63bc7a2b",
+   "lean_blobs/07.json": "e6184ff7a68e34ca3ede9ffe251965253142b403f256ad0274335c1d5d64c820",
+   "lean_blobs/08.json": "2e00de74d26f6e009bef97f116be38d08269fca4e5f0dd2d95f048cadeed6ebf",
+   "lean_blobs/09.json": "c1e17b1bd30901ac18bb3cf4a30477a1a596ebbc79cc1d4a4b19139d22610e12",
+   "lean_blobs/0a.json": "816c8af6c4d6591c982b87ea13c8065b0e2f75d4d40324b424f83e4a40381284",
    "lean_blobs/0b.json": "e55f27649111f3efc68ed12a3b514997d10bf941a58c4ee1c3122c44bdd2f5d3",
    "lean_blobs/0c.json": "3799a9e3476772827d2aca094964a1707628b23a283100cac59e9218791cbb2f",
-   "lean_blobs/0d.json": "e2c27408c2e86cb6b39b671cb05836e5486f2922e90bfbaec200c674dfa3b436",
+   "lean_blobs/0d.json": "0f8d308f408cec31447b01a7b2b146f774677a3e00b9b7e3211777e9833c7dfc",
    "lean_blobs/0e.json": "d2032d1630bf9b39e09fd953d595da7354c09899d77aab0e0c3fb8f8d92e69aa",
-   "lean_blobs/0f.json": "e84ba422b12d81623fa6c9a02e4ca433ec9e0f1bec96199c321af843cb4376a6"
+   "lean_blobs/0f.json": "7b6f3a8ba5adc3d41bab41b1aa05d4bca331e10b81daf7dd09caf606ec647b31"
   }
  }
 }
