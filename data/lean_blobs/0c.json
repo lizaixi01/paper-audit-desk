@@ -47473,15 +47473,45 @@
   },
   "A6964.claim_10": {
    "original": "For every real x≥10^5, the sum of the reciprocals of primes at most x is strictly less than log log x+0.30.",
-   "plain": "保留实数上界、包含等于 x 的素数和严格小于号。"
+   "plain": "保留实数上界、包含等于 x 的素数和严格小于号。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "note": "The paper states: 'For every real x≥10^5, we have sum_{p≤x}1/p<log log x+0.30, where the sum is over primes.' The floor-based finite prime sum agrees with p≤x, the bound is strict, and 3/10 is exactly 0.30; x≥10^5 avoids all logarithm-zero issues.",
+     "readback": "For every real x ≥ 10^5, the sum of 1/p over natural prime numbers p ≤ x is strictly less than log(log x) + 0.30.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6993.claim_6": {
    "original": "Let $G$ be a regular graph with chromatic number $r$. If $\\alpha<1/r$, then $A_{\\alpha}(G)$ is not positive semidefinite.",
-   "plain": "照印刷版：G 是 d-正则图，色数为 r（用 Mathlib 的 chromaticNumber : ℕ∞ 等于 (r:ℕ∞) 表示），0≤α<1/r 时 A_α 不是半正定的。印刷版没有对 r 加限制；r=1（空图）时命题其实不成立（A_α 是零矩阵，半正定），此处未替原文补假设。"
+   "plain": "照印刷版：G 是 d-正则图，色数为 r（用 Mathlib 的 chromaticNumber : ℕ∞ 等于 (r:ℕ∞) 表示），0≤α<1/r 时 A_α 不是半正定的。印刷版没有对 r 加限制；r=1（空图）时命题其实不成立（A_α 是零矩阵，半正定），此处未替原文补假设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states: Let G be a regular graph with chromatic number r. If α < 1/r, then A_α(G) is not positive semidefinite. Lean keeps both the regularity and chromatic-number hypotheses, and adds only the global nonnegativity range 0 ≤ α. If r = 0, Lean's real division gives 1/0 = 0, but then 0 ≤ α < 0 is impossible, so this creates no spurious conclusion.",
+     "readback": "For every finite simple graph G that is regular of degree d and has chromatic number r, and for every real α with 0 ≤ α < 1/r, the matrix A_α(G) is not positive semidefinite.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6993.claim_7": {
    "original": "Let $G$ is a graph of order $n$ with degrees $d(1)\\geq\\cdots\\geq d(n)$ and with $A_{\\alpha}(G)=A_{\\alpha}$. If $k\\in[n]$, then $\\lambda_k(A_{\\alpha})\\leq d(k)$. In particular, $\\lambda(A_{\\alpha})\\leq\\Delta(G)$.",
-   "plain": "顶点度按降序排列并计重数（degreeList 排序后取第 k 项），第 k 大特征值不超过第 k 大度；特别地最大特征值不超过最大度 Δ(G)。原文首句的语法错误照印。"
+   "plain": "顶点度按降序排列并计重数（degreeList 排序后取第 k 项），第 k 大特征值不超过第 k 大度；特别地最大特征值不超过最大度 Δ(G)。原文首句的语法错误照印。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states that λ_k(Aα) ≤ d(k) for k in [n], where d(1) ≥ ... ≥ d(n), and in particular λ(Aα) ≤ Δ(G). Lean's degreeList is explicitly sorted in nonincreasing order and degreeK uses the same 0-based alignment as the eigenvalue index. The maximum-degree conclusion is also retained.",
+     "readback": "For every finite nonempty simple graph G and every α in [0,1], if the vertex degrees are written in nonincreasing order d_1 ≥ ... ≥ d_n, then λ_k(A_α(G)) ≤ d_k for every k, and in particular the largest eigenvalue is at most the maximum degree of G.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A3555s13.claim_1": {
    "original": "pp. 6–7, the unordered pair-segment count, literal positive n range (including the singleton, which is general position), the standing contradiction assumption that every point admits an exposed ray, disk and circumference topology, and the three asserted properties."

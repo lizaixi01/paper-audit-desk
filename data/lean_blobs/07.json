@@ -42941,7 +42941,17 @@
   },
   "A6993.claim_18": {
    "original": "If $G$ is a graph with no isolated vertices, then $\\lambda(A_{\\alpha}(G))\\leq\\max_{v\\in V(G)}\\left\\{\\alpha d(u)+\\frac{1-\\alpha}{d(u)}\\sum_{\\{u,v\\}\\in E(G)}d(v)\\right\\}$ and $\\lambda(A_{\\alpha}(G))\\geq\\min_{v\\in V(G)}\\left\\{\\alpha d(u)+\\frac{1-\\alpha}{d(u)}\\sum_{\\{u,v\\}\\in E(G)}d(v)\\right\\}$. If $\\alpha\\in(1/2,1)$ and $G$ is connected, equality in (\\ref{ubo}) and (\\ref{lbo}) holds if and only if $G$ is regular.",
-   "plain": "无孤立顶点（每个顶点度数 > 0）。max/min 的下标照印刷版是 v，但表达式里是 u：按印刷版的表达式对 u 取 max/min（论文的笔误，本意显然是对 u 取）。两项表达式记为 merrisRow(u)=αd(u)+(1-α)(Σ_{v~u}d(v))/d(u)。两个界都是对最大特征值 λ(A_α)。1/2<α<1 且连通时，两个等号都当且仅当 G 正则。"
+   "plain": "无孤立顶点（每个顶点度数 > 0）。max/min 的下标照印刷版是 v，但表达式里是 u：按印刷版的表达式对 u 取 max/min（论文的笔误，本意显然是对 u 取）。两项表达式记为 merrisRow(u)=αd(u)+(1-α)(Σ_{v~u}d(v))/d(u)。两个界都是对最大特征值 λ(A_α)。1/2<α<1 且连通时，两个等号都当且仅当 G 正则。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "problem",
+     "note": "The printed proposition says, “If G is a graph with no isolated vertices, then λ(A_α(G)) ≤ max_{v∈V(G)}{α d(u) + ...},” and similarly with a minimum, although all displayed occurrences inside the braces are indexed by u. Lean silently makes the maximizing and minimizing index u throughout, correcting the printed v/u mismatch; under the audit rule this is a difference from the printed version. The nonzero-degree hypothesis does correctly exclude the 0/0 and division-by-zero conventions.",
+     "readback": "For every finite nonempty graph G with no vertex of degree zero and every α in [0,1], λ(A_α(G)) is at most the maximum and at least the minimum over vertices u of α d(u) + (1−α)/d(u) times the sum of d(v) over all neighbors v of u; when 1/2 < α < 1 and G is connected, attaining either extreme is equivalent to regularity of G.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A3800s13.claim_1": {
    "original": "p. 14, the printed weighted-resistance and degree mixture, the exact normalization of probabilities, Corollary 6 with α=2 and Lemma 11 with β=1/2; edge resistance estimates expressed as the numbers used by Corollary 6."
