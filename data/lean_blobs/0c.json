@@ -36797,7 +36797,25 @@
      "readback": "For all d, k, A, B, positive definite Q, R, positive semidefinite S0, optimal policy Kstar, and stabilizing policy K, if ∇C(K) = 0 then either K is optimal or rank(Σ_K) < d.",
      "at": "2026-12-17T04:05:27Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7874,
+    "at": "2026-12-19T12:57:43Z",
+    "module": "Sub.S7874",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A4063.claim_2": {
    "original": "For x,y,z in {0,±i}, let H(x,y,z) be the given 4x4 matrix. The rank of H is equal to 2 if and only if either x=y=z=0, or one of x,y,z is 0, another i and the remaining -i.",
@@ -39774,6 +39792,38 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "原版: ...∀ ( n k : ℕ ) , k < n → SimplyRooted (... ；第二版: ...∀ n k : ℕ , k < n → let C :...",
+      "why": "两版使用不同定义与编码陈述印刷版 §6, pp. 11–12, asserted values for C_k，量词与假设的写法互有出入，印刷版文字本身允许这两种读法，判 neither。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "first",
+      "difference": "纸上 I_i^+ 的显示概率与下一行文字解释方向相反；第一版 plusPrinted 按显示概率，第二版 positiveInf 按文字方向。",
+      "why": "§2 中公式 I_i^+(f)=P(f(S)=−1,f(S∪{i})=1)，第一版对 -f 的 upward 实现正是该方向，第二版计算 f(S)=1、f(S∪{i})=−1。§6 的 C_k 达到声称界限需特别注意这处反向。按印刷显示式保留第一版，其系数与总 influence 的其他错误亦保留；不能用作者疑似意图默改定义。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "equivalent": false,
+      "matches": "both",
+      "difference": "两版在集合族与函数编码、SimplyRooted/rootedFamily、coeff(∅)/constantTerm、influence/(positiveInf+negativeInf) 及 C_k 族定义与 (k+1)/2^k 目标上均一一对应，核心差异在于对 I^+(f) 的方向取反：第一版 plusPrinted（即 posInf (-f)）计算 f(x^S)=-1 且 f(x^{S∪{i}})=1（对应第二版的 negativeInf），而第二版 positiveInf 计算 i∈A 且 A\\{i}∉F，即 f(x^S)=1 且 f(x^{S∪{i}})=-1（对应第一版的 ∑_i posInf f i）。",
+      "why": "补充的 §2 原文在 I_i^+(f) 的定义上存在明确的自相矛盾：显示公式给出 I_i^+(f)=P_{S∼[n]\\{i}}(f(x^S)=-1 ∧ f(x^{S∪{i}})=1)（由第一版 plusPrinted 忠实实现），而紧随其后的文字说明（\"In other words...\"）却写为配对 (x, x⊕e_i)（x_i=0）中满足 f(x)=1 且 f(x⊕e_i)=-1 的比例，且 Observation 2.2(2) 中的 \\hat{f}(i)=I_i^+(f)-I_i^-(f) 与 §6 结论均仅与该文字定义一致（由第二版 positiveInf 忠实实现）。就原命题而言，虽然两版第四个等式 I(C_k)=(k+1)2^{-k} 均因原文算术笔误而为假（k=0 时 0≠1，k≥2 时实际为 k·2^{1-k}≠(k+1)2^{-k}），但不能仅因同为假命题而判结构等价：第一版第三式实为 negativeInf C = positiveInf C + negativeInf C（对 k≥1 即为假，0≠k·2^{1-k}），第二版第三式实为 positiveInf C = positiveInf C + negativeInf C（对所有 k<n 恒真）。由于 §2 印刷正文同时明文给出了这两种互相冲突的 I_i^+ 定义，且两版均完整保留了原文假设与 (k+1)2^{-k} 结论，故两版分别为印刷文本的不同合法形式化。",
+      "conversation_id": "34135767-c937-43f5-b93d-83c4c46d4728"
+     }
+    ],
+    "at": "2026-12-19T12:56:14Z",
+    "rule": 2
    }
   },
   "A3322s16.claim_1": {
