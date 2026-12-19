@@ -57444,16 +57444,6 @@
    "skipped": [],
    "second_of": "A2892.claim_47"
   },
-  "A2892s54": {
-   "id": "A2892s54",
-   "paper": "1211.5531",
-   "user": "desk-ai",
-   "issue": 2892,
-   "at": "2026-12-15T22:43:43Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A2892.claim_54"
-  },
   "A3348s98": {
    "id": "A3348s98",
    "paper": "0708.2456",
@@ -77657,16 +77647,6 @@
    "skipped": [],
    "second_of": "A3410.claim_2"
   },
-  "A3616s12": {
-   "id": "A3616s12",
-   "paper": "1604.07863",
-   "user": "desk-ai",
-   "issue": 3616,
-   "at": "2026-12-17T13:27:43Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A3616.claim_12"
-  },
   "A6161": {
    "id": "A6161",
    "paper": "2306.04007",
@@ -89031,16 +89011,6 @@
    "version": "v3",
    "skipped": [],
    "second_of": "A3766.claim_34"
-  },
-  "A3766s2": {
-   "id": "A3766s2",
-   "paper": "0803.0924",
-   "user": "desk-ai",
-   "issue": 3766,
-   "at": "2026-12-18T22:05:32Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3766.claim_2"
   },
   "A7415": {
    "id": "A7415",
@@ -173142,7 +173112,8 @@
    "frozen_at": "2026-12-13T09:55:43Z",
    "severity": "笔误",
    "ai_second": {
-    "tries": 2
+    "tries": 0,
+    "escalate": true
    },
    "judge_tries": 1,
    "judge": {
@@ -173186,13 +173157,36 @@
      "revoked_at": "2026-12-18T15:44:54Z"
     }
    ],
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
-   }
+   "differ_vote_history": [
+    {
+     "rule": 2,
+     "first_sha256": "240f4049f9467c2960afb11a735535cfeda53cdaa7a2c2766bb72462839f18a1",
+     "second_sha256": "5effa77df92e5698ffc53c97307e7f20cb05dea69b7da3b113b37b103c45a6b6",
+     "version": "v2",
+     "verdicts": [
+      {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "原版: ...( ∀ i , ( 3 : ℤ ) ∣ maTF i - maDelta i ) ∧ ( ∀ i , ( 4 : ℤ ) ∣ maT34... ；第二版: ...InOnePlus theta3TimesTheta4 1 4 ∧ InOnePlus theta3FourthPlusTheta4Fourth 2 12 ∧ CongruentToOneModuloThree theta3FourthPlusTheta4Fourth...",
+       "why": "两版命题在量词/假设数量上明显不同；原版保留了印刷版 Theta and head integrality · p.13 · TeX 739-759 · 第13页既写 θ₃⁴+θ₄⁴≡1 (mod 3)，又写常数 2。两式并列，局部矛盾不涉及 H 的整数性。 的更多条件，第二版删减或弱化了假设，按印刷版应取 first。"
+      },
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "第二版只写三条 theta 系数条件，漏掉 f_g 非常数项、修正后的系数以及 H_n(g) 整数性；且 seriesPow 的零次幂用全部系数为1的级数，模3条件误要求常数恰等于1。",
+       "why": "论文 Theorem 1 证明第13页这整段明确包含 theta_3 theta_4∈1+4qZ[[q]]、theta_3^4+theta_4^4∈2+12qZ[[q]]、同一和模3为1，以及 f_g 与 H_n 整数性。第一版用卷积实现 theta 的系数，保留所有这些断言，包括印刷的常数2和模3为1的冲突；第二版删掉其余结论。"
+      }
+     ],
+     "kind": "second"
+    }
+   ],
+   "second_redos": 1,
+   "second_redone": "2026-12-19T12:48:55Z",
+   "second_hint": ""
   },
   "A2892.claim_55": {
    "id": "A2892.claim_55",
@@ -356385,15 +356379,39 @@
     "step": ""
    },
    "ai_second": {
-    "tries": 1
-   },
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
     "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
-   }
+    "escalate": true
+   },
+   "differ_vote_history": [
+    {
+     "rule": 2,
+     "first_sha256": "892a787cb650a65abf693a61106ad2cb867722926cf989e3adffcde3518bbb35",
+     "second_sha256": "59790fc86cc3aec65a082813cf5a9e28bdd1fe12c5421f36265a82712e309422",
+     "version": "v1",
+     "verdicts": [
+      {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "原版: ...∀ ( R : Type ) [ CommRing R ] [ Fintype R ] [ Module . Injective R R ] [ CharP R 2 ] ( k : ℕ ) [ NeZero k ] ( v :... ；第二版: ...∀ ( k : ℕ ) ( hk : 2 < k )...",
+       "why": "两版命题在量词/假设数量上明显不同；原版保留了印刷版 Theorem 4.2 的更多条件，第二版删减或弱化了假设，按印刷版应取 first。"
+      },
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "第二版仅取 ZMod 2 上 v=1+ab 而且添加平方非零，原版是任意有限交换 Frobenius 环、一个旋转项系数1、自由秩 k。",
+       "why": "Theorem 4.2 之后另有一段例子 v=1+ab，其声称平方非零；第二版实际形式化了该段而不是定理。此外 ab 是 reflection，(ab)^2=1，在特征2 下 (1+ab)^2=0，因此附加断言也不成立。原版按定理证明的 α_{2i} 条件保留任意反射项。"
+      }
+     ],
+     "kind": "second"
+    }
+   ],
+   "second_redos": 1,
+   "second_redone": "2026-12-19T12:48:55Z",
+   "second_hint": ""
   },
   "A3616.claim_13": {
    "id": "A3616.claim_13",
@@ -401663,15 +401681,39 @@
     "step": ""
    },
    "ai_second": {
-    "tries": 1
-   },
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
     "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
-   }
+    "escalate": true
+   },
+   "differ_vote_history": [
+    {
+     "rule": 2,
+     "first_sha256": "295d2245eb6f312ca2973cbd3eb5ac07a2313a4a43a8d2ab76c470d9d83fcdc1",
+     "second_sha256": "8469eec7f5d676bbf887ad81d4af6685e3d98c3fb64561bd904e7668fbd844c1",
+     "version": "v3",
+     "verdicts": [
+      {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "原版: ...∀ ( D : Type ) ( n : ℕ ) ( f... ；第二版: ...∀ ( n : ℕ ) ( D : Type ) ( f : ( Fin n →...",
+       "why": "两版命题在量词/假设数量上明显不同；原版保留了印刷版 Theorem 2.3 的更多条件，第二版删减或弱化了假设，按印刷版应取 first。"
+      },
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "第一版明示全局敏感度是相邻数据库差值集合的最大值，第二版无任何有界或最大值前提而直接 sSup。",
+       "why": "Theorem 2.3 明印 max；在一般无限 D 上差集合可无上界，Lean sSup 取总化默认值，甚至可能是0而把机制变成不同中心的确定点质量。第一版 IsGreatest 与印刷公式一致，并同样支持零敏感度的退化机制；第二版扩大了定义域。"
+      }
+     ],
+     "kind": "second"
+    }
+   ],
+   "second_redos": 1,
+   "second_redone": "2026-12-19T12:48:55Z",
+   "second_hint": ""
   },
   "A3766.claim_3": {
    "id": "A3766.claim_3",
@@ -488386,6 +488428,55 @@
    "second_redone": "2026-12-18T11:07:43Z",
    "ai_equiv": {
     "tries": 3
+   },
+   "differ_vote_history": [
+    {
+     "rule": 2,
+     "first_sha256": "a803f1b48d7228a57e0d6e8ed02eced481e52690e83e0b44e7e953e824123a92",
+     "second_sha256": "9daf4d2f8132609cd39d5b3284dd59dd9b2708c928c7dfd050fffdd399046180",
+     "version": "v3",
+     "verdicts": [
+      {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "原版: ...∀ p : ℝ , 0 < p → ∃ F : NonnegDegrees → ℝ ,... ；第二版: ...∀ ( lam : ℝ ) ( ρ : ℕ → ₀ ℚ ) , 0 < lam → nonneg ρ → let d : =...",
+       "why": "两版命题在量词/假设数量上明显不同；原版保留了印刷版 Section 5.1, printed initial value and the two recursion equations on their domain, p. 11 的更多条件，第二版删减或弱化了假设，按印刷版应取 first。"
+      },
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "第一版 F 定义于所有非负有限支撑序列、仅概率分布要求实际图最大值；第二版始终把 fmax 定为具有该精确度分布的图的 sSup。",
+       "why": "第5.1节明确把递推域扩大到总和未必为1的非负序列，递推中间量常不再归一化，故不能继续解释成实际图的 sup。第一版保留原印初值2^{ρ0}和两个递推、实际概率分布达到最大；第二版对非归一化分布的空图类使用 sSup，另生伪反例。两版对减后非负的限制对应论文宣称非负域；同度退化处原印递推本身需另外修正。"
+      }
+     ],
+     "kind": "second"
+    }
+   ],
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "first"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "first"
+     }
+    ],
+    "at": "2026-12-19T12:48:55Z",
+    "rule": 2
    }
   },
   "A4031.claim_66": {
@@ -534000,38 +534091,6 @@
     "public": false,
     "step": ""
    }
-  },
-  "A2892s54.claim_1": {
-   "id": "A2892s54.claim_1",
-   "form": "A2892s54",
-   "paper": "1211.5531",
-   "user": "desk-ai",
-   "label": "Theta and head integrality · p.13 · TeX 739-759 · 第13页既写 θ₃⁴+θ₄⁴≡1 (mod 3)，又写常数 2。两式并列，局部矛盾不涉及 H 的整数性。",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   },
-   "vacuous_equiv": [
-    {
-     "other": "A2892.claim_54",
-     "user": "desk-ai",
-     "issue": 2892,
-     "module": "Sub.S2892s54",
-     "at": "2026-12-15T23:13:38Z",
-     "nv": true,
-     "why": "正向分别计算 maTF(0)=2、maDelta(0)=1 得 3∣1 矛盾，反向计算第二版 theta 常数为2 与1矛盾。未建立两版模形式结构关系。",
-     "revoked_at": "2026-12-18T15:44:54Z"
-    }
-   ]
   },
   "A3348s98.claim_1": {
    "id": "A3348s98.claim_1",
@@ -581056,6 +581115,55 @@
    ],
    "ai_equiv": {
     "tries": 3
+   },
+   "differ_vote_history": [
+    {
+     "rule": 2,
+     "first_sha256": "0f84822946f606d31dd6725135f57485de32fa824d8e61a4266ba6e4814be34e",
+     "second_sha256": "d1d5108aafbb14c860d7ec3b64777bfa3b6f1529142fad894d7da2b3fe72e766",
+     "version": "v1",
+     "verdicts": [
+      {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "second",
+       "difference": "原版: ...: Type ) [ LinearOrder I ] ( G : Pieces ℝ I ) , G . segments → ( ∀ i , onTN... ；第二版: ...: Type ) [ LinearOrder I ] ( a b : I → ℝ ) ( P : I → ℝ → ℝ...",
+       "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Theorem 1.1, stated subinterval domains with displayed rescaling 的条件，原版有所省略，按印刷版应取 second。"
+      },
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "equivalent": false,
+       "matches": "second",
+       "difference": "第一版把区间 tnorm 延拓到整个 ℝ，直接调用其未被假设约束的区间外值；第二版显式要求缩放后的输入仍在局部 tnorm 的定义域。",
+       "why": "Theorem 1.1 印刷先声明 T_i 定义在 [a_i,b_i]，再代入 (x−a_i)/(b_i−a_i)∈[0,1]。例如 [1/2,1] 与 x=1/2 就越界，确有独立的印刷定义域错误。第二版直接表达公式定义良好和 tnorm 两个要求；第一版反例用了外域 clamp 延拓，该延拓是形式化自行引入的值而非原文定义。此票保留公式确实越界的事实。"
+      }
+     ],
+     "kind": "original"
+    }
+   ],
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "second"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second"
+     }
+    ],
+    "at": "2026-12-19T12:48:55Z",
+    "rule": 2
    }
   },
   "A4765.claim_50": {
@@ -593004,6 +593112,55 @@
    "severity": "实质性",
    "ai_equiv": {
     "tries": 3
+   },
+   "differ_vote_history": [
+    {
+     "rule": 2,
+     "first_sha256": "f0c76e0b40f403ac8b8ea17fe3831bff90067c1f07cc7781c30e850df445068f",
+     "second_sha256": "84e1e0530ece46073fc7017d303ea8c1d44a17a064ce88f4c13dfad7e4a2385c",
+     "version": "v1",
+     "verdicts": [
+      {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "second",
+       "difference": "原版: ...∀ ( L : Type ) [ Lattice L ] [ BoundedOrder... ；第二版: ...( ∀ ( L : Type ) [ Lattice L ] [ BoundedOrder...",
+       "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Remark 3.8 的条件，原版有所省略，按印刷版应取 second。"
+      },
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "equivalent": false,
+       "matches": "second",
+       "difference": "第一版只要求 q 与 ρ 不可比且与 e 可比，未带 Theorem 3.3 两个几何条件，且 ρ=1 分支在 remote 下空洞。第二版第一款独立量化，后两款带定理几何条件。",
+       "why": "Remark 3.8 紧跟 Theorem 3.3 的 U2 构造。原反例 data33 明示 ¬sep，即违反定理的侧点比较条件；正是这种几何缺失导致 U2 非 uninorm。第二版保留定理适用域并单列 ρ=1 的退化等式，更符合该 remark 的上下文。是否按脱离定理条件的字面宽读应交第三票。"
+      }
+     ],
+     "kind": "original"
+    }
+   ],
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "second"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second"
+     }
+    ],
+    "at": "2026-12-19T12:48:55Z",
+    "rule": 2
    }
   },
   "A4985.claim_37": {
@@ -683540,26 +683697,6 @@
     "step": ""
    }
   },
-  "A3616s12.claim_1": {
-   "id": "A3616s12.claim_1",
-   "form": "A3616s12",
-   "paper": "1604.07863",
-   "user": "desk-ai",
-   "label": "Theorem 4.2",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A6161.claim_1": {
    "id": "A6161.claim_1",
    "form": "A6161",
@@ -715919,26 +716056,6 @@
     "step": ""
    }
   },
-  "A3766s2.claim_1": {
-   "id": "A3766s2.claim_1",
-   "form": "A3766s2",
-   "paper": "0803.0924",
-   "user": "desk-ai",
-   "label": "Theorem 2.3",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A7415.claim_1": {
    "id": "A7415.claim_1",
    "form": "A7415",
@@ -721456,17 +721573,17 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "4c097bbd1999eca68021caa1fffcd8a80db4ab3b298c5d2f7551b43c090b14be",
+   "lean_archive.json": "59217aa5b5ec1c5925ed16b4ecd755e928cd7954f44ef6d51c8bd670e063d04f",
    "lean_blobs/00.json": "d8a0d38d54a8cdb86f72afce30f8d27b1936e8f29c368a05e802867880910c56",
-   "lean_blobs/01.json": "b438c3c6fb786aa8f1efe1ecaaf3d38f713c1bd67aed21c601f327c24feba1b7",
+   "lean_blobs/01.json": "55176152af4564b658c000bbee7dcfffd59e61f306216be0ea92a7a9d1298f5d",
    "lean_blobs/02.json": "004106f5f43ae07607afc7360685775b108f8078c49b2f381ca259268a352049",
-   "lean_blobs/03.json": "99d311e5e206396404fed219bf03b02a9b9bcb2f1ad17536ca2f85590e9f2d5a",
+   "lean_blobs/03.json": "8aab4dbd8ddd6b0dc5afe8e676fec66f4db2c2636330af3253a68ee922a0cb9c",
    "lean_blobs/04.json": "bfb8d2097d48a29cf20feccdf732a6230555079bcce49e4a4f57ab8528d2e16b",
-   "lean_blobs/05.json": "a1c2b7befaa3fe2bec3c32b33cf2cec3c5c75960626950938ec1d1b08948b008",
+   "lean_blobs/05.json": "0dec1754e8219d55aba11dd8d004efcadf6c2c2be3d4c13c03e9f89e49e85994",
    "lean_blobs/06.json": "86bb72297007ff8efc5dc70155aadfdefaad42863b774b3d062b5b7059709542",
-   "lean_blobs/07.json": "1bea4dfdedc27d14204d9b31034d0a58fdef03908f29386c2decafea2f7e654f",
+   "lean_blobs/07.json": "d1c0fb98bf5d3a248d32cbdb78be1568dc4522a4f52bb79df0dbd6c6cbc98b2f",
    "lean_blobs/08.json": "90a4f4313abc3c30fd8e2a328022fe160ed47ac364ba78c71569e512ad78421e",
-   "lean_blobs/09.json": "55bcde2060bbc33945248524414c56090dc8007a52173d2e29279dd434c050ea",
+   "lean_blobs/09.json": "b2a6677e27bab657a364ff94395dbc4745d9c9535b1904ba9c5aec24d8e13c12",
    "lean_blobs/0a.json": "4f9eae9ed5e55a11b8fa5906a0159335ee602884508ec1e096ef02f55c557c69",
    "lean_blobs/0b.json": "1b63588c1e9f5aa9376d7279bb8ca9f688346e23c8e49f238ba1018d81b2a546",
    "lean_blobs/0c.json": "27c542bc7d3f5afd0c61c2aa70079996859b88346c9237caed7e6957653584cc",

@@ -33537,6 +33537,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "first",
+      "difference": "原版: ...∀ p : ℝ , 0 < p → ∃ F : NonnegDegrees → ℝ ,... ；第二版: ...∀ ( lam : ℝ ) ( ρ : ℕ → ₀ ℚ ) , 0 < lam → nonneg ρ → let d : =...",
+      "why": "两版命题在量词/假设数量上明显不同；原版保留了印刷版 Section 5.1, printed initial value and the two recursion equations on their domain, p. 11 的更多条件，第二版删减或弱化了假设，按印刷版应取 first。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "first",
+      "difference": "第一版 F 定义于所有非负有限支撑序列、仅概率分布要求实际图最大值；第二版始终把 fmax 定为具有该精确度分布的图的 sSup。",
+      "why": "第5.1节明确把递推域扩大到总和未必为1的非负序列，递推中间量常不再归一化，故不能继续解释成实际图的 sup。第一版保留原印初值2^{ρ0}和两个递推、实际概率分布达到最大；第二版对非归一化分布的空图类使用 sSup，另生伪反例。两版对减后非负的限制对应论文宣称非负域；同度退化处原印递推本身需另外修正。"
+     }
+    ],
+    "at": "2026-12-19T12:48:55Z",
+    "rule": 2
    }
   },
   "A4031.claim_68": {
