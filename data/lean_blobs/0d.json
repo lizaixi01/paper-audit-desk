@@ -30183,6 +30183,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The p. 5 subregular-case assertion that δ≥1 and hence m>n/2 is false for the whole boundary family of odd-order graphs consisting of a perfect matching plus one isolated vertex (already on five vertices in the Lean refutation); this is the δ=0 subregular case. However, the main Theorem 2/abstract part (b) inequality still holds for this family and the proof does not essentially need m>n/2; separating the δ=0 case repairs the argument without shrinking the theorem's claimed scope.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2007.07.010",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2007,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: V={0,1,2,3,4}, E={{1,2},{3,4}}\ndegrees = [0, 1, 1, 1, 1]\nn = 5, m = 2, Delta = 1, delta = 0\ndegree multiplicities = {0: 1, 1: 4}\nDelta - delta = 1: True\nall but one vertex have the same degree: True\npaper-subregular: True\nvertices of degree Delta = 4; vertices of degree delta = 1\nsingle-Delta or single-delta clause: True\ndelta >= 1: 0 >= 1 is False\nm > n/2: 2 > 5/2 is False (equivalently 2m > n: 4 > 5 is False)\nprinted statement holds on this instance: False\nCONFIRMED\n",
+     "script": "from collections import Counter\nfrom fractions import Fraction\n\n# Counterexample from the Lean refutation: pairGraph = edge 1-2 union edge 3-4\n# on the five vertices 0,1,2,3,4.\nV = tuple(range(5))\nedges = {frozenset((1, 2)), frozenset((3, 4))}\n\ndef adjacent(u, v):\n    return frozenset((u, v)) in edges\n\ndegree = {\n    u: sum(1 for v in V if v != u and adjacent(u, v))\n    for u in V\n}\n\nn = len(V)\nm = len(edges)\ndelta = min(degree.values())\nDelta = max(degree.values())\ndegree_counts = Counter(degree.values())\n\n# Paper's definition of subregular:\n# Delta - delta = 1 and all but one vertex have the same degree.\ngap_one = (Delta - delta == 1)\nall_but_one_same = any(c == n - 1 for c in degree_counts.values())\nis_subregular = gap_one and all_but_one_same\n\ncount_Delta = degree_counts[Delta]\ncount_delta = degree_counts[delta]\n\n# The printed sentence says that subregularity gives either one Delta vertex\n# or one delta vertex, then asserts delta >= 1 and consequently m > n/2.\nsingle_extreme_clause = (count_Delta == 1) or (count_delta == 1)\ndelta_at_least_one = (delta >= 1)\n\nn_over_2 = Fraction(n, 2)\nm_gt_n_over_2 = Fraction(m, 1) > n_over_2\n\n# Implication: subregular => [single extreme and delta >= 1 and m > n/2].\nprinted_conclusion = single_extreme_clause and delta_at_least_one and m_gt_n_over_2\nprinted_statement_fails_here = is_subregular and not printed_conclusion\n\nprint(\"Counterexample: V={0,1,2,3,4}, E={{1,2},{3,4}}\")\nprint(f\"degrees = {[degree[v] for v in V]}\")\nprint(f\"n = {n}, m = {m}, Delta = {Delta}, delta = {delta}\")\nprint(f\"degree multiplicities = {dict(sorted(degree_counts.items()))}\")\nprint(f\"Delta - delta = 1: {gap_one}\")\nprint(f\"all but one vertex have the same degree: {all_but_one_same}\")\nprint(f\"paper-subregular: {is_subregular}\")\nprint(f\"vertices of degree Delta = {count_Delta}; \"\n      f\"vertices of degree delta = {count_delta}\")\nprint(f\"single-Delta or single-delta clause: {single_extreme_clause}\")\nprint(f\"delta >= 1: {delta} >= 1 is {delta_at_least_one}\")\nprint(f\"m > n/2: {m} > {n_over_2} is {m_gt_n_over_2} \"\n      f\"(equivalently 2m > n: {2*m} > {n} is {2*m > n})\")\nprint(f\"printed statement holds on this instance: \"\n      f\"{not printed_statement_fails_here}\")\n\nif printed_statement_fails_here:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节定理 2 证明中的 subregular 情形，在 n=5、Δ=1、δ=0、m=2 时，δ 应至少为 1，实际是 0，m 应大于 n/2=5/2，实际是 2。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3835.claim_29": {
@@ -38977,6 +39011,40 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false claim is the bold assertion B in Section 4 (used in the proof of Theorem 4.1). It already fails in the endpoint case a=k=0, q=t=0, taking F=product, S=Łukasiewicz t-conorm, and the convex indicator f with f(0)=1 and f(x)=0 otherwise: both required S(F(·,·),F(·,·)) values equal 0, but the asserted inequality is 1≤0. This is a degenerate zero-weight/boundary case; excluding q=t=a or treating z=a directly repairs the argument, and the paper's main Theorem 4.5 is not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to Section 4, assertion B\nF = T_P, S = S_L (the printed scaling has a = 0), k = 0\np = q = s = t = 0, y' = 1/2, z = 0\nf = g = h = indicator of {0}; f is convex\nS(F(p,q),F(s,t)) = 0 = z\nS(F(y',q),F(y',t)) = 0 = z\nS(q,t) = 0 < 1\nf(y') ∧ g(q) ∧ h(t) = 0\nf(p) ∧ g(q) ∧ f(s) ∧ h(t) = 1\nThe asserted inequality left >= right becomes 0 >= 1, which is false.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Exact arithmetic on the unit interval [0, 1].\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\nHALF = Fraction(1, 2)\n\n\ndef check_unit(x):\n    assert ZERO <= x <= ONE, x\n    return x\n\n\n# Paper's t-norm T_P and, with a = 0, the t-conorm\n# S(u,v) = a + (1-a) S_L((u-a)/(1-a), (v-a)/(1-a)) = min(u+v, 1).\ndef F(x, y):\n    return check_unit(x * y)\n\n\ndef S(x, y):\n    return check_unit(min(x + y, ONE))\n\n\n# A convex fuzzy truth function: indicator of {0}.\ndef dot_zero(x):\n    return ONE if x == ZERO else ZERO\n\n\n# This is used for f, g and h in the counterexample.\nf = dot_zero\ng = dot_zero\nh = dot_zero\n\n\ndef meet(*xs):\n    return min(xs)\n\n\n# Parameters from the Lean refutation of claim_29.\na = ZERO\nk = ZERO\nz = ZERO\np = ZERO\nq = ZERO\ns = ZERO\nt = ZERO\ny_prime = HALF\n\n# All required points lie in [a, 1) = [0, 1).\nassert all(ZERO <= v < ONE for v in (p, q, s, t, y_prime))\nassert ZERO <= z < ONE\n\n# Verify the two hypotheses in assertion B exactly.\nfirst_lhs = S(F(p, q), F(s, t))\nsecond_lhs = S(F(y_prime, q), F(y_prime, t))\n\nassert first_lhs == z\nassert second_lhs == z\nassert S(q, t) < ONE\n\n# Verify that f is convex. For this indicator, f(x) ∧ f(z') = 1\n# forces x = z' = 0, hence any intermediate y is also 0.\nfor x in (ZERO, HALF, ONE):\n    for y in (ZERO, HALF, ONE):\n        for w in (ZERO, HALF, ONE):\n            if x <= y <= w:\n                assert meet(f(x), f(w)) <= f(y)\n\n# The two sides of the inequality asserted in B.\nassertion_left = meet(f(y_prime), g(q), h(t))\nassertion_right = meet(f(p), g(q), f(s), h(t))\n\n# Exact evaluation:\n#   f(1/2)=0, f(0)=g(0)=h(0)=1\n#   left  = 0 ∧ 1 ∧ 1 = 0\n#   right = 1 ∧ 1 ∧ 1 ∧ 1 = 1\nassert assertion_left == ZERO\nassert assertion_right == ONE\n\nprint(\"Counterexample to Section 4, assertion B\")\nprint(\"F = T_P, S = S_L (the printed scaling has a = 0), k = 0\")\nprint(\"p = q = s = t = 0, y' = 1/2, z = 0\")\nprint(\"f = g = h = indicator of {0}; f is convex\")\nprint(f\"S(F(p,q),F(s,t)) = {first_lhs} = z\")\nprint(f\"S(F(y',q),F(y',t)) = {second_lhs} = z\")\nprint(f\"S(q,t) = {S(q,t)} < 1\")\nprint(f\"f(y') ∧ g(q) ∧ h(t) = {assertion_left}\")\nprint(f\"f(p) ∧ g(q) ∧ f(s) ∧ h(t) = {assertion_right}\")\nprint(\"The asserted inequality left >= right becomes 0 >= 1, which is false.\")\n\nif assertion_left < assertion_right:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的断言 B，在 a=0、F=T_P、S=S_L、p=q=s=t=0、y'=1/2、z=0 且 f=g=h 为 {0} 的示性函数时，f(y')∧g(q)∧h(t) 应不小于 f(p)∧g(q)∧f(s)∧h(t)=1，实际为 0。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A5082.claim_5": {
@@ -40087,6 +40155,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 4 prints the middle claim as an exact equality, `W_{9n+3}=(-1)^{n-1}`, which fails at n=1 since W_12=315523≠1. The paper's own proof establishes only the congruence modulo 3^3, and its later uses also treat this statement as a congruence. Thus this is a symbol (`=` versus `≡`) slip; the intended result and the paper's main theorem are not substantively affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Using the paper's EGF definition and exact Fraction arithmetic.\nTesting Theorem 4 (first displayed statement) at n = 1\n\nW_(9n)   = W_9   = -1513; expected congruent to (-1)^n = -1 mod 27: True\nW_(9n+3) = W_12 = 315523; printed equality says (-1)^(n-1) = 1: False\nW_(9n+6) = W_15 = -136085041; expected congruent to (-1)^(n-1)*8 = 8 mod 27: True\n\nResidues mod 27: W_9 -> 26, W_12 -> 1, W_15 -> 8.\nThe middle term is printed with '=' rather than a congruence, so it demands exact equality.\nIt gives 315523 != 1.\n\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial, comb\n\n# Paper's definition (Section 1):\n#   sum_{n>=0} W_n * t^n / n! = (sum_{l>=0} t^(3l)/(3l)!)^(-1).\n#\n# We invert this formal power series directly using exact Fractions,\n# rather than using floating point arithmetic.\n\ndef compute_W(max_n: int):\n    # Coefficients a[i] of the denominator series D(t).\n    a = [Fraction(0) for _ in range(max_n + 1)]\n    for i in range(max_n + 1):\n        if i % 3 == 0:\n            a[i] = Fraction(1, factorial(i))\n\n    # Coefficients b[n] of 1/D(t), with a[0] = 1:\n    #   b[0] = 1,\n    #   b[n] = -sum_{k=1}^n a[k] b[n-k].\n    b = [Fraction(0) for _ in range(max_n + 1)]\n    b[0] = Fraction(1)\n    for n in range(1, max_n + 1):\n        b[n] = -sum((a[k] * b[n - k] for k in range(1, n + 1)), Fraction(0))\n\n    # W_n = n! * [t^n] 1/D(t).\n    W = []\n    for n in range(max_n + 1):\n        value = b[n] * factorial(n)\n        if value.denominator != 1:\n            raise ArithmeticError(f\"W_{n} did not come out integral: {value}\")\n        W.append(value.numerator)\n\n    # Cross-check against the paper's recurrence:\n    #   W_{3m} = -sum_{k=0}^{m-1} binom(3m, 3k) W_{3k}.\n    for m in range(1, max_n // 3 + 1):\n        recurrence_value = -sum(\n            comb(3 * m, 3 * k) * W[3 * k] for k in range(m)\n        )\n        if W[3 * m] != recurrence_value:\n            raise ArithmeticError(f\"recurrence check failed at m={m}\")\n\n    return W\n\ndef cong(a: int, b: int, modulus: int) -> bool:\n    return (a - b) % modulus == 0\n\nW = compute_W(15)\n\n# The Lean refutation uses n = 1.\nn = 1\nmodulus = 3 ** 3  # 27\n\nw_9n = W[9 * n]\nw_9n3 = W[9 * n + 3]\nw_9n6 = W[9 * n + 6]\n\nrhs1 = (-1) ** n\nrhs2 = (-1) ** (n - 1)       # printed with an exact equality sign\nrhs3 = ((-1) ** (n - 1)) * 8\n\ncheck1 = cong(w_9n, rhs1, modulus)\ncheck2 = (w_9n3 == rhs2)     # exact equality, as printed\ncheck3 = cong(w_9n6, rhs3, modulus)\n\nprint(\"Using the paper's EGF definition and exact Fraction arithmetic.\")\nprint(\"Testing Theorem 4 (first displayed statement) at n =\", n)\nprint()\nprint(f\"W_(9n)   = W_{9*n}   = {w_9n}; expected congruent to (-1)^n = {rhs1} mod {modulus}: {check1}\")\nprint(f\"W_(9n+3) = W_{9*n+3} = {w_9n3}; printed equality says (-1)^(n-1) = {rhs2}: {check2}\")\nprint(f\"W_(9n+6) = W_{9*n+6} = {w_9n6}; expected congruent to (-1)^(n-1)*8 = {rhs3} mod {modulus}: {check3}\")\nprint()\nprint(f\"Residues mod 27: W_{9*n} -> {w_9n % modulus}, \"\n      f\"W_{9*n+3} -> {w_9n3 % modulus}, \"\n      f\"W_{9*n+6} -> {w_9n6 % modulus}.\")\nprint(\"The middle term is printed with '=' rather than a congruence, so it demands exact equality.\")\nprint(f\"It gives {w_9n3} != {rhs2}.\")\nprint()\n\nfailed = not (check1 and check2 and check3)\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节定理 4（第一组公式），在 n=1 时，W_{9n+3}=W_{12} 按印刷的等号应为 (-1)^{n-1}=1，实际是 315523。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A5225.claim_24": {

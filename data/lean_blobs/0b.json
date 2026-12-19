@@ -22650,6 +22650,39 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refutation of Lemma 4.4 (the embedding lemma, `lem:embed`, p. 9) uses an empty edge in the N-vertex linear multi-hypergraph, while the paper's restriction notation explicitly omits intersections e∩V that are empty. Thus E1 cannot hold in this degenerate case. This does not threaten Theorem 1.1: empty edges are isolated with respect to incidence and can be disregarded or coloured separately, and adding the usual nonempty-edge convention repairs Lemma 4.4 for all paper applications.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2023.198.2.2",
+      "venue": "Annals of Mathematics",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": false
    }
   },
   "A3592.claim_55": {
@@ -34713,6 +34746,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "At p. 10, the assertion after (2.22) that the LARS step is strictly shorter than the OLS distance whenever the active set is not the full set (equality occurring only at the last stage) is false: the Lean counterexample has a full-rank design and reaches the OLS fit through a singleton active set, so g = C/a and the squared distances are equal before I = univ. The identity (2.22) itself survives; only the strict “approaching but never reaching” comparison fails, in a degenerate early-exact-fit case. The main Theorem 1 on Lasso solutions does not rely on this strict inequality, and the statement is repairable by adding a nondegeneracy hypothesis or weakening strictness to ≤.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1214/009053604000000067",
+      "venue": "The Annals of Statistics",
+      "year": 2004,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n=4, m=2\nx1 = (1/2, 1/2, -1/2, -1/2)\nx2 = (1/2, -1/2, 1/2, -1/2)\ny = x1 = (1/2, 1/2, -1/2, -1/2)\nmu_0 = (0, 0, 0, 0)\ncurrent correlations c = (Fraction(1, 1), Fraction(0, 1))\nC = 1 active set before step 1 = {x1}\nA = 1 equiangular direction u = (1/2, 1/2, -1/2, -1/2)\nequation (2.13) positive candidates = (Fraction(1, 1), Fraction(1, 1))\ngamma_hat_1 = 1\nbar_gamma_1 = C/A = 1\nOLS projection bar_y_1 = (1/2, 1/2, -1/2, -1/2)\nupdated hat_mu_1 = (1/2, 1/2, -1/2, -1/2)\nequation (2.22): lhs = (1/2, 1/2, -1/2, -1/2) rhs = (1/2, 1/2, -1/2, -1/2)\ndistance squared from mu_0: hat_mu_1 -> 1 ; bar_y_1 -> 1\nstrict gamma_hat_1 < bar_gamma_1: False\nstrict closer-to-mu_0 comparison: False\nhat_mu_1 equals bar_y_1 (and full OLS here): True\nthis is the last/full-covariate stage: False\nPrinted strict assertion fails on this instance: True\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\n\ndef vsub(a, b):\n    return tuple(x - y for x, y in zip(a, b))\n\ndef vadd(a, b):\n    return tuple(x + y for x, y in zip(a, b))\n\ndef scale(a, v):\n    return tuple(a * x for x in v)\n\ndef dot(a, b):\n    return sum((x * y for x, y in zip(a, b)), F(0))\n\ndef sqnorm(v):\n    return dot(v, v)\n\ndef fmt(v):\n    return \"(\" + \", \".join(str(x) for x in v) + \")\"\n\n# Lean-based counterexample instance (n = 4, m = 2):\n# x1 = (1/2, 1/2, -1/2, -1/2)\n# x2 = (1/2, -1/2, 1/2, -1/2)\n# y = x1, initial mu_0 = 0, active set before step 1 = {x1}.\nX = [\n    (F(1, 2), F(1, 2), F(-1, 2), F(-1, 2)),\n    (F(1, 2), F(-1, 2), F(1, 2), F(-1, 2)),\n]\ny = X[0]\nn, m = 4, 2\nzero = (F(0),) * n\nmu0 = zero\n\n# Check standardized-design and centering conditions.\nfor j in range(m):\n    assert sum(X[j], F(0)) == 0\n    assert sqnorm(X[j]) == 1\nassert sum(y, F(0)) == 0\n\n# Linear independence of the two columns: determinant of first two coordinates.\ndet = X[0][0] * X[1][1] - X[0][1] * X[1][0]\nassert det != 0\n\n# Current correlations c(mu_0) = X^T(y - mu_0).\nc = [dot(X[j], vsub(y, mu0)) for j in range(m)]\nC = max(abs(z) for z in c)\nactive = [j for j in range(m) if abs(c[j]) == C]\nassert c == [F(1), F(0)]\nassert C == 1 and active == [0]\n\n# Singleton active set {x1}: G = [1], A = 1, w = 1.\nG00 = dot(X[0], X[0])\nassert G00 == 1\nA = F(1)  # (1^T G^{-1} 1)^(-1/2), exactly 1 here.\nsign0 = F(1) if c[0] > 0 else F(-1)\nw0 = A / G00\nu = scale(sign0 * w0, X[0])  # equiangular unit direction for singleton\nassert u == X[0] and sqnorm(u) == 1\n\n# Equation (2.13): smallest positive candidate for the inactive variable x2.\na_out = dot(X[1], u)\nassert a_out == 0\ncandidates = []\nfor numerator, denominator in (\n    (C - c[1], A - a_out),\n    (C + c[1], A + a_out),\n):\n    if denominator != 0:\n        val = numerator / denominator\n        if val > 0:\n            candidates.append(val)\nassert candidates == [F(1), F(1)]\ngamma_hat = min(candidates)\n\n# bar gamma = C/A, and OLS projection onto the active singleton span.\nbar_gamma = C / A\nbeta_ols = dot(X[0], y) / G00\nbar_y = scale(beta_ols, X[0])\n\n# First LARS update.\nmu1_hat = vadd(mu0, scale(gamma_hat, u))\n\n# Check equation (2.22) exactly.\nlhs_222 = vsub(mu1_hat, mu0)\nrhs_222 = scale(gamma_hat / bar_gamma, vsub(bar_y, mu0))\nassert lhs_222 == rhs_222\n\n# Check strict and \"never reaching\" assertions in the printed statement.\nstrict_gamma = gamma_hat < bar_gamma\nstrict_distance = sqnorm(vsub(mu1_hat, mu0)) < sqnorm(vsub(bar_y, mu0))\nreaches_projection = (mu1_hat == bar_y)\n\n# Full OLS for all two covariates: columns are orthonormal, coefficients (1, 0).\nfull_coeffs = [dot(X[j], y) for j in range(m)]\nfull_ols = tuple(sum((full_coeffs[j] * X[j][i] for j in range(m)), F(0))\n                 for i in range(n))\nassert full_coeffs == [F(1), F(0)]\nassert full_ols == bar_y == mu1_hat\n\nstep_number = 1\nis_last_full_stage = (step_number == m)  # False: first step, not the m-th stage.\n\nprint(\"Instance: n=4, m=2\")\nprint(\"x1 =\", fmt(X[0]))\nprint(\"x2 =\", fmt(X[1]))\nprint(\"y = x1 =\", fmt(y))\nprint(\"mu_0 =\", fmt(mu0))\nprint(\"current correlations c =\", tuple(c))\nprint(\"C =\", C, \"active set before step 1 = {x1}\")\nprint(\"A =\", A, \"equiangular direction u =\", fmt(u))\nprint(\"equation (2.13) positive candidates =\", tuple(candidates))\nprint(\"gamma_hat_1 =\", gamma_hat)\nprint(\"bar_gamma_1 = C/A =\", bar_gamma)\nprint(\"OLS projection bar_y_1 =\", fmt(bar_y))\nprint(\"updated hat_mu_1 =\", fmt(mu1_hat))\nprint(\"equation (2.22): lhs =\", fmt(lhs_222), \"rhs =\", fmt(rhs_222))\nprint(\"distance squared from mu_0: hat_mu_1 ->\",\n      sqnorm(vsub(mu1_hat, mu0)), \"; bar_y_1 ->\",\n      sqnorm(vsub(bar_y, mu0)))\nprint(\"strict gamma_hat_1 < bar_gamma_1:\", strict_gamma)\nprint(\"strict closer-to-mu_0 comparison:\", strict_distance)\nprint(\"hat_mu_1 equals bar_y_1 (and full OLS here):\", reaches_projection)\nprint(\"this is the last/full-covariate stage:\", is_last_full_stage)\n\n# The printed assertion fails: at the first step, with the active set not full,\n# gamma_hat equals bar_gamma, the estimate equals the OLS projection, and the\n# strict distance inequality is not strict.\nprinted_statement_fails = (\n    not is_last_full_stage\n    and active != list(range(m))\n    and ((not strict_gamma) or (not strict_distance) or reaches_projection)\n)\n\nprint(\"Printed strict assertion fails on this instance:\", printed_statement_fails)\nprint(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第2节的式(2.22)及图4附近的陈述，在 n=4、m=2、y=x₁=(1/2,1/2,-1/2,-1/2) 且初始活动集为 {1} 时，第1步的 hatγ₁ 应严格小于 barγ₁=1 且 hatμ₁ 应尚未达到 bar y₁，实际为 hatγ₁=barγ₁=1 且 hatμ₁=bar y₁=x₁（此时活动集并非全集）。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A4038.claim_45": {
@@ -46195,6 +46262,10 @@
   },
   "A6753s10.claim_1": {
    "original": "de la Vall\\'ee Poussin used the polynomial $(1+\\cos\\varphi)^2=\\frac{3}{2}+2\\cos\\varphi+\\cos2\\varphi$."
+  },
+  "A7957.claim_6": {
+   "original": "Proposition 4.2. Resistance distances in S(G) and T(G) relate as: (1) For i,j ∈ V, Ω^T_ij = 1/3 Ω^S_ij. (2) For i ∈ V', j ∈ V, Ω^T_ij = 1/3 Ω^S_ij + 1/3. (3) For i,j ∈ V', Ω^T_ij = 1/3 Ω^S_ij + 2/3.",
+   "plain": "按印版：对连通图 G（n ≥ 2），S(G) 与 T(G) 的电阻距离逐类比较。V' 是新增顶点集合，这里用边集 G.edgeSet 表示：原顶点之间取三分之一；原顶点与新增顶点之间取三分之一再加三分之一；两个不同的新增顶点之间取三分之一再加三分之二。第 (3) 类按电阻距离的通常含义要求两个顶点不同（i ≠ j）：若 i = j，左边 Ω^T_ii = 0，右边恒为 2/3，命题不成立，故补上 i ≠ j 这一原文默认的区别性条件。T(G) 保留原边并给每条边加一个与两端相邻的新顶点。"
   }
  }
 }

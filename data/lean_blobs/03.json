@@ -27439,6 +27439,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Definition 12 as printed quantifies over every v ∈ L without excluding v = 0, so Supp(0) = ∅ ⊆ S makes every purported k-core impossible; the Lean refutation exploits precisely this in Equation (15)'s k-core criterion (pp. 9–11). The surrounding proof and later uses clearly require v ≠ 0, so adding that qualifier is an obvious typographical omission and restores the intended characterization. The paper's main Theorem 5 (the redundancy lower bound) does not rely on this defective printed definition and is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2012.2208937",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: F_53; n=5, k=t*r=2, t=2, r=1, d=3\nP_0 = [1, 3, 5]\nP_1 = [1, 2]\nP_2 = [3, 4]\nM   = [5]\nK   = [1, 3] (size 2)\nDefinition-12 condition: for all w in L, Supp(w) not subset K: False\n  zero vector has empty support contained in K: True\n  number of nonzero span vectors with support in K: 0\nEquation-(15) criterion:\n  all P_i not subset K: True\n  M not subset K: True\n  resulting criterion value: True\nEquivalence printed by Equation (15) holds: False\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Exact check of the printed k-core criterion (Definition 12 and Equation (15))\n# on the counterexample corresponding to the Lean refutation.\n# Field: F_53; coordinates are numbered 1..5 exactly as in the paper.\n\nfrom itertools import product\n\nP_FIELD = 53\nN = 5\nK_DIM = 2\nT = 2\nR = 1\nD = 3\n\n# Vectors are stored with a dummy coordinate 0 so that positions are 1-based.\n# v_0 = u, v_1, v_2 as in the Lean instance, translated from 0-based to 1-based.\nu  = [0, 1, 0, 1, 0, 1]   # support {1,3,5}; values on support are all 1\nv1 = [0, 1, 2, 0, 0, 0]   # support {1,2}; values 1,2\nv2 = [0, 0, 0, 1, 2, 0]   # support {3,4}; values 1,2\n\ngenerators = [u, v1, v2]\n\ndef support(vec):\n    return frozenset(i for i in range(1, N + 1) if vec[i] % P_FIELD != 0)\n\ndef add_scaled(vec, scalar):\n    return [(vec[i] + scalar * vec[0] * 0) for i in range(N + 1)]  # unused placeholder\n\ndef combination(a, b, c):\n    # a*u + b*v1 + c*v2 over F_53\n    return [0] + [\n        (a * u[i] + b * v1[i] + c * v2[i]) % P_FIELD\n        for i in range(1, N + 1)\n    ]\n\nP0 = support(u)\nP1 = support(v1)\nP2 = support(v2)\npackets_support = {1: P1, 2: P2}\n\n# M = P_0 \\ bigsqcup_{i=1}^t P_i\nunion_packets = set(P1) | set(P2)\nM = P0.difference(union_packets)\n\n# Candidate K, denoted S in the Lean code, with |K| = k = t*r = 2.\ncandidate = frozenset({1, 3})\n\n# Verify the basic packet relations used by the printed formula.\nassert len(P0) == 3\nassert len(P1) == 2 and len(P2) == 2\nassert P1.isdisjoint(P2)\nassert M == frozenset({5})\nassert len(candidate) == K_DIM\n\n# ----------------------------------------------------------------------\n# Left-hand side: Definition 12 as printed.\n#\n# \"S is a k-core for L if for all vectors v in L, Supp(v) is not subset S.\"\n# Literally this quantifies over every vector in L, including the zero vector.\n# We also enumerate the whole span to record whether any nonzero vector fails.\n# ----------------------------------------------------------------------\n\nzero_is_contained = set().issubset(candidate)  # Supp(0) = empty set\nany_support_subset = False\nnonzero_failures = 0\n\nfor a, b, c in product(range(P_FIELD), repeat=3):\n    w = combination(a, b, c)\n    supp = support(w)\n    if supp.issubset(candidate):\n        any_support_subset = True\n        if (a, b, c) != (0, 0, 0):\n            nonzero_failures += 1\n\n# The universal statement of Definition 12 is true iff no vector has support\n# contained in candidate.\nlhs_definition12 = not any_support_subset\n\n# ----------------------------------------------------------------------\n# Right-hand side: the printed criterion (Equation (15)).\n# ----------------------------------------------------------------------\n\npackets_not_contained = all(\n    not packets_support[i].issubset(candidate) for i in range(1, T + 1)\n)\n\nthreshold = R - D + 2   # = 0 in this instance\nM_not_subset = not M.issubset(candidate)\nM_subset = M.issubset(candidate)\n\ndef gap_condition(Pi):\n    common = Pi & P0 & candidate\n    ncommon = len(common)\n    first = ncommon < threshold\n    second = (ncommon == threshold) and (not (Pi - P0).issubset(candidate))\n    return first or second\n\nexists_gap = any(gap_condition(packets_support[i]) for i in range(1, T + 1))\n\nrhs_criterion = packets_not_contained and (\n    M_not_subset or (M_subset and exists_gap)\n)\n\n# ----------------------------------------------------------------------\n# Report exact values and final confirmation.\n# ----------------------------------------------------------------------\n\nprint(\"Field: F_%d; n=%d, k=t*r=%d, t=%d, r=%d, d=%d\"\n      % (P_FIELD, N, K_DIM, T, R, D))\nprint(\"P_0 =\", sorted(P0))\nprint(\"P_1 =\", sorted(P1))\nprint(\"P_2 =\", sorted(P2))\nprint(\"M   =\", sorted(M))\nprint(\"K   =\", sorted(candidate), \"(size %d)\" % len(candidate))\nprint(\"Definition-12 condition: for all w in L, Supp(w) not subset K:\",\n      lhs_definition12)\nprint(\"  zero vector has empty support contained in K:\", zero_is_contained)\nprint(\"  number of nonzero span vectors with support in K:\",\n      nonzero_failures)\nprint(\"Equation-(15) criterion:\")\nprint(\"  all P_i not subset K:\", packets_not_contained)\nprint(\"  M not subset K:\", M_not_subset)\nprint(\"  resulting criterion value:\", rhs_criterion)\nprint(\"Equivalence printed by Equation (15) holds:\",\n      lhs_definition12 == rhs_criterion)\n\n# The printed statement fails when the two sides differ.\nprint(\"CONFIRMED\" if lhs_definition12 != rhs_criterion else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节 Definition 12 的 k-core 定义及式(15)，在 q=53、n=5、k=2、r=1、d=3、t=2、P_0={1,3,5}、P_1={1,2}、P_2={3,4}、M={5}、K={1,3} 时，按定义‘K 是 k-core’应为 false（零向量支撑为空集且包含于 K），式(15)右侧判据实际为 true。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3755.claim_52": {
@@ -31350,6 +31384,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In §II.B the paper introduces a channel from a d-dimensional input to a d_out-dimensional output and asserts a Kraus representation with c ≤ d^2. The standard bound is c ≤ d·d_out (equivalently, the Choi-matrix rank), so the Lean counterexample d=1, out=2 merely exposes the missing output-dimension factor in the printed bound. The surrounding proof uses only the finiteness of the Kraus family, so replacing d^2 by d·d_out repairs the statement without affecting the paper's main Theorem 1.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2002.802612",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2002,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample parameters: d = 1, d_out = 2\nChannel: Phi(rho) = diag(rho/2, rho/2)\nExact completeness sum_k A_k^* A_k = 1\nExact Choi matrix = [[1/2, 0], [0, 1/2]]\nExact Choi determinant = 1/4\nExact Choi trace = 1\nExact Choi rank (minimum Kraus count) = 2\nPrinted bound d^2 = 1\nA one-Kraus representation is impossible because its Choi determinant would be 0.\nTherefore the printed bound fails: need at least 2, while the bound is 1.\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\n\n\ndef rank_exact(matrix):\n    \"\"\"Exact rank over Q (identical to rank over C for rational entries).\"\"\"\n    a = [[F(x) for x in row] for row in matrix]\n    m, n = len(a), len(a[0])\n    rank = 0\n\n    for col in range(n):\n        pivot = None\n        for row in range(rank, m):\n            if a[row][col] != 0:\n                pivot = row\n                break\n        if pivot is None:\n            continue\n\n        a[rank], a[pivot] = a[pivot], a[rank]\n        p = a[rank][col]\n        for j in range(col, n):\n            a[rank][j] /= p\n\n        for i in range(m):\n            if i != rank and a[i][col] != 0:\n                factor = a[i][col]\n                for j in range(col, n):\n                    a[i][j] -= factor * a[rank][j]\n\n        rank += 1\n        if rank == m:\n            break\n\n    return rank\n\n\nzero = F(0, 1)\nhalf = F(1, 2)\n\n# The Lean refutation uses d = 1, d_out = 2 and the channel\n# Phi(rho) = diag(rho/2, rho/2), the uniform replacement channel.\nd = 1\nd_out = 2\n\n# Explicit Kraus amplitudes A_0 = (1/sqrt(2), 0)^T and\n# A_1 = (0, 1/sqrt(2))^T.  Their squared amplitudes, which are all\n# that enter the exact checks here, are rational.\nsquared_amplitudes = [half, half]\n\n# Completeness: sum_k A_k^* A_k = 1.  For d = 1 this is scalar.\ncompleteness = sum(squared_amplitudes, zero)\nassert completeness == F(1, 1)\n\n# With d = 1, the Choi matrix is simply Phi(I_1).\nchoi = [\n    [half, zero],\n    [zero, half],\n]\n\n# Exact CPTP checks for this 2x2 real symmetric Choi matrix:\n# positive diagonal entries, positive determinant, trace one.\nassert choi[0][1] == choi[1][0]\nassert choi[0][0] > 0 and choi[1][1] > 0\n\nchoi_det = choi[0][0] * choi[1][1] - choi[0][1] * choi[1][0]\nchoi_trace = choi[0][0] + choi[1][1]\nassert choi_det == F(1, 4)\nassert choi_trace == F(1, 1)\n\n# Minimal number of Kraus operators is the rank of the Choi matrix.\nminimal_kraus_count = rank_exact(choi)\nassert minimal_kraus_count == 2\n\n# The printed statement's bound c <= d^2.\nprinted_bound = d * d\nassert printed_bound == 1\n\n# A single Kraus operator would have a rank-at-most-one Choi matrix,\n# whose determinant is zero, whereas the required Choi matrix has\n# determinant 1/4.  Hence c = 1 is impossible.\nassert choi_det != zero\n\nprint(\"Counterexample parameters: d = 1, d_out = 2\")\nprint(\"Channel: Phi(rho) = diag(rho/2, rho/2)\")\nprint(\"Exact completeness sum_k A_k^* A_k =\", completeness)\nprint(\"Exact Choi matrix = [[1/2, 0], [0, 1/2]]\")\nprint(\"Exact Choi determinant =\", choi_det)\nprint(\"Exact Choi trace =\", choi_trace)\nprint(\"Exact Choi rank (minimum Kraus count) =\", minimal_kraus_count)\nprint(\"Printed bound d^2 =\", printed_bound)\nprint(\"A one-Kraus representation is impossible because its Choi determinant would be 0.\")\nprint(\"Therefore the printed bound fails: need at least 2, while the bound is 1.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 II.B 节关于 Kraus 表示中 c≤d² 的陈述，在输入维数 d=1、输出维数 d_out=2、信道为 Φ(ρ)=diag(ρ/2,ρ/2) 时，所允许的 Kraus 算子数上界 d² 应为 1，而实际所需的最少 Kraus 算子数是 2。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3829.claim_5": {
@@ -35376,6 +35444,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Lemma 13 (the appendix lemma `lem-gk`) quantifies over 0 ≤ k ≤ m while requiring the active sets A_k and A_{k+1} to differ by one; at the terminal index k = m there is no next entering variable and the sets coincide, as the Lean counterexample with m = 1, k = 1 shows. This is an off-by-one boundary slip, naturally repaired by restricting the statement to 0 ≤ k < m and handling the final OLS step separately, consistent with the proof's induction and subsequent use. The authors' main Theorem 1 (LARS yields all Lasso solutions) does not rely on this terminal case and is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1214/009053604000000067",
+      "venue": "The Annals of Statistics",
+      "year": 2004,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n = 4, m = 1\nx = ('1/2', '1/2', '-1/2', '-1/2')\ny = ('1/2', '1/2', '-1/2', '-1/2')\nsum(x) = 0 ; ||x||^2 = 1 ; x.y = 1\nAt k = m = 1:\n  A_m     = (0,) cardinality = 1\n  A_{m+1} = (0,) cardinality = 1\n  final residual = ('0', '0', '0', '0')\n  final correlations = ['0']\n  statement requires |A_m symmetric-difference A_{m+1}| = 1\n  computed |A_m symmetric-difference A_{m+1}| = 0\n  |card(A_m) - card(A_{m+1})| = 0\nThe final estimate y -> x*(x^T y) is linear, but the required\nactive-set difference of cardinality 1 does not occur at k = m.\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\n\n# Paper's normalized design assumptions:\n# n = 4, m = 1, centered x, ||x||^2 = 1.\nm = 1\nx = (\n    F(1, 2),\n    F(1, 2),\n    F(-1, 2),\n    F(-1, 2),\n)\n\n# Representative centered response for the single-covariate case.\ny = x\n\ndef dot(a, b):\n    return sum((u * v for u, v in zip(a, b)), F(0))\n\ndef norm_sq(v):\n    return dot(v, v)\n\ndef sub(a, b):\n    return tuple(u - v for u, v in zip(a, b))\n\ndef scale(c, v):\n    return tuple(c * u for u in v)\n\n# Verify the paper's design and centering conditions exactly.\nassert sum(x, F(0)) == 0\nassert norm_sq(x) == 1\nassert sum(y, F(0)) == 0\n\n# Before the first/final step, current correlation is x^T y = 1.\ncorr_before = [dot(x, y)]\nC_before = max(abs(c) for c in corr_before)\nA_before = tuple(j for j, c in enumerate(corr_before) if abs(c) == C_before)\n\n# With one covariate, the paper's final LARS convention gives the OLS fit.\n# Here the equiangular gauge A_A = 1, so gamma = C_before = 1 and\n# mu_hat_1(y) = x (x^T y) = x.\nassert C_before == 1\ngamma = C_before\nmu_final = scale(gamma, x)\nresidual_final = sub(y, mu_final)\n\n# After reaching the full OLS fit, the residual is zero, so all current\n# correlations are zero.  The paper defines the active set as the indices\n# attaining the maximum absolute current correlation; with m=1 this is\n# again the singleton {0}.\ncorr_after = [dot(x, residual_final)]\nC_after = max(abs(c) for c in corr_after)\nA_next = tuple(j for j, c in enumerate(corr_after) if abs(c) == C_after)\n\n# Lemma 13 requires the two locally fixed active sets to differ by one index.\nsymdiff = set(A_before) ^ set(A_next)\nsymmetric_difference_cardinality = len(symdiff)\ncardinality_difference = abs(len(A_before) - len(A_next))\n\nprint(\"Instance: n = 4, m = 1\")\nprint(\"x =\", tuple(str(v) for v in x))\nprint(\"y =\", tuple(str(v) for v in y))\nprint(\"sum(x) =\", sum(x, F(0)), \"; ||x||^2 =\", norm_sq(x),\n      \"; x.y =\", dot(x, y))\nprint(\"At k = m = 1:\")\nprint(\"  A_m     =\", A_before, \"cardinality =\", len(A_before))\nprint(\"  A_{m+1} =\", A_next, \"cardinality =\", len(A_next))\nprint(\"  final residual =\", tuple(str(v) for v in residual_final))\nprint(\"  final correlations =\", [str(v) for v in corr_after])\nprint(\"  statement requires |A_m symmetric-difference A_{m+1}| = 1\")\nprint(\"  computed |A_m symmetric-difference A_{m+1}| =\",\n      symmetric_difference_cardinality)\nprint(\"  |card(A_m) - card(A_{m+1})| =\", cardinality_difference)\nprint(\"The final estimate y -> x*(x^T y) is linear, but the required\")\nprint(\"active-set difference of cardinality 1 does not occur at k = m.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文附录中的引理 13（lem-gk），在 n=4、m=1、x=(1/2,1/2,-1/2,-1/2) 且 y=x 时，A_1 与 A_2（即 A_m 与 A_{m+1}）对称差的基数应为 1，实际是 0。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A4038.claim_22": {

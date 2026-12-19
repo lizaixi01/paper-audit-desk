@@ -43463,6 +43463,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the proof of Theorem 4, the first displayed recurrence for W_{9n+3} prints the upper limit k=3n+1 (Lean range 3n+2), which wrongly includes the self-term k=3n+1 and is refuted. Theorem 1(i) and the paper’s immediately following decomposition, which stops at k=n and k=n−1, show that the intended upper limit is k=3n. This is an off-by-one index slip; the intended W_{9n+3} congruence and the main theorem are not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample instance: n = 2, so 9*n+3 = 21.\nUsing the paper's defining series and exact rational arithmetic:\n  W_21 = -132705221399353\nThe printed sum runs through k = 7 (i.e. 3n+1), so it includes\n  C(21,21) * W_21 = -132705221399353.\nSum through k = 7: 0\nExact right-hand side: 0\nLeft-hand side: -132705221399353\nEquality holds? False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import comb, factorial\n\n# Paper definition:\n#   sum_{m>=0} W_m * t^m / m! = 1 / (sum_{l>=0} t^(3l) / (3l)!).\n# We compute the reciprocal exponential generating series exactly.\nN_MAX = 21  # enough for n = 2, where 9*n + 3 = 21\n\n# Coefficients of A(t) = sum_{l>=0} t^(3l)/(3l)!.\nA = [Fraction(0, 1) for _ in range(N_MAX + 1)]\nfor j in range(N_MAX // 3 + 1):\n    m = 3 * j\n    A[m] = Fraction(1, factorial(m))\n\n# Coefficients B(t) = 1/A(t), using A[0] = 1 and exact convolution.\nB = [Fraction(0, 1) for _ in range(N_MAX + 1)]\nB[0] = Fraction(1, 1)\nfor n in range(1, N_MAX + 1):\n    B[n] = -sum(A[j] * B[n - j] for j in range(1, n + 1))\n\n# W_m = m! * [t^m] B(t).  Check exact integrality where nonzero.\nW = []\nfor n in range(N_MAX + 1):\n    value = B[n] * factorial(n)\n    assert value.denominator == 1\n    W.append(value.numerator)\n\n# The refuting instance given by the formalization is n = 2.\nn = 2\nindex = 9 * n + 3               # 21\nupper = 3 * n + 1               # 7, as in the printed formula\n\nlhs = W[index]\n\n# Printed right-hand side:\n#   - sum_{k=0}^{3n+1} C(9n+3, 3k) W_{3k}\nterms = [(k, comb(index, 3 * k), W[3 * k]) for k in range(upper + 1)]\nsum_value = sum(c * w for _, c, w in terms)\nrhs = -sum_value\n\n# The last term is k = 7, whose multiplier is C(21,21)=1 and whose value is W_21.\nrecurrence_sum_without_last = sum(c * w for k, c, w in terms if k < upper)\nassert recurrence_sum_without_last == -lhs\nassert W[0] == 1\n\nprint(\"Counterexample instance: n = 2, so 9*n+3 = 21.\")\nprint(\"Using the paper's defining series and exact rational arithmetic:\")\nprint(f\"  W_21 = {lhs}\")\nprint(\"The printed sum runs through k = %d (i.e. 3n+1), so it includes\" % upper)\nprint(f\"  C(21,21) * W_21 = {W[21]}.\")\nprint(f\"Sum through k = {upper}: {sum_value}\")\nprint(f\"Exact right-hand side: {rhs}\")\nprint(f\"Left-hand side: {lhs}\")\nprint(f\"Equality holds? {lhs == rhs}\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节 Theorem 4 的证明第一行，在 n=2 时，由论文递推式得到的 W_{9n+3}=W_{21} 应为 -132705221399353，而该行包含上限 3n+1 的求和右侧实际是 0。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A5225.claim_23": {

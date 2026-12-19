@@ -25481,6 +25481,39 @@
      }
     ],
     "at": "2026-12-15T20:02:08Z"
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 3.12 of the paper has constant/factor slips: its Laplacian range endpoint 4k-6 should be 4k-4 (as in Theorem 3.10), and the claimed n(k-2) extra eigenvalues/energy term should involve n(k-2)/2, as the paper's subsequent regular examples imply. The Lean counterexample (the 2-vertex regular case k=1) exposes the 4k-6 bound, giving -2 < 0 but falsely requiring 0 ≤ -2. These are printed slips in the intended theorem, and the paper's main theorem, Theorem 3.1, is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2010.10.026",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": false
    }
   },
   "A3636.claim_32": {
@@ -29461,6 +29494,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The definition following Definition 12 on p. 9 says that S is a k-core when every vector v∈L has Supp(v)⊄S, but the zero vector lies in every linear space L and has empty support, so no S can satisfy the printed condition; the Lean refutation exploits exactly this. Intended is the standard nonzero-vector reading (equivalently, every v∈L with Supp(v)⊆S must be zero), which is what the paper's immediately following linear-independence and information-coordinate equivalences use and what makes them true. Theorem 5, proved earlier, is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2012.2208937",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Finite field: GF(2)\nAmbient dimension n = 1\nL = [(0,)]  (span of no generators, hence the zero space)\ndim(L) = 0\nL^perp = [(0,), (1,)]\nGenerator matrix rows of L^perp = [(1,)]  (dim = 1)\nS = [1] in 1-based indexing, |S| = k = 1\n\nDefinition 12 k-core predicate for S: False\n  The zero vector is in L and has empty support; empty support is a subset of S.\nS contained in an information-coordinate set of L^perp: True\n  A witnessing information-coordinate set is U = [1]\nColumns indexed by S linearly independent: True\n  Rank of those columns = 1, number of columns = 1\n\nThus the printed equivalence compares False with True on this instance.\nCONFIRMED\n",
+     "script": "from itertools import product, combinations\n\n# Exact computation over F_2 using only integers.\n\ndef dot_gf2(a, b):\n    return sum(x * y for x, y in zip(a, b)) % 2\n\ndef ambient_space(n):\n    return [tuple(v) for v in product((0, 1), repeat=n)]\n\ndef span_vectors(generators, n):\n    # Enumerate all F_2-linear combinations of the generators.\n    vectors = ambient_space(n)\n    result = []\n    for v in vectors:\n        for coeffs in product((0, 1), repeat=len(generators)):\n            w = [0] * n\n            for c, g in zip(coeffs, generators):\n                if c:\n                    for i in range(n):\n                        w[i] ^= g[i]\n            if tuple(w) == v:\n                result.append(v)\n                break\n    return result\n\ndef rank_gf2(vectors):\n    \"\"\"Rank of a list of equal-length vectors over F_2.\"\"\"\n    if not vectors:\n        return 0\n    rows = [list(map(int, v)) for v in vectors]\n    nrows = len(rows)\n    ncols = len(rows[0])\n    rank = 0\n    for col in range(ncols):\n        pivot = None\n        for r in range(rank, nrows):\n            if rows[r][col] % 2:\n                pivot = r\n                break\n        if pivot is None:\n            continue\n        rows[rank], rows[pivot] = rows[pivot], rows[rank]\n        for r in range(nrows):\n            if r != rank and rows[r][col] % 2:\n                rows[r] = [x ^ y for x, y in zip(rows[r], rows[rank])]\n        rank += 1\n    return rank\n\ndef row_basis(vectors, n):\n    \"\"\"Choose a basis from a list of ambient vectors over F_2.\"\"\"\n    basis = []\n    for v in vectors:\n        if rank_gf2(basis + [v]) > len(basis):\n            basis.append(v)\n    return basis\n\ndef generator_columns(rows, n):\n    # Generator matrix has one row per basis vector of L^perp.\n    # Column j consists of entries at coordinate j in all rows.\n    return [tuple(row[j] for row in rows) for j in range(n)]\n\n# Counterexample matching the Lean refutation:\n# q = 2, n = 1, L = {0} <= F_2^1, S = {1}, k = |S| = 1.\nq = 2\nn = 1\nL_generators = []                 # span(empty) = {0}\nL_vectors = span_vectors(L_generators, n)\nS = {0}                           # 0-based coordinate corresponding to paper's {1}\nk = len(S)\n\n# Compute L^perp exactly.\nperp_vectors = [\n    y for y in ambient_space(n)\n    if all(dot_gf2(x, y) == 0 for x in L_vectors)\n]\n\n# Generator matrix of L^perp: rows are a basis of L^perp.\ngen_rows = row_basis(perp_vectors, n)\ndim_perp = len(gen_rows)\ncolumns = generator_columns(gen_rows, n)\n\n# Side 1: Definition 12 k-core:\n# for every v in L, Supp(v) is NOT a subset of S.\ndef support_is_subset(v, S):\n    return all(v[i] == 0 for i in range(n) if i not in S)\n\nis_k_core = all(not support_is_subset(v, S) for v in L_vectors)\n\n# Side 2a: S is contained in some set of information coordinates of L^perp.\n# An information-coordinate set has size dim(L^perp) and its generator columns\n# are linearly independent.\ndef contained_in_info_set(S, columns, dim_perp):\n    for U_tuple in combinations(range(n), dim_perp):\n        U = set(U_tuple)\n        if S.issubset(U):\n            col_vectors = [columns[j] for j in U]\n            if rank_gf2(col_vectors) == dim_perp:\n                return True, U\n    return False, None\n\ncontained, witnessing_U = contained_in_info_set(S, columns, dim_perp)\n\n# Side 2b: the columns of the generator matrix indexed by S are independent.\nrank_S_columns = rank_gf2([columns[j] for j in S])\ncolumns_independent = (rank_S_columns == k)\n\nprint(\"Finite field: GF(2)\")\nprint(f\"Ambient dimension n = {n}\")\nprint(f\"L = {L_vectors}  (span of no generators, hence the zero space)\")\nprint(f\"dim(L) = 0\")\nprint(f\"L^perp = {perp_vectors}\")\nprint(f\"Generator matrix rows of L^perp = {gen_rows}  (dim = {dim_perp})\")\nprint(f\"S = {sorted(i + 1 for i in S)} in 1-based indexing, |S| = k = {k}\")\nprint()\nprint(\"Definition 12 k-core predicate for S:\", is_k_core)\nprint(\"  The zero vector is in L and has empty support; empty support is a subset of S.\")\nprint(\"S contained in an information-coordinate set of L^perp:\", contained)\nif witnessing_U is not None:\n    print(\"  A witnessing information-coordinate set is U =\",\n          sorted(j + 1 for j in witnessing_U))\nprint(\"Columns indexed by S linearly independent:\", columns_independent)\nprint(f\"  Rank of those columns = {rank_S_columns}, number of columns = {k}\")\nprint()\nprint(\"Thus the printed equivalence compares False with True on this instance.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节 Definition 12 及其后的等价陈述，在 q=2、n=1、L={0}、S={1}、k=1 时，S 的 k-core 判定应为 False，实际按对应生成矩阵列为线性独立的判据得到 True。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3759.claim_48": {

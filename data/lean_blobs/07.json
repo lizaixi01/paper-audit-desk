@@ -27776,6 +27776,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The displayed inequality on p. 6 uses (d_v p+1)^{1/d_v} / rootL p(d_v) on the RHS, whereas the authors' immediately following reduction uses (d_v+1) and the corresponding rootL p(d_v+1) factor. The Lean counterexample (a 2-vertex clique with p=1) disappears after this single +1 correction, which also matches the paper's later derivation and intended lower-bound argument. Thus this is an index/argument slip, and the main Theorem 1.2 is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.jctb.2019.01.007",
+      "venue": "Journal of Combinatorial Theory Series B",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: K_2, w = 0, lambda = 1\nDelta = 1\nV1 = [1]\nV2 = []\nExact left-side value = 3\nRight side =2* sqrt(3)\nExact squared comparison: left^2 = 9 and right^2 = 12\nSince both sides are positive, left < right iff left^2 < right^2.\nThe printed inequality requires left >= right, but here left < right.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of the printed inequality (Equation (4), p. 6) in\narXiv:1805.04021v3.\n\nCounterexample graph: K_2, with maximum-degree vertex w = 0 and λ = 1.\nAll comparisons are exact (fractions/integers); no floating point is used\nfor the verdict.\n\"\"\"\n\nfrom collections import deque\nfrom fractions import Fraction\n\n\n# ---------- Construct K_2 according to the paper's graph definitions ----------\n\nvertices = (0, 1)\nuniverse = set(vertices)\n\ndef adjacent(u, v):\n    # K_2: every two distinct vertices are adjacent.\n    return u != v\n\ndef degree_in(u, S):\n    return sum(1 for v in S if v in universe and adjacent(u, v) and v != u)\n\n# Choose a vertex w of maximum degree.\nw = 0\ndegrees_univ = {u: degree_in(u, universe) for u in universe}\nDelta = max(degrees_univ.values())\nassert degrees_univ[w] == Delta\n\n# Distances from w, defining V_1 and V_2 as in the paper.\ndist = {w: 0}\nq = deque([w])\nwhile q:\n    u = q.popleft()\n    for v in universe:\n        if v != u and adjacent(u, v) and v not in dist:\n            dist[v] = dist[u] + 1\n            q.append(v)\n\nV1 = [v for v in vertices if dist.get(v, -1) == 1]\nV2 = [v for v in vertices if dist.get(v, -1) == 2]\n\n# Rest after deleting w and its neighbors N(w); this is used for f_v.\nclosed_neighborhood_w = {w} | set(V1)\nrest = universe - closed_neighborhood_w\n\n# For u in V_2, f_u is the number of neighbors remaining after deleting\n# w and N(w), hence deg in the remaining graph.\nf_values = {u: degree_in(u, rest) for u in V2}\n\n# Parameters in the printed inequality.\nlam = Fraction(1, 1)\n\nprint(\"Instance: K_2, w = 0, lambda = 1\")\nprint(f\"Delta = {Delta}\")\nprint(f\"V1 = {V1}\")\nprint(f\"V2 = {V2}\")\n\n# ---------- Exact evaluation of the two sides ----------\n\n# First product on the left: prod_{v in V1} (d_v * lambda + 1)^(1/d_v).\nprod_V1 = Fraction(1, 1)\nfor v in V1:\n    d_v = degree_in(v, universe)\n    base = Fraction(d_v, 1) * lam + 1\n    # In this instance d_v = 1, so the fractional power is exact in Q.\n    assert d_v == 1\n    prod_V1 *= base\n\n# Second product on the left:\n# lambda * prod_{v in V2} ((f_v+1)lambda+1)^(1/(f_v+1))\n#                              / ((d_v+1)lambda+1)^(1/(d_v+1)).\nassert V2 == []          # Empty product is 1.\nprod_V2_ratio = Fraction(1, 1)\nsecond_term = lam * prod_V2_ratio\n\nleft = prod_V1 + second_term\n\n# Right side:\n# ((Delta+1) lambda + 1)^(1/(Delta+1)) * prod_{v in V1}(...).\n# Here Delta+1 = 2, so this is prod_V1 * sqrt((Delta+1)*lambda+1).\nradicand = Fraction(Delta + 1, 1) * lam + 1\nassert radicand == 3 and prod_V1 == 2\n\n# Both sides are positive. Compare their squares exactly:\nleft_sq = left * left\nright_sq = prod_V1 * prod_V1 * radicand\n\nprint(\"Exact left-side value =\", left)\nprint(\"Right side =\", prod_V1, \"* sqrt(\", radicand, \")\", sep=\"\")\nprint(\"Exact squared comparison: left^2 =\", left_sq,\n      \"and right^2 =\", right_sq)\nprint(\"Since both sides are positive, left < right iff left^2 < right^2.\")\n\nprinted_statement_fails = (left_sq < right_sq)\nif printed_statement_fails:\n    print(\"The printed inequality requires left >= right, but here left < right.\")\nelse:\n    print(\"The printed inequality holds on this instance.\")\n\n# The required final line:\nprint(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节的式 (4)，在 G=K₂、Δ=1、V₁={1}、d₁=1、λ=1、V₂=∅ 时，不等式左端减右端应 ≥0，实际是 3−2√3。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A3780.claim_20": {
@@ -33297,6 +33331,40 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean refutation targets the closing Remark in Section 5 (claim_87), not Theorem 1.1: with c=2 it takes arbitrarily large prime fields q=p and D=F_p\\{0,1}, k=p-4, where a degree-(k+1) interpolant is deep because the one-element complement cannot sum to 0. The failure occurs at the boundary k=D.card-2, while Theorem 1.1 and the paper's main contributions do not rely on this final remark. Excluding that top boundary (or imposing a suitable further codimension restriction) repairs the side claim, so this is minor rather than substantive and is not merely a symbol misprint.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2008.05.003",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to the Remark in Section 5 of arXiv:0708.2456v1\nq = 1000000007 (prime),  q-n = 2,  D = F_q \\ {0,1},  n = |D| = 1000000005\nk = q-4 = 1000000003,  d(u) = k+1 = 1000000004,  so 2 < k < q-3 holds\nAssociated polynomial of u: f(X) = X^(q-3) + X^(q-4)\nb = sum(D) = 1000000006 (mod q)\nN(k+1, b, D) = N(1000000004, 1000000006, D) = 0\nSection 5 distance bounds: 1 <= dist <= 2\nExact distance d(u, D_{n,k}) = 2\nDeep-hole condition dist = n-k = 2: True\nThe remark predicts that u cannot be a deep hole, so it predicts dist = 1; actual dist = 2.\nThe same construction works for every prime q >= 7, so no eventual large-q threshold exists.\nCONFIRMED\n",
+     "script": "from math import isqrt\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    d = 3\n    r = isqrt(n)\n    while d <= r:\n        if n % d == 0:\n            return False\n        d += 2\n    return True\n\n\n# A large prime q, in addition to the all-prime family argument below.\nq = 1_000_000_007\nassert is_prime(q)\n\n# Paper's Section 5 parameters:\n# D = F_q \\ {0, 1}, n = |D| = q - 2,\n# k = q - 4, d(u) = k + 1 = q - 3.\nn = q - 2\nk = q - 4\nd_u = k + 1\nassert q - n == 2\nassert 2 < k < q - 3\nassert d_u == q - 3\nassert k <= n\n\n# Sum of all elements of F_q is 0 for q odd.\n# Hence sum(D) = 0 - 0 - 1 = -1 mod q.\nsum_all = (q * (q - 1) // 2) % q\nsum_D = (sum_all - 0 - 1) % q\nassert sum_all == 0 and sum_D == q - 1\n\n# Construct the word u by the associated polynomial\n# f(X) = X^(k+1) - b X^k, with b = sum(D) = -1.\n# Thus f(X) = X^(q-3) + X^(q-4), whose degree is q-3=k+1<n.\nb = sum_D\nassert b == q - 1\n\n# N(k+1, b, D): the number of (k+1)-element subsets of D summing to b.\n# Here |D| = q-2 and k+1 = q-3, so every subset is the complement\n# of a singleton {a} in D. Its sum is b iff sum(D)-a = b,\n# i.e. a = sum(D)-b = 0.  But 0 is not in D.\ntarget_singleton = (sum_D - b) % q\nin_D = target_singleton != 0 and target_singleton != 1\nN_k_plus_1 = 1 if in_D else 0\n\n# Section 5 distance bounds for this degree:\n# n - d(u) = 1 <= dist <= n - k = 2.\nlower_distance_bound = n - d_u\nupper_distance_bound = n - k\nassert lower_distance_bound == 1 and upper_distance_bound == 2\n\n# dist = 1 iff f-v has n-1 = k+1 roots in D, which is equivalent\n# to a (k+1)-subset of D whose sum equals the coefficient b.\n# Since N_k_plus_1 = 0, dist != 1.  Together with 1 <= dist <= 2,\n# this forces dist = 2, which is exactly the deep-hole value n-k.\ndistance = 1 if N_k_plus_1 > 0 else 2\ndeep_hole_value = n - k\nobserved_deep = (distance == deep_hole_value)\n\nassert N_k_plus_1 == 0\nassert distance == 2\nassert observed_deep\n\n# The same exact complement argument works for every prime p >= 7:\n# take q=p, D=F_p\\{0,1}, n=p-2, k=p-4, b=-1.\n# Then N(p-3,-1,D)=0, so dist=2=n-k, and u is a deep hole.\n# Thus counterexamples occur for arbitrarily large prime fields.\nsample_primes = [7, 11, 13, 17, 19, 23]\nfor p in sample_primes:\n    assert is_prime(p)\n    p_n = p - 2\n    p_k = p - 4\n    p_sum_D = (p * (p - 1) // 2 - 1) % p\n    p_b = p_sum_D\n    singleton = (p_sum_D - p_b) % p\n    p_count = 1 if singleton not in (0, 1) else 0\n    p_distance = 1 if p_count > 0 else 2\n    assert p_distance == p_n - p_k == 2\n\nprint(\"Counterexample to the Remark in Section 5 of arXiv:0708.2456v1\")\nprint(f\"q = {q} (prime),  q-n = 2,  D = F_q \\\\ {{0,1}},  n = |D| = {n}\")\nprint(f\"k = q-4 = {k},  d(u) = k+1 = {d_u},  so 2 < k < q-3 holds\")\nprint(\"Associated polynomial of u: f(X) = X^(q-3) + X^(q-4)\")\nprint(f\"b = sum(D) = {b} (mod q)\")\nprint(f\"N(k+1, b, D) = N({k+1}, {b}, D) = {N_k_plus_1}\")\nprint(f\"Section 5 distance bounds: {lower_distance_bound} <= dist <= {upper_distance_bound}\")\nprint(f\"Exact distance d(u, D_{{n,k}}) = {distance}\")\nprint(f\"Deep-hole condition dist = n-k = {deep_hole_value}: {observed_deep}\")\nprint(\"The remark predicts that u cannot be a deep hole, so it predicts dist = 1; actual dist = 2.\")\nprint(\"The same construction works for every prime q >= 7, so no eventual large-q threshold exists.\")\nprint(\"CONFIRMED\" if observed_deep and N_k_plus_1 == 0 else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的 Remark，在 q=1000000007、q-n=2、D=F_q\\{0,1}、k=q-4、d(u)=k+1 时，距离 d(u,D_{n,k}) 应为 1，实际是 2。",
+    "at": "2026-12-19T14:02:39Z",
+    "passed": true,
+    "publish_at": "2026-12-19T14:02:39Z"
    }
   },
   "A4031.claim_6": {
