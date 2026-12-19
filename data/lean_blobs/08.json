@@ -46361,6 +46361,16 @@
   "A6852.claim_7": {
    "original": "Section II-B, equation (2): $W_j(x)=\\prod_{i=0}^{2^j-1}(x+\\omega_i)$, where $0\\leq j\\leq r-1$. It can be seen that $deg(W_j(x))=2^j$.",
    "plain": "照印刷版：$\\mathbb{F}_{2^r}$ 是 $\\mathbb{F}_2$ 上的 $r$ 维扩域，元素按 $\\omega_i=i_0v_0+\\dots+i_{r-1}v_{r-1}$（$i$ 的二进制展开）枚举；$W_j(x)=\\prod_{i=0}^{2^j-1}(x+\\omega_i)$，其中 $0\\leq j\\leq r-1$（Lean 里写成 $j<r$）。则 $\\deg(W_j)=2^j$。Lean 用 natDegree：$W_j$ 是 $2^j$ 个首一一次因子的乘积，非零，所以次数就是 $2^j$。由于 $j<r$，乘积里用到的下标 $i<2^j\\leq 2^{r-1}<2^r$（$r\\geq 1$），都在论文的枚举范围之内，不会出现 $\\omega_i$ 高位截断。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6852,
+     "verdict": "problem",
+     "note": "The paper says: “For a positive integer r≥1, let F_{2^r} denote a characteristic-2 finite field containing 2^r elements,” and takes v_0,...,v_{r−1} spanning its r-dimensional F_2-space, after which “It can be seen that deg(W_j(x))=2^j.” The Lean polynomial and degree conclusion faithfully match the displayed product, but the Lean statement generalises the ambient field to any characteristic-2 field K and assumes only r linearly independent elements, without requiring K to be finite of size 2^r or the v's to span K; it also allows r=0. Thus it does not retain exactly the paper's field-size and full-basis setup, although the degree conclusion itself remains mathematically true under the stronger general hypothesis.",
+     "readback": "For every field K of characteristic 2 equipped with its ZMod 2-algebra structure, every natural number r, every ZMod 2-linearly independent family v : Fin r → K, and every natural number j with j < r, the monic polynomial ∏_{l=0}^{2^j−1}(X + ω_l), where ω_i is the binary F2-linear combination of v specified by the low r bits of i, has natural degree exactly 2^j.",
+     "at": "2026-12-19T06:54:09Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
