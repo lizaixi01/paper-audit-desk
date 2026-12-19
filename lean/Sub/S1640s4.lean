@@ -3,123 +3,105 @@ import Audit.A1640
 import Audit.A1640s4
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S1640s4
 
+open scoped Classical
+
+set_option maxHeartbeats 100000 in
+theorem total_le {n : ℕ} {S B : Finset (Fin n)} (h : (Audit.A1640.schubertMatroid n S).indep B) : B.card ≤ S.card := by
+  cases n with
+  | zero => rw [Finset.eq_empty_of_isEmpty B, Finset.eq_empty_of_isEmpty S]
+  | succ n =>
+    have hx := h (0 : Fin (n+1))
+    change (B.filter (fun y => 0 ≤ y)).card ≤ (S.filter (fun y => 0 ≤ y)).card at hx
+    rw [Finset.filter_true_of_mem (fun _ _ => Fin.zero_le _), Finset.filter_true_of_mem (fun _ _ => Fin.zero_le _)] at hx
+    exact hx
+
+set_option maxHeartbeats 100000 in
+theorem basis_size {n : ℕ} {S B : Finset (Fin n)} (h : Audit.A1640.isBasis (Audit.A1640.schubertMatroid n S) B) : B.card = S.card := by
+  apply le_antisymm (total_le h.1)
+  by_contra! hlt
+  have hS : (Audit.A1640.schubertMatroid n S).indep S := fun _ => le_rfl
+  obtain ⟨j, hj, hind⟩ := (Audit.A1640.schubertMatroid n S).exchange h.1 hS hlt
+  have heq := h.2 (insert j B) hind (Finset.subset_insert _ _)
+  exact (Finset.mem_sdiff.mp hj).2 (heq ▸ Finset.mem_insert_self j B)
+
+set_option maxHeartbeats 100000 in
+theorem tail_card {n k : ℕ} (T : Finset (Fin n)) (h : T.card = k) (x : Fin n) :
+    (T.filter (fun y => x ≤ y)).card =
+      (Finset.univ.filter (fun i : Fin k => x ≤ T.orderEmbOfFin h i)).card := by
+  calc
+    _ = ((Finset.univ.map (T.orderEmbOfFin h).toEmbedding).filter (fun y => x ≤ y)).card :=
+      congrArg (fun U : Finset (Fin n) => (U.filter (fun y => x ≤ y)).card) (T.map_orderEmbOfFin_univ h).symm
+    _ = _ := by rw [Finset.filter_map, Finset.card_map]; rfl
+
+set_option maxHeartbeats 100000 in
+theorem order_tail {n : ℕ} (B S : Finset (Fin n)) (h : B.card = S.card) :
+    (∀ x : Fin n, (B.filter (fun y => x ≤ y)).card ≤ (S.filter (fun y => x ≤ y)).card) ↔
+      (∀ i : Fin S.card, B.orderEmbOfFin h i ≤ S.orderEmbOfFin rfl i) := by
+  constructor
+  · intro ht j
+    by_contra! hj
+    let eB := B.orderEmbOfFin h
+    let eS := S.orderEmbOfFin rfl
+    let P := Finset.univ.filter (fun i : Fin S.card => eB j ≤ eS i)
+    let Q := Finset.univ.filter (fun i : Fin S.card => eB j ≤ eB i)
+    have hsub : P ⊆ Q := by
+      intro i hi
+      have hi' : eB j ≤ eS i := (Finset.mem_filter.mp hi).2
+      have hji : j ≤ i := by
+        by_contra! hij
+        have hle := eS.monotone hij.le
+        exact (not_le_of_gt hj) (hi'.trans hle)
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, eB.monotone hji⟩
+    have hlt : P ⊂ Q := Finset.ssubset_iff_subset_ne.mpr ⟨hsub, by
+      intro he
+      have hmem : j ∈ Q := Finset.mem_filter.mpr ⟨Finset.mem_univ _, le_rfl⟩
+      have hmem' : j ∈ P := he.symm ▸ hmem
+      exact (not_le_of_gt hj) (Finset.mem_filter.mp hmem').2⟩
+    have hc := ht (eB j)
+    rw [tail_card B h, tail_card S rfl] at hc
+    exact (not_lt_of_ge hc) (Finset.card_lt_card hlt)
+  · intro hp x
+    rw [tail_card B h, tail_card S rfl]
+    apply Finset.card_le_card
+    intro i hi
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2.trans (hp i)⟩
+
+set_option maxHeartbeats 100000 in
+theorem basis_eq {n : ℕ} (B S : Finset (Fin n)) :
+    Audit.A1640.isBasis (Audit.A1640.schubertMatroid n S) B ↔ B ∈ Audit.A1640s4.schubertBases n S := by
+  constructor
+  · intro h
+    have hc := basis_size h
+    exact ⟨hc, fun h' => (order_tail B S h').mp h.1⟩
+  · rintro ⟨hc, ho⟩
+    have hi : (Audit.A1640.schubertMatroid n S).indep B := (order_tail B S hc).mpr (ho hc)
+    refine ⟨hi, ?_⟩
+    intro I hind hsub
+    exact (Finset.eq_of_subset_of_card_le hsub ((total_le hind).trans (le_of_eq hc.symm))).symm
+
+set_option maxHeartbeats 100000 in
+theorem poly_eq (n : ℕ) (S : Finset (Fin n)) : Audit.A1640.matroidPolytope (Audit.A1640.schubertMatroid n S) = Audit.A1640s4.schubertPolytope n S := by
+  unfold Audit.A1640.matroidPolytope Audit.A1640s4.schubertPolytope
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨B, hB, rfl⟩
+    exact ⟨B, (basis_eq B S).mp hB, rfl⟩
+  · rintro ⟨B, hB, rfl⟩
+    exact ⟨B, (basis_eq B S).mpr hB, rfl⟩
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A1640.claim_4 ↔ Audit.A1640s4.claim_1 := by
-  have hfalse_s4 : ¬ Audit.A1640s4.claim_1 := by
-    intro h
-    have hs : StrictMono (fun _ : Fin 1 => (0 : Fin 1)) := by
-      intro a b hab
-      exfalso
-      have hab' : a.val < b.val := hab
-      have ha : a.val < 1 := a.2
-      have hb : b.val < 1 := b.2
-      omega
-    have hEq := h 1 1 (fun _ : Fin 1 => (0 : Fin 1)) hs
-    have hyL : (fun i : Fin 1 => if i ∈ Set.range (fun _ : Fin 1 => (0 : Fin 1)) then (1 : ℝ) else 0) ∈ Audit.A1640s4.schubertPolytope 1 1 (fun _ : Fin 1 => (0 : Fin 1)) := by
-      refine subset_convexHull ℝ _ ⟨(fun _ : Fin 1 => (0 : Fin 1)), hs, fun j => le_rfl, rfl⟩
-    rw [hEq] at hyL
-    obtain ⟨-, -, hpre⟩ := hyL
-    specialize hpre 0
-    have hpre0 : Audit.A1640s4.prefixSum 1 (fun i : Fin 1 => if i ∈ Set.range (fun _ : Fin 1 => (0 : Fin 1)) then (1 : ℝ) else 0) ((fun _ : Fin 1 => (0 : Fin 1)) 0).val = 0 := by
-      unfold Audit.A1640s4.prefixSum
-      apply Finset.sum_eq_zero
-      intro i _
-      have hi : ¬ i.val + 1 ≤ ((fun _ : Fin 1 => (0 : Fin 1)) 0).val := by
-        have h0 : ((fun _ : Fin 1 => (0 : Fin 1)) 0).val = 0 := by simp
-        rw [h0]
-        omega
-      rw [if_neg hi]
-    rw [hpre0] at hpre
-    have hval : ((0 : Fin 1).val : ℝ) = 0 := by simp
-    rw [hval] at hpre
-    norm_num at hpre
-  have hfalse_a : ¬ Audit.A1640.claim_4 := by
-    intro h
-    have hEq := h 2 Finset.univ
-    set pt : Fin 2 → ℝ := fun i => if i.val = 0 then 2 else 0 with hptdef
-    have hpt0 : pt 0 = 2 := by
-      have h0eq : (0 : Fin 2).val = 0 := by decide
-      rw [hptdef]
-      show (if (0 : Fin 2).val = 0 then (2 : ℝ) else 0) = 2
-      rw [if_pos h0eq]
-    have hpt1 : pt 1 = 0 := by
-      have hne : ¬ (1 : Fin 2).val = 0 := by decide
-      rw [hptdef]
-      show (if (1 : Fin 2).val = 0 then (2 : ℝ) else 0) = 0
-      rw [if_neg hne]
-    have hpt_nonneg : ∀ i : Fin 2, 0 ≤ pt i := by
-      intro i
-      by_cases hi : i.val = 0
-      · have hpi : pt i = 2 := by
-          rw [hptdef]
-          show (if i.val = 0 then (2 : ℝ) else 0) = 2
-          rw [if_pos hi]
-        rw [hpi]
-        norm_num
-      · have hpi : pt i = 0 := by
-          rw [hptdef]
-          show (if i.val = 0 then (2 : ℝ) else 0) = 0
-          rw [if_neg hi]
-        rw [hpi]
-    have hsum : ∑ i : Fin 2, pt i = 2 := by
-      rw [Fin.sum_univ_two, hpt0, hpt1]
-      norm_num
-    have huniv_indep : (Audit.A1640.schubertMatroid 2 Finset.univ).indep Finset.univ := by
-      intro x
-      show (Finset.univ.filter (fun y : Fin 2 => x ≤ y)).card ≤ (Finset.univ.filter (fun y : Fin 2 => x ≤ y)).card
-      exact le_rfl
-    have huniv_basis : Audit.A1640.isBasis (Audit.A1640.schubertMatroid 2 Finset.univ) Finset.univ := by
-      refine ⟨huniv_indep, ?_⟩
-      intro I _ hsub
-      exact Finset.Subset.antisymm (Finset.subset_univ I) hsub
-    have hpoly : Audit.A1640.matroidPolytope (Audit.A1640.schubertMatroid 2 Finset.univ) = {fun _ : Fin 2 => (1 : ℝ)} := by
-      have hset : {x : Fin 2 → ℝ | ∃ B : Finset (Fin 2), Audit.A1640.isBasis (Audit.A1640.schubertMatroid 2 Finset.univ) B ∧ x = Audit.A1640.basisVec B} = {fun _ : Fin 2 => (1 : ℝ)} := by
-        ext y
-        constructor
-        · rintro ⟨B, hB, rfl⟩
-          have hBuniv : B = Finset.univ := (hB.2 Finset.univ huniv_indep (Finset.subset_univ B)).symm
-          rw [Set.mem_singleton_iff]
-          ext i
-          simp only [Audit.A1640.basisVec, hBuniv, Finset.mem_univ, if_true]
-        · intro hy
-          rw [Set.mem_singleton_iff] at hy
-          refine ⟨Finset.univ, huniv_basis, ?_⟩
-          rw [hy]
-          ext i
-          simp only [Audit.A1640.basisVec, Finset.mem_univ, if_true]
-      unfold Audit.A1640.matroidPolytope
-      rw [hset]
-      exact convexHull_singleton _
-    have hptNot : pt ∉ Audit.A1640.matroidPolytope (Audit.A1640.schubertMatroid 2 Finset.univ) := by
-      rw [hpoly, Set.mem_singleton_iff]
-      intro hmemPt
-      have h1 := congrFun hmemPt 0
-      rw [hpt0] at h1
-      norm_num at h1
-    have hptMem : pt ∈ Audit.A1640.matroidPolytope (Audit.A1640.schubertMatroid 2 Finset.univ) := by
-      rw [hEq]
-      refine ⟨hpt_nonneg, ?_, ?_⟩
-      · rw [hsum, Finset.card_univ, Fintype.card_fin]
-        norm_num
-      · intro j
-        have hjlt : j.val < 2 := by simpa using j.2
-        have hjR : (j.val : ℝ) ≤ 1 := by
-          have hjle : j.val ≤ 1 := by omega
-          exact_mod_cast hjle
-        have hmem : (0 : Fin 2) ∈ Finset.univ.filter (fun i : Fin 2 => i ≤ Finset.univ.orderEmbOfFin rfl j) := by
-          rw [Finset.mem_filter]
-          refine ⟨Finset.mem_univ _, ?_⟩
-          show (0 : Fin 2).val ≤ (Finset.univ.orderEmbOfFin rfl j).val
-          exact Nat.zero_le _
-        have hsingle : pt 0 ≤ ∑ i ∈ Finset.univ.filter (fun i : Fin 2 => i ≤ Finset.univ.orderEmbOfFin rfl j), pt i :=
-          Finset.single_le_sum (fun i _ => hpt_nonneg i) hmem
-        refine le_trans ?_ hsingle
-        rw [hpt0]
-        push_cast
-        linarith
-    exact hptNot hptMem
-  exact iff_of_false hfalse_a hfalse_s4
+  unfold Audit.A1640.claim_4 Audit.A1640s4.claim_1
+  constructor
+  · intro h n S
+    rw [← poly_eq]
+    simpa only [Nat.cast_add, Nat.cast_one] using h n S
+  · intro h n S
+    rw [poly_eq]
+    simpa only [Nat.cast_add, Nat.cast_one] using h n S
 
 end Sub.S1640s4
