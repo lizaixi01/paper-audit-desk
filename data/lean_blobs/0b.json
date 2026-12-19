@@ -45515,7 +45515,17 @@
   },
   "A7119.claim_2": {
    "original": "If $\\ff\\subset {[n]\\choose k}$ is initial and $\\nu(\\ff)\\le s$, then $s|\\partial \\ff(\\emptyset)|\\ge |\\ff(\\emptyset)|$.",
-   "plain": "原文（Lemma 5，Frankl）：若 F ⊂ C([n],k) 是初始族且 ν(F) ≤ s，则 s|∂F(∅)| ≥ |F(∅)|。采用读法：F(S) := {F − S : F ∈ F, F ∩ [s+1] = S}（原文第 177-178 行），S = ∅ 时 F(∅) = {F ∈ F : F ∩ [s+1] = ∅}，写成 p1806Slice s F ∅；∂F(∅) 表示 F(∅) 的立即影子 {H : |H| = k−1, ∃G ∈ F(∅), H ⊂ G}（原文第 168-170 行），写成 p1806Shadow k (p1806Slice s F ∅)。原文 k-graph 语境隐含 k ≥ 1（k = 0 时 k−1 在 Lean 里截断到 0 会落入默认值陷阱），故带上前提 1 ≤ k；其余量词、假设与不等号方向照印刷版。"
+   "plain": "原文（Lemma 5，Frankl）：若 F ⊂ C([n],k) 是初始族且 ν(F) ≤ s，则 s|∂F(∅)| ≥ |F(∅)|。采用读法：F(S) := {F − S : F ∈ F, F ∩ [s+1] = S}（原文第 177-178 行），S = ∅ 时 F(∅) = {F ∈ F : F ∩ [s+1] = ∅}，写成 p1806Slice s F ∅；∂F(∅) 表示 F(∅) 的立即影子 {H : |H| = k−1, ∃G ∈ F(∅), H ⊂ G}（原文第 168-170 行），写成 p1806Shadow k (p1806Slice s F ∅)。原文 k-graph 语境隐含 k ≥ 1（k = 0 时 k−1 在 Lean 里截断到 0 会落入默认值陷阱），故带上前提 1 ≤ k；其余量词、假设与不等号方向照印刷版。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7119,
+     "verdict": "ok",
+     "note": "The paper states: “If \\ff⊂ {[n]\\choose k} is initial and ν(\\ff)≤s, then s|\\partial \\ff(\\emptyset)|≥ |\\ff(\\emptyset)|.” The Lean slice with S=∅ is exactly the subfamily avoiding [s+1], and its shadow is the union of all (k−1)-subsets of its members. The inequality is written in the equivalent orientation |slice|≤s·|shadow|.",
+     "readback": "For all n, k, s with k≥1 and every initial family F of k-element subsets of [n] whose matching number is at most s, the number of members of F disjoint from [s+1] is at most s times the number of (k−1)-element sets lying in the immediate shadow of those disjoint members.",
+     "at": "2026-12-19T10:54:56Z"
+    }
+   ]
   },
   "A7173.claim_5": {
    "original": "Theorem 3.4. Let G be a connected graph with n ≥ 2 vertices and m edges. Then R(S^k(G)) = 2^k R(G) + (4^k-2^k)/2 · R^+(G) + (8^k-2·4^k+2^k)/4 · R^*(G) + (8^k-2^k)/12 · m(2m-2n+1) - (4^k-1)/6 · (m-n)(m-n+1).",
