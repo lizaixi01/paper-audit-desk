@@ -5930,6 +5930,10 @@
      "harness_signal": "CODEX_THREAD_ID",
      "harness_confidence": "high"
     }
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
    }
   },
   "A2741.claim_32": {
@@ -31346,37 +31350,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3828.claim_19 quantifies over channels `N : BsChannel d out` and concludes `∃ K : BsChannel d out, K.count ≤ d^2 ∧ ...`, whereas Audit.A3828s19.claim_1 quantifies over a density matrix `ρ` and concludes `∃ (c : ℕ)",
-     "Invalid field `exists_orthonormalEigenBasis`: The environment does not contain `Eq.exists_orthonormalEigenBasis`, so it is not possible to project the field `exists_orthonormalEigenBasis` from an expression\n  hρ\nof type `ρ.conjTranspose = ρ`",
-     "Tactic `rcases` failed: `x✝ : ?m.53` is not an inductive datatype"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3828.claim_19 quantifies over an arbitrary channel `∀ N : BsChannel d out` (unrestricted `N.count`) and concludes `∃ K : BsChannel d out, K.count ≤ d^2 ∧ ∀ ρ, bsKrausApply K ρ = bsKrausApply N ρ`, whereas Audit.A3828s19.claim_1 puts `c ≤ d ^ 2` inside the hypothesis on `N` (`(∃ (c : ℕ) (A : Fin c → Matrix (Fin d_out) (Fin d) ℂ), c ≤ d ^ 2 ∧ (∑ k : Fin c, (A k)ᴴ * A k) = 1 ∧ ∀ σ, N σ = N_map d d_out c A σ) →`) and only then concludes `∃ (c : ℕ) ... c ≤ d ^ 2 ∧ ...` (together with the spectral decomposition of `ρ` and expansion of `N ρ`).",
-      "why": "In §II.B (Lemma 1 and its proof), the paper assumes only that `$\\cal N$, $\\cal E$, are two trace-preserving completely positive maps` mapping `a $d$-dimensional space to a $d_{\\mathrm{out}}$-dimensional space`, and claims one can `Choose a Krauss representation for ${\\cal N}$, so that ${\\cal N}(\\sigma) = \\sum_{k=1}^{c} A_k \\sigma A_k^\\dag$, where $c \\leq d^2$ and $\\sum_{k=1}^{c} A_k^\\dag A_k = I$`. Only the first version (`Audit.A3828.claim_19`) keeps `c ≤ d^2` as an asserted conclusion for an arbitrary channel rather than adding `c ≤ d ^ 2` as a hypothesis on `N`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3828.claim_19 states that every quantum channel has a Kraus representation with at most d^2 operators, whereas Audit.A3828s19.claim_1 states a complex relation involving the spectral decomposition of a density matrix and its transformation under a Kraus map.",
-      "why": "The inequality c ≤ d^2 appears merely as an incidental property in the proof construction of Lemma 1 rather than as a formal theorem or claim statement in the paper, so neither Lean statement corresponds to a formal claim of the paper.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3829.claim_5": {
@@ -45568,6 +45541,9 @@
   "A7928.claim_1": {
    "original": "For any $k \\in \\mathbb{N}$, and any $n$ sufficiently large depending on $k$, if $I \\subset S_n$ is $k$-intersecting, then $|I| \\leq (n-k)!$. Equality holds if and only if $I$ is a $k$-coset of $S_n$.",
    "plain": "这里按评论文章所引的原编号。对每个 k，充分大的 n 上，任意两置换至少在 k 个位置相同时，族大小至多 (n−k)!，且等号当且仅当该族是指定 k 个位置及其像所确定的陪集。"
+  },
+  "A3991s3.claim_1": {
+   "original": "E((det M_n)^2) = n!, where M_n is a uniformly random n×n matrix with independent ±1 entries."
   }
  }
 }
