@@ -44404,6 +44404,46 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A7657.claim_1": {
+   "original": "Let alpha = D_TV^max(pi_old, pi_new). Then the following bound holds: eta(pi_new) >= L_{pi_old}(pi_new) - (4 * epsilon * gamma / (1 - gamma)^2) * alpha^2, where epsilon = max_{s,a} |A_pi(s,a)|.",
+   "plain": "对有限折扣 MDP 与任意两个随机策略 pi, pi'，记 alpha = max_s D_TV(pi(.|s), pi'(.|s))、epsilon = max_{s,a} |A_pi(s,a)|，则真实折扣回报满足 eta(pi') >= L_pi(pi') - (4 * epsilon * gamma / (1 - gamma)^2) * alpha^2。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 7657,
+    "at": "2026-12-19T10:56:13Z",
+    "module": "Audit.A7657",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A7657.claim_4": {
+   "original": "Let (pi, pi_tilde) be an alpha-coupled policy pair. Then |E_{s_t ~ pi_tilde}[A_bar(s_t)] - E_{s_t ~ pi}[A_bar(s_t)]| <= 2 * alpha * max_s A_bar(s) <= 4 * alpha * (1 - (1 - alpha)^t) * max_{s,a} |A_pi(s,a)|.",
+   "plain": "照印刷版形式化 Lemma 3 的连不等式：中间项印为 2 * alpha * max_s A_bar(s)（缺失绝对值且系数印作 alpha 而非 1 - (1 - alpha)^t），当 A_bar 处处为负时左端非负而中间项严格为负，故按印刷版可证伪（论文意图应为 2 * (1 - (1 - alpha)^t) * max_s |A_bar(s)|）。",
+   "attached": {
+    "kind": "refute",
+    "user": "wzhyhxn",
+    "issue": 7657,
+    "at": "2026-12-19T10:56:13Z",
+    "module": "Audit.A7657",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }

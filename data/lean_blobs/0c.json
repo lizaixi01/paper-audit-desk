@@ -47764,6 +47764,26 @@
   "A7643.claim_13": {
    "original": "We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$, and we set $y_m = \\# \\Big\\{ 1 \\leq n \\leq N:~x_n \\in I_m \\Big\\}$. Then trivially we have $\\sum_{m=1}^M y_m = N$. For notational convenience, we assume that the sequence $(y_m)_{1 \\leq m \\leq M}$ and the partition $I_1, \\dots, I_M$ are extended periodically; in other words, we set $y_m = y_{(m~\\textup{mod}~M)}$, and $I_m = I_{(m~\\textup{mod}~M)}$, $m \\in \\mathbb{Z}$.",
    "plain": "照印刷版保留 I_m = [m/M,(m+1)/M)，不改成 [(m-1)/M,m/M)。论文紧接着显式声明周期延拓 I_m = I_(m mod M)（m 取整数）：由此 I_0 = [0,1/M)，且 I_M = I_0，即 I_M 绕回覆盖 [0,1/M)；I_1,...,I_M 因而恰好划分 [0,1)（在圆周上）。Lean 里用「存在整数 k，使 x + k 落在印刷区间 [m/M,(m+1)/M) 内」来表达这个周期延拓下的成员关系，k 就是论文里的整数下标平移。序列取论文全篇的约定 x_n 在闭区间 [0,1]（第 154 行「the whole sequence is contained in [0,1]」）；在圆周上 1 与 0 是同一点，x_n = 1 归入 I_M，所以闭区间假设下求和恒等式仍成立。前一条被指出的反例（N=1, M=2, x_1=0）在这个写法下 x_1 属于 I_2（取 k=1，因为 0+1 在 [1, 3/2) 内），和式为 1，不再是 0。"
+  },
+  "A7657.claim_2": {
+   "original": "Given two policies pi, pi_tilde, eta(pi_tilde) = eta(pi) + E_{tau ~ pi_tilde}[sum_{t=0}^infty gamma^t A_pi(s_t, a_t)].",
+   "plain": "策略性能差引理：对任意两个策略 pi 与 pi'，折扣回报差 eta(pi') - eta(pi) 等于在策略 pi' 诱导的状态分布序列下各步期望优势 A_bar(s_t) 的折扣级数之和。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 7657,
+    "at": "2026-12-19T10:56:13Z",
+    "module": "Audit.A7657",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }
