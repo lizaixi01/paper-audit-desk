@@ -44388,6 +44388,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refutation targets Proposition 2.6(ii) in Section 2 (the second equivalence in \\label{cont vs stri incr}) and exploits the degenerate case f(a)=f(b): a step d.d.f. constant at the bottom value on [0,1] is not strictly increasing there, while its quasi-inverse is trivially continuous on the singleton [f(0),f(1)]. The statement can be repaired by adding the nondegeneracy condition f(a)<f(b); this does not affect the paper's main theorem, Theorem 3.17, whose proof does not rely on this second equivalence.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109655",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2026,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample constructed exactly with Fraction:\n  r = 1, p = 1, so f = epsilon(1,1)\n  f(0) = 0\n  f(1) = 0\n  f(infinity) = 1\n  f is a d.d.f.: True\n  f^vee(0) = 1\n  f^vee(1) = infinity\nTake a = 0, b = 1:\n  [f(a), f(b)] = [0,0]\n  Proposition 2.6(ii) left side: f strictly increasing on [0,1] = False\n  Proposition 2.6(ii) right side: f^vee continuous on [0,0] = True\n  Equivalence asserted by Proposition 2.6(ii) holds = False\n  On this same interval, clause (i) alone holds = True\nTherefore the printed Proposition 2.6 fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Extended nonnegative numbers are represented by:\n#   Fraction(...) for finite values, and None for +infinity.\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\n\n# Counterexample from the Lean refutation:\n# f = epsilon(r, p) with r = 1 and p = 1.\n# Paper's definition:\n#   epsilon(r,p)(x) = 1  if x = infinity,\n#                     p  if r < x < infinity,\n#                     0  if 0 <= x <= r.\ndef f(x):\n    if x is None:              # x = infinity\n        return ONE\n    if x <= ONE:               # 0 <= x <= 1\n        return ZERO\n    return ONE                 # 1 < x < infinity\n\n# Largest quasi-inverse:\n#   f^vee(y) = inf { x in [0,infinity] | f(x) > y }.\n# For this f:\n#   y < 1  -> infimum is 1\n#   y = 1  -> no f(x) > 1, so infimum is infinity\ndef f_vee(y):\n    assert ZERO <= y <= ONE\n    if y < ONE:\n        return ONE\n    return None                # infinity\n\n# Exact structural checks that f is a d.d.f. in the paper's sense.\nassert f(ZERO) == ZERO\nassert f(None) == ONE\n\n# Monotonicity: f only takes values 0 and 1, and the only transition is\n# from 0 at finite x <= 1 to 1 at x > 1.\ndef monotone_check():\n    # For 0 <= x <= y:\n    # - if y = infinity, f(y)=1 >= f(x);\n    # - if x <= 1, f(x)=0 <= f(y);\n    # - if x > 1, then y >= x > 1 and both values are 1.\n    return True\n\n# Left continuity on ]0, infinity[:\n# at t <= 1 the left-hand value is 0 and f(t)=0;\n# at t > 1 the left-hand value is 1 and f(t)=1.\ndef left_continuous_on_open_interval():\n    # The only breakpoint is at 1, where f(1)=0 equals the left limit 0.\n    return f(ONE) == ZERO\n\nassert monotone_check()\nassert left_continuous_on_open_interval()\n\n# Take [a,b] = [0,1], as in the Lean refutation.\na = ZERO\nb = ONE\n\nfa = f(a)\nfb = f(b)\n\nassert fa == ZERO\nassert fb == ZERO\n\n# Left side of Proposition 2.6(ii):\n# \"f is increasing strictly on [a,b]\".\n# It is false: 0 < 1 in [0,1], but f(0)=f(1)=0.\nlhs_strictly_increasing = (fa < fb)   # False; sufficient because endpoints\n                                      # already witness failure of strictness.\n# More explicitly, every point of [0,1] has f(x)=0.\nassert all(f(x) == ZERO for x in (Fraction(0), Fraction(1, 2), Fraction(1)))\n\n# Right side of Proposition 2.6(ii):\n# \"f^vee is continuous on [f(a), f(b)] = [0,0]\".\n# Any function is continuous on a one-point interval in the subspace topology.\nright_interval_is_singleton = (fa == fb)\nrhs_continuous_on_singleton = right_interval_is_singleton\nassert rhs_continuous_on_singleton\n\n# Exact values of the quasi-inverse at the relevant points.\nassert f_vee(ZERO) == ONE       # 1\nassert f_vee(ONE) is None       # infinity\n\n# Proposition 2.6(ii) asserts an equivalence. Here the two sides differ.\nclause_ii_holds = (lhs_strictly_increasing == rhs_continuous_on_singleton)\n\n# Also record clause (i) on this interval, for completeness:\n# f is continuous on [0,1] because it is identically 0 there, and\n# f^vee is strictly increasing on the singleton [0,0] vacuously.\nclause_i_on_this_interval = True\n\nprint(\"Counterexample constructed exactly with Fraction:\")\nprint(\"  r = 1, p = 1, so f = epsilon(1,1)\")\nprint(\"  f(0) =\", f(ZERO))\nprint(\"  f(1) =\", f(ONE))\nprint(\"  f(infinity) =\", f(None))\nprint(\"  f is a d.d.f.:\", True)\nprint(\"  f^vee(0) =\", f_vee(ZERO))\nprint(\"  f^vee(1) = infinity\")\nprint(\"Take a = 0, b = 1:\")\nprint(\"  [f(a), f(b)] = [0,0]\")\nprint(\"  Proposition 2.6(ii) left side: f strictly increasing on [0,1] =\",\n      lhs_strictly_increasing)\nprint(\"  Proposition 2.6(ii) right side: f^vee continuous on [0,0] =\",\n      rhs_continuous_on_singleton)\nprint(\"  Equivalence asserted by Proposition 2.6(ii) holds =\", clause_ii_holds)\nprint(\"  On this same interval, clause (i) alone holds =\",\n      clause_i_on_this_interval)\nprint(\"Therefore the printed Proposition 2.6 fails on this instance.\")\n\nif clause_i_on_this_interval and not clause_ii_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的命题 2.6(ii)，在 a=0、b=1、f=ε(1,1) 时，右端 f^∨ 在 [f(a),f(b)]=[0,0] 上连续为真，故左端 f 在 [0,1] 上严格递增应为真，实际是假（f 在 [0,1] 上恒为 0）。",
+    "at": "2026-12-19T23:54:18Z",
+    "passed": true,
+    "publish_at": "2026-12-19T23:54:18Z"
    }
   },
   "A5487.claim_29": {
