@@ -46017,6 +46017,60 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8155.claim_1": {
+   "original": "For an arbitrary pair $u, v \\in \\mathbb{R}^d$, we have $\\|\\Pi_{\\mathcal{X}}^{\\psi}(u, \\alpha) - \\Pi_{\\mathcal{X}}^{\\psi}(v, \\alpha)\\| \\le \\alpha \\|u - v\\|_*$.",
+   "plain": "（附录 A.3 引理 `lemma:projection`）设 $\\mathcal{X} \\subseteq \\mathbb{R}^d$ 为凸集，$\\psi$ 在 $\\mathcal{X}$ 上可微（有梯度 $\\nabla\\psi$）且关于一般范数 $\\|\\cdot\\|$ 为 $1$-强凸，步长 $\\alpha > 0$。则对任意 $u, v \\in \\mathbb{R}^d$，若 $w = \\Pi_{\\mathcal{X}}^\\psi(u, \\alpha)$ 与 $x = \\Pi_{\\mathcal{X}}^\\psi(v, \\alpha)$ 分别为对应近端投影极小值点，则 $\\|w - x\\| \\le \\alpha \\|u - v\\|_*$，其中 $\\|\\cdot\\|_*$ 为对偶范数。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-19T16:38:33Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8155.claim_11": {
+   "original": "For expanders with bounded ratio of minimum to maximum node degree, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\log(Tn)\\right)$.",
+   "plain": "（第 3.2 节推论 `corollary:graph-catalog` (d)）对任意度数比上界 $C_d \\ge 1$ 与拉普拉斯谱隙下界 $\\gamma_0 > 0$，存在常数 $C > 0$，使得对任意满足 $\\delta_{\\max} \\le C_d \\delta_{\\min}$ 与 $\\lambda_{n-1}(\\mathcal{L}) \\ge \\gamma_0$ 的连通图，在使用惰性随机游走矩阵 $\\frac{1}{2}(I + P_n(G))$ 与 Theorem 2 步长时，满足 $f(\\widehat{x}_i(T)) - f(x^*) \\le C \\frac{RL}{\\sqrt{T}} \\log(Tn)$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-19T16:38:33Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8155.claim_15": {
+   "original": "Let $\\alpha(t)$ be a decreasing sequence and $g(t) \\in \\mathbb{R}^d$ be an arbitrary sequence of vectors. If $x(t+1) = \\Pi_{\\mathcal{X}}^t(\\sum_{\\tau=1}^t g(\\tau))$, then for any $x^* \\in \\mathcal{X}$, $\\sum_{t=1}^T \\langle g(t), x(t) - x^* \\rangle + \\varphi(x(t)) - \\varphi(x^*) \\le \\frac{1}{\\alpha(T)}\\psi(x^*) + \\frac{1}{2}\\sum_{t=1}^T \\alpha(t-1)\\|g(t)\\|_*^2$.",
+   "plain": "（附录 D 命题 `proposition:linear-rda`，**已证伪**）印刷版仅假设正则项 $\\varphi$ 闭、凸且非负（L2994-2995），**遗漏了 $\\varphi(0) = 0$**（对比 Xiao 2010 原定理保留了 $\\varphi(x(1)) - \\varphi(x(T+1))$ 项）。反例：$d=1$，$\\mathcal{X} = [0, 1]$，$\\psi(x) = \\frac{1}{2}x^2$，$\\varphi(x) = (1-x)^2$（连续、凸、非负但 $\\varphi(0)=1$），$\\alpha(t) \\equiv 10$，$g(t) \\equiv 0$，$T=1$，$x^*=1$。此时 $x(1) = \\Pi_{\\mathcal{X}}^0(0) = 0$，左端 $= \\varphi(0) - \\varphi(1) = 1$，右端 $= \\frac{1}{10}\\cdot\\frac{1}{2} = 0.05$，$1 > 0.05$ 矛盾。注：补上假设 $\\varphi(0)=0$ 后（并将印刷版求和中的笔误 $g(t)$ 理解为 $g(\\tau)$），该命题成立。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-19T16:38:33Z",
+    "module": "Audit.A8155",
+    "name": "refute_claim_15",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
