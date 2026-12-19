@@ -7365,37 +7365,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean claim_1 asserts the identity for every rho, sigma, tsigma : \\u2115 \\u2192 \\u2124, i.e. for arbitrary sequences unrelated to one another. The paper asserts it only for the specific objects defined there: \\u03c16 is the 483-dimensional irrep in Table 1, and \\u03c3i / \\u223c\\u03c3i are the specific Conway-group irreps listed in Table 6, with the restriction identity \\u03c16 = 8\\u03c314 + 14\\u03c313 + 11\\u223c\\u03c310 + 7\\u03c312 + 4\\u03c311 + 6\\u223c\\u03c38 + 7\\u03c310 + 8\\u03c39 + 89\\u223c\\u03c34 + 14\\u223c\\u03c33 + 32\\u03c33 + 121\\u223c\\u03c31 - 10\\u03c318 - 4\\u223c\\u03c312 - 15\\u223c\\u03c",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first statement reuses `mas9` in `(8, mas9)` and `(-15, mas9)` (and likewise `mas6` twice), whereas the second distinguishes `8 • sigma9v` from `-15 • tsigma9v` (and `sigma6v` from `tsigma6v`).",
-     "LSP 检查超时"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "In Audit.A2892.claim_99 (first), mas8, mas10, and mas12 have 1A values 88550/2 = 44275, 189750/2 = 94875, and 690690/2 = 345345 matching Table 6, whereas in Audit.A2892s99.claim_1 (second), sigma8v, sigma10v, and sigma12v have 1A dimensions 54670 (≠ 44275), 89562 (≠ 94875), and 352385 (≠ 345345), differing from Table 6 by +ρ₂₀, −ρ₁₇, and +2ρ₁₆ respectively.",
-      "why": "Table 6 lists the dimensions of σ₈, σ₁₀, and σ₁₂ as 44275, 94875, and 345345, which match mas8[0]/2, mas10[0]/2, and mas12[0]/2 in Audit.A2892.claim_99, and claim_99 reproduces the exact printed coefficients of the ρ₆ identity (lines 1506–1509, including 4σ₁₁ + 6σ̃₈ and −51). By contrast, sigma8v, sigma10v, and sigma12v in Audit.A2892s99.claim_1 have dimensions 54670, 89562, and 352385, contradicting Table 6.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A2892.claim_99 encodes exact doubled M_24 class-function vectors (length 52) whose Table 6 dimensions match all 23 Conway irreps (e.g. `mas8` starts with `88550` = 2*44275, `mas10` with `189750` = 2*94875, `mas12` with `690690` = 2*345345), so its RHS `mLin [...]` equals 2*(\\rho_3 + \\overline{\\rho_3}) (dim 462). By contrast, Audit.A2892s99.claim_1 encodes M_24-irrep multiplicity vectors `Fin 26 -> Z` with three wrong definitions: `sigma8v` ends with `+ B 25 2` (dim 54670 != 44275), `sigma10v` has `+ B 22 1` (dim 89562 != 94875), and `sigma12v` has `+ B 21 6` (dim 352385 != 345345), making its RHS equal `B 4 1 + B 5 1 + B 21 14 - B 22 7 - B 25 12` (dim -112189).",
-      "why": "Table 6 (\"The 32 smallest Conway irreps\") lists `\\sigma_8` = `44275`, `\\sigma_{10}` = `94875`, and `\\sigma_{12}` = `345345`, and the printed `\\rho_6` identity reads `\\rho_6 = 8\\sigma_{14} + ... + 4\\sigma_{11} + 6\\tilde{\\sigma}_8 + ... - 7\\sigma_{12} ... - 12\\sigma_8 ... - 51` (with Table 1 giving `\\rho_6` = `483`). Only `Audit.A2892.claim_99` faithfully formalises the printed equation using the true M_24-restrictions of all Conway irreps matching Table 6, whereas `Audit.A2892s99.claim_1` corrupts `sigma8v`, `sigma10v`, and `sigma12v` (whose dimensions at the identity are 54670, 89562, and 352385).",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T10:10:58Z",
-    "rule": 2
    }
   },
   "A2892.claim_101": {
@@ -7438,35 +7407,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "LSP 检查超时"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "In the Co0‑restriction terms. First: `(2, mas5)`, `(-49, mas6)`, `(-61, mas7)`, `(-47, mat6)`, `(1, mas17)` with `mas5 = [34500,…]` (=2·17250), `mas6 = [54600,…]` (=2·27300), `mas7 = [75348,…]` (=2·37674), `mat6 = [191360,…]` (=2·95680), `mas17 = [1347500,…,-1,-1,-1,1]` (=2·673750′, i.e. ρ7+2ρ̄7, since 2·χ(23A) = −1−i√23). Second: `2 • s5`, `- 49 • s6`, `- 61 • s7`, `- 47 • ts6`, `s17` with `def s5 := r7 + br7 + r12 + r18` (=770+770+1771+5544 = 8855 = σ4), `def s6 := 5•r4+2•r5+3•r6+r9+2•r11+r15+2•r16+5•r1+3•r0` (=17250 = σ5), `def s7 := r1+3•r4+r5+r6+r9+r11+r13+r15+2•r16+r17+r19` (=27300 = σ6), `def ts6 := 2•r0+3•r1+2•r4+r5+2•r6+r7+br7+r8+br8+2•r9+2•r10+2•br10+4•r11+3•r12+3•r13+4•r14+5•r15+7•r16+7•r17+7•r18+7•r19+12•r20` (dimension 319588, not 95680), and `s17` containing `2 • r7 + br7` (=673750 = σ16, the first of the two 673750's).",
-      "why": "Table 6 prints σ4=8855, σ5=17250, σ6=27300, σ7=37674, σ̃6=95680, and the appendix gives the second 673750 (=σ17) as '…+ρ7+2ρ7′+…'; the first file's rows are exactly twice those printed characters (34500=2·17250, 54600=2·27300, 75348=2·37674, 191360=2·95680, and mas17's 23A entry −1−i√23 is ρ7+2ρ̄7), while the second file's s5,s6,s7,ts6,s17 are the neighbouring/other irreps, so only claim_101 reads '2σ5 … −61σ7 −49σ6 −47σ̃6 … σ17' as printed.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: \"(2, mas5)\" with \"def mas5 : mRow := [34500, ...]\", \"(-61, mas7)\" with \"def mas7 : mRow := [75348, ...]\", \"(-49, mas6)\" with \"def mas6 : mRow := [54600, ...]\" (doubled dimensions 17250, 37674, 27300). Second: \"2 • s5\" with \"def s5 : Fin 26 → ℤ := r7 + br7 + r12 + r18\", \"-61 • s7\" with \"def s7 : Fin 26 → ℤ := r1 + 3 • r4 + r5 + r6 + r9 + r11 + r13 + r15 + 2 • r16 + r17 + r19\", \"-49 • s6\" with \"def s6 : Fin 26 → ℤ := 5 • r4 + 2 • r5 + 3 • r6 + r9 + 2 • r11 + r15 + 2 • r16 + 5 • r1 + 3 • r0\" (dimensions 8855, 27300, 17250).",
-      "why": "The printed line has \"2 \\si_5 + ... - 61\\si_7 - 49 \\si_6\", and Table 6 gives \\si_5=17250, \\si_6=27300, \\si_7=37674, matching the first author's mas5, mas6, mas7. The second author substitutes the 8855, 27300 and 17250 vectors (\\si_4, \\si_6, \\si_5) in those places, so only the first follows the printed text.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T04:34:43Z",
-    "rule": 2
    }
   },
   "A2892.claim_125": {
@@ -49718,6 +49658,12 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A2892s104.claim_1": {
+   "original": "&&\\rho_{10}+\\overline{\\rho_{10}}=22\\si_{18}+ 10 \\tsi_{12}+ 31\\tsi_9+ 36\\tsi_6 + 53\\si_8+ 24\\tsi_5 + 55\\si_7+ 44\\si_6\n          +\\si_5\n+ 270\\si_2+ 150\\si_1+ 87\\nonumber\\\\ &&\\qquad- 32\\si_{13}- 22\\tsi_{10} - 33\\si_{12}- 10\\si_{11}  - 17\\tsi_8- 34\\si_{10}- 20\\si_9- 278\n\\tsi_4 - 50\\tsi_3-161\\si_3- 321\\tsi_1 \\,,\\nonumber\\\\"
+  },
+  "A2892s109.claim_1": {
+   "original": "&&2\\rho_{15}=  30\\si_{14}+ 39\\si_{13}+ 28\\tsi_{10}+ 11\\si_{12}+ 12\\si_{11}+ 22\\tsi_8+ 11\\si_{10}+ 25 \\si_9 + 244\\tsi_4+ 40\\tsi_3 + 67\\si_3\\nonumber\\\\ &&\\qquad + 326\\tsi_1\n - 28\\si_{18} - 12\\tsi_{12}- 40\\tsi_9 - 44\\tsi_6- 26\\si_8- 90\\tsi_5-33\\si_7- 76\\si_6   - 211\\si_2- 229\\si_1- 158\n\\,,\\nonumber \\\\"
   }
  }
 }
