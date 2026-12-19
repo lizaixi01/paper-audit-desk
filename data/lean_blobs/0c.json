@@ -49440,6 +49440,42 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A8335.claim_3": {
+   "original": "Suppose the baseline policy $\\pi_{B}$ satisfies Assumption \\ref{assumption:pi_b}. Then, the fixed-point solution at $x=x_0$, i.e., $V^*(x_0)$, is equal to the solution of problem $\\mathcal{OPT}$. Furthermore, an optimal policy can be constructed by $\\pi^*(\\cdot|x)\\!\\in\\!\\arg\\min_{\\pi\\in\\mathcal F_{L_{\\epsilon^*}}(x)}T_{\\pi,c}[V^*](x)$, $\\forall x\\!\\in\\!\\mathcal X'$.",
+   "plain": "设可行基线策略 $\\pi_B$ 与最优策略 $\\pi^*$ 满足 Assumption 1。则安全 Bellman 算子 $T[V](x) = \\min_{p \\in \\mathcal F_{L_{\\epsilon^*}}(x)} T_{p, c}[V](x)$（终态取 $0$）存在唯一不动点 $V^*$，满足 $V^*(x_0) = \\mathcal C_{\\pi^*}(x_0)$（即问题 $\\mathcal{OPT}$ 的最优值）；并且存在对 $V^*$ 贪心的稳态策略 $\\bar\\pi^*(\\cdot|x) \\in \\arg\\min_{p \\in \\mathcal F_{L_{\\epsilon^*}}(x)} T_{p, c}[V^*](x)$，且任意满足该条件的策略均可行且最优。已证出（`prove_claim_3`）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8335,
+    "at": "2026-12-19T19:01:55Z",
+    "module": "Audit.A8335",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8335.claim_5": {
+   "original": "Algorithm \\ref{alg:safe_VI} has following properties: {(i) Consistent Feasibility}; {(ii) Convergence}.",
+   "plain": "命题 2 断言安全值迭代（SVI，Algorithm 2，从可行基线策略 $\\pi_{\\text{init}}$ 诱导的 $L_{\\epsilon_0} = \\mathcal D_{\\pi_{\\text{init}}}$ 与任意初始 $Q_0$ 出发，每步解 $\\pi_k \\in \\arg\\min_{p \\in \\mathcal F_{L_{\\epsilon_k}}} p^\\top Q_k$、$V_k = \\pi_k^\\top Q_k$、$Q_{k+1} = c + P V_k$ 并以 $\\pi_k$ 重解 LP (4) 得 $L_{\\epsilon_{k+1}}$）满足：(i) 持续可行性（对所有 $k$ 有 $\\mathcal D_{\\pi_k}(x_0) \\le d_0$）；(ii) 收敛性。注：按附录 C.6 证明目标，(ii) 形式化为值函数序列 $\\{V_k\\}$ 与 $\\{Q_k\\}$ 逐点收敛（若要求存在平局时的策略序列 $\\{\\pi_k\\}$ 本身收敛，则在 $c \\equiv 0, d \\equiv 0, d_0 = 0$ 时任意切换最优动作即可破坏收敛）。通过统一加权范数 $\\rho$ 给出正增量几何衰减界 $M_{k+1} \\le \\gamma M_k$ 并构造单调下降有下界辅助序列 $U_k(x) = V_k(x) + \\rho(x) M_0 \\gamma^k / (1 - \\gamma)$，无条件证出 $V_k$ 与 $Q_k$ 均收敛（不依赖 LP 或策略平局打破规则）。已证出（`prove_claim_5`）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8335,
+    "at": "2026-12-19T19:01:55Z",
+    "module": "Audit.A8335",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }

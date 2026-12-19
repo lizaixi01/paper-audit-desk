@@ -48218,6 +48218,42 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A8335.claim_6": {
+   "original": "The safe Bellman operator has the following properties. \\textbf{Contraction}: There exists a vector with positive components, i.e., $\\rho:\\mathcal X\\rightarrow\\mathbb R_{\\geq 0}$, and a discounting factor $0<\\gamma<1$ such that $\\|T[V]-T[W]\\|_\\rho\\leq \\gamma\\|V-W\\|_\\rho$, where the weighted norm is defined as $\\|V\\|_\\rho=\\max_{x\\in\\mathcal X} \\frac{V(x)}{\\rho(x)}$. \\textbf{Monotonicity}: For any value functions $V,\\,W:\\mathcal X\\rightarrow\\mathbb R$ such that $V(x)\\leq W(x)$, one has the following inequality: $T[V](x)\\leq T[W](x)$, for any state $x\\in\\mathcal X$.",
+   "plain": "附录 C.3 未编号命题（按出现顺序记为 Proposition 3）：对任意可行基线策略 $\\pi_B$ 与任意策略 $\\pi^*$ 诱导的安全 Bellman 算子 $T$（基于 $L_{\\epsilon^*}$），(1) 存在严格正权重向量 $\\rho : \\mathcal X \\to \\mathbb R_{>0}$ 与 $0 < \\gamma < 1$，使对任意 $V, W : \\mathcal X \\to \\mathbb R$ 有 $\\|T[V] - T[W]\\|_\\rho \\le \\gamma \\|V - W\\|_\\rho$（其中 $\\|U\\|_\\rho = \\max_{x \\in \\mathcal X} |U(x)| / \\rho(x)$）；(2) 若 $V \\le W$ 逐点成立，则 $T[V] \\le T[W]$ 逐点成立。注：印刷版第 834 行正文中写有 positive components 却将值域误印为 $\\mathbb R_{\\ge 0}$，第 838 行加权范数公式漏印绝对值符号（若不加绝对值则在 $V \\equiv -1, W \\equiv 0$ 时失败，但在终态值为 $0$ 时仍成立）；此处按其数学语义（严格正权重与真正的加权上确界范数）形式化，并通过紧凑策略集上的最大期望停时证明了存在性。已证出（`prove_claim_6`）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8335,
+    "at": "2026-12-19T19:01:55Z",
+    "module": "Audit.A8335",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8335.claim_7": {
+   "original": "For any policies $\\pi'$ and $\\pi$, define the following error function: $\\Lambda (\\pi,\\pi')=\\mathbb E\\left[\\sum_{t=0}^{\\mathrm{T}^*-1}\\left(\\frac{\\pi'(a_t|x_t)}{\\pi(a_t|x_t)}-1\\right)\\underbrace{\\left(C(x_t,a_t)+V^\\pi(x_{t+1})-V^\\pi(x_t)\\right)}_{\\delta^\\pi(x_t,a_t,x_{t+1})}\\mid x_0,\\pi\\right]=\\mathbb E\\left[\\sum_{t=0}^{\\mathrm{T}^*-1}\\mathbb E_{a\\sim\\pi'(\\cdot|x)}[Q^\\pi(x_t,a)]-V^\\pi(x_t)\\mid x_0,\\pi\\right]$ and $\\Delta^{\\pi'}=\\max_{x\\in\\mathcal X'}|\\mathbb E_{a\\sim\\pi'(\\cdot|x)}[Q^\\pi(x,a)]-V^\\pi(x)|$. Then, the following error bound on the performance difference between $\\pi$ and $\\pi'$ holds: $\\Lambda (\\pi,\\pi')-\\mathcal E^{\\pi,\\pi'}_{TV}\\leq\\mathcal C_{\\pi'}(x_0)-\\mathcal C_{\\pi}(x_0)\\leq \\Lambda (\\pi,\\pi')+\\mathcal E^{\\pi,\\pi'}_{TV}$, where $\\mathcal E^{\\pi,\\pi'}_{TV}=2\\Delta^{\\pi'}\\cdot\\left(\\max_{x_0\\in\\mathcal X'}\\mathbb E[\\mathrm{T}^*|x_0,\\pi']\\right)\\cdot\\mathbb E\\left[\\sum_{t=0}^{\\mathrm{T}^*-1}D_{TV}(\\pi'||\\pi)(x_t)\\mid x_0,\\pi\\right]$.",
+   "plain": "对任意两个稳态马尔可夫策略 $\\pi, \\pi'$，令优势函数 $A^{\\pi,\\pi'}(x) = \\sum_a \\pi'(a|x) Q^\\pi(x, a) - \\mathcal C_\\pi(x)$，$\\Lambda(\\pi, \\pi') = \\mathbb E[\\sum_{t=0}^{\\mathrm{T}^*-1} A^{\\pi,\\pi'}(x_t) \\mid x_0, \\pi]$，$\\Delta^{\\pi'} = \\max_{x \\in \\mathcal X'} |A^{\\pi,\\pi'}(x)|$，以及 $\\mathcal E^{\\pi,\\pi'}_{TV} = 2\\Delta^{\\pi'} \\cdot (\\max_{z \\in \\mathcal X'} \\mathbb E[\\mathrm{T}^* \\mid z, \\pi']) \\cdot \\mathbb E[\\sum_{t=0}^{\\mathrm{T}^*-1} D_{TV}(\\pi' \\| \\pi)(x_t) \\mid x_0, \\pi]$。则 $\\Lambda(\\pi, \\pi') - \\mathcal E^{\\pi,\\pi'}_{TV} \\le \\mathcal C_{\\pi'}(x_0) - \\mathcal C_\\pi(x_0) \\le \\Lambda(\\pi, \\pi') + \\mathcal E^{\\pi,\\pi'}_{TV}$。注：为避免 $\\pi(a|x) = 0$ 时的重要性采样比值 $\\pi'/\\pi$ 出现除零默认值陷阱，采用原文第 953 行（及证明第 974 行）的等价无奇点期望形式定义 $\\Lambda$；另原文证明第 981 行误将 $\\max_z \\sum_y$ 写反为 $\\sum_y \\max_z$，但结论本身正确，本证明直接交换求和次序给出严格界。已证出（`prove_claim_7`）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8335,
+    "at": "2026-12-19T19:01:55Z",
+    "module": "Audit.A8335",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }

@@ -48760,6 +48760,24 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A8335.claim_1": {
+   "original": "There exists an auxiliary constraint cost $\\epsilon:\\mathcal X'\\rightarrow\\mathbb R$ such that the Lyapunov function is given by $L_{\\epsilon}(x)=\\mathbb E\\left[\\sum_{t=0}^{\\mathrm{T}^*-1}d(x_t)+\\epsilon(x_t)\\mid \\pi_{B},x\\right],\\forall x\\in\\mathcal X'$, and $L_{\\epsilon}(x)=0$ for $x\\in\\mathcal X\\setminus\\mathcal X'$. Moreover, $L_{\\epsilon}$ is equal to the constraint value function w.r.t. $\\pi^*$, i.e., $L_{\\epsilon}(x)=\\mathcal D_{\\pi^*}(x)$.",
+   "plain": "对任意有限瞬态 CMDP（状态空间 $\\mathcal X = \\mathcal X' \\cup \\{x_{\\text{Term}}\\}$ 建模为 `Option (Fin m)`，`none` 为终止态，每个稳态马尔可夫策略诱导的转移矩阵满足期望总访问时间一致有界于 $\\overline{\\mathrm{T}} \\ge 1$）、可行基线策略 $\\pi_B$ 及最优策略 $\\pi^*$，存在辅助约束代价 $\\epsilon : \\mathcal X' \\to \\mathbb R$，使得代价塑形函数 $L_\\epsilon(x) = ((I - P_{\\pi_B})^{-1}(d + \\epsilon))(x)$（终态取 $0$）对所有状态均等于 $\\mathcal D_{\\pi^*}(x)$。注：引理正文前的引导句（第 221 行）声称 $L_\\epsilon \\in \\mathcal L_{\\pi_B}(x_0, d_0)$，但该引导句本身并不一般成立（当存在状态使 $\\epsilon(x) > 0$ 时 $T_{\\pi_B, d}[L_\\epsilon](x) = L_\\epsilon(x) + \\epsilon(x) > L_\\epsilon(x)$）；另外附录 C.1 证明中式 (eq:eps_exact) 存在符号笔误（应为 $\\pi^* - \\pi_B$ 而非 $\\pi_B - \\pi^*$，不影响 $|\\epsilon| \\le \\epsilon^*$）。本条目严格按 `\\begin{lemma}` 正文陈述形式化并证出成立，同时将原文第 228 行的界 $|\\epsilon(x)| \\le \\epsilon^*(x)$ 作为辅助引理 `lem1_eps_bound_epsStar` 一并证出。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8335,
+    "at": "2026-12-19T19:01:55Z",
+    "module": "Audit.A8335",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
