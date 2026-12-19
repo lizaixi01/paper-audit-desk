@@ -45330,7 +45330,17 @@
   },
   "A7304.claim_10": {
    "original": "For each special green arc $r_gk_g$ (with $r\\in P(k)$) in $G_k$, we have $D^*(r_g,k_g)\\ge \\nu t_k$ and $\\rho_{r_gk_g} \\le \\rho^S = 1+\\frac{1}{\\nu(\\mu+1)}$.",
-   "plain": "特殊绿弧是把一条既是绿弧又是蓝弧的弧 rk（r∈P(k)）按比例拆开后的绿色部分。拆分数据 s 满足 D*、D 的和与比例条件；并记下拆分的出处（有顶点 s0 对 r、k 都是红弧）以及 t_r≥ν·t_k。结论：特殊绿部的 D* ≥ ν·t_k，且其延迟比 ≤ 1+1/(ν(μ+1))。"
+   "plain": "特殊绿弧是把一条既是绿弧又是蓝弧的弧 rk（r∈P(k)）按比例拆开后的绿色部分。拆分数据 s 满足 D*、D 的和与比例条件；并记下拆分的出处（有顶点 s0 对 r、k 都是红弧）以及 t_r≥ν·t_k。结论：特殊绿部的 D* ≥ ν·t_k，且其延迟比 ≤ 1+1/(ν(μ+1))。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7304,
+     "verdict": "problem",
+     "note": "The paper says: “For each special green arc r_gk_g (with r∈P(k)) in G_k, we have … ρ≤ρ^S.” A special green arc is produced only by splitting an arc that was used both as a blue arc, so both endpoints are imbalanced; the paper explicitly begins that construction with “an arc ij that is used both as a blue and a green arc.” Lean's `obligSpecialGreen` omits this blue-use/imbalanced-endpoint condition, making the proposition range over spurious configurations and even allowing the asserted ratio bound to fail.",
+     "readback": "For every generic nonnegative instance and every admissible μ,ν, given a split of an arc between r and k such that r∈P(k), r and k have a common incoming red arc, ν·t_k≤t_r, and the green/blue split respects the stated lower bounds and proportionality, Lean concludes both ν·t_k≤D*_green and D_green/D*_green≤1+1/(ν(μ+1)).",
+     "at": "2026-12-19T17:34:51Z"
+    }
+   ]
   },
   "A7309.claim_2": {
    "original": "We have\n\\begin{align}\n i((1,1,a,b),t)+i((1,1,b-1,a+1),t)=(t+2)i(U_{b,a+b+1},t).\n\\end{align}",
@@ -45430,7 +45440,17 @@
   },
   "A7320.claim_11": {
    "original": "Let H be a symmetric numerical semigroup with e(H)<m(H). Then e(H)=m(H)-1 if and only if H* is an almost symmetric with t(H*) \\geq 2.",
-   "plain": "symmetric 按原文定义：∀z∈ℤ, z∈H 或 F(H)-z∈H。H*=M-M。"
+   "plain": "symmetric 按原文定义：∀z∈ℤ, z∈H 或 F(H)-z∈H。H*=M-M。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7320,
+     "verdict": "ok",
+     "note": "The paper says: 'Let H be a symmetric numerical semigroup with e(H) < m(H). Then e(H) = m(H) - 1 if and only if H* is an almost symmetric with t(H*) ≥ 2.' The Lean equivalence has the same direction and hypotheses.",
+     "readback": "For every proper symmetric numerical semigroup H whose embedding dimension is strictly less than its multiplicity, embedding dimension equals multiplicity minus one if and only if the dual H* is almost symmetric and has type at least 2.",
+     "at": "2026-12-19T17:34:51Z"
+    }
+   ]
   },
   "A1984s2.claim_1": {
    "original": "m₁₂=1, m₂₃=4, m₂₄=3, m₃₃=2, m₃₄=1, m₄₄=1, m₂₂=n−9."
