@@ -49271,7 +49271,17 @@
   },
   "A7295.claim_3": {
    "original": "Let r be a positive integer. Suppose that \\left(1 + z + z^2 + \\cdots + z^{r}\\right)^n = h_{n,0}(z^r) + z h_{n,1}(z^r) + \\cdots + z^{r-1}h_{n,r-1}(z^{r}). Then the polynomial sequence  \\left(h_{n,r-1}(z),\\ldots, h_{n,1}(z), h_{n,0}(z)\\right) is interlacing. In particular, h \\left(\\Delta \\left( \\esd_r \\left( 2^{[n]}\\right) \\right), z  \\right)= h_{n,0}(z) has only real roots.",
-   "plain": "h_{n,i} 由唯一分解 (1+\\cdots+z^r)^n = \\sum_{i<r} z^i h_{n,i}(z^r) 确定；Lean 里把「假设」写成蕴含：对任意 h : Fin r → Z[X]，若 (\\sum_{j\\le r} X^j)^n = \\sum_i X^i (h i)(X^r)，则结论成立（不预设唯一性）。序列 (h_{n,r-1},\\ldots,h_{n,0}) 用 Fin r 下标 i \\mapsto h_{r-1-i} 表示。交错与实根的定义同 Theorem 1.1（同一提交里的定义）。"
+   "plain": "h_{n,i} 由唯一分解 (1+\\cdots+z^r)^n = \\sum_{i<r} z^i h_{n,i}(z^r) 确定；Lean 里把「假设」写成蕴含：对任意 h : Fin r → Z[X]，若 (\\sum_{j\\le r} X^j)^n = \\sum_i X^i (h i)(X^r)，则结论成立（不预设唯一性）。序列 (h_{n,r-1},\\ldots,h_{n,0}) 用 Fin r 下标 i \\mapsto h_{r-1-i} 表示。交错与实根的定义同 Theorem 1.1（同一提交里的定义）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7295,
+     "verdict": "ok",
+     "note": "The paper states: “Let r be a positive integer. Suppose that (1+z+⋯+z^r)^n = h_{n,0}(z^r)+z h_{n,1}(z^r)+⋯+z^{r−1}h_{n,r−1}(z^r). Then the polynomial sequence (h_{n,r−1}(z),…,h_{n,0}(z)) is interlacing. In particular, … = h_{n,0}(z) has only real roots.” The Lean reverses the index order correctly, requires the same polynomial decomposition, and separately records real-rootedness.",
+     "readback": "For every positive r, every natural n, and every family of integer polynomials h_0,…,h_{r−1} satisfying (1+z+⋯+z^r)^n = ∑_{i=0}^{r−1} z^i h_i(z^r), the sequence h_{r−1},h_{r−2},…,h_0 is pairwise interlacing over the reals, the h-polynomial equals h_0, and h_0 splits over the reals.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7296.claim_18": {
    "original": "W_n^{(k)}(x;\\lambda)=\\frac{1}{4^{k}}\\sum_{m=0}^{n}(-1)^{n-m}\\binom{n}{m}E_m^{(k)}\\left(\\frac{x}{2};\\lambda\\right)E_{n-m}^{(k)}\\left(\\frac{x}{2};\\lambda^{-1}\\right).",

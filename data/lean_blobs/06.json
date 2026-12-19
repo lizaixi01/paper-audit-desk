@@ -49351,7 +49351,17 @@
   },
   "A7295.claim_2": {
    "original": "For a positive integer r and n,  we have h \\left(\\Delta \\left( \\esd_r \\left( 2^{[n]}\\right) \\right), z  \\right) = \\sum_{w \\in \\mathcal{W}(n+1,r)} (1+z)^{\\col(w)} z^{\\asc (w)}. Moreover, this polynomial has only real roots.",
-   "plain": "W(n+1,r) 照印刷版定义：词 w_0\\cdots w_{n+1}（长 n+2），w_0=w_{n+1}=0，其余字母 \\in[0,r-1]；asc/col 按相邻对 i\\in[0,n] 计。注意印刷版把 W(n,r) 写成 w_0\\cdots w_n，于是 W(n+1,r) 长 n+2；按这个定义 r=1 时右边是 (1+z)^{n+1}，而 Lemma 3.5 左边是 (1+z)^n，两者不等，疑似 W(n,r) 本应是长 n 的词；这里照印刷版写。h 的定义同 Lemma 3.5。"
+   "plain": "W(n+1,r) 照印刷版定义：词 w_0\\cdots w_{n+1}（长 n+2），w_0=w_{n+1}=0，其余字母 \\in[0,r-1]；asc/col 按相邻对 i\\in[0,n] 计。注意印刷版把 W(n,r) 写成 w_0\\cdots w_n，于是 W(n+1,r) 长 n+2；按这个定义 r=1 时右边是 (1+z)^{n+1}，而 Lemma 3.5 左边是 (1+z)^n，两者不等，疑似 W(n,r) 本应是长 n 的词；这里照印刷版写。h 的定义同 Lemma 3.5。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7295,
+     "verdict": "problem",
+     "note": "Theorem 3.6 is printed with W(n+1,r), and the Lean word type has n+2 entries, so that printed indexing is preserved. However, the printed definition says “an index i∈[0,n] ... is an ascent if w_i<w_{i+1}” for a word w_0⋯w_n, which would involve a nonexistent w_{n+1}; the Lean code instead compares indices 0 through n in the longer word. This silently repairs the printed off-by-one index, contrary to the as-printed rule.",
+     "readback": "For every positive n and r, the same h-polynomial equals the sum over all words w_0⋯w_{n+1} with endpoint values 0 and all values below r of (1+z) to the number of adjacent equal pairs times z to the number of adjacent strict increases, where adjacent pairs are counted from index 0 through n; moreover, both integer polynomials split over the reals.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7296.claim_1": {
    "original": "Let n be a positive integer. Then y_1(n,k;\\lambda)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j} j^{n}\\lambda^{j}.",
@@ -49433,7 +49443,17 @@
   },
   "A7338.claim_1": {
    "original": "For $N\\in\\mathbb N$ we have $[\\mathrm{SL}_2(\\mathbb Z):\\Gamma_0(N)]=N\\prod_{p\\mid N}(1+\\frac1p)$. For $N\\in\\mathbb N$ we have $[\\mathrm{SL}_2(\\mathbb Z):\\Gamma(N)]=N^3\\prod_{p\\mid N}(1-\\frac1{p^2})$. If $L\\mid N$, then $[\\mathrm{SL}_2(\\mathbb Z):\\Gamma_0(N)\\cap\\Gamma_1(L)]=N\\varphi(L)\\prod_{p\\mid N}(1+\\frac1p)$, where $\\varphi$ is the Euler totient function.",
-   "plain": "记 Mathlib 的 CongruenceSubgroup.Gamma0 N、CongruenceSubgroup.Gamma N、CongruenceSubgroup.Gamma1 L 为对应的同余子群，Subgroup.index 为它们在 SL(2,ℤ) 中的指数，并把指数 cast 到 ℚ 与公式比较；乘积取遍 N 的素因子（Nat.primeFactors），φ 为 Nat.totient。三段照原文：(1) [SL2:Γ0(N)]=N∏(1+1/p)；(2) [SL2:Γ(N)]=N^3∏(1-1/p^2)；(3) 若 L|N，则 [SL2:Γ0(N)∩Γ1(L)]=Nφ(L)∏(1+1/p)。N 按原文 N∈ℕ 取正，故前提 1≤N。第 (2) 条说明：原文 §2.1 印刷版把 Γ(N) 写成 a≡d≡1、c≡d≡0 (mod N)，与 d≡1 自相矛盾（N>1 时为空集），此处按唯一自洽读法 b≡c≡0，即 Mathlib 的 Gamma N（模 N 约化映射的核），公式 N^3∏(1-p^{-2}) 也正与该标准群相符。"
+   "plain": "记 Mathlib 的 CongruenceSubgroup.Gamma0 N、CongruenceSubgroup.Gamma N、CongruenceSubgroup.Gamma1 L 为对应的同余子群，Subgroup.index 为它们在 SL(2,ℤ) 中的指数，并把指数 cast 到 ℚ 与公式比较；乘积取遍 N 的素因子（Nat.primeFactors），φ 为 Nat.totient。三段照原文：(1) [SL2:Γ0(N)]=N∏(1+1/p)；(2) [SL2:Γ(N)]=N^3∏(1-1/p^2)；(3) 若 L|N，则 [SL2:Γ0(N)∩Γ1(L)]=Nφ(L)∏(1+1/p)。N 按原文 N∈ℕ 取正，故前提 1≤N。第 (2) 条说明：原文 §2.1 印刷版把 Γ(N) 写成 a≡d≡1、c≡d≡0 (mod N)，与 d≡1 自相矛盾（N>1 时为空集），此处按唯一自洽读法 b≡c≡0，即 Mathlib 的 Gamma N（模 N 约化映射的核），公式 N^3∏(1-p^{-2}) 也正与该标准群相符。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7338,
+     "verdict": "problem",
+     "note": "The printed definition says 'Γ(N) := { ... : a≡d≡1 (mod N), c≡d≡0 (mod N)}', repeating d and making the two congruences incompatible when N>1. Mathlib's CongruenceSubgroup.Gamma N instead uses the usual condition that the off-diagonal entries vanish, so Lean silently repairs this evident misprint. Although the three standard index formulas match the lemma, the form containing Γ(N) is therefore not faithful to the printed version.",
+     "readback": "For every positive natural number N, Lean simultaneously states that the index of Γ0(N) in SL2(Z) equals N times the product over prime divisors p of N of (1+1/p), that the index of Mathlib's principal congruence subgroup Γ(N) equals N³ times the product of (1−1/p²), and that for every L dividing N the index of Γ0(N) ∩ Γ1(L) equals N·φ(L) times the same product over p dividing N.",
+     "at": "2026-12-19T16:29:23Z"
+    }
+   ]
   },
   "A7344.claim_6": {
    "original": "Let \\mathcal D be such that m is large enough and n_1 \\le n(1-\\log{m}). Fix u,v\\in[n] with d(u),d(v)\\geq(\\log{m})^4 and such that d(u)d(v)\\geq m(\\log{m})^4. Then the probability that u and v are not in the same component is at most m^{-9\\log\\log{m}}.",
