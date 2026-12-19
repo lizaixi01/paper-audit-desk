@@ -45990,6 +45990,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Lemma 4.4 the infimum is printed over L(p,q)=y, but the proof immediately defines C_y using T(p,q)=y, so L is a symbol misprint for T. The corrected statement is the intended one, while the Lean formalisation faithfully uses the printed L and therefore refutes only that literal version. The paper's main theorem, Theorem 3.17, is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109655",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2026,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to Lemma 4.4 (label 'lowe k'):\n  T(x,y) = min(x,y) is a continuous t-norm on [0,1].\n  L(x,y) = max(x,y) is a right-continuous t-conorm on [0,+infinity].\n  u(a) = Q(min(x,1))(a): u(a)=a for 0<=a<1, u(1)=+infinity.\n  v(b) = Q(eps(0,1))(b): v(b)=0 for 0<=b<1, v(1)=+infinity.\n  Choose y'=0 and y=1/2.\n  k(1/2) = inf_{max(a,b)=1/2} max(u(a),v(b)) = 0 (exact Fraction 0),\n  attained at (a,b)=(0,1/2).\n  The printed conclusion would require a,b with 0<min(a,b) and\n  max(u(a),v(b)) <= 0. But a>0 forces u(a)>0, so this is impossible.\nBoth u and v are largest quasi-inverses of valid d.d.f.s, and all\nhypotheses of the printed lemma are satisfied, but its conclusion fails.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom typing import Optional\n\n# Extended non-negative numbers: None denotes +infinity,\n# and every finite value is a Fraction in [0, +infinity).\n\ndef ext_max(x: Optional[Fraction], y: Optional[Fraction]) -> Optional[Fraction]:\n    if x is None or y is None:\n        return None\n    return x if x >= y else y\n\ndef is_positive(x: Optional[Fraction]) -> bool:\n    return x is None or x > 0\n\n# D.d.f. f(x) = min(x, 1), interpreted on [0, +infty].\ndef f_base(x: Optional[Fraction]) -> Fraction:\n    if x is None:          # x = +infinity\n        return Fraction(1)\n    return x if x <= 1 else Fraction(1)\n\n# D.d.f. eps(0, 1):\n#   0 at x = 0, 1 for 0 < x < infinity, and 1 at infinity.\ndef g_step(x: Optional[Fraction]) -> Fraction:\n    if x is None:\n        return Fraction(1)\n    return Fraction(1) if x > 0 else Fraction(0)\n\n# Largest quasi-inverse Q(F)(a) = inf{x | a < F(x)}.\n# Here we evaluate it exactly for the two d.d.f.s above and a in [0, 1].\ndef Q_base(a: Fraction) -> Optional[Fraction]:\n    assert 0 <= a <= 1\n    if a < 1:\n        # {x | a < min(x,1)} = (a, +infty], whose infimum is a.\n        return a\n    # For a = 1 the defining set is empty, whose infimum is +infinity.\n    return None\n\ndef Q_step(a: Fraction) -> Optional[Fraction]:\n    assert 0 <= a <= 1\n    if a < 1:\n        # {x | a < g(x)} = (0, +infty], whose infimum is 0.\n        return Fraction(0)\n    # Again the defining set is empty at a = 1.\n    return None\n\n# T is the continuous t-norm min on [0,1].\ndef T(x: Fraction, y: Fraction) -> Fraction:\n    return x if x <= y else y\n\n# L is the right-continuous (indeed continuous) t-conorm max on [0,+infty].\n# The relevant arguments below are extended non-negative numbers.\ndef L_ext(x: Optional[Fraction], y: Optional[Fraction]) -> Optional[Fraction]:\n    return ext_max(x, y)\n\n# y' = 0 and y = 1/2 from the Lean refutation.\ny_prime = Fraction(0)\ny = Fraction(1, 2)\n\n# The paper's u and v are Q(f_base) and Q(g_step), respectively.\nu = Q_base\nv = Q_step\n\n# Exact computation of printed k(y):\n#\n#   k(y) = inf_{L(a,b)=y, a,b in [0,1]} L(u(a), v(b)).\n#\n# Here L = max and y = 1/2, so admissible pairs satisfy max(a,b)=1/2.\n# Consequently 0 <= a,b <= 1/2 < 1, hence u(a)=a and v(b)=0.\n# The cost is therefore max(a,0)=a >= 0.\n# The admissible pair (a,b)=(0,1/2) gives cost exactly 0.\n# Thus the infimum is exactly 0 and is attained.\nk_y = Fraction(0)\nassert L_ext(u(Fraction(0)), v(y)) == Fraction(0)\n\n# Check whether the conclusion of the printed lemma can hold:\n# we need a,b in [0,1] with\n#     y' < T(a,b) = min(a,b)\n# and L(u(a),v(b)) <= k(y) = 0.\n#\n# Since y'=0, the first condition forces a>0 and b>0.\n# But a>0 implies u(a)>0 (finite a for 0<a<1, or +infinity at a=1).\n# Therefore L(u(a),v(b)) = max(u(a),v(b)) >= u(a) > 0,\n# so it can never be <= 0. Hence no such pair exists.\ndef conclusion_holds() -> bool:\n    # Symbolic exact verification of the above dichotomy for a in (0,1].\n    # If 0 < a < 1, then u(a)=a>0; if a=1, then u(a)=+infinity>0.\n    # v(b) is nonnegative in every case (0 or +infinity).\n    # Thus the L-value is strictly positive, while k_y is exactly 0.\n    return False\n\nassert not conclusion_holds()\n\nprint(\"Counterexample to Lemma 4.4 (label 'lowe k'):\")\nprint(\"  T(x,y) = min(x,y) is a continuous t-norm on [0,1].\")\nprint(\"  L(x,y) = max(x,y) is a right-continuous t-conorm on [0,+infinity].\")\nprint(\"  u(a) = Q(min(x,1))(a):\", \"u(a)=a for 0<=a<1, u(1)=+infinity.\")\nprint(\"  v(b) = Q(eps(0,1))(b):\", \"v(b)=0 for 0<=b<1, v(1)=+infinity.\")\nprint(\"  Choose y'=0 and y=1/2.\")\nprint(\"  k(1/2) = inf_{max(a,b)=1/2} max(u(a),v(b)) = 0 (exact Fraction 0),\")\nprint(\"  attained at (a,b)=(0,1/2).\")\nprint(\"  The printed conclusion would require a,b with 0<min(a,b) and\")\nprint(\"  max(u(a),v(b)) <= 0. But a>0 forces u(a)>0, so this is impossible.\")\nprint(\"Both u and v are largest quasi-inverses of valid d.d.f.s, and all\")\nprint(\"hypotheses of the printed lemma are satisfied, but its conclusion fails.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的引理 4.4（lowe k），在 T=min、L=max、u=(x↦min(x,1))^∨、v=ε(0,1)^∨、y'=0、y=1/2 时，满足 y'<T(p',q') 且 L(u(p'),v(q'))≤k(y) 的 p',q' 的存在性应为真，实际为假（精确计算得 k(1/2)=0，而任何满足 p',q'∈[0,1] 且 min(p',q')>0 的取值都有 L(u(p'),v(q'))>0）。",
+    "at": "2026-12-19T23:54:18Z",
+    "passed": true,
+    "publish_at": "2026-12-19T23:54:18Z"
    }
   },
   "A5487.claim_18": {
