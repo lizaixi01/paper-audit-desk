@@ -1944,6 +1944,14 @@
      "why": "Theorem B.1 依赖椭圆曲线的 Frobenius 自同态 φ_q 作为自同态环 End(E) 的元素、特征多项式 X^2-a_qX+q、Tate 模，以及扩域 F_{q^n} 上的点计数公式 #E(F_{q^n})=q^n+1-α^n-β^n。Mathlib v4.36 没有椭圆曲线的自同态环、Frobenius 自同态、Tate 模，也没有 Hasse 界 |a_q|≤2sqrt(q)，因此 (a)(b) 都无法照原文写出。"
     }
    ]
+  },
+  "A7513": {
+   "skipped": [
+    {
+     "label": "Lemma 4.1",
+     "why": "印刷版 arXiv:0801.1095v3（BRT_LassoDanCorrected.tex 第 4 节 Lemma 4.1，第 671--702 行）在第 (i) 条正文内明确写明：“$\\frac{1}{\\sqrt{n}}|P_{01} X \\delta|_2 \\ge \\kappa_1(s,c_0)|\\delta_{J_{01}}|_2$ where $P_{01}$ is the projector in $\\mathbb{R}^M$ on the linear span of the columns of $X_{J_{01}}$”，且第 (ii) 条沿用同一 $P_{01} X \\delta$。然而论文第 2 节定义 $X = (f_j(Z_i))_{i,j}$ 为 $n \\times M$ 矩阵（尤其针对高维情形 $M \\gg n$），第 4 节定义 $X_J$ 为 $n \\times |J|$ 子矩阵，因此 $X_{J_{01}}$ 的各列与向量 $X\\delta$ 均位于 $\\mathbb{R}^n$ 而非 $\\mathbb{R}^M$；在一般 $n \\neq M$ 维度下，定义在 $\\mathbb{R}^M$ 中且投影到 $\\mathbb{R}^n$ 列向量张成空间并作用于 $X\\delta \\in \\mathbb{R}^n$ 的算子 $P_{01}$ 存在严格维度类型冲突，无法按印刷版直接通过 Lean 4 类型检查（此外，印刷版第 (i)/(ii) 条还写作等式 $\\kappa(s,c_0)=\\kappa(s,s,c_0)=\\kappa_1(s,c_0)$ 及 $\\kappa(s,c_0)=\\kappa(s,m,c_0)=\\kappa_2(s,m,c_0)$，而第 3 节已将 $\\kappa(s,c_0)$ 与 $\\kappa(s,m,c_0)$ 用 $\\triangleq$ 定义为精确最小值）。按审计台照印刷版原则，既不得擅自将 $\\mathbb{R}^M$ 改写为 $\\mathbb{R}^n$ 掩盖维度笔误，也不得将一般 $(n,M)$ 结论缩窄为 $n=M$ 特例，故无法在 Lean 4 中忠实表述并诚实跳过。"
+    }
+   ]
   }
  },
  "claims": {
