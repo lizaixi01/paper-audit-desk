@@ -48972,6 +48972,26 @@
   "A7603.claim_5": {
    "original": "For unicyclic G of order n ≥ 4, ξᶜ(G) ≥ 3n+1. Equality iff G is a star with one edge added.",
    "plain": "连通图边数等于顶点数时，只有给星图补一条边的图达到下界。"
+  },
+  "A7651.claim_1": {
+   "original": "The value of the policy under the Q-function from Equation (2), V_hat^pi(s) = E_{pi(a|s)}[Q_hat^pi(s,a)], lower-bounds the true value of the policy obtained via exact policy evaluation, V^pi(s) = E_{pi(a|s)}[Q^pi(s,a)], when mu = pi, according to: forall s in D, V_hat^pi(s) <= V^pi(s) - alpha [(I - gamma P^pi)^{-1} E_pi[pi/beta_hat - 1]](s) + [(I - gamma P^pi)^{-1} C_{r,T,delta} R_max / ((1 - gamma) sqrt(|D|))](s). Thus, if alpha > (C_{r,T} R_max / (1 - gamma)) * max_{s in D} (1 / sqrt(|D(s)|)) * [sum_a pi(a|s)(pi(a|s)/beta_hat(a|s) - 1)]^{-1}, forall s in D, V_hat^pi(s) <= V^pi(s), with probability >= 1 - delta. When B_hat^pi = B^pi, then any alpha > 0 guarantees V_hat^pi(s) <= V^pi(s), forall s in D.",
+   "plain": "在有限状态-动作表格型 MDP 及经验 Bellman 算子集中误差界 |B_hat Q_hat - B Q_hat| <= C * R_max / ((1 - gamma) * sqrt(|D(s)|)) 下，当 mu = pi 且 Q_hat 为方程 (2) 的不动点时，策略价值 V_hat^pi 满足矩阵逆形式下界；当各状态 pi(s) != beta_hat(s) 且 alpha 大于各状态误差与 chi^2 散度之比时处处有 V_hat^pi(s) <= V^pi(s)；当无采样误差 (B_hat = B) 时任意 alpha > 0 即保证 V_hat^pi(s) <= V^pi(s)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 7651,
+    "at": "2026-12-19T10:45:34Z",
+    "module": "Audit.A7651",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }
