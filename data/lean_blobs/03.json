@@ -13522,13 +13522,20 @@
     "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "笔误",
       "reason": "In the proof of Theorem 4 (the congruence theorem labelled `th:9`), the displayed evaluation for N=3n+2 and the 3k+2 class reverses the sign in the even-n branch. The correct identity has `-8` rather than `+8` on that branch, as formalized by `lastParityL`, so this is a single sign slip. The paper's actual congruence conclusion for W_{9n+6} and its main results are unaffected: for even n≥2 the disputed factor is already divisible by 3^3, while the odd and initial cases agree.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "取 n=2，左有限和 -8·[C(8,2)−C(8,5)+C(8,8)]=216，印刷偶数分支为-216。偶数分支的符号应取反。按 W_{3m} 的递推及 C(3m,3k) 的单位因子比，模27时把单位积写成 2^m·10^⌊(m+1)/3⌋。按 k mod 6 汇总普通二项式系数，遍历其有限递推的61个状态（前段7、周期54），核实三条模27同余均成立。"
      }
     ],
     "scale": 3,
@@ -13544,11 +13551,11 @@
     },
     "recompute": {
      "ok": true,
-     "output": "Lean refutation claim_41 at q=1 corresponds to n=3 (odd) and n=2 (even).\neven branch: n=2, N=8\n  LHS terms: (-224) + (448) + (-8)\n  LHS = 216\n  printed RHS = -216\n  equal? False\nodd branch: n=3, N=11\n  LHS terms: (-440) + (3696) + (-1320) + (8)\n  LHS = 1944\n  printed RHS = 1944\n  equal? True\nExplanation: at n=2 (N=8), the printed LHS is 216, while the printed even-case RHS is -216; the odd case n=3 agrees.\nCONFIRMED\n",
-     "script": "#!/usr/bin/env python3\n\"\"\"\nExact check of the printed formula in arXiv:2501.01178v1,\nSection 3, proof of Theorem 4 (the N=3n+2, residue class 3k+2 case).\n\nThe Lean refutation uses claim_41 at q=1:\n  odd parameter  3*(2q+1)+2 = 3*3+2  -> n=3 in the paper's N=3n+2\n  even parameter 3*(2q)+2   = 3*2+2  -> n=2\nWe evaluate both branches using only exact integers.\n\"\"\"\n\nfrom math import comb\n\n\ndef lhs_printed_sum(n: int) -> int:\n    \"\"\"\n    Sum_{k=0}^n C(3n+2, 3k+2) * (-1)^(k-1) * 8,\n    computed exactly with integers.\n    \"\"\"\n    N = 3 * n + 2\n    total = 0\n    for k in range(n + 1):\n        # (-1)^(k-1): k=0 -> -1, k=1 -> +1, ...\n        sign = 1 if k % 2 == 1 else -1\n        total += comb(N, 3 * k + 2) * sign * 8\n    return total\n\n\ndef rhs_printed(n: int) -> int:\n    \"\"\"\n    Right-hand side exactly as printed in the question/paper:\n      odd n : (-1)^((n+1)/2) * 8 * 3^((3n+1)/2)\n      even n: (-1)^(n/2)     * 8 * 3^(3n/2)\n    \"\"\"\n    if n % 2 == 1:\n        sign_exp = (n + 1) // 2\n        odd_power = (3 * n + 1) // 2\n    else:\n        sign_exp = n // 2\n        odd_power = (3 * n) // 2\n\n    sign = -1 if sign_exp % 2 else 1\n    return sign * 8 * (3 ** odd_power)\n\n\ndef term_list(n: int):\n    N = 3 * n + 2\n    terms = []\n    for k in range(n + 1):\n        sign = 1 if k % 2 == 1 else -1\n        terms.append((k, comb(N, 3 * k + 2) * sign * 8))\n    return terms\n\n\ndef main() -> None:\n    # Corresponds to the two components checked by Lean's claim_41 at q=1.\n    n_even_branch = 2  # N = 8\n    n_odd_branch = 3   # N = 11\n\n    print(\"Lean refutation claim_41 at q=1 corresponds to n=3 (odd) and n=2 (even).\")\n\n    for label, n in ((\"even branch\", n_even_branch), (\"odd branch\", n_odd_branch)):\n        L = lhs_printed_sum(n)\n        R = rhs_printed(n)\n        N = 3 * n + 2\n        terms = term_list(n)\n        expansion = \" + \".join(f\"({t})\" for _, t in terms)\n        print(f\"{label}: n={n}, N={N}\")\n        print(f\"  LHS terms: {expansion}\")\n        print(f\"  LHS = {L}\")\n        print(f\"  printed RHS = {R}\")\n        print(f\"  equal? {L == R}\")\n\n    # The Lean counterexample checks the q=1 conjunction; the even branch fails.\n    mismatch = any(\n        lhs_printed_sum(n) != rhs_printed(n)\n        for n in (n_even_branch, n_odd_branch)\n    )\n\n    print(\n        \"Explanation: at n=2 (N=8), the printed LHS is 216, while the printed \"\n        \"even-case RHS is -216; the odd case n=3 agrees.\"\n    )\n\n    if mismatch:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+     "script": "from math import comb\nmod=27\nb=[1,26,19,26,1,8]\ndef carries(m,k):\n    # Only m mod 3 and k mod 3 matter in floor((m+1)/3)-floor((k+1)/3)-floor((m-k+1)/3).\n    a=3+m%3\n    c=k%3\n    return (a+1)//3-(c+1)//3-(a-c+1)//3\nfor m in range(16):\n    for k in range(m+1):\n        units=pow(10,carries(m,k),mod)\n        assert comb(3*m,3*k)%mod==comb(m,k)*units%mod\n# Check every state of cyclic binomial-sum recurrence, including phase.\nstate=(1,0,0,0,0,0)\nphase=0\nseen={}\nm=0\nwhile (phase,state) not in seen:\n    seen[(phase,state)]=m\n    test=sum(state[k]*pow(10,carries(phase,k),mod)*b[k] for k in range(6))%mod\n    if m==0:assert test==1\n    else:assert test==0,(m,state,test)\n    state=tuple((state[k]+state[(k-1)%6])%mod for k in range(6))\n    phase=(phase+1)%6\n    m+=1\nassert seen[(phase,state)]>0\nprint('Verified binomial orbit,',m,'states; preperiod',seen[(phase,state)],'period',m-seen[(phase,state)])\n# Exact W recurrence, independent of Lean.\nW=[1]\nfor m in range(1,35):W.append(-sum(comb(3*m,3*k)*W[k] for k in range(m)))\nassert all(W[m]%27==b[m%6] for m in range(len(W)))\nfor r,num,n0,n in [(0,17,3,4),(1,18,3,3),(2,19,3,3)]:\n    md=3**((3*n0+(-1 if r==0 else 1))//2)\n    target=[1,-1,-8][r]*(-1)**n\n    assert W[3*n+r]%md!=target%md\n    print(num,n0,n,md,W[3*n+r]%md,target%md)\nassert W[4]==315523 and W[4]%27==1\nassert W[7]!=0 and -sum(comb(21,3*k)*W[k] for k in range(8))==0\nassert W[5]%27==8\nprint('13',W[4], '20',W[7], '21',W[5]%27)\ndef signed(N,r):return sum(comb(N,3*k+r)*(-1)**k for k in range(N//3+1))\nprint('33',-signed(6,1),'37',signed(4,2),'41',-8*signed(8,2))\nassert -signed(6,1)==9 and signed(4,2)==6 and -8*signed(8,2)==216\n# Roots-of-unity sum in Q(omega), omega^2=-1-omega.\ndef mul(x,y):return (x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0]-x[1]*y[1])\ndef power(x,n):\n    v=(1,0)\n    for _ in range(n):v=mul(v,x)\n    return v\ndef mean(N,r):\n    terms=[]\n    for j in range(3):\n        om=power((0,1),j)\n        terms.append(mul(power(om,3-r),power((1+om[0],om[1]),N)))\n    assert sum(x[1] for x in terms)==0 and sum(x[0] for x in terms)%3==0\n    return sum(x[0] for x in terms)//3\nprint('84',-8*signed(6,2),-8*mean(6,2))\nassert -8*signed(6,2)==-72 and -8*mean(6,2)==-168\nprint('CONFIRMED')\n",
+     "output": "Verified binomial orbit, 61 states; preperiod 7 period 54\n17 3 4 81 55 1\n18 3 3 243 82 1\n19 3 3 243 224 8\n13 315523 20 -132705221399353 21 8\n33 9 37 6 41 216\n84 -72 -168\nCONFIRMED\n"
     },
-    "fact": "按论文第 3 节定理 4 的证明中关于 N=3n+2、3k+2 型二项式和的公式，在 n=2（即 N=8）时，该和应为 -216，实际精确计算为 216。",
-    "at": "2026-12-18T17:35:56Z",
+    "fact": "取 n=2，左有限和 -8·[C(8,2)−C(8,5)+C(8,8)]=216，印刷偶数分支为-216。偶数分支的符号应取反。按 W_{3m} 的递推及 C(3m,3k) 的单位因子比，模27时把单位积写成 2^m·10^⌊(m+1)/3⌋。按 k mod 6 汇总普通二项式系数，遍历其有限递推的61个状态（前段7、周期54），核实三条模27同余均成立。",
+    "at": "2026-12-19T12:29:13Z",
     "passed": true,
     "publish_at": "2026-12-18T18:11:02Z"
    }

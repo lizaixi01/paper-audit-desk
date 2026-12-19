@@ -164626,12 +164626,49 @@
      "reason": "旧第二版未精确表示选定原文命题；按独立原文稿重写，并逐方向核对定义、量词范围和数学表达。"
     }
    ],
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 1,
+   "judge_replacement_history": [
+    {
+     "severity": "笔误",
+     "agree": true,
+     "tiebreak": false,
+     "single": true,
+     "reasons": [
+      {
+       "severity": "笔误",
+       "reason": "The erroneous entry is the table value n_4(3×4,1,3)=132 in Example 63 (Table 1); the paper's own recursive formula gives 4^3·[3 choose 1]_4 − 21 = 64·21 − 21 = 1323. Changing 132 to 1323 also makes the h=3 row sum to 4^11=4,194,304, confirming a dropped digit. This is only a numerical typo in the example table and does not affect the main Theorem 31.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "scale": 3,
+     "version": {
+      "latest": "v3",
+      "ok": true,
+      "journal": {
+       "doi": "10.1007/s10623-015-0077-3",
+       "venue": "Designs Codes and Cryptography",
+       "year": 2016,
+       "checked": false
+      }
+     },
+     "recompute": {
+      "ok": true,
+      "output": "Finite field: F_4 = F_2[x]/(x^2+x+1).\nPaper definition: rank of a 3x4 matrix over F_4 and\nhTrace(M) = sum_{i=1}^{min(h,3,4)} M_{ii}.\n\nPaper Section 5 recurrence:\n  h=1: r=0..3 -> [1, 2283, 381780, 3810240]\n  h=2: r=0..3 -> [1, 1515, 336468, 3856320]\n  h=3: r=0..3 -> [1, 1323, 337428, 3855552]\n\nDirect rank-one count via u*v^T, divided by q-1=3:\n  h=1, r=1: direct=2283, recurrence=2283\n  h=2, r=1: direct=1515, recurrence=1515\n  h=3, r=1: direct=1323, recurrence=1323\n\nComparison with printed Table 1:\n  h=1, r=0: computed=1, printed=1 [OK]\n  h=1, r=1: computed=2283, printed=2283 [OK]\n  h=1, r=2: computed=381780, printed=381780 [OK]\n  h=1, r=3: computed=3810240, printed=3810240 [OK]\n  h=2, r=0: computed=1, printed=1 [OK]\n  h=2, r=1: computed=1515, printed=1515 [OK]\n  h=2, r=2: computed=336468, printed=336468 [OK]\n  h=2, r=3: computed=3856320, printed=3856320 [OK]\n  h=3, r=0: computed=1, printed=1 [OK]\n  h=3, r=1: computed=1323, printed=132 [MISMATCH]\n  h=3, r=2: computed=337428, printed=337428 [OK]\n  h=3, r=3: computed=3855552, printed=3855552 [OK]\n\nCounterexample: q=4, k=3, m=4, h=3, r=1. By the paper's definitions, n_4(3x4,1,3) = 1323; for r=1 this is independently confirmed by direct enumeration of u*v^T matrices, while the printed table gives 132.\nTherefore the printed statement fails on this instance.\nCONFIRMED\n",
+      "script": "# Self-contained check of the printed table for q=4, k=3, m=4.\n# Standard library only, exact arithmetic throughout.\n\nfrom fractions import Fraction\nfrom itertools import product\n\n\n# ---------- Gaussian q-binomial coefficient ----------\n\ndef q_binom(q, s, t):\n    \"\"\"Gaussian binomial coefficient [s choose t]_q, exact.\"\"\"\n    if s < 0 or t < 0 or t > s:\n        return Fraction(0, 1)\n    if t == 0:\n        return Fraction(1, 1)\n\n    value = Fraction(1, 1)\n    for i in range(1, t + 1):\n        value *= Fraction(q ** (s - i + 1) - 1, q ** i - 1)\n\n    assert value.denominator == 1\n    return value\n\n\n# ---------- Section 5 recurrence (Theorem htraccia) ----------\n\ndef counts_by_paper_recurrence(q, k, m, h):\n    \"\"\"\n    Compute n_q(k x m, r, h) for r=0,...,k using the paper's\n    Section 5 recurrence.\n    \"\"\"\n    vals = [Fraction(0, 1) for _ in range(k + 1)]\n    vals[0] = Fraction(1, 1)\n\n    for r in range(1, k + 1):\n        if r <= k - h:\n            bracket = (\n                q_binom(q, k, r)\n                + Fraction(q - 1, 1) * q_binom(q, k - h, r)\n            )\n        else:\n            bracket = q_binom(q, k, r)\n\n        previous = Fraction(0, 1)\n        for j in range(r):\n            previous += vals[j] * q_binom(q, k - j, r - j)\n\n        value = Fraction(q ** (m * r - 1), 1) * bracket - previous\n        assert value.denominator == 1\n        vals[r] = value\n\n    return [int(x.numerator) for x in vals]\n\n\n# ---------- F_4 = F_2[alpha]/(alpha^2 + alpha + 1) ----------\n\ndef gf4_mul(a, b):\n    \"\"\"\n    Multiply in F_4.\n    Encoding: bit 0 is 1, bit 1 is alpha.\n    \"\"\"\n    result = 0\n    aa = a\n    bb = b\n\n    # Both inputs have at most two bits.\n    for _ in range(2):\n        if bb & 1:\n            result ^= aa\n        bb >>= 1\n\n        aa <<= 1\n        if aa & 0b100:\n            aa ^= 0b111       # alpha^2 = alpha + 1\n        aa &= 0b11\n\n    return result & 0b11\n\n\ndef gf4_add(a, b):\n    return a ^ b              # characteristic 2\n\n\n# ---------- Direct independent rank-one count ----------\n\ndef direct_rank_one_count(q, k, m, h):\n    \"\"\"\n    Count rank-one k x m matrices over F_4 whose h-trace is zero.\n\n    A rank-one matrix is u * v^T with u != 0 and v != 0.\n    Each rank-one matrix has exactly q-1 = 3 such representations.\n    The h-trace of u*v^T is sum_{i=0}^{h-1} u_i v_i.\n    \"\"\"\n    assert q == 4 and k == 3 and m == 4\n\n    pair_count = 0\n\n    for u in product(range(4), repeat=k):\n        if all(x == 0 for x in u):\n            continue\n\n        for v in product(range(4), repeat=m):\n            if all(x == 0 for x in v):\n                continue\n\n            tr = 0\n            for i in range(h):\n                tr = gf4_add(tr, gf4_mul(u[i], v[i]))\n\n            if tr == 0:\n                pair_count += 1\n\n    assert pair_count % (q - 1) == 0\n    return pair_count // (q - 1)\n\n\n# ---------- Compute both sides of the printed table ----------\n\nq, k, m = 4, 3, 4\n\nprinted = {\n    1: [1, 2283, 381780, 3810240],\n    2: [1, 1515, 336468, 3856320],\n    3: [1, 132,  337428, 3855552],\n}\n\ncomputed = {\n    h: counts_by_paper_recurrence(q, k, m, h)\n    for h in (1, 2, 3)\n}\n\ndirect_r1 = {\n    h: direct_rank_one_count(q, k, m, h)\n    for h in (1, 2, 3)\n}\n\nprint(\"Finite field: F_4 = F_2[x]/(x^2+x+1).\")\nprint(\"Paper definition: rank of a 3x4 matrix over F_4 and\")\nprint(\"hTrace(M) = sum_{i=1}^{min(h,3,4)} M_{ii}.\")\nprint()\n\nprint(\"Paper Section 5 recurrence:\")\nfor h in (1, 2, 3):\n    print(f\"  h={h}: r=0..3 -> {computed[h]}\")\n\nprint()\nprint(\"Direct rank-one count via u*v^T, divided by q-1=3:\")\nfor h in (1, 2, 3):\n    print(\n        f\"  h={h}, r=1: direct={direct_r1[h]}, \"\n        f\"recurrence={computed[h][1]}\"\n    )\n\nprint()\nprint(\"Comparison with printed Table 1:\")\nmismatches = []\n\nfor h in (1, 2, 3):\n    for r in range(4):\n        c = computed[h][r]\n        p = printed[h][r]\n        status = \"OK\" if c == p else \"MISMATCH\"\n        print(f\"  h={h}, r={r}: computed={c}, printed={p} [{status}]\")\n        if c != p:\n            mismatches.append((h, r, c, p))\n\n# The direct rank-one construction must agree with rank r=1 recurrence.\nfor h in (1, 2, 3):\n    assert direct_r1[h] == computed[h][1]\n\nprint()\n\nif mismatches:\n    h0, r0, c0, p0 = mismatches[0]\n    print(\n        f\"Counterexample: q=4, k=3, m=4, h={h0}, r={r0}. \"\n        f\"By the paper's definitions, n_4(3x4,{r0},{h0}) = {c0}; \"\n        f\"for r=1 this is independently confirmed by direct enumeration \"\n        f\"of u*v^T matrices, while the printed table gives {p0}.\"\n    )\n    print(\"Therefore the printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"No mismatch found.\")\n    print(\"NOT CONFIRMED\")"
+     },
+     "fact": "按论文第5节 Theorem htraccia 的递推式，在 q=4、k=3、m=4、r=1、h=3 时，n_4(3×4,1,3) 应为 1323，实际打印值是 132。",
+     "at": "2026-12-18T17:35:56Z",
+     "passed": true,
+     "publish_at": "2026-12-18T17:54:57Z"
+    }
+   ],
    "judge": {
     "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "scale": 3,
     "version": {
      "latest": "v3",
@@ -164646,12 +164683,11 @@
     "recompute": {
      "ok": true
     },
-    "fact": "按论文第5节 Theorem htraccia 的递推式，在 q=4、k=3、m=4、r=1、h=3 时，n_4(3×4,1,3) 应为 1323，实际打印值是 132。",
-    "at": "2026-12-18T17:35:56Z",
+    "fact": "表1 第三行 h=3、r=1 印为132。每个秩1矩阵可写 u vᵀ，u∈F₄³ 非零，v∈F₄⁴ 非零，有3个比例表示；h-trace=0 对固定 u 是一个非零线性约束，故有4³−1个非零 v。计数 (4³−1)²/3=1323，末位3漏印；该行其余计数加回1323后总和也等于4¹¹。",
+    "at": "2026-12-19T12:29:13Z",
     "passed": true,
     "publish_at": "2026-12-18T17:54:57Z"
-   },
-   "recompute_tries": 1
+   }
   },
   "A2823.claim_27": {
    "id": "A2823.claim_27",
@@ -236017,12 +236053,49 @@
      "reason": "按原文选定公式独立重写第二版，并使用生成函数系数定义、有限和的符号及标量恒等式逐方向验证。"
     }
    ],
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_replacement_history": [
+    {
+     "severity": "笔误",
+     "agree": true,
+     "tiebreak": false,
+     "single": true,
+     "reasons": [
+      {
+       "severity": "笔误",
+       "reason": "Theorem 4 (th:9) prints W_{9n+3}=(-1)^{n-1} without a congruence, while its proof, surrounding statement, and later uses give the congruence modulo 3^3; for instance W_{12}=315523≡1 (mod 27), not 1. The faithful Lean formalisation fails only because of that missing ≡ sign, and the corrected congruence is proved as claim_14. Thus the paper's intended congruence result and main contributions are not substantively affected.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "scale": 3,
+     "version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.1007/s00010-024-01150-5",
+       "venue": "Aequationes Mathematicae",
+       "year": 2025,
+       "checked": false
+      }
+     },
+     "recompute": {
+      "ok": true,
+      "output": "Exact power-series computation from the paper's definition gives:\nW_9  = -1513, W_12 = 315523, W_15 = -136085041\n\nAt n = 1, the three printed assertions are:\n  W_9  = -1513 ≡ (-1)^1 = -1 (mod 27): True\n  W_12 = 315523 = (-1)^0 = 1 exactly: False\n  W_15 = -136085041 ≡ 8 (mod 27): True\n  Note: W_12 modulo 27 is 1, so it agrees modulo 27, but the printed equality is not a congruence.\n\nValues at n=1: first congruence=True, exact equality=False, third congruence=True.\nThe printed exact equality therefore fails at n = 1.\nCONFIRMED\n",
+      "script": "from fractions import Fraction\nfrom math import factorial\n\n# Follow the paper's definition:\n#   sum_{n>=0} W_n * t^n / n! = (sum_{l>=0} t^(3l)/(3l)!)^{-1}.\n# We compute the reciprocal power series exactly with Fractions up to degree 15.\n\nN = 15\n\n# Coefficients of A(t) = sum_{l>=0} t^(3l)/(3l)!.\nA = [Fraction(0, 1) for _ in range(N + 1)]\nfor i in range(N + 1):\n    if i % 3 == 0:\n        A[i] = Fraction(1, factorial(i))\n\n# Coefficients B(t) = A(t)^{-1}. Since A[0] = 1:\n# B[0] = 1 and B[n] = -sum_{k=1}^{n} A[k] * B[n-k].\nB = [Fraction(0, 1) for _ in range(N + 1)]\nB[0] = Fraction(1, 1)\nfor n in range(1, N + 1):\n    s = Fraction(0, 1)\n    for k in range(1, n + 1):\n        if A[k] != 0:\n            s += A[k] * B[n - k]\n    B[n] = -s\n\n# W_n / n! is coefficient B[n], hence W_n = n! * B[n].\nW = []\nfor n in range(N + 1):\n    value = B[n] * factorial(n)\n    assert value.denominator == 1\n    W.append(value.numerator)\n\n# The counterexample supplied by the Lean refutation is n = 1.\nn = 1\n\n# Printed statement at n = 1:\n#   W_{9n}   ≡ (-1)^n             (mod 27)\n#   W_{9n+3} = (-1)^(n-1)         (exact equality as printed)\n#   W_{9n+6} ≡ (-1)^(n-1) * 8     (mod 27)\nlhs1 = W[9 * n]\nrhs1 = (-1) ** n\n\nlhs2 = W[9 * n + 3]\nrhs2 = (-1) ** (n - 1)\n\nlhs3 = W[9 * n + 6]\nrhs3 = ((-1) ** (n - 1)) * 8\n\nok1 = (lhs1 - rhs1) % 27 == 0\nok2 = (lhs2 == rhs2)             # exact equality, as printed\nok3 = (lhs3 - rhs3) % 27 == 0\n\nprint(\"Exact power-series computation from the paper's definition gives:\")\nprint(f\"W_9  = {lhs1}, W_12 = {lhs2}, W_15 = {lhs3}\")\nprint()\nprint(\"At n = 1, the three printed assertions are:\")\nprint(f\"  W_9  = {lhs1} ≡ (-1)^1 = {rhs1} (mod 27): {ok1}\")\nprint(f\"  W_12 = {lhs2} = (-1)^0 = {rhs2} exactly: {ok2}\")\nprint(f\"  W_15 = {lhs3} ≡ 8 (mod 27): {ok3}\")\nprint(f\"  Note: W_12 modulo 27 is {lhs2 % 27}, so it agrees modulo 27, \"\n      \"but the printed equality is not a congruence.\")\nprint()\nprint(f\"Values at n=1: first congruence={ok1}, exact equality={ok2}, \"\n      f\"third congruence={ok3}.\")\nprint(\"The printed exact equality therefore fails at n = 1.\")\nprint(\"CONFIRMED\" if not (ok1 and ok2 and ok3) else \"NOT CONFIRMED\")"
+     },
+     "fact": "按论文第3节的定理4，在 n=1 时，W_{9n+3}=W_{12} 应为 (-1)^{n-1}=1，实际是 315523。",
+     "at": "2026-12-18T17:35:56Z",
+     "passed": true,
+     "publish_at": "2026-12-18T18:11:02Z"
+    }
+   ],
    "judge": {
     "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -236037,12 +236110,11 @@
     "recompute": {
      "ok": true
     },
-    "fact": "按论文第3节的定理4，在 n=1 时，W_{9n+3}=W_{12} 应为 (-1)^{n-1}=1，实际是 315523。",
-    "at": "2026-12-18T17:35:56Z",
+    "fact": "Theorem 4 第一显示式中间误用等号。n=1 时 W₁₂=315523 而 (-1)^0=1；紧接着的特别情形使用同余，且 按 W_{3m} 的递推及 C(3m,3k) 的单位因子比，模27时把单位积写成 2^m·10^⌊(m+1)/3⌋。按 k mod 6 汇总普通二项式系数，遍历其有限递推的61个状态（前段7、周期54），核实三条模27同余均成立。",
+    "at": "2026-12-19T12:29:13Z",
     "passed": true,
     "publish_at": "2026-12-18T18:11:02Z"
-   },
-   "recompute_tries": 3
+   }
   },
   "A3244.claim_14": {
    "id": "A3244.claim_14",
@@ -238032,12 +238104,49 @@
      "reason": "按原文选定公式独立重写第二版，并使用生成函数系数定义、有限和的符号及标量恒等式逐方向验证。"
     }
    ],
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_replacement_history": [
+    {
+     "severity": "笔误",
+     "agree": true,
+     "tiebreak": false,
+     "single": true,
+     "reasons": [
+      {
+       "severity": "笔误",
+       "reason": "In the proof of Theorem 4 (the congruence theorem labelled `th:9`), the displayed evaluation for N=3n+2 and the 3k+2 class reverses the sign in the even-n branch. The correct identity has `-8` rather than `+8` on that branch, as formalized by `lastParityL`, so this is a single sign slip. The paper's actual congruence conclusion for W_{9n+6} and its main results are unaffected: for even n≥2 the disputed factor is already divisible by 3^3, while the odd and initial cases agree.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "scale": 3,
+     "version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.1007/s00010-024-01150-5",
+       "venue": "Aequationes Mathematicae",
+       "year": 2025,
+       "checked": false
+      }
+     },
+     "recompute": {
+      "ok": true,
+      "output": "Lean refutation claim_41 at q=1 corresponds to n=3 (odd) and n=2 (even).\neven branch: n=2, N=8\n  LHS terms: (-224) + (448) + (-8)\n  LHS = 216\n  printed RHS = -216\n  equal? False\nodd branch: n=3, N=11\n  LHS terms: (-440) + (3696) + (-1320) + (8)\n  LHS = 1944\n  printed RHS = 1944\n  equal? True\nExplanation: at n=2 (N=8), the printed LHS is 216, while the printed even-case RHS is -216; the odd case n=3 agrees.\nCONFIRMED\n",
+      "script": "#!/usr/bin/env python3\n\"\"\"\nExact check of the printed formula in arXiv:2501.01178v1,\nSection 3, proof of Theorem 4 (the N=3n+2, residue class 3k+2 case).\n\nThe Lean refutation uses claim_41 at q=1:\n  odd parameter  3*(2q+1)+2 = 3*3+2  -> n=3 in the paper's N=3n+2\n  even parameter 3*(2q)+2   = 3*2+2  -> n=2\nWe evaluate both branches using only exact integers.\n\"\"\"\n\nfrom math import comb\n\n\ndef lhs_printed_sum(n: int) -> int:\n    \"\"\"\n    Sum_{k=0}^n C(3n+2, 3k+2) * (-1)^(k-1) * 8,\n    computed exactly with integers.\n    \"\"\"\n    N = 3 * n + 2\n    total = 0\n    for k in range(n + 1):\n        # (-1)^(k-1): k=0 -> -1, k=1 -> +1, ...\n        sign = 1 if k % 2 == 1 else -1\n        total += comb(N, 3 * k + 2) * sign * 8\n    return total\n\n\ndef rhs_printed(n: int) -> int:\n    \"\"\"\n    Right-hand side exactly as printed in the question/paper:\n      odd n : (-1)^((n+1)/2) * 8 * 3^((3n+1)/2)\n      even n: (-1)^(n/2)     * 8 * 3^(3n/2)\n    \"\"\"\n    if n % 2 == 1:\n        sign_exp = (n + 1) // 2\n        odd_power = (3 * n + 1) // 2\n    else:\n        sign_exp = n // 2\n        odd_power = (3 * n) // 2\n\n    sign = -1 if sign_exp % 2 else 1\n    return sign * 8 * (3 ** odd_power)\n\n\ndef term_list(n: int):\n    N = 3 * n + 2\n    terms = []\n    for k in range(n + 1):\n        sign = 1 if k % 2 == 1 else -1\n        terms.append((k, comb(N, 3 * k + 2) * sign * 8))\n    return terms\n\n\ndef main() -> None:\n    # Corresponds to the two components checked by Lean's claim_41 at q=1.\n    n_even_branch = 2  # N = 8\n    n_odd_branch = 3   # N = 11\n\n    print(\"Lean refutation claim_41 at q=1 corresponds to n=3 (odd) and n=2 (even).\")\n\n    for label, n in ((\"even branch\", n_even_branch), (\"odd branch\", n_odd_branch)):\n        L = lhs_printed_sum(n)\n        R = rhs_printed(n)\n        N = 3 * n + 2\n        terms = term_list(n)\n        expansion = \" + \".join(f\"({t})\" for _, t in terms)\n        print(f\"{label}: n={n}, N={N}\")\n        print(f\"  LHS terms: {expansion}\")\n        print(f\"  LHS = {L}\")\n        print(f\"  printed RHS = {R}\")\n        print(f\"  equal? {L == R}\")\n\n    # The Lean counterexample checks the q=1 conjunction; the even branch fails.\n    mismatch = any(\n        lhs_printed_sum(n) != rhs_printed(n)\n        for n in (n_even_branch, n_odd_branch)\n    )\n\n    print(\n        \"Explanation: at n=2 (N=8), the printed LHS is 216, while the printed \"\n        \"even-case RHS is -216; the odd case n=3 agrees.\"\n    )\n\n    if mismatch:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+     },
+     "fact": "按论文第 3 节定理 4 的证明中关于 N=3n+2、3k+2 型二项式和的公式，在 n=2（即 N=8）时，该和应为 -216，实际精确计算为 216。",
+     "at": "2026-12-18T17:35:56Z",
+     "passed": true,
+     "publish_at": "2026-12-18T18:11:02Z"
+    }
+   ],
    "judge": {
     "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -238052,12 +238161,11 @@
     "recompute": {
      "ok": true
     },
-    "fact": "按论文第 3 节定理 4 的证明中关于 N=3n+2、3k+2 型二项式和的公式，在 n=2（即 N=8）时，该和应为 -216，实际精确计算为 216。",
-    "at": "2026-12-18T17:35:56Z",
+    "fact": "取 n=2，左有限和 -8·[C(8,2)−C(8,5)+C(8,8)]=216，印刷偶数分支为-216。偶数分支的符号应取反。按 W_{3m} 的递推及 C(3m,3k) 的单位因子比，模27时把单位积写成 2^m·10^⌊(m+1)/3⌋。按 k mod 6 汇总普通二项式系数，遍历其有限递推的61个状态（前段7、周期54），核实三条模27同余均成立。",
+    "at": "2026-12-19T12:29:13Z",
     "passed": true,
     "publish_at": "2026-12-18T18:11:02Z"
-   },
-   "recompute_tries": 3
+   }
   },
   "A3244.claim_42": {
    "id": "A3244.claim_42",
@@ -255782,8 +255890,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "second_replacement_history": [
@@ -255824,12 +255932,48 @@
      "reason": "原文是 Lucas 同余对任意模 3^l 的最终成立断言；旧第二版写成随后另一条复数三次单位根和式。独立按原文重写该断言，结构证明只比较 ell≤2 与 ell=0∨ell=1∨ell=2。"
     }
    ],
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_replacement_history": [
+    {
+     "severity": "轻微",
+     "agree": true,
+     "tiebreak": false,
+     "single": true,
+     "reasons": [
+      {
+       "severity": "轻微",
+       "reason": "The false assertion is the auxiliary sentence in the proof of Theorem \\ref{th:9} claiming the Lucas-type binomial congruences hold modulo all powers 3^l for sufficiently large n. It fails first at l=5 for k=0, b=1 on the infinite family n≡1 (mod 3), so this is not a mere symbol or index misprint. However, the paper's stated modulo-3^3 congruence theorem and the main congruence/pattern contributions remain true and do not require the false high-power strengthening, so the main theorem is not affected.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "scale": 3,
+     "version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.1007/s00010-024-01150-5",
+       "venue": "Aequationes Mathematicae",
+       "year": 2025,
+       "checked": false
+      }
+     },
+     "recompute": {
+      "ok": false,
+      "output": "",
+      "script": ""
+     },
+     "fact": "",
+     "at": "2026-12-18T16:45:14Z",
+     "passed": false
+    }
+   ],
    "judge": {
     "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -255842,13 +255986,13 @@
      }
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "",
-    "at": "2026-12-18T16:45:14Z",
-    "passed": false
-   },
-   "recompute_tries": 3
+    "fact": "Theorem 4 证明中 Lucas 同余之后的任意幂推广过强。取 l=5、k=0、ℓ=1、n=3N+1，则 2[C(9n,3)−3n]=81n²(3n−1)，右端 3-adic 阶恰为4，故任意阈值后仍有模243反例。独立用单位因子公式及模27二项式状态递推验证 Theorem 4 的三条模27同余。2025年期刊版 DOI 10.1007/s00010-024-01150-5 全文未取得，此票针对 arXiv v1。",
+    "at": "2026-12-19T12:29:13Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:29:13Z"
+   }
   },
   "A3306.claim_13": {
    "id": "A3306.claim_13",
@@ -255951,12 +256095,49 @@
      "reason": "按原文选定公式独立重写第二版，并使用生成函数系数定义、有限和的符号及标量恒等式逐方向验证。"
     }
    ],
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_replacement_history": [
+    {
+     "severity": "笔误",
+     "agree": true,
+     "tiebreak": false,
+     "single": true,
+     "reasons": [
+      {
+       "severity": "笔误",
+       "reason": "In Theorem 4 (th:9), the first displayed statement prints an equality for W_{9n+3}, whereas the surrounding proof and the following 'In particular' display establish the intended congruence modulo 3^3; indeed W_{12}=315523 at n=1 immediately falsifies the equality. The Lean development confirms the corrected congruence form for all n. This is an equality-versus-congruence symbol slip, and the paper's main claims are unaffected.",
+       "provider": "peer",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "scale": 3,
+     "version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.1007/s00010-024-01150-5",
+       "venue": "Aequationes Mathematicae",
+       "year": 2025,
+       "checked": false
+      }
+     },
+     "recompute": {
+      "ok": true,
+      "output": "Using the paper's EGF definition and recurrence for W_{3m}:\n  W_0 = 1\n  W_3 = -1\n  W_6 = 19\n  W_9 = -1513\n  W_12 = 315523\n  W_15 = -136085041\n\nTake the counterexample parameter n = 1:\n  first clause:  W_9 = -1513; mod 27 gives 26, expected 26; congruence holds = True\n  second clause: W_12 = 315523; printed exact right-hand side = 1; exact equality holds = False\n  third clause:  W_15 = -136085041; mod 27 gives 8, expected 8; congruence holds = True\n\nThe second assertion as printed is an exact equality, not a congruence modulo 27;\nat n = 1 it demands W_12 = 1, whereas the paper's definition gives W_12 = 315523.\n\nCONFIRMED\n",
+      "script": "# Standard library only. Follows the paper's definition:\n#\n#   sum_{j>=0} W_j * t^j / j! = (sum_{l>=0} t^(3l)/(3l)!)^(-1).\n#\n# Hence W_j = 0 when 3 does not divide j, and from the paper's recurrence:\n#\n#   W_0 = 1,\n#   W_{3m} = - sum_{k=0}^{m-1} binom(3m, 3k) W_{3k}  (m >= 1).\n#\n# All computations below are exact integer computations.\n\nfrom math import comb\n\n\ndef compute_W_multiples_3(max_m):\n    \"\"\"Return [W_0, W_3, W_6, ..., W_{3*max_m}] as exact integers.\"\"\"\n    w = [0] * (max_m + 1)\n    w[0] = 1  # W_0\n    for m in range(1, max_m + 1):\n        top = 3 * m\n        s = 0\n        for k in range(m):\n            s += comb(top, 3 * k) * w[k]\n        w[m] = -s\n    return w\n\n\n# The counterexample uses n = 1, hence indices 9, 12 and 15 = 3*3, 3*4, 3*5.\nw_multiples = compute_W_multiples_3(5)\n\n\ndef W(index):\n    if index % 3 != 0:\n        return 0\n    return w_multiples[index // 3]\n\n\nn = 1\n\n# First printed clause: W_{9n} == (-1)^n (mod 27)\nvalue_1 = W(9 * n)\nrhs_1 = (-1) ** n\nok_1 = (value_1 - rhs_1) % 27 == 0\n\n# Second printed clause, as printed, is an exact equality:\n# W_{9n+3} = (-1)^{n-1}.\nvalue_2 = W(9 * n + 3)\nrhs_2 = (-1) ** (n - 1)\nok_2 = value_2 == rhs_2\n\n# Third printed clause: W_{9n+6} == (-1)^{n-1}*8 (mod 27).\nvalue_3 = W(9 * n + 6)\nrhs_3 = (-1) ** (n - 1) * 8\nok_3 = (value_3 - rhs_3) % 27 == 0\n\nprint(\"Using the paper's EGF definition and recurrence for W_{3m}:\")\nprint(\"  W_0 =\", w_multiples[0])\nprint(\"  W_3 =\", W(3))\nprint(\"  W_6 =\", W(6))\nprint(\"  W_9 =\", W(9))\nprint(\"  W_12 =\", W(12))\nprint(\"  W_15 =\", W(15))\nprint()\nprint(\"Take the counterexample parameter n = 1:\")\nprint(f\"  first clause:  W_9 = {value_1}; \"\n      f\"mod 27 gives {value_1 % 27}, expected {rhs_1 % 27}; \"\n      f\"congruence holds = {ok_1}\")\nprint(f\"  second clause: W_12 = {value_2}; \"\n      f\"printed exact right-hand side = {rhs_2}; exact equality holds = {ok_2}\")\nprint(f\"  third clause:  W_15 = {value_3}; \"\n      f\"mod 27 gives {value_3 % 27}, expected {rhs_3 % 27}; \"\n      f\"congruence holds = {ok_3}\")\nprint()\nprint(\"The second assertion as printed is an exact equality, not a congruence modulo 27;\")\nprint(\"at n = 1 it demands W_12 = 1, whereas the paper's definition gives W_12 = 315523.\")\nprint()\n\nstatement_holds = ok_1 and ok_2 and ok_3\nif not statement_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+     },
+     "fact": "按论文第3节的定理4（标签 th:9），在 n=1 时，印刷等式中的 W_{9n+3}=W_{12} 应为 (-1)^{n-1}=1，实际是 315523。",
+     "at": "2026-12-18T17:35:56Z",
+     "passed": true,
+     "publish_at": "2026-12-18T18:11:02Z"
+    }
+   ],
    "judge": {
     "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -255971,12 +256152,11 @@
     "recompute": {
      "ok": true
     },
-    "fact": "按论文第3节的定理4（标签 th:9），在 n=1 时，印刷等式中的 W_{9n+3}=W_{12} 应为 (-1)^{n-1}=1，实际是 315523。",
-    "at": "2026-12-18T17:35:56Z",
+    "fact": "Theorem 4 第一显示式中间误用等号。n=1 时 W₁₂=315523 而 (-1)^0=1；紧接着的特别情形使用同余，且 按 W_{3m} 的递推及 C(3m,3k) 的单位因子比，模27时把单位积写成 2^m·10^⌊(m+1)/3⌋。按 k mod 6 汇总普通二项式系数，遍历其有限递推的61个状态（前段7、周期54），核实三条模27同余均成立。",
+    "at": "2026-12-19T12:29:13Z",
     "passed": true,
     "publish_at": "2026-12-18T18:11:02Z"
-   },
-   "recompute_tries": 3
+   }
   },
   "A3306.claim_14": {
    "id": "A3306.claim_14",
@@ -595726,7 +595906,15 @@
      "at": "2026-12-17T14:03:39Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A5075s15.claim_1",
+     "user": "ysuny1172",
+     "issue": 7776,
+     "module": "Sub.S7776",
+     "at": "2026-12-19T12:29:20Z"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -595738,10 +595926,10 @@
    },
    "attached": true,
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性"
@@ -719042,11 +719230,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A5075.claim_15",
+     "user": "ysuny1172",
+     "issue": 7776,
+     "module": "Sub.S7776",
+     "at": "2026-12-19T12:29:20Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -719390,17 +719586,17 @@
    "lean_blobs/00.json": "05e0730bd246d035c5f6cfc322088d8c97a98338cee90c8e43d2ac097f485a83",
    "lean_blobs/01.json": "6b1437d5a76440179b5d83014b606d97be246722e91d83faddf5c63d8eb8b1cc",
    "lean_blobs/02.json": "882867e422b0f2361990c76843aa97b6f558f0e1dc3bd1f1d0de4148b18310ec",
-   "lean_blobs/03.json": "ce91b7b2f7fc064e0b1a10e310e574478a3ef6fe11cd23fafa923bb8cc7bd5b1",
-   "lean_blobs/04.json": "66e18714257d01f53736c284c0b8578c03fded41986252170a678aa34affd7e2",
-   "lean_blobs/05.json": "eedcd836650323c0b2cf653b12b374516b9cdc1e5fc54ef8ae2a8b042957ca24",
-   "lean_blobs/06.json": "d7f7df352757edc083a7ac2cf7f5bc0f7f2f5bf5017daa72fa4c1d97673fde5f",
+   "lean_blobs/03.json": "d5ad4c86716e1875f8af40c7d928efe2eb45230912813139592f20d9d2d492a7",
+   "lean_blobs/04.json": "bfb8d2097d48a29cf20feccdf732a6230555079bcce49e4a4f57ab8528d2e16b",
+   "lean_blobs/05.json": "8d3e8ad6b05ae22eb6b2960daee97343fc0be80c8fd00f9a6349308ac7fc69e5",
+   "lean_blobs/06.json": "86bb72297007ff8efc5dc70155aadfdefaad42863b774b3d062b5b7059709542",
    "lean_blobs/07.json": "458e73be46aed180aac88e0eaa4ebaa8fd9b7030148c15a234bdd993e7b3d55c",
    "lean_blobs/08.json": "83b02d4fc46320274eaba6fdce1956f4b1913d68e5364473811da20b0ce15d44",
    "lean_blobs/09.json": "55bcde2060bbc33945248524414c56090dc8007a52173d2e29279dd434c050ea",
    "lean_blobs/0a.json": "18a6eb5749b4583a9c12234735a6933f5392b1d8a9368b84b0528b8b34e5c99b",
    "lean_blobs/0b.json": "2a6c0d8c35210dcf02cb8f95f5f5e76f95cf38f228bf844a6cc32fdd4e99a24d",
    "lean_blobs/0c.json": "a26352f6538a9f6f21f75eb8e506c2bbae375e071065ad67e62a9bef45a36350",
-   "lean_blobs/0d.json": "05975e26851cded9f8ef1cc642da105aa22136ae4e7f7e65fed836386a82a0e7",
+   "lean_blobs/0d.json": "35d5f4b9352fa332ba3c245dadefbd8c2d813bc56dc6d26abe4835f1acf10a3c",
    "lean_blobs/0e.json": "e15ee325768f454e53d0c5c85d45e0e90f5e866246fa2c47dfdd8c4c23d5b31c",
    "lean_blobs/0f.json": "8030a55f16d5ac2395f1bdf15b67d8cfd7c9800ab2f6fd2be41993a31ffc337d"
   }
