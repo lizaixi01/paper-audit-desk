@@ -38316,6 +38316,55 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Theorem 2.1(1) of arXiv:2312.01383v1 claims, for a fixed t-norm V on [b,1], that the ordinal-sum extension is a t-norm iff every x∈I_b is incomparable with every y∈[b,1). The Lean counterexample uses a legitimate middle element and t-norm to show that the extension can be a t-norm while this incomparability condition fails, so the necessity direction is false beyond a boundary or degenerate case. This theorem is itself the desk-identified main theorem, and its fixed-V claim cannot be repaired merely by a local symbol or boundary correction without changing the statement.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "取三元链×二元链的对偶格，b 对应原积格 (2,0)，V 取 meet。序和扩张就是全格 meet，确为 t-norm，而 x=(1,1)、y=(1,0) 的对偶次序证实 I_b 中的 x 与 [b,1) 中的 y 可比较。核对原引 Saminger 2006 Theorem 4.8 (p.1410)，其左边是对区间所有 t-norm 同时成立；本文后续 Proposition co444 的固定 T 条件和紧随 Remark 明确区分格条件与运算条件。印式漏掉全称量词的作用域，改成所有 V 的扩张均为 t-norm 当且仅当格条件，即恢复引文与意图。主定理另给固定运算条件，不受影响。来源 https://www.flll.jku.at/div/people/staff/saminger/habilitation/SamingerPlatz_Habilitationsschrift.pdf#page=88。"
+     },
+     {
+      "severity": "笔误",
+      "reason": "Theorem 2.1(1) 明确作为预备知识引用 \\cite{SS06}（Saminger 2006 Theorem 4.8）。原定理在 iff 左端同时对所有 t-范数 V 全称量化（纯格条件），本文转述时遗漏该量词作用域，导致固定 V 的字面陈述在 L=3×2 链积取对偶交运算 V=∧ 时不成立；但论文真正贡献是后续命题 \\ref{co444}（固定 t-范数准则），且其后注记明确将本文“t-范数视角”与 Theorem 2.1 的“格 L 视角”对照。仅需在 iff 左端补回对所有 V 的全称量词即可局部修复，属引用转述笔误而非实质性错误。",
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.2298/fil2502533x",
+      "venue": "Filomat",
+      "year": 2025,
+      "checked": true
+     },
+     "quote": "Filomat 39:2 (2025), p.535, Proposition 2.13(1)/(2) retains the fixed-operation phrasing immediately after citing Saminger Theorem 4.8 and taking b=1. https://www.pmf.ni.ac.rs/filomat-content/2025/39-2/39-2-11-23692.pdf#page=3"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\n# Order-dual of the three-element chain times two-element chain.\nL=list(product(range(3),range(2)))\nbot=(2,1);top=(0,0);b=(2,0)\ndef le(x,y):return all(u>=v for u,v in zip(x,y))\ndef meet(x,y):return tuple(map(max,x,y))\ndef inc(x,y):return not le(x,y) and not le(y,x)\ndef V(x,y):return meet(x,y)\ndef ext(x,y):return V(x,y) if le(b,x) and le(b,y) else meet(x,y)\nassert le(bot,b) and le(b,top) and bot!=b!=top\nassert all(ext(x,top)==x for x in L)\nassert all(ext(x,y)==ext(y,x) for x,y in product(L,repeat=2))\nassert all(ext(ext(x,y),z)==ext(x,ext(y,z)) for x,y,z in product(L,repeat=3))\nassert all(le(ext(x,z),ext(y,z)) for x,y,z in product(L,repeat=3) if le(x,y))\nassert all(le(b,V(x,y)) for x,y in product(L,repeat=2) if le(b,x) and le(b,y))\nx,y=(1,1),(1,0)\nassert inc(x,b) and le(b,y) and le(y,top) and y!=top and le(x,y)\nprint('global dual meet is t-norm, lattice-only criterion fails',b,x,y)\nprint('CONFIRMED')\n",
+     "output": "global dual meet is t-norm, lattice-only criterion fails (2, 0) (1, 1) (1, 0)\nCONFIRMED\n"
+    },
+    "fact": "取三元链×二元链的对偶格，b 对应原积格 (2,0)，V 取 meet。序和扩张就是全格 meet，确为 t-norm，而 x=(1,1)、y=(1,0) 的对偶次序证实 I_b 中的 x 与 [b,1) 中的 y 可比较。核对原引 Saminger 2006 Theorem 4.8 (p.1410)，其左边是对区间所有 t-norm 同时成立；本文后续 Proposition co444 的固定 T 条件和紧随 Remark 明确区分格条件与运算条件。印式漏掉全称量词的作用域，改成所有 V 的扩张均为 t-norm 当且仅当格条件，即恢复引文与意图。主定理另给固定运算条件，不受影响。来源 https://www.flll.jku.at/div/people/staff/saminger/habilitation/SamingerPlatz_Habilitationsschrift.pdf#page=88。",
+    "at": "2026-12-19T12:35:45Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:35:45Z"
    }
   },
   "A5056.claim_16": {
