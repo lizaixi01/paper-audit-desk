@@ -39440,6 +39440,37 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refuted claim is the paper's Remark 3.1 after Theorem \\ref{abundant}, which weakens simply-rootedness to each set having at most one uncovered lower neighbour. The Lean counterexample is only the degenerate case n=1, F={{0}}; the formalisation also proves `rare_one_gap`, repairing the statement for 2≤n. Remark 3.1 is not used in the proofs of the paper's main theorems (\\ref{abundant}, \\ref{upper-shadow}, or \\ref{abundant-2}), so the main contributions survive.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2017
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper labels: [1] = {1}; F = {{ {1} }}.\nF has 1 member, and 2^(n-1) = 2^0 = 1, so |F| <= 2^(n-1) holds.\nA = [1]: immediate lower covers outside F = [()]; count = 1 (<= 1).\nWeaker cover hypothesis holds: True\nElement 1 frequency in F: 1; 2*frequency = 2, |F| = 1.\nRare elements, satisfying 2*|F_i| <= |F|: []\nConclusion 'there exists a rare element': False\nPrinted statement fails on this instance: True\nCONFIRMED\n",
+     "script": "# Self-contained check of Remark 3.1 in Section 3 of arXiv:1708.01434v1.\n# Paper notation: [n] = {1, ..., n}.\n# Counterexample instance: n = 1 and F = {{1}}.\n\nn = 1\nelement = 1\n\nsingleton = frozenset({element})\nF = frozenset({singleton})\n\ndef immediate_lower_covers(A):\n    \"\"\"All immediate lower covers obtained by deleting one element.\"\"\"\n    return frozenset(frozenset(A - {i}) for i in A)\n\n# Check the weaker hypothesis from Remark 3.1:\n# every set in F has at most one lower cover outside F.\ncover_data = {}\nweak_hypothesis = True\nfor A in F:\n    outside = immediate_lower_covers(A) - F\n    cover_data[A] = (outside, len(outside))\n    if len(outside) > 1:\n        weak_hypothesis = False\n\n# Theorem size condition: |F| <= 2^(n-1).\nsize_bound = 2 ** (n - 1)\nsize_condition = len(F) <= size_bound\n\n# Paper's definition: i is rare in F iff 2*|F_i| <= |F|.\nfreq = {i: sum(1 for A in F if i in A) for i in range(1, n + 1)}\nrare_elements = [\n    i for i in range(1, n + 1)\n    if 2 * freq[i] <= len(F)\n]\nexists_rare = len(rare_elements) > 0\n\nassert n == 1\nassert weak_hypothesis is True\nassert size_condition is True\nassert len(F) == 1\nassert freq == {1: 1}\nassert exists_rare is False\n\nstatement_fails = (\n    weak_hypothesis\n    and size_condition\n    and not exists_rare\n)\n\nprint(\"Paper labels: [1] = {1}; F = {{ {1} }}.\")\nprint(\"F has 1 member, and 2^(n-1) = 2^0 = 1, so |F| <= 2^(n-1) holds.\")\n\nfor A in F:\n    outside, count = cover_data[A]\n    shown = sorted(tuple(sorted(B)) for B in outside)\n    print(f\"A = {sorted(A)}: immediate lower covers outside F = {shown}; count = {count} (<= 1).\")\n\nprint(f\"Weaker cover hypothesis holds: {weak_hypothesis}\")\nprint(f\"Element 1 frequency in F: {freq[1]}; 2*frequency = {2 * freq[1]}, |F| = {len(F)}.\")\nprint(f\"Rare elements, satisfying 2*|F_i| <= |F|: {rare_elements}\")\nprint(f\"Conclusion 'there exists a rare element': {exists_rare}\")\nprint(f\"Printed statement fails on this instance: {statement_fails}\")\n\nif statement_fails:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Remark 3.1，在 n=1、F={{1}} 时，满足 2|F_i|≤|F| 的元素 i 的个数应为至少 1，实际是 0。",
+    "at": "2026-12-19T08:12:21Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:12:21Z"
    }
   },
   "A3264s1.claim_1": {

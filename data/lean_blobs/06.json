@@ -41001,6 +41001,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Example 4.1/Table 7 is genuinely false rather than misprinted: T(b,b)=a, T(c,c)=b and T(c,b)=b, so associativity gives T(T(c,c),b)=a≠b=T(c,T(c,b)); the paper itself later relies on T(b,b)=a, and f0 also fails idempotence (f0(f0(b))=0≠a). This is an illustrative example that does not feed into the identified main Theorem 4.1, so the main theorem and its scope are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Encoded the 10-element lattice of Fig. 3 and printed Table 7 exactly.\nNeutral element 1 holds: True\nCommutativity holds:    True\nAssociativity failures: 50 out of 10^3 triples.\nExplicit associativity witness (x,y,z) = (c,c,b):\n  T(c,c) = b\n  T(b,b) = a\n  T(c,b) = b\n  LHS T(T(c,c),b) = a (index 1)\n  RHS T(c,T(c,b)) = b (index 2)\nSince a != b, associativity fails.\nConsequently the printed operation is not a t-norm, so the printed\nclaim that it is a left-continuous t-norm fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependently checks Example 4.1 / Table 7 of arXiv:2601.07146v1.\n\nThe program uses only integers and the paper's bounded-lattice definition\nof a t-norm.  It constructs the 10-element lattice from Fig. 3 and the\nprinted operation from Table 7, then checks the t-norm axioms relevant\nto the displayed counterexample.\n\"\"\"\n\n# Elements in exactly the row/column order of the printed table:\n# 0, a, b, c, d, h, g, e, f, 1\nNAMES = (\"0\", \"a\", \"b\", \"c\", \"d\", \"h\", \"g\", \"e\", \"f\", \"1\")\nIDX = {name: i for i, name in enumerate(NAMES)}\n\n# Table 7 exactly as printed.  Every entry is an integer element index.\nTABLE = (\n    (0, 0, 0, 0, 0, 0, 0, 0, 0, 0),  # 0\n    (0, 0, 1, 1, 1, 1, 1, 1, 1, 1),  # a\n    (0, 1, 1, 2, 2, 2, 2, 2, 2, 2),  # b\n    (0, 1, 2, 2, 2, 2, 2, 3, 3, 3),  # c\n    (0, 1, 2, 2, 2, 2, 2, 4, 4, 4),  # d\n    (0, 1, 2, 2, 2, 2, 2, 5, 5, 5),  # h\n    (0, 1, 2, 2, 2, 2, 2, 6, 6, 6),  # g\n    (0, 1, 2, 3, 4, 5, 6, 7, 6, 7),  # e\n    (0, 1, 2, 3, 4, 5, 6, 6, 8, 8),  # f\n    (0, 1, 2, 3, 4, 5, 6, 7, 8, 9),  # 1\n)\n\nTOP = IDX[\"1\"]\n\n# Basic integrity checks on the encoded data.\nassert len(NAMES) == 10\nassert len(TABLE) == 10 and all(len(row) == 10 for row in TABLE)\nassert all(0 <= entry < 10 for row in TABLE for entry in row)\n\ndef T(x, y):\n    \"\"\"Exact evaluation of the printed binary operation.\"\"\"\n    return TABLE[x][y]\n\ndef name(x):\n    return NAMES[x]\n\n# A t-norm must have 1 as neutral element and must be commutative.\nneutral_ok = all(T(TOP, x) == x and T(x, TOP) == x for x in range(10))\ncommutative_ok = all(T(x, y) == T(y, x)\n                     for x in range(10) for y in range(10))\n\n# Check associativity: T(T(x,y),z) == T(x,T(y,z)).\nviolations = []\nfor x in range(10):\n    for y in range(10):\n        for z in range(10):\n            lhs = T(T(x, y), z)\n            rhs = T(x, T(y, z))\n            if lhs != rhs:\n                violations.append((x, y, z, lhs, rhs))\n\n# The witness used by the refutation: x = c, y = c, z = b.\nc = IDX[\"c\"]\nb = IDX[\"b\"]\ncc = T(c, c)                 # b\nlhs = T(cc, b)               # T(T(c,c),b)\nrhs = T(c, T(c, b))          # T(c,T(c,b))\n\n# Safety check: the explicitly displayed witness is indeed a violation.\nassert cc == b\nassert lhs == IDX[\"a\"]\nassert rhs == IDX[\"b\"]\nassert lhs != rhs\n\nprint(\"Encoded the 10-element lattice of Fig. 3 and printed Table 7 exactly.\")\nprint(f\"Neutral element 1 holds: {neutral_ok}\")\nprint(f\"Commutativity holds:    {commutative_ok}\")\nprint(f\"Associativity failures: {len(violations)} out of 10^3 triples.\")\nprint(\"Explicit associativity witness (x,y,z) = (c,c,b):\")\nprint(f\"  T(c,c) = {name(cc)}\")\nprint(f\"  T(b,b) = {name(T(cc, b))}\")\nprint(f\"  T(c,b) = {name(T(c, b))}\")\nprint(f\"  LHS T(T(c,c),b) = {name(lhs)} (index {lhs})\")\nprint(f\"  RHS T(c,T(c,b)) = {name(rhs)} (index {rhs})\")\nprint(f\"Since {name(lhs)} != {name(rhs)}, associativity fails.\")\nprint(\"Consequently the printed operation is not a t-norm, so the printed\")\nprint(\"claim that it is a left-continuous t-norm fails on this instance.\")\n\nstatement_fails = (not neutral_ok) or (not commutative_ok) or bool(violations)\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的例 4.1（表 7），在结合性参数 x=y=c、z=b 时，等式右端 T(c,T(c,b)) 应等于左端 T(T(c,c),b) 的值 a，实际是 b。",
+    "at": "2026-12-19T08:12:21Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:12:21Z"
    }
   },
   "A4765.claim_26": {
