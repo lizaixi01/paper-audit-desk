@@ -47231,11 +47231,31 @@
   },
   "A7280.claim_1": {
    "original": "\\begin{theorem}\\label{T:squarefree} Let $n \\geq 2$ be an integer, let $r,s$ be nonnegative integers with $r + 2s = n$, and let $S$ be a finite set of primes. Then there exist infinitely many monic irreducible polynomials $P(x)$ of degree $n$ with integer coefficients having exactly $r$ real roots, such that $\\Delta(P)$ is squarefree and not divisible by any of the primes in $S$. More precisely, for some $c>0$ (depending on $n$ and $S$), the number of distinct squarefree discriminants produced in the range $[-N, N]$ is at least $cN^{1/(n-1)}$.\\end{theorem}",
-   "plain": "编码：P 取 ℤ[X]。goodPoly 要求 P.Monic、natDegree = n、Irreducible、实根数恰为 r（对 P 在 ℝ 上的 roots 去重计数；不可约时根都是单根，故即印刷版的 r 个实根）、判别式 Squarefree（Mathlib 的 Polynomial.discr 在首一多项式上正是印刷版的 Δ(P) = ∏(r_i−r_j)²）且不被 S 中任何素数整除。S 写成 Finset ℕ 并假设逐元素为素数；r,s 的非负性由 ℕ 表示，r + 2s = n 照写。后半句（more precisely）照写为：存在 c > 0，对每个 N，区间 [-N,N] 内 goodPoly 产生的不同判别式集合 discSet 的基数至少为 c·N^{1/(n−1)}（实数幂）。c 的依赖项 n、r、S 都在量词之内。"
+   "plain": "编码：P 取 ℤ[X]。goodPoly 要求 P.Monic、natDegree = n、Irreducible、实根数恰为 r（对 P 在 ℝ 上的 roots 去重计数；不可约时根都是单根，故即印刷版的 r 个实根）、判别式 Squarefree（Mathlib 的 Polynomial.discr 在首一多项式上正是印刷版的 Δ(P) = ∏(r_i−r_j)²）且不被 S 中任何素数整除。S 写成 Finset ℕ 并假设逐元素为素数；r,s 的非负性由 ℕ 表示，r + 2s = n 照写。后半句（more precisely）照写为：存在 c > 0，对每个 N，区间 [-N,N] 内 goodPoly 产生的不同判别式集合 discSet 的基数至少为 c·N^{1/(n−1)}（实数幂）。c 的依赖项 n、r、S 都在量词之内。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7280,
+     "verdict": "problem",
+     "note": "The paper says: “for some c>0 (depending on n and S), the number ... produced in the range [-N, N] is at least cN^{1/(n-1)}.” This is an asymptotic lower bound for large N, whereas the Lean proposition requires it for every N : ℕ. In particular, at N=1 the right side is positive, but no monic irreducible degree-at-least-2 integer polynomial has discriminant ±1, and discriminant 0 is not squarefree, so the displayed set would have to be empty.",
+     "readback": "For every natural n,r,s and every finite set S of primes, if n≥2 and r+2s=n, then the set of monic degree-n irreducible integer polynomials having exactly r real roots, squarefree discriminant, and discriminant not divisible by any prime in S is infinite; moreover, there exists c>0 such that for every natural N, the number of distinct discriminants of such polynomials lying in [-N,N] is at least c times N^(1/(n-1)).",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7293.claim_3": {
    "original": "Suppose that \\left( f_i (z)\\right)_{i=1}^{q} is a polynomial sequence with nonnegative coefficients. Define another polynomial sequence \\left( g_i (z) \\right)_{i=1}^{p} by g_i(z) = z \\sum_{j=1}^{t_i-1} f_j(z) + a_i f_{t_i}(z) + \\sum_{j = t_i+1}^{q} f_j(z), where a_k is 1 or 1+z and 1 \\le t_1 \\le \\cdots \\le t_{p} \\le q. Also, if t_i=t_j for some i<j, then a_i=1+z and a_j=1 can not happen at the same time. If the sequence \\left( f_i (z)\\right)_{i=1}^{q} is interlacing, then so is \\left(g_i (z)\\right)_{i=0}^{p}.",
-   "plain": "f 是 Fin q → ℝ[X] 的序列，g_i 按原文公式 X·Σ_{j<t_i-1}f_j + a_i·f_{t_i} + Σ_{j>t_i}f_j 定义（下标从 1 起，Lean 里换成 0 起）。t 单调不减、a_i 只能是 1 或 1+X、t_i 相同时不允许前者 1+X 后者 1。“非负系数”写成每个系数 ≥0。结论原文写 (g_i)_{i=0}^{p}，下标疑似笔误，按定义里的 i=1..p 处理。"
+   "plain": "f 是 Fin q → ℝ[X] 的序列，g_i 按原文公式 X·Σ_{j<t_i-1}f_j + a_i·f_{t_i} + Σ_{j>t_i}f_j 定义（下标从 1 起，Lean 里换成 0 起）。t 单调不减、a_i 只能是 1 或 1+X、t_i 相同时不允许前者 1+X 后者 1。“非负系数”写成每个系数 ≥0。结论原文写 (g_i)_{i=0}^{p}，下标疑似笔误，按定义里的 i=1..p 处理。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7293,
+     "verdict": "problem",
+     "note": "The paper defines g_i for 1 ≤ i ≤ p but then prints “If the sequence (f_i) is interlacing, then so is (g_i)_{i=0}^{p}.” The Lean conclusion uses only the p indexed polynomials corresponding to g_1,...,g_p and silently changes the printed range 0,...,p to 1,...,p. Since the instruction requires even evident misprints to be preserved, this is not as printed.",
+     "readback": "For all naturals p,q, any nonnegative-coefficient interlacing family f_0,...,f_{q−1}, any nondecreasing sequence t_i in {1,...,q}, and coefficients a_i each equal to 1 or 1+X with the forbidden equal-t pair (a_i=1+X, a_j=1 for i<j) excluded, the p polynomials g_i = X sum_{j<t_i−1} f_j + a_i f_{t_i} + sum_{j>t_i} f_j are pairwise interlacing.",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7293.claim_7": {
    "original": "For positive integers n and r, we have that \\widetilde{A}^+_{n,r}(z) = p_{n,0}^\\mathbf{s}(z) and \\widetilde{A}^-_{n,r}(z) = \\sum_{k=1}^{r-1} p_{n,k}^{\\mathbf{s}}(z), where \\mathbf{s}= (rn,\\ldots, 2r,r). In particular, \\widetilde{A}^+_{n,r}(z) = \\widetilde{E}_{n-1}^{(rn,\\ldots, 2r)}(z).",
@@ -47280,7 +47300,17 @@
   },
   "A7299.claim_4": {
    "original": "Fix any $c$ with $|c| \\geq 25$. For each $n\\geq 1$ and for all $z\\in \\mathbb{C}$ with $\\dist(z, J_c) < \\frac{1}{5\\cdot3^n  |c|^{(n-2)/2}}$ we have $\\lambda_{c}(z) \\leq \\frac{1}{2^n} (\\log|c| + \\log 2) < \\frac{1}{2^{n-1}} \\log |c|.$",
-   "plain": "固定 |c|≥25，对任意 n≥1 和任意到 Julia 集距离 dist(z,J_c) < 1/(5·3^n·|c|^{(n−2)/2}) 的 z，有 λ_c(z) ≤ 2^{−n}(log|c|+log2) < 2^{−(n−1)}·log|c|。Lean 里 J_c 取填充 Julia 集 K_c={z | 轨道有界} 的边界（原文 §2：J=∂K），距离用 Metric.infDist，(n−2)/2 是实指数（Real.rpow）。"
+   "plain": "固定 |c|≥25，对任意 n≥1 和任意到 Julia 集距离 dist(z,J_c) < 1/(5·3^n·|c|^{(n−2)/2}) 的 z，有 λ_c(z) ≤ 2^{−n}(log|c|+log2) < 2^{−(n−1)}·log|c|。Lean 里 J_c 取填充 Julia 集 K_c={z | 轨道有界} 的边界（原文 §2：J=∂K），距离用 Metric.infDist，(n−2)/2 是实指数（Real.rpow）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7299,
+     "verdict": "ok",
+     "note": "The paper states: \"Fix any c with |c| \\geq 25. For each n\\geq 1 and for all z\\in \\C with dist(z, J_c) < 1/(5\\cdot3^n |c|^{(n-2)/2}) ...\" and gives the displayed chain of inequalities. Lean uses the boundary of the filled Julia set as J_c, which is the Julia set for these quadratic polynomials. The restriction n≥1 prevents any natural-number subtraction issue in 2^(n-1), and the strict final inequality is preserved.",
+     "readback": "For every complex c with |c| ≥ 25, every natural number n ≥ 1, and every complex z whose distance to the Julia set J_c is less than 1/(5·3^n·|c|^((n-2)/2)), one has λ_c(z) ≤ (log|c|+log 2)/2^n, and this quantity is strictly less than log|c|/2^(n-1).",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7309.claim_7": {
    "original": "For $3\\le k\\le\\frac{n}{2}$, we have the coefficient-wise relation\n\\[i(U_{2,n},t)\\le i(U_{k,n},t).\\]",

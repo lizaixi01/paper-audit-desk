@@ -45274,7 +45274,17 @@
   },
   "A7292.claim_3": {
    "original": "Suppose r>1 and s<-1 are the only eigenvalues of G different from ±1. (i) One connected component of G has all vertex degrees at least 2, and all other connected components are isomorphic to K_2. (ii) Suppose u and v are distinct vertices with degrees d_u and d_v, and each neighbor of u is also a neighbor of v. Then d_v - d_u ≥ 3.",
-   "plain": "假设是“恰有两个非 ±1 特征值 r>1、s<-1”（HasTwoExceptions G，不要求连通）。(i) 存在连通分量 C，使 C 中每个顶点度数至少 2（度数是邻集基数 Set.ncard），且其他任何连通分量都同构于 K2（C'.toSimpleGraph ≃g 完全图 (Fin 2)）。(ii) 对任意不同顶点 u,v，若 u 的每个邻点也是 v 的邻点，则 d_v - d_u ≥ 3；自然数上写成 vertexDegree G u + 3 ≤ vertexDegree G v，避免减法截断。"
+   "plain": "假设是“恰有两个非 ±1 特征值 r>1、s<-1”（HasTwoExceptions G，不要求连通）。(i) 存在连通分量 C，使 C 中每个顶点度数至少 2（度数是邻集基数 Set.ncard），且其他任何连通分量都同构于 K2（C'.toSimpleGraph ≃g 完全图 (Fin 2)）。(ii) 对任意不同顶点 u,v，若 u 的每个邻点也是 v 的邻点，则 d_v - d_u ≥ 3；自然数上写成 vertexDegree G u + 3 ≤ vertexDegree G v，避免减法截断。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7292,
+     "verdict": "ok",
+     "note": "The paper states: “One connected component of G has all vertex degrees at least 2, and all other connected components are isomorphic to K2,” and that under neighbor inclusion “d_v − d_u ≥ 3.” The Lean form degree(u) + 3 ≤ degree(v) avoids natural-number subtraction and is equivalent over the natural degrees involved.",
+     "readback": "For every finite graph having exactly two eigenvalues outside {±1}, one greater than 1 and one less than -1, there is a connected component all of whose vertices have degree at least 2 while every other component is K2; moreover, if distinct vertices u and v satisfy that every neighbor of u is also a neighbor of v, then degree(u) + 3 ≤ degree(v).",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7296.claim_8": {
    "original": "If n is an even integer, y_3(n,k;1;1,-1)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j}(-2)^{k-j}(2j)!T(n,j). If n is an odd integer, y_3(n,k;1;1,-1)=0.",
@@ -45309,7 +45319,17 @@
   },
   "A7299.claim_2": {
    "original": "For all $c$ with $|c| > 2$ we have $\\log|c| - \\log 2 \\leq \\lambda_c(c) \\leq \\log |c| + \\log 2.$",
-   "plain": "对任意满足 |c|>2 的复数 c，逃逸速率 λ_c(c) 满足 log|c|−log2 ≤ λ_c(c) ≤ log|c|+log2。λ_c(z) 按原文定义为 lim_{n→∞} 2^{−n} log⁺|f_c^n(z)|（log⁺ = max(log,0)）；Lean 里 log⁺ 写成 Real.log (max ‖·‖ 1)，极限用 Filter.limUnder atTop 表示（序列收敛时就是极限，ℝ 是 T2 空间）。"
+   "plain": "对任意满足 |c|>2 的复数 c，逃逸速率 λ_c(c) 满足 log|c|−log2 ≤ λ_c(c) ≤ log|c|+log2。λ_c(z) 按原文定义为 lim_{n→∞} 2^{−n} log⁺|f_c^n(z)|（log⁺ = max(log,0)）；Lean 里 log⁺ 写成 Real.log (max ‖·‖ 1)，极限用 Filter.limUnder atTop 表示（序列收敛时就是极限，ℝ 是 T2 空间）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7299,
+     "verdict": "ok",
+     "note": "The paper states: \"For all c with |c| > 2 we have log|c| - log 2 \\leq \\lambda_c(c) \\leq \\log |c| + \\log 2.\" The Lean escape rate uses max(‖f^n(z)‖,1) before taking logarithms, matching the paper's log^+ convention. The strict condition |c|>2 and both non-strict inequalities match the print.",
+     "readback": "For every complex number c with |c| > 2, the escape-rate function of f_c(z)=z^2+c evaluated at z=c satisfies log|c| - log 2 ≤ λ_c(c) ≤ log|c| + log 2.",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7315.claim_3": {
    "original": "Let $f$ be an elementary circulation in a graph with cycle rank $r$. Then, $\\|f\\|_\\infty \\leq r$.",
