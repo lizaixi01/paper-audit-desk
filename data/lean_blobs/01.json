@@ -46108,11 +46108,31 @@
   },
   "A7285.claim_7": {
    "original": "For every 2-edge-coloring of K_N with N=2^{84Δ+2}Δ^{32Δ}n, at least one of the color classes contains a copy of every graph on n vertices with maximum degree Δ ≥ 2.",
-   "plain": "照印版：Δ ≥ 2，N=2^{84Δ+2}Δ^{32Δ}n；K_N 的任意二染色中存在一种颜色 q，使每个 n 顶点且最大度恰为 Δ 的图 H 都在 q 色子图里有副本（非诱导）。原文用 maximum degree Δ 指最大度参数，按字面取恰为 Δ。"
+   "plain": "照印版：Δ ≥ 2，N=2^{84Δ+2}Δ^{32Δ}n；K_N 的任意二染色中存在一种颜色 q，使每个 n 顶点且最大度恰为 Δ 的图 H 都在 q 色子图里有副本（非诱导）。原文用 maximum degree Δ 指最大度参数，按字面取恰为 Δ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7285,
+     "verdict": "ok",
+     "note": "The paper says: “For every 2-edge-coloring of K_N with N=2^{84Δ+2}Δ^{32Δ}n, at least one of the color classes contains a copy of every graph on n vertices with maximum degree Δ ≥ 2.” The Lean statement preserves the size formula, the single-color quantifier order ∃q∀H, the condition 2 ≤ Δ, and containment as an ordinary rather than induced subgraph.",
+     "readback": "For all natural numbers n and Δ with 2 ≤ Δ, every coloring of the edges of the complete graph on N = 2^(84Δ+2)·Δ^(32Δ)·n vertices has a color q such that every graph H on n vertices whose maximum degree is exactly Δ is contained as a subgraph in the subgraph consisting of edges of color q.",
+     "at": "2026-12-19T15:36:11Z"
+    }
+   ]
   },
   "A7285.claim_9": {
    "original": "Let h be a nonnegative integer and f be such that f(ρ,0)=1. Define α_h=2^{−2h}f(ρ,0)^{−1}f(ρ,2^h−1)^{−1}∏_{i=0}^h f(ρ,2^i−1)^2. Then (α_h,2^{h+1}ρ,ρ,f,2^h−1,2^h−1) is universal.",
-   "plain": "对任意 h、ρ 与 f（满足 f(ρ,0)=1），α_h 按原文定义（乘积 i=0..h），则 (α_h,2^{h+1}ρ,ρ,f,2^h−1,2^h−1) universal。"
+   "plain": "对任意 h、ρ 与 f（满足 f(ρ,0)=1），α_h 按原文定义（乘积 i=0..h），则 (α_h,2^{h+1}ρ,ρ,f,2^h−1,2^h−1) universal。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7285,
+     "verdict": "problem",
+     "note": "The paper states: “Let h be a nonnegative integer and f be such that f(ρ,0)=1. Define α_h=… Then (α_h,2^{h+1}ρ,ρ,f,2^h−1,2^h−1) is universal.” Only the value at degree 0 is required to be nonzero; for h ≥ 1, f(ρ,2^h−1) may be zero, in which case the printed inverse is undefined but Lean evaluates 0⁻¹ as 0. The same totalization can also turn factors in the product into zero without imposing the domain condition required by the displayed fraction, so the Lean proposition permits junk-value cases not represented faithfully by the paper.",
+     "readback": "For every natural number h, real ρ and function f, if f(ρ,0)=1, then the tuple (α_h, 2^(h+1)ρ, ρ, f, 2^h−1, 2^h−1) is universal, where α_h = 2^(−2h)·f(ρ,0)⁻¹·f(ρ,2^h−1)⁻¹·∏_{i=0}^{h} f(ρ,2^i−1)².",
+     "at": "2026-12-19T15:36:11Z"
+    }
+   ]
   },
   "A7296.claim_3": {
    "original": "y_3(n,k;\\lambda;a,b)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j}\\lambda^{j}(bk+j(a-b))^{n}.",

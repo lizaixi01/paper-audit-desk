@@ -44891,15 +44891,45 @@
   },
   "A7271.claim_5": {
    "original": "\\begin{proposition} \\label{prop:structure}\nLet $\\delta > 0$ and $\\n \\geq 1$ be an integer. There is $\\kappa>0$ such that, if $R=\\floor{\\kappa \\log_{d-1} N}$,\nthen the following holds for a uniformly chosen random $d$-regular graph $\\cG$ on $\\qq{N}$,\nwith probability at least $1-o(N^{-\\n+\\delta})$\nfor $N \\geq N_0(d,\\n,\\delta)$ large enough.\n\\begin{itemize}\n\\item All $R$-neighborhoods have excess at most $\\omega$:\n\\begin{equation}\n\\label{e:structure1}\n\\text{for all $i \\in \\qq{N}$, the subgraph $\\cB_R(i,\\cG)$ has excess at most $\\n$.}\n\\end{equation}\n\\item Most $R$-neighborhoods are trees:\n\\begin{equation}\n\\label{e:structure2}\n|\\{i \\in \\qq{N}: \\text{the subgraph $\\cB_R(i,\\cG)$ contains a cycle}\\}| \\leq N^{\\delta}.\n\\end{equation}\n\\end{itemize}\nIn fact, one can take $\\kappa < \\delta/(2\\omega+2)$.\n\\end{proposition}",
-   "plain": "第16页。对每个正δ和正整数ω，取0<κ<δ/(2ω+2)，半径R为κlog_(d−1)N向下取整。以至少1−o(N^(δ−ω))的概率，所有R球的超额不超过ω，含圈的R球的中心数不超过N^δ。超额按删边后可得森林定义。"
+   "plain": "第16页。对每个正δ和正整数ω，取0<κ<δ/(2ω+2)，半径R为κlog_(d−1)N向下取整。以至少1−o(N^(δ−ω))的概率，所有R球的超额不超过ω，含圈的R球的中心数不超过N^δ。超额按删边后可得森林定义。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7271,
+     "verdict": "ok",
+     "note": "The printed Proposition 4.1 states that for δ>0 and integer ω≥1 there is κ>0, specifically one may take κ<δ/(2ω+2), such that with probability at least 1−o(N^{−ω+δ}), every R-neighborhood has excess at most ω and at most N^δ R-neighborhoods contain a cycle. The Lean matches the probability scale, the floor, the excess bound, the count, and the even-order feasibility condition on nd.",
+     "readback": "For all integers d ≥ 3, w ≥ 1, real δ > 0, and every κ with 0 < κ < δ/(2w+2), a uniformly random simple d-regular graph on n vertices has, with probability at least 1−O(n^{δ−w}), radius R_n = floor(κ log_{d−1} n) neighborhoods such that every such neighborhood has at most w excess and at most n^δ vertices have a cyclic radius-R_n neighborhood, eventually for all large even nd.",
+     "at": "2026-12-19T15:36:11Z"
+    }
+   ]
   },
   "A7271.claim_6": {
    "original": "\\begin{proposition}\\label{prop:numberpath}\nLet $\\cG$ be a graph with excess at most $\\n$. Then the following hold.\n\\begin{itemize}\n\\item\nFor any vertices $i,j\\in \\bG$, and any $k\\geq 1$, we have\n\\begin{align}\\label{pathnum}\n|\\{\\text{NBW from $i$ to $j$ of length $\\dist_{\\cG}(i,j)+k-1$}\\}| \\leq 2^{\\n k}.\n\\end{align}\n\\item\nFor any subgraph $\\cH \\subset \\cG$ and two vertices $i,j$ in $\\cH$\nsuch that  $\\cE_\\ell(i,j,\\cG) \\subset \\cH$, we have\n\\begin{align}\\label{pathN}\n|\\{\\text{NBW from $i$ to $j$ of length\n$\\ell+k$ which are not completely in $\\cal H$}\\}|\n\\leq 2^{\\n(k+1)+1}.\n\\end{align}\n\\end{itemize}\nThe graph $\\cG$ does not need to be regular or finite, and self-loops and multi-edges are allowed.\n\\end{proposition}",
-   "plain": "第16页。允许无限图、自环和重边。用边标识区分平行边，用方向位记录遍历方向，按命题前文字要求相隔两步的顶点不相同。分别限制长度为最短距离加k−1的非回溯游走数，以及包含全部长度至多ℓ的路径的子图之外、长度ℓ+k的非回溯游走数。用向有限类型的单射表述上界，不把无限集的基数当作零。"
+   "plain": "第16页。允许无限图、自环和重边。用边标识区分平行边，用方向位记录遍历方向，按命题前文字要求相隔两步的顶点不相同。分别限制长度为最短距离加k−1的非回溯游走数，以及包含全部长度至多ℓ的路径的子图之外、长度ℓ+k的非回溯游走数。用向有限类型的单射表述上界，不把无限集的基数当作零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7271,
+     "verdict": "problem",
+     "note": "The printed Proposition 4.2 says the graph has excess at most ω and allows self-loops and multi-edges. Its first bound uses dist_G(i,j)+k−1, while Lean correctly encodes shortest distance through the universal route condition. The second printed assumption is that E_l(i,j,G)⊂H, meaning every edge lying on any i–j path of length at most ℓ is in H; Lean encodes this by quantifying only over route lengths ≤ l, which is close. However, the Lean `noBack` predicate is not the paper's non-backtracking condition: it demands that consecutive edge-ends satisfy tail(e) ≠ head(f) in the direction written, which is a condition on consecutive oriented edges, whereas the paper only says vertices i_{k−1} ≠ i_{k+1} and the route encoding does not carry a constraint forcing the orientations to align canonically. Also Lean's `excessMulti` formulation via a cut of at most w edges making every uncut edge bridge-like is a different graph-theoretic excess encoding and may fail or differ on loops/multi-edges.",
+     "readback": "For every multigraph encoded by vertex and edge types with endpoints and at most w excess, and for all vertices i,j: first, if L is the shortest route length and k≥1, then the number of non-backtracking i–j routes of length L+k−1 is at most 2^{wk}; second, for any edge set H and l,k with l>0, k≥1, if every i–j route of length at most l lies entirely in H, then the number of non-backtracking i–j routes of length l+k that use at least one edge outside H is at most 2^{w(k+1)+1}.",
+     "at": "2026-12-19T15:36:11Z"
+    }
+   ]
   },
   "A7285.claim_6": {
    "original": "If ρ ≤ 1/30 and G is a graph on N ≥ 4(2/ρ)^{2Δ}α^{−1}n vertices which is (α,1/(2Δ),ρ,Δ)-dense, then G contains every graph H on n vertices with maximum degree at most Δ.",
-   "plain": "照印版：若 ρ ≤ 1/30，N ≥ 4(2/ρ)^{2Δ}α^{−1}n，G 是 (α,1/(2Δ),ρ,Δ)-dense，则 G 包含任意 n 顶点、最大度至多 Δ 的图 H（非诱导副本，SimpleGraph.IsContained）。"
+   "plain": "照印版：若 ρ ≤ 1/30，N ≥ 4(2/ρ)^{2Δ}α^{−1}n，G 是 (α,1/(2Δ),ρ,Δ)-dense，则 G 包含任意 n 顶点、最大度至多 Δ 的图 H（非诱导副本，SimpleGraph.IsContained）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7285,
+     "verdict": "problem",
+     "note": "The paper states: “If ρ ≤ 1/30 and G is a graph on N ≥ 4(2/ρ)^{2Δ}α^{-1}n vertices which is (α, 1/(2Δ), ρ, Δ)-dense, then G contains every graph H on n vertices with maximum degree at most Δ.” The Lean statement allows α = 0, ρ = 0, or Δ = 0 and uses Lean's totalized inverse/division, so α^{-1}, 2/ρ, or 1/(2Δ) silently becomes 0 or involves 0 instead of having its usual domain restriction. In particular, for Δ > 0 and α = or ρ = 0 the size hypothesis becomes trivial and degenerate dense graphs can satisfy the premises while failing to contain an arbitrary H. Thus the proposition is not a faithful formalisation of the intended domain.",
+     "readback": "For every finite graph G on N vertices, natural numbers n and Δ, and real α and ρ, if ρ ≤ 1/30, if 4·(2/ρ)^(2Δ)·α⁻¹·n ≤ N, and if G is (α, 1/(2Δ), ρ, Δ)-dense in the sequence-and-partition sense, then every graph H on n vertices with maximum degree at most Δ is contained as a subgraph in G.",
+     "at": "2026-12-19T15:36:11Z"
+    }
+   ]
   },
   "A7286.claim_1": {
    "original": "Let V be a finite set of mutually independent variables in a probability space, and let A be a finite family of events determined by these variables. If there are real numbers 0 < μ_A < ∞ (A ∈ A) such that P(A) ≤ μ_A / (Σ_{I ⊂ Γ̄(A), I indep.} Π_{B ∈ I} μ_B), then there exists an assignment to the variables V which corresponds to no occurrence of any event from A. Moreover, the Moser-Tardos algorithm resamples an event A at most an expected μ_A times before finding the evaluation, thus the total number of resampling steps is Σ_{A ∈ A} μ_A in expectation.",
