@@ -19592,9 +19592,6 @@
     "publish_at": "2026-12-18T15:59:57Z"
    }
   },
-  "A3250s10.claim_1": {
-   "original": "$$\\lambda({\\vec k})_{diam}=\\frac{1}{4}(1+(\\cos{k_1}\\cos{k_2}+\\cos{k_2}\\cos{k_3} + \\cos{k_1}\\cos{k_3})).$$ $$\\lambda({\\vec k})_{fcc}=\\frac{1}{3}(\\cos{k_1}\\cos{k_2}+\\cos{k_2}\\cos{k_3} + \\cos{k_1}\\cos{k_3}).$$ $$P({\\vec 0};1)=\\frac{1}{(2\\pi)^3}\\int_{-\\pi}^{\\pi}  \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1\\, dk_2\\, dk_3}{1-\\lambda({\\vec k})},$$ $$P({\\vec 0};1)_{diamond}=\\frac{3}{\\pi^3}[\\Gamma(1/3)]^6=\\frac{4}{3}P({\\vec 0};1)_{fcc} \\approx 1.79288$$"
-  },
   "A3267s1.claim_1": {
    "original": "Assume that $p$ is a prime and $g \\in {\\rm GL}_N ({\\mathbb R})$ has order $p$. Then $p \\leq N+1$."
   },
@@ -22759,9 +22756,6 @@
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
    }
-  },
-  "A3520s2.claim_1": {
-   "original": "Instead of Bethe equations, it is often better to use the Baxter equation\\n\\begin{align}\n(u^{+})^L\\wQ^{--}+(u^{-})^L\\wQ^{++}\\propto T\\,\\wQ\\,.\n\\end{align}\nOne demands that $T$ is a polynomial in $u$. The demand can be implemented, in style of section~\\ref{sec:magic}, as conditions on the coefficients $c^{(k)}$:\n\\begin{align}\\label{Remainder2}\n0={\\rm Remainder}[\\ (u^{++})^L\\wQ^-+(u^{--})^L\\wQ^+,\\wQ\\ ].\n\\end{align}"
   },
   "A3555.claim_7": {
    "original": "For every odd prime $p$ and every integer $r\\ge 3$ there exist $k(p,r)\\in \\mathbb N$ and $c(p,r)>0$ with the following property. For every $m\\in \\mathbb N$, the finite group $G=PGL_r(\\mathbb F_{p^m})$, where $\\mathbb F_{p^m}$ is the field of cardinality $p^m$, has a symmetric generating set $S\\subseteq G$ of size bounded above by $k(p,r)$, such that the following holds. Consider the $r$-regular hypergraph $H$ whose vertex set is $G$ and whose hyperedges are those $r$-tuples $\\{g_1,\\ldots,g_r\\}\\subseteq G$ with $g_ig_j^{-1}\\in S$ for all distinct $1\\le i,j\\le r$ (i.e., $H$ is the hypergraph consisting of all cliques of size $r$ in the Cayley graph induced by $S$). Then there exist arbitrarily large integers $m$ for which the hypergraph $H$ has overlap number at least $c(p,r)>0$.",
@@ -27477,44 +27471,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression\n  Fin n\nhas type `Type` which does not have the necessary form.",
-     "Type mismatch\n  fun f => Subtype.restrict ?m.21 f ?m.22\nhas type\n  (f : (x : ?m.18) → ?m.19 x) → ?m.19 ↑?m.22\nbut is expected to have type\n  ?m.10",
-     "Type mismatch\n  fun f => Subtype.restrict ?m.21 f ?m.22\nhas type\n  (f : (x : ?m.18) → ?m.19 x) → ?m.19 ↑?m.22\nbut is expected to have type\n  ?m.41 𝕜 n k L S hS T"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_41 asserts printCore ↔ row-independence of one specific C (a basis of orth L), while claim_1 asserts kcore ↔ column-independence of ALL generating matrices of dualSpace L; additionally claim_41's existential uses '",
-     ".check/Sub_S3755s41.lean:9:42: error: typeclass instance problem is stuck",
-     ".check/Sub_S3755s41.lean:108:33: error: typeclass instance problem is stuck"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none — the only divergences are encodings, not content: claim_41 uses a concrete generator matrix C with hypotheses `Set.range (enc C) = (orth L : Set _)` and `rk C univ = m` over `[Field K] [Fintype K]`, while claim_1 is basis-free via `dualSpace L = ⨅ v ∈ L, LinearMap.ker (dotLin v)` over an arbitrary `[Field F]`; but `Set.range (enc C) = orth L` + `rk C univ = m` says exactly that the columns `C i` are the columns of an (n−dim L)×n generator matrix of L^⊥ (rows `enc C (e_j)` span L^⊥ and are independent), so `LinearIndependent K (fun i : S => C i.val)` is the same condition as `∀ M, isGenMatrix (dualSpace L) M → colsIndep M S`, and `∃ U, S ⊆ U ∧ U.card = m ∧ rk C U = m` (an information set of L^⊥) is equivalent to `∃ T ⊇ S, infoCoord (dualSpace L) T` (independent columns at T extend to a full information set, and conversely).",
-      "why": "Both files faithfully render the paper's two characterizations of a k-core for L (no vector of L supported in S, quantifying over all v ∈ L exactly as printed): S is contained in some set of information coordinates of L^⊥, and equivalently the |S| columns of the (n−dim L)-by-n generator matrix of L^⊥ corresponding to S are linearly independent; the equivalence proofs failed only because one statement is phrased through an explicit column family C over finite fields while the other is phrased basis-free through `dualSpace`, so the bridge is a genuine mathematical translation (constructing a generator matrix from the abstract dual and vice versa), not a syntactic match.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none in substance: the first uses a fixed full-rank representing C and a full-size U, while the second uses arbitrary generators and an unbounded T, but column independence is basis-invariant and independent column sets extend to information sets",
-      "why": "Both copy the printed k-core definition literally, including the zero vector, whose empty support is contained in every S; hence both stated equivalences are false (already for S=empty and L=bottom, where the column side is true) and therefore equivalent. The differing presentations of generators and information sets are extensionally the same by basis-invariance of column independence.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T03:33:39Z"
    }
   },
   "A3755.claim_51": {
@@ -37663,9 +37619,6 @@
   "A3800s7.claim_1": {
    "original": "\\begin{lem} Given fixed vectors $v_1\\ldots v_n\\in \\R^d$ and\n$\\epsilon>0$, let\n$Q_{k\\times d}$ be a random $\\pm 1/\\sqrt{k}$ matrix (i.e., independent Bernoulli entries)\nwith $k\\ge 24\\log n/\\epsilon^2$. Then with probability at least $1-1/n$\n\\[(1-\\epsilon)\\|v_i-v_j\\|_2^2\\le \\|Qv_i-Qv_j\\|_2^2\\le\n(1+\\epsilon)\\|v_i-v_j\\|_2^2\\] for all pairs $i,j\\le n$.\n\\end{lem}"
   },
-  "A3269s83.claim_1": {
-   "original": "Conjecture Let $q=p$. For the standard Reed-Solomon code with $D={\\bf F}_p^*$,  the set $\\{u\\in {\\bf F}_p^n \\big| d(u)=k\\}$ gives the set of all deep holes."
-  },
   "A3351s16.claim_1": {
    "original": "Let $\\mathcal{A}$ be a $(M,L_1)$-CCC and $\\mathcal{B}$ be a $(M,L_2)$-CCC. Let\n  \\begin{align}\n    \\mathbf{C}^m = \\begin{bmatrix}\n\t\t\\mathbf{A}^m|\\mathbf{B}^m\\\\\n        \\mathbf{A}^m|-\\mathbf{B}^m\n\t\\end{bmatrix}_{2M\\times(L_1+L_2)}\n  \\end{align}\n   be an matrix of size $2M\\times (L_1+L_2)$, where $-\\mathbf{B}^m$ means that the additive inverse of $\\mathbf{B}^m$ over $\\mathbb{Z}_q$, and\n  \\begin{align}\n    \\mathbf{A}^m|\\mathbf{B}^m=\\begin{bmatrix}\n\t\t\\mathbf{a}_0^m|\\mathbf{b}_0^m\\\\\n        \\mathbf{a}_1^m|\\mathbf{b}_1^m\\\\\n        \\vdots\\\\\n\t\t\\mathbf{a}_{M-1}^m|\\mathbf{b}_{M-1}^m\n\t\\end{bmatrix}_{M\\times(L_1+L_2)}.\n  \\end{align}\n  Then $\\mathcal{C}=\\{\\mathbf{C}^0,\\mathbf{C}^1,\\cdots,\\mathbf{C}^{M-1}\\}$ be a $(M,2M,L_1+L_2)$-MOCSS."
   },
@@ -37869,9 +37822,6 @@
   },
   "A3608s4.claim_1": {
    "original": "We now present the main result of this section, which characterizes the communication rate of the coded scheme. Let $p = \\frac{s -q/n}{q - q/n}$.\n\\begin{theorem}[Coded Shuffling Rate]\\label{thm1}\nCoded shuffling achieves communication rate\n\\begin{align}\\label{eq:r2}\nR_{c} =  \\frac{q}{(np)^2}\\left ( (1-p)^{n+1} +  (n-1)p(1-p)  - (1-p)^2 \\right )\n\\end{align}\n(in number of data rows transmitted per iteration from the master node), which is significantly smaller than $R_u$ in \\eqref{eq:r1}.\n\\end{theorem}\n[Setup conventions: $q/n \\leq s$, $s \\leq q$, $|S^t_i| = q/n$; $R_{u} = n \\times \\frac{q}{n}(1 - s/q) = q (1 - s/q)$ from \\eqref{eq:r1}; the coded transmission rate is $R_c = \\sum_{i =2}^n {n \\choose i} \\frac{q}{n} \\frac{i-1}{n}p^{i - 2}(1-p)^{n - (i-1)}$ from \\eqref{rate1}.]"
-  },
-  "A3244s63.claim_1": {
-   "original": "Hence, when $r=3$ and $\\alpha=1$, $W_n=W_{1,n}^{(1)}$ is the original Lehmer-Euler number."
   },
   "A3478s19.claim_1": {
    "original": "Theorem [Logarithmically averaged nonasymptotic Elliott conjecture] Let $a$ be a natural number, and let $b,h$ be integers with $h \\neq 0$. Let $\\eps > 0$, and suppose that $A$ is sufficiently large depending on $\\eps,a,b,h$. Let $x \\geq \\frac{x}{\\log x} \\geq \\omega \\geq A$, and let $g_1,g_2\\colon \\N \\to S^1$ be completely multiplicative functions such that \\eqref{tax0} holds for all Dirichlet characters $\\chi$ of period at most $A$, and all real numbers $t$ with $|t| \\leq Ax$. Then $$ \\left|\\sum_{x/\\omega < n \\leq x} \\frac{g_1(an + b) g_2(an + b+h)}{n}\\right| \\leq \\eps \\log \\omega.$$ where \\eqref{tax0} is $\\sum_{p \\leq x} \\frac{1 - \\operatorname{Re} g_1(p) \\overline{\\chi(p)} p^{-it}}{p} \\geq A$, $\\N=\\{1,2,\\dots\\}$, and $S^1=\\{z\\in\\C:|z|=1\\}$."
@@ -45293,6 +45243,18 @@
   "A7893.claim_7": {
    "original": "For any $\\varepsilon>0$, we have $$ \\mathfrak{S}_{\\delta}^{\\mu_2}(x, D) \\ll_{\\varepsilon} \\big((xD^3)^{1/7} + (xD^2)^{1/6}\\big)x^{\\varepsilon} $$ uniformly for $x\\ge 3$, $1\\le D\\le x^{8/11}$ and $0\\le \\delta\\le \\varepsilon^{-1}$, where the implied constant depends on $\\varepsilon$ only.",
    "plain": "权重为无平方因子正整数的示性函数。保留七次根和六次根两项，常数只允许依赖 ε。"
+  },
+  "A3244s63.claim_1": {
+   "original": "Hence, when $r=3$ and $\\alpha=1$, $W_n=W_{1,n}^{(1)}$ is the original Lehmer-Euler number."
+  },
+  "A3250s10.claim_1": {
+   "original": "$P(\\vec{0};1)_{diamond} = \\frac{1}{(2\\pi)^3} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2 dk_3}{1 - \\frac{1}{4}(1 + \\cos k_1 \\cos k_2 + \\cos k_2 \\cos k_3 + \\cos k_1 \\cos k_3)} = \\frac{3}{\\pi^3}[\\Gamma(1/3)]^6$."
+  },
+  "A3269s83.claim_1": {
+   "original": "For the standard Reed-Solomon code, that is, $D={\\bf F}_q^*$ and thus $n=q-1$, there is the following interesting conjecture of Cheng-Murray \\cite{CM}. … \\textbf{Conjecture} Let $q=p$. For the standard Reed-Solomon code with $D={\\bf F}_p^*$, the set $\\{u\\in {\\bf F}_p^n \\big| d(u)=k\\}$ gives the set of all deep holes."
+  },
+  "A3520s2.claim_1": {
+   "original": "Instead of Bethe equations, it is often better to use the Baxter equation (u^+)^L Q^{--} + (u^-)^L Q^{++} ∝ T Q. One demands that T is a polynomial in u. The demand can be implemented, in style of section III, as conditions on the coefficients c^{(k)}: 0 = Remainder[(u^{++})^L Q^- + (u^{--})^L Q^+, Q]."
   }
  }
 }

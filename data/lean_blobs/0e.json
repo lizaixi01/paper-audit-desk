@@ -4672,12 +4672,6 @@
      "effort": "unknown"
     }
    },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
    "judge": {
     "severity": "轻微",
     "agree": true,
@@ -4725,37 +4719,6 @@
     "tiebreak": false,
     "scale": 3,
     "rejudged_at": "2026-12-14T23:32:07Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Type mismatch\n  h.left\nhas type\n  Audit.A2527.eg (Audit.A2527.starB lam x 1) n =\n    Audit.A2527.eg (Audit.A2527.littleB lam x 1) n + Audit.A2527.eg (Audit.A2527.littleB lam (x - 1) 1) n\nbut is expected to have type\n  Audit.A2527s1.type2DegBern2 lam x n = Audit.A2527s1.degBern2 lam 1 x n + Audit.A25",
-     "Type mismatch\n  h.right r hr\nhas type\n  ∑ m ∈ Finset.range (n + 1),\n      Audit.A2527.eg (Audit.A2527.littleB lam x r) m * Audit.A2527.conn (PowerSeries.exp ℝ - 1) n m =\n    ∑ m ∈ Finset.range (n + 1),\n      ↑(n.choose m) * Audit.A2527.eg (Audit.A2527.bigStar (2 * x / lam - ↑r)) (n - m) * lam ^ (n -",
-     "Type mismatch\n  h.left\nhas type\n  Audit.A2527s1.type2DegBern2 a x n = Audit.A2527s1.degBern2 a 1 x n + Audit.A2527s1.degBern2 a 1 (x - 1) n\nbut is expected to have type\n  Audit.A2527.eg (Audit.A2527.starB a x 1) n =\n    Audit.A2527.eg (Audit.A2527.littleB a x 1) n + Audit.A2527.eg (Audit.A2527.littl"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Not in the formulas (both transcribe (23) and the second identity identically, with the same quantifiers ∀ λ≠0, ∀ x, ∀ n, ∀ r≥1, the same 2*x/λ-r, λ^(n-m), S_2(m+r,r)/binom(m+r,r), 2^(m+r-n)), but in what the polynomial symbols mean. First: `eg (f : ℝ⟦X⟧) (n : ℕ) : ℝ := n.factorial * coeff n f` applied to genuine series `littleB a x k := uD a ^ k * binP x`, `starB`, `bigStar`, with `uD a := (dropX (logD a))⁻¹` = t/log_λ(1+t). Second: `degBern2 lam alpha x n := iteratedDeriv n (degBern2Gen lam alpha x) 0` with `degBern2Gen lam alpha x t := (t / logDeg lam (1 + t)) ^ alpha * (1 + t) ^ x` (likewise `type2DegBern2Gen` and `type2BernGen`). Since `logDeg lam (1+0) = (1/lam)*(1^lam-1) = 0`, Lean evaluates the base at t=0 as 0/0 = 0, while the generating function's value there is 1 (resp. 2 for (22), 1/2 for (1)); each function is discontinuous at 0, so `iteratedDeriv n ... 0` returns the junk value 0 instead of n!·[t^n]. E.g. λ=1, x=1/2, n=2: the first conjunct reads 1/2 = 0 + 0 in the second",
-      "why": "The paper defines these numbers by the printed expansions \"(t/log_λ(1+t))^α (1+t)^x = ∑_{n=0}^∞ b_{n,λ}^{(α)}(x) t^n/n!\", \"((1+t)-(1+t)^{-1})/log_λ(1+t) (1+t)^x = ∑ b*_{n,λ}(x) t^n/n!\" and \"t/(e^t-e^{-t}) e^{xt} = ∑ B*_n(x) t^n/n!\"; only the first version computes n!·coeff n of those series, while the second takes derivatives at the point where its Lean function is 0/0 = 0 and therefore does not produce the printed coefficients at all.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'starB a x 1' is built from '(dropX (binP 1 - binP (-1)) * uD a)^1 * binP x' and 'bigStar x' from '(dropX (exp ℝ - rescale (-1:ℝ) (exp ℝ)))⁻¹ * rescale x (exp ℝ)', with 'eg f n = n.factorial * coeff n f' (constant terms 2, 1, 1/2). Second: 'degBern2 lam alpha x n := iteratedDeriv n (degBern2Gen lam alpha x) 0' with 'degBern2Gen lam alpha x t := (t / logDeg lam (1+t))^alpha * (1+t)^x', and similarly 'type2BernGen x t := t/(Real.exp t-Real.exp (-t))*Real.exp (x*t)'; at t=0 these raw quotients are 0/0=0 in Lean, so the n=0 values, and generically derivatives at this removable singularity, are 0 rather than the printed generating coefficients.",
-      "why": "Paper eq22 defines b* by '((1+t)-(1+t)^{-1})/log_lambda(1+t) (1+t)^x = sum b_{n,lambda}^*(x)t^n/n!', eq17 likewise defines b^{(alpha)}, and eq1 defines B^* by 't/(e^t-e^{-t})e^{xt}=sum B_n^*(x)t^n/n!'; their constant coefficients are 2, 1 and 1/2. The first formal-power-series version gives those, while the second's pointwise real quotients give 0 at t=0, so only the first follows the printed text.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T06:50:39Z",
-    "rule": 2
    }
   },
   "A2527.claim_2": {
@@ -28581,37 +28544,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "second_hint": "- Lean quantifies over arbitrary independent P and v, with no relation between them. In the paper's proof (pp. 9-11, Equation (15) discussion following Definition 12/Def:KCore and Theorem ParityLocalityUpperGeneral), the P_i are the supports of the specific vectors v_i spanning L, with the structural size/intersection properties of that construction; Lean retains only the two stated values of |M| and drops the support relation and those structural hypotheses, so its universal statement ranges over many P,v pairs not covered by the printed observation.\n- Lean quantifies over an arbitrary field F and arbitrary naturals n,k,d,r,t subject only to the |M| equations. The printed context is over F_q with q a prime power (large in Theorem ParityLocalityUpperGeneral: 2<d<r+3, r<k, r|k, t=k/r in the proof), and Definition Def:KCore defines a k-core for L subseteq F_q^n. Dropping the finite-field and parameter hypotheses enlarges the quantified domain beyond the printed statement.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_18` requires only `Fintype.card K > Fintype.card ι ^ (t*r)` and imposes no prime-power hypothesis, whereas `claim_1` additionally requires `∃ p e : ℕ, p.Prime ∧ e ≠ 0 ∧ q = p ^ e` and `q > k * n ^ k`.",
-     ".check/Sub_S3748s18.lean:16:6: error: Type mismatch",
-     ".check/Sub_S3748s18.lean:19:12: error(lean.unknownIdentifier): Unknown identifier `FiniteField.card_eq_pow`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both use the paper’s indexing after identifying v₀ with u and v_{i+1} with the ith local packet; the existential gap condition ranges only over the t local packets, not over u. The second statement’s extra mSet-cardinality equality follows from the support-size, disjointness, and intersection hypotheses, so it does not change the proposition.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Under the obvious bijection between the first statement's data (u plus v : Fin t → ι → K) and the second's (v : Fin (t+1) → Fin n → F with v 0 heavy, P i = suppSet (v i)), every hypothesis and the conclusion coincide exactly: n = k+t+d−2, q > k·n^k, 2 < d < r+3, r < k with r | k (k = t·r), heavy support k+1−(t−1)(d−3), packets of size r+1 pairwise disjoint, heavy–light intersections r+3−d, |M| = d−2 (the second's extra cardinality conjuncts are derivable from its other hypotheses), flat heavy vector, injective light vectors, and the same RHS with gap threshold r+2−d; and both reproduce Definition 12 exactly as printed — quantifying over all vectors of L including 0, so the k-core side is constantly false, faithfully mirroring the paper's printed definition. The failed equivalence proofs were due to surface encoding (Fin(t+1) with index 0 vs a separate u, ℕ- vs ℤ-arithmetic, redundant cardinality hypotheses), not to any semantic divergence, and both readings match the paper.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
    }
   },
   "A3748.claim_31": {
@@ -28654,36 +28586,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3748s31.lean:13:21: error: Application type mismatch: The argument",
-     ".check/Sub_S3748s31.lean:13:23: error: type class instance expected",
-     ".check/Sub_S3748s31.lean:13:45: error: type class instance expected"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both statements are logically equivalent: bijectivity of the matching is equivalent to the first statement's injectivity plus equal cardinalities, and invertibility of the resulting square matrix is equivalent to bijectivity of its multiplication map. Both also match Theorem 28, including the vacuous Hall condition for the empty subset, and quantify over all supports in the span.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalise Theorem 28 literally: q ≥ n (n ≤ card K / n ≤ q with q = card F), n = k+h, supports matching the graph (implicit in the first via nz/nbr read off C, explicit in the second via `∀ j, suppVec (c j) = neigh E j`, which forces E to be exactly the support relation of c), general position (bijective mulVec of the square submatrix ↔ existence of a two-sided inverse, given the perfect matching forces |I| = |J|), and Supp(span) = {∪_{j∈J}Γ(j) \\ I : ∀ I' ⊆ I, |Γ_J(I')| > |I'|} — both quantifiers `∀ I₁ ⊆ I` and `∀ I' , I' ⊆ I →` range over all subsets including ∅, exactly as printed (so both are equally degenerate, since I' = ∅ gives 0 > 0). The remaining gaps are presentational only: Set equality vs. pointwise ↔, transpose of the submatrix, and Finset.univ.filter vs. J.filter, all provably equal, so the statements are equivalent and both faithful.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
    }
   },
   "A3748.claim_44": {
@@ -29256,37 +29158,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "second_hint": "- Lean quantifies over d₂ : V₂ → ℕ with only 0 < d₂ v and f v ≤ d₂ v, with no upper bound by Δ. In the paper's Lower bound section, Δ is introduced by 'Suppose G has maximum degree Δ', so every vertex degree is ≤ Δ, in particular d_v ≤ Δ for v ∈ V₂ (the V₂ in eq. lower-expand-divide). The Lean statement therefore ranges over a larger set of d₂ values than printed.\n- Lean allows f v = d₂ v (only f v ≤ d₂ v is assumed). In the paper V₂ is the set of vertices at distance exactly 2 from w, and for u ∈ V₂, e_u is the number of neighbors in V₁ and f_u the number of remaining neighbors with e_u + f_u = d_u; since u is at distance 2, e_u ≥ 1, i.e. f_u < d_u (cf. the equality discussion: f_v = d_v is 'impossible unless V₂ is empty since every vertex in V₂ is adjacent to some vertex in V₁'). The Lean hypothesis f v ≤ d₂ v omits this strict bound.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_15 quantifies over connected graphs (`∀ (V : Type) [Fintype V] ... (G : SimpleGraph V), G.Connected → ...`), imposing implicit graph-realizability constraints on degree sequences, while claim_1 quantifies over arbi",
-     "Application type mismatch: The argument\n  delta\nhas type\n  ℕ\nbut is expected to have type\n  SimpleGraph (Fin (delta + n + 1))\nin the application\n  hG (Fin (delta + n + 1)) delta",
-     "Invalid projection: Projections cannot be used on functions, and\n  hmax\nhas function type\n  ∀ (j : V), Audit.A3761.deg G Finset.univ j ≤ Audit.A3761.deg G Finset.univ w"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The second statement drops all graph-realizability constraints on the V_2 data: it quantifies '(n : ℕ) ... (d2 : Fin n → ℕ) (hd2 : ∀ i, 1 ≤ d2 i ∧ d2 i ≤ delta) (f : Fin n → ℕ) (hf : ∀ i, f i < d2 i)' with n and the d2/f values completely arbitrary, whereas the first statement ties these quantities to an actual graph: '∏ u ∈ layer2 G univ w, rootL p (deg G (restV G univ w) u+1)/rootL p (deg G univ u+1)' where 'layer2 G univ w' is the set of vertices at distance 2 from the maximum-degree vertex w and 'deg G (restV G univ w) u' is f_u in the graph G. This is not a harmless generalization: taking delta = 1, n = 1, d2 0 = 1, f 0 = 0, lam = 1, the second claim requires (2) + 2/√3 ≥ 2√3, which is false, while no graph realizes this datum (if Δ = deg w = 1, the unique neighbor of w is a leaf, so V_2 = ∅ and n must be 0).",
-      "why": "Equation (4) of the paper is a statement about an actual connected graph G with a maximum-degree vertex w: the degrees d_v and the counts f_v are degrees in G and in G - w - N(w), which is exactly what claim_15 encodes via layer2/restV/deg; claim_1 replaces these by arbitrary integers in [1,δ] subject only to f i < d2 i, an over-generalization that is in fact false (e.g., delta = 1 case above), so the two Lean statements are not equivalent and only the first matches the paper.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First quantifies '∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V), G.Connected → ∀ (w : V) (p : ℝ), maximumAt G univ w → 0 < p' and builds neighbours, V2 and degrees from G; second quantifies '∀ (delta : ℕ) (hdelta : 1 ≤ delta) (n : ℕ) ... (d1 : Fin delta → ℕ) ... (d2 : Fin n → ℕ) ... (f : Fin n → ℕ) (hf : ∀ i, f i < d2 i)' with d1, d2 and f independent apart from pointwise bounds, with no graph, realizability or linkage between them.",
-      "why": "Equation (4) is derived for a connected graph at a maximum-degree vertex w, with V1=N(w), V2 the distance-2 vertices and d_v, f_v actual linked graph degrees. The paper makes no claim for arbitrary independent tuples satisfying only 1≤d≤Δ and f<d, while claim_1 does; claim_15 encodes the graph-bound statement.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T23:46:44Z"
    }
   },
   "A3761.claim_23": {

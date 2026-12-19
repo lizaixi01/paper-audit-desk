@@ -11134,37 +11134,6 @@
     "at": "2026-12-13T13:32:46Z",
     "passed": true,
     "publish_at": "2026-12-13T13:32:46Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "unexpected token ')'; expected command",
-     "linarith failed to find a contradiction\nh : Audit.A3064.claim_17\na b c : ℂ\nn k : ℕ\nha : a + b = 1\nhb : a * b = -1\nhc : (a - b) / 2 = c\nhc5 : c = ↑√5 / 2\n⊢ False\nfailed",
-     "Unknown constant `PowerSeries.coeff_eq_zero`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "None; both Lean statements are mathematically equivalent.",
-      "why": "Theorem 15 states: \"Let $a+b=1$, $ab=-1$ and $\\frac{a-b}{2}=c=\\frac{\\sqrt{5}}{2}$. Then we have $L_{n}^{(k)}=\\sum_{j=0}^{k}\\binom{k}{j}(2j)!(-2)^{k-j}\\sum_{m=0}^{[n/2]}\\binom{n}{2m}c^{2m}y_{2}(m,j;1)\\left(\\frac{k}{2}\\right)^{n-2m}$.\" Both versions force $a=(1+\\sqrt{5})/2$, $b=(1-\\sqrt{5})/2$, and $c=\\sqrt{5}/2$ (whether quantified over `ℝ` or `ℂ`), define $L_n^{(k)}$ and $y_2(m,j;1)$ equivalently (via EGF coefficients in `Audit.A3064.claim_17` and explicit binomial sums in `Audit.A3064s17.claim_1`), and both preserve the printed `y2 m j 1`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3064.claim_17 quantifies a, b, c over ℝ (∀ (a b c : ℝ)) and uses L_nk, whereas Audit.A3064s17.claim_1 quantifies a, b, c over ℂ (∀ (a b c : ℂ)) and uses lucasOrder.",
-      "why": "The paper states 'Let a+b=1, ab=-1 and \\frac{a-b}{2}=c=\\frac{\\sqrt{5}}{2}', using real numbers for a, b, and c, which matches Audit.A3064.claim_17.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3064.claim_26": {
@@ -27448,36 +27417,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Statement 2 (`Audit.A3755s18.claim_1`) includes an extra hypothesis `(∃ p m : ℕ, p.Prime ∧ 0 < m ∧ Fintype.card F = p ^ m)` (the field must have prime-power cardinality) that has no counterpart in Statement 1 (`Audit.A37",
-     ".check/Sub_S3755s18.lean:13:27: error: Application type mismatch: The argument",
-     ".check/Sub_S3755s18.lean:13:47: error: Function expected at"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both statements formalize the same content of the paper's Definition 12 (the k-core, taken as printed, i.e. quantifying over ALL vectors of L including 0, so printCore/paperKCore are the zero-inclusive reading in both) and the same hypothesis/conclusion structure: 'k = t*r' vs 'r ∣ k, t = k/r', 'n = t*r+t+d-2' vs 'n = k+k/r+d-2', the weight condition |supp u| = k-(t-1)(d-3)+1, packets of size r+1 pairwise disjoint with |P_i ∩ P_0| = r+3-d, flatness of u=v_0, injectivity of the v_i on their supports, the field bound k·n^k < |F|, and identical right-hand sides (no packet inside S, and either M ⊄ S or a gap at threshold r+2-d); the apparent mismatches are all cosmetic or derivable — Fin t vs Icc 1 t indexing, ℕ vs ℤ arithmetic, the redundant prime-power hypothesis, and the first statement's extra hypothesis 'M.card + 2 = d', which follows from the others since |M| = |P_0| - t(r+3-d) = d-2. So the two Prop's are interdervable via the dictionary k=t*r, n=card ι, u=v_0, P_i=nz(v_i); the fail",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Under k=t*r, n=card ι, P0=supp u and Pi=supp vi, both encode the same Equation (15) characterization. The extra-looking hypotheses in each version—M.card+2=d in the first and prime-power/divisibility/positivity conditions in the second—are derivable from the remaining finite-field and cardinality hypotheses, and both apply the core predicate only to sets of size k.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T00:44:56Z"
    }
   },
   "A3755.claim_52": {
@@ -39806,10 +39745,8 @@
     "publish_at": "2026-12-19T10:13:16Z"
    },
    "ai_equiv": {
-    "tries": 2,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
+    "tries": 3,
+    "errors": []
    }
   },
   "A5039.claim_5": {
@@ -44418,7 +44355,25 @@
      "readback": "从 Lean 命题读回（Example 4.7）：∀ (K : Type) [Field K] [Fintype K] (n : ℕ), 1 < n → let q : ℤ := (Fintype.card K : ℤ) let cnt : ℕ := open Classical in ((monicDeg K n).filter (fun p => ∀ s : K[X], s.Monic → Irreducible s → (UniqueFactorizationMonoid.normalizedFactors p).count s ≠ 1)).card (cnt : ℤ) = q ^ (n / 2) + q ^ (n / 2 - 1) - q ^ ((n - 1) / 3)",
      "at": "2026-12-18T10:13:07Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7901,
+    "at": "2026-12-19T13:16:13Z",
+    "module": "Sub.S7901",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A6035.claim_2": {
    "original": "If q = 3 (mod 4), then det A_2(t) = ((q-1)/2 * t - 1) * q^((q-3)/4).",

@@ -25801,9 +25801,6 @@
     }
    ]
   },
-  "A3222s77.claim_1": {
-   "original": "Of particular interest are the homogeneous signatures of K_n. Recall that K_n has eigenvalues 0 with multiplicity n-1 and n-1 with multiplicity 1."
-  },
   "A3600s2.claim_1": {
    "original": "F(ξ) F(ξ') ≤ G(ξ + ξ')^2"
   },
@@ -27869,36 +27866,6 @@
     "at": "2026-12-15T02:16:59Z",
     "passed": true,
     "publish_at": "2026-12-15T02:16:59Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3748s25.lean:17:35: error: Application type mismatch: The argument",
-     ".check/Sub_S3748s25.lean:110:24: error: Application type mismatch: The argument"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "difference": "Both formalizations encode the exact same mathematical statement (and both are false in Lean because `I' = ∅ ⊆ I` yields `0 > 0`, matching the printed text's unguarded \"for every $I' \\subseteq I$\"). Superficial differences: `Audit.A3748` indexes vectors by an arbitrary finite type `ι : Type`, defines the bipartite graph implicitly from `C j i ≠ 0`, expresses general position via `Function.Bijective (submat C I J).mulVec`, and uses `Finset.card` of `nbr C J I'`; `Audit.A3748s25` indexes vectors by `Fin h`, introduces an explicit graph relation `E : Fin k → Fin h → Prop` with `supportsMatchingG E c`, adds the redundant finite-field cardinality hypothesis `∃ p e, p.Prime ∧ 0 < e ∧ q = p ^ e` with `Fintype.card F = q`, expresses general position via `Matrix.det ≠ 0`, and uses `Set.ncard`.",
-      "equivalent": true,
-      "matches": "both",
-      "why": "Both `Audit.A3748.claim_25` and `Audit.A3748s25.claim_1` faithfully formalize Theorem 24 (p. 15, `\\label{thm:support-nec}` in `1106.3625.txt`): over a finite field $\\mathbb{F}_q$, for vectors $\\mathbf{c}_1,\\dots,\\mathbf{c}_h \\in \\mathbb{F}_q^k$ with supports matching $G$ in general position, if $I$ is eliminated from $\\bigcup_{j\\in J}\\Gamma(j)$ by a linear combination $\\sum_{j\\in J}\\mu_j \\mathbf{c}_j$ with $\\mu_j \\neq 0$, then $|\\Gamma_J(I')| > |I'|$ for every $I' \\subseteq I$ (including the printed misprint omitting $I' \\neq \\emptyset$).",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "difference": "No semantic difference; only minor representational differences: Audit.A3748 quantifies over a finite type `ι` (`Type`), omits an explicit graph `E` (identifying edges with `C j i ≠ 0`), states invertibility via `Function.Bijective (submat C I J).mulVec`, and uses `Finset.card` on `nbr`; Audit.A3748s25 quantifies over `h : ℕ` (`Fin h`) and prime-power `q = Fintype.card F` (`F : Type*`), introduces an explicit `E` linked by `supportsMatchingG`, states invertibility via `Matrix.det ≠ 0` of the reindexed square submatrix, and uses `Set.ncard`.",
-      "equivalent": true,
-      "matches": "both",
-      "why": "In arXiv 1106.3625v1 (Section 7, Definitions 18, 19, 23 and Theorem 24, p. 15), points c_1,...,c_h ∈ F_q^k have supports matching G when Supp(c_j) = Γ(j), are in general position when every submatrix corresponding to a perfect matching is invertible (noting Definition 19 swaps I and J in the prose while referring to the rows-in-[k], cols-in-[h] submatrix used in the proof), and I = ⋃_{j∈J} Γ(j) \\ Supp(∑_{j∈J} μ_j c_j) (μ_j ≠ 0) implies |Γ_J(I')| > |I'| for every I' ⊆ I. Both Audit.A3748 (claim_25) and Audit.A3748s25 (claim_1) capture these definitions faithfully—including finite-field hypotheses ([Fintype K] / Fintype.card F = p^e) and the printed theorem's omission of I' ≠ ∅ (so both statements, like the printed text, fail at I' = ∅). Over supportsMatchingG E c, graphGP and genPos, eliminated and eliminatedSet, and the Finset.card vs Set.ncard neighborhood inequalities are all logically equivalent (with square-submatrix bijectivity of mulVec equivalent to det ≠ 0 over a field, and universe/type-index choices isomorphic).",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T15:11:44Z",
-    "rule": 2
    }
   },
   "A3748.claim_43": {
@@ -39528,10 +39495,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
+    "tries": 4,
+    "errors": []
    }
   },
   "A4832.claim_17": {
@@ -44865,7 +44830,25 @@
      "readback": "从 Lean 命题读回（Lemma 2.1）：∀ (K : Type) [Field K] [Fintype K] (n : ℕ), 0 < n → let q : ℕ := Fintype.card K let irredCount : ℕ := open Classical in ((monicDeg K n).filter (fun p => Irreducible p)).card (irredCount : ℚ) = (1 / (n : ℚ)) * ∑ k ∈ n.divisors, (ArithmeticFunction.moebius (n / k) : ℚ) * (q : ℚ) ^ k",
      "at": "2026-12-18T10:13:07Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7901,
+    "at": "2026-12-19T13:16:13Z",
+    "module": "Sub.S7901",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A6048.claim_23": {
    "original": "\\begin{remark}\\label{superficial}\nBy contrast with similar statements at lower levels of multilinearity,\neach family $\\tubes_j$ is permitted to contain parallel tubes, and\neven arbitrary repetitions of tubes. By scaling and a limiting argument\nwe thus see that\nthe conjectured inequality reduces\nto the superficially\nstronger\n\\begin{equation}\\label{coefficients}\n\\Bigl\\|\\prod_{j=1}^{d}\\Bigl(\\sum_{T_{j}\\in\\tubes_{j}}\\chi_{T_{j}}*\\mu_{T_{j}}\\Bigr)\\Bigr\\|_{L^{q/d}({\\bf\nR}^d)} \\leq C \\prod_{j=1}^{d}\\Bigl(\\delta^{d/q}\\:\n\\sum_{T_{j}\\in\\tubes_{j}}\\|\\mu_{T_{j}}\\|\\Bigr)\n\\end{equation}\nfor all finite measures $\\mu_{T_{j}}$ ($T_j\\in\\tubes_j$,\n$1\\leq j\\leq d$) on $\\R^d$.\n\\end{remark}",
@@ -45866,6 +45849,9 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A3222s77.claim_1": {
+   "original": "Of particular interest are the homogeneous signatures of \\ $K_n$.  Recall that $K_n$ has eigenvalues $0$ with multiplicity $n-1$ and $n-1$ with multiplicity $1$."
   }
  }
 }
