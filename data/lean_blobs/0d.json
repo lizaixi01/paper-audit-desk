@@ -43785,6 +43785,30 @@
   "A6675.claim_1": {
    "original": "For each $\\tau \\ge 0$ and $\\mathbf{Y} \\in \\mathbb{R}^{n_1 \\times n_2}$, the singular value shrinkage operator $\\mathcal{D}_\\tau$ obeys $\\mathcal{D}_\\tau(\\mathbf{Y}) = \\arg\\min_{\\mathbf{X}} \\left\\{ \\frac{1}{2}\\|\\mathbf{X}-\\mathbf{Y}\\|_F^2 + \\tau\\|\\mathbf{X}\\|_* \\right\\}$.",
    "plain": "对任意维度 $n_1 \\times n_2$、任意 $\\tau \\ge 0$ 与矩阵 $Y$，奇异值软阈值算子 $\\mathcal{D}_\\tau(Y)$（将 $Y$ 的每个奇异值 $\\sigma_i$ 收缩为 $\\max(\\sigma_i - \\tau, 0)$，按右奇异向量基写成 $Y V \\operatorname{diag}(\\mathbf{1}_{\\sigma_i > \\tau}(\\sigma_i - \\tau)/\\sigma_i) V^\\top$）是目标 $\\frac{1}{2}\\|X - Y\\|_F^2 + \\tau\\|X\\|_*$ 的唯一全局极小点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6675,
+     "verdict": "ok",
+     "note": "The paper states: “For each τ ≥ 0 and Y ∈ R^{n₁×n₂}, the singular value shrinkage operator obeys D_τ(Y) = arg min_X {1/2‖X−Y‖_F² + τ‖X‖_*}.” The Lean statement gives both existence of that minimizer at D_τ(Y) and its uniqueness, which follows from the strongly convex quadratic term and does not change the printed identity.",
+     "readback": "For every pair of natural dimensions n₁,n₂, every real τ ≥ 0, and every real n₁×n₂ matrix Y, the singular-value shrinkage output D_τ(Y) minimizes (1/2)‖X−Y‖_F² + τ‖X‖_* over all real n₁×n₂ matrices X, and it is the unique minimizer.",
+     "at": "2026-12-19T03:58:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-19T03:58:16Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -43803,6 +43827,30 @@
   "A6675.claim_6": {
    "original": "Suppose that the sequence of step sizes obeys $0 < \\inf \\delta_k \\le \\sup \\delta_k < 2/L(\\mathcal{F})^2$, where $L(\\mathcal{F})$ is the Lipschitz constant in (4.6). Then assuming strong duality, the sequence $\\{\\mathbf{X}^k\\}$ obtained via (3.5) converges to the unique solution of (3.4).",
    "plain": "设 $\\tau > 0$，每个约束分量 $f_i$ 为凸泛函且 $\\mathcal{F}$ 以常数 $L > 0$ 满足 Frobenius-欧氏 Lipschitz 条件，步长序列满足 $0 < \\inf_k \\delta_k \\le \\sup_k \\delta_k < 2/L^2$，并假设强对偶成立（存在原始-对偶最优对）。从任意 $y^0 \\ge 0$ 出发的迭代 (3.5) 产生的序列 $\\{X^k\\}$ 收敛到问题 (3.4) 的唯一最优解。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6675,
+     "verdict": "ok",
+     "note": "The paper says: “Suppose that the sequence of step sizes obeys 0 < inf δ_k ≤ sup δ_k < 2/‖L(F)‖² ... Then assuming strong duality, the sequence {X^k} ... converges to the unique solution.” The scalar norm notation in the printed upper bound is equivalent to Lean's L², and Lean's index shift between y_k and y_{k+1} matches the printed iteration with δ_k.",
+     "readback": "For any dimensions, τ > 0, positive Lipschitz constant L, convex component functions F_i satisfying ‖F(M₁)−F(M₂)‖ ≤ L‖M₁−M₂‖_F, and step sizes uniformly positive and bounded above by a number strictly less than 2/L², if a primal-dual optimal pair exists and the projected Uzawa iteration starts with nonnegative y₀ and at every step minimizes the Lagrangian and updates y by projection, then X_k converges in Frobenius norm to the unique feasible minimizer of f_τ subject to F_i ≤ 0.",
+     "at": "2026-12-19T03:58:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-19T03:58:16Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

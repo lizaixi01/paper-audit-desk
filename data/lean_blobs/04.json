@@ -46819,6 +46819,30 @@
   "A6675.claim_4": {
    "original": "Suppose that the sequence of step sizes obeys $0 < \\inf \\delta_k \\le \\sup \\delta_k < 2$. Then the sequence $\\{\\mathbf{X}^k\\}$ obtained via (2.6) converges to the unique solution of (2.7).",
    "plain": "固定 $\\tau > 0$、采样集 $\\Omega$ 与观测矩阵 $M$，步长序列满足 $0 < \\inf_k \\delta_k \\le \\sup_k \\delta_k < 2$。由初值 $Y^0 = 0$ 与迭代 $X^k = \\mathcal{D}_\\tau(Y^{k-1})$、$Y^k = Y^{k-1} + \\delta_k \\mathcal{P}_\\Omega(M - X^k)$ 生成的序列 $\\{X^k\\}$ 在 Frobenius 范数下收敛到约束问题 $\\min\\{f_\\tau(X) : \\mathcal{P}_\\Omega(X) = \\mathcal{P}_\\Omega(M)\\}$ 的唯一最优解。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6675,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose that the sequence of step sizes obeys 0 < inf δ_k ≤ sup δ_k < 2. Then the sequence {X^k} ... converges to the unique solution of (2.8).” The Lean sequence is shifted by one index because it starts Y_0 and defines X_0 as the first shrinkage iterate, but this does not change the convergence assertion; the lower and strict upper bounds on the step sizes are preserved.",
+     "readback": "For any dimensions, τ > 0, sampling set Ω, matrix M, and step-size sequence δ whose values are uniformly bounded below by a positive number and above by a number strictly less than 2, the iterates X_k of the singular-value thresholding iteration have a unique feasible minimizer X* of τ‖X‖_* + (1/2)‖X‖_F² subject to P_Ω(X)=P_Ω(M), and ‖X_k−X*‖_F tends to zero.",
+     "at": "2026-12-19T03:58:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-19T03:58:16Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

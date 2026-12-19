@@ -47030,6 +47030,30 @@
   "A6675.claim_7": {
    "original": "Suppose that the sequence of step sizes obeys $0 < \\inf \\delta_k \\le \\sup \\delta_k < 2/\\|\\mathcal{A}\\|_2^2$. Then the sequence $\\{\\mathbf{X}^k\\}$ obtained via (3.3) converges to the unique solution of (3.1).",
    "plain": "设 $\\tau > 0$，线性算子 $\\mathcal{A} : \\mathbb{R}^{n_1 \\times n_2} \\to \\mathbb{R}^m$ 满足 $\\|\\mathcal{A}\\|_2 > 0$ 且约束 $\\mathcal{A}(X) = b$ 可行，步长序列满足 $0 < \\inf_k \\delta_k \\le \\sup_k \\delta_k < 2/\\|\\mathcal{A}\\|_2^2$。由初值 $y^0 = 0$ 与迭代 (3.3) 生成的序列 $\\{X^k\\}$ 收敛到线性约束问题 (3.1) 的唯一最优解。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6675,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose that the sequence of step sizes obeys 0 < inf δ_k ≤ sup δ_k < 2/||A||₂². Then the sequence {X^k} obtained via (3.5) converges to the unique solution of (3.1).” The Lean formalization preserves the same strict upper bound and uniform positivity, defines the operator norm as sup ||A X||₂ for ||X||_F = 1, and expresses convergence in Frobenius norm, equivalent in finite dimensions. The explicit feasibility and positive-operator-norm hypotheses make conditions presupposed by the existence of the unique solution and the displayed quotient explicit; the one-step indexing shift in the iteration does not affect convergence.",
+     "readback": "The Lean proposition states that for every fixed τ > 0, every real-linear map A from finite-dimensional real n₁×n₂ matrices to real m-vectors with positive induced Euclidean operator norm, every feasible vector b in the range of A, and every step-size sequence uniformly bounded away from zero and above by some bound strictly less than 2 divided by ||A||², there exists a unique feasible minimizer X* of τ||X||_* + (1/2)||X||_F², and the singular-value-thresholding iterates generated from y₀ = 0 by X_k = D_τ(A* y_k) and y_{k+1} = y_k + δ_k(b − A X_k) converge to X* in Frobenius norm.",
+     "at": "2026-12-19T03:58:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-19T03:58:16Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
