@@ -43832,6 +43832,16 @@
   "A6744.claim_7": {
    "original": "In the same setting of Theorem 3.3, the following rates hold: (1) $\\frac{1}{k}\\sum_{t=1}^k \\|\\mathbf{z}^t - \\mathbf{z}^{t+1}\\|_G^2 = O(1/k)$; (2) $\\min_{t\\le k}\\|\\mathbf{z}^t - \\mathbf{z}^{t+1}\\|_G^2 = o(1/k)$; (3) $\\frac{1}{k}\\sum_{t=1}^k \\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2 = O(1/k)$ and $\\frac{1}{k}\\sum_{t=1}^k \\|U\\mathbf{x}^t\\|_F^2 = O(1/k)$; (4) $\\min_{t\\le k}\\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2 = o(1/k)$ and $\\min_{t\\le k}\\|U\\mathbf{x}^t\\|_F^2 = o(1/k)$.",
    "plain": "在与定理 3.3 相同的假设与步长条件下，EXTRA 迭代满足以下四项收敛速率：(1) 步进量的滑动平均为 $O(1/k)$；(2) 步进量的前 $k$ 项最小值为 $o(1/k)$；(3) 一阶最优性残差 $\\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2$ 与一致性残差 $\\|U\\mathbf{x}^t\\|_F^2$ 的滑动平均均为 $O(1/k)$；(4) 两项残差的前 $k$ 项最小值均为 $o(1/k)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6744,
+     "verdict": "problem",
+     "note": "Printed Theorem 3.5 says “In the same setting of Theorem 3.3, the following rates hold” and lists those four groups of six asymptotics. The Lean statement gets the rates, strict step-size bound, q^k, U, and residual definitions right. However, extraAssump1 omits part 1 of Assumption 2.1, the connected-network decentralized zero-entry condition, retaining only parts 2–4; it also permits p = 0 although the paper states “The analysis and results of this paper hold for all p≥1.”",
+     "readback": "For every positive n, every p, matrices W, Wtilde and U satisfying the Lean assumptions (with U a symmetric positive-semidefinite square root of Wtilde-W), convex differentiable functions f_i with L_i-Lipschitz gradients, existence of an optimum, and 0 < α < 2 λ_min(Wtilde)/L_f, every EXTRA sequence X^k satisfies six asymptotic statements: the running average over t=1..k of the squared G-norm of z^t-z^(t+1) is O(1/k), its running minimum is o(1/k), the running averages of ||U q^t + α∇F(X^t)||_{Wtilde}² and ||U X^t||_F² are O(1/k), and their running minima are o(1/k).",
+     "at": "2026-12-19T04:43:58Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

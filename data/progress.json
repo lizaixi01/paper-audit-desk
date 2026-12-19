@@ -1455,10 +1455,10 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1132,
-   "todo": 13,
-   "wait": 929,
+   "todo": 19,
+   "wait": 921,
    "done": 156,
-   "act_papers": 14,
+   "act_papers": 18,
    "claimed": 0,
    "papers": [
     {
@@ -2878,6 +2878,109 @@
      "act": true
     },
     {
+     "paper": "1612.05495",
+     "title": "Pair correlations and equidistribution",
+     "rows": [
+      {
+       "id": "A6755.claim_13",
+       "k": "disputed",
+       "label": "Proof step: partition counts sum to N (Preliminaries)",
+       "why": "The paper says “We partition the unit interval [0,1) into subintervals I_1, ..., I_M, where I_m = [m/M,(m+1)/M)”, and then “trivially we have ∑ y_m = N”. The Lean statement literally keeps the printed [m/M,(m+1)/M) formula, but only assumes x_n∈[0,1] and does not encode the asserted partition or its"
+      },
+      {
+       "id": "A3384.claim_2",
+       "k": "stuck",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A3384.claim_10",
+       "k": "proved_wait",
+       "label": "Proof step: averaging to a single s ((fnse) to (fnr))"
+      },
+      {
+       "id": "A3384.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: window sums total (Lemma 1 proof)"
+      },
+      {
+       "id": "A3384.claim_12",
+       "k": "proved_wait",
+       "label": "Proof step: Cauchy lower bound for window squares (Lemma 1 proof)"
+      },
+      {
+       "id": "A3384.claim_3",
+       "k": "proved_wait",
+       "label": "Lemma 1"
+      },
+      {
+       "id": "A3384.claim_4",
+       "k": "proved_wait",
+       "label": "Proof step: torus distance properties"
+      },
+      {
+       "id": "A3384.claim_5",
+       "k": "proved_wait",
+       "label": "Proof step: pair correlation counts monotone in s"
+      },
+      {
+       "id": "A3384.claim_6",
+       "k": "proved_wait",
+       "label": "Proof step: diagonal term in (hnfn)"
+      },
+      {
+       "id": "A3384.claim_7",
+       "k": "proved_wait",
+       "label": "Proof step: lambda_0 average (Lemma 1 proof)"
+      },
+      {
+       "id": "A6755.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: strict square lower bound (Theorem 1 proof)"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3384.claim_1",
+       "label": "Theorem 1",
+       "why": "卡点：论文证明需 Lemma 1（已证，claim_3）与 Preliminaries 的 hnfn 不等式 H_{N,M}(s)≤N·F_N(sN/M)+N、Thm1 证明中的 E 邻域排除、子列极限 b（Bolzano-Weierstrass）、M1/M2 划分与平均得到的式 impl/fnse/fnr 组装；其中 claim_9 已证 b²/a+(1-b)²/(1-a)>1（b≠a）的纯代数部分，claim_6 只证 hnfn 链末尾含对角项的等式一步，几何不等式 H≤NF_N+N 本身未形式化（圆周上相邻区间两点距离≤s/M），Mathlib 无该几何引理与 circulant 谱下界的现成 API，无法在 Lean 内拼装完整证明。已试反例范围：常数序列 x_n=0 非等分布，其 F_N(s)=N-1→∞ 非 Poissonian，与结论相容；等分布的 (nα) 型序列无冲突迹象；一般情形无有限反例迹象。",
+       "replacement": "A6755",
+       "matched": true
+      },
+      {
+       "id": "A3384.claim_13",
+       "label": "Proof step: partition counts sum to N (Preliminaries)",
+       "why": "Paper: \"We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$\" and \"Then trivially we have $\\sum_{m=1}^M y_m = N$.\" As printed the cells I_1,…,I_M cover [1/M, 1+1/M), so the printed sum is N minus the number of points below 1/M; the Lean silently repairs this off-by-one by summing m over Finset.range M = {0,…,M−1}, i.e. it uses the corrected 0-based partition. It also adds the hypothesis x n ∈ [0,1), which the paper never states (its sequences li",
+       "replacement": "A6755",
+       "matched": true
+      },
+      {
+       "id": "A3384.claim_8",
+       "label": "Proof step: square identity (Theorem 1 proof, (impl))",
+       "why": "",
+       "replacement": "A6755",
+       "matched": true
+      },
+      {
+       "id": "A3384.claim_9",
+       "label": "Proof step: strict square lower bound (Theorem 1 proof)",
+       "why": "The paper states: 'Now note that for 0 ≤ a,b ≤ 1 we can only have b²/a + (1-b)²/(1-a)=1 if a=b; however, this is ruled out by assumption. For all other pairs (a,b) we have b²/a + (1-b)²/(1-a)>1.' The Lean drops the printed restriction 0 ≤ b ≤ 1 and quantifies b over all of ℝ, so the proposition is strictly stronger than the printed step; this happens to be a true statement (the quadratic in b has its unique minimum 1 at b = a), but it does not say exactly what the printed text says, so the quant",
+       "replacement": "A6755",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      1,
+      9,
+      0
+     ],
+     "todo": 1,
+     "wait": 10,
+     "done": 0,
+     "act": true
+    },
+    {
      "paper": "1606.09575",
      "title": "UPPER BOUNDS FOR SUNFLOWER-FREE SETS",
      "rows": [
@@ -2981,6 +3084,193 @@
      "todo": 1,
      "wait": 13,
      "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1604.08657",
+     "title": "On the Erdős-Szekeres convex polygon problem",
+     "rows": [
+      {
+       "id": "A6739.claim_5",
+       "k": "disputed",
+       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
+       "why": "The paper says “Set k = ⌈n^{2/3}⌉” and, for a fixed i in {2,...,k+1}, “By Dilworth's Theorem, P_i contains either a chain ... or an antichain ...”. The Lean statement lets k be arbitrary, replaces the specific P_i by an arbitrary finite P, and quantifies over an arbitrary n0 so that n=0 is allowed; "
+      },
+      {
+       "id": "A6739.claim_6",
+       "k": "disputed",
+       "label": "Proof step: binomial bound in equation (p2)",
+       "why": "The paper states, in the context where n is sufficiently large, “for all i ≤ ⌈n^{1/3}⌉ we have (p2) \\binom{n+K-4}{iK-2} ≤ 2^{n+⌈n^{2/3}⌉-4}”. Lean instead uses every n≥1 and natural-number subtraction; for example n=1 makes both n+K−4 and iK−2 truncate to zero. The formula for sufficiently large n i"
+      },
+      {
+       "id": "A6739.claim_8",
+       "k": "disputed",
+       "label": "Proof step: disjoint union counting in Case 1",
+       "why": "The paper concludes “|S| = |S_{j_1} ∪ ⋯ ∪ S_{j_t}| ≥ (n^{1/3}/2)(2n^{2/3}) = n”. Lean correctly captures the ceiling, exact cap cardinalities, disjointness and the weak inequality, and the displayed product genuinely equals n. However it quantifies over every natural n instead of retaining the proof"
+      },
+      {
+       "id": "A3319.claim_1",
+       "k": "stuck",
+       "label": "Theorem 1.1"
+      },
+      {
+       "id": "A3319.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: monotonicity of the ES threshold predicate"
+      },
+      {
+       "id": "A3319.claim_3",
+       "k": "refuted_wait",
+       "label": "Theorem 2.2"
+      },
+      {
+       "id": "A3319.claim_4",
+       "k": "refuted_wait",
+       "label": "Theorem 2.3"
+      },
+      {
+       "id": "A3319.claim_10",
+       "k": "proved",
+       "label": "Proof step: ceiling product at the end of Case 2"
+      },
+      {
+       "id": "A3319.claim_12",
+       "k": "proved",
+       "label": "Proof step: ceil(n^(2/3)) <= n"
+      },
+      {
+       "id": "A3319.claim_2",
+       "k": "proved",
+       "label": "Lemma 2.1"
+      },
+      {
+       "id": "A3319.claim_7",
+       "k": "proved",
+       "label": "Proof step: f(iK, n-iK+K) index arithmetic"
+      },
+      {
+       "id": "A3319.claim_9",
+       "k": "proved",
+       "label": "Proof step: ceiling product in Case 1"
+      }
+     ],
+     "history": [
+      {
+       "id": "A2717.claim_1",
+       "label": "Theorem 1.1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_10",
+       "label": "Proof step: ceiling product at the end of Case 2",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_11",
+       "label": "Proof step: monotonicity of the ES threshold predicate",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_12",
+       "label": "Proof step: ceil(n^(2/3)) <= n",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_2",
+       "label": "Lemma 2.1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_3",
+       "label": "Theorem 2.2",
+       "why": "Paper: \"Let $f(k,\\ell)$ be the smallest integer $N$ such that any $N$-element planar point set in the plane in general position contains a $k$-cup or an $\\ell$-cap.  Then $f(k,\\ell) = {k + \\ell - 4\\choose k - 2} + 1.$\", with general position defined only as \"No three of the points are on a line.\" CupCapProp adds the extra hypothesis XDistinct P (pairwise different abscissae), which is not in the printed statement and silently repairs it: under the printed conventions the set {(0,0),(0,1),(1,1/2)",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_4",
+       "label": "Theorem 2.3",
+       "why": "证明卡在原文的等价性观察本身：原文称此为 Hubard 等的组合重述（只给引用 [7] 与 [9,16]，未在本文给出证明），把三元组按斜率着色得到传递染色的构造与由传递染色回到几何 cup/cap 的转换均不在 Mathlib 中，本包未形式化该转换，故无法照原文证明附证。反例方向：对 (k,l)=(3,3)、N=3 与 (3,4)、N=4 穷举全部传递 2-染色（分别为 2 与 10 种），逐一核对红 3 团或蓝团存在，无反例；较大参数的穷举规模过大未做。",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_5",
+       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_6",
+       "label": "Proof step: binomial bound in equation (p2)",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_7",
+       "label": "Proof step: f(iK, n-iK+K) index arithmetic",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_8",
+       "label": "Proof step: disjoint union counting in Case 1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A2717.claim_9",
+       "label": "Proof step: ceiling product in Case 1",
+       "why": "",
+       "replacement": "A3319",
+       "matched": true
+      },
+      {
+       "id": "A3319.claim_5",
+       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
+       "why": "Audit.A3319.claim_5 is an abstract Dilworth alternative for an arbitrary preorder with a free parameter r: '∀ {α : Type*} [Preorder α] ... ∀ (P : Finset α) (r : ℕ), 0 < r → (∃ C ⊆ P, ChainOf C ∧ r ≤ C.card) ∨ (∃ A ⊆ P, AntichainOf A ∧ P.card ≤ A.card * r)', with ChainOf/AntichainOf defined via the a；The quantified data and the two size bounds differ. First (Audit.A3319.claim_5) is a generic Dilworth statement over an arbitrary partial order and an arbitrary positive integer r: '∀ {α : Type*} [Pr",
+       "replacement": "A6739",
+       "matched": true
+      },
+      {
+       "id": "A3319.claim_6",
+       "label": "Proof step: binomial bound in equation (p2)",
+       "why": "The first statement, Audit.A3319.claim_6, says '∀ n k : ℕ, n.choose k ≤ 2 ^ n' — a generic bound with no K, no index i, and no constraint on i. The second, Audit.A3319s6.claim_1, says '∀ n i : ℕ, n ≥ 1 → 1 ≤ i → i ≤ ⌈(n : ℝ) ^ (1/3 : ℝ)⌉₊ → let K := ⌈(n : ℝ) ^ (2/3 : ℝ)⌉₊; Nat.choose (n + K - 4) (i ；The first statement throws away the whole structure of (p2): it is the generic bound \"∀ n k : ℕ, n.choose k ≤ 2 ^ n\" (no K, no i, no range restriction, exponent just n). The second keeps the printed ",
+       "replacement": "A6739",
+       "matched": true
+      },
+      {
+       "id": "A3319.claim_8",
+       "label": "Proof step: disjoint union counting in Case 1",
+       "why": "Audit.A3319.claim_8 is an abstract counting lemma: '∀ {α : Type*} [DecidableEq α] (s : Finset (Finset α)) (m : ℕ), ((s : Set (Finset α))).PairwiseDisjoint id → (∀ t ∈ s, m ≤ t.card) → s.card * m ≤ (s.biUnion id).card' — it mentions neither n, nor the exponentials, nor the ceilings. Audit.A3319s8.cla；first: '∀ {α : Type*} [DecidableEq α] (s : Finset (Finset α)) (m : ℕ), ((s : Set (Finset α))).PairwiseDisjoint id → (∀ t ∈ s, m ≤ t.card) → s.card * m ≤ (s.biUnion id).card' vs second: '∀ n : ℕ, ∀ t ",
+       "replacement": "A6739",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      3,
+      1,
+      3,
+      5
+     ],
+     "todo": 3,
+     "wait": 4,
+     "done": 5,
      "act": true
     },
     {
@@ -3191,6 +3481,105 @@
      ],
      "todo": 6,
      "wait": 5,
+     "done": 2,
+     "act": true
+    },
+    {
+     "paper": "1410.3926",
+     "title": "Nonnegative trigonometric polynomials and a zero-free region for the Riemann zeta-function",
+     "rows": [
+      {
+       "id": "A6753.claim_5",
+       "k": "disputed",
+       "label": "Theorem 2 (intended)",
+       "why": "The paper defines P_n as containing even trigonometric polynomials with nonnegative real coefficients, a_1>a_0, 'and satisfying f_n(φ)≥0 for all real φ.' The Lean predicate inPAsPrinted omits the nonnegativity condition on f_n(φ). Under that weaker predicate, taking a_0=0, a_1=1 and all other coeffi"
+      },
+      {
+       "id": "A6753.claim_10",
+       "k": "pending",
+       "label": "Introduction example (intended)"
+      },
+      {
+       "id": "A3008.claim_1",
+       "k": "stuck",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A3008.claim_3",
+       "k": "stuck",
+       "label": "Corollary 1"
+      },
+      {
+       "id": "A3008.claim_4",
+       "k": "stuck",
+       "label": "Corollary 2"
+      },
+      {
+       "id": "A3008.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: intended-class upper bound from (3/2, 2, 1)"
+      },
+      {
+       "id": "A3008.claim_12",
+       "k": "proved_wait",
+       "label": "Proof step: ε_0(x) > 0 for x > 1"
+      },
+      {
+       "id": "A3008.claim_13",
+       "k": "proved_wait",
+       "label": "Proof step: Corollary 2 right-hand side positive"
+      },
+      {
+       "id": "A3008.claim_6",
+       "k": "proved_wait",
+       "label": "Proof step: f_n(0) - a_0 as a sum"
+      },
+      {
+       "id": "A3008.claim_7",
+       "k": "proved_wait",
+       "label": "Proof step: denominator positive and ratio nonnegative"
+      },
+      {
+       "id": "A3008.claim_8",
+       "k": "proved_wait",
+       "label": "Proof step: printed-class V_n ≤ 1"
+      },
+      {
+       "id": "A3008.claim_2",
+       "k": "published_minor",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A3008.claim_9",
+       "k": "published_minor",
+       "label": "Introduction example (page 2)"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3008.claim_10",
+       "label": "Introduction example (intended)",
+       "why": "This is the mathematically correct expansion, but the printed paper writes cos(2φ) rather than (1/2)cos(2φ). Since this claim replaces the printed misprint, it does not satisfy as_printed, even though it is more correct mathematically.",
+       "replacement": "A6753",
+       "matched": true
+      },
+      {
+       "id": "A3008.claim_5",
+       "label": "Theorem 2 (intended)",
+       "why": "The printed Theorem 2 says only 'having each a_k≥0 and a_1>a_0'; Lean adds the condition ∀φ, trigPoly n a φ≥0. This is the mathematically intended Landau class from the Introduction, but it is not the printed theorem statement, so it violates as_printed.",
+       "replacement": "A6753",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      2,
+      3,
+      6,
+      2
+     ],
+     "todo": 1,
+     "wait": 10,
      "done": 2,
      "act": true
     },
@@ -3805,6 +4194,155 @@
      "todo": 2,
      "wait": 4,
      "done": 13,
+     "act": true
+    },
+    {
+     "paper": "1304.1462",
+     "title": "EXISTENCE OF -ANALOGS OF STEINER SYSTEMS",
+     "rows": [
+      {
+       "id": "A6752.claim_17",
+       "k": "disputed",
+       "label": "Proof of Theorem 7: difference representations",
+       "why": "Theorem 7 assumes coprime k,n and the existence of an S_2[2,k,n] admitting a Singer subgroup, and concludes the existence of a (2^n−1,2^k−1,1) difference family; its definition requires every nonidentity element to occur exactly once among differences inside the family's blocks. The Lean proposition"
+      },
+      {
+       "id": "A2706.claim_10",
+       "k": "stuck",
+       "label": "Conjecture 8"
+      },
+      {
+       "id": "A2706.claim_2",
+       "k": "stuck",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A2706.claim_3",
+       "k": "stuck",
+       "label": "Theorem 3"
+      },
+      {
+       "id": "A2706.claim_4",
+       "k": "stuck",
+       "label": "Lemma 4"
+      },
+      {
+       "id": "A2706.claim_5",
+       "k": "stuck",
+       "label": "Theorem 5"
+      },
+      {
+       "id": "A2706.claim_9",
+       "k": "stuck",
+       "label": "Theorem 7"
+      },
+      {
+       "id": "A2706.claim_1",
+       "k": "proved_wait",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A2706.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step (Section 2): Singer subgroup order"
+      },
+      {
+       "id": "A2706.claim_14",
+       "k": "proved_wait",
+       "label": "Proof of Lemma 6: Frobenius multiplies exponents"
+      },
+      {
+       "id": "A2706.claim_15",
+       "k": "proved_wait",
+       "label": "Proof of Lemma 6: cyclotomic representative"
+      },
+      {
+       "id": "A2706.claim_16",
+       "k": "proved_wait",
+       "label": "Proof of Theorem 5: conjugation step (aux2)"
+      },
+      {
+       "id": "A2706.claim_18",
+       "k": "proved_wait",
+       "label": "Proof of Theorem 7: total differences identity"
+      },
+      {
+       "id": "A2706.claim_21",
+       "k": "proved_wait",
+       "label": "Proof of Theorem 7: 2-subspace from a pair"
+      },
+      {
+       "id": "A2706.claim_22",
+       "k": "proved_wait",
+       "label": "Proof of Lemma 6: inv_N under Singer generator"
+      },
+      {
+       "id": "A2706.claim_23",
+       "k": "proved_wait",
+       "label": "Proof of Lemma 6: inv_N under Frobenius"
+      },
+      {
+       "id": "A2706.claim_6",
+       "k": "proved_wait",
+       "label": "Lemma 6 (1)"
+      },
+      {
+       "id": "A2706.claim_7",
+       "k": "proved_wait",
+       "label": "Lemma 6 (2)"
+      },
+      {
+       "id": "A2706.claim_8",
+       "k": "proved_wait",
+       "label": "Lemma 6 (3)"
+      },
+      {
+       "id": "A6752.claim_12",
+       "k": "proved_wait",
+       "label": "Proof step (Section 2): Frobenius iteration"
+      },
+      {
+       "id": "A2706.claim_13",
+       "k": "proved",
+       "label": "Proof of Lemma 6: Singer generator shifts exponents"
+      },
+      {
+       "id": "A2706.claim_19",
+       "k": "proved",
+       "label": "Section 3 counts: Gaussian binomial values"
+      },
+      {
+       "id": "A2706.claim_20",
+       "k": "proved",
+       "label": "Section 3 counts: Kramer-Mesner matrix size"
+      }
+     ],
+     "history": [
+      {
+       "id": "A2706.claim_12",
+       "label": "Proof step (Section 2): Frobenius iteration",
+       "why": "The first asserts only the n-fold Frobenius fixed-point identity: \"∀ (p n : ℕ) [Fact p.Prime] (x : GaloisField p n), x ^ (p ^ n) = x\". The second asserts the whole Frobenius/Galois-group structure: \"∃ φ : GaloisField q n →ₐ[ZMod q] GaloisField q n, (∀ β, φ β = β ^ q) ∧ (∀ σ, ∃ i, i < n ∧ ∀ β, σ β = ；First: '∀ (p n : ℕ) [Fact p.Prime] (x : GaloisField p n), x ^ (p ^ n) = x' asserts only n-fold Frobenius iteration is identity. Second: '∀ (q n : ℕ) [Fact q.Prime], 0 < n → ∃ φ : GaloisField q n →ₐ[Z",
+       "replacement": "A6752",
+       "matched": true
+      },
+      {
+       "id": "A2706.claim_17",
+       "label": "Proof of Theorem 7: difference representations",
+       "why": "Scope of the difference count and the hypotheses on k. First: \"0 < n → ∀ a : ZMod (2 ^ n - 1), (Finset.univ.filter (fun q : ZMod (2 ^ n - 1) × ZMod (2 ^ n - 1) => q.1 - q.2 = a)).card = 2 ^ n - 1\" — no k, no coprimality, a ranges over all elements including 0, and pairs with q.1 = q.2 are counted. S；First: '∀ (n : ℕ) [NeZero (2 ^ n - 1)], 0 < n → ∀ a : ZMod (2 ^ n - 1), (Finset.univ.filter (fun q => q.1 - q.2 = a)).card = 2 ^ n - 1', with no a≠0, no p.1≠p.2, and no k/coprime hypothesis. Second: ",
+       "replacement": "A6752",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      6,
+      13,
+      3
+     ],
+     "todo": 1,
+     "wait": 19,
+     "done": 3,
      "act": true
     },
     {
@@ -8677,104 +9215,6 @@
      "act": false
     },
     {
-     "paper": "1612.05495",
-     "title": "Pair correlations and equidistribution",
-     "rows": [
-      {
-       "id": "A6755.claim_13",
-       "k": "pending",
-       "label": "Proof step: partition counts sum to N (Preliminaries)"
-      },
-      {
-       "id": "A6755.claim_9",
-       "k": "pending",
-       "label": "Proof step: strict square lower bound (Theorem 1 proof)"
-      },
-      {
-       "id": "A3384.claim_1",
-       "k": "stuck",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A3384.claim_2",
-       "k": "stuck",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A3384.claim_10",
-       "k": "proved_wait",
-       "label": "Proof step: averaging to a single s ((fnse) to (fnr))"
-      },
-      {
-       "id": "A3384.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: window sums total (Lemma 1 proof)"
-      },
-      {
-       "id": "A3384.claim_12",
-       "k": "proved_wait",
-       "label": "Proof step: Cauchy lower bound for window squares (Lemma 1 proof)"
-      },
-      {
-       "id": "A3384.claim_3",
-       "k": "proved_wait",
-       "label": "Lemma 1"
-      },
-      {
-       "id": "A3384.claim_4",
-       "k": "proved_wait",
-       "label": "Proof step: torus distance properties"
-      },
-      {
-       "id": "A3384.claim_5",
-       "k": "proved_wait",
-       "label": "Proof step: pair correlation counts monotone in s"
-      },
-      {
-       "id": "A3384.claim_6",
-       "k": "proved_wait",
-       "label": "Proof step: diagonal term in (hnfn)"
-      },
-      {
-       "id": "A3384.claim_7",
-       "k": "proved_wait",
-       "label": "Proof step: lambda_0 average (Lemma 1 proof)"
-      },
-      {
-       "id": "A3384.claim_8",
-       "k": "proved_wait",
-       "label": "Proof step: square identity (Theorem 1 proof, (impl))"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3384.claim_13",
-       "label": "Proof step: partition counts sum to N (Preliminaries)",
-       "why": "Paper: \"We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$\" and \"Then trivially we have $\\sum_{m=1}^M y_m = N$.\" As printed the cells I_1,…,I_M cover [1/M, 1+1/M), so the printed sum is N minus the number of points below 1/M; the Lean silently repairs this off-by-one by summing m over Finset.range M = {0,…,M−1}, i.e. it uses the corrected 0-based partition. It also adds the hypothesis x n ∈ [0,1), which the paper never states (its sequences li",
-       "replacement": "A6755",
-       "matched": true
-      },
-      {
-       "id": "A3384.claim_9",
-       "label": "Proof step: strict square lower bound (Theorem 1 proof)",
-       "why": "The paper states: 'Now note that for 0 ≤ a,b ≤ 1 we can only have b²/a + (1-b)²/(1-a)=1 if a=b; however, this is ruled out by assumption. For all other pairs (a,b) we have b²/a + (1-b)²/(1-a)>1.' The Lean drops the printed restriction 0 ≤ b ≤ 1 and quantifies b over all of ℝ, so the proposition is strictly stronger than the printed step; this happens to be a true statement (the quadratic in b has its unique minimum 1 at b = a), but it does not say exactly what the printed text says, so the quant",
-       "replacement": "A6755",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      2,
-      2,
-      9,
-      0
-     ],
-     "todo": 0,
-     "wait": 13,
-     "done": 0,
-     "act": false
-    },
-    {
      "paper": "1611.00981",
      "title": "Turán numbers for disjoint paths",
      "rows": [
@@ -9115,190 +9555,6 @@
      "todo": 0,
      "wait": 5,
      "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1604.08657",
-     "title": "On the Erdős-Szekeres convex polygon problem",
-     "rows": [
-      {
-       "id": "A6739.claim_5",
-       "k": "pending",
-       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1"
-      },
-      {
-       "id": "A6739.claim_6",
-       "k": "pending",
-       "label": "Proof step: binomial bound in equation (p2)"
-      },
-      {
-       "id": "A6739.claim_8",
-       "k": "pending",
-       "label": "Proof step: disjoint union counting in Case 1"
-      },
-      {
-       "id": "A3319.claim_1",
-       "k": "stuck",
-       "label": "Theorem 1.1"
-      },
-      {
-       "id": "A3319.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: monotonicity of the ES threshold predicate"
-      },
-      {
-       "id": "A3319.claim_3",
-       "k": "refuted_wait",
-       "label": "Theorem 2.2"
-      },
-      {
-       "id": "A3319.claim_4",
-       "k": "refuted_wait",
-       "label": "Theorem 2.3"
-      },
-      {
-       "id": "A3319.claim_10",
-       "k": "proved",
-       "label": "Proof step: ceiling product at the end of Case 2"
-      },
-      {
-       "id": "A3319.claim_12",
-       "k": "proved",
-       "label": "Proof step: ceil(n^(2/3)) <= n"
-      },
-      {
-       "id": "A3319.claim_2",
-       "k": "proved",
-       "label": "Lemma 2.1"
-      },
-      {
-       "id": "A3319.claim_7",
-       "k": "proved",
-       "label": "Proof step: f(iK, n-iK+K) index arithmetic"
-      },
-      {
-       "id": "A3319.claim_9",
-       "k": "proved",
-       "label": "Proof step: ceiling product in Case 1"
-      }
-     ],
-     "history": [
-      {
-       "id": "A2717.claim_1",
-       "label": "Theorem 1.1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_10",
-       "label": "Proof step: ceiling product at the end of Case 2",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_11",
-       "label": "Proof step: monotonicity of the ES threshold predicate",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_12",
-       "label": "Proof step: ceil(n^(2/3)) <= n",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_2",
-       "label": "Lemma 2.1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_3",
-       "label": "Theorem 2.2",
-       "why": "Paper: \"Let $f(k,\\ell)$ be the smallest integer $N$ such that any $N$-element planar point set in the plane in general position contains a $k$-cup or an $\\ell$-cap.  Then $f(k,\\ell) = {k + \\ell - 4\\choose k - 2} + 1.$\", with general position defined only as \"No three of the points are on a line.\" CupCapProp adds the extra hypothesis XDistinct P (pairwise different abscissae), which is not in the printed statement and silently repairs it: under the printed conventions the set {(0,0),(0,1),(1,1/2)",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_4",
-       "label": "Theorem 2.3",
-       "why": "证明卡在原文的等价性观察本身：原文称此为 Hubard 等的组合重述（只给引用 [7] 与 [9,16]，未在本文给出证明），把三元组按斜率着色得到传递染色的构造与由传递染色回到几何 cup/cap 的转换均不在 Mathlib 中，本包未形式化该转换，故无法照原文证明附证。反例方向：对 (k,l)=(3,3)、N=3 与 (3,4)、N=4 穷举全部传递 2-染色（分别为 2 与 10 种），逐一核对红 3 团或蓝团存在，无反例；较大参数的穷举规模过大未做。",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_5",
-       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_6",
-       "label": "Proof step: binomial bound in equation (p2)",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_7",
-       "label": "Proof step: f(iK, n-iK+K) index arithmetic",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_8",
-       "label": "Proof step: disjoint union counting in Case 1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A2717.claim_9",
-       "label": "Proof step: ceiling product in Case 1",
-       "why": "",
-       "replacement": "A3319",
-       "matched": true
-      },
-      {
-       "id": "A3319.claim_5",
-       "label": "Proof step: Dilworth alternative in the proof of Theorem 1.1",
-       "why": "Audit.A3319.claim_5 is an abstract Dilworth alternative for an arbitrary preorder with a free parameter r: '∀ {α : Type*} [Preorder α] ... ∀ (P : Finset α) (r : ℕ), 0 < r → (∃ C ⊆ P, ChainOf C ∧ r ≤ C.card) ∨ (∃ A ⊆ P, AntichainOf A ∧ P.card ≤ A.card * r)', with ChainOf/AntichainOf defined via the a；The quantified data and the two size bounds differ. First (Audit.A3319.claim_5) is a generic Dilworth statement over an arbitrary partial order and an arbitrary positive integer r: '∀ {α : Type*} [Pr",
-       "replacement": "A6739",
-       "matched": true
-      },
-      {
-       "id": "A3319.claim_6",
-       "label": "Proof step: binomial bound in equation (p2)",
-       "why": "The first statement, Audit.A3319.claim_6, says '∀ n k : ℕ, n.choose k ≤ 2 ^ n' — a generic bound with no K, no index i, and no constraint on i. The second, Audit.A3319s6.claim_1, says '∀ n i : ℕ, n ≥ 1 → 1 ≤ i → i ≤ ⌈(n : ℝ) ^ (1/3 : ℝ)⌉₊ → let K := ⌈(n : ℝ) ^ (2/3 : ℝ)⌉₊; Nat.choose (n + K - 4) (i ；The first statement throws away the whole structure of (p2): it is the generic bound \"∀ n k : ℕ, n.choose k ≤ 2 ^ n\" (no K, no i, no range restriction, exponent just n). The second keeps the printed ",
-       "replacement": "A6739",
-       "matched": true
-      },
-      {
-       "id": "A3319.claim_8",
-       "label": "Proof step: disjoint union counting in Case 1",
-       "why": "Audit.A3319.claim_8 is an abstract counting lemma: '∀ {α : Type*} [DecidableEq α] (s : Finset (Finset α)) (m : ℕ), ((s : Set (Finset α))).PairwiseDisjoint id → (∀ t ∈ s, m ≤ t.card) → s.card * m ≤ (s.biUnion id).card' — it mentions neither n, nor the exponentials, nor the ceilings. Audit.A3319s8.cla；first: '∀ {α : Type*} [DecidableEq α] (s : Finset (Finset α)) (m : ℕ), ((s : Set (Finset α))).PairwiseDisjoint id → (∀ t ∈ s, m ≤ t.card) → s.card * m ≤ (s.biUnion id).card' vs second: '∀ n : ℕ, ∀ t ",
-       "replacement": "A6739",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      3,
-      1,
-      3,
-      5
-     ],
-     "todo": 0,
-     "wait": 7,
-     "done": 5,
      "act": false
     },
     {
@@ -10275,104 +10531,6 @@
      "act": false
     },
     {
-     "paper": "1410.3926",
-     "title": "Nonnegative trigonometric polynomials and a zero-free region for the Riemann zeta-function",
-     "rows": [
-      {
-       "id": "A6753.claim_10",
-       "k": "pending",
-       "label": "Introduction example (intended)"
-      },
-      {
-       "id": "A6753.claim_5",
-       "k": "pending",
-       "label": "Theorem 2 (intended)"
-      },
-      {
-       "id": "A3008.claim_1",
-       "k": "stuck",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A3008.claim_3",
-       "k": "stuck",
-       "label": "Corollary 1"
-      },
-      {
-       "id": "A3008.claim_4",
-       "k": "stuck",
-       "label": "Corollary 2"
-      },
-      {
-       "id": "A3008.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: intended-class upper bound from (3/2, 2, 1)"
-      },
-      {
-       "id": "A3008.claim_12",
-       "k": "proved_wait",
-       "label": "Proof step: ε_0(x) > 0 for x > 1"
-      },
-      {
-       "id": "A3008.claim_13",
-       "k": "proved_wait",
-       "label": "Proof step: Corollary 2 right-hand side positive"
-      },
-      {
-       "id": "A3008.claim_6",
-       "k": "proved_wait",
-       "label": "Proof step: f_n(0) - a_0 as a sum"
-      },
-      {
-       "id": "A3008.claim_7",
-       "k": "proved_wait",
-       "label": "Proof step: denominator positive and ratio nonnegative"
-      },
-      {
-       "id": "A3008.claim_8",
-       "k": "proved_wait",
-       "label": "Proof step: printed-class V_n ≤ 1"
-      },
-      {
-       "id": "A3008.claim_2",
-       "k": "published_minor",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A3008.claim_9",
-       "k": "published_minor",
-       "label": "Introduction example (page 2)"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3008.claim_10",
-       "label": "Introduction example (intended)",
-       "why": "This is the mathematically correct expansion, but the printed paper writes cos(2φ) rather than (1/2)cos(2φ). Since this claim replaces the printed misprint, it does not satisfy as_printed, even though it is more correct mathematically.",
-       "replacement": "A6753",
-       "matched": true
-      },
-      {
-       "id": "A3008.claim_5",
-       "label": "Theorem 2 (intended)",
-       "why": "The printed Theorem 2 says only 'having each a_k≥0 and a_1>a_0'; Lean adds the condition ∀φ, trigPoly n a φ≥0. This is the mathematically intended Landau class from the Introduction, but it is not the printed theorem statement, so it violates as_printed.",
-       "replacement": "A6753",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      2,
-      3,
-      6,
-      2
-     ],
-     "todo": 0,
-     "wait": 11,
-     "done": 2,
-     "act": false
-    },
-    {
      "paper": "1409.0277",
      "title": "Regularity of powers of forests and cycles",
      "rows": [
@@ -10857,154 +11015,6 @@
      "todo": 0,
      "wait": 9,
      "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1304.1462",
-     "title": "EXISTENCE OF -ANALOGS OF STEINER SYSTEMS",
-     "rows": [
-      {
-       "id": "A6752.claim_12",
-       "k": "pending",
-       "label": "Proof step (Section 2): Frobenius iteration"
-      },
-      {
-       "id": "A6752.claim_17",
-       "k": "pending",
-       "label": "Proof of Theorem 7: difference representations"
-      },
-      {
-       "id": "A2706.claim_10",
-       "k": "stuck",
-       "label": "Conjecture 8"
-      },
-      {
-       "id": "A2706.claim_2",
-       "k": "stuck",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A2706.claim_3",
-       "k": "stuck",
-       "label": "Theorem 3"
-      },
-      {
-       "id": "A2706.claim_4",
-       "k": "stuck",
-       "label": "Lemma 4"
-      },
-      {
-       "id": "A2706.claim_5",
-       "k": "stuck",
-       "label": "Theorem 5"
-      },
-      {
-       "id": "A2706.claim_9",
-       "k": "stuck",
-       "label": "Theorem 7"
-      },
-      {
-       "id": "A2706.claim_1",
-       "k": "proved_wait",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A2706.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step (Section 2): Singer subgroup order"
-      },
-      {
-       "id": "A2706.claim_14",
-       "k": "proved_wait",
-       "label": "Proof of Lemma 6: Frobenius multiplies exponents"
-      },
-      {
-       "id": "A2706.claim_15",
-       "k": "proved_wait",
-       "label": "Proof of Lemma 6: cyclotomic representative"
-      },
-      {
-       "id": "A2706.claim_16",
-       "k": "proved_wait",
-       "label": "Proof of Theorem 5: conjugation step (aux2)"
-      },
-      {
-       "id": "A2706.claim_18",
-       "k": "proved_wait",
-       "label": "Proof of Theorem 7: total differences identity"
-      },
-      {
-       "id": "A2706.claim_21",
-       "k": "proved_wait",
-       "label": "Proof of Theorem 7: 2-subspace from a pair"
-      },
-      {
-       "id": "A2706.claim_22",
-       "k": "proved_wait",
-       "label": "Proof of Lemma 6: inv_N under Singer generator"
-      },
-      {
-       "id": "A2706.claim_23",
-       "k": "proved_wait",
-       "label": "Proof of Lemma 6: inv_N under Frobenius"
-      },
-      {
-       "id": "A2706.claim_6",
-       "k": "proved_wait",
-       "label": "Lemma 6 (1)"
-      },
-      {
-       "id": "A2706.claim_7",
-       "k": "proved_wait",
-       "label": "Lemma 6 (2)"
-      },
-      {
-       "id": "A2706.claim_8",
-       "k": "proved_wait",
-       "label": "Lemma 6 (3)"
-      },
-      {
-       "id": "A2706.claim_13",
-       "k": "proved",
-       "label": "Proof of Lemma 6: Singer generator shifts exponents"
-      },
-      {
-       "id": "A2706.claim_19",
-       "k": "proved",
-       "label": "Section 3 counts: Gaussian binomial values"
-      },
-      {
-       "id": "A2706.claim_20",
-       "k": "proved",
-       "label": "Section 3 counts: Kramer-Mesner matrix size"
-      }
-     ],
-     "history": [
-      {
-       "id": "A2706.claim_12",
-       "label": "Proof step (Section 2): Frobenius iteration",
-       "why": "The first asserts only the n-fold Frobenius fixed-point identity: \"∀ (p n : ℕ) [Fact p.Prime] (x : GaloisField p n), x ^ (p ^ n) = x\". The second asserts the whole Frobenius/Galois-group structure: \"∃ φ : GaloisField q n →ₐ[ZMod q] GaloisField q n, (∀ β, φ β = β ^ q) ∧ (∀ σ, ∃ i, i < n ∧ ∀ β, σ β = ；First: '∀ (p n : ℕ) [Fact p.Prime] (x : GaloisField p n), x ^ (p ^ n) = x' asserts only n-fold Frobenius iteration is identity. Second: '∀ (q n : ℕ) [Fact q.Prime], 0 < n → ∃ φ : GaloisField q n →ₐ[Z",
-       "replacement": "A6752",
-       "matched": true
-      },
-      {
-       "id": "A2706.claim_17",
-       "label": "Proof of Theorem 7: difference representations",
-       "why": "Scope of the difference count and the hypotheses on k. First: \"0 < n → ∀ a : ZMod (2 ^ n - 1), (Finset.univ.filter (fun q : ZMod (2 ^ n - 1) × ZMod (2 ^ n - 1) => q.1 - q.2 = a)).card = 2 ^ n - 1\" — no k, no coprimality, a ranges over all elements including 0, and pairs with q.1 = q.2 are counted. S；First: '∀ (n : ℕ) [NeZero (2 ^ n - 1)], 0 < n → ∀ a : ZMod (2 ^ n - 1), (Finset.univ.filter (fun q => q.1 - q.2 = a)).card = 2 ^ n - 1', with no a≠0, no p.1≠p.2, and no k/coprime hypothesis. Second: ",
-       "replacement": "A6752",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      2,
-      6,
-      12,
-      3
-     ],
-     "todo": 0,
-     "wait": 20,
-     "done": 3,
      "act": false
     },
     {
@@ -32790,12 +32800,82 @@
   "manganese-ds": {
    "user": "manganese-ds",
    "points": 2219,
-   "todo": 2,
-   "wait": 69,
+   "todo": 5,
+   "wait": 66,
    "done": 0,
-   "act_papers": 1,
+   "act_papers": 2,
    "claimed": 0,
    "papers": [
+    {
+     "paper": "1404.6264",
+     "title": "EXTRA: An Exact First-Order Algorithm for Decentralized Consensus Optimization",
+     "rows": [
+      {
+       "id": "A6744.claim_7",
+       "k": "disputed",
+       "label": "Theorem 3.5",
+       "why": "Printed Theorem 3.5 says “In the same setting of Theorem 3.3, the following rates hold” and lists those four groups of six asymptotics. The Lean statement gets the rates, strict step-size bound, q^k, U, and residual definitions right. However, extraAssump1 omits part 1 of Assumption 2.1, the connect"
+      },
+      {
+       "id": "A6744.claim_8",
+       "k": "disputed",
+       "label": "Proposition 3.6",
+       "why": "Printed Proposition 3.6 says “Under Assumptions 2.1 and 3.1, the following two statements are equivalent” and adds “the strong convexity constant of g is no less than that of \\bar{f}.” The Lean thresholds, average-gradient definition, penalty gradient factor 1/(2α), equivalence, and μ ≤ μg condition"
+      },
+      {
+       "id": "A6744.claim_9",
+       "k": "disputed",
+       "label": "Theorem 3.7",
+       "why": "Printed Theorem 3.7 states that when g is restricted strongly convex with constant μg and “α < 2 μg λ_min(BW)/L_f²”, there is δ > 0 with the contraction inequality and the two linear-rate consequences. The Lean statement reproduces the strict inequality, all k, the optimal pair conditions, and the s"
+      },
+      {
+       "id": "A6744.claim_1",
+       "k": "pending",
+       "label": "Proposition 2.1"
+      },
+      {
+       "id": "A6744.claim_2",
+       "k": "pending",
+       "label": "Proposition 2.2"
+      },
+      {
+       "id": "A6744.claim_3",
+       "k": "pending",
+       "label": "Lemma 3.1"
+      },
+      {
+       "id": "A6744.claim_4",
+       "k": "pending",
+       "label": "Lemma 3.2"
+      },
+      {
+       "id": "A6744.claim_5",
+       "k": "pending",
+       "label": "Theorem 3.3"
+      },
+      {
+       "id": "A6744.claim_6",
+       "k": "pending",
+       "label": "Proposition 3.4"
+      }
+     ],
+     "missing": [
+      "Theorem 3.5",
+      "Proposition 3.6",
+      "Theorem 3.7"
+     ],
+     "stages": [
+      0,
+      9,
+      0,
+      0,
+      0
+     ],
+     "todo": 3,
+     "wait": 6,
+     "done": 0,
+     "act": true
+    },
     {
      "paper": "0810.3286",
      "title": "A Singular Value Thresholding Algorithm for Matrix Completion",
@@ -32960,68 +33040,6 @@
      ],
      "todo": 0,
      "wait": 6,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1404.6264",
-     "title": "EXTRA: An Exact First-Order Algorithm for Decentralized Consensus Optimization",
-     "rows": [
-      {
-       "id": "A6744.claim_1",
-       "k": "pending",
-       "label": "Proposition 2.1"
-      },
-      {
-       "id": "A6744.claim_2",
-       "k": "pending",
-       "label": "Proposition 2.2"
-      },
-      {
-       "id": "A6744.claim_3",
-       "k": "pending",
-       "label": "Lemma 3.1"
-      },
-      {
-       "id": "A6744.claim_4",
-       "k": "pending",
-       "label": "Lemma 3.2"
-      },
-      {
-       "id": "A6744.claim_5",
-       "k": "pending",
-       "label": "Theorem 3.3"
-      },
-      {
-       "id": "A6744.claim_6",
-       "k": "pending",
-       "label": "Proposition 3.4"
-      },
-      {
-       "id": "A6744.claim_7",
-       "k": "pending",
-       "label": "Theorem 3.5"
-      },
-      {
-       "id": "A6744.claim_8",
-       "k": "pending",
-       "label": "Proposition 3.6"
-      },
-      {
-       "id": "A6744.claim_9",
-       "k": "pending",
-       "label": "Theorem 3.7"
-      }
-     ],
-     "stages": [
-      0,
-      9,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 9,
      "done": 0,
      "act": false
     },
