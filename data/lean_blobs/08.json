@@ -46588,6 +46588,10 @@
   "A7504.claim_5": {
    "original": "Let $s_n=S_n(1342)$ and let $H(x)=\\sum_{n=0}^{\\infty}s_nx^n$. Then $$H(x)=\\sum_{i\\ge 0}F^i(x)=\\frac{1}{1-F(x)}=\\frac{32x}{-8x^2+12x+1-(1-8x)^{3/2}}.$$",
    "plain": "令 s_n=S_n(1342)，H(x)=∑_{n≥0}s_n x^n，F(x)=∑_{n≥1}t_n x^n。Lean 用 ℚ 上的形式幂级数表达：Hser=(1-Fser)⁻¹，并写成与印刷版等价的交叉相乘形式 Hser·(-8X²+12X+1-(1-8X)^{3/2})=32X（因该分母常数项为 0，不是形式幂级数环中的单位，直接写除法会落入 0 逆元的默认值；交叉相乘保留印刷版等式内容）。"
+  },
+  "A7519.claim_1": {
+   "original": "Theorem 1. f_{n,S,T}(i, j) = f_{n,S,T}(j, i). (Fix S, T ⊆ [n] with |S| = |T|. Let P_n(S, T) be the set {P ∈ Π_n : min(P) = S, max(P) = T}, and f_{n,S,T}(i, j) be the cardinality of the set {P ∈ P_n(S, T) : cr(P) = i, ne(P) = j}. cr(P) is the maximal k such that P has a k-crossing; ne(P) is the maximal j such that P has a j-nesting, defined via the standard representation arcs of P.)",
+   "plain": "把 [n] 的 set partition 表示成 Finset (Finset (Fin n))：IsPartition P 要求各块非空、互不相交、并集为 univ。prel P i j 为 i,j 同块。minSet/maxSet 是各块的最小/最大元集合。arcs P 是 standard representation 的弧集：(i,j) 同块、i<j 且块内 i,j 之间没有别的元素。HasCrossing P k 用 i,j : Fin k → Fin n 表示 k 条弧 i1<...<ik<j1<...<jk（StrictMono i、StrictMono j、∀a b, i a < j b）；HasNesting 用 StrictAnti j 表示 i1<...<ik<jk<...<j1。cr P = sSup {k | HasCrossing P k}，ne P 同理。claim_1：对所有 n、S T ⊆ [n]（|S|=|T|）及 i j，满足 minSet=S、maxSet=T、cr=i、ne=j 的 partition 个数等于 cr=j、ne=i 的个数。"
   }
  }
 }
