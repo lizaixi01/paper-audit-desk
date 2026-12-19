@@ -14198,13 +14198,20 @@
     "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "轻微",
       "reason": "The false assertion is the auxiliary sentence in the proof of Theorem \\ref{th:9} claiming the Lucas-type binomial congruences hold modulo all powers 3^l for sufficiently large n. It fails first at l=5 for k=0, b=1 on the infinite family n≡1 (mod 3), so this is not a mere symbol or index misprint. However, the paper's stated modulo-3^3 congruence theorem and the main congruence/pattern contributions remain true and do not require the false high-power strengthening, so the main theorem is not affected.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Theorem 4 证明中 Lucas 同余之后的任意幂推广过强。取 l=5、k=0、ℓ=1、n=3N+1，则 2[C(9n,3)−3n]=81n²(3n−1)，右端 3-adic 阶恰为4，故任意阈值后仍有模243反例。独立用单位因子公式及模27二项式状态递推验证 Theorem 4 的三条模27同余。2025年期刊版 DOI 10.1007/s00010-024-01150-5 全文未取得，此票针对 arXiv v1。"
      }
     ],
     "scale": 3,
@@ -14219,13 +14226,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from math import comb\n# For every n=3N+1, 2[C(9n,3)-3n] = 81n^2(3n-1).\n# The factor after 81 equals 2 modulo 3; so the exact 3-adic valuation\n# equals 4, and no eventual threshold for modulus 3^5 can exist.\nfor N in (0,1,10,100,1000):\n    n=3*N+1\n    delta=comb(9*n,3)-3*n\n    assert 2*delta==81*n*n*(3*n-1)\n    assert n*n*(3*n-1)%3==2\n    assert delta%243!=0\n    print('N,n,delta mod 243',N,n,delta%243)\nprint('CONFIRMED')\n",
+     "output": "N,n,delta mod 243 0 1 81\nN,n,delta mod 243 1 4 81\nN,n,delta mod 243 10 31 81\nN,n,delta mod 243 100 301 81\nN,n,delta mod 243 1000 3001 81\nCONFIRMED\n"
     },
-    "fact": "",
-    "at": "2026-12-18T16:45:14Z",
-    "passed": false
+    "fact": "Theorem 4 证明中 Lucas 同余之后的任意幂推广过强。取 l=5、k=0、ℓ=1、n=3N+1，则 2[C(9n,3)−3n]=81n²(3n−1)，右端 3-adic 阶恰为4，故任意阈值后仍有模243反例。独立用单位因子公式及模27二项式状态递推验证 Theorem 4 的三条模27同余。2025年期刊版 DOI 10.1007/s00010-024-01150-5 全文未取得，此票针对 arXiv v1。",
+    "at": "2026-12-19T12:29:13Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:29:13Z"
    }
   },
   "A3306.claim_45": {
