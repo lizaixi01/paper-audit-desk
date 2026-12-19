@@ -40942,6 +40942,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Lemma 27, proof of (2), the last displayed identity incorrectly prints (x △ y) △ x = x △ (y △ z); the preceding display and the claim that △ is associative show that the intended identity is (x △ y) △ z = x △ (y △ z). This is only a bound-variable symbol slip, and the Lean refutation targets the printed form. The intended associativity conclusion stands and does not affect the paper's main theorem, Theorem 10.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ins.2020.03.001",
+      "venue": "Information Sciences",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Using the paper's definitions on I=[0,1] with\n  triangle = min and star = min.\nTake x=1, y=1, z=0 (the instance used by the refutation).\n(x triangle y) triangle z = 0\nx triangle (y triangle z) = 0\nThus the two singleton characteristic functions in the chain agree,\nas expected from the correct associativity computation.\nHowever, the last displayed identity is printed with x instead of z:\n  printed LHS (x triangle y) triangle x = 1\n  printed RHS x triangle (y triangle z) = 0\nThe two sides are unequal, so the printed identity fails.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# The unit interval I = [0, 1] represented exactly by Fractions where needed.\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\n\n# Counterexample instance:\n#   \\vartriangle = minimum (a continuous t-norm on I)\n#   \\star        = minimum (a continuous t-norm on I)\n# from the formal refutation: x = 1, y = 1, z = 0.\ndef triangle(a, b):\n    return min(a, b)\n\ndef star(a, b):\n    return min(a, b)\n\n# For characteristic functions of singletons, the paper's convolution is\n#\n#   (chi_{a} curlywedge chi_{b})(t)\n#     = sup { star(chi_{a}(u), chi_{b}(v)) : triangle(u,v) = t }.\n#\n# Since star = min and the characteristic values are 0 or 1, the only\n# possible nonzero term is at (u,v) = (a,b).  Hence the result is 1\n# exactly when triangle(a,b) = t, and is 0 otherwise.\ndef conv_singletons(a, b, t):\n    return Fraction(1, 1) if triangle(a, b) == t else Fraction(0, 1)\n\n\ndef main():\n    x = ONE\n    y = ONE\n    z = ZERO\n\n    # The value obtained by the correctly associated expression preceding\n    # the suspect printed line.\n    correct_left = triangle(triangle(x, y), z)   # (x △ y) △ z\n    correct_right = triangle(x, triangle(y, z))  # x △ (y △ z)\n\n    # The expression printed in the last displayed identity:\n    # (x △ y) △ x = x △ (y △ z).\n    printed_lhs = triangle(triangle(x, y), x)\n    printed_rhs = triangle(x, triangle(y, z))\n\n    # Exact characteristic-function checks for this instance.\n    # chi_{(x△y)△z} and chi_{x△(y△z)} are both chi_{0}.\n    xy = triangle(x, y)\n    chi_left_support = conv_singletons(xy, z, ZERO)\n    chi_left_elsewhere = conv_singletons(xy, z, ONE)\n    chi_right_support = conv_singletons(x, triangle(y, z), ZERO)\n    chi_right_elsewhere = conv_singletons(x, triangle(y, z), ONE)\n\n    assert correct_left == correct_right == ZERO\n    assert chi_left_support == chi_right_support == ONE\n    assert chi_left_elsewhere == chi_right_elsewhere == ZERO\n    assert printed_lhs != printed_rhs\n\n    print(\"Using the paper's definitions on I=[0,1] with\")\n    print(\"  triangle = min and star = min.\")\n    print(\"Take x=1, y=1, z=0 (the instance used by the refutation).\")\n    print(f\"(x triangle y) triangle z = {correct_left}\")\n    print(f\"x triangle (y triangle z) = {correct_right}\")\n    print(\"Thus the two singleton characteristic functions in the chain agree,\")\n    print(\"as expected from the correct associativity computation.\")\n    print(\"However, the last displayed identity is printed with x instead of z:\")\n    print(f\"  printed LHS (x triangle y) triangle x = {printed_lhs}\")\n    print(f\"  printed RHS x triangle (y triangle z) = {printed_rhs}\")\n    print(\"The two sides are unequal, so the printed identity fails.\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 4 节引理 Commu-Asso-Thm-2 的 (2) 证明中最后一行印刷的等式，在 x=1、y=1、z=0、△=min、⋆=min 时，左端 (x△y)△x 应为 0，实际是 1。",
+    "at": "2026-12-19T18:14:56Z",
+    "passed": true,
+    "publish_at": "2026-12-19T18:14:56Z"
    }
   },
   "A5169.claim_29": {
