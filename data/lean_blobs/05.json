@@ -45633,7 +45633,17 @@
   },
   "A7373.claim_1": {
    "original": "The coefficients of the chromatic polynomial of a graph form a sign-alternating strictly log-concave sequence of integers with no internal zeros.",
-   "plain": "读法：设 G 是 v 个顶点的有限简单图，χ_G(q) 是它的色多项式，系数按降幂写成 Σ_{i=0}^{v} c_i q^{v-i}（Mathlib 没有 chromatic polynomial，所以用「对所有自然数 q，q 色真染色数等于该和」这个恒等式把 c 钉住）。sign-alternating 即 (-1)^i c_i ≥ 0；no internal zeros 即 |c| 在 0..v 上没有内部零；strictly log-concave 按论文证明实际给出的非零部分来读：d = v - 连通分支数（即圈拟阵的秩），要求对 0 < i < d 有 |c_{i-1}|·|c_{i+1}| < c_i^2。依据：论文第 2 节把 χ_M(q) 写成 Σ_{i=0}^{r+1} (-1)^i w_i q^{r+1-i}（w_i 为 Whitney 数），且 χ_G(q) = q^{c} χ_M(q)，故 i > d 的系数全为 0、0..d 上的系数即 w_i（Brylawski/Whitney：非零系数是大小 i 的无 broken circuit 边子集数），尾部零不是系数序列的一部分；若不加范围，在尾部零系数处严格不等式退化为 0 < 0，对任何不连通图都假。"
+   "plain": "读法：设 G 是 v 个顶点的有限简单图，χ_G(q) 是它的色多项式，系数按降幂写成 Σ_{i=0}^{v} c_i q^{v-i}（Mathlib 没有 chromatic polynomial，所以用「对所有自然数 q，q 色真染色数等于该和」这个恒等式把 c 钉住）。sign-alternating 即 (-1)^i c_i ≥ 0；no internal zeros 即 |c| 在 0..v 上没有内部零；strictly log-concave 按论文证明实际给出的非零部分来读：d = v - 连通分支数（即圈拟阵的秩），要求对 0 < i < d 有 |c_{i-1}|·|c_{i+1}| < c_i^2。依据：论文第 2 节把 χ_M(q) 写成 Σ_{i=0}^{r+1} (-1)^i w_i q^{r+1-i}（w_i 为 Whitney 数），且 χ_G(q) = q^{c} χ_M(q)，故 i > d 的系数全为 0、0..d 上的系数即 w_i（Brylawski/Whitney：非零系数是大小 i 的无 broken circuit 边子集数），尾部零不是系数序列的一部分；若不加范围，在尾部零系数处严格不等式退化为 0 < 0，对任何不连通图都假。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7373,
+     "verdict": "ok",
+     "note": "The paper states in Corollary 7: \"The coefficients of the chromatic polynomial of a graph form a sign-alternating strictly log-concave sequence of integers with no internal zeros.\" The Lean proposition recovers the coefficient sequence from its values at all natural numbers and checks alternating signs, no internal zeros, and strict log-concavity up to degree v minus the number of connected components, i.e. after accounting for the boundary zeros caused by the factor q^c. This agrees with the printed assertion and avoids vacuity or truncated subtraction issues.",
+     "readback": "For every natural number v, every simple graph G on v vertices, and every integer sequence c_0,...,c_v, if for every natural number q the number of proper q-colorings of G equals the sum from i = 0 to v of c_i q^(v-i), then the c_i have alternating signs starting positively, have no internal zeros among the indices 0 through v, and satisfy |c_{i-1}| |c_{i+1}| < c_i^2 for every 0 < i < v minus the number of connected components of G.",
+     "at": "2026-12-19T19:32:11Z"
+    }
+   ]
   },
   "A7376.claim_1": {
    "original": "\\begin{lem}[Bounding the variance of $\\aw_t$]\n\t\\label{lem:conv_v_w}\n\tFor $t+1 \\in \\IM$, assume that $\\eta_t$ is non-increasing and $\\eta_{t} \\le 2 \\eta_{t+E}$ for all $t\\geq 0$. We have the following results.\n\t\\begin{enumerate}[(1)]\n\t\t\\item For Scheme I, the expected difference between $\\av_{t+1}$ and $\\aw_{t+1}$ is bounded by\n\t\t\\[\n\t\t\\ESt \\left\\| \\av_{t+1} - \\aw_{t+1} \\right\\|^2 \\leq \\frac{4}{K} \\eta_t^2 E^2 G^2.\n\t\t\\]\n\t\t\\item For Scheme II, assuming $p_1=p_2=\\cdots=p_N=\\frac{1}{N}$, the expected difference between $\\av_{t+1}$ and $\\aw_{t+1}$ is bounded by\n\t\t\\[\n\t\t\\ESt \\left\\| \\av_{t+1} - \\aw_{t+1} \\right\\|^2 \\leq  \\frac{N-K}{N-1} \\frac{4}{K}\\eta_t^2 E^2 G^2.\n\t\t\\]\n\t\\end{enumerate}\n\\end{lem}",
