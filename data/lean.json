@@ -83139,7 +83139,12 @@
    "package": true,
    "ai_review": {
     "tries": 1,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "deferred": {
+     "claims": [
+      "A6753.claim_10"
+     ],
+     "why": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
+    }
    },
    "coverage": {
     "results": [
@@ -83411,7 +83416,14 @@
    "package": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "deferred": {
+     "claims": [
+      "A6793.claim_5",
+      "A6793.claim_6",
+      "A6793.claim_7"
+     ],
+     "why": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
+    }
    },
    "coverage": {
     "results": [
@@ -83548,7 +83560,13 @@
    "package": true,
    "ai_review": {
     "tries": 1,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "deferred": {
+     "claims": [
+      "A6806.claim_4",
+      "A6806.claim_8"
+     ],
+     "why": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
+    }
    },
    "coverage": {
     "results": [
@@ -84091,13 +84109,7 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 0,
-    "deferred": {
-     "claims": [
-      "A6844.claim_3"
-     ],
-     "why": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
-    }
+    "tries": 1
    },
    "coverage": {
     "results": [
@@ -84473,7 +84485,7 @@
    "package": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "HTTP 524 peer: error code: 524"
    }
   },
   "A6873": {
@@ -84524,7 +84536,7 @@
    "package": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "HTTP 524 strong: error code: 524"
    },
    "coverage": {
     "results": [
@@ -85265,7 +85277,7 @@
    "package": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    "error": "HTTP 524 peer: error code: 524"
    }
   },
   "A6945": {
@@ -85626,13 +85638,7 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 0,
-    "deferred": {
-     "claims": [
-      "A6974.claim_1"
-     ],
-     "why": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
-    }
+    "tries": 1
    },
    "coverage": {
     "results": [
@@ -500712,7 +500718,18 @@
     "tries": 3
    },
    "judge_tries": 0,
-   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+   "judge_error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
+   "judge_held": {
+    "votes": [
+     {
+      "severity": "实质性",
+      "reason": "The Lean refutations disprove every A4062 claim corresponding to Theorems 2.2–2.5, not just an ancillary remark or a single boundary case. For example, Theorem 2.3 fails for F_13 with c=2 (the printed ω_0 is 5/2 while the actual value is 2), and analogous failures occur for Theorems 2.2, 2.4, and 2.5. These errors trace to genuine counting mistakes in the paper, such as the elliptic-curve point count in the proof following Theorem 2.3, so they are not a mere misprint; the paper's main spectrum results are directly affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "key": "Audit.A4062.refute_claim_2"
+   }
   },
   "A4062.claim_4": {
    "id": "A4062.claim_4",
@@ -577778,10 +577795,10 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_wait"
+    "step": "gate_failed"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "second_authors": [
     "manganese-ds"
    ],
@@ -577794,8 +577811,27 @@
    "ai_equiv": {
     "tries": 1
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": false
+    },
+    "fact": "",
+    "at": "2026-12-19T09:25:38Z",
+    "passed": false
+   }
   },
   "A4765.claim_50": {
    "id": "A4765.claim_50",
@@ -579746,10 +579782,10 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_wait"
+    "step": "gate_failed"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "second_authors": [
     "xxyovo"
    ],
@@ -579759,10 +579795,32 @@
    },
    "second_redos": 1,
    "second_redone": "2026-12-18T11:07:43Z",
-   "judge_tries": 0,
-   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}",
+   "judge_tries": 1,
    "ai_equiv": {
     "tries": 1
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3233/jifs-224537",
+      "venue": "Journal of Intelligent & Fuzzy Systems",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false
+    },
+    "fact": "",
+    "at": "2026-12-19T09:25:38Z",
+    "passed": false
    }
   },
   "A4800.claim_23": {
@@ -580163,12 +580221,34 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_wait"
+    "step": "gate_failed"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+   "severity": "笔误",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3233/jifs-224537",
+      "venue": "Journal of Intelligent & Fuzzy Systems",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false
+    },
+    "fact": "",
+    "at": "2026-12-19T09:25:38Z",
+    "passed": false
+   }
   },
   "A4800.claim_33": {
    "id": "A4800.claim_33",
@@ -580751,10 +580831,34 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_wait"
+    "step": "gate_failed"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性"
+   "severity": "轻微",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3233/jifs-224537",
+      "venue": "Journal of Intelligent & Fuzzy Systems",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false
+    },
+    "fact": "",
+    "at": "2026-12-19T09:25:38Z",
+    "passed": false
+   }
   },
   "A4800.claim_48": {
    "id": "A4800.claim_48",
@@ -580808,7 +580912,9 @@
     "escalate": true
    },
    "second_redos": 1,
-   "second_redone": "2026-12-18T11:07:43Z"
+   "second_redone": "2026-12-18T11:07:43Z",
+   "judge_tries": 0,
+   "judge_error": "已到本轮时长上限（TimeoutError）"
   },
   "A4800.claim_49": {
    "id": "A4800.claim_49",
@@ -581114,7 +581220,9 @@
     "escalate": true
    },
    "second_redos": 1,
-   "second_redone": "2026-12-18T11:07:43Z"
+   "second_redone": "2026-12-18T11:07:43Z",
+   "judge_tries": 0,
+   "judge_error": "已到本轮时长上限（TimeoutError）"
   },
   "A4800.claim_57": {
    "id": "A4800.claim_57",
@@ -694586,8 +694694,15 @@
    "label": "Theorem 2",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6844,
+     "verdict": "problem",
+     "at": "2026-12-19T09:25:38Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -694597,7 +694712,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-19T09:25:38Z"
   },
   "A6844.claim_4": {
    "id": "A6844.claim_4",
@@ -698166,8 +698282,15 @@
    "label": "Proposition (Section 6)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6974,
+     "verdict": "problem",
+     "at": "2026-12-19T09:25:38Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -698177,7 +698300,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-19T09:25:38Z"
   },
   "A3651s17.claim_1": {
    "id": "A3651s17.claim_1",
@@ -712020,14 +712144,14 @@
    "lean_archive.json": "3bd719a587404f0770e548454680d4a01091a03bd4a00936d7ba61ce47431b96",
    "lean_blobs/00.json": "4c7d81cfda0bd667c6f1bc539eb37643a6d07597970e9fda82a2323ccd7483e3",
    "lean_blobs/01.json": "f9c769e5fb20931d0a6702907345bf9dde375c04f8602e9bf270e3d8642ffdaa",
-   "lean_blobs/02.json": "047b6f913f96238da62d5f983f02acdf29e8de94fe014bcc0e9f3288603fe629",
-   "lean_blobs/03.json": "ca0a0315c5b91858d0b1d60dcd89caf19c6200831cab20260044697d71a74455",
-   "lean_blobs/04.json": "3d06fbaea4cb397916cec5b6172ec46291550c631d930cbdf8cab3b523bf1f64",
+   "lean_blobs/02.json": "c67ac559b4b3428c15dc21dbc2a0b1868ea1f54db5af5c7d7f6c196be5ffc83f",
+   "lean_blobs/03.json": "31dd006c76659bb8a9249d3269e3eb3b7d655d8163028c08b5abd6eaabe732bc",
+   "lean_blobs/04.json": "ac10996b9c4d682cc7487e97df4b5455ad2f461b24b0349264bb81c15e1560fd",
    "lean_blobs/05.json": "c8583b400bf0d1c68dc8c0260d4f38c5f274cdd29e62bb8fc7f5f729d92339ad",
    "lean_blobs/06.json": "00c20270bc81257ad1de7431f826e77ef68fa30ec198bc9460d678ff84a8d088",
    "lean_blobs/07.json": "9c15d72183328b6d2882500562837a8cb83a7a81544053be78d3ccc690abee47",
    "lean_blobs/08.json": "e7538857e5262a8901ed7fe12e0bc0e002c160c57ca7254dd2ad36cfde244047",
-   "lean_blobs/09.json": "d9a7f4147183ce1a1655e4f09eac45f0cc0761cba19336434cbae31d1ea55316",
+   "lean_blobs/09.json": "3954ce7d65b80dee402ae2e815451ace3235ab2ae5165637055db0c9f118b7b8",
    "lean_blobs/0a.json": "5491f3e905260ce642ac329676442a76e0c6916488af6677aec2e44777e86e28",
    "lean_blobs/0b.json": "db838b3d44b402ce7532c361e9d513c9f9e584564ed27c78095ce5af6150247b",
    "lean_blobs/0c.json": "45530e4dc164e68a3f0f82b76f25499f4f042447941eb322e6fc24f22785499e",
