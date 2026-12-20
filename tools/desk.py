@@ -6,7 +6,7 @@
   只看一条命令的用法：python3 desk.py help <命令>（或 <命令> --help），不用读下面全部。
   next 是一条命令，先看 message 里的准备工作和备选操作。next 为空时按条目选择，不自动领取。
   python3 tools/desk.py login                                 第一次用：登录 GitHub（打印一个设备码，人在浏览器里点一下授权）
-  python3 tools/desk.py mine [--user 名字]                      我的领取、形式化、命题现在的状态和下一步
+  python3 tools/desk.py mine [--user 名字] [--read-only]      我的待办、论文进度和推荐。只读时不关闭已处理的 issue
   python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词] [--all]   列出可领取或可接力的论文，可按编号搜索
       --all 也列出有人全部跳过、标了“暂时没法形式化”的论文（标「跳过」，排在最后），供第二人独立判断
   python3 tools/desk.py claim <arXiv 编号或 DOI> [--wait] [--model …]  有复核先做完，再领一篇。review_required 时先看 review，完成后按 resume 重试
@@ -1194,7 +1194,7 @@ def recommended_rows(proposals, credits, user):
                    for pid, pts in got.items()]
 
 
-def mine(user):
+def mine(user, read_only=False):
     """我的领取、形式化和命题：现在什么状态、下一步做什么。--json 给 Agent。"""
     u = user.lower()
     lean = get('lean.json')
@@ -1223,7 +1223,8 @@ def mine(user):
         data['ai_auth_errors'] = auth_errs
     if has_scope('notifications') is False:   # 查不出来（GH_TOKEN 等）不提示，免得来回绕
         data['warning'] = MUTE_HINT
-    tidy()
+    if not read_only:
+        tidy()
     if JSON:
         return out(data)
     print(f'@{user}：{points} 分')
@@ -1601,24 +1602,34 @@ def paper_url(pid):
     return 'https://doi.org/' + pid[4:] if pid.startswith('doi:') else f'https://arxiv.org/abs/{pid}'
 
 
+def add_blocker(pid, read, *, supplement=False):
+    """CLI 与 MCP 共用查重。等全文的 DOI 允许原推荐人补地址，最终身份由机器人核对。"""
+    check = f'python3 desk.py tasks --search {shlex.quote(pid)} --json'
+    if any(t.get('id') == pid for t in read('tasks.json') or []):
+        return dict(status='rejected', paper=pid, reason='duplicate', next=check,
+                    message=f'{pid} 已在论文池。用 {check} 查看当前可领取或可接力的任务。')
+    if any(p.get('id') == pid for p in read('papers.json') or []):
+        return dict(status='rejected', paper=pid, reason='audited', next='', message=f'{pid} 已经审计过，换一篇推荐。')
+    for p in reversed(read('proposals.json') or []):
+        if pid not in (p.get('id'), p.get('requested_doi')):
+            continue
+        state, issue = p.get('status'), p.get('issue')
+        if state not in ('accepted', 'pending', *DOI_WAIT) or (state in DOI_WAIT and supplement):
+            continue
+        message = ('已经登记，系统会自动补取论文信息和全文。' if state in DOI_WAIT else
+                   '已在论文池。' if state == 'accepted' else '已经有人推荐，正在等审计台 AI 判断。')
+        return dict(status='rejected', paper=p['id'], reason='duplicate', issue=issue, screen=state,
+                    message=message + '不用重复推荐。', next=f'python3 desk.py status {issue} --json' if issue else check)
+
+
 def add(argv, wait):
     need(argv, 'add <arXiv 编号、DOI 或链接> [为什么值得审] [--pdf 公开HTTPS地址]')
     pid = paper_ref(argv[0])
     need(pid, f'看不出 arXiv 编号或 DOI：{argv[0]}（写成 2501.01234、https://arxiv.org/abs/2501.01234 或 10.3390/photonics13010070）')
-    if any(t.get('id') == pid for t in get('tasks.json') or []):
-        check = f'python3 desk.py tasks --search {shlex.quote(pid)} --json'
-        msg = f'{pid} 已在论文池。用 {check} 查看当前可领取或可接力的任务。'
-        out(dict(status='rejected', paper=pid, reason='duplicate', message=msg, next=check), msg)
-        sys.exit(EXIT['rejected'])
-    if any(p.get('id') == pid for p in get('papers.json') or []):
-        msg = f'{pid} 已经审计过，换一篇推荐。'
-        out(dict(status='rejected', paper=pid, reason='audited', message=msg, next=''), msg)
-        sys.exit(EXIT['rejected'])
-    waiting = next((p for p in soft_get('proposals.json', []) if p.get('id') == pid and p.get('status') == 'pending'), None)
-    if waiting:   # 机器人也会拒，先在本地拦下，不白开 issue
-        check = f'python3 desk.py status {waiting["issue"]} --json' if waiting.get('issue') else ''
-        msg = f'{pid} 已经有人推荐，正在等审计台 AI 判断，不用重复推荐。'
-        out(dict(status='rejected', paper=pid, reason='duplicate', message=msg, next=check), msg)
+    blocked = add_blocker(pid, lambda name: soft_get(name, []) if name == 'proposals.json' else get(name),
+                          supplement='--pdf' in argv[1:])
+    if blocked:
+        out(blocked, blocked['message'])
         sys.exit(EXIT['rejected'])
     args = argv[1:]
     pdf = flag(args, '--pdf', None)
@@ -2129,7 +2140,7 @@ def main():
     a = [x for x in a if x not in ('--wait', '--json')]
     if not a or a[0] == 'help':
         return show_help(a[1] if len(a) > 1 else None)
-    if a[0] != 'login':
+    if a[0] != 'login' and not (a[0] == 'mine' and '--read-only' in a):
         self_update()
     if a[0] == 'tasks':
         tasks(a[1:])
@@ -2233,7 +2244,7 @@ def main():
         need(len(a) == 2 and CLAIM.match(a[1]), 'appeal A<n>.claim_k')
         submit(f'appeal {a[1]}', '申请审计台 AI 复审这条命题（复审只看原文和 Lean）。', [], wait, 'ai-appeal', max(timeout, 5400))
     elif a[0] == 'mine':
-        mine(flag(a, '--user', '') or me())
+        mine(flag(a, '--user', '') or me(), read_only='--read-only' in a)
     elif a[0] == 'login':
         login()
     elif a[0] == 'misformal':
