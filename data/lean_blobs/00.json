@@ -23760,36 +23760,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3558 uses `c : Fin n → Euc d → ℝ` and quantifies `∀ j : Fin n`, whereas Audit.A3558s6 uses `c : ℕ → EuclideanSpace ℝ (Fin d) → ℝ` and quantifies `∀ j, 1 ≤ j → j ≤ n`.",
-     ".check/Sub_S3558s6.lean:1:0: error: object file '/home/runner/work/paper-audit-desk/paper-audit-desk/lean/.lake/build/lib/lean/Audit/A3558.olean' of module Audit.A3558 does not exist"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions encode the exact same hypotheses from Assumptions 1 and 3 and equation (10) (`\\max\\{|f_i(\\bx)|,\\|\\nabla f_i(\\bx)\\|\\}\\leq B_{f_i}` for $i=0,\\dots,m$ and `\\max\\{|c_j(\\bx)|,\\|\\nabla c_j(\\bx)\\|\\}\\leq B_{c_j}` for $j=1,\\dots,n$ on $\\X$) as well as Lemma 5's exact conclusion (for $\\beta>0$, $\\frac{\\beta}{2}[f_i(\\bx)]_+^2$ is $(\\beta\\rho_i B_{f_i})$-weakly convex for $i=1,\\dots,m$ and $\\frac{\\beta}{2}[c_j(\\bx)]^2$ is $(\\beta\\sigma_j B_{c_j})$-weakly convex for $j=1,\\dots,n$); their differences are purely representational (`Fin m`/`Fin n` + real-valued `g` on `X` + `gradient` in `claim_6` vs `ℕ`-indexed functions + `EReal`-valued `g` + `fderiv` in `claim_1`, with `0 ≤ M` in `claim_1` implied by nonemptiness of `X d g` and `subdiff d g x`).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3558.claim_6 uses `∀ i : Fin m` for inequality constraints, whereas Audit.A3558s6.claim_1 uses `∀ i, 1 ≤ i → i ≤ m` (with `f` quantified over `i ≤ m`).",
-      "why": "The paper states $i=0,\\dots,m$ for $f_i$ in $\\vf=[f_1,\\dots,f_m]$, which the second version keeps literally while the first version repairs it.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3558.claim_7": {

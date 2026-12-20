@@ -7793,36 +7793,6 @@
     "at": "2026-12-14T10:42:36Z",
     "passed": true,
     "publish_at": "2026-12-14T10:42:36Z"
-   },
-   "second_hint": "- Lean quantifies over every real k with 1 ≤ k, whereas Lemma lem:MUWM in the paper begins 'Let f, n, k be positive integers such that f ≥ 2'; thus k ranges over a strictly larger domain than the positive integers in the paper.\n- Lean's setOfMUWM uses an arbitrary function Ws : Fin f → Matrix ... with no injectivity/distinctness requirement, so it encodes a possibly repeated family of length f. The paper's Lemma lem:MUWM (i) requires 'A set of f mutually unbiased weighing matrices', i.e. f distinct matrices; repetitions are allowed in Lean but not in the paper's set.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Lemma 4.1 states: \"Let $f, n, k$ be positive integers such that $f\\geq2$. The existences of the following sets are equivalent. (i) A set of $f$ mutually unbiased weighing matrices of order $n$ and weight $k$. (ii) A subset $X\\subset S^{n-1}$ with the property that $A(X)=\\{\\pm 1/\\sqrt{k} ,0\\}$ and there exists a partition $\\{X_0,X_1,\\ldots,X_f\\}$ of $X$ such that each $X_i$ is an orthonormal basis.\" Both Lean statements are equivalent under $0 < n$ and $0 < k$ (the integer-square formulation `weighUnb` and the real-matrix formulation `AreUnbiased` agree, and a partition into `Finset`s of $n$ pairwise orthogonal unit vectors in `Fin n → ℝ` agrees with a partition into `IsOrthonormalBasis` sets in `EuclideanSpace ℝ (Fin n)`), and both follow the printed statement.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A2606.claim_9 has hypotheses in the order `2 ≤ f → 0 < n → 0 < k →` using matrix-based definitions (`mutUnb`), whereas Audit.A2606s9.claim_1 has `0 < f → 0 < n → 0 < k → 2 ≤ f →` using Euclidean space and real matrix mappings (`ExistsSetMUWM` / `ExistsSphericalSet`).",
-      "why": "The paper states the theorem text without the explicit foundational set-theoretic and index-partition machinery introduced in both formalisations, meaning both authors added structural frameworks not verbatim printed.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A2790.claim_10": {
@@ -26083,9 +26053,6 @@
     ]
    }
   },
-  "A3475s5.claim_1": {
-   "original": "\\begin{thm}\\label{EA}\\cite[Theorem 6.3]{HPRS} Let $1 \\neq c \\in \\mathbb{F}_{q}$ be fixed, $G$ be a P$c$N function and $f$:  $\\mathbb{F}_{q}\\rightarrow\\mathbb{F}_{p}$. Then $G+\\gamma f$ is P$c$N if and only if the following conditions are satisfied:\n\n(i) When $p=2$,  $\\gamma$ is a $0$-linear structure of ${ }_{c} D_{a} f \\circ\\left({ }_{c} D_{a} G\\right)^{-1}$ for all $a$.\n\n(ii) When $p$ is odd,  for any $\\lambda \\in \\mathbb{F}_{q}$ with $\\operatorname{Tr}^q_1(\\gamma \\lambda)=\\beta \\in \\mathbb{F}_{p}^{*}$,\n$$\n\\mathcal{W}_{R_{a}}(-\\lambda, \\beta)=\\sum_{y \\in \\mathbb{F}_{p} n} \\zeta^{\\operatorname{Tr}\\left(\\beta R_{a}(y)+\\lambda y\\right)}=0\n$$\nwhere $\\zeta$ is a $p$-root of unity, $R_{a}=H_{a} \\circ \\left({ }_{c} D_{a} G\\right)^{-1}$ and $_{c}D_{a} f(x)=\\operatorname{Tr}^q_1\\left(H_{a}(x)\\right)$.\n\\end{thm}"
-  },
   "A3619.claim_3": {
    "original": "Let $X_i\\subseteq\\R^n$, $i=1,\\ldots,m$, be nonempty closed convex sets satisfying Assumption 1 (interior point: $\\{z\\mid\\|z-\\bar x\\|\\le\\delta\\}\\subset X=\\cap_i X_i$). Let $x^i\\in X_i$ be arbitrary, $\\hat x={1\\over m}\\sum_{i=1}^m x^i$, and $s={\\e\\over \\e+\\delta}\\bar x+{\\delta\\over\\e+\\delta}\\hat x$ with $\\e=\\sum_{j=1}^m\\dist(\\hat x,X_j)$. (a) The vector $s$ belongs to $X=\\cap_{i=1}^m X_i$.",
    "reviews": [
@@ -38450,12 +38417,6 @@
   "A3443s37.claim_1": {
    "original": "Let $q=4$, $m=3$ and $N=q-1=3$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[21, 3, 12]$ code over $\\gf(4)$ with the weight distribution $1+ 21x^{12} + 42 x^{18}$."
   },
-  "A3424s14.claim_1": {
-   "original": "In order to have such secret sharing scheme with interesting access structures, we need a linear code $\\mathcal{C}$ over $\\gf(q)$ such that $\\frac{w_{min}}{w_{max}} > \\frac{q-1}{q}$, where $w_{max}$ and $w_{min}$ denote the maximum and minimum nonzero weight in $\\mathcal{C}$, respectively. The codes $\\tilde{\\mathcal{C}}_{(q,\\, m,\\, \\delta_2)}$ and $\\tilde{\\mathcal{C}}_{(q,\\, m,\\, \\delta_3)}$ satisfy the inequality in (\\ref{eqn-sss}) when $m \\geq 5$, and can be employed to obtain secret sharing schemes with interesting access structures using the framework documented in \\cite{ADHK,CDY05,Mass93,YD06}."
-  },
-  "A3443s21.claim_1": {
-   "original": "Let $N$ be a divisor of $r-1$.\nIf $\\gcd((r-1)/(q-1), N)=4$ and $p \\equiv 1 \\pmod{4}$, $\\C(r,N)$ is  a $[(r-1)/N, m]$ code over $\\gf(q)$\nwith the weight distribution\n\\begin{eqnarray*}\n1+ \\frac{r-1}{4}x^{\\frac{(q-1)(r+\\sqrt{r}+2u_1r^{1/4})}{Nq}} + \\frac{r-1}{4}x^{\\frac{(q-1)(r+\\sqrt{r}-2u_1r^{1/4})}{Nq}}  \\\\\n + \\frac{r-1}{4}x^{\\frac{(q-1)(r-\\sqrt{r}+4v_1r^{1/4})}{Nq}} + \\frac{r-1}{4}x^{\\frac{(q-1)(r-\\sqrt{r}-4v_1r^{1/4})}{Nq}}\n\\end{eqnarray*}\nwhere $u_1$ and $v_1$ are given by $q^{m/2}=u_1^2+4v_1^2$, $u_1 \\equiv 1 \\pmod{4}$, and\n$\\gcd(u_1,p)=1$.\n\nIf  $\\gcd((r-1)/(q-1), N)=4$ and $p \\equiv 3 \\pmod{4}$, $\\C(r,N)$ is  a $[(r-1)/N, m]$ code over $\\gf(q)$\nwith the weight distribution\n\\begin{eqnarray*}\n1 + \\frac{3(r-1)}{4} x^{\\frac{(q-1)(r-\\sqrt{r})}{Nq}} + \\frac{r-1}{4} x^{\\frac{(q-1)(r+3\\sqrt{r})}{Nq}} .\n\\end{eqnarray*}"
-  },
   "A4259.claim_4": {
    "original": "\\proclaim Corollary {1.4}. For every $\\d>0$ there exists $N$ such\nthat every subset $A\\subset[N]^2$ of size at least $\\d N^2$ contains\na triple of the form $(x,y)$, $(x+d,y)$, $(x,y+d)$ with $d>0$. ",
    "plain": "量化每个正密度，存在正 N；方格点集有 x、y 两方向同一个严格正的整步长，保留三个点。",
@@ -39045,9 +39006,6 @@
   },
   "A3307s30.claim_1": {
    "original": "Let $J$ be a finite or countably infinite set and let $\\{a_i:i\\in J\\}$ be a collection of bounded functions from $\\N$ to $\\C$. Then there exists a compact metric space $X$, a continuous map $\\smult\\colon X\\to X$, functions $F_i\\in \\cont(X)$ for each $i\\in J$, and a point $x\\in X$ with a dense orbit under $\\smult$ such that\n\\begin{equation}\na_i(n)=  F_i(\\smult^n x)\\qquad\\forall n\\in\\N,~\\forall i\\in J.\n\\end{equation}"
-  },
-  "A2515s1.claim_1": {
-   "original": "{\\bf Theorem 3.}  {\\it For $N  \\in \\mathbb{N}$, $n \\in \\mathbb{Z}_{+}$, we have} $H_{n}^{(N)}( u)=N  {\\Big( \\frac{1-u}{u}\\Big)}^{N-1}\\sum_{k=0}^{N-1}\\frac{1}{(k+1)!}\\sum_{l_1+\\cdots +l_{k+1}=N}\\frac{H_{n+k}( u)}{l_1l_2\\cdots l_{k+1}}$."
   },
   "A4292.claim_3": {
    "original": "\\begin{corollary} Fix an $\\epsilon>0$ and an integer\n$d\\ge 2$.  Let ${\\cal L}_{n}$\nbe any family of probability spaces of $d$-regular graphs on $n$ vertices\n(possibly defined for only certain $n$)\nthat is dominated by $\\cgnd$, $\\chnd$, $\\cind$, or $\\cjnd$.\nThen\nfor $G$ in ${\\cal L}_n$ we have that with probability $1-o(1)$ \n(as $n\\to\\infty$) for\nall $i$ with $2\\le i\\le n$ we have\n$$\n|\\lambda_i(G)|\\le 2\\sqrt{d-1}+\\epsilon.\n$$\n\\end{corollary}",
@@ -40202,9 +40160,6 @@
   },
   "A2878s5.claim_1": {
    "original": "If $e(K((V_1, \\dots, V_p))\\geq e(T_{n,p})-2t$, then a simple calculation shows that the sizes of $V_i$'s should be 'close' to $n/p$ (more exactly we get $4t\\geq \\sum_i (|V_i|-(n/p))^2$) and hence \\begin{equation}\\label{eq:co2}  \\ed(K,T_{n,p})\\leq n \\sqrt{t/p} \\end{equation}"
-  },
-  "A2514s5.claim_1": {
-   "original": "For $m\\in\\mathbb{N}$, the Bernoulli numbers $B_{2m}$ may be computed by\n\\[B_{2m}=(-1)^{m-1}\\frac{m}{2^{2m-1}\\bigl(2^{2m}-1\\bigr)}\\Biggl[\\sum_{k=0}^{m-1} (-1)^k\\binom{2m}{k}(m-k)^{2m-1}+2\\sum_{k=1}^{m-1}(-1)^k\\sum_{\\ell=0}^{m-k-1} (-1)^{\\ell}\\binom{2m}{\\ell}(m-k-\\ell)^{2m-1}\\Biggr]\\]\nand\n\\[B_{2m}=-\\frac{m}{2^{2m-1}\\bigl(2^{2m}-1\\bigr)}\\sum_{\\ell=1}^{2m}(-1)^\\ell\\frac1{2^\\ell} \\biggl(\\frac1\\ell-\\frac1{m+1}\\biggr) \\binom{2m+1}{\\ell} \\sum_{q=0}^\\ell\\binom{\\ell}{q}(2q-\\ell)^{2m}\\]\nand the sequence $\\mathcal{B}_{2m}=\\frac{2^{2m}-1}{2m} B_{2m}$ satisfies a recurrence\n\\[\\mathcal{B}_{2(m+1)}=-\\sum_{k=1}^m\\binom{2m}{2k-1}\\mathcal{B}_{2k}\\mathcal{B}_{2(m-k+1)}.\\]\nFor $m\\in\\mathbb{N}$, special values $\\zeta(2m)$ of the zeta function $\\zeta(z)$ at $z=2m$ may be computed by\n\\[\\zeta(2m)=\\frac{\\pi^{2m}m}{(2m)!(2^{2m}-1)}\\Biggl[\\sum_{k=0}^{m-1} (-1)^k\\binom{2m}{k}(m-k)^{2m-1}+2\\sum_{k=1}^{m-1}(-1)^k\\sum_{\\ell=0}^{m-k-1} (-1)^{\\ell}\\binom{2m}{\\ell}(m-k-\\ell)^{2m-1}\\Biggr]\\]\nand\n\\[\\zeta(2m)=(-1)^m\\frac{\\pi^{2m}m}{(2m)!(2^{2m}-1)} \\sum_{\\ell=1}^{2m}(-1)^\\ell\\frac1{2^\\ell} \\biggl(\\frac1\\ell-\\frac1{m+1}\\biggr) \\binom{2m+1}{\\ell} \\sum_{q=0}^\\ell\\binom{\\ell}{q}(2q-\\ell)^{2m}\\]\nand the sequence $\\mathcal{Z}_{2m}=(-1)^m\\frac{(2m)!(2^{2m}-1)}{(2\\pi)^{2m}m}\\zeta(2m)$ satisfies a recurrence\n\\[\\mathcal{Z}_{2(m+1)}=\\sum_{k=1}^m\\binom{2m}{2k-1}\\mathcal{Z}_{2k}\\mathcal{Z}_{2(m-k+1)}.\\]\nFor $m\\in\\mathbb{N}$, the Genocchi numbers $G_{2m}$ may be calculated by\n\\[G_{2m}=(-1)^m\\frac{m}{2^{2(m-1)}}\\Biggl[\\sum_{k=0}^{m-1} (-1)^k\\binom{2m}{k}(m-k)^{2m-1}+2\\sum_{k=1}^{m-1}(-1)^k\\sum_{\\ell=0}^{m-k-1} (-1)^{\\ell}\\binom{2m}{\\ell}(m-k-\\ell)^{2m-1}\\Biggr]\\]\nand\n\\[G_{2m}=\\frac{2m}{2^{2m-1}}\\sum_{\\ell=1}^{2m}(-1)^\\ell\\frac1{2^\\ell} \\biggl(\\frac1\\ell-\\frac1{m+1}\\biggr) \\binom{2m+1}{\\ell} \\sum_{q=0}^\\ell\\binom{\\ell}{q}(2q-\\ell)^{2m}\\]\nand the sequence $\\mathcal{G}_{2m}=\\frac1{m}G_{2m}$ satisfies a recurrence\n\\[\\mathcal{G}_{2(m+1)}=\\frac14\\sum_{k=1}^m\\binom{2m}{2k-1}\\mathcal{G}_{2k}\\mathcal{G}_{2(m-k+1)}.\\]\nFor $m\\in\\mathbb{N}$, special values $E_{2m-1}(0)$ of the Euler polynomials $E_m(x)$ at $x=0$ may be calculated by\n\\[E_{2m-1}(0)=(-1)^m\\frac1{2^{2m-1}}\\Biggl[\\sum_{k=0}^{m-1} (-1)^k\\binom{2m}{k}(m-k)^{2m-1}+2\\sum_{k=1}^{m-1}(-1)^k\\sum_{\\ell=0}^{m-k-1} (-1)^{\\ell}\\binom{2m}{\\ell}(m-k-\\ell)^{2m-1}\\Biggr]\\]\nand\n\\[E_{2m-1}(0)=\\frac1{2^{2m-1}} \\sum_{\\ell=1}^{2m}(-1)^\\ell\\frac1{2^\\ell} \\biggl(\\frac1\\ell-\\frac1{m+1}\\biggr) \\binom{2m+1}{\\ell} \\sum_{q=0}^\\ell\\binom{\\ell}{q}(2q-\\ell)^{2m}\\]\nand the sequence $E_{2m-1}(0)$ satisfies a recurrence\n\\[E_{2m+1}(0)=\\frac12\\sum_{k=1}^m\\binom{2m}{2k-1}E_{2k-1}(0)E_{2(m-k)+1}(0).\\]"
   },
   "A3422s1.claim_1": {
    "original": "Let $G$ be an extremely amenable group, and let $H$ be an open subgroup of $G$. Then $H$ is extremely amenable."
@@ -50132,9 +50087,6 @@
    "original": "For every $\\hat{A} \\in \\mathbb{F}_q^{N \\times n}$ and $y \\in \\mathbb{F}_q^{N \\times m}$ there exist $r \\in \\mathbb{F}_q^{n \\times m}$, an index set $\\mathcal{U} \\subseteq \\{1,\\dots,n\\}$, $\\hat{L} \\in \\mathbb{F}_q^{n \\times \\mu}$ and $\\hat{E} \\in \\mathbb{F}_q^{\\delta \\times m}$ such that the reduction equations (23)--(27) hold, where $\\mu = n - \\operatorname{rank} \\hat{A}$ and $\\delta = N - \\operatorname{rank} \\hat{A}$.",
    "plain": "命题7：约化的存在性。对任意接收矩阵，存在满足方程 (23)–(27) 的约化三元组 (r, L̂, Ê) 与指标集 U。形式化中 μ 定义为 U.card，δ 定义为 N − Â.rank，方程组按 IsReduction 写出。未证明。"
   },
-  "A2687s33.claim_1": {
-   "original": "Specifically, we select an integer $n\\sim \\log\\log{x}$, a prime $p\\in[x^{1-c}n^2/n!,(9/8)x^{1-c}n^2/n!]$, and then take\n\\[\n\\CS:=\\Bigl\\{\\frac{n!}{j}p m:\\,\\frac{3 n}{4}\\le j\\le n,\\,\\frac{x^c}{n}\\le m\\le \\frac{4 x^c}{3 n},\\,\\gcd(m,j)=1\\Bigr\\}.\n\\]\nIt is straightforward to verify that $\\CS\\subseteq[x,2x]$, and $\\#\\CS\\asymp x^c$. Moreover, we see that if $v_1=n! p m_1/j_1$ and $v_2=n!p m_2/j_2$ are two elements of $\\CS$, then\n\\[\n\\gcd(v_1,v_2)=\\frac{p n!\\gcd(m_1,m_2)}{\\lcm(j_1,j_2)}\\ge \\frac{p n!}{n^2}\\ge x^{1-c},\n\\]\nso \\textit{all} pairs $v_1,v_2$ in $\\CS$ have a large gcd. However, we can easily check that there is no integer $d\\gg x^{1-c}$ dividing a positive proportion of elements of $\\CS$, and so this shows that the Model Problem of Section \\ref{sec:outline} has a negative answer."
-  },
   "A8541.claim_1": {
    "original": "Let Delta and delta be defined as above. Then, the bias of the doubly robust estimator is |E_S[Vhat^pi_DR] - V^pi| = (1/|S|) |E_S[ sum_{(x,h) in S} Delta delta ]|, where Delta(a,x) = rhohat_a(x) - rho_a(x), delta(a,x,h) = 1 - p(a|x,h)/phat(a|x,h), rho_a(x) = E[r_a | x], V^pi = E_{(x,r) ~ D}[r_{pi(x)}], and Vhat^pi_DR = (1/|S|) sum_{(x,h,a,r_a) in S} [ (r_a - rhohat_a(x)) I(pi(x)=a) / phat(a|x,h) + rhohat_{pi(x)}(x) ] (Eq. (1), Section 3).",
    "plain": "定理1（第3节）：双重稳健估计量的偏差绝对值等于 (1/|S|)|E_S[Σ Δδ]|，其中 Δ=ρ̂−ρ 为奖励模型偏差、δ=1−p/p̂ 为倾向模型偏差。形式化取舍：上下文空间 𝒳、历史空间 ℋ、动作空间 𝒜（原文 §2 取 𝒜={1,…,k} 有限）均为任意类型，数据随机性用概率测度 μ 上的随机变量 X_i,H_i,A_i 与奖励向量 rvec_i 表示，m=|S|>0（原文除以 |S| 的隐含假设）；Xc 表示按分布 D 抽取的上下文，V^π 写成 E[ρ_{π(Xc)}(Xc)]（与原文 V^π=E_D[r_{π(x)}] 及 ρ_a(x)=E[r_a|x] 一致）。原文 §2–3 的抽样机制（x∼D 与历史 h 独立、a∼p(·|x,h)、ρ 为条件均值、ρ̂ 与 p̂ 固定且与 S 独立，见 §3 第2段）编码为一条条件矩恒等式：对任意 u,v:𝒳→ℋ→ℝ，E[I(π(X_i)=A_i)(u(X_i,H_i)r_{i,π(X_i)}+v(X_i,H_i))] = E[p(π(X_i)|X_i,H_i)(u(X_i,H_i)ρ_{π(X_i)}(X_i)+v(X_i,H_i))]，外加每条数据上下文的 ρ_π 期望与 Xc 相同。奖励取值 [0,1]、ρ 与 p、p̂ 取值 [0,1] 按原文 §2 写入；p̂(π(x),x,h)≠0 是 δ 定义与式(1)分母的隐含假设，显式写入。可积性假设是期望存在的正则性条件（原文奖励有界时自动满足，p̂ 接近 0 时需额外控制）。定理1后附的平稳情形简化式 |E[Vhat]−V|=|E_x[Δδ]| 是本公式在 p、p̂ 与 h 无关时的特例，未单独列为 claim。已证明（prove_claim_1）。"
@@ -50216,6 +50168,21 @@
   },
   "A3818s15.claim_1": {
    "original": "the basis for $\\mathcal{P}_2$ as $\\{ XX,XZ,ZX,ZZ \\}$"
+  },
+  "A2514s5.claim_1": {
+   "original": "For m∈ℕ, the Bernoulli numbers B₂ₘ may be computed by (1.17) B₂ₘ=(-1)^(m-1)m/(2^(2m-1)(2^(2m)-1)) [Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1)], (1.18) B₂ₘ=-m/(2^(2m-1)(2^(2m)-1)) Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m). 𝓑₂ₘ=(2^(2m)-1)/(2m) B₂ₘ, (1.19) 𝓑_{2(m+1)}=-Σ[k=1..m] C(2m,2k-1) 𝓑_{2k}𝓑_{2(m-k+1)}.\nFor m∈ℕ, (1.20) ζ(2m)=π^(2m)m/((2m)!(2^(2m)-1)) [Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1)], (1.21) ζ(2m)=(-1)^m π^(2m)m/((2m)!(2^(2m)-1)) Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m). 𝓩₂ₘ=(-1)^m(2m)!(2^(2m)-1)/((2π)^(2m)m) ζ(2m), (1.22) 𝓩_{2(m+1)}=Σ[k=1..m] C(2m,2k-1) 𝓩_{2k}𝓩_{2(m-k+1)}.\nFor m∈ℕ, (1.23) G₂ₘ=(-1)^m m/2^(2(m-1)) [Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1)], (1.24) G₂ₘ=2m/2^(2m-1) Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m). 𝓖₂ₘ=G₂ₘ/m, (1.25) 𝓖_{2(m+1)}=1/4 Σ[k=1..m] C(2m,2k-1) 𝓖_{2k}𝓖_{2(m-k+1)}.\nFor m∈ℕ, (1.26) E₂ₘ₋₁(0)=(-1)^m/2^(2m-1) [Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1)], (1.27) E₂ₘ₋₁(0)=1/2^(2m-1) Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m), (1.28) E₂ₘ₊₁(0)=1/2 Σ[k=1..m] C(2m,2k-1) E_{2k−1}(0) E_{2(m−k)+1}(0)."
+  },
+  "A2515s1.claim_1": {
+   "original": "For N∈ℕ, n∈ℤ₊, Hₙ⁽ᴺ⁾(u)=N((1−u)/u)^(N−1) Σ_{k=0}^{N−1} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} H_{n+k}(u)/(ℓ₁ℓ₂⋯ℓₖ₊₁)."
+  },
+  "A3424s14.claim_1": {
+   "original": "In order to have such secret sharing scheme with interesting access structures, we need a linear code $\\mathcal{C}$ over $\\mathrm{GF}(q)$ such that $w_{min}/w_{max} > (q-1)/q$, where $w_{max}$ and $w_{min}$ denote the maximum and minimum nonzero weight in $\\mathcal{C}$, respectively. The codes $\\tilde{\\mathcal{C}}_{(q,\\, m,\\, \\delta_2)}$ and $\\tilde{\\mathcal{C}}_{(q,\\, m,\\, \\delta_3)}$ satisfy the inequality in (12) when $m \\geq 5$."
+  },
+  "A3443s21.claim_1": {
+   "original": "Let $N$ be a divisor of $r-1$. If $\\gcd((r-1)/(q-1), N)=4$ and $p\\equiv 1\\pmod{4}$, $\\C(r,N)$ is a $[(r-1)/N, m]$ code with the four-weight distribution in terms of $u_1,v_1$. If $\\gcd((r-1)/(q-1), N)=4$ and $p\\equiv 3\\pmod{4}$, $\\C(r,N)$ is a $[(r-1)/N, m]$ code over $\\gf(q)$ with the weight distribution $1+\\frac{3(r-1)}{4}x^{\\frac{(q-1)(r-\\sqrt{r})}{Nq}}+\\frac{r-1}{4}x^{\\frac{(q-1)(r+3\\sqrt{r})}{Nq}}$."
+  },
+  "A3475s5.claim_1": {
+   "original": "\\label{EA}\\cite[Theorem 6.3]{HPRS} Let $1 \\neq c \\in \\mathbb{F}_{q}$ be fixed, $G$ be a P$c$N function and $f$: $\\mathbb{F}_{q}\\rightarrow\\mathbb{F}_{p}$. Then $G+\\gamma f$ is P$c$N if and only if the following conditions are satisfied: (i) When $p=2$, $\\gamma$ is a $0$-linear structure of ${ }_{c} D_{a} f \\circ\\left({ }_{c} D_{a} G\\right)^{-1}$ for all $a$. (ii) When $p$ is odd, for any $\\lambda \\in \\mathbb{F}_{q}$ with $\\operatorname{Tr}^q_1(\\gamma \\lambda)=\\beta \\in \\mathbb{F}_{p}^{*},$ $$ \\mathcal{W}_{R_{a}}(-\\lambda, \\beta)=\\sum_{y \\in \\mathbb{F}_{p} n} \\zeta^{\\operatorname{Tr}\\left(\\beta R_{a}(y)+\\lambda y\\right)}=0 $$ where $\\zeta$ is a $p$-root of unity, $R_{a}=H_{a} \\circ \\left({ }_{c} D_{a} G\\right)^{-1}$ and $_{c}D_{a} f(x)=\\operatorname{Tr}^q_1\\left(H_{a}(x)\\right)$."
   }
  }
 }

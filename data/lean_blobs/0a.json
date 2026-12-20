@@ -3208,43 +3208,6 @@
     "at": "2026-12-11T08:10:58Z",
     "module": "Audit.A2185",
     "name": "refute_claim_16"
-   },
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S2185s16.lean:11:73: error: unsolved goals",
-     ".check/Sub_S2185s16.lean:26:4: error: Tactic `rfl` failed: The left-hand side",
-     ".check/Sub_S2185s16.lean:29:27: error: Application type mismatch: The argument"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Corollary 4.6 states: \"Let $I=I_{d;a_1,\\ldots,a_n}\\subset S$ be an ideal of Veronese type satisfying (3) and $A$ a subset of $[n]$ with $P_A\\in\\Ass^{\\infty}(I)$. Then the index of stability of $P_A$ is equal to $\\lceil \\frac{|A|-1}{\\sum_{i=1}^n a_i-d}\\rceil$. In particular, $\\astab(I)=\\lceil\\frac{n-1}{\\sum_{i=1}^n a_i-d}\\rceil,$ and $\\astab(I)\\leq n-1$.\" Both Audit.A2185.claim_16 and Audit.A2185s16.claim_1 follow these exact hypotheses (with (3) being $d<\\sum_{i=1}^n a_i$, $d>1$, $a_i\\geq 1$, which already implies $1\\leq n$ since the empty sum is $0$) and conclusions, differing only in Lean technicalities (`associatedPrimes` on the quotient vs explicit prime-annihilator characterization, `IsLeast` vs `sInf` on sets made nonempty by `assInf`, and `K : Type` vs `K : Type*`).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A2185.claim_16 includes the hypothesis 1 ≤ n →, whereas Audit.A2185s16.claim_1 does not include 1 ≤ n.",
-      "why": "The paper does not state 1 ≤ n as a hypothesis for Veronese type ideals, making its inclusion in the first version an unstated addition.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A2235.claim_2": {
@@ -19960,46 +19923,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "Application type mismatch: The argument\n  IsCyclic.exists_generator\nhas type\n  ∃ (g : (GFqm p a m)ˣ), ∀ (x : (GFqm p a m)ˣ), x ∈ Subgroup.zpowers g\nbut is expected to have type\n  ∃ (x : GFqm p a m), ?m.8 x\nin the application\n  Classical.choose ⋯",
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'AddMonoidAlgebra.instAddCommMonoid', which is 'noncomputable'"
-    ],
-    "revived": 1
-   },
-   "second_hint": "- The Lean statement universally quantifies over arbitrary `C₂ C₃ : PrimitiveBCHCode` (a bare record of fieldCard/dimension/min-max weight/designDistance) subject only to `fieldCard = q` and `designDistance = delta₂ q m` (resp. `delta₃ q m`) plus positivity of the max weight. The paper's claim (Section 5, after Eq. (12)/`eqn-sss`, p. 17) is about two *specific* codes, $\\tilde{\\mathcal{C}}_{(q,m,\\delta_2)}$ and $\\tilde{\\mathcal{C}}_{(q,m,\\delta_3)}$, defined in Section 1 as the cyclic codes of length $n=q^m-1$ with generator polynomial $\\tilde g_{(q,m,\\delta)}(x)=(x-1)\\,\\mathrm{lcm}(m_1(x),\\dots,\n- Nothing in the Lean statement ties `minimumNonzeroWeight`/`maximumNonzeroWeight` (or `dimension`, or the length `n = q^m-1`, which is never used) to an actual code over GF(q): they are free ℕ fields of an arbitrary record. In the paper $w_{min},w_{max}$ are defined as the minimum and maximum nonzero Hamming weights of the specific code $\\mathcal{C}$ (Section 5, sentence after Eq. (12)), so the Lean conclusion is about unconstrained numbers rather than weights of the constructed BCH codes.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Unknown identifier `FiniteField.card_pos'.le`",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  e ≥ 0\n  d ≥ 0\n  1 ≤ d - e ≤ 2\n  c ≥ 0\n  b ≥ 5\n  a ≥ 2\nwhere\n a := ↑(p ^ k)\n b := ↑m\n c := ↑(Fintype.card F ^ m)\n d := ↑(Fintype.card F - 1) * ↑(Fintype.card F ^ (m - 1))\n e := ↑(Fintype.card F ^ ((m - 1) / 2))",
-     "Unknown identifier `FiniteField.finrank`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "The paper states in Section 1 \"let $q$ be a power of a prime $p$\", defines $\\tilde{\\C}_{(q, m, \\delta)}$ via $\\tilde{g}_{(q,m,\\delta)}(x)=(x-1)\\lcm(m_1(x),\\dots,m_{\\delta-1}(x))$ with $n=q^m-1$ and $\\alpha$ a generator of $\\gf(q^m)^*$, and asserts in Section 5 that \"The codes $\\tilde{\\C}_{(q,\\, m,\\, \\delta_2)}$ and $\\tilde{\\C}_{(q,\\, m,\\, \\delta_3)}$ satisfy the inequality in (\\ref{eqn-sss}) when $m \\geq 5$\", where $\\frac{w_{min}}{w_{max}}>\\frac{q-1}{q}$. Both Lean statements capture this exact statement equivalently (differing only in equivalent formulations: polynomial-division vs. root-evaluation for $\\tilde{\\C}_{(q,m,\\delta)}$, relational vs. sInf/sSup minimum/maximum nonzero weights, and the provably true extra hypothesis $2 \\le \\delta_2, \\delta_3 < n$).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3424.claim_14 defines the code using the design distance delta2 and delta3 applied directly to tildeBchCode with n = q^m - 1, whereas Audit.A3424s14.claim_1 defines the code using bchTilde with design distances delta2 and delta3 respectively, but the two statements differ in how the field and extension are formulated (Audit.A3424 uses explicit Lean types F and K with Fintype and Field instances where Module.finrank F K = m, while Audit.A3424s14 uses F and E with Fintype.card E = (Fintype.card F) ^ m and an embedding ι : F →+* E, and also uses sssIneq with minWeight and maxWeight instead of direct hasMinDist / hasMaxWt predicates). Specifically, Audit.A3424.claim_14 states: hasMinDist (tildeBchCode F α (q ^ m - 1) (delta2 q m)) wmin ∧ hasMaxWt (...) wmax → ((q : ℚ) - 1) / (q : ℚ) < (wmin : ℚ) / (wmax : ℚ), whereas Audit.A3424s14.claim_1 states: sssIneq (bchTilde ι n δ₂ α) q ∧ sssIneq (bchTilde ι n δ₃ α) q where sssIneq C q := (minWeight C : ℚ) / (maxWeight C : ℚ) > ((q : ℚ) - 1) ",
-      "why": "The paper states the secret sharing inequality as $\\frac{w_{min}}{w_{max}}>\\frac{q-1}{q}$ and defines the codes via BCH generator polynomials and cyclotomic cosets as formalized in Audit.A3424.claim_14, while Audit.A3424s14.claim_1 uses span of sets and different type class formulations.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3424.claim_15": {
@@ -37946,9 +37869,6 @@
   "A2888s4.claim_1": {
    "original": "For all ${\\bf a}^\\prime \\in A$, all $i\\in N_{-s}$, $p_i^{idm}({\\bf a'})$ is independent of $v_i^\\prime$."
   },
-  "A3465s15.claim_1": {
-   "original": "Thus we assume $n\\le|V_1| \\leq m-1$ and $3n-m\\le |V_2|\\le 2n-1$. Moreover, if $B[V_2]$ is 2-connected, then the existence of a blue $C_m$ in $B[V_2]$ again follows from Lemma \\ref{1-thm-3}, Lemma \\ref{1-thm-2} and Fact \\ref{f1} since $\\delta(B[V_2])\\ge n-1 \\geq \\frac{2n-1}{4}+250 \\ge\\frac{|V_2|}{4}+250$ for $n\\ge502$."
-  },
   "A1640s12.claim_1": {
    "original": "The volume of $\\mathcal{P}(C^{a,b}_n)$ is given by $\\operatorname{vol}(\\mathcal{P}(C_n^{a,b}))=\\frac{1}{n(2n-1)!}A(n(a+b)-1,nb)$, where $A(n,k)$ denotes the Eulerian number, which counts the number of permutations on $[n]$ with exactly $k-1$ descents."
   },
@@ -38309,9 +38229,6 @@
   },
   "A3613s21.claim_1": {
    "original": "It was conjectured that \\eqref{eq:hom-weighted} holds also when $G$ is non-bipartite.\n\\begin{equation} \\label{eq:hom-weighted}\n\\tZ^\\Lambda(G, H) \\leq \\(Z^\\Lambda(K_{d,d}, H)\\)^{N/2d}.\n\\end{equation}\nHere, for any $d$-regular, $N$-vertex bipartite $G$, any graph $H$ (possibly with self-loops), and any system $\\Lambda$ of positive activities on $V(H)$, $\\Hom(G, H)$ denotes the set of graph homomorphism from $G$ to $H$, i.e., maps $f : V(G) \\to V(H)$ where $f(u)f(v)$ is an edge of $H$ whenever $uv$ is an edge of $G$; each $i \\in V(H)$ is assigned some activity $\\lambda_i$, $\\Lambda$ is the vector of activities, $w^\\Lambda(f) = \\prod_{v \\in V(G)} \\lambda_{f(v)}$ is the weight of $f$, and $Z^\\Lambda(G, H) = \\sum_{f \\in \\Hom(G, H)} w^\\Lambda(f)$. Let $G$ be a (simple, finite, undirected) graph."
-  },
-  "A3804s6.claim_1": {
-   "original": "Let $\\mathcal{C}$ be a collection of spaces in $\\mathcal{P}(W,\\ell)$ such that $D(\\mathcal{C}) \\geq 2t$, and let $s=\\lfloor \\frac{t-1}{2} \\rfloor$. The size of $\\mathcal{C}$ must satisfy\n\\[|\\mathcal{C}|\\leq \\frac{|\\mathcal{P}(W,\\ell)|}{|S(V,\\ell,s)|}=\\frac{\\gc{N}{\\ell}{}}{|S(V,\\ell,s)|}< \\frac{\\gc{N}{\\ell}{}}{q^{s^2}\\gc{\\ell}{s}{}\\gc{N-\\ell}{s}{}}<4q^{(\\ell-s)(N-s-\\ell)}\\]\nConversely, there exists a code $\\mathcal{C}'$ with distance $D(\\mathcal{C}')\\geq 2t$ such that $|\\mathcal{C}'|$ is lower bounded by\n\\begin{eqnarray*}|\\mathcal{C}|\\geq \\frac{|\\mathcal{P}(W,\\ell)|}{|S(V,\\ell,t-1)|}=\\frac{\\gc{N}{\\ell}{}}{|S(V,\\ell,t-1)|}>\\frac{\\gc{N}{\\ell}{}}{(t-1)q^{(t-1)^2}\\gc{\\ell}t{}\\gc{N-\\ell}{t-1}{}}>\\\\ \\frac{1}{16t} q^{(\\ell-t+1)(N-t-\\ell+1)}\\end{eqnarray*}"
   },
   "A3351s16.claim_1": {
    "original": "Let $\\mathcal{A}$ be a $(M,L_1)$-CCC and $\\mathcal{B}$ be a $(M,L_2)$-CCC. Let\n  \\begin{align}\n    \\mathbf{C}^m = \\begin{bmatrix}\n\t\t\\mathbf{A}^m|\\mathbf{B}^m\\\\\n        \\mathbf{A}^m|-\\mathbf{B}^m\n\t\\end{bmatrix}_{2M\\times(L_1+L_2)}\n  \\end{align}\n   be an matrix of size $2M\\times (L_1+L_2)$, where $-\\mathbf{B}^m$ means that the additive inverse of $\\mathbf{B}^m$ over $\\mathbb{Z}_q$, and\n  \\begin{align}\n    \\mathbf{A}^m|\\mathbf{B}^m=\\begin{bmatrix}\n\t\t\\mathbf{a}_0^m|\\mathbf{b}_0^m\\\\\n        \\mathbf{a}_1^m|\\mathbf{b}_1^m\\\\\n        \\vdots\\\\\n\t\t\\mathbf{a}_{M-1}^m|\\mathbf{b}_{M-1}^m\n\t\\end{bmatrix}_{M\\times(L_1+L_2)}.\n  \\end{align}\n  Then $\\mathcal{C}=\\{\\mathbf{C}^0,\\mathbf{C}^1,\\cdots,\\mathbf{C}^{M-1}\\}$ be a $(M,2M,L_1+L_2)$-MOCSS."
@@ -47217,6 +47134,12 @@
   },
   "A3254s4.claim_1": {
    "original": "Let $A,B,C\\subset \\FF$ be finite sets, none of which equals $\\{0\\}$. If $\\FF$ has positive characteristic $p$, assume $|A||B||C|\\less p^2$. Then $|A+BC| \\more (|A||B||C|)^{1/2}$ and $|A(B+C)| \\more (|A||B||C|)^{1/2}$."
+  },
+  "A3465s15.claim_1": {
+   "original": "Thus we assume $n \\le |V_1| \\leq m-1$ and $3n-m \\le |V_2| \\le 2n-1$. ... Moreover, if $B[V_2]$ is 2-connected, then the existence of a blue $C_m$ in $B[V_2]$ again follows from Lemma 6, Lemma 8 and Fact 3 since $\\delta(B[V_2]) \\ge n-1 \\geq \\frac{2n-1}{4}+250 \\ge \\frac{|V_2|}{4}+250$ for $n \\ge 502$."
+  },
+  "A3804s6.claim_1": {
+   "original": "\\begin{thm}\\label{spherepacking}\nLet $\\mathcal{C}$ be a collection of spaces in $\\mathcal{P}(W,\\ell)$ such\nthat $D(\\mathcal{C}) \\geq 2t$, and let\n$s=\\lfloor \\frac{t-1}{2} \\rfloor$. \nThe size of $\\mathcal{C}$ must satisfy\n\\[\n|\\mathcal{C}|\\leq \\frac{|\\mathcal{P}(W,\\ell)|}{|S(V,\\ell,s)|}=\\frac{\\gc{N}{\\ell}{}}{|S(V,\\ell,s)|}< \\frac{\\gc{N}{\\ell}{}}{q^{s^2}\\gc{\\ell}{s}{}\\gc{N-\\ell}{s}{}}<4q^{(\\ell-s)(N-s-\\ell)}\n\\]\n\nConversely, there exists a code $\\mathcal{C}'$ with distance $D(\\mathcal{C}')\\geq 2t$ such that $|\\mathcal{C}'|$ is lower bounded by\n\\begin{eqnarray*}\n|\\mathcal{C}|\\geq \\frac{|\\mathcal{P}(W,\\ell)|}{|S(V,\\ell,t-1)|}=\\frac{\\gc{N}{\\ell}{}}{|S(V,\\ell,t-1)|}>\\frac{\\gc{N}{\\ell}{}}{(t-1)q^{(t-1)^2}\\gc{\\ell}t{}\\gc{N-\\ell}{t-1}{}}>\\\\\n\\frac{1}{16t} q^{(\\ell-t+1)(N-t-\\ell+1)}\n\\end{eqnarray*}\n\\end{thm}"
   }
  }
 }

@@ -20150,43 +20150,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Unknown constant `Module.card_eq_pow_card_finrank`",
-     "Application type mismatch: The argument\n  x\nhas type\n  K\nof sort `Type u_1` but is expected to have type\n  ?m.68 x\nof sort `Type` in the application\n  Audit.A3424.quadChar x",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  b ≥ 0\n  a ≥ 4\nwhere\n a := ↑m\n b := ↑q / 2"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean statements are logically equivalent formalizations of Theorem 5 (\"Let $q$ be an odd prime, and let $m \\geq 4$. When $m$ is odd, ... $ab \\neq 0$ and $\\eta'(-a)\\eta(\\tr(a x_0^{1+q^{(m+1)/2}}))=1$ if $q \\equiv 1 \\pmod{4}$ ... $\\iota^{3m+1}\\eta'(-a)\\eta(\\tr(a x_0^{1+q^{(m+1)/2}}))=1$ if $q \\equiv 3 \\pmod{4}$ ... When $m$ is even, ... $a^{q^{m/2}}+a \\neq 0$, $b \\neq 0$ and $\\tr(ab^{1+q^{m/2}}/(a^{q^{m/2}}+a)^2) \\neq 0$\"), differing only in equivalent reformulations (`Odd q` vs `q % 2 = 1`, `Module.finrank F K = m` vs `Fintype.card K = q ^ m`, `∃ y, y ^ 2 = x` vs `IsSquare x`, `a * b ≠ 0` vs `a ≠ 0 ∧ b ≠ 0`, and factoring the `q % 4 = 1` and `q % 4 = 3` cases inside vs outside the existential quantifier).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3424.claim_6 places the parameters and quantifiers inside the claim function/def, whereas Audit.A3424s6.claim_1 uses universal quantification over q, m, K, F inside claim_1, and furthermore differs in how quadChar is defined (using IsSquare vs explicit ∃ y : E, y ^ 2 = x) and the structure of the conditional branches.",
-      "why": "Both Lean statements deviate from the exact formalisation structure of Theorem 5 and its definitions in the paper; Audit.A3424 structures parameters as function arguments while Audit.A3424s6 quantifies them inside the proposition, and their definitions of quadratic character and helper functions differ.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3424.claim_12": {
@@ -25221,6 +25184,40 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "Theorem 3.7 对自适应组合作出以各轮条件中心化参数平方和开根的 CDP 保证。构造首轮为公平比特且与数据库无关；第二轮使用 16 个独立的 ε=3 随机响应，首轮真时在一对不同输入上执行，假时用一对输出同分布的相邻输入。第二轮每个固定历史满足 τ=12；其真分支条件均值 μ=16·3(e³−1)/(e³+1)≈43.447，假分支均值为0。联合隐私损失的方差由全方差公式得到约484.92，大于打印参数平方144。原文把条件中心化替换成全局中心化，漏掉条件均值随机波动。此错误直接否定该文的组合主定理，须改变组合界或中心化定义。"
+     },
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "实质性",
+      "reason": "Theorem 3.7 的自适应 CDP 组合界不成立：k=2 时第二步条件均值依赖首步输出，方差约 484.9 大于所印 τ²=144，主定理组合界失效。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "mu1=43.447, variance lower bound=235.96 > tau^2=144\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Theorem 3.7 adaptive CDP composition: k=2, first step fair bit, second 16-bit RR with eps=3.\nimport math\neps=3.0\nmu1=16*eps*(math.exp(eps)-1)/(math.exp(eps)+1)\ntau_sq=12.0**2  # tau1=0, tau2=12\n# conditional-mean variance contributes at least mu1^2/8\nvar_lb=mu1*mu1/8\nassert mu1>43 and var_lb>tau_sq\nprint(f\"mu1={mu1:.3f}, variance lower bound={var_lb:.2f} > tau^2={tau_sq:.0f}\")\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "按印刷版 Theorem 3.7 (Composition of CDP, as printed)：按第 3.1 节自适应复合博弈原文形式化（每步对手可根据前缀自适应选择 (μ_i, τ_i)-CDP 机制 M_i 与相邻数据库对 x_i, y_i）。该印刷定理为假（这是 Dwork-Rothblum 2016 中的著名实质漏洞，后来催生了 Bun-Steinke 的 zCDP）：原因是单步隐私损失 C_i 的条件均值 E[C_i | y_{<i}] 可依赖前步输出 y_{<i}，不再是常数，因此全局中心化项 L - E[L] 含额外的条件均值方差 Var(E[C_2 | y_1])，破坏 ∑",
+    "at": "2026-12-20T12:39:02Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:39:02Z"
    }
   },
   "A3633.claim_23": {

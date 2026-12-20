@@ -4910,35 +4910,6 @@
     "at": "2026-12-12T11:39:51Z",
     "passed": true,
     "publish_at": "2026-12-12T11:39:51Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "LSP 检查超时"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "In Theorem 1.4, all four parts quantify over \"For m \\in \\mathbb{N}\" (i.e., 1 <= m) and state equations (1.17)--(1.28) using the Section 1 generating/series definitions of B_{2m}, \\zeta(2m), G_{2m}, and E_{2m-1}(0). Both Audit.A2514.claim_5 and Audit.A2514s5.claim_1 faithfully formalise the same quantifier and all twelve equations with mathematically equivalent definitions (iteratedDeriv of z/(exp z - 1) vs. bernoulli (2*m), tsum 1/(k+1)^(2*m) vs. (riemannZeta (2*m)).re, and matching index-shifted sums).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A2514.claim_5 uses (Nat.choose (2*m) j : ℝ) in the inner sum of firstSum, whereas Audit.A2514s5.claim_1 uses ((2*m).choose l : ℝ) in paperInner.",
-      "why": "Audit.A2514.claim_5 correctly follows the printed paper's summation index and binomial coefficient in the inner sum, whereas Audit.A2514s5.claim_1 uses an incorrect index for the binomial coefficient.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A2516.claim_2": {
@@ -5001,13 +4972,6 @@
      "effort": "unknown"
     }
    },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "unexpected token 'in'; expected ','",
-     "unexpected token 'in'; expected ','"
-    ]
-   },
    "judge": {
     "severity": "实质性",
     "agree": true,
@@ -5057,37 +5021,6 @@
     "tiebreak": false,
     "scale": 3,
     "rejudged_at": "2026-12-14T18:01:02Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Unknown identifier `iteratedDeriv_succ_apply`",
-     "Type mismatch\n  ht\nhas type\n  t ∈ s\nbut is expected to have type\n  Complex.exp t - u ≠ 0",
-     "Unknown identifier `iteratedDeriv_mul_of_mem`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "neither",
-      "difference": "",
-      "why": "Section 1 and Theorem 1 only state \"Let $u \\in \\mathbb{C}$ with $u\\neq 1$\" and Theorem 3 states \"For $N  \\in \\mathbb{N}$, $n \\in \\mathbb{Z}_{+}$, we have\", without assuming $u \\neq 0$; both Lean statements are mathematically equivalent to each other, so neither follows the paper because both add the unstated hypothesis `u ≠ 0`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions correctly formalize Theorem 3 and its necessary conditions, but failed automated equivalence checks due to differing quantifier and hypothesis orderings (u, N, n versus N, n, u).",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A2515.claim_5": {
@@ -6768,7 +6701,30 @@
     "passed": true,
     "publish_at": "2026-12-12T18:47:28Z"
    },
-   "second_hint": "label 明确是 listed=generated，第一版只比对列出序列值与公式；第二版并入 CSS 性质，需额外数学论证。；例子在指定 q=5,m=2、π 及八个系数后先写出五个生成序列，并在最后另说该家族是 (5,25)-CSS。当前 claim_7 的 label 明确是 listed=generated，CSS 性质是相邻 A2602.claim_8 独立审核的结论。第一版正好覆盖列出的序列值与公式的比对；第二版把另一条命题并进来，使等价需要额外数学论证。"
+   "second_hint": "label 明确是 listed=generated，第一版只比对列出序列值与公式；第二版并入 CSS 性质，需额外数学论证。；例子在指定 q=5,m=2、π 及八个系数后先写出五个生成序列，并在最后另说该家族是 (5,25)-CSS。当前 claim_7 的 label 明确是 listed=generated，CSS 性质是相邻 A2602.claim_8 独立审核的结论。第一版正好覆盖列出的序列值与公式的比对；第二版把另一条命题并进来，使等价需要额外数学论证。",
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches_paper": "second",
+      "difference": "第一个命题把示例的第 k+1 个列印序列与定理中 n=k+1 的生成式逐项比较，第二个按定理 n=0,…,4 与示例 f₁,…,f₅ 的显示顺序对应。",
+      "why": "定理的生成序列组明确为 n=0,…,q−1，例子将五行从1重新编号。按低位 x₁、高位 x₂ 及原印系数重算，第一行在 i=5 按 n=0 得1，正是列印值；按 n=1 则得2，因此第一版现有反例不是实际生成错误的见证。但两版差异并不消除真正问题：在 i=15 时 x₁=0,x₂=3，按 n=0 得0，第一行列印4，五行在该块均有同一偏差。第二版正确保留了这个实际错误。",
+      "provider": "openai",
+      "model": "gpt-6"
+     },
+     {
+      "equivalent": false,
+      "matches_paper": "second",
+      "difference": "第一版用 listedSeq k i = cssSeqExample (k+1) i；第二版用五个 seq=genSeq 并加 CSS 相关和条件。",
+      "why": "定理生成序列按 n=0..q−1，例子将五行从1编号；第一版按 k+1 比较错位，第二版保留例子实际偏差，判 second。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "at": "2026-12-20T12:39:02Z",
+    "rule": 2
+   }
   },
   "A2602.claim_9": {
    "original": "Let $q\\geq2$, $m\\geq2$ and $v\\leq m$ be a nonnegative integer, $\\pi$ be a partition of $\\{1,2,\\cdots,m-v\\}$. ... $\\mathcal{S}=\\{\\mathbf{S}^0,\\ldots,\\mathbf{S}^{q^{v+1}-1}\\}$ is a $(q^{v+1},q,q^m,q^{m-v})$-ZCCS, where $s_n^p=f+nx_{\\pi(1)}+\\beta(p_1x_{\\pi(m-v)}+\\sum_{k=1}^v p_{k+1}x_{m-v+k})$, $\\beta\\in\\mathbb{Z}_q^*$ 且与 q 互素。",
@@ -22389,45 +22345,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Algebra.trace', which is 'noncomputable'",
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'tr1', which is 'noncomputable'",
-     "typeclass instance problem is stuck\n  Algebra (ZMod (?m.154 p n Fq _hq c _hc G _hG f gamma a Ha invFun lam beta zeta y)) Fq\n\nNote: Lean will not try to resolve this typeclass instance problem because the first and third type arguments to `Algebra` contain metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.\n\nHint: Adding type annotations and supply"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first statement requires `Fintype.card F = p ^ m` with `0 < m` and takes `f : F → F`, whereas the second requires `Fintype.card Fq = q` with `[Algebra (ZMod p) Fq]` and takes `f : Fq → ZMod p`.",
-     "unexpected token ','; expected 'by' or 'from'",
-     "Application type mismatch: The argument\n  hcard4\nhas type\n  Fintype.card Audit.A3475.F4 = 4\nbut is expected to have type\n  Fintype.card Audit.A3475.F4 = 2 ^ 1\nin the application\n  h5 2 1 ?m.36 ?m.37 Audit.A3475.F4 hcard4"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "In the odd-p branch, Audit.A3475.claim_5 places the existence of H outside the quantification over lam and beta: \"∃ (H : F → F → F), (∀ a x, f (x + a) - c * f x = absTrace p m (H a x)) ∧ (∀ a lam : F, ∀ (beta : ℕ), 0 < beta → beta < p → absTrace p m (γ * lam) = (beta : F) → ...)\", whereas Audit.A3475s5.claim_1 places the existence of Ha inside it: \"∀ (lam : Fq) (β : (ZMod p)ˣ), Algebra.trace (ZMod p) Fq (γ * lam) = (β : ZMod p) → ∀ (a : Fq), ∃ (Ha : Fq → Fq), (∀ x, cDf a x = algebraMap (ZMod p) Fq (Algebra.trace (ZMod p) Fq (Ha x))) ∧ ...\". When γ = 0, p is odd, c ∉ F_p, and f ≡ 1, claim_1 holds vacuously on the RHS (matching G + 0 * f = G being PcN), whereas claim_5 still demands H with 1 - c = absTrace p m (H a x) and is false.",
-      "why": "Theorem 3(ii) prints \"When $p$ is odd, for any $\\lambda \\in \\mathbb{F}_{q}$ with $\\operatorname{Tr}^q_1(\\gamma \\lambda)=\\beta \\in \\mathbb{F}_{p}^{*},$ $\\mathcal{W}_{R_{a}}(-\\lambda, \\beta)=\\sum_{y \\in \\mathbb{F}_{p} n} \\zeta^{\\operatorname{Tr}\\left(\\beta R_{a}(y)+\\lambda y\\right)}=0$ where $\\zeta$ is a $p$-root of unity, $R_{a}=H_{a} \\circ \\left({ }_{c} D_{a} G\\right)^{-1}$ and $_{c}D_{a} f(x)=\\operatorname{Tr}^q_1\\left(H_{a}(x)\\right).\" Because H_a is introduced in a trailing \"where\" clause with no explicit quantifier, the printed words allow both scoping ∃ H_a globally outside ∀ λ, β (as in Audit.A3475.claim_5, matching how Remark 2 refers to the condition) and scoping ∃ H_a inside ∀ λ, β (as in Audit.A3475s5.claim_1).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3475.claim_5 tests '(f (invG a (y + γ) + a) - c * f (invG a (y + γ))) = (f (invG a y + a) - c * f (invG a y))', whereas Audit.A3475s5.claim_1 tests 'isZeroLinearStructure γ ((cDf a) ∘ invD)', applying the shift γ to the input of invD instead of the output of invD.",
-      "why": "Theorem 6.3 of HPRS specifies that γ is a 0-linear structure of the composed function R_a = (cDa f) ∘ (cDa G)^{-1}, meaning R_a(y + γ) = R_a(y). Audit.A3475.claim_5 correctly reflects this by shifting the argument of invG, whereas Audit.A3475s5.claim_1 incorrectly shifts the input to invD.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3475.claim_9": {
@@ -24914,46 +24831,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "Unknown identifier `n`\n\nNote: It is not possible to treat `n` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `n`\n\nNote: It is not possible to treat `n` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `n`\n\nNote: It is not possible to treat `n` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `r`"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_4 quantifies over a single function 'fj : Fin n → K' with hypothesis '2 ≤ a', while claim_1 quantifies over a family 'f : Fin z → (Fin n → K)' with z = 2^(50*q^3) and an extra parameter G, fundamentally altering th",
-     "Application type mismatch: The argument\n  (Module.finBasis (ZMod p) K).equivFun\nhas type\n  K ≃ₗ[ZMod p] Fin (Module.finrank (ZMod p) K) → ZMod p\nbut is expected to have type\n  K ≃ ?m.224\nin the application\n  Fintype.card_congr (Module.finBasis (ZMod p) K).equivFun",
-     "Unknown identifier `pow_right_strictMono`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Lemma 3.2 states: \"Let $e \\in Q'=\\phi(Q) \\in K^r_q(G)$ and $y \\in \\mb{F}_{p^a}^r$. Suppose $j \\in \\mc{T}_e$ and $f_j(\\phi(i)) = (My)_i$ for all $\\phi(i) \\in e$. Then $j \\in \\mc{T}_{e'}$ for all $e' \\in Q'$. In particular, $My$ has distinct coordinates.\" Both Lean statements are logically equivalent (e.g., `1 ≤ r < q` and `Function.Injective φ` force `n ≥ 2` and hence `2 ≤ a`, making `p^(a-2) < n ≤ p^(a-1)` equivalent to `p^a < n*p^2` and `n*p ≤ p^a`, while `Fintype.card K = p^a` is equivalent to `Module.finrank (ZMod p) K = a`, `IsUnit det` to `det ≠ 0` over `ZMod p` for prime `p`, and the extra `z`/`G` quantifiers in the second statement are eliminable) and both faithfully match Lemma 3.2 under the paper's standing assumptions.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3551.claim_4 uses a single injective function `∀ (fj : Fin n → K)` with direct quantifiers, whereas Audit.A3551s4.claim_1 uses $z = 2^{50 q^3}$ functions `∀ (f : Fin z → (Fin n → K))` with set definitions like `cliqueSet` and `colourSet`.",
-      "why": "Lemma 3.2 in Keevash (2014) states the embedding property for a single function, which Audit.A3551.claim_4 follows.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3549.claim_6": {
@@ -41162,9 +41039,6 @@
     }
    }
   },
-  "A2515s4.claim_1": {
-   "original": "Let us define $F^{(k)}(t,x)=F^{(k)}(t)e^{tx}$. Then we obtain the following corollary.\n\n{\\bf Corollary 2.}  {\\it For  $N  \\in \\mathbb{N}$, we set}\n\\begin{equation*}\\tag{53}\n\\begin{split}\nF^{N}(t,x)=\\frac{N}{u^{N-1}}\\sum_{k=0}^{N}\\frac{1}{(k+1)!}\\sum_{l_1+\\cdots\n+l_{k+1}=N} \\frac{1}{l_1l_2\\cdots l_{k+1}}F^{(k)}(t,x).\n\\end{split}\n\\end{equation*}\n{\\it Then $\\frac{e^{tx}}{e^t-u}$ is a solution of (53).        }"
-  },
   "A3307s55.claim_1": {
    "original": "Addition on $\\N$ can be extended to a binary operation $+$ on $\\beta\\N$ by\n\\[\\ultra{p} + \\ultra{q} = \\{ A \\subset \\N : A - \\ultra{q} \\in \\ultra{p} \\} = \\lim_{n\\to\\ultra{p}}\\lim_{m\\to\\ultra{q}}n+m\\]\nfor all $\\ultra{p},\\ultra{q}$ in $\\beta\\N$.\nWe remark that despite being represented with the symbol $+$, this operation is \\emph{not} commutative."
   },
@@ -50067,6 +49941,12 @@
   },
   "A3420s5.claim_1": {
    "original": "$a_n = \\sum_{k_1+k_2+\\ldots+k_5=n} \\left(\\frac{n!}{k_1!k_2!\\ldots k_5!}\\right)^2 = \\sum_{k_1=0}^n \\sum_{k_2=0}^{n-k_1} \\left(\\frac{n!}{k_1!k_2!(n-k_1-k_2)!}\\right)^2 \\binom{2k_1}{k_1} \\binom{2k_2}{k_2}$."
+  },
+  "A2515s4.claim_1": {
+   "original": "Let us define F⁽ᵏ⁾(t,x)=F⁽ᵏ⁾(t)eᵗˣ. For N∈ℕ, Fᴺ(t,x)=N/u^(N−1) Σ_{k=0}^{N} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} 1/(ℓ₁ℓ₂⋯ℓₖ₊₁) F⁽ᵏ⁾(t,x). Then eᵗˣ/(eᵗ−u) is a solution of (53)."
+  },
+  "A3528s12.claim_1": {
+   "original": "A_i = \\sum_{j=0}^d P_{ji} E_j, E_j = \\frac{1}{n} \\sum_{i=0}^d Q_{ij} A_i. The matrix $P$ with entries $P_{ji}$ is called the eigenmatrix of the scheme. An association scheme with intersection numbers $p_{ij}^k$ is said to be metric if, for a particular ordering of the relations and for all $i,j,k$, $p_{ij}^k \\neq 0 \\Rightarrow i+j \\geq k$ and $p_{ij}^{i+j} \\neq 0$ when $i+j \\leq d$. An association scheme with a given ordering of relations is $P$-polynomial if the entries of the $k$-th row of the eigenmatrix $P$ are evaluations of a polynomial $p_k(x)$ of degree $k$ at the eigenvalues of $A_1$. Given an association scheme $\\{A_0,...,A_d\\}$, the following conditions are equivalent: (i) The scheme (with the given ordering) is metric. (ii) The scheme is $P$-polynomial. (iii) There exists a distance-regular graph $X$ of diameter $d$ such that $A(X_i) = A_i$."
   }
  }
 }

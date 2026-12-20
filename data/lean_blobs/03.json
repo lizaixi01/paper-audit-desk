@@ -3285,37 +3285,6 @@
     "at": "2026-12-12T04:49:55Z",
     "passed": true,
     "publish_at": "2026-12-19T04:49:55Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A2185 requires `I = ∏ i : Fin r, monomPrime K (F i)`, whereas Audit.A2185s9 requires `I = Finset.univ.prod (fun i => monomialPrime K n (F i))`; with `F : Fin r → Set (Fin n)`, `Finset.univ` is inferred over `Fin n`",
-     "No goals to be solved",
-     "failed to synthesize instance of type class\n  Fintype ↑S\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A2185.claim_9 restricts n with '1 ≤ n →' and fixes 'K : Type' ('∀ (n : ℕ), 1 ≤ n → ∀ (K : Type) [Field K], ...'), whereas Audit.A2185s9.claim_1 omits '1 ≤ n' and is universe-polymorphic in 'K' ('∀ (K : Type*) [Field K] (n : ℕ) ...').",
-      "why": "The paper states \"Throughout this paper $S$ stands for the polynomial ring $K[x_1,\\ldots,x_n]$ where $K$ is a field\" and Corollary 3.7 uses \"$2^{[n]}$\" and \"transversal polymatroidal ideal\" (defined via \"non-empty subsets of $[n]$\"), which conventionally assumes $n \\geq 1$ (followed by the first), yet never explicitly states $n \\geq 1$ (unlike \"$r\\geq 1$\"), allowing unrestricted $n : \\mathbb{N}$ (followed by the second); additionally, the first restricts $K$ to `Type` rather than `Type*`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A2185.claim_9 has the hypothesis `1 ≤ n` and uses `Finset (Fin n)`, `assSet`, `isTransversal`, and `monomPrime`, whereas Audit.A2185s9.claim_1 does not include `1 ≤ n` and uses `Set (Fin n)`, `associatedPrimes`, `transversalPolymatroidalIdeal`, and `monomialPrime`.",
-      "why": "The paper does not state `n \\ge 1` in Corollary 3.7, so the first version adds an unstated hypothesis while the second version matches the printed text.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A2185.claim_14": {
@@ -20491,36 +20460,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first requires `n ≤ B.minDegree` and `¬B.IsBipartite`, whereas the second instead requires `(∀ v ∈ V₂, n - 1 ≤ DegreeOn ... V₂ v)` and `¬ BipartiteOn ... V₂`, so their hypotheses are not the same.",
-     "LSP 检查超时"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First, Audit.A3465.claim_15 requires `isTwoConnected (B.induce (V₂ : Set V))` (`3 ≤ Fintype.card ... ∧ ∀ v : V, (G.induce ({v}ᶜ : Set V)).Connected`), whereas Audit.A3465s15.claim_1 requires `TwoConnectedOn (fun x y => x ∈ V₂ ∧ y ∈ V₂ ∧ c.blue x y) V₂` (`∀ v ∈ S, ConnectedOn adj (S \\ {v})`, where `AdjPath adj x y` does not forbid intermediate vertices from being `v`, so it only asserts connectedness of `B[V₂]` and makes `claim_1` false). Similarly, `claim_15` uses `(B.induce (V₁ : Set V)).Connected` and `(B.induce (V₂ : Set V)).Connected`, whereas `claim_1` uses `ConnectedOn c.blue V₁` and `ConnectedOn c.blue V₂` (allowing paths through `u`), and `claim_1` omits `n ≤ B.minDegree`, `¬B.IsBipartite`, `¬containsBook Bᶜ 2 n`, and `V₁.card ≤ V₂.card` while adding `∀ v ∈ V₂, n - 1 ≤ DegreeOn (fun x y => x ∈ V₂ ∧ y ∈ V₂ ∧ c.blue x y) V₂ v`.",
-      "why": "Section 2.2 defines \"We say a graph is 2-connected if it remains connected after the deletion of any vertex\", and Section 3.1 Part (III) assumes \"\\delta(B)\\geq n\", that V₁ and V₂ are \"connected components\" of B-u with \"|V_1|\\le |V_2|\", and \"if B[V_2] is 2-connected\". Only Audit.A3465.claim_15 faithfully encodes deleting v in `isTwoConnected` (and restricting `V₁`, `V₂` to `B-u` with `δ(B) ≥ n`), whereas `TwoConnectedOn` in Audit.A3465s15.claim_1 still permits paths through the deleted vertex v and fails on two copies of K_n sharing a vertex when m = n + 2.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3465s15.claim_1 includes the hypothesis (∀ v ∈ V₂, n - 1 ≤ DegreeOn (fun x y => x ∈ V₂ ∧ y ∈ V₂ ∧ c.blue x y) V₂ v), which is absent in Audit.A3465.claim_15.",
-      "why": "The paper explicitly states 'since δ(B[V_2]) ≥ n-1' in the proof of Part (III), which Audit.A3465s15.claim_1 correctly includes as a hypothesis while Audit.A3465.claim_15 omits it.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3465.claim_16": {
@@ -22935,37 +22874,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_2 requires `∀ v : Fin m, ∃ e ∈ H, v ∈ e` (every vertex of the ambient Fin m appears in some edge of H) via IsExtension, while claim_1 only requires `F ⊆ vertexSetR H` (only vertices in F need be covered by H), a st",
-     "Application type mismatch: The argument\n  hcon\nhas type\n  e ⊆ F\nbut is expected to have type\n  e ∈ H ∧ e ⊆ F\nin the application\n  hsub hcon",
-     "Application type mismatch: The argument\n  hsub\nhas type\n  ¬e ⊆ F\nbut is expected to have type\n  ¬(e ∈ H ∧ e ⊆ F)\nin the application\n  ⟨he, hsub⟩"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3551.claim_2 assumes `1 ≤ r → r ≤ n → 1 ≤ h → 0 ≤ c →`, whereas Audit.A3551s2.claim_1 only assumes `1 ≤ r →` and omits `r ≤ n`, `1 ≤ h`, and `0 ≤ c` (so e.g. `c = -1`, `G = ∅`, `H = ∅` falsifies `claim_1` but is excluded by `claim_2`).",
-      "why": "Lemma 2.16 states only \"Let $G$ be a $(c,h)$-typical $r$-graph on $[n]$, where $c < h^{-2}$. Suppose $E=(\\phi,F,H)$ is an extension with $|H| \\le h$.\" and Definition 1.3 states neither $r \\le n$, $h \\ge 1$, nor $c \\ge 0$; Audit.A3551s2.claim_1 follows the printed statement without adding those unstated hypotheses, whereas Audit.A3551.claim_2 adds `r ≤ n`, `1 ≤ h`, and `0 ≤ c`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3551.claim_2 uses `(extNewEdges H F).card`, whereas Audit.A3551s2.claim_1 uses `rankExt H F`, which is defined as `(H.filter (fun e => ¬ e ⊆ F)).card`.",
-      "why": "The paper states $e_E=|H \\sm H[F]|$, which matches `extNewEdges` (the edges in $H$ not in $H[F]$, i.e., not contained in $F$). Audit.A3551.claim_2 uses `(extNewEdges H F).card`, whereas Audit.A3551s2.claim_1 uses `rankExt H F` which counts edges not subset-contained in $F$ (`¬ e ⊆ F`). Since an edge in $H$ can have vertices outside $F$ without being a subset of $F$ if it has some vertices in $F$ and some outside, these two counts differ.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3549.claim_2": {
@@ -31566,37 +31474,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3828.claim_15 requires `0 < a → 0 < b`, whereas Audit.A3828s15.claim_1 quantifies over all `dI dO : ℕ` with no positivity assumptions.",
-     "unexpected token ')'; expected command",
-     "Application type mismatch: The argument\n  i\nhas type\n  Fin n\nbut is expected to have type\n  Fin dO\nin the application\n  Nl.entry ?m.180 i"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "In §IV step 1, the paper states \"where $C_k<C$ is the channel's capacity for inputs in the $k$'th ITC (in other words, $1/n$ times the channel's input:output mutual information on $n$-letter inputs uniformly distributed over the $k$'th  ITC)\". Both formalisations are logically equivalent—matching on the vacuous `dI = 0`/`dO = 0` edge cases (for `n > 0`), the transpose of `N`, the two standard forms of mutual information (`H(Y) - H(Y|X)` vs `H(X) + H(Y) - H(X,Y)`) with base-2 entropy, and reindexing `Fin n → Fin a` via `shannonWordIndex`—and both faithfully follow the printed strict inequality $C_k < C$.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3828.claim_15 quantifies over individual input words x ('∀ x : ShannonWord a n'), whereas Audit.A3828s15.claim_1 quantifies over input type classes c ('∀ c ∈ inputTypeClasses dI n').",
-      "why": "The paper defines $C_k < C$ for each input type class ($k$), stating 'where $C_k < C$ is the channel's capacity for inputs in the $k$'th ITC'. Version second correctly quantifies over input type classes c.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3828.claim_19": {
@@ -38141,9 +38018,6 @@
   },
   "A3450s19.claim_1": {
    "original": "Let $H$ be a non-negative function defined on $X$ such that $\\|H\\|_1\\leq\\epsilon$ and $\\|H\\|_\\infty\\leq R$. Let $U=X_p$ and let $\\mu$ be the associated measure of $U$. Let $\\Gamma$ and $\\Delta$ be two sets of functions and suppose that for every $\\phi \\in \\Gamma$ there exists $\\psi$ in the convex hull of $\\Delta$ such that $|\\phi-\\psi|\\leq H$. Then $$\\max\\{|\\langle\\mu - 1,\\phi\\rangle| : \\phi\\in\\Gamma\\}\\leq\\max\\{|\\langle\\mu-1,\\psi'\\rangle|:\\psi'\\in\\Delta\\}+3\\epsilon$$ with probability at least $1 - 2\\exp(-\\epsilon^2 p |X|/3 R^2)$."
-  },
-  "A3551s4.claim_1": {
-   "original": "Let $e \\in Q' = \\phi(Q) \\in K^r_q(G)$ and $y \\in \\mb{F}_{p^a}^r$. Suppose $j \\in \\mc{T}_e$ and $f_j(\\phi(i)) = (My)_i$ for all $\\phi(i) \\in e$. Then $j \\in \\mc{T}_{e'}$ for all $e' \\in Q'$. In particular, $My$ has distinct coordinates."
   },
   "A3806s31.claim_1": {
    "original": "Let $q \\geq n$. Let $\\{\\cc_1,\\ldots,\\cc_h\\}$ be vectors with supports matching $G$ in general position which span a space $\\mc{V}$. $\\Supp(\\mc{V})$ consists of all sets of the form $\\cup_{j \\in J}\\Gamma(j) \\setminus I$ where $I$ satisfies the condition $|\\Gamma_J(I^\\prime)| > |I^\\prime|$ for every $I^\\prime \\subseteq I.$"
@@ -47213,6 +47087,9 @@
   },
   "A3473s12.claim_1": {
    "original": "Let $p=5$, $m=3$, and $k=2$. Then the code $\\mathcal{C}$ is a $[124,6,90]$ code over $\\mathrm{GF}(5)$ with the weight enumerator $1+ 3720^{90}+9424 x^{100}+2480 x^{110}$."
+  },
+  "A3551s4.claim_1": {
+   "original": "Let $e \\in Q' = \\phi(Q) \\in K^r_q(G)$ and $y \\in \\mathbb{F}_{p^a}^r$. Suppose $j \\in \\mathcal{T}_e$ and $f_j(\\phi(i)) = (My)_i$ for all $\\phi(i) \\in e$. Then $j \\in \\mathcal{T}_{e'}$ for all $e' \\in Q'$. In particular, $My$ has distinct coordinates."
   }
  }
 }
