@@ -48652,6 +48652,30 @@
   "A8323.claim_1": {
    "original": "For a set $S$ of diameter $D$, and $c_t$ $L$-Lipschitz, after putting $S$ into near-isotropic position, the BGD algorithm has expected regret $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq 6n^{3/4}d(\\sqrt{CLR}+C)$. Without the $L$-Lipschitz condition, $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq 6n^{5/6}dC$.",
    "plain": "设 $d \\ge 1$，$R, C > 0$，闭凸集 $S \\subseteq R\\mathbb{B}$ 经可逆仿射变换 $T$ 置于近似各向同性位置 $\\mathbb{B} \\subseteq T(S) \\subseteq 1.01 d \\mathbb{B}$。在变换后的集合 $T(S)$ 上运行 BGD：（1）若各 $c_t$ 在 $S$ 上凸、有界于 $[-C, C]$ 且 $L$-Lipschitz（$L > 0$），则对充分大的 $n$ 有期望遗憾 $\\le 6 n^{3/4} d (\\sqrt{CLR} + C)$；（2）无 $L$-Lipschitz 条件且不额外假设边界连续性（仅假设各 $c_t$ 在 $S$ 上凸且有界于 $[-C, C]$）时，对所有 $n \\ge (\\frac{3 \\cdot 1.01 d^2}{2})^2$ 有期望遗憾 $\\le 6 n^{5/6} d C$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8323,
+     "verdict": "ok",
+     "note": "The Corollary states: “For a set S of diameter D, and c_t L-Lipschitz, after putting S into near-isotropic position, the BGD algorithm has expected regret ... ≤ 6n^(3/4)d(√(CLR)+C). Without the L-Lipschitz condition, ... ≤ 6n^(5/6)dC.” Lean reproduces both bounds, the 1.01d near-isotropic interval, both parameter regimes, and the theorem-specific size condition or sufficiently-large-n condition for the respective bound. It also preserves the printed R inside √(CLR), rather than replacing it by the D appearing in the introduction's earlier summary. The comparison over every x*∈S is equivalent to the stated min bound under the nonempty compact feasible-set assumptions.",
+     "readback": "For every positive dimension d, every R,C>0, every closed convex set S contained in the radius-R centered ball, and every affine equivalence T such that the unit ball is contained in T(S) and T(S) is contained in the radius-(101/100)d ball, Lean asserts two bounds for the transformed bandit gradient-descent algorithm. First, for every L>0 there is an N₀ such that for all n≥N₀, every sequence of convex C-bounded L-Lipschitz functions c_t on S has expected regret at most 6 n^(3/4) d (√(C L R)+C), using the transformed-space parameters R'=1.01d, ν=R'/(C√n), δ=n^(-1/4)√(R'dC/(3(LR+C))), and α=δ. Second, for every n satisfying n≥(3(1.01d)d/2)², every sequence of convex C-bounded functions without a Lipschitz hypothesis has expected regret at most 6 n^(5/6) d C, using the parameter choices inherited from Theorem 1; in both cases the comparison point ranges over S.",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8323,
+    "at": "2026-12-20T19:15:16Z",
+    "module": "Audit.A8323",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48670,6 +48694,34 @@
   "A8325.claim_7": {
    "original": "pp. 8–9, lines 336–341. Jensen bound by the two conditional means, 0<c<1.",
    "plain": "对非负输入按下标分成两组，分别在组内求均值再代入凸函数，所得加权值不会超过原来的加权平均。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8325,
+     "verdict": "ok",
+     "note": "The paper states: “For $I \\subset [s]$, $c=\\sum_{i \\in I} \\epsilon_i$ with $0<c<1$, ... we have $\\sum_{1 \\leq i \\leq s} \\epsilon_i f(x_i) \\geq c f(u)+(1-c)f(v)$.” The Lean formulation uses the same normalized averages u and v, and the guards 0<c<1 prevent division by zero.",
+     "readback": "For every finite index set, every pair of nonnegative vectors w,x with ∑w_i=1, every convex real function f on [0,∞), and every subset I whose weight c=∑_{i∈I}w_i satisfies 0<c<1, one has ∑w_i f(x_i) ≥ c f((∑_{i∈I}w_i x_i)/c)+(1-c)f((∑_{i∉I}w_i x_i)/(1-c)).",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8325,
+    "at": "2026-12-20T19:15:16Z",
+    "module": "Audit.A8325",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -48692,6 +48744,34 @@
   "A8325.claim_9": {
    "original": "p. 10, lines 387–397. All four parts, including the gain c e(A,B)/(2|V|²).",
    "plain": "分块的凸函数平均至少为整块的值，全图也成立。细分不会使平均值下降。密度至少为 10α 且能按要求分块时，熵函数还有定量增益。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8325,
+     "verdict": "ok",
+     "note": "The paper states the four assertions, including “Suppose that $A,B$ are vertex subsets with $d(A,B)\\geq 10\\alpha$, partitions ... form an $(\\alpha,c,t)$-shattering ... Then $f(\\mathcal{A},\\mathcal{B}) \\geq f(A,B)+\\frac{c}{2}\\frac{e(A,B)}{|V|^2}$.” The Lean weighted definitions, refinement direction, density convention d(V,V)=2|E|/n², and the entropy function x log x with value 0 at zero all match.",
+     "readback": "For every positive n, every graph G on n vertices, and every convex real function f on [0,∞): (1) the weighted pair value of any A,B is at most the sum over partitions of A and B; (2) for every partition P of the whole vertex set, f(d(V,V)) is at most the weighted partition value; (3) refining a partition of the whole set cannot decrease the weighted partition value; and (4) if density(A,B)≥10α and partitions of A,B form an (α,c,t)-shattering, then using x log x the pair value plus (c/2)e(A,B)/n² is at most the value of the two partitions.",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8325,
+    "at": "2026-12-20T19:15:16Z",
+    "module": "Audit.A8325",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

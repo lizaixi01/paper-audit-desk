@@ -48179,6 +48179,30 @@
   "A8330.claim_6": {
    "original": "Assume a measurement matrix $\\Phi$ satisfies the Restricted Isometry Condition with parameters $(2n, \\varepsilon)$. 3. (Almost orthogonality of columns) Consider two disjoint sets $I, J \\subset \\{1, \\ldots, d\\}$, $|I \\cup J| \\le 2n$. Let $P_I, P_J$ denote the orthogonal projections in $\\mathbb{R}^N$ onto $\\operatorname{range}(\\Phi_I)$ and $\\operatorname{range}(\\Phi_J)$, respectively. Then $\\|P_I P_J\\|_{2 \\rightarrow 2} \\leq 2.2 \\varepsilon$.",
    "plain": "对任意 $N, d, n \\in \\mathbb{N}$、满足 $(2n, \\varepsilon)$-RIC（$\\varepsilon \\in (0, 1)$）的实矩阵 $\\Phi$ 及两两不交的 $I, J \\subseteq \\{1, \\ldots, d\\}$（$|I \\cup J| \\le 2n$），记 $P_I, P_J$ 分别为到 $\\operatorname{range}(\\Phi_I)$ 和 $\\operatorname{range}(\\Phi_J)$ 的正交投影，则对任意 $z \\in \\mathbb{R}^N$ 均有 $\\|P_I P_J z\\|_2 \\le 2.2 \\varepsilon \\|z\\|_2$。注：原文证明经由 $2.03\\varepsilon/(1-\\varepsilon)^2 \\le 2.2\\varepsilon$（依赖小 $\\varepsilon$），本证明采用更紧的极化比值界 $|\\langle x, y \\rangle| \\le \\frac{2\\varepsilon}{1+\\varepsilon^2}\\|x\\|_2\\|y\\|_2 \\le 2\\varepsilon\\|x\\|_2\\|y\\|_2 \\le 2.2\\varepsilon\\|x\\|_2\\|y\\|_2$，故对全部 $\\varepsilon \\in (0, 1)$ 均成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8330,
+     "verdict": "ok",
+     "note": "The paper states: “Consider two disjoint sets I,J… |I∪J|≤2n… Then ||P_I P_J||_{2→2} ≤ 2.2ε.” The Lean formulation quantifies over z and realizes P_I P_J by successive orthogonal projections, so it agrees with the printed operator-norm bound.",
+     "readback": "For disjoint index sets I and J with |I∪J|≤2n, every vector z∈R^N, let p_J be its orthogonal projection onto range(Φ_J) and p_I the orthogonal projection of p_J onto range(Φ_I). Then ||p_I||_2 ≤ 2.2ε||z||_2, which is equivalent to the operator norm of P_I P_J being at most 2.2ε.",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8330,
+    "at": "2026-12-20T19:15:16Z",
+    "module": "Audit.A8330",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48505,6 +48529,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "eef9676c25cafd19c87a41d281b4d2b216e592ab9a60dfbd3103316e343f6092",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8923,
+      "at": "2026-12-20T18:29:40Z",
+      "verdict": "problem",
+      "readback": "For real symmetric n by n matrices A and B and arbitrary sequences lamA, lamB, lamAdd, the translation only assumes that for each index i<n there is a nonzero eigenvector with eigenvalue lamA(i), similarly for lamB(i) and lamAdd(i), together with descending order on indices below n. It then concludes that k−1 nonzero pairwise orthogonal vectors realize lamA(i+2), lamB(n), and lamAdd(i+2) for i=0,...,k−2.",
+      "note": "In Section 2 the indices λ_1,...,λ_n run over all n eigenvalues with multiplicity, and the conclusion involves λ_n(B). This Lean formulation quantifies eigenvector existence only for indices i<n, i.e. 0 through n−1, so λ_n(B) is never required to be an eigenvalue and the sequences are not required to form full ordered spectra. Thus the hypotheses are substantially weaker and the printed proposition is not faithfully represented.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For complex Hermitian n by n matrices A and B, ordered real spectral sequences a,b,c supplied with full orthonormal eigenbases, and natural numbers 2≤k<n, if a_s+b_n=c_s for every s=2,...,k, then there exist k−1 nonzero pairwise orthogonal vectors that are simultaneously eigenvectors of A, B, and A+B with eigenvalues a_{i+1}, b_n, and c_{i+1} for i=1,...,k−1.",
+     "note": "第二版与原文有出入，需复查两版。In Section 2 the indices λ_1,...,λ_n run over all n eigenvalues with multiplicity, and the conclusion involves λ_n(B). This Lean formulation quantifies eigenvector existence only for indices i<n, i.e. 0 through n−1, so λ_n(B) is never required to be an eigenvalue and the sequences are not required to form full ordered spectra. Thus the hypotheses are substantially weaker and the printed proposition is not faithfully represented.",
+     "pair_key": "eef9676c25cafd19c87a41d281b4d2b216e592ab9a60dfbd3103316e343f6092"
+    }
    }
   },
   "A8889.claim_9": {
@@ -48529,6 +48589,42 @@
     "errors": [
      "MaxLean 服务失败，下轮再证等价"
     ]
+   },
+   "ai_pair": {
+    "key": "ec56e7b06e0884ef1d90f4d3fbedc308b4b38b0428cb27ef8649473dd51c4b86",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8919,
+      "at": "2026-12-20T18:22:08Z",
+      "verdict": "ok",
+      "readback": "For all natural numbers a,b with b+2≤a and every α in (1/2,1), it defines the same least-eigenvalue formula for K_{a,b} and asserts strictly that this value for (a,b) is smaller than for (a−1,b+1).",
+      "note": "This is the same statement as Fact 1 in the Section 3 proof: λ_n(Aα(K_{a,b}))<λ_n(Aα(K_{a−1,b+1})) whenever a−b≥2. The variable order differs only notationally, and the condition b+2≤a prevents any natural-number subtraction issue.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all natural numbers p and q with p≥q+2, and every α with 1/2<α<1, the explicit formula 1/2·(α(p+q)−sqrt(α²(p+q)²+4pq(1−2α))) evaluated at (p,q) is strictly smaller than the same formula evaluated at (p−1,q+1).",
+     "note": "In the proof of the last theorem of Section 3, the paper states Fact 1: if a−b≥2, then λ_n(Aα(K_{a,b}))<λ_n(Aα(K_{a−1,b+1})). The Lean formula is exactly the displayed least-eigenvalue formula for K_{p,q}, and p≥q+2 ensures p−1 is non-truncated and the two sides are well defined.",
+     "pair_key": "ec56e7b06e0884ef1d90f4d3fbedc308b4b38b0428cb27ef8649473dd51c4b86"
+    }
    }
   },
   "A8889.claim_10": {
@@ -48553,6 +48649,42 @@
     "errors": [
      "MaxLean 服务失败，下轮再证等价"
     ]
+   },
+   "ai_pair": {
+    "key": "a28de4a245508a7b2f33b19d09caecdb577025ea670409ca265a12ecf8143098",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8921,
+      "at": "2026-12-20T18:27:19Z",
+      "verdict": "ok",
+      "readback": "For every n≥2, every α with 1/2<α<1, and every edge xy of the complete bipartite graph on Fin n split into the first ceil(n/2) and remaining floor(n/2) vertices, removing xy leaves a graph whose smallest real spectral eigenvalue is strictly less than that of the undeleted complete bipartite Aα-matrix.",
+      "note": "This directly formalizes Fact 2 from the proof in Section 3: λ_n(Aα(K_{ceil(n/2),floor(n/2)}−e))<λ_n(Aα(K_{ceil(n/2),floor(n/2)})). The restriction n≥2 ensures an edge exists, and the matrices are symmetric so sInf of the real spectrum is the smallest eigenvalue.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every n, every balanced bipartition S of Fin n, every cross-pair u∈S and v∉S, and every graph equal to the complete bipartite graph across S with the single edge uv removed, whenever 1/2<α<1 there is a nonzero real vector whose Rayleigh quotient for Aα is strictly below the least eigenvalue value of the undeleted balanced complete bipartite graph.",
+     "note": "In the proof of the last theorem of Section 3, Fact 2 states that deleting an edge e from the balanced complete bipartite graph strictly lowers its smallest Aα-eigenvalue. Existence of a vector with Rayleigh quotient below that of the undeleted graph is equivalent to that strict decrease for the symmetric matrices.",
+     "pair_key": "a28de4a245508a7b2f33b19d09caecdb577025ea670409ca265a12ecf8143098"
+    }
    }
   }
  }

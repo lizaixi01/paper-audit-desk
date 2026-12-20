@@ -48761,6 +48761,16 @@
   "A8330.claim_7": {
    "original": "Here and thereafter, let $P_L$ denote the orthogonal projection in $\\mathbb{R}^N$ onto a linear subspace $L$. Then $r = P_E x$.",
    "plain": "在 Theorem 3.1 证明的迭代上下文（`ROMPIterContext`：$\\varepsilon = 0.03/\\sqrt{\\log_2 n}$，$(2n,\\varepsilon)$-RIC，$v \\ne 0$ 为 $n$-稀疏，$x = \\Phi v$，$|\\operatorname{supp}(v) \\cup I| \\le 2n$，$r$ 为 $I$ 上最小二乘更新后的非零残差，$J, J_0$ 为合法识别与正则化集合）下，令 $F = \\operatorname{range}(\\Phi_I)$、$H = \\operatorname{range}(\\Phi_{\\operatorname{supp}(v) \\cup I})$、$E = F^\\perp \\cap H$，则 $r$ 是 $x$ 在 $E$ 上的正交投影 $P_E x$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8330,
+     "verdict": "problem",
+     "note": "The paper's Lemma 3.3 says “Then r = P_E x,” with E=F⊥∩H, H=range(Φ_{supp(v)∪I}) and F=range(Φ_I); the Lean projection statement matches that geometric content. However, the Lean iteration context uses 0.03/sqrt(log_2 n), whereas the printed theorem uses 0.03/sqrt(log n). With the exact constant 0.03, the unspecified base cannot be changed this way; under the standard mathematical convention log is natural logarithm, so this is not as printed.",
+     "readback": "In a ROMP iteration context—where ε is fixed to 0.03 divided by the square root of log base 2 of n, Φ satisfies RIC(2n,ε), v is a nonzero n-sparse vector, |supp(v)∪I|≤2n, r is the least-squares residual over I and is nonzero, and J,J₀ are the identification and regularization sets—r is the orthogonal projection of x=Φv onto range(Φ_{supp(v)∪I}) intersected with the orthogonal complement of range(Φ_I).",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

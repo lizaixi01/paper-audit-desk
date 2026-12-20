@@ -47778,6 +47778,34 @@
   "A8325.claim_2": {
    "original": "p. 4, lines 164–167. Two prescribed-size subtuples bracketing the density.",
    "plain": "在每一组里按指定大小抽子集，可以分别使超边密度不减或不增。按有序元组计数，各组允许重叠。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8325,
+     "verdict": "ok",
+     "note": "The paper states: “Let Γ be a k-uniform hypergraph and A_1,...,A_k be nonempty vertex subsets. If 1 ≤ a_i ≤ |A_i| for i ∈ [k], then there are subsets B_i,C_i ⊂ A_i each of cardinality a_i such that d(B_1,...,B_k) ≥ d(A_1,...,A_k) ≥ d(C_1,...,C_k).” The Lean version has the same quantifiers, cardinality requirements, and two density inequalities; the premise r_i ≥ 1 makes every involved denominator nonzero.",
+     "readback": "For every positive arity k, every k-uniform hypergraph on Fin n represented by a Finset of k-element blocks, every tuple A of vertex subsets, and every tuple of natural numbers r_i with 1 ≤ r_i ≤ |A_i|, there exist subtuples B and C of A with |B_i| = |C_i| = r_i for every i, such that d_E(B) ≥ d_E(A) ≥ d_E(C), where density is the number of ordered tuples in the product whose underlying set is a hyperedge divided by the product of the part sizes.",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8325,
+    "at": "2026-12-20T19:15:16Z",
+    "module": "Audit.A8325",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -47800,6 +47828,16 @@
   "A8330.claim_8": {
    "original": "We have $\\|x_0 - r\\|_2 \\leq 2.2 \\varepsilon \\|x_0\\|_2$.",
    "plain": "在 Theorem 3.1 证明的迭代上下文（`ROMPIterContext`）下，令 $v_0 = v|_{\\operatorname{supp}(v) \\setminus I}$、$x_0 = \\Phi v_0$，则 $\\|x_0 - r\\|_2 \\le 2.2 \\varepsilon \\|x_0\\|_2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8330,
+     "verdict": "problem",
+     "note": "The printed lemma says “We have ||x_0 − r||_2 ≤ 2.2ε||x_0||_2,” and the Lean's v₀ and x₀ reproduce the intended definitions and bound. The defect is again that the surrounding ROMP context fixes ε using log base 2 of n instead of the printed log n. Because the exact numerical constant 0.03 matters, this changes the hypothesis rather than being an innocuous notational choice.",
+     "readback": "In the same ROMP iteration context, writing v₀ for v restricted to supp(v)\\I and x₀=Φv₀, the Lean asserts ||x₀−r||_2 ≤ 2.2ε||x₀||_2.",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

@@ -49255,6 +49255,34 @@
   "A8325.claim_3": {
    "original": "p. 5, lines 176–180. Density increment by a factor 1+αᵏ/2.",
    "plain": "等大的各组如果密度至少是 2β，却达不到超正则性，就能在每组保留至少 α 的比例，得到等大且更密的子组。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8325,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose Γ is a k-uniform hypergraph and A_1,...,A_k are vertex subsets each of cardinality n with d=d(A_1,...,A_k). If 0<α,β<1/4 are such that d ≥ 2β and (A_1,...,A_k) is not (α,β)-superregular, then there are B_i ⊂ A_i ... with |B_1|=...=|B_k| ≥ α n and d(B_1,...,B_k) ≥ (1+α^k/2)d.” Lean preserves every strict and non-strict bound, the superregularity negation, the common cardinality, and the density-increase factor.",
+     "readback": "For every positive k-uniform hypergraph on Fin n, every tuple A of k subsets all of cardinality N > 0, and every a,b with 0 < a,b < 1/4, if d_E(A) ≥ 2b and A is not (a,b)-superregular, then there is B ⊆ A whose k coordinates all have one common cardinality m with m ≥ a N and whose density is at least (1 + a^k/2)d_E(A).",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8325,
+    "at": "2026-12-20T19:15:16Z",
+    "module": "Audit.A8325",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -49276,11 +49304,45 @@
   },
   "A8325.claim_6": {
    "original": "p. 7, lines 268–273. Key lemma with dₕ=2^(−(2/α)^(h²)).",
-   "plain": "若按标号落到各个指定组中的副本够少，某条边对应的两组就有分块，使低密度小块对至少占总面积的 1/h²。"
+   "plain": "若按标号落到各个指定组中的副本够少，某条边对应的两组就有分块，使低密度小块对至少占总面积的 1/h²。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8325,
+     "verdict": "ok",
+     "note": "The paper states: “Let $0<\\alpha<1/4$ and $d_h=2^{-(2/\\alpha)^{h^2}}$ ... Then there is an edge $(i,j)$ of $H$ for which there is an $(\\alpha,h^{-2},2^{d_h^{-1}})$-shattering of the pair $(V_i,V_j)$.” The Lean embedding count, bound δ_h N^h, edge condition, and the three shattering parameters agree with that sentence.",
+     "readback": "For every positive h, every simple graph H on h vertices, every a with 0<a<1/4, every graph G, and every pairwise disjoint h-tuple A of N-element vertex sets with N>0, if the number of injective edge-preserving embeddings of H into G with vertex i placed in A_i is at most δ_h N^h, where δ_h=2^{-(2/a)^{h^2}}, then some edge ij of H admits an (a,h^{-2},2^{δ_h^{-1}})-shattering of (A_i,A_j).",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ]
   },
   "A8330.claim_5": {
    "original": "Assume a measurement matrix $\\Phi$ satisfies the Restricted Isometry Condition with parameters $(2n, \\varepsilon)$. 2. (Spectral norm) For any vector $z \\in \\mathbb{R}^N$ and every set $I \\subset \\{1, \\ldots, d\\}$, $|I| \\le 2n$, we have $\\|(\\Phi^* z)|_I\\|_2 \\leq (1+\\varepsilon)\\|z\\|_2$.",
    "plain": "对任意 $N, d, n \\in \\mathbb{N}$、满足 $(2n, \\varepsilon)$-RIC（$\\varepsilon \\in (0, 1)$）的实矩阵 $\\Phi$、任意 $z \\in \\mathbb{R}^N$ 及 $|I| \\le 2n$，均有 $\\|(\\Phi^\\top z)|_I\\|_2 \\le (1 + \\varepsilon)\\|z\\|_2$。该不等式对全部 $\\varepsilon \\in (0, 1)$ 成立，已完整证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8330,
+     "verdict": "ok",
+     "note": "The paper states: “For any vector z∈R^N and every set I⊂{1,…,d}, |I|≤2n, we have ||(Φ*z)|_I||_2 ≤ (1+ε)||z||_2.” The Lean proposition preserves the quantifiers, the size bound, and the non-strict inequality exactly.",
+     "readback": "If Φ satisfies the Restricted Isometry Condition for 2n-sparse vectors with parameter ε, then for every z∈R^N and every index set I⊂{1,…,d} of cardinality at most 2n, ||(Φᵀz)|_I||_2 ≤ (1+ε)||z||_2.",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8330,
+    "at": "2026-12-20T19:15:16Z",
+    "module": "Audit.A8330",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49686,6 +49748,42 @@
     "errors": [
      "MaxLean 服务失败，下轮再证等价"
     ]
+   },
+   "ai_pair": {
+    "key": "d112c94a781e5db9940648c1789f54331c6fdea29351b47392caf84b928c3219",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8922,
+      "at": "2026-12-20T18:26:53Z",
+      "verdict": "problem",
+      "readback": "For every finite type V and every bipartite simple graph G on V, with α between 1/2 and 1, it defines the canonical balanced complete bipartite graph K and the two Aα-matrices, and claims that the smallest real spectral value of K is at most that of G, with equality if and only if G is isomorphic to K.",
+      "note": "The Section 3 theorem says λ_n(Aα(G))≤λ_n(Aα(K)), whereas the Lean statement writes μ(K)≤μ(G), reversing the inequality. Also V is allowed to be empty, in which case no nonzero eigenvector exists and μ uses the Lean default sInf ∅=0. The equality/isomorphism clause itself has the right shape.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every positive n, every bipartite graph G on n vertices, and every α with 1/2<α<1, some nonzero real vector has Rayleigh quotient at most the smallest eigenvalue of Aα of the balanced complete bipartite graph K_{ceil(n/2),floor(n/2)}; moreover, the reverse Rayleigh lower bound holds exactly when G itself is complete bipartite with balanced parts, equivalently isomorphic to that canonical graph.",
+     "note": "第二版与原文有出入，需复查两版。The Section 3 theorem says λ_n(Aα(G))≤λ_n(Aα(K)), whereas the Lean statement writes μ(K)≤μ(G), reversing the inequality. Also V is allowed to be empty, in which case no nonzero eigenvector exists and μ uses the Lean default sInf ∅=0. The equality/isomorphism clause itself has the right shape.",
+     "pair_key": "d112c94a781e5db9940648c1789f54331c6fdea29351b47392caf84b928c3219"
+    }
    }
   },
   "A8904.claim_1": {

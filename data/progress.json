@@ -2036,7 +2036,7 @@
   },
   "ff66ccff": {
    "user": "ff66ccff",
-   "points": 1382.88,
+   "points": 1386.46,
    "todo": 129,
    "wait": 847,
    "done": 219,
@@ -35766,99 +35766,26 @@
   "manganese-ds": {
    "user": "manganese-ds",
    "points": 1458.34,
-   "todo": 2,
-   "wait": 289,
+   "todo": 12,
+   "wait": 279,
    "done": 0,
    "act_papers": 4,
    "claimed": 0,
    "papers": [
     {
-     "paper": "cs/0408007",
-     "title": "Online convex optimization in the bandit setting: gradient descent without a gradient",
-     "rows": [
-      {
-       "id": "A8323.claim_1",
-       "k": "pending",
-       "label": "Corollary 1"
-      },
-      {
-       "id": "A6872.claim_1",
-       "k": "proved_wait",
-       "label": "Lemma 1"
-      },
-      {
-       "id": "A6872.claim_2",
-       "k": "proved_wait",
-       "label": "Lemma 2"
-      },
-      {
-       "id": "A6872.claim_3",
-       "k": "proved_wait",
-       "label": "Observation 1"
-      },
-      {
-       "id": "A6872.claim_4",
-       "k": "proved_wait",
-       "label": "Observation 2"
-      },
-      {
-       "id": "A6872.claim_5",
-       "k": "proved_wait",
-       "label": "Observation 3"
-      },
-      {
-       "id": "A6872.claim_6",
-       "k": "refuted_wait",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A6872.claim_7",
-       "k": "proved_wait",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A6872.claim_8",
-       "k": "proved_wait",
-       "label": "Observation 4"
-      }
-     ],
-     "missing": [
-      "Corollary 1"
-     ],
-     "history": [
-      {
-       "id": "A6872.claim_9",
-       "label": "Corollary 1",
-       "why": "The paper's second corollary conclusion begins “Without the L-Lipschitz condition” and assumes only convex, C-bounded costs in the global model. Lean additionally requires `ContinuousOn (c t) S` in the second conjunct. That continuity hypothesis is not stated in the paper (and is not implied for finite convex functions at boundary points), so the Lean result is strictly weaker than the printed corollary even though the numerical regret bound and parameters otherwise match.",
-       "replacement": "A8323",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      0,
-      8,
-      0
-     ],
-     "todo": 0,
-     "wait": 9,
-     "done": 0,
-     "act": true
-    },
-    {
      "paper": "1209.2385",
      "title": "A Unified Convergence Analysis of Block Successive Minimization Methods for Nonsmooth Optimization",
      "rows": [
       {
+       "id": "A8324.claim_2",
+       "k": "disputed",
+       "label": "Corollary 2(a)",
+       "why": "The paper says “at each iteration r, a group ϑ^r of the variables is chosen to be updated” and extends the BSUM convergence result, whose updates are individual block minimizations, and concludes: “if f(·) is regular at z with respect to the updated blocks, then z is a stationary point.” Lean instea"
+      },
+      {
        "id": "A8324.claim_1",
        "k": "pending",
        "label": "Theorem 4"
-      },
-      {
-       "id": "A8324.claim_2",
-       "k": "pending",
-       "label": "Corollary 2(a)"
       },
       {
        "id": "A6793.claim_2",
@@ -35907,7 +35834,6 @@
       }
      ],
      "missing": [
-      "Theorem 4",
       "Corollary 2(a)"
      ],
      "history": [
@@ -35961,8 +35887,8 @@
       9,
       0
      ],
-     "todo": 0,
-     "wait": 11,
+     "todo": 1,
+     "wait": 10,
      "done": 0,
      "act": true
     },
@@ -36112,6 +36038,101 @@
      ],
      "todo": 0,
      "wait": 11,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "0707.4203",
+     "title": "Uniform Uncertainty Principle and signal recovery via Regularized Orthogonal Matching Pursuit",
+     "rows": [
+      {
+       "id": "A8330.claim_10",
+       "k": "disputed",
+       "label": "Lemma 3.6",
+       "why": "The paper's Lemma 3.6 is 'We have ‖u|_J‖₂ ≥ 0.8 ‖v₀‖₂' under Theorem 3.1's assumption ε = 0.03/√(log n). The Lean context instead defines ε using Real.logb 2, i.e. base-2 logarithm, while the printed mathematical convention log is base e. Thus it tests a different RIC parameter than the printed lemm"
+      },
+      {
+       "id": "A8330.claim_11",
+       "k": "disputed",
+       "label": "Lemma 3.7",
+       "why": "The paper states: 'Let y be any vector in Rᵐ, m > 1. Then there exists a subset A ... and with big energy: ‖y|_A‖₂ ≥ 1/(2.5√(log m))‖y‖₂.' Lean uses Real.logb 2 m rather than the logarithm used in the printed expression, so the denominator and hence the asserted bound differ."
+      },
+      {
+       "id": "A8330.claim_12",
+       "k": "disputed",
+       "label": "Lemma 3.8",
+       "why": "The paper states: 'We have ‖u|_{J₀}‖₂ ≥ 0.32/√(log n) ‖v₀‖₂.' The Lean proposition uses base-2 logarithms both in its inherited ε condition and in the denominator 0.32/√(log n), so neither the hypothesis parameter nor the printed numerical bound is the same."
+      },
+      {
+       "id": "A8330.claim_2",
+       "k": "disputed",
+       "label": "Theorem 1.2",
+       "why": "The paper's main theorem assumes RIC with parameters (2n, ε) for ε = 0.03/√(log n), and concludes that ROMP in at most n iterations outputs I with supp(v) ⊆ I and |I| ≤ 2n. Lean replaces log n by log₂ n, so it assumes a different numerical RIC parameter than the printed theorem."
+      },
+      {
+       "id": "A8330.claim_3",
+       "k": "disputed",
+       "label": "Theorem 3.1",
+       "why": "The printed Theorem 3.1 assumes ε = 0.03/√(log n) and concludes |J₀ ∩ supp(v)| ≥ ½|J₀|, together with J₀ ≠ ∅ and J₀ ∩ I = ∅. The quantifiers and the 50% bound match, but Lean uses the base-2 logarithm in the definition of ε rather than the printed log."
+      },
+      {
+       "id": "A8330.claim_4",
+       "k": "disputed",
+       "label": "Proposition 3.2 (1)",
+       "why": "The printed proposition says: “For every n-sparse vector v… the observation vector u = Φ*Φ x satisfies ||u|_I − v|_I||_2 ≤ 2.03ε||v||_2.” The occurrence of x is an evident misprint: it is unbound and dimensionally incompatible with Φ*Φ, while Lean silently replaces it by v. Under the as-printed rule"
+      },
+      {
+       "id": "A8330.claim_7",
+       "k": "disputed",
+       "label": "Lemma 3.3",
+       "why": "The paper's Lemma 3.3 says “Then r = P_E x,” with E=F⊥∩H, H=range(Φ_{supp(v)∪I}) and F=range(Φ_I); the Lean projection statement matches that geometric content. However, the Lean iteration context uses 0.03/sqrt(log_2 n), whereas the printed theorem uses 0.03/sqrt(log n). With the exact constant 0.0"
+      },
+      {
+       "id": "A8330.claim_8",
+       "k": "disputed",
+       "label": "Lemma 3.4",
+       "why": "The printed lemma says “We have ||x_0 − r||_2 ≤ 2.2ε||x_0||_2,” and the Lean's v₀ and x₀ reproduce the intended definitions and bound. The defect is again that the surrounding ROMP context fixes ε using log base 2 of n instead of the printed log n. Because the exact numerical constant 0.03 matters, "
+      },
+      {
+       "id": "A8330.claim_9",
+       "k": "disputed",
+       "label": "Lemma 3.5",
+       "why": "The paper states: “Consider the observation vectors u_0 = Φ*x_0 and u = Φ*r. Then for any set T… |T|≤2n, we have ||(u_0−u)|_T||_2 ≤ 2.4ε||v_0||_2.” The Lean reproduces this formula and its bound, but its ambient context again replaces the printed log n by log base 2 of n when defining ε. Thus the pr"
+      },
+      {
+       "id": "A8330.claim_1",
+       "k": "proved_wait",
+       "label": "Theorem 1.1"
+      },
+      {
+       "id": "A8330.claim_5",
+       "k": "proved_wait",
+       "label": "Proposition 3.2 (2)"
+      },
+      {
+       "id": "A8330.claim_6",
+       "k": "proved_wait",
+       "label": "Proposition 3.2 (3)"
+      }
+     ],
+     "missing": [
+      "Theorem 3.1",
+      "Lemma 3.3",
+      "Lemma 3.4",
+      "Lemma 3.5",
+      "Lemma 3.6",
+      "Lemma 3.7",
+      "Lemma 3.8"
+     ],
+     "stages": [
+      0,
+      9,
+      0,
+      3,
+      0
+     ],
+     "todo": 9,
+     "wait": 3,
      "done": 0,
      "act": true
     },
@@ -36356,6 +36377,77 @@
      ],
      "todo": 0,
      "wait": 24,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "cs/0408007",
+     "title": "Online convex optimization in the bandit setting: gradient descent without a gradient",
+     "rows": [
+      {
+       "id": "A6872.claim_1",
+       "k": "proved_wait",
+       "label": "Lemma 1"
+      },
+      {
+       "id": "A6872.claim_2",
+       "k": "proved_wait",
+       "label": "Lemma 2"
+      },
+      {
+       "id": "A6872.claim_3",
+       "k": "proved_wait",
+       "label": "Observation 1"
+      },
+      {
+       "id": "A6872.claim_4",
+       "k": "proved_wait",
+       "label": "Observation 2"
+      },
+      {
+       "id": "A6872.claim_5",
+       "k": "proved_wait",
+       "label": "Observation 3"
+      },
+      {
+       "id": "A6872.claim_6",
+       "k": "refuted_wait",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A6872.claim_7",
+       "k": "proved_wait",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A6872.claim_8",
+       "k": "proved_wait",
+       "label": "Observation 4"
+      },
+      {
+       "id": "A8323.claim_1",
+       "k": "proved_wait",
+       "label": "Corollary 1"
+      }
+     ],
+     "history": [
+      {
+       "id": "A6872.claim_9",
+       "label": "Corollary 1",
+       "why": "The paper's second corollary conclusion begins “Without the L-Lipschitz condition” and assumes only convex, C-bounded costs in the global model. Lean additionally requires `ContinuousOn (c t) S` in the second conjunct. That continuity hypothesis is not stated in the paper (and is not implied for finite convex functions at boundary points), so the Lean result is strictly weaker than the printed corollary even though the numerical regret bound and parameters otherwise match.",
+       "replacement": "A8323",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      0,
+      9,
+      0
+     ],
+     "todo": 0,
+     "wait": 9,
      "done": 0,
      "act": false
     },
@@ -37738,83 +37830,6 @@
      "wait": 12,
      "done": 0,
      "act": false
-    },
-    {
-     "paper": "0707.4203",
-     "title": "Uniform Uncertainty Principle and signal recovery via Regularized Orthogonal Matching Pursuit",
-     "rows": [
-      {
-       "id": "A8330.claim_1",
-       "k": "pending",
-       "label": "Theorem 1.1"
-      },
-      {
-       "id": "A8330.claim_10",
-       "k": "pending",
-       "label": "Lemma 3.6"
-      },
-      {
-       "id": "A8330.claim_11",
-       "k": "pending",
-       "label": "Lemma 3.7"
-      },
-      {
-       "id": "A8330.claim_12",
-       "k": "pending",
-       "label": "Lemma 3.8"
-      },
-      {
-       "id": "A8330.claim_2",
-       "k": "pending",
-       "label": "Theorem 1.2"
-      },
-      {
-       "id": "A8330.claim_3",
-       "k": "pending",
-       "label": "Theorem 3.1"
-      },
-      {
-       "id": "A8330.claim_4",
-       "k": "pending",
-       "label": "Proposition 3.2 (1)"
-      },
-      {
-       "id": "A8330.claim_5",
-       "k": "pending",
-       "label": "Proposition 3.2 (2)"
-      },
-      {
-       "id": "A8330.claim_6",
-       "k": "pending",
-       "label": "Proposition 3.2 (3)"
-      },
-      {
-       "id": "A8330.claim_7",
-       "k": "pending",
-       "label": "Lemma 3.3"
-      },
-      {
-       "id": "A8330.claim_8",
-       "k": "pending",
-       "label": "Lemma 3.4"
-      },
-      {
-       "id": "A8330.claim_9",
-       "k": "pending",
-       "label": "Lemma 3.5"
-      }
-     ],
-     "stages": [
-      0,
-      12,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 12,
-     "done": 0,
-     "act": false
     }
    ],
    "duties": [
@@ -38088,10 +38103,10 @@
   },
   "qinruizhang001-hash": {
    "user": "qinruizhang001-hash",
-   "points": 409.64,
+   "points": 416.8,
    "todo": 14,
-   "wait": 82,
-   "done": 0,
+   "wait": 81,
+   "done": 1,
    "act_papers": 4,
    "claimed": 0,
    "papers": [
@@ -38753,26 +38768,26 @@
      "title": "A remark on partial sums involving the Mobius function",
      "rows": [
       {
-       "id": "A8798.claim_1",
-       "k": "pending",
-       "label": "Theorem 1.1"
-      },
-      {
        "id": "A8798.claim_2",
        "k": "pending",
        "label": "Theorem 1.3"
+      },
+      {
+       "id": "A8798.claim_1",
+       "k": "proved",
+       "label": "Theorem 1.1"
       }
      ],
      "stages": [
       0,
-      2,
+      1,
       0,
       0,
-      0
+      1
      ],
      "todo": 0,
-     "wait": 2,
-     "done": 0,
+     "wait": 1,
+     "done": 1,
      "act": false
     }
    ],
@@ -118144,10 +118159,10 @@
   "ysuny1172": {
    "user": "ysuny1172",
    "points": 310.66,
-   "todo": 105,
-   "wait": 273,
+   "todo": 107,
+   "wait": 271,
    "done": 0,
-   "act_papers": 15,
+   "act_papers": 16,
    "claimed": 1,
    "papers": [
     {
@@ -119465,6 +119480,82 @@
      "act": true
     },
     {
+     "paper": "1006.1300",
+     "title": "A new proof of the graph removal lemma",
+     "rows": [
+      {
+       "id": "A8325.claim_11",
+       "k": "disputed",
+       "label": "Lemma 10",
+       "why": "The paper requires that “G ... whose edge set can be partitioned into ε0 n^2 copies of H.” Lean's `coversBy` checks only pairwise-disjoint `Prod.snd` and equality of their union with `G.edgeFinset`; it does not require the edge set of a copy to be nonempty, so for edgeless H a positive collection of"
+      },
+      {
+       "id": "A8325.claim_6",
+       "k": "frozen",
+       "label": "Lemma 5"
+      },
+      {
+       "id": "A8325.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A8325.claim_5",
+       "k": "pending",
+       "label": "Lemma 4"
+      },
+      {
+       "id": "A8325.claim_10",
+       "k": "proved_wait",
+       "label": "Lemma 9"
+      },
+      {
+       "id": "A8325.claim_2",
+       "k": "proved_wait",
+       "label": "Lemma 1"
+      },
+      {
+       "id": "A8325.claim_3",
+       "k": "proved_wait",
+       "label": "Lemma 2"
+      },
+      {
+       "id": "A8325.claim_4",
+       "k": "proved_wait",
+       "label": "Lemma 3"
+      },
+      {
+       "id": "A8325.claim_7",
+       "k": "proved_wait",
+       "label": "Lemma 6"
+      },
+      {
+       "id": "A8325.claim_8",
+       "k": "proved_wait",
+       "label": "Lemma 7"
+      },
+      {
+       "id": "A8325.claim_9",
+       "k": "proved_wait",
+       "label": "Lemma 8"
+      }
+     ],
+     "missing": [
+      "Lemma 10"
+     ],
+     "stages": [
+      0,
+      3,
+      1,
+      7,
+      0
+     ],
+     "todo": 2,
+     "wait": 9,
+     "done": 0,
+     "act": true
+    },
+    {
      "paper": "1005.5171",
      "title": "The size Ramsey number of a directed path",
      "rows": [
@@ -120476,78 +120567,6 @@
      ],
      "todo": 0,
      "wait": 26,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1006.1300",
-     "title": "A new proof of the graph removal lemma",
-     "rows": [
-      {
-       "id": "A8325.claim_1",
-       "k": "pending",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A8325.claim_10",
-       "k": "pending",
-       "label": "Lemma 9"
-      },
-      {
-       "id": "A8325.claim_11",
-       "k": "pending",
-       "label": "Lemma 10"
-      },
-      {
-       "id": "A8325.claim_2",
-       "k": "pending",
-       "label": "Lemma 1"
-      },
-      {
-       "id": "A8325.claim_3",
-       "k": "pending",
-       "label": "Lemma 2"
-      },
-      {
-       "id": "A8325.claim_4",
-       "k": "pending",
-       "label": "Lemma 3"
-      },
-      {
-       "id": "A8325.claim_5",
-       "k": "pending",
-       "label": "Lemma 4"
-      },
-      {
-       "id": "A8325.claim_6",
-       "k": "pending",
-       "label": "Lemma 5"
-      },
-      {
-       "id": "A8325.claim_7",
-       "k": "pending",
-       "label": "Lemma 6"
-      },
-      {
-       "id": "A8325.claim_8",
-       "k": "pending",
-       "label": "Lemma 7"
-      },
-      {
-       "id": "A8325.claim_9",
-       "k": "pending",
-       "label": "Lemma 8"
-      }
-     ],
-     "stages": [
-      0,
-      11,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 11,
      "done": 0,
      "act": false
     }
