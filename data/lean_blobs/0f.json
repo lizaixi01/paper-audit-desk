@@ -46565,6 +46565,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 4.5's assertion that Smyth completeness implies separation fails in the degenerate non-separated constant-top Bool counterexample formalised in Lean; however, its used implication that Smyth completeness makes forward Cauchy nets Cauchy is true. The false separation clause is unused, all paper applications concern separated structures, and the stated main theorem, Theorem 3.11 on the topology inclusions, is independent. Thus the paper's main contributions survive.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Carrier X = {False, True}\nalpha(x,y) = 1 for all x,y in X, exactly as a Fraction\nEnriched-category axioms for the three fundamental t-norms:\n  Lukasiewicz : True\n  product     : True\n  Godel       : True\nSmyth complete (hypothesis/premise): True\nSeparated:                          False\nFalse/True are isomorphic:          True\nAll forward Cauchy nets are Cauchy:  True\nOpen balls with radius < 1 are all X: True\nPrinted conclusion (conjunction):   False\nPrinted implication holds:           False\n\nExplanation:\nTake X={False,True} and X(x,y)=1 for every x,y.\nThis satisfies reflexivity and transitivity for any t-norm, and is Smyth complete:\nevery net has a bilimit, namely any point, since all hom-values are 1.\nBut False and True are isomorphic because X(False,True)=1=X(True,False),\nso X is not separated. All forward Cauchy nets are nevertheless Cauchy.\nTherefore the conjunction in the conclusion is false while the hypothesis is true.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom functools import reduce\n\n# Exact values in [0,1] are represented by fractions.Fraction.\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\n\n# The carrier of the counterexample, matching the Lean refutation.\nX = (False, True)\n\n# Universal [0,1]-valued hom: X(x,y) = 1 for every pair.\nalpha = {(x, y): ONE for x in X for y in X}\n\n\ndef lukasiewicz(a, b):\n    return max(ZERO, a + b - ONE)\n\n\ndef product(a, b):\n    return a * b\n\n\ndef godel(a, b):\n    return min(a, b)\n\n\ntnorms = {\n    \"Lukasiewicz\": lukasiewicz,\n    \"product\": product,\n    \"Godel\": godel,\n}\n\n\ndef enriched_for(tnorm):\n    # Reflexivity.\n    reflexive = all(alpha[(x, x)] == ONE for x in X)\n\n    # Enrichment transitivity:\n    # alpha(y,z) & alpha(x,y) <= alpha(x,z).\n    transitive = all(\n        tnorm(alpha[(y, z)], alpha[(x, y)]) <= alpha[(x, z)]\n        for x in X\n        for y in X\n        for z in X\n    )\n    return reflexive and transitive\n\n\nenriched_results = {name: enriched_for(f) for name, f in tnorms.items()}\n\n# Isomorphism in the paper's sense: alpha(x,y) = 1 = alpha(y,x).\ndef isomorphic(x, y):\n    return alpha[(x, y)] == ONE and alpha[(y, x)] == ONE\n\n\ndef separated():\n    return all((not isomorphic(x, y)) or x == y for x in X for y in X)\n\n\n# For alpha identically 1, every finite or infinite infimum/supremum\n# occurring in the net definitions is exactly 1.  Consequently:\n#   - every net is forward Cauchy;\n#   - every net is Cauchy;\n#   - every point is a bilimit of every net.\n#\n# In particular, Smyth completeness holds.  This is an exact algebraic\n# consequence of alpha(x,y)=1, not a numerical approximation.\ndef smyth_complete():\n    # For any nonempty directed index set and any net, choose False.\n    # Both bilimit equations have all entries 1, hence both sides are 1.\n    candidate = False\n    lhs_left = ONE    # sup_i inf_{j>=i} alpha(s, x_j)\n    rhs_left = alpha[(candidate, candidate)]  # Wait: paper quantifies all s.\n    # More explicitly, every s in X has alpha(s,x_j)=1 and alpha(s,candidate)=1.\n    all_s_ok = all(\n        alpha[(s, candidate)] == ONE\n        and ONE == alpha[(s, candidate)] == alpha[(candidate, s)]\n        for s in X\n    )\n    return lhs_left == ONE and rhs_left == ONE and all_s_ok\n\n\ndef all_forward_cauchy_nets_are_cauchy():\n    # Forward Cauchy condition and Cauchy condition are both\n    # (sup over a nonempty directed set of inf of 1's) = 1.\n    # Thus every forward Cauchy net is Cauchy.\n    forward_value = ONE\n    cauchy_value = ONE\n    return forward_value == ONE and cauchy_value == ONE\n\n\n# Topology of open balls for symmetrization:\n# Symmetrization S(x,y)=min(alpha(x,y),alpha(y,x))=1.\n# For every radius r<1, B(x,r)={y | S(x,y)>r}=X.\n# Hence the topology is indiscrete and every net converges to both points.\nopen_balls_full_for_r_lt_1 = all(\n    all(alpha[(x, y)] > r for y in X)\n    for x in X\n    for r in (Fraction(1, 2), Fraction(9, 10), Fraction(99, 100))\n)\n\nsmyth = smyth_complete()\nsep = separated()\nfwd_implies_cauchy = all_forward_cauchy_nets_are_cauchy()\nconclusion = sep and fwd_implies_cauchy\nimplication_holds = (not smyth) or conclusion\n\nprint(\"Carrier X = {False, True}\")\nprint(\"alpha(x,y) = 1 for all x,y in X, exactly as a Fraction\")\nprint(\"Enriched-category axioms for the three fundamental t-norms:\")\nfor name, ok in enriched_results.items():\n    print(f\"  {name:12s}: {ok}\")\nprint(\"Smyth complete (hypothesis/premise):\", smyth)\nprint(\"Separated:                         \", sep)\nprint(\"False/True are isomorphic:         \", isomorphic(False, True))\nprint(\"All forward Cauchy nets are Cauchy: \", fwd_implies_cauchy)\nprint(\"Open balls with radius < 1 are all X:\", open_balls_full_for_r_lt_1)\nprint(\"Printed conclusion (conjunction):  \", conclusion)\nprint(\"Printed implication holds:          \", implication_holds)\nprint()\nprint(\"Explanation:\")\nprint(\"Take X={False,True} and X(x,y)=1 for every x,y.\")\nprint(\"This satisfies reflexivity and transitivity for any t-norm, and is Smyth complete:\")\nprint(\"every net has a bilimit, namely any point, since all hom-values are 1.\")\nprint(\"But False and True are isomorphic because X(False,True)=1=X(True,False),\")\nprint(\"so X is not separated. All forward Cauchy nets are nevertheless Cauchy.\")\nprint(\"Therefore the conjunction in the conclusion is false while the hypothesis is true.\")\nprint(\"CONFIRMED\" if not implication_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的命题 4.5，在 X={false,true} 且对所有 x,y∈X 取 X(x,y)=1 时，由 Smyth 完备性推出的“X 是分离的”应为真，实际为假。",
+    "at": "2026-12-20T05:35:38Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:35:38Z"
    }
   },
   "A5510.claim_23": {
