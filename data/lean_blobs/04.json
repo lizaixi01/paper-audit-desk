@@ -16287,6 +16287,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 1.3 as printed allows any countable group, including the trivial finite group; taking Φ to be the constant singleton Følner sequence and A=G gives positive upper density but cannot produce infinite B,C⊂G. This is a degenerate finite-group boundary case, repaired by requiring G to be infinite, and the paper's main Theorem 1.2 over N is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v6",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2019.189.2.4",
+      "venue": "Annals of Mathematics",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Group: trivial one-element group G = {e}\nCheck group size is finite: True\nFølner windows nonempty: True\nRight-shift ratios (exact): [Fraction(0, 1)]\nLeft-shift ratios (exact): [Fraction(0, 1)]\nTwo-sided Følner sequence: True\nExact proportions |A∩Φ_n|/|Φ_n|: [Fraction(1, 1), Fraction(1, 1), Fraction(1, 1), Fraction(1, 1), Fraction(1, 1)]\nupperdens_Φ(A) = 1\nHypothesis upperdens_Φ(A) > 0: True\nAll subsets of G have cardinality at most: 1\nExistence of infinite B,C with BC ⊆ A: False\nTheorem conclusion holds on this instance: False\nPrinted statement fails: True\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import chain, combinations\n\n# Counterexample instance extracted from the refutation:\n# G is the one-element (trivial) group, Φ_n = {e} for every n,\n# and A = G.\n\nelements = (0,)                     # 0 represents the identity e\ndef mul(x, y):\n    assert x == 0 and y == 0\n    return 0\n\ndef prod_set(X, Y):\n    return frozenset(mul(x, y) for x in X for y in Y)\n\ndef symdiff(X, Y):\n    return X.symmetric_difference(Y)\n\n# The proposed two-sided Følner sequence.\ndef phi(n):\n    return frozenset({0})\n\n# A = the whole group.\nA = frozenset(elements)\n\n# Check nonempty finite windows.\nnonempty_windows = all(len(phi(n)) > 0 for n in range(10))\n\n# Every g in G is the identity.  The relevant ratios are constant in n,\n# so checking their exact constant values determines the limits.\nright_folner_values = []\nleft_folner_values = []\nfor g in elements:\n    for n in range(5):\n        F = phi(n)\n        Fg = frozenset(mul(x, g) for x in F)\n        gF = frozenset(mul(g, x) for x in F)\n        right_folner_values.append(\n            Fraction(len(symdiff(F, Fg)), len(F))\n        )\n        left_folner_values.append(\n            Fraction(len(symdiff(Fg, gF)), len(F))\n        )\n\nis_right_folner = all(v == 0 for v in right_folner_values)\nis_left_folner = all(v == 0 for v in left_folner_values)\nis_two_sided_folner = is_right_folner and is_left_folner\n\n# Exact proportions |A ∩ Φ_n| / |Φ_n|.\nproportions = []\nfor n in range(5):\n    F = phi(n)\n    proportions.append(Fraction(len(F & A), len(F)))\n\n# Here the proportion sequence is constant, so its limsup is its value.\nall_constant = all(p == proportions[0] for p in proportions)\nassert all_constant\nupper_density = proportions[0]\n\n# Check all subsets of G: a finite group has no infinite subsets.\ndef all_subsets(S):\n    S = list(S)\n    return [\n        frozenset(c)\n        for r in range(len(S) + 1)\n        for c in combinations(S, r)\n    ]\n\nsubsets = all_subsets(elements)\ninfinite_subsets = [S for S in subsets if len(S) > len(elements)]  # none\nconclusion_witnesses = []\nfor B in subsets:\n    if len(B) != 0 and False:       # explicit infinite check impossible here\n        pass\n    for C in subsets:\n        # In this finite G, no B or C can be infinite.\n        if len(B) > len(elements) or len(C) > len(elements):\n            continue\n        if prod_set(B, C).issubset(A):\n            conclusion_witnesses.append((B, C))\n\nconclusion_requires_infinite = False\n# There are no infinite subsets of G, hence no such pair B,C.\nexists_required_pair = any(\n    len(B) > len(elements) and len(C) > len(elements)\n    and prod_set(B, C).issubset(A)\n    for B in subsets for C in subsets\n)\n\nprint(\"Group: trivial one-element group G = {e}\")\nprint(\"Check group size is finite:\", len(elements) == 1)\nprint(\"Følner windows nonempty:\", nonempty_windows)\nprint(\"Right-shift ratios (exact):\", sorted(set(right_folner_values)))\nprint(\"Left-shift ratios (exact):\", sorted(set(left_folner_values)))\nprint(\"Two-sided Følner sequence:\", is_two_sided_folner)\nprint(\"Exact proportions |A∩Φ_n|/|Φ_n|:\", proportions)\nprint(\"upperdens_Φ(A) =\", upper_density)\nprint(\"Hypothesis upperdens_Φ(A) > 0:\", upper_density > 0)\nprint(\"All subsets of G have cardinality at most:\", len(elements))\nprint(\"Existence of infinite B,C with BC ⊆ A:\",\n      exists_required_pair)\nprint(\"Theorem conclusion holds on this instance:\", exists_required_pair)\n\nstatement_fails = (\n    len(elements) > 0\n    and is_two_sided_folner\n    and upper_density > 0\n    and not exists_required_pair\n)\n\nprint(\"Printed statement fails:\", statement_fails)\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第1节的定理1.3，在 G 为单元素平凡群、Φ_n={e}、A=G 时，上密度为 1 且 Φ 为双侧 Følner 序列，定理结论所要求的满足 BC⊂A 的无限集 B,C 应为存在，实际不存在。",
+    "at": "2026-12-20T02:21:16Z",
+    "passed": true,
+    "publish_at": "2026-12-20T02:21:16Z"
    }
   },
   "A3307.claim_19": {
