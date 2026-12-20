@@ -49284,6 +49284,32 @@
   "A7657.claim_2": {
    "original": "Given two policies pi, pi_tilde, eta(pi_tilde) = eta(pi) + E_{tau ~ pi_tilde}[sum_{t=0}^infty gamma^t A_pi(s_t, a_t)].",
    "plain": "策略性能差引理：对任意两个策略 pi 与 pi'，折扣回报差 eta(pi') - eta(pi) 等于在策略 pi' 诱导的状态分布序列下各步期望优势 A_bar(s_t) 的折扣级数之和。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7657,
+     "verdict": "ok",
+     "note": "Appendix A Lemma 1。新策略的真实状态分布而非旧策略访问频率用于期望；meanAdv 按新策略动作概率加权，折扣项与原文一致。",
+     "readback": "旧策略优势在新策略轨迹上的期望折扣总和等于新旧回报之差。",
+     "at": "2026-12-20T11:13:22Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 7657,
+    "at": "2026-12-20T11:13:22Z",
+    "module": "Audit.A7657",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
@@ -49303,7 +49329,17 @@
   },
   "A7667.claim_9": {
    "original": "Quantiles are elicitable. Generalized piecewise linear scores characterize consistency under S0–S2. Strictly increasing g gives strict consistency when E g(Y) is finite.",
-   "plain": "第 21 页。分位数按左右分布函数夹住 α 的全体取值定义，允许不唯一。保留 g 非降和严格递增两种不同条件。"
+   "plain": "第 21 页。分位数按左右分布函数夹住 α 的全体取值定义，允许不唯一。保留 g 非降和严格递增两种不同条件。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7667,
+     "verdict": "ok",
+     "note": "Theorem 3.3。用 F(x−)≤α≤F(x) 保留全部分位数，指标 y≤x、减 α 和 g(x)−g(y) 的方向正确，三项的概率族及可积条件逐项一致。",
+     "readback": "任意区间上的 α 分位数（0<α<1）可引出；紧支撑概率族上满足 S0–S2 的一致评分等价于非降 g 的广义分段线性形式；严格递增 g 时在 E g(Y) 有限的族上严格一致。",
+     "at": "2026-12-20T11:13:22Z"
+    }
+   ]
   },
   "A7734.claim_4": {
    "original": "For every two integers $t$ and $h$ there are positive constants $c_1(t,h),c_2(t,h)$ so that the following holds. Let $H$ be a tree on $h$ vertices and let $T$ be a tree on $t$ vertices, then $$ c_1(t,h)n^m \\leq ex(n,T,H) \\leq c_2(t,h) n^m, $$ where $m=m(T,H)$.",
