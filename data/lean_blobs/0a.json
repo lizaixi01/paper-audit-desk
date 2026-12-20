@@ -2128,6 +2128,38 @@
      "why": "本次只形式化 Theorem 5.1。Theorem 7.3 已有 Python 验证的直接反例（见 REPORT.md），其形式化涉及椭圆曲线 AG 码，工作量远大于第五节的 hull 计算，留待后续形式化。"
     }
    ]
+  },
+  "A8523": {
+   "skipped": [
+    {
+     "label": "Theorem 4.2(b)(ii), (b)(iii), (b)(iv)",
+     "why": "未形式化：本次只做了 (b)(i) 在 (7,1) 的长度与 A_w4（claim_1、claim_2）。其余三支需要 F_729 或一般 F_q 上的码枚举与重量分布，超出本次范围；Python 方面 W26 只验算了 (b)(i)。"
+    },
+    {
+     "label": "Theorem 4.2(c)(i), (c)(ii), (c)(iii)",
+     "why": "未形式化：本次只做了 (c)(iv) 在 (5,1) 的长度与 A_w3（claim_3、claim_4）。其余三支需要一般 F_q 上的码枚举，超出本次范围。"
+    },
+    {
+     "label": "Theorem 4.2(a) (beta = 0)",
+     "why": "未形式化：不在本次队列范围内（队列只含 (b) 与 (c)）；W26 的 Python 未单独验算 (a) 的各支，留待后续。注意 (a) 中 alpha=0、m=1、ell=-1 mod 3 时码为空集的例外情形与 Theorem 5.1 相关。"
+    },
+    {
+     "label": "Theorem 4.2(b) & (c) general ell, m",
+     "why": "未形式化：本次只覆盖 (7,1) 与 (5,1) 的单点实例；一般情形需要完整的可计算有限域 F_q 上的码与重量分布模型。普遍命题蕴含本实例，证伪实例即证伪普遍命题。"
+    },
+    {
+     "label": "Proposition 4.1",
+     "why": "不在本次队列范围内（另有笔误条目）；W26 已在 Python 中指出其 A_2^perp 公式沿用已证伪的 Corollary 3.2，留待后续。"
+    },
+    {
+     "label": "Corollary 3.2, Lemma 2.1, Theorem 3.1",
+     "why": "由 W26 与 W30 在另案处理：Corollary 3.2(b) 已证伪（w(1,0)=40 对印刷值 -200），Lemma 2.1 与 Theorem 3.1(c) 已证伪（真值均为印刷值的共轭）；本条只处理其下游的 Theorem 4.2(b)(c)，不重复形式化。"
+    },
+    {
+     "label": "Theorem 5.1 & Corollary 5.3",
+     "why": "不在本次队列范围内；W26 已在 Python 中验证均有可复现的不符（Theorem 5.1 在 (5,1,0,0) 时给出无意义的 [0,-4,2] 码；Corollary 5.3 所称最优的 [104,98,2]_3 码实有 [104,98,3]_3 码存在），形式化留待后续。"
+    }
+   ]
   }
  },
  "claims": {
@@ -46636,6 +46668,10 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A8523.claim_2": {
+   "original": "Theorem 4.2(b)(i): A_w4 = (ell-1)^2 q/ell^{2m} + (ell-1)(-ell^m + 2 ell - 2) sqrt(q)/ell^{2m} - (ell-1)(-p^m + p - 1)/ell^{2m}. At (ell, m) = (7, 1), q = 729, sqrt(q) = 27, p = 3, the printed value is 27060/49.",
+   "plain": "形式化的是 Theorem 4.2(b)(i) 在 (7,1) 的 A_w4 实例。印刷值 27060/49 不是整数，而码字个数必为自然数，故形式化为存在自然数 a 使 (a:Q) 等于该有理表达式；由 49a=27060 无自然数解得矛盾。真值由 Python 直接枚举 F_729 得到 A_180=552（w4=2q/9+2 sqrt(q)/3=180），印刷值 27060/49 约 552.24。已知疑点：同 claim_1，只覆盖 A_w4 这一数值。"
   }
  }
 }
