@@ -36987,6 +36987,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (18) of Wang et al., Photonic Sensors 6(3), p. 270, gives a root of quadratic (14), but the discriminant defined in Eq. (15) omits a factor 2: expanding (14) gives Δ = F2² − 2F1F3, not F2² − F1F3. This constant-factor algebra slip makes the literal Eq. (18) false, as the Lean counterexample shows, while correcting it restores the intended quadratic-root formula. The paper's main loop-width derivation and contributions are therefore not substantively undermined.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "published",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s13320-016-0332-x",
+      "venue": "Photonic Sensors",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper Eq. (14)-(18) counterexample check\nF1=3, F2=2, F3=1, x0=4\nprinted Delta = F2^2 - F1*F3 = 1\nsqrt(Delta) = 1\nEq. (18) gives x2 = 1\nEq. (14) left-hand side at x2 = 3/2; required value is 0\ndiscriminant of Eq. (14) itself = F2^2 - 2*F1*F3 = -2\nThus the expression printed in Eq. (18) does not satisfy Eq. (14) on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Paper definitions, Eq. (14)-(18):\n# F1, F2, F3 are Taylor-derivative coefficients and x0 is the expansion point.\n# Eq. (14): (F3/2)x^2 + (F2 - F3*x0)x\n#           + (F3/2*x0^2 - F2*x0 + F1) = 0\n# Eq. (15): Delta = F2^2 - F1*F3\n# Eq. (18): x2 = (F3*x0 - F2 - sqrt(Delta)) / F3\n#\n# Counterexample instance corresponding to the Lean refutation:\n# F1 = a = 3, F2 = b = 2, F3 = c = 1, x0 = h = 4.\n\nF1 = Fraction(3, 1)\nF2 = Fraction(2, 1)\nF3 = Fraction(1, 1)\nx0 = Fraction(4, 1)\n\n# Paper's printed Delta, Eq. (15).\nDelta = F2 * F2 - F1 * F3\n\n# Here Delta = 1, so its square root is exactly rational.\nassert Delta > 0\nrn = math.isqrt(Delta.numerator)\nrd = math.isqrt(Delta.denominator)\nassert rn * rn == Delta.numerator and rd * rd == Delta.denominator\nsqrt_Delta = Fraction(rn, rd)\n\n# Right-hand side of printed Eq. (18).\nx2 = (F3 * x0 - F2 - sqrt_Delta) / F3\n\n# Left-hand side of Eq. (14), evaluated exactly at x = x2.\ndef eq14_lhs(x: Fraction) -> Fraction:\n    return (\n        (F3 / 2) * x * x\n        + (F2 - F3 * x0) * x\n        + ((F3 / 2) * x0 * x0 - F2 * x0 + F1)\n    )\n\nactual = eq14_lhs(x2)\n\n# For reference, the exact discriminant of Eq. (14) itself is:\n# F2^2 - 2*F1*F3, after multiplying Eq. (14) by 2.\nactual_discriminant_of_eq14 = F2 * F2 - 2 * F1 * F3\n\nprint(\"Paper Eq. (14)-(18) counterexample check\")\nprint(f\"F1={F1}, F2={F2}, F3={F3}, x0={x0}\")\nprint(f\"printed Delta = F2^2 - F1*F3 = {Delta}\")\nprint(f\"sqrt(Delta) = {sqrt_Delta}\")\nprint(f\"Eq. (18) gives x2 = {x2}\")\nprint(f\"Eq. (14) left-hand side at x2 = {actual}; required value is 0\")\nprint(f\"discriminant of Eq. (14) itself = F2^2 - 2*F1*F3 = \"\n      f\"{actual_discriminant_of_eq14}\")\nprint(\"Thus the expression printed in Eq. (18) does not satisfy Eq. (14) \"\n      \"on this instance.\")\n\nfails = (actual != 0)\nif fails:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第2节式(14)–(15)和式(18)，在 F1=3、F2=2、F3=1、x0=4（Δ=1）时，式(14)左端在式(18)给出的 x2=1 处应为 0，实际是 3/2。",
+    "at": "2026-12-20T06:00:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T06:00:54Z"
    }
   },
   "A3492s8.claim_1": {
