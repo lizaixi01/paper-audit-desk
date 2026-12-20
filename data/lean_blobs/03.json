@@ -46941,6 +46941,34 @@
   "A8297.claim_3": {
    "original": "p. 5. Stanley expansion, X_G=∑_{S⊆E}(−1)^|S|p_{π(S)}.",
    "plain": "对任意有限颜色数和整数变量取值证明恒等式，从而覆盖每个有限变量截断。无限整数取值能区分整系数多项式。各分量的颜色独立选择，包含孤立点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8297,
+     "verdict": "ok",
+     "note": "The paper states: \"X_G = sum_{S ⊆ E(G)} (-1)^{#S} p_{π(S)}\", where π(S) records the orders of the connected components. The Lean proposition expresses this identity through all finite evaluations of the symmetric functions over integer weights, which determines the same polynomial identity.",
+     "readback": "For every n, every graph G on n vertices, every k, and every integer weighting w of k colors, the finite-variable evaluation of X_G at those weights equals the sum over all edge subsets A⊆E(G) of (-1)^{|A|} times the product, over connected components C of (V(G),A), of the sum of the |C|-th powers of the weights.",
+     "at": "2026-12-20T18:56:22Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8297,
+    "at": "2026-12-20T18:56:22Z",
+    "module": "Audit.A8297",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -47320,6 +47348,42 @@
     "errors": [
      "Lean 探测中断，下轮再证等价"
     ]
+   },
+   "ai_pair": {
+    "key": "dc8d8bde4c5c94c532adebbe4dfcbfeef287c860051b0190ae8cc017bb749e6d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 8920,
+      "at": "2026-12-20T18:26:11Z",
+      "verdict": "problem",
+      "readback": "The second proposition says that there is a nonnegative real C such that every finite list H of subsets of Fin n which has no Berge C4 using four distinct vertices and four distinct hyperedge positions satisfies the sum over list positions of (|h| - 3), evaluated as a signed integer and then as a real number, at most (sqrt 6 / 2) n^(3/2) + C n. It also asserts the existence of a sequence H_n of C4-free finite lists on n vertices for every n such that, for every positive epsilon, eventually the signed excess is at least (1/(3 sqrt 3) - epsilon) n^(3/2).",
+      "note": "The translator labels this as Theorem 3, whose printed statement is the general F-free O(n^2)/Omega(n^2) result quoted above. The Lean proposition instead states the C4-free excess upper and lower bounds from Section 1, Theorem C4-free (printed Theorem 6): 'If H is a C4-free hypergraph, then sum (|h|-3) <= sqrt(6)/2 n^(3/2) + O(n)' and the printed lower bound. Even though that is a different paper result and the signed integer subtraction correctly avoids truncation, it does not say what the labelled Theorem 3 says, so the translation targets the wrong result.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "The proposition conjoins two assertions. First, for every natural number r and every graph F represented as a subset of the edges of K_r, there is a positive integer constant C such that for every finite vertex type V and every finite indexed family H of subsets of V, if every hyperedge has cardinality at least r and H contains no injective-vertex, injective-hyperedge Berge copy of F, then the sum of the hyperedge cardinalities is at most C times |V| squared. Second, for every r at least 3, there are positive integers C and N such that every n at least N admits a finite indexed hypergraph on n vertices whose every hyperedge has size exactly r, which contains no Berge K_r, and whose total hyperedge cardinality is at least n squared divided by C in the equivalent inequality n^2 <= C times that total.",
+     "note": "Section 1, Theorem general (printed Theorem 3), says: 'If every hyperedge in H has size at least |V(F)|, then sum d(v) = O(n^2). Furthermore, there exists a K_r-free hypergraph H such that each edge has size r and sum d(v) = Omega(n^2).' The indexed-family encoding, multi-hyperedge allowance, sum of edge sizes, and the asymptotic-to-constant inequalities are faithful. However, the Lean lower-bound part universally restricts r to r >= 3, whereas the printed sentence states no such restriction or explicit quantification over r; this is a silent correction of an omission or misprint rather than the printed statement.",
+     "pair_key": "dc8d8bde4c5c94c532adebbe4dfcbfeef287c860051b0190ae8cc017bb749e6d"
+    }
    }
   },
   "A8889.claim_7": {
