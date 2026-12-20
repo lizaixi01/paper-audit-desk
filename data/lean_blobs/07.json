@@ -44685,6 +44685,34 @@
   "A7520.claim_4": {
    "original": "|v_{i,1}|² = 1 / (1 + ∑_{j=1}^{n−1} X* (λᵢ(A)I_{n−1}−M₁)^{−2} X).",
    "plain": "第 14 页式 (23)。v 是任意单位特征向量，r 为其特征值。M 删去首行列，X 是首列除首项外的向量。可逆性用 det(rI−M)≠0 表示。按印刷公式保留整个求和，求和项不含 j。文中引入的 M 的特征基不出现在该式中，M 为厄米矩阵，故该基存在。 附验算使用三阶厄米矩阵及单位向量 (3/5,4/5,0)，在零特征值处直接求值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "Lemma 15 (23) 原文确有与 j 无关的求和项，Lean 的 ∑ _j : Fin n 原样保留；R.det≠0 等价于谱排除，Hermitian 保证对应分块，单位向量归一化齐全。后文推导使用单项，但不替换印刷式。独立 Claude Sonnet 5.5 复审同意，确认缩一维、求逆平方及复共轭点积均一致（会话 e5adf4e9-a2e7-4703-85cd-1f73e1ca85b4）。",
+     "readback": "对 Hermitian A 的任意归一特征向量 v 和对应实特征值 r，取 A 删除首行列的块 M 以及首列下部 X。若 rI−M 可逆，则首分量模方等于 1/(1+把 Xᴴ(rI−M)⁻²X 重复 n 次的和)，n 为 M 的阶数。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "Cicardo4657",
+    "issue": 7520,
+    "at": "2026-12-20T08:20:30Z",
+    "module": "Audit.A7520",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "Cicardo4657",
@@ -44706,7 +44734,17 @@
   },
   "A7529.claim_1": {
    "original": "∀ r ≥ 1, ∃ k and a k-colouring of K_{2^k+1} with odd girth ≥ r.",
-   "plain": "对每个正整数 r，存在正整数 k 和 2^k+1 个顶点的完全图的 k 色边染色，使其单色奇围长至少为 r。颜色用从零开始的编号表示，忽略对角线。用单色奇闭游走的长度下界表达奇围长，两者等价，因为任何奇闭游走都含不更长的奇圈。"
+   "plain": "对每个正整数 r，存在正整数 k 和 2^k+1 个顶点的完全图的 k 色边染色，使其单色奇围长至少为 r。颜色用从零开始的编号表示，忽略对角线。用单色奇闭游走的长度下界表达奇围长，两者等价，因为任何奇闭游走都含不更长的奇圈。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Theorem 2。palette 对不同顶点要求对称及颜色小于 k，准确计入完全图每条边。每条闭奇游走包含不更长的奇圈，故以闭奇游走排除短奇圈等价于论文的 odd girth 下界。",
+     "readback": "给任意正整数 r，存在正整数 k 和定义在 2^k+1 个顶点上的无向边 k 色染色；每种颜色的闭奇游走长度至少为 r，因此每种颜色的奇圈长度至少为 r。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7540.claim_5": {
    "original": "a₀^p + 4(a₀a₁)^{p/2} + a₁^p ≤ (a₀+a₁)^p, p = log₂ 6.",
