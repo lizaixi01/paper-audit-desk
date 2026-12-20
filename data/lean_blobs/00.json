@@ -47335,6 +47335,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Theorem 2 the printed radius sqrt(n(m-n)/n) has denominator n, but the paper's surrounding discussion and corollary explicitly give the radius sqrt(n(m-n)/m), matching the correct norm of the de-traced projection. The Lean counterexample m=2, n=1 merely exposes this denominator slip (sqrt(1/2) versus 1). Thus the intended theorem survives and the main theorem is not substantively affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1080/10586458.1996.10504585",
+      "venue": "Experimental Mathematics",
+      "year": 1996,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: m=2, n=1, P=Q=diag(1,0)\nPbar = diag(1/2, -1/2)\nComputed Frobenius norm squared of Pbar = 1/2\nSquared radius from the printed formula n(m-n)/n = 1\nSquared radius from the projection calculation n(m-n)/m = 1/2\nsqrt(computed squared norm) equals sqrt(printed radius squared)? False\nn - trace(PQ) = 0\n(1/2) * ||P-Q||_F^2 = 0\nThe distance identity holds for this pair, but the printed sphere radius does not.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\ndef diag(entries):\n    m = len(entries)\n    return [[Fraction(entries[i]) if i == j else Fraction(0)\n             for j in range(m)] for i in range(m)]\n\ndef sub_scalar_mul_identity(M, c):\n    m = len(M)\n    return [[M[i][j] - (c if i == j else 0)\n             for j in range(m)] for i in range(m)]\n\ndef frob_sq(M):\n    total = Fraction(0)\n    for row in M:\n        for x in row:\n            total += x * x\n    return total\n\ndef sqrt_of_nonnegative_rational_equal(x, y):\n    # Exact comparison of sqrt(x) and sqrt(y), where x,y >= 0.\n    return x * x == y * y\n\n# Counterexample used in the Lean refutation:\n# m = 2, n = 1, P = diag(1, 0), Q = P.\nm = 2\nn = 1\nP = diag([1, 0])\nQ = diag([1, 0])\n\n# Detraced projection matrix Pbar = P - (n/m) I.\nPbar = sub_scalar_mul_identity(P, Fraction(n, m))\nQbar = sub_scalar_mul_identity(Q, Fraction(n, m))\n\n# Squared Frobenius norm, i.e. the squared radius in the paper's embedding.\nactual_radius_sq = frob_sq(Pbar)\n\n# The printed radius is sqrt(n(m-n)/n), so its square is this rational number.\nprinted_radius_sq = Fraction(n * (m - n), n)\n\n# Correct value obtained from the projection-matrix computation is n(m-n)/m.\nprojection_radius_sq = Fraction(n * (m - n), m)\n\nprint(f\"Instance: m={m}, n={n}, P=Q=diag(1,0)\")\nprint(f\"Pbar = diag(1/2, -1/2)\")\nprint(f\"Computed Frobenius norm squared of Pbar = {actual_radius_sq}\")\nprint(f\"Squared radius from the printed formula n(m-n)/n = {printed_radius_sq}\")\nprint(f\"Squared radius from the projection calculation n(m-n)/m = {projection_radius_sq}\")\n\n# Compare sqrt values exactly without floating point.\nradius_matches_printed = sqrt_of_nonnegative_rational_equal(\n    actual_radius_sq, printed_radius_sq\n)\n\nprint(\n    \"sqrt(computed squared norm) equals sqrt(printed radius squared)? \"\n    f\"{radius_matches_printed}\"\n)\n\n# P=Q gives zero chordal distance on both sides of the distance formula.\nP_minus_Q = [[P[i][j] - Q[i][j] for j in range(m)] for i in range(m)]\ndistance_lhs_sq = Fraction(n) - sum(\n    P[i][k] * Q[k][i] % 1 for i in range(m) for k in range(m)\n)  # overwritten below using exact matrix multiplication\ntrace_PQ = Fraction(0)\nfor i in range(m):\n    for j in range(m):\n        trace_PQ += P[i][j] * Q[j][i]\ndistance_lhs = Fraction(n) - trace_PQ\ndistance_rhs_sq = Fraction(1, 2) * frob_sq(P_minus_Q)\nprint(f\"n - trace(PQ) = {distance_lhs}\")\nprint(f\"(1/2) * ||P-Q||_F^2 = {distance_rhs_sq}\")\nprint(\"The distance identity holds for this pair, but the printed sphere radius does not.\")\n\nif not radius_matches_printed:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第5节定理2，在 m=2、n=1 且 P=diag(1,0) 时，去迹投影矩阵 Frobenius 范数平方即半径平方按印刷公式应为 1，实际是 1/2。",
+    "at": "2026-12-20T08:40:42Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:40:42Z"
    }
   },
   "A6791.claim_4": {
@@ -47657,6 +47691,38 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The Lean counterexample is the boundary case n=3: Theorem 2.7 would give t(3,3,4)≤1, whereas every connected graph on three vertices has at least two edges, so t(3,3,4)=2. This parameter is outside the paper's stated t(n,k,ℓ) range (ℓ=4 exceeds n−1), and the proof constructs a cycle of order n−1, which already requires n≥4. Excluding n=3 (or starting from the theorem's genuine parameter range) is a boundary slip, and the paper's main bounds are not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "venue": "Utilitas Mathematica",
+      "year": 2022
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n = 3, k = 3, ell = 4.\nExplicit connected graph: P3 with edges (0,1), (1,2), colored 1 and 2.\nIt has a rainbow spanning tree for the only 3-subset {0,1,2},\nso rx_3(P3) <= 4 (indeed rx_3(P3) = 2).\nEvery connected graph on 3 vertices has at least 2 edges.\nExhaustive check gives t(3,3,4) = 2 .\nRHS = C(3,2) - 3 + 1 = 1 .\nThe printed inequality would require 2 <= 1 , which fails.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Standard library only.\n\nfrom itertools import combinations, product\nfrom math import comb\n\ndef is_connected(n, edges):\n    adj = [[] for _ in range(n)]\n    for u, v in edges:\n        adj[u].append(v)\n        adj[v].append(u)\n    seen = {0}\n    stack = [0]\n    while stack:\n        u = stack.pop()\n        for v in adj[u]:\n            if v not in seen:\n                seen.add(v)\n                stack.append(v)\n    return len(seen) == n\n\ndef is_tree_on_incident_vertices(n, chosen_edges):\n    \"\"\"Whether chosen_edges form a tree (connected and acyclic).\"\"\"\n    if not chosen_edges:\n        return False, set()\n    incident = set()\n    adj = {}\n    for u, v in chosen_edges:\n        incident.add(u)\n        incident.add(v)\n        adj.setdefault(u, []).append(v)\n        adj.setdefault(v, []).append(u)\n\n    # A connected simple graph on q vertices is a tree iff it has q-1 edges.\n    if len(chosen_edges) != len(incident) - 1:\n        return False, incident\n\n    start = next(iter(incident))\n    seen = {start}\n    stack = [start]\n    while stack:\n        u = stack.pop()\n        for v in adj.get(u, []):\n            if v not in seen:\n                seen.add(v)\n                stack.append(v)\n    return len(seen) == len(incident), incident\n\ndef has_rainbow_S_tree(n, edges, coloring, S):\n    \"\"\"\n    Paper definition: a rainbow S-tree is a tree contained in G,\n    containing every vertex of S, with all its edges having distinct colors.\n    \"\"\"\n    m = len(edges)\n    for mask in range(1 << m):\n        chosen_indices = [i for i in range(m) if (mask >> i) & 1]\n        chosen_edges = [edges[i] for i in chosen_indices]\n\n        # All edges of the tree must have distinct colors.\n        chosen_colors = [coloring[i] for i in chosen_indices]\n        if len(set(chosen_colors)) != len(chosen_colors):\n            continue\n\n        ok, incident = is_tree_on_incident_vertices(n, chosen_edges)\n        if ok and set(S).issubset(incident):\n            return True\n    return False\n\ndef rx_index_le(n, edges, k, ell):\n    \"\"\"\n    Existence of an edge-coloring with colors from {1,...,ell}\n    such that every k-subset S has a rainbow S-tree.\n    \"\"\"\n    subsets = list(combinations(range(n), k))\n    m = len(edges)\n    for coloring in product(range(1, ell + 1), repeat=m):\n        if all(has_rainbow_S_tree(n, edges, coloring, S) for S in subsets):\n            return True\n    return False\n\ndef t_value(n, k, ell):\n    \"\"\"Minimum number of edges of a connected graph of order n with rx_k <= ell.\"\"\"\n    possible_edges = list(combinations(range(n), 2))\n    qualifying_sizes = []\n    for mask in range(1 << len(possible_edges)):\n        edges = [possible_edges[i]\n                 for i in range(len(possible_edges))\n                 if (mask >> i) & 1]\n        if not is_connected(n, edges):\n            continue\n        if rx_index_le(n, edges, k, ell):\n            qualifying_sizes.append(len(edges))\n    return min(qualifying_sizes)\n\nn = 3\nk = 3\nell = 4\n\n# Explicit witness: the path 0--1--2 with two differently colored edges.\nwitness_edges = [(0, 1), (1, 2)]\nwitness_coloring = (1, 2)\nassert is_connected(n, witness_edges)\nassert rx_index_le(n, witness_edges, k, ell)\nassert has_rainbow_S_tree(n, witness_edges, witness_coloring, (0, 1, 2))\n\n# Exact exhaustive computation according to the paper's definitions.\nleft_side = t_value(n, k, ell)\nright_side = comb(n, 2) - n + 1  # integer arithmetic\n\nprint(\"Instance: n = 3, k = 3, ell = 4.\")\nprint(\"Explicit connected graph: P3 with edges (0,1), (1,2), colored 1 and 2.\")\nprint(\"It has a rainbow spanning tree for the only 3-subset {0,1,2},\")\nprint(\"so rx_3(P3) <= 4 (indeed rx_3(P3) = 2).\")\nprint(\"Every connected graph on 3 vertices has at least 2 edges.\")\nprint(\"Exhaustive check gives t(3,3,4) =\", left_side, \".\")\nprint(\"RHS = C(3,2) - 3 + 1 =\", right_side, \".\")\nprint(\"The printed inequality would require\", left_side, \"<=\", right_side, \", which fails.\")\n\nif left_side > right_side:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的定理 2.7，在 n=3、k=3、ℓ=4 时，t(3,3,4) 的上界应为 1，实际值是 2。",
+    "at": "2026-12-20T08:40:42Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:40:42Z"
    }
   },
   "A7033.claim_7": {

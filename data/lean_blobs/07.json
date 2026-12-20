@@ -44506,6 +44506,40 @@
      "effort_signal": "codex-session",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The displayed identity in Theorem 7 corrupts the coefficient extraction from the preceding generating-function relation: the summand should involve y1(j,k;λ) and the array polynomial S_k^{n-j}(2bk/(a-b);λ), rather than y1(n,j;λ) and S_k^{n-j}(b/(a-b)) with λ=1. These are index/parameter slips, and the corrected statement follows directly by factoring F_{y3}(2t,k;-λ²;a,b), so the intended theorem is true. The error does not affect the paper's main Theorem 12, which is obtained independently and does not rely on Theorem 7.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1002/mma.4143",
+      "venue": "Mathematical Methods in the Applied Sciences",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Exact check of Theorem 7 on the refutation instance:\nn=1, k=1, lambda=1, a=1, b=0\nLHS = y3(1,1; -lambda^2; a,b) = -1\nRHS inner-sum terms:\n  j=0: C=1, y1(1,0;1)=0, S_1^{1}(0)=1, term=0\n  j=1: C=1, y1(1,1;1)=1, S_1^{0}(0)=0, term=0\nInner sum = 0\nRHS = 0\nThe two sides differ, so the printed statement fails here.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import comb, factorial\n\n\n# All values are computed exactly from the PAPER's definitions.\n\ndef y1(n: int, k: int, lam: Fraction) -> Fraction:\n    \"\"\"\n    Paper definition:\n      F_{y1}(t,k;lam) = 1/k! * (lam*exp(t) + 1)^k\n    Hence\n      y1(n,k;lam) = 1/k! * sum_{r=0}^k C(k,r) r^n lam^r.\n    Python's 0**0 equals 1, matching the paper's convention 0^0 = 1.\n    \"\"\"\n    total = Fraction(0)\n    for r in range(k + 1):\n        total += (\n            Fraction(comb(k, r), 1)\n            * (r ** n)\n            * (lam ** r)\n        )\n    return total / factorial(k)\n\n\ndef array_S(k: int, m: int, x: Fraction) -> Fraction:\n    \"\"\"\n    Array polynomials from the paper, with lambda = 1:\n      S_k^m(x) = 1/k! * sum_{r=0}^k (-1)^(k-r) C(k,r) (x+r)^m.\n    \"\"\"\n    total = Fraction(0)\n    for r in range(k + 1):\n        sign = -1 if (k - r) % 2 else 1\n        total += (\n            Fraction(sign * comb(k, r), 1)\n            * ((x + r) ** m)\n        )\n    return total / factorial(k)\n\n\ndef y3(n: int, k: int, lam: Fraction,\n       a: Fraction, b: Fraction) -> Fraction:\n    \"\"\"\n    Paper generating function:\n      F_{y3}(t,k;lam;a,b)\n        = exp(b*k*t)/k! * (lam*exp((a-b)*t) + 1)^k.\n    Thus\n      y3(n,k;lam;a,b)\n        = 1/k! * sum_{r=0}^k C(k,r) lam^r\n                         * (b*k + r*(a-b))^n.\n    \"\"\"\n    total = Fraction(0)\n    for r in range(k + 1):\n        base = b * k + (a - b) * r\n        total += (\n            Fraction(comb(k, r), 1)\n            * (lam ** r)\n            * (base ** n)\n        )\n    return total / factorial(k)\n\n\ndef main() -> None:\n    # Instance used in the Lean refutation:\n    # n = 1, k = 1, lambda = 1, a = 1, b = 0.\n    n = 1\n    k = 1\n    lam = Fraction(1)\n    a = Fraction(1)\n    b = Fraction(0)\n\n    # Paper statement's lambda argument on the left is -lambda^2.\n    lhs = y3(n, k, -(lam * lam), a, b)\n\n    # Right-hand side of the printed statement.\n    inner_sum = Fraction(0)\n    details = []\n\n    for j in range(n + 1):\n        c = Fraction(comb(n, j), 1)\n        y1_part = y1(n, j, lam)\n        s_part = array_S(k, n - j, b / (a - b))\n        term = c * y1_part * s_part\n        inner_sum += term\n        details.append((j, c, y1_part, s_part, term))\n\n    prefactor = (\n        Fraction((-1) ** k * factorial(k), 1)\n        * (((a - b) / 2) ** n)\n    )\n    rhs = prefactor * inner_sum\n\n    print(\"Exact check of Theorem 7 on the refutation instance:\")\n    print(f\"n={n}, k={k}, lambda={lam}, a={a}, b={b}\")\n    print(f\"LHS = y3({n},{k}; -lambda^2; a,b) = {lhs}\")\n    print(\"RHS inner-sum terms:\")\n    for j, c, y1v, sv, term in details:\n        print(\n            f\"  j={j}: C={c}, y1({n},{j};{lam})={y1v}, \"\n            f\"S_{k}^{{{n-j}}}({b / (a - b)})={sv}, term={term}\"\n        )\n    print(f\"Inner sum = {inner_sum}\")\n    print(f\"RHS = {rhs}\")\n\n    if lhs != rhs:\n        print(\"The two sides differ, so the printed statement fails here.\")\n        print(\"CONFIRMED\")\n    else:\n        print(\"The two sides agree on this instance.\")\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第3节的定理7，在 n=1、k=1、λ=1、a=1、b=0 时，该等式右端应为 -1，实际按论文定义计算是 0。",
+    "at": "2026-12-20T08:40:42Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:40:42Z"
    }
   },
   "A7296.claim_12": {
