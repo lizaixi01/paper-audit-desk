@@ -46866,7 +46866,17 @@
   },
   "A8199.claim_27": {
    "original": "p. 23. Insertion I⁽ʲ⁾ₚ,ₜ for 1≤j≤5.",
-   "plain": "给前五类加一个奇部件 2t+1，得到同编号的等于类分拆，并有相应的重量和长度变化。"
+   "plain": "给前五类加一个奇部件 2t+1，得到同编号的等于类分拆，并有相应的重量和长度变化。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8199,
+     "verdict": "ok",
+     "note": "The paper states: \"For 1≤j≤5, let μ be a partition in C_∼^(j)(k,r|p,t) and let ω=I^(j)_{p,t}(μ). Then, ω is a partition in C_=^(j)(k,r|p,t) such that |ω|=|μ|+2t+1 and ℓ(ω)=ℓ(μ)+1.\" The Lean conclusion checks C_=^(j), the part-sum increment, the part-count increment, and that the multiset of parts is obtained by adding one copy of 2t+1; the GG marking is then forced by the C constraints.",
+     "readback": "For all k,r with 3 ≤ r ≤ k, all p,t and all j with 1 ≤ j ≤ 5, every partition a in C_sim^(j)(k,r|p,t) admits a partition b obtained by adding exactly one part 2t+1 while leaving all other parts unchanged, such that b belongs to C_=^(j)(k,r|p,t), has part-sum |a|+2t+1, and has exactly one more part than a.",
+     "at": "2026-12-20T18:18:15Z"
+    }
+   ]
   },
   "A8255.claim_4": {
    "original": "p. 3. LTₙ ↔ Fₙ, including the k-cell jaw statistic.",
@@ -46878,11 +46888,31 @@
   },
   "A8278.claim_13": {
    "original": "p. 11. Adjacency x∼w.",
-   "plain": "平面谱极值图中，最大点与引理 11 的第二个大坐标点相邻。"
+   "plain": "平面谱极值图中，最大点与引理 11 的第二个大坐标点相邻。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8278,
+     "verdict": "ok",
+     "note": "The paper says: “If G is extremal, then x∼w.” Throughout that part of the section w is the vertex supplied by Lemma 11, which Lean represents by the partner hypothesis. The adjacency conclusion and all contextual assumptions are retained.",
+     "readback": "For sufficiently small ε > 0 and sufficiently large n, in every extremal planar graph G with normalized principal eigenvector v peaking at x, if w satisfies the Lemma 11 properties then x and w are adjacent.",
+     "at": "2026-12-20T18:18:15Z"
+    }
+   ]
   },
   "A8278.claim_14": {
    "original": "p. 12. A=∅ for A=V∖({x,w}∪(N(x)∩N(w))).",
-   "plain": "除了 x、w 本身外，每个顶点都同时与这两点相邻。"
+   "plain": "除了 x、w 本身外，每个顶点都同时与这两点相邻。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8278,
+     "verdict": "ok",
+     "note": "The paper states “A is empty,” where it previously defined B = N(x)∩N(w) and A = V(G)\\{x,w}∪B. Lean's complement of {x,w}∪(N(x)∩N(w)) is exactly that set A, so the printed conclusion is preserved.",
+     "readback": "For sufficiently small ε > 0 and sufficiently large n, in every extremal planar graph G with normalized principal eigenvector v peaking at x, if w satisfies the Lemma 11 properties, then there is no vertex outside {x,w} and outside the common neighborhood N(x)∩N(w); equivalently, A is empty.",
+     "at": "2026-12-20T18:18:15Z"
+    }
+   ]
   },
   "A8297.claim_3": {
    "original": "p. 5. Stanley expansion, X_G=∑_{S⊆E}(−1)^|S|p_{π(S)}.",
@@ -47271,6 +47301,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "49e1a3415e20a6c02a1bf76f879b7a5dfc67281702db5db29e9a93e08c1415e8",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8907,
+      "at": "2026-12-20T17:40:43Z",
+      "verdict": "ok",
+      "readback": "For every pair of n×n complex Hermitian matrices A and B, using Mathlib’s descending eigenvalues₀ lists, for all zero-based indices J≤I one has λ_I(A+B)≤λ_J(A)+λ_{I−J}(B), and for all I≤J one has λ_I(A+B)≥λ_J(A)+λ_{n+I−J−1}(B); equality in either inequality holds exactly when a nonzero vector is simultaneously an eigenvector for the three involved eigenvalues.",
+      "note": "The index shifts correctly convert the paper’s one-based indices in Section 2, Theorem 2.1: the first B-index i−j+1 becomes zero-based I−J, and the second i−j+n becomes n+I−J−1. The two Fin n index comparisons reproduce n≥i≥j≥1 and 1≤i≤j≤n, and the shared-vector predicate is exactly the printed equality condition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For arbitrary n×n complex Hermitian matrices A and B with any choices of their descending complete real spectra a, b, c for A, B and A+B, whenever 1≤j≤i≤n one has c_i ≤ a_j+b_{i−j+1}, and whenever 1≤i≤j≤n one has c_i ≥ a_j+b_{i+n−j}; in each case equality holds exactly when some nonzero complex vector is simultaneously an eigenvector of A, B and A+B for the three involved eigenvalues.",
+     "note": "Section 2, Theorem 2.1 gives the Weyl–So inequalities λ_i(C)≤λ_j(A)+λ_{i−j+1}(B) for n≥i≥j≥1 and λ_i(C)≥λ_j(A)+λ_{i−j+n}(B) for 1≤i≤j≤n, with the stated common-eigenvector equality condition. The Lean spectrum predicate supplies a full descending orthonormal eigenbasis, and both index ranges and both equality characterizations match the printed theorem.",
+     "pair_key": "49e1a3415e20a6c02a1bf76f879b7a5dfc67281702db5db29e9a93e08c1415e8"
+    }
    }
   }
  }

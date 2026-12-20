@@ -47455,6 +47455,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "aac6ca2b80084f48f11238552e1d76a17c5148ed0384a2240c100dc45fa8cb64",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8905,
+      "at": "2026-12-20T17:37:26Z",
+      "verdict": "problem",
+      "readback": "For every finite simple graph, 0 ≤ α ≤ 1, finite set S of size k and natural d, if vertices of S have common degree d and identical neighbors outside each pair, then the characteristic polynomial of A_α has root multiplicity at least k−1 at ((d+1)α−1) when S is a clique and at dα when S is independent.",
+      "note": "The paper’s Section 2, Proposition 2.4 asserts that the number “is an eigenvalue ... with multiplicity at least k−1,” not merely that rootMultiplicity is at least a nonnegative bound. In Mathlib, rootMultiplicity is 0 for a non-root, so the Lean condition rootMultiplicity t charpoly ≥ k−1 is automatically true when k=0 or k=1 and fails to assert that t is an eigenvalue at all. This loses the printed assertion in those degenerate cases.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every simple graph on Fin n, every 0 ≤ a ≤ 1, every finite vertex set S and natural d, if every vertex of S has degree d and every two vertices of S have identical adjacencies to vertices outside that pair, then when S is a clique, ((d+1)a−1) is an eigenvalue with an eigenspace of dimension at least |S|−1 (and hence an actual nonzero eigenvector), and when S is independent, da has the same property.",
+     "note": "第二版与原文有出入，需复查两版。The paper’s Section 2, Proposition 2.4 asserts that the number “is an eigenvalue ... with multiplicity at least k−1,” not merely that rootMultiplicity is at least a nonnegative bound. In Mathlib, rootMultiplicity is 0 for a non-root, so the Lean condition rootMultiplicity t charpoly ≥ k−1 is automatically true when k=0 or k=1 and fails to assert that t is an eigenvalue at all. This loses the printed assertion in those degenerate cases.",
+     "pair_key": "aac6ca2b80084f48f11238552e1d76a17c5148ed0384a2240c100dc45fa8cb64"
+    }
    }
   }
  }
