@@ -49843,6 +49843,34 @@
   "A8469.claim_3": {
    "original": "p. 4. For every $m \\in ℕ$ and every finite colouring of $ℕ$ there exist integers $x_1,\\ldots,x_m > 1$, for which \\[ FP(x_1,\\ldots,x_m) \\cup FE(x_1,\\ldots,x_m) \\] is monochromatic.",
    "plain": "所有非空子集乘积与递归指数集的并同色。用后缀中数值的上界控制各项的幂次，允许重复。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8469,
+     "verdict": "ok",
+     "note": "The paper states: \"For every m in N and every finite colouring of N there exist integers x_1,...,x_m > 1, for which FP(x_1,...,x_m) union FE(x_1,...,x_m) is monochromatic.\" The recursive Lean definition reproduces the printed FE definition, including base FE(x_m)={x_m} and the exponent products formed from successive FE sets or 1, and the product set uses exactly the nonempty subsets of indices.",
+     "readback": "For every positive m and k and every colouring f : ℕ → Fin k, there is a tuple x_1,...,x_m of natural numbers all greater than 1 such that f is constant on the union of the finite product set—products over all nonempty subsets of the indices—and the finite exponential set recursively generated in the printed order, including every order-respecting exponential composition.",
+     "at": "2026-12-20T23:26:47Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8469,
+    "at": "2026-12-20T23:26:47Z",
+    "module": "Audit.A8469",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -49865,6 +49893,34 @@
   "A8469.claim_5": {
    "original": "p. 5. Let $m \\in ℕ$ and let $R \\subseteq [m] \\times [m]$ be a binary relation. The exponential pattern with shape $R$ is partition regular if and only if $R$ does not contain a directed cycle.",
    "plain": "有限形状对所有染色可实现，当且仅当没有有向环，含自环。无环时用严格前驱的数量排次序。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8469,
+     "verdict": "ok",
+     "note": "The paper states that the exponential pattern with shape R is partition regular “if and only if R does not contain a directed cycle.” Lean's Relation.TransGen detects a nonempty directed path back to the same index, and its regular predicate requires exactly the bases and all x_i^{x_j} specified by R to be monochromatic.",
+     "readback": "For every positive integer m and every binary relation R on the m indices, the exponential pattern with shape R is partition regular—meaning every finite colouring admits an m-tuple of integers greater than 1 whose base values and all prescribed values x_i^{x_j} for (i,j) in R have one colour—if and only if R has no directed cycle, equivalently no index is connected back to itself by a nonempty R-path.",
+     "at": "2026-12-20T23:26:47Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8469,
+    "at": "2026-12-20T23:26:47Z",
+    "module": "Audit.A8469",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -49887,6 +49943,34 @@
   "A8469.claim_7": {
    "original": "p. 7. Let $r,k \\in ℕ$, $f_1,\\ldots,f_r,f_{r+1} : ℕ \\rightarrow [k]$ be $k$-colourings, and let $c_1,\\ldots,c_r \\in [k]$. If $c_1,\\ldots,c_r$ is large with respect to $f_1,\\ldots,f_r$ then there exists a colour $c_{r+1} \\in [k]$ so that $c_1,\\ldots,c_{r+1}$ is large with respect to $f_1,\\ldots,f_{r+1}$.",
    "plain": "大颜色序列指在任意长的同一等差数列上分别恒取指定颜色。可以加一个新染色和相应颜色。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8469,
+     "verdict": "ok",
+     "note": "The paper's Lemma 8 says that if c1,...,cr is large with respect to f1,...,fr then some c_{r+1} exists making the extended sequence large with respect to f1,...,fr,f_{r+1}. Lean's rich predicate uses progressions indexed by 0 through L rather than 1 through L, which is equivalent because it quantifies over every L; the start and common difference are positive as required.",
+     "readback": "For every positive r and k, given k-colourings F_0,...,F_{r-1} of the natural numbers, prescribed colours c_0,...,c_{r-1}, and one further k-colouring g, if arbitrarily long positive-difference arithmetic progressions can be found on which every F_j is constantly c_j, then some colour u exists such that arbitrarily long progressions can be found on which every F_j is c_j and g is constantly u.",
+     "at": "2026-12-20T23:26:47Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8469,
+    "at": "2026-12-20T23:26:47Z",
+    "module": "Audit.A8469",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

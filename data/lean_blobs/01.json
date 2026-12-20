@@ -48294,6 +48294,34 @@
   "A8469.claim_11": {
    "original": "p. 13. Synchronized arrays. (1) A partitioned k-colouring admits l successive derived colourings in a synchronized array. (2) One can adjoin m new colourings and derivatives to an existing r-row synchronized array. (3) An increasing subsequence of a profile is a profile of the same array.",
    "plain": "同时保留构造、添行和抽子列三条。坐标和额外参数按文中 [0,M] 含零。每级都是前级的导出，公共网格一致性从第 1 级起按印刷范围写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8469,
+     "verdict": "ok",
+     "note": "The paper's Lemma 13 gives these same three properties of synchronized arrays: existence, extension by m new colourings, and preservation under increasing reindexing. The Lean definitions of derivative, alignment, and profile include the required strict common-difference bound d>M, consistency on boxes of thickness M, and agreement between successive derived colourings.",
+     "readback": "For positive n,m,l,r,k: every partitioned colour f can be extended to a synchronized chain of length l with some profile; given an r-row synchronized array and m further partitioned colourings, the new rows can be given derived chains sharing a profile with the original array; and reindexing any profile along a strictly increasing sequence again gives a profile for the same synchronized array.",
+     "at": "2026-12-20T23:26:47Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8469,
+    "at": "2026-12-20T23:26:47Z",
+    "module": "Audit.A8469",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -48315,11 +48343,49 @@
   },
   "A8469.claim_13": {
    "original": "p. 17–18. Lemma 16. For every l ≥ r ≥ 0 there are partitioned colourings f_S and derivatives up to l, sequences d_0=1,...,d_{r+1} and s_1,...,s_{r+1}, and infinite sets C_0,...,C_r. The arrays indexed by nonempty S ⊆ [i] are synchronized with profile (d_{i+1},s_{i+1}). For S ⊆ [0,i], the successive limits in M_0,...,M_t along C_0,...,C_t exist for 0 ≤ t ≤ i. The last one is ∂^{i−max S} f_S. Printed formula: \\[ f_{S,i,M_0,\\ldots,M_i}(x_0,\\ldots,x_r ; y) = f\\left( 2 \\star \\left( \\sum_{a \\in S}d_a(M_a)2^{s_{a+1,a}(M_{a+1}) + s_{a+2,a}(M_{a+2}) + \\cdots + s_{i,a}(M_r) + x_a } + y \\right) \\right);\\]",
-   "plain": "原式末项印作 s_{i,a}(M_r)，i<r 时多出一个自由参数，按任意固定的 M_r 理解，未改成 M_i。同步条件按原文 [i] 不含零，极限条件用 [0,i] 的非空子集。每层极限都要求存在。"
+   "plain": "原式末项印作 s_{i,a}(M_r)，i<r 时多出一个自由参数，按任意固定的 M_r 理解，未改成 M_i。同步条件按原文 [i] 不含零，极限条件用 [0,i] 的非空子集。每层极限都要求存在。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8469,
+     "verdict": "ok",
+     "note": "The Lean statement tracks the paper's distinction between S⊆[i]={1,...,i} in the synchronized-array clause and S⊆[0,i] in the sampled-colouring clause. It also deliberately uses M_r for the last exponent when i=r in the inner sum, preserving the printed `s_{i,a}(M_r)` rather than silently changing it to M_i. Natural-number subtraction in `i - max S` is safe because the limit clause restricts S to indices at most i.",
+     "readback": "For every positive k, colouring f of ℕ, and l≥r≥0, one can construct partitioned colourings indexed by nonempty subsets of {0,...,r}, their derived chains of length l, common-difference and corner data, and infinite positive sets C_0,...,C_r, so that d_0=1, the arrays indexed by nonempty subsets of {1,...,i} are synchronized with the (i+1)-st profile, and all nested limits of the displayed sampled colourings exist and the full nested limit equals the derivative indexed by i−max S.",
+     "at": "2026-12-20T23:26:47Z"
+    }
+   ]
   },
   "A8469.claim_15": {
    "original": "p. 30. There are no integer solutions to \\[ X^4 + Y^4 = Z^4 \\] with $X,Y,Z \\not= 0$.",
    "plain": "四次方费马方程没有三个非零整数解。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8469,
+     "verdict": "ok",
+     "note": "The paper states: \"There are no integer solutions to X^4 + Y^4 = Z^4 with X,Y,Z not equal to 0.\" The Lean proposition quantifies over all integers and imposes exactly the three nonzero hypotheses, so it matches the printed statement.",
+     "readback": "For every triple of nonzero integers x, y, and z, x^4 + y^4 is not equal to z^4.",
+     "at": "2026-12-20T23:26:47Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8469,
+    "at": "2026-12-20T23:26:47Z",
+    "module": "Audit.A8469",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
