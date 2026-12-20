@@ -56,13 +56,13 @@ jobs:
         with: { ref: main, persist-credentials: false }
       - uses: ./.github/actions/lean-sandbox
         with:
-          lean: ${{ vars.LEAN_BACKEND == 'maxlean' && 'false' || 'true' }}
+          lean: 'true'  # 等价证明的非空洞检查和历史补查都需要本地 Lean
           build_audit: 'false'
           # 注意：GHA 里空字符串 "" == '0' 会被强转为 0 == 0 判 true！用 format('x{0}', ...) 避免隐式类型转换
           restore_audit: ${{ format('x{0}', vars.LEAN_LSP) == 'x0' && 'true' || 'false' }}
       - name: build needed Audit modules
-        # 常驻 Lean LSP 模式（默认开启）或 LEAN_BACKEND=maxlean 时直接内存内联 Audit.* 源码核对，无需开工前 lake build（启动 0 秒）
-        if: ${{ vars.LEAN_BACKEND != 'maxlean' && format('x{0}', vars.LEAN_LSP) == 'x0' }}
+        # 常驻 Lean LSP 模式默认内联 Audit.*，补查按需单独编译。
+        if: ${{ format('x{0}', vars.LEAN_LSP) == 'x0' }}
         env:
           DESK_AI_LIMITS: ${{ vars.DESK_AI_LIMITS }}
           DESK_AI_SECOND_BATCH: ${{ vars.DESK_AI_SECOND_BATCH }}
@@ -107,7 +107,7 @@ jobs:
           MAXLEAN_ENABLED: ${{ vars.MAXLEAN_ENABLED }}
           MAXLEAN_CONCURRENCY: ${{ vars.MAXLEAN_CONCURRENCY }}
           MAXLEAN_RPM: ${{ vars.MAXLEAN_RPM }}
-          LEAN_BACKEND: ${{ vars.LEAN_BACKEND }}                  # 默认 local（本机 outsider 沙箱最终把关）；设为 maxlean 时改用云端 lean_verify 认证且免装本地 Lean
+          LEAN_BACKEND: local  # MaxLean 辅助求解，最终由断网沙箱里的 Lean 验收
           LEAN_SANDBOX: sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider
         run: python3 tools/ai_desk.py sweep out slow "${{ matrix.shard }}/${{ needs.plan.outputs.shards }}"
         # sweep 内置 20 分钟总时长上限 + 异步预热 LSP + 增量落盘，到点不再开新活（在跑的模型调用最长还要几分钟收尾）；28 分钟硬超时兜底

@@ -9,12 +9,21 @@ export interface BacklogBin extends BacklogPoint { total: number; /** 这一小�
 
 const HOUR = 3600e3
 
-/** 每轮结束时的积压快照，按时间排好；没记 backlog 的旧记录跳过。 */
-export function backlogPoints(usage?: AiUsageRow[] | null): BacklogPoint[] {
-  return (usage || [])
+/** 分出去的历史任务不算完成。只用相同排程范围内的连续快照算速度。 */
+function comparableRows(usage?: AiUsageRow[] | null) {
+  const rows = (usage || [])
     .filter((r) => typeof r.backlog?.second === 'number' && typeof r.backlog?.equiv === 'number' && Number.isFinite(Date.parse(r.at)))
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  const scheduled = rows.filter((r) => r.limits?.legacy != null)
+  if (!scheduled.length) return rows
+  let start = scheduled.length - 1
+  while (start && scheduled[start - 1].limits?.legacy === scheduled[start].limits?.legacy) start--
+  return scheduled.slice(start)
+}
+
+export function backlogPoints(usage?: AiUsageRow[] | null): BacklogPoint[] {
+  return comparableRows(usage)
     .map((r) => ({ at: Date.parse(r.at), write: r.backlog!.second as number, equiv: r.backlog!.equiv as number }))
-    .sort((a, b) => a.at - b.at)
 }
 
 /** 最近 hours 小时，每小时一格，取那一小时最后一次快照；没有快照的沿用前一格。第一次快照之前的格子不给。 */
@@ -63,8 +72,7 @@ export function drainRate(points: BacklogPoint[], now: number, window = 6): Drai
 
 /** 最近一轮慢车道做了几件、积压净变化多少（和上一轮慢车道比）。 */
 export function lastRound(usage?: AiUsageRow[] | null): { at: string; done: number; net: number } | null {
-  const rows = (usage || []).filter((r) => r.lane === 'slow' && typeof r.backlog?.second === 'number' && typeof r.backlog?.equiv === 'number')
-    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  const rows = comparableRows(usage).filter((r) => r.lane === 'slow')
   const [a, b] = rows.slice(-2)
   if (!a || !b) return null
   const sum = (r: AiUsageRow) => (r.backlog!.second as number) + (r.backlog!.equiv as number)

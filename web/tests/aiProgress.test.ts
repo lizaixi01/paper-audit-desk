@@ -23,6 +23,13 @@ describe('backlog trend', () => {
 })
 
 describe('drain rate', () => {
+  it('does not count a handoff to separate workers as progress', () => {
+    const usage = [row('00:00', 1600, 100), row('02:00', 0, 85, { limits: { legacy: 0 } })]
+    expect(lastRound(usage)).toBeNull()
+    expect(drainRate(backlogPoints(usage), at('02:00'))).toBeNull()
+    usage.push(row('03:00', 0, 82, { limits: { legacy: 0 } }))
+    expect(lastRound(usage)?.net).toBe(-3)
+  })
   it('uses the net change over the window, not the work done', () => {
     const d = drainRate(backlogPoints([row('00:00', 999, 999), row('02:00', 100, 200), row('08:00', 60, 120)]), at('08:30'))
     expect(d).toEqual({ perHour: 20, span: 6, hoursLeft: 9 })

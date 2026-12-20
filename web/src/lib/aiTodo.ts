@@ -14,6 +14,7 @@ export const PEER_FREEZE = true
 /** 一次性清仓（lean_desk.PEER_CUTOFF）：交一份审一份上线前交的形式化照老办法全由审计台 AI 做——待审的立刻审核，
  * 证伪和审计包证明缺第二版的由 AI 盲写、证等价；不派人。已经派出去的复核照旧、AI 不抢。 */
 export const PEER_CUTOFF = '2026-12-15T06:49:57Z'
+const LEGACY_HANDOFF = '2026-12-20T14:22:00Z'
 const REVIEW_FALLBACK_HOURS = 24 // lean_desk.REVIEW_FALLBACK_HOURS
 const DUTY_HOURS = 24 // lean_desk.DUTY_HOURS：复核租期
 const PEER_GRACE_HOURS = 48 // 参与者的第二版交上来后，留给大家证等价的时间；过了才裁判（lean_desk.PEER_GRACE_HOURS）
@@ -290,7 +291,16 @@ export function buildAiTodo(
   }
   const canWriteSecond = (c: Rec) => !leased(c.id) && (legacy(c) ||
     (c.status === 'pending' && forms[c.form]?.review_first && hoursSince(c.second_redone || forms[c.form].at) >= REVIEW_FALLBACK_HOURS))
-  const secondAll = cs.filter(activeSecond).filter((c) => !peerSecond || !!forms[secondId(c.id)] || canWriteSecond(c))
+  const rows = (usage || []).filter((r) => r && r.at).slice().sort((a, b) => a.at.localeCompare(b.at))
+  const external = rows.slice().reverse().find((r) => r.limits?.legacy != null)?.limits?.legacy === 0
+  const secondAll = cs.filter(activeSecond).filter((c) => {
+    const partner = forms[secondId(c.id)]
+    if (leased(c.id)) return false
+    if (external && legacy(c) && !forms[c.form]?.review_first && c.status !== 'pending'
+      && String(c.result?.at || '') < LEGACY_HANDOFF
+      && (!partner || lower(partner.user) === AI_USER)) return false
+    return !peerSecond || !!partner || canWriteSecond(c)
+  })
   const second = secondAll.filter((c) => (forms[secondId(c.id)] ? tries(c.ai_equiv) : tries(c.ai_second)) < TRIES)
   const graceOver = (c: Rec) => {
     const f = forms[secondId(c.id)] || {}
@@ -337,7 +347,6 @@ export function buildAiTodo(
     ...newest(xs.filter((c) => c.status !== 'refuted').map((c) => fromClaim(c, tag))),
   ]
 
-  const rows = (usage || []).filter((r) => r && r.at).slice().sort((a, b) => a.at.localeCompare(b.at))
   const last = rows[rows.length - 1]
   const limits = { ...LIMITS, ...(last?.limits || {}) }
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null)

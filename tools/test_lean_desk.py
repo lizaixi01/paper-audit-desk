@@ -1259,6 +1259,38 @@ class VacuousEquiv(unittest.TestCase):
         self.assertNotIn('ai_equiv', c)                                                     # 回到等价队列重新证
         self.assertIn('没能按现在的规则查完', notes[0][1])
 
+    def test_infrastructure_failures_cannot_revoke_a_public_proof(self):
+        import ai_desk
+        mod = 'Sub.S10s1'
+        (self.root / 'Sub/S10s1.lean').write_text('theorem solution : A ↔ B := Iff.rfl\n')
+        c = self.s['claims']['A10.claim_1']
+        edge = c['equiv'][0]
+        edge['nv_tries'] = lean_desk.EQUIV_AUDIT_TRIES - 1
+        for result in [(127, 'env: lake: No such file or directory', False),
+                       (1, 'no default toolchain', False), (-1, '', True), (1, 'cache download failed', False),
+                       FileNotFoundError('lake')]:
+            with self.subTest(result=result), mock.patch.object(lean_check, '_run', side_effect=[result]):
+                receipt = ai_desk.equiv_audit([mod])
+                self.assertEqual((receipt['results'], receipt['unsure'], receipt['deferred']), ({}, [], [mod]))
+                self.assertFalse(lean_desk.apply_ai(self.s, receipt))
+                self.assertEqual(edge['nv_tries'], lean_desk.EQUIV_AUDIT_TRIES - 1)
+                self.assertTrue(ci.equivalent(c, self.s['claims']))
+                self.assertNotIn('nv', edge)
+        obj = self.root / '.lake/build/lib/lean/Sub/S10s1.olean'
+        obj.parent.mkdir(parents=True)
+        obj.touch()
+        # 编译失败时不能拿旧缓存冒充通过，也不能把依赖出错记到这份证明上。
+        with mock.patch.object(lean_check, '_run', side_effect=[(1, 'cache download failed', False)]):
+            self.assertEqual(ai_desk.equiv_audit([mod])['deferred'], [mod])
+        with mock.patch.object(lean_check, '_run', side_effect=[(1, 'Sub/S10s1.lean:3:0: error: type mismatch', False)]):
+            self.assertEqual(ai_desk.equiv_audit([mod])['unsure'], [mod])
+        with mock.patch.object(lean_check, '_run', return_value=(0, '', False)):
+            self.assertEqual(ai_desk.equiv_audit([mod])['deferred'], [mod])  # 检查器没跑完
+        lean_desk.apply_equiv_audit(self.s, dict(results={mod: None}))
+        lean_desk.apply_equiv_audit(self.s, dict(unsure=[mod]))
+        self.assertTrue(edge['nv'])
+        self.assertNotIn('nv_tries', edge)
+
     def test_old_equivalences_are_audited_before_new_ones(self):
         self.s['claims']['A10.claim_1']['equiv'][0]['at'] = '2026-12-15T00:00:00Z'
         self.s['claims']['A10s1.claim_1']['equiv'][0]['at'] = '2026-12-15T00:00:00Z'
@@ -1336,6 +1368,39 @@ class PeerSecond(FlowBase):
         self.act('review A10', review_body(claim_1=dict(OK_REVIEW), claim_2=dict(OK_REVIEW)), 'x', 11)
         self.act('refute A10.claim_2', PROOF, 'alice', 12)
         self.assertEqual(self.claim('A10.claim_2')['status'], 'refuted')
+
+    def test_external_cleanup_only_removes_old_ai_work_from_background_jobs(self):
+        import ai_desk
+        self.refuted()
+        s = lean_desk.state()
+        cid = 'A10.claim_2'
+        c = s['claims'][cid]
+        s['forms']['A10']['at'] = '2026-01-01T00:00:00Z'
+        c['result']['at'] = '2026-01-01T01:00:00Z'
+        with mock.patch.object(lean_desk, 'PEER_CUTOFF', '2026-12-15T00:00:00Z'), \
+                mock.patch.dict(os.environ, DESK_AI_LIMITS='legacy=0,second=20'):
+            self.assertIn(c, lean_desk.active_second_claims(s))
+            self.assertIn(c, ai_desk.todo(s, dict(legacy=1))[1])
+            self.assertNotIn(c, ai_desk.todo(s)[1])
+            c['result']['at'] = lean_desk.LEGACY_HANDOFF
+            self.assertIn(c, ai_desk.todo(s)[1])  # 旧论文今天才交的新证明、反例也保留兜底
+            c['result']['at'] = '2026-01-01T01:00:00Z'
+            self.assertEqual(ai_desk.plan(s=s)['counts']['second'], 0)
+            self.assertEqual(lean_desk._ai_backlog(s)['second'], 0)
+            c['ai_second'] = dict(tries=3)
+            lean_desk.revive_stale(s, mcp_enabled=True)
+            self.assertEqual(c['ai_second'], dict(tries=3))
+            s['forms']['A10s2'] = dict(id='A10s2', user=lean_desk.AI_USER, issue=21, second_of=cid)
+            self.assertNotIn(c, ai_desk.todo(s)[1])
+            self.assertEqual(lean_desk._ai_backlog(s)['equiv'], 0)
+            c['ai_equiv'] = dict(tries=3)
+            self.assertNotIn(c, ai_desk.todo(s)[5])
+            self.assertIn(c, ai_desk.todo(s, dict(legacy=1))[5])
+            s['forms']['A10s2'].update(user='bob', at='2026-01-01T00:00:00Z')
+            self.assertIn(c, ai_desk.todo(s)[5])  # 参与者交的第二版仍判分歧
+            c.pop('ai_equiv')
+            self.assertIn(c, ai_desk.todo(s)[1])
+            self.assertEqual(ai_desk.plan(s=s)['counts']['second'], 1)
 
     def test_duty_second_equiv_and_peer_credit(self):
         self.refuted()
@@ -1658,6 +1723,7 @@ class PeerFreeze(FlowBase):
         here = Path(__file__).resolve().parent   # FlowBase 把 lean_desk.PEER_CUTOFF 挪走了：对源文件里写的值
         self.assertIn(f"PEER_CUTOFF = '{desk.PEER_CUTOFF}'", (here / 'lean_desk.py').read_text(encoding='utf-8'))
         self.assertIn(f"export const PEER_CUTOFF = '{desk.PEER_CUTOFF}'", (here.parent / 'web/src/lib/aiTodo.ts').read_text(encoding='utf-8'))
+        self.assertIn(f"const LEGACY_HANDOFF = '{lean_desk.LEGACY_HANDOFF}'", (here.parent / 'web/src/lib/aiTodo.ts').read_text(encoding='utf-8'))
 
     def test_fallback_boundary_is_24_hours(self):
         import datetime as dt

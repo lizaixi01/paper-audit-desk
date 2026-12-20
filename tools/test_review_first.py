@@ -129,6 +129,7 @@ class ReviewFirst(old.FlowBase):
         ci.save(ld.DUTIES, {})
         reviews, seconds, *_ = ai_desk.todo(s)
         self.assertEqual((len(reviews), len(seconds)), (0, 2))
+        self.assertEqual(ai_desk.todo(s, dict(legacy=0))[1], seconds)  # 清仓分流不影响新投稿超时兜底
         self.assertFalse(ld.duty_pool(s, {}))
         ld.apply_ai(s, dict(kind='review', form='A10', reviews={'claim_1': old.OK_REVIEW}))
         c = s['claims']['A10.claim_1']

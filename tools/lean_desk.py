@@ -51,6 +51,7 @@ PEER_FREEZE = True
 # 这批照老办法全由审计台 AI 做：待审的立刻 AI 审核（不等兜底），证伪和审计包证明缺第二版的由 AI 盲写第二版、
 # 调模型证等价；不再派人。已经派出去的复核照旧有效、AI 不抢。合并后交的照旧交一份审一份。
 PEER_CUTOFF = '2026-12-15T06:49:57Z'
+LEGACY_HANDOFF = '2026-12-20T14:22:00Z'  # 只分出这次清仓时已有的证明和反例，旧论文的新解答照常处理
 DUTY_PAPER_MAX = 12      # 手动领取历史复核时的单篇上限
 REVIEW_FALLBACK_HOURS = 24
 PEER_REVIEWER = 'peer:equiv'   # 复核冻结记进 reviews 的标记（带冒号，不会和 GitHub 用户名撞）
@@ -1137,7 +1138,8 @@ def add_ai_equiv(s, c, sid, e, write, last):
     """审计台 AI 证出了原形式化和第二版等价：写进 Sub、记 equiv；试满了还没证出写进进度。last：这是最后一次重试。
     中间某一轮没证出不报：之后几轮还会再试，报了只会多一条马上过时的消息。"""
     notes, f, b = [], s['forms'][c['form']], f'{sid}.claim_1'
-    if e.get('ok') and not lean_check.guard(e['source'], allowed_audit={f'Audit.{c["form"]}', f'Audit.{sid}'}):
+    if (e.get('ok') and not lean_check.guard(e['source'], allowed_audit={f'Audit.{c["form"]}', f'Audit.{sid}'})
+            and not lean_check.equiv_guard_problems(e['source'])):
         if write:
             imports, body = lean_check.split_imports(e['source'])
             mods = [f'Audit.{c["form"]}', f'Audit.{sid}']
@@ -1250,11 +1252,13 @@ def vet_equivs_static(s):
 def apply_equiv_audit(s, v):
     """慢车道用 Lean 检查器重查旧等价证明的结果：空洞的作废，查过没问题的记 nv，不再重查；没查成的记一次尝试，往后排。"""
     notes = []
-    for m in v.get('unsure') or []:
+    for m in dict.fromkeys(v.get('unsure') or []):
+        if m in (v.get('deferred') or []) or m in (v.get('results') or {}):
+            continue
         tries = 0
         for c in s['claims'].values():
             for e in c.get('equiv', []):
-                if equiv_module(e) == m:
+                if equiv_module(e) == m and not e.get('nv'):
                     e['nv_tries'] = tries = e.get('nv_tries', 0) + 1
         if tries >= EQUIV_AUDIT_TRIES:   # 一直查不成：没过检查器就不算 Lean 确认，作废后用新检查器重新证
             notes += revoke_equiv(s, m, f'补查 {tries} 轮都没查成（编译或检查失败），按现在的规则重新证明')
@@ -1266,6 +1270,7 @@ def apply_equiv_audit(s, v):
             for e in c.get('equiv', []):
                 if equiv_module(e) == m:
                     e['nv'] = True
+                    e.pop('nv_tries', None)
     return notes
 
 
@@ -1343,11 +1348,11 @@ DIFFER_WHY = {'equivalent': '都认为两版其实说的是同一件事，但 Le
               'original': '都认为是原来的形式化读错了原文', 'split': '没有一致地指出是哪一版读错了'}
 
 
-def redo_unclear(s, write=False, limit=REDO_PER_RUN):
+def redo_unclear(s, write=False, limit=REDO_PER_RUN, limits=None):
     """以前判成「说不清」停住的（包括重写过一次就停的旧规则）：按现在的规则接着补证或重写（不用再问模型）。
     每次最多 limit 条，证伪的先做。"""
     notes = []
-    xs = [c for c in active_second_claims(s)   # 被新版覆盖的旧提交不会再写第二版：不动，免得删了却不重写
+    xs = [c for c in desk_second_claims(s, limits)   # 后台不会再写第二版的，不删旧版
           if (c.get('differ') or {}).get('outcome') == 'unclear' and not second_done(s, c) and second_id(c['id']) in s['forms']]
     xs.sort(key=lambda c: (c['status'] != 'refuted', c['id']))
     for c in xs:
@@ -1362,10 +1367,10 @@ def redo_unclear(s, write=False, limit=REDO_PER_RUN):
     return notes
 
 
-def rejudge_differ(s, limit=REJUDGE_PER_RUN):
+def rejudge_differ(s, limit=REJUDGE_PER_RUN, limits=None):
     """旧规则（没写「照印刷版、笔误也保留」）判成「原版读错」的证明、证伪：清掉旧判断，之后的巡检按新规则重判。
     已经在排队重判的也算在 limit 里，免得越积越多；证伪的先做。"""
-    active = active_second_claims(s)   # 被新版覆盖的旧提交裁判不会再看：不动，免得清了却没人判
+    active = desk_second_claims(s, limits)   # 后台不会重判的，不清旧结论
     limit -= sum(1 for c in active if (c.get('ai_differ') or {}).get('again') and not c.get('differ'))
     xs = [c for c in active if (c.get('differ') or {}).get('outcome') == 'original' and c['differ'].get('rule') != DIFFER_RULE
           and c['status'] in ('refuted', 'proved') and not second_done(s, c) and second_id(c['id']) in s['forms']]
@@ -1418,17 +1423,37 @@ def drop_reused_seconds(s, write=False):
     return notes
 
 
+def review_key(s, c, kind):
+    """绑定本轮审核的版本和源码。后台写回最新 main 时，换过稿或重开的报告不能沿用旧票。"""
+    sid = second_id(c['id'])
+    parts = [kind, c['id'], c.get('paper'), c.get('label'), c['status'], DIFFER_RULE]
+    paired = kind == 'differ' or (review_first(s, c) and blind_equivalent(s, c))
+    for fid in ([c['form'], sid] if paired else [c['form']]):
+        form = s['forms'].get(fid) or {}
+        path = lean_check.module_path(f'Audit.{fid}')
+        parts.append([form.get(k) for k in ('version', 'issue', 'at', 'user')])
+        parts.append(hashlib.sha256(path.read_bytes()).hexdigest() if form and path.is_file() else None)
+    if kind == 'misformal':
+        parts.append([(r.get('issue'), r.get('at'), r.get('auto')) for r in c.get('reports', []) if r.get('status') == 'open'])
+        parts.append(confirmed(c, s))
+    return meta_digest(json.dumps(parts, ensure_ascii=False))
+
+
 def apply_differ(s, c, v, n, write):
     """等价试满后两家模型对照原文的判断（ai_desk.differ）。两次都说原来的形式化读错了：记下来、通知提交者，这条不会被确认；
     其他（第二版读错了、意见不一、说其实等价）交给 unclear_next：补证等价或重写第二版，用完次数还是说不清，才留给人看。"""
     notes, sid = [], second_id(c['id'])
+    if second_done(s, c) or c.get('differ') or sid not in s['forms']:
+        return notes
     info = c.setdefault('ai_differ', dict(tries=0))
     info['tries'] += n
     if v.get('error'):
         info['error'] = str(v['error'])[:300]
+        if v.get('held'):
+            info['held'] = v['held']
         return notes
-    if second_done(s, c) or c.get('differ') or sid not in s['forms']:
-        return notes
+    info.pop('held', None)
+    info.pop('error', None)
     vs = v.get('verdicts') or []
     gist = '；'.join(dict.fromkeys(str(x.get('difference') or x.get('why') or '')[:300] for x in vs if x.get('difference') or x.get('why')))
     kind = differ_kind(vs)
@@ -1626,6 +1651,8 @@ def apply_ai(s, v, write=False):
         return notes
     c = s['claims'].get(v.get('claim') or '')
     if not c:
+        return notes
+    if kind in ('differ', 'misformal') and 'review_key' in v and v['review_key'] != review_key(s, c, kind):
         return notes
     if kind == 'second':
         sid = second_id(c['id'])
@@ -1901,10 +1928,13 @@ def apply_rejudge(s, c, v, n):
     j = c['judge']
     if v.get('error'):
         c['rejudge_error'] = str(v['error'])[:300]
+        if v.get('held') and needs_rejudge(c):
+            c['judge_held'] = v['held']
         return []
     if not v.get('rejudge') or not needs_rejudge(c) or v.get('severity') not in SEVERITIES:
         return []
     c.pop('rejudge_error', None)
+    c.pop('judge_held', None)
     two_level = (j.get('scale') or 2) < 3
     key = 'two_level' if two_level else 'milder_split'
     j[key] = {k: j.get(k) for k in ('severity', 'agree', 'reasons')}
@@ -2065,11 +2095,14 @@ def apply_misformal(s, c, v, write=False):
     m['tries'] += 0 if transient(v.get('error')) else 1
     if not v.get('error'):   # 这轮有结果：清掉上一轮的临时故障，免得重试和请维护者的判断一直以为还在故障
         m.pop('error', None)
+        m.pop('held', None)
     # 公示前的自动报告排最后：同时有人报告时，采纳的是真人的报告
     opened = sorted((r for r in c['reports'] if r.get('status') == 'open'), key=lambda r: (bool(r.get('auto')), r['issue']))
     if v.get('error') or not opened or c['status'] == 'retired' or not reviews:
         if v.get('error'):
             m['error'] = str(v['error'])[:300]
+            if v.get('held') and opened and c['status'] != 'retired':
+                m['held'] = v['held']
         return notes
     why = '；'.join(str(r.get('note') or '')[:300] for r in reviews if r.get('note'))
     if all(r.get('verdict') == 'problem' for r in reviews):
@@ -2170,6 +2203,27 @@ def active_second_claims(s):
             if needs_second(c, s) and not second_done(s, c) and c['id'] not in sup]
 
 
+def desk_ai_limits():
+    return dict(x.split('=', 1) for x in os.environ.get('DESK_AI_LIMITS', '').replace(' ', '').split(',') if '=' in x)
+
+
+def desk_second_claims(s, limits=None):
+    """只筛后台排程。独立清仓脚本仍可用 active_second_claims 查看全量，参与者交的第二版照常核对。"""
+    active = active_second_claims(s)
+    if int((limits if limits is not None else desk_ai_limits()).get('legacy', 1)):
+        return active
+
+    def assigned_elsewhere(c):
+        if review_first(s, c) or not legacy(s, c) or c['status'] not in ('proved', 'refuted'):
+            return False
+        if ((c.get('result') or {}).get('at') or '') >= LEGACY_HANDOFF:
+            return False
+        partner = s['forms'].get(second_id(c['id']))
+        return not partner or (partner.get('user') or '').lower() == AI_USER
+
+    return [c for c in active if not assigned_elsewhere(c)]
+
+
 def _ai_retryable(rec, limit=3):
     r = rec or {}
     if r.get('tries', 0) < limit:
@@ -2204,7 +2258,7 @@ def revive_stale(s, limit=3, mcp_enabled=None):
     claims = list((s.get('claims') or {}).values())
     pending = review_due_forms(s)
     sup = superseded_claims(s)
-    active_sec = active_second_claims(s)
+    active_sec = desk_second_claims(s)
     if mcp_enabled is None:
         mcp_enabled = os.environ.get('MAXLEAN_ENABLED', '').strip().lower() in ('1', 'true', 'yes') or bool(os.environ.get('MAXLEAN_API_KEY', '').strip())
 
@@ -2277,7 +2331,7 @@ def revive_stale(s, limit=3, mcp_enabled=None):
     return counts
 
 
-def _ai_backlog(s):
+def _ai_backlog(s, limits=None):
     """本轮记录后四类核心待办还剩多少（review、judge、second、equiv），记进 ai_usage.json 便于算清空速度。"""
     claims = list(s['claims'].values())
     forms = s['forms']
@@ -2296,7 +2350,7 @@ def _ai_backlog(s):
         if confirmed(c, s) and not c.get('judge')
         and (c.get('judge_tries', 0) < 3 or transient(c.get('judge_error')))
     ) + len(rejudge_todo(s)) + len(recompute_todo(s))
-    active_sec = active_second_claims(s)
+    active_sec = desk_second_claims(s, limits)
     second = sum(
         1 for c in active_sec
         if second_id(c['id']) not in forms and c['id'] not in duties and _ai_retryable(c.get('ai_second'))
@@ -2304,7 +2358,7 @@ def _ai_backlog(s):
     )
     equiv = sum(
         1 for c in active_sec
-        if second_id(c['id']) in forms and _ai_retryable(c.get('ai_equiv'))
+        if second_id(c['id']) in forms and c['id'] not in duties and _ai_retryable(c.get('ai_equiv'))
     )
     return dict(review=review, judge=judge, second=second, equiv=equiv)
 
@@ -2313,13 +2367,14 @@ def ai_record(out):
     """记录审计台 AI 一轮巡检的结果（<out>/ai.json 或多片 <out>/*/ai.json），回复写进 notes.json，
     由 tools/issue_notes.py 发出：要提交者处理的发评论，进度（带 key）写进 issue 正文。"""
     batches = _load_ai_batches(out)
+    limits = batches[0].get('limits') if batches else None
     all_results = [r for v in batches for r in v.get('results', [v])]
     s, notes = state(), []
     for r in all_results:
         notes += apply_ai(s, r, write=True)
     notes += vet_equivs_static(s)
-    notes += rejudge_differ(s)
-    notes += redo_unclear(s, write=True)
+    notes += rejudge_differ(s, limits=limits)
+    notes += redo_unclear(s, write=True, limits=limits)
     notes += drop_reused_seconds(s, write=True)
     notes += notify(s)
     notes += open_gate_reviews(s)
@@ -2357,13 +2412,13 @@ def ai_record(out):
                 deferred[k] = deferred.get(k, 0) + 1
         secs = [v['seconds'] for v in batches if isinstance(v.get('seconds'), (int, float))]
         row = dict(at=ci.now(), lane=batches[0].get('lane', 'all'), seconds=max(secs) if secs else None,
-                   limits=batches[0].get('limits'), timings=_merge_timings(batches),
+                   limits=limits, timings=_merge_timings(batches),
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in all_results)
                          for k in ('review', 'appeal', 'misformal', 'main', 'cover', 'hunt', 'second', 'differ', 'judge', 'screen')},
                    errors=sum(bool(r.get('error')) for r in all_results),
                    calls=calls,
                    tokens=tokens,
-                   backlog=_ai_backlog(s),
+                   backlog=_ai_backlog(s, limits),
                    # used / total / cost 只查得到 Step 账户余额；其他渠道看 tokens
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),
                    cost=round(e['used'] - b['used'], 4) if isinstance(e.get('used'), (int, float)) and isinstance(b.get('used'), (int, float)) else None)
