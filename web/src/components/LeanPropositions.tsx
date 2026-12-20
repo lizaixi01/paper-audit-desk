@@ -47,7 +47,8 @@ const OwnerCtx = createContext<OwnersData | null>(null)
 type TextState = { pending: boolean; retry?: () => void }
 const TextCtx = createContext<TextState>({ pending: false })
 
-export default function LeanPropositions({ lean, titles, published, loading = false, emptyPaper, owners, textPending = false, textRetry }: {
+export default function LeanPropositions({ lean, titles, published, loading = false, emptyPaper, owners, textPending = false, textRetry, onExpand }: {
+  onExpand?: () => void
   textPending?: boolean
   /** 文字没取到时给的重试；有它就在展开处显示「没取到 · 重试」。 */
   textRetry?: () => void
@@ -184,7 +185,7 @@ export default function LeanPropositions({ lean, titles, published, loading = fa
             </div>
           )}
           {pageRows.map(entry => (
-            <LeanFormRow key={entry.id} entry={entry} byClaim={byClaim} filter={filter}
+            <LeanFormRow key={entry.id} entry={entry} byClaim={byClaim} filter={filter} onExpand={onExpand}
               stats={formStats.get(entry.id)}
               hasEvidence={published.has(entry.paper) && entry.claims.some(isLeanDone)} />
           ))}
@@ -239,6 +240,7 @@ export default function LeanPropositions({ lean, titles, published, loading = fa
 type FormStats = { total: number; proved: number; frozen: number }
 
 type LeanFormRowProps = {
+  onExpand?: () => void
   entry: LeanFormEntry
   byClaim: boolean
   filter: LeanFilter
@@ -246,7 +248,7 @@ type LeanFormRowProps = {
   hasEvidence: boolean
 }
 
-function LeanFormRow({ entry, byClaim, filter, stats, hasEvidence }: LeanFormRowProps) {
+function LeanFormRow({ entry, byClaim, filter, stats, hasEvidence, onExpand }: LeanFormRowProps) {
   // null means never opened. Keep the typeset body through the collapse
   // animation, but don't build every formula and action during navigation.
   const [expanded, setExpanded] = useVisitState<boolean | null>('form:' + entry.id, null)
@@ -263,7 +265,10 @@ function LeanFormRow({ entry, byClaim, filter, stats, hasEvidence }: LeanFormRow
         ? <SealBadge variant="open" label="待证明" inline />
         : null
   return (
-    <details className="group border-b border-line" open={expanded ?? false} onToggle={e => setExpanded(e.currentTarget.open)}>
+    <details className="group border-b border-line" open={expanded ?? false} onToggle={e => {
+      setExpanded(e.currentTarget.open)
+      if (e.currentTarget.open) onExpand?.()
+    }}>
       <summary>
         <PaperLink id={entry.paper} title={entry.title} titleAttr={entry.title} />
         <span className="lean-meta">

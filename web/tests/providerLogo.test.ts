@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { hasProviderLogo, providerSlug } from '../src/components/ProviderLogo'
+import { providerLogo, providerSlug } from '../src/lib/providerLogos'
 
 const ROOT = resolve(import.meta.dirname, '..', '..')
 
@@ -16,7 +16,7 @@ describe('ProviderLogo', () => {
   it('每个开发方都有 Logo', () => {
     const names = providers()
     expect(names.length).toBeGreaterThan(10)
-    expect(names.filter((n) => !hasProviderLogo(n))).toEqual([])
+    expect(names.filter((n) => !providerLogo(n)?.includes('<svg'))).toEqual([])
   })
 
   it('没有多余的 Logo 文件', () => {
@@ -31,6 +31,6 @@ describe('ProviderLogo', () => {
     expect(providerSlug('Moonshot AI')).toBe('moonshot-ai')
     expect(providerSlug('Z.ai')).toBe('z-ai')
     expect(providerSlug(undefined)).toBe('')
-    expect(hasProviderLogo('Nobody')).toBe(false)
+    expect(providerLogo('Nobody')).toBeUndefined()
   })
 })

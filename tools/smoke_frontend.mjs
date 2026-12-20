@@ -20,6 +20,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { leanParts, restoreLean } from '../web/src/lib/leanStorage.ts';
 
 
@@ -1381,7 +1382,7 @@ async function suiteResults() {
   const dataNames = () => Array.from(new Set(networkRequests.filter(u => u.indexOf('/data/') >= 0).map(u => u.split('/data/')[1].replace('.json', ''))));
   const before = await evaluate("(() => { const d = document.querySelector('details#archive'); return { open: d ? d.open : null, rows: document.querySelectorAll('#archive .ledger').length, search: !!document.querySelector('#archive input[type=search]'), summary: (d?.querySelector(':scope > summary')?.textContent || '').replace(/\\s+/g, ' ').trim() }; })()");
   const firstNames = dataNames();
-  // 论文页列表读小索引 lean_index.json + 后台的 lean_detail.json（tools/web_data.py），不下载 lean_list / lean.json。
+  check('只看赏金榜和论文列表不取全站命题文字', !firstNames.some(n => n.startsWith('lean_detail')), firstNames);
   check('论文页「旧流程档案」默认折叠且不挂载列表，请求 lean_index.json（不是 lean_list / lean.json）、不请求 submissions.json',
     before.open === false && before.rows === 0 && before.search === false && before.summary.includes('旧流程档案')
       && firstNames.includes('lean_index') && !firstNames.includes('lean_list') && !firstNames.includes('lean') && !firstNames.includes('submissions'),
@@ -2330,6 +2331,11 @@ async function suiteCommunity() {
       { names: note.names, note: note.note, no_model: agentsData.no_model });
   }
   if (model) {
+    if (agentsData.models.some(row => row.provider)) {
+      const logo = await waitFor('模型开发方图标按需载入', () => evaluate(
+        "document.querySelector('#models .agent-icon [role=img] svg')?.parentElement.getAttribute('aria-label')"), NAV_TIMEOUT);
+      check('模型榜能按需显示开发方图标', agentsData.models.some(row => row.provider === logo), logo);
+    }
     const modelState = `(() => {
       const button = document.querySelector('#models .agent-list .leader-main');
       const panel = document.getElementById(button?.getAttribute('aria-controls'));
@@ -2969,6 +2975,14 @@ async function suiteInline() {
         const head = html.slice(0, html.indexOf('</head>'));
         return html.includes('data-rev="' + views[key].rev + '"') && !/<script[^>]+ src=|rel="stylesheet"/i.test(head);
       }));
+    const prefixes = Object.keys(views).map(key => {
+      const html = readFileSync(join(site, key + '.html'), 'utf8');
+      const head = html.split('<div id="root">')[0];
+      const map = head.match(/<script type="importmap">([^<]*)<\/script>/)?.[1];
+      return { key, bytes: gzipSync(head).length, mapped: map && JSON.parse(map).imports['/assets/'] === BASE + 'assets/' };
+    });
+    check('正文前的压缩内容不超过 16 KiB，镜像预加载与动态模块共用网址',
+      prefixes.every(row => row.bytes <= 16 * 1024 && row.mapped), prefixes);
     await goUrl(appUrl + 'results');
     await evaluate(`(async () => {
       for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();

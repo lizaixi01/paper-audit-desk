@@ -11,7 +11,7 @@ import { live } from '../lib/live'
 import { overviewSets } from '../lib/stats'
 import ErrorBar from '../components/ErrorBar'
 import PaperLink from '../components/PaperLink'
-import { useReturning } from '../lib/useVisit'
+import { useReturning, useVisitState } from '../lib/useVisit'
 import BountyBoard from '../components/BountyBoard'
 import LeanPropositions from '../components/LeanPropositions'
 import ArchiveList from '../components/ArchiveList'
@@ -25,13 +25,15 @@ import '../styles/record-chapters.css'
 export default function Results() {
   // 列表读 lean_index.json（约 45KB，状态由后端算好）：放 late，不等赏金榜的 tasks 等文件，自己到了就显示。
   const { data, loading, error, stale, retry } = useData(['lean_index', 'tasks', 'papers', 'findings', 'overview', 'claims', 'directions', 'owners'], ['lean_index', 'tasks', 'claims', 'overview'], ['lean_index'])
-  // 命题标题、白话说明和跳过的结论在 lean_detail.json（约 2MB）：等列表到了再取，不和它抢带宽；
-  // 到之前列表、筛选、状态标签照常显示，展开时提示文字还在加载，没取到给重试。
+  // 赏金榜和状态筛选只需索引。第一次展开或按文字搜索才取标题、白话和跳过理由。
+  // 随历史记录保留展开意图，后退恢复的行也能拿到文字。
   // 读的是完整 lean.json（离线快照、退回）时文字本来就在，不取。
-  const needDetail = useMemo(() => !!data.lean_index && !Object.values(data.lean_index.claims || {}).some(c => c.plain)
-    && !Object.values(data.lean_index.forms || {}).some(f => f.skipped), [data.lean_index])
-  const detail = useData(needDetail ? ['lean_detail'] : [], ['lean_detail'])
   const [params, setParams] = useSearchParams()
+  const [opened, setOpened] = useVisitState('lean-text', false)
+  const indexed = useMemo(() => !!data.lean_index && !Object.values(data.lean_index.claims || {}).some(c => c.plain)
+    && !Object.values(data.lean_index.forms || {}).some(f => f.skipped), [data.lean_index])
+  const needDetail = indexed && (opened || !!(params.get('paper') ?? params.get('q'))?.trim())
+  const detail = useData(needDetail ? ['lean_detail'] : [], ['lean_detail'])
   const navigate = useNavigate()
   const { state } = useLocation()
   const source = state?.fromList
@@ -111,8 +113,9 @@ export default function Results() {
         <h2 className="display mb-6 text-2xl md:text-3xl" id="lean-title">已提交的 Lean 命题</h2>
         <LeanPropositions
           lean={lean}
-          textPending={needDetail && detail.loading && !detail.data.lean_detail}
-          textRetry={needDetail && !detail.loading && !detail.data.lean_detail ? detail.retry : undefined}
+          onExpand={() => setOpened(true)}
+          textPending={indexed && !detail.error && !detail.data.lean_detail}
+          textRetry={needDetail && detail.error && !detail.data.lean_detail ? detail.retry : undefined}
           owners={data.owners}
           published={published}
           titles={titles}

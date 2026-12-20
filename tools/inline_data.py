@@ -43,12 +43,17 @@ def _dump(value) -> str:
 POOL_FIELDS = {'id', 'topic', 'skip_reports'}
 MATRIX_FIELDS = POOL_FIELDS | {'title', 'year', 'citations', 'spotlight'}
 PAPER_FIELDS = MATRIX_FIELDS | {'preprint', 'venue', 'venue_short', 'venue_year', 'doi', 'field', 'accepted'}
+POOL_CLAIM = {'status', 'user', 'leads'}
+SCORE_FIELDS = {'user', 'kind', 'source', 'points', 'count'}
 # 看板只列问题论文，论文页只标记证据链接。证据全文仍随问题页整批发布。
 VIEW_FIELDS = {
-    'join': {'tasks': POOL_FIELDS},
-    'dashboard': {'tasks': MATRIX_FIELDS, 'findings': {'paper', 'paper_title', 'title', 'model'}},
-    'results': {'tasks': PAPER_FIELDS, 'findings': {'paper', 'source'}},
-    'findings': {'tasks': MATRIX_FIELDS},
+    'join': {'tasks': POOL_FIELDS, 'claims': POOL_CLAIM},
+    'dashboard': {'tasks': MATRIX_FIELDS, 'claims': POOL_CLAIM, 'findings': {'paper', 'paper_title', 'title', 'model'}},
+    'results': {'tasks': PAPER_FIELDS, 'claims': POOL_CLAIM, 'findings': {'paper', 'source'}},
+    'findings': {'tasks': MATRIX_FIELDS, 'claims': POOL_CLAIM},
+    # 榜单只用计分项，个人页还要按论文显示进度和推荐。保留原记录顺序和数值，积分不在此重算。
+    'community': {'lean_credits': SCORE_FIELDS},
+    'user': {'lean_credits': SCORE_FIELDS | {'paper', 'total', 'finished', 'complete'}},
 }
 
 
@@ -79,13 +84,14 @@ def payload(names: list[str], data: Path, cache: dict, route: str = '') -> str:
             continue
         keep = VIEW_FIELDS.get(route, {}).get(name)
         drop = PARTIAL.get(name, ())
-        if (drop or keep) and isinstance(value, list):
+        if (drop or keep) and isinstance(value, (list, dict)):
             def slim(item):
                 if not isinstance(item, dict):
                     return item
                 fields = PAPER_FIELDS if name == 'tasks' and item.get('id') in evidence else keep
                 return {k: v for k, v in item.items() if k not in drop and (fields is None or k in fields)}
-            value = [slim(item) for item in value]
+            value = ({key: slim(item) for key, item in value.items()} if isinstance(value, dict)
+                     else [slim(item) for item in value])
             out.setdefault('$partial', []).append(name)
         out[name] = value
     # 展开时才下载的明细也要符合首页显示的版本。原始开发目录没有派生的 lean_detail。

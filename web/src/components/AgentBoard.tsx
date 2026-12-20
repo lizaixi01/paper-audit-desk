@@ -6,7 +6,7 @@ import Section from './Section'
 import Skeleton from './Skeleton'
 import PreviewList from './PreviewList'
 import RankRow from './RankRow'
-import ProviderLogo, { hasProviderLogo } from './ProviderLogo'
+import ProviderLogo from './ProviderLogo'
 import { fmtInt, num, str } from '../lib/format'
 import { SITE } from '../lib/site'
 import type { AgentRow, AgentsData, Num } from '../lib/types'
@@ -177,7 +177,7 @@ function Ranking({ rows, kind }: { rows: AgentRow[]; kind: View }) {
               identity={
                 <span className="agent-identity">
                   <span className="agent-icon" aria-hidden="true">
-                    {hasProviderLogo(r.provider) ? <ProviderLogo provider={r.provider} size={21} /> : icon}
+                    <ProviderLogo provider={r.provider} size={21} fallback={icon} />
                   </span>
                   <span>{name}{harness && <span className="agent-harness">{harness}</span>}</span>
                 </span>
