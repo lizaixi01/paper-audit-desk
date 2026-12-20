@@ -48180,6 +48180,30 @@
   "A8189.claim_13": {
    "original": "Let $\\kappa_{1}(t)$ and $\\kappa_{2}(t)$ be functions in $L_{1}$, then $(\\mathbf{r}(t+1)-\\mathbf{r}(t))^{\\top}\\mathbf{r}(t)\\leq\\kappa_{1}(t)\\Vert\\mathbf{r}(t)\\Vert+\\kappa_{2}(t)$.",
    "plain": "在 Appendix C 的退化分解记号下（$\\mathbf{r}(t) = \\mathbf{w}(t) - \\mathbf{q}(t)$，其中 $\\bar{\\mathbf{P}}_m$ 采用紧前文字定义的正交投影，见 Theorem 13 说明），存在非负绝对可和序列 $\\kappa_1, \\kappa_2 \\in L_1$，使得对所有 $t \\ge 1$ 有 $(\\mathbf{r}(t+1) - \\mathbf{r}(t))^\\top \\mathbf{r}(t) \\le \\kappa_1(t)\\|\\mathbf{r}(t)\\| + \\kappa_2(t)$（前有限项 $t < t_0$ 可吸收进非负可和函数 $\\kappa_2$ 中）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8189,
+     "verdict": "ok",
+     "note": "The paper’s lemma says that κ1 and κ2 are in L1 and that “(r(t+1)-r(t))^T r(t) ≤ κ1(t)||r(t)||+κ2(t).” The Lean formulation expresses this as existence of nonnegative summable sequences, which is equivalent to the intended L1 statement; any finite early-index anomalies from zero iterated logarithms can be absorbed into the summable sequences.",
+     "readback": "Under the hypotheses and recursive stage construction of Theorem 13, for any sequences wTilde_m and check vectors satisfying the paper’s defining equations, define wTilde as their sum and r(t) as the GD iterate minus the sum of log^{∘m}(t) stageW(m), wTilde_m, and all quotient correction terms checkW_{k,m}/(log^{∘k}(t)···log^{∘(m-1)}(t)). Then there exist two nonnegative summable sequences κ1 and κ2 such that for every t≥1, (r(t+1)-r(t))·r(t) ≤ κ1(t)||r(t)|| + κ2(t).",
+     "at": "2026-12-20T21:29:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-20T21:29:23Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48216,6 +48240,30 @@
   "A8192.claim_8": {
    "original": "If a super-martingale $(Y_t; t\\ge 0)$, corresponding to filtration ${\\cal F}_t$, satisfies $|Y_t-Y_{t-1}| \\le c_t$ for some constant $c_t$, for all $t=1, \\ldots, T$, then for any $a\\ge 0$, $\\Pr(Y_T-Y_0 \\ge a) \\le e^{-\\frac{a^2}{2\\sum_{t=1}^T c_t^2}}$.",
    "plain": "Azuma-Hoeffding 不等式（上鞅版本）：若适应于过滤 $\\mathcal{F}_t$ 的可积上鞅 $(Y_t)_{t=0}^T$ 满足 $|Y_t - Y_{t-1}| \\le c_t$（$1 \\le t \\le T$），则对任意 $a \\ge 0$ 有 $\\Pr(Y_T - Y_0 \\ge a) \\le \\exp\\left(-\\frac{a^2}{2\\sum_{t=1}^T c_t^2}\\right)$（含 $\\sum c_t^2 = 0$ 时按 Lean 除零约定右端为 1 仍成立）。已通过凸性不等式 $e^{\\lambda x} \\le \\cosh(\\lambda c) + (x/c)\\sinh(\\lambda c)$ 与 $\\cosh u \\le e^{u^2/2}$ 完整证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8192,
+     "verdict": "ok",
+     "note": "The paper states: “If a super-martingale $(Y_t; t\\ge 0)$ … satisfies $|Y_t-Y_{t-1}| \\le c_t$ … then for any $a\\ge 0$, $\\Pr(Y_T-Y_0 \\ge a) \\le e^{-a^2/(2\\sum_{t=1}^T c_t^2)}$.” Lean retains the non-strict event ≥, the nonnegative threshold, and the same exponent denominator; degenerate T = 0 remains harmless.",
+     "readback": "For any supermartingale (Y_t) adapted to a filtration, with integrable Y_t and bounded increments |Y_t − Y_{t−1}| ≤ c_t for 1 ≤ t ≤ T, and for any a ≥ 0, the probability that Y_T − Y_0 ≥ a is at most exp(−a²/(2 ∑_{t=1}^T c_t²)).",
+     "at": "2026-12-20T21:29:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8192,
+    "at": "2026-12-20T21:29:23Z",
+    "module": "Audit.A8192",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

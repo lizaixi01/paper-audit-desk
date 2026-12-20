@@ -50620,6 +50620,30 @@
   "A8189.claim_11": {
    "original": "For almost all datasets there is a unique $\\boldsymbol{\\alpha}$ which satisfies the KKT conditions (eq. \\ref{eq:kkt}): $\\hat{\\mathbf{w}}=\\sum_{n=1}^{N}\\alpha_{n}\\mathbf{x}_{n}$, $\\forall n\\;(\\alpha_{n}\\ge 0\\textrm{ and }\\hat{\\mathbf{w}}^{\\top}\\mathbf{x}_{n}=1)\\textrm{ OR }(\\alpha_{n}=0\\textrm{ and }\\hat{\\mathbf{w}}^{\\top}\\mathbf{x}_{n}>1)$. Furthermore, in this solution $\\alpha_{n}\\neq 0$ if $\\hat{\\mathbf{w}}^{\\top}\\mathbf{x}_{n}=1$, i.e., $\\mathbf{x}_{n}$ is a support vector ($n\\in\\mathcal{S}$), and there are at most $d$ such support vectors.",
    "plain": "对勒贝格几乎所有线性可分数据集（$N \\ge 1, d \\ge 1$），存在唯一的 KKT 对偶向量 $\\boldsymbol{\\alpha}$，满足所有支持向量 $n \\in \\mathcal{S}$ 均有 $\\alpha_n \\neq 0$（从而 $\\alpha_n > 0$），且支持向量个数 $|\\mathcal{S}| \\le d$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8189,
+     "verdict": "ok",
+     "note": "The paper states: “For almost all datasets there is a unique α which satisfies the KKT conditions” and adds that “α_n ≠ 0 if wHat^T x_n=1” and “there are at most d such support vectors.” The Lean statement matches the a.e. quantification, the KKT alternatives, uniqueness, nonvanishing on support vectors, and the cardinality bound.",
+     "readback": "For every positive N and d, for almost every data matrix X with respect to Lebesgue measure, if X is linearly separable then there exists a max-margin vector wHat and a KKT multiplier vector α, this α is unique among all KKT multiplier vectors for wHat, every support vector (those with wHat·x_n=1) has α_n ≠ 0, and the number of support vectors is at most d.",
+     "at": "2026-12-20T21:29:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-20T21:29:23Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50895,7 +50919,17 @@
   },
   "A8255.claim_25": {
    "original": "p. 23. Counts for i+1 even and j odd nodes.",
-   "plain": "有 i+1 个偶横坐标节点和 j 个奇横坐标节点的左三叉树数。两边乘以 (i+1)(j+1) 写成整数等式。"
+   "plain": "有 i+1 个偶横坐标节点和 j 个奇横坐标节点的左三叉树数。两边乘以 (i+1)(j+1) 写成整数等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8255,
+     "verdict": "ok",
+     "note": "The paper states that the number of left ternary trees having i+1 even-abscissa nodes and j odd-abscissa nodes is 1/((i+1)(j+1)) binom(2i+j+1,j) binom(i+2j+1,i). Lean writes the equivalent division-free equation with both denominator factors strictly positive.",
+     "readback": "For all natural numbers i and j, multiplying the number of left ternary trees with i+j+1 total nodes, i+1 even-abscissa nodes, and j odd-abscissa nodes by (i+1)(j+1) gives binom(2i+j+1,j) times binom(i+2j+1,i).",
+     "at": "2026-12-20T21:29:22Z"
+    }
+   ]
   },
   "A8278.claim_8": {
    "original": "p. 8. √(2n−4)<λ₁<√(6n).",

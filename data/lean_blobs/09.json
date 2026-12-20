@@ -48421,6 +48421,30 @@
   "A8189.claim_14": {
    "original": "Let $\\phi(t),h(t),z(t)$ be three functions from $\\mathbb{N}$ to $\\mathbb{R}_{\\ge 0}$, and $C_{1},C_{2},C_{3}$ be three positive constants. Then, if $\\sum_{t=1}^{\\infty}h(t)\\leq C_{1}<\\infty$, and $\\phi^{2}(t+1)\\leq z(t)+h(t)\\phi(t)+\\phi^{2}(t)$, we have $\\phi^{2}(t+1)\\leq C_{2}+C_{3}\\sum_{u=1}^{t}z(u)$.",
    "plain": "对任意非负序列 $\\phi, h, z: \\mathbb{N} \\to \\mathbb{R}_{\\ge 0}$ 及任意 $C_1 > 0$，若 $\\sum_{t=1}^\\infty h(t) \\le C_1$ 且 $\\forall t \\ge 1, \\phi(t+1)^2 \\le z(t) + h(t)\\phi(t) + \\phi(t)^2$，则存在 $C_2, C_3 > 0$ 使 $\\forall t \\ge 1, \\phi(t+1)^2 \\le C_2 + C_3 \\sum_{u=1}^t z(u)$。注：原文 \"and $C_1, C_2, C_3$ be three positive constants\" 在证明末尾明确指给定 $C_1$ 后存在 $C_2, C_3 > 0$，且证明中 $C_2$ 的表达式将 $\\phi(1)^2$ 误写为 $\\phi(1)$；本形式化采用正确量词 $\\forall C_1 > 0, \\dots \\to \\exists C_2, C_3 > 0$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8189,
+     "verdict": "ok",
+     "note": "The paper states: “if Σ_{t=1}∞ h(t) ≤ C1<∞” and the stated quadratic recurrence hold, “then φ^2(t+1) ≤ C2 + C3 Σ_{u=1}^t z(u).” The Lean statement preserves nonnegativity, the t≥1 range, the shifted tail-sum bound, and the conclusion with positive existential constants.",
+     "readback": "For any nonnegative sequences φ, h and z on the natural numbers and any C1>0, if h is summable, the tail sum Σ_{t≥1} h(t) is at most C1, and φ(t+1)^2 ≤ z(t)+h(t)φ(t)+φ(t)^2 holds for every t≥1, then there exist positive constants C2 and C3 such that for every t≥1, φ(t+1)^2 ≤ C2 + C3 Σ_{u=1}^t z(u).",
+     "at": "2026-12-20T21:29:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-20T21:29:23Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48481,6 +48505,30 @@
   "A8194.claim_1": {
    "original": "Let $L(\\boldsymbol{A})=[l_{ij}]\\in\\mathbb{R}^{n\\times n}$ denote the graph Laplacian of $\\mathcal{G}(\\boldsymbol{A})$, which is defined by $l_{ii}=\\sum_{k=1,k\\neq i}^n a_{ik}$ and $l_{ij}=-a_{ij}$ for $j\\neq i$. Then (i) $0$ is an eigenvalue of $L(\\boldsymbol{A})$ and $\\mathbf{1}$ is the associated eigenvector; (ii) If $\\mathcal{G}(\\boldsymbol{A})$ has a spanning tree, then eigenvalue $0$ is algebraically simple and all other eigenvalues are with positive real parts; (iii) If $\\mathcal{G}(\\boldsymbol{A})$ is strongly connected, then there exists a positive column vector $\\boldsymbol{\\omega}\\in\\mathbb{R}^n$ such that $\\boldsymbol{\\omega}^T L(\\boldsymbol{A})=0$; If $\\mathcal{G}(\\boldsymbol{A})$ is undirected, namely, $\\boldsymbol{A}^T=\\boldsymbol{A}$, and connected, then $L(\\boldsymbol{A})$ has the following properties: (iv) $\\boldsymbol{\\xi}^T L(\\boldsymbol{A})\\boldsymbol{\\xi}=\\frac{1}{2}\\sum_{i,j=1}^n a_{ij}(\\xi_j-\\xi_i)^2$ for any $\\boldsymbol{\\xi}\\in\\mathbb{R}^n$, and therefore $L(\\boldsymbol{A})$ is semi-positive definite, which implies that all eigenvalues of $L(\\boldsymbol{A})$ are nonnegative real numbers; (v) The second smallest eigenvalue of $L(\\boldsymbol{A})$, denoted by $\\lambda_2(L(\\boldsymbol{A}))$, is larger than zero; (vi) $\\lambda_2(L(\\boldsymbol{A}))=\\min_{\\boldsymbol{\\xi}\\neq 0,\\mathbf{1}^T\\boldsymbol{\\xi}=0}\\frac{\\boldsymbol{\\xi}^T L(\\boldsymbol{A})\\boldsymbol{\\xi}}{\\boldsymbol{\\xi}^T\\boldsymbol{\\xi}}$, and therefore if $\\mathbf{1}^T\\boldsymbol{\\xi}=0$, then $\\boldsymbol{\\xi}^T L(\\boldsymbol{A})\\boldsymbol{\\xi}\\geq\\lambda_2(L(\\boldsymbol{A}))\\boldsymbol{\\xi}^T\\boldsymbol{\\xi}$.",
    "plain": "对任意 $n \\ge 1$ 及非负权重矩阵 $A \\in \\mathbb{R}^{n \\times n}$，图拉普拉斯矩阵 $L(A)$ 满足：(i) $0$ 是 $L(A)$ 的特征值且全 $1$ 向量 $\\mathbf{1}$ 是对应特征向量；(ii) 若 $\\mathcal{G}(A)$ 含生成树，则 $0$ 是复特征多项式的单重根，其余所有特征值的实部严格为正；(iii) 若 $\\mathcal{G}(A)$ 强连通，则存在正向量 $\\omega > 0$ 使 $\\omega^T L(A) = 0$；若 $\\mathcal{G}(A)$ 无向连通（$A^T = A$ 且强连通），则 (iv) $\\xi^T L(A)\\xi = \\frac{1}{2}\\sum_{i,j} a_{ij}(\\xi_j - \\xi_i)^2$，$L(A)$ 半正定且所有复特征值为非负实数；并且对 $n \\ge 2$，(v) 第二小特征值 $\\lambda_2(L(A)) > 0$，(vi) $\\lambda_2(L(A)) = \\min_{\\xi \\neq 0, \\mathbf{1}^T\\xi = 0} \\frac{\\xi^T L(A)\\xi}{\\xi^T\\xi}$（以上下界与可达性表示，避免空集 $\\inf$），从而 $\\mathbf{1}^T\\xi = 0$ 时 $\\xi^T L(A)\\xi \\ge \\lambda_2(L(A))\\xi^T\\xi$。注：原文标签为 `yl2`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper states: “If G(A) has a spanning tree, then eigenvalue 0 is algebraically simple and all other eigenvalues are with positive real parts,” and gives the undirected quadratic-form, algebraic-connectivity and Rayleigh-minimum properties. The Lean statement retains all these clauses, the strict positivity of λ₂, and the condition n≥2 required to speak of a second-smallest eigenvalue. The extra explicit nonzero null vector in part (i) follows from L·1=0 and n>0, so it does not change the printed result.",
+     "readback": "For every positive n and every nonnegative real n×n matrix A, with L the directed graph Laplacian having diagonal row sums over j≠i and off-diagonal entries -a_ij, the Lean assertion gives the six properties: L·1=0; if A has a root reaching every vertex then 0 has algebraic multiplicity one and every other complex eigenvalue has positive real part; strong connectivity yields a strictly positive left null vector; and for symmetric connected A, the quadratic form equals one half of the stated double sum, L is positive semidefinite with real nonnegative eigenvalues, and when n≥2 its second-smallest eigenvalue is positive, is the minimum of the Rayleigh quotient on the hyperplane 1ᵀξ=0, is attained there, and gives the stated lower bound.",
+     "at": "2026-12-20T21:29:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T21:29:23Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48541,6 +48589,30 @@
   "A8194.claim_10": {
    "original": "Suppose that communication topology $\\mathcal{G}(\\boldsymbol{A})$ is undirected and connected. Then protocol (3) solves the finite-time average-consensus problem, if $\\alpha_{ij}=\\alpha_{ji}$ for all $i\\in\\mathcal{I}_n$, $j\\in\\mathcal{N}(\\mathcal{G}(\\boldsymbol{A}),i)$.",
    "plain": "对任意 $n \\ge 1$，设非负零对角阵 $A$ 的图 $\\mathcal{G}(A)$ 无向连通，$0 < \\alpha_{ij} < 1$ 且对所有边 $(j, i)$（$i \\neq j, a_{ij} > 0$）有 $\\alpha_{ij} = \\alpha_{ji}$。则协议 (3)（`protocol2`）解决有限时间平均一致性问题：对任意初值 $x_0$ 存在全局解，且每条解都在有限时间 $t^* \\ge 0$ 后恒等于 $\\frac{1}{n}\\sum_{i=1}^n x_{0,i}$。注：原文标签为 `dl2`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper says: “Suppose that communication topology G(A) is undirected and connected. Then protocol (2) solves the finite-time average-consensus problem, if α_ij=α_ji for all i∈n, j∈N(G(A),i).” The Lean statement keeps the global nonnegative and zero-diagonal assumptions, symmetric edge exponents, strict 0<α_ij<1 range, and exact average value; the denominator n is protected by n>0.",
+     "readback": "For every positive n, every nonnegative zero-diagonal matrix A whose graph is symmetric and strongly connected, every exponent matrix α with all entries strictly between 0 and 1, and every initial vector x₀, if α_ij=α_ji whenever a_ij>0, then protocol 2 has a solution for x₀ and every corresponding solution converges pairwise to agreement and is identically equal, from some nonnegative time onward, to the initial average (∑x₀_i)/n.",
+     "at": "2026-12-20T21:29:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T21:29:23Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
