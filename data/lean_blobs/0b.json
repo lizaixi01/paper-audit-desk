@@ -49052,11 +49052,49 @@
   },
   "A8487.claim_2": {
    "original": "If m_i in R, m_l != 0 and x in R- such that H_{m_1,...,m_l}(-x) is defined then H_{m_1,...,m_l}(-x) = (-1)^{l-k} H_{-m_1,...,-m_l}(x), here k denotes the number of m_i which equal zero.",
-   "plain": "引理 3.7（反射）的修正版：原 A7056.claim_4 被判 problem，原因同为 HDefined 过宽（接受空词与 (1) 等在极点处发散的情形）。本版用收紧的 HDefinedT 并要求词非空，其余（指数 l-k、符号约定）与原文一致。"
+   "plain": "引理 3.7（反射）的修正版：原 A7056.claim_4 被判 problem，原因同为 HDefined 过宽（接受空词与 (1) 等在极点处发散的情形）。本版用收紧的 HDefinedT 并要求词非空，其余（指数 l-k、符号约定）与原文一致。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8487,
+     "verdict": "ok",
+     "note": "The paper states: “If m_i ∈ R, m_l ≠ 0 and x ∈ R^- such that the generalized polylogarithm H_{m_1,…,m_l}(-x) is defined” then H_{m_1,…,m_l}(-x)=(-1)^{l-k}H_{-m_1,…,-m_l}(x), with k the number of zero indices. Lean uses x<0 and computes the exponent as the length minus the exactly counted zero entries, so natural-number subtraction does not truncate.",
+     "readback": "For every nonempty list of real indices m whose last entry is nonzero and every x<0 such that H_m(-x) is defined, H_m(-x) equals (-1)^(l-z) times H_{-m_1,…,-m_l}(x), where l is the length of m and z is the number of zero entries in m.",
+     "at": "2026-12-20T23:45:30Z"
+    }
+   ]
   },
   "A8486.claim_8": {
    "original": "p. 5. Affine topological correspondence principle for ℕ.",
    "plain": "在同一个系统中，每种有限着色都有开覆盖，使有限个仿射像的公共点能转回正整数上的公共点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8486,
+     "verdict": "ok",
+     "note": "The paper says there exists an A_N^--topological system with dense additively minimal points and open injective maps such that intersecting translates T_{g_l}(U_t) imply that N intersects every g_l(C_t). The Lean statement matches this using finite sets of affine pairs, which does not change an intersection, and coloring all of Z rather than only N is harmless because the conclusion restricts y and x to the positive integers.",
+     "readback": "There exists a compact Hausdorff nonempty space with an action of integer affine maps of positive integer slope that is continuous and compositional, has dense additively minimal points, and consists of open injective maps, such that for every positive k and every coloring f of Z by Fin k there is an open cover U_j with the following property: whenever a common point lies in all images T_{a,b}(U_j) for a finite family of positive-slope affine maps (a,b), some positive integer x lies in every image a*y+b with y positive and color j.",
+     "at": "2026-12-20T23:45:30Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8486,
+    "at": "2026-12-20T23:45:30Z",
+    "module": "Audit.A8486",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
