@@ -3248,6 +3248,86 @@
      "why": "命题说实对称正定矩阵 A₁,A₂ 的广义 Rayleigh 商在 A₁⁻¹A₂ 最大特征值对应特征向量处取最大值。Mathlib 的实矩阵特征值/谱及正定矩阵广义特征问题接口不能直接表达原文所需的最大特征值与达到最大值陈述；改成仅存在特征向量会弱化命题，故跳过。"
     }
    ]
+  },
+  "A8952": {
+   "skipped": [
+    {
+     "label": "Proposition 1",
+     "why": "该命题是后验抽样的 BayesRegret 等式；原文没有给出 BayesRegret、后验策略、随机过程联合分布及条件期望的 Lean 定义。若只把两边期望当作任意实数会丢掉核心的条件分布假设，无法忠实表达其‘任意 U 序列、所有 T’陈述。"
+    },
+    {
+     "label": "Proposition 2",
+     "why": "有限动作的后悔界依赖未形式化的随机奖励模型、后验抽样策略及 BayesRegret；原文只在 prose 中给出 K=|A| 和奖励落在 [0,1] 的模型假设，没有定义其概率空间或算法语义。用任意实数代表 regret 会遗漏这些假设，不能忠实写出该概率模型下的结论。"
+    },
+    {
+     "label": "Lemma 3",
+     "why": "置信区间覆盖概率的事件依赖论文未定义为 Lean 对象的历史条件分布、U_t/L_t 的经验均值构造、随机动作序列与 f_theta。只写成任意随机变量概率不等式会弱化其对该算法构造的依赖；Mathlib 本身没有这篇论文的 bandit 过程/置信区间模型定义。"
+    },
+    {
+     "label": "Proposition 4",
+     "why": "线性模型 regret 界包含大 O 与 tilde-O 渐近记号、随机噪声的条件 sub-Gaussian 假设以及 posterior sampling 的 BayesRegret。论文未将大 O/tilde-O 的常数约定和该概率算法模型定义成精确对象；把它替换为任取常数或自行规定模型都不是印刷版的命题。"
+    },
+    {
+     "label": "Proposition 5",
+     "why": "结论针对经过前 d 期指定探索的修改策略 pi^IPS，并用大 O 渐近界和导数比 r；其策略、先验、条件奖励分布和渐近界常数没有在 Lean/Mathlib 中有可直接沿用的定义。另原文先写 phi:A→R（854 行）后又在前提写 phi:A→R^d（线性模型背景），若擅自选一版会改动印刷陈述。"
+    },
+    {
+     "label": "Proposition 6",
+     "why": "高斯过程后悔界依赖信息增益 gamma_T、Gaussian process 的后验、posterior sampling BayesRegret 及随机噪声独立性；论文没有提供这些概念的可直接形式化定义。原式对 log(1+sigma^{-2}) 的 -1 指数及对数乘积也需保留，不能在缺少模型定义时用代数简化代替。"
+    },
+    {
+     "label": "Lemma 7",
+     "why": "该高斯尾和界需要 f_theta(A_t*) 的条件高斯分布、后验均值/方差、最优动作的联合分布以及算法历史，均未定义为 Lean 模型。仅有高斯分布尾积分定理不足以表达对自适应随机动作与所有 t 累加的原命题。"
+    },
+    {
+     "label": "Lemma 8",
+     "why": "该置信界是对随机过程所有 t 同时成立的概率陈述，前提包括论文的平方损失 L_{2,t}、经验范数、条件 sub-Gaussian 噪声及动作历史；这些定义与分布假设在 Mathlib 中没有现成的论文模型载体。缺失这些载体时不能将概率命题换成纯实数不等式。"
+    },
+    {
+     "label": "Proposition 9",
+     "why": "结论中 F_t 由随机最小二乘估计、经验范数及 beta*_t 的覆盖数定义，且概率事件跨越无限多个 t。原文没有定义 covering number 的具体可测性/有限性约束或对应随机过程，无法在当前 Lean 环境中精确还原概率及集合交的语义。"
+    },
+    {
+     "label": "Proposition 10",
+     "why": "该式使用 Kolmogorov 维数的 limsup、覆盖数 N(F,alpha,||·||∞) 及渐近 o(1)，而原文没有给出这些符号的精确定义域、有限性条件或 o(1) 的量词展开。自行补入这些约定会改变原命题的形式语义；Mathlib 没有论文的函数类覆盖数封装。"
+    },
+    {
+     "label": "Lemma 11",
+     "why": "Bayesian regret 界涉及随机置信集 F_t、随机最优动作和宽度 w_{F_t}，且条件为对所有 tau 与 a 同时成立的概率至少 1-1/T。原文没有给出这些随机对象的概率空间和可测性定义，不能用任意实数替代而仍保持算法层面的结论。"
+    },
+    {
+     "label": "Proposition 12",
+     "why": "该计数界依赖 eluder dimension 的论文定义、由随机最小二乘估计生成的 F_t、经验范数及宽度。若在 Lean 中新造这些定义，需要同时形式化论文对函数类、历史数据和序列的整个框架；现有 Mathlib 没有这些定义，缩成有限序列的纯计数式会漏掉关键含义。"
+    },
+    {
+     "label": "Lemma 13",
+     "why": "宽度和上界依赖随时间变化的随机置信类 F_t、最小二乘估计、eluder dimension、宽度定义及常数 C 的全局有界函数假设。论文没有给出可导入的这些形式化定义；仅抄右端实数式无法表达它约束的左端随机序列。"
+    },
+    {
+     "label": "Proposition 14",
+     "why": "BayesRegret 上界的右端包含 beta*_T(F,alpha,delta) 与 eluder dimension，左端仍是未定义的 posterior sampling 概率模型；原文的前提 delta≤1/2T 也依赖其置信集构造。缺少这些精确定义时以抽象数值占位将使定理成为脱离模型的不同命题。"
+    },
+    {
+     "label": "Proposition 15",
+     "why": "该结果含 o(1) 渐近表达式，并另含有限函数类的精确界；两个部分依赖未定义的 BayesRegret、eluder/Kolmogorov 维数、函数覆盖数及论文中的 C、sigma 模型前提。无法在不自行规定渐近量和模型载体的情况下忠实表达整个 Proposition。"
+    },
+    {
+     "label": "Lemma 16",
+     "why": "原文逐字写作 ‘Martinagale’（疑为 martingale 的印刷笔误），且结论依赖未具体指定 filtration、条件期望、M_n(lambda) 和累积定义的可积性。这里只能构造另一套概率空间和过程定义，不能视为原文已提供的 Mathlib 可复用形式。"
+    },
+    {
+     "label": "Lemma 17",
+     "why": "此概率不等式依赖上一条的指数鞅 M_n、过滤族、Z_i、条件均值 mu_i、累积量 psi_i 与无穷时间事件。除了公式未定义这些随机对象的空间和可积性外，印刷陈述在 lambda=0 时界中的概率阈值与除法型推导也有特殊边界；不能靠默认定义填补。"
+    },
+    {
+     "label": "Proposition 18",
+     "why": "线性 eluder dimension 的定义需要函数类在任意动作序列上满足的 epsilon-independence 与 sup，结论又涉及实数维 d、参数范数及实数幂/对数界。论文未提供该自定义维数的形式化对象；若把 dim_E 当作任意自然数，结论并非原文定理。"
+    },
+    {
+     "label": "Proposition 19",
+     "why": "广义线性 eluder 界依赖论文自定义的 eluder dimension、函数类、导数全局上下界及参数/特征范数；公式还出现未在命题假设中定义的 r（1950 行）。缺少这些对象且 r 未定义，不能通过自行补定义或改写成有意义的 bounds 来忠实形式化。"
+    }
+   ]
   }
  },
  "claims": {
