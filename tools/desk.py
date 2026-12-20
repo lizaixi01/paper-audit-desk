@@ -49,7 +49,8 @@
       提交前在本地跑和 CI 一样的检查（文本守卫、编译、类型、公理），打印 JSON。
       编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
       没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
-  python3 tools/desk.py add <arXiv 编号、DOI 或链接> [为什么值得审] [--wait]
+  python3 tools/desk.py add <arXiv 编号、DOI 或链接> [为什么值得审] [--pdf 公开HTTPS地址] [--wait]
+      --pdf 可在推荐 DOI 时使用，原推荐人也可补交。只用该 DOI 在开放目录中的公开 HTTPS 地址，勿填带密钥的链接。
       推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI。缺全文时先登记，返回 waiting_pdf 或 waiting_metadata，
       系统自动补取，不必重交。取得可核验的公开 PDF 后才进待审区，
       审计台 AI 读摘要判断主要结论是不是能忠实写成 Lean 的数学命题，能才进待领池。
@@ -1094,6 +1095,10 @@ def duty_rows(lean, duties, user):
 DOI_WAIT = ('waiting_pdf', 'waiting_metadata')
 
 
+def arxiv_switch(pid):
+    return dict(pdf_result='arxiv', pdf_used=False, message=f'已改用 arXiv {pid}，未采用补交链接。')
+
+
 def doi_receipt(p):
     """原推荐 issue 里的登记回执不会随定时补取更新。以同一 issue 的最新记录为准。"""
     state, pid = p['status'], p['id']
@@ -1102,13 +1107,18 @@ def doi_receipt(p):
     if state in DOI_WAIT:
         r['message'] = 'DOI 已登记，系统会自动补取题录和全文，暂不可领取。无需重复推荐。'
     elif state == 'pending':
-        r.update(status='pending', message='已经补齐原文，等待审计台 AI 判断。')
+        downloaded = pid.startswith('doi:') and p.get('pdf') and p.get('pdf_sha256')
+        r.update(status='pending', message=('已经补齐原文，' if downloaded else '') + '等待审计台 AI 判断。')
     elif state == 'accepted':
         r.update(screen='ok', claim=p.get('claim', ''), why=p.get('why', ''),
                  message='已通过筛选，查看当前任务。', next=f'python3 desk.py tasks --search {shlex.quote(pid)} --json')
     else:
         r.update(status='rejected', screen='rejected', why=p.get('why', ''), reason=p.get('reason', state),
                  message=p.get('why') or '未通过筛选。', next='python3 desk.py mine --json')
+    if p.get('requested_doi') and not pid.startswith('doi:'):
+        message = r['message']
+        r.update(arxiv_switch(pid))
+        r['message'] += message
     return r
 
 
@@ -1129,6 +1139,8 @@ def recommended_rows(proposals, credits, user):
         if st in DOI_WAIT and p.get('issue'):
             receipt = doi_receipt(p)
             r.update(next=receipt['next'], message=receipt['message'])
+        elif p.get('requested_doi') and not pid.startswith('doi:'):
+            r.update(arxiv_switch(pid))
         rows.append(r)
     # 更早的推荐没有待审区记录，有分的也列出来
     return rows + [dict(paper=pid, status='accepted', points=pts, next=f'python3 desk.py tasks --search {shlex.quote(pid)} --json')
@@ -1442,6 +1454,12 @@ def status(ref, wait=False, timeout=3600, then=None):
     r = poll_result(n, wait, end)
     if r['status'] == 'pending':
         r['next'] = f'python3 desk.py status {n} --wait --json'
+    if r.get('kind') == 'add' and r.get('original_issue'):
+        n = r['issue'] = r['original_issue']
+        # 旧补交回执把转为 arXiv 的 pending 误写成已下载，不能再输出这段正文。
+        if not r.get('pdf_result') and arxiv_id(r.get('paper') or ''):
+            r.pop('text', None)
+            r.update(arxiv_switch(r['paper']))
     if r.get('kind') == 'add' and r.get('screen') in DOI_WAIT:
         p = next((p for p in soft_get('proposals.json', []) if p.get('issue') == n and p.get('requested_doi')), None)
         if p:
@@ -1482,6 +1500,12 @@ def add_status(r, wait, end):
                  next=f'python3 desk.py status {r["issue"]} --wait --json')
     else:
         r.update(status=a['status'], screen=a['status'], claim=a.get('claim', ''), why=a.get('why', ''), next=a.get('next', ''))
+    if r.get('pdf_result') == 'arxiv':
+        r.update(arxiv_switch(r['paper']))
+        if a['status'] == 'pending':
+            r['message'] += '等待审计台 AI 判断。'
+        else:
+            r['message'] += a.get('message') or a.get('why') or ''
     if r['status'] != 'pending':
         tidy()
     print_status(r)
@@ -1531,7 +1555,7 @@ def paper_url(pid):
 
 
 def add(argv, wait):
-    need(argv, 'add <arXiv 编号、DOI 或链接> [为什么值得审]')
+    need(argv, 'add <arXiv 编号、DOI 或链接> [为什么值得审] [--pdf 公开HTTPS地址]')
     pid = paper_ref(argv[0])
     need(pid, f'看不出 arXiv 编号或 DOI：{argv[0]}（写成 2501.01234、https://arxiv.org/abs/2501.01234 或 10.3390/photonics13010070）')
     if any(t.get('id') == pid for t in get('tasks.json') or []):
@@ -1549,7 +1573,16 @@ def add(argv, wait):
         msg = f'{pid} 已经有人推荐，正在等审计台 AI 判断，不用重复推荐。'
         out(dict(status='rejected', paper=pid, reason='duplicate', message=msg, next=check), msg)
         sys.exit(EXIT['rejected'])
-    url = gh('--title', f'add {pid}', body=' '.join(argv[1:]))
+    args = argv[1:]
+    pdf = flag(args, '--pdf', None)
+    if pdf is not None:
+        need(pid.startswith('doi:') and args.count('--pdf') == 1 and
+             re.fullmatch(r'https://[a-zA-Z0-9.-]+(?::443)?(?:/[^\s#\\]*)?', pdf) and len(pdf) <= 2048,
+             '--pdf 只用于 DOI。请给一个不含登录信息和片段的公开 HTTPS 地址。')
+        pos = args.index('--pdf')
+        del args[pos:pos+2]
+    body = ('PDF: ' + pdf + '\n' if pdf else '') + ' '.join(args)
+    url = gh('--title', f'add {pid}', body=body.strip())
     if wait:
         sys.exit(status(url, wait=True, timeout=7200))
     out(dict(status='pending', paper=pid, url=url, next=f'python3 desk.py status {url} --wait --json',
