@@ -1,5 +1,5 @@
 import type { Claim, Direction, Task } from './types'
-import { auditWorth, bountyOf, isLandmark, num, str, topicId } from './format'
+import { bountyOf, isLandmark, num, str, topicId } from './format'
 import type { Tag } from './desk'
 import { poolState } from './stats'
 
@@ -21,7 +21,7 @@ export function bountyTail(claim: Claim | undefined, citations: number, landmark
   const leads = claim?.leads || []
   if (leads.length) return { label: `历史线索 ${leads.length} 条`, tone: 'vermilion' }
   const bounty = bountyOf(citations, landmark)
-  if (bounty > 1) return { label: `赏金 ×${bounty} · 约 ${auditWorth(bounty)} 分`, tone: 'amber' }
+  if (bounty > 1) return { label: `赏金 ×${bounty}`, tone: 'amber' }
   if (claim?.status === 'check') return { label: '待交叉复核', tone: 'amber' }
   return { label: '可领取', tone: 'mineral' }
 }

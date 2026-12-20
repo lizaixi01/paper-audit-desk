@@ -6,7 +6,7 @@ issue 标题                                  做什么
   prove A<n>.claim_k / refute A<n>.claim_k  对冻结的命题交 Lean 证明或证伪（theorem solution），最先通过的算数
   equiv A<n>.claim_k A<m>.claim_j           证明两份独立形式化等价（theorem solution : … ↔ …）
   misformal A<n>.claim_k                    报告命题形式化写错了（审计台 AI 复核，判不一致就作废；维护者也可 /retire）
-  duty                                      领一份复核（交一份审一份）：派给你别人论文里要第二版的命题
+  duty                                      主动领一条复核，也可能接到历史任务
   second A<n>.claim_k                       交派给你的复核：只看原文盲写一版（def claim_1 : Prop），存成 A<n>s<k>
   equiv A<n>.claim_k A<n>s<k>.claim_1       证明两份独立形式化等价（谁都能交；第二版证出等价，第二版的作者拿复核分）
 维护者在全部跳过的 formalise issue 下评论 /unformalisable（确认移出待领池）、/freeze claim_k（推翻 AI 的 problem，冻结这条）；
@@ -18,7 +18,8 @@ issue 标题                                  做什么
   python3 tools/lean_desk.py review | misformal | maintain
   python3 tools/lean_desk.py ai_record <dir>  有写权限的 job：记录审计台 AI 的审核或第二版（tools/ai_desk.py 产出 <dir>/ai.json）
 """
-import hashlib, json, os, re, sys, urllib.request
+import hashlib, json, math, os, re, sys, urllib.request
+from fractions import Fraction
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -36,23 +37,22 @@ AI_USER = 'desk-ai'   # 审计台自己运行的 AI（tools/ai_desk.py）：审�
 # 参与者优先盲写。新流程超时后允许独立补写，原文审核和等价缺一不可。
 PEER_SECOND = True
 REVIEW_FIRST = True  # 只给上线后记录的新形式化打标。历史任务可主动接，不拦领题。
-TURNS = 'review_turns.json'  # 每个并发位置一篇，交了 second 后仍要跟踪 equiv。
+TURNS = 'review_turns.json'  # 每个位置一条命题，交了 second 后仍跟踪 equiv。
 DUTIES = 'duties.json'   # 派出去的复核：{原版命题: {user, at, issue, paper}}
 DUTY_HOURS = 24          # 派的活多久没交收回，再派给别人
 DUTY_BATCH = 3           # 一次派几条（同一篇论文的，读一篇原文就能做完）
-DUTY_MAX = 24            # 每人手里最多几条没交的复核（整篇派，够两篇）
+DUTY_MAX = 24            # 仅手动领取旧积压使用，新复核按并发位置分别派发
 PEER_GRACE_HOURS = 48    # 第二版交上来后留给参与者证等价的时间；过了还没证出，才交审计台 AI 裁判
-# 冻结也交给复核（2026-12-15，PR2）：陈述交上来就整篇派给另一位参与者盲写，两版 Lean 证出等价就冻结，
-# 不再等审计台 AI 逐条审核。AI 审核只留两处：24 小时没人复核的兜底；被证伪、要公示的命题在公示前独立复核一次。
+# 旧形式化可以凭独立等价冻结。新形式化还需要两版分别核对原文。
 PEER_FREEZE = True
 # 一次性清仓（2026-12-15）：交一份审一份（PR2 #3915）合并前交的形式化，参与者太少，靠派活几个月也清不完。
 # 这批照老办法全由审计台 AI 做：待审的立刻 AI 审核（不等兜底），证伪和审计包证明缺第二版的由 AI 盲写第二版、
 # 调模型证等价；不再派人。已经派出去的复核照旧有效、AI 不抢。合并后交的照旧交一份审一份。
 PEER_CUTOFF = '2026-12-15T06:49:57Z'
-DUTY_PAPER_MAX = 12      # 冻结前的复核按整篇派，一次最多这么多条
+DUTY_PAPER_MAX = 12      # 手动领取历史复核时的单篇上限
 REVIEW_FALLBACK_HOURS = 24
 PEER_REVIEWER = 'peer:equiv'   # 复核冻结记进 reviews 的标记（带冒号，不会和 GitHub 用户名撞）
-GATE_NOTE = '证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）'
+GATE_NOTE = '证伪的命题公示前，审计台 AI 对照原文独立复核写法（另行检查原文与命题是否一致）'
 CHECKLIST = {
     'quantifiers': '量词的顺序和范围与原文一致；原文说对所有 n，不能只在几个 n 上检查',
     'bounds': '严格 / 非严格不等号、边界与原文一致',
@@ -312,7 +312,7 @@ def precheck(kind, groups, user, s, src=None):
             if batch:
                 tasks = desk.review_tasks(s, load_duties(s), user, batch)
                 if tasks and tasks[0]['kind'] == 'second':
-                    return '请先完成同批全部盲写，再看原版、交等价证明。'
+                    return '请先交这条命题的盲写，再看它的原版、交等价证明。'
         if c['form'] == d['form']:
             return '两条命题来自同一份形式化，不算独立'
         if c['user'].lower() == d['user'].lower():
@@ -430,9 +430,11 @@ def record(out):
         names = '、'.join(f'`{fid}.{c["name"]}`（{c["label"]}）' + ('，附证伪' if extra.get(c['name']) == 'refute' else
                                                                    '，附证明' if extra.get(c['name']) == 'prove' else '')
                          for c in meta['claims'])
+        review_step = ('每条命题分别派给其他参与者，只照原文盲写。Lean 等价和审计台 AI 逐条核对原文都通过才冻结。'
+                       f'{REVIEW_FALLBACK_HOURS} 小时没人接，由独立盲写任务补第二版。' if REVIEW_FIRST else
+                       '这篇的陈述整篇派给另一位参与者，只照原文盲写。两版证明等价后冻结。')
         reply(f'形式化通过 Lean 检查，编号 **{fid}**，共 {len(meta["claims"])} 条：{names}。\n\n'
-               + (f'下一步：这篇的陈述整篇派给另一位参与者，只照原文盲写。新流程逐条核对原文，Lean 等价和审计台 AI 核对都通过才冻结。'
-                  f'{REVIEW_FALLBACK_HOURS} 小时没人接，由独立盲写任务补第二版。冻结后还没附证明/反例的，可以用 '
+               + (f'下一步：{review_step}冻结后还没附证明/反例的，可以用 '
                   f'`python3 desk.py solve {fid} proofs.lean --wait --json` 一次批量提交。'
                   if PEER_FREEZE else
                   f'下一步全部自动：审计台 AI 审核（只看原文和 Lean）；通过的命题冻结，附带的证伪、证明同时生效；'
@@ -441,8 +443,7 @@ def record(out):
                   if PEER_FREEZE else
                   '证明和证伪的命题会派给另一位参与者照原文盲写第二版并证明等价；证伪的再自动定性、核对版本、重算反例，通过后公示（进问题页）。结果回复在这里。'),
               'ok', id=fid, claims=[f'{fid}.{c["name"]}' for c in meta['claims']],
-              **(dict(next='python3 desk.py mine --json', message='冻结要等另一位参与者复核（一般几小时；24 小时没人接由 AI 兜底审核）。'
-                           '等的时候先做 mine 里派给你的复核；冻结后再 solve。') if PEER_FREEZE else {}))
+              **(dict(next='python3 desk.py mine --json', message=review_step + '等待时先做 mine 里派给你的复核，冻结后再 solve。') if PEER_FREEZE else {}))
     elif kind == 'solve':
         fid = f'A{groups[0]}'
         extra = lean_check.attached(src)
@@ -825,82 +826,83 @@ def review_first(s, c):
     return bool((s['forms'].get(c['form']) or {}).get('review_first'))
 
 
-def assign_duties(s, duties, user, issue, k=DUTY_BATCH, *, fresh_only=False, exclude=None):
-    """给 user 派最多 k 条同一篇论文的复核，原地写进 duties，返回派到的命题。手里已经有 DUTY_MAX 条就不再派。"""
-    have = sum(1 for cid, d in duties.items() if d['user'].lower() == user.lower()
-               and (not fresh_only or (d.get('slot', 1) == 1 and review_first(s, s['claims'][cid]))))
-    k = min(k, DUTY_MAX - have)
+def review_queue(s, duties, user, leases, exclude=None):
+    """领取前按命题派发。一个账号可以独立复核同篇不同命题，不能接自己的论文。"""
+    candidates = [c for c in duty_pool(s, duties) if review_first(s, c) and c['paper'] != exclude]
+    if not candidates:
+        return
+    # 每次派发只遍历一次全站历史。资格仍按整篇论文检查。
+    by_paper = {c['paper']: dict(forms={}, claims={}) for c in candidates}
+    for table in ('forms', 'claims'):
+        for key, item in s[table].items():
+            if item.get('paper') in by_paper:
+                by_paper[item['paper']][table][key] = item
+    for c in candidates:
+        if peer_eligible(by_paper[c['paper']], c, user, leases):
+            yield c
+
+
+def set_review(turns, duties, c, user, issue, slot=None):
+    cid = c['id']
+    # 原租期过后同一个账号可能从另一个位置接到这条，不留下两份待办。
+    for i in range(1, desk.MAX_WORKERS + 1):
+        key = desk.turn_key(user, i)
+        if cid in turns.get(key, []):
+            turns[key].remove(cid)
+            if not turns[key]:
+                del turns[key]
+    turns[desk.turn_key(user, slot or 1)] = [cid]
+    duties[cid] = dict(user=user, paper=c['paper'], issue=issue, at=ci.now())
+    if slot:
+        duties[cid]['slot'] = slot
+
+
+def assign_duties(s, duties, user, issue, k=DUTY_BATCH):
+    """只有显式的 duty 能领历史积压。旧批次保留原本的上限。"""
+    k = min(k, DUTY_MAX - sum(d['user'].lower() == user.lower() for d in duties.values()))
     if k <= 0:
         return []
     leases = ci.load('claims.json', {})
-    # 只查到第一篇合适的，找到后只查同一篇，避免每条都扫一遍全站历史。
-    seen = {f['paper'] for f in s['forms'].values() if f.get('second_of')
-            and f.get('user', '').lower() == user.lower()} if fresh_only else set()
-    seen.update(d['paper'] for d in duties.values() if d.get('slot'))
     pool = []
     for c in duty_pool(s, duties):
-        if c['paper'] == exclude or (fresh_only and not review_first(s, c)):
-            continue
-        if c['paper'] in seen:
-            continue  # 交完上一批可能已经读过整篇原版 Lean
-        if pool and c['paper'] != pool[0]['paper']:
+        if review_first(s, c) or pool and c['paper'] != pool[0]['paper']:
             continue
         if peer_eligible(s, c, user, leases):
             pool.append(c)
     if not pool:
         return []
-    same = [c for c in pool if c['paper'] == pool[0]['paper']]
-    if PEER_FREEZE and pool[0]['status'] == 'pending':   # 冻结前的复核整篇派：交一篇审一篇
+    if PEER_FREEZE and pool[0]['status'] == 'pending':
+        have = sum(d['user'].lower() == user.lower() for d in duties.values())
         k = min(max(k, DUTY_PAPER_MAX), DUTY_MAX - have)
-        same = [c for c in same if c['status'] == 'pending' and c['form'] == pool[0]['form']]
-    got = same[:k]
-    for c in got:
+        pool = [c for c in pool if c['status'] == 'pending' and c['form'] == pool[0]['form']]
+    for c in pool[:k]:
         duties[c['id']] = dict(user=user, at=ci.now(), issue=issue, paper=c['paper'])
-    return got
+    return pool[:k]
 
 
-def review_status(s, duties, user, batch):
-    """返回未交的条目和是否已挣得一次领取。过期未交不算完成。"""
-    u = user.lower()
-    outstanding = []
-    completed = expired = False
-    for cid in batch:
-        c = s['claims'].get(cid)
-        if not c or cid in _superseded_claims_cached(s) or c['status'] == 'retired':
-            continue
-        if (duties.get(cid) or {}).get('user', '').lower() == u:
-            outstanding.append(cid)
-            continue
-        sec = s['forms'].get(second_id(cid)) or {}
-        if sec.get('user', '').lower() != u or sec.get('second_of') != cid:
-            expired = True
-        elif blind_equivalent(s, c) or c['status'] == 'disputed' or c.get('differ'):
-            completed = True  # 已裁决的真实分歧不逼复核人证明错误的等价
-        else:
-            outstanding.append(cid)
-    return outstanding, completed and not expired and not outstanding
+def pending_reviews(s, duties, user, batch):
+    """在同一位置续做盲写和等价。完成、过期、被替换后都要重新查队列。"""
+    live = [cid for cid in batch if cid not in _superseded_claims_cached(s)]
+    return desk.review_tasks(s, duties, user, live)
 
 
 def review_before_claim(s, user, issue, pid):
-    """单篇命令沿用第一个位置，其他位置单独跟踪。"""
+    """单篇命令与 MCP 使用同一优先级。做完一条不保留直接领论文的特权。"""
     u = user.lower()
     turns = ci.load(TURNS, {})
     duties = load_duties(s)
-    outstanding, earned = review_status(s, duties, user, turns.get(u, []))
-    if not outstanding and not earned:
-        got = assign_duties(s, duties, user, issue, fresh_only=True, exclude=pid)
-        if got:
-            outstanding = turns[u] = [c['id'] for c in got]
-            ci.save(DUTIES, duties)
-            ci.save(TURNS, turns)
-    if not outstanding:
+    rows = pending_reviews(s, duties, user, turns.get(u, []))
+    if rows:
+        return rows
+    c = next(review_queue(s, duties, user, ci.load('claims.json', {}), exclude=pid), None)
+    if not c:
         if turns.pop(u, None) is not None:
             ci.save(TURNS, turns)
         return None
-    rows = desk.review_tasks(s, duties, user, outstanding)
-    if not rows:
-        raise RuntimeError('复核状态不一致，请重新同步')
-    return rows
+    set_review(turns, duties, c, user, issue)
+    ci.save(DUTIES, duties)
+    ci.save(TURNS, turns)
+    return desk.review_tasks(s, duties, user, turns[u])
 
 
 def duty_text(s, got):
@@ -916,9 +918,9 @@ def duty_text(s, got):
                      + (f'。这篇建立在物理模型上，按这套建模假设写（筛选时记下的，不是原版的 Lean）：{model}；'
                         '论文里仿真、实验或查表得到的数不算结论，只写推导出来的公式或关系' if model else ''))
     cmd = f'python3 desk.py second {got[0]["id"]} second.lean --wait --json'
-    return ('先做完这批复核。不看别人的 Lean，只照论文原文把下面的结论各写成一个 `def claim_1 : Prop`（不用证明），'
-            f'每条单独交：`{cmd}`。之后证明你的版本和原版等价（`python3 desk.py equiv …`，命令在交完的回复里），'
-            f'证出来就拿复核分（10 × 倍数）。{DUTY_HOURS} 小时内没交会收回派给别人，不扣分。\n\n' + '\n'.join(lines))
+    return ('逐条做复核。不看别人的 Lean，只照论文原文把下面的结论各写成一个 `def claim_1 : Prop`（不用证明），'
+            f'每条单独交：`{cmd}`。每条盲写交完再证明它和原版等价（`python3 desk.py equiv …`，命令在交完的回复里），'
+            f'验收后按原文主结论的份额计复核分。{DUTY_HOURS} 小时内没交会收回派给别人，不扣分。\n\n' + '\n'.join(lines))
 
 
 def duty():
@@ -933,11 +935,12 @@ def duty():
         if rows:
             reply('先做完手上的复核。', 'ok', duties=[r['claim'] for r in rows], review=rows, next=rows[0]['next'])
             return
-    got = assign_duties(s, duties, it['user'], it['number'], fresh_only=True)
-    if got:
-        turns[u] = [c['id'] for c in got]
+    fresh = next(review_queue(s, duties, it['user'], ci.load('claims.json', {})), None)
+    if fresh:
+        got = [fresh]
+        set_review(turns, duties, fresh, it['user'], it['number'])
         ci.save(TURNS, turns)
-    else:  # 只有主动 duty 才能接历史积压
+    else:
         got = assign_duties(s, duties, it['user'], it['number'])
     if not got:
         have = [cid for cid, d in duties.items() if d['user'].lower() == it['user'].lower()]
@@ -978,7 +981,7 @@ def record_second(it, cid, imports, body, agent, s):
     cmd = f'python3 desk.py equiv {cid} {b} equiv.lean --wait --json'
     reply(f'复核收到，第二版编号 **{b}**（{c["label"]}）。\n\n'
           f'下一步：证明你的版本和原版等价（`theorem solution : Audit.{cid} ↔ Audit.{b}`），交 `{cmd}`。'
-          f'等价证出来，这条就是两个人独立形式化、Lean 核对一致，你拿复核分。'
+          f'等价证出来，这条就是两个人独立形式化、Lean 核对一致，验收后按原文主结论的份额计复核分。'
           f'{PEER_GRACE_HOURS} 小时内没人证出等价，审计台 AI 会对照原文判是哪一版读错了。', 'ok',
           claims=[b], of=cid, next=cmd)
 
@@ -1555,7 +1558,7 @@ def apply_ai(s, v, write=False):
             cover = ('' if not core_n else
                      f'\n\n覆盖率：论文 {core_n} 条主结论（定理/引理/命题/推论），合并你在这篇论文的已过审提交共覆盖 {frac:.0%}' +
                      (f'。没有写、也没在 skipped 里说明的：{"、".join(missing[:30])}。合格的命题已照常冻结，重交只需补写未覆盖或需修改的条目；'
-                      f'覆盖全部主结论、且写成命题的证完至少 2/3 才给审计分（按证完的条数给，跳过的不给），未覆盖结论已向所有人开放接力。'
+                      f'通过一条计一条的审计分，跳过的不给分。全部完成才算审完，未覆盖结论已向所有人开放接力。'
                       if missing else '，全部覆盖。'))
             frozen_ids = [cid for cid, st in result.items() if st == 'frozen']
             next_cmd = f'python3 desk.py solve {f["id"]} proofs.lean --wait --json' if frozen_ids else 'python3 desk.py mine --json'
@@ -1593,8 +1596,8 @@ def apply_ai(s, v, write=False):
         core_n = len(ci.core_results(f['coverage'].get('results') or []))
         if missing:   # 全覆盖的不打扰；缺的才通知
             notes.append((f['issue'], f'审计台 AI 补清点了 `{f["id"]}` 的覆盖率（早期形式化审核时没有清点，'
-                          f'统一积分要覆盖全部主结论才算审完一篇）：论文 {core_n} 条主结论，覆盖 {frac:.0%}。'
-                          f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n审完一篇最多 20 × 知名度倍数，要覆盖全部主结论，按证完的条数给（跳过的不给）。'
+                          f'全部主结论证完才算审完）：论文 {core_n} 条主结论，覆盖 {frac:.0%}。'
+                          f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n审计分 = 20 × √(原文主结论数 ÷ 10) × 知名度倍数 × 通过的比例。跳过的不给分。'
                           f'你可以补交一份包含这些结论的形式化，未覆盖结论也已向所有人开放接力。' +
                           result_tag('ai-cover', 'ok', id=f['id'], coverage=round(frac, 3), missing=missing,
                                      next='python3 desk.py mine --json', message='补全后重新 formalise（或在 skipped 写明原因）')))
@@ -2729,18 +2732,50 @@ def done_at(c, s):
     """这条证完、开始计分的时间。要等第二版等价的证明从等价证出那天算，不按交证明那天：
     免得先交、后生效的证明把别人已经拿到的分抢回去。2026-12 早期的等价记录没有时间，只能按交证明那天。"""
     at = (c.get('result') or {}).get('at') or ''
+    if c['status'] == 'refuted':
+        return ci.problem_confirmed_at(c, s['claims'])
     if c['status'] == 'proved' and needs_second(c, s):
         ts = [e.get('at') or '' for e in c.get('equiv') or [] if ci.equivalent(dict(c, equiv=[e]), s['claims'])]
         at = max(at, min(ts, default=''))
     return at
 
 
-def audited_papers(s):
-    """审完的论文：所有人（审计台 AI 除外）的形式化合起来覆盖了论文全部主结论（审计台 AI 清点，写不出的在 skipped 写明原因也算覆盖），
-    这些形式化里没证完的命题（含待审、被判 problem 的）不超过三分之一，其余都已证明（过了第二版等价）或证伪。
-    返回 {论文: {'shares': {用户: (份额, 他证完最多的那份形式化)}}}。份额 = 归他的证完条数 ÷ 论文主结论总条数：
-    只写进 skipped 的谁都不算，所以合计可以小于 1；同一条有几份形式化都证完的，只归最先证完的那份的作者，后来重复交的不分。
-    别人接力证明的也归形式化的作者（接力的人拿主定理、找到问题的 80%，见 credits）。"""
+def _verified_peer(s, c):
+    """复核分归独立第二版作者。裁决证实原版错也算，未决或无效等价不算。"""
+    sid = second_id(c['id'])
+    f = s['forms'].get(sid) or {}
+    author = f.get('user', '').lower()
+    if not author or author in (AI_USER, c['user'].lower()) or f.get('second_of') != c['id']:
+        return None
+    b = s['claims'].get(sid + '.claim_1')
+    if not b or b['status'] != 'second' or b['user'].lower() != author:
+        return None
+    diff = c.get('differ') or {}
+    if diff.get('outcome') == 'original' and not blind_equivalent(s, c):
+        return diff.get('at') or f.get('at', ''), b['id'], f
+    if not blind_equivalent(s, c) or c['status'] not in ('frozen', 'proved', 'refuted'):
+        return None  # 新命题须等两版通过原文审核
+    times = [e.get('at') for e in b.get('equiv', []) if e.get('other') == c['id']]
+    if not times:
+        return None
+    at = min(filter(None, times), default='')
+    if review_first(s, c):
+        at = max(at, c.get('frozen_at') or '')
+    return at, b['id'], f
+
+
+def original_results(f):
+    """以审计台清点的原文编号为准。重命名、大小写和重复清点不增加份数。"""
+    unique = {}
+    for label in ci.core_results((f.get('coverage') or {}).get('results') or []):
+        head = ci._head(label)
+        key = (head[0], head[1], frozenset(head[2] or ())) if head else ci.norm(label)
+        unique.setdefault(key, label)
+    return list(unique.values())
+
+
+def paper_progress(s):
+    """按独立原文结论归属。每项只认最先完成的一份，未完成的论文也能获得部分贡献分。"""
     by_paper = {}
     alive = {}
     sup = superseded_claims(s)
@@ -2752,36 +2787,37 @@ def audited_papers(s):
             continue
         if f['id'] in alive or f.get('all_skipped'):
             by_paper.setdefault(f['paper'], []).append(f)
-    done = lambda c: c['status'] == 'refuted' or proof_counts(c, s)
+    def done(c):
+        if review_first(s, c) and not blind_equivalent(s, c):
+            return False
+        # 证伪也要等独立复核。不能给尚未确认或已判原版写错的反例发审计分。
+        return confirmed(c, s) or proof_counts(c, s)
     out = {}
     for paper, forms in by_paper.items():
-        counted = [f for f in forms if ci.core_results((f.get('coverage') or {}).get('results') or [])]
-        if not counted:
-            continue
-        ref = max((ci.core_results(f['coverage']['results']) for f in counted), key=len)   # 清点出四类主结论最多的那次为准
+        ref = max(map(original_results, forms), key=len, default=[])
         if not ref:
-            continue
-        ref = list(dict.fromkeys(ref))
-        covered, first = set(), {}   # first：结论 → (证完时间, issue, 形式化)，取最早的
+            continue  # 还没清点时不根据提交者自己拆出的条数发分
+        first, peer = {}, {}
         for f in forms:
             got = ci._form_covered(s, f, ref, alive)
             skips = [k.get('label') for k in f.get('skipped') or [] if isinstance(k, dict)]
+            mine = alive.get(f['id'], [])
+            finished = {c['id'] for c in mine if done(c)}
+            rest = skips + [c.get('label') for c in mine if c['id'] not in finished and c['id'] not in sup]
             for r in ref:
-                if r not in got:
+                parts = [c for c in mine if ci.states_result(r, c.get('label'))]
+                if not parts:
                     continue
-                covered.add(r)
-                mine = alive.get(f['id'], [])
-                cs = [c for c in mine if done(c) and ci.states_result(r, c.get('label'))]
-                # 整条或其中一部分写在 skipped 里、或分成几小条写还有没证完且未被新版替换的：算覆盖，不算证完
-                rest = skips + [c.get('label') for c in mine if not done(c) and c['id'] not in sup]
-                if cs and not any(ci.leaves_open(r, x) for x in rest):
-                    at = max(done_at(c, s) for c in cs)
-                    key = (at, f.get('issue') or 0, f['id'])
+                cs = [c for c in parts if c['id'] in finished]
+                if r in got and cs and not any(ci.leaves_open(r, x) for x in rest):
+                    key = (max(done_at(c, s) for c in cs), f.get('issue') or 0, f['id'])
                     first[r] = min(first.get(r, key), key)
-        # 已被新版按 label 替换的未证完旧命题不计入未证完比例，避免增量修 disputed 拖累 2/3 门槛
-        claims = [c for f in forms for c in alive.get(f['id'], []) if done(c) or c['id'] not in sup]
-        if covered != set(ref) or not first or 3 * sum(not done(c) for c in claims) > len(claims):
-            continue
+                # 同一结论拆成多条，共分一份。多个版本只采用最先验收的那份。
+                reviews = [v for c in parts if (v := _verified_peer(s, c))]
+                if reviews:
+                    key = (min(item[0] for item in reviews), f.get('issue') or 0, f['id'])
+                    if r not in peer or key < peer[r][0]:
+                        peer[r] = key, reviews, len(parts)
         per_user = {}   # 用户 → {形式化: 归他的证完条数}
         for _, _, fid in first.values():
             n = per_user.setdefault(s['forms'][fid]['user'].lower(), {})
@@ -2790,8 +2826,36 @@ def audited_papers(s):
         for n in per_user.values():
             best = s['forms'][max(n, key=n.get)]
             shares[best['user']] = (sum(n.values()) / len(ref), best)
-        out[paper] = dict(shares=shares)
+        out[paper] = dict(shares=shares, total=len(ref), first=first, peer=peer, complete=len(first) == len(ref))
     return out
+
+
+def audited_papers(s):
+    return {p: a for p, a in paper_progress(s).items() if a['complete']}
+
+
+def contribution_rows(s, mult, tagged):
+    """整篇先开根号，再按条分账。按累计份额取到百分之一分，拆任务或换人不增加总分。"""
+    for paper, a in paper_progress(s).items():
+        m, total = mult(paper), a['total']
+        finished_at = max((at for at, _, _ in a['first'].values()), default='') if a['complete'] else ''
+        audit = [(at, label, fid, s['forms'][fid], 1) for label, (at, _, fid) in a['first'].items()]
+        peer = [(at, label, ref, f, parts) for label, (_, reviews, parts) in a['peer'].items()
+                for at, ref, f in reviews]
+        for kind, entries in [('audit', audit), ('peer', peer)]:
+            full = ci.LEAN_POINTS[kind] * math.sqrt(total / 10) * m
+            previous, units = 0, Fraction()
+            for at, label, ref, f, parts in sorted(entries, key=lambda row: row[:3]):
+                units += Fraction(1, parts)
+                cents = round(100 * full * float(units / total))
+                row = dict(user=f['user'], kind=kind, paper=paper, ref=ref, mult=m,
+                           points=(cents - previous) / 100, label=label, total=total, parts=parts, count=1)
+                previous = cents
+                if at:
+                    row['at'] = at
+                if kind == 'audit':
+                    row.update(complete=a['complete'], finished=len(a['first']), completed_at=finished_at)
+                yield tagged(row, f)
 
 
 def corrected_in(c):
@@ -2824,10 +2888,12 @@ def recommend_rows(s, rows, recs, mult):
     def at(r):
         if r['kind'] == 'problem':
             return ci.problem_confirmed_at(s['claims'][r['ref']], s['claims'])
-        return max([(c.get('result') or {}).get('at') or '' for c in s['claims'].values()
+        return r.get('completed_at') or max([(c.get('result') or {}).get('at') or '' for c in s['claims'].values()
                     if c['form'] == r['ref'] and c['status'] in ('proved', 'refuted')] or [''])
     hits = {}
     for r in rows:
+        if r['kind'] == 'audit' and not r.get('complete', True):
+            continue
         user = recs.get(r['paper'])
         if user and r['kind'] in ('audit', 'problem') and r['user'].lower() != user.lower():
             hits.setdefault(r['paper'], []).append((at(r), r['ref']))
@@ -2841,11 +2907,11 @@ def recommend_rows(s, rows, recs, mult):
 
 
 def credits(s, mult=lambda paper: 1, recs=None):
-    """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS（统一积分，按篇给分），每次全量重算。
+    """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS（审计和复核按原文结论分账），每次全量重算。
     mult(paper) 是知名度倍数（ci.fame）。审计台 AI（desk-ai）不计分。
     recs 是 {论文: 推荐人}（recommenders），给了才算推荐分。"""
     P = ci.LEAN_POINTS
-    rows, claims, ai = [], s['claims'].values(), lambda u: (u or '').lower() == AI_USER
+    claims, ai = s['claims'].values(), lambda u: (u or '').lower() == AI_USER
     def tagged(row, rec):   # 模型榜用：带上这次提交自报的模型 / Harness；旧记录和什么都没报的不带
         a = (rec or {}).get('agent') or {}
         return dict(row, agent=a) if any(v != agents.UNKNOWN for v in a.values()) else row
@@ -2854,12 +2920,7 @@ def credits(s, mult=lambda paper: 1, recs=None):
         if key not in best or row['points'] > best[key]['points']:
             best[key] = row
     once_rows = {}
-    # 审完一篇论文：大家的形式化合起来覆盖了论文全部主结论，20 × 倍数按各人证完的条数占全部主结论的比例给（一个人全证完就全拿）
-    for paper, a in audited_papers(s).items():
-        m = mult(paper)
-        for user, (share, f) in a['shares'].items():
-            once(once_rows, tagged(dict(user=user, kind='audit', paper=paper, ref=f['id'], mult=m,
-                                        points=max(1, round(P['audit'] * m * share))), f))
+    rows = list(contribution_rows(s, mult, tagged))
     paper_main = {}
     for f in s['forms'].values():
         if not ai(f.get('user')) and not f.get('second_of'):
@@ -2902,19 +2963,10 @@ def credits(s, mult=lambda paper: 1, recs=None):
         # 一篇论文只算一次「找到错」：有实质性的就不再算笔误；轻微问题（不影响主定理）按笔误那档算
         kind = 'problem' if substantive_settled(c) else 'problem_misprint'
         award(kind, c, round(P[kind] * m), r)
-    # 复核（交一份审一份）：派来盲写的第二版和原版证出等价，第二版的作者每篇论文记一次
-    for f in s['forms'].values():
-        if not f.get('second_of') or ai(f.get('user')):
-            continue
-        b, orig = s['claims'].get(f'{f["id"]}.claim_1'), s['claims'].get(f['second_of'])
-        if b and orig and orig['status'] != 'retired' and any(e['other'] == orig['id'] for e in b.get('equiv', [])):
-            m = mult(f['paper'])
-            once(once_rows, tagged(dict(user=f['user'], kind='peer', paper=f['paper'], ref=b['id'], mult=m,
-                                        points=max(1, round(P['peer'] * m))), f))
     # 同一篇论文找到实质性问题后，笔误不再另算
     found = {(r['user'].lower(), r['paper']) for r in once_rows.values() if r['kind'] == 'problem'}
     out = [r for r in once_rows.values() if not (r['kind'] == 'problem_misprint' and (r['user'].lower(), r['paper']) in found)]
-    return rows + out + recommend_rows(s, out, recs or {}, mult)
+    return rows + out + recommend_rows(s, rows + out, recs or {}, mult)
 
 
 # 网页「我的进度」：五个阶段和每种情况的白话。判定用 desk.mine_rows（和 desk.py mine 同一份），这里只翻译成给外行看的话。
@@ -3158,22 +3210,30 @@ def user_progress(s, leases, titles, credit_rows, duties=None):
                 kinds={k: dict(stage=a, tone=b, say=c) for k, (a, b, c) in PROGRESS_KINDS.items()}, users=out)
 
 
-def sync(s):
-    """把 desk 来源的 Lean 分写进 data/lean_credits.json，重算贡献榜。"""
+def current_credits(s):
+    """只读试算与实际写入共用一份算法，保留不进总分的早期明细。"""
     cites = {t['id']: t.get('citations') for t in ci.load('tasks.json', []) + ci.load('papers.json', [])}
     tasks = {t['id']: t for t in ci.load('tasks.json', [])}
     rows = [dict(r, source='desk') for r in credits(s, lambda p: ci.fame(cites.get(p), ci.landmark(tasks.get(p))), recommenders())]
     keep = [c for c in ci.load('lean_credits.json', []) if c.get('source') != 'desk']
-    ci.save('lean_credits.json', keep + rows)
-    ci.save('agents.json', agents.board(keep + rows))
+    return keep + rows
+
+
+def save_scores(s, rows):
+    ci.save('lean_credits.json', rows)
+    ci.save('agents.json', agents.board(rows))
+    ci.save('leaderboard.json', ci.board(ci.load('submissions.json', []), ci.load('tasks.json', []), rows))
+    save_progress(s, rows)
+
+
+def sync(s):
     found_list = findings(s, ci.load('findings.json', []))
     ci.save('findings.json', found_list)
     queue = ci.lean_queue(ci.load('submissions.json', []), s)
     ci.save('overview.json', overview(s, ci.load('overview.json', {}), found_list, queue))
     ci.save('lean_queue.json', queue)
     ci.save('claims.json', ci.mark_leads(ci.load('claims.json', {}), queue))
-    ci.save('leaderboard.json', ci.board(ci.load('submissions.json', []), ci.load('tasks.json', [])))
-    save_progress(s, keep + rows)
+    save_scores(s, current_credits(s))
 
 
 def save_progress(s, credit_rows=None):

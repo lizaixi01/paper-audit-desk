@@ -25,7 +25,7 @@
   python3 tools/desk.py prove A<n>.claim_k <proof.lean>          单条交 Lean 证明（正文要有 theorem solution）
   python3 tools/desk.py refute A<n>.claim_k <proof.lean>         单条交 Lean 证伪（solution : ¬ 命题）
   python3 tools/desk.py equiv A<n>.claim_k A<m>.claim_j <proof.lean>   证明两份形式化等价（theorem solution : … ↔ …）；
-      交了复核的人证出自己第二版和原版等价，拿复核分（10 × 倍数）
+      交了复核的人证出自己第二版和原版等价，按原文结论的份额拿复核分
   python3 tools/desk.py misformal A<n>.claim_k <说明.md 或一句话>       报告形式化写错了
   python3 tools/desk.py appeal A<n>.claim_k                     自己的命题被审计台 AI 判 problem，觉得判错了：换一种提示复审一次
   python3 tools/desk.py stuck A<n>.claim_k "<卡在哪>"           自己冻结的命题证不出也找不到反例（例如缺 Mathlib 定理）：记下原因，mine 不再列进待办
@@ -289,7 +289,8 @@ def view(c):
 
 COVER_DAYS = 0        # 和 tools/ci.py 一致：未覆盖的四类主结论在清点后立即开放给其他人接力
 # 单文件运行，结论类别和简称与 ci.KINDS 保持一致。
-KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
+KINDS = {'théorème': 'theorem', 'theoreme': 'theorem', 'lemme': 'lemma', 'corollaire': 'corollary',
+         'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
          'prop': 'proposition', 'corollary': 'corollary', 'cor': 'corollary', 'example': 'example', 'ex': 'example',
          'definition': 'definition', 'def': 'definition', 'conjecture': 'conjecture', 'remark': 'remark',
          'table': 'table', 'figure': 'figure', 'algorithm': 'algorithm', 'construction': 'construction',
@@ -302,7 +303,7 @@ NON_CORE_TOKENS = (set(KINDS) - CORE_TOKENS) | {
 
 def is_core_result(label):
     """覆盖率只认四类带编号主结论（Theorem / Lemma / Proposition / Corollary）。"""
-    for tok in re.findall(r'[A-Za-z]+', str(label or '').lower()):
+    for tok in re.findall(r'[a-zéè]+', str(label or '').lower()):
         if tok in NON_CORE_TOKENS:
             return False
         if tok in CORE_TOKENS:
@@ -376,7 +377,7 @@ def _label_atoms(label):
     """和 ci.atoms 一样按类别和编号匹配，例如 Lem. 2.4 与 Lemma 2.4 (ii)。"""
     label = str(label or '').lower()
     out, kind, end = set(), None, None
-    for match in re.finditer(r'[a-z]+|\d+(?:\.\d+)*', label):
+    for match in re.finditer(r'[a-zéè]+|\d+(?:\.\d+)*', label):
         tok = match.group()
         if end is not None and match.start() < end:   # 已被子项 (a)、(ii) 用掉
             continue
@@ -560,7 +561,7 @@ def full_prompt(pid):
     head = ('# 论文审计台：你要做的事\n\n'
             '1. 每次开工先运行 `python3 desk.py mine --json`，有要你处理的（disputed 的命题、自己冻结了还没证明或证伪的命题）先处理。\n'
             '2. 补缺、证明接力无需领取。整篇任务先运行 `python3 desk.py claim <arXiv 编号> --wait --json`。'
-            '收到 review_required 就先按 review 做完同批全部盲写，再证等价，之后用 resume 重新领。确认领到再开工。'
+            '收到 review_required 就先按 review 盲写这一条，再证等价，之后用 resume 重新领。确认领到再开工。'
             '本机 Codex 会尝试自动识别模型和推理强度。需要补报时加 `--model <模型 id>`，知道强度再加 `--effort <推理强度>`。\n'
             '3. 先交陈述：按下面的规则写 meta.json 和 claims.lean，不用附证明。先 `python3 desk.py lean-check formalise meta.json claims.lean --json`，\n'
             '   通过后 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，等登记后用 mine 跟进。\n'
@@ -1018,7 +1019,7 @@ def mine_rows(lean, leases, user):
                 row['message'] = ((f'两版证不出等价，第二版重写过 {redos} 次还是证不出，等人来看' if redos >= SECOND_REDOS and not rescue else
                                    '两版证不出等价，模型也没判出是哪一版读错了，会接着补证等价或重写第二版') if d else
                                   '等另一位参与者的第二版和它证出等价' if sec else
-                                  '等派来的参与者照原文盲写第二版（交一份审一份），之后证明等价')
+                                  '等其他参与者照原文盲写第二版，之后证明等价')
                 waiting.append(row)
             elif reports and all(r.get('auto') for r in reports):
                 row.update(status='confirmed', message='公示前审计台 AI 对照原文复核写法（两家模型），通过后走自动关卡')
@@ -1130,8 +1131,6 @@ def duty_rows(lean, duties, user):
             continue
         if any(e.get('other') == orig['id'] for e in b.get('equiv') or []):
             continue
-        if any(row['status'] == 'duty' and row['paper'] == f.get('paper') for row in rows):
-            continue  # 同批盲写完成前不提示查看原版
         if orig['status'] != 'pending' and view(orig).get('equiv'):
             continue   # 原版已经和别人的版本证出等价了，这份第二版不用再证
         rows.append(dict(claim=b['id'], paper=f.get('paper'), status='peer_equiv', of=orig['id'],
@@ -1210,7 +1209,7 @@ def mine(user):
         if credit.get('source') == 'AI4math':
             early_points += credit.get('points', 0)
         else:
-            points += credit.get('points', 0)
+            points = round(points + credit.get('points', 0), 2)
     auth_errs = latest_ai_auth_errors()
     history = [r for r in done if r['status'] == 'superseded']
     done = [r for r in done if r['status'] != 'superseded']
@@ -2197,7 +2196,7 @@ def main():
         sys.exit(1)
     elif a[0] == 'duty':
         need(len(a) == 1, 'duty')
-        submit('duty', '领一份复核（交一份审一份）。', [], wait)
+        submit('duty', '主动领取复核，也可能接到历史任务。', [], wait)
     elif a[0] == 'second':
         need(len(a) == 3 and CLAIM.match(a[1]) and 's' not in a[1].split('.')[0] and Path(a[2]).is_file(),
              'second A<n>.claim_k <second.lean>')

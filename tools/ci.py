@@ -52,13 +52,12 @@ STATUS_ZH = {
 MAX_ADDS_PER_DAY = 100  # 每人每天（UTC）最多推荐几篇：只防脚本失控刷满待审区，正常推荐碰不到
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
-    # 统一积分（2026-12-12）：按篇给分，每项都乘知名度倍数（ci.fame）；每人每篇论文每项只算一次。
-    # 全部历史按这套规则重算。2026-12-15 起第二版交给参与者（交一份审一份），加一项复核分。
-    audit=20,           # 审完一篇论文：覆盖全部主结论（审计台 AI 清点），写成命题的至少三分之二证完；按证完的条数占全部主结论的比例给，跳过的不给分
+    # 审计、复核以 10 条独立主结论为基准，乘 √(主结论数/10)、原有知名度倍数和有效完成比例。
+    audit=20,
     main=30,            # 证出论文的主定理（审计台 AI 指出哪条是主定理；证明要过第二版等价）
     problem=30,         # 找到论文的错：自己写的命题被确认有问题（冻结 + 自己的 Lean 反例 + 别人盲写的第二版证明等价）
     problem_misprint=5, # 找到错的基础档：Lean 确认后、定性之前先记这档；判为笔误或轻微就停在这档，判为实质性补到 problem（只升不降）
-    peer=10,            # 复核：派给你的命题照原文盲写第二版，并和原版证出等价（每人每篇一次）
+    peer=10,            # 独立盲写并核验，按已验收的原文结论份额给分
     recommend=5,        # 推荐：你推荐的论文被别人审完，或被别人找到实质性问题（每篇一次；只有推荐人自己做出来的不算）
 )
 # 指出别人的形式化写错了（misformal 被采纳、命题作废）：核对形式化交给审计台 AI 的审核、第二版和等价，2026-12-13 起不再计分。
@@ -70,7 +69,8 @@ LANDMARK_FAME = 20      # 里程碑论文保底倍数（高引按实际更高算
 # 贡献榜认的分项：现在的规则，加上旧规则的分项（早期记录和以前的明细仍按原样显示）
 LEAN_KINDS = set(LEAN_POINTS) | {'correct', 'formalise', 'prove', 'review', 'equiv', 'refute', 'second', 'found', 'refute_misprint', 'second_misprint', 'found_misprint'}
 STATUSES = {'pass', 'fail', 'untestable'}
-KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
+KINDS = {'théorème': 'theorem', 'theoreme': 'theorem', 'lemme': 'lemma', 'corollaire': 'corollary',
+         'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
          'prop': 'proposition', 'corollary': 'corollary', 'cor': 'corollary', 'example': 'example', 'ex': 'example',
          'definition': 'definition', 'def': 'definition', 'conjecture': 'conjecture', 'remark': 'remark',
          'table': 'table', 'figure': 'figure', 'algorithm': 'algorithm', 'construction': 'construction',
@@ -84,7 +84,7 @@ NON_CORE_TOKENS = {k for k, v in KINDS.items() if v not in CORE_KINDS} | {
 def is_core_result(label):
     """覆盖率只认四类带编号主结论（Theorem / Lemma / Proposition / Corollary），
     排除 Example / Remark / Observation / Fact / Claim / Reduction / Equation / Section / Appendix 等。"""
-    for tok in re.findall(r'[A-Za-z]+', str(label or '').lower()):
+    for tok in re.findall(r'[a-zéè]+', str(label or '').lower()):
         if tok in NON_CORE_TOKENS:
             return False
         if tok in KINDS:
@@ -372,7 +372,7 @@ def atoms(label):
     """标签里的「Theorem 5.2」「Lemma 4」这类编号，用来匹配两个人写法不同的同一条结论。"""
     label = str(label or '').lower()
     out, kind, end = set(), None, None
-    for match in re.finditer(r'[a-z]+|\d+(?:\.\d+)*', label):
+    for match in re.finditer(r'[a-zéè]+|\d+(?:\.\d+)*', label):
         tok = match.group()
         if end is not None and match.start() < end:   # 已被子项 (a)、(ii) 用掉
             continue
@@ -411,7 +411,7 @@ PAGE = re.compile(r'^\W*(?:pdf\s+)?pp?\.\s*\d+(?:\s*[-–—]\s*\d+)?\s*[,，:�
 def _head(label):
     """标签打头的那条主结论：(类型, 编号, 子项)。认 Theorem 2.1、Lemma B.0.2、Theorem A；没有编号的返回 None。"""
     label = PAGE.sub('', str(label or ''))   # 「PDF p. 8, Theorem 4.1」先去掉页码
-    m = re.match(r"\W*(?:main\s+)?([a-z]+)\.?\s*([ivxl]+(?:\.\d+)+|(?:[a-z]\.?)?\d+(?:[.-]\d+)*|[a-z](?![a-z]))(['’*]*)", str(label or '').lower())
+    m = re.match(r"\W*(?:main\s+)?([a-zéè]+)\.?\s*([ivxl]+(?:\.\d+)+|(?:[a-z]\.?)?\d+(?:[.-]\d+)*|[a-z](?![a-z]))(['’*]*)", str(label or '').lower())
     if not m or KINDS.get(m[1]) not in CORE_KINDS:
         return None
     return KINDS[m[1]], m[2] + m[3].replace('’', "'"), _subitems(str(label).lower()[m.end():])[0]
@@ -427,8 +427,8 @@ def states_result(result, label):
 
 
 NUM = r"(?:[ivxl]+(?:\.\d+)+|(?:[a-z]\.?)?\d+(?:\.\d+)*|[a-z](?![a-z]))['’*]*"
-ITEM = re.compile(rf'\s*(?:(?:main\s+)?([a-z]+)\.?\s*)?(?<![a-z])({NUM})')
-RANGE_END = re.compile(rf'\s*(?:[-–—~～]|to\b)\s*(?:[a-z]+\.?\s*)?({NUM})')
+ITEM = re.compile(rf'\s*(?:(?:main\s+)?([a-zéè]+)\.?\s*)?(?<![a-z])({NUM})')
+RANGE_END = re.compile(rf'\s*(?:[-–—~～]|to\b)\s*(?:[a-zéè]+\.?\s*)?({NUM})')
 PLURAL = {'theorems': 'theorem', 'thms': 'theorem', 'lemmas': 'lemma', 'lemmata': 'lemma', 'propositions': 'proposition',
           'props': 'proposition', 'corollaries': 'corollary', 'cors': 'corollary'}
 
@@ -759,12 +759,12 @@ def board(subs, tasks=(), credits=None):
         if not isinstance(c, dict) or c.get('kind') not in LEAN_KINDS or not c.get('user'):
             continue
         b = new(c['user'])
-        pts = int(c.get('points', 0))
+        pts = c.get('points', 0)
         if c.get('source') == 'AI4math':   # 早期内部流水线的分：只作荣誉记录，不进总分
             b['early_points'] += pts
             continue
-        b['points'] += pts
-        b['lean_points'] += pts
+        b['points'] = round(b['points'] + pts, 2)
+        b['lean_points'] = b['points']
         b['lean'][c['kind']] = b['lean'].get(c['kind'], 0) + int(c.get('count', 1))
     for s in subs:
         if s['status'] not in ('accepted', 'needs_check') or not s.get('points'):
@@ -1415,10 +1415,15 @@ def unresolved_papers(lean, user, leases=None):
     """user 名下还没有任何命题过审的论文：自己的形式化全是 pending/disputed 的，加上领取中、还没交的。"""
     u, alive, have = user.lower(), set(), set()
     for c in (lean.get('claims') or {}).values():
-        if (c.get('user') or '').lower() == u:
-            have.add(c['paper'])
-            if c.get('status') in ('frozen', 'proved', 'refuted'):
-                alive.add(c['paper'])
+        if (c.get('user') or '').lower() != u:
+            continue
+        # 盲写的是别人的论文，不占自己的未过审名额。
+        f = (lean.get('forms') or {}).get(c.get('form')) or {}
+        if c.get('status') == 'second' or f.get('second_of'):
+            continue
+        have.add(c['paper'])
+        if c.get('status') in ('frozen', 'proved', 'refuted'):
+            alive.add(c['paper'])
     leased = {k for k, v in (leases or {}).items() if (v.get('user') or '').lower() == u and v.get('status') == 'claimed'}
     return (have - alive) | (leased - alive)
 
@@ -1497,9 +1502,6 @@ def claim():
     if pid in mine and not c.get('slot'):
         return say(tag(f'已经领到 `{pid}`，继续这篇。', 'ok', paper=pid, version=c.get('version'),
                        until=later_than(c['at'], LEASE_HOURS / 24), next=f'python3 desk.py prompt {sh(pid)} --json'), quiet=True)
-    gate = None if owner and owner.lower() == it['user'].lower() else quality_gate(lean, it['user'], pid, claims)
-    if gate:
-        return say(tag(gate, 'rejected', paper=pid, next='python3 desk.py mine --json'))
     if any(claims[k].get('slot', 1) == 1 for k in mine) or pid in mine:
         return say(tag('请先完成手上已领的论文。', 'rejected', reason='finish_claim', papers=mine,
                        next='python3 desk.py mine --json'))
@@ -1508,11 +1510,14 @@ def claim():
         lean.setdefault('claims', {})
         rows = lean_desk.review_before_claim(lean, it['user'], it['number'], pid)
         if rows:
-            msg = '先完成这批复核，再领新论文。当前没有占用目标论文。'
+            msg = '先复核这一条，完成后再检查有无待复核命题。当前没有占用目标论文。'
             details = lean_desk.duty_text(lean, [lean['claims'][r['claim']] for r in rows]) if rows[0]['kind'] == 'second' else rows[0]['next']
             lean_desk.save_progress(lean)
             return say(tag(msg + '\n\n' + details, 'review_required', paper=pid, review=rows, message=msg,
                            next=rows[0]['next'], resume=f'python3 desk.py claim {sh(pid)} --wait --json'), quiet=True)
+    gate = None if owner and owner.lower() == it['user'].lower() else quality_gate(lean, it['user'], pid, claims)
+    if gate:
+        return say(tag(gate, 'rejected', paper=pid, next='python3 desk.py mine --json'))
     version = latest_version(pid)
     reserve_paper(claims, pid, it, version)
     save('claims.json', claims)

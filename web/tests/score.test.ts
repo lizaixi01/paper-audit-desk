@@ -22,9 +22,9 @@ const credits: LeanCredit[] = [
 describe('score rules', () => {
   it('lists the unified rules first and keeps the historical kinds', () => {
     expect(SCORE_KINDS.slice(0, 7).map((k) => k.kind)).toEqual(['audit', 'main', 'problem', 'problem_misprint', 'peer', 'recommend', 'correct'])
-    expect(SCORE_KINDS.find((k) => k.kind === 'peer')).toMatchObject({ label: '复核', unit: '篇', base: 10 })
+    expect(SCORE_KINDS.find((k) => k.kind === 'peer')).toMatchObject({ label: '复核', unit: '条', base: 10 })
     expect(SCORE_KINDS.find((k) => k.kind === 'problem')).toMatchObject({ label: '找到问题', unit: '篇', base: 30 })
-    expect(SCORE_KINDS.find((k) => k.kind === 'audit')).toMatchObject({ label: '审完一篇', unit: '篇', base: 20 })
+    expect(SCORE_KINDS.find((k) => k.kind === 'audit')).toMatchObject({ label: '审计贡献', unit: '条', base: 20 })
     // 指出形式化写错 2026-12-13 起不计分，之前的明细作为旧分项照常显示
     expect(SCORE_KINDS.find((k) => k.kind === 'correct')).toMatchObject({ label: '指出形式化写错（旧）', base: 15 })
     for (const kind of ['prove', 'formalise', 'refute', 'second', 'review', 'equiv', 'refute_misprint', 'second_misprint']) {
@@ -34,7 +34,7 @@ describe('score rules', () => {
 
   it('publishes six per-paper rules, all times the fame multiplier', () => {
     expect(SCORE_RULES).toHaveLength(6)
-    expect(SCORE_RULES.map((r) => r.points)).toEqual(['20 × 倍数', '+30 × 倍数', '+30 × 倍数', '+5 × 倍数', '+10 × 倍数', '+5 × 倍数'])
+    expect(SCORE_RULES.map((r) => r.points)).toEqual(['20 × 工作量 × 倍数', '+30 × 倍数', '+30 × 倍数', '+5 × 倍数', '10 × 工作量 × 倍数', '+5 × 倍数'])
   })
 
   it('keeps FAME_EXAMPLES consistent with bountyOf up to 50', () => {
@@ -57,7 +57,7 @@ describe('compositionFor', () => {
     expect(comp.estimated).toBe(false)
     expect(comp.parts.map((p) => p.kind)).toEqual(['problem', 'audit', 'main', 'problem_misprint'])
     expect(comp.parts[0]).toMatchObject({ label: '找到问题', unit: '篇', count: 1, points: 99 })
-    expect(comp.parts[1]).toMatchObject({ label: '审完一篇', unit: '篇', count: 2, points: 40 })
+    expect(comp.parts[1]).toMatchObject({ label: '审计贡献', unit: '条', count: 2, points: 40 })
     expect(comp.parts[3]).toMatchObject({ label: '找到问题（基础分：笔误、轻微或待定性）', unit: '篇', count: 1, points: 5 })
     expect(comp.total).toBe(174)
     expect(comp.parts.reduce((sum, p) => sum + p.points, 0)).toBe(comp.total)
@@ -67,6 +67,19 @@ describe('compositionFor', () => {
     const comp = compositionFor(credits, 'alice', { audit: 4 })
     expect(comp.parts.find((p) => p.kind === 'audit')?.count).toBe(4)
     expect(comp.parts.find((p) => p.kind === 'main')?.count).toBe(1)
+  })
+
+  it('keeps hundredths for per-claim contributions and never guesses them from counts', () => {
+    const comp = compositionFor([
+      { user: 'x', kind: 'audit', count: 1, points: 0.1 },
+      { user: 'x', kind: 'audit', count: 1, points: 0.2 },
+      { user: 'x', kind: 'peer', count: 1, points: 0.29 },
+    ], 'x')
+    expect(comp.total).toBe(0.59)
+    expect(comp.parts[0]).toMatchObject({ points: 0.3, count: 2 })
+    const missing = compositionFor([], 'x', { audit: 2, peer: 1 })
+    expect(missing.parts).toEqual([])
+    expect(shownTotal(missing, 0.59)).toBe(0.59)
   })
 
   it('knows every kind that appears in lean_credits.json', async () => {
@@ -137,7 +150,7 @@ describe('compositionFor', () => {
       const comp = compositionFor(creditsJson, entry.user, entry.lean)
       expect(comp.estimated, entry.user).toBe(false)
       expect(comp.total, entry.user).toBe(num(entry.points))
-      expect(comp.parts.reduce((sum, p) => sum + p.points, 0), entry.user).toBe(num(entry.points))
+      expect(comp.parts.reduce((sum, p) => sum + Math.round(p.points * 100), 0), entry.user).toBe(Math.round(num(entry.points) * 100))
     }
   })
 

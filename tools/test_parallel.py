@@ -42,7 +42,7 @@ class Parallel(old.FlowBase):
         self.sent = []
         self.tasks = [dict(id=f'2501.{i:05}', topic='graph', citations=100*i, year=2026) for i in range(1, 121)]
         ci.save('tasks.json', self.tasks)
-        self.seed(20)
+        self.seed(20, size=1)
 
     def seed(self, papers, size=2):
         s = {'forms': {}, 'claims': {}}
@@ -100,14 +100,14 @@ class Parallel(old.FlowBase):
         self.assertEqual(len(self.sent), 1)
         self.poll.assert_called_once()
         self.assertEqual(set(self.index['leases']), {t['id'] for t in self.tasks[-30:]})
-        self.assertEqual(len(self.index['duties']), 40)  # 同一篇两条盲写，超过旧的 24 条上限
+        self.assertEqual(len(self.index['duties']), 20)
         self.assertEqual(agent.dispatch('next_task')['status'], 'waiting')
         for r in rows:
             self.assertEqual(r['progress']['started'], 30)
             if r['kind'] == 'second':
                 self.assertNotIn('modules', r)
                 self.assertNotIn('never show this', str(r))
-                self.assertEqual(r['remaining'], 2)
+                self.assertEqual(r['remaining'], 1)
                 self.assertNotIn(r['paper'], ['2401.00020', '2401.00021'])
         # 同一轮后端重放仍返回原任务。另一台机器用相同用户重领不会派出第二份。
         self.assertEqual(self.batch(1001, self.sent[0])['assignments'], self.results[1001]['assignments'])
@@ -133,6 +133,55 @@ class Parallel(old.FlowBase):
         self.assertEqual(len({r['paper'] for r in ready}), 50)
         self.assertEqual(len(self.sent), 1)
 
+    def test_117_claims_in_one_paper_with_50_agents(self):
+        self.seed(1, size=117)
+        self.start()
+        seen = set()
+        for wave, expected in enumerate((50, 50, 17)):
+            rows = simultaneous(50, lambda i: agent.dispatch('next_task', worker=i+1))
+            # 先等领取请求都返回。实际客户端按 retry_after 轮询，不在后端写入期间忙等。
+            waiting = [w for w, r in enumerate(rows) if r['status'] == 'pending']
+            if waiting:
+                retry = simultaneous(len(waiting), lambda i: agent.dispatch('next_task', worker=waiting[i]+1))
+                for w, result in zip(waiting, retry):
+                    rows[w] = result
+            self.assertEqual(len(self.sent), wave+1)
+            self.assertTrue(all(r['status'] == 'ready' for r in rows), Counter(r['status'] for r in rows))
+            duties = [r for r in rows if r['kind'] == 'second']
+            self.assertEqual(len(duties), expected)
+            self.assertEqual(len(set(r['paper'] for r in rows if r['kind'] == 'formalise')), 50-expected)
+            self.assertEqual(len({r['task_id'] for r in rows}), 50)
+            self.assertEqual({r['paper'] for r in duties}, {'2401.00000'})
+            self.assertTrue(all('modules' not in r for r in duties))
+            s = ld.state()
+            for r in duties:
+                cid = r['claim']
+                self.assertNotIn(cid, seen)
+                seen.add(cid)
+                sid = ld.second_id(cid)
+                bid = sid + '.claim_1'
+                # 模拟这一条盲写和等价已验收，保留真实的调度、任务号和回执。
+                s['forms'][sid] = dict(id=sid, user='bob', paper=r['paper'], second_of=cid,
+                                       issue=3000+len(seen), at=ci.now(), skipped=[])
+                s['claims'][bid] = dict(id=bid, form=sid, paper=r['paper'], user='bob', status='second',
+                                        label=r['label'], reports=[], result=None, reviews=[], equiv=[dict(other=cid, user='bob')])
+                s['claims'][cid]['equiv'] = [dict(other=bid, user='bob')]
+            ld.save_state(s)
+            self.refresh()
+        self.assertEqual(len(seen), 117)
+        self.assertEqual(len(self.index['leases']), 33)
+
+    def test_equiv_shows_one_claim_without_sibling_or_comments(self):
+        txt = ('import Mathlib\nnamespace Audit.A1\n-- unrelated secret\n'
+               'def value : Nat := 3\ndef claim_1 : Prop := value = 3\n'
+               'def claim_2 : Prop := value = 9\nend Audit.A1\n')
+        with mock.patch.object(agent, 'source', return_value=txt):
+            out = agent.equiv_source('test', 'A1.claim_1')
+        self.assertIn('def claim_1', out)
+        self.assertIn('def value', out)
+        self.assertNotIn('claim_2', out)
+        self.assertNotIn('secret', out)
+
     def test_same_git_revision_until_new_receipt_arrives(self):
         plan = dict(jobs={}, batch=dict(kind='claim', issue=99, slots=[1], papers=['2501.00001']))
         self.index['ref'] = 'a' * 40
@@ -141,7 +190,7 @@ class Parallel(old.FlowBase):
             agent.shared_index(plan)
             cached.assert_called_once_with('a' * 40)
             agent.settle(plan, None, {99: dict(status='ok', kind='claim', assignments=[
-                dict(slot=1, paper='2401.00001', issue=99, kind='review')])})
+                dict(slot=1, paper='2401.00001', issue=99, kind='review', claim='A101.claim_1')])})
             self.assertNotIn('head', plan)
             self.index['ref'] = 'b' * 40
             self.assertEqual(agent.shared_index(plan)['ref'], 'b' * 40)
@@ -242,9 +291,9 @@ class Parallel(old.FlowBase):
                 self.assertEqual(first['kind'], 'equiv')  # 不等其他人盲写
         self.assertEqual(first['kind'], 'batch')
         self.assertEqual(self.sent[-1]['slots'], [1])
-        self.assertEqual(agent.dispatch('next_task', worker=1)['kind'], 'formalise')
+        self.assertEqual(agent.dispatch('next_task', worker=1)['kind'], 'second')
         self.assertEqual(agent.dispatch('next_task', worker=2)['task_id'], other['task_id'])
-        self.assertEqual(len(self.index['leases']), 1)
+        self.assertFalse(self.index['leases'])
 
     def test_validation_and_target(self):
         for slots in ([1, 1], [0], [51], ['2'], [False]):
@@ -254,11 +303,30 @@ class Parallel(old.FlowBase):
         self.seed(0)
         self.start(count=3)
         self.assertEqual(len(self.index['leases']), 3)
-        self.assertEqual(len(self.sent[0]['slots']), 3)
+        self.assertEqual(self.sent[0]['limit'], 3)
         for _ in range(3):
             self.assertEqual(agent.dispatch('next_task')['status'], 'ready')
         self.assertEqual(agent.dispatch('next_task')['status'], 'waiting')
         self.assertEqual(len(self.sent), 1)
+
+    def test_same_paper_disjoint_across_accounts_and_short_goal(self):
+        self.seed(1, size=55)
+        # 去掉 seed 中仅用来测本人回避的那篇，保证两人可接的队列相同。
+        s = ld.state()
+        s['forms']['A101']['review_first'] = False
+        ld.save_state(s)
+        self.refresh()
+        self.start(count=1)
+        first = self.results[1001]['assignments']
+        self.assertEqual(len({a['claim'] for a in first}), 50)
+        self.assertEqual(self.index['leases'], {})
+        # 第二个账号不能重复领已经派出的 50 条，只能拿剩余 5 条和 1 篇新论文。
+        req = dict(slots=list(range(1, 51)), papers=['2501.00001', '2501.00002'], limit=1)
+        second = self.batch(1002, req, user='carol')['assignments']
+        self.assertEqual([a['kind'] for a in second], ['review'] * 5 + ['claim'])
+        self.assertEqual(len({a['claim'] for a in first + second[:-1]}), 55)
+        self.assertEqual(self.batch(1002, req, user='carol')['assignments'], second)
+        self.assertEqual(list(self.index['leases']), ['2501.00001'])
 
     def test_versions_in_one_request(self):
         with mock.patch.dict(os.environ, DESK_NO_ARXIV=''), mock.patch.object(ci, '_get', return_value=(200,

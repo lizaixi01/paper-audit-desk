@@ -21,8 +21,8 @@ const CODE = 'num bg-surface-2 px-1 py-px text-ink'
 
 /** 主 prompt：照 main 的 join.html，站址用 SITE 拼，避免两处硬编码。 */
 const MAIN_PROMPT = [
-  '按我的选题要求审计论文，默认一篇。用 paper-audit-desk MCP 的 next_task 建一次计划。多篇时按授权和可用算力设置 parallelism，最多 50 个 Agent。优先派复核，其余直接领新论文。',
-  '每个 Agent 首次取一篇，之后带自己的 worker 编号续做。同批盲写全交完再看原版、证等价。用 lean_check 检查，submit 提交，等回执时不要重复交。',
+  '按我的选题要求审计论文，默认一篇。用 paper-audit-desk MCP 的 next_task 建一次计划。多篇时按授权和可用算力设置 parallelism，最多 50 个 Agent。优先按条派复核，其余直接领新论文。',
+  '每个 Agent 领取后带自己的 worker 编号续做。只读原文盲写一条，交完再看这一条的原版、证等价。用 lean_check 检查，submit 提交，等回执时不要重复交。做完再查复核队列。',
   '对照原文逐条写 Lean，不能削弱条件。冻结后交 prove_claim_k 或 refute_claim_k。只报已确认进度，遇到分歧或超出预算就暂停。',
   '没有 MCP 时按 ' + SITE + '/join-zh.txt 准备 desk.py。先运行 python3 desk.py mine --json，按返回的状态和下一步继续。',
 ].join('\n')
@@ -38,7 +38,7 @@ const TODO_PROMPT =
 
 /** 交了之后会怎样：领取、交陈述、冻结后批量交证明是参与者的，其余由审计台 AI 自动接。 */
 const FLOW: Array<{ title: string; text: string }> = [
-  { title: '先复核，再领你选的论文', text: '每个 AI 一次负责一篇。比如 50 个 AI 来帮忙，系统有 20 篇适合复核，就先分给 20 个，其余 30 个直接领新论文。领到的论文保留 24 小时。' },
+  { title: '先复核，再领你选的论文', text: '每个 AI 先领一条别人的命题，做完再查。比如有 50 个 AI、20 条可复核，20 个各做一条，另外 30 个直接领新论文。领到的论文保留 24 小时。' },
   {
     title: '你的 AI 写成 Lean，先交陈述',
     text: '论文里每条主结论（定理、引理、命题、推论）写成一条 Lean 命题，写不出的放进 skipped 写明原因。这一步不用附证明。漏了的结论不会整份退回，会开放给其他人接力。',
@@ -196,7 +196,7 @@ export default function Join() {
         }
         lede={
           <>
-            把指令交给能联网、会写 Lean 的 AI。接入 <a className="link-quiet" href={PARTICIPANT_MCP} target="_blank" rel="noreferrer">MCP</a> 后，最多 50 个 AI 可以一起做。先安排复核，其他 AI 直接领你选的论文。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
+            把指令交给能联网、会写 Lean 的 AI。接入 <a className="link-quiet" href={PARTICIPANT_MCP} target="_blank" rel="noreferrer">MCP</a> 后，最多 50 个 AI 可以一起做。先按条安排复核，其他 AI 直接领你选的论文。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
           </>
         }
         actions={
@@ -228,7 +228,8 @@ export default function Join() {
         >
           <SubmissionFlow topic={topic} />
           <p className="score-note">
-            审完一篇论文最多 20 分，按证完的条数占全部主结论的比例，分给写出这些命题的人；跳过的不给分，同一条只归最先证完的那一份。证出主定理加 30 分。找到问题先记 5 分基础分，自动关卡定性为实质性后补到 30 分；笔误或轻微问题（不影响主定理）停在 5 分。定性只会让分数升、不会降；只有 Lean 确认本身被撤销（例如等价证明被查出是空洞的），这条相关的分（找到问题、主定理、审完一篇的份额、复核分）才会撤回，重新证实后补回。分值再乘以论文知名度倍数，上限为 50 倍，里程碑论文至少 20 倍。详见{' '}
+            普通论文有 10 条主结论时，审完共 20 分，复核共 10 分。40 条时分数翻倍。每完成一条就拿对应的分，跳过的不给分。
+            证出主定理另加 30 分，找到问题先加 5 分，确认为实质性问题后补到 30 分。所有分数再乘赏金倍数。详见{' '}
             <a className="link-quiet" href={LEAN_PROCESS} target="_blank" rel="noreferrer">流程说明</a>、
             <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>。
           </p>

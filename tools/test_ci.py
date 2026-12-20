@@ -506,6 +506,13 @@ class QualityGate(unittest.TestCase):
                                            reviews=[dict(user='desk-ai', verdict=v, at=f't{i:03d}')])
         return dict(claims=claims, forms={})
 
+    def test_reviewing_other_papers_does_not_fill_own_unresolved_quota(self):
+        s = self.lean(['problem'])
+        s['claims']['A2s1.claim_1'] = dict(form='A2s1', status='second', user='w', paper='p2')
+        s['forms']['A3s1'] = dict(second_of='A3.claim_1')
+        s['claims']['A3s1.claim_1'] = dict(form='A3s1', status='retired', user='w', paper='p3')
+        self.assertEqual(ci.unresolved_papers(s, 'W'), {'p0'})
+
     def test_low_quality_limits_new_papers(self):
         bad = self.lean(['problem'] * 8 + ['ok'] * 4, frozen=0)
         self.assertEqual(ci.quality(bad, 'W'), (12, 8))

@@ -49,7 +49,7 @@ export const claimPrompt = (id: string, title: string, citations: number, dirNam
     '原文：' + paperUrl(id),
     meta,
     '',
-    '已接 paper-audit-desk MCP 时，调用 next_task(' + JSON.stringify({ paper: id }) + ')。同批盲写全交完再看原版、证等价。每步用 lean_check 检查、submit 提交，再用 next_task 续做。等待回执时不要重交。',
+    '已接 paper-audit-desk MCP 时，调用 next_task(' + JSON.stringify({ paper: id }) + ')。先按条复核，交完盲写再看这一条的原版、证等价。每次做完先查复核队列，空了再领论文。每步用 lean_check 检查、submit 提交，再用 next_task 续做。等待回执时不要重交。',
     '未接 MCP 时按 ' + SITE + '/join-zh.txt 准备 desk.py，使用以下命令。',
     '1. 运行 python3 desk.py claim ' + shellArg(id) + ' --wait --json。收到 review_required 先按 review 做完复核，再用 resume 重试。确认领到才用 python3 desk.py prompt ' + shellArg(id) + ' 查看要求。',
     '2. 先交陈述。每条主结论写成 def claim_k : Prop，写不出的在 skipped 里说明原因。预检通过后用 python3 desk.py formalise ' + shellArg(id) + ' meta.json claims.lean --wait --json 提交。',

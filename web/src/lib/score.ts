@@ -1,5 +1,5 @@
 import type { LeanCredit, Num } from './types'
-import { num, term } from './format'
+import { num, roundScore, term } from './format'
 
 /** 计分动作的展示元数据；base 是公开规则里的基础分值，只用于明细缺失时折算与规则表。 */
 export interface ScoreKind {
@@ -10,15 +10,15 @@ export interface ScoreKind {
 }
 
 /**
- * 规则表顺序：先列统一积分（2026-12-12，按篇给分，全部历史按它重算），
+ * 先列统一积分，审计与复核按原文结论分配。
  * 再列历史项——kind 继续保留，旧明细（如 AI4math 导入的）仍要能展示。
  */
 export const SCORE_KINDS: readonly ScoreKind[] = [
-  { kind: 'audit', label: '审完一篇', unit: '篇', base: 20 },
+  { kind: 'audit', label: '审计贡献', unit: '条', base: 20 },
   { kind: 'main', label: '证出主定理', unit: '篇', base: 30 },
   { kind: 'problem', label: '找到问题', unit: '篇', base: 30 },
   { kind: 'problem_misprint', label: '找到问题（基础分：笔误、轻微或待定性）', unit: '篇', base: 5 },
-  { kind: 'peer', label: '复核', unit: '篇', base: 10 },
+  { kind: 'peer', label: '复核', unit: '条', base: 10 },
   { kind: 'recommend', label: '推荐论文', unit: '篇', base: 5 },
   { kind: 'correct', label: '指出形式化写错（旧）', unit: '篇', base: 15 },
   { kind: 'prove', label: '证明（旧）', unit: '条', base: 8 },
@@ -41,11 +41,11 @@ export interface ScoreRule {
 }
 
 export const SCORE_RULES: readonly ScoreRule[] = [
-  { label: '审完一篇论文（大家合起来覆盖全部主结论，写成命题的三分之二以上证明或证伪；按证完的条数占全部主结论的比例，分给写出这些命题的人；跳过的不给分，同一条只归最先证完的那一份）', points: '20 × 倍数', unit: '篇' },
+  { label: '审计贡献（只分已证明或证伪、复核通过的部分）', points: '20 × 工作量 × 倍数', unit: '整篇' },
   { label: '证出论文的主定理', points: '+30 × 倍数', unit: '篇' },
   { label: '找到论文的问题（Lean 确认，自动关卡定性为实质性；从基础分补到这一档）', points: '+30 × 倍数', unit: '篇' },
   { label: '找到问题的基础分（Lean 确认后先记；定性为笔误或轻微问题就停在这一档；定性只升不降，Lean 确认被撤销时撤回）', points: '+5 × 倍数', unit: '篇' },
-  { label: '复核别人的论文（交一份审一份：派给你的命题照原文盲写第二版，并和原版证出等价）', points: '+10 × 倍数', unit: '篇' },
+  { label: '复核别人的命题（独立写第二版，等价通过并核对原文，或裁决确认原版有误）', points: '10 × 工作量 × 倍数', unit: '整篇' },
   { label: '推荐论文（你推荐的论文被别人审完，或被别人找到实质性问题；每篇一次，只推荐或只进待领池不给分）', points: '+5 × 倍数', unit: '篇' },
 ]
 
@@ -82,7 +82,7 @@ export const EMPTY_COMPOSITION: Composition = { parts: [], total: 0, estimated: 
 const byPoints = (a: ScorePart, b: ScorePart): number =>
   b.points - a.points || b.count - a.count || a.kind.localeCompare(b.kind)
 
-const totalOf = (parts: ScorePart[]): number => parts.reduce((sum, p) => sum + p.points, 0)
+const totalOf = (parts: ScorePart[]): number => roundScore(parts.reduce((sum, p) => sum + p.points, 0))
 
 /**
  * 页面展示的总分。
@@ -97,6 +97,7 @@ function estimateFromLean(leanCounts?: Record<string, Num> | null): ScorePart[] 
   if (!leanCounts) return []
   const parts: ScorePart[] = []
   for (const info of SCORE_KINDS) {
+    if (info.kind === 'audit' || info.kind === 'peer') continue // 缺原文总数和完成比例时无法折算
     const count = num(leanCounts[info.kind])
     if (count <= 0) continue
     parts.push({ kind: info.kind, label: info.label, unit: info.unit, count, points: count * info.base })
@@ -139,7 +140,7 @@ export function compositionFor(
     const leanCount = num(leanCounts?.[info.kind])
     const count = leanCount > 0 ? leanCount : row.count > 0 ? row.count : Math.max(1, Math.round(row.points / info.base))
     if (count <= 0) continue
-    parts.push({ kind: info.kind, label: info.label, unit: info.unit, count, points: row.points })
+    parts.push({ kind: info.kind, label: info.label, unit: info.unit, count, points: roundScore(row.points) })
   }
 
   if (parts.length) {
@@ -148,6 +149,6 @@ export function compositionFor(
   }
 
   const estimatedParts = estimateFromLean(leanCounts)
-  if (!estimatedParts.length) return EMPTY_COMPOSITION
+  if (!estimatedParts.length && !num(leanCounts?.audit) && !num(leanCounts?.peer)) return EMPTY_COMPOSITION
   return { parts: estimatedParts, total: totalOf(estimatedParts), estimated: true }
 }

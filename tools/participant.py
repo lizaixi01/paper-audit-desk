@@ -135,7 +135,7 @@ def work(index, user, plan):
         rows = desk.review_tasks(lean, index['duties'], user, [k for k in batch if k not in removed])
         if rows:
             receipt = index.get('receipts', {}).get(user.lower(), {})
-            if receipt.get('kind') == 'review' and receipt['paper'] == rows[0]['paper']:
+            if receipt.get('kind') == 'review' and receipt.get('claim') == rows[0]['claim']:
                 return dict(kind='parallel', paper=rows[0]['paper'])
             return dict(rows[0], remaining=len(rows))
 
@@ -186,11 +186,13 @@ def followups(index, user, plan):
 
 
 def progress(index, user, plan):
-    audits = {r.get('paper') for r in index['credits']
-              if r.get('kind') == 'audit' and r.get('user', '').lower() == user.lower()}
+    credited = [r for r in index['credits'] if r.get('kind') == 'audit' and
+                r.get('source', 'desk') == 'desk' and r.get('user', '').lower() == user.lower()]
+    audits = {r['paper'] for r in credited if r.get('complete') is True}
     done = len(audits.intersection(plan['papers']))
     return dict(target=plan['count'], started=len(plan['papers']), completed=done,
-                unfinished=len(plan['papers']) - done, skipped=len(plan['skipped']))
+                unfinished=len(plan['papers']) - done, skipped=len(plan['skipped']),
+                partial=len(({r['paper'] for r in credited} - audits).intersection(plan['papers'])))
 
 
 def source(ref, fid):
@@ -219,8 +221,19 @@ def correction_reason(index, cid):
     return next((r.get('note', '') for r in reversed(reviews) if r.get('verdict') == 'problem'), '')
 
 
+def equiv_source(ref, cid):
+    """等价证明只展示这一条和必要的定义，不泄露同篇其余盲写题。编译仍读完整模块。"""
+    fid, target = cid.split('.')
+    text = lc._without_comments(source(ref, fid))
+    piece = lc.strip_unused_proofs(text, target_claims={target}, prune_defs=True)
+    # 个别源文件中的声明相互依赖或缩进不规范，不能安全裁剪时不把其他命题发给作者。
+    if set(re.findall(r'\bclaim_\d+\b', piece)) - {target}:
+        return '本条依赖同篇其他命题，已隐藏模块。可提交等价证明试算，或等待审计台处理。'
+    return piece
+
+
 def describe(index, task):
-    """只在同批第二版全部记下后才提供原版。任务编号绑定本次操作，不能拿上次的答案交给下一条。"""
+    """一条盲写提交后，只对照该条。任务编号绑定本次操作。"""
     kind = task['kind']
     msg = {
         'second': '只读指定版本的原论文。不要看原版 Lean。用 import Mathlib 和 def claim_1 : Prop 盲写这一条，不附证明。',
@@ -244,7 +257,9 @@ def describe(index, task):
                 result['correction'] = dict(fix, why=correction_reason(index, fix['claim']))
     if kind == 'equiv':
         result['goal'] = f"Audit.{task['claim']} ↔ Audit.{task['other']}"
-    if modules(task):
+        result['modules'] = {cid.split('.')[0]: equiv_source(index['ref'], cid)
+                             for cid in (task['claim'], task['other'])}
+    elif modules(task):
         result['modules'] = {fid: source(index['ref'], fid) for fid in modules(task)}
     return result
 
@@ -316,7 +331,7 @@ def upload(task, lean, meta, model):
     kind = task['kind']
     if kind == 'batch':
         desk.JSON = True
-        body = json.dumps(dict(slots=task['slots'], papers=task['papers']))
+        body = json.dumps(dict(slots=task['slots'], papers=task['papers'], limit=task['limit']))
         url = desk.gh('--title', 'claim batch', body=body)
         return dict(status='pending', url=url)
     if kind == 'claim':
@@ -416,7 +431,7 @@ def advance(plan, user, action, *, task_id='', lean='', meta=None, model='', pre
         done = stats['completed'] >= stats['target']
         return dict(status='done' if done else 'waiting', progress=stats,
                     next='' if done else 'next_task', retry_after=0 if done else 300,
-                    message='已达到审计目标。' if done else '尚未结案，等待独立复核、原文审核或接力。')
+                    message='已达到审计目标。' if done else '部分得分不算完成，等待独立复核、原文审核或接力。')
     if task['kind'] == 'other_lease':
         return dict(status='blocked', progress=stats, paper=task['paper'], until=task['until'],
                     message='手上还有另一篇已领的论文，本计划不会替你改选。请先处理它或等领取到期。', next='next_task')
@@ -455,7 +470,7 @@ def advance(plan, user, action, *, task_id='', lean='', meta=None, model='', pre
 
 
 def prune(index, user, plan):
-    """未交稿就过期的名额还回目标。已提交的论文继续等审计分。"""
+    """未交稿就过期的名额还回目标。已提交的论文继续等全部主结论完成。"""
     authored = {f['paper'] for f in index['lean']['forms'].values()
                 if not f.get('second_of') and not f.get('all_skipped') and f['user'].lower() == user.lower()}
     leases = index['leases']
@@ -558,18 +573,21 @@ def settle(plan, worker, replies):
                 plan['skipped'].append(pid)
         return
 
-    used = {item['paper'] for item in jobs.values()}
+    used = {item.get('claim') or item['paper'] for item in jobs.values()}
+    available = pending.get('limit', len(pending['slots']))
     for item in r['assignments']:
         slot, pid = item['slot'], item['paper']
-        if (slot not in pending['slots'] or str(slot) in jobs or pid in used or item['issue'] != ref
+        unit = item.get('claim') if item['kind'] == 'review' else pid
+        if (slot not in pending['slots'] or str(slot) in jobs or not unit or unit in used or item['issue'] != ref
                 or item['kind'] not in ('claim', 'review')):
             raise ValueError('领取回执里出现了未请求或重复的任务。')
         if item['kind'] == 'claim':
-            if pid not in pending['papers'] or pid in plan['papers'] or len(plan['papers']) >= plan['count']:
+            available -= 1
+            if available < 0 or pid not in pending['papers'] or pid in plan['papers'] or len(plan['papers']) >= plan['count']:
                 raise ValueError('领取结果与选题计划不符。')
             plan['papers'].append(pid)
         jobs[str(slot)] = dict(item)
-        used.add(pid)
+        used.add(unit)
 
 
 def current_job(index, user, plan, job):
@@ -577,11 +595,13 @@ def current_job(index, user, plan, job):
     if job['kind'] == 'review':
         lean = index['lean']
         key = desk.turn_key(user, slot)
-        if index.get('receipts', {}).get(key, {}).get('issue') != job['issue']:
+        record = index.get('receipts', {}).get(key, {})
+        if record.get('issue') != job['issue'] or record.get('claim') != job.get('claim'):
             return
         batch = index['turns'].get(key, [])
         replaced = desk.replaced_claims(lean['forms'], lean['claims'])
-        batch = [cid for cid in batch if cid not in replaced and lean['claims'].get(cid, {}).get('paper') == pid]
+        batch = [cid for cid in batch if cid == job.get('claim') and cid not in replaced
+                 and lean['claims'].get(cid, {}).get('paper') == pid]
         rows = desk.review_tasks(lean, index['duties'], user, batch)
         if rows:
             return dict(rows[0], remaining=len(rows))
@@ -601,11 +621,22 @@ def job_key(user, job, task):
 
 
 def next_parallel(index, user, plan, worker, preview):
-    """无编号时只派空闲位置。带回编号时，仅续做该 Agent 的一篇。"""
+    """无编号时只派空闲位置。带回编号时，仅续做该 Agent 的当前任务。"""
     jobs = plan['jobs']
     prune(index, user, plan)
     stats = progress(index, user, plan)
     capacity = plan['parallelism']
+    # 同一份回执快照中，可能有许多位置已经由后台验收。一起释放，以便下一次只申请一批。
+    for key, job in list(jobs.items()):
+        if job['kind'] != 'review' or job.get('pending'):
+            continue
+        cid = job.get('claim')
+        c = index['lean']['claims'].get(cid)
+        if not c or c.get('differ') or c['status'] in ('retired', 'disputed'):
+            del jobs[key]
+        elif any(e.get('other') == cid.split('.')[0] + 's' + cid.split('_')[-1] + '.claim_1'
+                 for e in c.get('equiv', [])):
+            del jobs[key]
     for key, job in list(jobs.items()):
         if worker and job['slot'] != worker:
             continue
@@ -639,16 +670,16 @@ def next_parallel(index, user, plan, worker, preview):
                     return dict(status='preview', worker=slot, task=task, progress=stats, next='next_task')
                 job['active'] = job_key(user, job, task)
                 return dict(describe(index, task), status='ready', worker=slot, task_id=job['active'], progress=stats)
-        # 复核只占工作位置，不计进用户要完成的论文。先为复核人留出完成后领一篇的余量。
-        left = plan['count'] - len(plan['papers']) - sum(j['kind'] == 'review' for j in jobs.values())
+        # 复核不占新论文名额。所有空位都能复核，新论文最多领剩余目标数。
+        left = plan['count'] - len(plan['papers'])
         if left > 0:
-            slots = free[:left]
-            candidates = choices(index, user, plan)[:2 * len(slots)]
+            limit = min(len(free), left)
+            candidates = choices(index, user, plan)[:2 * limit]
             if candidates:
-                batch = dict(kind='batch', slots=slots, papers=[t['id'] for t in candidates])
+                batch = dict(kind='batch', slots=free, limit=limit, papers=[t['id'] for t in candidates])
                 if preview:
                     return dict(status='preview', progress=stats, task=batch, next='next_task',
-                                message='候选名单只供选题。正式派发时先找可复核的论文。')
+                                message='候选名单只供选题。正式派发时先找可复核的命题。')
                 plan['batch'] = dict(batch, kind='claim', sending=time.time())
                 return batch
             if not jobs:

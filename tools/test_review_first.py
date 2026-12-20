@@ -37,15 +37,19 @@ class ReviewFirst(old.FlowBase):
     def second(self):
         reply = self.request()
         self.assertEqual(reply['status'], 'review_required')
-        self.assertEqual(len(reply['review']), 2)
+        self.assertEqual(len(reply['review']), 1)
         self.assertNotIn('2501.00002', ci.load('claims.json', {}))
         self.assertNotIn('∀', str(reply))
         self.assertEqual(self.request('BoB', '2501.00003')['review'], reply['review'])
         self.assertIn('第二版编号', self.act('second A10.claim_1', old.SECOND_1, 'bob', 15))
-        self.assertEqual([r['kind'] for r in self.request()['review']], ['second'])
-        self.assertIn('同批全部盲写', self.act('equiv A10.claim_1 A10s1.claim_1', old.PROOF, 'bob', 50))
+        self.assertEqual([r['kind'] for r in self.request()['review']], ['equiv'])
+        # 另一个位置可独立接同篇第二条，不用等第一条证等价。
+        with mock.patch.dict(os.environ, ISSUE_TITLE='claim batch', ISSUE_NUMBER='43', ISSUE_USER='bob',
+                             ISSUE_BODY=json.dumps(dict(slots=[2], papers=['2501.00002']))):
+            ci.claim()
+        self.assertEqual(ci.load(ld.TURNS, {})['bob:2'], ['A10.claim_2'])
         self.assertIn('第二版编号', self.act('second A10.claim_2', old.SECOND, 'bob', 16))
-        self.assertEqual([r['kind'] for r in self.request()['review']], ['equiv', 'equiv'])
+        self.assertEqual([r['kind'] for r in self.request()['review']], ['equiv'])
 
     def test_review_first_no_hoarding_or_bypass(self):
         self.seed()
@@ -53,18 +57,23 @@ class ReviewFirst(old.FlowBase):
         self.second()
         self.assertIn('先领取', self.act('formalise 2501.00003', old.FORM, 'bob', 17))
         self.assertIn('等价证明通过', self.act('equiv A10.claim_1 A10s1.claim_1', old.PROOF, 'bob', 18))
-        self.assertEqual(self.request()['status'], 'review_required')
         self.act('equiv A10.claim_2 A10s2.claim_1', old.PROOF, 'bob', 19)
-        # 在乙做复核的途中出现一篇新任务，仍须让乙本轮领到自己指定的论文。
+        # 复核完即重新检查，不授予跳过新复核的资格。
         self.request('carol', '2501.00003', 20)
         self.act('formalise 2501.00003', old.FORM, 'carol', 21)
+        for i, body in [(1, old.SECOND_1), (2, old.SECOND)]:
+            r = self.request(n=43+i)
+            self.assertEqual(r['status'], 'review_required')
+            self.assertEqual(r['review'][0]['claim'], f'A21.claim_{i}')
+            self.assertIn('第二版编号', self.act(f'second A21.claim_{i}', body, 'bob', 50+i))
+            self.assertIn('等价证明通过', self.act(f'equiv A21.claim_{i} A21s{i}.claim_1', old.PROOF, 'bob', 53+i))
         self.assertEqual(self.request()['status'], 'ok')
         self.assertFalse(ci.load(ld.TURNS, {}).get('bob'))
         self.assertEqual(self.request(n=60)['status'], 'ok')
         self.assertEqual(ci.load('claims.json', {})['2501.00002']['issue'], 42)
         self.assertEqual(self.request(pid='2501.00004')['reason'], 'finish_claim')
         self.assertIn('形式化通过', self.act('formalise 2501.00002', old.FORM, 'bob', 61))
-        self.assertEqual(self.request(pid='2501.00004')['status'], 'review_required')
+        self.assertEqual(self.request(pid='2501.00004')['status'], 'ok')
 
     def test_review_after_equiv_both_readbacks_and_publication_gate(self):
         self.seed()
@@ -114,7 +123,7 @@ class ReviewFirst(old.FlowBase):
         self.request()
         s = ld.state()
         s['forms']['A10']['at'] = '2026-01-02T00:00:00Z'
-        self.assertFalse(ai_desk.todo(s)[1])  # 有人在写，不能抢
+        self.assertEqual([c['id'] for c in ai_desk.todo(s)[1]], ['A10.claim_2'])  # 不抢正在写的第一条
         ld.apply_ai(s, dict(kind='second', claim='A10.claim_1', ok=True, source='def claim_1 : Prop := True'))
         self.assertNotIn('A10s1', s['forms'])
         ci.save(ld.DUTIES, {})
@@ -188,10 +197,12 @@ class ReviewFirst(old.FlowBase):
         self.assertEqual(dispatch('next_task', count=100)['paper'], '2501.00005')
         self.assertEqual(results[101]['status'], 'review_required')
         self.assertNotIn('2501.00005', snapshot()['leases'])
-        for i, code in enumerate((old.SECOND_1, old.SECOND, old.PROOF, old.PROOF)):
+        for i, code in enumerate((old.SECOND_1, old.PROOF, old.SECOND, old.PROOF)):
+            if i == 2:
+                self.assertEqual(dispatch('next_task')['kind'], 'claim')
             task = dispatch('next_task')
-            self.assertEqual(task['kind'], 'second' if i < 2 else 'equiv')
-            self.assertEqual('modules' in task, i >= 2)
+            self.assertEqual(task['kind'], 'equiv' if i % 2 else 'second')
+            self.assertEqual('modules' in task, bool(i % 2))
             self.assertEqual(task['progress']['started'], 0)
             self.assertEqual(dispatch('submit', task_id=task['task_id'], lean=code)['status'], 'pending')
         # 原来榜首被其他人领走，按当前可领取的排名继续。
@@ -200,7 +211,7 @@ class ReviewFirst(old.FlowBase):
         paper = dispatch('next_task')
         self.assertEqual((paper['kind'], paper['progress']['started']), ('formalise', 1))
         self.assertEqual(paper['progress']['completed'], 0)
-        self.assertEqual(len(results), 6)
+        self.assertEqual(len(results), 7)
 
     def test_agent_uses_same_gate_and_no_original_during_blind_stage(self):
         self.seed()
@@ -266,6 +277,8 @@ class Plan(unittest.TestCase):
                                  dict(kind='audit', user='bob', paper='2501.00002')]
         self.assertEqual(agent.progress(self.index, 'bob', plan)['completed'], 0)
         self.index['credits'].append(dict(kind='audit', user='bob', paper='2501.00001'))
+        self.assertEqual(agent.progress(self.index, 'bob', plan)['completed'], 0)
+        self.index['credits'][-1]['complete'] = True
         self.assertEqual(agent.progress(self.index, 'bob', plan)['completed'], 1)
 
     def test_other_lease_preview_and_confirmation_are_safe(self):

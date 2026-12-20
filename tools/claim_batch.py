@@ -35,34 +35,15 @@ def parse(body):
             or not isinstance(papers, list) or not 1 <= len(papers) <= 2 * desk.MAX_WORKERS
             or not all(isinstance(p, str) and 0 < len(p) <= 512 for p in papers)):
         raise ValueError
-    return slots, list(dict.fromkeys(papers))
-
-
-def reviews(s, duties, user, leases):
-    """每篇只分给一个 Agent。批量索引一次，避免每条复核都扫全站。"""
-    grouped = {}
-    busy = {d['paper'] for d in duties.values()}
-    busy.update(f['paper'] for f in s['forms'].values() if f.get('second_of')
-                and f.get('user', '').lower() == user.lower())
-    for c in ld.duty_pool(s, duties):
-        if c['paper'] not in busy and ld.review_first(s, c):
-            grouped.setdefault(c['paper'], []).append(c)
-    if not grouped:
-        return
-    by_paper = {pid: dict(forms={}, claims={}) for pid in grouped}
-    for table in ('forms', 'claims'):
-        for key, item in s[table].items():
-            if item.get('paper') in by_paper:
-                by_paper[item['paper']][table][key] = item
-    for pid, items in grouped.items():
-        eligible = [c['id'] for c in items if ld.peer_eligible(by_paper[pid], c, user, leases)]
-        if eligible:
-            yield pid, eligible
+    limit = request.get('limit', len(slots))
+    if type(limit) is not int or not 1 <= limit <= len(slots):
+        raise ValueError
+    return slots, list(dict.fromkeys(papers)), limit
 
 
 def run(it):
     try:
-        slots, papers = parse(it['body'])
+        slots, papers, limit = parse(it['body'])
     except ValueError:
         return ci.say(ci.tag('请通过参与者 MCP 分配任务，检查并发数和选题。', 'rejected', reason='invalid_batch'))
     user, number = it['user'], it['number']
@@ -88,39 +69,42 @@ def run(it):
                 c['status'] == 'check' and user.lower() not in [a.lower() for a in c.get('auditors', [])])
 
     candidates = [pid for pid in papers if available(pid)]
-    queue = reviews(s, duties, user, leases)
+    queue = ld.review_queue(s, duties, user, leases)
     assigned, blocked = [], []
     gate = None
     changed = False
+    # 整批一次写入。只派满一部分时，重跑同一个 issue 也不能给空位补派第二轮。
+    replay = any(receipts.get(desk.turn_key(user, i), {}).get('issue') == number for i in slots)
     for slot in slots:
         key = desk.turn_key(user, slot)
         last = receipts.get(key, {})
-        if last.get('issue') == number:
-            assigned.append(last)
+        if replay:
+            if last.get('issue') == number:
+                assigned.append(last)
             continue
-        outstanding, earned = ld.review_status(s, duties, user, turns.get(key, []))
+        outstanding = ld.pending_reviews(s, duties, user, turns.get(key, []))
         if last.get('issue', 0) > number or slot in live or outstanding:
             blocked.append(slot)
             continue
-        # 一篇复核通过后只放行该位置一次，其他人照常优先复核。
-        review = None if earned else next(queue, None)
+        review = next(queue, None)
         if review:
-            pid, ids = review
-            turns[key] = ids
-            for cid in ids:
-                duties[cid] = dict(user=user, paper=pid, issue=number, slot=slot, at=ci.now())
+            pid = review['paper']
+            ld.set_review(turns, duties, review, user, number, slot)
             kind = 'review'
-        elif candidates and not gate:
+        elif candidates and not gate and limit:
             pid = candidates.pop(0)
             gate = ci.quality_gate(s, user, pid, leases)
             if gate:
                 continue
             turns.pop(key, None)
             ci.reserve_paper(leases, pid, it, None, slot)
+            limit -= 1
             kind = 'claim'
         else:
             continue
         item = dict(slot=slot, kind=kind, paper=pid, issue=number)
+        if review:
+            item['claim'] = review['id']
         receipts[key] = item
         assigned.append(item)
         changed = True
@@ -136,7 +120,7 @@ def run(it):
         ci.save(RECEIPTS, receipts)
         ld.save_progress(s)
     reviewed = sum(a['kind'] == 'review' for a in assigned)
-    msg = f'安排了 {reviewed} 篇复核，领到 {len(assigned) - reviewed} 篇新论文。'
+    msg = f'安排了 {reviewed} 条复核，领到 {len(assigned) - reviewed} 篇新论文。'
     if blocked:
         msg += f'另有 {len(blocked)} 个位置已在工作，没有重复派发。'
     if gate:

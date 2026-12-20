@@ -110,7 +110,7 @@ const roundsOf = (n: number, limit: number) => (n ? Math.ceil(n / Math.max(1, li
 
 // ci.same 除了忽略大小写和多余空白，也按编号认出 “Theorem 7” 和 “Thm. 7”。
 const kinds = new Map<string, string>()
-for (const group of ['theorem thm', 'lemma lem', 'proposition prop', 'corollary cor', 'example ex',
+for (const group of ['theorem thm théorème theoreme', 'lemma lem lemme', 'proposition prop', 'corollary cor corollaire', 'example ex',
   'definition def', 'conjecture', 'remark', 'table', 'figure', 'algorithm', 'construction',
   'claim', 'observation', 'equation eq eqs']) {
   const names = group.split(' ')
@@ -120,7 +120,7 @@ for (const group of ['theorem thm', 'lemma lem', 'proposition prop', 'corollary 
 function labelAtoms(label: string) {
   const atoms = new Set<string>()
   let kind: string | undefined
-  for (const token of label.match(/[a-z]+|\d+(?:\.\d+)*/g) || []) {
+  for (const token of label.match(/[a-zéè]+|\d+(?:\.\d+)*/g) || []) {
     if (/^\d/.test(token)) {
       if (kind) atoms.add(kind + ' ' + token)
     } else if (token !== 'and' && token !== 'or') {
