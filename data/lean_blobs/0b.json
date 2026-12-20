@@ -48118,6 +48118,30 @@
   "A8194.claim_16": {
    "original": "Suppose that $\\mathcal{G}(\\boldsymbol{A})$ is undirected and connected, protocol (3) is applied, and all $\\alpha_{ij}$ are equal, denoted by $\\alpha$. Let $\\boldsymbol{B}=[a_{ij}^{\\frac{2}{1+\\alpha}}]$. Then the eigenvalues of $L(\\boldsymbol{B})$ are nonnegative numbers (by Lemma 1) and let the second smallest and the largest eigenvalues be $\\lambda_2(L(\\boldsymbol{B})),\\lambda_n(L(\\boldsymbol{B}))$ respectively (which are positive). Given $0<\\alpha_*<\\alpha^*<1$, let $\\epsilon^*=2^{-2}n^{\\frac{2(1-\\alpha_*)}{\\alpha^*-\\alpha_*}}(\\lambda_n(L(\\boldsymbol{B}|_{\\alpha=\\alpha_*})))^{\\frac{1+\\alpha_*}{\\alpha^*-\\alpha_*}}(\\lambda_2(L(\\boldsymbol{B}|_{\\alpha=\\alpha^*})))^{\\frac{1+\\alpha^*}{\\alpha_*-\\alpha^*}}$ and $\\epsilon_*=2^{-2}n^{\\frac{2(1-\\alpha^*)}{\\alpha_*-\\alpha^*}}(\\lambda_n(L(\\boldsymbol{B}|_{\\alpha=\\alpha^*})))^{\\frac{1+\\alpha^*}{\\alpha_*-\\alpha^*}}(\\lambda_2(L(\\boldsymbol{B}|_{\\alpha=\\alpha_*})))^{\\frac{1+\\alpha_*}{\\alpha^*-\\alpha_*}}$. Consider Lyapunov function $V_3(\\boldsymbol{\\delta}(t))=\\frac{1}{2}\\sum_{i=1}^n\\delta_i^2(t)$. If $V_3(t)\\geq\\epsilon^*$, then $\\left.\\frac{dV_3(t)}{dt}\\right|_{\\alpha=\\alpha^*}\\leq\\left.\\frac{dV_3(t)}{dt}\\right|_{\\alpha=\\alpha_*}$, and if $V_3(t)\\leq\\epsilon_*$, then $\\left.\\frac{dV_3(t)}{dt}\\right|_{\\alpha=\\alpha_*}\\leq\\left.\\frac{dV_3(t)}{dt}\\right|_{\\alpha=\\alpha^*}$.",
    "plain": "对任意 $n \\ge 2$，设非负零对角阵 $A$ 的图 $\\mathcal{G}(A)$ 无向连通，$0 < \\alpha_* < \\alpha^* < 1$，令 $B(\\alpha) = [a_{ij}^{2/(1+\\alpha)}]$，并照原文定义 $\\epsilon^*, \\epsilon_*$。则四个特征值 $\\lambda_2(L(B(\\alpha_*))), \\lambda_n(L(B(\\alpha_*))), \\lambda_2(L(B(\\alpha^*))), \\lambda_n(L(B(\\alpha^*)))$ 均严格为正，且对任意时刻 $t \\ge 0$ 及在 $t$ 处状态相同的协议 (3)（统一指数 $\\alpha_*$ 与 $\\alpha^*$）的任意解，$V_3(t) \\ge \\epsilon^*$ 时 $V_3'|_{\\alpha^*} \\le V_3'|_{\\alpha_*}$，$V_3(t) \\le \\epsilon_*$ 时 $V_3'|_{\\alpha_*} \\le V_3'|_{\\alpha^*}$。注：原文标签为 `dlcomparea-2`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper’s formulas for ε* and ε_* are retained with exactly the same signs in the exponents, including the negative denominators in the factors for λ₂ and λₙ, and V₃ is the half-sum of squared deviations from the average. The two protocol-(2) solutions are required to have the same state when the derivatives are compared, matching the pointwise comparison of dV₃/dt at the two parameter values.",
+     "readback": "For every n ≥ 2, nonnegative zero-diagonal undirected connected A, and 0 < α_lo < α_hi < 1, form B by raising each entry of A to 2/(1+α) at each parameter; all four relevant second-smallest and largest Laplacian eigenvalues are positive, and with the two printed ε thresholds, at a common state at time t ≥ 0 the centered V₃ derivatives satisfy d_hi ≤ d_lo for V₃ ≥ ε_hi and d_lo ≤ d_hi for V₃ ≤ ε_lo.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T20:50:02Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48185,7 +48209,17 @@
   },
   "A8255.claim_1": {
    "original": "p. 3. QTₙ ↔ CFₙ, swapping subtrees 1,2 and 3,4 under reflection.",
-   "plain": "根带四棵三叉子树的树和标记一个主格的鱼形图双射。用从头格到每格的全部路径命名格子，重叠的不同层分开。"
+   "plain": "根带四棵三叉子树的树和标记一个主格的鱼形图双射。用从头格到每格的全部路径命名格子，重叠的不同层分开。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8255,
+     "verdict": "ok",
+     "note": "The paper states: “For all n≥1, there is a bijection φ:QT_n→CF_n such that (t;T_1,T_2,T_3,T_4)↦(F,t) implies (t;T_2,T_1,T_4,T_3)↦(F^c,t^c).” Lean's qtrees n has one root plus four ternary trees of total cardinality n−1, withStem n means size n with a stem cell, and swapQ/flipPoint exactly implement (T_1,T_2,T_3,T_4)↦(T_2,T_1,T_4,T_3) and conjugation. The quantifier and bijectivity condition match the printed statement.",
+     "readback": "For every integer n ≥ 1, there exists a bijection from ordered quadruples of ternary trees whose total number of nodes is n-1 to pairs (F,t), where F is a constructible fighting fish of size n and t is a stem cell of F. Moreover, interchanging the first two and last two ternary trees in a quadruple corresponds under this bijection to horizontal conjugation of both F and the marked cell t.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ]
   },
   "A8255.claim_15": {
    "original": "p. 12. Independence of the chain of subtrees.",
@@ -48341,6 +48375,30 @@
   "A8373.claim_6": {
    "original": "The minimum source-DC cut in $\\mathcal{G}(k,n-k,r,d)$ is at least $M$, when $d\\le n-\\left\\lceil\\frac{k}{r}\\right\\rceil-k+2$.",
    "plain": "在附录 C 的信息流图 $\\mathcal{G}(k, n-k, r, d)$ 中（假设 $(r+1) \\mid n$、$k \\ge 1$、$r \\ge 1$、$1 \\le d \\le n$、$M > 0$；注：原文第 1114 行写 $\\Gamma_j^{\\mathrm{in}}, \\Gamma_j^{\\mathrm{out}}, j \\in [n]$ 为笔误，与第 1123-1124 行容量定义一致应为 $j \\in [n/(r+1)]$），当 $d \\le n - \\lceil k/r \\rceil - k + 2$ 时，任意将全体源节点 $\\{X_i\\}$ 与任一数据收集器 $\\mathrm{DC}_D$（$|D| = n - d + 1$）分离的割 $(U, U^c)$ 其容量均至少为 $M$（在 $\\mathbb{R}_{\\ge 0} \\cup \\{\\infty\\}$ 中衡量）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8373,
+     "verdict": "ok",
+     "note": "The paper says: “The minimum source-DC cut in G(k,n-k,r,d) is at least M, when d≤n−⌈k/r⌉−k+2.” Lean quantifies every admissible DC and every source-separating vertex set, and the positivity and divisibility hypotheses keep all divisions and natural-number subtractions well behaved.",
+     "readback": "Lean says that for all natural k,n,r,d and real M with 1≤k, 1≤r, (r+1)∣n, 1≤d≤n, M>0, and d≤n−⌈k/r⌉−k+2, every subset D of Fin n of cardinality n−d+1 and every set U of flow-graph vertices containing all k source vertices but not the DC vertex for D has cut capacity at least M. The graph has infinite source-to-group and group-to-block edges, group capacity r·(M/k), block capacity M/k, and infinite edges from blocks to admissible DCs.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8373,
+    "at": "2026-12-20T20:50:02Z",
+    "module": "Audit.A8373",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

@@ -47910,6 +47910,30 @@
   "A8194.claim_18": {
    "original": "Let $\\boldsymbol{A}\\in\\mathbb{R}^{n\\times n}$ be a nonnegative matrix. The following are equivalent: 1. $\\boldsymbol{A}$ is irreducible; 2. $(\\boldsymbol{I}+\\boldsymbol{A})^{n-1}>0$; 3. $\\mathcal{G}(\\boldsymbol{A})$ is strongly connected.",
    "plain": "对任意 $n \\ge 1$ 及非负矩阵 $A \\in \\mathbb{R}^{n \\times n}$，以下三条等价：(1) $A$ 不可约（采用置换分块上三角定义：不存在非空真子集 $S$ 使 $i \\in S, j \\notin S$ 时 $A_{ij} = 0$；当 $n=1$ 时该定义与 $(I+A)^0 = [1] > 0$ 及强连通的空真定义一致）；(2) $(I + A)^{n-1}$ 所有元素严格为正；(3) $\\mathcal{G}(A)$ 强连通。注：原文附录 A 标签为 `ylHorn6224`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper says: “Let A∈R^{n×n} be a nonnegative matrix. The following are equivalent: A is irreducible; (I+A)^{n-1}>0; G(A) is strongly connected.” The Lean statement records the same three-way equivalence as two iff statements; n > 0 prevents any ambiguity in the natural-number subtraction n - 1.",
+     "readback": "For every positive size n and every nonnegative real n-by-n matrix A, A is irreducible if and only if (I+A)^(n-1) has all entries strictly positive, and that strict-positivity condition is equivalent to strong connectivity of the graph associated with A.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T20:50:02Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48005,7 +48029,17 @@
   },
   "A8255.claim_13": {
    "original": "p. 11. Four leaf cases of a partial tree.",
-   "plain": "各阶段非根叶子按 N、E、W、S 四种标签，分别满足原文的条带端点、单格或唯一主格条件。"
+   "plain": "各阶段非根叶子按 N、E、W、S 四种标签，分别满足原文的条带端点、单格或唯一主格条件。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8255,
+     "verdict": "ok",
+     "note": "The paper states the four cases: for λ(u)=N/E/W/S, the leaf cell is respectively the top of Asc with singleton Des, the bottom of Des with singleton Asc, the top of both with unique Asc stem cell, or the bottom of both with unique Des stem cell. Lean's leafRules matches these cases exactly, using roots/outgoing-edge absence to encode top and bottom and intersecting the relevant strip with stems to express uniqueness. The condition that the route has no child in A is exactly that the node is a leaf in T_j.",
+     "readback": "In any partial Algorithm D construction of a tree in QT_n, let a node with route p++[d] have already been added but have no child already added, so it is a leaf of the current subtree. If d=N, its cell has no outgoing upper edge and its descending strip is a singleton; if d=E, it has no outgoing lower edge and its ascending strip is a singleton; if d=W, it is the top cell of both its descending and ascending strips and is the only stem cell of its ascending strip; if d=S, it is the bottom cell of both strips and is the only stem cell of its descending strip.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ]
   },
   "A8255.claim_17": {
    "original": "p. 15. Bijection φ with root at the topmost stem of Q.",

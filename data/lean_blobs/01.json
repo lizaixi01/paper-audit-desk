@@ -48036,6 +48036,16 @@
   "A8373.claim_8": {
    "original": "For a network with $E$ edges, $k$ sources, and $T$ destinations, where $\\eta$ links transmit linear combination of inputs, the probability of success of the RLNC scheme is at least $\\left(1-\\frac{T}{q}\\right)^\\eta$. Moreover, using the algorithm in \\cite{Jaggi}, a deterministic linear code over $\\mathbb{F}$ can be found in time $\\mathcal{O}\\left(ETk(k+T)\\right)$.",
    "plain": "包含两部分合取（遵循所引 Ho 等人与 Jaggi 等人的标准前提：有限 DAG 多播网络具有 $E$ 条边、$k$ 个源、$T$ 个汇且每个汇具有 $k$ 条边不相交的源到汇路径，有限域 $\\mathbb{F}$ 满足 $q = |\\mathbb{F}| \\ge T$）：(1) 若 $\\eta$ 条链路以独立均匀随机线性组合系数传输输入（其余链路存在可行固定系数），则 RLNC 成功（全部 $T$ 个汇均可解码）的概率至少为 $(1 - T/q)^\\eta$；(2) Jaggi 等人的确定性 LIF 算法（在将 $\\mathbb{F}$ 中 $T$ 个不同元素按 $O(1)$ 索引的 RAM 模型下计数算术与查表操作）在至多 $C \\cdot E T k (k + T)$ 步内输出使全部 $T$ 个汇均可解码的线性网络编码。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8373,
+     "verdict": "problem",
+     "note": "The paper states that RLNC succeeds with probability at least (1−T/q)^η and that “using the algorithm in [Jaggi], a deterministic linear code over F can be found in time O(ETk(k+T)).” The second half of Lean universally asserts success of jaggiSolve without conditioning on feasible multicast or a sufficient field-size margin, and its markAndPick searches only the T enumerated field elements rather than all q elements needed to avoid up to T forbidden coefficients, so it is not the printed Jaggi algorithm.",
+     "readback": "Lean first says that for every finite-field multicast network, fixed noncoding coefficients, and selected coding edges, if T≤|F| and at least one successful assignment exists, then the fraction of assignments making all T sinks decode is at least (1−T/|F|) to the number of coding edges. It also asserts a universal constant C such that for every such network and every enumeration of T field elements with a matching partial inverse, the bespoke jaggiSolve algorithm makes all sinks decode and uses at most C·E·T·k·(k+T) steps.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

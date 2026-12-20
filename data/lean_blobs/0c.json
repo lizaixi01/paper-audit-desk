@@ -50345,6 +50345,16 @@
   "A8373.claim_7": {
    "original": "If a multicast session on $\\mathcal{G}(k,n-k,r,d)$ is feasible, then there exist a $(k,n-k)$ code $\\mathcal{C}$ of locality $r$ and distance $d$ .",
    "plain": "若信息流图 $\\mathcal{G}(k, n-k, r, d)$ 上存在可行的多播会话（每个互不重叠 $(r+1)$-组经容量为 $r$ 个字母的瓶颈输出，每个大小为 $n - d + 1$ 的数据收集器均能恢复全部 $k$ 个源块），则存在某个有限域 $\\mathbb{F}$ 上的 $(k, n-k)$ 线性码（每块熵为 $M/k$、全体熵为 $M$），具有一致局部性 $r$ 且最小距离至少为 $d$（注：原定理未指定域大小，且 $d=1$ 时任何局部性 $r \\ge 1$ 的码距离均至少为 $2$，因此距离取 $\\ge d$，而在最紧处 $d = n - \\lceil k/r \\rceil - k + 2$ 时等号自动成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8373,
+     "verdict": "problem",
+     "note": "The paper says: “If a multicast session on G(k,n-k,r,d) is feasible, then there exist a (k,n-k) code C of locality r and distance d.” Lean concludes only d≤codeDistance, so it permits a code with distance strictly larger than the stated d rather than asserting distance d exactly.",
+     "readback": "Lean says that for all k,n,r,d,M and every finite decidable alphabet α with at least two elements, if there are functions producing r alphabet symbols per (r+1)-block group and one symbol per coded block such that every n−d+1 output coordinates determine the input, then over some finite field F there is a map G:F^k→F^n whose single-coordinate entropy is M/k, whose full entropy is M, every coordinate is a function of at most r other coordinates, and whose code distance is at least d.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

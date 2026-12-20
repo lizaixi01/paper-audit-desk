@@ -50726,6 +50726,30 @@
   "A8194.claim_15": {
    "original": "Suppose that $\\mathcal{G}(\\boldsymbol{A})$ is undirected and connected, protocol (2) is applied, and all $\\alpha_i$ are equal, denoted by $\\alpha$. Then the eigenvalues of $L(\\boldsymbol{A})$ are nonnegative numbers (by Lemma 1) and let them be $\\lambda_1(L(\\boldsymbol{A})),\\lambda_2(L(\\boldsymbol{A})),\\dots,\\lambda_n(L(\\boldsymbol{A}))$ in the increasing order. Since $\\mathcal{G}(\\boldsymbol{A})$ is connected, $\\lambda_1(L(\\boldsymbol{A}))=0$ and $\\lambda_2(L(\\boldsymbol{A}))>0$. Given $0<\\alpha_*<\\alpha^*<1$, let $\\epsilon^*=\\frac{1}{2\\lambda_2(L(\\boldsymbol{A}))}n^{\\frac{1-\\alpha_*}{\\alpha^*-\\alpha_*}}$ and let $\\epsilon_*=\\frac{1}{2\\lambda_n(L(\\boldsymbol{A}))}$. Consider Lyapunov function $V_5=\\frac{1}{4}\\sum_{i,j=1}^n a_{ij}(x_j(t)-x_i(t))^2$. If $V_5(t)\\geq\\epsilon^*$, then $\\left.\\frac{dV_5(t)}{dt}\\right|_{\\alpha=\\alpha^*}\\leq\\left.\\frac{dV_5(t)}{dt}\\right|_{\\alpha=\\alpha_*}$, and if $V_5(t)\\leq\\epsilon_*$, then $\\left.\\frac{dV_5(t)}{dt}\\right|_{\\alpha=\\alpha_*}\\leq\\left.\\frac{dV_5(t)}{dt}\\right|_{\\alpha=\\alpha^*}$.",
    "plain": "对任意 $n \\ge 2$，设非负零对角阵 $A$ 的图 $\\mathcal{G}(A)$ 无向连通，$0 < \\alpha_* < \\alpha^* < 1$。记 $L(A)$ 的第二小与最大特征值为 $\\lambda_2, \\lambda_n$，并令 $\\epsilon^* = \\frac{1}{2\\lambda_2} n^{\\frac{1-\\alpha_*}{\\alpha^*-\\alpha_*}}$、$\\epsilon_* = \\frac{1}{2\\lambda_n}$。则 $\\lambda_2 > 0, \\lambda_n > 0$，且对任意时刻 $t \\ge 0$ 及在 $t$ 处状态相同（$x_{\\mathrm{lo}}(t) = x_{\\mathrm{hi}}(t)$）的协议 (2)（统一指数 $\\alpha_*$ 与 $\\alpha^*$）的任意解，$V_5(t) \\ge \\epsilon^*$ 时 $V_5'|_{\\alpha^*} \\le V_5'|_{\\alpha_*}$，$V_5(t) \\le \\epsilon_*$ 时 $V_5'|_{\\alpha_*} \\le V_5'|_{\\alpha^*}$。注：原文标签为 `dlcomparea-1`；此处严格照印刷版保留了 $\\epsilon^*$ 的指数 $\\frac{1-\\alpha_*}{\\alpha^*-\\alpha_*}$（与证明及数值仿真完全一致）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper says: “If V_5(t)≥ ε*, then … |_{α=α*} ≤ … |_{α=α_*}, and if V_5(t)≤ ε_*, … |_{α=α_*} ≤ … |_{α=α*}.” The Lean statement uses the same thresholds, strict parameter bounds, ordered eigenvalues, and derivative inequalities at a common state; the additional ODE-solution hypotheses merely ensure that the stated derivatives are derivatives along valid trajectories.",
+     "readback": "For every n ≥ 2, nonnegative zero-diagonal undirected connected matrix A, and parameters 0 < α_lo < α_hi < 1, the second-smallest and largest eigenvalues of L(A) are positive; defining ε_hi = n^((1-α_lo)/(α_hi-α_lo))/(2λ_2) and ε_lo = 1/(2λ_n), whenever two protocol-(1) solutions with constant parameters α_lo and α_hi have the same state at a time t ≥ 0, the V₅ derivatives satisfy d_hi ≤ d_lo when V₅ ≥ ε_hi and d_lo ≤ d_hi when V₅ ≤ ε_lo.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T20:50:02Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
