@@ -43584,6 +43584,42 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Proposition 3.2 is genuinely false, not a slip: the Lean jump construction satisfies all its hypotheses—continuous conorm, strictly increasing f with idempotent f(0+), single summand, associated range gaps, and semigroup on the range—yet violates D1 (and hence D2 and D5). The same jump family gives a border-continuous generated t-conorm while D678 fails, so Proposition 4.1 and the iff stated in Theorem 4.1 are affected for an infinite family of parameters rather than only a degenerate case.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "将无量纲生成函数 2u/3（u≤1/2）、(2u+1)/3（u>1/2）线性缩放到 [0,1]。其值域为 [0,1/3]∪(2/3,1]，C={1/3}。基底连续 t-conorm 是 [0,1] 上的 Lukasiewicz 截断加法及区间外 max。取 x=3/4,c=1/3 得 T*(x,c)=1∈M\\C，而 x<1 且 c≠f(0)，并且非初始间断区间的 [b_k,c_k] 为单点。故原文 D1 和 D2 同时失败。逐段分析值域乘法：归一坐标两个低段元素截断于1/3，其他组合截断于1；三个因子的情形按高段元素个数划分，0个同取 min(1/3,总和)，1个高段若低段和受截断则两种结合均饱和，至少2个高段则必饱和，所以结合律在整个值域成立。起点右邻域无间隙且起点幂等，满足论文主要定理的生成假设。该值域高端有连续区间直至1而此前存在间隙，有限多行的 D6 要求最后 b_n<1（n≥2），无限多行则必在高端制造间隙，均无法表达此值域。故第4.1定理的必要方向也受影响，必须改变主刻画，判实质性。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {}
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\na = Q(0)\n# Affine rescaling of the continuous ordinal-sum Łukasiewicz t-conorm.\nlin = lambda x: a + (1-a)*x\nunlin = lambda x: (x-a)/(1-a)\ndef f(x):\n    assert 0 <= x <= 1\n    return lin(2*x/3 if x <= Q(1,2) else (2*x+1)/3)\ndef member(x):\n    return a <= x <= lin(Q(1,3)) or lin(Q(2,3)) < x <= 1\ndef S(x,y):\n    return min(Q(1),x+y-a) if x >= a and y >= a else max(x,y)\ndef retract(x):\n    if x < a:\n        return a\n    if lin(Q(1,3)) < x <= lin(Q(2,3)):\n        return lin(Q(1,3))\n    assert member(x)\n    return x\ndef op(x,y):\n    return retract(S(x,y))\n# On normalized coordinates, low-low is capped at 1/3; otherwise it is\n# capped at 1. With exactly one high argument, a capped low-low sum\n# makes the final high sum exceed 1, so both associations give 1.\n# With at least two high arguments, both associations saturate at 1.\n# With no high argument, both equal min(1/3, sum). The exact table\n# thus proves associativity over the whole range; check a rational\n# grid independently as a supplementary arithmetic check.\ngrid = [f(Q(i,24)) for i in range(25)]\nassert all(member(x) for x in grid)\nassert all(x<y for x,y in zip(grid,grid[1:]))\nassert all(op(a,x)==x for x in grid)\nassert all(op(op(x,y),z)==op(x,op(y,z)) for x,y,z in product(grid,repeat=3))\nx=f(Q(5,8))\nc=f(Q(1,2))\nd=lin(Q(2,3))\nassert a < c < d < x < 1\nassert not member((c+d)/2)\nC={c} if a==0 else {a,c}\nassert x != 1 and c != f(Q(0)) and c in C\nassert S(x,c)==1 and member(Q(1)) and Q(1) not in C\n# The noninitial gap has b=c, so the same x,c witnesses failure of D2.\nprint('a=',a,'range lower interval:',a,c,'upper open-left interval:',d,1)\nprint('x=',x,'c=',c,'S(x,c)=',S(x,c),'C=',C)\nprint('D1 and D2 fail, while range product is associative by the cap table.')\nprint('CONFIRMED')\n",
+     "output": "a= 0 range lower interval: 0 1/3 upper open-left interval: 2/3 1\nx= 3/4 c= 1/3 S(x,c)= 1 C= {Fraction(1, 3)}\nD1 and D2 fail, while range product is associative by the cap table.\nCONFIRMED\n"
+    },
+    "fact": "将无量纲生成函数 2u/3（u≤1/2）、(2u+1)/3（u>1/2）线性缩放到 [0,1]。其值域为 [0,1/3]∪(2/3,1]，C={1/3}。基底连续 t-conorm 是 [0,1] 上的 Lukasiewicz 截断加法及区间外 max。取 x=3/4,c=1/3 得 T*(x,c)=1∈M\\C，而 x<1 且 c≠f(0)，并且非初始间断区间的 [b_k,c_k] 为单点。故原文 D1 和 D2 同时失败。",
+    "at": "2026-12-20T06:23:39Z",
+    "passed": true,
+    "publish_at": "2026-12-20T06:23:39Z"
    }
   },
   "A5546.claim_13": {
