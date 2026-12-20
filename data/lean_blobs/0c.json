@@ -11635,37 +11635,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "second_hint": "- Lean says: for all n, all submodules M,N of (Fin n -> Q), all functions f, and all nonzero integers detA, f takes values in (1/detA)Z on M x M, M x N, and N x M. Paper says: the specific pairing (.,.) takes values in 1/det(A_ext) Z on P x P and on P x P^vee. The specific pairing, lattices and denominator have been replaced by arbitrary universally quantified variables. Location: Section 2.1, Lemma lem:detA.\n- Lean's f is an arbitrary function (Fin n -> Q) -> (Fin n -> Q) -> Q, with no bilinearity or other defining property. Paper's (.,.) is the specific nondegenerate symmetric bilinear form on h satisfying (h_i,h)=alpha_i(h)/epsilon_i and (d_m,d_n)=0, and the induced form on h*. Location: Section 2.1, paragraph beginning 'By [2.1] Kac there exists a nondegenerate, symmetric, bilinear form'.\n- Lean's M and N are arbitrary Z-submodules of Fin n -> Q. Paper's P is the specific weight lattice {lambda in h* | lambda(Qvee_ext) subset Z} and P^vee is the specific coweight lattice {h in h | Q_ext(h) subset Z}, for a fixed minimal realization/root datum. Location: Section 2.1, definitions of P and P^vee.\n- Lean's detA is an arbitrary nonzero integer. Paper's det(A_ext) is the determinant of the specific extended matrix A_ext = [[A, D^{-1}B^t],[B,0]], for which the paper states 'By construction one has det(A_ext) != 0'. Location: Section 2.1, definition of A_ext immediately before Lemma lem:detA.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first statement has no hypothesis requiring the extended Cartan determinant to be nonzero and states its conclusion over arbitrary complex H with an arbitrary Bform, whereas the second requires `detNe : (cartanBlock ",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Lemma 2.2 states: \"The pairing $(\\cdot,\\cdot)$ takes values in $\\frac{1}{\\det(A_{ext})}\\Z$ on $P\\times P$ and on $P\\times P^\\vee$.\" Both Audit.A3049.claim_1 (using an abstract finite-dimensional $\\mathbb{C}$-space $H$ with bijective $Bform$, which implies $\\det(A_{ext}) \\neq 0$) and Audit.A3049s1.claim_1 (using the concrete $\\mathbb{Q}$-space `Fin (D.n + D.r) → ℚ` with `detNe : (cartanBlock n r A ε B).det ≠ 0`) faithfully formalize all the definitions of Section 2.1 ($A$, $D$, $B$, $A_{ext}$, $P$, $P^\\vee$, and $(\\cdot,\\cdot)$) and Lemma 2.2, and are mathematically equivalent.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3049 defines the top-right block of the extended Cartan matrix using B as (Matrix.of fun i s => B s i / (ε i : ℂ)), whereas Audit.A3049s1 defines it using (Matrix.diagonal (fun i => (ε i)⁻¹) * B.transpose).",
-      "why": "Lemma 2.2 of the printed paper defines the extended Cartan matrix off-diagonal entries as B_{si} / \\varepsilon_i, which Audit.A3049 follows whereas Audit.A3049s1 incorrectly transposes B.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3038.claim_1": {
@@ -23649,44 +23618,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "second_hint": "- Upper-bound direction: the Lean asserts the bound only for families F in which EVERY fractional matching w (0 ≤ w ≤ 1 on F, vertex constraints ∑_{A∋v} w(A) ≤ 1) has total size ∑_{A∈F} w(A) ≤ s, i.e. for families with ν*(F) ≤ s. The paper's Corollary 23 is about m*_d(n,k,s), which is defined (eq. (dirac2) in the 'Dirac thresholds' subsection, with ν* defined in the 'Relaxations of the Erdős Matching Conjecture' subsection as the size of the largest fractional matching) as the maximum of δ_d(F) over all families F ⊂ [n] choose k with ν*(F) < s+1 (strictly less than s+1). Since ν* need not be an \n- Lower-bound direction: the Lean's existential conjunct requires the witnessing family to satisfy ν*(F) ≤ s (every fractional matching of total size ≤ s) in addition to δ_d(F) ≥ C(n−d,k−d) − C(n−s−d,k−d). The paper only requires the witnessing family to be admissible for m*_d, i.e. ν*(F) < s+1 (definition of m*_d, eq. (dirac2), Section 'Applications of Theorem 1', subsection 'Dirac thresholds'). This is a strengthened requirement on the witness that the printed corollary does not impose.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3526s19.lean:130:44: error: Application type mismatch: The argument",
-     ".check/Sub_S3526s19.lean:131:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
-     ".check/Sub_S3526s19.lean:134:13: error: Application type mismatch: The argument"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean statements are logically equivalent and match Corollary 23: \"There exist s_0, such that the following holds for any s\\ge s_0. For any n,k,s,d satisfying 1\\le d\\le k-1, s\\le n/k and n-d\\ge \\frac 53 (k-d)s-\\frac 23 s we have m^*_d(n,k,s) = {n-d\\choose k-d}-{n-s-d\\choose k-d}.\" Under 1 <= d <= k - 1 and s <= n / k (choosing s0 >= 1), the extra hypotheses 1 <= n, 1 <= k, 1 <= s in Audit.A3526.claim_19 are redundant, and the Finset.Icc 1 n / Finset.sup / inf' definitions agree with the Fin n / sSup / sInf definitions.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3526.claim_19 binds s after n and k (∀ n k s d), whereas Audit.A3526s19.claim_1 binds s before n, k, and d (∀ s, s0 ≤ s → ∀ n k d).",
-      "why": "The paper specifies 'There exist s_0, such that the following holds for any s ≥ s_0. For any n,k,s,d satisfying...', placing s before n, k, and d. Audit.A3526s19.claim_1 correctly follows this quantifier order.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3526.claim_42": {
@@ -31453,43 +31384,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "Unknown constant `Nat.PrimePow`"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：First defines recover C i r with 'i \\u2209 R \\u2227 R.card \\u2264 r \\u2227 C i \\u2208 space C R', whereas second defines LocAtMostVec C i r by '\\u2203 R, R.card = t \\u2227 C i = \\u2211 j \\u2208 R, coeff j \\u2022 C j' wit",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ∑ j, Pi.single j (?f j) ?i\nin the target expression\n  ∑ j, Pi.single j (w j) ∈ p\n\np : Submodule (ZMod 2) (Fin 4 → ZMod 2)\nh : ∀ (j : Fin 4), Pi.single j 1 ∈ p\nw : Fin 4 → ZMod 2\nhterm : ∀ (j : Fin 4), w j • Pi.single j 1 = Pi.singl",
-     "Tactic `apply` failed: failed to assign synthesized instance\n\nx : Fin 4 → ZMod 2\nhx : x ≠ 0\n⊢ {i | codeH i ⬝ᵥ x ≠ 0} = {i | codeH i ⬝ᵥ x ≠ 0}"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "1) Locality: Audit.A3806.claim_50 uses `recover` with `i ∉ R ∧ R.card ≤ r ∧ C i ∈ space C R`, whereas Audit.A3806s50.claim_1 uses `LocAtMostVec` (`∃ t ≤ r, ∃ R, R.card = t ∧ ∃ coeff, C i = ∑ j ∈ R, coeff j • C j`) without `i ∉ R` (making it trivially true via `R = {i}` whenever `0 < r`). 2) Optimality: `claim_1` assumes `IsOptimalRDCode C r d` (`(n : ℤ) - (k : ℤ) = ((k + r - 1) / r : ℤ) + (d : ℤ) - 2`), whereas `claim_50` makes no optimality assumption. 3) Distance, positivity, and injectivity: `claim_50` requires `0 < d`, `exactDist C d`, `exactDist D d`, `Function.Injective C`, and `Function.Injective D`, whereas `claim_1` uses only `HasDistance` (minimum distance ≥ d, without `0 < d`) and omits injectivity.",
-      "why": "The paper defines locality via recovery from \"some other r coordinates\" / \"r other packets\" and notes right after Definition 2 that \"C \\setminus {c_i} has full dimension\", and on p. 2 states the dimension-increasing property without restricting \"the code\" to optimal codes (while Section 2 specifies C as \"the set of n points\" in \"one-to-one correspondence\" with [n]). Audit.A3806.claim_50 follows these printed conditions (`i ∉ R`, no optimality hypothesis, `Function.Injective`), whereas Audit.A3806s50.claim_1 omits `i ∉ R` (trivializing `HasInformationLocality` to `HasFullRank`) and adds `IsOptimalRDCode`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3806.claim_50 requires exactDist D d and info D r in the conclusion, whereas Audit.A3806s50.claim_1 requires IsRDCode C' r d and explicitly preserves redundancy ((n' : ℤ) - (k' : ℤ) = (n : ℤ) - (k : ℤ)).",
-      "why": "The paper states that when r does not divide k, one can increase the dimension while maintaining the (r,d)-property and redundancy intact, which matches IsRDCode and the redundancy equation in Audit.A3806s50.claim_1 rather than exact distance.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3806.claim_58": {
@@ -39708,9 +39602,6 @@
   "A3526s26.claim_1": {
    "original": "$m(n,k,s)\\le s{n-1\\choose k-1}$."
   },
-  "A2504s13.claim_1": {
-   "original": "Let $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ be a double cyclic code of length $(1, 15)$ over $R$ with $l(x)=1$ and $f_2(x)=g_2(x)=1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^{10}$ over $R$, then $S_3=\\bigcup_{i=0}^{4}\\{x^i*(1|1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^{10})\\}$ forms the generating set of $\\mathscr{C}$, and $\\mathscr{C}$ has $4^{5}$ codewords. Further, the minimum Lee distance of $\\mathscr{C}$ is $12$, which implies that $\\Phi(\\mathscr{C})$ is a nonlinear binary code $(32, 2^{10}, 12)$. This code has fewer codewords than the comparable best known nonlinear binary code (see \\cite{Litsyn}). But this code has the parameters of best known binary linear code which is also optimal (see \\cite{Grassl}). The Lee weight enumerator is $x^{32}+240x^{20}y^{12}+542x^{16}y^{16}+240x^{12}y^{20}+y^{32}$."
-  },
   "A3490s4.claim_1": {
    "original": "Lemma (Carbery). Let $(X,m)$ be a measure space with total measure $M$. Let $A_1,\\dots A_k$ be measurable subsets of $X$ and $0<\\rho<1$ be a number (the density), so that $m(A_j) \\gtrsim \\rho M$ for each $j$. Suppose $k >> {1 \\over \\rho}$. Then $$\\sum_{j=1}^k \\sum_{l \\neq j} m(A_j \\cap A_l) \\gtrsim k^2 \\rho^2 M.$$"
   },
@@ -47761,9 +47652,6 @@
   "A3616s13.claim_1": {
    "original": "To show the importance of the strengthening of this result, consider the element $v=1 +ab \\in \\FF_2D_{2k}$ where $k$ is greater than 2.  Then $(1e_{D_{2k}} +ab)^2 \\neq 0$ but $C_v$ is a self-dual code."
   },
-  "A3818s15.claim_1": {
-   "original": "the basis for $\\mathcal{P}_2$ as $\\{ XX,XZ,ZX,ZZ \\}$"
-  },
   "A3828s12.claim_1": {
    "original": "We conjecture (QRSC) that in the presence of unlimited shared entanglement between sender and receiver, all quantum channels of equal $C_E$ can simulate one another with unit asymptotic efficiency, in the sense of eq.~(\\ref{MNsim})."
   },
@@ -50158,6 +50046,18 @@
   },
   "A3816s86.claim_1": {
    "original": "The VNP complexity classes involve questions about the minimum number of arithmetic operations required to evaluate multivariate polynomials. An illuminating example \\cite[Example~13.3.1.2]{Landsberg} is given by\n\\[\np_n(x,y) = x^n + nx^{n-1}y + \\binom{n}{2}x^{n-2}y^2 +\\dots +  \\binom{n}{2}x^{2}y^{n-2}  + nxy^{n-1}+ y^n,\n\\]\nwhich at first glance requires $n(n+1)$ multiplications and $n$ additions to evaluate.  However, from the binomial expansion, we have $p_n(x,y) =(x+y)^n$, and so the operation count can be reduced to $n-1$ multiplications and $1$ addition. In fact, this last count is not minimal, and a more careful study of such questions involves arithmetic circuit complexity.  We refer the reader to \\cite{Burgisser} for a detailed exposition."
+  },
+  "A2504s13.claim_1": {
+   "original": "Let $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ be a double cyclic code of length $(1, 15)$ over $R$ with $l(x)=1$ and $f_2(x)=g_2(x)=1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^{10}$ over $R$, then $S_3=\\bigcup_{i=0}^{4}\\{x^i*(1|1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^{10})\\}$ forms the generating set of $\\mathscr{C}$, and $\\mathscr{C}$ has $4^{5}$ codewords. ... The Lee weight enumerator is $x^{32}+240x^{20}y^{12}+542x^{16}y^{16}+240x^{12}y^{20}+y^{32}$."
+  },
+  "A2504s25.claim_1": {
+   "original": "Let $\\mathscr{C}=((x^2+x+1|0), (x+1|x^6+x^3+1))$ be a free double cyclic code of length $(3,9)$ over $R$, then ... $|\\mathscr{C}|=4^4$. ... It means that $\\mathscr{C}^\\perp=(3x^2+1|3x+1)=(x^2-1|x-1)$. The generating set of $\\mathscr{C}^\\perp$ is $S_3=\\bigcup_{i=0}^7\\{ x^i*(x^2-1|x-1)\\}$ and $|\\mathscr{C}^\\perp|=4^8$."
+  },
+  "A3633s10.claim_1": {
+   "original": "The Gaussian mechanism with noise magnitude $\\sigma$ satisfies $((s\\Delta f/\\sigma)^2/2, s\\Delta f)$-CDP."
+  },
+  "A3818s15.claim_1": {
+   "original": "the basis for $\\mathcal{P}_2$ as $\\{ XX,XZ,ZX,ZZ \\}$"
   }
  }
 }

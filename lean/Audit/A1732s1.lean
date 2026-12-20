@@ -6,31 +6,12 @@ namespace Audit.A1732s1
 
 open scoped BigOperators
 
-def graphDegree {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
-  Fintype.card { w : V // G.Adj v w }
-
-def maxDegree {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℕ :=
-  Finset.univ.sup (fun v : V => graphDegree G v)
-
-def alphaAction {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (α : ℝ) (x : V → ℝ) (u : V) : ℝ :=
-  α * (graphDegree G u : ℝ) * x u +
-    (1 - α) * ∑ v : V, if G.Adj u v then x v else 0
-
-noncomputable def alphaSpectralRadius {V : Type} [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (α : ℝ) : ℝ :=
-  sSup { r : ℝ | ∃ x : V → ℝ,
-    (∑ u : V, (x u) ^ 2) = 1 ∧
-    r = ∑ u : V, x u * alphaAction G α x u }
-
-def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] (T : SimpleGraph V) [DecidableRel T.Adj],
-    T.IsTree →
-    2 ≤ maxDegree T →
-    ∀ α : ℝ,
-      0 ≤ α →
-      α ≤ 1 →
-      alphaSpectralRadius T α <
-        α * (maxDegree T : ℝ) + 2 * (1 - α) * Real.sqrt ((maxDegree T : ℝ) - 1)
+def isEigen {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a r : ℝ) : Prop :=
+  ∃ x : Fin n → ℝ, x ≠ 0 ∧ ∀ i, r*x i = a*(G.degree i : ℝ)*x i + (1-a)*∑ j ∈ G.neighborFinset i, x j
+def maxEigen {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a r : ℝ) : Prop :=
+  IsGreatest {r' | isEigen G a r'} r
+def claim_1 : Prop := ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (D : ℕ) (a r : ℝ),
+  G.IsTree → (∀ v, G.degree v ≤ D) → (∃ v, G.degree v = D) → 2 ≤ D →
+  0 ≤ a → a ≤ 1 → maxEigen G a r → r < a*(D:ℝ)+2*(1-a)*Real.sqrt ((D:ℝ)-1)
 
 end Audit.A1732s1

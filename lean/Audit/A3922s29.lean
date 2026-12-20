@@ -4,43 +4,13 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3922s29
 
-noncomputable def paperQ (F : Type*) [Field F] [Fintype F] : ℕ := Fintype.card F
+open Finset
 
-noncomputable def paperP (F : Type*) [Field F] [Fintype F] : ℕ := ringChar F
-
-noncomputable def fallingFact (x : ℝ) : ℕ → ℝ
-  | 0 => 1
-  | (k + 1) => fallingFact x k * (x - (k : ℝ))
-
-noncomputable def binomReal (x : ℝ) (k : ℕ) : ℝ := fallingFact x k / (Nat.factorial k : ℝ)
-
-noncomputable def binomRealInt (x : ℝ) (k : ℤ) : ℝ :=
-  if h : 0 ≤ k then binomReal x (Int.toNat k) else 0
-
-noncomputable def floorDivP (F : Type*) [Field F] [Fintype F] (k : ℤ) : ℤ :=
-  Int.floor ((k : ℝ) / (paperP F : ℝ))
-
-noncomputable def inPrimeField (F : Type*) [Field F] [Fintype F] (b : F) : Prop :=
-  ∃ n : ℤ, (n : F) = b
-
-open Classical in
-noncomputable def resP (F : Type*) [Field F] [Fintype F] (b : F) : ℤ :=
-  if h : inPrimeField F b then (Classical.choose h) % (paperP F : ℤ) else 0
-
-noncomputable def R1 (F : Type*) [Field F] [Fintype F] (k : ℤ) : ℝ :=
-  -((-1 : ℝ) ^ (floorDivP F k)) *
-    binomRealInt (((paperQ F / paperP F : ℕ) : ℝ) - 1) (floorDivP F k)
-
-open Classical in
-noncomputable def Ssum (F : Type*) [Field F] [Fintype F] (k : ℤ) (b : F) : ℝ :=
-  if inPrimeField F b then
-    ∑ i ∈ Finset.Icc (0 : ℤ) k,
-      (if i % (paperP F : ℤ) = resP F b then R1 F i else 0)
-  else 0
-
-noncomputable def claim_1 : Prop :=
-  ∀ (F : Type*) [Field F] [Fintype F],
-    ∀ (k : ℤ) (b : F),
-      Ssum F k b ≤ binomRealInt (((paperQ F / paperP F : ℕ) : ℝ) - 2) (floorDivP F k)
+def r1 (q p i : ℕ) : ℤ := -(-1:ℤ)^(i/p)*((q/p-1).choose (i/p):ℤ)
+def S {F : Type} [Field F] [DecidableEq F] [Fintype F] (p : ℕ) (k : ℤ) (b : F) : ℤ :=
+  if 0 ≤ k then ∑ i ∈ range (k.toNat+1) with (↑(i:ℕ):F)=b, r1 (Fintype.card F) p i else 0
+def binom (a j : ℤ) : ℤ := if 0 ≤ j then Ring.choose a j.toNat else 0
+def claim_1 : Prop := ∀ (F : Type) [Field F] [DecidableEq F] [Fintype F] (p : ℕ) [CharP F p],
+  ∀ (k : ℤ) (b : F), S p k b ≤ binom ((Fintype.card F/p:ℕ)-2:ℤ) (k/(p:ℤ))
 
 end Audit.A3922s29

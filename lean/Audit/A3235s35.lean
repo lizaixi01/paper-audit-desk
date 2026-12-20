@@ -4,21 +4,23 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3235s35
 
-noncomputable def multinomialCoeff (s : ℝ) (k : ℕ) (a : ℕ → ℝ) : ℝ :=
-  Real.Gamma (1 + s) / ∏ j ∈ Finset.Icc 1 k, Real.Gamma (1 + a j)
+open scoped BigOperators
 
-noncomputable def gammaRatio (m n : ℕ) (lam : ℕ → ℕ → ℝ) (alpha beta : ℕ → ℝ) (rho t : ℝ) : ℝ :=
-  ((∏ i ∈ Finset.Icc 1 m, Real.Gamma (1 + alpha i * t)) * (∏ j ∈ Finset.Icc 1 n, Real.Gamma (1 + beta j * t))) / ((∏ i ∈ Finset.Icc 1 m, ∏ j ∈ Finset.Icc 1 n, Real.Gamma (1 + lam i j * t)) ^ rho)
-
-def claim_1 : Prop :=
-  ∀ m n : ℕ, ∀ lam : ℕ → ℕ → ℝ, ∀ alpha beta : ℕ → ℝ, ∀ t : ℝ,
-    0 < t →
-    (∀ i ∈ Finset.Icc 1 m, ∀ j ∈ Finset.Icc 1 n, 0 < lam i j) →
-    (∀ i ∈ Finset.Icc 1 m, alpha i = ∑ j ∈ Finset.Icc 1 n, lam i j) →
-    (∀ j ∈ Finset.Icc 1 n, beta j = ∑ i ∈ Finset.Icc 1 m, lam i j) →
-    gammaRatio m n lam alpha beta 2 t =
-      ((∏ i ∈ Finset.Icc 1 m, Real.Gamma (1 + (∑ j ∈ Finset.Icc 1 n, lam i j) * t) / ∏ j ∈ Finset.Icc 1 n, Real.Gamma (1 + lam i j * t)) * (∏ j ∈ Finset.Icc 1 n, Real.Gamma (1 + (∑ i ∈ Finset.Icc 1 m, lam i j) * t) / ∏ i ∈ Finset.Icc 1 m, Real.Gamma (1 + lam i j * t))) ∧
-      ((∏ i ∈ Finset.Icc 1 m, Real.Gamma (1 + (∑ j ∈ Finset.Icc 1 n, lam i j) * t) / ∏ j ∈ Finset.Icc 1 n, Real.Gamma (1 + lam i j * t)) * (∏ j ∈ Finset.Icc 1 n, Real.Gamma (1 + (∑ i ∈ Finset.Icc 1 m, lam i j) * t) / ∏ i ∈ Finset.Icc 1 m, Real.Gamma (1 + lam i j * t))) =
-      ((∏ i ∈ Finset.Icc 1 m, multinomialCoeff (∑ j ∈ Finset.Icc 1 n, lam i j * t) m (fun j => lam i j * t)) * (∏ j ∈ Finset.Icc 1 n, multinomialCoeff (∑ i ∈ Finset.Icc 1 m, lam i j * t) m (fun i => lam i j * t)))
+noncomputable def rows {m n : ℕ} (A : Fin m → Fin n → ℝ) (i : Fin m) : ℝ := ∑ j, A i j
+noncomputable def cols {m n : ℕ} (A : Fin m → Fin n → ℝ) (j : Fin n) : ℝ := ∑ i, A i j
+noncomputable def gammaRatio {m n : ℕ} (A : Fin m → Fin n → ℝ) (t : ℝ) : ℝ :=
+  ((∏ i, Real.Gamma (1+rows A i*t)) * (∏ j, Real.Gamma (1+cols A j*t))) /
+    ((∏ i, ∏ j, Real.Gamma (1+A i j*t))^(2:ℝ))
+noncomputable def mbeta {d : ℕ} (a : Fin d → ℝ) : ℝ := (∏ i, Real.Gamma (a i))/Real.Gamma (∑ i, a i)
+noncomputable def multinomial {d : ℕ} (s : ℝ) (a : Fin d → ℝ) : ℝ :=
+  Real.Gamma (1+s)/(∏ i, Real.Gamma (1+a i))
+noncomputable def rb {m n : ℕ} (A : Fin m → Fin n → ℝ) (take : Fin m → Fin n) (t : ℝ) : ℝ :=
+  ∏ i, mbeta (fun j => A i (take j)*t)
+noncomputable def cb {m n : ℕ} (A : Fin m → Fin n → ℝ) (t : ℝ) : ℝ :=
+  ∏ j, mbeta (fun i => A i j*t)
+def claim_1 : Prop := ∀ (m n : ℕ) [NeZero m] [NeZero n] (A : Fin m → Fin n → ℝ),
+  (∀ i j, 0 < A i j) → ∀ t : ℝ, 0 < t → ∀ take : Fin m → Fin n, (∀ j, (take j).val=j.val) →
+  gammaRatio A t = (∏ i, multinomial (∑ j, A i j*t) (fun j => A i (take j)*t)) *
+    (∏ j, multinomial (∑ i, A i j*t) (fun i => A i j*t))
 
 end Audit.A3235s35

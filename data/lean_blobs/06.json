@@ -26392,35 +26392,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3635s21.lean:1:0: error: object file '/home/runner/work/paper-audit-desk/paper-audit-desk/lean/.lake/build/lib/lean/Audit/A3635.olean' of module Audit.A3635 does not exist"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3635.claim_21 adds the lower bound `1 ≤ Δ` (`∀ Δ : ℕ, 1 ≤ Δ →`), whereas Audit.A3635s21.claim_1 quantifies over all `D : ℕ` (`∀ D : ℕ, ... G.maxDegree ≤ D →`) without `1 ≤ D`; when `D = 0` and `V` is nonempty with `G = ⊥`, `ChromLe V G (K * (0 : ℝ) / Real.log (1 / ζ))` (`ChromLe V G 0`) is false while `claim_21` excludes `Δ = 0`.",
-      "why": "Theorem 6.6 prints only \"Let $0 < \\zeta, 1/K_{\\ref{aks-local-sparsity}} \\ll 1$. Let $G$ be a graph with $\\Delta(G) \\leq \\Delta$. If every $v\\in V(G)$ satisfies $e(G[N(v)]) \\leq \\zeta \\Delta^2$, then $\\chi(G) \\leq K_{\\ref{aks-local-sparsity}}\\Delta / \\log(1/\\zeta)$.\" with no hypothesis `Δ ≥ 1`, so only `Audit.A3635s21.claim_1` matches the printed text without adding an unstated hypothesis.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3635.claim_21 uses custom definitions (tierE, lessE, degE, nEdges, chromUpper) matching the paper's explicit text, whereas Audit.A3635s21.claim_1 reformulates the statement using Mathlib's SimpleGraph and eNeighborhood definitions with constants K and ζ0.",
-      "why": "The first version faithfully transcribes the printed text's definitions and quantifiers, whereas the second version replaces them with standard Mathlib concepts.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3635.claim_32": {

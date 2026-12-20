@@ -12740,36 +12740,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_35's `printedRows L ι t` has denominator `∏ i : Fin m, ∏ j : Fin m, Γ(1 + L i (ι j)·t)` which yields only m² factors (since ι : Fin m → Fin n and the inner product runs over j : Fin m), while claim_1's RHS denomina",
-     ".check/Sub_S3235s35.lean:10:2: error: Tactic `apply` failed: could not unify the conclusion of `@propext`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First, Audit.A3235.claim_35 restricts to `[NeZero m] [NeZero n]` and types `L : Fin m → Fin n → ℝ` with the added guard `∀ (ι : Fin m → Fin n), (∀ j, (ι j).val = j.val) →`, which makes the claim vacuously true whenever `m > n`, and asserts only one equality `fR L 2 t = printedRows L ι t * multiRows (transR L) t`. In contrast, Audit.A3235s35.claim_1 quantifies `∀ m n : ℕ` (allowing `m = 0` or `n = 0`), uses a total `lam : ℕ → ℕ → ℝ` only constrained on `Finset.Icc 1 m` and `Finset.Icc 1 n` so that for `m > n` the term `multinomialCoeff (∑ j ∈ Finset.Icc 1 n, lam i j * t) m (fun j => lam i j * t)` evaluates unconstrained entries `lam i j` for `j > n` (making it false rather than vacuous), and asserts the conjunction of both equalities `gammaRatio m n lam alpha beta 2 t = (...) ∧ (...) = (...)`.",
-      "why": "The paper writes `\\lambda=\\begin{pmatrix}\\lambda_{ij}\\end{pmatrix}_{1\\le i\\le m,\\,1\\le j\\le n}` with `m,n\\in\\mathbb{N}` (where §1 distinguishes `{0}\\cup\\mathbb{N}` from `\\mathbb{N}`, so `m,n\\ge 1`) and prints `\\prod_{i=1}^{m}\\binom{\\sum_{j=1}^{n}\\lambda_{ij}t}{\\lambda_{i1}t,\\lambda_{i2}t,\\dotsc,\\lambda_{im}t}` without assuming `m\\le n`: `claim_35` adds an unstated `m\\le n` hypothesis via `ι : Fin m → Fin n` (and drops the intermediate equality), while `claim_1` drops `m,n\\ge 1` and invents unconstrained values for out-of-bounds `\\lambda_{ij}` (`j>n`) when `m>n`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3235.claim_35 defines printedRows using an arbitrary permutation ι (with a dummy preservation condition ∀ j, (ι j).val = j.val) and multiplies by multiRows (transR L) t, whereas Audit.A3235s35.claim_1 directly matches the paper's rearranged product structure and multinomial coefficients without an arbitrary permutation ι.",
-      "why": "The paper states the rearranged product via Gamma quotients and multinomial coefficients directly without an arbitrary permutation ι on the indices. Thus Audit.A3235s35.claim_1 follows the printed words, while Audit.A3235.claim_35 introduces extraneous permutations.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3110s3.claim_1": {
@@ -35751,9 +35721,6 @@
   "A3454s3.claim_1": {
    "original": "If $G$ is a generator matrix for the $[n, k]$ linear code $\\mathcal C$, then $\\mathcal C$ is an Euclidean (resp. a Hermitian) self-orthogonal code if and only if the $k \\times k$ matrix $G G^{T}$ (resp. $G\\overline{G}^{T}$) is the zero matrix."
   },
-  "A3635s21.claim_1": {
-   "original": "Let $0 < \\zeta, 1/K_{\\ref{aks-local-sparsity}} \\ll 1$. Let $G$ be a graph with $\\Delta(G) \\leq \\Delta$. If every $v\\in V(G)$ satisfies $e(G[N(v)]) \\leq \\zeta \\Delta^2$, then $\\chi(G) \\leq K_{\\ref{aks-local-sparsity}}\\Delta / \\log(1/\\zeta)$."
-  },
   "A3473s16.claim_1": {
    "original": "Let $p=3$ and $m=9$, and $k=3$. Then the code $\\C$ is a $[19682,18,12879]$ code over $\\gf(3)$ with the weight enumerator $1+ 7439796^{12636}+373072310 x^{13122}+6908382 x^{13608}$."
   },
@@ -41970,6 +41937,10 @@
     "at": "2026-12-20T08:25:13Z",
     "passed": true,
     "publish_at": "2026-12-20T08:25:13Z"
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
    }
   },
   "A5553.claim_59": {
@@ -45610,6 +45581,12 @@
   },
   "A3816s87.claim_1": {
    "original": "\\begin{proof}\nConsider the above system $S$ of polynomials.  For each of the unknowns $y$ in $S$, we add an equation in four new variables $a,b,c,d$ encoding (by Lagrange's Four-Square Theorem) that $y$ should be a positive integer:  \n\\[y = a^2 + b^2 + c^2 + d^2 + 1.\\] \nLet $S'$ denote this new system.  Polynomials $S'(x)$ have a common zero in integers if and only if $S(x)$ has a solution in positive integers.  Thus, if we could decide the solvability of quadratic equations over the integers, we would solve the Halting problem."
+  },
+  "A2350s2.claim_1": {
+   "original": "00011  01100  00110  {00011}  {10100}"
+  },
+  "A3635s21.claim_1": {
+   "original": "\\begin{theorem}[Alon, Krivelevich, and Sudakov~\\cite{AKS99}]\\label{aks-local-sparsity}\nLet $0 < \\zeta, 1/K_{\\ref{aks-local-sparsity}} \\ll 1$.  Let $G$ be a graph with $\\Delta(G) \\leq \\Delta$.  If every $v\\in V(G)$ satisfies $e(G[N(v)]) \\leq \\zeta \\Delta^2$, then $\\chi(G) \\leq K_{\\ref{aks-local-sparsity}}\\Delta / \\log(1/\\zeta)$.\n\\end{theorem}"
   }
  }
 }

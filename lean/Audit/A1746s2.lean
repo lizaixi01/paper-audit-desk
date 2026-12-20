@@ -4,43 +4,30 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A1746s2
 
-open Classical
-
-noncomputable def vertexDeg {n : ℕ} (G : SimpleGraph (Fin n)) (i : Fin n) : ℕ :=
-  (Finset.univ.filter (fun j => G.Adj i j)).card
-
-noncomputable def somborMatrix {n : ℕ} (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of (fun i j =>
-    if G.Adj i j then Real.sqrt ((vertexDeg G i : ℝ) ^ 2 + (vertexDeg G j : ℝ) ^ 2) else 0)
-
-def isBipartite {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ f : Fin n → Bool, ∀ u v : Fin n, G.Adj u v → f u ≠ f v
-
-noncomputable def graphEdges {n : ℕ} (G : SimpleGraph (Fin n)) : Finset (Fin n × Fin n) :=
-  Finset.univ.filter (fun e => e.1 < e.2 ∧ G.Adj e.1 e.2)
-
-noncomputable def kMatchings {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) :
-    Finset (Finset (Fin n × Fin n)) :=
-  (graphEdges G).powerset.filter (fun β =>
-    β.card = k ∧
-      ∀ e₁ ∈ β, ∀ e₂ ∈ β, e₁ ≠ e₂ →
-        e₁.1 ≠ e₂.1 ∧ e₁.1 ≠ e₂.2 ∧ e₁.2 ≠ e₂.1 ∧ e₁.2 ≠ e₂.2)
-
-noncomputable def edgeSO {n : ℕ} (G : SimpleGraph (Fin n)) (e : Fin n × Fin n) : ℝ :=
-  (Real.sqrt ((vertexDeg G e.1 : ℝ) ^ 2 + (vertexDeg G e.2 : ℝ) ^ 2)) ^ 2
-
-noncomputable def matchingSO {n : ℕ} (G : SimpleGraph (Fin n)) (β : Finset (Fin n × Fin n)) : ℝ :=
-  Finset.prod β (fun e => edgeSO G e)
-
-noncomputable def bSombor {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) : ℝ :=
-  if k = 0 then 1 else Finset.sum (kMatchings G k) (fun β => matchingSO G β)
-
-def claim_1 : Prop :=
-  ∀ (n : ℕ) (G : SimpleGraph (Fin n)),
-    isBipartite G →
-      ∀ (x : ℝ),
-        (x • (1 : Matrix (Fin n) (Fin n) ℝ) - somborMatrix G).det =
-          Finset.sum (Finset.range (n / 2 + 1)) (fun k =>
-            (-1 : ℝ) ^ k * bSombor G k * x ^ (n - 2 * k))
+def looplessSymmetric {n : ℕ} (A : Fin n → Fin n → Bool) : Prop :=
+  (∀ i, A i i = false) ∧ (∀ i j, A i j = A j i)
+def twoColor {n : ℕ} (A : Fin n → Fin n → Bool) : Prop :=
+  ∃ color : Fin n → Bool, ∀ i j, A i j = true → color i ≠ color j
+def edgePairs {n : ℕ} (A : Fin n → Fin n → Bool) : List (Fin n × Fin n) :=
+  (List.finRange n).flatMap (fun i => ((List.finRange n).filter (fun j => (i < j : Prop) && A i j)).map (i, ·))
+def disjoint {n : ℕ} (e f : Fin n × Fin n) : Bool :=
+  (e.1 ≠ f.1 ∧ e.1 ≠ f.2 ∧ e.2 ≠ f.1 ∧ e.2 ≠ f.2 : Prop)
+def chooseMatching {n : ℕ} : List (Fin n × Fin n) → ℕ → List (List (Fin n × Fin n))
+  | _,0 => [[]]
+  | [],_+1 => []
+  | e::es,k+1 => (((chooseMatching es k).filter (fun M => M.all (disjoint e))).map (e :: ·)) ++ chooseMatching es (k+1)
+def coeffWeight {n : ℕ} (A : Fin n → Fin n → Bool) (w : Fin n × Fin n → ℕ) (k : ℕ) : ℕ :=
+  ((chooseMatching (edgePairs A) k).map (fun M => (M.map w).prod)).sum
+noncomputable def rightHand {n : ℕ} (A : Fin n → Fin n → Bool) (w : Fin n × Fin n → ℕ) (x : ℝ) : ℝ :=
+  ((List.range (n/2+1)).map (fun k => (-1:ℝ)^k * (coeffWeight A w k:ℝ) * x^(n-2*k))).sum
+def degree {n : ℕ} (A : Fin n → Fin n → Bool) (i : Fin n) : ℕ :=
+  ((List.finRange n).filter (A i)).length
+def edgeWeight {n : ℕ} (A : Fin n → Fin n → Bool) (e : Fin n × Fin n) : ℕ :=
+  (degree A e.1)^2 + (degree A e.2)^2
+noncomputable def sombor {n : ℕ} (A : Fin n → Fin n → Bool) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if A i j then Real.sqrt (edgeWeight A (i,j)) else 0
+def claim_1 : Prop := ∀ n : ℕ, ∀ A : Fin n → Fin n → Bool,
+  looplessSymmetric A → twoColor A → ∀ x : ℝ,
+  (x • 1 - sombor A).det = rightHand A (edgeWeight A) x
 
 end Audit.A1746s2

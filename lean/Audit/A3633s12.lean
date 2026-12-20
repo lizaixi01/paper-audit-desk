@@ -4,60 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3633s12
 
-noncomputable def privLoss (R : Type) (p q : R → ℝ) (y : R) : ℝ :=
-  Real.log (p y / q y)
+open scoped BigOperators
 
-noncomputable def privLossMean (R : Type) (p q : R → ℝ) : ℝ :=
-  ∑' y, p y * privLoss R p q y
-
-def isPMF (R : Type) (p : R → ℝ) : Prop :=
-  (∀ y, 0 ≤ p y) ∧ HasSum p 1
-
-def subgaussianDivergence (R : Type) (p q : R → ℝ) (μ τ : ℝ) : Prop :=
-  isPMF R p ∧ isPMF R q ∧
-  {y : R | p y ≠ 0} = {y : R | q y ≠ 0} ∧
-  Summable (fun y => p y * privLoss R p q y) ∧
-  privLossMean R p q ≤ μ ∧
-  ∀ lam : ℝ,
-    Summable (fun y => p y * Real.exp (lam * (privLoss R p q y - privLossMean R p q))) ∧
-    (∑' y, p y * Real.exp (lam * (privLoss R p q y - privLossMean R p q)))
-      ≤ Real.exp (lam ^ 2 * τ ^ 2 / 2)
-
-def adjacentDB (U : Type) (n : ℕ) (x y : Fin n → U) : Prop :=
-  ∃ i : Fin n, ∀ j : Fin n, j ≠ i → x j = y j
-
-def cdpMechanism (U : Type) (n : ℕ) (R : Type)
-    (M : (Fin n → U) → R → ℝ) (μ τ : ℝ) : Prop :=
-  ∀ x y : Fin n → U, adjacentDB U n x y →
-    subgaussianDivergence R (M x) (M y) μ τ
-
-def histPrefix (k : ℕ) (R : Type) (y : Fin k → R) (i : Fin k) : Fin i.val → R :=
-  fun j => y ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩
-
-def compGame (U : Type) (n k : ℕ) (R : Type)
-    (μs τs : Fin k → ℝ)
-    (M : (i : Fin k) → (Fin i.val → R) → (Fin n → U) → R → ℝ)
-    (xU xV : (i : Fin k) → (Fin i.val → R) → Fin n → U) : Prop :=
-  (∀ i : Fin k, 0 ≤ μs i) ∧
-  (∀ i : Fin k, 0 ≤ τs i) ∧
-  (∀ (i : Fin k) (h : Fin i.val → R), adjacentDB U n (xU i h) (xV i h)) ∧
-  (∀ (i : Fin k) (h : Fin i.val → R), cdpMechanism U n R (M i h) (μs i) (τs i))
-
-noncomputable def compPMF (U : Type) (n k : ℕ) (R : Type)
-    (M : (i : Fin k) → (Fin i.val → R) → (Fin n → U) → R → ℝ)
-    (xdb : (i : Fin k) → (Fin i.val → R) → Fin n → U)
-    (y : Fin k → R) : ℝ :=
-  ∏ i : Fin k, M i (histPrefix k R y i) (xdb i (histPrefix k R y i)) (y i)
-
-def claim_1 : Prop :=
-  ∀ (U : Type) (n k : ℕ) (R : Type) (μs τs : Fin k → ℝ)
-    (M : (i : Fin k) → (Fin i.val → R) → (Fin n → U) → R → ℝ)
-    (xU xV : (i : Fin k) → (Fin i.val → R) → Fin n → U),
-    compGame U n k R μs τs M xU xV →
-    subgaussianDivergence (Fin k → R)
-      (compPMF U n k R M xU)
-      (compPMF U n k R M xV)
-      (∑ i : Fin k, μs i)
-      (Real.sqrt (∑ i : Fin k, (τs i) ^ 2))
+def law {A : Type} [Fintype A] (p : A → ℝ) : Prop := (∀ x,0≤p x) ∧ ∑ x,p x=1
+def positive {A : Type} (p : A → ℝ) : Prop := ∀ x, 0<p x
+noncomputable def loss {A : Type} (p q : A → ℝ) (x : A) : ℝ := Real.log (p x/q x)
+noncomputable def expLoss {A : Type} [Fintype A] (p q : A → ℝ) : ℝ := ∑ x,p x*loss p q x
+def divSubG {A : Type} [Fintype A] (p q : A → ℝ) (mu tau : ℝ) : Prop :=
+  expLoss p q ≤ mu ∧ ∀ t : ℝ,
+  (∑ x,p x*Real.exp (t*(loss p q x-expLoss p q))) ≤ Real.exp (t^2*tau^2/2)
+def cdp {U A : Type} [DecidableEq U] [Fintype A] {n : ℕ} (M : (Fin n → U) → A → ℝ) (mu tau : ℝ) : Prop :=
+  (∀ d, law (M d) ∧ positive (M d)) ∧ ∀ d d', hammingDist d d' = 1 → divSubG (M d) (M d') mu tau
+def history {k : ℕ} {A : Fin k → Type} (i : Fin k) (x : (j : Fin k) → A j) :
+    (j : Fin i.val) → A ⟨j.val,Nat.lt_trans j.isLt i.isLt⟩ := fun j => x ⟨j.val,Nat.lt_trans j.isLt i.isLt⟩
+noncomputable def joint {k : ℕ} {A : Fin k → Type}
+    (P : (i : Fin k) → ((j : Fin i.val) → A ⟨j.val,Nat.lt_trans j.isLt i.isLt⟩) → A i → ℝ) (x : (i : Fin k) → A i) : ℝ :=
+  ∏ i, P i (history i x) (x i)
+def claim_1 : Prop := ∀ (k : ℕ) (mu tau : Fin k → ℝ), (∀ i,0 ≤ mu i) → (∀ i,0 ≤ tau i) →
+  ∀ (U : Type) [DecidableEq U] (n : ℕ) (A : Fin k → Type) [∀ i,Fintype (A i)]
+  (M : (i : Fin k) → ((j : Fin i.val) → A ⟨j.val,Nat.lt_trans j.isLt i.isLt⟩) → (Fin n → U) → A i → ℝ)
+  (x y : (i : Fin k) → ((j : Fin i.val) → A ⟨j.val,Nat.lt_trans j.isLt i.isLt⟩) → (Fin n → U)),
+  (∀ i h, cdp (M i h) (mu i) (tau i)) → (∀ i h, hammingDist (x i h) (y i h)=1) →
+  divSubG (joint (fun i h => M i h (x i h))) (joint (fun i h => M i h (y i h))) (∑ i,mu i) (Real.sqrt (∑ i,(tau i)^2))
 
 end Audit.A3633s12
