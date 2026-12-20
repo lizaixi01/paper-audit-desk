@@ -42395,6 +42395,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 28 quantifies the strict Hall inequality over every I' ⊆ I, which is impossible for I' = ∅ since 0 is not greater than 0; the proof and Hall's theorem require only nonempty I'. Definition 19 also swaps the row/column index ranges by writing C_{I,J} for I ⊆ [h], J ⊆ [k], whereas later uses write C_{I',J'} with I' ⊆ [k], J' ⊆ [h]. These are index/range slips: the intended support-sufficiency statement is true after fixing them, and the main theorem (Theorem 5) is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2012.2208937",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: F_5; k=2 information coordinates, h=2 parity columns, n=k+h=4.\nColumns: c_1=(2,3), c_2=(3,1) modulo 5.\nq >= n: True\n2x2 determinant modulo 5: 3\nPerfect-matching minors checked: 6\nGeneral position holds: True\nSupp(V) (left side): ['empty', '{1}', '{2}', '{1,2}']\nPrinted right side: []\nCandidate (J,I) pairs checked: 16\nQualifying (J,I) pairs: 0\nPairs failing already at I'=empty: 16\nSymmetric difference: ['empty', '{1}', '{2}', '{1,2}']\nPrinted equality holds: False\nCONFIRMED\n",
+     "script": "from itertools import combinations, product\n\nP = 5  # prime field F_5\nk, h = 2, 2\n\n# Columns c_1, c_2 of the k x h matrix C.\n# This is the instance used in the Lean refutation (squareParity).\ncols = [\n    (2, 3),  # c_1\n    (3, 1),  # c_2\n]\n\n\ndef subsets(n):\n    \"\"\"All subsets of {0,...,n-1}, represented as frozensets.\"\"\"\n    universe = range(n)\n    result = []\n    for r in range(n + 1):\n        for t in combinations(universe, r):\n            result.append(frozenset(t))\n    return result\n\n\ndef rank_mod(matrix, p):\n    \"\"\"Exact rank over the prime field F_p.\"\"\"\n    A = [list(row) for row in matrix]\n    if not A:\n        return 0\n\n    rows = len(A)\n    ncols = len(A[0]) if rows else 0\n    rank = 0\n\n    for col in range(ncols):\n        pivot = None\n        for row in range(rank, rows):\n            if A[row][col] % p != 0:\n                pivot = row\n                break\n\n        if pivot is None:\n            continue\n\n        A[rank], A[pivot] = A[pivot], A[rank]\n\n        inv = pow(A[rank][col] % p, p - 2, p)\n        A[rank] = [(x * inv) % p for x in A[rank]]\n\n        for row in range(rows):\n            if row != rank and A[row][col] % p != 0:\n                factor = A[row][col] % p\n                A[row] = [\n                    (A[row][j] - factor * A[rank][j]) % p\n                    for j in range(ncols)\n                ]\n\n        rank += 1\n        if rank == rows:\n            break\n\n    return rank\n\n\n# Neighborhood Gamma(j) of parity column j: information coordinates where c_j is nonzero.\nGamma = [\n    frozenset(i for i in range(k) if cols[j][i] % P != 0)\n    for j in range(h)\n]\n\n\ndef perfect_matching_exists(col_subset, row_subset):\n    \"\"\"Perfect matching from selected columns to selected rows in the support graph.\"\"\"\n    I = list(col_subset)\n    J = list(row_subset)\n\n    if len(I) != len(J):\n        return False\n\n    def search(pos, used_rows):\n        if pos == len(I):\n            return True\n\n        c = I[pos]\n        for r in J:\n            if r not in used_rows and r in Gamma[c]:\n                used_rows.add(r)\n                if search(pos + 1, used_rows):\n                    return True\n                used_rows.remove(r)\n        return False\n\n    return search(0, set())\n\n\ndef submatrix(row_subset, col_subset):\n    \"\"\"Rows indexed by row_subset, columns by col_subset.\"\"\"\n    R = sorted(row_subset)\n    Cset = sorted(col_subset)\n    return [[cols[c][r] % P for c in Cset] for r in R]\n\n\n# Check general position according to the paper's definition.\ngeneral_position = True\nchecked_minors = 0\n\nfor I in subsets(h):          # subset of parity columns [h]\n    for J in subsets(k):      # subset of information rows [k]\n        if perfect_matching_exists(I, J):\n            checked_minors += 1\n            M = submatrix(J, I)\n            if rank_mod(M, P) != len(I):\n                general_position = False\n\n\n# Left side: all supports of vectors in V = span(c_1,...,c_h).\n# Enumerate all coefficient vectors exactly over F_5.\nlhs = set()\nfor mu in product(range(P), repeat=h):\n    v = tuple(\n        sum(mu[j] * cols[j][i] for j in range(h)) % P\n        for i in range(k)\n    )\n    lhs.add(frozenset(i for i in range(k) if v[i] != 0))\n\n\ndef nbr(J, row_subset):\n    \"\"\"Gamma_J(row_subset): selected columns in J adjacent to row_subset.\"\"\"\n    return frozenset(\n        j for j in J\n        if any(i in row_subset and i in Gamma[j] for i in range(k))\n    )\n\n\n# Right side printed in the paper:\n# union_{j in J} Gamma(j) \\ I, for all I satisfying\n# |Gamma_J(I')| > |I'| for EVERY I' subseteq I.\n# Note that I' = empty is included by the printed quantifier.\nrhs = set()\ncandidate_pairs = 0\nqualifying_pairs = 0\nempty_subset_failures = 0\n\nall_row_subsets = subsets(k)\n\nfor J in subsets(h):\n    if J:\n        union_gamma = frozenset().union(*(Gamma[j] for j in J))\n    else:\n        union_gamma = frozenset()\n\n    for I in subsets(k):\n        candidate_pairs += 1\n\n        sub_I = [S for S in all_row_subsets if S.issubset(I)]\n\n        ok = True\n        for Ip in sub_I:\n            if len(nbr(J, Ip)) <= len(Ip):\n                ok = False\n                if Ip == frozenset():\n                    empty_subset_failures += 1\n                break\n\n        if ok:\n            qualifying_pairs += 1\n            rhs.add(frozenset(union_gamma.difference(I)))\n\n\ndef fmt_support(S):\n    if not S:\n        return \"empty\"\n    return \"{\" + \",\".join(str(i + 1) for i in sorted(S)) + \"}\"\n\n\ndef support_list(X):\n    ordered = sorted(X, key=lambda S: (len(S), tuple(sorted(S))))\n    return [fmt_support(S) for S in ordered]\n\n\ndet = (cols[0][0] * cols[1][1] - cols[1][0] * cols[0][1]) % P\n\nprint(\"Field: F_5; k=2 information coordinates, h=2 parity columns, n=k+h=4.\")\nprint(\"Columns: c_1=(2,3), c_2=(3,1) modulo 5.\")\nprint(\"q >= n:\", P >= k + h)\nprint(\"2x2 determinant modulo 5:\", det)\nprint(\"Perfect-matching minors checked:\", checked_minors)\nprint(\"General position holds:\", general_position)\nprint(\"Supp(V) (left side):\", support_list(lhs))\nprint(\"Printed right side:\", support_list(rhs))\nprint(\"Candidate (J,I) pairs checked:\", candidate_pairs)\nprint(\"Qualifying (J,I) pairs:\", qualifying_pairs)\nprint(\"Pairs failing already at I'=empty:\", empty_subset_failures)\nprint(\"Symmetric difference:\", support_list(lhs.symmetric_difference(rhs)))\nprint(\"Printed equality holds:\", lhs == rhs)\n\nstatement_failed = (\n    P >= k + h\n    and general_position\n    and lhs != rhs\n)\n\nprint(\"CONFIRMED\" if statement_failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 A 节的定理 28，在 q=5、k=2、h=2、n=4 且列向量 c_1=(2,3)、c_2=(3,1)（模 5）时，Supp(V) 应为空集，实际是 {∅,{1},{2},{1,2}}。",
+    "at": "2026-12-20T13:52:36Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:52:36Z"
    }
   },
   "A5121.claim_45": {
@@ -49442,7 +49476,17 @@
   },
   "A7893.claim_6": {
    "original": "For any $\\varepsilon>0$, we have $$ \\mathfrak{S}_{\\delta}^{2^{\\omega}}(x, D) \\ll_{\\varepsilon} (x^2 D^7)^{1/12} x^{\\varepsilon} $$ uniformly for $x\\ge 3$ and $1\\le D\\le x^{8/11}$ and $0\\le \\delta\\le \\varepsilon^{-1}$, where the implied constant depends on $\\varepsilon$ only.",
-   "plain": "权重为二的不同素因子个数次幂。对三项参数范围内的所有 x、D、δ，取同一常数，保留十二次根的界。"
+   "plain": "权重为二的不同素因子个数次幂。对三项参数范围内的所有 x、D、δ，取同一常数，保留十二次根的界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7893,
+     "verdict": "ok",
+     "note": "The paper states the bound uniformly for x ≥ 3, 1 ≤ D ≤ x^(8/11), and 0 ≤ δ ≤ ε^{-1}, with implied constant depending only on ε. Although the printed explanatory convolution relation has a notational slip, the proposition refers to the explicit sum with μ(d)τ(ℓ); that double sum over d²ℓ = n equals 2^{ω(n)}, which is exactly Lean's primePowerCount.",
+     "readback": "For every ε > 0 there is C > 0 such that, for all real x ≥ 3, 1 ≤ D ≤ x^(8/11), and 0 ≤ δ ≤ 1/ε, the absolute value of ∑_{D<n≤2D} 2^{ω(n)} ψ(x/(n+δ)) is at most C (x² D⁷)^(1/12) x^ε.",
+     "at": "2026-12-20T13:33:52Z"
+    }
+   ]
   },
   "A2527s1.claim_1": {
    "original": "For n≥0, b*_{n,λ}(x)=b_{n,λ}^(1)(x)+b_{n,λ}^(1)(x−1). Moreover, Σ_{m=0}ⁿ b_{m,λ}^(r)(x) S₂(n,m)=Σ_{m=0}ⁿ C(n,m) B*_{n−m}(2x/λ−r) λ^(n−m) S₂(m+r,r)/C(m+r,r) 2^(m+r−n), where r is a positive integer."

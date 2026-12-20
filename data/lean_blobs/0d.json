@@ -20505,6 +20505,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 5.1 of the paper is refuted by taking G=Z/60, B={0,1}, A={0}, B'=G\\{0}, f=1 and ν=1/59: then τ=59/2, so the paper's calL(τ)=2+⌈log(1/τ)⌉ is negative and forces |Λ| to be negative. This is outside the paper's declared domain 0<τ≤1; adding B'⊆B (or τ≤1), which holds in the applications such as the density-increment Theorem 5.2, repairs it. Although Theorem 5.1 lies in the proof chain for Theorem 1.1, the false cases are not used, so the main theorem is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1112/jlms/jdw010",
+      "venue": "Journal of the London Mathematical Society",
+      "year": 2016,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample instance:\n  G = Z/60Z\n  B = {0, 1},  A = {0},  B' = G \\ {0},  f = 1 on B'\n  alpha = |A|/|B| = 1/2\n  ||f||_1 = 59\n  tau = ||f||_1/|B| = 59/2\n  nu = 1/59\nHypothesis equality:\n  LHS = 30\n  RHS = 30\n  equal: True\nSize bound for the asserted Lambda:\n  ceil(log(1/tau)) = -3\n  L(tau) = 2 + ceil(log(1/tau)) = -1\n  (nu*alpha)^(-1) = 118\n  2^16 * L(tau) * (nu*alpha)^(-1) = -7733248\nEvery finite set has |Lambda| >= 0, but the asserted upper bound is negative.\nTherefore no Lambda with the stated cardinality bound can exist.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Counterexample instance used in the Lean refutation:\n# G = Z/60, B = {0,1}, A = {0}, B' = G \\ {0}, f = 1 on B' (and zero elsewhere),\n# nu = 1/59.\nN = 60\nB = {0, 1}\nA = {0}\nBprime = set(range(N)) - {0}\nnu = Fraction(1, 59)\n\nalpha = Fraction(len(A), len(B))\nf_on_Bprime = {x: Fraction(1) for x in Bprime}\n\n# Counting-measure L1 norm of the zero extension of f.\nl1_f = sum(abs(v) for v in f_on_Bprime.values())\ntau = l1_f / Fraction(len(B), 1)\n\ndef ind_B(x):\n    return Fraction(1, 1) if x in B else Fraction(0, 1)\n\ndef ind_A(x):\n    return Fraction(1, 1) if x in A else Fraction(0, 1)\n\n# Balanced function Abal(x) = 1_A(x) - alpha * 1_B(x).\nabal = [ind_A(x) - alpha * ind_B(x) for x in range(N)]\nsum_abal_squares = sum(v * v for v in abal)\n\n# Parseval:\n# sum_{gamma in dual(G)} |Abal_hat(gamma)|^2\n#   = |G| * sum_x |Abal(x)|^2.\n# At gamma = 0, Abal_hat(0) = |A| - alpha*|B| = 0.\n# Also, for f = indicator of G \\ {0}, |f_hat(gamma)| = 1 for every\n# nontrivial character gamma, while the zero-character term is killed by\n# Abal_hat(0) = 0. Therefore the LHS is the total Parseval mass.\nparseval_mass = Fraction(N, 1) * sum_abal_squares\nlhs = parseval_mass\n\n# Right hand side of the hypothesis.\nrhs = nu * alpha * l1_f * Fraction(len(A), 1) * Fraction(N, 1)\n\nassert alpha == Fraction(1, 2)\nassert l1_f == Fraction(59, 1)\nassert tau == Fraction(59, 2)\nassert sum_abal_squares == Fraction(1, 2)\nassert parseval_mass == Fraction(30, 1)\nassert lhs == rhs == Fraction(30, 1)\n\n# Compute the integer needed in\n# L(delta) = 2 + ceil(log(1/delta)).\n# Here 1/tau = 2/59. The logarithm is safely between -4 and -3,\n# so the ceiling is exactly -3; no borderline floating-point decision.\ninv_tau_float = float(Fraction(1, 1) / tau)\nlog_inv_tau = math.log(inv_tau_float)\nassert -4.0 < log_inv_tau < -3.0\nceil_log = math.ceil(log_inv_tau)\nassert ceil_log == -3\nL_tau = Fraction(2 + ceil_log, 1)          # = -1\n\n# Bound appearing in the printed theorem:\n# |Lambda| <= 2^16 * L(tau) / (nu * alpha).\nnu_alpha = nu * alpha\nallowed_upper_bound = Fraction(2 ** 16, 1) * L_tau / nu_alpha\nassert allowed_upper_bound == Fraction(-7733248, 1)\n\n# Any cardinality of a finite set is a nonnegative integer, so no Lambda\n# can satisfy |Lambda| <= -7733248. Hence the existential conclusion of\n# the printed statement is false on this instance.\n\nprint(\"Counterexample instance:\")\nprint(\"  G = Z/60Z\")\nprint(\"  B = {0, 1},  A = {0},  B' = G \\\\ {0},  f = 1 on B'\")\nprint(\"  alpha = |A|/|B| =\", alpha)\nprint(\"  ||f||_1 =\", l1_f)\nprint(\"  tau = ||f||_1/|B| =\", tau)\nprint(\"  nu =\", nu)\nprint(\"Hypothesis equality:\")\nprint(\"  LHS =\", lhs)\nprint(\"  RHS =\", rhs)\nprint(\"  equal:\", lhs == rhs)\nprint(\"Size bound for the asserted Lambda:\")\nprint(\"  ceil(log(1/tau)) =\", ceil_log)\nprint(\"  L(tau) = 2 + ceil(log(1/tau)) =\", L_tau)\nprint(\"  (nu*alpha)^(-1) =\", Fraction(1, 1) / nu_alpha)\nprint(\"  2^16 * L(tau) * (nu*alpha)^(-1) =\", allowed_upper_bound)\nprint(\"Every finite set has |Lambda| >= 0, but the asserted upper bound is negative.\")\nprint(\"Therefore no Lambda with the stated cardinality bound can exist.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第2节的 L(δ) 公式和第5节定理5.1，在 G=Z/60Z、B={0,1}、A={0}、B'为G去掉{0}、f恒等于1、ν=1/59 时，假设等式两边均为30，而 Λ 的大小上界应为 2^16·L(59/2)·(να)^(-1)=-7733248，实际任何有限 Λ 的大小至少为0。",
+    "at": "2026-12-20T13:33:53Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:33:53Z"
    }
   },
   "A3494.claim_10": {

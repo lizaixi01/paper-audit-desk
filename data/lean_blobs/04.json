@@ -24865,6 +24865,37 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Lemma 3.2 as printed asks only for agreement on the r-set e, but its proof treats this as agreement on every vertex of Q'=\\phi(Q), and later uses also supply that stronger compatibility. Changing the quantifier's domain from e to Q' (all i∈[q]) is a one-symbol correction after which the generic-submatrix argument works, so this is a misprint. The paper's main theorem, Theorem 1.10, is not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "year": 2014
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to arXiv:1401.3665v4 Lemma 3.2\np = 16777259  (2^24 < p < 2^25)\nK = F_p[theta]/(theta^2 - 2), exact coefficient pairs (a,b)\nM = [[1, 1], [1, 2], [1, 3]]\nAll 1x1 minors nonzero: True\nAll 2x2 minors (row pair, value): [((0, 1), 1), ((0, 2), 2), ((1, 2), 1)]\nM generic: True\ny = (1, theta) = [(1, 0), (0, 1)]\nMy = [(1, 1), (1, 2), (1, 3)]\nfj = [(1, 1), (1, 2), (0, 0)]\nfj injective: True\ne = (0, 1); span dimension of fj(e) over F_p = 2; j in T_e: True\nfj(i) = (My)_i for all i in e: True\nDimensions for every 2-subset e' of Q' = {0,1,2}:\n  e' = (0, 1): dimension = 2\n  e' = (0, 2): dimension = 1\n  e' = (1, 2): dimension = 1\nConclusion 'j in T_e' for every 2-subset e': False\nCoordinates of My are distinct: True\nPrinted statement holds on this instance: False\nThe hypothesis holds, but for e' = (0,2) the span dimension is 1, not 2.\nCONFIRMED\n",
+     "script": "# Self-contained exact check of Lemma 3.2 of arXiv:1401.3665v4.\n# Arithmetic is performed modulo a prime p and in F_{p^2} = F_p[theta]/(theta^2-d),\n# represented exactly by coefficient pairs (a,b) for a + b*theta.\n\nfrom itertools import combinations\nfrom math import isqrt\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    limit = isqrt(n)\n    d = 3\n    while d <= limit:\n        if n % d == 0:\n            return False\n        d += 2\n    return True\n\n\n# Find a prime in the range used by the Lean refutation: 2^24 < p < 2^25.\np = 2**24 + 1\nwhile not is_prime(p):\n    p += 2\nassert is_prime(p) and 2**24 < p < 2**25\n\n# Choose d so that x^2 - d is irreducible over F_p.\nd_nonsquare = None\nfor d0 in range(2, 1000):\n    if pow(d0, (p - 1) // 2, p) == p - 1:\n        d_nonsquare = d0\n        break\nassert d_nonsquare is not None\n\n\n# Elements of F_{p^2} are pairs (a,b), meaning a + b*theta, theta^2 = d.\ndef k_add(u, v):\n    return ((u[0] + v[0]) % p, (u[1] + v[1]) % p)\n\n\ndef k_scale(c, u):\n    c %= p\n    return ((c * u[0]) % p, (c * u[1]) % p)\n\n\ndef k_neg(u):\n    return ((-u[0]) % p, (-u[1]) % p)\n\n\nZERO = (0, 0)\nONE = (1 % p, 0)\nTHETA = (0, 1 % p)\n\n# M = [[1,1],[1,2],[1,3]] over F_p, as in the Lean refutation.\nM = [\n    [1 % p, 1 % p],\n    [1 % p, 2 % p],\n    [1 % p, 3 % p],\n]\n\n\n# Check genericity: every square submatrix is nonsingular.\ndef det2(a, b, c, d):\n    return (a * d - b * c) % p\n\n\none_by_one_ok = all(x % p != 0 for row in M for x in row)\ntwo_by_two = []\nfor i1, i2 in combinations(range(3), 2):\n    minor = det2(M[i1][0], M[i1][1], M[i2][0], M[i2][1])\n    two_by_two.append(((i1, i2), minor))\ngeneric = one_by_one_ok and all(x != 0 for _, x in two_by_two)\nassert generic\n\n\ndef mat_vec(Mmat, yvec):\n    # Matrix entries lie in F_p and are mapped into F_{p^2}.\n    out = []\n    for row in Mmat:\n        acc = ZERO\n        for c, yj in zip(row, yvec):\n            acc = k_add(acc, k_scale(c, yj))\n        out.append(acc)\n    return out\n\n\n# Basis y_0 = 1, y_1 = theta.\ny = [ONE, THETA]\nMy = mat_vec(M, y)\n\n# Lean vector: fj = [y_0 + y_1, y_0 + 2*y_1, 0].\nfj = [\n    k_add(y[0], y[1]),\n    k_add(y[0], k_scale(2, y[1])),\n    ZERO,\n]\n\n\n# Rank over F_p of elements of F_{p^2}, viewed as vectors in the F_p-basis (1, theta).\ndef rank_fp(vectors):\n    rows = [[v[0] % p, v[1] % p] for v in vectors]\n    rank = 0\n    ncols = 2\n    for col in range(ncols):\n        pivot = None\n        for r in range(rank, len(rows)):\n            if rows[r][col] % p != 0:\n                pivot = r\n                break\n        if pivot is None:\n            continue\n        rows[rank], rows[pivot] = rows[pivot], rows[rank]\n        inv = pow(rows[rank][col], p - 2, p)\n        rows[rank] = [(x * inv) % p for x in rows[rank]]\n        for r in range(len(rows)):\n            if r != rank and rows[r][col] % p != 0:\n                factor = rows[r][col]\n                rows[r] = [\n                    (rows[r][j] - factor * rows[rank][j]) % p\n                    for j in range(ncols)\n                ]\n        rank += 1\n    return rank\n\n\ninjective_fj = len(set(fj)) == 3\nassert injective_fj\n\n# The selected edge e = {0,1}.\ne = (0, 1)\ndim_e = rank_fp([fj[0], fj[1]])\nj_in_Te = (dim_e == 2)\n\n# The hypothesis fj(i) = (My)_i for i in e.\nagreement_on_e = all(fj[i] == My[i] for i in e)\n\n# The conclusion must hold for every 2-subset e' of Q' = {0,1,2}.\nsubset_dims = {}\nfor eprime in combinations(range(3), 2):\n    subset_dims[eprime] = rank_fp([fj[i] for i in eprime])\n\nall_dimensions_equal_r = all(v == 2 for v in subset_dims.values())\nmy_distinct = len(set(My)) == 3\n\nhypothesis_holds = generic and j_in_Te and agreement_on_e\nconclusion_holds = all_dimensions_equal_r and my_distinct\nstatement_holds = (not hypothesis_holds) or conclusion_holds\n\nprint(\"Counterexample to arXiv:1401.3665v4 Lemma 3.2\")\nprint(f\"p = {p}  (2^24 < p < 2^25)\")\nprint(f\"K = F_p[theta]/(theta^2 - {d_nonsquare}), exact coefficient pairs (a,b)\")\nprint(f\"M = {M}\")\nprint(f\"All 1x1 minors nonzero: {one_by_one_ok}\")\nprint(f\"All 2x2 minors (row pair, value): {two_by_two}\")\nprint(f\"M generic: {generic}\")\nprint(f\"y = (1, theta) = {y}\")\nprint(f\"My = {My}\")\nprint(f\"fj = {fj}\")\nprint(f\"fj injective: {injective_fj}\")\nprint(f\"e = {e}; span dimension of fj(e) over F_p = {dim_e}; j in T_e: {j_in_Te}\")\nprint(f\"fj(i) = (My)_i for all i in e: {agreement_on_e}\")\nprint(\"Dimensions for every 2-subset e' of Q' = {0,1,2}:\")\nfor ep, rk in subset_dims.items():\n    print(f\"  e' = {ep}: dimension = {rk}\")\nprint(f\"Conclusion 'j in T_e' for every 2-subset e': {all_dimensions_equal_r}\")\nprint(f\"Coordinates of My are distinct: {my_distinct}\")\nprint(f\"Printed statement holds on this instance: {statement_holds}\")\nprint(\"The hypothesis holds, but for e' = (0,2) the span dimension is 1, not 2.\")\nprint(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的引理 3.2，在 q=3、r=2、n=3、a=2、p 为 2^24 与 2^25 之间的素数且 e={0,1}、Q'={0,1,2}、e'={0,2} 时，fj(e') 在 F_p 上的张成维数应为 2，实际是 1。",
+    "at": "2026-12-20T13:33:53Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:33:53Z"
    }
   },
   "A3549.claim_6": {
@@ -42914,6 +42945,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Corollary 25 on p. 16 is false only in the degenerate case J=I=∅, where the zero combination trivially eliminates the empty set but |I|+1≤|J| fails. The conclusion is valid once J is required to be nonempty (as formalized by elimination_bound_nonempty), and every later use in the paper's parity-locality argument has a nonempty J, so its substantive application survives. The main Theorem 5 is not involved or affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2012.2208937",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: F_5; C = [[2, 3], [3, 1]] (rows are coordinates, columns are c_0, c_1)\nColumn supports Gamma(0), Gamma(1): [{0, 1}, {0, 1}]\nGeneral-position check passed: True (full 2x2 determinant mod 5 = 3 )\nChosen elimination set J = empty, mu empty, c = (0, 0)\nUnion of neighborhoods = []\nSupport(c) = []\nEliminated I = []\nPrinted conclusion |I| <= |J|-1 becomes: 0 <= -1 which is False\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Exact check of Corollary 25 using the paper's definitions.\n# All arithmetic is integer arithmetic modulo 5.\n\nfrom itertools import combinations, permutations\n\nMOD = 5\n\n# C[row][column]:\n# c_0 = (2, 3)^T, c_1 = (3, 1)^T over F_5.\n# This is squareParity from the Lean instance.\nC = [\n    [2, 3],\n    [3, 1],\n]\nK = 2       # vector-coordinate count, rows\nH = 2       # parity-point count, columns\n\n\ndef mod5(x):\n    return x % MOD\n\n\ndef support_of_column(j):\n    \"\"\"Gamma(j) for column j: row coordinates where the entry is nonzero.\"\"\"\n    return {i for i in range(K) if mod5(C[i][j]) != 0}\n\n\ndef determinant_mod5(rows, cols):\n    \"\"\"Determinant of the submatrix with given row and column indices over F_5.\"\"\"\n    n = len(rows)\n    if len(cols) != n:\n        raise ValueError(\"Submatrix must be square\")\n    if n == 0:\n        return 1\n    if n == 1:\n        return mod5(C[rows[0]][cols[0]])\n    if n == 2:\n        r0, r1 = rows\n        c0, c1 = cols\n        return mod5(C[r0][c0] * C[r1][c1] - C[r0][c1] * C[r1][c0])\n    raise ValueError(\"Only 2x2 matrices are needed here\")\n\n\ndef has_perfect_matching(cols, rows):\n    \"\"\"\n    Whether the support graph has a perfect matching from the chosen\n    column set to the chosen row set.\n    \"\"\"\n    if len(cols) != len(rows):\n        return False\n    for row_perm in permutations(rows):\n        if all(mod5(C[row][col]) != 0 for col, row in zip(cols, row_perm)):\n            return True\n    return False\n\n\ndef check_general_position():\n    \"\"\"\n    Paper definition: for every I subset of columns and J subset of rows\n    for which a perfect matching exists, the corresponding submatrix is\n    invertible.\n    \"\"\"\n    for size in range(min(H, K) + 1):\n        for cols in combinations(range(H), size):\n            for rows in combinations(range(K), size):\n                if has_perfect_matching(cols, rows):\n                    det = determinant_mod5(rows, cols)\n                    if det == 0:\n                        return False, (cols, rows, det)\n    return True, None\n\n\n# Check supports and general position.\nsupports = [support_of_column(j) for j in range(H)]\ngeneral_position, failure = check_general_position()\n\n# The eliminated set is obtained with J = empty.\n# The condition mu_j != 0 for j in J is vacuous, and\n# c = sum_{j in J} mu_j c_j = 0.\nJ = ()\nc_vector = [0] * K\n\nunion_neighborhoods = set()\nfor j in J:\n    union_neighborhoods.update(supports[j])\n\nsupport_c = {i for i in range(K) if mod5(c_vector[i]) != 0}\neliminated_I = union_neighborhoods - support_c\n\nlhs = len(eliminated_I)\nrhs = len(J) - 1  # exact integer, hence -1\n\ninequality_holds = lhs <= rhs\ncounterexample_valid = general_position and not inequality_holds\n\nprint(\"Field: F_5; C = [[2, 3], [3, 1]] (rows are coordinates, columns are c_0, c_1)\")\nprint(\"Column supports Gamma(0), Gamma(1):\", supports)\ndet2 = determinant_mod5((0, 1), (0, 1))\nprint(\"General-position check passed:\", general_position, \"(full 2x2 determinant mod 5 =\", det2, \")\")\nprint(\"Chosen elimination set J = empty, mu empty, c = (0, 0)\")\nprint(\"Union of neighborhoods =\", sorted(union_neighborhoods))\nprint(\"Support(c) =\", sorted(support_c))\nprint(\"Eliminated I =\", sorted(eliminated_I))\nprint(\"Printed conclusion |I| <= |J|-1 becomes:\", lhs, \"<=\", rhs, \"which is\", inequality_holds)\nprint(\"CONFIRMED\" if counterexample_valid else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 7 节的推论 25，在 F_5 上取矩阵 C=[[2,3],[3,1]] 且 J=∅、c=0、I=∅ 时，|J|-1 应为 -1，实际 |I| 是 0。",
+    "at": "2026-12-20T13:33:53Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:52:36Z"
    }
   },
   "A5121.claim_27": {
@@ -49427,11 +49492,31 @@
   },
   "A7883.claim_1": {
    "original": "Theorem 1 ([10, Theorem 5.5]). Suppose C is an [nm, nk, m−k+1]_p MRD code in M_{m×n}(F_q). Then the Delsarte dual C⊥ is an [nm, n(m−k), k+1]_p MRD code in M_{m×n}(F_q).",
-   "plain": "取 F_q = GaloisField p e，Mm,n(F_q)=Matrix (Fin m) (Fin n) (GaloisField p e)。absTrace 为 Algebra.trace (ZMod p)；delsarteForm X Y = absTrace(trace(X Yᵀ))；delsarteDual C = {Y | ∀X∈C, delsarteForm X Y=0}（ZMod p-子模）。MRD C（参数 k）定义为 finrank_{ZMod p} C = n*k 且所有非零 X∈C 的矩阵秩 ≥ m−k+1。claim_1：若 C 是 [nm,nk,m−k+1]_p MRD，则 C⊥ 是 [nm,n(m−k),k+1]_p MRD，即 MRD (k:=m−k) (delsarteDual C)。"
+   "plain": "取 F_q = GaloisField p e，Mm,n(F_q)=Matrix (Fin m) (Fin n) (GaloisField p e)。absTrace 为 Algebra.trace (ZMod p)；delsarteForm X Y = absTrace(trace(X Yᵀ))；delsarteDual C = {Y | ∀X∈C, delsarteForm X Y=0}（ZMod p-子模）。MRD C（参数 k）定义为 finrank_{ZMod p} C = n*k 且所有非零 X∈C 的矩阵秩 ≥ m−k+1。claim_1：若 C 是 [nm,nk,m−k+1]_p MRD，则 C⊥ 是 [nm,n(m−k),k+1]_p MRD，即 MRD (k:=m−k) (delsarteDual C)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7883,
+     "verdict": "problem",
+     "note": "The paper states: “Suppose C is an [nm,nk,m-k+1]_p MRD code in M_{m×n}(F_q). Then the Delsarte dual C^⊥ is an [nm,n(m-k),k+1]_p MRD code in M_{m×n}(F_q).” Here q=p^e, so an MRD code of size q^{nk} has F_p-dimension e·n·k, whereas the Lean MRD definition requires F_p-dimension n·k; for e>1 this is a substantially different, weaker condition, and the same factor e is missing from the conclusion. The Lean statement also omits the paper's global m≤n convention and any restriction 1≤k≤m, and its natural-number subtraction truncates when k>m, so the printed target distance k+1 becomes m−(m−k)+1 in unintended cases. Hence the Lean proposition does not express the printed theorem.",
+     "readback": "For all natural numbers p, e, m, n, k with p prime, and every ZMod p-submodule C of the m×n matrices over GaloisField p e, if dim_{ZMod p}(C) = n·k and every nonzero matrix in C has rank at least m−k+1 using natural-number subtraction, then the orthogonal complement of C under the pairing (X,Y) ↦ Tr_{F_{p^e}/F_p}(trace(XY^T)) has ZMod p-dimension n·(m−k) and every nonzero element has rank at least m−(m−k)+1, again using natural-number subtraction.",
+     "at": "2026-12-20T13:33:53Z"
+    }
+   ]
   },
   "A7893.claim_3": {
    "original": "Let $\\psi(t) := \\{t\\}-\\frac{1}{2}$, where $\\{t\\}$ means the fractional part of real number $t$. For $x\\ge 1$ and $H\\ge 1$, we have $$ \\psi(x) = - \\sum_{1\\le |h|\\le H} \\Phi\\Big(\\frac{h}{H+1}\\Big) \\frac{{\\rm e}(hx)}{2\\pi{\\rm i} h} + R_H(x), $$ where $\\Phi(t):=\\pi t (1-|t|)\\cot(\\pi t) + |t|$ and the second term $R_H(x)$ satisfies |R_H(x)|\\le \\frac{1}{2H+2} \\sum_{0\\le |h|\\le H} \\Big(1-\\frac{|h|}{H+1}\\Big) {\\rm e}(hx).",
    "plain": "按第 3 页 x≥1、H≥1 且正文后面取 H=D^(1/k) 的写法，把 H 读成实参数，求和频率 h 为整数。复指数对称和的虚部为零。所附检验只针对非整数 H 的读法，若 H 按惯例限为整数则不适用。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7893,
+     "verdict": "problem",
+     "note": "The printed sentence is \"For $x\\ge 1$ and $H\\ge 1$, we have\" the Vaaler expansion, whose standard truncation convention takes H to be a positive integer; the nonnegative Fejér-kernel remainder bound relies on this. Lean instead quantifies H over all real numbers and uses floor(H) in the sum while retaining H+1 in the weights. For example, with x = H = 3/2 the Lean remainder RHS is (1/5)(1 − 2(3/5)) = −1/25, so no R can satisfy |R| ≤ −1/25.",
+     "readback": "For every real x ≥ 1 and every real H ≥ 1, there exists a complex number R such that ψ(x) = {x} − 1/2 equals the negative finite Fourier sum with frequencies 0 < |h| ≤ floor(H), plus R; the symmetric Fejér-type remainder sum is required to be real, and |R| is bounded above by its real value.",
+     "at": "2026-12-20T13:33:52Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",
@@ -49453,7 +49538,17 @@
   },
   "A7893.claim_4": {
    "original": "For any $\\varepsilon>0$, we have \\mathfrak{S}_{\\delta}^{\\Lambda*\\mathbb{1}}(x, D) \\ll_{\\varepsilon} \\big((x^{19} D^{87})^{1/133} + (x^{171} D^{624})^{1/1026} \\big)x^{\\varepsilon} uniformly for $x\\ge 3$, $D\\le x^{57/103}$ and $0\\le \\delta\\le \\varepsilon^{-1}$, where the implied constant depends on $\\varepsilon$ only.",
-   "plain": "Λ 与常一函数卷积的权重按所有正因子求和。D 为正的区间尺度，保留两项幂次和 57/103 的上界。常数只依赖 ε。"
+   "plain": "Λ 与常一函数卷积的权重按所有正因子求和。D 为正的区间尺度，保留两项幂次和 57/103 的上界。常数只依赖 ε。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7893,
+     "verdict": "ok",
+     "note": "The paper states the bound uniformly for x ≥ 3, D ≤ x^(57/103), and 0 ≤ δ ≤ ε^{-1}, with implied constant depending only on ε. The Lean weights function is exactly Λ*1, so regrouping the double sum D < dℓ ≤ 2D by n = dℓ reproduces the printed sum without changing its range or bound.",
+     "readback": "For every ε > 0 there is C > 0 such that, for all real x ≥ 3, D > 0 with D ≤ x^(57/103), and 0 ≤ δ ≤ 1/ε, the absolute value of ∑_{D<n≤2D} (Λ*1)(n) ψ(x/(n+δ)) is at most C((x^19 D^87)^(1/133) + (x^171 D^624)^(1/1026)) x^ε.",
+     "at": "2026-12-20T13:33:52Z"
+    }
+   ]
   },
   "A3348s85.claim_1": {
    "original": "Let $q\\geq n\\geq q-1$ and $q>5$. Let $d(u)=k+1$ with $2<k<q-3$. Then $u$ cannot be a deep hole."

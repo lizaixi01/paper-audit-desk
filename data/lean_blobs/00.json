@@ -8020,7 +8020,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -23773,6 +23773,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 5 (weak convexity of β/2·[c_j]^2) is genuinely false as printed: a sign-changing convex equality constraint can have a non-convex square, so the claimed bound βσ_jB_{c_j} misses a curvature term (e.g. c(x)=x²−1 even inside X). The exact non-convex-constraint theorem statements and proofs inherit this error, but the paper's main ~O(ε^{-3}) and ~O(ε^{-4}) contributions survive a simple repair: enlarge the weak-convexity constant using the already assumed L_{c_j}B_{c_j} and restrict the argument to X. This changes constants but not the hypotheses or asymptotic scope claimed in the abstract and introduction.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10589-022-00358-y",
+      "venue": "Computational Optimization and Applications",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance:\n  d=m=n=1, beta=1, X=[-1,1]\n  f_1(x)=0, c_1(x)=x^2-1\n  rho_1=0, sigma_1=0, B_{f_1}=0, B_{c_1}=2\n\nExact assumption checks on X=[-1,1]:\n  c_1 is convex, hence sigma_1=0 is valid.\n  |c_1(x)| <= 1 and |c_1'(x)| <= 2 on X, so B_{c_1}=2 is valid.\n  c_1 is 2-smooth (the smoothness inequality is an equality with L=2).\n  f_1=0 is convex and 0-smooth.\n\nClaimed moduli in the printed statement:\n  beta*rho_1*B_{f_1} = 0\n  beta*sigma_1*B_{c_1} = 0\n\nf_1-part: penalty is identically 0, and is therefore 0-weakly convex; this clause holds.\n\nc_1-part exact midpoint check for the claimed modulus 0:\n  h_c(-1/2) = 9/32\n  h_c(0)    = 1/2\n  h_c(1/2)  = 9/32\n  midpoint right-hand side = 9/32\n  midpoint left-hand side  = 1/2\n  inequality requires left <= right, but 1/2 > 9/32 with exact difference 7/32 .\n  Since claimed modulus is 0, q = h_c; convexity fails.\n\nMoreover, h_c''(x) = 6*x^2 - 2, so the exact least weak-convexity\nmodulus of h_c is 2, not 0.\n\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\nF = Fraction\n\n# Counterexample from the refutation of claim_6 / Lemma 5:\n# d = m = n = 1, beta = 1, X = [-1, 1],\n# f_1(x) = 0, c_1(x) = x^2 - 1,\n# rho_1 = 0, sigma_1 = 0, B_{f_1} = 0, B_{c_1} = 2.\nbeta = F(1)\nrho = F(0)\nsigma = F(0)\nBf = F(0)\nBc = F(2)\n\ndef c(x: F) -> F:\n    return x * x - F(1)\n\ndef positive_part(x: F) -> F:\n    return x if x > 0 else F(0)\n\n# Penalty terms printed in Lemma 5\ndef h_f(x: F) -> F:\n    # beta/2 * [f_1(x)]_+^2, with f_1 = 0\n    return beta * positive_part(F(0)) ** 2 / F(2)\n\ndef h_c(x: F) -> F:\n    # beta/2 * [c_1(x)]^2\n    return beta * c(x) ** 2 / F(2)\n\n# Claimed weak-convexity moduli\nclaimed_f_modulus = beta * rho * Bf\nclaimed_c_modulus = beta * sigma * Bc\n\n# Exact midpoint convexity test for the c-term with claimed modulus 0.\n# Weak convexity with modulus rho means h(x) + rho/2 * ||x||^2 is convex.\nx_minus = F(-1, 2)\nx_mid = F(0)\nx_plus = F(1, 2)\n\nrho_c = claimed_c_modulus\nq_minus = h_c(x_minus) + (rho_c / F(2)) * x_minus * x_minus\nq_mid = h_c(x_mid) + (rho_c / F(2)) * x_mid * x_mid\nq_plus = h_c(x_plus) + (rho_c / F(2)) * x_plus * x_plus\nmidpoint_rhs = (q_minus + q_plus) / F(2)\n\nprint(\"Instance:\")\nprint(\"  d=m=n=1, beta=1, X=[-1,1]\")\nprint(\"  f_1(x)=0, c_1(x)=x^2-1\")\nprint(\"  rho_1=0, sigma_1=0, B_{f_1}=0, B_{c_1}=2\")\nprint()\nprint(\"Exact assumption checks on X=[-1,1]:\")\nprint(\"  c_1 is convex, hence sigma_1=0 is valid.\")\nprint(\"  |c_1(x)| <= 1 and |c_1'(x)| <= 2 on X, so B_{c_1}=2 is valid.\")\nprint(\"  c_1 is 2-smooth (the smoothness inequality is an equality with L=2).\")\nprint(\"  f_1=0 is convex and 0-smooth.\")\nprint()\nprint(\"Claimed moduli in the printed statement:\")\nprint(\"  beta*rho_1*B_{f_1} =\", claimed_f_modulus)\nprint(\"  beta*sigma_1*B_{c_1} =\", claimed_c_modulus)\nprint()\nprint(\"f_1-part: penalty is identically 0, and is therefore 0-weakly convex; this clause holds.\")\nprint()\nprint(\"c_1-part exact midpoint check for the claimed modulus 0:\")\nprint(\"  h_c(-1/2) =\", h_c(x_minus))\nprint(\"  h_c(0)    =\", h_c(x_mid))\nprint(\"  h_c(1/2)  =\", h_c(x_plus))\nprint(\"  midpoint right-hand side =\", midpoint_rhs)\nprint(\"  midpoint left-hand side  =\", q_mid)\nprint(\"  inequality requires left <= right, but\",\n      q_mid, \">\", midpoint_rhs,\n      \"with exact difference\", q_mid - midpoint_rhs, \".\")\nprint(\"  Since claimed modulus is 0, q = h_c; convexity fails.\")\nprint()\nprint(\"Moreover, h_c''(x) = 6*x^2 - 2, so the exact least weak-convexity\")\nprint(\"modulus of h_c is 2, not 0.\")\nprint()\n\nif claimed_c_modulus == 0 and q_mid > midpoint_rhs:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 6.1 节的引理 5，在 β=1、σ_1=0、B_{c_1}=2、c_1(x)=x^2-1 时，所声称的 β/2[c_1(x)]^2 为 0-弱凸要求在 x=-1/2、0、1/2 处的中点函数值上界应为 9/32，实际左侧值为 1/2。",
+    "at": "2026-12-20T13:33:53Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:33:53Z"
    }
   },
   "A3558.claim_7": {
@@ -48685,7 +48719,17 @@
   },
   "A7913.claim_3": {
    "original": "If $G$ is a triangle-free graph maximizing the number of 5-cycles on $n \\geq 10$ vertices, then there exists a 5-cycle $C$ in $G$ such that every other vertex of $G$ has exactly two neighbors in $C$.",
-   "plain": "任意 n 至少为 10 的无三角形极值图中，存在一个五圈，使每个圈外顶点都恰好邻接两个圈上顶点。五圈用单射保边映射表示。"
+   "plain": "任意 n 至少为 10 的无三角形极值图中，存在一个五圈，使每个圈外顶点都恰好邻接两个圈上顶点。五圈用单射保边映射表示。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7913,
+     "verdict": "ok",
+     "note": "The paper states: \"If G is a triangle-free graph maximizing the number of 5-cycles on n ≥ 10 vertices, then there exists a 5-cycle C in G such that every other vertex of G has exactly two neighbors in C.\" The Copy type gives an embedded 5-cycle, and the cardinality-two condition counts distinct cycle vertices through the injection. All quantifiers, the n ≥ 10 bound, and the exclusion of vertices already on C match the paper.",
+     "readback": "For every n and every graph G on n vertices, if n ≥ 10 and G is triangle-free and maximizes the number of 5-cycles among triangle-free graphs on n vertices, then G contains a copy C of a 5-cycle such that every vertex outside C has exactly two neighbors among the five vertices of C.",
+     "at": "2026-12-20T13:52:36Z"
+    }
+   ]
   },
   "A7928.claim_5": {
    "original": "If $f$ is a nonnegative function on $J(n,k)$ of degree $d$ then $f$ can be written as a nonnegative combination of degree-$d$ monomials in the variables $x_1,\\ldots,x_n,1-x_1,\\ldots,1-x_n$. Moreover, if $f$ is a Boolean function on $J(n,k)$ of degree $d$ then $f$ can be written as a sum of degree-$d$ monomials (in the same variables), which are necessarily ``disjoint'' in the sense that no two can evluate to~1 at the same time. This theorem fails for the following function, which is where our counterexample to Theorem~27 comes from: \\[ f = \\charf{x_1 = x_2 = x_3} = 1 - x_1 - x_2 - x_3 + x_1x_2 + x_1x_3 + x_2x_3. \\]",

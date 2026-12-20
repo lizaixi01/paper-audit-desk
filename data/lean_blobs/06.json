@@ -50329,7 +50329,17 @@
   },
   "A7893.claim_1": {
    "original": "Under the previous notation, the asymptotic formula (1.4) holds with $\\vartheta_{\\omega}=53/110$, $\\vartheta_{2^{\\omega}}=9/19$, $\\vartheta_{\\mu_2}=2/5$, $\\vartheta_{\\tau_k}=(5k-1)/(10k-1)$ for $k\\ge 2$. Formula (1.4): $\\sum_{n\\le x} f([x/n])=x\\sum_{d\\ge1}f(d)/(d(d+1))+O_{\\varepsilon}(x^{\\vartheta_f+\\varepsilon})$.",
-   "plain": "四类算术函数各自的误差上界都取任意正 ε。级数下标从 1 开始并明确要求收敛。τₖ 用常一算术函数的 k 次狄利克雷卷积表示，对固定 k 给误差常数。"
+   "plain": "四类算术函数各自的误差上界都取任意正 ε。级数下标从 1 开始并明确要求收敛。τₖ 用常一算术函数的 k 次狄利克雷卷积表示，对固定 k 给误差常数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7893,
+     "verdict": "ok",
+     "note": "The paper states that the asymptotic formula holds with the displayed four exponents for f = ω, 2^ω, μ₂ and τ_k (k ≥ 2). The Lean formulation uses the correct floor sums, all four functions, the k ≥ 2 restriction, and the exact printed exponents; reindexing d = m+1 in the main-term series is harmless.",
+     "readback": "For each of f = ω, 2^ω, μ₂, and τ_k with integer k ≥ 2, the sum S_f(x) = ∑_{n≤x} f(⌊x/n⌋) has convergent main-term series ∑_{d≥1} f(d)/(d(d+1)); moreover, for every ε > 0 there is C > 0 such that, for all sufficiently large real x, |S_f(x) − x∑_{d≥1} f(d)/(d(d+1))| ≤ C x^(θ_f+ε), with θ_ω = 53/110, θ_{2^ω} = 9/19, θ_{μ₂} = 2/5, and θ_{τ_k} = (5k−1)/(10k−1).",
+     "at": "2026-12-20T13:33:52Z"
+    }
+   ]
   },
   "A3592s7.claim_1": {
    "original": "\\begin{lemma}\\label{lem:embed}\nLet $0 < 1/N_0, 1/D_0, 1/C_0 \\ll 1/r \\leq 1/3$, where $r\\in\\mathbb N$.  Let $N \\geq N_0$, let $C \\geq C_0$, let $D \\geq D_0$, and let $\\cH$ be an $N$-vertex linear multi-hypergraph with $\\Delta(\\cH) \\leq D$.  If every $e\\in\\cH$ satisfies $|e| \\leq r$, then there exists an $r$-uniform linear hypergraph $\\cH_{\\rm unif}$ such that the following hold.\n\\begin{itemize}\n    \\item[\\mylabel{E1}{(\\ref{lem:embed}.1)}] $\\cH \\subseteq \\cH_{\\rm unif}|_{V(\\cH)}$ and $\\cH_{\\rm unif}|_{V(\\cH)} \\setminus \\cH$ only contains singleton edges.\n    \\item[\\mylabel{E2}{(\\ref{lem:embed}.2)}]For any $v \\in V(\\cH_{\\rm unif})$, $D-C \\leq d_{\\cH_{\\rm unif}}(v) \\leq D$. Moreover, if $d_{\\cH}(v) \\geq D-C$ for $v \\in V(\\cH)$, then $d_{\\cH_{\\rm unif}}(v) = d_{\\cH}(v)$.\n    \\item[\\mylabel{E3}{(\\ref{lem:embed}.3)}] $v(\\cH_{\\rm unif}) \\leq r(r-1)^2 D^3 N$.\n\\end{itemize}\n\\end{lemma}"
@@ -50345,7 +50355,17 @@
   },
   "A7905.claim_2": {
    "original": "Every linear algebraic group is Jordan.",
-   "plain": "按印刷版：每个线性代数群都是 Jordan 群。代数闭域上线性代数群就是 GL_n(k) 的 Zariski 闭子群（论文用 Sp 的 2.3.7：每个线性代数群同构于某个 GL_n(k) 的子群，且是闭的）。Mathlib 没有代数群/代数几何群的定义，所以本条把「线性代数群」编码为 GL_n(k) 的 Zariski 闭子群：存在一族矩阵系数的多项式，使子群 G 恰为其公共零点集（IsZariskiClosedSubgroup）。命题的量词因此只覆盖这类闭子群，不再覆盖 GL_n(k) 的任意抽象子群，与原文的对象类一致。"
+   "plain": "按印刷版：每个线性代数群都是 Jordan 群。代数闭域上线性代数群就是 GL_n(k) 的 Zariski 闭子群（论文用 Sp 的 2.3.7：每个线性代数群同构于某个 GL_n(k) 的子群，且是闭的）。Mathlib 没有代数群/代数几何群的定义，所以本条把「线性代数群」编码为 GL_n(k) 的 Zariski 闭子群：存在一族矩阵系数的多项式，使子群 G 恰为其公共零点集（IsZariskiClosedSubgroup）。命题的量词因此只覆盖这类闭子群，不再覆盖 GL_n(k) 的任意抽象子群，与原文的对象类一致。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7905,
+     "verdict": "ok",
+     "note": "The printed theorem says: “Every linear algebraic group is Jordan.” The Lean statement uses the standard realization of a linear algebraic group as a Zariski-closed subgroup of some GL_n(k), over the globally stipulated algebraically closed characteristic-zero field, and it reproduces the paper's definition of a Jordan group, including the positive index bound and normality inside every finite subgroup. No correction of the printed result is involved.",
+     "readback": "For every natural number n, every algebraically closed field k of characteristic zero, and every subgroup G of GL_n(k) that is Zariski closed in the ambient matrix space (equivalently defined there by polynomial equations in the matrix entries), G is a Jordan group: there exists a positive integer J depending on G such that every finite subgroup K of G has a normal abelian subgroup A ≤ K with index [K : A] ≤ J.",
+     "at": "2026-12-20T13:52:36Z"
+    }
+   ]
   },
   "A4030s26.claim_1": {
    "original": "Let $<k>_p$ be the least non-negative residue of $k$ modulo $p$. For any positive integers $a,k$, we have \\sum_{j=0}^{k}-(-1)^{\\lfloor j/p\\rfloor}{a\\choose \\lfloor j/p\\rfloor}= -p(-1)^{\\lfloor k/p\\rfloor} {a-1\\choose \\lfloor k/p\\rfloor} +(p-1-<k>_p)(-1)^{\\lfloor k/p\\rfloor}{a\\choose \\lfloor k/p\\rfloor}, and thus \\sum_{j=0}^{k}-(-1)^{\\lfloor j/p\\rfloor}{a \\choose \\lfloor j/p\\rfloor} \\leq p{a\\choose \\lfloor k/p\\rfloor}."
