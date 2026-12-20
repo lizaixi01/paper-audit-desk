@@ -38683,6 +38683,40 @@
    "ai_equiv": {
     "tries": 4,
     "errors": []
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "Theorem 2.5(iii) 是全文完整 c-differential spectrum 的主分支。F₇ 取 c=3，η(−1)=−1、η(1−c)=−1、η(1+c)=1，a=0、η(2)=1，直接枚举谱为 (2,3,2)，印版给 (7/2,2,3/2)。F₁₁ 取 c=2 同样满足前提，a=4、η(2)=−1，实测 (4,3,4)，印版给 (9/2,2,9/2)。这不是迹符号或个别小域的退化问题，主定理列出的 ω₁ 等谱权重在两类合法 η(2) 下均错误。"
+     },
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "实质性",
+      "reason": "Theorem 2.5(iii) 主分支在 F_7,c=3 时实际谱为 (2,3,2)，印刷公式给 (7/2,2,3/2)，谱权重错误，属主定理实质性问题。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "F7 c=3: actual spectrum=(2, 3, 2), printed=(Fraction(7, 2), Fraction(2, 1), Fraction(3, 2))\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Theorem 2.5(iii): F_7, d=4, c=3, eta(-1)=-1, eta(1-c)=-1, eta(1+c)=1, eta(2)=1.\nfrom collections import Counter\nfrom fractions import Fraction\np=7; d=(p+1)//2; c=3\ndef eta(a):\n    a%=p\n    if a==0: return 0\n    return 1 if pow(a,(p-1)//2,p)==1 else -1\nassert eta(-1)==-1 and eta(1-c)==-1 and eta(1+c)==1 and eta(2)==1\ncnt=Counter()\nfor x in range(p):\n    val=(pow((x+1)%p,d,p)-c*pow(x,d,p))%p\n    cnt[val]+=1\nspec=Counter(cnt.values())\nspec[0]=p-len(cnt)\nactual=(spec[0],spec[1],spec[2])\na=0; q=p\nprinted=(Fraction(3*q+a+3+4*eta(2),8), Fraction(q-a+1,4), Fraction(3*q+a-5-4*eta(2),8))\nassert actual==(2,3,2) and printed==(Fraction(7,2),2,Fraction(3,2)) and actual!=(printed[0],printed[1],printed[2])\nprint(f\"F7 c=3: actual spectrum={actual}, printed={printed}\")\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "按印刷版 Theorem 2.5 (iii)：全局约定：K 是任意 p^n 元有限域（p 素数，n ≥ 1；第 2.2、2.3、2.5 定理写 p 奇，用 Odd p），F(x)=x^d，d=(p^n+1)/2（ℕ 除法，p 奇时精确）。η 按论文定义直接写成 eta：η(0)=0，非零平方为 1，否则 -1。cOmega c d i = #{b : #{x : (x+1)^d - c·x^d = b} = i}，即论文 _cω_i（c-DDT 的 a=1 一行）。数值等式在 ℚ 里写，论文的 \\frac{1}{8}(…) 照写成 (1/8)*(…)，避免自然数除法。只写论文印刷列出的 ω_i",
+    "at": "2026-12-20T12:39:02Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:39:02Z"
    }
   },
   "A4068.claim_5": {
