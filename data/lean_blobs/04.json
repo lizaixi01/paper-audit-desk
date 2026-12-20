@@ -38210,6 +38210,42 @@
      "harness_signal": "AI_AGENT",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The converse of Theorem 4.1 is genuinely false: Lean verifies a self-dual TGRS code over F_23 with n=8, k=4, t=h=3, so h≥t but h+t=6≠k=4, contradicting the theorem's conclusion. This is not merely a symbolic or boundary slip, and it also reaches the paper's main Theorem 4.2: for the stated binary construction with s=3, m=6, t=1, the prescribed v_i vanishes, making the code zero and therefore not self-dual. Thus the main claimed construction fails, rather than only an incidental statement.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "第4.1定理给出的必要条件是 h+t=k，且这是摘要明确列为贡献的自对偶充要条件。把 F23 上的8个互异评价点及非零权重代入印版生成矩阵，独立有限域消元得到列秩4、Gram矩阵全零。故码确为自对偶，但 h=t=3、h+t=6≠k=4。作者已将边界 h=k−1 纳入定理及证明开头，排除此类反例需要增加限制或重做必要方向的刻画，原定理的范围和结论不能靠更正单一符号恢复。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {}
+    },
+    "recompute": {
+     "ok": true,
+     "script": "# Independently form the TGRS evaluation matrix for Theorem 4.1 over F_23.\np = 23\nalpha = [2, 4, 6, 10, 12, 16, 17, 22]\nv = [2, 8, 5, 8, 8, 5, 11, 1]\nn, k, t, h, eta = 8, 4, 3, 3, 4\nassert n == 2*k and k >= 4 and t >= 1 and k-1+t <= n\nassert h < k <= p and t <= h and len(set(alpha)) == n\nassert all(w % p != 0 for w in v) and eta != 0\nG = [[w * (pow(a,j,p) + (eta*pow(a,k-1+t,p) if j == h else 0)) % p\n      for j in range(k)] for a,w in zip(alpha,v)]\ngram = [[sum(row[i]*row[j] for row in G) % p for j in range(k)] for i in range(k)]\nassert all(x == 0 for row in gram for x in row)\nA = [row[:] for row in G]\nrank = 0\nfor col in range(k):\n    pivot = next((i for i in range(rank,n) if A[i][col]),None)\n    if pivot is None:\n        continue\n    A[rank], A[pivot] = A[pivot], A[rank]\n    inv = pow(A[rank][col],-1,p)\n    A[rank] = [x*inv % p for x in A[rank]]\n    for i in range(n):\n        if i != rank:\n            a = A[i][col]\n            A[i] = [(x-a*y) % p for x,y in zip(A[i],A[rank])]\n    rank += 1\nassert rank == k == n-k\nassert h+t != k\nprint('G columns:', G)\nprint('G^T G:', gram, 'rank:', rank, 'h+t:', h+t, 'k:', k)\nprint('CONFIRMED')\n",
+     "output": "G columns: [[2, 4, 8, 22], [8, 9, 13, 1], [5, 7, 19, 9], [8, 11, 18, 4], [8, 4, 2, 13], [5, 11, 15, 21], [11, 3, 5, 15], [1, 22, 1, 3]]\nG^T G: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]] rank: 4 h+t: 6 k: 4\nCONFIRMED\n"
+    },
+    "fact": "在 F₂₃ 上取 α=(2,4,6,10,12,16,17,22)，v=(2,8,5,8,8,5,11,1)，η=4，n=8,k=4,t=h=3。逐项构造生成矩阵，得 GᵀG=0 且 rank G=4。因此 C=C⊥，然而 h+t=6≠4；第4.1定理的必要方向失效。",
+    "at": "2026-12-20T04:01:12Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:01:12Z"
    }
   },
   "A4065.claim_4": {
