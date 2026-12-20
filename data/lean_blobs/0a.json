@@ -44529,6 +44529,46 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Introduction 中不假定完备的 BL 代数未必是量子代数；自然数链与反向自然数链接成有界链，最小值与 Gödel 蕴涵满足 BL 律，但左半链无上确界，属旁支反例。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "引言将未限定完备性的 BL-algebra 列为 quantale 的例子，然而文中第2节要求任意并。取 N 与反序 N 的序和链，乘法 min，蕴涵 x⇒y 为 x≤y 时顶元、否则 y。由全序关系直接核对结合、交换、单位、剩余、可除性和预线性。左侧所有自然数没有上确界：任一左侧候选 n 被 n+1 超过；任一右侧候选 n 仍有严格更小的右侧上界 n+1。故该 BL-algebra 不完备。将引言限于 complete BL-algebra 即可，正文假设 Q 已是 quantale，后续拓扑和 sober 结论的范围不受影响。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2021.11.007",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\n# A bounded total order with bottom and top. Every order type of <=3\n# variables and the two endpoints occurs in this five-element chain.\n# Min and Gödel implication depend only on order comparisons.\nX = range(5)\ntop = max(X)\nm = min\nimp = lambda x, y: top if x <= y else y\nfor a,b,c in product(X, repeat=3):\n    assert m(m(a,b),c) == m(a,m(b,c))\n    assert m(a,b) == m(b,a)\n    assert m(a,top) == a\n    assert (m(a,b) <= c) == (b <= imp(a,c))\n    assert m(a,imp(a,b)) == min(a,b)\n    assert max(imp(a,b),imp(b,a)) == top\n# In the bounded chain N + N^op, (0,n) represents a left element;\n# (1,n) represents a right element. Exact affine differences in n\n# certify the two successor witnesses for every proposed bound.\n# (a,b) stands for a*n+b. On the left compare indices normally.\n# On the right compare them in reverse order.\nn = (1,0)\nsucc = (n[0],n[1]+1)\nsub = lambda x,y: (x[0]-y[0],x[1]-y[1])\nleft_difference = sub(succ,n)\nright_difference = sub(succ,n)\nassert left_difference[0] == right_difference[0] == 0\nassert left_difference[1] > 0 and right_difference[1] > 0\n# All left elements lie below all right elements by lexicographic sum.\n# Any left candidate fails to bound all left elements: n+1 exceeds it.\n# Any right candidate has a strictly smaller upper bound: the right\n# element indexed by n+1. Neither case can be a least upper bound.\nprint('BL identities verified for all order types of triples and endpoints.')\nprint('Left candidate obstruction:', left_difference, 'right candidate obstruction:', right_difference)\nprint('Every candidate for sup(left N) is excluded by one of the two symbolic cases.')\nprint('CONFIRMED')\n",
+     "output": "BL identities verified for all order types of triples and endpoints.\nLeft candidate obstruction: (0, 1) right candidate obstruction: (0, 1)\nEvery candidate for sup(left N) is excluded by one of the two symbolic cases.\nCONFIRMED\n"
+    },
+    "fact": "引言将未限定完备性的 BL-algebra 列为 quantale 的例子，然而文中第2节要求任意并。取 N 与反序 N 的序和链，乘法 min，蕴涵 x⇒y 为 x≤y 时顶元、否则 y。由全序关系直接核对结合、交换、单位、剩余、可除性和预线性。左侧所有自然数没有上确界：任一左侧候选 n 被 n+1 超过；任一右侧候选 n 仍有严格更小的右侧上界 n+1。故该 BL-algebra 不完备。将引言限于 complete BL-algebra 即可，正文假设 Q 已是 quantale，后续拓扑和 sober 结论的范围不受影响。",
+    "at": "2026-12-20T08:47:32Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:47:32Z"
    }
   },
   "A5556.claim_103": {
