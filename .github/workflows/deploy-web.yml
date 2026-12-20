@@ -93,6 +93,12 @@ jobs:
             if [ ! -f "$pages/data/bulletin.json" ] && python3 tools/web_data.py - bulletin > "${RUNNER_TEMP}/bulletin.json"; then
               cp "${RUNNER_TEMP}/bulletin.json" "$pages/data/bulletin.json"
             fi
+            # 首次上线看板时用同一版已发布的数据生成摘要。
+            for kind in dashboard profiles; do
+              if [ ! -f "$pages/data/$kind.json" ]; then
+                python3 tools/web_data.py - "$kind" "$pages/data" > "$pages/data/$kind.json"
+              fi
+            done
             # 首屏数据写进各页面 HTML（tools/inline_data.py，数据取 gh-pages 上现有的 data/）。
             python3 tools/inline_data.py "$pages" || echo "::warning::inline_data 失败，页面不带内嵌数据"
 

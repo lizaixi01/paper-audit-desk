@@ -48,7 +48,7 @@ function ProgressSummary() {
         <div className="summary-figures">
           <button type="button" aria-haspopup="dialog" onClick={() => showLibrary('audited')}>
             <strong>{value(overview?.audited?.length ?? 0)}</strong>
-            <span>{t('已审论文', 'Papers audited')}</span>
+            <span>{t('有命题过审的论文', 'Papers with approved claims')}</span>
           </button>
           <Link to="/results?section=lean">
             <strong>{value(num(overview?.statements))}</strong>

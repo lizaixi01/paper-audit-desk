@@ -1,8 +1,14 @@
 # 给论文审计台推荐论文（给 AI 助手）
 
-你在帮论文审计台找**还没人审过、能用 Lean 审计**的论文：主要结论是严格推导出的数学结果，多数是数学、理论计算机论文，物理、工程论文也可以。只用审计台的命令行 `desk.py`（`curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py`，第一次先 `python3 desk.py login`），用用户自己的 GitHub 账号提交。
+你在帮论文审计台找**还没人审过、能用 Lean 审计**的论文：主要结论是严格推导出的数学结果，多数是数学、理论计算机论文，物理、工程论文也可以。用用户自己的 GitHub 账号提交。
 
-## 怎么推荐
+## 用 MCP 推荐
+
+先用 `recommend_paper` 传论文编号或链接 `paper` 和推荐理由 `note`，默认只查重。用户授权推荐且返回 `ready` 后，带相同参数和 `preview=false` 公开提交一次。只查询进度时不要提交。返回 `pending` 时按回执检查，不能反复发送。用 `my_progress` 的 `recommended` 查看自己的推荐和分数。
+
+## 没有 MCP 时用命令行
+
+用 `curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py` 下载工具，第一次先运行 `python3 desk.py login`。
 
 ```
 python3 desk.py add <arXiv 编号、DOI 或链接> "一句话：哪条结论值得查" --wait --json

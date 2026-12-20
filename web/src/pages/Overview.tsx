@@ -14,7 +14,7 @@ import { matrixGroups, states } from '../lib/matrix'
 import type { OpenLibrary } from '../components/Library'
 import PoolReader from '../components/PoolReader'
 import IssueTracker from '../components/IssueTracker'
-import SealBadge from '../components/SealBadge'
+import { snapshot } from '../lib/content'
 import { jumpToSection } from '../components/Contents'
 import { dashboardSection } from '../lib/router'
 import { useReturning } from '../lib/useVisit'
@@ -40,7 +40,17 @@ export default function Dashboard() {
     ['overview', 'tasks', 'directions', 'claims'],
   )
 
-  const ready = !!data.overview && !!data.tasks && !!data.directions
+  const extra = useData(['dashboard'], ['dashboard'])
+  const summary = extra.data.dashboard
+  const currentSummary = summary && summary.updated === data.overview?.updated ? summary : null
+  const ready = !!data.overview && !!data.tasks && !!data.directions && !!data.claims
+  useEffect(() => {
+    if (snapshot) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) { retry(); extra.retry() }
+    }, 600_000)
+    return () => window.clearInterval(timer)
+  }, [retry, extra.retry])
   useEffect(() => {
     if (!section || !ready || returning || params.has('pool')) return
     const frame = requestAnimationFrame(() => jumpToSection(section))
@@ -123,22 +133,27 @@ export default function Dashboard() {
                 <ChevronRight size={14} aria-hidden="true" />
               </Link>
             </div>
-            <UpdateTime updated={data.overview?.updated} />
+            <UpdateTime updated={currentSummary?.as_of ?? data.overview?.updated} />
           </div>
           <div className="kpi-strip">
-            <Readout count={done} label="已审论文"
-              action={{ name: '查看已审论文', target: () => showLibrary('audited') }} />
-            <Readout count={statements} label="Lean 命题"
+            <Readout count={ready ? done : undefined} value="—" label="有命题过审的论文"
+              action={{ name: '查看至少一条命题过审的论文', target: () => showLibrary('audited') }} />
+            <Readout count={ready ? statements : undefined} value="—" label="过审的 Lean 命题"
               action={{ name: '查看 Lean 命题', target: '/results' }} />
             <Readout count={stages?.total} value="—" label="问题论文"
               action={{ name: '查看问题与证据', target: '/findings' }} tone="vermilion" />
-            <Readout count={todo} label="可领取论文"
+            <Readout count={ready ? todo : undefined} value="—" label="可领取论文"
               action={{ name: '浏览可领取论文', target: () => showLibrary('open') }} tone="mineral" />
           </div>
           <div className="community-line">
-            <Readout count={people} label="参与者" icon={<UsersRound size={17} aria-hidden="true" />}
-              action={{ name: '查看社区贡献榜', target: '/community' }} />
-            <Readout count={pioneers} label="审计先驱" icon={<Award size={17} aria-hidden="true" />}
+            {ready && currentSummary && done > 0 &&
+              <div className="completion-line">
+                <span>全部主结论审完 <b>{fmtInt(currentSummary.completed)}</b> / {fmtInt(done)} 篇</span>
+                <progress max={done} value={currentSummary.completed} aria-label="有命题过审的论文中，全部主结论已审完" />
+              </div>}
+            <Readout count={data.leaderboard && data.claims ? people : undefined} value="—" label="参与者" icon={<UsersRound size={17} aria-hidden="true" />}
+              action={{ name: '查看贡献榜，参与者包括有得分或正在领论文的人', target: '/community' }} />
+            <Readout count={data.badges ? pioneers : undefined} value="—" label="审计先驱" icon={<Award size={17} aria-hidden="true" />}
               action={{ name: '查看审计先驱者', target: '/community#pioneers' }} />
           </div>
 
@@ -187,17 +202,16 @@ export default function Dashboard() {
               <p className="text-[15px] text-dim">还没有经 Lean 确认的问题。</p>
             )}
             </Panel>
-            <SubmissionPulse updated={data.overview?.updated} />
+            <SubmissionPulse summary={summary} updated={data.overview?.updated} loading={extra.loading} retry={extra.retry} />
           </div>
           <div className="overview-links" aria-label="相关入口">
             <Link to="/results?section=bounty"><Trophy size={16} /> 赏金榜</Link>
-            <Link to="/results"><BookOpen size={16} /> 论文 · 每篇写成了哪些 Lean 命题</Link>
+            <Link to="/results"><BookOpen size={16} /> 论文与命题</Link>
           </div>
         </aside>
         <section id="directions" aria-label="方向进度" className="audit-directions">
           <div className="directory-tools">
             <h2>方向进度</h2>
-            <span className="topic-key" role="status">{metrics[metric].numerator} ÷ 该方向总篇数</span>
             <label className="field-select">
               <ArrowDownUp size={15} />
               <select aria-label="按占比排序" value={sort} onChange={event => { captureOrder(); setSort(event.target.value as typeof sort) }}>
@@ -234,9 +248,9 @@ export default function Dashboard() {
                   <DirectionRow focus={focus?.id} key={d.id} direction={d} counts={counts} doing={doing} metric={metric} />
                 ))}
               </div>
-              <p className="direction-note">
-                <span>池内有 {fmtInt(pool.problems)} 篇问题论文{view.outside > 0 && <>，另有 <Link to="/findings?topic=outside">{fmtInt(view.outside)} 篇早期结果</Link>未计入各方向</>}。</span>
-              </p>
+              {view.outside > 0 && <p className="direction-note">
+                <Link to="/findings?topic=outside">{fmtInt(view.outside)} 篇早期结果</Link>未计入各方向
+              </p>}
             </>
           ) : (
             <p className="text-[15px] text-dim">方向数据未加载。</p>
@@ -254,10 +268,9 @@ export default function Dashboard() {
           id="desk-ai"
           number="04"
           title="审计台 AI 待办"
-          hint={<span>审核与 Lean 编译分开排队，点开阶段查看任务</span>}
-          actions={<Link to="/results" className="link-quiet text-sm">论文 →</Link>}
         >
-          <AiTodoPanel ready={!loading} />
+          <AiTodoPanel ready={ready} summary={summary} loading={extra.loading} retry={extra.retry}
+            stale={extra.error || (!!summary && summary.updated !== data.overview?.updated)} />
         </Section>
       </div>
     </div>
@@ -273,8 +286,7 @@ function FindingRow({ finding, title }: { finding: Finding; title: string }) {
         <div className="confirmation-meta">
           <span className="num">{finding.paper}</span>
           {finding.title && <span>{finding.title}</span>}
-          <SealBadge variant="vermilion" label="证伪 · L2" />
-          {finding.model && <span title={'Lean 不核对的建模假设：' + finding.model}>数学推导已确认，物理模型未核</span>}
+          {finding.model && <span title={finding.model}>物理模型未核</span>}
         </div>
       </div>
       <Link className="link-quiet" to={`/findings?paper=${encodeURIComponent(finding.paper)}`}>
@@ -303,9 +315,9 @@ function DirectionReader({ title, tasks, matrix, state, onClosed }: {
 }
 
 const metrics = {
-  open: { label: '可领取', numerator: '可领取篇数', share: '可领取占比' },
-  audited: { label: '已审', numerator: '已审篇数', share: '已审占比' },
-  problems: { label: '发现问题', numerator: '发现问题的篇数', share: '问题论文占比' },
+  open: { label: '可领取', share: '可领取占比' },
+  audited: { label: '已审', share: '已审占比' },
+  problems: { label: '发现问题', share: '问题论文占比' },
 }
 type Metric = keyof typeof metrics
 
@@ -331,9 +343,8 @@ function DirectionRow({ direction, counts, doing, metric, focus }: {
   return (
     <div className="direction-row">
       <div className="topic-label">
-        <h3><Link to={poolLink + '&state=open'} aria-haspopup="dialog">{direction.name}</Link></h3>
+        <h3><Link to={poolLink + '&state=open'} aria-haspopup="dialog" title={direction.desc}>{direction.name}</Link></h3>
         <div>共 {fmtInt(total)} 篇</div>
-        {direction.desc && <p className="mt-1 text-sm leading-6 text-dim">{direction.desc}</p>}
       </div>
       <div className="topic-data">
         <div

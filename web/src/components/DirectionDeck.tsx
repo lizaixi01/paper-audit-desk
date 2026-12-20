@@ -288,14 +288,14 @@ export default function DirectionDeck({ directions, pool, selected, loading, onS
                 <code className="sr-only">--topic {d.id}</code>
                 <span className="topic-amount">待领 <b>{fmtInt(pool.byTopic[d.id]?.open ?? 0)}</b> 篇</span>
               </div>
-              <CopyButton text={prompt(d.id)} label="复制指令" className="topic-copy"
-                ariaLabel={'复制' + (d.name || d.id) + '方向的参与指令'} />
+              <CopyButton text={prompt(d.id)} label="复制提示词" className="topic-copy"
+                ariaLabel={'复制' + (d.name || d.id) + '方向的参与提示词'} />
             </li>
           ))}
         </ul>
       )}
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm leading-6 text-dim">
-        <span>{directions.find(d => d.id === selected)?.desc || '点卡片复制该方向的参与指令'}</span>
+        <span>{directions.find(d => d.id === selected)?.desc || '点卡片复制该方向的参与提示词'}</span>
         <Link className="link-quiet" to="/results?section=bounty">去赏金榜挑一篇 →</Link>
       </div>
     </section>

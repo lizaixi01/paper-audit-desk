@@ -1,207 +1,121 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useData } from '../lib/useData'
 import { useVisitedPanel } from '../lib/useVisit'
 import { useInView } from '../lib/useInView'
-import type { Drain } from '../lib/aiProgress'
-import { bjTime, buildAiTodo, type TodoLane, type TodoStage } from '../lib/aiTodo'
+import { buildAiTodo } from '../lib/aiTodo'
 import { cx } from '../lib/cx'
 import { paperUrl } from '../lib/site'
 import { snapshot } from '../lib/content'
 import { fmtInt } from '../lib/format'
+import type { DashboardData } from '../lib/types'
 import AiProgress from './AiProgress'
 import Readout from './Readout'
 import Skeleton from './Skeleton'
 import ErrorBar from './ErrorBar'
 
-const SHOW = 30
-const RELOAD = 600_000 // 数据约 10 分钟发布一次（sync-pages），开着的页面跟着重取
-
-const hoursText = (h: number) => (h < 1 ? Math.max(1, Math.round(h * 60)) + ' 分钟' : h < 48 ? h.toFixed(1) + ' 小时' : (h / 24).toFixed(1) + ' 天')
-
-/**
- * 审计台 AI 现在排着的活：从 data/lean.json 按巡检的规则算出每一类待办，按快慢两条车道分组，
- * 空的类折叠成一行；再用 data/ai_usage.json 每条车道最近几轮的配额、用时、花费估算多久清完、要花多少额度。
- */
-export default function AiTodoPanel({ ready = true }: { ready?: boolean }) {
-  // lean.json 有一兆多：接近视口才加载，不拖慢首屏（同 RecentClaims）。
-  const [ref, inView] = useInView<HTMLDivElement>('400px', ready)
-  const mounted = useVisitedPanel('queue', inView)
-  return <div ref={ref}>{mounted ? <AiTodoBody /> : <Skeleton rows={4} height={56} />}</div>
+const LANES = [
+  { key: 'fast', label: '审核与反馈', stages: ['review', 'judge', 'misformal', 'screen'] },
+  { key: 'slow', label: 'Lean 编译', stages: ['cover', 'main', 'hunt', 'second'] },
+]
+const LABELS: Record<string, string> = {
+  review: '审核新提交和申诉', judge: '核实问题', misformal: '核对命题写法', screen: '筛选推荐论文',
+  cover: '清点结论', main: '标出主结论', hunt: '找反例', second: '写第二版、核对两版是否等价',
 }
 
-function AiTodoBody() {
-  const { data, loading, error, retry } = useData(['lean', 'ai_usage', 'proposals', 'duties'], ['lean'])
-  const lean = data.lean
-  const m = useMemo(() => buildAiTodo(lean, data.ai_usage, data.proposals, { duties: data.duties }),
-    [lean, data.ai_usage, data.proposals, data.duties])
+type Summary = Pick<DashboardData, 'queue' | 'alerts' | 'usage' | 'legacy'>
+
+export default function AiTodoPanel({ ready, summary, loading, retry, stale }: {
+  ready: boolean; summary?: DashboardData | null; loading: boolean; retry: () => void; stale: boolean
+}) {
+  const [ref, inView] = useInView<HTMLDivElement>('400px', ready)
+  const mounted = useVisitedPanel('queue', inView)
+  return <div ref={ref}>
+    {!mounted || (loading && !summary) ? <Skeleton rows={4} height={56} />
+      : summary ? <>
+        {stale && <p role="status">待办数据截至 {summary.as_of} <button type="button" className="link-quiet" onClick={retry}>刷新</button></p>}
+        <Queue {...summary} />
+      </> : snapshot ? <SnapshotQueue /> : <ErrorBar message="还没取到待办记录" onRetry={retry} />}
+  </div>
+}
+
+// 下载版可直接从 main 更新，里面没有发布网站时才生成的摘要。
+function SnapshotQueue() {
+  const { data, loading, retry } = useData(['lean', 'ai_usage', 'proposals', 'duties'], ['lean'])
+  const m = useMemo(() => buildAiTodo(data.lean, data.ai_usage, data.proposals, { duties: data.duties }), [data])
+  if (!data.lean) return loading ? <Skeleton rows={4} height={56} /> : <ErrorBar onRetry={retry} />
+  const queue = Object.fromEntries(m.stages.map(s => [s.key, { count: s.items.length, items: s.items.slice(0, 30) }]))
+  return <>
+    <p className="text-dim">根据离线记录估算</p>
+    <Queue queue={queue} alerts={m.authErrors.map(e => e.provider)} usage={data.ai_usage || []} legacy={m.legacy} />
+  </>
+}
+
+function Queue({ queue, alerts, usage, legacy }: Summary) {
   const [open, setOpen] = useState<string | null>(null)
-  useEffect(() => {
-    if (snapshot) return   // 离线快照有自己的更新（lib/live.ts）
-    const timer = setInterval(() => { if (!document.hidden) retry() }, RELOAD)
-    return () => clearInterval(timer)
-  }, [retry])
-
-  if (loading && !lean) return <Skeleton rows={4} height={56} />
-  if (!lean) return <ErrorBar onRetry={retry} />
-
-  const max = Math.max(1, ...m.stages.map((s) => s.items.length))
-  const [fast, slow] = m.lanes
-  const budgetLabel = m.remaining == null ? '预计消耗' : m.remaining === 0
-    ? '预计消耗 · 本期额度已用完'
-    : '预计消耗 · 剩余 ' + Math.round(m.remaining) + ' 元'
-
+  const counts = Object.values(queue).map(s => s.count)
+  const max = Math.max(1, ...counts)
   return (
-    <div className="queue-body grid gap-[34px]">
-      {error && <ErrorBar message="最新数据没取到，下面是之前的" onRetry={retry} />}
-      {m.authErrors.length > 0 && (
-        <div
-          role="alert"
-          data-ai-auth-errors
-          className="break-words border-l-2 border-vermilion bg-surface-2 px-[16px] py-[12px] text-xs leading-5 text-ink"
-        >
-          <p className="font-medium text-vermilion">模型渠道不可用（密钥失效或额度用完，请维护者更新对应 GitHub Secret 或充值）</p>
-          <ul className="mt-1 grid gap-0.5 text-dim">
-            {m.authErrors.map((e) => (
-              <li key={e.provider}>
-                <span className="num text-ink">{e.provider}</span>：{e.error}（{bjTime(e.at)}）
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <div className="grid grid-cols-2 gap-[21px] md:grid-cols-4">
-        <Readout count={m.total} label="件任务等待处理" tone="amber" />
-        <Readout value={laneTime(fast)} label={laneHint(fast)} />
-        <Readout value={slowTime(slow, m.drain)} label={slowHint(slow, m.drain)} />
-        <Readout
-          value={m.cost == null ? '—' : m.cost < 1 ? '< 1 元' : '约 ' + Math.round(m.cost) + ' 元'}
-          label={budgetLabel}
-          tone={m.cost != null && m.remaining != null && m.cost > m.remaining ? 'vermilion' : 'default'}
-        />
+    <div className="queue-body grid gap-[21px]">
+      {alerts.length > 0 && <p role="alert" data-ai-auth-errors className="text-vermilion">暂时不可用的模型渠道 · {alerts.join('、')}</p>}
+      <Readout count={counts.reduce((a, b) => a + b, 0)} label="件任务等待处理" tone="amber" />
+      <div className="grid gap-[21px] md:grid-cols-2">
+        {LANES.map(lane => {
+          const keys = lane.stages.filter(key => queue[key]?.count)
+          const total = keys.reduce((n, key) => n + queue[key].count, 0)
+          return (
+            <section className="queue-list min-w-0" aria-label={lane.label} data-lane={lane.key} key={lane.key}>
+              <h3 className="queue-key items-baseline gap-2">
+                <span className="text-base font-semibold text-ink">{lane.label}</span>
+                <span className="num ml-auto text-dim"><b className="text-ink">{fmtInt(total)}</b> 件</span>
+              </h3>
+              {keys.length ? <ol>{keys.map(key => (
+                <StageRow key={key} name={key} stage={queue[key]} max={max} open={open === key}
+                  onToggle={() => setOpen(open === key ? null : key)} />
+              ))}</ol> : <p className="mx-[var(--panel-pad)] py-4 text-dim" data-idle>已清空</p>}
+            </section>
+          )
+        })}
       </div>
-
-      <AiProgress usage={data.ai_usage} rewrites={m.rewrites} legacy={m.legacy}
-        gaveUp={m.stages.find((s) => s.key === 'second')?.gaveUp || 0} />
-
-      <div className="grid gap-[21px]">
-        {m.lanes.map((lane) => (
-          <LaneBlock key={lane.key} lane={lane} max={max} open={open} onToggle={(k) => setOpen(open === k ? null : k)} />
-        ))}
-      </div>
-
-      <p className="text-xs leading-5 text-dim">
-        两组任务并行处理，审核与反馈的用时按近期巡检记录和每轮配额算；Lean 编译的按近 6 小时队列净减少的件数算，其中包括试满次数停住、没做成的。达到重试上限的任务交由人工处理。
-        {m.lastRound && <> 最近一轮巡检 <span className="num text-ink">{bjTime(m.lastRound)}</span>（北京时间）。</>}
-      </p>
+      <AiProgress usage={usage} legacy={legacy} />
     </div>
   )
 }
 
-function laneTime(l: TodoLane): string {
-  if (!l.rounds) return '已清空'
-  return l.minutesPerRound != null ? hoursText((l.rounds * l.minutesPerRound) / 60) : l.rounds + ' 轮'
-}
-
-function laneHint(l: TodoLane): string {
-  if (!l.rounds) return l.label + '已清空'
-  return l.label + ' · ' + l.total.toLocaleString('en-US') + ' 件，约 ' + l.rounds + ' 轮'
-}
-
-// 第二版与等价会重试、重写后再排队，「每轮做几件」远大于净减少；有近期积压快照时按队列净减少的速度估。
-function slowTime(l: TodoLane, d: Drain | null): string {
-  if (!l.total || !d) return laneTime(l)
-  return d.perHour > 0 ? '约 ' + hoursText(l.total / d.perHour) : '没在减少'
-}
-
-function slowHint(l: TodoLane, d: Drain | null): string {
-  if (!l.total || !d) return laneHint(l)
-  return l.label + ' · ' + fmtInt(l.total) + ' 件，队列每小时净' + (d.perHour >= 0 ? '减 ' : '增 ') + fmtInt(Math.round(Math.abs(d.perHour))) + ' 件（含试满停住的）'
-}
-
-function LaneBlock({ lane, max, open, onToggle }: { lane: TodoLane; max: number; open: string | null; onToggle: (k: string) => void }) {
-  const busy = lane.stages.filter((s) => s.items.length > 0)
-  const idle = lane.stages.filter((s) => s.items.length === 0)
-  return (
-    <section className="queue-list" aria-label={lane.label} data-lane={lane.key}>
-      <h3 className="queue-key items-baseline gap-x-2 gap-y-1">
-        <span className="text-base font-semibold text-ink">{lane.label}</span>
-        <span className="order-last w-full text-sm text-dim sm:order-none sm:w-auto">{lane.what}</span>
-        <span className="num ml-auto text-xs text-dim">
-          {lane.total ? <><b className="font-medium text-ink">{lane.total}</b> 件</> : '已清空'}
-        </span>
-      </h3>
-      {busy.length > 0 && (
-        <ol>
-          {busy.map((s) => (
-            <StageRow key={s.key} stage={s} max={max} open={open === s.key} onToggle={() => onToggle(s.key)} />
-          ))}
-        </ol>
-      )}
-      {idle.length > 0 && (
-        <p className="mx-[var(--panel-pad)] py-4 text-sm leading-6 text-dim" data-idle>
-          {busy.length ? '其余已清空：' : '都已清空：'}
-          {idle.map((s, i) => (
-            <span key={s.key}>
-              {i > 0 && '、'}
-              {s.label}
-              {s.gaveUp > 0 && <>（试满没做完 <span className="num text-vermilion">{s.gaveUp}</span>）</>}
-            </span>
-          ))}
-        </p>
-      )}
-    </section>
-  )
-}
-
-function StageRow({ stage: s, max, open, onToggle }: { stage: TodoStage; max: number; open: boolean; onToggle: () => void }) {
-  const count = s.items.length
-  const id = 'ai-todo-' + s.key
+function StageRow({ name, stage: s, max, open, onToggle }: {
+  name: string; stage: DashboardData['queue'][string]; max: number; open: boolean; onToggle: () => void
+}) {
+  const { count } = s
+  const id = 'ai-todo-' + name
   return (
     <li className="border-b border-line">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-controls={id}
-        className="grid w-full grid-cols-[1fr_auto] items-start gap-x-[13px] py-[13px] text-left hover:bg-surface-2/60"
-      >
+      <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={open ? id : undefined}
+        className="grid w-full grid-cols-[1fr_auto] items-center gap-x-[13px] py-[13px] text-left hover:bg-surface-2/60">
         <span className="min-w-0">
-          <span className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-[15px] text-ink">{s.label}</span>
-            <span className="text-xs text-dim">{s.what}</span>
-          </span>
+          <span className="text-[15px] text-ink">{LABELS[name]}</span>
           <span className="mt-2 block h-2 w-full bg-line" aria-hidden>
-            <span className="stage-length block h-full bg-mineral" style={{ width: Math.max(1, (count / max) * 100) + '%' }} />
-          </span>
-          <span className="mt-1 block text-xs text-dim">
-            每轮做 <span className="num text-ink">{s.limit}</span> 件
-            {s.sub?.limit != null && <>（{s.sub.label} <span className="num text-ink">{s.sub.limit}</span> 件）</>}
-            {' · '}约 <span className="num text-ink">{s.rounds}</span> 轮清完
-            {s.sub && s.sub.count > 0 && <> · 其中{s.sub.label} <span className="num text-ink">{s.sub.count}</span> 件</>}
-            {!!s.holds && <> · AI 认为成立 <span className="num text-ink">{s.holds}</span> 条（等人用 Lean 证明）</>}
-            {s.gaveUp > 0 && <> · 试满没做完 <span className="num text-vermilion">{s.gaveUp}</span> 件</>}
+            <span className="stage-length block h-full bg-mineral" style={{ width: (count / max) * 100 + '%', minWidth: 1 }} />
           </span>
         </span>
-        <span className="flex w-[4.5rem] items-center justify-end gap-1">
-          <span className="num text-xl text-ink">{count}</span>
+        <span className="flex items-center justify-end gap-1">
+          <span className="num text-xl text-ink">{fmtInt(count)}</span>
           <ChevronRight size={14} aria-hidden className={cx('text-dim transition-transform', open && 'rotate-90')} />
         </span>
       </button>
       {open && (
         <ul id={id} className="mb-[13px] grid gap-1 text-xs">
-          {s.items.slice(0, SHOW).map((it) => (
-            <li key={it.id} className="grid grid-cols-[auto_auto_1fr_auto] items-baseline gap-x-3">
+          {s.items.map((it) => (
+            <li key={it.id} className="flex flex-wrap items-baseline gap-x-3 py-1">
               <span className="num text-ink">{it.id}</span>
               <a href={paperUrl(it.paper)} target="_blank" rel="noreferrer" className="num link-quiet">{it.paper}</a>
-              <span className="truncate text-dim" title={it.label}>
+              <span className="flex-1 truncate text-dim" title={it.label}>
                 {it.tag && <span className="mr-1.5 text-amber">{it.tag}</span>}
                 {it.label}
               </span>
               <span className="text-dim">{it.user}</span>
             </li>
           ))}
-          {count > SHOW && <li className="text-dim">……还有 {count - SHOW} 件</li>}
+          {count > s.items.length && <li className="text-dim">仅显示前 {s.items.length} 件</li>}
         </ul>
       )}
     </li>

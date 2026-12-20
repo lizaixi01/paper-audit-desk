@@ -6,31 +6,40 @@ import { Panel } from './Panel'
 import ErrorBar from './ErrorBar'
 import Skeleton from './Skeleton'
 import { useData } from '../lib/useData'
+import type { DashboardData, LeanForm } from '../lib/types'
+import { snapshot } from '../lib/content'
 import { useVisitedPanel } from '../lib/useVisit'
 import { useInView } from '../lib/useInView'
 import { fmtInt } from '../lib/format'
 import { submissionHours, type SubmissionWindow } from '../lib/submissionHours'
 
-export default function SubmissionPulse({ updated }: { updated?: string }) {
+export default function SubmissionPulse({ updated, summary, loading, retry }: {
+  updated?: string; summary?: DashboardData | null; loading: boolean; retry: () => void
+}) {
   const [ref, visible] = useInView<HTMLDivElement>('120px', !!updated)
   const mounted = useVisitedPanel('pulse', visible)
   return (
     <div ref={ref} id="trend" className="pulse-slot" data-contents-anchor="" tabIndex={-1} role="group" aria-label="提交趋势">
-      {mounted && updated ? <Pulse updated={updated} /> : updated ? <Skeleton rows={1} height={268} /> : null}
+      {!mounted || !updated || (!summary && loading) ? <Skeleton rows={1} height={268} />
+        : summary ? <Pulse updated={summary.as_of} forms={summary.submissions} />
+          : snapshot ? <SnapshotPulse updated={updated} /> : <ErrorBar onRetry={retry} />}
     </div>
   )
 }
 
-function Pulse({ updated }: { updated: string }) {
-  const { data, loading, error, retry } = useData(['lean'], ['lean'])
+function SnapshotPulse({ updated }: { updated: string }) {
+  const { data, loading, retry } = useData(['lean'], ['lean'])
+  if (!data.lean) return loading ? <Skeleton rows={1} height={268} /> : <ErrorBar onRetry={retry} />
+  return <Pulse updated={updated} forms={Object.values(data.lean.forms || {})} />
+}
+
+function Pulse({ updated, forms }: { updated: string; forms: LeanForm[] }) {
   const [hours, setHours] = useState<SubmissionWindow>(24)
   const rail = useSelectionRail(hours)
   const [review, setReview] = useState(false)
   const [people, setPeople] = useState(false)
   const [chosen, setChosen] = useState<number | null>(null)
-  const bins = useMemo(() => submissionHours(Object.values(data.lean?.forms || {}), updated, hours, people), [data.lean, hours, updated, people])
-  if (error) return <ErrorBar onRetry={retry} />
-  if (loading && !data.lean) return <Skeleton rows={1} height={268} />
+  const bins = useMemo(() => submissionHours(forms, updated, hours, people), [forms, hours, updated, people])
   if (!bins.length) return null
   const counts = bins.map(b => b.entries.length)
   const total = counts.reduce((sum, n) => sum + n, 0)

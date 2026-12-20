@@ -75,7 +75,7 @@ export default function PaperDeck({ tasks, available, claims, directions }: Prop
           <button type="button" disabled={n < 2} onClick={() => turn(-1)} aria-label="上一篇可领取论文"><ArrowLeft size={18} /></button>
           <button type="button" disabled={n < 2} onClick={() => turn(1)} aria-label="下一篇可领取论文"><ArrowRight size={18} /></button>
           <button className="get-instructions" type="button" aria-haspopup="dialog" onClick={() => select(tasks[available[current]])}>
-            查看领题指令 <ArrowRight size={16} aria-hidden="true" />
+            查看领题提示词 <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

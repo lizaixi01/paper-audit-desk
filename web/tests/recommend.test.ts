@@ -18,7 +18,7 @@ describe('arxivId', () => {
 describe('checkPaper', () => {
   const id = 'doi:10.5277/oa160312'
   it.each([
-    ['waiting_metadata', '等论文信息'],
+    ['waiting_metadata', '等论文资料'],
     ['waiting_pdf', '等公开全文'],
   ])('blocks duplicate DOI recommendations during %s', (status, label) => {
     const registered = { id, status }

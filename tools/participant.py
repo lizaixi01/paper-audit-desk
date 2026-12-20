@@ -17,6 +17,7 @@ import time
 import desk
 import lean_check as lc
 import lean_store
+import participant_progress
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = threading.Lock()
@@ -758,12 +759,18 @@ def parallel_dispatch(db, account, user, prefs, action, old, *, worker=None, pre
         return result
 
 
+@functools.lru_cache(maxsize=5)
+def progress_file(ref, name):
+    """仅在查看进度、推荐论文时加载，和领取使用同一提交。"""
+    return json.loads(git('show', f'{ref}:data/{name}'))
+
+
 def dispatch(action, **args):
     """同一 GitHub 账号共享计划。只存编号、回执和进度，不保存源码或密钥。"""
     try:
-        if action not in ('next_task', 'lean_check', 'submit'):
-            raise ValueError('可用 next_task、lean_check、submit。')
-        if action != 'next_task' and not args.keys() <= {'task_id', 'lean', 'meta', 'model'}:
+        if action not in ('next_task', 'lean_check', 'submit', 'my_progress', 'recommend_paper'):
+            raise ValueError('可用 next_task、lean_check、submit、my_progress、recommend_paper。')
+        if action in ('lean_check', 'submit') and not args.keys() <= {'task_id', 'lean', 'meta', 'model'}:
             raise ValueError('只有 next_task 能修改计划或预览。')
         if args.get('model') and not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9._:/+-]{0,127}', args['model']):
             return dict(status='need_model', message='请填真实的模型 id。', next='submit')
@@ -771,6 +778,15 @@ def dispatch(action, **args):
         if not user:
             return dict(status='login_required', next='python3 tools/desk.py login', message='先登录一次 GitHub。')
         root = Path(os.environ.get('PAPER_DESK_HOME') or Path.home() / '.paper-audit-desk')
+        if action in ('my_progress', 'recommend_paper'):
+            index = snapshot()
+
+            def read(name):
+                return index['tasks'] if name == 'tasks.json' else progress_file(index['ref'], name)
+
+            if action == 'my_progress':
+                return participant_progress.my_progress(index, read, user, **args)
+            return participant_progress.recommend_paper(index, read, user, root, **args)
         root.mkdir(mode=0o700, parents=True, exist_ok=True)
         db = sqlite3.connect(root / 'plans.sqlite', timeout=60)
         try:
@@ -790,7 +806,9 @@ def dispatch(action, **args):
         finally:
             db.close()
     except (Exception, SystemExit) as exc:
-        return dict(status='error', message=str(exc)[:600], next='next_task')
+        if action == 'recommend_paper' and args.get('preview') is False:
+            return dict(status='error', message='未确认提交，请核对 GitHub，避免重复推荐。' + str(exc)[:400], next='my_progress')
+        return dict(status='error', message=str(exc)[:600], next=action if action in ('my_progress', 'recommend_paper') else 'next_task')
 
 
 if __name__ == '__main__':
@@ -799,5 +817,5 @@ if __name__ == '__main__':
         body = json.load(sys.stdin)
         print(json.dumps(dispatch(method, **body), ensure_ascii=False))
     except (ValueError, TypeError):
-        print(json.dumps(dict(status='error', message='传入 next_task、lean_check 或 submit，标准输入为 JSON 对象。'),
+        print(json.dumps(dict(status='error', message='传入 next_task、lean_check、submit、my_progress 或 recommend_paper，标准输入为 JSON 对象。'),
                          ensure_ascii=False))

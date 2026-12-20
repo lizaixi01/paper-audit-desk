@@ -43,6 +43,24 @@ echo "$PWD/tools/desk_mcp.py"
 
 让 AI 调用一次 `next_task({"preview":true,"order":"bounty","count":100,"parallelism":50})`。预览只读，既不占论文也不改计划。实际领取和提交会以当前 GitHub 账号公开发 issue。超长稿件沿用命令行的 Gist 附件方式。请在授权范围和预算内使用。
 
+## 查进度或推荐论文
+
+告诉 AI “帮我看一下手头的待办、论文进度和推荐记录，先别领新论文”。它调用 `my_progress()`，只读当前 GitHub 账号的记录，不领题、不改计划。可以用 `paper` 指定一篇，用 `next_offset` 作为下一次的 `offset` 翻页。
+
+| 返回字段 | 怎么看 |
+| --- | --- |
+| `overview` | 和网页上的四个数字对应。待处理按复核条数加待办论文篇数算，有待办的论文只归到待处理 |
+| `todo` | 已经分配的复核排在最前面，再看自己需要提交或修正的论文。每项都有下一步 |
+| `waiting` | 在等别人或系统处理，不用重交 |
+| `papers` | 按篇汇总自己的提交。全篇主结论进度看 `audit.finished` 和 `audit.total`，只在 `audit.complete` 为真时算审完 |
+| `recommended` | 每篇的最新推荐、回执、状态和推荐分 |
+
+只想查询时，命令行可以运行 `python3 tools/desk.py mine --read-only --json`。它不会领题、提交或关闭 issue。
+
+推荐时告诉 AI “帮我推荐这篇论文，先查重”。先用 `recommend_paper({"paper":"2501.01234","note":"检查定理 2 的适用条件"})` 预览。只在用户授权且结果为 `ready` 时，把相同参数加上 `"preview":false` 提交一次。它会用当前 GitHub 账号公开发布。收到 `pending` 就按回执查询，等待全文或 AI 判断时不用重复推荐。
+
+已有 MCP 需要更新本地项目副本并重启服务，才能看到新工具。
+
 ## Agent 怎么做
 
 客户端负责启动 Agent。按用户授权、可用数量和预算自动选择并发数，最多 50 个。普通单篇默认只开一个。在同一台机器上，同一个账号的进程共用计划。

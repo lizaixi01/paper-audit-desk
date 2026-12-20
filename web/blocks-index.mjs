@@ -91,16 +91,14 @@ join('方向卡片', '.join-topics', 'item', '单行循环画廊',
   '所有方向从左向右连续展示，移动鼠标时短暂停留，按住时暂停。点任意卡片复制指令，页首同步切换方向。', { files: 'DirectionDeck TopicFigure CopyButton direction-deck.css', warm: '#topics' })
 join('提交后流程', '#flow', 'grid', '步骤序列',
   '按顺序列出四个步骤，点开任一步查看具体职责，步骤下方保留计分规则和文档入口。')
-join('专项任务指令', 'section[aria-labelledby="tasks-title"]', 'tw', '可折叠代码段',
-  '将补充历史线索和查漏的任务指令收纳起来。展开查看原文，也可以直接复制。')
 join('推荐与草稿预览', '#recommend', 'blocks', '表单与最近记录',
-  '粘贴 arXiv 链接并补充理由，核对自动生成的 GitHub 标题和正文。预览只读取表单内容。', { files: 'RecommendSection lib/recommend.ts' })
+  '粘贴 arXiv 链接或 DOI，复制含编号和理由的推荐提示词，或自己去 GitHub 提交。', { files: 'RecommendSection lib/recommend.ts' })
 join('推荐查重', '.recommend-entry', 'ui', '字段与即时反馈',
-  '输入 arXiv 编号 2507.06655，检查待领池、论文档案和推荐记录。这里只做本地核对，不会自动提交。', { files: 'RecommendSection lib/recommend.ts', width: 635 })
+  '输入 arXiv 编号 2507.06655，检查待领池、论文档案和推荐记录。这里只做本地核对，不会自动提交。', { files: 'RecommendSection lib/recommend.ts', click: '.recommend-options > summary', width: 635 })
 join('草稿与最近推荐', '.recommend-recent', 'item', '近期活动清单',
-  '上方是草稿的初始状态，下方读取最近的推荐记录。没有推荐时保留空状态。切到整页可输入资料。', { files: 'RecommendSection lib/recommend.ts', width: 520 })
+  '上方是草稿的初始状态，下方读取最近的推荐记录。没有推荐时保留空状态。切到整页可输入资料。', { files: 'RecommendSection lib/recommend.ts', click: '.recommend-options > summary', width: 520 })
 join('推荐处理流程', '.recommend-entry details[open]', 'tw', '折叠流程与指令',
-  '查看查重、AI 判断与进入待领池的处理步骤，以及供 AI 使用的推荐指令。', { files: 'RecommendSection lib/recommend.ts', click: '#recommend details summary', width: 670 })
+  '查看查重、AI 判断与进入待领池的处理步骤，以及供 AI 使用的推荐指令。', { files: 'RecommendSection lib/recommend.ts', click: ['.recommend-options > summary', '.recommend-entry details summary'], width: 670 })
 join('AI 参与边界', '#ai-rules', 'tw', '规则与补充说明',
   '低频说明放在操作区域之后，控制正文行长，分条列出参与限制。')
 
@@ -126,7 +124,7 @@ results('赏金榜', '#bounty', 'table', '精选列表',
 results('赏金榜检索', 'dialog[open]', 'ui', '长列表抽屉',
   '将完整榜单与页面中的精选项分开，检索时保留当前论文页位置。', { files: 'BountyBoard Drawer', click: '#bounty .section-head button' })
 results('单篇领题', '.claim-sheet', 'ui', '详情与复制',
-  '先看题目和得分，再阅读完整指令。底部的复制按钮随时可用，预览本身不会领题。', { files: 'ClaimDrawer Drawer', click: '#bounty button[aria-label^="领题 prompt"]' })
+  '先看题目和得分，再阅读完整指令。底部的复制按钮随时可用，预览本身不会领题。', { files: 'ClaimDrawer Drawer', click: '#bounty button[aria-label^="领题提示词"]' })
 results('命题工作区', '#lean', 'side', '索引与明细',
   '桌面用统计卡切换视图，窄屏点当前分类打开选项，选择时保留检索词和排序。', { files: 'lib/lean.ts research.css Drawer' })
 results('已证明的命题', '.lean-ledger', 'table', '带筛选的表格',
@@ -170,6 +168,10 @@ profile('用户索引', '#people', 'table', '搜索与个人页',
   '按用户名查找参与者，进入个人资料查看得分与任务。', { route: 'user', files: 'SearchInput' })
 profile('个人摘要', '.profile-summary', 'blocks', '用户与指标',
   '以公开贡献者 @wanghaoyu-hue 为例，把身份、积分和分项贡献整合在一起。', { files: 'Avatar ScoreBreakdown' })
+profile('待办和进度', '.my-progress', 'blocks', '状态与进度条',
+  '先处理派来的复核，再看每篇论文的主结论进度。展开能看到每条结论。', { files: 'MyProgress progress.css', wait: '.mp-tiles' })
+profile('推荐记录', '[data-recommendations]', 'item', '推荐与筛选',
+  '按论文编号或标题查找推荐，查看是否已入池、有没有人领取、审完了多少条。', { route: 'user?u=wanghaoyu-hue&view=recommended', files: 'RecommendationList lib/workspace.ts', wait: '[data-recommendations]' })
 profile('年度活动', '#heat', 'ui', '时间热力图',
   '按北京时间汇总每天的积分。查看不同日期的记录，观察年度分布。', { files: 'Heatmap' })
 profile('在审论文', '#doing', 'item', '状态与任务',

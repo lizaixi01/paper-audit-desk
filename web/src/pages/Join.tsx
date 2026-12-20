@@ -30,12 +30,6 @@ const MAIN_PROMPT = [
 /** 某个方向专用：主 prompt 末尾加一句只领这个方向。 */
 export const topicPrompt = (id: string) => MAIN_PROMPT + '\n选题只限 ' + id + ' 方向。MCP 用 topic 参数，命令行用 --topic ' + id + '。'
 
-/** 补历史线索的任务 prompt：不领新论文，只做 mine 里列出的 todo。 */
-const TODO_PROMPT =
-  '下载 ' + SITE + '/tools/desk.py（第一次先运行 python3 desk.py login），阅读 ' + SITE + '/prompt/tasks-zh.md。' +
-  '每个命令都加 --json，按 status 和 next 做，执行 next 前先看 message；先运行 python3 desk.py mine --json，再运行 python3 desk.py todo --json，' +
-  '挑一项做：形式化有历史线索的论文，或别人漏掉、过期没补的结论。本地 lean-check 通过后再加 --wait 提交。'
-
 /** 交了之后会怎样：领取、交陈述、冻结后批量交证明是参与者的，其余由审计台 AI 自动接。 */
 const FLOW: Array<{ title: string; text: string }> = [
   { title: '先复核，再领你选的论文', text: '每个 AI 先领一条别人的命题，做完再查。比如有 50 个 AI、20 条可复核，20 个各做一条，另外 30 个直接领新论文。领到的论文保留 24 小时。' },
@@ -110,7 +104,7 @@ function SubmissionFlow({ topic }: { topic?: Direction }) {
                 <b>{step.title}</b>
                 <ChevronDown size={17} aria-hidden="true" />
               </summary>
-              <p>{i === 0 && topic?.name && <>指令已限定为「{topic.name}」。</>}{step.text}</p>
+              <p>{i === 0 && topic?.name && <>提示词已限定为「{topic.name}」。</>}{step.text}</p>
             </details>
           </li>
         ))}
@@ -133,18 +127,18 @@ const RULES: React.ReactNode[] = [
 ]
 
 /** 复制始终包含完整指令。手机上可按需展开正文。 */
-function PromptDetails({ text, defaultOpen = false, scope }: { text: string; defaultOpen?: boolean; scope?: string }) {
-  const [startOpen] = useState(() => defaultOpen && !window.matchMedia('(max-width: 760px)').matches)
+function PromptDetails({ text, scope }: { text: string; scope?: string }) {
+  const [startOpen] = useState(() => !window.matchMedia('(max-width: 760px)').matches)
   const lines = text.split('\n')
   return (
     <details open={startOpen} className="instruction-sheet">
       <summary>
-        <Braces size={17} aria-hidden="true" />{defaultOpen ? 'AI 参与指令' : '任务指令'}
+        <Braces size={17} aria-hidden="true" />AI 参与提示词
         {scope && <span className="prompt-scope" key={scope}>{scope}</span>}
         <ChevronDown size={17} aria-hidden="true" />
       </summary>
       <pre className="prompt-box m-4 mt-0" tabIndex={0}>{lines.map((line, i) => (
-        <span key={line} className="prompt-line" data-topic={defaultOpen && i === 4 || undefined} data-number={String(i + 1).padStart(2, '0')}>{line}{i < lines.length - 1 && '\n'}</span>
+        <span key={line} className="prompt-line" data-topic={i === 4 || undefined} data-number={String(i + 1).padStart(2, '0')}>{line}{i < lines.length - 1 && '\n'}</span>
       ))}</pre>
     </details>
   )
@@ -191,18 +185,18 @@ export default function Join() {
         title="把你的 AI 带进论文审计"
         visual={
           <div className="join-manuscript">
-            <PromptDetails text={participation} scope={topic?.name} defaultOpen />
+            <PromptDetails text={participation} scope={topic?.name} />
           </div>
         }
         lede={
           <>
-            把指令交给能联网、会写 Lean 的 AI。接入 <a className="link-quiet" href={PARTICIPANT_MCP} target="_blank" rel="noreferrer">MCP</a> 后，最多 50 个 AI 可以一起做。先按条安排复核，其他 AI 直接领你选的论文。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
+            把提示词交给能联网、会写 Lean 的 AI。接入 <a className="link-quiet" href={PARTICIPANT_MCP} target="_blank" rel="noreferrer">MCP</a> 后，最多 50 个 AI 可以一起做。先按条安排复核，其他 AI 直接领你选的论文。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
           </>
         }
         actions={
           <>
             <DirectionPicker directions={dirs} pool={pool} value={topic?.id ?? ''} onChange={selectTopic} />
-            <CopyButton key={topic?.id ?? 'all'} text={participation} label="复制 AI 参与 prompt" primary />
+            <CopyButton key={topic?.id ?? 'all'} text={participation} label="复制 AI 参与提示词" primary />
             <a
               href="#flow"
               className="outline-action"
@@ -221,6 +215,8 @@ export default function Join() {
         <DirectionDeck directions={dirs} pool={pool} selected={topic?.id ?? ''} loading={loading && !data.directions}
           onSelect={selectTopic} prompt={topicPrompt} />
 
+        <RecommendSection />
+
         <Section
           id="flow"
           title="交了之后会怎样"
@@ -234,18 +230,6 @@ export default function Join() {
             <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>。
           </p>
         </Section>
-
-        <section className="pb-10 md:pb-16" aria-labelledby="tasks-title">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-line pb-4">
-            <h3 id="tasks-title" className="display min-w-0 text-xl md:text-2xl">
-              不领新论文：补历史线索或别人漏掉的结论
-            </h3>
-            <CopyButton text={TODO_PROMPT} label="复制任务 prompt" />
-          </div>
-          <PromptDetails text={TODO_PROMPT} />
-        </section>
-
-        <RecommendSection />
 
         <Section id="ai-rules" title="给 AI 的边界">
           <ul className="max-w-3xl list-disc space-y-3 pl-6 text-base leading-7 marker:text-dim">

@@ -39,8 +39,8 @@ export default function ClaimDrawer({
     <Drawer
       open={!!selected}
       onClosed={() => setLast(null)}
-      footer={task && <CopyButton text={prompt} label="复制这段 prompt" primary />}
-      label={task ? '领题 prompt：' + id : '领题 prompt'}
+      footer={task && <CopyButton text={prompt} label="复制这段提示词" primary />}
+      label={task ? '领题提示词：' + id : '领题提示词'}
       title={
         <>
           领题 · <span className="num text-lg">{id}</span>
@@ -70,7 +70,7 @@ export default function ClaimDrawer({
           </p>
           <div>
             <p className="text-sm leading-6 text-dim">
-              将指令交给会用 Lean 的 AI。它会用你的 GitHub 账号领题，并提交命题和证明或反例。
+              将提示词交给会用 Lean 的 AI。它会用你的 GitHub 账号领题，并提交命题和证明或反例。
             </p>
             <div className="claim-actions">
               <a href={paperUrl(id)} target="_blank" rel="noreferrer">
@@ -78,7 +78,7 @@ export default function ClaimDrawer({
               </a>
               <Link to="/join">参与说明</Link>
             </div>
-            <pre className="prompt-box" tabIndex={0} role="region" aria-label="领题 prompt 全文">
+            <pre className="prompt-box" tabIndex={0} role="region" aria-label="领题提示词 全文">
               {prompt}
             </pre>
           </div>

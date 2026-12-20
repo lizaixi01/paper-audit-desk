@@ -7,7 +7,7 @@
 //       首页 3 个关键数字、看板 6 读数（按 lib/stats 口径从 data 现算）/找到问题分阶段链接行/审计池四段图例/方向「N 篇有问题」与「已审 · 可领」/谁在做/最新确认只列 desk 且链到 /findings?paper=…、双入口（赏金榜、论文）且不请求 lean.json、
 //       论文页最上面的赏金榜（领题抽屉/查看全部/?section=bounty 直落，旧 /join?section=bounty 跳过来）+ #lean 的 4 KPI + 20 份/页 + 行首编号/论文号/标题三处行内链接 + 展开 claims/跳过的结论 + 唯一编号搜索 + prove/refute/misformal issue 链接 + Lean 文件 + ?paper 过滤、
 //       论文页折叠的旧流程档案（点开才挂载、才请求 submissions.json）：20 行/页 + 搜索 + 筛选 + 标题跳 arXiv + 「报告」抽屉 + ?archive 深链（折叠时也能开）+ 无 Lean 论文的「旧流程档案报告」按钮、
-//       加入页各方向列（待领数同看板口径）+ 四步流程 + 三个复制按钮（主 prompt 默认展开）+ 推荐一篇论文（表单/三步说明/最近推荐/复制推荐 prompt）+ 给 AI 的边界 4 条 + ?branch/?section 深链、
+//       加入页各方向列（待领数同看板口径）+ 四步流程 + 两个复制按钮（主提示词默认展开）+ 推荐一篇论文（表单/三步说明/最近推荐/复制推荐提示词）+ 给 AI 的边界 4 条 + ?branch/?section 深链、
 //       findings 已公示（含早期结果）/复核中两块 + 历史线索 + 标题跳 arXiv + 搜索/分页/深链、
 //       community 分数组成/早期贡献荣誉行/计分规则抽屉 6 行/先驱者勋章/头像/懒加载领取记录 + 抽屉/推荐论文卡片链到加入页、
 //       用户页胶囊选人/?u= 深链/热力图/「这是我」持久化/正在领的论文 + 抽屉、
@@ -429,10 +429,10 @@ const READY_PAPERS_BASE = "document.querySelectorAll('#lean [aria-label=\"Lean �
 // Lean 列表（lean_index，late）不等赏金榜的 tasks 先显示：「论文页就绪」要两块都到了。
 const READY_LEAN_PAGE = at('results') + " && " + READY_PAPERS_BASE + " && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5";
 const READY_BOUNTY = at('results', '?section=bounty') + " && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5 && !!document.getElementById('lean')";
-const READY_JOIN = at('join') + " && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === " + DIR_COUNT + " && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 3 && document.querySelectorAll('#flow ol > li').length === 4 && !document.getElementById('bounty') && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details.instruction-sheet pre').length === 2 && document.querySelectorAll('main details.instruction-sheet[open] pre').length === (matchMedia('(max-width: 760px)').matches ? 0 : 1) && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
+const READY_JOIN = at('join') + " && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === " + DIR_COUNT + " && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 2 && document.querySelectorAll('#flow ol > li').length === 4 && !document.getElementById('bounty') && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details.instruction-sheet pre').length === 1 && document.querySelectorAll('main details.instruction-sheet[open] pre').length === (matchMedia('(max-width: 760px)').matches ? 0 : 1) && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
 const READY_JOIN_BRANCH = at('join', '?branch=seq') + " && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === " + DIR_COUNT + " && !!document.getElementById('branch-code')";
 // 推荐论文并进加入页 section#recommend：表单 + 折叠的「推荐之后会怎样」三步 + 最近的推荐。
-const READY_RECOMMEND = at('join', '?section=recommend') + " && !!document.querySelector('#recommend form input') && !!document.querySelector('#recommend form textarea') && document.querySelectorAll('#recommend details ol > li').length === 3 && Array.from(document.querySelectorAll('#recommend h3')).some(h => h.textContent.trim() === '最近的推荐')";
+const READY_RECOMMEND = at('join', '?section=recommend') + " && !!document.querySelector('#recommend .recommend-options > summary') && !!document.querySelector('#recommend button[data-copy]')";
 const READY_RESULTS = READY_LEAN_PAGE;
 /** 旧流程档案展开后的列表就绪（20 行 + 分页；查询参数可能是 ?paper / ?archive）。 */
 const READY_ARCHIVE = "location.pathname === " + JSON.stringify(BASE + 'results') + " && location.hash === '' && !!document.querySelector('details#archive[open]') && document.querySelectorAll('#archive .ledger').length === 20 && !!document.querySelector('#archive [role=\"navigation\"]')";
@@ -504,7 +504,7 @@ const DASHBOARD_STATE = `(() => {
       const row = bar.parentElement && bar.parentElement.parentElement;
       return {
         name: (row?.querySelector('h3')?.textContent || '').trim(),
-        desc: (row?.querySelector('p')?.textContent || '').trim(),
+        desc: (row?.querySelector('h3 a')?.title || '').trim(),
         issues: (row?.querySelector('.text-vermilion')?.textContent || '').trim(),
         stats: (bar.nextElementSibling?.textContent || '').replace(/\s+/g, ' ').trim(),
       };
@@ -624,7 +624,7 @@ const JOIN_STATE = `(() => {
   const buttons = Array.from(document.querySelectorAll('main button')).filter(b => isCopy(b) && !b.closest('#branches'));
   const branchItems = Array.from(document.querySelectorAll('#branches > li[id^="branch-"]'));
   const bountyRows = Array.from(document.querySelectorAll('#bounty .ledger:not(.ledger-spot)'));
-  const bountyClaimRows = bountyRows.filter(r => Array.from(r.querySelectorAll('button')).some(b => b.getAttribute('aria-haspopup') === 'dialog' && b.textContent.replace(/\\s+/g, ' ').trim() === '领题 prompt'));
+  const bountyClaimRows = bountyRows.filter(r => Array.from(r.querySelectorAll('button')).some(b => b.getAttribute('aria-haspopup') === 'dialog' && b.textContent.replace(/\\s+/g, ' ').trim() === '领题提示词'));
   const order = Array.from(document.querySelectorAll('#branches, #flow, #bounty, #tasks-title, #recommend, #ai-rules')).map(el => el.id);
   const flat = s => (s || '').replace(/\\s+/g, ' ').trim();
   return {
@@ -664,7 +664,7 @@ const JOIN_STATE = `(() => {
 })()`;
 
 const COPY_STATE = `(() => {
-  const hero = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('AI 参与 prompt') || b.textContent.includes('已复制'));
+  const hero = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('AI 参与提示词') || b.textContent.includes('已复制'));
   return { copied: window.__copiedText || '', buttonText: hero ? hero.textContent.replace(/\\s+/g, ' ').trim() : '' };
 })()`;
 
@@ -871,7 +871,8 @@ const MOBILE_STATE = `(() => {
 const searchFill = (scope, value) => `(() => {
   const input = document.querySelector(${JSON.stringify(scope)});
   if (!input) return null;
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  const type = input instanceof HTMLTextAreaElement ? HTMLTextAreaElement : HTMLInputElement;
+  const setter = Object.getOwnPropertyDescriptor(type.prototype, 'value').set;
   setter.call(input, ${JSON.stringify(value)});
   input.dispatchEvent(new Event('input', { bubbles: true }));
   return input.value;
@@ -905,7 +906,7 @@ const OPEN_ARCHIVE = "(() => { const d = document.querySelector('details#archive
 
 const CLOSE_DRAWER = "(() => { const btn = document.querySelector('dialog.dialog-panel[open] button[aria-label=\"关闭\"]'); if (!btn) return false; btn.click(); return true; })()";
 
-const CLICK_COPY_HERO = "(() => { const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('复制 AI 参与 prompt')); if (!btn) return false; btn.click(); return true; })()";
+const CLICK_COPY_HERO = "(() => { const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('复制 AI 参与提示词')); if (!btn) return false; btn.click(); return true; })()";
 
 const CLIPBOARD_MOCK = "(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__copiedText = String(text); return undefined; } } }); return true; })()";
 
@@ -931,7 +932,7 @@ const DRAWER_CLOSE_TIMEOUT = 2000;
 const FOCUS_AND_CLICK_FIRST_BOUNTY = `(() => {
   const row = document.querySelectorAll('#bounty .ledger:not(.ledger-spot)')[0];
   if (!row) return null;
-  const btn = Array.from(row.querySelectorAll('button')).find(b => b.textContent.replace(/\\s+/g, ' ').trim() === '领题 prompt');
+  const btn = Array.from(row.querySelectorAll('button')).find(b => b.textContent.replace(/\\s+/g, ' ').trim() === '领题提示词');
   if (!btn) return null;
   const id = (row.querySelector('.num')?.textContent || '').trim();
   btn.focus();
@@ -943,7 +944,7 @@ const CLAIM_DRAWER_STATE = `(() => {
   const d = document.querySelector('dialog.dialog-panel[open]');
   if (!d) return { open: false };
   const prompt = d.querySelector('.prompt-box');
-  const copy = Array.from(d.querySelectorAll('button')).find(b => b.textContent.includes('复制这段 prompt'));
+  const copy = Array.from(d.querySelectorAll('button')).find(b => b.textContent.includes('复制这段提示词'));
   return {
     open: true,
     state: d.getAttribute('data-state'),
@@ -955,7 +956,7 @@ const CLAIM_DRAWER_STATE = `(() => {
   };
 })()`;
 
-const CLICK_CLAIM_COPY = "(() => { const d = document.querySelector('dialog.dialog-panel[open]'); if (!d) return false; const btn = Array.from(d.querySelectorAll('button')).find(b => b.textContent.includes('复制这段 prompt')); if (!btn) return false; btn.click(); return true; })()";
+const CLICK_CLAIM_COPY = "(() => { const d = document.querySelector('dialog.dialog-panel[open]'); if (!d) return false; const btn = Array.from(d.querySelectorAll('button')).find(b => b.textContent.includes('复制这段提示词')); if (!btn) return false; btn.click(); return true; })()";
 
 const CLICK_QQ = `(() => { const btn = document.querySelector('footer button[aria-label="复制 QQ 群号 832636034"]'); if (!btn) return false; window.__copiedText = ''; btn.click(); return true; })()`;
 
@@ -1192,6 +1193,7 @@ async function suiteHome() {
   }
   await waitFor('第三次点击后退场', () => evaluate("!document.querySelector('.naiwa-visit')"), 1800)
   check('退场后保留阅读位置和焦点', await evaluate("document.activeElement?.matches('.home-signature') && scrollY > 0"))
+  const dashboardRequestStart = networkRequests.length;
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
 
   await evaluate("document.querySelector('.summary-figures button').click(); 1");
@@ -1217,7 +1219,7 @@ async function suiteHome() {
   const labels = d.readouts.map(r => r.label);
   check('看板 6 个读数与 data 推导一致（已审/写成 Lean/找到问题/等人来领/参与者/先驱者）',
     d.readouts.length === 6 && values.every((v, i) => v === expected.readouts[i])
-      && labels.join('|') === '已审论文|Lean 命题|问题论文|可领取论文|参与者|审计先驱',
+      && labels.join('|') === '有命题过审的论文|过审的 Lean 命题|问题论文|可领取论文|参与者|审计先驱',
     { actual: values, expected: expected.readouts, labels });
 
   const st = expected.stages;
@@ -1285,8 +1287,8 @@ async function suiteHome() {
       }), bars);
   }
 
-  check('看板不再渲染 Lean 命题区块，读数面板有指向 /results（论文 · 每篇写成了哪些 Lean 命题）的入口、没有 /lean 链接',
-    d.leanSection === false && d.leanLink === false && d.resultsLink.includes('论文 · 每篇写成了哪些 Lean 命题'),
+  check('看板不再渲染 Lean 命题区块，读数面板有指向 /results（论文与命题）的入口、没有 /lean 链接',
+    d.leanSection === false && d.leanLink === false && d.resultsLink.includes('论文与命题'),
     { leanSection: d.leanSection, leanLink: d.leanLink, resultsLink: d.resultsLink });
 
   check('看板最新确认只列 desk 来源、不是笔误的前 2 条，且每条「证据与详情 →」链到 /findings?paper=…',
@@ -1338,6 +1340,25 @@ async function suiteHome() {
       && ai.lanes.every(l => l.rows.length + (l.idle ? 1 : 0) > 0)
       && ai.lanes.reduce((a, l) => a + l.total, 0) === ai.total,
     ai);
+  // 使用这次预览实际下发的那份，避免二次运行调度器时正好有复核到期。
+  const dashboardSummary = await (await fetch(appUrl + 'data/dashboard.json')).json();
+  const complete = new Set(readData('lean_credits').filter(c => c.kind === 'audit' && c.complete && c.source !== 'AI4math').map(c => c.paper));
+  const meter = await evaluate("(() => { const p = document.querySelector('.completion-line progress'); return p && [p.value, p.max] })()");
+  check('全部主结论审完的进度与逐篇审计分、过审论文数一致',
+    meter?.[0] === complete.size && meter[1].toLocaleString('en-US') === expected.readouts[0] && dashboardSummary.completed === complete.size, { meter, complete: complete.size });
+  await evaluate("document.getElementById('trend').scrollIntoView({ block:'center', behavior:'instant' }); 1");
+  const trendTotal = await waitFor('提交趋势加载', () => evaluate("document.querySelector('#submissions .pulse-data strong')?.textContent || ''"));
+  const end = Date.parse(dashboardSummary.as_of.replace(' ', 'T') + ':59+08:00');
+  const start = Math.floor(end / 3600000) * 3600000 - 23 * 3600000;
+  const forms = Object.values(readData('lean').forms).filter(f => Date.parse(f.at) >= start && Date.parse(f.at) <= end);
+  check('提交趋势包含总览时间之后的新记录，与同一时段的原始提交总数一致',
+    Number(trendTotal.replace(/[^0-9]/g, '')) === forms.length, { trendTotal, count: forms.length, end: dashboardSummary.as_of });
+  const counts = Object.values(dashboardSummary.queue).map(s => s.count).filter(Boolean);
+  check('看板每个阶段的件数与后端巡检一致',
+    ai.lanes.flatMap(l => l.rows).join(',') === counts.join(','), { actual: ai.lanes, counts });
+  const dashboardData = [...new Set(networkRequests.slice(dashboardRequestStart).filter(u => u.includes('/data/')).map(u => u.split('/data/')[1].split('.')[0]))];
+  check('看板趋势与待办读发布摘要，不请求整份命题、巡检历史或推荐记录',
+    dashboardData.includes('dashboard') && !dashboardData.some(n => ['lean', 'lean_list', 'ai_usage', 'proposals'].includes(n)), dashboardData);
   // 积压走势：柱子数不超过所选时段，读数 = 最近一次积压快照（data/ai_usage.json）。GitHub 接口在测试里被拦，运行状态只要求不空着。
   await waitFor('看板 AI 积压走势画出来', async () => (await evaluate("document.querySelectorAll('#desk-ai .ai-trend-bars > div').length")) > 0, 10000).catch(() => {});
   const trend = await evaluate(`(() => {
@@ -1915,7 +1936,7 @@ async function checkDirectionPicker(phone) {
   await evaluate(CLIPBOARD_MOCK);
   await evaluate("window.__copiedText = ''");
   await evaluate(CLICK_COPY_HERO);
-  const copied = await waitFor(label + '复制参与指令', async () => evaluate("window.__copiedText"), 3000);
+  const copied = await waitFor(label + '复制参与提示词', async () => evaluate("window.__copiedText"), 3000);
   const preview = await evaluate("document.querySelector('.join-manuscript pre').textContent");
   check(label + '选择后预览和剪贴板内容一致，含指定方向',
     copied === preview && copied.includes('--topic ' + expected.directionIds[0]), copied.slice(-40));
@@ -1973,7 +1994,7 @@ async function suiteJoin() {
   // Each direction retains a stable deep link and its own copy action.
   check('join 每个方向都有一个复制按钮',
     d.branches.length === expected.directions && d.branchArticles === 0 && d.branchCopyButtons === expected.directions
-      && d.branches.every(b => b.id.indexOf('branch-') === 0 && b.articles === 0 && b.interactive === 1 && b.copyLabel === '复制指令'),
+      && d.branches.every(b => b.id.indexOf('branch-') === 0 && b.articles === 0 && b.interactive === 1 && b.copyLabel === '复制提示词'),
     { branches: d.branches.map(b => b.id), articles: d.branchArticles, copyInBranch: d.branchCopyButtons });
   check('join 每个方向列带方向名、说明与 --topic <方向代号>',
     d.branches.length === expected.directionIds.length
@@ -1986,9 +2007,9 @@ async function suiteJoin() {
     d.branches.length === expected.dirStats.length
       && d.branches.every((b, i) => b.text.includes('待领 ' + expected.dirStats[i].open.toLocaleString('en-US') + ' 篇')),
     d.branches.map((b, i) => ({ id: b.id, text: b.text.slice(0, 80), expectedOpen: expected.dirStats[i] && expected.dirStats[i].open })));
-  check('join 方向列之外 3 个复制按钮：复制 AI 参与 prompt + 复制任务 prompt + 复制给 AI 的推荐 prompt',
-    d.copyButtons === 3 && d.labels.length === 3
-      && d.labels[0] === '复制 AI 参与 prompt' && d.labels[1] === '复制任务 prompt' && d.labels[2] === '复制给 AI 的推荐 prompt',
+  check('join 只保留参与和推荐两个复制入口',
+    d.copyButtons === 2 && d.labels.length === 2
+      && d.labels[0] === '复制 AI 参与提示词' && d.labels[1] === '复制推荐提示词',
     d.labels);
   check('join 先复核再领题、写 Lean、两版核对原文、确认问题',
     d.flow.length === 4 && d.flow[0].title === '先复核，再领你选的论文'
@@ -1998,28 +2019,18 @@ async function suiteJoin() {
     d.flow.map(f => f.title));
   check('join 不再放赏金榜，hero 和方向说明里各有一个去「论文」页赏金榜（#/results?section=bounty）的链接',
     d.bounty === false && d.bountyLinks === 2, { bounty: d.bounty, links: d.bountyLinks });
-  check('join 区块顺序：方向列 → 交了之后会怎样 → 任务 prompt → 推荐一篇论文 → 给 AI 的边界',
-    d.sectionOrder.join(',') === 'branches,flow,tasks-title,recommend,ai-rules', d.sectionOrder);
+  check('join 在提交说明前显示推荐入口',
+    d.sectionOrder.join(',') === 'branches,recommend,flow,ai-rules', d.sectionOrder);
   check('join 不再有赏金猎人两档卡（#hunt）与四步说明（#steps）',
     d.hasHunt === false && d.hasSteps === false, { hunt: d.hasHunt, steps: d.hasSteps });
 
   const openPrompt = d.openPrompts[0] || '';
-  check('join 参与指令含 MCP 三步、盲写顺序和命令行用法',
+  check('join 参与提示词含 MCP 三步、盲写顺序和命令行用法',
     d.openPrompts.length === 1 && openPrompt.includes('desk.py')
       && ['next_task', 'lean_check', 'submit', 'parallelism', 'worker', '盲写一条，交完再看这一条的原版'].every(t => openPrompt.includes(t))
       && openPrompt.includes('mine --json') && openPrompt.includes('refute_claim_k'),
     { open: d.openPrompts.length, head: openPrompt.slice(0, 140) });
-  check('join 任务 prompt 与推荐 prompt 的 details 默认收起（正文分别含 todo --json / desk.py add）',
-    d.closedPrompts.length === 2 && d.closedPrompts[0].includes('todo --json') && d.closedPrompts[1].includes('desk.py add'),
-    { closed: d.closedPrompts.length, heads: d.closedPrompts.map(t => t.slice(0, 100)) });
-  const expandTodo = await evaluate("(() => { const d = document.querySelector('[aria-labelledby=tasks-title] .instruction-sheet:not([open])'); if (!d) return false; d.querySelector('summary').click(); return d.open; })()");
-  const todoOpen = await waitFor('join 展开任务 prompt', async () => {
-    const s = await evaluate("(() => { const ds = Array.from(document.querySelectorAll('main details:has(pre)')); const pre = ds.filter(x => x.open).map(x => x.querySelector('pre')?.textContent || '').find(t => t.includes('todo --json')); return { open: ds.filter(x => x.open).length, text: pre || '' }; })()");
-    return s.open === 2 && s.text ? s : null;
-  }, 5000);
-  check('展开任务 prompt 后全文含 todo --json，主 prompt 仍展开',
-    expandTodo === true && todoOpen.open === 2 && todoOpen.text.includes('todo --json'),
-    { expanded: expandTodo, open: todoOpen.open, head: todoOpen.text.slice(0, 120) });
+  check('join 推荐只显示复制提示词和展开入口，表单及预览按需加载', d.closedPrompts.length === 0, d.closedPrompts.length);
   check('join 给 AI 的边界 4 条（只读论文/不改仓库、skipped、Lean v4.36.0、不联系作者）',
     d.aiRules === true && d.aiRuleTexts.length === 4
       && d.aiRuleTexts[0].includes('只读论文') && d.aiRuleTexts[0].includes('不改仓库')
@@ -2042,16 +2053,16 @@ async function suiteJoin() {
 
   // 赏金榜在「论文」页最上面
   await goPath('results?section=bounty', READY_BOUNTY, '论文页赏金榜就绪');
-  const bp = await evaluate("(() => { const rows = Array.from(document.querySelectorAll('#bounty .ledger:not(.ledger-spot)')); return { rows: rows.length, claimRows: rows.filter(r => Array.from(r.querySelectorAll('button')).some(b => b.getAttribute('aria-haspopup') === 'dialog' && b.textContent.replace(/\\s+/g, ' ').trim() === '领题 prompt')).length }; })()");
-  check('论文页赏金榜 5 行且每行有「领题 prompt」按钮', bp.rows === 5 && bp.claimRows === 5, bp);
+  const bp = await evaluate("(() => { const rows = Array.from(document.querySelectorAll('#bounty .ledger:not(.ledger-spot)')); return { rows: rows.length, claimRows: rows.filter(r => Array.from(r.querySelectorAll('button')).some(b => b.getAttribute('aria-haspopup') === 'dialog' && b.textContent.replace(/\\s+/g, ' ').trim() === '领题提示词')).length }; })()");
+  check('论文页赏金榜 5 行且每行有「领题提示词」按钮', bp.rows === 5 && bp.claimRows === 5, bp);
   const bountyTitle = await evaluate(BOUNTY_TITLE_STATE);
   check('赏金榜行标题是 arXiv 链接（target=_blank、rel=noreferrer）',
     !!bountyTitle && isPaperHref(bountyTitle.href)
       && bountyTitle.target === '_blank' && bountyTitle.rel === 'noreferrer',
     bountyTitle);
   const trigger = await evaluate(FOCUS_AND_CLICK_FIRST_BOUNTY);
-  check('能聚焦并点到 join 赏金榜第一行的「领题 prompt」按钮',
-    !!trigger && trigger.focused === true && trigger.aria.startsWith('领题 prompt'),
+  check('能聚焦并点到 join 赏金榜第一行的「领题提示词」按钮',
+    !!trigger && trigger.focused === true && trigger.aria.startsWith('领题提示词'),
     trigger);
   const claimId = trigger ? trigger.id : '';
   // 抽屉先 data-state="entering"，下一帧才进 open；等它落地再断言。
@@ -2059,8 +2070,8 @@ async function suiteJoin() {
     const s = await evaluate(CLAIM_DRAWER_STATE);
     return s.open && s.state === 'open' ? s : null;
   }, 10000);
-  check('点「领题 prompt」打开 dialog.dialog-panel[open] 且 data-state 不是 closed',
-    claim.open && claim.state === 'open' && claim.label.includes('领题 prompt'),
+  check('点「领题提示词」打开 dialog.dialog-panel[open] 且 data-state 不是 closed',
+    claim.open && claim.state === 'open' && claim.label.includes('领题提示词'),
     { state: claim.state, label: claim.label, title: claim.title });
   check('领题抽屉 prompt 含 python3 desk.py claim ' + claimId,
     !!claimId && claim.prompt.includes('python3 desk.py claim ' + claimId),
@@ -2072,11 +2083,11 @@ async function suiteJoin() {
 
   await evaluate(CLIPBOARD_MOCK);
   const copyClicked = await evaluate(CLICK_CLAIM_COPY);
-  const claimCopied = await waitFor('join 领题 prompt 写入剪贴板', async () => {
+  const claimCopied = await waitFor('join 领题提示词 写入剪贴板', async () => {
     const s = await evaluate("(() => ({ text: window.__copiedText || '' }))()");
     return s.text.includes('python3 desk.py claim ' + claimId) ? s : null;
   }, 8000);
-  check('点「复制这段 prompt」写入同一领题命令',
+  check('点「复制这段提示词」写入同一领题命令',
     copyClicked === true && claimCopied.text.includes('python3 desk.py claim ' + claimId),
     { copiedHead: claimCopied.text.slice(0, 140) });
 
@@ -2105,23 +2116,14 @@ async function suiteJoin() {
   await checkDirectionDeck(false);
   await checkDirectionPicker(false);
   const clicked = await evaluate(CLICK_COPY_HERO);
-  check('能点到「复制 AI 参与 prompt」', clicked === true, clicked);
+  check('能点到「复制 AI 参与提示词」', clicked === true, clicked);
   const copied = await waitFor('复制按钮写入剪贴板', async () => {
     const s = await evaluate(COPY_STATE);
     return s.copied ? s : null;
   }, 8000);
-  check('复制内容为参与 prompt 且按钮反馈「已复制」',
+  check('复制内容为参与提示词 且按钮反馈「已复制」',
     copied.copied.includes('join-zh.txt') && copied.buttonText.includes('已复制'),
     { copiedHead: copied.copied.slice(0, 100), buttonText: copied.buttonText });
-
-  const todoClicked = await evaluate("(() => { const btn = Array.from(document.querySelectorAll('main button')).find(b => b.textContent.trim().startsWith('复制任务 prompt')); if (!btn) return false; window.__copiedText = ''; btn.click(); return true; })()");
-  const todoCopied = await waitFor('「复制任务 prompt」写入剪贴板', async () => {
-    const s = await evaluate("(() => ({ text: window.__copiedText || '' }))()");
-    return s.text ? s : null;
-  }, 8000);
-  check('「复制任务 prompt」写入含 todo --json 的任务 prompt',
-    todoClicked === true && todoCopied.text.includes('todo --json') && todoCopied.text.includes('desk.py'),
-    { copiedHead: todoCopied.text.slice(0, 140) });
 
   await goPath('join?branch=seq', READY_JOIN_BRANCH, 'join ?branch 深链');
   const scrolled = await waitFor('join ?branch 滚动到方向列', async () => {
@@ -2158,10 +2160,24 @@ async function suiteJoin() {
   }, 10000);
   check('join ?section=recommend 滚动到 #recommend 且标题在视口内',
     recScrolled.path === JOIN_PATH && recScrolled.search === '?section=recommend' && recScrolled.hash === '' && recScrolled.scrollY > 0, recScrolled);
+  const compact = await evaluate(`(() => {
+    const sec = document.querySelector('#recommend');
+    const det = sec.querySelector('.recommend-options');
+    const visible = el => !!el?.getClientRects().length;
+    return { open: det.open, copy: visible(sec.querySelector('button[data-copy]')), form: visible(sec.querySelector('form')),
+      preview: visible(sec.querySelector('.issue-preview')) }
+  })()`);
+  check('推荐区默认只显示标题、复制按钮和展开入口', !compact.open && compact.copy && !compact.form && !compact.preview, compact);
+  await evaluate(CLIPBOARD_MOCK);
+  await evaluate("window.__copiedText = ''; document.querySelector('#recommend button[data-copy]').click(); 1");
+  const quick = await waitFor('不用展开即可复制推荐提示词', () => evaluate("window.__copiedText || ''"), 3000);
+  check('默认推荐提示词含查重、推荐、进度和命令行', ['desk.py add', 'recommend_paper', 'my_progress', 'preview=true'].every(t => quick.includes(t)), quick.slice(0, 100));
+  await evaluate("document.querySelector('#recommend .recommend-options > summary').click(); 1");
+  await waitFor('展开推荐表单并加载推荐记录', () => evaluate("!!document.querySelector('#recommend .recommend-grid[aria-busy=false] .recommend-recent > :is(ul,p)')"));
   const rec = await evaluate(`(() => {
     const flat = t => (t || '').replace(/\\s+/g, ' ').trim();
     const sec = document.getElementById('recommend');
-    const det = sec.querySelector('details');
+    const det = sec.querySelector('.recommend-entry details');
     const recentH = Array.from(sec.querySelectorAll('h3')).find(h => flat(h.textContent) === '最近的推荐');
     const list = recentH ? recentH.nextElementSibling : null;
     return {
@@ -2193,20 +2209,28 @@ async function suiteJoin() {
   const inPool = await recMsg(expected.firstTaskId);
   check('推荐表单即时校验：乱填提示看不出编号，已入池的论文提示查询当前任务，两种都不能提交',
     bad.msg.includes('看不出 arXiv 编号') && bad.disabled === true
-      && inPool.msg.includes('已经在论文池里') && inPool.msg.includes('tasks --search')
+      && inPool.msg.includes('已经在论文池里') && inPool.msg.includes('让 AI 查一下')
       && !inPool.msg.includes('可以直接领取') && inPool.disabled === true,
     { bad, inPool, id: expected.firstTaskId });
+  const lookupText = await evaluate("document.querySelector('#recommend pre')?.textContent || ''");
+  check('已有记录只允许查进度', lookupText.includes('只查询') && !lookupText.includes('preview=false'), lookupText.slice(0, 80));
   await evaluate(searchFill('#recommend form input', ''));
 
   await evaluate(CLIPBOARD_MOCK);
-  const recCopy = await evaluate("(() => { const b = Array.from(document.querySelectorAll('#recommend button')).find(x => x.textContent.trim().startsWith('复制给 AI 的推荐 prompt')); if (!b) return false; window.__copiedText = ''; b.click(); return true; })()");
-  const recCopied = await waitFor('「复制给 AI 的推荐 prompt」写入剪贴板', async () => {
+  const recCopy = await evaluate("(() => { const b = Array.from(document.querySelectorAll('#recommend button')).find(x => x.textContent.trim().startsWith('复制推荐提示词')); if (!b) return false; window.__copiedText = ''; b.click(); return true; })()");
+  const recCopied = await waitFor('「复制推荐提示词」写入剪贴板', async () => {
     const s = await evaluate("(() => ({ text: window.__copiedText || '' }))()");
     return s.text ? s : null;
   }, 8000);
-  check('「复制给 AI 的推荐 prompt」写入含 desk.py add 的推荐 prompt',
+  check('「复制推荐提示词」写入含 desk.py add 的推荐提示词',
     recCopy === true && recCopied.text.includes('desk.py add') && recCopied.text.includes('add-zh.md'),
     { copiedHead: recCopied.text.slice(0, 140) });
+  await recMsg('https://arxiv.org/abs/9901.99999v2');
+  await evaluate(searchFill('#recommend textarea', '检查定理 8'));
+  const prompt = await evaluate("(() => { const s = document.querySelector('#recommend'); return { text: s.querySelector('pre')?.textContent, target: s.querySelector('a[href*=recommended]')?.href }; })()");
+  check('推荐提示词带入指定编号和理由，能跳到个人推荐记录',
+    prompt.text.includes('9901.99999') && !prompt.text.includes('99999v2') && prompt.text.includes('检查定理 8') &&
+      prompt.text.includes('preview=true') && prompt.target?.includes('view=recommended'), prompt.target);
 }
 
 async function suiteCommunity() {
@@ -2441,6 +2465,7 @@ async function suiteCommunity() {
 }
 
 async function suiteUser() {
+  const profileRequests = networkRequests.length;
   // 先清掉本机记住的「我」，验证默认未选人的状态。
   await evaluate("localStorage.removeItem('desk-me')");
   await goPath('user', READY_USER, '用户页就绪');
@@ -2452,7 +2477,7 @@ async function suiteUser() {
   check('用户页默认未选人：不渲染个人资料、热力图与「手上正在领的论文」区块',
     initial.profile === null && initial.hasHeatSection === false && initial.hasDoingSection === false,
     { profile: initial.profile, heat: initial.hasHeatSection, doing: initial.hasDoingSection });
-  check('用户页胶囊数 = activity ∪ leaderboard 去重人数',
+  check('用户页人数包含只有推荐或复核记录的参与者',
     initial.capsules.length === expected.people,
     { capsules: initial.capsules.length, expected: expected.people });
   check('用户页胶囊按总分降序，第一个是总分最高的人，且初始都没有按下',
@@ -2504,7 +2529,7 @@ async function suiteUser() {
       : selected.partsLine.startsWith('还没有 Lean 得分'),
     { line: selected.partsLine.slice(0, 200), expectedParts: expected.userPartCount });
   {
-    // 「我的进度」只显示 data/progress.json：三块条数、五站条数、论文顺序都直接等于 JSON（不在这里重推规则）。
+    // 按人核对复核、论文、提交进度和推荐记录。
     const prog = existsSync(join(ROOT, 'data', 'progress.json')) ? readData('progress') : null;
     const mine = prog && prog.users ? prog.users[expected.userName.toLowerCase()] : null;
     const p = await waitFor('用户页「进度」区块渲染', async () => {
@@ -2518,17 +2543,47 @@ async function suiteUser() {
     } else {
       const fmt = n => Number(n).toLocaleString('en-US');
       const stations = prog.stages.map((_, i) => i === 0 ? mine.claimed : mine.papers.reduce((n, x) => n + (x.stages[i] || 0), 0));
-      check('「进度」三块读数 = progress.json 的 todo / wait / done',
-        p.user.toLowerCase() === expected.userName.toLowerCase()
-          && p.tiles.join('|') === [mine.todo, mine.wait, mine.done].map(fmt).join('|'),
-        { tiles: p.tiles, expected: [mine.todo, mine.wait, mine.done] });
+      const key = expected.userName.toLowerCase();
+      const recIds = new Set(readData('proposals').filter(p => p.user?.toLowerCase() === key).map(p => p.id));
+      readData('lean_credits').filter(c => c.kind === 'recommend' && c.user?.toLowerCase() === key).forEach(c => recIds.add(c.paper));
+      const active = (mine.duties || []).filter(d => !(d.k === 'duty' && d.until && Date.parse(d.until) <= Date.now()));
+      const tiles = [mine.act_papers + active.length, mine.papers.filter(p => !p.act && p.wait).length,
+        mine.papers.filter(p => !p.act && !p.wait && p.done).length, recIds.size];
+      check('进度卡包括复核、待交论文和推荐，按篇汇总',
+        p.user.toLowerCase() === key && p.tiles.join('|') === tiles.map(fmt).join('|'), { actual: p.tiles, expected: tiles });
+      const bar = await evaluate("(() => { const p = document.querySelector('.mp-summary progress'); return p && [p.value,p.max] })()");
+      const total = mine.done + mine.wait + mine.todo;
+      check('进度条只统计提交的结论，保留真实分母', total ? bar?.[0] === mine.done && bar?.[1] === total : !bar, {bar,total});
       check('「进度」五站：第 1 站 = 领了没交的篇数，其余 = 各篇 stages 之和',
         p.stations.join('|') === stations.map(fmt).join('|'), { stations: p.stations, expected: stations });
       check('「进度」论文列表按 progress.json 顺序，先显示前 10 篇',
         p.papers.join('|') === mine.papers.slice(0, 10).map(x => x.paper).join('|'),
         { shown: p.papers, expected: mine.papers.slice(0, 10).map(x => x.paper) });
       check('「进度」最上面的「派给你的复核」= progress.json 的 duties（旧数据没有就不显示）',
-        p.duties.join('|') === (mine.duties || []).map(d => d.k).join('|'), { shown: p.duties, expected: (mine.duties || []).map(d => d.k) });
+        p.duties.join('|') === active.slice(0, 10).map(d => d.k).join('|'), { shown: p.duties, expected: active.map(d => d.k) });
+      await evaluate(CLIPBOARD_MOCK);
+      await evaluate("window.__copiedText = ''; document.querySelector('.mp-agent [data-copy]').click(); 1");
+      const progressCopy = await waitFor('查自己进度按钮复制提示词', () => evaluate("window.__copiedText || ''"), 3000);
+      check('查自己进度的提示词只查询，不自动提交或领取',
+        ['my_progress', '只查询，不提交', 'mine --read-only --json'].every(t => progressCopy.includes(t)) &&
+          !progressCopy.includes('按 todo'), progressCopy.slice(0, 130));
+      const progressCalls = () => networkRequests.slice(profileRequests).filter(url => url.includes('/data/progress.json'));
+      check('概览和进度条不下载完整逐条评语', progressCalls().length === 0, progressCalls());
+      const detailed = mine.papers.slice(0, 10).find(x => x.rows.length);
+      if (detailed) {
+        await evaluate("document.querySelector('[data-progress-paper=\"" + detailed.paper + "\"] .mp-detail summary').click(); 1");
+        const ids = await waitFor('展开后显示该论文全部结论记录', async () => {
+          const values = await evaluate("Array.from(document.querySelectorAll('.mp-paper .mp-group li .num'), e => e.textContent)");
+          return values.length ? values : null;
+        });
+        check('展开时只读一次完整数据，结论编号逐条对应',
+          progressCalls().length === 1 && ids.sort().join() === detailed.rows.map(r => r.id).sort().join(),
+          { count: ids.length, expected: detailed.rows.length, requests: progressCalls().length });
+      }
+      await evaluate("document.querySelectorAll('.mp-tile')[3].click(); 1");
+      const viewed = await waitFor('点击进度卡查看推荐', async () => evaluate("document.querySelector('[data-recommendations]')?.dataset.recommendations || null"));
+      check('推荐卡只列这个人推荐过的论文，同一篇只计一次', Number(viewed) === recIds.size, viewed);
+      await evaluate("document.querySelector('.mp-actions button').click(); 1");
     }
   }
 
@@ -2926,6 +2981,14 @@ async function suiteInline() {
     ]) {
       await goUrl('about:blank');
       await goPath(path, ready, '只靠内嵌数据打开' + name);
+      if (['dashboard', 'user', 'join'].includes(path)) {
+        const timing = await evaluate("({ firstContent: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0), ready: Math.round(performance.now()) })");
+        console.log('  ' + name + '本地首屏（毫秒）', timing);
+      }
+      if (path === 'dashboard') {
+        await evaluate("document.getElementById('desk-ai').scrollIntoView({ block:'center', behavior:'instant' }); 1");
+        await waitFor('看板离线时也能展示待办和审完进度', () => evaluate("!!document.querySelector('.completion-line progress') && document.querySelectorAll('#desk-ai [data-lane]').length === 2"));
+      }
       const bar = await evaluate("(() => { const a = document.querySelector('main [role=alert]'); return a ? a.textContent.trim() : '' })()");
       check('只靠页面内嵌的数据（/data/ 全部屏蔽）：' + name + ' 完整显示、不报加载失败', !/加载失败|网络没连上/.test(bar), bar);
       const board = bulletinExpected();
@@ -3262,7 +3325,7 @@ async function suiteMobile() {
           button.click();
           return { closed, readable, overflow, closes: !box.open };
         })()`);
-        check('390px 加入页的参与指令默认折叠，能展开阅读并再次收起',
+        check('390px 加入页的参与提示词默认折叠，能展开阅读并再次收起',
           prompt.closed && prompt.readable && prompt.overflow <= 1 && prompt.closes, prompt);
         const steps = await evaluate(`(() => {
           const steps = [...document.querySelectorAll('#flow li details')];
@@ -3757,6 +3820,11 @@ function buildExpected() {
   Object.keys(acts).forEach(u => peopleMap.set(term(u), u));
   leaderboard.forEach(b => { const key = term(b.user); if (key && !peopleMap.has(key)) peopleMap.set(key, String(b.user)); });
   Object.values(claims).forEach(c => { if (!c || c.status !== 'claimed' || !c.user) return; const key = term(c.user); if (key && !peopleMap.has(key)) peopleMap.set(key, String(c.user)); });
+  const recs = readData('proposals');
+  const progressUsers = existsSync(join(ROOT, 'data', 'progress.json')) ? Object.values(readData('progress').users || {}) : [];
+  for (const {user} of [...recs, ...progressUsers, ...leanCredits.filter(c => c.kind === 'recommend')]) {
+    if (user && !peopleMap.has(term(user))) peopleMap.set(term(user), user);
+  }
   const peopleList = [];
   for (const user of peopleMap.values()) {
     let total = 0;

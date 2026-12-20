@@ -326,6 +326,10 @@ export interface LeanCredit {
   paper?: string
   /** 这笔分对应的命题（A1634.claim_8）或形式化编号；AI4math 的历史分没有。 */
   ref?: string
+  /** 审计分附带全篇已审完的主结论数。 */
+  finished?: number
+  total?: number
+  complete?: boolean
   source?: string
   kind?: string
   count?: Num
@@ -412,6 +416,7 @@ export interface AiUsageRow {
 /** data/proposals.json：别人推荐的论文。机器人查重、查分类后进这里，审计台 AI 判断能不能用 Lean 审计。note 是推荐理由。 */
 export interface Proposal {
   id: string
+  requested_doi?: string
   title?: string
   year?: Num
   field?: string
@@ -444,6 +449,7 @@ export interface ProgressPaper {
   rows: ProgressRow[]
   /** 历史提交的条目，不进进度条或待办。旧数据没有。 */
   history?: ProgressHistoryRow[]
+  historyCount?: number
   missing?: string[]
   /** 领了还没交：领取时间 */
   claimed?: string
@@ -485,7 +491,24 @@ export type DutiesData = Record<string, { user: string; at: string; issue?: numb
 /** data/bulletin.json：公告栏要的行和字段（tools/web_data.py bulletin），形状和各自的原文件一致。 */
 export type BulletinData = Pick<DataMap, 'overview' | 'tasks' | 'lean_credits' | 'findings' | 'activity'>
 
+export interface DashboardData {
+  schema: 1
+  updated: string
+  completed: number
+  as_of: string
+  submissions: LeanForm[]
+  usage: AiUsageRow[]
+  legacy: number
+  alerts: string[]
+  queue: Record<string, {
+    count: number
+    items: Array<{ id: string; paper: string; label?: string; user?: string; tag?: string }>
+  }>
+}
+
 export interface DataMap {
+  dashboard: DashboardData
+  profiles: { tasks: Task[]; proposals: Proposal[]; progress: ProgressData }
   bulletin: BulletinData
   activity: ActivityData
   overview: Overview

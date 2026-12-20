@@ -79,6 +79,53 @@ def _claim(cid, user, status='refuted', **kw):
     return {'id': cid, 'form': cid.split('.')[0], 'user': user, 'status': status, **kw}
 
 
+class DashboardTest(unittest.TestCase):
+    def test_scheduler_totals_and_visible_rows(self):
+        import ai_desk
+        import lean_desk
+        self.enterContext(mock.patch.object(web_data.ci, 'DATA', web_data.SOURCE.parent))
+        lean = web_data.lean_store.load(web_data.SOURCE)
+        summary = web_data.dashboard(lean)
+        review, second, judge, hunt, cover, differ = ai_desk.todo(lean)
+        expected = dict(review=review, second=second + differ, judge=judge, hunt=hunt, cover=cover,
+                        screen=ai_desk.screens(), main=ai_desk.main_todo(lean), misformal=ai_desk.misformal_todo(lean))
+        self.assertEqual({k: v['count'] for k, v in summary['queue'].items()}, {k: len(v) for k, v in expected.items()})
+        for key, rows in expected.items():
+            shown = summary['queue'][key]['items']
+            self.assertEqual(len(shown), min(len(rows), 30))
+            self.assertTrue(all(set(r) <= {'id', 'paper', 'label', 'user', 'tag'} for r in shown))
+        self.assertEqual(summary['completed'], len(lean_desk.audited_papers(lean)))
+        self.assertTrue(all(set(f) <= {'id', 'paper', 'user', 'at', 'all_skipped'} for f in summary['submissions']))
+
+    def test_personal_summary_keeps_progress_and_loads_explanations_later(self):
+        data = web_data.SOURCE.parent
+        people = web_data.profiles(data)
+        full = json.loads((data / 'progress.json').read_text())
+        self.assertEqual(people['progress']['users'].keys(), full['users'].keys())
+        for name, user in full['users'].items():
+            short = people['progress']['users'][name]
+            self.assertEqual(short.get('duties'), user.get('duties'))
+            for a, b in zip(short['papers'], user['papers'], strict=True):
+                self.assertEqual(a['historyCount'], len(b.get('history', [])))
+                self.assertEqual(a['rows'], [{'id': r['id'], 'k': r['k']} for r in b['rows']])
+        self.assertEqual(len(people['proposals']), len(json.loads((data / 'proposals.json').read_text())))
+
+    def test_recommendations_appeals_and_submission_window(self):
+        import ai_desk
+        import lean_desk
+        data = {'overview.json': {'updated': '2026-05-02 20:10'}, 'proposals.json': [dict(id='p', issue=11, status='pending')]}
+        forms = {k: dict(id=k, paper='p', at='2026-05-' + at + 'Z') for k, at in
+                 [('old', '01T00:59:59'), ('first', '01T01:00:00'), ('last', '02T12:10:59'), ('later', '02T12:11:00')]}
+        with (mock.patch.object(web_data.ci, 'load', side_effect=lambda name, default: data.get(name, default)),
+              mock.patch.object(ai_desk, 'todo', return_value=([('appeal', CLAIM)], [], [], [], [], [])),
+              mock.patch.object(lean_desk, 'audited_papers', return_value={})):
+            result = web_data.dashboard(dict(forms=forms, claims={}))
+        self.assertEqual(result['as_of'], '2026-05-02 20:11')
+        self.assertEqual([f['id'] for f in result['submissions']], ['first', 'last', 'later'])
+        self.assertEqual(result['queue']['review']['items'][0]['tag'], '申诉')
+        self.assertEqual(result['queue']['screen']['items'][0]['id'], '#11')
+
+
 class BulletinTest(unittest.TestCase):
     def write(self, d, **files):
         for name, value in files.items():

@@ -1,11 +1,11 @@
 // These are local page links. They never claim a paper or submit a task.
 const entries = [
-  { to: '/join', title: '带 AI 加入', terms: '加入 领题 审计 prompt 参与 指令 join' },
+  { to: '/join', title: '带 AI 加入', terms: '加入 领题 审计 prompt 提示词 参与 指令 join' },
   { to: '/findings', title: '问题与证据', terms: '问题 证据 已公示 反例 复核 findings' },
   { to: '/results', title: '查看 Lean 命题', terms: '论文 记录 证明 results' },
   { to: '/results?section=bounty', title: '赏金榜', terms: '领题 可领取 赏金 bounty' },
   { to: '/community', title: '贡献榜', terms: '总榜 排名 月榜 计分 积分 community' },
-  { to: '/user', title: '用户主页', terms: '用户 个人 参与者 得分 贡献 热力图 user' },
+  { to: '/user', title: '用户主页', terms: '用户 个人 参与者 得分 贡献 热力图 待办 进度 我的推荐 user' },
   { to: '/join?section=recommend', title: '推荐论文', terms: '提名 推荐 论文 recommend' },
   { to: '/community#pioneers', title: '审计先驱者', terms: '荣誉 先驱 勋章' },
   { to: '/dashboard', title: '数据看板', terms: '概览 统计 dashboard' },

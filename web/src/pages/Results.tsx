@@ -105,7 +105,7 @@ export default function Results() {
           directions={dirs}
           title="可领取 · 赏金榜"
           loading={!ready}
-          hint={<span>按引用数排序，复制领题指令交给 AI</span>}
+          hint={<span>按引用数排序，复制领题提示词交给 AI</span>}
         />
 
         <h2 className="display mb-6 text-2xl md:text-3xl" id="lean-title">已提交的 Lean 命题</h2>
