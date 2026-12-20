@@ -46180,13 +46180,19 @@
     "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "轻微",
-      "reason": "Lemma 2.2 is false only for the empty set A: the antecedent holds because A_3={1}, while A·A·A is empty, so the asserted strict inequality fails. Adding A≠∅ repairs Lemma 2.2, and every paper application occurs where A has already been assumed large or nonempty, so the Main Theorem and its claimed scope survive unchanged.",
-      "provider": "strong",
+      "reason": "Lemma 2.2 取 A 空、n=3：A_3={1} 使前提 1>0 成立，但 A·A·A 为空，结论 0>0 失败。属引理漏掉 A 非空条件，主定理应用处 A 非空且足够大。",
+      "provider": "deepseek",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Lemma 2.2 取 A 空集、n=3，在任意群中依 §2 的定义 A_n=(A∪A⁻¹∪{1})^n={1}，故对所有 c,ε>0 前提 1>0 成立；三重积 A·A·A 仍空，不满足结论 0>0。证明从除以 |A| 开始，需要 A 非空，印刷引理没有说明。主定理实际以非空生成集合且 |A| 足够大调用该引理，所以补 A≠∅ 足以排除反例，不影响用户关注的群增长主定理范围。"
      }
     ],
     "scale": 3,
@@ -46197,18 +46203,20 @@
       "doi": "10.4007/annals.2008.167.601",
       "venue": "Annals of Mathematics",
       "year": 2008,
-      "checked": true
-     }
+      "checked": true,
+      "url": "https://annals.math.princeton.edu/wp-content/uploads/annals-v167-n2-p06.pdf#page=6"
+     },
+     "quote": "正式版 Lemma 2.2 仍只要求 A 为有限子集；证明中除以 |A|。"
     },
     "recompute": {
      "ok": true,
-     "output": "G = Multiplicative ℤ (modeled as ℤ with addition as group multiplication)\nn = 3, c = 1, epsilon = 1, A = ∅\nA_3 = [0]  |A_3| = 1\nc * |A|^(1+epsilon) = 0 ; hypothesis holds: True\nA·A·A = []  |A·A·A| = 0\nFor every c' > 0 and epsilon' > 0, c' * |A|^(1+epsilon') = 0\nRequired conclusion would compare |A·A·A| with 0, giving 0 > 0\nRepresentative comparison holds: False\nCONFIRMED\n",
-     "script": "from fractions import Fraction\n\n# Model G = Multiplicative ℤ as the additive group ℤ, with the group\n# operation written multiplicatively in the paper. Thus:\n#   identity = 0, multiplication = addition, inverse = negation.\nGROUP_ONE = 0\n\ndef group_mul(x, y):\n    return x + y\n\ndef group_inv(x):\n    return -x\n\ndef set_product(X, Y):\n    return frozenset(group_mul(x, y) for x in X for y in Y)\n\ndef set_inverse(X):\n    return frozenset(group_inv(x) for x in X)\n\n# Paper's A_r: products of at most r elements of A ∪ A^{-1} ∪ {1}.\n# Including the identity in U allows padding, so an r-fold product of\n# elements of U is exactly the set of products of length at most r.\ndef paper_A_r(A, r):\n    U = A | set_inverse(A) | frozenset((GROUP_ONE,))\n    result = frozenset((GROUP_ONE,))\n    for _ in range(r):\n        result = set_product(result, U)\n    return result\n\n# Exact power for the only cases needed here:\n# zero to a positive rational exponent, or an integer exponent.\ndef exact_power(base: Fraction, exponent: Fraction) -> Fraction:\n    if base == 0:\n        if exponent > 0:\n            return Fraction(0, 1)\n        if exponent == 0:\n            return Fraction(1, 1)\n        raise ValueError(\"0 to a negative power is undefined\")\n    if exponent.denominator == 1:\n        return base ** exponent.numerator\n    raise ValueError(\"Non-integral powers of nonzero bases are not needed here\")\n\n# Counterexample instance used in the formal refutation.\nn = 3\nc = Fraction(1, 1)\nepsilon = Fraction(1, 1)\nA = frozenset()  # empty subset of Multiplicative ℤ\n\nA_n = paper_A_r(A, n)\nAAA = set_product(set_product(A, A), A)\n\n# Hypothesis of the printed lemma:\n# |A_n| > c * |A|^(1 + epsilon)\nhypothesis_left = Fraction(len(A_n), 1)\nhypothesis_right = c * exact_power(Fraction(len(A), 1), 1 + epsilon)\nhypothesis_holds = hypothesis_left > hypothesis_right\n\n# Conclusion of the printed lemma is claimed with some c' > 0 and eps' > 0.\n# For this A, |A| = 0 and 1 + eps' > 0, hence\n# c' * |A|^(1 + eps') = c' * 0 = 0 for every c' > 0 and eps' > 0.\n# Meanwhile |A·A·A| = 0, so the required strict inequality would be 0 > 0.\nconclusion_left = Fraction(len(AAA), 1)\n\n# A representative check, using exact Fractions; the same value 0 on the\n# right holds for every positive c' and eps' by the reasoning above.\nc_prime = Fraction(1, 1)\nepsilon_prime = Fraction(1, 1)\nconclusion_right = c_prime * exact_power(\n    Fraction(len(A), 1), 1 + epsilon_prime\n)\nrepresentative_conclusion_holds = conclusion_left > conclusion_right\n\nall_positive_candidates_fail = (\n    len(A) == 0 and len(AAA) == 0\n)  # because 1 + eps' > 0 for every eps' > 0\n\nprint(\"G = Multiplicative ℤ (modeled as ℤ with addition as group multiplication)\")\nprint(\"n = 3, c = 1, epsilon = 1, A = ∅\")\nprint(\"A_3 =\", sorted(A_n), \" |A_3| =\", len(A_n))\nprint(\"c * |A|^(1+epsilon) =\", hypothesis_right,\n      \"; hypothesis holds:\", hypothesis_holds)\nprint(\"A·A·A =\", sorted(AAA), \" |A·A·A| =\", len(AAA))\nprint(\"For every c' > 0 and epsilon' > 0, c' * |A|^(1+epsilon') = 0\")\nprint(\"Required conclusion would compare |A·A·A| with 0, giving 0 > 0\")\nprint(\"Representative comparison holds:\", representative_conclusion_holds)\n\nif hypothesis_holds and all_positive_candidates_fail and not representative_conclusion_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\n# A6050, additive Z as group encoded multiplicatively; empty generator set.\nA=set()\nwords={0}\nfor _ in range(3):words={x+y for x in words for y in A|{-a for a in A}|{0}}\ntriple={x+y+z for x in A for y in A for z in A}\nassert len(words)==1 and len(triple)==0 and len(A)==0\nprint('A6050.claim_16',len(A),len(words),len(triple))\n\nprint(\"CONFIRMED\")\n",
+     "output": "A6050.claim_16 0 1 0\nCONFIRMED\n"
     },
-    "fact": "按论文第 2 节的引理 2.2，在 n=3、c=1、ε=1、A=∅（G 为乘法整数群）时，前提 |A_3|=1>0 成立，而对任意 c'>0、ε'>0 都有 c'|A|^{1+ε'}=0，故结论要求 |A·A·A|>0，实际 |A·A·A|=0。",
-    "at": "2026-12-20T08:40:42Z",
+    "fact": "Lemma 2.2 取 A 空集、n=3，在任意群中依 §2 的定义 A_n=(A∪A⁻¹∪{1})^n={1}，故对所有 c,ε>0 前提 1>0 成立；三重积 A·A·A 仍空，不满足结论 0>0。证明从除以 |A| 开始，需要 A 非空，印刷引理没有说明。主定理实际以非空生成集合且 |A| 足够大调用该引理，所以补 A≠∅ 足以排除反例，不影响用户关注的群增长主定理范围。",
+    "at": "2026-12-20T08:43:28Z",
     "passed": true,
-    "publish_at": "2026-12-20T08:40:42Z"
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A6050.claim_38": {

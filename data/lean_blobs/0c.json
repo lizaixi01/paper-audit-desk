@@ -48916,16 +48916,22 @@
     }
    },
    "judge": {
-    "severity": "轻微",
+    "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
-      "severity": "轻微",
-      "reason": "The final Section 5 theorem (formalised as claim_20) claims an unsigned expansion of ((λe^t+λ^{-1}e^{-t})/2)^k in powers of λe^t+λ^{-1}e^{-t}+2, but the correct binomial expansion requires the factor (-1)^{k-m}; the unsigned identity already fails for n=k=2 and λ=1. The paper's displayed functional equation (2F) repeats the same unsigned version, so the error is in the paper's intended side result rather than merely an isolated misprint. Nevertheless, adding the signs repairs it, and this relation is not used by Theorem 12 or the main negative-order Euler-number construction, so the paper's main theorem and contributions survive.",
-      "provider": "strong",
+      "severity": "笔误",
+      "reason": "Theorem 19 取 n=k=2,λ=1：左边 E^{*(-2)} 系数为 2，印刷右端 0+2+4=6；由生成函数关系可见系数/因子印错，属笔误。",
+      "provider": "deepseek",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "Theorem 19 取 n=k=2,λ=1。E^*(−2) 的生成函数为 cosh(t)²，二阶指数系数2。W₂^(0)=0,W₂^(−1)=2,W₂^(−2)=16，右边为0+2+4=6。由原文 Eul.2 和 w1a 设 B=λe^t+λ⁻¹e^(−t)+2，负阶 Euler 生成函数是 (B/2−1)^k，故 RHS 的每项应乘 (−1)^(k−m)，代入得−2+4=2。遗漏的交替符号是局部二项式展开错误，W 数和其它 Euler 公式可保持。"
      }
     ],
     "scale": 3,
@@ -48941,13 +48947,13 @@
     },
     "recompute": {
      "ok": true,
-     "output": "Checking the printed statement in n=2, k=2, lambda=1.\nLeft side from the generating function: 2\nW_2^{(-m)}(1) for m=0,1,2: [Fraction(0, 1), Fraction(2, 1), Fraction(16, 1)]\nRight side of the printed statement: 6\nThe two sides are equal: False\nCONFIRMED\n",
-     "script": "from fractions import Fraction\nfrom math import factorial, comb\n\n# Truncated formal power series in t, represented by coefficients\n# c[0], ..., c[N] of t^0, ..., t^N.\ndef add_series(a, b):\n    return [x + y for x, y in zip(a, b)]\n\ndef scale_series(a, c):\n    return [c * x for x in a]\n\ndef mul_series(a, b, N):\n    out = [Fraction(0) for _ in range(N + 1)]\n    for i in range(N + 1):\n        for j in range(N + 1 - i):\n            out[i + j] += a[i] * b[j]\n    return out\n\ndef pow_series(a, e, N):\n    result = [Fraction(0) for _ in range(N + 1)]\n    result[0] = Fraction(1)\n    for _ in range(e):\n        result = mul_series(result, a, N)\n    return result\n\ndef exp_series(sign, N):\n    # exp(sign*t), with sign = +1 or -1\n    return [Fraction(sign ** r, factorial(r)) for r in range(N + 1)]\n\n# Counterexample used in the Lean refutation: n = 2, k = 2, lambda = 1.\nn = 2\nk = 2\nlam = Fraction(1, 1)\n\n# Series exp(t) and exp(-t).\nep = exp_series(+1, n)\nem = exp_series(-1, n)\n\n# A(t) = lambda*exp(t) + lambda^(-1)*exp(-t).\nA = add_series(scale_series(ep, lam),\n               scale_series(em, Fraction(1, 1) / lam))\n\n# Paper's left side:\n# E_n^{*(-k)}(lambda) = n! [t^n] ((A(t))/2)^k.\nA_over_2 = scale_series(A, Fraction(1, 2))\nlhs_series = pow_series(A_over_2, k, n)\nlhs = factorial(n) * lhs_series[n]\n\n# Paper defines W_n^{(-m)}(lambda) through\n# sum W_n^{(-m)}(lambda) t^n/n! = (lambda*exp(t)+lambda^(-1)*exp(-t)+2)^m.\ntwo = [Fraction(2)] + [Fraction(0)] * n\nbase = add_series(A, two)\n\nW_values = []\nfor m in range(k + 1):\n    g = pow_series(base, m, n)\n    W_values.append(factorial(n) * g[n])\n\n# Printed right side: sum_{m=0}^k C(k,m) * 2^(-m) * W_n^{(-m)}(lambda).\nrhs = sum(\n    Fraction(comb(k, m), 2 ** m) * W_values[m]\n    for m in range(k + 1)\n)\n\nprint(\"Checking the printed statement in n=2, k=2, lambda=1.\")\nprint(\"Left side from the generating function:\", lhs)\nprint(\"W_2^{(-m)}(1) for m=0,1,2:\", W_values)\nprint(\"Right side of the printed statement:\", rhs)\nprint(\"The two sides are equal:\", lhs == rhs)\n\n# The printed statement fails precisely when the two sides differ.\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\n# Distribution of signed steps for derivative of (exp(t)+exp(-t)+shift)^k.\ndef derivative(n,k,shift):\n return sum(comb(k,j)*shift**(k-j)*sum(comb(j,l)*(2*l-j)**n for l in range(j+1)) for j in range(k+1))\ndef T(n,j):\n return F(derivative(2*n,j,-2),factorial(2*j))\nn=k=2\n# E^*(-k): ((exp(t)+exp(-t))/2)^k; W^(-m): (exp(t)+exp(-t)+2)^m.\nleft=F(derivative(n,k,0),2**k)\nright=sum(F(comb(k,m)*derivative(n,m,2),2**m) for m in range(k+1))\ncorrect=sum(F((-1)**(k-m)*comb(k,m)*derivative(n,m,2),2**m) for m in range(k+1))\nassert left==2 and right==6 and correct==left\nprint(\"A7296.claim_20\",left,right,correct)\n\nprint(\"CONFIRMED\")\n",
+     "output": "A7296.claim_20 2 6 2\nCONFIRMED\n"
     },
-    "fact": "按论文第5节中关于 E_n^{*(-k)}(λ) 与 W_n^{(-m)}(λ) 的定理，在 n=2、k=2、λ=1 时，E_2^{*(-2)}(1) 按该式应为 6，而按论文生成函数定义为 2。",
-    "at": "2026-12-20T08:40:42Z",
+    "fact": "Theorem 19 取 n=k=2,λ=1。E^*(−2) 的生成函数为 cosh(t)²，二阶指数系数2。W₂^(0)=0,W₂^(−1)=2,W₂^(−2)=16，右边为0+2+4=6。由原文 Eul.2 和 w1a 设 B=λe^t+λ⁻¹e^(−t)+2，负阶 Euler 生成函数是 (B/2−1)^k，故 RHS 的每项应乘 (−1)^(k−m)，代入得−2+4=2。遗漏的交替符号是局部二项式展开错误，W 数和其它 Euler 公式可保持。",
+    "at": "2026-12-20T08:43:28Z",
     "passed": true,
-    "publish_at": "2026-12-20T08:40:42Z"
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A3348s56.claim_1": {
