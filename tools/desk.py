@@ -1056,6 +1056,23 @@ def soft_get(name, default):
         return default
 
 
+MAX_WORKERS = 50
+
+
+def turn_key(user, slot=1):
+    """第一个位置沿用单人版的记录，GitHub 用户名不含冒号。"""
+    return user.lower() if slot == 1 else f'{user.lower()}:{slot}'
+
+
+def review_batch(turns, user, cid):
+    """找这一篇所在的批次。别篇没交齐盲写不应拖住这一篇。"""
+    for slot in range(1, MAX_WORKERS + 1):
+        batch = turns.get(turn_key(user, slot), [])
+        if cid in batch:
+            return batch
+    return []
+
+
 def review_tasks(lean, duties, user, batch):
     """给 Agent 的下一步。盲写时只给原文位置，不给原版 Lean 或作者的转述。"""
     rows = []

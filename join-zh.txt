@@ -4,9 +4,9 @@
 
 “请用 paper-audit-desk MCP 帮我按赏金从高到低审完一篇。有复核先做，逐条核对原文。遇到分歧或预算不够就停下告诉我。”
 
-也可以把“一篇”换成“100 篇”，或者指定论文编号、方向。系统每次只领一篇。复核单独计分，只有审计通过才算进篇数。
+也可以说“帮我审完赏金最高的 100 篇，最多用 50 个 Agent 并行”。每个 Agent 一次负责一篇，系统先安排复核，其余直接领题，不用等别人交完。复核单独计分。
 
-已接 MCP 的 Agent 直接调用 next_task。按 kind 做，lean_check 后 submit，再无参数调用 next_task。pending 等 retry_after 秒，不要重交。盲写阶段只读指定版本的论文，同批盲写全交完再看原版 Lean。等价证不出不要硬凑。需要接入或查参数见 https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/PARTICIPANT_MCP.md
+已接 MCP 的主 Agent 只调用一次 next_task 建计划。多篇时按用户授权和可用并发数填写 count 和 parallelism，最多 50 个 Agent。每个 Agent 首次用 next_task() 拿一篇，续做时传回自己的 worker。按 kind 做，lean_check 后 submit。pending 等 retry_after 秒，不要重交。同一篇盲写都交完再看原版 Lean。等价证不出不要硬凑。接入和参数见 https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/PARTICIPANT_MCP.md
 
 没有 MCP 也能用命令行。
 

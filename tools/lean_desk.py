@@ -36,7 +36,7 @@ AI_USER = 'desk-ai'   # 审计台自己运行的 AI（tools/ai_desk.py）：审�
 # 参与者优先盲写。新流程超时后允许独立补写，原文审核和等价缺一不可。
 PEER_SECOND = True
 REVIEW_FIRST = True  # 只给上线后记录的新形式化打标。历史任务可主动接，不拦领题。
-TURNS = 'review_turns.json'  # 一个账号一批，交了 second 后仍要跟踪 equiv。
+TURNS = 'review_turns.json'  # 每个并发位置一篇，交了 second 后仍要跟踪 equiv。
 DUTIES = 'duties.json'   # 派出去的复核：{原版命题: {user, at, issue, paper}}
 DUTY_HOURS = 24          # 派的活多久没交收回，再派给别人
 DUTY_BATCH = 3           # 一次派几条（同一篇论文的，读一篇原文就能做完）
@@ -306,11 +306,13 @@ def precheck(kind, groups, user, s, src=None):
             return f'{ids[0]} 还没冻结（现在是 {c["status"]}），先要有人审核通过'
     if kind == 'equiv':
         d = s['claims'][ids[1]]
-        batch = ci.load(TURNS, {}).get(user.lower(), [])
-        if batch and any(item['id'] in batch for item in (c, d)):
-            tasks = desk.review_tasks(s, load_duties(s), user, batch)
-            if tasks and tasks[0]['kind'] == 'second':
-                return '请先完成同批全部盲写，再看原版、交等价证明。'
+        turns = ci.load(TURNS, {})
+        for item in (c, d):
+            batch = desk.review_batch(turns, user, item['id'])
+            if batch:
+                tasks = desk.review_tasks(s, load_duties(s), user, batch)
+                if tasks and tasks[0]['kind'] == 'second':
+                    return '请先完成同批全部盲写，再看原版、交等价证明。'
         if c['form'] == d['form']:
             return '两条命题来自同一份形式化，不算独立'
         if c['user'].lower() == d['user'].lower():
@@ -826,7 +828,7 @@ def review_first(s, c):
 def assign_duties(s, duties, user, issue, k=DUTY_BATCH, *, fresh_only=False, exclude=None):
     """给 user 派最多 k 条同一篇论文的复核，原地写进 duties，返回派到的命题。手里已经有 DUTY_MAX 条就不再派。"""
     have = sum(1 for cid, d in duties.items() if d['user'].lower() == user.lower()
-               and (not fresh_only or review_first(s, s['claims'][cid])))
+               and (not fresh_only or (d.get('slot', 1) == 1 and review_first(s, s['claims'][cid]))))
     k = min(k, DUTY_MAX - have)
     if k <= 0:
         return []
@@ -834,6 +836,7 @@ def assign_duties(s, duties, user, issue, k=DUTY_BATCH, *, fresh_only=False, exc
     # 只查到第一篇合适的，找到后只查同一篇，避免每条都扫一遍全站历史。
     seen = {f['paper'] for f in s['forms'].values() if f.get('second_of')
             and f.get('user', '').lower() == user.lower()} if fresh_only else set()
+    seen.update(d['paper'] for d in duties.values() if d.get('slot'))
     pool = []
     for c in duty_pool(s, duties):
         if c['paper'] == exclude or (fresh_only and not review_first(s, c)):
@@ -856,12 +859,9 @@ def assign_duties(s, duties, user, issue, k=DUTY_BATCH, *, fresh_only=False, exc
     return got
 
 
-def review_before_claim(s, user, issue, pid):
-    """重试继续原批次，验收后放行一次。过期未交不算完成。"""
+def review_status(s, duties, user, batch):
+    """返回未交的条目和是否已挣得一次领取。过期未交不算完成。"""
     u = user.lower()
-    turns = ci.load(TURNS, {})
-    duties = load_duties(s)
-    batch = turns.get(u, [])
     outstanding = []
     completed = expired = False
     for cid in batch:
@@ -878,7 +878,16 @@ def review_before_claim(s, user, issue, pid):
             completed = True  # 已裁决的真实分歧不逼复核人证明错误的等价
         else:
             outstanding.append(cid)
-    if not outstanding and (expired or not completed):
+    return outstanding, completed and not expired and not outstanding
+
+
+def review_before_claim(s, user, issue, pid):
+    """单篇命令沿用第一个位置，其他位置单独跟踪。"""
+    u = user.lower()
+    turns = ci.load(TURNS, {})
+    duties = load_duties(s)
+    outstanding, earned = review_status(s, duties, user, turns.get(u, []))
+    if not outstanding and not earned:
         got = assign_duties(s, duties, user, issue, fresh_only=True, exclude=pid)
         if got:
             outstanding = turns[u] = [c['id'] for c in got]
@@ -961,7 +970,7 @@ def record_second(it, cid, imports, body, agent, s):
     duties = ci.load(DUTIES, {})
     if duties.pop(cid, None) is not None:
         ci.save(DUTIES, duties)
-    batch = ci.load(TURNS, {}).get(it['user'].lower(), [])
+    batch = desk.review_batch(ci.load(TURNS, {}), it['user'], cid)
     tasks = desk.review_tasks(s, duties, it['user'], batch)
     if tasks and tasks[0]['kind'] == 'second':
         return reply(f'复核收到，第二版编号 **{b}**。先完成同批剩余 {len(tasks)} 条盲写，再看原版。',

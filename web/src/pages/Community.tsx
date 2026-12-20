@@ -44,7 +44,7 @@ const HELPS: Array<{
   {
     icon: FileCode,
     title: 'Lean 形式化',
-    text: '你的 AI 先完成系统派来的复核，再领你选的论文。新命题要有独立第二版，Lean 证明两版等价，审计台 AI 再逐条核对原文。冻结后就能交证明或反例。',
+    text: '多个 AI 可以一起做，每个负责一篇。系统优先派复核，剩下的直接领新论文。新命题要有独立第二版，Lean 证明两版等价，审计台 AI 再逐条核对原文。冻结后就能交证明或反例。',
     href: SITE + '/prompt/lean-zh.md',
     label: '看 Lean 提示词',
   },

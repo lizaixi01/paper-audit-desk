@@ -1467,6 +1467,9 @@ def quality_gate(lean, user, pid, leases=None):
 def claim():
     import lean_desk
     it = issue()
+    if it['title'].strip().lower() == 'claim batch':
+        import claim_batch
+        return claim_batch.run(it)
     pid = paper_id(it['title'])
     tasks = {t['id'] for t in load('tasks.json', [])}
     claims = load('claims.json', {})
@@ -1491,13 +1494,13 @@ def claim():
         return say(tag(f'`{pid}` 你已经审过了，交叉复核要由别人来做。请换一篇。', 'rejected', paper=pid))
     mine = [k for k, v in claims.items() if v['user'].lower() == it['user'].lower() and v['status'] == 'claimed'
             and lean_desk._hours_since(v.get('at')) < LEASE_HOURS]
-    if pid in mine:
+    if pid in mine and not c.get('slot'):
         return say(tag(f'已经领到 `{pid}`，继续这篇。', 'ok', paper=pid, version=c.get('version'),
                        until=later_than(c['at'], LEASE_HOURS / 24), next=f'python3 desk.py prompt {sh(pid)} --json'), quiet=True)
     gate = None if owner and owner.lower() == it['user'].lower() else quality_gate(lean, it['user'], pid, claims)
     if gate:
         return say(tag(gate, 'rejected', paper=pid, next='python3 desk.py mine --json'))
-    if mine:
+    if any(claims[k].get('slot', 1) == 1 for k in mine) or pid in mine:
         return say(tag('请先完成手上已领的论文。', 'rejected', reason='finish_claim', papers=mine,
                        next='python3 desk.py mine --json'))
     if not owner:
@@ -1510,23 +1513,15 @@ def claim():
             lean_desk.save_progress(lean)
             return say(tag(msg + '\n\n' + details, 'review_required', paper=pid, review=rows, message=msg,
                            next=rows[0]['next'], resume=f'python3 desk.py claim {sh(pid)} --wait --json'), quiet=True)
-    # 要覆盖的结论：Python 时期的历史线索（两人都判 fail）或单人判 fail、等复核的结论
-    leads = (c or {}).get('leads') or (c or {}).get('lead_for') or []
-    check = c.get('check', []) if c and c['status'] == 'check' else (c or {}).get('check_for', [])
-    claims[pid] = dict(user=it['user'], status='claimed', at=now(), issue=it['number'])
-    version = latest_version(pid)   # 论文池定版本：照领取时 arXiv 上的最新版形式化
-    if version:
-        claims[pid]['version'] = version
-    if check:
-        claims[pid].update(check_for=check, auditors=c.get('auditors', []))
-    if leads:
-        claims[pid]['lead_for'] = leads
+    version = latest_version(pid)
+    reserve_paper(claims, pid, it, version)
     save('claims.json', claims)
     try:   # 网页「我的进度」：新领的论文马上出现（失败不影响领取，下次 sync 会补上）
-        import lean_desk
         lean_desk.save_progress(lean)
     except Exception as e:  # noqa: BLE001
         print(f'progress.json 没写成：{e!r}', file=sys.stderr)
+    leads = claims[pid].get('lead_for', [])
+    check = claims[pid].get('check_for', [])
     labels = [f"{x['label']}（参与者标注：{x['severity']}）" for x in leads] + [l for l in check if not any(same(l, x['label']) for x in leads)]
     extra = ''
     if labels:
@@ -1542,6 +1537,22 @@ def claim():
             'ok', paper=pid, until=until, version=version, duties=[],
             next=f'python3 desk.py prompt {sh(pid)} --json',
             message=f'形式化后运行 python3 desk.py formalise {sh(pid)} meta.json claims.lean --wait --json'), quiet=True)
+
+
+def reserve_paper(claims, pid, it, version, slot=None):
+    """单篇和并发领取保留相同的版本、线索和交叉复核要求。"""
+    c = claims.get(pid)
+    leads = (c or {}).get('leads') or (c or {}).get('lead_for') or []
+    check = c.get('check', []) if c and c['status'] == 'check' else (c or {}).get('check_for', [])
+    claims[pid] = dict(user=it['user'], status='claimed', at=now(), issue=it['number'])
+    if slot:
+        claims[pid]['slot'] = slot
+    if version:
+        claims[pid]['version'] = version
+    if check:
+        claims[pid].update(check_for=check, auditors=c.get('auditors', []))
+    if leads:
+        claims[pid]['lead_for'] = leads
 
 
 MAX_ATTACHED = 5_000_000

@@ -1,5 +1,6 @@
 """参与者的派活循环。命令行与 MCP 共用，不需要常驻服务。stdin 接收一份 JSON，stdout 返回下一步。"""
 import functools
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 
 import desk
 import lean_check as lc
@@ -18,9 +20,25 @@ import lean_store
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = threading.Lock()
+AUTH = threading.Lock()
+LAST_LOGIN = (0, None)
+COMPILE = threading.Lock()
+PUBLISH = threading.BoundedSemaphore(4)
+POLL_LOCKS = [threading.Lock() for _ in range(64)]
 ORDERS = ('bounty', 'latest', 'standard')
 MODULE = re.compile(r'A\d+(?:s\d+)?')
 CHECKED = set()
+
+
+def current_user():
+    """只合并时间重叠的 gh 身份查询。上一轮结束后换账号立即生效。"""
+    global LAST_LOGIN
+    started = time.monotonic()
+    with AUTH:
+        if LAST_LOGIN[0] <= started:
+            user = desk.me()
+            LAST_LOGIN = (time.monotonic(), user)
+        return LAST_LOGIN[1]
 
 
 def git(*args):
@@ -31,6 +49,26 @@ def git(*args):
 
 
 def snapshot():
+    # 同一批 Agent 共享短暂的只读快照。确认新回执时主动失效。
+    return _snapshot(int(time.monotonic() / 5))
+
+
+def shared_index(plan):
+    """同机的不同进程也复用同一个 Git 版本。拿到新回执立即刷新。"""
+    head = plan.get('head', {})
+    if 0 <= time.time() - head.get('at', 0) < 5:
+        try:
+            return load_index(head['ref'])
+        except RuntimeError:  # 在另一个项目副本里启动，先拉取缺少的提交。
+            pass
+    index = snapshot()
+    if re.fullmatch('[a-f0-9]{40,64}', index['ref']):
+        plan['head'] = dict(ref=index['ref'], at=time.time())
+    return index
+
+
+@functools.lru_cache(maxsize=1)
+def _snapshot(tick):
     """同一轮只读一个提交，增量拉取，不切换分支，不动用户文件。只读主表，不下载审核证据。"""
     if not re.fullmatch(r'[\w.-]+/[\w.-]+', desk.REPO):
         raise ValueError('仓库名无效')
@@ -50,10 +88,11 @@ def load_index(ref):
     return dict(ref=ref, lean=read('lean'), leases=read('claims'), tasks=read('tasks'),
                 duties=read('duties') if 'duties.json' in names else {},
                 turns=read('review_turns') if 'review_turns.json' in names else {},
+                receipts=read('claim_batches') if 'claim_batches.json' in names else {},
                 credits=read('lean_credits'))
 
 
-def choose(index, user, plan):
+def choices(index, user, plan):
     """按偏好挑下一篇，不抢占整个名单。精确编号不可用时不换题。"""
     leases = index['leases']
     owned = {f['paper'] for f in index['lean']['forms'].values()
@@ -80,23 +119,33 @@ def choose(index, user, plan):
             return (-desk.lead_rank(c), (c or {}).get('status') == 'check', t.get('citations') or 0)
         return (desk.bounty(t), t.get('citations') or 0, t['id'])
 
-    return max(filter(eligible, index['tasks']), key=rank, default=None)
+    return sorted(filter(eligible, index['tasks']), key=rank, reverse=True)
+
+
+def choose(index, user, plan):
+    return next(iter(choices(index, user, plan)), None)
 
 
 def work(index, user, plan):
     """顺序固定：系统复核、已领论文、计划内可修订或已冻结的命题、下一篇。"""
     lean, leases = index['lean'], index['leases']
-    task_by_id = {t['id']: t for t in index['tasks']}
     batch = index['turns'].get(user.lower(), [])
     if batch:
         removed = desk.replaced_claims(lean['forms'], lean['claims'])
         rows = desk.review_tasks(lean, index['duties'], user, [k for k in batch if k not in removed])
         if rows:
+            receipt = index.get('receipts', {}).get(user.lower(), {})
+            if receipt.get('kind') == 'review' and receipt['paper'] == rows[0]['paper']:
+                return dict(kind='parallel', paper=rows[0]['paper'])
             return dict(rows[0], remaining=len(rows))
 
     for pid, lease in leases.items():
         if (lease.get('status') == 'claimed' and lease.get('user', '').lower() == user.lower()
                 and desk.plus_days(lease['at'], 1) > desk.now()):
+            if lease.get('slot'):
+                if lease['slot'] == 1 or pid == plan['paper']:
+                    return dict(kind='parallel', paper=pid)
+                continue
             if pid not in plan['papers'] and pid not in plan['skipped'] and (
                     plan['paper'] == pid or plan.get('requested') == pid):
                 plan['papers'].append(pid)
@@ -105,18 +154,9 @@ def work(index, user, plan):
             return dict(kind='formalise', paper=pid, version=lease.get('version'), lease=lease.get('issue'),
                         until=desk.plus_days(lease['at'], 1))
 
-    todo, _, _ = desk.mine_rows(lean, leases, user)
-    for row in todo:
-        if row.get('paper') not in plan['papers']:
-            continue
-        if row['status'] in ('disputed', 'rewrite', 'incomplete'):
-            fid = row.get('form') or row['claim'].split('.')[0]
-            return dict(kind='formalise', paper=row['paper'], correction=row, version=lean['forms'][fid].get('version'))
-        if row['status'] == 'frozen':
-            fid = row['claim'].split('.')[0]
-            ids = [r['claim'] for r in todo if r['status'] == 'frozen' and r['claim'].startswith(fid + '.')]
-            return dict(kind='solve', paper=row['paper'], form=fid, claims=ids)
-
+    follow = next(followups(index, user, plan), None)
+    if follow:
+        return follow
     if len(plan['papers']) >= plan['count']:
         return None
     candidate = choose(index, user, plan)
@@ -124,6 +164,25 @@ def work(index, user, plan):
         return dict(kind='unavailable', paper=plan['paper'])
     return dict(kind='claim', paper=candidate['id'], title=candidate.get('title'), bounty=desk.bounty(candidate),
                 topic=candidate.get('topic'))
+
+
+def followups(index, user, plan):
+    lean = index['lean']
+    todo, _, _ = desk.mine_rows(lean, index['leases'], user)
+    seen = set()
+    for row in todo:
+        pid = row.get('paper')
+        if pid not in plan['papers'] or pid in seen:
+            continue
+        if row['status'] in ('disputed', 'rewrite', 'incomplete'):
+            fid = row.get('form') or row['claim'].split('.')[0]
+            seen.add(pid)
+            yield dict(kind='formalise', paper=pid, correction=row, version=lean['forms'][fid].get('version'))
+        if row['status'] == 'frozen':
+            fid = row['claim'].split('.')[0]
+            ids = [r['claim'] for r in todo if r['status'] == 'frozen' and r['claim'].startswith(fid + '.')]
+            seen.add(pid)
+            yield dict(kind='solve', paper=pid, form=fid, claims=ids)
 
 
 def progress(index, user, plan):
@@ -255,6 +314,11 @@ def check(index, task, lean, meta):
 def upload(task, lean, meta, model):
     """只允许提交刚才派给当前账号的指定目标，绝不执行返回的命令或读取 Agent 指定的文件。"""
     kind = task['kind']
+    if kind == 'batch':
+        desk.JSON = True
+        body = json.dumps(dict(slots=task['slots'], papers=task['papers']))
+        url = desk.gh('--title', 'claim batch', body=body)
+        return dict(status='pending', url=url)
     if kind == 'claim':
         desk.JSON = True
         pid = task['paper']
@@ -290,25 +354,31 @@ def upload(task, lean, meta, model):
         return r
 
 
-def plan_for(old, *, paper=None, topic=None, order=None, count=None, start_new=False):
+def plan_for(old, *, paper=None, topic=None, order=None, count=None, parallelism=None, start_new=False):
     if paper and not desk.paper_ref(paper):
         raise ValueError('请传入有效的 arXiv 编号或 DOI')
     prefs = dict(paper=desk.paper_ref(paper) if paper else None, topic=desk.topic_id(topic) if topic else None,
-                 order=order, count=count)
+                 order=order, count=count, parallelism=parallelism)
+    if parallelism is not None and (type(parallelism) is not int or not 1 <= parallelism <= desk.MAX_WORKERS):
+        raise ValueError(f'parallelism 请选择 1 到 {desk.MAX_WORKERS} 之间的整数')
     if old and not start_new:
+        old.setdefault('parallelism', 1)
         if any(v is not None and old[k] != v for k, v in prefs.items()):
             raise ValueError('已有不同的计划。无参数续做，或明确设置 start_new=true 另开计划。')
         return old
-    if old.get('pending'):
+    if old.get('pending') or old.get('batch'):
         raise ValueError('有提交在等待回执，请先无参数调用 next_task')
+    if old.get('jobs') or old.get('active'):
+        raise ValueError('还有 Agent 正在工作，先用原计划的 worker 续做。')
     if prefs['order'] not in (None, *ORDERS) or (count is not None and (type(count) is not int or count < 1)):
         raise ValueError('order 选 bounty、latest 或 standard，count 是正整数')
     if paper and (topic or (count and count != 1)):
         raise ValueError('指定一篇论文时请勿再指定方向或多篇目标')
-    return dict(prefs, order=order or 'bounty', count=count or 1, papers=[], skipped=[])
+    return dict(prefs, order=order or 'bounty', count=count or 1, parallelism=parallelism or 1,
+                papers=[], skipped=[], jobs={})
 
 
-def advance(plan, user, action, *, task_id='', lean='', meta=None, model='', preview=False):
+def advance(plan, user, action, *, task_id='', lean='', meta=None, model='', preview=False, worker=None):
     if action not in ('next_task', 'lean_check', 'submit') or (preview and action != 'next_task'):
         raise ValueError('preview 只能用于 next_task。可用 next_task、lean_check、submit。')
     if plan.get('pending'):
@@ -321,6 +391,7 @@ def advance(plan, user, action, *, task_id='', lean='', meta=None, model='', pre
             return dict(status='pending', issue=ref, next='next_task', retry_after=30, message='等系统验收，不要重交。')
         if r['status'] == 'unknown' or r.get('kind', pending['kind']) != pending['kind']:
             return dict(status='unknown', issue=ref, next='status', message='回执不明确，请检查该 issue，避免重复提交。')
+        _snapshot.cache_clear()
         del plan['pending']
         pid = pending['paper']
         if r['status'] == 'ok' and pending['kind'] == 'claim':
@@ -338,12 +409,7 @@ def advance(plan, user, action, *, task_id='', lean='', meta=None, model='', pre
                         message=r.get('message') or r.get('text', '提交没有通过，请根据原因调整。'))
     index = snapshot()
     # 领取过期又没有交稿的不能占目标名额，也不能把转给别人的计成自己的成果。
-    authored = {f['paper'] for f in index['lean']['forms'].values()
-                if not f.get('second_of') and not f.get('all_skipped') and f['user'].lower() == user.lower()}
-    plan['papers'] = [pid for pid in plan['papers'] if pid in authored or
-                      (index['leases'].get(pid, {}).get('user', '').lower() == user.lower()
-                       and index['leases'][pid].get('status') == 'claimed'
-                       and desk.plus_days(index['leases'][pid]['at'], 1) > desk.now())]
+    prune(index, user, plan)
     task = work(index, user, plan)
     stats = progress(index, user, plan)
     if not task:
@@ -354,6 +420,9 @@ def advance(plan, user, action, *, task_id='', lean='', meta=None, model='', pre
     if task['kind'] == 'other_lease':
         return dict(status='blocked', progress=stats, paper=task['paper'], until=task['until'],
                     message='手上还有另一篇已领的论文，本计划不会替你改选。请先处理它或等领取到期。', next='next_task')
+    if task['kind'] == 'parallel':
+        return dict(status='blocked', progress=stats, paper=task['paper'], next='',
+                    message='这篇已分配给另一个 Agent。请在原来的并发计划里续做。')
     if task['kind'] == 'unavailable':
         return dict(status='unavailable', progress=stats, paper=plan['paper'], next='next_task',
                     message='指定论文现在不能领取，不自动换题。' if plan['paper'] else '没有符合要求的整篇论文。')
@@ -362,22 +431,19 @@ def advance(plan, user, action, *, task_id='', lean='', meta=None, model='', pre
         if preview:
             return dict(status='preview', progress=stats, task=task, next='next_task')
         if task['kind'] != 'claim':
+            if plan.get('active') == key and worker is None:
+                return dict(status='waiting', workers=[1], progress=stats, next='next_task',
+                            message='已有 Agent 领取。原 Agent 可传 worker=1 续做。')
             result = describe(index, task)
             plan['active'] = key
-            return dict(result, status='ready', task_id=key, progress=stats)
+            return dict(result, status='ready', worker=1, task_id=key, progress=stats)
         plan['requested'] = task['paper']
     else:
         if action not in ('lean_check', 'submit') or task['kind'] == 'claim' or task_id != key or plan.get('active') != key:
             return dict(status='stale', next='next_task', message='任务已变化，请重新获取。')
-        digest = hashlib.sha256(json.dumps([user, key, lean, meta], sort_keys=True).encode()).digest()
-        if digest not in CHECKED:
-            r = check(index, task, lean, meta)
-            if not r.get('ok'):
-                return dict(status='fault' if r.get('fault') else 'fail', errors=r.get('errors', []), next='lean_check')
-            CHECKED.clear()
-            CHECKED.add(digest)
-        if action == 'lean_check':
-            return dict(status='ok', task_id=key, next='submit', message='预检通过，最终以系统验收为准。')
+        r = check_once(index, task, user, key, lean, meta)
+        if action == 'lean_check' or r['status'] != 'ok':
+            return r
     r = upload(task, lean, meta, model)
     if r.get('status') != 'pending':
         return r
@@ -388,32 +454,310 @@ def advance(plan, user, action, *, task_id='', lean='', meta=None, model='', pre
                 progress=stats, next='next_task', retry_after=15, message='已送审。等待回执，勿重复提交。')
 
 
-def dispatch(action, **args):
-    """进程重启、多个 Agent 同账号共用计划。只存编号和进度，不存源码或任何密钥。"""
+def prune(index, user, plan):
+    """未交稿就过期的名额还回目标。已提交的论文继续等审计分。"""
+    authored = {f['paper'] for f in index['lean']['forms'].values()
+                if not f.get('second_of') and not f.get('all_skipped') and f['user'].lower() == user.lower()}
+    leases = index['leases']
+    plan['papers'] = [pid for pid in plan['papers'] if pid in authored or
+                      (leases.get(pid, {}).get('user', '').lower() == user.lower()
+                       and leases[pid].get('status') == 'claimed'
+                       and desk.plus_days(leases[pid]['at'], 1) > desk.now())]
+
+
+def check_once(index, task, user, key, lean, meta):
+    digest = hashlib.sha256(json.dumps([user, key, lean, meta], sort_keys=True).encode()).digest()
+    # 本机 Lean 校验器共用一个工作目录。只在校验期间独占它，领题和网络提交不用等。
+    with COMPILE:
+        if digest not in CHECKED:
+            r = check(index, task, lean, meta)
+            if not r.get('ok'):
+                return dict(status='fault' if r.get('fault') else 'fail', errors=r.get('errors', []), next='lean_check')
+            if len(CHECKED) >= 4 * desk.MAX_WORKERS:
+                CHECKED.clear()
+            CHECKED.add(digest)
+    return dict(status='ok', task_id=key, next='submit', message='预检通过，最终以系统验收为准。')
+
+
+@contextmanager
+def transaction(db, account, *, prefs=None, preview=False):
+    """同一台机器上多个 MCP 进程共享账号的任务。只在选任务或更新回执时锁住进度。"""
+    db.execute('BEGIN IMMEDIATE')
     try:
-        with LOCK:
-            if action != 'next_task' and not args.keys() <= {'task_id', 'lean', 'meta', 'model'}:
-                raise ValueError('只有 next_task 能修改计划或预览。')
-            user = desk.me()
-            if not user:
-                return dict(status='login_required', next='python3 tools/desk.py login', message='先登录一次 GitHub。')
-            root = Path(os.environ.get('PAPER_DESK_HOME') or Path.home() / '.paper-audit-desk')
-            root.mkdir(mode=0o700, parents=True, exist_ok=True)
-            db = sqlite3.connect(root / 'plans.sqlite', timeout=60)
-            try:
-                db.execute('CREATE TABLE IF NOT EXISTS plans(account TEXT PRIMARY KEY, value TEXT NOT NULL)')
-                db.execute('BEGIN IMMEDIATE')
-                account = f'{desk.REPO}/{user}'.lower()
-                row = db.execute('SELECT value FROM plans WHERE account=?', (account,)).fetchone()
-                prefs = {k: args.pop(k) for k in ('paper', 'topic', 'order', 'count', 'start_new') if k in args}
-                plan = plan_for(json.loads(row[0]) if row else {}, **prefs)
-                result = advance(plan, user, action, **args)
-                if not args.get('preview'):
-                    db.execute('INSERT OR REPLACE INTO plans VALUES (?,?)', (account, json.dumps(plan)))
-                    db.commit()
-                return result
-            finally:
-                db.close()
+        plan = plan_for(read_plan(db, account), **(prefs or {}))
+        yield plan
+        if not preview:
+            db.execute('INSERT OR REPLACE INTO plans VALUES (?,?)', (account, json.dumps(plan)))
+            db.commit()
+    finally:
+        db.rollback()
+
+
+def read_plan(db, account):
+    row = db.execute('SELECT value FROM plans WHERE account=?', (account,)).fetchone()
+    return json.loads(row[0]) if row else {}
+
+
+@functools.lru_cache(maxsize=256)
+def last_poll(reader, ref):
+    """同一回执从实际查询时起缓存 10 秒。读写均在对应的轮询锁里。"""
+    return {}
+
+
+def poll_parallel(old, worker):
+    # 回执网络请求在数据库事务之外。并发重试同一 issue 时合并查询。
+    job = old.get('jobs', {}).get(str(worker), {})
+    pending = job.get('pending') if job else old.get('batch')
+    if not pending or not pending.get('issue'):
+        return {}
+    ref = pending['issue']
+    with POLL_LOCKS[ref % len(POLL_LOCKS)]:
+        cache = last_poll(desk.result, ref)
+        if not cache or time.monotonic() >= cache['until']:
+            r = desk.result(ref)
+            cache.update(result=r, until=time.monotonic() + 10)
+        return {ref: cache['result']}
+
+
+def pending_message(job, worker):
+    if job.get('unknown') or (job.get('sending') and time.time() - job['sending'] > 300):
+        return dict(status='unknown', worker=worker, next='status', message='发送结果不确定，先核对 GitHub 记录，避免重复提交。')
+    return dict(status='pending', worker=worker, issue=job.get('issue'), next='next_task', retry_after=15,
+                message='等回执，同一项无需重交。')
+
+
+def settle(plan, worker, replies):
+    """每项提交单独验收。一篇的失败、重试或等待不会覆盖另一篇的任务。"""
+    jobs = plan['jobs']
+    job = jobs.get(str(worker))
+    pending = job.get('pending') if job else plan.get('batch')
+    if not pending:
+        return
+    ref = pending.get('issue')
+    r = replies.get(ref)
+    if not r or r['status'] == 'pending':
+        return pending_message(pending, worker)
+    if r['status'] == 'unknown' or r.get('kind') != pending['kind']:
+        return dict(status='unknown', issue=ref, worker=worker, next='status', message='回执不匹配，请核对后继续。')
+    plan.pop('head', None)
+    _snapshot.cache_clear()
+    if job:
+        del job['pending']
+    else:
+        del plan['batch']
+    if r['status'] != 'ok':
+        return dict(status=r['status'], issue=ref, worker=worker, next='next_task' if job else '', errors=r.get('errors', []),
+                    message=r.get('message') or r.get('text', '验收未通过，请查看原因。'))
+    if job:
+        pid = job['paper']
+        job.pop('active', None)
+        if r.get('all_skipped'):
+            if pid in plan['papers']:
+                plan['papers'].remove(pid)
+            if pid not in plan['skipped']:
+                plan['skipped'].append(pid)
+        return
+
+    used = {item['paper'] for item in jobs.values()}
+    for item in r['assignments']:
+        slot, pid = item['slot'], item['paper']
+        if (slot not in pending['slots'] or str(slot) in jobs or pid in used or item['issue'] != ref
+                or item['kind'] not in ('claim', 'review')):
+            raise ValueError('领取回执里出现了未请求或重复的任务。')
+        if item['kind'] == 'claim':
+            if pid not in pending['papers'] or pid in plan['papers'] or len(plan['papers']) >= plan['count']:
+                raise ValueError('领取结果与选题计划不符。')
+            plan['papers'].append(pid)
+        jobs[str(slot)] = dict(item)
+        used.add(pid)
+
+
+def current_job(index, user, plan, job):
+    pid, slot = job['paper'], job['slot']
+    if job['kind'] == 'review':
+        lean = index['lean']
+        key = desk.turn_key(user, slot)
+        if index.get('receipts', {}).get(key, {}).get('issue') != job['issue']:
+            return
+        batch = index['turns'].get(key, [])
+        replaced = desk.replaced_claims(lean['forms'], lean['claims'])
+        batch = [cid for cid in batch if cid not in replaced and lean['claims'].get(cid, {}).get('paper') == pid]
+        rows = desk.review_tasks(lean, index['duties'], user, batch)
+        if rows:
+            return dict(rows[0], remaining=len(rows))
+    elif job['kind'] == 'claim':
+        lease = index['leases'].get(pid, {})
+        if (lease.get('issue') == job['issue'] and lease.get('slot') == slot
+                and lease.get('user', '').lower() == user.lower() and lease.get('status') == 'claimed'
+                and desk.plus_days(lease['at'], 1) > desk.now()):
+            return dict(kind='formalise', paper=pid, lease=job['issue'], version=lease.get('version'),
+                        until=desk.plus_days(lease['at'], 1))
+    else:
+        return next((row for row in followups(index, user, plan) if row['paper'] == pid), None)
+
+
+def job_key(user, job, task):
+    return ticket([desk.REPO, user.lower(), job['slot'], job.get('issue'), task])
+
+
+def next_parallel(index, user, plan, worker, preview):
+    """无编号时只派空闲位置。带回编号时，仅续做该 Agent 的一篇。"""
+    jobs = plan['jobs']
+    prune(index, user, plan)
+    stats = progress(index, user, plan)
+    capacity = plan['parallelism']
+    for key, job in list(jobs.items()):
+        if worker and job['slot'] != worker:
+            continue
+        if job.get('pending'):
+            continue
+        if job.get('active') and not worker and (not job.get('until') or job['until'] > desk.now()):
+            continue
+        task = current_job(index, user, plan, job)
+        if not task:
+            del jobs[key]
+            continue
+        if preview:
+            return dict(status='preview', worker=job['slot'], task=task, progress=stats, next='next_task')
+        job['active'] = job_key(user, job, task)
+        job['until'] = task.get('until')
+        return dict(describe(index, task), status='ready', worker=job['slot'], task_id=job['active'], progress=stats)
+
+    if plan.get('batch'):
+        return pending_message(plan['batch'], worker)
+    free = [i for i in range(1, capacity + 1) if str(i) not in jobs]
+    if worker in free:
+        free.remove(worker)
+        free.insert(0, worker)
+    if free:
+        busy = {item['paper'] for item in jobs.values()}
+        for task in followups(index, user, plan):
+            if task['paper'] not in busy:
+                slot = free[0]
+                job = jobs[str(slot)] = dict(slot=slot, paper=task['paper'], kind='followup')
+                if preview:
+                    return dict(status='preview', worker=slot, task=task, progress=stats, next='next_task')
+                job['active'] = job_key(user, job, task)
+                return dict(describe(index, task), status='ready', worker=slot, task_id=job['active'], progress=stats)
+        # 复核只占工作位置，不计进用户要完成的论文。先为复核人留出完成后领一篇的余量。
+        left = plan['count'] - len(plan['papers']) - sum(j['kind'] == 'review' for j in jobs.values())
+        if left > 0:
+            slots = free[:left]
+            candidates = choices(index, user, plan)[:2 * len(slots)]
+            if candidates:
+                batch = dict(kind='batch', slots=slots, papers=[t['id'] for t in candidates])
+                if preview:
+                    return dict(status='preview', progress=stats, task=batch, next='next_task',
+                                message='候选名单只供选题。正式派发时先找可复核的论文。')
+                plan['batch'] = dict(batch, kind='claim', sending=time.time())
+                return batch
+            if not jobs:
+                return dict(status='unavailable', progress=stats, next='next_task', message='没有可领取的目标论文。')
+    if not jobs and stats['completed'] >= stats['target']:
+        return dict(status='done', progress=stats, next='', message='已达到审计目标。')
+    return dict(status='waiting', progress=stats, next='next_task', retry_after=30,
+                workers=[int(k) for k in jobs], message='其余论文正在处理。原 Agent 带回 worker 编号续做。')
+
+
+def stale():
+    return dict(status='stale', next='next_task', message='该任务已提交、过期或已改变，请重新取任务。')
+
+
+def parallel_dispatch(db, account, user, prefs, action, old, *, worker=None, preview=False, task_id='', lean='',
+                      meta=None, model=''):
+    replies = poll_parallel(old, worker) if action == 'next_task' else {}
+    with transaction(db, account, prefs=prefs, preview=preview) as plan:
+        if worker is not None and (type(worker) is not int or not 1 <= worker <= plan['parallelism']):
+            raise ValueError('worker 必须是当前计划的 Agent 编号。')
+        if action == 'next_task':
+            waiting = settle(plan, worker, replies)
+            if waiting:
+                return waiting
+            task = next_parallel(shared_index(plan), user, plan, worker, preview)
+            if task.get('kind') != 'batch':
+                return task
+        else:
+            job = next((j for j in plan['jobs'].values() if task_id and j.get('active') == task_id), None)
+            if not job or job.get('pending'):
+                return stale()
+            worker = job['slot']
+            index = shared_index(plan)
+            task = current_job(index, user, plan, job)
+            if not task or job_key(user, job, task) != task_id:
+                return stale()
+
+    # 等 Lean 编译时不占数据库锁。提交前再次抢占该项，两个进程同时提交也只发一次。
+    if action != 'next_task':
+        checked = check_once(index, task, user, task_id, lean, meta)
+        if action == 'lean_check' or checked['status'] != 'ok':
+            return dict(checked, worker=worker)
+        with transaction(db, account) as plan:
+            job = plan['jobs'].get(str(worker), {})
+            if job.get('active') != task_id or job.get('pending'):
+                return stale()
+            if task.get('until') and task['until'] <= desk.now():
+                return stale()
+            job['pending'] = dict(kind=task['kind'], sending=time.time())
+
+    try:
+        with PUBLISH:
+            r = upload(task, lean, meta, model)
+        ref = desk.issue_number(r['url']) if r.get('status') == 'pending' else None
+    except (Exception, SystemExit):
+        r, ref = dict(status='unknown'), None
+    with transaction(db, account) as plan:
+        is_batch = task['kind'] == 'batch'
+        owner = plan if is_batch else plan['jobs'][str(worker)]
+        key = 'batch' if is_batch else 'pending'
+        pending = owner[key]
+        del pending['sending']
+        if r.get('status') == 'unknown':
+            pending['unknown'] = True
+        elif ref:
+            pending['issue'] = ref
+        else:
+            del owner[key]
+            return dict(r, worker=worker)
+        result = pending_message(pending, worker)
+        result['kind'] = task['kind']
+        if is_batch:
+            result['requested'] = len(task['slots'])
+        else:
+            result['paper'] = task['paper']
+        return result
+
+
+def dispatch(action, **args):
+    """同一 GitHub 账号共享计划。只存编号、回执和进度，不保存源码或密钥。"""
+    try:
+        if action not in ('next_task', 'lean_check', 'submit'):
+            raise ValueError('可用 next_task、lean_check、submit。')
+        if action != 'next_task' and not args.keys() <= {'task_id', 'lean', 'meta', 'model'}:
+            raise ValueError('只有 next_task 能修改计划或预览。')
+        if args.get('model') and not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9._:/+-]{0,127}', args['model']):
+            return dict(status='need_model', message='请填真实的模型 id。', next='submit')
+        user = current_user()
+        if not user:
+            return dict(status='login_required', next='python3 tools/desk.py login', message='先登录一次 GitHub。')
+        root = Path(os.environ.get('PAPER_DESK_HOME') or Path.home() / '.paper-audit-desk')
+        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        db = sqlite3.connect(root / 'plans.sqlite', timeout=60)
+        try:
+            db.execute('CREATE TABLE IF NOT EXISTS plans(account TEXT PRIMARY KEY, value TEXT NOT NULL)')
+            account = f'{desk.REPO}/{user}'.lower()
+            prefs = {k: args.pop(k) for k in ('paper', 'topic', 'order', 'count', 'parallelism', 'start_new') if k in args}
+            old = read_plan(db, account)
+            parallelism = plan_for(old, **prefs)['parallelism']
+            if parallelism > 1:
+                return parallel_dispatch(db, account, user, prefs, action, old, **args)
+            if args.get('worker') not in (None, 1):
+                raise ValueError('先用 parallelism 指定并发数。')
+            with LOCK, transaction(db, account, prefs=prefs, preview=args.get('preview')) as plan:
+                if plan['parallelism'] != 1:
+                    return stale()
+                return advance(plan, user, action, **args)
+        finally:
+            db.close()
     except (Exception, SystemExit) as exc:
         return dict(status='error', message=str(exc)[:600], next='next_task')
 

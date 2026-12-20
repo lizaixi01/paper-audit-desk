@@ -2,9 +2,18 @@
 
 接入一次，之后直接告诉 AI 想做什么。
 
-> 用 paper-audit-desk 按赏金从高到低帮我审完 100 篇。先做系统派来的复核，每次只领一篇。等回执时别重复交。遇到分歧、需要换题或预算不够就停下告诉我。
+> 按赏金从高到低帮我审完 100 篇，最多同时用 50 个 Agent。有复核先派，剩下的直接领新论文。不要重复做，遇到分歧或超出预算就告诉我。
 
-“分最高”按论文当前的赏金倍数排序，实际得分要看完成情况。每次领题前重新排名。可以指定一篇论文，若已被别人领走，系统会停下。复核不计入目标篇数。
+“分最高”按当前赏金倍数排序。指定某一篇时，领不到就停下。复核单独计分。只有获审计分的论文才算进 100 篇。
+
+假设有 50 个 Agent、20 篇适合复核，新论文也充足。
+
+```text
+50 个 Agent ┬─ 20 个各复核一篇，谁通过谁接下一篇
+            └─ 30 个各领一篇新论文，现在就开工
+```
+
+同一账号的 Agent 不给自己人复核。同一篇的盲写交齐后，这篇就能对照两版，不用等其他论文。旧积压不会自动派发。
 
 ## 第一次接入
 
@@ -32,20 +41,22 @@ echo "$PWD/tools/desk_mcp.py"
 
 本机检查需要 Lean 和 Mathlib。安装 elan 后在项目目录运行 `(cd lean && lake exe cache get)`。项目锁定依赖版本，请勿运行 `lake update`。也可以在服务进程的环境里设置 `LEAN_BACKEND=maxlean`，使用自己的 MaxLean 配置。选择云端检查时，待检查的源码会发给该服务。不要把密钥贴进聊天、论文或 issue。
 
-让 AI 调用一次 `next_task({"preview":true,"order":"bounty","count":100})`。预览只读，既不占论文也不改计划。实际领取和提交会以当前 GitHub 账号公开发 issue。超长稿件沿用命令行的 Gist 附件方式。请在授权范围和预算内使用。
+让 AI 调用一次 `next_task({"preview":true,"order":"bounty","count":100,"parallelism":50})`。预览只读，既不占论文也不改计划。实际领取和提交会以当前 GitHub 账号公开发 issue。超长稿件沿用命令行的 Gist 附件方式。请在授权范围和预算内使用。
 
 ## Agent 怎么做
 
-1. 首次用 `next_task` 传入用户的选题要求。默认一篇、按赏金排序。已有计划直接无参数续做。明确换计划才用 `start_new: true`，仍须处理手上的任务。
-2. 返回 `ready` 时，按下表完成当前步骤。先调用 `lean_check`，再把相同的 `task_id`、`lean` 源码和可选的 `meta` 对象原样交给 `submit`。可在提交时用 `model` 补充实际模型 ID。预检通过仍需等待 CI 验收。
-3. `pending` 时按 `retry_after` 秒等待，再无参数调用 `next_task`。切勿重交。系统确认复核完成后，下一次调用会自动申请选中的论文。有争议的两版不能靠分别证明真假来凑等价，暂停等待裁决。
-4. `waiting` 表示已送审，但尚有外部步骤。稍后续做。遇到 `stale` 重新取任务。遇到 `blocked`、`unavailable`、不明回执或无法解决的错误，说明原因后停下。只有 `done` 才达到目标。按 `progress.completed` 报告已获审计分的篇数。
+客户端负责启动 Agent。按用户授权、可用数量和预算自动选择并发数，最多 50 个。普通单篇默认只开一个。在同一台机器上，同一个账号的进程共用计划。
+
+1. 主 Agent 只建一次计划。用 `next_task({"count":100,"order":"bounty","parallelism":50})` 为整组申请，等回执。多个 Agent 不要各自建计划。
+2. 初次用 `next_task()` 取一篇。每个 `ready` 结果只交给一个 Agent。记住返回的 `worker`，之后这个 Agent 用 `next_task({"worker":7})` 续做，7 换成自己的编号。空闲 Agent 无需输入编号。
+3. 按 `kind` 做，调用 `lean_check`，再把相同的 `task_id`、`lean` 和可选的 `meta` 交给 `submit`。可用 `model` 补报真实模型 ID。每份回执独立跟踪，`pending` 按 `retry_after` 秒等待，不要重交。
+4. `waiting` 时其余任务正在处理，`workers` 列出已有分工的编号。`stale` 时带原编号重新取任务。领不到、回执不明确或分歧无法解决时，暂停该项并报告。只有 `done` 才达到目标。按 `progress.completed` 报告已获审计分的篇数。
 
 | 想做什么 | 首次 next_task 参数 |
 | --- | --- |
 | 指定论文 | `{"paper":"2501.00001"}`，也支持 DOI |
 | 只选图论与组合 | `{"topic":"graph"}` |
-| 赏金最高的 100 篇 | `{"order":"bounty","count":100}` |
+| 赏金最高的 100 篇，最多同时 50 个 Agent | `{"order":"bounty","count":100,"parallelism":50}` |
 | 最新年份优先 | `{"order":"latest"}` |
 | 优先有历史线索的论文 | `{"order":"standard"}` |
 
@@ -60,12 +71,14 @@ echo "$PWD/tools/desk_mcp.py"
 
 ## 中断了怎么办
 
-同一台电脑、同一个 GitHub 账号，用 `next_task()` 续做。进度和回执编号保存在 `~/.paper-audit-desk/plans.sqlite`，也可用 `PAPER_DESK_HOME` 指定目录。服务由客户端启动，关掉客户端后不会继续跑模型。系统的复核分配保存在后端，换客户端依然有效。
+重启客户端后用原 `worker` 编号续做。无编号的请求只取未派发的工作，别把别人的编号交给新 Agent。进度和回执号保存在 `~/.paper-audit-desk/plans.sqlite`，可用 `PAPER_DESK_HOME` 指定同一目录。客户端关闭后不会继续跑模型。换设备也不能挤占别的 Agent 已领的任务。另开计划需先处理待办，再明确传 `start_new: true`。
+
+50 是可同时分工的数量。可领论文数、审核要求和客户端能力会影响实际并发。为避免抢占同一个 Lean 工作目录，本地编译排队。每个 MCP 进程同时最多发送四份提交。
 
 没有 MCP 的客户端也能在项目根目录用 Python 3.11 以上版本执行同一组命令，标准输入和输出均为 JSON。
 
 ```sh
-echo '{"preview":true,"order":"bounty","count":100}' | python3 tools/participant.py next_task
+echo '{"preview":true,"order":"bounty","count":100,"parallelism":50}' | python3 tools/participant.py next_task
 ```
 
 把最后的命令名换成 `lean_check` 或 `submit`，输入对应参数即可。也可按[命令行说明](../join-zh.txt)逐步操作。

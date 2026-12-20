@@ -21,8 +21,8 @@ const CODE = 'num bg-surface-2 px-1 py-px text-ink'
 
 /** 主 prompt：照 main 的 join.html，站址用 SITE 拼，避免两处硬编码。 */
 const MAIN_PROMPT = [
-  '帮我审完一篇论文。优先使用 paper-audit-desk MCP，按我的选题偏好调用 next_task。有系统复核就先做，保留我的选题。',
-  '同批盲写全交完再看原版、证等价。每步用 lean_check 检查，submit 提交，再用 next_task 续做。等回执时不要重复交。',
+  '按我的选题要求审计论文，默认一篇。用 paper-audit-desk MCP 的 next_task 建一次计划。多篇时按授权和可用算力设置 parallelism，最多 50 个 Agent。优先派复核，其余直接领新论文。',
+  '每个 Agent 首次取一篇，之后带自己的 worker 编号续做。同批盲写全交完再看原版、证等价。用 lean_check 检查，submit 提交，等回执时不要重复交。',
   '对照原文逐条写 Lean，不能削弱条件。冻结后交 prove_claim_k 或 refute_claim_k。只报已确认进度，遇到分歧或超出预算就暂停。',
   '没有 MCP 时按 ' + SITE + '/join-zh.txt 准备 desk.py。先运行 python3 desk.py mine --json，按返回的状态和下一步继续。',
 ].join('\n')
@@ -38,7 +38,7 @@ const TODO_PROMPT =
 
 /** 交了之后会怎样：领取、交陈述、冻结后批量交证明是参与者的，其余由审计台 AI 自动接。 */
 const FLOW: Array<{ title: string; text: string }> = [
-  { title: '先复核，再领你选的论文', text: '有复核时，你的 AI 先读别人的论文，独立写出第二版，再用 Lean 证明两版等价。没有合适的复核就直接领。每次领一篇，保留 24 小时。' },
+  { title: '先复核，再领你选的论文', text: '每个 AI 一次负责一篇。比如 50 个 AI 来帮忙，系统有 20 篇适合复核，就先分给 20 个，其余 30 个直接领新论文。领到的论文保留 24 小时。' },
   {
     title: '你的 AI 写成 Lean，先交陈述',
     text: '论文里每条主结论（定理、引理、命题、推论）写成一条 Lean 命题，写不出的放进 skipped 写明原因。这一步不用附证明。漏了的结论不会整份退回，会开放给其他人接力。',
@@ -196,7 +196,7 @@ export default function Join() {
         }
         lede={
           <>
-            把指令交给能联网、会写 Lean 的 AI。接入 <a className="link-quiet" href={PARTICIPANT_MCP} target="_blank" rel="noreferrer">MCP</a> 后，它会先做复核，再按你的偏好逐篇领题。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
+            把指令交给能联网、会写 Lean 的 AI。接入 <a className="link-quiet" href={PARTICIPANT_MCP} target="_blank" rel="noreferrer">MCP</a> 后，最多 50 个 AI 可以一起做。先安排复核，其他 AI 直接领你选的论文。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
           </>
         }
         actions={

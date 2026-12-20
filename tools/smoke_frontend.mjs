@@ -1998,7 +1998,7 @@ async function suiteJoin() {
   const openPrompt = d.openPrompts[0] || '';
   check('join 参与指令含 MCP 三步、盲写顺序和命令行用法',
     d.openPrompts.length === 1 && openPrompt.includes('desk.py')
-      && ['next_task', 'lean_check', 'submit', '同批盲写全交完再看原版'].every(t => openPrompt.includes(t))
+      && ['next_task', 'lean_check', 'submit', 'parallelism', 'worker', '同批盲写全交完再看原版'].every(t => openPrompt.includes(t))
       && openPrompt.includes('mine --json') && openPrompt.includes('refute_claim_k'),
     { open: d.openPrompts.length, head: openPrompt.slice(0, 140) });
   check('join 任务 prompt 与推荐 prompt 的 details 默认收起（正文分别含 todo --json / desk.py add）',
