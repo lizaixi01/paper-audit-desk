@@ -49938,6 +49938,30 @@
   "A7471.claim_1": {
    "original": "Let $A,B,C$ be three matrices of appropriate sizes and assume that a control strategy given by the $(K^{(t)})_{t=0,1,\\dots}$ is such that: for any $x^{(0)} \\in \\mathbb{R}^n$ and for any sequence of error vectors $e \\in E_{q,T}$, the sequence $(x^{(t)})$ defined by $x^{(t+1)} = Ax^{(t)}+BK^{(t)}(y^{(0)}, \\dots, y^{(t)})$, $y^{(t)} = Cx^{(t)} + e^{(t)}$ satisfies $\\|x^{(t)}\\| \\leq \\kappa \\alpha^t \\|x^{(0)}\\|$ where $\\kappa > 0$ and where $0 \\leq \\alpha < 1$ is small enough: $\\alpha < \\min\\{ |\\lambda| \\mid \\lambda \\text{ eigenvalue of } A\\}$. Then necessarily $q$ errors are correctable after $n$ steps.",
    "plain": "（估计与控制的分离原理）设输出反馈控制律 $(K^{(t)})_{t=0,1,\\dots}$ 对任意有限时域 $T \\ge 1$、任意初始状态 $x^{(0)} \\in \\mathbb{R}^n$ 与任意有限长攻击序列 $e \\in E_{q,T}$ 都能保证闭环状态在 $t \\in \\{0,\\dots,T\\}$ 上满足指数衰减 $\\|x^{(t)}\\| \\le \\kappa \\alpha^t \\|x^{(0)}\\|$，其中 $\\kappa > 0$ 且 $0 \\le \\alpha < 1$ 严格小于 $A$ 的一切特征值模长。则系统必然在 $n$ 步后可纠正 $q$ 个传感器错误。注：原论文印刷版写作 $e \\in E_{q,T}$ 且未在定理首句显式绑定 $T$，此处在稳定性前提内对所有有限时域 $T \\ge 1$ 忠实使用有限长攻击集 $E_{q,T}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7471,
+     "verdict": "ok",
+     "note": "Theorem 1 使用 E_{q,T} 的有限攻击序列，T 在稳定性前提中隐含任取。新版按 Fin T 和因果历史递推准确处理每一有限时域；错误受一个固定 q 元集合限制，结论是无输入系统的 n 步解码。指数稳定性在有限维范数之间可通过 κ 的常数因子换算，α 比最小特征值模小的约束不变。",
+     "readback": "给实矩阵 A、B、C 与只用已观测历史的控制函数，若对每个正有限时域及固定不超过 q 个传感器位置的全部错误序列，状态从任意初值满足同一 κ、α 的指数衰减，且 α 小于 A 每个复特征值的模，则存在由 n 步观测恢复任意初值的解码器。",
+     "at": "2026-12-20T06:56:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7471,
+    "at": "2026-12-20T06:56:01Z",
+    "module": "Audit.A7471",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
