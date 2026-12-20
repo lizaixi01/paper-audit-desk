@@ -2007,6 +2007,22 @@
      "why": "错误定位关键方程：与定理 12 相同，需要线性化多项式理论（Frobenius 幂、符号积、q-次数、q-逆、极小线性化多项式）与 Gabidulin 码的校验设置，超出本次范围。"
     }
    ]
+  },
+  "A8656": {
+   "skipped": [
+    {
+     "label": "Proposition 1.1",
+     "why": "Quoted background result from reference [6, Theorem 2.2] (normal subgroup case), not proved in this paper; it is the special case of Theorem 1.2(c) for normal H, as the paper itself notes in the Remark on p.2."
+    },
+    {
+     "label": "Lemma 2.1",
+     "why": "Graph-theoretic description of the connected components of the auxiliary graph on right cosets (complete graph K_m or complete bipartite K_{m,m}). Its algebraic content - the number of right cosets in a double coset HxH equals |H : H cap H^x|, and adjacency between cosets in HxH and Hx^{-1}H - is proved inside the proof of Theorem 1.2; the graph formulation itself is not formalized."
+    },
+    {
+     "label": "Lemma 3.1 / Theorem 1.3(c)",
+     "why": "Classification of finite 2-groups with a unique involution as cyclic or generalized quaternion. The paper does not prove it: p.5 says it is well known and cites Burnside [1, Theorem VI.105]. Quoted background classification, absent from Mathlib."
+    }
+   ]
   }
  },
  "claims": {
@@ -2508,12 +2524,8 @@
     "publish_at": "2026-12-12T09:37:57Z"
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Type mismatch\n  Nat.add_sub_cancel_left j 1\nhas type\n  j + 1 - j = 1\nbut is expected to have type\n  j + 1 - 1 = j",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  iteratedDeriv (j + 1 - 1) Audit.A1726s1.gFunc ↑t\nin the target expression\n  Audit.A1726.printedB k (j + 1) * iteratedDeriv j Audit.A1726s1.gFunc ↑t = ?m.108 j\n\nh : Audit.A1726.claim_1\nk t : ℕ\nhk : 1 ≤ k\nht : k ≤ t\nj : ℕ\nx✝ : j ∈ Fi",
-     "unsolved goals\ncase e_s\nh : Audit.A1726.claim_1\nk t : ℕ\nhk : 1 ≤ k\nht : k ≤ t\ni' : ℕ\n⊢ (∃ a < k, ?m.165 a = i') ↔ 1 ≤ i' ∧ i' ≤ k"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -5609,7 +5621,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "MaxLean 校验服务出错：<urlopen error [Errno 111] Connection refused>"
     ]
    }
   },
@@ -45858,6 +45870,30 @@
   "A7469.claim_2": {
    "original": "Let $(\\mathbf{X}^\\star, \\mathbf{y}^\\star)$ be a primal-dual optimal pair for (3.4). Then for each $\\delta > 0$, $\\mathbf{y}^\\star$ obeys $\\mathbf{y}^\\star = [\\mathbf{y}^\\star + \\delta \\mathcal{F}(\\mathbf{X}^\\star)]_+$.",
    "plain": "在固定 $\\tau > 0$、约束映射 $\\mathcal{F}(X) = (f_1(X), \\dots, f_m(X))$ 的各分量 $f_i$ 为凸泛函且 $\\mathcal{F}$ 以非负常数 $L \\ge 0$ 满足 Frobenius-欧氏 Lipschitz 条件的设定下，设 $(X^\\star, y^\\star)$ 是凸约束问题 (3.4) 的拉格朗日鞍点（原始-对偶最优对，其中 $y^\\star \\ge 0$），则对任意 $\\delta > 0$，有逐分量正部投影不动点等式 $y^\\star = [y^\\star + \\delta \\mathcal{F}(X^\\star)]_+$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7469,
+     "verdict": "ok",
+     "note": "Lemma 4.3 之前固定 τ>0、凸分量、非负 Lipschitz 常数与强对偶；在原始-对偶最优对的前提下鞍点条件正是强对偶的等价表述。Lean 明确写出两个鞍点方向和非负乘子，正部逐坐标截为 max(uᵢ,0)，与印版更新式完整一致。",
+     "readback": "给正 τ、分量为凸且整体关于 Frobenius 与欧氏范数 Lipschitz 的约束映射 F，如果非负乘子 y 与矩阵 X 是目标加乘子内积的拉格朗日鞍点，则任意正 δ 下 y 等于 y+δF(X) 的逐坐标非负投影。",
+     "at": "2026-12-20T06:56:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7469,
+    "at": "2026-12-20T06:56:01Z",
+    "module": "Audit.A7469",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45876,6 +45912,30 @@
   "A7472.claim_1": {
    "original": "Assume $f(x) = f_0(x) + f_1(x)$, where $f_0(\\cdot)$ is continuously differentiable and the directional derivative of $f_1(\\cdot)$ exists at every point $x \\in \\mathcal{X}$. Consider $u(x,y) = u_0(x,y) + f_1(x)$, where $u_0(x,y)$ is a continuously differentiable function satisfying $u_0(y, y) = f_0(y), \\forall y \\in \\mathcal{X}$ and $u_0(x,y) \\ge f_0(x), \\forall x,y \\in \\mathcal{X}$. Then, (A1), (A2) and (A3) hold for $u(\\cdot,\\cdot)$.",
    "plain": "设 $\\mathcal{X} \\subseteq \\mathbb{R}^m$ 为闭凸集，$f(x) = f_0(x) + f_1(x)$，其中 $f_0$ 连续可微、$f_1$ 在 $\\mathcal{X}$ 内每点沿每个可行方向的（论文定义的下极限型）方向导数存在且有限。令 $u(x, y) = u_0(x, y) + f_1(x)$，其中 $u_0$ 连续可微且满足 $u_0(y, y) = f_0(y)$ 与 $u_0(x, y) \\ge f_0(x)$（$\\forall x, y \\in \\mathcal{X}$）。则 $u$ 满足 (A1)、(A2) 和 (A3)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7472,
+     "verdict": "ok",
+     "note": "技术预备明确用右侧 λ↓0 的 liminf 定义方向导数。Proposition 1 要 f₀,u₀ 连续可微、f₁ 的方向导数存在，并列对角紧致和上界条件。Lean 用 EReal 允许一般 liminf、以存在有限 L 表达 f₁ 导数存在，结论准确对应 (A1)–(A3)，没有补入 (A4)。",
+     "readback": "在闭凸可行集上，f₀ 和代理 u₀ 连续可微，f₁ 沿可行方向的 liminf 方向导数为有限实数；若 u₀ 在对角线上紧且是 f₀ 的全局上界，加入 f₁ 后仍紧、仍为总目标上界，且代理第一参数与原目标在每个可行方向的下方向导数一致。",
+     "at": "2026-12-20T06:56:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7472,
+    "at": "2026-12-20T06:56:01Z",
+    "module": "Audit.A7472",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45894,6 +45954,30 @@
   "A7481.claim_1": {
    "original": "Under Assumptions 1--3, if $\\alpha$ satisfies $0 < \\alpha < \\frac{2\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}}$, then $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 - \\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2 \\ge \\zeta \\|\\mathbf{z}^k - \\mathbf{z}^{k+1}\\|_G^2$, $k=0,1,\\ldots$, where $\\zeta = 1 - \\frac{\\alpha L_{\\mathbf{f}}}{2\\lambda_{\\min}(\\tilde{W})}$. Furthermore, $\\mathbf{z}^k$ converges to an optimal $\\mathbf{z}^*$.",
    "plain": "对任意 $n \\ge 1, p \\ge 1$，在假设 1（含连通无向网络 $\\mathcal{G}$ 上的去中心化零元条件 2.1(1) 与对称/零空间/谱性质）与假设 2–3 下，记 $L_{\\mathbf{f}} = \\max_i L_{f_i} \\ge 0$，若步长满足 $\\alpha > 0$ 且 $\\alpha L_{\\mathbf{f}} < 2\\lambda_{\\min}(\\tilde{W})$（当 $L_{\\mathbf{f}} > 0$ 时等价于 $0 < \\alpha < \\frac{2\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}}$，当 $L_{\\mathbf{f}} = 0$ 时允许任意 $\\alpha > 0$），记 $\\mathbf{z}^k = (\\mathbf{q}^k, \\mathbf{x}^k)$、$G = \\mathrm{diag}(I, \\tilde{W})$ 及 $\\zeta = 1 - \\frac{\\alpha L_{\\mathbf{f}}}{2\\lambda_{\\min}(\\tilde{W})}$。则对任意满足引理 3.1 的最优对 $\\mathbf{z}^* = (\\mathbf{q}^*, \\mathbf{x}^*)$ 与所有 $k \\in \\mathbb{N}$，成立收缩不等式 $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 - \\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2 \\ge \\zeta\\|\\mathbf{z}^k - \\mathbf{z}^{k+1}\\|_G^2$；进一步存在最优对 $\\mathbf{z}^*$ 使得 $\\mathbf{z}^k \\to \\mathbf{z}^*$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7481,
+     "verdict": "ok",
+     "note": "Theorem 3.3 原文的混合矩阵 Assumption 1 四部分、Assumption 2 的梯度正则性与非负 L_i、Assumption 3 的解存在均已加入；p≥1 也保留。q^k 从 t=0 累加，G=diag(I,W̃) 与 ζ 的系数吻合。步长式改成交叉乘积，正 L_f 时完全相同，L_f=0 时按其连续的无上界解释处理，避免 Lean 除零使条件永远不成立。",
+     "readback": "任取连通 n 代理网络与满足局部稀疏性、对称、零空间、谱序关系的两混合矩阵，令 U 为差矩阵的半正定平方根。各目标凸且梯度 Lipschitz，平均目标存在极小值。在正步长乘最大 Lipschitz 常数小于两倍最小特征值时，EXTRA 的 z=(累计 Ux,x) 对每个满足最优性方程的 z* 的 G 度量平方逐步收缩给定的 ζ 倍步长残差，并收敛到一个最优 z*。",
+     "at": "2026-12-20T07:04:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7481,
+    "at": "2026-12-20T07:04:23Z",
+    "module": "Audit.A7481",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45912,6 +45996,30 @@
   "A7481.claim_2": {
    "original": "In the same setting of Theorem 3.3, the following rates hold: (1) $\\frac{1}{k}\\sum_{t=1}^k \\|\\mathbf{z}^t - \\mathbf{z}^{t+1}\\|_G^2 = O(1/k)$; (2) $\\min_{t\\le k}\\|\\mathbf{z}^t - \\mathbf{z}^{t+1}\\|_G^2 = o(1/k)$; (3) $\\frac{1}{k}\\sum_{t=1}^k \\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2 = O(1/k)$ and $\\frac{1}{k}\\sum_{t=1}^k \\|U\\mathbf{x}^t\\|_F^2 = O(1/k)$; (4) $\\min_{t\\le k}\\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2 = o(1/k)$ and $\\min_{t\\le k}\\|U\\mathbf{x}^t\\|_F^2 = o(1/k)$.",
    "plain": "在与定理 3.3 相同的设定下（$n \\ge 1, p \\ge 1$，含连通无向网络去中心化条件 2.1(1) 的假设 1–3，步长 $\\alpha > 0$ 且 $\\alpha L_{\\mathbf{f}} < 2\\lambda_{\\min}(\\tilde{W})$），EXTRA 迭代满足四项收敛速率：(1) 步进量滑动平均为 $O(1/k)$；(2) 步进量前 $k$ 项最小值为 $o(1/k)$；(3) 一阶最优性残差与一致性残差的滑动平均均为 $O(1/k)$；(4) 两项残差的前 $k$ 项最小值均为 $o(1/k)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7481,
+     "verdict": "ok",
+     "note": "Theorem 3.5 的六项速率及三个残差完全对应。前序 Proposition 3.4 将序列从 t=1 起求和并定义 running best，故 Icc 1 k 合乎其记号；k=0 的辅助默认值不影响 atTop 渐近。新版补全连通网络与非边零元条件、p≥1，并保留 EXTRA 的两条更新和 Uq 残差。",
+     "readback": "在 Theorem 3.3 的同一网络、目标及步长条件下，将相邻 z 迭代的 G 距离平方、Uq+α∇f 的 W̃ 度量平方、Ux 的 Frobenius 平方作为三个非负序列，各自前 k 项平均为 O(1/k)，前 k 项最小值为 o(1/k)。",
+     "at": "2026-12-20T07:04:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7481,
+    "at": "2026-12-20T07:04:23Z",
+    "module": "Audit.A7481",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -46544,6 +46652,50 @@
   "A8528.claim_10": {
    "original": "Let $\\tau^*$ be the minimum of $\\operatorname{rank} \\begin{bmatrix} \\hat{L} & e \\\\ 0 & \\hat{E} \\end{bmatrix}$ over the decompositions in (28). Then $\\tau^* = \\operatorname{rank} \\begin{bmatrix} \\hat{L} & e \\\\ 0 & \\hat{E} \\end{bmatrix}$, $\\tau^* - \\mu - \\delta = \\min \\operatorname{rank}(e - \\hat{L}E^{(1)} - L^{(2)}\\hat{E})$, and $\\tau^*$ is the minimum number of outer-product terms with the first $\\mu$ locations fixed to columns of $\\hat{L}$ and the next $\\delta$ values fixed to rows of $\\hat{E}$.",
    "plain": "命题10：τ* 的三种刻画等价。注意：印刷版/ar5iv 写 Ê ∈ F_q^{δ×n}，疑似笔误——分块矩阵 [L̂ e; 0 Ê] 要求 Ê 为 δ×m，且与全文其余部分一致；形式化按 δ×m 写，在此注明，未擅自“改正”原意。形式化写成前两种刻画的合取（τ* 直接写为分块矩阵的秩）。未证明。"
+  },
+  "A8653.claim_4": {
+   "original": "If A is a subset of (Z/3Z)^n with no three-term arithmetic progression, then |A| = o(2.756^n).",
+   "plain": "Formalized in epsilon form of little-o: for every epsilon > 0 there is N such that for all n >= N and every finset A of vectors Fin n -> ZMod 3 with no three-term arithmetic progression (x + z = 2y only when x = y = z), |A| <= epsilon * (2756/1000)^n. The constant 2.756 is written as the exact rational 2756/1000. ZMod 3 is the paper's Z/3Z."
+  },
+  "A8655.claim_6": {
+   "original": "χ_ρ^{2,3}(S^k) = 5 if k ∈ {2,3}; 6 if k ≥ 4.",
+   "plain": "印刷版 S^k 的 (2,3)-packing 色数：k=2 或 3 时恰为 5，k≥4 时恰为 6。s_i=2+⌊(i-1)/3⌋。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+  },
+  "A8657.claim_14": {
+   "original": "It is not true that every finite nonsolvable group G with gamma(G) = 9/2 is isomorphic to A5.",
+   "plain": "Same universal negation as in claim_1, restated as Corollary 10.1."
+  },
+  "A8662.claim_2": {
+   "original": "Let A be a k-wise eventown on [n] for some k>=3. If |A| > (3/4)2^{floor(n/2)}+(k-1)n and n >= 2*ceil(log2(k-1))+4 then A is a subfamily of a family in Construction 1.",
+   "plain": "Stability theorem; size hypothesis multiplied by 4 to avoid fractions. This is the first new result of the paper."
+  },
+  "A8662.claim_3": {
+   "original": "If A is a k-wise eventown in [n] for every k in N, then there exist disjoint even-sized subsets B_1,...,B_s of [n] such that A is contained in the family of all unions of the B_i.",
+   "plain": "N is positive in the paper (condition (2) uses nonempty index sets), so the hypothesis is for all positive k."
+  },
+  "A8661.claim_11": {
+   "original": "For h >= 2, SO(L_{q,h,k}) = (2qk - 5k + 5) sqrt 2 + (4k - 4) sqrt 13, where L_{q,h,k} is the polyphenylene (link of k cycles C_q) in which consecutive contact vertices in a cycle are at distance h.",
+   "plain": "The polyphenylene is formalized as the link of k cycles C_q with contact vertices 0 and h. The distance-h condition in a cycle forces 2h <= q, which is included as a hypothesis; k >= 1 is included. The formula is stated exactly as printed."
+  },
+  "A8665.claim_1": {
+   "original": "If (|G|, |H|) = 1, then |M(G, |H|)| = |M(H, |G|)| = Cat_{|G|, |H|}, where M(G, m) is the set of zero-sum sequences over the finite abelian group G of length m and Cat_{n,m} = (1/(n+m)) * binom(n+m, n). (The paper also asserts bijections with the set D_{|G|,|H|} of rational Dyck paths; that bijection part is a skipped item, not part of this claim.)",
+   "plain": "For finite additive abelian groups G and H with coprime orders, the number of zero-sum sequences of length |H| over G equals the number of zero-sum sequences of length |G| over H, and both equal the rational Catalan number Cat_{|G|,|H|} = binom(|G|+|H|, |G|) / (|G|+|H|). A sequence is unordered with repetitions allowed, encoded in Lean by its multiplicity vector l : G ->0 Nat of total length m, and its sum is the sum over g of l g copies of g. The counts are stated as rational numbers. Status: proved."
+  },
+  "A8681.claim_3": {
+   "original": "Let C be an [n,k,d] linear code over F_q with generator matrix G=[I_k:P], M=GG^T, t<=k-1 with det(M_I)=0 for #I<=t and det(M_J)!=0 for some J of size t+1. Let a_j not in {1,-1} for j in J and a_j in {1,-1} otherwise. Then C_a is an Euclidean LCD [n,k] code; if all a_j!=0 it is [n,k,d].",
+   "plain": "码编码为子模，[n,k,d] 编码为维数 k、最小距离 d（k=0 时 d 任意，因零码无最小距离）；系统形 G=[I:P] 编码为行张成 C 且前 k 列为单位阵；LCD 编码为 hull 为零（c 在 C 中且与 C 正交则 c=0）。已证明。"
+  },
+  "A8681.claim_9": {
+   "original": "With Hermitian notation, t >= h_H(C)-1.",
+   "plain": "原文陈述把码写在 F_q 上，但 h_H 只对 F_{q^2} 上的码定义（第二节），属笔误；按 Hermitian 语境形式化，并推广到任意共轭函数 conj（M=G 与 conj(G) 转置之积），结论 h_H<=t+1。已证明。"
+  },
+  "A8681.claim_11": {
+   "original": "Let q>2. Then an [n,k,d] Hermitian LCD code over F_{q^2} exists if there is an [n,k,d] linear code over F_{q^2}.",
+   "plain": "由 Corollary 4.8 给出。已证明。"
+  },
+  "A8681.claim_13": {
+   "original": "Let C be an [n,k] code with h=h_E(C)>0 and basis c^1..c^k such that c^1..c^h is a basis of Hull_E(C). Then Span{c^i: i=h+1..k} is an Euclidean LCD code.",
+   "plain": "基编码为线性无关族 b:Fin k->F^n，行张成为 C，前 h 个张成为 hull；结论为其余向量张成 LCD。已证明。"
   }
  }
 }

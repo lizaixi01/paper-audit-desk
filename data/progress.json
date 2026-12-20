@@ -2072,11 +2072,11 @@
   },
   "ff66ccff": {
    "user": "ff66ccff",
-   "points": 1132,
-   "todo": 113,
-   "wait": 812,
-   "done": 168,
-   "act_papers": 34,
+   "points": 1157,
+   "todo": 106,
+   "wait": 930,
+   "done": 170,
+   "act_papers": 35,
    "claimed": 0,
    "papers": [
     {
@@ -2338,11 +2338,6 @@
        "why": "The printed lemma says: f′(u) is monotone, |f″(u)|≥m2>0 and |g(u)|≤M, then the integral is ≪M/√m2. Lean instead requires f″ to be monotone and omits the printed hypothesis that f′ is monotone. This silently replaces the printed condition, even if the altered condition may look more natural, so it fa"
       },
       {
-       "id": "A7347.claim_1",
-       "k": "frozen",
-       "label": "Theorem 1.1"
-      },
-      {
        "id": "A7347.claim_2",
        "k": "frozen",
        "label": "Lemma 2.1"
@@ -2361,17 +2356,22 @@
        "id": "A7347.claim_6",
        "k": "frozen",
        "label": "Lemma 2.8"
+      },
+      {
+       "id": "A7347.claim_1",
+       "k": "refuted_wait",
+       "label": "Theorem 1.1"
       }
      ],
      "stages": [
       0,
       1,
-      5,
-      0,
+      4,
+      1,
       0
      ],
-     "todo": 6,
-     "wait": 0,
+     "todo": 5,
+     "wait": 1,
      "done": 0,
      "act": true
     },
@@ -2450,6 +2450,11 @@
      "paper": "2501.15444",
      "title": "Unbiased weighing matrices of weight 9",
      "rows": [
+      {
+       "id": "A8647.claim_1",
+       "k": "pending",
+       "label": "Lemma 4.2"
+      },
       {
        "id": "A2606.claim_15",
        "k": "stuck",
@@ -2638,7 +2643,7 @@
        "id": "A2586.claim_10",
        "label": "Lemma 4.2",
        "why": "The printed lemma says: “Let X be a spherical s-distance set in R^n with A(X)={d_1,d_2,...,d_s}. Then |X|≤ max {1+∑a_j | ...}.” The Lean version replaces max by sSup, permits the empty feasible set and unbounded feasible sets, and restricts X to a Finset rather than the paper's arbitrary spherical s-distance set; these are substantive changes, not merely alternative notation.",
-       "replacement": "A6825",
+       "replacement": "A8647",
        "matched": true
       },
       {
@@ -2778,7 +2783,7 @@
        "id": "A2596.claim_10",
        "label": "Lemma 4.2",
        "why": "The printed LP lemma uses \"max\" over the feasible coefficients, whereas Lean uses Real.sSup. These differ when the feasible objective set is unbounded: Mathlib's sSup of an unbounded-above set is 0, and refute_claim_10 exhibits such a spherical one-distance set. This is a substantive junk-value/optimisation-convention mismatch, not merely a proof gap.",
-       "replacement": "A6825",
+       "replacement": "A8647",
        "matched": true
       },
       {
@@ -2911,19 +2916,26 @@
        "id": "A2606.claim_10",
        "label": "Lemma 4.2",
        "why": "Lemma 4.2 states: 'Then |X| ≤ max { 1 + ∑_{j=1}^s a_j | ∑_{i=1}^s a_i G_k^n(d_i) ≥ -1 (k=1,...,p_{LP}), a_i ≥ 0 }'. In Lean, `sSup` on ℝ returns 0 for sets that are not bounded above; for pL = 1 and d_i > 0, the LP constraint set is unbounded above, so `sSup` yields 0 and forces |X| ≤ 0, which fails for any non-empty X. Furthermore, `gegen` divides by k + n - 3, which hits division by zero when n = 1 and degree is 2.",
-       "replacement": "A6825",
+       "replacement": "A8647",
+       "matched": true
+      },
+      {
+       "id": "A8637.claim_1",
+       "label": "Lemma 4.2",
+       "why": "",
+       "replacement": "A8647",
        "matched": true
       }
      ],
      "stages": [
       0,
-      0,
+      1,
       8,
       10,
       15
      ],
      "todo": 0,
-     "wait": 18,
+     "wait": 19,
      "done": 15,
      "act": true
     },
@@ -2932,21 +2944,35 @@
      "title": "An Optimal Algorithm for the Stacker Crane Problem on Fixed Topologies",
      "rows": [
       {
-       "id": "A7315.claim_1",
-       "k": "disputed",
-       "label": "Theorem 3.1",
-       "why": "The paper states, “For simplicity, we assume that the requests are distinct,” and models R as a set of arcs, but the Lean statement takes an arbitrary finite type R with arbitrary maps aT,aH and never requires the ordered pairs (aT a, aH a) to be distinct. Thus it proves a statement over duplicate-r"
-      },
-      {
-       "id": "A7315.claim_2",
-       "k": "disputed",
-       "label": "Proposition 3.2",
-       "why": "The printed result says “decomposed into at most r non-negative cycle flows.” Lean instead requires exactly r genuine cycle-flow witnesses C_i even when a coefficient λ_i is zero. For example, for f=0 on a cyclic graph whose fixed edge orientation has no directed cycle, the empty decomposition satis"
-      },
-      {
        "id": "A7315.claim_3",
        "k": "frozen",
        "label": "Proposition 3.3"
+      },
+      {
+       "id": "A8682.claim_1",
+       "k": "pending",
+       "label": "Theorem 3.1"
+      },
+      {
+       "id": "A8682.claim_2",
+       "k": "pending",
+       "label": "Proposition 3.2"
+      }
+     ],
+     "history": [
+      {
+       "id": "A7315.claim_1",
+       "label": "Theorem 3.1",
+       "why": "The paper states, “For simplicity, we assume that the requests are distinct,” and models R as a set of arcs, but the Lean statement takes an arbitrary finite type R with arbitrary maps aT,aH and never requires the ordered pairs (aT a, aH a) to be distinct. Thus it proves a statement over duplicate-request multisets as well, rather than retaining the printed hypothesis. The later discussion says duplicates can be handled, but that does not make Theorem 3.1 as printed have this weaker hypothesis.",
+       "replacement": "A8682",
+       "matched": true
+      },
+      {
+       "id": "A7315.claim_2",
+       "label": "Proposition 3.2",
+       "why": "The printed result says “decomposed into at most r non-negative cycle flows.” Lean instead requires exactly r genuine cycle-flow witnesses C_i even when a coefficient λ_i is zero. For example, for f=0 on a cyclic graph whose fixed edge orientation has no directed cycle, the empty decomposition satisfies “at most r,” but no pointwise nonnegative cycle flow exists to fill the required Fin r slots; this can make the Lean statement false even for f=0.",
+       "replacement": "A8682",
+       "matched": true
       }
      ],
      "stages": [
@@ -2956,8 +2982,8 @@
       0,
       0
      ],
-     "todo": 3,
-     "wait": 0,
+     "todo": 1,
+     "wait": 2,
      "done": 0,
      "act": true
     },
@@ -3336,11 +3362,6 @@
        "label": "Example ex-zccs (ZCCS)"
       },
       {
-       "id": "A3351.claim_3",
-       "k": "refuted_wait",
-       "label": "Lemma (Feng-2013)"
-      },
-      {
        "id": "A6751.claim_1",
        "k": "proved_wait",
        "label": "Lemma (Suehiro-1988)"
@@ -3364,6 +3385,11 @@
        "id": "A3351.claim_11",
        "k": "proved",
        "label": "Remark after Theorem th-zccs (optimality)"
+      },
+      {
+       "id": "A3351.claim_3",
+       "k": "published_minor",
+       "label": "Lemma (Feng-2013)"
       },
       {
        "id": "A3351.claim_4",
@@ -3815,12 +3841,12 @@
       0,
       3,
       4,
-      10,
-      4
+      9,
+      5
      ],
      "todo": 0,
-     "wait": 17,
-     "done": 4,
+     "wait": 16,
+     "done": 5,
      "act": true
     },
     {
@@ -3978,36 +4004,6 @@
      "title": "On the packing coloring of base-3 Sierpiński graphs and H-graphs",
      "rows": [
       {
-       "id": "A7326.claim_2",
-       "k": "disputed",
-       "label": "Lemma 1",
-       "why": "The quoted paper sentence is: 'If T^ℓ admits an (n,d)-packing b-coloring such that d + floor{(b−1)/n} ≤ 2^ℓ, then χ_ρ^{d,n}(S^k) ≤ b.' The Lean version correctly preserves the printed swapped '(n,d)' in the hypothesis and the printed d/n expression in the bound. However, the displayed definition of "
-      },
-      {
-       "id": "A7326.claim_3",
-       "k": "disputed",
-       "label": "Theorem 2",
-       "why": "The paper states: 'If k ≥ 5, then χ_ρ(S^k) = 8.' The chromatic sequence and bound in Lean match this statement. Nevertheless, SGraph is defined by the corrected recursive edge rule rather than the displayed edge-set formula with 'j i^{n−1}' and 'i = j', so the Lean graph is not literally the one pri"
-      },
-      {
-       "id": "A7326.claim_4",
-       "k": "disputed",
-       "label": "Theorem 3",
-       "why": "The paper says: 'If k ≥ 2 and n ≥ 2, then χ_ρ^{1,n}(S^k) = 4 for k ≥ 3 and n=2, and 3 otherwise.' The piecewise condition and parameter order in Lean agree with that statement. The problem is the underlying S^k: sierpStep silently replaces the printed i=j and n−1 by the evidently intended distinct-s"
-      },
-      {
-       "id": "A7326.claim_5",
-       "k": "disputed",
-       "label": "Proposition 2",
-       "why": "The paper says: 'If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8', with value 6 at k=2 and value 7 for k in {3,4,5}. The Lean bound 'no 6-coloring' is equivalent to χ ≥ 7 because any coloring with fewer than six labels also gives a six-label coloring. The graph SGraph once again uses the corrected rather than "
-      },
-      {
-       "id": "A7326.claim_6",
-       "k": "disputed",
-       "label": "Proposition 3",
-       "why": "The paper states that χ_ρ^{2,3}(S^k) is 5 for k in {2,3} and 6 for k ≥ 4. The two implications and sequence parameters in Lean match the displayed result. However, the referenced S^k is formalized using the silently corrected edge rule rather than the printed formula containing i=j and the undefined"
-      },
-      {
        "id": "A7326.claim_7",
        "k": "disputed",
        "label": "Lemma 2",
@@ -4020,9 +4016,71 @@
        "why": "The paper states: “If r ≥ 2, then χ_ρ(H(r)) = 5 if r is even, 7 otherwise.” The quantifier range and values match, and omitting surjectivity does not change the minimum number of colors. However the Lehmer formalization of H(r) silently changes the printed edge `wi_{i+1}` into w_{i+1}, and the share"
       },
       {
+       "id": "A8655.claim_2",
+       "k": "pending",
+       "label": "Lemma 1"
+      },
+      {
+       "id": "A8655.claim_3",
+       "k": "pending",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A8655.claim_4",
+       "k": "pending",
+       "label": "Theorem 3"
+      },
+      {
+       "id": "A8655.claim_5",
+       "k": "pending",
+       "label": "Proposition 2"
+      },
+      {
+       "id": "A8655.claim_6",
+       "k": "pending",
+       "label": "Proposition 3"
+      },
+      {
        "id": "A7326.claim_1",
        "k": "refuted_wait",
        "label": "Proposition 1"
+      }
+     ],
+     "history": [
+      {
+       "id": "A7326.claim_2",
+       "label": "Lemma 1",
+       "why": "The quoted paper sentence is: 'If T^ℓ admits an (n,d)-packing b-coloring such that d + floor{(b−1)/n} ≤ 2^ℓ, then χ_ρ^{d,n}(S^k) ≤ b.' The Lean version correctly preserves the printed swapped '(n,d)' in the hypothesis and the printed d/n expression in the bound. However, the displayed definition of S^k uses the undefined j i^{n−1} and the impossible condition 'i = j', while sierpStep instead uses equal-length tails and distinct initial symbols; TGraph is therefore also built on a silently correc",
+       "replacement": "A8655",
+       "matched": true
+      },
+      {
+       "id": "A7326.claim_3",
+       "label": "Theorem 2",
+       "why": "The paper states: 'If k ≥ 5, then χ_ρ(S^k) = 8.' The chromatic sequence and bound in Lean match this statement. Nevertheless, SGraph is defined by the corrected recursive edge rule rather than the displayed edge-set formula with 'j i^{n−1}' and 'i = j', so the Lean graph is not literally the one printed.",
+       "replacement": "A8655",
+       "matched": true
+      },
+      {
+       "id": "A7326.claim_4",
+       "label": "Theorem 3",
+       "why": "The paper says: 'If k ≥ 2 and n ≥ 2, then χ_ρ^{1,n}(S^k) = 4 for k ≥ 3 and n=2, and 3 otherwise.' The piecewise condition and parameter order in Lean agree with that statement. The problem is the underlying S^k: sierpStep silently replaces the printed i=j and n−1 by the evidently intended distinct-symbol and k−1 construction.",
+       "replacement": "A8655",
+       "matched": true
+      },
+      {
+       "id": "A7326.claim_5",
+       "label": "Proposition 2",
+       "why": "The paper says: 'If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8', with value 6 at k=2 and value 7 for k in {3,4,5}. The Lean bound 'no 6-coloring' is equivalent to χ ≥ 7 because any coloring with fewer than six labels also gives a six-label coloring. The graph SGraph once again uses the corrected rather than the literally printed edge definition, so this does not match the printed S^k.",
+       "replacement": "A8655",
+       "matched": true
+      },
+      {
+       "id": "A7326.claim_6",
+       "label": "Proposition 3",
+       "why": "The paper states that χ_ρ^{2,3}(S^k) is 5 for k in {2,3} and 6 for k ≥ 4. The two implications and sequence parameters in Lean match the displayed result. However, the referenced S^k is formalized using the silently corrected edge rule rather than the printed formula containing i=j and the undefined n−1 exponent.",
+       "replacement": "A8655",
+       "matched": true
       }
      ],
      "stages": [
@@ -4032,8 +4090,8 @@
       1,
       0
      ],
-     "todo": 7,
-     "wait": 1,
+     "todo": 2,
+     "wait": 6,
      "done": 0,
      "act": true
     },
@@ -4570,6 +4628,293 @@
      "todo": 1,
      "wait": 0,
      "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1204.3159",
+     "title": "Multialternating graded polynomials and growth of polynomial identities",
+     "rows": [
+      {
+       "id": "A7483.claim_2",
+       "k": "disputed",
+       "label": "Theorem 1.1 (particular sentence)",
+       "why": "三票复核：GPT ok，Claude Sonnet 5.5 与 Gemini Helium 均 problem，按两票裁决。原文明确写 e_{i,j} 为 (i,j) elementary matrix，末句称 “the idempotents $1\\otimes e_{i,j}$ ... are homogeneous of degree $e\\in G$”，未明写 i=j。新版本对一般 i,j 改证实际次数 g_i⁻¹g_j，只对 i=i 证次数 e，且用对角和表达单位元。照印审计应保留原下标并区分其可能笔误；若任务取数学意义上真正的矩阵单位幂等元，则 GPT 认为其语义仅限 i=j，新版"
+      },
+      {
+       "id": "A5891.claim_3",
+       "k": "stuck",
+       "label": "Theorem 1.2"
+      },
+      {
+       "id": "A5891.claim_7",
+       "k": "stuck",
+       "label": "Theorem 2.2"
+      },
+      {
+       "id": "A5891.claim_8",
+       "k": "stuck",
+       "label": "Theorem 2.3"
+      },
+      {
+       "id": "A3523.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: monomial evaluation"
+      },
+      {
+       "id": "A3523.claim_12",
+       "k": "proved_wait",
+       "label": "Proof step: evaluation linearity in coefficients"
+      },
+      {
+       "id": "A3523.claim_13",
+       "k": "proved_wait",
+       "label": "Proof step: codimension at most n!"
+      },
+      {
+       "id": "A3523.claim_14",
+       "k": "proved_wait",
+       "label": "Proof step: codimension depends only on fibre counts"
+      },
+      {
+       "id": "A3523.claim_16",
+       "k": "proved_wait",
+       "label": "Proof step: polynomial domination"
+      },
+      {
+       "id": "A3523.claim_17",
+       "k": "proved_wait",
+       "label": "Proof step: dimension bound (run2)"
+      },
+      {
+       "id": "A3523.claim_18",
+       "k": "proved_wait",
+       "label": "Proof step: from two-sided bounds to root limit"
+      },
+      {
+       "id": "A3523.claim_19",
+       "k": "proved_wait",
+       "label": "Proof step: Grassmann envelope monomial multiplication"
+      },
+      {
+       "id": "A3523.claim_20",
+       "k": "proved_wait",
+       "label": "Proof step: graded components over a multiplicative set span a subalgebra"
+      },
+      {
+       "id": "A3523.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: alternating coefficients give alternating evaluation"
+      },
+      {
+       "id": "A5891.claim_1",
+       "k": "proved_wait",
+       "label": "Theorem 1.1"
+      },
+      {
+       "id": "A5891.claim_10",
+       "k": "proved_wait",
+       "label": "Proof step: alternating polynomial vanishes on repeated values"
+      },
+      {
+       "id": "A5891.claim_18",
+       "k": "proved_wait",
+       "label": "Proof step: two-sided polynomial-exponential bound gives the root limit"
+      },
+      {
+       "id": "A5891.claim_19",
+       "k": "proved_wait",
+       "label": "Proof step: envelope monomial multiplication formula"
+      },
+      {
+       "id": "A5891.claim_20",
+       "k": "proved_wait",
+       "label": "Proof step: a multiplicatively closed degree set spans a subalgebra"
+      },
+      {
+       "id": "A5891.claim_21",
+       "k": "proved_wait",
+       "label": "Proof step: distinct graded components intersect trivially"
+      },
+      {
+       "id": "A5891.claim_4",
+       "k": "proved_wait",
+       "label": "Proposition 1.3"
+      },
+      {
+       "id": "A5891.claim_5",
+       "k": "proved_wait",
+       "label": "Proposition 1.5"
+      },
+      {
+       "id": "A5891.claim_6",
+       "k": "proved_wait",
+       "label": "Lemma 1.7"
+      },
+      {
+       "id": "A5891.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: alternating coefficient gives alternating evaluation"
+      },
+      {
+       "id": "A6726.claim_13",
+       "k": "proved_wait",
+       "label": "Proof step: pattern codimension is at most N!"
+      },
+      {
+       "id": "A6726.claim_14",
+       "k": "proved_wait",
+       "label": "Proof step: codimension depends only on component counts"
+      },
+      {
+       "id": "A6726.claim_17",
+       "k": "proved_wait",
+       "label": "Proof step: dimension bound merged form of (run2)"
+      },
+      {
+       "id": "A5891.claim_11",
+       "k": "proved",
+       "label": "Proof step: monomial polynomial evaluation is the ordered product"
+      },
+      {
+       "id": "A5891.claim_12",
+       "k": "proved",
+       "label": "Proof step: evaluation is linear in the coefficients"
+      },
+      {
+       "id": "A5891.claim_15",
+       "k": "proved",
+       "label": "Proof step: binomial bound in (run2)"
+      },
+      {
+       "id": "A5891.claim_16",
+       "k": "proved",
+       "label": "Proof step: polynomial domination by a monomial"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3523.claim_1",
+       "label": "Theorem 1.1",
+       "why": "卡点：本文该定理是引文（[4] Bahturin-Sehgal-Zaicev），原文未给证明；有限维 G-分级单代数的呈现分类（扭曲群代数张量矩阵代数、初等分级 tuple）是深层结构定理，Mathlib 无 G-分级单代数与扭曲群代数呈现理论。已试方向：把结论逐字编码为模型坐标（modelComp/modelMul/二上循环），并核模型在 r=1、H 平凡、G 平凡等退化情形与印刷公式一致；未找到反例方向（特别句的问题见 claim_2），但存在性本身无形式化证明路线，故记 open。",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_10",
+       "label": "Proof step: alternating polynomial vanishes on repeated values",
+       "why": "The paper uses alternating behaviour on sets, e.g. 'f_t is alternating on each one of the sets X^j_g.' The Lean altCoeff condition includes i=j, where swap i i = 1, forcing c(pi)=-c(pi) and hence c=0 in characteristic zero whenever T is nonempty. Thus the hypothesis excludes every nonzero alternating coefficient function and makes the intended statement vacuous rather than encoding alternation only under genuine transpositions.",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_15",
+       "label": "Proof step: binomial bound in (run2)",
+       "why": "The paper prints \"\\(\\dim F[\\xi_i^{(t)}]_n = \\binom{(k+l)sm+n}{n}\\le (n+(k+l)s)^{(k+l)sm}\\)\". The Lean instead uses the single parameter N simultaneously as the binomial jump and as both the base offset and exponent, i.e. \"(N+n)^N\". This silently replaces the printed base offset (k+l)s by (k+l)sm and so does not reproduce the printed inequality, even though the Lean inequality is a true standard bound.",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_2",
+       "label": "Theorem 1.1 (particular sentence)",
+       "why": "The printed sentence says \"the idempotents \\(1\\otimes e_{i,j}\\) as well as the identity element of \\(A\\) are homogeneous of degree \\(e\\in G\\)\", in the context of components spanned by elements with \"\\(g=g_{i}^{-1}hg_{j}\\)\". The Lean quantifies over all independent pairs i,j, whereas an elementary matrix e_{i,j} is an idempotent only for i=j; for i!=j its model degree need not be 1, so the universal claim is not the printed idempotent statement and is false as formalised.",
+       "replacement": "A7483",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_21",
+       "label": "Proof step: distinct graded components intersect trivially",
+       "why": "",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_3",
+       "label": "Theorem 1.2",
+       "why": "卡点：构造走命题1.3 的循环子群路线（前件 claim_4 本身 open）：各页 Regev 多项式（Formanek [for]，Mathlib 无 Regev 中心多项式）、桥接变量 φ_S 的求值、把不同 f^s_i 同次数变量交错的步骤（原文仅概述）均未形式化；且呈现存在性依赖 claim_1（open）。已试方向：t=1、G 平凡（A=F）时交错集与求值形式可直接验证；模型坐标下 1⊗e_{i,j} 求值目标有定义。未发现反例，但一般构造卡在 Regev 多项式与桥接求值，记 open。",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_4",
+       "label": "Proposition 1.3",
+       "why": "卡点：证明给出的乘积构造 f_t=∏_{g∈G} f_{t,g} 在本文 Perm 系数多项式编码下需把不同变元集的多项式拼接（系数置换拼接、交错性保持、Y_{S} 基数求和 ≤|G|(r-1)）并桥接求值到 1⊗e_{1,1}，拼接引理未形式化；前件各循环子群多项式本身的构造（页 Regev 多项式）亦 open。另 π_{g^l}⊗e_{1,r} 的读法见 plain（需 g^l∈H 的代表元）使前件在某些呈现下可能空洞，此歧义亦未消解。已试方向：核对乘积路线在变元不交时交错与求值逐项相容；未找到反例，记 open。",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_5",
+       "label": "Proposition 1.5",
+       "why": "Proposition 1.5 is stated 'With the above notation' for a finite-dimensional G-graded simple A, but the Lean omits IsGradedSimple S. It also replaces the printed pages in item 3, 'B_{i,k}=span{π_{h_{u,v}}⊗e_{u,v}∈A_S∣…}', by pageSpan slices fixing one total degree γ∈⟨g⟩, so the Lean pages are homogeneous slices rather than the paper's k-pages; this silently changes the definition instead of following the printed proposition.",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_6",
+       "label": "Lemma 1.7",
+       "why": "",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_7",
+       "label": "Theorem 2.2",
+       "why": "The paper states: \"Let $B$ be a finite dimensional $G\\times \\mathbb{Z}_2$-graded algebra over an algebraically closed field of characteristic zero. Then there exist constants $C_1>0, C_2, k_1,k_2$ such that $C_1n^{k_1}p^n \\le c^G_n(E(B)) \\le C_2n^{k_2}p^n$, where $p=p(B)$ is the integer defined in (d).\" Earlier it fixes $B_1,\\ldots,B_k$ as \"$G\\times\\mathbb{Z}_2$-graded simple algebras\" from a Wedderburn-Malcev decomposition. The Lean quantifies over arbitrary Bs/J satisfying weaker conditions: i",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A3523.claim_8",
+       "label": "Theorem 2.3",
+       "why": "卡点：归结于 Theorem 2.2（claim_7 open）加基扩的余维不变性（原文一句带过：graded codimensions do not change by extension of the base field，未引文证明）与包络代数 B 的存在（引 [AB] 表示性定理）。解析步（双边界→根极限）已证（claim_18），但 var^G(A)=var^G(E(B)) 时两边余维数相等（恒等空间相同则商维数相同）在本文包络编码下的识别、以及任意域（非代数闭）到代数闭扩的余维不变性均未形式化。已试方向：c_n 恒为零（零代数，PI 平凡）时极限 0 为整数与结论相容；记 open。",
+       "replacement": "A5891",
+       "matched": true
+      },
+      {
+       "id": "A5891.claim_13",
+       "label": "Proof step: pattern codimension is at most N!",
+       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ { F G A : Type * } [ Field F ] [... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero...；第一版允许 n=0 和任意底域、分次群，第二版沿用该处 n≥1 及全文固定的底域和群。",
+       "replacement": "A6726",
+       "matched": true
+      },
+      {
+       "id": "A5891.claim_14",
+       "label": "Proof step: codimension depends only on component counts",
+       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ { F G A : Type * } [ Field F ] [... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero...；第一版仅陈述对给定置换的不变性，第二版明确以每个分次的出现次数相同为假设。",
+       "replacement": "A6726",
+       "matched": true
+      },
+      {
+       "id": "A5891.claim_17",
+       "label": "Proof step: dimension bound merged form of (run2)",
+       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ ( N m : ℕ ) , ∃ C t : ℕ , ∀... ；第二版: ...∀ ( F W L : Type ) [ Field F ] [ CharZero F ] [ Ring W ] [ Algebra F W ] [ Ring L ] [ Algebra F L ] ( k l s m : ℕ ) , l ≤ k → 0 < s...；第一版只有抽象组合数的多项式界，省去 dim L_n 与 dim T_n 以及印刷的中间界。",
+       "replacement": "A6726",
+       "matched": true
+      },
+      {
+       "id": "A5891.claim_2",
+       "label": "Theorem 1.1 (particular sentence)",
+       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ ( F G : Type ) [ Field F ] [ Group G ]... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero F ]...；第一版把 e_{i,j} 改成对角的 e_{i,i}。",
+       "replacement": "A7483",
+       "matched": true
+      },
+      {
+       "id": "A6726.claim_2",
+       "label": "Theorem 1.1 (particular sentence)",
+       "why": "The printed sentence is: “In particular the idempotents $1\\otimes e_{i,j}$ as well as the identity element of $A$ are homogeneous of degree $e\\in G$.” In the paper this is a consequence of an existential presentation of a fixed finite-dimensional G-graded simple algebra A. The Lean claim instead universally quantifies an arbitrary subgroup H and arbitrary tuple gs, and for every i,j asserts that the standard basis vector indexed by (1_H,i,j) lies in the degree-one span; this requires gs_i = gs_j",
+       "replacement": "A7483",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      3,
+      23,
+      4
+     ],
+     "todo": 1,
+     "wait": 26,
+     "done": 4,
      "act": true
     },
     {
@@ -5567,6 +5912,58 @@
      "act": false
     },
     {
+     "paper": "quant-ph/0508042",
+     "title": "A limit on nonlocality in any world in which communication complexity is not trivial",
+     "rows": [
+      {
+       "id": "A8650.claim_1",
+       "k": "pending",
+       "label": "Lemma 1 (Section 2): all Boolean functions are biased"
+      },
+      {
+       "id": "A8650.claim_2",
+       "k": "pending",
+       "label": "Lemma 2 (Section 2): bounded bias implies trivial probabilistic communication complexity"
+      },
+      {
+       "id": "A8650.claim_3",
+       "k": "pending",
+       "label": "Lemma 3 (Section 2): nonlocal majority with probability q > 5/6 implies bounded bias"
+      },
+      {
+       "id": "A8650.claim_4",
+       "k": "pending",
+       "label": "Lemma 4 (Section 2): nonlocal equality from two perfect nonlocal boxes"
+      },
+      {
+       "id": "A8650.claim_5",
+       "k": "pending",
+       "label": "Lemma 5 (Section 2): nonlocal majority from two perfect nonlocal boxes"
+      },
+      {
+       "id": "A8650.claim_6",
+       "k": "pending",
+       "label": "Theorem 1 (Sections 1 and 3): main theorem"
+      },
+      {
+       "id": "A8650.claim_7",
+       "k": "pending",
+       "label": "Corollary 1 (Section 3)"
+      }
+     ],
+     "stages": [
+      0,
+      7,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 7,
+     "done": 0,
+     "act": false
+    },
+    {
      "paper": "math/9807160",
      "title": "The honeycomb model of GL(n) tensor products I: proof of the saturation conjecture",
      "rows": [
@@ -5886,6 +6283,148 @@
      ],
      "todo": 0,
      "wait": 1,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "2605.20976",
+     "title": "A compensation theorem for the Sylow-integral invariant and counterexamples to an $$A_5$$-characterization conjecture",
+     "rows": [
+      {
+       "id": "A8657.claim_1",
+       "k": "pending",
+       "label": "Theorem 1.1 and falsity of (1.2)"
+      },
+      {
+       "id": "A8657.claim_10",
+       "k": "pending",
+       "label": "Lemma 5.1, Egyptian certificate (5.1) and (5.6)"
+      },
+      {
+       "id": "A8657.claim_11",
+       "k": "pending",
+       "label": "Proposition 5.2, four certificates (5.7), (5.8)"
+      },
+      {
+       "id": "A8657.claim_12",
+       "k": "pending",
+       "label": "Proposition 8.1, old-prime and new-prime necessity (8.2), (8.3)"
+      },
+      {
+       "id": "A8657.claim_13",
+       "k": "pending",
+       "label": "Proposition 8.2, monotonicity in fixed prime support (8.6)"
+      },
+      {
+       "id": "A8657.claim_14",
+       "k": "pending",
+       "label": "Corollary 10.1, implication (10.1) is false"
+      },
+      {
+       "id": "A8657.claim_15",
+       "k": "pending",
+       "label": "Corollary 10.2, gamma not determined by the A5 quotient"
+      },
+      {
+       "id": "A8657.claim_16",
+       "k": "pending",
+       "label": "Corollary 10.3, four pairwise nonisomorphic examples"
+      },
+      {
+       "id": "A8657.claim_17",
+       "k": "pending",
+       "label": "Proposition 11.1, single-defect threshold (11.14), (11.15)"
+      },
+      {
+       "id": "A8657.claim_18",
+       "k": "pending",
+       "label": "Theorem 12.1, prime-set certificate theorem (12.3), (12.5), (12.6)"
+      },
+      {
+       "id": "A8657.claim_19",
+       "k": "pending",
+       "label": "Corollary 13.1, complete nilpotent criterion (13.3), (13.4), (13.5)"
+      },
+      {
+       "id": "A8657.claim_2",
+       "k": "pending",
+       "label": "Definition 2.1, neutral conventions (2.1)"
+      },
+      {
+       "id": "A8657.claim_20",
+       "k": "pending",
+       "label": "Proposition 15.1, center restriction (15.1), (15.2)"
+      },
+      {
+       "id": "A8657.claim_21",
+       "k": "pending",
+       "label": "Values (7.3)"
+      },
+      {
+       "id": "A8657.claim_22",
+       "k": "pending",
+       "label": "Normalizer formulation (14.1), (14.2), (14.4), (14.5), (14.9), (14.11)"
+      },
+      {
+       "id": "A8657.claim_23",
+       "k": "pending",
+       "label": "Defect calculus (11.6)-(11.13) and defect form (11.4), (11.5)"
+      },
+      {
+       "id": "A8657.claim_24",
+       "k": "pending",
+       "label": "Certificate arithmetic (16.3)-(16.6)"
+      },
+      {
+       "id": "A8657.claim_25",
+       "k": "pending",
+       "label": "Structure of the main example (6.2), (6.4), (6.6)"
+      },
+      {
+       "id": "A8657.claim_3",
+       "k": "pending",
+       "label": "Lemma 2.2, direct-product rule (2.2)-(2.4)"
+      },
+      {
+       "id": "A8657.claim_4",
+       "k": "pending",
+       "label": "Corollary 2.3, nilpotent product formula (2.6) and difference (2.7)"
+      },
+      {
+       "id": "A8657.claim_5",
+       "k": "pending",
+       "label": "Lemma 3.1, Sylow data of A5 (3.1) and gamma(A5) = 9/2 (3.2)"
+      },
+      {
+       "id": "A8657.claim_6",
+       "k": "pending",
+       "label": "Theorem 3.2, compensation formula (3.3), (3.4) and criterion (3.6)"
+      },
+      {
+       "id": "A8657.claim_7",
+       "k": "pending",
+       "label": "Corollary 3.3, no one-sided perturbation (3.8), (3.9)"
+      },
+      {
+       "id": "A8657.claim_8",
+       "k": "pending",
+       "label": "Theorem 4.1, prime-power compensation criterion (4.3), (4.5)"
+      },
+      {
+       "id": "A8657.claim_9",
+       "k": "pending",
+       "label": "Corollary 4.2, squarefree criterion (4.11), (4.12)"
+      }
+     ],
+     "stages": [
+      0,
+      25,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 25,
      "done": 0,
      "act": false
     },
@@ -6799,11 +7338,6 @@
        "label": "Proof of Theorem (thm:main), sampling bound"
       },
       {
-       "id": "A2686.claim_5",
-       "k": "refuted_wait",
-       "label": "Proposition (prop:ha, Hoeffding-Azuma Inequality)"
-      },
-      {
        "id": "A2686.claim_6",
        "k": "proved_wait",
        "label": "Proposition (thm:containerforgraphs)"
@@ -6854,6 +7388,11 @@
        "label": "Proof of Lemma (thm:cliques), Case 1 calculation"
       },
       {
+       "id": "A2686.claim_5",
+       "k": "published_minor",
+       "label": "Proposition (prop:ha, Hoeffding-Azuma Inequality)"
+      },
+      {
        "id": "A2686.claim_8",
        "k": "proved",
        "label": "Proof of Theorem (thm:main), Bertrand step"
@@ -6893,12 +7432,12 @@
       0,
       0,
       3,
-      10,
-      5
+      9,
+      6
      ],
      "todo": 0,
-     "wait": 13,
-     "done": 5,
+     "wait": 12,
+     "done": 6,
      "act": false
     },
     {
@@ -6976,6 +7515,83 @@
      ],
      "todo": 0,
      "wait": 4,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "2103.13663",
+     "title": "Sombor Index of Polymers",
+     "rows": [
+      {
+       "id": "A8661.claim_1",
+       "k": "pending",
+       "label": "Proposition 2.1"
+      },
+      {
+       "id": "A8661.claim_10",
+       "k": "pending",
+       "label": "Theorem 3.2"
+      },
+      {
+       "id": "A8661.claim_11",
+       "k": "pending",
+       "label": "Theorem 3.4"
+      },
+      {
+       "id": "A8661.claim_12",
+       "k": "pending",
+       "label": "Theorem 3.5"
+      },
+      {
+       "id": "A8661.claim_2",
+       "k": "pending",
+       "label": "Theorem 2.2"
+      },
+      {
+       "id": "A8661.claim_3",
+       "k": "pending",
+       "label": "Theorem 2.3"
+      },
+      {
+       "id": "A8661.claim_4",
+       "k": "pending",
+       "label": "Theorem 2.4"
+      },
+      {
+       "id": "A8661.claim_5",
+       "k": "pending",
+       "label": "Theorem 2.5"
+      },
+      {
+       "id": "A8661.claim_6",
+       "k": "pending",
+       "label": "Theorem 2.6"
+      },
+      {
+       "id": "A8661.claim_7",
+       "k": "pending",
+       "label": "Theorem 2.7"
+      },
+      {
+       "id": "A8661.claim_8",
+       "k": "pending",
+       "label": "Theorem 2.8"
+      },
+      {
+       "id": "A8661.claim_9",
+       "k": "pending",
+       "label": "Theorem 3.1"
+      }
+     ],
+     "stages": [
+      0,
+      12,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 12,
      "done": 0,
      "act": false
     },
@@ -7427,19 +8043,14 @@
      "title": "On k-Error Linear Complexity of Binary Sequences Derived From Euler Quotients Modulo 2p",
      "rows": [
       {
-       "id": "A2548.claim_10",
-       "k": "stuck",
-       "label": "Theorem klc-p3"
-      },
-      {
        "id": "A2548.claim_2",
        "k": "stuck",
        "label": "Eq. (3)"
       },
       {
-       "id": "A2548.claim_9",
-       "k": "stuck",
-       "label": "Theorem klc-p1"
+       "id": "A2548.claim_10",
+       "k": "proved_wait",
+       "label": "Theorem klc-p3"
       },
       {
        "id": "A2548.claim_4",
@@ -7450,6 +8061,11 @@
        "id": "A2548.claim_5",
        "k": "proved_wait",
        "label": "Lemma EQ-2p"
+      },
+      {
+       "id": "A2548.claim_9",
+       "k": "proved_wait",
+       "label": "Theorem klc-p1"
       },
       {
        "id": "A2548.claim_1",
@@ -7480,8 +8096,8 @@
      "stages": [
       0,
       0,
-      3,
-      2,
+      1,
+      4,
       5
      ],
      "todo": 0,
@@ -7844,6 +8460,90 @@
      "act": false
     },
     {
+     "paper": "1906.07368",
+     "title": "Characterization of subgroup perfect codes in Cayley graphs",
+     "rows": [
+      {
+       "id": "A8656.claim_1",
+       "k": "pending",
+       "label": "Theorem 1.2"
+      },
+      {
+       "id": "A8656.claim_2",
+       "k": "pending",
+       "label": "Corollary 2.2"
+      },
+      {
+       "id": "A8656.claim_3",
+       "k": "pending",
+       "label": "Corollary 2.3"
+      },
+      {
+       "id": "A8656.claim_4",
+       "k": "pending",
+       "label": "Corollary 2.4"
+      },
+      {
+       "id": "A8656.claim_5",
+       "k": "pending",
+       "label": "Theorem 1.3 (a)<->(b)"
+      }
+     ],
+     "stages": [
+      0,
+      5,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 5,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "1905.11949",
+     "title": "A Reciprocity on Finite Abelian Groups Involving Zero-Sum Sequences",
+     "rows": [
+      {
+       "id": "A8665.claim_1",
+       "k": "pending",
+       "label": "Theorem 1.1(1), cardinality part"
+      },
+      {
+       "id": "A8665.claim_2",
+       "k": "pending",
+       "label": "Theorem 1.1(2)"
+      },
+      {
+       "id": "A8665.claim_3",
+       "k": "pending",
+       "label": "Theorem 1.1(3), cardinality part"
+      },
+      {
+       "id": "A8665.claim_4",
+       "k": "pending",
+       "label": "Theorem 1.2"
+      },
+      {
+       "id": "A8665.claim_5",
+       "k": "pending",
+       "label": "Proposition 5.1"
+      }
+     ],
+     "stages": [
+      0,
+      5,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 5,
+     "done": 0,
+     "act": false
+    },
+    {
      "paper": "1905.09424",
      "title": "Resistance distance-based graph invariants and the number of spanning trees of linear crossed octagonal graphs",
      "rows": [
@@ -7910,11 +8610,6 @@
      "title": "Counterexamples to Hedetniemi's conjecture",
      "rows": [
       {
-       "id": "A2868.claim_3",
-       "k": "stuck",
-       "label": "Claim 3"
-      },
-      {
        "id": "A2868.claim_1",
        "k": "proved_wait",
        "label": "Observation 1"
@@ -7928,6 +8623,11 @@
        "id": "A2868.claim_11",
        "k": "proved_wait",
        "label": "Main result: strictness of (H) (final paragraph)"
+      },
+      {
+       "id": "A2868.claim_3",
+       "k": "proved_wait",
+       "label": "Claim 3"
       },
       {
        "id": "A2868.claim_4",
@@ -8067,8 +8767,8 @@
      "stages": [
       0,
       0,
-      1,
-      7,
+      0,
+      8,
       0
      ],
      "todo": 0,
@@ -8534,6 +9234,103 @@
      "act": false
     },
     {
+     "paper": "1703.04346",
+     "title": "Linear codes over Fq which are equivalent to LCD codes",
+     "rows": [
+      {
+       "id": "A8681.claim_1",
+       "k": "pending",
+       "label": "Lemma 3.1"
+      },
+      {
+       "id": "A8681.claim_10",
+       "k": "pending",
+       "label": "Corollary 4.8"
+      },
+      {
+       "id": "A8681.claim_11",
+       "k": "pending",
+       "label": "Corollary 4.9"
+      },
+      {
+       "id": "A8681.claim_12",
+       "k": "pending",
+       "label": "Corollary 4.10"
+      },
+      {
+       "id": "A8681.claim_13",
+       "k": "pending",
+       "label": "Lemma 4.11"
+      },
+      {
+       "id": "A8681.claim_14",
+       "k": "pending",
+       "label": "Theorem 4.12"
+      },
+      {
+       "id": "A8681.claim_15",
+       "k": "pending",
+       "label": "Theorem 4.13"
+      },
+      {
+       "id": "A8681.claim_16",
+       "k": "pending",
+       "label": "Corollary 4.14"
+      },
+      {
+       "id": "A8681.claim_2",
+       "k": "pending",
+       "label": "Lemma 3.2"
+      },
+      {
+       "id": "A8681.claim_3",
+       "k": "pending",
+       "label": "Theorem 4.1"
+      },
+      {
+       "id": "A8681.claim_4",
+       "k": "pending",
+       "label": "Proposition 4.2"
+      },
+      {
+       "id": "A8681.claim_5",
+       "k": "pending",
+       "label": "Corollary 4.3"
+      },
+      {
+       "id": "A8681.claim_6",
+       "k": "pending",
+       "label": "Corollary 4.4"
+      },
+      {
+       "id": "A8681.claim_7",
+       "k": "pending",
+       "label": "Corollary 4.5"
+      },
+      {
+       "id": "A8681.claim_8",
+       "k": "pending",
+       "label": "Theorem 4.6"
+      },
+      {
+       "id": "A8681.claim_9",
+       "k": "pending",
+       "label": "Proposition 4.7"
+      }
+     ],
+     "stages": [
+      0,
+      16,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 16,
+     "done": 0,
+     "act": false
+    },
+    {
      "paper": "1702.03627",
      "title": "Mechanism Design in Social Networks",
      "rows": [
@@ -8751,6 +9548,68 @@
      "act": false
     },
     {
+     "paper": "1701.04165",
+     "title": "Some bounds on binary LCD codes",
+     "rows": [
+      {
+       "id": "A8651.claim_1",
+       "k": "pending",
+       "label": "Lemma 2.4"
+      },
+      {
+       "id": "A8651.claim_2",
+       "k": "pending",
+       "label": "Proposition 2.5"
+      },
+      {
+       "id": "A8651.claim_3",
+       "k": "pending",
+       "label": "Proposition 2.6"
+      },
+      {
+       "id": "A8651.claim_4",
+       "k": "pending",
+       "label": "Lemma 3.1"
+      },
+      {
+       "id": "A8651.claim_5",
+       "k": "pending",
+       "label": "Proposition 3.2"
+      },
+      {
+       "id": "A8651.claim_6",
+       "k": "pending",
+       "label": "Proposition 3.6(i)"
+      },
+      {
+       "id": "A8651.claim_7",
+       "k": "pending",
+       "label": "Proposition 3.6(ii)"
+      },
+      {
+       "id": "A8651.claim_8",
+       "k": "pending",
+       "label": "Proposition 4.2(i)"
+      },
+      {
+       "id": "A8651.claim_9",
+       "k": "pending",
+       "label": "Proposition 4.2(ii)"
+      }
+     ],
+     "stages": [
+      0,
+      9,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 9,
+     "done": 0,
+     "act": false
+    },
+    {
      "paper": "1612.05495",
      "title": "Pair correlations and equidistribution",
      "rows": [
@@ -8856,6 +9715,103 @@
      ],
      "todo": 0,
      "wait": 11,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "1610.07907",
+     "title": "Two Remarks on Eventown and Oddtown Problems",
+     "rows": [
+      {
+       "id": "A8662.claim_1",
+       "k": "pending",
+       "label": "Construction 1"
+      },
+      {
+       "id": "A8662.claim_10",
+       "k": "pending",
+       "label": "Theorem 5"
+      },
+      {
+       "id": "A8662.claim_11",
+       "k": "pending",
+       "label": "Theorem 6 (bound)"
+      },
+      {
+       "id": "A8662.claim_12",
+       "k": "pending",
+       "label": "Theorem 6 (existence)"
+      },
+      {
+       "id": "A8662.claim_13",
+       "k": "pending",
+       "label": "Construction 2"
+      },
+      {
+       "id": "A8662.claim_14",
+       "k": "pending",
+       "label": "Lemma 16"
+      },
+      {
+       "id": "A8662.claim_15",
+       "k": "pending",
+       "label": "Lemma 17"
+      },
+      {
+       "id": "A8662.claim_16",
+       "k": "pending",
+       "label": "Construction 3"
+      },
+      {
+       "id": "A8662.claim_2",
+       "k": "pending",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A8662.claim_3",
+       "k": "pending",
+       "label": "Theorem 3 (first part); Lemma 12"
+      },
+      {
+       "id": "A8662.claim_4",
+       "k": "pending",
+       "label": "Theorem 3 (second part); Lemma 14"
+      },
+      {
+       "id": "A8662.claim_5",
+       "k": "pending",
+       "label": "Theorem 3 sharpness remark (pp.3, 9-10)"
+      },
+      {
+       "id": "A8662.claim_6",
+       "k": "pending",
+       "label": "Theorem 3 remark (p.3)"
+      },
+      {
+       "id": "A8662.claim_7",
+       "k": "pending",
+       "label": "Lemma 11"
+      },
+      {
+       "id": "A8662.claim_8",
+       "k": "pending",
+       "label": "Lemma 13"
+      },
+      {
+       "id": "A8662.claim_9",
+       "k": "pending",
+       "label": "Lemma 15"
+      }
+     ],
+     "stages": [
+      0,
+      16,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 16,
      "done": 0,
      "act": false
     },
@@ -9106,6 +10062,43 @@
      ],
      "todo": 0,
      "wait": 14,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "1605.09223",
+     "title": "On large subsets of $\\mathbb{F}_q^n$ with no three-term arithmetic progression",
+     "rows": [
+      {
+       "id": "A8653.claim_1",
+       "k": "pending",
+       "label": "Proposition 2"
+      },
+      {
+       "id": "A8653.claim_2",
+       "k": "pending",
+       "label": "Theorem 4"
+      },
+      {
+       "id": "A8653.claim_3",
+       "k": "pending",
+       "label": "Unnumbered exponential bound after Theorem 4"
+      },
+      {
+       "id": "A8653.claim_4",
+       "k": "pending",
+       "label": "Corollary 5"
+      }
+     ],
+     "stages": [
+      0,
+      4,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 4,
      "done": 0,
      "act": false
     },
@@ -10330,11 +11323,6 @@
      "title": "A proof of the stability of extremal graphs, Simonovits' stability from Szemerédi's regularity",
      "rows": [
       {
-       "id": "A7473.claim_11",
-       "k": "pending",
-       "label": "Proof step: Turan candidate bound in the proof of Theorem 1"
-      },
-      {
        "id": "A2878.claim_12",
        "k": "stuck",
        "label": "Equation (1) (Erdos-Stone-Simonovits asymptotic, as quoted)"
@@ -10365,11 +11353,6 @@
        "label": "Proof step: the step centers form a clique (s ≤ p)"
       },
       {
-       "id": "A6708.claim_14",
-       "k": "proved_wait",
-       "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2"
-      },
-      {
        "id": "A6708.claim_5",
        "k": "refuted_wait",
        "label": "Equation (3) (eq:co2) as printed: ed(K,T_{n,p}) ≤ n√(t/p)"
@@ -10383,6 +11366,11 @@
        "id": "A6708.claim_8",
        "k": "refuted_wait",
        "label": "Homomorphism criterion (intended): s ≥ χ(F)"
+      },
+      {
+       "id": "A7473.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: Turan candidate bound in the proof of Theorem 1"
       },
       {
        "id": "A2738.claim_7",
@@ -10400,7 +11388,7 @@
        "id": "A2738.claim_1",
        "label": "Theorem 1",
        "why": "",
-       "replacement": "A6708",
+       "replacement": "A7473",
        "matched": true
       },
       {
@@ -10414,7 +11402,7 @@
        "id": "A2738.claim_11",
        "label": "Proof step: Turan candidate bound in the proof of Theorem 1",
        "why": "",
-       "replacement": "A6708",
+       "replacement": "A7473",
        "matched": true
       },
       {
@@ -10428,7 +11416,7 @@
        "id": "A2738.claim_14",
        "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2",
        "why": "",
-       "replacement": "A6708",
+       "replacement": "A7473",
        "matched": true
       },
       {
@@ -10477,14 +11465,14 @@
        "id": "A2738.claim_9",
        "label": "Proof step: Equation (4) degree-sum bound (first step, iterated in the proof of Theorem 1)",
        "why": "",
-       "replacement": "A6708",
+       "replacement": "A7473",
        "matched": true
       },
       {
        "id": "A2878.claim_1",
        "label": "Theorem 1",
        "why": "",
-       "replacement": "A6708",
+       "replacement": "A7473",
        "matched": true
       },
       {
@@ -10519,7 +11507,7 @@
        "id": "A2878.claim_9",
        "label": "Proof step: Equation (4) degree-sum bound (first step, iterated in the proof of Theorem 1)",
        "why": "",
-       "replacement": "A6708",
+       "replacement": "A7473",
        "matched": true
       },
       {
@@ -10528,17 +11516,24 @@
        "why": "The paper first says “The sum of the right hand sides is exactly e(K(V_1, V_2, ..., V_s))”, but then prints “e(K(V_1, V_2, ..., V_p)) ≤ e(T_{n,p})”. The Lean statement silently uses the s-part count and bounds it by the p-part maximum, effectively correcting the printed subscript p to s (or implicitly padding the undefined parts with zeros), which violates the as-printed rule.",
        "replacement": "A7473",
        "matched": true
+      },
+      {
+       "id": "A6708.claim_14",
+       "label": "Proof of (2) step: applying Theorem 1 to H gives e(H0) > e(T_{n,p}) - 4αn^2",
+       "why": "",
+       "replacement": "A7473",
+       "matched": true
       }
      ],
      "stages": [
       0,
-      1,
+      0,
       3,
       7,
       2
      ],
      "todo": 0,
-     "wait": 11,
+     "wait": 10,
      "done": 2,
      "act": false
     },
@@ -13032,14 +14027,66 @@
      "act": false
     },
     {
+     "paper": "1211.3128",
+     "title": "Non-asymptotic Upper Bounds for Deletion Correcting Codes",
+     "rows": [
+      {
+       "id": "A8663.claim_1",
+       "k": "pending",
+       "label": "Theorem 3.1"
+      },
+      {
+       "id": "A8663.claim_2",
+       "k": "pending",
+       "label": "Corollary 3.2"
+      },
+      {
+       "id": "A8663.claim_3",
+       "k": "pending",
+       "label": "Theorem 4.1"
+      },
+      {
+       "id": "A8663.claim_4",
+       "k": "pending",
+       "label": "Corollary 4.2"
+      },
+      {
+       "id": "A8663.claim_5",
+       "k": "pending",
+       "label": "Theorem 4.3"
+      },
+      {
+       "id": "A8663.claim_6",
+       "k": "pending",
+       "label": "Theorem 4.4"
+      },
+      {
+       "id": "A8663.claim_7",
+       "k": "pending",
+       "label": "Theorem 5.1"
+      },
+      {
+       "id": "A8663.claim_8",
+       "k": "pending",
+       "label": "Theorem 5.2"
+      }
+     ],
+     "stages": [
+      0,
+      8,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 8,
+     "done": 0,
+     "act": false
+    },
+    {
      "paper": "1208.5846",
      "title": "An improved upper bound for the argument of the Riemann zeta-function on the critical line II",
      "rows": [
-      {
-       "id": "A7474.claim_4",
-       "k": "pending",
-       "label": "Lemma 1 (intended)"
-      },
       {
        "id": "A6791.claim_1",
        "k": "stuck",
@@ -13091,11 +14138,6 @@
        "label": "Proof step: equation (schle2)"
       },
       {
-       "id": "A2905.claim_3",
-       "k": "refuted_wait",
-       "label": "Lemma 1"
-      },
-      {
        "id": "A2905.claim_5",
        "k": "refuted_wait",
        "label": "Lemma 3"
@@ -13119,6 +14161,11 @@
        "id": "A2905.claim_9",
        "k": "proved_wait",
        "label": "Proof step: derivation of (nbound) from (JF1) and (finalae)"
+      },
+      {
+       "id": "A7474.claim_4",
+       "k": "proved_wait",
+       "label": "Lemma 1 (intended)"
       }
      ],
      "history": [
@@ -13249,6 +14296,13 @@
        "matched": true
       },
       {
+       "id": "A2905.claim_3",
+       "label": "Lemma 1",
+       "why": "",
+       "replacement": "A7474",
+       "matched": true
+      },
+      {
        "id": "A2905.claim_4",
        "label": "Lemma 2",
        "why": "Lemma 2(i) says: \"If there are n zeroes of \\Re a(\\sigma+iT)^N for \\sigma\\in[1/2,\\sigma_1], then there are at least n-1-[NE/\\pi] zeroes in \\sigma\\in[1-\\sigma_1,1/2],\" and (ii) orders all the zeroes and asserts a_\\nu\\ge1-a_\\nu'. The Lean only assumes the u_j are some zeroes, not the complete list, and concludes merely that some m-element subset v exists with the pairing, weakening the printed ordered enumeration; the cast equality for m also excludes negative-count cases. Hence it is not Lemma 2 a",
@@ -13272,13 +14326,60 @@
      ],
      "stages": [
       0,
-      1,
+      0,
       3,
       13,
       0
      ],
      "todo": 0,
-     "wait": 17,
+     "wait": 16,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "1206.3804",
+     "title": "Locally Repairable Codes",
+     "rows": [
+      {
+       "id": "A8664.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A8664.claim_2",
+       "k": "pending",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A8664.claim_3",
+       "k": "pending",
+       "label": "Section 5 construction, locality"
+      },
+      {
+       "id": "A8664.claim_4",
+       "k": "pending",
+       "label": "Section 5 construction, recovery from k nodes"
+      },
+      {
+       "id": "A8664.claim_5",
+       "k": "pending",
+       "label": "Section 5 construction, exact distance"
+      },
+      {
+       "id": "A8664.claim_6",
+       "k": "pending",
+       "label": "Section 5 optimality arithmetic"
+      }
+     ],
+     "stages": [
+      0,
+      6,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 6,
      "done": 0,
      "act": false
     },
@@ -13445,292 +14546,6 @@
      "todo": 0,
      "wait": 9,
      "done": 2,
-     "act": false
-    },
-    {
-     "paper": "1204.3159",
-     "title": "Multialternating graded polynomials and growth of polynomial identities",
-     "rows": [
-      {
-       "id": "A7483.claim_2",
-       "k": "pending",
-       "label": "Theorem 1.1 (particular sentence)"
-      },
-      {
-       "id": "A5891.claim_3",
-       "k": "stuck",
-       "label": "Theorem 1.2"
-      },
-      {
-       "id": "A5891.claim_7",
-       "k": "stuck",
-       "label": "Theorem 2.2"
-      },
-      {
-       "id": "A5891.claim_8",
-       "k": "stuck",
-       "label": "Theorem 2.3"
-      },
-      {
-       "id": "A3523.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: monomial evaluation"
-      },
-      {
-       "id": "A3523.claim_12",
-       "k": "proved_wait",
-       "label": "Proof step: evaluation linearity in coefficients"
-      },
-      {
-       "id": "A3523.claim_13",
-       "k": "proved_wait",
-       "label": "Proof step: codimension at most n!"
-      },
-      {
-       "id": "A3523.claim_14",
-       "k": "proved_wait",
-       "label": "Proof step: codimension depends only on fibre counts"
-      },
-      {
-       "id": "A3523.claim_16",
-       "k": "proved_wait",
-       "label": "Proof step: polynomial domination"
-      },
-      {
-       "id": "A3523.claim_17",
-       "k": "proved_wait",
-       "label": "Proof step: dimension bound (run2)"
-      },
-      {
-       "id": "A3523.claim_18",
-       "k": "proved_wait",
-       "label": "Proof step: from two-sided bounds to root limit"
-      },
-      {
-       "id": "A3523.claim_19",
-       "k": "proved_wait",
-       "label": "Proof step: Grassmann envelope monomial multiplication"
-      },
-      {
-       "id": "A3523.claim_20",
-       "k": "proved_wait",
-       "label": "Proof step: graded components over a multiplicative set span a subalgebra"
-      },
-      {
-       "id": "A3523.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: alternating coefficients give alternating evaluation"
-      },
-      {
-       "id": "A5891.claim_1",
-       "k": "proved_wait",
-       "label": "Theorem 1.1"
-      },
-      {
-       "id": "A5891.claim_10",
-       "k": "proved_wait",
-       "label": "Proof step: alternating polynomial vanishes on repeated values"
-      },
-      {
-       "id": "A5891.claim_18",
-       "k": "proved_wait",
-       "label": "Proof step: two-sided polynomial-exponential bound gives the root limit"
-      },
-      {
-       "id": "A5891.claim_19",
-       "k": "proved_wait",
-       "label": "Proof step: envelope monomial multiplication formula"
-      },
-      {
-       "id": "A5891.claim_20",
-       "k": "proved_wait",
-       "label": "Proof step: a multiplicatively closed degree set spans a subalgebra"
-      },
-      {
-       "id": "A5891.claim_21",
-       "k": "proved_wait",
-       "label": "Proof step: distinct graded components intersect trivially"
-      },
-      {
-       "id": "A5891.claim_4",
-       "k": "proved_wait",
-       "label": "Proposition 1.3"
-      },
-      {
-       "id": "A5891.claim_5",
-       "k": "proved_wait",
-       "label": "Proposition 1.5"
-      },
-      {
-       "id": "A5891.claim_6",
-       "k": "proved_wait",
-       "label": "Lemma 1.7"
-      },
-      {
-       "id": "A5891.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: alternating coefficient gives alternating evaluation"
-      },
-      {
-       "id": "A6726.claim_13",
-       "k": "proved_wait",
-       "label": "Proof step: pattern codimension is at most N!"
-      },
-      {
-       "id": "A6726.claim_14",
-       "k": "proved_wait",
-       "label": "Proof step: codimension depends only on component counts"
-      },
-      {
-       "id": "A6726.claim_17",
-       "k": "proved_wait",
-       "label": "Proof step: dimension bound merged form of (run2)"
-      },
-      {
-       "id": "A5891.claim_11",
-       "k": "proved",
-       "label": "Proof step: monomial polynomial evaluation is the ordered product"
-      },
-      {
-       "id": "A5891.claim_12",
-       "k": "proved",
-       "label": "Proof step: evaluation is linear in the coefficients"
-      },
-      {
-       "id": "A5891.claim_15",
-       "k": "proved",
-       "label": "Proof step: binomial bound in (run2)"
-      },
-      {
-       "id": "A5891.claim_16",
-       "k": "proved",
-       "label": "Proof step: polynomial domination by a monomial"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3523.claim_1",
-       "label": "Theorem 1.1",
-       "why": "卡点：本文该定理是引文（[4] Bahturin-Sehgal-Zaicev），原文未给证明；有限维 G-分级单代数的呈现分类（扭曲群代数张量矩阵代数、初等分级 tuple）是深层结构定理，Mathlib 无 G-分级单代数与扭曲群代数呈现理论。已试方向：把结论逐字编码为模型坐标（modelComp/modelMul/二上循环），并核模型在 r=1、H 平凡、G 平凡等退化情形与印刷公式一致；未找到反例方向（特别句的问题见 claim_2），但存在性本身无形式化证明路线，故记 open。",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_10",
-       "label": "Proof step: alternating polynomial vanishes on repeated values",
-       "why": "The paper uses alternating behaviour on sets, e.g. 'f_t is alternating on each one of the sets X^j_g.' The Lean altCoeff condition includes i=j, where swap i i = 1, forcing c(pi)=-c(pi) and hence c=0 in characteristic zero whenever T is nonempty. Thus the hypothesis excludes every nonzero alternating coefficient function and makes the intended statement vacuous rather than encoding alternation only under genuine transpositions.",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_15",
-       "label": "Proof step: binomial bound in (run2)",
-       "why": "The paper prints \"\\(\\dim F[\\xi_i^{(t)}]_n = \\binom{(k+l)sm+n}{n}\\le (n+(k+l)s)^{(k+l)sm}\\)\". The Lean instead uses the single parameter N simultaneously as the binomial jump and as both the base offset and exponent, i.e. \"(N+n)^N\". This silently replaces the printed base offset (k+l)s by (k+l)sm and so does not reproduce the printed inequality, even though the Lean inequality is a true standard bound.",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_2",
-       "label": "Theorem 1.1 (particular sentence)",
-       "why": "The printed sentence says \"the idempotents \\(1\\otimes e_{i,j}\\) as well as the identity element of \\(A\\) are homogeneous of degree \\(e\\in G\\)\", in the context of components spanned by elements with \"\\(g=g_{i}^{-1}hg_{j}\\)\". The Lean quantifies over all independent pairs i,j, whereas an elementary matrix e_{i,j} is an idempotent only for i=j; for i!=j its model degree need not be 1, so the universal claim is not the printed idempotent statement and is false as formalised.",
-       "replacement": "A7483",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_21",
-       "label": "Proof step: distinct graded components intersect trivially",
-       "why": "",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_3",
-       "label": "Theorem 1.2",
-       "why": "卡点：构造走命题1.3 的循环子群路线（前件 claim_4 本身 open）：各页 Regev 多项式（Formanek [for]，Mathlib 无 Regev 中心多项式）、桥接变量 φ_S 的求值、把不同 f^s_i 同次数变量交错的步骤（原文仅概述）均未形式化；且呈现存在性依赖 claim_1（open）。已试方向：t=1、G 平凡（A=F）时交错集与求值形式可直接验证；模型坐标下 1⊗e_{i,j} 求值目标有定义。未发现反例，但一般构造卡在 Regev 多项式与桥接求值，记 open。",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_4",
-       "label": "Proposition 1.3",
-       "why": "卡点：证明给出的乘积构造 f_t=∏_{g∈G} f_{t,g} 在本文 Perm 系数多项式编码下需把不同变元集的多项式拼接（系数置换拼接、交错性保持、Y_{S} 基数求和 ≤|G|(r-1)）并桥接求值到 1⊗e_{1,1}，拼接引理未形式化；前件各循环子群多项式本身的构造（页 Regev 多项式）亦 open。另 π_{g^l}⊗e_{1,r} 的读法见 plain（需 g^l∈H 的代表元）使前件在某些呈现下可能空洞，此歧义亦未消解。已试方向：核对乘积路线在变元不交时交错与求值逐项相容；未找到反例，记 open。",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_5",
-       "label": "Proposition 1.5",
-       "why": "Proposition 1.5 is stated 'With the above notation' for a finite-dimensional G-graded simple A, but the Lean omits IsGradedSimple S. It also replaces the printed pages in item 3, 'B_{i,k}=span{π_{h_{u,v}}⊗e_{u,v}∈A_S∣…}', by pageSpan slices fixing one total degree γ∈⟨g⟩, so the Lean pages are homogeneous slices rather than the paper's k-pages; this silently changes the definition instead of following the printed proposition.",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_6",
-       "label": "Lemma 1.7",
-       "why": "",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_7",
-       "label": "Theorem 2.2",
-       "why": "The paper states: \"Let $B$ be a finite dimensional $G\\times \\mathbb{Z}_2$-graded algebra over an algebraically closed field of characteristic zero. Then there exist constants $C_1>0, C_2, k_1,k_2$ such that $C_1n^{k_1}p^n \\le c^G_n(E(B)) \\le C_2n^{k_2}p^n$, where $p=p(B)$ is the integer defined in (d).\" Earlier it fixes $B_1,\\ldots,B_k$ as \"$G\\times\\mathbb{Z}_2$-graded simple algebras\" from a Wedderburn-Malcev decomposition. The Lean quantifies over arbitrary Bs/J satisfying weaker conditions: i",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A3523.claim_8",
-       "label": "Theorem 2.3",
-       "why": "卡点：归结于 Theorem 2.2（claim_7 open）加基扩的余维不变性（原文一句带过：graded codimensions do not change by extension of the base field，未引文证明）与包络代数 B 的存在（引 [AB] 表示性定理）。解析步（双边界→根极限）已证（claim_18），但 var^G(A)=var^G(E(B)) 时两边余维数相等（恒等空间相同则商维数相同）在本文包络编码下的识别、以及任意域（非代数闭）到代数闭扩的余维不变性均未形式化。已试方向：c_n 恒为零（零代数，PI 平凡）时极限 0 为整数与结论相容；记 open。",
-       "replacement": "A5891",
-       "matched": true
-      },
-      {
-       "id": "A5891.claim_13",
-       "label": "Proof step: pattern codimension is at most N!",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ { F G A : Type * } [ Field F ] [... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero...；第一版允许 n=0 和任意底域、分次群，第二版沿用该处 n≥1 及全文固定的底域和群。",
-       "replacement": "A6726",
-       "matched": true
-      },
-      {
-       "id": "A5891.claim_14",
-       "label": "Proof step: codimension depends only on component counts",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ { F G A : Type * } [ Field F ] [... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero...；第一版仅陈述对给定置换的不变性，第二版明确以每个分次的出现次数相同为假设。",
-       "replacement": "A6726",
-       "matched": true
-      },
-      {
-       "id": "A5891.claim_17",
-       "label": "Proof step: dimension bound merged form of (run2)",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ ( N m : ℕ ) , ∃ C t : ℕ , ∀... ；第二版: ...∀ ( F W L : Type ) [ Field F ] [ CharZero F ] [ Ring W ] [ Algebra F W ] [ Ring L ] [ Algebra F L ] ( k l s m : ℕ ) , l ≤ k → 0 < s...；第一版只有抽象组合数的多项式界，省去 dim L_n 与 dim T_n 以及印刷的中间界。",
-       "replacement": "A6726",
-       "matched": true
-      },
-      {
-       "id": "A5891.claim_2",
-       "label": "Theorem 1.1 (particular sentence)",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：原版: ...∀ ( F G : Type ) [ Field F ] [ Group G ]... ；第二版: ...∀ ( F A G : Type ) [ Field F ] [ CharZero F ]...；第一版把 e_{i,j} 改成对角的 e_{i,i}。",
-       "replacement": "A7483",
-       "matched": true
-      },
-      {
-       "id": "A6726.claim_2",
-       "label": "Theorem 1.1 (particular sentence)",
-       "why": "The printed sentence is: “In particular the idempotents $1\\otimes e_{i,j}$ as well as the identity element of $A$ are homogeneous of degree $e\\in G$.” In the paper this is a consequence of an existential presentation of a fixed finite-dimensional G-graded simple algebra A. The Lean claim instead universally quantifies an arbitrary subgroup H and arbitrary tuple gs, and for every i,j asserts that the standard basis vector indexed by (1_H,i,j) lies in the degree-one span; this requires gs_i = gs_j",
-       "replacement": "A7483",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      3,
-      23,
-      4
-     ],
-     "todo": 0,
-     "wait": 27,
-     "done": 4,
      "act": false
     },
     {
@@ -15333,6 +16148,28 @@
      "act": false
     },
     {
+     "paper": "1003.3576",
+     "title": "Combinatorial problems in finite fields and Sidon sets",
+     "rows": [
+      {
+       "id": "A8666.claim_1",
+       "k": "pending",
+       "label": "Theorem 2.1"
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 1,
+     "done": 0,
+     "act": false
+    },
+    {
      "paper": "1001.3587",
      "title": "Divergence and quasimorphisms of right-angled Artin groups",
      "rows": [
@@ -15522,11 +16359,6 @@
        "label": "Proposition 6"
       },
       {
-       "id": "A8528.claim_7",
-       "k": "pending",
-       "label": "Proposition 7"
-      },
-      {
        "id": "A8528.claim_8",
        "k": "pending",
        "label": "Proposition 8"
@@ -15545,6 +16377,11 @@
        "id": "A8542.claim_1",
        "k": "pending",
        "label": "Theorem 11"
+      },
+      {
+       "id": "A8646.claim_1",
+       "k": "pending",
+       "label": "Proposition 7"
       }
      ],
      "history": [
@@ -15560,6 +16397,20 @@
        "label": "Theorem 11",
        "why": "未证：正向需要命题 10 的分解与秩次可加性；反向需要四项分解与填充论证（论文的直接构造只覆盖 mu+delta+eps ≤ d 的情形，其余可行情形需额外论证）。",
        "replacement": "A8542",
+       "matched": true
+      },
+      {
+       "id": "A8528.claim_7",
+       "label": "Proposition 7",
+       "why": "未证：证明需要约化行最简形（RRE）的构造与性质，Mathlib 中没有现成的 RRE 工具，需从头搭建，超出本次范围。",
+       "replacement": "A8646",
+       "matched": true
+      },
+      {
+       "id": "A8636.claim_1",
+       "label": "Proposition 7",
+       "why": "",
+       "replacement": "A8646",
        "matched": true
       }
      ],
@@ -15613,7 +16464,41 @@
      "act": false
     }
    ],
-   "duties": []
+   "duties": [
+    {
+     "id": "A4369.claim_22",
+     "k": "duty",
+     "paper": "2412.04944",
+     "title": "Triangular norms on finite lattices",
+     "next": "python3 desk.py second A4369.claim_22 second.lean --wait --json",
+     "say": "复核：只照论文原文把 §2, after Definition 2.2, spanning 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "§2, after Definition 2.2, spanning",
+     "since": "2026-12-20T05:37:13Z",
+     "until": "2026-12-21T05:37:13Z"
+    },
+    {
+     "id": "A4369.claim_38",
+     "k": "duty",
+     "paper": "2412.04944",
+     "title": "Triangular norms on finite lattices",
+     "next": "python3 desk.py second A4369.claim_38 second.lean --wait --json",
+     "say": "复核：只照论文原文把 §5, displayed order isomorphism before the power set argument 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "§5, displayed order isomorphism before the power set argument",
+     "since": "2026-12-20T05:37:13Z",
+     "until": "2026-12-21T05:37:13Z"
+    },
+    {
+     "id": "A4369.claim_5",
+     "k": "duty",
+     "paper": "2412.04944",
+     "title": "Triangular norms on finite lattices",
+     "next": "python3 desk.py second A4369.claim_5 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 4.1 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 4.1",
+     "since": "2026-12-20T05:37:13Z",
+     "until": "2026-12-21T05:37:13Z"
+    }
+   ]
   },
   "gengmj": {
    "user": "gengmj",
@@ -16864,13 +17749,59 @@
   },
   "jingyi0818": {
    "user": "jingyi0818",
-   "points": 38,
-   "todo": 0,
-   "wait": 23,
+   "points": 48,
+   "todo": 4,
+   "wait": 20,
    "done": 0,
-   "act_papers": 1,
+   "act_papers": 2,
    "claimed": 0,
    "papers": [
+    {
+     "paper": "1011.3342",
+     "title": "Intersecting Families of Permutations",
+     "rows": [
+      {
+       "id": "A7464.claim_1",
+       "k": "disputed",
+       "label": "Theorem (one-intersecting)",
+       "why": "The paper states: “For any n ∈ ℕ, if I ⊂ S_n is 1-intersecting, then |I| ≤ (n−1)!.” The Lean statement also includes n = 0, where Nat subtraction truncates n−1 to 0 and hence changes the right-hand side to 0! = 1, although the printed formula presupposes n ≥ 1 because (−1)! is not defined. This intr"
+      },
+      {
+       "id": "A7464.claim_2",
+       "k": "frozen",
+       "label": "Theorem (thm:final-result)"
+      },
+      {
+       "id": "A7464.claim_3",
+       "k": "frozen",
+       "label": "Theorem (thm:X-main)"
+      },
+      {
+       "id": "A7464.claim_4",
+       "k": "frozen",
+       "label": "Theorem (main-theorem)"
+      }
+     ],
+     "missing": [
+      "Lemma (Schur's Lemma)",
+      "Theorem (thm:spechtmodules)",
+      "Theorem (thm:transpose-sign)",
+      "Lemma (lemma:kostka)",
+      "Lemma (lemma:cycle-measure)",
+      "Corollary (Boolean V_1)"
+     ],
+     "stages": [
+      0,
+      1,
+      3,
+      0,
+      0
+     ],
+     "todo": 4,
+     "wait": 0,
+     "done": 0,
+     "act": true
+    },
     {
      "paper": "0912.3599",
      "title": "Robust Principal Component Analysis?",
@@ -16922,6 +17853,28 @@
      "wait": 1,
      "done": 0,
      "act": true
+    },
+    {
+     "paper": "math/0212070",
+     "title": "The strong perfect graph theorem",
+     "rows": [
+      {
+       "id": "A8624.claim_1",
+       "k": "pending",
+       "label": "Theorem 1.1"
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 1,
+     "done": 0,
+     "act": false
     },
     {
      "paper": "1803.01422",
@@ -17035,43 +17988,6 @@
      "act": false
     },
     {
-     "paper": "1011.3342",
-     "title": "Intersecting Families of Permutations",
-     "rows": [
-      {
-       "id": "A7464.claim_1",
-       "k": "pending",
-       "label": "Theorem (one-intersecting)"
-      },
-      {
-       "id": "A7464.claim_2",
-       "k": "pending",
-       "label": "Theorem (thm:final-result)"
-      },
-      {
-       "id": "A7464.claim_3",
-       "k": "pending",
-       "label": "Theorem (thm:X-main)"
-      },
-      {
-       "id": "A7464.claim_4",
-       "k": "pending",
-       "label": "Theorem (main-theorem)"
-      }
-     ],
-     "stages": [
-      0,
-      4,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 4,
-     "done": 0,
-     "act": false
-    },
-    {
      "paper": "0903.3131",
      "title": "Matrix Completion With Noise",
      "rows": [
@@ -17121,6 +18037,17 @@
    ],
    "duties": [
     {
+     "id": "A5510.claim_36",
+     "k": "duty",
+     "paper": "2609.16052",
+     "title": "Completeness of the Fuzzy Order on Fuzzy Numbers",
+     "next": "python3 desk.py second A5510.claim_36 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Remark 3.7, unrestricted metric reading (p.7) 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Remark 3.7, unrestricted metric reading (p.7)",
+     "since": "2026-12-20T04:18:59Z",
+     "until": "2026-12-21T04:18:59Z"
+    },
+    {
      "id": "A4062s10.claim_1",
      "k": "peer_equiv",
      "paper": "2210.12249",
@@ -17139,6 +18066,16 @@
      "say": "证明你的第二版和原版等价，证出来拿复核分",
      "label": "Theorem 2.5 (iii)",
      "of": "A4062.claim_12"
+    },
+    {
+     "id": "A5510s9.claim_1",
+     "k": "peer_equiv",
+     "paper": "2609.16052",
+     "title": "Completeness of the Fuzzy Order on Fuzzy Numbers",
+     "next": "python3 desk.py equiv A5510.claim_9 A5510s9.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Proposition 4.5 (p.8)",
+     "of": "A5510.claim_9"
     }
    ]
   },
@@ -17662,10 +18599,10 @@
   },
   "lizaixi01": {
    "user": "lizaixi01",
-   "points": 1502,
+   "points": 1518,
    "todo": 108,
-   "wait": 862,
-   "done": 253,
+   "wait": 856,
+   "done": 259,
    "act_papers": 51,
    "claimed": 0,
    "papers": [
@@ -18817,11 +19754,6 @@
        "label": "Theorem 4.4"
       },
       {
-       "id": "A4065.claim_2",
-       "k": "confirmed_wait",
-       "label": "Theorem 4.1"
-      },
-      {
        "id": "A4065.claim_3",
        "k": "refuted_wait",
        "label": "Theorem 4.2"
@@ -18855,6 +19787,11 @@
        "id": "A4065.claim_1",
        "k": "published",
        "label": "Theorem 3.1"
+      },
+      {
+       "id": "A4065.claim_2",
+       "k": "published",
+       "label": "Theorem 4.1"
       },
       {
        "id": "A4065.claim_5",
@@ -18897,12 +19834,12 @@
       0,
       0,
       7,
-      3,
-      6
+      2,
+      7
      ],
      "todo": 7,
-     "wait": 3,
-     "done": 6,
+     "wait": 2,
+     "done": 7,
      "act": true
     },
     {
@@ -28694,11 +29631,6 @@
        "label": "Lemma 6.4"
       },
       {
-       "id": "A3555.claim_2",
-       "k": "refuted_wait",
-       "label": "Lemma 9.3"
-      },
-      {
        "id": "A3555.claim_20",
        "k": "proved_wait",
        "label": "Lemma 6.5"
@@ -28747,6 +29679,11 @@
        "id": "A3555.claim_13",
        "k": "published_minor",
        "label": "Claim 2.2"
+      },
+      {
+       "id": "A3555.claim_2",
+       "k": "published_minor",
+       "label": "Lemma 9.3"
       }
      ],
      "history": [
@@ -28783,12 +29720,12 @@
       0,
       1,
       7,
-      17,
-      2
+      16,
+      3
      ],
      "todo": 1,
-     "wait": 24,
-     "done": 2,
+     "wait": 23,
+     "done": 3,
      "act": true
     },
     {
@@ -29629,7 +30566,7 @@
       },
       {
        "id": "A3039.claim_4",
-       "k": "proved_wait",
+       "k": "proved",
        "label": "Lemma A.1"
       }
      ],
@@ -29637,12 +30574,12 @@
       0,
       0,
       0,
-      4,
-      0
+      3,
+      1
      ],
      "todo": 0,
-     "wait": 4,
-     "done": 0,
+     "wait": 3,
+     "done": 1,
      "act": false
     },
     {
@@ -29967,14 +30904,14 @@
        "label": "Proposition 4.4"
       },
       {
-       "id": "A3038.claim_6",
-       "k": "proved_wait",
-       "label": "Proposition 5.2 (1)"
-      },
-      {
        "id": "A3038.claim_3",
        "k": "proved",
        "label": "Proposition 4.1"
+      },
+      {
+       "id": "A3038.claim_6",
+       "k": "proved",
+       "label": "Proposition 5.2 (1)"
       },
       {
        "id": "A3038.claim_7",
@@ -29986,12 +30923,12 @@
       0,
       0,
       1,
-      4,
-      2
+      3,
+      3
      ],
      "todo": 0,
-     "wait": 5,
-     "done": 2,
+     "wait": 4,
+     "done": 3,
      "act": false
     },
     {
@@ -30637,11 +31574,6 @@
        "label": "Theorem 1.7"
       },
       {
-       "id": "A3408.claim_4",
-       "k": "refuted_wait",
-       "label": "Theorem A.1"
-      },
-      {
        "id": "A3408.claim_1",
        "k": "proved",
        "label": "Lemma 1.4"
@@ -30655,6 +31587,11 @@
        "id": "A3408.claim_3",
        "k": "proved",
        "label": "Lemma A.8"
+      },
+      {
+       "id": "A3408.claim_4",
+       "k": "published_minor",
+       "label": "Theorem A.1"
       },
       {
        "id": "A3408.claim_5",
@@ -30715,12 +31652,12 @@
       0,
       0,
       3,
-      1,
-      5
+      0,
+      6
      ],
      "todo": 0,
-     "wait": 4,
-     "done": 5,
+     "wait": 3,
+     "done": 6,
      "act": false
     },
     {
@@ -31480,37 +32417,6 @@
        "label": "Lemma 4.5",
        "why": "Printed Lemma 4.5 states, under its standing assumptions, that \"For any x,y in g, overline((omega_0(x),omega_0(y)))=(x,y)\", where the bilinear form is fixed and normalized so that the maximal root satisfies (theta,theta)=2. The Lean claim instead quantifies over arbitrary B and over roots θ with extra conditions (nonnegative integrality of theta minus every root and existence of t with B(t,t)=2), and does not state the printed normalization on the maximal root. Thus it is not a faithful as-print",
        "replacement": "A3021",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      0,
-      0,
-      1,
-      0
-     ],
-     "todo": 0,
-     "wait": 1,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1307.3965",
-     "title": "The hyperbolic Ax-Lindemann-Weierstraß conjecture",
-     "rows": [
-      {
-       "id": "A3264.claim_1",
-       "k": "refuted_wait",
-       "label": "Lemma 5.3"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3052.claim_1",
-       "label": "Lemma 5.3",
-       "why": "The printed lemma states: \"There exist a positive number C such that for all phi in End E_Z, (1/C) H_class(phi) <= H(phi) <= C H_class(phi).\" Immediately before this, however, the paper says: \"In particular if phi in End E_Z then H_class(phi)=|phi|_infty,\" where |phi|_infty=max_{i,j}|phi_{ij}|, so the printed identity gives H_class(0)=0. The Lean instead defines the classical height through max(|numerator|,denominator) for each entry, hence its value at the zero matrix is 1, silently inserting t",
-       "replacement": "A3264",
        "matched": true
       }
      ],
@@ -34067,6 +34973,37 @@
      "wait": 0,
      "done": 4,
      "act": false
+    },
+    {
+     "paper": "1307.3965",
+     "title": "The hyperbolic Ax-Lindemann-Weierstraß conjecture",
+     "rows": [
+      {
+       "id": "A3264.claim_1",
+       "k": "published_minor",
+       "label": "Lemma 5.3"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3052.claim_1",
+       "label": "Lemma 5.3",
+       "why": "The printed lemma states: \"There exist a positive number C such that for all phi in End E_Z, (1/C) H_class(phi) <= H(phi) <= C H_class(phi).\" Immediately before this, however, the paper says: \"In particular if phi in End E_Z then H_class(phi)=|phi|_infty,\" where |phi|_infty=max_{i,j}|phi_{ij}|, so the printed identity gives H_class(0)=0. The Lean instead defines the classical height through max(|numerator|,denominator) for each entry, hence its value at the zero matrix is 1, silently inserting t",
+       "replacement": "A3264",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "todo": 0,
+     "wait": 0,
+     "done": 1,
+     "act": false
     }
    ],
    "duties": []
@@ -34132,11 +35069,11 @@
   },
   "manganese-ds": {
    "user": "manganese-ds",
-   "points": 2447,
+   "points": 2457,
    "todo": 0,
    "wait": 291,
    "done": 0,
-   "act_papers": 6,
+   "act_papers": 3,
    "claimed": 0,
    "papers": [
     {
@@ -34214,127 +35151,9 @@
      "act": true
     },
     {
-     "paper": "1404.6264",
-     "title": "EXTRA: An Exact First-Order Algorithm for Decentralized Consensus Optimization",
-     "rows": [
-      {
-       "id": "A7481.claim_1",
-       "k": "pending",
-       "label": "Theorem 3.3"
-      },
-      {
-       "id": "A7481.claim_2",
-       "k": "pending",
-       "label": "Theorem 3.5"
-      },
-      {
-       "id": "A7481.claim_3",
-       "k": "pending",
-       "label": "Proposition 3.6"
-      },
-      {
-       "id": "A7481.claim_4",
-       "k": "pending",
-       "label": "Theorem 3.7"
-      },
-      {
-       "id": "A6744.claim_1",
-       "k": "proved_wait",
-       "label": "Proposition 2.1"
-      },
-      {
-       "id": "A6744.claim_2",
-       "k": "proved_wait",
-       "label": "Proposition 2.2"
-      },
-      {
-       "id": "A6744.claim_3",
-       "k": "proved_wait",
-       "label": "Lemma 3.1"
-      },
-      {
-       "id": "A6744.claim_4",
-       "k": "proved_wait",
-       "label": "Lemma 3.2"
-      },
-      {
-       "id": "A6744.claim_6",
-       "k": "proved_wait",
-       "label": "Proposition 3.4"
-      }
-     ],
-     "missing": [
-      "Theorem 3.3",
-      "Theorem 3.5",
-      "Proposition 3.6",
-      "Theorem 3.7"
-     ],
-     "history": [
-      {
-       "id": "A6744.claim_5",
-       "label": "Theorem 3.3",
-       "why": "The paper allows each Lipschitz constant to satisfy L_{f_i} >= 0 and then states the condition alpha < 2 lambda_min(Wt)/Lf. Lean computes extraLf as the maximum of the L_i, which may be 0, and uses Real division, where 0 is the default value upon division by zero; consequently 0 < alpha < 0 becomes impossible whenever Lf = 0. This silently omits the constant-gradient case instead of handling the zero denominator, even though the printed bound is not meaningful at Lf = 0.",
-       "replacement": "A7481",
-       "matched": true
-      },
-      {
-       "id": "A6744.claim_7",
-       "label": "Theorem 3.5",
-       "why": "Printed Theorem 3.5 says “In the same setting of Theorem 3.3, the following rates hold” and lists those four groups of six asymptotics. The Lean statement gets the rates, strict step-size bound, q^k, U, and residual definitions right. However, extraAssump1 omits part 1 of Assumption 2.1, the connected-network decentralized zero-entry condition, retaining only parts 2–4; it also permits p = 0 although the paper states “The analysis and results of this paper hold for all p≥1.”",
-       "replacement": "A7481",
-       "matched": true
-      },
-      {
-       "id": "A6744.claim_8",
-       "label": "Proposition 3.6",
-       "why": "Printed Proposition 3.6 says “Under Assumptions 2.1 and 3.1, the following two statements are equivalent” and adds “the strong convexity constant of g is no less than that of \\bar{f}.” The Lean thresholds, average-gradient definition, penalty gradient factor 1/(2α), equivalence, and μ ≤ μg condition are faithful. But extraAssump1 again drops Assumption 2.1(1), and the quantifier over p includes p = 0 rather than the paper’s p≥1 convention.",
-       "replacement": "A7481",
-       "matched": true
-      },
-      {
-       "id": "A6744.claim_9",
-       "label": "Theorem 3.7",
-       "why": "Printed Theorem 3.7 states that when g is restricted strongly convex with constant μg and “α < 2 μg λ_min(BW)/L_f²”, there is δ > 0 with the contraction inequality and the two linear-rate consequences. The Lean statement reproduces the strict inequality, all k, the optimal pair conditions, and the squared norm rates correctly. It nevertheless omits Assumption 2.1(1) in extraAssump1 and allows p = 0 despite the paper’s p≥1 convention.",
-       "replacement": "A7481",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      4,
-      0,
-      5,
-      0
-     ],
-     "todo": 0,
-     "wait": 9,
-     "done": 0,
-     "act": true
-    },
-    {
      "paper": "1209.2385",
      "title": "A Unified Convergence Analysis of Block Successive Minimization Methods for Nonsmooth Optimization",
      "rows": [
-      {
-       "id": "A7472.claim_1",
-       "k": "pending",
-       "label": "Proposition 1"
-      },
-      {
-       "id": "A7472.claim_2",
-       "k": "pending",
-       "label": "Proposition 2"
-      },
-      {
-       "id": "A7472.claim_3",
-       "k": "pending",
-       "label": "Corollary 2(b)"
-      },
-      {
-       "id": "A7472.claim_4",
-       "k": "pending",
-       "label": "Corollary 3"
-      },
       {
        "id": "A8324.claim_1",
        "k": "pending",
@@ -34369,15 +35188,31 @@
        "id": "A6793.claim_7",
        "k": "refuted_wait",
        "label": "Theorem 3"
+      },
+      {
+       "id": "A7472.claim_1",
+       "k": "proved_wait",
+       "label": "Proposition 1"
+      },
+      {
+       "id": "A7472.claim_2",
+       "k": "refuted_wait",
+       "label": "Proposition 2"
+      },
+      {
+       "id": "A7472.claim_3",
+       "k": "refuted_wait",
+       "label": "Corollary 2(b)"
+      },
+      {
+       "id": "A7472.claim_4",
+       "k": "refuted_wait",
+       "label": "Corollary 3"
       }
      ],
      "missing": [
-      "Proposition 1",
-      "Proposition 2",
       "Theorem 4",
-      "Corollary 2(a)",
-      "Corollary 2(b)",
-      "Corollary 3"
+      "Corollary 2(a)"
      ],
      "history": [
       {
@@ -34425,167 +35260,13 @@
      ],
      "stages": [
       0,
-      6,
+      2,
       0,
-      5,
+      9,
       0
      ],
      "todo": 0,
      "wait": 11,
-     "done": 0,
-     "act": true
-    },
-    {
-     "paper": "1205.5073",
-     "title": "Secure estimation and control for cyber-physical systems under adversarial attacks",
-     "rows": [
-      {
-       "id": "A7471.claim_1",
-       "k": "pending",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A6806.claim_2",
-       "k": "proved_wait",
-       "label": "Proposition 2"
-      },
-      {
-       "id": "A6806.claim_3",
-       "k": "proved_wait",
-       "label": "Proposition 3"
-      },
-      {
-       "id": "A6806.claim_4",
-       "k": "refuted_wait",
-       "label": "Proposition 4"
-      },
-      {
-       "id": "A6806.claim_5",
-       "k": "proved_wait",
-       "label": "Lemma 1"
-      },
-      {
-       "id": "A6806.claim_6",
-       "k": "proved_wait",
-       "label": "Proposition 5"
-      },
-      {
-       "id": "A6806.claim_7",
-       "k": "proved_wait",
-       "label": "Proposition 6"
-      },
-      {
-       "id": "A6806.claim_8",
-       "k": "refuted_wait",
-       "label": "Proposition 7"
-      },
-      {
-       "id": "A6806.claim_9",
-       "k": "proved_wait",
-       "label": "Proposition 8"
-      }
-     ],
-     "missing": [
-      "Proposition 1",
-      "Theorem 1"
-     ],
-     "history": [
-      {
-       "id": "A6806.claim_1",
-       "label": "Proposition 1",
-       "why": "The printed proposition says that there exist errors such that “A^t x_a + e_a^{(t)} = A^t x_b + e_b^{(t)}” for all t, with no output matrix C in that displayed equation. The Lean proposition instead uses C A^t x_a + e_a^(t) = C A^t x_b + e_b^(t). This is a dimensionally sensible correction, but it silently repairs an evident misprint, contrary to the as-printed requirement.",
-       "replacement": "A7471",
-       "matched": true
-      },
-      {
-       "id": "A6806.claim_10",
-       "label": "Theorem 1",
-       "why": "The printed theorem quantifies over attack sequences “e ∈ E_{q,T}”, where E_{q,T} consists of finite T-step attack sequences, and it does not restrict the Lean-style attack to an infinite horizon. The Lean statement instead assumes a single sensor set of cardinality at most q supporting an infinite sequence e : N → R^p at every time, effectively replacing the paper’s finite-horizon E_{q,T} condition (whose T is left implicit in the printed theorem) rather than reproducing it. The decay constants",
-       "replacement": "A7471",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      0,
-      8,
-      0
-     ],
-     "todo": 0,
-     "wait": 9,
-     "done": 0,
-     "act": true
-    },
-    {
-     "paper": "0810.3286",
-     "title": "A Singular Value Thresholding Algorithm for Matrix Completion",
-     "rows": [
-      {
-       "id": "A7469.claim_1",
-       "k": "pending",
-       "label": "Lemma 4.1"
-      },
-      {
-       "id": "A7469.claim_2",
-       "k": "pending",
-       "label": "Lemma 4.3"
-      },
-      {
-       "id": "A6675.claim_1",
-       "k": "proved_wait",
-       "label": "Theorem 2.1"
-      },
-      {
-       "id": "A6675.claim_2",
-       "k": "proved_wait",
-       "label": "Theorem 3.1"
-      },
-      {
-       "id": "A6675.claim_4",
-       "k": "proved_wait",
-       "label": "Theorem 4.2"
-      },
-      {
-       "id": "A6675.claim_6",
-       "k": "proved_wait",
-       "label": "Theorem 4.4"
-      },
-      {
-       "id": "A6675.claim_7",
-       "k": "proved_wait",
-       "label": "Corollary 4.5"
-      }
-     ],
-     "missing": [
-      "Lemma 4.1",
-      "Lemma 4.3"
-     ],
-     "history": [
-      {
-       "id": "A6675.claim_3",
-       "label": "Lemma 4.1",
-       "why": "The paper introduces f_τ by saying “we set f_τ(X) = τ‖X‖_* + (1/2)‖X‖_F² for some fixed τ > 0” before stating: “Let Z ∈ ∂f_τ(X) and Z′ ∈ ∂f_τ(X′). Then ⟨Z−Z′, X−X′⟩ ≥ ‖X−X′‖_F².” Lean instead quantifies over every τ ≥ 0, so it strictly widens the printed range even though the inequality is also true at τ = 0.",
-       "replacement": "A7469",
-       "matched": true
-      },
-      {
-       "id": "A6675.claim_5",
-       "label": "Lemma 4.3",
-       "why": "The paper states: “Let (X*,y*) be a primal-dual optimal pair for (3.2). Then for each δ > 0, y* obeys y* = [y* + δF(X*)]_+.” The surrounding section fixes τ > 0, specializes F to convex component functions, and assumes F is Lipschitz before this lemma. Lean drops the positivity condition on τ and imposes neither convexity nor the Lipschitz assumption, merely assuming the stronger saddle-point predicate; this is a broader proposition than the printed one even though it is mathematically true.",
-       "replacement": "A7469",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      2,
-      0,
-      5,
-      0
-     ],
-     "todo": 0,
-     "wait": 7,
      "done": 0,
      "act": true
     },
@@ -35358,6 +36039,98 @@
      "act": false
     },
     {
+     "paper": "1404.6264",
+     "title": "EXTRA: An Exact First-Order Algorithm for Decentralized Consensus Optimization",
+     "rows": [
+      {
+       "id": "A6744.claim_1",
+       "k": "proved_wait",
+       "label": "Proposition 2.1"
+      },
+      {
+       "id": "A6744.claim_2",
+       "k": "proved_wait",
+       "label": "Proposition 2.2"
+      },
+      {
+       "id": "A6744.claim_3",
+       "k": "proved_wait",
+       "label": "Lemma 3.1"
+      },
+      {
+       "id": "A6744.claim_4",
+       "k": "proved_wait",
+       "label": "Lemma 3.2"
+      },
+      {
+       "id": "A6744.claim_6",
+       "k": "proved_wait",
+       "label": "Proposition 3.4"
+      },
+      {
+       "id": "A7481.claim_1",
+       "k": "proved_wait",
+       "label": "Theorem 3.3"
+      },
+      {
+       "id": "A7481.claim_2",
+       "k": "proved_wait",
+       "label": "Theorem 3.5"
+      },
+      {
+       "id": "A7481.claim_3",
+       "k": "refuted_wait",
+       "label": "Proposition 3.6"
+      },
+      {
+       "id": "A7481.claim_4",
+       "k": "proved_wait",
+       "label": "Theorem 3.7"
+      }
+     ],
+     "history": [
+      {
+       "id": "A6744.claim_5",
+       "label": "Theorem 3.3",
+       "why": "The paper allows each Lipschitz constant to satisfy L_{f_i} >= 0 and then states the condition alpha < 2 lambda_min(Wt)/Lf. Lean computes extraLf as the maximum of the L_i, which may be 0, and uses Real division, where 0 is the default value upon division by zero; consequently 0 < alpha < 0 becomes impossible whenever Lf = 0. This silently omits the constant-gradient case instead of handling the zero denominator, even though the printed bound is not meaningful at Lf = 0.",
+       "replacement": "A7481",
+       "matched": true
+      },
+      {
+       "id": "A6744.claim_7",
+       "label": "Theorem 3.5",
+       "why": "Printed Theorem 3.5 says “In the same setting of Theorem 3.3, the following rates hold” and lists those four groups of six asymptotics. The Lean statement gets the rates, strict step-size bound, q^k, U, and residual definitions right. However, extraAssump1 omits part 1 of Assumption 2.1, the connected-network decentralized zero-entry condition, retaining only parts 2–4; it also permits p = 0 although the paper states “The analysis and results of this paper hold for all p≥1.”",
+       "replacement": "A7481",
+       "matched": true
+      },
+      {
+       "id": "A6744.claim_8",
+       "label": "Proposition 3.6",
+       "why": "Printed Proposition 3.6 says “Under Assumptions 2.1 and 3.1, the following two statements are equivalent” and adds “the strong convexity constant of g is no less than that of \\bar{f}.” The Lean thresholds, average-gradient definition, penalty gradient factor 1/(2α), equivalence, and μ ≤ μg condition are faithful. But extraAssump1 again drops Assumption 2.1(1), and the quantifier over p includes p = 0 rather than the paper’s p≥1 convention.",
+       "replacement": "A7481",
+       "matched": true
+      },
+      {
+       "id": "A6744.claim_9",
+       "label": "Theorem 3.7",
+       "why": "Printed Theorem 3.7 states that when g is restricted strongly convex with constant μg and “α < 2 μg λ_min(BW)/L_f²”, there is δ > 0 with the contraction inequality and the two linear-rate consequences. The Lean statement reproduces the strict inequality, all k, the optimal pair conditions, and the squared norm rates correctly. It nevertheless omits Assumption 2.1(1) in extraAssump1 and allows p = 0 despite the paper’s p≥1 convention.",
+       "replacement": "A7481",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      0,
+      9,
+      0
+     ],
+     "todo": 0,
+     "wait": 9,
+     "done": 0,
+     "act": false
+    },
+    {
      "paper": "1309.2388",
      "title": "Minimizing Finite Sums with the Stochastic Average Gradient",
      "rows": [
@@ -35520,6 +36293,84 @@
      ],
      "todo": 0,
      "wait": 10,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "1205.5073",
+     "title": "Secure estimation and control for cyber-physical systems under adversarial attacks",
+     "rows": [
+      {
+       "id": "A6806.claim_2",
+       "k": "proved_wait",
+       "label": "Proposition 2"
+      },
+      {
+       "id": "A6806.claim_3",
+       "k": "proved_wait",
+       "label": "Proposition 3"
+      },
+      {
+       "id": "A6806.claim_4",
+       "k": "refuted_wait",
+       "label": "Proposition 4"
+      },
+      {
+       "id": "A6806.claim_5",
+       "k": "proved_wait",
+       "label": "Lemma 1"
+      },
+      {
+       "id": "A6806.claim_6",
+       "k": "proved_wait",
+       "label": "Proposition 5"
+      },
+      {
+       "id": "A6806.claim_7",
+       "k": "proved_wait",
+       "label": "Proposition 6"
+      },
+      {
+       "id": "A6806.claim_8",
+       "k": "refuted_wait",
+       "label": "Proposition 7"
+      },
+      {
+       "id": "A6806.claim_9",
+       "k": "proved_wait",
+       "label": "Proposition 8"
+      },
+      {
+       "id": "A7471.claim_1",
+       "k": "proved_wait",
+       "label": "Theorem 1"
+      }
+     ],
+     "history": [
+      {
+       "id": "A6806.claim_1",
+       "label": "Proposition 1",
+       "why": "The printed proposition says that there exist errors such that “A^t x_a + e_a^{(t)} = A^t x_b + e_b^{(t)}” for all t, with no output matrix C in that displayed equation. The Lean proposition instead uses C A^t x_a + e_a^(t) = C A^t x_b + e_b^(t). This is a dimensionally sensible correction, but it silently repairs an evident misprint, contrary to the as-printed requirement.",
+       "replacement": "A7471",
+       "matched": true
+      },
+      {
+       "id": "A6806.claim_10",
+       "label": "Theorem 1",
+       "why": "The printed theorem quantifies over attack sequences “e ∈ E_{q,T}”, where E_{q,T} consists of finite T-step attack sequences, and it does not restrict the Lean-style attack to an infinite horizon. The Lean statement instead assumes a single sensor set of cardinality at most q supporting an infinite sequence e : N → R^p at every time, effectively replacing the paper’s finite-horizon E_{q,T} condition (whose T is left implicit in the printed theorem) rather than reproducing it. The decay constants",
+       "replacement": "A7471",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      0,
+      9,
+      0
+     ],
+     "todo": 0,
+     "wait": 9,
      "done": 0,
      "act": false
     },
@@ -36043,6 +36894,74 @@
      "act": false
     },
     {
+     "paper": "0810.3286",
+     "title": "A Singular Value Thresholding Algorithm for Matrix Completion",
+     "rows": [
+      {
+       "id": "A6675.claim_1",
+       "k": "proved_wait",
+       "label": "Theorem 2.1"
+      },
+      {
+       "id": "A6675.claim_2",
+       "k": "proved_wait",
+       "label": "Theorem 3.1"
+      },
+      {
+       "id": "A6675.claim_4",
+       "k": "proved_wait",
+       "label": "Theorem 4.2"
+      },
+      {
+       "id": "A6675.claim_6",
+       "k": "proved_wait",
+       "label": "Theorem 4.4"
+      },
+      {
+       "id": "A6675.claim_7",
+       "k": "proved_wait",
+       "label": "Corollary 4.5"
+      },
+      {
+       "id": "A7469.claim_1",
+       "k": "proved_wait",
+       "label": "Lemma 4.1"
+      },
+      {
+       "id": "A7469.claim_2",
+       "k": "proved_wait",
+       "label": "Lemma 4.3"
+      }
+     ],
+     "history": [
+      {
+       "id": "A6675.claim_3",
+       "label": "Lemma 4.1",
+       "why": "The paper introduces f_τ by saying “we set f_τ(X) = τ‖X‖_* + (1/2)‖X‖_F² for some fixed τ > 0” before stating: “Let Z ∈ ∂f_τ(X) and Z′ ∈ ∂f_τ(X′). Then ⟨Z−Z′, X−X′⟩ ≥ ‖X−X′‖_F².” Lean instead quantifies over every τ ≥ 0, so it strictly widens the printed range even though the inequality is also true at τ = 0.",
+       "replacement": "A7469",
+       "matched": true
+      },
+      {
+       "id": "A6675.claim_5",
+       "label": "Lemma 4.3",
+       "why": "The paper states: “Let (X*,y*) be a primal-dual optimal pair for (3.2). Then for each δ > 0, y* obeys y* = [y* + δF(X*)]_+.” The surrounding section fixes τ > 0, specializes F to convex component functions, and assumes F is Lipschitz before this lemma. Lean drops the positivity condition on τ and imposes neither convexity nor the Lipschitz assumption, merely assuming the stronger saddle-point predicate; this is a broader proposition than the printed one even though it is mathematically true.",
+       "replacement": "A7469",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      0,
+      7,
+      0
+     ],
+     "todo": 0,
+     "wait": 7,
+     "done": 0,
+     "act": false
+    },
+    {
      "paper": "0808.3572",
      "title": "Model-Based Compressive Sensing",
      "rows": [
@@ -36541,16 +37460,6 @@
      "of": "A5169.claim_15"
     },
     {
-     "id": "A5169s20.claim_1",
-     "k": "peer_equiv",
-     "paper": "2211.17105",
-     "title": "Constructing 2-uninorms on bounded lattices by using additive generators",
-     "next": "python3 desk.py equiv A5169.claim_20 A5169s20.claim_1 equiv.lean --wait --json",
-     "say": "证明你的第二版和原版等价，证出来拿复核分",
-     "label": "Remark 3.1 (iii) operation",
-     "of": "A5169.claim_20"
-    },
-    {
      "id": "A5169s26.claim_1",
      "k": "peer_equiv",
      "paper": "2211.17105",
@@ -36564,7 +37473,7 @@
   },
   "qinruizhang001-hash": {
    "user": "qinruizhang001-hash",
-   "points": 1332,
+   "points": 1423,
    "todo": 12,
    "wait": 51,
    "done": 0,
@@ -37000,6 +37909,59 @@
    ],
    "duties": [
     {
+     "id": "A5546.claim_38",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_38 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 3.2, condition D5 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 3.2, condition D5",
+     "since": "2026-12-20T05:41:06Z",
+     "until": "2026-12-21T05:41:06Z"
+    },
+    {
+     "id": "A5546.claim_4",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_4 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Corollary 3.1 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Corollary 3.1",
+     "since": "2026-12-20T05:41:06Z",
+     "until": "2026-12-21T05:41:06Z"
+    },
+    {
+     "id": "A5546.claim_40",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_40 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 3.2, condition D4 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 3.2, condition D4",
+     "since": "2026-12-20T05:41:06Z",
+     "until": "2026-12-21T05:41:06Z"
+    },
+    {
+     "id": "A4061s10.claim_1",
+     "k": "peer_equiv",
+     "paper": "math/0406456",
+     "title": "Least Angle Regression",
+     "next": "python3 desk.py equiv A4061.claim_10 A4061s10.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Lemma 6 · p.27 · aos183_xiv.tex lines 1941-1951",
+     "of": "A4061.claim_10"
+    },
+    {
+     "id": "A4061s28.claim_1",
+     "k": "peer_equiv",
+     "paper": "math/0406456",
+     "title": "Least Angle Regression",
+     "next": "python3 desk.py equiv A4061.claim_28 A4061s28.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Equation (2.1) · p.7 · aos183_xiv.tex lines 487-495",
+     "of": "A4061.claim_28"
+    },
+    {
      "id": "A4038s74.claim_1",
      "k": "peer_equiv",
      "paper": "math/0406456",
@@ -37008,6 +37970,16 @@
      "say": "证明你的第二版和原版等价，证出来拿复核分",
      "label": "Equation (5.43), lower bound and equality · p.32 · aos183_xiv.tex lines 2406-2424",
      "of": "A4038.claim_74"
+    },
+    {
+     "id": "A4038s12.claim_1",
+     "k": "peer_equiv",
+     "paper": "math/0406456",
+     "title": "Least Angle Regression",
+     "next": "python3 desk.py equiv A4038.claim_12 A4038s12.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Lemma 8 · p.29 · aos183_xiv.tex lines 2160-2177",
+     "of": "A4038.claim_12"
     },
     {
      "id": "A4061s52.claim_1",
@@ -37100,6 +38072,16 @@
      "of": "A5509.claim_71"
     },
     {
+     "id": "A5510s23.claim_1",
+     "k": "peer_equiv",
+     "paper": "2609.16052",
+     "title": "Completeness of the Fuzzy Order on Fuzzy Numbers",
+     "next": "python3 desk.py equiv A5510.claim_23 A5510s23.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Example 4.9, printed similarity for general m,k (p.9)",
+     "of": "A5510.claim_23"
+    },
+    {
      "id": "A5510s10.claim_1",
      "k": "peer_equiv",
      "paper": "2609.16052",
@@ -37108,6 +38090,86 @@
      "say": "证明你的第二版和原版等价，证出来拿复核分",
      "label": "Theorem 4.6 (p.8)",
      "of": "A5510.claim_10"
+    },
+    {
+     "id": "A4123s10.claim_1",
+     "k": "peer_equiv",
+     "paper": "2009.09396",
+     "title": "On Non-Empty Cross-Intersecting Families",
+     "next": "python3 desk.py equiv A4123.claim_10 A4123s10.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Problem 4.3 · p. 10",
+     "of": "A4123.claim_10"
+    },
+    {
+     "id": "A4123s16.claim_1",
+     "k": "peer_equiv",
+     "paper": "2009.09396",
+     "title": "On Non-Empty Cross-Intersecting Families",
+     "next": "python3 desk.py equiv A4123.claim_16 A4123s16.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Theorem 4.2 · p. 9",
+     "of": "A4123.claim_16"
+    },
+    {
+     "id": "A4299s33.claim_1",
+     "k": "peer_equiv",
+     "paper": "math/0612461",
+     "title": "Bounds on graph eigenvalues II",
+     "next": "python3 desk.py equiv A4299.claim_33 A4299s33.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Unique minimum degree, factorization of P(c), p. 6",
+     "of": "A4299.claim_33"
+    },
+    {
+     "id": "A4299s57.claim_1",
+     "k": "peer_equiv",
+     "paper": "math/0612461",
+     "title": "Bounds on graph eigenvalues II",
+     "next": "python3 desk.py equiv A4299.claim_57 A4299s57.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "After (6), characteristic equation as printed, p. 3",
+     "of": "A4299.claim_57"
+    },
+    {
+     "id": "A5546s35.claim_1",
+     "k": "peer_equiv",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py equiv A5546.claim_35 A5546s35.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Proposition 3.2, condition D1",
+     "of": "A5546.claim_35"
+    },
+    {
+     "id": "A5546s3.claim_1",
+     "k": "peer_equiv",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py equiv A5546.claim_3 A5546s3.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Proposition 3.2",
+     "of": "A5546.claim_3"
+    },
+    {
+     "id": "A4236s1.claim_1",
+     "k": "peer_equiv",
+     "paper": "doi:10.1007/s13320-016-0332-x",
+     "title": "An analytical study on bistability of Fabry-Perot semiconductor optical amplifiers",
+     "next": "python3 desk.py equiv A4236.claim_1 A4236s1.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "PDF p. 2 / p. 269, Two zero points",
+     "of": "A4236.claim_1"
+    },
+    {
+     "id": "A4236s5.claim_1",
+     "k": "peer_equiv",
+     "paper": "doi:10.1007/s13320-016-0332-x",
+     "title": "An analytical study on bistability of Fabry-Perot semiconductor optical amplifiers",
+     "next": "python3 desk.py equiv A4236.claim_5 A4236s5.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "PDF p. 3 / p. 270, Eq. (10)",
+     "of": "A4236.claim_5"
     }
    ]
   },
@@ -37115,8 +38177,8 @@
    "user": "shittass",
    "points": 1084,
    "todo": 42,
-   "wait": 202,
-   "done": 36,
+   "wait": 201,
+   "done": 37,
    "act_papers": 15,
    "claimed": 0,
    "papers": [
@@ -38019,11 +39081,6 @@
        "label": "Theorem 4.2"
       },
       {
-       "id": "A3616.claim_13",
-       "k": "refuted_wait",
-       "label": "Remark after Theorem 4.2"
-      },
-      {
        "id": "A3616.claim_14",
        "k": "proved_wait",
        "label": "Theorem 4.3"
@@ -38062,6 +39119,11 @@
        "id": "A3616.claim_7",
        "k": "proved_wait",
        "label": "Theorem 2.7"
+      },
+      {
+       "id": "A3616.claim_13",
+       "k": "published_minor",
+       "label": "Remark after Theorem 4.2"
       },
       {
        "id": "A3616.claim_8",
@@ -38152,12 +39214,12 @@
       0,
       1,
       2,
-      12,
-      1
+      11,
+      2
      ],
      "todo": 1,
-     "wait": 14,
-     "done": 1,
+     "wait": 13,
+     "done": 2,
      "act": true
     },
     {
@@ -39752,10 +40814,10 @@
   },
   "tianhao2316-beep": {
    "user": "tianhao2316-beep",
-   "points": 3388,
+   "points": 3418,
    "todo": 195,
-   "wait": 2341,
-   "done": 596,
+   "wait": 2334,
+   "done": 603,
    "act_papers": 29,
    "claimed": 0,
    "papers": [
@@ -39865,11 +40927,6 @@
        "id": "A4299.claim_37",
        "k": "proved_wait",
        "label": "Cioabă–Gregory inequality, p. 2"
-      },
-      {
-       "id": "A4299.claim_38",
-       "k": "refuted_wait",
-       "label": "Equation (9), entire displayed chain, p. 6"
       },
       {
        "id": "A4299.claim_40",
@@ -40285,6 +41342,11 @@
        "id": "A4299.claim_34",
        "k": "proved",
        "label": "Unique minimum degree, strict upper bound, p. 6"
+      },
+      {
+       "id": "A4299.claim_38",
+       "k": "published_minor",
+       "label": "Equation (9), entire displayed chain, p. 6"
       },
       {
        "id": "A4299.claim_39",
@@ -41534,12 +42596,12 @@
       0,
       2,
       0,
-      37,
-      71
+      36,
+      72
      ],
      "todo": 3,
-     "wait": 36,
-     "done": 71,
+     "wait": 35,
+     "done": 72,
      "act": true
     },
     {
@@ -47302,6 +48364,11 @@
        "label": "Example 3.1 (Tables 1 and 2)"
       },
       {
+       "id": "A4985.claim_22",
+       "k": "refuted_wait",
+       "label": "Example 3.2 (Table 4)"
+      },
+      {
        "id": "A4985.claim_24",
        "k": "proved_wait",
        "label": "Example 3.3 (local data and failed hypotheses)"
@@ -47437,11 +48504,6 @@
        "label": "Example 3.2 (Table 3)"
       },
       {
-       "id": "A4985.claim_22",
-       "k": "published_minor",
-       "label": "Example 3.2 (Table 4)"
-      },
-      {
        "id": "A4985.claim_23",
        "k": "published_minor",
        "label": "Example 3.3 (domain of Table 5)"
@@ -47456,12 +48518,12 @@
       0,
       0,
       0,
-      30,
-      9
+      31,
+      8
      ],
      "todo": 2,
-     "wait": 28,
-     "done": 9,
+     "wait": 29,
+     "done": 8,
      "act": true
     },
     {
@@ -47515,11 +48577,6 @@
        "id": "A5169.claim_15",
        "k": "refuted_wait",
        "label": "Corollary 3.1 (vii) t-conorm"
-      },
-      {
-       "id": "A5169.claim_20",
-       "k": "refuted_wait",
-       "label": "Remark 3.1 (iii) operation"
       },
       {
        "id": "A5169.claim_21",
@@ -47702,6 +48759,11 @@
        "label": "Preliminaries 2 (nullnorm)"
       },
       {
+       "id": "A5169.claim_20",
+       "k": "published_minor",
+       "label": "Remark 3.1 (iii) operation"
+      },
+      {
        "id": "A5169.claim_27",
        "k": "published_minor",
        "label": "Example 3.3 (ii) summand"
@@ -47746,12 +48808,12 @@
       0,
       3,
       1,
-      39,
-      11
+      38,
+      12
      ],
      "todo": 3,
-     "wait": 40,
-     "done": 11,
+     "wait": 39,
+     "done": 12,
      "act": true
     },
     {
@@ -48446,11 +49508,6 @@
        "why": "In §2 p. 6, the paper states only a one-way deduction for fixed sizes: \"Let us continue with the proof of the uniqueness in the case n>k+l,|\\mathscr{A}|=\\binom{n}{k}-\\binom{n-r}{k},|\\mathscr{B}|=\\binom{n-r}{l-r}. ... Hence, for some R\\in \\binom{[n]}{r}, \\mathscr{B}=\\{B\\in\\binom{[n]}{l}:R\\subset B\\} "
       },
       {
-       "id": "A4123.claim_1",
-       "k": "proved_wait",
-       "label": "Theorem 1.1 · p. 2"
-      },
-      {
        "id": "A4123.claim_10",
        "k": "proved_wait",
        "label": "Problem 4.3 · p. 10"
@@ -48516,6 +49573,11 @@
        "label": "Theorem 1.3 · p. 2"
       },
       {
+       "id": "A4123.claim_1",
+       "k": "proved",
+       "label": "Theorem 1.1 · p. 2"
+      },
+      {
        "id": "A4123.claim_17",
        "k": "published_minor",
        "label": "Problem 4.4 · p. 10"
@@ -48545,12 +49607,12 @@
       0,
       2,
       0,
-      14,
-      5
+      13,
+      6
      ],
      "todo": 2,
-     "wait": 14,
-     "done": 5,
+     "wait": 13,
+     "done": 6,
      "act": true
     },
     {
@@ -63292,11 +64354,6 @@
        "label": "Remark following (6), Galvin reduction, p. 3"
       },
       {
-       "id": "A3613.claim_26",
-       "k": "proved_wait",
-       "label": "Remark, Kahn conjecture, equation (6), p. 3"
-      },
-      {
        "id": "A3613.claim_27",
        "k": "proved_wait",
        "label": "Remark following (6), maximum degree at most five, p. 3"
@@ -63335,6 +64392,11 @@
        "id": "A3613.claim_20",
        "k": "proved",
        "label": "Asymptotic expansion following (2), p. 2"
+      },
+      {
+       "id": "A3613.claim_26",
+       "k": "proved",
+       "label": "Remark, Kahn conjecture, equation (6), p. 3"
       },
       {
        "id": "A3613.claim_8",
@@ -63537,12 +64599,12 @@
       0,
       1,
       0,
-      25,
-      2
+      24,
+      3
      ],
      "todo": 3,
-     "wait": 23,
-     "done": 2,
+     "wait": 22,
+     "done": 3,
      "act": true
     },
     {
@@ -67862,11 +68924,6 @@
      "title": "Completeness of the Fuzzy Order on Fuzzy Numbers",
      "rows": [
       {
-       "id": "A5510.claim_1",
-       "k": "proved_wait",
-       "label": "Proposition 2.3 (p.2)"
-      },
-      {
        "id": "A5510.claim_10",
        "k": "refuted_wait",
        "label": "Theorem 4.6 (p.8)"
@@ -67932,13 +68989,8 @@
        "label": "Example 4.9, truncations and distinct indices (p.9)"
       },
       {
-       "id": "A5510.claim_22",
-       "k": "confirmed_wait",
-       "label": "Example 4.9, printed norm for m ≥ n (p.9)"
-      },
-      {
        "id": "A5510.claim_23",
-       "k": "confirmed_wait",
+       "k": "refuted_wait",
        "label": "Example 4.9, printed similarity for general m,k (p.9)"
       },
       {
@@ -68090,18 +69142,28 @@
        "id": "A5510.claim_9",
        "k": "refuted_wait",
        "label": "Proposition 4.5 (p.8)"
+      },
+      {
+       "id": "A5510.claim_1",
+       "k": "proved",
+       "label": "Proposition 2.3 (p.2)"
+      },
+      {
+       "id": "A5510.claim_22",
+       "k": "published_minor",
+       "label": "Example 4.9, printed norm for m ≥ n (p.9)"
       }
      ],
      "stages": [
       0,
       0,
       0,
-      46,
-      0
+      44,
+      2
      ],
      "todo": 0,
-     "wait": 46,
-     "done": 0,
+     "wait": 44,
+     "done": 2,
      "act": false
     },
     {
@@ -68404,11 +69466,6 @@
        "label": "Example 3.8 · directional support condition"
       },
       {
-       "id": "A5509.claim_63",
-       "k": "confirmed_wait",
-       "label": "Example 3.8 · unrestricted support statement"
-      },
-      {
        "id": "A5509.claim_64",
        "k": "proved_wait",
        "label": "Remark 3.4(3) · failure of equality"
@@ -68557,18 +69614,23 @@
        "id": "A5509.claim_90",
        "k": "proved_wait",
        "label": "Theorem 4.3 · displayed branches"
+      },
+      {
+       "id": "A5509.claim_63",
+       "k": "published_minor",
+       "label": "Example 3.8 · unrestricted support statement"
       }
      ],
      "stages": [
       0,
       0,
       0,
-      90,
-      0
+      89,
+      1
      ],
      "todo": 0,
-     "wait": 90,
-     "done": 0,
+     "wait": 89,
+     "done": 1,
      "act": false
     },
     {
@@ -69155,11 +70217,6 @@
        "label": "Proposition 3.2, condition D1"
       },
       {
-       "id": "A5546.claim_36",
-       "k": "refuted_wait",
-       "label": "Proposition 3.2, condition D2"
-      },
-      {
        "id": "A5546.claim_37",
        "k": "proved_wait",
        "label": "Proposition 3.2, condition D3"
@@ -69398,18 +70455,23 @@
        "id": "A5546.claim_9",
        "k": "refuted_wait",
        "label": "Theorem 4.1"
+      },
+      {
+       "id": "A5546.claim_36",
+       "k": "published",
+       "label": "Proposition 3.2, condition D2"
       }
      ],
      "stages": [
       0,
       0,
       0,
-      78,
-      0
+      77,
+      1
      ],
      "todo": 0,
-     "wait": 78,
-     "done": 0,
+     "wait": 77,
+     "done": 1,
      "act": false
     },
     {
@@ -75543,10 +76605,10 @@
   },
   "wanghaoyu-hue": {
    "user": "wanghaoyu-hue",
-   "points": 3063,
+   "points": 3088,
    "todo": 709,
-   "wait": 1423,
-   "done": 452,
+   "wait": 1421,
+   "done": 454,
    "act_papers": 242,
    "claimed": 0,
    "papers": [
@@ -78865,6 +79927,11 @@
        "label": "Lemma 7 · p.28 · aos183_xiv.tex lines 1985-1998"
       },
       {
+       "id": "A4038.claim_12",
+       "k": "refuted_wait",
+       "label": "Lemma 8 · p.29 · aos183_xiv.tex lines 2160-2177"
+      },
+      {
        "id": "A4038.claim_13",
        "k": "proved_wait",
        "label": "Lemma 9 · p.30 · aos183_xiv.tex lines 2238-2255"
@@ -79085,6 +80152,16 @@
        "label": "Cross-products, Lasso downdate and Stagewise cost · p.39 · aos183_xiv.tex lines 2942-2959 · algorith"
       },
       {
+       "id": "A4061.claim_10",
+       "k": "proved_wait",
+       "label": "Lemma 6 · p.27 · aos183_xiv.tex lines 1941-1951"
+      },
+      {
+       "id": "A4061.claim_28",
+       "k": "proved_wait",
+       "label": "Equation (2.1) · p.7 · aos183_xiv.tex lines 487-495"
+      },
+      {
        "id": "A4061.claim_29",
        "k": "proved_wait",
        "label": "Equation (2.7), signed equiangular vector · p.7 · aos183_xiv.tex lines 533-564"
@@ -79205,11 +80282,6 @@
        "label": "Centered design row rank in the wide case · PDF p.40 §7"
       },
       {
-       "id": "A4038.claim_12",
-       "k": "published_minor",
-       "label": "Lemma 8 · p.29 · aos183_xiv.tex lines 2160-2177"
-      },
-      {
        "id": "A4038.claim_17",
        "k": "published_minor",
        "label": "Lemma 13 · p.42 · aos183_xiv.tex lines 3112-3117"
@@ -79228,16 +80300,6 @@
        "id": "A4038.claim_35",
        "k": "published_minor",
        "label": "Figure 4 and (2.22), strict OLS comparison and last step · p.10 · aos183_xiv.tex lines 715-733"
-      },
-      {
-       "id": "A4061.claim_10",
-       "k": "proved",
-       "label": "Lemma 6 · p.27 · aos183_xiv.tex lines 1941-1951"
-      },
-      {
-       "id": "A4061.claim_28",
-       "k": "proved",
-       "label": "Equation (2.1) · p.7 · aos183_xiv.tex lines 487-495"
       }
      ],
      "history": [
@@ -81577,12 +82639,12 @@
       0,
       84,
       27,
-      50,
-      26
+      53,
+      23
      ],
      "todo": 84,
-     "wait": 77,
-     "done": 26,
+     "wait": 80,
+     "done": 23,
      "act": true
     },
     {
@@ -81620,11 +82682,6 @@
        "id": "A4236.claim_15",
        "k": "proved_wait",
        "label": "PDF p. 3 / p. 270, Eq. (16)"
-      },
-      {
-       "id": "A4236.claim_17",
-       "k": "refuted_wait",
-       "label": "PDF p. 3 / p. 270, Eq. (18)"
       },
       {
        "id": "A4236.claim_18",
@@ -81690,18 +82747,23 @@
        "id": "A4236.claim_16",
        "k": "published_minor",
        "label": "PDF p. 3 / p. 270, Eq. (17)"
+      },
+      {
+       "id": "A4236.claim_17",
+       "k": "published_minor",
+       "label": "PDF p. 3 / p. 270, Eq. (18)"
       }
      ],
      "stages": [
       0,
       2,
       0,
-      15,
-      3
+      14,
+      4
      ],
      "todo": 2,
-     "wait": 15,
-     "done": 3,
+     "wait": 14,
+     "done": 4,
      "model": "忽略自发辐射、腔内光强均匀的稳态三阶 Taylor 模型，以及 Adams 的入射光强与平均腔内光强关系；这些物理建模假设不由 Lean 核验。",
      "act": true
     },
@@ -91172,11 +92234,6 @@
      "title": "Resistance distance-based graph invariants and the number of spanning trees of linear crossed octagonal graphs",
      "rows": [
       {
-       "id": "A1747.claim_1",
-       "k": "refuted_wait",
-       "label": "Proof of Theorem 1.2, g₂(n), PDF p. 9"
-      },
-      {
        "id": "A1747.claim_2",
        "k": "refuted_wait",
        "label": "Proof of Theorem 1.2, Wiener polynomial, PDF p. 10"
@@ -91185,6 +92242,11 @@
        "id": "A1747.claim_3",
        "k": "refuted_wait",
        "label": "Proof of Theorem 1.5, Gutman polynomial, PDF p. 18"
+      },
+      {
+       "id": "A1747.claim_1",
+       "k": "published_minor",
+       "label": "Proof of Theorem 1.2, g₂(n), PDF p. 9"
       }
      ],
      "missing": [
@@ -91195,12 +92257,12 @@
       0,
       0,
       0,
-      3,
-      0
+      2,
+      1
      ],
      "todo": 0,
-     "wait": 3,
-     "done": 0,
+     "wait": 2,
+     "done": 1,
      "act": true
     },
     {
@@ -98672,11 +99734,6 @@
        "label": "SL2 discriminant and value invariants"
       },
       {
-       "id": "A2892.claim_74",
-       "k": "refuted_wait",
-       "label": "Hooley root correspondence as quoted · p.21 · TeX 1099-1101 · 原印条件是 m²≡1 (mod 4C)，未用 D 改写 1。此处仅核所引文字"
-      },
-      {
        "id": "A2892.claim_76",
        "k": "proved_wait",
        "label": "Gamma0 action"
@@ -98830,6 +99887,11 @@
        "id": "A2892.claim_14",
        "k": "published_minor",
        "label": "Lemma 5 · p.21 · TeX 1136-1142 · 第21页两个定义写 nC 和 C，保留两种值。共轭坐标 y=hs 后除以 h，第二式仍要求 h 乘变换后取值等于 C。"
+      },
+      {
+       "id": "A2892.claim_74",
+       "k": "published_minor",
+       "label": "Hooley root correspondence as quoted · p.21 · TeX 1099-1101 · 原印条件是 m²≡1 (mod 4C)，未用 D 改写 1。此处仅核所引文字"
       },
       {
        "id": "A2892.claim_75",
@@ -99484,12 +100546,12 @@
       0,
       47,
       32,
-      53,
-      36
+      52,
+      37
      ],
      "todo": 51,
-     "wait": 81,
-     "done": 36,
+     "wait": 80,
+     "done": 37,
      "act": true
     },
     {
@@ -100876,7 +101938,7 @@
      "rows": [
       {
        "id": "A1726.claim_1",
-       "k": "refuted_wait",
+       "k": "published_minor",
        "label": "Corollary 1.2, (1.12), arXiv PDF p. 2"
       }
      ],
@@ -100890,12 +101952,12 @@
       0,
       0,
       0,
-      1,
-      0
+      0,
+      1
      ],
      "todo": 0,
-     "wait": 1,
-     "done": 0,
+     "wait": 0,
+     "done": 1,
      "act": true
     },
     {
@@ -104615,7 +105677,7 @@
      "rows": [
       {
        "id": "A1738.claim_1",
-       "k": "refuted_wait",
+       "k": "published_minor",
        "label": "Determinant display after Theorem 3, PDF p. 10"
       }
      ],
@@ -104627,12 +105689,12 @@
       0,
       0,
       0,
-      1,
-      0
+      0,
+      1
      ],
      "todo": 0,
-     "wait": 1,
-     "done": 0,
+     "wait": 0,
+     "done": 1,
      "act": true
     },
     {
@@ -112119,17 +113181,45 @@
      "act": false
     }
    ],
-   "duties": []
+   "duties": [
+    {
+     "id": "A4985s22.claim_1",
+     "k": "peer_equiv",
+     "paper": "2407.02051",
+     "title": "New construction methods for uninorms via functions with q and uninorms on bounded lattices",
+     "next": "python3 desk.py equiv A4985.claim_22 A4985s22.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Example 3.2 (Table 4)",
+     "of": "A4985.claim_22"
+    }
+   ]
   },
   "wzhyhxn": {
    "user": "wzhyhxn",
    "points": 1380,
    "todo": 57,
-   "wait": 90,
-   "done": 59,
-   "act_papers": 7,
-   "claimed": 0,
+   "wait": 89,
+   "done": 60,
+   "act_papers": 9,
+   "claimed": 2,
    "papers": [
+    {
+     "paper": "math/0410542",
+     "title": "Near Optimal Signal Recovery From Random Projections: Universal Encoding Strategies?",
+     "rows": [],
+     "claimed": "2026-12-20T07:15:00Z",
+     "stages": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 0,
+     "done": 0,
+     "act": true
+    },
     {
      "paper": "math/0301343",
      "title": "A sum-product estimate in finite fields, and applications",
@@ -114081,6 +115171,23 @@
      "act": true
     },
     {
+     "paper": "0706.4138",
+     "title": "Guaranteed Minimum-Rank Solutions of Linear Matrix Equations via Nuclear Norm Minimization",
+     "rows": [],
+     "claimed": "2026-12-20T07:13:32Z",
+     "stages": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 0,
+     "done": 0,
+     "act": true
+    },
+    {
      "paper": "2503.19621",
      "title": "Valuative invariants of Catalan matroids",
      "rows": [
@@ -114251,11 +115358,6 @@
        "label": "Theorem 4"
       },
       {
-       "id": "A1633.claim_12",
-       "k": "refuted_wait",
-       "label": "Proposition 1"
-      },
-      {
        "id": "A1633.claim_7",
        "k": "refuted_wait",
        "label": "Remark 1"
@@ -114269,6 +115371,11 @@
        "id": "A1633.claim_11",
        "k": "proved",
        "label": "Lemma 6"
+      },
+      {
+       "id": "A1633.claim_12",
+       "k": "published_minor",
+       "label": "Proposition 1"
       },
       {
        "id": "A1633.claim_13",
@@ -114325,12 +115432,12 @@
       0,
       0,
       8,
-      2,
-      12
+      1,
+      13
      ],
      "todo": 0,
-     "wait": 10,
-     "done": 12,
+     "wait": 9,
+     "done": 13,
      "act": false
     },
     {
@@ -114695,6 +115802,72 @@
      "until": "2026-12-20T10:44:43Z"
     },
     {
+     "id": "A5546.claim_1",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_1 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 2.1 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 2.1",
+     "since": "2026-12-20T07:15:21Z",
+     "until": "2026-12-21T07:15:21Z"
+    },
+    {
+     "id": "A5546.claim_10",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_10 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Corollary 4.1 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Corollary 4.1",
+     "since": "2026-12-20T07:15:21Z",
+     "until": "2026-12-21T07:15:21Z"
+    },
+    {
+     "id": "A5546.claim_77",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_77 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 4.1, finite case (a) in the proof 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 4.1, finite case (a) in the proof",
+     "since": "2026-12-20T07:13:50Z",
+     "until": "2026-12-21T07:13:50Z"
+    },
+    {
+     "id": "A5546.claim_78",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_78 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 4.2, associated system in the proof 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 4.2, associated system in the proof",
+     "since": "2026-12-20T07:13:50Z",
+     "until": "2026-12-21T07:13:50Z"
+    },
+    {
+     "id": "A5546.claim_8",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_8 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 4.4 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 4.4",
+     "since": "2026-12-20T07:13:50Z",
+     "until": "2026-12-21T07:13:50Z"
+    },
+    {
+     "id": "A5546.claim_9",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_9 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Theorem 4.1 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Theorem 4.1",
+     "since": "2026-12-20T07:15:21Z",
+     "until": "2026-12-21T07:15:21Z"
+    },
+    {
      "id": "A5039s20.claim_1",
      "k": "peer_equiv",
      "paper": "2004.03593",
@@ -114729,11 +115902,11 @@
   "xxyovo": {
    "user": "xxyovo",
    "points": 724,
-   "todo": 4,
-   "wait": 38,
+   "todo": 12,
+   "wait": 33,
    "done": 7,
-   "act_papers": 3,
-   "claimed": 0,
+   "act_papers": 8,
+   "claimed": 2,
    "papers": [
     {
      "paper": "2405.08552",
@@ -114800,6 +115973,147 @@
       0
      ],
      "todo": 1,
+     "wait": 0,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1605.01506",
+     "title": "Progression-free sets in Z_4^n are exponentially small",
+     "rows": [
+      {
+       "id": "A7449.claim_1",
+       "k": "disputed",
+       "label": "Theorem 1",
+       "why": "The paper states “If n≥1 and A⊆Z_4^n is progression-free” then “|A| ≤ 4^{γ n}”. The Lean proposition instead uses `4 * gammaConst ^ n`, meaning 4·γ^n rather than 4^(γn). This is a different, exponentially much stronger and generally false bound for large n."
+      },
+      {
+       "id": "A7449.claim_2",
+       "k": "disputed",
+       "label": "Lemma 1",
+       "why": "The paper says “A⊆F^n is a set with |A|>2∑...”, without assuming A is finite, whereas the Lean statement quantifies only over `A : Finset`. Thus the stated type/range is narrower than the printed lemma, even though the infinite case would follow by applying the finite case to a large finite subset."
+      },
+      {
+       "id": "A7449.claim_3",
+       "k": "frozen",
+       "label": "Proposition 1"
+      },
+      {
+       "id": "A7449.claim_4",
+       "k": "frozen",
+       "label": "Corollary 1"
+      }
+     ],
+     "missing": [
+      "Theorem 1",
+      "Lemma 1"
+     ],
+     "stages": [
+      0,
+      2,
+      2,
+      0,
+      0
+     ],
+     "todo": 4,
+     "wait": 0,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1603.04954",
+     "title": "Online Optimization in Dynamic Environments: Improved Regret Rates for Strongly Convex Problems",
+     "rows": [],
+     "claimed": "2026-12-20T07:24:09Z",
+     "stages": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 0,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1503.05133",
+     "title": "Constant Composition Distribution Matching",
+     "rows": [
+      {
+       "id": "A7454.claim_1",
+       "k": "disputed",
+       "label": "Proposition 1",
+       "why": "The paper says: “There exists a positive-valued function β ... such that [the rate condition] implies m/n ≤ H(A)/H(B)+β(α).” The Lean `klDiv` uses total Real division and `Real.logb 2 0 = 0`, so a term with Q(y)>0 and P^n(y)=0 evaluates to 0 instead of the paper's infinite divergence. For example, t"
+      },
+      {
+       "id": "A7454.claim_2",
+       "k": "frozen",
+       "label": "Proposition 2"
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      1,
+      0,
+      0
+     ],
+     "todo": 2,
+     "wait": 0,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1404.4442",
+     "title": "Proof of the middle levels conjecture",
+     "rows": [],
+     "claimed": "2026-12-20T07:24:52Z",
+     "stages": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 0,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1004.1050",
+     "title": "On Evolution Algebras",
+     "rows": [
+      {
+       "id": "A7465.claim_1",
+       "k": "frozen",
+       "label": "Theorem 2.2"
+      },
+      {
+       "id": "A7465.claim_2",
+       "k": "frozen",
+       "label": "Theorem 2.7"
+      }
+     ],
+     "missing": [
+      "Lemma 2.3",
+      "Lemma 2.4",
+      "Lemma 2.6",
+      "Theorem 3.1",
+      "Theorem 4.1",
+      "Theorem 5.1",
+      "Theorem 5.2"
+     ],
+     "stages": [
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     "todo": 2,
      "wait": 0,
      "done": 0,
      "act": true
@@ -114988,39 +116302,29 @@
      "act": false
     },
     {
-     "paper": "1605.01506",
-     "title": "Progression-free sets in Z_4^n are exponentially small",
+     "paper": "1811.01057",
+     "title": "Semidefinite relaxations for certifying robustness to adversarial examples",
      "rows": [
       {
-       "id": "A7449.claim_1",
-       "k": "pending",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A7449.claim_2",
-       "k": "pending",
-       "label": "Lemma 1"
-      },
-      {
-       "id": "A7449.claim_3",
+       "id": "A8687.claim_1",
        "k": "pending",
        "label": "Proposition 1"
       },
       {
-       "id": "A7449.claim_4",
+       "id": "A8687.claim_2",
        "k": "pending",
-       "label": "Corollary 1"
+       "label": "Lemma 1"
       }
      ],
      "stages": [
       0,
-      4,
+      2,
       0,
       0,
       0
      ],
      "todo": 0,
-     "wait": 4,
+     "wait": 2,
      "done": 0,
      "act": false
     },
@@ -115032,6 +116336,28 @@
        "id": "A8152.claim_1",
        "k": "pending",
        "label": "Proposition 1"
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 1,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "1509.07462",
+     "title": "Sets of Lengths",
+     "rows": [
+      {
+       "id": "A8676.claim_1",
+       "k": "pending",
+       "label": "Lemma 2.1 (2)"
       }
      ],
      "stages": [
@@ -115065,33 +116391,6 @@
      ],
      "todo": 0,
      "wait": 1,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1503.05133",
-     "title": "Constant Composition Distribution Matching",
-     "rows": [
-      {
-       "id": "A7454.claim_1",
-       "k": "pending",
-       "label": "Proposition 1"
-      },
-      {
-       "id": "A7454.claim_2",
-       "k": "pending",
-       "label": "Proposition 2"
-      }
-     ],
-     "stages": [
-      0,
-      2,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 2,
      "done": 0,
      "act": false
     },
@@ -115212,124 +116511,9 @@
      "wait": 3,
      "done": 0,
      "act": false
-    },
-    {
-     "paper": "1004.1050",
-     "title": "On Evolution Algebras",
-     "rows": [
-      {
-       "id": "A7465.claim_1",
-       "k": "pending",
-       "label": "Theorem 2.2"
-      },
-      {
-       "id": "A7465.claim_2",
-       "k": "pending",
-       "label": "Theorem 2.7"
-      }
-     ],
-     "stages": [
-      0,
-      2,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 2,
-     "done": 0,
-     "act": false
     }
    ],
    "duties": [
-    {
-     "id": "A4236.claim_17",
-     "k": "duty",
-     "paper": "doi:10.1007/s13320-016-0332-x",
-     "title": "An analytical study on bistability of Fabry-Perot semiconductor optical amplifiers",
-     "next": "python3 desk.py second A4236.claim_17 second.lean --wait --json",
-     "say": "复核：只照论文原文把 PDF p. 3 / p. 270, Eq. (18) 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "PDF p. 3 / p. 270, Eq. (18)",
-     "since": "2026-12-19T04:30:23Z",
-     "until": "2026-12-20T04:30:23Z"
-    },
-    {
-     "id": "A4236.claim_5",
-     "k": "duty",
-     "paper": "doi:10.1007/s13320-016-0332-x",
-     "title": "An analytical study on bistability of Fabry-Perot semiconductor optical amplifiers",
-     "next": "python3 desk.py second A4236.claim_5 second.lean --wait --json",
-     "say": "复核：只照论文原文把 PDF p. 3 / p. 270, Eq. (10) 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "PDF p. 3 / p. 270, Eq. (10)",
-     "since": "2026-12-19T04:30:23Z",
-     "until": "2026-12-20T04:30:23Z"
-    },
-    {
-     "id": "A4299.claim_33",
-     "k": "duty",
-     "paper": "math/0612461",
-     "title": "Bounds on graph eigenvalues II",
-     "next": "python3 desk.py second A4299.claim_33 second.lean --wait --json",
-     "say": "复核：只照论文原文把 Unique minimum degree, factorization of P(c), p. 6 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "Unique minimum degree, factorization of P(c), p. 6",
-     "since": "2026-12-19T03:50:52Z",
-     "until": "2026-12-20T03:50:52Z"
-    },
-    {
-     "id": "A4299.claim_38",
-     "k": "duty",
-     "paper": "math/0612461",
-     "title": "Bounds on graph eigenvalues II",
-     "next": "python3 desk.py second A4299.claim_38 second.lean --wait --json",
-     "say": "复核：只照论文原文把 Equation (9), entire displayed chain, p. 6 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "Equation (9), entire displayed chain, p. 6",
-     "since": "2026-12-19T03:50:52Z",
-     "until": "2026-12-20T03:50:52Z"
-    },
-    {
-     "id": "A4299.claim_57",
-     "k": "duty",
-     "paper": "math/0612461",
-     "title": "Bounds on graph eigenvalues II",
-     "next": "python3 desk.py second A4299.claim_57 second.lean --wait --json",
-     "say": "复核：只照论文原文把 After (6), characteristic equation as printed, p. 3 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "After (6), characteristic equation as printed, p. 3",
-     "since": "2026-12-19T03:50:52Z",
-     "until": "2026-12-20T03:50:52Z"
-    },
-    {
-     "id": "A4369.claim_22",
-     "k": "duty",
-     "paper": "2412.04944",
-     "title": "Triangular norms on finite lattices",
-     "next": "python3 desk.py second A4369.claim_22 second.lean --wait --json",
-     "say": "复核：只照论文原文把 §2, after Definition 2.2, spanning 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "§2, after Definition 2.2, spanning",
-     "since": "2026-12-19T05:29:55Z",
-     "until": "2026-12-20T05:29:55Z"
-    },
-    {
-     "id": "A4369.claim_38",
-     "k": "duty",
-     "paper": "2412.04944",
-     "title": "Triangular norms on finite lattices",
-     "next": "python3 desk.py second A4369.claim_38 second.lean --wait --json",
-     "say": "复核：只照论文原文把 §5, displayed order isomorphism before the power set argument 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "§5, displayed order isomorphism before the power set argument",
-     "since": "2026-12-19T05:29:55Z",
-     "until": "2026-12-20T05:29:55Z"
-    },
-    {
-     "id": "A4369.claim_5",
-     "k": "duty",
-     "paper": "2412.04944",
-     "title": "Triangular norms on finite lattices",
-     "next": "python3 desk.py second A4369.claim_5 second.lean --wait --json",
-     "say": "复核：只照论文原文把 Proposition 4.1 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "Proposition 4.1",
-     "since": "2026-12-19T05:29:55Z",
-     "until": "2026-12-20T05:29:55Z"
-    },
     {
      "id": "A4800.claim_18",
      "k": "duty",
@@ -115406,12 +116590,144 @@
      "label": "Example 3.5 (domain of Table 9)",
      "since": "2026-12-19T09:33:10Z",
      "until": "2026-12-20T09:33:10Z"
+    },
+    {
+     "id": "A5546.claim_5",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_5 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 4.1 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 4.1",
+     "since": "2026-12-20T06:56:08Z",
+     "until": "2026-12-21T06:56:08Z"
+    },
+    {
+     "id": "A5546.claim_6",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_6 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 4.2 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 4.2",
+     "since": "2026-12-20T06:56:08Z",
+     "until": "2026-12-21T06:56:08Z"
+    },
+    {
+     "id": "A5546.claim_69",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_69 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Introduction, Abel assertion as stated 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Introduction, Abel assertion as stated",
+     "since": "2026-12-20T06:56:08Z",
+     "until": "2026-12-21T06:56:08Z"
+    },
+    {
+     "id": "A5546.claim_7",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_7 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 4.3 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 4.3",
+     "since": "2026-12-20T07:06:15Z",
+     "until": "2026-12-21T07:06:15Z"
+    },
+    {
+     "id": "A5546.claim_72",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_72 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Conclusions, dual of Theorem 4.1 as stated 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Conclusions, dual of Theorem 4.1 as stated",
+     "since": "2026-12-20T07:06:15Z",
+     "until": "2026-12-21T07:06:15Z"
+    },
+    {
+     "id": "A5546.claim_76",
+     "k": "duty",
+     "paper": "2509.24190",
+     "title": "A characterization of a class of border continuous triangular conorms",
+     "next": "python3 desk.py second A5546.claim_76 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Proposition 4.1, accumulation assertion in the proof 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Proposition 4.1, accumulation assertion in the proof",
+     "since": "2026-12-20T07:06:15Z",
+     "until": "2026-12-21T07:06:15Z"
+    },
+    {
+     "id": "A5549.claim_22",
+     "k": "duty",
+     "paper": "2408.00393",
+     "title": "Quantale-valued maps and partial maps",
+     "next": "python3 desk.py second A5549.claim_22 second.lean --wait --json",
+     "say": "复核：只照论文原文把 §2 p.4 · (2.ii) as printed 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "§2 p.4 · (2.ii) as printed",
+     "since": "2026-12-20T07:24:27Z",
+     "until": "2026-12-21T07:24:27Z"
+    },
+    {
+     "id": "A5549.claim_23",
+     "k": "duty",
+     "paper": "2408.00393",
+     "title": "Quantale-valued maps and partial maps",
+     "next": "python3 desk.py second A5549.claim_23 second.lean --wait --json",
+     "say": "复核：只照论文原文把 §2 p.5 · (2.v) as printed 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "§2 p.5 · (2.v) as printed",
+     "since": "2026-12-20T07:24:27Z",
+     "until": "2026-12-21T07:24:27Z"
+    },
+    {
+     "id": "A5549.claim_39",
+     "k": "duty",
+     "paper": "2408.00393",
+     "title": "Quantale-valued maps and partial maps",
+     "next": "python3 desk.py second A5549.claim_39 second.lean --wait --json",
+     "say": "复核：只照论文原文把 §4 p.15 · Displayed K formula after (4.iv) 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "§4 p.15 · Displayed K formula after (4.iv)",
+     "since": "2026-12-20T07:24:27Z",
+     "until": "2026-12-21T07:24:27Z"
+    },
+    {
+     "id": "A5549.claim_50",
+     "k": "duty",
+     "paper": "2408.00393",
+     "title": "Quantale-valued maps and partial maps",
+     "next": "python3 desk.py second A5549.claim_50 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Remark 3.14 p.10, stated example 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Remark 3.14 p.10, stated example",
+     "since": "2026-12-20T07:25:24Z",
+     "until": "2026-12-21T07:25:24Z"
+    },
+    {
+     "id": "A5549.claim_51",
+     "k": "duty",
+     "paper": "2408.00393",
+     "title": "Quantale-valued maps and partial maps",
+     "next": "python3 desk.py second A5549.claim_51 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Remark 3.14 p.10, witness for weak leanness 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Remark 3.14 p.10, witness for weak leanness",
+     "since": "2026-12-20T07:25:24Z",
+     "until": "2026-12-21T07:25:24Z"
+    },
+    {
+     "id": "A5553.claim_22",
+     "k": "duty",
+     "paper": "2408.00393",
+     "title": "Quantale-valued maps and partial maps",
+     "next": "python3 desk.py second A5553.claim_22 second.lean --wait --json",
+     "say": "复核：只照论文原文把 §2 · (2.ii) as printed 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "§2 · (2.ii) as printed",
+     "since": "2026-12-20T07:25:24Z",
+     "until": "2026-12-21T07:25:24Z"
     }
    ]
   },
   "ysuny1172": {
    "user": "ysuny1172",
-   "points": 260,
+   "points": 351,
    "todo": 0,
    "wait": 378,
    "done": 0,
@@ -118213,8 +119529,8 @@
    "user": "zhangsan706",
    "points": 416,
    "todo": 47,
-   "wait": 92,
-   "done": 93,
+   "wait": 91,
+   "done": 94,
    "act_papers": 12,
    "claimed": 0,
    "papers": [
@@ -118481,11 +119797,6 @@
        "label": "Theorem 5 (th:dp)"
       },
       {
-       "id": "A2920.claim_7",
-       "k": "refuted_wait",
-       "label": "Proposition (Section 6), printed list up to (24,8)"
-      },
-      {
        "id": "A2920.claim_8",
        "k": "proved_wait",
        "label": "Theorem 6 (th:l1)"
@@ -118504,6 +119815,11 @@
        "id": "A2920.claim_15",
        "k": "proved",
        "label": "Theorem 13 (th:np)"
+      },
+      {
+       "id": "A2920.claim_7",
+       "k": "published_minor",
+       "label": "Proposition (Section 6), printed list up to (24,8)"
       }
      ],
      "missing": [
@@ -118613,12 +119929,12 @@
       0,
       1,
       0,
-      13,
-      2
+      12,
+      3
      ],
      "todo": 1,
-     "wait": 13,
-     "done": 2,
+     "wait": 12,
+     "done": 3,
      "act": true
     },
     {
@@ -122162,11 +123478,11 @@
   },
   "zjyuestc": {
    "user": "ZJYUESTC",
-   "points": 130,
-   "todo": 9,
-   "wait": 57,
-   "done": 17,
-   "act_papers": 8,
+   "points": 137,
+   "todo": 10,
+   "wait": 54,
+   "done": 19,
+   "act_papers": 9,
    "claimed": 0,
    "papers": [
     {
@@ -123137,6 +124453,29 @@
      "act": true
     },
     {
+     "paper": "1512.03472",
+     "title": "On the chromatic numbers of small-dimensional Euclidean spaces",
+     "rows": [
+      {
+       "id": "A7453.claim_1",
+       "k": "disputed",
+       "label": "Lemma 1",
+       "why": "The paper states, “Assume that we exclude k signplaces. Assume that the number of vertices excluded from A does not exceed 2k. Then we have either a(A') ≥ 5 or m(A') < 14,” and its proof explicitly uses “m(A') = 2n-k.” The Lean proposition instead tests `paSpCount n A' < 14`, counting only signplace"
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     "todo": 1,
+     "wait": 0,
+     "done": 0,
+     "act": true
+    },
+    {
      "paper": "1506.07056",
      "title": "A LYM inequality for induced posets",
      "rows": [
@@ -123646,11 +124985,6 @@
        "label": "Corollary 1.2"
       },
       {
-       "id": "A3277.claim_1",
-       "k": "refuted_wait",
-       "label": "Lemma 2.1 proof, printed tensor-power inequality after (9) (printed range 0 <= i <= n)"
-      },
-      {
        "id": "A3277.claim_5",
        "k": "proved_wait",
        "label": "Lemma 2.1, (7) (printed range 0 <= i <= n)"
@@ -123669,6 +125003,11 @@
        "id": "A2734.claim_2",
        "k": "published_minor",
        "label": "Equation (15)"
+      },
+      {
+       "id": "A3277.claim_1",
+       "k": "published_minor",
+       "label": "Lemma 2.1 proof, printed tensor-power inequality after (9) (printed range 0 <= i <= n)"
       },
       {
        "id": "A3277.claim_2",
@@ -123909,12 +125248,12 @@
       0,
       0,
       1,
-      4,
-      4
+      3,
+      5
      ],
      "todo": 0,
-     "wait": 5,
-     "done": 4,
+     "wait": 4,
+     "done": 5,
      "act": false
     },
     {
@@ -124105,48 +125444,26 @@
        "label": "Lemma 11"
       },
       {
-       "id": "A2745.claim_3",
-       "k": "refuted_wait",
-       "label": "Theorem 6"
-      },
-      {
        "id": "A2745.claim_4",
        "k": "proved_wait",
        "label": "Theorem 1"
+      },
+      {
+       "id": "A2745.claim_3",
+       "k": "published_minor",
+       "label": "Theorem 6"
       }
      ],
      "stages": [
       0,
       0,
       2,
-      4,
-      0
+      3,
+      1
      ],
      "todo": 0,
-     "wait": 6,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1512.03472",
-     "title": "On the chromatic numbers of small-dimensional Euclidean spaces",
-     "rows": [
-      {
-       "id": "A7453.claim_1",
-       "k": "pending",
-       "label": "Lemma 1"
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 1,
-     "done": 0,
+     "wait": 5,
+     "done": 1,
      "act": false
     },
     {

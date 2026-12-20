@@ -1353,6 +1353,50 @@
      "why": "External cited background theorem (Part 1 from Mendelson–Pajor–Tomczak-Jaegermann [MPT], Part 2 from Rudelson–Vershynin [RV], stated without proof). Both parts involve an unspecified constant C depending only on the confidence level δ and distribution constants C_1, c_1, C_2, and Part 1's subgaussian matrix definition (lines 512–516) leaves the zero-mean assumption implicit (variance 1 with bounded tail alone allows nonzero mean). Mathlib v4.36.0 lacks subgaussian empirical-process/chaining RIP concentration theorems and noncommutative Khintchine / Rudelson bounded-orthonormal-system RIP theorems."
     }
    ]
+  },
+  "A8664": {
+   "skipped": [
+    {
+     "label": "Lemma 1",
+     "why": "Flow-graph gadget for the proof of Theorem 2: a network with a source, file nodes, coding nodes and data collectors, whose min-cut is computed. Formalizing it needs flow-network and network-coding infrastructure that Mathlib does not have."
+    },
+    {
+     "label": "Lemma 2",
+     "why": "Min-cut value of the flow graph of Lemma 1, used in the proof of Theorem 2. Same network-coding infrastructure gap as Lemma 1."
+    },
+    {
+     "label": "Lemma 3",
+     "why": "Random linear network coding achieves the multicast capacity of the flow graph (an instance of the Ho et al. multicast theorem). Needs random linear network coding, not available in Mathlib."
+    },
+    {
+     "label": "Lemma 4",
+     "why": "The code built from the flow graph has the claimed distance and locality. Depends on Lemmas 1-3 and the same network-coding infrastructure."
+    },
+    {
+     "label": "Corollary 1",
+     "why": "Existence of optimal locally repairable codes for file size M* in [M, ceil(M/alpha)*alpha], the form actually constructed in the proof of Theorem 2. Depends on Lemmas 1-4 and the same network-coding infrastructure."
+    },
+    {
+     "label": "Proposition 1",
+     "why": "Ceiling identities for the parameters in the proof of Theorem 2. Elementary natural-number arithmetic; its content is the same kind of ceiling computation as claim_6, and it is a supporting computation rather than a standalone conclusion of the paper."
+    },
+    {
+     "label": "Theorem 3 (Ho et al., cited)",
+     "why": "Cited background theorem: linear network coding achieves multicast capacity. It is a result of another paper, quoted as a black box, not a conclusion of this paper."
+    },
+    {
+     "label": "Remark 2 and Remark 3",
+     "why": "Remarks, not numbered theorems: Remark 2 notes the bound is tight for the construction and Remark 3 discusses the (r+1) divides n hypothesis. Their mathematical content is covered by claims 1, 2 and 6."
+    },
+    {
+     "label": "Definition 2, entropy form",
+     "why": "The paper defines distance through entropy, d = min number of erasures after which the entropy of the remainder is below M. Entropy over finite alphabets is not in Mathlib in the needed form; the paper itself restates the definition as d = n - max{|S| : H(S) < M}, and that counting form is what claim_1 and claim_2 formalize."
+    },
+    {
+     "label": "Section 5 worked examples",
+     "why": "Two concrete numeric examples illustrating the construction (figures in Section 5). They are instances of claims 3-5 for specific parameters, not separate general conclusions."
+    }
+   ]
   }
  },
  "claims": {
@@ -5127,10 +5171,8 @@
     "publish_at": "2026-12-13T10:34:10Z"
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
-    ]
+    "tries": 2,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -8602,10 +8644,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
+    "tries": 2,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -8629,6 +8669,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The paper's own proof says the Proposition depends on the strict inequality (p+1)F_iF_{i+2}-F_i-F_{i+2}<F_{2i+h}, but the printed entry (23,7) gives equality 233<233 at i=3, so that entry contradicts the stated proof criterion and is a boundary/list slip (e.g. h should be 8 or the entry omitted). The Lean counterexample [F_3,F_5,F_13]=[2,5,233] with p=23 is exactly this equality boundary. The complementary proposition does not affect the proof or scope of the paper's main Theorem 5.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.3934/mbe.2023162",
+      "venue": "Mathematical Biosciences & Engineering",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to the Proposition in Section 6:\n  (p, h) = (23, 7) is in the printed list.\n  i = 3, k = 10, so k >= i + h = 10.\n  (F_i, F_{i+2}, F_{i+k}) = (2, 5, 233).\n  d_{[2,5]}(233) = 23 <= 23, while d_{[2,5]} is > 23 from 234 onward.\n  Therefore g_23(F_3,F_5) = 233.\n  d_{[2,5,233]}(231) = 23, d(232) = 24, d(233) = 24.\n  For every n >= 234 the pair count alone exceeds 23; hence the triple count does too.\n  Therefore g_23(F_3,F_5,F_13) = 231, not 233.\n  The claimed equality fails: 231 != 233.\nCONFIRMED\n",
+     "script": "# Self-contained counterexample check for the Proposition in Section 6\n# of arXiv:2206.05660v5, using the paper's own definition of p-Frobenius.\n#\n# The printed list contains (p, h) = (23, 7).  Taking i = 3 and k = 10\n# gives k = i + h and i, k >= 3.  The relevant triple is\n# (F_3, F_5, F_13) = (2, 5, 233).\n#\n# All computations below are with exact Python integers.\n\nfrom math import gcd\n\n\ndef fibonacci_table(nmax):\n    F = [0] * (nmax + 1)\n    if nmax >= 1:\n        F[1] = 1\n    for n in range(2, nmax + 1):\n        F[n] = F[n - 1] + F[n - 2]\n    return F\n\n\ndef representation_counts(coins, nmax):\n    \"\"\"\n    dp[n] = number of nonnegative integer solutions\n            sum(coins[j] * x_j for j) = n.\n    \"\"\"\n    dp = [0] * (nmax + 1)\n    dp[0] = 1\n    for a in coins:\n        for n in range(a, nmax + 1):\n            dp[n] += dp[n - a]\n    return dp\n\n\ndef p_frobenius_from_range(dp, p):\n    \"\"\"Largest n in the computed range with at most p representations.\"\"\"\n    return max(n for n, c in enumerate(dp) if c <= p)\n\n\n# Printed pairs from the Proposition, in particular through (24, 8).\nprinted_pairs = [\n    (3, 4), (4, 4),\n    (5, 5), (6, 5), (7, 5), (8, 5),\n    (9, 6), (10, 6), (11, 6), (12, 6), (13, 6), (14, 6),\n    (15, 7), (16, 7), (17, 7), (18, 7), (19, 7),\n    (20, 7), (21, 7), (22, 7), (23, 7),\n    (24, 8),\n]\n\np = 23\nh = 7\ni = 3\nk = 10\n\nassert (p, h) in printed_pairs\nassert i >= 3 and k >= 3 and k >= i + h\n\nF = fibonacci_table(i + k)\nFi = F[i]          # F_3 = 2\nFi2 = F[i + 2]     # F_5 = 5\nFik = F[i + k]     # F_13 = 233\n\nassert (Fi, Fi2, Fik) == (2, 5, 233)\nassert gcd(Fi, Fi2) == 1\n\n# 233 is enough to decide the counterexample, but use a slightly larger\n# finite window to display the nearby representation counts directly.\nN = 240\n\npair = representation_counts([Fi, Fi2], N)\ntriple = representation_counts([Fi, Fi2, Fik], N)\n\n# Exact formula for [2, 5]:\n# d_{[2,5]}(10*q + r) = q + d_{[2,5]}(r), 0 <= r < 10.\nbase_2_5 = [1, 0, 1, 0, 1, 1, 1, 1, 1, 1]\n\ndef pair_rep_2_5(n):\n    q, r = divmod(n, 10)\n    return q + base_2_5[r]\n\n# Cross-check the closed formula against the dynamic computation.\nfor n in range(N + 1):\n    assert pair[n] == pair_rep_2_5(n)\n\n# Tail certificates:\n# For n >= 240, q >= 24, hence d_[2,5](n) >= 24 > p.\n# For 234 <= n < 240, direct exact counts are also > p.\nassert all(pair_rep_2_5(10 * 24 + r) > p for r in range(10))\nassert all(pair[n] > p for n in range(234, 240))\n\n# Adding a third generator can only increase the number of representations.\nassert all(triple[n] >= pair[n] for n in range(N + 1))\n\n# Pair side: 233 has exactly 23 representations and every integer above it\n# has more than 23, so g_23(F_3, F_5) = 233.\nassert pair[233] == 23\nassert all(pair[n] > p for n in range(234, N + 1))\ng_pair = p_frobenius_from_range(pair, p)\nassert g_pair == 233\n\n# Triple side: below 233 the extra generator cannot be used; at 233 there\n# is one additional representation (the generator 233 itself).  Directly:\n# d(231)=23, d(232)=24, d(233)=24, and every n >= 234 is already >23\n# because the pair count alone is >23.\nassert triple[231] == 23\nassert triple[232] == 24\nassert triple[233] == 24\nfor n in range(234, N + 1):\n    assert triple[n] > p\n\ng_triple = p_frobenius_from_range(triple, p)\nassert g_triple == 231\n\nprint(\"Counterexample to the Proposition in Section 6:\")\nprint(f\"  (p, h) = ({p}, {h}) is in the printed list.\")\nprint(f\"  i = {i}, k = {k}, so k >= i + h = {i + h}.\")\nprint(f\"  (F_i, F_{{i+2}}, F_{{i+k}}) = ({Fi}, {Fi2}, {Fik}).\")\nprint(f\"  d_{{[2,5]}}(233) = {pair[233]} <= {p}, while d_{{[2,5]}} is > {p} from 234 onward.\")\nprint(f\"  Therefore g_23(F_3,F_5) = {g_pair}.\")\nprint(f\"  d_{{[2,5,233]}}(231) = {triple[231]}, \"\n      f\"d(232) = {triple[232]}, d(233) = {triple[233]}.\")\nprint(\"  For every n >= 234 the pair count alone exceeds 23; hence the \"\n      \"triple count does too.\")\nprint(f\"  Therefore g_23(F_3,F_5,F_13) = {g_triple}, not {g_pair}.\")\nprint(f\"  The claimed equality fails: {g_triple} != {g_pair}.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 6 节的 Proposition，在 (p,h,i,k)=(23,7,3,10) 时，g_23(F_3,F_5,F_13) 应为 233，实际是 231。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A2920.claim_8": {
@@ -49915,6 +49989,30 @@
   "A7472.claim_2": {
    "original": "Assume $f(x) = f_0(x) + f_1(x)$, where $f_0(\\cdot)$ is continuously differentiable and the directional derivative of $f_1(\\cdot)$ exists at every point $x \\in \\mathcal{X}$. Consider $u_i(x_i,y) = u_{0,i}(x_i,y) + f_1(x)$, where $u_{0,i}(x_i,y)$ satisfies $u_{0,i}(x_i, x) = f_0(x), \\forall x \\in \\mathcal{X}, \\forall i$ and $u_{0,i}(x_i,y) \\ge f_0(y_1,\\ldots,y_{i-1},x_i,y_{i+1},\\ldots,y_n), \\forall x,y \\in \\mathcal{X}, \\forall i$. Then, (B1), (B2), and (B3) hold.",
    "plain": "按印刷版原样形式化：设 $\\mathcal{X} = \\mathcal{X}_1 \\times \\cdots \\times \\mathcal{X}_n$ 为闭凸乘积集，$f = f_0 + f_1$，其中 $f_0$ 连续可微、$f_1$ 在每点沿可行方向的下极限方向导数存在有限；令 $u_i(x_i, y) = u_{0,i}(x_i, y) + f_1(y_{-i}, x_i)$，其中 $u_{0,i}$ 满足对角紧致与块上界条件（印刷版遗漏了 $u_{0,i}$ 连续可微假设）。结论断言 (B1)-(B3) 成立；该印刷版命题可由 $n=1, \\mathcal{X}_0=\\mathbb{R}, f_0=f_1=0, u_{0,0}(x_0,y)=|x_0-y_0|$ 证伪。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7472,
+     "verdict": "ok",
+     "note": "Proposition 2 的两个列式条件并不要求 u₀,i 可微；其证明对 Proposition 1 的引用无法额外成为假设。本版准确保留遗漏，方向导数也按原文的 liminf，而不是普通极限。u_i(x_i,y) 中 f₁ 的 x 按当前第 i 块替换 y 的自然块语义，B2/B3 对应同一替换。 独立双审曾有分歧。Claude 认为 f₁(x) 的 x 未绑定及有限 liminf 属于擅自加条件。 Gemini Helium 第三票裁决为 ok：Claude 的两点异议均未构成对原文数学的实质偏离。第一，原文印刷的 u_i(x_i,y) = u_{0,i}(x_i,y) + f_1(x) 中的 x 是未绑定的排版笔误，在分块子问题语境下唯一合理且能使 (B1)、(B2) 成立的解读就是将 y 的第 i 块替换为 x_i（即 f_1(blockUpdate y i xi)）；第二，原文虽将方向导数定义为 liminf，但在实分析语境下说方向导数“存在”通常指其取有限实数值，因此 Lean 要求 f_1 的 liminf 有限属于常规忠实解读。",
+     "readback": "同一闭凸乘积域上，连续可微的 f₀ 加具有有限下方向导数的 f₁。每个代理 u₀,i 只要求对角等式及对第 i 块替换后 f₀ 的上界。把 f₁ 在同一替换后的向量处加进去，得到 (B1)、(B2) 及块方向导数一致性 (B3)。",
+     "at": "2026-12-20T06:58:42Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 7472,
+    "at": "2026-12-20T06:58:42Z",
+    "module": "Audit.A7472",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -50780,6 +50878,58 @@
   "A8525.claim_1": {
    "original": "In the proof of Theorem VII.3 of arXiv:2606.25662, the Schur square of an MGRS code is claimed to have dimension 2k+1: dim(MGRS_{n,k}^2) = 2k+1, for every MGRS code with 6 <= 2k <= n. The proof argues via a decomposition into subspaces U and W with dim U = 2k-2 and dim W = 3 and the key step U ∩ W = {0}, the latter justified by claiming that the homogeneous linear system (VII.1) has solution space of dimension (2k-2)-(2k-2) = 0.",
    "plain": "证伪的是 Theorem 7.3 证明的关键步骤，不是定理陈述本身。形式化的是证明中断言的 dim(MGRS_{n,k}^2) = 2k+1（全称命题：对一切满足 6 <= 2k <= n 的 MGRS 码）。MGRS 生成矩阵按定义 III.1 与注记 III.2：前 n-1 列为 v_j 乘 alpha_j 的范德蒙列，最后一列在第 0 行取 v_n、第 t 行取 v_n eta，其余为 0。Schur 平方取生成矩阵各行两两分量乘积张成的子空间，维数取 finrank。参数范围取自定义 III.1 与定理 7.3 的条件：2 <= k，6 <= 2k <= n，n <= q（q 为域的元素个数），1 <= t <= k-1，alpha 单射（各分量互不相同），v 各分量非零。反例实例：q=7，n=6，k=3，t=1，eta=1，alpha=(1,2,3,4,5)，v=1，满足全部假设；此时 dim(MGRS^2)=6 而非证明声称的 7。按证明自身的分解，dim U=4，dim W=3，dim(U+W)=6，故 dim(U ∩ W)=1 而非 0，关键步骤 U ∩ W = {0} 直接失败。已知疑点：(VII.1) 的维数计算本身就是错的——y 有 2k-1 个分量而非 2k-2 个；且当 t=k-1 时 beta_{2k-2}=(alpha^{2k-2},0) 根本不是 Schur 乘积，生成元列表亦有误。定理结论本身（不存在与椭圆曲线码线性等价的 MGRS 码）在小参数下是否成立，本次工作未判定；直接反例（F_11 上 E: y^2=x^3+1 的单点 AG 码等于一个 MGRS 码）已有 Python 验证（见 REPORT.md），但其形式化需在 Lean 中构造椭圆曲线 AG 码，未在本条中完成。"
+  },
+  "A8651.claim_5": {
+   "original": "Given i >= 2, LCD[n, n-i] = 2 for all n >= 2^i.",
+   "plain": "For i>=2 and n>=2^i, the largest minimum distance of a binary [n,n-i] LCD code is exactly 2."
+  },
+  "A8651.claim_6": {
+   "original": "If k >= 3 and k is odd, LCD[n, k] <= LCD[n, k-1] for any n >= k.",
+   "plain": "For odd k>=3 and n>=k, LCD[n,k] <= LCD[n,k-1]."
+  },
+  "A8653.claim_1": {
+   "original": "Let P be in S_n^d, let alpha, beta, gamma be elements of F_q with alpha + beta + gamma = 0, and let A be a subset of F_q^n such that P(alpha a + beta b) = 0 for all distinct a, b in A. Then the number of a in A such that P(-gamma a) is nonzero is at most 2 m_{d/2}.",
+   "plain": "Formalized for an arbitrary finite field F (the paper's F_q), arbitrary n, a finset A of vectors Fin n -> F, scalars alpha, beta, gamma summing to 0, a real degree bound d, and a function P in capSpace F n d. Here capExpSet F n d is the set of exponent vectors e : Fin n -> Nat with each e i < |F| and total degree at most d, capM F n d is its cardinality (the paper's m_d), capMon is the monomial function x |-> prod_i (x i)^(e i), and capSpace is the span of these monomial functions, i.e. the paper's S_n^d identified with its evaluation image. The count of a in A with P(-gamma a) nonzero is written as Nat.card of the corresponding subtype. Allowing real d and n = 0 is a harmless strengthening; the paper's d is a nonnegative integer. No extra hypotheses were added."
+  },
+  "A8655.claim_3": {
+   "original": "If k ≥ 5, then χ_ρ(S^k) = 8.",
+   "plain": "对任意 k≥5，印刷版 S^k 的 packing 色数恰为 8：存在 8 色 packing 着色且少于 8 色不存在。packing 即 (1,1)-packing。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+  },
+  "A8657.claim_6": {
+   "original": "For nilpotent N with d_p = sigma_p(N), gamma(A5 x N) = 5/(4 d_2+1) + 10/(3 d_3+1) + 6/(5 d_5+1) + sum over new primes q of 1/(d_q+1); the difference from 9/2 is the sum of the three old-prime deviations plus the new-prime sum; and gamma(A5 x N) = 9/2 iff the new-prime sum equals the total old-prime defect.",
+   "plain": "d_p is sylowSigma p N, which is 1 when p is not in pi(N), as in the paper."
+  },
+  "A8657.claim_8": {
+   "original": "If N is nilpotent with sigma_2(N) = 2^a, sigma_3(N) = 3^b, sigma_5(N) = 5^c, new prime support Q and sigma_q(N) = q^(e q) for q in Q, then gamma(A5 x N) = 5/(2^(a+2)+1) + 10/(3^(b+1)+1) + 6/(5^(c+1)+1) + sum over q in Q of 1/(q^(e q)+1), and gamma(A5 x N) = 9/2 iff the new-prime sum equals 9/2 minus the three old-prime terms.",
+   "plain": "The paper presents N through the decomposition (4.1), (4.2); only the Sylow orders of N enter the formula, so N is described here by those orders. compValue a b c Q e is the displayed value."
+  },
+  "A8657.claim_20": {
+   "original": "For nilpotent N, Z(A5 x N) = 1 x Z(N); if N is nontrivial then Z(N) is nontrivial; N is trivial iff Z(A5 x N) is trivial; and N is trivial iff A5 x N is isomorphic to A5.",
+   "plain": "The solvable-radical parts of Proposition 15.1 are in skipped because Mathlib has no finite-group solvable radical; the center parts are stated here. Trivial means not Nontrivial."
+  },
+  "A8662.claim_5": {
+   "original": "For n >= 2^{k+1}-1 there exist strong k-wise eventowns of size 2^{floor(n/2)-(2^k-k-2)} which are not (k+1)-wise eventowns.",
+   "plain": "Existence half of the sharpness discussion after Theorem 3 and in Section 3.1."
+  },
+  "A8661.claim_7": {
+   "original": "Let G be the chain of the graphs G_1, ..., G_n, obtained by identifying y_i with x_{i+1}. Then (i) SO(G) > SO(G_1...G_{n-1} chain) + SO(G_n - y_{n-1}) + sum_{u ~ y_{n-1}} |d_u - d_{y_{n-1}}| / sqrt 2 and (ii) SO(G) > SO(G_1) + sum_{i=1}^{n-1} SO(G_{i+1} - y_i) + sum_{i=1}^{n-1} sum_{u ~ y_i} |d_u - d_{y_i}| / sqrt 2.",
+   "plain": "The chain is formalized as the pushforward identifying y_i with x_{i+1}. The paper's notation is sloppy: the term G_n - y_{n-1} and the sum over neighbours of y_{n-1} inside G_n must mean the vertex identified with y_{n-1} inside G_n, which is its contact vertex x_n; likewise G_i - y_{i-1} and neighbours of y_{i-1} inside G_i mean G_i - x_i and neighbours of x_i. The statement is formalized with that reading, for 2 <= n, exactly as printed otherwise; it is false as printed (see the refutation: n = 2, G_1 = K_2, G_2 = K_1, where the chain is K_2 and both right-hand sides equal SO(K_2))."
+  },
+  "A8664.claim_2": {
+   "original": "If (r+1) divides n and r <= n - d, then there exist optimal (n, r, d, M, alpha)-locally repairable codes attaining the bound of Theorem 1, over a sufficiently large finite field.",
+   "plain": "Existence of optimal locally repairable codes attaining the Theorem 1 bound. Formalized as existence of an injective encoding with locality r and codeDist exactly equal to the bound; the hypothesis r <= n - d is written as r + d <= n with d the bound. Two qualifiers of the printed statement are not encoded in the Lean statement and are recorded here: the construction is linear over a finite field (the Lean statement allows any encoding function), and the paper's proof in fact builds codes for file size M* in [M, ceil(M/alpha)*alpha] (Corollary 1) rather than exactly M. Unproven."
+  },
+  "A8665.claim_4": {
+   "original": "Let G be isomorphic to C_{n_1} + ... + C_{n_r} with invariant factors 1 < n_1 | ... | n_r, and let 1 <= k <= |G| - 1. Then |N(G, k)| = |N(G, |G| - k)| if and only if at least one of the following holds: (i) |G| is odd; (ii) r >= 2 and 2 | n_{r-1}; (iii) v_2(k) < v_2(n_r).",
+   "plain": "For a finite additive abelian group G presented by sorted invariant factors 1 < n_1 | ... | n_r (encoded as n : Fin r -> Nat with 1 < n i and n i | n j for i <= j, plus a nonempty additive equivalence G ≃+ (Fin r -> ZMod (n i))), and 0 < k <= |G| - 1, the number of zero-sum k-subsets equals the number of zero-sum (|G|-k)-subsets if and only if: |G| is odd, or n_{r-1} is even (identified by an index i with i.val + 2 = r), or the 2-adic valuation of k is smaller than that of n_r (identified by an index i with i.val + 1 = r, with v_2 written as padicValNat 2). The existential-index formulation avoids dependent r-2 / r-1 index arithmetic. When r = 0 the group is trivial and 0 < k <= 0 is impossible, so the claim is vacuous there. Status: NOT proved (see REPORT.md for the blocker)."
+  },
+  "A8681.claim_4": {
+   "original": "With the notation of Theorem 4.1, t >= h_E(C)-1.",
+   "plain": "h_E 编码为 Euclidean hull 子模的维数，结论写为 h_E<=t+1。已证明（证明只用 J 处主子式非零）。"
+  },
+  "A8682.claim_2": {
+   "original": "Every non-negative circulation on a graph with cycle rank $r$ can be decomposed into at most $r$ non-negative cycle flows. That is, $f = \\sum_{i=1}^r \\lambda_i C_i$, where $C_1, \\ldots, C_r$ are non-negative cycle flows and $\\lambda_1, \\ldots, \\lambda_r \\geq 0.",
+   "plain": "白话：设 G 是连通有限简单图，圈秩 r = |E|−|V|+1（原文只在连通图上定义圈秩，连通性写进 HasCycleRank），则任一非负 circulation f 都能写成至多 r 个非负 cycle flow 的非负系数组合：f = Σ_{i<r} λ_i C_i，λ_i ≥ 0，每个 C_i 是非负 cycle flow（支撑是一条无向圈且流量非负）。读法：原文没有指定 λ_i 的数域；证明里取 λ = min_{e∈C} f(e)，对整值 f 是整数，故用 ℤ。修复（desk-ai issue 7315）：原文是“at most r”，原形式化却要求恰好 r 个 genuine cycle flow（λ_i = 0 时仍须 C_i 为 cycle flow）；修复为每项允许 lam i = 0 ∨（C_i 为非负 cycle flow），空槽由 λ_i = 0 填充，等价于“至多 r 项”，f = 0 时不再需要凭空凑出一个非负圈流。"
   }
  }
 }

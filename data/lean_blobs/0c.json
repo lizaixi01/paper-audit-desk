@@ -16574,12 +16574,8 @@
    },
    "second_hint": "- Lean quantifies over every integer M : ℤ, including 0 and negative integers. The paper, in the proof of Lemma 2.1 where the tensor-power inequality is obtained, says 'let M be a large integer' (i.e. an arbitrarily large positive integer, later sent to ∞), not an arbitrary integer. The larger range changes the meaning, e.g. for M=0 the Lean statement asserts 1 ≤ 2^{-n}.",
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`printedChainSet` additionally requires `f 0 (v 0) = f 0 (x 0)` through `PrintedFullChain`, whereas `iterSet` imposes only `f (i.val + 1) (x (Fin.castSucc i)) = f (i.val + 1) (x (Fin.succ i))` for `i : Fin n` and never c",
-     "unsolved goals\ncase mp\nhA : Audit.A3277.claim_1\nhB : ¬Audit.A3277s1.claim_1\nhinst : ↑(Fintype.card { x // ∃ a, (fun i => a i.succ) = x }) ≤ 9 / 2\n⊢ False",
-     "空洞等价（反向 (B → A)仅通过证伪前提导出 False 绕过目标结构：by_contra_without_target，疑似 iff_of_false）"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -49193,11 +49189,45 @@
   },
   "A7465.claim_1": {
    "original": "Theorem 2.2. Let E be a nil evolution algebra with basis {e1, . . . , en}. Then for the elements of the matrix A = (aij) the following relation holds: (2.1) a_{i1 i2} a_{i2 i3} . . . a_{ik i1} = 0, for all i1, . . . , ik ∈ {1, . . . , n} and k ∈ {1, . . . , n}, with i_p ≠ i_q for p ≠ q.",
-   "plain": "用结构常数矩阵 A : Fin n → Fin n → K 在 K^n 上具体实现 evolution algebra：emul A x y 的第 k 个坐标 = Σ_i x_i y_i A i k（对应 e_i·e_j=0 (i≠j)，e_i·e_i=Σ_k a_ik e_k 的双线性延拓）。rightProd 为右结合幂（列表 foldl emul）；IsNil 即原文 Definition 2.1：每个 x 的某个右幂为 0。claim_1：n≥1、IsNil A，则对任意 1≤k≤n 及单射 i : Fin k → Fin n，循环乘积 ∏_j A(i j)(i (cycNext j)) = 0（cycNext 为循环后继，对应 a_{i1 i2}···a_{ik i1}）。"
+   "plain": "用结构常数矩阵 A : Fin n → Fin n → K 在 K^n 上具体实现 evolution algebra：emul A x y 的第 k 个坐标 = Σ_i x_i y_i A i k（对应 e_i·e_j=0 (i≠j)，e_i·e_i=Σ_k a_ik e_k 的双线性延拓）。rightProd 为右结合幂（列表 foldl emul）；IsNil 即原文 Definition 2.1：每个 x 的某个右幂为 0。claim_1：n≥1、IsNil A，则对任意 1≤k≤n 及单射 i : Fin k → Fin n，循环乘积 ∏_j A(i j)(i (cycNext j)) = 0（cycNext 为循环后继，对应 a_{i1 i2}···a_{ik i1}）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7465,
+     "verdict": "ok",
+     "note": "The paper says: “Let E be a nil evolution algebra with basis {e_1,...,e_n}. Then ... a_{i_1i_2}a_{i_2i_3}...a_{i_ki_1}=0, for all i_1,...,i_k ... and k∈{1,...,n}, with i_p≠i_q for p≠q.” Lean encodes nil-ness by the same left-associated powers, injectivity on Fin k by pairwise distinct indices, and cycNext by the closing index i_1. The positive bounds 1≤n and 1≤k≤n and the zero product agree with the printed statement.",
+     "readback": "For every positive n over any field K, if an n-dimensional evolution algebra with structural matrix A is nil (every vector has some positive-length left-associated power under its own multiplication equal to zero), then for every k with 1 ≤ k ≤ n and every injective assignment of k indices, the cyclic product of structural constants a_{i1 i2}, a_{i2 i3}, ..., a_{ik i1} is zero.",
+     "at": "2026-12-20T05:50:11Z"
+    }
+   ]
   },
   "A7473.claim_11": {
    "original": "Add up the left hand sides of (eq4) for $1\\leq i\\leq s$, we get $e(G)+ (\\sum_i e(G|V_i))$. The sum of the right hand sides is exactly $e(K(V_1, V_2, \\dots , V_s))$. We obtain $$ e(T_{n,p})-t+ (\\sum_i e(G|V_i))= e(G)+ (\\sum_i e(G|V_i))\\leq e(K(V_1, V_2, \\dots , V_p)) \\leq e(T_{n,p}) $$",
    "plain": "照印刷证明步：x_i∈V_i 故 s 个部非空，另有 s≤p、n,p≥1。a : Fin p → ℕ 是 p 个部的大小 |V_i|（i>s 的部可为空，即印刷式里的补零），∑ a_i = n。第一个合取式照印刷句 'The sum of the right hand sides is exactly e(K(V_1,...,V_s))'：只对前 s 部求和，∑_{i≤s} |V_i||V_i^+| = ∑_{i<j≤s} a_i a_j，即 crossEdges 在 restrictParts 上的值（内层和写成乘开形式是同一个数）。第二个合取式照印刷的 e(K(V_1,...,V_p)) ≤ e(T_{n,p})：下标保持印刷的 p（不改成 s），右端 e(T_{n,p}) 是 n 点上边数最大的 p 部完全图，写成 turanEdgesNat n p（对全部 p 部大小元组取最大）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7473,
+     "verdict": "ok",
+     "note": "证明 Theorem 1 的指定计算先把式 (4) 的右边求和成 e(K(V₁,…,Vₛ))，末端印为 e(K(V₁,…,Vₚ))≤e(Tₙ,ₚ)。本版分别以 restrictParts 的 s 部边数和全 a 的 p 部边数表达两项，保留两种下标；不再把末端 p 直接换成 s。边数是不同部无序顶点对的计数，sSup 的集合有 a 为证且由 n² 有界。",
+     "readback": "取 p 部大小之和为 n 的自然数元组，前 s 部非空且 s≤p。前 s 部按大小乘以后续各部大小所得总和等于其完全 s 部图的边数，而全部 p 部间的边数不超过 n 顶点 p 部完全图能达到的最大值。",
+     "at": "2026-12-20T06:56:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7473,
+    "at": "2026-12-20T06:56:01Z",
+    "module": "Audit.A7473",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -49957,6 +49987,26 @@
   "A8541.claim_2": {
    "original": "Let Delta, delta and epsilon be defined as above. If the past policy and the policy estimate are stationary, then the variance of the doubly robust estimator is Var[Vhat^pi_DR] = (1/|S|) ( E_{x,r,a}[epsilon^2] + Var_x[rho_{pi(x)} + Delta delta] + E_x[ ((1-p)/p) Delta^2 (1-delta)^2 ] ), where epsilon = (r_a - rho_a) I / phat and p, phat, delta are independent of the history h (Section 4).",
    "plain": "定理2（第4节）：过去策略与倾向估计平稳（与历史 h 无关）时，双重稳健估计量的方差等于 (1/|S|)(E[ε²]+Var_x[ρ_π+Δδ]+E_x[((1−p)/p)Δ²(1−δ)²])，其中 ε=(r_a−ρ_a)I/p̂。形式化取舍：p、p̂、δ 均取平稳版（只依赖 a,x）；q(x) 表示 E[r_{π(x)}²|x]，原文未单独命名，形式化中作为参数并由二阶条件矩恒等式刻画。一阶与二阶条件矩恒等式（对任意 u,v 及 u,v,w:𝒳→ℝ）编码 §2 抽样机制与 ρ、q 的条件矩定义；上下文同分布假设（对任意 f:𝒳→ℝ，E[f(X_i)]=E[f(Xc)]，在可积时）编码 x_i 独立同分布于 D；ε² 期望与 i 无关、i≠j 时单项乘积期望因子化编码平稳情形下各条数据独立同分布（原文 §4 只分析单项再除以 |S|，正依赖于此）。E[ε²] 一项取第 0 条数据的 ε（各条同分布，任取其一）。p̂(π(x),x)≠0 与 p(π(x),x)≠0 分别是 ε、δ 定义及 ((1−p)/p) 一项的隐含假设，显式写入；m=|S|>0 同定理1。可积性假设为二阶矩存在的正则性条件。定理2后附的 IPS、DM 方差公式是讨论性推导、非编号定理，未列入主结论。已证明（prove_claim_2）。"
+  },
+  "A8637.claim_1": {
+   "original": "Let p_LP be the parameter of LP constraints. Let X be a spherical s-distance set in R^n with A(X) = {d_1, ..., d_s}. Then |X| <= max{1 + sum_{j=1}^s a_j | sum_{i=1}^s a_i G^n_k(d_i) >= -1 (k = 1, ..., p_LP), a_i >= 0}.",
+   "plain": "引理 4.2（Delsarte 线性规划界）的修正版：相对原表单 A2606.claim_10，补上原文 max 写法隐含的两个前提——LP 可行集的目标值有上界（BddAbove 假设，有界时上确界即原文的 max），以及 n 不小于 2（Gegenbauer 递推在 n=1、次数 2 时分母为零，球谐理论只在 n>=2 有意义）；其余（单位向量、内积集、约束、目标函数）与原文逐字一致。原陈述因无界实例被 sSup 约定为 0 而为假，属形式化缺陷，非论文错误。本修正陈述尚未证明，需后续接力。"
+  },
+  "A8657.claim_2": {
+   "original": "If p is prime and p does not divide |G| then nu_p(G) = 1 and sigma_p(G) = 1.",
+   "plain": "sylowNu p G is Nat.card (Sylow p G), which is 1 when the only Sylow p-subgroup is trivial. sylowSigma p G is p ^ (Nat.card G).factorization p, the p-part of |G|; by Sylow.card_eq_multiplicity this is the common order of the Sylow p-subgroups, and it is 1 when p does not divide |G|, matching the neutral convention."
+  },
+  "A8657.claim_18": {
+   "original": "For Q primes outside {2,3,5}, |A5 x C2 x E_Q| = 120 * product of q in Q, and the group is a counterexample (nonsolvable, not isomorphic to A5, gamma = 9/2) iff sum of 1/(q+1) over Q equals 4/9.",
+   "plain": "certGroup Q as in claim_9."
+  },
+  "A8662.claim_13": {
+   "original": "Let B_1,...,B_{floor(n/ell)} be disjoint ell-element subsets of [n]. The family of all unions of the B_i is a strong k-wise ell-eventown of size 2^{floor(n/ell)} for every k.",
+   "plain": "ell>=2 as in Section 1 of the paper."
+  },
+  "A8663.claim_8": {
+   "original": "Let n,d in N, 1 < d <= n. The optimal codebook for S_n(d,infinity), C*_{S_n(d,infinity)}, satisfies |C*_{S_n(d,infinity)}| <= sum_{r=0}^{rbar} binom(n-2-r-(d-1)(r+1), r)/(2r+1) + sum_{r=1}^{rbar'} (r+1) binom(n-2-r-(d-1)(r+1), r-1)/(2r+1), where rbar = floor((n-1-d)/(d+1)) and rbar' = floor((n-d)/(d+1)).",
+   "plain": "rllSet n d is S_n(d,infinity): binary strings of length n with no adjacent 1s, first and last runs 0-runs, every 0-run of length at least d, encoded through runList. Nat division is floor division and Nat subtraction is truncated, as in (27)."
   }
  }
 }

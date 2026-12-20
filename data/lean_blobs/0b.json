@@ -2559,6 +2559,34 @@
      "why": "论文中的数值仿真曲线（PennyLane 拟合实验与随机系数采样）以及第 4 节的实践讨论不包含可形式化验证的数学定理。"
     }
    ]
+  },
+  "A8681": {
+   "skipped": [
+    {
+     "label": "Proposition 2.1",
+     "why": "背景引用结果（LCD 的 Gram 矩阵刻画，引自 [1][2]），非本文新结论；其所需方向已在证明内部直接建立。"
+    },
+    {
+     "label": "Proposition 2.2",
+     "why": "背景引用结果（渐近 Gilbert-Varshamov 界，引自 [18]），非本文新结论。"
+    },
+    {
+     "label": "Proposition 2.3",
+     "why": "背景引用结果（TVZ 界，引自 [22]），非本文新结论；Corollary 4.5/4.10 的 TVZ 下界部分依赖它。"
+    },
+    {
+     "label": "Proposition 2.4",
+     "why": "背景引用结果（Jin-Xing 的结果，引自 [11]），非本文新结论。"
+    },
+    {
+     "label": "Corollary 4.5 (TVZ lower bound part)",
+     "why": "alpha 等式已形式化为 claim_7；下界 alpha>=1-delta-1/A(q) 是等式与引用结果 Proposition 2.3 的直接推论，未单独形式化。"
+    },
+    {
+     "label": "Corollary 4.10 (TVZ lower bound part)",
+     "why": "alpha 等式已形式化为 claim_12；下界部分同上，依赖引用结果 Proposition 2.3。"
+    }
+   ]
   }
  },
  "claims": {
@@ -3137,10 +3165,42 @@
     "errors": []
    },
    "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
+    "tries": 1,
+    "errors": []
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The determinant display after Theorem 3 in Section 3 has sign slips: the correct identity is det(A+(-λ-1)D)=(-1)^n(∏ d_i)det(ℒ_norm+λI), rather than the printed determinant involving det(ℒ-λI) without the (-1)^n factor. This display is used only to infer normalized-Laplacian cospectrality from A+tD cospectrality, and the corrected identity preserves the intended conclusion. The paper's main theorem, Theorem 1, does not rely on this display and is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.37236/718",
+      "venue": "The Electronic Journal of Combinatorics",
+      "year": 2011,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: complete graph K_2, lambda = 1\ndegrees: [1, 1]\nA + (-lambda - 1)D = [[Fraction(-2, 1), Fraction(1, 1)], [Fraction(1, 1), Fraction(-2, 1)]]\nL_norm - lambda I = [[Fraction(0, 1), Fraction(-1, 1)], [Fraction(-1, 1), Fraction(0, 1)]]\ndet(A + (-lambda - 1)D) = 3\n(prod_i d_i) det(L_norm - lambda I) = -1\nThe two sides differ exactly as rational numbers.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import isqrt\n\n\ndef det2(m):\n    return m[0][0] * m[1][1] - m[0][1] * m[1][0]\n\n\n# Counterexample from the Lean refutation: G = K_2 and lambda = 1.\nn = 2\nadj = [[False if i == j else True for j in range(n)] for i in range(n)]\n\n# Follow the paper's definitions.\ndegrees = [sum(1 for j in range(n) if adj[i][j]) for i in range(n)]\n\n# Degrees are positive; here both are 1, so all square roots are exact integers.\nsqrt_deg = []\nfor d in degrees:\n    r = isqrt(d)\n    if r * r != d:\n        raise ValueError(\"This exact check requires perfect-square degrees.\")\n    sqrt_deg.append(Fraction(r, 1))\n\nA = [\n    [Fraction(1 if adj[i][j] else 0) for j in range(n)]\n    for i in range(n)\n]\nD = [\n    [Fraction(degrees[i]) if i == j else Fraction(0) for j in range(n)]\n    for i in range(n)\n]\n\n# Paper's normalized Laplacian:\n# L_norm = D^{-1/2}(D-A)D^{-1/2}.\nnormalized_L = [[Fraction(0) for _ in range(n)] for _ in range(n)]\nfor i in range(n):\n    for j in range(n):\n        if i == j:\n            normalized_L[i][j] = Fraction(1, 1)\n        else:\n            normalized_L[i][j] = -A[i][j] / (sqrt_deg[i] * sqrt_deg[j])\n\nlam = Fraction(1, 1)\n\n# Left side: det(A + (-lambda - 1) D).\nfactor = -lam - Fraction(1, 1)\nleft_matrix = [\n    [A[i][j] + factor * D[i][j] for j in range(n)]\n    for i in range(n)\n]\nleft_value = det2(left_matrix)\n\n# Right side: (prod_i d_i) det(L_norm - lambda I).\nnormalized_minus_lambda = [\n    [\n        normalized_L[i][j] - (lam if i == j else Fraction(0))\n        for j in range(n)\n    ]\n    for i in range(n)\n]\ndegree_product = Fraction(1, 1)\nfor d in degrees:\n    degree_product *= d\nright_value = degree_product * det2(normalized_minus_lambda)\n\nprint(\"Instance: complete graph K_2, lambda = 1\")\nprint(\"degrees:\", degrees)\nprint(\"A + (-lambda - 1)D =\", left_matrix)\nprint(\"L_norm - lambda I =\", normalized_minus_lambda)\nprint(\"det(A + (-lambda - 1)D) =\", left_value)\nprint(\"(prod_i d_i) det(L_norm - lambda I) =\", right_value)\nprint(\"The two sides differ exactly as rational numbers.\")\n\nif left_value != right_value:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节 Theorem 3 后的行列式等式，在 G=K_2 且 λ=1 时，det(A+(-λ-1)D) 按等号应等于右侧值 -1，实际计算为 3。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A1749.claim_1": {
@@ -47113,7 +47173,17 @@
   },
   "A7449.claim_2": {
    "original": "Lemma 1. Suppose that n ≥ 1 and d ≥ 0 are integers, P is a multilinear polynomial in n variables of total degree at most d over a field F, and A ⊆ F^n is a set with |A| > 2 Σ_{0≤i≤d/2} C(n,i). If P(a − b) = 0 for all a, b ∈ A with a ≠ b, then also P(0) = 0.",
-   "plain": "n≥1, d≥0；F 为任意域，P : MvPolynomial (Fin n) F；multilinear 用 ∀i, MvPolynomial.degreeOf i P ≤ 1 表示，totalDegree P ≤ d；A : Finset (Fin n → F) 满足 |A| > 2·Σ_{i=0}^{⌊d/2⌋} C(n,i)（d/2 为自然数除法即下取整）；若对 A 中所有 a≠b 有 P(a−b)=0（a−b 为逐坐标差，P(0) 为在零向量处求值），则 P(0)=0。"
+   "plain": "n≥1, d≥0；F 为任意域，P : MvPolynomial (Fin n) F；multilinear 用 ∀i, MvPolynomial.degreeOf i P ≤ 1 表示，totalDegree P ≤ d；A : Finset (Fin n → F) 满足 |A| > 2·Σ_{i=0}^{⌊d/2⌋} C(n,i)（d/2 为自然数除法即下取整）；若对 A 中所有 a≠b 有 P(a−b)=0（a−b 为逐坐标差，P(0) 为在零向量处求值），则 P(0)=0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "problem",
+     "note": "The paper says “A⊆F^n is a set with |A|>2∑...”, without assuming A is finite, whereas the Lean statement quantifies only over `A : Finset`. Thus the stated type/range is narrower than the printed lemma, even though the infinite case would follow by applying the finite case to a large finite subset.",
+     "readback": "For all integers n ≥ 1 and d ≥ 0, every field F, every multilinear polynomial P in n variables of total degree at most d, and every finite subset A of F^n with |A| > 2∑_{i=0}^{⌊d/2⌋} C(n,i), if P(a−b)=0 for all distinct a,b in A, then P(0)=0.",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7504.claim_2": {
    "original": "A permutation $p$ is indecomposable if and only if $N(p)$ is indecomposable.",
@@ -47875,6 +47945,38 @@
   },
   "A2687s11.claim_1": {
    "original": "\\begin{lem}[Bounds on multiplicative functions]\n\\tLet $k\\in\\N$ and write $\\tau_k$ for the $k$-th divisor function. If $f$ is a multiplicative function such that $0\\le f\\le \\tau_k$, then\n\t\\[\n\t\\sum_{n\\le x} f(n) \\ll_k x \\cdot \\exp\\Big\\{\\sum_{p\\le x}\\frac{f(p)-1}{p}\\Big\\} .\n\t\\]\n\\end{lem}"
+  },
+  "A8650.claim_5": {
+   "original": "Nonlocal majority can be computed using only two (perfect) nonlocal boxes.",
+   "plain": "The protocol runs the Lemma 4 equality protocol and then applies the local flips of the proof: Alice negates her equality bit and xors x1 xor x2 xor x3, Bob xors y1 xor y2 xor y3. Internally the success probability is proved to equal p^2+(1-p)^2 for an imperfect box with exact success probability p, since the majority output is correct exactly when both boxes are correct or both are wrong; Lemma 5 is the case p = 1."
+  },
+  "A8655.claim_2": {
+   "original": "Let k ≥ ℓ. If T^ℓ admits an (n,d)-packing b-coloring such that d + ⌊(b-1)/n⌋ ≤ 2^ℓ, then χ_ρ^{d,n}(S^k) ≤ b.",
+   "plain": "对自然数 k,ℓ,b,n,d：n≥1、d≥1、ℓ≤k；若 T^ℓ（印刷版 S^ℓ 加极端顶点间三条边）存在 (n,d)-packing b-着色（s_i=n+⌊(i-1)/d⌋，照印刷版保留 (n,d) 写法），且 d+⌊(b-1)/n⌋≤2^ℓ，则 S^k 存在 (d,n)-packing b-着色，即 χ_ρ^{d,n}(S^k)≤b。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+  },
+  "A8655.claim_4": {
+   "original": "If k ≥ 2 and n ≥ 2, then χ_ρ^{1,n}(S^k) = 4 if k ≥ 3 and n=2, and 3 otherwise.",
+   "plain": "对自然数 k,n：2≤k、2≤n。若 3≤k 且 n=2，则印刷版 S^k 的 (1,n)-packing 色数恰为 4；否则恰为 3。s_i=1+⌊(i-1)/n⌋。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+  },
+  "A8657.claim_17": {
+   "original": "For Q primes outside {2,3,5}, gamma(A5 x C2 x E_Q) - 9/2 = (sum of 1/(q+1)) - 4/9, with the three comparisons sum < 4/9, sum = 4/9, sum > 4/9 equivalent to gamma < 9/2, gamma = 9/2, gamma > 9/2 respectively.",
+   "plain": "Direct from Corollary 4.2."
+  },
+  "A8657.claim_23": {
+   "original": "D2(d) = 4(d-1)/(4d+1), D3(d) = 15(d-1)/(2(3d+1)), D5(d) = 5(d-1)/(5d+1); for d >= 1 the defects are nonnegative, vanish iff d = 1, and are strictly increasing in d; D2(2) = 4/9, D3(3) = 3/2, D5(5) = 10/13 with 4/9 < 10/13 < 3/2; the least nonzero values along prime powers are bounded below by these; and gamma(A5 x N) = 9/2 - D2(d_2) - D3(d_3) - D5(d_5) + new-prime sum with the corresponding criterion.",
+   "plain": "defect2/3/5 as in claim_19. The prime-power lower bounds are for exponents at least 1."
+  },
+  "A8662.claim_7": {
+   "original": "Let b_1,...,b_t be distinct {0,1}-vectors in a non-degenerate subspace W of F_ell^n such that (b_1.b_1)(b_i.b_j)=(b_1.b_i)(b_1.b_j) != 0 for every i,j. Then dim W >= 2*ceil(log2(t+1))-1.",
+   "plain": "ell prime; non-degenerate spelled out as in the paper; t positive is implicit since b_1 is indexed."
+  },
+  "A8662.claim_14": {
+   "original": "Suppose A is a strong (k-1)-wise ell-eventown on [n], ell divides n and k is odd. Duplicating each member together with its complement on a second copy of [n] gives a strong k-wise ell-eventown on [2n] of the same size.",
+   "plain": "Universe [2n] written Fin (n+n); dupSet is the duplication map."
+  },
+  "A8681.claim_6": {
+   "original": "Let q>3. Then an [n,k,d] Euclidean LCD code over F_q exists if there is an [n,k,d] linear code over F_q.",
+   "plain": "由 Corollary 4.3 的缩放码给出，参数保持由非零缩放保持重量与维数。已证明。"
   }
  }
 }

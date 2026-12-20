@@ -2136,6 +2136,26 @@
      "why": "需要 monomial order（≼、≼_w）、decreasing/weakly decreasing monomial code、Reed-Muller code、polar code 的递归构造、binary-input symmetric channel 与 degradation/Bhattacharyya 参数；Mathlib 没有这套 polar code/信道框架，本轮未自建，无法忠实写出。"
     }
    ]
+  },
+  "A8665": {
+   "skipped": [
+    {
+     "label": "Theorem 1.1(1), Dyck-path bijection",
+     "why": "The paper asserts explicit bijections between M(G, |H|), M(H, |G|) and the set D_{|G|,|H|} of rational Dyck paths. Formalizing the cycle-lemma argument (cyclic shifts of subsets of Fin (|G|+|H|) and orbit size |G|+|H|) is a large separate formalization; only the resulting cardinality equalities are formalized in claim_1."
+    },
+    {
+     "label": "Theorem 1.1(3), Dyck-path bijection",
+     "why": "The paper asserts explicit bijections between N(G, k), N(G, |G|-k) and the set D_{k, |G|-k} of rational Dyck paths. Same reason as the Theorem 1.1(1) bijection; only the cardinality equalities are formalized in claim_3."
+    },
+    {
+     "label": "Theorem 1.3",
+     "why": "A dimension equality for isotypic components of symmetric and exterior tensor algebras of regular representations of G and H. This needs invariant-theory / representation-theory infrastructure (symmetric and exterior algebras, isotypic components, regular representations) that is not available in Mathlib in the required form; not formalized."
+    },
+    {
+     "label": "Problem 1",
+     "why": "An open problem asking for necessary and sufficient conditions for the general reciprocity |M(G, |H|)| = |M(H, |G|)|. It is a question, not a theorem; cannot be formalized as a claim to prove."
+    }
+   ]
   }
  },
  "claims": {
@@ -8163,10 +8183,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
-    ]
+    "tries": 2,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -8190,6 +8208,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The quoted Hooley passage on p.21 prints m²≡1 (mod 4C), but the paper's own generalization in Lemma 5(a) uses m²≡D (mod 4nC), and its proof sets γ=(m²−D)/(4nC). Thus the discrepancy is only the symbol 1 in place of D. The main theorem (Theorem A) is not affected, since the argument uses the corrected D-version.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.aim.2016.06.014",
+      "venue": "Advances in Mathematics",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: C=2, D=-3; printed congruence uses residue 1.\nRoot set: [1, 3]; count = 2.\nReduced positive-definite forms of discriminant -3: [(1, 1, 1)].\n  Q=(1, 1, 1): primitive vectors with Q(r,s)=2: []\nPrimitive representations found: 0.\nSL_2(Z)-orbits in Q(2,-3): 0.\nCount comparison: roots=2 vs orbits=0.\nNo bijection can exist on this instance because the cardinalities differ.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Check the Hooley-root-correspondence instance C=2, D=-3 exactly.\"\"\"\n\nfrom math import gcd, isqrt\n\nC = 2\nD = -3\nprinted_residue = 1          # 原印条件 m^2 == 1 (mod 4C)\nmodulus = 4 * C\n\n# Left side: integers 0 <= m < 2C satisfying m^2 == 1 (mod 4C).\nroots = [m for m in range(2 * C)\n         if (m * m - printed_residue) % modulus == 0]\n\ndef reduced_primitive_positive_forms(disc):\n    \"\"\"\n    Enumerate reduced positive-definite integral forms [a,b,c] of\n    discriminant b^2 - 4ac = disc under the usual reduced normalization.\n    \"\"\"\n    forms = []\n    N = -disc\n    a = 1\n    while 3 * a * a <= N:\n        for b in range(-a, a + 1):\n            numerator = b * b - disc       # = 4ac > 0\n            if numerator % (4 * a) != 0:\n                continue\n            c = numerator // (4 * a)\n            if c < a:\n                continue\n            # Reduced-form boundary normalization.\n            if (abs(b) == a or a == c) and b < 0:\n                continue\n            forms.append((a, b, c))\n        a += 1\n    return forms\n\nforms = reduced_primitive_positive_forms(D)\n\n# For each reduced Q=[a,b,c], solve Q(r,s)=C exactly using\n#   (2ar + bs)^2 - D*s^2 = 4*a*C.\n# Also impose gcd(r,s)=1.\nprimitive_representations_by_form = {}\n\nfor (a, b, c) in forms:\n    rhs = 4 * a * C\n    N = -D\n    vectors = []\n\n    smax = isqrt(rhs // N)\n    for s in range(-smax, smax + 1):\n        rem = rhs - N * s * s\n        if rem < 0:\n            continue\n        t = isqrt(rem)\n        if t * t != rem:\n            continue\n\n        candidates_u = [0] if t == 0 else [t, -t]\n        for u in candidates_u:\n            num = u - b * s\n            den = 2 * a\n            if num % den != 0:\n                continue\n            r = num // den\n            if gcd(abs(r), abs(s)) == 1:\n                # Verify directly, guarding against any algebra slip.\n                if a*r*r + b*r*s + c*s*s == C:\n                    vectors.append((r, s))\n\n    primitive_representations_by_form[(a, b, c)] = sorted(set(vectors))\n\nall_representations = [\n    ((a, b, c), r, s)\n    for (a, b, c), vecs in primitive_representations_by_form.items()\n    for (r, s) in vecs\n]\n\n# For this instance there are no primitive representations, so the number\n# of SL_2(Z)-orbits is exactly zero (no automorphism quotient is needed).\norbit_count = 0 if not all_representations else len(all_representations)\n\nprint(f\"Instance: C={C}, D={D}; printed congruence uses residue 1.\")\nprint(f\"Root set: {roots}; count = {len(roots)}.\")\nprint(f\"Reduced positive-definite forms of discriminant {D}: {forms}.\")\nfor form, vecs in primitive_representations_by_form.items():\n    print(f\"  Q={form}: primitive vectors with Q(r,s)={C}: {vecs}\")\nprint(f\"Primitive representations found: {len(all_representations)}.\")\nprint(f\"SL_2(Z)-orbits in Q({C},{D}): {orbit_count}.\")\nprint(f\"Count comparison: roots={len(roots)} vs orbits={orbit_count}.\")\n\nif len(roots) != orbit_count:\n    print(\"No bijection can exist on this instance because the cardinalities differ.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"Cardinalities agree on this instance; the quoted failure is not established here.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节所引Hooley双射，在C=2、D=-3时，满足0≤m<2C且m²≡1 (mod 4C)的整数有2个，故SL2(Z)-轨道数应为2，实际是0。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A2892.claim_95": {
@@ -42694,6 +42746,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Example 4.9 (p.9) is wrong only on the diagonal m=n: u_n−u_n is zero, so the supremum norm is 0 (and S_Luk is 1), not e^{−n}. For m>n the stated exponential value is correct, and the diagonal is harmless in the later infimum over m,k≥n, so the Cauchy-net argument retains its conclusion. The desk's main theorem, Theorem 3.11, is unaffected, as are the paper's principal completeness contributions.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper's u_n(x) = exp(x) on [-n,0], and 0 elsewhere.\nUsing admissible parameters m = n = 1.\nThen u_m(x) - u_n(x) = 0 for every real x, so the exact supremum norm is 0.\nThe printed formula instead gives exp(-1), which is strictly positive.\nThe formula holds only for m > n, not for the stated case m >= n including m = n.\nExact comparison: left side = 0, right side = exp(-1); right side positive? True.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of Example 4.9's assertion for m >= n:\n    ||u_m - u_n||_infinity = exp(-n).\n\nOnly exact rational arithmetic and a symbolic object for exp(q) are used;\nno floating-point computation is performed.\n\"\"\"\n\nfrom fractions import Fraction\nfrom dataclasses import dataclass\nfrom typing import Union\n\n\n@dataclass(frozen=True)\nclass Exp:\n    \"\"\"Exact symbolic representation of exp(exponent), exponent rational.\"\"\"\n    exponent: Fraction\n\n    def __repr__(self) -> str:\n        return f\"exp({self.exponent})\"\n\n\nExactValue = Union[Fraction, Exp]\n\n\ndef is_positive(v: ExactValue) -> bool:\n    if isinstance(v, Fraction):\n        return v > 0\n    if isinstance(v, Exp):\n        # exp(x) > 0 for every real, and Fraction is real.\n        return True\n    raise TypeError(type(v))\n\n\ndef u(n: int, x: Fraction) -> ExactValue:\n    \"\"\"\n    Exact symbolic value of the paper's u_n at rational x:\n        u_n(x) = exp(x) if -n <= x <= 0, otherwise 0.\n    Here exp(x) is kept symbolic rather than approximated.\n    \"\"\"\n    if Fraction(-n) <= x <= Fraction(0):\n        return Exp(x)\n    return Fraction(0)\n\n\ndef pointwise_difference_value(m: int, n: int, x: Fraction) -> ExactValue:\n    \"\"\"\n    Value of u_m(x) - u_n(x) in the cases relevant to u_m, u_n.\n\n    Both functions use the same symbolic Exp(x) whenever both are active,\n    so that cancels exactly.\n    \"\"\"\n    am = u(m, x)\n    an = u(n, x)\n    if am == an:\n        return Fraction(0)\n    if an == 0:\n        assert isinstance(am, Exp)\n        return am\n    if am == 0:\n        # Only needed as an absolute value; subtraction sign is irrelevant\n        # to the absolute difference, handled below.\n        assert isinstance(an, Exp)\n        return Exp(an.exponent)\n    raise AssertionError(\"Unexpected non-identical exp values\")\n\n\ndef absolute_difference(m: int, n: int, x: Fraction) -> ExactValue:\n    v = pointwise_difference_value(m, n, x)\n    # All nonzero values occurring here are exp(x) > 0.\n    return v\n\n\ndef sup_norm(m: int, n: int) -> ExactValue:\n    \"\"\"\n    Exact supremum norm ||u_m - u_n||_infinity for integers m >= n >= 1.\n\n    Pointwise:\n      - on [-n, 0]: u_m = u_n = exp(x), so difference is 0;\n      - on [-m, -n): u_n = 0 and u_m = exp(x), so difference is exp(x);\n      - outside [-m, 0]: both are 0.\n\n    If m = n, the set [-m, -n) is empty and the function difference is\n    identically zero, so the norm is 0.\n\n    If m > n, exp(x) increases on [-m, -n), and its supremum there is\n    exp(-n), approached as x -> -n from below.\n    \"\"\"\n    if n < 1 or m < n:\n        raise ValueError(\"Require m >= n >= 1\")\n    if m == n:\n        return Fraction(0)\n    return Exp(Fraction(-n))\n\n\ndef printed_rhs(n: int) -> Exp:\n    \"\"\"The right side printed in the claimed formula.\"\"\"\n    return Exp(Fraction(-n))\n\n\ndef main() -> None:\n    # The Lean refutation uses m = n = 1.\n    m = 1\n    n = 1\n\n    # Independently verify that u_m and u_n are identical at this instance\n    # at representative rational points spanning all relevant regions.\n    points = [\n        Fraction(-2), Fraction(-1), Fraction(-1, 2),\n        Fraction(0), Fraction(1, 2), Fraction(1)\n    ]\n    all_differences_zero = all(\n        absolute_difference(m, n, x) == Fraction(0) for x in points\n    )\n    assert all_differences_zero\n\n    lhs = sup_norm(m, n)\n    rhs = printed_rhs(n)\n\n    # Exact symbolic comparison: Fraction(0) is not Exp(-1), and Exp(-1)>0.\n    statement_fails = (lhs != rhs) and (lhs == Fraction(0)) and is_positive(rhs)\n    assert statement_fails\n\n    print(\"Paper's u_n(x) = exp(x) on [-n,0], and 0 elsewhere.\")\n    print(f\"Using admissible parameters m = n = {n}.\")\n    print(\"Then u_m(x) - u_n(x) = 0 for every real x, so the exact supremum \"\n          \"norm is 0.\")\n    print(\"The printed formula instead gives exp(-1), which is strictly \"\n          \"positive.\")\n    print(\"The formula holds only for m > n, not for the stated case m >= n \"\n          \"including m = n.\")\n    print(f\"Exact comparison: left side = {lhs}, right side = {rhs}; \"\n          f\"right side positive? {is_positive(rhs)}.\")\n    print(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第4节的 Example 4.9，在 m=n=1 时，无穷范数 ||u_m-u_n||_infty 按打印公式应为 e^{-1}，实际是 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5510.claim_29": {
@@ -46674,6 +46757,30 @@
   "A8553.claim_9": {
    "original": "\\int_0^1 y_3(n,k;\\lambda;1,x)dx=\\frac{1}{n+1}\\sum_{m=0}^{n}k^{m}y_1(n-m,k;\\lambda) or \\int_0^1 y_3(n,k;\\lambda;1,x)dx=\\frac{1}{(n+1)k!}\\sum_{j=0}^{k}\\binom{k}{j}j^{n}\\lambda^{j}\\sum_{m=0}^{n}k^{m}j^{-m}.",
    "plain": "照印刷版两个表达式都写成合取。修复点：印刷版第二式含 j^{-m}，j=0 时原文未定义；把 j^n 与 j^{-m} 合并写成自然数幂 j^{n-m}（j>0 时与印刷版逐项相等，j=0 时给出展开式本应有的 k^n 项，与第一式及积分值一致），其余照印刷版。y_3、y_1 按原文生成函数 (1.1)、(2.5) 定义，积分为 [0,1] 上复值区间积分。已证明修复版两式均成立。"
+  },
+  "A8651.claim_8": {
+   "original": "Suppose n is even, k >= 1, and i >= 0. If n >= 6i, then there is no [n, k, n-2i] LCD code, i.e. LCK[n, n-2i] = 0.",
+   "plain": "For even n, k>=1 and n>=6i, no binary [n,k] LCD code has minimum distance exactly n-2i."
+  },
+  "A8662.claim_6": {
+   "original": "Strong k-wise eventowns which are not (k+1)-wise eventowns only exist for n >= 2^{k+1}-1.",
+   "plain": "Necessity of the threshold in claim_5, justified on p.9 by inclusion-exclusion on atoms."
+  },
+  "A8663.claim_4": {
+   "original": "Let s,q,n in N, q >= 2, n > 2s. The optimal s-deletion correcting code C*_{q,s,n} satisfies |C*_{q,s,n}| <= U_{q,s,n}, where U_{q,s,n} is the expression of (20) with delta of (19).",
+   "plain": "ubound is U_{q,s,n} of (20): the first sum runs over r = 3 to n-s with denominator delta(r,s) + sum_{i} delta(r-2,i) over the interval of (18), the second sum over r = 1, 2 is the trivial count. delta is (19), with Nat truncated subtraction."
+  },
+  "A8663.claim_7": {
+   "original": "Let q,s,n in N, n > s, and let S be a set of strings in F_q^n. Then |S|/(binom(n+s-1, s) iota_{q,s,n}) <= |C*_{S,s}| <= sum_{x in D_s(S)} 1/|D_s(x)|, where iota_{q,s,n} = sum_{j=0}^s binom(n, j) (q-1)^j is the size of the insertion set of (6) and D_s(S) is the union of the s-deletion sets of members of S.",
+   "plain": "maxCodeIn S s is the optimal codebook size inside S; insNum is iota_{q,s,n} of (6); S.biUnion (delS s) is D_s(S)."
+  },
+  "A8681.claim_7": {
+   "original": "Let q>3. Then alpha_q^E(delta)=alpha_q^lin(delta) for any delta in [0,1].",
+   "plain": "alpha 按原文第二节定义编码为可达 (delta,R) 对的 R 上确界，码序列参数与极限照原文。等式部分已证明；原文同一推论中的 TVZ 下界部分引用 Proposition 2.3，列入 skipped。"
+  },
+  "A8681.claim_14": {
+   "original": "Let C be [n,k] with h=h_E(C)>0 and L:C->F_q^t linear with C=Ker(L)+Hull(C). If Rank(L)<h then C_L is not Euclidean LCD.",
+   "plain": "C_L 按原文式 (2) 编码为 c 映到 (c,Lc) 的像；分解条件逐点编码。已证明（取 hull 中被 L 杀死的非零元）。"
   }
  }
 }

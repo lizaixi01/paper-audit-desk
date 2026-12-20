@@ -4303,6 +4303,22 @@
      "at": "2026-12-12T12:11:57Z"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 8611,
+    "at": "2026-12-20T04:24:23Z",
+    "module": "Sub.S8611",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
    "ai_hunt": {
     "tries": 1,
     "holds": true,
@@ -13815,10 +13831,8 @@
     "rejudged_at": "2026-12-15T01:49:48Z"
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
+    "tries": 2,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -46824,15 +46838,45 @@
   },
   "A7449.claim_1": {
    "original": "Theorem 1. If n ≥ 1 and A ⊆ Z_4^n is progression-free, then letting γ := max{ (1/2)(H(0.5 − ε) + H(2ε)) : 0 < ε < 0.25 } ≈ 0.926 we have |A| ≤ 4γ^n. (H(x) = −x log2 x − (1−x) log2(1−x), 0 < x < 1.)",
-   "plain": "定义二元熵 binEntropy x = −x·logb 2 x − (1−x)·logb 2 (1−x)，gammaConst = sSup{ (1/2)(H(1/2−ε)+H(2ε)) : 0<ε<1/4 }（原文写 max，此处用上确界，取到最大值时为同一常数）。ProgFree A 表示 A ⊆ (ZMod 4)^n 中没有两两不同的 a,b,c 满足 a+b=2c（无三项等差数列）。结论：n≥1，A : Finset (Fin n → ZMod 4) 且 ProgFree，则 |A| ≤ 4·gammaConst^n。"
+   "plain": "定义二元熵 binEntropy x = −x·logb 2 x − (1−x)·logb 2 (1−x)，gammaConst = sSup{ (1/2)(H(1/2−ε)+H(2ε)) : 0<ε<1/4 }（原文写 max，此处用上确界，取到最大值时为同一常数）。ProgFree A 表示 A ⊆ (ZMod 4)^n 中没有两两不同的 a,b,c 满足 a+b=2c（无三项等差数列）。结论：n≥1，A : Finset (Fin n → ZMod 4) 且 ProgFree，则 |A| ≤ 4·gammaConst^n。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "problem",
+     "note": "The paper states “If n≥1 and A⊆Z_4^n is progression-free” then “|A| ≤ 4^{γ n}”. The Lean proposition instead uses `4 * gammaConst ^ n`, meaning 4·γ^n rather than 4^(γn). This is a different, exponentially much stronger and generally false bound for large n.",
+     "readback": "For every integer n ≥ 1 and every progression-free finite subset A of (Z/4Z)^n, the cardinality of A is at most 4 times γ^n, where γ is the supremum over 0 < ε < 1/4 of 1/2 times (H(1/2−ε)+H(2ε)).",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7449.claim_4": {
    "original": "Corollary 1. If G is a finite abelian group then, writing n := rk4(G), we have r3(G) ≤ 4^{−(1−γ)n} |G|, where γ ≈ 0.926 is the constant of Theorem 1.",
-   "plain": "G 有限阿贝尔群（AddCommGroup, Fintype, DecidableEq）。r3 G 为 G 中无三项等差子集的最大大小（对 Finset G 取 sup，非 progression-free 的计 0）。原文 rk4(G) 用不变因子分解定义为 4|m_i 的个数；Lean 中用等价刻画 rk4 G = log2|G[4]| − log2|G[2]|（G[4]={x|4•x=0}，G[2]={x|2•x=0}；逐不变因子比较 gcd(4,m_i)/gcd(2,m_i)，4|m_i 时贡献 1，否则 0）。结论 r3(G) ≤ 4^{−(1−γ)·rk4(G)}·|G|，其中 γ=gammaConst。"
+   "plain": "G 有限阿贝尔群（AddCommGroup, Fintype, DecidableEq）。r3 G 为 G 中无三项等差子集的最大大小（对 Finset G 取 sup，非 progression-free 的计 0）。原文 rk4(G) 用不变因子分解定义为 4|m_i 的个数；Lean 中用等价刻画 rk4 G = log2|G[4]| − log2|G[2]|（G[4]={x|4•x=0}，G[2]={x|2•x=0}；逐不变因子比较 gcd(4,m_i)/gcd(2,m_i)，4|m_i 时贡献 1，否则 0）。结论 r3(G) ≤ 4^{−(1−γ)·rk4(G)}·|G|，其中 γ=gammaConst。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "ok",
+     "note": "The paper states “writing n:=rk_4(G), we have r3(G)≤4^{-(1-γ)n}|G|”. The Lean expression for n equals the number of invariant factors divisible by 4, because |G[4]|/|G[2]| = 2^n; natural-number subtraction is safe since G[2]⊆G[4]. The progression-free condition and the maximum over finite subsets also match r_3(G).",
+     "readback": "For every finite abelian group G, the maximum size r3(G) of a pairwise-distinct progression-free subset satisfies r3(G) ≤ 4^{−(1−γ)·n}|G|, where n = log_2|{x : 4x=0}| − log_2|{x : 2x=0}| and γ is the constant from Theorem 1.",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7464.claim_3": {
    "original": "For any k in N and any n sufficiently large depending on k, if I,J subset S_n are k-cross-intersecting, then |I||J| <= ((n-k)!)^2. Equality holds if and only if I=J and I is a k-coset of S_n.",
-   "plain": "对任意 k，存在 N，对所有 n ≥ N：若 I、J 是 S_n 的 k-交叉相交族（I 中任一置换与 J 中任一置换至少在 k 个点取值相同），则 |I|·|J| ≤ ((n-k)!)^2；等号成立当且仅当 I=J 且 I 是 k-coset。"
+   "plain": "对任意 k，存在 N，对所有 n ≥ N：若 I、J 是 S_n 的 k-交叉相交族（I 中任一置换与 J 中任一置换至少在 k 个点取值相同），则 |I|·|J| ≤ ((n-k)!)^2；等号成立当且仅当 I=J 且 I 是 k-coset。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7464,
+     "verdict": "ok",
+     "note": "The paper states: “For any k ∈ ℕ and any n sufficiently large depending on k, if I, J ⊂ S_n are k-cross-intersecting, then |I||J| ≤ ((n−k)!)^2. Equality holds if and only if I = J and I is a k-coset of S_n.” The Lean proposition preserves the product bound and both parts of the equality characterization. The cross-intersection quantifiers are in the correct direction and k-cosets require distinct prescribed points and images.",
+     "readback": "For every natural number k there exists an N such that, whenever n ≥ N, every pair of finite k-cross-intersecting subsets I and J of S_n satisfies |I||J| ≤ ((n − k)!)^2, and equality holds if and only if I = J and I is a k-coset.",
+     "at": "2026-12-20T05:17:04Z"
+    }
+   ]
   },
   "A7504.claim_3": {
    "original": "If $p$ is an indecomposable $n$-permutation, then $N(p)$ always ends with the entry $n$.",
@@ -47499,6 +47543,42 @@
   "A8573.claim_2": {
    "original": "Let P_1 and P_2 be bipartite, cospectral with respect to the adjacency matrix, (k,l)-biregular graphs on the vertex set B ∪ C such that all vertices in B have degree k and all vertices in C have degree l and edges go between B and C. Further, the dimension of the eigenspace associated with λ = 0 for the adjacency matrix intersected with the subspace of vectors which are nonzero only on B is the same for both P_1 and P_2. Let G_1 be a graph on the vertices A ∪ A' ∪ B ∪ C where G_1[A ∪ A'] is an arbitrary graph; G_1[B] and G_1[C] have no edges; there are no edges going between A and B, between A and C, or between A' and C; G_1[A' ∪ B] is a complete bipartite graph; and G_1[B ∪ C] = P_1. The graph G_2 is defined similarly except that G_2[B ∪ C] = P_2. Then G_1 and G_2 are cospectral with respect to the matrix A + tD for t arbitrary. Similarly, the graphs H_1 and H_2 are also cospectral with respect to A + tD for t arbitrary, where H_1 only differs from G_1 in that H_1[B] is the complete graph and similarly H_2 only differs from G_2 in that H_2[B] is the complete graph.",
    "plain": "照原文，是 A7281.claim_3（Theorem 3）的修正版：同样按 desk-ai 判定补上 A' 内部无边（原文 G1[A' ∪ B] 是完全二部图、G[W] 为诱导子图）。读法其余同旧版：A + tD 的 cospectral 用特征多项式相等表示，t 任意即对所有实数 t；特征值 0 的特征空间维数用 (B ∪ C) 行、B 列子矩阵的核维数表达；H 为在 B 上加完全图；P1、P2 为 (k,l)-二正则二部图且邻接矩阵同谱。"
+  },
+  "A8624.claim_1": {
+   "original": "A graph is Berge if and only if it is perfect. (Berge: every hole and antihole has even length; perfect: for every induced subgraph H, chromatic number of H equals the size of the largest clique of H.)",
+   "plain": "定理 1.1（强完美图定理，全文主定理）：一个图是 Berge 图（每个环 hole 与反环 antihole 的长度都是偶数）当且仅当它是完美图（每个诱导子图 H 的色数等于最大团大小）。hole = 长度大于 3 的诱导环；antihole = 补图中长度大于 3 的诱导环；用 cycleGraph n 诱导嵌入刻画环、n≥4 对应长度大于 3，Berge 要求所有这类环 n 为偶；完美图用顶点子集 s 上的诱导子图 G.induce s，色数用 Mathlib 的 chromaticNumber（ℕ∞，有限图取有限值），最大团大小用 cliqueNum（ℕ）。"
+  },
+  "A8647.claim_1": {
+   "original": "Let p_LP be the parameter of LP constraints. Let X be a spherical s-distance set in R^n with A(X) = {d_1, ..., d_s}. Then |X| <= max{1 + sum_{j=1}^s a_j | sum_{i=1}^s a_i G^n_k(d_i) >= -1 (k = 1, ..., p_LP), a_i >= 0}.",
+   "plain": "引理 4.2（Delsarte 线性规划界）的修正版：相对原表单 A2606.claim_10，补上原文 max 写法隐含的两个前提——LP 可行集的目标值有上界（BddAbove 假设，有界时上确界即原文的 max），以及 n 不小于 2（Gegenbauer 递推在 n=1、次数 2 时分母为零，球谐理论只在 n>=2 有意义）；其余（单位向量、内积集、约束、目标函数）与原文逐字一致。原陈述因无界实例被 sSup 约定为 0 而为假，属形式化缺陷，非论文错误。本修正陈述尚未证明，需后续接力。"
+  },
+  "A8650.claim_2": {
+   "original": "Any Boolean function that has bounded bias has trivial probabilistic communication complexity.",
+   "plain": "BoundedBiasWith M packages the bounded-bias hypothesis uniformly over all input lengths n and all Boolean functions, for protocols built from shared randomness, local steps and majority boxes M. TrivialCCAt is one communicated bit m from Bob plus a local bit a of Alice and a guessing function; the proof takes guess = xor a m, exactly as in the paper. No-signaling of the joint distribution is proved for every protocol from no-signaling of the resource box, so the communicated-bit model cannot cheat by depending on Alice input."
+  },
+  "A8657.claim_11": {
+   "original": "Each of Q1 = {7,11,13,17,19,29,71,83}, Q2 = {7,11,13,17,19,23,83,179}, Q3 = {7,11,13,17,19,29,41,503}, Q4 = {7,11,13,17,19,23,59,1259} satisfies sum of 1/(q+1) = 4/9, and each corresponding group A5 x C2 x E_Q is nonsolvable, not isomorphic to A5, with gamma = 9/2.",
+   "plain": "Quantified over the four-element Finset of Finsets."
+  },
+  "A8662.claim_1": {
+   "original": "Let B_1,...,B_{floor(n/2)} be disjoint 2-element subsets of [n]. The family of all unions of the B_i is a k-wise eventown of size 2^{floor(n/2)} for every k. If n is odd, adjoining the uncovered point i to k-1 distinct members gives a k-wise eventown of size 2^{floor(n/2)}+k-1, for k>=2 and n>=2*ceil(log2(k-1)).",
+   "plain": "Existence of a Construction 1 family (constr1Family) that is k-wise even, with the stated size; Nat.clog 2 is ceil log2 and n/2 is floor(n/2)."
+  },
+  "A8662.claim_16": {
+   "original": "With t=ceil(log2(d+1)) and s=ell t <= n, there is a d-defect ell-oddtown in [n] of size (d+1)(n-s), for prime ell.",
+   "plain": "Construction on p.17: an ell-eventown of size d+1 on [s] (unions of ell-blocks) times singletons outside [s]."
+  },
+  "A8661.claim_4": {
+   "original": "Let G be the link of the graphs G_1, ..., G_k. Then SO(G) > sum_{i=1}^k SO(G_i) + sum_{i=1}^{k-1} |d_{x_{i+1}} - d_{y_i}| / sqrt 2, where the link joins y_i to x_{i+1} by an edge.",
+   "plain": "The link is formalized as the disjoint union of the connected monomers plus the link edges y_i -- x_{i+1} for i + 1 < k. The statement assumes 2 <= k, which is required by the link construction (at least one link edge); the paper's proof explicitly removes the edge y_1 x_2. Contact vertices are x_i, y_i in monomer i, with degrees taken inside that monomer."
+  },
+  "A8681.claim_2": {
+   "original": "Given a matrix G with k rows and n columns, one has Rank(GG^T) <= Rank(G).",
+   "plain": "Matrix.rank 直接编码。已证明。"
+  },
+  "A8681.claim_16": {
+   "original": "If there is an [n,k,d] code C over F_q with h=h_E(C)>0, then there is a linear Euclidean LCD code with parameters [n+h,k,>=d].",
+   "plain": "结论编码为长度 n+h、维数 k、最小距离至少 d 的 LCD 码；L 由 hull 的补空间投影与 hull 到 F^h 的同构复合构造，再用 Theorem 4.13。已证明。"
   }
  }
 }

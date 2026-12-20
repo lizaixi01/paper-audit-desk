@@ -2160,6 +2160,82 @@
      "why": "不在本次队列范围内；W26 已在 Python 中验证均有可复现的不符（Theorem 5.1 在 (5,1,0,0) 时给出无意义的 [0,-4,2] 码；Corollary 5.3 所称最优的 [104,98,2]_3 码实有 [104,98,3]_3 码存在），形式化留待后续。"
     }
    ]
+  },
+  "A8657": {
+   "skipped": [
+    {
+     "label": "Background simple-group theorem cited as [1], introduction and first line of (15.3)",
+     "why": "Cited background result, not a conclusion of this paper; not formalized."
+    },
+    {
+     "label": "Sylow polynomial equations (1.9), (6.12), (12.4) in polynomial form",
+     "why": "The gamma sum terms that these equations encode are proved in claim_1, claim_5 and claim_18; the polynomial packaging itself is not formalized."
+    },
+    {
+     "label": "Solvable radical statements: Rad(G0) = N0 and G0/Rad(G0) isomorphic to A5 (6.5), the Rad formulation of Corollary 10.2, and the Rad equalities in Proposition 15.1",
+     "why": "Mathlib has no solvable radical for finite groups. The equivalent content used in the paper is proved instead: explicit surjections onto A5 with solvable kernel in claim_15, and the center formula and equivalences in claim_20 and claim_25."
+    },
+    {
+     "label": "Section 9 summary table, Section 15 scope summary, Section 17 conclusion restatements",
+     "why": "Restatements of results formalized in claim_1 to claim_25; no new mathematical content."
+    },
+    {
+     "label": "Notation definitions pi(G), SP(G) and the integral definition of gamma",
+     "why": "Encoded directly in the auxiliary definitions sylowNu, sylowSigma and sylowGamma; gamma is the sum over prime divisors of nu_p/(sigma_p+1), which is the evaluated integral."
+    }
+   ]
+  },
+  "A8663": {
+   "skipped": [
+    {
+     "label": "Lemma 2.1",
+     "why": "Auxiliary equivalence of the deletion-correcting and insertion-correcting definitions of a code; used as background, not a main conclusion."
+    },
+    {
+     "label": "Lemma 2.2",
+     "why": "Auxiliary counting lemma for strings by number of runs; its content is proved as an auxiliary lemma inside the proof of claim_1, not a main conclusion."
+    },
+    {
+     "label": "Lemma 2.3",
+     "why": "General hypergraph background: matching and transversal numbers as integer linear programs; not specific to deletion codes."
+    },
+    {
+     "label": "Lemma 2.4",
+     "why": "General hypergraph weak duality (nu <= nu* = tau* <= tau); cited linear programming background, not a main conclusion."
+    },
+    {
+     "label": "Lemma 3.1",
+     "why": "The graph L_{q,s,n} is the line graph of the deletion and insertion hypergraphs; auxiliary characterization, not a main conclusion."
+    },
+    {
+     "label": "Lemma 3.2",
+     "why": "Auxiliary monotonicity: the number of runs does not decrease under insertion of a symbol; proved as an auxiliary lemma inside the proof of claim_1, not a main conclusion."
+    },
+    {
+     "label": "Lemma 4.1",
+     "why": "Auxiliary monotonicity of |D_s| under insertion (Hirschberg-Regnier); needed for Theorem 4.1 but not formalized, since the s-deletion set size lower bound of (18) is cited from Liron-Langberg."
+    },
+    {
+     "label": "Lemma 4.2",
+     "why": "Auxiliary lower bound on U_{q,s,n}; used only inside the proof of Theorem 4.3, not a main conclusion."
+    },
+    {
+     "label": "Lemma 5.1",
+     "why": "Characterization of D_1(S_n(d,infinity)) as S_{n-1}(d,infinity) union S'_{n-1}(d,infinity); auxiliary to Theorem 5.2, not formalized."
+    },
+    {
+     "label": "Equations (2) and (3) (Levenshtein bounds)",
+     "why": "Cited background bounds from Levenshtein; not proved in this paper."
+    },
+    {
+     "label": "Section VI numerical results (Table I, Figure 2)",
+     "why": "Numerical computations (LP values, VT code sizes) rather than proved theorems; not formalizable as claims."
+    },
+    {
+     "label": "Section VII discussion",
+     "why": "Discussion and conjectures (e.g. optimality of VT codes), no new proved claim."
+    }
+   ]
   }
  },
  "claims": {
@@ -10703,12 +10779,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Type mismatch: After simplification, term\n  Measurable.comp (measurable_pi_apply i) measurable_fst\n has type\n  @Measurable ((Fin m → ℝ) × (Fin n → ℝ)) ℝ Prod.instMeasurableSpace Real.measurableSpace ((fun f => f i) ∘ Prod.fst)\nbut is expected to have type\n  @Measurable ((Fin m → ℝ) × (Fin n → ℝ)) ℝ ",
-     "Type mismatch: After simplification, term\n  Measurable.comp (measurable_pi_apply j) measurable_snd\n has type\n  @Measurable ((Fin m → ℝ) × (Fin n → ℝ)) ℝ Prod.instMeasurableSpace Real.measurableSpace ((fun f => f j) ∘ Prod.snd)\nbut is expected to have type\n  @Measurable ((Fin m → ℝ) × (Fin n → ℝ)) ℝ ",
-     "Tactic `rcases` failed: `hgLpS : Quot.lift (fun a₁ => Quotient.lift ((fun x1 x2 => x1 < x2) a₁) ⋯ ε.cauchy) ⋯\n  (eLpNorm (↑↑(-gLp + MemLp.toLp f hf)) 2 μ).toNNReal.1.cauchy` is not an inductive datatype"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -43584,6 +43656,42 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Proposition 3.2 is genuinely false, not a slip: the Lean jump construction satisfies all its hypotheses—continuous conorm, strictly increasing f with idempotent f(0+), single summand, associated range gaps, and semigroup on the range—yet violates D1 (and hence D2 and D5). The same jump family gives a border-continuous generated t-conorm while D678 fails, so Proposition 4.1 and the iff stated in Theorem 4.1 are affected for an infinite family of parameters rather than only a degenerate case.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "将无量纲生成函数 2u/3（u≤1/2）、(2u+1)/3（u>1/2）线性缩放到 [0,1]。其值域为 [0,1/3]∪(2/3,1]，C={1/3}。基底连续 t-conorm 是 [0,1] 上的 Lukasiewicz 截断加法及区间外 max。取 x=3/4,c=1/3 得 T*(x,c)=1∈M\\C，而 x<1 且 c≠f(0)，并且非初始间断区间的 [b_k,c_k] 为单点。故原文 D1 和 D2 同时失败。逐段分析值域乘法：归一坐标两个低段元素截断于1/3，其他组合截断于1；三个因子的情形按高段元素个数划分，0个同取 min(1/3,总和)，1个高段若低段和受截断则两种结合均饱和，至少2个高段则必饱和，所以结合律在整个值域成立。起点右邻域无间隙且起点幂等，满足论文主要定理的生成假设。该值域高端有连续区间直至1而此前存在间隙，有限多行的 D6 要求最后 b_n<1（n≥2），无限多行则必在高端制造间隙，均无法表达此值域。故第4.1定理的必要方向也受影响，必须改变主刻画，判实质性。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {}
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\na = Q(0)\n# Affine rescaling of the continuous ordinal-sum Łukasiewicz t-conorm.\nlin = lambda x: a + (1-a)*x\nunlin = lambda x: (x-a)/(1-a)\ndef f(x):\n    assert 0 <= x <= 1\n    return lin(2*x/3 if x <= Q(1,2) else (2*x+1)/3)\ndef member(x):\n    return a <= x <= lin(Q(1,3)) or lin(Q(2,3)) < x <= 1\ndef S(x,y):\n    return min(Q(1),x+y-a) if x >= a and y >= a else max(x,y)\ndef retract(x):\n    if x < a:\n        return a\n    if lin(Q(1,3)) < x <= lin(Q(2,3)):\n        return lin(Q(1,3))\n    assert member(x)\n    return x\ndef op(x,y):\n    return retract(S(x,y))\n# On normalized coordinates, low-low is capped at 1/3; otherwise it is\n# capped at 1. With exactly one high argument, a capped low-low sum\n# makes the final high sum exceed 1, so both associations give 1.\n# With at least two high arguments, both associations saturate at 1.\n# With no high argument, both equal min(1/3, sum). The exact table\n# thus proves associativity over the whole range; check a rational\n# grid independently as a supplementary arithmetic check.\ngrid = [f(Q(i,24)) for i in range(25)]\nassert all(member(x) for x in grid)\nassert all(x<y for x,y in zip(grid,grid[1:]))\nassert all(op(a,x)==x for x in grid)\nassert all(op(op(x,y),z)==op(x,op(y,z)) for x,y,z in product(grid,repeat=3))\nx=f(Q(5,8))\nc=f(Q(1,2))\nd=lin(Q(2,3))\nassert a < c < d < x < 1\nassert not member((c+d)/2)\nC={c} if a==0 else {a,c}\nassert x != 1 and c != f(Q(0)) and c in C\nassert S(x,c)==1 and member(Q(1)) and Q(1) not in C\n# The noninitial gap has b=c, so the same x,c witnesses failure of D2.\nprint('a=',a,'range lower interval:',a,c,'upper open-left interval:',d,1)\nprint('x=',x,'c=',c,'S(x,c)=',S(x,c),'C=',C)\nprint('D1 and D2 fail, while range product is associative by the cap table.')\nprint('CONFIRMED')\n",
+     "output": "a= 0 range lower interval: 0 1/3 upper open-left interval: 2/3 1\nx= 3/4 c= 1/3 S(x,c)= 1 C= {Fraction(1, 3)}\nD1 and D2 fail, while range product is associative by the cap table.\nCONFIRMED\n"
+    },
+    "fact": "将无量纲生成函数 2u/3（u≤1/2）、(2u+1)/3（u>1/2）线性缩放到 [0,1]。其值域为 [0,1/3]∪(2/3,1]，C={1/3}。基底连续 t-conorm 是 [0,1] 上的 Lukasiewicz 截断加法及区间外 max。取 x=3/4,c=1/3 得 T*(x,c)=1∈M\\C，而 x<1 且 c≠f(0)，并且非初始间断区间的 [b_k,c_k] 为单点。故原文 D1 和 D2 同时失败。",
+    "at": "2026-12-20T06:23:39Z",
+    "passed": true,
+    "publish_at": "2026-12-20T06:23:39Z"
    }
   },
   "A5546.claim_13": {
@@ -46199,11 +46307,31 @@
   },
   "A7454.claim_2": {
    "original": "Proposition 2. After n refinements of the output interval the model used for the refinement step stated above creates equally spaced (equally probable) intervals that are labeled with all sequences in T^n_Ā. (Proof: P_{Ā^n}(a^n) = (n_{a=0}! ··· n_{a=k-1}!)/n! = 1/|T^n_Ā| for all a^n ∈ T^n_Ā, eq. (26).)",
-   "plain": "按原文 Section IV 的 refinement 模型：袋中有 n 个符号，na a 为 a 类初始个数（Σ na = n）。依次不放回抽取，抽到 a 的当前概率 = 剩余 a 的个数/剩余总数；drawProb na x = ∏_i (na(x_i) − #{j<i : x_j = x_i})/(n − i)。typeSet n na 为所有具有组成 na 的长度 n 序列（原文 T^n_Ā）。claim_2：n>0、Σ na = n 时 typeSet 非空，且每个 x ∈ typeSet 的 drawProb na x = 1/|typeSet|，即所有 type 序列等概率（对应原文 equally spaced (equally probable) intervals that are labeled with all sequences in T^n_Ā；等长区间即等概率，原文 (26)）。"
+   "plain": "按原文 Section IV 的 refinement 模型：袋中有 n 个符号，na a 为 a 类初始个数（Σ na = n）。依次不放回抽取，抽到 a 的当前概率 = 剩余 a 的个数/剩余总数；drawProb na x = ∏_i (na(x_i) − #{j<i : x_j = x_i})/(n − i)。typeSet n na 为所有具有组成 na 的长度 n 序列（原文 T^n_Ā）。claim_2：n>0、Σ na = n 时 typeSet 非空，且每个 x ∈ typeSet 的 drawProb na x = 1/|typeSet|，即所有 type 序列等概率（对应原文 equally spaced (equally probable) intervals that are labeled with all sequences in T^n_Ā；等长区间即等概率，原文 (26)）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7454,
+     "verdict": "ok",
+     "note": "The paper states: “After n refinements of the output interval the model used for the refinement step stated above creates equally spaced (equally probable) intervals that are labeled with all sequences in T^n(P_{̄A}).” The Lean proposition captures the sequential drawing-without-replacement probability and proves uniformity over every sequence of the prescribed composition, with a positive number of such sequences. On those sequences the remaining-count denominators are strictly positive and the natural-number numerators are not truncated.",
+     "readback": "For every finite decidable alphabet A, every n>0, and every count function na:A→ℕ with ∑_a na(a)=n, every length-n sequence having exactly na(a) occurrences of each symbol a has drawing-without-replacement probability equal to the reciprocal of the number of such constant-composition sequences, and that number is positive.",
+     "at": "2026-12-20T04:24:54Z"
+    }
+   ]
   },
   "A7453.claim_1": {
    "original": "Assume that we exclude $k$ signplaces. Assume that the number of vertices excluded from $A$ does not exceed $2k$. Then we have either $a(A')\\geq 5$ or $m(A')<14$.",
    "plain": "$G_n$ 的顶点取为 $\\mathrm{Fin}\\,n\\to\\mathrm{Fin}\\,3$ 且恰有三个非零坐标的函数（0 表示 0，1 表示 1，2 表示 $-1$）；两张量内积为 1 时连边。符号位置为 $\\mathrm{Fin}\\,n\\times\\mathrm{Fin}\\,2$，$p=(i,b)$ 与顶点 $u$ 相交指 $u_i$ 等于 $b$ 对应的符号。对独立集 $A$、排除的符号位置集合 $S$（$k=|S|$），令 $A'$ 为删去与 $S$ 中某符号位置相交的顶点后剩下的部分；$a(A')$ 为所有符号位置在 $A'$ 中的最大度（\\mathrm{paMaxDeg}），$m(A')$ 为在 $A'$ 中度数为正的符号位置个数（\\mathrm{paSpCount}）。题设另假设从 $A$ 中删掉的顶点数不超过 $2k$。结论是 $a(A')\\ge5$ 或 $m(A')<14$。形式化时把“$A$ 是最大独立集”写成：$A$ 本身独立，且任意独立集 $B$ 的基数都不超过 $|A|$。原文证明用到 $|A|\\ge\\max\\{6n-28,4n-4c(n)\\}$；这里只需证明一个更弱但足够的下界 $|A|\\ge 4n-8$（对每个 $4$ 坐标块取全部 $4$ 个三元基，每个基取四个偶符号模式，共 $16$ 个顶点；若 $n\\equiv3\\pmod4$ 再在剩余三个坐标上补 $4$ 个），再用双计数 $\\sum_p \\deg_{A'}(p)=3|A'|$ 和 $|A|$ 的下界证明。若 $2n-k<14$，则 $m(A')\\le2n-k<14$；否则 $k\\le2n-14$，若 $a(A')<5$ 则每个符号位置度数至多 $4$，$\\sum_p\\deg_{A'}(p)\\le4(2n-k)$，但由 $|A'|\\ge|A|-2k\\ge(4n-8)-2k$ 可得 $3|A'|>4(2n-k)$，矛盾。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7453,
+     "verdict": "problem",
+     "note": "The paper states, “Assume that we exclude k signplaces. Assume that the number of vertices excluded from A does not exceed 2k. Then we have either a(A') ≥ 5 or m(A') < 14,” and its proof explicitly uses “m(A') = 2n-k.” The Lean proposition instead tests `paSpCount n A' < 14`, counting only signplaces having positive degree in A', rather than all 2n-k signplaces remaining after exclusion. Thus the Lean disjunction can hold because A' uses fewer than 14 signplaces even when the printed conclusion fails because at least 14 signplaces remain available.",
+     "readback": "For every natural number n, every finite set A of vectors in {-1,0,1}^n with exactly three nonzero coordinates, and every finite set S of signplaces, if A is an independent set of maximum cardinality in the graph where two vectors are adjacent when their scalar product is 1, and if at most 2|S| members of A intersect some signplace in S, then either the maximum degree of a signplace among the members of A that avoid every signplace in S is at least 5, or fewer than 14 signplaces have positive degree among those remaining members.",
+     "at": "2026-12-20T04:24:54Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ZJYUESTC",
@@ -46223,7 +46351,17 @@
   },
   "A7464.claim_1": {
    "original": "For any n in N, if I subset S_n is 1-intersecting, then |I| <= (n-1)!.",
-   "plain": "对任意 n，若 I 是对称群 S_n（n 个元素上的所有置换构成的群）的 1-相交族（任意两个置换至少在一个点取值相同），则 |I| ≤ (n-1)!。"
+   "plain": "对任意 n，若 I 是对称群 S_n（n 个元素上的所有置换构成的群）的 1-相交族（任意两个置换至少在一个点取值相同），则 |I| ≤ (n-1)!。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7464,
+     "verdict": "problem",
+     "note": "The paper states: “For any n ∈ ℕ, if I ⊂ S_n is 1-intersecting, then |I| ≤ (n−1)!.” The Lean statement also includes n = 0, where Nat subtraction truncates n−1 to 0 and hence changes the right-hand side to 0! = 1, although the printed formula presupposes n ≥ 1 because (−1)! is not defined. This introduces an unprinted degenerate case through Lean's junk value; the premise is satisfied there only by the empty family.",
+     "readback": "For every Lean natural number n, including n = 0, and every finite set I of permutations of Fin n, if every two members of I agree on at least one point, then |I| ≤ (n − 1)! where the subtraction is truncated natural-number subtraction.",
+     "at": "2026-12-20T05:17:04Z"
+    }
+   ]
   },
   "A7549.claim_1": {
    "original": "Let $k, c$ and $e$ be integers with $k\\ge 2$ and $e\\ge 1$. Then $\\mathcal{N}_{k,c,e}$ is a multiplicative function.",
@@ -46819,6 +46957,42 @@
   "A8532.claim_1": {
    "original": "Let $e \\in \\mathbb{F}_q^{n \\times m}$, $\\hat{L} \\in \\mathbb{F}_q^{n \\times \\mu}$ and $\\hat{E} \\in \\mathbb{F}_q^{\\delta \\times m}$ with $\\operatorname{rank} \\hat{L} = \\mu$ and $\\operatorname{rank} \\hat{E} = \\delta$. Then the following are equal: (1) $\\tau^* = \\operatorname{rank} \\begin{bmatrix} \\hat{L} & e \\\\ 0 & \\hat{E} \\end{bmatrix}$; (2) $\\tau^* - \\mu - \\delta$ is the minimum of $\\operatorname{rank}(e - \\hat{L}E^{(1)} - L^{(2)}\\hat{E})$ over all $E^{(1)}, L^{(2)}$; (3) $\\tau^*$ is the minimum number of outer-product terms in an expansion $e = \\sum_{j=1}^{\\tau} L_j E_j$ with $L_j = \\hat{L}_j$ for $j = 1, \\dots, \\mu$ and $E_{\\mu+j} = \\hat{E}_j$ for $j = 1, \\dots, \\delta$.",
    "plain": "命题10修正版：τ* 的三种刻画。相对原表单 claim_10 有两处修正，均恢复论文的隐含假设。其一，加入满秩假设 rank L̂ = μ 与 rank Ê = δ：约化方程 (25) I_UᵀL̂ = −I 迫使 L̂ 列满秩，方程 (26) 明写 rank Ê = δ，广义译码问题处亦明写 rank L̂ = μ、rank Ê = δ；无此假设命题为假（n=m=μ=1、δ=0、L̂=0、e=1 时第一式左边为 0 而右边为 1）。其二，外积展开项数 τ 须满足 μ+δ ≤ τ：原文第 3) 条要求前 μ 个位置与随后 δ 个值被固定，这些指标的存在预设 τ ≥ μ+δ；无此条件约束空洞（e=0、τ=0 即使第二式失败）。另注：印刷版写 Ê ∈ F_q^{δ×n} 疑似笔误，分块矩阵要求 δ×m，形式化按 δ×m。证明：第一式两次应用附录引理 14 的可达性（先消 L⁽²⁾ 再消 E⁽¹⁾）得极小残差，下界由分块因子分解；第二式由最优残差的秩因子分解构造 μ+δ+k 项外积展开，下界由分块矩阵经 τ 维中间空间的因子分解。已证明。"
+  },
+  "A8651.claim_1": {
+   "original": "LCD[n, 2] <= floor(2n/3) for n >= 2, where LCD[n,k] is the maximum d such that a binary [n,k,d] LCD code exists (Definition 2.3).",
+   "plain": "For every n>=2, the largest minimum distance of a binary length-n dimension-2 LCD code is at most floor(2n/3). LCDval n k formalizes LCD[n,k] as the supremum of attainable minimum distances; IsLCD C says a codeword orthogonal to all codewords is zero, i.e. C meets its dual trivially (Definition 2.1)."
+  },
+  "A8651.claim_2": {
+   "original": "Let n >= 2. Then LCD[n, 2] = floor(2n/3) for n congruent to 1, +-2, or 3 (mod 6).",
+   "plain": "For n>=2 with n mod 6 in {1,2,3,4}, LCD[n,2] equals floor(2n/3) exactly."
+  },
+  "A8651.claim_3": {
+   "original": "Let n >= 2. Then LCD[n, 2] = floor(2n/3) - 1 for n congruent to 0, -1 (mod 6).",
+   "plain": "For n>=2 with n mod 6 in {0,5}, LCD[n,2] equals floor(2n/3)-1 exactly."
+  },
+  "A8657.claim_25": {
+   "original": "N0 = C2 x C7 x C11 x C13 x C17 x C19 x C29 x C71 x C83 is cyclic of order 110509861462; |G0| = 6630591687720; Z(G0) = 1 x N0; and the commutator subgroup of G0 is A5 x 1.",
+   "plain": "N0 is n0Group, G0 is a5Group x n0Group. The Rad(G0) = N0 part of (6.5), (6.6) is in skipped; center and commutator parts are stated here."
+  },
+  "A8662.claim_11": {
+   "original": "Let ell be prime. If A is a 1-defect ell-oddtown in [n] then |A| <= max{n,2n-4}.",
+   "plain": "Upper bound half of Theorem 6."
+  },
+  "A8663.claim_1": {
+   "original": "Let q >= 2 and n >= 2. The optimal q-ary single-deletion correcting code C*_{q,1,n} satisfies |C*_{q,1,n}| <= (q^n - q)/((q-1)(n-1)).",
+   "plain": "Main theorem. Stated for every codebook C of strings of length n over Fin q whose 1-deletion sets are pairwise disjoint, so that C.card bounds the optimal code size; delSet is the 1-deletion set D_1."
+  },
+  "A8661.claim_6": {
+   "original": "Let G be the circuit of the graphs G_1, ..., G_k. Then SO(G) >= 2k sqrt 2 + sum_{i=1}^k SO(G_i), with equality if and only if G_i = K_1 for all i.",
+   "plain": "The circuit construction is the same as in Theorem 2.5. Equality with every G_i = K_1 is formalized as every monomer vertex type being a subsingleton (any two vertices are equal), together with connectedness, which forces each monomer to be a single isolated vertex. The statement assumes 3 <= k, as required by the cycle C_k."
+  },
+  "A8661.claim_8": {
+   "original": "Let B be the bouquet of the graphs G_1, ..., G_n, obtained by identifying all the vertices x_i to a single vertex. Then SO(B) > SO(G_1) + sum_{i=2}^n SO(G_i - x_i) + sum_{i=1}^{n-1} sum_{u ~ x_{i+1}} |d_u - d_{x_{i+1}}| / sqrt 2.",
+   "plain": "The bouquet is formalized as the pushforward identifying all contact vertices x_i to a single centre vertex, with the other vertices kept private. The statement assumes 2 <= n and is formalized exactly as printed; it is false as printed (see the refutation: n = 2, G_1 = K_2, G_2 = K_1, where the bouquet is K_2 and the right-hand side equals SO(K_2))."
+  },
+  "A8664.claim_5": {
+   "original": "The explicit construction of Section 5 has distance exactly n - k + 1, and is optimal when (r+1) does not divide k.",
+   "plain": "Exact distance of the Section 5 construction: codeDist of sec5Encode equals n - k + 1. The [NeZero p] binder is present because Fintype (ZMod p) needs p nonzero; it follows from p prime. Unproven."
   }
  }
 }

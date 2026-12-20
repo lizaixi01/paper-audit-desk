@@ -4,39 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3351s3
 
-noncomputable def xi (q : ℕ) : ℂ :=
-  Complex.exp (Complex.I * 2 * (Real.pi : ℂ) / (q : ℂ))
+open Finset
 
-def entry (q L : ℕ) (a : Fin L → ZMod q) (i : ℕ) : ZMod q :=
-  if h : i < L then a ⟨i, h⟩ else 0
+noncomputable def rootPhase (q : ℕ) (a b : Fin q) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((a.val : ℤ) - b.val : ℤ) : ℂ) / (q : ℂ))
 
-noncomputable def seqACCF (q L : ℕ) (a b : Fin L → ZMod q) (tau : ℤ) : ℂ :=
-  if 0 ≤ tau ∧ tau ≤ (L : ℤ) - 1 then
-    ∑ i ∈ Finset.range (L - tau.toNat),
-      xi q ^ ((entry q L a i - entry q L b (i + tau.toNat)).val)
-  else if 1 - (L : ℤ) ≤ tau ∧ tau ≤ -1 then
-    ∑ i ∈ Finset.range (L - (-tau).toNat),
-      xi q ^ ((entry q L a (i + (-tau).toNat) - entry q L b i).val)
-  else
-    0
+noncomputable def correlation (q N L : ℕ)
+    (A B : Fin N → Fin L → Fin q) (shift : ℤ) : ℂ :=
+  ∑ row : Fin N, ∑ i : Fin L, ∑ j : Fin L,
+    if (j.val : ℤ) = (i.val : ℤ) + shift then rootPhase q (A row i) (B row j) else 0
 
-noncomputable def setACCF (q N L : ℕ) (A B : Fin N → Fin L → ZMod q) (tau : ℤ) : ℂ :=
-  ∑ n : Fin N, seqACCF q L (A n) (B n) tau
-
-def IsZCCS (q M N L Z : ℕ)
-    (Fam : Fin M → Fin N → Fin L → ZMod q) : Prop :=
-  (∀ i : Fin M, setACCF q N L (Fam i) (Fam i) 0 = (N * L : ℂ)) ∧
-  (∀ i : Fin M, ∀ tau : ℤ, 1 ≤ |tau| → |tau| ≤ (Z : ℤ) - 1 →
-    setACCF q N L (Fam i) (Fam i) tau = 0) ∧
-  (∀ i j : Fin M, ∀ tau : ℤ, i ≠ j → |tau| ≤ (Z : ℤ) - 1 →
-    setACCF q N L (Fam i) (Fam j) tau = 0)
-
-def IsOptimal (M N L Z : ℕ) : Prop :=
-  M = N * (L / Z)
+def ZFamily (q M N L Z : ℕ) (A : Fin M → Fin N → Fin L → Fin q) : Prop :=
+  ∀ i j : Fin M, ∀ shift : ℤ,
+    shift.natAbs < Z →
+    correlation q N L (A i) (A j) shift =
+      if i = j ∧ shift = 0 then (N : ℂ) * L else 0
 
 def claim_1 : Prop :=
-  ∀ (q M N L Z : ℕ) (Fam : Fin M → Fin N → Fin L → ZMod q),
-    IsZCCS q M N L Z Fam →
-      M ≤ N * (L / Z) ∧ (M = N * (L / Z) → IsOptimal M N L Z)
+  ∀ q M N L Z : ℕ, 0 < q → 0 < M → 0 < N → 0 < L → 0 < Z →
+    ∀ A : Fin M → Fin N → Fin L → Fin q, ZFamily q M N L Z A →
+      M ≤ N * (L / Z)
 
 end Audit.A3351s3

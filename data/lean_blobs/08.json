@@ -2851,10 +2851,8 @@
     "publish_at": "2026-12-18T23:33:23Z"
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "正文里要有 theorem solution : <目标> := …"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -8185,7 +8183,23 @@
      "readback": "For every finite nonempty simple graph G whose extended girth is finite and at least six, there is a threshold q0 such that for every q at least q0, with c=ceil(3.1q), the exponential graph of the strong product G boxtimes K_q admits no proper c-coloring.",
      "at": "2026-12-13T06:34:55Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 8604,
+    "at": "2026-12-20T04:15:30Z",
+    "module": "Sub.S8604",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A2868.claim_6": {
    "original": "Conversely, we can define more than $n^3c^{n-1}$ mappings $\\varphi$ from $V(\\Gamma)$ to colors for which the value of $\\varphi$ on a vertex $w$ does not equal those colors $b$ for which $I(w,b)$ is large.",
@@ -9209,7 +9223,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -38295,9 +38309,6 @@
   "A3696s8.claim_1": {
    "original": "Let $F$ be the measurement matrix as in \\eqref{eq:linmeas} and consider the solution $\\alpha^\\sharp$ to\n  \\begin{equation}\n    \\label{eq:newP1}\n\\min_{\\tilde \\alpha \\in \\R^m} \\, \\|\\tilde \\alpha\\|_{\\ell_1} \n\\quad \\text{ subject to } \\quad F \\tilde \\alpha = y.\n  \\end{equation}\n  Let $S \\le K$ such that $\\delta_S + 2\\theta_S + \\theta_{S,2S} < 1$\n  and set $\\lambda = K/S$.  Then $\\alpha^\\sharp$ obeys\n  \\begin{equation}\n    \\label{eq:optimalrecovery}\n   \\sup_{\\alpha \\in \\cF_s(B)}  \\|\\alpha - \\alpha^\\sharp\\| \\le C \n\\cdot (K/\\lambda)^{-(s-1/2)}.  \n  \\end{equation}"
   },
-  "A3351s3.claim_1": {
-   "original": "Lemma [\\cite{Feng-2013}] For any $(M,N,L,Z)$-ZCCS, there exists an inequality given as $M\\leq N\\left\\lfloor\\frac{L}{Z}\\right\\rfloor$. When the equal sign holds, the ZCCS is said to be optimal."
-  },
   "A3489s27.claim_1": {
    "original": "Table 1: All optimal low autocorrelation binary sequences for $N\\leq 47$ modulo symmetries. For $N=14$: $E=19$, sequences (run-length encoding): 41112221, 6221111, 5222111, 33111212, 41111222, 42211112, 5221112, 5311121."
   },
@@ -39802,6 +39813,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Equation (9) of the proof of Theorem 3, the third sum should be over v ∈ B of |Γ(v) ∩ A| (= e(A,B)), not over v ∈ A of |Γ(v) ∩ A|; this is an index/set slip. The surrounding text already identifies the quantity as e(A,B), and the subsequent equality analysis requires counting common neighbors for nonadjacent vertices, confirming the intended expression. The corrected chain is valid, so the paper's main Theorem 3 is not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2007.07.010",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2007,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: G = K3, n = 3, k = l = 1, u = 0\nA = Gamma(u) = [1, 2], B = V \\(Gamma(u) union {u}) = []\ndegrees = {0: 2, 1: 2, 2: 2}\nAll pairwise common-neighbor counts = {(0, 1): 1, (0, 2): 1, (1, 2): 1}\nContains B_{k+1}? False; contains K_{2,l+1}? False\nEquation (9) terms, computed as exact integers:\n  sum_{v in A} (d(v)-k-1)       = 0\n  sum_{v in A} |Gamma(v) ∩ B|   = 0\n  e(A,B)                         = 0\n  sum_{v in A} |Gamma(v) ∩ A|   = 2\n  (n-d(u)-1) * l                 = 0\nRelations: 0 <= 0 is True; 0 = 0 is True; 0 = 2 is False; 2 <= 0 is False.\nThe displayed chain reduces to 0 <= 0 = 0 = 2 <= 0; it fails.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom itertools import combinations\n\n# Counterexample from the Lean refutation: G = K_3, k = l = 1, u arbitrary.\nvertices = (0, 1, 2)\nadj = {\n    0: {1, 2},\n    1: {0, 2},\n    2: {0, 1},\n}\nk = 1\nl = 1\nu = 0\n\ndegree = {v: len(adj[v]) for v in vertices}\nn = len(vertices)\n\n# Paper's definitions: A = Gamma(u), B = V \\ (Gamma(u) union {u}).\nA = set(adj[u])\nB = set(vertices) - A - {u}\n\n# Check the two forbidden-subgraph hypotheses directly.\n# B_{k+1} occurs iff an adjacent pair has at least k+1 common neighbors.\n# K_{2,l+1} occurs iff some pair has at least l+1 common neighbors.\ncommon_counts = {}\nfor i, j in combinations(vertices, 2):\n    common_counts[(i, j)] = len(adj[i] & adj[j])\n\nhas_B_k1 = any(\n    (j in adj[i] and common_counts[(i, j)] >= k + 1)\n    for i, j in combinations(vertices, 2)\n)\nhas_K_2_l1 = any(\n    common_counts[(i, j)] >= l + 1\n    for i, j in combinations(vertices, 2)\n)\n\nassert k <= l\nassert not has_B_k1, \"Instance unexpectedly contains B_{k+1}\"\nassert not has_K_2_l1, \"Instance unexpectedly contains K_{2,l+1}\"\n\n# Compute every part of the displayed chain in paper Equation (9), exactly.\nterm1 = sum(degree[v] - k - 1 for v in A)\nterm2 = sum(len(adj[v] & B) for v in A)\ne_A_B = sum(1 for v in A for w in B if w in adj[v])\nterm3 = sum(len(adj[v] & A) for v in A)\nterm4 = (n - degree[u] - 1) * l\n\nrelation1 = term1 <= term2\nrelation2 = term2 == e_A_B\nrelation3 = e_A_B == term3\nrelation4 = term3 <= term4\nchain_holds = relation1 and relation2 and relation3 and relation4\n\nprint(\"Counterexample: G = K3, n = 3, k = l = 1, u = 0\")\nprint(f\"A = Gamma(u) = {sorted(A)}, B = V \\\\(Gamma(u) union {{u}}) = {sorted(B)}\")\nprint(f\"degrees = {degree}\")\nprint(f\"All pairwise common-neighbor counts = {common_counts}\")\nprint(f\"Contains B_{{k+1}}? {has_B_k1}; contains K_{{2,l+1}}? {has_K_2_l1}\")\nprint(\"Equation (9) terms, computed as exact integers:\")\nprint(f\"  sum_{{v in A}} (d(v)-k-1)       = {term1}\")\nprint(f\"  sum_{{v in A}} |Gamma(v) ∩ B|   = {term2}\")\nprint(f\"  e(A,B)                         = {e_A_B}\")\nprint(f\"  sum_{{v in A}} |Gamma(v) ∩ A|   = {term3}\")\nprint(f\"  (n-d(u)-1) * l                 = {term4}\")\nprint(f\"Relations: {term1} <= {term2} is {relation1}; \"\n      f\"{term2} = {e_A_B} is {relation2}; \"\n      f\"{e_A_B} = {term3} is {relation3}; \"\n      f\"{term3} <= {term4} is {relation4}.\")\nprint(f\"The displayed chain reduces to {term1} <= {term2} = {e_A_B} \"\n      f\"= {term3} <= {term4}; it fails.\")\nprint(\"CONFIRMED\" if not chain_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第2节定理3证明中的式(9)，在 n=3、G=K3、k=l=1、u为任一顶点时，Σ_{v∈A}|Γ(v)∩A| 应为 e(A,B)=0，实际是 2。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A4299.claim_51": {
@@ -47921,11 +47966,31 @@
   },
   "A7449.claim_3": {
    "original": "Proposition 1. Suppose that n ≥ 1 and A ⊆ Z_4^n is progression-free. Then for every 0 < ε < 0.25, the number of F_n-cosets containing at least 2^{nH(0.5−ε)+1} elements of A is less than 2^{nH(2ε)}.",
-   "plain": "n≥1，A : Finset (Fin n → ZMod 4) 无三项等差数列。FnSub n = {x | 2·x = 0}（Z_4^n 中由对合生成的子群，即 2-挠子群，等价于原文的 F_n）；cosetFn n x = x + F_n。对 0<ε<1/4：满足 |A ∩ C| ≥ 2^{n·H(1/2−ε)+1} 的 F_n-余集 C 的个数 < 2^{n·H(2ε)}。余集按 Finset.univ.image cosetFn 去重计数。"
+   "plain": "n≥1，A : Finset (Fin n → ZMod 4) 无三项等差数列。FnSub n = {x | 2·x = 0}（Z_4^n 中由对合生成的子群，即 2-挠子群，等价于原文的 F_n）；cosetFn n x = x + F_n。对 0<ε<1/4：满足 |A ∩ C| ≥ 2^{n·H(1/2−ε)+1} 的 F_n-余集 C 的个数 < 2^{n·H(2ε)}。余集按 Finset.univ.image cosetFn 去重计数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "ok",
+     "note": "The paper states that “the number of F_n-cosets containing at least 2^{nH(0.5−ε)+1} elements of A is less than 2^{nH(2ε)}”. The Lean definition {x : 2x=0} is the kernel of doubling, hence agrees with F_n here, and the weak lower bound and strict upper bound are preserved. The entropy arguments stay strictly between 0 and 1.",
+     "readback": "For every n ≥ 1, every progression-free subset A of (Z/4Z)^n, and every real ε with 0 < ε < 1/4, the number of distinct cosets of the subgroup {x : 2x=0} that contain at least 2^{nH(1/2−ε)+1} elements of A is strictly less than 2^{nH(2ε)}.",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7465.claim_2": {
    "original": "Theorem 2.7. The following statements are equivalent for an n-dimensional evolution algebra E: a) The matrix corresponding to E can be written as (2.7) [upper triangular with zero diagonal]; b) E is right nilpotent algebra; c) E is nil algebra.",
-   "plain": "同一 K^n 模型。IsUpperTri A：存在 σ : Equiv.Perm (Fin n) 使 j≤i 时 A(σ i)(σ j)=0（即 (2.7) 的上三角零对角形式，允许基的置换）。RightNilpotent A：∃s>0，任意 s 个元素的右结合乘积为 0（E^<s>=0，Definition 2.5）。IsNil A 同 claim_1。claim_2 是 (IsUpperTri A ↔ RightNilpotent A) ∧ (RightNilpotent A ↔ IsNil A)。"
+   "plain": "同一 K^n 模型。IsUpperTri A：存在 σ : Equiv.Perm (Fin n) 使 j≤i 时 A(σ i)(σ j)=0（即 (2.7) 的上三角零对角形式，允许基的置换）。RightNilpotent A：∃s>0，任意 s 个元素的右结合乘积为 0（E^<s>=0，Definition 2.5）。IsNil A 同 claim_1。claim_2 是 (IsUpperTri A ↔ RightNilpotent A) ∧ (RightNilpotent A ↔ IsNil A)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7465,
+     "verdict": "ok",
+     "note": "The paper states that the following are equivalent for an n-dimensional evolution algebra E: “a) The matrix corresponding to E can be written as” the displayed strictly upper triangular matrix; “b) E is right nilpotent algebra; c) E is nil algebra.” Lean's IsUpperTri permits simultaneous permutation of rows and columns and enforces zeros on and below the diagonal; RightNilpotent encodes vanishing of every right-associated product of a fixed positive length; and IsNil is the printed elementwise nil condition. The conjunction of two equivalences expresses the same three-way equivalence, and the zero matrix supplies a satisfiable case.",
+     "readback": "For every positive-dimensional evolution algebra over a field, having a structural matrix that becomes strictly upper triangular after permuting the basis indices is equivalent to being right nilpotent (all right-associated products of some fixed positive length vanish), and right nilpotence is equivalent to every element being nil (each element has some positive-length power zero).",
+     "at": "2026-12-20T05:50:11Z"
+    }
+   ]
   },
   "A7499.claim_5": {
    "original": "A convex, A' ⊂ A: |A' + A − A| ≫ |A'||A|; |A−A| |A+A| ≫ |A|³.",
@@ -48510,6 +48575,45 @@
   "A8553.claim_16": {
    "original": "Let n be a positive integer. Then \\sum_{m=0}^{n}\\binom{n}{m}W_{n-m}^{(k)}(\\lambda)y_2(m,k;\\lambda)=0.",
    "plain": "照印刷版。修复点：补 λ≠-1（W^{(k)} 的生成函数分母常数项在 λ=-1 时为零），原文 λ≠0 与 n 为正整数已保留。W_n^{(k)}、y_2 按原文 (5.1)、(2.8) 定义。已证明修复版。"
+  },
+  "A3351s3.claim_1": {
+   "original": "For any $(M,N,L,Z)$-ZCCS, there exists an inequality $M\\leq N\\lfloor L/Z\\rfloor$ （式 eq-bound-zccs）. When the equal sign holds, the ZCCS is said to be optimal."
+  },
+  "A8653.claim_2": {
+   "original": "Let alpha, beta, gamma be elements of F_q with alpha + beta + gamma = 0 and gamma nonzero, and let A be a subset of F_q^n such that the equation alpha a_1 + beta a_2 + gamma a_3 = 0 has no solutions with a_1, a_2, a_3 in A except a_1 = a_2 = a_3. Then |A| <= 3 m_{(q-1)n/3}.",
+   "plain": "Formalized exactly as printed, for an arbitrary finite field F with q = |F|, arbitrary n, finset A, and scalars alpha, beta, gamma with alpha + beta + gamma = 0 and gamma != 0. The no-solutions hypothesis says every solution in A^3 satisfies a_1 = a_2 and a_2 = a_3. The bound is A.card <= 3 * capM F n (((|F| - 1) * n) / 3) with capM as in claim_1. This is the main theorem of the paper."
+  },
+  "A8655.claim_5": {
+   "original": "If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8. Moreover χ_ρ^{2,2}(S^k) = 6 for k=2, and = 7 for k ∈ {3,4,5}.",
+   "plain": "三条合取：(1) 每个 k≥6，印刷版 S^k 存在 8 色 (2,2)-packing 着色且不存在 6 色着色；(2) k=2 时色数恰为 6；(3) k=3,4,5 时色数恰为 7。s_i=2+⌊(i-1)/2⌋。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+  },
+  "A8656.claim_5": {
+   "original": "Let G be a group of composite order. Then the following are equivalent: (a) G has no nontrivial proper subgroup as a perfect code; (b) G is a 2-group with a unique involution; (c) G is either a cyclic 2-group or a generalized quaternion 2-group.",
+   "plain": "Composite order is formalized as Nat.card G = a*b with 1 < a and 1 < b. Only the equivalence (a)<->(b) is claimed here: it is the part proved in the paper (Section 3). The equivalence (b)<->(c) is Lemma 3.1 of the paper, explicitly quoted from Burnside [1, Theorem VI.105] without proof, and is listed under skipped. Unique involution is ExistsUnique u, u != 1 and u^2 = 1."
+  },
+  "A8657.claim_21": {
+   "original": "gamma(A5 x C2) - gamma(A5) = -4/9, gamma(A5 x C7) - gamma(A5) = 1/8, gamma(G0) - gamma(A5) = 0.",
+   "plain": "From claim_15 and gamma(A5) = 9/2."
+  },
+  "A8662.claim_9": {
+   "original": "If A is a k-wise eventown on [n] then it contains a subfamily A' of size at least |A|-(k-1)n which is a strong k-wise eventown.",
+   "plain": "Size conclusion written as |A| <= |A'|+(k-1)n."
+  },
+  "A8663.claim_3": {
+   "original": "Let s,q,n in N such that n > s, q >= 2. The optimal s-deletion correcting code C*_{q,s,n} satisfies |C*_{q,s,n}| <= sum_{x in F_q^{n-s}} 1/|D_s(x)|.",
+   "plain": "delS s x is the s-deletion set D_s(x), defined as the sublists of x of length |x| - s; listsOfLen q (n-s) is F_q^{n-s}."
+  },
+  "A8663.claim_6": {
+   "original": "For tau in [0, 1/2), the asymptotic rate function satisfies R_q(tau) <= max_{rho in [0,1-tau]} N(rho;tau) - D(rho;tau), where N(rho;tau) = (1-tau) h_q(rho/(1-tau)), D(rho;tau) = max_{m_{tau,rho} <= mu <= min(tau,rho)} (rho-mu) h(min(mu/(rho-mu), 1/2))/log_2 q, m_{tau,rho} = max(2 tau + rho - 1, 0), h_q(x) = -x log_q x - (1-x) log_q (1-x) + x log_q (q-1), and h is h_2. For tau in [1/2, 1], R_q(tau) <= 1 - tau.",
+   "plain": "rateSeq is the sequence (1/n) log_q |C*_{q, floor(tau n), n}| of (24); the limit in (24) is stated through Filter.Tendsto, since the paper takes its existence as given. rateBound is the max over rho of N - D, with both maxima as sSup over the stated intervals; log_q is Real.log divided by Real.log q."
+  },
+  "A8664.claim_3": {
+   "original": "In the explicit construction of Section 5, every node can be recovered from the r other nodes in its group of r+1 nodes; the code has locality r.",
+   "plain": "Locality of the Section 5 explicit construction: the file is r parts of k symbols over ZMod p, each part Reed-Solomon encoded, plus a parity row; nodes are grouped in blocks of r+1 consecutive coordinates with circular placement (sec5Idx). The claim says each node is a function of the r other nodes of its group. Unproven."
+  },
+  "A8681.claim_8": {
+   "original": "Let C be an [n,k,d] linear code over F_{q^2} with generator matrix G=[I_k:P] and M=GG^T (as printed). Suppose t<=k-1, det(M_I)=0 for #I<=t and det(M_J)!=0 for some J of size t+1. Let a_j not in (F_{q^2}^*)^{q-1} for j in J and a_j in (F_{q^2}^*)^{q-1} otherwise. Then C_a is Hermitian LCD.",
+   "plain": "照印刷版形式化：M=GG^T（其证明实际用的是 G 与共轭转置之积，疑为印刷错误）。F_{q^2} 编码为元素个数 q^2 的有限域、共轭 x^q。印刷版为假，已证伪：q=3、k=1、n=2，G=[1,x]，x^2=-1，a=[gamma,1]，gamma 为 F_9 乘法群生成元，则缩放码由 [gamma,x] 生成且 Hermitian 自内积为 gamma^4+x^4=0，非 LCD。"
   }
  }
 }

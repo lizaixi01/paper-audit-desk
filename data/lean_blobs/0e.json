@@ -3257,6 +3257,58 @@
      "why": "不在本次队列范围内；W26 已在 Python 中验证 Theorem 4.2(b)(c)、Theorem 5.1 与 Corollary 5.3（队列标签写 Corollary 5.2，论文实际编号为 Corollary 5.3）均有可复现的不符，形式化留待后续接力。"
     }
    ]
+  },
+  "A8651": {
+   "skipped": [
+    {
+     "label": "Proposition 2.2",
+     "why": "Cited result from Massey [8] (det(GG^T) nonzero iff G generates an LCD code), not proved in this paper; the formalization proves the needed Gram-matrix facts directly."
+    },
+    {
+     "label": "Proposition 3.5",
+     "why": "Cited classification of principal rank characteristic sequences from Barret et al. [1], not proved in this paper; Proposition 3.6 is proved directly by bilinear-form arguments instead of through this classification."
+    },
+    {
+     "label": "Table 1",
+     "why": "Exact values of LCD[n,k] for 1<=k<=n<=12 obtained by exhaustive MAGMA search (Appendix program), not by proof in the text; formalizing the search table is out of scope."
+    },
+    {
+     "label": "Table 2",
+     "why": "Exact values of LCK[n,d] for 1<=d<=n<=12 derived from Table 1, Proposition 4.2 and tables in Dougherty et al. [5]; depends on the skipped Table 1."
+    },
+    {
+     "label": "Conjecture (Section 3)",
+     "why": "Stated explicitly as a conjecture (LCD[n,k] <= LCD[n,k-1] for 2<=k<=n), not a proved result of the paper."
+    }
+   ]
+  },
+  "A8666": {
+   "skipped": [
+    {
+     "label": "Theorem 2.2",
+     "why": "Asymptotic O-notation statement I(P,L) = |P||L|/q + O(sqrt(|P||L|q)) for point-line incidences in F_q x F_q; an O-notation conclusion, not a single finite identity, and not formalizable together with Theorem 2.1 in one session."
+    },
+    {
+     "label": "Theorem 2.3",
+     "why": "Asymptotic statement: for every epsilon > 0 and p > p(epsilon), {g^x - g^y : 0 <= x,y < (sqrt(2)+epsilon) p^{3/4}} = F_p; the threshold p(epsilon) and the o(1) argument are asymptotic and not a single finite identity provable in one session."
+    },
+    {
+     "label": "Lemma 3.1 and Theorems 3.1, 3.2, 3.3 (sum-product estimates)",
+     "why": "Statements with >> (Vinogradov) asymptotic lower bounds for max(|A1 A2|, |A1 + A3|) and variants; asymptotic conclusions requiring the discrete logarithm and finite-field Sidon examples, not formalizable together with Theorem 2.1 in one session."
+    },
+    {
+     "label": "Theorem 4.1, Corollaries 4.1, 4.2, Theorem 4.2, Corollaries 4.3, 4.4, Theorem 4.3 (equations in F_q)",
+     "why": "Solution-count formulas with theta bounded by 1 + o(1) (asymptotic error) and existence corollaries for Sarkozy-type equations; the o(1) bounds are asymptotic statements, not single finite identities provable in one session."
+    },
+    {
+     "label": "Lemma 5.1, Corollary 5.1, Theorem 5.1 (distribution of Sidon sets)",
+     "why": "Asymptotic distribution estimates with theta_r error terms bounded by 4^r and o(1) factors for intervals in Z_p; asymptotic conclusions depending on the full method, not formalizable together with Theorem 2.1 in one session."
+    },
+    {
+     "label": "Examples 1, 2, 3 of dense Sidon sets (Section 2.1)",
+     "why": "Constructions of specific Sidon sets in F_q x F_q, Z_{q-1} x F_q and Z_{q-1} x Z_{q-1} via polynomials, discrete logarithms and exponential equations; each is a separate construction requiring finite-field infrastructure, not part of the single Theorem 2.1 statement."
+    }
+   ]
   }
  },
  "claims": {
@@ -6479,10 +6531,42 @@
     }
    },
    "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
+    "tries": 1,
+    "errors": []
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The printed Hoeffding–Azuma inequality (Proposition prop:ha) assumes |Z_i−Z_{i−1}| ≤ c_i but gives exponent −2λ²/Σc_i²; the Lean refutation is a one-step ±1 martingale with c_1 = λ = 1, whose lower-tail probability is 1/2 while the printed bound is e^{-2}. In this convention the standard inequality is exp(−λ²/(2Σc_i²)), a factor of four in the exponent (equivalently, the increment interval has width 2c_i), so this is a constant slip. The paper uses the inequality in Lemma thm:concentration toward Theorem 1, but only the numerical constants in that argument need retuning; the main theorem and its scope are not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2024.199.2.8",
+      "venue": "Annals of Mathematics",
+      "year": 2024,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: k=1, lambda=1, c_1=1.\nZ_0 = 0 identically and Z_1 takes -1 and +1 with probability 1/2 each.\nLHS = P(Z_1 - Z_0 <= -1) = 1/2.\nRHS = exp(-2) = exp(-2) (approximately 0.13533528323661269189399949497248440340763154590958).\nExactly: exp(2) > 1 + 2 = 3 > 2, so exp(-2) < 1/2 = LHS.\nThe printed inequality LHS <= exp(-2) therefore fails.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom fractions import Fraction\nfrom decimal import Decimal, localcontext\n\n\ndef main():\n    # Sample space: two equiprobable outcomes.\n    outcomes = (False, True)\n    probabilities = {\n        False: Fraction(1, 2),\n        True: Fraction(1, 2),\n    }\n    assert sum(probabilities.values(), Fraction(0)) == 1\n\n    # X = +1 on True, -1 on False.\n    def value(b):\n        return Fraction(1 if b else -1, 1)\n\n    # F_0 is trivial, so Z_0 = E[X | F_0] = E[X].\n    expectation = sum(\n        probabilities[b] * value(b) for b in outcomes\n    )\n    assert expectation == 0\n\n    # F_1 is the full sigma-algebra, so Z_1 = E[X | F_1] = X.\n    Z0 = {b: expectation for b in outcomes}\n    Z1 = {b: value(b) for b in outcomes}\n\n    lam = Fraction(1, 1)\n    c = (Fraction(1, 1),)\n\n    assert lam >= 0\n    assert all(ci > 0 for ci in c)\n    assert all(abs(Z1[b] - Z0[b]) <= c[0] for b in outcomes)\n\n    # Left-hand probability: P(Z_1 - Z_0 <= -1).\n    lhs = sum(\n        probabilities[b]\n        for b in outcomes\n        if Z1[b] - Z0[b] <= -lam\n    )\n    assert lhs == Fraction(1, 2)\n\n    # Right-hand side: exp(-2*lambda^2 / sum(c_i^2)).\n    sum_c_squared = sum(ci * ci for ci in c)\n    exponent = -(Fraction(2, 1) * lam * lam / sum_c_squared)\n    assert exponent == Fraction(-2, 1)\n\n    # Exact comparison without floating point:\n    # exp(2) = sum_{n>=0} 2^n/n! > 1 + 2 = 3 > 2,\n    # hence exp(-2) = 1/exp(2) < 1/2 = lhs.\n    lower_bound_for_exp2 = Fraction(1, 1) + Fraction(2, 1)\n    assert lower_bound_for_exp2 > 2\n\n    # Therefore the printed inequality lhs <= exp(-2) fails.\n    printed_statement_fails = True\n\n    with localcontext() as ctx:\n        ctx.prec = 50\n        rhs_approx = Decimal(-2).exp()\n\n    print(\"Counterexample: k=1, lambda=1, c_1=1.\")\n    print(\"Z_0 = 0 identically and Z_1 takes -1 and +1 with probability 1/2 each.\")\n    print(f\"LHS = P(Z_1 - Z_0 <= -1) = {lhs}.\")\n    print(f\"RHS = exp({exponent}) = exp(-2) (approximately {rhs_approx}).\")\n    print(\"Exactly: exp(2) > 1 + 2 = 3 > 2, so exp(-2) < 1/2 = LHS.\")\n    print(\"The printed inequality LHS <= exp(-2) therefore fails.\")\n    print(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第3.1节中的 Hoeffding–Azuma 不等式（命题 prop:ha），在 k=1、λ=1、c_1=1 且 Z_1-Z_0 以各 1/2 概率取 ±1 时，所要求的上界应为 exp(-2)（<1/2），而事件 {Z_1-Z_0≤-1} 的概率实际是 1/2。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A2686.claim_14": {
@@ -6630,9 +6714,10 @@
     }
    },
    "ai_equiv": {
-    "tries": 1,
+    "tries": 3,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "结构不等价早停转 differ：The first statement quantifies `∃ C, 0 < C ∧ ∀ ψ, smallFunction ψ → ...` with one constant `C` uniform over all `ψ`, whereas the second quantifies `∀ ψ, (...) → ∃ C, 0 < C ∧ ...` so that `C` may depend on `ψ`.",
+     "MaxLean 校验服务出错：MaxLean MCP 冷却中（剩余 58.6s）"
     ]
    }
   },
@@ -20867,10 +20952,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5、6 行，首处第 5 行第 1 列：set_option maxHeartbeats 2000000）"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -20894,6 +20977,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem A.1's printed bound uses exp(-M)M, which vanishes at M=0; taking f=1 and h=X makes the short-interval mean square bounded below while the right-hand side tends to zero, refuting the statement as printed. This is a boundary/pretentious failure: replacing the factor by exp(-M), as noted after Proposition A.3 in the paper, or imposing M≥1 repairs it. The paper's main theorem is not affected, since its applications of Appendix A occur in the large-M regime (e.g. W≤exp(M/3)).",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.2140/ant.2015.9.2167",
+      "venue": "Algebra & Number Theory",
+      "year": 2015,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "f(n) = 1 for all n >= 1 (1-bounded multiplicative function).\nX = h = N = 2^(10^10000), an exact integer; X >= h >= 10.\nM(f; X) = 0 exactly: t=0 gives zero prime sum, all terms are nonnegative.\nExact left-hand side (normalized average) = 1/1.\nThe right-hand expression without the implicit constant is:\n  (log log N)^2/(log N)^2 + 1/(log N)^(1/50)\nHigh-precision value at this N: 1.0073571905220491014741615506195977723052665594818291235607134352813249476425085E-200\nThus the constant required at this N is at least about 9.9269654240693280007258778161131530752015979441503801628092670172085976931589166E+199.\n\nMore importantly, along N = 2^E with E -> infinity:\n  left-hand side = 1 identically,\n  while the right-hand expression tends to 0,\nbecause (log log N)^2/(log N)^2 -> 0 and (log N)^(-1/50) -> 0.\nHence no fixed absolute constant can make the printed inequality hold.\nCONFIRMED\n",
+     "script": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\nfrom math import isfinite\n\n\ndef main():\n    # Counterexample to Theorem A.1 (th:MRinCnotInS) using the\n    # multiplicative function f(n) = 1 for every n >= 1.\n    #\n    # Take an exact positive integer N = 2^E, and set X = h = N.\n    # E is chosen as the exact integer 10^10000.  We do not materialize\n    # the astronomical integer N; only E and log(N) = E*log(2) are needed.\n\n    with localcontext() as ctx:\n        ctx.prec = 80\n\n        # E = 10^10000 (an exact integer, represented by its Decimal value)\n        E = Decimal(\"1e10000\")\n\n        # N = 2^E is an integer, hence X = h = N is an allowed choice.\n        # log X = log N = E * log 2.\n        ln2 = Decimal(2).ln()\n        log_X = E * ln2\n\n        # f(n)=1, and at t=0 the pretentious distance is exactly zero at\n        # every prime. Since each summand is nonnegative, M(f; X) = 0.\n        M_value = Fraction(0, 1)\n\n        # Exact left-hand side:\n        # For integer X=h=N, for almost every real x,\n        #   #{integers n : x <= n <= x+N} = N.\n        # Therefore the normalized summand is 1 a.e., and\n        #   (1/N) * integral_N^(2N) 1 dx = 1.\n        left_side = Fraction(1, 1)\n\n        # The expression on the right (without the unspecified constant):\n        # exp(-M)M + (log log h)^2/(log h)^2 + 1/(log X)^(1/50)\n        # Here M=0 and h=X=N, so:\n        #   B = (log(log N))^2/(log N)^2 + 1/(log N)^(1/50).\n        log_log_X = log_X.ln()\n        first_term = (log_log_X * log_log_X) / (log_X * log_X)\n        second_term = (-log_log_X / Decimal(50)).exp()\n        right_expression = first_term + second_term\n\n        # The exact transcendental expression can only be approximated\n        # numerically; Decimal, rather than binary float, is used here.\n        ratio_needed = Decimal(1) / right_expression\n\n        assert left_side == 1\n        assert M_value == 0\n        assert right_expression > 0\n        assert right_expression < Decimal(\"1e-100\")\n        assert isfinite(float(right_expression)) or right_expression > 0\n\n        print(\"f(n) = 1 for all n >= 1 (1-bounded multiplicative function).\")\n        print(\"X = h = N = 2^(10^10000), an exact integer; X >= h >= 10.\")\n        print(\"M(f; X) = 0 exactly: t=0 gives zero prime sum, all terms are nonnegative.\")\n        print(\"Exact left-hand side (normalized average) = 1/1.\")\n        print(\"The right-hand expression without the implicit constant is:\")\n        print(\"  (log log N)^2/(log N)^2 + 1/(log N)^(1/50)\")\n        print(\"High-precision value at this N: \" + str(right_expression))\n        print(\"Thus the constant required at this N is at least about \" + str(ratio_needed) + \".\")\n        print()\n        print(\"More importantly, along N = 2^E with E -> infinity:\")\n        print(\"  left-hand side = 1 identically,\")\n        print(\"  while the right-hand expression tends to 0,\")\n        print(\"because (log log N)^2/(log N)^2 -> 0 and (log N)^(-1/50) -> 0.\")\n        print(\"Hence no fixed absolute constant can make the printed inequality hold.\")\n        print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文附录A的定理A.1，在 f(n)≡1 且 X=h 取整数时，M(f;X) 应为 0，而实际左端归一化短区间平方平均恒为 1，且右端三项之和随 X→∞ 趋于 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A3408.claim_6": {
@@ -22066,9 +22183,9 @@
     }
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "MaxLean 校验服务出错：MaxLean MCP 冷却中（剩余 51.5s）"
     ]
    }
   },
@@ -36922,6 +37039,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (18) of Wang et al., Photonic Sensors 6(3), p. 270, gives a root of quadratic (14), but the discriminant defined in Eq. (15) omits a factor 2: expanding (14) gives Δ = F2² − 2F1F3, not F2² − F1F3. This constant-factor algebra slip makes the literal Eq. (18) false, as the Lean counterexample shows, while correcting it restores the intended quadratic-root formula. The paper's main loop-width derivation and contributions are therefore not substantively undermined.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "published",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s13320-016-0332-x",
+      "venue": "Photonic Sensors",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper Eq. (14)-(18) counterexample check\nF1=3, F2=2, F3=1, x0=4\nprinted Delta = F2^2 - F1*F3 = 1\nsqrt(Delta) = 1\nEq. (18) gives x2 = 1\nEq. (14) left-hand side at x2 = 3/2; required value is 0\ndiscriminant of Eq. (14) itself = F2^2 - 2*F1*F3 = -2\nThus the expression printed in Eq. (18) does not satisfy Eq. (14) on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Paper definitions, Eq. (14)-(18):\n# F1, F2, F3 are Taylor-derivative coefficients and x0 is the expansion point.\n# Eq. (14): (F3/2)x^2 + (F2 - F3*x0)x\n#           + (F3/2*x0^2 - F2*x0 + F1) = 0\n# Eq. (15): Delta = F2^2 - F1*F3\n# Eq. (18): x2 = (F3*x0 - F2 - sqrt(Delta)) / F3\n#\n# Counterexample instance corresponding to the Lean refutation:\n# F1 = a = 3, F2 = b = 2, F3 = c = 1, x0 = h = 4.\n\nF1 = Fraction(3, 1)\nF2 = Fraction(2, 1)\nF3 = Fraction(1, 1)\nx0 = Fraction(4, 1)\n\n# Paper's printed Delta, Eq. (15).\nDelta = F2 * F2 - F1 * F3\n\n# Here Delta = 1, so its square root is exactly rational.\nassert Delta > 0\nrn = math.isqrt(Delta.numerator)\nrd = math.isqrt(Delta.denominator)\nassert rn * rn == Delta.numerator and rd * rd == Delta.denominator\nsqrt_Delta = Fraction(rn, rd)\n\n# Right-hand side of printed Eq. (18).\nx2 = (F3 * x0 - F2 - sqrt_Delta) / F3\n\n# Left-hand side of Eq. (14), evaluated exactly at x = x2.\ndef eq14_lhs(x: Fraction) -> Fraction:\n    return (\n        (F3 / 2) * x * x\n        + (F2 - F3 * x0) * x\n        + ((F3 / 2) * x0 * x0 - F2 * x0 + F1)\n    )\n\nactual = eq14_lhs(x2)\n\n# For reference, the exact discriminant of Eq. (14) itself is:\n# F2^2 - 2*F1*F3, after multiplying Eq. (14) by 2.\nactual_discriminant_of_eq14 = F2 * F2 - 2 * F1 * F3\n\nprint(\"Paper Eq. (14)-(18) counterexample check\")\nprint(f\"F1={F1}, F2={F2}, F3={F3}, x0={x0}\")\nprint(f\"printed Delta = F2^2 - F1*F3 = {Delta}\")\nprint(f\"sqrt(Delta) = {sqrt_Delta}\")\nprint(f\"Eq. (18) gives x2 = {x2}\")\nprint(f\"Eq. (14) left-hand side at x2 = {actual}; required value is 0\")\nprint(f\"discriminant of Eq. (14) itself = F2^2 - 2*F1*F3 = \"\n      f\"{actual_discriminant_of_eq14}\")\nprint(\"Thus the expression printed in Eq. (18) does not satisfy Eq. (14) \"\n      \"on this instance.\")\n\nfails = (actual != 0)\nif fails:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第2节式(14)–(15)和式(18)，在 F1=3、F2=2、F3=1、x0=4（Δ=1）时，式(14)左端在式(18)给出的 x2=1 处应为 0，实际是 3/2。",
+    "at": "2026-12-20T06:00:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T06:00:54Z"
    }
   },
   "A3492s8.claim_1": {
@@ -47578,6 +47729,22 @@
   "A8530.claim_2": {
    "original": "Proposition 4.6. Let G be a connected graph with n vertices and m edges. Then R(T(G)) = 1/3 R(S(G)) + m(m+n-1)/3; R^+(T(G)) = 1/2 R^+(S(G)) + (15m^2+n^2+4mn-7m-n)/6; R^*(T(G)) = R^*(S(G)) + 4m^2 - 2m.",
    "plain": "按印版并修正两处：去掉原文没有的 n ≥ 2 限制（只要求 G 连通）；第三式按真值修正为 R^*(T(G)) = R^*(S(G)) - 2R^*(G) + 2m^2 + 2mn - 2m，因为印版第三式沿用已证伪的定理 4.5（K3 上 R^*(T(K3)) = 84 而印版给出 100）。"
+  },
+  "A8657.claim_13": {
+   "original": "The value F(a,b,c,e) of (4.3) is strictly decreasing in each of a, b, c, and strictly decreasing in each exponent e q for q in Q when the other exponents are fixed.",
+   "plain": "F is compValue. The hypothesis 2 <= q for q in Q is the paper context that Q consists of primes; strict decrease in e q needs q >= 2."
+  },
+  "A8661.claim_3": {
+   "original": "Let G be a graph and e = uv an edge of G. Then SO(G - e) < SO(G) - |d_u - d_v| / sqrt 2.",
+   "plain": "Edge deletion is formalized with SimpleGraph.deleteEdges on the single edge {u, v}. The statement is for every finite graph and every adjacent pair u, v, exactly as printed."
+  },
+  "A8664.claim_6": {
+   "original": "For M = r k and alpha = r + 1, the bound of Theorem 1 equals n - k + 1 exactly when (r+1) does not divide k; that is, ceil(r k / (r+1)) + ceil(k / (r+1)) = k + 1.",
+   "plain": "Ceiling arithmetic behind the optimality of the Section 5 construction: with M = r k and alpha = r + 1, ceil(M/alpha) = (r*k+r)/(r+1) and ceil(M/(r*alpha)) = (k+r)/(r+1), and their sum is k+1 exactly when (r+1) does not divide k."
+  },
+  "A8681.claim_5": {
+   "original": "Let q>3 and C an [n,k,d] linear code over F_q. Then there exists a with all a_j!=0 such that C_a is an Euclidean LCD code.",
+   "plain": "q>3 编码为有限域元素个数 >3（原文 q 为素数幂，F_q 元素个数即 q）。原文证明默认系统形；形式化中先证任意码有系统形生成矩阵（取信息坐标集）再用 Theorem 4.1 的构造。已证明。"
   }
  }
 }

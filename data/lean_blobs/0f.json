@@ -46565,6 +46565,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 4.5's assertion that Smyth completeness implies separation fails in the degenerate non-separated constant-top Bool counterexample formalised in Lean; however, its used implication that Smyth completeness makes forward Cauchy nets Cauchy is true. The false separation clause is unused, all paper applications concern separated structures, and the stated main theorem, Theorem 3.11 on the topology inclusions, is independent. Thus the paper's main contributions survive.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Carrier X = {False, True}\nalpha(x,y) = 1 for all x,y in X, exactly as a Fraction\nEnriched-category axioms for the three fundamental t-norms:\n  Lukasiewicz : True\n  product     : True\n  Godel       : True\nSmyth complete (hypothesis/premise): True\nSeparated:                          False\nFalse/True are isomorphic:          True\nAll forward Cauchy nets are Cauchy:  True\nOpen balls with radius < 1 are all X: True\nPrinted conclusion (conjunction):   False\nPrinted implication holds:           False\n\nExplanation:\nTake X={False,True} and X(x,y)=1 for every x,y.\nThis satisfies reflexivity and transitivity for any t-norm, and is Smyth complete:\nevery net has a bilimit, namely any point, since all hom-values are 1.\nBut False and True are isomorphic because X(False,True)=1=X(True,False),\nso X is not separated. All forward Cauchy nets are nevertheless Cauchy.\nTherefore the conjunction in the conclusion is false while the hypothesis is true.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom functools import reduce\n\n# Exact values in [0,1] are represented by fractions.Fraction.\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\n\n# The carrier of the counterexample, matching the Lean refutation.\nX = (False, True)\n\n# Universal [0,1]-valued hom: X(x,y) = 1 for every pair.\nalpha = {(x, y): ONE for x in X for y in X}\n\n\ndef lukasiewicz(a, b):\n    return max(ZERO, a + b - ONE)\n\n\ndef product(a, b):\n    return a * b\n\n\ndef godel(a, b):\n    return min(a, b)\n\n\ntnorms = {\n    \"Lukasiewicz\": lukasiewicz,\n    \"product\": product,\n    \"Godel\": godel,\n}\n\n\ndef enriched_for(tnorm):\n    # Reflexivity.\n    reflexive = all(alpha[(x, x)] == ONE for x in X)\n\n    # Enrichment transitivity:\n    # alpha(y,z) & alpha(x,y) <= alpha(x,z).\n    transitive = all(\n        tnorm(alpha[(y, z)], alpha[(x, y)]) <= alpha[(x, z)]\n        for x in X\n        for y in X\n        for z in X\n    )\n    return reflexive and transitive\n\n\nenriched_results = {name: enriched_for(f) for name, f in tnorms.items()}\n\n# Isomorphism in the paper's sense: alpha(x,y) = 1 = alpha(y,x).\ndef isomorphic(x, y):\n    return alpha[(x, y)] == ONE and alpha[(y, x)] == ONE\n\n\ndef separated():\n    return all((not isomorphic(x, y)) or x == y for x in X for y in X)\n\n\n# For alpha identically 1, every finite or infinite infimum/supremum\n# occurring in the net definitions is exactly 1.  Consequently:\n#   - every net is forward Cauchy;\n#   - every net is Cauchy;\n#   - every point is a bilimit of every net.\n#\n# In particular, Smyth completeness holds.  This is an exact algebraic\n# consequence of alpha(x,y)=1, not a numerical approximation.\ndef smyth_complete():\n    # For any nonempty directed index set and any net, choose False.\n    # Both bilimit equations have all entries 1, hence both sides are 1.\n    candidate = False\n    lhs_left = ONE    # sup_i inf_{j>=i} alpha(s, x_j)\n    rhs_left = alpha[(candidate, candidate)]  # Wait: paper quantifies all s.\n    # More explicitly, every s in X has alpha(s,x_j)=1 and alpha(s,candidate)=1.\n    all_s_ok = all(\n        alpha[(s, candidate)] == ONE\n        and ONE == alpha[(s, candidate)] == alpha[(candidate, s)]\n        for s in X\n    )\n    return lhs_left == ONE and rhs_left == ONE and all_s_ok\n\n\ndef all_forward_cauchy_nets_are_cauchy():\n    # Forward Cauchy condition and Cauchy condition are both\n    # (sup over a nonempty directed set of inf of 1's) = 1.\n    # Thus every forward Cauchy net is Cauchy.\n    forward_value = ONE\n    cauchy_value = ONE\n    return forward_value == ONE and cauchy_value == ONE\n\n\n# Topology of open balls for symmetrization:\n# Symmetrization S(x,y)=min(alpha(x,y),alpha(y,x))=1.\n# For every radius r<1, B(x,r)={y | S(x,y)>r}=X.\n# Hence the topology is indiscrete and every net converges to both points.\nopen_balls_full_for_r_lt_1 = all(\n    all(alpha[(x, y)] > r for y in X)\n    for x in X\n    for r in (Fraction(1, 2), Fraction(9, 10), Fraction(99, 100))\n)\n\nsmyth = smyth_complete()\nsep = separated()\nfwd_implies_cauchy = all_forward_cauchy_nets_are_cauchy()\nconclusion = sep and fwd_implies_cauchy\nimplication_holds = (not smyth) or conclusion\n\nprint(\"Carrier X = {False, True}\")\nprint(\"alpha(x,y) = 1 for all x,y in X, exactly as a Fraction\")\nprint(\"Enriched-category axioms for the three fundamental t-norms:\")\nfor name, ok in enriched_results.items():\n    print(f\"  {name:12s}: {ok}\")\nprint(\"Smyth complete (hypothesis/premise):\", smyth)\nprint(\"Separated:                         \", sep)\nprint(\"False/True are isomorphic:         \", isomorphic(False, True))\nprint(\"All forward Cauchy nets are Cauchy: \", fwd_implies_cauchy)\nprint(\"Open balls with radius < 1 are all X:\", open_balls_full_for_r_lt_1)\nprint(\"Printed conclusion (conjunction):  \", conclusion)\nprint(\"Printed implication holds:          \", implication_holds)\nprint()\nprint(\"Explanation:\")\nprint(\"Take X={False,True} and X(x,y)=1 for every x,y.\")\nprint(\"This satisfies reflexivity and transitivity for any t-norm, and is Smyth complete:\")\nprint(\"every net has a bilimit, namely any point, since all hom-values are 1.\")\nprint(\"But False and True are isomorphic because X(False,True)=1=X(True,False),\")\nprint(\"so X is not separated. All forward Cauchy nets are nevertheless Cauchy.\")\nprint(\"Therefore the conjunction in the conclusion is false while the hypothesis is true.\")\nprint(\"CONFIRMED\" if not implication_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的命题 4.5，在 X={false,true} 且对所有 x,y∈X 取 X(x,y)=1 时，由 Smyth 完备性推出的“X 是分离的”应为真，实际为假。",
+    "at": "2026-12-20T05:35:38Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:35:38Z"
    }
   },
   "A5510.claim_23": {
@@ -46607,6 +46638,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Example 4.9 the printed claim that S(u_m,u_k)=1-e^{-min(m,k)} \"for general m,k\" omits the case m=k: when m=k, S(u_m,u_m)=1, as the Lean refutation shows. The surrounding computation and Cauchy-net argument only use distinct m,k (off-diagonal pairs), for which the formula is correct, and the infimum is still 1-e^{-n}. Thus the intended statement is repair-restorable by excluding m=k or handling the diagonal separately, and the main Theorem 3.11 is not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to Example 4.9's stated general-m,k similarity:\n  Choose m = k = 1 with the paper's definition\n  u_n(x) = exp(x) on [-n,0], and 0 otherwise.\n  Then u_1(x) = u_1(x) for every real x.\n\nActual computation from the paper's definition:\n  sup_x |u_1(x) - u_1(x)| = 0\n  S_Luk(u_1, u_1) = 1 - 0 = 1  (exact Fraction)\n\nPrinted general formula at m = k = 1:\n  predicted S = 1 - exp(-min(1,1)) = 1 - exp(-1).\nExact rational alternating-series enclosure of exp(-1):\n  63633137/172972800 < exp(-1) < 16019531/43545600\nTherefore exp(-1) > 0, so the printed value 1 - exp(-1) is\nstrictly less than 1, whereas the actual value is exactly 1.\n(For m != k the paper's exp(-min(m,k)) distance formula is valid;\n the diagonal m = k is the failing case.)\n\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n\ndef exp_minus_one_bounds(n_even: int = 12):\n    \"\"\"\n    Return rational lower and upper bounds for exp(-1).\n\n    exp(-1) = sum_{k=0}^infty (-1)^k / k! is an alternating series\n    with decreasing positive terms. Two consecutive partial sums\n    therefore bracket the exact value.\n    \"\"\"\n    assert n_even % 2 == 0\n    current = Fraction(0, 1)\n    factorial = 1\n    s_even = None\n    s_odd = None\n\n    for k in range(n_even + 2):\n        if k > 0:\n            factorial *= k\n        term = Fraction(1 if k % 2 == 0 else -1, factorial)\n        current += term\n        if k == n_even:\n            s_even = current\n        elif k == n_even + 1:\n            s_odd = current\n\n    return min(s_even, s_odd), max(s_even, s_odd)\n\n\ndef main() -> None:\n    # The printed claim says:\n    #   S_Luk(u_m, u_k) = 1 - exp(-min(m, k))\n    # for general positive m, k.\n    # The Lean refutation uses the diagonal instance m = k = 1.\n    m = 1\n    k = 1\n\n    # Paper definition:\n    #   u_n(x) = exp(x) for -n <= x <= 0, and 0 otherwise.\n    # Hence u_m == u_k when m == k.\n    #\n    # By the paper's own reflexivity/identity, or equivalently its\n    # Lukasiewicz formula S_Luk(u,v) = 1 - sup_x |u(x)-v(x)|,\n    # the actual values are:\n    actual_sup_distance = Fraction(0, 1)       # because u_1 - u_1 == 0\n    actual_S = Fraction(1, 1) - actual_sup_distance\n\n    # The printed right-hand side at m = k = 1 is 1 - exp(-1).\n    # exp(-1) is transcendental, so compare exactly using rational bounds.\n    lower, upper = exp_minus_one_bounds()\n\n    # Alternating-series bounds establish 0 < exp(-1) < 1 without floats.\n    positive_exp = lower > Fraction(0, 1)\n    exp_less_than_one = upper < Fraction(1, 1)\n\n    # Thus printed RHS = 1 - exp(-1) < 1 = actual S.\n    fails = (\n        m == k\n        and actual_S == Fraction(1, 1)\n        and positive_exp\n        and exp_less_than_one\n    )\n\n    print(\"Counterexample to Example 4.9's stated general-m,k similarity:\")\n    print(\"  Choose m = k = 1 with the paper's definition\")\n    print(\"  u_n(x) = exp(x) on [-n,0], and 0 otherwise.\")\n    print(\"  Then u_1(x) = u_1(x) for every real x.\")\n    print()\n    print(\"Actual computation from the paper's definition:\")\n    print(f\"  sup_x |u_1(x) - u_1(x)| = {actual_sup_distance}\")\n    print(f\"  S_Luk(u_1, u_1) = 1 - 0 = {actual_S}  (exact Fraction)\")\n    print()\n    print(\"Printed general formula at m = k = 1:\")\n    print(\"  predicted S = 1 - exp(-min(1,1)) = 1 - exp(-1).\")\n    print(\"Exact rational alternating-series enclosure of exp(-1):\")\n    print(f\"  {lower} < exp(-1) < {upper}\")\n    print(\"Therefore exp(-1) > 0, so the printed value 1 - exp(-1) is\")\n    print(\"strictly less than 1, whereas the actual value is exactly 1.\")\n    print(\"(For m != k the paper's exp(-min(m,k)) distance formula is valid;\")\n    print(\" the diagonal m = k is the failing case.)\")\n    print()\n    print(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 4 节的例 4.9（ex:cauchy-not-complete）中的一般 m,k 相似度陈述，在 m=k=1 时，S_Luk(u_1,u_1) 按该陈述应为 1-e^(-1)，实际按论文定义为 1。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5510.claim_35": {
@@ -49876,6 +49938,30 @@
   "A7471.claim_1": {
    "original": "Let $A,B,C$ be three matrices of appropriate sizes and assume that a control strategy given by the $(K^{(t)})_{t=0,1,\\dots}$ is such that: for any $x^{(0)} \\in \\mathbb{R}^n$ and for any sequence of error vectors $e \\in E_{q,T}$, the sequence $(x^{(t)})$ defined by $x^{(t+1)} = Ax^{(t)}+BK^{(t)}(y^{(0)}, \\dots, y^{(t)})$, $y^{(t)} = Cx^{(t)} + e^{(t)}$ satisfies $\\|x^{(t)}\\| \\leq \\kappa \\alpha^t \\|x^{(0)}\\|$ where $\\kappa > 0$ and where $0 \\leq \\alpha < 1$ is small enough: $\\alpha < \\min\\{ |\\lambda| \\mid \\lambda \\text{ eigenvalue of } A\\}$. Then necessarily $q$ errors are correctable after $n$ steps.",
    "plain": "（估计与控制的分离原理）设输出反馈控制律 $(K^{(t)})_{t=0,1,\\dots}$ 对任意有限时域 $T \\ge 1$、任意初始状态 $x^{(0)} \\in \\mathbb{R}^n$ 与任意有限长攻击序列 $e \\in E_{q,T}$ 都能保证闭环状态在 $t \\in \\{0,\\dots,T\\}$ 上满足指数衰减 $\\|x^{(t)}\\| \\le \\kappa \\alpha^t \\|x^{(0)}\\|$，其中 $\\kappa > 0$ 且 $0 \\le \\alpha < 1$ 严格小于 $A$ 的一切特征值模长。则系统必然在 $n$ 步后可纠正 $q$ 个传感器错误。注：原论文印刷版写作 $e \\in E_{q,T}$ 且未在定理首句显式绑定 $T$，此处在稳定性前提内对所有有限时域 $T \\ge 1$ 忠实使用有限长攻击集 $E_{q,T}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7471,
+     "verdict": "ok",
+     "note": "Theorem 1 使用 E_{q,T} 的有限攻击序列，T 在稳定性前提中隐含任取。新版按 Fin T 和因果历史递推准确处理每一有限时域；错误受一个固定 q 元集合限制，结论是无输入系统的 n 步解码。指数稳定性在有限维范数之间可通过 κ 的常数因子换算，α 比最小特征值模小的约束不变。",
+     "readback": "给实矩阵 A、B、C 与只用已观测历史的控制函数，若对每个正有限时域及固定不超过 q 个传感器位置的全部错误序列，状态从任意初值满足同一 κ、α 的指数衰减，且 α 小于 A 每个复特征值的模，则存在由 n 步观测恢复任意初值的解码器。",
+     "at": "2026-12-20T06:56:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7471,
+    "at": "2026-12-20T06:56:01Z",
+    "module": "Audit.A7471",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49894,6 +49980,30 @@
   "A7481.claim_4": {
    "original": "If $\\mathbf{g}(\\mathbf{x}) \\triangleq \\mathbf{f}(\\mathbf{x}) + \\frac{1}{4\\alpha}\\|\\mathbf{x}\\|_{\\tilde{W}-W}^2$ is restricted strongly convex with respect to $\\mathbf{x}^*$ with constant $\\mu_{\\mathbf{g}} > 0$, then with proper step size $\\alpha < \\frac{2\\mu_{\\mathbf{g}}\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}^2}$, there exists $\\delta > 0$ such that the sequence $\\{\\mathbf{z}^k\\}$ generated by EXTRA satisfies $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 \\ge (1+\\delta)\\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2$. That is, $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2$ converges to $0$ at the Q-linear rate $O((1+\\delta)^{-k})$. Consequently, $\\|\\mathbf{x}^k - \\mathbf{x}^*\\|_{\\tilde{W}}^2$ converges to $0$ at the R-linear rate $O((1+\\delta)^{-k})$.",
    "plain": "对任意 $n \\ge 1, p \\ge 1$，在假设 1（含连通无向网络去中心化零元条件 2.1(1)）与假设 2–3 下，若惩罚函数 $\\mathbf{g}(\\mathbf{x}) = \\mathbf{f}(\\mathbf{x}) + \\frac{1}{4\\alpha}\\|\\mathbf{x}\\|_{\\tilde{W}-W}^2$ 关于最优一致点 $\\mathbf{x}^*$ 以常数 $\\mu_{\\mathbf{g}} > 0$ 受限强凸，且步长满足 $\\alpha > 0$ 且 $\\alpha L_{\\mathbf{f}}^2 < 2\\mu_{\\mathbf{g}}\\lambda_{\\min}(\\tilde{W})$（当 $L_{\\mathbf{f}} > 0$ 时等价于 $\\alpha < \\frac{2\\mu_{\\mathbf{g}}\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}^2}$），则存在 $\\delta > 0$ 使得对所有 $k \\in \\mathbb{N}$ 有 $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 \\ge (1+\\delta)\\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2$，从而 $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 = O((1+\\delta)^{-k})$（Q-线性收敛）且 $\\|\\mathbf{x}^k - \\mathbf{x}^*\\|_{\\tilde{W}}^2 = O((1+\\delta)^{-k})$（R-线性收敛）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7481,
+     "verdict": "ok",
+     "note": "Theorem 3.7 的正 μg、严格步长阈值、所有 k 的乘法收缩及两条 Q/R 线性平方距离结论与源码一致。交叉乘积的步长约束在 L_f>0 时等价，零 Lipschitz 常数由连续延拓处理。连通网络稀疏性和 p≥1 已补全，z* 采用 Lemma 3.1 的 U 最优性方程。",
+     "readback": "在同一有限连通网络、混合矩阵、凸 Lipschitz 梯度和解存在条件下，若惩罚目标在最优共识矩阵处限制强凸、μg>0，且正步长乘 L_f² 小于 2μg λ_min(W̃)，则有 δ>0，使每一步 z 的 G 度量平方至少为下一步的 1+δ 倍，并给出 z 及 x 两个平方距离的 O((1+δ)^−k) 速率。",
+     "at": "2026-12-20T07:04:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7481,
+    "at": "2026-12-20T07:04:23Z",
+    "module": "Audit.A7481",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50659,6 +50769,38 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A8636.claim_1": {
+   "original": "For every $\\hat{A} \\in \\mathbb{F}_q^{N \\times n}$ and $y \\in \\mathbb{F}_q^{N \\times m}$ there exist $r \\in \\mathbb{F}_q^{n \\times m}$, an index set $\\mathcal{U} \\subseteq \\{1,\\dots,n\\}$, $\\hat{L} \\in \\mathbb{F}_q^{n \\times \\mu}$ and $\\hat{E} \\in \\mathbb{F}_q^{\\delta \\times m}$ such that the reduction equations (23)--(27) hold, where $\\mu = n - \\operatorname{rank} \\hat{A}$ and $\\delta = N - \\operatorname{rank} \\hat{A}$.",
+   "plain": "命题7修正版：约化的存在性。相对原表单 claim_7 补上接收矩阵满行秩假设 (Matrix.fromCols Â y).rank = N：附录 A 的 RRE 论证（N 个主元、Ê 秩为 δ）预设 [Â y] 满行秩；无此假设命题为假（n=m=N=1、Â=0、y=0 时，约化的行空间等式迫使 Ê=0，但第四合取要求 Ê.rank=1，矛盾）。其余与原陈述逐字一致。已证明（枢元列构造 RRE + 分块形 + Ê 秩 + (23)–(26) + 行空间等式）。"
+  },
+  "A8650.claim_6": {
+   "original": "In any world in which it is possible, without communication, to implement an approximation to the NLB that works correctly with probability greater than (3+sqrt 6)/6, every Boolean function has trivial probabilistic communication complexity.",
+   "plain": "An NLB approximation is modeled as a no-signaling box whose output xor equals the and of the inputs with the same exact probability p for every input pair, as used in Section 3 where the majority success probability is computed as q = p^2+(1-p)^2. Physical realizability of such a box is not modeled; the theorem is the implication from availability of the resource to trivial communication complexity, with a uniform success bound t > 1/2 over all input lengths. The threshold algebra is q > 5/6 exactly when p exceeds (3+sqrt 6)/6 on the relevant side."
+  },
+  "A8651.claim_9": {
+   "original": "Suppose n is odd, k >= 1, and i >= 0. If n > 6i+3, then there is no [n, k, n-2i-1] LCD code, i.e. LCK[n, n-2i-1] = 0.",
+   "plain": "For odd n, k>=1 and n>6i+3, no binary [n,k] LCD code has minimum distance exactly n-2i-1."
+  },
+  "A8656.claim_2": {
+   "original": "Let G be a group of odd order and let H be a subgroup of G. Then H is a perfect code of G.",
+   "plain": "Odd order is Odd (Nat.card G); finiteness is the paper's standing assumption (p.1). The paper attributes this to reference [9, Corollary 1.2] but also proves it from Theorem 1.2 on p.4, and it is proved here the same way."
+  },
+  "A8657.claim_1": {
+   "original": "m0 = 7*11*13*17*19*29*71*83 = 55254930731, and G0 = A5 x C2 x C7 x C11 x C13 x C17 x C19 x C29 x C71 x C83 is nonsolvable, is not isomorphic to A5, and satisfies gamma(G0) = 9/2; hence the implication (1.2) for finite nonsolvable groups is false.",
+   "plain": "A5 is alternatingGroup (Fin 5). The cyclic factor C2 x C7 x ... x C83 is encoded as cyclicGroup 2 times the pi type primeSetGroup {7,11,13,17,19,29,71,83}, where cyclicGroup n is Multiplicative (ZMod n); this is the direct product of the cyclic factors. Nonsolvable is not Group.IsSolvable. The falsity of (1.2) is the negation of the universal implication over finite groups."
+  },
+  "A8657.claim_22": {
+   "original": "nu_p(G) = |G : N_G(P)| for a Sylow p-subgroup P; for a product the Sylow subgroup P x Q has normalizer N_G(P) x N_H(Q), with nu_p and sigma_p multiplicative; the A5 normalizer orders are 12, 6, 10 for p = 2, 3, 5; the G0 normalizer indices are 5, 10, 6.",
+   "plain": "Normalizer is Subgroup.normalizer of the subgroup coerced to a set, as in Mathlib."
+  },
+  "A8657.claim_24": {
+   "original": "The four numerator decompositions over denominator 2520 each sum to 1120: 315+210+180+140+126+84+35+30, 315+210+180+140+126+105+30+14, 315+210+180+140+126+84+60+5, 315+210+180+140+126+105+42+2.",
+   "plain": "Exact integer arithmetic."
+  },
+  "A8661.claim_10": {
+   "original": "SO(S_{q,1,k}) = (2qk - 2k - 4) sqrt 2 + 4k sqrt 5, where S_{q,1,k} is the spiro-chain of k cycles C_q with contact distance 1.",
+   "plain": "Same spiro-chain construction as Theorem 3.1 with h = 1. The paper's formula is false for the degenerate case k = 1 (a single cycle has Sombor index 2q sqrt 2, not the printed value); a chain of cycles implicitly has at least two cycles, so the statement assumes 3 <= q and 2 <= k."
   }
  }
 }
