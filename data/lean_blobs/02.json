@@ -2267,6 +2267,274 @@
      "why": "Bourgain's inductive covering-number recursion for the set U_m of m-sparse unit vectors in the Fourier X-norm."
     }
    ]
+  },
+  "A8935": {
+   "skipped": [
+    {
+     "label": "Theorem 2.1",
+     "why": "结论依赖 suffix array 排序、BWT 相邻字符不同以及 irreducible LCP 的定义；Mathlib 没有论文的字符串/LCP/BWT 模型，不能忠实量化其 n、r 与 LCP 总和。"
+    },
+    {
+     "label": "Theorem 2.2",
+     "why": "该陈述使用论文定义的 LZ77 贪心解析数 z 和 BWT run 数 r；Mathlib 未提供对任意有限字母表字符串构造 suffix array、BWT 与 LZ77 parsing 的定义，无法表达其全称字符串断言。"
+    },
+    {
+     "label": "Lemma 3.1",
+     "why": "需要论文的无限周期文本 T^∞、长度 ℓ 的 substring set Su_ℓ、irreducible LCP 与 LZ77 phrase 边界；这些复合对象均未在 Mathlib 定义，原结论无法直接形式化。"
+    },
+    {
+     "label": "Theorem 3.2",
+     "why": "渐近式 r=O(z log² n) 的变量是论文所定义的同一文本的 BWT runs 与贪心 LZ77 phrases；缺少这些对象间的可计算关系，单写数值不等式会改变结论。"
+    },
+    {
+     "label": "Lemma 3.3",
+     "why": "计数对象是 BWT 相邻 run 边界处 LCP 落在 [ℓ,2ℓ) 的位置；Mathlib 无论文的 suffix-array/LCP/BWT 定义，不能在保持该计数对象含义下表述。"
+    },
+    {
+     "label": "Theorem 3.4",
+     "why": "此渐近界绑定论文文本的 r、z 与 n，并依赖 LZ77、BWT 及 LCP 构造；Mathlib 不含这些核心定义，抽象成任意自然数会丢失原命题前提。"
+    },
+    {
+     "label": "Lemma 3.5",
+     "why": "此引理计数 T^∞ 上被各长度 ℓ 子串最左出现覆盖的位置，并使用 substring complexity δ；Mathlib 没有这些文本出现位置及左端出现的定义。"
+    },
+    {
+     "label": "Lemma 3.6",
+     "why": "结论针对 irreducible LCP 值区间的计数和 substring complexity δ；没有论文的 BWT/LCP/子串复杂度定义，无法表达其原量词域。"
+    },
+    {
+     "label": "Theorem 3.7",
+     "why": "此上界将特定 BWT run 数与 LZ77 phrase 数的渐近关系组合；缺少论文定义的文本解析和 BWT，任意 n、r、z 的纯数断言不等价。"
+    },
+    {
+     "label": "Corollary 3.8",
+     "why": "需要对文本及其反串分别构造 BWT 并定义两者的 run 数，再使用 substring complexity 的反转不变性；Mathlib 没有此文本理论模型。"
+    },
+    {
+     "label": "Theorem 3.9",
+     "why": "求和对象是一个文本所有 irreducible LCP 值，右端含其 substring complexity δ；Mathlib 缺少上述数组与 δ 定义，不能忠实构成全称命题。"
+    },
+    {
+     "label": "Lemma 4.1",
+     "why": "该下界涉及按指定嵌套循环拼接得到的四字符文本 T_{ℓ,K}、其二进制编码子串复杂度及其 BWT run 数；需先在 Lean 中定义完整编码、拼接及 BWT 模型，Mathlib 无此定义。"
+    },
+    {
+     "label": "Lemma 4.2",
+     "why": "该构造包含按 K 个阶段拼接幂长 2 字符块与二进制串的字符串，并断言其 δ、r 渐近阶；Mathlib 没有该论文的子串复杂度和 BWT run 数定义，无法将渐近三元组忠实关联。"
+    },
+    {
+     "label": "Theorem 4.3",
+     "why": "这是对一整段 δ 取值范围的构造性紧性结论，须量化文本构造、n、δ 与 BWT runs；Mathlib 缺少这些定义，不能仅写渐近数值式代替。"
+    },
+    {
+     "label": "Lemma 4.4",
+     "why": "结论以专门构造文本的 irreducible LCP 项为计数/求和对象；论文特定的 BWT 与 LCP 数组定义未在 Mathlib 提供，且不能以通用有限序列替代。"
+    },
+    {
+     "label": "Lemma 4.5",
+     "why": "该引理给另一参数区间的特定构造文本 irreducible LCP 下界；需表达该构造的字符串和其 suffix array/LCP/BWT，Mathlib 无相应模型。"
+    },
+    {
+     "label": "Theorem 4.6",
+     "why": "紧性结论同时涉及所有参数范围上的构造文本、substring complexity 及 irreducible LCP 总和；缺少论文定义的字符串压缩指标，不能保持原意表示。"
+    },
+    {
+     "label": "Lemma 5.1",
+     "why": "对象是 BWT 矩阵（按 run-length encoding 视作矩阵）的大小；论文没有在 Mathlib 对应的矩阵编码定义，且其行列和取值由特定 BWT 构造决定。"
+    },
+    {
+     "label": "Theorem 5.2",
+     "why": "该存在性/构造性定理关于 string synchronizing set 及其确定性构造复杂度；Mathlib 没有 synchronizing set 的论文定义或算法运行时间语义，无法写成忠实命题。"
+    },
+    {
+     "label": "Theorem 5.3",
+     "why": "结论要求构造非周期 compressed string synchronizing set，且约束集与文本周期性；Mathlib 不含 compressed synchronizing set、文本周期和构造复杂度的相关定义。"
+    },
+    {
+     "label": "Lemma 5.4",
+     "why": "这是关于随机采样字符串同步集以高概率成立的陈述，涉及随机变量、成功事件和多项式概率界及周期性条件；论文专用同步集对象未定义，不能准确表达事件。"
+    },
+    {
+     "label": "Theorem 5.5",
+     "why": "定理给非周期文本的 compressed synchronizing set 算法及渐近时间/空间保证；其输入结构和输出集合依赖论文专用定义，Mathlib 没有相应复杂度模型。"
+    },
+    {
+     "label": "Theorem 5.6",
+     "why": "存在 compressed string synchronizing set 的结论依赖论文所定义的 synchronizing property 和字符串子串位置；Mathlib 缺失该关键结构定义。"
+    },
+    {
+     "label": "Theorem 5.7",
+     "why": "该定理断言 compressed synchronizing set 的有效构造算法及复杂度；须形式化压缩字符串表示和算法复杂度，Mathlib 无论文的表示/计算模型。"
+    },
+    {
+     "label": "Lemma 5.8",
+     "why": "结论引用 wavelet tree 的 size、操作及序列表示，且这些是论文所采用的特定 wavelet-tree 结构；Mathlib 无该结构及其操作定义。"
+    },
+    {
+     "label": "Theorem 5.9",
+     "why": "此界是特定 compressed wavelet tree 的大小界，依赖序列长字符串的 wavelet tree 编码；Mathlib 未定义该数据结构及 size。"
+    },
+    {
+     "label": "Theorem 5.10",
+     "why": "该结果为 compressed wavelet tree 的构造算法时间/空间界，要求算法、压缩输入和数据结构操作模型，Mathlib 没有这些定义。"
+    },
+    {
+     "label": "Theorem 5.11",
+     "why": "这是对反向序列构造 compressed wavelet tree 的时间/空间保证；反转与该特定 wavelet-tree 构造均无论文专用形式化模型。"
+    },
+    {
+     "label": "Proposition 5.12",
+     "why": "命题涉及 π 数据结构的一种具体变体及其空间/查询性质；π 结构和查询成本是论文自定义算法对象，Mathlib 没有其定义。"
+    },
+    {
+     "label": "Lemma 5.13",
+     "why": "该引理对 π 数据结构构造过程中的 q、q' 等结构量给关系；这些量依赖论文专用数据结构，不能仅以无语义自然数代替。"
+    },
+    {
+     "label": "Lemma 5.14",
+     "why": "引理约束按文中构造产生的 ℓ_i 参数序列；该序列由 π 数据结构的分解和特定索引约定定义，Mathlib 无此序列模型。"
+    },
+    {
+     "label": "Lemma 5.15",
+     "why": "该不等式中的 q、q' 是论文 π 结构构造中定义的量；缺少其定义和前置结构，裸算术形式会遗漏实质条件。"
+    },
+    {
+     "label": "Proposition 5.16",
+     "why": "命题刻画第二类 π 数据结构的性质；其节点/区间/查询定义及资源界均为论文自定义，无法由 Mathlib 现有对象精确承载。"
+    },
+    {
+     "label": "Theorem 5.17",
+     "why": "该定理给 π 数据结构存在性及资源保证；需形式化其算法和查询语义，而 Mathlib 没有这类索引结构或运行时间定义。"
+    },
+    {
+     "label": "Theorem 5.18",
+     "why": "这是 π 数据结构构造算法的复杂度结论；缺少论文的压缩表示、操作成本与参数定义，不能忠实写成 Lean 命题。"
+    },
+    {
+     "label": "Theorem 5.19",
+     "why": "结论是反向文本的 π 数据结构构造及复杂度；需要特定 π 结构、反向文本和算法模型，这些均非 Mathlib 定义。"
+    },
+    {
+     "label": "Proposition 5.20",
+     "why": "命题给 BWT 构造的基础情形性质；需绑定有限字母表字符串的 suffix array 与 BWT 定义，Mathlib 没有论文采用的此类数组模型。"
+    },
+    {
+     "label": "Lemma 5.21",
+     "why": "该引理断言文中 W 数据结构的 size 界；W 的树/节点和 size 是论文自定义表示，Mathlib 未定义。"
+    },
+    {
+     "label": "Lemma 5.22",
+     "why": "结论是 W 结构的构造算法保证；需形式化算法输出及时间/空间复杂度，Mathlib 无该论文的 W 表示和复杂度语义。"
+    },
+    {
+     "label": "Lemma 5.23",
+     "why": "此主引理依赖全文定义的 BWT 局部结构、W/索引组件及字符串周期性条件；没有可在 Mathlib 直接调用的这些定义，无法还原其量词与假设。"
+    },
+    {
+     "label": "Proposition 5.24",
+     "why": "命题针对非周期文本的 BWT 特殊性质；需在任意有序字母表文本上定义 suffix array/BWT 以及周期性，Mathlib 没有论文的相应形式化。"
+    },
+    {
+     "label": "Lemma 5.25",
+     "why": "结论分析论文中周期字符串的特定索引/BWT 情况；该周期性及索引结构的交互定义未由 Mathlib 提供。"
+    },
+    {
+     "label": "Lemma 5.26",
+     "why": "引理涉及文中根节点/根字符串的特定树结构与属性；Mathlib 没有该压缩索引树的节点及根定义。"
+    },
+    {
+     "label": "Lemma 5.27",
+     "why": "该引理关于局部 rank 查询在论文索引结构中的行为；没有该结构的序列、字母秩和查询函数定义，无法保持陈述含义。"
+    },
+    {
+     "label": "Lemma 5.28",
+     "why": "该引理使用特定符号集合/σ 及 BWT 结构局部量；论文的字母表编码与结构映射未在 Mathlib 定义。"
+    },
+    {
+     "label": "Lemma 5.29",
+     "why": "这是另一种局部 rank 性质，依赖上一结构的区间、符号和查询语义；用标准数组自然数表达会缺失必要前提。"
+    },
+    {
+     "label": "Proposition 5.30",
+     "why": "命题断言特定 BWT 索引构造的正确性；需要论文定义的索引、BWT 和查询函数，Mathlib 没有这些对象。"
+    },
+    {
+     "label": "Theorem 5.31",
+     "why": "该主定理给 BWT 索引/构造整体保证；结论依赖全文专用的数据结构定义及算法复杂度模型，不能以泛化数值式替换。"
+    },
+    {
+     "label": "Theorem 6.1",
+     "why": "定理使用 Rytter grammar/recompression 的特定语法规模与构造性质；Mathlib 不包含该文采用的 grammar/recompression 模型和大小定义。"
+    },
+    {
+     "label": "Theorem 6.2",
+     "why": "结论是 recompression 算法关于字符串表示与运行时间/规模的保证；Mathlib 无该算法及其计算复杂度语义。"
+    },
+    {
+     "label": "Theorem 6.3",
+     "why": "该定理描述压缩字符串上的 LCE index 及查询复杂度；需要定义 grammar 表示、索引结构和 LCE 查询，Mathlib 无该数据结构模型。"
+    },
+    {
+     "label": "Lemma 6.4",
+     "why": "该引理涉及 anchor/anchoring 的定义及其在压缩字符串中的性质；论文专用 anchor 概念和位置结构不属于 Mathlib。"
+    },
+    {
+     "label": "Theorem 6.5",
+     "why": "定理关于 internal pattern matching 索引的查询/报告性质和复杂度；Mathlib 未定义此索引及模式匹配算法成本。"
+    },
+    {
+     "label": "Theorem 6.6",
+     "why": "这是周期查询/周期报告的压缩索引保证；必须形式化论文的字符串表示、周期输出和查询算法，Mathlib 无相应定义。"
+    },
+    {
+     "label": "Lemma 6.7",
+     "why": "结论针对 run-length straight-line program 的语法对象及大小；Mathlib 没有 RLSLP 的产生式、展开语义和 size 定义。"
+    },
+    {
+     "label": "Lemma 6.8",
+     "why": "该引理关于二维范围查询结构的性质，需具体二维点集/范围数据结构和查询语义；Mathlib 未提供该论文结构模型。"
+    },
+    {
+     "label": "Theorem 6.9",
+     "why": "定理保证压缩文本上索引报告查询的输出与复杂度；缺少论文的压缩表示、查询对象及运行时间模型，无法忠实表达。"
+    },
+    {
+     "label": "Theorem 6.10",
+     "why": "该结论描述最左出现查询的索引/输出时间；Mathlib 没有论文的模式出现与索引查询定义。"
+    },
+    {
+     "label": "Theorem 6.11",
+     "why": "该结论描述最右出现查询的索引/输出时间；需与前一类不同的最右 occurrence 语义及压缩索引，Mathlib 无其定义。"
+    },
+    {
+     "label": "Proposition 6.12",
+     "why": "命题关于 regular string/grammar 的论文特定性质；regular 的对象类型与判定条件并非 Mathlib 现成定义，缺少原文结构约束。"
+    },
+    {
+     "label": "Lemma 6.13",
+     "why": "引理断言压缩语法中某对象唯一性；唯一性所涉的语法树、产生式或展开对象没有在 Mathlib 中定义。"
+    },
+    {
+     "label": "Lemma 6.14",
+     "why": "引理使用 primitive string 的论文定义及其与压缩表示的关系；Mathlib 没有该文本周期/primitive 定义和关联结构。"
+    },
+    {
+     "label": "Lemma 6.15",
+     "why": "结论量化特定字符串的出现次数/位置；要与论文的 grammar 表示及 occurrence 约定绑定，而 Mathlib 无该压缩串模型。"
+    },
+    {
+     "label": "Lemma 6.16",
+     "why": "该引理关于 run-length SLP 的结构/规模，依赖 RLSLP 产生式和展开定义；Mathlib 无此对象。"
+    },
+    {
+     "label": "Proposition 6.17",
+     "why": "命题针对 special strings/结构条件及索引行为；论文定义的特殊性条件和相关查询对象均未由 Mathlib 提供。"
+    },
+    {
+     "label": "Theorem 6.18",
+     "why": "最终定理给压缩索引计数/报告的整体保证，依赖本文的 grammar、substring occurrence 和索引定义；缺少这些自定义对象，无法忠实量化。"
+    }
+   ]
   }
  },
  "claims": {
