@@ -2083,10 +2083,10 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1356.16,
-   "todo": 117,
-   "wait": 870,
+   "todo": 119,
+   "wait": 868,
    "done": 216,
-   "act_papers": 41,
+   "act_papers": 43,
    "claimed": 0,
    "papers": [
     {
@@ -2606,7 +2606,7 @@
       },
       {
        "id": "A2606.claim_7",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Remark 3.5(b)"
       },
       {
@@ -4373,6 +4373,116 @@
      "act": true
     },
     {
+     "paper": "1612.05495",
+     "title": "Pair correlations and equidistribution",
+     "rows": [
+      {
+       "id": "A7643.claim_13",
+       "k": "disputed",
+       "label": "Proof step: partition counts sum to N (Preliminaries)",
+       "why": "The paper says: “We partition the unit interval [0,1) into subintervals I_1,...,I_M, where I_m = [m/M,(m+1)/M), ... Then trivially we have ∑_{m=1}^M y_m = N.” With the indices as printed, the intervals m=1,...,M do not cover [0,1), since [0,1/M) is omitted and I_M=[1,1+1/M) lies outside [0,1) (apart"
+      },
+      {
+       "id": "A3384.claim_10",
+       "k": "proved_wait",
+       "label": "Proof step: averaging to a single s ((fnse) to (fnr))"
+      },
+      {
+       "id": "A3384.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: window sums total (Lemma 1 proof)"
+      },
+      {
+       "id": "A3384.claim_12",
+       "k": "proved_wait",
+       "label": "Proof step: Cauchy lower bound for window squares (Lemma 1 proof)"
+      },
+      {
+       "id": "A3384.claim_2",
+       "k": "proved_wait",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A3384.claim_3",
+       "k": "proved_wait",
+       "label": "Lemma 1"
+      },
+      {
+       "id": "A3384.claim_4",
+       "k": "proved_wait",
+       "label": "Proof step: torus distance properties"
+      },
+      {
+       "id": "A3384.claim_5",
+       "k": "proved_wait",
+       "label": "Proof step: pair correlation counts monotone in s"
+      },
+      {
+       "id": "A3384.claim_6",
+       "k": "proved_wait",
+       "label": "Proof step: diagonal term in (hnfn)"
+      },
+      {
+       "id": "A3384.claim_7",
+       "k": "proved_wait",
+       "label": "Proof step: lambda_0 average (Lemma 1 proof)"
+      },
+      {
+       "id": "A6755.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: strict square lower bound (Theorem 1 proof)"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3384.claim_1",
+       "label": "Theorem 1",
+       "why": "",
+       "replacement": "A6755",
+       "matched": true
+      },
+      {
+       "id": "A3384.claim_13",
+       "label": "Proof step: partition counts sum to N (Preliminaries)",
+       "why": "Paper: \"We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$\" and \"Then trivially we have $\\sum_{m=1}^M y_m = N$.\" As printed the cells I_1,…,I_M cover [1/M, 1+1/M), so the printed sum is N minus the number of points below 1/M; the Lean silently repairs this off-by-one by summing m over Finset.range M = {0,…,M−1}, i.e. it uses the corrected 0-based partition. It also adds the hypothesis x n ∈ [0,1), which the paper never states (its sequences li",
+       "replacement": "A7643",
+       "matched": true
+      },
+      {
+       "id": "A3384.claim_8",
+       "label": "Proof step: square identity (Theorem 1 proof, (impl))",
+       "why": "",
+       "replacement": "A6755",
+       "matched": true
+      },
+      {
+       "id": "A3384.claim_9",
+       "label": "Proof step: strict square lower bound (Theorem 1 proof)",
+       "why": "The paper states: 'Now note that for 0 ≤ a,b ≤ 1 we can only have b²/a + (1-b)²/(1-a)=1 if a=b; however, this is ruled out by assumption. For all other pairs (a,b) we have b²/a + (1-b)²/(1-a)>1.' The Lean drops the printed restriction 0 ≤ b ≤ 1 and quantifies b over all of ℝ, so the proposition is strictly stronger than the printed step; this happens to be a true statement (the quadratic in b has its unique minimum 1 at b = a), but it does not say exactly what the printed text says, so the quant",
+       "replacement": "A6755",
+       "matched": true
+      },
+      {
+       "id": "A6755.claim_13",
+       "label": "Proof step: partition counts sum to N (Preliminaries)",
+       "why": "The paper says “We partition the unit interval [0,1) into subintervals I_1, ..., I_M, where I_m = [m/M,(m+1)/M)”, and then “trivially we have ∑ y_m = N”. The Lean statement literally keeps the printed [m/M,(m+1)/M) formula, but only assumes x_n∈[0,1] and does not encode the asserted partition or its wrap/coverage of [0,1/M); for example N=1, M=2, x_1=0 gives sum 0 rather than 1. Thus the Lean proposition drops part of the printed setup and is not the stated partition-count identity; replacing th",
+       "replacement": "A7643",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      0,
+      10,
+      0
+     ],
+     "todo": 1,
+     "wait": 10,
+     "done": 0,
+     "act": true
+    },
+    {
      "paper": "1611.00981",
      "title": "Turán numbers for disjoint paths",
      "rows": [
@@ -5823,6 +5933,38 @@
      ],
      "todo": 5,
      "wait": 4,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1302.6445",
+     "title": "Graphical functions and single-valued multiple polylogarithms",
+     "rows": [
+      {
+       "id": "A7647.claim_1",
+       "k": "disputed",
+       "label": "Lemma 5.3",
+       "why": "The paper says: “Let a_i,b_j∈ℂ ... n≥2, m+n≥3, such that none of the a_i is collinear with any of the b_j” and specifies straight contours originating from 0. Lean silently adds Function.Injective for both sequences, which is not in the printed hypothesis. Moreover, non-collinearity of a_i and b_j d"
+      }
+     ],
+     "history": [
+      {
+       "id": "A6951.claim_1",
+       "label": "Lemma 5.3",
+       "why": "The paper states the formula with the first integral from overline{a_i} to infinity and adds 'the integral contours are straight lines which originate from 0.' On that contour x = t overline{a_i} with t ≥ 1, so dx = overline{a_i} dt and overline{x} = t a_i; the denominator should therefore be t a_i minus overline{b_j}. Lean instead uses t overline{a_i} minus overline{b_j}, so its parametrized first integral is different from the printed one. In addition, the quantifier permits repeated a_i or b_",
+       "replacement": "A7647",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     "todo": 1,
+     "wait": 0,
      "done": 0,
      "act": true
     },
@@ -10721,115 +10863,6 @@
      "act": false
     },
     {
-     "paper": "1612.05495",
-     "title": "Pair correlations and equidistribution",
-     "rows": [
-      {
-       "id": "A7643.claim_13",
-       "k": "pending",
-       "label": "Proof step: partition counts sum to N (Preliminaries)"
-      },
-      {
-       "id": "A3384.claim_10",
-       "k": "proved_wait",
-       "label": "Proof step: averaging to a single s ((fnse) to (fnr))"
-      },
-      {
-       "id": "A3384.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: window sums total (Lemma 1 proof)"
-      },
-      {
-       "id": "A3384.claim_12",
-       "k": "proved_wait",
-       "label": "Proof step: Cauchy lower bound for window squares (Lemma 1 proof)"
-      },
-      {
-       "id": "A3384.claim_2",
-       "k": "proved_wait",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A3384.claim_3",
-       "k": "proved_wait",
-       "label": "Lemma 1"
-      },
-      {
-       "id": "A3384.claim_4",
-       "k": "proved_wait",
-       "label": "Proof step: torus distance properties"
-      },
-      {
-       "id": "A3384.claim_5",
-       "k": "proved_wait",
-       "label": "Proof step: pair correlation counts monotone in s"
-      },
-      {
-       "id": "A3384.claim_6",
-       "k": "proved_wait",
-       "label": "Proof step: diagonal term in (hnfn)"
-      },
-      {
-       "id": "A3384.claim_7",
-       "k": "proved_wait",
-       "label": "Proof step: lambda_0 average (Lemma 1 proof)"
-      },
-      {
-       "id": "A6755.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: strict square lower bound (Theorem 1 proof)"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3384.claim_1",
-       "label": "Theorem 1",
-       "why": "",
-       "replacement": "A6755",
-       "matched": true
-      },
-      {
-       "id": "A3384.claim_13",
-       "label": "Proof step: partition counts sum to N (Preliminaries)",
-       "why": "Paper: \"We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$\" and \"Then trivially we have $\\sum_{m=1}^M y_m = N$.\" As printed the cells I_1,…,I_M cover [1/M, 1+1/M), so the printed sum is N minus the number of points below 1/M; the Lean silently repairs this off-by-one by summing m over Finset.range M = {0,…,M−1}, i.e. it uses the corrected 0-based partition. It also adds the hypothesis x n ∈ [0,1), which the paper never states (its sequences li",
-       "replacement": "A7643",
-       "matched": true
-      },
-      {
-       "id": "A3384.claim_8",
-       "label": "Proof step: square identity (Theorem 1 proof, (impl))",
-       "why": "",
-       "replacement": "A6755",
-       "matched": true
-      },
-      {
-       "id": "A3384.claim_9",
-       "label": "Proof step: strict square lower bound (Theorem 1 proof)",
-       "why": "The paper states: 'Now note that for 0 ≤ a,b ≤ 1 we can only have b²/a + (1-b)²/(1-a)=1 if a=b; however, this is ruled out by assumption. For all other pairs (a,b) we have b²/a + (1-b)²/(1-a)>1.' The Lean drops the printed restriction 0 ≤ b ≤ 1 and quantifies b over all of ℝ, so the proposition is strictly stronger than the printed step; this happens to be a true statement (the quadratic in b has its unique minimum 1 at b = a), but it does not say exactly what the printed text says, so the quant",
-       "replacement": "A6755",
-       "matched": true
-      },
-      {
-       "id": "A6755.claim_13",
-       "label": "Proof step: partition counts sum to N (Preliminaries)",
-       "why": "The paper says “We partition the unit interval [0,1) into subintervals I_1, ..., I_M, where I_m = [m/M,(m+1)/M)”, and then “trivially we have ∑ y_m = N”. The Lean statement literally keeps the printed [m/M,(m+1)/M) formula, but only assumes x_n∈[0,1] and does not encode the asserted partition or its wrap/coverage of [0,1/M); for example N=1, M=2, x_1=0 gives sum 0 rather than 1. Thus the Lean proposition drops part of the printed setup and is not the stated partition-count identity; replacing th",
-       "replacement": "A7643",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      0,
-      10,
-      0
-     ],
-     "todo": 0,
-     "wait": 11,
-     "done": 0,
-     "act": false
-    },
-    {
      "paper": "1610.07907",
      "title": "Two Remarks on Eventown and Oddtown Problems",
      "rows": [
@@ -13065,37 +13098,6 @@
      ],
      "todo": 0,
      "wait": 22,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1302.6445",
-     "title": "Graphical functions and single-valued multiple polylogarithms",
-     "rows": [
-      {
-       "id": "A7647.claim_1",
-       "k": "pending",
-       "label": "Lemma 5.3"
-      }
-     ],
-     "history": [
-      {
-       "id": "A6951.claim_1",
-       "label": "Lemma 5.3",
-       "why": "The paper states the formula with the first integral from overline{a_i} to infinity and adds 'the integral contours are straight lines which originate from 0.' On that contour x = t overline{a_i} with t ≥ 1, so dx = overline{a_i} dt and overline{x} = t a_i; the denominator should therefore be t a_i minus overline{b_j}. Lean instead uses t overline{a_i} minus overline{b_j}, so its parametrized first integral is different from the printed one. In addition, the quantifier permits repeated a_i or b_",
-       "replacement": "A7647",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 1,
      "done": 0,
      "act": false
     },
@@ -17302,10 +17304,10 @@
   },
   "jacobsu371-oss": {
    "user": "jacobsu371-oss",
-   "points": 123.35,
+   "points": 137.35,
    "todo": 26,
-   "wait": 24,
-   "done": 19,
+   "wait": 23,
+   "done": 20,
    "act_papers": 3,
    "claimed": 0,
    "papers": [
@@ -17661,13 +17663,8 @@
       },
       {
        "id": "A2504.claim_10",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Example 1"
-      },
-      {
-       "id": "A2504.claim_13",
-       "k": "refuted_wait",
-       "label": "Example 4"
       },
       {
        "id": "A2504.claim_15",
@@ -17676,8 +17673,13 @@
       },
       {
        "id": "A2504.claim_25",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Example 5"
+      },
+      {
+       "id": "A2504.claim_13",
+       "k": "published_minor",
+       "label": "Example 4"
       }
      ],
      "missing": [
@@ -17698,12 +17700,12 @@
       0,
       12,
       2,
-      11,
-      0
+      10,
+      1
      ],
      "todo": 18,
-     "wait": 7,
-     "done": 0,
+     "wait": 6,
+     "done": 1,
      "act": true
     },
     {
@@ -18603,10 +18605,10 @@
   },
   "lizaixi01": {
    "user": "lizaixi01",
-   "points": 2088.75,
+   "points": 2183.52,
    "todo": 108,
-   "wait": 845,
-   "done": 270,
+   "wait": 844,
+   "done": 271,
    "act_papers": 51,
    "claimed": 0,
    "papers": [
@@ -20521,7 +20523,7 @@
       },
       {
        "id": "A3526.claim_19",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Corollary 23"
       },
       {
@@ -22606,7 +22608,7 @@
       },
       {
        "id": "A3254.claim_4",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Corollary 11"
       },
       {
@@ -24581,7 +24583,7 @@
       },
       {
        "id": "A3491.claim_3",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Lemma 6.1"
       },
       {
@@ -28045,7 +28047,7 @@
       },
       {
        "id": "A3561.claim_10",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Lemma 4.11"
       },
       {
@@ -28095,7 +28097,7 @@
       },
       {
        "id": "A3561.claim_5",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Lemma 4.4"
       },
       {
@@ -28110,7 +28112,7 @@
       },
       {
        "id": "A3561.claim_9",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Corollary 4.10"
       },
       {
@@ -31501,7 +31503,7 @@
      "rows": [
       {
        "id": "A3049.claim_1",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Lemma 2.2"
       },
       {
@@ -34559,11 +34561,6 @@
        "label": "Lemma 8.3"
       },
       {
-       "id": "A2789.claim_4",
-       "k": "refuted_wait",
-       "label": "Example 8.5 (valuation formula)"
-      },
-      {
        "id": "A2789.claim_5",
        "k": "proved_wait",
        "label": "Lemma A.5"
@@ -34577,18 +34574,23 @@
        "id": "A2789.claim_2",
        "k": "proved",
        "label": "Lemma 2.6"
+      },
+      {
+       "id": "A2789.claim_4",
+       "k": "published_minor",
+       "label": "Example 8.5 (valuation formula)"
       }
      ],
      "stages": [
       0,
       0,
       0,
-      3,
-      2
+      2,
+      3
      ],
      "todo": 0,
-     "wait": 3,
-     "done": 2,
+     "wait": 2,
+     "done": 3,
      "act": false
     },
     {
@@ -35073,7 +35075,7 @@
   },
   "manganese-ds": {
    "user": "manganese-ds",
-   "points": 1311.68,
+   "points": 1319.68,
    "todo": 0,
    "wait": 291,
    "done": 0,
@@ -37476,7 +37478,7 @@
   },
   "qinruizhang001-hash": {
    "user": "qinruizhang001-hash",
-   "points": 376.53,
+   "points": 372.25,
    "todo": 12,
    "wait": 72,
    "done": 0,
@@ -38470,16 +38472,6 @@
      "of": "A4236.claim_5"
     },
     {
-     "id": "A5553s36.claim_1",
-     "k": "peer_equiv",
-     "paper": "2408.00393",
-     "title": "Quantale-valued maps and partial maps",
-     "next": "python3 desk.py equiv A5553.claim_36 A5553s36.claim_1 equiv.lean --wait --json",
-     "say": "证明你的第二版和原版等价，证出来拿复核分",
-     "label": "§4 and proof of Theorem 4.6 · Fullness as printed",
-     "of": "A5553.claim_36"
-    },
-    {
      "id": "A5553s39.claim_1",
      "k": "peer_equiv",
      "paper": "2408.00393",
@@ -38498,16 +38490,6 @@
      "say": "证明你的第二版和原版等价，证出来拿复核分",
      "label": "§2 · (2.vi) as printed",
      "of": "A5553.claim_23"
-    },
-    {
-     "id": "A5553s63.claim_1",
-     "k": "peer_equiv",
-     "paper": "2408.00393",
-     "title": "Quantale-valued maps and partial maps",
-     "next": "python3 desk.py equiv A5553.claim_63 A5553s63.claim_1 equiv.lean --wait --json",
-     "say": "证明你的第二版和原版等价，证出来拿复核分",
-     "label": "Lemma 3.10, proof, displayed v",
-     "of": "A5553.claim_63"
     },
     {
      "id": "A5549s1.claim_1",
@@ -38550,6 +38532,16 @@
      "of": "A5556.claim_54"
     },
     {
+     "id": "A4800s18.claim_1",
+     "k": "peer_equiv",
+     "paper": "2208.06254",
+     "title": "New structures for uninorms on bounded lattices1",
+     "next": "python3 desk.py equiv A4800.claim_18 A4800s18.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Theorem 4.1 (i) and Remark 4.1, equivalence",
+     "of": "A4800.claim_18"
+    },
+    {
      "id": "A4800s19.claim_1",
      "k": "peer_equiv",
      "paper": "2208.06254",
@@ -38580,6 +38572,36 @@
      "of": "A5570.claim_61"
     },
     {
+     "id": "A5570s50.claim_1",
+     "k": "peer_equiv",
+     "paper": "1904.05565",
+     "title": "Quantale-valued dissimilarity",
+     "next": "python3 desk.py equiv A5570.claim_50 A5570s50.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Remark 3.4 · 单边公理",
+     "of": "A5570.claim_50"
+    },
+    {
+     "id": "A5570s41.claim_1",
+     "k": "peer_equiv",
+     "paper": "1904.05565",
+     "title": "Quantale-valued dissimilarity",
+     "next": "python3 desk.py equiv A5570.claim_41 A5570s41.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Lemma 5.5 · 原文同态断言",
+     "of": "A5570.claim_41"
+    },
+    {
+     "id": "A5570s1.claim_1",
+     "k": "peer_equiv",
+     "paper": "1904.05565",
+     "title": "Quantale-valued dissimilarity",
+     "next": "python3 desk.py equiv A5570.claim_1 A5570s1.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "§2 (2.1) · Implications and arbitrary joins",
+     "of": "A5570.claim_1"
+    },
+    {
      "id": "A5570s10.claim_1",
      "k": "peer_equiv",
      "paper": "1904.05565",
@@ -38588,6 +38610,26 @@
      "say": "证明你的第二版和原版等价，证出来拿复核分",
      "label": "Definition 3.1 and identities after (S4)",
      "of": "A5570.claim_10"
+    },
+    {
+     "id": "A5108s1.claim_1",
+     "k": "peer_equiv",
+     "paper": "1008.0521",
+     "title": "Sensitivity versus block sensitivity of Boolean functions",
+     "next": "python3 desk.py equiv A5108.claim_1 A5108s1.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Theorem 1 (Rubinstein)",
+     "of": "A5108.claim_1"
+    },
+    {
+     "id": "A5108s10.claim_1",
+     "k": "peer_equiv",
+     "paper": "1008.0521",
+     "title": "Sensitivity versus block sensitivity of Boolean functions",
+     "next": "python3 desk.py equiv A5108.claim_10 A5108s10.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Section 3.1, input translation",
+     "of": "A5108.claim_10"
     },
     {
      "id": "A5956s23.claim_1",
@@ -39748,12 +39790,12 @@
       },
       {
        "id": "A3633.claim_10",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Corollary 3.6 (Group CDP for the Gaussian Mechanism, as printed)"
       },
       {
        "id": "A3633.claim_12",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Theorem 3.7 (Composition of CDP, as printed)"
       },
       {
@@ -41218,10 +41260,10 @@
   },
   "tianhao2316-beep": {
    "user": "tianhao2316-beep",
-   "points": 2162.27,
+   "points": 2155.11,
    "todo": 195,
-   "wait": 2325,
-   "done": 612,
+   "wait": 2327,
+   "done": 610,
    "act_papers": 29,
    "claimed": 0,
    "papers": [
@@ -51519,19 +51561,9 @@
        "label": "§5, Gamma, multinomial and beta decompositions (intended)"
       },
       {
-       "id": "A3235.claim_32",
-       "k": "refuted_wait",
-       "label": "§5, second inequality, printed sum of powers"
-      },
-      {
        "id": "A3235.claim_35",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "§5, printed multinomial rearrangement via Gamma quotients"
-      },
-      {
-       "id": "A3235.claim_36",
-       "k": "refuted_wait",
-       "label": "§5, printed multivariate beta rearrangement"
       },
       {
        "id": "A3235.claim_38",
@@ -51632,6 +51664,16 @@
        "id": "A3235.claim_26",
        "k": "published_minor",
        "label": "Theorem 4.1, proof, strict power-product inequality"
+      },
+      {
+       "id": "A3235.claim_32",
+       "k": "published_minor",
+       "label": "§5, second inequality, printed sum of powers"
+      },
+      {
+       "id": "A3235.claim_36",
+       "k": "published_minor",
+       "label": "§5, printed multivariate beta rearrangement"
       },
       {
        "id": "A3235.claim_4",
@@ -52294,12 +52336,12 @@
       0,
       20,
       0,
-      18,
-      36
+      16,
+      38
      ],
      "todo": 20,
-     "wait": 18,
-     "done": 36,
+     "wait": 16,
+     "done": 38,
      "act": true
     },
     {
@@ -59571,7 +59613,7 @@
       },
       {
        "id": "A3806.claim_50",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Increasing dimension when r does not divide k, p. 2"
       },
       {
@@ -64206,6 +64248,16 @@
        "label": "Section 3.2, global sensitivity constraint"
       },
       {
+       "id": "A5108.claim_1",
+       "k": "proved_wait",
+       "label": "Theorem 1 (Rubinstein)"
+      },
+      {
+       "id": "A5108.claim_10",
+       "k": "proved_wait",
+       "label": "Section 3.1, input translation"
+      },
+      {
        "id": "A5108.claim_11",
        "k": "proved_wait",
        "label": "Section 3.1, normalization"
@@ -64269,16 +64321,6 @@
        "id": "A2940.claim_3",
        "k": "published_minor",
        "label": "Theorem 1 (Rubinstein, displayed construction)"
-      },
-      {
-       "id": "A5108.claim_1",
-       "k": "proved",
-       "label": "Theorem 1 (Rubinstein)"
-      },
-      {
-       "id": "A5108.claim_10",
-       "k": "proved",
-       "label": "Section 3.1, input translation"
       },
       {
        "id": "A5108.claim_15",
@@ -64652,12 +64694,12 @@
       0,
       2,
       0,
-      13,
-      6
+      15,
+      4
      ],
      "todo": 2,
-     "wait": 13,
-     "done": 6,
+     "wait": 15,
+     "done": 4,
      "act": true
     },
     {
@@ -65095,7 +65137,7 @@
       },
       {
        "id": "A3922.claim_29",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "§3, asserted upper bound following (3.3)"
       },
       {
@@ -72200,11 +72242,6 @@
        "label": "§4 · Embedding by extension"
       },
       {
-       "id": "A5553.claim_36",
-       "k": "refuted_wait",
-       "label": "§4 and proof of Theorem 4.6 · Fullness as printed"
-      },
-      {
        "id": "A5553.claim_37",
        "k": "proved_wait",
        "label": "Theorem 4.6 · Characterization"
@@ -72350,11 +72387,6 @@
        "label": "Example 3.12(6), cyclic group"
       },
       {
-       "id": "A5553.claim_63",
-       "k": "refuted_wait",
-       "label": "Lemma 3.10, proof, displayed v"
-      },
-      {
        "id": "A5553.claim_64",
        "k": "proved_wait",
        "label": "Lemma 3.10, proof, corrected split"
@@ -72483,6 +72515,16 @@
        "id": "A5553.claim_9",
        "k": "proved_wait",
        "label": "Lemma 3.5"
+      },
+      {
+       "id": "A5553.claim_36",
+       "k": "published_minor",
+       "label": "§4 and proof of Theorem 4.6 · Fullness as printed"
+      },
+      {
+       "id": "A5553.claim_63",
+       "k": "published_minor",
+       "label": "Lemma 3.10, proof, displayed v"
       }
      ],
      "history": [
@@ -72708,12 +72750,12 @@
       0,
       0,
       0,
-      129,
-      0
+      127,
+      2
      ],
      "todo": 0,
-     "wait": 129,
-     "done": 0,
+     "wait": 127,
+     "done": 2,
      "act": false
     },
     {
@@ -73967,6 +74009,11 @@
        "label": "Theorem 3.2 (i)–(ii), sufficiency"
       },
       {
+       "id": "A4800.claim_18",
+       "k": "refuted_wait",
+       "label": "Theorem 4.1 (i) and Remark 4.1, equivalence"
+      },
+      {
        "id": "A4800.claim_19",
        "k": "refuted_wait",
        "label": "Theorem 4.1 (ii) and Remark 4.1, equivalence"
@@ -74207,11 +74254,6 @@
        "label": "Definition 2.3 (i)–(ii), extremal operations"
       },
       {
-       "id": "A4800.claim_18",
-       "k": "published_minor",
-       "label": "Theorem 4.1 (i) and Remark 4.1, equivalence"
-      },
-      {
        "id": "A4800.claim_21",
        "k": "published_minor",
        "label": "Theorem 3.2 (ii), equivalence"
@@ -74226,12 +74268,12 @@
       0,
       0,
       0,
-      55,
-      4
+      56,
+      3
      ],
      "todo": 0,
-     "wait": 55,
-     "done": 4,
+     "wait": 56,
+     "done": 3,
      "act": false
     },
     {
@@ -76016,6 +76058,11 @@
      "title": "Quantale-valued dissimilarity",
      "rows": [
       {
+       "id": "A5570.claim_1",
+       "k": "proved_wait",
+       "label": "§2 (2.1) · Implications and arbitrary joins"
+      },
+      {
        "id": "A5570.claim_10",
        "k": "proved_wait",
        "label": "Definition 3.1 and identities after (S4)"
@@ -76186,6 +76233,11 @@
        "label": "Lemma 5.6 证明中二重否定等式"
       },
       {
+       "id": "A5570.claim_41",
+       "k": "refuted_wait",
+       "label": "Lemma 5.5 · 原文同态断言"
+      },
+      {
        "id": "A5570.claim_42",
        "k": "proved_wait",
        "label": "Example 2.1(5)"
@@ -76229,6 +76281,11 @@
        "id": "A5570.claim_5",
        "k": "proved_wait",
        "label": "Lemma 4.2"
+      },
+      {
+       "id": "A5570.claim_50",
+       "k": "refuted_wait",
+       "label": "Remark 3.4 · 单边公理"
       },
       {
        "id": "A5570.claim_51",
@@ -76464,33 +76521,18 @@
        "id": "A5570.claim_93",
        "k": "proved_wait",
        "label": "§5 · 任意类型化同态集的换底"
-      },
-      {
-       "id": "A5570.claim_1",
-       "k": "proved",
-       "label": "§2 (2.1) · Implications and arbitrary joins"
-      },
-      {
-       "id": "A5570.claim_41",
-       "k": "published_minor",
-       "label": "Lemma 5.5 · 原文同态断言"
-      },
-      {
-       "id": "A5570.claim_50",
-       "k": "published_minor",
-       "label": "Remark 3.4 · 单边公理"
       }
      ],
      "stages": [
       0,
       0,
       0,
-      90,
-      3
+      93,
+      0
      ],
      "todo": 0,
-     "wait": 90,
-     "done": 3,
+     "wait": 93,
+     "done": 0,
      "act": false
     },
     {
@@ -77013,10 +77055,10 @@
   },
   "wanghaoyu-hue": {
    "user": "wanghaoyu-hue",
-   "points": 4771.47,
+   "points": 4972.34,
    "todo": 709,
-   "wait": 1400,
-   "done": 475,
+   "wait": 1393,
+   "done": 482,
    "act_papers": 242,
    "claimed": 0,
    "papers": [
@@ -79218,11 +79260,6 @@
        "label": "Equation (16) · p.9 · StableRecovery.tex lines 629-644"
       },
       {
-       "id": "A3731.claim_32",
-       "k": "refuted_wait",
-       "label": "General block sum using T01 complement · p.9 · StableRecovery.tex lines 645-652"
-      },
-      {
        "id": "A3731.claim_37",
        "k": "proved_wait",
        "label": "Sparse experiment, factor below two · p.10 · StableRecovery.tex lines 698-709"
@@ -79341,6 +79378,11 @@
        "id": "A3659.claim_56",
        "k": "published_minor",
        "label": "Repeated C1 values in Theorem 2 · p.4 · StableRecovery.tex lines 250-256"
+      },
+      {
+       "id": "A3731.claim_32",
+       "k": "published_minor",
+       "label": "General block sum using T01 complement · p.9 · StableRecovery.tex lines 645-652"
       }
      ],
      "history": [
@@ -79678,12 +79720,12 @@
       0,
       6,
       4,
-      46,
-      1
+      45,
+      2
      ],
      "todo": 6,
-     "wait": 50,
-     "done": 1,
+     "wait": 49,
+     "done": 2,
      "act": true
     },
     {
@@ -87872,12 +87914,12 @@
      "rows": [
       {
        "id": "A1746.claim_1",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Bipartite adjacency characteristic polynomial, PDF p. 11"
       },
       {
        "id": "A1746.claim_2",
-       "k": "refuted_wait",
+       "k": "published_minor",
        "label": "Bipartite Sombor characteristic polynomial, PDF pp. 11–12"
       }
      ],
@@ -87907,12 +87949,12 @@
       0,
       0,
       0,
-      2,
-      0
+      1,
+      1
      ],
      "todo": 0,
-     "wait": 2,
-     "done": 0,
+     "wait": 1,
+     "done": 1,
      "act": true
     },
     {
@@ -88150,7 +88192,7 @@
       },
       {
        "id": "A3635.claim_21",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Theorem 6.6 · p.16 · efl.tex 1981-1985"
       },
       {
@@ -90995,11 +91037,6 @@
        "label": "Theorem 2.1"
       },
       {
-       "id": "A2531.claim_12",
-       "k": "refuted_wait",
-       "label": "Theorem 3.4 [PDF p. 13, TeX Theorem 11, free m in first sum, digit 1ᵣ in last denominator]"
-      },
-      {
        "id": "A2532.claim_10",
        "k": "proved_wait",
        "label": "Theorem 3.3"
@@ -91058,6 +91095,11 @@
        "id": "A2526.claim_1",
        "k": "published_minor",
        "label": "Theorem 2.7"
+      },
+      {
+       "id": "A2531.claim_12",
+       "k": "published_minor",
+       "label": "Theorem 3.4 [PDF p. 13, TeX Theorem 11, free m in first sum, digit 1ᵣ in last denominator]"
       },
       {
        "id": "A2532.claim_1",
@@ -91397,12 +91439,12 @@
       0,
       0,
       1,
-      9,
-      6
+      8,
+      7
      ],
      "todo": 0,
-     "wait": 10,
-     "done": 6,
+     "wait": 9,
+     "done": 7,
      "act": true
     },
     {
@@ -93654,7 +93696,7 @@
      "rows": [
       {
        "id": "A1732.claim_1",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Cited strict bound immediately before Theorem 3.1, PDF p. 4"
       },
       {
@@ -102309,11 +102351,6 @@
        "why": "The printed table row is “00011 & 01100 & 00110 & {00011} & {10100},” so it specifies both [x]_Z={00011} and [y]_Z={10100}. The Lean proposition formalises only the last entry, namely the class of y=01100, and omits the x-column and the explicit assertion [x]_Z={00011}; therefore it does not formali"
       },
       {
-       "id": "A2350.claim_2",
-       "k": "refuted_wait",
-       "label": "Claim 15 proof table, PDF p. 16, row with x=00011, y=01100, z=00110"
-      },
-      {
        "id": "A1931.claim_1",
        "k": "proved",
        "label": "PDF p. 15, Claim 15(2)–(3), with landmarks from (21)"
@@ -102322,6 +102359,11 @@
        "id": "A1931.claim_3",
        "k": "proved",
        "label": "PDF p. 18, Eq. (22)"
+      },
+      {
+       "id": "A2350.claim_2",
+       "k": "published_minor",
+       "label": "Claim 15 proof table, PDF p. 16, row with x=00011, y=01100, z=00110"
       }
      ],
      "missing": [
@@ -102338,12 +102380,12 @@
       0,
       1,
       0,
-      1,
-      2
+      0,
+      3
      ],
      "todo": 1,
-     "wait": 1,
-     "done": 2,
+     "wait": 0,
+     "done": 3,
      "act": true
     },
     {
@@ -102481,11 +102523,6 @@
        "label": "Corollary 2, (53)"
       },
       {
-       "id": "A2515.claim_6",
-       "k": "refuted_wait",
-       "label": "Corollary 5"
-      },
-      {
        "id": "A2515.claim_7",
        "k": "proved_wait",
        "label": "Equation (59)"
@@ -102504,6 +102541,11 @@
        "id": "A2515.claim_2",
        "k": "confirmed",
        "label": "Equations (55)–(56), all coefficients"
+      },
+      {
+       "id": "A2515.claim_6",
+       "k": "confirmed",
+       "label": "Corollary 5"
       },
       {
        "id": "A2515.claim_8",
@@ -102573,12 +102615,12 @@
       0,
       0,
       0,
-      6,
-      4
+      5,
+      5
      ],
      "todo": 2,
-     "wait": 4,
-     "done": 4,
+     "wait": 3,
+     "done": 5,
      "act": true
     },
     {
@@ -103312,11 +103354,6 @@
        "label": "Figure 12 relation lattice of Code 0"
       },
       {
-       "id": "A3818.claim_15",
-       "k": "refuted_wait",
-       "label": "Code 0 printed Pauli basis"
-      },
-      {
        "id": "A3818.claim_16",
        "k": "proved_wait",
        "label": "Code 0 printed symplectic matrix equation"
@@ -103382,6 +103419,11 @@
        "label": "Remark 1"
       },
       {
+       "id": "A3818.claim_15",
+       "k": "published_minor",
+       "label": "Code 0 printed Pauli basis"
+      },
+      {
        "id": "A3818.claim_33",
        "k": "published_minor",
        "label": "Universal periodic lower bound k ≥ 2"
@@ -103391,12 +103433,12 @@
       0,
       1,
       9,
-      19,
-      1
+      18,
+      2
      ],
      "todo": 2,
-     "wait": 27,
-     "done": 1,
+     "wait": 26,
+     "done": 2,
      "act": true
     },
     {
@@ -108510,7 +108552,7 @@
      "rows": [
       {
        "id": "A1741.claim_1",
-       "k": "refuted_wait",
+       "k": "published_minor",
        "label": "Theorem 1.1, PDF p. 2"
       }
      ],
@@ -108523,12 +108565,12 @@
       0,
       0,
       0,
-      1,
-      0
+      0,
+      1
      ],
      "todo": 0,
-     "wait": 1,
-     "done": 0,
+     "wait": 0,
+     "done": 1,
      "act": true
     },
     {
@@ -110462,7 +110504,7 @@
       },
       {
        "id": "A3766.claim_24",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Lemma A.3"
       },
       {
@@ -116275,28 +116317,6 @@
      "until": "2026-12-20T14:44:45Z"
     },
     {
-     "id": "A5039.claim_21",
-     "k": "duty",
-     "paper": "2004.03593",
-     "title": "On lattice-ordered $t_{r}$-norms for type-2 fuzzy sets",
-     "next": "python3 desk.py second A5039.claim_21 second.lean --wait --json",
-     "say": "复核：只照论文原文把 Lemma 5 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "Lemma 5",
-     "since": "2026-12-19T10:44:43Z",
-     "until": "2026-12-20T10:44:43Z"
-    },
-    {
-     "id": "A5039.claim_38",
-     "k": "duty",
-     "paper": "2004.03593",
-     "title": "On lattice-ordered $t_{r}$-norms for type-2 fuzzy sets",
-     "next": "python3 desk.py second A5039.claim_38 second.lean --wait --json",
-     "say": "复核：只照论文原文把 Introduction, convolution before Question 2 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "Introduction, convolution before Question 2",
-     "since": "2026-12-19T10:44:43Z",
-     "until": "2026-12-20T10:44:43Z"
-    },
-    {
      "id": "A5546.claim_1",
      "k": "duty",
      "paper": "2509.24190",
@@ -120147,7 +120167,7 @@
   },
   "yuzhou4500-create": {
    "user": "yuzhou4500-create",
-   "points": 46.62,
+   "points": 56.62,
    "todo": 7,
    "wait": 4,
    "done": 6,

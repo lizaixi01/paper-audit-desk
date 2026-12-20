@@ -13474,37 +13474,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3254s4.lean:21:68: error: unsolved goals",
-     ".check/Sub_S3254s4.lean:29:68: error: unsolved goals",
-     ".check/Sub_S3254s4.lean:34:4: error: `simp` made no progress"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3254.claim_4 universally quantifies the hypothesis constant C₀ before choosing c (`∀ C₀ : ℝ, 0 < C₀ → ∃ c : ℝ, 0 < c ∧ ... (A.card : ℝ) * (B.card : ℝ) * (C.card : ℝ) ≤ C₀ * (ringChar F : ℝ) ^ 2 → ...`), whereas Audit.A3254s4.claim_1 existentially quantifies both constants (`∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ... (A.card * B.card * C.card : ℝ) ≤ c₁ * (ringChar F : ℝ) ^ 2 → ...`).",
-      "why": "Section 1.1 states \"$x\\less y$ and $x=O(y)$ denote the existence of a constant $c>0$ such that $x\\leq cy$\" without fixing quantifier scope inside hypotheses, and Corollary 11 states \"If $\\FF$ has positive characteristic $p$, assume $|A||B||C|\\less p^2$. Then $|A+BC| \\more (|A||B||C|)^{1/2} \\text{ and } |A(B+C)| \\more (|A||B||C|)^{1/2}$.\" These printed words honestly allow both readings: either any constant $C_0>0$ in $|A||B||C|\\le C_0 p^2$ yields a constant $c>0$ in the conclusion (first), or there exist constants $c_1,c_2>0$ such that $|A||B||C|\\le c_1 p^2$ implies the lower bounds with $c_2$ (second).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3254.claim_4 uses universal quantification over C₀ with existential c and defines both sumProdCard and prodSumCard, whereas Audit.A3254s4.claim_1 uses existential c₁, c₂ and repeats the sum-product image twice instead of product-sum.",
-      "why": "Audit.A3254.claim_4 correctly formalises the asymptotic bound with constant dependence and both set operations as stated in the paper, whereas Audit.A3254s4.claim_1 uses existential constants and has a copy-paste typo repeating the sum-product expression.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3254.claim_12": {
@@ -20482,7 +20451,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -34056,43 +34025,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first statement quantifies over `(p : ℕ) [CharP F p]` and defines its slice using `rTermS`/`sliceIntS`, while the second has no `CharP` hypothesis and instead uses `paperP F := ringChar F` with the real-valued `Ssum`",
-     "unsolved goals\ncase mp\nh : Audit.A3922.claim_29\nF : Type\n⊢ ∀ [inst : Field F] [inst_1 : Fintype F] (k : ℤ) (b : F),\n    Audit.A3922s29.Ssum F k b ≤\n      Audit.A3922s29.binomRealInt (↑(Audit.A3922s29.paperQ F / Audit.A3922s29.paperP F) - 2)\n        (Audit.A3922s29.floorDivP F k)",
-     "unsolved goals\ncase mpr\n⊢ Audit.A3922s29.claim_1 → Audit.A3922.claim_29"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "In §3, following (3.3), the paper states: \"We extend the equation (3.3) by defining $S(k,b)=0$ for $b\\not \\in{\\bf F}_p$ and any integer $k$. Note that $S(k,b)\\leq {q/p-2 \\choose \\lfloor k/p \\rfloor}$.\" Both Audit.A3922.claim_29 and Audit.A3922s29.claim_1 equivalently formalize this inequality for every finite field F, integer k, and b in F (with empty/zero sums and zero binomial coefficients when k < 0, and 0 when b is outside the prime field), differing only in representation details (ℤ vs ℝ, Ring.choose vs falling factorial, Int.ediv vs Int.floor, [CharP F p] vs ringChar F, and Type vs Type*).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3922.claim_29 bounds sliceIntS p k b, whereas Audit.A3922s29.claim_1 bounds Ssum F k b corresponding to S(k,b) in equation (3.3).",
-      "why": "The paper asserts immediately after (3.3) that S(k,b) <= {q/p - 2 \\choose \\lfloor k/p \\rfloor}; version second formalizes S(k,b) via Ssum, while version first formalizes sliceIntS.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3922.claim_74": {
@@ -38406,9 +38338,6 @@
   },
   "A3539s9.claim_1": {
    "original": "Let $m$ and $n$ be positive integers, and let $a\\in\\mathbb{F}_q^*$ be of order $M$ in the group $\\mathbb{F}_q^*$. Then $X^m-a$ divides $X^n-1$ if and only if $mM$ divides $n$."
-  },
-  "A3731s32.claim_1": {
-   "original": "Second, the same reasoning as before gives\n$$ \\sum_{j \\ge 2} \\|h_{T_j}\\|_{\\ell_2} \\le\n\\frac{\\|h_{T_{01}^c}\\|_{\\ell_1}}{\\sqrt{M}} \\le \\sqrt{\\rho} \\cdot\n(\\|h_{T_0}\\|_{\\ell_2} + 2 \\eta)\n$$"
   },
   "A3549s16.claim_1": {
    "original": "The ring $R \\Join I$ can be obtained as a pullback of the following diagram of canonical homomorphisms: $$ \\begin{CD} R \\Join I @> \\widetilde{v}'>> R/I \\\\ @V \\widetilde{u}'VV @V\\widetilde{u}VV \\\\ R\\times R @>\\widetilde{v}>> R/I\\times R/I \\end{CD} $$ where $\\widetilde{u}$ is the diagonal embedding, $\\widetilde{v}$ is the canonical surjection $(x,y) \\mapsto (x+I, y+I)$, $\\widetilde{u}'$ is the natural inclusion and $\\widetilde{v}'$ is defined by $(x, x+i) \\mapsto x+I$, for all $x, y \\in R$ and $i \\in I$."
@@ -47223,6 +47152,12 @@
   },
   "A3420s16.claim_1": {
    "original": "For the face-centred cubic lattice, $a_n^{(fcc)} = \\sum_{j=0}^n \\binom{n}{j} (-4)^{n-j} b_j$, where $b_j = a_{2j}^{(d)}$ given in Eq. (14)."
+  },
+  "A2789s4.claim_1": {
+   "original": "If we put $P=\\{(x,y)\\in\\RR_{\\geq 0}^2\\mid (x+1)y\\geq 1\\}$, we get a graded sequence of ideals $\\fra_{\\bullet}$ [...]. Furthermore, if $\\alpha=\\val_{(a,b)}$, then $\\alpha(\\fra_{\\bullet})=2\\sqrt{ab}-a$."
+  },
+  "A3731s32.claim_1": {
+   "original": "Better estimates via Pythagoras' formula are of course possible (see\n\\eqref{eq:hnorm}) but we ignore such refinements in order to keep the\nargument as simple as possible.  Second, the same reasoning as before\ngives\n$$ \\sum_{j \\ge 2} \\|h_{T_j}\\|_{\\ell_2} \\le\n\\frac{\\|h_{T_{01}^c}\\|_{\\ell_1}}{\\sqrt{M}} \\le \\sqrt{\\rho} \\cdot\n(\\|h_{T_0}\\|_{\\ell_2} + 2 \\eta)\n$$"
   }
  }
 }

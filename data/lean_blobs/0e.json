@@ -3685,12 +3685,6 @@
      "at": "2026-12-11T06:55:10Z"
     }
    ],
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
    "judge": {
     "severity": "笔误",
     "agree": true,
@@ -3717,38 +3711,6 @@
     "at": "2026-12-12T01:03:24Z",
     "passed": true,
     "publish_at": "2026-12-19T01:03:24Z"
-   },
-   "second_hint": "- The Lean coloring ranges over arbitrary functions col : Fin N → Fin N → Bool, with values on (a,b) and (b,a) independent, whereas the paper defines r(H) using two-colorings of the edges of K_N (Introduction and Abstract: the least positive N such that in any two-coloring of the edges of K_N there is a monochromatic copy of H). In the Lean MonochromaticCopy, both col (f u) (f v) and col (f v) (f u) must equal q for an edge uv, so for a coloring such as col a b = (a < b) no N satisfies CompleteRamseyProperty when H has an edge; ramseyNumber then falls back to 0 instead of the paper's least posit",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "unsolved goals\nn : ℕ\nH : SimpleGraph (Fin n)\nu x : Fin n\n⊢ H.Adj u x ↔ x ∈ {v | decide (H.Adj u v) = true}",
-     "Unknown constant `SimpleGraph.adj_comm.mp`",
-     "Unknown constant `SimpleGraph.adj_comm.mp`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A1741.claim_1 quantifies over all `c : ℝ` and `delta : Nat` (including `delta = 0`) and unfolds the Ramsey bound as `∃ c : ℝ, ∀ (n delta N : Nat) (adj : Fin n → Fin n → Bool), ... → (2 : ℝ)^(c*(delta : ℝ)*Real.logb 2 delta)*(n : ℝ) ≤ (N : ℝ) → ∀ color : Fin N → Fin N → Bool, (∀ u v, color u v = color v u) → monochromaticCopy adj color`, whereas Audit.A1741s1.claim_1 adds `0 < c`, `1 ≤ n`, and `1 ≤ Δ` and bounds `graphRamseyNumber H`: `∃ c : ℝ, 0 < c ∧ ∀ (n Δ : ℕ) (H : SimpleGraph (Fin n)), 1 ≤ n → 1 ≤ Δ → HasMaximumDegree H Δ → (graphRamseyNumber H : ℝ) ≤ (2 : ℝ) ^ (c * Δ * Real.logb 2 Δ) * n` (proving equivalence directly stalls on the added `1 ≤ Δ` / `0 < c` constraints, the `Nat.find` existence witness for `graphRamseyNumber`, and shifting `c` for non-integer upper bounds, even though both statements are in fact false at `Δ = 1` where `Real.logb 2 1 = 0`).",
-      "why": "Theorem 1.1 states: \"There exists a constant $c$ such that, for every graph $H$ with $n$ vertices and maximum degree $\\Delta$, $r(H) \\leq 2^{c \\Delta \\log \\Delta} n$.\" It does not include `0 < c`, `1 ≤ n`, or `1 ≤ Δ`, so Audit.A1741.claim_1 follows the printed statement as written while Audit.A1741s1.claim_1 adds unstated hypotheses.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A1741.claim_1 uses the hypotheses `simpleAdj adj` and a vertex-degree condition `(∀ u, vertexDegree adj u ≤ delta) ∧ (∃ u, vertexDegree adj u = delta)` representing a graph on `Fin n` with maximum degree `delta`, while Audit.A1741s1.claim_1 uses `SimpleGraph (Fin n)` with `1 ≤ n`, `1 ≤ Δ`, and `HasMaximumDegree H Δ`.",
-      "why": "The paper states Theorem 1.1 with 'every graph H with n vertices and maximum degree \\Delta', where the maximum degree is a property of the graph H. Audit.A1741s1 defines this using Lean's `SimpleGraph` and `HasMaximumDegree`, whereas Audit.A1741 uses a raw adjacency function with explicit degree bounds on a function parameter `adj`, which does not match the paper's definition of graph Ramsey number $r(H)$ or graph maximum degree.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A1764.claim_1": {
@@ -5130,9 +5092,6 @@
     "holds": true,
     "errors": []
    }
-  },
-  "A2531s12.claim_1": {
-   "original": "For $n \\ge 0$, we have $D_{n,\\lambda}^{(r)} = \\sum_{l_{1}+\\cdots +l_{r}= m}{n \\choose l_{1},\\cdots ,l_{r}}D_{l_{1},\\lambda}\\cdots D_{l_{r},\\lambda} = \\sum_{m=0}^{n}\\lambda^{m}\\sum_{l_{1}+\\cdots +l_{r}= m}{m \\choose l_{1},\\cdots , l_{r}}\\frac{S_{1}(n+r,m+r)}{(l_{1}+1)\\cdots (1_{r}+1)}\\frac{{m+r\\choose r}}{{n+r \\choose r}}$."
   },
   "A2540.claim_7": {
    "original": "‖ν−ν_const‖_{U^d}=‖ν−1‖_{U^d}=o(1), 1≤d≤k−1.",
@@ -6717,7 +6676,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "Lean compilation failed:\n/dev/shm/mxl_mcp_pool_2119980_1/vfy_354/Candidate.lean:775:0: error: Unexpected name `Audit.A2687` after `end`: The current section is unnamed\nHint: Delete the name `Audit.A2687` to end the current unnamed scope; outer named scopes can then be closed using additional `end` c"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -25061,46 +25020,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "failed to synthesize instance of type class\n  RingHomClass (MvPolynomial V K →ₗ[MvPolynomial V K] MvPolynomial V K) (MvPolynomial V K) (MvPolynomial V K)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  RingHomClass (MvPolynomial V K →ₗ[MvPolynomial V K] MvPolynomial V K) (MvPolynomial V K) (MvPolynomial V K)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Application type mismatch: The last\n  G\nargument has type\n  PaperGraph V\nof sort `Type u_3` but is expected to have type\n  ℕ\nof sort `Type` in the application\n  G.AllOtherVerticesLeaves G"
-    ],
-    "revived": 1
-   },
-   "second_hint": "- Lean quantifier structure: G.Connected → ∃ k s, (Injective s ∧ cycle adjacencies ∧ leaf condition → ∀ t ≥ k+1, conclusion). The existential over k,s scopes over the implication, so it can be satisfied vacuously by choosing k,s for which e.g. injectivity fails, regardless of the conclusion for an actual odd cycle. Paper Corollary 4.10 (\\label{cyclewhiskers}): 'Suppose G is a connected graph containing an odd cycle of length 2k+1 and suppose that every vertex of G that is not in the cycle is a leaf. Then Ass(R/I^t)=Min(R/I)∪{m} if t≥k+1...' i.e. existence of the odd cycle and leaf property are h",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "模型出错：HTTP 404 peer: 404 page not found"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "provider": "openai",
-      "model": "gpt-6",
-      "equivalent": true,
-      "matches": "both",
-      "difference": "任意有限顶点型与 Fin n、循环嵌入逐边与闭 IsCycle walk、关联素理想的 quotient 定义与 annihilator/colon 表示、最小素理想及单项式度数表示不同。",
-      "why": "Corollary 4.10 原文只要求连通图含奇圈 2k+1 且圈外全为叶，允许圈内弦；两版都保留这个范围。有限顶点重标号、闭简单圈与循环嵌入转换、商环元素 annihilator 对应理想 colon，单项式 totalDegree 等于指数和，因而陈述结构等价。"
-     },
-     {
-      "provider": "google",
-      "model": "gemini-4-hydrogen-high",
-      "equivalent": true,
-      "matches": "both",
-      "difference": "第一版使用任意有限类型 V [Fintype V]、条件 1 ≤ k 与嵌入 f : Fin (2 * k + 1) ↪ V、Clutter 边理想及商环的 associatedPrimes / minimalPrimes / Ideal.colon；第二版使用 Fin n、SimpleGraph.Walk.IsCycle（长度为 2*k+1）、显式二次单项式生成的边理想，以及通过 idealColonIdeal 显式定义的关联素理想、极小素理想和 MvPolynomial.totalDegree。",
-      "why": "对照 Corollary 4.10 原文（连通图 G 含长 2k+1 的奇圈，圈外顶点均为叶，圈内允许有弦；当 t ≥ k+1 时 Ass(R/I^t) = Min(R/I) ∪ {m} 且存在 2t-1 次单项式 c 使 m = (I^t : c)），两版均完整保留了连通性、奇圈及圈外全为叶的精确假设。结构上，任意非空有限类型 V 与 Fin n 存在双射并诱导多项式环同构；在 SimpleGraph 中，长度为 2k+1 的 IsCycle 自动蕴含长度 ≥ 3（即 k ≥ 1）且与无重复顶点的相邻循环嵌入 f : Fin (2k+1) ↪ V 一一对应；在交换环 R 中，商环 R/J 里元素 mk J c 的零化子就是理想冒号 {r | r * c ∈ J} = idealColonIdeal R J c，从而两版的关联素理想集与极小素理想集完全对应；对首一单项式 monomial s 1（域 K 上 1 ≠ 0），totalDegree 等于指数和 ∑ s i。因此两版在数学结构上等价且均忠实于原文。",
-      "conversation_id": "42a73989-f692-4149-b83d-1f9c6add9c52"
-     }
-    ],
-    "at": "2026-12-19T12:56:14Z",
-    "rule": 2
    }
   },
   "A3567.claim_2": {
@@ -47214,12 +47133,6 @@
   "A3269s57.claim_1": {
    "original": "The printed log concavity assertion for the product of the two binomial factors."
   },
-  "A1746s1.claim_1": {
-   "original": "If \\(G\\) is a bipartite graph with \\(n\\) vertices, then the characteristic polynomial of \\(G\\) can be written as (see \\cite{GP, LSG})\n$$\\phi_A(G,x)=|xI-A(G)|=\\sum\\limits_{k=0}^{\\lfloor\\frac{n}{2}\\rfloor}(-1)^km(G,k)x^{n-2k},$$\nwhere \\(m(G,0)=1\\), and \\(m(G, k)\\) equals the number of \\(k\\)-matchings of \\(G\\) for \\(1\\leq k \\leq \\lfloor\\frac{n}{2}\\rfloor\\)."
-  },
-  "A1732s1.claim_1": {
-   "original": "By calculation of the $A_{\\alpha}$-spectra of certain Bethe trees,  Nikiforov et al.~\\cite{NP} showed that, for $0\\le \\alpha\\le 1$,  $\\rho_{\\alpha}(T)<\\alpha \\Delta+2(1-\\alpha)\\sqrt{\\Delta-1}$ for a tree $T$ with maximum degree $\\Delta\\ge 2$."
-  },
   "A3111s15.claim_1": {
    "original": "Let $G$ be a simple connected graph on $n\\geq 2$ vertices $1,2,\\ldots,n$ with the signless Laplacian matrix $Q$. Then \n$$\\det(Q(i))=\\sum_{H}4^{c(H)},$$\n where the summation runs over all $TU$-subgraphs $H$ of $G$ with $n-1$ edges consisting of a unique tree on vertex $i$ and  $c(H)$ odd-unicyclic graphs."
   },
@@ -48050,6 +47963,15 @@
   },
   "A3816s64.claim_1": {
    "original": "When $\\sigma = 0$, definitions \\eqref{l2sing} and \\eqref{l3sing} agree and reduce to tensor bilinear feasibility (Problem~\\ref{tripletensorfeas}). In particular, if condition \\eqref{eq:gkz} holds, then $\\operatorname{Det}_{l,m,n}(\\mathcal{A}) = 0$ iff $0$ is an $\\ell^2$-singular value of $\\mathcal{A}$ iff $0$ is an $\\ell^3$-singular value of $\\mathcal{A}$ \\cite{L2}. \n"
+  },
+  "A1732s1.claim_1": {
+   "original": "For \\(0\\leq\\alpha\\leq1\\), \\(\\rho_\\alpha(T)<\\alpha\\Delta+2(1-\\alpha)\\sqrt{\\Delta-1}\\) for a tree with \\(\\Delta\\geq2\\)."
+  },
+  "A1746s1.claim_1": {
+   "original": "\\(\\det(xI-A(G))=\\sum_{k=0}^{\\lfloor n/2\\rfloor}(-1)^k m(G,k)x^{n-2k}\\), for bipartite \\(G\\)."
+  },
+  "A2531s12.claim_1": {
+   "original": "For n≥0, D_{n,λ}^(r)=Σ_{l₁+⋯+lᵣ=m} C(n;l₁,…,lᵣ) D_{l₁,λ}⋯D_{lᵣ,λ}=Σ_{m=0}^n λ^m Σ_{l₁+⋯+lᵣ=m} C(m;l₁,…,lᵣ) S₁(n+r,m+r)/((l₁+1)⋯(1ᵣ+1)) C(m+r,r)/C(n+r,r)."
   }
  }
 }

@@ -13609,37 +13609,6 @@
     "at": "2026-12-14T06:50:04Z",
     "passed": true,
     "publish_at": "2026-12-14T06:50:04Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_32` uses `betaRows A` (beta functions over the `n` row entries) and `betaRows (transR L)` (beta functions over the `m` column entries), whereas `claim_1` uses `multivariateBeta m` for both products, so the row fac",
-     ".check/Sub_S3235s32.lean:66:73: error: unexpected token 'then'; expected '⟩'",
-     ".check/Sub_S3235s32.lean:10:38: error: Application type mismatch: The argument"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3235.claim_32 requires `[NeZero m] [NeZero n] [NeZero p]` and `∀ (ι : Fin m → Fin n), (∀ j, (ι j).val = j.val) → betaCross (fun i j => L i (ι j)) ...`, which restricts `m, n, p ≥ 1` and makes the statement vacuously true when `m > n` (effectively adding `m ≤ n`). Audit.A3235s32.claim_1 instead quantifies over unconstrained `∀ (m n ell : ℕ)` (allowing `m = 0` or `n = 0`) and indexes `lam : ℕ → ℕ → ℝ` via `multivariateBeta m (fun t => lam i t * ...)` with positivity `(∀ i ∈ Finset.Icc 1 m, ∀ j ∈ Finset.Icc 1 n, 0 < lam i j)` only up to `n`, leaving `lam i t` unconstrained (and possibly `≤ 0`) when `n < t ≤ m` or `n = 0`.",
-      "why": "The paper fixes the convention `ℕ = {1, 2, ...}` (writing `n∈{0}∪ℕ` in §1) and states in §5: `Let \\ell\\in\\mathbb{N} ... Let \\lambda=(\\lambda_{ij})_{1\\le i\\le m, 1\\le j\\le n} be a matrix such that \\lambda_{ij}>0 for 1\\le i\\le m and 1\\le j\\le n` while printing the misprint `\\bell(\\lambda_{i1}...,\\lambda_{i2}...,\\dotsc,\\lambda_{im}...)`. Neither version matches: `claim_32` adds the unstated restriction `m ≤ n` via `ι : Fin m → Fin n`, whereas `claim_1` drops the paper's `m, n ≥ 1` standing assumption and treats out-of-bounds entries `lam i t` (`t > n`) as arbitrary unconstrained reals.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Audit.A3235.claim_32 and Audit.A3235s32.claim_1 faithfully formalise the second inequality and its definitions from §5 of arXiv 1911.05883v1, correctly representing the multivariate beta ratio and weighted power sum components.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3110s6.claim_1": {
@@ -39713,9 +39682,6 @@
   "A3319s2.claim_1": {
    "original": "Let $X$ be a finite point set in the plane in general position such that every four members in $X$ are in convex position.  Then $X$ is in convex position."
   },
-  "A3235s32.claim_1": {
-   "original": "\\frac{\\prod_{i=1}^{m}\\bell(\\lambda_{i1}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\lambda_{i2}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\dotsc, \\lambda_{im}\\sum_{k=1}^{\\ell}\\theta_ky_k)} {\\prod_{k=1}^{\\ell}\\bigl[\\prod_{i=1}^{m} \\bell(\\lambda_{i1}y_k,\\lambda_{i2}y_k,\\dotsc,\\lambda_{im}y_k)\\bigr]^{\\theta_k}}\\times\\frac{\\prod_{j=1}^{n}\\bell(\\lambda_{1j}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\lambda_{2j}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\dotsc, \\lambda_{mj}\\sum_{k=1}^{\\ell}\\theta_ky_k)} {\\prod_{k=1}^{\\ell}\\bigl[\\prod_{j=1}^{n} \\bell(\\lambda_{1j}y_k,\\lambda_{2j}y_k,\\dotsc,\\lambda_{mj}y_k)\\bigr]^{\\theta_k}}\\ge\\frac{\\prod_{k=1}^{\\ell}y_k^{(2mn-m-n)\\theta_k}}{\\sum_{k=1}^{\\ell}(\\theta_ky_k)^{2mn-m-n}} \\prod_{i=1}^{m}\\frac{\\sum_{j=1}^{n}\\lambda_{ij}} {\\prod_{j=1}^{n}\\lambda_{ij}} \\prod_{j=1}^{n}\\frac{\\sum_{i=1}^{m}\\lambda_{ij}}{\\prod_{i=1}^{m}\\lambda_{ij}}\\prod_{k=1}^{\\ell}\\Biggl[\\prod_{i=1}^{m}\\frac{\\prod_{j=1}^{n}\\lambda_{ij}} {\\sum_{j=1}^{n}\\lambda_{ij}} \\prod_{j=1}^{n}\\frac{\\prod_{i=1}^{m}\\lambda_{ij}}{\\sum_{i=1}^{m}\\lambda_{ij}}\\Biggr]^{\\theta_k}."
-  },
   "A3308s15.claim_1": {
    "original": "Let $\\lambda=\\begin{pmatrix}\\lambda_{ij}\\end{pmatrix}_{\\substack{1\\le i\\le m\\\\ 1\\le j\\le n}}$ be a matrix such that $\\lambda_{ij}>0$ for $1\\le i\\le m$ and $1\\le j\\le n$. Let $\\alpha=(\\alpha_1,\\alpha_2,\\dotsc,\\alpha_m)$ and $\\beta=(\\beta_1,\\beta_2,\\dotsc,\\beta_n)$ such that $\\alpha_i=\\sum_{j=1}^{n}\\lambda_{ij}$ and $\\beta_j=\\sum_{i=1}^{m}\\lambda_{ij}$ for $1\\le i\\le m$ and $1\\le j\\le n$. Let $\\rho\\in\\mathbb{R}$ and $f_{m,n;\\lambda,\\alpha,\\beta;\\rho}(t)=\\frac{\\prod_{i=1}^{m}\\Gamma(1+\\alpha_it)\\prod_{j=1}^{n}\\Gamma\\bigl(1+\\beta_jt\\bigr)} {\\bigl[\\prod_{i=1}^{m}\\prod_{j=1}^{n}\\Gamma\\bigl(1+\\lambda_{ij}t\\bigr)\\bigr]^\\rho}$. Then the following conclusions are valid: when $\\rho=2$, the function $f_{m,n;\\lambda,\\alpha,\\beta;2}(t)$ is increasing, logarithmically convex, and from $(0,\\infty)$ onto the open interval $(1,\\infty)$;"
   },
@@ -39910,9 +39876,6 @@
   },
   "A3257s11.claim_1": {
    "original": "For $n \\geq 0$ and for any composition $\\alpha \\models n$, $C_{\\alpha}[X;q] = \\sum_{\\beta \\leq \\alpha} (-q)^{\\ell(\\alpha)-\\ell(\\beta)} q^{-\\mathrm{doff}_{\\overleftarrow\\alpha}(DP(\\overleftarrow\\beta))} B_\\beta[X;q]$."
-  },
-  "A3491s3.claim_1": {
-   "original": "Every Bohr space is an $\\bbf_q$-subspace of $\\A_N$, and conversely, every $\\bbf_q$-subspace of $\\A_N$ is a Bohr space. Furthermore if $B$ is a Bohr space then $\\abs{B}=q^{-\\rk(B)}N.$"
   },
   "A2515s7.claim_1": {
    "original": "H_{n}^{(N)}(x| u)=\\sum_{l=0}^{n} \\binom{n}{l}x^{n-l}H_{l}^{(N)}( u)."
@@ -49192,6 +49155,12 @@
   },
   "A3816s72.claim_1": {
    "original": "$\\mathcal{S}(\\mathbf{x},\\mathbf{x},\\mathbf{x})$ can take both positive\nand negative values (as $\\mathcal{S}(-\\mathbf{x},-\\mathbf{x},-\\mathbf{x})=-\\mathcal{S}(\\mathbf{x}\n,\\mathbf{x},\\mathbf{x})$). Order-$3$ symmetric tensors are also trivially Gramian since $-\\lambda \\mathbf{v} \\otimes \\mathbf{v} \\otimes \\mathbf{v} =\\lambda (-\\mathbf{v}) \\otimes (- \\mathbf{v}) \\otimes (-\\mathbf{v})$, and thus $\\lambda$ may always be chosen to be positive.\n"
+  },
+  "A3235s32.claim_1": {
+   "original": "\\frac{\\prod_{i=1}^{m}\\bell(\\lambda_{i1}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\lambda_{i2}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\dotsc, \\lambda_{im}\\sum_{k=1}^{\\ell}\\theta_ky_k)} {\\prod_{k=1}^{\\ell}\\bigl[\\prod_{i=1}^{m} \\bell(\\lambda_{i1}y_k,\\lambda_{i2}y_k,\\dotsc,\\lambda_{im}y_k)\\bigr]^{\\theta_k}}  \\times\\frac{\\prod_{j=1}^{n}\\bell(\\lambda_{1j}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\lambda_{2j}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\dotsc, \\lambda_{mj}\\sum_{k=1}^{\\ell}\\theta_ky_k)} {\\prod_{k=1}^{\\ell}\\bigl[\\prod_{j=1}^{n} \\bell(\\lambda_{1j}y_k,\\lambda_{2j}y_k,\\dotsc,\\lambda_{mj}y_k)\\bigr]^{\\theta_k}} \\ge\\frac{\\prod_{k=1}^{\\ell}y_k^{(2mn-m-n)\\theta_k}}{\\sum_{k=1}^{\\ell}(\\theta_ky_k)^{2mn-m-n}} \\prod_{i=1}^{m}\\frac{\\sum_{j=1}^{n}\\lambda_{ij}} {\\prod_{j=1}^{n}\\lambda_{ij}} \\prod_{j=1}^{n}\\frac{\\sum_{i=1}^{m}\\lambda_{ij}}{\\prod_{i=1}^{m}\\lambda_{ij}} \\prod_{k=1}^{\\ell}\\Biggl[\\prod_{i=1}^{m}\\frac{\\prod_{j=1}^{n}\\lambda_{ij}} {\\sum_{j=1}^{n}\\lambda_{ij}} \\prod_{j=1}^{n}\\frac{\\prod_{i=1}^{m}\\lambda_{ij}}{\\sum_{i=1}^{m}\\lambda_{ij}}\\Biggr]^{\\theta_k}."
+  },
+  "A3491s3.claim_1": {
+   "original": "Every Bohr space is an $\\bbf_q$-subspace of $\\A_N$, and conversely, every $\\bbf_q$-subspace of $\\A_N$ is a Bohr space. Furthermore if $B$ is a Bohr space then $\\abs{B}=q^{-\\rk(B)}N$."
   }
  }
 }

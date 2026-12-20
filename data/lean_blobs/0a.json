@@ -21859,42 +21859,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 5,
-    "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":4"
-    ],
-    "revived": 2
-   },
-   "ai_equiv": {
-    "tries": 2,
-    "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both statements are mathematically equivalent and match Lemma 6.1 for G = F_q[t]/(p(t)) (\"where p(t) is some prime of degree n, so that N=q^n, and q is some odd prime power\"): \"Every Bohr space is an F_q-subspace of A_N, and conversely, every F_q-subspace of A_N is a Bohr space\" and \"|B|=q^{-rk(B)}N\". The extra hypotheses in Audit.A3491.claim_3 (IsPrimePow q, 1 <= n) hold automatically for any finite field F and irreducible polynomial p, Nat.card (AN F p) = q^n, and every AddChar into C on the finite group AN F p takes values in Circle so DualGroup A and DualAN F p are isomorphic F-modules.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both statements are logically equivalent formalizations of the properties of Bohr spaces in $\\bbf_q[t]/(p(t))$ stated in Section 6, accurately capturing that Bohr spaces coincide with $\\bbf_q$-submodules and satisfying the volume formula via the dual frequency set rank.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3491.claim_12": {
@@ -23638,42 +23602,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：A3561.claim_10 assumes `IsSquareFreeMonomialIdeal I₁ → IsSquareFreeMonomialIdeal I₂ → 1 ≤ t` (with the combined ideal built as `Ideal.map (rename Sum.inl) I₁ ⊔ Ideal.map (rename Sum.inr) I₂` and the conclusion using `ass",
-     "禁止使用 syntax（第 6 行第 44 列：-- The two modules do not merely differ in syntax.）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalise Lemma 4.11 equivalently: the paper states \"Suppose $I$ is a square-free monomial ideal in $S = K[x_1,\\dots,x_r, y_1, \\dots, y_s]$ such that $I=I_1S + I_2S$, where $I_1 \\subset S_1 = K[x_1, \\dots, x_r]$ and $I_2 \\subset S_2 = K[y_1, \\dots, y_s]$. Then ${\\mathfrak p}\\in \\Ass (S/I^t)$ if and only if ${\\mathfrak p}={\\mathfrak p}_1S + {\\mathfrak p}_2S$, where ${\\mathfrak p}_1 \\in \\Ass (S_1/I_1^{t_1})$ and ${\\mathfrak p}_2 \\in \\Ass (S_2/I_2^{t_2})$ with $(t_1-1) + (t_2-1) = t-1$.\" The differences between the two Lean statements (arbitrary finite types vs. `Fin r`/`Fin s`, square-freeness on `I₁, I₂` vs. on `I₁S + I₂S`, `associatedPrimes` vs. `AssQuot`, and `1 ≤ t, t₁, t₂` vs. `ℕ` with `ℤ`-subtraction where `0`-th powers give `⊤` with empty `AssQuot`) are mathematically equivalent (and the equivalence prover likely failed due to the algebraic/definitional translations and `K : Type` vs. universe-polymorphic `K : Type*`).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3561.claim_10 assumes IsSquareFreeMonomialIdeal I₁ → IsSquareFreeMonomialIdeal I₂ whereas Audit.A3561s10.claim_1 assumes IsSquarefreeMonomialIdeal (Ideal.map (MvPolynomial.rename Sum.inl) I₁ + Ideal.map (MvPolynomial.rename Sum.inr) I₂) on the sum ideal.",
-      "why": "The paper states 'Suppose I is a square-free monomial ideal ... such that I = I_1S + I_2S', placing the square-freeness hypothesis on the combined ideal I rather than separately on I₁ and I₂. Thus Audit.A3561s10.claim_1 follows the printed text.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3561.claim_22": {
@@ -29218,37 +29146,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Unknown identifier `integrable_exp_neg_abs_mul`",
-     "Unknown identifier `measurable_finset_sum`",
-     "Unknown identifier `measurable_finset_sum`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalizations faithfully encode Lemma A.3 as printed—\"Let $X_{1},...,X_{n}$ be i.i.d.\\,random variables drawn from $\\Lap(\\lambda)$ (i.e., with probability density $h(x) = \\frac{1}{2\\lambda}\\exp\\left(-\\frac{|x|}{\\lambda}\\right)$). Then for every $\\delta>0$, $\\Pr\\left[\\left|\\frac{\\sum_{i=1}^n X_i}{n}\\right| \\geq \\delta\\right] = \\exp\\left(-\\frac{\\delta^2 n}{4\\lambda^2}\\right)$\"—with `claim_24` using the $n$-fold convolution `laplaceIndependentSum` and `claim_1` quantifying over probability spaces and `iIndepFun` families, which define the exact same distribution and probability equality (and are also both false as printed, e.g. at $n=1,\\lambda=1,\\delta=1$).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3766.claim_24 uses {s | delta ≤ |s / n|} (where s is the sum and n is the real-valued count or length), while Audit.A3766s24.claim_1 uses {ω : Ω | |(∑ i : Fin n, X i ω) / (n : ℝ)| ≥ δ} with probability measure evaluation and .toReal.",
-      "why": "The paper statement for Lemma A.3 (not fully quoted here but standard in this audit) defines the probability of the sum exceeding delta differently or uses a different normalization/formulation than either Lean version, or the two Lean statements differ significantly in their formalization of the Laplace independent sum probability event.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3770.claim_2": {
@@ -37799,9 +37696,6 @@
     }
    }
   },
-  "A3254s4.claim_1": {
-   "original": "Let $A,B,C\\subset \\FF$ be finite sets, none of which equals $\\{0\\}$.\nIf $\\FF$ has positive characteristic $p$, assume $|A||B||C|\\less p^2$.\nThen\n\\[|A+BC| \\more (|A||B||C|)^{1/2} \\hspace{10pt}\\text{and}\\hspace{10pt}|A(B+C)| \\more (|A||B||C|)^{1/2}. \\]"
-  },
   "A2532s9.claim_1": {
    "original": "For $n \\ge 0$, we have\n\\begin{equation*}\n\\begin{split}\n\\beta_{n,\\lambda}^{(r)}(x) = \\sum_{k=0}^{n}D_{k,\\lambda}^{(r)}(x)S_{2,\\lambda}(n,k).\n\\end{split}\n\\end{equation*}"
   },
@@ -39859,9 +39753,6 @@
   },
   "A3140s21.claim_1": {
    "original": "Let $\\C_{D_Q}$ be the linear codes with parameters $[104,4,80]$ in Example \\ref{example-kasa-even-2}. The Magma program shows that $\\C_{\\overline{D}_Q}$ has parameters $[26,4,20]$ and weight enumerator $1+520z^{20}+104z^{25}$, which agrees with the result in Corollary \\ref{cor-Main2-2}. This code is optimal in the sense that it meets the Griesmer bound."
-  },
-  "A3235s35.claim_1": {
-   "original": "f_{m,n;\\lambda,\\alpha,\\beta;2}(t)=\\prod_{i=1}^{m}\\frac{\\Gamma\\bigl(1+\\sum_{j=1}^{n}\\lambda_{ij}t\\bigr)} {\\prod_{j=1}^{n}\\Gamma\\bigl(1+\\lambda_{ij}t\\bigr)} \\prod_{j=1}^{n}\\frac{\\Gamma\\bigl(1+\\sum_{i=1}^{m}\\lambda_{ij}t\\bigr)} {\\prod_{i=1}^{m}\\Gamma\\bigl(1+\\lambda_{ij}t\\bigr)} =\\prod_{i=1}^{m}\\binom{\\sum_{j=1}^{n}\\lambda_{ij}t}{\\lambda_{i1}t,\\lambda_{i2}t,\\dotsc,\\lambda_{im}t} \\prod_{j=1}^{n}\\binom{\\sum_{i=1}^{m}\\lambda_{ij}t}{\\lambda_{1j}t,\\lambda_{2j}t,\\dotsc,\\lambda_{mj}t}"
   },
   "A2974s13.claim_1": {
    "original": "(Nagel)  For any $A\\in \\mathscr{F}$ with $|A|\\geq 1$, and any $x\\in A$, it holds that\n$$\n|\\{F\\in\\mathscr{F}: x\\in F\\}|\\geq \\frac{1}{2^{|A|-1}+1}|\\mathscr{F}|.\n$$"
@@ -46534,7 +46425,17 @@
   },
   "A7647.claim_1": {
    "original": "Let $a_i,b_j\\in\\mathbb{C}$ for $i=1,\\ldots,m$, $j=1,\\ldots,n$, $n\\geq2$, $m+n\\geq3$, such that none of the $a_i$ is collinear with any of the $b_j$ then $\\frac{1}{\\pi}\\int_{\\mathbb{C}}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}^2 x = \\sum_{i=1}^m\\left(\\prod_{k\\neq i}\\frac{1}{a_i-a_k}\\right)\\int_{\\overline{a_i}}^\\infty\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}x - \\sum_{j=1}^n\\left(\\prod_{k\\neq j}\\frac{1}{\\overline{b_j}-\\overline{b_k}}\\right)\\int_0^{b_j}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\mathrm{d}x$, where the integral contours are straight lines which originate from 0.",
-   "plain": "照印刷版（as printed）：m,n 为自然数，n ≥ 2，m+n ≥ 3；a_i,b_j 为复数，任一对 (a_i,b_j) 不共线（二维叉积 (a_i).re*(b_j).im ≠ (a_i).im*(b_j).re）。a 与 b 各自两两互异：印刷版没有明说，但右端分母含 a_i-a_k 与 b̄_j-b̄_k，重根时是 0 的倒数（Lean 取 0），按印刷表达式有定义的要求补上互异。左端是 1/π 乘复平面上的二维 Lebesgue 积分。右端第一项沿从 0 出发、经过 ā_i 的直线射线，按印刷版字面读：参数 x = t·ā_i（t ≥ 1），故 dx = ā_i dt、x̄ = t·a_i，分母为 ∏(t·a_i - b̄_j)。第二项沿从 0 到 b_j 的直线段：x = t·b_j（t ∈ [0,1]），dx = b_j dt，分母为 ∏(t·b_j - a_i)。注意：论文证明（部分分式后出现 ln(R²/|a_i-b_j|²)）看起来把第一项的围道变量当作反全纯坐标（此时微分应为 dx̄），与印刷版的 dx 不一致，疑似印刷笔误；按 as_printed 规则仍照印刷版写。"
+   "plain": "照印刷版（as printed）：m,n 为自然数，n ≥ 2，m+n ≥ 3；a_i,b_j 为复数，任一对 (a_i,b_j) 不共线（二维叉积 (a_i).re*(b_j).im ≠ (a_i).im*(b_j).re）。a 与 b 各自两两互异：印刷版没有明说，但右端分母含 a_i-a_k 与 b̄_j-b̄_k，重根时是 0 的倒数（Lean 取 0），按印刷表达式有定义的要求补上互异。左端是 1/π 乘复平面上的二维 Lebesgue 积分。右端第一项沿从 0 出发、经过 ā_i 的直线射线，按印刷版字面读：参数 x = t·ā_i（t ≥ 1），故 dx = ā_i dt、x̄ = t·a_i，分母为 ∏(t·a_i - b̄_j)。第二项沿从 0 到 b_j 的直线段：x = t·b_j（t ∈ [0,1]），dx = b_j dt，分母为 ∏(t·b_j - a_i)。注意：论文证明（部分分式后出现 ln(R²/|a_i-b_j|²)）看起来把第一项的围道变量当作反全纯坐标（此时微分应为 dx̄），与印刷版的 dx 不一致，疑似印刷笔误；按 as_printed 规则仍照印刷版写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7647,
+     "verdict": "problem",
+     "note": "The paper says: “Let a_i,b_j∈ℂ ... n≥2, m+n≥3, such that none of the a_i is collinear with any of the b_j” and specifies straight contours originating from 0. Lean silently adds Function.Injective for both sequences, which is not in the printed hypothesis. Moreover, non-collinearity of a_i and b_j does not exclude a_i = conj(b_j); taking m=1,n=2 and nonzero b_j with both real and imaginary parts gives such an example, and then the first right-hand ray integral has a pole at t=1. That improper integral is not Lebesgue integrable, so Lean falls back on its totalized integral value rather than expressing the paper's contour integral faithfully.",
+     "readback": "For all natural numbers m,n with n ≥ 2 and m+n ≥ 3, and all injective sequences a : Fin m → ℂ and b : Fin n → ℂ such that Re(a_i) Im(b_j) ≠ Im(a_i) Re(b_j) for all i,j, Lean asserts that (1/π) times the two-dimensional integral over ℂ of ∏(x-a_i)⁻¹ ∏(conj(x)-conj(b_j))⁻¹ equals the sum over i of [∏_{k≠i}(a_i-a_k)⁻¹] times the integral along t≥1 of conj(a_i) ∏_j(t a_i-conj(b_j))⁻¹, minus the sum over j of [∏_{k≠j}(conj(b_j)-conj(b_k))⁻¹] times the integral over 0≤t≤1 of b_j ∏_i(t b_j-a_i)⁻¹.",
+     "at": "2026-12-20T10:55:58Z"
+    }
+   ]
   },
   "A7650.claim_4": {
    "original": "The largest $Q_2$-free family of subsets of $[n]$ having at most three different sizes has at most $\\middleresult N$ members where $N = \\binom{n}{\\lfloor n/2 \\rfloor}$。其中 middleresult = 2.15121（主文件第 25 行宏定义）。",
@@ -47171,6 +47072,12 @@
   },
   "A3816s88.claim_1": {
    "original": "Suppose that we could approximate spectral norm to within a factor of $1-\\varepsilon = (1+1/N(N-1))^{-1/2}$, where $N$ is tensor input size.  Consider the tensors $\\mathcal{A}_l$ as in the proof of Theorems~\\ref{singvalue1thm} and \\ref{spec_norm_nphard_thm} above, which have input size $N$ that is at least the number of vertices $v$ of the graph $G$.  For each $l$, we are guaranteed an approximation for the spectral norm of  $\\mathcal{A}_{l}$ of at least \n\\begin{equation}\\label{apprx_spec_eqn}\n(1-\\varepsilon)\\cdot M_{l}^{1/2}  > \\left(1+\\frac{1}{v(v-1)}\\right)^{-1/2}\\left(1+\\frac{\\omega-l}{l\\omega}\\right)^{1/2}.\n\\end{equation}\nIt is easy to verify that  (\\ref{apprx_spec_eqn}) implies that any spectral norm approximation of $\\mathcal{A}_{l}$ is greater than $1$ whenever $l \\leq \\omega-1$.  "
+  },
+  "A3235s35.claim_1": {
+   "original": "f_{m,n;\\lambda,\\alpha,\\beta;2}(t)=\\prod_{i=1}^{m}\\frac{\\Gamma\\bigl(1+\\sum_{j=1}^{n}\\lambda_{ij}t\\bigr)} {\\prod_{j=1}^{n}\\Gamma\\bigl(1+\\lambda_{ij}t\\bigr)} \\prod_{j=1}^{n}\\frac{\\Gamma\\bigl(1+\\sum_{i=1}^{m}\\lambda_{ij}t\\bigr)} {\\prod_{i=1}^{m}\\Gamma\\bigl(1+\\lambda_{ij}t\\bigr)} =\\prod_{i=1}^{m}\\binom{\\sum_{j=1}^{n}\\lambda_{ij}t}{\\lambda_{i1}t,\\lambda_{i2}t,\\dotsc,\\lambda_{im}t} \\prod_{j=1}^{n}\\binom{\\sum_{i=1}^{m}\\lambda_{ij}t}{\\lambda_{1j}t,\\lambda_{2j}t,\\dotsc,\\lambda_{mj}t}."
+  },
+  "A3254s4.claim_1": {
+   "original": "Let $A,B,C\\subset \\FF$ be finite sets, none of which equals $\\{0\\}$. If $\\FF$ has positive characteristic $p$, assume $|A||B||C|\\less p^2$. Then $|A+BC| \\more (|A||B||C|)^{1/2}$ and $|A(B+C)| \\more (|A||B||C|)^{1/2}$."
   }
  }
 }
