@@ -50350,6 +50350,34 @@
   "A8337.claim_16": {
    "original": "p. 12, ll. 691–694. Weight after lower truncation.",
    "plain": "删掉集合中不超过给定阈值的元素，不会增加权重。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "ok",
+     "note": "The paper states: 'For any set S of positive integers and any k, w(V_k(S)) ≤ w(S)', with V_k(S) defined by s > k. Lean's filter k < x gives precisely V_k(S); restricting k to integers loses no distinct cut because S consists of integers, and 0 is explicitly excluded from S.",
+     "readback": "For every admissible parameter triple (m,f,d), every finite set S of positive integers, and every integer threshold k, the weight of the part of S consisting of elements greater than k is at most the weight of S.",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8337,
+    "at": "2026-12-20T19:33:51Z",
+    "module": "Audit.A8337",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -50371,7 +50399,17 @@
   },
   "A8337.claim_24": {
    "original": "p. 19, ll. 1108–1119. Matrix bound for N≥1.",
-   "plain": "用所有 0≤j≤i≤I 的签名作矩阵指标，求转移矩阵的 N−1 次幂乘终点权重向量后的各项之和。此式使用最后一项签名，故 N 至少为 1。"
+   "plain": "用所有 0≤j≤i≤I 的签名作矩阵指标，求转移矩阵的 N−1 次幂乘终点权重向量后的各项之和。此式使用最后一项签名，故 N 至少为 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "ok",
+     "note": "The paper states: \"Then, w(T(r)) ≤ 1^T M^{N(r) - 1} v.\" Lean's sum of coordinates after applying the matrix power to the terminal vector is precisely the scalar 1^T M^{N-1}v, with the matrix entry φ^{-G}=φ^{|E'|-|E|} matching the paper.",
+     "readback": "For any parameters, any 0 ≤ r < m with N(r)>0, the weight of T(r) is at most the sum of the coordinates of W_l^{N(r)-1} applied to the terminal vector, where l=I(r), signatures range over 0 ≤ b ≤ a ≤ l, W_{u,v}=φ^{e'(u)-e(u,v)}, and the terminal vector has entries φ^{e'(u)}.",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ]
   },
   "A8348.claim_3": {
    "original": "p. 5, ll. 363–373. Valid flags and spherical realization of the order complex.",

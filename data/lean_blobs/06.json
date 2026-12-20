@@ -50985,6 +50985,34 @@
   "A8337.claim_2": {
    "original": "p. 4, ll. 197–200. Both upper bounds on N_g.",
    "plain": "弱后代只能删去原有的有效生成元。按删去的个数给出二项式界及黄金比例幂的上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "ok",
+     "note": "The paper states: 'For any numerical semigroup Λ, we have N_g(Λ) ≤ binom(h(Λ), g - g(Λ)) and N_g(Λ) ≤ φ^{g - g(Λ) + h(Λ)}.' Lean's weak-descent relation includes the reflexive zero-step descent, matching the paper's convention that Λ is a weak descendant of itself. Restricting effective generators to (F,F+m] is equivalent to being a minimal generator larger than F, and the possible truncated binomial index when g<|A| only occurs where the descendant count is zero.",
+     "readback": "For every finite gap set A defining a numerical semigroup and every genus g, the number of weak descendants of A having genus g is at most binom(h(A), max(g-|A|,0)), and, viewed as a real number, is at most φ^{(g-|A|)+h(A)}. Here |A| is the genus of A and h(A) is the number of minimal generators strictly larger than the largest gap (with the root handled by the finite-gap encoding) that are at most the largest gap plus the multiplicity.",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8337,
+    "at": "2026-12-20T19:33:51Z",
+    "module": "Audit.A8337",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -51006,11 +51034,31 @@
   },
   "A8337.claim_3": {
    "original": "p. 4, ll. 223–228. Limit of n_g / φ^g.",
-   "plain": "属为 g 的数值半群个数除以黄金比例的 g 次幂后收敛到实常数。证明最大空隙至多 2g，保证枚举没有截断。"
+   "plain": "属为 g 的数值半群个数除以黄金比例的 g 次幂后收敛到实常数。证明最大空隙至多 2g，保证枚举没有截断。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "ok",
+     "note": "The theorem says: “Let $n_g$ be the number of numerical semigroups of genus $g$. Then, $\\lim_{g \\rightarrow \\infty} n_g/\\varphi^g = S$, where $S$ is a constant.” Lean represents semigroups by finite gap sets, counts genus-g semigroups through level g, uses Real.goldenRatio, and states existence of a real limit S using Tendsto atTop. The universal genus limit and the constant are therefore preserved.",
+     "readback": "There exists a real number S such that, as g tends to infinity, the number of valid gap sets of cardinality g divided by φ^g converges to S, where φ is the golden ratio and valid gap sets represent numerical semigroups of genus g.",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ]
   },
   "A8337.claim_9": {
    "original": "p. 7, ll. 387–398. All three translation laws for τ.",
    "plain": "原定义在整数中平移全部正元素并加入 0。空隙为 {1,3} 时平移 −2，空隙变成 {1}，两边最小正元素均为 2。另证 m+Δ>0 时三个等式都成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "problem",
+     "note": "The paper says: “$f(\\Lambda') = f(\\Lambda) + \\Delta$, $m(\\Lambda') = m(\\Lambda) + \\Delta$, and $g(\\Lambda') = g(\\Lambda) + \\Delta$,” with $f(\\Lambda)$ defined as the maximum of the gaps. `F` is `A.sup id`, which assigns 0 when the gap set is empty, although the paper gives no value for the maximum of the empty set. This is not harmless: for $A=\\{1\\}$ and $d=-1$, shifting gives the gap set $B=\\varnothing$, and Lean's 0 default makes the first equality hold as $0=1-1$, whereas the printed maximum is undefined and the usual Frobenius convention would give $-1$. Thus Lean has silently introduced an extra totalization convention in degenerate genus-zero cases.",
+     "readback": "For every finite gap set A, every integer d, and every finite gap set B, if A and B encode numerical semigroups and the positive integers outside B are exactly the positive integers outside A shifted by d, together with 0, then the supremum of B (taken as 0 when B is empty) equals the supremum of A (again 0 when empty) plus d, the least positive integer outside B equals the least positive integer outside A plus d, and the cardinality of B equals the cardinality of A plus d, all compared as integers.",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",

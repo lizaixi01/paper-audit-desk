@@ -48789,6 +48789,34 @@
   "A8337.claim_18": {
    "original": "p. 13, ll. 797–808. Four cases for |E′|.",
    "plain": "按两个不同余数类中的终段长度计数。自然数减一在零处截断，把原文四种情况合成一个式子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "ok",
+     "note": "The paper's lemma states that for signature (i,j,I(r)), |E'(U,S(r))| is respectively j-1, I(r)-i-1, I(r)-i+j-2, or 0 in the listed cases. Lean's truncated natural subtraction in joined computes exactly those cases, while the dual residue is correctly taken as (f-r) mod m and the case r congruent to f-r is excluded.",
+     "readback": "Let 0≤r<m and suppose r is not congruent to f-r modulo m. For every admissible subset U of the union of the residue classes r and f-r in [m,f], the number of x in U with x+m also in U equals max(I(r)-(I(r)-|U∩class r|)-1,0) plus max(|U∩class(f-r)|-1,0), with natural-number truncation at zero. This exactly yields the paper's four cases in terms of the signature (i,j,I(r)).",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8337,
+    "at": "2026-12-20T19:33:51Z",
+    "module": "Audit.A8337",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -48811,6 +48839,34 @@
   "A8337.claim_21": {
    "original": "p. 16, ll. 977–982. Weight of T(r) for I≥3.",
    "plain": "逐对合并不交的余数类得到 T(r)，证明权重至多为 1.618 的集合大小次幂。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "ok",
+     "note": "The paper corollary says: \"Also, suppose that I(r) ≥ 3. Then, w(T(r)) ≤ 1.618^{|T(r)|}.\" The Lean strip is exactly the union defining T(r), and the residue, strict/non-strict, and constant all agree with the printed statement.",
+     "readback": "For every (m,f,d) with m,d>0 and d<f, every 0 ≤ r < m not congruent to f-r mod m, if I(r) ≥ 3, then the weight of T(r), defined as the union of S(r+id) for 0 ≤ i < N(r), is at most 1.618^{|T(r)|}.",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8337,
+    "at": "2026-12-20T19:33:51Z",
+    "module": "Audit.A8337",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -48832,7 +48888,17 @@
   },
   "A8337.claim_26": {
    "original": "p. 19, ll. 1170–1172. I=2.",
-   "plain": "每个余数类有两个元素时，T(r) 的权重严格小于 1.0559 乘以 1.618 的集合大小次幂。"
+   "plain": "每个余数类有两个元素时，T(r) 的权重严格小于 1.0559 乘以 1.618 的集合大小次幂。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "ok",
+     "note": "The printed lemma says: “If $I(r) = 2$, then $w(T(r)) < 1.0559 \\cdot 1.618^{|T(r)|}$.” Lean keeps the positive parameters with d < f, the residue condition 0 ≤ r < M, the condition I(r)=2 via len=2, and the construction of T(r) via the least N satisfying the displayed inequality. Its strict bound, decimal constants, and cardinality exponent agree. Natural-number subtraction in Lean's residue calculation truncates exactly when the paper's least N is zero, so it does not alter this claim.",
+     "readback": "For every positive natural M, f, d with d < f, and every natural r < M for which [M,f] contains exactly two integers congruent to r modulo M, let ℓ be the least nonnegative residue of f-r mod M, let N be the least natural n with r+nd ≥ ℓ-nd, and let T(r) be the union over i < N of the elements of [M,f] congruent modulo M to either r+id or f-r-id. Then the (M,f,d)-weight of T(r) is strictly less than 1.0559 · 1.618^{|T(r)|}.",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ]
   },
   "A8348.claim_2": {
    "original": "p. 4, ll. 273–288. Direct sum of minors and product of intervals in L_M.",
