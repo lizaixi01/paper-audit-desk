@@ -48474,6 +48474,16 @@
   "A8166.claim_7": {
    "original": "$f(\\vec{x}) = \\sum_{\\vec{j}} \\sum_{\\vec{k}} \\gamma_{\\vec{j}}^* \\gamma_{\\vec{k}} M_{\\vec{j}, \\vec{k}} e^{i \\vec{x} \\cdot (\\vec{\\lambda}_{\\vec{k}} - \\vec{\\lambda}_{\\vec{j}})}$, which is a partial multivariate Fourier series with accessible frequencies fully determined by the spectra of $\\{H_k\\}$.",
    "plain": "对任意 $N \\ge 1$、子系统维数 $D \\ge 1$（覆盖附录 A 的 $D = 2^d$）、厄米编码哈密顿量 $H_1, \\dots, H_N \\in \\mathbb{C}^{D \\times D}$、归一化初态 $|\\Gamma\\rangle \\in (\\mathbb{C}^D)^{\\otimes N}$ 与厄米可观测量 $M$，多变量单层量子模型 $f(\\vec{x}) = \\langle \\Gamma | S^\\dagger(\\vec{x}) M S(\\vec{x}) | \\Gamma \\rangle$（$S(\\vec{x}) = \\bigotimes_{l=1}^N e^{-i x_l H_l}$）可表为部分多变量傅里叶级数 $\\sum_{\\vec{\\omega} \\in \\Omega} c_{\\vec{\\omega}} e^{i \\vec{x} \\cdot \\vec{\\omega}}$，其中 $\\Omega = \\prod_{l=1}^N \\Omega_{H_l}$ 含 $0$ 且关于原点对称，并存在共轭对称系数 $c_{\\vec{\\omega}} = c_{-\\vec{\\omega}}^*$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8166,
+     "verdict": "problem",
+     "note": "The printed equation says f(x)=Σ_{j,k} γ*_j γ_k M_{j,k} exp(i x·(λ_k-λ_j)). With S(x)=exp(-i x·H), however, the actual matrix element [S†MS]_{j,k} gives exp(-i x·(λ_k-λ_j)), so the printed plus sign is an evident misprint; the Lean model correctly uses qEncode=exp(-i xH) but then existsentially chooses c over the sign-symmetric Ω, effectively moving coefficients to -ω and not preserving the printed index/sign association. It also drops the explicit γ*_j γ_k M_{j,k} coefficient formula, adds separate assertions that 0∈Ω, Ω is sign-symmetric and c is conjugate-symmetric, and generalizes the printed subsystem size 2^d to arbitrary positive D. Thus this is a silent correction/abstraction rather than the printed equation as written.",
+     "readback": "For every positive N and positive subsystem dimension D, every family of Hermitian D-by-D Hamiltonians, every normalized state vector Γ on the N-fold tensor product, and every Hermitian observable M, let Ω be the finite set of vectors obtained as coordinatewise differences of the eigenvalues of the N Hamiltonians. Then Ω contains 0 and is closed under negation, and there is a complex coefficient function c on frequency vectors, satisfying c(ω)=conj(c(-ω)) on Ω, such that for every real vector x the real part of ⟨Γ|S(x)†MS(x)|Γ⟩ equals the finite sum over ω∈Ω of c(ω) exp(i x·ω), where S(x) is the tensor product of exp(-i x_l H_l).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

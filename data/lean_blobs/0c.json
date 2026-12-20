@@ -49753,6 +49753,16 @@
   "A8147.claim_7": {
    "original": "Under the same assumptions as in Theorem~\\ref{thm:main_gf}, if we set the number of hidden nodes $m = \\Omega\\left(\\frac{n^6\\log(m/\\delta)}{\\lambda_0^4\\delta^3}\\right)$ and we i.i.d. initialize $\\vect{w}_r \\sim N(\\vect{0},\\mat{I})$, $a_r \\sim \\unif\\left[\\left\\{-1,1\\right\\}\\right]$ for $r \\in [m]$, with probability at least $1-\\delta$ over the initialization we have $\\norm{\\vect{u}(t)-\\vect{y}}_2^2 \\le \\exp(-\\lambda_0 t)\\norm{\\vect{u}(0)-\\vect{y}}_2^2$.",
    "plain": "论文主定理（双层联合训练梯度流）：在 Theorem 3.2 同样的假设下（$\\lambda_0 > 0$，$\\|x_i\\|_2 = 1$，$|y_i| \\le C$），对任意 $C \\ge 0$ 存在 $c > 0$，使得对所有 $n, d, m \\ge 1$ 与 $\\delta \\in (0, 1/2]$，只要 $m \\ge c n^6 \\log(m/\\delta) / (\\lambda_0^4 \\delta^3)$，以至少 $1-\\delta$ 初始化概率，任意同时训练 $W(t)$ 与 $a(t)$ 的梯度流轨迹在所有 $t \\ge 0$ 满足 $\\|u(t) - y\\|_2^2 \\le e^{-\\lambda_0 t} \\|u(0) - y\\|_2^2$。证明修正了 Lemma A.3 中 $|a_r^2 - 1|$ 漏掉的 $R_a^2$ 项（用 Frobenius 范数界仍严格 $< \\lambda_0/4$）及原文两处记号笔误（第 193 行 $da_r/dt$ 误印为 $dw_r/dt$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "problem",
+     "note": "The paper’s setup says “Formally, we consider the ordinary differential equation defined by: d w_r(t)/dt = … and d w_r(t)/dt = −∂L/∂a_r(t)”, repeating d w_r/dt where the jointly trained output-layer equation requires d a_r/dt. Lean’s IsGFJointTrans silently replaces that printed equation by a derivative of a_r using −gradA. This is an evident paper misprint, but under the as-printed rule the Lean formalisation cannot silently correct it; the convergence-rate conclusion itself otherwise follows the printed theorem.",
+     "readback": "For every C≥0 there is c>0 such that for positive n,d,m, positive δ≤1/2, unit inputs, labels bounded by C, positive λ0=minEig(H∞), and m greater than c·n⁶·log(m/δ)/(λ0⁴δ³), with probability at least 1−δ over independent standard-Gaussian W0 and Rademacher a0, every joint gradient-flow trajectory W,a starts at (W0,a0) and satisfies ‖u(t)−y‖₂²≤exp(−λ0 t)‖u(0)−y‖₂² for all t≥0.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49771,6 +49781,30 @@
   "A8161.claim_11": {
    "original": "Let $\\bx_i$ be a sequence of independent random vectors and set $V \\ge \\sum_i \\E \\|\\bx_i\\|_2^2$. Then for all $t \\le V/\\max \\|\\bx_i\\|_2$, we have $\\P(\\|\\sum_i (\\bx_i - \\E \\bx_i)\\|_2 \\ge \\sqrt{V} + t) \\le e^{-t^2/4V}$.",
    "plain": "向量 Bernstein 不等式：对任意概率空间、任意有限个独立 $\\R^d$ 值可测随机向量 $\\bx_1, \\dots, \\bx_m$，若存在 $M > 0$ 使每项几乎处处满足 $\\|\\bx_i\\|_2 \\le M$，且 $V > 0$ 满足 $\\sum_i \\E\\|\\bx_i\\|_2^2 \\le V$，则对所有 $0 \\le t \\le V / M$，有 $\\P(\\|\\sum_i (\\bx_i - \\E \\bx_i)\\|_2 \\ge \\sqrt{V} + t) \\le e^{-t^2/(4V)}$。（原文省略了尾界标准的非负条件 $t \\ge 0$ 与 $M$ 的严格正性。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "ok",
+     "note": "The paper states the vector Bernstein inequality: “Let x_i be a sequence of independent random vectors and set V ≥ ∑_i E||x_i||₂²”, with t≤V/max||x_i||₂ and probability at most e^{−t²/4V}. Taking M as the almost-sure upper bound on the individual vector norms is the standard faithful rendering of the printed max bound; no factor 2 was added to the right-hand side.",
+     "readback": "For a finite independent sequence of measurable random vectors in R^d, a positive bound M holding almost surely for every norm, positive V satisfying ∑ E||X_i||²≤V, and t with 0≤t≤V/M, the probability that ||∑(X_i−EX_i)||₂ ≥ sqrt(V)+t is at most exp(−t²/(4V)).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8161,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8161",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49835,6 +49869,16 @@
   "A8172.claim_16": {
    "original": "Given data $\\{(\\mathbf{x}(i), y(i)) : i = 1, 2, \\ldots, n\\}$ with $\\|\\mathbf{x}(i)\\| \\le 1$, the outputs $(\\mathbf{f}_{\\mathrm{priv}}, \\{\\theta_j : j \\in [D]\\})$ of Algorithm 3 guarantee $\\epsilon_p$-differential privacy.",
    "plain": "【已证伪：真实印刷错误】Algorithm 3（第 1708 行）构造特征映射 $\\mathbf{v}(i) = \\sqrt{2/D}[\\phi(\\mathbf{x}(i); \\theta_1), \\dots, \\phi(\\mathbf{x}(i); \\theta_D)]^T$ 后直接调用 Algorithm 1/2（未按 $\\sqrt{2}\\zeta$ 缩放灵敏度/噪声参数 $\\beta$）。对于 Section 5.1-5.2 允许的平移不变正定核（有界密度 $\\bar{K}$、$|\\phi(\\mathbf{x}; \\theta)| \\le \\zeta$，甚至采用与高斯核示例相同的 $\\phi(\\mathbf{x}; \\psi) = \\cos(x_0 + \\psi)$、$\\zeta = 1$、$\\bar{K} = \\mathrm{Uniform}[-\\pi, \\pi]$、$k(\\mathbf{x}, \\mathbf{x}') = \\frac{1}{2}\\cos(x_0 - x'_0)$）与非负凸光滑损失 $\\ell(z) = \\log(1+e^{10-z})$（$|\\ell'| \\le 1, |\\ell''| \\le 1/4$），取 $n = d = D = \\Lambda = \\epsilon_p = 1$、$\\mathcal{D} = [(0,1)]$、$\\mathcal{D}' = [(0,-1)]$，在 $|\\psi| \\le 0.1$ 上 $|v(0;\\psi)| = \\sqrt{2}|\\cos\\psi| > 1.39 > 1$，可测集 $S = \\{(f, \\psi) : |\\psi| \\le 0.1, f_0 \\ge 1.5\\}$ 满足 $\\mathbb{P}(S \\mid \\mathcal{D}) \\ge e^{1.3} \\mathbb{P}(S \\mid \\mathcal{D}') > e^1 \\mathbb{P}(S \\mid \\mathcal{D}')$ 且 $\\mathbb{P}(S \\mid \\mathcal{D}') > 0$，严格违反 $\\epsilon_p$-差分隐私。（修复方式：补充 $\\sqrt{2}\\zeta \\le 1$ 或将 $\\mathbf{v}(i)$ 除以 $\\sqrt{2}\\zeta$。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "problem",
+     "note": "The paper states that 'the outputs (fpriv, {theta_j}) of Algorithm 3 guarantee epsilon-differential privacy', where Algorithm 3 says to 'Run Algorithm 1 or Algorithm 2'. Lean only constructs the joint measure when Algorithm 3 uses Algorithm 1, and it additionally imposes |loss''| <= 1/4 even though that is not a condition of Theorem 5 or of the Algorithm 1 branch. It also concludes only the probability-measure DP formulation, not the density formulation used elsewhere in the paper.",
+     "readback": "Under assumptions that the kernel is translation invariant, positive definite and has the stated integral representation over a bounded sampling density, with bounded measurable feature functions, and that the loss is nonnegative, convex, twice differentiable with derivative bounds 1 and 1/4, any two adjacent unit-ball datasets produce joint laws of the sampled theta_j and the Algorithm 1 output that satisfy the probability-measure epsilon-differential-privacy inequalities; the theorem ranges over all positive n, d and projected dimensions D.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -50667,6 +50711,34 @@
   "A8447.claim_5": {
    "original": "p. 4. For $n \\ge 2$, $f(n, 3)=n+3$.",
    "plain": "对任意 n≥2。下界沿用乘积多项式的重零条件，用其余坐标的交错差分和二维低次单项式消去恒等式证明，独立于通用引理 2.1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8447,
+     "verdict": "ok",
+     "note": "The paper states: “For n ≥ 2, f(n,3)=n+3.” The Lean proposition has the same quantifier, bound, and equality, and its normalization to hyperplanes a·x=1 loses no hyperplane that avoids the origin.",
+     "readback": "For every natural number n with n ≥ 2, the minimum number f(n,3) of normalized affine hyperplanes covering every nonempty binary vertex at least three times and avoiding the origin is n+3.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8447,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8447",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

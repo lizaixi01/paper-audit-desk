@@ -47083,6 +47083,16 @@
   "A8161.claim_8": {
    "original": "Let $Z_1$ and $Z_2$ be independent $\\mathcal{N}(0,1)$ variables and $t \\in [0,1]$. We have $E |Z_1^2 - t Z_2^2| = f(t)$, where $f(t) = \\frac{2}{\\pi} \\bigl(2\\sqrt{t} + (1-t)(\\pi/2 - 2 \\arctan(\\sqrt{t}))\\bigr)$.",
    "plain": "对任意概率空间上独立的标准正态随机变量 $Z_1, Z_2 \\sim \\mathcal{N}(0,1)$ 与任意 $t \\in [0,1]$，有 $\\E |Z_1^2 - t Z_2^2| = \\frac{2}{\\pi}(2\\sqrt{t} + (1-t)(\\pi/2 - 2\\arctan(\\sqrt{t})))$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "problem",
+     "note": "The supplied paper has no numbered Lemma 3.4. Its Lemma 3.3 states: 'Let Z1 and Z2 be independent N(0,1) variables and t ∈ [0,1]. We have E |Z1^2 - t Z2^2| = f(t), where f(t) is given by (eq:f).' The Lean content matches that Gaussian expectation claim rather than any Lemma 3.4, while the batch separately assigns a different proposition to Lemma 3.3.",
+     "readback": "For every probability space, every pair of independent measurable real random variables Z1 and Z2 distributed as standard normal N(0,1), and every t in [0,1], the integral of |Z1^2 - t Z2^2| equals (2/π)(2√t + (1-t)(π/2 - 2 arctan(√t))).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47129,6 +47139,16 @@
   "A8172.claim_13": {
    "original": "Let $N(\\mathbf{f}) = \\frac{1}{2}\\|\\mathbf{f}\\|^2$, and let $\\mathbf{f}_0$ be a classifier with expected loss $L(\\mathbf{f}_0) = L^*$. Let $\\ell$ be convex, doubly differentiable, and let its derivatives satisfy $|\\ell'(z)| \\leq 1$ and $|\\ell''(z)|\\leq c$ for all $z$. Then there exists a constant $C$ such that for $\\delta > 0$, if $n > C \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{c\\|\\mathbf{f}_0\\|^2}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta) \\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p})$, then $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - 2\\delta$.",
    "plain": "存在通用常数 $C > 0$（证明中取 $C = 20000$），对任意 $d, n \\ge 1$、$\\epsilon_g, \\epsilon_p > 0$、$\\delta \\in (0, 1/2)$、$c \\ge 0$、几乎处处有效的概率分布 $P$、凸二阶可微且 $|\\ell'| \\le 1, |\\ell''| \\le c$ 的损失 $\\ell$ 及 $\\mathbf{f}_0 \\ne 0$，取 $\\Lambda = \\epsilon_g / \\|\\mathbf{f}_0\\|_2^2$ 时，Algorithm 2 以联合概率 $\\ge 1 - 2\\delta$ 达到 $L(\\mathbf{f}_{\\mathrm{priv}}) \\le L(\\mathbf{f}_0) + \\epsilon_g$。（注：尽管 Lemma 5 漏写撇号，但本定理条件下 $\\epsilon_p' \\ge \\epsilon_p/2$，常数放大 $4$ 倍后被 $C$ 吸收，因此本定理本身完全成立。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "problem",
+     "note": "The printed Theorem 4 states only that delta > 0 and allows any reference classifier fopt; it does not require fopt to be nonzero or delta < 1/2. The Lean proposition excludes f0 = 0 and restricts delta, silently restricting the quantifier range in order to form lambda = epsilon_g/||f0||^2. The displayed sample bound and probability 1-2delta otherwise agree.",
+     "readback": "There is a positive universal constant C such that for d,n > 0, epsilon_g,epsilon_p > 0, 0 < delta < 1/2, c >= 0, a probability distribution supported in the unit ball with labels bounded by one, a convex twice differentiable loss with |loss'| <= 1 and |loss''| <= c, and a nonzero f0, once the three-term sample-size bound holds, setting lambda = epsilon_g/||f0||^2 and using the objective-perturbation beta specified by eps' gives expected loss at most L(f0)+epsilon_g with probability at least 1-2delta.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

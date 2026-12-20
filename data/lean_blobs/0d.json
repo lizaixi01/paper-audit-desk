@@ -46679,6 +46679,16 @@
   "A8172.claim_12": {
    "original": "Let $\\epsilon_p' > 0$. Let $\\mathbf{f}^* = \\argmin J(\\mathbf{f}, \\mathcal{D})$, and let $\\mathbf{f}_{\\mathrm{priv}}$ be the classifier output by Algorithm 2. If $N(\\cdot)$ is $1$-strongly convex and globally differentiable, and if $\\ell$ is convex and differentiable at all points, with $|\\ell'(z)|\\leq 1$ for all $z$, then $\\mathbb{P}_{\\mathbf{b}}(J(\\mathbf{f}_{\\mathrm{priv}}, \\mathcal{D}) \\leq J(\\mathbf{f}^*, \\mathcal{D}) + \\frac{4d^2 \\log^2(d/\\delta)}{\\Lambda n^2 \\epsilon_p^2}) \\ge 1 - \\delta$.",
    "plain": "【已证伪：真实印刷错误】按原文印刷版陈述（分母中写作 $\\epsilon_p^2$ 而非 $\\epsilon_p'^2$，即使额外附加 $\\ell$ 二阶可微及 $|\\ell''(z)| \\le c$ 的更强假设）。Algorithm 2 在 $\\epsilon_p' > 0$ 时实际按 $\\beta = \\epsilon_p' / 2$ 采样（即 $\\|\\mathbf{b}\\|_2 \\sim \\Gamma(d, 2/\\epsilon_p')$），原文第 1520 行误将其写作 $\\Gamma(d, 2/\\epsilon_p)$。反例：$n=d=\\Lambda=\\epsilon_p=1$、$\\delta = e^{-1}$、$c = e^{0.4999} - 1$（使 $\\epsilon_p' = 0.0002 > 0$）、$N(\\mathbf{f}) = \\frac{1}{2}\\|\\mathbf{f}\\|_2^2$、$\\ell(z) = \\frac{1}{4c}\\log(1+e^{-4cz})$（满足 $|\\ell'| \\le 1$ 且 $\\sup|\\ell''| = c$）、$\\mathcal{D} = [(0, 1)]$。此时右端界为 $4$，而真实概率为 $1 - e^{-0.0002\\sqrt{2}} \\approx 0.000283 < 1 - e^{-1} \\approx 0.632$。（正确版应将分母 $\\epsilon_p^2$ 替换为 $\\epsilon_p'^2$。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "problem",
+     "note": "The paper's Lemma 5 requires only that N be 1-strongly convex and globally differentiable and that the loss be convex and differentiable with |loss'(z)| <= 1. The Lean claim additionally assumes that the loss has a second derivative bounded in absolute value by c, although c and that bound do not occur in the printed lemma. This restricts the stated result beyond the printed hypotheses.",
+     "readback": "Fix n,d > 0, lambda,epsilon > 0, c >= 0, delta > 0, and twice differentiable functions such that N is 1-strongly convex and differentiable, the loss is convex and differentiable with |loss'| <= 1, and additionally its derivative is differentiable with |loss''| <= c. Assuming epsilon' = epsilon - log(1 + 2c/(n*lambda) + c^2/(n^2*lambda^2)) > 0, for any minimizer fStar, objective perturbation with beta = epsilon'/2 and no extra quadratic term outputs f with probability at least 1-delta that obj(f) <= obj(fStar) + 4*d^2*log^2(d/delta)/(lambda*n^2*epsilon^2).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -46697,6 +46707,16 @@
   "A8172.claim_15": {
    "original": "Let training data $\\mathcal{D}$ be generated i.i.d. according to $P$ and $\\mathbf{f}_0$ have $L(\\mathbf{f}_0)=L^*$, $\\ell = \\ell_{\\mathrm{Huber}}$. (1) For Algorithm 1 with $n > C_1 \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|^2}{h^{1/2}\\epsilon_g^{3/2}\\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$. (2) For Algorithm 2 with $c = 1/4$ (intended $1/(2h)$) and $n > C_2 \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{\\|\\mathbf{f}_0\\|^2}{h\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$.",
    "plain": "对任意 $h > 0$ 的 Huber 损失 $\\ell_{\\mathrm{Huber}}$，(1) 证明 Algorithm 1 的 $1 - \\delta$ 泛化界；(2) 同时证明使用本意参数 $c = \\frac{1}{2h}$（对所有 $h > 0$）以及使用第 1608 行印刷版复制笔误参数 $c = \\frac{1}{4}$（对 $0 < h \\le 1$，含正文推荐区间 $h \\in [0.01, 0.5]$）的 $1 - \\delta$ 泛化界。（注：原文第 1608 行将 $c = \\frac{1}{2h}$ 误抄为 Corollary 5 的 $c = \\frac{1}{4}$，且第 1601 行将 $C_2$ 误写为 $C$。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "problem",
+     "note": "The printed Corollary 6 says, in its second clause, that 'the output fpriv of Algorithm 2 with c=1/4 satisfies' the probability bound, without an h <= 1 restriction. Lean instead makes c=1/(2h) the unconditional parameter and only asserts the printed c=1/4 version under the added condition h <= 1; it also replaces the printed C in that clause by C2. It additionally excludes f0 = 0 and adds restrictions such as delta < 1/2, so it does not preserve the printed statement, misprints included.",
+     "readback": "For universal positive d, n, epsilon_g, epsilon_p, delta and h, every probability distribution supported in the unit ball and every nonzero reference vector f0, if n exceeds C1 times the stated maximum then Algorithm 1 with Huber loss and lambda = epsilon_g / ||f0||^2 succeeds with probability at least 1-delta; and similarly for C2 and Algorithm 2, with c = 1/(2h) as the unconditional case and an additional c = 1/4 conclusion when h <= 1.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

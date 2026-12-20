@@ -47528,6 +47528,30 @@
   "A8147.claim_9": {
    "original": "If Condition~\\ref{cond:linear_converge} holds for $k'=0,\\ldots,k$, then we have for every $r \\in [m]$ $\\norm{\\vect{w}_r(k+1)-\\vect{w}_r(0)}_2 \\le \\frac{4\\sqrt{n}\\norm{\\vect{y}-\\vect{u}(0)}_2}{\\sqrt{m} \\lambda_0} \\triangleq R'$.",
    "plain": "若在离散梯度下降（$\\eta > 0$，$\\eta \\lambda_0 / 2 \\le 1$，$\\|x_i\\|_2 = 1$，$a_r \\in \\{-1, 1\\}$）的前 $k'=0,\\dots,k$ 步均满足 Condition 4.1（$\\|y - u(k')\\|_2^2 \\le (1 - \\eta \\lambda_0 / 2)^{k'} \\|y - u(0)\\|_2^2$），则对每个 $r \\in [m]$ 有 $\\|w_r(k+1) - w_r(0)\\|_2 \\le \\frac{4\\sqrt{n}\\|y - u(0)\\|_2}{\\sqrt{m}\\lambda_0}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "ok",
+     "note": "The paper states: “If Condition 4.1 holds for k'=0,…,k, then we have for every r∈[m] ‖w_r(k+1)−w_r(0)‖₂ ≤ 4√n‖y−u(0)‖₂/(√m λ0).” Lean preserves the k+1 index, the factor 4, the square-root factors, condition over exactly k'=0,…,k, and the non-strict bound.",
+     "readback": "For positive n,d,m and positive step size η, unit inputs x_i, output weights a_r∈{−1,1}, positive λ0=minEig(H∞), and ηλ0/2≤1, if the squared prediction error at every k'≤k is at most (1−ηλ0/2)^{k'} times the initial squared error, then for every r∈[m] the distance between the r-th weight after k+1 gradient-descent steps and its initialization is at most 4√n·‖y−u(0)‖₂/(√m·λ0).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8147",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47592,6 +47616,30 @@
   "A8161.claim_14": {
    "original": "Let $Z_1$ and $Z_2$ be independent $\\mathcal{C}\\mathcal{N}(0,1,0)$ variables and $t \\in [0,1]$. We have $E ||Z_1|^2 - t |Z_2|^2| = f(t)$, where $f(t) = \\frac{1+t^2}{1+t}$.",
    "plain": "对任意概率空间上独立的标准复高斯随机变量 $Z_1, Z_2 \\sim \\mathcal{CN}(0,1,0)$（实部与虚部独立同分布于 $\\mathcal{N}(0, 1/2)$）与任意 $t \\in [0,1]$，有 $\\E ||Z_1|^2 - t |Z_2|^2| = \\frac{1+t^2}{1+t}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "ok",
+     "note": "The paper states: “Let Z1 and Z2 be independent C N(0,1,0) variables and t∈[0,1]. We have E ||Z1|² − t|Z2|²| = f(t)”, with f(t)=(1+t²)/(1+t). The Lean proposition uses exactly this complex Gaussian law, independence, interval, absolute value inside the expectation, and rational function.",
+     "readback": "If Z1 and Z2 are independent complex random variables each having the standard circular complex Gaussian distribution with real and imaginary variance 1/2, then for every 0≤t≤1, E||Z1|²−t|Z2|²| = (1+t²)/(1+t).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8161,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8161",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47628,6 +47676,30 @@
   "A8172.claim_10": {
    "original": "Suppose $N(\\cdot)$ is doubly differentiable with $\\|\\nabla^2 N(\\mathbf{f})\\|_2 \\leq \\eta$ for all $\\mathbf{f}$, and suppose that $\\ell$ is differentiable and has continuous and $c$-Lipschitz derivatives. Given training data $\\mathcal{D}$, let $\\mathbf{f}^*$ be a classifier that minimizes $J(\\mathbf{f}, \\mathcal{D})$ and let $\\mathbf{f}_{\\mathrm{priv}}$ be the classifier output by Algorithm 1. Then $\\mathbb{P}_{\\mathbf{b}}(J(\\mathbf{f}_{\\mathrm{priv}}, \\mathcal{D}) \\leq J(\\mathbf{f}^*, \\mathcal{D}) + \\frac{2 d^2(c + \\Lambda \\eta) \\log^2(d/\\delta)}{\\Lambda^2 n^2 \\epsilon_p^2}) \\ge 1 - \\delta$.",
    "plain": "设 $n \\ge 1$、$d \\ge 0$、$\\Lambda, \\epsilon_p, \\delta > 0$、$c, \\eta \\ge 0$，$N$ 二阶可微且 $\\|\\nabla^2 N(\\mathbf{f})\\|_{\\mathrm{op}} \\le \\eta$，$\\ell'$ 为 $c$-Lipschitz，数据集 $\\mathcal{D}$ 有效且 $\\mathbf{f}^*$ 全局极小化 $J(\\cdot, \\mathcal{D})$。在 Algorithm 1 输出分布（$\\beta = n\\Lambda\\epsilon_p/2$，其范数服从 $\\Gamma(d, 1/\\beta)$）下，精确常数 $2$ 的不等式成立（证明通过 $(c+\\Lambda\\eta)$-光滑二次上界中的 $\\frac{1}{2}$ 因子补齐了原文中值定理遗漏的常数 $1/2$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "ok",
+     "note": "The paper says: \"Suppose N is doubly differentiable with ||grad^2 N(f)||_2 <= eta ... and loss is differentiable and has continuous and c-Lipschitz derivatives,\" followed by the displayed probability bound with numerator 2 d^2(c + reg eta) log^2(d/delta). The Lean version preserves the Hessian and derivative hypotheses, the beta = n*reg*epsilon/2 noise distribution, the objective tolerance, and the 1-delta probability.",
+     "readback": "Fix n > 0, lambda > 0, epsilon > 0, c >= 0, eta >= 0, delta > 0, a twice differentiable regularizer N whose Hessian has operator norm at most eta, and a differentiable loss whose derivative is c-Lipschitz. For any valid unit-ball dataset and any global minimizer fStar of the regularized empirical objective, adding L2-Laplace noise of parameter beta = n*lambda*epsilon/2 to fStar produces, with probability at least 1-delta, an objective value no greater than that at fStar plus 2*d^2*(c+lambda*eta)*log^2(d/delta)/(lambda^2*n^2*epsilon^2).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8172,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8172",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

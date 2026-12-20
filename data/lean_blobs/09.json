@@ -48323,6 +48323,30 @@
   "A8147.claim_8": {
    "original": "Under the same assumptions as in Theorem~\\ref{thm:main_gf}, if we set the number of hidden nodes $m = \\Omega\\left(\\frac{n^6}{\\lambda_0^4\\delta^3}\\right)$, we i.i.d. initialize $\\vect{w}_r \\sim N(\\vect{0},\\mat{I})$, $a_r \\sim \\unif\\left[\\left\\{-1,1\\right\\}\\right]$ for $r \\in [m]$, and we set the step size $\\eta = O\\left(\\frac{\\lambda_0}{n^2}\\right)$ then with probability at least $1-\\delta$ over the random initialization we have for $k=0,1,2,\\ldots$ $\\norm{\\vect{u}(k)-\\vect{y}}_2^2 \\le \\left(1-\\frac{\\eta \\lambda _0}{2}\\right)^{k}\\norm{\\vect{u}(0)-\\vect{y}}_2^2$.",
    "plain": "论文主定理（离散时间梯度下降）：在 Theorem 3.2 同样的假设下，对任意 $C \\ge 0$ 存在常数 $c, c_\\eta > 0$（证明取 $c_\\eta = 1/16$），使得对所有 $n, d, m \\ge 1$、$\\delta \\in (0, 1/2]$、步长 $0 < \\eta \\le c_\\eta \\lambda_0 / n^2$ 与 $m \\ge c n^6 / (\\lambda_0^4 \\delta^3)$，以至少 $1-\\delta$ 初始化概率，离散梯度下降迭代对所有 $k \\in \\mathbb{N}$ 满足 $\\|u(k) - y\\|_2^2 \\le (1 - \\eta \\lambda_0 / 2)^k \\|u(0) - y\\|_2^2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "ok",
+     "note": "Theorem 4.1 states that under the assumptions of Theorem 3.2, with m = Ω(n⁶/(λ0⁴δ³)) and η = O(λ0/n²), “with probability at least 1−δ over the random initialization we have for k=0,1,2,…” the displayed bound with factor (1−ηλ0/2)^k. The Lean formulation preserves the initialization distributions, the m and step-size dependencies, all k, and the exact non-strict inequality.",
+     "readback": "For every C≥0 there are positive c and cη such that for positive n,d,m, failure parameter 0<δ≤1/2, positive step size η≤cη·λ0/n², unit inputs, labels bounded by C, positive λ0=minEig(H∞), and m≥c·n⁶/(λ0⁴δ³), with probability at least 1−δ over the independent Gaussian W0 and Rademacher output weights, every gradient-descent iterate k∈ℕ satisfies ‖u(k)−y‖₂²≤(1−ηλ0/2)^k‖u(0)−y‖₂².",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8147",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48431,6 +48455,16 @@
   "A8172.claim_17": {
    "original": "The output of the tuning procedure of Algorithm 4 is $\\epsilon_p$-differentially private.",
    "plain": "对任意可测假设空间 $\\mathcal{F}$、样本空间 $\\mathcal{X}$、标签空间 $\\mathcal{Y}$（可判定相等）、$m, s \\ge 1$、$\\epsilon_p > 0$，设 $m$ 个基学习器 $\\mathcal{A}_1, \\dots, \\mathcal{A}_m$ 各自输出概率测度并满足 $\\epsilon_p$-差分隐私（Definition 2 与 Definition 3），且验证集错分计数 `mistakeCount` 可测。则对任意在某单一分块（训练集 $\\mathcal{D}_k$ 或验证集 $\\mathcal{D}_{m+1}$）的单一样本上不同的划分数据集，Algorithm 4 的联合中间机制 $\\mathcal{M}(\\mathcal{D}) = (\\mathbf{f}_1, \\dots, \\mathbf{f}_m, i^*)$ 与最终输出 $\\mathbf{f}_{i^*}$ 均为概率测度且同时满足 Definition 2 与 Definition 3 的 $\\epsilon_p$-差分隐私。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "problem",
+     "note": "The paper only says 'The output of the tuning procedure of Algorithm 4 is epsilon-differentially private'; the tuning procedure releases only the selected classifier. Lean additionally requires the full random vector of all f_1,...,f_m together with the selected index to satisfy both differential-privacy inequalities. That is not the printed result and is a substantially stronger joint-release claim.",
+     "readback": "For any positive m and s, any epsilon > 0, and any probability-measure learners satisfying adjacent-data differential privacy, when one training block or one validation entry changes the joint law of all learned classifiers together with the randomly selected index, and also the induced law of the released classifier, are claimed to be epsilon-differentially private under both density-ratio and probability-measure formulations.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49205,6 +49239,34 @@
   "A8447.claim_6": {
    "original": "p. 6. For $n \\ge 3$, $f(n, 4) \\in \\{n+5, n+6\\}$. Moreover, for $3 \\le n \\le 5$, $f(n, 4)=n+5$.",
    "plain": "完整的四重覆盖界。用三维顶点的低阶泰勒系数和七次以内单项式的消去恒等式证明一般下界，再逐点检验 n=3,4,5 的覆盖。证书为整数，Lean 内核检查每个等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8447,
+     "verdict": "ok",
+     "note": "The paper states: \"For n ≥ 3, f(n,4) ∈ {n+5,n+6}. Moreover, for 3 ≤ n ≤ 5, f(n,4)=n+5.\" The Lean proposition places both clauses under n ≥ 3 and expresses the second as n ≤ 5 → f(n,4)=n+5, so the effective range is exactly 3 ≤ n ≤ 5. The definition of f as the least length of a list of admissible affine hyperplanes matches the paper's almost-cover convention.",
+     "readback": "For every natural number n with n ≥ 3, the integer f(n,4) is either n+5 or n+6; moreover, under the same assumption n ≥ 3, if n ≤ 5 then f(n,4)=n+5.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8447,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8447",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -49227,6 +49289,34 @@
   "A8447.claim_7": {
    "original": "p. 8. (i) For every $n, k$, $$f^*(n, k)\\le \\left(1+\\frac{1}{2}+\\cdots+\\frac{1}{n}\\right)k.$$ (ii) When $k$ is divisible by  $nx$, with $x= lcm(\\binom{n-1}{0},\\binom{n-1}{1},\\cdots,\\binom{n-1}{n-1})$, we have $$f(n, k)\\le \\left(1+\\frac{1}{2}+\\cdots+\\frac{1}{n}\\right)k.$$",
    "plain": "给出目标权重的可行分数覆盖，在 k 为指定公倍数的倍数时给出整次数构造。对任意顶点，用增添外部坐标的权重递推验证恰好覆盖 k 次。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8447,
+     "verdict": "ok",
+     "note": "The paper says: \"(i) For every n, k, f*(n,k) ≤ (1+1/2+...+1/n)k. (ii) When k is divisible by nx ... we have f(n,k) ≤ (1+1/2+...+1/n)k.\" The Lean existential over fractional totals captures the displayed upper bound constructively, and the divisibility condition uses exactly n times the stated lcm range. The real comparison with the integer f and the normalized hyperplanes are faithful.",
+     "readback": "For every n and k, there exists a feasible fractional almost k-cover whose total weight c is at most (1+1/2+...+1/n)·k; and whenever k is divisible by n times the lcm of the binomial coefficients C(n-1,0),...,C(n-1,n-1), the integral minimum f(n,k), viewed as a real number, is at most (1+1/2+...+1/n)·k.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8447,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8447",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
