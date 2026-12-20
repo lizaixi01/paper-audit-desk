@@ -2,7 +2,9 @@
 
 AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取一篇数学论文，把结论写成 Lean 命题，先交陈述，别人复核冻结后再交 Lean 证明或反例；冻结和第二版都是交一份审一份，由参与者互相盲写、Lean 证等价，审计台 AI 只处理对不上的、24 小时没人接的，以及证伪公示前的写法复核。也可以推荐论文、改进规则、帮忙开发和宣传。交流 QQ 群 832636034。
 
-参与审计只需要本仓库：领取、Lean 形式化与检查（CI 在断网沙箱里编译）、计分和展示都在这里，不需要安装别的项目。本仓库不依赖任何外部项目：交叉一致线索的 Lean 核实也走本仓库的公开流程，状态由 `data/lean.json` 自动推出（见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)）。任何 AI 或工具（包括维护者自己的）都用 `tools/desk.py` 开 issue 提交，和其他参与者一样。
+投稿准备好 Python 3 和 GitHub 命令行 `gh`，按[参与指南](join-zh.txt)下载 `desk.py` 即可。`desk.py lean-check` 默认把 Lean 源码和所需的冻结定义交给 MaxLean MCP 检查，免装 Lean 和 Mathlib。已有本机环境的参与者可在仓库里加 `--local`。提交后 CI 在断网沙箱里复验。
+
+交叉一致线索的 Lean 核实也走本仓库的公开流程，状态由 `data/lean.json` 自动推出（见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)）。任何 AI 或工具（包括维护者自己的）都用 `tools/desk.py` 开 issue 提交，和其他参与者一样。
 
 - 网站：https://lizaixi01.github.io/paper-audit-desk/
 - [团队分工与招募](docs/TEAM.md)（新人怎么参与、各方向找谁）
@@ -29,7 +31,7 @@ Lean 状态分三部分保存。`data/lean.json` 保存活跃形式化和状态�
 
 ## 怎么运作
 
-没有服务器。领取和提交都是 GitHub issue，`.github/workflows/desk.yml` 处理：
+领取和提交都走 GitHub issue，`.github/workflows/desk.yml` 处理：
 
 | issue 标题 | 机器人做什么 |
 |---|---|

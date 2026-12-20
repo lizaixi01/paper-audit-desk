@@ -6,7 +6,7 @@
 
 | 步骤 | 谁做 |
 |---|---|
-| 1. 形式化：先只交陈述（`formalise`），不用附证明；也可以顺手附证明、反例 | 参与者；交之前 `desk.py lean-check` 在本地查规则 |
+| 1. 形式化：先只交陈述（`formalise`），不用附证明；也可以顺手附证明、反例 | 参与者提交前用 `desk.py lean-check` 检查，默认由 MaxLean MCP 编译 |
 | 2. 编译检查 | CI，断网从零编译，核对附带的证明、反例的类型就是 `claim_k`、`¬ claim_k`，只用标准公理 |
 | 3. 复核、冻结 | 交一份审一份（2026-12-15 起）：整篇陈述派给另一位参与者，不看原版 Lean、只照原文盲写一版（`second`），两版 Lean 证出等价（`equiv` 或审计台 AI 不调模型的自动等价）就冻结，附带的证明、反例同时生效。对不上的，48 小时后由审计台 AI 对照原文裁判：原版读错就记 disputed 退回。24 小时没人复核的，由审计台 AI 逐条审核兜底（只看原文和 Lean，判 `ok` 冻结）；**由审计台 AI 审核的（兜底和 12-15 前交的清仓批次），formalise 时附了 `refute_claim_k`、初审判 `ok` 的，再找不同渠道、不同家族的模型独立盲审**，任一家判 problem 就拦下；第二家不可用或回复不合规时这条不放行，下一轮再审，不扣次数（冻结后用 `solve` 交的反例不走这一道；靠复核冻结的证伪在公示前另有两家模型复核写法）。覆盖率由审计台 AI 清点 |
 | 3¼. 批量交证明和反例 | 参与者：冻结后用 `solve A<n> proofs.lean --wait` 一次交完；做不出的留着，任何人都能接力（`prove` / `refute` / `solve`） |
@@ -34,6 +34,14 @@
 - [DeepMind Formal Papers](https://github.com/google-deepmind/formal-papers)：记录 arXiv 版本、公理清单由机器从编译结果读、前提能被满足。
 
 三家都没有做「两人独立形式化 + 内核判定等价」，这一步是我们加的。
+
+## 投稿前检查
+
+下载 `desk.py` 后直接运行 `python3 desk.py lean-check formalise meta.json claims.lean --json`。本机先检查元数据、文本和证明方向。默认把 Lean 源码和按目标裁剪的冻结定义送到 MaxLean MCP，检查类型和公理。`meta.json` 留在本机。`second` 只检查盲写的版本。`equiv` 先认证证明，再对同一份代码运行非空洞等价检查，两步都完成才算通过。
+
+`backend` 表示检查位置。`ok` 和 `compiled` 都是 `true` 才能提交。`fail` 表示需要改文件，`fault` 表示检查未完成。所有默认投稿共用网关租户 `pad-submit`，由服务端统一调度。同一系统用户的各进程合计最多同时检查 4 份，每分钟 36 份。每条声明最多 10 万心跳，每个计算请求限时 4 秒，裁剪并包装后最多 256 KiB。繁忙、超时会暂停请求，按提示等待或改用本机检查。
+
+本机模式使用仓库指定的 Lean 和 Mathlib v4.36.0。在 `lean/` 运行 `lake exe cache get`，证明前运行 `lake build Audit.A<n>`（换成实际编号，等价证明要构建两版）。回到仓库根目录执行 `python3 tools/desk.py lean-check formalise meta.json claims.lean --local --json`。已有环境设置 `LEAN_BACKEND=local` 或 `MAXLEAN_ENABLED=0` 也会选择本机。
 
 ## 第一段：形式化
 
