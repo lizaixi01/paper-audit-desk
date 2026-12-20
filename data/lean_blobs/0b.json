@@ -42665,6 +42665,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T18:58:15Z",
      "issue": 5435
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-20T15:17:42Z",
+     "issue": 8884
     }
    ],
    "result": {
@@ -42685,6 +42693,40 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 1.3 in the paper prints the joints bound as L^{(n+1)/n}, which the Lean construction refutes already in n=3 using three coordinate directions on an m-grid. The theorem attributed there to Kaplan–Sharir–Shustin and Quilodrán is L^{n/(n-1)}, so this is an exponent slip and the corrected statement is true. Theorem 1.3 is only introductory context and is not used for the main distinct-distance Theorem 1.1, which is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2015.181.1.2",
+      "venue": "Annals of Mathematics",
+      "year": 2015,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper Theorem 1.3, with n = 3:\n    joints <= C_3 * L^((3+1)/3) = C_3 * L^(4/3).\n\nConstruction:\n  For m >= 1, take all coordinate-axis-parallel lines whose\n  two fixed coordinates lie in {0, 1, ..., m-1}.\n  There are L = 3*m^2 lines and J = m^3 joints at the grid points.\n\nAfter cubing the claimed inequality (all quantities are nonnegative):\n    J <= C_3 * L^(4/3)  iff  J^3 / L^4 <= C_3^3.\nFor this family, J^3 / L^4 = m^9 / (3*m^2)^4 = m / 81 exactly.\n\nm=5: L=75, J=125, J^3=1953125, L^4=31640625, J^3/L^4=5/81 (exact)\nm=10: L=300, J=1000, J^3=1000000000, L^4=8100000000, J^3/L^4=10/81 (exact)\nm=20: L=1200, J=8000, J^3=512000000000, L^4=2073600000000, J^3/L^4=20/81 (exact)\n\nThe exact value J^3/L^4 = m/81 tends to infinity as m tends to infinity.\nTherefore no finite constant C_3 can satisfy the printed inequality\nfor all such line sets, independently of m.\n\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n\ndef det3(a, b, c):\n    \"\"\"Exact determinant of the 3x3 matrix with rows a, b, c.\"\"\"\n    return (\n        a[0] * (b[1] * c[2] - b[2] * c[1])\n        - a[1] * (b[0] * c[2] - b[2] * c[0])\n        + a[2] * (b[0] * c[1] - b[1] * c[0])\n    )\n\n\ndef construct_and_count(m):\n    # A line parallel to coordinate axis d is represented by d together\n    # with the fixed values of the other two coordinates.\n    #\n    # Direction 0: (x, y, z) = (t, y, z), with (y, z) in {0,...,m-1}^2.\n    # Direction 1: (x, y, z) = (x, t, z), with (x, z) in {0,...,m-1}^2.\n    # Direction 2: (x, y, z) = (x, y, t), with (x, y) in {0,...,m-1}^2.\n    fixed0 = {(y, z) for y in range(m) for z in range(m)}  # y,z\n    fixed1 = {(x, z) for x in range(m) for z in range(m)}  # x,z\n    fixed2 = {(x, y) for x in range(m) for y in range(m)}  # x,y\n\n    lines = (\n        {(0, y, z) for (y, z) in fixed0}\n        | {(1, x, z) for (x, z) in fixed1}\n        | {(2, x, y) for (x, y) in fixed2}\n    )\n    L = len(lines)\n\n    # Every joint must be an intersection of two non-parallel lines.\n    # Generate all such pairwise intersections exactly.\n    candidates = set()\n\n    # Directions 0 and 1 meet when their z-coordinates agree.\n    by_z_fixed1 = {}\n    for x, z in fixed1:\n        by_z_fixed1.setdefault(z, []).append(x)\n    for y, z in fixed0:\n        for x in by_z_fixed1.get(z, ()):\n            candidates.add((x, y, z))\n\n    # Directions 0 and 2 meet when their y-coordinates agree.\n    by_y_fixed2 = {}\n    for x, y in fixed2:\n        by_y_fixed2.setdefault(y, []).append(x)\n    for y, z in fixed0:\n        for x in by_y_fixed2.get(y, ()):\n            candidates.add((x, y, z))\n\n    # Directions 1 and 2 meet when their x-coordinates agree.\n    by_x_fixed2 = {}\n    for x, y in fixed2:\n        by_x_fixed2.setdefault(x, []).append(y)\n    for x, z in fixed1:\n        for y in by_x_fixed2.get(x, ()):\n            candidates.add((x, y, z))\n\n    joints = 0\n    for x, y, z in candidates:\n        directions = []\n        if (y, z) in fixed0:\n            directions.append((1, 0, 0))\n        if (x, z) in fixed1:\n            directions.append((0, 1, 0))\n        if (x, y) in fixed2:\n            directions.append((0, 0, 1))\n\n        # A joint in R^3 requires three lines with linearly independent\n        # directions. There are at most three available directions here.\n        if len(directions) == 3 and det3(*directions) != 0:\n            joints += 1\n\n    return L, joints\n\n\ndef main():\n    print(\"Paper Theorem 1.3, with n = 3:\")\n    print(\"    joints <= C_3 * L^((3+1)/3) = C_3 * L^(4/3).\")\n    print()\n    print(\"Construction:\")\n    print(\"  For m >= 1, take all coordinate-axis-parallel lines whose\")\n    print(\"  two fixed coordinates lie in {0, 1, ..., m-1}.\")\n    print(\"  There are L = 3*m^2 lines and J = m^3 joints at the grid points.\")\n    print()\n    print(\"After cubing the claimed inequality (all quantities are nonnegative):\")\n    print(\"    J <= C_3 * L^(4/3)  iff  J^3 / L^4 <= C_3^3.\")\n    print(\"For this family, J^3 / L^4 = m^9 / (3*m^2)^4 = m / 81 exactly.\")\n    print()\n\n    all_checks = True\n    previous_ratio = None\n    for m in (5, 10, 20):\n        L, J = construct_and_count(m)\n        ratio = Fraction(J ** 3, L ** 4)\n\n        expected_L = 3 * m * m\n        expected_J = m ** 3\n        expected_ratio = Fraction(m, 81)\n\n        ok = (\n            L == expected_L\n            and J == expected_J\n            and ratio == expected_ratio\n            and len({(0, 1), (1, 0), (0, 0)}) == 3  # no-op; keeps all exact\n        )\n        all_checks = all_checks and ok\n\n        print(\n            f\"m={m}: L={L}, J={J}, \"\n            f\"J^3={J**3}, L^4={L**4}, \"\n            f\"J^3/L^4={ratio} (exact)\"\n        )\n\n        if previous_ratio is not None and not (ratio > previous_ratio):\n            all_checks = False\n        previous_ratio = ratio\n\n    print()\n    print(\"The exact value J^3/L^4 = m/81 tends to infinity as m tends to infinity.\")\n    print(\"Therefore no finite constant C_3 can satisfy the printed inequality\")\n    print(\"for all such line sets, independently of m.\")\n    print()\n\n    if all_checks:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 1 节的定理 1.3，在 n=3 且取 m 个格点生成的三族坐标轴平行线（L=3m^2，joint 数为 J=m^3）时，J^3/L^4 应不超过与 m 无关的常数 C_3^3，实际是 m/81 并随 m 任意增大。",
+    "at": "2026-12-20T15:17:42Z",
+    "passed": true,
+    "publish_at": "2026-12-20T15:17:42Z"
    }
   },
   "A5448.claim_32": {

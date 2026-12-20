@@ -46859,6 +46859,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-18T00:14:04Z",
      "issue": 6051
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-20T15:17:42Z",
+     "issue": 6051
     }
    ],
    "result": {
@@ -48274,6 +48282,16 @@
   "A8019.claim_17": {
    "original": "p. 15. W_n^1=1·W_{n−1}^1 ∘ Z_n is a 1-Gray code, first=1^n, last=(001)*. W_0^1 contains only the empty word.",
    "plain": "用定理 3 所述的任意一族 Z 列表，递归地给旧列表加 1 前缀，再拼上 Z_n。证明对所有 n≥1 都有正确覆盖、相邻距离和两个端点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8019,
+     "verdict": "problem",
+     "note": "The paper states: 'For any n>=1, W^1_n = 1 . W^1_{n-1} composed with Z_n is a 1-Gray code for W^1_n such that first(W^1_n)=1^n, last(W^1_n)=(001)^*', where Z_n is the code supplied by the preceding recursive construction and Theorem 3. Lean replaces that particular constructed sequence by an arbitrary sequence satisfying the endpoint and Gray-code specifications, thereby asserting a strictly stronger universal implication. The endpoints and the list concatenation are otherwise faithfully represented.",
+     "readback": "Lean asserts that for every sequence Z for which every Z_k is a 1-Gray code of the length-k 1-decreasing words starting with 0 with the prescribed two endpoints, and for every n>=1, the list obtained by prefixing 1 to every word of the recursively built list for length n-1 and then appending Z_n is a 1-Gray code for all length-n 1-decreasing words, beginning with 1^n and ending with (001)^*.",
+     "at": "2026-12-20T15:17:42Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
