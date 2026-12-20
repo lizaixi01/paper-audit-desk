@@ -46104,6 +46104,32 @@
   "A7441.claim_1": {
    "original": "Suppose there exists $P\\in GL(n,\\mathbb{Z})\\cap O(n,\\mathbb{R})$, such that $P^TAP=A_1$, then $G$ is isomorphic to $G_1$.",
    "plain": "这里 $G,G_1$ 是同一个 $\\mathrm{Fin}\\,n$ 上的简单图，$A,A_1$ 是它们的整数邻接矩阵（有边为 1，无边为 0）；$P$ 是整数矩阵，$O(n,\\mathbb{R})$ 条件写成 $P$ 按分量嵌入 $\\mathbb{R}$ 后满足 $P^T P=1$，$GL(n,\\mathbb{Z})$ 条件写成 $\\mathrm{IsUnit}\\,P.\\det$，并假设 $P^T A P=A_1$。结论是存在一个顶点置换 $e$，使 $G.\\mathrm{Adj}\\,i\\,j\\leftrightarrow G_1.\\mathrm{Adj}\\,(e\\,i)\\,(e\\,j)$。证明要点：先由 $P^T P=1$ 在 $\\mathbb{Z}$ 上成立，推出每列恰有一个 $\\pm1$；列正交性又推出这些非零位置互不相同，于是得到置换 $\\sigma$；再计算 $A_1 i j=P_{\\sigma i,i}\\,A_{\\sigma i,\\sigma j}\\,P_{\\sigma j,j}$，利用 $A_1$ 的元素只能是 0 或 1 且 $P_{\\sigma i,i},P_{\\sigma j,j}\\in\\{\\pm1\\}$，得到 $A_1 i j=A_{\\sigma i,\\sigma j}$，取 $e=\\sigma^{-1}$ 即得图同构。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7441,
+     "verdict": "ok",
+     "note": "The printed result says, “Suppose there exists P∈GL(n,Z)∩O(n,R), such that P^TAP=A_1, then G is isomorphic to G_1.” The Lean statement faithfully expresses GL(n,Z) as IsUnit P.det, O(n,R) as PᵀP = I after casting to ℝ, the matrix identity over ℤ, and graph isomorphism as an adjacency-preserving vertex permutation. No correction or alteration of the printed statement is involved.",
+     "readback": "For every natural number n, every pair of simple graphs G and G₁ on Fin n, and every integer n×n matrix P, if P cast to ℝ satisfies PᵀP = I, det(P) is a unit in ℤ, and PᵀA_G P = A_{G₁} over ℤ, then there is a permutation e of the vertices such that G.Adj i j if and only if G₁.Adj (e i) (e j).",
+     "at": "2026-12-20T03:12:39Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ZJYUESTC",
+    "issue": 7441,
+    "at": "2026-12-20T03:12:39Z",
+    "module": "Audit.A7441",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "deepseek-flash",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ZJYUESTC",
