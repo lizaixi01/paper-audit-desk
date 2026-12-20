@@ -2203,6 +2203,70 @@
      "why": "本次只形式化 Theorem 5.4。Theorem 7.3 已有 Python 验证的直接反例（见 W27 报告第 7.4 节），其形式化涉及椭圆曲线 AG 码，工作量远大于第五节的 hull 计算，留待后续形式化。"
     }
    ]
+  },
+  "A8747": {
+   "skipped": [
+    {
+     "label": "Theorem 1.1",
+     "why": "Specializes Theorem 1.2 to the random Gaussian/binary measurement ensembles and combines it with almost-sure uniqueness via random polytope facet geometry and random matrix UUP/ERP (Lemmas 4.1, 4.2, 6.3, 6.5)."
+    },
+    {
+     "label": "Lemma 4.1",
+     "why": "Establishes UUP with oversampling factor log N for i.i.d. Gaussian random matrices via Davidson-Szarek extreme singular value concentration of Wishart matrices, not available in Mathlib."
+    },
+    {
+     "label": "Lemma 4.2",
+     "why": "Establishes UUP with oversampling factor log N for i.i.d. Rademacher/binary random matrices via epsilon-net covering and sub-Gaussian concentration union bounds over all sparse supports."
+    },
+    {
+     "label": "Lemma 4.3",
+     "why": "Establishes UUP with oversampling factor (log N)^6 for random partial Fourier matrices via Rudelson-Vershynin / Bourgain chaining and covering numbers (Section 7 & Appendix)."
+    },
+    {
+     "label": "Proposition 6.1",
+     "why": "States conditional i.i.d. Gaussian law of P^c(t) given V under the random Gaussian matrix ensemble using rotational invariance and conditional distributions of multivariate Gaussians."
+    },
+    {
+     "label": "Lemma 6.2",
+     "why": "Bounds the marginal tail of P^c(t) for Gaussian matrices by integrating the conditional Gaussian tail over the UUP event for ||V||_2."
+    },
+    {
+     "label": "Lemma 6.3",
+     "why": "Establishes ERP for the Gaussian ensemble by combining Lemma 6.2 with a union bound over T^c and the Gaussian UUP event (Lemma 4.1)."
+    },
+    {
+     "label": "Lemma 6.5",
+     "why": "Establishes ERP for the binary ensemble by combining Proposition 6.4 with a union bound over T^c and the binary UUP event (Lemma 4.2)."
+    },
+    {
+     "label": "Lemma 6.6",
+     "why": "Complex-valued Bernoulli Bernstein inequality for random Fourier frequency sampling (with complex vector a in l_2(Z_N) and sub-exponential MGF bound)."
+    },
+    {
+     "label": "Lemma 6.7",
+     "why": "Establishes ERP for the random partial Fourier ensemble via Neumann series expansion, matrix decoupling, and Lemma 6.6."
+    },
+    {
+     "label": "Proposition 7.1",
+     "why": "Metric entropy bound E(U_m, B_X, r) <= C m log N min(r^{-2} log N, 1) for the Fourier X-norm relies on Bourgain's recursive covering lemma (Lemma 10.4) and dual Sudakov minoration (Lemma 10.1)."
+    },
+    {
+     "label": "Lemma 10.1",
+     "why": "Dual Sudakov minoration (Pajor-Tomczak-Jaegermann) bounding covering numbers by Gaussian mean width in Banach spaces, not in Mathlib."
+    },
+    {
+     "label": "Lemma 10.2",
+     "why": "Dudley-type / Rademacher-Gaussian expectation bound E||Zf||_X <= C sqrt(log N) ||f||_2 for the discrete Fourier supremum norm."
+    },
+    {
+     "label": "Corollary 10.3",
+     "why": "Entropy estimate E(B_{l2(E)}, B_X, r) <= C r^{-2} |E| log N obtained by combining dual Sudakov minoration (Lemma 10.1) with Lemma 10.2."
+    },
+    {
+     "label": "Lemma 10.4",
+     "why": "Bourgain's inductive covering-number recursion for the set U_m of m-sparse unit vectors in the Fourier X-norm."
+    }
+   ]
   }
  },
  "claims": {
@@ -41244,9 +41308,6 @@
     }
    }
   },
-  "A3499s8.claim_1": {
-   "original": "If follows that, to compute $I_{P [i - 1..m-1]}$ from $I_{P [i..m-1]}$, we perform a rank query for $P [i - 1]$ immediately before the beginning of $I_{P [i..m-1]}$ and add $C [P [i + 1]] + 1$ to the result, to find the beginning of $I_{P [i - 1..m-1]}$; and we perform a rank query for $P [i - 1]$ at the end of $I_{P [i..m-1]}$ and add $C [P [i + 1]]$ to the result, to find the end of $I_{P [i - 1..m-1]}$."
-  },
   "A4336.claim_5": {
    "original": "If H is a Hermitian matrix and B is a principal submatrix of H, then the eigenvalues of B interlace those of H.",
    "plain": "任意主子矩阵的排序特征值夹在原矩阵相应排序特征值之间；任意有限顶点子集用枚举映射写成 principal submatrix。空子集时公式无实质约束。",
@@ -48355,6 +48416,48 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 3.3 对所有 gap-free 图声称最大度顶点到任意顶点距离≤2；两个孤立点的空图 gap-free，最大度顶点到另一点距离为 ∞。属旁支命题，不影响主定理。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Proposition 3.3 对所有 gap-free 图表述。两个孤立顶点的空图无 gap、每点均最大度，但从0至1无路径，距离为∞。即使图只含一条边外加孤点也一样。预备部分只规定有限简单图，随后无孤立点条件用来讨论 edge ideal；命题本身未写。证明第一句从反设推出距离恰为3，实际需要 y 与 x 连通。补无孤立顶点或只在含边的连通分量陈述即可，边理想与正则性计算可删除孤立点，后续使用不必削弱。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": false,
+     "journal": {
+      "doi": "10.1007/s10801-012-0391-z",
+      "venue": "Journal of Algebraic Combinatorics",
+      "year": 2013,
+      "checked": true,
+      "url": "https://link.springer.com/content/pdf/10.1007/s10801-012-0391-z.pdf#page=7"
+     },
+     "corrected_in": "期刊发表版 (10.1007/s10801-012-0391-z)",
+     "quote": "正式版 Proposition 3.2 已明确要求图无孤立点。"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\ndef reached(n,E,start):\n R={start}\n for _ in range(n):\n  for u,v in E:\n   if u in R or v in R:R.update((u,v))\n return R\n# A7035.1: Lean witness two isolated vertices\nE=[];degree=[sum(v in e for e in E) for v in range(2)]\ngap_free=all(bool(set(e)&set(g)) or any(u in e and v in g or v in e and u in g for u,v in E) for e,g in combinations(E,2))\nassert gap_free and degree[0]==max(degree) and 1 not in reached(2,E,0)\nprint(\"A7035.claim_1\",gap_free,degree,sorted(reached(2,E,0)))\n\nprint(\"CONFIRMED\")\n",
+     "output": "A7035.claim_1 True [0, 0] [0]\nCONFIRMED\n"
+    },
+    "fact": "Proposition 3.3 对所有 gap-free 图表述。两个孤立顶点的空图无 gap、每点均最大度，但从0至1无路径，距离为∞。即使图只含一条边外加孤点也一样。预备部分只规定有限简单图，随后无孤立点条件用来讨论 edge ideal；命题本身未写。证明第一句从反设推出距离恰为3，实际需要 y 与 x 连通。补无孤立顶点或只在含边的连通分量陈述即可，边理想与正则性计算可删除孤立点，后续使用不必削弱。",
+    "at": "2026-12-20T08:43:28Z",
+    "passed": false
    }
   },
   "A7056.claim_9": {
@@ -49033,23 +49136,73 @@
   },
   "A7500.claim_5": {
    "original": "Consider the subset $P_i\\subset P$ and the region $T_i$, for some fixed $i \\in \\{2,\\ldots, k+1\\}$. Let $B_i$ be the segment $\\overline{x_{i-1}x_{i+2}}$. The point set $P_i$ naturally comes with a partial order $\\prec$, where $p\\prec q$ if $p\\neq q$ and $q \\in \\conv(B_i\\cup p)$. Set $\\alpha = 3n^{-1/3}\\log n$. By Dilworth's Theorem [dil], $P_i$ contains either a chain of size at least $|P_i|^{1-\\alpha}$ or an antichain of size at least $|P_i|^{\\alpha}$ with respect to $\\prec$.",
-   "plain": "读法：n 取充分大（原文 n≥n0，n0 是未给出的充分大绝对常数；Lean 写作 ∀ᶠ n in Filter.atTop），k=⌈n^{2/3}⌉，i∈{2,…,k+1}，P_i=T_i∩P 满足 |P_i|≥N/2^{40k}（N=⌊2^{n+6n^{2/3}log n}⌋，log 以 2 为底），B_i 是线段 x_{i−1}x_{i+2}，端点记为 a,b；≺ 定义为 p≠q 且 q∈conv(B_i∪{p})，Lean 里即 q∈convexHull ℝ {a,b,p}；α=3n^{−1/3}log n。Dilworth：存在链 C⊆P_i 且 |C|≥|P_i|^{1−α}，或存在反链 A⊆P_i 且 |A|≥|P_i|^α。大小界用实数幂写成 (P.card:ℝ)^(1−α)≤C.card 与 (P.card:ℝ)^α≤A.card；链/反链按 r 两两可比/不可比；≺ 的严格偏序性质（非自反、传递）作为显式前提。"
+   "plain": "读法：n 取充分大（原文 n≥n0，n0 是未给出的充分大绝对常数；Lean 写作 ∀ᶠ n in Filter.atTop），k=⌈n^{2/3}⌉，i∈{2,…,k+1}，P_i=T_i∩P 满足 |P_i|≥N/2^{40k}（N=⌊2^{n+6n^{2/3}log n}⌋，log 以 2 为底），B_i 是线段 x_{i−1}x_{i+2}，端点记为 a,b；≺ 定义为 p≠q 且 q∈conv(B_i∪{p})，Lean 里即 q∈convexHull ℝ {a,b,p}；α=3n^{−1/3}log n。Dilworth：存在链 C⊆P_i 且 |C|≥|P_i|^{1−α}，或存在反链 A⊆P_i 且 |A|≥|P_i|^α。大小界用实数幂写成 (P.card:ℝ)^(1−α)≤C.card 与 (P.card:ℝ)^α≤A.card；链/反链按 r 两两可比/不可比；≺ 的严格偏序性质（非自反、传递）作为显式前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7500,
+     "verdict": "ok",
+     "note": "The paper says: “By Dilworth's Theorem, P_i contains either a chain of size at least |P_i|^{1-α} or an antichain of size at least |P_i|^{α} with respect to ≺.” The Lean formulation explicitly supplies the strict partial-order conditions (irreflexivity and transitivity) and says exactly that either a comparable subset of the first size or an incomparable subset of the second size exists. Its eventual quantifier matches the proof's sufficiently large n, and the relation is the convex-hull relation printed in the paper.",
+     "readback": "For all sufficiently large natural n, for every natural k and i, real α, finite planar point set P in general position, endpoints a,b, and relation r, if k = ceil(n^(2/3)), 2 ≤ i ≤ k+1, |P| is at least floor(2^(n+6n^(2/3)log_2 n))/2^(40k), α = 3n^(-1/3)log_2 n, r is defined by r(p,q) iff p≠q and q lies in the convex hull of {a,b,p}, and r is irreflexive and transitive on P, then P contains either a chain C of size at least |P|^(1-α) or an antichain A of size at least |P|^α.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_1": {
    "original": "Each nonempty class $C$ of $n$-permutations contains exactly one 132-avoiding permutation.",
-   "plain": "对任意 $n$ 和任意 $n$-置换 $p$，在其等价类（左到右极小值及其位置相同）中，恰有一个 132-avoiding 置换。Lean 中把“类”展开为 SameClass p q，故陈述为存在唯一的 q 与 p 同类且避开 132。"
+   "plain": "对任意 $n$ 和任意 $n$-置换 $p$，在其等价类（左到右极小值及其位置相同）中，恰有一个 132-avoiding 置换。Lean 中把“类”展开为 SameClass p q，故陈述为存在唯一的 q 与 p 同类且避开 132。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper says: \"Each nonempty class C of n-permutations contains exactly one 132-avoiding permutation.\" Quantifying over every p represents exactly the nonempty classes, and SameClass correctly records equality of the left-to-right minima and their positions. There is no material discrepancy; the n = 0 case is also true.",
+     "readback": "For every natural number n and every permutation p of Fin n, there exists a unique permutation q of Fin n that avoids the pattern 132 and has exactly the same left-to-right minima, in the same positions and with the same values, as p.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7520.claim_2": {
    "original": "Tv = 0, ‖v‖ = ‖f‖ = 1: |(v,f)|² Δ_T(v) = Δ_T(f).",
-   "plain": "第 12 页。自伴算子用厄米矩阵表示。单位向量 v、f 各自由任意酉矩阵 V、F 的首列给出。每个单位向量都可扩充为这样的基。其余列是正交补的标准正交基，删除相应基下矩阵的首行列求限制二次型的行列式。"
+   "plain": "第 12 页。自伴算子用厄米矩阵表示。单位向量 v、f 各自由任意酉矩阵 V、F 的首列给出。每个单位向量都可扩充为这样的基。其余列是正交补的标准正交基，删除相应基下矩阵的首行列求限制二次型的行列式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "The paper says: 'Let T:C^n to C^n be a self-adjoint linear map that annihilates a unit vector v' and concludes |(v,f)|^2 Delta_T(v) = Delta_T(f) for every unit f. A unit vector in finite-dimensional complex space can always be taken as the first column of a unitary matrix, so using unitary V and F is faithful. The submatrix after deleting the first row and column computes the determinant on f-perp (or v-perp), as required.",
+     "readback": "For every dimension n+1, every Hermitian T, and every unitary basis matrix V whose first basis vector v is annihilated by T, and for every unitary matrix F with first basis vector f, one has |<v,f>|^2 times the determinant of T on the orthogonal complement of v equal to the determinant of T on the orthogonal complement of f.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7520.claim_3": {
    "original": "λᵢ(A)=0: det(B* A B) = (−1)^{n−1} p′_A(0) |det [ B vᵢ ]|².",
-   "plain": "第 13 页。阶数 n+1，A 的第 i 个特征值为零，B 是任意 (n+1)×n 复矩阵。把对应特征向量作为最右列拼接。p 是 det(zI−A)，在零点取导。"
+   "plain": "第 13 页。阶数 n+1，A 的第 i 个特征值为零，B 是任意 (n+1)×n 复矩阵。把对应特征向量作为最右列拼接。p 是 det(zI−A)，在零点取导。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "The paper states the Cauchy-Binet type formula det(B* A B) = (-1)^{n-1} p'_A(0) |det [B v_i]|^2 for an n by n Hermitian A with zero eigenvalue and any n by (n-1) matrix B. Lean's matrix has size n+1, so B has the required (n+1) by n size and the exponent is correctly (-1)^n. Appending the eigenvector in the last column and taking Complex.normSq of the determinant matches |det|^2.",
+     "readback": "Let A be an (n+1) by (n+1) complex Hermitian matrix with a unitary eigenbasis U, real eigenvalues d, and d_i=0, so U's ith column is a unit zero eigenvector. Then for every (n+1) by n complex matrix B, det(B* A B) equals (-1)^n times p_A'(0) times the squared modulus of the determinant of the matrix formed by appending that ith eigenvector as the last column to B, where p_A is det(x I - A).",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7519.claim_3": {
    "original": "Corollary 3. NC_k(n) = NN_k(n), where NC_k(n) is the number of k-noncrossing partitions of [n], and NN_k(n) is the number of k-nonnesting partitions of [n].",
-   "plain": "同上定义。claim_3：对所有 n,k，满足 IsPartition P ∧ cr P < k 的 partition 个数等于满足 IsPartition P ∧ ne P < k 的个数。"
+   "plain": "同上定义。claim_3：对所有 n,k，满足 IsPartition P ∧ cr P < k 的 partition 个数等于满足 IsPartition P ∧ ne P < k 的个数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7519,
+     "verdict": "ok",
+     "note": "The paper says: 'Letting l>n, Corollary 2 becomes ... NC_k(n)=NN_k(n)', where NC_k counts k-noncrossing partitions and NN_k counts k-nonnesting partitions. Since every partition has nesting number at most n, the auxiliary choice l>n makes the l-bound automatic, so Lean's omission of l and its comparison of cr(P)<k with ne(P)<k faithfully express the printed corollary. The strict bound is preserved.",
+     "readback": "For every n and k, the number of set partitions of an n-element set whose crossing number is strictly less than k equals the number whose nesting number is strictly less than k.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7552.claim_3": {
    "original": "κ⁻¹(0)=0; κ⁻¹ continuous and strictly increasing; lim_{r→1⁻} κ⁻¹(r)=∞.",
@@ -49814,6 +49967,17 @@
   "A8676.claim_1": {
    "original": "Lemma 2.1. Let H be a monoid. 2. Suppose that H is atomic. Then H is either half-factorial or for every N ∈ N there is an element a_N ∈ H such that |L(a_N)| > N.",
    "plain": "Monoid H。IsAtomicMonoid H：每个 a≠1 都有分解成有限个 Irreducible 元素的 List（l.prod=a）。lengthsSet a = {n | 存在一个 Irreducible 分解 l，l.prod=a 且 l.length=n}。HalfFactorial H = 所有 lengthsSet a 都是 Subsingleton（即每个元素的分解长度唯一）。claim_1：若 H atomic，则 H half-factorial 或 ∀N, ∃a, N < (lengthsSet a).ncard。只写 Lemma 2.1 第 2 部分；第 1 部分（ACC 条件）在 skipped。"
+  },
+  "A8702.claim_3": {
+   "original": "main.tex L359–366. Let $Z_k$ be the random variable with value\n$n^{-1}\\rank(\\alpha_1\\alpha_2\\cdots\\alpha_k)$, where\n$\\alpha_1,\\alpha_2,\\dots,\\alpha_k$ are randomly selected members of $\\On$. Then\n\\[\nM_k=\\lim_{n\\to\\infty}\\E(Z_k)=1/(1+k)\\quad\\text{for all } k\\ge1.\n\\]",
+   "plain": "固定正整数 k，从全体保序自映射中独立均匀抽取 k 个，按右作用的顺序逐个复合。复合映射的秩除以 n 的期望趋于 1/(1+k)。"
+  },
+  "A7033s2.claim_1": {
+   "original": "Let $n\\geq3$ be a positive integer. Then $t(n,3,4)\\leq {n \\choose 2}-n+1$."
+  },
+  "A8731.claim_7": {
+   "original": "Let $n \\geq d \\geq 2 m$. There exists a subset $\\cA \\subset \\{0,1\\}^d$ such that $||a||_1 = m, \\forall a \\in \\cA$, under bandit feedback, one has $\\inf_{\\text{strategies}}\\sup_{\\text{adversaries}} R_n \\geq 0.02 m \\sqrt{d n}$, where the infimum and the supremum are taken over the class of strategies for the ``player'' and for the ``adversary'' as defined in the introduction.",
+   "plain": "For all integers n >= d >= 2m (m >= 1), there exists a nonempty subset A of {0,1}^d with ||a||_1 = m for all a in A such that under bandit feedback, every (possibly randomized) player strategy incurs worst-case regret at least 0.02 * m * sqrt(d * n) against some adversary."
   }
  }
 }

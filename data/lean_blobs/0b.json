@@ -40015,6 +40015,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section 3.2 the paper prints the output variables as $a_i=c_{i,n}$ (column entries), while its own wording says they are the “last row” and the recurrence requires $a_i=c_{n,i}$ (formalised as $c\\,n\\,(i+1)$). The Lean refutation targets the printed column index, whereas the corrected row-index statement is proved. This is an index-transposition slip and does not affect the main result, Theorem 2.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ipl.2011.02.001",
+      "venue": "Information Processing Letters",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=2, s=1, f constant true, w=(False, False)\nb_i = [1, 1]\nsorted b_i descending = [1, 1]\npaper outputs a_i=c_{i,n} = [0, 1]\nactual s(f,w)=0; actual s(f,w)<=s is True\nf(w)=True; paper implementation evaluates to False\nglobal actual condition = True\nglobal printed conjunction = False\nThe displayed a_i=c_{i,n} outputs do not give the sorted a_i and make the printed constraint false although the actual sensitivity constraint is true.\nCONFIRMED\n",
+     "script": "from itertools import product\n\n# Paper definitions:\n# w is a bit string of length n, w^{{i}} flips bit i (1-based in paper).\n# f is a Boolean function.\n# s(f,w) = number of coordinates i for which f(w^{{i}}) != f(w).\n\nn = 2\ns = 1\nf = lambda w: True          # Lean counterexample: constant true on Fin 2\nw0 = (False, False)\n\ndef flip_one(w, i0):\n    \"\"\"Flip coordinate i0 (0-based).\"\"\"\n    v = list(w)\n    v[i0] = not v[i0]\n    return tuple(v)\n\ndef sensitivity_at(f, w):\n    base = f(w)\n    return sum(f(flip_one(w, i)) != base for i in range(len(w)))\n\n# Paper: b_i denotes f(w^{{i}}), i = 1,...,n.\nb = [f(flip_one(w0, i)) for i in range(n)]\n\n# Paper dynamic-programming table c_{i,j}:\n# c_{i,j}=1 iff at least j of b_1,...,b_i are 1.\n# Base: c_{i,0}=1 and c_{i,j}=0 for i<j.\n# Recurrence: c_{i,j} = (c_{i-1,j-1} and b_i) or c_{i-1,j}.\nc = [[False] * (n + 1) for _ in range(n + 1)]\nfor i in range(n + 1):\n    c[i][0] = True\n\nfor i in range(1, n + 1):\n    for j in range(1, i + 1):\n        c[i][j] = ((c[i - 1][j - 1] and b[i - 1])\n                   or (c[i - 1][j] if j <= n else False))\n\n# Displayed output indices in the paper: a_i = c_{i,n}, i=1,...,n.\nprinted_a = [c[i][n] for i in range(1, n + 1)]\n\n# The genuinely descending-sorted b_i's.\nsorted_a = sorted(b, reverse=True)\n\n# Paper's printed implementation for s(f,w) <= s:\n# (!f(w) & !a_{s+1}) | (f(w) & a_{n-s}), with 1-based a indices.\nfw = f(w0)\nprinted_expr = ((not fw and not printed_a[s]) or\n                (fw and printed_a[n - s - 1]))\n\nactual_count = sensitivity_at(f, w0)\nactual_statement = (actual_count <= s)\n\n# Check every w as in the global constraint; here f is constant, but do it exactly.\nglobal_printed_ok = True\nglobal_actual_ok = True\nfor w in product((False, True), repeat=n):\n    bw = [f(flip_one(w, i)) for i in range(n)]\n    cw = [[False] * (n + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        cw[i][0] = True\n    for i in range(1, n + 1):\n        for j in range(1, i + 1):\n            cw[i][j] = ((cw[i - 1][j - 1] and bw[i - 1]) or cw[i - 1][j])\n    aw = [cw[i][n] for i in range(1, n + 1)]\n    fval = f(w)\n    expr = ((not fval and not aw[s]) or\n            (fval and aw[n - s - 1]))\n    global_printed_ok &= expr\n    global_actual_ok &= (sensitivity_at(f, w) <= s)\n\nprint(f\"n={n}, s={s}, f constant true, w={w0}\")\nprint(f\"b_i = {[int(x) for x in b]}\")\nprint(f\"sorted b_i descending = {[int(x) for x in sorted_a]}\")\nprint(f\"paper outputs a_i=c_{{i,n}} = {[int(x) for x in printed_a]}\")\nprint(f\"actual s(f,w)={actual_count}; actual s(f,w)<=s is {actual_statement}\")\nprint(f\"f(w)={fw}; paper implementation evaluates to {printed_expr}\")\nprint(f\"global actual condition = {global_actual_ok}\")\nprint(f\"global printed conjunction = {global_printed_ok}\")\n\nif global_actual_ok and not global_printed_ok:\n    print(\"The displayed a_i=c_{i,n} outputs do not give the sorted a_i and make the printed constraint false although the actual sensitivity constraint is true.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3.2节中关于约束 s(f,w)≤s 的显示输出索引实现 a_i=c_{i,n}，在 n=2、s=1、f 恒为真、w=(0,0) 时，单独该约束的真值应为 true（因为 s(f,w)=0≤1），实际是 false（c_{1,2}=false 使 f(w)∧a_{n-s}=false）。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5108.claim_19": {
@@ -44389,6 +44423,46 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Section 2 tensors (iii) 等式按印刷版要求严格保持所有张量；最小范数自模上的常顶映射保 Q 序，但零标量已使等式失效，属旁支性质。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "第2节 tensor 第(iii)项对一般 Q-order-preserving map 要求张量等式。取 Q=X=Y={0,1}、乘法和张量均为 min、Q-order 为 x⇒y，f 恒为1。f 保持 Q-order，但 r=0,x=1 时 min(0,f(1))=0，f(min(0,1))=1。一般的正确条件是 r⊗f(x)≤f(r⊗x)，可由张量伴随关系直接推出双向。该项属于背景性质；同一节已另行陈述左伴随保张量，Q-Mod 同态仍由保任意并和保张量等式定义，后文主结论使用这些较强性质，修正不改变主定理范围。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2021.11.007",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\nQ = (0, 1)\nsup = lambda xs: max(xs, default=0)\nsets = [tuple(x for x, b in zip(Q, mask) if b) for mask in product((0, 1), repeat=2)]\nmul = min\nimp = lambda x, y: int(x <= y)\ntensor = mul\n# Q is a complete lattice and min distributes over all finite joins (including empty).\nassert all(mul(r, sup(S)) == sup(mul(r, s) for s in S) for r in Q for S in sets)\nassert all(imp(tensor(r, x), y) == imp(r, imp(x, y)) for r, x, y in product(Q, repeat=3))\n# Weights and their enriched suprema in the self-enrichment Q.\nfor w in product(Q, repeat=2):\n    if all(mul(w[y], imp(x,y)) <= w[x] for x,y in product(Q,repeat=2)):\n        assert any(all(imp(z,y)==min(imp(w[x],imp(x,y)) for x in Q) for y in Q) for z in Q)\nf = lambda x: 1\nassert all(imp(x, y) <= imp(f(x), f(y)) for x, y in product(Q, repeat=2))\nlhs, rhs = tensor(0, f(1)), f(tensor(0, 1))\nprint('Q-order preserving:', True, 'tensor equality at r=0,x=1:', lhs, rhs)\nassert lhs == 0 and rhs == 1\nprint('CONFIRMED')\n",
+     "output": "Q-order preserving: True tensor equality at r=0,x=1: 0 1\nCONFIRMED\n"
+    },
+    "fact": "第2节 tensor 第(iii)项对一般 Q-order-preserving map 要求张量等式。取 Q=X=Y={0,1}、乘法和张量均为 min、Q-order 为 x⇒y，f 恒为1。f 保持 Q-order，但 r=0,x=1 时 min(0,f(1))=0，f(min(0,1))=1。一般的正确条件是 r⊗f(x)≤f(r⊗x)，可由张量伴随关系直接推出双向。该项属于背景性质；同一节已另行陈述左伴随保张量，Q-Mod 同态仍由保任意并和保张量等式定义，后文主结论使用这些较强性质，修正不改变主定理范围。",
+    "at": "2026-12-20T08:47:32Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:47:32Z"
    }
   },
   "A5556.claim_73": {
@@ -47187,11 +47261,31 @@
   },
   "A7504.claim_2": {
    "original": "A permutation $p$ is indecomposable if and only if $N(p)$ is indecomposable.",
-   "plain": "对任意 $n$ 和 $n$-置换 $p$，p 不可分解当且仅当它的规范化 N(p) 不可分解。原文的不可分解指不能切成前后两段使前段所有元素都大于后段所有元素；N(p) 取 p 所在等价类中唯一的 132-avoiding 置换。"
+   "plain": "对任意 $n$ 和 $n$-置换 $p$，p 不可分解当且仅当它的规范化 N(p) 不可分解。原文的不可分解指不能切成前后两段使前段所有元素都大于后段所有元素；N(p) 取 p 所在等价类中唯一的 132-avoiding 置换。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper states: \"A permutation p is indecomposable if and only N(p) is indecomposable.\" The Lean indecomposability condition is the stated existence of a cut with every entry before the cut larger than every entry after it, and N is defined via the same-class 132-avoiding permutation. The statement matches.",
+     "readback": "For every n and every n-permutation p, p is indecomposable if and only if its normalization N(p), namely the 132-avoiding permutation in its class, is indecomposable.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7529.claim_4": {
    "original": "k ≥ c (√2)^{t²−3t+2} implies a k-colouring of K_{2^k+1} of odd girth > 2^t.",
-   "plain": "常数 c 取证明末尾的精确无穷乘积 ∏_{i≥0}(1+2⁻ⁱ)，不用近似值替代。t 和 k 为正整数，指数用 (t−1)(t−2) 表示，t=1 时指数为零。奇围长严格大于 2^t 写成至少 2^t+1。"
+   "plain": "常数 c 取证明末尾的精确无穷乘积 ∏_{i≥0}(1+2⁻ⁱ)，不用近似值替代。t 和 k 为正整数，指数用 (t−1)(t−2) 表示，t=1 时指数为零。奇围长严格大于 2^t 写成至少 2^t+1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Corollary 6：证明最后明确 c=∏_{i≥0}(1+1/2^i)≈4.7685，HasProd 保留该定义。t≥1 时自然数表达 (t−1)(t−2) 与 t²−3t+2 一致（t=1,2 时均0）；整数 odd girth 严格大于 2^t 等价于 ≥2^t+1。",
+     "readback": "存在正数 c，它是从 i=0 起的无穷乘积 ∏(1+2^(−i))。对正整数 t,k，若 k 不小于 c 乘 √2 的 (t−1)(t−2) 次幂，则有 2^k+1 顶点的完全图 k 色染色，所有单色奇圈长度至少 2^t+1。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7559.claim_2": {
    "original": "Lemma 3.2 Let G be a graph on n vertices with m edges, then LEL(G) ≤ √(2m) < 2m.",
@@ -47770,9 +47864,6 @@
    "original": "p. 8, ll. 536–538. Convergence of the weighted series.",
    "plain": "按 |M(2i+1,i+1)| 计数，再乘以 φ 的负 i 次幂，级数收敛。"
   },
-  "A1640s6.claim_1": {
-   "original": "Let $\\lambda\\vdash n$ be a partition of $n$ and $A\\subseteq[n]$   such that $\\lambda(A)=\\lambda$. Then \n\\[\n\\indicator{Q(A)}=\\indicator{C_\\lambda}.\n\\]"
-  },
   "A8373.claim_6": {
    "original": "The minimum source-DC cut in $\\mathcal{G}(k,n-k,r,d)$ is at least $M$, when $d\\le n-\\left\\lceil\\frac{k}{r}\\right\\rceil-k+2$.",
    "plain": "在附录 C 的信息流图 $\\mathcal{G}(k, n-k, r, d)$ 中（假设 $(r+1) \\mid n$、$k \\ge 1$、$r \\ge 1$、$1 \\le d \\le n$、$M > 0$；注：原文第 1114 行写 $\\Gamma_j^{\\mathrm{in}}, \\Gamma_j^{\\mathrm{out}}, j \\in [n]$ 为笔误，与第 1123-1124 行容量定义一致应为 $j \\in [n/(r+1)]$），当 $d \\le n - \\lceil k/r \\rceil - k + 2$ 时，任意将全体源节点 $\\{X_i\\}$ 与任一数据收集器 $\\mathrm{DC}_D$（$|D| = n - d + 1$）分离的割 $(U, U^c)$ 其容量均至少为 $M$（在 $\\mathbb{R}_{\\ge 0} \\cup \\{\\infty\\}$ 中衡量）。",
@@ -47977,6 +48068,41 @@
   "A8681.claim_6": {
    "original": "Let q>3. Then an [n,k,d] Euclidean LCD code over F_q exists if there is an [n,k,d] linear code over F_q.",
    "plain": "由 Corollary 4.3 的缩放码给出，参数保持由非零缩放保持重量与维数。已证明。"
+  },
+  "A8702.claim_14": {
+   "original": "main.tex L1057–1060. $|E(\\Cn)|=2^{n-1}$. Furthermore,\n$R=|E(\\Cn)|/|\\Cn|\\sim\\sqrt{\\pi n}\\,(n+1)/2^{n+1}$.",
+   "plain": "受限保序映射中复合自身后不变的映射数为 2 的 n−1 次方。其占比与文中给定函数之比趋于 1。"
+  },
+  "A7296s20.claim_1": {
+   "original": "E_n^{*(-k)}(\\lambda)=\\sum_{m=0}^{k}\\binom{k}{m}\\frac{1}{2^{m}}W_n^{(-m)}(\\lambda)."
+  },
+  "A8731.claim_4": {
+   "original": "The regret of OSMD with $F(x) = \\sum_{i=1}^d x_i \\log x_i - \\sum_{i=1}^d x_i$ (and $\\cD = (0, +\\infty)^d$) and any non-negative unbiased loss estimate $\\tz_t(i) \\geq 0$ satisfies $$R_n \\leq \\frac{m \\log \\frac{d}{m}}{\\eta} + \\frac{\\eta}{2} \\sum_{t=1}^n \\sum_{i=1}^d x_t(i) \\tilde{z}_t(i)^2 .$$ In particular, with the estimate \\eqref{eq:semibanditestimate} and $\\eta= \\sqrt{2 \\frac{m \\log{d}{m}}{n d}}$, $$R_n \\leq \\sqrt{2 m d n \\log \\frac{d}{m}} .$$",
+   "plain": "The regret of OSMD with negative entropy F(x) = sum_i (x_i log x_i - x_i) on D = (0,+infty)^d and any non-negative unbiased loss estimate z_tilde_t >= 0 satisfies R_n <= (m log(d/m))/eta + (eta/2) * sum_{t=1}^n sum_{i=1}^d E[x_t(i) z_tilde_t(i)^2] (taking the intended expectation E as in line 486; the printed display omits E, and eta writes log{d}{m} for log(d/m)). In particular, with the semi-bandit estimate (4) and eta = sqrt(2 m log(d/m) / (n d)) (for m < d), R_n <= sqrt(2 m d n log(d/m))."
+  },
+  "A8731.claim_10": {
+   "original": "The following inequality holds for any $x\\ge x_0$ with $x_0\\in(0,1)$: $$-\\log(x) \\le -(x-1)+\\frac{(x-1)^2}{2x_0}.$$",
+   "plain": "For any real x_0 in (0, 1) and any x >= x_0, -log(x) <= -(x - 1) + (x - 1)^2 / (2 x_0)."
+  },
+  "A8747.claim_3": {
+   "original": "Let f^sharp be any l_1-minimizer to (P_1) and rearrange the entries of f^sharp in decreasing order of magnitude |f^sharp|_{(1)} >= ... >= |f^sharp|_{(N)}. Under the hypotheses of Lemma 2.1, the m-th largest entry of f^sharp obeys |f^sharp|_{(m)} <= C_p * R * |T|^{-1/p} for all m > 2|T|.",
+   "plain": "在 Lemma 2.1 的条件下，对满足弱 l_p（或 l_1）条件的信号 f 取前 |T| 大分量支撑集 T，则任意 l_1 极小解 f^sharp 的第 m 大绝对值分量（m > 2|T|）满足 |f^sharp|_{(m)} <= C_p * R * |T|^{-1/p}。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8747,
+    "at": "2026-12-20T08:34:18Z",
+    "module": "Audit.A8747",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }

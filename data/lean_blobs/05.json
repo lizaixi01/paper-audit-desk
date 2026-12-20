@@ -45244,6 +45244,30 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches_paper": "second",
+      "difference": "原版从 n≤2*l 与 l≤n-3 出发；第二版加 3≤n 且写 n/2≤l 与 rainbowSizeAtMost。",
+      "why": "原式 n/2≤ℓ≤n−3 在通常整数读法下可行参数满足 n≥6；第一版在 n=l=0 下溢制造虚假反例，第二版恢复 n≥3 与正阶连通图。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "matches": "second"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版把 n−3 按自然数截断，未要求 n≥3，允许 n=l=0。第二版明确使用 n≥3，以及实数 n/2≤l、自然数 l≤n−3，并用存在连通图及三元组彩虹树表达 t 的上界。",
+      "why": "论文前文定义 k-rainbow index 对 2≤k≤n 的连通图，当前 k=3；原式 n/2≤ℓ≤n−3 中下限和上限按通常整数读，任何可行参数满足 n≥6。第一版在 n=l=0 的自然数下溢产生虚假范围，Lean 的反证恰只使用这点。第二版的 n≥3 和正阶连通图恢复论文的原参数域，颜色量化与定义一致。"
+     }
+    ],
+    "at": "2026-12-20T08:42:09Z",
+    "rule": 2
    }
   },
   "A7035.claim_2": {
@@ -46781,6 +46805,21 @@
   "A8681.claim_14": {
    "original": "Let C be [n,k] with h=h_E(C)>0 and L:C->F_q^t linear with C=Ker(L)+Hull(C). If Rank(L)<h then C_L is not Euclidean LCD.",
    "plain": "C_L 按原文式 (2) 编码为 c 映到 (c,Lc) 的像；分解条件逐点编码。已证明（取 hull 中被 L 杀死的非零元）。"
+  },
+  "A8702.claim_10": {
+   "original": "main.tex L867–880. The probability distribution for the random variable $Z_n(\\alpha)$, the component\nnumber of a random $\\alpha\\in\\Cn$, is given by\n\\begin{equation}\\tag{3.9}\n\\Pr(Z_n=k)=p(n,k)=\\frac{k(n+1)(n-1)(n-2)\\cdots(n-k+1)}{2(2n-1)(2n-2)\\cdots(2n-k)}\n\\quad\\text{for } k=1,2,\\dots,n.\n\\end{equation}\nAs $n$ increases, $Z_n$ approaches in distribution and in moments the random\nvariable $Z$, where $p_k=\\Pr(Z=k)=k/2^{k+1}$ for $k=1,2,\\dots$. In particular,\nthe limiting values of the mean and variance are $3$ and $2$ respectively.\nFurthermore, for $n>1$, the probability sequence is bi-modal, with modes $k=1$\nand $k=2$, and is strictly monotonically decreasing for $k>2$, features shared\nwith the limiting distribution $Z$.",
+   "plain": "对逐点不超过恒等映射的保序映射，保留式(3.9)、离散分布逐点收敛、全部非负整数阶矩收敛、极限均值与方差，以及有限和极限分布的双众数和下降性。有限分布在支持集之外自动为零。"
+  },
+  "A8707.claim_7": {
+   "original": "For the non-clairvoyant scheduling problem of $2$ jobs, any algorithm that achieves $(1+\\lambda)$-consistency must be at least $1 + (1/(1+6\\lambda))$-robust for a $\\lambda \\in (0,1/3)$.",
+   "plain": "对 2 个作业的带预测非先知调度问题及任意 λ ∈ (0, 1/3)，任何达到 (1+λ)-一致性的非先知调度算法的鲁棒性 γ 至少为 1 + 1/(1+6λ)。"
+  },
+  "A8707.claim_12": {
+   "original": "If $\\mathcal{P}$ is feasible, there exists a solution such that for all $1 < k < y$, if $p_k > 0$, then the preceding robustness constraints $\\mathcal{C}(k')$ for $1 \\le k' < k$ are all tight.",
+   "plain": "在附录 A 的线性规划 P 中（y ≥ 2B - 1, β ≤ γ），若 P 可行，则存在可行解 p 使得对任意 1 < k < y，若 p_k > 0，则之前所有鲁棒性约束 C(k')（1 ≤ k' < k）均取等号（紧约束）。"
+  },
+  "A7296s2.claim_1": {
+   "original": "y_2(n,k;\\lambda)=\\frac{1}{(2k)!}\\sum_{j=0}^{k}\\binom{k}{j}2^{k-j}\\sum_{l=0}^{j}\\binom{j}{l}(2l-j)^{n}\\lambda^{2l-j}."
   }
  }
 }

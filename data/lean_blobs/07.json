@@ -41902,6 +41902,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The false printed claim is in §4: after defining QParMap, the paper says Lemma Qmap-extend makes QMap a full subcategory of QParMap. Lemma Qmap-extend only gives the faithful, bottom-at-⋆ extension into Y_+, and fullness fails, e.g. the Q-map qTau : Unit → Option ∅ cannot factor through qIncl; replacing “full” by faithful/non-full repairs it. The later argument only needs the embedding/restriction to total Q-maps, and the desk's main theorem (Theorem 3.13) is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109441",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Q = two-element Boolean frame {0<1} (classically corresponding to Prop)\nQ is lean: True\nX = Unit, Y = Empty, Y_+ = Option Empty = {none}\ntau = qTau = graph of Unit -> Option Empty sending () to none\ntau(unit, none) = 1\ntau is a QArrow in QParMap: True\ntau right adjoint value at (none, unit) = 1\nNumber of QArrows in QMap(Unit, Empty): 0\nNumber of QArrows in QParMap(Unit, Empty) = QArrow(Unit, Option Empty): 1\nValues of QArrows in QParMap(Unit, Empty): [1]\nNumber in image of QMap(Unit, Empty) under the embedding: 0\nImage value(s) from the unique non-arrow Q-relation Unit -> Empty: [0]\ntau has a preimage in Hom_QMap(Unit, Empty): False\ntau is a Set-graph to Y_+ (constant none): True\nFullness fails: tau belongs to Hom_QParMap(Unit, Empty),\nbut no Q-map Unit -> Empty has qIncl(g) = tau.\nIndeed the only possible embedded value at ((), none) is 0, while tau has 1.\nCONFIRMED\n",
+     "script": "# Standard-library only, exact integer (Boolean frame) computations.\n# We model the two-element Boolean frame Q = {0 < 1}, corresponding\n# classically to Lean's Prop: bottom = False = 0, top/unit = True = 1,\n# join = max, meet = min, multiplication = meet.\n\nfrom itertools import product\n\nQ = (0, 1)\nBOT, ONE = 0, 1\n\n\ndef qmul(a, b):\n    # Multiplication in a frame is binary meet.\n    return min(a, b)\n\n\ndef qjoin(a, b):\n    return max(a, b)\n\n\ndef sup(vals):\n    vals = list(vals)\n    return max(vals, default=BOT)\n\n\ndef inf(vals):\n    vals = list(vals)\n    return min(vals, default=ONE)  # top is the empty infimum\n\n\ndef qi(q, r):\n    # Paper: q -> r is the join of all p with p*q <= r.\n    return max(p for p in Q if qmul(p, q) <= r)\n\n\ndef qid(X):\n    # Identity Q-relation on X.\n    return {(x, x2): (ONE if x == x2 else BOT)\n            for x in X for x2 in X}\n\n\ndef comp(xi, zeta, X, Y, Z):\n    \"\"\"\n    Paper's composition qc xi zeta.\n    xi: Y -> Z, zeta: X -> Y, result: X -> Z.\n    (xi o zeta)(x,z) = sup_y xi(y,z) * zeta(x,y).\n    \"\"\"\n    out = {}\n    for x in X:\n        for z in Z:\n            out[(x, z)] = sup(\n                qmul(xi[(y, z)], zeta[(x, y)])\n                for y in Y\n            )\n    return out\n\n\ndef qs(zeta, X, Z):\n    \"\"\"\n    Paper's right adjoint star:\n      qs(zeta)(z,x) = inf_{z'} (zeta(x,z') -> qId_Z(z,z')).\n    Input zeta: X -> Z, output: Z -> X.\n    \"\"\"\n    idZ = qid(Z)\n    out = {}\n    for z in Z:\n        for x in X:\n            out[(z, x)] = inf(\n                qi(zeta[(x, z2)], idZ[(z, z2)])\n                for z2 in Z\n            )\n    return out\n\n\ndef rel_le(a, b):\n    return all(a[k] <= b[k] for k in a)\n\n\ndef is_q_arrow(rel, X, Z):\n    \"\"\"\n    Paper's definition: rel is a Q-map iff it has a right adjoint,\n    equivalently qId_X <= star o rel and rel o star <= qId_Z.\n    \"\"\"\n    star_rel = qs(rel, X, Z)\n    left = comp(star_rel, rel, X, Z, X)\n    right = comp(rel, star_rel, Z, X, Z)\n    return (rel_le(qid(X), left) and rel_le(right, qid(Z))), star_rel\n\n\ndef qg(f, X, Y):\n    # Graph of a set map f: X -> Y.\n    idY = qid(Y)\n    return {(x, y): idY[(f(x), y)] for x in X for y in Y}\n\n\ndef enumerate_relations(X, Y):\n    pairs = list(product(X, Y))\n    if not pairs:\n        yield {}\n        return\n    for values in product(Q, repeat=len(pairs)):\n        yield dict(zip(pairs, values))\n\n\ndef is_lean_quantale():\n    # Paper's two clauses in Definition of lean.\n    for p, q in product(Q, repeat=2):\n        if qjoin(p, q) == ONE and qmul(p, q) == BOT:\n            if not (p == ONE or q == ONE):\n                return False\n        if (qmul(p, q) == ONE) != (p == ONE and q == ONE):\n            return False\n    return True\n\n\n# Lean's instance: Q = Prop, X = Unit, Y = Empty.\nX = (0,)          # singleton Unit\nY = ()            # Empty\nOptY = (None,)    # Option Empty, whose sole element is none\n\n# Graph of the constant-none map Unit -> Option Empty:\n# this is qTau in the Lean refutation.\ntau = qg(lambda x: None, X, OptY)\n\ntau_arrow, tau_star = is_q_arrow(tau, X, OptY)\n\n# All Q-relations X -> Y (there is exactly one, since Y is empty).\nqmap_relations = list(enumerate_relations(X, Y))\nqmap_arrows = [r for r in qmap_relations if is_q_arrow(r, X, Y)[0]]\n\n# All Q-relations X -> OptY (exactly two: value 0 or value 1).\npar_relations = list(enumerate_relations(X, OptY))\npar_arrows = [r for r in par_relations if is_q_arrow(r, X, OptY)[0]]\n\n# qEta: Y -> Option Y (empty when Y is empty).\nqeta = qg(lambda y: (\"some\", y), Y, OptY) if Y else {}\n\n# Embedding QMap(X,Y) -> QParMap(X,Y): g |-> qEta o g.\nimage_from_qmap_arrows = []\nfor g in qmap_arrows:\n    embedded = comp(qeta, g, X, Y, OptY)\n    image_from_qmap_arrows.append(embedded)\n\n# For completeness, also inspect the unique non-arrow Q-relation X -> Y.\nnon_arrow_embedded_images = [\n    comp(qeta, g, X, Y, OptY) for g in qmap_relations\n]\n\n# Check whether tau has a preimage among QMap arrows.\ntau_has_preimage = any(img == tau for img in image_from_qmap_arrows)\n\n# Check whether tau is nevertheless the graph of a Set map X -> Option Y\n# (it is: the constant-none map). This distinguishes the printed\n# Set-graph conclusion from the false fullness claim.\ntau_graph_map_exists = all(\n    tau[(x, y)] == qid(OptY)[(None, y)]\n    for x in X for y in OptY\n)\n\nprint(\"Q = two-element Boolean frame {0<1} (classically corresponding to Prop)\")\nprint(\"Q is lean:\", is_lean_quantale())\nprint(\"X = Unit, Y = Empty, Y_+ = Option Empty = {none}\")\nprint(\"tau = qTau = graph of Unit -> Option Empty sending () to none\")\nprint(\"tau(unit, none) =\", tau[(X[0], None)])\nprint(\"tau is a QArrow in QParMap:\", tau_arrow)\nprint(\"tau right adjoint value at (none, unit) =\", tau_star[(None, X[0])])\nprint(\"Number of QArrows in QMap(Unit, Empty):\", len(qmap_arrows))\nprint(\"Number of QArrows in QParMap(Unit, Empty) = QArrow(Unit, Option Empty):\",\n      len(par_arrows))\nprint(\"Values of QArrows in QParMap(Unit, Empty):\",\n      sorted(r[(X[0], None)] for r in par_arrows))\nprint(\"Number in image of QMap(Unit, Empty) under the embedding:\",\n      len(image_from_qmap_arrows))\nprint(\"Image value(s) from the unique non-arrow Q-relation Unit -> Empty:\",\n      [r[(X[0], None)] for r in non_arrow_embedded_images])\nprint(\"tau has a preimage in Hom_QMap(Unit, Empty):\", tau_has_preimage)\nprint(\"tau is a Set-graph to Y_+ (constant none):\", tau_graph_map_exists)\nprint(\"Fullness fails: tau belongs to Hom_QParMap(Unit, Empty),\")\nprint(\"but no Q-map Unit -> Empty has qIncl(g) = tau.\")\nprint(\"Indeed the only possible embedded value at ((), none) is 0, while tau has 1.\")\n\n# The quoted printed assertion that QMap is embedded in QParMap as a\n# full subcategory therefore fails on this instance.\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的满嵌入断言（定理 4.6 的 Fullness 表述），在 Q 为二值布尔框架（对应 Lean 的 Prop）、X 为单位集、Y 为空集时，从 QMap(X,Y) 到 QParMap(X,Y) 的满性像大小应为 1，实际是 0。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5553.claim_59": {
@@ -44472,6 +44506,46 @@
      "effort_signal": "codex-session",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 7 印刷版取 n=k=1,λ=1,a=1,b=0：左边为 -1，右边 j=0,1 项均为 0，等式不成立。属旁支恒等式，不影响主定理。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Theorem 7 取 n=k=1,λ=1,a=1,b=0。从 y3 的 EGF 左边为−1；右侧 j=0 的 y1(1,0;1)=0，j=1 的 S₁⁰(0)=0，合计0。由 Ary、ay1 和 y3 的 EGF 乘积正确提取系数时应为 y1(j,k;λ) 乘 S_k^(n−j)(2bk/(a−b);λ)，并保留外因子 (−1)^k k!((a−b)/2)^n。原式多处指标和参数漏写，不能仅改一个符号；可直接修正这一辅助关系，明确 y3 的基本生成函数及 Euler 主计算恒等式不依赖此错式。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1002/mma.4143",
+      "venue": "Mathematical Methods in the Applied Sciences",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\n# Generating functions as finite exponential coefficient sums (all exact).\ndef y3(n,k,l,a,b):\n return F(sum(comb(k,j)*l**j*(b*k+j*(a-b))**n for j in range(k+1)),factorial(k))\ndef y1(n,k,l):\n return y3(n,k,l,1,0)\ndef arr(n,j,x,l=1):\n return F(sum(comb(j,t)*(-1)**(j-t)*l**t*(x+t)**n for t in range(j+1)),factorial(j))\nn=k=1\nleft=y3(n,k,-1,1,0)\nright=F((-1)**k*factorial(k),2**n)*sum(comb(n,j)*y1(n,j,1)*arr(n-j,k,0) for j in range(n+1))\nassert left==-1 and right==0\nprint(\"A7296.claim_7\",left,right)\n\nprint(\"CONFIRMED\")\n",
+     "output": "A7296.claim_7 -1 0\nCONFIRMED\n"
+    },
+    "fact": "Theorem 7 取 n=k=1,λ=1,a=1,b=0。从 y3 的 EGF 左边为−1；右侧 j=0 的 y1(1,0;1)=0，j=1 的 S₁⁰(0)=0，合计0。由 Ary、ay1 和 y3 的 EGF 乘积正确提取系数时应为 y1(j,k;λ) 乘 S_k^(n−j)(2bk/(a−b);λ)，并保留外因子 (−1)^k k!((a−b)/2)^n。原式多处指标和参数漏写，不能仅改一个符号；可直接修正这一辅助关系，明确 y3 的基本生成函数及 Euler 主计算恒等式不依赖此错式。",
+    "at": "2026-12-20T08:43:28Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A7296.claim_12": {
@@ -44685,6 +44759,34 @@
   "A7520.claim_4": {
    "original": "|v_{i,1}|² = 1 / (1 + ∑_{j=1}^{n−1} X* (λᵢ(A)I_{n−1}−M₁)^{−2} X).",
    "plain": "第 14 页式 (23)。v 是任意单位特征向量，r 为其特征值。M 删去首行列，X 是首列除首项外的向量。可逆性用 det(rI−M)≠0 表示。按印刷公式保留整个求和，求和项不含 j。文中引入的 M 的特征基不出现在该式中，M 为厄米矩阵，故该基存在。 附验算使用三阶厄米矩阵及单位向量 (3/5,4/5,0)，在零特征值处直接求值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "Lemma 15 (23) 原文确有与 j 无关的求和项，Lean 的 ∑ _j : Fin n 原样保留；R.det≠0 等价于谱排除，Hermitian 保证对应分块，单位向量归一化齐全。后文推导使用单项，但不替换印刷式。独立 Claude Sonnet 5.5 复审同意，确认缩一维、求逆平方及复共轭点积均一致（会话 e5adf4e9-a2e7-4703-85cd-1f73e1ca85b4）。",
+     "readback": "对 Hermitian A 的任意归一特征向量 v 和对应实特征值 r，取 A 删除首行列的块 M 以及首列下部 X。若 rI−M 可逆，则首分量模方等于 1/(1+把 Xᴴ(rI−M)⁻²X 重复 n 次的和)，n 为 M 的阶数。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "Cicardo4657",
+    "issue": 7520,
+    "at": "2026-12-20T08:20:30Z",
+    "module": "Audit.A7520",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "Cicardo4657",
@@ -44706,11 +44808,31 @@
   },
   "A7529.claim_1": {
    "original": "∀ r ≥ 1, ∃ k and a k-colouring of K_{2^k+1} with odd girth ≥ r.",
-   "plain": "对每个正整数 r，存在正整数 k 和 2^k+1 个顶点的完全图的 k 色边染色，使其单色奇围长至少为 r。颜色用从零开始的编号表示，忽略对角线。用单色奇闭游走的长度下界表达奇围长，两者等价，因为任何奇闭游走都含不更长的奇圈。"
+   "plain": "对每个正整数 r，存在正整数 k 和 2^k+1 个顶点的完全图的 k 色边染色，使其单色奇围长至少为 r。颜色用从零开始的编号表示，忽略对角线。用单色奇闭游走的长度下界表达奇围长，两者等价，因为任何奇闭游走都含不更长的奇圈。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Theorem 2。palette 对不同顶点要求对称及颜色小于 k，准确计入完全图每条边。每条闭奇游走包含不更长的奇圈，故以闭奇游走排除短奇圈等价于论文的 odd girth 下界。",
+     "readback": "给任意正整数 r，存在正整数 k 和定义在 2^k+1 个顶点上的无向边 k 色染色；每种颜色的闭奇游走长度至少为 r，因此每种颜色的奇圈长度至少为 r。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7540.claim_5": {
    "original": "a₀^p + 4(a₀a₁)^{p/2} + a₁^p ≤ (a₀+a₁)^p, p = log₂ 6.",
-   "plain": "两个参数是任意非负实数，包含零。指数取本节的 log₂ 6。"
+   "plain": "两个参数是任意非负实数，包含零。指数取本节的 log₂ 6。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7540,
+     "verdict": "ok",
+     "note": "Lemma 8，两个非负条件、系数4、p/2 和不等式方向逐项对应，无额外正性限制，零的正实指数有定义。",
+     "readback": "对任意非负实数 x,y，x^p 与 y^p 加中间项 4(xy)^(p/2)，所得不超过 (x+y)^p，其中 p=log₂6。",
+     "at": "2026-12-20T08:30:34Z"
+    }
+   ]
   },
   "A7552.claim_2": {
    "original": "Every class K¹ function is bijective.",
@@ -45373,6 +45495,34 @@
   "A8681.claim_1": {
    "original": "Let M be an l x l matrix over F_q and t an integer with 0 <= t <= l-1. Suppose det(M_I)=0 for any subset I with 0<=#I<=t. Then for any 1<=j<=t+1 and every word u of Hamming weight j with support J, det(M+diag_l[u]) = (prod_{i in J} u_i) det(M_J).",
    "plain": "M_I 编码为删去 I 中行列后的主子式行列式（空矩阵行列式为 1，与原文 M_I=1 约定一致）；u 的支撑集用 filter 表示。域推广到任意域，原文 F_q 是特例。已证明。"
+  },
+  "A8707.claim_11": {
+   "original": "If $y \\geq 2B - 1$, all robustness constraints in $\\mathcal{P}$ are redundant except those between $\\mathcal{C}(1)$ and $\\mathcal{C}(B-1)$.",
+   "plain": "在附录 A 的线性规划 P 中（β ≤ γ），若 y ≥ 2B - 1，则 P 可行当且仅当仅保留概率分布约束、一致性约束与 C(1),…,C(B-1) 的约简线性规划可行。"
+  },
+  "A8715.claim_3": {
+   "original": "The dual norm of the operator norm ||.|| in R^{m x n} is the nuclear norm ||.||_*.",
+   "plain": "R^{m x n} 上算子范数的对偶范数等于核范数，即 ||X||_* = sup_{||Y|| <= 1} <X, Y>。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A8731.claim_5": {
+   "original": "Let $\\psi$ be a potential. Then $F=F_{\\psi}$ is Legendre and for all $u,v \\in \\cD^*=(-\\infty,a)^d$ such that $u_i \\leq v_i, \\forall i \\in \\{1,\\ldots,d\\}$, $$D_{F^*}(u,v) \\leq \\frac{1}{2} \\sum_{i=1}^d \\psi'(v_i) (u_i - v_i)^2 .$$",
+   "plain": "For any 0-potential psi on (-infty, a), the associated function F_psi(x) = sum_i int_0^{x_i} psi^(-1)(s) ds on D = (0,+infty)^d is Legendre with dual domain D* = (-infty, a)^d, and for all u, v in D* with u_i <= v_i for all i, D_{F*}(u, v) <= (1/2) * sum_i psi'(v_i) (u_i - v_i)^2."
   }
  }
 }

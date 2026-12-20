@@ -48914,6 +48914,46 @@
      "effort_signal": "codex-session",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 19 取 n=k=2,λ=1：左边 E^{*(-2)} 系数为 2，印刷右端 0+2+4=6；由生成函数关系可见系数/因子印错，属笔误。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "Theorem 19 取 n=k=2,λ=1。E^*(−2) 的生成函数为 cosh(t)²，二阶指数系数2。W₂^(0)=0,W₂^(−1)=2,W₂^(−2)=16，右边为0+2+4=6。由原文 Eul.2 和 w1a 设 B=λe^t+λ⁻¹e^(−t)+2，负阶 Euler 生成函数是 (B/2−1)^k，故 RHS 的每项应乘 (−1)^(k−m)，代入得−2+4=2。遗漏的交替符号是局部二项式展开错误，W 数和其它 Euler 公式可保持。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1002/mma.4143",
+      "venue": "Mathematical Methods in the Applied Sciences",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\n# Distribution of signed steps for derivative of (exp(t)+exp(-t)+shift)^k.\ndef derivative(n,k,shift):\n return sum(comb(k,j)*shift**(k-j)*sum(comb(j,l)*(2*l-j)**n for l in range(j+1)) for j in range(k+1))\ndef T(n,j):\n return F(derivative(2*n,j,-2),factorial(2*j))\nn=k=2\n# E^*(-k): ((exp(t)+exp(-t))/2)^k; W^(-m): (exp(t)+exp(-t)+2)^m.\nleft=F(derivative(n,k,0),2**k)\nright=sum(F(comb(k,m)*derivative(n,m,2),2**m) for m in range(k+1))\ncorrect=sum(F((-1)**(k-m)*comb(k,m)*derivative(n,m,2),2**m) for m in range(k+1))\nassert left==2 and right==6 and correct==left\nprint(\"A7296.claim_20\",left,right,correct)\n\nprint(\"CONFIRMED\")\n",
+     "output": "A7296.claim_20 2 6 2\nCONFIRMED\n"
+    },
+    "fact": "Theorem 19 取 n=k=2,λ=1。E^*(−2) 的生成函数为 cosh(t)²，二阶指数系数2。W₂^(0)=0,W₂^(−1)=2,W₂^(−2)=16，右边为0+2+4=6。由原文 Eul.2 和 w1a 设 B=λe^t+λ⁻¹e^(−t)+2，负阶 Euler 生成函数是 (B/2−1)^k，故 RHS 的每项应乘 (−1)^(k−m)，代入得−2+4=2。遗漏的交替符号是局部二项式展开错误，W 数和其它 Euler 公式可保持。",
+    "at": "2026-12-20T08:43:28Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A3348s56.claim_1": {
@@ -49245,11 +49285,31 @@
   },
   "A7499.claim_4": {
    "original": "Strictly convex F and |A|=|B|=|C|=k: max{|A+B|,|F(A)+C|} ≫ k^{5/4}; |A+F(A)| ≫ k^{5/4}.",
-   "plain": "第5页。F 在全实轴严格凸，三集等势。两和集的较大者有 k 的 5/4 次方下界，且 A 与其像的和集也有这个下界。F(A) 是去重后的像集，未加单调或单射假设。"
+   "plain": "第5页。F 在全实轴严格凸，三集等势。两和集的较大者有 k 的 5/4 次方下界，且 A 与其像的和集也有这个下界。F(A) 是去重后的像集，未加单调或单射假设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "The paper states: “For any strictly convex real function F, and finite sets of real numbers, A,B, and C, if |A|=|B|=|C|=k, then max{|A+B|,|F(A)+C|} ≫ k^{5/4}. In particular, |A+F(A)| ≫ k^{5/4}.” Lean represents strict convexity on all of ℝ by StrictConvexOn ℝ Set.univ and states both bounds with the same cardinality conditions.",
+     "readback": "There exists c > 0 such that for every globally strictly convex real function F and every finite real set A, for all finite B,C with |B|=|C|=|A| one has c*|A|^(5/4) <= max(|A+B|,|F(A)+C|), and separately c*|A|^(5/4) <= |A+F(A)|.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_7": {
    "original": "For all $n$, we have $S_n(1342)<8^n$.",
-   "plain": "对所有自然数 n，S_n(1342)<8^n。按印刷版保留对所有 n 的量词；注意在通常的 0-置换计数 S_0=1 下 n=0 时严格不等式不成立（8^0=1），这是印刷版本身的边界情形，未擅自加 n≥1 前提。"
+   "plain": "对所有自然数 n，S_n(1342)<8^n。按印刷版保留对所有 n 的量词；注意在通常的 0-置换计数 S_0=1 下 n=0 时严格不等式不成立（8^0=1），这是印刷版本身的边界情形，未擅自加 n≥1 前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "problem",
+     "note": "The paper states “For all $n$, we have $S_n(1342)<8^n$,” in the context of permutation lengths, where the positive values of S_n are listed as 1, 2, 6, 23, and so on. Lean instead quantifies over every natural number including 0. At n = 0, its Sn value is 1 and 8^0 is also 1, so the strict inequality is false; the Lean statement should restrict to positive n (equivalently n ≥ 1).",
+     "readback": "For every natural number n, including n = 0, the number of 1342-avoiding permutations of length n is strictly less than 8 raised to n.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7563.claim_3": {
    "original": "∏_{n=0}^{N−1}(cosh x−cos(nπ/N)) = sinh(Nx) tanh(x/2).",
@@ -49974,9 +50034,6 @@
    "original": "For every $\\hat{A} \\in \\mathbb{F}_q^{N \\times n}$ and $y \\in \\mathbb{F}_q^{N \\times m}$ there exist $r \\in \\mathbb{F}_q^{n \\times m}$, an index set $\\mathcal{U} \\subseteq \\{1,\\dots,n\\}$, $\\hat{L} \\in \\mathbb{F}_q^{n \\times \\mu}$ and $\\hat{E} \\in \\mathbb{F}_q^{\\delta \\times m}$ such that the reduction equations (23)--(27) hold, where $\\mu = n - \\operatorname{rank} \\hat{A}$ and $\\delta = N - \\operatorname{rank} \\hat{A}$.",
    "plain": "命题7：约化的存在性。对任意接收矩阵，存在满足方程 (23)–(27) 的约化三元组 (r, L̂, Ê) 与指标集 U。形式化中 μ 定义为 U.card，δ 定义为 N − Â.rank，方程组按 IsReduction 写出。未证明。"
   },
-  "A2687s6.claim_1": {
-   "original": "\\begin{lem}[Bound for $\\lambda(\\CA_q\\cap\\CA_r)$]\\label{lem:Pollington}\nConsider a function $\\psi:\\N\\to[0,1/2]$ and let $\\CA_q$ be as in \\eqref{eq:A_q-dfn}. In addition, given $q,r\\in\\N$, set\n\\[\nM(q,r):=\\max\\{r\\psi(q),q\\psi(r)\\}.\n\\]\nIf $q\\neq r$, then we have\n\\[\n\\frac{\\lambda(\\CA_q\\cap \\CA_r)}\n{\\lambda(\\CA_q)\\lambda(\\CA_r)}\n\t\\ll \\un_{M(q,r)\\ge \\gcd(q,r)} \n\t\\prod_{\\substack{p|qr/\\gcd(q,r)^2 \\\\ p>M(q,r)/\\gcd(q,r)}} \\left(1+\\frac{1}{p}\\right) .\n\\]\n\\end{lem}"
-  },
   "A2687s33.claim_1": {
    "original": "Specifically, we select an integer $n\\sim \\log\\log{x}$, a prime $p\\in[x^{1-c}n^2/n!,(9/8)x^{1-c}n^2/n!]$, and then take\n\\[\n\\CS:=\\Bigl\\{\\frac{n!}{j}p m:\\,\\frac{3 n}{4}\\le j\\le n,\\,\\frac{x^c}{n}\\le m\\le \\frac{4 x^c}{3 n},\\,\\gcd(m,j)=1\\Bigr\\}.\n\\]\nIt is straightforward to verify that $\\CS\\subseteq[x,2x]$, and $\\#\\CS\\asymp x^c$. Moreover, we see that if $v_1=n! p m_1/j_1$ and $v_2=n!p m_2/j_2$ are two elements of $\\CS$, then\n\\[\n\\gcd(v_1,v_2)=\\frac{p n!\\gcd(m_1,m_2)}{\\lcm(j_1,j_2)}\\ge \\frac{p n!}{n^2}\\ge x^{1-c},\n\\]\nso \\textit{all} pairs $v_1,v_2$ in $\\CS$ have a large gcd. However, we can easily check that there is no integer $d\\gg x^{1-c}$ dividing a positive proportion of elements of $\\CS$, and so this shows that the Model Problem of Section \\ref{sec:outline} has a negative answer."
   },
@@ -50007,6 +50064,33 @@
   "A8663.claim_8": {
    "original": "Let n,d in N, 1 < d <= n. The optimal codebook for S_n(d,infinity), C*_{S_n(d,infinity)}, satisfies |C*_{S_n(d,infinity)}| <= sum_{r=0}^{rbar} binom(n-2-r-(d-1)(r+1), r)/(2r+1) + sum_{r=1}^{rbar'} (r+1) binom(n-2-r-(d-1)(r+1), r-1)/(2r+1), where rbar = floor((n-1-d)/(d+1)) and rbar' = floor((n-d)/(d+1)).",
    "plain": "rllSet n d is S_n(d,infinity): binary strings of length n with no adjacent 1s, first and last runs 0-runs, every 0-run of length at least d, encoded through runList. Nat division is floor division and Nat subtraction is truncated, as in (27)."
+  },
+  "A8707.claim_8": {
+   "original": "For the non-clairvoyant scheduling problem of $2$ jobs, the algorithm Two-Stage-Schedule achieves $(1+\\lambda)$-consistency and $(1 + 1/(1+6\\lambda))$-robustness for a $\\lambda \\in (0,1/3)$.",
+   "plain": "对 2 个作业的带预测非先知调度问题及任意 λ ∈ (0, 1/3)，Two-Stage-Schedule 算法达到 (1+λ)-一致性与 (1 + 1/(1+6λ))-鲁棒性。"
+  },
+  "A7035s1.claim_1": {
+   "original": "Let $G$ be gap-free, and let $x$ be a vertex of $G$ of highest degree. Then $d(x, y) \\leq 2$ for all vertices $y$ of $G$."
+  },
+  "A8715.claim_9": {
+   "original": "Assume r >= rank(X_0). The nonconvex quadratic optimization problem min_{L,R} (1/2)(||L||_F^2 + ||R||_F^2) s.t. A(L R') = b is equivalent to the minimum nuclear norm relaxation min_X ||X||_* s.t. A(X) = b.",
+   "plain": "当分解宽度 r >= rank(X_0)（X_0 为核范数最小解）时，非凸二次分解问题 min_{A(L R^T) = b} (1/2)(||L||_F^2 + ||R||_F^2) 的最优值与最小核范数松弛完全相等，且存在 (L, R) 达到该最优值。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }

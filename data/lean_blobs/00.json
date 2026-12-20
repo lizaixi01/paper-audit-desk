@@ -45310,6 +45310,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (2.vi) suppresses the composite on the second diagonal block: block composition gives (ψ∘φ) ⊔ (ξ∘ξ) = (ψ⊔ξ)∘(φ⊔ξ), whereas the printed equality writes ξ alone (and its stated ξ:Z→W domain is also incompatible). This is a dropped-composition/neutral-block slip, exposed by ξ being non-idempotent, such as the graph of Bool.not. Equation (2.vi) is not used in the proof of the main Theorem 3.13, so that theorem is unaffected.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109441",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Quantale: Q = {bottom < top}, multiplication = meet, unit = top\nParameters: X=Y=Z={*}, W=Bool, phi=psi=identity, xi=graph(Bool.not)\nProbe entry: domain ('R', True), codomain ('R', False)\nLeft side  ((psi o phi) amal xi): top\nRight side ((psi amal xi) o (phi amal xi)): bottom\nTotal mismatching entries in the finite relation: 4\nThe printed equality fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of the printed identity (2.vi) in Section 2 of\narXiv:2408.00393v2.\n\nThe quantale used below is the two-element frame Q = {bottom, top},\nwith multiplication = meet and unit = top.  Truth values are represented\nexactly by Python booleans: False = bottom, True = top.\n\"\"\"\n\nfrom itertools import product\n\n# Truth values in the two-element frame Q.\nBOT = False\nTOP = True\n\n\ndef q_join(values):\n    \"\"\"Finite supremum in Q: False < True.\"\"\"\n    return any(values)\n\n\ndef q_mul(a, b):\n    \"\"\"Multiplication in Q, i.e. meet.\"\"\"\n    return bool(a and b)\n\n\ndef show(a):\n    return \"top\" if a else \"bottom\"\n\n\ndef q_id(elements):\n    \"\"\"Identity Q-relation: unit (top) on the diagonal, bottom elsewhere.\"\"\"\n    def rel(x, y):\n        return TOP if x == y else BOT\n    return rel\n\n\ndef q_graph(f):\n    \"\"\"Graph of an ordinary function as a Q-relation.\"\"\"\n    def rel(x, y):\n        return TOP if f(x) == y else BOT\n    return rel\n\n\ndef compose(eta, zeta, middle_values):\n    \"\"\"\n    Paper's Q-relation composition:\n        (eta o zeta)(x,z) = sup_{y in middle} eta(y,z) * zeta(x,y).\n    \"\"\"\n    def rel(x, z):\n        return q_join(\n            q_mul(eta(y, z), zeta(x, y))\n            for y in middle_values\n        )\n    return rel\n\n\ndef disjoint_union(r1, r2):\n    \"\"\"\n    Disjoint union of Q-relations.  Elements of the two domains/codomains\n    are tagged as (\"L\", value) and (\"R\", value).  Cross terms are bottom.\n    \"\"\"\n    def rel(x, y):\n        tx, vx = x\n        ty, vy = y\n        if tx == \"L\" and ty == \"L\":\n            return r1(vx, vy)\n        if tx == \"R\" and ty == \"R\":\n            return r2(vx, vy)\n        return BOT\n    return rel\n\n\ndef main():\n    # Parameters:\n    # X = Y = Z = a singleton {0}, W = Bool = {False, True}.\n    unit_values = [0]\n    bool_values = [False, True]\n\n    # phi : X -> Y and psi : Y -> Z are identity relations.\n    phi = q_id(unit_values)\n    psi = q_id(unit_values)\n\n    # xi : W -> W is the graph of Bool.not.\n    xi = q_graph(lambda b: not b)\n\n    # Left side: (psi o phi) amal xi.\n    psi_o_phi = compose(psi, phi, unit_values)\n    lhs = disjoint_union(psi_o_phi, xi)\n\n    # Right side: (psi amal xi) o (phi amal xi).\n    psi_amal_xi = disjoint_union(psi, xi)\n    phi_amal_xi = disjoint_union(phi, xi)\n\n    middle_values = (\n        [(\"L\", x) for x in unit_values] +\n        [(\"R\", b) for b in bool_values]\n    )\n    rhs = compose(psi_amal_xi, phi_amal_xi, middle_values)\n\n    # Domain of both sides is X disjoint-union W; codomain is Z disjoint-union W.\n    domain_values = (\n        [(\"L\", x) for x in unit_values] +\n        [(\"R\", b) for b in bool_values]\n    )\n    codomain_values = (\n        [(\"L\", z) for z in unit_values] +\n        [(\"R\", b) for b in bool_values]\n    )\n\n    mismatches = []\n    for x, z in product(domain_values, codomain_values):\n        lv = lhs(x, z)\n        rv = rhs(x, z)\n        if lv != rv:\n            mismatches.append((x, z, lv, rv))\n\n    # The instance singled out by the Lean refutation.\n    probe_x = (\"R\", True)\n    probe_z = (\"R\", False)\n    lhs_probe = lhs(probe_x, probe_z)\n    rhs_probe = rhs(probe_x, probe_z)\n\n    print(\"Quantale: Q = {bottom < top}, multiplication = meet, unit = top\")\n    print(\"Parameters: X=Y=Z={*}, W=Bool, phi=psi=identity, xi=graph(Bool.not)\")\n    print(f\"Probe entry: domain {probe_x}, codomain {probe_z}\")\n    print(f\"Left side  ((psi o phi) amal xi): {show(lhs_probe)}\")\n    print(f\"Right side ((psi amal xi) o (phi amal xi)): {show(rhs_probe)}\")\n    print(f\"Total mismatching entries in the finite relation: {len(mismatches)}\")\n\n    if mismatches:\n        print(\"The printed equality fails on this instance.\")\n        print(\"CONFIRMED\")\n    else:\n        print(\"The printed equality holds on this instance.\")\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 2 节的式 (2.vi)，在 Q={⊥,⊤}（乘法为交、单位为⊤）、X=Y=Z={*}、W=Bool、φ=ψ=id_{*} 且 ξ 为 Bool.not 的图时，等式左侧在 (inr(true), inr(false)) 处的值应为 ⊥，实际是 ⊤。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5553.claim_35": {
@@ -47301,6 +47335,48 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 2 取 m=2,n=1，P=diag(1,0)，P̄=diag(1/2,-1/2) 的 Frobenius 范数平方为 1/2，而印刷半径平方 n(m-n)/n=1，属半径公式笔误。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "Theorem 2 取 m=2,n=1，P=diag(1,0) 是一维正交投影。去迹矩阵 P−I/2=diag(1/2,−1/2)，Frobenius 范数平方 1/2，印出的 n(m−n)/n 为1。一般 trace(P²)=trace(P)=n，展开范数平方得 n−n²/m=n(m−n)/m。正文随后的球面截面及 Figure 15 已明确用分母 m，故原式分母是局部印刷错误。若以原 chordal 距离作严格等距嵌入还按文中 1/√2 的比例整体缩放，半径为 √(n(m−n)/(2m))；维数与球面嵌入结论保留。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": false,
+     "journal": {
+      "doi": "10.1080/10586458.1996.10504585",
+      "venue": "Experimental Mathematics",
+      "year": 1996,
+      "checked": true,
+      "url": "https://www2.stat.duke.edu/~mukee002/SAMSI/lec/conway.pdf#page=12"
+     },
+     "corrected_in": "期刊发表版 (10.1080/10586458.1996.10504585)",
+     "quote": "正式版第150页 Theorem 5.1 及前一行均使用 n(m−n)/m。"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\n# A6764, rank-one projection in R^2. Compare squared radii exactly.\nm,n=2,1\nP=[[F(1),F(0)],[F(0),F(0)]]\nQ=[[P[i][j]-F(n,m)*(i==j) for j in range(m)] for i in range(m)]\nactual=sum(x*x for row in Q for x in row)\nprinted=F(n*(m-n),n)\ncorrect=F(n*(m-n),m)\nassert actual==F(1,2) and printed==1 and actual==correct\nprint('A6764.claim_2',actual,printed,correct)\n\nprint(\"CONFIRMED\")\n",
+     "output": "A6764.claim_2 1/2 1 1/2\nCONFIRMED\n"
+    },
+    "fact": "Theorem 2 取 m=2,n=1，P=diag(1,0) 是一维正交投影。去迹矩阵 P−I/2=diag(1/2,−1/2)，Frobenius 范数平方 1/2，印出的 n(m−n)/n 为1。一般 trace(P²)=trace(P)=n，展开范数平方得 n−n²/m=n(m−n)/m。正文随后的球面截面及 Figure 15 已明确用分母 m，故原式分母是局部印刷错误。若以原 chordal 距离作严格等距嵌入还按文中 1/√2 的比例整体缩放，半径为 √(n(m−n)/(2m))；维数与球面嵌入结论保留。",
+    "at": "2026-12-20T08:43:28Z",
+    "passed": false
    }
   },
   "A6791.claim_4": {
@@ -47623,6 +47699,46 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 2.7 对 n≥3 声称 t(n,3,4)≤C(n,2)-n+1；n=3 时右端为 1，但三顶点连通路径有 2 条边且可 3-rainbow，t(3,3,4)≥2。属旁支定理，不影响主结果。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Theorem 2.7 明说 n≥3。n=3 时上界 C(3,2)−3+1=1，而连接三个顶点至少两条边，两边路径着不同颜色就是 3-rainbow 连通图，所以 t(3,3,4)=2。证明从补图的 n−1 顶点简单圈开始，n=3 时该圈不存在。可保留 n=3 的独立小值并将所给通式的起点调整；n=4,5 用分别3、4条不同颜色的树也满足上界。反例涉及起始参数而非大 n 的主要构造。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "venue": "Utilitas Mathematica",
+      "year": 2018,
+      "checked": false,
+      "url": "https://utilitasmathematica.com/index.php/Index/issue/view/57"
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\n# A7033.2: all simple graphs on three vertices\nedges=list(combinations(range(3),2))\ndef reached(n,E,start):\n R={start}\n for _ in range(n):\n  for u,v in E:\n   if u in R or v in R:R.update((u,v))\n return R\nconnected=[sum(bits) for bits in product((0,1),repeat=3) if len(reached(3,[e for e,b in zip(edges,bits) if b],0))==3]\nassert min(connected)==2 and comb(3,2)-3+1==1\nprint(\"A7033.claim_2\",min(connected),comb(3,2)-3+1)\n\nprint(\"CONFIRMED\")\n",
+     "output": "A7033.claim_2 2 1\nCONFIRMED\n"
+    },
+    "fact": "Theorem 2.7 明说 n≥3。n=3 时上界 C(3,2)−3+1=1，而连接三个顶点至少两条边，两边路径着不同颜色就是 3-rainbow 连通图，所以 t(3,3,4)=2。证明从补图的 n−1 顶点简单圈开始，n=3 时该圈不存在。可保留 n=3 的独立小值并将所给通式的起点调整；n=4,5 用分别3、4条不同颜色的树也满足上界。反例涉及起始参数而非大 n 的主要构造。",
+    "at": "2026-12-20T08:43:28Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A7033.claim_7": {
@@ -48237,15 +48353,45 @@
   },
   "A7504.claim_9": {
    "original": "$\\lim_{n\\to\\infty}(S_n(1342)/S_n(1234))=0$.",
-   "plain": "当 n→∞ 时，S_n(1342)/S_n(1234) 收敛到 0。Lean 中用 ℝ 中的比值与 Filter.Tendsto 表达。"
+   "plain": "当 n→∞ 时，S_n(1342)/S_n(1234) 收敛到 0。Lean 中用 ℝ 中的比值与 Filter.Tendsto 表达。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The printed corollary is exactly “$\\lim_{n\\rightarrow \\infty}(S_n(1342)/S_n(1234))=0$.” The Lean pattern definitions correctly count avoidance of 1342 and 1234, and the denominator is always a positive finite count, so there is no division-by-zero or junk-value issue.",
+     "readback": "As the natural number n tends to infinity, the real ratio of the number of 1342-avoiding permutations of length n to the number of 1234-avoiding permutations of length n converges to 0.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7529.claim_3": {
    "original": "An (r₁,…,rₖ)-RRC on Kₙ yields an (r₁+2,r₂,…,rₖ,2r₁−1)-RRC on K_{2n−1}.",
-   "plain": "原文给的是正整数 n 和各 rᵢ，不额外假设 rᵢ 为奇数或至少 3。按 partition 通常含义，各类非空，首类只含公共根。每条边在其颜色的循环划分中连接相邻类。若将 partition 解释为允许空类，边界情形需另审。"
+   "plain": "原文给的是正整数 n 和各 rᵢ，不额外假设 rᵢ 为奇数或至少 3。按 partition 通常含义，各类非空，首类只含公共根。每条边在其颜色的循环划分中连接相邻类。若将 partition 解释为允许空类，边界情形需另审。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Lemma 5：r-round 的部按循环相邻，rooted 的首部为共同 O；原文只要求 r_i,n 正，并没有添加奇数条件。Lean 正数约束避免端点截断，新增颜色为零起始索引 k，旧首色索引0，顺序和三个公式吻合。",
+     "readback": "正整数 n,k 与正轮数 r_i，给定 K_n 的 k 色染色，每一色的顶点可分为 r_i 个非空有序部，所有边仅在循环相邻部之间，且所有颜色第一部为同一单点。则 K_(2n−1) 有 k+1 色的同类染色，首轮数加2，中间保持，末轮数为首轮数的两倍减1。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7540.claim_4": {
    "original": "For A ⊆ {0,1}ⁿ, E(A) ≤ |A|^p, p = log₂ 6, with no smaller exponent valid universally.",
-   "plain": "包括零维。加法在整数坐标上进行。逐坐标枚举 0000、1111、1010、1001、0110、0101，恰好无重复地覆盖满足前两项之和等于后两项之和的有序四元组。任意更小实指数都不能给出普适上界。"
+   "plain": "包括零维。加法在整数坐标上进行。逐坐标枚举 0000、1111、1010、1001、0110、0101，恰好无重复地覆盖满足前两项之和等于后两项之和的有序四元组。任意更小实指数都不能给出普适上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7540,
+     "verdict": "ok",
+     "note": "Theorem 7。每个坐标的整数和相等恰有六种模式，bits 表逐一编码 0000、1111 及左右各一个1的四种情形，避免模2加法。quadCount A A A A 计有序四元组，n=0 保留，锐性量词方向正确。",
+     "readback": "任意非负维度 n 及布尔立方体的子集 A，计 A 中四个有序向量满足整数坐标和 x+y=z+w 的四元组。此数不大于 |A|^(log₂6)，并且任何更小指数都不能使这一界普遍成立。",
+     "at": "2026-12-20T08:30:34Z"
+    }
+   ]
   },
   "A7552.claim_7": {
    "original": "For (12)–(13), ‖Φ(t,s₀)‖≤δρ₄/(ρ₃−δ) for t≥ρ₁; ρ₄=0 gives predefined-time stability.",
@@ -48972,6 +49118,33 @@
   "A8687.claim_2": {
    "original": "For any weight matrices $W$ and $c$, we have $f_{\\text{SDP}} \\leq \\sqrt{d} \\|W\\|_2 \\|c\\|_2$, where $\\|W\\|_2$ is the operator norm of $W$.",
    "plain": "在附录 A（Proposition 1 的证明，固定输入界 x̄ = 0, ε = 1 即 l = -1, u = 1 从而 P[x_j^2] ≤ 1）的设定下，对任意权重矩阵 W ∈ ℝ^{m×d} 与输出权重向量 c ∈ ℝ^m，单隐层 ReLU 网络的 SDP 松弛值满足 f_SDP ≤ √d ‖W‖₂ ‖c‖₂，其中 ‖W‖₂ 为 W 的欧氏算子范数，‖c‖₂ 为 c 的欧氏 2-范数。"
+  },
+  "A8707.claim_1": {
+   "original": "Let $\\lambda \\in (0,1)$ be a fixed parameter. Any $(1+\\lambda)$-consistent deterministic algorithm for ski-rental with machine-learned prediction problem is at least $(1+1/\\lambda)$-robust.",
+   "plain": "对任意固定参数 λ ∈ (0, 1)，带机器学习预测的滑雪租赁问题中，任何 (1+λ)-一致的确定性算法的鲁棒性 γ 必然满足 γ ≥ 1 + 1/λ。"
+  },
+  "A7296s5.claim_1": {
+   "original": "y_3(n,k;\\lambda;a,b)=\\sum_{j=0}^{n}\\binom{n}{j}(a-b)^{j}(bk)^{n-j}y_1(j,k;\\lambda)."
+  },
+  "A8715.claim_8": {
+   "original": "Let U_1 and U_2 be d-dimensional subspaces of R^D. Suppose that for all X in U_1, (1 - delta) ||X||_F <= ||A(X)|| <= (1 + delta) ||X||_F for some constant 0 < delta < 1. Then for all Y in U_2, (1 - delta') ||Y||_F <= ||A(Y)|| <= (1 + delta') ||Y||_F with delta' = delta + (1 + ||A||) * rho(U_1, U_2).",
+   "plain": "若线性映射 A 在子空间 U_1 上满足常数 delta in (0,1) 的限制等距不等式，则在子空间 U_2 上以新常数 delta' = delta + (1 + ||A||) ||P_{U_1} - P_{U_2}|| 成立限制等距不等式。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }

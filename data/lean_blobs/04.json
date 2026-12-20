@@ -6790,12 +6790,7 @@
     "passed": true,
     "publish_at": "2026-12-12T18:47:28Z"
    },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "没有可用的模型"
-    ]
-   }
+   "second_hint": "label 明确是 listed=generated，第一版只比对列出序列值与公式；第二版并入 CSS 性质，需额外数学论证。；例子在指定 q=5,m=2、π 及八个系数后先写出五个生成序列，并在最后另说该家族是 (5,25)-CSS。当前 claim_7 的 label 明确是 listed=generated，CSS 性质是相邻 A2602.claim_8 独立审核的结论。第一版正好覆盖列出的序列值与公式的比对；第二版把另一条命题并进来，使等价需要额外数学论证。"
   },
   "A2602.claim_9": {
    "original": "Let $q\\geq2$, $m\\geq2$ and $v\\leq m$ be a nonnegative integer, $\\pi$ be a partition of $\\{1,2,\\cdots,m-v\\}$. ... $\\mathcal{S}=\\{\\mathbf{S}^0,\\ldots,\\mathbf{S}^{q^{v+1}-1}\\}$ is a $(q^{v+1},q,q^m,q^{m-v})$-ZCCS, where $s_n^p=f+nx_{\\pi(1)}+\\beta(p_1x_{\\pi(m-v)}+\\sum_{k=1}^v p_{k+1}x_{m-v+k})$, $\\beta\\in\\mathbb{Z}_q^*$ 且与 q 互素。",
@@ -49250,11 +49245,31 @@
   },
   "A7499.claim_1": {
    "original": "A has distinct consecutive differences: |A+B| ≫ |A||B|^{1/2}; if |A|=|B| then |A+B| ≫ |A|^{3/2}.",
-   "plain": "第3页。任意有限实数集 A、B，把 A 的 k 个元素严格递增排列。若相邻差各不相同，和集大小至少是 k 乘以 |B| 的平方根再乘绝对正常数。等势时得到 k 的 3/2 次方下界。相邻差取实际存在的 k−1 个，按第2节证明的指标。"
+   "plain": "第3页。任意有限实数集 A、B，把 A 的 k 个元素严格递增排列。若相邻差各不相同，和集大小至少是 k 乘以 |B| 的平方根再乘绝对正常数。等势时得到 k 的 3/2 次方下界。相邻差取实际存在的 k−1 个，按第2节证明的指标。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "problem",
+     "note": "The paper says: “We say a set A has distinct consecutive differences if for any 1≤i,j≤k, a_{i+1}-a_i=a_{j+1}-a_j implies i=j.” Since the printed set is A={a_1<...<a_k}, the upper limit k is an evident off-by-one typo, but Lean silently replaces it by the range 0≤i<k−1, corresponding to the paper's 1≤i≤k−1. This is an evident index correction rather than following the printed range, which is a problem under the as_printed rule.",
+     "readback": "There exists c > 0 such that for every natural k, every sequence a indexed from 0 and strictly increasing on indices below k, and every finite set B of reals, if the consecutive gaps a(i+1)-a(i) for i in {0,...,k-2} are pairwise distinct, then c*k*sqrt(|B|) <= |A+B|, where A consists of the first k values; moreover, if |B|=k, then c*k*sqrt(k) <= |A+B|.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7519.claim_2": {
    "original": "Corollary 2. NCN_{k,l}(n) = NCN_{l,k}(n). (NCN_{k,l}(n) is the number of partitions of [n] that are k-noncrossing and l-nonnesting, where a partition is k-noncrossing if cr(P) < k and k-nonnesting if ne(P) < k.)",
-   "plain": "同上定义。claim_2：对所有 n,k,l，满足 IsPartition P ∧ cr P < k ∧ ne P < l 的 partition 个数等于满足 IsPartition P ∧ cr P < l ∧ ne P < k 的个数。"
+   "plain": "同上定义。claim_2：对所有 n,k,l，满足 IsPartition P ∧ cr P < k ∧ ne P < l 的 partition 个数等于满足 IsPartition P ∧ cr P < l ∧ ne P < k 的个数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7519,
+     "verdict": "ok",
+     "note": "The paper defines NCN_{k,l}(n) as the number of partitions that are k-noncrossing and l-nonnesting and states 'NCN_{k,l}(n)=NCN_{l,k}(n)'. The two strict inequalities cr(P)<k, ne(P)<l in Lean agree with the definitions 'k-noncrossing if cr(P)<k' and 'l-nonnesting if ne(P)<l'. The additional natural-number cases k=0 or l=0 are trivial and do not change the printed identity.",
+     "readback": "For every n, k, and l, the number of set partitions of an n-element set satisfying cr(P)<k and ne(P)<l equals the number satisfying cr(P)<l and ne(P)<k.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7563.claim_1": {
    "original": "R_{αβ} = ∑_{i=2}^N |ψ_{iα}−ψ_{iβ}|² / ℓᵢ.",
@@ -49931,6 +49946,48 @@
   "A8687.claim_1": {
    "original": "Suppose that the weight matrix $W \\in \\mathbb{R}^{m \\times d}$ is generated randomly by sampling each element $W_{ij}$ uniformly and independently from $\\{-1,+1\\}$. Also let the output vector $c$ be the all-$1$s vector, $\\mathbf{1}$. Take $\\bar{x} = 0$ and $\\epsilon = 1$. Then, for some universal constant $\\gamma$, $f_{\\text{LP}} \\geq \\frac{1}{2}md$ almost surely, while $f_{\\text{SDP}} \\leq \\gamma \\cdot (m \\sqrt{d} + d \\sqrt{m})$ with probability $1 - \\exp(-(d+m))$.",
    "plain": "对任意维数 m, d，若权重矩阵 W ∈ {-1,+1}^{m×d} 的每个元素独立均匀取自 {-1,+1}，输出向量 c 为全 1 向量，且输入扰动中心 x̄ = 0、半径 ε = 1（即 l = -1, u = 1），则存在不依赖 m, d 的通用常数 γ，使得单隐层 ReLU 网络的 LP 松弛值 f_LP 几乎必然至少为 md/2，而 SDP 松弛值 f_SDP 以至少 1 - exp(-(d+m)) 的概率不超过 γ(m√d + d√m)。"
+  },
+  "A8702.claim_9": {
+   "original": "main.tex L819–823. \\[\nN(n,k)=\\frac{k}{2n-k}\\binom{2n-k}{n},\\quad\\text{for } k=1,2,\\dots,n.\n\\]",
+   "plain": "对每个 1 至 n 的 k，具有 k 个固定点的逐点不超过恒等映射的保序映射个数为题述二项式系数乘有理因子。"
+  },
+  "A8707.claim_9": {
+   "original": "If $y \\geq B$, the robustness constraints between $\\mathcal{C}(B)$ and $\\mathcal{C}(y)$ are redundant.",
+   "plain": "在附录 A 的滑雪租赁线性规划 P 中（β ≤ γ），若 y ≥ B，则任何满足概率分布约束与一致性约束的 p 自动满足 B ≤ x ≤ y 范围内的所有鲁棒性约束 C(x)。"
+  },
+  "A8707.claim_10": {
+   "original": "If $y \\ge 2B - 1$ and $\\mathcal{P}$ is feasible, then there exists a feasible solution to $\\mathcal{P}$ such that $p_i = 0$ for all $i \\geq y+1$.",
+   "plain": "在附录 A 的线性规划 P 中（β ≤ γ），若 y ≥ 2B - 1 且 P 可行，则存在 P 的可行解满足对所有 i ≥ y + 1 有 p_i = 0。"
+  },
+  "A5108s15.claim_1": {
+   "original": "The set of $a_i$'s is exactly the last row of the matrix: $a_i = c_{i,n}$."
+  },
+  "A7296s3.claim_1": {
+   "original": "y_3(n,k;\\lambda;a,b)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j}\\lambda^{j}(bk+j(a-b))^{n}."
+  },
+  "A8715.claim_6": {
+   "original": "Let A and B be matrices of the same dimensions. If the row and column spaces of A and B are orthogonal, then ||A + B||_* = ||A||_* + ||B||_*.",
+   "plain": "若同维实矩阵 A, B 的行空间与列空间分别正交，则 ||A + B||_* = ||A||_* + ||B||_*。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A8731.claim_8": {
+   "original": "For any $k \\in \\N^*,$ for any $1\\le c \\le 2$, we have $$\\frac{\\sum_{i=0}^{k} (1- i/k) \\binom{k}{i}^2 c^i}{\\sum_{i=0}^{k} \\binom{k}{i}^2 c^i} \\geq 1/3.$$",
+   "plain": "For any positive integer k >= 1 and any real c in [1, 2], (sum_{i=0}^k (1 - i/k) C(k,i)^2 c^i) / (sum_{i=0}^k C(k,i)^2 c^i) >= 1/3."
   }
  }
 }

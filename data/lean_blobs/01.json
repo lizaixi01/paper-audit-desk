@@ -46880,15 +46880,45 @@
   },
   "A7504.claim_3": {
    "original": "If $p$ is an indecomposable $n$-permutation, then $N(p)$ always ends with the entry $n$.",
-   "plain": "对任意 n≥1（Lean 中加 0<n 以构造 Fin n 的最后位置）和不可分解的 n-置换 p，N(p) 的最后一个位置（下标 n-1）的值等于 n（Fin n 中值为 n-1）。"
+   "plain": "对任意 n≥1（Lean 中加 0<n 以构造 Fin n 的最后位置）和不可分解的 n-置换 p，N(p) 的最后一个位置（下标 n-1）的值等于 n（Fin n 中值为 n-1）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper says: \"If p is an indecomposable n-permutation, then N(p) always ends with the entry n.\" The Lean statement evaluates N(p) at the final position n - 1 and equates it to the Fin-n value n - 1, which corresponds exactly to the printed entry n. The hypothesis 0 < n prevents any truncated-subtraction issue.",
+     "readback": "For every positive n and every indecomposable permutation p of Fin n, the last value of N(p) is the maximum value n, which is represented in Lean by the Fin value n - 1.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_10": {
    "original": "For all $n\\ge 6$, we have $S_n(1342)<S_n(1234)$.",
-   "plain": "对所有 n≥6，S_n(1342)<S_n(1234)。"
+   "plain": "对所有 n≥6，S_n(1342)<S_n(1234)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper says: \"For all n ≥ 6, we have S_n(1342)<S_n(1234).\" Lean uses the same n-permutations avoidance counts and preserves the inclusive lower bound n ≥ 6 and the strict inequality. No additional or missing hypothesis is present.",
+     "readback": "For every natural number n with n at least 6, the number of n-permutations avoiding 1342 is strictly less than the number of n-permutations avoiding 1234.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7508.claim_5": {
    "original": "There is a fixed $C>0$ so that for any $K>1+\\eps$, $m$ and $\\ga$, $\\Pr(B(m,\\ga)\\geq Km\\ga)<\\min\\{(e/K)^{Km\\ga},\\exp[-C\\eps^2Km\\ga]\\}$.",
-   "plain": "照印刷版：存在固定的 C>0，使得对任意 K>1+ε、m 与 α，都有 Pr(B(m,α) ≥ Kmα) < min{(e/K)^{Kmα}, exp(-C ε² Kmα)}，其中 B(m,α) 是参数为 (m,α) 的二项随机变量（Lean 里用显式二项和 binProb 定义）。量词顺序按审计意见修正：ε 是全文固定的正参数（文中说 δ 乃至 ε 是 fixed but small），故先 ∀ ε（带 0<ε 与 ε≤1），再对该 ε 断言存在固定的 C>0；C 可以与 ε 有关，但与 K、m、α 无关。按二项分布的参数范围带 0<α≤1、1≤m：m=0 或 α=0 时两边都等于 1，印刷版的严格不等式本身不成立，属退化情形，故排除；α=1 保留（此时 Kmα>m，尾部概率为 0，不等式成立）。"
+   "plain": "照印刷版：存在固定的 C>0，使得对任意 K>1+ε、m 与 α，都有 Pr(B(m,α) ≥ Kmα) < min{(e/K)^{Kmα}, exp(-C ε² Kmα)}，其中 B(m,α) 是参数为 (m,α) 的二项随机变量（Lean 里用显式二项和 binProb 定义）。量词顺序按审计意见修正：ε 是全文固定的正参数（文中说 δ 乃至 ε 是 fixed but small），故先 ∀ ε（带 0<ε 与 ε≤1），再对该 ε 断言存在固定的 C>0；C 可以与 ε 有关，但与 K、m、α 无关。按二项分布的参数范围带 0<α≤1、1≤m：m=0 或 α=0 时两边都等于 1，印刷版的严格不等式本身不成立，属退化情形，故排除；α=1 保留（此时 Kmα>m，尾部概率为 0，不等式成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7508,
+     "verdict": "ok",
+     "note": "Lemma 2.1 states: “There is a fixed $C>0$ so that for any $K>1+\\eps$, m and $\\ga$, $\\Pr(B(m,\\ga)\\geq Km\\ga)<\\min\\{(e/K)^{Km\\ga}, \\exp[-C\\eps^2Km\\ga]\\}.$” The Lean statement places C after the locally fixed ε and before K, m and α, matching the lemma's contextual quantifier pattern; its binProb definition includes exactly the masses with k≥Kmα. The strict bound K>1+ε and strict inequality are preserved, while m≥1 and α>0 exclude only the degenerate endpoints where the printed strict inequality would be trivially false; all powers have positive bases and natural-number subtraction remains safe.",
+     "readback": "For every ε in (0,1], there exists C>0 such that for every real K>1+ε, every natural m≥1, and every α∈(0,1], the binomial probability Pr(B(m,α) ≥ Kmα), represented by summing the binomial masses over all integers k with k≥Kmα, is strictly less than both (e/K)^{Kmα} and exp(-C ε²Kmα), hence strictly less than their minimum.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7603.claim_2": {
    "original": "For n ≥ 4 and both G and its complement connected, ξᶜ(G)+ξᶜ(Gᶜ) ≥ 2n(n−1). Equality iff both are self-centered of radius 2.",
@@ -47579,6 +47609,48 @@
   "A8681.claim_16": {
    "original": "If there is an [n,k,d] code C over F_q with h=h_E(C)>0, then there is a linear Euclidean LCD code with parameters [n+h,k,>=d].",
    "plain": "结论编码为长度 n+h、维数 k、最小距离至少 d 的 LCD 码；L 由 hull 的补空间投影与 hull 到 F^h 的同构复合构造，再用 Theorem 4.13。已证明。"
+  },
+  "A8702.claim_1": {
+   "original": "main.tex L231–234. The cycles of the components of $\\alpha\\in\\On$ each consist of a unique fixed\npoint. Each orbit of $\\alpha\\in\\On$ is convex in the ordered set $X_n$.",
+   "plain": "Fin n 以 0 起始重编号。对每个正整数 n 的保序自映射，每个由正次数迭代相遇定义的轨道恰有一个不动点，周期点均为不动点，每个轨道包含其任意两点之间的所有点。"
+  },
+  "A8702.claim_11": {
+   "original": "main.tex L899–901. If $n>2$ then $p(n,k)>p_k$ for $k=1,2,3$ and $p(n,k)<p_k$ for $k\\ge4$.",
+   "plain": "沿用受限映射组件数的分布。n 大于 2 时，前 3 个概率大于对应极限，各 k 至少为 4 时小于对应极限。"
+  },
+  "A8702.claim_12": {
+   "original": "main.tex L946–959. Let $p(n,k)=\\Pr(Z_n=k)$, where $Z_n$ is the component number of a random\n$\\alpha\\in\\On$. Then\n\\begin{equation}\\tag{3.13}\np(n,k)=\\frac{2k(n-1)(n-2)\\cdots(n-k+1)}{(n+1)(n+2)\\cdots(n+k)}\n\\quad\\text{for } k=1,2,\\dots,n.\n\\end{equation}\nThe distribution of $Z_n$ has a unique mode at\n$\\bigl[\\frac12\\bigl(\\sqrt{1+2n}-1\\bigr)\\bigr]$, the greatest integer not exceeding\n$\\frac12\\bigl(\\sqrt{1+2n}-1\\bigr)$, unless $1+2n$ is a perfect square, in which\ncase $\\bigl[\\frac12\\bigl(\\sqrt{1+2n}+1\\bigr)\\bigr]$ is another mode. The\ndistribution decreases monotonically on either side of the mode(s) with the\nminimum occurring at $k=n$. Furthermore, $p(n,k)\\sim2k/n$ as $n\\to\\infty$.",
+   "plain": "全体保序自映射按固定点数计组件。保留式(3.13)、印刷的向下取整众数、双众数特例、两侧单调与末项最小，以及固定正 k 时与 2k/n 的渐近等价。先对根号取整再做自然数减一并除二，与原式向下取整一致。"
+  },
+  "A7296s7.claim_1": {
+   "original": "y_3(n,k;-\\lambda^2;a,b)=(-1)^{k}k!\\left(\\frac{a-b}{2}\\right)^{n}\\sum_{j=0}^{n}\\binom{n}{j}y_1(n,j;\\lambda)S_k^{n-j}\\left(\\frac{b}{a-b}\\right)."
+  },
+  "A6050s16.claim_1": {
+   "original": "\\begin{lem}\\label{lem:furcht}\nLet $n>2$ be an integer. Let $A$ be a finite subset of a group $G$. \nSuppose that\n\\[|A_{n}| > c |A|^{1 + \\epsilon} .\\]\nfor some $c>0$, $\\epsilon>0$. Then\n\\[|A\\cdot A \\cdot A| > c' |A|^{1 + \\epsilon'},\\]\nwhere $c'>0$, $\\epsilon'>0$ depend only on $c$, $\\epsilon$ and $n$.\n\\end{lem}"
+  },
+  "A8747.claim_1": {
+   "original": "Let F_Omega be a measurement process such that UUP and ERP hold with oversampling factors lambda_1 and lambda_2 respectively. Put lambda = max(lambda_1, lambda_2) and assume K >= lambda. Suppose that f is a signal in R^N obeying |f|_{(n)} <= R n^{-1/p} for some fixed 0 < p < 1 or ||f||_{l1} <= R for p = 1, and let r := 1/p - 1/2. Then for any sufficiently small alpha, any minimizer f^sharp to (P_1) obeys ||f - f^sharp||_{l2} <= C_{p,alpha} * R * (K / lambda)^{-r}.",
+   "plain": "若测量矩阵 F_Omega 同时满足超采样因子为 lambda_1 的一致不确定性原则 (UUP) 与超采样因子为 lambda_2 的精确重构原则 (ERP)，且 K >= lambda = max(lambda_1, lambda_2)，则对弱 l_p 球（0 < p < 1）或 l_1 球（p = 1）半径为 R 的信号 f，任意 l_1 极小解 f^sharp 均满足 ||f - f^sharp||_{l2} <= C_{p,alpha} * R * (K / lambda)^{-(1/p - 1/2)}。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8747,
+    "at": "2026-12-20T08:34:18Z",
+    "module": "Audit.A8747",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A8767.claim_1": {
+   "original": "For any policy pi(a|s), any alpha > 0, and for all k > 0, the value of the policy, Vhat_nu^{k+1} under Q-function iterates from nu-CQL, Qhat_nu^{k+1}(s,a), is guaranteed to be a lower bound on the exact value iterate, Vhat^{k+1}, only if nu(a|s) = pi_beta(a|s).",
+   "plain": "修订 A4284.claim_1 的量词作用域：固定行为策略 beta 和最大化分布 nu，只有当对所有模型、目标策略、共同初值、折扣因子、正常数 alpha 及 k>0 都保证逐状态下界时，才断言 nu=beta；不再把某个策略上的一次下界误当作一致保证。对应原文 D.2 的无采样误差表格情形，mu=pi，beta 满支撑，迭代按式 (20)，两个序列从同一 q0 开始。明确记录原文记号歧义：定理把比较对象称为 exact value iterate，却印作带帽 Vhat^{k+1}；此处依据该文字和 D.2 首段 actual value 解释为不加保守惩罚的精确 Bellman 迭代，不声称消除了该歧义，请独立复核此读法。不附旧版证伪，不主张论文有误。本次只修订这一条，不重交其他已过审条目，不声称全篇覆盖。"
   }
  }
 }

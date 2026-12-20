@@ -21323,16 +21323,6 @@
      "effort": "max"
     }
    },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  text\nof type `List α`",
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  SA\nof type `List ℕ`",
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  SA\nof type `List ℕ`",
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  SA\nof type `List ℕ`",
-     "Application type mismatch: The argument\n  T\nhas type\n  List α\nof sort `Type` but is expected to have type\n  Type\nof sort `Type 1` in the application\n  @bwtOf T"
-    ]
-   },
    "judge": {
     "severity": "笔误",
     "agree": true,
@@ -21390,14 +21380,7 @@
      "previous_fact": "按论文第2节的BWT后向搜索更新，在 T=P=[1,1,2]、i=1 时，区间应为 [1,2)，按印刷公式计算为 [3,2)。"
     }
    ],
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_8` assumes `(∀ c ∈ T, c ≠ 0)` and `(∀ c ∈ Pat, c ≠ 0)` and works on `T ++ [0]`, whereas `claim_1` allows arbitrary linear orders/`T` with `bwtOf T` (no sentinel), so `precedingPos` can wrap index 0 to a last symbo",
-     "Lean compilation failed:\n/dev/shm/mxl_mcp_pool_148283_1/vfy_14808/Candidate.lean:142:72: error: Tactic `decide` failed to reduce\n  @decide ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, 3])).getLastD 0 + 1 = 1)\n    (instDecidableEqNat ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, ",
-     "L142:72 [solver_failed] Tactic `decide` failed to reduce @decide ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, 3])).getLastD 0 + 1 = 1) (instDecidableEqNat ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, 3])).getLastD 0 + 1) 1) to `true` or `false`. After unfolding the instances `i"
-    ]
-   }
+   "second_hint": "第2节用带终止标记的文本集合，第一版保留印出的偏移与零基计数且未改 i+1；第二版允许无终止标记并落入默认下标。；第2节以带终止标记的文本集合构造后缀数组，LF 是对 BWT 的循环前驱排序映射，开始与结束位置分别用 rank 之前/之内的计数。第一版的偏移与零基计数保留这两个边界，且未把印出的 i+1 改成正确的 i−1；第二版允许没有终止标记的文本及空后缀区间落入人为默认下标，额外制造缺失边界的情况。按印版上下文，第一版更忠实。"
   },
   "A3500.claim_1": {
    "original": "$\\pi_{\\Q}(C_4) \\le 0.6068$.",
@@ -45603,6 +45586,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Lemma 3.10, the displayed definition of v should be v := ⋁_{i≠j} p_i ⋆ q_i, not p_j ⋆ q_j; the very next displayed equality in the paper already uses p_i ⋆ q_i. The Lean refutation targets the literal repeated-j version, while the corrected formula is true and makes the authors' proof work. Thus this is an index slip, and it does not undermine the main theorem (Theorem 3.13).",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109441",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Quantale: paper's frame F2 = {bot < p,q < r < top}; multiplication is meet, k=top.\nInstance: I={False,True}, j=False, p_j=q_j=top, p_True=q_True=bot.\nCheck of the hypotheses: sup_i(p_i q_i) = top; orthogonality holds; bottom < p_j q_j = top.\nu = top\nv from the displayed definition = top\nsup_{i != j}(p_i q_i) = bot\nu vee v = top; k = top  [first conjunct holds: True]\nu with v = top; displayed middle term = bot; final term = bot; printed bottom = bot  [second conjunct holds: False]\nTherefore the displayed conjunction fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Exact check of the counterexample to the displayed v in the proof of\n# Lemma 3.10 of arXiv:2408.00393v2, using the paper's own definitions.\n\nfrom itertools import product\n\n# The paper's frame F2:\n#        top\n#         |\n#         r\n#        / \\\n#       p   q\n#        \\ /\n#        bot\nELEMENTS = (\"bot\", \"p\", \"q\", \"r\", \"top\")\nBOT = \"bot\"\nK = \"top\"                 # In an integral quantale, the monoid unit is top.\n\ndef leq(a, b):\n    \"\"\"Order of the paper's frame F2.\"\"\"\n    if a == BOT or b == \"top\":\n        return True\n    if a == b:\n        return True\n    if a == \"r\" and b == \"p\":       # not in F2\n        return False\n    if a == \"r\":\n        return b == \"r\"\n    if a == \"p\":\n        return b in (\"p\", \"r\", \"top\")\n    if a == \"q\":\n        return b in (\"q\", \"r\", \"top\")\n    return False\n\ndef join(a, b):\n    \"\"\"Least upper bound in F2.\"\"\"\n    if a == \"top\" or b == \"top\":\n        return \"top\"\n    if a == BOT:\n        return b\n    if b == BOT:\n        return a\n    if a == b:\n        return a\n    if a == \"r\" or b == \"r\":\n        return \"r\"\n    if {a, b} == {\"p\", \"q\"}:\n        return \"r\"\n    raise ValueError((a, b))\n\ndef meet(a, b):\n    \"\"\"Greatest lower bound in F2.\"\"\"\n    if a == BOT or b == BOT:\n        return BOT\n    if a == \"top\":\n        return b\n    if b == \"top\":\n        return a\n    if a == b:\n        return a\n    if a == \"r\":\n        return b\n    if b == \"r\":\n        return a\n    if {a, b} == {\"p\", \"q\"}:\n        return BOT\n    raise ValueError((a, b))\n\n# F2 is a frame, so its quantale multiplication is meet, with unit top.\ndef mul(a, b):\n    return meet(a, b)\n\ndef sup_all(values):\n    \"\"\"Finite join; the empty join is bottom.\"\"\"\n    result = BOT\n    for x in values:\n        result = join(result, x)\n    return result\n\n# Verify that F2 with multiplication = meet and unit top is lean\n# in the paper's Definition 3.7.\ndef is_lean():\n    # First lean condition.\n    for a, b in product(ELEMENTS, repeat=2):\n        if join(a, b) == K and mul(a, b) == BOT:\n            if not (a == K or b == K):\n                return False\n    # Second lean condition.\n    for a, b in product(ELEMENTS, repeat=2):\n        if (mul(a, b) == K) != (a == K and b == K):\n            return False\n    return True\n\nassert is_lean()\n\n# The Lean refutation's instance, stated directly with the paper's F2.\n# Index set I has two elements false and true.  Choose j = false.\nI = (False, True)\nj = False\n\n# p_false = q_false = k = top, and p_true = q_true = bottom.\np = {False: K, True: BOT}\nq = {False: K, True: BOT}\n\n# Check the hypotheses preceding the displayed u and v.\njoin_products = sup_all(mul(p[i], q[i]) for i in I)\nassert join_products == K\n\nfor i, h in product(I, repeat=2):\n    if i != h:\n        assert mul(p[i], q[h]) == BOT\n\nu = mul(p[j], q[j])\nassert u != BOT and leq(BOT, u)   # bottom < p_j with q_j\n\nother_indices = [i for i in I if i != j]\n\n# The displayed v in the paper is\n#   v := bigvee_{i != j} (p_j with q_j).\n# Since p_j and q_j do not depend on the summation index, this is u\n# repeated over the index set {i != j}.\nv = sup_all(mul(p[j], q[j]) for _ in other_indices)\n\n# For comparison, compute the expression appearing on the right-hand side\n# of the displayed equation after u with v:\nrest_products = sup_all(mul(p[i], q[i]) for i in other_indices)\nprinted_rhs_middle = mul(mul(p[j], q[j]), rest_products)\nprinted_last = sup_all(\n    mul(mul(p[j], q[j]), mul(p[i], q[i])) for i in other_indices\n)\n\n# Both sides of the two conjuncts in the printed statement.\nleft_join = join(u, v)\nright_join = K\nleft_product = mul(u, v)\nright_product = BOT\n\nfirst_conjunct_holds = (left_join == right_join)\nsecond_conjunct_holds = (\n    left_product == printed_rhs_middle == printed_last == right_product\n)\nstatement_holds = first_conjunct_holds and second_conjunct_holds\n\nprint(\"Quantale: paper's frame F2 = {bot < p,q < r < top}; multiplication is meet, k=top.\")\nprint(\"Instance: I={False,True}, j=False, p_j=q_j=top, p_True=q_True=bot.\")\nprint(f\"Check of the hypotheses: sup_i(p_i q_i) = {join_products}; \"\n      f\"orthogonality holds; bottom < p_j q_j = {u}.\")\nprint(f\"u = {u}\")\nprint(f\"v from the displayed definition = {v}\")\nprint(f\"sup_{{i != j}}(p_i q_i) = {rest_products}\")\nprint(f\"u vee v = {left_join}; k = {right_join}  \"\n      f\"[first conjunct holds: {first_conjunct_holds}]\")\nprint(f\"u with v = {left_product}; displayed middle term = {printed_rhs_middle}; \"\n      f\"final term = {printed_last}; printed bottom = {right_product}  \"\n      f\"[second conjunct holds: {second_conjunct_holds}]\")\nprint(\"Therefore the displayed conjunction fails on this instance.\")\nprint(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节引理 3.10 的证明，在框架 F2 上取 I={false,true}、j=false、p_false=q_false=⊤、p_true=q_true=⊥ 时，u·v 应为 ⊥，实际是 ⊤。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5556.claim_40": {
@@ -47692,19 +47709,73 @@
   },
   "A7499.claim_2": {
    "original": "D={a_{i+1}−a_i : 1≤i≤k−1}, |D|≥δ|A| ⇒ |A+B| ≫_δ |A||B|^{1/2}.",
-   "plain": "第3页。对任意正比例 δ，若互异相邻差的个数至少为 δk，则同样的和集下界成立，正常数只依赖 δ。"
+   "plain": "第3页。对任意正比例 δ，若互异相邻差的个数至少为 δk，则同样的和集下界成立，正常数只依赖 δ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose the set of consecutive differences D={a_{i+1}-a_i : 1≤i≤k−1} is large, that is |D|≥δ|A|. Then ... |A+B|≫_δ |A||B|^{1/2}.” Lean uses the image of the gap function over exactly indices 0,...,k−2 and allows the constant c to depend on δ, matching the printed statement.",
+     "readback": "For every real δ > 0 there exists c > 0 such that for every k, every strictly increasing k-term sequence a, and every finite set B, if the number of distinct consecutive gaps a(i+1)-a(i) is at least δ*k, then c*k*sqrt(|B|) <= |A+B|.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7499.claim_3": {
    "original": "Distinct pairs of consecutive differences: |A+B| |A'+B'| ≫ (k³|B||B'|)^{1/2}; for equal sizes the lower bound is ≫ k^{5/2}.",
-   "plain": "第4–5页。A 和 A′ 是等长非空严格递增列，同一位置的两个相邻差构成互异的有序对。对任意有限 B、B′，两和集大小之积至少是 k³|B||B′| 的平方根乘绝对正常数。四集等势时也写出相应推论。"
+   "plain": "第4–5页。A 和 A′ 是等长非空严格递增列，同一位置的两个相邻差构成互异的有序对。对任意有限 B、B′，两和集大小之积至少是 k³|B||B′| 的平方根乘绝对正常数。四集等势时也写出相应推论。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "The paper states: “Then |A+B|·|A′+B′| ≫ (k^3|B||B′|)^{1/2}. If k=|A|=|A′|=|B|=|B′|, then |A+B|·|A′+B′| ≫ k^{5/2}.” Lean's injectivity of the pair of gap functions enforces distinct pairs, and k^2*sqrt(k)=k^{5/2}; the positivity requirement reflects the preceding assumption that A and A′ are nonempty.",
+     "readback": "There exists c > 0 such that for every positive k, every two strictly increasing k-term real sequences a and a′, and finite sets B,B′, if the ordered pairs of corresponding consecutive gaps are pairwise distinct, then c*sqrt(k^3*|B|*|B′|) <= |A+B|*|A′+B′|; and when |B|=|B′|=k, also c*k^2*sqrt(k) <= |A+B|*|A′+B′|.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_8": {
    "original": "$\\sqrt[n]{s_n}=\\sqrt[n]{S_n(1342)}\\to 8$ when $n\\to\\infty$.",
-   "plain": "当 n→∞ 时，S_n(1342) 的 n 次根收敛到 8。Lean 中用 Real.rpow (S_n) (1/n) 表示 n 次根，Tendsto 沿 atTop 收敛到 8。"
+   "plain": "当 n→∞ 时，S_n(1342) 的 n 次根收敛到 8。Lean 中用 Real.rpow (S_n) (1/n) 表示 n 次根，Tendsto 沿 atTop 收敛到 8。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper states “$\\sqrt[n]{s_n}=\\sqrt[n]{S_n(1342)}\\rightarrow 8$ when $n\\rightarrow \\infty$.” Lean's Filter.Tendsto atTop formulation has exactly this asymptotic content. The isolated n = 0 indexing value is irrelevant to the limit and causes no undefined-root issue because the count is positive.",
+     "readback": "As the natural number n tends to infinity, the real n-th root of the number of 1342-avoiding permutations of length n, represented as Real.rpow (Sn n) (1/n), converges to 8.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7509.claim_1": {
    "original": "Let $K_p(n,r)$ denote the random subgraph of $K(n,r)$ obtained by retaining each edge of $K(n,r)$ independently with probability $p$.（第 1 节；p 是概率，故 0 ≤ p ≤ 1；对边集 S 的概率 p^{|S|}(1-p)^{|E|-|S|} 求和为 1）",
    "plain": "编码：对 K(n,r) 的实际边集 kneserEdges n r，边集 S 的概率为 edgeWeight = p^{|S|}(1-p)^{(|E|-|S|)}，断言对 p∈[0,1] 有 ∑_{S⊆E} edgeWeight = 1（二项式定理）。照 why 的修正：补上 p 是概率这一限制 p∈Set.Icc 0 1；恒等式在区间外也成立，但原文的概率陈述只在 p 是概率时有意义。已 prove。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7509,
+     "verdict": "ok",
+     "note": "1408.1288v2 §1 K_p(n,r) 定义为每条边独立以概率 p 保留，有限乘积分布的归一化是该定义直接隐含的证明步。边按无序二元子族计数，每条边恰计一次；p∈[0,1] 修复上次的概率域缺失。空边集时总和仍为1。",
+     "readback": "从 n 元集合的所有 r 元子集中取互不相交的两个不同顶点构造无向边集。对任意合法保留概率 p，将每个可能的边子集赋予 p 的保留边数次幂乘 (1−p) 的删除边数次幂，所有这些数的和恰好是 1。",
+     "at": "2026-12-20T07:53:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7509,
+    "at": "2026-12-20T07:53:59Z",
+    "module": "Audit.A7509",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -47722,7 +47793,17 @@
   },
   "A7520.claim_1": {
    "original": "|v_{i,j}|² ∏_{k≠i}(λᵢ(A)−λₖ(A)) = ∏_{k=1}^{n−1}(λᵢ(A)−λₖ(Mⱼ)).",
-   "plain": "第 2 页。矩阵阶数写成 n+1。U 的第 i 列是对应实特征值 dᵢ 的单位特征向量，按非降序排列。删除第 j 行列后对其余子矩阵取任意相应的标准正交特征基 W，保留重根。两边都嵌入复数域计算。"
+   "plain": "第 2 页。矩阵阶数写成 n+1。U 的第 i 列是对应实特征值 dᵢ 的单位特征向量，按非降序排列。删除第 j 行列后对其余子矩阵取任意相应的标准正交特征基 W，保留重根。两边都嵌入复数域计算。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "The paper states Theorem 1 with the formula |v_{i,j}|^2 prod_{k != i}(lambda_i(A)-lambda_k(A)) = prod_{k=1}^{n-1}(lambda_i(A)-lambda_k(M_j)). Here degree n+1 in Lean represents the paper's n, U_{j,i} is the jth component of the ith normalized column eigenvector, and the minor is formed by deleting index j. The nondecreasing eigenvalue convention and all products match the printed statement.",
+     "readback": "For every n and every (n+1) by (n+1) Hermitian complex matrix A with a unitary diagonalization A = U diag(d) U* whose real diagonal entries d are nondecreasing, whenever W diagonalizes the minor obtained by deleting row and column j with real nondecreasing eigenvalues mu, and for every i,j, one has |U_{j,i}|^2 times the product of d_i-d_k over k != i equal to the product of d_i-mu_k over all k.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7572.claim_10": {
    "original": "Removing any single defining inequality of P admits another integer point in the interior.",
@@ -48464,6 +48545,81 @@
   "A8664.claim_1": {
    "original": "Let C be an (n, r, d, M, alpha)-locally repairable code. Then d <= n - ceil(M/alpha) - ceil(M/(r alpha)) + 2.",
    "plain": "Main theorem: the distance bound for locally repairable codes. The code is modeled as an injective encoding G from files Fin (2^M) to n symbols in Fin (2^alpha); symbol i has locality r if it is a function of r other symbols. Distance is the counting form codeDist (n minus the largest size of a coordinate set whose projection is not injective), which is the paper's own restatement d = n - max{|S| : H(S) < M} of its entropy Definition 2. Ceilings are Nat division: ceil(M/alpha) = (M+alpha-1)/alpha. Hypotheses 1 <= r, r < n, 1 <= alpha, 1 <= M are implicit in the paper's setting."
+  },
+  "A8702.claim_13": {
+   "original": "main.tex L970–972. $N(n,k+1)=N(n+1,k)-2N(n,k)-N(n,k-1)$ for $k=1,2,\\dots,n-1$.",
+   "plain": "回到全体保序映射。固定点数恰为 k 的映射个数满足给定递推，使用整数减法以免自然数截断。k 为 1 时 N(n,0) 也按实际个数计。"
+  },
+  "A8707.claim_4": {
+   "original": "In the case of $2$ jobs, there is an algorithm that achieves $(1+\\lambda)$-consistency and $(1 + 1/(1+6\\lambda))$-robustness for non-clairvoyant scheduling with machine-learned prediction, for any $\\lambda \\in (0,1/3)$. Moreover, this bound is tight.",
+   "plain": "对 2 个作业的带预测非先知调度问题及任意 λ ∈ (0, 1/3)，存在达到 (1+λ)-一致性与 (1 + 1/(1+6λ))-鲁棒性的非先知调度算法，且该鲁棒性下界是紧的（任何 (1+λ)-一致的算法鲁棒性至少为 1 + 1/(1+6λ)）。"
+  },
+  "A7296s13.claim_1": {
+   "original": "E_n^{*(-k)}(\\lambda)=\\frac{k!2^{n-k}}{\\lambda^{k}}y_3\\left(n,k;\\lambda^{2};\\frac{1}{2},-\\frac{1}{2}\\right)."
+  },
+  "A8715.claim_5": {
+   "original": "Let A and B be matrices of the same dimensions. If A B' = 0 and A' B = 0 then ||A + B||_* = ||A||_* + ||B||_*.",
+   "plain": "对同维实矩阵 A, B，若 A B^T = 0 且 A^T B = 0，则核范数可加：||A + B||_* = ||A||_* + ||B||_*。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A8715.claim_7": {
+   "original": "Let A and B be matrices of the same dimensions. Then there exist matrices B_1 and B_2 such that (1) B = B_1 + B_2, (2) rank(B_1) <= 2 rank(A), (3) A B_2' = 0 and A' B_2 = 0, (4) <B_1, B_2> = 0.",
+   "plain": "任意同维实矩阵 A, B，存在分解 B = B_1 + B_2，使得 rank(B_1) <= 2 rank(A)、A B_2^T = 0、A^T B_2 = 0 且 Frobenius 内积 <B_1, B_2> = 0。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A8731.claim_2": {
+   "original": "Let $F$ be a Legendre function. Then $F^{**} = F$ and $\\nabla F^* = (\\nabla F)^{-1}$ on the set $\\cD^*$. Moreover, $\\forall x, y \\in \\cD$, $D_F(x,y) = D_{F^*}(\\nabla F(y), \\nabla F(x))$.",
+   "plain": "For any Legendre function F on open convex nonempty D in R^d, F** = F on closure(D), F* is differentiable on D* = grad(F)(D) with grad(F*) = (grad F)^(-1) on D*, and D_F(x, y) = D_{F*}(grad F(y), grad F(x)) for all x, y in D."
+  },
+  "A8747.claim_4": {
+   "original": "Assume that F_Omega is a matrix obeying UUP. Then for all sets T subset Z_N obeying |T| <= alpha K / lambda and all functions f in l_2(T), there exists f^{ext} = F_Omega^* V agreeing with f on T such that ||f^{ext}||_{l2(E)} <= C (1 + |E| / (alpha K / lambda))^{1/2} ||f||_{l2(T)} for all E subset Z_N.",
+   "plain": "延拓定理：若测量矩阵 F_Omega 满足 UUP，则对任意满足 |T| <= alpha K / lambda 的集合 T 及向量 f，存在位于 F_Omega^T 列空间中的延拓 f^{ext}，在 T 上与 f 一致，且对任意子集 E 满足 ||f^{ext}||_{l2(E)} <= C sqrt(1 + |E| / (alpha K / lambda)) ||f||_{l2(T)}。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8747,
+    "at": "2026-12-20T08:34:18Z",
+    "module": "Audit.A8747",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }

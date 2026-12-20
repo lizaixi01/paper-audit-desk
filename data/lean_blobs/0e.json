@@ -6713,13 +6713,7 @@
      "harness_confidence": "high"
     }
    },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first statement quantifies `∃ C, 0 < C ∧ ∀ ψ, smallFunction ψ → ...` with one constant `C` uniform over all `ψ`, whereas the second quantifies `∀ ψ, (...) → ∃ C, 0 < C ∧ ...` so that `C` may depend on `ψ`.",
-     "MaxLean 校验服务出错：MaxLean MCP 冷却中（剩余 58.6s）"
-    ]
-   }
+   "second_hint": "第2节约定 ≪ 常数无下标即绝对常数；第一版把常数 C 放在 ψ 外层，第二版让 C 依赖 ψ，弱化了原断言。；论文第2节约定 Vinogradov ≪ 的常数无下标就是绝对常数，Lemma 5.3 未为 ψ 加下标，故第一版的量词顺序符合印版。区间定义在式 A_q-dfn 明确是 [0,1] 与 1≤a≤q 的闭区间并集，两版均保留。第二版的依赖 ψ 常数弱化了原断言，不应按真值偶合判等价。"
   },
   "A2687.claim_11": {
    "original": "\\begin{lem}[Bounds on multiplicative functions]\\label{lem:Tenenbaum}\n\tLet $k\\in\\N$ and write $\\tau_k$ for the $k$-th divisor function. If $f$ is a multiplicative function such that $0\\le f\\le \\tau_k$, then\n\t\\[\n\t\\sum_{n\\le x} f(n) \\ll_k x \\cdot \\exp\\Big\\{\\sum_{p\\le x}\\frac{f(p)-1}{p}\\Big\\} .\n\t\\]\n\\end{lem}",
@@ -22183,10 +22177,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "MaxLean 校验服务出错：MaxLean MCP 冷却中（剩余 51.5s）"
-    ]
+    "tries": 2,
+    "errors": []
    }
   },
   "A3465.claim_10": {
@@ -44528,6 +44520,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In §4 the displayed definition of Kζ puts a blanket “⊥ else”, incorrectly setting Kζ(x,⋆)=⊥ for x∈X instead of ζ(x,⋆); the canonical, fully faithful functor invoked there requires ζ(x,⋆). Restoring this omitted case is a one-line slip and yields the valid construction (formalized as qK in the Lean material), preserving the equivalence/monadicity argument. It does not affect the desk-identified main theorem, Theorem 3.13; the counterexample only refutes the literal printed formula.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109441",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Quantale: Q = {0,1}, bottom = 0, top/unit k = 1, multiplication = meet.\nSets: X = {'x'}, Y = empty, so X_+ = {'x','star'} and Y_+ = {'star'}.\nPartial Q-map zeta: zeta('x','star') = 1 (i.e. k).\nzeta is a Q-map: True with adjoint witness {('star', 'x'): 1}\nPrinted K formula gives K(zeta)('x','star') = 0\nThus the value zeta('x','star') = 1 is discarded by the printed formula.\nK(zeta) matrix entries on X_+ x Y_+: {('x', 'star'): 0, ('star', 'star'): 1}\nIs printed K(zeta) a Q-map? False\nAt domain point 'x', Q-map diagonal condition requires value 1 but every possible adjoint gives 0\nTherefore K(zeta) cannot satisfy the defining adjunction for a Q-map.\nHence the displayed K does not produce a morphism in this instance,\nand the claimed fully faithful construction fails.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nExact check of the displayed formula for K in Section 4.\n\nTruth-value quantale: Q = {0,1} as in the two-element frame Prop,\nwith join = max, meet/multiplication = min, bottom = 0, and k = top = 1.\nAll relations are finite matrices over Q, so all computations are exact.\n\"\"\"\n\nfrom itertools import product\n\nBOT = 0\nK = 1\nTOP = 1\n\n# A relation r: A -> B is a dict (a,b) -> Q-value.\ndef identity(A):\n    return {(a, a2): (K if a == a2 else BOT) for a in A for a2 in A}\n\ndef compose(phi, psi, A, B, C):\n    \"\"\"\n    Paper convention:\n      phi: A -> B, psi: B -> C,\n      (psi o phi)(a,c) = join_b (psi(b,c) * phi(a,b)).\n    Here multiplication is meet, join is max.\n    \"\"\"\n    out = {}\n    for a in A:\n        for c in C:\n            v = BOT\n            for b in B:\n                p = phi.get((a, b), BOT)\n                q = psi.get((b, c), BOT)\n                v = max(v, min(p, q))  # join, multiplication\n            out[(a, c)] = v\n    return out\n\ndef leq_relation(r, s):\n    \"\"\"Pointwise order.\"\"\"\n    keys = set(r) | set(s)\n    return all(r.get(k, BOT) <= s.get(k, BOT) for k in keys)\n\ndef find_right_adjoint_witness(rel, X, Y):\n    \"\"\"\n    Checks the paper's definition of Q-map:\n    rel: X -> Y is a map iff there exists xi: Y -> X such that\n        id_X <= xi o rel\n        rel o xi <= id_Y.\n    Returns (True, xi) for a witness, or (False, None).\n    \"\"\"\n    entries = [(y, x) for y in Y for x in X]\n    for values in product((BOT, K), repeat=len(entries)):\n        xi = {e: v for e, v in zip(entries, values)}\n        left = compose(rel, xi, X, Y, X)   # xi o rel\n        right = compose(xi, rel, Y, X, Y)  # rel o xi\n        if leq_relation(identity(X), left) and leq_relation(right, identity(Y)):\n            return True, xi\n    return False, None\n\n# Counterexample parameters corresponding to the Lean refutation:\n# Q = Prop frame, X = Unit, Y = Empty.\nX = [\"x\"]\nY = []\nX_plus = [\"x\", \"star\"]\nY_plus = [\"star\"]\n\n# zeta: X -> Y_plus, sending the unique x to star with value k=1.\n# This is the graph of the unique map X -> Y_plus.\nzeta = {(\"x\", \"star\"): K}\n\nzeta_is_qmap, zeta_adj = find_right_adjoint_witness(zeta, X, Y_plus)\n\n# The printed formula for K:\n#   (K zeta)(a,b) =\n#       zeta(a,b) if a in X and b in Y,\n#       k         if a = star = b,\n#       bottom    otherwise.\ndef printed_K(a, b):\n    if a in X and b in Y:\n        return zeta.get((a, b), BOT)\n    if a == \"star\" and b == \"star\":\n        return K\n    return BOT\n\nkappa = {(a, b): printed_K(a, b) for a in X_plus for b in Y_plus}\n\n# Check whether K zeta is at least a Q-map X_+ -> Y_+.\nkappa_is_qmap, kappa_adj = find_right_adjoint_witness(kappa, X_plus, Y_plus)\n\n# The diagonal unit requirement for a Q-map at the element x:\n# for every possible right adjoint xi: Y_+ -> X_+,\n# (xi o kappa)(x,x) must be >= id_{X_+}(x,x) = 1.\n# But kappa(x,star) = 0 and Y_+ has only star.\ndiag_value_for_every_adjoint = min(kappa[(\"x\", \"star\")], K)  # = 0\nrequired_diag_value = identity(X_plus)[(\"x\", \"x\")]\n\nprint(\"Quantale: Q = {0,1}, bottom = 0, top/unit k = 1, multiplication = meet.\")\nprint(\"Sets: X = {'x'}, Y = empty, so X_+ = {'x','star'} and Y_+ = {'star'}.\")\nprint(\"Partial Q-map zeta: zeta('x','star') = 1 (i.e. k).\")\nprint(\"zeta is a Q-map:\", zeta_is_qmap, \"with adjoint witness\", zeta_adj)\nprint(\"Printed K formula gives K(zeta)('x','star') =\", kappa[(\"x\", \"star\")])\nprint(\"Thus the value zeta('x','star') = 1 is discarded by the printed formula.\")\nprint(\"K(zeta) matrix entries on X_+ x Y_+:\", kappa)\nprint(\"Is printed K(zeta) a Q-map?\", kappa_is_qmap)\nprint(\"At domain point 'x', Q-map diagonal condition requires value\",\n      required_diag_value, \"but every possible adjoint gives\",\n      diag_value_for_every_adjoint)\nprint(\"Therefore K(zeta) cannot satisfy the defining adjunction for a Q-map.\")\nprint(\"Hence the displayed K does not produce a morphism in this instance,\")\nprint(\"and the claimed fully faithful construction fails.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第4节中关于函子 K 的显示公式，在二值框架 Q={⊥,k}、X 为单点集、Y 为空集且 ζ 将 X 的唯一点送到 ★（ζ(x,★)=k）时，Kζ 在 X_+ 上满足 Q-map 对角单位条件所需的值应为 k，实际为 ⊥。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5553.claim_40": {
@@ -46149,6 +46175,48 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 2.2 取 A 空、n=3：A_3={1} 使前提 1>0 成立，但 A·A·A 为空，结论 0>0 失败。属引理漏掉 A 非空条件，主定理应用处 A 非空且足够大。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Lemma 2.2 取 A 空集、n=3，在任意群中依 §2 的定义 A_n=(A∪A⁻¹∪{1})^n={1}，故对所有 c,ε>0 前提 1>0 成立；三重积 A·A·A 仍空，不满足结论 0>0。证明从除以 |A| 开始，需要 A 非空，印刷引理没有说明。主定理实际以非空生成集合且 |A| 足够大调用该引理，所以补 A≠∅ 足以排除反例，不影响用户关注的群增长主定理范围。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2008.167.601",
+      "venue": "Annals of Mathematics",
+      "year": 2008,
+      "checked": true,
+      "url": "https://annals.math.princeton.edu/wp-content/uploads/annals-v167-n2-p06.pdf#page=6"
+     },
+     "quote": "正式版 Lemma 2.2 仍只要求 A 为有限子集；证明中除以 |A|。"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\n# A6050, additive Z as group encoded multiplicatively; empty generator set.\nA=set()\nwords={0}\nfor _ in range(3):words={x+y for x in words for y in A|{-a for a in A}|{0}}\ntriple={x+y+z for x in A for y in A for z in A}\nassert len(words)==1 and len(triple)==0 and len(A)==0\nprint('A6050.claim_16',len(A),len(words),len(triple))\n\nprint(\"CONFIRMED\")\n",
+     "output": "A6050.claim_16 0 1 0\nCONFIRMED\n"
+    },
+    "fact": "Lemma 2.2 取 A 空集、n=3，在任意群中依 §2 的定义 A_n=(A∪A⁻¹∪{1})^n={1}，故对所有 c,ε>0 前提 1>0 成立；三重积 A·A·A 仍空，不满足结论 0>0。证明从除以 |A| 开始，需要 A 非空，印刷引理没有说明。主定理实际以非空生成集合且 |A| 足够大调用该引理，所以补 A≠∅ 足以排除反例，不影响用户关注的群增长主定理范围。",
+    "at": "2026-12-20T08:43:28Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A6050.claim_38": {
@@ -47102,6 +47170,36 @@
      "model_claimed": "muse-spark-1.3",
      "harness_claimed": "muse"
     }
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "不调模型的自动等价没证出，等参与者交 equiv"
+    ]
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches_paper": "second",
+      "difference": "原版用 smkEneg/smkY1 与 2^k 逆；第二版用 apostolEulerNeg/yOne 与 2^(-k)。",
+      "why": "原文 (ae-1) 直接定义负阶第一类 Apostol-Euler 数为生成函数系数；第二版保持系数乘法，第一版在 k=0,2 时因系数幂不同被证伪。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "matches": "second"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版 smkEneg 的括号使 PowerSeries.coeff n 单次提取后才对系数取 kth 幂（再乘 n!）；第二版对完整形式幂级数 ((λ exp(t)+1)/2)^k 求第 n 项再乘 n!。",
+      "why": "原文 (ae-1) 直接定义负阶第一类 Apostol-Euler 数为整个生成函数的指数级数系数，并由 (ay1) 得到 Theorem 11。第二版相同的系数乘法只是将常数因子移出幂级数而已，等价恒等式已有独立本地 Lean 证明。第一版在 k=0,n>0 或 k=2,n>0 时可因系数幂不同被证伪，这是原形式化读取错误。"
+     }
+    ],
+    "at": "2026-12-20T08:42:09Z",
+    "rule": 2
    }
   },
   "A3789s50.claim_1": {
@@ -47217,11 +47315,45 @@
   },
   "A7499.claim_6": {
    "original": "A convex: |A−A| ≳ |A|^{8/5}; b ≳ a means a=O(b log^c |A|) for some c>0.",
-   "plain": "第7页。按第5节的符号约定，存在绝对正常数 C、d 及统一阈值，任意足够大的凸集都有 |A| 的 8/5 次方不超过 C 乘差集大小乘 log(|A|) 的 d 次方。阈值至少为 2，避免对 0 取对数。"
+   "plain": "第7页。按第5节的符号约定，存在绝对正常数 C、d 及统一阈值，任意足够大的凸集都有 |A| 的 8/5 次方不超过 C 乘差集大小乘 log(|A|) 的 d 次方。阈值至少为 2，避免对 0 取对数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "After defining b≳a to mean “a = O(b log^c |A|) for some c>0”, the paper states: “Let A be a convex set. Then |A−A| ≳ |A|^{8/5}.” Lean's inequality k^(8/5) <= C*|A-A|*(log k)^d is exactly the corresponding Big-O statement, and the restriction k≥k₀≥2 both captures the eventual Big-O convention and avoids log 0.",
+     "readback": "There exist positive real C and d and a natural k₀≥2 such that for every k≥k₀ and every strictly increasing k-term sequence with strictly increasing consecutive gaps, writing A for its values, k^(8/5) <= C*|A-A|*(log k)^d.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7502.claim_1": {
    "original": "Suppose the solution to (1.1) with input data M0 = L0 + S0 is unique and exact, and consider M0' = L0 + S0', where S0' is a trimmed version of S0 (Definition 2.1: supp(S0') subset of supp(S0) and S0'_{ij} = S0_{ij} whenever S0'_{ij} != 0). Then the solution to (1.1) with input M0' is exact as well.",
    "plain": "把 PCP (1.1) 的目标写成 f(L)+lam*g(S)：f 为核范数（奇异值之和）、g 为逐元素绝对值之和，lam>=0。前提：输入 M0=L0+S0 的最优解唯一且恰为 (L0,S0)；Sp 是 S0 的 trimmed 版本（非零处取值相同）。结论照原文 Theorem 2.2「the solution ... is exact as well」：(L0,Sp) 达到 trimmed 问题的最优值，即任意 L+S=L0+Sp 都有 f(L)+lam*g(S) >= f(L0)+lam*g(Sp)；不额外断言 trimmed 问题的唯一性。证明只用 g 的三角不等式、支撑不交时 g(S0)=g(Sp)+g(S0-Sp) 与原问题最优性。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7502,
+     "verdict": "ok",
+     "note": "The paper says: \"Suppose the solution to [the PCP program] with input data M0 = L0 + S0 is unique and exact, and consider M0' = L0 + S0', where S0' is a trimmed version of S0. Then the solution to [the PCP program] with input M0' is exact as well.\" The Lean proposition reads \"unique and exact\" as (L0,S0) being the unique minimizer and \"exact as well\" explicitly as the corresponding minimizing inequality for (L0,Sp). Although uniqueness for the trimmed instance is not written separately, it follows from the stated hypotheses: any competing minimizer can be combined with the discarded entries and would contradict uniqueness for the original instance. The square-matrix and nonnegative-lambda conventions agree with Section 2's square simplification and the convex weighted objective.",
+     "readback": "For every natural number n, every three real n-by-n matrices L0, S0 and Sp, and every nonnegative real lambda, assume that Sp is obtained by zeroing some entries of S0 (whenever Sp_ij is nonzero, S0_ij equals Sp_ij), that (L0,S0) minimizes the objective nuclear-norm(L) + lambda * entrywise-l1-norm(S) over L+S=L0+S0, and that it is the unique minimizer. Then for every L and S satisfying L+S=L0+Sp, the same objective is at least its value at (L0,Sp). The uniqueness assumption makes every equality case force L=L0 and S=Sp.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "jingyi0818",
+    "issue": 7502,
+    "at": "2026-12-20T07:50:23Z",
+    "module": "Audit.A7502",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "hunyuan-t1",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jingyi0818",
@@ -47240,6 +47372,30 @@
   "A7513.claim_1": {
    "original": "Let $\\beta\\in\\mathbb{R}^M$ satisfy the Dantzig constraint $|\\frac{1}{n}D^{-1/2}X^T(y-X\\beta)|_\\infty \\le r$ and set $\\delta=\\widehat\\beta_D-\\beta$, $J_0=J(\\beta)$. Then $|\\delta_{J_0^c}|_1\\le |\\delta_{J_0}|_1$. Further, let the assumptions of Lemma B.1 be satisfied with $A>\\sqrt{2}$. Then with probability of at least $1-M^{1-A^2/2}$ we have $|\\frac{1}{n}X^T(\\mathbf{f}-X\\widehat\\beta_D)|_\\infty \\le 2rf_{\\max}$.",
    "plain": "（Dantzig 选择器的锥不等式与高概率对偶界）在论文第 2 节全局设定（$n \\ge 1$、$M \\ge 2$、调参 $r > 0$ 且每列经验范数 $\\|f_j\\|_n > 0$）下：(1) 若 $\\beta \\in \\mathbb{R}^M$ 满足 Dantzig 约束 $|\\frac{1}{n} D^{-1/2} X^T (y - X\\beta)|_\\infty \\le r$ 且 $\\widehat\\beta_D$ 为 Dantzig 选择器解，则令 $\\delta = \\widehat\\beta_D - \\beta$、$J_0 = J(\\beta)$，有 $|\\delta_{J_0^c}|_1 \\le |\\delta_{J_0}|_1$；(2) 进一步，在 Lemma B.1 的设定下（$W_i$ 为独立同分布 $\\mathcal{N}(0, \\sigma^2)$ 噪声且 $\\sigma > 0$，$r = A\\sigma\\sqrt{(\\log M)/n}$，$y = f + W$）并将条件放宽为 $A > \\sqrt{2}$，则以至少 $1 - M^{1 - A^2/2}$ 的概率有 $|\\frac{1}{n} X^T (f - X\\widehat\\beta_D)|_\\infty \\le 2 r f_{\\max}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7513,
+     "verdict": "ok",
+     "note": "0801.1095v3 Lemma B.3 (ll22),(ll23)；第2节 M≥2、所有列经验范数非零以及 Lemma B.1 的 n≥1、σ²>0、独立正态假设均保留。Dantzig 约束现以 n·‖f_j‖_n 为正分母，最小化不带权的一范数，第一部分修复了 A6738 的零分母问题；第二部分采用 B.3 指定 A>√2。实值概率对事件的测度给出原文下界。",
+     "readback": "对正整数样本量、至少两个字典元素、非零列的设计矩阵和正约束半径，任意可行系数与 Dantzig 最小一范数解之差在原支集外的一范数不超过支集内。另在独立同方差零均值高斯噪声、A>√2、半径 Aσ√(log M/n) 时，以至少 1−M^(1−A²/2) 的概率，真回归向量和拟合向量的差与各设计列的经验内积最大绝对值不超过 2r 乘最大列经验范数。",
+     "at": "2026-12-20T07:53:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7513,
+    "at": "2026-12-20T07:53:59Z",
+    "module": "Audit.A7513",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47745,6 +47901,59 @@
   "A8681.claim_5": {
    "original": "Let q>3 and C an [n,k,d] linear code over F_q. Then there exists a with all a_j!=0 such that C_a is an Euclidean LCD code.",
    "plain": "q>3 编码为有限域元素个数 >3（原文 q 为素数幂，F_q 元素个数即 q）。原文证明默认系统形；形式化中先证任意码有系统形生成矩阵（取信息坐标集）再用 Theorem 4.1 的构造。已证明。"
+  },
+  "A8692.claim_3": {
+   "original": "Consider the online gradient descent method (OGD) defined by (7) and (8) or the equivalent (9). Suppose that the constant $h$ is chosen from the interval $(0,1]$ and the constant $\\gamma$ satisfies the condition $\\gamma\\geq L$, where $L$ is the gradients Lipschitz continuity constant. If Assumptions 1 and 2 hold, then the sequence of actions $\\mathbf{x}_t$ generated by OGD satisfies $\\sum_{t=1}^T \\|\\mathbf{x}_t-\\mathbf{x}_t^*\\| \\leq K_1 \\sum_{t=2}^T\\|\\mathbf{x}_t^*-\\mathbf{x}_{t-1}^*\\|+K_2$, where $K_1:= (\\|\\mathbf{x}_1-\\mathbf{x}_1^*\\| -\\rho \\| \\mathbf{x}_T-\\mathbf{x}_T^*\\| )/(1-\\rho)$ and $K_2:= 1/(1-\\rho)$.",
+   "plain": "照印刷版陈述：在 T ≥ 1 步、Assumptions 1–2、h ∈ (0,1]、γ ≥ L (γ > 0) 条件下，OGD 序列满足 ∑_{t=1}^T ‖x_t - x_t*‖ ≤ K₁ ∑_{t=2}^T ‖x_t* - x_{t-1}*‖ + K₂，其中 K₁ := (‖x_1 - x_1*‖ - ρ‖x_T - x_T*‖)/(1-ρ)，K₂ := 1/(1-ρ)，ρ := √(1 - hμ/γ)。注：对照附录证明公式 (35)，印刷版中 K₁ 与 K₂ 的位置疑似写反（证明得到的是 K₁ + K₂ ∑_{t=2}^T ‖x_t* - x_{t-1}*‖），此处严格按印刷版形式化。"
+  },
+  "A8702.claim_2": {
+   "original": "main.tex L299–302. $\\E(Y_n)=n^2/(2n-1)$, \\quad\n$\\sigma_{Y_n}=\\sqrt{(n-1)/2}\\cdot n/(2n-1)$.",
+   "plain": "从全体保序自映射中均匀抽取一个，秩为像集大小。分别给出均值和总体标准差的精确值。"
+  },
+  "A8702.claim_5": {
+   "original": "main.tex L605–607. The probability that $\\alpha\\in\\On$ is indecomposable is $2/(n+1)$.",
+   "plain": "不可分解等价于只有一个组件，依命题1.5用一个不动点表述。保序自映射中不可分解者占比 2/(n+1)。"
+  },
+  "A8702.claim_6": {
+   "original": "main.tex L628–630. $|\\Cn|=C_n$, the $n$th Catalan number.",
+   "plain": "链上保序且逐点不超过恒等映射的全体自映射数等于第 n 个 Catalan 数，按原文第193行以中心二项式系数除以 n+1 定义。"
+  },
+  "A8707.claim_13": {
+   "original": "For all $B > 1$ and $x \\in [0, 1]$, the following inequality holds: $\\frac{1}{B}x - (1 + \\frac{1}{B-1})^{-1}((1 + \\frac{1}{B-1})^x - 1) \\ge 0$.",
+   "plain": "对任意实数 B > 1 与 x ∈ [0, 1]，成立不等式 (1/B) x - (1 + 1/(B-1))^{-1} ((1 + 1/(B-1))^x - 1) ≥ 0。"
+  },
+  "A7296s1.claim_1": {
+   "original": "Let n be a positive integer. Then y_1(n,k;\\lambda)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j} j^{n}\\lambda^{j}."
+  },
+  "A7296s12.claim_1": {
+   "original": "Let n be nonnegative integers. Then E_n^{*(-k)}(x;\\lambda)=\\frac{k!2^{n-k}}{\\lambda^{k}}y_3\\left(n,k;\\lambda^{2};\\frac{x+k}{2k},\\frac{x-k}{2k}\\right)."
+  },
+  "A8715.claim_4": {
+   "original": "The convex envelope of rank(X) on the set {X in R^{m x n} : ||X|| <= 1} is the nuclear norm ||X||_*.",
+   "plain": "算子范数单位球 {X : ||X|| <= 1} 上秩函数 rank(X) 的凸包络（最大凸下界）恰好是核范数 ||X||_*。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A6764s2.claim_1": {
+   "original": "The representation of $n$-planes $P\\in G(m,n)$ by their projection matrices $\\bar{\\mathcal P}$ gives an isometric embedding of $G(m,n)$ into a sphere of radius $\\sqrt{n(m-n)/n}$ in $\\RR^D$, $D= {\\binom{m+1}{2}} -1$, with $d_c (P,Q) = \\frac{1}{\\sqrt{2}} \\| \\mathcal P - \\mathcal Q \\|$."
+  },
+  "A8731.claim_3": {
+   "original": "Suppose that \\eqref{eq:consistency} is satisfied and the loss estimates are unbiased in the sense that $\\E_{a_t \\sim p_t} \\tz_t=z_t$. Then the regret of the {\\sc osmd} strategy satisfies $$R_n \\leq \\frac{\\sup_{a \\in \\cA} F(a) - F(x_1)}{\\eta} + \\frac{1}{\\eta} \\sum_{t=1}^n \\E D_{F^*}\\bigg(\\nabla F(x_t) - \\eta \\tilde{z}_t, \\nabla F(x_t)\\bigg) .$$",
+   "plain": "Under consistency condition (3) and unbiasedness E_{a_t ~ p_t}[z_tilde_t] = z_t, the regret of OSMD satisfies R_n <= (sup_{a in A} F(a) - F(x_1))/eta + (1/eta) * sum_{t=1}^n E[D_{F*}(grad F(x_t) - eta * z_tilde_t, grad F(x_t))]."
   }
  }
 }

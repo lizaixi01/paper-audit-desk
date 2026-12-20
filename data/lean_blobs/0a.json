@@ -5801,9 +5801,6 @@
   "A2584s1.claim_1": {
    "original": "A t-norm $T:[0,1]^2\\rightarrow[0,1]$ is general pseudo-homogeneous for a binary function $F:[0,1]^2 \\rightarrow[0,1]$ if and only if one of the following items holds. (1) $T(x,y)=\\min\\{x,y\\}=T_M(x,y)$ and $F(x,y)=xy$. (2) For some $\\beta >0$, $T(x,y)=(\\max\\{x^{\\beta}+y^{\\beta}-1,0\\})^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise and $F(x,y)=(\\max\\{x^{\\beta}+(xy)^{\\beta}-1,0\\})^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise. (3) $T(x,y)=xy=T_P(x,y)$ and $F(x,y)=x^2y$. (4) For some $\\beta<0$, $T(x,y)=(x^{\\beta}+y^{\\beta}-1)^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise and $F(x,y)=(x^{\\beta}+(xy)^{\\beta}-1)^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise. (5) There exists $0<c<1$ such that $T(x,y)=0$ if $(x,y)\\in(0,1)^2\\setminus[c,1)^2$, $\\min\\{x,y\\}$ otherwise and $F(x,y)=0$ if $(x,xy)\\in(0,1)^2\\setminus[c,1)^2$, $xy$ otherwise. (6) $T=T_D$ and $F(x,y)=0$ if $x\\in[0,1)$, $F(x,y)=y$ if $x=1$."
   },
-  "A2602s7.claim_1": {
-   "original": "Let $q=5$, $m=2$, $\\alpha=1$, $\\pi(1)=2$, $\\pi(2)=1$, $c_0=0$, $(c_{1,1},c_{1,2})=(1,3)$, $(c_{2,1},c_{2,2})=(2,4)$, $(c_{3,1},c_{3,2})=(1,1)$, $(c_{4,1},c_{4,2})=(0,3)$. Then we can get a CSS with size $5$ and of length $25$ based on Theorem \\ref{th-css}, i.e., $\\mathbf{f}_1=(0,4,3,3,0,1,1,1,2,0,3,4,0,2,1,4,1,3,1,1,2,0,3,2,3)$, $\\mathbf{f}_2=(0,4,3,3,0,2,2,2,3,1,0,1,2,4,3,2,4,1,4,4,1,4,2,1,2)$, $\\mathbf{f}_3=(0,4,3,3,0,3,3,3,4,2,2,3,4,1,0,0,2,4,2,2,0,3,1,0,1)$, $\\mathbf{f}_4=(0,4,3,3,0,4,4,4,0,3,4,0,1,3,2,3,0,2,0,0,4,2,0,4,0)$, $\\mathbf{f}_5=(0,4,3,3,0,0,0,0,1,4,1,2,3,0,4,1,3,0,3,3,3,1,4,3,4)$. It is easy to verify that sequence set $\\mathbf{F}=\\{\\mathbf{f}_n\\}_{n=1}^{5}$ is a $(5,25)$-CSS."
-  },
   "A2599s10.claim_1": {
    "original": "A sufficient condition for (\\ref{4.1}) to hold is \\begin{equation} \\func{Re}\\left[ \\left( Ag\\left( s\\right) -f\\left( s\\right) \\right) \\left( \\overline{f\\left( s\\right) }-\\overline{a}\\text{ }\\overline{g}\\left( s\\right) \\right) \\right] \\geq 0\\text{ \\ for \\ }\\mu -\\text{a.e. }s\\in \\Omega . \\label{4.3} \\end{equation}"
   },
@@ -44532,6 +44529,46 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Introduction 中不假定完备的 BL 代数未必是量子代数；自然数链与反向自然数链接成有界链，最小值与 Gödel 蕴涵满足 BL 律，但左半链无上确界，属旁支反例。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "引言将未限定完备性的 BL-algebra 列为 quantale 的例子，然而文中第2节要求任意并。取 N 与反序 N 的序和链，乘法 min，蕴涵 x⇒y 为 x≤y 时顶元、否则 y。由全序关系直接核对结合、交换、单位、剩余、可除性和预线性。左侧所有自然数没有上确界：任一左侧候选 n 被 n+1 超过；任一右侧候选 n 仍有严格更小的右侧上界 n+1。故该 BL-algebra 不完备。将引言限于 complete BL-algebra 即可，正文假设 Q 已是 quantale，后续拓扑和 sober 结论的范围不受影响。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2021.11.007",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\n# A bounded total order with bottom and top. Every order type of <=3\n# variables and the two endpoints occurs in this five-element chain.\n# Min and Gödel implication depend only on order comparisons.\nX = range(5)\ntop = max(X)\nm = min\nimp = lambda x, y: top if x <= y else y\nfor a,b,c in product(X, repeat=3):\n    assert m(m(a,b),c) == m(a,m(b,c))\n    assert m(a,b) == m(b,a)\n    assert m(a,top) == a\n    assert (m(a,b) <= c) == (b <= imp(a,c))\n    assert m(a,imp(a,b)) == min(a,b)\n    assert max(imp(a,b),imp(b,a)) == top\n# In the bounded chain N + N^op, (0,n) represents a left element;\n# (1,n) represents a right element. Exact affine differences in n\n# certify the two successor witnesses for every proposed bound.\n# (a,b) stands for a*n+b. On the left compare indices normally.\n# On the right compare them in reverse order.\nn = (1,0)\nsucc = (n[0],n[1]+1)\nsub = lambda x,y: (x[0]-y[0],x[1]-y[1])\nleft_difference = sub(succ,n)\nright_difference = sub(succ,n)\nassert left_difference[0] == right_difference[0] == 0\nassert left_difference[1] > 0 and right_difference[1] > 0\n# All left elements lie below all right elements by lexicographic sum.\n# Any left candidate fails to bound all left elements: n+1 exceeds it.\n# Any right candidate has a strictly smaller upper bound: the right\n# element indexed by n+1. Neither case can be a least upper bound.\nprint('BL identities verified for all order types of triples and endpoints.')\nprint('Left candidate obstruction:', left_difference, 'right candidate obstruction:', right_difference)\nprint('Every candidate for sup(left N) is excluded by one of the two symbolic cases.')\nprint('CONFIRMED')\n",
+     "output": "BL identities verified for all order types of triples and endpoints.\nLeft candidate obstruction: (0, 1) right candidate obstruction: (0, 1)\nEvery candidate for sup(left N) is excluded by one of the two symbolic cases.\nCONFIRMED\n"
+    },
+    "fact": "引言将未限定完备性的 BL-algebra 列为 quantale 的例子，然而文中第2节要求任意并。取 N 与反序 N 的序和链，乘法 min，蕴涵 x⇒y 为 x≤y 时顶元、否则 y。由全序关系直接核对结合、交换、单位、剩余、可除性和预线性。左侧所有自然数没有上确界：任一左侧候选 n 被 n+1 超过；任一右侧候选 n 仍有严格更小的右侧上界 n+1。故该 BL-algebra 不完备。将引言限于 complete BL-algebra 即可，正文假设 Q 已是 quantale，后续拓扑和 sober 结论的范围不受影响。",
+    "at": "2026-12-20T08:47:32Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:47:32Z"
    }
   },
   "A5556.claim_103": {
@@ -46152,6 +46189,46 @@
      "effort_signal": "codex-session",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 8 偶 n=k=2 时 y3 的 EGF 系数为 4，而印刷右端 0-8+24=16，不相等。属旁支恒等式，不影响主定理。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Theorem 8 取偶 n=k=2。y3 的 EGF 为 (e^t+e^(−t))²/2，二阶指数系数4。CT-1 的 T(2,0)=0,T(2,1)=1,T(2,2)=1，印式右侧 [−8+24]/2=8。真正展开是 (e^t+e^(−t)−2+2)^k，故 (−2)^(k−j) 应为 2^(k−j)，且 CT-1 以 t^(2r)/(2r)! 编号，应取 T(n/2,j)。奇数分支保持为0。需修正此中央阶乘辅助公式的两个位置，未推翻文章其他 y3/Euler 构造。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1002/mma.4143",
+      "venue": "Mathematical Methods in the Applied Sciences",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\ndef y3(n,k,l,a,b):\n return F(sum(comb(k,j)*l**j*(b*k+j*(a-b))**n for j in range(k+1)),factorial(k))\n\n# Distribution of signed steps for derivative of (exp(t)+exp(-t)+shift)^k.\ndef derivative(n,k,shift):\n return sum(comb(k,j)*shift**(k-j)*sum(comb(j,l)*(2*l-j)**n for l in range(j+1)) for j in range(k+1))\ndef T(n,j):\n return F(derivative(2*n,j,-2),factorial(2*j))\nn=k=2\nleft=y3(n,k,1,1,-1)\nright=F(sum(comb(k,j)*(-2)**(k-j)*factorial(2*j)*T(n,j) for j in range(k+1)),factorial(k))\ncorrect=F(sum(comb(k,j)*2**(k-j)*factorial(2*j)*T(n//2,j) for j in range(k+1)),factorial(k))\nassert left==4 and right==8 and correct==left\nprint(\"A7296.claim_8\",left,right,correct)\n\nprint(\"CONFIRMED\")\n",
+     "output": "A7296.claim_8 4 8 4\nCONFIRMED\n"
+    },
+    "fact": "Theorem 8 取偶 n=k=2。y3 的 EGF 为 (e^t+e^(−t))²/2，二阶指数系数4。CT-1 的 T(2,0)=0,T(2,1)=1,T(2,2)=1，印式右侧 [−8+24]/2=8。真正展开是 (e^t+e^(−t)−2+2)^k，故 (−2)^(k−j) 应为 2^(k−j)，且 CT-1 以 t^(2r)/(2r)! 编号，应取 T(n/2,j)。奇数分支保持为0。需修正此中央阶乘辅助公式的两个位置，未推翻文章其他 y3/Euler 构造。 首票所述16是未除以k!的中间和，独立脚本复算印式右边8。",
+    "at": "2026-12-20T08:43:28Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A7296.claim_9": {
@@ -46993,6 +47070,29 @@
   "A8664.claim_5": {
    "original": "The explicit construction of Section 5 has distance exactly n - k + 1, and is optimal when (r+1) does not divide k.",
    "plain": "Exact distance of the Section 5 construction: codeDist of sec5Encode equals n - k + 1. The [NeZero p] binder is present because Fintype (ZMod p) needs p nonzero; it follows from p prime. Unproven."
+  },
+  "A7296s14.claim_1": {
+   "original": "Let n be a positive integer and let W_0(\\lambda)=\\frac{\\lambda}{(\\lambda+1)^2}. The following recurrence relation holds true: 2W_n(\\lambda)+\\lambda\\sum_{m=0}^{n}\\binom{n}{m}W_m(\\lambda)+\\lambda^{-1}\\sum_{m=0}^{n}(-1)^{n-m}\\binom{n}{m}W_m(\\lambda)=0."
+  },
+  "A8715.claim_1": {
+   "original": "Suppose that r >= 1 is such that delta_{5r} < 1/10. Then X* = X_0.",
+   "plain": "若线性映射 A 满足 5r 阶限制等距常数 delta_{5r} < 1/10 且真解 X_0 的秩不超过 r，则满足 A(X) = A(X_0) 的核范数最小解 X* 唯一等于 X_0。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }

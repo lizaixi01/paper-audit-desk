@@ -46596,6 +46596,10 @@
     "at": "2026-12-20T05:35:38Z",
     "passed": true,
     "publish_at": "2026-12-20T05:35:38Z"
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
    }
   },
   "A5510.claim_23": {
@@ -50021,19 +50025,75 @@
   },
   "A7500.claim_8": {
    "original": "$$|S| = |S_{j_1} \\cup \\cdots \\cup S_{j_{t}}| \\geq \\frac{n^{1/3}}{2}(2n^{2/3}) = n.$$ (Case 1)",
-   "plain": "读法：n 取充分大（原文 n≥n0；Lean 写作 ∀ᶠ n in Filter.atTop）。Case 1 有 t=⌈n^{1/3}/2⌉ 个部分，每个 S_{j_r} 是 ⌈2n^{2/3}⌉ 元 cap，且落在互不相邻的区域 T_{j_r} 中故两两不交；于是 |S|=|S_{j_1}∪…∪S_{j_t}|≥(n^{1/3}/2)(2n^{2/3})=n。Lean 用 S : ℕ→Set (ℝ×ℝ) 按 r<t 索引，假设每块有限、ncard=⌈2n^{2/3}⌉、两两不交，并断言并集 ncard ≥ (n^{1/3}/2)(2n^{2/3}) 以及该乘积 = n。"
+   "plain": "读法：n 取充分大（原文 n≥n0；Lean 写作 ∀ᶠ n in Filter.atTop）。Case 1 有 t=⌈n^{1/3}/2⌉ 个部分，每个 S_{j_r} 是 ⌈2n^{2/3}⌉ 元 cap，且落在互不相邻的区域 T_{j_r} 中故两两不交；于是 |S|=|S_{j_1}∪…∪S_{j_t}|≥(n^{1/3}/2)(2n^{2/3})=n。Lean 用 S : ℕ→Set (ℝ×ℝ) 按 r<t 索引，假设每块有限、ncard=⌈2n^{2/3}⌉、两两不交，并断言并集 ncard ≥ (n^{1/3}/2)(2n^{2/3}) 以及该乘积 = n。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7500,
+     "verdict": "ok",
+     "note": "The paper states: “|S| = |S_{j_1}∪···∪S_{j_t}| ≥ (n^{1/3}/2)(2n^{2/3}) = n.” The Lean assumptions preserve t = ceil(n^(1/3)/2), the cap cardinalities ceil(2n^(2/3)), finiteness, and pairwise disjointness. The conclusion is exactly the printed lower bound together with the asserted algebraic equality.",
+     "readback": "For all sufficiently large n, whenever t = ceil(n^(1/3)/2) and S_0,...,S_{t−1} are pairwise disjoint finite sets each of cardinality ceil(2n^(2/3)), their union has cardinality at least (n^(1/3)/2)·(2n^(2/3)), and that product is exactly n.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_4": {
    "original": "The number of indecomposable $n$-permutations which avoid the pattern 1342 is $$I_n(1342)=t_n=3\\cdot 2^{n-1}\\cdot\\frac{(2n)!}{(n+2)!\\,n!}.$$",
-   "plain": "对所有 n≥1（原文 t_n 的 2^{n-1} 与 n-置换计数按 n≥1 理解；Lean 显式加 1≤n 避免 n=0 的 2^{n-1} 截断），不可分解且避开 1342 的 n-置换个数 I_n 等于 t_n = 3·2^{n-1}·(2n)!/((n+2)! n!)。"
+   "plain": "对所有 n≥1（原文 t_n 的 2^{n-1} 与 n-置换计数按 n≥1 理解；Lean 显式加 1≤n 避免 n=0 的 2^{n-1} 截断），不可分解且避开 1342 的 n-置换个数 I_n 等于 t_n = 3·2^{n-1}·(2n)!/((n+2)! n!)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper's theorem states: \"The number of indecomposable n-permutations which avoid the pattern 1342 is I_n(1342)=t_n=3 · 2^{n-1} · (2n)!/((n+2)! n!).\" Lean's I n counts exactly indecomposable 1342-avoiding n-permutations, and tn reproduces the printed formula. Restricting to n at least 1 matches the paper's positive-length convention and avoids extending the formula to n = 0.",
+     "readback": "For every n at least 1, the number of indecomposable permutations of Fin n that avoid 1342 equals the rational number 3 times 2^(n-1) times (2n)! divided by ((n+2)! times n!).",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_6": {
    "original": "For all $n\\ge 0$ we have $$S_n(1342)=S_n(1342)=\\frac{7n^2-3n-2}{2}\\cdot(-1)^{n-1}+3\\sum_{i=2}^{n}2^{i+1}\\cdot\\frac{(2i-4)!}{i!\\,(i-2)!}\\binom{n-i+2}{2}\\cdot(-1)^{n-i}.$$",
-   "plain": "对所有 n≥0，S_n(1342) 等于右边的双重表达式（在 ℚ 中验证，(-1) 的整数次幂用 zpow 处理 n=0 时的 (-1)^{-1}）。印刷版重复写了 S_n(1342)=S_n(1342)=...，这里只陈述等号右侧的公式。"
+   "plain": "对所有 n≥0，S_n(1342) 等于右边的双重表达式（在 ℚ 中验证，(-1) 的整数次幂用 zpow 处理 n=0 时的 (-1)^{-1}）。印刷版重复写了 S_n(1342)=S_n(1342)=...，这里只陈述等号右侧的公式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The printed Theorem 3 begins “For all $n\\geq 0$ we have” and gives exactly this formula. Lean sums over Finset.Icc 2 n, uses rational arithmetic so division and factorials do not truncate, and restricts the factorial arguments to nonnegative values through the index range. The integer exponent at n = 0 is legitimate because the base -1 is invertible.",
+     "readback": "For every natural number n, including 0, the number of 1342-avoiding permutations of length n, viewed as a rational number, equals ((7n^2-3n-2)/2)(-1)^(n-1) plus 3 times the sum over all integers i from 2 through n of 2^(i+1) times (2i-4)! divided by i!(i-2)!, times binomial(n-i+2,2), times (-1)^(n-i).",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7536.claim_1": {
    "original": "Let $G$ be a factor-critical graph on $n$ vertices. If $v_{i}\\in V(G)$ $(i=1, 2,..., n)$, then the number of maximum matchings of $G$ equals $\\sum_{i=1}^{n}M_{pm}(G-v_{i})$.",
    "plain": "把图取为顶点集 $\\mathrm{Fin}\\,n$ 上的有限简单图。匹配是边的有限集合（边为无序对 $\\mathrm{Sym2}\\,V$），且每个顶点至多与其中一条边关联；$\\mathrm{paSat}\\,M$ 是 $M$ 饱和的顶点集。对顶点 $v$，$G-v$ 的完美匹配实现为满足 $\\mathrm{paSat}\\,M=\\mathrm{univ}.\\mathrm{erase}\\,v$ 的匹配 $M$；$\\mathrm{paPerfectCount}\\,G\\,S$ 计数饱和集恰为 $S$ 的匹配，故 $\\mathrm{paPerfectCount}\\,G\\,(\\mathrm{univ}.\\mathrm{erase}\\,v)$ 就是原文的 $M_{pm}(G-v)$。$\\mathrm{paMaxCount}\\,G$ 计数边数达到最大值的匹配，即原文的最大匹配数 $M_{\\max}(G)$。因子临界按原文定义实现为：$V$ 非空且对每个 $v\\in V$，$G-v$ 有完美匹配（空图不属于因子临界图，这是通常约定；没有这条时 $n=0$ 的空图会使命题两边一边为 $1$、一边为 $0$，故必须按标准定义排除空图）。结论对任意 $n$、任意有限简单图 $G$，若 $G$ 因子临界则 $M_{\\max}(G)=\\sum_{v\\in V(G)}M_{pm}(G-v)$，即 Lean 中的 $\\mathrm{paMaxCount}\\,G=\\sum_{v:\\mathrm{Fin}\\,n}\\mathrm{paPerfectCount}\\,G\\,(\\mathrm{univ}.\\mathrm{erase}\\,v)$。证明照原文的计数思路：取 $v_0$ 及 $G-v_0$ 的一个完美匹配 $P$，由 $2|P|=n-1$ 和任意匹配 $M'$ 满足 $2|M'|\\le n$ 得最大匹配的大小为 $(n-1)/2$；于是每个最大匹配恰好漏掉一个顶点 $v$，它与 $G-v$ 的完美匹配一一对应（完美匹配的边数为 $(n-1)/2$，必为最大匹配）。再按漏掉的顶点 $v$ 把最大匹配分纤维求和，即得结论。没有添加原文之外的前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7536,
+     "verdict": "ok",
+     "note": "Theorem 2.3。论文证明枚举 v₁ 等顶点，使用非空图；paFactorCritical 保留每顶点删除后存在完美匹配。Sym2 非定向边集合与互不重叠端点的条件恰匹配 matching；paPerfectOn 的顶点并集等于 univ.erase v 使匹配精确覆盖删点图，paMax 使用所有匹配的基数全局比较（maximum），没有混成 maximal。空匹配在单顶点删空后作为完美匹配也被正确计数。",
+     "readback": "对有限非空简单图，若删去每一顶点后剩下的诱导图都有完美匹配，则原图最大基数匹配的数量等于遍历所有顶点、分别统计删去它以后图的完美匹配数之和。",
+     "at": "2026-12-20T08:30:35Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ZJYUESTC",
+    "issue": 7536,
+    "at": "2026-12-20T08:30:35Z",
+    "module": "Audit.A7536",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "deepseek-flash",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ZJYUESTC",
@@ -50801,6 +50861,36 @@
   "A8661.claim_10": {
    "original": "SO(S_{q,1,k}) = (2qk - 2k - 4) sqrt 2 + 4k sqrt 5, where S_{q,1,k} is the spiro-chain of k cycles C_q with contact distance 1.",
    "plain": "Same spiro-chain construction as Theorem 3.1 with h = 1. The paper's formula is false for the degenerate case k = 1 (a single cycle has Sombor index 2q sqrt 2, not the printed value); a chain of cycles implicitly has at least two cycles, so the statement assumes 3 <= q and 2 <= k."
+  },
+  "A8694.claim_1": {
+   "original": "Theorem 1. For any n ≥ 1, the middle layer graph has a Hamilton cycle.",
+   "plain": "middle layer graph：顶点是长度 2n+1、含 n 或 n+1 个 1 的 bitstring，即 Finset (Fin (2n+1)) 中 card=n 或 n+1 的子集；middleVerts n 为这些顶点的 Finset。middleAdj S T 表示两个子集对称差的基数等于 1（bitstring 只差一位）。HasHamiltonCycle V Adj 表示存在一个 List l：Nodup、l.toFinset=V、相邻元素满足 Adj（Chain'），且首尾也满足 Adj（非空时）。claim_1：∀n≥1，middle layer graph 有 Hamilton cycle。"
+  },
+  "A5108s3.claim_1": {
+   "original": "Let $\\Delta_i$ denote the interval $\\Delta_i = \\{ (i-1) \\sqrt{n}+1, \\ldots, i \\sqrt{n} \\}$ ($i = 1, \\ldots, \\sqrt{n}$).\nLet $g_i$ denote the Boolean function defined as follows: $g_i(H) = 1$ exactly if $H \\cap \\Delta_i = \\{ 2j-1, 2j \\}$ for some $j$ such that $2j \\in \\Delta_i$.\nWe define $f$ to be join of all such $g_i$: $f(H) = g_1(H) \\wedge \\ldots \\wedge g_{\\sqrt{n}}(H)$."
+  },
+  "A7296s8.claim_1": {
+   "original": "If n is an even integer, y_3(n,k;1;1,-1)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j}(-2)^{k-j}(2j)!T(n,j). If n is an odd integer, y_3(n,k;1;1,-1)=0."
+  },
+  "A8747.claim_5": {
+   "original": "Conditional on V, the components of P^c are independent and obey P(|P^c(t)| > lambda | V) <= 2 exp(-lambda^2 N / (2 ||V||_{l2}^2)).",
+   "plain": "二进制 Rademacher 测量矩阵下，条件给定向量 V 时，对偶证书在 T 补集上的分量 P^c(t) = (1/sqrt(N)) sum_k eps_k V_k 满足 Hoeffding 尾部上界 P(|P^c(t)| > lambda | V) <= 2 exp(-lambda^2 N / (2 ||V||_{l2}^2))。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8747,
+    "at": "2026-12-20T08:34:18Z",
+    "module": "Audit.A8747",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }

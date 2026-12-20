@@ -9223,7 +9223,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -47994,15 +47994,45 @@
   },
   "A7499.claim_5": {
    "original": "A convex, A' ⊂ A: |A' + A − A| ≫ |A'||A|; |A−A| |A+A| ≫ |A|³.",
-   "plain": "第7页。凸集按本文定义为相邻差严格递增的递增列。对任意子集 A′（允许等于 A），三重和差集的下界为常数乘 |A′||A|。同时陈述差集和和集的大小之积的立方下界。"
+   "plain": "第7页。凸集按本文定义为相邻差严格递增的递增列。对任意子集 A′（允许等于 A），三重和差集的下界为常数乘 |A′||A|。同时陈述差集和和集的大小之积的立方下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose A is convex and A′⊂A. Then |A′+A−A|≫|A′||A|. In particular |A−A||A+A|≫|A|^3.” Lean's convexGaps requires precisely the adjacent strict inequalities from the paper's definition of convex, and (A′+A)-A is represented as the difference of the sumset A′+A with A.",
+     "readback": "There exists c > 0 such that for every strictly increasing k-term sequence whose successive gaps strictly increase, writing A for its values, every finite subset A′ of A satisfies c*|A′|*k <= |(A′+A)-A|, and also c*k^3 <= |A-A|*|A+A|.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_5": {
    "original": "Let $s_n=S_n(1342)$ and let $H(x)=\\sum_{n=0}^{\\infty}s_nx^n$. Then $$H(x)=\\sum_{i\\ge 0}F^i(x)=\\frac{1}{1-F(x)}=\\frac{32x}{-8x^2+12x+1-(1-8x)^{3/2}}.$$",
-   "plain": "令 s_n=S_n(1342)，H(x)=∑_{n≥0}s_n x^n，F(x)=∑_{n≥1}t_n x^n。Lean 用 ℚ 上的形式幂级数表达：Hser=(1-Fser)⁻¹，并写成与印刷版等价的交叉相乘形式 Hser·(-8X²+12X+1-(1-8X)^{3/2})=32X（因该分母常数项为 0，不是形式幂级数环中的单位，直接写除法会落入 0 逆元的默认值；交叉相乘保留印刷版等式内容）。"
+   "plain": "令 s_n=S_n(1342)，H(x)=∑_{n≥0}s_n x^n，F(x)=∑_{n≥1}t_n x^n。Lean 用 ℚ 上的形式幂级数表达：Hser=(1-Fser)⁻¹，并写成与印刷版等价的交叉相乘形式 Hser·(-8X²+12X+1-(1-8X)^{3/2})=32X（因该分母常数项为 0，不是形式幂级数环中的单位，直接写除法会落入 0 逆元的默认值；交叉相乘保留印刷版等式内容）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper states: \"H(x)=∑_{i≥0}F^i(x)=1/(1-F(x))=32x/(-8x^2+12x+1-(1-8x)^{3/2}).\" The two Lean conjuncts express the inverse identity and the displayed quotient by cross-multiplication; the denominator after factoring out x has nonzero constant coefficient, so this is equivalent. The binomial rescaling produces exactly (1 - 8x)^(3/2), with all printed signs and coefficients retained.",
+     "readback": "Let H be the formal power series over the rationals whose coefficient of x^n is S_n(1342), and let F be the series whose x^0 coefficient is 0 and whose x^n coefficient for n at least 1 is 3·2^(n-1)·(2n)!/((n+2)!n!). Then H = (1 - F)^{-1}, and H multiplied by (-8x^2 + 12x + 1 - (1 - 8x)^(3/2)) equals 32x, where the fractional power is the formal generalized-binomial series.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7519.claim_1": {
    "original": "Theorem 1. f_{n,S,T}(i, j) = f_{n,S,T}(j, i). (Fix S, T ⊆ [n] with |S| = |T|. Let P_n(S, T) be the set {P ∈ Π_n : min(P) = S, max(P) = T}, and f_{n,S,T}(i, j) be the cardinality of the set {P ∈ P_n(S, T) : cr(P) = i, ne(P) = j}. cr(P) is the maximal k such that P has a k-crossing; ne(P) is the maximal j such that P has a j-nesting, defined via the standard representation arcs of P.)",
-   "plain": "把 [n] 的 set partition 表示成 Finset (Finset (Fin n))：IsPartition P 要求各块非空、互不相交、并集为 univ。prel P i j 为 i,j 同块。minSet/maxSet 是各块的最小/最大元集合。arcs P 是 standard representation 的弧集：(i,j) 同块、i<j 且块内 i,j 之间没有别的元素。HasCrossing P k 用 i,j : Fin k → Fin n 表示 k 条弧 i1<...<ik<j1<...<jk（StrictMono i、StrictMono j、∀a b, i a < j b）；HasNesting 用 StrictAnti j 表示 i1<...<ik<jk<...<j1。cr P = sSup {k | HasCrossing P k}，ne P 同理。claim_1：对所有 n、S T ⊆ [n]（|S|=|T|）及 i j，满足 minSet=S、maxSet=T、cr=i、ne=j 的 partition 个数等于 cr=j、ne=i 的个数。"
+   "plain": "把 [n] 的 set partition 表示成 Finset (Finset (Fin n))：IsPartition P 要求各块非空、互不相交、并集为 univ。prel P i j 为 i,j 同块。minSet/maxSet 是各块的最小/最大元集合。arcs P 是 standard representation 的弧集：(i,j) 同块、i<j 且块内 i,j 之间没有别的元素。HasCrossing P k 用 i,j : Fin k → Fin n 表示 k 条弧 i1<...<ik<j1<...<jk（StrictMono i、StrictMono j、∀a b, i a < j b）；HasNesting 用 StrictAnti j 表示 i1<...<ik<jk<...<j1。cr P = sSup {k | HasCrossing P k}，ne P 同理。claim_1：对所有 n、S T ⊆ [n]（|S|=|T|）及 i j，满足 minSet=S、maxSet=T、cr=i、ne=j 的 partition 个数等于 cr=j、ne=i 的个数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7519,
+     "verdict": "ok",
+     "note": "The paper states: 'Fix S, T subseteq [n] with |S|=|T|' and 'f_{n,S,T}(i,j)=f_{n,S,T}(j,i)'. The Lean statement matches this exactly: it restricts to valid partitions with minSet P = S and maxSet P = T and counts the two symmetric assignments of cr and ne. Building arcs by requiring i<j in the same block with no intermediate point in that block correctly implements the standard representation.",
+     "readback": "For all natural numbers n, all finite subsets S and T of an n-element ordered set with equal cardinalities, and all natural numbers i and j, the number of set partitions P of that ordered set whose set of minimal block elements is S, whose set of maximal block elements is T, and for which cr(P)=i and ne(P)=j equals the number of such partitions with cr(P)=j and ne(P)=i. Here cr(P) and ne(P) are the suprema of the sizes of crossings and nestings among the consecutive-endpoint arcs representing P.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7563.claim_4": {
    "original": "∏_{n=0}^{N−1}(cosh x−cos(2nπ/N)) = sinh²(Nx/2).",
@@ -48614,6 +48644,41 @@
   "A8681.claim_8": {
    "original": "Let C be an [n,k,d] linear code over F_{q^2} with generator matrix G=[I_k:P] and M=GG^T (as printed). Suppose t<=k-1, det(M_I)=0 for #I<=t and det(M_J)!=0 for some J of size t+1. Let a_j not in (F_{q^2}^*)^{q-1} for j in J and a_j in (F_{q^2}^*)^{q-1} otherwise. Then C_a is Hermitian LCD.",
    "plain": "照印刷版形式化：M=GG^T（其证明实际用的是 G 与共轭转置之积，疑为印刷错误）。F_{q^2} 编码为元素个数 q^2 的有限域、共轭 x^q。印刷版为假，已证伪：q=3、k=1、n=2，G=[1,x]，x^2=-1，a=[gamma,1]，gamma 为 F_9 乘法群生成元，则缩放码由 [gamma,x] 生成且 Hermitian 自内积为 gamma^4+x^4=0，非 LCD。"
+  },
+  "A8702.claim_4": {
+   "original": "main.tex L494–497. $\\E(Z_n)=4^{n-1}/C(2n-1,n-1)$. Moreover\n$\\bigl(\\E(Z_n)-\\sqrt{n\\pi}/2\\bigr)\\to0$ as $n\\to\\infty$.",
+   "plain": "按第473至475行以不动点数计组件数。保序自映射的均匀平均组件数为指定的二项式系数之比，减去根号下 nπ 的一半后趋于零。"
+  },
+  "A8707.claim_3": {
+   "original": "Any $(1+\\lambda)$-consistent algorithm for non-clairvoyant scheduling with machine-learned prediction must have robustness $\\gamma \\geq \\frac{n + n(n+1)\\lambda}{1 + \\lambda (n+1)(n+2)/2}$.",
+   "plain": "对 n ≥ 1 个作业的带预测非先知调度问题及 λ ≥ 0，任何 (1+λ)-一致的非先知调度算法的鲁棒性 γ 必然满足 γ ≥ (n + n(n+1)λ) / (1 + λ(n+1)(n+2)/2)。"
+  },
+  "A8707.claim_6": {
+   "original": "Given a parameter $\\lambda\\in (0,1)$, the Randomized-Ski-Rental algorithm is $(1 / (1 - e^{-(\\lambda - 1/B)}))$-robust and $(\\lambda / (1 - e^{-\\lambda}))$-consistent.",
+   "plain": "照印刷版陈述：给定 λ ∈ (0, 1)，Randomized-Ski-Rental 算法（按 y ≥ B 取 k = ⌈λB⌉ 或 ⌈B/λ⌉，并以正比于 (1-1/B)^{k-i} 的概率在第 i ∈ {1,…,k} 天购买）对任意 B ≥ 1 满足鲁棒性 1/(1 - e^{-(λ-1/B)}) 与一致性 λ/(1 - e^{-λ})。注：印刷版省略了 λ > 1/B 条件且将原文献的 ⌊λB⌋ 写成 ⌈λB⌉，小 B 时（如 B=2）该陈述疑似不成立，此处严格按印刷版形式化。"
+  },
+  "A7296s19.claim_1": {
+   "original": "W_n^{(-k)}(\\lambda)=(2k)!y_2(n,k;\\lambda)."
+  },
+  "A8747.claim_2": {
+   "original": "Assume that the measurement matrix F_Omega obeys ERP. We let f be a fixed signal of the form f = f_0 + h where f_0 is a signal supported on a set T whose size obeys |T| <= alpha K / lambda. Then any l_1-minimizer f^sharp to (P_1) obeys ||f^sharp * 1_{T^c}||_{l1} <= 4 ||h||_{l1}.",
+   "plain": "在精确重构原则 (ERP) 成立的支撑集 T 上，若 f = f_0 + h 且 f_0 支撑在 T 内，则任意 l_1 极小解 f^sharp 在 T 补集上的 l_1 范数满足 ||f^sharp * 1_{T^c}||_{l1} <= 4 ||h||_{l1}。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8747,
+    "at": "2026-12-20T08:34:18Z",
+    "module": "Audit.A8747",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }
