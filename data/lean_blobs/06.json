@@ -42886,6 +42886,39 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the quoted Rubinstein theorem the paper calls f the “join” of the g_i but prints the conjunction g_1(H)∧…∧g_{\\sqrt n}(H); the intended connective is ∨, and the Lean refutation targets exactly this conjunction formalisation (`printedAnd`), already failing at n=4. The paper’s own later construction uses “there is a section” (disjunction), and the main result, Theorem 2, is unaffected.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ipl.2011.02.001",
+      "venue": "Information Processing Letters",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": false
    }
   },
   "A5108.claim_10": {
@@ -43012,6 +43045,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section 3.2 the paper says the unary count variables are the “last row” of c_{i,j}, but prints “a_i = c_{i,n}”; the last row is c_{n,i}. The faithful formalisation of this swapped index (entry w (i+1) n) is refuted, while the corrected reading entry w n (i+1) follows from the paper’s own preceding definition and supports the stated constraint s(f,w) ≤ s. This is only an index slip and does not affect Theorem 2 or the main result.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ipl.2011.02.001",
+      "venue": "Information Processing Letters",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 2\nb = (1, 0)\na (descending sort of b) = (1, 0)\nMatrix c_{i,j} for i,j = 0,1,2:\n  i=0: [1, 0, 0]\n  i=1: [1, 1, 0]\n  i=2: [1, 1, 0]\nValues of c_{i,n} for i=1,...,n: (0, 0)\nValues of the actual last row c_{n,j}: (1, 0)\nSet(a) = [0, 1]  Set(c_{i,n}) = [0]\nIndexed mismatches (i, a_i, c_{i,n}): [(1, 1, 0)]\nThe printed identity a_i = c_{i,n} fails at i=1: a_1=1, c_{1,2}=0.\nCONFIRMED\n",
+     "script": "# Self-contained check of the displayed statement in Section 3.2 of arXiv:1008.0521v2.\n# All quantities are integers (0/1 Booleans); no floating point is used.\n\ndef build_c(b):\n    \"\"\"\n    Paper Section 3.2:\n      c[i][j] = 1 iff at least j of b_1, ..., b_i are 1.\n      c[i][0] = 1;\n      c[i][j] = 0 when i < j;\n      c[i][j] = (c[i-1][j-1] and b_i) or c[i-1][j] for 1 <= j <= i <= n.\n    Indices here are 0-based in Python, but values correspond to i=0..n.\n    b has length n, with b[i-1] representing b_i.\n    \"\"\"\n    n = len(b)\n    c = [[0] * (n + 1) for _ in range(n + 1)]\n\n    for i in range(n + 1):\n        c[i][0] = 1\n        for j in range(1, n + 1):\n            if i < j:\n                c[i][j] = 0\n\n    for i in range(1, n + 1):\n        for j in range(1, i + 1):\n            c[i][j] = 1 if ((c[i - 1][j - 1] and b[i - 1]) or c[i - 1][j]) else 0\n\n    return c\n\n\n# Counterexample from the Lean refutation: n=2, b_1=1, b_2=0.\nn = 2\nb = [1, 0]\n\n# a_i are b_i sorted in non-increasing order: a_1 >= a_2.\na = sorted(b, reverse=True)\n\nc = build_c(b)\n\n# The printed formula is a_i = c_{i,n} for i=1,...,n.\nprinted_rhs = [c[i][n] for i in range(1, n + 1)]\n\n# For comparison, the actual last row would be c_{n,j}, j=1,...,n.\nlast_row = [c[n][j] for j in range(1, n + 1)]\n\nprint(\"n =\", n)\nprint(\"b =\", tuple(b))\nprint(\"a (descending sort of b) =\", tuple(a))\nprint(\"Matrix c_{i,j} for i,j = 0,1,2:\")\nfor i in range(n + 1):\n    print(\"  i=%d:\" % i, c[i])\nprint(\"Values of c_{i,n} for i=1,...,n:\", tuple(printed_rhs))\nprint(\"Values of the actual last row c_{n,j}:\", tuple(last_row))\nprint(\"Set(a) =\", sorted(set(a)), \" Set(c_{i,n}) =\", sorted(set(printed_rhs)))\n\nmismatches = [(i, a[i - 1], c[i][n])\n              for i in range(1, n + 1) if a[i - 1] != c[i][n]]\n\nprint(\"Indexed mismatches (i, a_i, c_{i,n}):\", mismatches)\n\nstatement_fails = (len(mismatches) > 0) or (set(a) != set(printed_rhs))\n# The printed statement fails when a_1=1 but c_{1,2}=0, and also as set equality:\n# {1,0} != {0}.\nif statement_fails:\n    print(\"The printed identity a_i = c_{i,n} fails at i=1: a_1=1, c_{1,2}=0.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3.2 节的动态规划计数构造，在 n=2、b=(1,0)（排序后 a=(1,0)）时，按所印公式 a_i=c_{i,n} 得到的 (c_{1,2},c_{2,2}) 应为 (0,0)，实际 a 是 (1,0)。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5117.claim_6": {

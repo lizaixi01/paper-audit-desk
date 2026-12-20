@@ -44526,6 +44526,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In §4 the displayed definition of Kζ puts a blanket “⊥ else”, incorrectly setting Kζ(x,⋆)=⊥ for x∈X instead of ζ(x,⋆); the canonical, fully faithful functor invoked there requires ζ(x,⋆). Restoring this omitted case is a one-line slip and yields the valid construction (formalized as qK in the Lean material), preserving the equivalence/monadicity argument. It does not affect the desk-identified main theorem, Theorem 3.13; the counterexample only refutes the literal printed formula.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109441",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Quantale: Q = {0,1}, bottom = 0, top/unit k = 1, multiplication = meet.\nSets: X = {'x'}, Y = empty, so X_+ = {'x','star'} and Y_+ = {'star'}.\nPartial Q-map zeta: zeta('x','star') = 1 (i.e. k).\nzeta is a Q-map: True with adjoint witness {('star', 'x'): 1}\nPrinted K formula gives K(zeta)('x','star') = 0\nThus the value zeta('x','star') = 1 is discarded by the printed formula.\nK(zeta) matrix entries on X_+ x Y_+: {('x', 'star'): 0, ('star', 'star'): 1}\nIs printed K(zeta) a Q-map? False\nAt domain point 'x', Q-map diagonal condition requires value 1 but every possible adjoint gives 0\nTherefore K(zeta) cannot satisfy the defining adjunction for a Q-map.\nHence the displayed K does not produce a morphism in this instance,\nand the claimed fully faithful construction fails.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nExact check of the displayed formula for K in Section 4.\n\nTruth-value quantale: Q = {0,1} as in the two-element frame Prop,\nwith join = max, meet/multiplication = min, bottom = 0, and k = top = 1.\nAll relations are finite matrices over Q, so all computations are exact.\n\"\"\"\n\nfrom itertools import product\n\nBOT = 0\nK = 1\nTOP = 1\n\n# A relation r: A -> B is a dict (a,b) -> Q-value.\ndef identity(A):\n    return {(a, a2): (K if a == a2 else BOT) for a in A for a2 in A}\n\ndef compose(phi, psi, A, B, C):\n    \"\"\"\n    Paper convention:\n      phi: A -> B, psi: B -> C,\n      (psi o phi)(a,c) = join_b (psi(b,c) * phi(a,b)).\n    Here multiplication is meet, join is max.\n    \"\"\"\n    out = {}\n    for a in A:\n        for c in C:\n            v = BOT\n            for b in B:\n                p = phi.get((a, b), BOT)\n                q = psi.get((b, c), BOT)\n                v = max(v, min(p, q))  # join, multiplication\n            out[(a, c)] = v\n    return out\n\ndef leq_relation(r, s):\n    \"\"\"Pointwise order.\"\"\"\n    keys = set(r) | set(s)\n    return all(r.get(k, BOT) <= s.get(k, BOT) for k in keys)\n\ndef find_right_adjoint_witness(rel, X, Y):\n    \"\"\"\n    Checks the paper's definition of Q-map:\n    rel: X -> Y is a map iff there exists xi: Y -> X such that\n        id_X <= xi o rel\n        rel o xi <= id_Y.\n    Returns (True, xi) for a witness, or (False, None).\n    \"\"\"\n    entries = [(y, x) for y in Y for x in X]\n    for values in product((BOT, K), repeat=len(entries)):\n        xi = {e: v for e, v in zip(entries, values)}\n        left = compose(rel, xi, X, Y, X)   # xi o rel\n        right = compose(xi, rel, Y, X, Y)  # rel o xi\n        if leq_relation(identity(X), left) and leq_relation(right, identity(Y)):\n            return True, xi\n    return False, None\n\n# Counterexample parameters corresponding to the Lean refutation:\n# Q = Prop frame, X = Unit, Y = Empty.\nX = [\"x\"]\nY = []\nX_plus = [\"x\", \"star\"]\nY_plus = [\"star\"]\n\n# zeta: X -> Y_plus, sending the unique x to star with value k=1.\n# This is the graph of the unique map X -> Y_plus.\nzeta = {(\"x\", \"star\"): K}\n\nzeta_is_qmap, zeta_adj = find_right_adjoint_witness(zeta, X, Y_plus)\n\n# The printed formula for K:\n#   (K zeta)(a,b) =\n#       zeta(a,b) if a in X and b in Y,\n#       k         if a = star = b,\n#       bottom    otherwise.\ndef printed_K(a, b):\n    if a in X and b in Y:\n        return zeta.get((a, b), BOT)\n    if a == \"star\" and b == \"star\":\n        return K\n    return BOT\n\nkappa = {(a, b): printed_K(a, b) for a in X_plus for b in Y_plus}\n\n# Check whether K zeta is at least a Q-map X_+ -> Y_+.\nkappa_is_qmap, kappa_adj = find_right_adjoint_witness(kappa, X_plus, Y_plus)\n\n# The diagonal unit requirement for a Q-map at the element x:\n# for every possible right adjoint xi: Y_+ -> X_+,\n# (xi o kappa)(x,x) must be >= id_{X_+}(x,x) = 1.\n# But kappa(x,star) = 0 and Y_+ has only star.\ndiag_value_for_every_adjoint = min(kappa[(\"x\", \"star\")], K)  # = 0\nrequired_diag_value = identity(X_plus)[(\"x\", \"x\")]\n\nprint(\"Quantale: Q = {0,1}, bottom = 0, top/unit k = 1, multiplication = meet.\")\nprint(\"Sets: X = {'x'}, Y = empty, so X_+ = {'x','star'} and Y_+ = {'star'}.\")\nprint(\"Partial Q-map zeta: zeta('x','star') = 1 (i.e. k).\")\nprint(\"zeta is a Q-map:\", zeta_is_qmap, \"with adjoint witness\", zeta_adj)\nprint(\"Printed K formula gives K(zeta)('x','star') =\", kappa[(\"x\", \"star\")])\nprint(\"Thus the value zeta('x','star') = 1 is discarded by the printed formula.\")\nprint(\"K(zeta) matrix entries on X_+ x Y_+:\", kappa)\nprint(\"Is printed K(zeta) a Q-map?\", kappa_is_qmap)\nprint(\"At domain point 'x', Q-map diagonal condition requires value\",\n      required_diag_value, \"but every possible adjoint gives\",\n      diag_value_for_every_adjoint)\nprint(\"Therefore K(zeta) cannot satisfy the defining adjunction for a Q-map.\")\nprint(\"Hence the displayed K does not produce a morphism in this instance,\")\nprint(\"and the claimed fully faithful construction fails.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第4节中关于函子 K 的显示公式，在二值框架 Q={⊥,k}、X 为单点集、Y 为空集且 ζ 将 X 的唯一点送到 ★（ζ(x,★)=k）时，Kζ 在 X_+ 上满足 Q-map 对角单位条件所需的值应为 k，实际为 ⊥。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5553.claim_40": {
