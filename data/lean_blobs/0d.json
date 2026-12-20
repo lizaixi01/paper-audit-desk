@@ -47242,34 +47242,14 @@
   "A8798.claim_1": {
    "original": "\\begin{theorem}[Elementary bound]\\label{mon}  For any $\\P$ and $x$, one has\n\\begin{equation}\\label{monster}\n|\\sum_{n \\in \\langle \\P \\rangle: n \\leq x} \\frac{\\mu(n)}{n}| \\leq 1.\n\\end{equation}\n\\end{theorem}",
    "plain": "P 只通过其素数成员起作用。正整数 d 的素因子全部属于 P 时取 Möbius 函数值，否则取零。对 1 到 N 的值除以 d 求和，绝对值至多为 1。实数截断取自然数下整，空和为零。",
-   "attached": {
-    "kind": "prove",
-    "user": "qinruizhang001-hash",
-    "issue": 8798,
-    "at": "2026-12-20T09:59:09Z",
-    "module": "Audit.A8798",
-    "name": "prove_claim_1",
-    "agent": {
-     "model": "gpt-6",
-     "harness": "codex",
-     "harness_version": "unknown",
-     "effort": "unknown"
-    }
-   },
-   "ai_pair": {
-    "key": "3e51129b0e3332153e59617384b3876c78f6ef07c04088b319628c938b5a912c",
-    "held": {
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8798,
      "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
+     "note": "The source states at Theorem 1.1 (Section 1, 'Elementary bound'): 'For any \\P and x, one has |\\sum_{n \\in \\langle \\P \\rangle: n \\leq x} \\frac{\\mu(n)}{n}| \\leq 1.' The Lean summand uses exactly the condition that every prime divisor of d belongs to P, which characterizes the printed set \\langle P \\rangle. Allowing arbitrary subsets P is harmless because non-prime elements of P are never consulted. The non-strict bound, inclusion of d=1, and positive denominators match the printed statement.",
+     "readback": "For every subset P of the natural numbers and every natural number N, the absolute value of the finite sum over d = 1, ..., N of μ(d)/d, taking the term only when every prime divisor of d belongs to P and taking zero otherwise, is at most 1.",
+     "at": "2026-12-20T19:15:16Z",
      "pair": {
       "issue": 8908,
       "at": "2026-12-20T17:59:06Z",
@@ -47286,10 +47266,35 @@
        "junk_values": true,
        "as_printed": true
       }
-     },
-     "readback": "For every subset P of the natural numbers and every natural number N, the absolute value of the finite sum over d = 1, ..., N of μ(d)/d, taking the term only when every prime divisor of d belongs to P and taking zero otherwise, is at most 1.",
-     "note": "The source states at Theorem 1.1 (Section 1, 'Elementary bound'): 'For any \\P and x, one has |\\sum_{n \\in \\langle \\P \\rangle: n \\leq x} \\frac{\\mu(n)}{n}| \\leq 1.' The Lean summand uses exactly the condition that every prime divisor of d belongs to P, which characterizes the printed set \\langle P \\rangle. Allowing arbitrary subsets P is harmless because non-prime elements of P are never consulted. The non-strict bound, inclusion of d=1, and positive denominators match the printed statement.",
-     "pair_key": "3e51129b0e3332153e59617384b3876c78f6ef07c04088b319628c938b5a912c"
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 8798,
+    "at": "2026-12-20T19:15:16Z",
+    "module": "Audit.A8798",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 8798,
+    "at": "2026-12-20T09:59:09Z",
+    "module": "Audit.A8798",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
     }
    },
    "ai_equiv": {
@@ -47363,6 +47368,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "71ec105a67f1b070512b62a80c2320b24ade735cfb6fbb36c57ae27adfffbc0b",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8924,
+      "at": "2026-12-20T18:32:01Z",
+      "verdict": "problem",
+      "readback": "For every finite graph G on n vertices, every eigenvalue index k=1,...,n with k≥2, and every α>1/2, the proposition says that the k-th largest Aα-eigenvalue equals αn−1 if and only if at least k vertices of G have degree n−1; the matrix is also required to be Hermitian, which is automatic here.",
+      "note": "The Introduction theorem assigned to this claim concerns λ_n(Aα(G))≥2α−1, equality, a K2 component, and assumes that G has no isolated vertices. This translation instead states the separate k-th eigenvalue theorem about λ_k(Aα(G))=αn−1 and vertices of degree n−1; it also omits α<1 and the no-isolated-vertex hypothesis.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every positive n, every finite simple graph G on n vertices with no isolated vertices, and every real α with 1/2<α<1, the quadratic form of Aα(G) is at least (2α−1) times the squared norm, and equality is attained by some nonzero vector if and only if G has an edge whose two ends form a separate K2 component.",
+     "note": "第二版与原文有出入，需复查两版。The Introduction theorem assigned to this claim concerns λ_n(Aα(G))≥2α−1, equality, a K2 component, and assumes that G has no isolated vertices. This translation instead states the separate k-th eigenvalue theorem about λ_k(Aα(G))=αn−1 and vertices of degree n−1; it also omits α<1 and the no-isolated-vertex hypothesis.",
+     "pair_key": "71ec105a67f1b070512b62a80c2320b24ade735cfb6fbb36c57ae27adfffbc0b"
+    }
    }
   }
  }

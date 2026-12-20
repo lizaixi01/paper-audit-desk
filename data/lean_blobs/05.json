@@ -47240,6 +47240,16 @@
   "A8330.claim_11": {
    "original": "Let $y$ be any vector in $\\mathbb{R}^m$, $m > 1$. Then there exists a subset $A \\subset \\{1, \\ldots, m\\}$ with comparable coordinates: $|y(i)| \\le 2|y(j)|$ for all $i, j \\in A$, and with big energy: $\\|y|_A\\|_2 \\ge \\frac{1}{2.5\\sqrt{\\log m}}\\|y\\|_2$.",
    "plain": "对任意整数 $m > 1$ 及任意向量 $y \\in \\mathbb{R}^m$，存在可比坐标子集 $A \\subseteq \\{1, \\ldots, m\\}$（对所有 $i, j \\in A$ 有 $|y_i| \\le 2|y_j|$），满足 $\\|y|_A\\|_2 \\ge \\frac{1}{2.5\\sqrt{\\log_2 m}}\\|y\\|_2$。注：此处 $\\log$ 取以 $2$ 为底的 $\\log_2$（`Real.logb 2`），与证明第 866 行 $k_0 = \\lceil \\log m \\rceil + 1 \\implies 2^{-k_0} \\le 1/m$ 严格一致（$y = 0$ 时取 $A = \\emptyset$ 平凡成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8330,
+     "verdict": "problem",
+     "note": "The paper states: 'Let y be any vector in Rᵐ, m > 1. Then there exists a subset A ... and with big energy: ‖y|_A‖₂ ≥ 1/(2.5√(log m))‖y‖₂.' Lean uses Real.logb 2 m rather than the logarithm used in the printed expression, so the denominator and hence the asserted bound differ.",
+     "readback": "The Lean proposition says that for every natural m > 1 and every real vector y indexed by Fin m, there is a subset A such that |y(i)| ≤ 2|y(j)| for all i,j ∈ A and the ℓ2 norm of y on A is at least 1/(2.5 times the square root of the base-2 logarithm of m) times the full ℓ2 norm of y.",
+     "at": "2026-12-20T19:15:16Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
