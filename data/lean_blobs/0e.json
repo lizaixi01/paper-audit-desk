@@ -6713,13 +6713,7 @@
      "harness_confidence": "high"
     }
    },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first statement quantifies `∃ C, 0 < C ∧ ∀ ψ, smallFunction ψ → ...` with one constant `C` uniform over all `ψ`, whereas the second quantifies `∀ ψ, (...) → ∃ C, 0 < C ∧ ...` so that `C` may depend on `ψ`.",
-     "MaxLean 校验服务出错：MaxLean MCP 冷却中（剩余 58.6s）"
-    ]
-   }
+   "second_hint": "第2节约定 ≪ 常数无下标即绝对常数；第一版把常数 C 放在 ψ 外层，第二版让 C 依赖 ψ，弱化了原断言。；论文第2节约定 Vinogradov ≪ 的常数无下标就是绝对常数，Lemma 5.3 未为 ψ 加下标，故第一版的量词顺序符合印版。区间定义在式 A_q-dfn 明确是 [0,1] 与 1≤a≤q 的闭区间并集，两版均保留。第二版的依赖 ψ 常数弱化了原断言，不应按真值偶合判等价。"
   },
   "A2687.claim_11": {
    "original": "\\begin{lem}[Bounds on multiplicative functions]\\label{lem:Tenenbaum}\n\tLet $k\\in\\N$ and write $\\tau_k$ for the $k$-th divisor function. If $f$ is a multiplicative function such that $0\\le f\\le \\tau_k$, then\n\t\\[\n\t\\sum_{n\\le x} f(n) \\ll_k x \\cdot \\exp\\Big\\{\\sum_{p\\le x}\\frac{f(p)-1}{p}\\Big\\} .\n\t\\]\n\\end{lem}",
@@ -47174,6 +47168,30 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches_paper": "second",
+      "difference": "原版用 smkEneg/smkY1 与 2^k 逆；第二版用 apostolEulerNeg/yOne 与 2^(-k)。",
+      "why": "原文 (ae-1) 直接定义负阶第一类 Apostol-Euler 数为生成函数系数；第二版保持系数乘法，第一版在 k=0,2 时因系数幂不同被证伪。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "matches": "second"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版 smkEneg 的括号使 PowerSeries.coeff n 单次提取后才对系数取 kth 幂（再乘 n!）；第二版对完整形式幂级数 ((λ exp(t)+1)/2)^k 求第 n 项再乘 n!。",
+      "why": "原文 (ae-1) 直接定义负阶第一类 Apostol-Euler 数为整个生成函数的指数级数系数，并由 (ay1) 得到 Theorem 11。第二版相同的系数乘法只是将常数因子移出幂级数而已，等价恒等式已有独立本地 Lean 证明。第一版在 k=0,n>0 或 k=2,n>0 时可因系数幂不同被证伪，这是原形式化读取错误。"
+     }
+    ],
+    "at": "2026-12-20T08:42:09Z",
+    "rule": 2
    }
   },
   "A3789s50.claim_1": {

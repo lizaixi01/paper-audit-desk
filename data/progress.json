@@ -2077,10 +2077,10 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1230,
-   "todo": 110,
-   "wait": 908,
+   "todo": 112,
+   "wait": 906,
    "done": 185,
-   "act_papers": 37,
+   "act_papers": 38,
    "claimed": 0,
    "papers": [
     {
@@ -4699,6 +4699,156 @@
      "act": true
     },
     {
+     "paper": "1604.05608",
+     "title": "Computation methods for combinatorial sums and Euler‐type numbers related to new families of numbers",
+     "rows": [
+      {
+       "id": "A7296.claim_11",
+       "k": "misformal_suspected",
+       "label": "Theorem 11",
+       "why": "原版用 smkEneg/smkY1 与 2^k 逆；第二版用 apostolEulerNeg/yOne 与 2^(-k)。；第一版 smkEneg 的括号使 PowerSeries.coeff n 单次提取后才对系数取 kth 幂（再乘 n!）；第二版对完整形式幂级数 ((λ exp(t)+1)/2)^k 求第 n 项再乘 n!。"
+      },
+      {
+       "id": "A8553.claim_15",
+       "k": "pending",
+       "label": "Theorem 14"
+      },
+      {
+       "id": "A8553.claim_16",
+       "k": "pending",
+       "label": "Theorem 15"
+      },
+      {
+       "id": "A8553.claim_17",
+       "k": "pending",
+       "label": "Theorem 16"
+      },
+      {
+       "id": "A8553.claim_18",
+       "k": "pending",
+       "label": "Theorem 17"
+      },
+      {
+       "id": "A8553.claim_9",
+       "k": "pending",
+       "label": "Theorem 9"
+      },
+      {
+       "id": "A7296.claim_10",
+       "k": "refuted_wait",
+       "label": "Theorem 10"
+      },
+      {
+       "id": "A7296.claim_1",
+       "k": "proved",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A7296.claim_12",
+       "k": "proved",
+       "label": "Theorem 12"
+      },
+      {
+       "id": "A7296.claim_13",
+       "k": "proved",
+       "label": "Corollary 2"
+      },
+      {
+       "id": "A7296.claim_14",
+       "k": "proved",
+       "label": "Theorem 13"
+      },
+      {
+       "id": "A7296.claim_19",
+       "k": "proved",
+       "label": "Theorem 18"
+      },
+      {
+       "id": "A7296.claim_2",
+       "k": "proved",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A7296.claim_20",
+       "k": "published_minor",
+       "label": "Theorem 19"
+      },
+      {
+       "id": "A7296.claim_3",
+       "k": "proved",
+       "label": "Theorem 3"
+      },
+      {
+       "id": "A7296.claim_4",
+       "k": "proved",
+       "label": "Theorem 4"
+      },
+      {
+       "id": "A7296.claim_5",
+       "k": "proved",
+       "label": "Theorem 5"
+      },
+      {
+       "id": "A7296.claim_7",
+       "k": "published_minor",
+       "label": "Theorem 7"
+      },
+      {
+       "id": "A7296.claim_8",
+       "k": "published_minor",
+       "label": "Theorem 8"
+      }
+     ],
+     "history": [
+      {
+       "id": "A7296.claim_15",
+       "label": "Theorem 14",
+       "why": "The paper states “W_n(λ) = λ/4 Σ ... E_m^*(1;λ) E_{n-m}^*(1;λ).” The Lean equation matches that printed expression, but it quantifies over every λ ≠ 0. The W-series requires λ ≠ -1, since λ + λ^{-1} + 2 = (λ+1)^2/λ, and the E*-series requires λ^2 ≠ -1, since λ + λ^{-1} must not vanish. At those points Lean uses the default inverse of a non-unit power series; for example at λ = i the right-hand E* series becomes the junk zero series, so the universal proposition is not the printed, well-defined s",
+       "replacement": "A8553",
+       "matched": true
+      },
+      {
+       "id": "A7296.claim_16",
+       "label": "Theorem 15",
+       "why": "The paper says “Let n be a positive integer. Then we have Σ_{m=0}^n C(n,m) W_{n-m}^{(k)}(λ) y_2(m,k;λ)=0.” The indices and sum bounds are correct, but the Lean hypothesis λ ≠ 0 permits λ = -1, where the formal series W_n^{(k)} is an inverse of a series with zero constant term and hence uses Lean's default non-unit inverse. Even though the displayed convolution may happen to become zero there for some k, that is junk-value behavior rather than the printed generating-function statement.",
+       "replacement": "A8553",
+       "matched": true
+      },
+      {
+       "id": "A7296.claim_17",
+       "label": "Theorem 16",
+       "why": "The printed theorem is “W_n^{(k)}(x;λ) = Σ_{m=0}^n C(n,m) x^{n-m} W_m^{(k)}(λ).” Its Lean translation has the right summation, powers, and real-x domain, but again omits the necessary regularity condition λ ≠ -1. At λ = -1 the defining inverse of λe^t + λ^{-1}e^{-t} + 2 has zero constant term and Lean falls back on its default inverse instead of the printed object.",
+       "replacement": "A8553",
+       "matched": true
+      },
+      {
+       "id": "A7296.claim_18",
+       "label": "Theorem 17",
+       "why": "The paper states equation (w1c), “W_n^{(k)}(x;λ) = 1/4^k Σ ...”, with the same factor and sign. Lean only assumes λ ≠ 0, but λ = -1 makes all three relevant denominators λe^t + λ^{-1}e^{-t} + 2, λe^t + 1, and λ^{-1}e^t + 1 have zero constant terms. This is not harmless: with k = 0, n = 1, x = 1, and λ = -1 the Lean left side is 1 while the right-side convolution is 0, so the extra singular value makes the proposition false.",
+       "replacement": "A8553",
+       "matched": true
+      },
+      {
+       "id": "A7296.claim_9",
+       "label": "Theorem 9",
+       "why": "The paper states “We have ∫₀¹ y₃(n,k;λ;1,x) dx = 1/(n+1) ∑ ... or ... = 1/((n+1)k!) ∑ ... j^n λ^j ∑ ... j^{−m}”. The printed inner sum starts at j=0 and contains j^{−m}, while the paper only defines 0^s for natural-number exponents and never defines 0^{−m}. Lean's complex inverse-power convention sets 0^{−m}=0 for m>0, so in the Lean conjunction the j=0, m=n>0 contribution is lost; for example n=k=1 gives second right-hand side λ but integral λ+1/2, making the proposition false.",
+       "replacement": "A8553",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      5,
+      0,
+      2,
+      12
+     ],
+     "todo": 1,
+     "wait": 6,
+     "done": 12,
+     "act": true
+    },
+    {
      "paper": "1509.07256",
      "title": "The minimum size of graphs with given rainbow index",
      "rows": [
@@ -4707,6 +4857,12 @@
        "k": "disputed",
        "label": "Theorem 2.15",
        "why": "The paper defines t(n,k,ℓ) only “where 2≤ℓ≤n−1 and 2≤k≤n”, so for the printed statement “t(n,n−1,n−2)≤2n−4” the parameters require n≥4. Lean instead quantifies over every n : ℕ and uses truncated subtraction; for n=1, it evaluates to tMin 1 0 0 ≤ 0, while the required map into Fin 0 is impossible be"
+      },
+      {
+       "id": "A7033.claim_6",
+       "k": "misformal_suspected",
+       "label": "Theorem 2.12",
+       "why": "原版从 n≤2*l 与 l≤n-3 出发；第二版加 3≤n 且写 n/2≤l 与 rainbowSizeAtMost。；第一版把 n−3 按自然数截断，未要求 n≥3，允许 n=l=0。第二版明确使用 n≥3，以及实数 n/2≤l、自然数 l≤n−3，并用存在连通图及三元组彩虹树表达 t 的上界。"
       },
       {
        "id": "A7033.claim_1",
@@ -4729,11 +4885,6 @@
        "label": "Theorem 2.11"
       },
       {
-       "id": "A7033.claim_6",
-       "k": "refuted_wait",
-       "label": "Theorem 2.12"
-      },
-      {
        "id": "A7033.claim_7",
        "k": "proved_wait",
        "label": "Proposition 2.13"
@@ -4751,8 +4902,8 @@
       6,
       1
      ],
-     "todo": 1,
-     "wait": 6,
+     "todo": 2,
+     "wait": 5,
      "done": 1,
      "act": true
     },
@@ -10937,155 +11088,6 @@
      "todo": 0,
      "wait": 4,
      "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1604.05608",
-     "title": "Computation methods for combinatorial sums and Euler‐type numbers related to new families of numbers",
-     "rows": [
-      {
-       "id": "A8553.claim_15",
-       "k": "pending",
-       "label": "Theorem 14"
-      },
-      {
-       "id": "A8553.claim_16",
-       "k": "pending",
-       "label": "Theorem 15"
-      },
-      {
-       "id": "A8553.claim_17",
-       "k": "pending",
-       "label": "Theorem 16"
-      },
-      {
-       "id": "A8553.claim_18",
-       "k": "pending",
-       "label": "Theorem 17"
-      },
-      {
-       "id": "A8553.claim_9",
-       "k": "pending",
-       "label": "Theorem 9"
-      },
-      {
-       "id": "A7296.claim_10",
-       "k": "refuted_wait",
-       "label": "Theorem 10"
-      },
-      {
-       "id": "A7296.claim_11",
-       "k": "refuted_wait",
-       "label": "Theorem 11"
-      },
-      {
-       "id": "A7296.claim_1",
-       "k": "proved",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A7296.claim_12",
-       "k": "proved",
-       "label": "Theorem 12"
-      },
-      {
-       "id": "A7296.claim_13",
-       "k": "proved",
-       "label": "Corollary 2"
-      },
-      {
-       "id": "A7296.claim_14",
-       "k": "proved",
-       "label": "Theorem 13"
-      },
-      {
-       "id": "A7296.claim_19",
-       "k": "proved",
-       "label": "Theorem 18"
-      },
-      {
-       "id": "A7296.claim_2",
-       "k": "proved",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A7296.claim_20",
-       "k": "published_minor",
-       "label": "Theorem 19"
-      },
-      {
-       "id": "A7296.claim_3",
-       "k": "proved",
-       "label": "Theorem 3"
-      },
-      {
-       "id": "A7296.claim_4",
-       "k": "proved",
-       "label": "Theorem 4"
-      },
-      {
-       "id": "A7296.claim_5",
-       "k": "proved",
-       "label": "Theorem 5"
-      },
-      {
-       "id": "A7296.claim_7",
-       "k": "published_minor",
-       "label": "Theorem 7"
-      },
-      {
-       "id": "A7296.claim_8",
-       "k": "published_minor",
-       "label": "Theorem 8"
-      }
-     ],
-     "history": [
-      {
-       "id": "A7296.claim_15",
-       "label": "Theorem 14",
-       "why": "The paper states “W_n(λ) = λ/4 Σ ... E_m^*(1;λ) E_{n-m}^*(1;λ).” The Lean equation matches that printed expression, but it quantifies over every λ ≠ 0. The W-series requires λ ≠ -1, since λ + λ^{-1} + 2 = (λ+1)^2/λ, and the E*-series requires λ^2 ≠ -1, since λ + λ^{-1} must not vanish. At those points Lean uses the default inverse of a non-unit power series; for example at λ = i the right-hand E* series becomes the junk zero series, so the universal proposition is not the printed, well-defined s",
-       "replacement": "A8553",
-       "matched": true
-      },
-      {
-       "id": "A7296.claim_16",
-       "label": "Theorem 15",
-       "why": "The paper says “Let n be a positive integer. Then we have Σ_{m=0}^n C(n,m) W_{n-m}^{(k)}(λ) y_2(m,k;λ)=0.” The indices and sum bounds are correct, but the Lean hypothesis λ ≠ 0 permits λ = -1, where the formal series W_n^{(k)} is an inverse of a series with zero constant term and hence uses Lean's default non-unit inverse. Even though the displayed convolution may happen to become zero there for some k, that is junk-value behavior rather than the printed generating-function statement.",
-       "replacement": "A8553",
-       "matched": true
-      },
-      {
-       "id": "A7296.claim_17",
-       "label": "Theorem 16",
-       "why": "The printed theorem is “W_n^{(k)}(x;λ) = Σ_{m=0}^n C(n,m) x^{n-m} W_m^{(k)}(λ).” Its Lean translation has the right summation, powers, and real-x domain, but again omits the necessary regularity condition λ ≠ -1. At λ = -1 the defining inverse of λe^t + λ^{-1}e^{-t} + 2 has zero constant term and Lean falls back on its default inverse instead of the printed object.",
-       "replacement": "A8553",
-       "matched": true
-      },
-      {
-       "id": "A7296.claim_18",
-       "label": "Theorem 17",
-       "why": "The paper states equation (w1c), “W_n^{(k)}(x;λ) = 1/4^k Σ ...”, with the same factor and sign. Lean only assumes λ ≠ 0, but λ = -1 makes all three relevant denominators λe^t + λ^{-1}e^{-t} + 2, λe^t + 1, and λ^{-1}e^t + 1 have zero constant terms. This is not harmless: with k = 0, n = 1, x = 1, and λ = -1 the Lean left side is 1 while the right-side convolution is 0, so the extra singular value makes the proposition false.",
-       "replacement": "A8553",
-       "matched": true
-      },
-      {
-       "id": "A7296.claim_9",
-       "label": "Theorem 9",
-       "why": "The paper states “We have ∫₀¹ y₃(n,k;λ;1,x) dx = 1/(n+1) ∑ ... or ... = 1/((n+1)k!) ∑ ... j^n λ^j ∑ ... j^{−m}”. The printed inner sum starts at j=0 and contains j^{−m}, while the paper only defines 0^s for natural-number exponents and never defines 0^{−m}. Lean's complex inverse-power convention sets 0^{−m}=0 for m>0, so in the Lean conjunction the j=0, m=n>0 contribution is lost; for example n=k=1 gives second right-hand side λ but integral λ+1/2, making the proposition false.",
-       "replacement": "A8553",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      5,
-      0,
-      2,
-      12
-     ],
-     "todo": 0,
-     "wait": 7,
-     "done": 12,
      "act": false
     },
     {
@@ -38337,16 +38339,6 @@
      "say": "证明你的第二版和原版等价，证出来拿复核分",
      "label": "PDF p. 3 / p. 270, Eq. (10)",
      "of": "A4236.claim_5"
-    },
-    {
-     "id": "A4800s18.claim_1",
-     "k": "peer_equiv",
-     "paper": "2208.06254",
-     "title": "New structures for uninorms on bounded lattices1",
-     "next": "python3 desk.py equiv A4800.claim_18 A4800s18.claim_1 equiv.lean --wait --json",
-     "say": "证明你的第二版和原版等价，证出来拿复核分",
-     "label": "Theorem 4.1 (i) and Remark 4.1, equivalence",
-     "of": "A4800.claim_18"
     },
     {
      "id": "A4800s20.claim_1",
@@ -73791,7 +73783,7 @@
       },
       {
        "id": "A4800.claim_18",
-       "k": "refuted_wait",
+       "k": "confirmed_wait",
        "label": "Theorem 4.1 (i) and Remark 4.1, equivalence"
       },
       {
