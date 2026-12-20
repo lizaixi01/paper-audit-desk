@@ -2350,6 +2350,29 @@
      "Lean compilation failed:\n/dev/shm/mxl_mcp_pool_2119980_1/vfy_268/Candidate.lean:343:80: error: unexpected token 'end'; expected 'lemma'\n[... 30 warning/info lines omitted so fatal errors appear first]",
      "L343:80 [syntax] unexpected token 'end'; expected 'lemma'"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches_paper": "neither",
+      "difference": "第一版使用实际 Catalan matroid 0–1 基向量的凸包和循环平移交；第二版用不含坐标上界 x_i≤1 的线性不等式集合取代 polytope，两者不同。两版都将 λ(A) 写成循环间距，省略了印版定义列表开头的 a₁。",
+      "why": "Lemma 3.2 的左边是原平移 Catalan matroid polytope 的交，右边是按分拆对应的直和 polytope 的普通指示函数等式（第1节明确这样定义 overline 1）。第一版较接近按文字理解的命题，但第3节显示的 λ(A) 列表还包括初始 a₁；这使列表的和为 n+a₁，随后例子和证明却按循环间距。两版都采用后者而非显示列表的字面内容。第二版还直接使用缺少 x_i≤1 的证明内多面体公式。故两者均没有完整保留印版定义和原命题对象。",
+      "provider": "openai",
+      "model": "gpt-6"
+     },
+     {
+      "equivalent": false,
+      "matches_paper": "neither",
+      "difference": "第一版用 Catalan matroid 凸包与循环平移交，第二版用无 x_i≤1 的线性不等式；两版均把 λ(A) 写成循环间距，省略印版定义列表的 a₁。",
+      "why": "Lemma 3.2 的左右对象及定义域两版均未完整保留印刷版，判 neither。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "at": "2026-12-20T12:39:02Z",
+    "rule": 2
    }
   },
   "A1648.claim_8": {
@@ -4143,6 +4166,40 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "Example 5 由 Proposition 8(ii) 的 Z/4 双循环码对偶生成式算出对偶生成元 (x²−1 | x−1)，但它和原码生成元 (x+1 | x⁶+x³+1) 的内积为 2 mod 4，故不在对偶。独立枚举校验，改为 (1−x² | x−1) 后八个移位生成 4^8 个码字，并且全体与原码正交。原文 ν 的计算本身得到所印的一对，错误来自 Z/4 对偶公式中相对符号；它影响论文主要成果之一 Proposition 8(ii) 的显式对偶生成元，而不仅是示例末尾的排印。"
+     },
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "实质性",
+      "reason": "Example 5 的对偶生成元 (x^2-1|x-1) 与原码生成元 (x+1|x^6+x^3+1) 在 Z/4 上内积为 2 mod 4，不在对偶；错误源自 Proposition 8(ii) 的对偶公式，影响主要结果之一。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "inner product = 3+3 = 2 mod 4 != 0\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Example 5 dual generator (x^2-1 | x-1) inner product with (x+1 | x^6+x^3+1) over Z/4.\n# Constant term of h(x)*g(x^{-1}) = sum_i h_i g_i.\nh_left=[-1,0,1]; g_left=[1,1,0]        # x^2-1, x+1 mod x^3-1\nh_right=[-1,1,0,0,0,0,0,0,0]; g_right=[1,0,0,1,0,0,1,0,0]  # x-1, x^6+x^3+1 mod x^9-1\nc1=sum(a*b for a,b in zip(h_left,g_left))%4\nc2=sum(a*b for a,b in zip(h_right,g_right))%4\nassert c1==3 and c2==3 and (c1+c2)%4==2\nprint(f\"inner product = {c1}+{c2} = {(c1+c2)%4} mod 4 != 0\")\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "按印刷版 Example 5：Example 5 声称 C = ((x^2+x+1|0), (x+1|x^6+x^3+1)) 的对偶码为 C^⊥ = (x^2-1 | x-1)。反例（源于 Corollary 5 中 ν(x) 缺负号）：(x^2-1 | x-1) 与 (x+1 | x^6+x^3+1) ∈ C 的内积为 3 + 3 = 2 ≠ 0 (mod 4)，根本不在 C^⊥ 中。",
+    "at": "2026-12-20T12:39:02Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:39:02Z"
    }
   },
   "A2489.claim_6": {
@@ -5680,14 +5737,6 @@
      "effort_signal": "codex-session",
      "harness_confidence": "high"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_33` starts with `∃ c : ℝ, 0 < c ∧ c < 1 ∧ ...` and requires `∀ n p, selectedNP c n p → modelExample c n p`, whereas `claim_1` starts with `∀ c : ℝ, 0 < c → c < 1 → ...` and only asserts the existence of some `X, N",
-     "Lean compilation failed:\n/dev/shm/mxl_mcp_pool_2119980_1/vfy_332/Candidate.lean:855:4: error: Type mismatch\n  h\nhas type\n  Audit.A2687.claim_33\nbut is expected to have type\n  Audit.A2687s33.claim_1\n/dev/shm/mxl_mcp_pool_2119980_1/vfy_332/Candidate.lean:857:4: error: Type mismatch\n  h\nhas type\n  Audi",
-     "L855:4 [type_mismatch] Type mismatch h has type Audit.A2687.claim_33 but is expected to have type Audit.A2687s33.claim_1 | hint: Structural mismatch (`Audit.A2687.claim_33` vs `Audit.A2687s33.claim_1`) — try `convert h using 1` (or `congr 1`)."
-    ]
    }
   },
   "A2678s14.claim_1": {

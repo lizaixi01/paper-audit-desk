@@ -25184,6 +25184,40 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "Theorem 3.7 对自适应组合作出以各轮条件中心化参数平方和开根的 CDP 保证。构造首轮为公平比特且与数据库无关；第二轮使用 16 个独立的 ε=3 随机响应，首轮真时在一对不同输入上执行，假时用一对输出同分布的相邻输入。第二轮每个固定历史满足 τ=12；其真分支条件均值 μ=16·3(e³−1)/(e³+1)≈43.447，假分支均值为0。联合隐私损失的方差由全方差公式得到约484.92，大于打印参数平方144。原文把条件中心化替换成全局中心化，漏掉条件均值随机波动。此错误直接否定该文的组合主定理，须改变组合界或中心化定义。"
+     },
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "实质性",
+      "reason": "Theorem 3.7 的自适应 CDP 组合界不成立：k=2 时第二步条件均值依赖首步输出，方差约 484.9 大于所印 τ²=144，主定理组合界失效。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "mu1=43.447, variance lower bound=235.96 > tau^2=144\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Theorem 3.7 adaptive CDP composition: k=2, first step fair bit, second 16-bit RR with eps=3.\nimport math\neps=3.0\nmu1=16*eps*(math.exp(eps)-1)/(math.exp(eps)+1)\ntau_sq=12.0**2  # tau1=0, tau2=12\n# conditional-mean variance contributes at least mu1^2/8\nvar_lb=mu1*mu1/8\nassert mu1>43 and var_lb>tau_sq\nprint(f\"mu1={mu1:.3f}, variance lower bound={var_lb:.2f} > tau^2={tau_sq:.0f}\")\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "按印刷版 Theorem 3.7 (Composition of CDP, as printed)：按第 3.1 节自适应复合博弈原文形式化（每步对手可根据前缀自适应选择 (μ_i, τ_i)-CDP 机制 M_i 与相邻数据库对 x_i, y_i）。该印刷定理为假（这是 Dwork-Rothblum 2016 中的著名实质漏洞，后来催生了 Bun-Steinke 的 zCDP）：原因是单步隐私损失 C_i 的条件均值 E[C_i | y_{<i}] 可依赖前步输出 y_{<i}，不再是常数，因此全局中心化项 L - E[L] 含额外的条件均值方差 Var(E[C_2 | y_1])，破坏 ∑",
+    "at": "2026-12-20T12:39:02Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:39:02Z"
    }
   },
   "A3633.claim_23": {
