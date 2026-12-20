@@ -44423,6 +44423,46 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Section 2 tensors (iii) 等式按印刷版要求严格保持所有张量；最小范数自模上的常顶映射保 Q 序，但零标量已使等式失效，属旁支性质。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "第2节 tensor 第(iii)项对一般 Q-order-preserving map 要求张量等式。取 Q=X=Y={0,1}、乘法和张量均为 min、Q-order 为 x⇒y，f 恒为1。f 保持 Q-order，但 r=0,x=1 时 min(0,f(1))=0，f(min(0,1))=1。一般的正确条件是 r⊗f(x)≤f(r⊗x)，可由张量伴随关系直接推出双向。该项属于背景性质；同一节已另行陈述左伴随保张量，Q-Mod 同态仍由保任意并和保张量等式定义，后文主结论使用这些较强性质，修正不改变主定理范围。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2021.11.007",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\nQ = (0, 1)\nsup = lambda xs: max(xs, default=0)\nsets = [tuple(x for x, b in zip(Q, mask) if b) for mask in product((0, 1), repeat=2)]\nmul = min\nimp = lambda x, y: int(x <= y)\ntensor = mul\n# Q is a complete lattice and min distributes over all finite joins (including empty).\nassert all(mul(r, sup(S)) == sup(mul(r, s) for s in S) for r in Q for S in sets)\nassert all(imp(tensor(r, x), y) == imp(r, imp(x, y)) for r, x, y in product(Q, repeat=3))\n# Weights and their enriched suprema in the self-enrichment Q.\nfor w in product(Q, repeat=2):\n    if all(mul(w[y], imp(x,y)) <= w[x] for x,y in product(Q,repeat=2)):\n        assert any(all(imp(z,y)==min(imp(w[x],imp(x,y)) for x in Q) for y in Q) for z in Q)\nf = lambda x: 1\nassert all(imp(x, y) <= imp(f(x), f(y)) for x, y in product(Q, repeat=2))\nlhs, rhs = tensor(0, f(1)), f(tensor(0, 1))\nprint('Q-order preserving:', True, 'tensor equality at r=0,x=1:', lhs, rhs)\nassert lhs == 0 and rhs == 1\nprint('CONFIRMED')\n",
+     "output": "Q-order preserving: True tensor equality at r=0,x=1: 0 1\nCONFIRMED\n"
+    },
+    "fact": "第2节 tensor 第(iii)项对一般 Q-order-preserving map 要求张量等式。取 Q=X=Y={0,1}、乘法和张量均为 min、Q-order 为 x⇒y，f 恒为1。f 保持 Q-order，但 r=0,x=1 时 min(0,f(1))=0，f(min(0,1))=1。一般的正确条件是 r⊗f(x)≤f(r⊗x)，可由张量伴随关系直接推出双向。该项属于背景性质；同一节已另行陈述左伴随保张量，Q-Mod 同态仍由保任意并和保张量等式定义，后文主结论使用这些较强性质，修正不改变主定理范围。",
+    "at": "2026-12-20T08:47:32Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:47:32Z"
    }
   },
   "A5556.claim_73": {
