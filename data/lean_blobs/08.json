@@ -16962,37 +16962,6 @@
     "at": "2026-12-14T13:55:16Z",
     "passed": true,
     "publish_at": "2026-12-14T13:55:16Z"
-   },
-   "second_hint": "- IsCup/IsCap in Lean do not encode the paper's distinction: the paper (Notation and tools, paragraph before Theorem 2.2/'cupscaps') defines a cup/cap as a set in convex position whose convex hull is bounded above (below) by a single edge. Lean's IsCup requires turn p q r < 0 for some ordered p,q, and IsCap requires turn p q r > 0 for some ordered p,q; swapping p and q changes the sign, so Lean's IsCup and IsCap are the same condition, and any hull edge in either direction qualifies. The Lean therefore omits the required upper-edge/lower-edge (above/below) condition.\n- Lean quantifies over all k,ℓ : ℕ in `∀ k ℓ : ℕ, f k ℓ = Nat.choose (k + ℓ - 4) (k - 2) + 1`, whereas the printed theorem concerns k-cups and ℓ-caps with binomial coefficient (k+ℓ-4 choose k-2); no such range-free assertion for k,ℓ<3 (with truncated natural subtraction) is printed.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_3 requires 2 ≤ k → 2 ≤ l while claim_1 requires 3 ≤ k → 3 ≤ ℓ (different lower bounds on k and ℓ), AND the cup/cap definitions differ structurally: A3319's IsCup requires ∀ p ∈ X, ∃ m, ∀ q ∈ X, p.2 - m*p.1 ≤ q.2 - ",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "They differ in two places: (1) the range hypotheses in claim_3 vs claim_1 — Audit.A3319.claim_3 has '2 ≤ k → 2 ≤ l' while Audit.A3319s3.claim_1 has '3 ≤ k → 3 ≤ ℓ'; (2) the cup/cap definitions — Audit.A3319 uses 'ConvexPos X ∧ ∀ p ∈ X, ∃ m : ℝ, ∀ q ∈ X, p.2 - m * p.1 ≤ q.2 - m * q.1' (IsCup, and reversed for IsCap), whereas Audit.A3319s3 uses 'inConvexPosition X ∧ ∃ a ∈ X, ∃ b ∈ X, a.1 < b.1 ∧ (∀ p ∈ X, a.1 ≤ p.1 ∧ p.1 ≤ b.1) ∧ (∀ p ∈ X, (b.1 - a.1) * (p.2 - a.2) - (b.2 - a.2) * (p.1 - a.1) ≤ 0)' (isCup, and '0 ≤ ...' for isCap).",
-      "why": "Theorem 2.2 prints only 'Let f(k,\\ell) be the smallest integer N such that any N-element planar point set in the plane in general position contains a k-cup or an \\ell-cap. Then f(k,\\ell) = {k + \\ell - 4 \\choose k - 2} + 1' with no lower bound on k or \\ell, so both '2 ≤ k, 2 ≤ l' and '3 ≤ k, 3 ≤ ℓ' are unstated additions. Moreover, footnote 1 ('No three of the points are on a line') allows two points to share an x-coordinate, on which the paper's two descriptions of cup/cap ('its convex hull is bounded above (below) by a single edge', followed by Audit.A3319s3, vs 'there is a line L passing through it such that all of the other points in X lie on or above (below) L', followed by Audit.A3319) genuinely disagree.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3319.claim_3 requires `2 ≤ k → 2 ≤ l →`, whereas Audit.A3319s3.claim_1 requires `3 ≤ k → 3 ≤ ℓ →`.",
-      "why": "The printed theorem statement has no hypotheses on $k$ and $\\ell$ ('Let $f(k,\\ell)$ be the smallest integer $N$ ... Then $f(k,\\ell) = {k + \\ell - 4\\choose k - 2} + 1$'), so adding either condition is an addition not stated in the paper.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3327.claim_10": {
@@ -18493,46 +18462,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Complex.instDecidableEq', which is 'noncomputable'",
-     "Unknown constant `Complex.abs`",
-     "Unknown constant `Complex.abs`",
-     "Unknown constant `Complex.abs`"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`isUniqueL1Minimizer` requires `l1_norm f ≤ l1_norm g ∧ (l1_norm g = l1_norm f → g = f)`, whereas `IsUniqueMinimizer` requires `ell1 N g ≤ ell1 N f → g = f`, reversing the inequality and replacing minimum-plus-equality-u",
-     ".check/Sub_S3370s11.lean:23:6: error: unsolved goals",
-     ".check/Sub_S3370s11.lean:25:6: error: unsolved goals"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions faithfully formalize Lemma 2.1's dual certificate conditions (\"Fourier transform \\hat P is supported in \\Omega\", \"P(t) = \\sgn(f)(t) for all t \\in \\supp(f)\", \"|P(t)| < 1 for all t \\not\\in \\supp(f)\"), the injectivity hypothesis (\"if {\\cal F}_{\\supp(f) \\to \\Omega} is injective\"), and both directions of unique \\ell_1 minimization. Their differences are purely syntactic/representational (ZMod N with N \\ge 1 vs. Fin N including the vacuously true N = 0 case, Finset vs. Set, subtype-restricted DFT injectivity vs. kernel triviality, and a \\le g \\land (g = a \\to ...) vs. g \\le a \\to ...), so they are logically equivalent.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3370.claim_11 includes the hypotheses 1 ≤ N and [NeZero N] and uses Finset (ZMod N), whereas Audit.A3370s11.claim_1 uses Set (Fin N) without any 1 ≤ N or NeZero hypothesis.",
-      "why": "Lemma 2.1 does not state the hypothesis 1 ≤ N, so Audit.A3370.claim_11 adds an unstated hypothesis, while Audit.A3370s11.claim_1 follows the printed text.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3371.claim_13": {
@@ -22049,37 +21978,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：A3489.claim_27 uses symGroup 14 = closure{permR, permC, permA} (a group with >8 elements since permR and permA do not commute), while A3489s27.claim_1 only enumerates the 8 combinations of r c a : Bool in act s r c a, fa",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern in the current goal\n\ndec : DecidableEq (Fin 14 → Bool)\nh_lb : ∀ (s : Fin 14 → Bool), 19 ≤ Audit.A3489.energy s\nh_orb :\n  ∀ (s : Fin 14 → Bool),\n    (∀ (t : Fin 14 → Bool), Audit.A3489.energy s ≤ Audit.A3489.energy t) →\n      ∃ r ∈ Au",
-     "unsolved goals\ncase refine_1.refine_2.«0»\ndec : DecidableEq (Fin 14 → Bool)\nh_lb : ∀ (s : Fin 14 → Bool), 19 ≤ Audit.A3489.energy s\nh_orb :\n  ∀ (s : Fin 14 → Bool),\n    (∀ (t : Fin 14 → Bool), Audit.A3489.energy s ≤ Audit.A3489.energy t) →\n      ∃ r ∈ Audit.A3489.table1N14Reps, ∃ g, ↑g r = s\n⊢ Audit"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalisations capture the printed claim in Table 1 for N=14 (\"All optimal low autocorrelation binary sequences for N <= 47 modulo symmetries\", row \"14 & 19 & 5.158 & 41112221 ... 5311121\"): both state the minimum energy 19, list the exact same eight run-length encodings, and quantify over the same 8-element symmetry group generated by reverse, complement, and alternate complement. Because all parameters are concrete and both closed propositions are true (each of the eight sequences has energy 19 and no sequence has energy < 19), they are logically equivalent, even though `claim_27` omits an explicit `energy r = 19` clause for the eight representatives and uses `Bool`/`Subgroup.closure` rather than `Int`/`act`/`runLengths`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3489.claim_27 requires minimizers to belong to the exact group orbit of the representatives via `∃ r ∈ table1N14Reps, ∃ g : symGroup 14, g.1 r = s`, whereas Audit.A3489s27.claim_1 checks that applying symmetry actions yields a sequence whose run lengths are in `encodings` via `∃ r c a : Bool, runLengths (act s r c a) ∈ encodings`.",
-      "why": "The paper presents Table 1 as listing optimal sequences 'modulo symmetries', which is faithfully captured by orbit membership under the symmetry group in Audit.A3489.claim_27.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3490.claim_24": {
@@ -38248,9 +38146,6 @@
   "A3696s8.claim_1": {
    "original": "Let $F$ be the measurement matrix as in \\eqref{eq:linmeas} and consider the solution $\\alpha^\\sharp$ to\n  \\begin{equation}\n    \\label{eq:newP1}\n\\min_{\\tilde \\alpha \\in \\R^m} \\, \\|\\tilde \\alpha\\|_{\\ell_1} \n\\quad \\text{ subject to } \\quad F \\tilde \\alpha = y.\n  \\end{equation}\n  Let $S \\le K$ such that $\\delta_S + 2\\theta_S + \\theta_{S,2S} < 1$\n  and set $\\lambda = K/S$.  Then $\\alpha^\\sharp$ obeys\n  \\begin{equation}\n    \\label{eq:optimalrecovery}\n   \\sup_{\\alpha \\in \\cF_s(B)}  \\|\\alpha - \\alpha^\\sharp\\| \\le C \n\\cdot (K/\\lambda)^{-(s-1/2)}.  \n  \\end{equation}"
   },
-  "A3489s27.claim_1": {
-   "original": "Table 1: All optimal low autocorrelation binary sequences for $N\\leq 47$ modulo symmetries. For $N=14$: $E=19$, sequences (run-length encoding): 41112221, 6221111, 5222111, 33111212, 41111222, 42211112, 5221112, 5311121."
-  },
   "A3490s3.claim_1": {
    "original": "Let $S$ and $T$ be finite sets and $\\rho$ a map\n$$\\rho: S \\longrightarrow T.$$\nLet $P$ be the set of pairs\n$$P=\\{ (s_1,s_2): \\rho(s_1)=\\rho(s_2) \\}.$$\nThen\n$$|P| \\geq {|S|^2 \\over |T|}.$$"
   },
@@ -48709,6 +48604,9 @@
   },
   "A3561s9.claim_1": {
    "original": "Suppose $G$ is a connected graph containing an odd cycle of length $2k+1$ and suppose that every vertex of $G$ that is not in the cycle is a leaf. Then $\\mathrm{Ass}(R/I^t) = \\mathrm{Min}(R/I) \\cup \\{\\mathfrak{m}\\}$ if $t \\geq k+1$. Moreover, when $t \\geq k+1$, $\\mathfrak{m} = (I^t : c)$ for a monomial $c$ of degree $2t-1$."
+  },
+  "A3489s27.claim_1": {
+   "original": "Table 1: All optimal low autocorrelation binary sequences for $N\\leq 47$ modulo symmetries. For $N=14$: $E=19$, sequences (run-length encoding): 41112221, 6221111, 5222111, 33111212, 41111222, 42211112, 5221112, 5311121."
   }
  }
 }

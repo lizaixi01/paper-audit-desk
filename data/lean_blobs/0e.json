@@ -3546,37 +3546,6 @@
     "at": "2026-12-12T06:05:52Z",
     "passed": true,
     "publish_at": "2026-12-19T06:05:52Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "unexpected token 'by'; expected '{' or tactic",
-     "Unknown constant `List.Pairwise_singleton`",
-     "Unknown constant `List.Pairwise_singleton`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "The paper states \"For $a_1,\\dots,a_{n-1} \\in \\QQ$ with $a_1 < \\cdots < a_{n-1}$, $P_{a,0}(a_{n-1}) - P_{a,0}(a_{n-2}) = \\int_{a{n-1}}^{a_{n-2}} (t - a_1/n)(t-a_2) \\cdots (t-a_{n-1})\\,dt \\neq 0$\", omitting the factor $n$ and reversing the limits of integration; both Lean statements impose $n \\geq 3$ (via `before ++ [prev, last]` and `2 ≤ n`, `1 ≤ n - 2`), formalize the exact same equality $P_{a,0}(a_{n-1}) - P_{a,0}(a_{n-2}) = \\int_{a_{n-1}}^{a_{n-2}} (t - a_1/n)\\prod_{i=2}^{n-1}(t - a_i)\\,dt \\neq 0$ (first via rational polynomial integration, second via real interval integrals), and are equivalent.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A1723.claim_1 asserts n * (p last - p prev) = p prev - p last with interval bounds (prev, last), whereas Audit.A1723s1.claim_1 asserts difference equals the integral with reversed bounds (a (n - 1), a (n - 2)).",
-      "why": "The paper defines P_{a,b}(x) = b + \\int_0^x Q_a(t)\\,dt where Q_a(t) = n \\cdot \\text{prodFactor}(t), so the difference from prev to last matches Audit.A1723 where integration limits are in increasing order.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A1724.claim_1": {
@@ -31874,37 +31843,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_5 requires a pointwise bound `∀ ω, ggEuclideanNorm (y ω) ≤ M` on all of Ω, while claim_1 only requires an almost-everywhere bound `μ Ω = 1 → (∀ y ∈ Ω, ‖y‖ ≤ M)` that permits violations on a null set.",
-     ".check/Sub_S3808s5.lean:22:66: error(lean.unknownIdentifier): Unknown identifier `q`",
-     ".check/Sub_S3808s5.lean:123:44: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalisations capture every hypothesis and the conclusion of Lemma 5 ('Let $\\mathbf{p}$ be a probability distribution over $\\Omega\\subseteq\\R^d$ such that $\\sup_{y\\in\\Omega}\\|y\\|_2\\le M$ and $\\|\\E_{\\mathbf{p}} yy^T\\|_2\\le 1$. Let $y_1\\ldots y_q$ be independent samples drawn from $\\mathbf{p}$...'), including allowing $q=1$ (`0 < q`), using the operator 2-norm (`Matrix.Norms.L2Operator` vs continuous linear operator norm on `EuclideanSpace ℝ (Fin d)`), and differing only in equivalent formulations of i.i.d. sampling (abstract probability space with `iIndepFun`/`IdentDistrib` vs `Measure.pi` on `EuclideanSpace`) and the harmless `0 < C` side-condition (already forced for $q \\ge 2$, while both statements are false at $q=1$).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3808.claim_5 uses an abstract measure space Ω : Type with a random variable y : Ω → GgVector d and pointwise boundedness ∀ ω, ggEuclideanNorm (y ω) ≤ M, whereas Audit.A3808s5.claim_1 uses Ω : Set (EuclideanSpace ℝ (Fin d)) with μ Ω = 1 and ∀ y ∈ Ω, ‖y‖ ≤ M.",
-      "why": "The printed text states that the distribution is over a subset Ω ⊆ ℝᵈ with sup_{y ∈ Ω} ‖y‖ ≤ M, which Audit.A3808s5.claim_1 correctly models via a measure supported on Ω with pointwise bounds on Ω.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3808.claim_15": {
@@ -37467,9 +37405,6 @@
     }
    }
   },
-  "A3808s5.claim_1": {
-   "original": "\\begin{lem}[Rudelson \\& Vershynin, \\cite{rudversh} Thm. 3.1] \n\\label{lemrud} Let $\\mathbf{p}$ be a probability distribution over\n$\\Omega\\subseteq\\R^d$ such\nthat $\\sup_{y\\in\\Omega}\\|y\\|_2\\le M$ and $\\|\\E_{\\mathbf{p}} yy^T\\|_2\\le 1$. Let\n$y_1\\ldots y_q$ be independent samples drawn from $\\mathbf{p}$. Then \n\\[\\E \\left\\|\\frac{1}{q}\\sum_{i=1}^q y_iy_i^T-\\E yy^T\\right\\|_2\\le\n\\min\\left(CM\\sqrt{\\frac{\\log q}{q}},1\\right)\\]\nwhere $C$ is an  absolute constant.\n\\end{lem}"
-  },
   "A3748s9.claim_1": {
    "original": "Assume that $2< d < r+3$ and $r\\mid k.$ Let $n = k + \\frac{k}{r} + d-2$. There are no $[n,k,d]_q$ linear codes with locality $r$."
   },
@@ -37523,9 +37458,6 @@
      "effort": "unknown"
     }
    }
-  },
-  "A1723s1.claim_1": {
-   "original": "\\(P_{a,0}(a_{n-1})-P_{a,0}(a_{n-2})=\\int_{a_{n-1}}^{a_{n-2}}(t-a_1/n)(t-a_2)\\cdots(t-a_{n-1})\\,dt\\ne0\\)"
   },
   "A4267.claim_1": {
    "original": "\\begin{theorem}[Near-optimal multilinear Kakeya]\\label{kakthm}\nIf $\\tfrac{d}{d-1}< q\\leq\\infty$ then there exists a constant\n$C$, independent of $\\delta$ and the transversal families of tubes\n$\\tubes_{1},\\hdots,\\tubes_{d}$, such that\n\\begin{equation*}\n\\Bigl\\|\\prod_{j=1}^{d}\\Bigl(\\sum_{T_{j}\\in\\tubes_{j}}\\chi_{T_{j}}\\Bigr)\\Bigr\\|_{L^{q/d}({\\bf\nR}^d)}\\leq C\\prod_{j=1}^{d}(\\delta^{d/q}\\: \\mbox{\\#}\\tubes_{j}).\n\\end{equation*}\nFurthermore, for each $\\epsilon>0$ there is a similarly uniform constant $C$\nfor which\n\\begin{equation*}\n\\Bigl\\|\\prod_{j=1}^{d}\\Bigl(\\sum_{T_{j}\\in\\tubes_{j}}\\chi_{T_{j}}\\Bigr)\\Bigr\\|_{L^{1/(d-1)}(B(0,1))}\\leq C\\delta^{-\\epsilon}\\prod_{j=1}^{d}(\\delta^{d-1}\\: \\mbox{\\#}\\tubes_{j}).\n\\end{equation*}\n\\end{theorem}",
@@ -48030,6 +47962,15 @@
   },
   "A2531s12.claim_1": {
    "original": "For n≥0, D_{n,λ}^(r)=Σ_{l₁+⋯+lᵣ=m} C(n;l₁,…,lᵣ) D_{l₁,λ}⋯D_{lᵣ,λ}=Σ_{m=0}^n λ^m Σ_{l₁+⋯+lᵣ=m} C(m;l₁,…,lᵣ) S₁(n+r,m+r)/((l₁+1)⋯(1ᵣ+1)) C(m+r,r)/C(n+r,r)."
+  },
+  "A1723s1.claim_1": {
+   "original": "\\(P_{a,0}(a_{n-1})-P_{a,0}(a_{n-2})=\\int_{a_{n-1}}^{a_{n-2}}(t-a_1/n)(t-a_2)\\cdots(t-a_{n-1})\\,dt\\ne0\\)."
+  },
+  "A3491s5.claim_1": {
+   "original": "Let $\\Gamma\\subset\\widehat{G}$ be a symmetric set. If $\\Delta\\subset \\widehat{G}$ has $\\Gamma$-dimension $r$ then there is a partition $\\widehat{G}=\\Lambda_0\\sqcup \\Lambda_1$ where $\\Lambda_0$ is $2r$-covered by $\\Gamma$ and for all $\\gamma\\in\\Lambda_1$ the set $\\Delta\\cup\\{\\gamma\\}$ has $\\Gamma$-dimension $r+1$."
+  },
+  "A3808s5.claim_1": {
+   "original": "\\begin{lem}[Rudelson \\& Vershynin, \\cite{rudversh} Thm. 3.1] \n\\label{lemrud} Let $\\mathbf{p}$ be a probability distribution over\n$\\Omega\\subseteq\\R^d$ such\nthat $\\sup_{y\\in\\Omega}\\|y\\|_2\\le M$ and $\\|\\E_{\\mathbf{p}} yy^T\\|_2\\le 1$. Let\n$y_1\\ldots y_q$ be independent samples drawn from $\\mathbf{p}$. Then \n\\[\\E \\left\\|\\frac{1}{q}\\sum_{i=1}^q y_iy_i^T-\\E yy^T\\right\\|_2\\le\n\\min\\left(CM\\sqrt{\\frac{\\log q}{q}},1\\right)\\]\nwhere $C$ is an  absolute constant.\n\\end{lem}"
   }
  }
 }

@@ -21738,44 +21738,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "unexpected token '...'; expected term",
-     "Unknown identifier `Audit.A3473s12.claim_1`",
-     "Unknown constant `Audit.A3473s12.claim_1`"
-    ],
-    "revived": 2
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 59 行第 7 列：sorry）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalisations are mathematically equivalent and match the printed text of Example 3.10 (\"Let $p=5$, $m=3$, and $k=2$. Then the code $\\C$ is a $[124,6,90]$ code over $\\gf(5)$ with the weight enumerator $1+ 3720^{90}+9424 x^{100}+2480 x^{110}$.\"), including preserving the printed `3720 ^ 90` typo; quantifying over any field `F` of cardinality 125 vs fixing `GaloisField 5 3`, `IsPrimitiveRoot pi 124` vs `IsPrimitive125 π`, and `weightEnum` vs `enumerator124` are all equivalent, and `IsCyclicCode C` in the first statement holds automatically for `codeC 3 2 pi`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3473.claim_12 has `weightEnum C = 1 + Polynomial.C (3720 ^ 90) + Polynomial.C 9424 * Polynomial.X ^ 100 + Polynomial.C 2480 * Polynomial.X ^ 110`, whereas Audit.A3473s12.claim_1 has `enumerator124 π = 1 + 3720 ^ 90 + 9424 * Polynomial.X ^ 100 + 2480 * Polynomial.X ^ 110` (missing `Polynomial.C` around `3720 ^ 90`, leading to a type mismatch where a natural number is added to a Polynomial ℤ).",
-      "why": "The paper states the weight enumerator as `1+ 3720^{90}+9424 x^{100}+2480 x^{110}` in Example 3.10. Audit.A3473 correctly wraps the constant coefficient as a polynomial coefficient using `Polynomial.C`, while Audit.A3473s12 adds an integer/nat directly to a Polynomial, which fails to match the paper's formal polynomial type correctly.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3485.claim_1": {
@@ -39732,9 +39694,6 @@
   "A3680s32.claim_1": {
    "original": "Since $C_{I,J^{\\prime\\prime}}$ is invertible, the row vectors $\\{\\pi(\\mathbf{c}_j)\\}_{j \\in J^{\\prime\\prime}}$ have full rank. Note that $\\pi(\\mathbf{c}_{j_0})$ is not a zero vector since $j_0 \\in \\Gamma(I).$ So there exist $\\{\\mu_j\\}$ for $j \\in J$ which are not all $0$ and $$\\pi(\\mathbf{c}_{j_0}) = \\sum_{j \\in J^{\\prime\\prime}}\\mu_j\\pi(\\mathbf{c}_j).$$"
   },
-  "A3443s29.claim_1": {
-   "original": "Let $q=2$, $m=42$ and $N=7^2=49$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[89756051247, 42, 44877307904]$ code over $\\gf(2)$ with the weight distribution $$1+ x^{44877307904} + 3x^{44877832192} + 21x^{44877979648} + 21x^{44878086144} +3x^{44878356480}.$$"
-  },
   "A3331s33.claim_1": {
    "original": "Further, in view of the symmetry of $\\lambda^{-s}\\Gamma_{\\lambda}(s)$ under $s \\rightarrow \\frac{1}{\\lambda}-s$, it also has simple poles at $\\frac{1}{\\lambda},\\frac{1}{\\lambda}+1,\\frac{1}{\\lambda}+2, \\dots$."
   },
@@ -50068,6 +50027,9 @@
   },
   "A3806s50.claim_1": {
    "original": "The bound (2) is of particular interest in the case when $r\\mid k,$ since otherwise one can improve the code by increasing the dimension while maintaining the $(r,d)$-property and redundancy intact."
+  },
+  "A3443s29.claim_1": {
+   "original": "Let $q=2$, $m=42$ and $N=7^2=49$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[89756051247, 42, 44877307904]$ code over $\\gf(2)$ with the weight distribution $1+x^{44877307904}+3x^{44877832192}+21x^{44877979648}+21x^{44878086144}+3x^{44878356480}$."
   }
  }
 }

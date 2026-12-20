@@ -2498,17 +2498,6 @@
      "at": "2026-12-11T06:35:42Z"
     }
    ],
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "failed to synthesize instance of type class\n  Finite (HalfEdge n D)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Application type mismatch: The argument\n  ↑h\nhas type\n  Fin n × ℕ\nbut is expected to have type\n  Fin n\nin the application\n  D ↑h",
-     "Type mismatch\n  ↑h\nhas type\n  Fin n × ℕ\nbut is expected to have type\n  Fin n",
-     "Application type mismatch: The argument\n  p\nhas type\n  HalfEdge n D → HalfEdge n D\nbut is expected to have type\n  HalfEdge n D\nin the application\n  f p",
-     "failed to synthesize instance of type class\n  HDiv (HalfEdge n D → ℚ) ℚ ?m.35\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ],
-    "revived": 2
-   },
    "judge": {
     "severity": "笔误",
     "agree": true,
@@ -2535,37 +2524,6 @@
     "at": "2026-12-12T08:29:20Z",
     "passed": true,
     "publish_at": "2026-12-19T08:29:20Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Application type mismatch: The argument\n  a\nhas type\n  Fin (∑ i, d i)\nbut is expected to have type\n  Fin (Fintype.card (Audit.A1736s1.HalfEdge n d))\nin the application\n  (Fintype.equivFin (Audit.A1736s1.HalfEdge n d)).symm a",
-     "Application type mismatch: The argument\n  owner\nhas type\n  Fin (∑ i, d i) → Fin n\nbut is expected to have type\n  Fin (2 * ?m.43 i) → Fin n\nin the application\n  Audit.A1736.halfEdgeDegree owner",
-     "Type mismatch: After simplification, term\n  hm\n has type\n  1 < m\nbut is expected to have type\n  1 < (∑ x, {a | owner a = x}.card) / 2"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean statements faithfully formalise the printed claim in Section 1.1 that \"the expected number of edges components in the configuration model is exactly $\\frac{{\\binom{n_1}{2}}}{m-1}$\" together with the standing assumptions of a \"feasible degree sequence\" with \"no vertex of degree $0$\" and $m > 1$ (differing only in representing half-edges via `Fin (2*m)` with `owner` over `ℚ` versus `Σ i, Fin (d i)` over `ℝ`, and simple graphs via `Bool` adjacency versus `SimpleGraph`). In fact, both statements keep the paper's printed denominator `m - 1` rather than `2*m - 1`, making both equivalent (and both false, e.g. for four degree-1 vertices).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A1736.claim_1 defines expectedEdgeComponents over loopless matchings (configurationMatchings m) and requires feasibleDegreeSequence, whereas Audit.A1736s1.claim_1 defines expectedOneEdgeComponents over all half-edge matchings (matchingsFinset d) and requires Feasible d.",
-      "why": "The paper states 'the expected number of edges components in the configuration model is exactly \\frac{\\binom{n_1}{2}}{m-1}', which corresponds to all half-edge matchings used by Audit.A1736s1 rather than loopless matchings.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A1739.claim_2": {
@@ -47252,6 +47210,9 @@
   },
   "A3731s32.claim_1": {
    "original": "Better estimates via Pythagoras' formula are of course possible (see\n\\eqref{eq:hnorm}) but we ignore such refinements in order to keep the\nargument as simple as possible.  Second, the same reasoning as before\ngives\n$$ \\sum_{j \\ge 2} \\|h_{T_j}\\|_{\\ell_2} \\le\n\\frac{\\|h_{T_{01}^c}\\|_{\\ell_1}}{\\sqrt{M}} \\le \\sqrt{\\rho} \\cdot\n(\\|h_{T_0}\\|_{\\ell_2} + 2 \\eta)\n$$"
+  },
+  "A3473s12.claim_1": {
+   "original": "Let $p=5$, $m=3$, and $k=2$. Then the code $\\mathcal{C}$ is a $[124,6,90]$ code over $\\mathrm{GF}(5)$ with the weight enumerator $1+ 3720^{90}+9424 x^{100}+2480 x^{110}$."
   }
  }
 }
