@@ -46093,6 +46093,16 @@
   "A7657.claim_4": {
    "original": "Let (pi, pi_tilde) be an alpha-coupled policy pair. Then |E_{s_t ~ pi_tilde}[A_bar(s_t)] - E_{s_t ~ pi}[A_bar(s_t)]| <= 2 * alpha * max_s A_bar(s) <= 4 * alpha * (1 - (1 - alpha)^t) * max_{s,a} |A_pi(s,a)|.",
    "plain": "照印刷版形式化 Lemma 3 的连不等式：中间项印为 2 * alpha * max_s A_bar(s)（缺失绝对值且系数印作 alpha 而非 1 - (1 - alpha)^t），当 A_bar 处处为负时左端非负而中间项严格为负，故按印刷版可证伪（论文意图应为 2 * (1 - (1 - alpha)^t) * max_s |A_bar(s)|）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7657,
+     "verdict": "problem",
+     "note": "The paper's Lemma 3 ends with 'max_s |A_π(s,a)|' and its middle term is '2α max_s meanadv(s)' without an absolute value. Lean correctly preserves the missing absolute value in the middle bound, but replaces the printed max over s alone, with a free action index a, by a max over all state-action pairs. That silently corrects the printed maximum range and changes what the literal statement says.",
+     "readback": "For every finite MDP, policies π and π', real α, and natural timestep t, assuming α-coupling, Lean asserts |∑_s P_{π'}(s_t=s) meanAdv(s) − ∑_s P_π(s_t=s) meanAdv(s)| ≤ 2α max_s meanAdv(s) ≤ 4α(1−(1−α)^t) max_{s,a}|A_π(s,a)|.",
+     "at": "2026-12-20T11:14:01Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wzhyhxn",
