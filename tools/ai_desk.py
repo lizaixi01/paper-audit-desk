@@ -851,7 +851,7 @@ def review_prompt(f, claims, fetch=None, prefix='', s=None):
     names = [c['id'].split('.')[1] for c in claims]
     lean = _lean_statements(f'Audit.{f["id"]}', target_claims=set(names))
     st = s or lean_desk.state()
-    if f.get('review_first') and all(lean_desk.blind_equivalent(st, c) for c in claims):
+    if f.get('review_first') and all(lean_desk.independent_second(st, c) for c in claims):
         prefix += ('Read the printed statement, definitions and standing assumptions FIRST. For each claim_k, '
                    'review BOTH translations separately against that source, even if they look equivalent. '
                    'Return two full checklist entries in claims, keyed claim_k and peer_claim_k. '
@@ -981,7 +981,7 @@ def paired_verdict(s, c, reply):
     name = c['id'].split('.')[1]
     entries = reply.get('claims') or {}
     a, b = entries.get(name), entries.get('peer_' + name)
-    if not lean_desk.review_first(s, c) or not lean_desk.blind_equivalent(s, c):
+    if not lean_desk.review_first(s, c) or not lean_desk.independent_second(s, c):
         return a or {}
     if not all(_second_review_valid(r, c) and isinstance(r.get('note'), str) and r['note'].strip() for r in (a, b)):
         return {}
@@ -1237,9 +1237,15 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
         res['skipped'] = '没有待审的命题'
         return write(out, res)
     if f.get('review_first'):
-        claims = [c for c in claims if lean_desk.pair_ready(s, c)]
+        claims = [c for c in claims if lean_desk.pair_review_due(s, c)]
         if not claims:
-            return write(out, dict(res, skipped='等待独立第二版和等价证明'))
+            return write(out, dict(res, skipped='等待独立第二版或已审核待等价'))
+        for c in claims:
+            cached = lean_desk.cached_pair(s, c)
+            if cached:
+                res['reviews'][c['id'].split('.')[1]] = cached
+        if len(res['reviews']) == len(claims):
+            return write(out, res)
     reused, reused_cov = ({}, None) if f.get('review_first') else _reusable_reviews(s, fid, claims)
     if reused:
         res['reviews'].update(reused)
@@ -1253,7 +1259,20 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                 res['coverage'] = cov_res['coverage']
         return write(out, res)
     chunk_size = max(1, int(os.environ.get('DESK_AI_REVIEW_CHUNK') or REVIEW_CHUNK))
-    chunks = [remaining[i:i + chunk_size] for i in range(0, len(remaining), chunk_size)]
+    first_meta = {}
+    refute_names = _attached_refutes(fid)
+    # 双审第二家暂时不可用时，只重试第二票。首票绝不能直接进正式审核。
+    if f.get('review_first') and (ask is None or peer_ask is not None):
+        for c in remaining:
+            name = c['id'].split('.')[1]
+            first = c.get('ai_first') or {}
+            if (name in refute_names and first.get('provider') and first.get('held')
+                    and first.get('key') == lean_desk.review_key(s, c, 'pair')
+                    and lean_desk.valid_pair_review(s, c, first['held'])):
+                first_meta[name] = {k: first.get(k, '') for k in ('provider', 'model')}
+                res['reviews'][name] = dict(first['held'])
+    fresh = [c for c in remaining if c['id'].split('.')[1] not in first_meta]
+    chunks = [fresh[i:i + chunk_size] for i in range(0, len(fresh), chunk_size)]
     if len(chunks) > 1 and fetch is None:
         paper_source(f['paper'], f['version'], None)   # 预热论文缓存，避免多批同时下载同一篇
 
@@ -1275,10 +1294,11 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
         batches = _map_deadline(chunks, review_chunk, max_workers=12)   # 子线程带上本轮时长上限
     else:
         batches = [review_chunk(sub) for sub in chunks]
-    if not any(reply for _, reply, _ in batches):   # 一批都没审成：当作出错（超时、到点不占重试次数，见 lean_desk.TRANSIENT）
+    if not first_meta and not any(reply for _, reply, _ in batches):   # 一批都没审成：当作出错（超时、到点不占重试次数，见 lean_desk.TRANSIENT）
+        if res['reviews']:
+            return write(out, res)
         raise RuntimeError(errors[0] if errors else '已到本轮时长上限，下一轮接着审')
 
-    first_meta = {}
     for sub, reply, meta in batches:
         if 'coverage' not in res:
             cov = reply.get('coverage') if isinstance(reply.get('coverage'), dict) else {}
@@ -1296,7 +1316,6 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                 first_meta[n] = meta
     # 反驳类提交翻译争议率显著高于证明类（实证 ~2–3×）：对附带 refute_claim_k 且初审判 ok 的命题，
     # 追加跨家族第二家独立盲审（只看原文和纯陈述，不看初审结论）；任一家判 problem 即拦截。
-    refute_names = _attached_refutes(fid)
     refute_ok = [c for c in remaining
                  if c['id'].split('.')[1] in refute_names
                  and (res['reviews'].get(c['id'].split('.')[1]) or {}).get('verdict') == 'ok']
@@ -1306,7 +1325,13 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
         def defer(cs, msg):
             # 不单票放行反驳：这几条从本轮结果撤回，下一轮补双审；记成临时故障，不占重试次数
             for c in cs:
-                res['reviews'].pop(c['id'].split('.')[1], None)
+                name = c['id'].split('.')[1]
+                first = res['reviews'].pop(name, None)
+                meta = first_meta.get(name) or {}
+                if f.get('review_first') and first and meta.get('provider') and lean_desk.valid_pair_review(s, c, first):
+                    res.setdefault('first_votes', {})[name] = dict(
+                        key=lean_desk.review_key(s, c, 'pair'), held=first,
+                        provider=meta['provider'], model=meta.get('model', ''))
                 deferred.append(c['id'])
             why.append(msg)
 
@@ -1344,6 +1369,11 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                 defer(bad, f'缺少第二家独立模型渠道：第二家（{meta2.get("provider", "?")}）的回复不合规，留到下一轮重试')
         if deferred:
             res['deferred'] = dict(claims=deferred, why='；'.join(dict.fromkeys(why))[:500])
+    if f.get('review_first'):
+        for c in remaining:
+            entry = res['reviews'].get(c['id'].split('.')[1])
+            if entry:
+                entry['pair_key'] = lean_desk.review_key(s, c, 'pair')
     if 'coverage' not in res and reused_cov:
         res['coverage'] = reused_cov
     return write(out, res)
@@ -1779,7 +1809,7 @@ def _mcp_try_solve_equiv_oneshot(s, cid, sid, second_src, check_sol):
     try:
         tr = maxlean_mcp.default_client().try_tactic(mode='solve', code=full, line=sorry_line, budget_ms=20_000, deadline=_mcp_deadline())
     except Exception:  # noqa: BLE001
-        return None
+        return dict(ok=False, attempts=0, errors=['MaxLean 服务失败，下轮再证等价'])
     info = maxlean_mcp.extract_try_proof(tr)
     if not info['solved']:
         return None
@@ -2294,7 +2324,9 @@ def _try_auto_equiv(s, cid, sid, second_src, check_sol):
         else:
             vr = check_sol(sid[1:], goal, src, [ma, mb])
     except Exception:  # noqa: BLE001
-        return None
+        return dict(ok=False, attempts=0, errors=['Lean 探测出错，下轮再证等价'])
+    if vr and vr.get('fault'):
+        return dict(ok=False, attempts=0, errors=['Lean 探测中断，下轮再证等价'])
     if vr and vr.get('ok'):
         with CALLS_LOCK:
             CALLS['auto_equiv'] = CALLS.get('auto_equiv', 0) + 1
@@ -2318,6 +2350,7 @@ def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_
             lambda it: (it[0], _try_auto_equiv(s, it[0], it[1], it[2], check_sol)),
             max_workers=min(len(pending), 3),
         )
+        faults = {cid: r for cid, r in auto_rs if r and not r.get('ok') and not llm_equiv(s, cid)}
         next_pending = []
         for it, (cid, res) in zip(pending, auto_rs):
             if res and res.get('ok'):
@@ -2334,11 +2367,13 @@ def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_
             )
             next_pending = []
             for it, (cid, res) in zip(pending, mcp_rs):
-                if res and res.get('ok'):
+                if res and (res.get('ok') or not llm_equiv(s, cid)):
                     solved[cid] = res
                 else:
                     next_pending.append(it)
             pending = next_pending
+        for cid, fault in faults.items():
+            solved.setdefault(cid, fault)
         if not pending:
             return solved
     pending = [it for it in pending if llm_equiv(s, it[0])]   # 交一份审一份的不调模型；清仓批次照老办法
@@ -2485,8 +2520,12 @@ def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto
     if not llm_equiv(s, cid):   # 交一份审一份：零 LLM（含 MaxLean 确定性 solve）证不出就等参与者交 equiv，绝不调大模型
         if auto_equiv and maxlean_mcp.available():
             mcp_auto = _mcp_try_solve_equiv_oneshot(s, cid, sid, second_src, check_sol)
-            if mcp_auto and mcp_auto.get('ok'):
+            if mcp_auto:
                 return mcp_auto
+        if auto_equiv and auto:
+            return auto
+        if _past_deadline():
+            return dict(ok=False, attempts=0, errors=['已到本轮时长上限'])
         return dict(ok=False, attempts=0, errors=['不调模型的自动等价没证出，等参与者交 equiv'], auto_only=True)
     ma, mb = f'Audit.{s["claims"][cid]["form"]}', f'Audit.{sid}'
     cname = cid.split('.')[1]
@@ -2663,7 +2702,8 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
         return dict(ok=False, errors=['It compiles, but it does not say what the paper says (see the points listed above).'])
     if sid in s['forms']:
         # 第二版已经写好、编译过：tries==0 首次证等价先走零 LLM + 高速多模型，tries>=1 才升级强模型，避免未试过的积压全撞强模型限流
-        res = dict(kind='second', claim=cid, ok=True, existing=True, attempts=0, errors=[])
+        res = dict(kind='second', claim=cid, ok=True, existing=True, attempts=0, errors=[],
+                   input_key=lean_desk.auto_equiv_key(s, c))
         k = (c.get('ai_equiv') or {}).get('tries', 0)
         eq_asks = equiv_chain(ask, retry_round=k)
         got['src'] = ''
@@ -3007,6 +3047,8 @@ def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
             out.append(dict(kind='second', claim=cid, ok=True, existing=True, attempts=0, errors=[], equiv=eq_map[cid]))
         elif cid in fb_map:
             out.append(fb_map[cid])
+    for row in out:
+        row['input_key'] = lean_desk.auto_equiv_key(s, s['claims'][row['claim']])
     return out
 
 
@@ -3629,7 +3671,7 @@ def todo(s, limits=None):
     forms = [f for f in s['forms'].values() if f.get('user') != lean_desk.AI_USER
              and _retryable(f.get('ai_review')) and f['id'] in pending]
     seconds = [c for c in active_sec if c['id'] not in duties and (
-        _retryable(c.get('ai_equiv')) if lean_desk.second_id(c['id']) in s['forms']   # 第二版有了，重试等价
+        lean_desk.equiv_retryable(s, c) if lean_desk.second_id(c['id']) in s['forms']   # 第二版有了，重试等价
         else (llm_equiv(s, c['id']) and _retryable(c.get('ai_second'))))]
     # 交一份审一份：新的第二版等参与者交；清仓批次由 AI 写，但已经派出去、还在租期里的复核不抢
     alive = {c['form'] for c in claims if c['status'] in ('frozen', 'proved', 'refuted')}
@@ -3650,7 +3692,7 @@ def todo(s, limits=None):
     seconds = (newest([c for c in seconds if c['status'] == 'refuted']) + newest([c for c in seconds if c['status'] == 'pending'])
                + newest([c for c in seconds if c['status'] == 'proved']))
     differs = [c for c in active_sec if c['id'] not in duties and not c.get('differ')
-               and lean_desk.second_id(c['id']) in s['forms'] and not _retryable(c.get('ai_equiv'))
+               and lean_desk.second_id(c['id']) in s['forms'] and not lean_desk.equiv_retryable(s, c)
                and _retryable(c.get('ai_differ')) and peer_grace_over(s, c)]
     differs = (newest([c for c in differs if c['status'] == 'refuted']) + newest([c for c in differs if c['status'] == 'pending'])
                + newest([c for c in differs if c['status'] == 'proved']))

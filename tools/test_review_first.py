@@ -78,7 +78,7 @@ class ReviewFirst(old.FlowBase):
     def test_review_after_equiv_both_readbacks_and_publication_gate(self):
         self.seed()
         self.second()
-        self.assertFalse(ai_desk.todo(ld.state())[0])
+        self.assertEqual([f['id'] for f in ai_desk.todo(ld.state())[0]], ['A10'])
         self.act('equiv A10.claim_1 A10s1.claim_1', old.PROOF, 'bob', 17)
         s = ld.state()
         self.assertEqual(s['claims']['A10.claim_1']['status'], 'pending')
@@ -139,6 +139,101 @@ class ReviewFirst(old.FlowBase):
             ld.apply_ai(s, dict(kind='second', claim=c['id'], ok=False, errors=['Lean rejected']))
         self.assertIn(c, ld.duty_pool(s, {}))
 
+    def test_parallel_review_waits_for_proof_then_reuses_both_readbacks(self):
+        self.seed()
+        self.second()
+        s = ld.state()
+        entry = dict(old.OK_REVIEW, note='印刷版第 3 页的原句')
+        reply = {k: entry for k in ('claim_1', 'peer_claim_1', 'claim_2', 'peer_claim_2')}
+        ask = mock.Mock(return_value=json.dumps(dict(claims=reply)))
+        incoming = ai_desk.review('A10', None, s=s, ask=ask)
+        ld.apply_ai(s, incoming)
+        c = s['claims']['A10.claim_1']
+        self.assertEqual((c['status'], c['reviews']), ('pending', []))
+        self.assertIn('ai_pair', c)
+        self.assertFalse(ai_desk.todo(s)[0])
+        ld.save_state(s)
+        self.act('equiv A10.claim_1 A10s1.claim_1', old.PROOF, 'bob', 17)
+        s = ld.state()
+        self.assertEqual(s['claims']['A10.claim_1']['status'], 'pending')
+        v = ai_desk.review('A10', None, s=s, ask=ask)
+        self.assertEqual(ask.call_count, 1)
+        ld.apply_ai(s, v)
+        self.assertEqual(s['claims']['A10.claim_1']['status'], 'frozen')
+        self.assertNotIn('ai_pair', s['claims']['A10.claim_1'])
+        self.assertEqual(s['claims']['A10.claim_2']['status'], 'pending')
+        s['forms']['A10s2']['issue'] += 100
+        self.assertTrue(ai_desk.todo(s)[0])
+        self.assertFalse(ld.cached_pair(s, s['claims']['A10.claim_2']))
+
+    def test_new_source_invalidates_review_even_with_same_issue(self):
+        self.seed()
+        self.second()
+        s = ld.state()
+        c = s['claims']['A10.claim_1']
+        entry = dict(old.OK_REVIEW, note='第 3 页原文')
+        reply = json.dumps(dict(claims=dict(claim_1=entry, peer_claim_1=entry)))
+        v = ai_desk.review('A10', None, s=s, ask=lambda _: reply)
+        path = ld.lean_check.module_path('Audit.A10s1')
+        original = path.read_text()
+        try:
+            path.write_text(original + '\n-- revised\n')
+            ld.apply_ai(s, v)
+            self.assertNotIn('ai_pair', c)
+            self.assertEqual(c['reviews'], [])
+            self.assertTrue(ld.pair_review_due(s, c))
+        finally:
+            path.write_text(original)
+
+    def test_deferred_refutation_reuses_only_first_vote(self):
+        self.seed()
+        self.second()
+        s = ld.state()
+        c = s['claims']['A10.claim_1']
+        entry = dict(old.OK_REVIEW, note='第 3 页原文')
+        reply = json.dumps(dict(claims=dict(claim_1=entry, peer_claim_1=entry)))
+        def first(prompt):
+            ai_desk._TLS.last_call = dict(provider='deepseek', model='deepseek-test')
+            return reply
+        self.enterContext(mock.patch.object(ai_desk, '_attached_refutes', return_value={'claim_1'}))
+        # 第二条交由下一轮，确保这轮只需处理一条。
+        s['claims']['A10.claim_2']['status'] = 'disputed'
+        fail = mock.Mock(side_effect=RuntimeError('HTTP 429'))
+        ld.apply_ai(s, ai_desk.review('A10', None, s=s, ask=first, peer_ask=fail))
+        self.assertIn('ai_first', c)
+        self.assertFalse(ld.cached_pair(s, c))
+        self.assertEqual(c['reviews'], [])
+        ask = mock.Mock(side_effect=AssertionError('重复消耗首票'))
+        peer = mock.Mock(return_value=reply)
+        ld.apply_ai(s, ai_desk.review('A10', None, s=s, ask=ask, peer_ask=peer))
+        ask.assert_not_called()
+        peer.assert_called_once()
+        self.assertNotIn('ai_first', c)
+        self.assertTrue(ld.cached_pair(s, c))
+        self.assertEqual(c['status'], 'pending')
+        self.assertFalse(c['reviews'])
+
+    def test_auto_miss_once_per_strategy_and_second(self):
+        self.seed()
+        self.second()
+        s = ld.state()
+        c = s['claims']['A10.claim_1']
+        v = dict(kind='second', existing=True, claim=c['id'], input_key=ld.auto_equiv_key(s, c),
+                 equiv=dict(auto_only=True, ok=False, errors=['not proved']))
+        ld.apply_ai(s, dict(v, equiv=dict(auto_only=True, ok=False, errors=['HTTP 503'])))
+        self.assertEqual(c['ai_equiv']['tries'], 0)
+        self.assertIn(c, ai_desk.todo(s)[1])
+        ld.apply_ai(s, v)
+        ld.apply_ai(s, v)
+        self.assertEqual(c['ai_equiv']['tries'], 1)
+        self.assertNotIn(c, ai_desk.todo(s)[1])
+        self.assertNotIn(c, ai_desk.todo(s)[5])
+        with mock.patch.object(ld, 'AUTO_EQUIV_VERSION', 'next'):
+            self.assertIn(c, ai_desk.todo(s)[1])
+        s['forms']['A10s1']['issue'] += 100
+        ld.apply_ai(s, v)
+        self.assertIn(c, ai_desk.todo(s)[1])
+
     def test_expiry_reassigns_no_free_pass(self):
         self.seed()
         self.request()
@@ -171,7 +266,9 @@ class ReviewFirst(old.FlowBase):
         ld.apply_ai(s, dict(kind='review', form='A10', reviews=dict(claim_1=r)))
         self.assertEqual(c['status'], 'disputed')
         self.assertIn('漏掉量词', c['reviews'][0]['note'])
-        self.assertFalse(ld.review_due_forms(s))
+        self.assertFalse(ld.pair_review_due(s, c))
+        self.assertTrue(ld.pair_review_due(s, s['claims']['A10.claim_2']))
+        self.assertEqual(ld.review_due_forms(s), {'A10'})
 
     def test_plan_through_real_backend_with_restart_and_reranking(self):
         self.seed()

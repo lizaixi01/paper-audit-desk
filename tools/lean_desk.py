@@ -606,6 +606,7 @@ def review_claims(s, fid, verdicts, user, issue):
                                  readback=readback[:1000], at=ci.now()))
         if paired:
             c['reviews'][-1]['pair'] = r['pair']
+            c.pop('ai_pair', None)
         touched += 1
         if c['status'] in ('pending', 'disputed'):
             if verdict == 'ok' and c['status'] == 'pending':
@@ -984,7 +985,7 @@ def record_second(it, cid, imports, body, agent, s):
     b = f'{sid}.claim_1'
     s['claims'][b] = dict(id=b, form=sid, paper=c['paper'], user=it['user'], label=c['label'], original='', plain='',
                           status='second', reviews=[], equiv=[], reports=[], result=None)
-    for k in ('ai_equiv', 'ai_differ', 'second_hint'):
+    for k in ('ai_first', 'ai_pair', 'ai_equiv', 'ai_differ', 'second_hint'):
         c.pop(k, None)
     duties = ci.load(DUTIES, {})
     if duties.pop(cid, None) is not None:
@@ -1002,14 +1003,30 @@ def record_second(it, cid, imports, body, agent, s):
           claims=[b], of=cid, next=cmd)
 
 
-def blind_equivalent(s, c):
-    """和派来的盲写第二版（A<n>s<k>.claim_1，second_of 指向这条、另一个人写的、没作废）证出了等价。
+def independent_second(s, c):
+    """是否已有仍有效、由另一人盲写的第二版。
     只认它：和同篇别的提交证等价不算，否则小号原样抄一份就能绕过复核冻结，或把命题挤出复核。"""
     sid = second_id(c['id'])
     b = s['claims'].get(f'{sid}.claim_1') or {}
     return ((s['forms'].get(sid) or {}).get('second_of') == c['id'] and b.get('status') not in (None, 'retired')
-            and (b.get('user') or '').lower() != (c.get('user') or '').lower()
-            and any(e.get('other') == b['id'] for e in c.get('equiv') or []))
+            and (b.get('user') or '').lower() != (c.get('user') or '').lower())
+
+
+def blind_equivalent(s, c):
+    b = second_id(c['id']) + '.claim_1'
+    return independent_second(s, c) and any(e.get('other') == b for e in c.get('equiv') or [])
+
+
+def cached_pair(s, c):
+    cache = c.get('ai_pair') or {}
+    if cache and cache.get('key') == review_key(s, c, 'pair'):
+        return cache.get('held')
+
+
+def pair_review_due(s, c):
+    # 审核可以并行。仍用 pair_ready 严格控制冻结。
+    return (c['status'] == 'pending' and c['id'] not in _superseded_claims_cached(s)
+            and independent_second(s, c) and (blind_equivalent(s, c) or not cached_pair(s, c)))
 
 
 def second_done(s, c):
@@ -1021,7 +1038,9 @@ def freeze_on_equiv(s, c):
     """PR2：待审命题和别人独立写的版本证出等价，就冻结（附带的证明、证伪同时生效）。返回是否冻结了。"""
     if PEER_FREEZE and c['status'] == 'pending' and blind_equivalent(s, c):
         if review_first(s, c):
-            return False  # 两份都到、等价有效后，再对照原文审核
+            if cached_pair(s, c):
+                s['forms'][c['form']].setdefault('ai_review', {})['tries'] = 0
+            return False  # 已有审核也要走正式写回，不能在这里直接冻结
         c.setdefault('reviews', []).append(dict(user=PEER_REVIEWER, verdict='ok', note='另一位参与者独立盲写的版本与它 Lean 证明等价',
                                                 at=ci.now(), issue=(s['forms'].get(c['form']) or {}).get('issue')))
         freeze(c)
@@ -1110,7 +1129,7 @@ def review_due_forms(s, duties=None, hold=True):
         if c['form'] not in due or c['status'] != 'pending':
             continue
         if review_first(s, c):
-            if pair_ready(s, c):
+            if pair_review_due(s, c):
                 late.add(c['form'])
             continue
         sec = s['forms'].get(second_id(c['id'])) or {}
@@ -1195,7 +1214,7 @@ def revoke_equiv(s, module, why):
             continue
         c['equiv'] = [e for e in c['equiv'] if equiv_module(e) != module]
         c.setdefault('vacuous_equiv', []).extend(dict(e, why=str(why)[:300], revoked_at=now) for e in gone)
-        for k in ('ai_equiv', 'ai_differ', 'differ', 'second_redone', 'second_redos', 'equiv_rescued', 'second_hint'):   # 以前的重写、补证是在空洞等价规则下发生的，作废后重新算
+        for k in ('ai_first', 'ai_pair', 'ai_equiv', 'ai_differ', 'differ', 'second_redone', 'second_redos', 'equiv_rescued', 'second_hint'):   # 以前的重写、补证是在空洞等价规则下发生的，作废后重新算
             c.pop(k, None)
         f = s['forms'].get(c['form']) or {}
         if f.get('user') == AI_USER:
@@ -1309,7 +1328,7 @@ def redo_second(s, c, write):
             path.unlink()
     s['forms'].pop(sid, None)
     s['claims'].pop(f'{sid}.claim_1', None)
-    for k in ('ai_equiv', 'ai_differ', 'differ', 'second_hint'):   # second_hint 说的是更早那一版，apply_differ 会写上这一版的
+    for k in ('ai_first', 'ai_pair', 'ai_equiv', 'ai_differ', 'differ', 'second_hint'):   # second_hint 说的是更早那一版，apply_differ 会写上这一版的
         c.pop(k, None)
     c['ai_second'] = dict(tries=0, escalate=True)
     c['second_redos'] = second_redos(c) + 1
@@ -1427,7 +1446,7 @@ def review_key(s, c, kind):
     """绑定本轮审核的版本和源码。后台写回最新 main 时，换过稿或重开的报告不能沿用旧票。"""
     sid = second_id(c['id'])
     parts = [kind, c['id'], c.get('paper'), c.get('label'), c['status'], DIFFER_RULE]
-    paired = kind == 'differ' or (review_first(s, c) and blind_equivalent(s, c))
+    paired = kind in ('differ', 'pair', 'auto_equiv') or (review_first(s, c) and blind_equivalent(s, c))
     for fid in ([c['form'], sid] if paired else [c['form']]):
         form = s['forms'].get(fid) or {}
         path = lean_check.module_path(f'Audit.{fid}')
@@ -1565,12 +1584,35 @@ def apply_ai(s, v, write=False):
         f['ai_review'].pop('error', None)
         if v.get('coverage') and not f.get('coverage'):
             f['coverage'] = dict(v['coverage'], at=ci.now())
-        lines, touched, result = review_claims(s, f['id'], v.get('reviews') or {}, AI_USER, f['issue'])
+        reviews = dict(v.get('reviews') or {})
+        if f.get('review_first'):
+            for name, first in (v.get('first_votes') or {}).items():
+                c = s['claims'].get(f"{f['id']}.{name}")
+                if (c and pair_review_due(s, c) and first.get('provider')
+                        and first.get('key') == review_key(s, c, 'pair')
+                        and (first.get('held') or {}).get('verdict') == 'ok'
+                        and valid_pair_review(s, c, first['held'])):
+                    c['ai_first'] = first
+            for name, r in list(reviews.items()):
+                c = s['claims'].get(f"{f['id']}.{name}")
+                if not c or not pair_review_due(s, c) or not valid_pair_review(s, c, r):
+                    reviews.pop(name)
+                    continue
+                key = review_key(s, c, 'pair')
+                if r.get('pair_key', key) != key:
+                    reviews.pop(name)
+                    continue
+                c.pop('ai_first', None)
+                if not pair_ready(s, c):
+                    # 先存证据，不写正式审核，也不触发冻结、积分或公示。
+                    c['ai_pair'] = dict(key=key, held=reviews.pop(name))
+                    f['ai_review']['tries'] = 0
+        lines, touched, result = review_claims(s, f['id'], reviews, AI_USER, f['issue'])
         if v.get('deferred'):
             # 附反例的命题在等第二家双审：记下原因；这一轮什么都没记上就不算一次重试
             f['ai_review']['deferred'] = v['deferred']
             if not touched:
-                f['ai_review']['tries'] -= n
+                f['ai_review']['tries'] = max(0, f['ai_review']['tries'] - n)
                 return notes
         else:
             f['ai_review'].pop('deferred', None)
@@ -1657,17 +1699,26 @@ def apply_ai(s, v, write=False):
     if kind == 'second':
         sid = second_id(c['id'])
         if v.get('existing') or (v.get('error') and sid in s['forms']):   # 只重试了等价（出错时巡检没标 existing）
+            if sid not in s['forms'] or second_done(s, c):
+                return notes
+            if v.get('input_key') and v['input_key'] != auto_equiv_key(s, c):
+                return notes  # 运行中第二版已替换，迟到的结果不能套用
             info = c.setdefault('ai_equiv', dict(tries=0))
             eq_obj = v.get('equiv') or {}
+            auto_miss = eq_obj.get('auto_only') and not eq_obj.get('ok') and not v.get('error')
+            if auto_miss and info.get('auto_key') == auto_equiv_key(s, c):
+                return notes
             eq_errs = [str(x)[:300] for x in ([v['error']] if v.get('error') else eq_obj.get('errors') or [])[:3]]
             eq_n = 0 if (transient(v.get('error')) or (not eq_obj.get('ok') and transient_errors(eq_errs))) else 1
             info['tries'] += eq_n
             if eq_n > 0 and not eq_obj.get('ok') and eq_obj.get('early_differ'):
                 info['tries'] = max(info['tries'], 3)   # 强模型轮次失败且结构明显不等价：提前进双模型 differ，省掉第 3 轮空转
+            if auto_miss and eq_n:
+                info['auto_key'] = auto_equiv_key(s, c)
             info['errors'] = eq_errs   # 留着给人看卡在哪
             if v.get('error') or not needs_second(c, s) or sid not in s['forms'] or second_done(s, c):
                 return notes
-            notes += add_ai_equiv(s, c, sid, eq_obj, write, last=info['tries'] >= 3)
+            notes += add_ai_equiv(s, c, sid, eq_obj, write, last=not equiv_retryable(s, c))
             return notes
         if review_first(s, c) and (not fallback_second(s, c) or c['id'] in load_duties(s) or sid in s['forms']):
             return notes
@@ -1697,7 +1748,10 @@ def apply_ai(s, v, write=False):
         s['claims'][b] = dict(id=b, form=sid, paper=c['paper'], user=AI_USER, label=c['label'],
                               original=str(v.get('original') or '')[:4000], plain='', status='second', reviews=[], equiv=[],
                               reports=[], result=None)
-        notes += add_ai_equiv(s, c, sid, v.get('equiv') or {}, write, last=False)
+        eq = v.get('equiv') or {}
+        if eq.get('auto_only') and not eq.get('ok') and not transient_errors(eq.get('errors') or []):
+            c['ai_equiv'] = dict(tries=1, auto_key=auto_equiv_key(s, c), errors=eq.get('errors', [])[:3])
+        notes += add_ai_equiv(s, c, sid, eq, write, last=False)
         return notes
     if kind == 'hunt':
         info = c.setdefault('ai_hunt', dict(tries=0))
@@ -1763,6 +1817,7 @@ def apply_ai(s, v, write=False):
         if ok:
             if review_first(s, c):
                 c['reviews'][-1]['pair'] = r['pair']
+            c.pop('ai_pair', None)
             freeze(c)
             notes.append((a['issue'], f'复审结果：`{c["id"]}` 判 ok，已冻结' + ('，附带的证伪、证明已同时生效。' if c.get('result') else '。') +
                           result_tag('ai-appeal', 'ok', claims={c['id']: c['status']}, next='python3 desk.py mine --json')))
@@ -2224,6 +2279,21 @@ def desk_second_claims(s, limits=None):
     return [c for c in active if not assigned_elsewhere(c)]
 
 
+# 自动策略变更时更新版本，让未解的旧命题获得一次新尝试。
+AUTO_EQUIV_VERSION = '1'
+
+
+def auto_equiv_key(s, c):
+    return digest(AUTO_EQUIV_VERSION, review_key(s, c, 'auto_equiv'))
+
+
+def equiv_retryable(s, c):
+    rec = c.get('ai_equiv') or {}
+    if rec.get('auto_key'):
+        return rec['auto_key'] != auto_equiv_key(s, c)
+    return _ai_retryable(rec)
+
+
 def _ai_retryable(rec, limit=3):
     r = rec or {}
     if r.get('tries', 0) < limit:
@@ -2358,7 +2428,7 @@ def _ai_backlog(s, limits=None):
     )
     equiv = sum(
         1 for c in active_sec
-        if second_id(c['id']) in forms and c['id'] not in duties and _ai_retryable(c.get('ai_equiv'))
+        if second_id(c['id']) in forms and c['id'] not in duties and equiv_retryable(s, c)
     )
     return dict(review=review, judge=judge, second=second, equiv=equiv)
 

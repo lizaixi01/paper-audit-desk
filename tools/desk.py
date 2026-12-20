@@ -981,7 +981,7 @@ def mine_rows(lean, leases, user):
         elif st == 'pending':
             dfr = (form.get('ai_review') or {}).get('deferred') or {}
             row['message'] = ('附了反例，等另一家模型独立双审（' + str(dfr.get('why') or '')[:120] + '）' if c['id'] in (dfr.get('claims') or []) else
-                              '两版等价后，审计台 AI 逐条对照原文，两版都通过才冻结' if form.get('review_first') else
+                              '第二版交齐后就能核对原文，两版审核通过且 Lean 证出等价才冻结' if form.get('review_first') else
                               '有人在复核（照原文独立写一版）' if c['id'].split('.')[0] + 's' + c['id'].split('_')[-1] in forms else
                               '交一份审一份上线前交的，由审计台 AI 直接审核写法（一次性清仓）' if (form.get('at') or '~') < PEER_CUTOFF else
                               '等另一位参与者复核：照原文独立写一版、证出两版一致就冻结；24 小时没人接由审计台 AI 审核')
