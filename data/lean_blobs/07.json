@@ -16662,6 +16662,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample to claim_3 uses q=2, M=N=L=1, Z=2, and the zero sequence, which vacuously satisfies the paper's printed ZCCS definition because Z>L, but contradicts Lemma [Feng-2013], Eq. (bound-zccs), where the right side is 0. This is a degenerate boundary case: adding the standard condition Z≤L removes it. Theorem 2 (th-zccs) always has Z=q^{m-v}≤q^m=L, and its construction and proof do not rely on the invalid Z>L case, so the main theorem survives.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-022-01112-5",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: (q,M,N,L,Z) = (2,1,1,1,2)\nFamily: [[[0]]]  (M=1 set, N=1 sequence, L=1, entries in Z_2)\nExact ACCF of the unique sequence set: R(0)=1, R(1)=0, R(-1)=0\nFor Z=2, auto-correlations must vanish at tau=-1,+1; cross-set conditions are vacuous because M=1.\nZCCS condition holds: True\nPrinted inequality exact sides: M=1, N*floor(L/Z)=0.\nInequality 1 <= 0 holds: False\nCONFIRMED\n",
+     "script": "# Self-contained check of the printed bound in Lemma [Feng-2013],\n# using the paper's definitions of ACCF and ZCCS.\n# For q = 2, xi = exp(2*pi*i/2) = -1, so every correlation value\n# is an exact integer; no floating-point arithmetic is used.\n\nfrom itertools import product\n\n\ndef xi_power(q, exponent):\n    \"\"\"Exact value of xi_q ** exponent for the q=2 instance.\"\"\"\n    assert q == 2\n    return -1 if exponent % 2 else 1\n\n\ndef accf(a, b, tau, q=2):\n    \"\"\"\n    Paper definition of aperiodic cross-correlation R_{a,b}(tau).\n    Sequences a and b have the same finite length L, and values in Z_q.\n    Values outside -(L-1) <= tau <= L-1 are zero.\n    \"\"\"\n    assert len(a) == len(b)\n    L = len(a)\n\n    if tau >= 0:\n        if tau >= L:\n            return 0\n        return sum(\n            xi_power(q, a[i] - b[i + tau])\n            for i in range(L - tau)\n        )\n    else:\n        shift = -tau\n        if shift >= L:\n            return 0\n        return sum(\n            xi_power(q, a[i + shift] - b[i])\n            for i in range(L - shift)\n        )\n\n\ndef set_accf(A, B, tau, q=2):\n    \"\"\"ACCF between two sequence sets, as defined in the paper.\"\"\"\n    assert len(A) == len(B)\n    return sum(accf(a, b, tau, q) for a, b in zip(A, B))\n\n\ndef check_zccs(family, q, M, N, L, Z):\n    \"\"\"Check the paper's ZCCS conditions on a family of M sequence sets.\"\"\"\n    assert len(family) == M\n    assert all(len(S) == N for S in family)\n    assert all(len(a) == L and all(0 <= x < q for x in a)\n               for S in family for a in S)\n\n    # Every entry is a length-L sequence over Z_q.\n    # Diagonal conditions.\n    for i, S in enumerate(family):\n        if set_accf(S, S, 0, q) != N * L:\n            return False\n        for tau in range(-(Z - 1), Z):\n            if tau != 0 and set_accf(S, S, tau, q) != 0:\n                return False\n\n    # Cross-set conditions, including tau = 0.\n    for i in range(M):\n        for j in range(M):\n            if i == j:\n                continue\n            for tau in range(-(Z - 1), Z):\n                if set_accf(family[i], family[j], tau, q) != 0:\n                    return False\n\n    return True\n\n\ndef main():\n    # Counterexample instance corresponding to the Lean refutation:\n    # q = 2, M = 1, N = 1, L = 1, Z = 2.\n    q, M, N, L, Z = 2, 1, 1, 1, 2\n\n    # One set containing one all-zero length-1 binary sequence.\n    family = [[[0]]]\n\n    is_valid = check_zccs(family, q, M, N, L, Z)\n\n    # Exact correlation values for the only sequence set.\n    A = family[0]\n    r0 = set_accf(A, A, 0, q)\n    rplus = set_accf(A, A, 1, q)\n    rminus = set_accf(A, A, -1, q)\n\n    # Two sides of the printed inequality M <= N * floor(L/Z).\n    left = M\n    right = N * (L // Z)\n\n    print(\"Parameters: (q,M,N,L,Z) = (2,1,1,1,2)\")\n    print(\"Family: [[[0]]]  (M=1 set, N=1 sequence, L=1, entries in Z_2)\")\n    print(f\"Exact ACCF of the unique sequence set: \"\n          f\"R(0)={r0}, R(1)={rplus}, R(-1)={rminus}\")\n    print(\"For Z=2, auto-correlations must vanish at tau=-1,+1; \"\n          \"cross-set conditions are vacuous because M=1.\")\n    print(f\"ZCCS condition holds: {is_valid}\")\n    print(f\"Printed inequality exact sides: \"\n          f\"M={left}, N*floor(L/Z)={right}.\")\n    print(f\"Inequality {left} <= {right} holds: {left <= right}\")\n\n    if is_valid and left > right:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 II 节（Preliminary）的 Lemma [Feng-2013]（式 eq-bound-zccs），在 (q,M,N,L,Z)=(2,1,1,1,2) 时，M 应满足的上界 N⌊L/Z⌋ 为 0，实际 M 是 1。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A3351.claim_11": {
@@ -44589,7 +44623,17 @@
   },
   "A7454.claim_1": {
    "original": "Proposition 1 (Converse, [16, Proposition 8]). There exists a positive-valued function β with β(α) →_{α→0} 0 such that (5) implies m/n ≤ H(A)/H(B) + β(α). Here (5) is D(P_{f(B^m)} || P_A^n)/n ≤ α for an invertible mapping f : {0,1}^m → A^n (Definition 1), H is entropy in base 2, and H(B)=1 for B uniform on {0,1}.",
-   "plain": "定义 entropy P = −Σ_a P(a) logb 2 P(a)，klDiv Q P = Σ_x Q(x) logb 2 (Q(x)/P(x))，pushProb m n f 为 f(B^m) 的分布（B^m 在 {0,1}^m 上均匀，pushProb y = #preimage/2^m），prodProb P n 为乘积分布 P^n。claim_1：∃ β : ℝ→ℝ，β 在 α>0 上取正值，α→0⁺ 时 β(α)→0，并且对任意 α>0、n>0、m、有限字母表 A 上概率分布 P 与单射 f : {0,1}^m → A^n，若 (1/n)·D(P_{f(B^m)}‖P_A^n) ≤ α（即 (5)），则 m/n ≤ entropy P + β(α)。H(B)=1（B 为均匀比特），故 H(A)/H(B)=entropy P。"
+   "plain": "定义 entropy P = −Σ_a P(a) logb 2 P(a)，klDiv Q P = Σ_x Q(x) logb 2 (Q(x)/P(x))，pushProb m n f 为 f(B^m) 的分布（B^m 在 {0,1}^m 上均匀，pushProb y = #preimage/2^m），prodProb P n 为乘积分布 P^n。claim_1：∃ β : ℝ→ℝ，β 在 α>0 上取正值，α→0⁺ 时 β(α)→0，并且对任意 α>0、n>0、m、有限字母表 A 上概率分布 P 与单射 f : {0,1}^m → A^n，若 (1/n)·D(P_{f(B^m)}‖P_A^n) ≤ α（即 (5)），则 m/n ≤ entropy P + β(α)。H(B)=1（B 为均匀比特），故 H(A)/H(B)=entropy P。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7454,
+     "verdict": "problem",
+     "note": "The paper says: “There exists a positive-valued function β ... such that [the rate condition] implies m/n ≤ H(A)/H(B)+β(α).” The Lean `klDiv` uses total Real division and `Real.logb 2 0 = 0`, so a term with Q(y)>0 and P^n(y)=0 evaluates to 0 instead of the paper's infinite divergence. For example, take a three-symbol alphabet with P concentrated on one symbol and inject the 2^m inputs into strings over the two zero-probability symbols; then Lean gives divergence zero for arbitrarily large m/n, contradicting the asserted bound as β(α)→0. Thus the zero-probability convention is mishandled even though the simplification H(B)=1 is legitimate.",
+     "readback": "There is a real-valued function β that is positive for every α>0 and tends to 0 as α tends to 0 from the right, such that for every α>0, every m,n∈ℕ with n>0, every finite decidable alphabet A with probability mass function P, and every injective map f from length-m bit strings to length-n A-strings, if the pushforward Q induced by uniform input satisfies (1/n)∑_y Q(y) log₂(Q(y)/P^n(y)) ≤ α, then m/n ≤ H(P)+β(α).",
+     "at": "2026-12-20T04:24:54Z"
+    }
+   ]
   },
   "A7520.claim_4": {
    "original": "|v_{i,1}|² = 1 / (1 + ∑_{j=1}^{n−1} X* (λᵢ(A)I_{n−1}−M₁)^{−2} X).",

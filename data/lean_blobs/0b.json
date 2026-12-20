@@ -3139,6 +3139,40 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The determinant display after Theorem 3 in Section 3 has sign slips: the correct identity is det(A+(-λ-1)D)=(-1)^n(∏ d_i)det(ℒ_norm+λI), rather than the printed determinant involving det(ℒ-λI) without the (-1)^n factor. This display is used only to infer normalized-Laplacian cospectrality from A+tD cospectrality, and the corrected identity preserves the intended conclusion. The paper's main theorem, Theorem 1, does not rely on this display and is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.37236/718",
+      "venue": "The Electronic Journal of Combinatorics",
+      "year": 2011,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: complete graph K_2, lambda = 1\ndegrees: [1, 1]\nA + (-lambda - 1)D = [[Fraction(-2, 1), Fraction(1, 1)], [Fraction(1, 1), Fraction(-2, 1)]]\nL_norm - lambda I = [[Fraction(0, 1), Fraction(-1, 1)], [Fraction(-1, 1), Fraction(0, 1)]]\ndet(A + (-lambda - 1)D) = 3\n(prod_i d_i) det(L_norm - lambda I) = -1\nThe two sides differ exactly as rational numbers.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import isqrt\n\n\ndef det2(m):\n    return m[0][0] * m[1][1] - m[0][1] * m[1][0]\n\n\n# Counterexample from the Lean refutation: G = K_2 and lambda = 1.\nn = 2\nadj = [[False if i == j else True for j in range(n)] for i in range(n)]\n\n# Follow the paper's definitions.\ndegrees = [sum(1 for j in range(n) if adj[i][j]) for i in range(n)]\n\n# Degrees are positive; here both are 1, so all square roots are exact integers.\nsqrt_deg = []\nfor d in degrees:\n    r = isqrt(d)\n    if r * r != d:\n        raise ValueError(\"This exact check requires perfect-square degrees.\")\n    sqrt_deg.append(Fraction(r, 1))\n\nA = [\n    [Fraction(1 if adj[i][j] else 0) for j in range(n)]\n    for i in range(n)\n]\nD = [\n    [Fraction(degrees[i]) if i == j else Fraction(0) for j in range(n)]\n    for i in range(n)\n]\n\n# Paper's normalized Laplacian:\n# L_norm = D^{-1/2}(D-A)D^{-1/2}.\nnormalized_L = [[Fraction(0) for _ in range(n)] for _ in range(n)]\nfor i in range(n):\n    for j in range(n):\n        if i == j:\n            normalized_L[i][j] = Fraction(1, 1)\n        else:\n            normalized_L[i][j] = -A[i][j] / (sqrt_deg[i] * sqrt_deg[j])\n\nlam = Fraction(1, 1)\n\n# Left side: det(A + (-lambda - 1) D).\nfactor = -lam - Fraction(1, 1)\nleft_matrix = [\n    [A[i][j] + factor * D[i][j] for j in range(n)]\n    for i in range(n)\n]\nleft_value = det2(left_matrix)\n\n# Right side: (prod_i d_i) det(L_norm - lambda I).\nnormalized_minus_lambda = [\n    [\n        normalized_L[i][j] - (lam if i == j else Fraction(0))\n        for j in range(n)\n    ]\n    for i in range(n)\n]\ndegree_product = Fraction(1, 1)\nfor d in degrees:\n    degree_product *= d\nright_value = degree_product * det2(normalized_minus_lambda)\n\nprint(\"Instance: complete graph K_2, lambda = 1\")\nprint(\"degrees:\", degrees)\nprint(\"A + (-lambda - 1)D =\", left_matrix)\nprint(\"L_norm - lambda I =\", normalized_minus_lambda)\nprint(\"det(A + (-lambda - 1)D) =\", left_value)\nprint(\"(prod_i d_i) det(L_norm - lambda I) =\", right_value)\nprint(\"The two sides differ exactly as rational numbers.\")\n\nif left_value != right_value:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节 Theorem 3 后的行列式等式，在 G=K_2 且 λ=1 时，det(A+(-λ-1)D) 按等号应等于右侧值 -1，实际计算为 3。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A1749.claim_1": {

@@ -8625,6 +8625,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The paper's own proof says the Proposition depends on the strict inequality (p+1)F_iF_{i+2}-F_i-F_{i+2}<F_{2i+h}, but the printed entry (23,7) gives equality 233<233 at i=3, so that entry contradicts the stated proof criterion and is a boundary/list slip (e.g. h should be 8 or the entry omitted). The Lean counterexample [F_3,F_5,F_13]=[2,5,233] with p=23 is exactly this equality boundary. The complementary proposition does not affect the proof or scope of the paper's main Theorem 5.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.3934/mbe.2023162",
+      "venue": "Mathematical Biosciences & Engineering",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to the Proposition in Section 6:\n  (p, h) = (23, 7) is in the printed list.\n  i = 3, k = 10, so k >= i + h = 10.\n  (F_i, F_{i+2}, F_{i+k}) = (2, 5, 233).\n  d_{[2,5]}(233) = 23 <= 23, while d_{[2,5]} is > 23 from 234 onward.\n  Therefore g_23(F_3,F_5) = 233.\n  d_{[2,5,233]}(231) = 23, d(232) = 24, d(233) = 24.\n  For every n >= 234 the pair count alone exceeds 23; hence the triple count does too.\n  Therefore g_23(F_3,F_5,F_13) = 231, not 233.\n  The claimed equality fails: 231 != 233.\nCONFIRMED\n",
+     "script": "# Self-contained counterexample check for the Proposition in Section 6\n# of arXiv:2206.05660v5, using the paper's own definition of p-Frobenius.\n#\n# The printed list contains (p, h) = (23, 7).  Taking i = 3 and k = 10\n# gives k = i + h and i, k >= 3.  The relevant triple is\n# (F_3, F_5, F_13) = (2, 5, 233).\n#\n# All computations below are with exact Python integers.\n\nfrom math import gcd\n\n\ndef fibonacci_table(nmax):\n    F = [0] * (nmax + 1)\n    if nmax >= 1:\n        F[1] = 1\n    for n in range(2, nmax + 1):\n        F[n] = F[n - 1] + F[n - 2]\n    return F\n\n\ndef representation_counts(coins, nmax):\n    \"\"\"\n    dp[n] = number of nonnegative integer solutions\n            sum(coins[j] * x_j for j) = n.\n    \"\"\"\n    dp = [0] * (nmax + 1)\n    dp[0] = 1\n    for a in coins:\n        for n in range(a, nmax + 1):\n            dp[n] += dp[n - a]\n    return dp\n\n\ndef p_frobenius_from_range(dp, p):\n    \"\"\"Largest n in the computed range with at most p representations.\"\"\"\n    return max(n for n, c in enumerate(dp) if c <= p)\n\n\n# Printed pairs from the Proposition, in particular through (24, 8).\nprinted_pairs = [\n    (3, 4), (4, 4),\n    (5, 5), (6, 5), (7, 5), (8, 5),\n    (9, 6), (10, 6), (11, 6), (12, 6), (13, 6), (14, 6),\n    (15, 7), (16, 7), (17, 7), (18, 7), (19, 7),\n    (20, 7), (21, 7), (22, 7), (23, 7),\n    (24, 8),\n]\n\np = 23\nh = 7\ni = 3\nk = 10\n\nassert (p, h) in printed_pairs\nassert i >= 3 and k >= 3 and k >= i + h\n\nF = fibonacci_table(i + k)\nFi = F[i]          # F_3 = 2\nFi2 = F[i + 2]     # F_5 = 5\nFik = F[i + k]     # F_13 = 233\n\nassert (Fi, Fi2, Fik) == (2, 5, 233)\nassert gcd(Fi, Fi2) == 1\n\n# 233 is enough to decide the counterexample, but use a slightly larger\n# finite window to display the nearby representation counts directly.\nN = 240\n\npair = representation_counts([Fi, Fi2], N)\ntriple = representation_counts([Fi, Fi2, Fik], N)\n\n# Exact formula for [2, 5]:\n# d_{[2,5]}(10*q + r) = q + d_{[2,5]}(r), 0 <= r < 10.\nbase_2_5 = [1, 0, 1, 0, 1, 1, 1, 1, 1, 1]\n\ndef pair_rep_2_5(n):\n    q, r = divmod(n, 10)\n    return q + base_2_5[r]\n\n# Cross-check the closed formula against the dynamic computation.\nfor n in range(N + 1):\n    assert pair[n] == pair_rep_2_5(n)\n\n# Tail certificates:\n# For n >= 240, q >= 24, hence d_[2,5](n) >= 24 > p.\n# For 234 <= n < 240, direct exact counts are also > p.\nassert all(pair_rep_2_5(10 * 24 + r) > p for r in range(10))\nassert all(pair[n] > p for n in range(234, 240))\n\n# Adding a third generator can only increase the number of representations.\nassert all(triple[n] >= pair[n] for n in range(N + 1))\n\n# Pair side: 233 has exactly 23 representations and every integer above it\n# has more than 23, so g_23(F_3, F_5) = 233.\nassert pair[233] == 23\nassert all(pair[n] > p for n in range(234, N + 1))\ng_pair = p_frobenius_from_range(pair, p)\nassert g_pair == 233\n\n# Triple side: below 233 the extra generator cannot be used; at 233 there\n# is one additional representation (the generator 233 itself).  Directly:\n# d(231)=23, d(232)=24, d(233)=24, and every n >= 234 is already >23\n# because the pair count alone is >23.\nassert triple[231] == 23\nassert triple[232] == 24\nassert triple[233] == 24\nfor n in range(234, N + 1):\n    assert triple[n] > p\n\ng_triple = p_frobenius_from_range(triple, p)\nassert g_triple == 231\n\nprint(\"Counterexample to the Proposition in Section 6:\")\nprint(f\"  (p, h) = ({p}, {h}) is in the printed list.\")\nprint(f\"  i = {i}, k = {k}, so k >= i + h = {i + h}.\")\nprint(f\"  (F_i, F_{{i+2}}, F_{{i+k}}) = ({Fi}, {Fi2}, {Fik}).\")\nprint(f\"  d_{{[2,5]}}(233) = {pair[233]} <= {p}, while d_{{[2,5]}} is > {p} from 234 onward.\")\nprint(f\"  Therefore g_23(F_3,F_5) = {g_pair}.\")\nprint(f\"  d_{{[2,5,233]}}(231) = {triple[231]}, \"\n      f\"d(232) = {triple[232]}, d(233) = {triple[233]}.\")\nprint(\"  For every n >= 234 the pair count alone exceeds 23; hence the \"\n      \"triple count does too.\")\nprint(f\"  Therefore g_23(F_3,F_5,F_13) = {g_triple}, not {g_pair}.\")\nprint(f\"  The claimed equality fails: {g_triple} != {g_pair}.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 6 节的 Proposition，在 (p,h,i,k)=(23,7,3,10) 时，g_23(F_3,F_5,F_13) 应为 233，实际是 231。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A2920.claim_8": {
