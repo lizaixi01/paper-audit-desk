@@ -39856,6 +39856,47 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The paper's Theorem 3.3, the left distributive law for an extended continuous nullnorm and disjunctive WCU uninorm satisfying (CD), is refuted by the Lean construction with a proper nullnorm `med k`, `k < e`, and the disjunctive uninorm `crest e`; all stated hypotheses hold but `extLeft` fails. The Lean development also refutes `claim_10`, the formal counterpart of the desk-designated main Theorem 4.5 (right distributivity for a continuous Z_k operator and U ∈ U_max∩WCU under CDr), using `med half` and `upper e`. Hence the failure is neither a misprint nor an isolated side result: the paper's main theorem is itself affected.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "取 k=1/4,e=1/2，F 为连续中值 nullnorm，U 在任一输入为 1 时取 1，否则在两输入≥e 时取 max、其余 min。U 是幂等结合的析取 uninorm，在 [0,e]² 为 min、[e,1]² 为 max，故满足 WCU。若 U(u,v)<1，则输入均<1 且 F_x 不会输出 1；因 k<e，F_x 将低于 e 的输入仍送至低于 e，且若 x<e、u,v≥e 则两输出同为 max(x,k)。从而 min/max 分支保持 (CDl)。但 y=e,u=0,v=1 时 F(y,U(u,v))=e，U(F(y,u),F(y,v))=k。点示性凸函数将标量差异直接传递到定理 3.3 的扩张分配式；需要排除饱和输入或增加无条件分配假设，原定理的范围无法保留。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\ne,k,a=Q(1,8),Q(1,4),Q(1,2)\ndef med(x,y,k=k):\n    return max(min(k,max(x,y)),min(x,y))\ndef crest(x,y,e=a):\n    if x==1 or y==1:return Q(1)\n    return max(x,y) if x>=e and y>=e else min(x,y)\ndef S(x,y):\n    return min(Q(1),x+y-a) if x>=a and y>=a else max(x,y)\ndef F(x,y):\n    if x<=k and y<=k:return max(x,y)\n    if min(x,y)<=k<=max(x,y):return k\n    if x>=a and y>=a:return a+(x-a)*(y-a)/(1-a)\n    return min(x,y)\ndef U(x,y):\n    if x<=e and y<=e:return min(x,y)\n    return S(x,y)\ndef check_cond(Fn,Un):\n    grid=[Q(i,16) for i in range(17)]\n    for x,y,z in product(grid,repeat=3):\n        if Un(y,z)<1:\n            assert Fn(x,Un(y,z))==Un(Fn(x,y),Fn(x,z))\n\ncheck_cond(med,crest)\nassert crest(0,1)==1 and med(a,1)==a and med(a,0)==k\nassert crest(med(a,0),med(a,1))==k!=a\nprint('m=med(1/4), idempotent crest neutral 1/2: scalar distributivity sides 1/2 and 1/4')\nprint('CONFIRMED')\n",
+     "output": "m=med(1/4), idempotent crest neutral 1/2: scalar distributivity sides 1/2 and 1/4\nCONFIRMED\n"
+    },
+    "fact": "k=1/4,e=1/2 下满足 WCU 与条件分配，标量两侧 1/2 与 1/4。",
+    "at": "2026-12-20T01:54:21Z",
+    "passed": true,
+    "publish_at": "2026-12-20T01:54:21Z"
    }
   },
   "A5075.claim_11": {
