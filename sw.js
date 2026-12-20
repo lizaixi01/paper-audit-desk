@@ -11,7 +11,7 @@
 // - /assets/ 缓存优先（文件名带哈希，内容不会变）；缓存里没有的（如字体）取到后补进缓存。
 // - 只保留最近两版的缓存：刚切到新版时，还开着的旧页面按需加载的旧文件仍取得到。
 // - 急刹车见 web/sw.json。
-const VERSION = "2026-12-20T13:21:44.188Z"
+const VERSION = "2026-12-20T14:02:00.602Z"
 const PAGES = {"":"index.html","dashboard":"dashboard.html","join":"join.html","findings":"findings.html","results":"results.html","community":"community.html","user":"user.html"}        // { 路径（相对站点根，首页为 ''）: 页面文件 }
 const PRECACHE = ["assets/markdown-BGMwF5rX.js","assets/markdown-Bfz1MHaz.js","assets/math-C17t5F50.js","assets/math-D8_iN0jj.css","icon.svg"]  // 相对站点根的文件列表（JS/CSS 等，不含页面）
 const PREFIX = 'pad-app-'
@@ -23,7 +23,7 @@ const assetPath = path => BASE === '/' && path.startsWith('/paper-audit-desk/ass
   ? path.slice('/paper-audit-desk'.length) : path
 
 // 页面自带主脚本和样式。只有入口版本匹配，离线缓存中的按需模块才和页面相配。
-const ENTRY = "index-Cscc3MOy.js assets/index-Be4a1iIS.css"
+const ENTRY = "index-DjRUfZk0.js assets/index-DOuRSlMu.css"
 function pageIsThisVersion(html) {
   return html.match(/<meta name="desk-entry" content="([^"]+)">/)?.[1] === ENTRY
 }
