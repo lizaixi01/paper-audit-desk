@@ -48383,6 +48383,16 @@
   "A8161.claim_4": {
    "original": "Any feasible matrix $\\bH$ such that $\\tr(\\bH) \\le 0$ must obey $\\|\\bH_T\\|_2 \\le \\sqrt{\\frac{17}{16}} \\, \\|\\bH_T\\|$.",
    "plain": "在实数情形 Lemma 2.1 的假设 (2.1)–(2.2)（$n \\ge 1, m \\ge 1, \\bX \\ne 0$）下，任意满足 $\\be_1\\be_1^* + \\bH \\succeq 0$、$\\cA(\\bH) = 0$ 且 $\\tr(\\bH) \\le 0$ 的对称矩阵 $\\bH$ 必满足 $\\|\\bH_T\\|_F \\le \\sqrt{17/16}\\,\\|\\bH_T\\|_{\\mathrm{op}}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "problem",
+     "note": "The paper says: “Any feasible matrix H such that tr(H) ≤ 0 must obey ||H_T||_2 ≤ sqrt(17/16)||H_T||.” The Lean proposition also imports the ambient strict inequalities from Lemma 2.1, but adds X≠0 to both of them. As printed, those inequalities are required “for all positive semidefinite matrices X” and all X∈T, which is impossible at X=0 because both sides are zero; the Lean silently corrects this printed defect and changes the quantifier range.",
+     "readback": "For every positive dimension n and m>0, every real m×n measurement family z, and every real symmetric matrix H, if the two stated strict RIP-like inequalities hold for all nonzero PSD matrices and all nonzero matrices in the tangent space T_{e1}, and if e1 e1ᵀ+H is positive semidefinite, A_z(H)=0, and tr(H)≤0, then the Frobenius norm of the tangent projection of H is at most sqrt(17/16) times its operator norm.",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48419,6 +48429,16 @@
   "A8155.claim_9": {
    "original": "For $k$-connected $\\sqrt{n} \\times \\sqrt{n}$ grids, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\frac{\\sqrt{n} \\log(Tn)}{k}\\right)$.",
    "plain": "（第 3.2 节推论 `corollary:graph-catalog` (b)）存在绝对正常数 $C > 0$，使得对所有 $m \\ge 2$（$n = m^2$）、$1 \\le k$、$k^2 \\le m$，$k$-连通非环面与环面 $m \\times m$ 网格图在使用修正双随机矩阵 $P_n(G)$ 与 Theorem 2 步长时，均满足 $f(\\widehat{x}_i(T)) - f(x^*) \\le C \\frac{RL}{\\sqrt{T}} \\frac{\\sqrt{n} \\log(Tn)}{k}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "problem",
+     "note": "Corollary 1 (b) says: 'For k-connected √n × √n grids, f(x̂_i(T)) − f(x*) = O((RL/√T) √n log(Tn)/k).' Taking n=m², the Lean's rate has the correct displayed shape, but it again restricts to k²≤m, whereas the printed corollary has no such restriction (that bound appears only in the proof as k≤n^(1/4)). It also replaces the paper's Lipschitz condition on X by global Lipschitz continuity over all of Euclidean space and strengthens the asymptotic O estimate into a pointwise bound for every T≥1; additionally the grid definition uses distance ≤k although the proof prose says 'fewer than k' edges.",
+     "readback": "The Lean asserts that there is a positive constant C such that for all m≥2 and k≥1 with k²≤m, all dimensions d, every graph on m² vertices equal to the non-toroidal k-neighbor m-by-m grid or its toroidal version, every normalized proximal setup on closed convex X, all convex f_i that are globally L-Lipschitz, all L,R>0, the modified stochastic matrix P, the step sizes α(t)=R√(1−σ₂(P))/(4L√(max(1,t))), every distributed-dual-averaging run initialized by z₁=0, every T≥1 and x*∈X with ψ(x*)≤R², the averaged-function error is at most C·(RL/√T)·(√(m²) log(T m²)/k).",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48437,6 +48457,16 @@
   "A8155.claim_13": {
    "original": "Let $\\{P(t)\\}_{t=0}^\\infty$ be an i.i.d. sequence of doubly stochastic matrices, and define $\\lambda_2(G) := \\lambda_2(\\mathbb{E}[P(t)^\\top P(t)])$. For any $x^* \\in \\mathcal{X}$ and $i \\in V$, with probability at least $1 - 1/T$, we have $f(\\widehat{x}_i(T)) - f(x^*) \\le \\frac{1}{T \\alpha(T)} \\psi(x^*) + \\frac{L^2}{2T} \\sum_{t=1}^T \\alpha(t-1) + \\frac{3L^2}{T} \\left(\\frac{6 \\log(T^2 n)}{1 - \\lambda_2(G)} + \\frac{1}{T \\sqrt{n}} + 2\\right) \\sum_{t=1}^T \\alpha(t)$.",
    "plain": "（第 3.3 节主定理 `theorem:random-P-convergence`）设 $\\{P(t)\\}$ 为概率空间上独立同分布的可测对称双随机矩阵序列（见第 1818 行），且 $\\lambda_2 = \\lambda_2(\\mathbb{E}[P(t)^\\top P(t)]) < 1$。则对任意 $T \\ge 1$、$x^* \\in \\mathcal{X}$ 与节点 $i$，以至少 $1 - 1/T$ 的概率满足相应收敛上界。注：与 Theorem 1 相同，网络偏差项步长下标对齐为与 (eqn:lazy-project) 一致的 $\\alpha(t-1)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "problem",
+     "note": "Theorem 3 of the paper has the last factor Σ_{t=1}^T α(t), but Lean uses Σ_{t=1}^T α(t−1). Because α is positive and non-increasing, the shifted sum is generally larger, so Lean states a weaker and different probabilistic bound; it also uses the global rather than on-X Lipschitz assumption.",
+     "readback": "For an i.i.d. family of measurable symmetric doubly stochastic random matrices, with second eigenvalue λ2 of E[P(0)^H P(0)] below 1, Lean says that for every prox setup, L-Lipschitz convex objective family, positive non-increasing step size, dual-averaging run driven by the time-varying random matrices, T ≥ 1, comparator x*, and node i, with probability at least 1−1/T the node's averaged error is bounded by ψ(x*)/(Tα(T)) + (L²/(2T))Σ α(t−1) + (3L²/T)(6 log(T²n)/(1−λ2) + 1/(T√n)+2)Σ α(t−1).",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

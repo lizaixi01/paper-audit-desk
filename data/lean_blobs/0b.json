@@ -48036,6 +48036,30 @@
   "A8147.claim_3": {
    "original": "If $m = \\Omega\\left(\\frac{n^2}{\\lambda_0^2} \\log\\left(\\frac{n}{\\delta}\\right)\\right)$, we have with probability at least $1-\\delta$, $\\norm{\\mat{H}(0)-\\mat{H}^{\\infty}}_2 \\le \\frac{\\lambda_0}{4}$ and $\\lambda_{\\min}(\\mat{H}(0)) \\ge \\frac{3}{4}\\lambda_0$.",
    "plain": "存在常数 $c > 0$（证明取 $c = 24$），使得对任意 $n, d, m \\ge 1$、单位向量 $x_i$、$\\lambda_0 = \\lambda_{\\min}(H^\\infty) > 0$ 与 $\\delta \\in (0, 1/2]$，若 $m \\ge c (n^2 / \\lambda_0^2) \\log(n/\\delta)$，则以至少 $1-\\delta$ 概率有 $\\|H(0) - H^\\infty\\|_2 \\le \\lambda_0/4$ 且 $\\lambda_{\\min}(H(0)) \\ge \\frac{3}{4}\\lambda_0$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "ok",
+     "note": "The paper says: 'If m=Ω(n²/λ0² log(n/δ)), we have with probability at least 1−δ, ||H(0)−H∞||₂≤λ0/4 and λmin(H(0))≥(3/4)λ0.' Lean keeps the same bound, probability, spectral-norm meaning, and eigenvalue threshold. Its positive-dimension and unit-input hypotheses are the ambient conventions used for this lemma, and no junk value can occur.",
+     "readback": "There is c>0 such that for all positive n,d,m and δ≤1/2, all unit inputs x with positive λ=minEig(gramInf x), if m≥c·(n²/λ²)·log(n/δ), then with probability at least 1−δ over Gaussian initialization of W0, the spectral-norm distance ||H(0)−H∞||₂ is at most λ/4 and the least eigenvalue of H(0) is at least 3λ/4.",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-20T23:03:24Z",
+    "module": "Audit.A8147",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48166,6 +48190,30 @@
   "A8155.claim_7": {
    "original": "Let $G$ be a $k$-connected path with $n$ nodes and $k \\le \\sqrt{n}$. Then its normalized graph Laplacian $\\mathcal{L}$ satisfies $\\lambda_{n-1}(\\mathcal{L}) = \\Theta(k^2 / n^2)$.",
    "plain": "（附录 C 引理 `proposition:k-connected-path`）存在绝对正常数 $c_1, c_2 > 0$，使得对所有 $n \\ge 2$ 与 $1 \\le k$、$k^2 \\le n$，$k$-连通路径图（两顶点相邻当且仅当 $1 \\le |i - j| \\le k$）的归一化拉普拉斯第二小特征值满足 $c_1 k^2 / n^2 \\le \\lambda_{n-1}(\\mathcal{L}) \\le c_2 k^2 / n^2$。证明采用初等分块平均 Poincaré 下界与线性测试向量上界，无需外部引用。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "ok",
+     "note": "Lemma 5 states: 'Let G be a k-connected path with n nodes and k ≤ √n. Then its normalized graph Laplacian satisfies λ_{n−1}(L)=Θ(k²/n²).' The Lean's k-neighbor path graph matches the paper's path definition, k²≤n is equivalent to k≤√n in natural numbers, and the index n−2 selects the paper's λ_{n−1} under its descending eigenvalue convention.",
+     "readback": "The Lean asserts that there are positive constants c1 and c2 such that, for every pair of natural numbers n≥2 and k≥1 with k²≤n, the second-smallest eigenvalue (index n−2 in descending order) of the normalized Laplacian I−D^(-1/2) A D^(-1/2) of the k-neighbor path on n vertices lies between c1·k²/n² and c2·k²/n².",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-20T23:03:24Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48184,6 +48232,16 @@
   "A8155.claim_8": {
    "original": "For $k$-connected paths and cycles, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\frac{n \\log(Tn)}{k}\\right)$.",
    "plain": "（第 3.2 节推论 `corollary:graph-catalog` (a)）存在绝对正常数 $C > 0$，使得对所有 $n \\ge 2$、$1 \\le k$、$k^2 \\le n$，$k$-连通路径图与 $k$-连通环图在使用修正双随机矩阵 $P_n(G)$ 与 Theorem 2 步长时，均满足 $f(\\widehat{x}_i(T)) - f(x^*) \\le C \\frac{RL}{\\sqrt{T}} \\frac{n \\log(Tn)}{k}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "problem",
+     "note": "Corollary 1 (a) says: 'For k-connected paths and cycles, f(x̂_i(T)) − f(x*) = O((RL/√T) n log(Tn)/k).' The Lean silently restricts the claimed range to k²≤n, a restriction stated in the proof of the lemma for paths but not in this corollary, and excludes cycles in the other admissible range. It also strengthens the paper's hypothesis, which only says |f_i(x)−f_i(y)|≤L||x−y|| 'for x,y∈X', into a global Lipschitz assumption on all of Euclidean space, and requires a uniform pointwise ≤ estimate for every T≥1 rather than an asymptotic big-O statement.",
+     "readback": "The Lean asserts that there is a positive constant C such that for all n≥2, k≥1 with k²≤n, all dimensions d, every graph equal to the k-neighbor path or cycle on n vertices, every normalized proximal setup on a closed convex set X, all convex functions f_i that are globally L-Lipschitz on the whole Euclidean space, all L,R>0, the paper's modified stochastic matrix P=I−(D−A)/(dmax+1), the step sizes α(t)=R√(1−σ₂(P))/(4L√(max(1,t))), every distributed-dual-averaging run initialized by z₁=0, every T≥1 and x*∈X with ψ(x*)≤R², the node's averaged-function error satisfies f(x̂_i(T))−f(x*) ≤ C·(RL/√T)·(n log(Tn)/k).",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
