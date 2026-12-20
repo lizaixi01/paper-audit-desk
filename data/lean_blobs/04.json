@@ -49877,6 +49877,18 @@
   "A8663.claim_2": {
    "original": "The optimal single-deletion correcting code for binary alphabet has size asymptotically satisfying |C*_{2,1,n}| ~ 2^n/n. The optimal single-deletion correcting code for q-ary alphabet satisfies |C*_{q,1,n}| ≲ q^n/((q-1)n).",
    "plain": "The paper defines f ~ g as lim f(n)/g(n) = 1 and f ≲ g as limsup f(n)/g(n) <= 1; formalized with Asymptotics.IsEquivalent for the binary part and Filter.limsup for the q-ary part. maxCode is the optimal code size."
+  },
+  "A8665.claim_2": {
+   "original": "Let G = C_n^r and H = C_m^r. If (n, m^r) = (n^r, m), then |M(G, |H|)| = |M(H, |G|)|.",
+   "plain": "For the elementary abelian-type groups G = C_n^r and H = C_m^r (encoded in Lean as Fin r -> ZMod n and Fin r -> ZMod m), if gcd(n, m^r) = gcd(n^r, m) then the number of zero-sum sequences of length |H| over G equals the number of zero-sum sequences of length |G| over H. The paper implicitly takes n, m positive; this is made explicit by NeZero n and NeZero m instances. Allowing r = 0 is harmless (both groups are then trivial and the equality is 1 = 1). Status: proved."
+  },
+  "A8665.claim_3": {
+   "original": "If k < |G| and (k, |G|) = 1, then |N(G, k)| = |N(G, |G| - k)| = (1/|G|) * binom(|G|, k) = Cat_{k, |G|-k}, where N(G, k) is the set of zero-sum subsets of G of size k. (The paper also asserts bijections with the set D_{k, |G|-k} of rational Dyck paths; that bijection part is a skipped item, not part of this claim.)",
+   "plain": "For a finite additive abelian group G and 0 < k < |G| with k coprime to |G|, the number of zero-sum subsets of size k equals the number of zero-sum subsets of size |G| - k, both equal to binom(|G|, k) / |G|, and this equals the rational Catalan number Cat_{k, |G|-k} = binom(|G|, k) / |G| (since k + (|G| - k) = |G|). Subsets are counted as elements of Finset.powersetCard. Status: proved."
+  },
+  "A8665.claim_5": {
+   "original": "Let G be isomorphic to C_{n_1} + ... + C_{n_r} with 1 < n_1 | ... | n_r, |G| = n, and let p be prime. Then |M(G, |C_p|)| = |M(C_p, |G|)| if and only if (n_1 ... n_{r-1}, p) = 1.",
+   "plain": "For a finite additive abelian group G presented by sorted invariant factors 1 < n_1 | ... | n_r (same encoding as claim_4) and a prime p, the number of zero-sum sequences of length p over G equals the number of zero-sum sequences of length |G| over C_p if and only if p is coprime to the product n_1 ... n_{r-1}. In Lean the product is taken over indices i with i.val + 1 < r (all indices except the last); when r <= 1 this product is empty, hence 1, matching the paper's convention. Status: proved."
   }
  }
 }
