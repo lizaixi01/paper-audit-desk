@@ -47508,6 +47508,16 @@
   "A7416.claim_2": {
    "original": "If an elliptic curve has a minimal Weierstrass model at a prime p, then the reduced curve over F_p is smooth if and only if the discriminant is nonzero modulo p. In that case, the curve has good reduction at p.",
    "plain": "设 R 为离散赋值环（取 ℤ 在素数 p 处的局部化时剩余域就是 F_p），K 为其分式域，W 为 K 上椭圆曲线的极小 Weierstrass 模型（IsMinimal R W）。Mathlib 中 W.reduction R 是模 R 的约化曲线，HasGoodReduction R W 表示好约化，且已有 HasGoodReduction R W ↔ (W.reduction R).IsElliptic（约化曲线光滑）。结论：好约化（约化曲线光滑）当且仅当约化曲线的判别式非零，即原文的「判别式 mod p 非零」；原文的「此时有好约化」也包含在这个充要条件里。R 取一般离散赋值环是原文「在素数 p 处」的标准抽象写法。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7416,
+     "verdict": "problem",
+     "note": "The printed theorem says: \"If an elliptic curve has a minimal Weierstrass model at a prime p, then the reduced curve over F_p is smooth if and only if the discriminant is nonzero modulo p.\" The Lean statement replaces reduction at a rational prime p, where the residue field is F_p, by reduction over an arbitrary discrete valuation ring R with arbitrary fraction field K. Thus it also quantifies over, for example, characteristic-zero residue fields and fields of Laurent-series type, which are outside the printed range, even though the discriminant criterion itself is preserved.",
+     "readback": "For every discrete valuation ring R with fraction field K, and every minimal Weierstrass curve W over K, W has good reduction over R if and only if the discriminant of the reduction of W is nonzero in the residue field of R.",
+     "at": "2026-12-20T00:30:31Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
