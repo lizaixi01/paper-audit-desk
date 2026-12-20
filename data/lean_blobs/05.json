@@ -8188,6 +8188,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The quoted Hooley passage on p.21 prints m²≡1 (mod 4C), but the paper's own generalization in Lemma 5(a) uses m²≡D (mod 4nC), and its proof sets γ=(m²−D)/(4nC). Thus the discrepancy is only the symbol 1 in place of D. The main theorem (Theorem A) is not affected, since the argument uses the corrected D-version.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.aim.2016.06.014",
+      "venue": "Advances in Mathematics",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: C=2, D=-3; printed congruence uses residue 1.\nRoot set: [1, 3]; count = 2.\nReduced positive-definite forms of discriminant -3: [(1, 1, 1)].\n  Q=(1, 1, 1): primitive vectors with Q(r,s)=2: []\nPrimitive representations found: 0.\nSL_2(Z)-orbits in Q(2,-3): 0.\nCount comparison: roots=2 vs orbits=0.\nNo bijection can exist on this instance because the cardinalities differ.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Check the Hooley-root-correspondence instance C=2, D=-3 exactly.\"\"\"\n\nfrom math import gcd, isqrt\n\nC = 2\nD = -3\nprinted_residue = 1          # 原印条件 m^2 == 1 (mod 4C)\nmodulus = 4 * C\n\n# Left side: integers 0 <= m < 2C satisfying m^2 == 1 (mod 4C).\nroots = [m for m in range(2 * C)\n         if (m * m - printed_residue) % modulus == 0]\n\ndef reduced_primitive_positive_forms(disc):\n    \"\"\"\n    Enumerate reduced positive-definite integral forms [a,b,c] of\n    discriminant b^2 - 4ac = disc under the usual reduced normalization.\n    \"\"\"\n    forms = []\n    N = -disc\n    a = 1\n    while 3 * a * a <= N:\n        for b in range(-a, a + 1):\n            numerator = b * b - disc       # = 4ac > 0\n            if numerator % (4 * a) != 0:\n                continue\n            c = numerator // (4 * a)\n            if c < a:\n                continue\n            # Reduced-form boundary normalization.\n            if (abs(b) == a or a == c) and b < 0:\n                continue\n            forms.append((a, b, c))\n        a += 1\n    return forms\n\nforms = reduced_primitive_positive_forms(D)\n\n# For each reduced Q=[a,b,c], solve Q(r,s)=C exactly using\n#   (2ar + bs)^2 - D*s^2 = 4*a*C.\n# Also impose gcd(r,s)=1.\nprimitive_representations_by_form = {}\n\nfor (a, b, c) in forms:\n    rhs = 4 * a * C\n    N = -D\n    vectors = []\n\n    smax = isqrt(rhs // N)\n    for s in range(-smax, smax + 1):\n        rem = rhs - N * s * s\n        if rem < 0:\n            continue\n        t = isqrt(rem)\n        if t * t != rem:\n            continue\n\n        candidates_u = [0] if t == 0 else [t, -t]\n        for u in candidates_u:\n            num = u - b * s\n            den = 2 * a\n            if num % den != 0:\n                continue\n            r = num // den\n            if gcd(abs(r), abs(s)) == 1:\n                # Verify directly, guarding against any algebra slip.\n                if a*r*r + b*r*s + c*s*s == C:\n                    vectors.append((r, s))\n\n    primitive_representations_by_form[(a, b, c)] = sorted(set(vectors))\n\nall_representations = [\n    ((a, b, c), r, s)\n    for (a, b, c), vecs in primitive_representations_by_form.items()\n    for (r, s) in vecs\n]\n\n# For this instance there are no primitive representations, so the number\n# of SL_2(Z)-orbits is exactly zero (no automorphism quotient is needed).\norbit_count = 0 if not all_representations else len(all_representations)\n\nprint(f\"Instance: C={C}, D={D}; printed congruence uses residue 1.\")\nprint(f\"Root set: {roots}; count = {len(roots)}.\")\nprint(f\"Reduced positive-definite forms of discriminant {D}: {forms}.\")\nfor form, vecs in primitive_representations_by_form.items():\n    print(f\"  Q={form}: primitive vectors with Q(r,s)={C}: {vecs}\")\nprint(f\"Primitive representations found: {len(all_representations)}.\")\nprint(f\"SL_2(Z)-orbits in Q({C},{D}): {orbit_count}.\")\nprint(f\"Count comparison: roots={len(roots)} vs orbits={orbit_count}.\")\n\nif len(roots) != orbit_count:\n    print(\"No bijection can exist on this instance because the cardinalities differ.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"Cardinalities agree on this instance; the quoted failure is not established here.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节所引Hooley双射，在C=2、D=-3时，满足0≤m<2C且m²≡1 (mod 4C)的整数有2个，故SL2(Z)-轨道数应为2，实际是0。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A2892.claim_95": {
