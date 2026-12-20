@@ -51602,7 +51602,17 @@
   },
   "A8423.claim_1": {
    "original": "Every digraph whose underlying graph is isomorphic to the n-cycle C_n is H-cospectral to one of the following: C_n, \\widetilde{C}_n, \\widetilde{C}_n' (when n is even), and \\widetilde{C}_n'' (when n is odd).",
-   "plain": "对任意 n≥3（n-圈 C_n 隐含 n≥3），底图同构于 n-圈 C_n 的每个有向图都与 C_n、\\widetilde{C}_n、以及 n 偶时的 \\widetilde{C}_n'、n 奇时的 \\widetilde{C}_n'' 之一 H-共谱（特征多项式相同，论文 §2 定义）。形式化中：把底图为 C_n 的有向图按循环标号写成边类型函数 e : Fin n → Fin 3（0=digon，H 元素 1；1=正向弧，H 元素 i；2=反向弧，H 元素 -i），Hermitian 邻接矩阵 cycleH 由此定义；C_n、\\widetilde{C}_n、\\widetilde{C}_n'、\\widetilde{C}_n'' 分别是边类型全为 digon、一条边反向、一条边改为 digon、连续两条边一条反向一条改为 digon 的模式（D_n 为全正向弧）。任意底图为 C_n 的有向图经循环重标号后恰为这种形式，重标号不改变特征多项式，故该编码忠实于原文。反例：n=3 时 \\widetilde{C}_3' 的特征多项式为 t^3-3t+2，而命题对奇数 n 只允许 C_3（t^3-3t-2）、\\widetilde{C}_3（t^3-3t）、\\widetilde{C}_3''（t^3-3t-2），三者均不等于它。"
+   "plain": "对任意 n≥3（n-圈 C_n 隐含 n≥3），底图同构于 n-圈 C_n 的每个有向图都与 C_n、\\widetilde{C}_n、以及 n 偶时的 \\widetilde{C}_n'、n 奇时的 \\widetilde{C}_n'' 之一 H-共谱（特征多项式相同，论文 §2 定义）。形式化中：把底图为 C_n 的有向图按循环标号写成边类型函数 e : Fin n → Fin 3（0=digon，H 元素 1；1=正向弧，H 元素 i；2=反向弧，H 元素 -i），Hermitian 邻接矩阵 cycleH 由此定义；C_n、\\widetilde{C}_n、\\widetilde{C}_n'、\\widetilde{C}_n'' 分别是边类型全为 digon、一条边反向、一条边改为 digon、连续两条边一条反向一条改为 digon 的模式（D_n 为全正向弧）。任意底图为 C_n 的有向图经循环重标号后恰为这种形式，重标号不改变特征多项式，故该编码忠实于原文。反例：n=3 时 \\widetilde{C}_3' 的特征多项式为 t^3-3t+2，而命题对奇数 n 只允许 C_3（t^3-3t-2）、\\widetilde{C}_3（t^3-3t）、\\widetilde{C}_3''（t^3-3t-2），三者均不等于它。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8423,
+     "verdict": "ok",
+     "note": "Proposition 8.8 states: “Every digraph whose underlying graph is isomorphic to the n-cycle C_n is H-cospectral to one of the following: C_n, \\widetilde{C}_n, \\widetilde{C}_n' (when n is even), and \\widetilde{C}_n'' (when n is odd).” The Lean cycle encoding covers exactly the simple Hermitian cycle cases by assigning each cycle edge the value 1, i, or -i, and compares characteristic polynomials, which is the paper's definition of H-cospectral. It retains the printed C_n option and the even/odd restrictions, without silently replacing C_n by D_n. There is no material mismatch with the printed proposition.",
+     "readback": "The Lean proposition says that for every natural number n with n ≥ 3 and every assignment of one of three Hermitian edge values (1, i, or -i) to each edge of the labelled n-cycle, the resulting Hermitian adjacency matrix has characteristic polynomial equal to that of the all-digon n-cycle, or to that of the n-cycle with one arc reversed, or, when n is even, to that with one arc replaced by a digon, or, when n is odd, to that with a first arc reversed and the next arc made a digon.",
+     "at": "2026-12-20T22:07:51Z"
+    }
+   ]
   },
   "A8428.claim_5": {
    "original": "p. 3. For every $r\\geq 2, \\varepsilon >0$, and $(r+1)$-chromatic graph $F$, there exists $\\delta>0$ such that if a graph $G$ of order $n$ satisfies $e(G)> (1-\\frac{1}{r}-\\delta)\\frac{n^2}{2}$, then either $G$ contains $F$, or $G$ differs form $T_{n,r}$ in at most $\\varepsilon n^2$ edges.",

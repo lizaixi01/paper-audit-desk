@@ -46911,6 +46911,30 @@
   "A8189.claim_8": {
    "original": "For almost every dataset which is linearly separable (Assumption \\ref{assum: Linear sepereability}), any $\\beta$-smooth decreasing loss function (Assumption \\ref{assum: loss properties}) with an exponential tail (Assumption \\ref{assum: exponential tail}), any stepsize $\\eta<2\\beta^{-1}\\sigma_{\\max}^{-2}(\\mathbf{X})$ and any starting point $\\mathbf{w}(0)$, the gradient descent iterates (as in eq.~\\ref{eq: gradient descent linear}) will behave as: $\\mathbf{w}(t)=\\hat{\\mathbf{w}}\\log t+\\boldsymbol{\\rho}(t)$, where $\\hat{\\mathbf{w}}=\\mathrm{argmin}_{\\mathbf{w}\\in\\mathbb{R}^d}\\Vert\\mathbf{w}\\Vert^2\\,\\mathrm{s.t.}\\,\\forall n:\\,\\mathbf{w}^{\\top}\\mathbf{x}_{n}\\ge 1$, the residual $\\rho(t)$ is bounded, and so $\\lim_{t\\rightarrow\\infty}\\mathbf{w}(t)/\\Vert\\mathbf{w}(t)\\Vert=\\hat{\\mathbf{w}}/\\Vert\\hat{\\mathbf{w}}\\Vert$.",
    "plain": "Appendix A 中的几乎处处版本主定理（会议版定理，隐含 $N \\ge 1, d \\ge 1$ 及 $a=c=1$ 归一化）：对勒贝格几乎所有线性可分数据集，残差 $\\boldsymbol{\\rho}(t) = \\mathbf{w}(t) - \\hat{\\mathbf{w}} \\log t$ 有界，且归一化权重收敛至 $\\hat{\\mathbf{w}} / \\|\\hat{\\mathbf{w}}\\|$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8189,
+     "verdict": "ok",
+     "note": "The appendix theorem states that, for almost every linearly separable dataset and the stated loss and step-size assumptions, w(t)=wHat log(t)+ρ(t) with bounded residual and hence the normalized iterates converge to wHat/||wHat||. The Lean proposition gives exactly this bounded-residual formulation, with t≥1 avoiding the logarithm at zero, and includes the normalized convergence separately. No index, constant, or normalization has been altered.",
+     "readback": "For all positive N and d, for Lebesgue-almost every dataset X in (R^d)^N, and for every loss ℓ, β, sufficiently small positive step size η and starting point w0, if X is linearly separable and ℓ has the stated smooth decreasing exponential-tail properties, then there exists an L2 max-margin vector wHat such that w(t)-log(t)wHat has uniformly bounded norm for all t≥1 and the normalized GD iterates converge to wHat/||wHat||.",
+     "at": "2026-12-20T22:07:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-20T22:07:51Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
