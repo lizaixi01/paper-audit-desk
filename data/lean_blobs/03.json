@@ -2349,6 +2349,46 @@
      "why": "该向量集中界依赖随机向量范数的 subexponential 条件、p-wise independence、期望及概率空间；论文没有指定有限维空间/可测性接口，且‘any even p’与实数/自然数幂的类型需明确，不能在不改原文的情况下选定。"
     }
    ]
+  },
+  "A8962": {
+   "skipped": [
+    {
+     "label": "Theorem 2.1 (thm:univapprox)",
+     "why": "该结论量化了所有连续、紧支撑且置换等变的函数，并断言存在属于论文架构类 T^{2,1,4} 的 Transformer，使积分型距离 funcdist_p 不超过 ε。Mathlib 中没有论文所定义的 Transformer 网络类 T^{2,1,4}、序列函数类 F_PE 及该距离定义；若临时抽象为任意类型或任意距离，会改变主结论而非忠实形式化，因此跳过。"
+    },
+    {
+     "label": "Theorem 2.2 (thm:anyseq2seq)",
+     "why": "命题要求对每个定义在紧域上的连续序列函数，存在带可训练位置编码的 Transformer 类 T_P^{2,1,4} 元素，使 funcdist_p 误差不超过 ε。Mathlib 没有此文的 Transformer/位置编码网络类、紧域函数类 F_CD 或 funcdist_p 定义；用未解释的抽象谓词替代会把待审结论藏进定义，不能算忠实命题。"
+    },
+    {
+     "label": "Proposition 2.1 (prop:part2)",
+     "why": "断言对每个分段常值置换等变函数和 1≤p<∞，存在 modified Transformer 类 Tbar^{2,1,1} 近似它，误差为 O(δ^{d/p})。无法直接转为具体实数不等式：原文的 O(·) 常数/渐近量词没有给定；同时 Fbar_PE(δ)、modified Transformer、hardmax 架构和 funcdist_p 均未在 Mathlib 定义。消去这些定义会改变结论，故跳过。"
+    },
+    {
+     "label": "Lemma 2.1 (lemma:quantize)",
+     "why": "结论存在由 d/δ+d 个逐 token 前馈层构成的函数，实现标量分段量化并把矩阵映到扩展网格。Mathlib 没有论文的 token-wise feed-forward 层、激活集合 Φ、网络组合/层数的表示定义；而且原文把 δ、1/δ、d/δ 作为整数网格参数却未在引理写出 δ^{-1} 为正整数等约束，不能在 Lean 里无歧义地照印刷版实例化。"
+    },
+    {
+     "label": "Lemma 2.2 (lemma:contextmap)",
+     "why": "此引理断言存在特定数量的 hardmax self-attention 层构造 g_c、向量 u 和阈值，使 q 满足四项区分及区间性质。Mathlib 没有该论文的 hardmax attention 网络语义或层数构造定义；若仅把 g_c 当任意函数，就遗漏了最主要的“由 δ^{-d}+1 个指定注意力层组成”条件，故无法忠实表达。"
+    },
+    {
+     "label": "Lemma 2.3 (lemma:memorize)",
+     "why": "要求存在 O(n(1/δ)^{dn}/n!) 个逐 token 前馈层实现对 g_c 网格编码的指定输出映射。原文的 O(·) 层数界未给常数及渐近约定，且 Mathlib 无 Φ-激活逐 token 前馈网络/层数语义；仅写一个任意函数满足点值条件会丢掉关键的网络复杂度结论。"
+    },
+    {
+     "label": "Lemma A.1 (lemma:part1)",
+     "why": "印刷陈述对任意 f 和 p，存在 δ*>0 及分段常值函数 fbar，使距离不超过 ε/3，但此处 ε 没有作为引理参数或前提量化，原文的 F_PE、Fbar_PE(δ) 与 funcdist_p 也没有 Mathlib 定义。特别是不能擅自补上 ε>0 前提修复原文，再将其称为照印刷版形式化。"
+    },
+    {
+     "label": "Lemma A.2 (lemma:part3)",
+     "why": "断言每个 modified Transformer gbar 可由原始 Transformer g 以 funcdist_p 误差≤ε/3逼近。引理本身没有量化 ε>0，且 Mathlib 不含两类 Transformer 的函数类、hardmax/softmax 与 Φ/ReLU 网络语义或论文距离定义；若补充 ε 前提或只写抽象稠密性谓词均会改变/空泛化印刷陈述。"
+    },
+    {
+     "label": "Lemma A.3 (sublemma:1)",
+     "why": "附录技术引理给出经过 n 次 shift 后的实数 wtilde_l_n 的两个含 δ^{-kd} 项的界，并断言从严格递增网格序列到该值的映射单射。原文只引用主引理的网格 [0:δ:δ^{-d+1}-δ]，其中 δ、d、n 的整数/正性及 δ^{-1} 为整数等条件不完整；此外这个映射由 attention selective-shift 的网络运算定义，而 Mathlib 未有此论文构造。直接删去这些限定或补定假设会改变陈述。"
+    }
+   ]
   }
  },
  "claims": {
