@@ -1,3 +1,4 @@
+import { beijingTime } from '../lib/beijing'
 import { useReturning, useVisitState } from '../lib/useVisit'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -211,7 +212,7 @@ function ClaimLine({ row }: { row: ClaimRow }) {
           </p>
         </div>
         <div className="w-16 shrink-0 text-right">
-          <span data-rel-time className="num text-xs text-dim" title={row.at}>{relTime(row.at)}</span>
+          <span data-rel-time className="num text-xs text-dim" title={beijingTime(row.at) + '（北京时间）'}>{relTime(row.at)}</span>
           {row.leasePct !== null ? (
             <div
               role="progressbar"

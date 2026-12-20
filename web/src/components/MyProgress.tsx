@@ -1,3 +1,4 @@
+import ReviewDeadline from './ReviewDeadline'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/useData'
@@ -191,7 +192,7 @@ function Duties({ duties, who }: { duties: ProgressDuty[]; who: string }) {
               {d.label ? <span> {d.label}</span> : null}
               {d.title ? <span className="text-dim"> · <MathText text={d.title} /></span> : null}
             </a>
-            <span className="mp-why">{d.k === 'duty' ? '第 1 步，照原文盲写第二版' : '第 2 步，证明两版等价'}{d.until ? <>，<span className="num">{d.until.slice(5, 16).replace('T', ' ')}</span> 前交（UTC）</> : null}</span>
+            <span className="mp-why">{d.k === 'duty' ? '第 1 步，照原文盲写第二版' : '第 2 步，证明两版等价'}{d.until ? <ReviewDeadline until={d.until} /> : null}</span>
             <details className="mp-detail">
               <summary>查看 AI 命令</summary>
               <code className="mp-duty-cmd">{d.next}</code>

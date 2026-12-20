@@ -10,7 +10,7 @@ export default function UpdateTime({ updated, sync }: {
   const t = useT()
   const status = sync?.status ?? publication
   if (!updated) return null
-  if (!live && !sync) return <span className="snapshot-time"><History size={15} />{t('更新于', 'Updated')} {updated}</span>
+  if (!live && !sync) return <span className="snapshot-time"><History size={15} />{t('更新于（北京时间）', 'Updated (UTC+8)')} {updated}</span>
 
   const stale = status === 'stale'
   const title = stale ? t('暂时无法同步，保留上次数据。点击重试', 'Sync failed; showing the last data. Click to retry') : sync
@@ -21,7 +21,7 @@ export default function UpdateTime({ updated, sync }: {
       aria-label={title + t('，数据更新于 ', '. Data updated ') + updated} aria-busy={status === 'checking'}
       onClick={() => void (sync ? sync.check() : refresh())}>
       <RefreshCw size={15} aria-hidden="true" />
-      {stale ? t('同步失败 · ', 'Sync failed · ') : t('更新于 ', 'Updated ')}{updated}
+      {stale ? t('同步失败 · ', 'Sync failed · ') : t('更新于（北京时间）', 'Updated (UTC+8) ')}{updated}
     </button>
   )
 }

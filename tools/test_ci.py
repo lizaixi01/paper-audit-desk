@@ -359,6 +359,16 @@ class Add(unittest.TestCase):
         self.assertEqual(p['id'], '2501.00007')
         self.assertNotIn('pdf', p)
 
+    def test_recommend_limit_resets_at_beijing_midnight(self):
+        self.assertEqual(ci.beijing_time('2026-12-20T18:44:00Z'), '2026-12-21 02:44')
+        with mock.patch.object(ci, 'MAX_ADDS_PER_DAY', 1), mock.patch.object(ci, 'now') as clock:
+            clock.return_value = '2026-12-20T15:59:59Z'
+            self.assertIn('"status": "ok"', self.add('add 2501.00009'))
+            clock.return_value = '2026-12-20T16:00:00Z'
+            self.assertIn('"status": "ok"', self.add('add 2501.00010'))
+            clock.return_value = '2026-12-21T00:00:00Z'
+            self.assertIn('"reason": "limit"', self.add('add 2501.00011'))
+
     def test_pending_proposal_is_a_duplicate_and_daily_limit(self):
         self.add('add 2501.00009')
         self.assertIn('正在等审计台 AI', self.add('add 2501.00009', user='v'))

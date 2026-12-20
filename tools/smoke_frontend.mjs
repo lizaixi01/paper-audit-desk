@@ -2831,7 +2831,7 @@ async function suiteRevisit() {
       const note = await waitFor('断网回访 ' + name + ' 出提示', async () => evaluate(
         "(() => { const a = document.querySelector('main [role=alert]'); return a && /存在本机的数据/.test(a.textContent) ? { text: a.textContent.trim(), retry: !!a.querySelector('button') } : null })()"), NAV_TIMEOUT);
       check('断网回访：' + name + ' 用本机存的数据显示，并提示是哪时的数据、可重试',
-        /网络没连上，下面是 \d\d-\d\d \d\d:\d\d 存在本机的数据/.test(note.text) && note.retry, note);
+        /网络没连上，下面是 \d\d-\d\d \d\d:\d\d（北京时间） 存在本机的数据/.test(note.text) && note.retry, note);
     }
     // 断网回访论文页：标题、白话说明和跳过理由（lean_detail.json）也从本机来，展开第一份不该停在「还在加载」。
     await goUrl('about:blank');

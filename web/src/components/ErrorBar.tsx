@@ -1,9 +1,7 @@
-// 本机时间「12-15 17:05」：只用来告诉访客旧数据有多旧。
+import { beijingTime } from '../lib/beijing'
 export const fmtTime = (iso: string): string => {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return '之前'
-  const p = (n: number) => String(n).padStart(2, '0')
-  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes())
+  const time = beijingTime(iso)
+  return time === '—' ? '之前' : time.slice(5) + '（北京时间）'
 }
 /** 加载失败提示。savedAt：网络没连上但页面在显示本机存的旧数据时，那份数据存下的时间。 */
 export default function ErrorBar({ message = '数据加载失败', onRetry, savedAt }: {

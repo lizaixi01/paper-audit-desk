@@ -1,3 +1,4 @@
+import { beijingTime } from '../lib/beijing'
 import { useVisitState } from '../lib/useVisit'
 import { remember, useDefaultUser } from '../lib/useDefaultUser'
 import { NoMatch } from '../components/Panel'
@@ -456,7 +457,7 @@ function DoingRow({ row }: { row: DoingRowData }) {
             {row.dirName ? <span> · {row.dirName}</span> : null}
           </p>
         </div>
-        <span data-rel-time className="num shrink-0 text-xs text-dim" title={row.at}>{relTime(row.at)}</span>
+        <span data-rel-time className="num shrink-0 text-xs text-dim" title={beijingTime(row.at) + '（北京时间）'}>{relTime(row.at)}</span>
       </div>
     </div>
   )
