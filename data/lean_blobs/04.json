@@ -45262,6 +45262,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Example 3.8 overstates the behavior of the Gödel and product t-norms: unequal supports do not force P(u,v)=0, as shown by ordered disjoint supports or the Lean counterexample using crisp point fuzzy numbers, where the value is ⊤. This is an over-strong side claim in an illustrative example rather than a localized misprint; a directional support/endpoint restriction repairs the example. The paper's main theorem, Theorem 2.13, and the completeness/domain contributions do not rely on this statement and are unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2026.110108",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2027,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample fuzzy numbers: u = characteristic singleton {0}, v = characteristic singleton {1}\nsupp(u) = [Fraction(0, 1)]  supp(v) = [Fraction(1, 1)]\nsupp(u) subset supp(v): False\nsupp(v) subset supp(u): False\nPremise of the claimed implication holds: True\n\nGödel/min t-norm:\n  claimed P(u,v) = 0  actual P(u,v) = 1\nProduct t-norm:\n  claimed P(u,v) = 0  actual P(u,v) = 1\n\nFor comparison, reverse orientation:\n  P_min(v,u) = 0  P_product(v,u) = 0\nAlso, [u]_alpha=[0,0] <= [v]_alpha=[1,1] componentwise, so P(u,v)=1 is\nconsistent with the crisp alpha-cut order, independently of the t-norm.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Exact values in the unit interval [0, 1].\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\n\n# Residual implications of the two t-norms named in the statement.\ndef res_min(a, b):\n    \"\"\"Residual of the Gödel/minimum t-norm.\"\"\"\n    return ONE if a <= b else b\n\ndef res_product(a, b):\n    \"\"\"Residual of the product t-norm.\"\"\"\n    if a <= b:\n        return ONE\n    # Here a > b >= 0, hence a > 0, so division is defined.\n    return b / a\n\n# Counterexample fuzzy numbers:\n#   dot(a)(x) = 1 if x == a, otherwise 0.\n# Their supports are the singleton sets {a}.\ndef dot_support(a):\n    return {a}\n\ndef dot_face_left(a, x):\n    # sup_{y <= x} dot(a)(y)\n    return ONE if x >= a else ZERO\n\ndef dot_face_right(a, x):\n    # sup_{y >= x} dot(a)(y)\n    return ONE if x <= a else ZERO\n\ndef pnum(res, u_pos, v_pos):\n    \"\"\"\n    Exact P(u,v) for point-supported fuzzy numbers u=dot(u_pos), v=dot(v_pos),\n    using\n      P(u,v) = inf_x min( res(v^l(x), u^l(x)),\n                          res(u^r(x), v^r(x)) ).\n    The expressions are piecewise constant except at u_pos and v_pos, so\n    evaluating the breakpoints and one point in every intervening interval\n    gives the exact infimum.\n    \"\"\"\n    low = min(u_pos, v_pos) - ONE\n    high = max(u_pos, v_pos) + ONE\n    boundaries = sorted({low, u_pos, v_pos, high})\n\n    samples = set(boundaries)\n    for x, y in zip(boundaries, boundaries[1:]):\n        samples.add((x + y) / 2)\n\n    values = []\n    for x in samples:\n        v_left = dot_face_left(v_pos, x)\n        u_left = dot_face_left(u_pos, x)\n        u_right = dot_face_right(u_pos, x)\n        v_right = dot_face_right(v_pos, x)\n\n        left_component = res(v_left, u_left)\n        right_component = res(u_right, v_right)\n        values.append(min(left_component, right_component))\n\n    return min(values)\n\n# The instance used by the refutation:\n# u is the fuzzy number supported only at 0; v only at 1.\nu_pos = Fraction(0, 1)\nv_pos = Fraction(1, 1)\n\nsupp_u = dot_support(u_pos)\nsupp_v = dot_support(v_pos)\n\nu_subset_v = supp_u <= supp_v\nv_subset_u = supp_v <= supp_u\nantecedent = (not u_subset_v) or (not v_subset_u)\n\nactual_godel_uv = pnum(res_min, u_pos, v_pos)\nactual_product_uv = pnum(res_product, u_pos, v_pos)\n\n# For completeness, the reverse orientation is also shown.\nactual_godel_vu = pnum(res_min, v_pos, u_pos)\nactual_product_vu = pnum(res_product, v_pos, u_pos)\n\n# The printed claim predicts P(u,v)=0 under either of these t-norms\n# whenever one support extends beyond the other.\npredicted_godel = ZERO\npredicted_product = ZERO\n\nprint(\"Counterexample fuzzy numbers: u = characteristic singleton {0}, v = characteristic singleton {1}\")\nprint(\"supp(u) =\", sorted(supp_u), \" supp(v) =\", sorted(supp_v))\nprint(\"supp(u) subset supp(v):\", u_subset_v)\nprint(\"supp(v) subset supp(u):\", v_subset_u)\nprint(\"Premise of the claimed implication holds:\", antecedent)\nprint()\nprint(\"Gödel/min t-norm:\")\nprint(\"  claimed P(u,v) =\", predicted_godel, \" actual P(u,v) =\", actual_godel_uv)\nprint(\"Product t-norm:\")\nprint(\"  claimed P(u,v) =\", predicted_product, \" actual P(u,v) =\", actual_product_uv)\nprint()\nprint(\"For comparison, reverse orientation:\")\nprint(\"  P_min(v,u) =\", actual_godel_vu, \" P_product(v,u) =\", actual_product_vu)\nprint(\"Also, [u]_alpha=[0,0] <= [v]_alpha=[1,1] componentwise, so P(u,v)=1 is\")\nprint(\"consistent with the crisp alpha-cut order, independently of the t-norm.\")\n\nstatement_fails = (\n    antecedent\n    and (actual_godel_uv != predicted_godel or actual_product_uv != predicted_product)\n)\n\nif statement_fails:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Example 3.8（unrestricted support statement），在取 u 为仅在 0 处取 1 的模糊数、v 为仅在 1 处取 1 的模糊数（支持集分别为 {0} 与 {1}，互不包含）时，Gödel 与 product t-norm 下的 P(u,v) 应为 0，实际均为 1。",
+    "at": "2026-12-20T04:00:06Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:00:06Z"
    }
   },
   "A5509.claim_65": {
