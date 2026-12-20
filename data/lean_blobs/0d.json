@@ -2127,6 +2127,78 @@
      "why": "需要论文中 Hamilton cycle 构造的辅助概念（flippable pairs、revolving door、2-factor、bitstring 操作等）及相应引理；本轮只写了主定理 Theorem 1 的 Hamilton cycle 存在性，其余未建立。"
     }
    ]
+  },
+  "A8938": {
+   "skipped": [
+    {
+     "label": "Theorem 1 (gradient descent)",
+     "why": "主定理正文位于 reptheorem 环境（源码 3845 行），关键假设和结论由多层自定义宏拼接；在未可靠展开宏前，不能确认一般参数范围、迭代数与收敛界，Lean 命题会有猜测风险。"
+    },
+    {
+     "label": "Theorem 2 (SGD)",
+     "why": "主定理正文位于 reptheorem 环境（源码 3858 行），迭代复杂度与概率保证通过自定义宏给出；精确的量词、随机变量和参数前提未能从环境文本直接读出，不能忠实转写。"
+    },
+    {
+     "label": "Theorem 3 (gradient bound after perturbation)",
+     "why": "源码 3911 与 4759 行的定理重述含宏化的高维矩阵/梯度界（例如 ributtando），上下界的变量定义及全部假设被拆到宏和其他定义中；不能确定完整数学语义，故不补写猜测命题。"
+    },
+    {
+     "label": "Theorem 4 (objective semi-smoothness)",
+     "why": "源码 3922 与 4795 行陈述以自定义宏表示；半光滑不等式依赖论文特有的目标函数、参数扰动和矩阵变量，无法在不展开并核对这些宏定义时确定其精确量词与常数。"
+    },
+    {
+     "label": "Theorem 5 (NTK)",
+     "why": "主结果只在源码 3964 行以 reptheorem 重述环境出现，公式/条件主体均为宏编码；当前无法从环境文本确认 NTK 矩阵定义、范数及概率条件，因此不作弱化或特例形式化。"
+    },
+    {
+     "label": "Theorem 6 (CNN)",
+     "why": "源码 4080 行的 CNN 主定理正文由多个自定义宏组成，架构限制、样本/宽度参数和结论界均不能仅从该定理环境逐项还原，无法保证忠实的 Lean 量词和前提。"
+    },
+    {
+     "label": "Theorem 7 (ResNet)",
+     "why": "源码 4091 行的 ResNet 主定理正文由自定义宏组成，残差网络假设与结论中的复杂度参数没有在环境内展开；若直接照周边叙述补命题会改变印刷版，故跳过。"
+    },
+    {
+     "label": "Lemma (forward propagation; lem:done-1)",
+     "why": "源码 4133–4136 行的主体经宏 \\zazzeruto 等命令拼接；该命令映射为含 h、i、ℓ、δ 的范数结论，完整参数类型与定义仍依赖论文宏定义，无法从印刷环境确认所有边界条件。"
+    },
+    {
+     "label": "Lemma (intermediate layers; lem:done-4)",
+     "why": "源码 4214–4230 行包含四个分别编号的子结论（含矩阵乘积谱范数界），但算子/权重矩阵和深度范围由未展开宏表示，缺少逐项定义，不能将其准确编码为 Lean。"
+    },
+    {
+     "label": "Lemma (backward propagation; lem:done-5)",
+     "why": "源码 4281–4295 行的两项结论使用宏化的向量/矩阵范数和乘积，且其参数域与矩阵分布定义不在该陈述中明示；无法核准完整的一般性陈述。"
+    },
+    {
+     "label": "Lemma (δ-separateness; lem:done-3)",
+     "why": "源码 4321–4325 行的分离性质主体被压缩在 \\denuclearizzato 宏中，需展开后才能知道分布、对象及概率界；单看 lemma 正文不能写出语义等价命题。"
+    },
+    {
+     "label": "Lemma (forward perturbation; lem:chap2:forward)",
+     "why": "源码 4397–4407 行有三项子结论，但宏化条件涉及扰动矩阵、激活模式及误差范数；无完整展开时无法确定每项结论的精确对象与界，不能只写其中易读的式子冒充整条引理。"
+    },
+    {
+     "label": "Corollary (cor:chap2:forward:1)",
+     "why": "源码 4469–4472 行的推论前提与结论均由宏表示，且其依赖的辅助 claim 也宏化；无法核准它是否含额外假设或具体不等式。"
+    },
+    {
+     "label": "Lemma (intermediate perturbation; lem:chap2:intermediate)",
+     "why": "源码 4526–4542 行含宏化的扰动矩阵乘积界及附加条件；其中 O(√L) 类范数估计依赖前文参数定义，无法逐项确认其量词和常数条件。"
+    },
+    {
+     "label": "Lemma (backward perturbation; lem:chap2:backward:best-perturb)",
+     "why": "源码 4588–4599 行以若干宏编码的假设/结论组成；被界定的复合线性算子、方向与范数定义没有在该定理环境展开，无法忠实形式化。"
+    },
+    {
+     "label": "Lemma (gradient bound at random initialization; lem:chap3:main)",
+     "why": "源码 4629–4632 行正文仅由宏串构成；其上下界依赖随机初始化、梯度对象及隐藏的参数假设，无法确认概率空间和量词范围，不能猜写命题。"
+    },
+    {
+     "label": "Proposition (prop:relu-relu)",
+     "why": "源码 4846–4853 行三项结论涉及宏化的 ReLU 输出、矩阵对角项和范数/误差，多个关键符号及比较关系需展开宏才可确认；为避免遗漏前提或误读方向，跳过。"
+    }
+   ]
   }
  },
  "claims": {
