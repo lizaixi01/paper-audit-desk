@@ -46174,6 +46174,34 @@
   "A7865.claim_3": {
    "original": "Let $k \\ge 2$ and $q \\ge 0$ be integers with $k$ even, and take $s \\in \\{0,1\\}$ as the unique integer satisfying $s \\equiv q + \\frac{k-2}{2} \\,({\\rm mod} \\, 2)$. Then, for any integer $n$ such that \\[n \\ge \\max\\left\\{k, \\frac{k^2}{4} + \\frac{q-s}{2}k+s\\right\\}\\] and any function $f:[n]\\to \\{-1,1\\}$ with $|f([n])| \\le q$, there is a ZS $k$-block in $[n]$.",
    "plain": "令上一定理中 t=0，k 为至少二的偶数，阈值按同一恒等式化简，结论为存在零和窗口。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states: “Then, for any integer n such that n ≥ max{k, k²/4 + (q−s)/2 k + s} and any function f:[n]→{−1,1} with |f([n])|≤q, there is a ZS k-block in [n].” Lean separates the maximum into k≤n and boundary k 0 q≤n; under k even this boundary is algebraically the same expression as the printed one, with s computed as the remainder modulo 2.",
+     "readback": "For all natural k, q, n with k≥2 even, n≥k, and n at least the computed boundary for t=0, every ±1-valued function on the first n indices with absolute total sum at most q has some k-term consecutive block whose sum is zero.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -46196,6 +46224,34 @@
   "A7865.claim_4": {
    "original": "Let $k \\ge 3$ and $q \\ge 0$ be integers with $k$ odd, and take $s \\in \\{0,1, 2\\}$ as the unique integer satisfying $s \\equiv q + \\frac{k-3}{2} \\,({\\rm mod} \\, 3)$. Then, for any integer $n$ such that \\[n \\ge \\max\\left\\{k,\\frac{k^2}{6} + \\frac{q-s}{3} k + s - \\frac{1}{2}\\right\\}\\] and any function $f:[n]\\to \\{-1,1\\}$ with $|f([n])| \\le q$, there is a $1$-sum $k$-block in $[n]$.",
    "plain": "取 t=1，k 为至少三的奇数。按推论前定义，1-sum 指窗口和的绝对值为一。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states: “Then, for any integer n such that n ≥ max{k, k²/6 + (q−s)/3 k + s − 1/2} and any function f:[n]→{−1,1} with |f([n])|≤q, there is a 1-sum k-block in [n].” Lean’s boundary with t=1 is algebraically equal to the printed quantity and computes s modulo 3, while |win|=1 matches the definition of a 1-sum k-block.",
+     "readback": "For all natural k, q, n with k≥3 odd, n≥k, and n at least the computed boundary for t=1, every ±1-valued function on the first n indices with absolute total sum at most q has a k-term consecutive block whose absolute sum equals 1.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -46218,6 +46274,34 @@
   "A7865.claim_13": {
    "original": "Let $r, s, m , n$ be positive integers, let $f: V(H_{n,m}) \\rightarrow \\{-r,s\\}$ be a function on $V(H_{n,m})$, and let $q = \\frac{1}{n} f(V(H_{n,m}))$. Then $H_{n,m}$ can be decomposed into $n$ vertex-disjoint directed $m$-paths $P_1, P_2, \\ldots, P_n$ such that \\[\\lambda(q,r,s,m) \\le f(V(P_i)) \\le \\Lambda(q,r,s,m),\\] for all $1 \\le i \\le n$.",
    "plain": "各层分别取一个排列就等价于 n 条不交路径覆盖所有顶点。每条路径的权重不能低于任意不超过平均值的可达权重，也不能高于任意不小于平均值的可达权重。这正是 λ 与 Λ 的界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states that H_{n,m} 'can be decomposed into n vertex-disjoint directed m-paths' with λ(q,r,s,m) ≤ f(V(P_i)) ≤ Λ(q,r,s,m). The routing by a permutation of the n vertices in each layer is exactly a vertex-disjoint path decomposition, and the Lean neighbour predicate is the cross-multiplied characterization of the two λ and Λ bounds.",
+     "readback": "For positive r, s, m, n, every −r/s coloring of the layered graph H_{n,m} can be decomposed into n vertex-disjoint directed m-paths, one vertex from each layer for every path, such that every path sum lies between λ(q,r,s,m) and Λ(q,r,s,m), where q is the total sum divided by n; equivalently, each path sum z is at least every attainable p with np ≤ total and at most every attainable p with total ≤ np.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -46240,6 +46324,34 @@
   "A7865.claim_17": {
    "original": "Let $r, s, m , n$ be positive integers such that $\\frac{r+s}{\\gcd(r,s)}$ divides $m$. If $f: [nm] \\rightarrow \\{-r,s\\}$ is a function such that $f([nm]) =0$, then $[nm]$ can be decomposed into $n$ disjoint ZS $(2n-1)$-bounded gap sequences $S_1, S_2, \\ldots, S_n$ each of cardinality $m$, such that $|S_j \\cap I_i| =1$ for all $1 \\le j \\le n$ and all $1 \\le i \\le m$.",
    "plain": "在相同区间分解和整除条件下，总和为零时各序列都能取成零和，每段仍恰有一个位置。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states: “Let r,s,m,n be positive integers such that (r+s)/gcd(r,s) divides m. If f:[nm]→{-r,s} ... and f([nm])=0, then [nm] can be decomposed into n disjoint ZS (2n−1)-bounded gap sequences ... such that |S_j∩I_i|=1.” The Lean splitLine condition captures both zero path sum and the one-per-block bounded-gap construction. The divisibility uses natural-number division in Lean, which is exact because gcd(r,s) always divides r+s.",
+     "readback": "Suppose r,s,m,n are positive, (r+s)/gcd(r,s) divides m, and f is {-r,s}-valued on nm positions with total sum zero; then the positions admit a partition into n sequences, each containing one position from each of the m blocks of size n, with consecutive selected positions at distance at most 2n-1 and with each sequence having sum zero.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -46262,6 +46374,34 @@
   "A7865.claim_18": {
    "original": "Let $m , n$ be positive integers, let $f: [nm] \\rightarrow \\{-1,1\\}$ be a function on $[nm]$ and let $q = \\frac{f([nm])}{n}$ and $k = \\lceil q \\rceil$. Then $[nm]$ can be decomposed into $n$ disjoint $(2n-1)$-bounded gap sequences $S_1, S_2, \\ldots, S_n$ each of cardinality $m$, such that \\[ f(V(S_j)) \\in \\left\\{ \\begin{array}{ll} \\{k - 2, k\\}, & \\mbox{if } m \\equiv k \\;({\\rm mod} \\; 2)\\\\ \\{k-1, k+1\\} & \\mbox{if } m \\not\\equiv k \\;({\\rm mod} \\; 2), \\end{array} \\right. \\] and $|S_j \\cap I_i| =1$ for all $1 \\le j \\le n$ and all $1 \\le i \\le m$.",
    "plain": "按平均值向上取整后的奇偶给出每条序列的两个允许权重。沿用每段的排列来编码划分和间隔条件。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states that, with q=f([nm])/n and k=ceil(q), [nm] decomposes into n disjoint (2n−1)-bounded gap sequences with the same two parity-dependent sets of sums and with |S_j∩I_i|=1. The Lean statement preserves these alternatives, the ceil formula, and the one-per-block condition. Its f(V(S_j)) is naturally read as the sum of f over the selected indices, as in the immediately preceding theorem.",
+     "readback": "For positive m,n and every {-1,1}-valued function on the first nm indices, setting k=ceil(total/n), there is a partition into n sequences of cardinality m, each selecting one element from every n-element block and having gaps at most 2n-1, whose sums all belong to {k-2,k} when m and k have the same parity and to {k-1,k+1} otherwise.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -46283,7 +46423,17 @@
   },
   "A7865.claim_21": {
    "original": "For any prime $p\\geq 3$ and even integer $k\\geq 2$, there are infinitely many positive integers $n$ such that $\\sum_{i=0}^{k-1} f(p_{n+i})=0$.",
-   "plain": "对每个奇素数 p 和偶数 k≥2，都有无穷多段连续 k 个素数的勒让德符号和为零。第一个素数在 Lean 中编号为 0，原文的正起点对应全部自然数偏移。"
+   "plain": "对每个奇素数 p 和偶数 k≥2，都有无穷多段连续 k 个素数的勒让德符号和为零。第一个素数在 Lean 中编号为 0，原文的正起点对应全部自然数偏移。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper says: “For any prime p≥3 and even integer k≥2, there are infinitely many positive integers n such that ∑_{i=0}^{k−1} f(p_{n+i})=0.” Lean uses legendreSym p on consecutive entries of Nat.nth Prime and asserts infinitude of starts. Its zero-based prime indexing merely changes n to a+1 and removes at most the start zero, so the infinitely-many assertion is unchanged.",
+     "readback": "For every prime p ≥ 3 and every even natural number k ≥ 2, there are infinitely many starting indices a for which the sum, over i<k, of the Legendre symbols of the corresponding consecutive primes modulo p is zero; the primes are enumerated zero-based, which only shifts the starting index relative to the paper.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ]
   },
   "A3064s17.claim_1": {
    "original": "Let $a+b=1$, $ab=-1$ and $\\frac{a-b}{2}=c=\\frac{\\sqrt{5}}{2}$. Then we have $L_{n}^{(k)}=\\sum_{j=0}^{k}\\binom{k}{j}(2j)!(-2)^{k-j}\\sum_{m=0}^{[n/2]}\\binom{n}{2m}c^{2m}y_{2}(m,j;1)(\\frac{k}{2})^{n-2m}$, where $L_{n}^{(k)}$ denotes the Lucas numbers of order $k$."

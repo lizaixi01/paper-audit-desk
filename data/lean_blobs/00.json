@@ -48514,6 +48514,34 @@
   "A7865.claim_2": {
    "original": "Let $t$, $k$ and $q$ be integers such that $q \\ge 0$, $0 \\le t < k$, and $t \\equiv k \\,({\\rm mod}\\, 2)$, and take $s \\in [0,t+1]$ as the unique integer satisfying $s \\equiv q + \\frac{k-t-2}{2} \\,({\\rm mod} \\, (t+2))$. Then, for any integer $n$ such that \\[n \\ge \\max\\left\\{k,\\frac{1}{2(t+2)}k^2 + \\frac{q-s}{t+2}k - \\frac{t}{2} + s\\right\\}\\] and any function $f:[n]\\to \\{-1,1\\}$ with $|f([n])| \\le q$, there is a $k$-block $B \\subseteq [n]$ with $|f(B)| \\le t$.",
    "plain": "对所有满足奇偶条件的 t、k 和非负 q，在所给长度下总和受限就有合适窗口。按证明中的恒等变形，把 n 的阈值写成商乘 k 加 (k−t)/2 再加余数 s。余数按 t+2 取。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states the same result with n≥max{k, k²/(2(t+2)) + ((q−s)/(t+2))k − t/2 + s} and |∑ f(i)|≤q, concluding that some k-block has |∑ f|≤t. Under t<k and equal parity, k−t−2 is nonnegative and the Lean boundary is algebraically identical to the printed bound, so no natural-number subtraction or division degeneracy occurs. The Lean domain starts at zero instead of one, which is only a harmless reindexing of [n].",
+     "readback": "For all natural numbers k,t,q,n satisfying t<k, t≡k mod 2, k≤n, and an integer boundary≤n, every sequence taking values ±1 on 0,...,n-1 and having total absolute sum at most q contains k consecutive indices whose sum has absolute value at most t; here, writing D=q+(k-t-2)/2=(t+2)Q+s with 0≤s≤t+1, the boundary is Qk+(k-t)/2+s.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -48536,6 +48564,34 @@
   "A7865.claim_14": {
    "original": "Let $r, s, m , n$ be positive integers such that $\\frac{r+s}{\\gcd(r,s)}$ divides $m$. If $f: V(H_{n,m}) \\rightarrow \\{-r,s\\}$ is a function such that $f(V(H_{n,m})) = 0$, then $H_{n,m}$ can be decomposed into $n$ vertex-disjoint directed ZS $m$-paths $P_1, P_2, \\ldots, P_n$.",
    "plain": "当给定的最大公因数商整除层数、总和为零时，所有路径都可以做到零和。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states that under the divisibility condition and f(V(H_{n,m})) = 0, 'H_{n,m} can be decomposed into n vertex-disjoint directed ZS m-paths'. The Lean's splitGrid with every path cost equal to zero gives precisely this conclusion, and the positivity hypotheses match those in the paper.",
+     "readback": "For positive r, s, m, n such that (r+s)/gcd(r,s) divides m, every coloring of H_{n,m} by −r and s whose total sum is zero can be decomposed into n vertex-disjoint directed m-paths, each having zero sum.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -48558,6 +48614,34 @@
   "A7865.claim_15": {
    "original": "Let $m , n$ be positive integers, and let $f: V(H_{n,m}) \\rightarrow \\{-1,1\\}$ be a function on $V(H_{n,m})$ and let $q = \\frac{f(V(H_{n,m}))}{n}$ and $k = \\lceil q \\rceil$. Then $H_{n,m}$ can be decomposed into $n$ vertex-disjoint directed $m$-paths $P_1, P_2, \\ldots, P_n$ with \\[ f(V(P_j)) \\in \\left\\{ \\begin{array}{ll} \\{k - 2, k\\}, & \\mbox{if } m \\equiv k \\;({\\rm mod} \\; 2)\\\\ \\{k-1, k+1\\} & \\mbox{if } m \\not\\equiv k \\;({\\rm mod} \\; 2), \\end{array} \\right. \\] for all $1 \\le j \\le n$.",
    "plain": "取值为正负一时，k 为向上取整的平均值。按层数 m 和 k 的奇偶关系，路径和限于文中指定的两个整数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper says: “Then H_{n,m} can be decomposed into n vertex-disjoint directed m-paths ... with f(V(P_j)) ∈ {k−2,k}, if m≡k (mod 2), {k−1,k+1} if m not≡k (mod 2).” The Lean routing is a layerwise permutation, which is exactly a partition into n directed paths through the layered directed graph. The integer division defines k=ceil(total/n), including for negative totals, and the parity alternatives match the printed statement.",
+     "readback": "For all positive integers m and n and every {-1,1}-valued function on the m layers of H_{n,m}, the graph can be decomposed into n directed m-paths by layerwise permutations, with every path sum equal to either k-2 or k when m and k=ceil(total/n) have the same parity, and to either k-1 or k+1 otherwise.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

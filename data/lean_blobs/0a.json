@@ -3208,6 +3208,40 @@
     "at": "2026-12-11T08:10:58Z",
     "module": "Audit.A2185",
     "name": "refute_claim_16"
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Corollary 4.6 of Herzog–Rauf–Vladoiu gives the first positive power containing P_A as ceil((|A|-1)/(sum a_i-d)) and also asserts the corresponding formula and bound for astab(I). In the boundary case n=1, d=2, a_1=3, the ceiling is 0 although the associativity index is 1, and the claimed astab(I) <= n-1 is likewise impossible; singleton A also exposes the same missing positive-index adjustment. This is a degenerate/boundary failure of the formula and its proof, but the paper's main Veronese-type and stability contributions survive after restricting to n >= 2 and replacing the ceiling by max{1, ...}.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10801-012-0367-z",
+      "venue": "Journal of Algebraic Combinatorics",
+      "year": 2013,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n=1, d=2, a=(3), A={1}.\nCondition (8) holds: 2 < 3, 2 > 1, and 3 >= 1.\nThe Veronese ideal is I=(x_1^2), hence I^k=(x_1^(2k)) for k>=1.\nExact associated primes: Ass(I^k)={(x_1)} for every k>=1,\nso P_A=(x_1) is in Ass^infinity(I), with actual index 1.\nPrinted RHS for the index of P_A: 0; actual: 1.\nPrinted RHS for astab(I): 0; actual: 1.\nPrinted bound astab(I) <= n-1 is 1 <= 0, which is False.\nThe printed statement therefore fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import product\n\n\ndef ceil_fraction(q: Fraction) -> int:\n    \"\"\"Exact ceiling of a Fraction, without floating point.\"\"\"\n    assert q.denominator > 0\n    return -((-q.numerator) // q.denominator)\n\n\ndef veronese_generators(d, a):\n    \"\"\"\n    Generators x^u of the Veronese-type ideal, following the paper:\n    0 <= u_i <= a_i and sum u_i = d.\n    Exponents are tuples indexed from 0 internally.\n    \"\"\"\n    ranges = [range(ai + 1) for ai in a]\n    exps = {\n        u for u in product(*ranges)\n        if sum(u) == d\n    }\n    # Keep the minimal monomial generators under componentwise divisibility.\n    return tuple(sorted(\n        u for u in exps\n        if not any(\n            v != u and all(v[i] <= u[i] for i in range(len(u)))\n            for v in exps\n        )\n    ))\n\n\ndef ideal_power_generators(gens, k):\n    \"\"\"Monomial generators of the k-th power of a monomial ideal.\"\"\"\n    nvars = len(gens[0])\n    acc = {(0,) * nvars}\n    for _ in range(k):\n        acc = {\n            tuple(x[i] + y[i] for i in range(nvars))\n            for x in acc for y in gens\n        }\n    # Remove divisible generators.\n    return tuple(sorted(\n        u for u in acc\n        if not any(\n            v != u and all(v[i] <= u[i] for i in range(nvars))\n            for v in acc\n        )\n    ))\n\n\ndef associated_primes_one_variable(exps):\n    \"\"\"\n    Exact associated primes of K[x]/(J), where J is monomial and there is\n    one variable.  A nonzero proper power (x^m) has Ass = {(x)}.\n    \"\"\"\n    if not exps:\n        # J = (0): Ass(K[x]) = {(0)}.\n        return {frozenset()}\n    m = min(e[0] for e in exps)\n    if m == 0:\n        # J = K[x], quotient is the zero module.\n        return set()\n    return {frozenset({0})}       # prime ideal (x)\n\n\n# Counterexample instance taken from the specified Lean refutation:\n# n = 1, d = 2, a = (3), A = [n].\nn = 1\nd = 2\na = (3,)\nA = frozenset({0})               # paper notation A = {1}\nsum_a = sum(a)\ngap = sum_a - d\n\n# Paper's condition (8).\ncond8 = (d < sum_a and 1 < d and all(ai >= 1 for ai in a))\nassert cond8\n\n# Construct I exactly from the paper's definition.\nI_gens = veronese_generators(d, a)\nassert I_gens == ((2,),)          # I = (x_1^2)\n\ndef ass_power(k):\n    assert k >= 1\n    power_gens = ideal_power_generators(I_gens, k)\n    return associated_primes_one_variable(power_gens)\n\n# In K[x], I^k = (x^(2k)) for every k >= 1, so\n# Ass(I^k) = {(x)} for every k >= 1.\nP_A = A                          # P_A = (x_1)\nassert all(ass_power(k) == {P_A} for k in range(1, 8))\n\n# Therefore the sequence of associated primes is already constant from k=1.\nactual_index_of_P_A = 1          # least positive k with P_A in Ass(I^k)\nactual_astab = 1                 # least positive k with Ass(I^m)=Ass(I^k) for all m>=k\nP_A_in_ass_infinity = True\n\n# Printed right-hand sides in Corollary 4.6, computed with Fraction.\nprinted_index_of_P_A = ceil_fraction(\n    Fraction(len(A) - 1, gap)\n)\nprinted_astab = ceil_fraction(\n    Fraction(n - 1, gap)\n)\nprinted_upper_bound_on_astab = n - 1\n\n# Check all conclusions in the printed statement on this instance.\nfirst_clause_holds = (actual_index_of_P_A == printed_index_of_P_A)\nsecond_clause_holds = (actual_astab == printed_astab)\nthird_clause_holds = (actual_astab <= printed_upper_bound_on_astab)\nstatement_holds = (\n    P_A_in_ass_infinity\n    and first_clause_holds\n    and second_clause_holds\n    and third_clause_holds\n)\n\nprint(\"Instance: n=1, d=2, a=(3), A={1}.\")\nprint(\"Condition (8) holds: 2 < 3, 2 > 1, and 3 >= 1.\")\nprint(\"The Veronese ideal is I=(x_1^2), hence I^k=(x_1^(2k)) for k>=1.\")\nprint(\"Exact associated primes: Ass(I^k)={(x_1)} for every k>=1,\")\nprint(\"so P_A=(x_1) is in Ass^infinity(I), with actual index 1.\")\nprint(f\"Printed RHS for the index of P_A: {printed_index_of_P_A}; actual: {actual_index_of_P_A}.\")\nprint(f\"Printed RHS for astab(I): {printed_astab}; actual: {actual_astab}.\")\nprint(f\"Printed bound astab(I) <= n-1 is {actual_astab} <= {printed_upper_bound_on_astab}, \"\n      f\"which is {third_clause_holds}.\")\nprint(\"The printed statement therefore fails on this instance.\")\nprint(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的 Corollary 4.6，在 n=1、d=2、a_1=3、A={1} 时，P_A 的稳定指数应为 ceil((|A|-1)/(sum_i a_i-d))=0，实际是 1。",
+    "at": "2026-12-20T13:14:17Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:14:17Z"
    }
   },
   "A2235.claim_2": {
@@ -19923,6 +19957,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Equation (12) in Section 5 is the final secret-sharing application asserting that both tilde BCH code families satisfy w_min/w_max > (q-1)/q for m ≥ 5. The Lean refutation gives the boundary case q=2, m=5 for δ3, where the code has weights 8 and 24, so w_min/w_max ≤ 1/3 < 1/2; indeed the paper's own Example 2 lists [31,15,8] with maximum weight 24. This does not affect the paper's main theorems on dimensions, minimum distances, and weight distributions, and it appears to be confined to a boundary case rather than the main contribution.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2016.12.009",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: q = 2, m = 5, n = 31, delta3 = 7\nDefining field polynomial: x^5 + x^2 + 1; alpha = root of this polynomial.\nGenerator degree = 16; code dimension = 15; enumerated 32767 codewords.\nNonzero weight distribution: {8: 465, 12: 8680, 16: 18259, 20: 5208, 24: 155}\nw_min = 8, w_max = 24\nLeft side  w_min / w_max = 1/3\nRight side (q - 1) / q   = 1/2\nThe printed strict inequality fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# GF(2^5) with defining polynomial p(x) = x^5 + x^2 + 1.\n# An element is an integer whose bits are polynomial coefficients.\nMOD_POLY = 0b100101       # x^5 + x^2 + 1\nFIELD_MASK = 0b11111\nALPHA = 0b10              # the residue class of x\n\ndef gf_mul(a, b):\n    result = 0\n    while b:\n        if b & 1:\n            result ^= a\n        b >>= 1\n        a <<= 1\n        if a & (1 << 5):\n            a ^= MOD_POLY\n    return result & FIELD_MASK\n\ndef gf_pow(a, e):\n    result = 1\n    while e:\n        if e & 1:\n            result = gf_mul(result, a)\n        a = gf_mul(a, a)\n        e >>= 1\n    return result\n\n# Polynomials over GF(2) are represented as bit masks.\ndef gf2_poly_mul(a, b):\n    result = 0\n    while b:\n        if b & 1:\n            result ^= a\n        b >>= 1\n        a <<= 1\n    return result\n\ndef minpoly_of_alpha_power(i, n):\n    # The conjugates are alpha^(i * 2^j), j = 0,...,4.\n    coeffs = [1]  # coefficients in GF(32), low degree first\n    for j in range(5):\n        exponent = (i * (1 << j)) % n\n        root = gf_pow(ALPHA, exponent)\n        new_coeffs = [0] * (len(coeffs) + 1)\n        for k, c in enumerate(coeffs):\n            new_coeffs[k] ^= gf_mul(c, root)\n            new_coeffs[k + 1] ^= c\n        coeffs = new_coeffs\n\n    # The result must have coefficients in GF(2).\n    assert all(c in (0, 1) for c in coeffs)\n    mask = 0\n    for degree, c in enumerate(coeffs):\n        if c:\n            mask |= 1 << degree\n    return mask\n\ndef main():\n    q = 2\n    m = 5\n    n = q ** m - 1                     # 31\n    delta3 = (q - 1) * q ** (m - 1) - 1 - q ** ((m + 1) // 2)\n\n    # alpha must be a primitive element of GF(32).\n    assert gf_pow(ALPHA, n) == 1\n    assert gf_pow(ALPHA, 1) != 1       # n = 31 is prime\n\n    # g_(q,m,delta3) is the lcm of minpolys of alpha^1,...,alpha^(delta3-1).\n    # Distinct irreducible factors are collected in a set.\n    distinct_minpolys = {\n        minpoly_of_alpha_power(i, n) for i in range(1, delta3)\n    }\n\n    base_generator = 1\n    for mp in sorted(distinct_minpolys):\n        base_generator = gf2_poly_mul(base_generator, mp)\n\n    # tilde generator = (x - 1) * g = (x + 1) * g over GF(2).\n    tilde_generator = gf2_poly_mul(base_generator, 0b11)\n\n    generator_degree = tilde_generator.bit_length() - 1\n    dimension = n - generator_degree\n    assert generator_degree == 16 and dimension == 15\n\n    # Enumerate all multiples g*h with deg(h) < dimension.\n    # Every resulting polynomial has degree < n, so no reduction is needed.\n    weight_counts = {}\n    w_min = None\n    w_max = 0\n\n    for message in range(1, 1 << dimension):\n        codeword_poly = gf2_poly_mul(tilde_generator, message)\n        weight = codeword_poly.bit_count()\n        weight_counts[weight] = weight_counts.get(weight, 0) + 1\n        if w_min is None or weight < w_min:\n            w_min = weight\n        if weight > w_max:\n            w_max = weight\n\n    lhs = Fraction(w_min, w_max)\n    rhs = Fraction(q - 1, q)\n    statement_holds = lhs > rhs\n\n    print(\"Instance: q = %d, m = %d, n = %d, delta3 = %d\" % (q, m, n, delta3))\n    print(\"Defining field polynomial: x^5 + x^2 + 1; alpha = root of this polynomial.\")\n    print(\"Generator degree = %d; code dimension = %d; enumerated %d codewords.\"\n          % (generator_degree, dimension, (1 << dimension) - 1))\n    print(\"Nonzero weight distribution:\", dict(sorted(weight_counts.items())))\n    print(\"w_min = %d, w_max = %d\" % (w_min, w_max))\n    print(\"Left side  w_min / w_max = %s\" % lhs)\n    print(\"Right side (q - 1) / q   = %s\" % rhs)\n    if statement_holds:\n        print(\"The printed strict inequality holds on this instance.\")\n    else:\n        print(\"The printed strict inequality fails on this instance.\")\n    print(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 5 节式 (12)，在 q=2、m=5 且代码为 tilde C_(2,5,7)（delta3=7）时，w_min/w_max 应大于 (q-1)/q=1/2，实际 w_min=8、w_max=24、w_min/w_max=1/3。",
+    "at": "2026-12-20T13:14:17Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:14:17Z"
    }
   },
   "A3424.claim_15": {
@@ -46612,6 +46680,34 @@
   "A7865.claim_8": {
    "original": "Let $k$, $d$ and $n$ be positive integers such that $k \\ge 6$ is even, $d \\ge 2$, and $n \\ge\\frac{d+1}{8}(k^2-2sk+4s-4) + 1$, where $s \\in \\{0,1\\}$ with $s \\equiv \\frac{k-2}{2} \\;({\\rm mod}\\; 2)$. Then, for any function $f:[n] \\rightarrow \\{-1,1\\}$ such that $|f([n])| \\le \\frac{d-1}{d+1}n$, there exists a ZS $(d,k)$-block.",
    "plain": "k 至少为六时只需保留比例上界。由给定长度下界推出 n≥k 及另一条总和限制，再用定理 3.1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states the same result for k ≥ 6, using only |f([n])| ≤ (d−1)n/(d+1), with no separate n ≥ k clause. Lean does not add k ≤ n, and its integer inequality is exactly the printed bound multiplied by 8; positivity of n is also explicit as in the printed “positive integers”. The bounded-gap and zero-sum conclusions match.",
+     "readback": "For all positive integers k,d,n with k ≥ 6 even and d ≥ 2, if 8n ≥ (d+1)(k²−2sk+4s−4)+8 where s is (k−2)/2 modulo 2, then every ±1-valued function f on the first n positions with absolute total at most (d−1)n/(d+1) contains a k-element zero-sum subset whose successive gaps are at most d.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -46633,11 +46729,49 @@
   },
   "A7865.claim_11": {
    "original": "Let $k$, $d$ and $n$ be positive integers such that $k \\ge 6$ is even, $d \\ge 2$, and $n = \\frac{d+1}{8}(k^2-2sk+4s-4)$, where $s \\in \\{0,1\\}$ with $s \\equiv \\frac{k-2}{2} \\;({\\rm mod}\\; 2)$. Then a function $f:[n] \\rightarrow \\{-1,1\\}$ satisfies $|f([n])| = \\frac{d-1}{d+1}n$ and has no ZS $(d,k)$-blocks if and only if $f \\in \\mathcal{F}_{d,k}$.",
-   "plain": "原式边界下，绝对总和等于上界且无零和块，当且仅当函数或其相反数满足 F1、F2。最大正段按包含 Tᵢ 解释，另保留相邻 R 段正位置的连续性与负号计数。"
+   "plain": "原式边界下，绝对总和等于上界且无零和块，当且仅当函数或其相反数满足 F1、F2。最大正段按包含 Tᵢ 解释，另保留相邻 R 段正位置的连续性与负号计数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states that a function satisfies '|f([n])| = (d−1)/(d+1)n and has no ZS (d,k)-blocks if and only if f ∈ F_{d,k}'. The Lean intervals R and T are exactly the 0-based forms of the paper's R_i and T_i, the maximal W encodes T_i (the paper's mathcal T_i), and cross-multiplication replaces the fractional equality without changing it.",
+     "readback": "For natural k, d, n with k ≥ 6 even, d ≥ 2, and (d+1)(k² − 2sk + 4s − 4) = 8n, where s is ((k−2)/2 mod 2), and for any ±1-valued f on n positions, |sum f| = (d−1)n/(d+1) and there is no zero-sum (d,k)-block if and only if either f or −f belongs to the family F^+_{d,k}: the s=0 branch prescribes R_i values as −1 and T_i values as +1, while the s=1 branch prescribes T_i as +1, the sum of each R_i, and the maximal +1 block around T_i together with conditions (iii) and (iv) on R_i(1) and R_{i+1}(1).",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ]
   },
   "A7865.claim_16": {
    "original": "Let $r, s, m , n$ be positive integers, let $f: [nm] \\rightarrow \\{-r,s\\}$ be a function on $[nm]$, and let $q = \\frac{1}{n} f([nm])$. Then $[nm]$ can be decomposed into $n$ disjoint $(2n-1)$-bounded gap sequences $S_1, S_2, \\ldots, S_n$ each of cardinality $m$, such that \\[ \\lambda(q,r,s,m) \\le f(S_j) \\le \\Lambda(q,r,s,m), \\] where $|S_j \\cap I_i| =1$ for all $1 \\le j \\le n$ and all $1 \\le i \\le m$.",
    "plain": "将区间按顺序切成 m 段，每段长 n。每段的排列指定每条序列恰取一点并分完所有位置。显式要求相邻下标之差至多 2n−1，并保留 λ、Λ 两侧界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states: “Then [nm] can be decomposed into n disjoint (2n−1)-bounded gap sequences S_1,...,S_n each of cardinality m, such that λ(q,r,s,m) ≤ f(S_j) ≤ Λ(q,r,s,m), where |S_j ∩ I_i|=1.” The Lean routing enforces the one-per-block condition and partitions all nm positions, while the adjacent-layer inequality is exactly the 2n−1 bounded-gap condition. The two implications in neighbour are equivalent to λ(total/n) ≤ path sum ≤ Λ(total/n).",
+     "readback": "For positive r,s,m,n and a {-r,s}-valued function on the first nm indices, there is a choice of one index from each of the m consecutive n-element blocks for each of n sequences, covering all indices, such that the gaps between consecutive selected indices are at most 2n-1 and every sequence sum lies between the largest attainable value not exceeding total/n and the smallest attainable value not less than total/n.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

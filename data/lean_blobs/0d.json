@@ -13269,6 +13269,39 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 19(1) claims that an exact-pairing/rigid object M makes both M⊗− and −⊗M exact in an arbitrary abelian ℂ-linear monoidal category; the Lean counterexample shows this fails when only a one-sided dual is available and the category is not braided. Requiring braiding (or two-sided duals) repairs the claim, and this holds in the paper's W_p-mod via Theorem 23. Thus the auxiliary proposition needs an additional hypothesis that all actual applications satisfy, while the desk-designated main Theorem 40 is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1088/1751-8113/46/44/445203",
+      "venue": "Journal of Physics A Mathematical and Theoretical",
+      "year": 2013,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-20T13:14:17Z",
+    "passed": false
    }
   },
   "A3243.claim_5": {
@@ -19736,6 +19769,40 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The printed counting lemma (Lemma 2 in the paper) permits the page sets U_{k+1},...,U_{k+ℓ} to overlap, so its sum can count the same common neighbor repeatedly and exceed the size of their union, as the Lean counterexample shows. The proof of Theorem 2 does rely on Lemma 2, but every application in the paper uses disjoint pages from the regularity partition (together with sufficiently large parts); adding those hypotheses repairs the lemma without restricting or falsifying Theorem 2's claimed scope.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1137/21m1390566",
+      "venue": "SIAM Journal on Discrete Mathematics",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: delta = 1/2, k = 2, G = K_6.\nU_1 = {0}, U_2 = {1}; W_1,...,W_6 are all six 2-subsets of {2,3,4,5}.\nEvery relevant vertex-pair consists of disjoint sets in K_6, so every\nnonempty subpair has density 1; hence every pair is eta-regular for all eta > 0.\nDensity of (U_1,U_2) is 1 >= delta = 1/2.\nRequired minimum number of labeled K_3 extensions: 6\nActual maximum number for a qualifying K_2 copy: 4\nHypotheses hold: True; required <= actual: False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# Paper's definitions, implemented independently.\n# Vertex set V = {0,1,2,3,4,5}; graph G is the complete graph K_6.\nV = tuple(range(6))\n\ndef adjacent(x, y):\n    # Simple graph: no loops; in K_6 every two distinct vertices are adjacent.\n    return x != y\n\ndef subsets_nonempty(S):\n    S = tuple(S)\n    for r in range(1, len(S) + 1):\n        for T in combinations(S, r):\n            yield T\n\ndef pair_edges(X, Y):\n    # Counts ordered pairs (x,y) in X x Y that are edges, as in the printed definition.\n    return sum(1 for x in X for y in Y if adjacent(x, y))\n\ndef pair_density(X, Y):\n    if len(X) == 0 or len(Y) == 0:\n        raise ZeroDivisionError(\"density is only used on nonempty sets\")\n    return Fraction(pair_edges(X, Y), len(X) * len(Y))\n\ndef regular_for_every_positive_eta(U, W):\n    \"\"\"\n    For this finite complete-graph instance, check the condition needed to be\n    eta-regular for every eta > 0 according to the paper's definition.\n    Any qualifying subset is nonempty when eta > 0, so it is enough to check\n    that all nonempty subpair densities equal the density of (U,W).\n    \"\"\"\n    if not U or not W:\n        return False\n    d0 = pair_density(U, W)\n    for X in subsets_nonempty(U):\n        for Y in subsets_nonempty(W):\n            if pair_density(X, Y) != d0:\n                return False\n    return True\n\n# Counterexample instance from the Lean refutation.\ndelta = Fraction(1, 2)\nk = 2\n\nU = [\n    (0,),   # U_1 = {0}\n    (1,),   # U_2 = {1}\n]\n\n# All six 2-subsets of {2,3,4,5}.\nfour = (2, 3, 4, 5)\nW = [tuple(c) for c in combinations(four, 2)]\nassert len(W) == 6 and all(len(w) == 2 for w in W)\n\n# Check that the hypotheses hold for every eta > 0.\npair_U12_density = pair_density(U[0], U[1])\nhypotheses_ok = (\n    pair_U12_density >= delta\n    and regular_for_every_positive_eta(U[0], U[1])\n)\n\nfor Ui in U:\n    for Wj in W:\n        hypotheses_ok = hypotheses_ok and regular_for_every_positive_eta(Ui, Wj)\n\n# Compute the required right-hand side exactly.\nrequired = sum(\n    (\n        pair_density(U[0], Wj) * pair_density(U[1], Wj) - delta\n    ) * Fraction(len(Wj), 1)\n    for Wj in W\n)\n\n# Union of all U_i and W_j neighborhood vertices.\nunion_W = sorted(set().union(*map(set, W)))\n\n# All possible copies of K_2 with u_1 in U_1, u_2 in U_2, and u_1 u_2 an edge.\ncopies_K2 = [\n    (u0, u1)\n    for u0 in U[0]\n    for u1 in U[1]\n    if adjacent(u0, u1)\n]\n\n# For each such K_2, count labeled K_3 copies obtained by a third vertex in union_W\n# adjacent to both fixed vertices.\nextension_counts = []\nfor u0, u1 in copies_K2:\n    cnt = 0\n    for v in union_W:\n        if v != u0 and v != u1 and adjacent(u0, v) and adjacent(u1, v):\n            cnt += 1\n    extension_counts.append(cnt)\n\nactual_best = max(extension_counts) if extension_counts else 0\n\nfails = hypotheses_ok and (Fraction(actual_best, 1) < required)\n\nprint(\"Instance: delta = 1/2, k = 2, G = K_6.\")\nprint(\"U_1 = {0}, U_2 = {1}; W_1,...,W_6 are all six 2-subsets of {2,3,4,5}.\")\nprint(\"Every relevant vertex-pair consists of disjoint sets in K_6, so every\")\nprint(\"nonempty subpair has density 1; hence every pair is eta-regular for all eta > 0.\")\nprint(\"Density of (U_1,U_2) is 1 >= delta = 1/2.\")\nprint(f\"Required minimum number of labeled K_3 extensions: {required}\")\nprint(f\"Actual maximum number for a qualifying K_2 copy: {actual_best}\")\nprint(f\"Hypotheses hold: {hypotheses_ok}; required <= actual: {required <= actual_best}\")\n\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第2节的引理2，在 δ=1/2、k=2、环境图为 K_6 且 U_1={0}、U_2={1}、W_1 到 W_6 为 {2,3,4,5} 的全部六个二元子集时，所找到的 K_2 应包含至少 6 个对应的 K_3 标号副本，实际最多为 4 个。",
+    "at": "2026-12-20T13:14:17Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:14:17Z"
    }
   },
   "A3471.claim_3": {
