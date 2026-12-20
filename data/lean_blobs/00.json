@@ -49580,6 +49580,26 @@
      "effort": "unknown"
     }
    }
+  },
+  "A8904.claim_1": {
+   "original": "At any iteration k, CQL expands the difference in expected Q-values under the behavior policy pi_beta(a|s) and mu_k, such that for large enough values of alpha_k, we have that for all s, E_{pi_beta(a|s)}[Qhat^k(s,a)] - E_{mu_k(a|s)}[Qhat^k(s,a)] > E_{pi_beta(a|s)}[Q^k(s,a)] - E_{mu_k(a|s)}[Q^k(s,a)].",
+   "plain": "修订 A4281.claim_1：根据审核意见补齐两个隐含前提——1) k ≥ 1（因为第 0 步未执行 CQL 更新，alpha_0 未被使用）；2) 对所有状态 s 有 mu_k(s) ≠ beta(s)（对应原文证明中除以严格正的 Delta_hat^k = mu_k^T ((mu_k - pi_beta) / pi_beta) > 0）。在此前提下附完整 Lean 证明：CQL 惩罚项贡献系数 sum_a (mu_k(s,a) - beta(s,a))^2 / beta(s,a) > 0，故固定此前各步 alpha 后，存在足够大的 alpha_0 使所有 alpha ≥ alpha_0 在每个状态 s 上满足严格不等式。本次仅修订 Theorem 3.4，不重交其他已过审条目。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8904,
+    "at": "2026-12-20T17:34:49Z",
+    "module": "Audit.A8904",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
   }
  }
 }

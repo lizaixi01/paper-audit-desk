@@ -114381,8 +114381,8 @@
   "wzhyhxn": {
    "user": "wzhyhxn",
    "points": 1168.3,
-   "todo": 53,
-   "wait": 102,
+   "todo": 52,
+   "wait": 103,
    "done": 66,
    "act_papers": 9,
    "claimed": 0,
@@ -114933,12 +114933,6 @@
      "title": "Conservative Q-Learning for Offline Reinforcement Learning",
      "rows": [
       {
-       "id": "A4281.claim_1",
-       "k": "disputed",
-       "label": "Theorem 3.4",
-       "why": "Theorem 3.4 states: \"At any iteration k, CQL expands the difference in expected Q-values under the behavior policy \\pi_\\beta(a|s) and \\mu_k, such that for large enough values of \\alpha_k, we have that \\forall s, \\E_{\\pi_\\beta(a|s)}[\\hat{Q}^k(s, a)] - \\E_{\\mu_k(a|s)}[\\hat{Q}^k(s, a)] > \\E_{\\pi_\\beta("
-      },
-      {
        "id": "A4282.claim_1",
        "k": "disputed",
        "label": "Theorem D.1",
@@ -114958,6 +114952,11 @@
        "id": "A8767.claim_1",
        "k": "pending",
        "label": "Theorem D.3"
+      },
+      {
+       "id": "A8904.claim_1",
+       "k": "pending",
+       "label": "Theorem 3.4"
       },
       {
        "id": "A3829.claim_1",
@@ -115094,7 +115093,7 @@
        "id": "A3735.claim_1",
        "label": "Theorem 3.4",
        "why": "Printed: \"At any iteration $k$, CQL expands the difference in expected Q-values under the behavior policy $\\pi_\\beta(a|s)$ and $\\mu_k$, such that for large enough values of $\\alpha_k$, we have that $\\forall s, E_{\\pi_\\beta}[\\hat Q^k]-E_{\\mu_k}[\\hat Q^k] > E_{\\pi_\\beta}[Q^k]-E_{\\mu_k}[Q^k]$\". In the Lean the tuned coefficient α_k enters the update from iterate k−1 to k together with μ(k−1) (`α (n+1) * ((μ n − β)/β)`), whereas the gap is measured with μ k. Hence the coefficient of α in the differe",
-       "replacement": "A4281",
+       "replacement": "A8904",
        "matched": true
       },
       {
@@ -115150,7 +115149,7 @@
        "id": "A3751.claim_1",
        "label": "Theorem 3.4",
        "why": "Printed: \"At any iteration $k$, CQL expands the difference in expected Q-values under the behavior policy $\\behavior$ and $\\mu_k$, such that for large enough values of $\\alpha_k$ ... > ...\". The Lean only assumes each μ_n is a policy, so μ_k = β is allowed; then the CQL penalty vanishes, CQLIter = TrueIterSeq and the strict inequality reads 0 > 0, so the proposition is false as written. The proof's threshold divides by Δ̂^k = Σ_a(μ_k−β)²/β, i.e. the non-degeneracy μ_k(s) ≠ β(s) (per state) is an",
-       "replacement": "A4281",
+       "replacement": "A8904",
        "matched": true
       },
       {
@@ -115192,7 +115191,7 @@
        "id": "A3760.claim_1",
        "label": "Theorem 3.4",
        "why": "Printed: \"At any iteration $k$, CQL expands the difference in expected Q-values under the behavior policy $\\behavior(\\ba|\\bs)$ and $\\mu_k$, such that for large enough values of $\\alpha_k$, we have that $\\forall \\bs, ~\\E_{\\behavior}[\\hat{Q}^k] - \\E_{\\mu_k}[\\hat{Q}^k] > \\E_{\\behavior}[Q^k] - \\E_{\\mu_k}[Q^k]$\". The Lean adds the extra premise `∀ s, μ k s ≠ β s`, which the printed theorem never states; it is exactly what makes Δ̂^k = Σ(μ−β)²/β strictly positive, so the Lean silently repairs the prin",
-       "replacement": "A4281",
+       "replacement": "A8904",
        "matched": true
       },
       {
@@ -115234,7 +115233,7 @@
        "id": "A3764.claim_1",
        "label": "Theorem 3.4",
        "why": "The paper says: \"At any iteration $k$, CQL expands the difference in expected Q-values under the behavior policy $\\behavior$ and $\\mu_k$, such that for large enough values of $\\alpha_k$ ... > ...\". The Lean quantifies k over all of ℕ, but at k=0 both CQLIter and TrueIterSeq are q0 by definition, so the two sides are equal and the strict '>' can never hold, for any α₀. Likewise μ_k = β is allowed by the hypotheses, which makes the CQL penalty identically zero and again forces equality; the proof'",
-       "replacement": "A4281",
+       "replacement": "A8904",
        "matched": true
       },
       {
@@ -115329,6 +115328,13 @@
        "matched": true
       },
       {
+       "id": "A4281.claim_1",
+       "label": "Theorem 3.4",
+       "why": "Theorem 3.4 states: \"At any iteration k, CQL expands the difference in expected Q-values under the behavior policy \\pi_\\beta(a|s) and \\mu_k, such that for large enough values of \\alpha_k, we have that \\forall s, \\E_{\\pi_\\beta(a|s)}[\\hat{Q}^k(s, a)] - \\E_{\\mu_k(a|s)}[\\hat{Q}^k(s, a)] > \\E_{\\pi_\\beta(a|s)}[Q^k(s, a)] - \\E_{\\mu_k(a|s)}[Q^k(s, a)].\" First, quantifying over k : Nat includes k = 0, where no CQL update has occurred (both sequences equal q0 and alpha_seq 0 is unused), making the strict ",
+       "replacement": "A8904",
+       "matched": true
+      },
+      {
        "id": "A4284.claim_1",
        "label": "Theorem D.3",
        "why": "Theorem D.3 states: \"For any policy $\\policy(\\ba|\\bs)$, any $\\alpha > 0$, and for all $k > 0$, the value of the policy., $\\hat{V}^{k+1}_\\nu$ under Q-function iterates from $\\nu-$CQL, $\\hat{Q}^{k+1}_\\nu(\\bs, \\ba)$ is guaranteed to be a lower bound on the exact value iterate, $\\hat{V}^{k+1}$, only if $\\nu(\\ba|\\bs) = \\behavior(\\ba|\\bs)$.\" In `claim_1`, `M`, `π`, `q0`, `γ`, `α`, and `k` are universally quantified outside the implication `(... → ν = β)` instead of inside the antecedent, turning the c",
@@ -115343,8 +115349,8 @@
       6,
       10
      ],
-     "todo": 2,
-     "wait": 9,
+     "todo": 1,
+     "wait": 10,
      "done": 10,
      "act": true
     },
