@@ -51225,11 +51225,49 @@
   },
   "A8402.claim_5": {
    "original": "p. 4. Initial coordinate space.",
-   "plain": "取前 floor(log₂|A|) 个坐标，控制所需平移数。"
+   "plain": "取前 floor(log₂|A|) 个坐标，控制所需平移数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8402,
+     "verdict": "ok",
+     "note": "The paper states that “A is contained in a union of at most O(σ[A]^{30}) translates of F_2^{\\lfloor \\log_2 |A| \\rfloor}.” Using an arbitrary finite ordered index set I and its first floor(log₂ |A|) elements is equivalent to F_2^n by an order-preserving relabeling, and the coordinate-subspace and nonempty hypotheses are retained.",
+     "readback": "There exists a positive constant C such that every nonempty SMD A in a finite F_2^I can be covered by at most C·σ(A)^30 translates of the coordinate subspace supported on the first floor(log₂ |A|) elements of I.",
+     "at": "2026-12-20T21:10:50Z"
+    }
+   ]
   },
   "A8402.claim_9": {
    "original": "p. 5. All parts.",
    "plain": "逐纤维压缩保持大小，满足包含判据、幂等性和单调性。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8402,
+     "verdict": "ok",
+     "note": "The paper states: “Let J ⊆ I. (i) If A ⊆ F_2^I, then |C_J(A)| = |A|, and in particular C_J(A) ⊆ A iff C_J(A) ⊇ A iff C_J(A) = A. (ii) ... C_J(C_J(A)) = C_J(A). ... (iii) If A ⊆ B ... then C_J(A) ⊆ C_J(B).” The Lean proposition matches all three parts, using finite subsets of ℕ to represent vectors in F_2^I and Mathlib's colex order for the paper's lexicographic initial segments; the equivalent indexing of fibres by x rather than x restricted to I \\ J does not change their contents.",
+     "readback": "For every finite index set I, every subset J of I, and every family A of subsets of I, let C be the family obtained by replacing each J-fibre of A by the initial segment of the same cardinality in colexicographic order on subsets of J. Then C has the same cardinality as A; C is contained in A exactly when C = A, and A is contained in C exactly when C = A; applying the compression a second time leaves C unchanged; and the compression is monotone, so A contained in B implies that the compression of A is contained in the compression of B.",
+     "at": "2026-12-20T21:10:50Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8402,
+    "at": "2026-12-20T21:10:50Z",
+    "module": "Audit.A8402",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
