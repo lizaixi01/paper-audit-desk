@@ -16662,45 +16662,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  e ≥ 0\n  d ≥ 0\n  d - e ≤ 0\n  c ≥ 0\n  c - d ≤ -1\nwhere\n c := τ\n d := ↑L\n e := ↑i",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  d ≥ 0\n  c ≥ 1\n  c - d ≤ 0\nwhere\n c := ↑L\n d := ↑i",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  e ≥ 1\n  d ≥ 0\n  c ≥ 0\n  c - d - e ≤ 0\n  c - e ≥ 1\nwhere\n c := ↑L\n d := ↑i\n e := if -τ ≤ 0 then 0 else -τ",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  e ≥ 0\n  d ≥ 0\n  d - e ≤ 0\n  c ≤ -1\n  c + d ≥ 1\nwhere\n c := τ\n d := ↑L\n e := ↑i"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3351s3.lean:59:4: error: unsolved goals",
-     ".check/Sub_S3351s3.lean:77:4: error: unsolved goals",
-     ".check/Sub_S3351s3.lean:115:29: error: omega could not prove the goal:"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The only substantive gap is the degeneracy guards on the universally quantified parameters. First: \"∀ (q M N L Z : ℕ), 0 < q → 0 < N → 0 < L → 1 ≤ Z → ∀ (fam : Fin M → Fin N → ℕ → ZMod q), IsZCCS fam L Z → M ≤ N * (L / Z)\". Second: \"∀ (q M N L Z : ℕ) (Fam : Fin M → Fin N → Fin L → ZMod q), IsZCCS q M N L Z Fam → M ≤ N * (L / Z) ∧ (M = N * (L / Z) → IsOptimal M N L Z)\" — no 0 < q, 0 < N, 0 < L, 1 ≤ Z. Hence the second also asserts the bound for Z = 0 (and L = 0, N = 0), where every ZCZ clause (1 ≤ |τ| ≤ Z-1, |τ| ≤ Z-1) is vacuous and the τ = 0 clause holds automatically, so e.g. q = 2, M = N = L = 1, Z = 0 satisfies its IsZCCS while N*(L/0) = 0 < M. The other apparent gaps are harmless: ℕ → ZMod q vs Fin L → ZMod q (both correlations only read indices < L and both give 0 for |τ| ≥ L), xi written as exp(2*π*I/q) vs exp(I*2*π/q), natAbs < Z vs |τ| ≤ Z-1, and the second's trailing \"M = N*(L/Z) → IsOptimal\" conjunct, which is true by definition. So second → first, but not conversely.",
-      "why": "The paper's Lemma (Feng-2013) is about a q-ary (M,N,L,Z)-ZCCS: an alphabet Z_q with q ≥ 2, N ≥ 1 row sequences of positive length L, and a genuine zero-correlation-zone width Z ≥ 1, so the degenerate parameters (Z = 0, L = 0, N = 0, q = 0) are outside its scope and the first statement's guards are the faithful reading. The second, by quantifying over all naturals with no guards, claims the bound even when the ZCZ conditions are empty (Z = 0), which the paper never asserts and which is outright false.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "claim_3 has '∀ (q M N L Z : ℕ), 0 < q → 0 < N → 0 < L → 1 ≤ Z → ∀ (fam : Fin M → Fin N → ℕ → ZMod q), IsZCCS fam L Z → M ≤ N * (L / Z)', whereas claim_1 has '∀ (q M N L Z : ℕ) (Fam : Fin M → Fin N → Fin L → ZMod q), IsZCCS q M N L Z Fam → M ≤ N * (L / Z) ∧ (M = N * (L / Z) → IsOptimal M N L Z)' with no positivity hypotheses on q, N, L or Z.",
-      "why": "The paper's (M,N,L,Z)-ZCCS implicitly assumes positive parameters and Z≥1, as required for ⌊L/Z⌋ and a genuine correlation zone; the first statement makes these explicit, whereas the second admits degenerate cases such as L=0 or Z=0 where IsZCCS can hold vacuously but the bound fails, and its optimality clause is tautological from its definition.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
    }
   },
   "A3351.claim_11": {
@@ -23483,12 +23444,8 @@
     "revived": 2
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase hi\nV : Type\ninst✝ : Fintype V\nG : SimpleGraph V\nI : V → Bool\nhI : Audit.A3613.Stable G I\n⊢ {v | I v = true} ∈ Audit.A3613s26.indepSets G",
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase i_surj.refine_1\nV : Type\ninst✝ : Fintype V\nG : SimpleGraph V\nJ : Finset V\nhJ : J ∈ Audit.A3613s26.indepSets G\nu v : V\nhuv : G.Adj u v\nhu : u ∈ J\nhv : v ∈ J\n⊢ False",
-     "`simp` made no progress"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -23623,10 +23580,8 @@
     "revived": 2
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
-    ]
+    "tries": 2,
+    "errors": []
    }
   },
   "A3619.claim_8": {
