@@ -50704,6 +50704,16 @@
   "A8166.claim_5": {
    "original": "$\\Omega_{\\mathrm{seq}} = \\{(\\lambda_{k_1} + \\dots + \\lambda_{k_r}) - (\\lambda_{j_1} + \\dots + \\lambda_{j_r}) \\mid k_1,\\dots,k_r,j_1,\\dots,j_r \\in \\{1,2\\}\\} = \\Omega_{\\mathrm{par}} = \\{-r, \\dots, r\\}$, and a quantum model with $r$ sequential repetitions of the single-qubit Pauli encoding can be expressed as a truncated Fourier series of degree $r$.",
    "plain": "对任意 $r \\ge 1$ 与任意单比特泡利序列 $\\sigma_1, \\dots, \\sigma_r \\in \\{\\sigma_x, \\sigma_y, \\sigma_z\\}$，顺序重复编码的频率谱 $\\Omega_{\\mathrm{seq}}$（$2r$ 个 $\\pm 1/2$ 之和差）恰好等于 $\\{-r, \\dots, r\\} = \\Omega_{\\mathrm{par}}$；且对任意环境维数 $d_{\\mathrm{env}} \\ge 1$、任意酉门序列 $W^{(0)}, \\dots, W^{(r)}$ 与任意厄米可观测量 $M$，对应 $r$ 层顺序电路模型必可表为次数至多 $r$ 的截断傅里叶级数 $\\sum_{n=-r}^r c_n e^{inx}$（满足 $c_n = c_{-n}^*$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8166,
+     "verdict": "problem",
+     "note": "The printed text introduces this case as considering L = r > 1 layers, so r = 1 is excluded there. The Lean claim assumes only 0 < r, thereby adding the boundary case r = 1. The frequency computation and Fourier representation otherwise match the paper, but the strict printed bound has been relaxed.",
+     "readback": "For a positive number r of sequential Pauli encodings on one qubit, with arbitrary unitary blocks and a Hermitian observable, the eigenvalue-difference spectrum obtained from two sums of r numbers each equal to plus or minus one half is exactly the integers from -r through r. Consequently the model function is a real truncated Fourier series of degree r with coefficients satisfying c_n = conjugate(c_{-n}).",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50722,6 +50732,16 @@
   "A8166.claim_6": {
    "original": "$K \\leq \\frac{d^{2L}}{2} - 1$.",
    "plain": "对任意非退化的编码门维数 $d \\ge 2$、层数 $L \\ge 1$ 与厄米生成元 $H \\in \\mathbb{C}^{d \\times d}$，频率谱大小 $K = (|\\Omega| - 1)/2$ 满足 $K \\le \\frac{d^{2L}}{2} - 1$。注：退化情形 $d = 1$ 或 $L = 0$ 时 $|\\Omega| = 1$、$K = 0 > \\frac{1}{2} - 1 = -\\frac{1}{2}$，印刷版默认编码门至少作用于一个量子比特（$d \\ge 2$）且至少有一层（$L \\ge 1$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8166,
+     "verdict": "problem",
+     "note": "The printed definition in this paragraph has the mixed/repeated-index expression lambda_{j_1}+... ending at lambda_{k_L} in each sum. The Lean proposition instead uses the evidently intended, and earlier correctly stated, form: one sum over an entire j tuple minus one sum over an entire k tuple. This is another case where a printed index error was silently corrected. The stated inequality itself matches K <= d^(2L)/2 - 1.",
+     "readback": "For a Hermitian d-by-d encoding Hamiltonian with d at least 2 and L at least 1 encoding repetitions, let Omega be the set of differences between sums of L eigenvalues selected for one multi-index and sums of L eigenvalues selected for another multi-index. Then (|Omega|-1)/2 is at most d^(2L)/2 - 1.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51638,15 +51658,45 @@
   },
   "A8428.claim_13": {
    "original": "p. 5. Let $\\theta>0$ and $\\epsilon>0$ be sufficiently small constants with $\\theta< \\frac{1}{100r^5\\ell}$ and $2\\epsilon< \\theta^3$. We denote \\begin{equation}  W := \\cup_{i = 1}^{r} \\{v \\in V_i |\\ d_{V_i}(v) \\geq 2\\theta n \\}, \\end{equation} and \\begin{equation}  L := \\bigg\\{v \\in V(G) |\\ d(v) \\leq \\bigg( 1 - \\frac{1}{r} - 3r\\epsilon^{\\frac{1}{3}} \\bigg)n\\bigg\\}. \\end{equation} Then $|L| \\leq \\epsilon^{\\frac{1}{3}} n$ and $W \\subseteq L$.",
-   "plain": "沿用引理 3.3 的分割。先取充分大的 ℓ，再按文中不等式依次取充分小的正 θ、ε，最后令 n 充分大。低度点少，部内高度点都在其中。"
+   "plain": "沿用引理 3.3 的分割。先取充分大的 ℓ，再按文中不等式依次取充分小的正 θ、ε，最后令 n 充分大。低度点少，部内高度点都在其中。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8428,
+     "verdict": "ok",
+     "note": "The paper defines W and L exactly as above and concludes “|L| ≤ ε^{1/3}n and W ⊆ L.” Lean preserves the ≥ in W's definition, the ≤ in L's definition, both parameter inequalities, and the inclusion direction. Positive ε and θ ensure that the real cube-root and power expressions do not encounter junk values.",
+     "readback": "For sufficiently large ℓ > max(C, |V(F)|), sufficiently small positive θ with θ < 1/(100 r⁵ℓ), sufficiently small positive ε with 2ε < θ³, and sufficiently large n, let W be the vertices whose degree inside their own partition class is at least 2θn and let L be the vertices whose total degree is at most (1 − 1/r − 3rε^{1/3})n. Then |L| ≤ ε^{1/3}n and W is a subset of L.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ]
   },
   "A8428.claim_15": {
    "original": "p. 9. $L$ is empty and $e(G[V_i])\\leq a$ for each $i\\in [r]$.",
-   "plain": "低度点集为空，且每一部至多有 a 条内边。"
+   "plain": "低度点集为空，且每一部至多有 a 条内边。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8428,
+     "verdict": "ok",
+     "note": "The paper says: “$L$ is empty and $e(G[V_i])\\leq a$ for each $i\\in [r]$.” Lean's poor set is exactly the paper's L, using the same non-strict degree bound, and inside counts precisely e(G[V_i]). The partition and extremal assumptions are supplied by the surrounding cutCase context.",
+     "readback": "In every admissible extremal situation—r ≥ 2, χ(F)=r+1, extremal graphs obtained from balanced r-partite Turán graphs by adding a bounded number a of edges, sufficiently large n and suitable small θ and ε, an F-free n-vertex graph G of maximum spectral radius, and a maximum-crossing near-balanced r-partition—the set of vertices of degree at most (1−1/r−3r ε^(1/3))n is empty, and every part induces at most a edges.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ]
   },
   "A8428.claim_16": {
    "original": "p. 10. For any $i\\in [r]$, let $B_i=\\{u\\in V_i|\\ d_{V_i}(u)\\geq 1\\}$ and $C_i=V_i\\setminus B_i$. Then (1) $|B_i|\\leq 2a$; (2) For every vertex $u\\in C_i$, $u$ is adjacent to all vertices of $V\\setminus V_i$.",
-   "plain": "每部有部内邻居的点至多 2a 个，其余点与部外所有点相邻。"
+   "plain": "每部有部内邻居的点至多 2a 个，其余点与部外所有点相邻。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8428,
+     "verdict": "ok",
+     "note": "The paper states: “$|B_i|\\leq 2a$” and “For every vertex $u\\in C_i$, $u$ is adjacent to all vertices of $V\\setminus V_i$.” Lean's marked set is B_i because it consists of vertices with positive internal degree, and its complement in the part is C_i. The statement matches both parts.",
+     "readback": "In the same admissible extremal context, for every part i, at most 2a vertices of that part have at least one neighbor within the part, and every vertex of the part having no neighbor within its own part is adjacent to every vertex outside that part.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ]
   },
   "A8428.claim_17": {
    "original": "p. 11. For any $u\\in V(G)$,  $x_u\\geq 1-\\frac{20a^2r^2}{n}$.",

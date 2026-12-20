@@ -49807,6 +49807,16 @@
   "A8172.claim_6": {
    "original": "The output of Algorithm 1 with $N(\\mathbf{f})= \\frac{1}{2} \\|\\mathbf{f}\\|^2$, $\\ell = \\ell_{\\mathrm{LR}}$ is an $\\epsilon_p$-differentially private approximation to logistic regression. The output of Algorithm 2 with $N(\\mathbf{f}) = \\frac{1}{2} \\|\\mathbf{f}\\|^2$, $c=\\frac{1}{4}$, and $\\ell = \\ell_{\\mathrm{LR}}$, is an $\\epsilon_p$-differentially private approximation to logistic regression.",
    "plain": "对任意 $n \\ge 1$、$d \\ge 0$、$\\Lambda > 0$、$\\epsilon_p > 0$ 及相邻有效数据集 $\\mathcal{D}, \\mathcal{D}'$，取 $N(\\mathbf{f}) = \\frac{1}{2}\\|\\mathbf{f}\\|_2^2$ 与逻辑斯蒂损失 $\\ell_{\\mathrm{LR}}(z) = \\log(1 + e^{-z})$，Algorithm 1 与 Algorithm 2（取 $c = 1/4$）的输出测度均为概率测度，且同时满足 Definition 2 与 Definition 3 的 $\\epsilon_p$-差分隐私。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "problem",
+     "note": "The paper's corollary says that Algorithm 1 and Algorithm 2 with the logistic loss are ε-differentially private approximations to logistic regression, in a paper whose binary label set is \"Y = {-1,+1}.\" The Lean statement again allows all labels with |y| ≤ 1 instead of the printed two-point label set. The constants 1/4 and β = nλε/2 match, but the quantified input domain is not the printed one.",
+     "readback": "For every n,d > 0, λ,ε > 0, and every adjacent pair of unit-ball-feature datasets whose labels have magnitude at most 1, both output-perturbation logistic-regression distributions—the radial-noise distribution centered at the ERM logistic-regression solution with β = nλε/2—and the objective-perturbation distributions using the logistic loss with c = 1/4 are probability measures satisfying both forms of ε-differential privacy.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50642,7 +50652,17 @@
   },
   "A8428.claim_12": {
    "original": "p. 4. For every  $\\epsilon > 0$, there exists an integer $n_0$ such that if $n\\geq n_0$,  then $$e(G) \\geq e(T_{n,r}) - \\epsilon n^2.$$ Furthermore, $G$ has a partition $V(G) = V_1 \\cup \\ldots \\cup V_{r}$ such that $\\sum_{1\\leq i<j\\leq r}e(V_i,V_j)$ attains the maximum, and \\[ \\sum_{i=1}^{r} e(V_i) \\leq \\epsilon n^2, \\] and for each $i \\in [r]$, \\[ \\left(\\frac{1}{r} - 3\\sqrt{\\epsilon}\\right)n < |V_i| < \\left(\\frac{1}{r} + 3\\sqrt{\\epsilon}\\right)n. \\]",
-   "plain": "给定任意正误差，充分大时有边数下界，且存在兼顾部内边数与各部规模的最大割。"
+   "plain": "给定任意正误差，充分大时有边数下界，且存在兼顾部内边数与各部规模的最大割。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8428,
+     "verdict": "ok",
+     "note": "The paper says that for every ε > 0, eventually e(G) ≥ e(T_{n,r}) − εn², and that G admits a maximum-crossing partition with total internal edges ≤ εn² and (1/r − 3√ε)n < |V_i| < (1/r + 3√ε)n. The Lean nearEq predicate captures each clause and uses the same strict inequalities. The natural-number subtraction for internal edges is safe because crossing edges are a subset of all edges.",
+     "readback": "For every ε > 0, under the standing hypotheses and for all sufficiently large n, e(G) ≥ e(T_{n,r}) − εn² and there is a surjective partition of the vertices into r classes that maximizes the number of crossing edges, has at most εn² internal edges in total, and has every class size strictly within 3√ε n of n/r.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ]
   },
   "A8447.claim_5": {
    "original": "p. 4. For $n \\ge 2$, $f(n, 3)=n+3$.",

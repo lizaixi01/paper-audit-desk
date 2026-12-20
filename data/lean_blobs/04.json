@@ -49991,6 +49991,30 @@
   "A8166.claim_4": {
    "original": "$S(x) = e^{-i\\frac{x}{2}\\sigma_r} \\otimes \\dots \\otimes e^{-i\\frac{x}{2}\\sigma_1} = e^{-ixH}$ with $\\sigma_j \\in \\{\\sigma_x, \\sigma_y, \\sigma_z\\}$ has eigenvalues $\\lambda_p = p - r/2$ ($p \\in \\{0, \\dots, r\\}$) and frequency spectrum $\\Omega_{\\mathrm{par}} = \\{-r, -(r-1), \\dots, 0, \\dots, r-1, r\\}$.",
    "plain": "对任意 $r \\in \\mathbb{N}$ 与任意泡利矩阵选择 $\\sigma_1, \\dots, \\sigma_r \\in \\{\\sigma_x, \\sigma_y, \\sigma_z\\}$，并行编码算符 $\\bigotimes_{q=1}^r e^{-i\\frac{x}{2}\\sigma_q}$ 等于 $e^{-ix H_{\\mathrm{par}}}$（$H_{\\mathrm{par}} = \\frac{1}{2} \\sum_{q=1}^r \\sigma_q^{(q)}$），且 $H_{\\mathrm{par}}$ 为厄米算符，其特征值集合恰好为 $\\{p - r/2 \\mid p \\in \\{0, \\dots, r\\}\\}$，频率谱恰好为 $\\Omega_{\\mathrm{par}} = \\{-r, -(r-1), \\dots, r\\}$。注：第 3 节示例式 (eq:pauli_onsite)（L347）写 $H_m = \\sum_{i=1}^m \\sigma_q^{(i)}$ 漏掉了此处 L251 的因子 $1/2$；若字面去掉 $1/2$，特征值之差全为偶数，$1 \\notin \\Omega_{H_m}$，将不满足 L373 所称的通用哈密顿量族条件，本条按第 2.2 节 L251 的正确因子 $1/2$ 形式化。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8166,
+     "verdict": "ok",
+     "note": "The paper states that r parallel single-qubit Pauli rotations yield r+1 distinct possible eigenvalues p - r/2 and frequency spectrum {-r,...,0,...,r}. The Lean proposition reproduces the tensor-product encoding, the eigenvalue characterization, and the inclusive difference range from -r to r.",
+     "readback": "For any number r of qubits and any choice of a Pauli matrix on each qubit, the tensor product of the r Pauli-rotation encodings exp(-i x sigma_q/2) equals exp(-i x H), where H is the sum of the r local operators sigma_q/2. The eigenvalues occurring in H are exactly p - r/2 for integers p between 0 and r, and the set of eigenvalue differences is exactly the set of integers from -r to r.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8166,
+    "at": "2026-12-20T22:26:21Z",
+    "module": "Audit.A8166",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50027,6 +50051,16 @@
   "A8172.claim_8": {
    "original": "Let $\\mathbf{f}_{\\mathrm{priv}}$ be the output of Algorithm 2 with $\\ell = \\ell_{\\mathrm{Huber}}$, $c=\\frac{1}{2h}$, and $N(\\mathbf{f}) = \\frac{1}{2} \\|\\mathbf{f}\\|_2^2$. For any set $\\mathcal{S}$ of possible values of $\\mathbf{f}_{\\mathrm{priv}}$, and any pair of datasets $\\mathcal{D}$, $\\mathcal{D}'$ which differ in the private value of one person $(\\mathbf{x}_n, y_n)$, $e^{-\\epsilon_p} \\mathbb{P}(\\mathcal{S} \\mid \\mathcal{B} = \\mathcal{D}') \\le \\mathbb{P}(\\mathcal{S} \\mid \\mathcal{B} = \\mathcal{D}) \\le e^{\\epsilon_p} \\mathbb{P}(\\mathcal{S} \\mid \\mathcal{B} = \\mathcal{D}')$.",
    "plain": "对任意 $n \\ge 1$、$d \\ge 0$、$\\Lambda > 0$、$\\epsilon_p > 0$、Huber 参数 $h > 0$ 及相邻有效数据集 $\\mathcal{D}, \\mathcal{D}'$，取 $N(\\mathbf{f}) = \\frac{1}{2}\\|\\mathbf{f}\\|_2^2$、Huber 损失 $\\ell_{\\mathrm{Huber}}$（eq:Huber）及 $c = \\frac{1}{2h}$，Algorithm 2 的输出测度为概率测度，且对所有可测集 $\\mathcal{S} \\subseteq \\mathbb{R}^d$ 满足 Definition 3 的 $\\epsilon_p$-差分隐私（通过排除有限个非二阶可微超平面并证明其分段仿射像 Lebesgue 测度为零完成严格证明）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "problem",
+     "note": "The printed corollary gives the probability inequality for Algorithm 2 with loss l_huber, c = 1/(2h), and N(f) = (1/2)||f||², in the paper's binary setting with labels ±1. Lean matches the Huber formula, constant, and inequality direction, but weakens the label restriction to |y| ≤ 1. Thus the quantified instance domain is broader than the printed one.",
+     "readback": "For every n,d > 0, λ,ε,h > 0, and every adjacent pair of unit-ball-feature datasets with labels of magnitude at most 1, the output distribution of Algorithm 2 with the Huber loss, L2 regularizer and c = 1/(2h) is a probability measure, and for every measurable set S its measures under D and D' obey exp(-ε) μ_D'(S) ≤ μ_D(S) ≤ exp(ε) μ_D'(S).",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50045,6 +50079,30 @@
   "A8172.claim_9": {
    "original": "Let $X$ be a random variable drawn from the distribution $\\Gamma(k, \\theta)$, where $k$ is an integer. Then, $\\mathbb{P}(X < k \\theta \\log(k/\\delta)) \\ge 1 - \\delta$.",
    "plain": "设整数 $k \\ge 1$，尺度参数 $\\theta > 0$，$\\delta > 0$。显式定义 $\\Gamma(k, \\theta)$ 概率密度测度（及指数分布 $\\mathrm{Exp}(\\theta) = \\Gamma(1, \\theta)$），证明 $\\Gamma(k, \\theta)$ 恰好等于 $k$ 个独立同分布 $\\mathrm{Exp}(\\theta)$ 随机变量之和的分布且为概率测度，并证明 $\\mathbb{P}_{X \\sim \\Gamma(k, \\theta)}(X < k\\theta\\log(k/\\delta)) \\ge 1 - \\delta$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "ok",
+     "note": "The printed lemma says: \"Let X be a random variable drawn from the distribution Γ(k, θ), where k is an integer. Then P(X < k θ log(k/δ)) ≥ 1 − δ.\" Lean uses the standard shape-k, scale-θ gamma density, keeps the strict inequality via Set.Iio, and requires k > 0 and positive scale/confidence, avoiding the undefined k = 0 and negative-index cases.",
+     "readback": "For every positive integer k and every θ,δ > 0, the normalized gamma distribution with shape k and scale θ equals the law of a sum of k independent exponential variables of scale θ, has total mass 1, and assigns probability at least 1 − δ to the strict event X < kθ log(k/δ).",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8172,
+    "at": "2026-12-20T22:26:21Z",
+    "module": "Audit.A8172",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

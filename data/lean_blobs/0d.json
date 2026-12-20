@@ -47212,11 +47212,49 @@
   },
   "A8428.claim_6": {
    "original": "p. 3. Let $r\\ge 2, 1/\\ln n < c < r^{-8(r+21)(r+1)}, 0< \\varepsilon < 2^{-36}r^{-24}$ and $G$ be a graph on $n$ vertices. If $\\lambda (G) > (1- \\frac{1}{r} - \\varepsilon )n$, then one of the following statements holds: \\\\ (a) $G$ contains a $K_{r+1}(\\lfloor c\\ln n\\rfloor , \\ldots ,\\lfloor c\\ln n\\rfloor,\\lceil n^{1-\\sqrt{c}}\\rceil)$; \\\\ (b) $G$ differs from $T_{n,r}$ in fewer than $(\\varepsilon^{1/4} + c^{1/(8r+8)})n^2$ edges.",
-   "plain": "保留两种严格阈值和取整方向。大部图只需保留跨部边，编辑距离按重标号后边集的对称差计。"
+   "plain": "保留两种严格阈值和取整方向。大部图只需保留跨部边，编辑距离按重标号后边集的对称差计。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8428,
+     "verdict": "ok",
+     "note": "The paper states: “If λ(G) > (1−1/r−ε)n, then ... (a) G contains a K_{r+1}(⌊c ln n⌋,...,⌊c ln n⌋,⌈n^{1−√c}⌉); ... (b) G differs from T_{n,r} in fewer than (ε^{1/4}+c^{1/(8r+8)})n² edges.” The Lean partition condition captures containment of that complete multipartite subgraph without forcing it to be induced, and the strict “fewer than” and spectral threshold are preserved. The extra n>1 restriction is implicit in the printed bounds involving log n.",
+     "readback": "For every n>1 and r≥2, and for c,ε satisfying 1/log n<c<r^(−8(r+21)(r+1)) and 0<ε<2^(−36)r^(−24), if a simple graph G on n vertices has spectral radius greater than (1−1/r−ε)n, then either G contains a complete (r+1)-partite subgraph with r classes of size floor(c log n) and one class of size ceil(n^(1−sqrt c)), or G’s edge set differs from some balanced r-partite Turán graph by strictly fewer than (ε^(1/4)+c^(1/(8r+8)))n² edges.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ]
   },
   "A8428.claim_8": {
    "original": "p. 3. If $n_i-n_j\\geq 2$, then $$\\lambda(K_{r}(n_1,\\ldots,n_i-1,\\ldots,n_j+1,\\ldots,n_{r}))>\\lambda(K_{r}(n_1,\\ldots,n_i,\\ldots,n_j,\\ldots,n_{r})).$$",
    "plain": "各部非空且大小降序。相差至少二时从大部挪一点到小部，谱半径严格增加。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8428,
+     "verdict": "ok",
+     "note": "The paper states: “If n_i−n_j≥2, then λ(K_r(n_1,...,n_i−1,...,n_j+1,...,n_r))>λ(K_r(n_1,...,n_i,...,n_j,...,n_r)).” Antitone s enforces n_1≥...≥n_r, positivity enforces n_r>0, and s(j)+2≤s(i) avoids natural-number truncation when forming s(i)−1. The Lean conclusion is the same inequality written in the opposite direction, old spectral radius < new spectral radius.",
+     "readback": "For every r and every positive nonincreasing sequence of natural class sizes s indexed by Fin r, if i,j are such that s(j)+2≤s(i), and t is obtained by decreasing class i by one and increasing class j by one while leaving all other classes unchanged, then the spectral radius of the complete r-partite graph with class sizes s is strictly smaller than that of the complete r-partite graph with class sizes t.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8428,
+    "at": "2026-12-20T22:26:21Z",
+    "module": "Audit.A8428",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
