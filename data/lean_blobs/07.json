@@ -19833,6 +19833,41 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Lemma 4.1 the definition of ω should require it to be supported on Δ_η(f); the printed “supported on \\widehat{G}” is a symbol/domain slip, while the proof’s “by construction” and the later theorem using the lemma assume that support restriction. The Lean counterexample takes ω≡1, which is not supported on Δ_η(f). With the intended support condition the lemma is valid and all applications satisfy it, so the main Theorem 1.1 is not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": false,
+     "corrected_in": "期刊发表版 (10.1112/jlms/jdw010)",
+     "quote": "Lemma 4.1. Let ε ∈ [0,1]. For any B ⊂ G and η ∈ [0,1] let f : B → C and ω : Ĝ → R_+ be supported on Δ_η(f). Then for all integers m ≥ 1, E_{2m}(ω, Δ_ε(B)) ≥ ‖ω‖_1^{2m}((η ‖f‖_1 / (‖f‖_{2m/(2m−1)} |B|^{1/2m}))^{2m} − ε).",
+     "journal": {
+      "doi": "10.1112/jlms/jdw010",
+      "venue": "Journal of the London Mathematical Society",
+      "year": 2016,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample instance for Lemma 4.1:\nG = Z/2Z, B = G, f = 1 on B, omega = 1 on the dual group\nepsilon = 1/16, eta = 7/8, m = 1\nFourier(indicator B) = {0: 2, 1: 0}\nDelta_epsilon(B) = [0] (characters indexed by t in Z/2Z)\n||omega||_1 = 2\nLHS = E_2(omega, Delta_epsilon(B)) = 2\nRHS = ||omega||_1^2 * (((7/8)*(||f||_1/(||f||_2*|B|^(1/2))))^2 - 1/16)\n    = 4 * ((7/8 * (2/(sqrt(2)*sqrt(2))))^2 - 1/16)\n    = 4 * (49/64 - 1/16) = 45/16\nComparison: LHS = 2 < 45/16 = RHS\nThe printed inequality fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import product\n\n# Instance taken from the refutation:\n#   G = Z/2Z, B = G, f == 1, omega == 1,\n#   epsilon = 1/16, eta = 7/8, m = 1.\n#\n# All arithmetic below is exact (int / Fraction).  Square roots are avoided\n# by comparing squared nonnegative quantities.\n\nG = (0, 1)                 # Z/2Z\nDUAL = (0, 1)              # dual of Z/2Z\nB = tuple(G)\nepsilon = Fraction(1, 16)\neta = Fraction(7, 8)\nm = 1\n\n# Character chi_t(x) = (-1)^(t*x), t,x in Z/2Z.\ndef character(t: int, x: int) -> int:\n    return 1 if (t * x) % 2 == 0 else -1\n\n# f:B -> C is constantly 1.\nf_values = {x: Fraction(1) for x in B}\n\n# Fourier transform of the indicator of B (which is 1 on all of G).\nindB_ft = {}\nfor t in DUAL:\n    indB_ft[t] = sum(character(t, x) for x in B)\n\n# l1 norm of the indicator of B.\nindB_l1 = Fraction(len(B), 1)\n\n# Delta_epsilon(B): ||Fourier(indB)(t)|| >= epsilon * ||indB||_1.\n# Compare squares, since both sides are nonnegative.\nDelta = []\nfor t in DUAL:\n    lhs_sq = Fraction(indB_ft[t] ** 2, 1)\n    rhs_sq = (epsilon * indB_l1) ** 2\n    if lhs_sq >= rhs_sq:\n        Delta.append(t)\n\nDelta_set = set(Delta)\n\n# omega == 1 on the dual group.\nomega = {t: Fraction(1) for t in DUAL}\nomega_l1 = sum(abs(omega[t]) for t in DUAL)\n\n# E_{2m}(omega, Delta), with m = 1.\ntuples = list(product(DUAL, repeat=m))\nLHS = Fraction(0)\nfor gamma in tuples:\n    for gamma_prime in tuples:\n        diff = (sum(gamma) - sum(gamma_prime)) % 2\n        if diff in Delta_set:\n            w1 = Fraction(1)\n            w2 = Fraction(1)\n            for t in gamma:\n                w1 *= omega[t]\n            for t in gamma_prime:\n                w2 *= omega[t]\n            LHS += w1 * w2\n\n# Norms on B.  ||f||_1 = 2.\nnorm_f_l1 = sum(abs(f_values[x]) for x in B)\n\n# For m = 1, p = 2m/(2m-1) = 2, hence\n# ||f||_2^2 = sum |f(x)|^2.  Also |B|^(1/(2m)) = sqrt(|B|).\n# Therefore\n#   ( ||f||_1 / (||f||_2 * |B|^(1/2)) )^2\n#     = ||f||_1^2 / ( (sum |f(x)|^2) * |B| ),\n# which is an exact Fraction.\np_num = 2 * m\np_den = 2 * m - 1\nassert Fraction(p_num, p_den) == 2  # true for m = 1\n\nsum_abs_f_to_p = sum(abs(f_values[x]) ** 2 for x in B)  # ||f||_2^2\nratio_power = (norm_f_l1 ** (2 * m)) / (\n    sum_abs_f_to_p * Fraction(len(B), 1)\n)  # this equals ratio^(2m) for m = 1\n\n# RHS = ||omega||_1^(2m) *\n#       ((eta * ||f||_1 / (||f||_p * |B|^(1/(2m))))^(2m) - epsilon)\neta_and_ratio_power = (eta ** (2 * m)) * ratio_power\nRHS = (omega_l1 ** (2 * m)) * (eta_and_ratio_power - epsilon)\n\nprint(\"Counterexample instance for Lemma 4.1:\")\nprint(\"G = Z/2Z, B = G, f = 1 on B, omega = 1 on the dual group\")\nprint(f\"epsilon = {epsilon}, eta = {eta}, m = {m}\")\nprint(f\"Fourier(indicator B) = {indB_ft}\")\nprint(f\"Delta_epsilon(B) = {Delta} (characters indexed by t in Z/2Z)\")\nprint(f\"||omega||_1 = {omega_l1}\")\nprint(f\"LHS = E_2(omega, Delta_epsilon(B)) = {LHS}\")\nprint(\n    \"RHS = ||omega||_1^2 * \"\n    \"(((7/8)*(||f||_1/(||f||_2*|B|^(1/2))))^2 - 1/16)\"\n)\nprint(\n    \"    = 4 * ((7/8 * (2/(sqrt(2)*sqrt(2))))^2 - 1/16)\"\n)\nprint(f\"    = 4 * (49/64 - 1/16) = {RHS}\")\nprint(f\"Comparison: LHS = {LHS} < {RHS} = RHS\")\n\nfailed = LHS < RHS\nprint(\"The printed inequality fails on this instance.\" if failed\n      else \"The printed inequality holds on this instance.\")\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的引理 4.1，在 G=Z/2Z、B=G、f≡1、ω≡1、ε=1/16、η=7/8、m=1 时，所印不等式的左端应为至少 45/16，实际是 2。",
+    "at": "2026-12-20T13:14:17Z",
+    "passed": false
    }
   },
   "A3491.claim_16": {

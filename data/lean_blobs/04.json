@@ -22345,6 +22345,40 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false statement is Theorem 3, the quoted HPRS characterization in Section 2 used as an auxiliary tool, rather than one of the paper's new PcN/APcN construction theorems advertised in the abstract and introduction. The counterexample concerns only its p=2 branch when c is outside the prime subfield; the main constructions do not fail, and Corollary 1's claimed family remains true and can be justified independently of the overbroad characterization. Thus the defect does not overturn the paper's main contributions, though it is more than a mere symbol misprint.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-021-00946-9",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Finite field: F_4 = F_2[t]/(t^2+t+1), elements encoded as a+b*t.\np=2, c=(0,1)=t, gamma=(1,0)=1, G(x)=x.\nf((a,b)) = (0,0) if a=0, else (1,0).\nG is PcN: c-differential uniformity = 1\nc-differential uniformity of G+gamma*f = 2 so G+gamma*f is PcN = False\nWitness (a,b)=((0, 0),(1, 0)): fiber size = 2\nRight-hand side (gamma is a 0-linear structure for every a) = True (checked 16 (a,y) pairs)\nPrinted biconditional holds on this instance = False\nCONFIRMED\n",
+     "script": "# Self-contained audit of Theorem 3 (label EA) of arXiv:2010.05396v1\n# Instance: F_4, p=2, c=alpha, gamma=1, G=identity, f=indicator of first coordinate.\n# All arithmetic is exact over pairs in Z/2Z.\n\nELEMENTS = [(0, 0), (1, 0), (0, 1), (1, 1)]\nZERO = (0, 0)\nONE = (1, 0)\n\ndef add(x, y):\n    return ((x[0] + y[0]) % 2, (x[1] + y[1]) % 2)\n\ndef neg(x):\n    # Characteristic two.\n    return x\n\ndef sub(x, y):\n    return add(x, neg(y))\n\ndef mul(x, y):\n    # F_4 = F_2[t]/(t^2 + t + 1), represented by a + b*t.\n    a, b = x\n    c, d = y\n    return ((a*c + b*d) % 2,\n            (a*d + b*c + b*d) % 2)\n\ndef c_derivative_value(fn, c, x, a):\n    return sub(fn(add(x, a)), mul(c, fn(x)))\n\ndef c_diff_count(fn, c, a, b):\n    return sum(1 for x in ELEMENTS\n               if c_derivative_value(fn, c, x, a) == b)\n\ndef c_diff_uniformity(fn, c):\n    return max(c_diff_count(fn, c, a, b)\n               for a in ELEMENTS for b in ELEMENTS)\n\n# Parameters from the Lean refutation.\np = 2\nc = (0, 1)       # alpha, with alpha^2 = alpha + 1\ngamma = (1, 0)   # 1\n\ndef G(x):\n    return x\n\ndef f(x):\n    # F_2-valued: first coordinate 0 gives 0, first coordinate 1 gives 1.\n    return (0, 0) if x[0] == 0 else (1, 0)\n\ndef G_plus_gamma_f(x):\n    return add(G(x), mul(gamma, f(x)))\n\n# Check the hypotheses in the printed theorem.\nassert c != ONE\nassert all(f(x) in (ZERO, ONE) for x in ELEMENTS)\nG_uniformity = c_diff_uniformity(G, c)\nassert G_uniformity == 1, \"G must be PcN in the counterexample\"\n\n# Left-hand side: is G + gamma*f PcN?\nH_uniformity = c_diff_uniformity(G_plus_gamma_f, c)\nleft_side = (H_uniformity == 1)\n\n# Right-hand side for p=2:\n# gamma must be a 0-linear structure of\n# (_c D_a f) o (_c D_a G)^(-1) for every a, i.e. phi(y+gamma)=phi(y).\nright_side = True\nchecked_pairs = 0\n\nfor a in ELEMENTS:\n    # Since G is PcN, x -> D_{c,a}G(x) is a bijection.\n    inverse_map = {}\n    for x in ELEMENTS:\n        y = c_derivative_value(G, c, x, a)\n        assert y not in inverse_map\n        inverse_map[y] = x\n    assert len(inverse_map) == len(ELEMENTS)\n\n    for y in ELEMENTS:\n        x0 = inverse_map[y]\n        x1 = inverse_map[add(y, gamma)]\n        phi_y = c_derivative_value(f, c, x0, a)\n        phi_y_plus_gamma = c_derivative_value(f, c, x1, a)\n        checked_pairs += 1\n        if phi_y_plus_gamma != phi_y:\n            right_side = False\n\n# Witness for failure of PcN on the left.\nwitness_a = ZERO\nwitness_b = ONE\nwitness_count = c_diff_count(G_plus_gamma_f, c, witness_a, witness_b)\n\n# The printed biconditional fails exactly when its two sides differ.\nstatement_holds = (left_side == right_side)\nprerequisites_hold = (c != ONE and G_uniformity == 1)\n\nprint(\"Finite field: F_4 = F_2[t]/(t^2+t+1), elements encoded as a+b*t.\")\nprint(\"p=2, c=(0,1)=t, gamma=(1,0)=1, G(x)=x.\")\nprint(\"f((a,b)) = (0,0) if a=0, else (1,0).\")\nprint(\"G is PcN: c-differential uniformity =\", G_uniformity)\nprint(\"c-differential uniformity of G+gamma*f =\", H_uniformity,\n      \"so G+gamma*f is PcN =\", left_side)\nprint(\"Witness (a,b)=(%s,%s): fiber size = %d\" %\n      (witness_a, witness_b, witness_count))\nprint(\"Right-hand side (gamma is a 0-linear structure for every a) =\",\n      right_side,\n      \"(checked %d (a,y) pairs)\" % checked_pairs)\nprint(\"Printed biconditional holds on this instance =\", statement_holds)\n\nif prerequisites_hold and not statement_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的定理 3（EA），在 p=2、有限域为 F_4、c=(0,1)=α、γ=1、G(x)=x、f((u,v))=0（u=0）或 1（u=1）时，右侧条件 (i) 成立且 c-差分均匀度 _cΔ_{G+γf} 应为 1，实际是 2。",
+    "at": "2026-12-20T13:14:17Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:14:17Z"
    }
   },
   "A3475.claim_9": {
@@ -49344,6 +49378,34 @@
   "A7865.claim_7": {
    "original": "Let $k$, $d$ and $n$ be positive integers such that $k$ is even, $d \\ge 2$, and $n \\ge \\max\\{k, \\frac{d+1}{8}(k^2-2sk+4s-4) + 1\\}$, where $s \\in \\{0,1\\}$ with $s \\equiv \\frac{k-2}{2} \\;({\\rm mod}\\; 2)$. Then, for any function $f:[n] \\rightarrow \\{-1,1\\}$ such that $|f([n])| \\le \\min \\{n-k,\\frac{d-1}{d+1}n\\}$, there is a ZS $(d,k)$-block.",
    "plain": "满足两个总和上界和长度下界时存在 k 项零和子序列，相邻下标差至多 d。分式只乘正分母，间隔用选出集合中相邻的点定义。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states n ≥ max{k, (d+1)/8(k²−2sk+4s−4)+1} and |f([n])| ≤ min{n−k, (d−1)n/(d+1)}. Multiplication by 8 preserves the first rational bound, while the two Lean inequalities express both members of the printed minimum. The definition of nearGaps correctly captures successive differences of the sorted support.",
+     "readback": "For all positive integers k,d,n with k even, d ≥ 2, and n ≥ k, if 8n ≥ (d+1)(k²−2sk+4s−4)+8 where s is the residue modulo 2 of (k−2)/2, then every ±1-valued function f on the first n positions whose absolute total is at most both n−k and (d−1)n/(d+1) has a k-element subset of [n] with consecutive gaps at most d and sum zero.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

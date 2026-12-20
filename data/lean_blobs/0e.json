@@ -47506,6 +47506,34 @@
   "A7865.claim_6": {
    "original": "Let $f:\\mathbb{Z}^+\\to \\{-1,1\\}$ be a function such that $|f([n])|\\leq \\frac{n}{\\omega (n)}$ where $\\omega(n)\\to \\infty$ as $n \\to \\infty$. Then, for every even $k\\geq 2$, there are infinitely many ZS $k$-blocks.",
    "plain": "对所有前缀总和被 n/ω(n) 控制的无限符号序列，每个固定偶数长度都有无穷多个零和窗口。分母按题意取正，位置与正整数平移一位。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper says: “Let f:Z+→{-1,1} be a function such that |f([n])|≤ n/ω(n) where ω(n)→∞ ... Then, for every even k≥2, there are infinitely many ZS k-blocks.” Lean's indexing of ℕ instead of Z+ is only a shift, and the required positivity of ω avoids Lean's total-division value at zero. The quantifier order, growth condition, evenness condition, and infinitude conclusion agree.",
+     "readback": "For every integer sequence f on the nonnegative integers taking only values -1 and 1, every real function ω that tends to positive infinity and is positive, with the absolute sum of the first n terms at most n/ω(n) for every n ≥ 1, and every even k ≥ 2, there are infinitely many starting positions a for which the sum of k consecutive terms f(a),...,f(a+k-1) is zero.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7865,
+    "at": "2026-12-20T13:14:17Z",
+    "module": "Audit.A7865",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -47527,7 +47555,17 @@
   },
   "A7865.claim_20": {
    "original": "For every $k\\geq 2$, $k\\equiv 0$ {\\rm (mod $2$)}, and, for every $d\\geq 1$, there are infinitely many arithmetic progressions $\\{a_1, a_2,...,a_k\\}$ of length $k$ and common difference $d$ such that $\\sum_{i=0}^{k-1} \\lambda(a_i)=0$.",
-   "plain": "原文列出 a₁ 到 aₖ，求和却从 0 到 k−1。统一以正首项 a 和偏移 i 写成 a+i·d，要求每个固定正公差都有无穷多个不同首项。"
+   "plain": "原文列出 a₁ 到 aₖ，求和却从 0 到 k−1。统一以正首项 a 和偏移 i 写成 a+i·d，要求每个固定正公差都有无穷多个不同首项。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper says: “For every k≥2, k≡0 (mod 2), and, for every d≥1, there are infinitely many arithmetic progressions {a1,...,ak} of length k and common difference d such that ∑ λ(a_i)=0.” The Lean proposition gives exactly such positive starts a with terms a+i*d. Requiring a>0 and d≥1 also keeps every Liouville argument positive.",
+     "readback": "For all natural numbers k and d with k ≥ 2, k even, and d ≥ 1, there are infinitely many positive starting integers a such that the sum of the Liouville function over a, a+d, ..., a+(k−1)d is zero.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ]
   },
   "A4038s27.claim_1": {
    "original": "LARS builds up estimates $\\widehat \\bmu = X \\widehat\n\\bbeta$, (\\ref{eqn1.2}), in successive steps, each step adding one covariate to\nthe model, so that after $k$ steps just $k$ of the $\\widehat\n\\beta_j$'s are nonzero."

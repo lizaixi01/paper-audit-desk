@@ -21577,6 +21577,39 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 3.2's P-polynomial clause has the index orientation reversed: the Lean counterexample (the 3-vertex complete-graph scheme, diameter 1) satisfies the metric/P-polynomial/distance-regular claims once the column entries P_{j,k} are required to be degree-k polynomials in P_{j,1}. This is a row/column index slip contradicted by the paper's own definition A_i = ∑_j P_{ji}E_j and by the classical theorem cited, so the intended statement is true. The paper's main Theorem 4.3 is not affected.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2015.03.024",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2015,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-20T13:14:17Z",
+    "passed": false
    }
   },
   "A3529.claim_1": {
@@ -47391,6 +47424,16 @@
   "A7865.claim_10": {
    "original": "Let $k$, $d$ and $n$ be positive integers such that $d \\ge 2$ and $f:[n] \\rightarrow \\{-1,1\\}$ a function on $[n]$. If there are $(k,d)$-blocks $S, T \\subseteq [n]$ such that $f(S) < 0$ and $f(T) > 0$, then there is a $(k,d)$-block $B$ with $f(B) = 0$.",
    "plain": "第 15 页写作 (k,d)，据该引理的证明用 k 表示长度，d 表示间隔界。未写 k 为偶数，按印刷保留一般正整数。附例取 k=d，参数次序不会改变例子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "problem",
+     "note": "The paper says: 'If there are $(k,d)$-blocks $S, T \\subseteq [n]$ ... then there is a $(k,d)$-block $B$ ...'. The Lean uses cardinality k and gap bound d, namely the previously defined (d,k)-blocks, silently reversing the printed (k,d) order; this is an evident parameter-order misprint that must be retained under the as_printed rule.",
+     "readback": "For positive integers k, d, n with d ≥ 2 and any ±1-valued f on n positions, if there are subsets S and T of cardinality k whose consecutive elements differ by at most d and whose sums satisfy sum(S) < 0 < sum(T), then there is such a subset of cardinality k and gap at most d whose sum is zero.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",
@@ -47412,7 +47455,17 @@
   },
   "A7865.claim_19": {
    "original": "For every $k\\geq 2$, $k\\equiv 0$ {\\rm (mod $2$)}, there are infinitely many positive integers $n$, such that $\\sum_{i=0}^{k-1} \\lambda(n+i)=0$.",
-   "plain": "对每个偶数 k≥2，有无穷多个正起点，使连续 k 个刘维尔函数值之和为零。"
+   "plain": "对每个偶数 k≥2，有无穷多个正起点，使连续 k 个刘维尔函数值之和为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7865,
+     "verdict": "ok",
+     "note": "The paper states: “For every k≥2, k≡0 (mod 2), there are infinitely many positive integers n, such that ∑_{i=0}^{k−1} λ(n+i)=0.” The Lean Set.Infinite formulation is exactly this statement, using Mathlib's Liouville function and a positive-index condition. Since the start index is positive and i ranges over range k, no evaluation at zero occurs.",
+     "readback": "For every even natural number k at least 2, there are infinitely many positive integers a such that the sum of the Liouville function over a,a+1,...,a+k-1 is zero.",
+     "at": "2026-12-20T13:14:17Z"
+    }
+   ]
   },
   "A3591s77.claim_1": {
    "original": "Of particular interest are the homogeneous signatures of \\ $K_n$.  Recall that $K_n$ has eigenvalues $0$ with multiplicity $n-1$ and $n-1$ with multiplicity $1$."

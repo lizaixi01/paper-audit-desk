@@ -20150,6 +20150,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refutation concerns Theorem 5 (thm-minimumwt2), which characterizes the minimum-weight codewords of the BCH codes: for q=3 and m=5 it admits (a,b)=(1,1) as minimum-weight although the actual weight is 171 rather than 153. This characterization is not used in the paper's main dimension, minimum-distance, and weight-distribution results (thm-bchccc1 and thm-bchccc2), which survive. Thus the failure is in an ancillary characterization rather than the paper's central parameters, so it is minor rather than substantive.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2016.12.009",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample check for Theorem 5 of arXiv:1603.07007v1\n\nField: GF(3^5) = GF(3)[t]/(t^5 + 2t + 1)\nParameters: q=3, m=5, a=1, b=1\ndelta2 = 152, so delta2 + 1 = 153\n\nLinearized equation has 1 solution(s); unique: True\nx0 = (1, 0, 0, 0, 0)\nTr(a*x0^(1+q^((m+1)/2))) = 2 in GF(3)\neta'(-a) = -1\neta(Tr(...)) = -1\ni^(3m+1) = i^16 = 1\nPaper RHS condition value = 1\nPaper RHS characterization holds: True\n\nDirect enumeration over all 243 field elements gives:\n  number with trace zero = 72\n  cwWt = 171\ncwWt equals delta2+1 (153): False\n\nThe right-hand-side condition holds, but the actual weight is 171, not 153.\nThus the printed equivalence fails on this instance.\nCONFIRMED\n",
+     "script": "from itertools import product\n\n# ------------------------------------------------------------\n# Finite field GF(3^5) = GF(3)[t] / (t^5 + 2t + 1)\n#\n# The polynomial is irreducible over GF(3), and\n# t^5 + 2t + 1 = 0  implies  t^5 = t + 2  (mod 3).\n# Elements are represented as 5-tuples (c0,c1,c2,c3,c4)\n# denoting c0 + c1*t + ... + c4*t^4.\n# ------------------------------------------------------------\n\nP = 3\nDEG = 5\nZERO = (0, 0, 0, 0, 0)\nONE = (1, 0, 0, 0, 0)\n\n\ndef add(a, b):\n    return tuple((a[i] + b[i]) % 3 for i in range(DEG))\n\n\ndef neg(a):\n    return tuple((-a[i]) % 3 for i in range(DEG))\n\n\ndef sub(a, b):\n    return add(a, neg(b))\n\n\ndef mul(a, b):\n    tmp = [0] * (2 * DEG - 1)  # degrees 0..8\n    for i in range(DEG):\n        if a[i]:\n            for j in range(DEG):\n                if b[j]:\n                    tmp[i + j] = (tmp[i + j] + a[i] * b[j]) % 3\n\n    # Reduce using t^d = t^(d-4) + 2*t^(d-5) for d >= 5.\n    for d in range(2 * DEG - 2, DEG - 1, -1):\n        c = tmp[d] % 3\n        if c:\n            tmp[d - 4] = (tmp[d - 4] + c) % 3\n            tmp[d - 5] = (tmp[d - 5] + 2 * c) % 3\n        tmp[d] = 0\n\n    return tuple(tmp[i] % 3 for i in range(DEG))\n\n\ndef pow_f(a, e):\n    r = ONE\n    base = a\n    while e > 0:\n        if e & 1:\n            r = mul(r, base)\n        base = mul(base, base)\n        e >>= 1\n    return r\n\n\ndef trace_to_gf3(x):\n    # For K = GF(3^5)/GF(3):\n    # Tr(x) = x + x^3 + x^9 + x^27 + x^81.\n    s = ZERO\n    cur = x\n    for _ in range(DEG):\n        s = add(s, cur)\n        cur = pow_f(cur, 3)       # Frobenius x -> x^3\n    # Trace is in the prime subfield, so all higher coefficients must vanish.\n    assert s[1:] == (0, 0, 0, 0), \"trace did not land in GF(3)\"\n    return s[0] % 3\n\n\n# All elements of the field.\nELEMENTS = [tuple(c) for c in product(range(3), repeat=DEG)]\n\n# Nonzero squares and quadratic character on K.\nSQUARES_K = {pow_f(x, 2) for x in ELEMENTS}\n\n\ndef quad_char_K(x):\n    if x == ZERO:\n        return 0\n    return 1 if x in SQUARES_K else -1\n\n\n# Quadratic character on GF(3).\nSQUARES_GF3 = {0, 1}\n\n\ndef quad_char_GF3(x):\n    if x % 3 == 0:\n        return 0\n    return 1 if (x % 3) in SQUARES_GF3 else -1\n\n\n# ------------------------------------------------------------\n# Counterexample instance from the Lean refutation:\n# q = 3, m = 5, a = b = 1, K = GF(3^5).\n# ------------------------------------------------------------\n\nq = 3\nm = 5\na = ONE\nb = ONE\n\ndelta2 = (q - 1) * q ** (m - 1) - 1 - q ** ((m - 1) // 2)\npredicted_min_weight = delta2 + 1\n\n# cwWt: count x in K^* such that\n# Tr(a*x^(1 + q^((m-1)/2+1)) + b*x) != 0.\nh_exp = (m - 1) // 2 + 1\nexponent = 1 + q ** h_exp\n\nnonzero_output_count = 0\ntrace_zero_count_all = 0\nfor x in ELEMENTS:\n    y = add(mul(a, pow_f(x, exponent)), mul(b, x))\n    tr = trace_to_gf3(y)\n    if tr != 0:\n        nonzero_output_count += 1\n    else:\n        trace_zero_count_all += 1\n\n# Since 0 is excluded from K^* and its trace value is 0, the count above\n# over all K equals the count over K^* with nonzero trace.\ncw_weight = nonzero_output_count\n\n# ------------------------------------------------------------\n# Check the right-hand-side characterization in the printed theorem.\n#\n# For m odd and q == 3 mod 4:\n#   ab != 0 and there is a unique x0 satisfying\n#   a^(q^((m+1)/2))*x^q + a*x + b^(q^((m+1)/2)) = 0,\n#   and i^(3m+1) * eta'(-a) * eta(Tr(a*x0^(1+q^((m+1)/2)))) = 1.\n# ------------------------------------------------------------\n\npower_a_b = q ** ((m + 1) // 2)\n\nsolutions = []\nfor x in ELEMENTS:\n    lhs = add(\n        add(\n            mul(pow_f(a, power_a_b), pow_f(x, q)),\n            mul(a, x)\n        ),\n        pow_f(b, power_a_b)\n    )\n    if lhs == ZERO:\n        solutions.append(x)\n\nunique_solution = (len(solutions) == 1)\nx0 = solutions[0] if unique_solution else None\n\nif x0 is not None:\n    x0_power = pow_f(x0, 1 + q ** ((m + 1) // 2))\n    tr_ax0 = trace_to_gf3(mul(a, x0_power))\n    eta_prime_neg_a = quad_char_K(neg(a))\n    eta_trace = quad_char_GF3(tr_ax0)\n\n    # i^(3m+1). Here 3*5+1 = 16 == 0 (mod 4), so this factor is exactly 1.\n    i_exponent_mod4 = (3 * m + 1) % 4\n    assert i_exponent_mod4 == 0\n    i_factor = 1\n\n    rhs_value = i_factor * eta_prime_neg_a * eta_trace\nelse:\n    tr_ax0 = None\n    eta_prime_neg_a = None\n    eta_trace = None\n    rhs_value = None\n\nrhs_true = (\n    a != ZERO\n    and b != ZERO\n    and unique_solution\n    and x0 is not None\n    and rhs_value == 1\n)\n\nlhs_true = (cw_weight == predicted_min_weight)\n\nprint(\"Counterexample check for Theorem 5 of arXiv:1603.07007v1\")\nprint()\nprint(\"Field: GF(3^5) = GF(3)[t]/(t^5 + 2t + 1)\")\nprint(f\"Parameters: q={q}, m={m}, a=1, b=1\")\nprint(f\"delta2 = {delta2}, so delta2 + 1 = {predicted_min_weight}\")\nprint()\nprint(f\"Linearized equation has {len(solutions)} solution(s); unique: {unique_solution}\")\nif x0 is not None:\n    print(f\"x0 = {x0}\")\n    print(f\"Tr(a*x0^(1+q^((m+1)/2))) = {tr_ax0} in GF(3)\")\n    print(f\"eta'(-a) = {eta_prime_neg_a}\")\n    print(f\"eta(Tr(...)) = {eta_trace}\")\n    print(f\"i^(3m+1) = i^16 = {i_factor}\")\n    print(f\"Paper RHS condition value = {rhs_value}\")\nprint(f\"Paper RHS characterization holds: {rhs_true}\")\nprint()\nprint(f\"Direct enumeration over all {len(ELEMENTS)} field elements gives:\")\nprint(f\"  number with trace zero = {trace_zero_count_all}\")\nprint(f\"  cwWt = {cw_weight}\")\nprint(f\"cwWt equals delta2+1 ({predicted_min_weight}): {lhs_true}\")\nprint()\nprint(\"The right-hand-side condition holds, but the actual weight is 171, not 153.\")\nprint(\"Thus the printed equivalence fails on this instance.\")\n\nif not (rhs_true == lhs_true):\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的定理 5，在 q=3、m=5、a=b=1 时，满足该定理条件的码字 c_(a,b) 的权重应为 delta2+1=153，实际为 171。",
+    "at": "2026-12-20T13:14:17Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:14:17Z"
    }
   },
   "A3424.claim_12": {
