@@ -48126,6 +48126,16 @@
   "A8176.claim_1": {
    "original": "For the two-armed stochastic bandit problem ($N=2$), Thompson Sampling algorithm has expected regret $\\Ex[{\\cal R}(T)] = O\\left(\\frac{\\ln T}{\\Delta}+\\frac{1}{\\Delta^3}\\right)$ in time $T$, where $\\Delta = \\mu_1-\\mu_2$.",
    "plain": "对于支承在 $[0,1]$ 上的两臂随机多臂老虎机问题（$N=2$，全局约定第 1 臂唯一最优，即 $\\mu_1 > \\mu_2$，记 $\\Delta = \\mu_1 - \\mu_2$），通用 Thompson Sampling 算法（Algorithm 2，Bernoulli 情形 Algorithm 1 为特例）存在通用常数 $C > 0$ 与 $T_0 \\in \\mathbb{N}$（证明中取 $C=120, T_0=3$），使得对所有 $T \\ge T_0$ 有 $\\Ex[\\mathcal{R}(T)] \\le C(\\ln T / \\Delta + 1/\\Delta^3)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8176,
+     "verdict": "problem",
+     "note": "The paper says: “For the two-armed stochastic bandit problem (N=2), Thompson Sampling algorithm has expected regret \\Ex[{\\cal R}(T)] = O(\\frac{\\ln T}{\\Delta}+\\frac{1}{\\Delta^3})”, and its footnote defines big-O by constants n₀ and c for the fixed function f. Lean places ∃C and ∃T₀ outside the universal quantification over the reward distributions, requiring uniform constants and threshold across all Δ and reward laws, whereas the printed O statement only requires constants for each fixed bandit instance.",
+     "readback": "The Lean proposition asserts that there are a single positive constant C and threshold T₀, chosen independently of the reward distributions, such that for every pair of probability measures supported on [0,1] whose first-arm mean exceeds the second-arm mean, and every T≥T₀, the expected T-round regret of Thompson Sampling is at most C(log T/Δ + 1/Δ³), where Δ is the difference of the two means.",
+     "at": "2026-12-20T21:48:44Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48144,6 +48154,30 @@
   "A8176.claim_7": {
    "original": "For all $j$, $\\ExR{\\sum_{\\ell=1}^{\\gamma_j+1} \\sum_a V_j^{\\ell,a} \\Delta_a} \\le \\ExR{\\ExB{(\\gamma_j+1) \\condB s(j)} \\sum_{a=2}^N \\Delta_a \\ExB{\\min\\{X(j,s(j),\\mu_a + \\frac{\\Delta_a}{2}), T\\}\\condB s(j)}}$.",
    "plain": "在 $N$ 臂 Bernoulli Thompson Sampling（$N \\ge 2, T \\ge 1$，第 1 臂唯一最优）中，对所有 $j \\in \\mathbb{N}$（$j \\ge T$ 时 $I_j$ 为空、左端为 $0$ 平凡成立；$j < T$ 时在给定离散变量 $s(j)=s$ 的条件下使用 `discCondExp`，其几乎处处等于 $\\Ex[\\cdot \\mid \\sigma(s(j))]$），饱和子区间加权长度满足与 $\\gamma_j + 1$ 及截断几何期望的解耦不等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8176,
+     "verdict": "ok",
+     "note": "The paper's Lemma 5 states E[Σ_{ℓ=1}^{γ_j+1} Σ_a V_j^{ℓ,a} Δ_a] ≤ E[E(γ_j+1 | s(j)) Σ_{a=2}^N Δ_a E(min{X(j,s(j), μ_a+Δ_a/2),T} | s(j))]. The Lean zero-based ℓ indexing corresponds exactly to the paper's one-based subinterval indexing, and the special j ≥ T branch is harmless because no time before T can have j plays of the first arm, so γ_j = 0; the corresponding conditional factor is 1.",
+     "readback": "For every N ≥ 2, T ≥ 1, strictly ordered means, and every natural number j, the expectation over the horizon-T Thompson-Sampling process of the sum over all subintervals and suboptimal arms of V_j^{ℓ,a} Δ_a is bounded above by the s(j)-weighted expression: conditional expected (γ_j+1) given s(j)=s, multiplied by the sum over suboptimal arms of Δ_a times the truncated geometric expectation for Beta parameters corresponding to threshold μ_a + Δ_a/2, with truncation T.",
+     "at": "2026-12-20T21:48:44Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8176,
+    "at": "2026-12-20T21:48:44Z",
+    "module": "Audit.A8176",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48162,6 +48196,30 @@
   "A8176.claim_9": {
    "original": "$F^{beta}_{\\alpha, \\beta}(y) = 1 - F^B_{\\alpha+\\beta-1, y}(\\alpha-1)$, for all positive integers $\\alpha, \\beta$.",
    "plain": "Beta-二项 CDF 恒等式：对所有正整数 $\\alpha, \\beta \\ge 1$ 及 $y \\in [0,1]$，有 $F^{\\mathrm{beta}}_{\\alpha, \\beta}(y) = 1 - F^B_{\\alpha+\\beta-1, y}(\\alpha - 1)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8176,
+     "verdict": "ok",
+     "note": "The paper's Fact 1 states “F^beta_{α,β}(y) = 1 − F^B_{α+β−1,y}(α−1), for all positive integers α, β.” The Lean β-CDF uses Beta(α,β) and the binomial CDF uses n = α+β−1, success probability y, and threshold α−1. Since α,β ≥ 1, the natural subtraction α+β−1 never truncates incorrectly, and y is explicitly restricted to the valid probability interval [0,1].",
+     "readback": "For every pair of positive natural parameters α, β and every y in [0,1], the CDF at y of the Beta(α,β) distribution equals one minus the Binomial(α+β−1, y) CDF evaluated at α−1.",
+     "at": "2026-12-20T21:48:44Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8176,
+    "at": "2026-12-20T21:48:44Z",
+    "module": "Audit.A8176",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
