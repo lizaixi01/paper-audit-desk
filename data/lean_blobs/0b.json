@@ -47384,11 +47384,31 @@
   },
   "A7690.claim_15": {
    "original": "If $G$ is a connected graph and $V(G)$ is partitioned into equivalence classes by the relation \"$u$ is equivalent to $v$\", then every eigenvector to $\\lambda(A_{\\alpha})$ is constant within each equivalence class.",
-   "plain": "照印刷版：α∈[0,1]（不再加 α<1）。与 Proposition 4.4 同义：连通图中同一自同构轨道（∃e, e u=v）上的顶点在最大特征值特征向量上坐标相等。α=1 时印刷版不成立（同 4.4 的 K_2 反例），未补假设。"
+   "plain": "照印刷版：α∈[0,1]（不再加 α<1）。与 Proposition 4.4 同义：连通图中同一自同构轨道（∃e, e u=v）上的顶点在最大特征值特征向量上坐标相等。α=1 时印刷版不成立（同 4.4 的 K_2 反例），未补假设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7690,
+     "verdict": "ok",
+     "note": "The paper says: “If G is a connected graph and V(G) is partitioned into equivalence classes ... then every eigenvector to λ(A_α) is constant within each equivalence class.” Lean states the pointwise equivalent form that x_u = x_v whenever an automorphism sends u to v. The connectedness and global α-range are retained.",
+     "readback": "For every finite connected graph G and every α ∈ [0,1], every nonzero real eigenvector of A_α(G) for its largest eigenvalue takes the same value on any two vertices related by an automorphism of G, and therefore is constant on each equivalence class of vertices.",
+     "at": "2026-12-20T11:55:26Z"
+    }
+   ]
   },
   "A7690.claim_18": {
    "original": "If $G$ is a graph with no isolated vertices, then $\\lambda(A_{\\alpha}(G))\\leq\\max_{v\\in V(G)}\\left\\{\\alpha d(u)+\\frac{1-\\alpha}{d(u)}\\sum_{\\{u,v\\}\\in E(G)}d(v)\\right\\}$ and $\\lambda(A_{\\alpha}(G))\\geq\\min_{v\\in V(G)}\\left\\{\\alpha d(u)+\\frac{1-\\alpha}{d(u)}\\sum_{\\{u,v\\}\\in E(G)}d(v)\\right\\}$. If $\\alpha\\in(1/2,1)$ and $G$ is connected, equality in (\\ref{ubo}) and (\\ref{lbo}) holds if and only if $G$ is regular.",
-   "plain": "无孤立顶点（每个顶点度数 > 0）。印刷版外层是 max_{v∈V}，但花括号里出现的是 u（u 在花括号内没有绑定，印刷版本身不完全良构）。这里保留印刷版的外层下标 v：上界写成 max_v merrisRow(v)，下界写成 min_v merrisRow(v)，其中 merrisRow(u)=αd(u)+(1-α)(Σ_{v~u}d(v))/d(u) 就是花括号里的表达式（求和下标是 u 的邻点）。1/2<α<1 且连通时，两个等号都当且仅当 G 正则。"
+   "plain": "无孤立顶点（每个顶点度数 > 0）。印刷版外层是 max_{v∈V}，但花括号里出现的是 u（u 在花括号内没有绑定，印刷版本身不完全良构）。这里保留印刷版的外层下标 v：上界写成 max_v merrisRow(v)，下界写成 min_v merrisRow(v)，其中 merrisRow(u)=αd(u)+(1-α)(Σ_{v~u}d(v))/d(u) 就是花括号里的表达式（求和下标是 u 的邻点）。1/2<α<1 且连通时，两个等号都当且仅当 G 正则。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7690,
+     "verdict": "problem",
+     "note": "The printed proposition writes, for example, “max_{v∈V(G)}{ α d(u) + (1−α)/d(u) Σ_{{u,v}∈E(G)} d(v)}”, with the maximization index v and the expression using u, and the inner summation again using v; the minimum is written the same way. Lean instead uses one and the same vertex as the maximizing/minimizing vertex, the degree in the first term and denominator, and the center of the neighbor sum. This silently corrects the paper's mismatched/repeated indices rather than preserving the printed text, even though it gives the standard intended Merris-type expression. The no-isolated-vertices hypothesis ensures the Lean denominator is nonzero, so there is no division-by-zero issue.",
+     "readback": "For every nonempty finite graph G with no isolated vertices and every α ∈ [0,1], λ_max(A_α(G)) is at most the maximum, and at least the minimum, over vertices w of α d(w) + (1−α)/d(w) times the sum of d(z) over neighbors z of w; moreover, when 1/2 < α < 1 and G is connected, equality at the maximum holds exactly when G is regular, and equality at the minimum also holds exactly when G is regular.",
+     "at": "2026-12-20T11:55:26Z"
+    }
+   ]
   },
   "A7734.claim_1": {
    "original": "There exists a constant $c(H)$ so that $ex(n,K_3,H)\\leq c(H)n$ if and only if $H$ is a subgraph of an extended friendship graph.",
