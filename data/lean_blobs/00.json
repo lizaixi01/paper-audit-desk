@@ -48968,6 +48968,10 @@
   "A8682.claim_1": {
    "original": "Let $f$ be a min-cost circulation in $G = (V, E \\cup R)$, where the flows on arcs in $R$ are fixed to $1$, and edges $E$ are unconstrained. There exists a circulation $g$ such that the min-cost tour is in the homology class $[g]$ and $g - f$ is an elementary circulation in the base graph $B = (V, E)$.",
    "plain": "白话：对任意有限简单底图 B、有限弧集 R（带尾/头）、正代价 c，若存在一条可行 tour（SCP 输入隐含可行，这里显式写成存在性前提），且 f 是混合图 G 上的最小代价 circulation（弧上流量固定为 1、边无约束），则存在 circulation g（弧上流量同为 1）以及一条最小代价 tour u，使 u 的净流量等于 g，且 g−f 限制在 B 的边上是一个 elementary circulation（不包含值为 2 的 cycle flow）。读法：tour 用遍历计数表示——每条弧恰好遍历一次、每个顶点出入次数平衡、支撑连通，等价于一条欧拉回路；同调类 [g] 指净流量等于 g 的全部 tour；min-cost tour 指总代价最小的可行 tour。修复（desk-ai issue 7315）：原文第 2 节明言“For simplicity, we assume that the requests are distinct”，故补假设 Function.Injective (fun a => (aT a, aH a))，即请求弧作为有序对互不相同；原形式化对任意 aT、aH 量化，覆盖了重复请求的多重集，比印刷版更强。"
+  },
+  "A8687.claim_2": {
+   "original": "For any weight matrices $W$ and $c$, we have $f_{\\text{SDP}} \\leq \\sqrt{d} \\|W\\|_2 \\|c\\|_2$, where $\\|W\\|_2$ is the operator norm of $W$.",
+   "plain": "在附录 A（Proposition 1 的证明，固定输入界 x̄ = 0, ε = 1 即 l = -1, u = 1 从而 P[x_j^2] ≤ 1）的设定下，对任意权重矩阵 W ∈ ℝ^{m×d} 与输出权重向量 c ∈ ℝ^m，单隐层 ReLU 网络的 SDP 松弛值满足 f_SDP ≤ √d ‖W‖₂ ‖c‖₂，其中 ‖W‖₂ 为 W 的欧氏算子范数，‖c‖₂ 为 c 的欧氏 2-范数。"
   }
  }
 }
