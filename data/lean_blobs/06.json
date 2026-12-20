@@ -1353,6 +1353,50 @@
      "why": "External cited background theorem (Part 1 from Mendelson–Pajor–Tomczak-Jaegermann [MPT], Part 2 from Rudelson–Vershynin [RV], stated without proof). Both parts involve an unspecified constant C depending only on the confidence level δ and distribution constants C_1, c_1, C_2, and Part 1's subgaussian matrix definition (lines 512–516) leaves the zero-mean assumption implicit (variance 1 with bounded tail alone allows nonzero mean). Mathlib v4.36.0 lacks subgaussian empirical-process/chaining RIP concentration theorems and noncommutative Khintchine / Rudelson bounded-orthonormal-system RIP theorems."
     }
    ]
+  },
+  "A8664": {
+   "skipped": [
+    {
+     "label": "Lemma 1",
+     "why": "Flow-graph gadget for the proof of Theorem 2: a network with a source, file nodes, coding nodes and data collectors, whose min-cut is computed. Formalizing it needs flow-network and network-coding infrastructure that Mathlib does not have."
+    },
+    {
+     "label": "Lemma 2",
+     "why": "Min-cut value of the flow graph of Lemma 1, used in the proof of Theorem 2. Same network-coding infrastructure gap as Lemma 1."
+    },
+    {
+     "label": "Lemma 3",
+     "why": "Random linear network coding achieves the multicast capacity of the flow graph (an instance of the Ho et al. multicast theorem). Needs random linear network coding, not available in Mathlib."
+    },
+    {
+     "label": "Lemma 4",
+     "why": "The code built from the flow graph has the claimed distance and locality. Depends on Lemmas 1-3 and the same network-coding infrastructure."
+    },
+    {
+     "label": "Corollary 1",
+     "why": "Existence of optimal locally repairable codes for file size M* in [M, ceil(M/alpha)*alpha], the form actually constructed in the proof of Theorem 2. Depends on Lemmas 1-4 and the same network-coding infrastructure."
+    },
+    {
+     "label": "Proposition 1",
+     "why": "Ceiling identities for the parameters in the proof of Theorem 2. Elementary natural-number arithmetic; its content is the same kind of ceiling computation as claim_6, and it is a supporting computation rather than a standalone conclusion of the paper."
+    },
+    {
+     "label": "Theorem 3 (Ho et al., cited)",
+     "why": "Cited background theorem: linear network coding achieves multicast capacity. It is a result of another paper, quoted as a black box, not a conclusion of this paper."
+    },
+    {
+     "label": "Remark 2 and Remark 3",
+     "why": "Remarks, not numbered theorems: Remark 2 notes the bound is tight for the construction and Remark 3 discusses the (r+1) divides n hypothesis. Their mathematical content is covered by claims 1, 2 and 6."
+    },
+    {
+     "label": "Definition 2, entropy form",
+     "why": "The paper defines distance through entropy, d = min number of erasures after which the entropy of the remainder is below M. Entropy over finite alphabets is not in Mathlib in the needed form; the paper itself restates the definition as d = n - max{|S| : H(S) < M}, and that counting form is what claim_1 and claim_2 formalize."
+    },
+    {
+     "label": "Section 5 worked examples",
+     "why": "Two concrete numeric examples illustrating the construction (figures in Section 5). They are instances of claims 3-5 for specific parameters, not separate general conclusions."
+    }
+   ]
   }
  },
  "claims": {
@@ -50846,6 +50890,10 @@
   "A8661.claim_7": {
    "original": "Let G be the chain of the graphs G_1, ..., G_n, obtained by identifying y_i with x_{i+1}. Then (i) SO(G) > SO(G_1...G_{n-1} chain) + SO(G_n - y_{n-1}) + sum_{u ~ y_{n-1}} |d_u - d_{y_{n-1}}| / sqrt 2 and (ii) SO(G) > SO(G_1) + sum_{i=1}^{n-1} SO(G_{i+1} - y_i) + sum_{i=1}^{n-1} sum_{u ~ y_i} |d_u - d_{y_i}| / sqrt 2.",
    "plain": "The chain is formalized as the pushforward identifying y_i with x_{i+1}. The paper's notation is sloppy: the term G_n - y_{n-1} and the sum over neighbours of y_{n-1} inside G_n must mean the vertex identified with y_{n-1} inside G_n, which is its contact vertex x_n; likewise G_i - y_{i-1} and neighbours of y_{i-1} inside G_i mean G_i - x_i and neighbours of x_i. The statement is formalized with that reading, for 2 <= n, exactly as printed otherwise; it is false as printed (see the refutation: n = 2, G_1 = K_2, G_2 = K_1, where the chain is K_2 and both right-hand sides equal SO(K_2))."
+  },
+  "A8664.claim_2": {
+   "original": "If (r+1) divides n and r <= n - d, then there exist optimal (n, r, d, M, alpha)-locally repairable codes attaining the bound of Theorem 1, over a sufficiently large finite field.",
+   "plain": "Existence of optimal locally repairable codes attaining the Theorem 1 bound. Formalized as existence of an injective encoding with locality r and codeDist exactly equal to the bound; the hypothesis r <= n - d is written as r + d <= n with d the bound. Two qualifiers of the printed statement are not encoded in the Lean statement and are recorded here: the construction is linear over a finite field (the Lean statement allows any encoding function), and the paper's proof in fact builds codes for file size M* in [M, ceil(M/alpha)*alpha] (Corollary 1) rather than exactly M. Unproven."
   }
  }
 }
