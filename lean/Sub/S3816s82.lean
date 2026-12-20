@@ -1,0 +1,19 @@
+import Mathlib
+import Audit.A3816
+import Audit.A3816s82
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Sub.S3816s82
+
+open scoped BigOperators
+
+theorem solution : Audit.A3816.claim_82 ↔ Audit.A3816s82.claim_1 := by
+  unfold Audit.A3816.claim_82 Audit.A3816s82.claim_1
+  constructor
+  · intro h n A B X
+    exact (h n A B X).symm
+  · intro h n A B X
+    exact (h n A B X).symm
+
+end Sub.S3816s82
