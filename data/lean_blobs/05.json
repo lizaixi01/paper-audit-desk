@@ -2136,6 +2136,26 @@
      "why": "需要 monomial order（≼、≼_w）、decreasing/weakly decreasing monomial code、Reed-Muller code、polar code 的递归构造、binary-input symmetric channel 与 degradation/Bhattacharyya 参数；Mathlib 没有这套 polar code/信道框架，本轮未自建，无法忠实写出。"
     }
    ]
+  },
+  "A8665": {
+   "skipped": [
+    {
+     "label": "Theorem 1.1(1), Dyck-path bijection",
+     "why": "The paper asserts explicit bijections between M(G, |H|), M(H, |G|) and the set D_{|G|,|H|} of rational Dyck paths. Formalizing the cycle-lemma argument (cyclic shifts of subsets of Fin (|G|+|H|) and orbit size |G|+|H|) is a large separate formalization; only the resulting cardinality equalities are formalized in claim_1."
+    },
+    {
+     "label": "Theorem 1.1(3), Dyck-path bijection",
+     "why": "The paper asserts explicit bijections between N(G, k), N(G, |G|-k) and the set D_{k, |G|-k} of rational Dyck paths. Same reason as the Theorem 1.1(1) bijection; only the cardinality equalities are formalized in claim_3."
+    },
+    {
+     "label": "Theorem 1.3",
+     "why": "A dimension equality for isotypic components of symmetric and exterior tensor algebras of regular representations of G and H. This needs invariant-theory / representation-theory infrastructure (symmetric and exterior algebras, isotypic components, regular representations) that is not available in Mathlib in the required form; not formalized."
+    },
+    {
+     "label": "Problem 1",
+     "why": "An open problem asking for necessary and sufficient conditions for the general reciprocity |M(G, |H|)| = |M(H, |G|)|. It is a question, not a theorem; cannot be formalized as a claim to prove."
+    }
+   ]
   }
  },
  "claims": {
@@ -7995,8 +8015,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
-    "escalate": true,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
@@ -8163,10 +8182,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
-    ]
+    "tries": 2,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -8190,6 +8207,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The quoted Hooley passage on p.21 prints m²≡1 (mod 4C), but the paper's own generalization in Lemma 5(a) uses m²≡D (mod 4nC), and its proof sets γ=(m²−D)/(4nC). Thus the discrepancy is only the symbol 1 in place of D. The main theorem (Theorem A) is not affected, since the argument uses the corrected D-version.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.aim.2016.06.014",
+      "venue": "Advances in Mathematics",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: C=2, D=-3; printed congruence uses residue 1.\nRoot set: [1, 3]; count = 2.\nReduced positive-definite forms of discriminant -3: [(1, 1, 1)].\n  Q=(1, 1, 1): primitive vectors with Q(r,s)=2: []\nPrimitive representations found: 0.\nSL_2(Z)-orbits in Q(2,-3): 0.\nCount comparison: roots=2 vs orbits=0.\nNo bijection can exist on this instance because the cardinalities differ.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Check the Hooley-root-correspondence instance C=2, D=-3 exactly.\"\"\"\n\nfrom math import gcd, isqrt\n\nC = 2\nD = -3\nprinted_residue = 1          # 原印条件 m^2 == 1 (mod 4C)\nmodulus = 4 * C\n\n# Left side: integers 0 <= m < 2C satisfying m^2 == 1 (mod 4C).\nroots = [m for m in range(2 * C)\n         if (m * m - printed_residue) % modulus == 0]\n\ndef reduced_primitive_positive_forms(disc):\n    \"\"\"\n    Enumerate reduced positive-definite integral forms [a,b,c] of\n    discriminant b^2 - 4ac = disc under the usual reduced normalization.\n    \"\"\"\n    forms = []\n    N = -disc\n    a = 1\n    while 3 * a * a <= N:\n        for b in range(-a, a + 1):\n            numerator = b * b - disc       # = 4ac > 0\n            if numerator % (4 * a) != 0:\n                continue\n            c = numerator // (4 * a)\n            if c < a:\n                continue\n            # Reduced-form boundary normalization.\n            if (abs(b) == a or a == c) and b < 0:\n                continue\n            forms.append((a, b, c))\n        a += 1\n    return forms\n\nforms = reduced_primitive_positive_forms(D)\n\n# For each reduced Q=[a,b,c], solve Q(r,s)=C exactly using\n#   (2ar + bs)^2 - D*s^2 = 4*a*C.\n# Also impose gcd(r,s)=1.\nprimitive_representations_by_form = {}\n\nfor (a, b, c) in forms:\n    rhs = 4 * a * C\n    N = -D\n    vectors = []\n\n    smax = isqrt(rhs // N)\n    for s in range(-smax, smax + 1):\n        rem = rhs - N * s * s\n        if rem < 0:\n            continue\n        t = isqrt(rem)\n        if t * t != rem:\n            continue\n\n        candidates_u = [0] if t == 0 else [t, -t]\n        for u in candidates_u:\n            num = u - b * s\n            den = 2 * a\n            if num % den != 0:\n                continue\n            r = num // den\n            if gcd(abs(r), abs(s)) == 1:\n                # Verify directly, guarding against any algebra slip.\n                if a*r*r + b*r*s + c*s*s == C:\n                    vectors.append((r, s))\n\n    primitive_representations_by_form[(a, b, c)] = sorted(set(vectors))\n\nall_representations = [\n    ((a, b, c), r, s)\n    for (a, b, c), vecs in primitive_representations_by_form.items()\n    for (r, s) in vecs\n]\n\n# For this instance there are no primitive representations, so the number\n# of SL_2(Z)-orbits is exactly zero (no automorphism quotient is needed).\norbit_count = 0 if not all_representations else len(all_representations)\n\nprint(f\"Instance: C={C}, D={D}; printed congruence uses residue 1.\")\nprint(f\"Root set: {roots}; count = {len(roots)}.\")\nprint(f\"Reduced positive-definite forms of discriminant {D}: {forms}.\")\nfor form, vecs in primitive_representations_by_form.items():\n    print(f\"  Q={form}: primitive vectors with Q(r,s)={C}: {vecs}\")\nprint(f\"Primitive representations found: {len(all_representations)}.\")\nprint(f\"SL_2(Z)-orbits in Q({C},{D}): {orbit_count}.\")\nprint(f\"Count comparison: roots={len(roots)} vs orbits={orbit_count}.\")\n\nif len(roots) != orbit_count:\n    print(\"No bijection can exist on this instance because the cardinalities differ.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"Cardinalities agree on this instance; the quoted failure is not established here.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节所引Hooley双射，在C=2、D=-3时，满足0≤m<2C且m²≡1 (mod 4C)的整数有2个，故SL2(Z)-轨道数应为2，实际是0。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A2892.claim_95": {
@@ -20147,7 +20198,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -20195,7 +20246,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -20565,7 +20616,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -37893,6 +37944,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The iff in Theorem 4.1(i) and the corresponding necessity claim in Remark 4.1 omit a nonemptiness condition on I_e: on a four-element chain with e=1 and S(2,2)=top, separatedness is vacuous and the constructed operation is still a uninorm although S(x,y)<top fails. This is a degenerate boundary case; adding an incomparable element repairs the statement (as the Lean claim_46 also shows), and the paper's examples have such elements. The desk-identified main theorem Theorem 2.1 is unaffected, since its sufficiency assertion remains true.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3233/jifs-224537",
+      "venue": "Journal of Intelligent & Fuzzy Systems",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "L = {0,1,2,3} with chain order 0 < 1 < 2 < 3; bottom=0, top=3, e=1.\nI_e = [] (so the separation hypothesis is vacuously satisfied).\nT_e(x,y) = min(x,y) on [0,1]; S_e uses S_e(e,x)=x and S_e(x,y)=3 for x,y>e.\n\nTable of U_1^e (row index x, column index y):\n  0 : [0, 0, 0, 0]\n  1 : [0, 1, 2, 3]\n  2 : [0, 2, 3, 3]\n  3 : [0, 3, 3, 3]\n\nAssumptions:\n  e is neither bottom nor top: True\n  T_e is a t-norm on [0,e]: True\n  S_e is a t-conorm on [e,top]: True\n  separation hypothesis holds: True\n\nLeft side  (U_1^e is a uninorm): True\nRight side (T>bottom and S<top conditions): False\n  T_e(x,y)>bottom for all x,y>0: True\n  S_e(x,y)<top for all x,y<top: False\n  Counterexamples to S_e(x,y)<top [x,y,S_e(x,y)]: [(2, 2, 3)]\n\nPrinted biconditional has value: False\nRemark 4.1 necessity assertion fails: True\n\nThe printed statement fails on this valid instance.\nCONFIRMED\n",
+     "script": "from itertools import product\n\n# Bounded chain L = {0, 1, 2, 3}, ordered as 0 < 1 < 2 < 3.\n# The paper writes bottom as 0, top as 1, and the distinguished element as e.\n# Here BOT=0, E=1, TOP=3. This is the Fin(4) example used by the Lean refutation.\nL = (0, 1, 2, 3)\nBOT, E, TOP = 0, 1, 3\n\n\ndef le(x, y):\n    return x <= y\n\n\ndef meet(x, y):\n    return min(x, y)\n\n\ndef join(x, y):\n    return max(x, y)\n\n\n# Subintervals appearing in the paper's definitions.\nlow = tuple(x for x in L if le(x, E))          # [0, e]\nhigh = tuple(x for x in L if le(E, x))        # [e, top]\nIe = tuple(x for x in L if not le(x, E) and not le(E, x))\n\nassert Ie == (), \"For the four-element chain I_e is empty.\"\n\n\ndef in_Ie(x):\n    return x in Ie\n\n\n# Underlying t-norm T_e on [0, e]: lattice meet.\ndef T_e(x, y):\n    assert le(x, E) and le(y, E)\n    return meet(x, y)\n\n\n# Underlying t-conorm S_e on [e, top].\n# This is the \"raised\" conorm used in the Lean counterexample:\n#   S_e(e, x) = x, and S_e(x, y) = top when x > e and y > e.\ndef S_e(x, y):\n    assert le(E, x) and le(E, y)\n    if x == E:\n        return y\n    if y == E:\n        return x\n    return TOP\n\n\n# The paper's printed function U_1^e from Theorem 4.1(i).\n# Intervals involving the paper's top element are translated from 1 to TOP=3.\ndef U_1e(x, y):\n    # (x,y) in [0,e]^2\n    if le(x, E) and le(y, E):\n        return T_e(x, y)\n\n    # (x,y) in [e,top]^2\n    if le(E, x) and le(E, y):\n        return S_e(x, y)\n\n    # I_e x [e,top[  union  I_e x ]0,e[\n    if in_Ie(x) and ((le(E, y) and y < TOP) or (BOT < y < E)):\n        return x\n\n    # [e,top[ x I_e  union  ]0,e[ x I_e\n    if ((le(E, x) and x < TOP) or (BOT < x < E)) and in_Ie(y):\n        return y\n\n    # I_e^2 union I_e x {top} union {top} x I_e\n    # union ]0,e[ x {top} union {top} x ]0,e[\n    if ((in_Ie(x) and in_Ie(y))\n            or (in_Ie(x) and y == TOP)\n            or (x == TOP and in_Ie(y))\n            or (BOT < x < E and y == TOP)\n            or (x == TOP and BOT < y < E)):\n        return join(x, y)\n\n    # otherwise\n    return meet(x, y)\n\n\ndef closure(op, domain):\n    return all(op(x, y) in domain for x, y in product(domain, repeat=2))\n\n\ndef commutative(op, domain):\n    return all(op(x, y) == op(y, x) for x, y in product(domain, repeat=2))\n\n\ndef associative(op, domain):\n    return all(\n        op(op(x, y), z) == op(x, op(y, z))\n        for x, y, z in product(domain, repeat=3)\n    )\n\n\ndef monotone(op, domain):\n    return all(\n        op(x, z) <= op(y, z)\n        for x, y, z in product(domain, repeat=3)\n        if x <= y\n    )\n\n\ndef has_neutral(op, domain, neutral):\n    return all(op(neutral, x) == x and op(x, neutral) == x for x in domain)\n\n\ndef is_t_norm(op, domain, neutral):\n    return (\n        closure(op, domain)\n        and commutative(op, domain)\n        and associative(op, domain)\n        and monotone(op, domain)\n        and has_neutral(op, domain, neutral)\n    )\n\n\ndef is_t_conorm(op, domain, neutral):\n    # Same algebraic conditions as a t-norm, with bottom of the interval as neutral.\n    return is_t_norm(op, domain, neutral)\n\n\ndef is_uninorm_on_whole_lattice(op, neutral):\n    return (\n        closure(op, L)\n        and commutative(op, L)\n        and associative(op, L)\n        and monotone(op, L)\n        and has_neutral(op, L, neutral)\n    )\n\n\n# Check the hypotheses of the printed theorem.\ne_is_middle = BOT < E < TOP\nt_norm_ok = is_t_norm(T_e, low, E)\nt_conorm_ok = is_t_conorm(S_e, high, E)\n\n# \"x parallel y for all x in I_e and y in [e, top[\" is vacuous here.\nseparation_hypothesis_ok = all(\n    (not le(x, y)) and (not le(y, x))\n    for x in Ie\n    for y in L\n    if le(E, y) and y < TOP\n)\n\n# Evaluate the two sides of the printed \"iff\".\nu_is_uninorm = is_uninorm_on_whole_lattice(U_1e, E)\n\npositive_low = tuple(x for x in low if BOT < x)\nbelow_top_high = tuple(x for x in high if x < TOP)\n\nT_positive_condition = all(\n    T_e(x, y) > BOT\n    for x, y in product(positive_low, repeat=2)\n)\n\nS_lt_top_condition = all(\n    S_e(x, y) < TOP\n    for x, y in product(below_top_high, repeat=2)\n)\n\nrhs_condition = T_positive_condition and S_lt_top_condition\n\n# The printed biconditional itself.\nprinted_biconditional_value = (u_is_uninorm == rhs_condition)\n\n# Also check Remark 4.1's necessity assertion on this instance.\nremark_necessity_fails = u_is_uninorm and (not S_lt_top_condition)\n\nS_counterexamples = [\n    (x, y, S_e(x, y))\n    for x, y in product(below_top_high, repeat=2)\n    if not (S_e(x, y) < TOP)\n]\n\nprint(\"L = {0,1,2,3} with chain order 0 < 1 < 2 < 3; bottom=0, top=3, e=1.\")\nprint(\"I_e =\", list(Ie), \"(so the separation hypothesis is vacuously satisfied).\")\nprint(\"T_e(x,y) = min(x,y) on [0,1]; S_e uses S_e(e,x)=x and S_e(x,y)=3 for x,y>e.\")\nprint()\nprint(\"Table of U_1^e (row index x, column index y):\")\nfor x in L:\n    print(\" \", x, \":\", [U_1e(x, y) for y in L])\nprint()\nprint(\"Assumptions:\")\nprint(\"  e is neither bottom nor top:\", e_is_middle)\nprint(\"  T_e is a t-norm on [0,e]:\", t_norm_ok)\nprint(\"  S_e is a t-conorm on [e,top]:\", t_conorm_ok)\nprint(\"  separation hypothesis holds:\", separation_hypothesis_ok)\nprint()\nprint(\"Left side  (U_1^e is a uninorm):\", u_is_uninorm)\nprint(\"Right side (T>bottom and S<top conditions):\", rhs_condition)\nprint(\"  T_e(x,y)>bottom for all x,y>0:\", T_positive_condition)\nprint(\"  S_e(x,y)<top for all x,y<top:\", S_lt_top_condition)\nprint(\"  Counterexamples to S_e(x,y)<top [x,y,S_e(x,y)]:\", S_counterexamples)\nprint()\nprint(\"Printed biconditional has value:\", printed_biconditional_value)\nprint(\"Remark 4.1 necessity assertion fails:\", remark_necessity_fails)\n\nassumptions_ok = (\n    e_is_middle\n    and t_norm_ok\n    and t_conorm_ok\n    and separation_hypothesis_ok\n)\n\nconfirmed = assumptions_ok and (not printed_biconditional_value)\n\nprint()\nif confirmed:\n    print(\"The printed statement fails on this valid instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The printed statement was not refuted by this computation.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节的定理4.1(i)与注4.1，在四元链 0<1<2<3、e=1、T_e=min 且 S_e(1,1)=1、S_e(1,2)=2、S_e(2,2)=3 时，U_1^e 为 uninorm 所要求的“对所有 x,y<1 有 S_e(x,y)<1”应为真，实际是假。",
+    "at": "2026-12-20T09:05:30Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:05:30Z"
    }
   },
   "A4800.claim_24": {
@@ -42694,6 +42779,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Example 4.9 (p.9) is wrong only on the diagonal m=n: u_n−u_n is zero, so the supremum norm is 0 (and S_Luk is 1), not e^{−n}. For m>n the stated exponential value is correct, and the diagonal is harmless in the later infimum over m,k≥n, so the Cauchy-net argument retains its conclusion. The desk's main theorem, Theorem 3.11, is unaffected, as are the paper's principal completeness contributions.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper's u_n(x) = exp(x) on [-n,0], and 0 elsewhere.\nUsing admissible parameters m = n = 1.\nThen u_m(x) - u_n(x) = 0 for every real x, so the exact supremum norm is 0.\nThe printed formula instead gives exp(-1), which is strictly positive.\nThe formula holds only for m > n, not for the stated case m >= n including m = n.\nExact comparison: left side = 0, right side = exp(-1); right side positive? True.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of Example 4.9's assertion for m >= n:\n    ||u_m - u_n||_infinity = exp(-n).\n\nOnly exact rational arithmetic and a symbolic object for exp(q) are used;\nno floating-point computation is performed.\n\"\"\"\n\nfrom fractions import Fraction\nfrom dataclasses import dataclass\nfrom typing import Union\n\n\n@dataclass(frozen=True)\nclass Exp:\n    \"\"\"Exact symbolic representation of exp(exponent), exponent rational.\"\"\"\n    exponent: Fraction\n\n    def __repr__(self) -> str:\n        return f\"exp({self.exponent})\"\n\n\nExactValue = Union[Fraction, Exp]\n\n\ndef is_positive(v: ExactValue) -> bool:\n    if isinstance(v, Fraction):\n        return v > 0\n    if isinstance(v, Exp):\n        # exp(x) > 0 for every real, and Fraction is real.\n        return True\n    raise TypeError(type(v))\n\n\ndef u(n: int, x: Fraction) -> ExactValue:\n    \"\"\"\n    Exact symbolic value of the paper's u_n at rational x:\n        u_n(x) = exp(x) if -n <= x <= 0, otherwise 0.\n    Here exp(x) is kept symbolic rather than approximated.\n    \"\"\"\n    if Fraction(-n) <= x <= Fraction(0):\n        return Exp(x)\n    return Fraction(0)\n\n\ndef pointwise_difference_value(m: int, n: int, x: Fraction) -> ExactValue:\n    \"\"\"\n    Value of u_m(x) - u_n(x) in the cases relevant to u_m, u_n.\n\n    Both functions use the same symbolic Exp(x) whenever both are active,\n    so that cancels exactly.\n    \"\"\"\n    am = u(m, x)\n    an = u(n, x)\n    if am == an:\n        return Fraction(0)\n    if an == 0:\n        assert isinstance(am, Exp)\n        return am\n    if am == 0:\n        # Only needed as an absolute value; subtraction sign is irrelevant\n        # to the absolute difference, handled below.\n        assert isinstance(an, Exp)\n        return Exp(an.exponent)\n    raise AssertionError(\"Unexpected non-identical exp values\")\n\n\ndef absolute_difference(m: int, n: int, x: Fraction) -> ExactValue:\n    v = pointwise_difference_value(m, n, x)\n    # All nonzero values occurring here are exp(x) > 0.\n    return v\n\n\ndef sup_norm(m: int, n: int) -> ExactValue:\n    \"\"\"\n    Exact supremum norm ||u_m - u_n||_infinity for integers m >= n >= 1.\n\n    Pointwise:\n      - on [-n, 0]: u_m = u_n = exp(x), so difference is 0;\n      - on [-m, -n): u_n = 0 and u_m = exp(x), so difference is exp(x);\n      - outside [-m, 0]: both are 0.\n\n    If m = n, the set [-m, -n) is empty and the function difference is\n    identically zero, so the norm is 0.\n\n    If m > n, exp(x) increases on [-m, -n), and its supremum there is\n    exp(-n), approached as x -> -n from below.\n    \"\"\"\n    if n < 1 or m < n:\n        raise ValueError(\"Require m >= n >= 1\")\n    if m == n:\n        return Fraction(0)\n    return Exp(Fraction(-n))\n\n\ndef printed_rhs(n: int) -> Exp:\n    \"\"\"The right side printed in the claimed formula.\"\"\"\n    return Exp(Fraction(-n))\n\n\ndef main() -> None:\n    # The Lean refutation uses m = n = 1.\n    m = 1\n    n = 1\n\n    # Independently verify that u_m and u_n are identical at this instance\n    # at representative rational points spanning all relevant regions.\n    points = [\n        Fraction(-2), Fraction(-1), Fraction(-1, 2),\n        Fraction(0), Fraction(1, 2), Fraction(1)\n    ]\n    all_differences_zero = all(\n        absolute_difference(m, n, x) == Fraction(0) for x in points\n    )\n    assert all_differences_zero\n\n    lhs = sup_norm(m, n)\n    rhs = printed_rhs(n)\n\n    # Exact symbolic comparison: Fraction(0) is not Exp(-1), and Exp(-1)>0.\n    statement_fails = (lhs != rhs) and (lhs == Fraction(0)) and is_positive(rhs)\n    assert statement_fails\n\n    print(\"Paper's u_n(x) = exp(x) on [-n,0], and 0 elsewhere.\")\n    print(f\"Using admissible parameters m = n = {n}.\")\n    print(\"Then u_m(x) - u_n(x) = 0 for every real x, so the exact supremum \"\n          \"norm is 0.\")\n    print(\"The printed formula instead gives exp(-1), which is strictly \"\n          \"positive.\")\n    print(\"The formula holds only for m > n, not for the stated case m >= n \"\n          \"including m = n.\")\n    print(f\"Exact comparison: left side = {lhs}, right side = {rhs}; \"\n          f\"right side positive? {is_positive(rhs)}.\")\n    print(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第4节的 Example 4.9，在 m=n=1 时，无穷范数 ||u_m-u_n||_infty 按打印公式应为 e^{-1}，实际是 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5510.claim_29": {
@@ -43828,6 +43944,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false item is the strengthening in Lemma 5.5 that negation defines a quantaloid homomorphism K_sQ→H_sQ for every frame; the Lean counterexample uses the five-element frame LF2, where NL fails to preserve the relevant local join (NL(⊥)=⊤, whereas NL(p)∨NL(q)=r). This is not a mere misprint: the proof attempts the reverse De Morgan inequality, which fails for non-Boolean frames. The lemma is an unused strengthening of the lax-functor Lemma 5.2—Proposition 5.4 still follows from Lemma 5.2 and the opposite-direction Lemma 5.6—so the main theorem, Theorem 4.5, is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2020.01.013",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "LF2 = {bottom, p, q, r, top}; multiplication = meet; unit = top.\nDistributive/frame check: True\nKsQ(bottom,bottom) input arrows q and p valid: True\nLocal supremum in KsQ is Q-infimum of {q,p}: bottom (in KsQ: True )\nNL(bottom) = top ; NL(p) = q ; NL(q) = p\nImages are valid HsQ arrows: True\nLeft side  NL(local_sup_KsQ) = top\nRight side sup_Q{NL(p),NL(q)} = r\nEquality holds: False\nCONFIRMED\n",
+     "script": "from functools import reduce\n\n# Five-element frame LF2:\n#   bottom < p < r < top\n#   bottom < q < r < top\nELEMS = (\"bottom\", \"p\", \"q\", \"r\", \"top\")\n\nUPPER = {\n    \"bottom\": {\"bottom\", \"p\", \"q\", \"r\", \"top\"},\n    \"p\":      {\"p\", \"r\", \"top\"},\n    \"q\":      {\"q\", \"r\", \"top\"},\n    \"r\":      {\"r\", \"top\"},\n    \"top\":    {\"top\"},\n}\n\ndef le(a, b):\n    return b in UPPER[a]\n\ndef join(a, b):\n    ubs = [z for z in ELEMS if le(a, z) and le(b, z)]\n    # least upper bound: the unique one below all other upper bounds\n    return next(z for z in ubs if all(le(z, y) for y in ubs))\n\ndef meet(a, b):\n    lbs = [z for z in ELEMS if le(z, a) and le(z, b)]\n    # greatest lower bound: the unique one above all other lower bounds\n    return next(z for z in lbs if all(le(y, z) for y in lbs))\n\ndef sup(xs):\n    return reduce(join, xs, \"bottom\")\n\ndef inf(xs):\n    return reduce(meet, xs, \"top\")\n\n# The quantale multiplication is lattice meet, as required for a frame.\ndef mul(a, b):\n    return meet(a, b)\n\n# ql(c, b) = c \\ldd b = sup{x | x*b <= c}\n# qr(a, c) = a \\rdd c = sup{x | a*x <= c}\ndef ql(c, b):\n    return sup([x for x in ELEMS if le(mul(x, b), c)])\n\ndef qr(a, c):\n    return sup([x for x in ELEMS if le(mul(a, x), c)])\n\n# Paper's left negation NL(a) = bottom \\ldd a.\ndef NL(a):\n    return ql(\"bottom\", a)\n\n# Back-diagonal condition QB and KsQ condition QK.\ndef QB(p, q, b):\n    return (ql(p, qr(b, p)) == b and\n            qr(ql(q, b), q) == b)\n\ndef QK(p, q, b):\n    return QB(p, q, b) and le(join(p, q), b)\n\n# Membership in HsQ(P,Q): diagonal from P to Q bounded by P and Q.\ndef HsQ_arrow(P, Q, d):\n    return (le(d, meet(P, Q)) and\n            mul(ql(d, P), P) == d and\n            mul(Q, qr(Q, d)) == d)\n\n# Sanity check: LF2 is a finite distributive lattice and hence a frame.\nis_distributive = all(\n    meet(a, join(b, c)) == join(meet(a, b), meet(a, c))\n    for a in ELEMS for b in ELEMS for c in ELEMS\n)\nassert is_distributive\n\nbase = \"bottom\"\n\n# The two KsQ-arrows from bottom to bottom used in the counterexample:\n# f(false) = q, f(true) = p.\nvalues = [\"q\", \"p\"]\n\narrows_valid = all(QK(base, base, b) for b in values)\n\n# KsQ hom-sets have the reverse order inherited from Q, so their local\n# supremum is the infimum in Q.\nlocal_sup_KsQ = inf(values)\nsup_member_valid = QK(base, base, local_sup_KsQ)\n\n# Negation sends the objects and arrows to the HsQ hom-set from NL(base)\n# to NL(base).\nneg_object = NL(base)\nimages = [NL(b) for b in values]\nimages_valid = all(HsQ_arrow(neg_object, neg_object, d) for d in images)\n\n# Both sides of the equation required of a quantaloid homomorphism:\n# NL(local supremum in KsQ) = local supremum of NL(images) in HsQ.\nlhs = NL(local_sup_KsQ)\nrhs = sup(images)   # HsQ uses the order inherited from Q\n\nfails = arrows_valid and sup_member_valid and images_valid and (lhs != rhs)\n\nprint(\"LF2 = {bottom, p, q, r, top}; multiplication = meet; unit = top.\")\nprint(\"Distributive/frame check:\", is_distributive)\nprint(\"KsQ(bottom,bottom) input arrows q and p valid:\", arrows_valid)\nprint(\"Local supremum in KsQ is Q-infimum of {q,p}:\", local_sup_KsQ,\n      \"(in KsQ:\", sup_member_valid, \")\")\nprint(\"NL(bottom) =\", NL(\"bottom\"), \"; NL(p) =\", NL(\"p\"),\n      \"; NL(q) =\", NL(\"q\"))\nprint(\"Images are valid HsQ arrows:\", images_valid)\nprint(\"Left side  NL(local_sup_KsQ) =\", lhs)\nprint(\"Right side sup_Q{NL(p),NL(q)} =\", rhs)\nprint(\"Equality holds:\", lhs == rhs)\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的 Lemma 5.5，在五元分配格 LF2（乘法为交、单位为 top）中取 p=q=bottom 以及指标族 f(false)=q、f(true)=p 时，该 KsQ 局部上确界经否定映射的像应为 r=p∨q，实际是 top=¬bottom。",
+    "at": "2026-12-20T09:05:30Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:05:30Z"
    }
   },
   "A5570.claim_46": {
@@ -43912,6 +44062,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Remark 3.14 presents diagonal-zero and the triangle inequality as sufficient for a rigid Boolean-valued dissimilarity, but omits the symmetry axiom; the Lean counterexample qAsym on Bool satisfies those two conditions without symmetry. Symmetry is already built into Definition 3.9(D2) and retained in Remark 3.13 (\"in the presence of symmetry\"), so adding it is the evident textual repair. This isolated remark does not support the desk's main Theorem 4.5 and leaves its proof and contribution unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2020.01.013",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "B = the two-element complete Boolean algebra {0,1}; X = {0,1}.\nExact values of beta(x,y) = [x=0 and y=1]:\n  x=0: [0, 1]\n  x=1: [0, 0]\nTwo printed defining formulas for beta: diagonal=True, triangle=True\nPaper Definition 3.6 checks: D1=True, D2(symmetry)=False, D3=True, D4=True\nAt (x,y)=(0,1): beta(0,1)=1 but beta(1,0)=0, so symmetry fails.\nLiteral apartness sentence, gamma(x,y)=[x != y]:\n  apartness conditions (bounds, diagonal, symmetry, triangle)=(True, True, True, True)\n  similarity conditions (S1,S2,S3,S4)=(False, False, False, False)\n  At (0,1): gamma(0,1)=1 exceeds gamma(0,0) and gamma(1,1)=0.\nThe two printed formulas hold, but the paper's dissimilarity symmetry axiom fails; the literal apartness-to-similarity claim also fails on the inequality relation.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Standard-library only. Exact 0/1 arithmetic in the two-element complete\n# Boolean algebra B = {0, 1}.  No floating-point arithmetic is used.\n\nX = (0, 1)\nBOT, TOP = 0, 1\n\ndef b_join(a, b):\n    return max(a, b)\n\ndef b_meet(a, b):\n    return min(a, b)\n\ndef b_complement(a):\n    return 1 - a\n\n# In a Boolean algebra, a -> b is (not a) or b.\ndef b_imp(a, b):\n    return b_join(b_complement(a), b)\n\n# Quantale left/right residuation in a commutative Boolean frame:\n# r \\ldd q = q -> r and q \\rdd r = q -> r.\ndef ldd(r, q):\n    return b_imp(q, r)\n\ndef rdd(q, r):\n    return b_imp(q, r)\n\ndef le(a, b):\n    return a == 0 or b == 1\n\n# The Lean counterexample for the \"two formulas suffice\" claim:\n# a(x,y) is true exactly when x = 0 and y = 1.\ndef asym(x, y):\n    return TOP if (x == 0 and y == 1) else BOT\n\n# The symmetric inequality relation, used for the literal apartness sentence.\ndef apartness_relation(x, y):\n    return TOP if x != y else BOT\n\ndef check_remark_rigid_dissimilarity(beta):\n    # The two formulas printed in Remark 3.14:\n    # (i) beta(x,x) = bottom;\n    # (ii) beta(x,z) <= beta(x,y) or beta(y,z).\n    diagonal = all(beta(x, x) == BOT for x in X)\n    triangle = all(\n        le(beta(x, z), b_join(beta(x, y), beta(y, z)))\n        for x in X for y in X for z in X\n    )\n    return diagonal, triangle\n\ndef check_paper_dissimilarity(beta):\n    # Definition 3.6 of the paper, specialized to a complete Boolean algebra\n    # with its identity involution and multiplication = meet.\n    D1 = all(\n        le(b_join(beta(x, x), beta(y, y)), beta(x, y))\n        for x in X for y in X\n    )\n    D2 = all(beta(x, y) == b_complement(beta(y, x))\n             for x in X for y in X)\n    D3 = all(\n        beta(x, y) == ldd(beta(x, x),\n                          rdd(beta(x, y), beta(x, x)))\n        for x in X for y in X\n    )\n    D4 = all(\n        le(beta(x, z),\n           ldd(beta(x, y), rdd(beta(y, z), beta(y, y))))\n        for x in X for y in X for z in X\n    )\n    return D1, D2, D3, D4\n\ndef check_apartness(gamma, E=lambda _: TOP):\n    # Conditions of an apartness relation in Remark 3.14.\n    A1 = all(le(gamma(x, y), b_meet(E(x), E(y)))\n             for x in X for y in X)\n    A2 = all(gamma(x, x) == BOT for x in X)\n    A3 = all(gamma(x, y) == gamma(y, x) for x in X for y in X)\n    A4 = all(\n        le(b_meet(gamma(x, z), E(y)),\n           b_join(gamma(x, y), gamma(y, z)))\n        for x in X for y in X for z in X\n    )\n    return A1, A2, A3, A4\n\ndef check_paper_similarity(alpha):\n    # Definition 3.1 of the paper, specialized to a Boolean frame.\n    S1 = all(\n        le(alpha(x, y), b_meet(alpha(x, x), alpha(y, y)))\n        for x in X for y in X\n    )\n    S2 = all(alpha(x, y) == b_complement(alpha(y, x))\n             for x in X for y in X)\n    S3 = all(\n        alpha(x, y) == b_meet(ldd(alpha(x, y), alpha(x, x)),\n                              alpha(x, x))\n        for x in X for y in X\n    )\n    S4 = all(\n        le(b_meet(ldd(alpha(y, z), alpha(y, y)), alpha(x, y)),\n           alpha(x, z))\n        for x in X for y in X for z in X\n    )\n    return S1, S2, S3, S4\n\nprint(\"B = the two-element complete Boolean algebra {0,1}; X = {0,1}.\")\nprint(\"Exact values of beta(x,y) = [x=0 and y=1]:\")\nfor x in X:\n    print(\"  x=%d:\" % x, [asym(x, y) for y in X])\n\ndiag, tri = check_remark_rigid_dissimilarity(asym)\nD1, D2, D3, D4 = check_paper_dissimilarity(asym)\nprint(\"Two printed defining formulas for beta: diagonal=%s, triangle=%s\" %\n      (diag, tri))\nprint(\"Paper Definition 3.6 checks: D1=%s, D2(symmetry)=%s, D3=%s, D4=%s\" %\n      (D1, D2, D3, D4))\nprint(\"At (x,y)=(0,1): beta(0,1)=%d but beta(1,0)=%d, so symmetry fails.\" %\n      (asym(0, 1), asym(1, 0)))\n\n# Also check the literal apartness-to-similarity sentence with the symmetric\n# inequality relation on the same two-element set.\nA = check_apartness(apartness_relation)\nS = check_paper_similarity(apartness_relation)\nprint(\"Literal apartness sentence, gamma(x,y)=[x != y]:\")\nprint(\"  apartness conditions (bounds, diagonal, symmetry, triangle)=%s\" % (A,))\nprint(\"  similarity conditions (S1,S2,S3,S4)=%s\" % (S,))\nprint(\"  At (0,1): gamma(0,1)=%d exceeds gamma(0,0) and gamma(1,1)=0.\" %\n      apartness_relation(0, 1))\n\nfails = (diag and tri and not all((D1, D2, D3, D4))) or \\\n        (all(A) and not all(S))\nprint(\"The two printed formulas hold, but the paper's dissimilarity \"\n      \"symmetry axiom fails; the literal apartness-to-similarity claim \"\n      \"also fails on the inequality relation.\")\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节 Remark 3.14，在 X={0,1}、B={0,1}、β(x,y)=[x=0且y=1] 时，对称性要求 β(0,1)=β(1,0)=0，实际是 β(0,1)=1，故所列两条公式不充分。",
+    "at": "2026-12-20T09:05:30Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:05:30Z"
    }
   },
   "A5570.claim_80": {
@@ -45161,6 +45345,30 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches_paper": "second",
+      "difference": "原版从 n≤2*l 与 l≤n-3 出发；第二版加 3≤n 且写 n/2≤l 与 rainbowSizeAtMost。",
+      "why": "原式 n/2≤ℓ≤n−3 在通常整数读法下可行参数满足 n≥6；第一版在 n=l=0 下溢制造虚假反例，第二版恢复 n≥3 与正阶连通图。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "matches": "second"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版把 n−3 按自然数截断，未要求 n≥3，允许 n=l=0。第二版明确使用 n≥3，以及实数 n/2≤l、自然数 l≤n−3，并用存在连通图及三元组彩虹树表达 t 的上界。",
+      "why": "论文前文定义 k-rainbow index 对 2≤k≤n 的连通图，当前 k=3；原式 n/2≤ℓ≤n−3 中下限和上限按通常整数读，任何可行参数满足 n≥6。第一版在 n=l=0 的自然数下溢产生虚假范围，Lean 的反证恰只使用这点。第二版的 n≥3 和正阶连通图恢复论文的原参数域，颜色量化与定义一致。"
+     }
+    ],
+    "at": "2026-12-20T08:42:09Z",
+    "rule": 2
    }
   },
   "A7035.claim_2": {
@@ -45745,11 +45953,31 @@
   },
   "A7552.claim_4": {
    "original": "α∈K∞, κ₁,κ₂∈K¹ ⇒ κ₁∘α∈K¹ and κ₁⁻¹∘κ₂∈K∞.",
-   "plain": "第 3 页。K∞ 的函数在非负半轴连续、严格递增，零点为零，趋向正无穷。第二个复合的外层为 κ₁ 在非负半轴上的逆。"
+   "plain": "第 3 页。K∞ 的函数在非负半轴连续、严格递增，零点为零，趋向正无穷。第二个复合的外层为 κ₁ 在非负半轴上的逆。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7552,
+     "verdict": "ok",
+     "note": "Lemma 1，复合顺序和两类函数的定义域、单调性、极限准确。",
+     "readback": "任一 K∞ 函数 a 和两个 K¹ 函数 k₁,k₂，复合 k₁∘a 属 K¹，k₁ 在非负实数域的反函数与 k₂ 的复合属 K∞。",
+     "at": "2026-12-20T09:01:57Z"
+    }
+   ]
   },
   "A7603.claim_8": {
    "original": "For n ≥ 3, ξᶜ(G) ≤ 2nm−M₁(G). Equality iff a matching of k edges (0 ≤ k ≤ floor(n/2)) is removed from Kₙ or G = P₄.",
-   "plain": "用度数平方和给出上界。取等号时，图是完全图删去若干互不相交的边，或者是四个顶点的路径。"
+   "plain": "用度数平方和给出上界。取等号时，图是完全图删去若干互不相交的边，或者是四个顶点的路径。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper states ξ_c(G) ≤ 2nm − M_1(G), with equality exactly for G = K_n − ke with k = 0,…, floor(n/2), or G = P4. Complement maximum degree at most 1 characterizes the complete graphs with a matching deleted, and with n = 4 the distance-preserving embedding condition characterizes P4.",
+     "readback": "For every connected simple graph G on n ≥ 3 vertices, ξ(G)+M_1(G) ≤ 2n|E(G)|, with equality if and only if either the complement of G has maximum degree at most 1, or n = 4 and G is an isometric copy of P_4.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7603.claim_12": {
    "original": "In Fig. 2 move all y–M connections to x, keeping the x–y path and the N branch. Under the stated path, degree and branch restrictions, max d(y,M) ≤ max d(y,N) and |N| ≥ 2 imply ξᶜ(G₁) < ξᶜ(G₂).",
@@ -45757,7 +45985,17 @@
   },
   "A7604.claim_2": {
    "original": "For any $(M,N,L,Z)$-ZCCS, there exists an inequality given as $M\\leq N\\left\\lfloor\\frac{L}{Z}\\right\\rfloor$. When the equal sign holds, the ZCCS is said to be optimal.",
-   "plain": "对任意 $(M,N,L,Z)$-ZCCS，有 $M\\le N\\lfloor L/Z\\rfloor$。$Z\\ge1$ 为零相关区宽度，且按 ZCCS 的通常约定 $Z\\le L$（相关只在 $|\\tau|<Z$ 上要求为零，$Z$ 超过长度没有意义）。原文没写 $Z\\le L$，但缺了它命题不成立：$q=2,M=N=L=1,Z=2$ 的单序列零族满足 Lean 的 IsZCCS（$|\\tau|=1$ 处为空和），而 $\\lfloor L/Z\\rfloor=0$。故补上 $Z\\le L$。等号成立称 optimal。"
+   "plain": "对任意 $(M,N,L,Z)$-ZCCS，有 $M\\le N\\lfloor L/Z\\rfloor$。$Z\\ge1$ 为零相关区宽度，且按 ZCCS 的通常约定 $Z\\le L$（相关只在 $|\\tau|<Z$ 上要求为零，$Z$ 超过长度没有意义）。原文没写 $Z\\le L$，但缺了它命题不成立：$q=2,M=N=L=1,Z=2$ 的单序列零族满足 Lean 的 IsZCCS（$|\\tau|=1$ 处为空和），而 $\\lfloor L/Z\\rfloor=0$。故补上 $Z\\le L$。等号成立称 optimal。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7604,
+     "verdict": "ok",
+     "note": "The printed lemma says: “For any (M,N,L,Z)-ZCCS, there exists an inequality given as M≤N⌊L/Z⌋.” Lean states this for exactly the three correlation clauses in the paper's ZCCS definition, with natural-number division correctly representing the floor; its positivity assumptions only implement the usual nondegenerate interpretation of the parameters.",
+     "readback": "For every positive q, positive N and L, Z with 1≤Z≤L, every M, and every q-ary family of M code matrices of N sequences satisfying the three ZCCS correlation conditions, one has M≤N·⌊L/Z⌋.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7656.claim_1": {
    "original": "Page 20, ham sandwich theorem. For n finite-volume open sets in positive dimension n, a single affine hyperplane bisects each by volume.",
@@ -46670,6 +46908,62 @@
   "A8528.claim_11": {
    "original": "A rank-metric code $\\mathcal{C} \\subseteq \\mathbb{F}_q^{n \\times m}$ of minimum rank distance $d$ corrects every pattern of $\\epsilon$ errors, $\\mu$ erasures and $\\delta$ deviations if and only if $2\\epsilon + \\mu + \\delta \\leq d - 1$.",
    "plain": "定理11（主定理）：最小秩距离为 d 的秩度量码能纠正一切 ε 个错误、μ 个删失、δ 个偏差的模式，当且仅当 2ε+μ+δ ≤ d−1。形式化补充了两个非退化假设：1 < C.card，以及 eps ≤ min (n−mu) (m−delta)。原因是：若 |C|=1 则纠错能力空洞成立而右端可为假；若 eps 超过 min (n−mu) (m−delta)，则没有任何接收组能实现所要求的分块秩，纠错能力同样空洞成立而右端可为假（例：n=m=2，C={0,I₂}，d=2，μ=2，δ=0，ε=1 时要求秩为 3 但分块矩阵至多秩 2）。论文的模式来自实际错误字，可行性条件是隐含的，故这不作为论文的实质性错误提出，仅在形式化中显式写出。未证明。"
+  },
+  "A8553.claim_9": {
+   "original": "\\int_0^1 y_3(n,k;\\lambda;1,x)dx=\\frac{1}{n+1}\\sum_{m=0}^{n}k^{m}y_1(n-m,k;\\lambda) or \\int_0^1 y_3(n,k;\\lambda;1,x)dx=\\frac{1}{(n+1)k!}\\sum_{j=0}^{k}\\binom{k}{j}j^{n}\\lambda^{j}\\sum_{m=0}^{n}k^{m}j^{-m}.",
+   "plain": "照印刷版两个表达式都写成合取。修复点：印刷版第二式含 j^{-m}，j=0 时原文未定义；把 j^n 与 j^{-m} 合并写成自然数幂 j^{n-m}（j>0 时与印刷版逐项相等，j=0 时给出展开式本应有的 k^n 项，与第一式及积分值一致），其余照印刷版。y_3、y_1 按原文生成函数 (1.1)、(2.5) 定义，积分为 [0,1] 上复值区间积分。已证明修复版两式均成立。"
+  },
+  "A8651.claim_8": {
+   "original": "Suppose n is even, k >= 1, and i >= 0. If n >= 6i, then there is no [n, k, n-2i] LCD code, i.e. LCK[n, n-2i] = 0.",
+   "plain": "For even n, k>=1 and n>=6i, no binary [n,k] LCD code has minimum distance exactly n-2i."
+  },
+  "A8662.claim_6": {
+   "original": "Strong k-wise eventowns which are not (k+1)-wise eventowns only exist for n >= 2^{k+1}-1.",
+   "plain": "Necessity of the threshold in claim_5, justified on p.9 by inclusion-exclusion on atoms."
+  },
+  "A8663.claim_4": {
+   "original": "Let s,q,n in N, q >= 2, n > 2s. The optimal s-deletion correcting code C*_{q,s,n} satisfies |C*_{q,s,n}| <= U_{q,s,n}, where U_{q,s,n} is the expression of (20) with delta of (19).",
+   "plain": "ubound is U_{q,s,n} of (20): the first sum runs over r = 3 to n-s with denominator delta(r,s) + sum_{i} delta(r-2,i) over the interval of (18), the second sum over r = 1, 2 is the trivial count. delta is (19), with Nat truncated subtraction."
+  },
+  "A8663.claim_7": {
+   "original": "Let q,s,n in N, n > s, and let S be a set of strings in F_q^n. Then |S|/(binom(n+s-1, s) iota_{q,s,n}) <= |C*_{S,s}| <= sum_{x in D_s(S)} 1/|D_s(x)|, where iota_{q,s,n} = sum_{j=0}^s binom(n, j) (q-1)^j is the size of the insertion set of (6) and D_s(S) is the union of the s-deletion sets of members of S.",
+   "plain": "maxCodeIn S s is the optimal codebook size inside S; insNum is iota_{q,s,n} of (6); S.biUnion (delS s) is D_s(S)."
+  },
+  "A8681.claim_7": {
+   "original": "Let q>3. Then alpha_q^E(delta)=alpha_q^lin(delta) for any delta in [0,1].",
+   "plain": "alpha 按原文第二节定义编码为可达 (delta,R) 对的 R 上确界，码序列参数与极限照原文。等式部分已证明；原文同一推论中的 TVZ 下界部分引用 Proposition 2.3，列入 skipped。"
+  },
+  "A8681.claim_14": {
+   "original": "Let C be [n,k] with h=h_E(C)>0 and L:C->F_q^t linear with C=Ker(L)+Hull(C). If Rank(L)<h then C_L is not Euclidean LCD.",
+   "plain": "C_L 按原文式 (2) 编码为 c 映到 (c,Lc) 的像；分解条件逐点编码。已证明（取 hull 中被 L 杀死的非零元）。"
+  },
+  "A8702.claim_10": {
+   "original": "main.tex L867–880. The probability distribution for the random variable $Z_n(\\alpha)$, the component\nnumber of a random $\\alpha\\in\\Cn$, is given by\n\\begin{equation}\\tag{3.9}\n\\Pr(Z_n=k)=p(n,k)=\\frac{k(n+1)(n-1)(n-2)\\cdots(n-k+1)}{2(2n-1)(2n-2)\\cdots(2n-k)}\n\\quad\\text{for } k=1,2,\\dots,n.\n\\end{equation}\nAs $n$ increases, $Z_n$ approaches in distribution and in moments the random\nvariable $Z$, where $p_k=\\Pr(Z=k)=k/2^{k+1}$ for $k=1,2,\\dots$. In particular,\nthe limiting values of the mean and variance are $3$ and $2$ respectively.\nFurthermore, for $n>1$, the probability sequence is bi-modal, with modes $k=1$\nand $k=2$, and is strictly monotonically decreasing for $k>2$, features shared\nwith the limiting distribution $Z$.",
+   "plain": "对逐点不超过恒等映射的保序映射，保留式(3.9)、离散分布逐点收敛、全部非负整数阶矩收敛、极限均值与方差，以及有限和极限分布的双众数和下降性。有限分布在支持集之外自动为零。"
+  },
+  "A8707.claim_7": {
+   "original": "For the non-clairvoyant scheduling problem of $2$ jobs, any algorithm that achieves $(1+\\lambda)$-consistency must be at least $1 + (1/(1+6\\lambda))$-robust for a $\\lambda \\in (0,1/3)$.",
+   "plain": "对 2 个作业的带预测非先知调度问题及任意 λ ∈ (0, 1/3)，任何达到 (1+λ)-一致性的非先知调度算法的鲁棒性 γ 至少为 1 + 1/(1+6λ)。"
+  },
+  "A8707.claim_12": {
+   "original": "If $\\mathcal{P}$ is feasible, there exists a solution such that for all $1 < k < y$, if $p_k > 0$, then the preceding robustness constraints $\\mathcal{C}(k')$ for $1 \\le k' < k$ are all tight.",
+   "plain": "在附录 A 的线性规划 P 中（y ≥ 2B - 1, β ≤ γ），若 P 可行，则存在可行解 p 使得对任意 1 < k < y，若 p_k > 0，则之前所有鲁棒性约束 C(k')（1 ≤ k' < k）均取等号（紧约束）。"
+  },
+  "A7296s2.claim_1": {
+   "original": "y_2(n,k;\\lambda)=\\frac{1}{(2k)!}\\sum_{j=0}^{k}\\binom{k}{j}2^{k-j}\\sum_{l=0}^{j}\\binom{j}{l}(2l-j)^{n}\\lambda^{2l-j}."
+  },
+  "A8798.claim_2": {
+   "original": "\\begin{theorem}[Landau's theorem for arbitrary sets of primes]\\label{main}  Let $\\P$ be a set of primes.  Then the sum $\\sum_{n \\in \\langle \\P \\rangle} \\frac{\\mu(n)}{n}$ converges conditionally to $\\prod_{p \\in \\P} (1-\\frac{1}{p})$, thus\n\\begin{equation}\\label{monster2}\n\\sum_{n \\in \\langle \\P \\rangle: n \\leq x} \\frac{\\mu(n)}{n} = \\prod_{p \\in \\P} (1-\\frac{1}{p}) + o(1)\n\\end{equation}\nfor all $x > 0$, where the decay rate of the error $o(1)$ depends on $\\P$.  In particular, $\\sum_{n \\in \\langle P\\rangle} \\frac{\\mu(n)}{n}$ is conditionally convergent to zero if and only if $\\sum_{p \\in \\P} \\frac{1}{p}$ is infinite.",
+   "plain": "对每个固定的素数集，按自然数递增截断的部分和与欧拉乘积收敛到同一实数。部分和趋于零当且仅当该素数集的倒数和无界。依照原文证明中也包括绝对收敛的情形，按自然顺序收敛，不另要求非绝对收敛。"
+  },
+  "A3420s3.claim_1": {
+   "original": "For the diamond lattice, $a_{2n}^{(d)} = \\sum_{j+k+l+m=n} \\left(\\frac{n!}{j!k!l!m!}\\right)^2 = \\sum_{j=0}^n \\binom{n}{j}^2 \\binom{2j}{j} \\binom{2n-2j}{n-j}$."
+  },
+  "A3500s14.claim_1": {
+   "original": "$M=[[ (\\sqrt{2}-1)/2, (\\sqrt{2}-2)/2 ],[ (\\sqrt{2}-2)/2, \\sqrt{2}-1 ]]$ gives the desired bound（middle3.tex 第76-81行）"
+  },
+  "A3816s89.claim_1": {
+   "original": "We shall need to define the \\textit{Frobenius norm} and \\textit{inner product} for this and later sections. Let $\\mathcal{A} = \\llbracket a_{ijk} \\rrbracket_{i,j,k=1}^{l,m,n}$ and $\\mathcal{B} = \\llbracket b_{ijk} \\rrbracket_{i,j,k=1}^{l,m,n}  \\in \\mathbb{R}^{n \\times n \\times n}$. Then we define:\n\\[\n\\lVert \\mathcal{A} \\rVert_F^2 := \\sum_{i,j,k=1}^{l,m,n} \\lvert a_{ijk} \\rvert^2, \\qquad \\langle \\mathcal{A}, \\mathcal{B} \\rangle := \\sum_{i,j,k=1}^{l,m,n} a_{ijk} b_{ijk}.\n\\]\nClearly $\\lVert \\mathcal{A} \\rVert_F^2 = \\langle \\mathcal{A}, \\mathcal{A} \\rangle$ and  $\\langle \\mathcal{A}, \\mathbf{x} \\otimes \\mathbf{y} \\otimes \\mathbf{z} \\rangle = \\mathcal{A}( \\mathbf{x}, \\mathbf{y},\\mathbf{z})$, where $\\mathcal{A}( \\mathbf{x}, \\mathbf{y},\\mathbf{z})$ is as in \\eqref{eq:trilin}.\\fin"
   }
  }
 }

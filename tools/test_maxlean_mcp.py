@@ -3,6 +3,7 @@ import email.message
 import io
 import json
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -65,6 +66,32 @@ class FakeMaxLeanServer:
 class TestMaxLeanClient(unittest.TestCase):
     def tearDown(self):
         maxlean_mcp.reset()
+
+    def test_mac_system_roots_keep_verification_and_respect_custom_ca(self):
+        maxlean_mcp._mac_tls_context.cache_clear()
+        self.addCleanup(maxlean_mcp._mac_tls_context.cache_clear)
+        client = maxlean_mcp.MaxLeanClient(url='https://example.invalid/mcp')
+        with mock.patch.object(sys, 'platform', 'darwin'), mock.patch.dict(os.environ, {}, clear=True), \
+                mock.patch.object(subprocess, 'check_output', return_value=b'system roots') as read, \
+                mock.patch.object(ssl.SSLContext, 'load_verify_locations') as load:
+            client._opener()
+            ctx = maxlean_mcp._mac_tls_context()
+            load.assert_called_once_with(cadata='system roots')
+            self.assertTrue(ctx.check_hostname)
+            self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+            read.assert_called_once()
+            with mock.patch.object(maxlean_mcp, '_mac_tls_context') as system:
+                os.environ['SSL_CERT_FILE'] = '/custom.pem'
+                client._opener()
+                system.assert_not_called()
+
+    def test_invalid_tls_certificate_is_not_ignored_or_retried(self):
+        err = urllib.error.URLError(ssl.SSLCertVerificationError('bad certificate'))
+        client = maxlean_mcp.MaxLeanClient(url='https://example.invalid/mcp')
+        with mock.patch.object(client, '_raw_post', side_effect=err) as post:
+            with self.assertRaisesRegex(maxlean_mcp.MaxLeanError, '证书'):
+                client.verify(code='import Mathlib')
+            post.assert_called_once()
 
     def test_configured_flags_and_local_url(self):
         with mock.patch.dict(os.environ, {}, clear=True):
@@ -648,7 +675,7 @@ class SubmissionLimits(unittest.TestCase):
 
         def verify(client, **args):
             self.assertEqual(client.user, 'pad-submit')
-            self.assertLessEqual(client.concurrency, 4)
+            self.assertEqual(client.concurrency, 2)
             self.assertEqual(args['timeout_ms'], 4000)
             self.assertEqual(args['max_heartbeats'], 100000)
             self.assertEqual(args['max_wait'], 0)
@@ -680,8 +707,7 @@ class SubmissionLimits(unittest.TestCase):
             return subprocess.check_output([sys.executable, '-c', probe], cwd=Path(__file__).parent,
                                            text=True, timeout=10).strip()
 
-        with maxlean_mcp._submission_slot(), maxlean_mcp._submission_slot(), \
-                maxlean_mcp._submission_slot(), maxlean_mcp._submission_slot():
+        with maxlean_mcp._submission_slot(), maxlean_mcp._submission_slot():
             self.assertEqual(child(), 'limited')
         self.assertEqual(child(), 'entered')
 

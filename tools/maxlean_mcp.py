@@ -18,10 +18,13 @@
 """
 import collections
 import contextlib
+import functools
 import json
 import os
 import re
 import sqlite3
+import ssl
+import subprocess
 import sys
 import threading
 import time
@@ -432,6 +435,21 @@ def format_search_hints(search_res, limit=8):
     return lines[:limit]
 
 
+@functools.lru_cache(maxsize=1)
+def _mac_tls_context():
+    """uv 的 Python 用 OpenSSL，未必能读到 macOS 已信任的新根证书。只补系统根，不信任服务端自报的证书。"""
+    ctx = ssl.create_default_context()
+    try:
+        roots = subprocess.check_output(
+            ['/usr/bin/security', 'find-certificate', '-a', '-p',
+             '/System/Library/Keychains/SystemRootCertificates.keychain'],
+            timeout=5, stderr=subprocess.DEVNULL)
+        ctx.load_verify_locations(cadata=roots.decode('ascii'))
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass  # 取不到就沿用 Python 原来的信任链，证书和主机名仍必须通过校验。
+    return ctx
+
+
 class MaxLeanClient:
     """线程安全的 MaxLean Cloud MCP 客户端（含 Mcp-Session-Id 复用、并发闸门、RPM 限速与熔断）。"""
 
@@ -529,6 +547,8 @@ class MaxLeanClient:
     def _opener(self):
         if not self.remote:
             return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        if sys.platform == 'darwin' and not (os.environ.get('SSL_CERT_FILE') or os.environ.get('SSL_CERT_DIR')):
+            return urllib.request.build_opener(urllib.request.HTTPSHandler(context=_mac_tls_context()))
         return urllib.request.build_opener()
 
     def _acquire_rate_slot(self, max_wait=None, deadline=None):
@@ -705,6 +725,8 @@ class MaxLeanClient:
                         if self._consec_errors >= 5:
                             self._cooldown_until = max(self._cooldown_until, time.time() + 60.0)
                     self._bump('mcp_failed')
+                    if isinstance(getattr(e, 'reason', e), ssl.SSLCertVerificationError):
+                        raise MaxLeanError('无法验证 MaxLean 的 HTTPS 证书，请检查系统时间、更新系统根证书或设置 SSL_CERT_FILE') from None
                     raise MaxLeanError(str(e)[:250]) from None
             raise MaxLeanError('MaxLean RPC 重试耗尽')
         finally:
@@ -993,7 +1015,7 @@ class MaxLeanSession:
 # 投稿用独立的共享租户，由网关在所有机器间统一调度。每份投稿最多三次 POST
 # （initialize、lean_verify、仅等价证明再 lean_check），每分钟最多 36 × 3 < 120。
 SUBMISSION_USER = 'pad-submit'
-SUBMISSION_CONCURRENCY = 4
+SUBMISSION_CONCURRENCY = 2
 SUBMISSION_RPM = 36
 SUBMISSION_HEARTBEATS = 100_000
 SUBMISSION_TIMEOUT_MS = 4_000

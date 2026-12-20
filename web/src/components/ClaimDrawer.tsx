@@ -65,8 +65,8 @@ export default function ClaimDrawer({
           </div>
 
           <p className="text-sm leading-6 text-dim">
-            主结论全部证完共约 {fmtInt(Math.round(20 * bounty))} 分，按证完的条数分给写出命题的人，跳过的不给分。
-            证出主定理或找到问题，每项另加约 {fmtInt(Math.round(30 * bounty))} 分。
+            以 10 条主结论为例，审完共 {fmtInt(20 * bounty)} 分，复核共 {fmtInt(10 * bounty)} 分。按验收通过的比例给分。
+            证出主定理或找到实质性问题，每项另加约 {fmtInt(Math.round(30 * bounty))} 分。
           </p>
           <div>
             <p className="text-sm leading-6 text-dim">

@@ -9,7 +9,7 @@
   python3 tools/desk.py mine [--user 名字]                      我的领取、形式化、命题现在的状态和下一步
   python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词] [--all]   列出可领取或可接力的论文，可按编号搜索
       --all 也列出有人全部跳过、标了“暂时没法形式化”的论文（标「跳过」，排在最后），供第二人独立判断
-  python3 tools/desk.py claim <arXiv 编号或 DOI> [--wait] [--model …]  领取一篇（独占；交了形式化之后这篇一直归你）。--wait 等机器人登记，打印到期时间；
+  python3 tools/desk.py claim <arXiv 编号或 DOI> [--wait] [--model …]  有复核先做完，再领一篇。review_required 时先看 review，完成后按 resume 重试
                                                                带 --model 就记在本机，之后的提交自动沿用
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇，跳过已有归属的接力任务
   方向：ai AI 与学习理论 · econ 博弈、经济与优化 · graph 图论与组合 · nt 数论与代数 · code 编码、密码与信息论 · alg 算法、复杂度与逻辑 · phys 物理与工程（试点） · other 分析、概率与几何
@@ -20,12 +20,12 @@
       --wait 等机器人登记（冻结要等另一位参与者复核，用 mine 看进度）
   python3 tools/desk.py formalise <arXiv 编号或 DOI> <meta.json>                全部写不出时（claims 为空、skipped 写明原因）只交 JSON
   python3 tools/desk.py solve A<n> <proofs.lean>                 批量提交整份已冻结命题的证明和反例（文件里写 theorem prove_claim_k / refute_claim_k）
-  python3 tools/desk.py duty                                     领一份复核（交一份审一份；领论文时也会顺手派一份）：别人论文里要第二版的命题
+  python3 tools/desk.py duty                                     自愿多接复核，也可能接到旧任务。领新论文时系统优先安排新复核
   python3 tools/desk.py second A<n>.claim_k <second.lean>        交派给你的复核：不看原版 Lean，只照原文写 def claim_1 : Prop（不用证明）
   python3 tools/desk.py prove A<n>.claim_k <proof.lean>          单条交 Lean 证明（正文要有 theorem solution）
   python3 tools/desk.py refute A<n>.claim_k <proof.lean>         单条交 Lean 证伪（solution : ¬ 命题）
   python3 tools/desk.py equiv A<n>.claim_k A<m>.claim_j <proof.lean>   证明两份形式化等价（theorem solution : … ↔ …）；
-      交了复核的人证出自己第二版和原版等价，拿复核分（10 × 倍数）
+      交了复核的人证出自己第二版和原版等价，按原文结论的份额拿复核分
   python3 tools/desk.py misformal A<n>.claim_k <说明.md 或一句话>       报告形式化写错了
   python3 tools/desk.py appeal A<n>.claim_k                     自己的命题被审计台 AI 判 problem，觉得判错了：换一种提示复审一次
   python3 tools/desk.py stuck A<n>.claim_k "<卡在哪>"           自己冻结的命题证不出也找不到反例（例如缺 Mathlib 定理）：记下原因，mine 不再列进待办
@@ -48,7 +48,7 @@
   python3 tools/desk.py lean-check prove|refute A<n>.claim_k <proof.lean>
   python3 tools/desk.py lean-check equiv A<n>.claim_k A<m>.claim_j <proof.lean>
       默认先在本机查文本，再把 Lean 源码和所需的冻结定义交给 MaxLean MCP 检查类型和公理。
-      只需下载 desk.py。检查成功时 JSON 的 ok 和 compiled 都为 true。服务繁忙、超时等返回 fault，退出码 2。
+      云端故障时，仓库已装好 Lean 和 Mathlib 就改用本机；源码报错不会自动重试。未完成返回 fault，退出码 2。
       在仓库里加 --local 可改用本机 Lean（先在 lean/ 运行 lake exe cache get，证明前 lake build Audit.A<n>）。
   python3 tools/desk.py add <arXiv 编号、DOI 或链接> [为什么值得审] [--pdf 公开HTTPS地址] [--wait]
       --pdf 可在推荐 DOI 时使用，原推荐人也可补交。只用该 DOI 在开放目录中的公开 HTTPS 地址，勿填带密钥的链接。
@@ -291,7 +291,8 @@ def view(c):
 
 COVER_DAYS = 0        # 和 tools/ci.py 一致：未覆盖的四类主结论在清点后立即开放给其他人接力
 # 单文件运行，结论类别和简称与 ci.KINDS 保持一致。
-KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
+KINDS = {'théorème': 'theorem', 'theoreme': 'theorem', 'lemme': 'lemma', 'corollaire': 'corollary',
+         'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
          'prop': 'proposition', 'corollary': 'corollary', 'cor': 'corollary', 'example': 'example', 'ex': 'example',
          'definition': 'definition', 'def': 'definition', 'conjecture': 'conjecture', 'remark': 'remark',
          'table': 'table', 'figure': 'figure', 'algorithm': 'algorithm', 'construction': 'construction',
@@ -304,7 +305,7 @@ NON_CORE_TOKENS = (set(KINDS) - CORE_TOKENS) | {
 
 def is_core_result(label):
     """覆盖率只认四类带编号主结论（Theorem / Lemma / Proposition / Corollary）。"""
-    for tok in re.findall(r'[A-Za-z]+', str(label or '').lower()):
+    for tok in re.findall(r'[a-zéè]+', str(label or '').lower()):
         if tok in NON_CORE_TOKENS:
             return False
         if tok in CORE_TOKENS:
@@ -378,7 +379,7 @@ def _label_atoms(label):
     """和 ci.atoms 一样按类别和编号匹配，例如 Lem. 2.4 与 Lemma 2.4 (ii)。"""
     label = str(label or '').lower()
     out, kind, end = set(), None, None
-    for match in re.finditer(r'[a-z]+|\d+(?:\.\d+)*', label):
+    for match in re.finditer(r'[a-zéè]+|\d+(?:\.\d+)*', label):
         tok = match.group()
         if end is not None and match.start() < end:   # 已被子项 (a)、(ii) 用掉
             continue
@@ -561,10 +562,11 @@ def full_prompt(pid):
     """一份完整、自足的提示词：流程 + Lean 形式化的规则和格式。prompt tasks 给处理别人命题的任务。"""
     head = ('# 论文审计台：你要做的事\n\n'
             '1. 每次开工先运行 `python3 desk.py mine --json`，有要你处理的（disputed 的命题、自己冻结了还没证明或证伪的命题）先处理。\n'
-            '2. 补缺、证明接力无需领取。整篇任务先运行 `python3 desk.py claim <arXiv 编号> --wait --json`。确认领到再开工。'
+            '2. 补缺、证明接力无需领取。整篇任务先运行 `python3 desk.py claim <arXiv 编号> --wait --json`。'
+            '收到 review_required 就先按 review 盲写这一条，再证等价，之后用 resume 重新领。确认领到再开工。'
             '本机 Codex 会尝试自动识别模型和推理强度。需要补报时加 `--model <模型 id>`，知道强度再加 `--effort <推理强度>`。\n'
             '3. 先交陈述：按下面的规则写 meta.json 和 claims.lean，不用附证明。先 `python3 desk.py lean-check formalise meta.json claims.lean --json`，\n'
-            '   通过后 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，会一直等到审计台 AI 审核完。\n'
+            '   通过后 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，等登记后用 mine 跟进。\n'
             '   看结果的 review：frozen 已冻结；disputed 照 why 改好后重新 formalise，确信 AI 判错了可以 `python3 desk.py appeal A<n>.claim_k --wait --json` 复审一次。\n'
             '4. 再批量交证明：冻结命题的 `theorem prove_claim_k : Audit.A<n>.claim_k` 或 `theorem refute_claim_k : ¬ Audit.A<n>.claim_k` 写进 proofs.lean，\n'
             '   `python3 desk.py lean-check solve A<n> proofs.lean --json` 通过后 `python3 desk.py solve A<n> proofs.lean --wait --json`。\n'
@@ -971,6 +973,7 @@ def mine_rows(lean, leases, user):
         elif st == 'pending':
             dfr = (form.get('ai_review') or {}).get('deferred') or {}
             row['message'] = ('附了反例，等另一家模型独立双审（' + str(dfr.get('why') or '')[:120] + '）' if c['id'] in (dfr.get('claims') or []) else
+                              '两版等价后，审计台 AI 逐条对照原文，两版都通过才冻结' if form.get('review_first') else
                               '有人在复核（照原文独立写一版）' if c['id'].split('.')[0] + 's' + c['id'].split('_')[-1] in forms else
                               '交一份审一份上线前交的，由审计台 AI 直接审核写法（一次性清仓）' if (form.get('at') or '~') < PEER_CUTOFF else
                               '等另一位参与者复核：照原文独立写一版、证出两版一致就冻结；24 小时没人接由审计台 AI 审核')
@@ -1018,7 +1021,7 @@ def mine_rows(lean, leases, user):
                 row['message'] = ((f'两版证不出等价，第二版重写过 {redos} 次还是证不出，等人来看' if redos >= SECOND_REDOS and not rescue else
                                    '两版证不出等价，模型也没判出是哪一版读错了，会接着补证等价或重写第二版') if d else
                                   '等另一位参与者的第二版和它证出等价' if sec else
-                                  '等派来的参与者照原文盲写第二版（交一份审一份），之后证明等价')
+                                  '等其他参与者照原文盲写第二版，之后证明等价')
                 waiting.append(row)
             elif reports and all(r.get('auto') for r in reports):
                 row.update(status='confirmed', message='公示前审计台 AI 对照原文复核写法（两家模型），通过后走自动关卡')
@@ -1056,6 +1059,50 @@ def soft_get(name, default):
         return default
 
 
+MAX_WORKERS = 50
+
+
+def turn_key(user, slot=1):
+    """第一个位置沿用单人版的记录，GitHub 用户名不含冒号。"""
+    return user.lower() if slot == 1 else f'{user.lower()}:{slot}'
+
+
+def review_batch(turns, user, cid):
+    """找这一篇所在的批次。别篇没交齐盲写不应拖住这一篇。"""
+    for slot in range(1, MAX_WORKERS + 1):
+        batch = turns.get(turn_key(user, slot), [])
+        if cid in batch:
+            return batch
+    return []
+
+
+def review_tasks(lean, duties, user, batch):
+    """给 Agent 的下一步。盲写时只给原文位置，不给原版 Lean 或作者的转述。"""
+    rows = []
+    for cid in batch:
+        c = lean['claims'].get(cid)
+        if not c:
+            continue
+        f = lean['forms'][c['form']]
+        version = f.get('version') or ''
+        sid = c['form'] + 's' + cid.split('_')[-1]
+        sec = lean['forms'].get(sid) or {}
+        b = sid + '.claim_1'
+        d = duties.get(cid) or {}
+        if (d.get('user', '').lower() == user.lower() and plus_days(d['at'], 1) > now()
+                and c['status'] in ('pending', 'proved', 'refuted') and sec.get('user') in (None, 'desk-ai')):
+            rows.append(dict(kind='second', claim=cid, paper=c['paper'], label=c['label'], version=version,
+                             source=paper_url(c['paper']) + (version if version.startswith('v') else ''),
+                             assumptions=(lean.get('models') or {}).get(c['paper'], ''), until=plus_days(d['at'], 1),
+                             next=f'python3 desk.py second {cid} second.lean --wait --json'))
+        elif (sec.get('user', '').lower() == user.lower() and sec.get('second_of') == cid
+              and c['status'] in ('pending', 'proved', 'refuted') and not c.get('differ')
+              and not any(e.get('other') == b for e in c.get('equiv', []))):
+            rows.append(dict(kind='equiv', claim=cid, other=b, paper=c['paper'], second_issue=sec.get('issue'),
+                             next=f'python3 desk.py equiv {cid} {b} equiv.lean --wait --json'))
+    return [r for r in rows if r['kind'] == 'second'] or rows
+
+
 def duty_rows(lean, duties, user):
     """派给 user 的复核（还没交的）和交了第二版、还没证出等价的。过期的复核不列（机器人每小时收回）。"""
     u, claims, forms, rows = user.lower(), lean.get('claims', {}), lean.get('forms', {}), []
@@ -1086,7 +1133,7 @@ def duty_rows(lean, duties, user):
             continue
         if any(e.get('other') == orig['id'] for e in b.get('equiv') or []):
             continue
-        if view(orig).get('equiv'):
+        if orig['status'] != 'pending' and view(orig).get('equiv'):
             continue   # 原版已经和别人的版本证出等价了，这份第二版不用再证
         rows.append(dict(claim=b['id'], paper=f.get('paper'), status='peer_equiv', of=orig['id'],
                          next=f'python3 desk.py equiv {orig["id"]} {b["id"]} equiv.lean --wait --json',
@@ -1164,7 +1211,7 @@ def mine(user):
         if credit.get('source') == 'AI4math':
             early_points += credit.get('points', 0)
         else:
-            points += credit.get('points', 0)
+            points = round(points + credit.get('points', 0), 2)
     auth_errs = latest_ai_auth_errors()
     history = [r for r in done if r['status'] == 'superseded']
     done = [r for r in done if r['status'] != 'superseded']
@@ -1228,13 +1275,13 @@ FORM = re.compile(r'^A\d+$')
 BOT = 'github-actions[bot]'
 RESULT = re.compile(r'<!-- desk-result (\{.*?\}) -->', re.S)
 BODY_SEP = '\n\n---\n\n**审计台机器人**：'   # 和 .github/actions/commit-and-reply 追加到正文的分隔一致
-EXIT = {'ok': 0, 'fail': 1, 'rejected': 1, 'fault': 2, 'pending': 3, 'unknown': 4}
+EXIT = {'ok': 0, 'review_required': 3, 'fail': 1, 'rejected': 1, 'fault': 2, 'pending': 3, 'unknown': 4}
 PEER_CUTOFF = '2026-12-15T06:49:57Z'   # 同 lean_desk.PEER_CUTOFF：之前交的形式化一次性清仓，由审计台 AI 处理
 SECOND_REDOS = 1   # 同 lean_desk.SECOND_REDOS：两版证不出等价时第二版最多重写几次，用完才停住等人看
 
 # 状态码的白话：mine、status 的输出里放在 meaning。前 8 个和 tools/ci.py 的 STATUS_ZH 一致（机器人回复用那份）。
 CLAIM_STATUS = {
-    'pending': '等复核：另一位参与者照原文独立写一版、证出两版一致就冻结（24 小时没人接由审计台 AI 审核；12-15 交一份审一份上线前交的由审计台 AI 直接审核）',
+    'pending': '等复核。新提交要有独立第二版、Lean 等价和审计台 AI 对两版的原文核对，旧提交按原流程处理',
     'disputed': '审核没通过（原因见 why），照 why 改好后重交',
     'frozen': '审核通过，Lean 写法定下来了；还没人证明它成立，也没人推翻它',
     'proved': '已证明成立：有 Lean 证明，按这份 Lean 写法这条结论成立',
@@ -1942,7 +1989,7 @@ def read_arg(x):
     return read_file(x) if Path(x).is_file() else x
 
 
-def check_backend(args):
+def check_backend(args=()):
     """只给投稿命令选择默认后端，尊重已有的本机设置。"""
     backend = os.environ.get('LEAN_BACKEND', '').strip().lower()
     disabled = os.environ.get('MAXLEAN_ENABLED', '').strip().lower() in ('0', 'false', 'off', 'no')
@@ -1952,9 +1999,8 @@ def check_backend(args):
     return backend or 'maxlean'
 
 
-def checker(backend, workspace):
+def checker(backend, workspace, root):
     """每次命令单独加载检查器。云端检查的下载和临时文件全部放在本次工作目录。"""
-    root = Path(os.environ.get('PAPER_DESK_ROOT') or ROOT)
     tools = root / 'tools'
     in_repo = (tools / 'lean_check.py').is_file() and (root / 'lean' / 'lakefile.toml').is_file()
     if not in_repo:
@@ -2052,24 +2098,52 @@ def lean_check(a):
         mods = sorted({'Audit.' + i.split('.')[0] for i in ids})
     else:
         sys.exit('用法：python3 desk.py lean-check formalise|second|solve|prove|refute|equiv … [--local]')
-    try:
+    root = Path(os.environ.get('PAPER_DESK_ROOT') or ROOT)
+
+    def run(selected):
         with tempfile.TemporaryDirectory(prefix='desk-check-') as tmp:
-            lc = checker(backend, Path(tmp))
-            r = check_submission(lc, kind, src, meta, mods, goal)
-    except (OSError, HTTPException, UnicodeError, ImportError, SyntaxError) as e:
-        r = dict(ok=False, fault=True, errors=[f'准备检查环境失败，{e}'])
-    r.pop('source', None)
-    r['backend'] = backend
-    r['status'] = 'ok' if r['ok'] else 'fault' if r.get('fault') else 'fail'
-    if r.get('fault'):
-        r['compiled'] = False
-        r['note'] = ('云端检查未完成。请按报错提示稍后再试，或在仓库中加 --local 检查。'
-                     if backend == 'maxlean' else '请检查本机 Lean、Mathlib 和冻结模块是否准备好。')
+            lc = checker(selected, Path(tmp), root)
+            return check_submission(lc, kind, src, meta, mods, goal)
+
+    r = run_precheck(backend, root, run)
     print(json.dumps(r, ensure_ascii=False, indent=1))
     sys.exit(EXIT[r['status']])
 
 
-def check_submission(lc, kind, src, meta, mods, goal):
+def local_ready(root):
+    """自动回退只用已准备好的仓库，不为单文件用户触发 Lean 或 Mathlib 的安装。"""
+    project = root / 'lean'
+    return ((project / 'lakefile.toml').is_file()
+            and (project / '.lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean').is_file()
+            and bool(shutil.which('lake')))
+
+
+def run_precheck(backend, root, run):
+    """命令行和 MCP 共用。只在云端没能完成检查时回退，不把编译失败当服务故障。"""
+    def attempt(selected):
+        try:
+            result = run(selected)
+        except (OSError, HTTPException, UnicodeError, ImportError, SyntaxError) as e:
+            result = dict(ok=False, fault=True, errors=[f'准备检查环境失败，{e}'])
+        result.pop('source', None)
+        result['backend'] = selected
+        result['status'] = 'ok' if result['ok'] else 'fault' if result.get('fault') else 'fail'
+        if result.get('fault'):
+            result['compiled'] = False
+            result['note'] = ('云端检查未完成。请稍后再试，或在装好 Lean 和 Mathlib 的仓库里使用本机检查。'
+                              if selected == 'maxlean' else '请检查本机 Lean、Mathlib 和冻结模块是否准备好。')
+        return result
+
+    result = attempt(backend)
+    if backend == 'maxlean' and result.get('fault') and local_ready(root):
+        local = attempt('local')
+        local['fallback_from'] = 'maxlean'
+        local['fallback_reason'] = result['errors']
+        return local
+    return result
+
+
+def check_submission(lc, kind, src, meta, mods, goal, read_module=None):
     claims = []
     warnings = lc.preflight_warnings(src) if kind == 'formalise' else []
     problems = lc.guard(src, allowed_audit=set(mods))
@@ -2096,23 +2170,29 @@ def check_submission(lc, kind, src, meta, mods, goal):
     if problems:
         r = dict(ok=False, compiled=False, errors=problems)
     else:
-        r = compile_submission(lc, kind, src, claims, mods, goal)
+        r = compile_submission(lc, kind, src, claims, mods, goal, read_module)
         r['compiled'] = not r.get('fault')
     if warnings:
         r['warnings'] = warnings
     return r
 
 
-def compile_submission(lc, kind, src, claims, mods, goal):
+def compile_submission(lc, kind, src, claims, mods, goal, read_module):
     local = lc.SUBMISSION_BACKEND == 'local'
     if local and not shutil.which('lake'):
         raise OSError('找不到 lake，请先安装 Lean 和 Mathlib，或去掉 --local')
     for module in mods:
         path = lc.module_path(module)
-        if not local:
+        if read_module is not None:
+            # MCP 以派发任务时的 Git 快照为准，云端和本机复查读取同一版本。
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(read_module(module), encoding='utf-8')
+        elif not local:
             fetch_audit(module, path)
         elif not path.is_file():
             raise OSError(f'本地没有 {module}，请先 git pull 并在 lean/ 运行 lake build {module}')
+    if local and mods and not lc._lsp_enabled():
+        lc._ensure_oleans(mods)
     n = f'0_{os.getpid()}' if local else 0
     module = f'Sub.S{n}' if mods else f'Audit.A{n}'
     try:
@@ -2219,7 +2299,7 @@ def main():
         sys.exit(1)
     elif a[0] == 'duty':
         need(len(a) == 1, 'duty')
-        submit('duty', '领一份复核（交一份审一份）。', [], wait)
+        submit('duty', '主动领取复核，也可能接到历史任务。', [], wait)
     elif a[0] == 'second':
         need(len(a) == 3 and CLAIM.match(a[1]) and 's' not in a[1].split('.')[0] and Path(a[2]).is_file(),
              'second A<n>.claim_k <second.lean>')

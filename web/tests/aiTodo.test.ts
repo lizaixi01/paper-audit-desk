@@ -326,6 +326,26 @@ describe('peer second mode (交一份审一份)', () => {
 })
 
 describe('peer freeze mode (冻结也交给复核)', () => {
+  it('新命题超时只补盲写，等价后才进入原文审核', () => {
+    const now = Date.parse('2026-12-20T12:00:00Z')
+    const form = { id: 'A1', paper: '1', user: 'alice', at: '2026-12-18T12:00:00Z', review_first: true }
+    const claim = { id: 'A1.claim_1', form: 'A1', paper: '1', user: 'alice', status: 'pending' }
+    const second = { id: 'A1s1.claim_1', form: 'A1s1', paper: '1', user: 'bob', status: 'second' }
+    const run = (present: boolean, equivalent: boolean, leased = false) => {
+      const data = {
+        forms: { A1: form, ...(present ? { A1s1: { id: 'A1s1', paper: '1', user: 'bob', second_of: claim.id } } : {}) },
+        claims: { [claim.id]: { ...claim, equiv: equivalent ? [{ other: second.id }] : [] }, ...(present ? { [second.id]: second } : {}) },
+      }
+      const duties = leased ? { [claim.id]: { at: '2026-12-20T11:00:00Z' } } : {}
+      const todo = buildAiTodo(data as unknown as LeanData, [], null, { now, duties })
+      return ['review', 'second'].map(key => todo.stages.find(s => s.key === key)!.items.length)
+    }
+    expect(run(false, false, true)).toEqual([0, 0])
+    expect(run(false, false)).toEqual([0, 1])
+    expect(run(true, false)).toEqual([0, 1])
+    expect(run(true, true)).toEqual([1, 0])
+  })
+
   it('reviews a form only after 24h without a participant second, and lists pending claims with a second for auto-equiv', () => {
     const now = Date.parse('2026-12-15T12:00:00Z')
     const lean = (formAt: string, withSecond: boolean, secondAt = '2026-12-15T00:00:00Z') => ({

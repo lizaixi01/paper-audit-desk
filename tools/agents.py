@@ -188,13 +188,13 @@ def _blank(name):
 
 def _add(row, c):
     pts = c.get('points', 0) or 0
-    row['points'] += pts
+    row['points'] = round(row['points'] + pts, 2)
     g = KIND_GROUP.get(c.get('kind'))
     if g:
         row[g] += c.get('count', 1) or 1
     row['users'].add(str(c.get('user', '')).lower())
     e = (c.get('agent') or {}).get('effort', UNKNOWN)
-    row['efforts'][e] = row['efforts'].get(e, 0) + pts
+    row['efforts'][e] = round(row['efforts'].get(e, 0) + pts, 2)
 
 
 def _out(rows):

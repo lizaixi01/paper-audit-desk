@@ -21323,16 +21323,6 @@
      "effort": "max"
     }
    },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  text\nof type `List α`",
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  SA\nof type `List ℕ`",
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  SA\nof type `List ℕ`",
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  SA\nof type `List ℕ`",
-     "Application type mismatch: The argument\n  T\nhas type\n  List α\nof sort `Type` but is expected to have type\n  Type\nof sort `Type 1` in the application\n  @bwtOf T"
-    ]
-   },
    "judge": {
     "severity": "笔误",
     "agree": true,
@@ -21390,14 +21380,7 @@
      "previous_fact": "按论文第2节的BWT后向搜索更新，在 T=P=[1,1,2]、i=1 时，区间应为 [1,2)，按印刷公式计算为 [3,2)。"
     }
    ],
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_8` assumes `(∀ c ∈ T, c ≠ 0)` and `(∀ c ∈ Pat, c ≠ 0)` and works on `T ++ [0]`, whereas `claim_1` allows arbitrary linear orders/`T` with `bwtOf T` (no sentinel), so `precedingPos` can wrap index 0 to a last symbo",
-     "Lean compilation failed:\n/dev/shm/mxl_mcp_pool_148283_1/vfy_14808/Candidate.lean:142:72: error: Tactic `decide` failed to reduce\n  @decide ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, 3])).getLastD 0 + 1 = 1)\n    (instDecidableEqNat ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, ",
-     "L142:72 [solver_failed] Tactic `decide` failed to reduce @decide ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, 3])).getLastD 0 + 1 = 1) (instDecidableEqNat ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, 3])).getLastD 0 + 1) 1) to `true` or `false`. After unfolding the instances `i"
-    ]
-   }
+   "second_hint": "第2节用带终止标记的文本集合，第一版保留印出的偏移与零基计数且未改 i+1；第二版允许无终止标记并落入默认下标。；第2节以带终止标记的文本集合构造后缀数组，LF 是对 BWT 的循环前驱排序映射，开始与结束位置分别用 rank 之前/之内的计数。第一版的偏移与零基计数保留这两个边界，且未把印出的 i+1 改成正确的 i−1；第二版允许没有终止标记的文本及空后缀区间落入人为默认下标，额外制造缺失边界的情况。按印版上下文，第一版更忠实。"
   },
   "A3500.claim_1": {
    "original": "$\\pi_{\\Q}(C_4) \\le 0.6068$.",
@@ -21469,7 +21452,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -22748,12 +22731,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3555 requires `1 ≤ d` and only asks for indexed covering regions `R`, whereas Audit.A3555s2 has no lower bound on `d` and additionally requires the regions to be pairwise `Disjoint`.",
-     ".check/Sub_S3555s2.lean:12:24: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce",
-     ".check/Sub_S3555s2.lean:102:23: error: Application type mismatch: The argument"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -22777,6 +22756,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Lemma 9.3 in Section 9 says P determines at most n^(d^2) regions, but the Lean counterexample at d=1, n=3 needs four incidence patterns, not three, because boundary points of the intervals are included. This is a constant-factor/boundary-stratum slip: the standard arrangement bound is O_d(n^(d^2)) (for example 2^d n^(d^2)), which suffices for the paper's later union-bound use. The lemma is used only for the tightness result (Theorem 1.7), not for the main theorem Theorem 1.8, which is unaffected and whose scope survives the repair.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1515/crelle.2011.157",
+      "venue": "Journal für die reine und angewandte Mathematik (Crelles Journal)",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "d=1, n=3, P=(0, 1, 2)\nx=-1: membership in [0,1],[1,2],[0,2] = (False, False, False)\nx=0: membership in [0,1],[1,2],[0,2] = (True, True, False)\nx=1/2: membership in [0,1],[1,2],[0,2] = (True, True, False)\nx=1: membership in [0,1],[1,2],[0,2] = (True, True, True)\nx=3/2: membership in [0,1],[1,2],[0,2] = (False, True, True)\nx=2: membership in [0,1],[1,2],[0,2] = (False, True, True)\nx=3: membership in [0,1],[1,2],[0,2] = (False, False, False)\nexact number of distinct simplex-membership collections = 4\nprinted upper bound n^(d^2) = 3\nAny region can contain only points with one fixed membership collection, so at least as many regions as distinct collections are required.\nPrinted statement fails: required regions > n^(d^2).\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# Paper's setting: d = 1, P has n = 3 distinct points.\nd = 1\nn = 3\nP = (Fraction(0), Fraction(1), Fraction(2))\n\n# In dimension d=1, a simplex with vertices in P has d+1=2 vertices.\n# Its closed convex hull is the closed interval between its two endpoints.\nsimplices = list(combinations(P, d + 1))\n\ndef membership_signature(x: Fraction):\n    \"\"\"Exact collection of simplices whose convex hull contains x.\"\"\"\n    return tuple(min(S) <= x <= max(S) for S in simplices)\n\n# The endpoints 0,1,2 partition the real line into finitely many pieces\n# on which the membership signature is constant.  Test every piece:\n#   (-inf,0), {0}, (0,1), {1}, (1,2), {2}, (2,inf).\nprobes = (\n    Fraction(-1),          # (-inf, 0)\n    Fraction(0),           # {0}\n    Fraction(1, 2),        # (0, 1)\n    Fraction(1),           # {1}\n    Fraction(3, 2),        # (1, 2)\n    Fraction(2),           # {2}\n    Fraction(3),           # (2, inf)\n)\n\nsignatures = [(x, membership_signature(x)) for x in probes]\ndistinct_signatures = {sig for _, sig in signatures}\n\n# Printed bound: n^(d^2).\nprinted_bound = n ** (d * d)\n\nprint(f\"d={d}, n={n}, P={tuple(int(p) if p.denominator == 1 else str(p) for p in P)}\")\nfor x, sig in signatures:\n    print(f\"x={x}: membership in [0,1],[1,2],[0,2] = {sig}\")\nprint(f\"exact number of distinct simplex-membership collections = {len(distinct_signatures)}\")\nprint(f\"printed upper bound n^(d^2) = {printed_bound}\")\nprint(\"Any region can contain only points with one fixed membership collection, \"\n      \"so at least as many regions as distinct collections are required.\")\n\nif len(distinct_signatures) > printed_bound:\n    print(\"Printed statement fails: required regions > n^(d^2).\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"Printed statement does not fail on this instance.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 9 节的引理 9.3，在 d=1、n=3、P={0,1,2} 时，可区分这些单纯形包含关系的区域数上界应为 n^(d^2)=3，实际至少为 4。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A3559.claim_1": {
@@ -29582,7 +29595,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -38002,10 +38015,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
+    "tries": 4,
+    "errors": []
    }
   },
   "A4065.claim_1": {
@@ -42352,6 +42363,44 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample refutes the [0,1] specialization stated in Remark 3.1(iii): taking f=id and e1=a=e2=0, the printed formula fails to return x for x≥a, so twoAt fails. This is only an equality/boundary defect (failure when a=c<top, while a<c or a=top is repaired), not a substantive failure of the additive-generator constructions. Likewise, Theorems 3.1 and 3.2 and Corollary 3.1 survive after excluding or repairing this degenerate endpoint, which none of the intended applications needs.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00500-025-10674-0",
+      "venue": "Soft Computing",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: L=[0,1], f(x)=x, e1=a=e2=0 (exact Fractions).\nCondition (i) holds: its premise forces x=y=0, and the required value is f(0)=0 in Ran(f).\nTake x=1 >= a=0. The 2-uninorm identity requires U(e2,x)=x.\nActual U(e2=0, x=1) = 0; required right-hand side x = 1.\nThus the claimed operation fails the defining upper-identity condition.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Exact arithmetic throughout; no floating point is used.\n# Instance from the Lean refutation:\n#   L = [0, 1], f(x) = x, e1 = a = e2 = 0.\n#\n# The paper defines f^{(-1)} as the pseudo-inverse of the injective\n# increasing function f.  For f(x)=x on [0,1], f^{(-1)}(t)=t whenever\n# t is in the range [0,1]; for t<0 its infimum definition gives 0.\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\n\ndef f(x: Fraction) -> Fraction:\n    return x\n\ndef f_inv(t: Fraction) -> Fraction:\n    # t in Ran(f) = [0,1].\n    if ZERO <= t <= ONE:\n        return t\n    # If t < 0, {x in [0,1] : f(x) > t} is all of [0,1], with infimum 0.\n    if t < ZERO:\n        return ZERO\n    raise ValueError(\"Pseudo-inverse undefined here\")\n\n# Chosen parameters, all as elements of [0,1].\ne1 = ZERO\na = ZERO\ne2 = ZERO\nfa = f(a)\nfe2 = f(e2)\n\ndef U(x: Fraction, y: Fraction) -> Fraction:\n    \"\"\"The operation printed in Remark 3.1(iii).\"\"\"\n    assert ZERO <= x <= ONE and ZERO <= y <= ONE\n    fx, fy = f(x), f(y)\n\n    # First printed branch:\n    # (fx,fy) in [-inf,0]^2 or [0,f(a)]^2.\n    if (fx <= ZERO and fy <= ZERO) or (\n        ZERO <= fx <= fa and ZERO <= fy <= fa\n    ):\n        return f_inv(min(fx + fy, fa))\n\n    # Second printed branch:\n    # (f(a),+inf] x [0,f(a)] or its transpose.\n    if (fa < fx and ZERO <= fy <= fa) or (\n        ZERO <= fx <= fa and fa < fy\n    ):\n        return a\n\n    # Third printed branch:\n    # (f(e2),+inf]^2,\n    # (f(e2),+inf] x (f(a),f(e2)],\n    # or (f(a),f(e2)] x (f(e2),+inf].\n    if (\n        (fe2 < fx and fe2 < fy)\n        or (fe2 < fx and fa < fy <= fe2)\n        or (fa < fx <= fe2 and fe2 < fy)\n    ):\n        return f_inv(max(fx, fy))\n\n    # Otherwise.\n    return f_inv(min(fx, fy))\n\n# Check the hypotheses of the paper's instance exactly.\n# f is injective and increasing, f(e1)=0, and 0<=e1<=a<=e2<=1.\nassert f(ZERO) == ZERO\nassert e1 <= a <= e2 <= ONE\n\n# Condition (i) of Theorem 3.1:\n# On [0,1], f(x)=x >= 0 and f(a)=0.  Thus the premise\n# (f(x),f(y)) in [0,f(a)]^2 union [-inf,0]^2 forces x=y=0.\n# Then min(f(x)+f(y),f(a)) = 0 = f(0), which is in Ran(f).\nassert min(f(ZERO) + f(ZERO), fa) == f(ZERO)\n\n# A 2-uninorm must satisfy U(e2, x) = x for every x >= a.\n# Take x = 1 >= a = 0 and compute both sides exactly.\nx = ONE\nactual = U(e2, x)\nrequired = x\n\nprint(\"Instance: L=[0,1], f(x)=x, e1=a=e2=0 (exact Fractions).\")\nprint(\"Condition (i) holds: its premise forces x=y=0, and the required value is f(0)=0 in Ran(f).\")\nprint(f\"Take x=1 >= a=0. The 2-uninorm identity requires U(e2,x)=x.\")\nprint(f\"Actual U(e2=0, x=1) = {actual}; required right-hand side x = {required}.\")\nprint(\"Thus the claimed operation fails the defining upper-identity condition.\")\n\nfailed = (actual != required)\nif failed:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Remark 3.1(iii)，在 L=[0,1]、f(x)=x、e_1=a=e_2=0 时，U(e_2,1) 应为 1，实际是 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5183.claim_1": {
@@ -45205,6 +45254,42 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The Lean counterexample (jumpS/jumpLift with a=1/2) satisfies the hypotheses of Proposition 3.2, including the single Archimedean summand and semigroup condition, but violates D1 because values just above the excluded gap combine with the gap idempotent to land at 1∈M\\C. The construction also yields a border-continuous generated conorm with no D6 row/triple decomposition, directly refuting Theorem 4.1’s claimed equivalence, so the error is not confined to a harmless boundary slip or unused side result.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "将无量纲生成函数 2u/3（u≤1/2）、(2u+1)/3（u>1/2）线性缩放到 [1/2,1]。其值域为 [1/2,2/3]∪(5/6,1]，C={1/2,2/3}。基底连续 t-conorm 是 [1/2,1] 上的 Lukasiewicz 截断加法及区间外 max。取 x=7/8,c=2/3 得 T*(x,c)=1∈M\\C，而 x<1 且 c≠f(0)，并且非初始间断区间的 [b_k,c_k] 为单点。故原文 D1 和 D2 同时失败。逐段分析值域乘法：归一坐标两个低段元素截断于1/3，其他组合截断于1；三个因子的情形按高段元素个数划分，0个同取 min(1/3,总和)，1个高段若低段和受截断则两种结合均饱和，至少2个高段则必饱和，所以结合律在整个值域成立。起点右邻域无间隙且起点幂等，满足论文主要定理的生成假设。该值域高端有连续区间直至1而此前存在间隙，有限多行的 D6 要求最后 b_n<1（n≥2），无限多行则必在高端制造间隙，均无法表达此值域。故第4.1定理的必要方向也受影响，必须改变主刻画，判实质性。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {}
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\na = Q(1,2)\n# Affine rescaling of the continuous ordinal-sum Łukasiewicz t-conorm.\nlin = lambda x: a + (1-a)*x\nunlin = lambda x: (x-a)/(1-a)\ndef f(x):\n    assert 0 <= x <= 1\n    return lin(2*x/3 if x <= Q(1,2) else (2*x+1)/3)\ndef member(x):\n    return a <= x <= lin(Q(1,3)) or lin(Q(2,3)) < x <= 1\ndef S(x,y):\n    return min(Q(1),x+y-a) if x >= a and y >= a else max(x,y)\ndef retract(x):\n    if x < a:\n        return a\n    if lin(Q(1,3)) < x <= lin(Q(2,3)):\n        return lin(Q(1,3))\n    assert member(x)\n    return x\ndef op(x,y):\n    return retract(S(x,y))\n# On normalized coordinates, low-low is capped at 1/3; otherwise it is\n# capped at 1. With exactly one high argument, a capped low-low sum\n# makes the final high sum exceed 1, so both associations give 1.\n# With at least two high arguments, both associations saturate at 1.\n# With no high argument, both equal min(1/3, sum). The exact table\n# thus proves associativity over the whole range; check a rational\n# grid independently as a supplementary arithmetic check.\ngrid = [f(Q(i,24)) for i in range(25)]\nassert all(member(x) for x in grid)\nassert all(x<y for x,y in zip(grid,grid[1:]))\nassert all(op(a,x)==x for x in grid)\nassert all(op(op(x,y),z)==op(x,op(y,z)) for x,y,z in product(grid,repeat=3))\nx=f(Q(5,8))\nc=f(Q(1,2))\nd=lin(Q(2,3))\nassert a < c < d < x < 1\nassert not member((c+d)/2)\nC={c} if a==0 else {a,c}\nassert x != 1 and c != f(Q(0)) and c in C\nassert S(x,c)==1 and member(Q(1)) and Q(1) not in C\n# The noninitial gap has b=c, so the same x,c witnesses failure of D2.\nprint('a=',a,'range lower interval:',a,c,'upper open-left interval:',d,1)\nprint('x=',x,'c=',c,'S(x,c)=',S(x,c),'C=',C)\nprint('D1 and D2 fail, while range product is associative by the cap table.')\nprint('CONFIRMED')\n",
+     "output": "a= 1/2 range lower interval: 1/2 2/3 upper open-left interval: 5/6 1\nx= 7/8 c= 2/3 S(x,c)= 1 C= {Fraction(1, 2), Fraction(2, 3)}\nD1 and D2 fail, while range product is associative by the cap table.\nCONFIRMED\n"
+    },
+    "fact": "将无量纲生成函数 2u/3（u≤1/2）、(2u+1)/3（u>1/2）线性缩放到 [1/2,1]。其值域为 [1/2,2/3]∪(5/6,1]，C={1/2,2/3}。基底连续 t-conorm 是 [1/2,1] 上的 Lukasiewicz 截断加法及区间外 max。取 x=7/8,c=2/3 得 T*(x,c)=1∈M\\C，而 x<1 且 c≠f(0)，并且非初始间断区间的 [b_k,c_k] 为单点。故原文 D1 和 D2 同时失败。",
+    "at": "2026-12-20T06:23:39Z",
+    "passed": true,
+    "publish_at": "2026-12-20T06:23:39Z"
    }
   },
   "A5546.claim_48": {
@@ -45499,6 +45584,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Lemma 3.10, the displayed definition of v should be v := ⋁_{i≠j} p_i ⋆ q_i, not p_j ⋆ q_j; the very next displayed equality in the paper already uses p_i ⋆ q_i. The Lean refutation targets the literal repeated-j version, while the corrected formula is true and makes the authors' proof work. Thus this is an index slip, and it does not undermine the main theorem (Theorem 3.13).",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109441",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Quantale: paper's frame F2 = {bot < p,q < r < top}; multiplication is meet, k=top.\nInstance: I={False,True}, j=False, p_j=q_j=top, p_True=q_True=bot.\nCheck of the hypotheses: sup_i(p_i q_i) = top; orthogonality holds; bottom < p_j q_j = top.\nu = top\nv from the displayed definition = top\nsup_{i != j}(p_i q_i) = bot\nu vee v = top; k = top  [first conjunct holds: True]\nu with v = top; displayed middle term = bot; final term = bot; printed bottom = bot  [second conjunct holds: False]\nTherefore the displayed conjunction fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Exact check of the counterexample to the displayed v in the proof of\n# Lemma 3.10 of arXiv:2408.00393v2, using the paper's own definitions.\n\nfrom itertools import product\n\n# The paper's frame F2:\n#        top\n#         |\n#         r\n#        / \\\n#       p   q\n#        \\ /\n#        bot\nELEMENTS = (\"bot\", \"p\", \"q\", \"r\", \"top\")\nBOT = \"bot\"\nK = \"top\"                 # In an integral quantale, the monoid unit is top.\n\ndef leq(a, b):\n    \"\"\"Order of the paper's frame F2.\"\"\"\n    if a == BOT or b == \"top\":\n        return True\n    if a == b:\n        return True\n    if a == \"r\" and b == \"p\":       # not in F2\n        return False\n    if a == \"r\":\n        return b == \"r\"\n    if a == \"p\":\n        return b in (\"p\", \"r\", \"top\")\n    if a == \"q\":\n        return b in (\"q\", \"r\", \"top\")\n    return False\n\ndef join(a, b):\n    \"\"\"Least upper bound in F2.\"\"\"\n    if a == \"top\" or b == \"top\":\n        return \"top\"\n    if a == BOT:\n        return b\n    if b == BOT:\n        return a\n    if a == b:\n        return a\n    if a == \"r\" or b == \"r\":\n        return \"r\"\n    if {a, b} == {\"p\", \"q\"}:\n        return \"r\"\n    raise ValueError((a, b))\n\ndef meet(a, b):\n    \"\"\"Greatest lower bound in F2.\"\"\"\n    if a == BOT or b == BOT:\n        return BOT\n    if a == \"top\":\n        return b\n    if b == \"top\":\n        return a\n    if a == b:\n        return a\n    if a == \"r\":\n        return b\n    if b == \"r\":\n        return a\n    if {a, b} == {\"p\", \"q\"}:\n        return BOT\n    raise ValueError((a, b))\n\n# F2 is a frame, so its quantale multiplication is meet, with unit top.\ndef mul(a, b):\n    return meet(a, b)\n\ndef sup_all(values):\n    \"\"\"Finite join; the empty join is bottom.\"\"\"\n    result = BOT\n    for x in values:\n        result = join(result, x)\n    return result\n\n# Verify that F2 with multiplication = meet and unit top is lean\n# in the paper's Definition 3.7.\ndef is_lean():\n    # First lean condition.\n    for a, b in product(ELEMENTS, repeat=2):\n        if join(a, b) == K and mul(a, b) == BOT:\n            if not (a == K or b == K):\n                return False\n    # Second lean condition.\n    for a, b in product(ELEMENTS, repeat=2):\n        if (mul(a, b) == K) != (a == K and b == K):\n            return False\n    return True\n\nassert is_lean()\n\n# The Lean refutation's instance, stated directly with the paper's F2.\n# Index set I has two elements false and true.  Choose j = false.\nI = (False, True)\nj = False\n\n# p_false = q_false = k = top, and p_true = q_true = bottom.\np = {False: K, True: BOT}\nq = {False: K, True: BOT}\n\n# Check the hypotheses preceding the displayed u and v.\njoin_products = sup_all(mul(p[i], q[i]) for i in I)\nassert join_products == K\n\nfor i, h in product(I, repeat=2):\n    if i != h:\n        assert mul(p[i], q[h]) == BOT\n\nu = mul(p[j], q[j])\nassert u != BOT and leq(BOT, u)   # bottom < p_j with q_j\n\nother_indices = [i for i in I if i != j]\n\n# The displayed v in the paper is\n#   v := bigvee_{i != j} (p_j with q_j).\n# Since p_j and q_j do not depend on the summation index, this is u\n# repeated over the index set {i != j}.\nv = sup_all(mul(p[j], q[j]) for _ in other_indices)\n\n# For comparison, compute the expression appearing on the right-hand side\n# of the displayed equation after u with v:\nrest_products = sup_all(mul(p[i], q[i]) for i in other_indices)\nprinted_rhs_middle = mul(mul(p[j], q[j]), rest_products)\nprinted_last = sup_all(\n    mul(mul(p[j], q[j]), mul(p[i], q[i])) for i in other_indices\n)\n\n# Both sides of the two conjuncts in the printed statement.\nleft_join = join(u, v)\nright_join = K\nleft_product = mul(u, v)\nright_product = BOT\n\nfirst_conjunct_holds = (left_join == right_join)\nsecond_conjunct_holds = (\n    left_product == printed_rhs_middle == printed_last == right_product\n)\nstatement_holds = first_conjunct_holds and second_conjunct_holds\n\nprint(\"Quantale: paper's frame F2 = {bot < p,q < r < top}; multiplication is meet, k=top.\")\nprint(\"Instance: I={False,True}, j=False, p_j=q_j=top, p_True=q_True=bot.\")\nprint(f\"Check of the hypotheses: sup_i(p_i q_i) = {join_products}; \"\n      f\"orthogonality holds; bottom < p_j q_j = {u}.\")\nprint(f\"u = {u}\")\nprint(f\"v from the displayed definition = {v}\")\nprint(f\"sup_{{i != j}}(p_i q_i) = {rest_products}\")\nprint(f\"u vee v = {left_join}; k = {right_join}  \"\n      f\"[first conjunct holds: {first_conjunct_holds}]\")\nprint(f\"u with v = {left_product}; displayed middle term = {printed_rhs_middle}; \"\n      f\"final term = {printed_last}; printed bottom = {right_product}  \"\n      f\"[second conjunct holds: {second_conjunct_holds}]\")\nprint(\"Therefore the displayed conjunction fails on this instance.\")\nprint(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节引理 3.10 的证明，在框架 F2 上取 I={false,true}、j=false、p_false=q_false=⊤、p_true=q_true=⊥ 时，u·v 应为 ⊥，实际是 ⊤。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5556.claim_40": {
@@ -47588,19 +47707,73 @@
   },
   "A7499.claim_2": {
    "original": "D={a_{i+1}−a_i : 1≤i≤k−1}, |D|≥δ|A| ⇒ |A+B| ≫_δ |A||B|^{1/2}.",
-   "plain": "第3页。对任意正比例 δ，若互异相邻差的个数至少为 δk，则同样的和集下界成立，正常数只依赖 δ。"
+   "plain": "第3页。对任意正比例 δ，若互异相邻差的个数至少为 δk，则同样的和集下界成立，正常数只依赖 δ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose the set of consecutive differences D={a_{i+1}-a_i : 1≤i≤k−1} is large, that is |D|≥δ|A|. Then ... |A+B|≫_δ |A||B|^{1/2}.” Lean uses the image of the gap function over exactly indices 0,...,k−2 and allows the constant c to depend on δ, matching the printed statement.",
+     "readback": "For every real δ > 0 there exists c > 0 such that for every k, every strictly increasing k-term sequence a, and every finite set B, if the number of distinct consecutive gaps a(i+1)-a(i) is at least δ*k, then c*k*sqrt(|B|) <= |A+B|.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7499.claim_3": {
    "original": "Distinct pairs of consecutive differences: |A+B| |A'+B'| ≫ (k³|B||B'|)^{1/2}; for equal sizes the lower bound is ≫ k^{5/2}.",
-   "plain": "第4–5页。A 和 A′ 是等长非空严格递增列，同一位置的两个相邻差构成互异的有序对。对任意有限 B、B′，两和集大小之积至少是 k³|B||B′| 的平方根乘绝对正常数。四集等势时也写出相应推论。"
+   "plain": "第4–5页。A 和 A′ 是等长非空严格递增列，同一位置的两个相邻差构成互异的有序对。对任意有限 B、B′，两和集大小之积至少是 k³|B||B′| 的平方根乘绝对正常数。四集等势时也写出相应推论。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "The paper states: “Then |A+B|·|A′+B′| ≫ (k^3|B||B′|)^{1/2}. If k=|A|=|A′|=|B|=|B′|, then |A+B|·|A′+B′| ≫ k^{5/2}.” Lean's injectivity of the pair of gap functions enforces distinct pairs, and k^2*sqrt(k)=k^{5/2}; the positivity requirement reflects the preceding assumption that A and A′ are nonempty.",
+     "readback": "There exists c > 0 such that for every positive k, every two strictly increasing k-term real sequences a and a′, and finite sets B,B′, if the ordered pairs of corresponding consecutive gaps are pairwise distinct, then c*sqrt(k^3*|B|*|B′|) <= |A+B|*|A′+B′|; and when |B|=|B′|=k, also c*k^2*sqrt(k) <= |A+B|*|A′+B′|.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_8": {
    "original": "$\\sqrt[n]{s_n}=\\sqrt[n]{S_n(1342)}\\to 8$ when $n\\to\\infty$.",
-   "plain": "当 n→∞ 时，S_n(1342) 的 n 次根收敛到 8。Lean 中用 Real.rpow (S_n) (1/n) 表示 n 次根，Tendsto 沿 atTop 收敛到 8。"
+   "plain": "当 n→∞ 时，S_n(1342) 的 n 次根收敛到 8。Lean 中用 Real.rpow (S_n) (1/n) 表示 n 次根，Tendsto 沿 atTop 收敛到 8。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper states “$\\sqrt[n]{s_n}=\\sqrt[n]{S_n(1342)}\\rightarrow 8$ when $n\\rightarrow \\infty$.” Lean's Filter.Tendsto atTop formulation has exactly this asymptotic content. The isolated n = 0 indexing value is irrelevant to the limit and causes no undefined-root issue because the count is positive.",
+     "readback": "As the natural number n tends to infinity, the real n-th root of the number of 1342-avoiding permutations of length n, represented as Real.rpow (Sn n) (1/n), converges to 8.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7509.claim_1": {
    "original": "Let $K_p(n,r)$ denote the random subgraph of $K(n,r)$ obtained by retaining each edge of $K(n,r)$ independently with probability $p$.（第 1 节；p 是概率，故 0 ≤ p ≤ 1；对边集 S 的概率 p^{|S|}(1-p)^{|E|-|S|} 求和为 1）",
    "plain": "编码：对 K(n,r) 的实际边集 kneserEdges n r，边集 S 的概率为 edgeWeight = p^{|S|}(1-p)^{(|E|-|S|)}，断言对 p∈[0,1] 有 ∑_{S⊆E} edgeWeight = 1（二项式定理）。照 why 的修正：补上 p 是概率这一限制 p∈Set.Icc 0 1；恒等式在区间外也成立，但原文的概率陈述只在 p 是概率时有意义。已 prove。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7509,
+     "verdict": "ok",
+     "note": "1408.1288v2 §1 K_p(n,r) 定义为每条边独立以概率 p 保留，有限乘积分布的归一化是该定义直接隐含的证明步。边按无序二元子族计数，每条边恰计一次；p∈[0,1] 修复上次的概率域缺失。空边集时总和仍为1。",
+     "readback": "从 n 元集合的所有 r 元子集中取互不相交的两个不同顶点构造无向边集。对任意合法保留概率 p，将每个可能的边子集赋予 p 的保留边数次幂乘 (1−p) 的删除边数次幂，所有这些数的和恰好是 1。",
+     "at": "2026-12-20T07:53:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7509,
+    "at": "2026-12-20T07:53:59Z",
+    "module": "Audit.A7509",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -47618,11 +47791,31 @@
   },
   "A7520.claim_1": {
    "original": "|v_{i,j}|² ∏_{k≠i}(λᵢ(A)−λₖ(A)) = ∏_{k=1}^{n−1}(λᵢ(A)−λₖ(Mⱼ)).",
-   "plain": "第 2 页。矩阵阶数写成 n+1。U 的第 i 列是对应实特征值 dᵢ 的单位特征向量，按非降序排列。删除第 j 行列后对其余子矩阵取任意相应的标准正交特征基 W，保留重根。两边都嵌入复数域计算。"
+   "plain": "第 2 页。矩阵阶数写成 n+1。U 的第 i 列是对应实特征值 dᵢ 的单位特征向量，按非降序排列。删除第 j 行列后对其余子矩阵取任意相应的标准正交特征基 W，保留重根。两边都嵌入复数域计算。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "The paper states Theorem 1 with the formula |v_{i,j}|^2 prod_{k != i}(lambda_i(A)-lambda_k(A)) = prod_{k=1}^{n-1}(lambda_i(A)-lambda_k(M_j)). Here degree n+1 in Lean represents the paper's n, U_{j,i} is the jth component of the ith normalized column eigenvector, and the minor is formed by deleting index j. The nondecreasing eigenvalue convention and all products match the printed statement.",
+     "readback": "For every n and every (n+1) by (n+1) Hermitian complex matrix A with a unitary diagonalization A = U diag(d) U* whose real diagonal entries d are nondecreasing, whenever W diagonalizes the minor obtained by deleting row and column j with real nondecreasing eigenvalues mu, and for every i,j, one has |U_{j,i}|^2 times the product of d_i-d_k over k != i equal to the product of d_i-mu_k over all k.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7572.claim_10": {
    "original": "Removing any single defining inequality of P admits another integer point in the interior.",
-   "plain": "第 8 页。删去任意一行后，存在一个整数点对其他行全部严格成立、对被删行不严格成立。"
+   "plain": "第 8 页。删去任意一行后，存在一个整数点对其他行全部严格成立、对被删行不严格成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7572,
+     "verdict": "ok",
+     "note": "Lemma 7。见证点满足被移除行的左侧≥1、其余各行严格<1，准确表达新增于内部的条件。",
+     "readback": "原构造 P 的每条不等式都可移除以新增内部整数点。",
+     "at": "2026-12-20T09:24:08Z"
+    }
+   ]
   },
   "A7663.claim_2": {
    "original": "Let $q\\geq \\max\\{r+\\delta,m+1\\}$. Then the code $\\cC$ from Construction (cons_PMDS) is an $(n=m(r+\\delta-1),r,h,\\delta,q^h)$-MR code with the minimum Hamming distance $d=(\\lfloor\\frac{h}{r}\\rfloor+1)(\\delta-1)+h+1$.",
@@ -48324,6 +48517,127 @@
   "A8486.claim_11": {
    "original": "p. 8. For every nonempty open U there is n with integral p(n) and nonempty intersection of A_{p(n)}U.",
    "plain": "允许有理系数。这里按第 2 节给出的连续半群作用与加法极小性定义写。"
+  },
+  "A8650.claim_4": {
+   "original": "Nonlocal equality can be computed using only two (perfect) nonlocal boxes.",
+   "plain": "A perfect nonlocal box is a no-signaling resource distribution R whose output xor equals the and of the inputs with probability 1 for every input pair. The protocol is the explicit two-box wiring of the proof, with x' = not x1 xor x2, y' = y1 xor y2, x'' = not x2 xor x3, y'' = y2 xor y3, box inputs (x', y'') and (x'', y'), and final local xors. The same construction is proved internally for imperfect boxes with exact success probability p, giving success p^2+(1-p)^2; Lemma 4 is the case p = 1."
+  },
+  "A8651.claim_4": {
+   "original": "If n >= 8, any [n, n-3, d] binary code C satisfies d <= 2.",
+   "plain": "Every binary linear code of length n>=8 and dimension n-3 has minimum distance at most 2. HasMinDist C d says d is attained by a nonzero codeword and bounds all nonzero codeword weights below."
+  },
+  "A8653.claim_3": {
+   "original": "Since m_{(q-1)n/3} = O(c^n) for some c < q, a subset of F_q^n with no three-term arithmetic progression has size O(c^n) for some c < q (abstract and text following Theorem 4).",
+   "plain": "Formalized in explicit big-O form: for every finite field F there exist real constants c and C with 0 <= c < |F| such that for every n and every finset A of vectors Fin n -> F with no three-term arithmetic progression (x + z = 2y with x, y, z in A only when x = y = z), |A| <= C * c^n. The constant C is included because the paper states the bound with O notation, m_{(q-1)n/3} = O(c^n); no bound |A| <= c^n for all small n is asserted. The progression-free condition is the x + z = 2y form of a three-term progression."
+  },
+  "A8657.claim_3": {
+   "original": "For a finite family of finite groups, Sylow p-subgroups of the product are exactly products of Sylow p-subgroups of the factors; nu_p and sigma_p are multiplicative; the prime divisors of the product order are the union over factors; and gamma of the product is the sum over those primes of (product of nu_p) / (product of sigma_p + 1).",
+   "plain": "The product is the pi type. The first two components give the two inclusions of the Sylow correspondence, with Subgroup.pi Set.univ as the product subgroup."
+  },
+  "A8657.claim_7": {
+   "original": "For nontrivial nilpotent N: if pi(N) is contained in {2,3,5} then gamma(A5 x N) < 9/2; if pi(N) is disjoint from {2,3,5} then gamma(A5 x N) > 9/2.",
+   "plain": "The extracted text of (3.8) and (3.9) drops the 9/2 on the right-hand side; the statement here follows the proof in the paper, where the comparison is against gamma(A5) = 9/2."
+  },
+  "A8657.claim_9": {
+   "original": "For Q a finite set of primes outside {2,3,5}, gamma(A5 x C2 x E_Q) = 73/18 + sum over q in Q of 1/(q+1), and this equals 9/2 iff the sum equals 4/9.",
+   "plain": "E_Q is primeSetGroup Q, the pi type of cyclic groups C_q for q in Q; certGroup Q is A5 x C2 x E_Q."
+  },
+  "A8661.claim_1": {
+   "original": "Let G be a polymer graph obtained from the monomer graphs G_1, ..., G_k. Then SO(G) > sum_{i=1}^k SO(G_i).",
+   "plain": "The Sombor index is formalized as half the sum over ordered adjacent pairs (u, v) of sqrt(d_u^2 + d_v^2), which equals the paper's sum over edges. A polymer graph is formalized as a connected identification quotient of the disjoint union of connected monomer graphs, with the identification map injective inside each monomer. The statement is formalized exactly as printed, for every k and every such polymer; it is false as printed (see the refutation: k = 2, G_1 = K_2, G_2 = K_1 gives equality, since the resulting graph is K_2)."
+  },
+  "A8661.claim_2": {
+   "original": "For n >= 2, SO(Q(m, n)) = m(((m + n - 2)(m - 1)/2 + (n - 1)^2(n/2 - 1)) sqrt 2 + m(n - 1) sqrt((m + n - 2)^2 + (n - 1)^2), where Q(m, n) is obtained from K_m by identifying each vertex of K_m with a vertex of a unique copy of K_n.",
+   "plain": "Q(m, n) is formalized as the pushforward of the explicit graph K_m plus m disjoint copies of K_n under the map identifying each K_m vertex with the distinguished vertex of its copy of K_n. The formula is stated for 1 <= m and 2 <= n, as in the paper (m is a positive integer there). The proof splits into the cases m >= 2 (two-weight counting) and m = 1 (constant weight)."
+  },
+  "A8664.claim_1": {
+   "original": "Let C be an (n, r, d, M, alpha)-locally repairable code. Then d <= n - ceil(M/alpha) - ceil(M/(r alpha)) + 2.",
+   "plain": "Main theorem: the distance bound for locally repairable codes. The code is modeled as an injective encoding G from files Fin (2^M) to n symbols in Fin (2^alpha); symbol i has locality r if it is a function of r other symbols. Distance is the counting form codeDist (n minus the largest size of a coordinate set whose projection is not injective), which is the paper's own restatement d = n - max{|S| : H(S) < M} of its entropy Definition 2. Ceilings are Nat division: ceil(M/alpha) = (M+alpha-1)/alpha. Hypotheses 1 <= r, r < n, 1 <= alpha, 1 <= M are implicit in the paper's setting."
+  },
+  "A8702.claim_13": {
+   "original": "main.tex L970–972. $N(n,k+1)=N(n+1,k)-2N(n,k)-N(n,k-1)$ for $k=1,2,\\dots,n-1$.",
+   "plain": "回到全体保序映射。固定点数恰为 k 的映射个数满足给定递推，使用整数减法以免自然数截断。k 为 1 时 N(n,0) 也按实际个数计。"
+  },
+  "A8707.claim_4": {
+   "original": "In the case of $2$ jobs, there is an algorithm that achieves $(1+\\lambda)$-consistency and $(1 + 1/(1+6\\lambda))$-robustness for non-clairvoyant scheduling with machine-learned prediction, for any $\\lambda \\in (0,1/3)$. Moreover, this bound is tight.",
+   "plain": "对 2 个作业的带预测非先知调度问题及任意 λ ∈ (0, 1/3)，存在达到 (1+λ)-一致性与 (1 + 1/(1+6λ))-鲁棒性的非先知调度算法，且该鲁棒性下界是紧的（任何 (1+λ)-一致的算法鲁棒性至少为 1 + 1/(1+6λ)）。"
+  },
+  "A7296s13.claim_1": {
+   "original": "E_n^{*(-k)}(\\lambda)=\\frac{k!2^{n-k}}{\\lambda^{k}}y_3\\left(n,k;\\lambda^{2};\\frac{1}{2},-\\frac{1}{2}\\right)."
+  },
+  "A8715.claim_5": {
+   "original": "Let A and B be matrices of the same dimensions. If A B' = 0 and A' B = 0 then ||A + B||_* = ||A||_* + ||B||_*.",
+   "plain": "对同维实矩阵 A, B，若 A B^T = 0 且 A^T B = 0，则核范数可加：||A + B||_* = ||A||_* + ||B||_*。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A8715.claim_7": {
+   "original": "Let A and B be matrices of the same dimensions. Then there exist matrices B_1 and B_2 such that (1) B = B_1 + B_2, (2) rank(B_1) <= 2 rank(A), (3) A B_2' = 0 and A' B_2 = 0, (4) <B_1, B_2> = 0.",
+   "plain": "任意同维实矩阵 A, B，存在分解 B = B_1 + B_2，使得 rank(B_1) <= 2 rank(A)、A B_2^T = 0、A^T B_2 = 0 且 Frobenius 内积 <B_1, B_2> = 0。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A8731.claim_2": {
+   "original": "Let $F$ be a Legendre function. Then $F^{**} = F$ and $\\nabla F^* = (\\nabla F)^{-1}$ on the set $\\cD^*$. Moreover, $\\forall x, y \\in \\cD$, $D_F(x,y) = D_{F^*}(\\nabla F(y), \\nabla F(x))$.",
+   "plain": "For any Legendre function F on open convex nonempty D in R^d, F** = F on closure(D), F* is differentiable on D* = grad(F)(D) with grad(F*) = (grad F)^(-1) on D*, and D_F(x, y) = D_{F*}(grad F(y), grad F(x)) for all x, y in D."
+  },
+  "A8747.claim_4": {
+   "original": "Assume that F_Omega is a matrix obeying UUP. Then for all sets T subset Z_N obeying |T| <= alpha K / lambda and all functions f in l_2(T), there exists f^{ext} = F_Omega^* V agreeing with f on T such that ||f^{ext}||_{l2(E)} <= C (1 + |E| / (alpha K / lambda))^{1/2} ||f||_{l2(T)} for all E subset Z_N.",
+   "plain": "延拓定理：若测量矩阵 F_Omega 满足 UUP，则对任意满足 |T| <= alpha K / lambda 的集合 T 及向量 f，存在位于 F_Omega^T 列空间中的延拓 f^{ext}，在 T 上与 f 一致，且对任意子集 E 满足 ||f^{ext}||_{l2(E)} <= C sqrt(1 + |E| / (alpha K / lambda)) ||f||_{l2(T)}。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8747,
+    "at": "2026-12-20T08:34:18Z",
+    "module": "Audit.A8747",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A8782.claim_8": {
+   "original": "$t(n,n-1,n-2)\\leq 2n-4$.",
+   "plain": "对 n≥4，tMin n (n-1) (n-2) ≤ 2n-4。原文 t(n,k,l) 的全局定义域是 2≤l≤n-1 且 2≤k≤n（见摘要与第 1 节）；本定理取 k=n-1、l=n-2，定义域条件即 n≥4，因此把该限制显式写进命题。不加限制时 n=1、n=2（以及 n=3 的 k=2、l=1）在 Lean 里都是退化值：Fin 0 无法着色使 tMin 取到 ⊤，命题为假。这是形式化缺陷的修复，不是主张原文在定义域内有错。"
+  },
+  "A3420s12.claim_1": {
+   "original": "$P(\\vec{0};z)_{honey} = \\frac{1}{(2\\pi)^2} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2}{1 - \\frac{z^2}{3}(1 + \\frac{2}{3}[\\cos k_1 + \\cos k_2 + \\cos(k_1+k_2)])} = \\frac{1}{(2\\pi)^2} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2}{1 - \\frac{z^2}{9}(1 + 4\\cos^2 k_1 + 4\\cos k_1 \\cos k_2)}$."
+  },
+  "A3420s13.claim_1": {
+   "original": "For the triangular lattice, $a_n = \\sum_{j=0}^n \\binom{n}{j} (-3)^{n-j} b_j$, where $b_j = a_{2j}(\\text{honeycomb})$."
   }
  }
 }

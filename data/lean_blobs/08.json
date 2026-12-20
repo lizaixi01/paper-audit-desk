@@ -2851,10 +2851,8 @@
     "publish_at": "2026-12-18T23:33:23Z"
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "正文里要有 theorem solution : <目标> := …"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -3140,6 +3138,19 @@
      "at": "2026-12-11T06:12:38Z"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 8546,
+    "at": "2026-12-20T02:26:48Z",
+    "module": "Sub.S8546",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "ai_hunt": {
     "tries": 1,
     "holds": true,
@@ -8172,7 +8183,23 @@
      "readback": "For every finite nonempty simple graph G whose extended girth is finite and at least six, there is a threshold q0 such that for every q at least q0, with c=ceil(3.1q), the exponential graph of the strong product G boxtimes K_q admits no proper c-coloring.",
      "at": "2026-12-13T06:34:55Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 8604,
+    "at": "2026-12-20T04:15:30Z",
+    "module": "Sub.S8604",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A2868.claim_6": {
    "original": "Conversely, we can define more than $n^3c^{n-1}$ mappings $\\varphi$ from $V(\\Gamma)$ to colors for which the value of $\\varphi$ on a vertex $w$ does not equal those colors $b$ for which $I(w,b)$ is large.",
@@ -32651,7 +32678,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -38282,9 +38309,6 @@
   "A3696s8.claim_1": {
    "original": "Let $F$ be the measurement matrix as in \\eqref{eq:linmeas} and consider the solution $\\alpha^\\sharp$ to\n  \\begin{equation}\n    \\label{eq:newP1}\n\\min_{\\tilde \\alpha \\in \\R^m} \\, \\|\\tilde \\alpha\\|_{\\ell_1} \n\\quad \\text{ subject to } \\quad F \\tilde \\alpha = y.\n  \\end{equation}\n  Let $S \\le K$ such that $\\delta_S + 2\\theta_S + \\theta_{S,2S} < 1$\n  and set $\\lambda = K/S$.  Then $\\alpha^\\sharp$ obeys\n  \\begin{equation}\n    \\label{eq:optimalrecovery}\n   \\sup_{\\alpha \\in \\cF_s(B)}  \\|\\alpha - \\alpha^\\sharp\\| \\le C \n\\cdot (K/\\lambda)^{-(s-1/2)}.  \n  \\end{equation}"
   },
-  "A3351s3.claim_1": {
-   "original": "Lemma [\\cite{Feng-2013}] For any $(M,N,L,Z)$-ZCCS, there exists an inequality given as $M\\leq N\\left\\lfloor\\frac{L}{Z}\\right\\rfloor$. When the equal sign holds, the ZCCS is said to be optimal."
-  },
   "A3489s27.claim_1": {
    "original": "Table 1: All optimal low autocorrelation binary sequences for $N\\leq 47$ modulo symmetries. For $N=14$: $E=19$, sequences (run-length encoding): 41112221, 6221111, 5222111, 33111212, 41111222, 42211112, 5221112, 5311121."
   },
@@ -39789,6 +39813,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Equation (9) of the proof of Theorem 3, the third sum should be over v ∈ B of |Γ(v) ∩ A| (= e(A,B)), not over v ∈ A of |Γ(v) ∩ A|; this is an index/set slip. The surrounding text already identifies the quantity as e(A,B), and the subsequent equality analysis requires counting common neighbors for nonadjacent vertices, confirming the intended expression. The corrected chain is valid, so the paper's main Theorem 3 is not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2007.07.010",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2007,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: G = K3, n = 3, k = l = 1, u = 0\nA = Gamma(u) = [1, 2], B = V \\(Gamma(u) union {u}) = []\ndegrees = {0: 2, 1: 2, 2: 2}\nAll pairwise common-neighbor counts = {(0, 1): 1, (0, 2): 1, (1, 2): 1}\nContains B_{k+1}? False; contains K_{2,l+1}? False\nEquation (9) terms, computed as exact integers:\n  sum_{v in A} (d(v)-k-1)       = 0\n  sum_{v in A} |Gamma(v) ∩ B|   = 0\n  e(A,B)                         = 0\n  sum_{v in A} |Gamma(v) ∩ A|   = 2\n  (n-d(u)-1) * l                 = 0\nRelations: 0 <= 0 is True; 0 = 0 is True; 0 = 2 is False; 2 <= 0 is False.\nThe displayed chain reduces to 0 <= 0 = 0 = 2 <= 0; it fails.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom itertools import combinations\n\n# Counterexample from the Lean refutation: G = K_3, k = l = 1, u arbitrary.\nvertices = (0, 1, 2)\nadj = {\n    0: {1, 2},\n    1: {0, 2},\n    2: {0, 1},\n}\nk = 1\nl = 1\nu = 0\n\ndegree = {v: len(adj[v]) for v in vertices}\nn = len(vertices)\n\n# Paper's definitions: A = Gamma(u), B = V \\ (Gamma(u) union {u}).\nA = set(adj[u])\nB = set(vertices) - A - {u}\n\n# Check the two forbidden-subgraph hypotheses directly.\n# B_{k+1} occurs iff an adjacent pair has at least k+1 common neighbors.\n# K_{2,l+1} occurs iff some pair has at least l+1 common neighbors.\ncommon_counts = {}\nfor i, j in combinations(vertices, 2):\n    common_counts[(i, j)] = len(adj[i] & adj[j])\n\nhas_B_k1 = any(\n    (j in adj[i] and common_counts[(i, j)] >= k + 1)\n    for i, j in combinations(vertices, 2)\n)\nhas_K_2_l1 = any(\n    common_counts[(i, j)] >= l + 1\n    for i, j in combinations(vertices, 2)\n)\n\nassert k <= l\nassert not has_B_k1, \"Instance unexpectedly contains B_{k+1}\"\nassert not has_K_2_l1, \"Instance unexpectedly contains K_{2,l+1}\"\n\n# Compute every part of the displayed chain in paper Equation (9), exactly.\nterm1 = sum(degree[v] - k - 1 for v in A)\nterm2 = sum(len(adj[v] & B) for v in A)\ne_A_B = sum(1 for v in A for w in B if w in adj[v])\nterm3 = sum(len(adj[v] & A) for v in A)\nterm4 = (n - degree[u] - 1) * l\n\nrelation1 = term1 <= term2\nrelation2 = term2 == e_A_B\nrelation3 = e_A_B == term3\nrelation4 = term3 <= term4\nchain_holds = relation1 and relation2 and relation3 and relation4\n\nprint(\"Counterexample: G = K3, n = 3, k = l = 1, u = 0\")\nprint(f\"A = Gamma(u) = {sorted(A)}, B = V \\\\(Gamma(u) union {{u}}) = {sorted(B)}\")\nprint(f\"degrees = {degree}\")\nprint(f\"All pairwise common-neighbor counts = {common_counts}\")\nprint(f\"Contains B_{{k+1}}? {has_B_k1}; contains K_{{2,l+1}}? {has_K_2_l1}\")\nprint(\"Equation (9) terms, computed as exact integers:\")\nprint(f\"  sum_{{v in A}} (d(v)-k-1)       = {term1}\")\nprint(f\"  sum_{{v in A}} |Gamma(v) ∩ B|   = {term2}\")\nprint(f\"  e(A,B)                         = {e_A_B}\")\nprint(f\"  sum_{{v in A}} |Gamma(v) ∩ A|   = {term3}\")\nprint(f\"  (n-d(u)-1) * l                 = {term4}\")\nprint(f\"Relations: {term1} <= {term2} is {relation1}; \"\n      f\"{term2} = {e_A_B} is {relation2}; \"\n      f\"{e_A_B} = {term3} is {relation3}; \"\n      f\"{term3} <= {term4} is {relation4}.\")\nprint(f\"The displayed chain reduces to {term1} <= {term2} = {e_A_B} \"\n      f\"= {term3} <= {term4}; it fails.\")\nprint(\"CONFIRMED\" if not chain_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第2节定理3证明中的式(9)，在 n=3、G=K3、k=l=1、u为任一顶点时，Σ_{v∈A}|Γ(v)∩A| 应为 e(A,B)=0，实际是 2。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A4299.claim_51": {
@@ -47908,27 +47966,105 @@
   },
   "A7449.claim_3": {
    "original": "Proposition 1. Suppose that n ≥ 1 and A ⊆ Z_4^n is progression-free. Then for every 0 < ε < 0.25, the number of F_n-cosets containing at least 2^{nH(0.5−ε)+1} elements of A is less than 2^{nH(2ε)}.",
-   "plain": "n≥1，A : Finset (Fin n → ZMod 4) 无三项等差数列。FnSub n = {x | 2·x = 0}（Z_4^n 中由对合生成的子群，即 2-挠子群，等价于原文的 F_n）；cosetFn n x = x + F_n。对 0<ε<1/4：满足 |A ∩ C| ≥ 2^{n·H(1/2−ε)+1} 的 F_n-余集 C 的个数 < 2^{n·H(2ε)}。余集按 Finset.univ.image cosetFn 去重计数。"
+   "plain": "n≥1，A : Finset (Fin n → ZMod 4) 无三项等差数列。FnSub n = {x | 2·x = 0}（Z_4^n 中由对合生成的子群，即 2-挠子群，等价于原文的 F_n）；cosetFn n x = x + F_n。对 0<ε<1/4：满足 |A ∩ C| ≥ 2^{n·H(1/2−ε)+1} 的 F_n-余集 C 的个数 < 2^{n·H(2ε)}。余集按 Finset.univ.image cosetFn 去重计数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "ok",
+     "note": "The paper states that “the number of F_n-cosets containing at least 2^{nH(0.5−ε)+1} elements of A is less than 2^{nH(2ε)}”. The Lean definition {x : 2x=0} is the kernel of doubling, hence agrees with F_n here, and the weak lower bound and strict upper bound are preserved. The entropy arguments stay strictly between 0 and 1.",
+     "readback": "For every n ≥ 1, every progression-free subset A of (Z/4Z)^n, and every real ε with 0 < ε < 1/4, the number of distinct cosets of the subgroup {x : 2x=0} that contain at least 2^{nH(1/2−ε)+1} elements of A is strictly less than 2^{nH(2ε)}.",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7465.claim_2": {
    "original": "Theorem 2.7. The following statements are equivalent for an n-dimensional evolution algebra E: a) The matrix corresponding to E can be written as (2.7) [upper triangular with zero diagonal]; b) E is right nilpotent algebra; c) E is nil algebra.",
-   "plain": "同一 K^n 模型。IsUpperTri A：存在 σ : Equiv.Perm (Fin n) 使 j≤i 时 A(σ i)(σ j)=0（即 (2.7) 的上三角零对角形式，允许基的置换）。RightNilpotent A：∃s>0，任意 s 个元素的右结合乘积为 0（E^<s>=0，Definition 2.5）。IsNil A 同 claim_1。claim_2 是 (IsUpperTri A ↔ RightNilpotent A) ∧ (RightNilpotent A ↔ IsNil A)。"
+   "plain": "同一 K^n 模型。IsUpperTri A：存在 σ : Equiv.Perm (Fin n) 使 j≤i 时 A(σ i)(σ j)=0（即 (2.7) 的上三角零对角形式，允许基的置换）。RightNilpotent A：∃s>0，任意 s 个元素的右结合乘积为 0（E^<s>=0，Definition 2.5）。IsNil A 同 claim_1。claim_2 是 (IsUpperTri A ↔ RightNilpotent A) ∧ (RightNilpotent A ↔ IsNil A)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7465,
+     "verdict": "ok",
+     "note": "The paper states that the following are equivalent for an n-dimensional evolution algebra E: “a) The matrix corresponding to E can be written as” the displayed strictly upper triangular matrix; “b) E is right nilpotent algebra; c) E is nil algebra.” Lean's IsUpperTri permits simultaneous permutation of rows and columns and enforces zeros on and below the diagonal; RightNilpotent encodes vanishing of every right-associated product of a fixed positive length; and IsNil is the printed elementwise nil condition. The conjunction of two equivalences expresses the same three-way equivalence, and the zero matrix supplies a satisfiable case.",
+     "readback": "For every positive-dimensional evolution algebra over a field, having a structural matrix that becomes strictly upper triangular after permuting the basis indices is equivalent to being right nilpotent (all right-associated products of some fixed positive length vanish), and right nilpotence is equivalent to every element being nil (each element has some positive-length power zero).",
+     "at": "2026-12-20T05:50:11Z"
+    }
+   ]
   },
   "A7499.claim_5": {
    "original": "A convex, A' ⊂ A: |A' + A − A| ≫ |A'||A|; |A−A| |A+A| ≫ |A|³.",
-   "plain": "第7页。凸集按本文定义为相邻差严格递增的递增列。对任意子集 A′（允许等于 A），三重和差集的下界为常数乘 |A′||A|。同时陈述差集和和集的大小之积的立方下界。"
+   "plain": "第7页。凸集按本文定义为相邻差严格递增的递增列。对任意子集 A′（允许等于 A），三重和差集的下界为常数乘 |A′||A|。同时陈述差集和和集的大小之积的立方下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose A is convex and A′⊂A. Then |A′+A−A|≫|A′||A|. In particular |A−A||A+A|≫|A|^3.” Lean's convexGaps requires precisely the adjacent strict inequalities from the paper's definition of convex, and (A′+A)-A is represented as the difference of the sumset A′+A with A.",
+     "readback": "There exists c > 0 such that for every strictly increasing k-term sequence whose successive gaps strictly increase, writing A for its values, every finite subset A′ of A satisfies c*|A′|*k <= |(A′+A)-A|, and also c*k^3 <= |A-A|*|A+A|.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_5": {
    "original": "Let $s_n=S_n(1342)$ and let $H(x)=\\sum_{n=0}^{\\infty}s_nx^n$. Then $$H(x)=\\sum_{i\\ge 0}F^i(x)=\\frac{1}{1-F(x)}=\\frac{32x}{-8x^2+12x+1-(1-8x)^{3/2}}.$$",
-   "plain": "令 s_n=S_n(1342)，H(x)=∑_{n≥0}s_n x^n，F(x)=∑_{n≥1}t_n x^n。Lean 用 ℚ 上的形式幂级数表达：Hser=(1-Fser)⁻¹，并写成与印刷版等价的交叉相乘形式 Hser·(-8X²+12X+1-(1-8X)^{3/2})=32X（因该分母常数项为 0，不是形式幂级数环中的单位，直接写除法会落入 0 逆元的默认值；交叉相乘保留印刷版等式内容）。"
+   "plain": "令 s_n=S_n(1342)，H(x)=∑_{n≥0}s_n x^n，F(x)=∑_{n≥1}t_n x^n。Lean 用 ℚ 上的形式幂级数表达：Hser=(1-Fser)⁻¹，并写成与印刷版等价的交叉相乘形式 Hser·(-8X²+12X+1-(1-8X)^{3/2})=32X（因该分母常数项为 0，不是形式幂级数环中的单位，直接写除法会落入 0 逆元的默认值；交叉相乘保留印刷版等式内容）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper states: \"H(x)=∑_{i≥0}F^i(x)=1/(1-F(x))=32x/(-8x^2+12x+1-(1-8x)^{3/2}).\" The two Lean conjuncts express the inverse identity and the displayed quotient by cross-multiplication; the denominator after factoring out x has nonzero constant coefficient, so this is equivalent. The binomial rescaling produces exactly (1 - 8x)^(3/2), with all printed signs and coefficients retained.",
+     "readback": "Let H be the formal power series over the rationals whose coefficient of x^n is S_n(1342), and let F be the series whose x^0 coefficient is 0 and whose x^n coefficient for n at least 1 is 3·2^(n-1)·(2n)!/((n+2)!n!). Then H = (1 - F)^{-1}, and H multiplied by (-8x^2 + 12x + 1 - (1 - 8x)^(3/2)) equals 32x, where the fractional power is the formal generalized-binomial series.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7519.claim_1": {
    "original": "Theorem 1. f_{n,S,T}(i, j) = f_{n,S,T}(j, i). (Fix S, T ⊆ [n] with |S| = |T|. Let P_n(S, T) be the set {P ∈ Π_n : min(P) = S, max(P) = T}, and f_{n,S,T}(i, j) be the cardinality of the set {P ∈ P_n(S, T) : cr(P) = i, ne(P) = j}. cr(P) is the maximal k such that P has a k-crossing; ne(P) is the maximal j such that P has a j-nesting, defined via the standard representation arcs of P.)",
-   "plain": "把 [n] 的 set partition 表示成 Finset (Finset (Fin n))：IsPartition P 要求各块非空、互不相交、并集为 univ。prel P i j 为 i,j 同块。minSet/maxSet 是各块的最小/最大元集合。arcs P 是 standard representation 的弧集：(i,j) 同块、i<j 且块内 i,j 之间没有别的元素。HasCrossing P k 用 i,j : Fin k → Fin n 表示 k 条弧 i1<...<ik<j1<...<jk（StrictMono i、StrictMono j、∀a b, i a < j b）；HasNesting 用 StrictAnti j 表示 i1<...<ik<jk<...<j1。cr P = sSup {k | HasCrossing P k}，ne P 同理。claim_1：对所有 n、S T ⊆ [n]（|S|=|T|）及 i j，满足 minSet=S、maxSet=T、cr=i、ne=j 的 partition 个数等于 cr=j、ne=i 的个数。"
+   "plain": "把 [n] 的 set partition 表示成 Finset (Finset (Fin n))：IsPartition P 要求各块非空、互不相交、并集为 univ。prel P i j 为 i,j 同块。minSet/maxSet 是各块的最小/最大元集合。arcs P 是 standard representation 的弧集：(i,j) 同块、i<j 且块内 i,j 之间没有别的元素。HasCrossing P k 用 i,j : Fin k → Fin n 表示 k 条弧 i1<...<ik<j1<...<jk（StrictMono i、StrictMono j、∀a b, i a < j b）；HasNesting 用 StrictAnti j 表示 i1<...<ik<jk<...<j1。cr P = sSup {k | HasCrossing P k}，ne P 同理。claim_1：对所有 n、S T ⊆ [n]（|S|=|T|）及 i j，满足 minSet=S、maxSet=T、cr=i、ne=j 的 partition 个数等于 cr=j、ne=i 的个数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7519,
+     "verdict": "ok",
+     "note": "The paper states: 'Fix S, T subseteq [n] with |S|=|T|' and 'f_{n,S,T}(i,j)=f_{n,S,T}(j,i)'. The Lean statement matches this exactly: it restricts to valid partitions with minSet P = S and maxSet P = T and counts the two symmetric assignments of cr and ne. Building arcs by requiring i<j in the same block with no intermediate point in that block correctly implements the standard representation.",
+     "readback": "For all natural numbers n, all finite subsets S and T of an n-element ordered set with equal cardinalities, and all natural numbers i and j, the number of set partitions P of that ordered set whose set of minimal block elements is S, whose set of maximal block elements is T, and for which cr(P)=i and ne(P)=j equals the number of such partitions with cr(P)=j and ne(P)=i. Here cr(P) and ne(P) are the suprema of the sizes of crossings and nestings among the consecutive-endpoint arcs representing P.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7563.claim_4": {
    "original": "∏_{n=0}^{N−1}(cosh x−cos(2nπ/N)) = sinh²(Nx/2).",
    "plain": "命题之后的第 5 条注记。对全部正整数 N 及非负 x 原样陈述乘积式，附带的检验取 N=4、x=log 2。此条是补充审计，与前面的加和恒等式分开。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7563,
+     "verdict": "ok",
+     "note": "第6节 Remark 5，Eq.65；角度的 2、平方及 Nλ/2 全部保留，未自行补乘法常数。",
+     "readback": "正整数 N 和非负 λ 的乘积 ∏_{j=0}^{N−1}(cosh λ−cos(2jπ/N)) 等于 sinh(Nλ/2)²。",
+     "at": "2026-12-20T09:01:57Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "Cicardo4657",
+    "issue": 7563,
+    "at": "2026-12-20T09:01:57Z",
+    "module": "Audit.A7563",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "Cicardo4657",
@@ -47950,11 +48086,31 @@
   },
   "A7572.claim_12": {
    "original": "One bounded member and exactly k lattice points in an infinite convex intersection suffice for a finite subcollection with the same lattice points.",
-   "plain": "第 9 页。指标类型无限，凸集不要求闭。只假定其中一个有界，结论要求整数点集合相同。"
+   "plain": "第 9 页。指标类型无限，凸集不要求闭。只假定其中一个有界，结论要求整数点集合相同。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7572,
+     "verdict": "ok",
+     "note": "Lemma 8。Infinite、Convex、有界集存在与有限子族所保留解点的集合等式准确。",
+     "readback": "若无限族凸集至少一集有界且共同交集恰有 k 个整数点，则有有限子族的交集恰是同一组整数点。",
+     "at": "2026-12-20T09:24:08Z"
+    }
+   ]
   },
   "A7585.claim_1": {
    "original": "Lemma 2.9 Let G be a left brace. (i) λ_a(x + y) = λ_a(x) + λ_a(y), that is λ_a is an automorphism of the abelian group (G, +). (ii) λ_a λ_b = λ_{ab}, that is the map λ : G → Sym G, defined by λ(a) = λ_a, is a homomorphism of groups.",
-   "plain": "用同一载体上的 AddCommGroup G 与 Group G 表示 brace 的两个群结构；IsLeftBrace G 即原文 (3)：a(b+c)+a = ab+ac 对所有 a,b,c。λ_a(x)=a*x + (-a)（加群的 -a，对应原文 ab−a）。claim_1：在 left brace 中，(i) 每个 λ_a 是 (G,+) 的双射（automorphism 的群部分；线性由定义可推，此处写成双射），(ii) λ_a ∘ λ_b = λ_{ab}（函数复合顺序与原文 λ_a λ_b 一致）。"
+   "plain": "用同一载体上的 AddCommGroup G 与 Group G 表示 brace 的两个群结构；IsLeftBrace G 即原文 (3)：a(b+c)+a = ab+ac 对所有 a,b,c。λ_a(x)=a*x + (-a)（加群的 -a，对应原文 ab−a）。claim_1：在 left brace 中，(i) 每个 λ_a 是 (G,+) 的双射（automorphism 的群部分；线性由定义可推，此处写成双射），(ii) λ_a ∘ λ_b = λ_{ab}（函数复合顺序与原文 λ_a λ_b 一致）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7585,
+     "verdict": "problem",
+     "note": "The paper states: “λ_a(x+y)=λ_a(x)+λ_a(y), that is λ_a is an automorphism of the abelian group (G,+).” The Lean proposition only requires `lam a` to be a bijection and the composition law λ_a∘λ_b=λ_{ab}; it never states that `lam a` preserves addition. Thus the additive-homomorphism part of “automorphism” is missing from the proposition actually checked, even though additivity can also be derived from the brace axiom.",
+     "readback": "The Lean proposition says that for every type G equipped with an additive abelian group structure and a multiplicative group structure, if G satisfies the left-brace axiom a(b+c)+a = ab+ac for all a,b,c, then for every a the map x ↦ a·x−a is bijective, and for all a,b the composite of x ↦ a·x−a after x ↦ b·x−b equals x ↦ (a·b)·x−(a·b).",
+     "at": "2026-12-20T09:35:41Z"
+    }
+   ]
   },
   "A7661.claim_8": {
    "original": "Theorem 4.2: $K(\\tau^n(G))=2K(\\tau^{n-1}(G))-\\frac{N_0}{3}+\\frac{5^{n-1}+1}{6}E_0$ and the general expression $K(\\tau^n(G))=2^nK(G)+\\frac{1-2^n}{3}N_0+\\frac{5\\cdot3^n-2^{n+2}-1}{6}E_0$. The proof says: this result is a direct consequence of Theorem 4.1 and Eq. (KH).",
@@ -48493,6 +48649,93 @@
   "A8528.claim_1": {
    "original": "Let $\\Omega$ be a subspace code with minimum subspace distance $d_S(\\Omega)$. Suppose $X \\in \\mathbb{F}_q^{n \\times m}$ with $\\langle X \\rangle \\in \\Omega$ is transmitted and $Y = AX + BZ$ is received, where $A \\in \\mathbb{F}_q^{N \\times n}$, $B \\in \\mathbb{F}_q^{N \\times \\ell}$, $Z \\in \\mathbb{F}_q^{\\ell \\times m}$. If $\\operatorname{rank} A \\geq n - \\rho$, $Z$ has at most $t$ nonzero rows, and $2t + \\rho < d_S(\\Omega)/2$, then minimum-distance decoding recovers $\\langle X \\rangle$: $\\langle X \\rangle$ is the unique codeword strictly closest to $\\langle Y \\rangle.",
    "plain": "定理1：子空间译码的性能保证。若信道矩阵 A 的秩至少 n-ρ，错误矩阵 Z 至多 t 个非零行，且 2t+ρ 小于最小子空间距离的一半，则最小距离译码一定成功恢复发送子空间。形式化时未使用论文的 RRE（行最简形）代表元：译码目标只依赖于行空间，故直接用 rowSpace X ∈ Ω 以及“rowSpace X 是 Ω 中严格最近者”来表述；RRE 代表元与子空间一一对应，结论等价。已证明。"
+  },
+  "A8553.claim_16": {
+   "original": "Let n be a positive integer. Then \\sum_{m=0}^{n}\\binom{n}{m}W_{n-m}^{(k)}(\\lambda)y_2(m,k;\\lambda)=0.",
+   "plain": "照印刷版。修复点：补 λ≠-1（W^{(k)} 的生成函数分母常数项在 λ=-1 时为零），原文 λ≠0 与 n 为正整数已保留。W_n^{(k)}、y_2 按原文 (5.1)、(2.8) 定义。已证明修复版。"
+  },
+  "A3351s3.claim_1": {
+   "original": "For any $(M,N,L,Z)$-ZCCS, there exists an inequality $M\\leq N\\lfloor L/Z\\rfloor$ （式 eq-bound-zccs）. When the equal sign holds, the ZCCS is said to be optimal."
+  },
+  "A8653.claim_2": {
+   "original": "Let alpha, beta, gamma be elements of F_q with alpha + beta + gamma = 0 and gamma nonzero, and let A be a subset of F_q^n such that the equation alpha a_1 + beta a_2 + gamma a_3 = 0 has no solutions with a_1, a_2, a_3 in A except a_1 = a_2 = a_3. Then |A| <= 3 m_{(q-1)n/3}.",
+   "plain": "Formalized exactly as printed, for an arbitrary finite field F with q = |F|, arbitrary n, finset A, and scalars alpha, beta, gamma with alpha + beta + gamma = 0 and gamma != 0. The no-solutions hypothesis says every solution in A^3 satisfies a_1 = a_2 and a_2 = a_3. The bound is A.card <= 3 * capM F n (((|F| - 1) * n) / 3) with capM as in claim_1. This is the main theorem of the paper."
+  },
+  "A8655.claim_5": {
+   "original": "If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8. Moreover χ_ρ^{2,2}(S^k) = 6 for k=2, and = 7 for k ∈ {3,4,5}.",
+   "plain": "三条合取：(1) 每个 k≥6，印刷版 S^k 存在 8 色 (2,2)-packing 着色且不存在 6 色着色；(2) k=2 时色数恰为 6；(3) k=3,4,5 时色数恰为 7。s_i=2+⌊(i-1)/2⌋。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+  },
+  "A8656.claim_5": {
+   "original": "Let G be a group of composite order. Then the following are equivalent: (a) G has no nontrivial proper subgroup as a perfect code; (b) G is a 2-group with a unique involution; (c) G is either a cyclic 2-group or a generalized quaternion 2-group.",
+   "plain": "Composite order is formalized as Nat.card G = a*b with 1 < a and 1 < b. Only the equivalence (a)<->(b) is claimed here: it is the part proved in the paper (Section 3). The equivalence (b)<->(c) is Lemma 3.1 of the paper, explicitly quoted from Burnside [1, Theorem VI.105] without proof, and is listed under skipped. Unique involution is ExistsUnique u, u != 1 and u^2 = 1."
+  },
+  "A8657.claim_21": {
+   "original": "gamma(A5 x C2) - gamma(A5) = -4/9, gamma(A5 x C7) - gamma(A5) = 1/8, gamma(G0) - gamma(A5) = 0.",
+   "plain": "From claim_15 and gamma(A5) = 9/2."
+  },
+  "A8662.claim_9": {
+   "original": "If A is a k-wise eventown on [n] then it contains a subfamily A' of size at least |A|-(k-1)n which is a strong k-wise eventown.",
+   "plain": "Size conclusion written as |A| <= |A'|+(k-1)n."
+  },
+  "A8663.claim_3": {
+   "original": "Let s,q,n in N such that n > s, q >= 2. The optimal s-deletion correcting code C*_{q,s,n} satisfies |C*_{q,s,n}| <= sum_{x in F_q^{n-s}} 1/|D_s(x)|.",
+   "plain": "delS s x is the s-deletion set D_s(x), defined as the sublists of x of length |x| - s; listsOfLen q (n-s) is F_q^{n-s}."
+  },
+  "A8663.claim_6": {
+   "original": "For tau in [0, 1/2), the asymptotic rate function satisfies R_q(tau) <= max_{rho in [0,1-tau]} N(rho;tau) - D(rho;tau), where N(rho;tau) = (1-tau) h_q(rho/(1-tau)), D(rho;tau) = max_{m_{tau,rho} <= mu <= min(tau,rho)} (rho-mu) h(min(mu/(rho-mu), 1/2))/log_2 q, m_{tau,rho} = max(2 tau + rho - 1, 0), h_q(x) = -x log_q x - (1-x) log_q (1-x) + x log_q (q-1), and h is h_2. For tau in [1/2, 1], R_q(tau) <= 1 - tau.",
+   "plain": "rateSeq is the sequence (1/n) log_q |C*_{q, floor(tau n), n}| of (24); the limit in (24) is stated through Filter.Tendsto, since the paper takes its existence as given. rateBound is the max over rho of N - D, with both maxima as sSup over the stated intervals; log_q is Real.log divided by Real.log q."
+  },
+  "A8664.claim_3": {
+   "original": "In the explicit construction of Section 5, every node can be recovered from the r other nodes in its group of r+1 nodes; the code has locality r.",
+   "plain": "Locality of the Section 5 explicit construction: the file is r parts of k symbols over ZMod p, each part Reed-Solomon encoded, plus a parity row; nodes are grouped in blocks of r+1 consecutive coordinates with circular placement (sec5Idx). The claim says each node is a function of the r other nodes of its group. Unproven."
+  },
+  "A8681.claim_8": {
+   "original": "Let C be an [n,k,d] linear code over F_{q^2} with generator matrix G=[I_k:P] and M=GG^T (as printed). Suppose t<=k-1, det(M_I)=0 for #I<=t and det(M_J)!=0 for some J of size t+1. Let a_j not in (F_{q^2}^*)^{q-1} for j in J and a_j in (F_{q^2}^*)^{q-1} otherwise. Then C_a is Hermitian LCD.",
+   "plain": "照印刷版形式化：M=GG^T（其证明实际用的是 G 与共轭转置之积，疑为印刷错误）。F_{q^2} 编码为元素个数 q^2 的有限域、共轭 x^q。印刷版为假，已证伪：q=3、k=1、n=2，G=[1,x]，x^2=-1，a=[gamma,1]，gamma 为 F_9 乘法群生成元，则缩放码由 [gamma,x] 生成且 Hermitian 自内积为 gamma^4+x^4=0，非 LCD。"
+  },
+  "A8702.claim_4": {
+   "original": "main.tex L494–497. $\\E(Z_n)=4^{n-1}/C(2n-1,n-1)$. Moreover\n$\\bigl(\\E(Z_n)-\\sqrt{n\\pi}/2\\bigr)\\to0$ as $n\\to\\infty$.",
+   "plain": "按第473至475行以不动点数计组件数。保序自映射的均匀平均组件数为指定的二项式系数之比，减去根号下 nπ 的一半后趋于零。"
+  },
+  "A8707.claim_3": {
+   "original": "Any $(1+\\lambda)$-consistent algorithm for non-clairvoyant scheduling with machine-learned prediction must have robustness $\\gamma \\geq \\frac{n + n(n+1)\\lambda}{1 + \\lambda (n+1)(n+2)/2}$.",
+   "plain": "对 n ≥ 1 个作业的带预测非先知调度问题及 λ ≥ 0，任何 (1+λ)-一致的非先知调度算法的鲁棒性 γ 必然满足 γ ≥ (n + n(n+1)λ) / (1 + λ(n+1)(n+2)/2)。"
+  },
+  "A8707.claim_6": {
+   "original": "Given a parameter $\\lambda\\in (0,1)$, the Randomized-Ski-Rental algorithm is $(1 / (1 - e^{-(\\lambda - 1/B)}))$-robust and $(\\lambda / (1 - e^{-\\lambda}))$-consistent.",
+   "plain": "照印刷版陈述：给定 λ ∈ (0, 1)，Randomized-Ski-Rental 算法（按 y ≥ B 取 k = ⌈λB⌉ 或 ⌈B/λ⌉，并以正比于 (1-1/B)^{k-i} 的概率在第 i ∈ {1,…,k} 天购买）对任意 B ≥ 1 满足鲁棒性 1/(1 - e^{-(λ-1/B)}) 与一致性 λ/(1 - e^{-λ})。注：印刷版省略了 λ > 1/B 条件且将原文献的 ⌊λB⌋ 写成 ⌈λB⌉，小 B 时（如 B=2）该陈述疑似不成立，此处严格按印刷版形式化。"
+  },
+  "A7296s19.claim_1": {
+   "original": "W_n^{(-k)}(\\lambda)=(2k)!y_2(n,k;\\lambda)."
+  },
+  "A8747.claim_2": {
+   "original": "Assume that the measurement matrix F_Omega obeys ERP. We let f be a fixed signal of the form f = f_0 + h where f_0 is a signal supported on a set T whose size obeys |T| <= alpha K / lambda. Then any l_1-minimizer f^sharp to (P_1) obeys ||f^sharp * 1_{T^c}||_{l1} <= 4 ||h||_{l1}.",
+   "plain": "在精确重构原则 (ERP) 成立的支撑集 T 上，若 f = f_0 + h 且 f_0 支撑在 T 内，则任意 l_1 极小解 f^sharp 在 T 补集上的 l_1 范数满足 ||f^sharp * 1_{T^c}||_{l1} <= 4 ||h||_{l1}。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8747,
+    "at": "2026-12-20T08:34:18Z",
+    "module": "Audit.A8747",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A3500s18.claim_1": {
+   "original": "$\\tilde{f}(v_i)$ differs from $\\tilde{f}(v)$ in only one coordinate（Lemma 1 证明第53行，源端翻转点同理）"
+  },
+  "A3514s16.claim_1": {
+   "original": "$\\frac{\\eps^2npt}{K\\ln K}<2\\eps npt/K$ if $K>1+\\eps$ (equation corbds, lines 483-486)."
+  },
+  "A3816s90.claim_1": {
+   "original": "s_{ijkl}=%\n\\begin{cases}\na_{ij} & \\text{if }i=k\\text{ and }j=l\\text{,}\\\\\n0 & \\text{otherwise.}%\n\\end{cases}\n\\]\nNote that $\\mathcal{S}$ is symmetric since $a_{ij} = a_{ji}$. Now $\\mathcal{S}$ is nonnegative definite if and only if\n\\[\n\\mathcal{S}(\\mathbf{x},\\mathbf{x},\\mathbf{x},\\mathbf{x})=\\sum_{i,j,k,l=1}^{n}s_{ijkl}x_{i}x_{j}x_{k}x_{l}=\\sum_{i,j=1}%\n^{n}a_{ij}x_{i}^{2}x_{j}^{2}\\geq0,\n\\]\nfor all $\\mathbf{x}\\in\\mathbb{R}^{n}$, which is in turn true if and only if $\\mathbf{y}^{\\top}A\\mathbf{y}\\geq0$\nfor all $\\mathbf{y}\\geq\\mathbf{0}$ ($y_{i}=x_{i}^{2}$), i.e., $A$ is copositive. On the other hand, the tensor $\\mathcal{S}$ is Grammian if and only if"
   }
  }
 }

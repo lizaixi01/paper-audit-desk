@@ -2771,6 +2771,19 @@
      "at": "2026-12-11T06:34:32Z"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 8559,
+    "at": "2026-12-20T02:47:08Z",
+    "module": "Sub.S8559",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "ai_hunt": {
     "tries": 1,
     "holds": true,
@@ -2849,7 +2862,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -16650,44 +16663,39 @@
      "effort": "max"
     }
    },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  e ≥ 0\n  d ≥ 0\n  d - e ≤ 0\n  c ≥ 0\n  c - d ≤ -1\nwhere\n c := τ\n d := ↑L\n e := ↑i",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  d ≥ 0\n  c ≥ 1\n  c - d ≤ 0\nwhere\n c := ↑L\n d := ↑i",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  e ≥ 1\n  d ≥ 0\n  c ≥ 0\n  c - d - e ≤ 0\n  c - e ≥ 1\nwhere\n c := ↑L\n d := ↑i\n e := if -τ ≤ 0 then 0 else -τ",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  e ≥ 0\n  d ≥ 0\n  d - e ≤ 0\n  c ≤ -1\n  c + d ≥ 1\nwhere\n c := τ\n d := ↑L\n e := ↑i"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3351s3.lean:59:4: error: unsolved goals",
-     ".check/Sub_S3351s3.lean:77:4: error: unsolved goals",
-     ".check/Sub_S3351s3.lean:115:29: error: omega could not prove the goal:"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
      {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The only substantive gap is the degeneracy guards on the universally quantified parameters. First: \"∀ (q M N L Z : ℕ), 0 < q → 0 < N → 0 < L → 1 ≤ Z → ∀ (fam : Fin M → Fin N → ℕ → ZMod q), IsZCCS fam L Z → M ≤ N * (L / Z)\". Second: \"∀ (q M N L Z : ℕ) (Fam : Fin M → Fin N → Fin L → ZMod q), IsZCCS q M N L Z Fam → M ≤ N * (L / Z) ∧ (M = N * (L / Z) → IsOptimal M N L Z)\" — no 0 < q, 0 < N, 0 < L, 1 ≤ Z. Hence the second also asserts the bound for Z = 0 (and L = 0, N = 0), where every ZCZ clause (1 ≤ |τ| ≤ Z-1, |τ| ≤ Z-1) is vacuous and the τ = 0 clause holds automatically, so e.g. q = 2, M = N = L = 1, Z = 0 satisfies its IsZCCS while N*(L/0) = 0 < M. The other apparent gaps are harmless: ℕ → ZMod q vs Fin L → ZMod q (both correlations only read indices < L and both give 0 for |τ| ≥ L), xi written as exp(2*π*I/q) vs exp(I*2*π/q), natAbs < Z vs |τ| ≤ Z-1, and the second's trailing \"M = N*(L/Z) → IsOptimal\" conjunct, which is true by definition. So second → first, but not conversely.",
-      "why": "The paper's Lemma (Feng-2013) is about a q-ary (M,N,L,Z)-ZCCS: an alphabet Z_q with q ≥ 2, N ≥ 1 row sequences of positive length L, and a genuine zero-correlation-zone width Z ≥ 1, so the degenerate parameters (Z = 0, L = 0, N = 0, q = 0) are outside its scope and the first statement's guards are the faithful reading. The second, by quantifying over all naturals with no guards, claims the bound even when the ZCZ conditions are empty (Z = 0), which the paper never asserts and which is outright false.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "claim_3 has '∀ (q M N L Z : ℕ), 0 < q → 0 < N → 0 < L → 1 ≤ Z → ∀ (fam : Fin M → Fin N → ℕ → ZMod q), IsZCCS fam L Z → M ≤ N * (L / Z)', whereas claim_1 has '∀ (q M N L Z : ℕ) (Fam : Fin M → Fin N → Fin L → ZMod q), IsZCCS q M N L Z Fam → M ≤ N * (L / Z) ∧ (M = N * (L / Z) → IsOptimal M N L Z)' with no positivity hypotheses on q, N, L or Z.",
-      "why": "The paper's (M,N,L,Z)-ZCCS implicitly assumes positive parameters and Z≥1, as required for ⌊L/Z⌋ and a genuine correlation zone; the first statement makes these explicit, whereas the second admits degenerate cases such as L=0 or Z=0 where IsZCCS can hold vacuously but the bound fails, and its optimality clause is tautological from its definition.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
+      "severity": "轻微",
+      "reason": "The Lean counterexample to claim_3 uses q=2, M=N=L=1, Z=2, and the zero sequence, which vacuously satisfies the paper's printed ZCCS definition because Z>L, but contradicts Lemma [Feng-2013], Eq. (bound-zccs), where the right side is 0. This is a degenerate boundary case: adding the standard condition Z≤L removes it. Theorem 2 (th-zccs) always has Z=q^{m-v}≤q^m=L, and its construction and proof do not rely on the invalid Z>L case, so the main theorem survives.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
      }
     ],
-    "at": "2026-12-15T21:39:00Z"
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-022-01112-5",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: (q,M,N,L,Z) = (2,1,1,1,2)\nFamily: [[[0]]]  (M=1 set, N=1 sequence, L=1, entries in Z_2)\nExact ACCF of the unique sequence set: R(0)=1, R(1)=0, R(-1)=0\nFor Z=2, auto-correlations must vanish at tau=-1,+1; cross-set conditions are vacuous because M=1.\nZCCS condition holds: True\nPrinted inequality exact sides: M=1, N*floor(L/Z)=0.\nInequality 1 <= 0 holds: False\nCONFIRMED\n",
+     "script": "# Self-contained check of the printed bound in Lemma [Feng-2013],\n# using the paper's definitions of ACCF and ZCCS.\n# For q = 2, xi = exp(2*pi*i/2) = -1, so every correlation value\n# is an exact integer; no floating-point arithmetic is used.\n\nfrom itertools import product\n\n\ndef xi_power(q, exponent):\n    \"\"\"Exact value of xi_q ** exponent for the q=2 instance.\"\"\"\n    assert q == 2\n    return -1 if exponent % 2 else 1\n\n\ndef accf(a, b, tau, q=2):\n    \"\"\"\n    Paper definition of aperiodic cross-correlation R_{a,b}(tau).\n    Sequences a and b have the same finite length L, and values in Z_q.\n    Values outside -(L-1) <= tau <= L-1 are zero.\n    \"\"\"\n    assert len(a) == len(b)\n    L = len(a)\n\n    if tau >= 0:\n        if tau >= L:\n            return 0\n        return sum(\n            xi_power(q, a[i] - b[i + tau])\n            for i in range(L - tau)\n        )\n    else:\n        shift = -tau\n        if shift >= L:\n            return 0\n        return sum(\n            xi_power(q, a[i + shift] - b[i])\n            for i in range(L - shift)\n        )\n\n\ndef set_accf(A, B, tau, q=2):\n    \"\"\"ACCF between two sequence sets, as defined in the paper.\"\"\"\n    assert len(A) == len(B)\n    return sum(accf(a, b, tau, q) for a, b in zip(A, B))\n\n\ndef check_zccs(family, q, M, N, L, Z):\n    \"\"\"Check the paper's ZCCS conditions on a family of M sequence sets.\"\"\"\n    assert len(family) == M\n    assert all(len(S) == N for S in family)\n    assert all(len(a) == L and all(0 <= x < q for x in a)\n               for S in family for a in S)\n\n    # Every entry is a length-L sequence over Z_q.\n    # Diagonal conditions.\n    for i, S in enumerate(family):\n        if set_accf(S, S, 0, q) != N * L:\n            return False\n        for tau in range(-(Z - 1), Z):\n            if tau != 0 and set_accf(S, S, tau, q) != 0:\n                return False\n\n    # Cross-set conditions, including tau = 0.\n    for i in range(M):\n        for j in range(M):\n            if i == j:\n                continue\n            for tau in range(-(Z - 1), Z):\n                if set_accf(family[i], family[j], tau, q) != 0:\n                    return False\n\n    return True\n\n\ndef main():\n    # Counterexample instance corresponding to the Lean refutation:\n    # q = 2, M = 1, N = 1, L = 1, Z = 2.\n    q, M, N, L, Z = 2, 1, 1, 1, 2\n\n    # One set containing one all-zero length-1 binary sequence.\n    family = [[[0]]]\n\n    is_valid = check_zccs(family, q, M, N, L, Z)\n\n    # Exact correlation values for the only sequence set.\n    A = family[0]\n    r0 = set_accf(A, A, 0, q)\n    rplus = set_accf(A, A, 1, q)\n    rminus = set_accf(A, A, -1, q)\n\n    # Two sides of the printed inequality M <= N * floor(L/Z).\n    left = M\n    right = N * (L // Z)\n\n    print(\"Parameters: (q,M,N,L,Z) = (2,1,1,1,2)\")\n    print(\"Family: [[[0]]]  (M=1 set, N=1 sequence, L=1, entries in Z_2)\")\n    print(f\"Exact ACCF of the unique sequence set: \"\n          f\"R(0)={r0}, R(1)={rplus}, R(-1)={rminus}\")\n    print(\"For Z=2, auto-correlations must vanish at tau=-1,+1; \"\n          \"cross-set conditions are vacuous because M=1.\")\n    print(f\"ZCCS condition holds: {is_valid}\")\n    print(f\"Printed inequality exact sides: \"\n          f\"M={left}, N*floor(L/Z)={right}.\")\n    print(f\"Inequality {left} <= {right} holds: {left <= right}\")\n\n    if is_valid and left > right:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 II 节（Preliminary）的 Lemma [Feng-2013]（式 eq-bound-zccs），在 (q,M,N,L,Z)=(2,1,1,1,2) 时，M 应满足的上界 N⌊L/Z⌋ 为 0，实际 M 是 1。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A3351.claim_11": {
@@ -20768,7 +20776,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -21042,7 +21050,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -23470,12 +23478,8 @@
     "revived": 2
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase hi\nV : Type\ninst✝ : Fintype V\nG : SimpleGraph V\nI : V → Bool\nhI : Audit.A3613.Stable G I\n⊢ {v | I v = true} ∈ Audit.A3613s26.indepSets G",
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase i_surj.refine_1\nV : Type\ninst✝ : Fintype V\nG : SimpleGraph V\nJ : Finset V\nhJ : J ∈ Audit.A3613s26.indepSets G\nu v : V\nhuv : G.Adj u v\nhu : u ∈ J\nhv : v ∈ J\n⊢ False",
-     "`simp` made no progress"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -23610,10 +23614,42 @@
     "revived": 2
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
-    ]
+    "tries": 2,
+    "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false statement is the illustrative remark after Theorem 4.2: for v = 1 + ab in F₂D_{2k}, k > 2, the paper asserts v² ≠ 0 while C_v is self-dual. The Lean refutation shows already for k = 3 that v² = 0 (indeed (ab)² = 1 in characteristic 2, so this holds for every k), although C_v remains self-dual. The paper's main construction and Theorem 4.2 do not rely on this remark, so the paper's main contributions survive.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-017-0440-7",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2018,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: k = 3, G = D_{2k} = D_6 of order 6, v = 1 + ab over F_2.\nPaper presentation: a^2 = b^3 = 1, ab = b^{-1}a.\nv * v = 0\nSo v * v is nonzero: False\n|C_v| = 8, dim_F2(C_v) = 3\n|C_v^perp| = 8, dim_F2(C_v^perp) = 3\nC_v is self-dual: True\nPrinted assertion holds on this instance: False\nCONFIRMED\n",
+     "script": "# Self-contained check of the instance k = 3, v = 1 + ab over F_2[D_6].\n# Group convention from the paper:\n# D_{2k} = <a, b | a^2 = b^k = 1, ab = b^{-1}a>.\n# Elements are represented as (s, j), meaning a^s b^j, with s in {0,1}.\n\nfrom itertools import product\n\nk = 3\nn = 2 * k  # Order of D_{2k} = D_6 is 6.\n\ndef mul(g, h):\n    \"\"\"Multiplication in D_{2k} using a^s b^j representation.\"\"\"\n    s, j = g\n    t, l = h\n    if t == 0:\n        # (a^s b^j)(b^l) = a^s b^{j+l}\n        return (s, (j + l) % k)\n    else:\n        # (a^s b^j)(a b^l) = a^{s+1} b^{l-j}\n        return ((s + 1) % 2, (l - j) % k)\n\ndef inv(g):\n    \"\"\"Inverse in D_{2k}.\"\"\"\n    s, j = g\n    if s == 0:\n        return (0, (-j) % k)\n    else:\n        # Every reflection a b^j has order 2.\n        return (1, j)\n\n# Paper's ordering: 1, b, ..., b^{k-1}, a, ab, ..., ab^{k-1}.\nelements = [(0, j) for j in range(k)] + [(1, j) for j in range(k)]\nidentity = (0, 0)\n\n# The element v = 1 + ab in F_2[D_6].\nv = {\n    identity: 1,\n    (1, 1): 1,       # a*b\n}\n\ndef group_ring_multiply(x, y):\n    \"\"\"Multiplication in F_2[G], with coefficients reduced modulo 2.\"\"\"\n    result = {}\n    for gx, cx in x.items():\n        for gy, cy in y.items():\n            if (cx * cy) % 2 == 1:\n                g = mul(gx, gy)\n                result[g] = (result.get(g, 0) + 1) % 2\n                if result[g] == 0:\n                    del result[g]\n    return result\n\ndef format_terms(poly):\n    if not poly:\n        return \"0\"\n    parts = []\n    for (s, j) in sorted(poly):\n        if s == 0 and j == 0:\n            name = \"1\"\n        elif s == 0:\n            name = f\"b^{j}\"\n        elif j == 0:\n            name = \"a\"\n        else:\n            name = f\"a*b^{j}\"\n        parts.append(name)\n    return \" + \".join(parts)\n\nv_squared = group_ring_multiply(v, v)\nsquare_is_nonzero = bool(v_squared)\n\n# Construct sigma(v), where sigma(v)[i][j] = coefficient of g_i^{-1} g_j.\nsigma = []\nfor gi in elements:\n    row = []\n    for gj in elements:\n        coefficient = v.get(mul(inv(gi), gj), 0)\n        row.append(coefficient)\n    sigma.append(row)\n\n# Row space C_v over F_2.\ncodewords = set()\nfor mask in range(1 << n):\n    vec = [0] * n\n    for i in range(n):\n        if (mask >> i) & 1:\n            for j in range(n):\n                vec[j] ^= sigma[i][j]\n    codewords.add(tuple(vec))\n\n# Orthogonal code under the usual dot product over F_2.\ndef dot(x, y):\n    return sum(a * b for a, b in zip(x, y)) % 2\n\ndual = set()\nfor bits in product((0, 1), repeat=n):\n    if all(dot(x, bits) == 0 for x in codewords):\n        dual.add(bits)\n\nis_self_dual = (codewords == dual)\n\ndef vector_space_dimension(all_vectors):\n    size = len(all_vectors)\n    # Size is a power of two; return log_2(size).\n    return size.bit_length() - 1\n\nprint(\"Instance: k = 3, G = D_{2k} = D_6 of order 6, v = 1 + ab over F_2.\")\nprint(\"Paper presentation: a^2 = b^3 = 1, ab = b^{-1}a.\")\nprint(f\"v * v = {format_terms(v_squared)}\")\nprint(f\"So v * v is nonzero: {square_is_nonzero}\")\nprint(f\"|C_v| = {len(codewords)}, dim_F2(C_v) = {vector_space_dimension(codewords)}\")\nprint(f\"|C_v^perp| = {len(dual)}, dim_F2(C_v^perp) = {vector_space_dimension(dual)}\")\nprint(f\"C_v is self-dual: {is_self_dual}\")\n\nprinted_statement_holds = square_is_nonzero and is_self_dual\nprint(f\"Printed assertion holds on this instance: {printed_statement_holds}\")\nprint(\"CONFIRMED\" if not printed_statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的 Remark（Theorem 4.2 之后），在 k=3、D_{2k}=D_6、v=1+ab 时，(1e_{D_{2k}}+ab)^2 应为非零，实际是 0（而算得的 C_v 为自对偶码）。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A3619.claim_8": {
@@ -38264,6 +38300,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 4.1(ii) and its equivalence claim in Remark 4.1 fail on a 4-element chain with neutral element e=1, where the separation hypothesis is vacuous because there are no incomparable elements; the paper's necessity proof silently takes z∈I_e without assuming I_e is nonempty. This is a degenerate boundary failure, and adding an existence/nonemptiness hypothesis repairs the stated equivalence, as the Lean development shows. The paper's main theorem, Theorem 2.1, is not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3233/jifs-224537",
+      "venue": "Journal of Intelligent & Fuzzy Systems",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Lattice: 0 < 1 < 2 < 3; bottom=0, top=3, e=2.\nI_e = [] (the separation hypothesis is therefore vacuous).\nT_e is a t-norm on [0,e]: True\nS_e is a t-conorm on [e,1]: True\nT_0(1,1) = 0\nU_2^e table:\n  0 -> [0, 0, 0, 3]\n  1 -> [0, 0, 1, 3]\n  2 -> [0, 1, 2, 3]\n  3 -> [3, 3, 3, 3]\nElementary hypotheses hold: True\nLHS (U_2^e is a uninorm on L): True\nRHS (T_e>0 for positive inputs and S_e<top for inputs below top): False\nT positivity: False  S strict top bound: True\nPrinted equivalence LHS iff RHS: False\nThe printed statement fails on this instance.\nCONFIRMED\n",
+     "script": "from itertools import product\n\n# Four-element chain 0 < 1 < 2 < 3, with 0=bottom, 3=top, e=2.\nL = (0, 1, 2, 3)\nBOT, TOP = 0, 3\ne = 2\n\ndef le(x, y):\n    return x <= y\n\ndef sup(x, y):\n    return max(x, y)\n\ndef inf(x, y):\n    return min(x, y)\n\n# T_e on [0,e] = {0,1,2}: neutral element e=2;\n# every product of two elements below e is 0.\ndef T_e(x, y):\n    assert 0 <= x <= e and 0 <= y <= e\n    if x == e:\n        return y\n    if y == e:\n        return x\n    return BOT\n\n# S_e on [e,1] = {2,3}: join operation, neutral element e=2.\ndef S_e(x, y):\n    assert e <= x <= TOP and e <= y <= TOP\n    return sup(x, y)\n\n# In a chain, no element is incomparable with e.\ndef incomparable_with_e(x):\n    return (not le(x, e)) and (not le(e, x))\n\nI_e = [x for x in L if incomparable_with_e(x)]\n\ndef U2(x, y):\n    # Exact translation of the piecewise definition printed in Theorem 4.1(ii).\n    if x <= e and y <= e:\n        return T_e(x, y)\n    if e <= x and e <= y:\n        return S_e(x, y)\n\n    if (x in I_e and e < y < TOP) or (x in I_e and BOT < y <= e):\n        return x\n    if (e < x < TOP and y in I_e) or (BOT < x <= e and y in I_e):\n        return y\n\n    if (\n        (x in I_e and y in I_e)\n        or (x in I_e and y == BOT)\n        or (x == BOT and y in I_e)\n        or (e < x < TOP and y == BOT)\n        or (x == BOT and e < y < TOP)\n    ):\n        return inf(x, y)\n\n    return sup(x, y)\n\ndef is_commutative(op):\n    return all(op(x, y) == op(y, x) for x, y in product(L, repeat=2))\n\ndef is_associative(op):\n    return all(\n        op(op(x, y), z) == op(x, op(y, z))\n        for x, y, z in product(L, repeat=3)\n    )\n\ndef is_monotone(op):\n    return all(\n        op(x, z) <= op(y, z)\n        for x, y, z in product(L, repeat=3)\n        if x <= y\n    )\n\ndef is_uninorm(op, neutral):\n    return (\n        is_commutative(op)\n        and is_associative(op)\n        and is_monotone(op)\n        and all(op(neutral, x) == x and op(x, neutral) == x for x in L)\n    )\n\n# Check that the supplied operations really are a t-norm on [0,e]\n# and a t-conorm on [e,TOP], according to the paper's definitions.\nlow = [x for x in L if x <= e]\nhigh = [x for x in L if e <= x]\n\nT_is_norm = (\n    all(T_e(x, y) == T_e(y, x) for x, y in product(low, repeat=2))\n    and all(T_e(T_e(x, y), z) == T_e(x, T_e(y, z))\n            for x, y, z in product(low, repeat=3))\n    and all(T_e(x, y) <= T_e(x, z)\n            for x, y, z in product(low, repeat=3) if y <= z)\n    and all(T_e(e, x) == x for x in low)\n)\n\nS_is_conorm = (\n    all(S_e(x, y) == S_e(y, x) for x, y in product(high, repeat=2))\n    and all(S_e(S_e(x, y), z) == S_e(x, S_e(y, z))\n            for x, y, z in product(high, repeat=3))\n    and all(S_e(x, y) <= S_e(x, z)\n            for x, y, z in product(high, repeat=3) if y <= z)\n    and all(S_e(e, x) == x for x in high)\n)\n\n# Both sides of the printed equivalence.\nlhs = is_uninorm(U2, e)\n\nT_positive = all(\n    T_e(x, y) > BOT\n    for x, y in product(low, repeat=2)\n    if x > BOT and y > BOT\n)\n\nS_strictly_below_top = all(\n    S_e(x, y) < TOP\n    for x, y in product(high, repeat=2)\n    if x < TOP and y < TOP\n)\n\nrhs = T_positive and S_strictly_below_top\n\n# Elementary hypotheses of the printed statement.\nmiddle_e = (BOT < e < TOP)\nseparation_condition = all(\n    not le(x, y) and not le(y, x)\n    for x in I_e\n    for y in L\n    if BOT < y <= e\n)\n\nprint(\"Lattice: 0 < 1 < 2 < 3; bottom=0, top=3, e=2.\")\nprint(\"I_e =\", I_e, \"(the separation hypothesis is therefore vacuous).\")\nprint(\"T_e is a t-norm on [0,e]:\", T_is_norm)\nprint(\"S_e is a t-conorm on [e,1]:\", S_is_conorm)\nprint(\"T_0(1,1) =\", T_e(1, 1))\nprint(\"U_2^e table:\")\nfor x in L:\n    print(\" \", x, \"->\", [U2(x, y) for y in L])\nprint(\"Elementary hypotheses hold:\",\n      middle_e and separation_condition)\nprint(\"LHS (U_2^e is a uninorm on L):\", lhs)\nprint(\"RHS (T_e>0 for positive inputs and S_e<top for inputs below top):\", rhs)\nprint(\"T positivity:\", T_positive, \" S strict top bound:\", S_strictly_below_top)\nprint(\"Printed equivalence LHS iff RHS:\", lhs == rhs)\n\nif lhs and not rhs:\n    print(\"The printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节定理4.1(ii)，在四元链0<1<2<3、e=2、T(1,1)=0且S(x,y)=x∨y时，等价式“U_2^e为uninorm当且仅当T(x,y)>0且S(x,y)<1”的真值应为true，实际为false。",
+    "at": "2026-12-20T09:05:30Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:05:30Z"
    }
   },
   "A4800.claim_26": {
@@ -39739,6 +39809,56 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Example 3.3(v) is false as stated: under its f5, f5(x6)=12 and f5(a)=15 share the summand f5(x5)=6 while x6 and a are incomparable, so f5 fails condition (ii), not merely condition (v); it also has f5^-1(f5(x5)+f5(x5))=x6 incomparable with a. Moreover, the Lean formalisation refutes the regularity/monotonicity conclusion of the general formula under all five hypotheses (e.g. on the five-element bounded lattice), so Theorem 3.1 itself, and hence the paper’s main construction claim, does not survive.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "表9 给 f₅(x₅)=6、f₅(x₃)=9、f₅(x₆)=12、f₅(a)=15。图1 L₁ 中 x₆ 与 a 不可比，且 12=6+6、15=6+9 有同一个正的非零加项6；所以 (ii) 也不成立，同时 (v) 确由 x₅+x₅ 违反，原文前句可比符号写反。该例的单调性反例仍成立，却不能单独说明条件 (v) 不可省略，需修改例证或收回独立性断言。五条件充分性的主定理未因这个例证被否定。"
+     },
+     {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5-medium",
+      "severity": "轻微",
+      "reason": "例3.3(v)中的 f5 确有问题:表9给出 f5(x5)=6、f5(x3)=9、f5(x6)=12、f5(a)=15,而 x6 与 a 不可比。12=6+6 与 15=6+9 有同一个正的非零加项 6,所以条件(ii)也不成立,并非只有条件(v)不成立。另外,原文写的“x6 ∦ a”符号写反了。因此这个例子不能单独说明条件(v)不可省略,其论断本身为假。但它只是定理3.1之后的局部示例,用来说明条件的独立性,不属于定理3.1的证明。定理3.1的充分性证明也不依赖它。投票A认为 Lean 形式化反驳了定理3.1,这一点没有得到确认,而且那是另一条论断,不能用来给本条论断定级。所以本条论断为轻微错误,不影响主要贡献。不确定时取较低严重度。",
+      "conversation_id": "dd6dd0e8-39b4-4e78-a6a9-73cb099416dc",
+      "uncertain": true,
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00500-025-10674-0",
+      "venue": "Soft Computing",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "f=[-11,-8,-4,9,13,0,6,12,15,14,11,17,18,20,22,24]\n# Principal upper sets of L1 in Figure 1, in Table 9 column order.\nupper=[65535,65534,65532,65304,64272,64496,63936,63616,63744,61952,50176,63488,61440,57344,49152,32768]\nle=lambda x,y: bool(upper[x] & (1<<y))\ncomp=lambda x,y: le(x,y) or le(y,x)\nx5,x6,x3,a=6,7,3,8\nassert f[x6]==f[x5]+f[x5]==12\nassert f[a]==f[x5]+f[x3]==15\nassert f[x5]*f[x5]>0 and f[x5]*f[x3]>0\nassert 0 < f[x6] <= f[a] and not comp(x6,a)\nassert 0 < f[x5] < f[a] and le(x5,x6)\n# Both x6 and a lie in the positive comparison region of (ii).\n# The two sums share a positive nonzero summand, yet x6 and a are incomparable.\n# (v) fails on x5+x5, and the printed comparability assertion is false.\nprint('Condition (ii) also fails: 12=6+6, 15=6+9; x6 and a incomparable. Condition (v) fails at x5+x5=12.')\nprint('CONFIRMED')\n",
+     "output": "Condition (ii) also fails: 12=6+6, 15=6+9; x6 and a incomparable. Condition (v) fails at x5+x5=12.\nCONFIRMED\n"
+    },
+    "fact": "条件 (ii) 与 (v) 同时失败，x₆ 与 a 不可比。",
+    "at": "2026-12-20T02:17:59Z",
+    "passed": true,
+    "publish_at": "2026-12-20T02:17:59Z"
    }
   },
   "A5169.claim_46": {
@@ -41816,6 +41936,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The false printed claim is in §4: after defining QParMap, the paper says Lemma Qmap-extend makes QMap a full subcategory of QParMap. Lemma Qmap-extend only gives the faithful, bottom-at-⋆ extension into Y_+, and fullness fails, e.g. the Q-map qTau : Unit → Option ∅ cannot factor through qIncl; replacing “full” by faithful/non-full repairs it. The later argument only needs the embedding/restriction to total Q-maps, and the desk's main theorem (Theorem 3.13) is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109441",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Q = two-element Boolean frame {0<1} (classically corresponding to Prop)\nQ is lean: True\nX = Unit, Y = Empty, Y_+ = Option Empty = {none}\ntau = qTau = graph of Unit -> Option Empty sending () to none\ntau(unit, none) = 1\ntau is a QArrow in QParMap: True\ntau right adjoint value at (none, unit) = 1\nNumber of QArrows in QMap(Unit, Empty): 0\nNumber of QArrows in QParMap(Unit, Empty) = QArrow(Unit, Option Empty): 1\nValues of QArrows in QParMap(Unit, Empty): [1]\nNumber in image of QMap(Unit, Empty) under the embedding: 0\nImage value(s) from the unique non-arrow Q-relation Unit -> Empty: [0]\ntau has a preimage in Hom_QMap(Unit, Empty): False\ntau is a Set-graph to Y_+ (constant none): True\nFullness fails: tau belongs to Hom_QParMap(Unit, Empty),\nbut no Q-map Unit -> Empty has qIncl(g) = tau.\nIndeed the only possible embedded value at ((), none) is 0, while tau has 1.\nCONFIRMED\n",
+     "script": "# Standard-library only, exact integer (Boolean frame) computations.\n# We model the two-element Boolean frame Q = {0 < 1}, corresponding\n# classically to Lean's Prop: bottom = False = 0, top/unit = True = 1,\n# join = max, meet = min, multiplication = meet.\n\nfrom itertools import product\n\nQ = (0, 1)\nBOT, ONE = 0, 1\n\n\ndef qmul(a, b):\n    # Multiplication in a frame is binary meet.\n    return min(a, b)\n\n\ndef qjoin(a, b):\n    return max(a, b)\n\n\ndef sup(vals):\n    vals = list(vals)\n    return max(vals, default=BOT)\n\n\ndef inf(vals):\n    vals = list(vals)\n    return min(vals, default=ONE)  # top is the empty infimum\n\n\ndef qi(q, r):\n    # Paper: q -> r is the join of all p with p*q <= r.\n    return max(p for p in Q if qmul(p, q) <= r)\n\n\ndef qid(X):\n    # Identity Q-relation on X.\n    return {(x, x2): (ONE if x == x2 else BOT)\n            for x in X for x2 in X}\n\n\ndef comp(xi, zeta, X, Y, Z):\n    \"\"\"\n    Paper's composition qc xi zeta.\n    xi: Y -> Z, zeta: X -> Y, result: X -> Z.\n    (xi o zeta)(x,z) = sup_y xi(y,z) * zeta(x,y).\n    \"\"\"\n    out = {}\n    for x in X:\n        for z in Z:\n            out[(x, z)] = sup(\n                qmul(xi[(y, z)], zeta[(x, y)])\n                for y in Y\n            )\n    return out\n\n\ndef qs(zeta, X, Z):\n    \"\"\"\n    Paper's right adjoint star:\n      qs(zeta)(z,x) = inf_{z'} (zeta(x,z') -> qId_Z(z,z')).\n    Input zeta: X -> Z, output: Z -> X.\n    \"\"\"\n    idZ = qid(Z)\n    out = {}\n    for z in Z:\n        for x in X:\n            out[(z, x)] = inf(\n                qi(zeta[(x, z2)], idZ[(z, z2)])\n                for z2 in Z\n            )\n    return out\n\n\ndef rel_le(a, b):\n    return all(a[k] <= b[k] for k in a)\n\n\ndef is_q_arrow(rel, X, Z):\n    \"\"\"\n    Paper's definition: rel is a Q-map iff it has a right adjoint,\n    equivalently qId_X <= star o rel and rel o star <= qId_Z.\n    \"\"\"\n    star_rel = qs(rel, X, Z)\n    left = comp(star_rel, rel, X, Z, X)\n    right = comp(rel, star_rel, Z, X, Z)\n    return (rel_le(qid(X), left) and rel_le(right, qid(Z))), star_rel\n\n\ndef qg(f, X, Y):\n    # Graph of a set map f: X -> Y.\n    idY = qid(Y)\n    return {(x, y): idY[(f(x), y)] for x in X for y in Y}\n\n\ndef enumerate_relations(X, Y):\n    pairs = list(product(X, Y))\n    if not pairs:\n        yield {}\n        return\n    for values in product(Q, repeat=len(pairs)):\n        yield dict(zip(pairs, values))\n\n\ndef is_lean_quantale():\n    # Paper's two clauses in Definition of lean.\n    for p, q in product(Q, repeat=2):\n        if qjoin(p, q) == ONE and qmul(p, q) == BOT:\n            if not (p == ONE or q == ONE):\n                return False\n        if (qmul(p, q) == ONE) != (p == ONE and q == ONE):\n            return False\n    return True\n\n\n# Lean's instance: Q = Prop, X = Unit, Y = Empty.\nX = (0,)          # singleton Unit\nY = ()            # Empty\nOptY = (None,)    # Option Empty, whose sole element is none\n\n# Graph of the constant-none map Unit -> Option Empty:\n# this is qTau in the Lean refutation.\ntau = qg(lambda x: None, X, OptY)\n\ntau_arrow, tau_star = is_q_arrow(tau, X, OptY)\n\n# All Q-relations X -> Y (there is exactly one, since Y is empty).\nqmap_relations = list(enumerate_relations(X, Y))\nqmap_arrows = [r for r in qmap_relations if is_q_arrow(r, X, Y)[0]]\n\n# All Q-relations X -> OptY (exactly two: value 0 or value 1).\npar_relations = list(enumerate_relations(X, OptY))\npar_arrows = [r for r in par_relations if is_q_arrow(r, X, OptY)[0]]\n\n# qEta: Y -> Option Y (empty when Y is empty).\nqeta = qg(lambda y: (\"some\", y), Y, OptY) if Y else {}\n\n# Embedding QMap(X,Y) -> QParMap(X,Y): g |-> qEta o g.\nimage_from_qmap_arrows = []\nfor g in qmap_arrows:\n    embedded = comp(qeta, g, X, Y, OptY)\n    image_from_qmap_arrows.append(embedded)\n\n# For completeness, also inspect the unique non-arrow Q-relation X -> Y.\nnon_arrow_embedded_images = [\n    comp(qeta, g, X, Y, OptY) for g in qmap_relations\n]\n\n# Check whether tau has a preimage among QMap arrows.\ntau_has_preimage = any(img == tau for img in image_from_qmap_arrows)\n\n# Check whether tau is nevertheless the graph of a Set map X -> Option Y\n# (it is: the constant-none map). This distinguishes the printed\n# Set-graph conclusion from the false fullness claim.\ntau_graph_map_exists = all(\n    tau[(x, y)] == qid(OptY)[(None, y)]\n    for x in X for y in OptY\n)\n\nprint(\"Q = two-element Boolean frame {0<1} (classically corresponding to Prop)\")\nprint(\"Q is lean:\", is_lean_quantale())\nprint(\"X = Unit, Y = Empty, Y_+ = Option Empty = {none}\")\nprint(\"tau = qTau = graph of Unit -> Option Empty sending () to none\")\nprint(\"tau(unit, none) =\", tau[(X[0], None)])\nprint(\"tau is a QArrow in QParMap:\", tau_arrow)\nprint(\"tau right adjoint value at (none, unit) =\", tau_star[(None, X[0])])\nprint(\"Number of QArrows in QMap(Unit, Empty):\", len(qmap_arrows))\nprint(\"Number of QArrows in QParMap(Unit, Empty) = QArrow(Unit, Option Empty):\",\n      len(par_arrows))\nprint(\"Values of QArrows in QParMap(Unit, Empty):\",\n      sorted(r[(X[0], None)] for r in par_arrows))\nprint(\"Number in image of QMap(Unit, Empty) under the embedding:\",\n      len(image_from_qmap_arrows))\nprint(\"Image value(s) from the unique non-arrow Q-relation Unit -> Empty:\",\n      [r[(X[0], None)] for r in non_arrow_embedded_images])\nprint(\"tau has a preimage in Hom_QMap(Unit, Empty):\", tau_has_preimage)\nprint(\"tau is a Set-graph to Y_+ (constant none):\", tau_graph_map_exists)\nprint(\"Fullness fails: tau belongs to Hom_QParMap(Unit, Empty),\")\nprint(\"but no Q-map Unit -> Empty has qIncl(g) = tau.\")\nprint(\"Indeed the only possible embedded value at ((), none) is 0, while tau has 1.\")\n\n# The quoted printed assertion that QMap is embedded in QParMap as a\n# full subcategory therefore fails on this instance.\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的满嵌入断言（定理 4.6 的 Fullness 表述），在 Q 为二值布尔框架（对应 Lean 的 Prop）、X 为单位集、Y 为空集时，从 QMap(X,Y) 到 QParMap(X,Y) 的满性像大小应为 1，实际是 0。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5553.claim_59": {
@@ -44386,6 +44540,46 @@
      "effort_signal": "codex-session",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 7 印刷版取 n=k=1,λ=1,a=1,b=0：左边为 -1，右边 j=0,1 项均为 0，等式不成立。属旁支恒等式，不影响主定理。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Theorem 7 取 n=k=1,λ=1,a=1,b=0。从 y3 的 EGF 左边为−1；右侧 j=0 的 y1(1,0;1)=0，j=1 的 S₁⁰(0)=0，合计0。由 Ary、ay1 和 y3 的 EGF 乘积正确提取系数时应为 y1(j,k;λ) 乘 S_k^(n−j)(2bk/(a−b);λ)，并保留外因子 (−1)^k k!((a−b)/2)^n。原式多处指标和参数漏写，不能仅改一个符号；可直接修正这一辅助关系，明确 y3 的基本生成函数及 Euler 主计算恒等式不依赖此错式。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1002/mma.4143",
+      "venue": "Mathematical Methods in the Applied Sciences",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\n# Generating functions as finite exponential coefficient sums (all exact).\ndef y3(n,k,l,a,b):\n return F(sum(comb(k,j)*l**j*(b*k+j*(a-b))**n for j in range(k+1)),factorial(k))\ndef y1(n,k,l):\n return y3(n,k,l,1,0)\ndef arr(n,j,x,l=1):\n return F(sum(comb(j,t)*(-1)**(j-t)*l**t*(x+t)**n for t in range(j+1)),factorial(j))\nn=k=1\nleft=y3(n,k,-1,1,0)\nright=F((-1)**k*factorial(k),2**n)*sum(comb(n,j)*y1(n,j,1)*arr(n-j,k,0) for j in range(n+1))\nassert left==-1 and right==0\nprint(\"A7296.claim_7\",left,right)\n\nprint(\"CONFIRMED\")\n",
+     "output": "A7296.claim_7 -1 0\nCONFIRMED\n"
+    },
+    "fact": "Theorem 7 取 n=k=1,λ=1,a=1,b=0。从 y3 的 EGF 左边为−1；右侧 j=0 的 y1(1,0;1)=0，j=1 的 S₁⁰(0)=0，合计0。由 Ary、ay1 和 y3 的 EGF 乘积正确提取系数时应为 y1(j,k;λ) 乘 S_k^(n−j)(2bk/(a−b);λ)，并保留外因子 (−1)^k k!((a−b)/2)^n。原式多处指标和参数漏写，不能仅改一个符号；可直接修正这一辅助关系，明确 y3 的基本生成函数及 Euler 主计算恒等式不依赖此错式。",
+    "at": "2026-12-20T08:43:28Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A7296.claim_12": {
@@ -44544,7 +44738,20 @@
      "readback": "For every integer k≥3 and positive reals A,b,b1 there exist x0>1 and C≥0 such that, whenever x≥x0, y is real, q,a are natural numbers with q≥1, gcd(a,q)=1 and q≤(log(xq))^b, and real λ satisfies |λ|≤1/(q·(y^(2k-1)/x^(k-1)·(log(xq))^(-b1))), the following two assertions hold: if λ≤1/(2πk²x^(k-2)y²) and y≥x^(5/8)(log(xq))^(3A/2+b/4+18), then the short von Mangoldt sum S_k(a/q+λ;x,y) differs from a supremum-norm bound by a term obtained as 1/φ(q) times the literal finite sum ∑_{n=1}^q e(a n^k/q) times ∫_{x-y}^x e(λu^k)du, with error at most C y(log(xq))^(-A); and if λ>1/(2πk²x^(k-2)y²) and y≥x^(1-1/(2k-1+η_k))(log(xq))^(c_k), then |S_k|≤C y(log(xq))^(-A), with the printed formulas for η_k and c_k.",
      "at": "2026-12-19T17:14:32Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "qinruizhang001-hash",
+    "issue": 8667,
+    "at": "2026-12-20T06:55:21Z",
+    "module": "Sub.S8667",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   },
   "A2389s2.claim_1": {
    "original": "∂R₁(t,θ)/∂θ = (((3−θ)t+2)t²)/(16(1+θt)^{5/2}) > 0; with |t|≤0.1 and 0<θ<1."
@@ -44571,11 +44778,49 @@
   },
   "A7454.claim_1": {
    "original": "Proposition 1 (Converse, [16, Proposition 8]). There exists a positive-valued function β with β(α) →_{α→0} 0 such that (5) implies m/n ≤ H(A)/H(B) + β(α). Here (5) is D(P_{f(B^m)} || P_A^n)/n ≤ α for an invertible mapping f : {0,1}^m → A^n (Definition 1), H is entropy in base 2, and H(B)=1 for B uniform on {0,1}.",
-   "plain": "定义 entropy P = −Σ_a P(a) logb 2 P(a)，klDiv Q P = Σ_x Q(x) logb 2 (Q(x)/P(x))，pushProb m n f 为 f(B^m) 的分布（B^m 在 {0,1}^m 上均匀，pushProb y = #preimage/2^m），prodProb P n 为乘积分布 P^n。claim_1：∃ β : ℝ→ℝ，β 在 α>0 上取正值，α→0⁺ 时 β(α)→0，并且对任意 α>0、n>0、m、有限字母表 A 上概率分布 P 与单射 f : {0,1}^m → A^n，若 (1/n)·D(P_{f(B^m)}‖P_A^n) ≤ α（即 (5)），则 m/n ≤ entropy P + β(α)。H(B)=1（B 为均匀比特），故 H(A)/H(B)=entropy P。"
+   "plain": "定义 entropy P = −Σ_a P(a) logb 2 P(a)，klDiv Q P = Σ_x Q(x) logb 2 (Q(x)/P(x))，pushProb m n f 为 f(B^m) 的分布（B^m 在 {0,1}^m 上均匀，pushProb y = #preimage/2^m），prodProb P n 为乘积分布 P^n。claim_1：∃ β : ℝ→ℝ，β 在 α>0 上取正值，α→0⁺ 时 β(α)→0，并且对任意 α>0、n>0、m、有限字母表 A 上概率分布 P 与单射 f : {0,1}^m → A^n，若 (1/n)·D(P_{f(B^m)}‖P_A^n) ≤ α（即 (5)），则 m/n ≤ entropy P + β(α)。H(B)=1（B 为均匀比特），故 H(A)/H(B)=entropy P。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7454,
+     "verdict": "problem",
+     "note": "The paper says: “There exists a positive-valued function β ... such that [the rate condition] implies m/n ≤ H(A)/H(B)+β(α).” The Lean `klDiv` uses total Real division and `Real.logb 2 0 = 0`, so a term with Q(y)>0 and P^n(y)=0 evaluates to 0 instead of the paper's infinite divergence. For example, take a three-symbol alphabet with P concentrated on one symbol and inject the 2^m inputs into strings over the two zero-probability symbols; then Lean gives divergence zero for arbitrarily large m/n, contradicting the asserted bound as β(α)→0. Thus the zero-probability convention is mishandled even though the simplification H(B)=1 is legitimate.",
+     "readback": "There is a real-valued function β that is positive for every α>0 and tends to 0 as α tends to 0 from the right, such that for every α>0, every m,n∈ℕ with n>0, every finite decidable alphabet A with probability mass function P, and every injective map f from length-m bit strings to length-n A-strings, if the pushforward Q induced by uniform input satisfies (1/n)∑_y Q(y) log₂(Q(y)/P^n(y)) ≤ α, then m/n ≤ H(P)+β(α).",
+     "at": "2026-12-20T04:24:54Z"
+    }
+   ]
   },
   "A7520.claim_4": {
    "original": "|v_{i,1}|² = 1 / (1 + ∑_{j=1}^{n−1} X* (λᵢ(A)I_{n−1}−M₁)^{−2} X).",
    "plain": "第 14 页式 (23)。v 是任意单位特征向量，r 为其特征值。M 删去首行列，X 是首列除首项外的向量。可逆性用 det(rI−M)≠0 表示。按印刷公式保留整个求和，求和项不含 j。文中引入的 M 的特征基不出现在该式中，M 为厄米矩阵，故该基存在。 附验算使用三阶厄米矩阵及单位向量 (3/5,4/5,0)，在零特征值处直接求值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "Lemma 15 (23) 原文确有与 j 无关的求和项，Lean 的 ∑ _j : Fin n 原样保留；R.det≠0 等价于谱排除，Hermitian 保证对应分块，单位向量归一化齐全。后文推导使用单项，但不替换印刷式。独立 Claude Sonnet 5.5 复审同意，确认缩一维、求逆平方及复共轭点积均一致（会话 e5adf4e9-a2e7-4703-85cd-1f73e1ca85b4）。",
+     "readback": "对 Hermitian A 的任意归一特征向量 v 和对应实特征值 r，取 A 删除首行列的块 M 以及首列下部 X。若 rI−M 可逆，则首分量模方等于 1/(1+把 Xᴴ(rI−M)⁻²X 重复 n 次的和)，n 为 M 的阶数。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "Cicardo4657",
+    "issue": 7520,
+    "at": "2026-12-20T08:20:30Z",
+    "module": "Audit.A7520",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "Cicardo4657",
@@ -44597,27 +44842,87 @@
   },
   "A7529.claim_1": {
    "original": "∀ r ≥ 1, ∃ k and a k-colouring of K_{2^k+1} with odd girth ≥ r.",
-   "plain": "对每个正整数 r，存在正整数 k 和 2^k+1 个顶点的完全图的 k 色边染色，使其单色奇围长至少为 r。颜色用从零开始的编号表示，忽略对角线。用单色奇闭游走的长度下界表达奇围长，两者等价，因为任何奇闭游走都含不更长的奇圈。"
+   "plain": "对每个正整数 r，存在正整数 k 和 2^k+1 个顶点的完全图的 k 色边染色，使其单色奇围长至少为 r。颜色用从零开始的编号表示，忽略对角线。用单色奇闭游走的长度下界表达奇围长，两者等价，因为任何奇闭游走都含不更长的奇圈。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Theorem 2。palette 对不同顶点要求对称及颜色小于 k，准确计入完全图每条边。每条闭奇游走包含不更长的奇圈，故以闭奇游走排除短奇圈等价于论文的 odd girth 下界。",
+     "readback": "给任意正整数 r，存在正整数 k 和定义在 2^k+1 个顶点上的无向边 k 色染色；每种颜色的闭奇游走长度至少为 r，因此每种颜色的奇圈长度至少为 r。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7540.claim_5": {
    "original": "a₀^p + 4(a₀a₁)^{p/2} + a₁^p ≤ (a₀+a₁)^p, p = log₂ 6.",
-   "plain": "两个参数是任意非负实数，包含零。指数取本节的 log₂ 6。"
+   "plain": "两个参数是任意非负实数，包含零。指数取本节的 log₂ 6。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7540,
+     "verdict": "ok",
+     "note": "Lemma 8，两个非负条件、系数4、p/2 和不等式方向逐项对应，无额外正性限制，零的正实指数有定义。",
+     "readback": "对任意非负实数 x,y，x^p 与 y^p 加中间项 4(xy)^(p/2)，所得不超过 (x+y)^p，其中 p=log₂6。",
+     "at": "2026-12-20T08:30:34Z"
+    }
+   ]
   },
   "A7552.claim_2": {
    "original": "Every class K¹ function is bijective.",
-   "plain": "第 2 页。κ 在 [0,∞) 连续且严格递增，κ(0)=0，值在 [0,1)，无穷远趋于 1。双射仅限这些定义域和值域。"
+   "plain": "第 2 页。κ 在 [0,∞) 连续且严格递增，κ(0)=0，值在 [0,1)，无穷远趋于 1。双射仅限这些定义域和值域。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7552,
+     "verdict": "ok",
+     "note": "Proposition 2，classOne 与论文定义中的区间及极限一致，BijOn 保留单射和满射至 [0,1)。",
+     "readback": "所有从非负实数到 [0,1) 的连续严格递增、零处为零、无穷处趋于1的函数都是这两个区间之间的双射。",
+     "at": "2026-12-20T09:01:57Z"
+    }
+   ]
   },
   "A7552.claim_5": {
    "original": "V̇ ≤ −κ(V)^p/((1−p)T_c κ′(V)) off zero gives predefined-time stability. Equality implies sup T = T_c.",
-   "plain": "第 3 页式 (5)。对每个 T_c>0，参数及 0≤p<1 在取初值前选定。按式中沿轨线的时间导数读作在正时间、非零状态逐点成立。分式有定义要求所用的 κ′ 不为零，未假设存在全局正下界。用零点的 Lyapunov 稳定和从 T_c 起恒零表达预定义时间稳定。等号情形用到达后恒零的时刻的下确界定义 T，另给出其上确界。"
+   "plain": "第 3 页式 (5)。对每个 T_c>0，参数及 0≤p<1 在取初值前选定。按式中沿轨线的时间导数读作在正时间、非零状态逐点成立。分式有定义要求所用的 κ′ 不为零，未假设存在全局正下界。用零点的 Lyapunov 稳定和从 T_c 起恒零表达预定义时间稳定。等号情形用到达后恒零的时刻的下确界定义 T，另给出其上确界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7552,
+     "verdict": "ok",
+     "note": "Theorem 1。decay 按沿解的时间导数表述，并要求除数 κ′(V) 非零以表达原公式有定义；式中 1/((1−p)T)、κ(V)^p/κ′(V) 和负号均正确。唯一 Filippov 解、零为唯一平衡来自第2节全局系统假设。",
+     "readback": "在原文自治系统与 V 的连续正定径向无界假设下，对每个 T>0 存在参数和 0≤p<1，使非零状态沿解满足印版 V 的时间导数不等式，则原点预设时间稳定；若某一参数满足等式，统一归零时间上界的上确界等于 T。",
+     "at": "2026-12-20T09:01:57Z"
+    }
+   ]
   },
   "A7572.claim_4": {
    "original": "A split X=X₁⊔X₂ preserves the support property on X₁∪{z} and X₂∪{z}.",
-   "plain": "第 4 页。对任意新增整数点 z，原集分成互不相交的两部分，两部分各加 z 后仍有支撑超平面。"
+   "plain": "第 4 页。对任意新增整数点 z，原集分成互不相交的两部分，两部分各加 z 后仍有支撑超平面。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7572,
+     "verdict": "ok",
+     "note": "Lemma 2。Disjoint、union 等式和插入后的两个 supported 条件对应原文。",
+     "readback": "任意满足支撑超平面性质的 X 及凸包中的额外整数点 z，可把 X 分成两个不交子集，使每个子集加 z 后仍满足同一性质。",
+     "at": "2026-12-20T09:24:08Z"
+    }
+   ]
   },
   "A7572.claim_6": {
    "original": "For n≥2, |X|≥k·2ⁿ−2k+3 implies at least ⌊3k/2⌋ further lattice points in conv(X).",
-   "plain": "第 5 页。保留支撑超平面前提，阈值移项避免截断减法。用有限见证集表示下界，保证互异。"
+   "plain": "第 5 页。保留支撑超平面前提，阈值移项避免截断减法。用有限见证集表示下界，保证互异。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7572,
+     "verdict": "ok",
+     "note": "Lemma 4。Finset Y 保证整数点不同且不在 X 内，Nat 除法表达下取整。",
+     "readback": "n≥2 时，支撑超平面性质的有限整数点集 X 若至少有 k2ⁿ−2k+3 个点，则其凸包内至少有 ⌊3k/2⌋ 个不同的额外整数点。",
+     "at": "2026-12-20T09:24:08Z"
+    }
+   ]
   },
   "A7651.claim_2": {
    "original": "For any mu(a|s) with supp mu subset supp beta_hat, with probability >= 1 - delta, Q_hat^pi (the Q-function obtained by iterating Equation (1)) satisfies: forall s in D, a, Q_hat^pi(s, a) <= Q^pi(s, a) - alpha [(I - gamma P^pi)^{-1} (mu / beta_hat)](s, a) + [(I - gamma P^pi)^{-1} C_{r,T,delta} R_max / ((1 - gamma) sqrt(|D|))](s, a). When B_hat^pi = B^pi, any alpha > 0 guarantees Q_hat^pi(s, a) <= Q^pi(s, a), forall s in D, a in A.",
@@ -45216,6 +45521,95 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A8573.claim_1": {
+   "original": "Let P_1 and P_2 be bipartite, cospectral graphs with respect to the normalized Laplacian on the vertex set B ∪ C such that all edges go between B and C and where all vertices in B have degree k for both graphs. Let G_1 be a graph on the vertices A ∪ A' ∪ B ∪ C where G_1[A ∪ A'] is an arbitrary graph; G_1[B] and G_1[C] have no edges; there are no edges going between A and B, between A and C, or between A' and C; G_1[A' ∪ B] is a complete bipartite graph; and G_1[B ∪ C] = P_1. The graph G_2 is defined similarly except that G_2[B ∪ C] = P_2. Then G_1 and G_2 are cospectral with respect to the normalized Laplacian. If the dimension of the eigenspace associated with λ = 1 intersected with the subspace of vectors that are nonzero only on B is the same for both P_1 and P_2, then the graphs H_1 and H_2 are also cospectral with respect to the normalized Laplacian, where H_1 only differs from G_1 in that H_1[B] is the complete graph and similarly H_2 only differs from G_2 in that H_2[B] is the complete graph.",
+   "plain": "照原文，是 A7281.claim_1（Theorem 1）的修正版：按 desk-ai 判定补上 A' 内部无边，因为原文说 G1[A' ∪ B] 是完全二部图，而 G[W] 指诱导子图，故 A' 必须独立；旧版只要求 A' 与 B 之间边全、且 B 内部无边，漏了这一条。读法其余同旧版：cospectral 用归一化 Laplacian 的特征多项式相等表示；H1 是把 G1 的 B 变成完全图（即 G1 并上 B 上完全图）；P1、P2 与 G 放在同一顶点集 V 上，B、C 是 V 的子集，P 的边只在 B 与 C 之间，B 的顶点在 P 中度数为 k；G1[B ∪ C] = P1 表示 B ∪ C 上的诱导子图相同；A、A'、B、C 构成 V 的划分；特征值 1 的特征空间与只在 B 上非零的向量子空间交的维数用 (B ∪ C) 行、B 列子矩阵的核维数表达。"
+  },
+  "A8650.claim_3": {
+   "original": "For any q such that 5/6 < q <= 1, if Alice and Bob can compute nonlocal majority with probability at least q, every Boolean function has bounded bias.",
+   "plain": "The hypothesis is formalized with success probability exactly q for every input pair, because the proof of the paper computes the amplified success probability as h(p) = q(p^3+3p^2(1-p)) + (1-q)(3p(1-p)^2+(1-p)^3), which uses equality and fresh independent majority gates; the majority gate constructed from nonlocal boxes in Theorem 1 indeed has an exact success probability. The upper bound q <= 1 is automatic from the exact success probability and the distribution axioms. The conclusion gives a uniform t = 1/2 + epsilon0 over all input lengths, obtained by iterating the amplification starting from Lemma 1; the iteration count may depend on n."
+  },
+  "A8651.claim_7": {
+   "original": "If k >= 4 and k is even, LCD[n, k] <= LCD[n, k-2] for any n >= k.",
+   "plain": "For even k>=4 and n>=k, LCD[n,k] <= LCD[n,k-2]."
+  },
+  "A8656.claim_3": {
+   "original": "Let G be a group and let H be a 2-subgroup of G. Then the following are equivalent: (a) H is a perfect code of G; (b) for each x in N_G(H) such that x^2 in H, there exists y in Hx such that y^2 = e; (c) for each x in N_G(H) minus H such that x^2 in H, there exists an involution in Hx.",
+   "plain": "A 2-subgroup is formalized by Nat.card H = 2^n for some n. An involution is y != 1 with y^2 = 1. y in Hx is written y = h*x. The equivalence is stated as (a)<->(b) and (b)<->(c)."
+  },
+  "A8656.claim_4": {
+   "original": "Let G be a group and let H be a Sylow 2-subgroup of G. Then H is a perfect code of G.",
+   "plain": "Sylow 2-subgroup is Mathlib's Sylow 2 G (maximal 2-subgroup); in a finite group this agrees with the usual notion."
+  },
+  "A8657.claim_10": {
+   "original": "1/8 + 1/12 + 1/14 + 1/18 + 1/20 + 1/30 + 1/72 + 1/84 = 4/9, and the sum of 1/(q+1) over Q0 = {7,11,13,17,19,29,71,83} equals 4/9.",
+   "plain": "Exact rational arithmetic."
+  },
+  "A8657.claim_19": {
+   "original": "With the notation of Theorem 4.1, gamma(A5 x N) - 9/2 = new-prime sum - D2(2^a) - D3(3^b) - D5(5^c), gamma(A5 x N) = 9/2 iff the new-prime sum equals D2(2^a) + D3(3^b) + D5(5^c), and the special values at (a,b,c) = (0,0,0), (1,0,0), (0,1,0), (0,0,1) are 9/2 + sum, 9/2 - 4/9 + sum, 9/2 - 3/2 + sum, 9/2 - 10/13 + sum.",
+   "plain": "defect2, defect3, defect5 are D2, D3, D5 of (11.2). N described by Sylow orders as in claim_8."
+  },
+  "A8662.claim_4": {
+   "original": "For k>=2, if A is a strong k-wise eventown in [n] but not a (k+1)-wise eventown then |A| <= 2^{floor(n/2)}-(2^k-k-2).",
+   "plain": "Bound stated over integers exactly as printed, subtraction outside the exponent. The proof in the paper in fact gives the stronger bound with subtraction inside the exponent (see claim_5); the printed form follows from it when such a family exists, using claim_6 for small n."
+  },
+  "A8662.claim_12": {
+   "original": "There exist 1-defect ell-oddtowns of size 2n-4 for infinitely many values of n.",
+   "plain": "Stated as arbitrarily large such n. Formalized but not proved: the paper's construction uses Hadamard matrices whose existence is cited from Paley and Wallis."
+  },
+  "A8664.claim_4": {
+   "original": "In the explicit construction of Section 5, any k nodes determine the whole file, so the distance is at least n - k + 1.",
+   "plain": "Any k nodes of the Section 5 construction determine the file: the projection of the encoding onto any k-element coordinate set is injective. This is the distance lower bound d >= n - k + 1 for the construction. Unproven."
+  },
+  "A8666.claim_1": {
+   "original": "Let A be a Sidon set in a finite abelian group G with |A| = sqrt(|G|) - delta. Then, for all B, B' subset of G we have |{(b,b') in B x B' : b+b' in A}| = (|A|/|G|) |B||B'| + theta (|B||B'|)^{1/2} |G|^{1/4}, with |theta| < 1 + (|B|/|G|) max(0, delta).",
+   "plain": "Main theorem of the paper. repCount A B x is r_{A-B}(x), the number of pairs (a,b) in A x B with a-b=x; A is Sidon when repCount A A x <= 1 for all nonzero x. B and Bp are B and B' of the paper. The theta of the paper is produced by an existential quantifier, with its bound and the counting identity as the two conjuncts; |G|^{1/4} is written as sqrt(sqrt(|G|)) and (|B||B'|)^{1/2} as sqrt(|B||B'|)."
+  },
+  "A8681.claim_1": {
+   "original": "Let M be an l x l matrix over F_q and t an integer with 0 <= t <= l-1. Suppose det(M_I)=0 for any subset I with 0<=#I<=t. Then for any 1<=j<=t+1 and every word u of Hamming weight j with support J, det(M+diag_l[u]) = (prod_{i in J} u_i) det(M_J).",
+   "plain": "M_I 编码为删去 I 中行列后的主子式行列式（空矩阵行列式为 1，与原文 M_I=1 约定一致）；u 的支撑集用 filter 表示。域推广到任意域，原文 F_q 是特例。已证明。"
+  },
+  "A8707.claim_11": {
+   "original": "If $y \\geq 2B - 1$, all robustness constraints in $\\mathcal{P}$ are redundant except those between $\\mathcal{C}(1)$ and $\\mathcal{C}(B-1)$.",
+   "plain": "在附录 A 的线性规划 P 中（β ≤ γ），若 y ≥ 2B - 1，则 P 可行当且仅当仅保留概率分布约束、一致性约束与 C(1),…,C(B-1) 的约简线性规划可行。"
+  },
+  "A8715.claim_3": {
+   "original": "The dual norm of the operator norm ||.|| in R^{m x n} is the nuclear norm ||.||_*.",
+   "plain": "R^{m x n} 上算子范数的对偶范数等于核范数，即 ||X||_* = sup_{||Y|| <= 1} <X, Y>。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A8731.claim_5": {
+   "original": "Let $\\psi$ be a potential. Then $F=F_{\\psi}$ is Legendre and for all $u,v \\in \\cD^*=(-\\infty,a)^d$ such that $u_i \\leq v_i, \\forall i \\in \\{1,\\ldots,d\\}$, $$D_{F^*}(u,v) \\leq \\frac{1}{2} \\sum_{i=1}^d \\psi'(v_i) (u_i - v_i)^2 .$$",
+   "plain": "For any 0-potential psi on (-infty, a), the associated function F_psi(x) = sum_i int_0^{x_i} psi^(-1)(s) ds on D = (0,+infty)^d is Legendre with dual domain D* = (-infty, a)^d, and for all u, v in D* with u_i <= v_i for all i, D_{F*}(u, v) <= (1/2) * sum_i psi'(v_i) (u_i - v_i)^2."
+  },
+  "A3514s10.claim_1": {
+   "original": "With $\\gd=\\eta/(2+\\eta)$ (line 309)."
+  },
+  "A3514s25.claim_1": {
+   "original": "$1-\\rho+\\rho\\gd$ in $\\ga(G)\\leq1-\\rho\\gd/(1-\\rho+\\rho\\gd)$ (line 328)."
+  },
+  "A8808.claim_3": {
+   "original": "\\begin{theorem}\\label{thm:KK}\nLet $\\ell\\ge 2$. There is a universal constant $L$ such that for any nonempty $\\ell$-bounded hypergraph $\\cH$ on $X$ that is \\textbf{not} $p$-small, \n\\beq{conclusion} \\mbox{a uniformly random $((Lp\\log \\ell)|X|)$-element subset of $X$ belongs to $\\langle \\cH\\rangle$ with probability $1-o_{\\ell\\to \\infty}(1)$.} \\enq\n\\end{theorem}",
+   "plain": "存在统一正数 L。对任意容差，边长上界充分大时，对所有非空、非 p-small 的对应超图，等概率抽样命中概率至少为 1 减容差。按原文约定用二进对数。原文省略取整；此处样本大小向上取整，超过底集大小时取全集。"
+  },
+  "A3816s87.claim_1": {
+   "original": "\\begin{proof}\nConsider the above system $S$ of polynomials.  For each of the unknowns $y$ in $S$, we add an equation in four new variables $a,b,c,d$ encoding (by Lagrange's Four-Square Theorem) that $y$ should be a positive integer:  \n\\[y = a^2 + b^2 + c^2 + d^2 + 1.\\] \nLet $S'$ denote this new system.  Polynomials $S'(x)$ have a common zero in integers if and only if $S(x)$ has a solution in positive integers.  Thus, if we could decide the solvability of quadratic equations over the integers, we would solve the Halting problem."
   }
  }
 }

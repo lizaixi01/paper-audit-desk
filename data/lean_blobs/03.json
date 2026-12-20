@@ -2157,6 +2157,42 @@
      "why": "需要 (2.7) 形式与同构复合的 Φ_πΦ_τ=Φ_{τπ} 表述及 π∈S_{2n}^b 条件，本轮未完成。"
     }
    ]
+  },
+  "A8661": {
+   "skipped": [
+    {
+     "label": "Corollary 3.3",
+     "why": "The six cactus-chain families T_n, Q_n, O_n, O_n^h, L_n, M_n are defined only by figures. The text calls both Q_n and O_n a para-chain square cactus but gives them different formulas, so the textual definitions are inconsistent and the graphs cannot be recovered faithfully from the text alone."
+    },
+    {
+     "label": "Theorem 3.6",
+     "why": "The triangulane T_k is defined pictorially and by reference to an external construction; the auxiliary graph G_k is described recursively, but the text does not specify the relation between G_k and T_k precisely enough to formalize T_k faithfully."
+    },
+    {
+     "label": "Theorem 3.7",
+     "why": "The nanostar dendrimer D_3[n] is defined from a fixed graph F shown only in a figure, with further details delegated to external references; the graph cannot be recovered faithfully from the text alone."
+    }
+   ]
+  },
+  "A8715": {
+   "skipped": [
+    {
+     "label": "Theorem 4.2",
+     "why": "Probabilistic RIP scaling for nearly isometric random ensembles combines sub-exponential tail bounds (Lemma 4.3) with Grassmannian manifold covering number bounds (Lemma 4.5, Szarek's theorem), which rely on metric entropy on Grassmannians not available in Mathlib."
+    },
+    {
+     "label": "Lemma 4.3",
+     "why": "Probabilistic concentration bound over a nearly isometric random linear map on a d-dimensional subspace relies on a net-and-union-bound argument over random matrix ensembles with explicit exponential moment conditions; skipped alongside Theorem 4.2."
+    },
+    {
+     "label": "Lemma 4.5",
+     "why": "Covering number bound for pairs of r-dimensional subspaces Sigma_{mnr} in the projection 2-norm relies on Szarek's metric entropy / volumetric covering theorem on Grassmannian manifolds, which is not in Mathlib."
+    },
+    {
+     "label": "Theorem 5.2",
+     "why": "Asymptotic convergence of local minima of the augmented Lagrangian in the method of multipliers relies on Bertsekas' nonlinear programming multiplier convergence theory with local-minimum optimality sequences and unbounded penalty parameters sigma^(k) -> infinity."
+    }
+   ]
   }
  },
  "claims": {
@@ -20446,7 +20482,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 524 peer: error code: 524"
     ]
    }
   },
@@ -21461,7 +21497,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -21509,7 +21545,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -21626,7 +21662,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -21674,7 +21710,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -31324,7 +31360,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -41208,6 +41244,56 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The Example 3.3(iii) computation in the paper is not a mere symbol slip: on L2, x8 lies in I_a, so Formula (1) returns a rather than x8, and the Lean table shows the resulting operation is still a 2-uninorm. More importantly, the faithful formalization also refutes Theorem 3.1 and its dual Theorem 3.2 with a five-element bounded-lattice counterexample, so the paper's main additive-generator constructions are affected, not merely an illustrative example.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "表7 的 f₃ 中 f(x₂)=-4、f(e₁)=0、f(x₈)=11、f(a)=15，x₈ 与 a 不可比。原式 (3.1) 的第三分支因此给 U(e₁,x₈)=a，且 U(x₂,x₈)=x₂≤a。逐项核对 L₂ 的16个节点、所有输入对和三元组，交换律、结合律、单调性以及两段中性元条件均成立。这个例子不能证明条件 (iii) 不可省略，论文 Theorem 3.1 的五条件充分性不受此反例直接影响。需另找例子支持该条件的独立性，或收回这项例证。"
+     },
+     {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5-medium",
+      "severity": "轻微",
+      "reason": "所评的是 Example 3.3(iii) 中 f₃ 的计算:论文写 U(e₁,x₈)=x₈,但按式 (3.1) 的第三分支,x₈ 与 a 不可比,所以 f₃(x₈)=11 属于 F_a,于是 U(e₁,x₈)=a。独立复现也确认 U(x₂,x₈)=x₂≤a=U(e₁,x₈),并且在 L₂ 上这个 U 是 2-uninorm。因此该例子本想说明条件 (iii) 不能去掉,结果并未构成反例,这个说法是错的,不只是笔误。不过它只是用来说明条件独立性的局部例子,不是定理的一部分,也不被定理 3.1 的证明所用。定理 3.1 的充分性不受它直接影响。可能存在的定理本身的问题属于其他论断,不能据此判为 major。所以定为 minor。",
+      "conversation_id": "e05a1480-bcaa-46ed-bcb2-13b74404f832",
+      "uncertain": true,
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00500-025-10674-0",
+      "venue": "Soft Computing",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\nnames=['0','x1','x2','x3','x4','e1','x5','x6','a','x7','x8','x9','e2','x10','x11','1']\nf=[-11,-8,-4,6,12,0,9,14,15,13,11,17,18,20,22,24]\nupper=[65535,65534,64508,64280,64272,64496,63936,63616,63744,61952,50176,63488,61440,57344,49152,32768]\nV=range(16); e1,a,e2=5,8,12\nle=lambda x,y: bool(upper[x] & (1<<y))\ncomp=lambda x,y: le(x,y) or le(y,x)\nassert all(le(i,i) for i in V)\nassert all(not(le(i,j) and le(j,i)) or i==j for i,j in product(V,repeat=2))\nassert all(not(le(i,j) and le(j,k)) or le(i,k) for i,j,k in product(V,repeat=3))\nassert all(not le(i,j) or f[i]<=f[j] for i,j in product(V,repeat=2))\nassert len(set(f))==16\n\ndef inv(r):\n    if r in f:\n        return f.index(r)\n    lb=[x for x in V if all(le(x,y) for y in V if r<f[y])]\n    best=[x for x in lb if all(le(y,x) for y in lb)]\n    assert len(best)==1\n    return best[0]\n\ndef mid(x): return 0<=f[x]<=f[a]\ndef exceptional(x): return 0<f[x]<f[a] and not comp(x,a)\n\ndef U(x,y):\n    if f[x]<=0 and f[y]<=0: return inv(f[x]+f[y])\n    if mid(x) and mid(y) and comp(x,a) and comp(y,a): return inv(min(f[x]+f[y],f[a]))\n    if (mid(x) and (f[y]>f[a] or exceptional(y))) or (mid(y) and (f[x]>f[a] or exceptional(x))): return a\n    if (f[x]>f[e2] and f[y]>f[a]) or (f[y]>f[e2] and f[x]>f[a]): return inv(max(f[x],f[y]))\n    return inv(min(f[x],f[y]))\n\nassert le(2,e1) and not comp(2,10) and not comp(10,a)\nassert U(2,10)==2 and U(e1,10)==a and le(2,a)\nassert all(U(x,y)==U(y,x) for x,y in product(V,repeat=2))\nassert all(U(U(x,y),z)==U(x,U(y,z)) for x,y,z in product(V,repeat=3))\nassert all(not le(x,y) or le(U(x,z),U(y,z)) for x,y,z in product(V,repeat=3))\nassert all(not le(x,a) or U(e1,x)==x for x in V)\nassert all(not le(a,x) or U(e2,x)==x for x in V)\nprint('U(x2,x8)=x2; U(e1,x8)=a, x2<=a. All commutativity, associativity, monotonicity and restricted neutral identities hold.')\nprint('CONFIRMED')\n",
+     "output": "U(x2,x8)=x2; U(e1,x8)=a, x2<=a. All commutativity, associativity, monotonicity and restricted neutral identities hold.\nCONFIRMED\n"
+    },
+    "fact": "表7 代入得 U(e₁,x₈)=a，全部 2-uninorm 公理满足。",
+    "at": "2026-12-20T02:17:59Z",
+    "passed": true,
+    "publish_at": "2026-12-20T02:17:59Z"
    }
   },
   "A5169.claim_50": {
@@ -43233,6 +43319,42 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The paper uses Proposition 3.2(D2) in Proposition 4.1 to derive the necessary conditions (D6)–(D8) for Theorem 4.1. The Lean counterexample satisfies the paper's generating assumptions and produces a border-continuous t-conorm, yet violates (D2) (and (D1)) and also fails (D6)/(D7)/(D8), so the necessity direction of Theorem 4.1 itself fails rather than merely containing a typo or a degenerate exception.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "将无量纲生成函数 2u/3（u≤1/2）、(2u+1)/3（u>1/2）线性缩放到 [1/2,1]。其值域为 [1/2,2/3]∪(5/6,1]，C={1/2,2/3}。基底连续 t-conorm 是 [1/2,1] 上的 Lukasiewicz 截断加法及区间外 max。取 x=7/8,c=2/3 得 T*(x,c)=1∈M\\C，而 x<1 且 c≠f(0)，并且非初始间断区间的 [b_k,c_k] 为单点。故原文 D1 和 D2 同时失败。逐段分析值域乘法：归一坐标两个低段元素截断于1/3，其他组合截断于1；三个因子的情形按高段元素个数划分，0个同取 min(1/3,总和)，1个高段若低段和受截断则两种结合均饱和，至少2个高段则必饱和，所以结合律在整个值域成立。起点右邻域无间隙且起点幂等，满足论文主要定理的生成假设。该值域高端有连续区间直至1而此前存在间隙，有限多行的 D6 要求最后 b_n<1（n≥2），无限多行则必在高端制造间隙，均无法表达此值域。故第4.1定理的必要方向也受影响，必须改变主刻画，判实质性。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {}
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\na = Q(1,2)\n# Affine rescaling of the continuous ordinal-sum Łukasiewicz t-conorm.\nlin = lambda x: a + (1-a)*x\nunlin = lambda x: (x-a)/(1-a)\ndef f(x):\n    assert 0 <= x <= 1\n    return lin(2*x/3 if x <= Q(1,2) else (2*x+1)/3)\ndef member(x):\n    return a <= x <= lin(Q(1,3)) or lin(Q(2,3)) < x <= 1\ndef S(x,y):\n    return min(Q(1),x+y-a) if x >= a and y >= a else max(x,y)\ndef retract(x):\n    if x < a:\n        return a\n    if lin(Q(1,3)) < x <= lin(Q(2,3)):\n        return lin(Q(1,3))\n    assert member(x)\n    return x\ndef op(x,y):\n    return retract(S(x,y))\n# On normalized coordinates, low-low is capped at 1/3; otherwise it is\n# capped at 1. With exactly one high argument, a capped low-low sum\n# makes the final high sum exceed 1, so both associations give 1.\n# With at least two high arguments, both associations saturate at 1.\n# With no high argument, both equal min(1/3, sum). The exact table\n# thus proves associativity over the whole range; check a rational\n# grid independently as a supplementary arithmetic check.\ngrid = [f(Q(i,24)) for i in range(25)]\nassert all(member(x) for x in grid)\nassert all(x<y for x,y in zip(grid,grid[1:]))\nassert all(op(a,x)==x for x in grid)\nassert all(op(op(x,y),z)==op(x,op(y,z)) for x,y,z in product(grid,repeat=3))\nx=f(Q(5,8))\nc=f(Q(1,2))\nd=lin(Q(2,3))\nassert a < c < d < x < 1\nassert not member((c+d)/2)\nC={c} if a==0 else {a,c}\nassert x != 1 and c != f(Q(0)) and c in C\nassert S(x,c)==1 and member(Q(1)) and Q(1) not in C\n# The noninitial gap has b=c, so the same x,c witnesses failure of D2.\nprint('a=',a,'range lower interval:',a,c,'upper open-left interval:',d,1)\nprint('x=',x,'c=',c,'S(x,c)=',S(x,c),'C=',C)\nprint('D1 and D2 fail, while range product is associative by the cap table.')\nprint('CONFIRMED')\n",
+     "output": "a= 1/2 range lower interval: 1/2 2/3 upper open-left interval: 5/6 1\nx= 7/8 c= 2/3 S(x,c)= 1 C= {Fraction(1, 2), Fraction(2, 3)}\nD1 and D2 fail, while range product is associative by the cap table.\nCONFIRMED\n"
+    },
+    "fact": "将无量纲生成函数 2u/3（u≤1/2）、(2u+1)/3（u>1/2）线性缩放到 [1/2,1]。其值域为 [1/2,2/3]∪(5/6,1]，C={1/2,2/3}。基底连续 t-conorm 是 [1/2,1] 上的 Lukasiewicz 截断加法及区间外 max。取 x=7/8,c=2/3 得 T*(x,c)=1∈M\\C，而 x<1 且 c≠f(0)，并且非初始间断区间的 [b_k,c_k] 为单点。故原文 D1 和 D2 同时失败。",
+    "at": "2026-12-20T06:23:39Z",
+    "passed": true,
+    "publish_at": "2026-12-20T06:23:39Z"
    }
   },
   "A5546.claim_47": {
@@ -46290,6 +46412,34 @@
   "A7520.claim_5": {
    "original": "conj(det M_{Jᶜ,Iᶜ}(U)) det M_{Kᶜ,Iᶜ}(U) ∏_{i∈I,j∈Iᶜ}(λⱼ−λᵢ) = det M_{J,K}(∏_{i∈I}(A−λᵢIₙ)).",
    "plain": "第 15 页。A 由酉矩阵对角化，允许复特征值。论文的 M 下标指删除的行列。左边实际保留 J、I 和 K、I，右边保留 J 的补集、K 的补集。子矩阵均按原有升序排列，不加入额外符号。矩阵乘积按 I 升序取，各因子可交换。 附验算使用二阶实正交矩阵，J 和 K 不相同，依照文中删除行列的定义计算。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "Proposition 17。M_{I,J} 的原文定义是删除行 I、列 J；故左边 M_{Jᶜ,Iᶜ} 尤其要保留 J,I，右边保留 Jᶜ,Kᶜ。印式只共轭第一个因子，代码保持。没有擅自加入互补余子式所需的符号。乘积因子为 A 的多项式而两两交换，排序后相乘无影响。独立 Claude Sonnet 5.5 复审也确认这些条件、指标与共轭准确（会话 e5adf4e9-a2e7-4703-85cd-1f73e1ca85b4）。",
+     "readback": "对酉矩阵 U 将对角 d 共轭得到的正常矩阵 A，选等势 m 的 I,J,K，1≤m<n。U 的 (J,I) 保留子块行列式的共轭乘 (K,I) 子块行列式，再乘所有 i∈I,j∉I 的谱差 d_j−d_i。结果等于对所有 i∈I 的 A−d_i I 相乘后，保留 J、K 两补集索引的子块行列式。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "Cicardo4657",
+    "issue": 7520,
+    "at": "2026-12-20T08:20:30Z",
+    "module": "Audit.A7520",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "Cicardo4657",
@@ -46311,35 +46461,133 @@
   },
   "A7529.claim_2": {
    "original": "For odd r, R_k(C_r) > (r−1)(2+ε)^{k−1} for all sufficiently large k, with ε=ε(r)>0.",
-   "plain": "按第 1 节圈长约定，r 是至少 3 的奇数。存在依赖 r 的 ε>0 及阈值，对所有足够大的 k 都有严格下界。用等价的见证表述，即存在 N 点完全图的无单色 r 圈染色，且 N+1 严格超过所给实数界。可取 N 为该实数界向下取整。"
+   "plain": "按第 1 节圈长约定，r 是至少 3 的奇数。存在依赖 r 的 ε>0 及阈值，对所有足够大的 k 都有严格下界。用等价的见证表述，即存在 N 点完全图的无单色 r 圈染色，且 N+1 严格超过所给实数界。可取 N 为该实数界向下取整。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Theorem 4，原文 Ramsey 数由最小必有单色 C_r 的顶点数定义，存在无该圈的 N 顶点染色恰可证 R_k(C_r)≥N+1。反向由单调性及最小值定义取 N=R_k−1，因此这等价于印出的严格下界。r≥3 为单纯圈 C_r 的定义域，也是导言明确采用的范围。",
+     "readback": "每个至少三的奇数 r，存在正 ε 和统一的正整数阈值。每个更大的颜色数 k 都能选 N 及其完全图的 k 色染色，没有长度 r 的单色简单圈，并满足 N+1 大于 (r−1)(2+ε)^(k−1)。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7529.claim_5": {
    "original": "(1) Every product colouring preserves the common lower bound on odd girth. (2) A*B is C_r-free under the stated asymmetric hypotheses.",
-   "plain": "两部分合为一条。两幅完全图的色号不重叠，第二组色号平移 j。第一部分允许任意乘积染色，整数下界 r≤0 时结论恒真。第二部分 r 是至少 3 的奇数，A 无单色 r 圈，B 的奇围长严格大于 r，第二坐标不同时总用 B 的颜色。简单圈要求首尾以外各顶点互异。"
+   "plain": "两部分合为一条。两幅完全图的色号不重叠，第二组色号平移 j。第一部分允许任意乘积染色，整数下界 r≤0 时结论恒真。第二部分 r 是至少 3 的奇数，A 无单色 r 圈，B 的奇围长严格大于 r，第二坐标不同时总用 B 的颜色。简单圈要求首尾以外各顶点互异。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Lemma 7。productRule 的析取在只有一坐标变动时自动退化为必选对应染色，两个坐标均不同时允许二者，正合三个印刷条件。blowUp 是 A*B 的特定选择。cycleFree 用闭游走和在前 r 个位置单射表达简单圈；r 为整数的下界非正时自动成立，toNat 符合自然奇圈长度。",
+     "readback": "任意两个分别 j、k 色的完全图，使用错开的颜色标签。其笛卡儿积完全图每条边的颜色可取对应不同第一坐标的 A 色或不同第二坐标的 B 色；当两种染色同有奇围长下界 r，则每种积染色同有该下界。另当 A 无 r 元单色圈且 B 奇围长大于奇数 r 时，优先按 B 坐标染色（第二坐标相同时取 A）的积也无 r 元单色圈。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7540.claim_1": {
    "original": "|{(A₁,A₂,A) ∈ X³ : A = A₁ ⊎ A₂}| ≤ |X|^{3/p}, p = log₃(27/4), sharp in p.",
-   "plain": "全集任意，族 X 有限，各成员本身可以无限。计数有序不交对且其并仍在族中，第三个集合由前两个唯一决定。任意比 p 大的实数代入后，不等式不再对所有族成立。"
+   "plain": "全集任意，族 X 有限，各成员本身可以无限。计数有序不交对且其并仍在族中，第三个集合由前两个唯一决定。任意比 p 大的实数代入后，不等式不再对所有族成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7540,
+     "verdict": "ok",
+     "note": "Theorem 1。每一对不交集合确定唯一的并，因此有序对计数与印出的三元组计数相同。Set α 支持集合本身任意，有限族与原文一致；常数是 log 的换底比率，sharp 方向 p 越大下界指数越小，Lean 保留 ∀q>p 的失败。",
+     "readback": "对任意有限的集合族 F，计所有有序且不交的成员对，其并也属于 F。该计数不超过 |F| 的 3/p 次幂，p 为 log₃(27/4)，而任何大于 p 的参数都不能使相同的界对所有有限集合族成立。",
+     "at": "2026-12-20T08:30:34Z"
+    }
+   ]
   },
   "A7540.claim_2": {
    "original": "(f*g*h)(1ⁿ) ≤ ‖f‖ₚ ‖g‖ₚ ‖h‖ₚ, p = log₃(27/4).",
-   "plain": "n≥1，任意三个实值函数，范数用计数测度。卷积在整数格求值。逐坐标选择三个输入中唯一取一的位置，正好枚举所有和为全一向量的有序三元组。左边不取绝对值。"
+   "plain": "n≥1，任意三个实值函数，范数用计数测度。卷积在整数格求值。逐坐标选择三个输入中唯一取一的位置，正好枚举所有和为全一向量的有序三元组。左边不取绝对值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7540,
+     "verdict": "ok",
+     "note": "Theorem 2，以整数向量定义卷积，全1坐标的三个布尔值恰一为1，Fin n→Fin 3 一一编码这些三元组，triConv 计数不重不漏。lp 按绝对值幂和取 1/p 次幂，实值函数无额外非负假设。",
+     "readback": "每个正维度 n 和三个定义在布尔立方体上的实值函数，将三个顶点向量逐坐标相加为全 1 向量的三元组乘积累加，结果不超过三个函数未归一化的 ℓ^p 范数乘积。",
+     "at": "2026-12-20T08:30:34Z"
+    }
+   ]
   },
   "A7578.claim_1": {
    "original": "(i) x̂ Pareto optimal ⇒ (x̂,0) optimal for (2), a=F(x̂), r∈ℝ₊ᵐ∖{0}. (ii) (x̂,t̂) optimal for (2) ⇒ x̂ weakly Pareto optimal.",
-   "plain": "依第4页定义2.1和第6页式(2)，在任意正维闭盒上最小化多个实值目标。任一帕累托最优点以其目标向量为参考点，沿任意非负非零方向配上零标量即为全局最优解。反过来，任一标量问题的最优解给出弱帕累托最优点。第二部分按式(2)允许任意实参考点与方向。"
+   "plain": "依第4页定义2.1和第6页式(2)，在任意正维闭盒上最小化多个实值目标。任一帕累托最优点以其目标向量为参考点，沿任意非负非零方向配上零标量即为全局最优解。反过来，任一标量问题的最优解给出弱帕累托最优点。第二部分按式(2)允许任意实参考点与方向。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7578,
+     "verdict": "ok",
+     "note": "The paper states that a Pareto optimal x makes (x,0) an optimal solution for a=F(x) and arbitrary nonzero r in R_+^m, and that an optimal (x,t) gives a weakly Pareto solution. The Lean definitions of Pareto efficiency, weak efficiency and global minimization of t match the printed problem, including the nonnegative and nonzero conditions on r. No bound or degeneracy correction was made.",
+     "readback": "For every positive dimension n and number of objectives m, every box-constrained domain Ω, objective map F and point x in Ω, first, if x is Pareto efficient, then for every nonzero nonnegative direction r, the pair (x,0) globally minimizes t in the Pascoletti-Serafini problem with reference point F(x) and direction r; second, if (x,t) is globally optimal for that problem for arbitrary reference point a and direction r, then x is weakly Pareto efficient.",
+     "at": "2026-12-20T09:35:41Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "weizhi-shu",
+    "issue": 8793,
+    "at": "2026-12-20T09:51:05Z",
+    "module": "Sub.S8793",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "medium",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A7603.claim_6": {
    "original": "For bicyclic G of order n ≥ 5, ξᶜ(G) ≥ 3n+5. Equality iff G is a star with two edges added.",
-   "plain": "连通图的边数比顶点数多一时，只有给星图补两条边的图达到下界。"
+   "plain": "连通图的边数比顶点数多一时，只有给星图补两条边的图达到下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper states: “Let G be a bicyclic graph with n ≥ 5 vertices. Then ξ_c(G) ≥ 3n + 5 with equality if and only if G is formed by adding two edges to the star S_n.” A connected graph with n vertices and n+1 edges is bicyclic, and the universal-vertex condition expresses exactly the star-plus-two-edges form.",
+     "readback": "For every connected simple graph G on n ≥ 5 vertices with exactly n+1 edges, ξ(G) ≥ 3n+5, with equality if and only if G has a vertex adjacent to every other vertex, i.e. G is a star with two additional edges between leaves.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7603.claim_7": {
    "original": "For a connected graph on n ≥ 2 vertices, ξᶜ(G) ≥ D′(G)/(n−1), with equality iff G is complete.",
-   "plain": "把各顶点的距离总和按度数加权，再除以 n−1，得到下界。只有完全图达到下界。"
+   "plain": "把各顶点的距离总和按度数加权，再除以 n−1，得到下界。只有完全图达到下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper states ξ_c(G) ≥ D′(G)/(n−1), with equality if and only if G = K_n, and defines D′ as the sum of d_u D_u. Lean's multiplication by n−1 is equivalent because n ≥ 2, and its complete graph is the top simple graph.",
+     "readback": "For every connected simple graph G on n ≥ 2 vertices, (n−1)ξ(G) is at least the degree distance D′(G) = sum over vertices u of deg(u) times the sum of distances from u to all vertices, with equality if and only if G is complete.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7603.claim_14": {
    "original": "n ≥ 6: the three largest distinct values occur exactly for Pₙ, T_(n,1), T_(n,2), with values floor((3(n−1)²+1)/2), floor(3(n−1)²/2)−n, floor(3(n−1)²/2)−n−2.",
-   "plain": "给出树的三个最大指数值和取等树形。后两类在 n−1 个顶点的路径上，离一端一步或两步处再接一片叶子。"
+   "plain": "给出树的三个最大指数值和取等树形。后两类在 n−1 个顶点的路径上，离一端一步或两步处再接一片叶子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper states: \"Among the n-vertex trees, where n ≥ 6, Pn, Tn,1 and Tn,2 are respectively the unique trees with the maximum, second-maximum, and third-maximum eccentric connectivity indices, which are equal to floor((3(n−1)²+1)/2), floor(3(n−1)²/2) − n, and floor(3(n−1)²/2) − n − 2, respectively.\" The Lean spine conditions identify respectively the full n-vertex path and the two trees obtained by attaching one leaf at position 1 or 2 of the (n−1)-vertex path, and the final inequality excludes every value above the third maximum for other trees.",
+     "readback": "For every n ≥ 6, set a = floor((3(n−1)²+1)/2), b = floor(3(n−1)²/2) − n, and c = floor(3(n−1)²/2) − n − 2. Then c < b < a and each value is attained by an n-vertex tree. For every n-vertex tree G, ξ(G)=a exactly for the path Pn, ξ(G)=b exactly for T_{n,1} (a pendant vertex attached at position 1 of P_{n−1}), and ξ(G)=c exactly for T_{n,2} (a pendant vertex attached at position 2 of P_{n−1}); every other tree has ξ(G) ≤ c.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7657.claim_3": {
    "original": "Given that pi, pi_tilde are alpha-coupled policies, for all s, |A_bar(s)| <= 2 * alpha * max_{s,a} |A_pi(s,a)|.",
@@ -46939,6 +47187,42 @@
   "A8518.claim_1": {
    "original": "Throughout this section, we fix C = MGRS_{2k+1,k}(alpha, v, eta, t), k | q-1, F_q^* = <gamma> and alpha_i = gamma^{(q-1)/k * i} (1 <= i <= k). Theorem 5.3. Let alpha = (gamma^s alpha_1, ..., gamma^s alpha_k, gamma^t alpha_1, ..., gamma^t alpha_k) with 1 <= s != t <= q-1, k | q-1, (q-1)/k does not divide s-t, and v_2(s-t) != v_2(q-1)-v_2(k)-1. Let Delta_2 = (gamma^{sk}+gamma^{tk})k. Then dim(Hull_E(C)) = 1, if k = 2t, p does not divide 2k+1, Delta_2 + eta^2 is in F_q^*, and Delta_2 + k eta^2/(2k+1) = 0; or k != 2t and p does not divide 2k+1; and dim(Hull_E(C)) = 0, if k = 2t and p | 2k+1; or k = 2t and Delta_2 + eta^2 = 0; or k = 2t, p does not divide 2k+1, Delta_2 + eta^2 is in F_q^*, and Delta_2 + k eta^2/(2k+1) is in F_q^*; or k != 2t and p | 2k+1.",
    "plain": "码取生成矩阵的行空间（定义 III.1 与注记 III.2），hull 取码与其欧氏正交补的交，维数取 finrank。定理 5.3 的码长为 2k+1：alpha 长 2k，前 k 项为 gamma^s 乘 alpha_i，后 k 项为 gamma^t 乘 alpha_i，生成矩阵为 k 行 2k+1 列，前 2k 列为 Vandermonde 列，最后一列为扭列。q 记域的元素个数，p 记特征；q 为奇素数幂是有限域的自动结论，故只另设 Odd q。参数范围：2 <= k，k | q-1，2k+1 <= q（即 n = 2k+1 <= q），1 <= t <= k-1，1 <= s <= q-1，1 <= u <= q-1，s != u，均取自定义 III.1 与第五节开头。印刷版把 t 既用作块指数又用作 MGRS 扭参数，形式化时拆开命名：块指数用 s 与 u，扭参数保留 t。两条数论条件照原样形式化：(q-1)/k 不整除 s-u 写成整数整除的否定，v_2 条件写成 ((s-u) 的绝对值的 2-adic 赋值) != (q-1) 的 2-adic 赋值减 k 的 2-adic 赋值减 1，其中 2-adic 赋值用 Nat.factorization 2。gamma 取为域元素，生成元条件写成“每个非零元都是 gamma 的低于 q-1 次幂”，等价于 F_q^* = <gamma>。alpha 的第 i 项（i 从 0 计起）前半为 gamma^s 乘 gamma^((q-1)/k * (i+1))，后半为 gamma^u 乘 gamma^((q-1)/k * (i-k+1))。F_q^* 中的成员关系写成非零；k eta^2/(2k+1) 按域中除法理解。Delta_2 = (gamma^{sk}+gamma^{uk})k。已知疑点（形式化照印刷版，未修正）：第一，k != 2t 分支的整除方向疑似写反：q=13，k=3，t=1，s=2，u=1，eta=1，v=1，gamma=2 时实际 hull 维数为 0 而印刷版预测为 1（k != 2t 且 p=13 不整除 2k+1=7）；s=1，u=2 时同样实际维数 0、印刷版预测 1；第二，印刷版的 1 分支与 0 分支恰好互补，故形式化把 0 分支写成 1 分支条件的否定，与定理 5.1 的形式化写法平行。"
+  },
+  "A8663.claim_5": {
+   "original": "Let q,s in N, q >= 2. The upper bound U_{q,s,n} satisfies U_{q,s,n} ~ sum_{x in F_q^{n-s}} 1/|D_s(x)| ~ s! q^n/((q-1)^s n^s) as n -> infinity. Consequently |C*_{q,s,n}| ≲ s! q^n/((q-1)^s n^s).",
+   "plain": "Both asymptotic equalities of Theorem 4.3, with ~ as Asymptotics.IsEquivalent; the trailing ≲ consequence is not separately stated."
+  },
+  "A8707.claim_2": {
+   "original": "Any (randomized) algorithm for ski-rental with machine-learned prediction that achieves robustness $\\gamma$ must have consistency $\\beta \\ge \\gamma \\log(1 + \\frac{1}{\\gamma - 1})$. In particular, any (randomized) algorithm achieving robustness $\\gamma \\le 1/(1 - e^{-\\lambda})$ for the ski-rental with machine-learned prediction problem must have consistency $\\beta \\ge \\lambda / (1 - e^{-\\lambda})$.",
+   "plain": "对带预测滑雪租赁问题的任何随机算法，若其达到 γ-鲁棒性与 β-一致性，则必然满足 β ≥ γ log(1 + 1/(γ - 1))；特别地，对任意 λ > 0，若 γ ≤ 1/(1 - e^{-λ})，则 β ≥ λ/(1 - e^{-λ})。"
+  },
+  "A7296s4.claim_1": {
+   "original": "y_3(n,k;\\lambda;a,b)=\\sum_{j=0}^{k}\\sum_{m=0}^{n}\\binom{n}{m}a^{m}b^{n-m}y_1(m,j;\\lambda)S_2(n-m,k-j)."
+  },
+  "A7033s6.claim_1": {
+   "original": "For $\\frac{n}{2}\\leq \\ell\\leq n-3$, $t(n,3,\\ell)\\leq 2n-\\ell-1$."
+  },
+  "A7296s11.claim_1": {
+   "original": "Let k be nonnegative integer. Then E_n^{(-k)}(\\lambda)=k!2^{-k}y_1(n,k;\\lambda)."
+  },
+  "A8731.claim_6": {
+   "original": "Let $\\psi$ be a potential. The regret of {\\sc osmd} with $F=F_{\\psi}$ and any non-negative unbiased loss estimate $\\tilde{z}_t$ satisfies $$R_n \\leq \\frac{\\sup_{a \\in \\cA} F(a) - F(x_1)}{\\eta} + \\frac{\\eta}{2} \\sum_{t=1}^n \\sum_{i=1}^d \\E \\frac{\\tilde{z}_t(i)^2}{(\\psi^{-1})'(x_t(i))} .$$ In particular, with the estimate \\eqref{eq:semibanditestimate}, $\\psi(x) = (- x)^{-q}$, $q>1$, and $\\eta= \\sqrt{\\frac{2}{q-1} \\frac{m^{1 - 2/q}}{d^{1 - 2/q}} \\frac{1}{n}}$, $$R_n \\leq q \\sqrt{\\frac{2}{q-1} m d n}~.$$ With $q=2$ this gives $$R_n \\leq 2 \\sqrt{2 m d n}~.$$",
+   "plain": "For any 0-potential psi, OSMD with F = F_psi and any non-negative unbiased loss estimate z_tilde_t satisfies R_n <= (sup_{a in A} F(a) - F(x_1))/eta + (eta/2) * sum_{t=1}^n sum_{i=1}^d E[z_tilde_t(i)^2 / (psi^(-1))'(x_t(i))]. In particular, with the semi-bandit estimate (4), psi(x) = (-x)^(-q) for q > 1, and eta = sqrt((2/(q-1)) * (m^(1-2/q)/d^(1-2/q)) / n), R_n <= q * sqrt((2/(q-1)) m d n); with q = 2 this gives R_n <= 2 sqrt(2 m d n)."
+  },
+  "A3500s17.claim_1": {
+   "original": "Note that the hypercube $\\Q_n$ has $2^n$ vertices（引言第6行）"
+  },
+  "A3514s26.claim_1": {
+   "original": "$t=\\ln(1/p)$, $s=\\min\\{t,np\\}$ (line 380)."
+  },
+  "A3514s9.claim_1": {
+   "original": "Set $\\gd=\\eta/(2+\\eta)$ and noting $(1+\\gd)/(1-\\gd)=1+\\eta$ (lines 309, 336)."
+  },
+  "A3816s75.claim_1": {
+   "original": "%[*** Lek, here we could use a better transition.  ***]\nOne reason for our belief in the intractability of problems involving the hyperdeterminant is that checking whether the general multivariate resultant vanishes for a system of $n$ polynomials in $n$ variables is known to be NP-hard over any field \\cite{GrenetKoiranPortier}. Theorem~\\ref{zerosingvaluethm}  strengthens this result  by saying that these polynomials may be chosen to be bilinear forms. Conjecture~\\ref{hyp_approx_conjec}(i) further specializes by stating that these  forms \\eqref{GKZbilinear} can be associated with a $3$-tensor satisfying GKZ condition \\eqref{eq:gkz}. \n"
+  },
+  "A3420s16.claim_1": {
+   "original": "For the face-centred cubic lattice, $a_n^{(fcc)} = \\sum_{j=0}^n \\binom{n}{j} (-4)^{n-j} b_j$, where $b_j = a_{2j}^{(d)}$ given in Eq. (14)."
   }
  }
 }

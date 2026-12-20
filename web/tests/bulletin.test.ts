@@ -24,8 +24,8 @@ describe('hunters 赏金猎人', () => {
       credit('cat', 'plain', 'audit', 999),
       credit('cat', 'blank', 'audit', 999),
     ], tasks)
-    expect(rows.map((r) => [r.user, r.paper, r.points])).toEqual([['bob', 'mile', 218], ['amy', 'tao', 167]])
-    expect(rows[1].kinds).toEqual(['审完一篇', '证出主定理'])
+    expect(rows.map((r) => [r.user, r.paper, r.points])).toEqual([['bob', 'mile', 218], ['amy', 'tao', 167.4]])
+    expect(rows[1].kinds).toEqual(['审计贡献', '证出主定理'])
     expect(rows[0].spotlight).toBe('里程碑 · 压缩感知')
   })
 
@@ -73,7 +73,7 @@ describe('weeklyTop 得分王', () => {
     const top = weeklyTop(activity, tuesday)
     expect(top).toEqual({
       label: '本周', from: '2026-12-14', to: '2026-12-15',
-      rows: [{ user: 'bob', points: 300 }, { user: 'amy', points: 120 }],
+      rows: [{ user: 'bob', points: 300 }, { user: 'amy', points: 120.4 }],
     })
   })
 

@@ -3483,6 +3483,19 @@
      "at": "2026-12-11T06:14:41Z"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 8547,
+    "at": "2026-12-20T02:23:11Z",
+    "module": "Sub.S8547",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "ai_hunt": {
     "tries": 1,
     "holds": true,
@@ -16561,12 +16574,8 @@
    },
    "second_hint": "- Lean quantifies over every integer M : ℤ, including 0 and negative integers. The paper, in the proof of Lemma 2.1 where the tensor-power inequality is obtained, says 'let M be a large integer' (i.e. an arbitrarily large positive integer, later sent to ∞), not an arbitrary integer. The larger range changes the meaning, e.g. for M=0 the Lean statement asserts 1 ≤ 2^{-n}.",
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`printedChainSet` additionally requires `f 0 (v 0) = f 0 (x 0)` through `PrintedFullChain`, whereas `iterSet` imposes only `f (i.val + 1) (x (Fin.castSucc i)) = f (i.val + 1) (x (Fin.succ i))` for `i : Fin n` and never c",
-     "unsolved goals\ncase mp\nhA : Audit.A3277.claim_1\nhB : ¬Audit.A3277s1.claim_1\nhinst : ↑(Fintype.card { x // ∃ a, (fun i => a i.succ) = x }) ≤ 9 / 2\n⊢ False",
-     "空洞等价（反向 (B → A)仅通过证伪前提导出 False 绕过目标结构：by_contra_without_target，疑似 iff_of_false）"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -44428,6 +44437,10 @@
     "at": "2026-12-19T23:54:18Z",
     "passed": true,
     "publish_at": "2026-12-19T23:54:18Z"
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
    }
   },
   "A5487.claim_29": {
@@ -48775,7 +48788,17 @@
   },
   "A7269.claim_4": {
    "original": "\\begin{theorem}\\label{thm:mr}\nFix $\\alpha>4$, $\\n\\geq 8$ and $\\sqrt{d-1}\\geq (\\n+1)2^{2\\omega+45}$,\nand set $\\ell_*=\\floor{\\alpha \\log_{d-1}\\log N}$ and $r_*=2\\ell_*+1$.\nThen, for $\\cG$  chosen uniformly from $\\GNd$, \nthe Green's function satisfies\n\\begin{align}\\label{e:locallaw}\n  \\left|G_{ij}(\\cG,z)-P_{ij}(\\cE_{r_*}(i,j,\\cG),z)\\right|\\leq |\\msc(z)|q(z)^{r_*}, \n\\end{align}\nwith probability $1-o(N^{-\\n+8})$,\nuniformly in $i,j\\in\\qq{N}$, and uniformly in $z\\in \\cal D$, where $\\cal D$ is as in \\eqref{spectralD}.\nHere we assume that $N\\geq N_0(\\alpha,\\omega,d)$ is large enough and that $Nd$ is even.\n\\end{theorem}",
-   "plain": "第 10 页，主定理（Green 函数的局部逼近）。参数同上，ℓ_*=⌊α log_(d−1) log N⌋，r_*=2ℓ_*+1。对 [N] 上均匀的 d 正则简单图 G，以概率 1−o(N^(−ω+8))，对所有 i,j∈[N] 和所有 z∈D 同时有 |G_ij(G,z) − P_ij(E_{r_*}(i,j,G),z)| ≤ |m_sc(z)| q(z)^{r_*}。这里 E_r(i,j,G) 是包含 i 到 j 所有长度不超过 r 的路径的最小子图，P 是它的树扩张的 Green 函数（亏量函数按论文约定继承），q(z)=|m_sc(z)|/√(d−1)。要求 N≥N₀(α,ω,d) 且 Nd 为偶数。"
+   "plain": "第 10 页，主定理（Green 函数的局部逼近）。参数同上，ℓ_*=⌊α log_(d−1) log N⌋，r_*=2ℓ_*+1。对 [N] 上均匀的 d 正则简单图 G，以概率 1−o(N^(−ω+8))，对所有 i,j∈[N] 和所有 z∈D 同时有 |G_ij(G,z) − P_ij(E_{r_*}(i,j,G),z)| ≤ |m_sc(z)| q(z)^{r_*}。这里 E_r(i,j,G) 是包含 i 到 j 所有长度不超过 r 的路径的最小子图，P 是它的树扩张的 Green 函数（亏量函数按论文约定继承），q(z)=|m_sc(z)|/√(d−1)。要求 N≥N₀(α,ω,d) 且 Nd 为偶数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7269,
+     "verdict": "ok",
+     "note": "Theorem 2.4 explicitly sets ell using the floor and the comparison error with constant one. The edge condition is precisely the existence of a bounded-length route through the edge (taking either orientation); the inherited deficit is zero on the original regular graph. Extra isolated roots outside the selected subgraph yield disconnected components and do not change the compared entries. The infinite extension is locally finite of bounded degree, so the unique square-summable resolvent row represents its Green function. The nonnegative floor is identical to the printed floor for sufficiently large N.",
+     "readback": "For fixed admissible a,w,d, take r=2 floor(a log_(d-1)(log N))+1 for sufficiently large admissible N. Outside graph probability o(N^(8-w)), all vertex pairs and all z in the same spectral domain satisfy the resolvent-entry error ≤ |m_sc(z)| (|m_sc(z)|/√(d-1))^r. The comparison graph takes the edges lying on a length-at-most-r route linking the endpoints and adds missing branches of the regular tree, inheriting the original graph deficit at every root.",
+     "at": "2026-12-20T02:37:10Z"
+    }
+   ]
   },
   "A7271.claim_10": {
    "original": "\\begin{proposition}\\label{greentree}\nLet $\\cY$ be the infinite $d$-regular tree.\nFor all $z \\in \\C_+$, its Green's function is\n\\begin{equation} \\label{e:Gtreemkm}\n  G_{xy}(z)=m_{d}(z)\\left(-\\frac{\\msc(z)}{\\sqrt{d-1}}\\right)^{\\dist_{\\cY}(x,y)}.\n\\end{equation}\nLet $\\cY_0$ be the rooted infinite $d$-regular tree with root degree $d-1$.\nIts Green's function is\n\\begin{equation} \\label{e:Gtreemsc}\n  G_{xy}(z)=m_{d}(z)\\left(1-\\left(-\\frac{\\msc(z)}{\\sqrt{d-1}}\\right)^{2\\ell(x,y)+2}\\right)\\left(-\\frac{\\msc(z)}{\\sqrt{d-1}}\\right)^{\\dist_{\\cY_0}(x,y)},\n\\end{equation}\nwhere $\\ell(x,y)$ is the depth of the common ancestor of the vertices $x$ and $y$ in $\\cY_0$.\nIn particular, if $x$ is the root of $\\cY_0$, then $G_{xx}(z)=\\msc(z)$.\n\\end{proposition}",
@@ -48895,6 +48918,46 @@
      "effort_signal": "codex-session",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 19 取 n=k=2,λ=1：左边 E^{*(-2)} 系数为 2，印刷右端 0+2+4=6；由生成函数关系可见系数/因子印错，属笔误。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "Theorem 19 取 n=k=2,λ=1。E^*(−2) 的生成函数为 cosh(t)²，二阶指数系数2。W₂^(0)=0,W₂^(−1)=2,W₂^(−2)=16，右边为0+2+4=6。由原文 Eul.2 和 w1a 设 B=λe^t+λ⁻¹e^(−t)+2，负阶 Euler 生成函数是 (B/2−1)^k，故 RHS 的每项应乘 (−1)^(k−m)，代入得−2+4=2。遗漏的交替符号是局部二项式展开错误，W 数和其它 Euler 公式可保持。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1002/mma.4143",
+      "venue": "Mathematical Methods in the Applied Sciences",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\n# Distribution of signed steps for derivative of (exp(t)+exp(-t)+shift)^k.\ndef derivative(n,k,shift):\n return sum(comb(k,j)*shift**(k-j)*sum(comb(j,l)*(2*l-j)**n for l in range(j+1)) for j in range(k+1))\ndef T(n,j):\n return F(derivative(2*n,j,-2),factorial(2*j))\nn=k=2\n# E^*(-k): ((exp(t)+exp(-t))/2)^k; W^(-m): (exp(t)+exp(-t)+2)^m.\nleft=F(derivative(n,k,0),2**k)\nright=sum(F(comb(k,m)*derivative(n,m,2),2**m) for m in range(k+1))\ncorrect=sum(F((-1)**(k-m)*comb(k,m)*derivative(n,m,2),2**m) for m in range(k+1))\nassert left==2 and right==6 and correct==left\nprint(\"A7296.claim_20\",left,right,correct)\n\nprint(\"CONFIRMED\")\n",
+     "output": "A7296.claim_20 2 6 2\nCONFIRMED\n"
+    },
+    "fact": "Theorem 19 取 n=k=2,λ=1。E^*(−2) 的生成函数为 cosh(t)²，二阶指数系数2。W₂^(0)=0,W₂^(−1)=2,W₂^(−2)=16，右边为0+2+4=6。由原文 Eul.2 和 w1a 设 B=λe^t+λ⁻¹e^(−t)+2，负阶 Euler 生成函数是 (B/2−1)^k，故 RHS 的每项应乘 (−1)^(k−m)，代入得−2+4=2。遗漏的交替符号是局部二项式展开错误，W 数和其它 Euler 公式可保持。",
+    "at": "2026-12-20T08:43:28Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A3348s56.claim_1": {
@@ -49170,11 +49233,45 @@
   },
   "A7465.claim_1": {
    "original": "Theorem 2.2. Let E be a nil evolution algebra with basis {e1, . . . , en}. Then for the elements of the matrix A = (aij) the following relation holds: (2.1) a_{i1 i2} a_{i2 i3} . . . a_{ik i1} = 0, for all i1, . . . , ik ∈ {1, . . . , n} and k ∈ {1, . . . , n}, with i_p ≠ i_q for p ≠ q.",
-   "plain": "用结构常数矩阵 A : Fin n → Fin n → K 在 K^n 上具体实现 evolution algebra：emul A x y 的第 k 个坐标 = Σ_i x_i y_i A i k（对应 e_i·e_j=0 (i≠j)，e_i·e_i=Σ_k a_ik e_k 的双线性延拓）。rightProd 为右结合幂（列表 foldl emul）；IsNil 即原文 Definition 2.1：每个 x 的某个右幂为 0。claim_1：n≥1、IsNil A，则对任意 1≤k≤n 及单射 i : Fin k → Fin n，循环乘积 ∏_j A(i j)(i (cycNext j)) = 0（cycNext 为循环后继，对应 a_{i1 i2}···a_{ik i1}）。"
+   "plain": "用结构常数矩阵 A : Fin n → Fin n → K 在 K^n 上具体实现 evolution algebra：emul A x y 的第 k 个坐标 = Σ_i x_i y_i A i k（对应 e_i·e_j=0 (i≠j)，e_i·e_i=Σ_k a_ik e_k 的双线性延拓）。rightProd 为右结合幂（列表 foldl emul）；IsNil 即原文 Definition 2.1：每个 x 的某个右幂为 0。claim_1：n≥1、IsNil A，则对任意 1≤k≤n 及单射 i : Fin k → Fin n，循环乘积 ∏_j A(i j)(i (cycNext j)) = 0（cycNext 为循环后继，对应 a_{i1 i2}···a_{ik i1}）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7465,
+     "verdict": "ok",
+     "note": "The paper says: “Let E be a nil evolution algebra with basis {e_1,...,e_n}. Then ... a_{i_1i_2}a_{i_2i_3}...a_{i_ki_1}=0, for all i_1,...,i_k ... and k∈{1,...,n}, with i_p≠i_q for p≠q.” Lean encodes nil-ness by the same left-associated powers, injectivity on Fin k by pairwise distinct indices, and cycNext by the closing index i_1. The positive bounds 1≤n and 1≤k≤n and the zero product agree with the printed statement.",
+     "readback": "For every positive n over any field K, if an n-dimensional evolution algebra with structural matrix A is nil (every vector has some positive-length left-associated power under its own multiplication equal to zero), then for every k with 1 ≤ k ≤ n and every injective assignment of k indices, the cyclic product of structural constants a_{i1 i2}, a_{i2 i3}, ..., a_{ik i1} is zero.",
+     "at": "2026-12-20T05:50:11Z"
+    }
+   ]
   },
   "A7473.claim_11": {
    "original": "Add up the left hand sides of (eq4) for $1\\leq i\\leq s$, we get $e(G)+ (\\sum_i e(G|V_i))$. The sum of the right hand sides is exactly $e(K(V_1, V_2, \\dots , V_s))$. We obtain $$ e(T_{n,p})-t+ (\\sum_i e(G|V_i))= e(G)+ (\\sum_i e(G|V_i))\\leq e(K(V_1, V_2, \\dots , V_p)) \\leq e(T_{n,p}) $$",
    "plain": "照印刷证明步：x_i∈V_i 故 s 个部非空，另有 s≤p、n,p≥1。a : Fin p → ℕ 是 p 个部的大小 |V_i|（i>s 的部可为空，即印刷式里的补零），∑ a_i = n。第一个合取式照印刷句 'The sum of the right hand sides is exactly e(K(V_1,...,V_s))'：只对前 s 部求和，∑_{i≤s} |V_i||V_i^+| = ∑_{i<j≤s} a_i a_j，即 crossEdges 在 restrictParts 上的值（内层和写成乘开形式是同一个数）。第二个合取式照印刷的 e(K(V_1,...,V_p)) ≤ e(T_{n,p})：下标保持印刷的 p（不改成 s），右端 e(T_{n,p}) 是 n 点上边数最大的 p 部完全图，写成 turanEdgesNat n p（对全部 p 部大小元组取最大）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7473,
+     "verdict": "ok",
+     "note": "证明 Theorem 1 的指定计算先把式 (4) 的右边求和成 e(K(V₁,…,Vₛ))，末端印为 e(K(V₁,…,Vₚ))≤e(Tₙ,ₚ)。本版分别以 restrictParts 的 s 部边数和全 a 的 p 部边数表达两项，保留两种下标；不再把末端 p 直接换成 s。边数是不同部无序顶点对的计数，sSup 的集合有 a 为证且由 n² 有界。",
+     "readback": "取 p 部大小之和为 n 的自然数元组，前 s 部非空且 s≤p。前 s 部按大小乘以后续各部大小所得总和等于其完全 s 部图的边数，而全部 p 部间的边数不超过 n 顶点 p 部完全图能达到的最大值。",
+     "at": "2026-12-20T06:56:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7473,
+    "at": "2026-12-20T06:56:01Z",
+    "module": "Audit.A7473",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -49192,15 +49289,63 @@
   },
   "A7499.claim_4": {
    "original": "Strictly convex F and |A|=|B|=|C|=k: max{|A+B|,|F(A)+C|} ≫ k^{5/4}; |A+F(A)| ≫ k^{5/4}.",
-   "plain": "第5页。F 在全实轴严格凸，三集等势。两和集的较大者有 k 的 5/4 次方下界，且 A 与其像的和集也有这个下界。F(A) 是去重后的像集，未加单调或单射假设。"
+   "plain": "第5页。F 在全实轴严格凸，三集等势。两和集的较大者有 k 的 5/4 次方下界，且 A 与其像的和集也有这个下界。F(A) 是去重后的像集，未加单调或单射假设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "The paper states: “For any strictly convex real function F, and finite sets of real numbers, A,B, and C, if |A|=|B|=|C|=k, then max{|A+B|,|F(A)+C|} ≫ k^{5/4}. In particular, |A+F(A)| ≫ k^{5/4}.” Lean represents strict convexity on all of ℝ by StrictConvexOn ℝ Set.univ and states both bounds with the same cardinality conditions.",
+     "readback": "There exists c > 0 such that for every globally strictly convex real function F and every finite real set A, for all finite B,C with |B|=|C|=|A| one has c*|A|^(5/4) <= max(|A+B|,|F(A)+C|), and separately c*|A|^(5/4) <= |A+F(A)|.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_7": {
    "original": "For all $n$, we have $S_n(1342)<8^n$.",
-   "plain": "对所有自然数 n，S_n(1342)<8^n。按印刷版保留对所有 n 的量词；注意在通常的 0-置换计数 S_0=1 下 n=0 时严格不等式不成立（8^0=1），这是印刷版本身的边界情形，未擅自加 n≥1 前提。"
+   "plain": "对所有自然数 n，S_n(1342)<8^n。按印刷版保留对所有 n 的量词；注意在通常的 0-置换计数 S_0=1 下 n=0 时严格不等式不成立（8^0=1），这是印刷版本身的边界情形，未擅自加 n≥1 前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "problem",
+     "note": "The paper states “For all $n$, we have $S_n(1342)<8^n$,” in the context of permutation lengths, where the positive values of S_n are listed as 1, 2, 6, 23, and so on. Lean instead quantifies over every natural number including 0. At n = 0, its Sn value is 1 and 8^0 is also 1, so the strict inequality is false; the Lean statement should restrict to positive n (equivalently n ≥ 1).",
+     "readback": "For every natural number n, including n = 0, the number of 1342-avoiding permutations of length n is strictly less than 8 raised to n.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7563.claim_3": {
    "original": "∏_{n=0}^{N−1}(cosh x−cos(nπ/N)) = sinh(Nx) tanh(x/2).",
    "plain": "命题之后的第 4 条注记。对全部正整数 N 及非负 x 原样陈述乘积式。附带的检验取 N=2 和 x=2 log 2，不涉及零分母。此条是补充审计，未将公式编号当作定理编号。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7563,
+     "verdict": "ok",
+     "note": "第6节 Remark 4，Eq.64；指标从0到N−1，印版两侧系数未增删，λ=0 可以直接代入乘积。",
+     "readback": "正整数 N 和非负 λ 的乘积 ∏_{j=0}^{N−1}(cosh λ−cos(jπ/N)) 等于 sinh(Nλ)tanh(λ/2)。",
+     "at": "2026-12-20T09:01:57Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "Cicardo4657",
+    "issue": 7563,
+    "at": "2026-12-20T09:01:57Z",
+    "module": "Audit.A7563",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "Cicardo4657",
@@ -49222,7 +49367,17 @@
   },
   "A7573.claim_4": {
    "original": "Consider the asynchronous case of system \\eqref{xtdelay}. For any $i\\in\\n, k\\in\\Z$, the number of elements in set $\\{{t}_j:t_j\\in [t^i_{k}, t^i_{k+1})\\}$ is not greater than $\\mml n (K(n-1)+1)$.",
-   "plain": "异步时滞系统（式 (xtdelay)）。n 个智能体，更新时刻 t_i(k)∈ℝ 满足 (A1)：0<τ̌_l≤t_i(k+1)−t_i(k)≤τ̂_u；时滞满足 (A3)：对 i 在 k 时刻的每个邻居 j∈N_i(k)，0≤τ_ij^k≤K·τ̌_l；且每个时刻邻居数 |N_i(k)|≤n−1。合并时间集 {t_j} 取所有更新时刻 t_i(k) 与所有送达瞬时 t_i(k)−τ_ij^k（i,k 任意，j∈N_i(k)）之并。结论：对任意 i,k，[t_i(k), t_i(k+1)) 内 {t_j} 的元素个数不超过 m̌·n·(K(n−1)+1)，其中 m̌=(⌊τ̂_u/τ̌_l⌋+1)(n−1)+1。读法：论文的 {t_j} 中下标 j 是智能体编号，这里把 N(t_k^i,i) 作为参数 N_i(k)；K 在 (A3) 中属于 Z，这里取非负整数 K；论文记号 Z 定义为 Z_+（非负整数，见导言 \\newcommand{\\Z}{\\mathbbmss{Z}_+}），故所有时间下标 k 取 ℕ，与论文一致。"
+   "plain": "异步时滞系统（式 (xtdelay)）。n 个智能体，更新时刻 t_i(k)∈ℝ 满足 (A1)：0<τ̌_l≤t_i(k+1)−t_i(k)≤τ̂_u；时滞满足 (A3)：对 i 在 k 时刻的每个邻居 j∈N_i(k)，0≤τ_ij^k≤K·τ̌_l；且每个时刻邻居数 |N_i(k)|≤n−1。合并时间集 {t_j} 取所有更新时刻 t_i(k) 与所有送达瞬时 t_i(k)−τ_ij^k（i,k 任意，j∈N_i(k)）之并。结论：对任意 i,k，[t_i(k), t_i(k+1)) 内 {t_j} 的元素个数不超过 m̌·n·(K(n−1)+1)，其中 m̌=(⌊τ̂_u/τ̌_l⌋+1)(n−1)+1。读法：论文的 {t_j} 中下标 j 是智能体编号，这里把 N(t_k^i,i) 作为参数 N_i(k)；K 在 (A3) 中属于 Z，这里取非负整数 K；论文记号 Z 定义为 Z_+（非负整数，见导言 \\newcommand{\\Z}{\\mathbbmss{Z}_+}），故所有时间下标 k 取 ℕ，与论文一致。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7573,
+     "verdict": "problem",
+     "note": "上次发现的整数索引错误已修正，原文宏 \\Z 确实表示 ℤ₊。但 Model 明确给所有 i 的 (A2) t₀ⁱ=0，延时系统在 (A1,A2,A3) 下定义，Lemma 2 仍在该系统范围内。新版本仍未加入 (A2)，允许任意独立初时刻。请补上这一项，保留正确的自然数索引和原印上界。",
+     "readback": "任意自然数 n,K，所有非负整数索引的更新时间与延时，满足间隔上下界及延时上界、邻集大小限制时，任一更新区间中的并合时刻个数不超过 (⌊τu/τl⌋+1)(n−1)+1 乘 n(K(n−1)+1)。",
+     "at": "2026-12-20T09:24:08Z"
+    }
+   ]
   },
   "A7643.claim_13": {
    "original": "We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$, and we set $y_m = \\# \\Big\\{ 1 \\leq n \\leq N:~x_n \\in I_m \\Big\\}$. Then trivially we have $\\sum_{m=1}^M y_m = N$. For notational convenience, we assume that the sequence $(y_m)_{1 \\leq m \\leq M}$ and the partition $I_1, \\dots, I_M$ are extended periodically; in other words, we set $y_m = y_{(m~\\textup{mod}~M)}$, and $I_m = I_{(m~\\textup{mod}~M)}$, $m \\in \\mathbb{Z}$.",
@@ -49921,11 +50076,78 @@
    "original": "For every $\\hat{A} \\in \\mathbb{F}_q^{N \\times n}$ and $y \\in \\mathbb{F}_q^{N \\times m}$ there exist $r \\in \\mathbb{F}_q^{n \\times m}$, an index set $\\mathcal{U} \\subseteq \\{1,\\dots,n\\}$, $\\hat{L} \\in \\mathbb{F}_q^{n \\times \\mu}$ and $\\hat{E} \\in \\mathbb{F}_q^{\\delta \\times m}$ such that the reduction equations (23)--(27) hold, where $\\mu = n - \\operatorname{rank} \\hat{A}$ and $\\delta = N - \\operatorname{rank} \\hat{A}$.",
    "plain": "命题7：约化的存在性。对任意接收矩阵，存在满足方程 (23)–(27) 的约化三元组 (r, L̂, Ê) 与指标集 U。形式化中 μ 定义为 U.card，δ 定义为 N − Â.rank，方程组按 IsReduction 写出。未证明。"
   },
+  "A2687s33.claim_1": {
+   "original": "Specifically, we select an integer $n\\sim \\log\\log{x}$, a prime $p\\in[x^{1-c}n^2/n!,(9/8)x^{1-c}n^2/n!]$, and then take\n\\[\n\\CS:=\\Bigl\\{\\frac{n!}{j}p m:\\,\\frac{3 n}{4}\\le j\\le n,\\,\\frac{x^c}{n}\\le m\\le \\frac{4 x^c}{3 n},\\,\\gcd(m,j)=1\\Bigr\\}.\n\\]\nIt is straightforward to verify that $\\CS\\subseteq[x,2x]$, and $\\#\\CS\\asymp x^c$. Moreover, we see that if $v_1=n! p m_1/j_1$ and $v_2=n!p m_2/j_2$ are two elements of $\\CS$, then\n\\[\n\\gcd(v_1,v_2)=\\frac{p n!\\gcd(m_1,m_2)}{\\lcm(j_1,j_2)}\\ge \\frac{p n!}{n^2}\\ge x^{1-c},\n\\]\nso \\textit{all} pairs $v_1,v_2$ in $\\CS$ have a large gcd. However, we can easily check that there is no integer $d\\gg x^{1-c}$ dividing a positive proportion of elements of $\\CS$, and so this shows that the Model Problem of Section \\ref{sec:outline} has a negative answer."
+  },
+  "A8541.claim_1": {
+   "original": "Let Delta and delta be defined as above. Then, the bias of the doubly robust estimator is |E_S[Vhat^pi_DR] - V^pi| = (1/|S|) |E_S[ sum_{(x,h) in S} Delta delta ]|, where Delta(a,x) = rhohat_a(x) - rho_a(x), delta(a,x,h) = 1 - p(a|x,h)/phat(a|x,h), rho_a(x) = E[r_a | x], V^pi = E_{(x,r) ~ D}[r_{pi(x)}], and Vhat^pi_DR = (1/|S|) sum_{(x,h,a,r_a) in S} [ (r_a - rhohat_a(x)) I(pi(x)=a) / phat(a|x,h) + rhohat_{pi(x)}(x) ] (Eq. (1), Section 3).",
+   "plain": "定理1（第3节）：双重稳健估计量的偏差绝对值等于 (1/|S|)|E_S[Σ Δδ]|，其中 Δ=ρ̂−ρ 为奖励模型偏差、δ=1−p/p̂ 为倾向模型偏差。形式化取舍：上下文空间 𝒳、历史空间 ℋ、动作空间 𝒜（原文 §2 取 𝒜={1,…,k} 有限）均为任意类型，数据随机性用概率测度 μ 上的随机变量 X_i,H_i,A_i 与奖励向量 rvec_i 表示，m=|S|>0（原文除以 |S| 的隐含假设）；Xc 表示按分布 D 抽取的上下文，V^π 写成 E[ρ_{π(Xc)}(Xc)]（与原文 V^π=E_D[r_{π(x)}] 及 ρ_a(x)=E[r_a|x] 一致）。原文 §2–3 的抽样机制（x∼D 与历史 h 独立、a∼p(·|x,h)、ρ 为条件均值、ρ̂ 与 p̂ 固定且与 S 独立，见 §3 第2段）编码为一条条件矩恒等式：对任意 u,v:𝒳→ℋ→ℝ，E[I(π(X_i)=A_i)(u(X_i,H_i)r_{i,π(X_i)}+v(X_i,H_i))] = E[p(π(X_i)|X_i,H_i)(u(X_i,H_i)ρ_{π(X_i)}(X_i)+v(X_i,H_i))]，外加每条数据上下文的 ρ_π 期望与 Xc 相同。奖励取值 [0,1]、ρ 与 p、p̂ 取值 [0,1] 按原文 §2 写入；p̂(π(x),x,h)≠0 是 δ 定义与式(1)分母的隐含假设，显式写入。可积性假设是期望存在的正则性条件（原文奖励有界时自动满足，p̂ 接近 0 时需额外控制）。定理1后附的平稳情形简化式 |E[Vhat]−V|=|E_x[Δδ]| 是本公式在 p、p̂ 与 h 无关时的特例，未单独列为 claim。已证明（prove_claim_1）。"
+  },
+  "A8541.claim_2": {
+   "original": "Let Delta, delta and epsilon be defined as above. If the past policy and the policy estimate are stationary, then the variance of the doubly robust estimator is Var[Vhat^pi_DR] = (1/|S|) ( E_{x,r,a}[epsilon^2] + Var_x[rho_{pi(x)} + Delta delta] + E_x[ ((1-p)/p) Delta^2 (1-delta)^2 ] ), where epsilon = (r_a - rho_a) I / phat and p, phat, delta are independent of the history h (Section 4).",
+   "plain": "定理2（第4节）：过去策略与倾向估计平稳（与历史 h 无关）时，双重稳健估计量的方差等于 (1/|S|)(E[ε²]+Var_x[ρ_π+Δδ]+E_x[((1−p)/p)Δ²(1−δ)²])，其中 ε=(r_a−ρ_a)I/p̂。形式化取舍：p、p̂、δ 均取平稳版（只依赖 a,x）；q(x) 表示 E[r_{π(x)}²|x]，原文未单独命名，形式化中作为参数并由二阶条件矩恒等式刻画。一阶与二阶条件矩恒等式（对任意 u,v 及 u,v,w:𝒳→ℝ）编码 §2 抽样机制与 ρ、q 的条件矩定义；上下文同分布假设（对任意 f:𝒳→ℝ，E[f(X_i)]=E[f(Xc)]，在可积时）编码 x_i 独立同分布于 D；ε² 期望与 i 无关、i≠j 时单项乘积期望因子化编码平稳情形下各条数据独立同分布（原文 §4 只分析单项再除以 |S|，正依赖于此）。E[ε²] 一项取第 0 条数据的 ε（各条同分布，任取其一）。p̂(π(x),x)≠0 与 p(π(x),x)≠0 分别是 ε、δ 定义及 ((1−p)/p) 一项的隐含假设，显式写入；m=|S|>0 同定理1。可积性假设为二阶矩存在的正则性条件。定理2后附的 IPS、DM 方差公式是讨论性推导、非编号定理，未列入主结论。已证明（prove_claim_2）。"
+  },
+  "A8637.claim_1": {
+   "original": "Let p_LP be the parameter of LP constraints. Let X be a spherical s-distance set in R^n with A(X) = {d_1, ..., d_s}. Then |X| <= max{1 + sum_{j=1}^s a_j | sum_{i=1}^s a_i G^n_k(d_i) >= -1 (k = 1, ..., p_LP), a_i >= 0}.",
+   "plain": "引理 4.2（Delsarte 线性规划界）的修正版：相对原表单 A2606.claim_10，补上原文 max 写法隐含的两个前提——LP 可行集的目标值有上界（BddAbove 假设，有界时上确界即原文的 max），以及 n 不小于 2（Gegenbauer 递推在 n=1、次数 2 时分母为零，球谐理论只在 n>=2 有意义）；其余（单位向量、内积集、约束、目标函数）与原文逐字一致。原陈述因无界实例被 sSup 约定为 0 而为假，属形式化缺陷，非论文错误。本修正陈述尚未证明，需后续接力。"
+  },
+  "A8657.claim_2": {
+   "original": "If p is prime and p does not divide |G| then nu_p(G) = 1 and sigma_p(G) = 1.",
+   "plain": "sylowNu p G is Nat.card (Sylow p G), which is 1 when the only Sylow p-subgroup is trivial. sylowSigma p G is p ^ (Nat.card G).factorization p, the p-part of |G|; by Sylow.card_eq_multiplicity this is the common order of the Sylow p-subgroups, and it is 1 when p does not divide |G|, matching the neutral convention."
+  },
+  "A8657.claim_18": {
+   "original": "For Q primes outside {2,3,5}, |A5 x C2 x E_Q| = 120 * product of q in Q, and the group is a counterexample (nonsolvable, not isomorphic to A5, gamma = 9/2) iff sum of 1/(q+1) over Q equals 4/9.",
+   "plain": "certGroup Q as in claim_9."
+  },
+  "A8662.claim_13": {
+   "original": "Let B_1,...,B_{floor(n/ell)} be disjoint ell-element subsets of [n]. The family of all unions of the B_i is a strong k-wise ell-eventown of size 2^{floor(n/ell)} for every k.",
+   "plain": "ell>=2 as in Section 1 of the paper."
+  },
+  "A8663.claim_8": {
+   "original": "Let n,d in N, 1 < d <= n. The optimal codebook for S_n(d,infinity), C*_{S_n(d,infinity)}, satisfies |C*_{S_n(d,infinity)}| <= sum_{r=0}^{rbar} binom(n-2-r-(d-1)(r+1), r)/(2r+1) + sum_{r=1}^{rbar'} (r+1) binom(n-2-r-(d-1)(r+1), r-1)/(2r+1), where rbar = floor((n-1-d)/(d+1)) and rbar' = floor((n-d)/(d+1)).",
+   "plain": "rllSet n d is S_n(d,infinity): binary strings of length n with no adjacent 1s, first and last runs 0-runs, every 0-run of length at least d, encoded through runList. Nat division is floor division and Nat subtraction is truncated, as in (27)."
+  },
+  "A8707.claim_8": {
+   "original": "For the non-clairvoyant scheduling problem of $2$ jobs, the algorithm Two-Stage-Schedule achieves $(1+\\lambda)$-consistency and $(1 + 1/(1+6\\lambda))$-robustness for a $\\lambda \\in (0,1/3)$.",
+   "plain": "对 2 个作业的带预测非先知调度问题及任意 λ ∈ (0, 1/3)，Two-Stage-Schedule 算法达到 (1+λ)-一致性与 (1 + 1/(1+6λ))-鲁棒性。"
+  },
+  "A7035s1.claim_1": {
+   "original": "Let $G$ be gap-free, and let $x$ be a vertex of $G$ of highest degree. Then $d(x, y) \\leq 2$ for all vertices $y$ of $G$."
+  },
+  "A8715.claim_9": {
+   "original": "Assume r >= rank(X_0). The nonconvex quadratic optimization problem min_{L,R} (1/2)(||L||_F^2 + ||R||_F^2) s.t. A(L R') = b is equivalent to the minimum nuclear norm relaxation min_X ||X||_* s.t. A(X) = b.",
+   "plain": "当分解宽度 r >= rank(X_0)（X_0 为核范数最小解）时，非凸二次分解问题 min_{A(L R^T) = b} (1/2)(||L||_F^2 + ||R||_F^2) 的最优值与最小核范数松弛完全相等，且存在 (L, R) 达到该最优值。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-20T08:00:11Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A3613s28.claim_1": {
+   "original": "We conjecture that \\eqref{eq:expand} is true term-by-term, that is, for every $k$, the number of the independent sets of size $k$ in $d \\cdot G$ is at most that of $\\frac{N}{2} \\cdot K_{d,d}$. P(\\lambda, d \\cdot G) \\leq P\\( \\lambda, \\frac{N}{2} \\cdot K_{d,d} \\)."
+  },
   "A2687s6.claim_1": {
    "original": "\\begin{lem}[Bound for $\\lambda(\\CA_q\\cap\\CA_r)$]\\label{lem:Pollington}\nConsider a function $\\psi:\\N\\to[0,1/2]$ and let $\\CA_q$ be as in \\eqref{eq:A_q-dfn}. In addition, given $q,r\\in\\N$, set\n\\[\nM(q,r):=\\max\\{r\\psi(q),q\\psi(r)\\}.\n\\]\nIf $q\\neq r$, then we have\n\\[\n\\frac{\\lambda(\\CA_q\\cap \\CA_r)}\n{\\lambda(\\CA_q)\\lambda(\\CA_r)}\n\t\\ll \\un_{M(q,r)\\ge \\gcd(q,r)} \n\t\\prod_{\\substack{p|qr/\\gcd(q,r)^2 \\\\ p>M(q,r)/\\gcd(q,r)}} \\left(1+\\frac{1}{p}\\right) .\n\\]\n\\end{lem}"
   },
-  "A2687s33.claim_1": {
-   "original": "Specifically, we select an integer $n\\sim \\log\\log{x}$, a prime $p\\in[x^{1-c}n^2/n!,(9/8)x^{1-c}n^2/n!]$, and then take\n\\[\n\\CS:=\\Bigl\\{\\frac{n!}{j}p m:\\,\\frac{3 n}{4}\\le j\\le n,\\,\\frac{x^c}{n}\\le m\\le \\frac{4 x^c}{3 n},\\,\\gcd(m,j)=1\\Bigr\\}.\n\\]\nIt is straightforward to verify that $\\CS\\subseteq[x,2x]$, and $\\#\\CS\\asymp x^c$. Moreover, we see that if $v_1=n! p m_1/j_1$ and $v_2=n!p m_2/j_2$ are two elements of $\\CS$, then\n\\[\n\\gcd(v_1,v_2)=\\frac{p n!\\gcd(m_1,m_2)}{\\lcm(j_1,j_2)}\\ge \\frac{p n!}{n^2}\\ge x^{1-c},\n\\]\nso \\textit{all} pairs $v_1,v_2$ in $\\CS$ have a large gcd. However, we can easily check that there is no integer $d\\gg x^{1-c}$ dividing a positive proportion of elements of $\\CS$, and so this shows that the Model Problem of Section \\ref{sec:outline} has a negative answer."
+  "A3514s14.claim_1": {
+   "original": "$p^\\gb\\ln(1/p)\\leq(e\\gb)^{-1}$ (equation max, line 518)."
+  },
+  "A3420s1.claim_1": {
+   "original": "For the honeycomb lattice, $a_{2n} = \\sum_{j+k+l=n} \\left(\\frac{n!}{j!k!l!}\\right)^2 = \\sum_{j=0}^n \\binom{n}{j}^2 \\binom{2j}{j}$."
+  },
+  "A3816s86.claim_1": {
+   "original": "The VNP complexity classes involve questions about the minimum number of arithmetic operations required to evaluate multivariate polynomials. An illuminating example \\cite[Example~13.3.1.2]{Landsberg} is given by\n\\[\np_n(x,y) = x^n + nx^{n-1}y + \\binom{n}{2}x^{n-2}y^2 +\\dots +  \\binom{n}{2}x^{2}y^{n-2}  + nxy^{n-1}+ y^n,\n\\]\nwhich at first glance requires $n(n+1)$ multiplications and $n$ additions to evaluate.  However, from the binomial expansion, we have $p_n(x,y) =(x+y)^n$, and so the operation count can be reduced to $n-1$ multiplications and $1$ addition. In fact, this last count is not minimal, and a more careful study of such questions involves arithmetic circuit complexity.  We refer the reader to \\cite{Burgisser} for a detailed exposition."
   }
  }
 }

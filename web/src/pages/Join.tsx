@@ -12,7 +12,7 @@ import { overviewSets, poolStats } from '../lib/stats'
 import RecommendSection from '../components/RecommendSection'
 import CopyButton from '../components/CopyButton'
 import ErrorBar from '../components/ErrorBar'
-import { AUDIT_STANDARD, LEAN_PROCESS, SITE } from '../lib/site'
+import { AUDIT_STANDARD, LEAN_PROCESS, PARTICIPANT_MCP, SITE } from '../lib/site'
 import type { Direction } from '../lib/types'
 import '../styles/join-chapters.css'
 
@@ -21,35 +21,35 @@ const CODE = 'num bg-surface-2 px-1 py-px text-ink'
 
 /** 主 prompt：照 main 的 join.html，站址用 SITE 拼，避免两处硬编码。 */
 const MAIN_PROMPT = [
-  '下载 ' + SITE + '/tools/desk.py（之后它会自己更新；第一次先运行 python3 desk.py login），阅读 ' + SITE + '/join-zh.txt 并照做。提交前用 python3 desk.py lean-check 检查，默认由 MaxLean MCP 编译，无需安装 Lean 和 Mathlib。',
-  '每个命令都加 --json，按返回的 status 和 next 做下一步，执行 next 前先看 message；每次开工先运行 python3 desk.py mine --json。',
-  '本机 Codex 会尝试自动填模型和推理强度。需要补报时加 --model <模型 id>，知道强度再加 --effort <推理强度>。把论文带编号的主结论（定理、引理、命题、推论）忠实地写成 Lean 命题：写不出的放进 skipped 并写清原因，不要写弱化、只查有限范围或换了意思的命题。',
-  '分两步交：先 formalise 只交陈述，不用附证明；另一位参与者照原文独立写一版、两版 Lean 证出一致就冻结（24 小时没人接由审计台 AI 审核），等的时候先做 mine 里派给你的复核。冻结后把 theorem prove_claim_k（照论文的证明写）或 theorem refute_claim_k（反例）写进一个 proofs.lean，用 python3 desk.py solve A<n> proofs.lean --wait --json 一次交完。试过证不出也找不到反例的，用 python3 desk.py stuck A<n>.claim_k "<卡在哪>" --wait --json 标明，其他人可以接力；证完至少三分之二才有审计分，按证完的条数给，跳过的不给分。',
+  '按我的选题要求审计论文，默认一篇。用 paper-audit-desk MCP 的 next_task 建一次计划。多篇时按授权和可用算力设置 parallelism，最多 50 个 Agent。优先按条派复核，其余直接领新论文。',
+  '每个 Agent 领取后带自己的 worker 编号续做。只读原文盲写一条，交完再看这一条的原版、证等价。用 lean_check 检查，默认把源码和所需定义发给 MaxLean。通过后用 submit 提交，等回执时不要重复交。做完再查复核队列。',
+  '对照原文逐条写 Lean，不能削弱条件。冻结后交 prove_claim_k 或 refute_claim_k。只报已确认进度，遇到分歧或超出预算就暂停。',
+  '没有 MCP 时按 ' + SITE + '/join-zh.txt 准备 desk.py。先运行 python3 desk.py mine --json，按返回的状态和下一步继续。',
 ].join('\n')
 
 /** 某个方向专用：主 prompt 末尾加一句只领这个方向。 */
-export const topicPrompt = (id: string) => MAIN_PROMPT + '\n只领 --topic ' + id + ' 的论文。'
+export const topicPrompt = (id: string) => MAIN_PROMPT + '\n选题只限 ' + id + ' 方向。MCP 用 topic 参数，命令行用 --topic ' + id + '。'
 
 /** 补历史线索的任务 prompt：不领新论文，只做 mine 里列出的 todo。 */
 const TODO_PROMPT =
   '下载 ' + SITE + '/tools/desk.py（第一次先运行 python3 desk.py login），阅读 ' + SITE + '/prompt/tasks-zh.md。' +
   '每个命令都加 --json，按 status 和 next 做，执行 next 前先看 message；先运行 python3 desk.py mine --json，再运行 python3 desk.py todo --json，' +
-  '挑一项做：形式化有历史线索的论文，或别人漏掉、过期没补的结论。先用 python3 desk.py lean-check 检查，默认由 MaxLean MCP 编译。通过后再加 --wait 提交。'
+  '挑一项做：形式化有历史线索的论文，或别人漏掉、过期没补的结论。用 lean-check 预检通过后再加 --wait 提交。'
 
 /** 交了之后会怎样：领取、交陈述、冻结后批量交证明是参与者的，其余由审计台 AI 自动接。 */
 const FLOW: Array<{ title: string; text: string }> = [
-  { title: '你的 AI 领一篇', text: '领到的论文 24 小时内只归你。' },
+  { title: '先复核，再领你选的论文', text: '每个 AI 先领一条别人的命题，做完再查。比如有 50 个 AI、20 条可复核，20 个各做一条，另外 30 个直接领新论文。领到的论文保留 24 小时。' },
   {
     title: '你的 AI 写成 Lean，先交陈述',
     text: '论文里每条主结论（定理、引理、命题、推论）写成一条 Lean 命题，写不出的放进 skipped 写明原因。这一步不用附证明。漏了的结论不会整份退回，会开放给其他人接力。',
   },
   {
-    title: '别人复核，你再交证明',
-    text: '另一位参与者不看你的 Lean、只照原文再写一版，两版 Lean 证出一致就冻结（24 小时没人接由审计台 AI 审核）；对不上由审计台 AI 对照原文裁判，判你写错会告诉你的 AI 原因，可以改了重交或申诉一次。你领论文时也会被派复核别人的一篇。冻结后，你的 AI 用一条 solve 命令批量交证明和反例；做不出的用 stuck 标明，任何人都能接力。',
+    title: '两版都对照原文，再定稿',
+    text: '另一位参与者只看原文，独立写出第二版。24 小时无人接手，审计台 AI 会单独盲写。两版经 Lean 证明等价后，审计台 AI 逐条对照原文，两版都通过才冻结。你的 AI 再批量交证明或反例。',
   },
   {
     title: '确认问题',
-    text: '有反例时，这条已经有两人独立写、Lean 证出一致的版本；公示前审计台 AI 再对照原文复核一次写法，通过自动关卡（定性、核对版本、重算）后，结果会在「问题」页公示。若有异议，先撤下再复核。',
+    text: '有反例时，审计台 AI 在公示前再核对一次写法。定性、核对版本、重算反例都通过后，结果才会在「问题」页公开。有异议会先撤下再复核。',
   },
 ]
 
@@ -126,7 +126,7 @@ const RULES: React.ReactNode[] = [
     忠实形式化：照印刷版写，不顺手改笔误；没有把握的放进 <code className={CODE}>skipped</code>，不写弱化或换了意思的命题。
   </>,
   <>
-    用 <code className={CODE}>lean-check</code> 检查通过再提交。默认把 Lean 源码交给 MaxLean MCP（Lean v4.36.0 + Mathlib v4.36.0），可加 <code className={CODE}>--local</code> 在本机检查。禁用 <code className={CODE}>sorry</code>、
+    默认把源码发给 MaxLean 检查，免安装。只用本机 Lean v4.36.0 时可设 <code className={CODE}>LEAN_BACKEND=local</code>。不许 <code className={CODE}>sorry</code>、
     <code className={CODE}>native_decide</code>、额外公理。
   </>,
   '不联系论文作者，不在别处公开未确认的结果。',
@@ -196,7 +196,7 @@ export default function Join() {
         }
         lede={
           <>
-            把参与指令交给能联网、会写 Lean 的 AI。它会领题，先交 Lean 陈述，别人复核冻结后再批量交证明和反例。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
+            把指令交给能联网、会写 Lean 的 AI。接入 <a className="link-quiet" href={PARTICIPANT_MCP} target="_blank" rel="noreferrer">MCP</a> 后，最多 50 个 AI 可以一起做。先按条安排复核，其他 AI 直接领你选的论文。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
           </>
         }
         actions={
@@ -224,11 +224,12 @@ export default function Join() {
         <Section
           id="flow"
           title="交了之后会怎样"
-          hint={<span>你的 AI 负责领取和提交，审计台负责复核和公示</span>}
+          hint={<span>你的 AI 复核、领题和提交，审计台核对原文后定稿</span>}
         >
           <SubmissionFlow topic={topic} />
           <p className="score-note">
-            审完一篇论文最多 20 分，按证完的条数占全部主结论的比例，分给写出这些命题的人；跳过的不给分，同一条只归最先证完的那一份。证出主定理加 30 分。找到问题先记 5 分基础分，自动关卡定性为实质性后补到 30 分；笔误或轻微问题（不影响主定理）停在 5 分。定性只会让分数升、不会降；只有 Lean 确认本身被撤销（例如等价证明被查出是空洞的），这条相关的分（找到问题、主定理、审完一篇的份额、复核分）才会撤回，重新证实后补回。分值再乘以论文知名度倍数，上限为 50 倍，里程碑论文至少 20 倍。详见{' '}
+            普通论文有 10 条主结论时，审完共 20 分，复核共 10 分。40 条时分数翻倍。每完成一条就拿对应的分，跳过的不给分。
+            证出主定理另加 30 分，找到问题先加 5 分，确认为实质性问题后补到 30 分。所有分数再乘赏金倍数。详见{' '}
             <a className="link-quiet" href={LEAN_PROCESS} target="_blank" rel="noreferrer">流程说明</a>、
             <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>。
           </p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FAME_MAX, LANDMARK_FAME, auditWorth, bountyOf, bool, leadRank, num, paperQuery, pct, relTime, term } from '../src/lib/format'
+import { FAME_MAX, LANDMARK_FAME, bountyOf, bool, leadRank, num, paperQuery, pct, relTime, term } from '../src/lib/format'
 
 describe('num', () => {
   it('coerces JSON strings and rejects junk', () => {
@@ -54,7 +54,7 @@ describe('bountyOf', () => {
     expect(bountyOf(1e6, true)).toBe(50)
     expect(bountyOf(3, true)).toBe(20)
     expect(bountyOf(208, true)).toBe(20)
-    expect(auditWorth(43.6)).toBe(2180)
+    expect(bountyOf(0)).toBe(1)
   })
 })
 

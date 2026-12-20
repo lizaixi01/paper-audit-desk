@@ -5,7 +5,7 @@
 规则（审核作废不得分、赏金倍数、笔误十分之一……）完全一致。Python 时期的线索分不算。
 
 每一行的日期（北京时间）：
-- audit（ref=A<n>）：审完那天，即这份形式化里最后一条证明或证伪通过的那天
+- audit：各条原文结论证完且验收生效的日期。老记录没有 at 时按形式化里最后一次证明或证伪通过日期。
 - main（ref=命题）：主定理证明通过那天
 - problem、problem_misprint（ref=命题）：反例通过、独立复核确认两件事都完成那天，补分也记在同一天
 - formalise（ref=A<n>）：这份形式化最早一条命题被审核冻结的那天
@@ -98,7 +98,9 @@ def aggregate(issues, lean, credits, *, strict=False):
         if cr.get('source', 'desk') != 'desk':   # AI4math 导入的早期记录：不计分，不进热力图
             continue
         c = claims.get(ref) or {}
-        if kind == 'audit':
+        if kind in ('audit', 'peer') and cr.get('at'):
+            t = cr['at']
+        elif kind == 'audit':
             t = max([(x.get('result') or {}).get('at', '') for x in claims.values()
                      if x.get('form') == ref and x.get('status') in ('proved', 'refuted')] or [''])
         elif kind == 'formalise':

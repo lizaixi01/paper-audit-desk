@@ -2559,6 +2559,34 @@
      "why": "论文中的数值仿真曲线（PennyLane 拟合实验与随机系数采样）以及第 4 节的实践讨论不包含可形式化验证的数学定理。"
     }
    ]
+  },
+  "A8681": {
+   "skipped": [
+    {
+     "label": "Proposition 2.1",
+     "why": "背景引用结果（LCD 的 Gram 矩阵刻画，引自 [1][2]），非本文新结论；其所需方向已在证明内部直接建立。"
+    },
+    {
+     "label": "Proposition 2.2",
+     "why": "背景引用结果（渐近 Gilbert-Varshamov 界，引自 [18]），非本文新结论。"
+    },
+    {
+     "label": "Proposition 2.3",
+     "why": "背景引用结果（TVZ 界，引自 [22]），非本文新结论；Corollary 4.5/4.10 的 TVZ 下界部分依赖它。"
+    },
+    {
+     "label": "Proposition 2.4",
+     "why": "背景引用结果（Jin-Xing 的结果，引自 [11]），非本文新结论。"
+    },
+    {
+     "label": "Corollary 4.5 (TVZ lower bound part)",
+     "why": "alpha 等式已形式化为 claim_7；下界 alpha>=1-delta-1/A(q) 是等式与引用结果 Proposition 2.3 的直接推论，未单独形式化。"
+    },
+    {
+     "label": "Corollary 4.10 (TVZ lower bound part)",
+     "why": "alpha 等式已形式化为 claim_12；下界部分同上，依赖引用结果 Proposition 2.3。"
+    }
+   ]
   }
  },
  "claims": {
@@ -3137,10 +3165,42 @@
     "errors": []
    },
    "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
-    ]
+    "tries": 1,
+    "errors": []
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The determinant display after Theorem 3 in Section 3 has sign slips: the correct identity is det(A+(-λ-1)D)=(-1)^n(∏ d_i)det(ℒ_norm+λI), rather than the printed determinant involving det(ℒ-λI) without the (-1)^n factor. This display is used only to infer normalized-Laplacian cospectrality from A+tD cospectrality, and the corrected identity preserves the intended conclusion. The paper's main theorem, Theorem 1, does not rely on this display and is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.37236/718",
+      "venue": "The Electronic Journal of Combinatorics",
+      "year": 2011,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: complete graph K_2, lambda = 1\ndegrees: [1, 1]\nA + (-lambda - 1)D = [[Fraction(-2, 1), Fraction(1, 1)], [Fraction(1, 1), Fraction(-2, 1)]]\nL_norm - lambda I = [[Fraction(0, 1), Fraction(-1, 1)], [Fraction(-1, 1), Fraction(0, 1)]]\ndet(A + (-lambda - 1)D) = 3\n(prod_i d_i) det(L_norm - lambda I) = -1\nThe two sides differ exactly as rational numbers.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import isqrt\n\n\ndef det2(m):\n    return m[0][0] * m[1][1] - m[0][1] * m[1][0]\n\n\n# Counterexample from the Lean refutation: G = K_2 and lambda = 1.\nn = 2\nadj = [[False if i == j else True for j in range(n)] for i in range(n)]\n\n# Follow the paper's definitions.\ndegrees = [sum(1 for j in range(n) if adj[i][j]) for i in range(n)]\n\n# Degrees are positive; here both are 1, so all square roots are exact integers.\nsqrt_deg = []\nfor d in degrees:\n    r = isqrt(d)\n    if r * r != d:\n        raise ValueError(\"This exact check requires perfect-square degrees.\")\n    sqrt_deg.append(Fraction(r, 1))\n\nA = [\n    [Fraction(1 if adj[i][j] else 0) for j in range(n)]\n    for i in range(n)\n]\nD = [\n    [Fraction(degrees[i]) if i == j else Fraction(0) for j in range(n)]\n    for i in range(n)\n]\n\n# Paper's normalized Laplacian:\n# L_norm = D^{-1/2}(D-A)D^{-1/2}.\nnormalized_L = [[Fraction(0) for _ in range(n)] for _ in range(n)]\nfor i in range(n):\n    for j in range(n):\n        if i == j:\n            normalized_L[i][j] = Fraction(1, 1)\n        else:\n            normalized_L[i][j] = -A[i][j] / (sqrt_deg[i] * sqrt_deg[j])\n\nlam = Fraction(1, 1)\n\n# Left side: det(A + (-lambda - 1) D).\nfactor = -lam - Fraction(1, 1)\nleft_matrix = [\n    [A[i][j] + factor * D[i][j] for j in range(n)]\n    for i in range(n)\n]\nleft_value = det2(left_matrix)\n\n# Right side: (prod_i d_i) det(L_norm - lambda I).\nnormalized_minus_lambda = [\n    [\n        normalized_L[i][j] - (lam if i == j else Fraction(0))\n        for j in range(n)\n    ]\n    for i in range(n)\n]\ndegree_product = Fraction(1, 1)\nfor d in degrees:\n    degree_product *= d\nright_value = degree_product * det2(normalized_minus_lambda)\n\nprint(\"Instance: complete graph K_2, lambda = 1\")\nprint(\"degrees:\", degrees)\nprint(\"A + (-lambda - 1)D =\", left_matrix)\nprint(\"L_norm - lambda I =\", normalized_minus_lambda)\nprint(\"det(A + (-lambda - 1)D) =\", left_value)\nprint(\"(prod_i d_i) det(L_norm - lambda I) =\", right_value)\nprint(\"The two sides differ exactly as rational numbers.\")\n\nif left_value != right_value:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节 Theorem 3 后的行列式等式，在 G=K_2 且 λ=1 时，det(A+(-λ-1)D) 按等号应等于右侧值 -1，实际计算为 3。",
+    "at": "2026-12-20T04:24:54Z",
+    "passed": true,
+    "publish_at": "2026-12-20T04:24:54Z"
    }
   },
   "A1749.claim_1": {
@@ -20436,7 +20496,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -20798,7 +20858,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -24673,7 +24733,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -30544,7 +30604,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -30592,7 +30652,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
@@ -39955,6 +40015,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section 3.2 the paper prints the output variables as $a_i=c_{i,n}$ (column entries), while its own wording says they are the “last row” and the recurrence requires $a_i=c_{n,i}$ (formalised as $c\\,n\\,(i+1)$). The Lean refutation targets the printed column index, whereas the corrected row-index statement is proved. This is an index-transposition slip and does not affect the main result, Theorem 2.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ipl.2011.02.001",
+      "venue": "Information Processing Letters",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=2, s=1, f constant true, w=(False, False)\nb_i = [1, 1]\nsorted b_i descending = [1, 1]\npaper outputs a_i=c_{i,n} = [0, 1]\nactual s(f,w)=0; actual s(f,w)<=s is True\nf(w)=True; paper implementation evaluates to False\nglobal actual condition = True\nglobal printed conjunction = False\nThe displayed a_i=c_{i,n} outputs do not give the sorted a_i and make the printed constraint false although the actual sensitivity constraint is true.\nCONFIRMED\n",
+     "script": "from itertools import product\n\n# Paper definitions:\n# w is a bit string of length n, w^{{i}} flips bit i (1-based in paper).\n# f is a Boolean function.\n# s(f,w) = number of coordinates i for which f(w^{{i}}) != f(w).\n\nn = 2\ns = 1\nf = lambda w: True          # Lean counterexample: constant true on Fin 2\nw0 = (False, False)\n\ndef flip_one(w, i0):\n    \"\"\"Flip coordinate i0 (0-based).\"\"\"\n    v = list(w)\n    v[i0] = not v[i0]\n    return tuple(v)\n\ndef sensitivity_at(f, w):\n    base = f(w)\n    return sum(f(flip_one(w, i)) != base for i in range(len(w)))\n\n# Paper: b_i denotes f(w^{{i}}), i = 1,...,n.\nb = [f(flip_one(w0, i)) for i in range(n)]\n\n# Paper dynamic-programming table c_{i,j}:\n# c_{i,j}=1 iff at least j of b_1,...,b_i are 1.\n# Base: c_{i,0}=1 and c_{i,j}=0 for i<j.\n# Recurrence: c_{i,j} = (c_{i-1,j-1} and b_i) or c_{i-1,j}.\nc = [[False] * (n + 1) for _ in range(n + 1)]\nfor i in range(n + 1):\n    c[i][0] = True\n\nfor i in range(1, n + 1):\n    for j in range(1, i + 1):\n        c[i][j] = ((c[i - 1][j - 1] and b[i - 1])\n                   or (c[i - 1][j] if j <= n else False))\n\n# Displayed output indices in the paper: a_i = c_{i,n}, i=1,...,n.\nprinted_a = [c[i][n] for i in range(1, n + 1)]\n\n# The genuinely descending-sorted b_i's.\nsorted_a = sorted(b, reverse=True)\n\n# Paper's printed implementation for s(f,w) <= s:\n# (!f(w) & !a_{s+1}) | (f(w) & a_{n-s}), with 1-based a indices.\nfw = f(w0)\nprinted_expr = ((not fw and not printed_a[s]) or\n                (fw and printed_a[n - s - 1]))\n\nactual_count = sensitivity_at(f, w0)\nactual_statement = (actual_count <= s)\n\n# Check every w as in the global constraint; here f is constant, but do it exactly.\nglobal_printed_ok = True\nglobal_actual_ok = True\nfor w in product((False, True), repeat=n):\n    bw = [f(flip_one(w, i)) for i in range(n)]\n    cw = [[False] * (n + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        cw[i][0] = True\n    for i in range(1, n + 1):\n        for j in range(1, i + 1):\n            cw[i][j] = ((cw[i - 1][j - 1] and bw[i - 1]) or cw[i - 1][j])\n    aw = [cw[i][n] for i in range(1, n + 1)]\n    fval = f(w)\n    expr = ((not fval and not aw[s]) or\n            (fval and aw[n - s - 1]))\n    global_printed_ok &= expr\n    global_actual_ok &= (sensitivity_at(f, w) <= s)\n\nprint(f\"n={n}, s={s}, f constant true, w={w0}\")\nprint(f\"b_i = {[int(x) for x in b]}\")\nprint(f\"sorted b_i descending = {[int(x) for x in sorted_a]}\")\nprint(f\"paper outputs a_i=c_{{i,n}} = {[int(x) for x in printed_a]}\")\nprint(f\"actual s(f,w)={actual_count}; actual s(f,w)<=s is {actual_statement}\")\nprint(f\"f(w)={fw}; paper implementation evaluates to {printed_expr}\")\nprint(f\"global actual condition = {global_actual_ok}\")\nprint(f\"global printed conjunction = {global_printed_ok}\")\n\nif global_actual_ok and not global_printed_ok:\n    print(\"The displayed a_i=c_{i,n} outputs do not give the sorted a_i and make the printed constraint false although the actual sensitivity constraint is true.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3.2节中关于约束 s(f,w)≤s 的显示输出索引实现 a_i=c_{i,n}，在 n=2、s=1、f 恒为真、w=(0,0) 时，单独该约束的真值应为 true（因为 s(f,w)=0≤1），实际是 false（c_{1,2}=false 使 f(w)∧a_{n-s}=false）。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5108.claim_19": {
@@ -44329,6 +44423,46 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Section 2 tensors (iii) 等式按印刷版要求严格保持所有张量；最小范数自模上的常顶映射保 Q 序，但零标量已使等式失效，属旁支性质。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "第2节 tensor 第(iii)项对一般 Q-order-preserving map 要求张量等式。取 Q=X=Y={0,1}、乘法和张量均为 min、Q-order 为 x⇒y，f 恒为1。f 保持 Q-order，但 r=0,x=1 时 min(0,f(1))=0，f(min(0,1))=1。一般的正确条件是 r⊗f(x)≤f(r⊗x)，可由张量伴随关系直接推出双向。该项属于背景性质；同一节已另行陈述左伴随保张量，Q-Mod 同态仍由保任意并和保张量等式定义，后文主结论使用这些较强性质，修正不改变主定理范围。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2021.11.007",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\nQ = (0, 1)\nsup = lambda xs: max(xs, default=0)\nsets = [tuple(x for x, b in zip(Q, mask) if b) for mask in product((0, 1), repeat=2)]\nmul = min\nimp = lambda x, y: int(x <= y)\ntensor = mul\n# Q is a complete lattice and min distributes over all finite joins (including empty).\nassert all(mul(r, sup(S)) == sup(mul(r, s) for s in S) for r in Q for S in sets)\nassert all(imp(tensor(r, x), y) == imp(r, imp(x, y)) for r, x, y in product(Q, repeat=3))\n# Weights and their enriched suprema in the self-enrichment Q.\nfor w in product(Q, repeat=2):\n    if all(mul(w[y], imp(x,y)) <= w[x] for x,y in product(Q,repeat=2)):\n        assert any(all(imp(z,y)==min(imp(w[x],imp(x,y)) for x in Q) for y in Q) for z in Q)\nf = lambda x: 1\nassert all(imp(x, y) <= imp(f(x), f(y)) for x, y in product(Q, repeat=2))\nlhs, rhs = tensor(0, f(1)), f(tensor(0, 1))\nprint('Q-order preserving:', True, 'tensor equality at r=0,x=1:', lhs, rhs)\nassert lhs == 0 and rhs == 1\nprint('CONFIRMED')\n",
+     "output": "Q-order preserving: True tensor equality at r=0,x=1: 0 1\nCONFIRMED\n"
+    },
+    "fact": "第2节 tensor 第(iii)项对一般 Q-order-preserving map 要求张量等式。取 Q=X=Y={0,1}、乘法和张量均为 min、Q-order 为 x⇒y，f 恒为1。f 保持 Q-order，但 r=0,x=1 时 min(0,f(1))=0，f(min(0,1))=1。一般的正确条件是 r⊗f(x)≤f(r⊗x)，可由张量伴随关系直接推出双向。该项属于背景性质；同一节已另行陈述左伴随保张量，Q-Mod 同态仍由保任意并和保张量等式定义，后文主结论使用这些较强性质，修正不改变主定理范围。",
+    "at": "2026-12-20T08:47:32Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:47:32Z"
    }
   },
   "A5556.claim_73": {
@@ -47099,35 +47233,115 @@
   },
   "A7442.claim_1": {
    "original": "Lemma 4. (1) For any fixed s > 0, g(b, s) is increasing in b; (2) For any fixed integer b ≥ 1, g(b, s) is minimized at s = 1; (3) For all integers b ≥ 1 and s > 0, g(b, s) ≥ g(1, 1) = 1 − 1/e; (4) When s > 1, g(b, s) ≥ 1 − exp(−b ln s(1 − o(1))), where o(1) vanishes when s → ∞; (5) When s = 1, g(b, 1) ≥ 1 − 1/sqrt(2π(b−1)) with b > 1; (6) When 0 < s < 1, g(b, s) ≥ 1 − exp(− b/(2s) (1 − s)^2). Here g(b, s) = max{s,1} · E[min{Pois(b/s), b}]/b for integer b ≥ 1, s > 0.",
-   "plain": "定义 poissonPMF μ k = e^{-μ} μ^k / k!，poissonTruncMean μ b = Σ_{k≥0} poissonPMF μ k · min(k,b)，gFn b s = max{s,1} · poissonTruncMean (b/s) b / b。claim_1 是这六条性质的合取：(1) 固定 s>0，gFn b s 对 b≥1 单调不减；(2) 固定 b≥1，gFn b 1 ≤ gFn b s 对所有 s>0；(3) 对 b≥1,s>0 有 1−e^{-1} ≤ gFn b s，并单列 gFn 1 1 = 1−e^{-1}；(4) 把 o(1) 读成 ε–S 形式：∀ε>0, ∃S>1, ∀s>S, ∀b≥1, 1−exp(−b ln s(1−ε)) ≤ gFn b s；(5) b>1 时 1−1/√(2π(b−1)) ≤ gFn b 1；(6) 0<s<1 时 1−exp(−(b/(2s))(1−s)^2) ≤ gFn b s。"
+   "plain": "定义 poissonPMF μ k = e^{-μ} μ^k / k!，poissonTruncMean μ b = Σ_{k≥0} poissonPMF μ k · min(k,b)，gFn b s = max{s,1} · poissonTruncMean (b/s) b / b。claim_1 是这六条性质的合取：(1) 固定 s>0，gFn b s 对 b≥1 单调不减；(2) 固定 b≥1，gFn b 1 ≤ gFn b s 对所有 s>0；(3) 对 b≥1,s>0 有 1−e^{-1} ≤ gFn b s，并单列 gFn 1 1 = 1−e^{-1}；(4) 把 o(1) 读成 ε–S 形式：∀ε>0, ∃S>1, ∀s>S, ∀b≥1, 1−exp(−b ln s(1−ε)) ≤ gFn b s；(5) b>1 时 1−1/√(2π(b−1)) ≤ gFn b 1；(6) 0<s<1 时 1−exp(−(b/(2s))(1−s)^2) ≤ gFn b s。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7442,
+     "verdict": "ok",
+     "note": "The paper states: “For any fixed s>0, g(b,s) is increasing in b; ... For all integers b ≥ 1 and s>0, g(b,s) ≥ g(1,1)=1−1/e; ... When s>1, g(b,s) ≥ 1−exp(−b ln s(1−o(1))) ...”. The Lean proposition reproduces all six parts, including the strict domain b > 1 in part (5) and 0 < s < 1 in part (6), and formalizes the little-o assertion by the standard ε-eventual bound. All divisions and logarithms occur on positive arguments, and the natural-number b is restricted to at least 1 wherever it is used as a denominator.",
+     "readback": "For positive real s and positive integer b, define g(b,s) = max{s,1} · E[min(Pois(b/s), b)] / b. The Lean proposition says that g is nondecreasing in b ≥ 1 for fixed s > 0; that s = 1 minimizes g(b,s) over s > 0 for every b ≥ 1; that g(b,s) ≥ 1 − e^{-1} for all b ≥ 1 and s > 0, with g(1,1) = 1 − e^{-1}; that for every ε > 0 there is S > 1 such that for all s > S and all b ≥ 1, g(b,s) ≥ 1 − exp(−b log(s)(1 − ε)); that g(b,1) ≥ 1 − 1/sqrt(2π(b−1)) for every integer b > 1; and that g(b,s) ≥ 1 − exp(−(b/(2s))(1−s)^2) for every b ≥ 1 and 0 < s < 1.",
+     "at": "2026-12-20T03:12:39Z"
+    }
+   ]
   },
   "A7449.claim_2": {
    "original": "Lemma 1. Suppose that n ≥ 1 and d ≥ 0 are integers, P is a multilinear polynomial in n variables of total degree at most d over a field F, and A ⊆ F^n is a set with |A| > 2 Σ_{0≤i≤d/2} C(n,i). If P(a − b) = 0 for all a, b ∈ A with a ≠ b, then also P(0) = 0.",
-   "plain": "n≥1, d≥0；F 为任意域，P : MvPolynomial (Fin n) F；multilinear 用 ∀i, MvPolynomial.degreeOf i P ≤ 1 表示，totalDegree P ≤ d；A : Finset (Fin n → F) 满足 |A| > 2·Σ_{i=0}^{⌊d/2⌋} C(n,i)（d/2 为自然数除法即下取整）；若对 A 中所有 a≠b 有 P(a−b)=0（a−b 为逐坐标差，P(0) 为在零向量处求值），则 P(0)=0。"
+   "plain": "n≥1, d≥0；F 为任意域，P : MvPolynomial (Fin n) F；multilinear 用 ∀i, MvPolynomial.degreeOf i P ≤ 1 表示，totalDegree P ≤ d；A : Finset (Fin n → F) 满足 |A| > 2·Σ_{i=0}^{⌊d/2⌋} C(n,i)（d/2 为自然数除法即下取整）；若对 A 中所有 a≠b 有 P(a−b)=0（a−b 为逐坐标差，P(0) 为在零向量处求值），则 P(0)=0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "problem",
+     "note": "The paper says “A⊆F^n is a set with |A|>2∑...”, without assuming A is finite, whereas the Lean statement quantifies only over `A : Finset`. Thus the stated type/range is narrower than the printed lemma, even though the infinite case would follow by applying the finite case to a large finite subset.",
+     "readback": "For all integers n ≥ 1 and d ≥ 0, every field F, every multilinear polynomial P in n variables of total degree at most d, and every finite subset A of F^n with |A| > 2∑_{i=0}^{⌊d/2⌋} C(n,i), if P(a−b)=0 for all distinct a,b in A, then P(0)=0.",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7504.claim_2": {
    "original": "A permutation $p$ is indecomposable if and only if $N(p)$ is indecomposable.",
-   "plain": "对任意 $n$ 和 $n$-置换 $p$，p 不可分解当且仅当它的规范化 N(p) 不可分解。原文的不可分解指不能切成前后两段使前段所有元素都大于后段所有元素；N(p) 取 p 所在等价类中唯一的 132-avoiding 置换。"
+   "plain": "对任意 $n$ 和 $n$-置换 $p$，p 不可分解当且仅当它的规范化 N(p) 不可分解。原文的不可分解指不能切成前后两段使前段所有元素都大于后段所有元素；N(p) 取 p 所在等价类中唯一的 132-avoiding 置换。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper states: \"A permutation p is indecomposable if and only N(p) is indecomposable.\" The Lean indecomposability condition is the stated existence of a cut with every entry before the cut larger than every entry after it, and N is defined via the same-class 132-avoiding permutation. The statement matches.",
+     "readback": "For every n and every n-permutation p, p is indecomposable if and only if its normalization N(p), namely the 132-avoiding permutation in its class, is indecomposable.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7529.claim_4": {
    "original": "k ≥ c (√2)^{t²−3t+2} implies a k-colouring of K_{2^k+1} of odd girth > 2^t.",
-   "plain": "常数 c 取证明末尾的精确无穷乘积 ∏_{i≥0}(1+2⁻ⁱ)，不用近似值替代。t 和 k 为正整数，指数用 (t−1)(t−2) 表示，t=1 时指数为零。奇围长严格大于 2^t 写成至少 2^t+1。"
+   "plain": "常数 c 取证明末尾的精确无穷乘积 ∏_{i≥0}(1+2⁻ⁱ)，不用近似值替代。t 和 k 为正整数，指数用 (t−1)(t−2) 表示，t=1 时指数为零。奇围长严格大于 2^t 写成至少 2^t+1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Corollary 6：证明最后明确 c=∏_{i≥0}(1+1/2^i)≈4.7685，HasProd 保留该定义。t≥1 时自然数表达 (t−1)(t−2) 与 t²−3t+2 一致（t=1,2 时均0）；整数 odd girth 严格大于 2^t 等价于 ≥2^t+1。",
+     "readback": "存在正数 c，它是从 i=0 起的无穷乘积 ∏(1+2^(−i))。对正整数 t,k，若 k 不小于 c 乘 √2 的 (t−1)(t−2) 次幂，则有 2^k+1 顶点的完全图 k 色染色，所有单色奇圈长度至少 2^t+1。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7559.claim_2": {
    "original": "Lemma 3.2 Let G be a graph on n vertices with m edges, then LEL(G) ≤ √(2m) < 2m.",
-   "plain": "同上 LEL 定义。claim_2：LEL G ≤ √(2m) ∧ √(2m) < 2m（m = G.edgeFinset.card）。照印刷版写，没有加 m>0 的前提（m=0 时第二个不等式不成立）。"
+   "plain": "同上 LEL 定义。claim_2：LEL G ≤ √(2m) ∧ √(2m) < 2m（m = G.edgeFinset.card）。照印刷版写，没有加 m>0 的前提（m=0 时第二个不等式不成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7559,
+     "verdict": "problem",
+     "note": "Lemma 3.2 原始 TeX 是 LEL(G)\\leq\\sqrt{2}m<2m，根号只覆盖 2，两个 m 均是乘数。应按印版保留严格小于及 m=0 的边界，这是独立于误读上界的真实问题。",
+     "readback": "Lean 声称 LEL≤√(2m)<2m。",
+     "at": "2026-12-20T09:01:57Z"
+    }
+   ]
   },
   "A7572.claim_5": {
    "original": "Two new points z₁≠z₂: |X₁|+|X₂|≥|X|−2 and both augmented sets have supporting hyperplanes.",
-   "plain": "第 4 页。两个新增点都加入每一部分，允许丢掉至多两个原顶点。两部分互不相交。"
+   "plain": "第 4 页。两个新增点都加入每一部分，允许丢掉至多两个原顶点。两部分互不相交。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7572,
+     "verdict": "ok",
+     "note": "Lemma 3。基数不等式等价地写成 |X|≤|A|+|B|+2，避免自然数截断。",
+     "readback": "若 X 的凸包含两个不同且不在 X 中的整数点 u,v，则可取 X 中两个互不相交的子集，总点数至少 |X|−2，分别加入 u,v 均保持支撑超平面性质。",
+     "at": "2026-12-20T09:24:08Z"
+    }
+   ]
   },
   "A7585.claim_2": {
    "original": "Lemma 2.10 Let G be a right brace. (i) ρ_a(x + y) = ρ_a(x) + ρ_a(y), that is ρ_a is an automorphism of the abelian group (G, +). (ii) ρ_a ρ_b = ρ_{ba}, that is the map ρ : G → Sym G, defined by ρ(a) = ρ_a, is an antihomomorphism of groups.",
-   "plain": "同上，IsRightBrace 即原文 (2)：(a+b)c+c = ac+bc。ρ_a(x)=x*a + (-a)（对应 ba−a）。claim_2：在 right brace 中，(i) 每个 ρ_a 是 (G,+) 的双射，(ii) ρ_a ∘ ρ_b = ρ_{ba}（反同态）。"
+   "plain": "同上，IsRightBrace 即原文 (2)：(a+b)c+c = ac+bc。ρ_a(x)=x*a + (-a)（对应 ba−a）。claim_2：在 right brace 中，(i) 每个 ρ_a 是 (G,+) 的双射，(ii) ρ_a ∘ ρ_b = ρ_{ba}（反同态）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7585,
+     "verdict": "problem",
+     "note": "The paper states: “ρ_a(x+y)=ρ_a(x)+ρ_a(y), that is ρ_a is an automorphism of the abelian group (G,+).” The Lean assertion retains bijectivity and the antihomomorphism law ρ_a∘ρ_b=ρ_{ba}, but omits the assertion that `rho a` preserves addition. Hence the Lean proposition does not state all of what Lemma 2.10 prints.",
+     "readback": "The Lean proposition says that for every type G equipped with an additive abelian group structure and a multiplicative group structure, if G satisfies the right-brace axiom (a+b)·c+c = a·c+b·c for all a,b,c, then for every a the map x ↦ x·a−a is bijective, and for all a,b the composite of x ↦ x·a−a after x ↦ x·b−b equals x ↦ x·(b·a)−(b·a).",
+     "at": "2026-12-20T09:35:41Z"
+    }
+   ]
   },
   "A7603.claim_4": {
    "original": "n−1 ≤ m < n choose 2. For a = floor((2n−1−√((2n−1)²−8m))/2), ξᶜ(G) ≥ 4m−a(n−1). Equality iff G belongs to the join family K_a ∨ H with m edges.",
-   "plain": "给定顶点数和边数，用公式算出 a。取等号的图由 a 个全邻接顶点和其余顶点间的子图组成。"
+   "plain": "给定顶点数和边数，用公式算出 a。取等号的图由 a 个全邻接顶点和其余顶点间的子图组成。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "Proposition 3 defines a by the same floor expression and states ξ_c(G) ≥ 4m − a(n−1), with equality if and only if G ∈ G(n,m). The multiplication rearrangement in Lean is equivalent; under the edge bound, a is positive and maximal, so the stated universal-vertex set is equivalent to membership in G(n,m), and the radical is nonnegative.",
+     "readback": "For every n, m and connected simple graph G on n vertices whose edge count is m, with n−1 ≤ m < binom(n,2), put a = floor((2n−1−sqrt((2n−1)^2−8m))/2). Then ξ(G)+a(n−1) ≥ 4m, with equality if and only if G has a set of a vertices each adjacent to every other vertex, equivalently G is K_a joined to a graph H on n−a vertices with the prescribed remaining number of edges.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7635.claim_5": {
    "original": "Let $P_n$ denote the set of even trigonometric polynomials $f_n(\\varphi)=\\sum_{k=0}^n a_k\\cos(k\\varphi)$ of degree $n$ having each $a_k\\geq0$ and $a_1>a_0$, and let \\[ V = \\lim_{n\\to\\infty} \\inf_{f_n\\in P_n} \\frac{f_n(0)-a_0}{(\\sqrt{a_1}-\\sqrt{a_0})^2}. \\] Then $34.468305 < V < 34.4889920009$.",
@@ -47690,9 +47904,6 @@
    "original": "p. 8, ll. 536–538. Convergence of the weighted series.",
    "plain": "按 |M(2i+1,i+1)| 计数，再乘以 φ 的负 i 次幂，级数收敛。"
   },
-  "A1640s6.claim_1": {
-   "original": "Let $\\lambda\\vdash n$ be a partition of $n$ and $A\\subseteq[n]$   such that $\\lambda(A)=\\lambda$. Then \n\\[\n\\indicator{Q(A)}=\\indicator{C_\\lambda}.\n\\]"
-  },
   "A8373.claim_6": {
    "original": "The minimum source-DC cut in $\\mathcal{G}(k,n-k,r,d)$ is at least $M$, when $d\\le n-\\left\\lceil\\frac{k}{r}\\right\\rceil-k+2$.",
    "plain": "在附录 C 的信息流图 $\\mathcal{G}(k, n-k, r, d)$ 中（假设 $(r+1) \\mid n$、$k \\ge 1$、$r \\ge 1$、$1 \\le d \\le n$、$M > 0$；注：原文第 1114 行写 $\\Gamma_j^{\\mathrm{in}}, \\Gamma_j^{\\mathrm{out}}, j \\in [n]$ 为笔误，与第 1123-1124 行容量定义一致应为 $j \\in [n/(r+1)]$），当 $d \\le n - \\lceil k/r \\rceil - k + 2$ 时，任意将全体源节点 $\\{X_i\\}$ 与任一数据收集器 $\\mathrm{DC}_D$（$|D| = n - d + 1$）分离的割 $(U, U^c)$ 其容量均至少为 $M$（在 $\\mathbb{R}_{\\ge 0} \\cup \\{\\infty\\}$ 中衡量）。",
@@ -47865,6 +48076,91 @@
   },
   "A2687s11.claim_1": {
    "original": "\\begin{lem}[Bounds on multiplicative functions]\n\\tLet $k\\in\\N$ and write $\\tau_k$ for the $k$-th divisor function. If $f$ is a multiplicative function such that $0\\le f\\le \\tau_k$, then\n\t\\[\n\t\\sum_{n\\le x} f(n) \\ll_k x \\cdot \\exp\\Big\\{\\sum_{p\\le x}\\frac{f(p)-1}{p}\\Big\\} .\n\t\\]\n\\end{lem}"
+  },
+  "A8650.claim_5": {
+   "original": "Nonlocal majority can be computed using only two (perfect) nonlocal boxes.",
+   "plain": "The protocol runs the Lemma 4 equality protocol and then applies the local flips of the proof: Alice negates her equality bit and xors x1 xor x2 xor x3, Bob xors y1 xor y2 xor y3. Internally the success probability is proved to equal p^2+(1-p)^2 for an imperfect box with exact success probability p, since the majority output is correct exactly when both boxes are correct or both are wrong; Lemma 5 is the case p = 1."
+  },
+  "A8655.claim_2": {
+   "original": "Let k ≥ ℓ. If T^ℓ admits an (n,d)-packing b-coloring such that d + ⌊(b-1)/n⌋ ≤ 2^ℓ, then χ_ρ^{d,n}(S^k) ≤ b.",
+   "plain": "对自然数 k,ℓ,b,n,d：n≥1、d≥1、ℓ≤k；若 T^ℓ（印刷版 S^ℓ 加极端顶点间三条边）存在 (n,d)-packing b-着色（s_i=n+⌊(i-1)/d⌋，照印刷版保留 (n,d) 写法），且 d+⌊(b-1)/n⌋≤2^ℓ，则 S^k 存在 (d,n)-packing b-着色，即 χ_ρ^{d,n}(S^k)≤b。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+  },
+  "A8655.claim_4": {
+   "original": "If k ≥ 2 and n ≥ 2, then χ_ρ^{1,n}(S^k) = 4 if k ≥ 3 and n=2, and 3 otherwise.",
+   "plain": "对自然数 k,n：2≤k、2≤n。若 3≤k 且 n=2，则印刷版 S^k 的 (1,n)-packing 色数恰为 4；否则恰为 3。s_i=1+⌊(i-1)/n⌋。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+  },
+  "A8657.claim_17": {
+   "original": "For Q primes outside {2,3,5}, gamma(A5 x C2 x E_Q) - 9/2 = (sum of 1/(q+1)) - 4/9, with the three comparisons sum < 4/9, sum = 4/9, sum > 4/9 equivalent to gamma < 9/2, gamma = 9/2, gamma > 9/2 respectively.",
+   "plain": "Direct from Corollary 4.2."
+  },
+  "A8657.claim_23": {
+   "original": "D2(d) = 4(d-1)/(4d+1), D3(d) = 15(d-1)/(2(3d+1)), D5(d) = 5(d-1)/(5d+1); for d >= 1 the defects are nonnegative, vanish iff d = 1, and are strictly increasing in d; D2(2) = 4/9, D3(3) = 3/2, D5(5) = 10/13 with 4/9 < 10/13 < 3/2; the least nonzero values along prime powers are bounded below by these; and gamma(A5 x N) = 9/2 - D2(d_2) - D3(d_3) - D5(d_5) + new-prime sum with the corresponding criterion.",
+   "plain": "defect2/3/5 as in claim_19. The prime-power lower bounds are for exponents at least 1."
+  },
+  "A8662.claim_7": {
+   "original": "Let b_1,...,b_t be distinct {0,1}-vectors in a non-degenerate subspace W of F_ell^n such that (b_1.b_1)(b_i.b_j)=(b_1.b_i)(b_1.b_j) != 0 for every i,j. Then dim W >= 2*ceil(log2(t+1))-1.",
+   "plain": "ell prime; non-degenerate spelled out as in the paper; t positive is implicit since b_1 is indexed."
+  },
+  "A8662.claim_14": {
+   "original": "Suppose A is a strong (k-1)-wise ell-eventown on [n], ell divides n and k is odd. Duplicating each member together with its complement on a second copy of [n] gives a strong k-wise ell-eventown on [2n] of the same size.",
+   "plain": "Universe [2n] written Fin (n+n); dupSet is the duplication map."
+  },
+  "A8681.claim_6": {
+   "original": "Let q>3. Then an [n,k,d] Euclidean LCD code over F_q exists if there is an [n,k,d] linear code over F_q.",
+   "plain": "由 Corollary 4.3 的缩放码给出，参数保持由非零缩放保持重量与维数。已证明。"
+  },
+  "A8702.claim_14": {
+   "original": "main.tex L1057–1060. $|E(\\Cn)|=2^{n-1}$. Furthermore,\n$R=|E(\\Cn)|/|\\Cn|\\sim\\sqrt{\\pi n}\\,(n+1)/2^{n+1}$.",
+   "plain": "受限保序映射中复合自身后不变的映射数为 2 的 n−1 次方。其占比与文中给定函数之比趋于 1。"
+  },
+  "A7296s20.claim_1": {
+   "original": "E_n^{*(-k)}(\\lambda)=\\sum_{m=0}^{k}\\binom{k}{m}\\frac{1}{2^{m}}W_n^{(-m)}(\\lambda)."
+  },
+  "A8731.claim_4": {
+   "original": "The regret of OSMD with $F(x) = \\sum_{i=1}^d x_i \\log x_i - \\sum_{i=1}^d x_i$ (and $\\cD = (0, +\\infty)^d$) and any non-negative unbiased loss estimate $\\tz_t(i) \\geq 0$ satisfies $$R_n \\leq \\frac{m \\log \\frac{d}{m}}{\\eta} + \\frac{\\eta}{2} \\sum_{t=1}^n \\sum_{i=1}^d x_t(i) \\tilde{z}_t(i)^2 .$$ In particular, with the estimate \\eqref{eq:semibanditestimate} and $\\eta= \\sqrt{2 \\frac{m \\log{d}{m}}{n d}}$, $$R_n \\leq \\sqrt{2 m d n \\log \\frac{d}{m}} .$$",
+   "plain": "The regret of OSMD with negative entropy F(x) = sum_i (x_i log x_i - x_i) on D = (0,+infty)^d and any non-negative unbiased loss estimate z_tilde_t >= 0 satisfies R_n <= (m log(d/m))/eta + (eta/2) * sum_{t=1}^n sum_{i=1}^d E[x_t(i) z_tilde_t(i)^2] (taking the intended expectation E as in line 486; the printed display omits E, and eta writes log{d}{m} for log(d/m)). In particular, with the semi-bandit estimate (4) and eta = sqrt(2 m log(d/m) / (n d)) (for m < d), R_n <= sqrt(2 m d n log(d/m))."
+  },
+  "A8731.claim_10": {
+   "original": "The following inequality holds for any $x\\ge x_0$ with $x_0\\in(0,1)$: $$-\\log(x) \\le -(x-1)+\\frac{(x-1)^2}{2x_0}.$$",
+   "plain": "For any real x_0 in (0, 1) and any x >= x_0, -log(x) <= -(x - 1) + (x - 1)^2 / (2 x_0)."
+  },
+  "A8747.claim_3": {
+   "original": "Let f^sharp be any l_1-minimizer to (P_1) and rearrange the entries of f^sharp in decreasing order of magnitude |f^sharp|_{(1)} >= ... >= |f^sharp|_{(N)}. Under the hypotheses of Lemma 2.1, the m-th largest entry of f^sharp obeys |f^sharp|_{(m)} <= C_p * R * |T|^{-1/p} for all m > 2|T|.",
+   "plain": "在 Lemma 2.1 的条件下，对满足弱 l_p（或 l_1）条件的信号 f 取前 |T| 大分量支撑集 T，则任意 l_1 极小解 f^sharp 的第 m 大绝对值分量（m > 2|T|）满足 |f^sharp|_{(m)} <= C_p * R * |T|^{-1/p}。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8747,
+    "at": "2026-12-20T08:34:18Z",
+    "module": "Audit.A8747",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A1640s6.claim_1": {
+   "original": "Let $\\lambda\\vdash n$ be a partition of $n$ and $A\\subseteq[n]$ such that $\\lambda(A)=\\lambda$. Then \\[\\indicator{Q(A)}=\\indicator{C_\\lambda}.\\]"
+  },
+  "A3500s19.claim_1": {
+   "original": "If $U=\\{u,v\\}$, then we abbreviate $D(\\{u,v\\})$ to $D(u,v)$（flag.tex 第15-16行）"
+  },
+  "A3420s2.claim_1": {
+   "original": "For the square lattice, $a_{2n} = \\binom{2n}{n} \\sum_{j+k=n} \\left(\\frac{n!}{j!k!}\\right)^2 = \\binom{2n}{n}^2$."
+  },
+  "A3420s4.claim_1": {
+   "original": "However in [GP93] I give the recurrence $S_n^{(d)} = \\sum_{m=0}^n \\binom{n}{m}^2 S_m^{(d-1)}$, where $S_n^{(d)} = \\sum_{k_1+k_2+\\ldots+k_d=n} \\left(\\frac{n!}{k_1!k_2!\\ldots k_d!}\\right)^2$."
+  },
+  "A3500s15.claim_1": {
+   "original": "Table 给出 $\\d(H_k)$ 与 $\\E_\\theta p(F_i,F_j,\\theta,H_k)$（middle3.tex 第63-74行），矩阵给出界 $(3+\\sqrt{2})/2$（第76-81行）"
+  },
+  "A3816s105.claim_1": {
+   "original": "\\begin{equation}\\label{l3sphere}\n\\lVert\\mathbf{x}\\rVert_{3}^{3}=\\lvert x_{1}\\rvert^{3}+\\lvert x_{2}\\rvert\n^{3}+\\dots+\\lvert x_{n}\\rvert^{3}=1\n\\end{equation}\nor a unit sum-of-cubes,\n\\begin{equation}\\label{cubesum}\nx_{1}^{3}+x_{2}^{3}+\\dots+x_{n}^{3}=1. \n\\end{equation}\nEach choice has an advantage: condition \\eqref{l3sphere} defines a\ncompact set while condition \\eqref{cubesum} defines an algebraic set, and both\nresult in scale-invariant eigenvectors.  Condition\n\\eqref{l2sphere} defines a set that is both compact and algebraic, but produces\neigenvectors that are not scale-invariant. These were proposed\nindependently in \\cite{L2,Qi}.\n\nBy considering the stationarity conditions of the Lagrangian,\n$L(\\mathbf{x},\\lambda)=\\mathcal{A}(\\mathbf{x},\\mathbf{x},\\mathbf{x})-\\lambda\nc(\\mathbf{x})$, for $c(\\mathbf{x})$ defined by the conditions in \\eqref{l2sphere},\n\\eqref{l3sphere}, or \\eqref{cubesum}, we obtain the following.\n\n\\begin{definition}\\label{def:Eigl2}\nFix $\\mathbb{F} = \\mathbb{R}$ or $\\mathbb{C}$. The number $\\lambda\\in\\mathbb{F}$ is called an $\\ell^{2}$-\\textbf{eigenvalue} of the tensor $\\mathcal{A}\\in\\mathbb{F}^{n\\times n\\times n}$ and $\\mathbf{0} \\neq \\mathbf{x}\\in\\mathbb{F}^{n}$ its corresponding $\\ell^{2}$-\\textbf{eigenvector} if \\eqref{l2eig} holds.  Similarly, $\\lambda\\in\\mathbb{F}$ is an $\\ell^3$-\\textbf{eigenvalue} and $\\mathbf{0} \\neq \\mathbf{x}\\in\\mathbb{F}^{n}$ its  $\\ell^3$-\\textbf{eigenvector} if\n\\begin{equation}\n\\sum_{i,j=1}^{n}a_{ijk}x_{i}x_{j}=\\lambda x_{k}^{2},\\quad\nk=1,\\dots,n. \\label{l3eig}"
   }
  }
 }

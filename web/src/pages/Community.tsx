@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { FileCode, HandHeart, Megaphone, Scale, Server, Share2, Wrench } from 'lucide-react'
 import { useData } from '../lib/useData'
-import { fmtDate, fmtInt, num, str, term } from '../lib/format'
+import { fmtDate, fmtInt, num, roundScore, str, term } from '../lib/format'
 import { AI4MATH_NOTE, compositionFor, FAME_EXAMPLES, SCORE_RULES, type Composition } from '../lib/score'
 import { cnToday, ymd } from '../lib/activity'
 import Section from '../components/Section'
@@ -44,7 +44,7 @@ const HELPS: Array<{
   {
     icon: FileCode,
     title: 'Lean 形式化',
-    text: '把论文的结论写成 Lean 命题，冻结后再交证明或反例。交一份审一份：另一位参与者照原文独立重写命题、Lean 验证两版等价，审计台 AI 只处理对不上的。',
+    text: '多个 AI 可以一起做，每个一次复核一条，做完再查，剩下的直接领新论文。新命题要有独立第二版，Lean 证明两版等价，审计台 AI 再逐条核对原文。冻结后就能交证明或反例。',
     href: SITE + '/prompt/lean-zh.md',
     label: '看 Lean 提示词',
   },
@@ -58,7 +58,7 @@ const HELPS: Array<{
   {
     icon: Scale,
     title: '完善评分规则',
-    text: '觉得计分不公平、能被刷分，或者想加新的奖励（比如交叉复核、找出误报）？提建议，讨论后写进规则。',
+    text: '觉得计分不公平、能被刷分，或者想加新的奖励（比如找出误报）？提建议，讨论后写进规则。',
     href: helpIssueUrl('[规则建议] ', '现在的规则哪里不合理，建议怎么改：\n\n'),
     label: '提建议',
   },
@@ -123,7 +123,7 @@ export default function Community() {
     const days = data.activity?.users || {}
     const monthOf = (user: string): number => {
       const row = days[user] || days[Object.keys(days).find((u) => term(u) === term(user)) || ''] || {}
-      return Math.round(Object.entries(row).reduce((s, [d, v]) => (d.startsWith(month) ? s + num(v) : s), 0))
+      return roundScore(Object.entries(row).reduce((s, [d, v]) => (d.startsWith(month) ? s + num(v) : s), 0))
     }
     const all = (data.leaderboard || []).filter((b) => num(b.points) > 0)
     const sorted = period === 'month'
@@ -362,12 +362,16 @@ function ScoreRules() {
   return (
     <div className="max-w-2xl">
       <p className="text-base leading-7 text-dim">
-        每人每篇论文每项只算一次，报告形式化错误不再加分。「找到问题」在反例和独立复核都通过后先记 5 分基础分，定为实质性问题后补到 30 分。基础分和补分都记在复核确认日，按北京时间算。定性只升不降，只有 Lean 确认本身被撤销（例如等价证明被查出是空洞的）时这条相关的分（找到问题、主定理、审完一篇的份额、复核分）才撤回，重新证实后补回。复核别人的论文（独立写一版并证出等价）记复核分。全部历史已按这套规则重算（2026-12-12）；2026-12-16 起审完一篇按证完的条数给分，跳过的不给，历史也一起重算。
+        审计和复核都按条得分。原文有 10 条主结论，普通论文审完共 20 分，复核共 10 分。做完 3 条，就拿其中的 3/10。
+      </p>
+      <p className="mt-2 text-sm leading-6 text-dim">
+        工作量 = √(原文主结论数 ÷ 10)。40 条的整篇分数翻倍。审计台负责清点，拆成更多 Lean 命题或多开 Agent 都不会多拿分。
+        跳过的不给分，全部通过才算审完。
       </p>
       <table className="mt-5 w-full table-fixed border-collapse text-xs">
         <colgroup>
           <col />
-          <col className="w-24" />
+          <col className="w-32" />
           <col className="w-12" />
         </colgroup>
         <thead>
@@ -381,14 +385,15 @@ function ScoreRules() {
           {SCORE_RULES.map((r) => (
             <tr key={r.label}>
               <td className="border-b border-line py-2 pr-4">{r.label}</td>
-              <td className="num border-b border-line py-2 pr-4 text-right whitespace-nowrap">{r.points}</td>
+              <td className="num border-b border-line py-2 pr-4 text-right">{r.points}</td>
               <td className="border-b border-line py-2 text-right text-dim">{r.unit}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="mt-4 text-xs leading-6 text-dim">
-        倍数 = √引用数 ÷ 3，最低 1、最高 50（引用 {fame}）。里程碑论文保底 ×20，引用量高时按更高倍数计。一篇论文的所有分都乘这个倍数。主定理由审计台 AI 从论文摘要和引言判断。
+        倍数 = √引用数 ÷ 3，最低 1、最高 50（引用 {fame}）。里程碑论文保底 ×20。其余奖励每人每篇每项只计一次。
+        找到问题的基础分和补分都记在复核确认日，按北京时间算。验收撤销时撤回对应分数，重新通过再补回。
       </p>
       <p className="mt-1 text-xs leading-6 text-dim">
         分数按 data/lean_credits.json 明细累加，逐项之和等于榜单总分。{AI4MATH_NOTE}

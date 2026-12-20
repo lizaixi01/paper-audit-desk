@@ -89,8 +89,8 @@ export const bountyOf = (citations: Num, landmark = false): number => {
 /** 待领池里标为里程碑的论文（spotlight 以「里程碑」开头）。 */
 export const isLandmark = (spotlight: unknown): boolean => str(spotlight).startsWith('里程碑')
 
-/** 审完一篇 + 证出主定理大约能拿的分（20 + 30）× 倍数，取整。 */
-export const auditWorth = (mult: number): number => Math.round(50 * mult)
+/** 审计和复核按条结算，汇总保留到 0.01 分。 */
+export const roundScore = (v: number): number => Math.round(v * 100) / 100
 
 /** 0 有实质性历史线索 · 1 有其他线索 · 2 没有（与 tools/ci.py 的 lead_rank 一致） */
 export const leadRank = (claim?: Claim): number => {

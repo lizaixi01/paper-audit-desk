@@ -10,6 +10,7 @@ import agents  # noqa: E402
 import desk  # noqa: E402
 import ci  # noqa: E402
 import maxlean_mcp  # noqa: E402
+import participant  # noqa: E402
 
 
 def stamp(lean):
@@ -424,6 +425,83 @@ class Checker(unittest.TestCase):
             code, r = self.check('prove', 'A1.claim_1', self.src)
             self.assertEqual((code, r['status'], r['compiled'], r['ok']), (2, 'fault', False, False))
             verify.assert_not_called()
+
+    def test_cli_service_failure_falls_back_only_if_local_ready(self):
+        with mock.patch.dict(desk.os.environ, PAPER_DESK_ROOT=str(desk.ROOT)), \
+                mock.patch.object(desk, 'local_ready', return_value=True) as ready, \
+                mock.patch.object(desk, 'compile_submission') as compile_it:
+            failed = dict(ok=False, fault=True, errors=['timeout'])
+            compile_it.side_effect = [failed, dict(ok=True, errors=[])]
+            code, r = self.check('formalise', self.meta, self.src)
+            self.assertEqual([c.args[0].SUBMISSION_BACKEND for c in compile_it.call_args_list], ['maxlean', 'local'])
+            self.assertEqual((code, r['backend'], r['compiled']), (0, 'local', True))
+            self.assertEqual((r['fallback_from'], r['fallback_reason']), ('maxlean', ['timeout']))
+            ready.return_value = False
+            compile_it.side_effect = [failed]
+            code, r = self.check('formalise', self.meta, self.src)
+            self.assertEqual((code, r['status'], r['backend'], r['compiled']), (2, 'fault', 'maxlean', False))
+
+    def test_cli_compiler_error_does_not_retry_and_keeps_narrow_imports(self):
+        # A2227 中的 1≤s 在完整 Mathlib 中会被解析成另一个记号。
+        self.src.write_text('import Mathlib.Data.Nat.Basic\ndef claim_1 : Prop := ∀ s : ℕ, 1≤s → 0≤s\n')
+        with mock.patch.object(desk, 'fetch', side_effect=self.fetch), \
+                mock.patch.object(desk, 'local_ready', return_value=True) as ready, \
+                mock.patch.object(maxlean_mcp, 'verify_submission', return_value=(
+                    dict(status='REJECTED', reason='type mismatch'), None)) as verify:
+            code, r = self.check('formalise', self.meta, self.src)
+            self.assertEqual((code, r['status'], r['compiled']), (1, 'fail', True))
+            verify.assert_called_once()
+            self.assertTrue(verify.call_args.args[0].startswith('import Mathlib.Data.Nat.Basic\n\n'))
+            ready.assert_not_called()
+
+    def test_mcp_precheck_cached_and_blind(self):
+        task = dict(kind='second', claim='A1.claim_1')
+        with mock.patch.object(participant, 'CHECKED', {}), mock.patch.object(participant, 'source') as load, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify', return_value=dict(status='VERIFIED')) as verify:
+            def check():
+                return participant.check_once({}, task, 'me', 'key', self.src.read_text(), None)
+            r = check()
+            self.assertEqual((r['status'], r['backend'], r['compiled']), ('ok', 'maxlean', True))
+            self.assertEqual(check(), r)
+            verify.assert_called_once()
+            self.assertEqual(verify.call_args.kwargs['timeout_ms'], 4000)
+            self.src.write_text('import Mathlib\ndef claim_1 : Prop := True\ndef claim_2 : Prop := True')
+            self.assertEqual(check()['status'], 'fail')
+            load.assert_not_called()
+            verify.assert_called_once()
+
+    def test_mcp_frozen_module_uses_snapshot_and_its_imports(self):
+        task = dict(kind='solve', form='A2227')
+        lean = 'import Audit.A2227\ntheorem prove_claim_1 : Audit.A2227.claim_1 := trivial'
+        raw = 'import Mathlib.Data.Nat.Basic\nnamespace Audit.A2227\ndef claim_1 : Prop := True\nend Audit.A2227'
+        with mock.patch.object(participant, 'source', return_value=raw) as read, \
+                mock.patch.object(maxlean_mcp, 'verify_submission', return_value=(dict(status='VERIFIED'), None)) as verify:
+            r = participant.check({'ref': 'snapshot'}, task, lean, None)
+            self.assertTrue(r['ok'], r)
+            read.assert_called_once_with('snapshot', 'A2227')
+            self.assertTrue(verify.call_args.args[0].startswith('import Mathlib.Data.Nat.Basic\n\n'))
+
+    def test_mcp_cloud_failure_local_retry_and_no_retry_on_bad_code(self):
+        with mock.patch.object(desk, 'local_ready', return_value=True), \
+                mock.patch.object(desk.shutil, 'which', return_value='lake'), \
+                mock.patch.object(maxlean_mcp, 'verify_submission') as verify, \
+                mock.patch.object(desk.subprocess, 'run') as local:
+            desk.os.environ['LEAN_LSP'] = '0'
+            def check():
+                return participant.check({}, dict(kind='second'), self.src.read_text(), None)
+            verify.return_value = dict(status='REJECTED', reason='bad proof'), None
+            self.assertEqual(check()['status'], 'fail')
+            local.assert_not_called()
+            verify.side_effect = maxlean_mcp.MaxLeanError('offline')
+            local.return_value = subprocess.CompletedProcess([], 0,
+                f"'Audit.A0_{desk.os.getpid()}.claim_1' does not depend on any axioms", '')
+            r = check()
+            self.assertEqual((r['backend'], r['fallback_from'], r['status']), ('local', 'maxlean', 'ok'))
+            self.assertIn('offline', str(r['fallback_reason']))
+            desk.os.environ['MAXLEAN_ENABLED'] = '0'
+            self.assertEqual(check()['backend'], 'local')
+            self.assertEqual(verify.call_count, 2)
+            self.assertIsNone(participant.lc.SUBMISSION_BACKEND)
 
     def test_local_opt_out_and_missing_lake(self):
         with mock.patch.dict(desk.os.environ, {'PAPER_DESK_ROOT': str(desk.ROOT), 'LEAN_BACKEND': 'maxlean'}), \

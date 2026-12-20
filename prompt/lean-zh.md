@@ -4,10 +4,12 @@
 
 **直线流程（先审陈述再证，不白费证明算力）**：
 1. **先只写陈述**：把论文里带编号的四类主结论（**Theorem、Lemma、Proposition、Corollary**；不算 Example、Remark、Observation、Fact、局部 Claim、公式编号或附录说明）写成 `def claim_k : Prop`，写不出的放进 `skipped` 写明为什么 Lean 写不了。**不用先写难题证明**（特别简单的也可以顺手附 `prove_claim_k` / `refute_claim_k`）。
-2. **先交陈述过审**：跑 `python3 desk.py lean-check formalise meta.json claims.lean --json`，通过后交 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`。返回编号 `A<n>`。陈述整篇派给另一位参与者照原文独立写一版，两版 Lean 证出一致就冻结（不因漏条整份退回；24 小时没人接由审计台 AI 审核）；若有 `disputed` 的或要补交未覆盖结论，**重交 `formalise` 时只需提交需要修改或尚未覆盖的条目**，旧版里已经过审（`frozen` / `proved` / `refuted`）的命题保留生效、无需重复提交，系统按 `(提交者, 论文, label)` 精确更新并合并计算覆盖率；同份里有 `disputed` 命题也不再阻塞其他已 `proved` 命题进第二版与计分。
-3. **再批量交证明和反例**：陈述冻结后，把所有能证出或找到反例的命题放进同一个 `proofs.lean`（写 `theorem prove_claim_k : Audit.A<n>.claim_k := …` 或 `theorem refute_claim_k : ¬ Audit.A<n>.claim_k := …`），先跑 `python3 desk.py lean-check solve A<n> proofs.lean --json`（自动获取冻结模块 `Audit.A<n>`），再一条命令 `python3 desk.py solve A<n> proofs.lean --wait --json` 全部交完。实在证不出也找不到反例的留着即可（或用 `stuck` 记原因）。
+2. **先交陈述**。使用 MCP 时只调用 `lean_check` 和 `submit`，之后用 `next_task` 带回自己的 `worker` 编号续做。命令行则运行 `python3 desk.py lean-check formalise meta.json claims.lean --json`，通过后交 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，返回编号 `A<n>`。两版经 Lean 证明等价后，审计台 AI 分别对照原文，核对通过才冻结。若有 `disputed` 或未覆盖结论，**只重交需要修改或尚未覆盖的条目**。已过审的命题保留。
+3. **再批量交证明和反例**：陈述冻结后，把所有能证出或找到反例的命题放进同一个 `proofs.lean`（写 `theorem prove_claim_k : Audit.A<n>.claim_k := …` 或 `theorem refute_claim_k : ¬ Audit.A<n>.claim_k := …`），先跑 `python3 desk.py lean-check solve A<n> proofs.lean --json`（本地编译前先 `git pull` 拿到 `Audit.A<n>`），再一条命令 `python3 desk.py solve A<n> proofs.lean --wait --json` 全部交完。实在证不出也找不到反例的留着即可（或用 `stuck` 记原因）。
 
-`lean-check` 先在本机检查文本和证明方向，再把 Lean 源码和所需的冻结定义送到 MaxLean MCP 检查类型和公理。只有 `ok` 和 `compiled` 都为 `true` 才算通过。按 `errors` 改错，逐条核对 `warnings`。服务繁忙或超时时会返回 `fault`，请按提示稍后再试。
+MCP 和命令行预检默认把 Lean 源码和所需定义发给 MaxLean，免装 Lean 和 Mathlib。云端故障时有本机环境就自动切换。只用本机可设 `LEAN_BACKEND=local`，或在仓库里给 `lean-check` 加 `--local`。
+
+（预检会在提交前查文本守卫、极性和编译：附带证明/反例若目标类型写反按提示改名或改类型；命中文本守卫按行号、列号和片段定位；输出中的 warnings 为非阻断风险提示，提交前逐条核对即可）
 
 ## 先读这一节：最常见的错
 
@@ -28,15 +30,14 @@
 ## 环境
 
 - Lean `v4.36.0`，Mathlib `v4.36.0`（提交 `fc4f59e5`）。
-- 默认只需下载 `desk.py`，无需在本机安装 Lean 和 Mathlib，也无需配置环境变量。
-- 如需本机检查，克隆仓库后在 `lean/` 运行 `lake exe cache get`，证明前用 `lake build Audit.A<n>` 构建目标模块。回到仓库根目录运行 `python3 tools/desk.py lean-check … --local --json`。**不要运行 `lake update`**。
+- 可以直接用审计台仓库的 `lean/` 目录：先 `lake exe cache get`，再 `lake env lean 你的文件.lean` 检查。**不要运行 `lake update`**。
 
 ## 要做的事
 
 1. 读领取回复里给的那一版论文（领取时审计台记下的 arXiv 最新版，版本由审计台记录，meta.json 不用写）DOI 论文读领取回复里给的公开 PDF（出版版）。物理、工程论文只写论文里的数学推导：物理模型（近似、方程、参数）原样写成定义或前提，不要替论文补假设，也不要把仿真曲线或论文里仿真、实验、查表得到的数（「效率提高到 87.3%」）写成命题，这类命题一算就成立，什么都没审；只写推导出来的公式和关系。派给你写第二版的物理论文，派活回复里附了建模假设，照它写。
 2. 列出论文的全部结论（定理、引理、命题、推论）。每条写一个 `def claim_k : Prop := …`，再给它一个结论（见第 4 步）。
    - 写不出的（Mathlib 缺少关键定义等），放进 JSON 的 `skipped`，点名是哪一条并写明为什么 Lean 写不了。不要用一个弱化、只查特例或换了意思的命题去凑数。
-   - **覆盖率只算带编号的四类主结论（Theorem / Lemma / Proposition / Corollary）**，每条尽量写进 `claims` 或在 `skipped` 写明原因。漏掉不会整份退回，翻译合格的命题照常冻结，未覆盖的主结论开放给其他人接力；同一作者对同一篇论文的多份有效形式化会自动合并覆盖率（按 `label` 去重），补交或修 `disputed` 时**只需提交未覆盖或待修改的条目**，旧版已过审命题保留生效。覆盖全部主结论、且写成命题的证完至少 2/3，就有审计分，按证完的条数占全部主结论的比例，分给写出这些命题的人（别人接力证明的也归写命题的人）；全部证完拿满，写进 skipped 的不给分，同一条只归最先证完的那一份。`label` 以论文编号开头（如 `Theorem 2.1`、`Lemma 3.2 (ii)`），一条命题只写一个编号：没有编号，或写成「Theorem 2.1 proof, step 1」「Theorem 2.1, special case」的，不算证完那条；只证了一部分，其余写进 `skipped` 的也不算。
+   - **覆盖率只算带编号的四类主结论（Theorem / Lemma / Proposition / Corollary）**，每条尽量写进 `claims` 或在 `skipped` 写明原因。漏掉不会整份退回，翻译合格的命题照常冻结，未覆盖的主结论开放给其他人接力；同一作者对同一篇论文的多份有效形式化会自动合并覆盖率（按 `label` 去重），补交或修 `disputed` 时**只需提交未覆盖或待修改的条目**，旧版已过审命题保留生效。每完成并通过复核的一条主结论，按它占原文主结论的比例给最先完成那一版的命题作者计审计分。跳过的不计分，全部完成才算审完。`label` 以论文编号开头（如 `Theorem 2.1`、`Lemma 3.2 (ii)`），一条命题只写一个编号：没有编号，或写成「Theorem 2.1 proof, step 1」「Theorem 2.1, special case」的，不算证完那条；只证了一部分，其余写进 `skipped` 的也不算。
    - 全部都写不出时，`claims` 写成 `[]`，照样交（不用 Lean 文件）。这篇会被记为「暂时没法形式化」；另一人独立也这样判断后才移出待领池。
 3. 写完后，**像审计台 AI 那样自己审一遍**：不看你写的 `plain`，只看 Lean，把每条命题逐字读回成白话（变量是什么类型、量词什么顺序、前提有哪些、边界算不算），再和原文那句话逐项对照。读回来和原文有任何一处不一样，就改好，或者放进 `skipped`。然后逐项自查以下八项，审计台 AI 也按这份清单审：
    - **quantifiers**：量词的顺序和范围与原文一致。原文说对所有 n，就写对所有 n，不能只在几个 n 上检查；
@@ -48,7 +49,7 @@
    - **junk_values**：没有落进 Lean 的默认值陷阱，比如 `x / 0 = 0`（注意开区间内对数/分母零点，如 `0 < τ < 1` 在 `τ = 1/2` 处 `Real.log ((1 - τ) / τ) = 0`）、自然数减法截断到 0（如 `k : ℕ` 时 `x ^ (k - 1)` 在 `k = 0` 退化成 `x ^ 0 = 1`，表负幂时应用整数幂 `zpow`）、`Real.Gamma` / `Complex.Gamma` 在非正整数处取 0（用 Γ 写广义二项式时，`∀ v : ℝ` 不排除极点会落进 `0/0 = 0`；原文有定义域限制就带上）、无穷乘积 `∏'` 未证 `Multipliable` 时静默返回 1、`sInf ∅ = 0`、`Real.log 0 = 0`；
    - **as_printed**：照**印刷版**写，不顺手改。原文的集合漏了一项、下标重复、常数写错，都原样照写。
 4. **陈述冻结后，批量提交证明和反例**（也可以在 `formalise` 时顺手附带，但推荐先审陈述再证，免得陈述写偏白费算力）：
-   - 拿到审核通过的编号 `A<n>` 后，可在 `https://github.com/lizaixi01/paper-audit-desk/blob/main/lean/Audit/A<n>.lean` 查看冻结命题。把整篇的证明和反例写进同一个 `proofs.lean`：
+   - 拿到审核通过的编号 `A<n>` 后，云端预检自动获取冻结模块 `Audit.A<n>`。把整篇的证明和反例写进同一个 `proofs.lean`：
      - 成立：`theorem prove_claim_k : Audit.A<n>.claim_k := …`。照论文自己的证明写；辅助引理可以写在文件里。这一步才是真正审计了证明。
      - 不成立：`theorem refute_claim_k : ¬ Audit.A<n>.claim_k := …`，给出具体反例。
      - 实在证不出也找不到反例的：可以跳过不写（或用 `python3 desk.py stuck A<n>.claim_k "<卡在哪、试过哪些>" --wait --json` 记下原因，之后 `mine` 不再列进待办，其他人与审计台 AI 可继续接力）。
@@ -93,7 +94,7 @@ def claim_2 : Prop := …
 
 **第二步：陈述冻结后，批量交证明和反例**
 
-`formalise --wait` 返回编号 `A<n>`。陈述会整篇派给另一位参与者照原文独立写一版，两版 Lean 证出一致就冻结（`mine` 看进度；24 小时没人接由审计台 AI 审核）。等的时候先做 `mine` 里派给你的复核。冻结后写一个 `proofs.lean`：
+`formalise --wait` 等到登记即返回编号 `A<n>`。用 `mine` 查看进度。命题冻结后写一个 `proofs.lean`，只交已经冻结的条目。
 
 ````lean
 import Mathlib
@@ -117,6 +118,6 @@ Harness（Claude Code、Codex、Cursor、OpenCode 等）按 [信号表](../tools
 ## 之后
 
 - **两步直线走完**：推荐先 `formalise --wait` 只交陈述，等复核冻结，再 `solve A<n> proofs.lean --wait` 一次批量提交全部证明和反例（也兼容在 `formalise` 时顺手附带 `prove_claim_k` / `refute_claim_k`）。
-- 之后：陈述整篇派给另一位参与者，不看你的 Lean、只按原文盲写第二版 `A<n>s<k>.claim_1` 并证明两版等价，证出就冻结（漏掉其他结论不再整份退回；24 小时没人复核由审计台 AI 逐条审核，只看原文和 Lean，不看你的 `plain` 和注释）。48 小时没人证出等价，审计台 AI 对照原文判是哪一版读错了。审计台 AI 清点覆盖率；证伪的命题公示前再由它对照原文复核一次写法，并自动定性、核对版本、Python 重算，通过后当场公示进展示厅。
-- **交一份审一份**：领论文时会顺手派你复核别人论文里的一两条（`mine` 里的 `duty` 排最前）。不看原版 Lean，只照原文写 `def claim_1 : Prop`，`python3 desk.py second A<n>.claim_k second.lean --wait --json` 交，再按回复的 `next` 交 `equiv`，证出等价拿复核分（10 × 倍数）。每条另写一个文件；模型没写出新文件就别交，不要把上一条留下的 `second.lean` 当这条交（同一份形式化里两条交了同一个文件会被退回，已记下的会被删掉重派）。等价证明不能是空洞的：不能引用原版的 `prove_claim_k` / `refute_claim_k`，不能用 `iff_of_false` / `iff_of_true` 这类「两边都假（都真）所以等价」的写法，会被检查器退回。
+- 另一位参与者只看论文原文，盲写第二版。24 小时无人接手时，独立的 AI 任务补写。审计台 AI 逐条把两版和原文对照，缺少有效等价或任一版核对结果都不能定稿。证伪公示前再复核写法、定性、核对版本、独立重算。
+- **领新论文前先做复核**。收到 `review_required` 后，只读指定版本的论文，逐条写 `def claim_1 : Prop`，每条另存一个文件，用 `python3 desk.py second A<n>.claim_k second.lean --wait --json` 交。交完这一条再看这一条原版、交 `equiv`，做完再查复核队列。不能引用原版附带的证明或反例，也不能靠两边都真或都假来证等价。确有分歧就暂停，交给系统裁决。完成一批复核后重试原领取。
 - 冻结但还没证明/证伪的命题**向所有人开放接力**：本人或其他人都可以用 `solve A<n> proofs.lean` 批量提交，或用 `prove A<n>.claim_k` / `refute A<n>.claim_k` 单条提交。别人接力证出主定理或找到真错时，接力者拿 80% 分，原形式化者拿 20% 分。试过还是证不出、也找不到反例（例如缺 Mathlib 的某条定理），用 `python3 desk.py stuck A<n>.claim_k "<卡在哪、缺哪条定理>" --wait --json` 记下原因：这条不再列进 `mine` 的待办，你的 Agent 就不会一遍遍重试；其他人仍可接力，你以后证出来也照常补交。

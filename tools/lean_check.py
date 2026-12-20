@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LEAN = ROOT / 'lean'
 # desk.py 单独加载的检查器才设置此值，CI 和后台任务沿用原来的后端与预算。
 SUBMISSION_BACKEND = None
+LSP_DEFAULT = '0'
 MAX_BYTES = 2 * 1024 * 1024
 ALLOWED_AXIOMS = {'propext', 'Classical.choice', 'Quot.sound'}
 BUILD_SECONDS = int(os.environ.get('LEAN_BUILD_SECONDS', '1800'))
@@ -231,7 +232,24 @@ def _mcp_checker_enabled():
 
 
 def _lsp_enabled():
-    return not _mcp_checker_enabled() and os.environ.get('LEAN_LSP') == '1'
+    return not _mcp_checker_enabled() and os.environ.get('LEAN_LSP', LSP_DEFAULT) == '1'
+
+
+def _cloud_imports(imports, equiv=False):
+    """预检保留原稿和冻结模块的导入范围。扩大到整个 Mathlib 会改变解析规则（例如 A2227 的 1≤s）。"""
+    if SUBMISSION_BACKEND != 'maxlean':
+        return 'import Mathlib'
+    names = []
+    for name in imports:
+        if name.startswith('Audit.'):
+            # 冻结模块已由 _unwrap_audit_for_inline 验证过，只能导入 Mathlib 及其子模块。
+            deps, _ = split_imports(module_path(name).read_text(encoding='utf-8'))
+            names.extend(deps)
+        else:
+            names.append(name)
+    if equiv and 'Mathlib' not in names:
+        names.insert(0, 'Lean')  # 非空洞检查器和本机 check_solution 需要 Lean.Meta
+    return '\n'.join(f'import {name}' for name in dict.fromkeys(names))
 
 
 def _mcp_verify_code(code, equiv_meta=''):
@@ -911,7 +929,6 @@ def attached(src):
     return [('refute' if k == 'refute' else 'prove', c) for k, c in ATTACHED.findall(src)]
 
 
-OPEN_SHARE = 3       # 审计分要求没证完的不超过 1/OPEN_SHARE（给多少按证完的条数，见 lean_desk.audited_papers）；不再作为提交硬门槛
 OPEN_MIN = 15        # open 要写清楚卡在哪一步，至少这么多字
 
 
@@ -1007,7 +1024,7 @@ def check_formalisation(n, src, claims):
         for i, (kind, c) in enumerate(extra):
             goal = f'¬ {module}.{c}' if kind == 'refute' else f'{module}.{c}'
             checks.append(f'theorem _desk_att_{i} : {goal} := {module}.{kind}_{c}')
-        head = 'import Mathlib' if all(m == 'Mathlib' or m.startswith('Mathlib.') for m in imports) else '\n'.join(f'import {m}' for m in imports)
+        head = _cloud_imports(imports)
         code = f'{head}\n\n{HEADER}\n\nnamespace {module}\n\n{body.strip()}\n\nend {module}\n\n' + '\n'.join(checks) + '\n'
         ok, errors, slow, _ = _mcp_verify_code(code)
         if not ok:
@@ -1400,7 +1417,7 @@ def check_solution(n, goal, src, audit_modules, lsp_only=False, lsp_timeout=None
             return dict(ok=False, fault=True, module=module, errors=['无法内联 Audit 模块到 MaxLean 云端校验'])
         meta_tail = ('\n' + '\n'.join(_equiv_meta_queries([(module, f'{module}.solution')])) + '\n') if equiv else ''
         code = (
-            f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n'
+            f'{_cloud_imports(imports, equiv)}\n\n{HEADER}\n\n{inlined}\n\n'
             f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n'
             f'theorem _desk_goal_check : {goal} := {module}.solution\n'
         )
@@ -1483,7 +1500,7 @@ def check_batch_solution(n, fid, src):
             for k, c in extra
         ]
         code = (
-            f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n'
+            f'{_cloud_imports(imports)}\n\n{HEADER}\n\n{inlined}\n\n'
             f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n'
             + '\n'.join(checks) + '\n'
         )

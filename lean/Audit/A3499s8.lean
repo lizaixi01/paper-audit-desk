@@ -4,39 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3499s8
 
-def lexLess {α : Type} [LinearOrder α] (u v : List α) : Bool :=
-  match (u.zip v).find? (fun p => decide (p.1 ≠ p.2)) with
-  | some p => decide (p.1 < p.2)
-  | none => decide (u.length < v.length)
+open Finset
 
-def suffixArrayOf {α : Type} [LinearOrder α] (T : List α) : List ℕ :=
-  (List.range T.length).mergeSort (fun i j => lexLess (T.drop i) (T.drop j))
+def preceder (S : List ℕ) (j : ℕ) : ℕ :=
+  S.getD ((j + S.length - 1) % S.length) 0
 
-def precedingPos (n i : ℕ) : ℕ := if i = 0 then n - 1 else i - 1
+def below (S w : List ℕ) : ℕ :=
+  ((Finset.range S.length).filter (fun j => S.drop j < w)).card
+def through (S w : List ℕ) : ℕ :=
+  ((Finset.range S.length).filter (fun j =>
+    S.drop j < w ∨ (S.drop j).take w.length = w)).card
+def rankBelow (S w : List ℕ) (a : ℕ) : ℕ :=
+  ((Finset.range S.length).filter (fun j =>
+    S.drop j < w ∧ preceder S j = a)).card
+def rankAbove (S w : List ℕ) (a : ℕ) : ℕ :=
+  ((Finset.range S.length).filter (fun j =>
+    (S.drop j < w ∨ (S.drop j).take w.length = w) ∧ preceder S j = a)).card
+def countBefore (S : List ℕ) (a : ℕ) : ℕ := (S.filter (fun b => b < a)).length
 
-def bwtOf {α : Type} [LinearOrder α] [Inhabited α] (T : List α) : List α :=
-  (suffixArrayOf T).map (fun i => T.getD (precedingPos T.length i) default)
-
-def bwtRank {α : Type} [LinearOrder α] (B : List α) (c : α) (i : ℕ) : ℕ :=
-  ((B.take i).filter (fun a => a = c)).length
-
-def cArray {α : Type} [LinearOrder α] (T : List α) (c : α) : ℕ :=
-  (T.filter (fun a => a < c)).length
-
-def saInterval {α : Type} [LinearOrder α] (T s : List α) : List ℕ :=
-  let sa := suffixArrayOf T
-  (List.range sa.length).filter (fun k => List.isPrefixOf s (T.drop (sa.getD k 0)))
-
+-- Below and through are the suffix interval's left endpoint minus one and
+-- its right endpoint. They also give an empty interval its insertion position.
 def claim_1 : Prop :=
-  ∀ (α : Type) [LinearOrder α] [Inhabited α] (T P : List α) (i : ℕ),
-    1 ≤ i → i + 1 < P.length →
-    let b := (saInterval T (P.drop i)).headD 0 + 1
-    let e := (saInterval T (P.drop i)).getLastD 0 + 1
-    (saInterval T (P.drop (i - 1))).headD 0 + 1
-      = bwtRank (bwtOf T) (P.getD (i - 1) default) (b - 1)
-        + cArray T (P.getD (i + 1) default) + 1
-    ∧ (saInterval T (P.drop (i - 1))).getLastD 0 + 1
-      = bwtRank (bwtOf T) (P.getD (i - 1) default) e
-        + cArray T (P.getD (i + 1) default)
+  ∀ (T P : List ℕ) (i a nxt : ℕ),
+    (∀ c ∈ T, c ≠ 0) → (∀ c ∈ P, c ≠ 0) → 1 ≤ i →
+    (P.drop (i-1)).head? = some a → (P.drop (i+1)).head? = some nxt →
+    let S := T ++ [0]
+    below S (a :: P.drop i) = rankBelow S (P.drop i) a + countBefore S nxt ∧
+    through S (a :: P.drop i) = rankAbove S (P.drop i) a + countBefore S nxt
 
 end Audit.A3499s8
