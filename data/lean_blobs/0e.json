@@ -47403,6 +47403,30 @@
   "A7666.claim_7": {
    "original": "Section II-B, equation (2): $W_j(x)=\\prod_{i=0}^{2^j-1}(x+\\omega_i)$, where $0\\leq j\\leq r-1$. It can be seen that $deg(W_j(x))=2^j$.",
    "plain": "照印刷版：$r\\geq 1$，$K=\\mathbb{F}_{2^r}$ 是含 $2^r$ 个元素的特征 2 有限域（Lean 里写成 $[Field\\ K]$、$[Fintype\\ K]$、$[CharP\\ K\\ 2]$、$[Algebra\\ (ZMod\\ 2)\\ K]$ 且 $Fintype.card\\ K = 2^r$）；$v_0,\\dots,v_{r-1}$ 张成这个 $r$ 维 $\\mathbb{F}_2$-空间，即它们是 $K$ 在 $\\mathbb{F}_2$ 上的一组基（Lean 里写成 $Module.Basis\\ (Fin\\ r)\\ (ZMod\\ 2)\\ K$）。元素按二进制展开 $\\omega_i=i_0v_0+\\dots+i_{r-1}v_{r-1}$ 枚举，$W_j(x)=\\prod_{i=0}^{2^j-1}(x+\\omega_i)$，其中 $0\\leq j\\leq r-1$（Lean 里写成 $j<r$）。则 $\\deg(W_j)=2^j$。Lean 用 natDegree：$W_j$ 是 $2^j$ 个首一一次因子的乘积，非零，所以次数就是 $2^j$。由于 $j<r$，乘积里用到的下标 $i<2^j\\leq 2^{r-1}<2^r$，都在论文的枚举范围之内，不会出现 $\\omega_i$ 高位截断。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7666,
+     "verdict": "ok",
+     "note": "Section II-A,B 的二进制枚举、有限域大小、全基及 W_j 的因子 x+ω_i 均保持原文。旧版只要求线性无关，这次补齐 Fintype、CharP 2、域嵌入与 Module.Basis。",
+     "readback": "有限域 K 有 2^r 个元素且 r≥1，v 是 K 在 F₂ 上的 r 元基，把 i 的二进制位展开到基上得到 ω_i；0≤j<r 时，2^j 个一次因子的乘积 W_j 的次数为 2^j。",
+     "at": "2026-12-20T11:13:22Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7666,
+    "at": "2026-12-20T11:13:22Z",
+    "module": "Audit.A7666",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
