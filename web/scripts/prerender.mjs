@@ -5,6 +5,10 @@
 import { readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { StaticRouter } from 'react-router-dom'
+import { createServer } from 'vite'
 
 const WEB = dirname(dirname(fileURLToPath(import.meta.url)))
 const DIST = join(WEB, 'dist')
@@ -38,6 +42,30 @@ function firstResponse(html) {
     .replace('</body>', () => `<script type="module">${js}</script>\n</body>`)
 }
 const BASE_HTML = firstResponse(readFileSync(INDEX, 'utf8'))
+
+// 首访不用等整个应用下载完才出现封面。复用 React 组件，静态页只放能直接打开的链接，
+// 数据仍由发布脚本统一写入，构建时不读取工作目录里的统计值。
+async function renderCover() {
+  const vite = await createServer({
+    root: WEB, configFile: false, server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true }, appType: 'custom',
+  })
+  try {
+    const { AuditCover } = await vite.ssrLoadModule('/src/components/AuditIntroduction.tsx')
+    const { default: BrandMark } = await vite.ssrLoadModule('/src/components/BrandMark.tsx')
+    const seal = renderToStaticMarkup(createElement(BrandMark, { className: 'desk-mark' }))
+    const cover = renderToStaticMarkup(createElement(StaticRouter, { location: '/' }, createElement(AuditCover, { preview: true })))
+    // 相对链接同时适配根目录镜像和 /paper-audit-desk/ 下的正式站。
+    return `<header class="desk-band"><div class="wrap global-bar">
+      <a class="desk-wordmark" href="./">${seal}<span class="pad-wordmark-name">论文审计台</span></a>
+      <a class="ml-auto" href="./dashboard">数据看板</a>
+    </div></header>
+    <main class="overview home-page">${cover.replaceAll('href="/', 'href="./')}</main>`
+  } finally {
+    await vite.close()
+  }
+}
+const homeCover = await renderCover()
 
 // 配置自检：正式路由唯一且必须有首页，跳转目标必须是正式路由。
 // 以前 7 条路由时靠人记；现在 /lean、/recommend 并进正式页，这里先拦住拼错的 path。
@@ -160,7 +188,7 @@ function staticFor(route) {
   return [
     '<div class="seo-static">',
     `  <p class="seo-kicker">${esc(siteName)}</p>`,
-    `  <h1>${esc(route.h1)}</h1>`,
+    route.path ? `  <h1>${esc(route.h1)}</h1>` : '  <h2 id="purpose">了解论文审计台</h2>',
     `  <p class="seo-lede">${esc(route.lede)}</p>`,
     `  <ul>${bullets}</ul>`,
     `  <nav class="seo-nav" aria-label="站内导航">${nav}</nav>`,
@@ -185,7 +213,7 @@ function render(route, is404 = false) {
 
   const content = is404
     ? '<div class="seo-static"><p class="seo-kicker">Paper Audit Desk · 论文审计台</p><h1>这条记录不在档案里。</h1><p class="seo-lede">地址可能写错了，或者这条结论已经被撤回。可以回到概览，或看看问题与证据。</p><nav class="seo-nav" aria-label="站内导航"><a href="' + esc(BASE_PATH) + '">回概览</a><a href="' + esc(BASE_PATH + 'findings') + '">看问题与证据</a></nav></div>'
-    : staticFor(route)
+    : (route.path ? '' : homeCover) + staticFor(route)
 
   if (!/<div id="root">\s*<\/div>/.test(html)) {
     throw new Error('构建出的 index.html 里找不到空的 <div id="root"></div>，无法注入静态摘要')

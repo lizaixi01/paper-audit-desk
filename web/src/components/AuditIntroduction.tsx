@@ -55,13 +55,13 @@ function scrollToSection(id: string) {
   target?.scrollIntoView({ block: 'start' })
 }
 
-export function AuditCover() {
+export function AuditCover({ preview = false }: { preview?: boolean } = {}) {
   const lang = useLang()
   const t = useT()
   return (
     <section className="audit-cover" aria-labelledby="cover-title">
       <div className="cover-intro">
-        <HeroSeal />
+        <HeroSeal preview={preview} />
         {lang === 'en' ? <>
           <h1 id="cover-title"><span><i>Zero-trust,</i>{' '}<i className="cover-key">kernel-checked</i></span>{' '}<span><i>audit infrastructure</i>{' '}<i>for the frontier of</i>{' '}<i>mathematics and science.</i></span></h1>
           <p>Find proofs or counterexamples with AI, <span>and let Lean check every step.</span><br />Every audit is public, so anyone can re-check it.</p>
@@ -76,9 +76,10 @@ export function AuditCover() {
           <Link className="action-alt" to="/findings?stage=published">{t('查看公开证据', 'See public evidence')}</Link>
         </div>
       </div>
+      {preview ? <a className="cover-next" href="#purpose">了解论文审计台 <ChevronDown size={18} aria-hidden="true" /></a> :
       <button className="cover-next" type="button" aria-controls="purpose" onClick={() => scrollToSection('purpose')}>
         {t('了解论文审计台', 'About Paper Audit Desk')} <ChevronDown size={18} aria-hidden="true" />
-      </button>
+      </button>}
     </section>
   )
 }

@@ -3,10 +3,9 @@ import { Link, Navigate, useLocation, useOutletContext } from 'react-router-dom'
 import { AuditCover, AuditJourney, AuditMethod, AuditPurpose } from '../components/AuditIntroduction'
 import ErrorBar from '../components/ErrorBar'
 import type { OpenLibrary } from '../components/Library'
-import ProgressCount from '../components/ProgressCount'
 import { useProgressOverview } from '../lib/useProgressOverview'
 import UpdateTime from '../components/UpdateTime'
-import { num } from '../lib/format'
+import { fmtInt, num } from '../lib/format'
 import { legacyDashboard } from '../lib/router'
 import { problemStages } from '../lib/stats'
 import { useData } from '../lib/useData'
@@ -37,7 +36,8 @@ function ProgressSummary() {
   // 后端算好的阶段数；数据还是旧格式时没有，显示「—」（数据更新中），不自己从别的字段推。
   const published = problemStages(overview)?.published
   const t = useT()
-  const value = (count?: number) => overview && count !== undefined ? <ProgressCount target={count} /> : '—'
+  const value = (count?: number) => overview && count !== undefined
+    ? <span className="reading">{fmtInt(count)}</span> : '—'
   return (
     <section id="progress" className="home-summary" tabIndex={-1} aria-labelledby="progress-title" aria-busy={loading}>
       <div className="summary-heading">

@@ -19,7 +19,7 @@ export default function BrandMark({ className = '' }: { className?: string }) {
 }
 
 /** 首页封面交互式朱印：篆刻推演 + Q.E.D. ■ 跳动波纹 + 朱砂细环，点击可重播。 */
-export function HeroSeal() {
+export function HeroSeal({ preview = false }: { preview?: boolean } = {}) {
   const [playCount, setPlayCount] = useState(0)
   const t = useT()
 
@@ -27,7 +27,8 @@ export function HeroSeal() {
 
   return (
     <div
-      className="pad-seal-stage is-playing"
+      className={preview ? 'pad-seal-stage' : 'pad-seal-stage is-playing'}
+      inert={preview}
       data-replayed={playCount > 0 ? '1' : undefined}
       role="button"
       tabIndex={0}

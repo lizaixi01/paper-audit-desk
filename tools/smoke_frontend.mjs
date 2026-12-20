@@ -1102,7 +1102,7 @@ async function suiteHome() {
       stops: document.querySelectorAll('#journey li a').length,
       join: intro?.querySelector('.cover-actions a')?.getAttribute('href'),
       dashboard: stats?.querySelector('.summary-dashboard')?.getAttribute('href'),
-      counts: Array.from(stats.querySelectorAll('.summary-figures .sr-only'), e => e.textContent),
+      counts: Array.from(stats.querySelectorAll('.summary-figures strong'), e => e.textContent),
       details: !!document.querySelector('.overview-data, #directions, #pool, #desk-ai, #next-paper'),
       action: intro?.querySelector('.cover-next')?.getAttribute('aria-controls'),
       published: stats?.querySelector('a[href*="stage=published"]')?.getAttribute('href'),
@@ -1133,12 +1133,9 @@ async function suiteHome() {
   }
 
   const figures = () => evaluate("Array.from(document.querySelectorAll('#progress .reading'), n => n.textContent)");
-  const reduced = await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches");
-  const before = await figures();
-  if (!reduced) check('关键数字在进入视口前从 0 开始', before.every(v => v === '0'), before);
+  check('关键数字在滚动前就显示真实值', (await figures()).join('|') === summary.join('|'), await figures());
   await evaluate("document.querySelector('.summary-figures').scrollIntoView({ block: 'center', behavior: 'instant' })");
-  await waitFor('关键数字在滚动后显示最终值', async () => (await figures()).join('|') === summary.join('|'), 5000);
-  check('最终读数与无障碍文本一致', (await figures()).join('|') === cover.counts.join('|'), summary);
+  check('滚动到审计进展不重新计数', (await figures()).join('|') === summary.join('|'), await figures());
   await evaluate("window.scrollTo({top:0,behavior:'instant'})");
   await sleep(90);
   await evaluate("document.querySelector('#progress').scrollIntoView({block:'center',behavior:'instant'})");
@@ -3243,6 +3240,11 @@ async function suiteLegacy() {
  */
 async function suiteStatic() {
   const read = name => readFileSync(join(DIST_DIR, name), 'utf8');
+  const cover = read('index.html').split('<script type="module">', 1)[0];
+  check('下载应用前已能看首页标题、加入和证据链接，正式站和镜像都能点',
+    cover.includes('id="cover-title"') && (cover.match(/<h1\b/g) || []).length === 1 &&
+    ['dashboard', 'join', 'findings?stage=published'].every(path => cover.includes('href="./' + path + '"')),
+    cover.match(/<a\b[^>]+>/g));
   const lean = read('lean.html');
   const recommend = read('recommend.html');
   check('dist/lean.html 是 noindex 跳转页，目标是 /paper-audit-desk/results',

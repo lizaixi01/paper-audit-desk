@@ -42,12 +42,17 @@ def _dump(value) -> str:
 # 限定到当前页。加入页只算各方向余量，展开推荐表单或全站搜索会另取完整目录。
 POOL_FIELDS = {'id', 'topic', 'skip_reports'}
 MATRIX_FIELDS = POOL_FIELDS | {'title', 'year', 'citations', 'spotlight'}
-PAPER_FIELDS = MATRIX_FIELDS | {'preprint', 'venue', 'venue_short', 'venue_year', 'doi', 'field'}
-TASK_FIELDS = {'join': POOL_FIELDS, 'dashboard': MATRIX_FIELDS, 'results': PAPER_FIELDS, 'findings': PAPER_FIELDS}
+PAPER_FIELDS = MATRIX_FIELDS | {'preprint', 'venue', 'venue_short', 'venue_year', 'doi', 'field', 'accepted'}
+# 看板只列问题论文，论文页只标记证据链接。证据全文仍随问题页整批发布。
+VIEW_FIELDS = {
+    'join': {'tasks': POOL_FIELDS},
+    'dashboard': {'tasks': MATRIX_FIELDS, 'findings': {'paper', 'paper_title', 'title', 'model'}},
+    'results': {'tasks': PAPER_FIELDS, 'findings': {'paper', 'source'}},
+    'findings': {'tasks': MATRIX_FIELDS},
+}
 
 
 def payload(names: list[str], data: Path, cache: dict, route: str = '') -> str:
-    out = {}
     for name in names:
         if name not in cache:
             if name == 'lean_index' and not (data / 'lean_index.json').exists():
@@ -62,14 +67,25 @@ def payload(names: list[str], data: Path, cache: dict, route: str = '') -> str:
             else:
                 f = data / (name + '.json')
                 cache[name] = json.loads(f.read_text(encoding='utf-8')) if f.exists() else None
+    # 问题页的全站检索仍需完整论文目录。只有证据中的论文会展示发表标记。
+    evidence = set()
+    if route == 'findings':
+        evidence = {row['paper'] for name in ('findings', 'lean_queue')
+                    for row in cache.get(name) or [] if row.get('paper')}
+    out = {}
+    for name in names:
         value = cache[name]
         if value is None:
             continue
-        drop = PARTIAL.get(name)
-        if drop and isinstance(value, list):
-            keep = TASK_FIELDS.get(route) if name == 'tasks' else None
-            value = [{k: v for k, v in item.items() if k not in drop and (keep is None or k in keep)}
-                     if isinstance(item, dict) else item for item in value]
+        keep = VIEW_FIELDS.get(route, {}).get(name)
+        drop = PARTIAL.get(name, ())
+        if (drop or keep) and isinstance(value, list):
+            def slim(item):
+                if not isinstance(item, dict):
+                    return item
+                fields = PAPER_FIELDS if name == 'tasks' and item.get('id') in evidence else keep
+                return {k: v for k, v in item.items() if k not in drop and (fields is None or k in fields)}
+            value = [slim(item) for item in value]
             out.setdefault('$partial', []).append(name)
         out[name] = value
     # 展开时才下载的明细也要符合首页显示的版本。原始开发目录没有派生的 lean_detail。

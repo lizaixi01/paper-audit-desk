@@ -1,6 +1,4 @@
-// Cloudflare Pages 上的审计台镜像：把每个请求原样转给 github.io，再把结果交回访客。
-// 国内访问 github.io 常随机卡 10 秒以上，访问 Cloudflare 稳定；Cloudflare 到 github.io 走海外线路不卡。
-// 只在边缘短暂缓存页面。首屏数据变动由版本索引通知，不需要随数据提交重新部署。
+// 镜像只缓存公开的整页。数据版本索引和明细走独立请求，不随页面一起延长缓存。
 const ORIGIN = 'https://lizaixi01.github.io';
 const BASE = '/paper-audit-desk';
 
@@ -8,10 +6,12 @@ const BASE = '/paper-audit-desk';
 // 版本索引时间桶和数据摘要必须保留，不能把两个版本并在一起。
 const page = /^\/(?:index\.html|(?:dashboard|join|results|community|user|findings)(?:\.html)?)?$/;
 const hashed = /^\/assets\/[^/]+-[\w-]{8,}\.(?:js|css|woff2?|png|webp|svg)$/;
+const pageTTL = 30;
+const refreshAfter = 10;
 function policy(path) {
   if (hashed.test(path)) return [31536000, 'public, max-age=31536000, immutable'];
   if (path === '/sw.js' || path === '/data/views.json') return [5, 'no-cache'];
-  if (page.test(path)) return [30, 'public, max-age=0, must-revalidate'];
+  if (page.test(path)) return [pageTTL, 'public, max-age=0, must-revalidate'];
   return [30, 'public, max-age=30'];
 }
 
@@ -26,7 +26,40 @@ const originPath = path => (prefixed(path) ? path : BASE + path);
 // 上游视角的路径（去掉项目前缀）：给缓存分档和 Location 改写用。
 const barePath = path => (prefixed(path) ? path.slice(BASE.length) || '/' : path);
 
-export async function onRequest({ request }) {
+// 同一节点的访客共用一个页面。10 秒后由下一次访问顺便更新，最长只用 30 秒。
+// 回源不再叠加 fetch 的缓存，后台更新失败也不能延长旧版寿命。
+async function publicPage(context, path, target) {
+  const cache = globalThis.caches?.default;
+  const key = new Request(new URL(BASE + path, context.request.url));
+  const hit = await cache?.match(key).catch(() => undefined);
+  const refresh = async (background = false) => {
+    const response = await fetch(target, { redirect: 'manual', cache: 'no-store' });
+    if (cache && response.status === 200 && response.headers.get('content-type')?.includes('text/html')
+        && !response.headers.has('set-cookie')) {
+      const saved = new Response(background ? response.body : response.clone().body, response);
+      // Workers 读到的是解码后的正文。缓存里保留上游压缩头会让命中时再压一次。
+      saved.headers.delete('content-encoding');
+      saved.headers.delete('content-length');
+      saved.headers.set('cache-control', 'public, max-age=' + pageTTL);
+      saved.headers.set('x-desk-stored', String(Date.now()));
+      if (background) return cache.put(key, saved);
+      context.waitUntil(cache.put(key, saved).catch(() => {}));
+    }
+    if (background) return response.body?.cancel();
+    return response;
+  };
+  if (hit) {
+    const age = Date.now() - Number(hit.headers.get('x-desk-stored'));
+    if (age >= 0 && age < pageTTL * 1000) {
+      if (age >= refreshAfter * 1000) context.waitUntil(refresh(true).catch(() => {}));
+      return hit;
+    }
+  }
+  return refresh();
+}
+
+export async function onRequest(context) {
+  const { request } = context;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('只读镜像', { status: 405, headers: { allow: 'GET, HEAD' } });
   }
@@ -34,12 +67,13 @@ export async function onRequest({ request }) {
   const path = barePath(url.pathname);
   const [seconds, control] = policy(path);
   const target = ORIGIN + originPath(url.pathname) + (page.test(path) ? '' : url.search);
-  const r = await fetch(target, {
+  const r = page.test(path) && request.method === 'GET' ? await publicPage(context, path, target) : await fetch(target, {
     method: request.method,
     redirect: 'manual',
     cf: { cacheEverything: true, cacheTtlByStatus: { '200': seconds, '201-599': -1 } },
   });
   const headers = new Headers(r.headers);
+  headers.delete('x-desk-stored');
   headers.set('cache-control', r.status === 200 ? control : 'no-store');
   // github.io 的跳转（如目录补斜杠）指向它自己的地址，改回镜像地址，访客不会被带回 github.io。
   // 改写按访客进来时的形态：用 /paper-audit-desk/join 进来的保留前缀，用 /join 进来的回到 /join。
