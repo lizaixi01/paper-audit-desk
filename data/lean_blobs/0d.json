@@ -46194,6 +46194,34 @@
   "A7770.claim_14": {
    "original": "There exists a trigonometric polynomial $\\eta \\colon \\R/\\Z \\to \\R$ of the form \\begin{equation} \\eta(x) = \\sum_{m: |m| \\leq n^{C_1 n/10}} b_m e^{2\\pi i mx} \\end{equation} for some complex coefficients $b_m$, which takes values in $[0,1]$ and is such that \\begin{equation} \\eta(x) \\gg 1 \\end{equation} when $\\|x\\|_{\\R/\\Z} \\geq \\frac{1}{n} - \\frac{1}{10n^2}$ and \\begin{equation} \\eta(x) \\ll n^{-100 C_1 n} \\end{equation} when $\\|x\\|_{\\R/\\Z} \\geq \\frac{1}{n+1}$.",
    "plain": "保留第 24 页 (4.10) 和 (4.11) 下的两个大于等于号。对足够大的固定整数 C₁，下界常数和上界常数都不依赖 n。第二处不等号与证明衔接存疑，未变更其方向。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7770,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 4.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 4.3）：∀ᶠ L : ℕ in atTop, ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ η : Clock → ℝ, shortFourier n L η ∧ (∀ x, 0 ≤ η x ∧ η x ≤ 1) ∧ (∀ x, 1 / (n:ℝ) - 1 / (10*(n:ℝ)^2) ≤ ‖x‖ → c ≤ η x) ∧ ∀ x, 1 / ((n:ℝ)+1) ≤ ‖x‖ → η x ≤ C * (n:ℝ) ^ (-(100*(L:ℤ)*n))",
+     "at": "2026-12-20T12:41:11Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ysuny1172",
+    "issue": 7770,
+    "at": "2026-12-20T12:41:11Z",
+    "module": "Audit.A7770",
+    "name": "refute_claim_14",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",
@@ -46216,6 +46244,34 @@
   "A7783.claim_1": {
    "original": "One has $v'_i \\neq 0$ for every $i=1,\\dots,n$.",
    "plain": "第 23 页式 (4.7) 后的非零性。Q 取自命题 2.1，初始秩为 n、维长全为 1、膨胀倍数为 n^(C₁ n)。将命题 2.1 给出的上界化为 (6 n^(C₁ n))^n n^(6n²)，替换前一版未限定阈值的渐近估计。用相邻权重的比值大于每个系数的绝对值来证明，对任意正整数 C₁ 及 n≥2 均成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7783,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 4.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 4.2）：∀ L n r : ℕ, 1 ≤ L → 2 ≤ n → ∀ (w c : Speeds (r+1)) (N : Fin (r+1) → ℝ) (a : Fin n → Speeds (r+1)), collisionSetup L w c N a → ∀ i, lacunary n L c (a i) ≠ 0",
+     "at": "2026-12-20T12:41:11Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7783,
+    "at": "2026-12-20T12:41:11Z",
+    "module": "Audit.A7783",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
