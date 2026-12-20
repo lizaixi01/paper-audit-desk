@@ -46682,6 +46682,10 @@
   "A8526.claim_2": {
    "original": "If alpha = beta = 0, then the dual code C_{alpha,beta}^perp is optimal (Definition 5.2: no [n, k, d+1] code exists). At (ell, m) = (7, 1), alpha = beta = 0, the dual code is [104, 98, 2]_3, so optimality claims that no [104, 98, 3]_3 code exists. (Queue label says Corollary 5.2; the paper's Section 5 has only Definition 5.2 and Corollary 5.3, so the queue item is Corollary 5.3.)",
    "plain": "形式化的是 Corollary 5.3（队列称 Corollary 5.2，论文实际编号为 5.3）在 (ell,m)=(7,1)、alpha=beta=0 的实例。对偶码在该实例确为 [104,98,2]_3（已由 F_729 直接枚举独立验证：n=104，dim C=6，A_2^perp=104>0 故 d^perp=2；见 REPORT.md），按 Definition 5.2 最优即不存在 [104,98,3]_3 码。形式化为：不存在 6x104 校验矩阵 H（F_3 上），其秩为 6（线性映射满射）且各列两两不成比例（a=0 的情形给出列非零）。这样的 H 等价于一个 [104,98,3]_3 码（核的维数 104-6=98，距离 >= 3 当且仅当列非零且两两不成比例）。证伪：显式矩阵 hMat 满足全部条件——第 0..5 列为标准基向量，第 j>=6 列为 (1, j-5 的 5 位三进制数字），共 104 列两两不成比例、非零，且前 6 列给出满射，故 ker hMat 是 [104,98,3]_3 码（Python 已对同一矩阵直接验算：秩 6、无违规列对，并找到重 3 码字，故距离恰为 3）。该矩阵是直接给出的反例证物；Hamming 缩短路线（[121,116,3] 缩短 17 位得 [104,99,3]，再加一行得 [104,98,3]）也在 Python 中独立验证，作为发现路径记录在 REPORT.md 中。另注意 Corollary 5.3 证明的关键不等式 n > (q-1)/2 在该实例也不成立：n=104 < 364=(q-1)/2，故 Hamming 界论证本身在此失效。已知疑点：本条只覆盖 (7,1,0,0) 这一实例；对偶码为 [104,98,2] 的参数由 Python 对 F_729 直接枚举验证，未在 Lean 中从 F_729 模型构造；但普遍命题蕴含本实例，证伪本实例即证伪普遍命题。"
+  },
+  "A8530.claim_1": {
+   "original": "Proposition 4.2. Resistance distances in S(G) and T(G) relate as: (1) For i,j ∈ V, Ω^T_ij = 1/3 Ω^S_ij. (2) For i ∈ V', j ∈ V, Ω^T_ij = 1/3 Ω^S_ij + 1/3. (3) For i,j ∈ V', Ω^T_ij = 1/3 Ω^S_ij + 2/3.",
+   "plain": "按印版并补 distinct 条件：对连通图 G（n ≥ 2），S(G) 与 T(G) 的电阻距离逐类比较；第三类只对不同的新增顶点 i ≠ j 成立（i = j 时两边为 0 与 2/3，原式不成立）。"
   }
  }
 }
