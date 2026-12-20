@@ -21323,16 +21323,6 @@
      "effort": "max"
     }
    },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  text\nof type `List α`",
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  SA\nof type `List ℕ`",
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  SA\nof type `List ℕ`",
-     "Invalid field `get!`: The environment does not contain `List.get!`, so it is not possible to project the field `get!` from an expression\n  SA\nof type `List ℕ`",
-     "Application type mismatch: The argument\n  T\nhas type\n  List α\nof sort `Type` but is expected to have type\n  Type\nof sort `Type 1` in the application\n  @bwtOf T"
-    ]
-   },
    "judge": {
     "severity": "笔误",
     "agree": true,
@@ -21390,14 +21380,7 @@
      "previous_fact": "按论文第2节的BWT后向搜索更新，在 T=P=[1,1,2]、i=1 时，区间应为 [1,2)，按印刷公式计算为 [3,2)。"
     }
    ],
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_8` assumes `(∀ c ∈ T, c ≠ 0)` and `(∀ c ∈ Pat, c ≠ 0)` and works on `T ++ [0]`, whereas `claim_1` allows arbitrary linear orders/`T` with `bwtOf T` (no sentinel), so `precedingPos` can wrap index 0 to a last symbo",
-     "Lean compilation failed:\n/dev/shm/mxl_mcp_pool_148283_1/vfy_14808/Candidate.lean:142:72: error: Tactic `decide` failed to reduce\n  @decide ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, 3])).getLastD 0 + 1 = 1)\n    (instDecidableEqNat ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, ",
-     "L142:72 [solver_failed] Tactic `decide` failed to reduce @decide ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, 3])).getLastD 0 + 1 = 1) (instDecidableEqNat ((Audit.A3499s8.saInterval [] (List.drop (1 - 1) [1, 2, 3])).getLastD 0 + 1) 1) to `true` or `false`. After unfolding the instances `i"
-    ]
-   }
+   "second_hint": "第2节用带终止标记的文本集合，第一版保留印出的偏移与零基计数且未改 i+1；第二版允许无终止标记并落入默认下标。；第2节以带终止标记的文本集合构造后缀数组，LF 是对 BWT 的循环前驱排序映射，开始与结束位置分别用 rank 之前/之内的计数。第一版的偏移与零基计数保留这两个边界，且未把印出的 i+1 改成正确的 i−1；第二版允许没有终止标记的文本及空后缀区间落入人为默认下标，额外制造缺失边界的情况。按印版上下文，第一版更忠实。"
   },
   "A3500.claim_1": {
    "original": "$\\pi_{\\Q}(C_4) \\le 0.6068$.",

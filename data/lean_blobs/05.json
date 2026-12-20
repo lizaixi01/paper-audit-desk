@@ -45244,6 +45244,30 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches_paper": "second",
+      "difference": "原版从 n≤2*l 与 l≤n-3 出发；第二版加 3≤n 且写 n/2≤l 与 rainbowSizeAtMost。",
+      "why": "原式 n/2≤ℓ≤n−3 在通常整数读法下可行参数满足 n≥6；第一版在 n=l=0 下溢制造虚假反例，第二版恢复 n≥3 与正阶连通图。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "matches": "second"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版把 n−3 按自然数截断，未要求 n≥3，允许 n=l=0。第二版明确使用 n≥3，以及实数 n/2≤l、自然数 l≤n−3，并用存在连通图及三元组彩虹树表达 t 的上界。",
+      "why": "论文前文定义 k-rainbow index 对 2≤k≤n 的连通图，当前 k=3；原式 n/2≤ℓ≤n−3 中下限和上限按通常整数读，任何可行参数满足 n≥6。第一版在 n=l=0 的自然数下溢产生虚假范围，Lean 的反证恰只使用这点。第二版的 n≥3 和正阶连通图恢复论文的原参数域，颜色量化与定义一致。"
+     }
+    ],
+    "at": "2026-12-20T08:42:09Z",
+    "rule": 2
    }
   },
   "A7035.claim_2": {

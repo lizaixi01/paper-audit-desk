@@ -2342,14 +2342,6 @@
     "tries": 2,
     "holds": true,
     "errors": []
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：A1640 `circularGaps n A` gives gaps summing to `n` (e.g. for `n=1, A={0}`, it gives `[1]`), whereas A1640s6 `lambdaA n A = sortDesc (rawGaps n (subsetList n A))` prepends the first positive element and also appends `n - ",
-     "正文里要有 theorem solution : <目标> := …",
-     "L343:80 [syntax] unexpected token 'end'; expected 'lemma'"
-    ]
    }
   },
   "A1648.claim_8": {
@@ -13307,6 +13299,30 @@
      "结构不等价早停转 differ：Audit.A3236 quantifies `(C : Type 1)` with extra `[MonoidalPreadditive C] [MonoidalLinear ℂ C]` and assumes `Nonempty (ExactPairing M Mv)` to conclude preservation of `S.ShortExact`, whereas Audit.A3236s1 quantifies `{C ",
      "无法内联 Audit 模块到 MaxLean 云端校验"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches_paper": "first",
+      "difference": "原版有 Linear ℂ/MonoidalPreadditive 等假设并写 ExactPairing；第二版只用 isRigid 与 isExactFunctor。",
+      "why": "第3节开头限定 C-linear abelian monoidal categories，第一版保留该语境与右对偶；第二版改为 isRigid 与正合函子，量化类别不同。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "matches": "first"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "first",
+      "difference": "第一版在 C-linear abelian monoidal category（含 tensor 双线性）上用 ExactPairing 和保短正合列定义断言；第二版只要求线性阿贝尔底层范畴、未附加 tensor 双线性，另用显式 homEquiv 及三角恒等式定义右对偶，将 exact 解释成同时保有限极限/余极限，并且对象宇宙不同。",
+      "why": "第3节一般性质开头明确只考虑 C-linear abelian monoidal categories；紧随后的 rigid 定义使用右对偶及两条三角恒等式，第一版的 ExactPairing 对应此数据。文中 exact 的语境是阿贝尔范畴的正合列。第二版的保有限极限余极限与保短正合在加性函子时可联系，但没有 tensor 加性的前提，不能直接视为同一量化类别。第一版保留该语境与需要审计的印版右对偶条件。"
+     }
+    ],
+    "at": "2026-12-20T08:42:09Z",
+    "rule": 2
    }
   },
   "A3243.claim_5": {
