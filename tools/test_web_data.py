@@ -86,7 +86,8 @@ class DashboardTest(unittest.TestCase):
         self.enterContext(mock.patch.object(web_data.ci, 'DATA', web_data.SOURCE.parent))
         lean = web_data.lean_store.load(web_data.SOURCE)
         summary = web_data.dashboard(lean)
-        review, second, judge, hunt, cover, differ = ai_desk.todo(lean)
+        with lean_desk.review_at(web_data.review_stamp(lean)):
+            review, second, judge, hunt, cover, differ = ai_desk.todo(lean)
         expected = dict(review=review, second=second + differ, judge=judge, hunt=hunt, cover=cover,
                         screen=ai_desk.screens(), main=ai_desk.main_todo(lean), misformal=ai_desk.misformal_todo(lean))
         self.assertEqual({k: v['count'] for k, v in summary['queue'].items()}, {k: len(v) for k, v in expected.items()})

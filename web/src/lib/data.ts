@@ -3,6 +3,7 @@ import type { DataName, DataMap, LeanData } from './types'
 import { leanFromIndex } from './lean'
 import { leanParts, loadStoredLean } from './leanStorage'
 import LeanWorker from './lean.worker?worker&inline'
+import { installPage, verifyBlob } from './pageData'
 import { readGroup, writeGroup, type SavedFile } from './store'
 
 /** 运行时数据缓存：只缓存解析后的对象。数据每次用 cache: 'no-cache' 向服务器核对，
@@ -195,7 +196,8 @@ export function readInline(el: { textContent: string | null; dataset: { at?: str
 }
 if (typeof document !== 'undefined') {
   const el = document.getElementById('desk-data')
-  readInline(el)
+  if (!snapshot && el?.dataset?.page) installPage(el)
+  else readInline(el)
   if (typeof el?.remove === 'function') el.remove()   // 几 MB 的字符串，读完就放掉
 }
 
@@ -213,7 +215,7 @@ export const inlinePartial = (name: DataName): boolean => !!inline.get(name)?.pa
 
 /** 一篇论文在完整 tasks.json 里的 why：已有完整的就直接查，还是内嵌瘦身版就下载一次（之后都直接查）。 */
 export async function taskWhy(id: string, signal: AbortSignal): Promise<string> {
-  const all = inlinePartial('tasks') ? await loadData('tasks', signal) : cachedData('tasks')
+  const all = inlinePartial('tasks') || !cachedData('tasks') ? await loadData('tasks', signal) : cachedData('tasks')
   const why = all?.find(t => t.id === id)?.why
   return typeof why === 'string' ? why : ''
 }
@@ -223,6 +225,22 @@ async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promi
   const big = name === 'lean' || name === 'lean_detail' || blob.size > 1 << 20
   const value = big && typeof Worker !== 'undefined' ? await parseLean(blob, signal) : JSON.parse(await blob.text())
   return name === 'lean_index' ? leanFromIndex(value) : value
+}
+
+// 大文件不塞进首屏。展开时只接受与列表同一版的详情，断网时也不能拼接旧记录。
+export async function loadDetail(name: DataName, rev: string, signal: AbortSignal) {
+  const key = 'detail:' + name
+  const cached = (await readGroup(key, [name]))?.files[name]
+  signal.throwIfAborted()
+  if (cached?.tag === rev) return parseBlob(name, cached.blob, signal)
+  const res = await fetch(dataUrl(name) + '?rev=' + rev, { cache: 'no-cache', signal })
+  if (!res.ok) throw Error('Detail unavailable')
+  const blob = await res.blob()
+  await verifyBlob(blob, rev)
+  const value = await parseBlob(name, blob, signal)
+  signal.throwIfAborted()
+  if (value != null) void writeGroup(key, [name], { [name]: { blob, tag: rev } })
+  return value
 }
 
 /** 存下这一组：got 是这次从网上取到的那几份，其余沿用本机上次存的（见 store.ts writeGroup）。 */

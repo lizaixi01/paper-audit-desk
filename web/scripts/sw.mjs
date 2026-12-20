@@ -30,9 +30,12 @@ for (const route of seo.routes) {
 // 由 service worker 在安装时存正开着的那页、其余第一次打开时存）。字体、图片等按需取到后再进缓存。
 const assets = readdirSync(join(DIST, 'assets')).filter((f) => /\.(js|css)$/.test(f)).map((f) => 'assets/' + f)
 const precache = [...assets, 'icon.svg'].filter((f) => existsSync(join(DIST, f)))
+const entry = readFileSync(join(DIST, 'index.html'), 'utf8').match(/<meta name="desk-entry" content="([^"]+)">/)?.[1]
+if (!entry) throw Error('sw: 缺少入口版本')
 const version = new Date().toISOString()
 
 const body = readFileSync(join(WEB, 'scripts', 'sw-template.js'), 'utf8')
+  .replace('__ENTRY__', JSON.stringify(entry))
   .replace('__VERSION__', JSON.stringify(version))
   .replace('__PAGES__', JSON.stringify(pages))
   .replace('__PRECACHE__', JSON.stringify(precache))

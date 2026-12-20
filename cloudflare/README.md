@@ -1,7 +1,8 @@
 # Cloudflare 镜像
 
 `https://<项目名>.pages.dev/` 原样转发 `https://lizaixi01.github.io/paper-audit-desk/`。
-国内访问 github.io 常随机卡 10 秒以上，访问 Cloudflare 稳定。镜像不存内容，数据始终与 github.io 一致，
+国内访问 github.io 常随机卡 10 秒以上，访问 Cloudflare 稳定。镜像在边缘缓存页面 30 秒，带版本号的静态资源长期复用。版本索引只缓存 5 秒，网页会核对数据版本。
+
 只有 `cloudflare/` 下的代码改了才需要重新部署（`.github/workflows/cloudflare.yml`）。
 
 构建产物里的资源是绝对路径（`/paper-audit-desk/assets/…`），所以镜像会收到两种形态的请求：

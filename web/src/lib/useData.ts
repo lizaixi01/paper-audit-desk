@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { cachedData, dataPath, inlineAt, loadData, saveGroup, savedGroup, snapshotData, takeFreshInline } from './data'
+import { useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { cachedData, dataPath, inlineAt, loadData, loadDetail, saveGroup, savedGroup, snapshotData, takeFreshInline } from './data'
+import { PageContext } from './pageData'
 import { snapshot } from './content'
 import { refresh, useFileVersion } from './live'
 import type { DataMap, DataName } from './types'
@@ -50,9 +51,14 @@ export function useData<T extends readonly DataName[]>(
   required: readonly T[number][] = [],
   late: readonly T[number][] = [],
 ): DataState<T> {
+  const page = useContext(PageContext)
+  const covered = page && names.length > 0 && names.every(name => page.names.includes(name))
+  const detail = names.length === 1 ? page?.page?.details?.[names[0]] : undefined
+  const managed = !!covered
   const key = names.join('|')
   const version = useFileVersion(names.map(dataPath))
   const [nonce, setNonce] = useState(0)
+  const [file, setFile] = useState<{ rev: string; value: unknown }>()
   const [settled, setSettled] = useState('')
   const request = [key, version, nonce].join(':')
   const local = useMemo(() => {
@@ -85,8 +91,17 @@ export function useData<T extends readonly DataName[]>(
   }, [pending, request, settled])
 
   useEffect(() => {
-    if (snapshot) return
+    if (snapshot || managed) return
     const list = namesRef.current
+    if (detail) {
+      const controller = new AbortController()
+      const { signal } = controller
+      setFile(undefined)
+      void loadDetail(list[0], detail, signal).catch(() => null).then(value => {
+        if (!signal.aborted) setFile({ rev: detail, value })
+      })
+      return () => controller.abort()
+    }
     const req = requiredRef.current
 
     if (!list.length) {
@@ -145,9 +160,23 @@ export function useData<T extends readonly DataName[]>(
     })
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, nonce])
+  }, [key, nonce, managed, detail])
 
   const retry = useCallback(() => setNonce((n) => n + 1), [])
+  if (detail) {
+    const current = file?.rev === detail ? file : undefined
+    return {
+      data: { [names[0]]: current?.value ?? null } as Partial<Loaded<T>>,
+      loading: !current, error: !!current && current.value == null, stale: '', retry,
+    }
+  }
+  if (managed && page) {
+    return {
+      data: (page.page?.data ?? {}) as Partial<Loaded<T>>,
+      loading: !page.page && page.status !== 'stale', error: !page.page && page.status === 'stale', stale: '',
+      retry: page.check,
+    }
+  }
   if (local) {
     const loading = pending.length > 0 && request !== settled
     return {

@@ -2959,9 +2959,19 @@ async function suiteServiceWorker() {
 async function suiteInline() {
   const pages = readdirSync(DIST_DIR).filter(f => f.endsWith('.html'));
   const backup = Object.fromEntries(pages.map(f => [f, readFileSync(join(DIST_DIR, f), 'utf8')]));
+  const site = mkdtempSync(join(tmpdir(), 'desk-publish-'));
   try {
-    const run = spawnSync('python3', [join(ROOT, 'tools', 'inline_data.py'), DIST_DIR, '--data', join(ROOT, 'data')], { encoding: 'utf8' });
+    for (const [f, html] of Object.entries(backup)) writeFileSync(join(site, f), html);
+    const run = spawnSync('python3', [join(ROOT, 'tools', 'inline_data.py'), site, '--publish', '--data', join(ROOT, 'data')], { encoding: 'utf8' });
     check('tools/inline_data.py 把首屏数据写进页面', run.status === 0 && /内嵌/.test(run.stdout), { status: run.status, out: (run.stdout + run.stderr).slice(-400) });
+    for (const f of pages) writeFileSync(join(DIST_DIR, f), readFileSync(join(site, f)));
+    const views = JSON.parse(readFileSync(join(site, 'data/views.json'), 'utf8'));
+    check('7 个页面都能直接显示，不额外下载主脚本或样式', Object.keys(views).length === 7 &&
+      Object.keys(views).every(key => {
+        const html = readFileSync(join(site, key + '.html'), 'utf8');
+        const head = html.slice(0, html.indexOf('</head>'));
+        return html.includes('data-rev="' + views[key].rev + '"') && !/<script[^>]+ src=|rel="stylesheet"/i.test(head);
+      }));
     await goUrl(appUrl + 'results');
     await evaluate(`(async () => {
       for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
@@ -3023,6 +3033,7 @@ async function suiteInline() {
   } finally {
     await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
     for (const [f, html] of Object.entries(backup)) writeFileSync(join(DIST_DIR, f), html);
+    rmSync(site, { recursive: true, force: true });
   }
 }
 
@@ -3250,11 +3261,12 @@ async function suiteStatic() {
   check('prerender 生成 7 条正式路由静态页，canonical 指向对应正式路径',
     missing.length === 0 && badCanonical.length === 0, { missing, badCanonical });
 
-  const notFound = read('404.html');
+  // 入口脚本现在随 HTML 送达，脚本里也有查找 canonical 的选择器。只检查真正的 link 标签。
+  const notFound = read('404.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   const sitemap = read('sitemap.xml');
   const locs = (sitemap.match(/<loc>/g) || []).length;
   check('404.html 是 noindex 且没有 canonical；sitemap 只列 7 条正式路由；robots 指向 sitemap',
-    /noindex,follow/.test(notFound) && !notFound.includes('rel="canonical"')
+    /noindex,follow/.test(notFound) && !/<link\b[^>]*\brel=["']canonical["']/i.test(notFound)
       && locs === pages.length && sitemap.includes("/dashboard</loc>") && !sitemap.includes('/lean') && !sitemap.includes('/recommend')
       && read('robots.txt').includes('Sitemap: https://lizaixi01.github.io/paper-audit-desk/sitemap.xml'),
     { locs });
