@@ -2668,6 +2668,146 @@
      "why": "主定理，只断言：n 个顶点、p 个请求的 SCP(H) 可在 O(MST(n) + p) 时间内求解。MST 是原文抽象的运行时间函数，Mathlib 没有计算复杂度模型与 MST 运行时间的形式化，无法忠实表达这个渐近时间界；其证明中的组合内容（枚举与 Steiner tree 归约）本身也没有可用的形式化框架。"
     }
    ]
+  },
+  "A8932": {
+   "skipped": [
+    {
+     "label": "Theorem 1.1",
+     "why": "结论使用未在 Mathlib 中建模的 Elliott–Halberstam 分布猜想 EH[θ] 及素数间隙极限下确界 H₁；原文的 θ 全范围条件和上界 16 不能在缺少该分布定义时忠实落成 Lean 命题。"
+    },
+    {
+     "label": "Theorem 1.2",
+     "why": "H₁ 是素数序列间隙的 liminf，论文未给其 Lean 定义；当前 Mathlib 无可直接代替该定义并保留原意的 H₁ 专用对象，故 70000000 上界不能忠实表达。"
+    },
+    {
+     "label": "Theorem 1.3",
+     "why": "该结论同时依赖未定义的 H_m、定性无条件/ EH 前提及存在有效绝对常数 C 的指数上界；若改写为有限样本或另造 H_m 含义会改变原命题。"
+    },
+    {
+     "label": "Theorem 1.4",
+     "why": "主定理有 13 个分项，涉及 H_m、EH/GEH 分布假设以及‘存在有效绝对常数 C’的渐近界；Lean/Mathlib 无论文中的 EH、GEH、H_m 定义与渐近常数语义，不能逐项忠实形式化。"
+    },
+    {
+     "label": "Theorem 1.5",
+     "why": "析取命题关联孪生素数猜想、偶数 Goldbach 渐近命题及带加性误差 2 的量词/渐近定义；Mathlib 没有文中这两类素数猜想及该渐近约定的定义，直接写析取会不忠实。"
+    },
+    {
+     "label": "Theorem 2.1",
+     "why": "Bombieri–Vinogradov 结论量化 EH[θ] 的误差和、模数上界、对原始剩余类的 supremum 及 log^{-A} 渐近衰减；Mathlib 没有本文的 EH/渐近记号定义，无法保留其精确量词和误差语义。"
+    },
+    {
+     "label": "Theorem 2.2",
+     "why": "MPZ[ϖ,δ] 需要平滑模数集合、素因子受限的平方自由数集、剩余类判别及对 x 的渐近误差估计；这些论文专用对象/渐近关系未在 Mathlib 定义，不能以普通有限求和代替。"
+    },
+    {
+     "label": "Proposition 2.3",
+     "why": "要表达 GEH[θ] 蕴含 EH[θ]，必须先忠实定义 GEH 中卷积序列、Siegel–Walfisz 型条件与统一误差估计以及 EH 的误差求和；这组论文专用解析数论定义均未在 Mathlib 中提供。"
+    },
+    {
+     "label": "Theorem 2.4",
+     "why": "广义 Bombieri–Vinogradov 定理是对 GEH[θ] 的全参数断言；GEH 的序列支撑、约束和模数误差定义并非 Mathlib 现成概念，无法仅凭 `θ < 1/2` 忠实写出。"
+    },
+    {
+     "label": "Theorem 3.1",
+     "why": "结论是多组 DHL[k,j] 的无条件/EH/GEH 条件版本，涉及任意 admissible tuple 及其无限多个平移含至少 j 个素数；论文的 admissibility/DHL 语义与 EH/GEH 未有 Mathlib 定义，不能降为具体 tuple 例子。"
+    },
+    {
+     "label": "Theorem 3.2",
+     "why": "H(k) 被定义为最窄 admissible k-tuple 的最小直径，且渐近结论含 k log k、k log log k 和有效 o(k) 衰减；Mathlib 无论文所用 admissibility 与有效渐近误差对象，数字上界也需该定义。"
+    },
+    {
+     "label": "Lemma 3.3",
+     "why": "判据量化任意 admissible tuple、模 W 余类、权函数 ν 以及 α、β_i 的渐近上/下界，并要求比值严格大于 m；其中 W、φ、θ、o(1) 与 tuple 可容许性需论文专用定义，不能略去这些假设后表达。"
+    },
+    {
+     "label": "Theorem 3.4",
+     "why": "素数加权和渐近式按多种分支假设、光滑紧支撑函数和高维积分给出，且含 admissible tuple、W、余类及误差项；Mathlib 中没有该论文的 sieve sum/asymptotic 规格。"
+    },
+    {
+     "label": "Theorem 3.5",
+     "why": "非素数加权和的多个分支涉及平滑函数、截断单纯形、卷积模数条件和渐近误差；需要建立论文专用积分区域和误差估计，无法只用现成自然数/实数不等式复现。"
+    },
+    {
+     "label": "Theorem 3.6",
+     "why": "标准单纯形筛定理定义并比较 I(F)、J_i(F)、M_k 等平方可积函数上的变分泛函；Mathlib 没有论文此处的高维积分泛函/其可积支撑定义，抽象成任意实数会丢失结论内容。"
+    },
+    {
+     "label": "Theorem 3.7",
+     "why": "M_k 的下界是对前述单纯形上的变分上确界给出的参数化估计；原文的 M_k 和泛函定义依赖 Lebesgue 积分及函数空间，不能用 Mathlib 中现成自然数对象忠实表达。"
+    },
+    {
+     "label": "Theorem 3.8",
+     "why": "截断单纯形定理要求 MPZ[ϖ,δ] 并定义支撑在参数依赖多面体上的平方可积函数 supremum；MPZ 与该变分泛函均缺少可直接使用的 Mathlib 定义。"
+    },
+    {
+     "label": "Theorem 3.9",
+     "why": "该结论是截断单纯形变分量 M_k^[α] 的一系列下界，依赖未定义的截断区域、函数泛函和 MPZ 参数；单独写数字常数不构成原命题。"
+    },
+    {
+     "label": "Theorem 3.10",
+     "why": "ε 扩张单纯形结果对所有紧支撑平方可积 F 定义多个积分泛函并给出界；其核心量 M_{k,ε} 与区域积分未有 Mathlib 现成定义，不能忠实省略。"
+    },
+    {
+     "label": "Theorem 3.11",
+     "why": "结论是 M_{k,ε} 的参数化下界，需引用前述积分商 supremum 定义及解析积分估值；缺少该变分对象的形式化定义，不能只陈述有限 k 的数值。"
+    },
+    {
+     "label": "Theorem 3.12",
+     "why": "定理含 GEH[θ]、边际积分消失条件、支撑于缩放单纯形的非零平方可积函数及变分阈值；GEH 与函数空间/积分条件均无 Mathlib 中的本文定义。"
+    },
+    {
+     "label": "Theorem 3.13",
+     "why": "此处存在性结论要求特定三维单纯形上的分片多项式 cutoff、精确支撑和积分边际条件；Mathlib 没有论文定义的分片多项式函数空间/边际泛函，抽象存在命题会改变内容。"
+    },
+    {
+     "label": "Lemma 3.14",
+     "why": "乘法渐近引理量化多个除数、互素条件和 Möbius 权的渐近求和，并含奇异级数及误差因子；原文的渐近记号与具体算术权求和规格不能由现成 Mathlib 结论直接替代。"
+    },
+    {
+     "label": "Proposition 3.15",
+     "why": "几乎素性命题控制 sieve divisor sum 的素因子及其加权和，涉及 λ_F、von Mangoldt/θ、模 W 余类与渐近频率；λ_F 和该筛构造在 Mathlib 中没有定义。"
+    },
+    {
+     "label": "Lemma 3.16",
+     "why": "结论是任意正实数参数的高维欧拉型积分渐近/乘积公式，含随参数的极限误差；其积分区域和渐近乘积没有可直接匹配的 Mathlib 定义。"
+    },
+    {
+     "label": "Lemma 5.1",
+     "why": "Cauchy–Schwarz 推论使用 R_k 上正可测函数、逐坐标积分约束、ess sup 及 M_k 变分泛函；论文所用 essential supremum/函数空间定义并未在此任务中 formalize，不能把结论缩减为普通 Cauchy–Schwarz。"
+    },
+    {
+     "label": "Corollary 5.2",
+     "why": "特征函数结论的 λ=M_k 依赖 R_k 上函数方程中的逐坐标 Lebesgue 积分与 M_k 的变分定义；没有这些正式定义时无法保持等式的原对象。"
+    },
+    {
+     "label": "Corollary 5.3",
+     "why": "精确值含 Lambert W 的特定正根以及 M₂ 变分泛函；Mathlib 没有本文所定义的 M₂ 与 Lambert W 根的对应刻画，不能将近似小数替代精确等式。"
+    },
+    {
+     "label": "Corollary 5.4",
+     "why": "上界 M_k ≤ k/(k−1) log k 的 M_k 是前文高维函数积分变分上确界；该定义未形式化，单写任意实数界并非论文命题。"
+    },
+    {
+     "label": "Proposition 5.5",
+     "why": "M_{k,ε} 上界依赖 ε 扩张区域上的积分泛函和其 supremum 定义；Mathlib 没有此论文的 M_{k,ε} 对象，不能把未定义量当作实变量冒充结论。"
+    },
+    {
+     "label": "Theorem 5.6",
+     "why": "显式下界使用参数化分段函数 g、积分构造的 M_k 及其函数空间约束；须 formalize 原文长篇分段定义和相关变分泛函，Mathlib 无可直接对应定义。"
+    },
+    {
+     "label": "Lemma 6.1",
+     "why": "对称函数限制的结论涉及函数空间上的 supremum、平方可积性、置换群对称化及 I/J_i 积分；Mathlib 无本论文 M_k 与这些泛函的定义，不能将其改写成纯排列命题。"
+    },
+    {
+     "label": "Lemma 6.2",
+     "why": "Beta 积分恒等式以 R_k 为高维单纯形并对实指数 a 使用多重 Lebesgue 积分及 Gamma 函数；Mathlib 现成定义不足以直接表达文中的区域积分/Gamma 参数范围，且自然数特例不能代替全体非负实 a。"
+    },
+    {
+     "label": "Proposition 8.1",
+     "why": "命题在 GEH 下对所有充分大的 6 的倍数 x 给出区间内 n，使 n、n±2、x−n 中至少两者为素数；原文的‘充分大’渐近量词及 GEH 定义未形式化，且 x,n 的整数/实数范围需保留，不能用有限例子替代。"
+    }
+   ]
   }
  },
  "claims": {
