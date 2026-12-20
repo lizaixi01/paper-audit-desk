@@ -35686,12 +35686,154 @@
   "manganese-ds": {
    "user": "manganese-ds",
    "points": 1458.34,
-   "todo": 12,
-   "wait": 279,
+   "todo": 19,
+   "wait": 272,
    "done": 0,
-   "act_papers": 4,
+   "act_papers": 6,
    "claimed": 0,
    "papers": [
+    {
+     "paper": "1805.07708",
+     "title": "A Lyapunov-based Approach to Safe Reinforcement Learning",
+     "rows": [
+      {
+       "id": "A8335.claim_1",
+       "k": "disputed",
+       "label": "Lemma 1",
+       "why": "The paragraph introducing the lemma says it transforms D_{π_*} “into a Lyapunov function that is induced by π_B, i.e., L_ε(x)∈L_{π_B}(x_0,d_0)”. The Lean only requires L_ε=D_{π_*} and L_ε(terminal)=0; it never requires T_{π_B,d}[L_ε]≤L_ε or membership in the printed Lyapunov set, so it weakens the p"
+      },
+      {
+       "id": "A8335.claim_2",
+       "k": "disputed",
+       "label": "Theorem 1",
+       "why": "The printed theorem says that under Assumption 1 the candidate L_{ε_*} satisfies both displayed Lyapunov inequalities and its induced set contains an optimal policy. The Lean conclusion mirrors this, but Assumption 1 contains divisions by T̄·D_max and by T̄·D_max+\\bar D, while the Lean CMDP only ass"
+      },
+      {
+       "id": "A8335.claim_3",
+       "k": "disputed",
+       "label": "Theorem 2",
+       "why": "The paper's Theorem 2 states that under Assumption 1 the fixed-point value at x_0 is the solution of problem OPT and that a policy chosen from the indicated argmin is optimal. The Lean conclusion captures this, but it imports Assumption 1 with the same possible zero denominators, so its real-divisio"
+      },
+      {
+       "id": "A8335.claim_6",
+       "k": "disputed",
+       "label": "Proposition 3",
+       "why": "Proposition 3 defines the weighted norm as ||V||_ρ=max_{x∈X} V(x)/ρ(x), with no absolute value, and concerns the operator built using the optimal policy π_*. Lean instead uses |V(x)|/ρ(x), silently repairing the printed formula, and only assumes that π_* is any policy rather than an optimal one."
+      },
+      {
+       "id": "A8335.claim_4",
+       "k": "pending",
+       "label": "Proposition 1"
+      },
+      {
+       "id": "A8335.claim_5",
+       "k": "proved_wait",
+       "label": "Proposition 2"
+      },
+      {
+       "id": "A8335.claim_7",
+       "k": "proved_wait",
+       "label": "Lemma 2"
+      }
+     ],
+     "missing": [
+      "Lemma 1",
+      "Theorem 1",
+      "Theorem 2",
+      "Proposition 3"
+     ],
+     "stages": [
+      0,
+      5,
+      0,
+      2,
+      0
+     ],
+     "todo": 4,
+     "wait": 3,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1605.07112",
+     "title": "Harnessing Smoothness to Accelerate Distributed Optimization",
+     "rows": [
+      {
+       "id": "A8353.claim_6",
+       "k": "disputed",
+       "label": "Theorem 6",
+       "why": "The paper only says that “F(·,·) is assumed to be L-Lipschitz continuous in its second variable (when fixing the first variable).” It does not impose joint continuity of F, whereas Lean adds `_hFcont : Continuous F`, silently narrowing the class of algorithms covered by the theorem. Lean also streng"
+      },
+      {
+       "id": "A8353.claim_7",
+       "k": "disputed",
+       "label": "Lemma 7",
+       "why": "The paper’s global setup states that “Matrix W is doubly stochastic,” including both row and column sums equal to one, and the lemma is stated in the algorithm’s smooth convex setting. Lean assumes only that the columns sum to one and imposes no row-sum, support, positivity, differentiability, or co"
+      },
+      {
+       "id": "A8353.claim_8",
+       "k": "disputed",
+       "label": "Lemma 8",
+       "why": "Lemma 8 is introduced by “Under Assumption 2, the following inequalities hold,” where Assumption 2 requires every f_i to be both convex and β-smooth. Lean requires only `IsSmooth β (f i)`, namely differentiability and a β-Lipschitz gradient, and omits convexity. The three inequalities, indices, and "
+      },
+      {
+       "id": "A8353.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A8353.claim_10",
+       "k": "pending",
+       "label": "Lemma 10"
+      },
+      {
+       "id": "A8353.claim_11",
+       "k": "pending",
+       "label": "Lemma 11"
+      },
+      {
+       "id": "A8353.claim_2",
+       "k": "pending",
+       "label": "Lemma 2"
+      },
+      {
+       "id": "A8353.claim_3",
+       "k": "pending",
+       "label": "Theorem 3"
+      },
+      {
+       "id": "A8353.claim_4",
+       "k": "pending",
+       "label": "Corollary 4"
+      },
+      {
+       "id": "A8353.claim_9",
+       "k": "pending",
+       "label": "Proposition 9"
+      },
+      {
+       "id": "A8353.claim_5",
+       "k": "proved_wait",
+       "label": "Corollary 5"
+      }
+     ],
+     "missing": [
+      "Theorem 6",
+      "Lemma 7",
+      "Lemma 8"
+     ],
+     "stages": [
+      0,
+      10,
+      0,
+      1,
+      0
+     ],
+     "todo": 3,
+     "wait": 8,
+     "done": 0,
+     "act": true
+    },
     {
      "paper": "1209.2385",
      "title": "A Unified Convergence Analysis of Block Successive Minimization Methods for Nonsmooth Optimization",
@@ -36568,58 +36710,6 @@
      "act": false
     },
     {
-     "paper": "1805.07708",
-     "title": "A Lyapunov-based Approach to Safe Reinforcement Learning",
-     "rows": [
-      {
-       "id": "A8335.claim_1",
-       "k": "pending",
-       "label": "Lemma 1"
-      },
-      {
-       "id": "A8335.claim_2",
-       "k": "pending",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A8335.claim_3",
-       "k": "pending",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A8335.claim_4",
-       "k": "pending",
-       "label": "Proposition 1"
-      },
-      {
-       "id": "A8335.claim_5",
-       "k": "pending",
-       "label": "Proposition 2"
-      },
-      {
-       "id": "A8335.claim_6",
-       "k": "pending",
-       "label": "Proposition 3"
-      },
-      {
-       "id": "A8335.claim_7",
-       "k": "proved_wait",
-       "label": "Lemma 2"
-      }
-     ],
-     "stages": [
-      0,
-      6,
-      0,
-      1,
-      0
-     ],
-     "todo": 0,
-     "wait": 7,
-     "done": 0,
-     "act": false
-    },
-    {
      "paper": "1710.10345",
      "title": "The Implicit Bias of Gradient Descent on Separable Data",
      "rows": [
@@ -36728,78 +36818,6 @@
      ],
      "todo": 0,
      "wait": 19,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1605.07112",
-     "title": "Harnessing Smoothness to Accelerate Distributed Optimization",
-     "rows": [
-      {
-       "id": "A8353.claim_1",
-       "k": "pending",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A8353.claim_10",
-       "k": "pending",
-       "label": "Lemma 10"
-      },
-      {
-       "id": "A8353.claim_11",
-       "k": "pending",
-       "label": "Lemma 11"
-      },
-      {
-       "id": "A8353.claim_2",
-       "k": "pending",
-       "label": "Lemma 2"
-      },
-      {
-       "id": "A8353.claim_3",
-       "k": "pending",
-       "label": "Theorem 3"
-      },
-      {
-       "id": "A8353.claim_4",
-       "k": "pending",
-       "label": "Corollary 4"
-      },
-      {
-       "id": "A8353.claim_5",
-       "k": "pending",
-       "label": "Corollary 5"
-      },
-      {
-       "id": "A8353.claim_6",
-       "k": "pending",
-       "label": "Theorem 6"
-      },
-      {
-       "id": "A8353.claim_7",
-       "k": "pending",
-       "label": "Lemma 7"
-      },
-      {
-       "id": "A8353.claim_8",
-       "k": "pending",
-       "label": "Lemma 8"
-      },
-      {
-       "id": "A8353.claim_9",
-       "k": "pending",
-       "label": "Proposition 9"
-      }
-     ],
-     "stages": [
-      0,
-      11,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 11,
      "done": 0,
      "act": false
     },
