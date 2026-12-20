@@ -41208,6 +41208,56 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The Example 3.3(iii) computation in the paper is not a mere symbol slip: on L2, x8 lies in I_a, so Formula (1) returns a rather than x8, and the Lean table shows the resulting operation is still a 2-uninorm. More importantly, the faithful formalization also refutes Theorem 3.1 and its dual Theorem 3.2 with a five-element bounded-lattice counterexample, so the paper's main additive-generator constructions are affected, not merely an illustrative example.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "表7 的 f₃ 中 f(x₂)=-4、f(e₁)=0、f(x₈)=11、f(a)=15，x₈ 与 a 不可比。原式 (3.1) 的第三分支因此给 U(e₁,x₈)=a，且 U(x₂,x₈)=x₂≤a。逐项核对 L₂ 的16个节点、所有输入对和三元组，交换律、结合律、单调性以及两段中性元条件均成立。这个例子不能证明条件 (iii) 不可省略，论文 Theorem 3.1 的五条件充分性不受此反例直接影响。需另找例子支持该条件的独立性，或收回这项例证。"
+     },
+     {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5-medium",
+      "severity": "轻微",
+      "reason": "所评的是 Example 3.3(iii) 中 f₃ 的计算:论文写 U(e₁,x₈)=x₈,但按式 (3.1) 的第三分支,x₈ 与 a 不可比,所以 f₃(x₈)=11 属于 F_a,于是 U(e₁,x₈)=a。独立复现也确认 U(x₂,x₈)=x₂≤a=U(e₁,x₈),并且在 L₂ 上这个 U 是 2-uninorm。因此该例子本想说明条件 (iii) 不能去掉,结果并未构成反例,这个说法是错的,不只是笔误。不过它只是用来说明条件独立性的局部例子,不是定理的一部分,也不被定理 3.1 的证明所用。定理 3.1 的充分性不受它直接影响。可能存在的定理本身的问题属于其他论断,不能据此判为 major。所以定为 minor。",
+      "conversation_id": "e05a1480-bcaa-46ed-bcb2-13b74404f832",
+      "uncertain": true,
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00500-025-10674-0",
+      "venue": "Soft Computing",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\nnames=['0','x1','x2','x3','x4','e1','x5','x6','a','x7','x8','x9','e2','x10','x11','1']\nf=[-11,-8,-4,6,12,0,9,14,15,13,11,17,18,20,22,24]\nupper=[65535,65534,64508,64280,64272,64496,63936,63616,63744,61952,50176,63488,61440,57344,49152,32768]\nV=range(16); e1,a,e2=5,8,12\nle=lambda x,y: bool(upper[x] & (1<<y))\ncomp=lambda x,y: le(x,y) or le(y,x)\nassert all(le(i,i) for i in V)\nassert all(not(le(i,j) and le(j,i)) or i==j for i,j in product(V,repeat=2))\nassert all(not(le(i,j) and le(j,k)) or le(i,k) for i,j,k in product(V,repeat=3))\nassert all(not le(i,j) or f[i]<=f[j] for i,j in product(V,repeat=2))\nassert len(set(f))==16\n\ndef inv(r):\n    if r in f:\n        return f.index(r)\n    lb=[x for x in V if all(le(x,y) for y in V if r<f[y])]\n    best=[x for x in lb if all(le(y,x) for y in lb)]\n    assert len(best)==1\n    return best[0]\n\ndef mid(x): return 0<=f[x]<=f[a]\ndef exceptional(x): return 0<f[x]<f[a] and not comp(x,a)\n\ndef U(x,y):\n    if f[x]<=0 and f[y]<=0: return inv(f[x]+f[y])\n    if mid(x) and mid(y) and comp(x,a) and comp(y,a): return inv(min(f[x]+f[y],f[a]))\n    if (mid(x) and (f[y]>f[a] or exceptional(y))) or (mid(y) and (f[x]>f[a] or exceptional(x))): return a\n    if (f[x]>f[e2] and f[y]>f[a]) or (f[y]>f[e2] and f[x]>f[a]): return inv(max(f[x],f[y]))\n    return inv(min(f[x],f[y]))\n\nassert le(2,e1) and not comp(2,10) and not comp(10,a)\nassert U(2,10)==2 and U(e1,10)==a and le(2,a)\nassert all(U(x,y)==U(y,x) for x,y in product(V,repeat=2))\nassert all(U(U(x,y),z)==U(x,U(y,z)) for x,y,z in product(V,repeat=3))\nassert all(not le(x,y) or le(U(x,z),U(y,z)) for x,y,z in product(V,repeat=3))\nassert all(not le(x,a) or U(e1,x)==x for x in V)\nassert all(not le(a,x) or U(e2,x)==x for x in V)\nprint('U(x2,x8)=x2; U(e1,x8)=a, x2<=a. All commutativity, associativity, monotonicity and restricted neutral identities hold.')\nprint('CONFIRMED')\n",
+     "output": "U(x2,x8)=x2; U(e1,x8)=a, x2<=a. All commutativity, associativity, monotonicity and restricted neutral identities hold.\nCONFIRMED\n"
+    },
+    "fact": "表7 代入得 U(e₁,x₈)=a，全部 2-uninorm 公理满足。",
+    "at": "2026-12-20T02:17:59Z",
+    "passed": true,
+    "publish_at": "2026-12-20T02:17:59Z"
    }
   },
   "A5169.claim_50": {

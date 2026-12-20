@@ -39739,6 +39739,56 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Example 3.3(v) is false as stated: under its f5, f5(x6)=12 and f5(a)=15 share the summand f5(x5)=6 while x6 and a are incomparable, so f5 fails condition (ii), not merely condition (v); it also has f5^-1(f5(x5)+f5(x5))=x6 incomparable with a. Moreover, the Lean formalisation refutes the regularity/monotonicity conclusion of the general formula under all five hypotheses (e.g. on the five-element bounded lattice), so Theorem 3.1 itself, and hence the paper’s main construction claim, does not survive.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "表9 给 f₅(x₅)=6、f₅(x₃)=9、f₅(x₆)=12、f₅(a)=15。图1 L₁ 中 x₆ 与 a 不可比，且 12=6+6、15=6+9 有同一个正的非零加项6；所以 (ii) 也不成立，同时 (v) 确由 x₅+x₅ 违反，原文前句可比符号写反。该例的单调性反例仍成立，却不能单独说明条件 (v) 不可省略，需修改例证或收回独立性断言。五条件充分性的主定理未因这个例证被否定。"
+     },
+     {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5-medium",
+      "severity": "轻微",
+      "reason": "例3.3(v)中的 f5 确有问题:表9给出 f5(x5)=6、f5(x3)=9、f5(x6)=12、f5(a)=15,而 x6 与 a 不可比。12=6+6 与 15=6+9 有同一个正的非零加项 6,所以条件(ii)也不成立,并非只有条件(v)不成立。另外,原文写的“x6 ∦ a”符号写反了。因此这个例子不能单独说明条件(v)不可省略,其论断本身为假。但它只是定理3.1之后的局部示例,用来说明条件的独立性,不属于定理3.1的证明。定理3.1的充分性证明也不依赖它。投票A认为 Lean 形式化反驳了定理3.1,这一点没有得到确认,而且那是另一条论断,不能用来给本条论断定级。所以本条论断为轻微错误,不影响主要贡献。不确定时取较低严重度。",
+      "conversation_id": "dd6dd0e8-39b4-4e78-a6a9-73cb099416dc",
+      "uncertain": true,
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00500-025-10674-0",
+      "venue": "Soft Computing",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "f=[-11,-8,-4,9,13,0,6,12,15,14,11,17,18,20,22,24]\n# Principal upper sets of L1 in Figure 1, in Table 9 column order.\nupper=[65535,65534,65532,65304,64272,64496,63936,63616,63744,61952,50176,63488,61440,57344,49152,32768]\nle=lambda x,y: bool(upper[x] & (1<<y))\ncomp=lambda x,y: le(x,y) or le(y,x)\nx5,x6,x3,a=6,7,3,8\nassert f[x6]==f[x5]+f[x5]==12\nassert f[a]==f[x5]+f[x3]==15\nassert f[x5]*f[x5]>0 and f[x5]*f[x3]>0\nassert 0 < f[x6] <= f[a] and not comp(x6,a)\nassert 0 < f[x5] < f[a] and le(x5,x6)\n# Both x6 and a lie in the positive comparison region of (ii).\n# The two sums share a positive nonzero summand, yet x6 and a are incomparable.\n# (v) fails on x5+x5, and the printed comparability assertion is false.\nprint('Condition (ii) also fails: 12=6+6, 15=6+9; x6 and a incomparable. Condition (v) fails at x5+x5=12.')\nprint('CONFIRMED')\n",
+     "output": "Condition (ii) also fails: 12=6+6, 15=6+9; x6 and a incomparable. Condition (v) fails at x5+x5=12.\nCONFIRMED\n"
+    },
+    "fact": "条件 (ii) 与 (v) 同时失败，x₆ 与 a 不可比。",
+    "at": "2026-12-20T02:17:59Z",
+    "passed": true,
+    "publish_at": "2026-12-20T02:17:59Z"
    }
   },
   "A5169.claim_46": {
