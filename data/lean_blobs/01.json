@@ -20192,36 +20192,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3471.claim_8 requires 0 < d, 0 < n, 0 < a, and 0 < b and additionally asserts Metric.coveringNumber ≠ ⊤, whereas Audit.A3471s8.claim_1 omits all four positivity hypotheses and has no corresponding non-⊤ conjunct.",
-     "禁止使用 admit（第 5 行第 28 列：-- These statements do not admit the requested proof.）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3471.claim_8 adds extra positivity hypotheses `0 < d → 0 < n → ... → 0 < a → 0 < b →`, uses `Int.ceil` (`⌈4 * a * b / γ + 2⌉`), and universally quantifies `xs` outside `Metric.coveringNumber ⟨γ, le_of_lt hγ⟩ (linearEvalSet d n q a xs) ≠ ⊤ ∧ Real.logb 2 ((Metric.coveringNumber ...).toNat : ℝ) ≤ ...`, whereas Audit.A3471s8.claim_1 only assumes `2 ≤ p → 1 / p + 1 / q = 1 → 0 < γ →`, uses `Nat.ceil (4 * a * b / γ + 2)`, and bounds `Real.logb 2 (coverNumInfty d p b (linFunClass d q a) γ n : ℝ)` where `coverNumInfty` takes `sInf {N : ℕ | ∀ x, ...}`.",
-      "why": "Lemma C.4 states only \"If $\\|\\x\\|_p\\le b$ and $\\|\\w\\|_q\\le a$, where $2\\le p<\\infty$ and $1/p+1/q=1$, then $\\forall\\gamma>0$\", without stating $d > 0$, $n > 0$, $a > 0$, or $b > 0$. Audit.A3471s8.claim_1 follows the printed hypotheses without adding unprinted positivity assumptions, whereas Audit.A3471.claim_8 adds `0 < d`, `0 < n`, `0 < a`, and `0 < b`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3471.claim_8 requires 0 < d, 0 < n, and 2 <= p, whereas Audit.A3471s8.claim_1 does not require 0 < d and 0 < n.",
-      "why": "The paper does not state standing assumptions 0 < d or 0 < n for the dimensions d and n, making Audit.A3471.claim_8 an addition. Audit.A3471.claim_8 includes these extra hypotheses, while Audit.A3471s8.claim_1 does not.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3475.claim_13": {
@@ -36975,9 +36945,6 @@
     }
    }
   },
-  "A3558s6.claim_1": {
-   "original": "Suppose Assumptions~\\ref{assume:stochastic} and \\ref{assume:nonconvexconstraintnew} hold. For any $\\beta>0$, the function $\\frac{\\beta}{2}[f_i(\\bx)]_+^2$ is $(\\beta\\rho_iB_{f_i})$-weakly convex for $i=1,\\dots,m$, and $\\frac{\\beta}{2}[c_j(\\bx)]^2$ is $(\\beta\\sigma_j B_{c_j})$-weakly convex for $j=1,\\ldots,n$."
-  },
   "A3637s26.claim_1": {
    "original": "Our definition of exactness is equivalent to the notion of an equi-exact family of metric spaces introduced by Dadarlat and Guentner (compare DG Defs. 2.7 and 2.8). However, we have indexed our partition of unity and cover differently so our definition is not identical to the one in DG."
   },
@@ -47710,6 +47677,9 @@
   },
   "A3922s29.claim_1": {
    "original": "We extend the equation (\\ref{3.3}) by defining $S(k,b)=0$ for $b\\not \\in{\\bf F}_p$ and any integer $k$. Note that $S(k,b)\\leq {q/p-2 \\choose \\lfloor k/p \\rfloor}$."
+  },
+  "A3558s6.claim_1": {
+   "original": "Suppose Assumptions~\\ref{assume:stochastic} and \\ref{assume:nonconvexconstraintnew} hold. For any $\\beta>0$, the function $\\frac{\\beta}{2}[f_i(\\bx)]_+^2$ is $(\\beta\\rho_iB_{f_i})$-weakly convex for $i=1,\\dots,m$, and $\\frac{\\beta}{2}[c_j(\\bx)]^2$ is $(\\beta\\sigma_j B_{c_j})$-weakly convex for $j=1,\\ldots,n$."
   }
  }
 }

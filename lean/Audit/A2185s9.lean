@@ -4,35 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2185s9
 
-noncomputable def monomialPrime (K : Type*) [Field K] (n : ℕ) (F : Set (Fin n)) :
-    Ideal (MvPolynomial (Fin n) K) :=
-  Ideal.span {MvPolynomial.X i | i ∈ F}
-
-noncomputable def transversalPolymatroidalIdeal (K : Type*) [Field K] (n : ℕ)
-    (I : Ideal (MvPolynomial (Fin n) K)) : Prop :=
-  ∃ (r : ℕ) (F : Fin r → Set (Fin n)),
-    1 ≤ r ∧ (∀ i, F i ≠ ∅) ∧
-      I = Finset.univ.prod (fun i => monomialPrime K n (F i))
-
-noncomputable def associatedPrimes (K : Type*) [Field K] (n : ℕ)
-    (I : Ideal (MvPolynomial (Fin n) K)) :
-    Set (Ideal (MvPolynomial (Fin n) K)) :=
-  {P | P.IsPrime ∧ ∃ x : MvPolynomial (Fin n) K ⧸ I,
-    ∀ r : MvPolynomial (Fin n) K, r ∈ P ↔ r • x = 0}
-
+open scoped BigOperators
+noncomputable def primeOn {n : ℕ} (K : Type) [Field K] (A : Finset (Fin n)) : Ideal (MvPolynomial (Fin n) K) :=
+  Ideal.span ((fun i => (MvPolynomial.X i : MvPolynomial (Fin n) K)) '' (A : Set (Fin n)))
+noncomputable def associated {n : ℕ} {K : Type} [Field K]
+    (I : Ideal (MvPolynomial (Fin n) K)) : Set (Ideal (MvPolynomial (Fin n) K)) :=
+  associatedPrimes (MvPolynomial (Fin n) K) (MvPolynomial (Fin n) K ⧸ I)
+def transversal {n : ℕ} {K : Type} [Field K] (I : Ideal (MvPolynomial (Fin n) K)) : Prop :=
+  ∃ (r : ℕ) (F : Fin r → Finset (Fin n)),1 ≤ r ∧ (∀ i,(F i).Nonempty) ∧
+    I=∏ i,primeOn K (F i)
 def claim_1 : Prop :=
-  ∀ (K : Type*) [Field K] (n : ℕ) (MF : Set (Set (Fin n))),
-    (∅ : Set (Fin n)) ∉ MF →
-    (∀ A B : Set (Fin n), A ∈ MF → B ∈ MF → A ∩ B ≠ ∅ → A ∪ B ∈ MF) →
-    ((∃ I : Ideal (MvPolynomial (Fin n) K),
-        transversalPolymatroidalIdeal K n I ∧
-          associatedPrimes K n I = monomialPrime K n '' MF) ∧
-      (∀ I : Ideal (MvPolynomial (Fin n) K),
-        transversalPolymatroidalIdeal K n I →
-        ∀ A B : Set (Fin n),
-          monomialPrime K n A ∈ associatedPrimes K n I →
-          monomialPrime K n B ∈ associatedPrimes K n I →
-          A ∩ B ≠ ∅ →
-          monomialPrime K n (A ∪ B) ∈ associatedPrimes K n I))
+  ∀ n : ℕ,1 ≤ n → ∀ (K : Type) [Field K],
+    (∀ F : Set (Finset (Fin n)),∅∉F →
+      (∀ A∈F,∀ B∈F,¬Disjoint A B → A∪B∈F) →
+      ∃ I : Ideal (MvPolynomial (Fin n) K),transversal I ∧ associated I=(fun A => primeOn K A) '' F) ∧
+    (∀ I : Ideal (MvPolynomial (Fin n) K),transversal I →
+      ∀ A B : Finset (Fin n),primeOn K A∈associated I → primeOn K B∈associated I →
+        ¬Disjoint A B → primeOn K (A∪B)∈associated I)
 
 end Audit.A2185s9

@@ -13220,48 +13220,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 4,
-    "errors": [
-     "failed to synthesize instance of type class\n  F.PreservesZeroMorphisms\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Type mismatch\n  fun X Y Z f g => ?m.31\nhas type\n  (X : X✝ ⟶ Y✝) → (Y : Y✝ ⟶ Z✝) → (Z : ?m.32 X Y) → (f : ?m.33 X Y Z) → (g : ?m.34 X Y Z f) → ?m.35 X Y Z f g\nbut is expected to have type\n  ∀ (f : X✝ ⟶ Y✝) (g : Y✝ ⟶ Z✝),\n    CategoryTheory.MonoidalCategoryStruct.tensorHom (CategoryTheory.CategoryStruct.id M)\n        (CategoryTheory.CategoryStruct.comp f g) =\n      CategoryTheory.CategoryStruct.comp",
-     "`simp` made no progress",
-     "Type mismatch\n  fun X Y Z f g => ?m.31\nhas type\n  (X : X✝ ⟶ Y✝) → (Y : Y✝ ⟶ Z✝) → (Z : ?m.32 X Y) → (f : ?m.33 X Y Z) → (g : ?m.34 X Y Z f) → ?m.35 X Y Z f g\nbut is expected to have type\n  ∀ (f : X✝ ⟶ Y✝) (g : Y✝ ⟶ Z✝),\n    CategoryTheory.MonoidalCategoryStruct.tensorHom (CategoryTheory.CategoryStruct.comp f g)\n        (CategoryTheory.CategoryStruct.id M) =\n      CategoryTheory.CategoryStruct.comp",
-     "`simp` made no progress"
-    ],
-    "revived": 2
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3236 quantifies `(C : Type 1)` with extra `[MonoidalPreadditive C] [MonoidalLinear ℂ C]` and assumes `Nonempty (ExactPairing M Mv)` to conclude preservation of `S.ShortExact`, whereas Audit.A3236s1 quantifies `{C ",
-     "无法内联 Audit 模块到 MaxLean 云端校验"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches_paper": "first",
-      "difference": "原版有 Linear ℂ/MonoidalPreadditive 等假设并写 ExactPairing；第二版只用 isRigid 与 isExactFunctor。",
-      "why": "第3节开头限定 C-linear abelian monoidal categories，第一版保留该语境与右对偶；第二版改为 isRigid 与正合函子，量化类别不同。",
-      "provider": "deepseek",
-      "model": "deepseek-v4.1-flash",
-      "matches": "first"
-     },
-     {
-      "provider": "openai",
-      "model": "gpt-6",
-      "equivalent": false,
-      "matches": "first",
-      "difference": "第一版在 C-linear abelian monoidal category（含 tensor 双线性）上用 ExactPairing 和保短正合列定义断言；第二版只要求线性阿贝尔底层范畴、未附加 tensor 双线性，另用显式 homEquiv 及三角恒等式定义右对偶，将 exact 解释成同时保有限极限/余极限，并且对象宇宙不同。",
-      "why": "第3节一般性质开头明确只考虑 C-linear abelian monoidal categories；紧随后的 rigid 定义使用右对偶及两条三角恒等式，第一版的 ExactPairing 对应此数据。文中 exact 的语境是阿贝尔范畴的正合列。第二版的保有限极限余极限与保短正合在加性函子时可联系，但没有 tensor 加性的前提，不能直接视为同一量化类别。第一版保留该语境与需要审计的印版右对偶条件。"
-     }
-    ],
-    "at": "2026-12-20T08:42:09Z",
-    "rule": 2
    }
   },
   "A3243.claim_5": {
@@ -19729,37 +19687,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The RHS of the final inequality differs: claim_6 uses `((Finset.univ.biUnion W).filter (fun v => ∀ i, G.Adj (u i) v)).card` (counting each vertex once in the union), while claim_1 uses `Set.ncard { p : Σ _ : Fin ℓ, α | p",
-     ".check/Sub_S3465s6.lean:25:38: error: type class instance expected",
-     ".check/Sub_S3465s6.lean:25:52: error: type class instance expected"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "On the right-hand side of the inequality, Audit.A3465.claim_6 counts vertices in the set union via `(((Finset.univ.biUnion W).filter (fun v => ∀ i : Fin k, G.Adj (u i) v)).card : ℝ)`, whereas Audit.A3465s6.claim_1 counts pairs in an indexed disjoint union via `(Set.ncard { p : Σ _ : Fin ℓ, α | (p.2 ∈ U (Fin.natAdd k p.1)) ∧ ∀ i : Fin k, G.Adj (u i) p.2 } : ℝ)` (counting a vertex once per j for which it lies in U_{k+j}). (Audit.A3465.claim_6 also restricts to `1 ≤ k`, whereas Audit.A3465s6.claim_1 quantifies over all `k : ℕ`.)",
-      "why": "Lemma 2 states that U_1,...,U_k, U_{k+1},...,U_{k+\\ell} are \"(not necessarily distinct) vertex sets\" and asks for \"labeled copies of K_{k+1} with vertex u_{k+1} in \\cup_{j=1}^\\ell U_{k+j}\". Audit.A3465.claim_6 follows the printed union `\\cup_{j=1}^\\ell U_{k+j}` via `Finset.univ.biUnion W` (keeping the printed statement even though it fails when sets W j overlap), whereas Audit.A3465s6.claim_1 silently repairs it to a disjoint union over `Fin ℓ` that counts overlapping sets with multiplicity.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3465.claim_6 uses `(Finset.univ.biUnion W).filter` for the vertex count, whereas Audit.A3465s6.claim_1 uses `Set.ncard { p : Σ _ : Fin ℓ, α | p.2 ∈ U (...) }` to count labeled copies with multiplicity.",
-      "why": "The paper counts labeled copies of $K_{k+1}$ by summing over $j$, which corresponds to the sigma type sum in Audit.A3465s6.claim_1 rather than the set union in Audit.A3465.claim_6.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3471.claim_3": {
@@ -20462,36 +20389,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3491.claim_7 additionally requires `B.Nonempty → B'.Nonempty → A.Nonempty` and `(∃ x : B', f x ≠ 0)`, whereas Audit.A3491s7.claim_1 has no nonemptiness or nonzero hypotheses.",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "`Audit.A3491.claim_7` adds the five hypotheses `B.Nonempty`, `B'.Nonempty`, `A.Nonempty`, `(∃ x : B', f x ≠ 0)`, and `0 < ν`, whereas `Audit.A3491s7.claim_1` quantifies over all `B B' A : Set G`, `f : G → ℂ`, and `ν : ℝ` without any of those five hypotheses (and without them `claim_1` fails, e.g. for `f = 0` with `ν = 2^20`, or `A = B = G` with `ν = -1`).",
-      "why": "Theorem 5.1 prints \"Let $B,B'\\subset G$ be any sets. Let $A\\subset B$ with density $\\alpha=\\abs{A}/\\abs{B}$ and $f:B'\\to[-1,1]$ with density $\\tau=\\norm{f}_1/\\abs{B}$. Let $\\mathbf{A}(x)=A(x)-\\alpha B(x)$ and suppose that $\\sum_\\gamma\\abs{\\widehat{f}(\\gamma)}\\abs{\\widehat{\\mathbf{A}}(\\gamma)}^2=\\nu\\alpha\\norm{f}_1\\abs{A} N$.\", stating no nonemptiness on $B,B',A$, no non-vanishing on $f$, and no positivity on $\\nu$, so `Audit.A3491s7.claim_1` follows the printed text while `Audit.A3491.claim_7` adds unstated hypotheses.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both authors formalise equivalent versions of the density increment theorem for finite abelian groups, one using Finsets and the other using finite Sets.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3494.claim_10": {

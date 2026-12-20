@@ -19735,42 +19735,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：In the p % 4 = 1 branch, Audit.A3443 requires `∃ (u₁ v₁ : ℤ) ...` together with the weight-enumerator equality, whereas Audit.A3443s21 states `∀ u v : ℤ, (...) → ... → weightEnumerator C = ...`, an existential claim vers",
-     "禁止使用 sorry（第 12、17 行，首处第 12 行第 7 列：sorry）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions faithfully formalise Theorem 21 and Section 1 (\"Let $N>1$ be an integer dividing $r-1$\", \"If $\\gcd((r-1)/(q-1), N)=4$ and $p \\equiv 1 \\pmod{4}$... where $u_1$ and $v_1$ are given by $q^{m/2}=u_1^2+4v_1^2$, $u_1 \\equiv 1 \\pmod{4}$, and $\\gcd(u_1,p)=1$. If $\\gcd((r-1)/(q-1), N)=4$ and $p \\equiv 3 \\pmod{4}$...\"), and are logically equivalent: the dimension $m$ follows from the weight enumerator having sum of coefficients $r=q^m$, and the $\\exists$/$\\forall$ quantifiers over $u_1,v_1$ are equivalent because $u_1$ is uniquely determined and $v_1$ is determined up to sign (moreover, both statements are simultaneously false as printed, e.g. at $p=3, s=1, m=2, N=4$).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean formalizations correctly capture Theorem 21 of the paper regarding the weight enumerator of irreducible cyclic codes when gcd((r-1)/(q-1), N) = 4 and p % 4 = 1, using equivalent definitions and formulations.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3443.claim_22": {
@@ -19813,36 +19777,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first assumes `_hord : orderOf ((p ^ s : ℕ) : ZMod (t ^ l)) = t ^ d` (an additive-group order condition), whereas the second assumes `(q ^ (t ^ d) ≡ 1 [MOD t ^ ell] ∧ ∀ e : ℕ, 0 < e → q ^ e ≡ 1 [MOD t ^ ell] → t ^ d ",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3443s22.claim_1 adds the hypothesis `1 < N` (along with `N ∣ r - 1`, which is derivable from the remaining hypotheses) in `N = (q ^ m - 1) / t ^ j → n = (r - 1) / N → 1 < N → N ∣ r - 1`, whereas Audit.A3443.claim_22 defines `let N := (r - 1) / (t ^ j)` without requiring `1 < N` (which fails for `p = 2, s = 2, t = 3, l = 1, d = 0, j = 1`, where `q = 4, m = 1, r = 4, N = 1`).",
-      "why": "Theorem 23 states \"Define $m=t^d$ and $N=(q^m-1)/t^j$ for any $j$ with $1 \\le j \\le \\ell$\" without requiring $N > 1$ (which Audit.A3443.claim_22 follows), yet it refers to \"the set $\\C(r,N)$ in (\\ref{eqn-irrecode})\" whose introduction in Section 1 (and Section 3) states \"Let $N>1$ be an integer dividing $r-1$, and put $n=(r-1)/N$\" (which Audit.A3443s22.claim_1 follows); the printed words honestly allow both readings.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3443.claim_22 uses let-bindings and orderOf ((p ^ s : ℕ) : ZMod (t ^ l)) = t ^ d for the multiplicative order, whereas Audit.A3443s22.claim_1 uses explicit equality parameters and expands the order condition into q ^ (t ^ d) ≡ 1 [MOD t ^ ell] and a minimality condition.",
-      "why": "The paper states 'Assume that the multiplicative order of q modulo t^\\ell is t^d', which Audit.A3443.claim_22 closely follows using orderOf, whereas Audit.A3443s22.claim_1 replaces it with an expanded logical equivalence.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3447.claim_3": {
@@ -39156,9 +39090,6 @@
   "A3461s19.claim_1": {
    "original": "By construction, $G_k$ is a connected graph of order~$k$."
   },
-  "A3828s15.claim_1": {
-   "original": "The set $Z(R,n,k)$ has cardinality $2^{n(C_k+\\epsilon/2)}$, where $C_k<C$ is the channel's capacity for inputs in the $k$'th ITC (in other words, $1/n$ times the channel's input:output mutual information on $n$-letter inputs uniformly distributed over the $k$'th ITC)."
-  },
   "A3546s4.claim_1": {
    "original": "Fix integers $1\\le \\ell\\le N$. In terms of the new variables, geometric row insertion transforms $(\\zeta, b)$ into $(\\zeta',b')$ via the following equations. Set first $\\zeta_\\ell=b_\\ell$, and then inductively for $k=\\ell+1,\\dotsc, N$: $\\zeta'_k=b_k\\Bigl(1+ \\frac{\\zeta_k}{\\zeta_{k-1}}\\Bigr)$, $\\zeta_k=b_k\\Bigl(1+ \\frac{\\zeta_{k-1}}{\\zeta_k}\\Bigr)$, and $b'_k=\\Bigl(\\;\\frac1{\\zeta_{k-1}}+ \\frac1{\\zeta_k}\\;\\Bigr)^{-1}$."
   },
@@ -48696,6 +48627,9 @@
   },
   "A3319s3.claim_1": {
    "original": "Let $f(k,\\ell)$ be the smallest integer $N$ such that any $N$-element planar point set in the plane in general position contains a $k$-cup or an $\\ell$-cap. Then $$f(k,\\ell) = {k + \\ell - 4\\choose k - 2} + 1.$$"
+  },
+  "A3828s15.claim_1": {
+   "original": "distance also needs to be generalized. The new protocol uses the\nnotion of {\\em type class\\/}\\cite{CT,C-K}. Two $n$-character\nstrings belong to the same type class if they have equal letter\nfrequencies (for example four a's, three b's, twelve c's etc.),\nand are therefore equivalent under some permutation of letter\npositions. We will consider input type classes (ITCs) and joint\ninput/output type classes (JTC), the latter being defined as a\nset of input/output pairs (x,y) equivalent under some common\npermutation of the input and output letter positions. In other\nwords, $(x_1,y_1)$ and $(x_2,y_2)$ belong to the same JTC if and\nonly if there exists a permutation of letter positions, $\\pi$,\nsuch that $\\pi(x_1)=x_2$ and $\\pi(y_1)=y_2$. Evidently, for any\ngiven input and output alphabet size, the number of ITCs, and the\nnumber of JTC are each polynomial in $n$. Let $k=1,2...K_n$\nindex the ITCs, and $\\ell=1,2...L_n$ the JTC for inputs of"
   }
  }
 }
