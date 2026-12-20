@@ -49033,11 +49033,31 @@
   },
   "A7500.claim_5": {
    "original": "Consider the subset $P_i\\subset P$ and the region $T_i$, for some fixed $i \\in \\{2,\\ldots, k+1\\}$. Let $B_i$ be the segment $\\overline{x_{i-1}x_{i+2}}$. The point set $P_i$ naturally comes with a partial order $\\prec$, where $p\\prec q$ if $p\\neq q$ and $q \\in \\conv(B_i\\cup p)$. Set $\\alpha = 3n^{-1/3}\\log n$. By Dilworth's Theorem [dil], $P_i$ contains either a chain of size at least $|P_i|^{1-\\alpha}$ or an antichain of size at least $|P_i|^{\\alpha}$ with respect to $\\prec$.",
-   "plain": "读法：n 取充分大（原文 n≥n0，n0 是未给出的充分大绝对常数；Lean 写作 ∀ᶠ n in Filter.atTop），k=⌈n^{2/3}⌉，i∈{2,…,k+1}，P_i=T_i∩P 满足 |P_i|≥N/2^{40k}（N=⌊2^{n+6n^{2/3}log n}⌋，log 以 2 为底），B_i 是线段 x_{i−1}x_{i+2}，端点记为 a,b；≺ 定义为 p≠q 且 q∈conv(B_i∪{p})，Lean 里即 q∈convexHull ℝ {a,b,p}；α=3n^{−1/3}log n。Dilworth：存在链 C⊆P_i 且 |C|≥|P_i|^{1−α}，或存在反链 A⊆P_i 且 |A|≥|P_i|^α。大小界用实数幂写成 (P.card:ℝ)^(1−α)≤C.card 与 (P.card:ℝ)^α≤A.card；链/反链按 r 两两可比/不可比；≺ 的严格偏序性质（非自反、传递）作为显式前提。"
+   "plain": "读法：n 取充分大（原文 n≥n0，n0 是未给出的充分大绝对常数；Lean 写作 ∀ᶠ n in Filter.atTop），k=⌈n^{2/3}⌉，i∈{2,…,k+1}，P_i=T_i∩P 满足 |P_i|≥N/2^{40k}（N=⌊2^{n+6n^{2/3}log n}⌋，log 以 2 为底），B_i 是线段 x_{i−1}x_{i+2}，端点记为 a,b；≺ 定义为 p≠q 且 q∈conv(B_i∪{p})，Lean 里即 q∈convexHull ℝ {a,b,p}；α=3n^{−1/3}log n。Dilworth：存在链 C⊆P_i 且 |C|≥|P_i|^{1−α}，或存在反链 A⊆P_i 且 |A|≥|P_i|^α。大小界用实数幂写成 (P.card:ℝ)^(1−α)≤C.card 与 (P.card:ℝ)^α≤A.card；链/反链按 r 两两可比/不可比；≺ 的严格偏序性质（非自反、传递）作为显式前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7500,
+     "verdict": "ok",
+     "note": "The paper says: “By Dilworth's Theorem, P_i contains either a chain of size at least |P_i|^{1-α} or an antichain of size at least |P_i|^{α} with respect to ≺.” The Lean formulation explicitly supplies the strict partial-order conditions (irreflexivity and transitivity) and says exactly that either a comparable subset of the first size or an incomparable subset of the second size exists. Its eventual quantifier matches the proof's sufficiently large n, and the relation is the convex-hull relation printed in the paper.",
+     "readback": "For all sufficiently large natural n, for every natural k and i, real α, finite planar point set P in general position, endpoints a,b, and relation r, if k = ceil(n^(2/3)), 2 ≤ i ≤ k+1, |P| is at least floor(2^(n+6n^(2/3)log_2 n))/2^(40k), α = 3n^(-1/3)log_2 n, r is defined by r(p,q) iff p≠q and q lies in the convex hull of {a,b,p}, and r is irreflexive and transitive on P, then P contains either a chain C of size at least |P|^(1-α) or an antichain A of size at least |P|^α.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_1": {
    "original": "Each nonempty class $C$ of $n$-permutations contains exactly one 132-avoiding permutation.",
-   "plain": "对任意 $n$ 和任意 $n$-置换 $p$，在其等价类（左到右极小值及其位置相同）中，恰有一个 132-avoiding 置换。Lean 中把“类”展开为 SameClass p q，故陈述为存在唯一的 q 与 p 同类且避开 132。"
+   "plain": "对任意 $n$ 和任意 $n$-置换 $p$，在其等价类（左到右极小值及其位置相同）中，恰有一个 132-avoiding 置换。Lean 中把“类”展开为 SameClass p q，故陈述为存在唯一的 q 与 p 同类且避开 132。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper says: \"Each nonempty class C of n-permutations contains exactly one 132-avoiding permutation.\" Quantifying over every p represents exactly the nonempty classes, and SameClass correctly records equality of the left-to-right minima and their positions. There is no material discrepancy; the n = 0 case is also true.",
+     "readback": "For every natural number n and every permutation p of Fin n, there exists a unique permutation q of Fin n that avoids the pattern 132 and has exactly the same left-to-right minima, in the same positions and with the same values, as p.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7520.claim_2": {
    "original": "Tv = 0, ‖v‖ = ‖f‖ = 1: |(v,f)|² Δ_T(v) = Δ_T(f).",

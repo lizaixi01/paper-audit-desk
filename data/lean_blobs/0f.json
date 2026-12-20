@@ -50021,15 +50021,45 @@
   },
   "A7500.claim_8": {
    "original": "$$|S| = |S_{j_1} \\cup \\cdots \\cup S_{j_{t}}| \\geq \\frac{n^{1/3}}{2}(2n^{2/3}) = n.$$ (Case 1)",
-   "plain": "读法：n 取充分大（原文 n≥n0；Lean 写作 ∀ᶠ n in Filter.atTop）。Case 1 有 t=⌈n^{1/3}/2⌉ 个部分，每个 S_{j_r} 是 ⌈2n^{2/3}⌉ 元 cap，且落在互不相邻的区域 T_{j_r} 中故两两不交；于是 |S|=|S_{j_1}∪…∪S_{j_t}|≥(n^{1/3}/2)(2n^{2/3})=n。Lean 用 S : ℕ→Set (ℝ×ℝ) 按 r<t 索引，假设每块有限、ncard=⌈2n^{2/3}⌉、两两不交，并断言并集 ncard ≥ (n^{1/3}/2)(2n^{2/3}) 以及该乘积 = n。"
+   "plain": "读法：n 取充分大（原文 n≥n0；Lean 写作 ∀ᶠ n in Filter.atTop）。Case 1 有 t=⌈n^{1/3}/2⌉ 个部分，每个 S_{j_r} 是 ⌈2n^{2/3}⌉ 元 cap，且落在互不相邻的区域 T_{j_r} 中故两两不交；于是 |S|=|S_{j_1}∪…∪S_{j_t}|≥(n^{1/3}/2)(2n^{2/3})=n。Lean 用 S : ℕ→Set (ℝ×ℝ) 按 r<t 索引，假设每块有限、ncard=⌈2n^{2/3}⌉、两两不交，并断言并集 ncard ≥ (n^{1/3}/2)(2n^{2/3}) 以及该乘积 = n。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7500,
+     "verdict": "ok",
+     "note": "The paper states: “|S| = |S_{j_1}∪···∪S_{j_t}| ≥ (n^{1/3}/2)(2n^{2/3}) = n.” The Lean assumptions preserve t = ceil(n^(1/3)/2), the cap cardinalities ceil(2n^(2/3)), finiteness, and pairwise disjointness. The conclusion is exactly the printed lower bound together with the asserted algebraic equality.",
+     "readback": "For all sufficiently large n, whenever t = ceil(n^(1/3)/2) and S_0,...,S_{t−1} are pairwise disjoint finite sets each of cardinality ceil(2n^(2/3)), their union has cardinality at least (n^(1/3)/2)·(2n^(2/3)), and that product is exactly n.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_4": {
    "original": "The number of indecomposable $n$-permutations which avoid the pattern 1342 is $$I_n(1342)=t_n=3\\cdot 2^{n-1}\\cdot\\frac{(2n)!}{(n+2)!\\,n!}.$$",
-   "plain": "对所有 n≥1（原文 t_n 的 2^{n-1} 与 n-置换计数按 n≥1 理解；Lean 显式加 1≤n 避免 n=0 的 2^{n-1} 截断），不可分解且避开 1342 的 n-置换个数 I_n 等于 t_n = 3·2^{n-1}·(2n)!/((n+2)! n!)。"
+   "plain": "对所有 n≥1（原文 t_n 的 2^{n-1} 与 n-置换计数按 n≥1 理解；Lean 显式加 1≤n 避免 n=0 的 2^{n-1} 截断），不可分解且避开 1342 的 n-置换个数 I_n 等于 t_n = 3·2^{n-1}·(2n)!/((n+2)! n!)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper's theorem states: \"The number of indecomposable n-permutations which avoid the pattern 1342 is I_n(1342)=t_n=3 · 2^{n-1} · (2n)!/((n+2)! n!).\" Lean's I n counts exactly indecomposable 1342-avoiding n-permutations, and tn reproduces the printed formula. Restricting to n at least 1 matches the paper's positive-length convention and avoids extending the formula to n = 0.",
+     "readback": "For every n at least 1, the number of indecomposable permutations of Fin n that avoid 1342 equals the rational number 3 times 2^(n-1) times (2n)! divided by ((n+2)! times n!).",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_6": {
    "original": "For all $n\\ge 0$ we have $$S_n(1342)=S_n(1342)=\\frac{7n^2-3n-2}{2}\\cdot(-1)^{n-1}+3\\sum_{i=2}^{n}2^{i+1}\\cdot\\frac{(2i-4)!}{i!\\,(i-2)!}\\binom{n-i+2}{2}\\cdot(-1)^{n-i}.$$",
-   "plain": "对所有 n≥0，S_n(1342) 等于右边的双重表达式（在 ℚ 中验证，(-1) 的整数次幂用 zpow 处理 n=0 时的 (-1)^{-1}）。印刷版重复写了 S_n(1342)=S_n(1342)=...，这里只陈述等号右侧的公式。"
+   "plain": "对所有 n≥0，S_n(1342) 等于右边的双重表达式（在 ℚ 中验证，(-1) 的整数次幂用 zpow 处理 n=0 时的 (-1)^{-1}）。印刷版重复写了 S_n(1342)=S_n(1342)=...，这里只陈述等号右侧的公式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The printed Theorem 3 begins “For all $n\\geq 0$ we have” and gives exactly this formula. Lean sums over Finset.Icc 2 n, uses rational arithmetic so division and factorials do not truncate, and restricts the factorial arguments to nonnegative values through the index range. The integer exponent at n = 0 is legitimate because the base -1 is invertible.",
+     "readback": "For every natural number n, including 0, the number of 1342-avoiding permutations of length n, viewed as a rational number, equals ((7n^2-3n-2)/2)(-1)^(n-1) plus 3 times the sum over all integers i from 2 through n of 2^(i+1) times (2i-4)! divided by i!(i-2)!, times binomial(n-i+2,2), times (-1)^(n-i).",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7536.claim_1": {
    "original": "Let $G$ be a factor-critical graph on $n$ vertices. If $v_{i}\\in V(G)$ $(i=1, 2,..., n)$, then the number of maximum matchings of $G$ equals $\\sum_{i=1}^{n}M_{pm}(G-v_{i})$.",

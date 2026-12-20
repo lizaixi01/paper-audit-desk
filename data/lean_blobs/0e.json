@@ -47217,11 +47217,45 @@
   },
   "A7499.claim_6": {
    "original": "A convex: |A−A| ≳ |A|^{8/5}; b ≳ a means a=O(b log^c |A|) for some c>0.",
-   "plain": "第7页。按第5节的符号约定，存在绝对正常数 C、d 及统一阈值，任意足够大的凸集都有 |A| 的 8/5 次方不超过 C 乘差集大小乘 log(|A|) 的 d 次方。阈值至少为 2，避免对 0 取对数。"
+   "plain": "第7页。按第5节的符号约定，存在绝对正常数 C、d 及统一阈值，任意足够大的凸集都有 |A| 的 8/5 次方不超过 C 乘差集大小乘 log(|A|) 的 d 次方。阈值至少为 2，避免对 0 取对数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7499,
+     "verdict": "ok",
+     "note": "After defining b≳a to mean “a = O(b log^c |A|) for some c>0”, the paper states: “Let A be a convex set. Then |A−A| ≳ |A|^{8/5}.” Lean's inequality k^(8/5) <= C*|A-A|*(log k)^d is exactly the corresponding Big-O statement, and the restriction k≥k₀≥2 both captures the eventual Big-O convention and avoids log 0.",
+     "readback": "There exist positive real C and d and a natural k₀≥2 such that for every k≥k₀ and every strictly increasing k-term sequence with strictly increasing consecutive gaps, writing A for its values, k^(8/5) <= C*|A-A|*(log k)^d.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7502.claim_1": {
    "original": "Suppose the solution to (1.1) with input data M0 = L0 + S0 is unique and exact, and consider M0' = L0 + S0', where S0' is a trimmed version of S0 (Definition 2.1: supp(S0') subset of supp(S0) and S0'_{ij} = S0_{ij} whenever S0'_{ij} != 0). Then the solution to (1.1) with input M0' is exact as well.",
    "plain": "把 PCP (1.1) 的目标写成 f(L)+lam*g(S)：f 为核范数（奇异值之和）、g 为逐元素绝对值之和，lam>=0。前提：输入 M0=L0+S0 的最优解唯一且恰为 (L0,S0)；Sp 是 S0 的 trimmed 版本（非零处取值相同）。结论照原文 Theorem 2.2「the solution ... is exact as well」：(L0,Sp) 达到 trimmed 问题的最优值，即任意 L+S=L0+Sp 都有 f(L)+lam*g(S) >= f(L0)+lam*g(Sp)；不额外断言 trimmed 问题的唯一性。证明只用 g 的三角不等式、支撑不交时 g(S0)=g(Sp)+g(S0-Sp) 与原问题最优性。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7502,
+     "verdict": "ok",
+     "note": "The paper says: \"Suppose the solution to [the PCP program] with input data M0 = L0 + S0 is unique and exact, and consider M0' = L0 + S0', where S0' is a trimmed version of S0. Then the solution to [the PCP program] with input M0' is exact as well.\" The Lean proposition reads \"unique and exact\" as (L0,S0) being the unique minimizer and \"exact as well\" explicitly as the corresponding minimizing inequality for (L0,Sp). Although uniqueness for the trimmed instance is not written separately, it follows from the stated hypotheses: any competing minimizer can be combined with the discarded entries and would contradict uniqueness for the original instance. The square-matrix and nonnegative-lambda conventions agree with Section 2's square simplification and the convex weighted objective.",
+     "readback": "For every natural number n, every three real n-by-n matrices L0, S0 and Sp, and every nonnegative real lambda, assume that Sp is obtained by zeroing some entries of S0 (whenever Sp_ij is nonzero, S0_ij equals Sp_ij), that (L0,S0) minimizes the objective nuclear-norm(L) + lambda * entrywise-l1-norm(S) over L+S=L0+S0, and that it is the unique minimizer. Then for every L and S satisfying L+S=L0+Sp, the same objective is at least its value at (L0,Sp). The uniqueness assumption makes every equality case force L=L0 and S=Sp.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "jingyi0818",
+    "issue": 7502,
+    "at": "2026-12-20T07:50:23Z",
+    "module": "Audit.A7502",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "hunyuan-t1",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jingyi0818",

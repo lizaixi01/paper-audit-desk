@@ -46880,15 +46880,45 @@
   },
   "A7504.claim_3": {
    "original": "If $p$ is an indecomposable $n$-permutation, then $N(p)$ always ends with the entry $n$.",
-   "plain": "对任意 n≥1（Lean 中加 0<n 以构造 Fin n 的最后位置）和不可分解的 n-置换 p，N(p) 的最后一个位置（下标 n-1）的值等于 n（Fin n 中值为 n-1）。"
+   "plain": "对任意 n≥1（Lean 中加 0<n 以构造 Fin n 的最后位置）和不可分解的 n-置换 p，N(p) 的最后一个位置（下标 n-1）的值等于 n（Fin n 中值为 n-1）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper says: \"If p is an indecomposable n-permutation, then N(p) always ends with the entry n.\" The Lean statement evaluates N(p) at the final position n - 1 and equates it to the Fin-n value n - 1, which corresponds exactly to the printed entry n. The hypothesis 0 < n prevents any truncated-subtraction issue.",
+     "readback": "For every positive n and every indecomposable permutation p of Fin n, the last value of N(p) is the maximum value n, which is represented in Lean by the Fin value n - 1.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7504.claim_10": {
    "original": "For all $n\\ge 6$, we have $S_n(1342)<S_n(1234)$.",
-   "plain": "对所有 n≥6，S_n(1342)<S_n(1234)。"
+   "plain": "对所有 n≥6，S_n(1342)<S_n(1234)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7504,
+     "verdict": "ok",
+     "note": "The paper says: \"For all n ≥ 6, we have S_n(1342)<S_n(1234).\" Lean uses the same n-permutations avoidance counts and preserves the inclusive lower bound n ≥ 6 and the strict inequality. No additional or missing hypothesis is present.",
+     "readback": "For every natural number n with n at least 6, the number of n-permutations avoiding 1342 is strictly less than the number of n-permutations avoiding 1234.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7508.claim_5": {
    "original": "There is a fixed $C>0$ so that for any $K>1+\\eps$, $m$ and $\\ga$, $\\Pr(B(m,\\ga)\\geq Km\\ga)<\\min\\{(e/K)^{Km\\ga},\\exp[-C\\eps^2Km\\ga]\\}$.",
-   "plain": "照印刷版：存在固定的 C>0，使得对任意 K>1+ε、m 与 α，都有 Pr(B(m,α) ≥ Kmα) < min{(e/K)^{Kmα}, exp(-C ε² Kmα)}，其中 B(m,α) 是参数为 (m,α) 的二项随机变量（Lean 里用显式二项和 binProb 定义）。量词顺序按审计意见修正：ε 是全文固定的正参数（文中说 δ 乃至 ε 是 fixed but small），故先 ∀ ε（带 0<ε 与 ε≤1），再对该 ε 断言存在固定的 C>0；C 可以与 ε 有关，但与 K、m、α 无关。按二项分布的参数范围带 0<α≤1、1≤m：m=0 或 α=0 时两边都等于 1，印刷版的严格不等式本身不成立，属退化情形，故排除；α=1 保留（此时 Kmα>m，尾部概率为 0，不等式成立）。"
+   "plain": "照印刷版：存在固定的 C>0，使得对任意 K>1+ε、m 与 α，都有 Pr(B(m,α) ≥ Kmα) < min{(e/K)^{Kmα}, exp(-C ε² Kmα)}，其中 B(m,α) 是参数为 (m,α) 的二项随机变量（Lean 里用显式二项和 binProb 定义）。量词顺序按审计意见修正：ε 是全文固定的正参数（文中说 δ 乃至 ε 是 fixed but small），故先 ∀ ε（带 0<ε 与 ε≤1），再对该 ε 断言存在固定的 C>0；C 可以与 ε 有关，但与 K、m、α 无关。按二项分布的参数范围带 0<α≤1、1≤m：m=0 或 α=0 时两边都等于 1，印刷版的严格不等式本身不成立，属退化情形，故排除；α=1 保留（此时 Kmα>m，尾部概率为 0，不等式成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7508,
+     "verdict": "ok",
+     "note": "Lemma 2.1 states: “There is a fixed $C>0$ so that for any $K>1+\\eps$, m and $\\ga$, $\\Pr(B(m,\\ga)\\geq Km\\ga)<\\min\\{(e/K)^{Km\\ga}, \\exp[-C\\eps^2Km\\ga]\\}.$” The Lean statement places C after the locally fixed ε and before K, m and α, matching the lemma's contextual quantifier pattern; its binProb definition includes exactly the masses with k≥Kmα. The strict bound K>1+ε and strict inequality are preserved, while m≥1 and α>0 exclude only the degenerate endpoints where the printed strict inequality would be trivially false; all powers have positive bases and natural-number subtraction remains safe.",
+     "readback": "For every ε in (0,1], there exists C>0 such that for every real K>1+ε, every natural m≥1, and every α∈(0,1], the binomial probability Pr(B(m,α) ≥ Kmα), represented by summing the binomial masses over all integers k with k≥Kmα, is strictly less than both (e/K)^{Kmα} and exp(-C ε²Kmα), hence strictly less than their minimum.",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ]
   },
   "A7603.claim_2": {
    "original": "For n ≥ 4 and both G and its complement connected, ξᶜ(G)+ξᶜ(Gᶜ) ≥ 2n(n−1). Equality iff both are self-centered of radius 2.",

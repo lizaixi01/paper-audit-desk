@@ -50031,6 +50031,30 @@
   "A7500.claim_6": {
    "original": "For all $i \\leq \\lceil n^{1/3}\\rceil$ we have $${n + K - 4\\choose iK - 2} \\leq 2^{n + \\lceil n^{2/3}\\rceil -4}.$$ (equation (p2))",
    "plain": "读法：n 取充分大（原文 n≥n0；Lean 写作 ∀ᶠ n in Filter.atTop），K=⌈n^{2/3}⌉，i∈{1,…,⌈n^{1/3}⌉}；断言 C(n+K−4, iK−2)≤2^{n+K−4}（右端指数 n+⌈n^{2/3}⌉−4 用 K 写）。n 充分大时 n+K−4 与 iK−2 都是本来的非负整数，不触发自然数减法截断。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7500,
+     "verdict": "ok",
+     "note": "The printed bound is “{n + K - 4 choose iK - 2} ≤ 2^{n + ceil(n^{2/3}) - 4}” for all i ≤ ceil(n^(1/3)). The Lean statement uses K = ceil(n^(2/3)) and the same upper and lower arguments and right-hand side. Since this is an eventual assertion, both natural-number subtractions occur in the positive range.",
+     "readback": "For all sufficiently large natural n, for every natural i with 1 ≤ i ≤ ceil(n^(1/3)), putting K = ceil(n^(2/3)), the binomial coefficient with upper argument n+K−4 and lower argument iK−2 is at most 2^(n+K−4).",
+     "at": "2026-12-20T07:50:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7500,
+    "at": "2026-12-20T07:50:23Z",
+    "module": "Audit.A7500",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
