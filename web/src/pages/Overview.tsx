@@ -1,6 +1,7 @@
+import { PageContext } from '../lib/pageData'
 import { useRowMotion } from '../lib/useRowMotion'
 import { useSelectionRail } from '../lib/useSelectionRail'
-import { useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { CircleCheck, BookOpen, UsersRound, Award, Trophy, ChevronRight, ChevronDown, Search, SlidersHorizontal, ArrowDownUp } from 'lucide-react'
 import UpdateTime from '../components/UpdateTime'
 import SubmissionPulse from '../components/SubmissionPulse'
@@ -41,16 +42,17 @@ export default function Dashboard() {
   )
 
   const extra = useData(['dashboard'], ['dashboard'])
+  const published = !!useContext(PageContext)
   const summary = extra.data.dashboard
   const currentSummary = summary && summary.updated === data.overview?.updated ? summary : null
   const ready = !!data.overview && !!data.tasks && !!data.directions && !!data.claims
   useEffect(() => {
-    if (snapshot) return
+    if (snapshot || published) return
     const timer = window.setInterval(() => {
       if (!document.hidden) { retry(); extra.retry() }
     }, 600_000)
     return () => window.clearInterval(timer)
-  }, [retry, extra.retry])
+  }, [retry, extra.retry, published])
   useEffect(() => {
     if (!section || !ready || returning || params.has('pool')) return
     const frame = requestAnimationFrame(() => jumpToSection(section))

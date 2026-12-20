@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useContext, useCallback, useEffect, useRef, useState } from 'react'
+import { PageContext } from './pageData'
 import { snapshot } from './content'
 import { dataUrl } from './data'
 import { live } from './live'
@@ -11,6 +12,8 @@ const enabled = live || !snapshot
 const interval = 15_000
 
 export function useProgressOverview(initial?: Overview | null) {
+  const view = useContext(PageContext)
+  const published = !!view
   const [latest, setLatest] = useState<Overview>()
   const [status, setStatus] = useState<'idle' | 'checking' | 'stale'>('idle')
   const pending = useRef(false)
@@ -31,7 +34,7 @@ export function useProgressOverview(initial?: Overview | null) {
   }, [])
 
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || published) return
     if (live || location.hostname === 'lizaixi01.github.io') void check()
     const timer = window.setInterval(check, interval)
     document.addEventListener('visibilitychange', check)
@@ -41,8 +44,9 @@ export function useProgressOverview(initial?: Overview | null) {
       document.removeEventListener('visibilitychange', check)
       window.removeEventListener('online', check)
     }
-  }, [check])
+  }, [check, published])
 
+  if (view) return { overview: initial, sync: view }
   const overview = latest?.updated && latest.updated >= (initial?.updated ?? '') ? latest : initial
   return { overview, sync: enabled ? { status, check } : undefined }
 }

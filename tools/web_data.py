@@ -190,7 +190,9 @@ def dashboard(lean: dict) -> dict:
     import ai_desk
     import lean_desk
 
-    review, second, judge, hunt, cover, differ = ai_desk.todo(lean)
+    # 从后台落盘到网页发布可能恰好跨过 24 小时。与命题页共用归属判定的时刻。
+    with lean_desk.review_at(ci.load('owners.json', {}).get('as_of')):
+        review, second, judge, hunt, cover, differ = ai_desk.todo(lean)
     stages = dict(review=review, judge=judge, misformal=ai_desk.misformal_todo(lean), screen=ai_desk.screens(),
                   cover=cover, main=ai_desk.main_todo(lean), hunt=hunt, second=second + differ)
 

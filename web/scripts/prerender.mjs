@@ -2,7 +2,7 @@
 // 每页有自己的 title / description / canonical / OG / JSON-LD 和一段可读摘要，
 // 没有 JS 的爬虫也能拿到内容；应用启动后照常接管 #root。
 // 同时生成 sitemap.xml、robots.txt 和 GitHub Pages 的 404.html。
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -20,7 +20,24 @@ const SITE = String(seo.site).replace(/\/+$/, '')
 const BASE_PATH = new URL(SITE).pathname.replace(/\/+$/, '') + '/'
 const ROUTES = seo.routes
 const REDIRECTS = seo.redirects || []
-const BASE_HTML = readFileSync(INDEX, 'utf8')
+// 高延迟网络上，等 HTML 才发现 JS/CSS 会多付一次往返。只把构建器生成的
+// 入口和主样式随 HTML 送达，公式、报告等异步模块继续走带哈希的独立地址。
+function firstResponse(html) {
+  const entry = html.match(/<script type="module" crossorigin src="([^"]+)"><\/script>/)
+  const style = html.match(/<link rel="stylesheet" crossorigin href="([^"]+)">/)
+  if (!entry?.[1].startsWith(BASE_PATH) || !style?.[1].startsWith(BASE_PATH)) throw Error('未找到 Vite 入口和主样式')
+  const jsName = entry[1].slice(BASE_PATH.length)
+  const cssName = style[1].slice(BASE_PATH.length)
+  const js = readFileSync(join(DIST, jsName), 'utf8')
+  const css = readFileSync(join(DIST, cssName), 'utf8')
+  if (jsName.includes('/') || /<\/script|<!--/i.test(js) || /<\/style/i.test(css)) throw Error('构建产物不适合内嵌')
+  unlinkSync(join(DIST, jsName))
+  unlinkSync(join(DIST, cssName))
+  return html.replace(entry[0], () => `<meta name="desk-entry" content="${jsName} ${cssName}">`)
+    .replace(style[0], () => `<style>${css}</style>`)
+    .replace('</body>', () => `<script type="module">${js}</script>\n</body>`)
+}
+const BASE_HTML = firstResponse(readFileSync(INDEX, 'utf8'))
 
 // 配置自检：正式路由唯一且必须有首页，跳转目标必须是正式路由。
 // 以前 7 条路由时靠人记；现在 /lean、/recommend 并进正式页，这里先拦住拼错的 path。

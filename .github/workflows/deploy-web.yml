@@ -100,7 +100,8 @@ jobs:
               fi
             done
             # 首屏数据写进各页面 HTML（tools/inline_data.py，数据取 gh-pages 上现有的 data/）。
-            python3 tools/inline_data.py "$pages" || echo "::warning::inline_data 失败，页面不带内嵌数据"
+            python3 tools/check_scores.py "$pages/data"
+            python3 tools/inline_data.py "$pages" --publish
 
             git -C "$pages" add -A
             if git -C "$pages" diff --cached --quiet; then

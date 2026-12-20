@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify'
-import katex from 'katex'
+import katex from './math'
 import { Marked } from 'marked'
 
 const marked = new Marked({

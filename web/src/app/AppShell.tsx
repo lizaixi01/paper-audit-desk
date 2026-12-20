@@ -1,7 +1,8 @@
+import { PageContext, usePublishedPage } from '../lib/pageData'
 import { usePagePosition } from '../lib/useVisit'
 import { useDefaultUser } from '../lib/useDefaultUser'
 import Avatar from '../components/Avatar'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Megaphone, Moon, Sun, UserRound } from 'lucide-react'
 import { useTheme } from '../lib/useTheme'
@@ -16,6 +17,11 @@ import { applySeo } from '../lib/seo'
 import { setLang, useLang, useT } from '../lib/i18n'
 
 export default function AppShell() {
+  const view = usePublishedPage(useLocation().pathname)
+  return <PageContext.Provider value={view}><Shell /></PageContext.Provider>
+}
+
+function Shell() {
   const me = useDefaultUser()
   const { theme, toggle } = useTheme()
   const lang = useLang()
@@ -30,6 +36,7 @@ export default function AppShell() {
   // Only a change of chapter should replace the page. Search parameters,
   // table filters and drawers stay in place, including during history traversal.
   const { pathname } = location
+  const view = useContext(PageContext)
   const [page, setPage] = useState({ pathname, direction: '' })
   if (page.pathname !== pathname) {
     const order = (path: string) => path === '/user' ? NAV.length : NAV.findIndex(item => item.to === path)
@@ -90,6 +97,12 @@ export default function AppShell() {
         <ScrollProgress />
       </header>
 
+      {view?.status === 'stale' && view.page && (
+        <div role="status" className="wrap py-2 text-sm">
+          {t('暂时无法同步，显示上次的数据。', 'Sync unavailable. Showing the last saved data. ')}
+          <button type="button" className="underline" onClick={view.check}>{t('重试', 'Retry')}</button>
+        </div>
+      )}
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none focus-visible:outline-none">
         <div key={pathname} className={page.direction ? 'route-enter' : undefined} data-flow={page.direction}>
           <Outlet context={show} />

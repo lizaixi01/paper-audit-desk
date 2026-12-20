@@ -191,6 +191,29 @@ class DutiesAndOwners(unittest.TestCase):
         o = lean_desk.claim_owners(s, {})['owners']             # Bob 的租期过了：AI 兜底审核
         self.assertEqual((o['A1.claim_1'], o['A1.claim_2']), (['desk-ai', 'fallback'], ['desk-ai', 'fallback']))
 
+    def test_publication_crosses_review_deadline_without_changing_owner(self):
+        import web_data
+        s, _ = self.state()
+        s['forms']['A1']['at'] = '2026-06-01T12:00:00Z'
+        for c in s['claims'].values():
+            c['reports'] = []
+        before, after = '2026-06-02T11:59:59Z', '2026-06-02T12:00:01Z'
+        files = {'overview.json': {'updated': '2026-06-02 19:59'}}
+        with (mock.patch.object(ci, 'load', side_effect=lambda name, default: files.get(name, default)),
+              mock.patch.object(ci, 'save', side_effect=files.__setitem__),
+              mock.patch.object(ci, 'now', return_value=before) as now):
+            lean_desk.save_progress(s, [])
+            self.assertEqual(files['owners.json']['as_of'], before)
+            self.assertEqual(files['owners.json']['owners']['A1.claim_1'][1], 'review')
+            now.return_value = after
+            with lean_desk.review_at(after):
+                # 发布发生在到期以后，页面仍应按后端上次写入的时间算。
+                self.assertNotIn('A1', [r['id'] for r in web_data.dashboard(s)['queue']['review']['items']])
+                self.assertIn('A1', lean_desk.review_due_forms(s, {}))
+            lean_desk.save_progress(s, [])
+            self.assertEqual(files['owners.json']['owners']['A1.claim_1'][1], 'fallback')
+            self.assertIn('A1', [r['id'] for r in web_data.dashboard(s)['queue']['review']['items']])
+
     def test_appeal_on_disputed_claim_is_desk_ai(self):
         s, duties = self.state()
         s['forms']['A3'] = dict(s['forms']['A1'], id='A3', issue=3)

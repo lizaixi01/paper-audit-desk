@@ -1,4 +1,6 @@
+import hashlib
 import json
+from unittest import mock
 import re
 import tempfile
 import unittest
@@ -51,6 +53,42 @@ class InlineDataTest(unittest.TestCase):
             (data / 'tasks.json').write_text(json.dumps([{'id': 'a', 'title': 't', 'why': 'long', 'lean_ready': {'x': 1}}]), encoding='utf-8')
             got = json.loads(inline_data.payload(['tasks', 'overview'], data, {}))
             self.assertEqual(got, {'$partial': ['tasks'], 'tasks': [{'id': 'a', 'title': 't'}]})
+
+    def test_publish_keeps_html_index_and_download_together(self):
+        with tempfile.TemporaryDirectory() as d:
+            site = Path(d)
+            data = site / 'data'
+            data.mkdir()
+            index = site / 'index.html'
+            index.write_text('<meta name="desk-entry" content="test"><body></body>')
+            (data / 'overview.json').write_text('{"title":"</script>"}')
+            for name in ('lean_detail', 'progress'):
+                (data / (name + '.json')).write_text('{}')
+            routes = site / 'routes.json'
+            routes.write_text('{"routes":{"":["overview"]}}')
+            seo = site / 'seo.json'
+            seo.write_text('{"routes":[{"path":""}]}')
+            with mock.patch.object(inline_data, 'ROUTE_DATA', routes), mock.patch.object(inline_data, 'SEO', seo):
+                self.assertEqual(inline_data.main([str(site), '--publish']), 0)
+                body = (data / 'views/index.json').read_bytes()
+                rev = hashlib.sha256(body).hexdigest()
+                self.assertIn(body.decode(), index.read_text())
+                self.assertIn(f'data-rev="{rev}"', index.read_text())
+                self.assertEqual(json.loads((data / 'views.json').read_text())['index']['rev'], rev)
+                self.assertNotIn(b'</script>', body)
+                (data / 'overview.json').unlink()
+                with mock.patch('sys.stderr'):
+                    self.assertEqual(inline_data.main([str(site), '--publish']), 1)
+
+    def test_join_only_needs_pool_counts_and_cannot_trim_another_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            data = Path(d)
+            task = dict(id='a', title='Title', topic='t', skip_reports=[{}], year=2025, why='long')
+            (data / 'tasks.json').write_text(json.dumps([task]))
+            cache = {}
+            slim = json.loads(inline_data.payload(['tasks'], data, cache, 'join'))
+            self.assertEqual(slim['tasks'], [dict(id='a', topic='t', skip_reports=[{}])])
+            self.assertEqual(json.loads(inline_data.payload(['tasks'], data, cache, 'dashboard'))['tasks'][0]['title'], 'Title')
 
     def test_failures_never_block_the_sync(self):
         self.assertEqual(inline_data.inject('<p>没有 body</p>', '{}', '2026-12-15T00:00:00Z'), '<p>没有 body</p>')

@@ -23,6 +23,7 @@ git ls-files 取文件，跳过以 . 开头的路径（.nojekyll、.github 等�
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -59,8 +60,12 @@ def content_type(path):
 
 
 def cache_control(path):
-    """和 GitHub Pages 的 max-age=600 对齐；会频繁变的页面和数据缩短到 60 秒，service worker 每次都核对。"""
-    if path == "sw.js":
+    """带构建哈希的资源可复用，版本索引每次核对，页面与普通数据短缓存。"""
+    if path in ("sw.js", "data/views.json"):
+        return "no-cache"
+    if re.fullmatch(r"assets/[^/]+-[\w-]{8,}\.\w+", path):
+        return "public, max-age=31536000, immutable"
+    if path.startswith("data/views/"):
         return "no-cache"
     if path.endswith(".html") or path.startswith(("data/", "reports/", "badges/")) or path.endswith((".txt", ".md")):
         return "public, max-age=60"
@@ -179,7 +184,7 @@ def main(argv):
     if plan_only or (not upload and not remove):
         return 0
     # 页面最后传：先让新版本引用的脚本、样式、数据就位，再换页面
-    first = [p for p in upload if not p.endswith(".html") and p != "sw.js"]
+    first = [p for p in upload if not p.endswith(".html") and p not in ("sw.js", "data/views.json")]
     last = [p for p in upload if p not in first]
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(lambda p: bucket.put(p, root / p), first))

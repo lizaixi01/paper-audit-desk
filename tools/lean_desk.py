@@ -19,6 +19,8 @@ issue 标题                                  做什么
   python3 tools/lean_desk.py ai_record <dir>  有写权限的 job：记录审计台 AI 的审核或第二版（tools/ai_desk.py 产出 <dir>/ai.json）
 """
 import hashlib, json, math, os, re, sys, urllib.request
+from contextlib import contextmanager
+from contextvars import ContextVar
 from fractions import Fraction
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -688,12 +690,25 @@ def second_id(cid):
     return f'{fid}s{name.split("_")[1]}'
 
 
+# 发布页面时重放后端计算复核归属的时刻。只影响这个上下文，实际派单仍用当前时间。
+_review_time = ContextVar('review_time', default=None)
+
+
+@contextmanager
+def review_at(stamp):
+    token = _review_time.set(datetime.fromisoformat(stamp.replace('Z', '+00:00')) if stamp else None)
+    try:
+        yield
+    finally:
+        _review_time.reset(token)
+
+
 def _hours_since(at):
     try:
         t0 = datetime.strptime(at, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
     except (TypeError, ValueError):
         return 1e9
-    return (datetime.now(timezone.utc) - t0).total_seconds() / 3600
+    return ((_review_time.get() or datetime.now(timezone.utc)) - t0).total_seconds() / 3600
 
 
 def load_duties(s=None):
@@ -3240,9 +3255,17 @@ def save_progress(s, credit_rows=None):
     """写 data/progress.json。sync 时写；领取论文（ci.claim）不走 sync，也单独调一次，新领的论文马上出现在进度里。"""
     titles = {t['id']: t.get('title') for t in ci.load('papers.json', []) + ci.load('tasks.json', []) if t.get('id')}
     credit_rows = ci.load('lean_credits.json', []) if credit_rows is None else credit_rows
-    duties = load_duties(s)
-    ci.save('progress.json', user_progress(s, ci.load('claims.json', {}), titles, credit_rows, duties))
-    ci.save('owners.json', claim_owners(s, duties))
+    stamp = ci.now()
+    with review_at(stamp):
+        duties = load_duties(s)
+        progress = user_progress(s, ci.load('claims.json', {}), titles, credit_rows, duties)
+        owners = claim_owners(s, duties)
+    # 归属没有变化就沿用上次的时间，避免每次巡检只为改时间而提交。
+    old = ci.load('owners.json', {})
+    if old.get('owners') == owners['owners'] and old.get('as_of'):
+        stamp = old['as_of']
+    ci.save('progress.json', progress)
+    ci.save('owners.json', dict(owners, as_of=stamp))
 
 
 if __name__ == '__main__':

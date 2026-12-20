@@ -29,7 +29,7 @@ const DERIVED: Record<string, string> = {
 const SOURCES: Record<string, string[]> = {
   bulletin: ['overview', 'tasks', 'lean_credits', 'findings', 'activity'],
   profiles: ['progress', 'tasks', 'claims', 'proposals'],
-  dashboard: ['lean', 'overview', 'ai_usage', 'proposals', 'duties'],
+  dashboard: ['lean', 'overview', 'ai_usage', 'proposals', 'duties', 'owners'],
 }
 const derived = new Map<string, { version: string; pending: Promise<Buffer | null> }>()
 function derivedBody(kind: string) {
@@ -88,6 +88,8 @@ export default defineConfig({
     // 报告的 Markdown 渲染只在打开论文抽屉时才下（PaperDrawer 动态 import）。
     rollupOptions: {
       output: {
+        // 入口和 HTML 同级，构建后内嵌时 import('./assets/…') 的相对地址不变。
+        entryFileNames: '[name]-[hash].js',
         manualChunks(id: string) {
           if (id.includes('node_modules/marked') || id.includes('node_modules/dompurify')) return 'markdown'
           return undefined
