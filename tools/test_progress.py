@@ -195,6 +195,8 @@ class DutiesAndOwners(unittest.TestCase):
         import web_data
         s, _ = self.state()
         s['forms']['A1']['at'] = '2026-06-01T12:00:00Z'
+        for other in ('A2', 'A2s1'):
+            s['forms'][other]['at'] = s['forms']['A1']['at']
         for c in s['claims'].values():
             c['reports'] = []
         before, after = '2026-06-02T11:59:59Z', '2026-06-02T12:00:01Z'
@@ -210,8 +212,13 @@ class DutiesAndOwners(unittest.TestCase):
                 # 发布发生在到期以后，页面仍应按后端上次写入的时间算。
                 self.assertNotIn('A1', [r['id'] for r in web_data.dashboard(s)['queue']['review']['items']])
                 self.assertIn('A1', lean_desk.review_due_forms(s, {}))
+                # 兼容当前 gh-pages 中没有秒级归属时间的旧数据。
+                del files['owners.json']['as_of']
+                self.assertNotIn('A1', [r['id'] for r in web_data.dashboard(s)['queue']['review']['items']])
             lean_desk.save_progress(s, [])
             self.assertEqual(files['owners.json']['owners']['A1.claim_1'][1], 'fallback')
+            self.assertIn('A1', [r['id'] for r in web_data.dashboard(s)['queue']['review']['items']])
+            del files['owners.json']['as_of']  # 总览时间没变，旧版也要以已经确认的接手状态为准
             self.assertIn('A1', [r['id'] for r in web_data.dashboard(s)['queue']['review']['items']])
 
     def test_appeal_on_disputed_claim_is_desk_ai(self):

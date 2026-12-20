@@ -185,13 +185,38 @@ def profiles(data: Path) -> dict | None:
     return dict(progress=progress, tasks=tasks, proposals=proposals)
 
 
+def review_stamp(lean: dict):
+    owners = ci.load('owners.json', {})
+    if not owners or owners.get('as_of'):
+        return owners.get('as_of')
+    # 旧版总览只有分钟，且汇总数不变就不更新时间。纳入更晚的交稿、结果和已经交给 AI 的复核期限。
+    import lean_desk
+    minute = ci.load('overview.json', {}).get('updated')
+    if not minute:
+        return None
+    last = datetime.fromisoformat(minute.replace(' ', 'T') + ':00+08:00')
+    for rows in (lean['forms'].values(), (c.get('result') or {} for c in lean['claims'].values())):
+        stamp = max((r['at'] for r in rows if r.get('at')), default=None)
+        if stamp:
+            last = max(last, datetime.fromisoformat(stamp.replace('Z', '+00:00')))
+    for cid, (_, status) in owners.get('owners', {}).items():
+        if status not in ('fallback', 'backup_second', 'held'):
+            continue
+        c = lean['claims'][cid]
+        stamp = (c.get('second_redone') if status == 'backup_second' else None) or lean['forms'][c['form']].get('at')
+        if stamp:
+            deadline = datetime.fromisoformat(stamp.replace('Z', '+00:00')) + timedelta(hours=lean_desk.REVIEW_FALLBACK_HOURS)
+            last = max(last, deadline)
+    return last.isoformat()
+
+
 def dashboard(lean: dict) -> dict:
     """直接读巡检的实际待办。返回每类总数与展开时可见的前 30 件，不下发命题源码。"""
     import ai_desk
     import lean_desk
 
     # 从后台落盘到网页发布可能恰好跨过 24 小时。与命题页共用归属判定的时刻。
-    with lean_desk.review_at(ci.load('owners.json', {}).get('as_of')):
+    with lean_desk.review_at(review_stamp(lean)):
         review, second, judge, hunt, cover, differ = ai_desk.todo(lean)
     stages = dict(review=review, judge=judge, misformal=ai_desk.misformal_todo(lean), screen=ai_desk.screens(),
                   cover=cover, main=ai_desk.main_todo(lean), hunt=hunt, second=second + differ)
@@ -273,6 +298,9 @@ def dashboard_from(data: Path) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[:2] == ['-', 'bulletin']:
+        sys.stdout.write(_dump(bulletin(Path(argv[2]))))
+        return 0
     if len(argv) in (2, 3) and argv[:2] == ['-', 'profiles']:
         value = profiles(Path(argv[2]) if len(argv) == 3 else SOURCE.parent)
         if value is None:
