@@ -3188,6 +3188,66 @@
      "why": "Conjectures and cited constructions (Frankl-Odlyzko ell-eventowns, Szabo-Vu k-wise oddtowns); no new proved claim beyond Lemmas 16-17 and Construction 3, which are formalized as claim_14, claim_15, claim_16."
     }
    ]
+  },
+  "A8934": {
+   "skipped": [
+    {
+     "label": "Theorem 1.2",
+     "why": "原文要求对任意充分大的 r 和任意 r 元整数集 A 计算满足素数 m 元组性质的 m 元子集比例下界。Lean 命题需同时编码有限子集计数、‘存在无穷多个平移 n 使所有元素为素数’及其依赖 m 的正比例常数；当前 Mathlib 没有该论文专用的 prime-m-tuples/比例下界定义，直接逐层展开会变成大规模自建组合与素数序列接口，无法在忠实陈述下简洁表示。"
+    },
+    {
+     "label": "Theorem 1.4",
+     "why": "结论以‘素数对每个 θ<1 均有 level of distribution θ’为前提，并给出两条素数间距下极限界。原文该分布等级定义是平均最大误差和渐近 O_A(x/(log x)^A) 的数论性质；Mathlib 没有该筛法/素数分布定义，不能将前提忠实写成现成对象。"
+    },
+    {
+     "label": "Proposition 5.1",
+     "why": "该命题依赖论文专用的 sieve weights λ、筛和 S₁/S₂、乘法函数 μ/φ 以及对 N 的渐近 o(1) 等定义，并以 level of distribution 为假设。Mathlib 没有这套 GPY 多维筛对象及其渐近接口，逐项自建会超出可忠实直接表达的现成定义。"
+    },
+    {
+     "label": "Proposition 5.2",
+     "why": "命题中的 admissible 集、Riemann-integrable 函数空间 S_k、积分泛函 I_k/J_k、其上确界 M_k 与分布等级假设均需论文专用组合及分析接口；尤其结论将这些对象连接到无穷多同时为素数的 n。Mathlib 无现成 GPY 论证对象，不能用现成定义直接表达完整陈述。"
+    },
+    {
+     "label": "Proposition 5.3",
+     "why": "三个分项都关于论文定义的变分量 M_k（对特定 simplex 支持函数类的积分比值上确界），并含‘k 充分大’的渐近下界。Mathlib 没有该 S_k、I_k、J_k 与 M_k 的专用定义；擅自只写数值比较或有限 k 会改变原命题。"
+    },
+    {
+     "label": "Lemma 6.1",
+     "why": "等式含由多重整除约束定义的 y 系数、筛和 S₁、无穷多变量求和及带 O(·) 的误差界。Mathlib 没有论文的 λ/y/S₁ 约定或相应筛和渐近记号，不能忠实映射为现有定义。"
+    },
+    {
+     "label": "Lemma 6.2",
+     "why": "等式依赖 y^(m)、g(p)=p−2 的完全乘法扩张、S₂^(m) 与误差项 O(·)；其证明陈述还使用素数分布等级前提。Mathlib 没有这些 GPY 局部筛和/误差对象的专用定义，无法从标准库直接写完整结论。"
+    },
+    {
+     "label": "Lemma 6.3",
+     "why": "陈述给出两个由 λ、μ、φ、g 和多重整除条件定义的数组之间的近似等式，并含依赖 W、D₀、R 的 O 误差。Mathlib 无此论文筛变量及其渐近误差约定；若仅写形式等式会丢失核心误差结论。"
+    },
+    {
+     "label": "Lemma 7.1",
+     "why": "这是带乘法函数、素数和条件求和、Euler 乘积 𝔖 以及统一常数 O_{A₁,A₂} 的部分求和定理。Mathlib 没有该特定筛法 Euler 乘积与误差记号的对应定义，完整陈述需先另建显著的解析数论框架。"
+    },
+    {
+     "label": "Lemma 7.2",
+     "why": "命题将 S₁ 表示为 k 重积分 I_k(F) 加显式误差，前提含 simplex 支持的光滑多元函数及其导数上界 F_max。Mathlib 没有论文的 S₁ 和 F_max 定义及该多维筛求和渐近估计，不能照原文用现有对象表达。"
+    },
+    {
+     "label": "Lemma 7.3",
+     "why": "命题将 S₂^(m) 表示成 k 维积分 J_k^(m)(F) 加误差，依赖 S₂ 筛和、光滑权函数、F_max 与素数求和估计。Mathlib 没有相应 GPY 对象或渐近筛引理，因此完整命题无法用库中现成定义忠实表达。"
+    },
+    {
+     "label": "Lemma 9.1",
+     "why": "公式涉及 simplex 上 k 重积分、幂和多项式 P_j、阶乘组合和由有限组合和定义的多项式 G_{b,j}(k)。虽单独积分有 Mathlib 基础支持，但原命题还需对任意自然数参数定义并校验该复杂组合多项式表达；本文约定的参数范围亦未充分指定，不能可靠构造无歧义的现成 Mathlib 命题。"
+    },
+    {
+     "label": "Lemma 9.2",
+     "why": "矩阵二次型公式依赖论文定义的积分量 I_k、J_k 与 G 多项式，并对任意多项式系数/指数给出闭式表达。除须构造这些论文对象外，印刷公式有多重求和、阶乘与 γ 系数，Mathlib 没有这套专用闭式对象；不能在不补充大段自定义定义的情况下直接形式化。"
+    },
+    {
+     "label": "Lemma 9.3",
+     "why": "命题说实对称正定矩阵 A₁,A₂ 的广义 Rayleigh 商在 A₁⁻¹A₂ 最大特征值对应特征向量处取最大值。Mathlib 的实矩阵特征值/谱及正定矩阵广义特征问题接口不能直接表达原文所需的最大特征值与达到最大值陈述；改成仅存在特征向量会弱化命题，故跳过。"
+    }
+   ]
   }
  },
  "claims": {
