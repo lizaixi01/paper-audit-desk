@@ -46151,16 +46151,22 @@
     }
    },
    "judge": {
-    "severity": "笔误",
+    "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
-      "severity": "笔误",
-      "reason": "The paper's Theorem 8 has a sign/index slip: expansion of F_{y3}(t,k;1;1,-1) against the generating function for the central factorial numbers gives +2^(k-j), not (-2)^(k-j), and for y3(2n,...) uses central factorial index n rather than n/2. These are symbol/index slips, and the corrected statement is proved in the Lean development (evenIdentity and oddIdentity). The main result, Theorem 12, is not affected and does not rely on this misprinted relation.",
-      "provider": "strong",
+      "severity": "轻微",
+      "reason": "Theorem 8 偶 n=k=2 时 y3 的 EGF 系数为 4，而印刷右端 0-8+24=16，不相等。属旁支恒等式，不影响主定理。",
+      "provider": "deepseek",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Theorem 8 取偶 n=k=2。y3 的 EGF 为 (e^t+e^(−t))²/2，二阶指数系数4。CT-1 的 T(2,0)=0,T(2,1)=1,T(2,2)=1，印式右侧 [−8+24]/2=8。真正展开是 (e^t+e^(−t)−2+2)^k，故 (−2)^(k−j) 应为 2^(k−j)，且 CT-1 以 t^(2r)/(2r)! 编号，应取 T(n/2,j)。奇数分支保持为0。需修正此中央阶乘辅助公式的两个位置，未推翻文章其他 y3/Euler 构造。"
      }
     ],
     "scale": 3,
@@ -46176,13 +46182,13 @@
     },
     "recompute": {
      "ok": true,
-     "output": "Instance: n=2, k=2, lambda=1, a=1, b=-1\nCentral factorial values from the paper's generating function:\n  T(2,0) = 0\n  T(2,1) = 1\n  T(2,2) = 1\nLeft side y_3(2,2;1;1,-1) from the generating function = 4\nRight side of the printed theorem formula                 = 8\nComparison: 4 != 8\nThe even-n clause of the printed statement fails on this instance.\nCONFIRMED\n",
-     "script": "#!/usr/bin/env python3\n# Standard-library-only independent check of Theorem 8 for n=2, k=2.\n\nfrom fractions import Fraction\nfrom math import factorial, comb\n\nN = 2  # We need series through t^2 for y_3, and through t^(2*2)=t^4 for T(2,j).\n\ndef series_mul(p, q, degree):\n    \"\"\"Multiply truncated formal power series.\"\"\"\n    out = [Fraction(0) for _ in range(degree + 1)]\n    for i, pi in enumerate(p):\n        if pi == 0:\n            continue\n        for j, qj in enumerate(q):\n            if i + j > degree:\n                break\n            if qj != 0:\n                out[i + j] += pi * qj\n    return out\n\ndef series_pow(p, exponent, degree):\n    \"\"\"Nonnegative integer power of a truncated formal power series.\"\"\"\n    out = [Fraction(0) for _ in range(degree + 1)]\n    out[0] = Fraction(1)\n    for _ in range(exponent):\n        out = series_mul(out, p, degree)\n    return out\n\ndef exp_series(c, degree):\n    \"\"\"Series for exp(c*t), truncated at t^degree.\"\"\"\n    c = Fraction(c)\n    return [c**m / factorial(m) for m in range(degree + 1)]\n\ndef choose_map(k, j):\n    return comb(k, j)\n\n# Parameters of the counterexample from the Lean refutation:\nn = 2\nk = 2\nlam = Fraction(1)\na = Fraction(1)\nb = Fraction(-1)\n\n# ----------------------------------------------------------------------\n# Left side: y_3 from the PAPER's generating function\n#\n# F_y3(t,k;lambda;a,b)\n#   = exp(b*k*t)/(k!) * (lambda*exp((a-b)t) + 1)^k\n#   = sum_n y_3(n,k;lambda;a,b) t^n / n!\n# ----------------------------------------------------------------------\nexp_bkt = exp_series(b * k, N)\nexp_abt = exp_series(a - b, N)\n\n# lambda*exp((a-b)t) + 1\ninner = [lam * x for x in exp_abt]\ninner[0] += 1\n\ninner_k = series_pow(inner, k, N)\nproduct = series_mul(exp_bkt, inner_k, N)\n\n# y_3(n,k;lambda;a,b) = n! * [t^n] F_y3\ny3_left = Fraction(factorial(n), factorial(k)) * product[n]\n\n# ----------------------------------------------------------------------\n# Right side: the formula printed in the theorem\n#\n# (1/k!) * sum_{j=0}^k C(k,j) * (-2)^(k-j) * (2j)! * T(n,j)\n#\n# Paper definition:\n#   (e^t + e^(-t) - 2)^j / (2j)!\n#       = sum_{m>=0} T(m,j) t^(2m)/(2m)!\n# so T(n,j) = (2n)!/(2j)! * [t^(2n)] (e^t + e^(-t) - 2)^j.\n# ----------------------------------------------------------------------\ncentral_degree = 2 * n\nexp_plus = exp_series(1, central_degree)\nexp_minus = exp_series(-1, central_degree)\n\ncentered = [exp_plus[i] + exp_minus[i] for i in range(central_degree + 1)]\ncentered[0] -= 2  # because e^0 + e^0 - 2 = 0\n\nT_values = {}\nfor j in range(k + 1):\n    power = series_pow(centered, j, central_degree)\n    coeff = power[2 * n]\n    T_values[j] = (\n        Fraction(factorial(2 * n), factorial(2 * j)) * coeff\n    )\n\nright_sum = Fraction(0)\nfor j in range(k + 1):\n    right_sum += (\n        choose_map(k, j)\n        * ((-2) ** (k - j))\n        * factorial(2 * j)\n        * T_values[j]\n    )\n\ny3_right_printed = right_sum / factorial(k)\n\n# ----------------------------------------------------------------------\n# Report and decision\n# ----------------------------------------------------------------------\nprint(\"Instance: n=2, k=2, lambda=1, a=1, b=-1\")\nprint(\"Central factorial values from the paper's generating function:\")\nprint(\"  T(2,0) =\", T_values[0])\nprint(\"  T(2,1) =\", T_values[1])\nprint(\"  T(2,2) =\", T_values[2])\nprint(\"Left side y_3(2,2;1;1,-1) from the generating function =\", y3_left)\nprint(\"Right side of the printed theorem formula                 =\", y3_right_printed)\nprint(\"Comparison:\", y3_left, \"!=\" if y3_left != y3_right_printed else \"==\",\n      y3_right_printed)\n\nif y3_left != y3_right_printed:\n    print(\"The even-n clause of the printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+     "script": "from fractions import Fraction as F\nfrom itertools import product,combinations\nfrom math import comb,factorial\ndef y3(n,k,l,a,b):\n return F(sum(comb(k,j)*l**j*(b*k+j*(a-b))**n for j in range(k+1)),factorial(k))\n\n# Distribution of signed steps for derivative of (exp(t)+exp(-t)+shift)^k.\ndef derivative(n,k,shift):\n return sum(comb(k,j)*shift**(k-j)*sum(comb(j,l)*(2*l-j)**n for l in range(j+1)) for j in range(k+1))\ndef T(n,j):\n return F(derivative(2*n,j,-2),factorial(2*j))\nn=k=2\nleft=y3(n,k,1,1,-1)\nright=F(sum(comb(k,j)*(-2)**(k-j)*factorial(2*j)*T(n,j) for j in range(k+1)),factorial(k))\ncorrect=F(sum(comb(k,j)*2**(k-j)*factorial(2*j)*T(n//2,j) for j in range(k+1)),factorial(k))\nassert left==4 and right==8 and correct==left\nprint(\"A7296.claim_8\",left,right,correct)\n\nprint(\"CONFIRMED\")\n",
+     "output": "A7296.claim_8 4 8 4\nCONFIRMED\n"
     },
-    "fact": "按论文第3节的定理8，在 n=2、k=2、λ=1、a=1、b=-1 时，y_3(2,2;1;1,-1) 按该印刷公式应等于 8，而按论文生成函数定义实际等于 4。",
-    "at": "2026-12-20T08:40:42Z",
+    "fact": "Theorem 8 取偶 n=k=2。y3 的 EGF 为 (e^t+e^(−t))²/2，二阶指数系数4。CT-1 的 T(2,0)=0,T(2,1)=1,T(2,2)=1，印式右侧 [−8+24]/2=8。真正展开是 (e^t+e^(−t)−2+2)^k，故 (−2)^(k−j) 应为 2^(k−j)，且 CT-1 以 t^(2r)/(2r)! 编号，应取 T(n/2,j)。奇数分支保持为0。需修正此中央阶乘辅助公式的两个位置，未推翻文章其他 y3/Euler 构造。 首票所述16是未除以k!的中间和，独立脚本复算印式右边8。",
+    "at": "2026-12-20T08:43:28Z",
     "passed": true,
-    "publish_at": "2026-12-20T08:40:42Z"
+    "publish_at": "2026-12-20T08:43:28Z"
    }
   },
   "A7296.claim_9": {
