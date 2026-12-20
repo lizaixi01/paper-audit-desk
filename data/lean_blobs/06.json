@@ -51151,6 +51151,30 @@
   "A8353.claim_11": {
    "original": "Let $f:\\mathbb{R}^N\\rightarrow\\mathbb{R}$ be $\\alpha$-strongly convex and $\\beta$-smooth, $\\forall x,y\\in\\mathbb{R}^N$, we have $\\langle \\nabla f(x) - \\nabla f(y), x-y\\rangle \\geq \\frac{\\alpha\\beta}{\\alpha+\\beta} \\|x - y\\|^2 + \\frac{1}{\\alpha+\\beta} \\|\\nabla f(x) - \\nabla f(y)\\|^2$. As a special case, let $y=x^*$ be the unique optimizer of $f$. Since $\\nabla f(x^*) = 0$, we have $\\langle \\nabla f(x), x-x^*\\rangle \\geq \\frac{\\alpha\\beta}{\\alpha+\\beta} \\|x - x^*\\|^2 + \\frac{1}{\\alpha+\\beta} \\|\\nabla f(x) \\|^2$.",
    "plain": "设 $f: \\mathbb{R}^N \\to \\mathbb{R}$ 为 $\\alpha$-强凸且 $\\beta$-光滑（$\\alpha,\\beta>0$），则 (1) 对任意 $x, y \\in \\mathbb{R}^N$ 有 $\\langle \\nabla f(x)-\\nabla f(y), x-y\\rangle \\ge \\frac{\\alpha\\beta}{\\alpha+\\beta}\\|x-y\\|^2 + \\frac{1}{\\alpha+\\beta}\\|\\nabla f(x)-\\nabla f(y)\\|^2$；(2) 特例：对任意极小点 $x^*$ 与任意 $x$，有 $\\langle \\nabla f(x), x-x^*\\rangle \\ge \\frac{\\alpha\\beta}{\\alpha+\\beta}\\|x-x^*\\|^2 + \\frac{1}{\\alpha+\\beta}\\|\\nabla f(x)\\|^2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8353,
+     "verdict": "ok",
+     "note": "The paper's lemma gives '⟨∇f(x)−∇f(y),x−y⟩ ≥ αβ/(α+β)||x−y||² + 1/(α+β)||∇f(x)−∇f(y)||²' and then its special case at the unique optimizer. The Lean proposition includes both the two-variable inequality and the optimizer specialization with the same constants and denominators.",
+     "readback": "For every dimension N and positive α, β, every α-strongly convex β-smooth function f satisfies, for all x and y, the printed inner-product lower bound with coefficients αβ/(α+β) and 1/(α+β); additionally, for every global minimizer x* and every x, the same lower bound holds with a zero gradient at x* and x−x* in place of x−y.",
+     "at": "2026-12-20T20:32:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8353,
+    "at": "2026-12-20T20:32:01Z",
+    "module": "Audit.A8353",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51168,7 +51192,17 @@
   },
   "A8366.claim_1": {
    "original": "p. 2, lines 147–156. Both the extremal count and the classification for 3s+2≤n.",
-   "plain": "当 n 充分大且 1≤s≤(n−2)/3，求匹配数恰为 s 的三元超图的最多边数，并刻画全部极值图。另证 n≥k³s 的一般覆盖型结论 sparseCover，及主定理在可行范围内如何由稳定性和引理 7 导出。"
+   "plain": "当 n 充分大且 1≤s≤(n−2)/3，求匹配数恰为 s 的三元超图的最多边数，并刻画全部极值图。另证 n≥k³s 的一般覆盖型结论 sparseCover，及主定理在可行范围内如何由稳定性和引理 7 导出。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8366,
+     "verdict": "ok",
+     "note": "The paper states: “There exists n0 such that for n≥ n0 large enough and each s, 1≤ s≤ (n-2)/3, we have ...”. The condition 3s+2 ≤ n is exactly the stated bound, and the Lean formula preserves both binomial terms and the union of the two extremal families. The natural-number subtraction is harmless because s ≤ n follows from the hypothesis.",
+     "readback": "There is N such that for every n ≥ N and every natural s with 1 ≤ s and 3s+2 ≤ n, there exists a 3-uniform graph on n vertices whose matching number is s and whose edge count is maximum among all 3-uniform graphs on n vertices with matching number s, with that maximum equal to max{C(n,3)-C(n-s,3), C(3s+2,3)}; moreover every such maximum graph is either the full family of triples meeting some s-element set or a complete 3-graph on 3s+2 vertices with isolated vertices.",
+     "at": "2026-12-20T20:32:01Z"
+    }
+   ]
   },
   "A8402.claim_3": {
    "original": "p. 3. Reduction of F to SMDs.",

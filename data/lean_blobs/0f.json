@@ -51118,6 +51118,30 @@
   "A8353.claim_10": {
    "original": "$\\forall x\\in \\mathbb{R}^N$, define $x^+ = x - \\eta \\nabla f(x)$ where $0<\\eta<\\frac{2}{\\beta}$ and $f$ is $\\alpha$-strongly convex and $\\beta$-smooth, then $\\|x^+ - x^*\\| \\leq \\lambda \\|x - x^*\\|$ where $\\lambda = \\max(|1-\\eta\\alpha|,|1-\\eta\\beta|)$.",
    "plain": "设 $f: \\mathbb{R}^N \\to \\mathbb{R}$ 为 $\\alpha$-强凸且 $\\beta$-光滑（$\\alpha,\\beta>0$），$x^*$ 为其极小点，$0 < \\eta < 2/\\beta$，则对任意 $x \\in \\mathbb{R}^N$ 有 $\\|x - \\eta \\nabla f(x) - x^*\\| \\le \\max(|1-\\alpha\\eta|, |1-\\beta\\eta|)\\,\\|x - x^*\\|$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8353,
+     "verdict": "ok",
+     "note": "The paper states: '∀x∈R^N, define x^+ = x − η∇f(x) where 0<η<2/β and f is α-strongly convex and β-smooth, then ||x^+−x*|| ≤ λ||x−x*|| where λ = max(|1−ηα|,|1−ηβ|).' The Lean version preserves the strict η bound, the minimizer condition, and the exact maximum defining λ.",
+     "readback": "For every dimension N, positive α, β, η with η<2/β, every α-strongly convex β-smooth function f, every global minimizer x*, and every point x, the distance between x−η∇f(x) and x* is at most max(|1−αη|,|1−βη|) times the distance between x and x*.",
+     "at": "2026-12-20T20:32:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8353,
+    "at": "2026-12-20T20:32:01Z",
+    "module": "Audit.A8353",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51136,6 +51160,30 @@
   "A8373.claim_3": {
    "original": "For fixed code rate $R = \\frac{k}{n}$, the distance of LRCs is asymptotically equal to that of $(k,n-k)$-MDS codes $\\lim_{k\\rightarrow\\infty}\\frac{d_{\\text{LRC}}}{d_{\\text{MDS}}} = 1.$",
    "plain": "对任意固定码率 $R \\in (0, 1)$，令 $n = k/R$、$\\delta_k = 1/\\log_2 k - 1/k$、$d_{\\mathrm{LRC}} = n - (1 + \\delta_k)k + 1$、$d_{\\mathrm{MDS}} = n - k + 1$，则当 $k \\to \\infty$ 时有 $d_{\\mathrm{LRC}} / d_{\\mathrm{MDS}} \\to 1$。（若使用自然对数结论亦完全相同。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8373,
+     "verdict": "ok",
+     "note": "The paper states: “For fixed code rate R=k/n, the distance of LRCs is asymptotically equal to that of (k,n−k)-MDS codes lim_{k→∞} d_LRC/d_MDS = 1.” Replacing n by k/R in the ratio gives the Lean limit; the choice of base 2 for the logarithm only contributes an asymptotically vanishing term.",
+     "readback": "For every fixed real rate 0<R<1, if n is set to k/R and δ_k = 1/log₂ k − 1/k, then as k→∞ the ratio [k/R − (1+δ_k)k + 1] / [k/R − k + 1] tends to 1.",
+     "at": "2026-12-20T20:32:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8373,
+    "at": "2026-12-20T20:32:01Z",
+    "module": "Audit.A8373",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

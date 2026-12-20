@@ -2156,6 +2156,70 @@
      "why": "An open problem asking for necessary and sufficient conditions for the general reciprocity |M(G, |H|)| = |M(H, |G|)|. It is a question, not a theorem; cannot be formalized as a claim to prove."
     }
    ]
+  },
+  "A8942": {
+   "skipped": [
+    {
+     "label": "Theorem 1",
+     "why": "结论量化于满足两项函数类假设的任意激活函数，并同时断言概率测度存在、3 层网络可表示性及对所有 2 层网络的积分平方误差下界。若不先形式化网络宽度/层语义、激活函数的近似性假设及测度支持，这些对象不能由 Mathlib 现成定义忠实表达；用未定义谓词代替会把结论变成空壳。"
+    },
+    {
+     "label": "Lemma 2",
+     "why": "断言单位体积球指示函数的 d 维 Fourier 变换等于含 Bessel J_{d/2} 的显式表达式；Mathlib 中没有本文所需的 Bessel 函数及该 Fourier 积分公式的现成定义/定理，忠实声明需要先补完整分析定义。"
+    },
+    {
+     "label": "Lemma 3",
+     "why": "涉及由 Bessel 函数零点/振荡条件定义的 good interval，并断言区间内 Fourier 径向函数不变号及 sup/inf 比值界；Mathlib 缺少该 Bessel 函数及对应定量 Lipschitz 分析结果，不能忠实地直接表达证明对象。"
+    },
+    {
+     "label": "Lemma 4",
+     "why": "关于球壳指示函数 Fourier 变换在球外的 L² 能量下界，依赖 d 维 Lebesgue 积分、球面极坐标公式和 Bessel 径向 Fourier 公式；论文没有给出可由 Mathlib 现成对象直接引用的定义/定理组合，需先建模整个 Fourier 分析框架。"
+    },
+    {
+     "label": "Lemma 5",
+     "why": "关于 g_i φ 的 Fourier 变换在球外能量，依赖 Lemma 3–4 的 Bessel 与 Fourier 分析，以及由 good interval 选择的 φ 上下界；Mathlib 缺少该特定 Bessel/Fourier 结构，不能以现成定义忠实刻画。"
+    },
+    {
+     "label": "Lemma 6",
+     "why": "结论使用按 Bessel 下界选出的 good intervals、径向函数 φ 及其平方对全空间的积分，并给出特定常数 0.003/α；其中 Bessel 函数及对应径向积分/球面测度估计没有 Mathlib 现成形式，需先形式化论文专用分析基础。"
+    },
+    {
+     "label": "Lemma 7",
+     "why": "虽可写加权 L² 距离，但命题的 g_i、good interval 和 φ 均由未形式化的 Bessel 函数及 Fourier 球体密度定义；若只抽象成任意函数或权重就丢掉了原文核心定义，不能忠实弱化后代替。"
+    },
+    {
+     "label": "Proposition 1",
+     "why": "对由任意方向一维函数之和构成的函数给出加权 L² 不可逼近结论，关键依赖 tempered distributions 的 Fourier 支持、变换卷积及径向频谱管集合；Mathlib 没有这套 tempered distribution 支持理论的现成形式化。"
+    },
+    {
+     "label": "Lemma 8",
+     "why": "使用 g_i φ 的 Fourier 变换在指定频域外的能量以及随机独立符号期望，除有限概率组合外仍依赖论文专用 Fourier/Bessel 定义和能量引理；不能只形式化符号平均而冒充整条结论。"
+    },
+    {
+     "label": "Lemma 9",
+     "why": "命题涉及 tempered-distribution Fourier 支持包含在若干直线与球 Minkowski 和的并集；Mathlib 没有论文所需的 Schwartz 空间、tempered distribution 与 Fourier 支持定义，无法忠实声明。"
+    },
+    {
+     "label": "Lemma 10",
+     "why": "命题要从论文构造的、按 Bessel 条件筛出的径向壳层函数得到三层网络逼近及加权 L² 误差；缺少 Bessel 定义、网络表示语义及加权测度构造时，写成抽象存在谓词会丢失原陈述内容。"
+    },
+    {
+     "label": "Lemma 12",
+     "why": "断言第一类 Bessel 函数 J_ν 的全局绝对值界及特定区域 Lipschitz 性；Mathlib 没有这里的 Bessel J_ν 定义/微分恒等式与估计，无法直接形式化原命题。"
+    },
+    {
+     "label": "Lemma 13",
+     "why": "陈述 Bessel J_{d/2} 的显式余弦近似及 c_{d,x}, f_{d,x} 的多项定量界；Mathlib 缺少该 Bessel 函数与渐近近似定理，不能只定义右侧表达式就忠实断言。"
+    },
+    {
+     "label": "Lemma 14",
+     "why": "上界涉及 J_{d/2}(2πR_d r) 的平方，并依赖前述 Bessel 渐近估计和 R_d 球体半径界；Mathlib 无对应特殊函数和不等式定理可用。"
+    },
+    {
+     "label": "Lemma 15",
+     "why": "断言 Bessel 平方在由阈值指示函数筛选后的区间积分下界；需要 Bessel 振荡余弦近似、其相位变化控制及实积分估计，Mathlib 没有论文中的 Bessel 形式化基础。"
+    }
+   ]
   }
  },
  "claims": {
@@ -47418,6 +47482,30 @@
   "A8353.claim_3": {
    "original": "Under the smooth assumption (Assumption \\ref{assump:smooth}), when $0<\\eta\\leq \\frac{(1-\\sigma)^2}{160\\beta}$, the following is true. (a) The average objective error satisfy, $\\frac{1}{n} \\sum_{i=1}^n [f(\\hat{x}_i(t+1)) - f^*] \\leq \\frac{1}{t+1} \\left\\{ \\frac{\\|\\bar{x}(0)-x^*\\|^2}{2\\eta} + \\frac{36\\beta}{(1-\\sigma)^2} \\left[\\frac{1}{\\beta\\sqrt{n}}\\|s(0)-\\mathbf{1}g(0)\\| + \\frac{2}{\\sqrt{n}}\\|x(0)-\\mathbf{1}\\bar{x}(0)\\|\\right]^2\\right\\}$ where $\\hat{x}_i(t+1)=\\frac{1}{t+1}\\sum_{k=0}^t x_i(k+1)$. (b) The consensus error satisfy, $\\min_{0\\leq k\\leq t} \\|x(k)-\\mathbf{1}\\bar{x}(k)\\|^2 \\leq \\frac{1}{t} \\left\\{ \\frac{1740}{(1-\\sigma)^4}\\left[\\frac{1}{\\beta}\\|s(0)-\\mathbf{1}g(0)\\| + 2\\|x(0)-\\mathbf{1}\\bar{x}(0)\\|\\right]^2 + \\frac{24}{(1-\\sigma)^2}\\|\\mathbf{1}\\bar{x}(0)-\\mathbf{1}x^*\\|^2\\right\\}$.",
    "plain": "在光滑与凸性假设（Assumption 1，各 $f_i$ 凸且 $\\beta$-光滑，$\\beta>0$）与共识矩阵 $W$（$\\sigma = \\|W - \\frac{1}{n}\\mathbf{1}\\mathbf{1}^\\top\\|_2 \\in [0,1)$）下，当 $0 < \\eta \\le \\frac{(1-\\sigma)^2}{160\\beta}$ 时：(a) 对所有 $t \\ge 0$，运行平均 $\\hat{x}_i(t+1) = \\frac{1}{t+1}\\sum_{k=0}^t x_i(k+1)$ 的平均目标误差满足印刷版给出的 $O(\\frac{1}{t+1})$ 上界；(b) 对所有 $t \\ge 1$（印刷版分母含 $\\frac{1}{t}$，隐含 $t \\ge 1$），前 $t+1$ 步共识误差 Frobenius 范数平方的最小值满足印刷版给出的 $\\frac{1}{t}$ 上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8353,
+     "verdict": "ok",
+     "note": "The paper states Theorem 3 under the smooth assumption and '0<η≤(1−σ)²/(160β)', with part (a) for the running average hat{x}_i(t+1) and part (b) for min over 0≤k≤t of the consensus error. The Lean version preserves the exact 36, 1740, and 24 constants, the initial √n factors in part (a), the n-fold multiplied optimizer term in part (b), and the positive-t restriction needed by the 1/t factor.",
+     "readback": "For every positive n, dimension N, connected graph, consensus matrix, positive β and η, and convex β-smooth local functions with a global minimizer x*, if η≤(1−σ)²/(160β), then (a) for every t≥0 the average over agents of f(hat{x}_i(t+1))−f* is bounded by the displayed 1/(t+1) expression involving the initial average-distance and the two initial Frobenius norms, and (b) for every t>0 the minimum over k=0,...,t of the squared consensus-error Frobenius norm is bounded by 1/t times the displayed expression with constants 1740 and 24 and the correct n-fold optimizer-distance term.",
+     "at": "2026-12-20T20:32:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8353,
+    "at": "2026-12-20T20:32:01Z",
+    "module": "Audit.A8353",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47435,11 +47523,31 @@
   },
   "A8366.claim_6": {
    "original": "p. 9, lines 496–500. Shifted extremizers with 1≤s≤n/3.",
-   "plain": "对任意正容差，充分大时每个移位终点满足近覆盖型或近完全型。还证明反向归约 reverseReduction，说明主定理如何推出此引理，包括 n<3s+2 时的完全图。"
+   "plain": "对任意正容差，充分大时每个移位终点满足近覆盖型或近完全型。还证明反向归约 reverseReduction，说明主定理如何推出此引理，包括 n<3s+2 时的完全图。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8366,
+     "verdict": "ok",
+     "note": "The paper states: “For every eps>0 there exists n_0 such that for every n≥ n_0, 1≤ s≤ n/3, and G∈ M_3(n,s) we have Sh(G)∈ Cov_3(n,s;eps)∪ Cl_3(n,s;eps).” The condition 3s ≤ n is the same bound, and the two approximate alternatives match the definitions of Cov and Cl with parameter eps.",
+     "readback": "For every real eps > 0 there is N such that for every n ≥ N, every s ≥ 1 with 3s ≤ n, every optimal 3-uniform graph G on n vertices with matching number s, and every shift-invariant descendant H of G, H is either covered by an s-element set except for at most eps times its number of edges or contains a complete 3-uniform subgraph on at least (1-eps)3s vertices.",
+     "at": "2026-12-20T20:32:01Z"
+    }
+   ]
   },
   "A8373.claim_10": {
    "original": "The code $\\mathcal{C}$ of length 16 defined by ${\\bf G}_{\\text{LRC}}$ has locality $5$ for all coded blocks and optimal distance $d=5$.",
    "plain": "对任意特征为 $2$、大小 $|\\mathbb{F}| \\ge 14$（从而至少为 $16$）的有限域 $\\mathbb{F}$ 及本原元 $\\alpha$，设 $\\mathbf{H}$ 为 $4 \\times 14$ 的 Vandermonde 校验矩阵 $[\\mathbf{H}]_{i,j} = \\alpha^{ij}$（注：原文第 1225 行写 $i \\in [k]$ 为笔误，对照第 1215、1233、1239、1287 行应为 $i \\in [n-k] = [4]$），$\\mathbf{G}$ 为任意满秩 $10 \\times 14$ 生成矩阵且满足 $\\mathbf{G} \\mathbf{H}^\\top = 0$，令 $\\mathbf{G}_{\\mathrm{LRC}} = [\\mathbf{G} \\mid \\sum_{j=0}^4 \\mathbf{g}_j \\mid \\sum_{j=5}^9 \\mathbf{g}_j]$。则所得长 $16$ 线性码满足：每个编码块熵为 $M/10$、全体熵为 $M$、全部 $16$ 个编码块均具有一致局部性 $5$、最小距离精确等于 $5$，且 $d = 5$ 对任意（线性或非线性的）长 $16$、$k=10$、局部性 $5$ 的编码均最优（$d' \\le 5$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8373,
+     "verdict": "problem",
+     "note": "The paper’s final theorem says: “The code C of length 16 defined by G_LRC has locality 5 for all coded blocks and optimal distance d=5.” In its proof this uses G formed from a generator matrix of a (10,4)-RS over F_{2^m}; the preceding construction says α generates the multiplicative group. Lean instead assumes only that every nonzero field element is a power of α, which is equivalent, but it also assumes 14 ≤ |F| and injectivity/parity-check orthogonality; more importantly, the printed construction states the base RS code over a binary field, so this part matches. No discrepancy in the mathematical content of the printed theorem is apparent.",
+     "readback": "Let F be a finite field of characteristic 2 and size at least 14, let α be a multiplicative generator, and let G be a 10×14 matrix of rank 10 whose rows are orthogonal to the 4×14 RS parity-check matrix with entries α^(ij). Form the 10×16 matrix obtained by appending sums of columns 1–5 and 6–10. Then its encoding has block entropy M/10 on every coordinate, total entropy M, uniform locality 5, and distance exactly 5; moreover no code of length 16 with the same individual block entropies, total entropy, and locality 5 can have larger distance.",
+     "at": "2026-12-20T20:32:01Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
