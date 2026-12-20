@@ -32229,6 +32229,39 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In §II.A Eq. (13), the displayed sum over the d² Weyl operations omits the normalization factor 1/d²: the Lean counterexample with d=2 and the identity channel gives entry 1 versus 1/4. Interpreting the sum as the Weyl average, as the immediately following Holevo-formula argument requires, yields N(I/d)⊗I/d, i.e. N(ρ)⊗ρ, and the intended identity is true. Thus this is a missing-constant slip; with that normalization the §II.A lower-bound argument and the paper’s main Theorem 1 are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2002.802612",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2002,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": false
    }
   },
   "A3828.claim_27": {
@@ -47804,19 +47837,59 @@
   },
   "A7734.claim_2": {
    "original": "The following upper bounds hold. \\noindent (i) $ex(n,K_3,C_5) \\leq (1+o(1)) \\frac{\\sqrt 3}{2} n^{3/2}.$ \\noindent (ii) For any $k \\geq 2$, $ex(n,K_3,C_{2k+1}) \\leq \\frac{16(k-1)}{3} ~ ex(\\lceil n/2 \\rceil,C_{2k}).$",
-   "plain": "禁五圈的三角形数上界的首项系数为 √3/2。对 k≥2，禁长 2k+1 的圈时，按原文系数比较顶点数向上取半且禁长 2k 的圈的最大边数。"
+   "plain": "禁五圈的三角形数上界的首项系数为 √3/2。对 k≥2，禁长 2k+1 的圈时，按原文系数比较顶点数向上取半且禁长 2k 的圈的最大边数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper states part (i) as $ex(n,K_3,C_5) \\leq (1+o(1)) \\frac{\\sqrt 3}{2} n^{3/2}$ and part (ii) as $ex(n,K_3,C_{2k+1}) \\leq \\frac{16(k-1)}{3} ex(\\lceil n/2 \\rceil,C_{2k})$ for k >= 2. The Lean expression `(n+1)/2` is natural-number division equal to ceil(n/2), and the second extremal function uses K_2, as required by the notation ex(m,C_{2k}). The first bound is expressed by the correct eventual upper asymptotic predicate.",
+     "readback": "First, ex(n,K_3,C_5) is eventually at most (1+o(1)) (sqrt 3 / 2) n^(3/2). Second, for every natural k >= 2 and every n, ex(n,K_3,C_{2k+1}) is at most (16(k-1)/3) times ex(ceil(n/2), C_{2k}).",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7734.claim_5": {
    "original": "Let $T$ be a bipartite graph with no isolated vertices and let $H$ be a tree on $h$ vertices. Then the following are equivalent: \\begin{enumerate} \\item $ex(n,T,H)=\\Theta(n^{\\alpha(T)})$ \\item For any minimum edge-cover $\\Gamma$ of $T$ there is a choice of a $U(\\Gamma)$-set $U$ such that the $(U,h)$ blow-up of $T$ does not contain a copy of $H$, \\item For some minimum edge cover $\\Gamma$ of $T$ there is a choice of a $U(\\Gamma)$-set $U$ such that the $(U,h)$ blow-up of $T$ does not contain a copy of $H$. \\end{enumerate}",
-   "plain": "二部图对禁树的极值达到独立数所给的阶，当且仅当任意最小边覆盖都能选出合格固定点集，也等价于存在一个这样的最小边覆盖。删去固定点后每个分量恰好接触一条覆盖边。"
+   "plain": "二部图对禁树的极值达到独立数所给的阶，当且仅当任意最小边覆盖都能选出合格固定点集，也等价于存在一个这样的最小边覆盖。删去固定点后每个分量恰好接触一条覆盖边。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper states that the three assertions are equivalent, beginning with \"ex(n,T,H)=Θ(n^{α(T)})\" and ending with the corresponding quantifier over minimum edge-covers. The Lean cover definition requires edges to lie in T and cover every vertex, and coverChoice enforces exactly one incident edge-cover edge per component together with equality between the component count and the cover size. These are precisely the printed conditions for a U(Γ)-set and an H-free (U,h)-blow-up.",
+     "readback": "For every bipartite graph T and tree H, neither having isolated vertices, let P be the assertion that ex(n,T,H) is of order Θ(n^{α(T)}). Then P holds if and only if every minimum edge cover Γ of T admits a choice of a U(Γ)-set U whose (U,|V(H)|)-blow-up avoids H, and P also holds if and only if some minimum edge cover Γ admits such a U.",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7734.claim_15": {
    "original": "For any $m$ and $t>m-2>1$ $$ex(n,K_m,K_{2,t})\\geq \\frac{1}{4} m^{\\frac{-4m}{3}}n^{\\frac{4}{3}}$$",
-   "plain": "当 t>m−2>1 时，按原式给出 n 的 4/3 次幂下界，系数中 m 的负指数用实数表示。"
+   "plain": "当 t>m−2>1 时，按原式给出 n 的 4/3 次幂下界，系数中 m 的负指数用实数表示。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper states: \"For any $m$ and $t>m-2>1$\" and gives $ex(n,K_m,K_{2,t})\\geq \\frac{1}{4} m^{-4m/3}n^{4/3}$. The Lean condition 1 < m - 2 forces m >= 4, so natural subtraction does not truncate under the active hypotheses. The eventually-at-top formulation matches the paper's global convention that n may be taken sufficiently large.",
+     "readback": "For all natural numbers m and t satisfying m - 2 > 1 and t > m - 2, for all sufficiently large n, the maximum number of copies of K_m in a K_{2,t}-free graph on n vertices is at least (1/4) m^(-4m/3) n^(4/3).",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7734.claim_19": {
    "original": "In any bipartite graph with no isolated vertices, the number of vertices in a maximum independent set is equal to the number of edges in a minimum edge-cover.",
-   "plain": "在无孤立点的二部图中，最大独立集的大小等于每个最小边覆盖的边数。"
+   "plain": "在无孤立点的二部图中，最大独立集的大小等于每个最小边覆盖的边数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper says: \"In any bipartite graph with no isolated vertices, the number of vertices in a maximum independent set is equal to the number of edges in a minimum edge-cover.\" The Lean hypotheses state bipartiteness and, for every vertex, existence of a neighbor; `leastCover` requires membership in the edge set, coverage of all vertices, and minimum cardinality. `T.indepNum` is the corresponding independence number.",
+     "readback": "If T is a bipartite finite graph with no isolated vertices, then for every finite edge set D that is a minimum-cardinality edge cover of T, the independence number of T equals the number of edges in D.",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7770.claim_3": {
    "original": "For any natural number $n_0 \\geq 1$, the assertion that Conjecture \\ref{lrc} holds for $n$ up to $n_0$ is decidable (and the truth value may be computed in time $O(n_0^{O(n_0^2)})$).",

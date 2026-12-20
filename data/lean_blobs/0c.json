@@ -49445,11 +49445,31 @@
   },
   "A7734.claim_4": {
    "original": "For every two integers $t$ and $h$ there are positive constants $c_1(t,h),c_2(t,h)$ so that the following holds. Let $H$ be a tree on $h$ vertices and let $T$ be a tree on $t$ vertices, then $$ c_1(t,h)n^m \\leq ex(n,T,H) \\leq c_2(t,h) n^m, $$ where $m=m(T,H)$.",
-   "plain": "对两棵树，幂次取所有无 H 的指定扩张中，去掉固定点后的最大分量数。按原文定义，只在该最大值存在时取 m，不把空集的最大值当作零。常数只依赖两棵树的阶。"
+   "plain": "对两棵树，幂次取所有无 H 的指定扩张中，去掉固定点后的最大分量数。按原文定义，只在该最大值存在时取 m，不把空集的最大值当作零。常数只依赖两棵树的阶。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper states: \"For every two integers t and h there are positive constants c1(t,h),c2(t,h) ... Let H be a tree on h vertices and let T be a tree on t vertices, then c1(t,h)n^m ≤ ex(n,T,H) ≤ c2(t,h)n^m, where m=m(T,H).\" The Lean expansion of the tagged blow-up keeps one copy of each vertex in U and h copies of each vertex outside U, with edges reproduced correctly, and the component count agrees with T minus U. Expressing m by IsGreatest is equivalent to saying it is the maximum specified by the paper.",
+     "readback": "For every pair of vertex counts t and h there exist positive constants c and C such that for every tree T on t vertices and every tree H on h vertices, both with no isolated vertices, and every natural number m which is the greatest possible number of components of T minus U among H-free (U,h)-blow-ups of T, for all sufficiently large n one has c n^m ≤ ex(n,T,H) ≤ C n^m.",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7736.claim_5": {
    "original": "Let k∈ℤ, k≥2, and xⁱ∈ℝⁿ₊ where i∈[k]. If p>1 then ‖∑_{i=1}^k xⁱ‖_p≤∑_{i=1}^k‖xⁱ‖_p. Moreover, if xⁱ≠θ for all i, then equality holds if and only if there exists α_{i,j}>0 such that xⁱ=α_{i,j}xʲ for all i,j∈[n] with i≠j.",
-   "plain": "k≥2，x⁰,…,x^{k−1} 是有限个逐点非负向量（ι 有限，n=|ι|），p>1。则 ‖∑ᵢxⁱ‖_p≤∑ᵢ‖xⁱ‖_p；且当每个 xⁱ 都非零时，等号成立当且仅当存在 α_{i,j}>0 使 xⁱ=α_{i,j}xʲ 对所有 i,j∈[n] 成立。印刷版的下标范围是 [n]（n 为向量维数），而 xⁱ 只对 i∈[k] 定义，疑为 [k] 之笔误；按 as-printed 规则保留 [n]：α 按 Fin n 索引，等式 xⁱ=α_{i,j}xʲ 在 i,j 都有定义（i,j<k）时要求成立。k∈ℤ、k≥2 用 k:ℕ、2≤k。"
+   "plain": "k≥2，x⁰,…,x^{k−1} 是有限个逐点非负向量（ι 有限，n=|ι|），p>1。则 ‖∑ᵢxⁱ‖_p≤∑ᵢ‖xⁱ‖_p；且当每个 xⁱ 都非零时，等号成立当且仅当存在 α_{i,j}>0 使 xⁱ=α_{i,j}xʲ 对所有 i,j∈[n] 成立。印刷版的下标范围是 [n]（n 为向量维数），而 xⁱ 只对 i∈[k] 定义，疑为 [k] 之笔误；按 as-printed 规则保留 [n]：α 按 Fin n 索引，等式 xⁱ=α_{i,j}xʲ 在 i,j 都有定义（i,j<k）时要求成立。k∈ℤ、k≥2 用 k:ℕ、2≤k。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7736,
+     "verdict": "problem",
+     "note": "The paper says: “there exists α_{i,j}>0 such that x^i=α_{i,j}x^j for all i,j∈[n] with i≠j.” The Lean statement instead requires the equality only for pairs i,j with i.val<k and j.val<k, silently dropping all constraints when n>k and thereby failing to formalise even that printed index range. For example, with k=3, a two-coordinate space, and vectors (1,0),(2,0),(0,1), the Lean side can satisfy the α-condition while the ℓp norms are unequal. The arbitrary finite type ι may also be empty, despite the paper's convention that the indices [n] start with n≥1.",
+     "readback": "For every natural number k with k ≥ 2, every finite coordinate type ι, every real p > 1, and every family of k vectors x_i : ι → ℝ whose coordinates are all nonnegative, the ℓp norm of the sum of the vectors is at most the sum of their ℓp norms; furthermore, if every x_i is nonzero, equality holds if and only if there is a matrix of positive scalars indexed by distinct elements of the coordinate-index set, such that for every pair of distinct indices i,j which are both less than k, x_i equals that scalar times x_j.",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7770.claim_9": {
    "original": "We have \\begin{equation} \\int_{\\R/\\Z} F(t)^2\\ dt \\geq 1+c - o(1) \\end{equation} for some absolute constant $c>0$.",

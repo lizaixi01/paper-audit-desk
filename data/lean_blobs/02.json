@@ -21738,6 +21738,40 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Example 3.10 prints the weight enumerator as `1+3720^{90}+9424 x^{100}+2480 x^{110}`, omitting the variable before the 90 exponent; the Lean refutation exploits the resulting extra constant term. The intended term is `3720 x^{90}`, consistently with the frequency 3720 assigned to weight 90 by the paper's main weight-distribution theorem and with the adjacent `x^{100}` and `x^{110}` terms. Thus this is a typographical error in the example, and the main theorem is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2013.08.005",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2014,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field construction: GF(5)[x]/(x^3 + 0*x^2 + 1*x + 1)\nPrimitive element index in GF(125): 9\nComputed weight distribution (weight: count):\n  0: 1\n  90: 3720\n  100: 9424\n  110: 2480\nComputed parameters: [124, 6, 90]\nActual coefficient of x^0: 1\nPrinted coefficient of x^0: 2232875915862379475856462044643789684649175065449584737177901351355405185916455932032689918198472243629988742420753210312968275084095341778203445114314180287001218281272961174576473442339062641515898173656871913677787694067901005824000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001\nActual coefficient of x^90: 3720\nPrinted coefficient of x^90: 0\nExact printed constant coefficient 1 + 3720^90 = 2232875915862379475856462044643789684649175065449584737177901351355405185916455932032689918198472243629988742420753210312968275084095341778203445114314180287001218281272961174576473442339062641515898173656871913677787694067901005824000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001\nActual weight enumerator: 1 + 3720*x^90 + 9424*x^100 + 2480*x^110\nPrinted literal weight expression: 1 + 3720^90 + 9424*x^100 + 2480*x^110\nCONFIRMED\n",
+     "script": "# Self-contained verification for Example 3.10 of arXiv:1302.0569v1\n# Parameters: p = 5, m = 3, k = 2\n# Field: GF(5^3), represented as F_5[x]/(f(x)) for an irreducible monic cubic f.\n\nMOD = 5\nDEG = 3\nSIZE = MOD ** DEG          # 125\nN = SIZE - 1              # code length 124\nPK = MOD ** 2             # p^k = 25\nU = (PK + 1) // 2         # 13\n\n\ndef encode(c0, c1, c2):\n    return (c0 % 5) + 5 * (c1 % 5) + 25 * (c2 % 5)\n\n\ndef decode(x):\n    return (x % 5, (x // 5) % 5, (x // 25) % 5)\n\n\n# Find an irreducible monic cubic x^3 + A2*x^2 + A1*x + A0 over F_5.\n# A cubic over a field is irreducible iff it has no root in that field.\nirreducible = None\nfor A2 in range(5):\n    for A1 in range(5):\n        for A0 in range(5):\n            if all((t ** 3 + A2 * t ** 2 + A1 * t + A0) % 5 != 0\n                   for t in range(5)):\n                irreducible = (A2, A1, A0)\n                break\n        if irreducible is not None:\n            break\n    if irreducible is not None:\n        break\n\nassert irreducible is not None\nA2, A1, A0 = irreducible\n\n\ndef mul_index(x, y):\n    cx = decode(x)\n    cy = decode(y)\n\n    tmp = [0] * 5\n    for i in range(3):\n        for j in range(3):\n            tmp[i + j] = (tmp[i + j] + cx[i] * cy[j]) % 5\n\n    # x^3 = -A2*x^2 - A1*x - A0\n    for deg in (4, 3):\n        c = tmp[deg] % 5\n        if c:\n            tmp[deg - 1] = (tmp[deg - 1] - A2 * c) % 5\n            tmp[deg - 2] = (tmp[deg - 2] - A1 * c) % 5\n            tmp[deg - 3] = (tmp[deg - 3] - A0 * c) % 5\n        tmp[deg] = 0\n\n    return encode(tmp[0], tmp[1], tmp[2])\n\n\n# Multiplication and addition tables in GF(125).\nmul_table = [[0] * SIZE for _ in range(SIZE)]\nfor i in range(SIZE):\n    for j in range(SIZE):\n        mul_table[i][j] = mul_index(i, j)\n\nadd_table = [[0] * SIZE for _ in range(SIZE)]\nfor i in range(SIZE):\n    ci = decode(i)\n    for j in range(SIZE):\n        cj = decode(j)\n        add_table[i][j] = encode(\n            (ci[0] + cj[0]) % 5,\n            (ci[1] + cj[1]) % 5,\n            (ci[2] + cj[2]) % 5\n        )\n\n\ndef field_pow(x, e):\n    result = 1  # field identity\n    base = x\n    while e:\n        if e & 1:\n            result = mul_table[result][base]\n        base = mul_table[base][base]\n        e >>= 1\n    return result\n\n\n# Trace GF(5^3) -> GF(5): Tr(z) = z + z^5 + z^25.\ndef field_trace(z):\n    z5 = field_pow(z, 5)\n    z25 = field_pow(z, 25)\n    result = add_table[add_table[z][z5]][z25]\n    assert 0 <= result < 5, \"Trace did not land in the prime subfield\"\n    return result\n\n\ntrace_table = [field_trace(z) for z in range(SIZE)]\n\n# Find a primitive element of GF(125)^*, whose order is 124 = 4 * 31.\npi = None\nfor g in range(1, SIZE):\n    if (field_pow(g, N) == 1 and\n            field_pow(g, N // 2) != 1 and\n            field_pow(g, N // 31) != 1):\n        pi = g\n        break\nassert pi is not None\n\n# Powers of pi: 0, pi, ..., pi^123.\npi_powers = [1] * N\nfor e in range(1, N):\n    pi_powers[e] = mul_table[pi_powers[e - 1]][pi]\n\n\ndef neg_index(x):\n    c0, c1, c2 = decode(x)\n    return encode(-c0, -c1, -c2)\n\n\n# For t = 0,...,123:\n# alpha_t = (-pi)^t\n# beta_t  = pi^(((p^k + 1)/2) * t) = pi^(13*t)\nalpha = [0] * N\nbeta = [0] * N\nfor t in range(N):\n    alpha[t] = pi_powers[t] if t % 2 == 0 else neg_index(pi_powers[t])\n    beta[t] = pi_powers[(U * t) % N]\n\n# The trace is F_5-linear, so for every a,b:\n# c_(a,b)[t] = Tr(a*alpha[t]) + Tr(b*beta[t]) in F_5.\ntr_alpha = [[0] * N for _ in range(SIZE)]\ntr_beta = [[0] * N for _ in range(SIZE)]\n\nfor a in range(SIZE):\n    row_a = tr_alpha[a]\n    for t in range(N):\n        row_a[t] = trace_table[mul_table[a][alpha[t]]]\n\nfor b in range(SIZE):\n    row_b = tr_beta[b]\n    for t in range(N):\n        row_b[t] = trace_table[mul_table[b][beta[t]]]\n\n# Enumerate all a,b in GF(125), i.e. all 125^2 = 5^6 pairs.\nweight_distribution = {}\nfor a in range(SIZE):\n    row_a = tr_alpha[a]\n    for b in range(SIZE):\n        row_b = tr_beta[b]\n        wt = 0\n        for t in range(N):\n            if (row_a[t] + row_b[t]) % 5 != 0:\n                wt += 1\n        weight_distribution[wt] = weight_distribution.get(wt, 0) + 1\n\nkernel_size = weight_distribution.get(0, 0)\nimage_size = (SIZE * SIZE) // kernel_size\n\n# Compute dimension over F_5 from the image size.\ntmp = image_size\ndimension = 0\nwhile tmp > 1 and tmp % 5 == 0:\n    tmp //= 5\n    dimension += 1\nif tmp != 1:\n    dimension = None\n\npositive_weights = [w for w, count in weight_distribution.items()\n                    if w > 0 and count > 0]\ncomputed_min_distance = min(positive_weights) if positive_weights else None\n\n# The actual weight enumerator as an integer coefficient dictionary.\nactual_enumerator = {\n    w: count for w, count in weight_distribution.items() if count != 0\n}\n\n# Parse the printed statement literally:\n# 1 + 3720^{90} + 9424 x^{100} + 2480 x^{110}.\n# Because 3720^{90} has no factor x, it contributes to the constant term.\nprinted_enumerator = {\n    0: 1 + pow(3720, 90),\n    100: 9424,\n    110: 2480,\n}\n\nparameters_match = (\n    N == 124 and\n    kernel_size == 1 and\n    dimension == 6 and\n    computed_min_distance == 90\n)\n\nenumerator_matches_printed = (actual_enumerator == printed_enumerator)\nprinted_statement_holds = parameters_match and enumerator_matches_printed\n\nprint(\"Field construction: GF(5)[x]/(x^3 + %d*x^2 + %d*x + %d)\" % irreducible)\nprint(\"Primitive element index in GF(125):\", pi)\nprint(\"Computed weight distribution (weight: count):\")\nfor w in sorted(weight_distribution):\n    print(\"  %d: %d\" % (w, weight_distribution[w]))\nprint(\"Computed parameters: [124, %s, %s]\" %\n      (dimension, computed_min_distance))\nprint(\"Actual coefficient of x^0:\", actual_enumerator.get(0, 0))\nprint(\"Printed coefficient of x^0:\", printed_enumerator.get(0, 0))\nprint(\"Actual coefficient of x^90:\", actual_enumerator.get(90, 0))\nprint(\"Printed coefficient of x^90:\", printed_enumerator.get(90, 0))\nprint(\"Exact printed constant coefficient 1 + 3720^90 =\",\n      1 + pow(3720, 90))\nprint(\"Actual weight enumerator: 1 + 3720*x^90 + 9424*x^100 + 2480*x^110\")\nprint(\"Printed literal weight expression: 1 + 3720^90 + 9424*x^100 + 2480*x^110\")\nprint(\"CONFIRMED\" if not printed_statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Example，在 p=5、m=3、k=2 时，码的重量枚举式常数项应为 1，实际印刷表达式为 1+3720^90。",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:16:01Z"
    }
   },
   "A3485.claim_1": {
@@ -49240,15 +49274,45 @@
   },
   "A7734.claim_9": {
    "original": "For every $k>3$ and $n$ large enough there is a graph $G$ on $n$ vertices with at least $\\Omega(n^{1+\\frac{1}{k-1}})$ triangles and no cycles of length $i$ for any $i$ between $4$ and $k$.",
-   "plain": "对每个大于三的 k，充分大的每个 n 都存在一个图，三角形数量达到指定幂次的常数倍，且没有长度从四到 k 的圈，两端都包括。"
+   "plain": "对每个大于三的 k，充分大的每个 n 都存在一个图，三角形数量达到指定幂次的常数倍，且没有长度从四到 k 的圈，两端都包括。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper states: \"For every k>3 and n large enough there is a graph G on n vertices with at least Ω(n^{1+1/(k-1)}) triangles and no cycles of length i for any i between 4 and k.\" The existential positive constant a depending on k correctly encodes Ω before the eventual quantifier in n, and the cycle exclusion is inclusive on both ends, 4 ≤ i ≤ k. The real division has denominator k - 1 ≥ 3, so no degenerate division occurs.",
+     "readback": "For every natural number k greater than 3, there is a positive real constant a such that for all sufficiently large n there is a simple graph G on n vertices having at least a n^(1 + 1/(k - 1)) triangles and containing no cycle of any length i with 4 ≤ i ≤ k.",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7734.claim_17": {
    "original": "(i) If $a \\leq s \\leq t$ and $a \\leq b<t$ then $$ ex (n,K_{a,b}, K_{s,t}) \\leq (1+o(1)) \\frac{1}{a! (b!)^{1-a/s} } {{t-1} \\choose b}^{a/s} n^{a+b-ab/s}, $$ and if $a=b$ the above bound can be divided by $2$. \\noindent (ii) If $(a-1)!+1 \\leq b < (s+1)/2$ then for all $t \\geq s,~~$ $ex(n,K_{a,b},K_{s,t}) =\\Theta(n^{a+b-ab/s}).$",
-   "plain": "第一部分给出完全二部子图数的渐近上界，两侧等大时上界减半。第二部分在阶乘下界与严格上界同时满足时给出同阶上下界，保留两个部分各自的参数范围。"
+   "plain": "第一部分给出完全二部子图数的渐近上界，两侧等大时上界减半。第二部分在阶乘下界与严格上界同时满足时给出同阶上下界，保留两个部分各自的参数范围。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper states the upper bound under \"$a \\leq s \\leq t$ and $a \\leq b<t$\", with division by 2 when a = b, and part (ii) under \"$(a-1)!+1 \\leq b < (s+1)/2$\" and t >= s. The Lean formulation uses exactly the same factors and exponent a+b-ab/s, and encodes b < (s+1)/2 without flooring as 2*b < s+1. Positivity of a and the derived inequalities ensure that all divisions and real-power bases are well behaved.",
+     "readback": "First, whenever positive a satisfies a <= s <= t and a <= b < t, the number of K_{a,b} copies in a K_{s,t}-free graph is at most (1+o(1)) times b! denominator and binomial factor times n^(a+b-ab/s), with the coefficient halved when a = b. Second, whenever a > 0, (a-1)! + 1 <= b, 2b < s+1, and s <= t, the extremal function for K_{a,b} in a K_{s,t}-free graph has order Theta(n^(a+b-ab/s)).",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7734.claim_20": {
    "original": "The problem of deciding, for a given input consisting of a bipartite graph $T$ and a tree $H$, if $ex(n,T,H)=\\Theta(n^{\\alpha(T)})$ is $co-NP$-hard.",
-   "plain": "判定一个二部图和一棵树是否达到独立数给出的增长阶是 co-NP 难的。以有限字母表多栈图灵机刻画多项式时间，用补语言的多项式长度证书定义 co-NP，归约到合法输入。图按阶的一元前缀与邻接矩阵逐行编码。"
+   "plain": "判定一个二部图和一棵树是否达到独立数给出的增长阶是 co-NP 难的。以有限字母表多栈图灵机刻画多项式时间，用补语言的多项式长度证书定义 co-NP，归约到合法输入。图按阶的一元前缀与邻接矩阵逐行编码。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper states: \"The problem of deciding, for a given input consisting of a bipartite graph T and a tree H, if ex(n,T,H)=Θ(n^{α(T)}) is co-NP-hard.\" The Lean proposition formalizes co-NP-hardness as a polynomial-time reduction from every co-NP language to the stated graph-decision problem, using no-isolated-vertex graphs as required by the paper's global convention. The complement-witness definition and reduction membership condition have the correct orientation.",
+     "readback": "For every language L of Boolean strings whose complement has a polynomial-time verifier with polynomially bounded witnesses, there is a polynomial-time function r such that for every string x there exist positive-size graphs T and H on Fin t and Fin h, with T bipartite, H a tree, and neither having isolated vertices, such that r(x) is the concatenation of their graph encodings and x belongs to L if and only if ex(n,T,H) = Θ(n^{α(T)}).",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7770.claim_8": {
    "original": "[Crude lower bound on Bohr set size] For any Bohr set $B(v_1,\\dots,v_r; \\delta_1,\\dots,\\delta_r)$, one has $$ m( B( v_1,\\dots,v_r; \\delta_1,\\dots,\\delta_r) \\geq \\exp(O(r)) \\prod_{j=1}^r \\delta_r. $$",

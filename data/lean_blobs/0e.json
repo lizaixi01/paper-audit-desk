@@ -31843,6 +31843,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Rudelson–Vershynin concentration estimate quoted in the paper is false as printed: its cap at 1 and its log q/q factor fail for small samples (q=1 already gives a zero bound), and a loaded q=2 Bernoulli example exceeds the cap. However, the paper invokes this estimate in the proof of Theorem 1 only for q = 9C² n log n/ε² with large n and ε ≥ 1/√n, where log q > 0 and the uncapped expression is already much less than 1. Restricting the lemma to that large-sample regime or dropping the erroneous cap repairs the argument without shrinking Theorem 1's scope, so the main theorem and contributions survive.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "doi": "10.1137/080734029",
+      "venue": "SIAM Journal on Computing",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to the printed Rudelson-Vershynin estimate:\nd=1, Ω={0,1}, p(0)=p(1)=1/2, y(0)=0, y(1)=1, M=1, q=1\nCovariance = 1/2 (exact), spectral norm = 1/2 <= 1\nLeft side E||empirical - covariance||_2 = 1/2 (exact)\nSince log(1) = 0, the printed right side\nmin(C*M*sqrt(log(q)/q), 1) = 0 for every finite C.\nAssumptions satisfied: True; comparison 1/2 <= 0 fails.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n\ndef main() -> None:\n    # Paper's own 1-dimensional counterexample:\n    # Ω = {0, 1} ⊂ R, with probabilities 1/2 and 1/2.\n    # Thus d = 1, M = 1, q = 1.\n    weights = [Fraction(1, 2), Fraction(1, 2)]\n    ys = [Fraction(0), Fraction(1)]\n\n    M = max(abs(y) for y in ys)  # 1\n    q = 1\n\n    # Since d = 1, every matrix is 1x1.  The covariance is\n    # E[y y^T] = E[y^2] = 1/2.\n    covariance = sum(\n        w * y * y for w, y in zip(weights, ys)\n    )\n    covariance_norm = abs(covariance)  # spectral norm for 1x1\n\n    # q = 1: empirical average is just y_1 y_1^T.\n    # Expected spectral-norm error:\n    # E |y_1^2 - 1/2| = (1/2)|0 - 1/2| + (1/2)|1 - 1/2| = 1/2.\n    lhs = sum(\n        w * abs(y * y - covariance)\n        for w, y in zip(weights, ys)\n    )\n\n    # log(q) = log(1) = 0 exactly, so sqrt(log(q)/q) = 0.\n    # Therefore the right side is 0 for every finite absolute constant C.\n    log_q = Fraction(0)  # exact because q == 1\n    sqrt_log_over_q = Fraction(0)\n    rhs = min(Fraction(0) * M * sqrt_log_over_q, Fraction(1))\n\n    assumptions_hold = (\n        q > 0\n        and M == 1\n        and covariance_norm <= 1\n    )\n\n    print(\"Counterexample to the printed Rudelson-Vershynin estimate:\")\n    print(\"d=1, Ω={0,1}, p(0)=p(1)=1/2, y(0)=0, y(1)=1, M=1, q=1\")\n    print(f\"Covariance = {covariance} (exact), spectral norm = {covariance_norm} <= 1\")\n    print(f\"Left side E||empirical - covariance||_2 = {lhs} (exact)\")\n    print(\"Since log(1) = 0, the printed right side\")\n    print(\"min(C*M*sqrt(log(q)/q), 1) = 0 for every finite C.\")\n    print(f\"Assumptions satisfied: {assumptions_hold}; comparison {lhs} <= {rhs} fails.\")\n\n    if assumptions_hold and lhs > rhs:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 3 节列出的 Rudelson–Vershynin 引理（题述 Lemma 5），在 d=1、Ω={0,1}⊂ℝ、Pr(y=0)=Pr(y=1)=1/2、M=1、q=1 时，期望谱误差的上界 min(CM√(log q/q),1) 应为 0，实际是 1/2。",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:16:01Z"
    }
   },
   "A3808.claim_15": {
@@ -47410,11 +47444,31 @@
   },
   "A7734.claim_16": {
    "original": "For any fixed $t \\geq 2$, $ex(n,K_3,K_{2,t})= (1+o(1)) \\frac{1}{6}(t-1)^{3/2} n^{3/2}$.",
-   "plain": "对每个 t≥2，禁 K₂,ₜ 的三角形数有给定的 3/2 次幂渐近式，首项系数是 (t−1) 的 3/2 次幂除以六。"
+   "plain": "对每个 t≥2，禁 K₂,ₜ 的三角形数有给定的 3/2 次幂渐近式，首项系数是 (t−1) 的 3/2 次幂除以六。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper says: \"For any fixed $t \\geq 2$, $ex(n,K_3,K_{2,t})= (1+o(1)) \\frac{1}{6}(t-1)^{3/2} n^{3/2}$.\" The Lean predicate `leading` expresses both sides of this asymptotic equality, and K_{2,t} is represented by the bipartite graph with parts of sizes 2 and t. All bases in the power expressions are positive under t >= 2.",
+     "readback": "For every natural number t >= 2, the maximum number of triangles in a K_{2,t}-free graph on n vertices is asymptotically equal to (1/6)(t - 1)^(3/2) n^(3/2), in the strong sense that both upper and lower error terms tend to zero after division by n^(3/2).",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7734.claim_18": {
    "original": "For every positive integers $t,h,h',m$ there is a $C(t,h,h',m)$ so that the following holds. Let $T$ be a tree on a set $V(T)$ of $t$ vertices, let $G=(V,E)$ be a graph on $n$ vertices and let $V=V_1 \\cup \\cdots \\cup V_t$ be a partition of $V$. If $G$ is $h'$ degenerate and it contains at least $C(t,h,h',m)n^{m-1}$ proper copies of $T$, then it must contain a proper $(U,h)$ blow-up of $T$, such that $T\\setminus U$ has $m$ connected components.",
-   "plain": "对正整数 t、h、h′、m 存在统一常数。在按角色分组的退化图中，若合格树副本达到阈值，就有保持角色的指定扩张。角色函数表示划分，合格副本的角色标号唯一。度数上界只需检查所有非空诱导子图。"
+   "plain": "对正整数 t、h、h′、m 存在统一常数。在按角色分组的退化图中，若合格树副本达到阈值，就有保持角色的指定扩张。角色函数表示划分，合格副本的角色标号唯一。度数上界只需检查所有非空诱导子图。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper states: \"If $G$ is $h'$ degenerate and it contains at least $C(t,h,h',m)n^{m-1}$ proper copies of $T$, then it must contain a proper $(U,h)$ blow-up of $T$, such that $T\\setminus U$ has $m$ connected components.\" The Lean definitions of d-degeneracy, proper copies, connected-component count, and blow-up faithfully encode these notions. Since m > 0, the natural-number subtraction in m - 1 does not truncate and n is positive.",
+     "readback": "For all positive t, h, d, and m, there is a positive constant C such that for every positive n, every t-vertex tree T, every n-vertex graph G, and every assignment p of G's vertices to the t roles: if G is d-degenerate and has at least C n^(m-1) proper copies of T, then there is a subset U of T such that T induced on the complement of U has exactly m connected components and G contains a proper copy of the (U,h) blow-up of T.",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7865.claim_6": {
    "original": "Let $f:\\mathbb{Z}^+\\to \\{-1,1\\}$ be a function such that $|f([n])|\\leq \\frac{n}{\\omega (n)}$ where $\\omega(n)\\to \\infty$ as $n \\to \\infty$. Then, for every even $k\\geq 2$, there are infinitely many ZS $k$-blocks.",

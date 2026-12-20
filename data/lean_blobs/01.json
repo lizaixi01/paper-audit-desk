@@ -30928,6 +30928,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the graph-equations display in Example 1.4, the imaginary-part equation for edge {1,3} prints the term a_2 b_1 instead of a_3 b_1 (indices in the paper); this is a single index slip inconsistent with the general edge formula and the example’s own listed six-root solution. The Lean refutation exploits exactly this printed term using the listed coordinates. Correcting that index restores the intended equation, and the paper’s main NP-hardness theorems are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.1145/2512329",
+      "venue": "Journal of the ACM",
+      "year": 2013,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Exact check in Q(sqrt(3)) using fractions.Fraction only.\nClaimed solution: x1=-1/2-i*sqrt(3)/2, x2=1, x3=-1/2+i*sqrt(3)/2, x4=1; u=1; all w_j=0.\nAlso used c_i+sqrt(-1)*d_i = x_i^2 to satisfy the vertex equations.\nNumber of printed equations checked: 35\nExactly one printed equation fails: printed_imag_equation_(1,3)\nPrinted left-hand side = (0) + (-3/4)*sqrt(3)\nBecause its coefficient of sqrt(3) is -3/4 and its rational part is 0\nPrinted right-hand side = 0\nThe corrected edge-(1,3) imaginary expression (using a_3*b_1) evaluates to: (0) + (0)*sqrt(3)\nThus the claimed explicit solution does not satisfy the printed system.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n\nclass Q3:\n    \"\"\"Exact element a + b*sqrt(3) of Q(sqrt(3)).\"\"\"\n    __slots__ = (\"a\", \"b\")\n\n    def __init__(self, a=0, b=0):\n        self.a = Fraction(a)\n        self.b = Fraction(b)\n\n    def __add__(self, other):\n        if not isinstance(other, Q3):\n            other = Q3(other)\n        return Q3(self.a + other.a, self.b + other.b)\n\n    __radd__ = __add__\n\n    def __sub__(self, other):\n        if not isinstance(other, Q3):\n            other = Q3(other)\n        return Q3(self.a - other.a, self.b - other.b)\n\n    def __rsub__(self, other):\n        return Q3(other) - self\n\n    def __neg__(self):\n        return Q3(-self.a, -self.b)\n\n    def __mul__(self, other):\n        if not isinstance(other, Q3):\n            other = Q3(other)\n        # (a+b√3)(c+d√3) = (ac+3bd) + (ad+bc)√3\n        return Q3(self.a * other.a + 3 * self.b * other.b,\n                  self.a * other.b + self.b * other.a)\n\n    __rmul__ = __mul__\n\n    def is_zero(self):\n        return self.a == 0 and self.b == 0\n\n    def __eq__(self, other):\n        if not isinstance(other, Q3):\n            other = Q3(other)\n        return self.a == other.a and self.b == other.b\n\n    def __repr__(self):\n        return f\"({self.a}) + ({self.b})*sqrt(3)\"\n\n\n# Claimed solution in the printed Example 1.4:\n# x_1 = -1/2 - i*sqrt(3)/2, x_2 = 1,\n# x_3 = -1/2 + i*sqrt(3)/2, x_4 = 1.\n# For u=1, the vertex equations give c_i + i d_i = x_i^2.\na = [Q3(Fraction(-1, 2)), Q3(1), Q3(Fraction(-1, 2)), Q3(1)]\nb = [Q3(0, Fraction(-1, 2)), Q3(0), Q3(0, Fraction(1, 2)), Q3(0)]\n\nc = [Q3(Fraction(-1, 2)), Q3(1), Q3(Fraction(-1, 2)), Q3(1)]\nd = [Q3(0, Fraction(1, 2)), Q3(0), Q3(0, Fraction(-1, 2)), Q3(0)]\n\nu = Q3(1)\nw = [Q3(0) for _ in range(18)]\n\nequations = []\n\n# The 24 vertex equations.\nfor i in range(4):\n    equations.append((f\"vertex_{i+1}_eq1\",\n                      a[i] * c[i] - b[i] * d[i] - u * u))\n    equations.append((f\"vertex_{i+1}_eq2\",\n                      b[i] * c[i] + a[i] * d[i]))\n    equations.append((f\"vertex_{i+1}_eq3\",\n                      c[i] * u - a[i] * a[i] + b[i] * b[i]))\n    equations.append((f\"vertex_{i+1}_eq4\",\n                      d[i] * u - 2 * a[i] * b[i]))\n    equations.append((f\"vertex_{i+1}_eq5\",\n                      a[i] * u - c[i] * c[i] + d[i] * d[i]))\n    equations.append((f\"vertex_{i+1}_eq6\",\n                      b[i] * u - 2 * d[i] * c[i]))\n\n# The five printed real-part edge equations.\nreal_edges = [(0, 2), (0, 3), (0, 1), (1, 2), (2, 3)]\nfor i, j in real_edges:\n    value = (a[i] * a[i] - b[i] * b[i]\n             + a[i] * a[j] - b[i] * b[j]\n             + a[j] * a[j] - b[j] * b[j])\n    equations.append((f\"real_edge_{i+1}_{j+1}\", value))\n\ndef imag_edge(i, j):\n    return (2 * a[i] * b[i] + a[i] * b[j]\n            + a[j] * b[i] + 2 * a[j] * b[j])\n\n# The five printed imaginary-part edge equations, in printed order.\nequations.append((\"imag_edge_1_2\", imag_edge(0, 1)))\nequations.append((\"imag_edge_2_3\", imag_edge(1, 2)))\n\n# The printed equation is:\n# 2 a_1 b_1 + a_1 b_3 + a_2 b_1 + 2 a_3 b_3 = 0\n# Note the printed coefficient a_2 b_1, which should be a_3 b_1 for edge {1,3}.\nprinted_13 = (2 * a[0] * b[0] + a[0] * b[2]\n              + a[1] * b[0] + 2 * a[2] * b[2])\nequations.append((\"printed_imag_equation_(1,3)\", printed_13))\n\nequations.append((\"imag_edge_1_4\", imag_edge(0, 3)))\nequations.append((\"imag_edge_3_4\", imag_edge(2, 3)))\n\n# Last equation: sum of squares of the 18 w variables.\nw_sum = Q3(0)\nfor wi in w:\n    w_sum = w_sum + wi * wi\nequations.append((\"w_squares\", w_sum))\n\nassert len(equations) == 35\n\nnonzero = [(name, value) for name, value in equations if not value.is_zero()]\n\nprint(\"Exact check in Q(sqrt(3)) using fractions.Fraction only.\")\nprint(\"Claimed solution: x1=-1/2-i*sqrt(3)/2, x2=1, \"\n      \"x3=-1/2+i*sqrt(3)/2, x4=1; u=1; all w_j=0.\")\nprint(\"Also used c_i+sqrt(-1)*d_i = x_i^2 to satisfy the vertex equations.\")\nprint(\"Number of printed equations checked:\", len(equations))\n\nif len(nonzero) != 1 or nonzero[0][0] != \"printed_imag_equation_(1,3)\":\n    print(\"Unexpected evaluation pattern:\", nonzero)\n    print(\"NOT CONFIRMED\")\nelse:\n    name, value = nonzero[0]\n    print(\"Exactly one printed equation fails:\", name)\n    print(\"Printed left-hand side =\", value)\n    print(\"Because its coefficient of sqrt(3) is\", value.b,\n          \"and its rational part is\", value.a)\n    print(\"Printed right-hand side = 0\")\n    print(\"The corrected edge-(1,3) imaginary expression \"\n          \"(using a_3*b_1) evaluates to:\",\n          2 * a[0] * b[0] + a[0] * b[2]\n          + a[2] * b[0] + 2 * a[2] * b[2])\n    print(\"Thus the claimed explicit solution does not satisfy the printed system.\")\n    print(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 1 节的 Example 1.4（3OL_ex），在所声称的解 a_1=-1/2、b_1=-√3/2、a_2=1、b_2=0、a_3=-1/2、b_3=√3/2、a_4=1、b_4=0、u=1、w_j=0 时，印刷方程 2a_1b_1+a_1b_3+a_2b_1+2a_3b_3 应为 0，实际是 -3√3/4。",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:16:01Z"
    }
   },
   "A3816.claim_23": {
@@ -46927,11 +46961,31 @@
   },
   "A7734.claim_7": {
    "original": "For any graph $H$, $ex(n,K_t,H)=\\Omega(n^t)$ if and only if $\\chi(H)>t$. Furthermore, if indeed $\\chi(H)=k>t$ then $ex(n,K_t,H)=(1+o(1))\\binom{k-1}{t}(\\frac{n}{k-1})^t$",
-   "plain": "禁 H 时 t 团的极值达到 n 的 t 次幂量级，当且仅当 H 色数超过 t。还有原式给出的渐近首项。色数用有限图的实际着色数。"
+   "plain": "禁 H 时 t 团的极值达到 n 的 t 次幂量级，当且仅当 H 色数超过 t。还有原式给出的渐近首项。色数用有限图的实际着色数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The paper states: \"$ex(n,K_t,H)=\\Omega(n^t)$ if and only if $\\chi(H)>t$,\" and when $\\chi(H)=k>t$ gives $(1+o(1))\\binom{k-1}{t}(n/(k-1))^t$. The Lean leading-limit definition encodes the one-plus-little-o assertion correctly, with coefficient $\\binom{k-1}{t}/(k-1)^t$. Since $k>t\\ge2$, the binomial and denominator are used only in a nondegenerate range.",
+     "readback": "For every t ≥ 2 and every graph H without isolated vertices, ex(n,K_t,H) is Ω(n^t) if and only if the chromatic number of H is greater than t; furthermore, whenever the chromatic number is a natural number k with k > t, ex(n,K_t,H) has leading term binom(k−1,t)/(k−1)^t times n^t, in the sense that its ratio to the displayed monomial tends to the constant coefficient.",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7734.claim_11": {
    "original": "For any fixed $m\\geq 2$ and $t\\geq s \\geq m-1$ \\[ ex(n,K_m,K_{s,t})\\leq (\\frac{1}{m!}+o(1))(t-1)^\\frac{m(m-1)}{2s}n^{m-\\frac{m(m-1)}{2s}} \\]",
-   "plain": "当 t≥s≥m−1 且 m≥2 时，给出禁完全二部图的 m 团数上界，误差放在 1/m! 的系数上，保留 t−1 的幂。"
+   "plain": "当 t≥s≥m−1 且 m≥2 时，给出禁完全二部图的 m 团数上界，误差放在 1/m! 的系数上，保留 t−1 的幂。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "The printed lemma is: “For any fixed m≥2 and t≥s≥m−1” with precisely the upper bound (1/m!+o(1))(t−1)^{m(m−1)/(2s)} n^{m−m(m−1)/(2s)}. The Lean eventual inequality with 1/m!+ε faithfully expresses the printed o(1) bound.",
+     "readback": "For all natural m,s,t with m≥2, s≥m−1 and t≥s, and for every ε>0, for all sufficiently large n one has ex(n,K_m,K_{s,t}) ≤ (1/m!+ε)(t−1)^{m(m−1)/(2s)} n^{m−m(m−1)/(2s)}.",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7766.claim_1": {
    "original": "Theorem 2 The function F′ : F_{2^m} → F_{2^m}, m ≥ 4 even, F′(x) = x^{2^i+1} + (x^{2^i} + x + 1) tr(x^{2^i+1}), gcd(m,i)=1, is an APN function which is EA-inequivalent to any power function.",
