@@ -240,8 +240,8 @@ export function buildAiTodo(
     && (f.coverage || {}).results && !('main' in (f.coverage || {})))
   const main = mainAll.filter((f) => tries(f.ai_main) < TRIES)
 
-  // 与 lean_desk.superseded_forms / dirty_forms / active_second_claims 保持一致：
-  // 同一提交者重交新版后，旧版不再排进 hunt 和 proved second；仍带 disputed 的脏提交暂缓 proved second
+  // 与 lean_desk.superseded_forms / active_second_claims 保持一致：
+  // 同一提交者重交新版后，旧版不再排进 hunt 和 proved second；同份里有 disputed 命题不再连坐阻塞已 proved 的命题
   const submissions = fs.filter((f) => human(f) && f.user && f.paper && !f.second_of)
   const latestFormByOwnerPaper = new Map<string, Rec>()
   const submissionKey = (f: Rec) => `${lower(f.user)}|${f.paper}`
@@ -253,7 +253,6 @@ export function buildAiTodo(
   const superseded = new Set(submissions
     .filter((f) => Number(f.issue || 0) < Number(latestFormByOwnerPaper.get(submissionKey(f))?.issue || 0))
     .map((f) => f.id))
-  const dirty = new Set(cs.filter((c) => c.status === 'disputed').map((c) => c.form))
   const latestRefutedLabels = new Set(
     cs.filter((c) => c.status === 'refuted' && !superseded.has(c.form))
       .map((c) => {
@@ -282,7 +281,7 @@ export function buildAiTodo(
   }
   const activeSecond = (c: Rec) => {
     if (!needsSecond(c) || (c.status === 'pending' ? blindEquivalent(c) : equivalent(c))) return false
-    if (c.status === 'proved') return !superseded.has(c.form) && !dirty.has(c.form)
+    if (c.status === 'proved') return !superseded.has(c.form)
     if (c.status === 'refuted' && superseded.has(c.form)) {
       const f = forms[c.form] || {}
       return !latestRefutedLabels.has(`${lower(f.user)}|${f.paper || ''}|${lower(c.label).trim()}`)
@@ -346,7 +345,8 @@ export function buildAiTodo(
     const own = rows.filter((r) => r.lane === k)
     return (own.length ? own : rows.filter((r) => !r.lane || r.lane === 'all')).slice(-5)
   }
-  const bill = [...rows].reverse().find((r) => typeof r.used === 'number' && typeof r.total === 'number')
+  // 只看最近 5 轮巡检里的账单，避免已停用/删除渠道（如 step）的历史账单永远显示「本期额度已用完」
+  const bill = [...rows.slice(-5)].reverse().find((r) => typeof r.used === 'number' && typeof r.total === 'number')
 
   // 当每轮总时长上限把单轮实际完成件数截在理论配额以下时，按最近几轮真实完成量（饱和轮次）算轮数，避免预计时间过度乐观
   const effectivePerRound = (laneKey: LaneKey, key: string, limit: number) => {

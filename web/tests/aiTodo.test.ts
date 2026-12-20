@@ -247,9 +247,9 @@ describe('buildAiTodo', () => {
     expect(sec.rounds).toBe(Math.ceil(102 / 25))
   })
 
-  it('excludes superseded forms and dirty-form proved claims from second and hunt queues', () => {
+  it('excludes superseded forms from second and hunt queues while keeping dirty-form proved claims aligned with backend', () => {
     const dup = structuredClone(lean) as unknown as { forms: Record<string, Record<string, unknown>>; claims: Record<string, Record<string, unknown>> }
-    // A5 旧版（issue 5）被同作者新版 A6（issue 6）覆盖；A7 带 disputed（脏提交）
+    // A5 旧版（issue 5）被同作者新版 A6（issue 6）覆盖；A7 带 disputed，但按后端 active_second_claims 不再连坐阻塞 proved
     dup.forms.A6 = { id: 'A6', paper: '2401.00005', user: 'erin', issue: 6, package: true, coverage: { results: [1] } }
     dup.claims['A6.claim_1'] = { id: 'A6.claim_1', form: 'A6', paper: '2401.00005', user: 'erin', label: 'T1', status: 'proved', reviews: [], equiv: [], result: { issue: 6 } }
     dup.forms.A7 = { id: 'A7', paper: '2401.00007', user: 'frank', issue: 7, package: true, coverage: { results: [1, 2, 3] } }
@@ -260,7 +260,7 @@ describe('buildAiTodo', () => {
     const secIds = res.stages.find((s) => s.key === 'second')!.items.map((x) => x.id)
     expect(secIds).toContain('A6.claim_1')     // 干净新版进 second
     expect(secIds).not.toContain('A5.claim_1') // 被覆盖旧版不进 second
-    expect(secIds).not.toContain('A7.claim_1') // 脏提交的 proved 暂缓
+    expect(secIds).toContain('A7.claim_1')     // 与后端 active_second_claims 对齐：不再因同份有 disputed 连坐阻塞 proved
     expect(secIds).toContain('A7.claim_2')     // 脏提交的 refuted 照常进 second
   })
 
@@ -313,6 +313,15 @@ describe('peer second mode (交一份审一份)', () => {
     const ids = (d: LeanData) => buildAiTodo(d, [], null, { now }).stages.find((s) => s.key === 'second')!.items.map((i) => i.id)
     expect(ids(mk(true))).toEqual([])                // 后端说已有独立等价：不用再做
     expect(ids(mk(false))).toEqual(['A1.claim_1'])   // 后端说不算（比如搭档有争议）：还要判，哪怕 equiv 列表不空
+  })
+
+  it('ignores stale billing fields older than the latest 5 runs', () => {
+    const staleUsage: AiUsageRow[] = [
+      { at: '2026-12-10T00:00:00Z', lane: 'fast', seconds: 100, used: 1018, total: 1000 },
+      ...Array.from({ length: 5 }, (_, i) => ({ at: `2026-12-11T0${i}:00:00Z`, lane: 'fast' as const, seconds: 100 })),
+    ]
+    const res = buildAiTodo(lean, staleUsage, undefined, { peerSecond: false })
+    expect(res.remaining).toBeNull()
   })
 })
 
