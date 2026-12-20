@@ -44506,6 +44506,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In the proof of Proposition 4.2, the construction of f is asserted for every p∈[0,1], but at p=0 it cannot belong to D^+_0: its values below ∞ are 0 while f(∞)=1, so continuity at ∞ fails (the Lean refutation formalises exactly this zero parameter). This is a degenerate boundary case; p=0 is trivial because T(0,−)=0, or one can restrict the construction to p>0. The repaired proposition still supports its applications, and the main theorem, Theorem 3.17, is not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109655",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2026,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Zero-parameter check for the proof of Proposition 4.2:\np = 0.\nrequired f(infinity) = 1, displayed formula gives 0.\nAll displayed finite values for 0 < x < infinity are 0.\nIf f(infinity) is patched to 1, the left limit along x -> infinity is still 0,\nso f is not continuous at infinity and is not in CDp_0.\ng(0)=0, g(1/2)=1/2, g(1)=1, g(infinity)=1, so the displayed g is admissible.\nFor finite x > 0 the tensor expression is sup T(0,g(s)) = 0,\nwhereas its value at infinity is 1.\nThus the proof's assertion that the displayed f belongs to CDp_0 fails at p = 0.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# We represent +infinity by None. All finite calculations use exact Fractions.\ndef candidate_f(x):\n    \"\"\"\n    The proof's displayed f at parameter p = 0:\n      f(0) = 0,\n      f(x) = p = 0              for 0 < x <= 1,\n      f(x) = min(p*x, 1) = 0    for 1 < x <= infinity.\n    Under the standard extended-real/ENNReal convention 0 * infinity = 0.\n    \"\"\"\n    if x is None:                 # x = infinity\n        return Fraction(0)\n    if x == 0:\n        return Fraction(0)\n    if Fraction(0) < x <= Fraction(1):\n        return Fraction(0)\n    return min(Fraction(0) * x, Fraction(1))\n\ndef patched_f_at_infinity(x):\n    \"\"\"\n    If f(infinity) is forcibly set to 1 to meet the d.d.f. endpoint condition,\n    this gives the repaired finite values.\n    \"\"\"\n    if x is None:\n        return Fraction(1)\n    return candidate_f(x)\n\ndef g(x):\n    \"\"\"The proof's g, evaluated exactly.\"\"\"\n    if x is None:                 # infinity\n        return Fraction(1)\n    if Fraction(0) <= x <= Fraction(1):\n        return x\n    return Fraction(1)\n\nrequired_inf_value = Fraction(1)\n\n# 1. Direct endpoint check of the displayed function f at p = 0.\nf_inf = candidate_f(None)\nassert f_inf == Fraction(0)\nassert f_inf != required_inf_value\n\n# 2. Check representative finite values exactly.\nsamples = [Fraction(0), Fraction(1, 4), Fraction(1, 2),\n           Fraction(1), Fraction(2), Fraction(5)]\nfinite_f_values = [candidate_f(x) for x in samples]\nassert all(v == 0 for v in finite_f_values)\n\n# 3. Even if f(infinity) is repaired to 1, continuity at infinity fails:\n#    along x_n = n, all finite values are 0, so the limit is 0, not 1.\nleft_tail_values = [patched_f_at_infinity(Fraction(n)) for n in range(2, 10)]\nassert all(v == 0 for v in left_tail_values)\nassert Fraction(0) != patched_f_at_infinity(None)\n\n# 4. Check that g is well behaved at the exact sample points.\nassert g(Fraction(0)) == 0\nassert g(Fraction(1, 2)) == Fraction(1, 2)\nassert g(Fraction(1)) == 1\nassert g(Fraction(2)) == 1\nassert g(None) == 1\n\n# 5. For every finite x > 0, in L ⊗ T(f,g)(x), any contributing pair\n#    must have finite first coordinate r (r = infinity would force\n#    L(infinity,s) = infinity >= x).  Hence f(r) = 0, and every t-norm\n#    satisfies T(0,y) = 0.  Therefore the exact supremum is 0.\nh_finite_value = Fraction(0)\n\n# By the paper's tensor-product formula, the value at infinity is always 1.\nh_inf_value = Fraction(1)\n\nassert h_finite_value == 0\nassert h_inf_value == 1\nassert h_finite_value != h_inf_value\n\nprint(\"Zero-parameter check for the proof of Proposition 4.2:\")\nprint(\"p = 0.\")\nprint(f\"required f(infinity) = {required_inf_value}, displayed formula gives {f_inf}.\")\nprint(\"All displayed finite values for 0 < x < infinity are 0.\")\nprint(\"If f(infinity) is patched to 1, the left limit along x -> infinity is still 0,\")\nprint(\"so f is not continuous at infinity and is not in CDp_0.\")\nprint(\"g(0)=0, g(1/2)=1/2, g(1)=1, g(infinity)=1, so the displayed g is admissible.\")\nprint(\"For finite x > 0 the tensor expression is sup T(0,g(s)) = 0,\")\nprint(\"whereas its value at infinity is 1.\")\nprint(\"Thus the proof's assertion that the displayed f belongs to CDp_0 fails at p = 0.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第4节的命题4.2证明，在参数 p=0 时，构造的 f 应满足 f(∞)=1 并在 ]0,∞] 上连续，实际按所给公式 f(∞)=0，且即使把 f(∞) 改为 1，其有限端点值仍恒为 0、在 ∞ 处的左极限仍为 0。",
+    "at": "2026-12-20T00:12:12Z",
+    "passed": true,
+    "publish_at": "2026-12-20T00:12:12Z"
    }
   },
   "A5487.claim_52": {
