@@ -9962,6 +9962,40 @@
      "harness_signal": "CODEX_THREAD_ID",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The defect is in the Section 3 Hankel formula (3.4): for example λ=1/2 and s=1 lies in 0<Re(s)<1/λ, but 2i sin(πs)=0 while λ^s Γ_λ(s) is finite; the paper itself observes that the contour integral also vanishes at s=1,2,3, so this is an uncovered 0/0 point in an ordinary fraction. Excluding zeros of sin(πs), or defining the quotient by removable-singularity continuation, repairs it. The exceptional values do not undermine the advertised analytic continuation or the generic Hankel representation, so no main contribution is substantively affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1134/s1061920820030061",
+      "venue": "Russian Journal of Mathematical Physics",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "lambda = 1/2, s = 1\nstrip condition 0 < Re(s) < 1/lambda: True\nGamma_lambda(1) = 2 (exact)\nlambda^s * Gamma_lambda(s) = 1\nprinted middle integral = 1\nHankel numerator at s=1 = 0\ndenominator 2*i*sin(pi*s) = (0, 0)\nprinted RHS is 0/0 (undefined), whereas LHS is 1\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Counterexample instance from the Lean refutation:\n# lambda = 1/2, s = 1.\nlam = Fraction(1, 2)\ns = Fraction(1, 1)\n\n# Paper's strip condition: 0 < Re(s) < 1/lambda.\ninv_lam = Fraction(1, 1) / lam\nin_strip = (0 < s < inv_lam)\n\n# Paper defines\n#\n#   Gamma_lambda(s) = integral_0^infinity (1 + lambda*t)^(-1/lambda) * t^(s-1) dt.\n#\n# For lambda = 1/2 and s = 1 this is\n#\n#   integral_0^infinity (1 + t/2)^(-2) dt = 2.\n#\n# An antiderivative is -2/(1 + t/2), whose value at 0 is -2 and\n# whose limit at infinity is 0.\ngamma_lambda_1 = Fraction(2, 1)\n\n# lambda^s with s = 1.\nlambda_pow_s = lam ** 1\nlhs = lambda_pow_s * gamma_lambda_1\n\n# The middle integral printed in (3.4):\n#\n#   integral_0^infinity t^(s-1) * (1+t)^(-1/lambda) dt\n#\n# for s = 1 and lambda = 1/2 is integral_0^infinity (1+t)^(-2) dt = 1.\nmiddle_integral = Fraction(1, 1)\n\n# Exact Hankel numerator for the printed RHS at lambda = 1/2, s = 1:\n#\n#   J(1) = integral_{-infinity}^{+0} z^0 / (1-z)^2 dz.\n#\n# Along either negative-real ray z = -t (t > 0), z^0 = 1 and the\n# denominator is (1+t)^2.  The two oppositely oriented ray integrals\n# cancel exactly.  For the inner circle |z| = delta < 1, the integrand\n# 1/(1-z)^2 is holomorphic inside the circle, so its closed-circle\n# integral is exactly zero.  Hence the limiting numerator is zero.\nhankel_numerator = Fraction(0, 1)\n\n# The denominator in the printed RHS is 2*i*sin(pi*s).\n# Since s = 1 is an integer, sin(pi*s) = sin(pi) = 0 exactly.\n# Represent the complex denominator by (real_part, imaginary_part).\nsin_pi_s = Fraction(0, 1)\ndenominator = (Fraction(0, 1), Fraction(2, 1) * sin_pi_s)\n\ndenominator_is_zero = denominator == (Fraction(0, 1), Fraction(0, 1))\n\n# The printed RHS therefore has the form 0/0 and is not a defined\n# complex number.  Consequently the printed equality cannot hold as\n# an ordinary equality at this point, although the LHS is exactly 1.\nrhs_is_defined = not denominator_is_zero\nstatement_fails = (not rhs_is_defined) or (\n    rhs_is_defined and (hankel_numerator / denominator[0] != lhs)\n)\n\nprint(\"lambda = 1/2, s = 1\")\nprint(\"strip condition 0 < Re(s) < 1/lambda:\", in_strip)\nprint(\"Gamma_lambda(1) = 2 (exact)\")\nprint(\"lambda^s * Gamma_lambda(s) =\", lhs)\nprint(\"printed middle integral =\", middle_integral)\nprint(\"Hankel numerator at s=1 =\", hankel_numerator)\nprint(\"denominator 2*i*sin(pi*s) = (0, 0)\")\nprint(\"printed RHS is 0/0 (undefined), whereas LHS is 1\")\n\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的式 (3.4)，在 λ=1/2、s=1 时，λ^s Γ_λ(s) 应为 1，实际右端分子为 0、分母为 0、商为 0/0（未定义）。",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:16:01Z"
    }
   },
   "A3034.claim_38": {
@@ -44916,7 +44950,17 @@
   },
   "A7734.claim_10": {
    "original": "For each fixed $s \\geq 2$, if $H=H(s)$ is the $s$-book then $n^{2-o(1)} \\leq ex(n,K_3,H)=o(n^2)$",
-   "plain": "禁掉 s 个三角形共一条边的书图后，最大三角形数比 n 平方低阶，同时对每个正的 ε 最终至少为 n 的 2−ε 次幂。"
+   "plain": "禁掉 s 个三角形共一条边的书图后，最大三角形数比 n 平方低阶，同时对每个正的 ε 最终至少为 n 的 2−ε 次幂。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "problem",
+     "note": "The paper says: “for the graph H consisting of two triangles sharing an edge n^{2-o(1)} ≤ ex(n,K_3,H) ≤ o(n^2).” That concerns the fixed two-triangle graph, namely the Lean book with s=2, whereas the Lean claim asserts the estimate simultaneously for every fixed s≥2. The generalized book statement is stronger than what the printed source states.",
+     "readback": "For every natural number s≥2 and every real ε>0, eventually in n the extremal number ex(n,K3,B_s) lies between n^(2-ε) and ε·n², where B_s consists of a common edge together with s further vertices each adjacent to both endpoints, so that it contains s triangles sharing that edge.",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A3991s2.claim_1": {
    "original": "For any ξ, ξ′ ∈ [0,1], F(ξ) F(ξ′) ≤ G(ξ + ξ′)^2, where operations on ξ and ξ′ such as ξ + ξ′ are considered modulo 1."

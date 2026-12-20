@@ -18695,6 +18695,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Example 8 prints a term 114*x^27 even though the code has length (7^3−1)/18 = 19, so a weight of 27 is impossible. The paper's own Theorem thm-2wt1111 applied to q=7, m=3, N=18 gives weights 15, 16, and 18, showing that 27 should be 18. This is an exponent slip in a side example; the paper's main theorems and contributions are unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.disc.2012.11.009",
+      "venue": "Discrete Mathematics",
+      "year": 2013,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Constructed F_343 = F_7[x]/(x^3 + a*x^2 + b*x + c),\nwith (a,b,c) = (0, 0, 2), and a primitive element alpha = (0, 3, 3).\nq=7, m=3, N=18, r=343, code length = (r-1)/N = 19.\nNumber of constructed codewords = 343, hence dimension = 3.\nActual minimum nonzero Hamming weight = 15.\nPrinted weight counts:  {0: 1, 15: 114, 16: 114, 27: 114}\nActual weight counts:   {0: 1, 15: 114, 16: 114, 18: 114}\nPrinted coefficient of x^27 = 114\nActual coefficient of x^27  = 0\nActual weight distribution = 1x^0 + 114x^15 + 114x^16 + 114x^18\nBecause a length-19 codeword cannot have weight 27, and direct enumeration gives coefficient 0 at x^27, the printed distribution is false.\nCONFIRMED\n",
+     "script": "from collections import Counter\n\nMOD = 7\nDEG = 3\nR = MOD ** DEG          # 343\nN = 18\nLENGTH = (R - 1) // N  # 19\n\n\ndef poly_mul(p, q, abc):\n    \"\"\"Multiply degree < 3 representatives in F_7[x]/(x^3+a*x^2+b*x+c).\"\"\"\n    a, b, c = abc\n    raw = [0] * 5\n    for i in range(3):\n        for j in range(3):\n            raw[i + j] += p[i] * q[j]\n\n    # x^d = -a*x^(d-1) - b*x^(d-2) - c*x^(d-3), d >= 3.\n    for d in range(4, 2, -1):\n        coef = raw[d] % MOD\n        if coef:\n            raw[d] = 0\n            raw[d - 1] -= coef * a\n            raw[d - 2] -= coef * b\n            raw[d - 3] -= coef * c\n    return tuple(raw[i] % MOD for i in range(3))\n\n\ndef poly_add(p, q):\n    return tuple((p[i] + q[i]) % MOD for i in range(3))\n\n\ndef poly_pow(base, exponent, abc):\n    result = (1, 0, 0)\n    while exponent:\n        if exponent & 1:\n            result = poly_mul(result, base, abc)\n        base = poly_mul(base, base, abc)\n        exponent >>= 1\n    return result\n\n\ndef find_irreducible_cubic():\n    # A cubic over F_7 is irreducible iff it has no root in F_7.\n    for a in range(MOD):\n        for b in range(MOD):\n            for c in range(1, MOD):\n                if all((x ** 3 + a * x ** 2 + b * x + c) % MOD != 0\n                       for x in range(MOD)):\n                    return (a, b, c)\n    raise RuntimeError(\"No irreducible cubic found\")\n\n\ndef find_primitive(abc):\n    # R - 1 = 342 = 2 * 3^2 * 19.\n    prime_divisors = (2, 3, 19)\n    one = (1, 0, 0)\n    for c0 in range(MOD):\n        for c1 in range(MOD):\n            for c2 in range(MOD):\n                candidate = (c0, c1, c2)\n                if candidate == (0, 0, 0):\n                    continue\n                if all(poly_pow(candidate, (R - 1) // p, abc) != one\n                       for p in prime_divisors):\n                    return candidate\n    raise RuntimeError(\"No primitive element found\")\n\n\nabc = find_irreducible_cubic()\nalpha = find_primitive(abc)\n\n# Powers alpha^e for 0 <= e < 342.\nalpha_powers = [(1, 0, 0)]\nfor _ in range(1, R - 1):\n    alpha_powers.append(poly_mul(alpha_powers[-1], alpha, abc))\nassert len(alpha_powers) == R - 1\nassert poly_mul(alpha_powers[-1], alpha, abc) == (1, 0, 0)\n\n# Trace_{F_343/F_7}(alpha^e) = alpha^e + alpha^(7e) + alpha^(49e).\n# The result lies in the prime subfield, hence has only its constant coordinate nonzero.\ntrace_nonzero = [0] * (R - 1)\nfor e in range(R - 1):\n    x = alpha_powers[e]\n    x7 = alpha_powers[(7 * e) % (R - 1)]\n    x49 = alpha_powers[(49 * e) % (R - 1)]\n    tr = poly_add(poly_add(x, x7), x49)\n    assert tr[1] == 0 and tr[2] == 0\n    trace_nonzero[e] = tr[0]\n\n# Construct C(343,18) by evaluating all beta in F_343.\ncodewords = set()\nweights = Counter()\n\n# beta = 0.\nzero_word = (0,) * LENGTH\ncodewords.add(zero_word)\nweights[0] += 1\n\n# beta = alpha^k, 0 <= k < 342.\nfor k in range(R - 1):\n    word = tuple(\n        trace_nonzero[(k + N * j) % (R - 1)]\n        for j in range(LENGTH)\n    )\n    codewords.add(word)\n    weights[sum(x != 0 for x in word)] += 1\n\n# Dimension from the cardinality of the linear subspace.\nsize = len(codewords)\ndim = 0\npower = 1\nwhile power < size:\n    power *= MOD\n    dim += 1\nassert power == size\n\nnonzero_weights = sorted(w for w in weights if w != 0)\nminimum_distance = nonzero_weights[0]\n\n# Printed statement claims:\n# [19,3,15] and 1 + 114*x^15 + 114*x^16 + 114*x^27.\nprinted_counts = {0: 1, 15: 114, 16: 114, 27: 114}\nactual_counts = dict(sorted(weights.items()))\n\nprinted_distribution_holds = (actual_counts == printed_counts)\nprinted_statement_holds = (\n    LENGTH == 19\n    and dim == 3\n    and minimum_distance == 15\n    and printed_distribution_holds\n)\n\nprint(\"Constructed F_343 = F_7[x]/(x^3 + a*x^2 + b*x + c),\")\nprint(f\"with (a,b,c) = {abc}, and a primitive element alpha = {alpha}.\")\nprint(f\"q=7, m=3, N=18, r=343, code length = (r-1)/N = {LENGTH}.\")\nprint(f\"Number of constructed codewords = {size}, hence dimension = {dim}.\")\nprint(f\"Actual minimum nonzero Hamming weight = {minimum_distance}.\")\nprint(f\"Printed weight counts:  {printed_counts}\")\nprint(f\"Actual weight counts:   {actual_counts}\")\nprint(f\"Printed coefficient of x^27 = {printed_counts.get(27, 0)}\")\nprint(f\"Actual coefficient of x^27  = {actual_counts.get(27, 0)}\")\nprint(f\"Actual weight distribution = \"\n      + \" + \".join(f\"{v}x^{w}\" for w, v in actual_counts.items()))\nprint(\"Because a length-19 codeword cannot have weight 27, and direct \"\n      \"enumeration gives coefficient 0 at x^27, the printed distribution is false.\")\n\nprint(\"CONFIRMED\" if not printed_statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第6节的 Example 8，在 q=7、m=3、N=18 时，重量枚举式中 x^{27} 的系数应为 114，实际是 0（实际重量分布为 1+114x^{15}+114x^{16}+114x^{18}）。",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:16:01Z"
    }
   },
   "A3443.claim_28": {
@@ -18816,6 +18850,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In arXiv:1108.3887v1, Example 15 (q=2, m=42, N=49) prints coefficients 1, 1, 3, 21, 21, 3, whose sum is 50, although a dimension-42 binary code must contain 2^42 codewords; the Lean refutation detects exactly this discrepancy. The 49 nonzero cyclotomic classes each have (2^42−1)/49 = 89756051247 elements, so the intended coefficients are this factor times 1, 3, 21, 21, 3, as implied by the quadratic-residue weight formula. Thus this is an omitted common factor in Example 15, while the paper's main theorem and contributions are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.disc.2012.11.009",
+      "venue": "Discrete Mathematics",
+      "year": 2013,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: q=2, m=42, N=7^2=49\nConstructed GF(2^42) with irreducible modulus 0x40000000027; primitive element 0x6\nCode length (2^42-1)/49 = 89756051247; printed length = 89756051247\nord_89756051247(2) = 42; printed dimension = 42\nActual number of codewords = 2^42 = 4398046511104\nPrinted weight polynomial evaluated at x=1 = 1 + 1 + 3 + 21 + 21 + 3 = 50\nPrinted nonconstant coefficient sum = 49; note 2^42 - 1 = 4398046511103 = 49 * 89756051247\nThus the printed weight enumerator cannot enumerate all codewords of the claimed [length, 42] binary code.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Exact check of Example 15: q=2, m=42, N=7^2=49.\n# Uses only integer arithmetic; no floating point is involved.\n\n# ---------- Factorization over the integers ----------\ndef distinct_prime_factors(n: int):\n    fs = []\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            fs.append(d)\n            while n % d == 0:\n                n //= d\n        d = 3 if d == 2 else d + 2\n    if n > 1:\n        fs.append(n)\n    return fs\n\n# ---------- Polynomials over GF(2), represented as bit masks ----------\ndef poly_mod(a: int, b: int) -> int:\n    db = b.bit_length() - 1\n    while a and a.bit_length() - 1 >= db:\n        a ^= b << (a.bit_length() - 1 - db)\n    return a\n\ndef poly_gcd(a: int, b: int) -> int:\n    while b:\n        a, b = b, poly_mod(a, b)\n    return a\n\ndef poly_mul_mod(a: int, b: int, modulus: int, degree: int) -> int:\n    # modulus is monic of the given degree\n    top = 1 << degree\n    res = 0\n    while b:\n        if b & 1:\n            res ^= a\n        b >>= 1\n        a <<= 1\n        if a & top:\n            a ^= modulus\n    return res\n\ndef poly_pow_mod(base: int, exponent: int, modulus: int, degree: int) -> int:\n    result = 1\n    while exponent:\n        if exponent & 1:\n            result = poly_mul_mod(result, base, modulus, degree)\n        base = poly_mul_mod(base, base, modulus, degree)\n        exponent >>= 1\n    return result\n\ndef is_irreducible_degree_42(f: int) -> bool:\n    # Rabin irreducibility test for degree 42 = 2 * 3 * 7.\n    degree = 42\n    x = 2  # polynomial X\n    xp = [x]\n    for _ in range(degree):\n        xp.append(poly_mul_mod(xp[-1], xp[-1], f, degree))\n\n    # X^(2^42) == X (mod f)\n    if xp[degree] != x:\n        return False\n\n    # gcd(X^(2^(42/p)) - X, f) = 1 for p in {2,3,7}\n    for p in (2, 3, 7):\n        if poly_gcd(xp[degree // p] ^ x, f) != 1:\n            return False\n    return True\n\ndef find_irreducible_degree_42() -> int:\n    c = 0\n    while True:\n        # monic degree 42, constant term 1\n        f = (1 << 42) | (c << 1) | 1\n        if is_irreducible_degree_42(f):\n            return f\n        c += 1\n\ndef find_primitive_element(modulus: int, field_size: int) -> int:\n    group_order = field_size - 1\n    primes = distinct_prime_factors(group_order)\n    g = 2\n    while g < field_size:\n        if all(poly_pow_mod(g, group_order // p, modulus, 42) != 1\n               for p in primes):\n            # Nonzero elements have order dividing group_order in the field.\n            if poly_pow_mod(g, group_order, modulus, 42) == 1:\n                return g\n        g += 1\n    raise RuntimeError(\"No primitive element found\")\n\n# ---------- Construct the actual instance ----------\nq = 2\ns = 1\nm = 42\nN = 49\n\nr = q ** (s * m)                 # 2^42\nlength = (r - 1) // N            # (2^42 - 1) / 49\n\n# Construct GF(2^42) explicitly.\nmodulus = find_irreducible_degree_42()\nprimitive_alpha = find_primitive_element(modulus, r)\n\n# Paper definition: for n=(r-1)/N, the irreducible cyclic-code dimension is\n# the multiplicative order m0 of q modulo n.\nassert pow(q, s * m, length) == 1\nm0 = s * m\nfor p in distinct_prime_factors(s * m):\n    while m0 % p == 0 and pow(q, m0 // p, length) == 1:\n        m0 //= p\n\n# A linear code of dimension m0 over GF(2) has 2^m0 codewords.\nactual_number_of_codewords = q ** m0\nactual_nonzero_codewords = actual_number_of_codewords - 1\n\n# Printed weight distribution:\n# 1 + x^... + 3x^... + 21x^... + 21x^... + 3x^...\nprinted_nonconstant_coefficients = [1, 3, 21, 21, 3]\nprinted_nonzero_sum = sum(printed_nonconstant_coefficients)\nprinted_eval_at_one = 1 + printed_nonzero_sum\n\n# Exact checks.\nprinted_length = 89756051247\nprinted_dimension = 42\nprinted_min_distance = 44877307904\n\nprint(\"Instance: q=2, m=42, N=7^2=49\")\nprint(f\"Constructed GF(2^42) with irreducible modulus 0x{modulus:x}; \"\n      f\"primitive element 0x{primitive_alpha:x}\")\nprint(f\"Code length (2^42-1)/49 = {length}; printed length = {printed_length}\")\nprint(f\"ord_{length}(2) = {m0}; printed dimension = {printed_dimension}\")\nprint(f\"Actual number of codewords = 2^{m0} = {actual_number_of_codewords}\")\nprint(\"Printed weight polynomial evaluated at x=1 = \"\n      f\"1 + 1 + 3 + 21 + 21 + 3 = {printed_eval_at_one}\")\nprint(f\"Printed nonconstant coefficient sum = {printed_nonzero_sum}; \"\n      f\"note 2^42 - 1 = {actual_nonzero_codewords} = \"\n      f\"{printed_nonzero_sum} * {length}\")\nprint(\"Thus the printed weight enumerator cannot enumerate all codewords \"\n      \"of the claimed [length, 42] binary code.\")\n\nstatement_fails = (\n    length != printed_length\n    or m0 != printed_dimension\n    or printed_eval_at_one != actual_number_of_codewords\n)\n# The minimum-distance component need not be inspected: failure of the\n# weight-enumerator cardinality already falsifies the conjunction.\nif statement_fails:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 8 节的例 15，在 q=2、m=42、N=49 时，权重枚举多项式在 x=1 处的值应为 2^42=4398046511104，印出的表达式实际给出 1+1+3+21+21+3=50。",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:16:01Z"
    }
   },
   "A3443.claim_36": {
@@ -46083,7 +46151,17 @@
   },
   "A7734.claim_14": {
    "original": "For any fixed $m$ and $t\\geq s\\geq 1$ such that $t+s>m$ \\[ ex(n,K_m,K_{s,t}) \\leq (1+o(1))\\frac{(m-s)!(t-1)^\\frac{s-1}{2}}{m!}\\binom{t-1}{m-s} n^\\frac{s+1}{2} \\]",
-   "plain": "按原式保留阶乘和组合数以及 t+s>m。原文未明写 s≤m，因 (m−s)! 只对非负整数有定义，这里明确写出该表达式的定义域，以免自然数减法自动截成零。"
+   "plain": "按原式保留阶乘和组合数以及 t+s>m。原文未明写 s≤m，因 (m−s)! 只对非负整数有定义，这里明确写出该表达式的定义域，以免自然数减法自动截成零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "problem",
+     "note": "The printed hypothesis is only “t≥s≥1 such that t+s>m”, without requiring s≤m. The Lean statement silently adds `s ≤ m`, restricting the quantified parameters, apparently to keep (m−s)! and binom(t−1,m−s) in the natural-number domain. Since the prompt requires even an evident source omission or misprint to remain as printed, this restriction is a discrepancy.",
+     "readback": "For all natural m,s,t satisfying m≥2, 1≤s, s≤t, s≤m and m<t+s, and for every ε>0, eventually ex(n,K_m,K_{s,t}) is at most the printed coefficient plus ε times n^{(s+1)/2}, where the coefficient is (m−s)!(t−1)^{(s−1)/2}/m! · binom(t−1,m−s).",
+     "at": "2026-12-20T12:16:01Z"
+    }
+   ]
   },
   "A7770.claim_1": {
    "original": "For every $n \\geq 1$, one has $\\delta_n \\geq \\frac{1}{2n}$.",

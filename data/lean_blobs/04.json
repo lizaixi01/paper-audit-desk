@@ -3570,7 +3570,41 @@
      "readback": "对任意顶点数 n、表示无向简单图（无自环且邻接对称）的布尔矩阵 g，以及构成三角形且顶点 v 在全图中度数为 2 的三点 v, u₁, u₂：一方面，只允许在「包含 v 且包含 u₁ 或 u₂ 之一」或者「同时不包含 v, u₁, u₂」的导出 1-正则子集中取最大顶点数，等于全图所有导出 1-正则子集的最大顶点数；另一方面，若 u₁ 或 u₂ 在全图中度数至少为 3，则仅限在「包含 v 且包含 u₁ 或 u₂ 之一」的导出 1-正则子集中也能取得全图最大顶点数。",
      "at": "2026-12-11T06:31:27Z"
     }
-   ]
+   ],
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The counterexample refutes the printed 'especially' clause of Lemma 9, which says that a maximum induced matching using vu1 or vu2 exists when some neighbor has degree at least 3. Branching Rule (B3) and Step 8 instead distinguish degree at most 3 from degree at least 4, showing that the intended inequality is reversed ('at most 3'); the printed 'at least 3' is the slip. With that correction the statement agrees with the paper's own use, so the main kernel and running-time theorems are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/978-981-97-2340-9_8",
+      "venue": "Lecture notes in computer science",
+      "year": 2024,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Vertices: [0, 1, 2, 3, 4, 5, 6]\nEdges: [(0, 1), (0, 2), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 6), (4, 5)]\nDegrees: [2, 4, 4, 3, 3, 1, 1]\nTriangle check: (v,u1,u2) = (0,1,2), d(v) = 2\nmax(d(u1), d(u2)) = 4\nMaximum induced-matching size: 4\nMaximum size using vu1 or vu2, or avoiding the triangle: 4\nMaximum size using vu1 or vu2: 2\nMaximum induced-matching vertex sets: [[3, 4, 5, 6]]\nMaximum matching avoiding the triangle or using a triangle side exists: True\nRequires a maximum matching using vu1 or vu2 since degree condition holds; size using a triangle side is 2 but global maximum is 4\nPrinted statement fails on this instance: True\nCONFIRMED\n",
+     "script": "from itertools import combinations\n\n# Counterexample graph from the Lean refutation, vertices numbered 0..6.\nn = 7\nedges = [\n    (0, 1), (0, 2),\n    (1, 0), (1, 2), (1, 3), (1, 4),\n    (2, 0), (2, 1), (2, 3), (2, 4),\n    (3, 1), (3, 2), (3, 6),\n    (4, 1), (4, 2), (4, 5),\n    (5, 4),\n    (6, 3),\n]\n\n# Build the graph and verify that it is simple and undirected.\nadj = [set() for _ in range(n)]\nedge_set = set()\nfor a, b in edges:\n    assert a != b\n    assert (b, a) in edges, \"The graph is not undirected\"\n    adjacency_pair = frozenset((a, b))\n    if adjacency_pair in edge_set:\n        continue\n    edge_set.add(adjacency_pair)\n    adj[a].add(b)\n    adj[b].add(a)\n\nassert len(edge_set) == 9\ndegs = [len(adj[i]) for i in range(n)]\n\n# Paper/Lean parameters for the triangle:\n# v = 0, u1 = 1, u2 = 2.\nv, u1, u2 = 0, 1, 2\n\n# Check that they form a triangle and that d(v) = 2.\nassert degs[v] == 2\nassert u1 in adj[v] and u2 in adj[v] and u1 in adj[u2]\n\n# Enumerate all vertex subsets. A subset induces an induced matching\n# exactly when every selected vertex has induced degree 1.\ndef subsets_of_vertices(vertices):\n    for r in range(len(vertices) + 1):\n        yield from combinations(vertices, r)\n\nvalid_subsets = []\nfor S_tuple in subsets_of_vertices(range(n)):\n    S = set(S_tuple)\n    if all(sum(1 for w in adj[x] if w in S) == 1 for x in S):\n        valid_subsets.append(S)\n\ndef uses_side(S):\n    # The Lean predicate contains v and one of u1, u2.\n    # On a valid induced-matching subset this means using edge vu1 or vu2.\n    return v in S and (u1 in S or u2 in S)\n\ndef avoids_triangle(S):\n    return v not in S and u1 not in S and u2 not in S\n\nbest_all = max((len(S) for S in valid_subsets), default=0)\n\nbest_with_first_alternative = max(\n    (len(S) for S in valid_subsets if uses_side(S) or avoids_triangle(S)),\n    default=0,\n)\n\nbest_uses_side = max(\n    (len(S) for S in valid_subsets if uses_side(S)),\n    default=0,\n)\n\nmax_deg_u = max(degs[u1], degs[u2])\n\nprint(\"Vertices:\", list(range(n)))\nprint(\"Edges:\", sorted(tuple(sorted(e)) for e in edge_set))\nprint(\"Degrees:\", degs)\nprint(\"Triangle check: (v,u1,u2) = (0,1,2), d(v) =\", degs[v])\nprint(\"max(d(u1), d(u2)) =\", max_deg_u)\nprint(\"Maximum induced-matching size:\", best_all)\nprint(\"Maximum size using vu1 or vu2, or avoiding the triangle:\",\n      best_with_first_alternative)\nprint(\"Maximum size using vu1 or vu2:\", best_uses_side)\n\n# Show maximum induced matchings as vertex sets.\nmax_sets = sorted(sorted(S) for S in valid_subsets if len(S) == best_all)\nprint(\"Maximum induced-matching vertex sets:\", max_sets)\n\n# A maximum matching exists that avoids the triangle, so the first\n# alternative holds. But because max(d(u1),d(u2)) >= 3, the final\n# assertion requires best_uses_side == best_all; here 1 != 2.\nfirst_part_ok = (best_with_first_alternative == best_all)\nimplication_fails = (max_deg_u >= 3 and best_uses_side != best_all)\n\nprint(\"Maximum matching avoiding the triangle or using a triangle side exists:\",\n      first_part_ok)\nprint(\"Requires a maximum matching using vu1 or vu2 since degree condition holds;\",\n      \"size using a triangle side is\", best_uses_side,\n      \"but global maximum is\", best_all)\n\nstatement_fails = (not first_part_ok) or implication_fails\nprint(\"Printed statement fails on this instance:\", statement_fails)\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4.1 节的引理 9，在 v=0、u1=1、u2=2 且 d(v)=2、d(u1)=d(u2)=4 时，使用边 vu1 或 vu2 的最大诱导匹配大小应为 2，实际是 1。",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:16:01Z"
+   }
   },
   "A1746.claim_2": {
    "original": "\\(\\det(xI-S(G))=\\sum_{k=0}^{\\lfloor n/2\\rfloor}(-1)^k b(S(G),k)x^{n-2k}\\), for bipartite \\(G\\).",
@@ -22212,6 +22246,40 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Example 3.9 of arXiv:1302.0569v1, the printed weight enumerator terms `21780^{153}` (and similarly in other examples) omit the indeterminate and exponent, whereas the paper's own weight-distribution theorem/table and analogy with `19844 x^{162}` show the intended term is `21780 x^{153}`. The Lean refutation only exploits this literal formatting, since `21780^{153}` contributes to the constant coefficient and contradicts the mandatory constant term 1. This is a symbol/notation slip and does not affect the paper's main theorem or contributions.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2013.08.005",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2014,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Constructed length: 242\nActual dimension over GF(3): 10\nActual minimum nonzero weight: 153\nActual nonzero weight-enumerator coefficients:\n  coefficient of X^0: 1\n  coefficient of X^153: 21780\n  coefficient of X^162: 19844\n  coefficient of X^171: 17424\nLiteral printed enumerator has:\n  constant coefficient = 1 + 21780^153\n  coefficient of X^153 = 0\nExact constant-coefficient comparison: actual=1, equal_to_printed=False\nExact X^153 coefficient comparison: actual=21780, printed=0\nPrinted dimension = 6; printed minimum distance = 153\nParameters agree: False\nLiteral weight enumerator agrees: False\nCONFIRMED\n",
+     "script": "# Self-contained check of Example 3.9 using the paper's definitions.\n# Construct GF(3^5), choose a primitive element pi of order 242, build\n# C = { (Tr(a*(-pi)^t + b*pi^(((3^4+1)/2)*t)))_{t=0..241} : a,b in GF(3^5) },\n# compute its dimension, minimum distance and weight enumerator exactly,\n# and compare them with the literally printed statement.\n\nP = 3\nM = 5\nK = 4\nQ = P ** M                 # 243\nN = Q - 1                  # 242\nU = (P ** K + 1) // 2      # 41\nDIGITS = 5\nSIZE = P ** DIGITS         # 243\n\nPOW3 = [3 ** i for i in range(DIGITS)]\n\n\ndef to_digits(x):\n    return [(x // POW3[i]) % 3 for i in range(DIGITS)]\n\n\nDIGITS_OF = [to_digits(x) for x in range(SIZE)]\n\n\ndef poly_eval(coeffs, x):\n    r = 0\n    for c in reversed(coeffs):\n        r = (r * x + c) % 3\n    return r\n\n\ndef poly_mod(a, f):\n    # low-to-high coefficients; f is monic\n    a = a[:]\n    d = len(f) - 1\n    for k in range(len(a) - 1, d - 1, -1):\n        c = a[k] % 3\n        if c:\n            for j in range(d + 1):\n                a[k - d + j] = (a[k - d + j] - c * f[j]) % 3\n    return [x % 3 for x in a[:d]]\n\n\ndef is_irreducible_degree_5(coeffs):\n    # coeffs = [c0,c1,c2,c3,c4,1], representing x^5+c4*x^4+...+c0.\n    # Since 5 is prime and the characteristic is 3, a reducible monic\n    # degree-5 polynomial has a linear or an irreducible quadratic factor.\n    if poly_eval(coeffs, 0) == 0 or poly_eval(coeffs, 1) == 0 or poly_eval(coeffs, 2) == 0:\n        return False\n\n    irred_quads = []\n    for a0 in range(3):\n        for a1 in range(3):\n            quad = [a0, a1, 1]\n            if all(poly_eval(quad, x) != 0 for x in range(3)):\n                irred_quads.append(quad)\n\n    for quad in irred_quads:\n        rem = poly_mod(coeffs, quad)\n        if rem[0] == 0 and rem[1] == 0:\n            return False\n    return True\n\n\n# Find a monic irreducible polynomial of degree 5 over GF(3).\nMOD_COEFFS = None\nfor c4 in range(3):\n    for c3 in range(3):\n        for c2 in range(3):\n            for c1 in range(3):\n                for c0 in range(3):\n                    cand = [c0, c1, c2, c3, c4, 1]\n                    if is_irreducible_degree_5(cand):\n                        MOD_COEFFS = cand\n                        break\n                if MOD_COEFFS is not None:\n                    break\n            if MOD_COEFFS is not None:\n                break\n        if MOD_COEFFS is not None:\n            break\n    if MOD_COEFFS is not None:\n        break\n\nassert MOD_COEFFS is not None\nMOD_LOW = MOD_COEFFS[:5]\n\n\n# Addition and multiplication tables for GF(3^5).\nADD = [[0] * SIZE for _ in range(SIZE)]\nfor x in range(SIZE):\n    dx = DIGITS_OF[x]\n    for y in range(SIZE):\n        dy = DIGITS_OF[y]\n        s = 0\n        for i in range(DIGITS):\n            s += ((dx[i] + dy[i]) % 3) * POW3[i]\n        ADD[x][y] = s\n\n\ndef mul_elements(x, y):\n    dx = DIGITS_OF[x]\n    dy = DIGITS_OF[y]\n    conv = [0] * 9\n    for i in range(DIGITS):\n        if dx[i]:\n            for j in range(DIGITS):\n                if dy[j]:\n                    conv[i + j] = (conv[i + j] + dx[i] * dy[j]) % 3\n\n    for d in range(8, 4, -1):\n        c = conv[d] % 3\n        if c:\n            for i in range(DIGITS):\n                conv[d - 5 + i] = (conv[d - 5 + i] - c * MOD_LOW[i]) % 3\n            conv[d] = 0\n\n    ans = 0\n    for i in range(DIGITS):\n        ans += conv[i] * POW3[i]\n    return ans\n\n\nMUL = [[0] * SIZE for _ in range(SIZE)]\nfor x in range(SIZE):\n    for y in range(SIZE):\n        MUL[x][y] = mul_elements(x, y)\n\n\ndef field_pow(x, e):\n    r = 1\n    b = x\n    while e:\n        if e & 1:\n            r = MUL[r][b]\n        b = MUL[b][b]\n        e >>= 1\n    return r\n\n\n# 242 = 2 * 11^2.  A generator must fail both exponents 121 and 22.\nPI = None\nfor g in range(1, SIZE):\n    if field_pow(g, 121) != 1 and field_pow(g, 22) != 1:\n        PI = g\n        break\n\nassert PI is not None\nassert field_pow(PI, N) == 1\n\n\n# Trace from GF(3^5) to GF(3): z + z^3 + z^9 + z^27 + z^81.\ndef field_cube(z):\n    return MUL[MUL[z][z]][z]\n\n\nTRACE = [0] * SIZE\nfor z in range(SIZE):\n    cur = z\n    total = 0\n    for _ in range(DIGITS):\n        total = ADD[total][cur]\n        cur = field_cube(cur)\n    assert total in (0, 1, 2)  # element of the prime subfield\n    TRACE[z] = total\n\n\n# Powers of pi.\nPI_POW = [1] * N\nfor j in range(1, N):\n    PI_POW[j] = MUL[PI_POW[j - 1]][PI]\n\nassert MUL[PI_POW[N - 1]][PI] == 1\n\n# (-pi)^t and pi^(U*t).\nNEG_PI = MUL[2][PI]  # 2 = -1 in GF(3)\nA_SEQ = [1] * N\nfor t in range(1, N):\n    A_SEQ[t] = MUL[A_SEQ[t - 1]][NEG_PI]\n\nB_SEQ = [PI_POW[(U * t) % N] for t in range(N)]\n\n# Precompute trace(a*A_t) and trace(b*B_t).\nVEC_A = [[TRACE[MUL[a][A_SEQ[t]]] for t in range(N)] for a in range(SIZE)]\nVEC_B = [[TRACE[MUL[b][B_SEQ[t]]] for t in range(N)] for b in range(SIZE)]\n\n\n# Rank over GF(3) of the ten generator codewords corresponding to\n# 1,x,x^2,x^3,x^4 in each of the two coordinates (a,b).\ndef gf3_rank(rows):\n    rows = [r[:] for r in rows]\n    nr = len(rows)\n    nc = len(rows[0])\n    rank = 0\n    for col in range(nc):\n        pivot = None\n        for i in range(rank, nr):\n            if rows[i][col] != 0:\n                pivot = i\n                break\n        if pivot is None:\n            continue\n        rows[rank], rows[pivot] = rows[pivot], rows[rank]\n        if rows[rank][col] == 2:\n            rp = rows[rank]\n            for j in range(col, nc):\n                rp[j] = (2 * rp[j]) % 3\n        rp = rows[rank]\n        for i in range(rank + 1, nr):\n            f = rows[i][col]\n            if f:\n                ri = rows[i]\n                for j in range(col, nc):\n                    ri[j] = (ri[j] - f * rp[j]) % 3\n        rank += 1\n        if rank == nr:\n            break\n    return rank\n\n\nFIELD_BASIS = [1, 3, 9, 27, 81]  # 1, x, x^2, x^3, x^4\ngenerator_rows = [VEC_A[e] for e in FIELD_BASIS] + [VEC_B[e] for e in FIELD_BASIS]\nDIM = gf3_rank(generator_rows)\nassert DIM == 10  # hence the parametrization (a,b) is injective\n\n\n# Enumerate all 243^2 codewords and count weights exactly.\nweight_freq = {}\nfor a in range(SIZE):\n    va = VEC_A[a]\n    for b in range(SIZE):\n        vb = VEC_B[b]\n        zeros = 0\n        for t in range(N):\n            s = va[t] + vb[t]\n            if s == 0 or s == 3:  # zero modulo 3\n                zeros += 1\n        w = N - zeros\n        weight_freq[w] = weight_freq.get(w, 0) + 1\n\nactual_min_distance = min(w for w in weight_freq if w > 0)\n\n\n# Interpret the printed expression literally as a polynomial:\n# 1 + 21780^{153} + 19844*x^{162} + 17424*x^{171}.\nCLAIMED_DIM = 6\nCLAIMED_MIN_DISTANCE = 153\nCLAIMED_CONST_COEFF = 1 + 21780 ** 153\nCLAIMED_X153_COEFF = 0\nCLAIMED_X162_COEFF = 19844\nCLAIMED_X171_COEFF = 17424\n\nACTUAL_CONST_COEFF = weight_freq.get(0, 0)\nACTUAL_X153_COEFF = weight_freq.get(153, 0)\nACTUAL_X162_COEFF = weight_freq.get(162, 0)\nACTUAL_X171_COEFF = weight_freq.get(171, 0)\n\n# Compare every nonzero coefficient, with exact integer arithmetic.\nclaimed_coeffs = {\n    0: CLAIMED_CONST_COEFF,\n    162: CLAIMED_X162_COEFF,\n    171: CLAIMED_X171_COEFF,\n}\nactual_coeffs = {w: c for w, c in weight_freq.items() if c != 0}\n\nparameters_agree = (\n    N == 242\n    and DIM == CLAIMED_DIM\n    and actual_min_distance == CLAIMED_MIN_DISTANCE\n)\nenumerator_agrees = (actual_coeffs == claimed_coeffs)\n\nprint(f\"Constructed length: {N}\")\nprint(f\"Actual dimension over GF(3): {DIM}\")\nprint(f\"Actual minimum nonzero weight: {actual_min_distance}\")\nprint(\"Actual nonzero weight-enumerator coefficients:\")\nfor w in sorted(weight_freq):\n    print(f\"  coefficient of X^{w}: {weight_freq[w]}\")\nprint(\"Literal printed enumerator has:\")\nprint(\"  constant coefficient = 1 + 21780^153\")\nprint(\"  coefficient of X^153 = 0\")\nprint(f\"Exact constant-coefficient comparison: actual={ACTUAL_CONST_COEFF}, \"\n      f\"equal_to_printed={(ACTUAL_CONST_COEFF == CLAIMED_CONST_COEFF)}\")\nprint(f\"Exact X^153 coefficient comparison: actual={ACTUAL_X153_COEFF}, printed={CLAIMED_X153_COEFF}\")\nprint(f\"Printed dimension = {CLAIMED_DIM}; printed minimum distance = {CLAIMED_MIN_DISTANCE}\")\nprint(f\"Parameters agree: {parameters_agree}\")\nprint(f\"Literal weight enumerator agrees: {enumerator_agrees}\")\n\nprinted_statement_fails = not (parameters_agree and enumerator_agrees)\nprint(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节的例3.9，在 p=3、m=5、k=4 时，该循环码的维数所印为 6、所印权重枚举式的常数项为 1+21780^{153} 且 X^{153} 的系数为 0，而按论文定义独立构造所得维数是 10、常数项是 1 且 X^{153} 的系数是 21780。",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:16:01Z"
    }
   },
   "A3473.claim_19": {
@@ -32976,6 +33044,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The refuted assertion is the Introduction’s claim that an edge’s effective resistance equals its probability of appearing in a random spanning tree (formalized as grPrintedWeightedTreeResistance). For weighted graphs the correct identity is w_e R_e = Pr[e ∈ T], or R_e = Pr[e ∈ T]/w_e; the printed statement omits the conductance factor, as the two-vertex conductance-2 counterexample shows (R_e = 1/2 while the tree probability is 1). The paper’s own sampling formula and trace identity use w_e R_e = Pr[e ∈ T], confirming a coefficient slip, and the main spectral-sparsification theorem is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "doi": "10.1137/080734029",
+      "venue": "SIAM Journal on Computing",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: two vertices, one edge of weight/conductance 2.\nLaplacian L = [[Fraction(2, 1), Fraction(-2, 1)], [Fraction(-2, 1), Fraction(2, 1)]]\nVerified Moore-Penrose pseudoinverse L^+ = [[Fraction(1, 8), Fraction(-1, 8)], [Fraction(-1, 8), Fraction(1, 8)]]\nEffective resistance across (0,1): 1/2\nThere is exactly one spanning tree, and it contains (0,1),\nso its weighted random-spanning-tree probability is: 1\nPrinted equality check: 1/2 == 1 is False.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# ----------------------------------------------------------------------\n# Exact rational arithmetic for the paper's definitions:\n#   Laplacian L = D - A\n#   Effective resistance across e=(u,v): b_e L^+ b_e^T\n#   Weighted random spanning tree: probability proportional to product\n#   of edge weights.\n# ----------------------------------------------------------------------\n\ndef matmul(A, B):\n    n = len(A)\n    p = len(B)\n    m = len(B[0])\n    return [\n        [\n            sum((A[i][k] * B[k][j] for k in range(p)), Fraction(0))\n            for j in range(m)\n        ]\n        for i in range(n)\n    ]\n\ndef transpose(A):\n    return [list(row) for row in zip(*A)]\n\ndef matrix_equal(A, B):\n    return A == B\n\ndef symmetric(A):\n    return A == transpose(A)\n\ndef laplacian(weights):\n    n = len(weights)\n    L = [[Fraction(0) for _ in range(n)] for _ in range(n)]\n    for i in range(n):\n        degree = sum((weights[i][j] for j in range(n)), Fraction(0))\n        for j in range(n):\n            L[i][j] = degree if i == j else -weights[i][j]\n    return L\n\ndef verify_moore_penrose(L, P):\n    # L P L = L\n    # P L P = P\n    # LP and PL symmetric\n    LPL = matmul(matmul(L, P), L)\n    PLP = matmul(matmul(P, L), P)\n    LP = matmul(L, P)\n    PL = matmul(P, L)\n    return (\n        matrix_equal(LPL, L)\n        and matrix_equal(PLP, P)\n        and symmetric(LP)\n        and symmetric(PL)\n    )\n\ndef effective_resistance(P, u, v):\n    n = len(P)\n    d = [Fraction(0) for _ in range(n)]\n    d[u] += 1\n    d[v] -= 1\n    total = Fraction(0)\n    for i in range(n):\n        for j in range(n):\n            total += d[i] * P[i][j] * d[j]\n    return total\n\ndef is_connected_tree_subset(n, chosen_edges):\n    # For this simple graph, a connected subset with n-1 edges is a tree.\n    if len(chosen_edges) != n - 1:\n        return False\n    adjacency = [[] for _ in range(n)]\n    for u, v, _w in chosen_edges:\n        adjacency[u].append(v)\n        adjacency[v].append(u)\n\n    seen = {0}\n    stack = [0]\n    while stack:\n        x = stack.pop()\n        for y in adjacency[x]:\n            if y not in seen:\n                seen.add(y)\n                stack.append(y)\n    return len(seen) == n\n\ndef spanning_tree_edge_probability(n, edges, queried_edge):\n    tree_weights = []\n    queried_event_weight = Fraction(0)\n\n    for chosen in combinations(edges, n - 1):\n        if not is_connected_tree_subset(n, chosen):\n            continue\n\n        weight = Fraction(1)\n        for _u, _v, w in chosen:\n            weight *= w\n\n        tree_weights.append(weight)\n\n        if queried_edge in chosen:\n            queried_event_weight += weight\n\n    total = sum(tree_weights, Fraction(0))\n    if total == 0:\n        raise ValueError(\"No spanning trees; graph is disconnected.\")\n\n    return queried_event_weight / total\n\n# ----------------------------------------------------------------------\n# Counterexample instance:\n# Two vertices, one edge, weight (conductance) 2.\n# ----------------------------------------------------------------------\n\nn = 2\nw = Fraction(2, 1)\n\nweights = [\n    [Fraction(0), w],\n    [w, Fraction(0)],\n]\n\nL = laplacian(weights)\n# L = [[2, -2], [-2, 2]]\n\n# The Moore-Penrose pseudoinverse of [[w,-w],[-w,w]] is\n# (1/(4w)) [[1,-1],[-1,1]].  Verify it by the defining equations.\na = Fraction(1, 1) / (4 * w)\nP = [\n    [ a, -a],\n    [-a,  a],\n]\n\nif not verify_moore_penrose(L, P):\n    raise AssertionError(\"Candidate pseudoinverse failed verification.\")\n\nR = effective_resistance(P, 0, 1)\n\nedges = [(0, 1, w)]\nprob = spanning_tree_edge_probability(\n    n, edges, queried_edge=(0, 1, w)\n)\n\nprint(\"Counterexample: two vertices, one edge of weight/conductance 2.\")\nprint(f\"Laplacian L = {L}\")\nprint(f\"Verified Moore-Penrose pseudoinverse L^+ = {P}\")\nprint(f\"Effective resistance across (0,1): {R}\")\nprint(\"There is exactly one spanning tree, and it contains (0,1),\")\nprint(f\"so its weighted random-spanning-tree probability is: {prob}\")\nprint(f\"Printed equality check: {R} == {prob} is {R == prob}.\")\n\nif R != prob:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 1.1 节“Our Results”中“边的有效电阻等于该边出现在随机生成树中的概率”的表述，在两顶点、仅有一条权重（电导）为 2 的边的加权图中，该边的随机生成树出现概率应为 1/2，实际为 1。",
+    "at": "2026-12-20T12:16:01Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:16:01Z"
    }
   },
   "A3816.claim_7": {
