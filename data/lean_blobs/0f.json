@@ -24646,37 +24646,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Expected type must not contain free variables\n  ray6 α 1 = ray6 α (0 + 1)\n\nHint: Use the `+revert` option to automatically clean up and revert free variables",
-     "unsolved goals\nhA : claim_16\nn : ℕ\nP : Finset (Fin 2 → ℝ)\nhn : 6 ∣ n\nhcard : P.card = n\np : Fin 2 → ℝ\nα : Fin 3 → ℝ\nhα0 : 0 ≤ α 0\nhα01 : α 0 < α 1\nhα12 : α 1 < α 2\nhα2π : α 2 < Real.pi\nS : Fin 6 → Finset (Fin 2 → ℝ)\nhSsub : ∀ (i : Fin 6), S i ⊆ P\nhScard : ∀ (i : Fin 6), (S i).card = P.card / 6\nhSdis",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  cross2 (ray6 α 0) (ray6 α 1)\nin the target expression\n  0 < cross2 (ray6 α ((fun i => i) ⟨0, ⋯⟩)) (ray6 α ((fun i => i) ⟨0, ⋯⟩ + 1))\n\ncase «0»\nhA : claim_16\nn : ℕ\nP : Finset (Fin 2 → ℝ)\nhn : 6 ∣ n\nhcard : P.card = n\np : Fin 2 → ℝ\nα"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Lemma 3.2 states: \"Assume that $n$ is divisible by $6$. Given any set of $n$ points in the plane, there are three concurrent lines that divide the plane into $6$ angular regions... disjoint $\\frac{n}{6}$-element point sets $S_1,\\ldots,S_6$ such that $S_i$ is contained in the closure of region $i$.\" Both statements are equivalent and match this text: in `claim_1`, the conditions `(r i 0)^2 + (r i 1)^2 = 1`, `r (i + 3) = -r i`, and `0 < r i 0 * r (i + 1) 1 - r i 1 * r (i + 1) 0` force the three counterclockwise angle steps from `r 0` to `r 3 = -r 0` to lie in `(0, π)` and hence sum to `π`, so up to a cyclic shift of `Fin 6` we have `r (i + k) = ray6 α i` for unique `0 ≤ α 0 < α 1 < α 2 < Real.pi`, and `closure (openSector6 p α i) = ClosedSector p (ray6 α i) (ray6 α (i + 1))`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3555.claim_16 requires points to be in the closure of open sectors (closure (openSector6 p α i)), while Audit.A3555s16.claim_1 requires points to be in ClosedSector p (r i) (r (i + 1)).",
-      "why": "The paper states that $S_i$ is contained in the closure of region $i$, which matches the use of closure in Audit.A3555.claim_16.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3559.claim_4": {

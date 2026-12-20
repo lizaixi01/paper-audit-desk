@@ -32229,36 +32229,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_16 quantifies over N : BsChannel d out (a Kraus-represented completely positive map by construction), while claim_1 quantifies over an arbitrary function N : Matrix → Matrix with only linearity, trace-preservation,",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3828.claim_16 quantifies over `N : BsChannel d out` (a Kraus representation `operators : Fin count → Matrix (Fin out) (Fin d) ℂ` with `complete : ∑ j, (operators j)ᴴ * operators j = 1`, i.e., a completely positive trace-preserving linear map), whereas Audit.A3828s16.claim_1 only assumes `N` is linear, trace-preserving, and positive (`∀ A : Matrix (Fin d) (Fin d) ℂ, paperPositive A → paperPositive (N A)`, where `paperPositive A` means `∃ c K, A = ∑ i, K i * (K i).conjTranspose`), omitting complete positivity (e.g., the matrix transpose satisfies `claim_1`'s hypotheses without having a `BsChannel` Kraus form; note also that while both statements are false for `d ≥ 2` due to the missing `1/d^2` factor, their hypotheses differ here so a direct translation fails).",
-      "why": "Section I defines a quantum channel mathematically as \"a completely positive, trace-preserving linear map on density operators\" (and Lemma 1 in §II.B likewise refers to \"trace-preserving completely positive maps\"). Audit.A3828.claim_16 follows this via `BsChannel` (Kraus representation of a CPTP map), whereas Audit.A3828s16.claim_1 weakens complete positivity to mere positivity (`paperPositive A → paperPositive (N A)`).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3828.claim_16 sums over Fin d using j.val+1 and defines a single equality without channel hypotheses, whereas Audit.A3828s16.claim_1 sums over Finset.Icc 1 d, requires explicit channel linearity, trace-preservation, and positivity hypotheses, and asserts an extra conjunction.",
-      "why": "The paper prints the sum indices as 1 to d (∑_{j,k=1}^d), which is directly followed by Audit.A3828s16.claim_1 using Finset.Icc 1 d.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3828.claim_27": {
@@ -39261,9 +39231,6 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    }
-  },
-  "A3319s3.claim_1": {
-   "original": "Let $f(k,\\ell)$ be the smallest integer $N$ such that any $N$-element planar point set in the plane in general position contains a $k$-cup or an $\\ell$-cap. Then\n\n$$f(k,\\ell) = {k + \\ell - 4\\choose k - 2} + 1.$$"
   },
   "A3235s48.claim_1": {
    "original": "$=\\prod_{i=1}^{m}\\frac{\\prod_{j=1}^{n}\\bigl(\\sum_{\\ell=1}^{n}\\lambda_{i\\ell}\\bigr)^{\\lambda_{ij}}} {\\prod_{j=1}^{n}\\lambda_{ij}^{\\lambda_{ij}}} \\prod_{j=1}^{n}\\frac{\\prod_{i=1}^{m}\\bigl(\\sum_{\\ell}^{m}\\lambda_{\\ell j}\\bigr)^{\\lambda_{j\\ell}}} {\\prod_{i=1}^{m}\\lambda_{ij}^{\\lambda_{ij}}} =\\prod_{i=1}^{m}\\prod_{j=1}^{n}\\Biggl(\\frac{\\sum_{\\ell=1}^{n}\\lambda_{i\\ell}}{\\lambda_{ij}}\\Biggr)^{\\lambda_{ij}} \\prod_{j=1}^{n}\\prod_{i=1}^{m}\\Biggl(\\frac{\\sum_{\\ell}^{m}\\lambda_{\\ell j}}{\\lambda_{ij}}\\Biggr)^{\\lambda_{j\\ell}}$"
@@ -48652,6 +48619,9 @@
   },
   "A3420s13.claim_1": {
    "original": "For the triangular lattice, $a_n = \\sum_{j=0}^n \\binom{n}{j} (-3)^{n-j} b_j$, where $b_j = a_{2j}(\\text{honeycomb})$."
+  },
+  "A3319s3.claim_1": {
+   "original": "Let $f(k,\\ell)$ be the smallest integer $N$ such that any $N$-element planar point set in the plane in general position contains a $k$-cup or an $\\ell$-cap. Then $$f(k,\\ell) = {k + \\ell - 4\\choose k - 2} + 1.$$"
   }
  }
 }

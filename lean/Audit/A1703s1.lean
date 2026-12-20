@@ -4,46 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A1703s1
 
-noncomputable def nbrs {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : Finset V :=
-  G.neighborFinset v
-
-noncomputable def nbrsSet {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (X : Finset V) : Finset V :=
-  (X.biUnion (nbrs G)).filter (fun w => w ∉ X)
-
-noncomputable def closedNbrsSet {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (X : Finset V) : Finset V :=
-  nbrsSet G X ∪ X
-
-noncomputable def deg {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
-  (nbrs G v).card
-
-def endpoints {V : Type*} [DecidableEq V] (M : Finset (Sym2 V)) : Finset V :=
-  M.biUnion Sym2.toFinset
-
-def IsInducedMatching {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (M : Finset (Sym2 V)) : Prop :=
-  (∀ e ∈ M, e ∈ G.edgeFinset) ∧
-  (∀ x ∈ endpoints M, ∃! e, e ∈ M ∧ x ∈ e) ∧
-  (∀ x ∈ endpoints M, ∀ y ∈ endpoints M, G.Adj x y → Sym2.mk x y ∈ M)
-
-def IsMaximumInducedMatching {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (M : Finset (Sym2 V)) : Prop :=
-  IsInducedMatching G M ∧
-    ∀ M' : Finset (Sym2 V), IsInducedMatching G M' → M'.card ≤ M.card
-
+def simple {n : ℕ} (g : Fin n → Fin n → Bool) : Bool :=
+  (List.finRange n).all (fun u => !(g u u) && (List.finRange n).all (fun v => g u v == g v u))
+def degree {n : ℕ} (g : Fin n → Fin n → Bool) (vs : List (Fin n)) (v : Fin n) : ℕ :=
+  (vs.filter (g v)).length
+def triangle {n : ℕ} (g : Fin n → Fin n → Bool) (v a b : Fin n) : Bool :=
+  v != a && v != b && a != b && g v a && g v b && g a b && (degree g (List.finRange n) v==2)
+def subsets {α : Type} : List α → List (List α)
+  | [] => [[]]
+  | x::xs => let rest := subsets xs; rest ++ rest.map (fun ys => x::ys)
+def maximum {n : ℕ} (g : Fin n → Fin n → Bool) (test : List (Fin n) → Bool) : ℕ :=
+  (subsets (List.finRange n)).foldl
+    (fun best vs => if test vs && vs.all (fun v => degree g vs v==1) then max best vs.length else best) 0
+def uses {n : ℕ} (v a b : Fin n) (vs : List (Fin n)) : Bool :=
+  vs.contains v && (vs.contains a || vs.contains b)
+def avoids {n : ℕ} (v a b : Fin n) (vs : List (Fin n)) : Bool :=
+  !(vs.contains v) && !(vs.contains a) && !(vs.contains b)
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (v u₁ u₂ : V),
-    deg G v = 2 →
-    G.Adj v u₁ → G.Adj v u₂ → G.Adj u₁ u₂ →
-    (∃ M : Finset (Sym2 V), IsMaximumInducedMatching G M ∧
-      (Sym2.mk v u₁ ∈ M ∨ Sym2.mk v u₂ ∈ M ∨
-        ∀ x ∈ ({v, u₁, u₂} : Finset V), ∀ e ∈ M, x ∉ e)) ∧
-    ((3 ≤ deg G u₁ ∨ 3 ≤ deg G u₂) →
-      ∃ M : Finset (Sym2 V), IsMaximumInducedMatching G M ∧
-        (Sym2.mk v u₁ ∈ M ∨ Sym2.mk v u₂ ∈ M))
+  ∀ (n : ℕ) (g : Fin n → Fin n → Bool) (v a b : Fin n),
+    simple g=true → triangle g v a b=true →
+      maximum g (fun vs => uses v a b vs || avoids v a b vs)=maximum g (fun _ => true) ∧
+      ((3≤degree g (List.finRange n) a ∨ 3≤degree g (List.finRange n) b) →
+        maximum g (uses v a b)=maximum g (fun _ => true))
 
 end Audit.A1703s1

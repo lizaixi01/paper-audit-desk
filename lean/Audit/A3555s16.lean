@@ -4,20 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3555s16
 
-open Set
-
-def ClosedSector (p u v : Fin 2 → ℝ) : Set (Fin 2 → ℝ) :=
-  {x | ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ x = p + a • u + b • v}
-
+open scoped Classical
+abbrev Plane := Fin 2 → ℝ
+def cross (a b : Plane) : ℝ := a 0*b 1-a 1*b 0
+noncomputable def direction (t : ℝ) : Plane := fun i => if i=0 then Real.cos t else Real.sin t
+noncomputable def boundary (a : Fin 3 → ℝ) (i : Fin 6) : Plane :=
+  match i.val with
+  | 0 => direction (a 0)
+  | 1 => direction (a 1)
+  | 2 => direction (a 2)
+  | 3 => -direction (a 0)
+  | 4 => -direction (a 1)
+  | _ => -direction (a 2)
+def sector (p : Plane) (a : Fin 3 → ℝ) (i : Fin 6) : Set Plane :=
+  {x | 0<cross (boundary a i) (x-p) ∧ 0<cross (x-p) (boundary a (i+1))}
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (P : Finset (Fin 2 → ℝ)), 6 ∣ n → P.card = n →
-    ∃ (p : Fin 2 → ℝ) (r : Fin 6 → Fin 2 → ℝ) (S : Fin 6 → Finset (Fin 2 → ℝ)),
-      (∀ i : Fin 6, (r i 0) ^ 2 + (r i 1) ^ 2 = 1) ∧
-      (∀ i : Fin 6, r (i + 3) = -r i) ∧
-      (∀ i : Fin 6, 0 < r i 0 * r (i + 1) 1 - r i 1 * r (i + 1) 0) ∧
-      (∀ i : Fin 6, (S i).card = n / 6) ∧
-      (∀ i j : Fin 6, i ≠ j → Disjoint (S i) (S j)) ∧
-      (∀ i : Fin 6, S i ⊆ P) ∧
-      (∀ i : Fin 6, (S i : Set (Fin 2 → ℝ)) ⊆ ClosedSector p (r i) (r (i + 1)))
+  ∀ P : Finset Plane,6 ∣ P.card →
+    ∃ (p : Plane) (a : Fin 3 → ℝ),0≤a 0 ∧ a 0<a 1 ∧ a 1<a 2 ∧ a 2<Real.pi ∧
+      ∃ S : Fin 6 → Finset Plane,
+        (∀ i,S i⊆P) ∧ (∀ i,(S i).card=P.card/6) ∧ Pairwise (Function.onFun Disjoint S) ∧
+        (∀ i,∀ x∈S i,x∈closure (sector p a i))
 
 end Audit.A3555s16

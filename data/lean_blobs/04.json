@@ -3570,37 +3570,7 @@
      "readback": "对任意顶点数 n、表示无向简单图（无自环且邻接对称）的布尔矩阵 g，以及构成三角形且顶点 v 在全图中度数为 2 的三点 v, u₁, u₂：一方面，只允许在「包含 v 且包含 u₁ 或 u₂ 之一」或者「同时不包含 v, u₁, u₂」的导出 1-正则子集中取最大顶点数，等于全图所有导出 1-正则子集的最大顶点数；另一方面，若 u₁ 或 u₂ 在全图中度数至少为 3，则仅限在「包含 v 且包含 u₁ 或 u₂ 之一」的导出 1-正则子集中也能取得全图最大顶点数。",
      "at": "2026-12-11T06:31:27Z"
     }
-   ],
-   "second_hint": "- Lean makes the first assertion of Lemma degree-2-lemma an antecedent: it states (exists a maximum induced matching using vu1 or vu2 or avoiding the triangle) -> (degree condition -> exists a maximum induced matching using vu1 or vu2). The paper asserts the first existence unconditionally, and only the second existence is conditional on a degree >=3: 'there is a maximum induced matching either containing one edge in {vu1,vu2} or containing no edge incident on a vertex in {v,u1,u2}. Especially, if at least one vertex in {u1,u2} is of degree at least 3, then there is a maximum induced matching co\n- Lean encodes avoidance as NoIncidentEdge V G {v,u1,u2}, i.e. no edge of the whole graph G is incident with {v,u1,u2}, and this disjunct is independent of the witnessing W. The paper says the maximum induced matching contains no edge incident with {v,u1,u2}. Since the hypotheses already give the triangle edges vu1, vu2, u1u2 in G, the Lean NoIncidentEdge disjunct is impossible, so the matching-avoids-the-triangle case of Lemma degree-2-lemma cannot be represented.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both statements are equivalent and match Lemma 9: under the paper's standing assumption of finite simple undirected graphs, both formalise 'a degree-2 vertex v in a triangle vu_1u_2', a maximum induced matching 'either containing one edge in {vu_1, vu_2} or containing no edge incident on a vertex in {v, u_1, u_2}', and the condition 'if at least one vertex in {u_1, u_2} is of degree at least 3, then there is a maximum induced matching containing one edge in {vu_1, vu_2}', differing only in representing graphs/matchings as Fin n lists vs. SimpleGraph V and Finset (Sym2 V).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A1703.claim_1 checks (aimBest g (aimUsesSide v u₁ u₂ v) = aimBest g (fun _ => true)) where the third argument to aimUsesSide is v, whereas Audit.A1703s1.claim_1 checks (Sym2.mk v u₁ ∈ M ∨ Sym2.mk v u₂ ∈ M ∨ ∀ x ∈ ({v, u₁, u₂} : Finset V), ∀ e ∈ M, x ∉ e) and ((3 ≤ deg G u₁ ∨ 3 ≤ deg G u₂) → ∃ M : Finset (Sym2 V), IsMaximumInducedMatching G M ∧ (Sym2.mk v u₁ ∈ M ∨ Sym2.mk v u₂ ∈ M)).",
-      "why": "The paper states: 'either there is a maximum induced matching containing one edge in {vu₁, vu₂} or containing no edge incident on a vertex in {v, u₁, u₂}', and 'if at least one vertex in {u₁, u₂} is of degree at least 3, then there is a maximum induced matching containing one edge in {vu₁, vu₂}'. Audit.A1703s1 correctly formalises Lemma 9 (Lemma 4.3 in the paper/Lemma 13 in the text: Lemma 9, PDF p. 9 refers to Lemma 2.3 or Lemma 4.3 depending on version, but here Lemma \\ref{degree-2-lemma} states this for a degree-2 vertex in a triangle), whereas Audit.A1703 uses a wrong function aimUsesSide with wrong arguments.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
-   }
+   ]
   },
   "A1746.claim_2": {
    "original": "\\(\\det(xI-S(G))=\\sum_{k=0}^{\\lfloor n/2\\rfloor}(-1)^k b(S(G),k)x^{n-2k}\\), for bipartite \\(G\\).",
@@ -22242,35 +22212,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 96、99 行，首处第 96 行第 7 列：sorry）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Example 3.9 states: \"Let $p=3$, $m=5$ and $k=4$. Then the code $\\C$ is a $[242,6,153]$ code over $\\gf(3)$ with the weight enumerator $1+ 21780^{153}+19844 x^{162}+17424 x^{171}$.\" Both versions faithfully formalise this printed claim (including the misprint $21780^{153}$ without $x$), and are logically equivalent: every field `F` of cardinality 243 is `ZMod 3`-algebra isomorphic to `GaloisField 3 5`, `IsCyclicCode C` follows automatically from `codeC` and `IsPrimitiveRoot pi 242`, `HasMinDist` agrees with pairwise `hammingDist` on a linear code, and the extra arithmetic conjuncts in `claim_1` all evaluate to `True`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3473.claim_11 has no extra hypotheses, whereas Audit.A3473s11.claim_1 adds '0 < 5 ∧ 0 < 4 ∧ Nat.gcd 5 4 = 1 ∧ Odd (5 / Nat.gcd 5 4) ∧ 3 ≤ 5 / Nat.gcd 5 4 ∧ Nat.Prime 3 ∧ Odd 3'.",
-      "why": "The paper does not state these auxiliary hypotheses; Audit.A3473.claim_11 follows the printed text while Audit.A3473s11.claim_1 adds unstated conditions.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3473.claim_19": {
@@ -33035,36 +32976,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 35、36、107 行，首处第 35 行第 7 列：sorry）",
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5、6 行，首处第 5 行第 1 列：set_option maxHeartbeats 4000000）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions faithfully formalize the printed claim in Section 1.1 that \"The effective resistance of an edge is known to be equal to the probability that the edge appears in a random spanning tree of $G$\" for a connected weighted graph (Section 2.1, $w_e > 0$), including the printed omission of the conductance factor $w_e$ on $R_e = (\\chi_u - \\chi_v)^T L^+ (\\chi_u - \\chi_v)$; they differ only in isomorphic representations (`Fin n` with `GrGraph` and the 4 Moore-Penrose conditions vs. `V : Type u` with `SimpleGraph V` and the spectral pseudoinverse).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3808.claim_20 uses custom GrGraph over Fin n with GrMatrix and grResistance, whereas Audit.A3808s20.claim_1 uses Mathlib's SimpleGraph over a general Fintype V with Sym2 V and wgraph.effRes.",
-      "why": "The paper does not state this result as a formal theorem, only mentioning in prose that 'The effective resistance of an edge is known to be equal to the probability that the edge appears in a random spanning tree of G'.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3816.claim_7": {

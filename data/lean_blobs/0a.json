@@ -21044,37 +21044,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3473.claim_16 requires `IsCyclicCode C`, whereas Audit.A3473s16.claim_1 asserts only additive and scalar closure and never requires closure under `cyclicShift`.",
-     ".check/Sub_S3473s16.lean:14:6: error: Tactic `rfl` failed: The left-hand side",
-     ".check/Sub_S3473s16.lean:16:12: error(lean.unknownIdentifier): Unknown constant `Subgroup.order_eq_card_powSubgroup`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First (`Audit.A3473.claim_16`) quantifies universally over any field `F` of cardinality `19683` and any primitive root `pi` (`∀ (F : Type) [Field F] [Fintype F] [Algebra (ZMod 3) F], Fintype.card F = 19683 → ∀ (pi : F), IsPrimitiveRoot pi 19682 →`), asserts `IsCyclicCode C`, and states only `weightEnum C = 1 + Polynomial.C (7439796 ^ 12636) + Polynomial.C 373072310 * Polynomial.X ^ 13122 + Polynomial.C 6908382 * Polynomial.X ^ 13608`. Second (`Audit.A3473s16.claim_1`) fixes `GaloisField 3 9` and a single chosen `primUnit`, omits cyclicity, and adds `wtCount 0 = 1 ∧ wtCount 12636 = 7439796 ∧ wtCount 13122 = 373072310 ∧ wtCount 13608 = 6908382 ∧ (∀ i : Nat, i ≠ 0 → i ≠ 12636 → i ≠ 13122 → i ≠ 13608 → wtCount i = 0)` alongside `weightEnumerator = 1 + (7439796 : Polynomial ℤ) ^ 12636 + 373072310 * Polynomial.X ^ 13122 + 6908382 * Polynomial.X ^ 13608`.",
-      "why": "Example 3.14 states \"Then the code $\\C$ is a $[19682,18,12879]$ code over $\\gf(3)$ with the weight enumerator $1+ 7439796^{12636}+373072310 x^{13122}+6908382 x^{13608}$\" (with Section 1/3 setting \"Let $\\pi$ be a primitive element of the finite field $\\gf(q^s)$\" and calling $\\C$ a \"cyclic code\"). Only the first version keeps the printed statement faithfully (including `7439796 ^ 12636` without `x`, `IsCyclicCode C`, and universal quantification over `F` and `pi`), whereas the second silently inserts the repaired weight-12636 count `wtCount 12636 = 7439796` (contradicting its own `weightEnumerator` formula), omits cyclicity, and fixes a single `primUnit`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "both",
-      "difference": "Audit.A3473.claim_16 defines weightEnum C of type Polynomial ℕ using Polynomial.C (7439796 ^ 12636), whereas Audit.A3473s16.claim_1 defines weightEnumerator of type Polynomial ℤ using (7439796 : Polynomial ℤ) ^ 12636.",
-      "why": "Both authors faithfully copied the paper's misprint $1+ 7439796^{12636}$ as literal exponentiation (`7439796 ^ 12636`) in their polynomial weight enumerators.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3473.claim_17": {

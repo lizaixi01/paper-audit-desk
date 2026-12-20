@@ -4,68 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3816s2
 
-noncomputable def colorRoot (k : Fin 3) : ℂ :=
-  (-(1 / 2 : ℝ) + Complex.I * ((Real.sqrt 3 / 2 : ℝ) : ℂ)) ^ (k : ℕ)
-
-def leftEdges : Finset (Fin 4 × Fin 4) := {(0, 1), (0, 2), (0, 3), (1, 2), (2, 3)}
-
-def rightEdges : Finset (Fin 4 × Fin 4) := {(0, 1), (0, 2), (0, 3), (1, 2), (2, 3), (1, 3)}
-
-def properThreeColoring (E : Finset (Fin 4 × Fin 4)) (f : Fin 4 → Fin 3) : Prop :=
-  ∀ p ∈ E, f p.1 ≠ f p.2
-
-def vertexValue (a b : Fin 4 → ℝ) (i : Fin 4) : ℂ := (a i : ℂ) + Complex.I * (b i : ℂ)
-
-def colorsViaRoots (a b : Fin 4 → ℝ) (f : Fin 4 → Fin 3) : Prop :=
-  ∀ i : Fin 4, vertexValue a b i = colorRoot (f i)
-
-def graphEqs (a b c d : Fin 4 → ℝ) (u : ℝ) (w : Fin 18 → ℝ) : Prop :=
-  a 0 * c 0 - b 0 * d 0 - u ^ 2 = 0 ∧
-  b 0 * c 0 + a 0 * d 0 = 0 ∧
-  c 0 * u - a 0 ^ 2 + b 0 ^ 2 = 0 ∧
-  d 0 * u - 2 * a 0 * b 0 = 0 ∧
-  a 0 * u - c 0 ^ 2 + d 0 ^ 2 = 0 ∧
-  b 0 * u - 2 * d 0 * c 0 = 0 ∧
-  a 1 * c 1 - b 1 * d 1 - u ^ 2 = 0 ∧
-  b 1 * c 1 + a 1 * d 1 = 0 ∧
-  c 1 * u - a 1 ^ 2 + b 1 ^ 2 = 0 ∧
-  d 1 * u - 2 * a 1 * b 1 = 0 ∧
-  a 1 * u - c 1 ^ 2 + d 1 ^ 2 = 0 ∧
-  b 1 * u - 2 * d 1 * c 1 = 0 ∧
-  a 2 * c 2 - b 2 * d 2 - u ^ 2 = 0 ∧
-  b 2 * c 2 + a 2 * d 2 = 0 ∧
-  c 2 * u - a 2 ^ 2 + b 2 ^ 2 = 0 ∧
-  d 2 * u - 2 * a 2 * b 2 = 0 ∧
-  a 2 * u - c 2 ^ 2 + d 2 ^ 2 = 0 ∧
-  b 2 * u - 2 * d 2 * c 2 = 0 ∧
-  a 3 * c 3 - b 3 * d 3 - u ^ 2 = 0 ∧
-  b 3 * c 3 + a 3 * d 3 = 0 ∧
-  c 3 * u - a 3 ^ 2 + b 3 ^ 2 = 0 ∧
-  d 3 * u - 2 * a 3 * b 3 = 0 ∧
-  a 3 * u - c 3 ^ 2 + d 3 ^ 2 = 0 ∧
-  b 3 * u - 2 * d 3 * c 3 = 0 ∧
-  a 0 ^ 2 - b 0 ^ 2 + a 0 * a 2 - b 0 * b 2 + a 2 ^ 2 - b 2 ^ 2 = 0 ∧
-  a 0 ^ 2 - b 0 ^ 2 + a 0 * a 3 - b 0 * b 3 + a 3 ^ 2 - b 3 ^ 2 = 0 ∧
-  a 0 ^ 2 - b 0 ^ 2 + a 0 * a 1 - b 0 * b 1 + a 1 ^ 2 - b 1 ^ 2 = 0 ∧
-  a 1 ^ 2 - b 1 ^ 2 + a 1 * a 2 - b 1 * b 2 + a 2 ^ 2 - b 2 ^ 2 = 0 ∧
-  a 2 ^ 2 - b 2 ^ 2 + a 2 * a 3 - b 2 * b 3 + a 3 ^ 2 - b 3 ^ 2 = 0 ∧
-  2 * a 0 * b 0 + a 0 * b 1 + a 1 * b 0 + 2 * a 1 * b 1 = 0 ∧
-  2 * a 1 * b 1 + a 1 * b 2 + a 2 * b 1 + 2 * a 2 * b 2 = 0 ∧
-  2 * a 0 * b 0 + a 0 * b 2 + a 1 * b 0 + 2 * a 2 * b 2 = 0 ∧
-  2 * a 0 * b 0 + a 0 * b 3 + a 3 * b 0 + 2 * a 3 * b 3 = 0 ∧
-  2 * a 2 * b 2 + a 2 * b 3 + a 3 * b 2 + 2 * a 3 * b 3 = 0 ∧
-  (∑ i : Fin 18, w i ^ 2) = 0
-
-def extraEdgeEqs (a b : Fin 4 → ℝ) : Prop :=
-  a 1 ^ 2 - b 1 ^ 2 + a 1 * a 3 - b 1 * b 3 + a 3 ^ 2 - b 3 ^ 2 = 0 ∧
-  2 * a 1 * b 1 + a 1 * b 3 + a 3 * b 1 + 2 * a 3 * b 3 = 0
-
+open scoped BigOperators
+structure FigureAssignment where
+  a : Fin 4 → ℝ
+  b : Fin 4 → ℝ
+  c : Fin 4 → ℝ
+  d : Fin 4 → ℝ
+  u : ℝ
+  w : Fin 18 → ℝ
+def nonzero (p : FigureAssignment) : Prop :=
+  p.a≠0 ∨ p.b≠0 ∨ p.c≠0 ∨ p.d≠0 ∨ p.u≠0 ∨ p.w≠0
+def vertex (p : FigureAssignment) (i : Fin 4) : Prop :=
+  p.a i*p.c i-p.b i*p.d i-p.u^2=0 ∧ p.b i*p.c i+p.a i*p.d i=0 ∧
+  p.c i*p.u-p.a i^2+p.b i^2=0 ∧ p.d i*p.u-2*p.a i*p.b i=0 ∧
+  p.a i*p.u-p.c i^2+p.d i^2=0 ∧ p.b i*p.u-2*p.d i*p.c i=0
+def edges : List (Fin 4×Fin 4) := [(0,2),(0,3),(0,1),(1,2),(2,3)]
+def realEdge (p : FigureAssignment) (i j : Fin 4) : ℝ :=
+  p.a i^2-p.b i^2+p.a i*p.a j-p.b i*p.b j+p.a j^2-p.b j^2
+def imagEdge (p : FigureAssignment) (i j : Fin 4) : ℝ :=
+  2*p.a i*p.b i+p.a i*p.b j+p.a j*p.b i+2*p.a j*p.b j
+def printedEdge (p : FigureAssignment) : ℝ :=
+  2*p.a 0*p.b 0+p.a 0*p.b 2+p.a 1*p.b 0+2*p.a 2*p.b 2
+def isLeft (p : FigureAssignment) : Prop :=
+  (∀ i,vertex p i) ∧ (∀ ij∈edges,realEdge p ij.1 ij.2=0) ∧
+  imagEdge p 0 1=0 ∧ imagEdge p 1 2=0 ∧ printedEdge p=0 ∧
+  imagEdge p 0 3=0 ∧ imagEdge p 2 3=0 ∧ (∑ i,p.w i^2)=0
+def isRight (p : FigureAssignment) : Prop :=
+  isLeft p ∧ realEdge p 1 3=0 ∧ imagEdge p 1 3=0
+def normalized (p : FigureAssignment) : Prop := isLeft p ∧ p.u=1 ∧ p.w=0
+def colors (p : FigureAssignment) : Prop :=
+  (∀ i,(Complex.mk (p.a i) (p.b i))^3=1) ∧
+  (∀ ij∈edges,(p.a ij.1,p.b ij.1)≠(p.a ij.2,p.b ij.2))
+noncomputable def claimedRe : Fin 4 → ℝ := ![-(1/2),1,-(1/2),1]
+noncomputable def claimedIm : Fin 4 → ℝ := ![-Real.sqrt 3/2,0,Real.sqrt 3/2,0]
 def claim_1 : Prop :=
-  (∀ f : Fin 4 → Fin 3, properThreeColoring leftEdges f ↔
-    ∃ a b c d : Fin 4 → ℝ, ∃ w : Fin 18 → ℝ,
-      graphEqs a b c d 1 w ∧ (∀ i : Fin 18, w i = 0) ∧ colorsViaRoots a b f) ∧
-  (∀ a b c d : Fin 4 → ℝ, ∀ u : ℝ, ∀ w : Fin 18 → ℝ,
-    graphEqs a b c d u w → extraEdgeEqs a b →
-    (∀ i : Fin 4, a i = 0 ∧ b i = 0 ∧ c i = 0 ∧ d i = 0) ∧ u = 0 ∧ (∀ i : Fin 18, w i = 0))
+  Nat.card {p : FigureAssignment // normalized p}=6 ∧
+  (∀ p,normalized p → colors p) ∧
+  (∃ p,normalized p ∧ p.a=claimedRe ∧ p.b=claimedIm) ∧
+  ¬ ∃ p,nonzero p ∧ isRight p
 
 end Audit.A3816s2
