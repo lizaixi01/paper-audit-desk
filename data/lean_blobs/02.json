@@ -49558,6 +49558,32 @@
   "A8053.claim_1": {
    "original": "For any non-negative real numbers y_1, ..., y_t, the following holds: sum_{i=1}^t y_i / sqrt(sum_{j=1}^i y_j) <= 2 sqrt(sum_{i=1}^t y_i).",
    "plain": "附录引用 Auer00 的平方根求和引理。将原文 1 到 t 的有限序列平移为 Lean 的 0 到 n-1，对任意长度及任意非负序列证明完整不等式。全零前缀按实数除法的零分母约定取零；这是原文允许非负项时需要的边界约定。附有逐步平方根增量界与有限和归纳证明。本次仅提交此引理，其他结论尚未提交，不声称全篇覆盖。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8053,
+     "verdict": "ok",
+     "note": "The paper states: \"For any non-negative real numbers y_1, ..., y_t, ... sum_{i=1}^t y_i / sqrt(sum_{j=1}^i y_j) <= 2 sqrt(sum_{i=1}^t y_i).\" Lean uses the harmless zero-based reindexing y_i ↦ y_{i+1} and preserves the non-negativity hypothesis and the non-strict bound with factor 2. If an inner sum is zero, all its nonnegative summands—and hence the current numerator—are zero, so Lean's 0/0 = 0 gives the natural zero contribution rather than changing any nondegenerate case.",
+     "readback": "For every natural number n and every real sequence y, if y_i ≥ 0 for all i < n, then the finite sum over i = 0,...,n−1 of y_i divided by the square root of the sum of y_0 through y_i is at most 2 times the square root of the sum of y_0 through y_{n−1}.",
+     "at": "2026-12-20T15:25:43Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8053,
+    "at": "2026-12-20T15:25:43Z",
+    "module": "Audit.A8053",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6-astra",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
