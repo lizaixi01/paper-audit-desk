@@ -113411,8 +113411,8 @@
   "wzhyhxn": {
    "user": "wzhyhxn",
    "points": 1383,
-   "todo": 57,
-   "wait": 103,
+   "todo": 56,
+   "wait": 104,
    "done": 61,
    "act_papers": 7,
    "claimed": 0,
@@ -113975,12 +113975,6 @@
        "why": "The paper states: \"Then, the expected value of the policy under Q-value from Eqn~\\ref{eqn:modified_policy_eval} at iteration $k+1$, $\\E_{d^\\behavior(\\ba)}[\\hat{V}^{k+1}(\\bs)] = \\E_{d^\\behavior(\\bs), \\policy(\\ba|\\bs)}[\\hat{Q}^{k+1}(\\bs, \\ba)]$, lower-bounds the corresponding tabular value, $\\E_{d^\\be"
       },
       {
-       "id": "A4284.claim_1",
-       "k": "disputed",
-       "label": "Theorem D.3",
-       "why": "Theorem D.3 states: \"For any policy $\\policy(\\ba|\\bs)$, any $\\alpha > 0$, and for all $k > 0$, the value of the policy., $\\hat{V}^{k+1}_\\nu$ under Q-function iterates from $\\nu-$CQL, $\\hat{Q}^{k+1}_\\nu(\\bs, \\ba)$ is guaranteed to be a lower bound on the exact value iterate, $\\hat{V}^{k+1}$, only if "
-      },
-      {
        "id": "A7651.claim_1",
        "k": "pending",
        "label": "Theorem 3.2"
@@ -113989,6 +113983,11 @@
        "id": "A7651.claim_2",
        "k": "pending",
        "label": "Theorem 3.1"
+      },
+      {
+       "id": "A8767.claim_1",
+       "k": "pending",
+       "label": "Theorem D.3"
       },
       {
        "id": "A3829.claim_1",
@@ -114090,7 +114089,7 @@
        "id": "A3730.claim_4",
        "label": "Theorem D.3",
        "why": "Printed: \"For any policy $\\policy(\\ba|\\bs)$, any $\\alpha > 0$, and for all $k > 0$, the value of the policy., $\\hat{V}^{k+1}_\\nu$ ... is guaranteed to be a lower bound on the exact value iterate, $\\hat{V}^{k+1}$, only if $\\nu(\\ba|\\bs) = \\behavior(\\ba|\\bs)$.\" The guarantee is a worst-case statement over all π (the proof solves max_ν min_π), but the Lean scopes ∀π, α, k outside the implication, so a single policy's single-iteration bound is claimed to force ν = β; that is false, since for π = β th",
-       "replacement": "A4284",
+       "replacement": "A8767",
        "matched": true
       },
       {
@@ -114146,7 +114145,7 @@
        "id": "A3735.claim_4",
        "label": "Theorem D.3",
        "why": "Printed: \"For any policy $\\pi(a|s)$, any $\\alpha>0$, and for all $k>0$, the value of the policy., $\\hat{V}^{k+1}_\\nu$ ... is guaranteed to be a lower bound on the exact value iterate, $\\hat{V}^{k+1}$, only if $\\nu(a|s)=\\pi_\\beta(a|s)$\", and the proof makes the worst-case reading explicit: \"we solve the following concave-convex maxmin optimization problem, that computes a $\\nu$ for which a lower-bound is guaranteed for \\textit{all} choices of $\\mu(a|s)$\". The Lean puts π outside the implication, ",
-       "replacement": "A4284",
+       "replacement": "A8767",
        "matched": true
       },
       {
@@ -114358,6 +114357,13 @@
        "why": "The sign hypothesis on the tradeoff factor α. Audit.A3829.claim_7 assumes strict positivity: `0 < γ → γ < 1 → 0 < α → 0 ≤ Cr → 0 ≤ CT → 0 ≤ Rmax →`; Audit.A3829s7.claim_1 assumes only `0 ≤ Rmax → 0 ≤ α → 0 ≤ Cr → 0 ≤ CT →`. Hence claim_1 also asserts the α = 0 case (πstar maximizes the plain empiric；First: '0 < \\u03b1 \\u2192' with no \\u03b4 variable, Cr/CT free. Second: '0 < \\u03b4 \\u2192 \\u03b4 < 1 \\u2192 ... 0 \\u2264 \\u03b1 \\u2192', with Cr/CT as C_{r,\\u03b4}/C_{T,\\u03b4}.",
        "replacement": "A4255",
        "matched": true
+      },
+      {
+       "id": "A4284.claim_1",
+       "label": "Theorem D.3",
+       "why": "Theorem D.3 states: \"For any policy $\\policy(\\ba|\\bs)$, any $\\alpha > 0$, and for all $k > 0$, the value of the policy., $\\hat{V}^{k+1}_\\nu$ under Q-function iterates from $\\nu-$CQL, $\\hat{Q}^{k+1}_\\nu(\\bs, \\ba)$ is guaranteed to be a lower bound on the exact value iterate, $\\hat{V}^{k+1}$, only if $\\nu(\\ba|\\bs) = \\behavior(\\ba|\\bs)$.\" In `claim_1`, `M`, `π`, `q0`, `γ`, `α`, and `k` are universally quantified outside the implication `(... → ν = β)` instead of inside the antecedent, turning the c",
+       "replacement": "A8767",
+       "matched": true
       }
      ],
      "stages": [
@@ -114367,8 +114373,8 @@
       6,
       10
      ],
-     "todo": 3,
-     "wait": 8,
+     "todo": 2,
+     "wait": 9,
      "done": 10,
      "act": true
     },
