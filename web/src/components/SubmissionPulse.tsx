@@ -21,7 +21,7 @@ export default function SubmissionPulse({ updated, summary, loading, retry }: {
   return (
     <div ref={ref} id="trend" className="pulse-slot" data-contents-anchor="" tabIndex={-1} role="group" aria-label="提交趋势">
       {!mounted || !updated || (!summary && loading) ? <Skeleton rows={1} height={268} />
-        : summary ? <Pulse updated={summary.updated} forms={summary.submissions} />
+        : summary ? <Pulse updated={summary.as_of} forms={summary.submissions} />
           : snapshot ? <SnapshotPulse updated={updated} /> : <ErrorBar onRetry={retry} />}
     </div>
   )

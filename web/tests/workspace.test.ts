@@ -54,6 +54,8 @@ describe('个人进度', () => {
     expect(prompt).toContain('preview=true')
     expect(JSON.parse(prompt.split('\n').at(-1)!)).toEqual({ paper: id, note })
     expect(checkPaper(id, [], [], [{ id, status: 'accepted' }]).kind).toBe('task')
+    const requested = 'doi:10.5277/oa160312'
+    expect(checkPaper(requested, [], [], [{ id, requested_doi: requested, status: 'pending' }]).kind).toBe('pending')
     const lookup = recommendPrompt(id, '', true)
     expect(lookup).not.toContain('preview=false')
     expect(lookup).not.toContain('desk.py add')

@@ -97,6 +97,19 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual(summary['completed'], len(lean_desk.audited_papers(lean)))
         self.assertTrue(all(set(f) <= {'id', 'paper', 'user', 'at', 'all_skipped'} for f in summary['submissions']))
 
+    def test_personal_summary_keeps_progress_and_loads_explanations_later(self):
+        data = web_data.SOURCE.parent
+        people = web_data.profiles(data)
+        full = json.loads((data / 'progress.json').read_text())
+        self.assertEqual(people['progress']['users'].keys(), full['users'].keys())
+        for name, user in full['users'].items():
+            short = people['progress']['users'][name]
+            self.assertEqual(short.get('duties'), user.get('duties'))
+            for a, b in zip(short['papers'], user['papers'], strict=True):
+                self.assertEqual(a['historyCount'], len(b.get('history', [])))
+                self.assertEqual(a['rows'], [{'id': r['id'], 'k': r['k']} for r in b['rows']])
+        self.assertEqual(len(people['proposals']), len(json.loads((data / 'proposals.json').read_text())))
+
     def test_recommendations_appeals_and_submission_window(self):
         import ai_desk
         import lean_desk
@@ -107,7 +120,8 @@ class DashboardTest(unittest.TestCase):
               mock.patch.object(ai_desk, 'todo', return_value=([('appeal', CLAIM)], [], [], [], [], [])),
               mock.patch.object(lean_desk, 'audited_papers', return_value={})):
             result = web_data.dashboard(dict(forms=forms, claims={}))
-        self.assertEqual([f['id'] for f in result['submissions']], ['first', 'last'])
+        self.assertEqual(result['as_of'], '2026-05-02 20:11')
+        self.assertEqual([f['id'] for f in result['submissions']], ['first', 'last', 'later'])
         self.assertEqual(result['queue']['review']['items'][0]['tag'], '申诉')
         self.assertEqual(result['queue']['screen']['items'][0]['id'], '#11')
 

@@ -12,7 +12,7 @@ import Skeleton from './Skeleton'
 
 /** 推荐之后会怎样：第 1 步机器人当场做，第 2 步审计台 AI，通常一小时内。 */
 const FLOW: Array<{ title: string; text: string }> = [
-  { title: '机器人查一遍', text: '先查编号、重复推荐和 DeepMind 的形式化记录。没有 arXiv 版本的用 DOI，核实后先登记。缺论文信息或公开全文时，系统会自动补取，拿到公开 PDF 后才送审。' },
+  { title: '机器人查一遍', text: '先查编号、重复推荐和 DeepMind 的形式化记录。没有 arXiv 版本的用 DOI，核实后先登记。标题、作者或公开全文有缺失时，系统会自动补查，拿到公开 PDF 后才送审。' },
   { title: '审计台 AI 判断', text: '读摘要，判断主要结论是不是严格推导出的数学结果、能不能忠实地写成 Lean 命题（物理、工程论文也可以，会注明 Lean 不核对的建模假设），列出要用的 Mathlib 定义，并在 Mathlib 源码里逐个核对。通常一小时内回复在 issue 里。' },
   { title: '进待领池', text: '能审计的放进待领池，网站上显示 AI 写的「要形式化的结论」和你的推荐理由。之后别人审完这篇，或找到实质性问题，你得 5 × 知名度倍数的推荐分（每篇一次）。' },
 ]
@@ -21,7 +21,7 @@ const CHECK_TEXT: Record<string, string> = {
   bad: '看不出 arXiv 编号或 DOI：写成 2501.01234、10.3390/photonics13010070，或粘贴 arXiv、doi.org 链接。',
   task: '这篇已经在论文池里了。让 AI 查一下谁在审、审到哪一步了。',
   audited: '这篇已经审过，结果在「论文」页。',
-  waiting_metadata: '这个 DOI 已登记。系统会自动补取论文信息和公开全文，不用重复推荐。',
+  waiting_metadata: '这个 DOI 已登记。系统会自动查标题、作者和公开全文，不用重复推荐。',
   waiting_pdf: '这篇已登记。系统会自动补取公开 PDF，拿到全文后再送审，不用重复推荐。',
   pending: '这篇已经有人推荐，正在等审计台 AI 判断。',
 }
@@ -41,13 +41,13 @@ export default function RecommendSection() {
   const proposals = useMemo(() => data.proposals || [], [data.proposals])
   const check = useMemo(() => checkPaper(ref, tasks, papers, proposals), [ref, tasks, papers, proposals])
   const recent = useMemo(() => [...proposals].reverse().slice(0, 10), [proposals])
-  const loaded = data.tasks && data.papers && data.proposals
+  const loaded = !!(data.tasks && data.papers && data.proposals)
   const ready = loaded && (check.kind === 'ok' || check.kind === 'rejected')
 
   const me = useDefaultUser()
   const paperId = paperRef(ref)
-  const lookup = !!paperId && !ready
-  const prompt = check.kind === 'bad' ? '' : recommendPrompt(paperId, note, lookup)
+  const lookup = loaded && !!paperId && !ready
+  const prompt = check.kind === 'bad' || (paperId && !loaded) ? '' : recommendPrompt(paperId, note, lookup)
   const issue = ready && paperId ? new URL(recommendIssueUrl(paperId, note)) : null
 
   return (
@@ -68,7 +68,7 @@ export default function RecommendSection() {
             </Link>
           </div>
           {error && <ErrorBar onRetry={retry} />}
-          <div className="recommend-grid mt-6">
+          <div className="recommend-grid mt-6" aria-busy={!loaded}>
             <div className="recommend-entry">
               <form
                 className="max-w-2xl space-y-5"
@@ -93,7 +93,7 @@ export default function RecommendSection() {
                 </label>
                 <p id="check-msg" className="min-h-6 text-sm leading-6" aria-live="polite">
                   {!loaded ? (
-                    <span className="text-dim">{loading ? '正在核对已有记录…' : '未能加载全部记录，请重试。'}</span>
+                    <span className="text-dim">{error ? '未能加载全部记录，请重试。' : '正在核对已有记录…'}</span>
                   ) : check.kind === 'ok' ? (
                     <span className="text-mineral">
                       <a className="link-quiet" href={paperUrl(check.id)} target="_blank" rel="noreferrer">{check.id}</a>{' '}
@@ -158,13 +158,13 @@ export default function RecommendSection() {
               <section className="issue-preview" aria-labelledby="issue-preview-title">
                 <div className="issue-heading">
                   <h3 id="issue-preview-title">推荐预览</h3>
-                  <span key={check.kind} data-ready={!!issue}>{!ref.trim() ? '待填写' : issue ? '可提交' : check.kind === 'bad' ? '检查编号' : '已有记录'}</span>
+                  <span key={check.kind} data-ready={!!issue}>{!ref.trim() ? '待填写' : !loaded ? '核对中' : issue ? '可提交' : check.kind === 'bad' ? '检查编号' : '已有记录'}</span>
                 </div>
                 <div className="issue-draft">
                   <div>
                     <span>公开标题</span>
                     {issue ? <code>{issue.searchParams.get('title')}</code> :
-                      <p>{paperId ? paperId + ' 已有记录，暂不生成推荐。' : '填写有效编号后自动生成'}</p>}
+                      <p>{!loaded ? '正在核对已有记录…' : paperId ? paperId + ' 已有记录，暂不生成推荐。' : '填写有效编号后自动生成'}</p>}
                   </div>
                   <div>
                     <span>正文</span>
@@ -175,9 +175,9 @@ export default function RecommendSection() {
                 <p>选择手动提交时，会先打开 GitHub 草稿。</p>
               </section>
               <h3 className="mb-4 text-base font-semibold">最近的推荐</h3>
-              {loading && !data.proposals ? (
+              {(!loaded && !error) || (loading && !data.proposals) ? (
                 <Skeleton rows={4} />
-              ) : recent.length ? (
+              ) : error && !data.proposals ? null : recent.length ? (
                 <ul className="divide-y divide-line border-y border-line">
                   {recent.map((p, i) => {
                     const st = STATUS_LABEL[str(p.status)] || { label: str(p.status), tone: 'neutral' as const }

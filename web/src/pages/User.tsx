@@ -27,6 +27,7 @@ import ErrorBar from '../components/ErrorBar'
 import Heatmap, { type HeatmapHandle } from '../components/Heatmap'
 import PioneerBadge, { pioneerNo } from '../components/PioneerBadge'
 import MathText from '../components/MathText'
+import { snapshot } from '../lib/content'
 import MyProgress, { ProgressQuery } from '../components/MyProgress'
 import { REPO } from '../lib/site'
 import type { LeaderboardEntry } from '../lib/types'
@@ -55,11 +56,17 @@ const stamp = (iso: string): number => {
  * 选人只改 ?u= 并用 replaceState 替换历史，返回键不会把人一个个退回去。
  */
 export default function User() {
-  const { data, loading, error, stale, retry } = useData(
-    ['activity', 'leaderboard', 'tasks', 'claims', 'directions', 'badges', 'lean_credits', 'proposals', 'progress'],
-    ['activity'],
-    ['progress'],   // 「我的进度」有自己的骨架屏，其余先显示
+  const files = snapshot ? ['tasks', 'proposals', 'progress'] as const : ['profiles'] as const
+  const { data: base, loading, error, stale, retry } = useData(
+    ['activity', 'leaderboard', 'claims', 'directions', 'badges', 'lean_credits', ...files],
+    ['activity', 'claims', 'lean_credits', ...files],
   )
+  const data = {
+    ...base,
+    tasks: base.profiles?.tasks ?? base.tasks,
+    proposals: base.profiles?.proposals ?? base.proposals,
+    progress: base.profiles?.progress ?? base.progress,
+  }
   const [params, setParams] = useSearchParams()
   const me = useDefaultUser()
   const [peopleQ, setPeopleQ] = useVisitState('peopleQ', '')
@@ -286,7 +293,7 @@ export default function User() {
                 hint={<span>数据随机器人同步更新</span>}>
                 <ProgressQuery user={isMe ? current.user : ''} />
                 {loading && !data.progress ? <Skeleton rows={3} height={56} />
-                  : <MyProgress key={current.user} data={data.progress} user={current.user} isMe={isMe}
+                  : <MyProgress key={current.user} data={data.progress} compact={!!base.profiles} user={current.user} isMe={isMe}
                       proposals={data.proposals} credits={data.lean_credits} claims={data.claims}
                       showRecommended={params.get('view') === 'recommended'} />}
               </Section>

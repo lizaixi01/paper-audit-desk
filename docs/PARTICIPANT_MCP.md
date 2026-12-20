@@ -49,10 +49,13 @@ echo "$PWD/tools/desk_mcp.py"
 
 | 返回字段 | 怎么看 |
 | --- | --- |
+| `overview` | 和网页上的四个数字对应。待处理按复核条数加待办论文篇数算，有待办的论文只归到待处理 |
 | `todo` | 已经分配的复核排在最前面，再看自己需要提交或修正的论文。每项都有下一步 |
 | `waiting` | 在等别人或系统处理，不用重交 |
 | `papers` | 按篇汇总自己的提交。全篇主结论进度看 `audit.finished` 和 `audit.total`，只在 `audit.complete` 为真时算审完 |
 | `recommended` | 每篇的最新推荐、回执、状态和推荐分 |
+
+只想查询时，命令行可以运行 `python3 tools/desk.py mine --read-only --json`。它不会领题、提交或关闭 issue。
 
 推荐时告诉 AI “帮我推荐这篇论文，先查重”。先用 `recommend_paper({"paper":"2501.01234","note":"检查定理 2 的适用条件"})` 预览。只在用户授权且结果为 `ready` 时，把相同参数加上 `"preview":false` 提交一次。它会用当前 GitHub 账号公开发布。收到 `pending` 就按回执查询，等待全文或 AI 判断时不用重复推荐。
 

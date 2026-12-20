@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useData } from '../lib/useData'
+import ErrorBar from './ErrorBar'
 import { fmtInt } from '../lib/format'
 import { paperUrl } from '../lib/site'
 import MathText from './MathText'
@@ -39,7 +41,7 @@ function paperState(p: ProgressPaper): Exclude<Filter, 'all'> | 'history' {
 }
 
 type Props = {
-  data?: ProgressData | null; user: string; isMe: boolean; showRecommended?: boolean
+  data?: ProgressData | null; compact: boolean; user: string; isMe: boolean; showRecommended?: boolean
   proposals?: Proposal[] | null; credits?: LeanCredit[] | null; claims?: Record<string, Claim> | null
 }
 
@@ -52,7 +54,14 @@ export function ProgressQuery({ user = '' }: { user?: string }) {
   )
 }
 
-export default function MyProgress({ data, user, isMe, proposals, credits, claims, showRecommended }: Props) {
+export default function MyProgress({ data: summary, compact, user, isMe, proposals, credits, claims, showRecommended }: Props) {
+  const [expanded, setExpanded] = useState(false)
+  const files = compact && expanded ? ['progress'] as const : [] as const
+  const details = useData(files, files)
+  const data = details.data.progress ?? summary
+  const more = compact && !details.data.progress
+  const pendingDetail = details.error ? <ErrorBar message="没取到结论详情" onRetry={details.retry} /> :
+    <p className="py-3 text-dim" role="status">正在加载结论详情…</p>
   const who = isMe ? '你' : ' @' + user + ' '
   const me: ProgressUser | undefined = data?.users?.[user.toLowerCase()]
   const counts = useMemo(() => auditCounts(credits), [credits])
@@ -105,13 +114,13 @@ export default function MyProgress({ data, user, isMe, proposals, credits, claim
   return (
     <div className="my-progress" data-my-progress={user}>
       <div className="mp-tiles" role="group" aria-label="选择要看的进度">
-        <Tile tone="todo" value={pending} label="待处理" note={duties.length + ' 条复核 · ' + byFilter.todo.length + ' 篇论文'}
+        <Tile tone="todo" value={data ? pending : undefined} label="待处理" note={duties.length + ' 条复核 · ' + byFilter.todo.length + ' 篇论文'}
           active={filter === 'todo'} onClick={() => select('todo')} />
-        <Tile tone="wait" value={byFilter.wait.length} label="等结果" note="暂时不用动手"
+        <Tile tone="wait" value={data ? byFilter.wait.length : undefined} label="等结果" note="暂时不用动手"
           active={filter === 'wait'} onClick={() => select('wait')} />
-        <Tile tone="good" value={byFilter.done.length} label="已结束" note="个人提交都已结束"
+        <Tile tone="good" value={data ? byFilter.done.length : undefined} label="已结束" note="个人提交都已结束"
           active={filter === 'done'} onClick={() => select('done')} />
-        <Tile tone="good" value={recommended.length} label="推荐论文" note={admitted + ' 篇已入池'}
+        <Tile tone="good" value={proposals && credits ? recommended.length : undefined} label="推荐论文" note={admitted + ' 篇已入池'}
           active={filter === 'recommended'} onClick={() => select('recommended')} />
       </div>
       <div className="mp-actions">
@@ -149,7 +158,8 @@ export default function MyProgress({ data, user, isMe, proposals, credits, claim
           </div>}
           {list.length ? (
             <div className="mp-papers">
-              {list.slice(0, shown).map((p) => <PaperCard key={p.paper} data={data} paper={p} who={who} audit={counts.get(p.paper)} />)}
+              {list.slice(0, shown).map(p => <PaperCard key={p.paper} data={data} paper={p} who={who}
+                audit={counts.get(p.paper)} pending={more ? pendingDetail : null} load={() => setExpanded(true)} />)}
             </div>
           ) : !showDuties && (
             <p className="py-4 text-base text-dim">{filter === 'todo' ? '现在没有待办。' : '这一类没有论文。'}</p>
@@ -160,7 +170,6 @@ export default function MyProgress({ data, user, isMe, proposals, credits, claim
             </button>
           )}
         </>}
-
     </div>
   )
 }
@@ -198,13 +207,13 @@ function Duties({ duties, who }: { duties: ProgressDuty[]; who: string }) {
 }
 
 function Tile({ tone, value, label, note, active, onClick }: {
-  tone: ProgressTone; value: number; label: string; note: string; active: boolean; onClick: () => void
+  tone: ProgressTone; value?: number; label: string; note: string; active: boolean; onClick: () => void
 }) {
   return (
     <button type="button" className="mp-tile" data-tone={tone} aria-pressed={active} onClick={onClick}>
       <span className="mp-tile-label"><span className="mp-dot" data-tone={tone} aria-hidden="true" />{label}</span>
-      <span><span className="mp-tile-value num">{fmtInt(value)}</span> <span className="text-sm text-dim">{tone === 'todo' ? '项' : '篇'}</span></span>
-      <span className="mp-tile-note">{note}</span>
+      <span><span className="mp-tile-value num">{value === undefined ? '—' : fmtInt(value)}</span> <span className="text-sm text-dim">{tone === 'todo' ? '项' : '篇'}</span></span>
+      <span className="mp-tile-note">{value === undefined ? '等数据更新' : note}</span>
     </button>
   )
 }
@@ -220,7 +229,9 @@ function ToneBar({ counts, total, big }: { counts: Record<ProgressTone, number>;
   )
 }
 
-function PaperCard({ data, paper, who, audit }: { data: ProgressData; paper: ProgressPaper; who: string; audit?: AuditCount }) {
+function PaperCard({ data, paper, who, audit, pending, load }: {
+  data: ProgressData; paper: ProgressPaper; who: string; audit?: AuditCount; pending: React.ReactNode; load: () => void
+}) {
   const [expanded, setExpanded] = useState(false)
   const counts = toneCounts(data, paper.rows)
   const total = paper.rows.length
@@ -270,10 +281,11 @@ function PaperCard({ data, paper, who, audit }: { data: ProgressData; paper: Pro
       ) : null}
 
       {total > 0 && (
-        <details className="mp-detail" onToggle={e => setExpanded(e.currentTarget.open)}>
+        <details className="mp-detail" onToggle={e => { setExpanded(e.currentTarget.open); if (e.currentTarget.open) load() }}>
           <summary>看每条结论</summary>
           <ToneBar counts={counts} total={total} />
-          {expanded && groups.map(([k, rows]) => {
+          {expanded && pending}
+          {expanded && !pending && groups.map(([k, rows]) => {
             const kind = data.kinds[k]
             return (
               <div key={k} className="mp-group">
@@ -296,21 +308,24 @@ function PaperCard({ data, paper, who, audit }: { data: ProgressData; paper: Pro
           })}
         </details>
       )}
-      {paper.history?.length ? <PaperHistory rows={paper.history} /> : null}
+      {(paper.historyCount || paper.history?.length) ? <PaperHistory load={load} count={paper.historyCount} rows={paper.history || []} pending={pending} /> : null}
     </article>
   )
 }
 
-function PaperHistory({ rows }: { rows: ProgressHistoryRow[] }) {
+function PaperHistory({ rows, count, pending, load }: {
+  rows: ProgressHistoryRow[]; count?: number; pending: React.ReactNode; load: () => void
+}) {
   const [open, setOpen] = useState(false)
   const groups = [
     { label: '新版未找到对应标签', matched: false },
     { label: '新版有对应标签或跳过说明', matched: true },
   ]
   return (
-    <details className="mp-detail" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>看历史版本（{fmtInt(rows.length)} 条）</summary>
-      {open && groups.map(({ label, matched }) => {
+    <details className="mp-detail" onToggle={e => { setOpen(e.currentTarget.open); if (e.currentTarget.open) load() }}>
+      <summary>看历史版本（{fmtInt(count ?? rows.length)} 条）</summary>
+      {open && pending}
+      {open && !pending && groups.map(({ label, matched }) => {
         const items = rows.filter((r) => r.matched === matched)
         return items.length > 0 && (
           <div className="mp-group" key={label}>

@@ -33,7 +33,7 @@ export default function AiTodoPanel({ ready, summary, loading, retry, stale }: {
   return <div ref={ref}>
     {!mounted || (loading && !summary) ? <Skeleton rows={4} height={56} />
       : summary ? <>
-        {stale && <p role="status">待办数据截至 {summary.updated} <button type="button" className="link-quiet" onClick={retry}>刷新</button></p>}
+        {stale && <p role="status">待办数据截至 {summary.as_of} <button type="button" className="link-quiet" onClick={retry}>刷新</button></p>}
         <Queue {...summary} />
       </> : snapshot ? <SnapshotQueue /> : <ErrorBar message="还没取到待办记录" onRetry={retry} />}
   </div>

@@ -449,6 +449,7 @@ export interface ProgressPaper {
   rows: ProgressRow[]
   /** 历史提交的条目，不进进度条或待办。旧数据没有。 */
   history?: ProgressHistoryRow[]
+  historyCount?: number
   missing?: string[]
   /** 领了还没交：领取时间 */
   claimed?: string
@@ -494,6 +495,7 @@ export interface DashboardData {
   schema: 1
   updated: string
   completed: number
+  as_of: string
   submissions: LeanForm[]
   usage: AiUsageRow[]
   legacy: number
@@ -506,6 +508,7 @@ export interface DashboardData {
 
 export interface DataMap {
   dashboard: DashboardData
+  profiles: { tasks: Task[]; proposals: Proposal[]; progress: ProgressData }
   bulletin: BulletinData
   activity: ActivityData
   overview: Overview

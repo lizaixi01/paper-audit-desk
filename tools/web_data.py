@@ -5,6 +5,7 @@
   页面先用它把列表、筛选、KPI、状态标签都显示出来。
 - lean_detail.json：展开、搜索时才用的文字：命题标题（label）、白话说明（plain）、跳过的结论（skipped）。
   约 2MB，论文页等列表出来后在后台取。
+- profiles.json 汇总个人进度，展开时再加载完整评语。
 - dashboard.json 由巡检调度器给出各类待办和最近的趋势数据。
 - lean_list.json：旧页面兼容用的状态字段，删掉网页不读的长文本和上面的展示文字。
 - bulletin.json：公告栏弹窗要的那点数据（十几 KB），从 tasks、lean_credits、findings、activity、overview 里
@@ -26,7 +27,7 @@ import lean_store
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'data' / 'lean.json'
 NAMES = {'index': 'lean_index.json', 'detail': 'lean_detail.json', 'list': 'lean_list.json', 'bulletin': 'bulletin.json',
-         'dashboard': 'dashboard.json'}
+         'dashboard': 'dashboard.json', 'profiles': 'profiles.json'}
 
 # 命题顶层：论文原文摘录、给重写第二版的提示，网页不显示。
 DROP_CLAIM = {'original', 'second_hint'}
@@ -165,6 +166,25 @@ def bulletin_or_none(data: Path) -> dict | None:
         return None
 
 
+def profiles(data: Path) -> dict | None:
+    """个人页先显示进度。只收录在领论文的标题和推荐的公开状态，展开时再读原有 progress.json。"""
+    def read(name):
+        return json.loads((data / (name + '.json')).read_text(encoding='utf-8'))
+
+    if not all((data / (n + '.json')).exists() for n in ('progress', 'tasks', 'claims', 'proposals')):
+        return None
+    progress = read('progress')
+    for user in progress['users'].values():
+        for p in user['papers']:
+            p['rows'] = [_pick(row, ('id', 'k')) for row in p['rows']]
+            p['historyCount'] = len(p.pop('history', []))
+    active = {pid for pid, claim in read('claims').items() if claim.get('status') in ('claimed', 'check')}
+    tasks = [_pick(t, ('id', 'title', 'topic')) for t in read('tasks') if t['id'] in active]
+    proposals = [_pick(p, ('id', 'requested_doi', 'title', 'user', 'issue', 'at', 'status', 'why'))
+                 for p in read('proposals')]
+    return dict(progress=progress, tasks=tasks, proposals=proposals)
+
+
 def dashboard(lean: dict) -> dict:
     """直接读巡检的实际待办。返回每类总数与展开时可见的前 30 件，不下发命题源码。"""
     import ai_desk
@@ -208,12 +228,16 @@ def dashboard(lean: dict) -> dict:
     alerts = sorted({name for r in latest.values() for name in r.get('auth_errors') or {}})
     # 在北京时间下按小时分组。沿用看板统计时刻，保留最近 36 小时内的提交。
     stamp = ci.load('overview.json', {})['updated']
-    end = datetime.fromisoformat(stamp.replace(' ', 'T') + ':59+08:00')
+    # overview 只在统计值变化时更新，之后的提交和巡检也属于这次发布。
+    beijing = timezone(timedelta(hours=8))
+    latest_at = max([f.get('at') or '' for f in lean['forms'].values()] + [usage[-1]['at'] if usage else ''])
+    as_of = max(stamp, datetime.fromisoformat(latest_at.replace('Z', '+00:00')).astimezone(beijing).strftime('%Y-%m-%d %H:%M')) if latest_at else stamp
+    end = datetime.fromisoformat(as_of.replace(' ', 'T') + ':59+08:00')
     start = end.replace(minute=0, second=0) - timedelta(hours=35)
     submissions = [_pick(f, ('id', 'paper', 'user', 'at', 'all_skipped')) for f in lean['forms'].values()
                    if f.get('at') and start <= datetime.fromisoformat(f['at'].replace('Z', '+00:00')) <= end]
     complete = len(lean_desk.audited_papers(lean))
-    return dict(schema=1, updated=stamp, completed=complete, queue=queue, usage=points, alerts=alerts,
+    return dict(schema=1, updated=stamp, as_of=as_of, completed=complete, queue=queue, usage=points, alerts=alerts,
                 submissions=submissions, legacy=sum(lean_desk.legacy(lean, c) for c in stages['second']))
 
 
@@ -227,6 +251,9 @@ def render(source: Path | None = None) -> dict[str, str]:
     out = {'index': _dump(lean_index(lean)), 'detail': _dump(lean_detail(lean)), 'list': _dump(slim_lean(lean))}
     if source.parent == ci.DATA and (ci.DATA / 'ai_usage.json').is_file():
         out['dashboard'] = _dump(dashboard(lean))
+    people = profiles(source.parent)
+    if people is not None:
+        out['profiles'] = _dump(people)
     board = bulletin_or_none(source.parent)
     if board is not None:
         out['bulletin'] = _dump(board)
@@ -244,6 +271,12 @@ def dashboard_from(data: Path) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) in (2, 3) and argv[:2] == ['-', 'profiles']:
+        value = profiles(Path(argv[2]) if len(argv) == 3 else SOURCE.parent)
+        if value is None:
+            return 1
+        sys.stdout.write(_dump(value))
+        return 0
     if len(argv) == 3 and argv[:2] == ['-', 'dashboard']:
         sys.stdout.write(_dump(dashboard_from(Path(argv[2]))))
         return 0

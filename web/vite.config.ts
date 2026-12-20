@@ -24,10 +24,11 @@ const TYPES: Record<string, string> = {
 // 发布时生成的文件，本地按源数据的修改时间异步生成。多个页面共享同一次计算。
 const DERIVED: Record<string, string> = {
   'data/lean_index.json': 'index', 'data/lean_detail.json': 'detail', 'data/lean_list.json': 'list',
-  'data/bulletin.json': 'bulletin', 'data/dashboard.json': 'dashboard',
+  'data/bulletin.json': 'bulletin', 'data/dashboard.json': 'dashboard', 'data/profiles.json': 'profiles',
 }
 const SOURCES: Record<string, string[]> = {
   bulletin: ['overview', 'tasks', 'lean_credits', 'findings', 'activity'],
+  profiles: ['progress', 'tasks', 'claims', 'proposals'],
   dashboard: ['lean', 'overview', 'ai_usage', 'proposals', 'duties'],
 }
 const derived = new Map<string, { version: string; pending: Promise<Buffer | null> }>()

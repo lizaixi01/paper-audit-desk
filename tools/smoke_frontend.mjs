@@ -1219,7 +1219,7 @@ async function suiteHome() {
   const labels = d.readouts.map(r => r.label);
   check('看板 6 个读数与 data 推导一致（已审/写成 Lean/找到问题/等人来领/参与者/先驱者）',
     d.readouts.length === 6 && values.every((v, i) => v === expected.readouts[i])
-      && labels.join('|') === '有命题过审的论文|Lean 命题|问题论文|可领取论文|参与者|审计先驱',
+      && labels.join('|') === '有命题过审的论文|过审的 Lean 命题|问题论文|可领取论文|参与者|审计先驱',
     { actual: values, expected: expected.readouts, labels });
 
   const st = expected.stages;
@@ -1340,13 +1340,19 @@ async function suiteHome() {
       && ai.lanes.every(l => l.rows.length + (l.idle ? 1 : 0) > 0)
       && ai.lanes.reduce((a, l) => a + l.total, 0) === ai.total,
     ai);
-  const summaryData = spawnSync('python3', [join(ROOT, 'tools', 'web_data.py'), '-', 'dashboard'], { encoding: 'utf8' });
-  if (summaryData.status !== 0) throw new Error(summaryData.stderr);
-  const dashboardSummary = JSON.parse(summaryData.stdout);
+  // 使用这次预览实际下发的那份，避免二次运行调度器时正好有复核到期。
+  const dashboardSummary = await (await fetch(appUrl + 'data/dashboard.json')).json();
   const complete = new Set(readData('lean_credits').filter(c => c.kind === 'audit' && c.complete && c.source !== 'AI4math').map(c => c.paper));
   const meter = await evaluate("(() => { const p = document.querySelector('.completion-line progress'); return p && [p.value, p.max] })()");
   check('全部主结论审完的进度与逐篇审计分、过审论文数一致',
     meter?.[0] === complete.size && meter[1].toLocaleString('en-US') === expected.readouts[0] && dashboardSummary.completed === complete.size, { meter, complete: complete.size });
+  await evaluate("document.getElementById('trend').scrollIntoView({ block:'center', behavior:'instant' }); 1");
+  const trendTotal = await waitFor('提交趋势加载', () => evaluate("document.querySelector('#submissions .pulse-data strong')?.textContent || ''"));
+  const end = Date.parse(dashboardSummary.as_of.replace(' ', 'T') + ':59+08:00');
+  const start = Math.floor(end / 3600000) * 3600000 - 23 * 3600000;
+  const forms = Object.values(readData('lean').forms).filter(f => Date.parse(f.at) >= start && Date.parse(f.at) <= end);
+  check('提交趋势包含总览时间之后的新记录，与同一时段的原始提交总数一致',
+    Number(trendTotal.replace(/[^0-9]/g, '')) === forms.length, { trendTotal, count: forms.length, end: dashboardSummary.as_of });
   const counts = Object.values(dashboardSummary.queue).map(s => s.count).filter(Boolean);
   check('看板每个阶段的件数与后端巡检一致',
     ai.lanes.flatMap(l => l.rows).join(',') === counts.join(','), { actual: ai.lanes, counts });
@@ -2167,7 +2173,7 @@ async function suiteJoin() {
   const quick = await waitFor('不用展开即可复制推荐提示词', () => evaluate("window.__copiedText || ''"), 3000);
   check('默认推荐提示词含查重、推荐、进度和命令行', ['desk.py add', 'recommend_paper', 'my_progress', 'preview=true'].every(t => quick.includes(t)), quick.slice(0, 100));
   await evaluate("document.querySelector('#recommend .recommend-options > summary').click(); 1");
-  await waitFor('展开推荐表单并加载推荐记录', () => evaluate("!!document.querySelector('#recommend .recommend-recent > ul, #recommend .recommend-recent > p') && !document.querySelector('#check-msg')?.textContent.includes('正在核对')"));
+  await waitFor('展开推荐表单并加载推荐记录', () => evaluate("!!document.querySelector('#recommend .recommend-grid[aria-busy=false] .recommend-recent > :is(ul,p)')"));
   const rec = await evaluate(`(() => {
     const flat = t => (t || '').replace(/\\s+/g, ' ').trim();
     const sec = document.getElementById('recommend');
@@ -2459,6 +2465,7 @@ async function suiteCommunity() {
 }
 
 async function suiteUser() {
+  const profileRequests = networkRequests.length;
   // 先清掉本机记住的「我」，验证默认未选人的状态。
   await evaluate("localStorage.removeItem('desk-me')");
   await goPath('user', READY_USER, '用户页就绪');
@@ -2560,6 +2567,19 @@ async function suiteUser() {
       check('查自己进度的提示词只查询，不自动提交或领取',
         ['my_progress', '只查询，不提交', 'mine --read-only --json'].every(t => progressCopy.includes(t)) &&
           !progressCopy.includes('按 todo'), progressCopy.slice(0, 130));
+      const progressCalls = () => networkRequests.slice(profileRequests).filter(url => url.includes('/data/progress.json'));
+      check('概览和进度条不下载完整逐条评语', progressCalls().length === 0, progressCalls());
+      const detailed = mine.papers.slice(0, 10).find(x => x.rows.length);
+      if (detailed) {
+        await evaluate("document.querySelector('[data-progress-paper=\"" + detailed.paper + "\"] .mp-detail summary').click(); 1");
+        const ids = await waitFor('展开后显示该论文全部结论记录', async () => {
+          const values = await evaluate("Array.from(document.querySelectorAll('.mp-paper .mp-group li .num'), e => e.textContent)");
+          return values.length ? values : null;
+        });
+        check('展开时只读一次完整数据，结论编号逐条对应',
+          progressCalls().length === 1 && ids.sort().join() === detailed.rows.map(r => r.id).sort().join(),
+          { count: ids.length, expected: detailed.rows.length, requests: progressCalls().length });
+      }
       await evaluate("document.querySelectorAll('.mp-tile')[3].click(); 1");
       const viewed = await waitFor('点击进度卡查看推荐', async () => evaluate("document.querySelector('[data-recommendations]')?.dataset.recommendations || null"));
       check('推荐卡只列这个人推荐过的论文，同一篇只计一次', Number(viewed) === recIds.size, viewed);
@@ -2961,9 +2981,11 @@ async function suiteInline() {
     ]) {
       await goUrl('about:blank');
       await goPath(path, ready, '只靠内嵌数据打开' + name);
-      if (path === 'dashboard') {
+      if (['dashboard', 'user', 'join'].includes(path)) {
         const timing = await evaluate("({ firstContent: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0), ready: Math.round(performance.now()) })");
-        console.log('  看板本地首屏（毫秒）', timing);
+        console.log('  ' + name + '本地首屏（毫秒）', timing);
+      }
+      if (path === 'dashboard') {
         await evaluate("document.getElementById('desk-ai').scrollIntoView({ block:'center', behavior:'instant' }); 1");
         await waitFor('看板离线时也能展示待办和审完进度', () => evaluate("!!document.querySelector('.completion-line progress') && document.querySelectorAll('#desk-ai [data-lane]').length === 2"));
       }

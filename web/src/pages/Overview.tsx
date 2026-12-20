@@ -42,6 +42,7 @@ export default function Dashboard() {
 
   const extra = useData(['dashboard'], ['dashboard'])
   const summary = extra.data.dashboard
+  const currentSummary = summary && summary.updated === data.overview?.updated ? summary : null
   const ready = !!data.overview && !!data.tasks && !!data.directions && !!data.claims
   useEffect(() => {
     if (snapshot) return
@@ -132,12 +133,12 @@ export default function Dashboard() {
                 <ChevronRight size={14} aria-hidden="true" />
               </Link>
             </div>
-            <UpdateTime updated={data.overview?.updated} />
+            <UpdateTime updated={currentSummary?.as_of ?? data.overview?.updated} />
           </div>
           <div className="kpi-strip">
             <Readout count={ready ? done : undefined} value="—" label="有命题过审的论文"
               action={{ name: '查看至少一条命题过审的论文', target: () => showLibrary('audited') }} />
-            <Readout count={ready ? statements : undefined} value="—" label="Lean 命题"
+            <Readout count={ready ? statements : undefined} value="—" label="过审的 Lean 命题"
               action={{ name: '查看 Lean 命题', target: '/results' }} />
             <Readout count={stages?.total} value="—" label="问题论文"
               action={{ name: '查看问题与证据', target: '/findings' }} tone="vermilion" />
@@ -145,13 +146,13 @@ export default function Dashboard() {
               action={{ name: '浏览可领取论文', target: () => showLibrary('open') }} tone="mineral" />
           </div>
           <div className="community-line">
-            {ready && summary && summary.updated === data.overview?.updated && done > 0 &&
+            {ready && currentSummary && done > 0 &&
               <div className="completion-line">
-                <span>其中全部主结论审完 <b>{fmtInt(summary.completed)}</b> / {fmtInt(done)} 篇</span>
-                <progress max={done} value={summary.completed} aria-label="有命题过审的论文中，全部主结论已审完" />
+                <span>全部主结论审完 <b>{fmtInt(currentSummary.completed)}</b> / {fmtInt(done)} 篇</span>
+                <progress max={done} value={currentSummary.completed} aria-label="有命题过审的论文中，全部主结论已审完" />
               </div>}
             <Readout count={data.leaderboard && data.claims ? people : undefined} value="—" label="参与者" icon={<UsersRound size={17} aria-hidden="true" />}
-              action={{ name: '查看社区贡献榜', target: '/community' }} />
+              action={{ name: '查看贡献榜，参与者包括有得分或正在领论文的人', target: '/community' }} />
             <Readout count={data.badges ? pioneers : undefined} value="—" label="审计先驱" icon={<Award size={17} aria-hidden="true" />}
               action={{ name: '查看审计先驱者', target: '/community#pioneers' }} />
           </div>

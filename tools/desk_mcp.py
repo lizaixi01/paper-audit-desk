@@ -25,7 +25,7 @@ writes = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHi
 @server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
 def my_progress(paper: str | None = None, offset: int = 0, limit: int = 10) -> dict[str, object]:
     """只查当前 GitHub 账号的待办、等待、各篇进度和推荐记录。可指定编号或链接。每组每页 1～50 项，用 next_offset 翻页。
-    todo 先列复核。papers 的 done 只表示已结束的提交，整篇主结论进度看 audit.finished / total 和 complete。不会领题。"""
+    overview 与网页一致，待处理为 assigned_reviews 加 todo_papers。todo 先列复核。papers 的 done 只表示已结束的提交，整篇主结论进度看 audit.finished / total 和 complete。不会领题。"""
     return participant.dispatch('my_progress', paper=paper, offset=offset, limit=limit)
 
 
