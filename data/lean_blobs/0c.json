@@ -49367,7 +49367,17 @@
   },
   "A7573.claim_4": {
    "original": "Consider the asynchronous case of system \\eqref{xtdelay}. For any $i\\in\\n, k\\in\\Z$, the number of elements in set $\\{{t}_j:t_j\\in [t^i_{k}, t^i_{k+1})\\}$ is not greater than $\\mml n (K(n-1)+1)$.",
-   "plain": "异步时滞系统（式 (xtdelay)）。n 个智能体，更新时刻 t_i(k)∈ℝ 满足 (A1)：0<τ̌_l≤t_i(k+1)−t_i(k)≤τ̂_u；时滞满足 (A3)：对 i 在 k 时刻的每个邻居 j∈N_i(k)，0≤τ_ij^k≤K·τ̌_l；且每个时刻邻居数 |N_i(k)|≤n−1。合并时间集 {t_j} 取所有更新时刻 t_i(k) 与所有送达瞬时 t_i(k)−τ_ij^k（i,k 任意，j∈N_i(k)）之并。结论：对任意 i,k，[t_i(k), t_i(k+1)) 内 {t_j} 的元素个数不超过 m̌·n·(K(n−1)+1)，其中 m̌=(⌊τ̂_u/τ̌_l⌋+1)(n−1)+1。读法：论文的 {t_j} 中下标 j 是智能体编号，这里把 N(t_k^i,i) 作为参数 N_i(k)；K 在 (A3) 中属于 Z，这里取非负整数 K；论文记号 Z 定义为 Z_+（非负整数，见导言 \\newcommand{\\Z}{\\mathbbmss{Z}_+}），故所有时间下标 k 取 ℕ，与论文一致。"
+   "plain": "异步时滞系统（式 (xtdelay)）。n 个智能体，更新时刻 t_i(k)∈ℝ 满足 (A1)：0<τ̌_l≤t_i(k+1)−t_i(k)≤τ̂_u；时滞满足 (A3)：对 i 在 k 时刻的每个邻居 j∈N_i(k)，0≤τ_ij^k≤K·τ̌_l；且每个时刻邻居数 |N_i(k)|≤n−1。合并时间集 {t_j} 取所有更新时刻 t_i(k) 与所有送达瞬时 t_i(k)−τ_ij^k（i,k 任意，j∈N_i(k)）之并。结论：对任意 i,k，[t_i(k), t_i(k+1)) 内 {t_j} 的元素个数不超过 m̌·n·(K(n−1)+1)，其中 m̌=(⌊τ̂_u/τ̌_l⌋+1)(n−1)+1。读法：论文的 {t_j} 中下标 j 是智能体编号，这里把 N(t_k^i,i) 作为参数 N_i(k)；K 在 (A3) 中属于 Z，这里取非负整数 K；论文记号 Z 定义为 Z_+（非负整数，见导言 \\newcommand{\\Z}{\\mathbbmss{Z}_+}），故所有时间下标 k 取 ℕ，与论文一致。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7573,
+     "verdict": "problem",
+     "note": "上次发现的整数索引错误已修正，原文宏 \\Z 确实表示 ℤ₊。但 Model 明确给所有 i 的 (A2) t₀ⁱ=0，延时系统在 (A1,A2,A3) 下定义，Lemma 2 仍在该系统范围内。新版本仍未加入 (A2)，允许任意独立初时刻。请补上这一项，保留正确的自然数索引和原印上界。",
+     "readback": "任意自然数 n,K，所有非负整数索引的更新时间与延时，满足间隔上下界及延时上界、邻集大小限制时，任一更新区间中的并合时刻个数不超过 (⌊τu/τl⌋+1)(n−1)+1 乘 n(K(n−1)+1)。",
+     "at": "2026-12-20T09:24:08Z"
+    }
+   ]
   },
   "A7643.claim_13": {
    "original": "We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$, and we set $y_m = \\# \\Big\\{ 1 \\leq n \\leq N:~x_n \\in I_m \\Big\\}$. Then trivially we have $\\sum_{m=1}^M y_m = N$. For notational convenience, we assume that the sequence $(y_m)_{1 \\leq m \\leq M}$ and the partition $I_1, \\dots, I_M$ are extended periodically; in other words, we set $y_m = y_{(m~\\textup{mod}~M)}$, and $I_m = I_{(m~\\textup{mod}~M)}$, $m \\in \\mathbb{Z}$.",
