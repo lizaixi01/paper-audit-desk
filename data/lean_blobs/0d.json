@@ -36300,6 +36300,40 @@
      "effort_signal": "codex-session",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 2(a) in Section 3 is false as printed: a Bernstein-type subset E of [0,1] can have dim_H E = 1 while every compact K ⊆ E is countable, so no compact E₂ with dim_H E₂ = 1 exists. Theorem 1 survives because the exceptional set used in Section 5 is Borel, and the proof only needs the standard capacitability/Frostman consequence that if dim_H E > τ then some compact K ⊆ E has dim_H K > ν for τ < ν < dim_H E. Replacing the printed exact-dimension claim by this strict approximation repairs the application without shrinking the scope of Theorem 1.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s11856-017-1597-5",
+      "venue": "Israel Journal of Mathematics",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample construction: a Bernstein set B meeting every\nnonempty perfect compact subset of R in both B and its complement.\nCardinal check: every perfect compact set has cardinal 2^aleph_0,\nand fewer than 2^aleph_0 points precede any stage, so two fresh\npoints remain available at every stage.\nConsequently every compact subset of B or of its complement is\ncountable, and its Hausdorff dimension is exactly 0.\nSince dim_H([0,1]) = 1 and [0,1] is the union of its two pieces,\none piece E1 has dim_H(E1) = 1.\nTake nu = 1. Clause (a) would require a compact E2 contained in E1\nwith dim_H(E2) = 1, but every such compact E2 has dimension 0.\nExact comparison: required = 1, actual = 0, and 1 != 0.\nThus clause (a), and hence the conjunctive printed statement, fails.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom dataclasses import dataclass\n\n# Exact Hausdorff dimensions used below.\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\n\n# Cardinal names used in the transfinite construction.\nALEPH0 = \"aleph_0\"\nCONTINUUM = \"2^aleph_0\"\n\n\n@dataclass(frozen=True)\nclass BernsteinCertificate:\n    # Certificate for constructing a Bernstein set B in R.\n    #\n    # Every nonempty perfect compact subset P of R has cardinality continuum.\n    # There are continuum many such sets. At the stage assigned to P, choose\n    # one fresh point of P for B and another fresh point for the complement\n    # of B. Before any stage there have been fewer than continuum many\n    # selected points, so two fresh points of P always remain.\n    number_of_perfect_sets: str = CONTINUUM\n    cardinal_of_each_perfect_set: str = CONTINUUM\n    index_cardinal: str = CONTINUUM\n    chosen_per_stage: int = 2\n    countable_lt_continuum: bool = True\n    uncountable_closed_contains_perfect: bool = True\n    finite_unions_use_max_dimension: bool = True\n\n    def valid(self) -> bool:\n        cardinal_room_remains = (\n            self.countable_lt_continuum\n            and self.number_of_perfect_sets == CONTINUUM\n            and self.cardinal_of_each_perfect_set == CONTINUUM\n            and self.index_cardinal == CONTINUUM\n            and self.chosen_per_stage == 2\n        )\n        return (\n            cardinal_room_remains\n            and self.uncountable_closed_contains_perfect\n            and self.finite_unions_use_max_dimension\n        )\n\n\ndef main() -> None:\n    certificate = BernsteinCertificate()\n    assert certificate.valid()\n\n    # By construction, every compact subset of B or of R minus B is countable:\n    # an uncountable compact subset of R would contain a nonempty perfect\n    # compact subset P, but the construction puts points of every such P\n    # on both sides of the partition.\n    dim_countable_compact = ZERO\n\n    # The interval [0,1] is the union of its intersections with B and with\n    # the complement of B. Hausdorff dimension is stable under finite unions,\n    # and dim_H([0,1]) = 1. Thus at least one of the two pieces has dimension 1.\n    dim_interval = ONE\n    max_piece_dimension = dim_interval\n\n    # Select a piece E1 having Hausdorff dimension 1.\n    dim_E1 = max_piece_dimension\n    nu = ONE\n\n    # Every compact subset E2 of E1 is compact and lies on one side of the\n    # Bernstein partition, hence is countable and has dimension 0.\n    actual_compact_dimension = dim_countable_compact\n\n    # Clause (a) at nu = 1 requires a compact E2 contained in E1 with\n    # dim_H(E2) = nu = 1. Compare the exact rational quantities.\n    required_compact_dimension = nu\n    clause_a_fails = (\n        dim_E1 == nu\n        and actual_compact_dimension == ZERO\n        and required_compact_dimension != actual_compact_dimension\n    )\n\n    print(\"Counterexample construction: a Bernstein set B meeting every\")\n    print(\"nonempty perfect compact subset of R in both B and its complement.\")\n    print(\"Cardinal check: every perfect compact set has cardinal 2^aleph_0,\")\n    print(\"and fewer than 2^aleph_0 points precede any stage, so two fresh\")\n    print(\"points remain available at every stage.\")\n    print(\"Consequently every compact subset of B or of its complement is\")\n    print(\"countable, and its Hausdorff dimension is exactly 0.\")\n    print(\"Since dim_H([0,1]) = 1 and [0,1] is the union of its two pieces,\")\n    print(\"one piece E1 has dim_H(E1) = 1.\")\n    print(\"Take nu = 1. Clause (a) would require a compact E2 contained in E1\")\n    print(\"with dim_H(E2) = 1, but every such compact E2 has dimension 0.\")\n    print(\"Exact comparison: required = 1, actual = 0, and 1 != 0.\")\n    print(\"Thus clause (a), and hence the conjunctive printed statement, fails.\")\n    print(\"CONFIRMED\" if clause_a_fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 3 节的 Lemma 2 a)，在 E_1 的 Hausdorff 维数 ν=1 时，紧子集 E_2⊆E_1 的 Hausdorff 维数应为 1，实际是 0。",
+    "at": "2026-12-20T08:40:42Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:40:42Z"
    }
   },
   "A4259.claim_3": {

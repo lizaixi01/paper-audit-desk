@@ -48419,6 +48419,41 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The counterexample is the degenerate edgeless graph on two vertices: it is vacuously gap-free and all degrees are equal, yet the two vertices are at infinite distance, contradicting Proposition 3.3. The proof assumes a vertex at distance 3, so adding connectedness/no isolated vertices (or restricting to x's component) repairs the side proposition; the paper's edge-ideal contexts already disregard isolated vertices. Proposition 3.3 only supports the ancillary proof of Nevo's claw-free bound, not the main regularity or projective-dimension theorems (Theorem mainThm, Corollary mainCor, and Section 5 results), so those survive.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": false,
+     "corrected_in": "期刊发表版 (10.1007/s10801-012-0391-z)",
+     "quote": "Proposition 3.2 Let G be gap-free graph without isolated vertices, and let x be a vertex of G of highest degree. Then d(x, y) ≤ 2 for all vertices y of G.",
+     "journal": {
+      "doi": "10.1007/s10801-012-0391-z",
+      "venue": "Journal of Algebraic Combinatorics",
+      "year": 2013,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper Proposition 3.3 instance:\nV = (0, 1); edges = []\ndegrees = {0: 0, 1: 0}; maximum degree = 0; highest-degree vertices = [0, 1]\ngap-free (paper definition, vacuous here) = True\nchosen highest-degree vertex x = 0\ndistances from x = {0: 0, 1: None} (None means unreachable/infinite)\nstatement's conclusion 'd(x,y) <= 2 for every y' holds = False\nThe antecedent holds, but d(0,1) is infinite rather than <= 2.\nCONFIRMED\n",
+     "script": "from collections import deque\n\n# Paper's definitions:\n# - finite simple graph G\n# - degree(v) = number of neighbors of v\n# - gap-free: for every two vertex-disjoint edges (w,x) and (y,z),\n#   some edge joins an endpoint of {w,x} to an endpoint of {y,z}.\n# - d(v,w): fewest edges in a path; unreachable vertices have distance infinity.\n\nvertices = (0, 1)\n# Edgeless graph on two vertices, matching the Lean instance (⊥ : SimpleGraph (Fin 2)).\nedges = set()\n\ndef has_edge(a, b):\n    return (a, b) in edges or (b, a) in edges\n\nadj = {v: set() for v in vertices}\nfor a, b in edges:\n    adj[a].add(b)\n    adj[b].add(a)\n\ndegrees = {v: len(adj[v]) for v in vertices}\nmax_degree = max(degrees.values())\nhighest_degree_vertices = [v for v in vertices if degrees[v] == max_degree]\n\ndef is_gap_free():\n    edge_list = list(edges)\n    for i in range(len(edge_list)):\n        w, x = edge_list[i]\n        for j in range(len(edge_list)):\n            y, z = edge_list[j]\n            # Formal paper definition's inequality requirements:\n            if w in (y, z) or x in (y, z):\n                continue\n            if not (has_edge(w, y) or has_edge(w, z)\n                    or has_edge(x, y) or has_edge(x, z)):\n                return False\n    return True\n\ndef distances_from(start):\n    # None denotes an infinite/unreachable distance, using only exact objects.\n    dist = {v: None for v in vertices}\n    dist[start] = 0\n    q = deque([start])\n    while q:\n        v = q.popleft()\n        for u in adj[v]:\n            if dist[u] is None:\n                dist[u] = dist[v] + 1\n                q.append(u)\n    return dist\n\nx = 0  # As in the Lean refutation.\ny = 1\n\ngap_free_value = is_gap_free()\ndist = distances_from(x)\n\nconclusion_holds = all(\n    dist[v] is not None and dist[v] <= 2\n    for v in vertices\n)\n\nprint(\"Paper Proposition 3.3 instance:\")\nprint(f\"V = {vertices}; edges = {sorted(edges)}\")\nprint(f\"degrees = {degrees}; maximum degree = {max_degree}; \"\n      f\"highest-degree vertices = {highest_degree_vertices}\")\nprint(f\"gap-free (paper definition, vacuous here) = {gap_free_value}\")\nprint(f\"chosen highest-degree vertex x = {x}\")\nprint(f\"distances from x = {dist} (None means unreachable/infinite)\")\nprint(f\"statement's conclusion 'd(x,y) <= 2 for every y' holds = {conclusion_holds}\")\nprint(\"The antecedent holds, but d(0,1) is infinite rather than <= 2.\")\n\nif gap_free_value and x in highest_degree_vertices and not conclusion_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的命题 3.3，在 G 为两个顶点且无边的图、x=0、y=1 时，d(x,y) 按该陈述应为不超过 2，实际为无穷大（不可达）。",
+    "at": "2026-12-20T08:40:42Z",
+    "passed": false
    }
   },
   "A7056.claim_9": {
