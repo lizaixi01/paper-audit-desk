@@ -2037,8 +2037,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1386.46,
-   "todo": 127,
-   "wait": 864,
+   "todo": 126,
+   "wait": 865,
    "done": 219,
    "act_papers": 52,
    "claimed": 0,
@@ -4431,12 +4431,6 @@
        "why": "The paper's bad-element definition uses values in [1,n] with π_0=0, but Lean represents permutation values by 0,...,n−1 while still setting pa_valAt at position 0 to 0; consequently when j=1 the second inequality can never hold because the permutation contains a zero. Lean also reverses the colored-"
       },
       {
-       "id": "A7295.claim_2",
-       "k": "disputed",
-       "label": "Theorem 3.6",
-       "why": "Theorem 3.6 is printed with W(n+1,r), and the Lean word type has n+2 entries, so that printed indexing is preserved. However, the printed definition says “an index i∈[0,n] ... is an ascent if w_i<w_{i+1}” for a word w_0⋯w_n, which would involve a nonexistent w_{n+1}; the Lean code instead compares i"
-      },
-      {
        "id": "A8972.claim_1",
        "k": "pending",
        "label": "Theorem 3.2"
@@ -4450,6 +4444,11 @@
        "id": "A8974.claim_1",
        "k": "pending",
        "label": "Lemma 3.4"
+      },
+      {
+       "id": "A8979.claim_1",
+       "k": "pending",
+       "label": "Theorem 3.6"
       },
       {
        "id": "A7293.claim_1",
@@ -4496,6 +4495,13 @@
        "why": "The paper states: “For positive integers n and r, we have ... \\widetilde{A}^+_{n,r}(z) = p_{n,0}^{\\mathbf{s}}(z) ... \\widetilde{A}^-_{n,r}(z) = \\sum_{k=1}^{r-1} p_{n,k}^{\\mathbf{s}}(z)” and “In particular, \\widetilde{A}^+_{n,r}(z) = \\widetilde{E}_{n-1}^{(rn,\\ldots,2r)}(z).” However, Lean defines pa_ATildePlus and pa_ATildeMinus through pa_dPlus/pa_dMinus, whose pa_colDes compares the next entry with the current entry, opposite to the paper’s descent condition c_i > c_{i+1} (or equal colors and π",
        "replacement": "A8974",
        "matched": true
+      },
+      {
+       "id": "A7295.claim_2",
+       "label": "Theorem 3.6",
+       "why": "Theorem 3.6 is printed with W(n+1,r), and the Lean word type has n+2 entries, so that printed indexing is preserved. However, the printed definition says “an index i∈[0,n] ... is an ascent if w_i<w_{i+1}” for a word w_0⋯w_n, which would involve a nonexistent w_{n+1}; the Lean code instead compares indices 0 through n in the longer word. This silently repairs the printed off-by-one index, contrary to the as-printed rule.",
+       "replacement": "A8979",
+       "matched": true
       }
      ],
      "stages": [
@@ -4505,8 +4511,8 @@
       6,
       0
      ],
-     "todo": 3,
-     "wait": 9,
+     "todo": 2,
+     "wait": 10,
      "done": 0,
      "act": true
     },
