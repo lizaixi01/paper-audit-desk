@@ -23616,6 +23616,40 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false statement is the illustrative remark after Theorem 4.2: for v = 1 + ab in F₂D_{2k}, k > 2, the paper asserts v² ≠ 0 while C_v is self-dual. The Lean refutation shows already for k = 3 that v² = 0 (indeed (ab)² = 1 in characteristic 2, so this holds for every k), although C_v remains self-dual. The paper's main construction and Theorem 4.2 do not rely on this remark, so the paper's main contributions survive.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-017-0440-7",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2018,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: k = 3, G = D_{2k} = D_6 of order 6, v = 1 + ab over F_2.\nPaper presentation: a^2 = b^3 = 1, ab = b^{-1}a.\nv * v = 0\nSo v * v is nonzero: False\n|C_v| = 8, dim_F2(C_v) = 3\n|C_v^perp| = 8, dim_F2(C_v^perp) = 3\nC_v is self-dual: True\nPrinted assertion holds on this instance: False\nCONFIRMED\n",
+     "script": "# Self-contained check of the instance k = 3, v = 1 + ab over F_2[D_6].\n# Group convention from the paper:\n# D_{2k} = <a, b | a^2 = b^k = 1, ab = b^{-1}a>.\n# Elements are represented as (s, j), meaning a^s b^j, with s in {0,1}.\n\nfrom itertools import product\n\nk = 3\nn = 2 * k  # Order of D_{2k} = D_6 is 6.\n\ndef mul(g, h):\n    \"\"\"Multiplication in D_{2k} using a^s b^j representation.\"\"\"\n    s, j = g\n    t, l = h\n    if t == 0:\n        # (a^s b^j)(b^l) = a^s b^{j+l}\n        return (s, (j + l) % k)\n    else:\n        # (a^s b^j)(a b^l) = a^{s+1} b^{l-j}\n        return ((s + 1) % 2, (l - j) % k)\n\ndef inv(g):\n    \"\"\"Inverse in D_{2k}.\"\"\"\n    s, j = g\n    if s == 0:\n        return (0, (-j) % k)\n    else:\n        # Every reflection a b^j has order 2.\n        return (1, j)\n\n# Paper's ordering: 1, b, ..., b^{k-1}, a, ab, ..., ab^{k-1}.\nelements = [(0, j) for j in range(k)] + [(1, j) for j in range(k)]\nidentity = (0, 0)\n\n# The element v = 1 + ab in F_2[D_6].\nv = {\n    identity: 1,\n    (1, 1): 1,       # a*b\n}\n\ndef group_ring_multiply(x, y):\n    \"\"\"Multiplication in F_2[G], with coefficients reduced modulo 2.\"\"\"\n    result = {}\n    for gx, cx in x.items():\n        for gy, cy in y.items():\n            if (cx * cy) % 2 == 1:\n                g = mul(gx, gy)\n                result[g] = (result.get(g, 0) + 1) % 2\n                if result[g] == 0:\n                    del result[g]\n    return result\n\ndef format_terms(poly):\n    if not poly:\n        return \"0\"\n    parts = []\n    for (s, j) in sorted(poly):\n        if s == 0 and j == 0:\n            name = \"1\"\n        elif s == 0:\n            name = f\"b^{j}\"\n        elif j == 0:\n            name = \"a\"\n        else:\n            name = f\"a*b^{j}\"\n        parts.append(name)\n    return \" + \".join(parts)\n\nv_squared = group_ring_multiply(v, v)\nsquare_is_nonzero = bool(v_squared)\n\n# Construct sigma(v), where sigma(v)[i][j] = coefficient of g_i^{-1} g_j.\nsigma = []\nfor gi in elements:\n    row = []\n    for gj in elements:\n        coefficient = v.get(mul(inv(gi), gj), 0)\n        row.append(coefficient)\n    sigma.append(row)\n\n# Row space C_v over F_2.\ncodewords = set()\nfor mask in range(1 << n):\n    vec = [0] * n\n    for i in range(n):\n        if (mask >> i) & 1:\n            for j in range(n):\n                vec[j] ^= sigma[i][j]\n    codewords.add(tuple(vec))\n\n# Orthogonal code under the usual dot product over F_2.\ndef dot(x, y):\n    return sum(a * b for a, b in zip(x, y)) % 2\n\ndual = set()\nfor bits in product((0, 1), repeat=n):\n    if all(dot(x, bits) == 0 for x in codewords):\n        dual.add(bits)\n\nis_self_dual = (codewords == dual)\n\ndef vector_space_dimension(all_vectors):\n    size = len(all_vectors)\n    # Size is a power of two; return log_2(size).\n    return size.bit_length() - 1\n\nprint(\"Instance: k = 3, G = D_{2k} = D_6 of order 6, v = 1 + ab over F_2.\")\nprint(\"Paper presentation: a^2 = b^3 = 1, ab = b^{-1}a.\")\nprint(f\"v * v = {format_terms(v_squared)}\")\nprint(f\"So v * v is nonzero: {square_is_nonzero}\")\nprint(f\"|C_v| = {len(codewords)}, dim_F2(C_v) = {vector_space_dimension(codewords)}\")\nprint(f\"|C_v^perp| = {len(dual)}, dim_F2(C_v^perp) = {vector_space_dimension(dual)}\")\nprint(f\"C_v is self-dual: {is_self_dual}\")\n\nprinted_statement_holds = square_is_nonzero and is_self_dual\nprint(f\"Printed assertion holds on this instance: {printed_statement_holds}\")\nprint(\"CONFIRMED\" if not printed_statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的 Remark（Theorem 4.2 之后），在 k=3、D_{2k}=D_6、v=1+ab 时，(1e_{D_{2k}}+ab)^2 应为非零，实际是 0（而算得的 C_v 为自对偶码）。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A3619.claim_8": {

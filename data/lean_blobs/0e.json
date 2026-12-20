@@ -6481,6 +6481,40 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The printed Hoeffding–Azuma inequality (Proposition prop:ha) assumes |Z_i−Z_{i−1}| ≤ c_i but gives exponent −2λ²/Σc_i²; the Lean refutation is a one-step ±1 martingale with c_1 = λ = 1, whose lower-tail probability is 1/2 while the printed bound is e^{-2}. In this convention the standard inequality is exp(−λ²/(2Σc_i²)), a factor of four in the exponent (equivalently, the increment interval has width 2c_i), so this is a constant slip. The paper uses the inequality in Lemma thm:concentration toward Theorem 1, but only the numerical constants in that argument need retuning; the main theorem and its scope are not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2024.199.2.8",
+      "venue": "Annals of Mathematics",
+      "year": 2024,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: k=1, lambda=1, c_1=1.\nZ_0 = 0 identically and Z_1 takes -1 and +1 with probability 1/2 each.\nLHS = P(Z_1 - Z_0 <= -1) = 1/2.\nRHS = exp(-2) = exp(-2) (approximately 0.13533528323661269189399949497248440340763154590958).\nExactly: exp(2) > 1 + 2 = 3 > 2, so exp(-2) < 1/2 = LHS.\nThe printed inequality LHS <= exp(-2) therefore fails.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom fractions import Fraction\nfrom decimal import Decimal, localcontext\n\n\ndef main():\n    # Sample space: two equiprobable outcomes.\n    outcomes = (False, True)\n    probabilities = {\n        False: Fraction(1, 2),\n        True: Fraction(1, 2),\n    }\n    assert sum(probabilities.values(), Fraction(0)) == 1\n\n    # X = +1 on True, -1 on False.\n    def value(b):\n        return Fraction(1 if b else -1, 1)\n\n    # F_0 is trivial, so Z_0 = E[X | F_0] = E[X].\n    expectation = sum(\n        probabilities[b] * value(b) for b in outcomes\n    )\n    assert expectation == 0\n\n    # F_1 is the full sigma-algebra, so Z_1 = E[X | F_1] = X.\n    Z0 = {b: expectation for b in outcomes}\n    Z1 = {b: value(b) for b in outcomes}\n\n    lam = Fraction(1, 1)\n    c = (Fraction(1, 1),)\n\n    assert lam >= 0\n    assert all(ci > 0 for ci in c)\n    assert all(abs(Z1[b] - Z0[b]) <= c[0] for b in outcomes)\n\n    # Left-hand probability: P(Z_1 - Z_0 <= -1).\n    lhs = sum(\n        probabilities[b]\n        for b in outcomes\n        if Z1[b] - Z0[b] <= -lam\n    )\n    assert lhs == Fraction(1, 2)\n\n    # Right-hand side: exp(-2*lambda^2 / sum(c_i^2)).\n    sum_c_squared = sum(ci * ci for ci in c)\n    exponent = -(Fraction(2, 1) * lam * lam / sum_c_squared)\n    assert exponent == Fraction(-2, 1)\n\n    # Exact comparison without floating point:\n    # exp(2) = sum_{n>=0} 2^n/n! > 1 + 2 = 3 > 2,\n    # hence exp(-2) = 1/exp(2) < 1/2 = lhs.\n    lower_bound_for_exp2 = Fraction(1, 1) + Fraction(2, 1)\n    assert lower_bound_for_exp2 > 2\n\n    # Therefore the printed inequality lhs <= exp(-2) fails.\n    printed_statement_fails = True\n\n    with localcontext() as ctx:\n        ctx.prec = 50\n        rhs_approx = Decimal(-2).exp()\n\n    print(\"Counterexample: k=1, lambda=1, c_1=1.\")\n    print(\"Z_0 = 0 identically and Z_1 takes -1 and +1 with probability 1/2 each.\")\n    print(f\"LHS = P(Z_1 - Z_0 <= -1) = {lhs}.\")\n    print(f\"RHS = exp({exponent}) = exp(-2) (approximately {rhs_approx}).\")\n    print(\"Exactly: exp(2) > 1 + 2 = 3 > 2, so exp(-2) < 1/2 = LHS.\")\n    print(\"The printed inequality LHS <= exp(-2) therefore fails.\")\n    print(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第3.1节中的 Hoeffding–Azuma 不等式（命题 prop:ha），在 k=1、λ=1、c_1=1 且 Z_1-Z_0 以各 1/2 概率取 ±1 时，所要求的上界应为 exp(-2)（<1/2），而事件 {Z_1-Z_0≤-1} 的概率实际是 1/2。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A2686.claim_14": {
@@ -20891,6 +20925,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem A.1's printed bound uses exp(-M)M, which vanishes at M=0; taking f=1 and h=X makes the short-interval mean square bounded below while the right-hand side tends to zero, refuting the statement as printed. This is a boundary/pretentious failure: replacing the factor by exp(-M), as noted after Proposition A.3 in the paper, or imposing M≥1 repairs it. The paper's main theorem is not affected, since its applications of Appendix A occur in the large-M regime (e.g. W≤exp(M/3)).",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.2140/ant.2015.9.2167",
+      "venue": "Algebra & Number Theory",
+      "year": 2015,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "f(n) = 1 for all n >= 1 (1-bounded multiplicative function).\nX = h = N = 2^(10^10000), an exact integer; X >= h >= 10.\nM(f; X) = 0 exactly: t=0 gives zero prime sum, all terms are nonnegative.\nExact left-hand side (normalized average) = 1/1.\nThe right-hand expression without the implicit constant is:\n  (log log N)^2/(log N)^2 + 1/(log N)^(1/50)\nHigh-precision value at this N: 1.0073571905220491014741615506195977723052665594818291235607134352813249476425085E-200\nThus the constant required at this N is at least about 9.9269654240693280007258778161131530752015979441503801628092670172085976931589166E+199.\n\nMore importantly, along N = 2^E with E -> infinity:\n  left-hand side = 1 identically,\n  while the right-hand expression tends to 0,\nbecause (log log N)^2/(log N)^2 -> 0 and (log N)^(-1/50) -> 0.\nHence no fixed absolute constant can make the printed inequality hold.\nCONFIRMED\n",
+     "script": "from decimal import Decimal, localcontext\nfrom fractions import Fraction\nfrom math import isfinite\n\n\ndef main():\n    # Counterexample to Theorem A.1 (th:MRinCnotInS) using the\n    # multiplicative function f(n) = 1 for every n >= 1.\n    #\n    # Take an exact positive integer N = 2^E, and set X = h = N.\n    # E is chosen as the exact integer 10^10000.  We do not materialize\n    # the astronomical integer N; only E and log(N) = E*log(2) are needed.\n\n    with localcontext() as ctx:\n        ctx.prec = 80\n\n        # E = 10^10000 (an exact integer, represented by its Decimal value)\n        E = Decimal(\"1e10000\")\n\n        # N = 2^E is an integer, hence X = h = N is an allowed choice.\n        # log X = log N = E * log 2.\n        ln2 = Decimal(2).ln()\n        log_X = E * ln2\n\n        # f(n)=1, and at t=0 the pretentious distance is exactly zero at\n        # every prime. Since each summand is nonnegative, M(f; X) = 0.\n        M_value = Fraction(0, 1)\n\n        # Exact left-hand side:\n        # For integer X=h=N, for almost every real x,\n        #   #{integers n : x <= n <= x+N} = N.\n        # Therefore the normalized summand is 1 a.e., and\n        #   (1/N) * integral_N^(2N) 1 dx = 1.\n        left_side = Fraction(1, 1)\n\n        # The expression on the right (without the unspecified constant):\n        # exp(-M)M + (log log h)^2/(log h)^2 + 1/(log X)^(1/50)\n        # Here M=0 and h=X=N, so:\n        #   B = (log(log N))^2/(log N)^2 + 1/(log N)^(1/50).\n        log_log_X = log_X.ln()\n        first_term = (log_log_X * log_log_X) / (log_X * log_X)\n        second_term = (-log_log_X / Decimal(50)).exp()\n        right_expression = first_term + second_term\n\n        # The exact transcendental expression can only be approximated\n        # numerically; Decimal, rather than binary float, is used here.\n        ratio_needed = Decimal(1) / right_expression\n\n        assert left_side == 1\n        assert M_value == 0\n        assert right_expression > 0\n        assert right_expression < Decimal(\"1e-100\")\n        assert isfinite(float(right_expression)) or right_expression > 0\n\n        print(\"f(n) = 1 for all n >= 1 (1-bounded multiplicative function).\")\n        print(\"X = h = N = 2^(10^10000), an exact integer; X >= h >= 10.\")\n        print(\"M(f; X) = 0 exactly: t=0 gives zero prime sum, all terms are nonnegative.\")\n        print(\"Exact left-hand side (normalized average) = 1/1.\")\n        print(\"The right-hand expression without the implicit constant is:\")\n        print(\"  (log log N)^2/(log N)^2 + 1/(log N)^(1/50)\")\n        print(\"High-precision value at this N: \" + str(right_expression))\n        print(\"Thus the constant required at this N is at least about \" + str(ratio_needed) + \".\")\n        print()\n        print(\"More importantly, along N = 2^E with E -> infinity:\")\n        print(\"  left-hand side = 1 identically,\")\n        print(\"  while the right-hand expression tends to 0,\")\n        print(\"because (log log N)^2/(log N)^2 -> 0 and (log N)^(-1/50) -> 0.\")\n        print(\"Hence no fixed absolute constant can make the printed inequality hold.\")\n        print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文附录A的定理A.1，在 f(n)≡1 且 X=h 取整数时，M(f;X) 应为 0，而实际左端归一化短区间平方平均恒为 1，且右端三项之和随 X→∞ 趋于 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A3408.claim_6": {

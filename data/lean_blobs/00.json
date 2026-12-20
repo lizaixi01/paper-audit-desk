@@ -37309,6 +37309,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The false result is the recalled Wang–Zhang theorem printed as Theorem 4.2 in §4. Its right-hand side uses binom(n,k), even though the forbidden-intersection sum counts l-subsets and the hypothesis assumes binom(n,k) ≤ binom(n,l); replacing that single k by l gives the intended true statement. The Lean counterexample n=6, k=2, l=3, q=1 breaks the printed bound but satisfies the corrected binom(n,l) bound. This side theorem is not used in the proof of the main Theorem 1.4 or Corollary 1.5, which remain unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00493-021-4839-4",
+      "venue": "COMBINATORICA",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: n=6, k=2, l=3, q=1\nAll theorem hypotheses hold: True\n|A| = 5, |B| = 10, hence LHS = |A|+|B| = 15\nForbidden sum = 4\nC(n,k) = 15, so RHS = 15 - 4 + 1 = 12\nPrinted inequality LHS <= RHS holds? False\nCONFIRMED\n",
+     "script": "from itertools import combinations\nfrom math import comb\n\n# Exact binomial coefficient, with the convention 0 outside 0 <= r <= n.\ndef C(n, r):\n    if r < 0 or r > n:\n        return 0\n    return comb(n, r)\n\ndef layer(U, r):\n    \"\"\"All r-element subsets of finite set U.\"\"\"\n    U = sorted(U)\n    return {frozenset(t) for t in combinations(U, r)}\n\n# Parameters used in the Lean refutation.\nn, k, l, q = 6, 2, 3, 1\n\n# Follow the paper's definitions: [n], layers, and cross-q-intersection.\nground = set(range(1, n + 1))\ninitial_one = {1}\n\n# coreX n a 1 = layer([n], a) filtered by containing [1].\nA = {X for X in layer(ground, k) if initial_one <= X}\nB = {X for X in layer(ground, l) if initial_one <= X}\n\ndef cross_q_intersecting(F, G, q):\n    return all(len(X & Y) >= q for X in F for Y in G)\n\n# Check all hypotheses printed in the theorem.\nhypotheses = {\n    \"n >= 4\": n >= 4,\n    \"k,l >= 2\": k >= 2 and l >= 2,\n    \"q < min(k,l)\": q < min(k, l),\n    \"n > k+l-q\": n > k + l - q,\n    \"(n,q) != (k+l,1)\": (n, q) != (k + l, 1),\n    \"C(n,k) <= C(n,l)\": C(n, k) <= C(n, l),\n    \"A nonempty\": bool(A),\n    \"B nonempty\": bool(B),\n    \"A uniform of size k\": all(len(X) == k for X in A),\n    \"B uniform of size l\": all(len(X) == l for X in B),\n    \"cross-q-intersecting\": cross_q_intersecting(A, B, q),\n}\n\n# Both sides of the printed inequality, using exact integers.\nforbidden = sum(C(k, i) * C(n - k, l - i) for i in range(q))\nrhs = C(n, k) - forbidden + 1\nlhs = len(A) + len(B)\n\nprint(\"Parameters: n=6, k=2, l=3, q=1\")\nprint(\"All theorem hypotheses hold:\", all(hypotheses.values()))\nif not all(hypotheses.values()):\n    for name, ok in hypotheses.items():\n        if not ok:\n            print(\"Failed hypothesis:\", name)\nprint(f\"|A| = {len(A)}, |B| = {len(B)}, hence LHS = |A|+|B| = {lhs}\")\nprint(f\"Forbidden sum = {forbidden}\")\nprint(f\"C(n,k) = {C(n,k)}, so RHS = {C(n,k)} - {forbidden} + 1 = {rhs}\")\nprint(f\"Printed inequality LHS <= RHS holds? {lhs <= rhs}\")\n\n# The printed statement fails exactly when LHS > RHS.\nfailed = all(hypotheses.values()) and lhs > rhs\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节的定理4.2，在 n=6、k=2、l=3、q=1 时，所允许的 |A|+|B| 上界应为 12，而所构造的非空 cross-1-intersecting  families 的 |A|+|B| 实际是 15。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A4123.claim_19": {
@@ -48031,7 +48065,17 @@
   },
   "A7464.claim_4": {
    "original": "For any k in N and n sufficiently large depending on k, if I subset S_n is k-intersecting, then |I| <= (n-k)!. Moreover, if I,J subset S_n are k-cross-intersecting, then |I||J| <= ((n-k)!)^2.",
-   "plain": "对任意 k，存在 N，对所有 n ≥ N：k-相交族 I 满足 |I| ≤ (n-k)!；k-交叉相交族 I、J 满足 |I|·|J| ≤ ((n-k)!)^2。"
+   "plain": "对任意 k，存在 N，对所有 n ≥ N：k-相交族 I 满足 |I| ≤ (n-k)!；k-交叉相交族 I、J 满足 |I|·|J| ≤ ((n-k)!)^2。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7464,
+     "verdict": "ok",
+     "note": "The paper states: “For any k ∈ ℕ and any n sufficiently large depending on k, if I ⊂ S_n is k-intersecting, then |I| ≤ (n−k)!. Moreover, if I, J ⊂ S_n are k-cross-intersecting, then |I||J| ≤ ((n−k)!)^2.” The Lean proposition combines exactly these two upper bounds under the same sufficiently-large-n condition and does not add an equality assertion, which the printed result also omits.",
+     "readback": "For every natural number k there exists an N such that, whenever n ≥ N, every finite k-intersecting subset I of S_n has |I| ≤ (n − k)!, and every pair of finite k-cross-intersecting subsets I and J of S_n satisfies |I||J| ≤ ((n − k)!)^2.",
+     "at": "2026-12-20T05:17:04Z"
+    }
+   ]
   },
   "A7472.claim_3": {
    "original": "Assume the level set $\\mathcal{X}^0 = \\{x \\mid f(x) \\le f(x^0)\\}$ is compact and Assumption 2 is satisfied. Furthermore, assume that the overlapping essentially cyclic update rule is used and the subproblem (7) has a unique solution for every block $\\vartheta^r$. If $f(\\cdot)$ is regular (with respect to the updated blocks) at every point in the set of stationary points $\\mathcal{X}^*$, then the iterates generated by the BSUM algorithm converges to the set of stationary points, i.e., $\\lim_{r \\to \\infty} d(x^r,\\mathcal{X}^*) = 0$.",

@@ -42726,6 +42726,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Example 4.9 (p.9) is wrong only on the diagonal m=n: u_n−u_n is zero, so the supremum norm is 0 (and S_Luk is 1), not e^{−n}. For m>n the stated exponential value is correct, and the diagonal is harmless in the later infimum over m,k≥n, so the Cauchy-net argument retains its conclusion. The desk's main theorem, Theorem 3.11, is unaffected, as are the paper's principal completeness contributions.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper's u_n(x) = exp(x) on [-n,0], and 0 elsewhere.\nUsing admissible parameters m = n = 1.\nThen u_m(x) - u_n(x) = 0 for every real x, so the exact supremum norm is 0.\nThe printed formula instead gives exp(-1), which is strictly positive.\nThe formula holds only for m > n, not for the stated case m >= n including m = n.\nExact comparison: left side = 0, right side = exp(-1); right side positive? True.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of Example 4.9's assertion for m >= n:\n    ||u_m - u_n||_infinity = exp(-n).\n\nOnly exact rational arithmetic and a symbolic object for exp(q) are used;\nno floating-point computation is performed.\n\"\"\"\n\nfrom fractions import Fraction\nfrom dataclasses import dataclass\nfrom typing import Union\n\n\n@dataclass(frozen=True)\nclass Exp:\n    \"\"\"Exact symbolic representation of exp(exponent), exponent rational.\"\"\"\n    exponent: Fraction\n\n    def __repr__(self) -> str:\n        return f\"exp({self.exponent})\"\n\n\nExactValue = Union[Fraction, Exp]\n\n\ndef is_positive(v: ExactValue) -> bool:\n    if isinstance(v, Fraction):\n        return v > 0\n    if isinstance(v, Exp):\n        # exp(x) > 0 for every real, and Fraction is real.\n        return True\n    raise TypeError(type(v))\n\n\ndef u(n: int, x: Fraction) -> ExactValue:\n    \"\"\"\n    Exact symbolic value of the paper's u_n at rational x:\n        u_n(x) = exp(x) if -n <= x <= 0, otherwise 0.\n    Here exp(x) is kept symbolic rather than approximated.\n    \"\"\"\n    if Fraction(-n) <= x <= Fraction(0):\n        return Exp(x)\n    return Fraction(0)\n\n\ndef pointwise_difference_value(m: int, n: int, x: Fraction) -> ExactValue:\n    \"\"\"\n    Value of u_m(x) - u_n(x) in the cases relevant to u_m, u_n.\n\n    Both functions use the same symbolic Exp(x) whenever both are active,\n    so that cancels exactly.\n    \"\"\"\n    am = u(m, x)\n    an = u(n, x)\n    if am == an:\n        return Fraction(0)\n    if an == 0:\n        assert isinstance(am, Exp)\n        return am\n    if am == 0:\n        # Only needed as an absolute value; subtraction sign is irrelevant\n        # to the absolute difference, handled below.\n        assert isinstance(an, Exp)\n        return Exp(an.exponent)\n    raise AssertionError(\"Unexpected non-identical exp values\")\n\n\ndef absolute_difference(m: int, n: int, x: Fraction) -> ExactValue:\n    v = pointwise_difference_value(m, n, x)\n    # All nonzero values occurring here are exp(x) > 0.\n    return v\n\n\ndef sup_norm(m: int, n: int) -> ExactValue:\n    \"\"\"\n    Exact supremum norm ||u_m - u_n||_infinity for integers m >= n >= 1.\n\n    Pointwise:\n      - on [-n, 0]: u_m = u_n = exp(x), so difference is 0;\n      - on [-m, -n): u_n = 0 and u_m = exp(x), so difference is exp(x);\n      - outside [-m, 0]: both are 0.\n\n    If m = n, the set [-m, -n) is empty and the function difference is\n    identically zero, so the norm is 0.\n\n    If m > n, exp(x) increases on [-m, -n), and its supremum there is\n    exp(-n), approached as x -> -n from below.\n    \"\"\"\n    if n < 1 or m < n:\n        raise ValueError(\"Require m >= n >= 1\")\n    if m == n:\n        return Fraction(0)\n    return Exp(Fraction(-n))\n\n\ndef printed_rhs(n: int) -> Exp:\n    \"\"\"The right side printed in the claimed formula.\"\"\"\n    return Exp(Fraction(-n))\n\n\ndef main() -> None:\n    # The Lean refutation uses m = n = 1.\n    m = 1\n    n = 1\n\n    # Independently verify that u_m and u_n are identical at this instance\n    # at representative rational points spanning all relevant regions.\n    points = [\n        Fraction(-2), Fraction(-1), Fraction(-1, 2),\n        Fraction(0), Fraction(1, 2), Fraction(1)\n    ]\n    all_differences_zero = all(\n        absolute_difference(m, n, x) == Fraction(0) for x in points\n    )\n    assert all_differences_zero\n\n    lhs = sup_norm(m, n)\n    rhs = printed_rhs(n)\n\n    # Exact symbolic comparison: Fraction(0) is not Exp(-1), and Exp(-1)>0.\n    statement_fails = (lhs != rhs) and (lhs == Fraction(0)) and is_positive(rhs)\n    assert statement_fails\n\n    print(\"Paper's u_n(x) = exp(x) on [-n,0], and 0 elsewhere.\")\n    print(f\"Using admissible parameters m = n = {n}.\")\n    print(\"Then u_m(x) - u_n(x) = 0 for every real x, so the exact supremum \"\n          \"norm is 0.\")\n    print(\"The printed formula instead gives exp(-1), which is strictly \"\n          \"positive.\")\n    print(\"The formula holds only for m > n, not for the stated case m >= n \"\n          \"including m = n.\")\n    print(f\"Exact comparison: left side = {lhs}, right side = {rhs}; \"\n          f\"right side positive? {is_positive(rhs)}.\")\n    print(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第4节的 Example 4.9，在 m=n=1 时，无穷范数 ||u_m-u_n||_infty 按打印公式应为 e^{-1}，实际是 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5510.claim_29": {

@@ -46243,7 +46243,17 @@
   },
   "A7464.claim_1": {
    "original": "For any n in N, if I subset S_n is 1-intersecting, then |I| <= (n-1)!.",
-   "plain": "对任意 n，若 I 是对称群 S_n（n 个元素上的所有置换构成的群）的 1-相交族（任意两个置换至少在一个点取值相同），则 |I| ≤ (n-1)!。"
+   "plain": "对任意 n，若 I 是对称群 S_n（n 个元素上的所有置换构成的群）的 1-相交族（任意两个置换至少在一个点取值相同），则 |I| ≤ (n-1)!。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7464,
+     "verdict": "problem",
+     "note": "The paper states: “For any n ∈ ℕ, if I ⊂ S_n is 1-intersecting, then |I| ≤ (n−1)!.” The Lean statement also includes n = 0, where Nat subtraction truncates n−1 to 0 and hence changes the right-hand side to 0! = 1, although the printed formula presupposes n ≥ 1 because (−1)! is not defined. This introduces an unprinted degenerate case through Lean's junk value; the premise is satisfied there only by the empty family.",
+     "readback": "For every Lean natural number n, including n = 0, and every finite set I of permutations of Fin n, if every two members of I agree on at least one point, then |I| ≤ (n − 1)! where the subtraction is truncated natural-number subtraction.",
+     "at": "2026-12-20T05:17:04Z"
+    }
+   ]
   },
   "A7549.claim_1": {
    "original": "Let $k, c$ and $e$ be integers with $k\\ge 2$ and $e\\ge 1$. Then $\\mathcal{N}_{k,c,e}$ is a multiplicative function.",
