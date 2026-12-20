@@ -2253,6 +2253,102 @@
      "why": "多分类 sub-Gaussian 引理结合任务分布 D、D'、条件概率、均值分类损失和 γ(f) 的对数表达式，并含高概率量词；缺少这些随机模型及损失的形式化定义，写成简单实数不等式会改变原命题。"
     }
    ]
+  },
+  "A8957": {
+   "skipped": [
+    {
+     "label": "Theorem 2.1",
+     "why": "陈述依赖训练分布上的期望分类损失、经验 margin loss、以高概率成立的压缩类泛化界及未定义的 O~ 记号；本文没有给出可直接引用的概率空间/损失形式化，不能忠实落实‘with high probability’和隐含常数。"
+    },
+    {
+     "label": "Theorem 2.2",
+     "why": "结论以 O~(平方根复杂度) 表示泛化误差上界，但 O~ 的隐藏对数因子与其常数未定义；此外网络层算子、margin loss与训练样本分布未定义，擅自选定会改变原陈述。"
+    },
+    {
+     "label": "Lemma 1",
+     "why": "结论中的截断矩阵依赖按奇异值阈值删除分量的 SVD 截断操作；原文只以文字定义 hat A，Mathlib未提供该论文特定截断算子，不能写出对所有矩阵均对应原文的单一对象。"
+    },
+    {
+     "label": "Proposition 3.1",
+     "why": "噪声敏感度定义包含高斯随机变量期望且稳定秩使用矩阵谱范数；若 Mx=0，原文所写商的分母为零，而命题只假设 x≠0，未排除该情形。给 Lean 补 Mx≠0 会增加印刷版前提；照写总化除法则并非数学上原结论。"
+    },
+    {
+     "label": "Theorem 4.1",
+     "why": "定理涉及 Algorithm matrix-proj 输出的随机网络、总体/经验 margin loss、概率界及 O~ 渐近项；算法和这些概率/损失语义未在 Mathlib中以论文定义封装，不能用占位命题取代。"
+    },
+    {
+     "label": "Lemma 2",
+     "why": "结论量化对训练集上矩阵/向量组 G 的随机矩阵投影算法输出及其概率误差界；算法 matrix-proj、Frobenius范数及随机抽样空间没有形式化定义，无法保留原概率语义。"
+    },
+    {
+     "label": "Lemma 3",
+     "why": "结论声称随机投影所得权重的参数数量及对训练集函数输出的概率逼近；算法、网络/激活函数与训练样本集均未形式化，且 O~ 忽略因子没有确定定义。"
+    },
+    {
+     "label": "Theorem 5.1",
+     "why": "结论涉及卷积神经网络、共享卷积滤波器、Jacobian cushion等论文特有对象、算法 matrix-proj-p、概率误差与 O~ 上界；Mathlib没有这些定义，不能忠实缩写为纯数值命题。"
+    },
+    {
+     "label": "Corollary A.1",
+     "why": "该推论依赖压缩定理中的随机训练集、margin loss、压缩成功比例及 O~ 复杂度界；原文未给出使这些量成为 Lean 对象的形式化定义，不能忠实表示其高概率断言。"
+    },
+    {
+     "label": "Lemma 4",
+     "why": "该向量压缩引理依赖 Vector-Compress 随机算法、独立测试向量条件、非零坐标数量的渐近概率界；算法/概率模型与 O((log h)/(ηγ²)) 中隐藏常数均未形式化。"
+    },
+    {
+     "label": "Lemma 5",
+     "why": "该离散化引理引用 Vector-Compress 的随机输出，并使用逐坐标阈值截断、就近取整和概率误差；论文未给出可对应 Lean 的随机算法定义，无法表达其概率量词。"
+    },
+    {
+     "label": "Lemma 6",
+     "why": "该无 label 引理仅断言存在高效算法并给出 L(c-hat) 的 O~ 样本误差率；‘efficient algorithm’、损失 L 和 O~ 对数隐藏因子均未指定为 Lean 定义。"
+    },
+    {
+     "label": "Lemma 7",
+     "why": "该引理依赖 Vector-Project 的高斯随机投影、固定向量概率误差保证；没有论文算法所用随机高斯向量和输出构造的形式化定义，无法把陈述转成原义概率命题。"
+    },
+    {
+     "label": "Lemma 8",
+     "why": "该无 label 引理仅给出 helper-string 压缩算法存在及 L(c-hat) 的 O~ 样本界；算法效率、损失及渐近记号中的隐藏因子均未定义，选择具体解释会强化或改变原结论。"
+    },
+    {
+     "label": "Lemma 9",
+     "why": "该附录引理是 d 层网络权重扰动的 Lipschitz 界；论文网络 f_A、层维度兼容、逐层算子范数与 activation 语义未定义，直接抽象为任意函数会丢失关键网络结构。"
+    },
+    {
+     "label": "Lemma 10",
+     "why": "陈述依赖随机字符串压缩网络、经验分类与 margin loss、层 cushion 等定义和 O~ 参数计数；论文算法与这些神经网络/概率对象未形式化，且印刷陈述还分别写 f_A-tilde 与 loss 中 f_A-hat，不能擅自统一。"
+    },
+    {
+     "label": "Lemma 11",
+     "why": "陈述依赖 helper string、从子空间投影重建卷积位置权重及参数计数；Proj_S、M'、算法 matrix-proj-p 与参数数量的模型均未定义，不能用泛化函数存在性代替。"
+    },
+    {
+     "label": "Lemma 12",
+     "why": "该引理断言卷积位置压缩矩阵 p-wise 独立且底层 M' 服从各向同性高斯边缘分布；需要论文特定随机子空间采样算法和概率独立性定义，Mathlib没有此算法对象可供表达。"
+    },
+    {
+     "label": "Lemma 13",
+     "why": "该高概率扰动界使用卷积张量收缩、滑动卷积、well-distributed Jacobian及随机矩阵误差；这些张量算子/结构条件和 matrix-proj-p 概率模型均无现成形式化定义。"
+    },
+    {
+     "label": "Lemma 14",
+     "why": "该卷积压缩界依赖神经网络卷积前向传播、算法输出、interlayer/layer cushion、随机权重概率以及 O~ 参数复杂度；缺少上述论文特有结构的 Lean 定义，不能忠实写成数值结论。"
+    },
+    {
+     "label": "Corollary C.1",
+     "why": "该推论将卷积网络的总体错误界与 outlier fraction ζ、训练集 margin loss及 O~ 复杂度结合；网络、算法、概率及损失定义不存在于 Mathlib，且‘measured on 1−ζ fraction’需额外定义数据子集语义。"
+    },
+    {
+     "label": "Lemma 15",
+     "why": "该集中不等式依赖实值随机变量、中心矩、σ-subexponential与 p-wise independence 的概率空间定义；直接形式化需先给出完整可测性/独立性框架，原论文未指定 Lean 可复用接口，且 p未限制为自然数/偶数时实数幂矩含义不清。"
+    },
+    {
+     "label": "Corollary C.2",
+     "why": "该向量集中界依赖随机向量范数的 subexponential 条件、p-wise independence、期望及概率空间；论文没有指定有限维空间/可测性接口，且‘any even p’与实数/自然数幂的类型需明确，不能在不改原文的情况下选定。"
+    }
+   ]
   }
  },
  "claims": {
