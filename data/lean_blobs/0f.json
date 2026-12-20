@@ -50512,6 +50512,16 @@
   "A8166.claim_1": {
    "original": "Let $\\{H_m\\}$ be a universal Hamiltonian family, and $\\{f_m\\}$ the associated quantum model family, defined via Eq.~\\eqref{eq:indexed_model}. For all functions $g \\in L_2([0,2\\pi]^N)$, and for all $\\epsilon > 0$, there exists some $m'\\in \\mathbb{N}$, some state $|\\Gamma\\rangle \\in \\mathbb{C}^{d^{m'}}$, and some observable $M$ such that $\\|f_{m'} - g\\|_2 \\leq \\epsilon$.",
    "plain": "设 $N \\ge 1, d \\ge 1$，$\\{H_m\\}_{m \\in \\mathbb{N}}$ 为作用在 $(\\mathbb{C}^d)^{\\otimes m}$（维数 $d^m$）上的厄米哈密顿量族，且构成通用哈密顿量族（即对任意 $K \\in \\mathbb{N}$ 存在 $m \\in \\mathbb{N}$ 使 $\\{-K, \\dots, K\\} \\subseteq \\Omega_{H_m} = \\{\\lambda_j - \\lambda_k\\}$）。则对任意实值平方可积函数 $g \\in L_2([0, 2\\pi]^N, \\mathbb{R})$ 与任意 $\\varepsilon > 0$，存在 $m' \\in \\mathbb{N}$、归一化量子态 $|\\Gamma\\rangle \\in (\\mathbb{C}^{d^{m'}})^{\\otimes N}$ 与厄米可观测量 $M$，使得多变量单层量子模型 $f_{m'}(\\vec{x}) = \\langle \\Gamma | S_{H_{m'}}^\\dagger(\\vec{x}) M S_{H_{m'}}(\\vec{x}) | \\Gamma \\rangle$ 满足 $\\|f_{m'} - g\\|_{L_2([0,2\\pi]^N)} \\le \\varepsilon$。注：（1）印刷版定理陈述（L378 与附录 C L505）写 $|\\Gamma\\rangle \\in \\mathbb{C}^{d^{m'}}$ 漏掉指数 $N$（且附录 C L550 写 $2^{Nd}$ 而非 $d^{Nm'}$），形式化使用与 $S_{H_{m'}}(\\vec{x}) = \\bigotimes_{l=1}^N e^{-i x_l H_{m'}}$ 类型一致的实际希尔伯特空间 $(\\mathbb{C}^{d^{m'}})^{\\otimes N}$；（2）按第 3 节 $f : \\mathbb{R}^N \\to \\mathbb{R}$ 与附录 C L511 的共轭对称条件 $c_{\\vec{n}} = c_{-\\vec{n}}^*$，将 $L_2([0,2\\pi]^N)$ 读作实值函数空间；（3）附录 C L556-565 证明中对 $\\vec{n}$ 与 $-\\vec{n}$ 分别独立选取指标对会产生 2 倍因子的小瑕疵（可按半空间配对或直接对所有 $\\vec{n}$ 求和 $\\frac{D}{2}(c_{\\vec{n}}|\\vec{j}\\rangle\\langle\\vec{k}| + c_{\\vec{n}}^*|\\vec{k}\\rangle\\langle\\vec{j}|)$ 修复，不影响定理成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8166,
+     "verdict": "problem",
+     "note": "The theorem as printed says there is a state |Gamma> in C^{d^{m'}}, although N coordinates are simultaneously encoded and the construction uses a tensor product of N copies, so the printed type is an evident dimension misprint. The Lean state is indexed by Fin N -> Fin(d^m'), hence has dimension (d^m')^N. The paper sentence contains a typo, and the Lean silently uses the mathematically corrected dimension rather than the printed one.",
+     "readback": "For every N,d > 0 and every Hermitian matrix family H_m of size d^m whose eigenvalue-difference spectra eventually contain every integer from -K to K, every real square-integrable function g on [0,2pi]^N and every epsilon > 0 admit a level m', a normalized state Gamma on the tensor product of N copies of Fin(d^m'), and a Hermitian observable M such that the real expectation value of M after the tensor-product encoding has L2 distance at most epsilon from g on [0,2pi]^N.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51344,6 +51354,34 @@
   "A8428.claim_2": {
    "original": "p. 2. Let $A$ and $B$ be two nonnegative square matrices. If $B<A$ and $A$ is irreducible, then $\\lambda(B)< \\lambda(A)$.",
    "plain": "B 逐项不超过 A 且不相同。A 不可约时谱半径严格增大。用非负次特征向量定义谱半径，spectralMeaning 证明等于最大特征值模。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8428,
+     "verdict": "ok",
+     "note": "The paper states: “Let $A$ and $B$ be two nonnegative square matrices. If $B<A$ and $A$ is irreducible, then $\\lambda(B)< \\lambda(A)$.” Lean’s Pi order on matrices represents B<A as entrywise B≤A with at least one strict difference, the standard nonnegative-matrix meaning, and its irreducible condition is strong connectivity of the associated directed graph. No additional hypothesis from the printed lemma is dropped.",
+     "readback": "For every finite nonempty index set and every pair of entrywise nonnegative real square matrices A and B, if A is irreducible and B≤A with B strict somewhere, then the spectral radius of B is strictly less than the spectral radius of A.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8428,
+    "at": "2026-12-20T22:26:21Z",
+    "module": "Audit.A8428",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -51365,7 +51403,17 @@
   },
   "A8428.claim_18": {
    "original": "p. 12. $e(G_{in})-e(G_{out})\\leq a.$",
-   "plain": "部内边数减去缺失的跨部边数至多为 a。用两个边集差计数后移项。"
+   "plain": "部内边数减去缺失的跨部边数至多为 a。用两个边集差计数后移项。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8428,
+     "verdict": "ok",
+     "note": "The paper states: “$e(G_{in})-e(G_{out})\\leq a$.” Lean writes the equivalent integer inequality e(G_in) ≤ a + e(G_out), with skeleton f supplying E(K); using set-difference cardinalities also avoids natural-number subtraction truncation.",
+     "readback": "In the admissible extremal context, with the complete r-partite graph defined by the partition, the number of G-edges lying inside partition parts is at most a plus the number of complete-r-partite edges missing from G.",
+     "at": "2026-12-20T22:26:21Z"
+    }
+   ]
   },
   "A8440.claim_1": {
    "original": "Suppose A and B are multiplicative sequences of positive density rho_A and rho_B respectively. For k >= 1, let a(p^k) = rho_A(p^k)/p^k - rho_A(p^{k-1})/p^{k-1}. Define b(p^k) in the same fashion. Then r(n) = rho_A rho_B sigma(n) n + o(n) where sigma(n) = prod_{p^m || n} (1 + sum_{k=1}^m p^{k-1} a(p^k) b(p^k)/(p-1) - p^m a(p^{m+1}) b(p^{m+1})/(p-1)^2).",
