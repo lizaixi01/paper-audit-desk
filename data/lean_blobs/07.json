@@ -9962,35 +9962,6 @@
      "harness_signal": "CODEX_THREAD_ID",
      "harness_confidence": "high"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First, Audit.A3034.claim_34 keeps the ordinary fraction `scaledD l s = 1/jumpSin s * hValue l s` with `jumpSin s ≠ 0` and `isHankel l s (hValue l s)`, whereas Audit.A3034s34.claim_1 clears the denominator to `Tendsto (fun q : ℝ × ℝ => hankelApprox lam s q.1 q.2) (atTop ×ˢ nhdsWithin 0 (Set.Ioi 0)) (nhds (2 * Complex.I * Complex.sin ((Real.pi : ℂ) * s) * ordinaryIntegral lam s))`. Second, Audit.A3034 defines `contourSum` with `(∫ u in R..r, ...)` on the incoming ray, circle radius `r → 0+` (`circleZ r`), and `(1 - z u)^(param l)` in the denominator, whereas Audit.A3034s34 defines `hankelApprox` with `hankelLine lam s δ R` (`∫ t in δ..R, ...`, flipping the first ray integral's sign) and `(1 - (R : ℂ) * Complex.exp (Complex.I * (θ : ℂ))) ^ (1 / lam) * Complex.exp (Complex.I * (θ : ℂ))` in the numerator using `R` instead of `δ`.",
-      "why": "Equation (3.4) prints `\\lambda^s\\Gamma_{\\lambda}(s)=\\int_{0}^{\\infty}t^{s-1}(1+t)^{-\\frac{1}{\\lambda}}dt =\\frac{1}{2 i \\sin \\pi s}\\int_{-\\infty}^{+0} \\frac{z^{s-1}}{(1-z)^{\\frac{1}{\\lambda}}} dz`, where Section 3 defines the path `C` ('from $-R$ to $-\\delta$, along the circle of radius $\\delta \\, (<1)$ in counter-clockwise direction and then along the negative real axis from $-\\delta$ to $-R$') with `\\int_{R}^{\\delta}` in (3.3) and `(1-z)^{1/\\lambda}` in the denominator. Only Audit.A3034.claim_34 follows the printed ordinary fraction `1/(2 i \\sin \\pi s)` and contour orientation and integrand, whereas Audit.A3034s34.claim_1 clears the denominator and alters the first ray's limits (`δ..R` instead of `R..δ`) and the circle integrand.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3034.claim_34 uses parameter order (r, R) with filter (𝓝[>] 0) ×ˢ atTop, whereas Audit.A3034s34.claim_1 uses parameter order (R, δ) with filter atTop ×ˢ nhdsWithin 0 (Set.Ioi 0).",
-      "why": "The paper states 'Let R \\to \\infty, and let \\delta \\to 0', which matches the second version's order of parameters (R then δ) and filter product.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3034.claim_38": {
@@ -35755,9 +35726,6 @@
   "A3454s3.claim_1": {
    "original": "If $G$ is a generator matrix for the $[n, k]$ linear code $\\mathcal C$, then $\\mathcal C$ is an Euclidean (resp. a Hermitian) self-orthogonal code if and only if the $k \\times k$ matrix $G G^{T}$ (resp. $G\\overline{G}^{T}$) is the zero matrix."
   },
-  "A3473s16.claim_1": {
-   "original": "Let $p=3$ and $m=9$, and $k=3$. Then the code $\\C$ is a $[19682,18,12879]$ code over $\\gf(3)$ with the weight enumerator $1+ 7439796^{12636}+373072310 x^{13122}+6908382 x^{13608}$."
-  },
   "A3471s8.claim_1": {
    "original": "If $\\|\\x\\|_p\\le b$ and $\\|\\w\\|_q\\le a$, where $2\\le p<\\infty$ and $1/p+1/q=1$, then $\\forall\\gamma>0$, $\\log_2 \\cN_\\infty(\\cL,\\gamma,n)\\le 36(p-1)\\frac{a^2b^2}{\\gamma^2}\\log_2[2\\lceil 4ab/\\gamma+2\\rceil+1]$."
   },
@@ -37465,9 +37433,6 @@
   },
   "A3041s3.claim_1": {
    "original": "Let $k\\geq2$ and $m\\in\\left\\{ 0,1,2,\\ldots,k,\\infty\\right\\} $. Let $b_{k,m}\\left(t\\right)=\\left|\\left\\{ w\\in\\left(X\\cup X^{-1}\\right)^{t}\\,\\middle|\\,\\pi\\left(w\\right)=m\\right\\} \\right|$. Then for $m=0$ we have $\\lim_{\\substack{t\\to\\infty\\\\ t\\,\\mathrm{even}}}b_{k,0}\\left(t\\right)^{1/t}=2\\sqrt{2k-1}$. For $m\\in\\left\\{ 1,\\ldots,k\\right\\} $, $\\lim_{t\\to\\infty}b_{k,m}\\left(t\\right)^{1/t}=\\begin{cases}2\\sqrt{2k-1} & 2m-1\\leq\\sqrt{2k-1}\\\\ 2m-1+\\frac{2k-1}{2m-1} & 2m-1\\geq\\sqrt{2k-1}\\end{cases}$. Finally, for $m=\\infty$ we have $\\lim_{t\\to\\infty}b_{k,\\infty}\\left(t\\right)^{1/t}=2k-2+\\frac{2}{2k-3}$."
-  },
-  "A1703s1.claim_1": {
-   "original": "If there is a degree-2 vertex $v$ in a triangle $vu_1u_2$, then there is a maximum induced matching either containing one edge in $\\{vu_1, vu_2\\}$ or containing no edge incident on a vertex in $\\{v, u_1, u_2\\}$. Especially, if at least one vertex in $\\{u_1, u_2\\}$ is of degree at least 3, then there is a maximum induced matching containing one edge in $\\{vu_1, vu_2\\}$."
   },
   "A3307s61.claim_1": {
    "original": "If $\\nbar f \\nbar_\\Phi$ and $\\nbar h \\nbar_\\Phi$ are both finite then there is a subsequence $\\Psi$ of $\\Phi$ such that $\\bilin{f}{h}_\\Psi$ exists."
@@ -45621,6 +45586,12 @@
   },
   "A3635s21.claim_1": {
    "original": "\\begin{theorem}[Alon, Krivelevich, and Sudakov~\\cite{AKS99}]\\label{aks-local-sparsity}\nLet $0 < \\zeta, 1/K_{\\ref{aks-local-sparsity}} \\ll 1$.  Let $G$ be a graph with $\\Delta(G) \\leq \\Delta$.  If every $v\\in V(G)$ satisfies $e(G[N(v)]) \\leq \\zeta \\Delta^2$, then $\\chi(G) \\leq K_{\\ref{aks-local-sparsity}}\\Delta / \\log(1/\\zeta)$.\n\\end{theorem}"
+  },
+  "A1703s1.claim_1": {
+   "original": "\\(v,u_1,u_2\\) form a triangle, with \\(d(v)=2\\). Some maximum induced matching uses \\(vu_1\\) or \\(vu_2\\), or avoids all edges incident with the triangle. If \\(\\max(d(u_1),d(u_2))\\ge3\\), some maximum induced matching uses \\(vu_1\\) or \\(vu_2\\)."
+  },
+  "A3473s16.claim_1": {
+   "original": "Let $p=3$ and $m=9$, and $k=3$. Then the code $\\mathcal{C}$ is a $[19682,18,12879]$ code over $\\mathrm{GF}(3)$ with the weight enumerator $1+ 7439796^{12636}+373072310 x^{13122}+6908382 x^{13608}$."
   }
  }
 }

@@ -4,36 +4,34 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3473s11
 
-noncomputable def weightOf (c : Fin 242 → ZMod 3) : ℕ :=
-  (Finset.univ.filter fun t => c t ≠ 0).card
-
-noncomputable def hammingDist (c₁ c₂ : Fin 242 → ZMod 3) : ℕ :=
-  (Finset.univ.filter fun t => c₁ t ≠ c₂ t).card
-
-noncomputable def codeWord (π : GaloisField 3 5) (a b : GaloisField 3 5) : Fin 242 → ZMod 3 :=
-  fun t => Algebra.trace (ZMod 3) (GaloisField 3 5)
-    (a * (-π) ^ (t : ℕ) + b * π ^ (41 * (t : ℕ)))
-
-noncomputable def codeSet (π : GaloisField 3 5) : Set (Fin 242 → ZMod 3) :=
-  {c | ∃ a b, c = codeWord π a b}
-
-noncomputable def codeSub (π : GaloisField 3 5) : Submodule (ZMod 3) (Fin 242 → ZMod 3) :=
-  Submodule.span (ZMod 3) (codeSet π)
-
-noncomputable def countWeight (π : GaloisField 3 5) (i : ℕ) : ℕ :=
-  Nat.card {c : Fin 242 → ZMod 3 // c ∈ codeSet π ∧ weightOf c = i}
-
-noncomputable def weightEnumerator (π : GaloisField 3 5) : Polynomial ℕ :=
-  ∑ i ∈ Finset.range 243, (countWeight π i : Polynomial ℕ) * Polynomial.X ^ i
-
+open scoped BigOperators
+noncomputable def word {K : Type} [Fact (Nat.Prime 3)] [Field K] [Fintype K] [Algebra (ZMod 3) K]
+    (g : K) (ab : K × K) : Fin (3^5-1) → ZMod 3 :=
+  fun i => Algebra.trace (ZMod 3) K (ab.1*(-g)^i.val + ab.2*g^(((3^4+1)/2)*i.val))
+noncomputable def wordMap {K : Type} [Fact (Nat.Prime 3)] [Field K] [Fintype K] [Algebra (ZMod 3) K]
+    (g : K) : (K × K) →ₗ[ZMod 3] (Fin (3^5-1) → ZMod 3) where
+  toFun := word g
+  map_add' x y := by
+    ext i
+    simp only [word, Prod.fst_add, Prod.snd_add, Pi.add_apply, add_mul, map_add]
+    ac_rfl
+  map_smul' r x := by
+    ext i
+    simp only [word, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, add_mul, RingHom.id_apply, Pi.smul_apply,
+      smul_mul_assoc, ← smul_add, LinearMap.map_smul]
+noncomputable def words {K : Type} [Fact (Nat.Prime 3)] [Field K] [Fintype K] [Algebra (ZMod 3) K] (g : K) :=
+  LinearMap.range (wordMap g)
+def shift (w : Fin (3^5-1) → ZMod 3) : Fin (3^5-1) → ZMod 3 :=
+  fun i => w ⟨(i.val+(3^5-1)-1)%(3^5-1),Nat.mod_lt _ (by norm_num)⟩
+noncomputable def enumerator (C : Submodule (ZMod 3) (Fin (3^5-1) → ZMod 3)) : Polynomial ℕ :=
+  letI : Fintype C := Fintype.ofFinite C
+  ∑ w : C,(Polynomial.X : Polynomial ℕ)^hammingNorm w.1
 def claim_1 : Prop :=
-  ∀ π : GaloisField 3 5, IsPrimitiveRoot π 242 →
-    0 < 5 ∧ 0 < 4 ∧ Nat.gcd 5 4 = 1 ∧ Odd (5 / Nat.gcd 5 4) ∧
-    3 ≤ 5 / Nat.gcd 5 4 ∧ Nat.Prime 3 ∧ Odd 3 ∧
-    Module.finrank (ZMod 3) (codeSub π) = 6 ∧
-    (∀ c₁ ∈ codeSet π, ∀ c₂ ∈ codeSet π, c₁ ≠ c₂ → 153 ≤ hammingDist c₁ c₂) ∧
-    (∃ c ∈ codeSet π, weightOf c = 153) ∧
-    weightEnumerator π =
-      1 + ((21780 : ℕ) : Polynomial ℕ) ^ 153 + 19844 * Polynomial.X ^ 162 + 17424 * Polynomial.X ^ 171
+  ∀ (K : Type) [Field K] [Fintype K] [Algebra (ZMod 3) K],Fintype.card K=243 →
+    ∀ g : K,IsPrimitiveRoot g 242 →
+    let C := words g
+    (∀ w∈C,shift w∈C) ∧ Module.finrank (ZMod 3) C=6 ∧
+    ((∀ w∈C,w≠0 → 153≤hammingNorm w) ∧ (∃ w∈C,w≠0 ∧ hammingNorm w=153)) ∧
+    enumerator C=1+Polynomial.C (21780^153)+Polynomial.C 19844*Polynomial.X^162+Polynomial.C 17424*Polynomial.X^171
 
 end Audit.A3473s11

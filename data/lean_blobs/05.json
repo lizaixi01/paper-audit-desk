@@ -18695,37 +18695,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3443.claim_27 universally quantifies over fields K,L and requires a generator α with (Fintype.card L - 1) / 18 = 19, whereas Audit.A3443s27.claim_1 fixes K := ZMod 7 and L := GaloisField 7 3 and uses IsPrimitiveRo",
-     ".check/Sub_S3443s27.lean:15:35: error(lean.synthInstanceFailed): failed to synthesize instance of type class",
-     ".check/Sub_S3443s27.lean:16:53: error(lean.synthInstanceFailed): failed to synthesize instance of type class"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Example 8 states: \"Let $q=7$, $m=3$ and $N=3(q-1)=18$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[19, 3, 15]$ code with the weight distribution $1+114x^{15} + 114 x^{16} + 114 x^{27}$.\" Both versions faithfully capture all parameters, the irreducible cyclic code definition, dimension 3, minimum distance 15, and the printed weight enumerator (including the misprinted $x^{27}$ term), differing only in that the first quantifies over arbitrary fields of sizes $7$ and $7^3$ while the second instantiates them to `ZMod 7` and `GaloisField 7 3` (which are isomorphic, and both statements are also equally false because of $x^{27}$ on length $19$).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "Audit.A3443.claim_27 uses polymorphic type variables K and L with cardinality hypotheses, whereas Audit.A3443s27.claim_1 uses concrete types K = GaloisField 7 3 and F = ZMod 7.",
-      "why": "Both statements correctly formalize Example 8 (q=7, m=3, N=18) from the printed paper, making them logically equivalent despite automated Lean proof attempts failing due to the polymorphic versus concrete type distinction.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3443.claim_28": {
@@ -18847,42 +18816,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "failed to synthesize instance of type class\n  Fintype (GaloisField 2 42)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3443 requires an extension field L of cardinality 2^42 over a field K of cardinality 2 with α generating Lˣ, whereas Audit.A3443s29 instead requires CharP K 2, Fintype.card K = 2^42, and a primitive root α in K it",
-     "禁止使用 sorry（第 74、75、76 行，首处第 74 行第 7 列：sorry, by）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Example 15 states: \"Let $q=2$, $m=42$ and $N=7^2=49$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[89756051247, 42, 44877307904]$ code over $\\gf(2)$ with the weight distribution $1+ x^{44877307904} + 3x^{44877832192} + 21x^{44877979648} + 21x^{44878086144} +3x^{44878356480}.$\" Both statements faithfully formalize every part of this printed claim—finite fields of sizes $2$ and $2^{42}$ with primitive generator, length $89756051247$, dimension $42$ (via `finrank` or injectivity of the trace map), minimum distance $44877307904$, and the printed weight counts $(1, 1, 3, 21, 21, 3)$ (whose sum is $50 \\neq 2^{42}$, making both statements false and hence both structurally and logically equivalent).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "both",
-      "difference": "Audit.A3443.claim_29 uses a two-type framework (base field K and extension field L) with irredCyclicCode and weightEnum, whereas Audit.A3443s29.claim_1 uses a single type K with let-bindings for tr42, n, and individual cardinality properties for each weight.",
-      "why": "Both statements correctly formalize Example 15 for q=2, m=42, and N=49 as printed in Section 9 ('Let q=2, m=42 and N=7^2=49...'), but they fail to be proven equivalent in Lean due to differing structural definitions of the cyclic code and trace functions.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3443.claim_36": {

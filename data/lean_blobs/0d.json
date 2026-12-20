@@ -20420,37 +20420,6 @@
     "at": "2026-12-14T19:51:14Z",
     "passed": true,
     "publish_at": "2026-12-14T19:51:14Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3491s5.lean:11:35: error: Application type mismatch: The argument",
-     ".check/Sub_S3491s5.lean:16:22: error: Application type mismatch: The argument",
-     ".check/Sub_S3491s5.lean:36:20: error: Application type mismatch: The argument"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalisations faithfully encode Lemma 3.3: \"Let $\\Gamma\\subset\\widehat{G}$ be a symmetric set. If $\\Delta\\subset \\widehat{G}$ has $\\Gamma$-dimension $r$ then there is a partition $\\widehat{G}=\\Lambda_0\\sqcup \\Lambda_1$ where $\\Lambda_0$ is $2r$-covered by $\\Gamma$ and for all $\\gamma\\in\\Lambda_1$ the set $\\Delta\\cup\\{\\gamma\\}$ has $\\Gamma$-dimension $r+1$.\" Although `claim_5` quantifies over `DualGroup G` for a finite abelian group `G` while `claim_1` quantifies over an arbitrary finite abelian group `H`, the two are mathematically equivalent by Pontryagin duality for finite abelian groups, and all underlying predicates (symmetry, $\\Gamma$-dissociation, $\\Gamma$-dimension, and $2r$-covering) match the paper's definitions.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3491.claim_5 uses Finset (DualGroup G) for Γ and Δ, whereas Audit.A3491s5.claim_1 uses Finset H directly (quoting Audit.A3491.claim_5: `Γ Δ : Finset (DualGroup G)` vs Audit.A3491s5.claim_1: `Γ Δ : Finset H`)",
-      "why": "Lemma 3.3 states 'Let Γ ⊂ Ĝ be a symmetric set. If Δ ⊂ Ĝ has Γ-dimension r', meaning Γ and Δ are subsets of the dual group Ĝ. Audit.A3491.claim_5 follows this by using `DualGroup G`, whereas Audit.A3491s5.claim_1 incorrectly places them in the base group H.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3491.claim_7": {
@@ -35545,14 +35514,8 @@
   "A3835s20.claim_1": {
    "original": "Inequality (1) holds if $G$ has $n-2$ vertices of degree $n-2$ and $2$ vertices of degree $n-1$, where (1) is $\\mu\\left( G\\right) -2m/n>1/\\left( 2m+2n\\right)$ for an irregular graph $G$ of order $n\\geq4$ and size $m$."
   },
-  "A3816s2.claim_1": {
-   "original": "\\begin{example}[Real tensor $0$-eigenvalue solves $3$-colorability]\\label{3OL_ex}\nLet $G = (V,E)$ be a simple, undirected graph with vertices $V= \\{1,\\dots, v\\}$ and edges $E$.  Recall that a \\textit{proper} (\\textit{vertex}) $3$-\\textit{coloring} of $G$ is an assignment of one of three colors to each of its vertices such that adjacent vertices receive different colors.  We say that $G$ is \\emph{$3$-colorable} if it has a proper $3$-coloring.  See Fig.~\\ref{smlgraph} for an example of a $3$-colorable graph on four vertices.  Determining whether $G$ is $3$-colorable is a well-known NP-complete decision problem.\n\nAs we shall see in Section~\\ref{quadfeas}, proper $3$-colorings of the left-hand side graph in Fig.~\\ref{smlgraph} can be encoded as the nonzero real solutions to the following square set of $n = 35$ quadratic polynomials in $35$ real unknowns $a_i,b_i,c_i,d_i$ ($i = 1,\\dots,4$), $u$, $w_i$ ($i = 1,\\dots,18$):\n\n{\\footnotesize\n\\begin{equation}\\label{grapheqs}\n\\begin{split}\n& a_{1}c_{1}-b_{1}d_{1}-u^2,  \\ b_{1}c_{1}+a_{1}d_1, \\ c_{1}u-a_1^2+b_1^2,  \\ d_{1}u-2a_1 b_1, \\ a_{1}u-c_1^2+d_1^2, \\ b_{1}u-2d_1 c_1, \\\\\n& a_{2}c_{2}-b_{2}d_{2}-u^2,  \\ b_{2}c_{2}+a_{2}d_2, \\ c_{2}u-a_2^2+b_2^2,  \\ d_{2}u-2a_2 b_2, \\  a_{2}u-c_2^2+d_2^2, \\ b_{2}u-2d_2 c_2, \\\\\n& a_{3}c_{3}-b_{3}d_{3}-u^2,  \\ b_{3}c_{3}+a_{3}d_3 , \\ c_{3}u-a_3^2+b_3^2,  \\ d_{3}u-2a_3 b_3, \\ a_{3}u-c_3^2+d_3^2, \\ b_{3}u-2d_3 c_3, \\\\\n& a_{4}c_{4}-b_{4}d_{4}-u^2,  \\ b_{4}c_{4}+a_{4}d_4, \\ c_{4}u-a_4^2+b_4^2, \\ d_{4}u-2a_4 b_4, \\ a_{4}u-c_4^2+d_4^2, \\ b_{4}u-2d_4 c_4, \\\\\n& a_{1}^2-b_{1}^2 + a_1a_3 -b_1b_3 + a_3^2 -b_3^2,  \\ a_{1}^2-b_{1}^2 + a_1a_4 -b_1b_4 + a_4^2 -b_4^2, \\ a_{1}^2-b_{1}^2 + a_1a_2 -b_1b_2 + a_2^2 -b_2^2,\\\\\n& a_{2}^2-b_{2}^2 + a_2a_3 -b_2b_3 + a_3^2 -b_3^2, \\ a_{3}^2-b_{3}^2 + a_3a_4 -b_3b_4 + a_4^2 -b_4^2, \\ 2a_{1}b_1+a_{1}b_2+a_2b_1+2a_2b_2, \\\\\n& 2a_{2}b_2+a_{2}b_3+a_3b_2+2a_3b_3, \\ 2a_{1}b_1+a_{1}b_3+a_2b_1+2a_3b_3, \\ 2a_{1}b_1+a_{1}b_4+a_4b_1+2a_4b_4,\\\\\n& 2a_{3}b_3+a_{3}b_4+a_4b_3+2a_4b_4, \\ w_1^2 + w_2^2 +  \\dots+w_{17}^2 +  w_{18}^2.\n\\end{split}\n\\end{equation}}\n\nUsing symbolic algebra or numerical algebraic geometry software (see the Appendix for a list), one can solve these equations to find six real solutions (without loss of generality, we may take $u=1$ and all $w_j = 0$), which correspond to the proper $3$-colorings of the graph $G$ as follows.  Fix one such solution and define $x_k := a_k + \\mathrm{i} b_k \\in \\mathbb{C}$ for $k=1,\\dots,4$ (we set $\\mathrm{i} := \\sqrt{-1}$).   By construction, these $x_k$ are one of the three cube roots of unity $\\{1,\\alpha,\\alpha^2\\}$ where $\\alpha = \\exp(2 \\pi \\mathrm{i}/3) = -\\frac{1}{2} + \\mathrm{i}  \\frac{\\sqrt{3}}{2}$ (see also  Fig.~\\ref{approx_cube_roots}).\n\nTo determine a $3$-coloring from this solution, one ``colors\" each vertex $i$ by the root of unity that equals $x_i$.  It can be checked that no two adjacent vertices share the same color in a coloring; thus, they are proper $3$-colorings.  For example, one solution is: \n\\[ x_1 = -\\frac{1}{2} - \\mathrm{i} \\frac{\\sqrt{3}}{2}, \\quad x_2 = 1, \\quad x_3 =  -\\frac{1}{2} + \\mathrm{i} \\frac{\\sqrt{3}}{2}, \\quad x_4 = 1.\\]\n\nPolynomials for the right-hand side graph in Fig.~\\ref{smlgraph} are the same as \\eqref{grapheqs} except for two additional ones encoding a new restriction for colorings, the extra edge $\\{2,4\\}$:\n\\[ a_{2}^2-b_{2}^2 + a_2a_4 -b_2b_4 + a_4^2 -b_4^2,  \\quad 2a_{2}b_2+a_{2}b_4+a_4b_2+2a_4b_4.\\]\nOne can verify with the same software that these extra equations force the system to have no nonzero real solutions, and thus no proper $3$-colorings.\n\nFinally, note that since equivalence classes of eigenvectors correspond to proper $3$-colorings in this reduction, if we could count real (projective) eigenvectors with eigenvalue $\\lambda = 0$, we would solve the enumeration problem for proper $3$-colorings of graphs (in particular, this proves Corollary~\\ref{sharp_p_3col} below).\n\\qed\n\\end{example}"
-  },
   "A3348s86.claim_1": {
    "original": "Let $q\\geq n\\geq q-1$ and $q>5$. Let $d(u)=k+1$ with $2<k<q-3$. Then $u$ cannot be a deep hole. (Corollary 5.2; in the proof: $u$ is not a deep hole if and only if the equation $x_1+x_2+\\cdots+x_{k+1}=b$ always has distinct solutions in $D$ for any $b\\in {\\bf F}_q$, i.e. $N(k+1,b,D)>0$ for every $b$, where $N(k,b,D)=\\#\\{\\{x_1,\\cdots,x_k\\}\\subseteq D \\mid x_1+\\cdots+x_k=b\\}$, $D\\subseteq {\\bf F}_q$ with $|D|=n>0$.)"
-  },
-  "A3808s20.claim_1": {
-   "original": "The effective resistance of an edge is known to be equal to the probability that the edge appears in a random spanning tree of $G$ (see, e.g., \\cite{doylesnell} or \\cite{bollobas}), and was proven in \\cite{chandra} to be proportional to the commute time between the endpoints of the edge."
   },
   "A3775s6.claim_1": {
    "original": "\\begin{Corollary}\\label{C_1}\n Suppose $({\\mathbf{a}},{\\mathbf{b}})$ is a binary $(L_1,Z_1)-\\mathrm{ZCP}$ and $({\\mathbf{c}},{\\mathbf{d}})$ is a $q$-ary $(L_2,Z_2)-\\mathrm{ZCP}$, $N=L_1L_2$. Define\n \\begin{equation}\\label{ST_2}\\tag{2}\n \\left\\{\n \\begin{array}{c}\n  s_{i,g}=c_g-(\\overleftarrow{d}_g{+}c_g)(a_i\\oplus b_i)+\\frac{q}{2}a_i,\\\\\n  t_{i,g}=d_g-({\\overleftarrow{d}_g{+}c_g})(a_i\\oplus b_i)+\\frac{q}{2}a_i,\n \\end{array}\n \\right.\n \\end{equation}\nwhere $\\overleftarrow{\\mathbf{d}}=(d_{L_{2}-1},d_{L_{2}-2},\\cdots,d_{0})$, and $\\oplus$ is addition modulo $2$.\nThen, $(\\mathcal{s},\\mathcal{t})$ is a $q$-ary $((L_1,L_2),(Z_1,Z_2))-\\mathrm{ZCAP}$.\nIn particular, If $L_1=Z_1$, $L_2=Z_2$, $(\\mathcal{s},\\mathcal{t})$ is a $q$-ary $(L_1,L_2)-\\mathrm{GCAP}$.\n\\end{Corollary}"
@@ -36212,9 +36175,6 @@
      "at": "2026-12-17T04:05:27Z"
     }
    ]
-  },
-  "A3443s27.claim_1": {
-   "original": "Let $q=7$, $m=3$ and $N=3(q-1)=18$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[19, 3, 15]$ code with the weight distribution $1+114x^{15} + 114 x^{16} + 114 x^{27}$."
   },
   "A3835s21.claim_1": {
    "original": "\\mu\\left(G\\right) -\\frac{2m}{n} & =\\frac{\\sqrt{n^{2}-2n+9}-\\left(n-1+\\frac{4}{n}\\right)}{2}=\\frac{4n-8}{n^{2}\\left(\\sqrt{n^{2}-2n+9}+\\left(n-1+\\frac{4}{n}\\right)\\right)}\\\\ & >\\frac{4n-8}{n^{2}\\left(n+1+\\left(n-1+\\frac{4}{n}\\right)\\right)}=\\frac{2n-4}{n\\left(n^{2}+2\\right)}\\geq\\frac{1}{n^{2}+2}=\\frac{1}{2m+2n},"
@@ -38362,9 +38322,6 @@
   },
   "A2897s16.claim_1": {
    "original": "Suppose $i\\in c(y\\tilde{z})$ for some $i\\in [2],\\tilde{z}\\in \\{z,z'\\}$.\nThen let $(M',\\phi')$ be the matching partial $\\bfG$-transversal where $(M',\\phi')$ arises $(M,\\phi)$ by deleting $xy$ from~$M$, adding $y\\tilde{z}$, and\nassigning~$i$ on $y\\tilde{z}$.\nHence, for $D':=D_{M'}^{\\phi'}$, we obtain $d^-_{D'}(x)\\geq \\ell+1$, which is a contradiction to Claim~\\ref{claim:indegree1}."
-  },
-  "A3034s34.claim_1": {
-   "original": "$\\lambda^s\\Gamma_{\\lambda}(s)=\\int_{0}^{\\infty}t^{s-1}(1+t)^{-\\frac{1}{\\lambda}}dt =\\frac{1}{2 i \\sin \\pi s}\\int_{-\\infty}^{+0} \\frac{z^{s-1}}{(1-z)^{\\frac{1}{\\lambda}}} dz$"
   },
   "A4765.claim_11": {
    "original": "\\end{equation*} serves as such an $\\mathfrak{f}$-mapping. Furthermore, every join-infinite distributive lattice $L$ has at least one $\\mathfrak{f}$-mapping (for example, take $f=\\mbox{id}_L$).}",
@@ -46999,6 +46956,21 @@
   },
   "A3235s36.claim_1": {
    "original": "f_{m,n;\\lambda,\\alpha,\\beta;2}(t)=\\frac1{t^{2mn-m-n}} \\prod_{i=1}^{m}\\frac{\\sum_{j=1}^{n}\\lambda_{ij}} {\\prod_{j=1}^{n}\\lambda_{ij}} \\frac1{\\prod_{i=1}^{m}\\bell(\\lambda_{i1}t,\\lambda_{i2}t,\\dotsc,\\lambda_{im}t)} &\\quad\\times \\prod_{j=1}^{n}\\frac{\\sum_{i=1}^{m}\\lambda_{ij}}{\\prod_{i=1}^{m}\\lambda_{ij}} \\frac1{\\prod_{j=1}^{n}\\bell(\\lambda_{1j}t,\\lambda_{2j}t,\\dotsc,\\lambda_{mj}t)}."
+  },
+  "A3034s34.claim_1": {
+   "original": "$\\lambda^s\\Gamma_{\\lambda}(s)=\\int_{0}^{\\infty}t^{s-1}(1+t)^{-\\frac{1}{\\lambda}}dt =\\frac{1}{2 i \\sin \\pi s}\\int_{-\\infty}^{+0} \\frac{z^{s-1}}{(1-z)^{\\frac{1}{\\lambda}}} dz$"
+  },
+  "A3443s27.claim_1": {
+   "original": "Let $q=7$, $m=3$ and $N=3(q-1)=18$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[19, 3, 15]$ code with the weight distribution $1+114x^{15}+114x^{16}+114x^{27}$."
+  },
+  "A3808s20.claim_1": {
+   "original": "Our main idea is to include each edge of $G$ in the sparsifier $H$ with probability\nproportional to its effective resistance. The effective resistance of an edge is known\nto be equal to the probability that the edge\nappears in a random spanning tree of $G$ (see, e.g., \\cite{doylesnell} or"
+  },
+  "A3816s2.claim_1": {
+   "original": "\\begin{example}[Real tensor $0$-eigenvalue solves $3$-colorability]\\label{3OL_ex}\nLet $G = (V,E)$ be a simple, undirected graph with vertices $V= \\{1,\\dots, v\\}\n$ and edges $E$.  Recall that a \\textit{proper} (\\textit{vertex}) $3$-\\textit{coloring} of $G$ is an assignment of one of three colors to each of its vertices such that adjacent vertices receive different colors.  We say that $G$ is \\emph{$3$-colorable} if it has a proper $3$-coloring.  See Fig.~\\ref{smlgraph} for an example of a $3$-colorable graph on four vertices.  Determining whether $G$ is $3$-colorable is a well-known NP-complete decision problem.\n\nAs we shall see in Section~\\ref{quadfeas}, proper $3$-colorings of the left-hand side graph in Fig.~\\ref{smlgraph} can be encoded as the nonzero real solutions to the following square set of $n = 35$ quadratic polynomials in $35$ real unknowns $a_i,b_i,c_i,d_i$ ($i = 1,\\dots,4$), $u$, $w_i$ ($i = 1,\\dots,18$):\n\n{\\footnotesize\n\\begin{equation}\\label{grapheqs}\n\\begin{split}\n& a_{1}c_{1}-b_{1}d_{1}-u^2,  \\ b_{1}c_{1}+a_{1}d_1, \\ c_{1}u-a_1^2+b_1^2,  \\ d_{1}u-2a_1 b_1, \\ a_{1}u-c_1^2+d_1^2, \\ b_{1}u-2d_1 c_1, \\\\\n& a_{2}c_{2}-b_{2}d_{2}-u^2,  \\ b_{2}c_{2}+a_{2}d_2, \\ c_{2}u-a_2^2+b_2^2,  \\ d_{2}u-2a_2 b_2, \\  a_{2}u-c_2^2+d_2^2, \\ b_{2}u-2d_2 c_2, \\\\\n& a_{3}c_{3}-b_{3}d_{3}-u^2,  \\ b_{3}c_{3}+a_{3}d_3 , \\ c_{3}u-a_3^2+b_3^2,  \\ d_{3}u-2a_3 b_3, \\ a_{3}u-c_3^2+d_3^2, \\ b_{3}u-2d_3 c_3, \\\\\n& a_{4}c_{4}-b_{4}d_{4}-u^2,  \\ b_{4}c_{4}+a_{4}d_4, \\ c_{4}u-a_4^2+b_4^2,  \\ d_{4}u-2a_4 b_4, \\ a_{4}u-c_4^2+d_4^2,  \\ b_{4}u-2d_4 c_4, \\\\\n& a_{1}^2-b_{1}^2 + a_1a_3 -b_1b_3 + a_3^2 -b_3^2,  \\ a_{1}^2-b_{1}^2 + a_1a_4 -b_1b_4 + a_4^2 -b_4^2, \\ a_{1}^2-b_{1}^2 + a_1a_2 -b_1b_2 + a_2^2 -b_2^2,\\\\\n& a_{2}^2-b_{2}^2 + a_2a_3 -b_2b_3 + a_3^2 -b_3^2, \\ a_{3}^2-b_{3}^2 + a_3a_4 -b_3b_4 + a_4^2 -b_4^2,  \\ 2a_{1}b_1+a_{1}b_2+a_2b_1+2a_2b_2, \\\\\n& 2a_{2}b_2+a_{2}b_3+a_3b_2+2a_3b_3, \\ 2a_{1}b_1+a_{1}b_3+a_2b_1+2a_3b_3, \\ 2a_{1}b_1+a_{1}b_4+a_4b_1+2a_4b_4,\\\\\n& 2a_{3}b_3+a_{3}b_4+a_4b_3+2a_4b_4, \\ w_1^2 + w_2^2 +  \\dots+w_{17}^2 +  w_{18}^2.\n\\end{split}\n\\end{equation}}\n\n\\begin{figure}[!t]\n\\begin{center}\n\\includegraphics[width=5in]{figures/smlgraph_color3}\n\\caption{Simple graphs with six proper $3$-colorings (graph at the left) or none (graph at the right).}\n\\label{smlgraph}\n\\end{center}\n\\end{figure}\n\nUsing symbolic algebra or numerical algebraic geometry software\\footnote{For code used in this paper, see: \\url{http://www.msri.org/people/members/chillar/code.html}.} (see the Appendix for a list), one can solve these equations to find six real solutions (without loss of generality, we may take $u=1$ and all $w_j = 0$), which correspond to the proper $3$-colorings of the graph $G$ as follows.  Fix one such solution and define $x_k := a_k + \\mathrm{i} b_k \\in \\mathbb{C}$ for $k=1,\\dots,4$ (we set $\\mathrm{i} := \\sqrt{-1}$).   By construction, these $x_k$ are one of the three cube roots of unity $\\{1,\\alpha,\\alpha^2\\}$ where $\\alpha = \\exp(2 \\pi \\mathrm{i}/3) = -\\frac{1}{2} + \\mathrm{i}  \\frac{\\sqrt{3}}{2}$ (see also  Fig.~\\ref{approx_cube_roots}).\n\nTo determine a $3$-coloring from this solution, one ``colors\" each vertex $i$ by the root of unity that equals $x_i$.  It can be checked that no two adjacent vertices share the same color in a coloring; thus, they are proper $3$-colorings.  For example, one solution is: \n\\[ x_1 = -\\frac{1}{2} - \\mathrm{i} \\frac{\\sqrt{3}}{2}, \\quad x_2 = 1, \\quad x_3 =  -\\frac{1}{2} + \\mathrm{i} \\frac{\\sqrt{3}}{2}, \\quad x_4 = 1.\\]\n\nPolynomials for the right-hand side graph in Fig.~\\ref{smlgraph} are the same as \\eqref{grapheqs} except for two additional ones encoding a new restriction for colorings, the extra edge $\\{2,4\\}$:\n\\[ a_{2}^2-b_{2}^2 + a_2a_4 -b_2b_4 + a_4^2 -b_4^2,  \\quad 2a_{2}b_2+a_{2}b_4+a_4b_2+2a_4b_4.\\]\nOne can verify with the same software that these extra equations force the system to have no nonzero real solutions, and thus no proper $3$-colorings.\n\nFinally, note that since equivalence classes of eigenvectors co"
+  },
+  "A3828s16.claim_1": {
+   "original": "as in \\cite{AK}.\nTo achieve the capacity given by the above formula (\\ref{nomax})\nwith $\\rho = I/d$, Alice and Bob start\nby sharing\na $d$-dimensional maximally entangled state $\\phi$.  Alice applies one of the\n$d^2$ transformations $U_{j,k}$ to her part of $\\phi$, and then sends\nit through the channel ${\\cal N}$.\nBob gets one of the $d^2$ quantum\nstates $({\\cal N}\\otimes {\\cal I}) (U_{j,k} \\otimes {\\cal I}) \\phi$.  It is straightforward to\nshow that averaging over the matrices $U_{j,k}$ effectively\ndisentangles Alice's and Bob's pieces, so we obtain\n\\begin{eqnarray}\n\\sum_{j,k=1}^d ({\\cal N}\\otimes {\\cal I}) (U_{j,k} \\otimes {\\cal I}) \\phi\n&=& {\\cal N}(\\Tr_B \\phi) \\otimes \\Tr_A \\phi \\nonumber \\\\\n&=& {\\cal N}(\\rho) \\otimes \\rho\n\\end{eqnarray}\nwhere $\\rho = \\frac{1}{d}I$.  The entropy of this quantity is the first\nterm of Holevo's formula \\ref{Holevo}, and\ngives the first\ntwo terms of (\\ref{nomax}).  The entropy of each of the\n$d^2$ states $({\\cal N}\\otimes {\\cal I})(U_{j,k} \\otimes {\\cal I})\\phi$ is\n$H(({\\cal N} \\otimes {\\cal I})(\\Phi_\\rho))$, since each of the\n$(U_{j,k}\\otimes {\\cal I})(\\phi)$"
   }
  }
 }
