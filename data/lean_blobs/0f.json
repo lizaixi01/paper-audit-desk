@@ -2006,6 +2006,40 @@
     "tries": 1,
     "holds": true,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The p. 11 assertion that a bipartite graph's Sombor characteristic polynomial is determined only by matching counts omits the even-cycle terms in the Sachs determinant expansion; it already fails for C4, where det(−S)=0 while the matching coefficient is nonzero. This is a structural error, not a symbol slip. However, the paper's principal spectral-radius, universal energy, and Estrada bounds and extremal characterizations (e.g. Theorems 3.1–3.2, 4.1–4.4, and 5.1–5.4) do not depend on this identity; it chiefly invalidates later Coulson/comparison arguments such as Propositions 4.1–4.2 and derived edge-deletion or comparison claims, so the main contributions survive.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.22108/toc.2022.127710.1827",
+      "venue": "Transactions on combinatorics",
+      "year": 2021,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: C4 = K_{2,2}; vertices 0..3; edges = [(0, 1), (0, 3), (1, 2), (2, 3)]\nBipartite coloring: [0, 1, 0, 1]\nMatching counts m(G,k): [1, 4, 2]\nLHS det(xI-A(G)) coefficients from degree 0 upward: [0, 0, -4, 0, 1]\nRHS matching-sum coefficients from degree 0 upward: [2, 0, -4, 0, 1]\nAt x = 0: LHS = 0 , RHS = 2\nThe two polynomials differ in their constant coefficient: 0 versus 2.\nCONFIRMED\n",
+     "script": "from itertools import permutations\n\n# ---------- Exact polynomial arithmetic (coefficients are Python ints, low degree first) ----------\n\ndef trim(p):\n    p = list(p)\n    while len(p) > 1 and p[-1] == 0:\n        p.pop()\n    return p\n\ndef poly_add(a, b):\n    m = max(len(a), len(b))\n    c = [0] * m\n    for i in range(m):\n        if i < len(a):\n            c[i] += a[i]\n        if i < len(b):\n            c[i] += b[i]\n    return trim(c)\n\ndef poly_mul(a, b):\n    c = [0] * (len(a) + len(b) - 1)\n    for i, ai in enumerate(a):\n        for j, bj in enumerate(b):\n            c[i + j] += ai * bj\n    return trim(c)\n\ndef poly_neg(a):\n    return trim([-x for x in a])\n\ndef permutation_sign(p):\n    inversions = 0\n    for i in range(len(p)):\n        for j in range(i + 1, len(p)):\n            if p[i] > p[j]:\n                inversions += 1\n    return -1 if inversions % 2 else 1\n\ndef determinant_polynomial(matrix):\n    \"\"\"Exact determinant of a matrix whose entries are integer polynomials.\"\"\"\n    n = len(matrix)\n    result = [0]\n    for perm in permutations(range(n)):\n        term = [1]\n        for i in range(n):\n            term = poly_mul(term, matrix[i][perm[i]])\n        if permutation_sign(perm) < 0:\n            term = poly_neg(term)\n        result = poly_add(result, term)\n    return trim(result)\n\n# ---------- Construct the paper's counterexample: C4 = K_{2,2} ----------\n# Vertices 0,1,2,3; adjacency exactly when i+j is odd, as in the Lean instance.\nn = 4\nadj = [[1 if (i != j and (i + j) % 2 == 1) else 0 for j in range(n)]\n       for i in range(n)]\n\n# Check simple graph and bipartite coloring, using the paper's definitions.\nassert all(adj[i][i] == 0 for i in range(n))\nassert all(adj[i][j] == adj[j][i] for i in range(n) for j in range(n))\ncolor = [i % 2 for i in range(n)]\nassert all(color[i] != color[j]\n           for i in range(n) for j in range(n) if adj[i][j])\n\nedges = [(i, j) for i in range(n) for j in range(i + 1, n) if adj[i][j]]\n\n# ---------- Left side: det(x I - A(G)), as a polynomial ----------\n# Each entry is a polynomial in ascending coefficient order.\nM = []\nfor i in range(n):\n    row = []\n    for j in range(n):\n        if i == j:\n            row.append([0, 1])           # x\n        elif adj[i][j]:\n            row.append([-1])             # -1\n        else:\n            row.append([0])              # 0\n    M.append(row)\n\nlhs = determinant_polynomial(M)          # coefficients in degrees 0..4\n\n# ---------- Right side: sum_k (-1)^k m(G,k) x^(n-2k) ----------\n# Enumerate all matchings and count them by size.\ncounts = [0] * (n // 2 + 1)\nused = [False] * n\n\ndef enumerate_matchings(start, size):\n    counts[size] += 1\n    for e_idx in range(start, len(edges)):\n        u, v = edges[e_idx]\n        if not used[u] and not used[v]:\n            used[u] = used[v] = True\n            enumerate_matchings(e_idx + 1, size + 1)\n            used[u] = used[v] = False\n\nenumerate_matchings(0, 0)\n\nrhs = [0] * (n + 1)\nfor k, m_k in enumerate(counts):\n    exponent = n - 2 * k\n    rhs[exponent] += ((-1) ** k) * m_k\nrhs = trim(rhs)\n\n# Pad for comparison/display.\nlhs_display = lhs + [0] * max(0, n + 1 - len(lhs))\nrhs_display = rhs + [0] * max(0, n + 1 - len(rhs))\n\nprint(\"Instance: C4 = K_{2,2}; vertices 0..3; edges =\", edges)\nprint(\"Bipartite coloring:\", color)\nprint(\"Matching counts m(G,k):\", counts)\nprint(\"LHS det(xI-A(G)) coefficients from degree 0 upward:\", lhs_display)\nprint(\"RHS matching-sum coefficients from degree 0 upward:\", rhs_display)\nprint(\"At x = 0: LHS =\", lhs[0] if lhs else 0, \", RHS =\", rhs[0] if rhs else 0)\nprint(\"The two polynomials differ in their constant coefficient: 0 versus 2.\")\n\nsame = (lhs_display == rhs_display)\nprint(\"CONFIRMED\" if not same else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的二分图邻接特征多项式公式，在 G=C4（即 K_{2,2}）且 x=0 时，det(xI-A(G)) 按公式应为 2，实际计算为 0。",
+    "at": "2026-12-20T11:45:37Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:45:37Z"
    }
   },
   "A1786.claim_1": {
@@ -7164,6 +7198,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Remark 3.5 the claim that W' has weight k conflicts with the paper's own computation W'W'^T = k^2 I (and with Proposition 2.5/HKO, which gives weight k^2). The only error is the missing exponent: W' is a weighing matrix of weight k^2, and the Lean counterexample with n = 4 and k = 3 targets precisely this slip, while the asserted unbiasedness of W' with the block matrix is valid. Thus the intended statement is true by the paper's own proof, and the paper's main construction and classification contributions are unaffected.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-025-01676-y",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2025,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Input W is a weighing matrix of order 4 and weight 3.\nL(i,j)=i+j mod 4 is a Latin square of side 4.\nW' is a (1,-1,0)-matrix.\nW'W'^T diagonal entry at first mismatch: expected 3, actual 9.\nW' is a weighing matrix of weight 3: False\nW' is a weighing matrix of weight 9 (=3^2): True\nBlock matrix is a weighing matrix of weight 9: True\nW' * blockMatrix^T = 3 * U with U a weighing matrix of weight 9: True\nRemark's weight assertion for W' holds: False\nRemark's unbiasedness clause at actual common weight 9 holds: True\nRemark's bundled assertion holds on this instance: False\nCONFIRMED\n",
+     "script": "# Self-contained exact check of the instance used against Remark 3.5(b)\n# of arXiv:2501.15444v2.  Only integer arithmetic is used.\n\ndef transpose(A):\n    n = len(A)\n    return [[A[j][i] for j in range(n)] for i in range(n)]\n\ndef matmul(A, B):\n    n = len(A)\n    return [\n        [sum(A[i][t] * B[t][j] for t in range(n)) for j in range(n)]\n        for i in range(n)\n    ]\n\ndef identity(n):\n    return [[1 if i == j else 0 for j in range(n)] for i in range(n)]\n\ndef equal_matrix(A, B):\n    return A == B\n\ndef scalar_identity_check(A, k):\n    n = len(A)\n    AT = transpose(A)\n    P = matmul(A, AT)\n    expected = [[k if i == j else 0 for j in range(n)] for i in range(n)]\n    return P, equal_matrix(P, expected)\n\ndef entries_are_0_pm1(A):\n    return all(x in (-1, 0, 1) for row in A for x in row)\n\ndef is_weighing(A, k):\n    return entries_are_0_pm1(A) and scalar_identity_check(A, k)[1]\n\n# Original weighing matrix W of order 4 and weight 3.\nW = [\n    [ 0,  1,  1,  1],\n    [-1,  0,  1, -1],\n    [-1, -1,  0,  1],\n    [-1,  1, -1,  0],\n]\n\nn = 4\nk = 3\n\n# Latin square L(i,j) = i+j mod 4 used in the Lean refutation.\nL = [[(i + j) % n for j in range(n)] for i in range(n)]\n\n# Paper's W' = (w_j w_i^T)_{i,j}; flatten index (i,a) as i*n+a.\ndef prime_matrix(W):\n    n = len(W)\n    N = n * n\n    A = [[0] * N for _ in range(N)]\n    for i in range(n):\n        for a in range(n):\n            p = i * n + a\n            for j in range(n):\n                for b in range(n):\n                    q = j * n + b\n                    A[p][q] = W[a][j] * W[b][i]\n    return A\n\n# Paper's block matrix \\widetilde W from L, using C_s = w_s w_s^T.\ndef block_matrix(W, L):\n    n = len(W)\n    N = n * n\n    A = [[0] * N for _ in range(N)]\n    for p in range(n):\n        for a in range(n):\n            r = p * n + a\n            for q in range(n):\n                s = L[p][q]\n                for b in range(n):\n                    c = q * n + b\n                    A[r][c] = W[a][s] * W[b][s]\n    return A\n\n# Sanity checks of the input and of the Latin square.\nassert is_weighing(W, 3)\nassert all(sorted(L[i]) == list(range(n)) for i in range(n))\nassert all(sorted(L[i][j] for i in range(n)) == list(range(n)) for j in range(n))\n\nWp = prime_matrix(W)\ntildeW = block_matrix(W, L)\n\n# The remark asserts W' is a weighing matrix of weight k = 3.\n# Compute W' W'^T exactly.\nWp_square, Wp_is_weight_3 = scalar_identity_check(Wp, k)\nWp_square_actual, Wp_is_weight_9 = scalar_identity_check(Wp, k * k)\n\n# The block matrix is a weighing matrix of weight k^2 = 9.\nassert is_weighing(tildeW, k * k)\n\n# Check the unbiasedness relation at the actual common weight k^2.\n# Paper definition: M1 M2^T = k U for a weighing matrix U of weight k^2.\nproduct = matmul(Wp, transpose(tildeW))\nassert all(x % k == 0 for row in product for x in row)\nU = [[x // k for x in row] for row in product]\nU_is_weight_9 = is_weighing(U, k * k)\nunbiased_at_actual_weight = U_is_weight_9\n\n# Locate the first diagonal mismatch against weight k = 3.\nfirst_bad = None\nfor i in range(n * n):\n    expected = k if i == i else 0\n    if Wp_square[i][i] != k:\n        first_bad = (i, i, k, Wp_square[i][i])\n        break\n\nprint(\"Input W is a weighing matrix of order 4 and weight 3.\")\nprint(\"L(i,j)=i+j mod 4 is a Latin square of side 4.\")\nprint(\"W' is a (1,-1,0)-matrix.\")\nprint(\"W'W'^T diagonal entry at first mismatch: expected %d, actual %d.\"\n      % (first_bad[2], first_bad[3]))\nprint(\"W' is a weighing matrix of weight 3:\", Wp_is_weight_3)\nprint(\"W' is a weighing matrix of weight 9 (=3^2):\", Wp_is_weight_9)\nprint(\"Block matrix is a weighing matrix of weight 9:\", is_weighing(tildeW, 9))\nprint(\"W' * blockMatrix^T = 3 * U with U a weighing matrix of weight 9:\",\n      unbiased_at_actual_weight)\n\n# The bundled assertion in the Remark requires W' to be a weighing matrix\n# of weight k=3 and to be unbiased with the block matrix at common weight 9.\nremark_holds_on_instance = Wp_is_weight_3 and unbiased_at_actual_weight\n\nprint(\"Remark's weight assertion for W' holds:\", Wp_is_weight_3)\nprint(\"Remark's unbiasedness clause at actual common weight 9 holds:\",\n      unbiased_at_actual_weight)\nprint(\"Remark's bundled assertion holds on this instance:\",\n      remark_holds_on_instance)\nprint(\"CONFIRMED\" if not remark_holds_on_instance else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Remark 3.5，在 n=4、k=3、W 为给定的 4 阶权 3 称重矩阵时，W' 的称重（即 W'W'^T 的对角线值）应为 3，实际是 9。",
+    "at": "2026-12-20T11:45:37Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:45:37Z"
    }
   },
   "A2606.claim_10": {
