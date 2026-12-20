@@ -22,7 +22,7 @@ const CODE = 'num bg-surface-2 px-1 py-px text-ink'
 /** 主 prompt：照 main 的 join.html，站址用 SITE 拼，避免两处硬编码。 */
 const MAIN_PROMPT = [
   '按我的选题要求审计论文，默认一篇。用 paper-audit-desk MCP 的 next_task 建一次计划。多篇时按授权和可用算力设置 parallelism，最多 50 个 Agent。优先按条派复核，其余直接领新论文。',
-  '每个 Agent 领取后带自己的 worker 编号续做。只读原文盲写一条，交完再看这一条的原版、证等价。用 lean_check 检查，submit 提交，等回执时不要重复交。做完再查复核队列。',
+  '每个 Agent 领取后带自己的 worker 编号续做。只读原文盲写一条，交完再看这一条的原版、证等价。用 lean_check 检查，默认把源码和所需定义发给 MaxLean。通过后用 submit 提交，等回执时不要重复交。做完再查复核队列。',
   '对照原文逐条写 Lean，不能削弱条件。冻结后交 prove_claim_k 或 refute_claim_k。只报已确认进度，遇到分歧或超出预算就暂停。',
   '没有 MCP 时按 ' + SITE + '/join-zh.txt 准备 desk.py。先运行 python3 desk.py mine --json，按返回的状态和下一步继续。',
 ].join('\n')
@@ -34,7 +34,7 @@ export const topicPrompt = (id: string) => MAIN_PROMPT + '\n选题只限 ' + id 
 const TODO_PROMPT =
   '下载 ' + SITE + '/tools/desk.py（第一次先运行 python3 desk.py login），阅读 ' + SITE + '/prompt/tasks-zh.md。' +
   '每个命令都加 --json，按 status 和 next 做，执行 next 前先看 message；先运行 python3 desk.py mine --json，再运行 python3 desk.py todo --json，' +
-  '挑一项做：形式化有历史线索的论文，或别人漏掉、过期没补的结论。本地 lean-check 通过后再加 --wait 提交。'
+  '挑一项做：形式化有历史线索的论文，或别人漏掉、过期没补的结论。用 lean-check 预检通过后再加 --wait 提交。'
 
 /** 交了之后会怎样：领取、交陈述、冻结后批量交证明是参与者的，其余由审计台 AI 自动接。 */
 const FLOW: Array<{ title: string; text: string }> = [
@@ -126,7 +126,7 @@ const RULES: React.ReactNode[] = [
     忠实形式化：照印刷版写，不顺手改笔误；没有把握的放进 <code className={CODE}>skipped</code>，不写弱化或换了意思的命题。
   </>,
   <>
-    本地用 <code className={CODE}>Lean v4.36.0 + Mathlib v4.36.0</code> 检查通过再提交；不许 <code className={CODE}>sorry</code>、
+    默认把源码发给 MaxLean 检查，免安装。只用本机 Lean v4.36.0 时可设 <code className={CODE}>LEAN_BACKEND=local</code>。不许 <code className={CODE}>sorry</code>、
     <code className={CODE}>native_decide</code>、额外公理。
   </>,
   '不联系论文作者，不在别处公开未确认的结果。',

@@ -2020,11 +2020,11 @@ async function suiteJoin() {
   check('展开任务 prompt 后全文含 todo --json，主 prompt 仍展开',
     expandTodo === true && todoOpen.open === 2 && todoOpen.text.includes('todo --json'),
     { expanded: expandTodo, open: todoOpen.open, head: todoOpen.text.slice(0, 120) });
-  check('join 给 AI 的边界 4 条（只读论文/不改仓库、skipped、Lean v4.36.0、不联系作者）',
+  check('join 给 AI 的边界 4 条（只读论文/不改仓库、skipped、云端预检和本机选项、不联系作者）',
     d.aiRules === true && d.aiRuleTexts.length === 4
       && d.aiRuleTexts[0].includes('只读论文') && d.aiRuleTexts[0].includes('不改仓库')
       && d.aiRuleTexts[1].includes('skipped')
-      && d.aiRuleTexts[2].includes('Lean v4.36.0')
+      && ['MaxLean', 'LEAN_BACKEND=local', 'Lean v4.36.0', 'sorry', 'native_decide'].every(t => d.aiRuleTexts[2].includes(t))
       && d.aiRuleTexts[3].includes('联系论文作者'),
     d.aiRuleTexts);
   check('join hero 次 CTA「交了之后会怎样」href 指向 #flow',

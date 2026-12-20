@@ -39,7 +39,11 @@ echo "$PWD/tools/desk_mcp.py"
 }
 ```
 
-本机检查需要 Lean 和 Mathlib。安装 elan 后在项目目录运行 `(cd lean && lake exe cache get)`。项目锁定依赖版本，请勿运行 `lake update`。也可以在服务进程的环境里设置 `LEAN_BACKEND=maxlean`，使用自己的 MaxLean 配置。选择云端检查时，待检查的源码会发给该服务。不要把密钥贴进聊天、论文或 issue。
+默认免装 Lean。`lean_check` 和 `submit` 的预检会把 Lean 源码和所需定义发给 MaxLean，公开服务不需要密钥。正式提交仍需授权。盲写只检查新稿。不要把密钥写进源码。
+
+云端忙、超时或连接失败时，仓库已准备好 Lean 和 Mathlib 就自动改用本机。看 `backend` 知道实际用了哪边，切换原因在 `fallback_reason`。源码报错时先按提示修改。若返回 `fault`，预检未完成，稍后再查，不要反复提交。
+
+只想在本机检查时，安装 elan 后在项目目录运行 `(cd lean && lake exe cache get)`，给上面的服务配置加上 `"env": {"LEAN_BACKEND": "local"}` 并重启。也可设 `MAXLEAN_ENABLED=0`。请勿运行 `lake update`。
 
 让 AI 调用一次 `next_task({"preview":true,"order":"bounty","count":100,"parallelism":50})`。预览只读，既不占论文也不改计划。实际领取和提交会以当前 GitHub 账号公开发 issue。超长稿件沿用命令行的 Gist 附件方式。请在授权范围和预算内使用。
 

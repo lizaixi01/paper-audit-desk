@@ -27,7 +27,7 @@ PUBLISH = threading.BoundedSemaphore(4)
 POLL_LOCKS = [threading.Lock() for _ in range(64)]
 ORDERS = ('bounty', 'latest', 'standard')
 MODULE = re.compile(r'A\d+(?:s\d+)?')
-CHECKED = set()
+CHECKED = {}
 
 
 def current_user():
@@ -268,23 +268,27 @@ def ticket(task):
     return hashlib.sha256(json.dumps(task, sort_keys=True).encode()).hexdigest()[:20]
 
 
-@functools.lru_cache(maxsize=1)
-def check_dir():
-    """本地复用 Mathlib 和增量 Lean 进程，临时模块不写进用户的 Git 工作区。"""
+@functools.lru_cache(maxsize=2)
+def submission_checker(backend):
+    """每个后端单独复用检查器和临时目录。不会切换后台校验器的全局设置。"""
     temp = tempfile.TemporaryDirectory(prefix='paper-audit-')
     p = Path(temp.name)
-    for name in ('lean-toolchain', 'lakefile.toml', 'lake-manifest.json'):
-        shutil.copyfile(ROOT / 'lean' / name, p / name)
-    for name in ('Audit', 'Sub', '.lake'):
-        (p / name).mkdir()
-    packages = ROOT / 'lean' / '.lake' / 'packages'
-    if packages.is_dir() and not lc._mcp_checker_enabled():
+    checker = desk.checker(backend, p, ROOT)
+    if backend == 'local':
+        if not desk.local_ready(ROOT):
+            raise OSError('请安装 Lean 并在 lean 目录运行 lake exe cache get，或使用默认的云端预检。')
+        for name in ('lean-toolchain', 'lakefile.toml', 'lake-manifest.json'):
+            shutil.copyfile(ROOT / 'lean' / name, p / name)
+        (p / '.lake').mkdir()
+        packages = ROOT / 'lean' / '.lake' / 'packages'
         (p / '.lake' / 'packages').symlink_to(packages, target_is_directory=True)
-    return temp
+        checker.LEAN = p
+        checker.LSP_DEFAULT = '1'
+    return checker, temp
 
 
 def check(index, task, lean, meta):
-    """复用 CI 的四类校验，MaxLean 使用参与者自己配置的凭证。"""
+    """复用命令行的文本守卫、投稿限流和回退。盲写只检查新稿，不取原版。"""
     kind = task['kind']
     if not isinstance(lean, str) or len(lean.encode()) > lc.MAX_BYTES:
         raise ValueError(f'请传入 Lean 源码，最多 {lc.MAX_BYTES} 字节')
@@ -293,37 +297,25 @@ def check(index, task, lean, meta):
         skipped = meta.get('skipped', [])
         if not isinstance(skipped, list) or any(not isinstance(k, dict) or not k.get('label')
                                                 or not str(k.get('why') or '').strip() for k in skipped):
-            return dict(ok=False, errors=['skipped 要逐条写 label 和 why'])
-        issues = lc.meta_size_problems(meta)
+            return dict(ok=False, errors=['skipped 要逐条写 label 和 why'], compiled=False, backend='none')
         if not meta.get('claims'):
+            issues = lc.meta_size_problems(meta)
             if not skipped or lean.strip():
                 issues.append('全部跳过时逐条填写 skipped，lean 传空字符串')
-            return dict(ok=not issues, errors=issues)
-        issues += desk.pair_problems(meta, lean) + lc.package_problems(meta, lean)
-        if issues:
-            return dict(ok=False, errors=issues)
+            return dict(ok=not issues, errors=issues, compiled=False, backend='none')
     if not lean.strip():
         raise ValueError('请传入非空 Lean 源码')
-    if kind == 'second' and (lc.attached(lean) or not re.search(r'(?m)^\s*def\s+claim_1\b', lean)):
-        raise ValueError('第二版仅写 def claim_1 : Prop，不附证明')
-    original = lc.LEAN
-    try:
-        lc.LEAN = Path(check_dir().name)
-        for fid in modules(task):
-            (lc.LEAN / 'Audit' / (fid + '.lean')).write_text(source(index['ref'], fid), encoding='utf-8')
-        if not lc._mcp_checker_enabled():
-            if not shutil.which('lake') or not (lc.LEAN / '.lake/packages/mathlib').exists():
-                raise ValueError('请在 lean 目录准备好 Mathlib，或配置自己的 MaxLean 校验服务。')
-            os.environ.setdefault('LEAN_LSP', '1')
-        if kind == 'equiv':
-            goal = f"Audit.{task['claim']} ↔ Audit.{task['other']}"
-            return lc.check_solution(0, goal, lean, ['Audit.' + fid for fid in modules(task)])
-        if kind == 'solve':
-            return lc.check_batch_solution(0, task['form'], lean)
-        names = ['claim_1'] if kind == 'second' else [r['name'] for r in meta['claims']]
-        return lc.check_formalisation(0, lean, names)
-    finally:
-        lc.LEAN = original
+    goal = f"Audit.{task['claim']} ↔ Audit.{task['other']}" if kind == 'equiv' else None
+    mods = ['Audit.' + fid for fid in modules(task)]
+
+    def read_module(module):
+        return source(index['ref'], module.split('.')[1])
+
+    def run(backend):
+        checker, _ = submission_checker(backend)
+        return desk.check_submission(checker, kind, lean, meta, mods, goal, read_module)
+
+    return desk.run_precheck(desk.check_backend(), ROOT, run)
 
 
 def upload(task, lean, meta, model):
@@ -481,17 +473,20 @@ def prune(index, user, plan):
 
 
 def check_once(index, task, user, key, lean, meta):
-    digest = hashlib.sha256(json.dumps([user, key, lean, meta], sort_keys=True).encode()).digest()
+    digest = hashlib.sha256(json.dumps([user, key, lean, meta, desk.check_backend()], sort_keys=True).encode()).digest()
     # 本机 Lean 校验器共用一个工作目录。只在校验期间独占它，领题和网络提交不用等。
     with COMPILE:
         if digest not in CHECKED:
             r = check(index, task, lean, meta)
+            details = {k: r[k] for k in ('backend', 'compiled', 'fallback_from', 'fallback_reason', 'warnings', 'note')
+                       if k in r}
             if not r.get('ok'):
-                return dict(status='fault' if r.get('fault') else 'fail', errors=r.get('errors', []), next='lean_check')
+                return dict(status='fault' if r.get('fault') else 'fail', errors=r.get('errors', []),
+                            next='lean_check', **details)
             if len(CHECKED) >= 4 * desk.MAX_WORKERS:
                 CHECKED.clear()
-            CHECKED.add(digest)
-    return dict(status='ok', task_id=key, next='submit', message='预检通过，最终以系统验收为准。')
+            CHECKED[digest] = details
+        return dict(status='ok', task_id=key, next='submit', message='预检通过，最终以系统验收为准。', **CHECKED[digest])
 
 
 @contextmanager

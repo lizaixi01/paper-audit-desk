@@ -35,13 +35,13 @@ def next_task(paper: str | None = None, topic: str | None = None,
 
 @server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
 def lean_check(task_id: str, lean: str, meta: dict | None = None) -> dict[str, object]:
-    """预检当前任务的 Lean 源码，formalise 另附 meta 对象。全部跳过需逐条说明原因并传空源码。可用本机 Lean 或自行配置的 MaxLean。"""
+    """预检当前任务的 Lean 源码，formalise 另附 meta 对象。全部跳过需逐条说明原因并传空源码。默认把源码和所需定义发给 MaxLean。服务故障时可自动改用已安装的本机 Lean。设 LEAN_BACKEND=local 只用本机。"""
     return participant.dispatch('lean_check', task_id=task_id, lean=lean, meta=meta)
 
 
 @server.tool(annotations=writes)
 def submit(task_id: str, lean: str, meta: dict | None = None, model: str = '') -> dict[str, object]:
-    """以本人 GitHub 账号公开提交当前任务。传源码而非路径。自动复用预检，formalise 另附 meta，model 可报真实模型 id。"""
+    """以本人 GitHub 账号公开提交当前任务。传源码而非路径。复用预检，没有记录时默认发给 MaxLean 检查。formalise 另附 meta，model 可报真实模型 id。"""
     return participant.dispatch('submit', task_id=task_id, lean=lean, meta=meta, model=model)
 
 

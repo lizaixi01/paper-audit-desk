@@ -1,4 +1,4 @@
-"""desk.py 给 Agent 用的命令：status 读机器人结论、提交命令拼 issue、lean-check 本地检查。
+"""desk.py 给 Agent 用的命令：status 读机器人结论、提交命令拼 issue、lean-check 投稿检查。
   python3 -m unittest tools/test_desk.py"""
 import io, json, shlex, subprocess, sys, tempfile, unittest
 from contextlib import redirect_stdout
@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 import agents  # noqa: E402
 import desk  # noqa: E402
 import ci  # noqa: E402
+import maxlean_mcp  # noqa: E402
+import participant  # noqa: E402
 
 
 def stamp(lean):
@@ -347,14 +349,172 @@ class Tidy(unittest.TestCase):
 
 
 class Checker(unittest.TestCase):
-    def test_checker_uses_portable_lake_detection(self):
-        with tempfile.TemporaryDirectory() as root:
-            with mock.patch.dict(desk.os.environ, {'PAPER_DESK_ROOT': root}), \
-                    mock.patch.object(desk, 'fetch', return_value='VALUE = 1\n'), \
-                    mock.patch.object(desk.shutil, 'which', return_value=None) as which:
-                mod, can_compile, why = desk.checker()
-        self.assertEqual((mod.VALUE, can_compile, why), (1, False, '没有在本仓库的 clone 里运行'))
-        which.assert_called_once_with('lake')
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.src = self.root / 'example.lean'
+        self.meta = self.root / 'meta.json'
+        self.meta.write_text(json.dumps(dict(claims=[dict(name='claim_1', label='T1', original='private text')])))
+        self.src.write_text('import Mathlib\ndef claim_1 : Prop := True\n', encoding='utf-8')
+        env = mock.patch.dict(desk.os.environ, {'PAPER_DESK_ROOT': tmp.name, 'XDG_CACHE_HOME': tmp.name}, clear=True)
+        env.start()
+        self.addCleanup(env.stop)
+
+    def check(self, *args):
+        buf = io.StringIO()
+        with mock.patch.object(sys, 'argv', ['desk.py', 'lean-check', *map(str, args), '--json']), \
+                mock.patch.object(desk, 'JSON', False), mock.patch.object(desk, 'self_update'), redirect_stdout(buf):
+            code = desk.cli()
+        return code, json.loads(buf.getvalue())
+
+    def fetch(self, path):
+        return (desk.ROOT / path).read_text(encoding='utf-8')
+
+    def test_standalone_default_and_blind_second(self):
+        with mock.patch.object(desk, 'fetch', side_effect=self.fetch) as files, \
+                mock.patch.object(desk.shutil, 'which', return_value=None) as lake, \
+                mock.patch.object(desk, 'fetch_audit') as audit, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify', return_value={'status': 'VERIFIED'}) as verify:
+            for args in [('formalise', self.meta), ('second', 'A123.claim_4')]:
+                code, r = self.check(*args, self.src)
+                self.assertEqual((code, r['status'], r['compiled'], r['backend']), (0, 'ok', True, 'maxlean'))
+                self.assertNotIn('source', r)
+                body = verify.call_args.kwargs['code']
+                self.assertIn('_desk_prop_0', body)
+                self.assertNotIn('private text', body)
+            self.assertEqual({c.args[0] for c in files.call_args_list}, {'tools/lean_check.py', 'tools/maxlean_mcp.py'})
+            lake.assert_not_called()
+            audit.assert_not_called()
+            self.assertEqual(verify.call_count, 2)
+        self.assertFalse((self.root / 'lean').exists())
+
+    def test_standalone_equiv_checks_only_referenced_definitions(self):
+        self.src.write_text('import Audit.A10\nimport Audit.A10s2\n'
+                            'theorem solution : Audit.A10.claim_2 ↔ Audit.A10s2.claim_1 := Iff.rfl\n', encoding='utf-8')
+        raw = ('import Mathlib\nnamespace Audit.A10\n'
+               'set_option maxHeartbeats 800000 in\nopen Nat in\nvariable {x : Nat} in\n'
+               'def claim_1 : Prop := False\ndef helper := 7\ndef claim_2 : Prop := helper = 7\n'
+               'theorem prove_claim_2 : claim_2 := rfl\nend Audit.A10\n')
+        second = 'import Mathlib\nnamespace Audit.A10s2\ndef claim_1 : Prop := (7 : Nat) = 7\nend Audit.A10s2\n'
+        complete = dict(status='ok', info_messages=[dict(message='DESK_EQUIV_AUDIT_DONE')])
+        with mock.patch.object(desk, 'fetch', side_effect=self.fetch), \
+                mock.patch.object(desk.urllib.request, 'urlopen', side_effect=[io.BytesIO(x.encode()) for x in (raw, second)]) as get, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify', return_value={'status': 'VERIFIED'}) as verify, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'check', return_value=complete) as audit:
+            code, r = self.check('equiv', 'A10.claim_2', 'A10s2.claim_1', self.src)
+        self.assertEqual((code, r['ok'], r['compiled']), (0, True, True))
+        self.assertEqual([c.args[0].split('/')[-1] for c in get.call_args_list], ['A10.lean', 'A10s2.lean'])
+        body = verify.call_args.kwargs['code']
+        self.assertIn('def helper := 7', body)
+        for unrelated in ('False', 'prove_claim_2', '800000', 'open Nat in', 'variable {x', 'run_meta'):
+            self.assertNotIn(unrelated, body)
+        checked = audit.call_args.kwargs['code']
+        self.assertTrue(checked.startswith(body))
+        self.assertIn('checkNonVacuousEquiv', checked)
+
+    def test_failed_guard_or_dependency_never_sends_code(self):
+        with mock.patch.object(desk, 'fetch', side_effect=self.fetch), \
+                mock.patch.object(desk.urllib.request, 'urlopen', side_effect=OSError('offline')) as get, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify') as verify:
+            self.src.write_text('import Audit.A1\ntheorem solution : True := Audit.A1.prove_claim_1\n')
+            code, r = self.check('equiv', 'A1.claim_1', 'A1s1.claim_1', self.src)
+            self.assertEqual((code, r['compiled']), (1, False))
+            self.assertIn('禁止引用', r['errors'][0])
+            get.assert_not_called()
+            code, r = self.check('prove', 'A1.claim_1', self.src)
+            self.assertEqual((code, r['status'], r['compiled'], r['ok']), (2, 'fault', False, False))
+            verify.assert_not_called()
+
+    def test_cli_service_failure_falls_back_only_if_local_ready(self):
+        with mock.patch.dict(desk.os.environ, PAPER_DESK_ROOT=str(desk.ROOT)), \
+                mock.patch.object(desk, 'local_ready', return_value=True) as ready, \
+                mock.patch.object(desk, 'compile_submission') as compile_it:
+            failed = dict(ok=False, fault=True, errors=['timeout'])
+            compile_it.side_effect = [failed, dict(ok=True, errors=[])]
+            code, r = self.check('formalise', self.meta, self.src)
+            self.assertEqual([c.args[0].SUBMISSION_BACKEND for c in compile_it.call_args_list], ['maxlean', 'local'])
+            self.assertEqual((code, r['backend'], r['compiled']), (0, 'local', True))
+            self.assertEqual((r['fallback_from'], r['fallback_reason']), ('maxlean', ['timeout']))
+            ready.return_value = False
+            compile_it.side_effect = [failed]
+            code, r = self.check('formalise', self.meta, self.src)
+            self.assertEqual((code, r['status'], r['backend'], r['compiled']), (2, 'fault', 'maxlean', False))
+
+    def test_cli_compiler_error_does_not_retry_and_keeps_narrow_imports(self):
+        # A2227 中的 1≤s 在完整 Mathlib 中会被解析成另一个记号。
+        self.src.write_text('import Mathlib.Data.Nat.Basic\ndef claim_1 : Prop := ∀ s : ℕ, 1≤s → 0≤s\n')
+        with mock.patch.object(desk, 'fetch', side_effect=self.fetch), \
+                mock.patch.object(desk, 'local_ready', return_value=True) as ready, \
+                mock.patch.object(maxlean_mcp, 'verify_submission', return_value=(
+                    dict(status='REJECTED', reason='type mismatch'), None)) as verify:
+            code, r = self.check('formalise', self.meta, self.src)
+            self.assertEqual((code, r['status'], r['compiled']), (1, 'fail', True))
+            verify.assert_called_once()
+            self.assertTrue(verify.call_args.args[0].startswith('import Mathlib.Data.Nat.Basic\n\n'))
+            ready.assert_not_called()
+
+    def test_mcp_precheck_cached_and_blind(self):
+        task = dict(kind='second', claim='A1.claim_1')
+        with mock.patch.object(participant, 'CHECKED', {}), mock.patch.object(participant, 'source') as load, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify', return_value=dict(status='VERIFIED')) as verify:
+            def check():
+                return participant.check_once({}, task, 'me', 'key', self.src.read_text(), None)
+            r = check()
+            self.assertEqual((r['status'], r['backend'], r['compiled']), ('ok', 'maxlean', True))
+            self.assertEqual(check(), r)
+            verify.assert_called_once()
+            self.assertEqual(verify.call_args.kwargs['timeout_ms'], 4000)
+            self.src.write_text('import Mathlib\ndef claim_1 : Prop := True\ndef claim_2 : Prop := True')
+            self.assertEqual(check()['status'], 'fail')
+            load.assert_not_called()
+            verify.assert_called_once()
+
+    def test_mcp_frozen_module_uses_snapshot_and_its_imports(self):
+        task = dict(kind='solve', form='A2227')
+        lean = 'import Audit.A2227\ntheorem prove_claim_1 : Audit.A2227.claim_1 := trivial'
+        raw = 'import Mathlib.Data.Nat.Basic\nnamespace Audit.A2227\ndef claim_1 : Prop := True\nend Audit.A2227'
+        with mock.patch.object(participant, 'source', return_value=raw) as read, \
+                mock.patch.object(maxlean_mcp, 'verify_submission', return_value=(dict(status='VERIFIED'), None)) as verify:
+            r = participant.check({'ref': 'snapshot'}, task, lean, None)
+            self.assertTrue(r['ok'], r)
+            read.assert_called_once_with('snapshot', 'A2227')
+            self.assertTrue(verify.call_args.args[0].startswith('import Mathlib.Data.Nat.Basic\n\n'))
+
+    def test_mcp_cloud_failure_local_retry_and_no_retry_on_bad_code(self):
+        with mock.patch.object(desk, 'local_ready', return_value=True), \
+                mock.patch.object(desk.shutil, 'which', return_value='lake'), \
+                mock.patch.object(maxlean_mcp, 'verify_submission') as verify, \
+                mock.patch.object(desk.subprocess, 'run') as local:
+            desk.os.environ['LEAN_LSP'] = '0'
+            def check():
+                return participant.check({}, dict(kind='second'), self.src.read_text(), None)
+            verify.return_value = dict(status='REJECTED', reason='bad proof'), None
+            self.assertEqual(check()['status'], 'fail')
+            local.assert_not_called()
+            verify.side_effect = maxlean_mcp.MaxLeanError('offline')
+            local.return_value = subprocess.CompletedProcess([], 0,
+                f"'Audit.A0_{desk.os.getpid()}.claim_1' does not depend on any axioms", '')
+            r = check()
+            self.assertEqual((r['backend'], r['fallback_from'], r['status']), ('local', 'maxlean', 'ok'))
+            self.assertIn('offline', str(r['fallback_reason']))
+            desk.os.environ['MAXLEAN_ENABLED'] = '0'
+            self.assertEqual(check()['backend'], 'local')
+            self.assertEqual(verify.call_count, 2)
+            self.assertIsNone(participant.lc.SUBMISSION_BACKEND)
+
+    def test_local_opt_out_and_missing_lake(self):
+        with mock.patch.dict(desk.os.environ, {'PAPER_DESK_ROOT': str(desk.ROOT), 'LEAN_BACKEND': 'maxlean'}), \
+                mock.patch.object(desk.shutil, 'which', return_value=None) as which, \
+                mock.patch.object(desk, 'fetch') as fetch, mock.patch.object(maxlean_mcp, 'verify_submission') as verify:
+            code, r = self.check('formalise', self.meta, self.src, '--local')
+            self.assertEqual((code, r['backend'], r['ok'], r['compiled']), (2, 'local', False, False))
+            which.assert_called_once_with('lake')
+            fetch.assert_not_called()
+            verify.assert_not_called()
+        for env in ({'MAXLEAN_ENABLED': '0'}, {'LEAN_BACKEND': 'local'}):
+            with mock.patch.dict(desk.os.environ, env):
+                self.assertEqual(desk.check_backend([]), 'local')
 
 
 class Submit(unittest.TestCase):
@@ -554,22 +714,21 @@ class Submit(unittest.TestCase):
             run.assert_not_called()
 
 
-class LeanCheckWithoutLean(unittest.TestCase):
-    """没装 Lean 时只做文本守卫，并说清楚跳过了编译。"""
+class LeanCheckPreflight(unittest.TestCase):
+    """投稿文件的本机预检。只模拟编译阶段，保留实际的元数据和源码守卫。"""
     def run_check(self, *argv):
         buf = io.StringIO()
-        with mock.patch.object(desk, 'checker', lambda: (__import__('lean_check'), False, '没有装 Lean（找不到 lake）')), \
+        with mock.patch.object(desk, 'compile_submission', return_value=dict(ok=True, fault=False, errors=[])), \
                 redirect_stdout(buf), self.assertRaises(SystemExit) as e:
             desk.lean_check(list(argv))
         return e.exception.code, json.loads(buf.getvalue())
 
-    def test_guard_only(self):
+    def test_guard_before_compile(self):
         with tempfile.TemporaryDirectory() as t:
             good = Path(t, 'p.lean'); good.write_text('import Mathlib\n\ntheorem solution : True := trivial\n', encoding='utf-8')
             bad = Path(t, 'b.lean'); bad.write_text('import Mathlib\n\n#eval 1\ntheorem foo : True := trivial\n', encoding='utf-8')
             code, r = self.run_check('prove', 'A1.claim_1', str(good))
-            self.assertEqual((code, r['ok'], r['compiled']), (0, True, False))
-            self.assertIn('跳过了编译', r['note'])
+            self.assertEqual((code, r['ok'], r['compiled']), (0, True, True))
             code, r = self.run_check('prove', 'A1.claim_1', str(bad))
             self.assertEqual(code, 1)
             self.assertTrue(any('#命令' in e for e in r['errors']) and any('theorem solution' in e for e in r['errors']))

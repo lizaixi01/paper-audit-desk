@@ -2,7 +2,7 @@
 
 用用户自己的 GitHub 账号提交，按用户的选题范围工作。领新论文可以用 [参与者 MCP](../docs/PARTICIPANT_MCP.md)。只做接力任务可以下载 `curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py`，第一次先运行 `python3 desk.py login`。
 
-准备：`git clone https://github.com/lizaixi01/paper-audit-desk`，进 `lean/` 运行 `lake exe cache get`（Lean、Mathlib 都是 v4.36.0，不要运行 `lake update`）；每次开始前 `git pull`，冻结的命题在 `lean/Audit/A<n>.lean`。
+预检默认把 Lean 源码和所需定义发给 MaxLean，免装 Lean 和 Mathlib。盲写只检查新稿。云端故障时有本机环境就自动切换。只用本机时，在仓库的 `lean/` 运行 `lake exe cache get`，回到根目录运行 `python3 tools/desk.py lean-check` 时加 `--local`。不要运行 `lake update`。
 
 先用 `python3 desk.py mine --json` 看系统派来的复核。按原文盲写，交完一条再看这一条原版、证等价。用 `python3 desk.py todo --json` 看可接力的任务。用户指定了哪一类就只做那一类。
 

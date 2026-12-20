@@ -3,6 +3,8 @@ import email.message
 import io
 import json
 import os
+import ssl
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -64,6 +66,32 @@ class FakeMaxLeanServer:
 class TestMaxLeanClient(unittest.TestCase):
     def tearDown(self):
         maxlean_mcp.reset()
+
+    def test_mac_system_roots_keep_verification_and_respect_custom_ca(self):
+        maxlean_mcp._mac_tls_context.cache_clear()
+        self.addCleanup(maxlean_mcp._mac_tls_context.cache_clear)
+        client = maxlean_mcp.MaxLeanClient(url='https://example.invalid/mcp')
+        with mock.patch.object(sys, 'platform', 'darwin'), mock.patch.dict(os.environ, {}, clear=True), \
+                mock.patch.object(subprocess, 'check_output', return_value=b'system roots') as read, \
+                mock.patch.object(ssl.SSLContext, 'load_verify_locations') as load:
+            client._opener()
+            ctx = maxlean_mcp._mac_tls_context()
+            load.assert_called_once_with(cadata='system roots')
+            self.assertTrue(ctx.check_hostname)
+            self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+            read.assert_called_once()
+            with mock.patch.object(maxlean_mcp, '_mac_tls_context') as system:
+                os.environ['SSL_CERT_FILE'] = '/custom.pem'
+                client._opener()
+                system.assert_not_called()
+
+    def test_invalid_tls_certificate_is_not_ignored_or_retried(self):
+        err = urllib.error.URLError(ssl.SSLCertVerificationError('bad certificate'))
+        client = maxlean_mcp.MaxLeanClient(url='https://example.invalid/mcp')
+        with mock.patch.object(client, '_raw_post', side_effect=err) as post:
+            with self.assertRaisesRegex(maxlean_mcp.MaxLeanError, '证书'):
+                client.verify(code='import Mathlib')
+            post.assert_called_once()
 
     def test_configured_flags_and_local_url(self):
         with mock.patch.dict(os.environ, {}, clear=True):
@@ -631,6 +659,95 @@ class TestAiDeskMaxLeanIntegration(unittest.TestCase):
             self.assertTrue(res['results'][0]['ok'])
         finally:
             ci.DATA = orig_data
+
+
+class SubmissionLimits(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = mock.patch.dict(os.environ, {'XDG_CACHE_HOME': tmp.name, 'MAXLEAN_CONCURRENCY': '20',
+                                           'MAXLEAN_RPM': '900', 'MAXLEAN_USER': 'background'})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_budget_shared_tenant_and_equiv_receipt(self):
+        checks = []
+
+        def verify(client, **args):
+            self.assertEqual(client.user, 'pad-submit')
+            self.assertEqual(client.concurrency, 2)
+            self.assertEqual(args['timeout_ms'], 4000)
+            self.assertEqual(args['max_heartbeats'], 100000)
+            self.assertEqual(args['max_wait'], 0)
+            checks.append(args['code'])
+            return dict(status='VERIFIED')
+
+        src = 'import Mathlib\nset_option maxHeartbeats 900000 in\ndef claim_1 : Prop := True\n'
+        with mock.patch.object(lean_check, 'SUBMISSION_BACKEND', 'maxlean'), \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify', verify), \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'check') as audit:
+            audit.return_value = dict(status='ok', error_count=0, info_messages=[])
+            ok, _, fault, _ = lean_check._mcp_verify_code(src, '\nrun_meta do\n')
+            self.assertEqual((ok, fault), (False, True))
+            self.assertIn('set_option maxHeartbeats 100000 in', checks[0])
+            audit.return_value = dict(status='error', errors=[dict(message='空洞等价（未用到前提）')])
+            ok, errors, fault, _ = lean_check._mcp_verify_code(src, '\nrun_meta do\n')
+            self.assertEqual((ok, fault), (False, False))
+            self.assertIn('空洞等价', errors[0])
+            with mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify', return_value=dict(status='REJECTED')):
+                audit.reset_mock()
+                self.assertFalse(lean_check._mcp_verify_code(src, '\nrun_meta do\n')[0])
+                audit.assert_not_called()
+
+    def test_parallel_processes_share_slots_and_release_after_exit(self):
+        probe = ('import maxlean_mcp as m\ntry:\n    with m._submission_slot(): print("entered")\n'
+                 'except m.MaxLeanRateLimitError: print("limited")\n')
+
+        def child():
+            return subprocess.check_output([sys.executable, '-c', probe], cwd=Path(__file__).parent,
+                                           text=True, timeout=10).strip()
+
+        with maxlean_mcp._submission_slot(), maxlean_mcp._submission_slot():
+            self.assertEqual(child(), 'limited')
+        self.assertEqual(child(), 'entered')
+
+    def test_sliding_window(self):
+        with mock.patch.object(maxlean_mcp, 'SUBMISSION_RPM', 2), mock.patch.object(maxlean_mcp.time, 'time') as clock:
+            clock.return_value = 100
+            for _ in range(2):
+                with maxlean_mcp._submission_slot():
+                    pass
+            with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError), maxlean_mcp._submission_slot():
+                self.fail('超出窗口配额')
+            clock.return_value = 161
+            with maxlean_mcp._submission_slot():
+                pass
+
+    def test_backoff_survives_fresh_clients_and_never_resends(self):
+        for status in (429, 503):
+            with self.subTest(status=status), mock.patch.object(maxlean_mcp.time, 'time') as clock, \
+                    mock.patch.object(maxlean_mcp.MaxLeanClient, '_raw_post') as post:
+                clock.return_value = status * 100
+                post.side_effect = _http_err(status, headers={'Retry-After': '40'})
+                with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
+                    maxlean_mcp.verify_submission('import Mathlib')
+                clock.return_value += 39
+                with self.assertRaisesRegex(maxlean_mcp.MaxLeanRateLimitError, '冷却'):
+                    maxlean_mcp.verify_submission('import Mathlib')
+                post.assert_called_once()
+
+    def test_timeout_stops_and_oversize_never_starts(self):
+        with mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify', return_value=dict(status='TIMEOUT')) as verify, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'check') as audit:
+            with self.assertRaisesRegex(maxlean_mcp.MaxLeanError, '256 KiB'):
+                maxlean_mcp.verify_submission('ℕ' * 100000)
+            verify.assert_not_called()
+            with self.assertRaisesRegex(maxlean_mcp.MaxLeanError, '超时'):
+                maxlean_mcp.verify_submission('import Mathlib', 'audit')
+            with self.assertRaisesRegex(maxlean_mcp.MaxLeanRateLimitError, '冷却'):
+                maxlean_mcp.verify_submission('import Mathlib')
+            verify.assert_called_once()
+            audit.assert_not_called()
 
 
 class TestLeanCheckMaxLeanBackend(unittest.TestCase):
