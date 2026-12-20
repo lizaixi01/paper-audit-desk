@@ -45997,6 +45997,34 @@
   "A7656.claim_1": {
    "original": "Page 20, ham sandwich theorem. For n finite-volume open sets in positive dimension n, a single affine hyperplane bisects each by volume.",
    "plain": "按原文中平分的含义，超平面的两个开半空间在每个开集内各占一半体积。要求线性泛函非零，允许平移。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7656,
+     "verdict": "ok",
+     "note": "Theorem 4.2。非零线性泛函给出真正超平面，左右严格不等号与二等分定义相符；有限维实坐标上的 Lebesgue 体积、开集及有限体积齐全，正维是超平面定理的通常维数范围。",
+     "readback": "n 维实空间中任意 n 个有限体积开集，存在非零连续线性泛函及阈值，使每个开集在线性超平面两侧的体积都等于其总体积一半。",
+     "at": "2026-12-20T11:13:22Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "Cicardo4657",
+    "issue": 7656,
+    "at": "2026-12-20T11:13:22Z",
+    "module": "Audit.A7656",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "Cicardo4657",
@@ -46019,6 +46047,32 @@
   "A7657.claim_1": {
    "original": "Let alpha = D_TV^max(pi_old, pi_new). Then the following bound holds: eta(pi_new) >= L_{pi_old}(pi_new) - (4 * epsilon * gamma / (1 - gamma)^2) * alpha^2, where epsilon = max_{s,a} |A_pi(s,a)|.",
    "plain": "对有限折扣 MDP 与任意两个随机策略 pi, pi'，记 alpha = max_s D_TV(pi(.|s), pi'(.|s))、epsilon = max_{s,a} |A_pi(s,a)|，则真实折扣回报满足 eta(pi') >= L_pi(pi') - (4 * epsilon * gamma / (1 - gamma)^2) * alpha^2。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7657,
+     "verdict": "ok",
+     "note": "Theorem 1 及 Section 2、3 明确采用状态奖励 r(s)、γ∈(0,1) 和离散状态动作的和式定义。形式化的价值、Q 值、优势、访问频率均从实际转移核和概率初始分布计算；TV 含 1/2 因子，惩罚项常数和方向完整。",
+     "readback": "有限状态和动作的折扣 MDP，任意两平稳策略，新策略期望折扣回报不低于旧策略代理目标减去 4εγ/(1−γ)² 乘最大逐状态动作总变差的平方，ε 是原策略优势绝对值最大值。",
+     "at": "2026-12-20T11:13:22Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 7657,
+    "at": "2026-12-20T11:13:22Z",
+    "module": "Audit.A7657",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
@@ -46039,6 +46093,16 @@
   "A7657.claim_4": {
    "original": "Let (pi, pi_tilde) be an alpha-coupled policy pair. Then |E_{s_t ~ pi_tilde}[A_bar(s_t)] - E_{s_t ~ pi}[A_bar(s_t)]| <= 2 * alpha * max_s A_bar(s) <= 4 * alpha * (1 - (1 - alpha)^t) * max_{s,a} |A_pi(s,a)|.",
    "plain": "照印刷版形式化 Lemma 3 的连不等式：中间项印为 2 * alpha * max_s A_bar(s)（缺失绝对值且系数印作 alpha 而非 1 - (1 - alpha)^t），当 A_bar 处处为负时左端非负而中间项严格为负，故按印刷版可证伪（论文意图应为 2 * (1 - (1 - alpha)^t) * max_s |A_bar(s)|）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7657,
+     "verdict": "problem",
+     "note": "The paper's Lemma 3 ends with 'max_s |A_π(s,a)|' and its middle term is '2α max_s meanadv(s)' without an absolute value. Lean correctly preserves the missing absolute value in the middle bound, but replaces the printed max over s alone, with a free action index a, by a max over all state-action pairs. That silently corrects the printed maximum range and changes what the literal statement says.",
+     "readback": "For every finite MDP, policies π and π', real α, and natural timestep t, assuming α-coupling, Lean asserts |∑_s P_{π'}(s_t=s) meanAdv(s) − ∑_s P_π(s_t=s) meanAdv(s)| ≤ 2α max_s meanAdv(s) ≤ 4α(1−(1−α)^t) max_{s,a}|A_π(s,a)|.",
+     "at": "2026-12-20T11:14:01Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wzhyhxn",
@@ -46058,11 +46122,31 @@
   },
   "A7667.claim_1": {
    "original": "S is consistent for T iff every t in T(F) minimizes expected loss under F, for every F in the class.",
-   "plain": "第 12 页。预测与观测取同一个欧氏空间子集，使用其 Borel 结构。每个分布对应非空的预测集合。用非负扩展积分保留正无穷损失。"
+   "plain": "第 12 页。预测与观测取同一个欧氏空间子集，使用其 Borel 结构。每个分布对应非空的预测集合。用非负扩展积分保留正无穷损失。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7667,
+     "verdict": "ok",
+     "note": "Theorem 2.2。采用 D 的子类型、概率族及非负扩展实风险，允许期望为无穷，与论文关于平方损失只能在有限二阶矩上严格一致的解释吻合。",
+     "readback": "给定同一预测与观测域 D、概率测度族、非空集合值泛函与非负评分函数，一致性等价于各分布的所有泛函值都是风险最小化者。",
+     "at": "2026-12-20T11:13:22Z"
+    }
+   ]
   },
   "A7667.claim_6": {
    "original": "The level sets of an elicitable target are convex along mixtures that remain in the class.",
-   "plain": "第 16 页。两分布共同的目标值，在它们任一仍属于该类的非平凡混合分布下也是目标值。"
+   "plain": "第 16 页。两分布共同的目标值，在它们任一仍属于该类的非平凡混合分布下也是目标值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7667,
+     "verdict": "ok",
+     "note": "Theorem 2.8。用非负系数的测度线性组合表达混合；保留集合值交集意义和混合属于原族这个前提。",
+     "readback": "若泛函可引出，任意两个分布及其 0<p<1 的混合都在该概率族内，且某预测值属于二者的目标值集合，则它也属于混合分布的目标值集合。",
+     "at": "2026-12-20T11:13:22Z"
+    }
+   ]
   },
   "A7734.claim_14": {
    "original": "For any fixed $m$ and $t\\geq s\\geq 1$ such that $t+s>m$ \\[ ex(n,K_m,K_{s,t}) \\leq (1+o(1))\\frac{(m-s)!(t-1)^\\frac{s-1}{2}}{m!}\\binom{t-1}{m-s} n^\\frac{s+1}{2} \\]",
