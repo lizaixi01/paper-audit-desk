@@ -49136,7 +49136,17 @@
   },
   "A8199.claim_29": {
    "original": "p. 30. Combined insertion Iₚ,ₜ, D(ω)=I(μ).",
-   "plain": "合并十二种插入操作，中间类进入等于类，保持指标对应关系，按照插入位置增重并增加一个部件。"
+   "plain": "合并十二种插入操作，中间类进入等于类，保持指标对应关系，按照插入位置增重并增加一个部件。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8199,
+     "verdict": "ok",
+     "note": "The paper states: \"Let μ be a partition in C_∼(k,r|p,t) and let ω=I_{p,t}(μ). Then, ω is a partition in C_=(k,r|p,t) such that D_{p,t}(ω)=I_{p,t}(μ), |ω|=|μ|+2(p-l)+2t+1 and ℓ(ω)=ℓ(μ)+1.\" The existential choice of j in the Lean statement merely packages the definition of the global insertion map by its twelve disjoint cases; all other conclusions agree.",
+     "readback": "For all k,r with 3 ≤ r ≤ k, all p,t and every partition a in the union C_sim(k,r|p,t), there exist a valid case j and a partition b obtained by the j-th insertion operation such that b belongs to C_=(k,r|p,t), D_{p,t}(b)=I_{p,t}(a), b has one more part than a, and |b|+2l=|a|+2p+2t+1 with l the number of 2-marked parts of a larger than I_{p,t}(a).",
+     "at": "2026-12-20T18:18:15Z"
+    }
+   ]
   },
   "A8255.claim_7": {
    "original": "p. 7. χ_X is bijective for any of N,E,S,W.",
@@ -49166,7 +49176,17 @@
   },
   "A8278.claim_7": {
    "original": "p. 7. Outerplanar maximizer K₁+Pₙ₋₁ for sufficiently large n.",
-   "plain": "对充分大的顶点数，每个外平面谱半径极大图都能重排为一个全邻接点与其余点组成的路径的联图。"
+   "plain": "对充分大的顶点数，每个外平面谱半径极大图都能重排为一个全邻接点与其余点组成的路径的联图。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8278,
+     "verdict": "ok",
+     "note": "The paper states, under its standing assumption that G has maximal adjacency spectral radius among outerplanar n-vertex graphs, “For sufficiently large n, G is the graph K1 + P_{n-1}.” The Lean proposition keeps the sufficiently-large quantifier, the outerplanar restriction, maximality, and isomorphism to the single-vertex join with a path.",
+     "readback": "For all sufficiently large natural numbers n, every simple graph G on n vertices that is outerplanar (encoded by having no K4 or K2,3 minor) and maximizes the adjacency spectral radius, encoded as the supremum of Rayleigh quotients over nonzero nonnegative vectors normalized to maximum entry one, among all outerplanar n-vertex graphs is isomorphic to the join of a single vertex with the path on the other n-1 vertices.",
+     "at": "2026-12-20T18:18:15Z"
+    }
+   ]
   },
   "A8297.claim_4": {
    "original": "p. 6. Determination of ∑ᵥ d(v)² from X_G.",
@@ -49568,6 +49588,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "76c7e1273546b03cd25c0017e1aea24a60b4c7bf558c90d93c7a624e4fa2584e",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8903,
+      "at": "2026-12-20T17:34:13Z",
+      "verdict": "ok",
+      "readback": "For every simple graph G on Fin n, every edge e of G, and every 1/2 ≤ α ≤ 1, the matrix α times the degree diagonal plus (1−α) times the adjacency matrix of G, whose characteristic-polynomial roots are read in descending order, has each i-th eigenvalue at least the corresponding eigenvalue after the edge e is deleted.",
+      "note": "This is the same Section 2, Proposition 2.3 sentence, with G-e represented by G.deleteEdges {e}. Sorting the real roots increasingly and reading index n−1−j gives the required descending eigenvalue order; because the matrices are real symmetric, all n roots lie in ℝ, so getD never needs its fallback value.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite simple graph G, every actual edge uv of G, and every graph H obtained from G by deleting exactly that undirected edge, if 1/2 ≤ a ≤ 1, then for every index i with 1 ≤ i ≤ n and every real t, existence of a subspace of dimension at least i on which the A_a quadratic form of H is at least t times the squared norm implies the same for G; equivalently, the i-th largest A_a-eigenvalue of G is at least that of G−uv.",
+     "note": "Section 2, Proposition 2.3 states: “Let G be a graph of order n. If e∈E(G) and α≥1/2, then λ_i(Aα(G))≥λ_i(Aα(G-e)) for 1≤i≤n.” The deletion relation, index range, α≥1/2, and global α∈[0,1] convention are all represented; quantifying over all t turns the subspace condition into exactly the stated eigenvalue inequality.",
+     "pair_key": "76c7e1273546b03cd25c0017e1aea24a60b4c7bf558c90d93c7a624e4fa2584e"
+    }
    }
   },
   "A8889.claim_6": {
