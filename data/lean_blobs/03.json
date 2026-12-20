@@ -46412,6 +46412,34 @@
   "A7520.claim_5": {
    "original": "conj(det M_{Jᶜ,Iᶜ}(U)) det M_{Kᶜ,Iᶜ}(U) ∏_{i∈I,j∈Iᶜ}(λⱼ−λᵢ) = det M_{J,K}(∏_{i∈I}(A−λᵢIₙ)).",
    "plain": "第 15 页。A 由酉矩阵对角化，允许复特征值。论文的 M 下标指删除的行列。左边实际保留 J、I 和 K、I，右边保留 J 的补集、K 的补集。子矩阵均按原有升序排列，不加入额外符号。矩阵乘积按 I 升序取，各因子可交换。 附验算使用二阶实正交矩阵，J 和 K 不相同，依照文中删除行列的定义计算。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "Proposition 17。M_{I,J} 的原文定义是删除行 I、列 J；故左边 M_{Jᶜ,Iᶜ} 尤其要保留 J,I，右边保留 Jᶜ,Kᶜ。印式只共轭第一个因子，代码保持。没有擅自加入互补余子式所需的符号。乘积因子为 A 的多项式而两两交换，排序后相乘无影响。独立 Claude Sonnet 5.5 复审也确认这些条件、指标与共轭准确（会话 e5adf4e9-a2e7-4703-85cd-1f73e1ca85b4）。",
+     "readback": "对酉矩阵 U 将对角 d 共轭得到的正常矩阵 A，选等势 m 的 I,J,K，1≤m<n。U 的 (J,I) 保留子块行列式的共轭乘 (K,I) 子块行列式，再乘所有 i∈I,j∉I 的谱差 d_j−d_i。结果等于对所有 i∈I 的 A−d_i I 相乘后，保留 J、K 两补集索引的子块行列式。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "Cicardo4657",
+    "issue": 7520,
+    "at": "2026-12-20T08:20:30Z",
+    "module": "Audit.A7520",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "Cicardo4657",
@@ -46433,11 +46461,31 @@
   },
   "A7529.claim_2": {
    "original": "For odd r, R_k(C_r) > (r−1)(2+ε)^{k−1} for all sufficiently large k, with ε=ε(r)>0.",
-   "plain": "按第 1 节圈长约定，r 是至少 3 的奇数。存在依赖 r 的 ε>0 及阈值，对所有足够大的 k 都有严格下界。用等价的见证表述，即存在 N 点完全图的无单色 r 圈染色，且 N+1 严格超过所给实数界。可取 N 为该实数界向下取整。"
+   "plain": "按第 1 节圈长约定，r 是至少 3 的奇数。存在依赖 r 的 ε>0 及阈值，对所有足够大的 k 都有严格下界。用等价的见证表述，即存在 N 点完全图的无单色 r 圈染色，且 N+1 严格超过所给实数界。可取 N 为该实数界向下取整。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Theorem 4，原文 Ramsey 数由最小必有单色 C_r 的顶点数定义，存在无该圈的 N 顶点染色恰可证 R_k(C_r)≥N+1。反向由单调性及最小值定义取 N=R_k−1，因此这等价于印出的严格下界。r≥3 为单纯圈 C_r 的定义域，也是导言明确采用的范围。",
+     "readback": "每个至少三的奇数 r，存在正 ε 和统一的正整数阈值。每个更大的颜色数 k 都能选 N 及其完全图的 k 色染色，没有长度 r 的单色简单圈，并满足 N+1 大于 (r−1)(2+ε)^(k−1)。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7529.claim_5": {
    "original": "(1) Every product colouring preserves the common lower bound on odd girth. (2) A*B is C_r-free under the stated asymmetric hypotheses.",
-   "plain": "两部分合为一条。两幅完全图的色号不重叠，第二组色号平移 j。第一部分允许任意乘积染色，整数下界 r≤0 时结论恒真。第二部分 r 是至少 3 的奇数，A 无单色 r 圈，B 的奇围长严格大于 r，第二坐标不同时总用 B 的颜色。简单圈要求首尾以外各顶点互异。"
+   "plain": "两部分合为一条。两幅完全图的色号不重叠，第二组色号平移 j。第一部分允许任意乘积染色，整数下界 r≤0 时结论恒真。第二部分 r 是至少 3 的奇数，A 无单色 r 圈，B 的奇围长严格大于 r，第二坐标不同时总用 B 的颜色。简单圈要求首尾以外各顶点互异。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7529,
+     "verdict": "ok",
+     "note": "Lemma 7。productRule 的析取在只有一坐标变动时自动退化为必选对应染色，两个坐标均不同时允许二者，正合三个印刷条件。blowUp 是 A*B 的特定选择。cycleFree 用闭游走和在前 r 个位置单射表达简单圈；r 为整数的下界非正时自动成立，toNat 符合自然奇圈长度。",
+     "readback": "任意两个分别 j、k 色的完全图，使用错开的颜色标签。其笛卡儿积完全图每条边的颜色可取对应不同第一坐标的 A 色或不同第二坐标的 B 色；当两种染色同有奇围长下界 r，则每种积染色同有该下界。另当 A 无 r 元单色圈且 B 奇围长大于奇数 r 时，优先按 B 坐标染色（第二坐标相同时取 A）的积也无 r 元单色圈。",
+     "at": "2026-12-20T08:20:30Z"
+    }
+   ]
   },
   "A7540.claim_1": {
    "original": "|{(A₁,A₂,A) ∈ X³ : A = A₁ ⊎ A₂}| ≤ |X|^{3/p}, p = log₃(27/4), sharp in p.",
@@ -47078,6 +47126,10 @@
   },
   "A7296s11.claim_1": {
    "original": "Let k be nonnegative integer. Then E_n^{(-k)}(\\lambda)=k!2^{-k}y_1(n,k;\\lambda)."
+  },
+  "A8731.claim_6": {
+   "original": "Let $\\psi$ be a potential. The regret of {\\sc osmd} with $F=F_{\\psi}$ and any non-negative unbiased loss estimate $\\tilde{z}_t$ satisfies $$R_n \\leq \\frac{\\sup_{a \\in \\cA} F(a) - F(x_1)}{\\eta} + \\frac{\\eta}{2} \\sum_{t=1}^n \\sum_{i=1}^d \\E \\frac{\\tilde{z}_t(i)^2}{(\\psi^{-1})'(x_t(i))} .$$ In particular, with the estimate \\eqref{eq:semibanditestimate}, $\\psi(x) = (- x)^{-q}$, $q>1$, and $\\eta= \\sqrt{\\frac{2}{q-1} \\frac{m^{1 - 2/q}}{d^{1 - 2/q}} \\frac{1}{n}}$, $$R_n \\leq q \\sqrt{\\frac{2}{q-1} m d n}~.$$ With $q=2$ this gives $$R_n \\leq 2 \\sqrt{2 m d n}~.$$",
+   "plain": "For any 0-potential psi, OSMD with F = F_psi and any non-negative unbiased loss estimate z_tilde_t satisfies R_n <= (sup_{a in A} F(a) - F(x_1))/eta + (eta/2) * sum_{t=1}^n sum_{i=1}^d E[z_tilde_t(i)^2 / (psi^(-1))'(x_t(i))]. In particular, with the semi-bandit estimate (4), psi(x) = (-x)^(-q) for q > 1, and eta = sqrt((2/(q-1)) * (m^(1-2/q)/d^(1-2/q)) / n), R_n <= q * sqrt((2/(q-1)) m d n); with q = 2 this gives R_n <= 2 sqrt(2 m d n)."
   }
  }
 }
