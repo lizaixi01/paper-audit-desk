@@ -2350,6 +2350,29 @@
      "Lean compilation failed:\n/dev/shm/mxl_mcp_pool_2119980_1/vfy_268/Candidate.lean:343:80: error: unexpected token 'end'; expected 'lemma'\n[... 30 warning/info lines omitted so fatal errors appear first]",
      "L343:80 [syntax] unexpected token 'end'; expected 'lemma'"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches_paper": "neither",
+      "difference": "第一版使用实际 Catalan matroid 0–1 基向量的凸包和循环平移交；第二版用不含坐标上界 x_i≤1 的线性不等式集合取代 polytope，两者不同。两版都将 λ(A) 写成循环间距，省略了印版定义列表开头的 a₁。",
+      "why": "Lemma 3.2 的左边是原平移 Catalan matroid polytope 的交，右边是按分拆对应的直和 polytope 的普通指示函数等式（第1节明确这样定义 overline 1）。第一版较接近按文字理解的命题，但第3节显示的 λ(A) 列表还包括初始 a₁；这使列表的和为 n+a₁，随后例子和证明却按循环间距。两版都采用后者而非显示列表的字面内容。第二版还直接使用缺少 x_i≤1 的证明内多面体公式。故两者均没有完整保留印版定义和原命题对象。",
+      "provider": "openai",
+      "model": "gpt-6"
+     },
+     {
+      "equivalent": false,
+      "matches_paper": "neither",
+      "difference": "第一版用 Catalan matroid 凸包与循环平移交，第二版用无 x_i≤1 的线性不等式；两版均把 λ(A) 写成循环间距，省略印版定义列表的 a₁。",
+      "why": "Lemma 3.2 的左右对象及定义域两版均未完整保留印刷版，判 neither。",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "at": "2026-12-20T12:39:02Z",
+    "rule": 2
    }
   },
   "A1648.claim_8": {
@@ -4143,6 +4166,40 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "Example 5 由 Proposition 8(ii) 的 Z/4 双循环码对偶生成式算出对偶生成元 (x²−1 | x−1)，但它和原码生成元 (x+1 | x⁶+x³+1) 的内积为 2 mod 4，故不在对偶。独立枚举校验，改为 (1−x² | x−1) 后八个移位生成 4^8 个码字，并且全体与原码正交。原文 ν 的计算本身得到所印的一对，错误来自 Z/4 对偶公式中相对符号；它影响论文主要成果之一 Proposition 8(ii) 的显式对偶生成元，而不仅是示例末尾的排印。"
+     },
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "实质性",
+      "reason": "Example 5 的对偶生成元 (x^2-1|x-1) 与原码生成元 (x+1|x^6+x^3+1) 在 Z/4 上内积为 2 mod 4，不在对偶；错误源自 Proposition 8(ii) 的对偶公式，影响主要结果之一。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "inner product = 3+3 = 2 mod 4 != 0\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Example 5 dual generator (x^2-1 | x-1) inner product with (x+1 | x^6+x^3+1) over Z/4.\n# Constant term of h(x)*g(x^{-1}) = sum_i h_i g_i.\nh_left=[-1,0,1]; g_left=[1,1,0]        # x^2-1, x+1 mod x^3-1\nh_right=[-1,1,0,0,0,0,0,0,0]; g_right=[1,0,0,1,0,0,1,0,0]  # x-1, x^6+x^3+1 mod x^9-1\nc1=sum(a*b for a,b in zip(h_left,g_left))%4\nc2=sum(a*b for a,b in zip(h_right,g_right))%4\nassert c1==3 and c2==3 and (c1+c2)%4==2\nprint(f\"inner product = {c1}+{c2} = {(c1+c2)%4} mod 4 != 0\")\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "按印刷版 Example 5：Example 5 声称 C = ((x^2+x+1|0), (x+1|x^6+x^3+1)) 的对偶码为 C^⊥ = (x^2-1 | x-1)。反例（源于 Corollary 5 中 ν(x) 缺负号）：(x^2-1 | x-1) 与 (x+1 | x^6+x^3+1) ∈ C 的内积为 3 + 3 = 2 ≠ 0 (mod 4)，根本不在 C^⊥ 中。",
+    "at": "2026-12-20T12:39:02Z",
+    "passed": true,
+    "publish_at": "2026-12-20T12:39:02Z"
    }
   },
   "A2489.claim_6": {
@@ -5680,14 +5737,6 @@
      "effort_signal": "codex-session",
      "harness_confidence": "high"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_33` starts with `∃ c : ℝ, 0 < c ∧ c < 1 ∧ ...` and requires `∀ n p, selectedNP c n p → modelExample c n p`, whereas `claim_1` starts with `∀ c : ℝ, 0 < c → c < 1 → ...` and only asserts the existence of some `X, N",
-     "Lean compilation failed:\n/dev/shm/mxl_mcp_pool_2119980_1/vfy_332/Candidate.lean:855:4: error: Type mismatch\n  h\nhas type\n  Audit.A2687.claim_33\nbut is expected to have type\n  Audit.A2687s33.claim_1\n/dev/shm/mxl_mcp_pool_2119980_1/vfy_332/Candidate.lean:857:4: error: Type mismatch\n  h\nhas type\n  Audi",
-     "L855:4 [type_mismatch] Type mismatch h has type Audit.A2687.claim_33 but is expected to have type Audit.A2687s33.claim_1 | hint: Structural mismatch (`Audit.A2687.claim_33` vs `Audit.A2687s33.claim_1`) — try `convert h using 1` (or `congr 1`)."
-    ]
    }
   },
   "A2678s14.claim_1": {
@@ -13220,48 +13269,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 4,
-    "errors": [
-     "failed to synthesize instance of type class\n  F.PreservesZeroMorphisms\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Type mismatch\n  fun X Y Z f g => ?m.31\nhas type\n  (X : X✝ ⟶ Y✝) → (Y : Y✝ ⟶ Z✝) → (Z : ?m.32 X Y) → (f : ?m.33 X Y Z) → (g : ?m.34 X Y Z f) → ?m.35 X Y Z f g\nbut is expected to have type\n  ∀ (f : X✝ ⟶ Y✝) (g : Y✝ ⟶ Z✝),\n    CategoryTheory.MonoidalCategoryStruct.tensorHom (CategoryTheory.CategoryStruct.id M)\n        (CategoryTheory.CategoryStruct.comp f g) =\n      CategoryTheory.CategoryStruct.comp",
-     "`simp` made no progress",
-     "Type mismatch\n  fun X Y Z f g => ?m.31\nhas type\n  (X : X✝ ⟶ Y✝) → (Y : Y✝ ⟶ Z✝) → (Z : ?m.32 X Y) → (f : ?m.33 X Y Z) → (g : ?m.34 X Y Z f) → ?m.35 X Y Z f g\nbut is expected to have type\n  ∀ (f : X✝ ⟶ Y✝) (g : Y✝ ⟶ Z✝),\n    CategoryTheory.MonoidalCategoryStruct.tensorHom (CategoryTheory.CategoryStruct.comp f g)\n        (CategoryTheory.CategoryStruct.id M) =\n      CategoryTheory.CategoryStruct.comp",
-     "`simp` made no progress"
-    ],
-    "revived": 2
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3236 quantifies `(C : Type 1)` with extra `[MonoidalPreadditive C] [MonoidalLinear ℂ C]` and assumes `Nonempty (ExactPairing M Mv)` to conclude preservation of `S.ShortExact`, whereas Audit.A3236s1 quantifies `{C ",
-     "无法内联 Audit 模块到 MaxLean 云端校验"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches_paper": "first",
-      "difference": "原版有 Linear ℂ/MonoidalPreadditive 等假设并写 ExactPairing；第二版只用 isRigid 与 isExactFunctor。",
-      "why": "第3节开头限定 C-linear abelian monoidal categories，第一版保留该语境与右对偶；第二版改为 isRigid 与正合函子，量化类别不同。",
-      "provider": "deepseek",
-      "model": "deepseek-v4.1-flash",
-      "matches": "first"
-     },
-     {
-      "provider": "openai",
-      "model": "gpt-6",
-      "equivalent": false,
-      "matches": "first",
-      "difference": "第一版在 C-linear abelian monoidal category（含 tensor 双线性）上用 ExactPairing 和保短正合列定义断言；第二版只要求线性阿贝尔底层范畴、未附加 tensor 双线性，另用显式 homEquiv 及三角恒等式定义右对偶，将 exact 解释成同时保有限极限/余极限，并且对象宇宙不同。",
-      "why": "第3节一般性质开头明确只考虑 C-linear abelian monoidal categories；紧随后的 rigid 定义使用右对偶及两条三角恒等式，第一版的 ExactPairing 对应此数据。文中 exact 的语境是阿贝尔范畴的正合列。第二版的保有限极限余极限与保短正合在加性函子时可联系，但没有 tensor 加性的前提，不能直接视为同一量化类别。第一版保留该语境与需要审计的印版右对偶条件。"
-     }
-    ],
-    "at": "2026-12-20T08:42:09Z",
-    "rule": 2
    }
   },
   "A3243.claim_5": {
@@ -19729,37 +19736,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The RHS of the final inequality differs: claim_6 uses `((Finset.univ.biUnion W).filter (fun v => ∀ i, G.Adj (u i) v)).card` (counting each vertex once in the union), while claim_1 uses `Set.ncard { p : Σ _ : Fin ℓ, α | p",
-     ".check/Sub_S3465s6.lean:25:38: error: type class instance expected",
-     ".check/Sub_S3465s6.lean:25:52: error: type class instance expected"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "On the right-hand side of the inequality, Audit.A3465.claim_6 counts vertices in the set union via `(((Finset.univ.biUnion W).filter (fun v => ∀ i : Fin k, G.Adj (u i) v)).card : ℝ)`, whereas Audit.A3465s6.claim_1 counts pairs in an indexed disjoint union via `(Set.ncard { p : Σ _ : Fin ℓ, α | (p.2 ∈ U (Fin.natAdd k p.1)) ∧ ∀ i : Fin k, G.Adj (u i) p.2 } : ℝ)` (counting a vertex once per j for which it lies in U_{k+j}). (Audit.A3465.claim_6 also restricts to `1 ≤ k`, whereas Audit.A3465s6.claim_1 quantifies over all `k : ℕ`.)",
-      "why": "Lemma 2 states that U_1,...,U_k, U_{k+1},...,U_{k+\\ell} are \"(not necessarily distinct) vertex sets\" and asks for \"labeled copies of K_{k+1} with vertex u_{k+1} in \\cup_{j=1}^\\ell U_{k+j}\". Audit.A3465.claim_6 follows the printed union `\\cup_{j=1}^\\ell U_{k+j}` via `Finset.univ.biUnion W` (keeping the printed statement even though it fails when sets W j overlap), whereas Audit.A3465s6.claim_1 silently repairs it to a disjoint union over `Fin ℓ` that counts overlapping sets with multiplicity.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3465.claim_6 uses `(Finset.univ.biUnion W).filter` for the vertex count, whereas Audit.A3465s6.claim_1 uses `Set.ncard { p : Σ _ : Fin ℓ, α | p.2 ∈ U (...) }` to count labeled copies with multiplicity.",
-      "why": "The paper counts labeled copies of $K_{k+1}$ by summing over $j$, which corresponds to the sigma type sum in Audit.A3465s6.claim_1 rather than the set union in Audit.A3465.claim_6.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3471.claim_3": {
@@ -20462,36 +20438,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3491.claim_7 additionally requires `B.Nonempty → B'.Nonempty → A.Nonempty` and `(∃ x : B', f x ≠ 0)`, whereas Audit.A3491s7.claim_1 has no nonemptiness or nonzero hypotheses.",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "`Audit.A3491.claim_7` adds the five hypotheses `B.Nonempty`, `B'.Nonempty`, `A.Nonempty`, `(∃ x : B', f x ≠ 0)`, and `0 < ν`, whereas `Audit.A3491s7.claim_1` quantifies over all `B B' A : Set G`, `f : G → ℂ`, and `ν : ℝ` without any of those five hypotheses (and without them `claim_1` fails, e.g. for `f = 0` with `ν = 2^20`, or `A = B = G` with `ν = -1`).",
-      "why": "Theorem 5.1 prints \"Let $B,B'\\subset G$ be any sets. Let $A\\subset B$ with density $\\alpha=\\abs{A}/\\abs{B}$ and $f:B'\\to[-1,1]$ with density $\\tau=\\norm{f}_1/\\abs{B}$. Let $\\mathbf{A}(x)=A(x)-\\alpha B(x)$ and suppose that $\\sum_\\gamma\\abs{\\widehat{f}(\\gamma)}\\abs{\\widehat{\\mathbf{A}}(\\gamma)}^2=\\nu\\alpha\\norm{f}_1\\abs{A} N$.\", stating no nonemptiness on $B,B',A$, no non-vanishing on $f$, and no positivity on $\\nu$, so `Audit.A3491s7.claim_1` follows the printed text while `Audit.A3491.claim_7` adds unstated hypotheses.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both authors formalise equivalent versions of the density increment theorem for finite abelian groups, one using Finsets and the other using finite Sets.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3494.claim_10": {
