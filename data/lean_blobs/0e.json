@@ -22183,10 +22183,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "MaxLean 校验服务出错：MaxLean MCP 冷却中（剩余 51.5s）"
-    ]
+    "tries": 2,
+    "errors": []
    }
   },
   "A3465.claim_10": {
@@ -47274,6 +47272,30 @@
   "A7513.claim_1": {
    "original": "Let $\\beta\\in\\mathbb{R}^M$ satisfy the Dantzig constraint $|\\frac{1}{n}D^{-1/2}X^T(y-X\\beta)|_\\infty \\le r$ and set $\\delta=\\widehat\\beta_D-\\beta$, $J_0=J(\\beta)$. Then $|\\delta_{J_0^c}|_1\\le |\\delta_{J_0}|_1$. Further, let the assumptions of Lemma B.1 be satisfied with $A>\\sqrt{2}$. Then with probability of at least $1-M^{1-A^2/2}$ we have $|\\frac{1}{n}X^T(\\mathbf{f}-X\\widehat\\beta_D)|_\\infty \\le 2rf_{\\max}$.",
    "plain": "（Dantzig 选择器的锥不等式与高概率对偶界）在论文第 2 节全局设定（$n \\ge 1$、$M \\ge 2$、调参 $r > 0$ 且每列经验范数 $\\|f_j\\|_n > 0$）下：(1) 若 $\\beta \\in \\mathbb{R}^M$ 满足 Dantzig 约束 $|\\frac{1}{n} D^{-1/2} X^T (y - X\\beta)|_\\infty \\le r$ 且 $\\widehat\\beta_D$ 为 Dantzig 选择器解，则令 $\\delta = \\widehat\\beta_D - \\beta$、$J_0 = J(\\beta)$，有 $|\\delta_{J_0^c}|_1 \\le |\\delta_{J_0}|_1$；(2) 进一步，在 Lemma B.1 的设定下（$W_i$ 为独立同分布 $\\mathcal{N}(0, \\sigma^2)$ 噪声且 $\\sigma > 0$，$r = A\\sigma\\sqrt{(\\log M)/n}$，$y = f + W$）并将条件放宽为 $A > \\sqrt{2}$，则以至少 $1 - M^{1 - A^2/2}$ 的概率有 $|\\frac{1}{n} X^T (f - X\\widehat\\beta_D)|_\\infty \\le 2 r f_{\\max}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7513,
+     "verdict": "ok",
+     "note": "0801.1095v3 Lemma B.3 (ll22),(ll23)；第2节 M≥2、所有列经验范数非零以及 Lemma B.1 的 n≥1、σ²>0、独立正态假设均保留。Dantzig 约束现以 n·‖f_j‖_n 为正分母，最小化不带权的一范数，第一部分修复了 A6738 的零分母问题；第二部分采用 B.3 指定 A>√2。实值概率对事件的测度给出原文下界。",
+     "readback": "对正整数样本量、至少两个字典元素、非零列的设计矩阵和正约束半径，任意可行系数与 Dantzig 最小一范数解之差在原支集外的一范数不超过支集内。另在独立同方差零均值高斯噪声、A>√2、半径 Aσ√(log M/n) 时，以至少 1−M^(1−A²/2) 的概率，真回归向量和拟合向量的差与各设计列的经验内积最大绝对值不超过 2r 乘最大列经验范数。",
+     "at": "2026-12-20T07:53:59Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7513,
+    "at": "2026-12-20T07:53:59Z",
+    "module": "Audit.A7513",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47799,6 +47821,12 @@
   "A8707.claim_13": {
    "original": "For all $B > 1$ and $x \\in [0, 1]$, the following inequality holds: $\\frac{1}{B}x - (1 + \\frac{1}{B-1})^{-1}((1 + \\frac{1}{B-1})^x - 1) \\ge 0$.",
    "plain": "对任意实数 B > 1 与 x ∈ [0, 1]，成立不等式 (1/B) x - (1 + 1/(B-1))^{-1} ((1 + 1/(B-1))^x - 1) ≥ 0。"
+  },
+  "A7296s1.claim_1": {
+   "original": "Let n be a positive integer. Then y_1(n,k;\\lambda)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j} j^{n}\\lambda^{j}."
+  },
+  "A7296s12.claim_1": {
+   "original": "Let n be nonnegative integers. Then E_n^{*(-k)}(x;\\lambda)=\\frac{k!2^{n-k}}{\\lambda^{k}}y_3\\left(n,k;\\lambda^{2};\\frac{x+k}{2k},\\frac{x-k}{2k}\\right)."
   }
  }
 }
