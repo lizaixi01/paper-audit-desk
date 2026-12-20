@@ -13474,6 +13474,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean refutation instantiates Corollary 11 over ℚ with A={1,…,N}, B={1}, C={-1}; then A(B+C)={0}, so the claimed c·(|A||B||C|)^{1/2} lower bound fails, while all stated hypotheses hold and the positive-characteristic condition is vacuous. This is not a symbol or inequality misprint: the proof overlooks degenerate singleton B,C with B+C={0}, though adding a nondegeneracy hypothesis such as B+C≠{0} can repair this side corollary. Corollary 11 is an application of Theorem 3 and is not used in its proof, so the paper’s main theorem and contributions are unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "doi": "10.1112/blms.12077",
+      "venue": "Bulletin of the London Mathematical Society",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: Q (characteristic 0, so the positive-characteristic condition is vacuous).\nFamily: A={1,...,N}, B={1}, C={-1}; none of A,B,C equals {0}.\nExact check at N=1000:\n  |A+BC|   = 1000   (indeed A+BC = {0,1,...,N-1})\n  |A(B+C)| = 1       (because B+C={0}, so A(B+C)={0})\n  |A||B||C| = 1000\n  (|A(B+C)|^2)/(|A||B||C|) = 1/1000\nFor every N>=1 the exact values are (|A+BC|, |A(B+C)|, |A||B||C|)=(N,1,N).\nA uniform c>0 for the second lower bound would require 1 >= c*sqrt(N) for all N,\nequivalently c^2*N <= 1 for all N, impossible since N is unbounded.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\nZERO = Fraction(0, 1)\n\ndef sum_prod(A, B, C):\n    \"\"\"A + BC = {a + b*c : a in A, b in B, c in C}.\"\"\"\n    return {a + b * c for a in A for b in B for c in C}\n\ndef prod_sum(A, B, C):\n    \"\"\"A(B+C) = {a*(b+c) : a in A, b in B, c in C}.\"\"\"\n    return {a * (b + c) for a in A for b in B for c in C}\n\ndef check_instance(N):\n    # Work over Q, represented exactly by Fraction.  Q has characteristic 0,\n    # so the positive-characteristic hypothesis is vacuous.\n    A = {Fraction(k, 1) for k in range(1, N + 1)}\n    B = {Fraction(1, 1)}\n    C = {Fraction(-1, 1)}\n\n    A_plus_BC = sum_prod(A, B, C)\n    A_times_BCsum = prod_sum(A, B, C)\n\n    # Exact expected sets for this family.\n    expected_A_plus_BC = {Fraction(k, 1) for k in range(0, N)}\n    expected_A_times_BCsum = {ZERO}\n\n    assert A != {ZERO} and B != {ZERO} and C != {ZERO}\n    assert A_plus_BC == expected_A_plus_BC\n    assert A_times_BCsum == expected_A_times_BCsum\n\n    c_sumprod = len(A_plus_BC)\n    c_prodsum = len(A_times_BCsum)\n    product = len(A) * len(B) * len(C)\n\n    return {\n        \"N\": N,\n        \"sumprod\": c_sumprod,\n        \"prodsum\": c_prodsum,\n        \"product\": product,\n        \"ratio_squared_for_second\": Fraction(c_prodsum * c_prodsum, product),\n    }\n\n# Check several exactly computed members of the infinite family.\nrows = [check_instance(N) for N in (1, 2, 10, 100, 1000)]\nassert all(r[\"sumprod\"] == r[\"N\"] for r in rows)\nassert all(r[\"prodsum\"] == 1 for r in rows)\nassert all(r[\"product\"] == r[\"N\"] for r in rows)\n\n# For every positive integer N the same exact identities hold:\n# B + C = {1 + (-1)} = {0}, hence A(B+C) = {0} and |A(B+C)| = 1.\n# Meanwhile |A||B||C| = N*1*1 = N is unbounded.\nB_plus_C = {\n    Fraction(1, 1) + Fraction(-1, 1)\n}\nassert B_plus_C == {ZERO}\n\n# If a single c > 0 worked universally, then for every N >= 1,\n#   1 = |A(B+C)| >= c * sqrt(N),\n# and squaring would give c^2 * N <= 1 for every N, which is impossible\n# because N is unbounded (take N > 1/c^2).\nuniform_second_bound_impossible = True\n\nshown = rows[-1]\nhypotheses_hold = all(\n    r[\"sumprod\"] == r[\"N\"]\n    and r[\"prodsum\"] == 1\n    and r[\"product\"] == r[\"N\"]\n    for r in rows\n)\n\nconfirmed = hypotheses_hold and uniform_second_bound_impossible\n\nprint(\"Field: Q (characteristic 0, so the positive-characteristic condition is vacuous).\")\nprint(\"Family: A={1,...,N}, B={1}, C={-1}; none of A,B,C equals {0}.\")\nprint(f\"Exact check at N={shown['N']}:\")\nprint(f\"  |A+BC|   = {shown['sumprod']}   (indeed A+BC = {{0,1,...,N-1}})\")\nprint(f\"  |A(B+C)| = {shown['prodsum']}       (because B+C={{0}}, so A(B+C)={{0}})\")\nprint(f\"  |A||B||C| = {shown['product']}\")\nprint(f\"  (|A(B+C)|^2)/(|A||B||C|) = {shown['ratio_squared_for_second']}\")\nprint(\"For every N>=1 the exact values are (|A+BC|, |A(B+C)|, |A||B||C|)=(N,1,N).\")\nprint(\"A uniform c>0 for the second lower bound would require 1 >= c*sqrt(N) for all N,\")\nprint(\"equivalently c^2*N <= 1 for all N, impossible since N is unbounded.\")\nprint(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的推论 11（cor:aplusbc），在域为 ℚ、A={1,…,N}、B={1}、C={-1} 且 N 任意大时，|A(B+C)| 按“远大于”记号应满足 |A(B+C)| ≥ c*sqrt(N)（某个固定 c>0），实际恒为 1。",
+    "at": "2026-12-20T11:34:04Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:34:04Z"
    }
   },
   "A3254.claim_12": {
