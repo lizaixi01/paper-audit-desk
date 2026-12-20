@@ -49827,6 +49827,30 @@
   "A8194.claim_8": {
    "original": "If the communication topology $\\mathcal{G}(\\boldsymbol{A})$ has a spanning tree, then system (1) solves a finite-time consensus problem when protocol (2) is applied.",
    "plain": "设 $A \\in \\mathbb{R}^{n \\times n}$ 非负且对角线全 $0$，$\\mathcal{G}(A)$ 含生成树，$0 < \\alpha_i < 1$。则协议 (2)（`protocol1`）解决有限时间一致性问题：对任意初值 $x_0$，在 $[0, \\infty)$ 上存在解，且每条解都满足 $|x_j(t) - x_k(t)| \\to 0$ 并存在 $t^* \\ge 0$ 与 $\\kappa \\in \\mathbb{R}$ 使得对所有 $t \\ge t^*$ 和所有 $j$ 有 $x_j(t) = \\kappa$。注：原文标签为 `dl1`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper says: “If the communication topology G(A) has a spanning tree, then system (1) solves a finite-time consensus problem when protocol (1) is applied.” The Lean statement supplies the global assumptions that A is nonnegative with zero diagonal and 0<α_i<1, and expresses both convergence and eventual exact agreement by a common κ.",
+     "readback": "For every nonnegative zero-diagonal matrix A whose directed communication graph has a spanning root, and every admissible choice 0<α_i<1, the system driven by protocol (1) has a global solution from every initial state, and every such solution converges pairwise to consensus and becomes exactly constant in finite time.",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49959,6 +49983,30 @@
   "A8198.claim_2": {
    "original": "Let $D$ be an arbitrary tight frame and let $A$ be a measurement matrix satisfying D-RIP with $\\delta_{2s} < 0.08$. Then the solution $\\hat{f}$ to $(P_1)$ satisfies $\\|\\hat{f} - f\\|_2 \\leq C_0\\varepsilon + C_1\\frac{\\|D^*f - (D^*f)_s\\|_1}{\\sqrt{s}}$, where the constants $C_0$ and $C_1$ may only depend on $\\delta_{2s}$.",
    "plain": "对任意 $0 \\le \\delta < 0.08$，存在仅依赖于 $\\delta$ 的非负常数 $C_0, C_1$，使得对任意 $n, d, m$ 与 $s > 0$、任意紧框架 $D \\in \\mathbb{R}^{n \\times d}$（$DD^\\top = I_n$）、任意满足 $2s$-阶 D-RIP（常数 $\\delta$）的测量矩阵 $A \\in \\mathbb{R}^{m \\times n}$、任意 $f \\in \\mathbb{R}^n$、$\\varepsilon \\ge 0$、$\\|z\\|_2 \\le \\varepsilon$、$(P_1)$ 的极小解 $\\hat{f}$ 以及 $D^\\top f$ 的最优 $s$-稀疏逼近 $f_s$（式 (1.2)），都有 $\\|\\hat{f} - f\\|_2 \\le C_0 \\varepsilon + C_1 \\frac{\\|D^\\top f - f_s\\|_1}{\\sqrt{s}}$。（审计备注：原文定理本身完全成立，且实际上对所有 $0 \\le \\delta_{2s} < \\sqrt{2}-1$ 均成立；但原文第 844 行证明声称由 [NT08] Corollary 3.4 可从 $\\delta_{2s} \\le 0.08$ 推出 $\\delta_{7s} \\le 0.6$，这对一般相干紧框架并不成立——取 $n=50, d=51$、两个正则单纯形拼接并缩放首行组成的紧框架及 $u=e_0$ 正交补投影 $A$，有 $\\delta_2(A,D) \\approx 0.0454 < 0.08$ 而 $\\delta_7(A,D) = 1 > 0.6$；此外第 837 行 $K_2$ 存在符号笔误，将 $+\\sqrt{\\rho(1+\\delta_M)}$ 误写为 $-\\sqrt{\\rho(1+\\delta_M)}$，使第 842 行常数 $30$ 应为约 $90.3$。本证明绕开 $\\delta_{7s}$，直接取 $M=s$ 并利用 $2s$-阶 D-RIP 的极化不等式 $|\\langle Au, Av\\rangle - \\langle u, v\\rangle| \\le \\delta_{2s}\\|u\\|_2\\|v\\|_2$（无需列正交）给出严格无缺口的证明。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8198,
+     "verdict": "ok",
+     "note": "The paper states: “Let D be an arbitrary tight frame and let A be a measurement matrix satisfying D-RIP with δ_{2s} < 0.08. Then the solution f_hat to (P1) satisfies” the displayed bound, with constants depending only on δ_{2s}. The Lean statement preserves the strict 0.08 bound, the 2s sparsity level, the dependence of the constants only on δ, and the exact error estimate. Its nonnegativity conditions on the constants and noise level do not restrict the mathematical content.",
+     "readback": "For every D-RIP parameter δ with 0 ≤ δ < 0.08, there exist constants C0, C1 ≥ 0 depending only on δ such that, for every positive s, every tight frame D, every matrix A satisfying D-RIP at sparsity 2s with constant δ, every f, z and ε ≥ 0 with ||z|| ≤ ε, every minimizer f_hat of the ℓ1-analysis problem for measurements Af + z, and every best s-sparse approximation f_s to D^T f, one has ||f_hat − f|| ≤ C0 ε + C1 ||D^T f − f_s||_1 / sqrt(s).",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8198,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8198",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50451,6 +50499,48 @@
      "harness_signal": "DSH_SESSION_ID",
      "harness_confidence": "medium"
     }
+   },
+   "ai_pair": {
+    "key": "39c8b532b6fa30500b27b4fc62c2eda482657b5f8df0a45663dc781703e1c8f8",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8914,
+      "at": "2026-12-20T18:14:14Z",
+      "verdict": "problem",
+      "readback": "For every abstract record G consisting of a nonempty vertex type and an otherwise unconstrained real-valued function of two natural numbers, and for all natural p and q satisfying p ≥ q and q ≥ 1, the function's value at (p,q) is strictly less than its value at (p+1,q−1).",
+      "note": "Theorem 2.1 in Section 2 concerns a nontrivial connected graph and its average eccentricity after attaching concrete paths: “If p ≥ q ≥ 1, then ecc(G(p,q)) < ecc(G(p+1,q−1)).” Here those notions are replaced by an arbitrary real-valued function, with no connectedness, graph structure, chosen vertex w, or attachment construction. A constant choice of `averageEccentricityAfterAttach` even falsifies the claimed universal inequality, so this translation does not express the printed theorem.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every finite vertex type α, simple graph G on α, vertex w of G, and natural numbers p and q, if G is connected and α has at least two elements, p ≥ q, and q ≥ 1, then the average eccentricity of the graph obtained by attaching to w paths with p and q new vertices is strictly less than the average eccentricity of the graph obtained by attaching paths with p+1 and q−1 new vertices; average eccentricity is the rational sum of all vertex eccentricities divided by the number of vertices.",
+     "note": "第二版与原文有出入，需复查两版。Theorem 2.1 in Section 2 concerns a nontrivial connected graph and its average eccentricity after attaching concrete paths: “If p ≥ q ≥ 1, then ecc(G(p,q)) < ecc(G(p+1,q−1)).” Here those notions are replaced by an arbitrary real-valued function, with no connectedness, graph structure, chosen vertex w, or attachment construction. A constant choice of `averageEccentricityAfterAttach` even falsifies the claimed universal inequality, so this translation does not express the printed theorem.",
+     "pair_key": "39c8b532b6fa30500b27b4fc62c2eda482657b5f8df0a45663dc781703e1c8f8"
+    }
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "errors": [
+     "Lean 探测中断，下轮再证等价"
+    ]
    }
   }
  }
