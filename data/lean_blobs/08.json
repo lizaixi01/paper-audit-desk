@@ -41724,6 +41724,47 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The Section 3 inference that F(y,U(u,v)) < 1 implies U(u,v) < 1 is false even with a continuous proper null-like F and a disjunctive weak-continuous uninorm satisfying CDl. This is not a symbol-level misprint: the Lean counterexamples also invalidate the claimed distributivity under the paper's own hypotheses, including Theorem 4.5 (e.g. a `med`/`upper` example satisfying CDr, isMax and weak continuity but violating the right distributive identity). Thus the main theorem itself is affected and no simple boundary repair preserves its stated scope.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "k=1/4,e=1/2，连续中值 nullnorm F 与顶点吸收、其余为 min 型的幂等 uninorm U，满足所印析取、WCU 和条件分配；U(1,0)=1，然而 F(k,1)=k<1，故原证明从 z<1 推出 U(u,v)<1 的步骤错误。而在同一组算子，y=e,u=0,v=1 时 F(y,U(u,v))=e，U(F(y,u),F(y,v))=k。以点示性凸函数代入原扩张主定理即失败。被排除的饱和情形包含实际反例，需缩小或重新刻画主定理。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\ne,k,a=Q(1,8),Q(1,4),Q(1,2)\ndef med(x,y,k=k):\n    return max(min(k,max(x,y)),min(x,y))\ndef crest(x,y,e=a):\n    if x==1 or y==1:return Q(1)\n    return max(x,y) if x>=e and y>=e else min(x,y)\ndef S(x,y):\n    return min(Q(1),x+y-a) if x>=a and y>=a else max(x,y)\ndef F(x,y):\n    if x<=k and y<=k:return max(x,y)\n    if min(x,y)<=k<=max(x,y):return k\n    if x>=a and y>=a:return a+(x-a)*(y-a)/(1-a)\n    return min(x,y)\ndef U(x,y):\n    if x<=e and y<=e:return min(x,y)\n    return S(x,y)\ndef check_cond(Fn,Un):\n    grid=[Q(i,16) for i in range(17)]\n    for x,y,z in product(grid,repeat=3):\n        if Un(y,z)<1:\n            assert Fn(x,Un(y,z))==Un(Fn(x,y),Fn(x,z))\n\ncheck_cond(med,crest)\nassert crest(1,0)==1 and med(k,crest(1,0))==k<1\nassert med(a,crest(0,1))==a and crest(med(a,0),med(a,1))==k\nprint('U(1,0)=1 but F(k,1)=k<1; same conditional example violates full scalar distribution')\nprint('CONFIRMED')\n",
+     "output": "U(1,0)=1 but F(k,1)=k<1; same conditional example violates full scalar distribution\nCONFIRMED\n"
+    },
+    "fact": "U(1,0)=1 但 F(k,1)=k<1；同一条件分配反例实际违反主定理的标量分配。",
+    "at": "2026-12-20T01:54:21Z",
+    "passed": true,
+    "publish_at": "2026-12-20T01:54:21Z"
    }
   },
   "A5108.claim_13": {
