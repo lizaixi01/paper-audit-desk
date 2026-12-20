@@ -1995,6 +1995,18 @@
      "why": "不在本次队列范围内；其中 Corollary 2.3 与 Lemma 2.4 在 (5,1)、(7,1) 的 Python 枚举中全部通过，未发现问题（Lemma 2.4 的迹表在 (5,1) 已由本次独立验算复核通过）；Lemma 2.2、Lemma 2.5、Proposition 4.3 未单独验证；Definition 5.2 是最优码的定义（不存在 [n,k,d+1] 码），在 claim_2 的 plain 中已按该定义解释。"
     }
    ]
+  },
+  "A8528": {
+   "skipped": [
+    {
+     "label": "Theorem 12",
+     "why": "修正的关键方程（Gabidulin 译码，带删失与偏差）：忠实陈述需要整套线性化多项式理论——Frobenius 幂、符号积、q-次数、q-逆、极小线性化多项式、伴随多项式、Gabidulin 校验矩阵与模 x^[d-1] 的同余。Mathlib 无现成线性化多项式 API，超出本次范围。"
+    },
+    {
+     "label": "Theorem 13",
+     "why": "错误定位关键方程：与定理 12 相同，需要线性化多项式理论（Frobenius 幂、符号积、q-次数、q-逆、极小线性化多项式）与 Gabidulin 码的校验设置，超出本次范围。"
+    }
+   ]
   }
  },
  "claims": {
@@ -46490,6 +46502,10 @@
   "A8523.claim_4": {
    "original": "Theorem 4.2(c)(iv): A_w3 = 2(ell^{m-1}-1)q/(2 ell^{2m-2}) + (3 ell^{m-1}-1) sqrt(q)/ell^{2m-2} - 2 sqrt(q) + (4 ell^{m-1}-1)/ell^{2m-2} - 2 for w3 = 2q/9 + sqrt(q)/3. At (ell, m) = (5, 1), q = 81, sqrt(q) = 9, the printed value is A_w3 = 1 for w3 = 21.",
    "plain": "形式化的是 Theorem 4.2(c)(iv) 在 (5,1)、alpha=1、beta=1 的 A_w3 实例。印刷值 A_w3=1（权 w3=21），而真值由 F_81 直接枚举得到：权 21 的码字数为 0，实际分布为 {12:22, 15:40, 18:18}（与 (c) 前言的 [22,4] 码描述一致）。形式化中 wtList 列出 gamma 跑遍 F_81 时码字 c_gamma 的 81 个重量，countW21 为其中等于 21 的个数（=0），claim_4 为 1=countW21。dev.lean 中另有引理证实权 12/15/18 的个数分别为 22/40/18。已知疑点：同 claim_3，wtList 由 Python 直接枚举算出。"
+  },
+  "A8528.claim_10": {
+   "original": "Let $\\tau^*$ be the minimum of $\\operatorname{rank} \\begin{bmatrix} \\hat{L} & e \\\\ 0 & \\hat{E} \\end{bmatrix}$ over the decompositions in (28). Then $\\tau^* = \\operatorname{rank} \\begin{bmatrix} \\hat{L} & e \\\\ 0 & \\hat{E} \\end{bmatrix}$, $\\tau^* - \\mu - \\delta = \\min \\operatorname{rank}(e - \\hat{L}E^{(1)} - L^{(2)}\\hat{E})$, and $\\tau^*$ is the minimum number of outer-product terms with the first $\\mu$ locations fixed to columns of $\\hat{L}$ and the next $\\delta$ values fixed to rows of $\\hat{E}$.",
+   "plain": "命题10：τ* 的三种刻画等价。注意：印刷版/ar5iv 写 Ê ∈ F_q^{δ×n}，疑似笔误——分块矩阵 [L̂ e; 0 Ê] 要求 Ê 为 δ×m，且与全文其余部分一致；形式化按 δ×m 写，在此注明，未擅自“改正”原意。形式化写成前两种刻画的合取（τ* 直接写为分块矩阵的秩）。未证明。"
   }
  }
 }

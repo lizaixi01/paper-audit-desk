@@ -49622,6 +49622,14 @@
   "A8526.claim_1": {
    "original": "Let n be the length of C_{alpha,beta}. Then C_{alpha,beta}^perp is an [n, n - ell^{m-1}(ell-1), 2] code, with the exceptional case ell = -1 (mod 3), m = 1, alpha = 0 and beta != 0 with j_beta in J \\ J'' where the dual code has d >= 3. At (ell, m) = (5, 1), alpha = beta = 0 (not the exceptional case), this claims a [0, -4, 2] code.",
    "plain": "形式化的是 Theorem 5.1 在 (ell,m)=(5,1)、alpha=beta=0 的实例（该情形不属于定理注明的例外情形）。码长 n = |D|，D = {x in F_81^* : Tr(x^8) = 0}；x -> x^8 的每个纤维恰有 8 个元，取值跑遍 10 个元 xi^i（i=0..9），故 n = 8 * #{i : Tr(xi^i) = 0}。迹表 Tr(xi^i) 取自论文 Lemma 2.4（模 3 为 trTab = [1,1,2,1,2,2,2,1,2,1]），已由 F_81 直接枚举独立验证（见 REPORT.md），其中无 0，故 n = 0，所称码为 [0,-4,2]。形式化为：存在 (Fin 0 -> ZMod 3) 的子空间 V，其维数（取整数值）等于 n - 4 = -4，且 V 含一个重 2 码字。证伪：子空间维数恒 >= 0，不可能等于 -4。已知疑点：本条只覆盖 (5,1,0,0) 这一实例；迹表本身取自论文（已由 Python 对 F_81 直接枚举验证），未在 Lean 中从 F_81 模型构造；但普遍命题蕴含本实例，证伪本实例即证伪普遍命题。另注意论文 Theorem 4.2 的证明自己写明 alpha=beta=0、ell=-1 mod 3、m=1 时 n 'nonsense'（原文），却未在 Theorem 5.1 中排除该情形；Theorem 5.1 证明中 'd >= 2 由迹的满射性即得' 在 D 为空时空洞失效。"
+  },
+  "A8528.claim_4": {
+   "original": "Let $I(x) = \\langle [I \\; x] \\rangle$ be the lifting of $x \\in \\mathbb{F}_q^{n \\times m}$. Then $d_S(I(x), I(x')) = 2 d_R(x, x')$ for all $x, x'$, and $d_S(I(\\mathcal{C})) = 2 d_R(\\mathcal{C})$ for every rank-metric code $\\mathcal{C}$.",
+   "plain": "命题4：提升保持距离。提升码字 [I x] 的行空间之间的子空间距离恰为秩距离的两倍；从而提升码的最小子空间距离也是最小秩距离的两倍。证明核心是分块矩阵 [I x; I x'] 的秩计算（行变换化为三角分块后用秩-零化度），以及提升映射的单射性（由第一部分推出）。已证明。"
+  },
+  "A8528.claim_6": {
+   "original": "If $\\mu = \\delta = 0$, then $d_S(\\langle X \\rangle, \\langle Y \\rangle) = 2 d_R(x, \\hat{A}^{-1} y)$, where $X = [I \\; x]$ and $Y = [\\hat{A} \\; y]$.",
+   "plain": "命题6：无删失无偏差时，子空间距离等于两倍的秩距离。原文条件 μ=δ=0 迫使接收维数 N=n 且 Â 为 n×n 可逆方阵，故形式化直接取 Â: Matrix (Fin n) (Fin n) F 并假设 Â.rank = n；结论为 d_S(⟨[I x]⟩, ⟨[Â y]⟩) = 2 d_R(x, Â⁻¹y)。证明：左乘可逆阵不改变行空间，化归命题4。已证明。"
   }
  }
 }
