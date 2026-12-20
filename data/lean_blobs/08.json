@@ -2851,10 +2851,8 @@
     "publish_at": "2026-12-18T23:33:23Z"
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "正文里要有 theorem solution : <目标> := …"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -9209,7 +9207,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -38295,9 +38293,6 @@
   "A3696s8.claim_1": {
    "original": "Let $F$ be the measurement matrix as in \\eqref{eq:linmeas} and consider the solution $\\alpha^\\sharp$ to\n  \\begin{equation}\n    \\label{eq:newP1}\n\\min_{\\tilde \\alpha \\in \\R^m} \\, \\|\\tilde \\alpha\\|_{\\ell_1} \n\\quad \\text{ subject to } \\quad F \\tilde \\alpha = y.\n  \\end{equation}\n  Let $S \\le K$ such that $\\delta_S + 2\\theta_S + \\theta_{S,2S} < 1$\n  and set $\\lambda = K/S$.  Then $\\alpha^\\sharp$ obeys\n  \\begin{equation}\n    \\label{eq:optimalrecovery}\n   \\sup_{\\alpha \\in \\cF_s(B)}  \\|\\alpha - \\alpha^\\sharp\\| \\le C \n\\cdot (K/\\lambda)^{-(s-1/2)}.  \n  \\end{equation}"
   },
-  "A3351s3.claim_1": {
-   "original": "Lemma [\\cite{Feng-2013}] For any $(M,N,L,Z)$-ZCCS, there exists an inequality given as $M\\leq N\\left\\lfloor\\frac{L}{Z}\\right\\rfloor$. When the equal sign holds, the ZCCS is said to be optimal."
-  },
   "A3489s27.claim_1": {
    "original": "Table 1: All optimal low autocorrelation binary sequences for $N\\leq 47$ modulo symmetries. For $N=14$: $E=19$, sequences (run-length encoding): 41112221, 6221111, 5222111, 33111212, 41111222, 42211112, 5221112, 5311121."
   },
@@ -47921,7 +47916,17 @@
   },
   "A7449.claim_3": {
    "original": "Proposition 1. Suppose that n ≥ 1 and A ⊆ Z_4^n is progression-free. Then for every 0 < ε < 0.25, the number of F_n-cosets containing at least 2^{nH(0.5−ε)+1} elements of A is less than 2^{nH(2ε)}.",
-   "plain": "n≥1，A : Finset (Fin n → ZMod 4) 无三项等差数列。FnSub n = {x | 2·x = 0}（Z_4^n 中由对合生成的子群，即 2-挠子群，等价于原文的 F_n）；cosetFn n x = x + F_n。对 0<ε<1/4：满足 |A ∩ C| ≥ 2^{n·H(1/2−ε)+1} 的 F_n-余集 C 的个数 < 2^{n·H(2ε)}。余集按 Finset.univ.image cosetFn 去重计数。"
+   "plain": "n≥1，A : Finset (Fin n → ZMod 4) 无三项等差数列。FnSub n = {x | 2·x = 0}（Z_4^n 中由对合生成的子群，即 2-挠子群，等价于原文的 F_n）；cosetFn n x = x + F_n。对 0<ε<1/4：满足 |A ∩ C| ≥ 2^{n·H(1/2−ε)+1} 的 F_n-余集 C 的个数 < 2^{n·H(2ε)}。余集按 Finset.univ.image cosetFn 去重计数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "ok",
+     "note": "The paper states that “the number of F_n-cosets containing at least 2^{nH(0.5−ε)+1} elements of A is less than 2^{nH(2ε)}”. The Lean definition {x : 2x=0} is the kernel of doubling, hence agrees with F_n here, and the weak lower bound and strict upper bound are preserved. The entropy arguments stay strictly between 0 and 1.",
+     "readback": "For every n ≥ 1, every progression-free subset A of (Z/4Z)^n, and every real ε with 0 < ε < 1/4, the number of distinct cosets of the subgroup {x : 2x=0} that contain at least 2^{nH(1/2−ε)+1} elements of A is strictly less than 2^{nH(2ε)}.",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7465.claim_2": {
    "original": "Theorem 2.7. The following statements are equivalent for an n-dimensional evolution algebra E: a) The matrix corresponding to E can be written as (2.7) [upper triangular with zero diagonal]; b) E is right nilpotent algebra; c) E is nil algebra.",
@@ -48510,6 +48515,9 @@
   "A8553.claim_16": {
    "original": "Let n be a positive integer. Then \\sum_{m=0}^{n}\\binom{n}{m}W_{n-m}^{(k)}(\\lambda)y_2(m,k;\\lambda)=0.",
    "plain": "照印刷版。修复点：补 λ≠-1（W^{(k)} 的生成函数分母常数项在 λ=-1 时为零），原文 λ≠0 与 n 为正整数已保留。W_n^{(k)}、y_2 按原文 (5.1)、(2.8) 定义。已证明修复版。"
+  },
+  "A3351s3.claim_1": {
+   "original": "For any $(M,N,L,Z)$-ZCCS, there exists an inequality $M\\leq N\\lfloor L/Z\\rfloor$ （式 eq-bound-zccs）. When the equal sign holds, the ZCCS is said to be optimal."
   }
  }
 }

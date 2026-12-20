@@ -13815,10 +13815,8 @@
     "rejudged_at": "2026-12-15T01:49:48Z"
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
+    "tries": 2,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -46824,11 +46822,31 @@
   },
   "A7449.claim_1": {
    "original": "Theorem 1. If n ≥ 1 and A ⊆ Z_4^n is progression-free, then letting γ := max{ (1/2)(H(0.5 − ε) + H(2ε)) : 0 < ε < 0.25 } ≈ 0.926 we have |A| ≤ 4γ^n. (H(x) = −x log2 x − (1−x) log2(1−x), 0 < x < 1.)",
-   "plain": "定义二元熵 binEntropy x = −x·logb 2 x − (1−x)·logb 2 (1−x)，gammaConst = sSup{ (1/2)(H(1/2−ε)+H(2ε)) : 0<ε<1/4 }（原文写 max，此处用上确界，取到最大值时为同一常数）。ProgFree A 表示 A ⊆ (ZMod 4)^n 中没有两两不同的 a,b,c 满足 a+b=2c（无三项等差数列）。结论：n≥1，A : Finset (Fin n → ZMod 4) 且 ProgFree，则 |A| ≤ 4·gammaConst^n。"
+   "plain": "定义二元熵 binEntropy x = −x·logb 2 x − (1−x)·logb 2 (1−x)，gammaConst = sSup{ (1/2)(H(1/2−ε)+H(2ε)) : 0<ε<1/4 }（原文写 max，此处用上确界，取到最大值时为同一常数）。ProgFree A 表示 A ⊆ (ZMod 4)^n 中没有两两不同的 a,b,c 满足 a+b=2c（无三项等差数列）。结论：n≥1，A : Finset (Fin n → ZMod 4) 且 ProgFree，则 |A| ≤ 4·gammaConst^n。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "problem",
+     "note": "The paper states “If n≥1 and A⊆Z_4^n is progression-free” then “|A| ≤ 4^{γ n}”. The Lean proposition instead uses `4 * gammaConst ^ n`, meaning 4·γ^n rather than 4^(γn). This is a different, exponentially much stronger and generally false bound for large n.",
+     "readback": "For every integer n ≥ 1 and every progression-free finite subset A of (Z/4Z)^n, the cardinality of A is at most 4 times γ^n, where γ is the supremum over 0 < ε < 1/4 of 1/2 times (H(1/2−ε)+H(2ε)).",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7449.claim_4": {
    "original": "Corollary 1. If G is a finite abelian group then, writing n := rk4(G), we have r3(G) ≤ 4^{−(1−γ)n} |G|, where γ ≈ 0.926 is the constant of Theorem 1.",
-   "plain": "G 有限阿贝尔群（AddCommGroup, Fintype, DecidableEq）。r3 G 为 G 中无三项等差子集的最大大小（对 Finset G 取 sup，非 progression-free 的计 0）。原文 rk4(G) 用不变因子分解定义为 4|m_i 的个数；Lean 中用等价刻画 rk4 G = log2|G[4]| − log2|G[2]|（G[4]={x|4•x=0}，G[2]={x|2•x=0}；逐不变因子比较 gcd(4,m_i)/gcd(2,m_i)，4|m_i 时贡献 1，否则 0）。结论 r3(G) ≤ 4^{−(1−γ)·rk4(G)}·|G|，其中 γ=gammaConst。"
+   "plain": "G 有限阿贝尔群（AddCommGroup, Fintype, DecidableEq）。r3 G 为 G 中无三项等差子集的最大大小（对 Finset G 取 sup，非 progression-free 的计 0）。原文 rk4(G) 用不变因子分解定义为 4|m_i 的个数；Lean 中用等价刻画 rk4 G = log2|G[4]| − log2|G[2]|（G[4]={x|4•x=0}，G[2]={x|2•x=0}；逐不变因子比较 gcd(4,m_i)/gcd(2,m_i)，4|m_i 时贡献 1，否则 0）。结论 r3(G) ≤ 4^{−(1−γ)·rk4(G)}·|G|，其中 γ=gammaConst。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "ok",
+     "note": "The paper states “writing n:=rk_4(G), we have r3(G)≤4^{-(1-γ)n}|G|”. The Lean expression for n equals the number of invariant factors divisible by 4, because |G[4]|/|G[2]| = 2^n; natural-number subtraction is safe since G[2]⊆G[4]. The progression-free condition and the maximum over finite subsets also match r_3(G).",
+     "readback": "For every finite abelian group G, the maximum size r3(G) of a pairwise-distinct progression-free subset satisfies r3(G) ≤ 4^{−(1−γ)·n}|G|, where n = log_2|{x : 4x=0}| − log_2|{x : 2x=0}| and γ is the constant from Theorem 1.",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7464.claim_3": {
    "original": "For any k in N and any n sufficiently large depending on k, if I,J subset S_n are k-cross-intersecting, then |I||J| <= ((n-k)!)^2. Equality holds if and only if I=J and I is a k-coset of S_n.",

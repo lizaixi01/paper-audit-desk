@@ -3137,10 +3137,8 @@
     "errors": []
    },
    "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
+    "tries": 1,
+    "errors": []
    }
   },
   "A1749.claim_1": {
@@ -47113,7 +47111,17 @@
   },
   "A7449.claim_2": {
    "original": "Lemma 1. Suppose that n ≥ 1 and d ≥ 0 are integers, P is a multilinear polynomial in n variables of total degree at most d over a field F, and A ⊆ F^n is a set with |A| > 2 Σ_{0≤i≤d/2} C(n,i). If P(a − b) = 0 for all a, b ∈ A with a ≠ b, then also P(0) = 0.",
-   "plain": "n≥1, d≥0；F 为任意域，P : MvPolynomial (Fin n) F；multilinear 用 ∀i, MvPolynomial.degreeOf i P ≤ 1 表示，totalDegree P ≤ d；A : Finset (Fin n → F) 满足 |A| > 2·Σ_{i=0}^{⌊d/2⌋} C(n,i)（d/2 为自然数除法即下取整）；若对 A 中所有 a≠b 有 P(a−b)=0（a−b 为逐坐标差，P(0) 为在零向量处求值），则 P(0)=0。"
+   "plain": "n≥1, d≥0；F 为任意域，P : MvPolynomial (Fin n) F；multilinear 用 ∀i, MvPolynomial.degreeOf i P ≤ 1 表示，totalDegree P ≤ d；A : Finset (Fin n → F) 满足 |A| > 2·Σ_{i=0}^{⌊d/2⌋} C(n,i)（d/2 为自然数除法即下取整）；若对 A 中所有 a≠b 有 P(a−b)=0（a−b 为逐坐标差，P(0) 为在零向量处求值），则 P(0)=0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7449,
+     "verdict": "problem",
+     "note": "The paper says “A⊆F^n is a set with |A|>2∑...”, without assuming A is finite, whereas the Lean statement quantifies only over `A : Finset`. Thus the stated type/range is narrower than the printed lemma, even though the infinite case would follow by applying the finite case to a large finite subset.",
+     "readback": "For all integers n ≥ 1 and d ≥ 0, every field F, every multilinear polynomial P in n variables of total degree at most d, and every finite subset A of F^n with |A| > 2∑_{i=0}^{⌊d/2⌋} C(n,i), if P(a−b)=0 for all distinct a,b in A, then P(0)=0.",
+     "at": "2026-12-20T04:00:06Z"
+    }
+   ]
   },
   "A7504.claim_2": {
    "original": "A permutation $p$ is indecomposable if and only if $N(p)$ is indecomposable.",
