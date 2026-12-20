@@ -49189,7 +49189,17 @@
   },
   "A7465.claim_1": {
    "original": "Theorem 2.2. Let E be a nil evolution algebra with basis {e1, . . . , en}. Then for the elements of the matrix A = (aij) the following relation holds: (2.1) a_{i1 i2} a_{i2 i3} . . . a_{ik i1} = 0, for all i1, . . . , ik ∈ {1, . . . , n} and k ∈ {1, . . . , n}, with i_p ≠ i_q for p ≠ q.",
-   "plain": "用结构常数矩阵 A : Fin n → Fin n → K 在 K^n 上具体实现 evolution algebra：emul A x y 的第 k 个坐标 = Σ_i x_i y_i A i k（对应 e_i·e_j=0 (i≠j)，e_i·e_i=Σ_k a_ik e_k 的双线性延拓）。rightProd 为右结合幂（列表 foldl emul）；IsNil 即原文 Definition 2.1：每个 x 的某个右幂为 0。claim_1：n≥1、IsNil A，则对任意 1≤k≤n 及单射 i : Fin k → Fin n，循环乘积 ∏_j A(i j)(i (cycNext j)) = 0（cycNext 为循环后继，对应 a_{i1 i2}···a_{ik i1}）。"
+   "plain": "用结构常数矩阵 A : Fin n → Fin n → K 在 K^n 上具体实现 evolution algebra：emul A x y 的第 k 个坐标 = Σ_i x_i y_i A i k（对应 e_i·e_j=0 (i≠j)，e_i·e_i=Σ_k a_ik e_k 的双线性延拓）。rightProd 为右结合幂（列表 foldl emul）；IsNil 即原文 Definition 2.1：每个 x 的某个右幂为 0。claim_1：n≥1、IsNil A，则对任意 1≤k≤n 及单射 i : Fin k → Fin n，循环乘积 ∏_j A(i j)(i (cycNext j)) = 0（cycNext 为循环后继，对应 a_{i1 i2}···a_{ik i1}）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7465,
+     "verdict": "ok",
+     "note": "The paper says: “Let E be a nil evolution algebra with basis {e_1,...,e_n}. Then ... a_{i_1i_2}a_{i_2i_3}...a_{i_ki_1}=0, for all i_1,...,i_k ... and k∈{1,...,n}, with i_p≠i_q for p≠q.” Lean encodes nil-ness by the same left-associated powers, injectivity on Fin k by pairwise distinct indices, and cycNext by the closing index i_1. The positive bounds 1≤n and 1≤k≤n and the zero product agree with the printed statement.",
+     "readback": "For every positive n over any field K, if an n-dimensional evolution algebra with structural matrix A is nil (every vector has some positive-length left-associated power under its own multiplication equal to zero), then for every k with 1 ≤ k ≤ n and every injective assignment of k indices, the cyclic product of structural constants a_{i1 i2}, a_{i2 i3}, ..., a_{ik i1} is zero.",
+     "at": "2026-12-20T05:50:11Z"
+    }
+   ]
   },
   "A7473.claim_11": {
    "original": "Add up the left hand sides of (eq4) for $1\\leq i\\leq s$, we get $e(G)+ (\\sum_i e(G|V_i))$. The sum of the right hand sides is exactly $e(K(V_1, V_2, \\dots , V_s))$. We obtain $$ e(T_{n,p})-t+ (\\sum_i e(G|V_i))= e(G)+ (\\sum_i e(G|V_i))\\leq e(K(V_1, V_2, \\dots , V_p)) \\leq e(T_{n,p}) $$",
