@@ -1547,6 +1547,86 @@
      "why": "需要 L(x^{2^i+1})+x 的 APN 判据及 m 偶条件；未写。"
     }
    ]
+  },
+  "A8940": {
+   "skipped": [
+    {
+     "label": "Proposition 2.1",
+     "why": "结论依赖论文专用的原子范数优化问题、测量算子零空间与切锥 T_A(x)；Mathlib 没有这些 atomic norm/tangent cone 定义，若改写成一般集合交为空会丢失‘唯一最优解’和原子范数约束，不能忠实形式化。"
+    },
+    {
+     "label": "Proposition 2.2",
+     "why": "结论同时量化带噪观测、原子范数优化器、切锥以及对所有切锥方向的最小增益；论文中的 noisy atomic-norm program、T_A 与 optimal solution 均无 Mathlib 定义，不能只保留范数不等式而不改变命题。"
+    },
+    {
+     "label": "Theorem 3.1",
+     "why": "Gordon 逃逸定理要求高斯随机映射、球面闭子集、随机矩阵的期望最小范数和 Gaussian width；Mathlib 没有论文所用的随机映射/高斯宽度及其概率模型定义，无法保留期望与随机性语义。"
+    },
+    {
+     "label": "Corollary 3.2",
+     "why": "推论的两部分依赖随机高斯测量、切锥球面部分的 Gaussian width、原子范数优化器和‘以至少某概率唯一恢复/稳健恢复’；这些论文专用对象及 high-probability 量词没有 Mathlib 现成定义，不能改成确定性不等式。"
+    },
+    {
+     "label": "Theorem 3.3",
+     "why": "Dudley 不等式量化任意紧集的 Gaussian width、随机高斯向量期望和全尺度 Euclidean covering number N(S, ε) 的积分；Mathlib 没有本文 Gaussian width 与 covering-number 组合的定义，不能用普通集合基数替代。"
+    },
+    {
+     "label": "Proposition 3.4",
+     "why": "结论使用凸锥的极锥、球面交集、Gaussian width、随机高斯向量及到集合的期望欧氏距离；Mathlib 没有与论文记号 w(C∩S^{p−1}) 和该高斯期望相对应的现成定义，抽象成任意实函数会改变命题。"
+    },
+    {
+     "label": "Lemma 3.5",
+     "why": "该引理涉及凸锥极锥的 Gaussian width 平方和维数上界；除一般凸锥外，关键的 Gaussian width、球面和极锥约定均未在 Mathlib/本文件定义，不能忠实表达而不另造论文专用理论。"
+    },
+    {
+     "label": "Corollary 3.6",
+     "why": "自对偶锥宽度界依赖论文定义的极锥 C*、Gaussian width 以及 w(C∩S)=w(C*∩S) 的高斯对称性；Mathlib 没有这些对象的统一定义，写成任意函数不再是原推论。"
+    },
+    {
+     "label": "Theorem 3.7",
+     "why": "结论量化闭凸实心锥、极锥球面交的球面体积 Θ 和 Gaussian width，并含 p≥9 的解析常数界；Mathlib 没有球面体积、实心锥和 Gaussian width 的论文定义，无法保留这些量。"
+    },
+    {
+     "label": "Proposition 3.8",
+     "why": "命题依赖稀疏向量的原子集合、原子范数切锥及其 Gaussian width，并把宽度界转成高概率随机恢复测量数；Mathlib 没有 T_A、atomic norm 和 Gaussian measurement/recovery 的定义，不能只写数值不等式。"
+    },
+    {
+     "label": "Proposition 3.9",
+     "why": "命题同时使用矩阵秩、单位秩一原子集合、原子范数切锥、矩阵球面 Gaussian width 及核范数恢复；其中 tangent cone、Gaussian width 和高概率恢复语义未在 Mathlib 建模，不能保留原命题的全部前提。"
+    },
+    {
+     "label": "Proposition 3.10",
+     "why": "结论需要 sign-vector 原子集合、凸组合落在 ℓ∞ 球的 k-面、切锥 Gaussian width 以及高概率随机恢复；Mathlib 没有论文的原子范数/切锥/随机测量定义，不能把它降为有限维代数式。"
+    },
+    {
+     "label": "Proposition 3.11",
+     "why": "正交矩阵的结论依赖正交矩阵原子集合、谱范数诱导的切锥、球面 Gaussian width 及高概率恢复；Mathlib 虽有矩阵与正交性，但没有本文的 atomic norm tangent cone 和 Gaussian-width 概率模型，无法忠实写出。"
+    },
+    {
+     "label": "Corollary 3.12",
+     "why": "结论量化 vertex-transitive polytope、原子范数优化和随机高斯测量的高概率精确恢复，且常数由 Gaussian width/球面体积推导；Mathlib 没有 vertex-transitive 多面体及论文 recovery 语义的现成定义，不能省略这些条件。"
+    },
+    {
+     "label": "Proposition 3.13",
+     "why": "Birkhoff 多面体命题依赖置换矩阵原子集合、双随机多面体诱导范数、原子范数优化和随机高斯恢复概率；Mathlib 没有该优化问题及高概率测量模型的定义，不能仅写 9 m log m。"
+    },
+    {
+     "label": "Proposition 4.1",
+     "why": "切多面体命题涉及三个具体多面体诱导的范数、随机高斯测量和‘高概率精确恢复’，并使用 O(m) 渐近记号；Mathlib 没有这些 atomic norm/recovery 定义及论文的渐近 O 语义，直接写测量数等式会改变印刷版结论。"
+    },
+    {
+     "label": "Proposition 4.2",
+     "why": "命题依赖光滑代数簇的切空间、原子范数、切锥、直和子空间及由分解系数构成的模型；Mathlib 没有论文中的 tangent-space/tangent-cone 与 atomic norm 结构，不能用普通向量子空间包含替代。"
+    },
+    {
+     "label": "Proposition 4.3",
+     "why": "Terracini 命题同时需要光滑仿射代数簇、secant variety、generic point、切空间直和以及维数的‘at most and expected’表述；Mathlib 没有这些代数几何对象和 generic/expected 维数语义，无法忠实形式化。"
+    },
+    {
+     "label": "Lemma B.1",
+     "why": "附录引理是球面帽体积 γ(p,h) 的双边解析估计，依赖球面体积的专用归一化定义和 p、h 的实分析积分；Mathlib 没有本文 γ 的定义，不能以普通函数不等式代替而保持‘球面帽体积’含义。"
+    }
+   ]
   }
  },
  "claims": {
