@@ -48808,6 +48808,34 @@
   "A8019.claim_4": {
    "original": "p. 5. For n≥0, q≥1, φ maps bijectively B_n(1^{q+1}) into W_n^q.",
    "plain": "定义 3 的 φ 把避开连续 q+1 个 1 的词一一对应到同长度的 q 递减词。用前导 1 的个数分支，构造期间以逆序保存输出。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8019,
+     "verdict": "ok",
+     "note": "The paper says: “For n ≥ 0, q ≥ 1, φ maps bijectively B_n(1^{q+1}) into W_n^q.” The Lean statement uses natural n, imposes q ≥ 1, and the recursive definition of phi_q matches the printed three-case definition; avoidance of 1^{q+1} and strict q-decreasingness are both faithfully represented.",
+     "readback": "For every natural n and every q with q ≥ 1, phi_q is a bijection from the length-n binary words containing no run of more than q consecutive 1s onto the length-n binary words in which every maximal factor 0^a1^b with a > 0 has b < q a.",
+     "at": "2026-12-20T15:17:42Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8019,
+    "at": "2026-12-20T15:17:42Z",
+    "module": "Audit.A8019",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -48829,11 +48857,31 @@
   },
   "A8019.claim_11": {
    "original": "p. 8. For q≥1, lim_{n→∞}(u_{n,q}−v_{n,q})/(n f_{n+q+1,q+1})=0.",
-   "plain": "固定 q≥1，递减词与避开连续 q+1 个 1 的词中，1 的出现次数之差除以共同的总位数趋于零。广义 Fibonacci 数按式 (1) 递归。"
+   "plain": "固定 q≥1，递减词与避开连续 q+1 个 1 的词中，1 的出现次数之差除以共同的总位数趋于零。广义 Fibonacci 数按式 (1) 递归。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8019,
+     "verdict": "ok",
+     "note": "The printed corollary states exactly lim_{n→∞}(u_{n,q}-v_{n,q})/(n·f_{n+q+1,q+1})=0 for q ≥ 1. The Lean generalized Fibonacci definition has the paper’s two base cases and k-term recurrence, and avoidance of a run longer than q is the same as avoiding 1^(q+1).",
+     "readback": "For every q ≥ 1, the difference between the total number of ones among n-length q-decreasing words and among n-length words avoiding q+1 consecutive ones, divided by n times the (q+1)-generalized Fibonacci number f_{n+q+1,q+1}, tends to zero as n tends to infinity.",
+     "at": "2026-12-20T15:17:42Z"
+    }
+   ]
   },
   "A8019.claim_16": {
    "original": "p. 14. For any n≥0 there exists a 1-Gray code Z_n with first=0(001)* and last=(001)*.",
-   "plain": "枚举长度 n、以 0 开头的 1 递减词，相邻词间仅一位不同，首尾符合文中周期模式。n=0 依照作者列出的初值取空词。"
+   "plain": "枚举长度 n、以 0 开头的 1 递减词，相邻词间仅一位不同，首尾符合文中周期模式。n=0 依照作者列出的初值取空词。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8019,
+     "verdict": "ok",
+     "note": "The paper states: 'For any n>=0, there exists a 1-Gray code Z_n for Z_n such that first(Z_n)=0(001)^* and last(Z_n)=(001)^*.' The Lean statement has the same universal range over n>=0 and the same two endpoint words, with the length-n truncation of the star notation implemented by the first n entries of the repeating word 001.",
+     "readback": "For every natural number n, Lean asserts the existence of a list which without repetition contains exactly the length-n 1-decreasing words starting with 0 (with the empty word for n=0), is a 1-Gray code, starts with 0(001)^* truncated to length n, and ends with (001)^* truncated to length n.",
+     "at": "2026-12-20T15:17:42Z"
+    }
+   ]
   },
   "A8081.claim_6": {
    "original": "p. 11. p^{od}_{eu}(n) ≤ p^{ed}_{ou}(n) for n≥0, strictly for n≥2.",

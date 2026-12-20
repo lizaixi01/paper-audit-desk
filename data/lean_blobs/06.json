@@ -50483,6 +50483,34 @@
   "A8019.claim_3": {
    "original": "p. 4. ψ(W_n^q) consists of all q-decreasing words of length n+q+1 ending with at least q ones.",
    "plain": "对所有 n≥0、q≥1，给出限制后的像集等式，包含逆向存在性。递减条件从右往左检查，开头未配对的 1 不受限制。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8019,
+     "verdict": "ok",
+     "note": "The paper states: 'For n>=0, q>=1, psi(W^q_n) consists of all q-decreasing words of length n+q+1 ending with at least q ones.' Lean expresses 'ending with at least q ones' as q<=run true w.reverse, which counts exactly the trailing run of ones. The equality of sets and the strict q*a>b condition defining q-decreasing words are preserved.",
+     "readback": "For all natural numbers n and q with q>=1, the image under psi_q of the length-n q-decreasing words is exactly the set of length-(n+q+1) q-decreasing words whose trailing run of ones has length at least q.",
+     "at": "2026-12-20T15:17:42Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8019,
+    "at": "2026-12-20T15:17:42Z",
+    "module": "Audit.A8019",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -50504,7 +50532,17 @@
   },
   "A8019.claim_10": {
    "original": "p. 7. The 1s frequency of W_n^1 and of B_n(11) both tend to (2−φ)/(3−φ), φ=(1+√5)/2.",
-   "plain": "q=1 时两类词中 1 所占的比例都趋向同一个给定常数。分母为所有词的总位数，取 n 趋于无穷的极限。"
+   "plain": "q=1 时两类词中 1 所占的比例都趋向同一个给定常数。分母为所有词的总位数，取 n 趋于无穷的极限。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8019,
+     "verdict": "ok",
+     "note": "The paper says: “The 1s frequency of W^1_n and of Bw_n(11) both tend to (2-φ)/(3-φ) when n tends to infinity.” The Lean definition of frequency is precisely popularity of 1s divided by n times the number of words, and q = 1 encodes both W^1_n and avoidance of 11.",
+     "readback": "Let g be the golden ratio (1+√5)/2. For both the 1-decreasing words and the binary words avoiding 11, the ratio of the total number of ones to the product of the word length and the number of words of that length tends to (2-g)/(3-g) as the length tends to infinity.",
+     "at": "2026-12-20T15:17:42Z"
+    }
+   ]
   },
   "A4480s2.claim_1": {
    "original": "For all positive integers r, 1/(2r) < gamma - L_r < (r+2)/(2r(r+1)), where L_r = H_{r-1} - log r, H_r the r-th harmonic number and gamma the Euler-Mascheroni constant."

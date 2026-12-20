@@ -47186,6 +47186,34 @@
   "A8019.claim_2": {
    "original": "p. 4. For n≥0, q≥1, ψ is an injective map from B_n to B_{n+q+1}.",
    "plain": "按定义 2，在最后一个 0 后插入 01^q。全是 1 时添加 q+1 个 1。证明输出长度和单射性。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8019,
+     "verdict": "ok",
+     "note": "The paper states: 'For n>=0, q>=1, psi is an injective map from B_n to B_{n+q+1}.' Lean's psi agrees with the printed insertion rule: after the last zero it changes v01^k into v001^{k+q}, while an all-ones word gains q+1 trailing ones. The proposition therefore matches the printed statement.",
+     "readback": "For all natural numbers n and q with q>=1, the map psi_q sends every binary word of length n to a binary word of length n+q+1, and two distinct length-n binary words are never sent to the same word.",
+     "at": "2026-12-20T15:17:42Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8019,
+    "at": "2026-12-20T15:17:42Z",
+    "module": "Audit.A8019",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -47208,6 +47236,34 @@
   "A8019.claim_13": {
    "original": "p. 12, (i)–(iv). Prefix 0^i1^j applied to Z_{n−i−j}, the adjacent cell above and the two concatenations with the next cell on the diagonal, with reversals and prescribed endpoints.",
    "plain": "假设更短的列表满足文中首尾要求。完整保留四种前缀、反转与拼接方式，含 i+j=n 和 i+j+1=n 的短列表。星号表示重复并截到所需长度。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8019,
+     "verdict": "ok",
+     "note": "The printed lemma gives the same four constructions for 1 ≤ j < i ≤ n and 3 ≤ i+j ≤ n, with the same strict boundary distinctions i+j<n, i+j=n, i+j<n-1 and i+j+1=n. The Lean truncations of (001)* and 0(001)* follow the paper’s length-dependent star convention, and all potentially dangerous natural subtractions occur under bounds making them non-truncating.",
+     "readback": "Assume n and a family of lists Z satisfy Z_0 = [ε] and, for every 1 ≤ k < n, Z_k is a 1-Gray code for the k-length 1-decreasing words beginning with 0, with first word 0(001)* and last word (001)*. Then for every 1 ≤ j < i ≤ n with 3 ≤ i+j ≤ n, the concatenated blocks 0^i1^j Z_{n-i-j} and 0^(i-1)1^(j+1) Z_{n-i-j}, together with their concatenation, direct sum and reversed variants, are 1-Gray codes with the four pairs of endpoints stated in items (i)–(iv), including the boundary cases i+j=n and i+j+1=n.",
+     "at": "2026-12-20T15:17:42Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8019,
+    "at": "2026-12-20T15:17:42Z",
+    "module": "Audit.A8019",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -47832,6 +47888,33 @@
   "A8808.claim_2": {
    "original": "\\begin{theorem}\\label{CT'}\nThere is a universal ${K}$ such that for every finite $X$ and nontrivial increasing\n$\\cF\\sub 2^X$,\n\\[   \np_c(\\cF)< Kq_f(\\cF)\\log \\ell(\\cF).\n\\]   \n\\end{theorem}",
    "plain": "以非负权的分数覆盖定义弱小性，取可行概率的最大值。存在统一 K 给出严格小于的分数阈值上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8808,
+     "verdict": "ok",
+     "note": "Theorem 1.2 states: “There is a universal K such that for every finite X and nontrivial increasing F ⊆ 2^X, p_c(F) < K q_f(F) log ell(F).” The Lean statement keeps the nontrivial increasing hypothesis, the strict inequality, the fractional expectation-threshold maximum, and ell as max(2, largest minimal-set size). The paper’s global convention says all logarithms are base 2, and the Lean explicitly uses Real.logb 2; the finite-set cardinal subtraction and powers introduce no truncation or logarithmic junk values here.",
+     "readback": "There exists a real constant K such that for every finite set X and every nonempty proper increasing family H of subsets of X, there exist reals pc and qf for which pc is a point in [0,1] with product measure 1/2, qf is the greatest p in [0,1] such that H is weakly p-small (meaning there are nonnegative weights w on subsets with weighted coverage at least 1 on every member of H and weighted cost at most 1/2), and pc is strictly less than K times qf times the base-2 logarithm of the maximum of 2 and the largest cardinality of an inclusion-minimal member of H.",
+     "at": "2026-12-20T15:17:42Z",
+     "pair": {
+      "issue": 8879,
+      "at": "2026-12-20T14:38:16Z",
+      "verdict": "ok",
+      "readback": "There exists a real constant K such that for every finite set X and every nonempty proper increasing family F of subsets of X, for every pair of reals pc and qf such that pc lies in [0,1] with product measure 1/2 and qf is the greatest p in [0,1] for which F is weakly p-small with nonnegative fractional weights, pc is strictly less than K times qf times the natural logarithm of the maximum of 2 and the largest cardinality of an inclusion-minimal member of F.",
+      "note": "Theorem 1.2 states: “There is a universal K such that for every finite X and nontrivial increasing F ⊆ 2^X, p_c(F) < K q_f(F) log ell(F).” Quantifying over all pc and qf satisfying the threshold and maximality predicates is equivalent to selecting the unique threshold and fractional expectation-threshold. This Lean version uses Real.log rather than the paper’s base-2 convention, but ell ≥ 2 and ln(ell) differs from log₂(ell) only by the fixed nonzero factor ln 2, which is absorbed into the existentially quantified universal constant K; no mathematical content changes. Weak p-smallness is evaluated only inside [0,1] through IsFracExpThreshold, matching the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "errors": [
