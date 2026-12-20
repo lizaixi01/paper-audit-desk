@@ -47137,6 +47137,30 @@
   "A8189.claim_10": {
    "original": "We have $\\exists C_{1},t_{1}:\\,\\forall t>t_{1}:\\,(\\mathbf{r}(t+1)-\\mathbf{r}(t))^{\\top}\\mathbf{r}(t)\\leq C_{1}t^{-\\min(\\theta,1+1.5\\mu_{+},1+0.5\\mu_{-})}$. Additionally, $\\forall\\epsilon_{1}>0$, $\\exists C_{2},t_{2}$, such that $\\forall t>t_{2}$, if $\\Vert\\mathbf{P}_{1}\\mathbf{r}(t)\\Vert\\geq\\epsilon_{1}$, then $(\\mathbf{r}(t+1)-\\mathbf{r}(t))^{\\top}\\mathbf{r}(t)\\leq -C_{2}t^{-1}<0$.",
    "plain": "在 Appendix A 的记号与前提（$\\mathbf{r}(t) = \\mathbf{w}(t) - \\hat{\\mathbf{w}}\\log t - \\tilde{\\mathbf{w}}$，支持向量满足 $\\eta e^{-\\mathbf{x}_n^\\top \\tilde{\\mathbf{w}}} = \\alpha_n$，非支持向量间隔下界 $\\theta > 1$，$\\mathbf{P}_1$ 为到 $\\mathrm{span}(\\mathbf{X}_{\\mathcal{S}})$ 的正交投影）下，上述两条内积上界成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8189,
+     "verdict": "ok",
+     "note": "The paper states the two bounds “(r(t+1)-r(t))^T r(t) ≤ C1 t^{-min(θ,1+1.5μ_+,1+0.5μ_-)}” and, under “||P1 r(t)|| ≥ ε1”, “(r(t+1)-r(t))^T r(t) ≤ -C2 t^{-1}<0.” The Lean version preserves the strict t>t thresholds, the non-strict ε1 threshold, the exponent minimum, and the projection onto the support-vector span.",
+     "readback": "Under linear separability, the loss and tight-exponential-tail hypotheses with constants μ_+ and μ_-, a positive admissible stepsize, a max-margin vector wHat with KKT multipliers α, a vector wTilde satisfying η exp(-x_n·wTilde)=α_n on the support vectors, and a number θ>1 bounded above by every non-support-vector margin, define r(t)=w(t)-log(t)wHat-wTilde. Then there are C1>0 and t1 such that for all t>t1, (r(t+1)-r(t))·r(t) ≤ C1 t^{-min(θ,1+1.5μ_+,1+0.5μ_-)}; moreover, for every ε1>0 there are C2>0 and t2 such that whenever t>t2 and the projection of r(t) onto the span of the support vectors has norm at least ε1, the same inner product is at most -C2 t^{-1}.",
+     "at": "2026-12-20T21:29:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-20T21:29:23Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

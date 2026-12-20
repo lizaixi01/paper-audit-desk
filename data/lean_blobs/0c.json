@@ -49869,6 +49869,30 @@
   "A8194.claim_11": {
    "original": "Suppose that the system consists of one leader and $n-1$ followers and the local communication topology among the followers is undirected and connected. If $\\alpha_{ij}=\\alpha_{ji}$ for all $i,j$ such that agent $i$ and agent $j$ are neighbors of each other, then protocol (3) solves a finite-time consensus problem and the final common state is the state of the leader.",
    "plain": "对任意 $n \\ge 2$，设非负零对角阵 $A$ 存在唯一领导者 $r$（即 $r$ 是唯一满足生成树根定义的顶点），其余 $n - 1$ 个跟随者的诱导子图无向连通，$0 < \\alpha_{ij} < 1$ 且对所有互为邻居的顶点对（$i \\neq j, a_{ij} > 0, a_{ji} > 0$）有 $\\alpha_{ij} = \\alpha_{ji}$。则协议 (3) 解决有限时间一致性问题，对任意初值 $x_0$ 存在全局解，且每条解在有限时间 $t^* \\ge 0$ 后恒等于领导者初值 $x_{0,r}$。注：原文标签为 `dlpro2leader`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose that the system consists of one leader and n-1 followers and the local communication topology among the followers is undirected and connected,” followed by the mutual-neighbor symmetry condition and the conclusion that consensus is reached in finite time with the leader's state as the final common state. The Lean statement encodes “one leader” as a unique vertex from which every vertex is reachable, restricts undirected connectivity to the follower-induced subgraph, and retains the final value x₀_r.",
+     "readback": "For n≥2, a nonnegative zero-diagonal matrix A, exponents α in (0,1), and a vertex r that reaches every vertex and is the unique vertex doing so, if the subgraph induced by the vertices other than r is symmetric and strongly connected, and α_ij=α_ji on every pair with edges in both directions, then protocol 2 has a solution from every initial state, and every solution eventually becomes constant with common value equal to the leader's initial value x₀_r.",
+     "at": "2026-12-20T21:29:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T21:29:23Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49887,6 +49911,30 @@
   "A8194.claim_14": {
    "original": "If $\\mathcal{G}(\\boldsymbol{A})$ has a spanning tree and each strongly connected component is detail-balanced, and $\\alpha_{ij}=\\alpha_{ji}$ for all $i,j$ such that agent $i$ and agent $j$ are neighbors of each other, then protocol (3) solves a finite-time consensus problem.",
    "plain": "设非负零对角阵 $A$ 的图 $\\mathcal{G}(A)$ 含生成树，每个强连通分量的诱导子图满足细致平衡条件，$0 < \\alpha_{ij} < 1$ 且对所有互为邻居的顶点对（$i \\neq j, a_{ij} > 0, a_{ji} > 0$）有 $\\alpha_{ij} = \\alpha_{ji}$。则协议 (3) 解决有限时间一致性问题。注：原文第 1251 行未加 `\\label` 的定理。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper states: “If G(A) has a spanning tree and each strongly connected component is detail-balanced, and α_ij=α_ji for all i,j such that agent i and agent j are neighbors of each other, then protocol (2) solves a finite-time consensus problem.” Lean represents the strongly connected components by mutual-reachability classes and applies detail balance to the corresponding induced submatrices, while the mutual-neighbor condition is encoded by requiring two positive directed weights. The conclusion imposes no consensus value, as in the printed theorem.",
+     "readback": "For every n and every nonnegative zero-diagonal matrix A with a spanning tree, if the induced subgraph on each strong-connectivity class is detail-balanced, every α_ij lies strictly between 0 and 1, and α_ij=α_ji whenever there are positive edges in both directions between i and j, then protocol 2 solves the finite-time consensus problem for every initial state, with every solution eventually becoming constant.",
+     "at": "2026-12-20T21:29:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T21:29:23Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
