@@ -2298,7 +2298,7 @@ async function suiteCommunity() {
   }
   check('community 贡献榜 @user 是站内链接（/user?u=），且各行指向对应用户',
     d.rankUsers === expected.communityTop && d.rankUserTargets.length === expected.communityTop
-      && d.rankUserTargets.every((name, i) => name.toLowerCase() === expected.boardUsers[i].toLowerCase()),
+      && d.rankUserTargets.every((name, i) => name.toLowerCase() === expected.topBoardUsers[i].toLowerCase()),
     { hrefs: d.rankUserHrefs.slice(0, 3), users: d.rankUserTargets });
   check('community 贡献榜行里已没有指向 github.com 的 @user 外链（先驱者区块仍保留外链）',
     d.rankPioneerLinkedToGithub === 0 && d.pioneers === expected.pioneers,
@@ -3802,7 +3802,15 @@ function buildExpected() {
   // ── 贡献榜 / 用户页（新结构）────────────────────────────────
   // 榜单序：points > 0，保持 data 顺序（页面 rank = 该序 +1）；@user 现在是站内链接。
   const boardUsers = leaderboard.filter(b => Number(b.points) > 0).map(b => String(b.user));
-  const topBoardUsers = boardUsers.slice(0, Math.min(5, boardUsers.length));
+  // 个人页用总榜，社区默认展示北京时间本月榜。同分时保持总榜顺序。
+  const monthKey = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 7);
+  const monthly = new Map(Object.entries(activity.users || {}).map(([user, days]) => {
+    const total = Object.entries(days).reduce((sum, [day, points]) =>
+      day.startsWith(monthKey) ? sum + Number(points) : sum, 0);
+    return [term(user), Math.round(total * 100)];
+  }));
+  const topBoardUsers = [...boardUsers]
+    .sort((a, b) => (monthly.get(term(b)) || 0) - (monthly.get(term(a)) || 0)).slice(0, 5);
   const earlyUsers = topBoardUsers.filter(u => {
     const row = leaderboard.find(b => term(b.user) === term(u));
     return !!row && Number(row.early_points) > 0;
@@ -3952,7 +3960,7 @@ function buildExpected() {
     claimRows: Object.keys(claims).length,
     activeClaims: Object.values(claims).filter(c => c && c.status === 'claimed').length,
     claimPages: Math.ceil(Object.keys(claims).length / 20),
-    boardUsers,
+    topBoardUsers,
     earlyUsers,
     earlyPoints,
     earlyEntries,
