@@ -4205,36 +4205,6 @@
     "tiebreak": false,
     "scale": 3,
     "rejudged_at": "2026-12-14T18:28:19Z"
-   },
-   "second_hint": "- Lean quantifies over all u with only u ≠ 1, including u = 0. Corollary 5 expresses the result with ((1-u)/u)^(N-1), and Theorem 1, equation (52), divides by u^(N-1); thus the printed formula requires u ≠ 0 (for N > 1). At u = 0 Lean instead evaluates division by zero and gives RHS factor 0 for N > 1, a case not covered by the printed expression.",
-   "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：HTTP 404 strong: 404 page not found"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean statements are mathematically equivalent and match Corollary 5 as printed (\"For N ∈ ℕ, n ∈ ℤ_+, we have H_n^{(N)}(x|u) = N ((1-u)/u)^{N-1} ∑_{k=0}^{N-1} 1/(k+1)! ∑_{l_1+…+l_{k+1}=N} 1/(l_1…l_{k+1}) ∑_{m=0}^n binom(n,m) H_{m+k}(u) x^{n-m}\", with u ≠ 1 from (1)/(6) and u ≠ 0 implicit in the denominator). The first encodes H_n^{(N)}(x|u) via Cauchy products (`polyH`/`rawProduct`) and the partition sum recursively (`parts`), whereas the second uses `iteratedDeriv` (`Hhigher`) and a filtered `Finset` over `Fin (k + 1) → Fin N`, which are equivalent formulations.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A2515.claim_6 uses a direct convolution-based definition for higher-order Frobenius-Euler polynomials (via rawProduct and weighted), whereas Audit.A2515s6.claim_1 uses iterated derivatives and a sum over functions in (Fin (k + 1) → Fin N) with the condition ∑ i, ((l i).val + 1) = N.",
-      "why": "Audit.A2515.claim_6 faithfully implements Corollary 5 of the paper, expressing the higher-order Frobenius-Euler polynomial $H_n^{(N)}(x|u)$ using the recursive parts / weighted structure derived directly from the paper's differential equation coefficients.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A2531.claim_11": {
@@ -39771,9 +39741,6 @@
   "A3422s13.claim_1": {
    "original": "Observe that a permutation $\\alpha$ acting on the domain of a structure $\\Theta$ is an automorphism iff both $\\alpha$ and its inverse preserve all relations of $\\Theta$."
   },
-  "A3633s12.claim_1": {
-   "original": "For every integer $k \\in \\mathbb{N}$, every $\\mu_1, \\dots, \\mu_k, \\tau_1, \\dots, \\tau_k \\geq 0$, and $$(U,V) = ((U^{(1)},V^{(1)}),\\ldots,(U^{(k)},V^{(k)}))$$ constructed as in the game described above, we have that $D_{\\mathit{subG}}(U||V) \\preceq (\\sum_{i=i}^k \\mu_i, (\\sum_{i=1}^k \\tau_i^2)^{1/2})$."
-  },
   "A4247.claim_1": {
    "original": "Theorem 1.1 (Sum-product estimate). Let F:={\\hbox{\\bf Z}}/q{\\hbox{\\bf Z}} for some prime q , and let A be a subset of F such that |F|^{\\delta}<|A|<|F|^{1-\\delta} for some \\delta>0 . Then one has a bound of the form (1) \\max(|A+A|,|A\\cdot A|)\\geq c(\\delta)|A|^{1+\\varepsilon} for some \\varepsilon=\\varepsilon(\\delta)>0 .",
    "plain": "常数只依赖 δ。",
@@ -40190,9 +40157,6 @@
      "effort": "unknown"
     }
    }
-  },
-  "A3561s10.claim_1": {
-   "original": "Suppose $I$ is a square-free monomial ideal in $S = K[x_1,\\dots,x_r, y_1, \\dots, y_s]$ such that $I=I_1S + I_2S$, where $I_1 \\subset S_1 = K[x_1, \\dots, x_r]$ and $I_2 \\subset S_2 = K[y_1, \\dots, y_s]$. Then ${\\mathfrak p}\\in \\Ass (S/I^t)$ if and only if ${\\mathfrak p}={\\mathfrak p}_1S + {\\mathfrak p}_2S$, where ${\\mathfrak p}_1 \\in \\Ass (S_1/I_1^{t_1})$ and ${\\mathfrak p}_2 \\in \\Ass (S_2/I_2^{t_2})$ with $(t_1-1) + (t_2-1) = t-1$."
   },
   "A4267.claim_2": {
    "original": "\\begin{theorem}[Near-optimal multilinear restriction]\\label{restthm}\nFor each $\\epsilon> 0$, $q\\geq\\tfrac{2d}{d-1}$ and\n$p'\\leq \\tfrac{d-1}{d}q$, there exists a constant $C$,\ndepending only on $A$, $\\nu$, $\\epsilon$,\n$d$, $p$ and $q$, for which\n$$\n\\Bigl\\|\\prod_{j=1}^{d}\\ex_{j}g_{j}\\Bigr\\|_{L^{q/d}(B(0,R))}\\leq C\nR^{\\epsilon}\\prod_{j=1}^{d} \\|g_{j}\\|_{L^p(U_j)}\n$$\nfor all $g_{j}\\in L^p(U_j)$, $1\\leq j\\leq d$,\nand all $R\\geq 1$.\n\\end{theorem}",
@@ -41460,9 +41424,6 @@
   },
   "A3490s17.claim_1": {
    "original": "Lemma: If \\(\\Delta\\) is the spectrum of a large cap set without strong increments then \\(\\Delta\\) is not additively smoothing."
-  },
-  "A2515s6.claim_1": {
-   "original": "Corollary 5. For $N \\in \\mathbb{N}$, $n \\in \\mathbb{Z}_{+}$, we have\n\\begin{equation*}\n\\begin{split}\n&H_{n}^{(N)}(x| u)\n\\\\&=N  {\\Big( \\frac{1-u}{u}\\Big)}^{N-1}\\sum_{k=0}^{N-1}\\frac{1}{(k+1)!}\\sum_{l_1+\\cdots +l_{k+1}=N}\\frac{1}{l_1l_2\\cdots l_{k+1}}\\sum_{m=0}^{n}\\binom{n}{m}H_{m+k}( u)x^{n-m}.\n\\end{split}\n\\end{equation*}"
   },
   "A4346.claim_4": {
    "original": "\\label{Parseval}\nFor any $f:\\{0,1\\}^n \\to \\{-1,1\\}$ \n\n\\begin{equation}\n\\sum_{k=0}^n W^k(f)=1\n\\end{equation}",
@@ -48139,9 +48100,6 @@
     }
    }
   },
-  "A1746s2.claim_1": {
-   "original": "For a bipartite graph $G$ with $n$ vertices, the adjacency matrix $A(G)$ and Sombor matrix $\\mathcal{S}(G)$ are nonnegative real symmetric matrices with zero diagonal, and$A(G)$ and $\\mathcal{S}(G)$ have the same zero-nonzero pattern, that is, for any $1\\leq i, j \\leq n$, $(i, j)$-entry of $A(G)$ is nonzero (or zero) if and only if $(i, j)$-entry of $\\mathcal{S}(G)$ is nonzero (or zero). Thus the Sombor characteristic polynomial of $G$ can be written as $$\\phi_{SO}(G,x)=|xI-\\mathcal{S}(G)|=\\sum\\limits_{k=0}^{\\lfloor\\frac{n}{2}\\rfloor}(-1)^kb(\\mathcal{S}(G),k)x^{n-2k},$$ where $b(\\mathcal{S}(G),0)=1$, and $b(\\mathcal{S}(G), k)$ equals the sum of $SO$-values of all $k$-matchings of $G$ for $1\\leq k \\leq \\lfloor\\frac{n}{2}\\rfloor$."
-  },
   "A2945s2.claim_1": {
    "original": "Take any $p\\in (0,1)$. Let $\\widetilde{F}$ be a closed subset of $\\widetilde{\\mathcal{W}}$ satisfying $\\inf_{\\widetilde{h}\\in \\widetilde{F}^o} I_p(\\widetilde{h}) = \\inf_{\\widetilde{h}\\in \\widetilde{F}} I_p(\\widetilde{h}) > 0$. Let $\\widetilde{F}^*$ be the subset of $\\widetilde{F}$ where $I_p$ is minimized. Then $\\widetilde{F}^*$ is non-empty and compact, and for each $n$, and each $\\epsilon > 0$, $\\mathbb{P}(\\delta_\\Box(G(n,p), \\widetilde{F}^*) \\ge \\epsilon \\mid G(n,p)\\in \\widetilde{F}) \\le e^{-C(\\epsilon, \\widetilde{F}) n^2}$ where $C(\\epsilon, \\widetilde{F})$ is a positive constant depending only on $\\epsilon$ and $\\widetilde{F}$. In particular, if $\\widetilde{F}^*$ contains only one element $\\widetilde{h}^*$, then the conditional distribution of $G(n,p)$ given $G(n,p)\\in \\widetilde{F}$ converges to the point mass at $\\widetilde{h}^*$ as $n\\rightarrow\\infty$."
   },
@@ -50095,6 +50053,21 @@
   },
   "A3420s15.claim_1": {
    "original": "For the body-centred cubic lattice, $a_{2n}^{(bcc)} = \\binom{2n}{n}^3$."
+  },
+  "A1746s2.claim_1": {
+   "original": "\\(\\det(xI-S(G))=\\sum_{k=0}^{\\lfloor n/2\\rfloor}(-1)^k b(S(G),k)x^{n-2k}\\), for bipartite \\(G\\)."
+  },
+  "A2515s6.claim_1": {
+   "original": "For N∈ℕ, n∈ℤ₊, Hₙ⁽ᴺ⁾(x|u)=N((1−u)/u)^(N−1) Σ_{k=0}^{N−1} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} 1/(ℓ₁ℓ₂⋯ℓₖ₊₁) Σ_{m=0}^n binom(n,m) H_{m+k}(u)x^(n−m)."
+  },
+  "A3561s10.claim_1": {
+   "original": "Suppose $I$ is a square-free monomial ideal in $S = K[x_1,\\dots,x_r, y_1, \\dots, y_s]$ such that $I=I_1S + I_2S$, where $I_1 \\subset S_1 = K[x_1, \\dots, x_r]$ and $I_2 \\subset S_2 = K[y_1, \\dots, y_s]$. Then $\\mathfrak{p}\\in \\mathrm{Ass}(S/I^t)$ if and only if $\\mathfrak{p}=\\mathfrak{p}_1S + \\mathfrak{p}_2S$, where $\\mathfrak{p}_1 \\in \\mathrm{Ass}(S_1/I_1^{t_1})$ and $\\mathfrak{p}_2 \\in \\mathrm{Ass}(S_2/I_2^{t_2})$ with $(t_1-1) + (t_2-1) = t-1$."
+  },
+  "A3633s12.claim_1": {
+   "original": "For every integer $k \\in \\mathbb{N}$, every $\\mu_1,\\dots,\\mu_k, \\tau_1,\\dots,\\tau_k \\geq 0$, and $(U,V)=((U^{(1)},V^{(1)}),\\dots,(U^{(k)},V^{(k)}))$ constructed as in the adaptive composition game, $D_{\\mathrm{subG}}(U||V) \\preceq (\\sum_{i=1}^k \\mu_i, (\\sum_{i=1}^k \\tau_i^2)^{1/2})$."
+  },
+  "A3806s50.claim_1": {
+   "original": "The bound (2) is of particular interest in the case when $r\\mid k,$ since otherwise one can improve the code by increasing the dimension while maintaining the $(r,d)$-property and redundancy intact."
   }
  }
 }

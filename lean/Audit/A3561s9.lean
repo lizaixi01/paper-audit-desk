@@ -4,44 +4,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3561s9
 
-noncomputable def edgeIdealOfGraph (K : Type) [Field K] (n : ℕ)
-    (G : SimpleGraph (Fin n)) : Ideal (MvPolynomial (Fin n) K) :=
-  Ideal.span {m | ∃ i j : Fin n, G.Adj i j ∧ m = MvPolynomial.X i * MvPolynomial.X j}
+open scoped BigOperators
 
-noncomputable def gradedMaximalIdeal (K : Type) [Field K] (n : ℕ) :
-    Ideal (MvPolynomial (Fin n) K) :=
-  Ideal.span (Set.range (MvPolynomial.X : Fin n → MvPolynomial (Fin n) K))
-
-def idealColonIdeal (R : Type) [CommRing R] (J : Ideal R) (c : R) : Ideal R :=
-  Submodule.comap (LinearMap.mulLeft R c) J
-
-def assPrimesOfQuotient (R : Type) [CommRing R] (J : Ideal R) : Set (Ideal R) :=
-  {p | p.IsPrime ∧ ∃ c : R, idealColonIdeal R J c = p}
-
-def minPrimesOfQuotient (R : Type) [CommRing R] (J : Ideal R) : Set (Ideal R) :=
-  {p | p.IsPrime ∧ J ≤ p ∧
-    ∀ q : Ideal R, q.IsPrime → J ≤ q → q ≤ p → q = p}
-
-def isMonomialPoly (K : Type) [Field K] (n : ℕ) (c : MvPolynomial (Fin n) K) : Prop :=
-  ∃ s : Fin n →₀ ℕ, c = MvPolynomial.monomial s 1
-
-def isLeafVertex (n : ℕ) (G : SimpleGraph (Fin n)) (x : Fin n) : Prop :=
-  ∃ y : Fin n, G.Adj x y ∧ ∀ z : Fin n, G.Adj x z → z = y
-
-def claim_1 : Prop :=
-  ∀ (K : Type) [Field K] (n : ℕ) (G : SimpleGraph (Fin n)),
-    G.Connected →
-    ∀ k : ℕ,
-      (∃ (v : Fin n) (w : G.Walk v v),
-        w.IsCycle ∧ w.length = 2 * k + 1 ∧
-          ∀ x : Fin n, x ∉ w.support → isLeafVertex n G x) →
-      ∀ t : ℕ, k + 1 ≤ t →
-        assPrimesOfQuotient (MvPolynomial (Fin n) K) ((edgeIdealOfGraph K n G) ^ t)
-          = minPrimesOfQuotient (MvPolynomial (Fin n) K) (edgeIdealOfGraph K n G)
-            ∪ {gradedMaximalIdeal K n} ∧
-        ∃ c : MvPolynomial (Fin n) K,
-          isMonomialPoly K n c ∧ MvPolynomial.totalDegree c = 2 * t - 1 ∧
-            gradedMaximalIdeal K n
-              = idealColonIdeal (MvPolynomial (Fin n) K) ((edgeIdealOfGraph K n G) ^ t) c
+noncomputable def edgeIdeal {V K : Type} [Fintype V] [DecidableEq V] [Field K] (G : SimpleGraph V) [DecidableRel G.Adj] : Ideal (MvPolynomial V K) :=
+  let edges := ((Finset.univ : Finset V) ×ˢ (Finset.univ : Finset V)).filter (fun p => G.Adj p.1 p.2) |>.image (fun p => ({p.1,p.2}:Finset V))
+  Ideal.span ((fun e : Finset V => ∏ v ∈ e, (MvPolynomial.X v : MvPolynomial V K)) '' (edges:Set (Finset V)))
+noncomputable def maximalIdeal (V K : Type) [Fintype V] [Field K] : Ideal (MvPolynomial V K) := Ideal.span ((fun v : V => (MvPolynomial.X v : MvPolynomial V K)) '' ((Finset.univ : Finset V) : Set V))
+def claim_1 : Prop := ∀ (V : Type) [Fintype V] [DecidableEq V] (K : Type) [Field K] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (k : ℕ) (f : Fin (2*k+1) ↪ V), 1 ≤ k → G.Connected →
+    (∀ i : Fin (2*k+1), G.Adj (f i) (f (i+1))) →
+    (∀ v : V, (∀ i : Fin (2*k+1), f i ≠ v) → ∃! w : V, G.Adj v w) →
+    ∀ t : ℕ, k+1 ≤ t →
+    let I := edgeIdeal (K:=K) G
+    let m := maximalIdeal V K
+    associatedPrimes (MvPolynomial V K) (MvPolynomial V K ⧸ I^t) = I.minimalPrimes ∪ {m} ∧
+    ∃ e : V →₀ ℕ, (∑ v : V, e v = 2*t-1) ∧ (I^t).colon {MvPolynomial.monomial e (1:K)}=m
 
 end Audit.A3561s9

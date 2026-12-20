@@ -4,43 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3561s10
 
-open MvPolynomial
+open scoped BigOperators
 
-def isMonomialElem {σ : Type*} {K : Type*} [CommRing K]
-    (p : MvPolynomial σ K) : Prop :=
-  ∃ (s : σ →₀ ℕ) (a : K), p = MvPolynomial.monomial s a
-
-def IsMonomialIdeal {σ : Type*} {K : Type*} [Field K]
-    (I : Ideal (MvPolynomial σ K)) : Prop :=
-  ∃ G : Set (MvPolynomial σ K), (∀ g ∈ G, isMonomialElem g) ∧ I = Ideal.span G
-
-def IsSquarefreeMonomialIdeal {σ : Type*} {K : Type*} [Field K]
-    (I : Ideal (MvPolynomial σ K)) : Prop :=
-  ∃ G : Set (MvPolynomial σ K),
-    (∀ g ∈ G, ∃ s : Finset σ, g = MvPolynomial.monomial (s.sum fun i => Finsupp.single i 1) 1)
-      ∧ I = Ideal.span G
-
-def colonByElem {R : Type*} [CommRing R] (I : Ideal R) (c : R) : Ideal R :=
-  Submodule.comap (LinearMap.mulLeft R c) I
-
-def AssQuot {R : Type*} [CommRing R] (I : Ideal R) : Set (Ideal R) :=
-  {p | p.IsPrime ∧ ∃ c : R, p = colonByElem I c}
-
-def claim_1 : Prop :=
-  ∀ (K : Type*) [Field K] (r s : ℕ) (t : ℕ),
-    ∀ (I₁ : Ideal (MvPolynomial (Fin r) K)) (I₂ : Ideal (MvPolynomial (Fin s) K)),
-    IsSquarefreeMonomialIdeal
-      (Ideal.map (MvPolynomial.rename Sum.inl) I₁ +
-        Ideal.map (MvPolynomial.rename Sum.inr) I₂) →
-    ∀ (p : Ideal (MvPolynomial (Fin r ⊕ Fin s) K)),
-      p ∈ AssQuot
-        ((Ideal.map (MvPolynomial.rename Sum.inl) I₁ +
-          Ideal.map (MvPolynomial.rename Sum.inr) I₂) ^ t) ↔
-      ∃ (p₁ : Ideal (MvPolynomial (Fin r) K)) (p₂ : Ideal (MvPolynomial (Fin s) K))
-        (t₁ t₂ : ℕ),
-        p = Ideal.map (MvPolynomial.rename Sum.inl) p₁ +
-          Ideal.map (MvPolynomial.rename Sum.inr) p₂ ∧
-        p₁ ∈ AssQuot (I₁ ^ t₁) ∧ p₂ ∈ AssQuot (I₂ ^ t₂) ∧
-        ((t₁ : ℤ) - 1) + ((t₂ : ℤ) - 1) = (t : ℤ) - 1
+noncomputable def extendL {K V W : Type} [Field K] (I : Ideal (MvPolynomial V K)) : Ideal (MvPolynomial (V ⊕ W) K) := Ideal.map (MvPolynomial.rename Sum.inl).toRingHom I
+noncomputable def extendR {K V W : Type} [Field K] (I : Ideal (MvPolynomial W K)) : Ideal (MvPolynomial (V ⊕ W) K) := Ideal.map (MvPolynomial.rename Sum.inr).toRingHom I
+def squarefree {V K : Type} [Field K] (I : Ideal (MvPolynomial V K)) : Prop :=
+  ∃ E : Set (V →₀ ℕ), (∀ e∈E, ∀ v, e v≤1) ∧ I=Ideal.span ((fun e => MvPolynomial.monomial e (1:K)) '' E)
+def claim_1 : Prop := ∀ (V W : Type) [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+  (K : Type) [Field K] (I₁ : Ideal (MvPolynomial V K)) (I₂ : Ideal (MvPolynomial W K)) (t : ℕ),
+  squarefree I₁ → squarefree I₂ → 1 ≤ t →
+  let I := extendL (W:=W) I₁ ⊔ extendR (V:=V) I₂
+  ∀ P : Ideal (MvPolynomial (V ⊕ W) K),
+    (P∈associatedPrimes (MvPolynomial (V ⊕ W) K) (MvPolynomial (V ⊕ W) K ⧸ I^t) ↔
+      ∃ P₁ : Ideal (MvPolynomial V K), ∃ P₂ : Ideal (MvPolynomial W K), ∃ t₁ t₂ : ℕ,
+        1 ≤ t₁ ∧ 1 ≤ t₂ ∧ (t₁-1)+(t₂-1)=t-1 ∧
+        P₁∈associatedPrimes (MvPolynomial V K) (MvPolynomial V K ⧸ I₁^t₁) ∧
+        P₂∈associatedPrimes (MvPolynomial W K) (MvPolynomial W K ⧸ I₂^t₂) ∧
+        P=extendL (W:=W) P₁ ⊔ extendR (V:=V) P₂)
 
 end Audit.A3561s10

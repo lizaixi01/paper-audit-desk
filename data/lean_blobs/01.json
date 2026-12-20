@@ -2521,18 +2521,6 @@
     "tries": 1,
     "holds": true,
     "errors": []
-   },
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
-    ]
    }
   },
   "A1757.claim_1": {
@@ -3889,36 +3877,6 @@
     "at": "2026-12-12T10:00:48Z",
     "passed": true,
     "publish_at": "2026-12-12T10:00:48Z"
-   },
-   "second_hint": "- Lean defines S3/C using gen, which cyclically shifts the whole length-16 vector modulo 16, mixing the length-1 and length-15 parts, e.g. the l-component moves into the second part. The paper defines, in Section 2, x*(f(x)|g(x))=(xf(x)|xg(x)) in R[x]/(x^r-1) x R[x]/(x^s-1), and in Example 4 S3=union_{i=0}^4{x^i*(1|1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^10)} for length (1,15), so the first component is shifted modulo x^1-1 and the second modulo x^15-1 separately. Hence Lean's generators and the code C they span are not the paper's S3 and code, so its cardinality, distance and enumerator claims conce",
-   "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A2504.claim_13 only asserts `Submodule.span (ZMod 4) S3 = C.restrictScalars (ZMod 4)` where `C := dcSpan1 1 15 1 (f2 + 2 * f2)` and `S3` uses `f2` with `Polynomial.X ^ 9 + Polynomial.X ^ 10` (coefficients 1). Audit.A2504s13.claim_1 omits the equality with `(1 | f2 + 2 * f2)` (defining `C115` directly as `Submodule.span (ZMod 4) S3115`), asserts instead `Set.ncard C115 = 4 ^ 5`, minimum Lee weight `12`, Gray-image cardinality `2 ^ 10` and minimum Hamming distance `12`, nonlinearity, and the Lee weight enumerator (with `∀ w` scoped inside `¬ ∃ S, ... ∧ ...`), and sets the coefficients at `i.val = 9` and `i.val = 10` in `gen115` to `3` (`else if i.val = 9 then 3 else if i.val = 10 then 3`).",
-      "why": "Example 4 states both that \"S_3=\\bigcup_{i=0}^{4}\\{x^i*(1|1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^{10})\\} forms the generating set of \\mathscr{C}\" with \"f_2(x)=g_2(x)=1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^{10}\" and that \"\\mathscr{C} has 4^5 codewords\", minimum Lee distance \"12\", nonlinear binary Gray image \"(32, 2^{10}, 12)\", and Lee weight enumerator \"x^{32}+240x^{20}y^{12}+542x^{16}y^{16}+240x^{12}y^{20}+y^{32}\". The first version keeps the exact polynomial and generating-set claim (including the printed mismatch between f_2+2g_2 and f_2) but omits all of the remaining conclusions of Example 4, whereas the second omits the generating-set equality with (1|f_2+2g_2), nests the weight enumerator inside `¬ ∃ S, ...`, and changes the printed `+x^9+x^{10}` coefficients from 1 to 3.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A2504.claim_13 defines C using dcSpan1 1 15 1 (f2 + 2 * f2) where f2 = 1 + 2 * Polynomial.X + Polynomial.X ^ 2 + 2 * Polynomial.X ^ 3 + 3 * Polynomial.X ^ 5 + 3 * Polynomial.X ^ 6 + 3 * Polynomial.X ^ 8 + Polynomial.X ^ 9 + Polynomial.X ^ 10 and S3 formed by powers of X acting on dcMk 1 15 1 f2, whereas Audit.A2504s13.claim_1 uses gen115 and xStar115 based on Example 4 of the paper.",
-      "why": "Audit.A2504s13.claim_1 faithfully follows the parameters and generator polynomial of Example 4 in the printed paper (f_2(x) = 1 + 2x + x^2 + 2x^3 + 3x^5 + 3x^6 + 3x^8 + x^9 + x^{10}), whereas Audit.A2504.claim_13 uses (f2 + 2 * f2) instead of f2 for the second component generator.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A2515.claim_2": {
@@ -4126,12 +4084,6 @@
     "tiebreak": false,
     "scale": 3,
     "rejudged_at": "2026-12-14T18:28:19Z"
-   },
-   "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：HTTP 404 peer: 404 page not found"
-    ]
    }
   },
   "A2495s3.claim_1": {
@@ -37284,9 +37236,6 @@
   "A3780s14.claim_1": {
    "original": "Suppose $G$ has maximum degree $\\Delta$. Let $w$ be a vertex of degree $\\Delta$. Let $V_k$ denote the set of vertices at distance exactly $k$ from $w$, e.g., $V_0 = \\{w\\}$ and $V_1 = N(w)$. Write $V_{\\ge k} = \\bigcup_{i \\ge k} V_i$. Since $G$ is connected, $V(G) = V_{\\ge 0}$. For $u\\in V_2$, let $e_u$ be the number of its neighbors in $V_1 = N(w)$, and $f_u$ be the number of remaining neighbors, so that $e_u + f_u = d_u$. \\[ \\lambda P_{G-w-N(w)}(\\lambda) = \\lambda \\prod_{v\\in V_2} ((f_v+1)\\lambda+1)^{\\frac{1}{f_v + 1}} \\prod_{v\\in V_{\\ge 3}} ((d_v+1)\\lambda+1)^{\\frac{1}{d_v + 1}}. \\]"
   },
-  "A3922s29.claim_1": {
-   "original": "We extend the equation (3.3) by defining $S(k,b)=0$ for $b\\not \\in{\\bf F}_p$ and any integer $k$. Note that $S(k,b)\\leq {q/p-2 \\choose \\lfloor k/p \\rfloor}$."
-  },
   "A3759s39.claim_1": {
    "original": "Observe that restricted to $I\\cup C^\\prime$ rows $\\{R_j\\}_{j\\in [k/r]}$ form a partition. Consider an arbitrary symbol $\\mathbf{c}^{\\prime\\prime}\\in C^{\\prime\\prime}.$ Let $\\ell=\\operatorname{Loc}(\\mathbf{c}^{\\prime\\prime}).$ We have $$ \\mathbf{c}^{\\prime\\prime} = \\sum_{i\\in L} \\mathbf{c}_i, $$ where $|L|=\\ell.$"
   },
@@ -45882,9 +45831,6 @@
     }
    }
   },
-  "A2504s10.claim_1": {
-   "original": "Let $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ be a double cyclic code of length $(1, 7)$ over $R$ with $l(x)=1$ and $f_2(x)=g_2(x)=x^3+2x^2+x+3$ over $R$, then $S_3=\\bigcup_{i=0}^3\\{x^i*(1|3x^3+2x^2+3x+1)\\}$ forms the generating set of $\\mathscr{C}$, and $\\mathscr{C}$ has $4^4$ codewords. Thus, as an $R$-submodule of $R_{1,7}$, $\\mathscr{C}$ has the following matrix $G$ as its generator matrix \\begin{equation*} G=\\left(\\begin{array}{cccccccc} 1 & 1 & 3& 2 & 3 & 0 & 0 & 0\\\\ 1 & 0 & 1& 3 & 2 & 3 & 0 & 0\\\\ 1 & 0 & 0& 1 & 3 & 2 & 3 & 0\\\\ 1 & 0 & 0& 0 & 1 & 3 & 2 & 3\\\\ \\end{array}\\right). \\end{equation*} Further, the minimum Lee distance of $\\mathscr{C}$ is $6$, which implies that $\\Phi(\\mathscr{C})$ is a $(16, 2^8, 6)$ nonlinear binary code, which is an optimal nonlinear binary code (see \\cite{Litsyn}). The Lee weight enumerator is \\begin{equation*} x^{16}+112x^2y^6+30x^8y^8+112x^2y^{10}+y^{16}. \\end{equation*} In fact, the double cyclic code $\\mathscr{C}$ given above is none other than the quaternary Kerdock code $\\mathcal {K}(3)$ (see Chapter 8 in \\cite{Wan})."
-  },
   "A2581s16.claim_1": {
    "original": "The resolution rule (see \\cite[Subsections 1.15-1.16]{FM09HBSAT}) infers from two clauses $C_1 = (x \\lor a_1\\lor \\ldots \\lor a_n)$ and $C_2 = (\\bar x \\lor b_1 \\lor \\ldots \\lor b_m)$ the \\emph{resolvent} $C = (a_1\\lor \\ldots \\lor a_n \\lor b_1 \\lor \\ldots \\lor b_m)$, by resolving on variable $x$. $C$ is logically implied by any formula containing $C_1$ and $C_2$."
   },
@@ -47680,6 +47626,12 @@
   "A8808.claim_2": {
    "original": "\\begin{theorem}\\label{CT'}\nThere is a universal ${K}$ such that for every finite $X$ and nontrivial increasing\n$\\cF\\sub 2^X$,\n\\[   \np_c(\\cF)< Kq_f(\\cF)\\log \\ell(\\cF).\n\\]   \n\\end{theorem}",
    "plain": "以非负权的分数覆盖定义弱小性，取可行概率的最大值。存在统一 K 给出严格小于的分数阈值上界。"
+  },
+  "A2504s10.claim_1": {
+   "original": "Let $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ be a double cyclic code of length $(1, 7)$ over $R$ with $l(x)=1$ and $f_2(x)=g_2(x)=x^3+2x^2+x+3$ over $R$, then $S_3=\\bigcup_{i=0}^3\\{x^i*(1|3x^3+2x^2+3x+1)\\}$ forms the generating set of $\\mathscr{C}$, and $\\mathscr{C}$ has $4^4$ codewords. ... The Lee weight enumerator is $x^{16}+112x^2y^6+30x^8y^8+112x^2y^{10}+y^{16}$."
+  },
+  "A3922s29.claim_1": {
+   "original": "We extend the equation (\\ref{3.3}) by defining $S(k,b)=0$ for $b\\not \\in{\\bf F}_p$ and any integer $k$. Note that $S(k,b)\\leq {q/p-2 \\choose \\lfloor k/p \\rfloor}$."
   }
  }
 }

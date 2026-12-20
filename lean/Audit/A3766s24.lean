@@ -4,20 +4,15 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3766s24
 
-noncomputable def laplaceLaw (lam : ℝ) : MeasureTheory.Measure ℝ :=
-  MeasureTheory.volume.withDensity
-    (fun x => ENNReal.ofReal ((1 / (2 * lam)) * Real.exp (-|x| / lam)))
+open MeasureTheory
+open scoped BigOperators ENNReal
 
-def claim_1 : Prop :=
-  ∀ (lam : ℝ), 0 < lam →
-  ∀ (n : ℕ), 0 < n →
-  ∀ (δ : ℝ), 0 < δ →
-  ∀ (Ω : Type) [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
-    [MeasureTheory.IsProbabilityMeasure μ],
-  ∀ (X : Fin n → Ω → ℝ), (∀ i, Measurable (X i)) →
-  ProbabilityTheory.iIndepFun X μ →
-  (∀ i, MeasureTheory.Measure.map (X i) μ = laplaceLaw lam) →
-  (μ {ω : Ω | |(∑ i : Fin n, X i ω) / (n : ℝ)| ≥ δ}).toReal
-    = Real.exp (-(δ ^ 2 * (n : ℝ)) / (4 * lam ^ 2))
+noncomputable def laplace (l : ℝ) : Measure ℝ := volume.withDensity (fun x : ℝ => ENNReal.ofReal (1/(2*l)*Real.exp (-|x|/l)))
+noncomputable def sumLaw (l : ℝ) : ℕ → Measure ℝ
+  | 0 => Measure.dirac 0
+  | 1 => laplace l
+  | n+2 => Measure.map (fun p : ℝ × ℝ => p.1+p.2) ((sumLaw l (n+1)).prod (laplace l))
+def claim_1 : Prop := ∀ (n : ℕ) (l delta : ℝ), 0<n → 0<l → 0<delta →
+  sumLaw l n {x | delta ≤ |x/n|} = ENNReal.ofReal (Real.exp (-(delta^2*(n:ℝ)/(4*l^2))))
 
 end Audit.A3766s24

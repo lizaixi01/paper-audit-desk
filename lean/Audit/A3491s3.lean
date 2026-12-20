@@ -4,79 +4,56 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s3
 
-abbrev AN (F : Type*) [Field F] (p : Polynomial F) :=
-  Polynomial F ⧸ Ideal.span ({p} : Set (Polynomial F))
+open scoped BigOperators
 
-abbrev DualAN (F : Type*) [Field F] (p : Polynomial F) :=
-  Additive (AddChar (AN F p) ℂ)
-
-noncomputable instance (F : Type*) [Field F] (p : Polynomial F) :
-    AddCommGroup (DualAN F p) where
-  neg γ := Additive.ofMul
-    { toFun := fun x => (Additive.toMul γ) (-x)
-      map_zero_eq_one' := by simp
-      map_add_eq_mul' := fun x y => by
-        rw [neg_add, AddChar.map_add_eq_mul] }
-  zsmul := zsmulRec
-  neg_add_cancel γ := by
+abbrev CharGroup (G : Type) [AddCommGroup G] := Additive (AddChar G Circle)
+def atChar {G : Type} [AddCommGroup G] (c : CharGroup G) (x : G) : ℂ := ((Additive.toMul c x : Circle):ℂ)
+noncomputable def scalarChar (F A : Type) [Field F] [AddCommGroup A] [Module F A] (a : F) (c : CharGroup A) : CharGroup A :=
+  Additive.ofMul
+    { toFun := fun x => Additive.toMul c (a • x)
+      map_zero_eq_one' := by rw [smul_zero, AddChar.map_zero_eq_one]
+      map_add_eq_mul' := fun x y => by rw [smul_add, AddChar.map_add_eq_mul] }
+noncomputable def characterModule (F A : Type) [Field F] [AddCommGroup A] [Module F A] : Module F (CharGroup A) where
+  smul := scalarChar F A
+  one_smul := fun c => by
     apply Additive.toMul.injective
     ext x
-    change (Additive.toMul γ) (-x) * (Additive.toMul γ) x = 1
-    rw [← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]
-
-noncomputable instance (F : Type*) [Field F] (p : Polynomial F) :
-    Module F (DualAN F p) where
-  smul c γ := Additive.ofMul
-    { toFun := fun x => (Additive.toMul γ) (c • x)
-      map_zero_eq_one' := by simp
-      map_add_eq_mul' := fun x y => by
-        rw [smul_add, AddChar.map_add_eq_mul] }
-  one_smul γ := by
-    apply Additive.toMul.injective
-    ext x
-    change (Additive.toMul γ) ((1 : F) • x) = (Additive.toMul γ) x
+    change ((Additive.toMul c ((1:F) • x):Circle):ℂ) = ((Additive.toMul c x:Circle):ℂ)
     rw [one_smul]
-  mul_smul a b γ := by
+  mul_smul := fun a b c => by
     apply Additive.toMul.injective
     ext x
-    change (Additive.toMul γ) ((a * b) • x) = (Additive.toMul γ) (b • (a • x))
-    rw [mul_comm, mul_smul]
-  smul_zero a := by
-    apply Additive.toMul.injective
-    ext x
-    rfl
-  smul_add a γ₁ γ₂ := by
+    change ((Additive.toMul c ((a*b) • x):Circle):ℂ) = ((Additive.toMul c (b • (a • x)):Circle):ℂ)
+    rw [mul_comm a b,mul_smul]
+  smul_zero := fun a => by
     apply Additive.toMul.injective
     ext x
     rfl
-  add_smul a b γ := by
+  smul_add := fun a c d => by
     apply Additive.toMul.injective
     ext x
-    change (Additive.toMul γ) ((a + b) • x) = (Additive.toMul γ) (a • x) * (Additive.toMul γ) (b • x)
-    rw [add_smul, AddChar.map_add_eq_mul]
-  zero_smul γ := by
+    rfl
+  add_smul := fun a b c => by
     apply Additive.toMul.injective
     ext x
-    change (Additive.toMul γ) ((0 : F) • x) = 1
+    change ((Additive.toMul c ((a+b) • x):Circle):ℂ) = ((Additive.toMul c (a • x)*Additive.toMul c (b • x):Circle):ℂ)
+    rw [add_smul,AddChar.map_add_eq_mul]
+  zero_smul := fun c => by
+    apply Additive.toMul.injective
+    ext x
+    change ((Additive.toMul c ((0:F) • x):Circle):ℂ) = ((Additive.toMul (0:CharGroup A) x:Circle):ℂ)
     rw [zero_smul, AddChar.map_zero_eq_one]
-
-def bohrSpace {F : Type*} [Field F] {p : Polynomial F}
-    (Γ : Set (DualAN F p)) : Set (AN F p) :=
-  {x : AN F p | ∀ γ ∈ Γ, (Additive.toMul γ) x = 1}
-
-def isBohrSpace {F : Type*} [Field F] {p : Polynomial F} (B : Set (AN F p)) : Prop :=
-  ∃ Γ : Set (DualAN F p), B = bohrSpace Γ
-
-def freqSet {F : Type*} [Field F] {p : Polynomial F}
-    (B : Set (AN F p)) : Set (DualAN F p) :=
-  {γ : DualAN F p | ∀ x ∈ B, (Additive.toMul γ) x = 1}
-
-def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] (p : Polynomial F),
-    Odd (Fintype.card F) → Irreducible p →
-    (∀ B : Set (AN F p), isBohrSpace B ↔ ∃ S : Submodule F (AN F p), (S : Set (AN F p)) = B) ∧
-    (∀ B : Set (AN F p), isBohrSpace B →
-      ∃ S : Submodule F (DualAN F p), (S : Set (DualAN F p)) = freqSet B ∧
-        (Nat.card B : ℝ) = (Fintype.card F : ℝ) ^ (-(Module.finrank F S : ℤ)) * (Nat.card (AN F p) : ℝ))
+    rfl
+def bohr {A : Type} [AddCommGroup A] (Γ : Set (CharGroup A)) : Set A := {x | ∀ c ∈ Γ, atChar c x=1}
+def freq {A : Type} [AddCommGroup A] (B : Set A) : Set (CharGroup A) := {c | ∀ x ∈ B, atChar c x=1}
+def claim_1 : Prop := ∀ (q n : ℕ), Odd q → IsPrimePow q → 1 ≤ n →
+  ∀ (F : Type) [Field F] [Fintype F], Fintype.card F=q →
+  ∀ (p : Polynomial F), Irreducible p → p.natDegree=n →
+  let A := Polynomial F ⧸ Ideal.span {p}
+  letI : Module F (CharGroup A) := characterModule F A
+  (∀ Γ : Set (CharGroup A), ∃ B : Submodule F A, (B:Set A)=bohr Γ) ∧
+  (∀ B : Submodule F A, ∃ Γ, (B:Set A)=bohr Γ) ∧
+  (∀ Γ : Set (CharGroup A), ∃ W : Submodule F (CharGroup A), (W:Set (CharGroup A)) = freq (bohr Γ) ∧
+    (Nat.card (bohr Γ):ℝ) = (q:ℝ)^(-(Module.finrank F W:ℤ)) * ((q:ℝ)^n))
 
 end Audit.A3491s3

@@ -4,86 +4,31 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3049s1
 
-noncomputable def cartanBlock (n r : ℕ) (A : Matrix (Fin n) (Fin n) ℤ)
-    (ε : Fin n → ℕ) (B : Matrix (Fin r) (Fin n) ℤ) :
-    Matrix (Fin (n + r)) (Fin (n + r)) ℚ :=
-  (Matrix.fromBlocks (A.map (Int.castRingHom ℚ))
-    ((Matrix.diagonal (fun i : Fin n => ((ε i : ℚ))⁻¹)) *
-      (B.transpose.map (Int.castRingHom ℚ)))
-    (B.map (Int.castRingHom ℚ)) 0).reindex finSumFinEquiv finSumFinEquiv
+open scoped BigOperators Matrix
 
-noncomputable def gramBlock (n r : ℕ) (A : Matrix (Fin n) (Fin n) ℤ)
-    (ε : Fin n → ℕ) (B : Matrix (Fin r) (Fin n) ℤ) :
-    Matrix (Fin (n + r)) (Fin (n + r)) ℚ :=
-  (cartanBlock n r A ε B) *
-    Matrix.diagonal (Fin.append (fun i : Fin n => ((ε i : ℚ))⁻¹)
-      (fun _ : Fin r => (1 : ℚ)))
-
-structure KMDatum where
-  n : ℕ
-  r : ℕ
-  A : Matrix (Fin n) (Fin n) ℤ
-  ε : Fin n → ℕ
-  B : Matrix (Fin r) (Fin n) ℤ
-  gcmDiag : ∀ i : Fin n, A i i = 2
-  gcmOff : ∀ i j : Fin n, i ≠ j → A i j ≤ 0
-  gcmZero : ∀ i j : Fin n, A i j = 0 ↔ A j i = 0
-  epsPos : ∀ i : Fin n, 0 < ε i
-  epsCoprime : Finset.gcd Finset.univ ε = 1
-  symmetrizable : ∀ i j : Fin n, (ε i : ℤ) * A i j = (ε j : ℤ) * A j i
-  rankEq : r = n - (A.map (Int.castRingHom ℚ)).rank
-  detNe : (cartanBlock n r A ε B).det ≠ 0
-
-abbrev hVec (D : KMDatum) : Type := Fin (D.n + D.r) → ℚ
-
-abbrev hDual (D : KMDatum) : Type := Module.Dual ℚ (hVec D)
-
-def hIdx (D : KMDatum) (i : Fin D.n) : Fin (D.n + D.r) := Fin.castAdd D.r i
-
-def dIdx (D : KMDatum) (s : Fin D.r) : Fin (D.n + D.r) := Fin.natAdd D.n s
-
-def hBasis (D : KMDatum) (i : Fin D.n) : hVec D := Pi.single (hIdx D i) 1
-
-def dBasis (D : KMDatum) (s : Fin D.r) : hVec D := Pi.single (dIdx D s) 1
-
-noncomputable def coordDual (D : KMDatum) (p : Fin (D.n + D.r)) : hDual D :=
-  (Pi.basisFun ℚ (Fin (D.n + D.r))).coord p
-
-noncomputable def simpleRoot (D : KMDatum) (i : Fin D.n) : hDual D :=
-  (∑ j : Fin D.n, (D.A j i : ℚ) • coordDual D (hIdx D j)) +
-    ∑ s : Fin D.r, (D.B s i : ℚ) • coordDual D (dIdx D s)
-
-noncomputable def formH (D : KMDatum) (x y : hVec D) : ℚ :=
-  ∑ p : Fin (D.n + D.r), ∑ q : Fin (D.n + D.r),
-    x p * (gramBlock D.n D.r D.A D.ε D.B) p q * y q
-
-noncomputable def formDual (D : KMDatum) (f g : hDual D) : ℚ :=
-  ∑ p : Fin (D.n + D.r), ∑ q : Fin (D.n + D.r),
-    f (Pi.single p 1) * ((gramBlock D.n D.r D.A D.ε D.B)⁻¹) p q * g (Pi.single q 1)
-
-noncomputable def betaRoot (D : KMDatum) (s : Fin D.r) : hDual D :=
-  ∑ q : Fin (D.n + D.r),
-    (gramBlock D.n D.r D.A D.ε D.B) (dIdx D s) q • coordDual D q
-
-noncomputable def qveeExt (D : KMDatum) : Submodule ℤ (hVec D) :=
-  Submodule.span ℤ ((Set.range (hBasis D)) ∪ (Set.range (dBasis D)))
-
-noncomputable def qExt (D : KMDatum) : Submodule ℤ (hDual D) :=
-  Submodule.span ℤ ((Set.range (simpleRoot D)) ∪ (Set.range (betaRoot D)))
-
-def weightLatticeP (D : KMDatum) : Set (hDual D) :=
-  {f | ∀ z ∈ qveeExt D, ∃ m : ℤ, f z = (m : ℚ)}
-
-def coweightLatticePv (D : KMDatum) : Set (hVec D) :=
-  {x | ∀ g ∈ qExt D, ∃ m : ℤ, g x = (m : ℚ)}
-
-noncomputable def detAext (D : KMDatum) : ℚ := (cartanBlock D.n D.r D.A D.ε D.B).det
-
-def claim_1 : Prop :=
-  ∀ D : KMDatum,
-    (∀ f ∈ weightLatticeP D, ∀ g ∈ weightLatticeP D,
-      ∃ m : ℤ, formDual D f g = (m : ℚ) / detAext D) ∧
-    (∀ f ∈ weightLatticeP D, ∀ x ∈ coweightLatticePv D,
-      ∃ m : ℤ, f x = (m : ℚ) / detAext D)
+def symmetrizable {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) (e : Fin n → ℕ) : Prop :=
+  (∀ i, A i i=2) ∧ (∀ i j, i≠j → A i j≤0) ∧ (∀ i j, A i j=0 ↔ A j i=0) ∧
+  (∀ i, 0<e i) ∧ Finset.univ.gcd e=1 ∧ (∀ i j, (e i:ℤ)*A i j=(e j:ℤ)*A j i)
+noncomputable def rankA {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) : ℕ := (A.map (Int.cast : ℤ → ℂ)).rank
+noncomputable def extended {n r : ℕ} (A : Matrix (Fin n) (Fin n) ℤ) (e : Fin n → ℕ) (B : Matrix (Fin r) (Fin n) ℂ) : Matrix (Fin n ⊕ Fin r) (Fin n ⊕ Fin r) ℂ :=
+  Matrix.fromBlocks (A.map (Int.cast : ℤ → ℂ)) (Matrix.of (fun i j => B j i/(e i:ℂ))) B 0
+def claim_1 : Prop := ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℤ) (e : Fin n → ℕ), symmetrizable A e →
+  ∀ (H : Type) [AddCommGroup H] [Module ℂ H] [FiniteDimensional ℂ H]
+  (h : Fin n → H) (alpha : Fin n → Module.Dual ℂ H) (d : Fin (n-rankA A) → H)
+  (form : H →ₗ[ℂ] Module.Dual ℂ H),
+  Module.finrank ℂ H=2*n-rankA A → LinearIndependent ℂ h → LinearIndependent ℂ alpha →
+  (∀ i j, alpha j (h i)=(A i j:ℂ)) → LinearIndependent ℂ (Sum.elim h d) →
+  Submodule.span ℂ (Set.range (Sum.elim h d))=⊤ → (∀ i s, ∃ z : ℤ, alpha i (d s)=(z:ℂ)) →
+  (∀ x y, form x y=form y x) → (bij : Function.Bijective form) →
+  (∀ i x, form (h i) x=alpha i x/(e i:ℂ)) → (∀ s t, form (d s) (d t)=0) →
+  let E := extended A e (Matrix.of (fun s j => alpha j (d s)))
+  let corootLattice : Submodule ℤ H := Submodule.span ℤ (Set.range (Sum.elim h d))
+  let P : Set (Module.Dual ℂ H) := {l | ∀ x ∈ corootLattice, ∃ z : ℤ, l x=(z:ℂ)}
+  let beta := fun s => form (d s)
+  let rootLattice : Submodule ℤ (Module.Dual ℂ H) := Submodule.span ℤ (Set.range (Sum.elim alpha beta))
+  let Pv : Set H := {x | ∀ l ∈ rootLattice, ∃ z : ℤ, l x=(z:ℂ)}
+  let inv := (Equiv.ofBijective form bij).symm
+  (∀ l ∈ P, ∀ m ∈ P, ∃ z : ℤ, form (inv l) (inv m)=(z:ℂ)/E.det) ∧
+  (∀ l ∈ P, ∀ x ∈ Pv, ∃ z : ℤ, l x=(z:ℂ)/E.det)
 
 end Audit.A3049s1

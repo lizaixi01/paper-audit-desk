@@ -25178,36 +25178,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3633.claim_10 concludes `hammingDist x y ≤ s`, while Audit.A3633s10.claim_1 concludes only `DifferExactly s x y` (exactly `s` differing coordinates), so the latter does not require the conclusion for pairs with fe",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions are equivalent and follow the printed Corollary 3.6 (\"noting that for a group of size $s$ the group sensitivity of a function $f$ is at most $s \\cdot \\Delta f$. ... The Gaussian mechanism with noise magnitude $\\sigma$ satisfies $((s\\Delta f/\\sigma)^2/2,s\\Delta f)$-CDP\"), including its printed second parameter $s\\Delta f$ (which makes both statements false when $\\sigma < 1$). Their syntactic differences (`hammingDist x y <= s` vs `DifferExactly s x y` under `∀ s`, explicit `0 ≤ Δf` vs omitted, `U : Type` vs `U : Type*`, and `Integrable`/`support` clauses in `DsubGm` vs `SubGDiv`) do not affect equivalence because the bounds are monotone in `s`, `Δf < 0` forces `AdjacentDb` to be empty so `x = y`, finite-range compression reduces `U : Type*` to `Fin k : Type`, and non-degenerate Gaussians with `0 < σ` always have full support and integrable `llr` and exponential moments.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3633.claim_10 uses hammingDist x y <= s, whereas Audit.A3633s10.claim_1 uses DifferExactly s x y (which means Set.ncard {i | x i != y i} = s).",
-      "why": "The paper states for group privacy that the databases differ on exactly s rows (or 'differ in the data of a small group of individuals', 'differ in just one row' for adjacent, and for group privacy 'differ in the data of a small group of individuals; for example... pairs of databases that differ in the data of a small group of individuals... a pair of databases that differ on exactly s rows' / Corollary: 'Group CDP for the Gaussian Mechanism: The Gaussian mechanism with noise magnitude sigma satisfies ((sDelta f / sigma)^2 / 2, sDelta f)-cdp'), but wait, let's check exact wording or whether claim_10 uses <= s or claim_1 usesDifferExactly s x y. Actually, the paper says 'differ on exactly s rows' (Theorem 5.1 statement: 'differ on exactly s rows'). Audit.A3633.claim_10 uses <= s (inequality), while Audit.A3633s10.claim_1 uses exact equality (DifferExactly s x y). Neither matches the paper's exact condition if the paper specifies 'differ on exactly s rows' or vice versa, but let's check ",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3633.claim_12": {
@@ -25254,36 +25224,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：A3633 requires each local distribution to satisfy `PosSupport (M d)`, i.e. `∀ a, 0 < p a`, whereas A3633s12 requires only `isPMF R p`, i.e. nonnegativity and total mass, so its hypotheses do not require strict positivity",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3633.claim_12 restricts each step to a finite output type `(α : Fin k → Type) [∀ i, Fintype (α i)]` and requires strictly positive support everywhere via `PosSupport (M d)` (`∀ a, 0 < p a`) in `IsCDPd`, with `hammingDist d d' = 1`. Audit.A3633s12.claim_1 instead uses a single arbitrary output type `(R : Type)` with infinite-sum PMFs (`HasSum p 1`, `∑'`), only requires equal supports `{y : R | p y ≠ 0} = {y : R | q y ≠ 0}` in `subgaussianDivergence`, and uses `adjacentDB U n x y := ∃ i : Fin n, ∀ j : Fin n, j ≠ i → x j = y j` (allowing `x = y`).",
-      "why": "Definition 3.1 defines privacy loss \"For two discrete random variables $Y$ and $Z$\" and states \"If the supports of $Y$ and $Z$ aren't equal, then the privacy loss random variable is not defined\", with no finiteness or full-support requirement anywhere in Definitions 3.1–3.3 or Theorem 3.7. Audit.A3633s12.claim_1 follows this by allowing arbitrary discrete distributions (`HasSum p 1`) with equal supports (`{y : R | p y ≠ 0} = {y : R | q y ≠ 0}`), whereas Audit.A3633.claim_12 adds unstated `Fintype (α i)` and `PosSupport` hypotheses.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3633.claim_12 uses hammingDist for database adjacency and adaptiveJoint for the composed PMF over Fin k, whereas Audit.A3633s12.claim_1 uses adjacentDB and compPMF with finset/histPrefix conventions.",
-      "why": "Both formalisations introduce custom notions of adaptive composition and databases that differ in various ways from the printed text and each other (e.g., first uses Fin n vectors with hammingDist, second uses Fin n vectors with adjacentDB and Fin k histories), making neither match the exact paper statement verbatim.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3633.claim_23": {
@@ -28693,38 +28633,6 @@
     "at": "2026-12-15T00:27:14Z",
     "passed": true,
     "publish_at": "2026-12-15T00:27:14Z"
-   },
-   "second_hint": "- Lean quantifies over arbitrary sets T_j, T0, T1, T01, h, and x0 subject only to |(T j)|=M and disjointness from T0. In the paper, in the proof of Theorem th:stable2, T0 is the set of indices of the largest |T0| coefficients of x0, and T0^c is partitioned into disjoint blocks T1,...,TJ of size M by decreasing magnitude of h; T01=T0 union T1, with T1 being the first block. Lean omits pairwise disjointness and coverage of the complement, the decreasing-magnitude ordering (used via |h_{T_{j+1}}(t)| <= ||h_{T_j}||_1/M), and any relation between J and this partition.\n- Lean introduces T1 as a separate set from T 1 and imposes no cardinality condition on T1; in the paper T1 is the first block T_1 of the partition, hence has size M and lies in T0^c. Thus T01=T0 union T1 in Lean can be an arbitrary set disjoint from T0, unlike the printed T01.\n- Lean allows h and x0 to be independent and omits the feasibility/cone constraint used for the second inequality. In the paper x=x0+h is feasible, giving eq. conecond2: ||h_{T0^c}||_{ell_1} <= ||h_{T0}||_{ell_1}+2||x_{0,T0^c}||_{ell_1}, from which ||h_{T01^c}||_{ell_1}/sqrt(M) <= sqrt(rho)(||h_{T0}||_{ell_2}+2 eta) is derived, with eta=||x_{0,T0^c}||_{ell_1}/sqrt(|T0|) as in eq. h2. Without this link between h and x0, the printed second inequality need not hold.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_32 requires RIP via hypotheses `srLeast A δ` and `srStable δ T.card` (i.e., δ(3S)+3δ(4S)<2), but claim_1 contains no RIP hypothesis whatsoever, making claim_1 assert a stronger (unconditioned) result.",
-     "Tactic `cases` failed: major premise type is not an inductive type\n  (Audit.A3731.srLeast 0 fun x => 0) →\n    Audit.A3731.srStable (fun x => 0) (Finset.card ∅) →\n      Audit.A3731.srTrial 0 0 0 0 0 →\n        Audit.A3731.srBest 0 (Finset.card ∅) ∅ →\n          0 < 1 →\n            0 < Finset.card ∅ →\n ",
-     "Function expected at\n  hB\nbut this term has type\n  ℕ\n\nNote: Expected a function because this term is being applied to the argument\n  n"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3731.claim_32 assumes `srLeast A δ → srStable δ T.card` (no analogue in claim_1), whereas Audit.A3731s32.claim_1 assumes `M * J = m - S` and `(∀ j ∈ Finset.Icc 1 J, T j = (Finset.Ico ((j - 1) * M) (j * M)).image enum)` (whereas claim_32 uses `srBlock Tᶜ f M j` = `U.filter fun i => f i/M = j` with no divisibility hypothesis `M * J = m - T.card`, allowing a smaller remainder block).",
-      "why": "Section 2.2 explicitly states \"We let $T_0$ be the indices of the largest $|T_0|$ coefficients of $x_0$ (the value $|T_0|$ will be decided later) and just as before, we divide up $T_0^c$ into sets $T_1, \\ldots, T_J$ of equal size $|T_j| = M$, $j \\ge 1$, by decreasing order of magnitude,\" without assuming $\\delta_{3|T_0|} + 3\\delta_{4|T_0|} < 2$ for this intermediate block-sum bound. Only Audit.A3731s32.claim_1 follows both by requiring `M * J = m - S` (equal-size blocks of size `M`) and omitting the unstated RIP stability hypothesis `srStable δ T.card`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3731.claim_32 states the second inequality as srL h Hᶜ / Real.sqrt M ≤ Real.sqrt (srRho T M) * (‖srCut h T‖ + 2 * srEta x T), whereas Audit.A3731s32.claim_1 states it as l1norm (restrictVec (T0 ∪ T 1)ᶜ h) / Real.sqrt (M : ℝ) ≤ Real.sqrt ((S : ℝ) / (M : ℝ)) * (l2norm (restrictVec T0 h) + 2 * (l1norm (restrictVec T0ᶜ x0) / Real.sqrt (S : ℝ))), where A3731 uses ‖srCut h T‖ (which is ‖h_{T_0}‖₂ or similar depending on definitions, but wait, let's check exact text)",
-      "why": "The paper states on page 9 (StableRecovery.tex lines 645-652) the bound involving rho and srEta, which matches Audit.A3731.claim_32 while Audit.A3731s32.claim_1 deviates in its norm choice for T0.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3731.claim_44": {
@@ -38708,9 +38616,6 @@
   },
   "A3322s10.claim_1": {
    "original": "Let us take the wheel graph $W_{1,6}$. In Section \\ref{dim-less-edim} we recall the formulae for the metric dimension $($from {\\em \\cite{buczkowski}}$)$ and compute the edge metric dimension of wheel graphs, which gives for instance, $edim(W_{1,6})=5$ and $dim(W_{1,6})=2$. Thus, it follows that $edim(W_{1,6}) > 2dim(W_{1,6})$."
-  },
-  "A3561s9.claim_1": {
-   "original": "Suppose $G$ is a connected graph containing an odd cycle of length $2k+1$ and suppose that every vertex of $G$ that is not in the cycle is a leaf. Then $\\Ass(R/I^t)=\\Min (R/I) \\cup \\{ \\m \\} $ if $t \\geq k+1$. Moreover, when $t \\geq k+1$, $\\m = (I^t:c)$ for a monomial $c$ of degree $2t-1$."
   },
   "A3672s13.claim_1": {
    "original": "If $\\left\\Vert A\\right\\Vert _{1}\\geq n\\alpha,$ then Theorem \\ref{tupb} and $tr\\left( AA^{\\ast}\\right) \\leq \\alpha\\left\\Vert A\\right\\Vert _{1}$ imply that \\[ \\mathcal{E}\\left( A\\right) \\leq\\frac{\\left\\Vert A\\right\\Vert _{1}}{\\sqrt {mn}}+\\sqrt{\\left( m-1\\right) \\left( \\alpha\\left\\Vert A\\right\\Vert _{1}-\\frac{\\left\\Vert A\\right\\Vert _{1}^{2}}{mn}\\right) }. \\] The right-hand side is maximal for $\\left\\Vert A\\right\\Vert _{1}=\\left( m+\\sqrt{m}\\right) \\alpha n/2$ and inequality (\\ref{aupb}) follows."
@@ -48736,6 +48641,9 @@
   },
   "A3816s90.claim_1": {
    "original": "s_{ijkl}=%\n\\begin{cases}\na_{ij} & \\text{if }i=k\\text{ and }j=l\\text{,}\\\\\n0 & \\text{otherwise.}%\n\\end{cases}\n\\]\nNote that $\\mathcal{S}$ is symmetric since $a_{ij} = a_{ji}$. Now $\\mathcal{S}$ is nonnegative definite if and only if\n\\[\n\\mathcal{S}(\\mathbf{x},\\mathbf{x},\\mathbf{x},\\mathbf{x})=\\sum_{i,j,k,l=1}^{n}s_{ijkl}x_{i}x_{j}x_{k}x_{l}=\\sum_{i,j=1}%\n^{n}a_{ij}x_{i}^{2}x_{j}^{2}\\geq0,\n\\]\nfor all $\\mathbf{x}\\in\\mathbb{R}^{n}$, which is in turn true if and only if $\\mathbf{y}^{\\top}A\\mathbf{y}\\geq0$\nfor all $\\mathbf{y}\\geq\\mathbf{0}$ ($y_{i}=x_{i}^{2}$), i.e., $A$ is copositive. On the other hand, the tensor $\\mathcal{S}$ is Grammian if and only if"
+  },
+  "A3561s9.claim_1": {
+   "original": "Suppose $G$ is a connected graph containing an odd cycle of length $2k+1$ and suppose that every vertex of $G$ that is not in the cycle is a leaf. Then $\\mathrm{Ass}(R/I^t) = \\mathrm{Min}(R/I) \\cup \\{\\mathfrak{m}\\}$ if $t \\geq k+1$. Moreover, when $t \\geq k+1$, $\\mathfrak{m} = (I^t : c)$ for a monomial $c$ of degree $2t-1$."
   }
  }
 }

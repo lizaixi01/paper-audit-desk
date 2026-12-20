@@ -4,26 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s19
 
-noncomputable def nuStar {n : ℕ} (Fam : Finset (Finset (Fin n))) : ℝ :=
-  sSup {x : ℝ | ∃ w : Finset (Fin n) → ℝ,
-    (∀ F ∈ Fam, 0 ≤ w F ∧ w F ≤ 1) ∧
-    (∀ v : Fin n, ∑ F ∈ Fam.filter (fun F => v ∈ F), w F ≤ 1) ∧
-    x = ∑ F ∈ Fam, w F}
+open Finset
+open scoped BigOperators
 
-noncomputable def deltaD {n : ℕ} (d : ℕ) (Fam : Finset (Finset (Fin n))) : ℕ :=
-  sInf {c : ℕ | ∃ S : Finset (Fin n), S.card = d ∧
-    c = (Fam.filter (fun F => S ⊆ F)).card}
-
-noncomputable def mStarD (n k s d : ℕ) : ℕ :=
-  sSup {c : ℕ | ∃ Fam : Finset (Finset (Fin n)),
-    (∀ F ∈ Fam, F.card = k) ∧ nuStar Fam < (s : ℝ) + 1 ∧
-    c = deltaD d Fam}
-
-def claim_1 : Prop :=
-  ∃ s0 : ℕ, ∀ s : ℕ, s0 ≤ s → ∀ n k d : ℕ,
-    1 ≤ d → d ≤ k - 1 →
-    (s : ℝ) ≤ (n : ℝ) / (k : ℝ) →
-    (5 : ℝ) / 3 * ((k : ℝ) - (d : ℝ)) * (s : ℝ) - (2 : ℝ) / 3 * (s : ℝ) ≤ (n : ℝ) - (d : ℝ) →
-    mStarD n k s d = Nat.choose (n - d) (k - d) - Nat.choose (n - s - d) (k - d)
+def subsets (n k : ℕ) : Finset (Finset ℕ) := (Icc 1 n).powersetCard k
+def fractional (n : ℕ) (H : Finset (Finset ℕ)) (w : Finset ℕ → ℝ) : Prop :=
+  (∀ E∈H, 0≤w E ∧ w E≤1) ∧ (∀ E, E∉H → w E=0) ∧
+  ∀ v∈Icc 1 n, (∑ E ∈ H.filter (fun E => v∈E),w E)≤1
+noncomputable def fractionalValue (n : ℕ) (H : Finset (Finset ℕ)) : ℝ :=
+  sSup {t | ∃ w, fractional n H w ∧ t=∑ E ∈ H,w E}
+noncomputable def minDegree (n d : ℕ) (H : Finset (Finset ℕ)) : ℕ :=
+  if h : (subsets n d).Nonempty then (subsets n d).inf' h (fun S => (H.filter (fun E => S ⊆ E)).card) else 0
+noncomputable def threshold (n k s d : ℕ) : ℕ := by
+  classical
+  exact ((subsets n k).powerset.filter (fun H => fractionalValue n H < (s:ℝ)+1)).sup (minDegree n d)
+def claim_1 : Prop := ∃ s₀ : ℕ, ∀ n k s d : ℕ, 1 ≤ n → 1 ≤ k → 1 ≤ s → s₀ ≤ s → 1 ≤ d → d ≤ k - 1 →
+  (s:ℝ) ≤ (n:ℝ)/(k:ℝ) → 5/3*((k:ℝ)-(d:ℝ))*(s:ℝ)-2/3*(s:ℝ) ≤ (n:ℝ)-(d:ℝ) →
+  threshold n k s d = (n-d).choose (k-d) - (n-s-d).choose (k-d)
 
 end Audit.A3526s19
