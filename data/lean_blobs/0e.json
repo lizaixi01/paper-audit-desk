@@ -47874,6 +47874,16 @@
   "A8189.claim_19": {
    "original": "We have $\\exists C_1, t_1 : \\forall t > t_1 : (\\mathbf{r}(t+1)-\\mathbf{r}(t))^\\top\\mathbf{r}(t) \\le C_1 t^{-\\theta} + C_2 t^{-2}$. Additionally, $\\forall \\epsilon_1 > 0$, $\\exists C_2, t_2$, such that $\\forall t > t_2$, if $\\Vert\\mathcal{P}_1\\mathbf{r}(t)\\Vert > \\epsilon_1$, then $(\\mathbf{r}(t+1)-\\mathbf{r}(t))^\\top\\mathbf{r}(t) \\le -C_3 t^{-1} < 0$.",
    "plain": "Appendix F 多分类关联引理（原文常数编号偶有重用，按语义写成存在正数 $C_1, C_2$ 及 $t_1$ 使 $(\\mathbf{r}(t+1)-\\mathbf{r}(t))^\\top \\mathbf{r}(t) \\le C_1 t^{-\\theta} + C_2 t^{-2}$，且对任意 $\\epsilon_1 > 0$ 存在 $C_3 > 0$ 及 $t_2$ 使当 $\\|\\mathcal{P}_1 \\mathbf{r}(t)\\| > \\epsilon_1$ 时 $(\\mathbf{r}(t+1)-\\mathbf{r}(t))^\\top \\mathbf{r}(t) \\le -C_3 t^{-1}$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8189,
+     "verdict": "problem",
+     "note": "The paper defines P_1 by saying 'For each of the K classes, we define P_1^k ... as the orthogonal projection matrix to the subspace spanned by the support vector of the k'th class' and then sets P_1=diag(P_1^1,...,P_1^K). The Lean proposition instead uses the span of all difference vectors (A_{y_n}-A_k)x_n in R^{Kd}; these subspaces are not generally equal, so the condition ||P_1 r(t)||>ε1 has been changed. Moreover, the printed lemma visibly writes ∃ C_2,t_2 while using C_3 in the improved bound, and Lean silently supplies a positive existential C_3, contrary to the as-printed rule.",
+     "readback": "Under multiclass separability, max-margin and KKT assumptions, θ>1 bounded by all non-support margins, a sufficiently small positive learning rate satisfying the support equations for wTilde, and any initialization, the residual r(t)=w(t)-log(t) wHat-wTilde satisfies the two displayed estimates, where the second estimate applies when the projection of r(t) onto the span of all support difference vectors (A_{y_n}-A_k)x_n has norm greater than ε1.",
+     "at": "2026-12-20T22:07:51Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47892,6 +47902,16 @@
   "A8192.claim_10": {
    "original": "Let $A'=A + xx^T$, where $x\\in {\\mathbb R}^d, A, A'\\in {\\mathbb R}^{d\\times d}$, and all the eigenvalues $\\lambda_j,j=1,\\ldots, d$ of $A$ are greater than or equal to $1$. Then, the eigenvalues $\\lambda'_j, j=1,\\ldots, d$ of $A'$ can be arranged so that $\\lambda_j \\le \\lambda'_{j}$ for all $j$, and $x^TA^{-1}x \\le 10 \\sum_{j=1}^d \\frac{\\lambda'_j-\\lambda_j}{\\lambda_j}$.",
    "plain": "矩阵秩一更新特征值不等式（引用 Auer 2002 Lemma 11）。注：该印刷版命题实为假命题——遗漏了 $\\|x\\|_2 \\le 1$（或 $x^T A^{-1} x \\le 1$）前提。取 $d=2, A = \\operatorname{diag}(1, 50), x = (50, 50)$ 时，左端 $x^T A^{-1} x = 2550$，而 $A'$ 的特征值满足 $\\lambda'_1 + \\lambda'_2 = 5051, \\lambda'_1\\lambda'_2 = 127550$（即 $\\lambda'_1 \\in (25, 26), \\lambda'_2 \\in (5025, 5026)$），唯一满足 $\\lambda_j \\le \\lambda'_j$ 的配对给出右端 $< 10(25 + 99.52) = 1245.2 < 2550$，已直接证伪。（正确的行列式椭圆势引理已在 Theorem 1 中完整证出。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8192,
+     "verdict": "problem",
+     "note": "The paper's Lemma 9 says \"Let A′=A+xx^T, where x∈R^d, A,A′∈R^{d×d}, and all the eigenvalues λ_j of A are greater than or equal to 1\"; it does not require A to be Hermitian or symmetric. The Lean statement adds the hypothesis A.IsHermitian, thereby silently strengthening or correcting the printed result. The eigenvalue comparison and the constant 10 otherwise agree.",
+     "readback": "For every positive dimension d, every Hermitian real d-by-d matrix A, and every vector x, if all eigenvalues of A are at least 1, then the eigenvalues of A and A + xxᵀ can be ordered so that each new eigenvalue is at least the corresponding old eigenvalue, and xᵀA⁻¹x ≤ 10 ∑_j (λ′_j − λ_j)/λ_j.",
+     "at": "2026-12-20T22:07:51Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",

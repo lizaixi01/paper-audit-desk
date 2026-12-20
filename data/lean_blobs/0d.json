@@ -46757,6 +46757,30 @@
   "A8189.claim_18": {
    "original": "Let $\\mathbf{w}(t)$ be the iterates of gradient descent (eq. \\ref{eq: gradient descent linear}) with an appropriately small learning rate, for cross-entropy loss operating on a softmax output, under the assumption of strict linear separability (Assumption \\ref{assum: multi-class seperability}), then: (1) $\\lim_{t\\rightarrow\\infty}\\mathcal{L}(\\mathbf{w}(t))=0$, (2) $\\lim_{t\\rightarrow\\infty}\\Vert\\mathbf{w}(t)\\Vert=\\infty$, and (3) $\\forall n,k\\neq y_{n}:\\,\\lim_{t\\rightarrow\\infty}\\mathbf{w}(t)^{\\top}(\\mathbf{A}_{y_{n}}-\\mathbf{A}_{k})\\mathbf{x}_{n}=\\infty$.",
    "plain": "多分类 softmax 交叉熵梯度下降在严格线性可分条件下（$N \\ge 1, K \\ge 2, d \\ge 1$），存在 $\\eta_0 > 0$ 使对任意 $0 < \\eta < \\eta_0$ 和任意初值 $\\mathbf{w}(0)$：(1) $\\mathcal{L}(\\mathbf{w}(t)) \\to 0$；(2) $\\|\\mathbf{w}(t)\\| \\to \\infty$；(3) 对所有 $n$ 及 $k \\neq y_n$，$\\mathbf{w}(t)^\\top (\\mathbf{A}_{y_n} - \\mathbf{A}_k)\\mathbf{x}_n \\to \\infty$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8189,
+     "verdict": "ok",
+     "note": "Lemma 19 asserts, under strict multiclass linear separability and a sufficiently small learning rate, that the loss tends to zero, the parameter norm tends to infinity, and every w(t)^T(A_{y_n}-A_k)x_n tends to infinity. The Lean statement reproduces all three limits and the printed sign orientation.",
+     "readback": "For all positive N, K≥2 and d, every linearly separable multiclass dataset, there is a positive threshold η0 such that every positive learning rate η<η0 and every initial point make the softmax cross-entropy loss tend to zero, the norm of the parameter vector tend to infinity, and every correct-class margin <w(t),(A_{y_n}-A_k)x_n> tend to infinity for k≠y_n.",
+     "at": "2026-12-20T22:07:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8189,
+    "at": "2026-12-20T22:07:51Z",
+    "module": "Audit.A8189",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
