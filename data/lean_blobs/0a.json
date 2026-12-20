@@ -36132,6 +36132,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The second sign assertion of Lemma 8 (Lemma 5 in the source labels) fails only at the boundary C = 0, when the Lasso constraint is inactive and the solution is the full OLS endpoint; the Lean counterexample b = [2,1] interpolates the response so the current correlations vanish while b is nonzero. Adding C > 0 (equivalently restricting to t below the OLS L1 norm) repairs the statement, and this is the regime in which the paper actually invokes the lemma while proving Theorem 1; the OLS endpoint can be handled separately. Thus the failure is a degenerate boundary case and does not overturn the main theorem.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1214/009053604000000067",
+      "venue": "The Annals of Statistics",
+      "year": 2004,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Exact counterexample instance:\n  n = 4  m = 2\n  X columns = [[Fraction(1, 2), Fraction(1, 2), Fraction(-1, 2), Fraction(-1, 2)], [Fraction(1, 2), Fraction(-1, 2), Fraction(1, 2), Fraction(-1, 2)]]\n  y = [Fraction(3, 2), Fraction(1, 2), Fraction(-1, 2), Fraction(-3, 2)]\n  beta = [Fraction(2, 1), Fraction(1, 1)]  t = 3\n  T(beta) = 3  residual = [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)]  loss = 0\n  Lasso verified exactly: loss is 0 and every feasible loss is >= 0\n  current correlations c_hat = [Fraction(0, 1), Fraction(0, 1)]  C_hat = 0\n  active nonzero indices A = [0, 1]\n\nEquation (5.37): c_hat_j = C_hat * sign(beta_j)\n  j=0: left=0, right=0, equality=True\n  j=1: left=0, right=0, equality=True\n\nEquation (5.31): sign(beta_j) = sign(c_hat_j)\n  j=0: left=1, right=0, equality=False\n  j=1: left=1, right=0, equality=False\n\nThe first displayed equality holds only vacuously because C_hat=0;\nthe printed 'in particular' sign equality fails for nonzero beta_j.\nPrinted statement holds on this instance: False\n\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\n\n# ---------- Exact paper definitions ----------\n\n# X is a list of m columns, each an n-vector.\n# X = (x_1, ..., x_m), with n = 4, m = 2.\nX = [\n    [F(1, 2), F(1, 2), F(-1, 2), F(-1, 2)],\n    [F(1, 2), F(-1, 2), F(1, 2), F(-1, 2)],\n]\n\n# Response vector, centered as required by the paper.\ny = [F(3, 2), F(1, 2), F(-1, 2), F(-3, 2)]\n\n\ndef dot(a, b):\n    assert len(a) == len(b)\n    return sum((ai * bi for ai, bi in zip(a, b)), F(0))\n\n\ndef fit(beta):\n    \"\"\"X beta, with beta indexed by explainers.\"\"\"\n    n = len(y)\n    m = len(beta)\n    out = []\n    for i in range(n):\n        out.append(sum((beta[j] * X[j][i] for j in range(m)), F(0)))\n    return out\n\n\ndef sub(a, b):\n    return [ai - bi for ai, bi in zip(a, b)]\n\n\ndef l1(beta):\n    \"\"\"T(beta) = sum_j |beta_j|.\"\"\"\n    return sum((abs(bj) for bj in beta), F(0))\n\n\ndef loss(beta):\n    \"\"\"S(beta) = ||y - X beta||_2^2.\"\"\"\n    r = sub(y, fit(beta))\n    return dot(r, r)\n\n\ndef current_correlation(beta):\n    \"\"\"c_j = x_j' (y - X beta).\"\"\"\n    r = sub(y, fit(beta))\n    return [dot(X[j], r) for j in range(len(X))]\n\n\ndef paper_sign(x):\n    \"\"\"Paper/Lean sign convention: 1 if x>0, -1 if x<0, 0 if x=0.\"\"\"\n    if x > 0:\n        return F(1)\n    if x < 0:\n        return F(-1)\n    return F(0)\n\n\n# ---------- Verify the instance satisfies the design assumptions ----------\n\n# Each column is centered and has squared norm 1.\nfor j, col in enumerate(X):\n    assert sum(col, F(0)) == 0\n    assert dot(col, col) == 1\n\n# Columns are linearly independent (indeed orthonormal).\nassert dot(X[0], X[1]) == 0\n\n# y is centered.\nassert sum(y, F(0)) == 0\n\n# ---------- Lasso solution used by the refutation ----------\n\nbeta = [F(2), F(1)]\nt = F(3)\n\n# Feasibility and exact interpolation of y.\nassert l1(beta) == t == F(3)\nresidual = sub(y, fit(beta))\nassert residual == [F(0), F(0), F(0), F(0)]\nassert loss(beta) == 0\n\n# The loss is always a sum of squares, hence nonnegative.  Since beta is\n# feasible and attains loss 0, it is an exact minimizer under T(beta) <= 3.\n# Thus it is a Lasso solution according to the paper's definition.\nlasso_verified = (l1(beta) <= t and loss(beta) == 0)\nassert lasso_verified\n\n# ---------- Compute both sides of the printed Lemma 8 statement ----------\n\nc = current_correlation(beta)\nC_hat = max(abs(cj) for cj in c)\n\n# The active/nonzero set A.\nA = [j for j in range(len(beta)) if beta[j] != 0]\n\neq_537 = []\neq_531 = []\nfor j in A:\n    # Equation (5.37): c_hat_j = C_hat * sign(beta_j)\n    lhs_537 = c[j]\n    rhs_537 = C_hat * paper_sign(beta[j])\n    eq_537.append((j, lhs_537, rhs_537, lhs_537 == rhs_537))\n\n    # Equation (5.31): sign(beta_j) = sign(c_hat_j)\n    lhs_531 = paper_sign(beta[j])\n    rhs_531 = paper_sign(c[j])\n    eq_531.append((j, lhs_531, rhs_531, lhs_531 == rhs_531))\n\nstatement_holds = (\n    all(row[3] for row in eq_537) and\n    all(row[3] for row in eq_531)\n)\n\n# ---------- Report ----------\n\nprint(\"Exact counterexample instance:\")\nprint(\"  n =\", len(y), \" m =\", len(X))\nprint(\"  X columns =\", X)\nprint(\"  y =\", y)\nprint(\"  beta =\", beta, \" t =\", t)\nprint(\"  T(beta) =\", l1(beta), \" residual =\", residual, \" loss =\", loss(beta))\nprint(\"  Lasso verified exactly: loss is 0 and every feasible loss is >= 0\")\nprint(\"  current correlations c_hat =\", c, \" C_hat =\", C_hat)\nprint(\"  active nonzero indices A =\", A)\nprint()\nprint(\"Equation (5.37): c_hat_j = C_hat * sign(beta_j)\")\nfor j, lhs, rhs, ok in eq_537:\n    print(f\"  j={j}: left={lhs}, right={rhs}, equality={ok}\")\nprint()\nprint(\"Equation (5.31): sign(beta_j) = sign(c_hat_j)\")\nfor j, lhs, rhs, ok in eq_531:\n    print(f\"  j={j}: left={lhs}, right={rhs}, equality={ok}\")\nprint()\nprint(\"The first displayed equality holds only vacuously because C_hat=0;\")\nprint(\"the printed 'in particular' sign equality fails for nonzero beta_j.\")\nprint(\"Printed statement holds on this instance:\", statement_holds)\nprint()\nprint(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第5节的 Lemma 8，在 n=4、m=2、X 的两列为 (1/2,1/2,-1/2,-1/2) 与 (1/2,-1/2,1/2,-1/2)、y=(3/2,1/2,-1/2,-3/2)、β=(2,1)、t=3、Ĉ=0 时，sign(β_0) 按该条目的等式应为 sign(ĉ_0)=0，实际为 1。",
+    "at": "2026-12-20T03:41:23Z",
+    "passed": true,
+    "publish_at": "2026-12-20T03:41:23Z"
    }
   },
   "A4038.claim_23": {
