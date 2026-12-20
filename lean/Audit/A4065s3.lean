@@ -1,86 +1,41 @@
-import Mathlib
+import Mathlib.Algebra.Field.Basic
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4065s3
 
-open Finset BigOperators
-open scoped BigOperators
+variable {F : Type} [Field F] {n : ℕ}
 
-/-!
-  Blind (second-version) formalization of Theorem 4.2 (label t21) of arXiv:2111.11901.
+-- The displayed multiplier uses addition as printed.
+noncomputable def columnFactor (m : ℕ) (a : Fin n → F) (i : Fin n) : F :=
+  ∑ j ∈ Finset.univ.erase i, ((a i - a j)⁻¹) ^ (2 ^ (m - 1) : ℕ)
 
-  Paper statement (source lines 676-679):
-    Let t, k, s and m be positive integers with s | m and t <= 2^(s-1) - 2.
-    Let F_{2^s} = {alpha_1, ..., alpha_{2^s}} be the subfield of F_{2^m} and
-    eta in F_{2^m}^*. If alpha = (alpha_1, ..., alpha_{2^s}) and
-    v = (v_1, ..., v_{2^s}) with
-        v_i = sum_{j != i} (alpha_i - alpha_j)^(-2^(m-1))   (i = 1, ..., 2^s),
-    then C_{2^(s-1), 2^s}(alpha, v, t, 2^(s-1) - t, eta) is a self-dual
-    m-MDS code with m <= t.
+def words (k t : ℕ) (a v : Fin n → F) (η : F) (x : Fin n → F) : Prop :=
+  ∃ c : Fin k → F, ∃ h : Fin k, h.val = k - t ∧
+    ∀ i, x i = v i * ((∑ j, c j * a i ^ j.val) + η * c h * a i ^ (k - 1 + t))
 
-  Here the m inside m-MDS code with m <= t is the Singleton defect of the
-  code (bounded by t by Lemma lh), not the field-extension degree: the paper's
-  corollary obtains an (0-)MDS code by taking eta outside the subfield, so the
-  defect cannot be tied to the (positive) extension degree m.
--/
+def dual (C : (Fin n → F) → Prop) (y : Fin n → F) : Prop :=
+  ∀ x, C x → (∑ i, x i * y i) = 0
 
-/-- Euclidean dual of a (linear) code C: vectors orthogonal to every codeword. -/
-def dualCode {F N : Type*} [Fintype N] [Field F] (C : Set (N → F)) : Set (N → F) :=
-  { c' | ∀ c ∈ C, ∑ i, c' i * c i = 0 }
-
-/-- A code is self-dual when it equals its Euclidean dual. -/
-def IsSelfDual {F N : Type*} [Fintype N] [Field F] (C : Set (N → F)) : Prop :=
-  C = dualCode C
-
-/-- Minimum Hamming distance of a nonzero codeword of C. -/
-noncomputable def minDistance {F N : Type*} [Fintype N] [Field F] (C : Set (N → F)) : ℕ := by
+noncomputable def wt (x : Fin n → F) : ℕ := by
   classical
-  exact sInf (hammingNorm '' { c | c ∈ C ∧ c ≠ 0 })
+  exact (Finset.univ.filter fun i => x i ≠ 0).card
 
-/-- Singleton defect S(C) = n + 1 - k - d of an [n, k, d] code. -/
-noncomputable def singletonDefect {F N : Type*} [Fintype N] [Field F]
-    (C : Set (N → F)) (k : ℕ) : ℕ :=
-  Fintype.card N + 1 - k - minDistance C
+def distance (C : (Fin n → F) → Prop) (d : ℕ) : Prop :=
+  (∃ x, C x ∧ x ≠ 0 ∧ wt x = d) ∧ (∀ x, C x → x ≠ 0 → d ≤ wt x)
 
-/-- C is an m-MDS code: both C and its dual have Singleton defect m. -/
-noncomputable def IsMMDS {F N : Type*} [Fintype N] [Field F]
-    (C : Set (N → F)) (k m : ℕ) : Prop :=
-  singletonDefect C k = m ∧ singletonDefect (dualCode C) (Fintype.card N - k) = m
-
-/-- The TGRS code C_{n,k}(alpha, v, t, h, eta): evaluations v_i * f(alpha_i) of the
-    twisted polynomials f(x) = sum_{j=0}^{k-1} a_j x^j + eta * a_h * x^(k-1+t).
-    The hook h is given as a Fin k (h < k). -/
-def tgrsCode {F : Type*} [Field F] (n k t : ℕ) (h : Fin k)
-    (α v : Fin n → F) (η : F) : Set (Fin n → F) :=
-  { c | ∃ a : Fin k → F,
-      ∀ i : Fin n, c i = v i * ((∑ j : Fin k, a j * (α i) ^ (j : ℕ))
-        + η * a h * (α i) ^ (k - 1 + t)) }
-
-/-- Theorem 4.2 (t21). -/
+-- In a finite field the roots of X^(2^s) - X enumerate the subfield.
 def claim_1 : Prop :=
-  ∀ (t k s m : ℕ),
-    (ht : 0 < t) → (hk : 0 < k) → (hs : 0 < s) → (hm : 0 < m) →
-    (hdiv : s ∣ m) →
-    (htbound : t ≤ 2 ^ (s - 1) - 2) →
-    -- K is F_{2^m}
-    ∀ (K : Type*) [Field K] [Fintype K],
-      Fintype.card K = 2 ^ m →
-      -- F is F_{2^s}, embedded as the subfield of K (since s | m)
-      ∀ (F : Type*) [Field F] [Fintype F],
-        Fintype.card F = 2 ^ s →
-        ∀ (ι : F →+* K), Function.Injective ι →
-        -- eta is a nonzero element of F_{2^m}
-        ∀ (η : K), η ≠ 0 →
-        -- the subfield is enumerated as alpha_1, ..., alpha_{2^s}
-        ∀ (e : Fin (2 ^ s) ≃ F),
-          let α : Fin (2 ^ s) → K := fun i => ι (e i)
-          let v : Fin (2 ^ s) → K := fun i =>
-            (∑ j ∈ Finset.univ.erase i, (α i - α j) ^ (-(2 ^ (m - 1) : ℤ)))
-          let hfin : Fin (2 ^ (s - 1)) := ⟨2 ^ (s - 1) - t, by
-            exact Nat.sub_lt (by positivity) ht⟩
-          let C : Set (Fin (2 ^ s) → K) :=
-            tgrsCode (2 ^ s) (2 ^ (s - 1)) t hfin α v η
-          IsSelfDual C ∧ ∃ (d : ℕ), d ≤ t ∧ IsMMDS C (2 ^ (s - 1)) d
+  ∀ (s m t : ℕ), 0 < s → 0 < m → 0 < t → s ∣ m → t + 2 ≤ 2^(s-1) →
+  ∀ (F : Type) [Field F] [Fintype F], Fintype.card F = 2^m →
+  ∀ (a : Fin (2^s) → F) (η : F), Function.Injective a →
+  (∀ x : F, (∃ i, a i = x) ↔ x ^ (2^s : ℕ) = x) → η ≠ 0 →
+  let v := columnFactor m a
+  let C := words (2^(s-1)) t a v η
+  (∀ i, v i ≠ 0) ∧ (∀ x, C x ↔ dual C x) ∧
+  -- Use δ for the Singleton defect to separate it from the field exponent.
+  ∃ d δ : ℕ, δ ≤ t ∧ d + δ + 2^(s-1) = 2^s + 1 ∧ distance C d ∧ distance (dual C) d
 
 end Audit.A4065s3
