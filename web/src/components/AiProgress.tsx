@@ -83,7 +83,7 @@ function Trend({ usage, rewrites, legacy, gaveUp }: Props) {
             }} />
         </div>
         <p className="ai-trend-axis"><span>{bjTime(bins[0].at)}</span><span>最高 {fmtInt(peak)} 件</span><span>{bjTime(bins[bins.length - 1].at)}</span></p>
-        <p className="ai-trend-note">每轮结束时记一次；只算等写和等证的，不含等着判两版谁读错的，所以和排队总数略有差别。</p>
+        <p className="ai-trend-note">每轮结束时由后端记一次（second + equiv，含等待重试与判谁读错的）；上方卡片统计的是当前还能自动推进的活跃队列，不含试满停住的。</p>
       </div>
 
       <div className="ai-why">
