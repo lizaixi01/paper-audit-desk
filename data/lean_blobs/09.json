@@ -12012,43 +12012,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ],
-    "revived": 1
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3140 requires `((ε = 1 ∧ IsFullRankTypeI p m Q) ∨ (ε = -1 ∧ IsFullRankTypeIII p m Q))`, whereas Audit.A3140s19 only assumes `(ε = 1 ∨ ε = -1)` together with the hypothesis `((dqSet Q).card : ℤ) = ...`, with no ful",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions faithfully translate the paper's standing assumptions ('let $p$ be an odd prime and $m$ be a positive integer') and Corollary 7 ('Let $m$ be even and $Q(x)$ be any quadratic Bent functions... $\\C_{\\overline{D}_Q}$ is a two-weight code with parameters $[\\frac{p^{m-1}-1}{p-1}+\\epsilon p^{\\frac{m-2}{2}}, m]$ and the weight distribution in Table 4'): they are mathematically equivalent for all $m \\ge 4$ and $(m,\\epsilon)=(2,1)$ (via Lemmas 1, 2, and 3 connecting Walsh-transform Bentness and Type I/III canonical forms to radical triviality and $|D_Q|$), and at $(m,\\epsilon)=(2,-1)$ both are false in Lean because $D_Q = \\overline{D}_Q = \\emptyset$ gives dimension $0 \\neq 2$, making `claim_19 ↔ claim_1` true (even though `claim_1` omits `IsTWeightCode ... 2` and its cascading `if w = 0` shadows `w = p^(m-2) - p^((m-2)/2) = 0` at $m=2, \\epsilon=-1$).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3140.claim_19 assumes \"Odd p\" (i.e. p > 2) and defines 'IsFullRankTypeIII' and the weight parameter epsilon explicitly via equivalence to Type I or Type III quadratic forms, whereas Audit.A3140s19.claim_1 assumes both \"Nat.Prime p\" and \"Odd p\" redundantly, but specifies the weight distribution for epsilon = 1 and epsilon = -1 with explicit case splits on weights w rather than using multiset equality and table4Multiset.",
-      "why": "Audit.A3140.claim_19 correctly formalizes Corollary 7's statement matching the paper's parameters and weight distribution structures using standard definitions of quadratic forms and multisets.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A2908s19.claim_1": {

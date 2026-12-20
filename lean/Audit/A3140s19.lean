@@ -4,73 +4,87 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3140s19
 
-def isQuadraticBent {p : ℕ} [Fact (Nat.Prime p)] {K : Type} [Field K] [Algebra (ZMod p) K]
-    [Module.Finite (ZMod p) K] [Module.Free (ZMod p) K] (Q : K → ZMod p) : Prop :=
-  (∃ B : K →ₗ[ZMod p] K →ₗ[ZMod p] ZMod p,
-    (∀ x y : K, B x y = B y x) ∧ ∀ x : K, Q x = B x x) ∧
-  ∀ y : K, (∀ x : K, Q (x + y) - Q x - Q y = 0) → y = 0
-
-def dqSet {p : ℕ} {K : Type} [Field K] [DecidableEq K] [Fintype K]
-    (Q : K → ZMod p) : Finset K :=
-  Finset.univ.filter fun x => x ≠ 0 ∧ Q x = 0
-
-def isDbar {p : ℕ} [Fact (Nat.Prime p)] {K : Type} [Field K] [Algebra (ZMod p) K]
-    [DecidableEq K] [Fintype K] (Q : K → ZMod p) (S : Finset K) : Prop :=
-  S ⊆ dqSet Q ∧
-  (∀ x ∈ dqSet Q, ∃ s ∈ S, ∃ c : ZMod p, c ≠ 0 ∧ x = algebraMap (ZMod p) K c * s) ∧
-  ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ∀ c : ZMod p, c ≠ 0 → s ≠ algebraMap (ZMod p) K c * t
-
-noncomputable def codeMap (p : ℕ) {K : Type} [Field K] [Algebra (ZMod p) K]
-    [Module.Finite (ZMod p) K] [Module.Free (ZMod p) K] (S : Finset K) :
-    K →ₗ[ZMod p] (S → ZMod p) where
-  toFun := fun b s => Algebra.trace (ZMod p) K (b * s.1)
-  map_add' := by
-    intro x y
-    funext s
-    simp [map_add, add_mul]
-  map_smul' := by
-    intro c x
-    funext s
-    have h : (c • x) * (s : K) = c • (x * (s : K)) := by
-      rw [Algebra.smul_def, Algebra.smul_def]
-      ring
-    rw [h]
-    simp [map_smul]
-
-noncomputable def codeOfDQbar (p : ℕ) {K : Type} [Field K] [Algebra (ZMod p) K]
-    [Module.Finite (ZMod p) K] [Module.Free (ZMod p) K] (S : Finset K) :
-    Submodule (ZMod p) (S → ZMod p) :=
-  LinearMap.range (codeMap p S)
-
-noncomputable def hammingWeight {p : ℕ} {K : Type} [Field K] {S : Finset K} (c : S → ZMod p) : ℕ :=
-  Nat.card {s : S // c s ≠ 0}
-
-noncomputable def weightCount (p : ℕ) {K : Type} [Field K] [Algebra (ZMod p) K]
-    [Module.Finite (ZMod p) K] [Module.Free (ZMod p) K] (S : Finset K) (w : ℕ) : ℕ :=
-  Nat.card {c : S → ZMod p // c ∈ codeOfDQbar p S ∧ hammingWeight c = w}
-
+open scoped BigOperators Classical
+noncomputable def root (p : ℕ) : ℂ := Complex.exp (2*Real.pi*Complex.I/(p:ℂ))
+noncomputable def walsh {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Fintype F] [Algebra (ZMod p) F]
+    (Q : F → ZMod p) (lam : F) : ℂ :=
+  ∑ x : F,root p^(Q x-Algebra.trace (ZMod p) F (lam*x)).val
+def bent (p m : ℕ) [Fact p.Prime] {F : Type} [Field F] [Fintype F] [Algebra (ZMod p) F]
+    (Q : F → ZMod p) : Prop := ∀ lam : F,‖walsh Q lam‖=(p:ℝ)^((m:ℝ)/2)
+noncomputable def zeros {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Fintype F] [Algebra (ZMod p) F]
+    (Q : F → ZMod p) : Finset F :=
+  Finset.univ.filter (fun x => x≠0 ∧ Q x=0)
+noncomputable def traceMap (p : ℕ) [Fact p.Prime] {F : Type} [Field F] [Fintype F]
+    [Algebra (ZMod p) F] (D : Finset F) : F →ₗ[ZMod p] (D → ZMod p) where
+  toFun b x := Algebra.trace (ZMod p) F (b*x.val)
+  map_add' b c := by ext x; simp [add_mul,map_add]
+  map_smul' a b := by
+    ext x
+    change Algebra.trace (ZMod p) F ((a • b)*x.val)=a • Algebra.trace (ZMod p) F (b*x.val)
+    rw [Algebra.smul_mul_assoc,map_smul]
+noncomputable def traceCode (p : ℕ) [Fact p.Prime] {F : Type} [Field F] [Fintype F]
+    [Algebra (ZMod p) F] (D : Finset F) : Submodule (ZMod p) (D → ZMod p) :=
+  LinearMap.range (traceMap p D)
+noncomputable def count {p : ℕ} [Fact p.Prime] {I : Type} [Fintype I]
+    (C : Submodule (ZMod p) (I → ZMod p)) (w : ℕ) : ℕ :=
+  (Finset.univ.filter (fun u : C => hammingNorm u.val=w)).card
+def tWeights {p : ℕ} [Fact p.Prime] {I : Type} [Fintype I]
+    (C : Submodule (ZMod p) (I → ZMod p)) (t : ℕ) : Prop :=
+  ((Finset.Icc 1 (Fintype.card I)).filter (fun w => count C w≠0)).card=t
+noncomputable def distribution {p : ℕ} [Fact p.Prime] {I : Type} [Fintype I]
+    (C : Submodule (ZMod p) (I → ZMod p)) : Multiset ℚ :=
+  (Finset.univ : Finset C).val.map (fun u => (hammingNorm u.val:ℚ))
+def reps (p : ℕ) [Fact p.Prime] {F : Type} [Field F] [Algebra (ZMod p) F] (D R : Finset F) : Prop :=
+  (∀ x : F,x∈D ↔ ∃ (a : ZMod p) (z : F),a≠0 ∧ z∈R ∧ x=algebraMap (ZMod p) F a*z) ∧
+  (∀ z∈R,∀ w∈R,z≠w → ∀ a : ZMod p,a≠0 → z≠algebraMap (ZMod p) F a*w)
+noncomputable def hyperbolic (p m : ℕ) [Fact p.Prime] (j : ℕ) (hj : 2 * j ≤ m) :
+    QuadraticForm (ZMod p) (Fin m → ZMod p) :=
+  QuadraticMap.ofPolar
+    (fun x => ∑ i : Fin j,x ⟨2*i.val,by omega⟩*x ⟨2*i.val+1,by omega⟩)
+    (fun a x => by
+      simp only [Pi.smul_apply,smul_eq_mul,Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      ring)
+    (fun x x' y => by
+      simp only [QuadraticMap.polar,Pi.add_apply,← Finset.sum_add_distrib,← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      ring)
+    (fun a x y => by
+      simp only [QuadraticMap.polar,Pi.add_apply,Pi.smul_apply,smul_eq_mul,Finset.mul_sum,← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      ring)
+noncomputable def square (p m : ℕ) [Fact p.Prime] (i : Fin m) (s : ZMod p) :
+    QuadraticForm (ZMod p) (Fin m → ZMod p) :=
+  QuadraticMap.ofPolar (fun x => s*(x i)^2)
+    (fun a x => by simp only [Pi.smul_apply,smul_eq_mul];ring)
+    (fun x x' y => by simp only [QuadraticMap.polar,Pi.add_apply];ring)
+    (fun a x y => by simp only [QuadraticMap.polar,Pi.add_apply,Pi.smul_apply,smul_eq_mul];ring)
+noncomputable def standardI (p m : ℕ) [Fact p.Prime] (hm : Even m) : QuadraticForm (ZMod p) (Fin m → ZMod p) :=
+  hyperbolic p m (m/2) (by obtain ⟨k,rfl⟩:=hm;omega)
+noncomputable def standardIII (p m : ℕ) [Fact p.Prime] (hm : Even m) (hm2 : 2 ≤ m) (s : ZMod p) :
+    QuadraticForm (ZMod p) (Fin m → ZMod p) :=
+  hyperbolic p m ((m-2)/2) (by obtain ⟨k,rfl⟩:=hm;omega)+
+    square p m ⟨m-2,by omega⟩ 1+square p m ⟨m-1,by omega⟩ (-s)
+def typeI (p m : ℕ) [Fact p.Prime] {F : Type} [Field F] [Algebra (ZMod p) F]
+    (Q : QuadraticForm (ZMod p) F) : Prop :=
+  ∃ hm : Even m,Q.Equivalent (standardI p m hm)
+def typeIII (p m : ℕ) [Fact p.Prime] {F : Type} [Field F] [Algebra (ZMod p) F]
+    (Q : QuadraticForm (ZMod p) F) : Prop :=
+  ∃ (hm : Even m) (hm2 : 2 ≤ m) (s : ZMod p),¬IsSquare s ∧ Q.Equivalent (standardIII p m hm hm2 s)
+noncomputable def printed (p m : ℕ) (e : ℤ) : Multiset ℚ :=
+  Multiset.replicate 1 (0:ℚ)+
+  Multiset.replicate (((p:ℤ)^(m-1)+e*((p:ℤ)-1)*(p:ℤ)^((m-2)/2)-1).toNat)
+    ((p:ℚ)^(m-2))+
+  Multiset.replicate ((p-1)*((p:ℤ)^(m-1)-e*(p:ℤ)^((m-2)/2)).toNat)
+    ((p:ℚ)^(m-2)+(e:ℚ)*(p:ℚ)^((m-2)/2))
 def claim_1 : Prop :=
-  ∀ (p m : ℕ) [Fact (Nat.Prime p)], Nat.Prime p → Odd p → Even m → 0 < m →
-  ∀ (K : Type) [Field K] [Fintype K] [DecidableEq K]
-    [Algebra (ZMod p) K] [Module.Finite (ZMod p) K]
-    [Module.Free (ZMod p) K],
-  Fintype.card K = p ^ m → Module.finrank (ZMod p) K = m →
-  ∀ (Q : K → ZMod p), isQuadraticBent Q →
-  ∀ (S : Finset K), isDbar Q S →
-  ∀ ε : ℤ, (ε = 1 ∨ ε = -1) →
-  ((dqSet Q).card : ℤ) = (p : ℤ) ^ (m - 1) + ε * ((p : ℤ) - 1) * (p : ℤ) ^ ((m - 2) / 2) - 1 →
-  Module.finrank (ZMod p) (codeOfDQbar p S) = m ∧
-  ((ε = 1 ∧ S.card = (p ^ (m - 1) - 1) / (p - 1) + p ^ ((m - 2) / 2) ∧
-    ∀ w : ℕ, weightCount p S w =
-      if w = 0 then 1
-      else if w = p ^ (m - 2) then p ^ (m - 1) + (p - 1) * p ^ ((m - 2) / 2) - 1
-      else if w = p ^ (m - 2) + p ^ ((m - 2) / 2) then (p - 1) * (p ^ (m - 1) - p ^ ((m - 2) / 2))
-      else 0) ∨
-   (ε = -1 ∧ S.card = (p ^ (m - 1) - 1) / (p - 1) - p ^ ((m - 2) / 2) ∧
-    ∀ w : ℕ, weightCount p S w =
-      if w = 0 then 1
-      else if w = p ^ (m - 2) then p ^ (m - 1) - (p - 1) * p ^ ((m - 2) / 2) - 1
-      else if w = p ^ (m - 2) - p ^ ((m - 2) / 2) then (p - 1) * (p ^ (m - 1) + p ^ ((m - 2) / 2))
-      else 0))
+  ∀ (p m : ℕ) [Fact p.Prime],Odd p → 0 < m → Even m →
+    ∀ (F : Type) [Field F] [Fintype F] [Algebra (ZMod p) F],Fintype.card F=p^m →
+    ∀ (Q : QuadraticForm (ZMod p) F),bent p m Q →
+    ∀ e : ℤ,((e=1 ∧ typeI p m Q) ∨ (e= -1 ∧ typeIII p m Q)) →
+    ∀ R : Finset F,reps p (zeros Q) R →
+      (R.card:ℤ)=(((p^(m-1)-1)/(p-1):ℕ):ℤ)+e*(p:ℤ)^((m-2)/2) ∧
+      Module.finrank (ZMod p) (traceCode p R)=m ∧ tWeights (traceCode p R) 2 ∧
+      distribution (traceCode p R)=printed p m e
 
 end Audit.A3140s19

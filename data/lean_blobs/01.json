@@ -11382,46 +11382,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "failed to synthesize instance of type class\n  HSMul K (ZMod p) ?m.27\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  HSMul K (ZMod p) ?m.35\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Application type mismatch: The argument\n  x\nhas type\n  Fin m → ZMod p\nbut is expected to have type\n  K\nin the application\n  e x",
-     "Application type mismatch: The argument\n  x\nhas type\n  Fin m → ZMod p\nbut is expected to have type\n  K\nin the application\n  e x",
-     "failed to synthesize instance of type class\n  DecidablePred fun x => x ≠ 0 ∧ Q x = 0\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ],
-    "revived": 1
-   },
-   "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both statements are mathematically equivalent and faithfully follow Theorem 2 (\"If $m$ is even, then $\\C_{D_Q}$ is a two-weight $[p^{m-1}+\\epsilon(p-1)p^{\\frac{m-2}{2}}-1, m]$ code over $\\gf_p$ with the weight distribution in Table 2, where $\\epsilon=1$ if $Q(x)$ is equivalent to Type I and $\\epsilon=-1$ if $Q(x)$ is equivalent to Type III\"): they impose the same hypotheses on $p, m, Q, \\epsilon$ (including the degenerate $m=2, \\epsilon=-1$ case where both conclusions fail) and differ only in equivalent Lean representations (`QuadraticForm`/`weightMultiset` vs coordinate polynomial `isQuadraticForm`/`codeWeightCount`).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3140.claim_6 lacks the hypothesis `Module.finrank (ZMod p) F = m` and uses `weightMultiset`, whereas Audit.A3140s6.claim_1 includes `Module.finrank (ZMod p) K = m` as an explicit hypothesis and expands the weight distribution conditions element-by-element.",
-      "why": "Theorem 2 does not state the vector space dimension as an explicit hypothesis in its statement, making the second author's addition of `Module.finrank (ZMod p) K = m` an unstated hypothesis.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3140.claim_14": {
