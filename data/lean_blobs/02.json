@@ -48809,7 +48809,17 @@
   },
   "A7416.claim_1": {
    "original": "Hasse's theorem: \\bigl|N_q-(q+1)\\bigr|\\le 2\\sqrt{q}, where N_q is the number of points of the elliptic curve over the finite field and a_q=q+1-N_q.",
-   "plain": "设 F 为有限域（即原文的 F_q，q = #F = p^r），W 为 F 上的椭圆曲线 E。取 N = #E(F_q) 为 W 的 F-有理点个数（WeierstrassCurve.Affine.Point W，含无穷远点），则 |N − (q + 1)| ≤ 2·sqrt(q)。这里 Fintype.card F 就是 q。"
+   "plain": "设 F 为有限域（即原文的 F_q，q = #F = p^r），W 为 F 上的椭圆曲线 E。取 N = #E(F_q) 为 W 的 F-有理点个数（WeierstrassCurve.Affine.Point W，含无穷远点），则 |N − (q + 1)| ≤ 2·sqrt(q)。这里 Fintype.card F 就是 q。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7416,
+     "verdict": "ok",
+     "note": "The paper states Hasse's theorem as |N_q - (q+1)| ≤ 2√q, where N_q is the number of F_q-rational points of the elliptic curve. Since every finite field has cardinality q = p^r, and WeierstrassCurve.Affine.Point includes the point at infinity, the Lean proposition matches the printed bound.",
+     "readback": "For every finite field F and every elliptic Weierstrass curve W over F, the number of F-rational points of W (including the point at infinity) differs from |F| + 1 by at most 2√|F|.",
+     "at": "2026-12-20T00:30:31Z"
+    }
+   ]
   },
   "A7469.claim_1": {
    "original": "Let $\\mathbf{Z} \\in \\partial f_\\tau(\\mathbf{X})$ and $\\mathbf{Z}' \\in \\partial f_\\tau(\\mathbf{X}')$. Then $\\langle \\mathbf{Z} - \\mathbf{Z}', \\mathbf{X} - \\mathbf{X}' \\rangle \\ge \\|\\mathbf{X} - \\mathbf{X}'\\|_F^2$.",
@@ -49608,6 +49618,10 @@
   "A8509.claim_5": {
    "original": "p. 10. [Khintchine's inequality] Let $p$ be a real number such that $p \\ge 2$. Let $v_1$, $v_2$, \\dots, $v_n$ be real numbers. Let $a_1$, $a_2$, \\dots, $a_n$ be independent random signs. Let $S$ be $\\sum_{i = 1}^n a_i v_i$. Then \\[ \\E(\\abs{S}^p) \\le B_p \\Bigl( \\sum_{i=1}^n v_i^2 \\Bigr)^{p/2} . \\]",
    "plain": "任意实数 p≥2，B(p)=2^(p/2) Γ((p+1)/2)/√π，左侧为同一个独立符号分布下的绝对 p 阶矩。"
+  },
+  "A8526.claim_1": {
+   "original": "Let n be the length of C_{alpha,beta}. Then C_{alpha,beta}^perp is an [n, n - ell^{m-1}(ell-1), 2] code, with the exceptional case ell = -1 (mod 3), m = 1, alpha = 0 and beta != 0 with j_beta in J \\ J'' where the dual code has d >= 3. At (ell, m) = (5, 1), alpha = beta = 0 (not the exceptional case), this claims a [0, -4, 2] code.",
+   "plain": "形式化的是 Theorem 5.1 在 (ell,m)=(5,1)、alpha=beta=0 的实例（该情形不属于定理注明的例外情形）。码长 n = |D|，D = {x in F_81^* : Tr(x^8) = 0}；x -> x^8 的每个纤维恰有 8 个元，取值跑遍 10 个元 xi^i（i=0..9），故 n = 8 * #{i : Tr(xi^i) = 0}。迹表 Tr(xi^i) 取自论文 Lemma 2.4（模 3 为 trTab = [1,1,2,1,2,2,2,1,2,1]），已由 F_81 直接枚举独立验证（见 REPORT.md），其中无 0，故 n = 0，所称码为 [0,-4,2]。形式化为：存在 (Fin 0 -> ZMod 3) 的子空间 V，其维数（取整数值）等于 n - 4 = -4，且 V 含一个重 2 码字。证伪：子空间维数恒 >= 0，不可能等于 -4。已知疑点：本条只覆盖 (5,1,0,0) 这一实例；迹表本身取自论文（已由 Python 对 F_81 直接枚举验证），未在 Lean 中从 F_81 模型构造；但普遍命题蕴含本实例，证伪本实例即证伪普遍命题。另注意论文 Theorem 4.2 的证明自己写明 alpha=beta=0、ell=-1 mod 3、m=1 时 n 'nonsense'（原文），却未在 Theorem 5.1 中排除该情形；Theorem 5.1 证明中 'd >= 2 由迹的满射性即得' 在 D 为空时空洞失效。"
   }
  }
 }
