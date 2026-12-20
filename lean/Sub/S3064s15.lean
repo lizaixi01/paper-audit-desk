@@ -3,75 +3,59 @@ import Audit.A3064
 import Audit.A3064s15
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S3064s15
 
+set_option maxHeartbeats 100000 in
+private theorem rowSummable3064 (A : ℕ → ℕ → ℂ) (hA : Summable (Function.uncurry A)) :
+    Summable (fun n : ℕ => ∑ k ∈ Finset.range (n / 2 + 1), A n (n - 2 * k)) := by
+  let f : (Σ n : ℕ, Fin (n / 2 + 1)) → ℕ × ℕ := fun x => (x.1, x.1 - 2 * x.2.val)
+  have hf : Function.Injective f := by
+    rintro ⟨n,i⟩ ⟨m,j⟩ h
+    have hnm : n = m := congrArg Prod.fst h
+    subst m
+    have hij : n - 2 * i.val = n - 2 * j.val := congrArg Prod.snd h
+    have hi := i.isLt
+    have hj := j.isLt
+    have hval : i.val = j.val := by omega
+    cases Fin.ext hval
+    rfl
+  have hs : Summable (fun x : (Σ n : ℕ, Fin (n / 2 + 1)) => A x.1 (x.1 - 2 * x.2.val)) :=
+    hA.comp_injective hf
+  have ht := hs.sigma
+  change Summable (fun n : ℕ => ∑' i : Fin (n / 2 + 1), A n (n - 2 * i.val)) at ht
+  have he : (fun n : ℕ => ∑' i : Fin (n / 2 + 1), A n (n - 2 * i.val)) =
+      (fun n : ℕ => ∑ k ∈ Finset.range (n / 2 + 1), A n (n - 2 * k)) := by
+    funext n
+    rw [tsum_fintype]
+    exact Fin.sum_univ_eq_sum_range (fun k : ℕ => A n (n - 2 * k)) (n / 2 + 1)
+  rw [he] at ht
+  exact ht
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A3064.claim_15 ↔ Audit.A3064s15.claim_1 := by
-  have h15 : ¬ Audit.A3064.claim_15 := by
-    intro hclaim
-    let A : ℕ → ℕ → ℂ := fun n k => if (n, k) = (0, 1) then 1 else 0
-    have hA : ∀ n k, A n k = if (n, k) = (0, 1) then (1 : ℂ) else 0 := fun n k => rfl
-    have hsum : Summable (Function.uncurry A) := by
-      have hh : HasSum (fun p : ℕ × ℕ => if p = (0, 1) then (1 : ℂ) else 0) 1 :=
-        hasSum_ite_eq (0, 1) 1
-      have heq : Function.uncurry A =
-          fun p : ℕ × ℕ => if p = (0, 1) then (1 : ℂ) else 0 := by
-        funext p
-        obtain ⟨n, k⟩ := p
-        rfl
-      rw [heq]
-      exact hh.summable
-    have heq := hclaim A hsum
-    have hL : (∑' n : ℕ, ∑' k : ℕ, A n k) = 1 := by
-      have hinner : ∀ n, (∑' k, A n k) = if n = 0 then (1 : ℂ) else 0 := by
-        intro n
-        by_cases hn : n = 0
-        · subst hn
-          simp [hA]
-        · simp [hA, hn]
-      simp [hinner]
-    have hR : (∑' n : ℕ, ∑ k ∈ Finset.range (n / 2 + 1), A n (n - 2 * k)) = 0 := by
-      have hzero : ∀ n, (∑ k ∈ Finset.range (n / 2 + 1), A n (n - 2 * k)) = 0 := by
-        intro n
-        apply Finset.sum_eq_zero
-        intro k _
-        rw [hA]
-        apply if_neg
-        intro hpair
-        have h1 := congrArg Prod.fst hpair
-        have h2 := congrArg Prod.snd hpair
-        simp at h1 h2
-        subst h1
-        simp at h2
-      simp [hzero]
-    rw [hL, hR] at heq
-    exact one_ne_zero heq
-  have h1n : ¬ Audit.A3064s15.claim_1 := by
-    intro hclaim
-    let A : ℕ → ℕ → ℝ := fun n k => if k = 0 then 1 else 0
-    have hA : ∀ n k, A n k = if k = 0 then (1 : ℝ) else 0 := fun n k => rfl
-    have hhas : ∀ n, HasSum (fun k => A n k) 1 := by
-      intro n
-      have hh : HasSum (fun k : ℕ => if k = 0 then (1 : ℝ) else 0) 1 :=
-        hasSum_ite_eq 0 1
-      simpa [hA] using hh
-    have h : ∀ n, ∃ s : ℝ, HasSum (fun k => A n k) s := fun n => ⟨1, hhas n⟩
-    obtain ⟨L, R, hL, hR, heqLR⟩ := hclaim A h
-    have hinner : ∀ n, Audit.A3064s15.innerSum A h n = 1 := by
-      intro n
-      unfold Audit.A3064s15.innerSum
-      have spec := Classical.choose_spec (h n)
-      exact spec.unique (hhas n)
-    have hconst : HasSum (fun n : ℕ => (1 : ℝ)) L := by
-      have he : (fun n => Audit.A3064s15.innerSum A h n) = fun n : ℕ => (1 : ℝ) :=
-        funext hinner
-      rw [he] at hL
-      exact hL
-    have ht0 := hconst.summable.tendsto_cofinite_zero
-    have ht1 : Filter.Tendsto (fun n : ℕ => (1 : ℝ)) Filter.cofinite (nhds 1) :=
-      tendsto_const_nhds
-    have h10 : (1 : ℝ) = 0 := tendsto_nhds_unique ht1 ht0
-    exact one_ne_zero h10
-  exact ⟨fun hh => (h15 hh).elim, fun hh => (h1n hh).elim⟩
+  unfold Audit.A3064.claim_15 Audit.A3064s15.claim_1
+  constructor
+  · intro h A hA
+    have hc : Summable (Function.uncurry (fun n k => (A n k : ℂ))) :=
+      Complex.summable_ofReal.mpr hA
+    apply Complex.ofReal_injective
+    simp only [Complex.ofReal_tsum, Complex.ofReal_sum]
+    exact h (fun n k => (A n k : ℂ)) hc
+  · intro h A hA
+    have hr : Summable (Function.uncurry (fun n k => (A n k).re)) :=
+      Complex.reCLM.summable hA
+    have hi : Summable (Function.uncurry (fun n k => (A n k).im)) :=
+      Complex.imCLM.summable hA
+    have hs : Summable (fun n : ℕ => ∑' k : ℕ, A n k) := hA.prod
+    have ht := rowSummable3064 A hA
+    have hrow (n : ℕ) : Summable (A n) := hA.prod_factor n
+    apply Complex.ext
+    · rw [Complex.re_tsum hs, Complex.re_tsum ht]
+      simp only [Complex.re_tsum (hrow _), Complex.re_sum]
+      exact h (fun n k => (A n k).re) hr
+    · rw [Complex.im_tsum hs, Complex.im_tsum ht]
+      simp only [Complex.im_tsum (hrow _), Complex.im_sum]
+      exact h (fun n k => (A n k).im) hi
 
 end Sub.S3064s15
