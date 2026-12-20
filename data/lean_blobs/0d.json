@@ -2346,8 +2346,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …",
-     "L343:80 [syntax] unexpected token 'end'; expected 'lemma'"
+     "MaxLean 校验服务出错：<urlopen error timed out>"
     ]
    }
   },
@@ -5724,7 +5723,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "MaxLean 校验服务出错：<urlopen error [Errno 111] Connection refused>"
+     "MaxLean 校验服务出错：<urlopen error timed out>"
     ]
    }
   },
@@ -46280,7 +46279,17 @@
   },
   "A7614.claim_12": {
    "original": "Fig. 2: only vertices in M adjacent to y in G₁ change their adjacency from y to x. If max d(y,M) ≤ max d(y,N) and N is not a singleton, subject to the given tree and path hypotheses, ξᶜ(G₁) < ξᶜ(G₂).",
-   "plain": "更正图 2 的改接范围。只把 M 中原来与 y 直接相邻的顶点改接到 x，分支内部的边保持原样。在引理给出的深度和度数条件下，指数严格增大。"
+   "plain": "更正图 2 的改接范围。只把 M 中原来与 y 直接相邻的顶点改接到 x，分支内部的边保持原样。在引理给出的深度和度数条件下，指数严格增大。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7614,
+     "verdict": "problem",
+     "note": "The printed lemma only says \"d_{G1}(x) ≥ 2\" about the x-side of the tree. The Lean adds that every vertex outside the x-y path, M, and N belongs to a set L and must be a degree-one neighbor of x; this excludes trees in which x has a longer branch or a nontrivial subtree attached to it. The paper's proof also asserts without the stated hypothesis that \"Since N is a not single vertex, we have e_{G1}(x) > e_{G1}(y)\", which fails for such a branch; the Lean restriction silently repairs this gap. Hence the Lean proves a narrower, different statement from the printed lemma.",
+     "readback": "For every n and d, every pair of trees G and H on Fin n, every path p indexed from 0 to d with endpoints x = p(0) and y = p(d), and every mutually disjoint sets L, M, N partitioning the vertices outside the path: if d >= 1, every internal vertex of the path has degree 2, G.degree x >= 2, L is nonempty and every vertex of L is a degree-one neighbor of x, every neighbor of a vertex of M is in M or is y, every neighbor of a vertex of N is in N or is y, y has a neighbor in M and exactly one neighbor in N, N has at least two vertices, H is obtained from G by moving all neighbors of y that lie in M to x, and max_{u in M} dist_G(y,u) <= max_{u in N} dist_G(y,u), then xi(G) < xi(H).",
+     "at": "2026-12-20T10:06:25Z"
+    }
+   ]
   },
   "A7667.claim_2": {
    "original": "A measure mixture of nonnegative, diagonal-zero consistent scores is consistent for the same target.",
