@@ -45954,6 +45954,30 @@
   "A7481.claim_1": {
    "original": "Under Assumptions 1--3, if $\\alpha$ satisfies $0 < \\alpha < \\frac{2\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}}$, then $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 - \\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2 \\ge \\zeta \\|\\mathbf{z}^k - \\mathbf{z}^{k+1}\\|_G^2$, $k=0,1,\\ldots$, where $\\zeta = 1 - \\frac{\\alpha L_{\\mathbf{f}}}{2\\lambda_{\\min}(\\tilde{W})}$. Furthermore, $\\mathbf{z}^k$ converges to an optimal $\\mathbf{z}^*$.",
    "plain": "对任意 $n \\ge 1, p \\ge 1$，在假设 1（含连通无向网络 $\\mathcal{G}$ 上的去中心化零元条件 2.1(1) 与对称/零空间/谱性质）与假设 2–3 下，记 $L_{\\mathbf{f}} = \\max_i L_{f_i} \\ge 0$，若步长满足 $\\alpha > 0$ 且 $\\alpha L_{\\mathbf{f}} < 2\\lambda_{\\min}(\\tilde{W})$（当 $L_{\\mathbf{f}} > 0$ 时等价于 $0 < \\alpha < \\frac{2\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}}$，当 $L_{\\mathbf{f}} = 0$ 时允许任意 $\\alpha > 0$），记 $\\mathbf{z}^k = (\\mathbf{q}^k, \\mathbf{x}^k)$、$G = \\mathrm{diag}(I, \\tilde{W})$ 及 $\\zeta = 1 - \\frac{\\alpha L_{\\mathbf{f}}}{2\\lambda_{\\min}(\\tilde{W})}$。则对任意满足引理 3.1 的最优对 $\\mathbf{z}^* = (\\mathbf{q}^*, \\mathbf{x}^*)$ 与所有 $k \\in \\mathbb{N}$，成立收缩不等式 $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 - \\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2 \\ge \\zeta\\|\\mathbf{z}^k - \\mathbf{z}^{k+1}\\|_G^2$；进一步存在最优对 $\\mathbf{z}^*$ 使得 $\\mathbf{z}^k \\to \\mathbf{z}^*$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7481,
+     "verdict": "ok",
+     "note": "Theorem 3.3 原文的混合矩阵 Assumption 1 四部分、Assumption 2 的梯度正则性与非负 L_i、Assumption 3 的解存在均已加入；p≥1 也保留。q^k 从 t=0 累加，G=diag(I,W̃) 与 ζ 的系数吻合。步长式改成交叉乘积，正 L_f 时完全相同，L_f=0 时按其连续的无上界解释处理，避免 Lean 除零使条件永远不成立。",
+     "readback": "任取连通 n 代理网络与满足局部稀疏性、对称、零空间、谱序关系的两混合矩阵，令 U 为差矩阵的半正定平方根。各目标凸且梯度 Lipschitz，平均目标存在极小值。在正步长乘最大 Lipschitz 常数小于两倍最小特征值时，EXTRA 的 z=(累计 Ux,x) 对每个满足最优性方程的 z* 的 G 度量平方逐步收缩给定的 ζ 倍步长残差，并收敛到一个最优 z*。",
+     "at": "2026-12-20T07:04:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7481,
+    "at": "2026-12-20T07:04:23Z",
+    "module": "Audit.A7481",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45972,6 +45996,30 @@
   "A7481.claim_2": {
    "original": "In the same setting of Theorem 3.3, the following rates hold: (1) $\\frac{1}{k}\\sum_{t=1}^k \\|\\mathbf{z}^t - \\mathbf{z}^{t+1}\\|_G^2 = O(1/k)$; (2) $\\min_{t\\le k}\\|\\mathbf{z}^t - \\mathbf{z}^{t+1}\\|_G^2 = o(1/k)$; (3) $\\frac{1}{k}\\sum_{t=1}^k \\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2 = O(1/k)$ and $\\frac{1}{k}\\sum_{t=1}^k \\|U\\mathbf{x}^t\\|_F^2 = O(1/k)$; (4) $\\min_{t\\le k}\\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2 = o(1/k)$ and $\\min_{t\\le k}\\|U\\mathbf{x}^t\\|_F^2 = o(1/k)$.",
    "plain": "在与定理 3.3 相同的设定下（$n \\ge 1, p \\ge 1$，含连通无向网络去中心化条件 2.1(1) 的假设 1–3，步长 $\\alpha > 0$ 且 $\\alpha L_{\\mathbf{f}} < 2\\lambda_{\\min}(\\tilde{W})$），EXTRA 迭代满足四项收敛速率：(1) 步进量滑动平均为 $O(1/k)$；(2) 步进量前 $k$ 项最小值为 $o(1/k)$；(3) 一阶最优性残差与一致性残差的滑动平均均为 $O(1/k)$；(4) 两项残差的前 $k$ 项最小值均为 $o(1/k)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7481,
+     "verdict": "ok",
+     "note": "Theorem 3.5 的六项速率及三个残差完全对应。前序 Proposition 3.4 将序列从 t=1 起求和并定义 running best，故 Icc 1 k 合乎其记号；k=0 的辅助默认值不影响 atTop 渐近。新版补全连通网络与非边零元条件、p≥1，并保留 EXTRA 的两条更新和 Uq 残差。",
+     "readback": "在 Theorem 3.3 的同一网络、目标及步长条件下，将相邻 z 迭代的 G 距离平方、Uq+α∇f 的 W̃ 度量平方、Ux 的 Frobenius 平方作为三个非负序列，各自前 k 项平均为 O(1/k)，前 k 项最小值为 o(1/k)。",
+     "at": "2026-12-20T07:04:23Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7481,
+    "at": "2026-12-20T07:04:23Z",
+    "module": "Audit.A7481",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
