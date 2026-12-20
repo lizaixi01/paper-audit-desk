@@ -2547,13 +2547,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Counterexample: K_{1,2} on vertices {0,1,2}, edges 0-1 and 0-2.\nDegrees = [2, 1, 1], maximum degree Delta = 2, alpha = 1.\nFor alpha=1, A_alpha is the diagonal degree matrix, with eigenvalues ['2', '1', '1'].\nTherefore rho_alpha(K_{1,2}) = 2 exactly.\nPrinted RHS = alpha*Delta + 2*(1-alpha)*sqrt(Delta-1) = 2 exactly.\nStrict inequality checked: 2 < 2, which is False.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import isqrt\n\n\ndef exact_sqrt_fraction(x: Fraction) -> Fraction:\n    \"\"\"Return the exact square root when x is a perfect rational square.\"\"\"\n    x = Fraction(x)\n    if x < 0:\n        raise ValueError(\"square root of a negative rational\")\n    rn = isqrt(x.numerator)\n    rd = isqrt(x.denominator)\n    if rn * rn != x.numerator or rd * rd != x.denominator:\n        raise ValueError(\"non-square rational encountered\")\n    return Fraction(rn, rd)\n\n\n# Construct the tree K_{1,2}: vertices 0,1,2, with edges 0-1 and 0-2.\nn = 3\nedges = [(0, 1), (0, 2)]\nadj = [set() for _ in range(n)]\nfor u, v in edges:\n    adj[u].add(v)\n    adj[v].add(u)\n\n# Verify that it is a tree.\nseen = {0}\nstack = [0]\nwhile stack:\n    u = stack.pop()\n    for v in adj[u]:\n        if v not in seen:\n            seen.add(v)\n            stack.append(v)\n\nassert len(edges) == n - 1 and len(seen) == n\n\ndegrees = [len(adj[u]) for u in range(n)]\nDelta = max(degrees)\nassert Delta == 2\nassert degrees == [2, 1, 1]\n\n# Parameters of the counterexample used in the Lean refutation.\nalpha = Fraction(1, 1)\nassert Fraction(0, 1) <= alpha <= Fraction(1, 1)\n\n# Construct A_alpha(T) = alpha D(T) + (1-alpha) A(T) exactly.\nA_alpha = [[Fraction(0, 1) for _ in range(n)] for _ in range(n)]\nfor u in range(n):\n    A_alpha[u][u] = alpha * degrees[u]\nfor u, v in edges:\n    A_alpha[u][v] += 1 - alpha\n    A_alpha[v][u] += 1 - alpha\n\n# At alpha=1 this is a diagonal matrix, so its eigenvalues are its\n# diagonal entries, exactly.\nassert all(\n    A_alpha[i][j] == 0\n    for i in range(n)\n    for j in range(n)\n    if i != j\n)\n\neigenvalues = [A_alpha[i][i] for i in range(n)]\nrho_alpha = max(eigenvalues)          # Exact alpha-spectral radius.\nlhs = rho_alpha\n\n# Compute the printed right-hand side exactly.\nroot = exact_sqrt_fraction(Fraction(Delta - 1, 1))\nrhs = alpha * Delta + 2 * (1 - alpha) * root\n\n# The printed claim asserts the strict inequality rho_alpha(T) < rhs.\nstrict_inequality_holds = lhs < rhs\n\nprint(\"Counterexample: K_{1,2} on vertices {0,1,2}, edges 0-1 and 0-2.\")\nprint(f\"Degrees = {degrees}, maximum degree Delta = {Delta}, alpha = {alpha}.\")\nprint(\"For alpha=1, A_alpha is the diagonal degree matrix, with eigenvalues \"\n      f\"{[str(x) for x in eigenvalues]}.\")\nprint(f\"Therefore rho_alpha(K_{{1,2}}) = {lhs} exactly.\")\nprint(f\"Printed RHS = alpha*Delta + 2*(1-alpha)*sqrt(Delta-1) = {rhs} exactly.\")\nprint(f\"Strict inequality checked: {lhs} < {rhs}, which is \"\n      f\"{strict_inequality_holds}.\")\n\nprint(\"CONFIRMED\" if not strict_inequality_holds else \"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第3节中定理3.1之前的表述，在树 T=K_{1,2}、Δ=2、α=1 时，ρ_α(T) 应为严格小于 2，实际是 2。",
     "at": "2026-12-20T11:34:04Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-20T11:45:37Z"
    }
   },
   "A1757.claim_1": {

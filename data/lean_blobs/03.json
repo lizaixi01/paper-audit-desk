@@ -34059,6 +34059,40 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The false bound immediately after equation (3.3) in Section 3 uses C(q/p-2, floor(k/p)); for q=8, p=2, k=4, b=1, equation (3.3) gives S=2 while the bound is 1. Replacing q/p-2 by q/p-1 gives a true universal bound from (3.3), matching the q/p-1 binomial appearing in Lemma 4.3 and the stated bound of Theorem 1.1. Thus this is a one-index slip in a side estimate, and the main theorem is not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2008.05.003",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: F_8 (q=8), characteristic p=2, k=4, b=1 in the prime subfield F_2.\nMatching indices and R^1_i values: [(1, -1), (3, 3)]\nS(4,1) = 2 (formal sum; closed form (3.3) gives 2).\nPrinted upper bound C(q/p-2, floor(k/p)) = C(2,2) = 1.\nThe asserted inequality is 2 <= 1, which is false.\nCONFIRMED\n",
+     "script": "from math import comb\n\n# Construct GF(8) = F_2[x] / (x^3 + x + 1) to represent the counterexample field.\n# Elements are encoded by the three low bits representing coefficients of 1, x, x^2.\nMOD_POLY = 0b1011  # x^3 + x + 1\n\ndef gf8_mul(a: int, b: int) -> int:\n    res = 0\n    while b:\n        if b & 1:\n            res ^= a\n        b >>= 1\n        a <<= 1\n        if a & 0b1000:\n            a ^= MOD_POLY\n    return res & 0b111\n\ndef gf8_prime_embedding(n: int) -> int:\n    # The prime subfield F_2 embeds by parity, since 2 = 0 in characteristic 2.\n    return n & 1\n\n# Counterexample from the checked instance:\nq = 8                 # |F_q|, q = 2^3\np = 2                 # characteristic\nk = 4                 # as in the Lean refutation\nb = 1                 # element of the prime subfield F_2\nb_field = gf8_prime_embedding(b)\n\n# Paper's R^1_i = -(-1)^(floor(i/p)) * C(q/p - 1, floor(i/p)).\na = q // p - 1        # q/p - 1 = 3\n\ndef R1(i: int) -> int:\n    return -((-1) ** (i // p)) * comb(a, i // p)\n\n# Paper's definition (3.3):\n# S(k,b) = sum_{0 <= i <= k, i == b (mod p)} R^1_i.\nterms = []\nS_value = 0\nfor i in range(k + 1):\n    if gf8_prime_embedding(i) == b_field:\n        value = R1(i)\n        terms.append((i, value))\n        S_value += value\n\n# Cross-check against the closed form displayed in (3.3) of Section 3.\nbase = k // p\ndelta = 1 if (b % p) > (k % p) else 0\nS_closed = (\n    -((-1) ** base) * comb(q // p - 2, base)\n    + delta * ((-1) ** base) * comb(q // p - 1, base)\n)\nassert S_value == S_closed\n\n# Printed asserted upper bound: S(k,b) <= C(q/p - 2, floor(k/p)).\nupper_bound = comb(q // p - 2, k // p)\n\nfails = S_value > upper_bound\n\nprint(\"Counterexample: F_8 (q=8), characteristic p=2, k=4, b=1 in the prime subfield F_2.\")\nprint(\"Matching indices and R^1_i values:\", terms)\nprint(f\"S(4,1) = {S_value} (formal sum; closed form (3.3) gives {S_closed}).\")\nprint(f\"Printed upper bound C(q/p-2, floor(k/p)) = C(2,2) = {upper_bound}.\")\nprint(f\"The asserted inequality is {S_value} <= {upper_bound}, which is {'false' if fails else 'true'}.\")\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节式(3.3)之后所断言的上界，在 q=8、p=2、k=4、b=1 时，S(k,b) 的上界应为 1，实际是 2。",
+    "at": "2026-12-20T11:45:37Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:45:37Z"
    }
   },
   "A3922.claim_74": {
