@@ -49061,15 +49061,45 @@
   },
   "A7520.claim_2": {
    "original": "Tv = 0, ‖v‖ = ‖f‖ = 1: |(v,f)|² Δ_T(v) = Δ_T(f).",
-   "plain": "第 12 页。自伴算子用厄米矩阵表示。单位向量 v、f 各自由任意酉矩阵 V、F 的首列给出。每个单位向量都可扩充为这样的基。其余列是正交补的标准正交基，删除相应基下矩阵的首行列求限制二次型的行列式。"
+   "plain": "第 12 页。自伴算子用厄米矩阵表示。单位向量 v、f 各自由任意酉矩阵 V、F 的首列给出。每个单位向量都可扩充为这样的基。其余列是正交补的标准正交基，删除相应基下矩阵的首行列求限制二次型的行列式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "The paper says: 'Let T:C^n to C^n be a self-adjoint linear map that annihilates a unit vector v' and concludes |(v,f)|^2 Delta_T(v) = Delta_T(f) for every unit f. A unit vector in finite-dimensional complex space can always be taken as the first column of a unitary matrix, so using unitary V and F is faithful. The submatrix after deleting the first row and column computes the determinant on f-perp (or v-perp), as required.",
+     "readback": "For every dimension n+1, every Hermitian T, and every unitary basis matrix V whose first basis vector v is annihilated by T, and for every unitary matrix F with first basis vector f, one has |<v,f>|^2 times the determinant of T on the orthogonal complement of v equal to the determinant of T on the orthogonal complement of f.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7520.claim_3": {
    "original": "λᵢ(A)=0: det(B* A B) = (−1)^{n−1} p′_A(0) |det [ B vᵢ ]|².",
-   "plain": "第 13 页。阶数 n+1，A 的第 i 个特征值为零，B 是任意 (n+1)×n 复矩阵。把对应特征向量作为最右列拼接。p 是 det(zI−A)，在零点取导。"
+   "plain": "第 13 页。阶数 n+1，A 的第 i 个特征值为零，B 是任意 (n+1)×n 复矩阵。把对应特征向量作为最右列拼接。p 是 det(zI−A)，在零点取导。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7520,
+     "verdict": "ok",
+     "note": "The paper states the Cauchy-Binet type formula det(B* A B) = (-1)^{n-1} p'_A(0) |det [B v_i]|^2 for an n by n Hermitian A with zero eigenvalue and any n by (n-1) matrix B. Lean's matrix has size n+1, so B has the required (n+1) by n size and the exponent is correctly (-1)^n. Appending the eigenvector in the last column and taking Complex.normSq of the determinant matches |det|^2.",
+     "readback": "Let A be an (n+1) by (n+1) complex Hermitian matrix with a unitary eigenbasis U, real eigenvalues d, and d_i=0, so U's ith column is a unit zero eigenvector. Then for every (n+1) by n complex matrix B, det(B* A B) equals (-1)^n times p_A'(0) times the squared modulus of the determinant of the matrix formed by appending that ith eigenvector as the last column to B, where p_A is det(x I - A).",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7519.claim_3": {
    "original": "Corollary 3. NC_k(n) = NN_k(n), where NC_k(n) is the number of k-noncrossing partitions of [n], and NN_k(n) is the number of k-nonnesting partitions of [n].",
-   "plain": "同上定义。claim_3：对所有 n,k，满足 IsPartition P ∧ cr P < k 的 partition 个数等于满足 IsPartition P ∧ ne P < k 的个数。"
+   "plain": "同上定义。claim_3：对所有 n,k，满足 IsPartition P ∧ cr P < k 的 partition 个数等于满足 IsPartition P ∧ ne P < k 的个数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7519,
+     "verdict": "ok",
+     "note": "The paper says: 'Letting l>n, Corollary 2 becomes ... NC_k(n)=NN_k(n)', where NC_k counts k-noncrossing partitions and NN_k counts k-nonnesting partitions. Since every partition has nesting number at most n, the auxiliary choice l>n makes the l-bound automatic, so Lean's omission of l and its comparison of cr(P)<k with ne(P)<k faithfully express the printed corollary. The strict bound is preserved.",
+     "readback": "For every n and k, the number of set partitions of an n-element set whose crossing number is strictly less than k equals the number whose nesting number is strictly less than k.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7552.claim_3": {
    "original": "κ⁻¹(0)=0; κ⁻¹ continuous and strictly increasing; lim_{r→1⁻} κ⁻¹(r)=∞.",

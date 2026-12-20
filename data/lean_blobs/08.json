@@ -48022,7 +48022,17 @@
   },
   "A7519.claim_1": {
    "original": "Theorem 1. f_{n,S,T}(i, j) = f_{n,S,T}(j, i). (Fix S, T ⊆ [n] with |S| = |T|. Let P_n(S, T) be the set {P ∈ Π_n : min(P) = S, max(P) = T}, and f_{n,S,T}(i, j) be the cardinality of the set {P ∈ P_n(S, T) : cr(P) = i, ne(P) = j}. cr(P) is the maximal k such that P has a k-crossing; ne(P) is the maximal j such that P has a j-nesting, defined via the standard representation arcs of P.)",
-   "plain": "把 [n] 的 set partition 表示成 Finset (Finset (Fin n))：IsPartition P 要求各块非空、互不相交、并集为 univ。prel P i j 为 i,j 同块。minSet/maxSet 是各块的最小/最大元集合。arcs P 是 standard representation 的弧集：(i,j) 同块、i<j 且块内 i,j 之间没有别的元素。HasCrossing P k 用 i,j : Fin k → Fin n 表示 k 条弧 i1<...<ik<j1<...<jk（StrictMono i、StrictMono j、∀a b, i a < j b）；HasNesting 用 StrictAnti j 表示 i1<...<ik<jk<...<j1。cr P = sSup {k | HasCrossing P k}，ne P 同理。claim_1：对所有 n、S T ⊆ [n]（|S|=|T|）及 i j，满足 minSet=S、maxSet=T、cr=i、ne=j 的 partition 个数等于 cr=j、ne=i 的个数。"
+   "plain": "把 [n] 的 set partition 表示成 Finset (Finset (Fin n))：IsPartition P 要求各块非空、互不相交、并集为 univ。prel P i j 为 i,j 同块。minSet/maxSet 是各块的最小/最大元集合。arcs P 是 standard representation 的弧集：(i,j) 同块、i<j 且块内 i,j 之间没有别的元素。HasCrossing P k 用 i,j : Fin k → Fin n 表示 k 条弧 i1<...<ik<j1<...<jk（StrictMono i、StrictMono j、∀a b, i a < j b）；HasNesting 用 StrictAnti j 表示 i1<...<ik<jk<...<j1。cr P = sSup {k | HasCrossing P k}，ne P 同理。claim_1：对所有 n、S T ⊆ [n]（|S|=|T|）及 i j，满足 minSet=S、maxSet=T、cr=i、ne=j 的 partition 个数等于 cr=j、ne=i 的个数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7519,
+     "verdict": "ok",
+     "note": "The paper states: 'Fix S, T subseteq [n] with |S|=|T|' and 'f_{n,S,T}(i,j)=f_{n,S,T}(j,i)'. The Lean statement matches this exactly: it restricts to valid partitions with minSet P = S and maxSet P = T and counts the two symmetric assignments of cr and ne. Building arcs by requiring i<j in the same block with no intermediate point in that block correctly implements the standard representation.",
+     "readback": "For all natural numbers n, all finite subsets S and T of an n-element ordered set with equal cardinalities, and all natural numbers i and j, the number of set partitions P of that ordered set whose set of minimal block elements is S, whose set of maximal block elements is T, and for which cr(P)=i and ne(P)=j equals the number of such partitions with cr(P)=j and ne(P)=i. Here cr(P) and ne(P) are the suprema of the sizes of crossings and nestings among the consecutive-endpoint arcs representing P.",
+     "at": "2026-12-20T08:06:24Z"
+    }
+   ]
   },
   "A7563.claim_4": {
    "original": "∏_{n=0}^{N−1}(cosh x−cos(2nπ/N)) = sinh²(Nx/2).",
