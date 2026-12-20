@@ -50880,6 +50880,16 @@
   "A8155.claim_10": {
    "original": "For random geometric graphs with connectivity radius $r = \\Omega(\\sqrt{\\log^{1+\\epsilon} n / n})$ for any $\\epsilon > 0$, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\sqrt{\\frac{n}{\\log n}} \\log(Tn)\\right)$ with high-probability.",
    "plain": "（第 3.2 节推论 `corollary:graph-catalog` (c)）对任意 $\\epsilon > 0$ 与 $c_0 > 0$，存在常数 $C > 0$ 与序列 $\\eta_n \\to 0$，使得在 $[0,1)^2$ 上独立均匀采样 $n$ 个点、以半径 $r_n \\ge c_0 \\sqrt{(\\log n)^{1+\\epsilon}/n}$ 建图并采用惰性随机游走矩阵 $\\frac{1}{2}(I + P_n(G))$（见原文 L1694）时，以至少 $1 - \\eta_n$ 的概率图连通且分布式对偶平均满足 $f(\\widehat{x}_i(T)) - f(x^*) \\le C \\frac{RL}{\\sqrt{T}} \\sqrt{\\frac{n}{\\log n}} \\log(Tn)$。证明采用网格离散化、乘性 Chernoff 界与块平均 Poincaré 不等式，完全自包含。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "problem",
+     "note": "Corollary 1(c) states the radius and error asymptotics with high probability, and the displayed bound matches the Lean formula. However, the paper assumes L-Lipschitzness as |f_i(x)−f_i(y)| ≤ L||x−y|| “for x, y ∈ X”, whereas Lean requires |f i a − f i b| ≤ L * nrm(a−b) for every pair of ambient points a,b. Requiring global Lipschitzness is strictly stronger and excludes functions satisfying the printed hypothesis.",
+     "readback": "For every eps > 0 and c0 > 0 there are C > 0 and eta(n) → 0 such that for every n ≥ 2 and every radius r ≥ c0√((log n)^(1+eps)/n), with probability at least 1−eta(n) over n random points in the unit square, the geometric graph is connected, its lazy stochastic matrix has second singular value below 1, and every dual-averaging run with the prescribed spectral-gap step size has average-function error at most C(RL/√T)√(n/log n) log(Tn) for every node and T ≥ 1.",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

@@ -46861,6 +46861,16 @@
   "A8161.claim_6": {
    "original": "Fix $\\delta > 0$. Then there are positive numerical constants $c_0$ and $\\gamma_0$ such that if $m \\ge c_0 \\, [\\delta^{-2} \\log \\delta^{-1}] \\, n$, $\\cA$ obeys the following property with probability at least $1 - 3 e^{-\\gamma_0 m\\delta^2}$: for any symmetric rank-2 matrix $\\bX$, $\\frac{1}{m} \\|\\cA(\\bX)\\|_1 \\ge 0.94 (1-\\delta) \\|\\bX\\|$.",
    "plain": "【印刷版有实质性错误，已证伪】按原文照写：存在绝对数值常数 $c_0, \\gamma_0 > 0$，使得对所有 $\\delta > 0$、$n \\ge 1$、$m \\ge 1$，只要 $m \\ge c_0 [\\delta^{-2} \\log(\\delta^{-1})] n$，独立标准高斯测量算子 $\\cA$ 以至少 $1 - 3 e^{-\\gamma_0 m \\delta^2}$ 的概率对所有实对称秩 2 矩阵 $\\bX$ 满足 $m^{-1}\\|\\cA(\\bX)\\|_1 \\ge 0.94(1-\\delta)\\|\\bX\\|_{\\mathrm{op}}$。错在覆盖数界需要 $\\log(60/(0.94\\delta))$ 而非 $\\log(\\delta^{-1})$：当 $\\delta \\to 1^-$ 时 $\\log(\\delta^{-1}) \\to 0$。对任意 $c_0, \\gamma_0 > 0$，取 $m = \\lceil 4\\log 4 / \\gamma_0 \\rceil + 1$、$n = m + 2$、$\\delta = 1 - \\min(1/2, m/(8 c_0 n)) \\in [1/2, 1)$，则 $m \\ge c_0 \\delta^{-2} \\log(\\delta^{-1}) n$ 且 $1 - 3 e^{-\\gamma_0 m \\delta^2} > 1/4$，但总存在与全部 $\\bz_i$ 正交的标准正交对 $\\bu_1, \\bu_2$，使秩 2 矩阵 $\\bX = \\bu_1\\bu_1^* - \\bu_2\\bu_2^*$ 满足 $\\cA(\\bX) = 0 < 0.94(1-\\delta)\\|\\bX\\|_{\\mathrm{op}}$，事件概率为 $0$。证明主定理时内部改用修正版 $0 < \\delta \\le 1/2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "problem",
+     "note": "The paper says: “Fix δ>0. Then there are positive numerical constants c₀ and γ₀ such that if m ≥ c₀[δ^{-2} log δ^{-1}]n…”. Thus the printed quantifier order is that for each δ there exist c₀ and γ₀, whereas the Lean proposition places ∃c₀∃γ₀ outside the universal quantifier over δ and therefore demands constants uniform in δ. The rank-2 condition, coefficient 0.94(1−δ), threshold, and probability bound otherwise match.",
+     "readback": "There exist positive constants c₀ and γ₀, chosen before δ, such that for every δ>0, every n,m≥1 with m≥c₀ δ^{-2} log(δ^{-1}) n, the set of standard real Gaussian measurement families for which every symmetric rank-2 matrix X satisfies m^{-1}||A_z(X)||_1≥0.94(1−δ)||X|| has probability at least 1−3exp(−γ₀mδ²).",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -46897,6 +46907,30 @@
   "A8155.claim_1": {
    "original": "For an arbitrary pair $u, v \\in \\mathbb{R}^d$, we have $\\|\\Pi_{\\mathcal{X}}^{\\psi}(u, \\alpha) - \\Pi_{\\mathcal{X}}^{\\psi}(v, \\alpha)\\| \\le \\alpha \\|u - v\\|_*$.",
    "plain": "（附录 A.3 引理 `lemma:projection`）设 $\\mathcal{X} \\subseteq \\mathbb{R}^d$ 为凸集，$\\psi$ 在 $\\mathcal{X}$ 上可微（有梯度 $\\nabla\\psi$）且关于一般范数 $\\|\\cdot\\|$ 为 $1$-强凸，步长 $\\alpha > 0$。则对任意 $u, v \\in \\mathbb{R}^d$，若 $w = \\Pi_{\\mathcal{X}}^\\psi(u, \\alpha)$ 与 $x = \\Pi_{\\mathcal{X}}^\\psi(v, \\alpha)$ 分别为对应近端投影极小值点，则 $\\|w - x\\| \\le \\alpha \\|u - v\\|_*$，其中 $\\|\\cdot\\|_*$ 为对偶范数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "ok",
+     "note": "The paper states: “For an arbitrary pair u, v ∈ R^d, we have ||Π_X^ψ(u, α) − Π_X^ψ(v, α)|| ≤ α ||u − v||_*.” The Lean claim represents the two projections by their characterizing minimizers, which is equivalent under the stated convexity and strong-convexity hypotheses, and keeps a > 0 and the non-strict bound unchanged.",
+     "readback": "For any normed Euclidean space, convex domain X, differentiable 1-strongly convex proximal function ψ, and any positive step size a, if w and x are the respective minimizers defining Π_X^ψ(u,a) and Π_X^ψ(v,a), then the norm of w−x is at most a times the dual norm of u−v.",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-20T23:03:24Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -46915,6 +46949,16 @@
   "A8155.claim_11": {
    "original": "For expanders with bounded ratio of minimum to maximum node degree, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\log(Tn)\\right)$.",
    "plain": "（第 3.2 节推论 `corollary:graph-catalog` (d)）对任意度数比上界 $C_d \\ge 1$ 与拉普拉斯谱隙下界 $\\gamma_0 > 0$，存在常数 $C > 0$，使得对任意满足 $\\delta_{\\max} \\le C_d \\delta_{\\min}$ 与 $\\lambda_{n-1}(\\mathcal{L}) \\ge \\gamma_0$ 的连通图，在使用惰性随机游走矩阵 $\\frac{1}{2}(I + P_n(G))$ 与 Theorem 2 步长时，满足 $f(\\widehat{x}_i(T)) - f(x^*) \\le C \\frac{RL}{\\sqrt{T}} \\log(Tn)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "problem",
+     "note": "The printed Corollary 1(d) says: “For expanders with bounded ratio of minimum to maximum node degree, f(x̂_i(T))−f(x*) = O((RL/√T) log(Tn)).” The Lean error rate and degree-ratio/spectral-gap conditions reflect that asymptotic statement, but Lean again replaces the paper's Lipschitz condition on X by global Lipschitzness on the whole ambient space, which is strictly stronger than the printed hypothesis.",
+     "readback": "For every bounded degree ratio C_d ≥ 1 and every lower bound gamma0 > 0 on the normalized Laplacian's second-smallest eigenvalue, there is C > 0 such that every connected n-node graph having dmax ≤ C_d dmin and that Laplacian gap at least gamma0 satisfies, for every proximal setup, Lipschitz objective family, prescribed spectral-gap step size, and every T ≥ 1, node, and feasible comparator with ψ(x*) ≤ R², an error bound C(RL/√T) log(Tn).",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

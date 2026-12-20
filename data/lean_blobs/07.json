@@ -45398,6 +45398,16 @@
   "A8147.claim_4": {
    "original": "If $\\vect{w}_1,\\ldots,\\vect{w}_m$ are i.i.d. generated from $N(\\vect{0},\\mat{I})$, then with probability at least $1-\\delta$, the following holds. For any set of weight vectors $\\vect{w}_1,\\ldots,\\vect{w}_m \\in \\mathbb{R}^{d}$ that satisfy for any $r \\in [m]$, $\\norm{\\vect{w}_r(0)-\\vect{w}_r}_2 \\le \\frac{c\\delta\\lambda_0}{n^2} \\triangleq R$ for some small positive constant $c$, then the matrix $\\mat{H} \\in \\mathbb{R}^{n \\times n}$ defined by $\\mat{H}_{ij} = \\frac{1}{m} \\vect{x}_i^\\top \\vect{x}_j \\sum_{r=1}^{m}\\indict\\{\\vect{w}_r^\\top \\vect{x}_i \\ge 0, \\vect{w}_r^\\top \\vect{x}_j \\ge 0\\}$ satisfies $\\norm{\\mat{H}-\\mat{H}(0)}_2 < \\frac{\\lambda_0}{4}$ and $\\lambda_{\\min}\\left(\\mat{H}\\right) > \\frac{\\lambda_0}{2}$.",
    "plain": "存在常数 $c > 0$（证明取 $c = \\sqrt{2\\pi}/32$），使得对任意 $n, d, m \\ge 1$、单位向量 $x_i$、$\\lambda_0 > 0$ 与 $\\delta \\in (0, 1]$，令 $R = c \\delta \\lambda_0 / n^2$，则以至少 $1-\\delta$ 概率对所有满足 $\\|w_r(0) - w'_r\\|_2 \\le R$ 的权重 $W'$ 有 $\\|H(W') - H(0)\\|_2 < \\lambda_0/4$，且在初始化满足 $\\lambda_{\\min}(H(0)) \\ge \\frac{3}{4}\\lambda_0$（原文 Lemma 3.1 前提）时有 $\\lambda_{\\min}(H(W')) > \\lambda_0/2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "problem",
+     "note": "The printed lemma says that for every W' within R, H satisfies '||H−H(0)||₂<λ0/4 and λmin(H)>λ0/2' with no precondition on λmin(H(0)). Lean weakens the second conclusion to an implication requiring λmin(H(0))≥3λ0/4, effectively supplying from the proof a hypothesis absent from the printed statement. That is a silent repair rather than following the paper as printed.",
+     "readback": "There is c>0 such that for all positive n,d,m and 0<δ≤1, unit inputs x and positive λ=minEig(gramInf x), with probability at least 1−δ over Gaussian W0, for every weight tuple W' whose coordinatewise distance from W0 is at most R=cδλ/n², the spectral distance between gramMat x W' and gramMat x W0 is strictly less than λ/4, and—only if minEig(gramMat x W0)≥3λ/4—the least eigenvalue at W' is strictly greater than λ/2.",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45416,6 +45426,16 @@
   "A8147.claim_15": {
    "original": "With probability at least $1-\\delta$ over initialization, the following holds. Suppose for $0 \\le s \\le t$, $\\lambda_{\\min}\\left(\\mat{H}(s)\\right) \\ge \\frac{\\lambda_0}{2}$ and $\\norm{\\vect{w}_r(s)-\\vect{w}_r(0)}_2\\le R_w$. Then we have $\\abs{a(t)-a_r(0)} \\le R'_a$ for all $r\\in[m]$.",
    "plain": "对任意 $n, d, m \\ge 1$、单位向量 $x_i$、$\\lambda_0 > 0$ 与 $\\delta \\in (0, 1/2]$，以至少 $1-\\delta$ 初始化概率，对任意 $y$、$a_r(0) \\in \\{-1, 1\\}$、双层梯度流轨迹 $(W, a)$ 及 $t \\ge 0$，只要在 $[0, t]$ 上满足 $\\lambda_{\\min}(H(s)) \\ge \\lambda_0/2$ 且 $\\forall r, \\|w_r(s) - w_r(0)\\|_2 \\le R_w$，便有 $\\forall r, |a_r(t) - a_r(0)| \\le R'_a = \\frac{8\\sqrt{n}\\|y - u(0)\\|_2\\sqrt{\\log(mn/\\delta)}}{\\sqrt{m}\\lambda_0}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "problem",
+     "note": "The paper says: 'Suppose for 0≤s≤t, λmin(H(s))≥λ0/2 and ||w_r(s)−w_r(0)||₂≤R_w. Then we have |a(t)−a_r(0)|≤R'_a for all r∈[m].' The printed a(t) is evidently missing its r subscript, while Lean writes the scalar |a(t)_r−a0_r|, silently correcting that misprint. Lean also takes probability only over W0 and universally quantifies over y and all valid a0, whereas the paper randomizes the full initialization for fixed data; this is not the same probability statement.",
+     "readback": "For every positive n,d,m,δ and data x of unit-norm inputs, with λ∞ = minEig(gramInf x)>0 and δ≤1/2, with probability at least 1−δ over the Gaussian initial first-layer weights W0, for every label vector y, every Rademacher initial output vector a0, every joint gradient-flow trajectory (W,a) starting at (W0,a0), and every t≥0, if minEig(gramMatJoint x (W s) (a s))≥λ∞/2 and all first-layer deviations are at most jointRw throughout [0,t], then for every r, |a(t)_r−a0_r| is at most 8√n·||y−u(0)||₂·√log(mn/δ)/(√m λ∞).",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

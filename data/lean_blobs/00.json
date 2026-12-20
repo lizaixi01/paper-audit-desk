@@ -49200,7 +49200,17 @@
   },
   "A8155.claim_14": {
    "original": "Let the sequence $\\{x_i(t)\\}_{t=1}^\\infty$ be as in Theorem 1, except that at each round of the algorithm agent $i$ receives a vector $\\widehat{g}_i(t)$ from an oracle satisfying condition (eqn:stochoracle). For each $i \\in V$, we have $\\mathbb{E}[f(\\widehat{x}_i(T))] - f(x^*) \\le \\frac{1}{T\\alpha(T)}\\psi(x^*) + \\frac{8L^2}{T}\\sum_{t=1}^T \\alpha(t-1) + \\frac{3L^2}{T}\\frac{\\log(T\\sqrt{n})}{1-\\sigma_2(P)}\\sum_{t=1}^T \\alpha(t)$. If in addition $\\mathcal{X}$ has finite radius $R := \\sup_{x \\in \\mathcal{X}}\\|x - x^*\\|$ and $\\|\\widehat{g}_i(t)\\|_* \\le L$, then with probability at least $1-\\delta$, $f(\\widehat{x}_i(T)) - f(x^*) \\le [\\text{same 3 terms}] + 8LR\\sqrt{\\frac{\\log(1/\\delta)}{T}}$. If further $\\widehat{g}_i(t)$ are uncorrelated given $\\mathcal{F}_{t-1}$, then with probability at least $1-\\delta$, $f(\\widehat{x}_i(T)) - f(x^*) \\le [\\text{same 3 terms}] + \\frac{3LR\\log(1/\\delta)}{T} + 4LR\\sqrt{\\frac{\\log(1/\\delta)}{nT}}$.",
-   "plain": "（第 3.4 节主定理 `theorem:stochastic-gradient`，按印刷版原样形式化，未附证明）包含期望界、有界噪声 Azuma 高概率界与节点间不相关噪声 Freedman 高概率界三部分。重要审计发现：原文证明第 2226 行从式 (eqn:fixed-p-convergence)（L1492 的 $2L\\frac{\\log(T\\sqrt{n})}{1-\\sigma_2(P)}+3L$）抄写时遗漏系数 $2$，导致印刷版第三项系数为 $3$ 而非正确推导出的 $6$。若用标准谱混合界 $\\|P^k e_i - \\mathbf{1}/n\\|_1 \\le \\min(2, \\sqrt{n}\\sigma_2^k)$，对 $T \\ge 2\\sqrt{n}$ 常数 $3$ 仍成立，且对所有 $T \\ge 1$ 常数 $6$ 成立；但在 3-正则 Ramanujan 图截止时间 $T = 3\\log_2 n$ 附近，真实混合和可达 $0.5 \\log n / (1-\\sigma_2)$ 的 $99.01\\%$，故初等谱界无法在一般 $T < 2\\sqrt{n}$ 时证出印刷版常数 $3$。经协调决策按印刷版原样保留且不擅自弱化。"
+   "plain": "（第 3.4 节主定理 `theorem:stochastic-gradient`，按印刷版原样形式化，未附证明）包含期望界、有界噪声 Azuma 高概率界与节点间不相关噪声 Freedman 高概率界三部分。重要审计发现：原文证明第 2226 行从式 (eqn:fixed-p-convergence)（L1492 的 $2L\\frac{\\log(T\\sqrt{n})}{1-\\sigma_2(P)}+3L$）抄写时遗漏系数 $2$，导致印刷版第三项系数为 $3$ 而非正确推导出的 $6$。若用标准谱混合界 $\\|P^k e_i - \\mathbf{1}/n\\|_1 \\le \\min(2, \\sqrt{n}\\sigma_2^k)$，对 $T \\ge 2\\sqrt{n}$ 常数 $3$ 仍成立，且对所有 $T \\ge 1$ 常数 $6$ 成立；但在 3-正则 Ramanujan 图截止时间 $T = 3\\log_2 n$ 附近，真实混合和可达 $0.5 \\log n / (1-\\sigma_2)$ 的 $99.01\\%$，故初等谱界无法在一般 $T < 2\\sqrt{n}$ 时证出印刷版常数 $3$。经协调决策按印刷版原样保留且不擅自弱化。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "problem",
+     "note": "The three displayed bounds and the oracle/unbiasedness hypotheses agree with Theorem 4, including the logarithmic and √(log(1/δ)/(nT)) terms. Nevertheless, Lean requires f_i to be L-Lipschitz globally, whereas the paper's equation requires |f_i(x)−f_i(y)| ≤ L||x−y|| only for x,y ∈ X. This is an additional substantive restriction, so the Lean proposition is not the printed theorem.",
+     "readback": "Under a filtered probability space and an unbiased stochastic-subgradient oracle with conditional squared dual norm at most L², Lean states the paper's three conclusions: the expected averaged error bound, the high-probability bound with penalty 8LR√(log(1/δ)/T), and, assuming conditionally uncorrelated node gradient estimates, the sharper penalized bound 3LR log(1/δ)/T + 4LR√(log(1/δ)/(nT)).",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ]
   },
   "A8172.claim_2": {
    "original": "If $N(\\cdot)$ is differentiable and $1$-strongly convex, and $\\ell$ is convex and differentiable with $|\\ell'(z)| \\leq 1$ for all $z$, then, the $L_2$-sensitivity of $J(\\mathbf{f}, \\mathcal{D})$ is at most $\\frac{2}{n \\Lambda}$.",
@@ -49818,7 +49828,17 @@
   },
   "A8464.claim_1": {
    "original": "In the proof of Theorem 5.2 (arXiv:2511.03398v4), Case 1 (1 + sum_{t=0}^l eta_t S_{t+1} != 0), the vectors u^2 * alpha^0, ..., u^2 * alpha^{n-k-l-2}, u^2 * alpha^{n-k-l-1} - Theta_{n-k-l-1} alpha^{n-k}, ..., u^2 * alpha^{n-k-1} - Theta_{n-k-1} alpha^{n-k}, u^2 * alpha^{n-k} - Theta_{n-k-1} alpha^{n-k+1}, ..., u^2 * alpha^{2n-2k-l-3} - Theta_{n-k-1} alpha^{2n-2k-l-2}, u^2 * alpha^{2n-2k-2l-3} - Theta_{n-k-l-1} alpha^{2n-2k-l-2}, u^2 * Gamma_{n-k-l-1,s_2} - Theta_{s_2} alpha^{2n-2k-l-1}, ..., u^2 * Gamma_{n-k-1,s_2} - Theta_{s_2} alpha^{2n-2k-1} are F_q-linearly independent, where Gamma_{s_1,s_2} = alpha^{s_1+s_2} - Theta_{s_1} alpha^{n-k+s_2} + Theta_{s_1} Theta_{s_2} alpha^{2n-2k}.",
-   "plain": "形式化的是论文 Theorem 5.2 证明中 Case 1 所断言的线性无关性，在一个具体实例上取值：q=7，n=7，k=4，l=0，alpha=(0,1,2,3,4,5,6)，eta_0=1。该实例满足定理全部假设：2k=8>n=7>k+l+2=6，eta_0 非零，1+eta_0*S_1=1 非零（属 Case 1）。u 按论文记号定义为 u_i=∏_{j≠i}(alpha_i-alpha_j)^{-1}；S_t 为完全对称多项式（论文 Definition 2.3），按指数向量求和定义；Theta_2 按 Theorem 3.1 的公式定义（此处算出为 1）；Gamma_{2,2} 按证明中定义。形式化抉择：只形式化证明中间断言的一个实例，而非全称命题本身，因为证伪全称命题只需一个反例；Schur 积按定义写成逐点乘积。已知疑点：本条只证伪证明中的无关性断言，不证伪 Theorem 5.2 的定理陈述本身（两位审计人独立复算均确认定理结论在小参数下成立）；列表中第 4、5 个向量（0 起标号 3、4）在 l=0 时由指标公式即完全相同，这是重复向量而非计算巧合，对一切 l=0 实例都成立。"
+   "plain": "形式化的是论文 Theorem 5.2 证明中 Case 1 所断言的线性无关性，在一个具体实例上取值：q=7，n=7，k=4，l=0，alpha=(0,1,2,3,4,5,6)，eta_0=1。该实例满足定理全部假设：2k=8>n=7>k+l+2=6，eta_0 非零，1+eta_0*S_1=1 非零（属 Case 1）。u 按论文记号定义为 u_i=∏_{j≠i}(alpha_i-alpha_j)^{-1}；S_t 为完全对称多项式（论文 Definition 2.3），按指数向量求和定义；Theta_2 按 Theorem 3.1 的公式定义（此处算出为 1）；Gamma_{2,2} 按证明中定义。形式化抉择：只形式化证明中间断言的一个实例，而非全称命题本身，因为证伪全称命题只需一个反例；Schur 积按定义写成逐点乘积。已知疑点：本条只证伪证明中的无关性断言，不证伪 Theorem 5.2 的定理陈述本身（两位审计人独立复算均确认定理结论在小参数下成立）；列表中第 4、5 个向量（0 起标号 3、4）在 l=0 时由指标公式即完全相同，这是重复向量而非计算巧合，对一切 l=0 实例都成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8464,
+     "verdict": "problem",
+     "note": "The printed proof says, under `2k>n>k+\\ell+2` and `1+\\sum_{t=0}^{\\ell}\\eta_tS_{t+1}\\neq0`, that the displayed Schur-square vectors “are \\mathbb{F}_q-linearly independent”. The Lean proposition only treats the single specialization q=7, n=7, k=4, ell=0, eta_0=1, and alpha=(0,1,...,6), so it omits the paper's universal quantifiers and conditions. Moreover, two of its six vectors are literally equal, namely the two copies of u^2*alpha^3-theta_2*alpha^4, so the Lean proposition is false; this repetition matches the printed boundary-case list, but the finite specialization still does not formalise Theorem 5.2.",
+     "readback": "Over ZMod 7, with alpha_i=i for i=0,...,6, u_i equal to the inverse product of alpha_i-alpha_j over j≠i, S_t the complete homogeneous symmetric polynomial of degree t, eta_0=1, and theta_2=S_0/(1+S_1), the Lean forms six coordinate vectors in (ZMod 7)^7: u^2*alpha^0, u^2*alpha^1, u^2*alpha^2-theta_2*alpha^3, u^2*alpha^3-theta_2*alpha^4, another identical copy of u^2*alpha^3-theta_2*alpha^4, and u^2*(alpha^4-theta_2*alpha^5+theta_2^2*alpha^6)-theta_2*alpha^5; it asserts that these six vectors are linearly independent over ZMod 7.",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ]
   },
   "A8469.claim_3": {
    "original": "p. 4. For every $m \\in ℕ$ and every finite colouring of $ℕ$ there exist integers $x_1,\\ldots,x_m > 1$, for which \\[ FP(x_1,\\ldots,x_m) \\cup FE(x_1,\\ldots,x_m) \\] is monochromatic.",

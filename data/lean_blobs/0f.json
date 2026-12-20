@@ -50494,6 +50494,16 @@
   "A8147.claim_16": {
    "original": "If $R_w' < R_w$ and $R_a' < R_a$, we have for all $t \\ge 0 $, $\\lambda_{\\min}\\mat{(H}(t)) \\ge \\frac{1}{2}\\lambda_0$, for all $r \\in [m]$, $\\norm{\\vect{w}_r(t)-\\vect{w}_r(0)}_2 \\le R_w'$, $\\abs{a_r(t)-a_r(0)}\\le R_a'$ and $\\norm{\\vect{y}-\\vect{u}(t)}_2^2 \\le \\exp(-\\lambda_0 t)\\norm{\\vect{y}-\\vect{u}(0)}_2^2$.",
    "plain": "在双层联合训练梯度流及前述好事件（$\\lambda_{\\min}(H(0)) \\ge \\frac{3}{4}\\lambda_0$、Lemma A.3 局部稳定性事件、Lemma A.5 高斯尾界事件 $\\max_{i,r} |w_r(0)^\\top x_i| \\le 3\\sqrt{\\log(mn/\\delta)}$）成立的前提下，若 $R'_w < R_w$ 且 $R'_a < R_a$，则对所有 $t \\ge 0$ 有 $\\lambda_{\\min}(H(t)) \\ge \\lambda_0/2$、$\\forall r, \\|w_r(t) - w_r(0)\\|_2 \\le R'_w$、$\\forall r, |a_r(t) - a_r(0)| \\le R'_a$ 及 $\\|y - u(t)\\|_2^2 \\le e^{-\\lambda_0 t} \\|y - u(0)\\|_2^2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "problem",
+     "note": "The paper states: 'If R_w'<R_w and R_a'<R_a, we have for all t≥0, λmin(H(t))≥λ0/2, ... and ||y−u(t)||₂²≤exp(−λ0t)||y−u(0)||₂².' Lean replaces the paper's probabilistic initialization context by a deterministic conditional with several extra premises, including H(0)≥3λ0/4, a universal matrix-stability property, and a maximum inner-product bound 3√log(mn/δ). Those extra hypotheses are not part of the printed lemma, so the Lean proposition is not the same statement.",
+     "readback": "For all positive n,d,m and δ≤1/2, unit inputs, Rademacher a0, λ∞=minEig(gramInf x)>0, and labels y, let u0 be the initial predictions. If H(0)=gramMatJoint x W0 a0 has least eigenvalue at least 3λ∞/4, if every pair W',a' within the stated Rw and Ra bounds satisfies spectral perturbation at most λ∞/4 and has least eigenvalue greater than λ∞/2, and if every initial inner product |w_r(0)·x_i| is at most 3√log(mn/δ), then for every joint gradient-flow trajectory with Rw'<Rw and Ra'<Ra, at every t≥0 one gets λmin(H(t))≥λ∞/2, all weight deviations bounded by Rw', all output-weight deviations bounded by Ra', and ||y−u(t)||₂²≤exp(−λ∞t)||y−u0||₂².",
+     "at": "2026-12-20T23:03:24Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
