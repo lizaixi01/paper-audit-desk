@@ -49223,6 +49223,30 @@
   "A8176.claim_4": {
    "original": "$\\forall t, \\ \\Pr(E_2(t)) \\ge 1 - \\frac{2}{T^2}$.",
    "plain": "在两臂 Bernoulli Thompson Sampling（$T \\ge 1$，$\\mu_2 < \\mu_1$，阈值 $L = 24 \\ln T / \\Delta^2$）中，定义事件 $E_2(t) := \\{\\theta_2(t) \\le \\mu_2 + \\Delta/2 \\text{ 或 } k_2(t) < L\\}$。则对所有时间步 $t \\in \\{1, \\dots, T\\}$（代码中 0 下标为 `Fin T`），有 $\\Pr(E_2(t)) \\ge 1 - 2/T^2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8176,
+     "verdict": "ok",
+     "note": "The paper defines E₂(t) as the event that θ₂(t) ≤ μ₂ + Δ/2 or k₂(t) < L, and Lemma 2 states “∀ t, Pr(E₂(t)) ≥ 1 − 2/T².” The Lean event uses the active v3 threshold 24 log(T)/Δ², compares the number of previous plays with <L, and gives the stated lower bound. The positivity of Δ and T ≥ 1 avoid division and logarithm degeneracies.",
+     "readback": "For every horizon T ≥ 1, every pair of means μ₀, μ₁ in [0,1] with μ₁ < μ₀, and every time step t < T, the Thompson-Sampling probability space satisfies: with probability at least 1 − 2/T², either the sampled value of the second arm at time t is at most μ₁ + (μ₀ − μ₁)/2, or the second arm has been played fewer than 24 log(T)/(μ₀ − μ₁)² times before time t.",
+     "at": "2026-12-20T21:48:44Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8176,
+    "at": "2026-12-20T21:48:44Z",
+    "module": "Audit.A8176",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49241,6 +49265,16 @@
   "A8176.claim_12": {
    "original": "For the $N$-armed bandit problem, we can obtain an alternate bound of $\\Ex[{\\cal R}(T)] \\leq O\\left(\\frac{\\Delta_{max}}{\\Delta_{min}^3}\\left(\\sum_{a=2}^N\\frac{1}{\\Delta_a^2}\\right) \\ln T\\right)$ by slight modification to the proof.",
    "plain": "对于支承在 $[0,1]$ 上的 $N$ 臂随机多臂老虎机问题（$N \\ge 2$，第 1 臂唯一最优），记 $\\Delta_{\\min} = \\min_{a \\ge 2} \\Delta_a$、$\\Delta_{\\max} = \\max_{a \\ge 2} \\Delta_a$，通用 Thompson Sampling 算法（Algorithm 2）存在通用常数 $C > 0$ 与 $T_0 \\in \\mathbb{N}$（证明中取 $C=3000, T_0=3$），使得对所有 $T \\ge T_0$ 有 $\\Ex[\\mathcal{R}(T)] \\le C \\frac{\\Delta_{\\max}}{\\Delta_{\\min}^3}(\\sum_{a=2}^N 1/\\Delta_a^2) \\ln T$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8176,
+     "verdict": "problem",
+     "note": "The paper says: “For the N-armed bandit problem, we can obtain an alternate bound of \\Ex[{\\cal R}(T)] ≤ O(\\frac{\\Delta_{max}}{\\Delta_{min}^3}(\\sum_{a=2}^N\\frac{1}{\\Delta_a^2}) \\ln T)”. As with Theorems 1 and 2, Lean hoists the existential choices of C and T₀ ahead of N and the arm distributions, asserting a uniformity not present in the per-instance big-O statement. The definitions of Δ_min and Δ_max via the nonempty set of gaps are otherwise faithful.",
+     "readback": "The Lean proposition asserts a single positive constant C and threshold T₀, uniform over N≥2 and all reward laws, such that for supported distributions with the first arm uniquely optimal and T≥T₀, expected regret is at most C times Δ_min⁻³·Δ_max·(∑_{a≠1} Δ_a⁻²)·log T.",
+     "at": "2026-12-20T21:48:44Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
