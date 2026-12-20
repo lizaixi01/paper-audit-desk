@@ -4,56 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s22
 
-noncomputable def hamWt {n : ℕ} {F : Type} [Zero F] [DecidableEq F] (c : Fin n → F) : ℕ :=
-  (Finset.univ.filter (fun i => c i ≠ 0)).card
-
-noncomputable def codeFnVec (F K : Type) [Field F] [Field K] [Algebra F K] (θ : K) (n : ℕ) (β : K) : Fin n → F :=
-  fun i => Algebra.trace F K (β * θ ^ i.val)
-
-noncomputable def codeSpan (F K : Type) [Field F] [Field K] [Algebra F K] (θ : K) (n : ℕ) : Submodule F (Fin n → F) :=
-  Submodule.span F (Set.range (codeFnVec F K θ n))
-
-noncomputable def enumPoly (F K : Type) [Field F] [Field K] [Algebra F K] [DecidableEq F] [DecidableEq K] [Fintype K] (θ : K) (n : ℕ) : Polynomial ℤ :=
-  ∑ c ∈ Finset.univ.image (codeFnVec F K θ n), Polynomial.X ^ hamWt c
-
-noncomputable def cycShift {n : ℕ} {F : Type} [Zero F] (c : Fin n → F) : Fin n → F :=
-  fun i => if i.val = 0 then if h : n = 0 then c i else c ⟨n - 1, by omega⟩ else c ⟨i.val - 1, by have hi := i.isLt; omega⟩
-
+open scoped BigOperators Classical
+noncomputable def traceMap (F K : Type) [Field F] [Field K] [Fintype K] [Algebra F K]
+    (a : Kˣ) (N : ℕ) : K →ₗ[F] (Fin ((Fintype.card K-1)/N) → F) where
+  toFun b := fun i => Algebra.trace F K (b*((a:K)^N)^i.val)
+  map_add' x y := by
+    ext i
+    simp [add_mul,map_add]
+  map_smul' c x := by
+    ext i
+    simp only [Pi.smul_apply,smul_eq_mul,RingHom.id_apply,Algebra.smul_def,mul_assoc]
+    rw [← Algebra.smul_def,LinearMap.map_smul,smul_eq_mul]
+noncomputable def traceCode (F K : Type) [Field F] [Field K] [Fintype K] [Algebra F K]
+    (a : Kˣ) (N : ℕ) := LinearMap.range (traceMap F K a N)
+def weight {F : Type} [Zero F] [DecidableEq F] {n : ℕ} (w : Fin n → F) : ℕ :=
+  (Finset.univ.filter (fun i => w i≠0)).card
+noncomputable def enum {F : Type} [Field F] [Fintype F] [DecidableEq F] {n : ℕ}
+    (C : Submodule F (Fin n → F)) : Polynomial ℕ :=
+  ∑ w∈Finset.univ.filter (fun w : Fin n → F => w∈C),Polynomial.X^(weight w)
+def minDist {F : Type} [Field F] [DecidableEq F] {n : ℕ} (C : Submodule F (Fin n → F)) (d : ℕ) : Prop :=
+  (∀ w∈C,w≠0 → d≤weight w) ∧ (∃ w∈C,w≠0 ∧ weight w=d)
 def claim_1 : Prop :=
-  ∀ (p s t ell d j m q r N n : ℕ),
-    Nat.Prime p →
-    0 < s →
-    Nat.Prime t →
-    Odd t →
-    0 < ell →
-    d < ell →
-    q = p ^ s →
-    r = q ^ m →
-    m = t ^ d →
-    1 ≤ j →
-    j ≤ ell →
-    N = (q ^ m - 1) / t ^ j →
-    n = (r - 1) / N →
-    1 < N →
-    N ∣ r - 1 →
-    (q ^ (t ^ d) ≡ 1 [MOD t ^ ell] ∧ ∀ e : ℕ, 0 < e → q ^ e ≡ 1 [MOD t ^ ell] → t ^ d ≤ e) →
+  ∀ p s t l d j : ℕ,p.Prime → 0 < s → t.Prime → Odd t → 0 < l → d<l →
+    1 ≤ j → j≤l → orderOf ((p^s:ℕ):ZMod (t^l))=t^d →
+    let q := p^s
+    let m := t^d
+    let r := q^m
+    let N := (r-1)/t^j
     ∀ (F K : Type) [Field F] [Fintype F] [DecidableEq F] [Field K] [Fintype K] [DecidableEq K] [Algebra F K],
-      Fintype.card F = q →
-      Fintype.card K = r →
-      CharP F p →
-      CharP K p →
-      ∀ α : K,
-        (∀ x : K, x ≠ 0 → ∃ i : ℕ, α ^ i = x) →
-        ((j ≤ ell - d →
-          n = t ^ j ∧
-          Module.finrank F (codeSpan F K (α ^ N) n) = 1 ∧
-          (∀ β : K, codeFnVec F K (α ^ N) n β ≠ 0 → t ^ j ≤ hamWt (codeFnVec F K (α ^ N) n β)) ∧
-          (∀ β : K, codeFnVec F K (α ^ N) n β ≠ 0 → hamWt (codeFnVec F K (α ^ N) n β) = t ^ j) ∧
-          enumPoly F K (α ^ N) n = 1 + ((q - 1 : ℕ) : Polynomial ℤ) * Polynomial.X ^ (t ^ j)) ∧
-        (ell - d < j →
-          n = t ^ j ∧
-          Module.finrank F (codeSpan F K (α ^ N) n) = t ^ (j - (ell - d)) ∧
-          (∀ β : K, ∃ β' : K, codeFnVec F K (α ^ N) n β' = cycShift (codeFnVec F K (α ^ N) n β)) ∧
-          enumPoly F K (α ^ N) n = ∑ w ∈ Finset.range (t ^ (r - ell + d) + 1), ((Nat.choose (t ^ (j - (ell - d))) w : ℕ) : Polynomial ℤ) * Polynomial.X ^ (t ^ (ell - d) * w)))
+    Fintype.card F=q → Fintype.card K=r →
+      ∀ a : Kˣ,(∀ u : Kˣ,u∈Subgroup.zpowers a) →
+        let C := traceCode F K a N
+        (j≤l-d → Module.finrank F C=1 ∧ minDist C (t^j) ∧
+            enum C=1+Polynomial.C (q-1)*Polynomial.X^(t^j)) ∧
+        (l-d<j → Module.finrank F C=t^(j-(l-d)) ∧
+          enum C=∑ w∈Finset.range (t^(r-l+d)+1),
+            Polynomial.C (Nat.choose (t^(j-(l-d))) w)*Polynomial.X^(t^(l-d)*w))
 
 end Audit.A3443s22

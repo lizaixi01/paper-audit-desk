@@ -3798,36 +3798,6 @@
     },
     "scale": 3,
     "rejudged_at": "2026-12-14T04:05:37Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A2515.claim_4 requires `Complex.exp t ≠ u`, while Audit.A2515s4.claim_1 imposes no corresponding hypothesis on `t`.",
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option autoImplicit false）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A2515.claim_4 adds the hypotheses `u^(N-1) ≠ 0` and `Complex.exp t ≠ u` (`∀ u : ℂ, u ≠ 1 → ∀ N : ℕ, 1 ≤ N → u^(N-1) ≠ 0 → ∀ t x : ℂ, Complex.exp t ≠ u → ...`), whereas Audit.A2515s4.claim_1 omits both (`∀ (N : ℕ), 0 < N → ∀ (u : ℂ), u ≠ 1 → ∀ (t x : ℂ), ...`).",
-      "why": "The paper only assumes \"Let $u \\in \\mathbb{C}$ with $u\\neq 1$\" in Section 1, \"For $u \\in \\mathbb{C}$ with $u \\neq 1$, and $N \\in \\mathbb{N}$\" in Theorem 1, and \"For $N \\in \\mathbb{N}$\" in Corollary 2 without stating $u^{N-1} \\neq 0$ (or $u \\neq 0$) or $e^t \\neq u$. Audit.A2515s4.claim_1 copies these printed hypotheses as stated, whereas Audit.A2515.claim_4 adds unstated non-vanishing hypotheses to exclude the $u = 0$ and $e^t = u$ cases.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A2515.claim_4 uses `weighted N (N+1)` which sums up to N with indices k from 0 to N (so N+1 terms), whereas Audit.A2515s4.claim_1 sums over `Finset.range (N + 1)` with a different indexing and inner sum formula involving `frobeniusEulerInnerSum (k + 1) N`.",
-      "why": "The paper in Corollary 2, equation (53) defines the relation with a sum over k from 0 to N-1 (or N terms), which matches Audit.A2515.claim_4's formulation of `weighted N (N+1)` (summing k from 0 to N, which corresponds to k from 0 to N-1 as used in the theorem statement / differential equation), whereas Audit.A2515s4.claim_1 modifies the inner sum and indexing.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A2517.claim_6": {
@@ -19863,46 +19833,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "failed to synthesize instance of type class\n  Decidable (x ∈ B)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  LE Type\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  OfNat Type 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  Type\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  LE Type\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  OfNat Type 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  Type\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ],
-    "revived": 2
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean statements are equivalent and follow Lemma 4.1 as printed: \"Let $\\epsilon\\in[0,1]$. For any $B\\subset G$ and $\\eta\\in[0,1]$ let $f:B\\to\\bbc$ and $\\omega:\\widehat{G}\\to\\bbr_+$ be supported on $\\widehat{G}$. Then for all integers $m\\geq 1$\" together with the printed inequality for $E_{2m}(\\omega,\\Delta_\\epsilon(B))$. Both quantify over a finite abelian group $G$, model $\\widehat{G}$ equivalently via `Additive (AddChar G Circle)` and `AddChar G ℂ` (which is always finite when $G$ is finite), use the same $L^1$, $L^{2m/(2m-1)}$, Fourier spectrum $\\Delta_\\epsilon(B)$, and $E_{2m}$ definitions, and preserve the printed support condition $\\omega:\\widehat{G}\\to\\bbr_+$ without adding a restriction to $\\Delta_\\eta(f)$.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3491.claim_2 uses `DeltaEtaSet G ε B` and `l1Norm B f`, whereas Audit.A3491s2.claim_1 uses `spectrumOf ((B : Set G).indicator ...) ε` and `lpNormC f 1` with different underlying definitions.",
-      "why": "Lemma 4.1 prints `E_{2m}(\\omega,\\Delta_\\epsilon(B))` and `\\norm{f}_1`, which Audit.A3491.claim_2 follows using `DeltaEtaSet G ε B` and `l1Norm B f`.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3491.claim_16": {
@@ -35760,9 +35690,6 @@
   "A3454s3.claim_1": {
    "original": "If $G$ is a generator matrix for the $[n, k]$ linear code $\\mathcal C$, then $\\mathcal C$ is an Euclidean (resp. a Hermitian) self-orthogonal code if and only if the $k \\times k$ matrix $G G^{T}$ (resp. $G\\overline{G}^{T}$) is the zero matrix."
   },
-  "A3471s8.claim_1": {
-   "original": "If $\\|\\x\\|_p\\le b$ and $\\|\\w\\|_q\\le a$, where $2\\le p<\\infty$ and $1/p+1/q=1$, then $\\forall\\gamma>0$, $\\log_2 \\cN_\\infty(\\cL,\\gamma,n)\\le 36(p-1)\\frac{a^2b^2}{\\gamma^2}\\log_2[2\\lceil 4ab/\\gamma+2\\rceil+1]$."
-  },
   "A3555s1.claim_1": {
    "original": "Let $G=(V,E)$ be an $h$-uniform hypergraph and $\\mu$ a finite non-atomic measure on $V$. If a collection of $h$ measurable vertex subsets $(W_1,\\ldots,W_h)$ with $d(W_1,\\ldots,W_h) = c$ is not $(\\delta,\\gamma)$-superregular, then there are subsets $Z_i \\subseteq W_i$ for $1 \\leq i \\leq h$ such that $\\mu(Z_1)\\ldots\\mu(Z_h) \\geq \\frac{\\delta\\gamma}{2^h} \\mu(W_1)\\cdots\\mu(W_h)$ and $d(Z_1,\\ldots,Z_h) \\geq c+(c-2\\delta)\\frac{\\gamma}{1-\\gamma}$."
   },
@@ -45636,6 +45563,9 @@
   },
   "A3473s16.claim_1": {
    "original": "Let $p=3$ and $m=9$, and $k=3$. Then the code $\\mathcal{C}$ is a $[19682,18,12879]$ code over $\\mathrm{GF}(3)$ with the weight enumerator $1+ 7439796^{12636}+373072310 x^{13122}+6908382 x^{13608}$."
+  },
+  "A3471s8.claim_1": {
+   "original": "If $\\|\\mathbf{x}\\|_p\\le b$ and $\\|\\mathbf{w}\\|_q\\le a$, where $2\\le p<\\infty$ and $1/p+1/q=1$, then $\\forall\\gamma>0$, $\\log_2 \\mathcal{N}_\\infty(\\mathcal{L},\\gamma,n)\\le 36(p-1)\\frac{a^2b^2}{\\gamma^2}\\log_2[2\\lceil 4ab/\\gamma+2\\rceil+1]$."
   }
  }
 }

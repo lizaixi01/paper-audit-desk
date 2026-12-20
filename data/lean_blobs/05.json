@@ -28892,45 +28892,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "failed to synthesize instance of type class\n  Max Type\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Min Type\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Unknown constant `Nat.sInf`"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3804 fixes a single `V` and concludes `C.card ≤ Gc/u` (with `Gc/u = nkGaussian q N ell/u`), whereas Audit.A3804s6 quantifies `∀ V ∈ gras F W ℓ` and concludes `Nat.card ↥C ≤ Nat.card ↥(gras F W ℓ) / Nat.card ↥(sph ",
-     "Type mismatch\n  hA\nhas type\n  Audit.A3804.claim_6\nbut is expected to have type\n  Audit.A3804s6.claim_1",
-     "Type mismatch\n  hB\nhas type\n  Audit.A3804s6.claim_1\nbut is expected to have type\n  Audit.A3804.claim_6"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "1) Hypotheses: Audit.A3804.claim_6 adds `0 < t` and `t ≤ ell` and uses `nkExactMin C D` with `2*t ≤ D`, whereas Audit.A3804s6.claim_1 only assumes `C ⊆ gras F W ℓ` and `minDist F W C ≥ 2 * t` (allowing `t = 0`, `t > ℓ`, and empty `C` at `t = 0`). 2) Exponents: claim_6 uses truncated `ℕ` subtraction `(ell-s)*(N-s-ell)` and `(ell-t+1)*(N-t-ell+1)`, whereas claim_1 uses `ℤ` subtraction `((ℓ : ℤ) - (sOf t : ℤ)) * ((Module.finrank F W : ℤ) - (sOf t : ℤ) - (ℓ : ℤ))` and `((ℓ : ℤ) - (t : ℤ) + 1) * ((Module.finrank F W : ℤ) - (t : ℤ) - (ℓ : ℤ) + 1)`. 3) Middle covering term: claim_6 guards division with `nkCoverMiddle q N ell t : Option ℝ` (skipping the inequalities when `divisor = 0`), whereas claim_1 divides directly in `ℚ`. 4) Code `C'` bound: claim_6 includes `(1/((16:ℝ)*t))*(q:ℝ)^((ell-t+1)*(N-t-ell+1)) < (C'.card:ℝ)` alongside bounds on `C.card` and uses `ncCodeSeparation C' (2*t)`, whereas claim_1 puts no cardinality bound on `C'` and uses `minDist F W C' ≥ 2 * t`.",
-      "why": "Theorem 6 states \"Let $\\mathcal{C}$ be a collection of spaces in $\\mathcal{P}(W,\\ell)$ such that $D(\\mathcal{C}) \\geq 2t$, and let $s=\\lfloor \\frac{t-1}{2} \\rfloor$\" and \"there exists a code $\\mathcal{C}'$ with distance $D(\\mathcal{C}')\\geq 2t$ such that $|\\mathcal{C}'|$ is lower bounded by $|\\mathcal{C}|\\geq ...$ (and Section 3.2 defines a code as \"a nonempty subset of $\\mathcal{P}(W)$\"). Neither version matches all printed words: Audit.A3804.claim_6 adds unstated hypotheses `0 < t` and `t ≤ ell`, skips the middle covering inequality via `Option ℝ` when the denominator vanishes, and uses truncated `ℕ` subtraction in the exponents, while Audit.A3804s6.claim_1 drops the prose lower bound on $|\\mathcal{C}'|$, omits nonemptiness of `C` at `t = 0`, and computes `sOf 0 = 0` in `ℕ` instead of $\\lfloor -1/2 \\rfloor = -1$.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3804.claim_6 uses Finset and mixes C and C' in the covering bound ((C.card:ℝ) ≥ Gc/w), whereas Audit.A3804s6.claim_1 uses Set and uses C instead of C' inside the existential quantifier for C' ((Nat.card ↥C : ℚ) ≥ ...).",
-      "why": "The paper states 'there exists a code $\\mathcal{C}'$ with distance $D(\\mathcal{C}') \\geq 2t$ such that $|\\mathcal{C}'|$ is lower bounded by', but both Lean statements incorrectly apply parts of the covering bound to the original code C instead of C'.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3804.claim_24": {
@@ -29640,37 +29601,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean defines eigvals using only x ≠ 0, so scaling an eigenvector rescales λ and the eigenvalue set is unbounded; its sSup is not the largest ℓ²-eigenvalue. The paper treats ℓ²-eigenvalues as stationary values on the unit ℓ²-sphere \\eqref{l2sphere}, and in the symmetric case writes λ = max_{‖z‖₂=1} S(z,z,z) as the relevant largest eigenvalue in Section on symmetric tensor eigenvalue (around Theorem symm_evalue_nphard_thm).\n- Lean defines singvals using only u,v,w ≠ 0, so scaling singular vectors rescales σ and the singular-value set is unbounded; its sSup is not the largest ℓ²-singular value. The paper derives ℓ²-singular values as stationary values on products of unit ℓ²-spheres in Section sec:SVP, states the spectral norm is attained on ‖x‖₂=‖y‖₂=‖z‖₂=1 and is thus an ℓ²-singular value, and in the best rank-1 discussion writes σ = max over unit u,v,w of ⟨A,u⊗v⊗w⟩.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`Audit.A3816.claim_101` assumes only `hlSymmetricCubic A`, namely `A i j k = A j i k` and `A i j k = A i k j`, whereas `Audit.A3816s101.claim_1` assumes the strictly stronger `symm3 S`, requiring all six permutation equa",
-     "禁止使用 sorry（第 45、46、48 行，首处第 45 行第 9 列：sorry）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First quantifies over rational tensors (`∀ A : Fin n → Fin n → Fin n → ℚ`) and defines `IsGreatest (hlLargestPrintedSingularValues A) σ ∧ IsGreatest (hlLargestPrintedEigenValues A) lambda` via the unnormalized equations `hlPrintedSingularValue 1` (`u≠0 ∧ v≠0 ∧ w≠0`) and `hlEigenvector` (`x≠0`); second quantifies over real tensors (`∀ S : t3 n` where `t3 n := Fin n → Fin n → Fin n → ℝ`), defines `sig = largestL2Singval S ∧ sig = largestL2Eigval S` via `sSup {r | ∃ z, l2sq z = 1 ∧ r = triForm S z z z}` and `sSup {r | ∃ u v w, l2sq u = 1 ∧ l2sq v = 1 ∧ l2sq w = 1 ∧ r = triForm S u v w}`, and explicitly asserts `bestRank1Dist S = bestSymRank1Dist S`.",
-      "why": "Definitions \\ref{def:Eigl2} and \\ref{def:Sing} define $\\ell^2$-eigenvalues and $\\ell^2$-singular values solely via (3) and (15) with \"$\\mathbf{0} \\neq \\mathbf{x}\\in\\mathbb{F}^{n}$\" and \"$\\mathbf{u},\\mathbf{v},\\mathbf{w}$ are all nonzero\"—without unit-norm constraints (indeed §1.2 notes \"if $(\\lambda,\\mathbf{x})$ is an eigenpair, then so is $(t\\lambda,t\\mathbf{x})$ for any $t \\neq 0$\")—and §1.3 states \"Inputs will be rational numbers\" for the complexity problems in Theorem \\ref{thm:symmresults}. The first version follows these printed definitions as written (even though the missing normalization makes the printed greatest-value claim false), whereas the second silently repairs the paper by redefining largest $\\ell^2$-eigenvalues and $\\ell^2$-singular values as suprema of `triForm` on the unit $\\ell^2$-sphere.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3816.claim_101 uses IsGreatest and IsLeast for extremal values and rational tensors with hlSymmetricCubic over 0 < n, whereas Audit.A3816s101.claim_1 uses sInf equalities (bestRank1Dist S) and symm3 over real tensors with 1 ≤ n.",
-      "why": "Neither version matches the paper's exact formulation, as both introduce unstated attainment conditions (IsLeast) or modify the tensor domain and symmetry definitions.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3770s24.claim_1": {
@@ -47059,6 +46989,15 @@
   },
   "A2606s7.claim_1": {
    "original": "Now we show that $W',\\widetilde{W}_m$ are unbiased for any $m\\in\\{1,2,\\ldots,f\\}$, where $\\widetilde{W}_1,\\ldots,\\widetilde{W}_f$ are the mutually unbiased weighing matrices constructed in Theorem 3.3 ($t=n$ case). Thus, Proposition 2.2 is obtained."
+  },
+  "A2185s16.claim_1": {
+   "original": "Let $I=I_{d;a_1,\\ldots,a_n}\\subset S$ be an ideal of Veronese type satisfying (8) and $A\\subset[n]$ with $P_A\\in\\operatorname{Ass}^{\\infty}(I)$. Then the index of stability of $P_A$ is equal to $\\lceil\\frac{|A|-1}{\\sum_{i=1}^n a_i-d}\\rceil$. In particular, $\\operatorname{astab}(I)=\\lceil\\frac{n-1}{\\sum_{i=1}^n a_i-d}\\rceil$, and $\\operatorname{astab}(I)\\leq n-1$."
+  },
+  "A2185s9.claim_1": {
+   "original": "Let $\\mathcal{F}$ be a subset of $2^{[n]}$ such that $\\emptyset\\notin\\mathcal{F}$. Assume $A\\cup B\\in\\mathcal{F}$ for all $A,B\\in\\mathcal{F}$ with $A\\cap B\\neq\\emptyset$. Then there exists a transversal polymatroidal ideal $I$ such that $\\operatorname{Ass}(I)=\\{P_A:A\\in\\mathcal{F}\\}$. Conversely, for any transversal polymatroidal ideal $I$, $\\{A\\subset[n]:P_A\\in\\operatorname{Ass}(I)\\}$ satisfies this condition."
+  },
+  "A3465s6.claim_1": {
+   "original": "For any $\\delta > 0$ and any natural number $k$, there is $\\eta > 0$ such that if $U_1, \\dots, U_k, U_{k+1}, \\dots, U_{k+\\ell}$ are (not necessarily distinct) vertex sets with $(U_i, U_{i'})$ $\\eta$-regular of density $d_{i, i'}$ for all $1 \\le i < i' \\le k$ and $1 \\le i \\le k < i' \\le k+\\ell$ and $d_{i, i'} \\ge \\delta$ for all $1 \\le i < i' \\le k$, then there is a copy of $K_k$ with vertex $u_i \\in U_i$ for each $1 \\le i \\le k$ which is contained in at least $\\sum_{j=1}^\\ell (\\prod_{i=1}^k d_{i, k+j} - \\delta)|U_{k+j}|$ labeled copies of $K_{k+1}$ with vertex $u_{k+1}$ in $\\cup_{j=1}^\\ell U_{k+j}$."
   }
  }
 }

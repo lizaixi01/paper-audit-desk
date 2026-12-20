@@ -21577,36 +21577,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_12` quantifies over `(n d : ℕ) (hd : 1 ≤ d)` and complex matrices on `Fin n`, whereas `claim_1` quantifies over arbitrary `V` with real matrices and `(d : ℕ)` but no hypothesis `1 ≤ d`.",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "1) First adds `(hd : 1 ≤ d)` and indexes column 1 by `P j ⟨1, Nat.lt_succ_of_le hd⟩`, whereas Second quantifies over all `d : ℕ` (allowing `d = 0`) and uses `oneFin d := ⟨1 % (d + 1), ...⟩` in `Pmat i (oneFin d)` (which evaluates at `A 0` when `d = 0`). 2) First quantifies over `n : ℕ` (allowing `n = 0`), whereas Second requires `[Nonempty V]` (`n ≥ 1`). 3) First quantifies `p` existentially inside `IsAssociationScheme` and `IsMetricScheme A`, whereas Second takes `p` as a top-level parameter in `IsAssocScheme d A p` and `IsMetricScheme p`.",
-      "why": "Theorem 3.2 says \"Given an association scheme {A_0,...,A_d}\" without explicitly stating d ≥ 1 or n ≥ 1, while (3.2) writes \"E_j = \\frac{1}{n} \\sum_{i=0}^d Q_{ij} A_i\" (requiring n ≥ 1) and the definition of P-polynomial refers to \"the eigenvalues of A_1\" (requiring d ≥ 1 for A_1 to exist). First enforces `1 ≤ d` (matching \"A_1\") but allows `n = 0` (contrary to `1/n` in (3.2)), whereas Second enforces `[Nonempty V]` (`n ≥ 1`) but allows `d = 0` via the unprinted `1 % (d + 1)` workaround that replaces `A_1` with `A_0`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3528.claim_12 uses IsAssociationScheme A whereas Audit.A3528s12.claim_1 uses IsAssocScheme d A p, where p is explicitly quantified and passed as a parameter in claim_1 and IsAssocScheme, whereas IsAssociationScheme in claim_12 existentially quantifies over intersection numbers within IsMetricScheme or assumes association scheme properties without explicitly passing p to IsAssociationScheme.",
-      "why": "The paper defines an association scheme with intersection numbers p_{ij}^k in Section 3, and Audit.A3528.claim_12 matches the paper's development by defining association schemes and metric schemes without requiring an explicit external p parameter in the association scheme definition itself.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3529.claim_1": {
@@ -36322,9 +36292,6 @@
   "A3807s105.claim_1": {
    "original": "(iii)~Similar arguments eliminate the parameters $[[7,0,4]]$, $[[15,4,5]]$, $[[15,7,4]]$, $[[16,8,4]]$, $[[19,3,3]]$, $[[22,14,4]]$ and $[[25,0,10]]$."
   },
-  "A3424s6.claim_1": {
-   "original": "Let $q$ be an odd prime, and let $m \\geq 4$. When $m$ is odd, all the codewords of $\\tilde{\\C}_{\\delta_2}$ with minimum weight $\\tilde{d}=\\delta_2+1$ are those $\\bc_{(a,b)}$ such that \\begin{itemize}\\item $ab \\neq 0$ and $\\eta'(-a)\\eta\\left(\\tr\\left(a x_0^{1+q^{(m+1)/2}}\\right) \\right)=1$ if $q \\equiv 1 \\pmod{4}$, where $x_0$ is the unique solution of $a^{q^{(m+1)/2}}x^{q}+ax+b^{q^{(m+1)/2}}=0$; and \\item $ab \\neq 0$ and $\\iota^{3m+1}\\eta'(-a)\\eta\\left(\\tr\\left(a x_0^{1+q^{(m+1)/2}}\\right) \\right)=1$ if $q \\equiv 3 \\pmod{4}$, where $x_0$ is the unique solution of $a^{q^{(m+1)/2}}x^{q}+ax+b^{q^{(m+1)/2}}=0$. \\end{itemize} When $m$ is even, all the codewords of $\\tilde{\\C}_{\\delta_2}$ with minimum weight $\\tilde{d}=\\delta_2+1$ are those $\\bc_{(a,b)}$ such that $a^{q^{m/2}}+a \\neq 0$, $b \\neq 0$ and $$ \\tr\\left( \\frac{ab^{1+q^{m/2}}}{(a^{q^{m/2}}+a)^2} \\right) \\neq 0. $$"
-  },
   "A3478s21.claim_1": {
    "original": "$\\sum_{k \\in \\mathbb{Z}/aH\\mathbb{Z}} |S_H(\\frac{k}{aH})|^4 \\ll_{\\eps,a} \\frac{1}{\\log^4 H}$."
   },
@@ -48227,6 +48194,12 @@
   },
   "A3555s16.claim_1": {
    "original": "Assume that $n$ is divisible by $6$. Given any set of $n$ points in the plane, there are three concurrent lines that divide the plane into $6$ angular regions, each containing roughly the same number of points. More precisely, there are disjoint $\\frac{n}{6}$-element point sets $S_1,\\ldots,S_6$ such that $S_i$ is contained in the closure of region $i$."
+  },
+  "A3424s6.claim_1": {
+   "original": "Let $q$ be an odd prime, and let $m \\geq 4$. When $m$ is odd, all the codewords of $\\tilde{\\mathcal{C}}_{\\delta_2}$ with minimum weight $\\tilde{d}=\\delta_2+1$ are those $\\mathbf{c}_{(a,b)}$ such that $ab \\neq 0$ and $\\eta'(-a)\\eta(\\mathrm{Tr}(a x_0^{1+q^{(m+1)/2}}))=1$ if $q \\equiv 1 \\pmod{4}$, where $x_0$ is the unique solution of $a^{q^{(m+1)/2}}x^q+ax+b^{q^{(m+1)/2}}=0$; and $ab \\neq 0$ and $\\iota^{3m+1}\\eta'(-a)\\eta(\\mathrm{Tr}(a x_0^{1+q^{(m+1)/2}}))=1$ if $q \\equiv 3 \\pmod{4}$, where $x_0$ is the unique solution of $a^{q^{(m+1)/2}}x^q+ax+b^{q^{(m+1)/2}}=0$. When $m$ is even, all the codewords of $\\tilde{\\mathcal{C}}_{\\delta_2}$ with minimum weight $\\tilde{d}=\\delta_2+1$ are those $\\mathbf{c}_{(a,b)}$ such that $a^{q^{m/2}}+a \\neq 0$, $b \\neq 0$ and $\\mathrm{Tr}(ab^{1+q^{m/2}}/(a^{q^{m/2}}+a)^2) \\neq 0$."
+  },
+  "A3443s22.claim_1": {
+   "original": "Let $q=p^s$. Let $t$ be an odd prime and $\\ell$ be a positive integer. Assume that the multiplicative order of $q$ modulo $t^\\ell$ is $t^d$, where $0\\le d<\\ell$. Define $m=t^d$ and $N=(q^m-1)/t^j$ for any $j$ with $1\\le j\\le\\ell$. If $j\\le\\ell-d$, then $\\C(r,N)$ is a $[t^j, 1, t^j]$ constant-weight code with weight enumerator $1+(q-1)x^{t^j}$. If $j>\\ell-d$, then $\\C(r,N)$ is a $[t^j, t^{j-(\\ell-d)}]$ cyclic code with weight enumerator $\\sum_{w=0}^{t^{r-\\ell+d}} \\binom{t^{j-\\ell+d}}{w} x^{t^{\\ell-d}w}$."
   }
  }
 }

@@ -20150,43 +20150,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Unknown constant `Module.card_eq_pow_card_finrank`",
-     "Application type mismatch: The argument\n  x\nhas type\n  K\nof sort `Type u_1` but is expected to have type\n  ?m.68 x\nof sort `Type` in the application\n  Audit.A3424.quadChar x",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  b ≥ 0\n  a ≥ 4\nwhere\n a := ↑m\n b := ↑q / 2"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean statements are logically equivalent formalizations of Theorem 5 (\"Let $q$ be an odd prime, and let $m \\geq 4$. When $m$ is odd, ... $ab \\neq 0$ and $\\eta'(-a)\\eta(\\tr(a x_0^{1+q^{(m+1)/2}}))=1$ if $q \\equiv 1 \\pmod{4}$ ... $\\iota^{3m+1}\\eta'(-a)\\eta(\\tr(a x_0^{1+q^{(m+1)/2}}))=1$ if $q \\equiv 3 \\pmod{4}$ ... When $m$ is even, ... $a^{q^{m/2}}+a \\neq 0$, $b \\neq 0$ and $\\tr(ab^{1+q^{m/2}}/(a^{q^{m/2}}+a)^2) \\neq 0$\"), differing only in equivalent reformulations (`Odd q` vs `q % 2 = 1`, `Module.finrank F K = m` vs `Fintype.card K = q ^ m`, `∃ y, y ^ 2 = x` vs `IsSquare x`, `a * b ≠ 0` vs `a ≠ 0 ∧ b ≠ 0`, and factoring the `q % 4 = 1` and `q % 4 = 3` cases inside vs outside the existential quantifier).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3424.claim_6 places the parameters and quantifiers inside the claim function/def, whereas Audit.A3424s6.claim_1 uses universal quantification over q, m, K, F inside claim_1, and furthermore differs in how quadChar is defined (using IsSquare vs explicit ∃ y : E, y ^ 2 = x) and the structure of the conditional branches.",
-      "why": "Both Lean statements deviate from the exact formalisation structure of Theorem 5 and its definitions in the paper; Audit.A3424 structures parameters as function arguments while Audit.A3424s6 quantifies them inside the proposition, and their definitions of quadratic character and helper functions differ.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A3424.claim_12": {

@@ -4,46 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3551s4
 
-noncomputable def spanDim (p : ℕ) (K : Type) [Field K] [Algebra (ZMod p) K]
-    (s : Set K) : ℕ :=
-  Module.finrank (ZMod p) (Submodule.span (ZMod p) s)
-
-def genericMatrix (p q r : ℕ) (M : Matrix (Fin q) (Fin r) (ZMod p)) : Prop :=
-  ∀ (k : ℕ) (σ : Fin k ↪ Fin q) (τ : Fin k ↪ Fin r), (M.submatrix σ τ).det ≠ 0
-
-def rSubsets (n r : ℕ) : Finset (Finset (Fin n)) :=
-  (Finset.univ : Finset (Fin n)).powersetCard r
-
-def cliqueImage (q r n : ℕ) (φ : Fin q → Fin n) : Finset (Finset (Fin n)) :=
-  (Finset.image φ Finset.univ).powersetCard r
-
-def cliqueSet (q r n : ℕ) (G : Finset (Fin n) → ℕ) :
-    Set (Finset (Finset (Fin n))) :=
-  {Q' | ∃ φ : Fin q → Fin n, Function.Injective φ ∧
-      Q' = cliqueImage q r n φ ∧ ∀ e ∈ Q', G e > 0}
-
-noncomputable def colourSet (p : ℕ) (K : Type) [Field K] [Algebra (ZMod p) K]
-    (n r z : ℕ) (f : Fin z → (Fin n → K)) (e : Finset (Fin n)) : Set (Fin z) :=
-  {j | spanDim p K ((f j) '' (e : Set (Fin n))) = r}
-
+open Classical
+def generic {p q r : ℕ} (M : Matrix (Fin q) (Fin r) (ZMod p)) : Prop :=
+  ∀ (k : ℕ) (i : Fin k ↪ Fin q) (j : Fin k ↪ Fin r),IsUnit (M.submatrix i j).det
+noncomputable def dimSpan (p : ℕ) {K : Type} [Field K] [Algebra (ZMod p) K] (S : Finset K) : ℕ :=
+  Module.finrank (ZMod p) (Submodule.span (ZMod p) (S : Set K))
 def claim_1 : Prop :=
-  ∀ (q r n p a z : ℕ) (K : Type) [Field K] [Fintype K] [Algebra (ZMod p) K]
-    [Fact (Nat.Prime p)] (M : Matrix (Fin q) (Fin r) (ZMod p))
-    (f : Fin z → (Fin n → K)) (G : Finset (Fin n) → ℕ) (φ : Fin q → Fin n)
-    (y : Fin r → K) (e : Finset (Fin n)) (j : Fin z),
-    1 ≤ r → r < q →
-    2 ^ (8 * q) < p → p < 2 ^ (9 * q) →
-    p ^ a < n * p ^ 2 → n * p ≤ p ^ a →
-    z = 2 ^ (50 * q ^ 3) →
-    Fintype.card K = p ^ a →
-    genericMatrix p q r M →
-    (∀ j : Fin z, Function.Injective (f j)) →
-    Function.Injective φ →
-    cliqueImage q r n φ ∈ cliqueSet q r n G →
-    e ∈ cliqueImage q r n φ →
-    j ∈ colourSet p K n r z f e →
-    (∀ i : Fin q, φ i ∈ e → f j (φ i) = ((M.map (algebraMap (ZMod p) K)).mulVec y) i) →
-    (∀ e' ∈ cliqueImage q r n φ, j ∈ colourSet p K n r z f e') ∧
-    Function.Injective ((M.map (algebraMap (ZMod p) K)).mulVec y)
+  ∀ q r n a p : ℕ,1≤r → r<q →
+    Nat.Prime p → 2^(8*q)<p → p<2^(9*q) → 2≤a → p^(a-2)<n → n≤p^(a-1) →
+    ∀ (K : Type) [Field K] [Fintype K] [Algebra (ZMod p) K],
+    letI := Classical.decEq K
+    Module.finrank (ZMod p) K=a →
+      ∀ M : Matrix (Fin q) (Fin r) (ZMod p),generic M →
+      ∀ f : Fin n → K,Function.Injective f →
+      ∀ (φ : Fin q ↪ Fin n) (I : Finset (Fin q)),I.card=r →
+      ∀ y : Fin r → K,
+        let v := (M.map (algebraMap (ZMod p) K)).mulVec y
+        dimSpan p ((I.image φ).image f)=r →
+        (∀ i∈I,f (φ i)=v i) →
+        (∀ I'∈Finset.powersetCard r (Finset.univ : Finset (Fin q)),
+          dimSpan p ((I'.image φ).image f)=r) ∧ Function.Injective v
 
 end Audit.A3551s4
