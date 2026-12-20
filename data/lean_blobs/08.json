@@ -25178,6 +25178,37 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Corollary 3.6 as printed states the Gaussian mechanism satisfies ((sΔf/σ)^2/2, sΔf)-CDP, omitting the division by σ in the second parameter. The paper's own Gaussian-is-CDP theorem sets τ = Δf/σ, and applying group sensitivity sΔf immediately gives τ = sΔf/σ (the Lean repair proves this version), so the printed text is a missing-symbol slip. The main theorems and contributions are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "year": 2016
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: U=Bool, n=1, s=1, Δf=1, σ=1/2,\n          f(true)=1, f(false)=0, Hamming distance 1.\nDistributions: N(1, 1/4) and N(0, 1/4).\nPrivacy-loss mean: actual=2, allowed mu=2 (mean condition holds: True).\nCentered privacy-loss variance: 4.\nPrinted parameters imply tau=1, so tau^2=1.\nAt lambda=1: actual log-MGF=2, printed log-bound=1/2.\nEquivalently, the MGF is exp(2) versus the required upper bound exp(1/2).\nExact rational comparison: 2 > 1/2; the subgaussian condition fails.\nThe actual centered privacy loss is N(0,4), whose minimal squared subgaussian parameter is 4, not 1.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n\ndef fs(x: Fraction) -> str:\n    if x.denominator == 1:\n        return str(x.numerator)\n    return f\"{x.numerator}/{x.denominator}\"\n\n\ndef main() -> None:\n    # Counterexample instance (matching the Lean refutation):\n    # U = Bool, n = 1, s = 1, Δf = 1, σ = 1/2,\n    # f(true) = 1, f(false) = 0, and the two databases differ in one row.\n    Delta_f = Fraction(1, 1)\n    sigma = Fraction(1, 2)\n    s = Fraction(1, 1)\n    a = Fraction(1, 1)  # f(x)\n    b = Fraction(0, 1)  # f(y)\n\n    # Gaussian mechanism: N(a, sigma^2) versus N(b, sigma^2).\n    variance = sigma * sigma  # 1/4\n\n    # The privacy-loss random variable L under N(a, variance):\n    # L(X) = log(density_a(X) / density_b(X)).\n    # Its mean is (a-b)^2 / (2*variance).\n    mean_L = (a - b) ** 2 / (2 * variance)\n\n    # After centering, L - E[L] = ((a-b)/variance) * (X-a).\n    # Since Var(X) = variance, its variance is (a-b)^2 / variance.\n    centered_variance = (a - b) ** 2 / variance\n\n    # The printed corollary uses:\n    # mu = ((s * Δf / σ)^2) / 2,  tau = s * Δf.\n    mu_printed = (s * Delta_f / sigma) ** 2 / 2\n    tau_printed = s * Delta_f\n\n    # CDP's subgaussian condition, checked at λ = 1:\n    # E[exp(λ(L-E[L]))] <= exp(λ^2 * tau^2 / 2).\n    # For a centered normal with variance V, the left side is exp(V*λ^2/2).\n    lam = Fraction(1, 1)\n    actual_log_mgf = centered_variance * lam * lam / 2\n    printed_log_bound = tau_printed * tau_printed * lam * lam / 2\n\n    mean_ok = mean_L <= mu_printed\n    mgf_ok = actual_log_mgf <= printed_log_bound\n    fails = (not mean_ok) or (not mgf_ok)\n\n    print(\"Instance: U=Bool, n=1, s=1, Δf=1, σ=1/2,\")\n    print(\"          f(true)=1, f(false)=0, Hamming distance 1.\")\n    print(\"Distributions: N(1, 1/4) and N(0, 1/4).\")\n    print(f\"Privacy-loss mean: actual={fs(mean_L)}, allowed mu={fs(mu_printed)} \"\n          f\"(mean condition holds: {mean_ok}).\")\n    print(f\"Centered privacy-loss variance: {fs(centered_variance)}.\")\n    print(f\"Printed parameters imply tau={fs(tau_printed)}, so tau^2=1.\")\n    print(f\"At lambda=1: actual log-MGF={fs(actual_log_mgf)}, \"\n          f\"printed log-bound={fs(printed_log_bound)}.\")\n    print(f\"Equivalently, the MGF is exp({fs(actual_log_mgf)}) versus \"\n          f\"the required upper bound exp({fs(printed_log_bound)}).\")\n    print(f\"Exact rational comparison: {fs(actual_log_mgf)} > \"\n          f\"{fs(printed_log_bound)}; the subgaussian condition fails.\")\n    print(\"The actual centered privacy loss is N(0,4), whose minimal \"\n          \"squared subgaussian parameter is 4, not 1.\")\n    print(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 3 节的 Corollary 3.6（Group CDP for the Gaussian Mechanism），在 U=Bool、n=1、s=1、Δf=1、σ=1/2 且相邻数据库上的 f 值分别为 1 和 0 时，λ=1 的中心化隐私损失矩母函数上界应为 exp(1/2)，实际为 exp(2)。",
+    "at": "2026-12-20T11:34:04Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:34:04Z"
    }
   },
   "A3633.claim_12": {
@@ -48062,6 +48093,16 @@
   "A7671.claim_1": {
    "original": "The number of spanning subgraphs of $A(n)$ which consist of two trees such that one hub edge with its two hub vertices belongs to one tree while the third hub vertex of $A(n)$ is in the other tree equals $a_n$. (b) The number of spanning subgraphs of $A(n)$ such that they contain just one hub edge and one hub vertex which is connected to one of the hub vertices of this edge through edges of the tree is $b_n$. (c) The number of spanning subgraphs of $A(n)$ that include two hub edges is $a_n$.",
    "plain": "先把对象写清楚。$A(n)$ 按 Definition 1 用逐代插点构造：$A(0)=K_3$（顶点编号 0,1,2 为三个 hub 顶点），每一代把新顶点插入上一代新产生的每个三角形面；Lean 里 paGen/paEdges/paApollonian 就是这个构造，paHub n i 是第 i 个 hub 顶点（0,1,2）。$a_n$ 是类 $A_n$ 的基数：生成子图是 forest、三个 hub 两两不在同一棵树、且每个顶点都与某个 hub 连通（等价于恰有三棵树且每棵含一个 hub）。$b_n$ 是类 $B_n$ 的基数：forest、恰有两棵树、hub 0 与 hub 1 在同一棵、hub 2 在另一棵、且不含任何 hub 边（$B'_n,B''_n$ 由对称性也是 $b_n$）。\n\n读法：原文 (a) 的 “one hub edge”、(b) 的 “just one hub edge”、(c) 的 “two hub edges” 按字面理解为“存在/任意一条（两条）hub 边”，而不是像 Figure 6 那样预先固定某一条 hub 边。Lean 的 paClassD 把三种 hub 边情形（01、02、12）并起来；paClassE 要求 forest、恰含一条 hub 边、第三个 hub 与该 hub 边某个端点同分量（论文 “through edges of the tree”）；paClassF 要求至少含两条不同的 hub 边（若理解为“恰含两条”，反证仍成立：n=0 时为 3 而非 1）。\n\n反例（按印刷文字）：$n=0$ 时 $A(0)=K_3$，$a_0=1$——类 $A_0$ 里只有空图（任何一条边都是 hub 边，会把两个 hub 放进同一棵树），Lean 中已证 paA_zero : paA 0 = 1。而 $D_0$ 至少有三个元素：单边子图 {01}、{02}、{12} 都恰有两棵树、含一条 hub 边且其两端在一棵树、第三个 hub 在另一棵树；Lean 中已证 paD_zero_ge : 3 ≤ paD 0。于是 (a) 在 $n=0$ 失败，整条 Lemma 2.2 的合取不成立。同理 (c) 在 $n=0$ 也失败：$K_3$ 中含至少两条 hub 边的生成子图有 4 个（三条二边路径加整个 $K_3$），不等于 $a_0=1$；另外按字面 (b) 在 $n=1$ 的计数是 6，也不等于 $b_1=1$（这两点仅为读数核对，未单独形式化）。\n\n结论：paper 证明里“remove the hub edge / add a hub edge”给出的双射只对 Figure 6 所画的固定 hub 边成立；若按固定边读，计数确为 $a_n$，但那是原文未写出的额外限定。本命题严格照印刷版写，故给反例 refute_claim_1；n=0 的反例已经足以否定整条 Lemma 2.2。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7671,
+     "verdict": "problem",
+     "note": "Lemma 2.2(a) says: “The number of spanning subgraphs ... which consist of two trees such that one hub edge with its two hub vertices belongs to one tree while the third hub vertex ... is in the other tree equals a_n,” while the Lean union over all three hub pairs counts three subgraphs at n = 0 although paA(0) = 1. For part (b), the proof obtains class B_n by deleting the hub edge, so all vertices must lie in the resulting two trees; paClassE instead permits arbitrary disconnected vertices outside the hub component. For part (c), the claimed bijection deletes two hub edges from a spanning-tree configuration, but paClassF merely requires at least two hub edges and imposes neither acyclicity nor spanning connectivity or the fixed-pair convention; at n = 0 it already holds for four subgraphs rather than one.",
+     "readback": "The Lean asserts, for every natural number n, three cardinality equalities for subgraphs H of the constructed Apollonian graph on Fin(paV n), with vertices 0, 1, and 2 designated as the hubs. First it counts acyclic H consisting of exactly two tree components, with an edge between one pair of hubs and the third hub in the other component, summed over all three possible hub pairs, and identifies this with the three-component class paClassA. Second it counts acyclic H having exactly one hub edge and a path from the third hub to an endpoint of that edge, without requiring the remaining vertices to belong to that component, and identifies this with paClassB, which has hubs 0 and 1 in one tree, hub 2 in the other, all vertices covered, and no hub edges. Third it counts all subgraphs containing at least two of the three hub edges, allowing cycles, the third hub edge, and disconnected vertices, and identifies this with paClassA.",
+     "at": "2026-12-20T11:34:04Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "ZJYUESTC",

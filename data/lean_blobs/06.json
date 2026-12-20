@@ -26392,6 +26392,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 6.6 (the Alon–Krivelevich–Sudakov local-sparsity bound) is false as printed in a degenerate/unscaled regime: the Lean refutation uses a single-edge graph (Δ=1) and takes ζ exponentially small so that KΔ/log(1/ζ)<2, while the hypotheses still hold. Adding the standard sufficiently-large-Δ/scale-separation hypothesis repairs it, and all paper applications in Corollary 6.7 and the weak-stability theorem occur with large n and fixed local sparsity parameter. The proof of the main theorem, Theorem 1.1, does not rely on Theorem 6.6 (it uses the Molloy–Reed bound instead), so the main theorem and main contributions are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2023.198.2.2",
+      "venue": "Annals of Mathematics",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: G = K_2, V(G)={0,1}, E(G)={0,1}, Delta=1.\nParameters: K=1000000, zeta=10^(-1000000), 1/K=1/1000000.\nFor both vertices v, N(v) has one vertex, so e(G[N(v)]) = 0.\nExact local condition: 0 <= zeta*Delta^2 = 10^(-1000000).\nExact chromatic number: chi(G) = 2.\nPrinted upper bound: K*Delta/log(1/zeta)\n                   = 1000000/1000000*log(10) = 1/log(10) < 1/2.\nHence chi(G) = 2 does not satisfy chi(G) <= K*Delta/log(1/zeta).\nCONFIRMED\n",
+     "script": "# Self-contained check of the printed AKS local-sparsity bound\n# using only the Python standard library.\n\nfrom fractions import Fraction\nfrom itertools import product\n\n# ----------------------------------------------------------------------\n# The counterexample graph: G = K_2, with V(G) = {0, 1}.\n# The bound Delta is taken to be 1.\n# ----------------------------------------------------------------------\nvertices = (0, 1)\nedges = {frozenset((0, 1))}       # K_2 has one edge\n\ndef neighbours(v):\n    N = set()\n    for e in edges:\n        if v in e:\n            for u in e:\n                if u != v:\n                    N.add(u)\n    return N\n\ndegrees = {v: sum(1 for e in edges if v in e) for v in vertices}\nDelta_G = max(degrees.values())\nDelta = 1\n\nassert Delta_G <= Delta == 1\n\n# e(G[N(v)]) for each vertex.  For K_2 the open neighbourhood is a\n# one-vertex set, so there are no induced edges in it.\nlocal_edge_counts = {}\nfor v in vertices:\n    Nv = neighbours(v)\n    local_edge_counts[v] = sum(1 for e in edges if e.issubset(Nv))\n\nassert all(c == 0 for c in local_edge_counts.values())\n\n# ----------------------------------------------------------------------\n# Exact chromatic number by finite exhaustive search.\n# ----------------------------------------------------------------------\ndef chromatic_number(verts, edge_sets):\n    verts = list(verts)\n    for k in range(1, len(verts) + 1):\n        for colouring in product(range(k), repeat=len(verts)):\n            colour = {verts[i]: colouring[i] for i in range(len(verts))}\n            good = True\n            for e in edge_sets:\n                a, b = tuple(e)\n                if colour[a] == colour[b]:\n                    good = False\n                    break\n            if good:\n                return k\n    raise RuntimeError(\"unreachable\")\n\nchi_G = chromatic_number(vertices, edges)\nassert chi_G == 2\n\n# ----------------------------------------------------------------------\n# Choose explicit small parameters.\n#\n# Taking K = M and zeta = 10^(-M), and then letting M tend to infinity,\n# is compatible with any positive threshold hidden in the notation\n# \"0 < zeta, 1/K << 1\".  For a concrete exact instance we use M = 10^6.\n# ----------------------------------------------------------------------\nM = 1_000_000\nK_int = M\nK = Fraction(K_int, 1)\nzeta = Fraction(1, 10 ** M)       # exact rational\n\n# Check the local-sparsity hypothesis exactly:\n#   0 <= e(G[N(v)]) = 0 <= zeta * Delta^2 = zeta.\nzeta_Delta_sq = zeta * (Delta ** 2)\nfor v in vertices:\n    rhs = Fraction(local_edge_counts[v], 1)\n    assert Fraction(0, 1) <= rhs <= zeta_Delta_sq\n\n# ----------------------------------------------------------------------\n# Compare the two sides of the printed conclusion.\n#\n# Here Delta = 1 and 1/zeta = 10^M, so\n#\n#     K * Delta / log(1/zeta)\n#       = M / log(10^M)\n#       = 1 / log(10).\n#\n# Since e < 11/4 (provable from the exponential series), e^2 < 10,\n# hence log(10) > 2, and therefore 1/log(10) < 1/2.\n# Thus the printed conclusion would require chi(G) <= something < 1/2,\n# while chi(G) = 2.\n# ----------------------------------------------------------------------\nassert 11 * 11 < 4 * 4 * 10   # (11/4)^2 < 10, ensuring log(10) > 2\nassert Fraction(1, 2) < Fraction(chi_G, 1)\n\nprint(\"Instance: G = K_2, V(G)={0,1}, E(G)={0,1}, Delta=1.\")\nprint(\"Parameters: K=%d, zeta=10^(-%d), 1/K=%s.\" % (K_int, M, str(Fraction(1, K_int))))\nprint(\"For both vertices v, N(v) has one vertex, so e(G[N(v)]) = 0.\")\nprint(\"Exact local condition: 0 <= zeta*Delta^2 = 10^(-%d).\" % M)\nprint(\"Exact chromatic number: chi(G) = 2.\")\nprint(\"Printed upper bound: K*Delta/log(1/zeta)\")\nprint(\"                   = %d/%d*log(10) = 1/log(10) < 1/2.\" % (K_int, M))\nprint(\"Hence chi(G) = 2 does not satisfy chi(G) <= K*Delta/log(1/zeta).\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 6 节的定理 6.6（AKS 局部稀疏性界），在 ζ=10^{-1000000}、K=1000000、Δ=1、G=K_2 时，色数按该定理应不超过 KΔ/log(1/ζ)=1/ln(10)<1/2，实际色数为 2。",
+    "at": "2026-12-20T11:34:04Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:34:04Z"
    }
   },
   "A3635.claim_32": {

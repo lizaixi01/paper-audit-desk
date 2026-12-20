@@ -12740,6 +12740,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In §5, the first multinomial product is printed with denominator λ_{i1},…,λ_{im} (and the Lean representation selects only m Gamma factors), whereas the immediately preceding Gamma quotient sums over j=1,…,n; replacing m by n gives the true multinomial identity. This is an index slip in a side rearrangement and does not affect the paper's main Theorem 4.1.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s13398-020-00988-z",
+      "venue": "Revista de la Real Academia de Ciencias Exactas Físicas y Naturales Serie A Matemáticas",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: m=1, n=2, lambda=(1,1), t=2\nRow sums alpha = [2] ; column sums beta = [1, 1]\nLeft side f_(...;2)(t), computed from the paper's Gamma definition = 6\nRight side of the printed multinomial rearrangement = 12\nThe printed first row factor uses only lambda_i1,...,lambda_im; here it is Gamma(5)/Gamma(3)=12, whereas the Gamma definition gives Gamma(5)/(Gamma(3)Gamma(3))=6.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Standard library only; exact integer/Fraction arithmetic.\n\nfrom fractions import Fraction\nfrom math import factorial\n\ndef gamma_positive_int(z: int) -> int:\n    \"\"\"Exact Gamma(z) for a positive integer z: Gamma(z) = (z-1)!.\"\"\"\n    if not isinstance(z, int) or z <= 0:\n        raise ValueError(\"This counterexample only needs positive integer Gamma arguments\")\n    return factorial(z - 1)\n\ndef gamma_quotient(total_without_one: int, listed: list[int]) -> Fraction:\n    \"\"\"\n    Gamma(1 + total_without_one) / prod Gamma(1 + a), exactly.\n    \"\"\"\n    numerator = gamma_positive_int(1 + total_without_one)\n    denominator = 1\n    for a in listed:\n        denominator *= gamma_positive_int(1 + a)\n    return Fraction(numerator, denominator)\n\n# Counterexample taken from the Lean refutation of claim_35:\n# m = 1, n = 2, lambda_ij = 1, t = 2.\nm, n = 1, 2\nt = 2\nlam = [[1, 1]]  # Fin 1 -> Fin 2\n\n# Paper's auxiliary quantities alpha_i = row sums, beta_j = column sums.\nalpha = [sum(lam[i][j] for j in range(n)) for i in range(m)]\nbeta = [sum(lam[i][j] for i in range(m)) for j in range(n)]\n\n# Exact Gamma quotient f_{m,n;lambda,alpha,beta;2}(t), as defined in the paper.\nnumerator = 1\nfor a in alpha:\n    numerator *= gamma_positive_int(1 + a * t)\nfor b in beta:\n    numerator *= gamma_positive_int(1 + b * t)\n\ngrid_denominator = 1\nfor i in range(m):\n    for j in range(n):\n        grid_denominator *= gamma_positive_int(1 + lam[i][j] * t)\n\nlhs = Fraction(numerator, grid_denominator ** 2)\n\n# The printed multinomial rearrangement.  In the first product the printed\n# denominator is written as lambda_i1 t, ..., lambda_im t (only m entries),\n# even though the numerator runs over j = 1,...,n.\nrhs = Fraction(1, 1)\n\nfor i in range(m):\n    top = sum(lam[i][j] * t for j in range(n))\n    printed_row_entries = [lam[i][k] * t for k in range(m)]  # printed as ... lambda_im t\n    rhs *= gamma_quotient(top, printed_row_entries)\n\nfor j in range(n):\n    top = sum(lam[i][j] * t for i in range(m))\n    column_entries = [lam[i][j] * t for i in range(m)]\n    rhs *= gamma_quotient(top, column_entries)\n\nprint(\"Instance: m=1, n=2, lambda=(1,1), t=2\")\nprint(\"Row sums alpha =\", alpha, \"; column sums beta =\", beta)\nprint(\"Left side f_(...;2)(t), computed from the paper's Gamma definition =\", lhs)\nprint(\"Right side of the printed multinomial rearrangement =\", rhs)\nprint(\n    \"The printed first row factor uses only lambda_i1,...,lambda_im; here it is \"\n    \"Gamma(5)/Gamma(3)=12, whereas the Gamma definition gives \"\n    \"Gamma(5)/(Gamma(3)Gamma(3))=6.\"\n)\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第5节的 ρ=2 多重二项式重排公式，在 m=1、n=2、λ11=λ12=1、t=2 时，右侧乘积应为 12，而按论文同一 Gamma 商定义计算的左侧实际是 6。",
+    "at": "2026-12-20T11:34:04Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:34:04Z"
    }
   },
   "A3110s3.claim_1": {

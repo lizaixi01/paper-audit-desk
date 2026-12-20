@@ -21859,6 +21859,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 6.1 in Section 6 wrongly treats every Bohr space in F_q[t]/(p) as an F_q-subspace; for q not prime (e.g. q=9, n=1) a character kernel need only be an F_p-subspace, as the formalisation refutes. This is not a mere symbol slip, but it is confined to the finite-characteristic application and can be repaired using additive/F_p-subspaces with the corresponding rank formula. The paper's main Theorem 1.1 on arithmetic progressions in the integers is proved in the later integer section and does not depend on Lemma 6.1, so it is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1112/jlms/jdw010",
+      "venue": "Journal of the London Mathematical Society",
+      "year": 2016,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample for paper Section 6, Lemma 6.1\nParameters: q=9, n=1, N=q^n=9, A=GF(9)=F_3[i], i^2=-1.\nGamma={chi_(0,1)} with chi_(0,1)(a+b*i)=zeta_3^b.\nBohr space B(Gamma) = {a in F_3} = [(0, 0), (1, 0), (2, 0)]\n|B(Gamma)| = 3\nB(Gamma) is an F_9-subspace? False\nExplicit violation: 1=(1, 0) is in B, i=(0, 1) is in F_9, but i*1=(0, 1) is not in B.\nFrequency set [B] = [(0, 0), (0, 1), (0, 2)]\n[B] is an F_9-subspace? False\nExplicit violation in [B]: scalar i times chi_(0,1) is chi_(1, 0), which is not in [B].\nF_9-linear span of [B] has size 9 and dimension 1.\nUsing the F_9-span dimension as rk(B):\n  actual |B| = 3\n  paper formula |B|=q^(-rk(B))*N gives 1\n  equality holds? False\n  (Paper's literal [B] is itself not an F_9-subspace, so its F_9-dimension is not defined; the span computation is the only natural exact extension.)\nConverse on this A: {0}=[(0, 0)], whole A=[(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)]; all F_9-subspaces here are representable.\nAmong all 512 frequency subsets Gamma, 24 give Bohr spaces that are not F_9-subspaces.\nPrinted statement fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# ---------- Exact model of GF(9) = F_3[i] / (i^2 + 1) ----------\n# Elements are pairs (a, b) representing a + b*i, with a,b in F_3.\np = 3\n\ndef f_add(x, y):\n    return ((x[0] + y[0]) % p, (x[1] + y[1]) % p)\n\ndef f_neg(x):\n    return ((-x[0]) % p, (-x[1]) % p)\n\ndef f_mul(x, y):\n    a, b = x\n    c, d = y\n    # i^2 = -1 mod 3\n    return ((a * c - b * d) % p, (a * d + b * c) % p)\n\nF = [(a, b) for a in range(p) for b in range(p)]\nZERO = (0, 0)\nONE = (1, 0)\nI = (0, 1)\n\n# ---------- Additive dual of (GF(9),+) ----------\n# Since the exponent is 3, every additive character has the form\n# chi_(r,s)(a + b i) = zeta_3^(r*a + s*b).\n# Thus it suffices to record the parameter (r,s) in F_3^2.\nDUAL = F[:]  # same underlying indexed set\n\ndef pairing(t, x):\n    r, s = t\n    a, b = x\n    return (r * a + s * b) % p\n\ndef d_add(t, u):\n    return ((t[0] + u[0]) % p, (t[1] + u[1]) % p)\n\n# Evaluate a character exactly: ==1 in the circle iff exponent ==0 mod 3.\ndef char_is_one(t, x):\n    return pairing(t, x) == 0\n\n# Scalar action from the paper: (c . chi)(x) = chi(c*x).\n# Compute the corresponding dual parameter exactly by matching all basis values.\ndef dual_act(c, t):\n    for u in DUAL:\n        if all(pairing(u, x) == pairing(t, f_mul(c, x)) for x in F):\n            return u\n    raise RuntimeError(\"dual action failed\")\n\n# ---------- Paper definitions ----------\ndef bohr_space(Gamma):\n    \"\"\"B(Gamma) = {x in A : gamma(x)=1 for every gamma in Gamma}.\"\"\"\n    return [x for x in F if all(char_is_one(t, x) for t in Gamma)]\n\ndef freq_set(B):\n    \"\"\"[B] = {chi : chi(x)=1 for every x in B}.\"\"\"\n    return [t for t in DUAL if all(char_is_one(t, x) for x in B)]\n\n# ---------- F_9-subspace checks ----------\ndef is_f9_subspace(S):\n    T = set(S)\n    if ZERO not in T:\n        return False\n    for x in T:\n        for y in T:\n            if f_add(x, y) not in T:\n                return False\n    for c in F:\n        for x in T:\n            if f_mul(c, x) not in T:\n                return False\n    return True\n\n# F_9-span of a subset of the dual module.\ndef dual_span(S):\n    span = set(S)\n    changed = True\n    while changed:\n        changed = False\n        old = list(span)\n        additions = set()\n        # additive closure\n        for x in old:\n            for y in old:\n                additions.add(d_add(x, y))\n        # scalar closure\n        for x in old:\n            for c in F:\n                additions.add(dual_act(c, x))\n        if not additions <= span:\n            span |= additions\n            changed = True\n    return span\n\ndef f9_dimension(S):\n    size = len(S)\n    dim = 0\n    value = 1\n    while value < size:\n        value *= 9\n        dim += 1\n    if value != size:\n        raise RuntimeError(\"set is not an F_9-vector space\")\n    return dim\n\n# ---------- Construct the counterexample ----------\n# q = |F| = 9, n = 1, N = q^n = 9.\n# Take Gamma={chi_(0,1)}, i.e. chi(a+b*i)=zeta_3^b.\ngamma = (0, 1)\nGamma = [gamma]\n\nB = bohr_space(Gamma)\nFrob = freq_set(B)\n\nprint(\"Counterexample for paper Section 6, Lemma 6.1\")\nprint(\"Parameters: q=9, n=1, N=q^n=9, A=GF(9)=F_3[i], i^2=-1.\")\nprint(\"Gamma={chi_(0,1)} with chi_(0,1)(a+b*i)=zeta_3^b.\")\nprint(f\"Bohr space B(Gamma) = {{a in F_3}} = {B}\")\nprint(f\"|B(Gamma)| = {len(B)}\")\nprint(f\"B(Gamma) is an F_9-subspace? {is_f9_subspace(B)}\")\nprint(f\"Explicit violation: 1={ONE} is in B, i={I} is in F_9, \"\n      f\"but i*1={f_mul(I, ONE)} is not in B.\")\n\nprint(f\"Frequency set [B] = {Frob}\")\nprint(f\"[B] is an F_9-subspace? {is_f9_subspace(Frob)}\")\nprint(f\"Explicit violation in [B]: scalar i times chi_(0,1) is \"\n      f\"chi_{dual_act(I, (0,1))}, which is not in [B].\")\n\nspan_freq = dual_span(Frob)\nrank_span = f9_dimension(span_freq)\nprint(f\"F_9-linear span of [B] has size {len(span_freq)} and dimension {rank_span}.\")\n\nactual_card = Fraction(len(B), 1)\npredicted_card = Fraction(9, 9 ** rank_span)   # q^{-rk} * N\nprint(\"Using the F_9-span dimension as rk(B):\")\nprint(f\"  actual |B| = {actual_card}\")\nprint(f\"  paper formula |B|=q^(-rk(B))*N gives {predicted_card}\")\nprint(f\"  equality holds? {actual_card == predicted_card}\")\nprint(f\"  (Paper's literal [B] is itself not an F_9-subspace, \"\n      f\"so its F_9-dimension is not defined; the span computation is the only \"\n      f\"natural exact extension.)\")\n\n# The printed phrase \"every F_9-subspace is a Bohr space\" happens to hold\n# for the two F_9-subspaces of this one-dimensional space; check it too.\nzero_subspace_bohr = bohr_space(DUAL)   # annihilated by all characters -> {0}\nwhole_space_bohr = bohr_space([])        # no constraints -> whole A\nprint(f\"Converse on this A: {{0}}={zero_subspace_bohr}, whole A={whole_space_bohr}; \"\n      f\"all F_9-subspaces here are representable.\")\n\n# Check whether the printed \"every Bohr space is an F_9-subspace\" fails\n# across all 2^9 choices of Gamma, as an independent finite check.\nbad = 0\nfor mask in range(1 << len(DUAL)):\n    G = [DUAL[j] for j in range(len(DUAL)) if (mask >> j) & 1]\n    if not is_f9_subspace(bohr_space(G)):\n        bad += 1\nprint(f\"Among all {1 << len(DUAL)} frequency subsets Gamma, \"\n      f\"{bad} give Bohr spaces that are not F_9-subspaces.\")\n\nstatement_fails = (not is_f9_subspace(B)) or (actual_card != predicted_card)\nprint(\"Printed statement fails on this instance.\" if statement_fails\n      else \"Printed statement did not fail on this instance.\")\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 6 节的 Lemma 6.1，在 q=9、n=1 且 Γ 由 χ(a+bi)=ζ₃^b 组成时，B(Γ) 的基数按 |B|=q^(-rk(B))N（以 [B] 的 F₉-线性张成维数 rk(B)=1 计）应为 1，实际是 3。",
+    "at": "2026-12-20T11:34:04Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:34:04Z"
    }
   },
   "A3491.claim_12": {
@@ -23602,6 +23636,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 4.11's disjoint-variable description of Ass(R/I^t) is false as an unrestricted statement: if one summand ideal is 0, Ass of its quotient is {0} at every power, permitting arbitrary padding of t_i; the Lean refutation uses I1=0 and an H4 cover ideal whose maximal ideal appears at power 3 but not 4. This is a zero-component boundary failure, repairable by requiring nonzero summands or fixing the zero summand's exponent to 1, which does not affect the paper's main regularity, sequential Cohen–Macaulay, or leaf ascending-chain results.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1515/9783110250404.85",
+      "venue": "De Gruyter eBooks",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Graph h4: 12 vertices in 4 rows of 3 vertices.\nI_1 = (0) in one x-variable; I_2 = vertex-cover monomial ideal of h4.\nTest prime p = all 12 y-variables (and no x-variable), t = 4.\nMaximal y-prime in Ass(S_2/I_2^t), checked exactly for t = 1..4:\n  t=1: False, witness r=None\n  t=2: False, witness r=None\n  t=3: True, witness r=(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)\n  t=4: False, witness r=None\nLeft side  [p in Ass(S/I^4)]: False\nRight side [exists t1,t2 with (t1-1)+(t2-1)=3, etc.]: True\nExact valid t2 values on the right-hand side: [3]\nThe printed iff statement holds on this instance: False\nCONFIRMED\n",
+     "script": "import itertools\nimport functools\n\n# ----------------------------------------------------------------------\n# Construction of the graph h4 (already used in the Lean refutation):\n# vertices are (row, col) with row in {0,1,2,3}, col in {0,1,2}.\n# ----------------------------------------------------------------------\n\nVERTICES = [(r, c) for r in range(4) for c in range(3)]\n\ndef neg_mod3(c):\n    return (-c) % 3\n\ndef adjacent(u, v):\n    r1, c1 = u\n    r2, c2 = v\n    if u == v:\n        return False\n    # same row, different columns\n    if r1 == r2 and c1 != c2:\n        return True\n    # consecutive rows, same column\n    if abs(r1 - r2) == 1 and c1 == c2:\n        return True\n    # twist between row 0 and row 3\n    if r1 == 0 and r2 == 3 and c2 == neg_mod3(c1):\n        return True\n    if r1 == 3 and r2 == 0 and c1 == neg_mod3(c2):\n        return True\n    return False\n\n# Verify the combinatorial form used by the membership algorithm:\n# in any independent set there is at most one vertex per row;\n# row i and row i+1 forbid the same column;\n# row 0 and row 3 forbid columns c and -c mod 3.\nfor u in VERTICES:\n    for v in VERTICES:\n        if u == v:\n            continue\n        r1, c1 = u\n        r2, c2 = v\n        expected = (\n            (r1 == r2 and c1 != c2)\n            or (abs(r1 - r2) == 1 and c1 == c2)\n            or (r1 == 0 and r2 == 3 and c2 == neg_mod3(c1))\n            or (r1 == 3 and r2 == 0 and c1 == neg_mod3(c2))\n        )\n        assert adjacent(u, v) == expected\n\n# ----------------------------------------------------------------------\n# I_2 is the square-free monomial ideal generated by all vertex covers\n# of h4.  Equivalently, its monomials are complements of independent\n# sets.  For d in N^12 and t >= 1:\n#\n#   y^d in I_2^t\n#\n# iff there exist t independent sets F_1,...,F_t such that for every\n# vertex v,\n#\n#   #{k : v in F_k} >= t - d_v.\n#\n# Since every row is a triangle, each F_k contains at most one vertex\n# of each row.  Thus F_k is encoded by one of four choices per row:\n# columns 0,1,2 or \"none\" (digit 3).  We use exact bitset DP.\n# ----------------------------------------------------------------------\n\n@functools.lru_cache(maxsize=None)\ndef assignment_data(t):\n    rows = list(itertools.product(range(4), repeat=t))  # 3 = no choice in that row\n    n = len(rows)\n    neigh_mask = [0] * n\n    twist_mask = [0] * n\n\n    for i, a in enumerate(rows):\n        nm = 0\n        tw = 0\n        for j, b in enumerate(rows):\n            # Compatibility between consecutive rows:\n            # at no copy may both choose the same column.\n            ok_consec = True\n            for x, y in zip(a, b):\n                if x != 3 and y != 3 and x == y:\n                    ok_consec = False\n                    break\n            if ok_consec:\n                nm |= 1 << j\n\n            # Compatibility between row 0 and row 3 including the twist:\n            # row 0, col c is adjacent to row 3, col -c.\n            ok_twist = True\n            for x, y in zip(a, b):\n                if x != 3 and y != 3 and y == (-x) % 3:\n                    ok_twist = False\n                    break\n            if ok_twist:\n                tw |= 1 << j\n\n        neigh_mask[i] = nm\n        twist_mask[i] = tw\n\n    count_cols = []\n    for a in rows:\n        cnt = [0, 0, 0]\n        for x in a:\n            if x < 3:\n                cnt[x] += 1\n        count_cols.append(tuple(cnt))\n\n    return rows, neigh_mask, twist_mask, count_cols\n\n@functools.lru_cache(maxsize=None)\ndef requirement_mask(t, req):\n    req = tuple(req)\n    if any(x < 0 for x in req) or sum(req) > t:\n        return 0\n    _, _, _, count_cols = assignment_data(t)\n    mask = 0\n    for i, cnt in enumerate(count_cols):\n        if all(cnt[c] >= req[c] for c in range(3)):\n            mask |= 1 << i\n    return mask\n\n_union_cache = {}\n\ndef union_neighbourhood(t, mask):\n    key = (t, mask)\n    if key in _union_cache:\n        return _union_cache[key]\n    _, neigh_mask, _, _ = assignment_data(t)\n    result = 0\n    m = mask\n    while m:\n        bit = m & -m\n        idx = bit.bit_length() - 1\n        result |= neigh_mask[idx]\n        m ^= bit\n    _union_cache[key] = result\n    return result\n\n@functools.lru_cache(maxsize=None)\ndef feasible(t, req12):\n    \"\"\"\n    Whether requirements req12 (four rows x three columns) can be\n    simultaneously satisfied by t independent sets.\n    \"\"\"\n    req12 = tuple(req12)\n    for row in range(4):\n        triple = req12[3 * row: 3 * row + 3]\n        if any(x < 0 or x > t for x in triple) or sum(triple) > t:\n            return False\n\n    masks = [\n        requirement_mask(t, req12[0:3]),\n        requirement_mask(t, req12[3:6]),\n        requirement_mask(t, req12[6:9]),\n        requirement_mask(t, req12[9:12]),\n    ]\n    if any(m == 0 for m in masks):\n        return False\n\n    M0, M1, M2, M3 = masks\n    _, neigh_mask, twist_mask, _ = assignment_data(t)\n\n    # Try every allowed assignment for row 0, propagate through rows\n    # 1 and 2 by bitmask, then close through row 3 and the twist.\n    m0 = M0\n    while m0:\n        bit = m0 & -m0\n        a0 = bit.bit_length() - 1\n        m0 ^= bit\n\n        allowed_row1 = M1 & neigh_mask[a0]\n        if allowed_row1 == 0:\n            continue\n\n        allowed_row2 = union_neighbourhood(t, allowed_row1) & M2\n        if allowed_row2 == 0:\n            continue\n\n        allowed_row3 = M3 & twist_mask[a0]\n        if allowed_row3 == 0:\n            continue\n\n        if allowed_row2 & union_neighbourhood(t, allowed_row3):\n            return True\n\n    return False\n\ndef max_ideal_associated_witness(t):\n    \"\"\"\n    For the monomial ideal I_2^t, return an exponent vector r such that\n    m_d is not in I_2^t but every variable multiple is, where\n    r_v = t - d_v.  Return None if the maximal ideal is not associated.\n\n    Such a monomial necessarily has d_v < t for every v, so every r_v\n    is positive.  If the maximal ideal is associated then each row\n    requirement has sum at most t+1 (decrementing any one coordinate\n    must become feasible).\n    \"\"\"\n    if t < 1:\n        return None\n\n    row_options = []\n    for a in range(1, t + 1):\n        for b in range(1, t + 1):\n            for c in range(1, t + 1):\n                if a + b + c <= t + 1:\n                    row_options.append((a, b, c))\n\n    for quad in itertools.product(row_options, repeat=4):\n        r = quad[0] + quad[1] + quad[2] + quad[3]\n        # Candidate monomial must not itself lie in I_2^t.\n        if feasible(t, r):\n            continue\n\n        # Multiplication by every variable must put it in I_2^t,\n        # which lowers the corresponding requirement by one.\n        all_multiples_in = True\n        rr = list(r)\n        for i in range(12):\n            old = rr[i]\n            rr[i] = old - 1\n            if not feasible(t, tuple(rr)):\n                all_multiples_in = False\n                break\n            rr[i] = old\n\n        if all_multiples_in:\n            return r\n\n    return None\n\n# ----------------------------------------------------------------------\n# Exact checks for the counterexample to Lemma 4.11.\n#\n# V_1 has one variable x, and I_1 = (0).  V_2 has the 12 variables\n# y_(r,c), and I_2 is generated by the vertex-cover monomials of h4.\n# Combined ideal I = I_1 S + I_2 S = I_2 S.\n#\n# We take t = 4 and\n#     p = (all 12 y-variables),\n# the maximal monomial prime of the V_2 block (not containing x).\n#\n# Since I is independent of x, p is associated to S/I^4 exactly when\n# the maximal ideal of the y-ring is associated to I_2^4.\n# ----------------------------------------------------------------------\n\nassoc_max = {}\nwitness = {}\nfor power in range(1, 5):\n    w = max_ideal_associated_witness(power)\n    witness[power] = w\n    assoc_max[power] = (w is not None)\n\nlhs = assoc_max[4]\n\n# On the right-hand side, equality of primes forces\n#   p_1 = (0) in K[x],   p_2 = all 12 y-variables,\n# and (t_1 - 1) + (t_2 - 1) = 4 - 1, i.e. t_1 + t_2 = 5.\n#\n# For I_1 = (0), Ass(K[x]/0) = {(0)} for every t_1 >= 1, so the\n# only remaining condition is that the maximal ideal occurs among\n# Ass(S_2/I_2^t2) for some t2 in {1,2,3,4}.\nvalid_t2 = [t2 for t2 in range(1, 5) if assoc_max[t2]]\nrhs = (len(valid_t2) > 0)\n\nprint(\"Graph h4: 12 vertices in 4 rows of 3 vertices.\")\nprint(\"I_1 = (0) in one x-variable; I_2 = vertex-cover monomial ideal of h4.\")\nprint(\"Test prime p = all 12 y-variables (and no x-variable), t = 4.\")\nprint(\"Maximal y-prime in Ass(S_2/I_2^t), checked exactly for t = 1..4:\")\nfor power in range(1, 5):\n    print(f\"  t={power}: {assoc_max[power]}, witness r={witness[power]}\")\nprint(f\"Left side  [p in Ass(S/I^4)]: {lhs}\")\nprint(f\"Right side [exists t1,t2 with (t1-1)+(t2-1)=3, etc.]: {rhs}\")\nprint(f\"Exact valid t2 values on the right-hand side: {valid_t2}\")\nprint(f\"The printed iff statement holds on this instance: {lhs == rhs}\")\n\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节的引理4.11，在 V_1 为一个变量且 I_1=(0)、V_2 为12顶点的扭曲网格图 h4 的顶点变量且 I_2 为其顶点覆盖单项式理想、t=4、p 为不含 x 变量的12变量极大单项式素理想时，左侧命题 p∈Ass(S/I^4) 应为右侧等价条件所推出的真，而按单项式幂的冒号判据实际计算为假（右侧由 (t_1,t_2)=(2,3) 及び I_2^3 中极大理想为伴随素理想而成立）。",
+    "at": "2026-12-20T11:34:04Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:34:04Z"
    }
   },
   "A3561.claim_22": {
@@ -29146,6 +29214,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Lemma A.3 is printed as an exact equality for the absolute tail of an averaged Laplace sum, but its own proof derives only a Chernoff/Markov upper bound (with the two-sided factor absorbed by a constant), and the later SQ-simulation proof uses it only as a concentration bound. For example, at n = scale = delta = 1 the exact tail is exp(-1), not exp(-1/4), confirming that the equality is the slip. Correcting it to the intended upper bound up to a constant does not affect the paper's main theorems.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1137/090756090",
+      "venue": "SIAM Journal on Computing",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to Lemma A.3:\n  n = 1, lambda = 1, delta = 1\n  Lap(1) density: h(x) = (1/2) * exp(-|x|).\n  Since n = 1, the average is just X_1.\n  Exact left side: P(|X_1| >= 1) = exp(-1).\n  Printed right side: exp(-1/4).\n  Exact exponents are different: -1 != -1/4.\n  Because exp is injective, the two sides are unequal.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Exact symbolic representation of exp(r) for rational r.\n# Since exp is injective, exp(r1) == exp(r2) exactly iff r1 == r2.\ndef left_probability_exponent_for_n1(delta: Fraction,\n                                      scale: Fraction) -> Fraction:\n    # For X ~ Lap(scale), density 1/(2*scale) * exp(-|x|/scale).\n    # Paper's own definition gives:\n    # P(|X| >= delta)\n    #   = integral_{-inf}^{-delta} h(x) dx + integral_{delta}^{inf} h(x) dx\n    #   = (1/2) exp(-delta/scale) + (1/2) exp(-delta/scale)\n    #   = exp(-delta/scale).\n    return -delta / scale\n\ndef printed_right_hand_side_exponent(n: Fraction,\n                                     delta: Fraction,\n                                     scale: Fraction) -> Fraction:\n    # Printed claimed RHS:\n    # exp(-delta^2 * n / (4 * scale^2)).\n    return -(delta * delta * n) / (Fraction(4) * scale * scale)\n\n# Exact counterexample used by the Lean refutation.\nn = Fraction(1)\nscale = Fraction(1)       # lambda in the paper\ndelta = Fraction(1)\n\nleft_exp = left_probability_exponent_for_n1(delta, scale)\nright_exp = printed_right_hand_side_exponent(n, delta, scale)\n\nprint(\"Counterexample to Lemma A.3:\")\nprint(f\"  n = {n}, lambda = {scale}, delta = {delta}\")\nprint(\"  Lap(1) density: h(x) = (1/2) * exp(-|x|).\")\nprint(\"  Since n = 1, the average is just X_1.\")\nprint(f\"  Exact left side: P(|X_1| >= 1) = exp({left_exp}).\")\nprint(f\"  Printed right side: exp({right_exp}).\")\nprint(f\"  Exact exponents are different: {left_exp} != {right_exp}.\")\nprint(\"  Because exp is injective, the two sides are unequal.\")\n\n# The printed equality fails exactly when the two symbolic exp values differ.\nverdict = \"CONFIRMED\" if left_exp != right_exp else \"NOT CONFIRMED\"\nprint(verdict)"
+    },
+    "fact": "按论文附录 A 的引理 A.3（Sums of Laplace Random Variables），在 n=1、λ=1、δ=1 时，所断言的概率应为 exp(-1/4)，而按该拉普拉斯分布定义直接计算实际是 exp(-1)。",
+    "at": "2026-12-20T11:34:04Z",
+    "passed": true,
+    "publish_at": "2026-12-20T11:34:04Z"
    }
   },
   "A3770.claim_2": {
