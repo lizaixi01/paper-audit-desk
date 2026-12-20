@@ -50068,6 +50068,32 @@
   "A7536.claim_1": {
    "original": "Let $G$ be a factor-critical graph on $n$ vertices. If $v_{i}\\in V(G)$ $(i=1, 2,..., n)$, then the number of maximum matchings of $G$ equals $\\sum_{i=1}^{n}M_{pm}(G-v_{i})$.",
    "plain": "把图取为顶点集 $\\mathrm{Fin}\\,n$ 上的有限简单图。匹配是边的有限集合（边为无序对 $\\mathrm{Sym2}\\,V$），且每个顶点至多与其中一条边关联；$\\mathrm{paSat}\\,M$ 是 $M$ 饱和的顶点集。对顶点 $v$，$G-v$ 的完美匹配实现为满足 $\\mathrm{paSat}\\,M=\\mathrm{univ}.\\mathrm{erase}\\,v$ 的匹配 $M$；$\\mathrm{paPerfectCount}\\,G\\,S$ 计数饱和集恰为 $S$ 的匹配，故 $\\mathrm{paPerfectCount}\\,G\\,(\\mathrm{univ}.\\mathrm{erase}\\,v)$ 就是原文的 $M_{pm}(G-v)$。$\\mathrm{paMaxCount}\\,G$ 计数边数达到最大值的匹配，即原文的最大匹配数 $M_{\\max}(G)$。因子临界按原文定义实现为：$V$ 非空且对每个 $v\\in V$，$G-v$ 有完美匹配（空图不属于因子临界图，这是通常约定；没有这条时 $n=0$ 的空图会使命题两边一边为 $1$、一边为 $0$，故必须按标准定义排除空图）。结论对任意 $n$、任意有限简单图 $G$，若 $G$ 因子临界则 $M_{\\max}(G)=\\sum_{v\\in V(G)}M_{pm}(G-v)$，即 Lean 中的 $\\mathrm{paMaxCount}\\,G=\\sum_{v:\\mathrm{Fin}\\,n}\\mathrm{paPerfectCount}\\,G\\,(\\mathrm{univ}.\\mathrm{erase}\\,v)$。证明照原文的计数思路：取 $v_0$ 及 $G-v_0$ 的一个完美匹配 $P$，由 $2|P|=n-1$ 和任意匹配 $M'$ 满足 $2|M'|\\le n$ 得最大匹配的大小为 $(n-1)/2$；于是每个最大匹配恰好漏掉一个顶点 $v$，它与 $G-v$ 的完美匹配一一对应（完美匹配的边数为 $(n-1)/2$，必为最大匹配）。再按漏掉的顶点 $v$ 把最大匹配分纤维求和，即得结论。没有添加原文之外的前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7536,
+     "verdict": "ok",
+     "note": "Theorem 2.3。论文证明枚举 v₁ 等顶点，使用非空图；paFactorCritical 保留每顶点删除后存在完美匹配。Sym2 非定向边集合与互不重叠端点的条件恰匹配 matching；paPerfectOn 的顶点并集等于 univ.erase v 使匹配精确覆盖删点图，paMax 使用所有匹配的基数全局比较（maximum），没有混成 maximal。空匹配在单顶点删空后作为完美匹配也被正确计数。",
+     "readback": "对有限非空简单图，若删去每一顶点后剩下的诱导图都有完美匹配，则原图最大基数匹配的数量等于遍历所有顶点、分别统计删去它以后图的完美匹配数之和。",
+     "at": "2026-12-20T08:30:35Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ZJYUESTC",
+    "issue": 7536,
+    "at": "2026-12-20T08:30:35Z",
+    "module": "Audit.A7536",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "deepseek-flash",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ZJYUESTC",
