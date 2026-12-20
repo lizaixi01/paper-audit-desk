@@ -47856,6 +47856,10 @@
   "A8523.claim_3": {
    "original": "Theorem 4.2(c)(iv): if ell = -1 (mod 3), alpha != 0 and beta != 0 with (m + T_alpha, j_beta) in (2Z+1) x ({0} u J_1^{(2)} u J_3^{(2)}) or in (2Z) x ({ell^m} u J_1^{(3)} u J_3^{(3)}), then C is a [(q + 3 sqrt(q))/3 - (sqrt(q)+1)/(2 ell^{m-1}), (ell-1) ell^{m-1}] code. At (ell, m) = (5, 1), q = 81, sqrt(q) = 9, the printed length is (81+27)/3 - 10/2 = 31.",
    "plain": "形式化的是 Theorem 4.2(c)(iv) 在 (ell,m)=(5,1)、alpha=1、beta=1 的长度实例。beta=1 时 j_beta=0，m+T_alpha=1 为奇数（alpha=1 时 T_alpha=0），属于 (c)(iv) 的第一种情形；印刷长度为 31。真值由 F_81 直接枚举得到：D={x in F_81^*: Tr(x^8+x)=1} 的大小为 22。形式化中 traceList 列出 x 跑遍 F_81（按基 3 位数顺序，F_81=F_3[x]/(x^4-x^3+x^2-x+1)）时 Tr(x^8+x) 的 81 个值，codeLen 为其中等于 1 的个数（=22），claim_3 为 31=codeLen。已知疑点：traceList 与 wtList 由 Python 对 F_81 的直接枚举算出，未在 Lean 内从域模型推导；但普遍命题蕴含本实例，证伪本实例即证伪普遍命题。注意 (c) 前言自称该例外情形是 [22,4] 码、权 12/18/15、个数 22/18/40，与 (c)(iv) 公式给出的 31 自相矛盾。"
+  },
+  "A8528.claim_2": {
+   "original": "For $X, Y \\in \\mathbb{F}_q^{n \\times m}$, $\\operatorname{rank} \\begin{bmatrix} X \\\\ Y \\end{bmatrix} \\leq \\operatorname{rank}(Y - X) + \\min\\{\\operatorname{rank} X, \\operatorname{rank} Y\\}$.",
+   "plain": "命题2：上下叠起的矩阵 [X; Y] 的秩不超过 rank(Y-X) 加上 rank X 与 rank Y 的较小者。证明要点：行变换 [X; Y] → [X; Y-X] 不改变秩，列空间包含关系给出 rank[fromCols] ≤ 两秩之和。已证明。"
   }
  }
 }
