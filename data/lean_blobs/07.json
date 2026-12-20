@@ -45249,7 +45249,17 @@
   },
   "A8247.claim_1": {
    "original": "Corollary 4. Let A ⊆ F. Then, for any a ≠ 0, |aA ± AA| = Ω(min(|A|^{3/2}, p)), |A ± AA ± AA| = Ω(min(|A|^{7/4}, p)). Suppose, in addition, that |AA| = K|A|, for some K ≥ 1. Then |AA ± AA| = Ω(min(K^{1/2}|A|^{3/2}, p)), |AA + AA ± AA| = Ω(min(K^{1/4}|A|^{7/4}, p)).",
-   "plain": "定义 A+B、A−B、A·A（A.product A 的像）、A ± B = (A+B) ∪ (A−B)、aA={a*x}。claim_1 只取 Corollary 4 的第一个不等式：∃c>0，对所有特征 p 的有限域 F、A⊆F、a≠0，有 c·min(|A|^{3/2}, p) ≤ |aA ± AA|。其余三个不等式（7/4 与 K 版本）未写进 claim，留在 skipped 说明。"
+   "plain": "定义 A+B、A−B、A·A（A.product A 的像）、A ± B = (A+B) ∪ (A−B)、aA={a*x}。claim_1 只取 Corollary 4 的第一个不等式：∃c>0，对所有特征 p 的有限域 F、A⊆F、a≠0，有 c·min(|A|^{3/2}, p) ≤ |aA ± AA|。其余三个不等式（7/4 与 K 版本）未写进 claim，留在 skipped 说明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8247,
+     "verdict": "problem",
+     "note": "The paper states: “Let A ⊆ F. Then, for any a ≠ 0, |aA ± AA| = Ω[min(|A|^(3/2), p)], |A ± AA ± AA| = Ω[min(|A|^(7/4), p)],” and then gives two further estimates under “|AA| = K|A|”. The Lean proposition only encodes the first estimate and omits the second estimate and both K-conditioned estimates, so it is not the whole Corollary 4. It also allows every prime characteristic, including p = 2, whereas the paper's standing hypothesis is “positive odd characteristic p” and Theorem 1 explicitly excludes characteristic 2. Apart from those issues, the encoded first inequality has the correct nonzero condition on a and the correct min(|A|^(3/2), p) bound, with no evident junk-value problem.",
+     "readback": "There is a positive real constant c such that for every finite field F of prime characteristic p, every finite subset A of F, and every nonzero a in F, the cardinality of the union of (aA + AA) and (aA − AA) is at least c times min(|A|^(3/2), p).",
+     "at": "2026-12-20T18:00:03Z"
+    }
+   ]
   },
   "A8255.claim_22": {
    "original": "p. 21. Exclusion of another E on μ(x,q).",
@@ -45261,7 +45271,17 @@
   },
   "A8255.claim_27": {
    "original": "p. 24. All three binomial enumeration formulas.",
-   "plain": "按全部对称图、奇数尾格、偶数尾格分别计数。保留 n=0，三个公式均清分母。"
+   "plain": "按全部对称图、奇数尾格、偶数尾格分别计数。保留 n=0，三个公式均清分母。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8255,
+     "verdict": "ok",
+     "note": "The printed corollary gives the three formulas for all n≥0, including 1/(n+1)·binom(3n+1,n), 1/(2n+1)·binom(3n,n), and 1/(2n+1)·binom(3n,n+1). Lean states the equivalent cleared-denominator equations, avoiding any division issue and preserving the printed indices.",
+     "readback": "For every natural number n, (n+1) times the number of symmetric fighting fish of size 2n+1 equals binom(3n+1,n); (2n+1) times the number of such fish with an odd number of tails equals binom(3n,n); and (2n+1) times the number with an even number of tails equals binom(3n,n+1).",
+     "at": "2026-12-20T18:00:03Z"
+    }
+   ]
   },
   "A8278.claim_10": {
    "original": "p. 9. v_z>1/√(6n).",
