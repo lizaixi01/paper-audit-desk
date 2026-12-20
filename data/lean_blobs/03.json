@@ -47111,6 +47111,16 @@
   "A8337.claim_13": {
    "original": "p. 8, ll. 500–502. |M(g,h)| identity for g<2h.",
    "plain": "取 g=1,h=2，原式右边要求属为 −1，左边却非空。按计数定义将负指标的集合视为空集。另证补上 h≤g 后的一般等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "problem",
+     "note": "The paper says: |M(g,h)| = |M(2g−2h+1,g−h+1)| whenever g<2h. The Lean version allows the computed genus and effective-generator indices to be negative, where the paper's M(g,h) is only defined for a genus and an effective-generator count. For g=1 and e=2, groupSize(1,2)=1 (the gaps {1} give a strongly descended semigroup with two effective generators), whereas the target groupSize(−1,0)=0, so the equality fails.",
+     "readback": "For all natural numbers g and e with g<2e, the number of strongly descended numerical semigroups of genus g having e effective generators equals the number of those with integer genus index 2g−2e+1 and integer effective-generator index g−e+1; negative integer indices are converted by Int.toNat for the underlying genus list and then excluded by the card-equality filter, so they count as zero.",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",
@@ -47132,7 +47142,17 @@
   },
   "A8337.claim_23": {
    "original": "p. 18, ll. 1051–1062. Four cases for e_i.",
-   "plain": "相邻两对余数类的签名决定指定两类中的 E 计数。用两个分段函数相加表达全部四种情况。"
+   "plain": "相邻两对余数类的签名决定指定两类中的 E 计数。用两个分段函数相加表达全部四种情况。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "ok",
+     "note": "The paper concludes that e_i(U) depends only on the signatures of U_i and U_{i+1} and gives the four-case formula in Lemma 16. Lean's truncated natural subtraction implements each printed max(…,0), and the two conditional terms give exactly those four cases.",
+     "readback": "For any admissible parameters, any 0 ≤ r < m, any (m,f,d)-admissible subset U of T(r), and any i with i+1 < N(r), writing a_i for the number of missing elements in the residue class r+id, b_i for the number present in the class f-r-id, and I=I(r), the number of x in E(U,T(r)) whose residue is r+(i+1)d or f-r-id equals the sum of (I-a_i if a_{i+1}=I, otherwise max(a_{i+1}-a_i-1,0)) and (b_{i+1} if b_i=0, otherwise max(b_{i+1}-b_i-1,0)).",
+     "at": "2026-12-20T19:33:51Z"
+    }
+   ]
   },
   "A8348.claim_5": {
    "original": "p. 9, ll. 905–916 and 981–987. Ultrametrics and the Bergman fan of K_n.",
