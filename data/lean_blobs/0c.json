@@ -2786,6 +2786,34 @@
      "why": "Directly inherits Theorem 6 and Lemma 6's prerequisites and errata (eq:f0norm L1776, eq:ballbound L1682, extra Gamma(d/2+1) at L1911), requires an unformalized RKHS representer/Frechet-derivative argument (L1925-1938) with unspecified O(.) constants, and writes equality n = C_0 * max(...) instead of inequality n > ... at L1909."
     }
    ]
+  },
+  "A8875": {
+   "skipped": [
+    {
+     "label": "Theorem 2.2",
+     "why": "断言 broom B(n,Δ) 在所有最大度为 Δ 的 n 顶点树中唯一最大化平均离心率；需要形式化树、路径图、broom 的构造，以及任意树经 Theorem 2.1 的变换化为 broom 的完整论证。本轮时间盒内只完成了 Theorem 2.1 的完整形式化，未写出本条的忠实编码。"
+    },
+    {
+     "label": "Theorem 2.3",
+     "why": "断言 P_n 在所有 n 顶点连通图中最大化平均离心率、K_n 最小化。最大性依赖 Theorem 2.2、Lemma 3.2 以及对任意连通图取生成树作比较；按要求不弱化、不只写特例，未完成。"
+    },
+    {
+     "label": "Theorem 2.4",
+     "why": "星状树 S(p_1,...,p_k) 在 majorization 下的平均离心率不等式；需要完整形式化 majorization、星状树族以及由 Theorem 2.1 的局部变换作归纳的论证，工作量大，未完成。"
+    },
+    {
+     "label": "Corollary 2.5",
+     "why": "B(n,k) ≥ T ≥ BS(n,k) 的界与等号情形，依赖 Theorem 2.4 及 broom、平衡星状树的定义；Theorem 2.4 未完成，故本条跳过。"
+    },
+    {
+     "label": "Theorem 2.7",
+     "why": "σ 变换（对桥 uv 合并 u、v 并加一条悬挂边）使平均离心率严格下降；需要桥分解、两个非平凡分量的定义、合并后的图构造以及逐点距离比较。未在本轮完成。"
+    },
+    {
+     "label": "Lemma 3.2",
+     "why": "非路径树存在悬挂点 v，使得删除 v 后其余顶点的离心率不变；证明涉及树的直径、最远点的唯一性以及悬挂点有向图论证，尚未形式化。"
+    }
+   ]
   }
  },
  "claims": {
@@ -50237,6 +50265,26 @@
   },
   "A3475s5.claim_1": {
    "original": "\\label{EA}\\cite[Theorem 6.3]{HPRS} Let $1 \\neq c \\in \\mathbb{F}_{q}$ be fixed, $G$ be a P$c$N function and $f$: $\\mathbb{F}_{q}\\rightarrow\\mathbb{F}_{p}$. Then $G+\\gamma f$ is P$c$N if and only if the following conditions are satisfied: (i) When $p=2$, $\\gamma$ is a $0$-linear structure of ${ }_{c} D_{a} f \\circ\\left({ }_{c} D_{a} G\\right)^{-1}$ for all $a$. (ii) When $p$ is odd, for any $\\lambda \\in \\mathbb{F}_{q}$ with $\\operatorname{Tr}^q_1(\\gamma \\lambda)=\\beta \\in \\mathbb{F}_{p}^{*},$ $$ \\mathcal{W}_{R_{a}}(-\\lambda, \\beta)=\\sum_{y \\in \\mathbb{F}_{p} n} \\zeta^{\\operatorname{Tr}\\left(\\beta R_{a}(y)+\\lambda y\\right)}=0 $$ where $\\zeta$ is a $p$-root of unity, $R_{a}=H_{a} \\circ \\left({ }_{c} D_{a} G\\right)^{-1}$ and $_{c}D_{a} f(x)=\\operatorname{Tr}^q_1\\left(H_{a}(x)\\right)$."
+  },
+  "A8875.claim_1": {
+   "original": "Let $w$ be a vertex of a nontrivial connected graph $G$. For nonnegative integers $p$ and $q$, let $G(p,q)$ denote the graph obtained from $G$ by attaching to vertex $w$ pendent paths $P=w v_1 v_2 \\ldots v_p$ and $Q=w u_1 u_2 \\dots u_q$ of lengths $p$ and $q$, respectively. If $p \\geq q \\geq 1$, then $$ecc(G(p,q)) < ecc(G(p+1,q-1)).$$",
+   "plain": "底图 G 是有限类型 α 上的连通简单图，且 α 非平凡（Nontrivial α，即至少两个顶点）。顶点类型 Vtx α p q = α ⊕ (Fin p ⊕ Fin q)：Fin p 的指标 i 对应路径 P 上深度为 i+1 的顶点 v_{i+1}，Fin q 的指标 j 对应路径 Q 上深度为 j+1 的顶点 u_{j+1}。attach G w p q 的边恰为：G 原有的边；w 与 v_1、w 与 u_1；相邻的 v_i 与 v_{i+1}；相邻的 u_j 与 u_{j+1}；除此之外没有边。于是它正是原文的 G(p,q)（p 或 q 为 0 时相应路径为空，仅剩顶点 w）。平均离心率 avgEcc 按原文定义为顶点离心率（Mathlib 的 SimpleGraph.eccent，连通有限图上为有限值）之和除以顶点数。结论对任意自然数 p、q，只要 p ≥ q ≥ 1，就有 avgEcc(G(p,q)) < avgEcc(G(p+1,q-1))；没有添加原文之外的前提，也没有只写特例。证明按原文对 M=ecc_G(w) 与 p、q 的大小分三种情形逐点计算距离与离心率，并补正了原文中若干印错的中间等式（如 Case 1 的差值与 Case 2 的逐点变化），严格不等式在三种情形下分别由 M ≥ 1、p+1−q ≥ 1、|V| ≥ 2 得到。",
+   "attached": {
+    "kind": "prove",
+    "user": "ZJYUESTC",
+    "issue": 8875,
+    "at": "2026-12-20T14:31:14Z",
+    "module": "Audit.A8875",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "deepseek-flash",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   }
   }
  }
 }
