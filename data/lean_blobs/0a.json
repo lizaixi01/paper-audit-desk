@@ -46199,11 +46199,31 @@
   },
   "A7454.claim_2": {
    "original": "Proposition 2. After n refinements of the output interval the model used for the refinement step stated above creates equally spaced (equally probable) intervals that are labeled with all sequences in T^n_Ā. (Proof: P_{Ā^n}(a^n) = (n_{a=0}! ··· n_{a=k-1}!)/n! = 1/|T^n_Ā| for all a^n ∈ T^n_Ā, eq. (26).)",
-   "plain": "按原文 Section IV 的 refinement 模型：袋中有 n 个符号，na a 为 a 类初始个数（Σ na = n）。依次不放回抽取，抽到 a 的当前概率 = 剩余 a 的个数/剩余总数；drawProb na x = ∏_i (na(x_i) − #{j<i : x_j = x_i})/(n − i)。typeSet n na 为所有具有组成 na 的长度 n 序列（原文 T^n_Ā）。claim_2：n>0、Σ na = n 时 typeSet 非空，且每个 x ∈ typeSet 的 drawProb na x = 1/|typeSet|，即所有 type 序列等概率（对应原文 equally spaced (equally probable) intervals that are labeled with all sequences in T^n_Ā；等长区间即等概率，原文 (26)）。"
+   "plain": "按原文 Section IV 的 refinement 模型：袋中有 n 个符号，na a 为 a 类初始个数（Σ na = n）。依次不放回抽取，抽到 a 的当前概率 = 剩余 a 的个数/剩余总数；drawProb na x = ∏_i (na(x_i) − #{j<i : x_j = x_i})/(n − i)。typeSet n na 为所有具有组成 na 的长度 n 序列（原文 T^n_Ā）。claim_2：n>0、Σ na = n 时 typeSet 非空，且每个 x ∈ typeSet 的 drawProb na x = 1/|typeSet|，即所有 type 序列等概率（对应原文 equally spaced (equally probable) intervals that are labeled with all sequences in T^n_Ā；等长区间即等概率，原文 (26)）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7454,
+     "verdict": "ok",
+     "note": "Proposition 2 的抽取模型给下一字符当前剩余次数除以剩余总次数。drawProb 的前缀计数严格小于当前位置，恰好按该规则计算；类型类上的每一因子均有正确的非负余量和正分母，固定计数总和保证有合法序列。均匀概率和全部标签均与第 IV 节及式 (26) 一致。",
+     "readback": "给有限字母表、正长度 n 及总数为 n 的每个字符计数，所有具有指定计数的长度 n 字在无放回逐次抽取时都得到 1/类型类大小的概率，而且类型类非空。",
+     "at": "2026-12-20T04:03:51Z"
+    }
+   ]
   },
   "A7453.claim_1": {
    "original": "Assume that we exclude $k$ signplaces. Assume that the number of vertices excluded from $A$ does not exceed $2k$. Then we have either $a(A')\\geq 5$ or $m(A')<14$.",
    "plain": "$G_n$ 的顶点取为 $\\mathrm{Fin}\\,n\\to\\mathrm{Fin}\\,3$ 且恰有三个非零坐标的函数（0 表示 0，1 表示 1，2 表示 $-1$）；两张量内积为 1 时连边。符号位置为 $\\mathrm{Fin}\\,n\\times\\mathrm{Fin}\\,2$，$p=(i,b)$ 与顶点 $u$ 相交指 $u_i$ 等于 $b$ 对应的符号。对独立集 $A$、排除的符号位置集合 $S$（$k=|S|$），令 $A'$ 为删去与 $S$ 中某符号位置相交的顶点后剩下的部分；$a(A')$ 为所有符号位置在 $A'$ 中的最大度（\\mathrm{paMaxDeg}），$m(A')$ 为在 $A'$ 中度数为正的符号位置个数（\\mathrm{paSpCount}）。题设另假设从 $A$ 中删掉的顶点数不超过 $2k$。结论是 $a(A')\\ge5$ 或 $m(A')<14$。形式化时把“$A$ 是最大独立集”写成：$A$ 本身独立，且任意独立集 $B$ 的基数都不超过 $|A|$。原文证明用到 $|A|\\ge\\max\\{6n-28,4n-4c(n)\\}$；这里只需证明一个更弱但足够的下界 $|A|\\ge 4n-8$（对每个 $4$ 坐标块取全部 $4$ 个三元基，每个基取四个偶符号模式，共 $16$ 个顶点；若 $n\\equiv3\\pmod4$ 再在剩余三个坐标上补 $4$ 个），再用双计数 $\\sum_p \\deg_{A'}(p)=3|A'|$ 和 $|A|$ 的下界证明。若 $2n-k<14$，则 $m(A')\\le2n-k<14$；否则 $k\\le2n-14$，若 $a(A')<5$ 则每个符号位置度数至多 $4$，$\\sum_p\\deg_{A'}(p)\\le4(2n-k)$，但由 $|A'|\\ge|A|-2k\\ge(4n-8)-2k$ 可得 $3|A'|>4(2n-k)$，矛盾。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7453,
+     "verdict": "problem",
+     "note": "第2.3节 Lemma 1 的证明明确用 m(A′)=2n−k，其中 k 是实际排除的 signplace 数；随后的第3.2节也会继续排除度数低于3的位置，包括度数0。Lean 的 paSpCount 只统计 paSpDeg>0 的符号位置，把尚未排除但当前无顶点相交的 signplace 也自动忽略，故第二分支比印版剩余位置数的条件弱。应将 m(A′) 表成未排除位置的数量，如 2*n−S.card，或给出与原文计数约定一致的定义。其余三非零坐标、内积图及最大独立集、删除预算的建模均匹配。",
+     "readback": "给 n 维坐标中恰有三个非零 ±1 的所有向量，取内积为 1 的图及其最大独立集 A。删掉一组正负号位置及与之相交的所有 A 中向量，若所删向量不超过被删位置数的两倍，则剩余 A 的最大符号位置度数至少为5，或仍有正度数的符号位置少于14。",
+     "at": "2026-12-20T04:03:51Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ZJYUESTC",

@@ -44589,7 +44589,17 @@
   },
   "A7454.claim_1": {
    "original": "Proposition 1 (Converse, [16, Proposition 8]). There exists a positive-valued function β with β(α) →_{α→0} 0 such that (5) implies m/n ≤ H(A)/H(B) + β(α). Here (5) is D(P_{f(B^m)} || P_A^n)/n ≤ α for an invertible mapping f : {0,1}^m → A^n (Definition 1), H is entropy in base 2, and H(B)=1 for B uniform on {0,1}.",
-   "plain": "定义 entropy P = −Σ_a P(a) logb 2 P(a)，klDiv Q P = Σ_x Q(x) logb 2 (Q(x)/P(x))，pushProb m n f 为 f(B^m) 的分布（B^m 在 {0,1}^m 上均匀，pushProb y = #preimage/2^m），prodProb P n 为乘积分布 P^n。claim_1：∃ β : ℝ→ℝ，β 在 α>0 上取正值，α→0⁺ 时 β(α)→0，并且对任意 α>0、n>0、m、有限字母表 A 上概率分布 P 与单射 f : {0,1}^m → A^n，若 (1/n)·D(P_{f(B^m)}‖P_A^n) ≤ α（即 (5)），则 m/n ≤ entropy P + β(α)。H(B)=1（B 为均匀比特），故 H(A)/H(B)=entropy P。"
+   "plain": "定义 entropy P = −Σ_a P(a) logb 2 P(a)，klDiv Q P = Σ_x Q(x) logb 2 (Q(x)/P(x))，pushProb m n f 为 f(B^m) 的分布（B^m 在 {0,1}^m 上均匀，pushProb y = #preimage/2^m），prodProb P n 为乘积分布 P^n。claim_1：∃ β : ℝ→ℝ，β 在 α>0 上取正值，α→0⁺ 时 β(α)→0，并且对任意 α>0、n>0、m、有限字母表 A 上概率分布 P 与单射 f : {0,1}^m → A^n，若 (1/n)·D(P_{f(B^m)}‖P_A^n) ≤ α（即 (5)），则 m/n ≤ entropy P + β(α)。H(B)=1（B 为均匀比特），故 H(A)/H(B)=entropy P。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7454,
+     "verdict": "problem",
+     "note": "原文第 II 节把 KL 散度定义为在输出分布正支撑上的对数比之和，正质量落在目标的零质量处时散度为 +∞。Lean 的实数除零和 Real.logb 2 0 都等于 0，遗漏支撑条件。取 A=Bool、m=n=1、f 为恒等编码，P(false)=1、P(true)=0，Lean 的散度为 −1/2，原式为 +∞；因而 Lean 允许任意小的 α，并迫使 1≤β(α)，与 β 趋于0 冲突。应使用扩展非负实数 KL 或显式要求输出支撑包含于目标支撑。",
+     "readback": "对任意正 α、有限字母表上的非负归一概率 P、正输出长度及单射布尔编码，若以实数求和计算的归一相对熵至多 α，则速率不超过 P 的 Shannon 熵加上趋于零的 β(α)。",
+     "at": "2026-12-20T04:03:51Z"
+    }
+   ]
   },
   "A7520.claim_4": {
    "original": "|v_{i,1}|² = 1 / (1 + ∑_{j=1}^{n−1} X* (λᵢ(A)I_{n−1}−M₁)^{−2} X).",
