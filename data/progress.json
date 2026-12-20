@@ -2073,8 +2073,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1157,
-   "todo": 113,
-   "wait": 831,
+   "todo": 108,
+   "wait": 836,
    "done": 170,
    "act_papers": 34,
    "claimed": 0,
@@ -3990,36 +3990,6 @@
      "title": "On the packing coloring of base-3 Sierpiński graphs and H-graphs",
      "rows": [
       {
-       "id": "A7326.claim_2",
-       "k": "disputed",
-       "label": "Lemma 1",
-       "why": "The quoted paper sentence is: 'If T^ℓ admits an (n,d)-packing b-coloring such that d + floor{(b−1)/n} ≤ 2^ℓ, then χ_ρ^{d,n}(S^k) ≤ b.' The Lean version correctly preserves the printed swapped '(n,d)' in the hypothesis and the printed d/n expression in the bound. However, the displayed definition of "
-      },
-      {
-       "id": "A7326.claim_3",
-       "k": "disputed",
-       "label": "Theorem 2",
-       "why": "The paper states: 'If k ≥ 5, then χ_ρ(S^k) = 8.' The chromatic sequence and bound in Lean match this statement. Nevertheless, SGraph is defined by the corrected recursive edge rule rather than the displayed edge-set formula with 'j i^{n−1}' and 'i = j', so the Lean graph is not literally the one pri"
-      },
-      {
-       "id": "A7326.claim_4",
-       "k": "disputed",
-       "label": "Theorem 3",
-       "why": "The paper says: 'If k ≥ 2 and n ≥ 2, then χ_ρ^{1,n}(S^k) = 4 for k ≥ 3 and n=2, and 3 otherwise.' The piecewise condition and parameter order in Lean agree with that statement. The problem is the underlying S^k: sierpStep silently replaces the printed i=j and n−1 by the evidently intended distinct-s"
-      },
-      {
-       "id": "A7326.claim_5",
-       "k": "disputed",
-       "label": "Proposition 2",
-       "why": "The paper says: 'If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8', with value 6 at k=2 and value 7 for k in {3,4,5}. The Lean bound 'no 6-coloring' is equivalent to χ ≥ 7 because any coloring with fewer than six labels also gives a six-label coloring. The graph SGraph once again uses the corrected rather than "
-      },
-      {
-       "id": "A7326.claim_6",
-       "k": "disputed",
-       "label": "Proposition 3",
-       "why": "The paper states that χ_ρ^{2,3}(S^k) is 5 for k in {2,3} and 6 for k ≥ 4. The two implications and sequence parameters in Lean match the displayed result. However, the referenced S^k is formalized using the silently corrected edge rule rather than the printed formula containing i=j and the undefined"
-      },
-      {
        "id": "A7326.claim_7",
        "k": "disputed",
        "label": "Lemma 2",
@@ -4032,9 +4002,71 @@
        "why": "The paper states: “If r ≥ 2, then χ_ρ(H(r)) = 5 if r is even, 7 otherwise.” The quantifier range and values match, and omitting surjectivity does not change the minimum number of colors. However the Lehmer formalization of H(r) silently changes the printed edge `wi_{i+1}` into w_{i+1}, and the share"
       },
       {
+       "id": "A8655.claim_2",
+       "k": "pending",
+       "label": "Lemma 1"
+      },
+      {
+       "id": "A8655.claim_3",
+       "k": "pending",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A8655.claim_4",
+       "k": "pending",
+       "label": "Theorem 3"
+      },
+      {
+       "id": "A8655.claim_5",
+       "k": "pending",
+       "label": "Proposition 2"
+      },
+      {
+       "id": "A8655.claim_6",
+       "k": "pending",
+       "label": "Proposition 3"
+      },
+      {
        "id": "A7326.claim_1",
        "k": "refuted_wait",
        "label": "Proposition 1"
+      }
+     ],
+     "history": [
+      {
+       "id": "A7326.claim_2",
+       "label": "Lemma 1",
+       "why": "The quoted paper sentence is: 'If T^ℓ admits an (n,d)-packing b-coloring such that d + floor{(b−1)/n} ≤ 2^ℓ, then χ_ρ^{d,n}(S^k) ≤ b.' The Lean version correctly preserves the printed swapped '(n,d)' in the hypothesis and the printed d/n expression in the bound. However, the displayed definition of S^k uses the undefined j i^{n−1} and the impossible condition 'i = j', while sierpStep instead uses equal-length tails and distinct initial symbols; TGraph is therefore also built on a silently correc",
+       "replacement": "A8655",
+       "matched": true
+      },
+      {
+       "id": "A7326.claim_3",
+       "label": "Theorem 2",
+       "why": "The paper states: 'If k ≥ 5, then χ_ρ(S^k) = 8.' The chromatic sequence and bound in Lean match this statement. Nevertheless, SGraph is defined by the corrected recursive edge rule rather than the displayed edge-set formula with 'j i^{n−1}' and 'i = j', so the Lean graph is not literally the one printed.",
+       "replacement": "A8655",
+       "matched": true
+      },
+      {
+       "id": "A7326.claim_4",
+       "label": "Theorem 3",
+       "why": "The paper says: 'If k ≥ 2 and n ≥ 2, then χ_ρ^{1,n}(S^k) = 4 for k ≥ 3 and n=2, and 3 otherwise.' The piecewise condition and parameter order in Lean agree with that statement. The problem is the underlying S^k: sierpStep silently replaces the printed i=j and n−1 by the evidently intended distinct-symbol and k−1 construction.",
+       "replacement": "A8655",
+       "matched": true
+      },
+      {
+       "id": "A7326.claim_5",
+       "label": "Proposition 2",
+       "why": "The paper says: 'If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8', with value 6 at k=2 and value 7 for k in {3,4,5}. The Lean bound 'no 6-coloring' is equivalent to χ ≥ 7 because any coloring with fewer than six labels also gives a six-label coloring. The graph SGraph once again uses the corrected rather than the literally printed edge definition, so this does not match the printed S^k.",
+       "replacement": "A8655",
+       "matched": true
+      },
+      {
+       "id": "A7326.claim_6",
+       "label": "Proposition 3",
+       "why": "The paper states that χ_ρ^{2,3}(S^k) is 5 for k in {2,3} and 6 for k ≥ 4. The two implications and sequence parameters in Lean match the displayed result. However, the referenced S^k is formalized using the silently corrected edge rule rather than the printed formula containing i=j and the undefined n−1 exponent.",
+       "replacement": "A8655",
+       "matched": true
       }
      ],
      "stages": [
@@ -4044,8 +4076,8 @@
       1,
       0
      ],
-     "todo": 7,
-     "wait": 1,
+     "todo": 2,
+     "wait": 6,
      "done": 0,
      "act": true
     },
