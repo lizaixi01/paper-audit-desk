@@ -11652,6 +11652,47 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The faithful formalisation of Proposition 4.10 is refuted for q=4, n=3, r=1 over GF(16): the printed third recurrence branch forces h(3)=h(2)+1 although the full GRS code has zero Hermitian hull, contradicting h(3)=0. This is not the obvious off-by-one slip in the first branch; the proof's divisibility argument is itself inadequate, and the paper's following corollaries assert hull dimensions such as k−1 for k<q−1 even when the Hermitian dual has dimension 1. Thus the GRS-based MDS-EAQECC family, one of the paper's stated contributions, is invalid for an infinite family, even though unrelated LCD/asymptotic claims may survive.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "取 q=4,r=1,n=k=3，所有合法 GRS 的评价点各异、乘子非零，满秩 Vandermonde 生成矩阵给出整个 F₁₆³，故满维 Hermitian hull 为 0。印刷第三分支在 i=1,k=3 生效，要求 hull(3)=hull(2)+1≥1。证明三分支的增减区间也与正确 Gram 秩变化不符，且紧随的 Corollary 4.12 在相同 q,n,k（gcd(3,4)=1）要求满维编码 hull=k−2=1，直接不可能。该递推用于列出新 MDS EAQECC 参数族，修复须重推参数范围及后续构造。 本次精确复算 F16=F2[X]/(X⁴+X+1) 的所有 560 个互异三元组均满秩，作者构造 w=F4*、γ=(1,1,1) 的 hull 序列 [0,0,1,0]；第二和第三分支增减均与之相反。推论 4.11 在 q=5,r=1,n=4,k=3 要求 hull 2>Hermitian 对偶维数 1，且同样矛盾适用于所有 q≥5,r=1,k=q−2。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-017-0330-z",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2018,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations\n\n# F_16 = F_2[x]/(x^4+x+1).\ndef mul(a, b):\n    c = 0\n    while b:\n        if b & 1:\n            c ^= a\n        b >>= 1\n        a <<= 1\n        if a & 16:\n            a ^= 0b10011\n    return c\n\ndef power(a, n):\n    value = 1\n    for _ in range(n):\n        value = mul(value, a)\n    return value\n\ndef rank(rows):\n    rows = [list(r) for r in rows]\n    if not rows:\n        return 0\n    pivot = 0\n    for col in range(len(rows[0])):\n        i = next((i for i in range(pivot,len(rows)) if rows[i][col]),None)\n        if i is None:\n            continue\n        rows[pivot],rows[i] = rows[i],rows[pivot]\n        inv = power(rows[pivot][col],14)\n        rows[pivot] = [mul(inv,x) for x in rows[pivot]]\n        for i in range(len(rows)):\n            if i != pivot:\n                b = rows[i][col]\n                rows[i] = [x ^ mul(b,y) for x,y in zip(rows[i],rows[pivot])]\n        pivot += 1\n        if pivot == len(rows):\n            break\n    return pivot\n\ndef generator(w,k):\n    return [[power(x,i) for x in w] for i in range(k)]\n\ndef gram(rows):\n    return [[sum_xor(mul(x,power(y,4)) for x,y in zip(a,b))\n             for b in rows] for a in rows]\n\ndef sum_xor(items):\n    result = 0\n    for x in items:\n        result ^= x\n    return result\n\nassert all(mul(x,power(x,14))==1 for x in range(1,16))\n# For every triple of distinct evaluation nodes, Vandermonde has full rank.\n# Arbitrary nonzero multipliers only scale its columns, preserving rank.\nassert all(rank(generator(w,3))==3 for w in combinations(range(16),3))\n# The full code is F_16^3; its Hermitian orthogonal space and hull are zero.\nw = [x for x in range(1,16) if power(x,3)==1]\nassert len(w)==3\nh = [k-rank(gram(generator(w,k))) for k in range(4)]\nassert h == [0,0,1,0]\n# At q=4,n=3,r=1,i=1,k=3, printed third branch requires h(3)=h(2)+1.\nassert h[3] == 0 and h[2]+1 > 0\n# Corollary 4.11 is impossible for q=5,r=1,n=4,k=3:\n# required hull k-1=2 exceeds Hermitian dual dimension n-k=1.\nq,n,k=5,4,3\nassert k<q-1 and k-1>n-k\nprint('GF(16) Vandermonde rank 3 for all 560 distinct triples; paper construction hull sequence',h)\nprint('Printed final increase contradicts zero hull. Following corollary q=5,n=4,k=3 requires hull 2 > dual dimension 1.')\nprint('CONFIRMED')\n",
+     "output": "GF(16) Vandermonde rank 3 for all 560 distinct triples; paper construction hull sequence [0, 0, 1, 0]\nPrinted final increase contradicts zero hull. Following corollary q=5,n=4,k=3 requires hull 2 > dual dimension 1.\nCONFIRMED\n"
+    },
+    "fact": "GF(16) 的 560 个互异三元评价点均给出 Vandermonde 满秩 3；作者构造 hull 序列 [0,0,1,0] 而印版第三分支要求 h(3)≥1；q=5,n=4,k=3 的推论要求 hull 2>对偶维数 1。",
+    "at": "2026-12-20T01:43:04Z",
+    "passed": true,
+    "publish_at": "2026-12-20T01:43:04Z"
    }
   },
   "A3109.claim_15": {
