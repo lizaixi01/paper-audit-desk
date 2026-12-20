@@ -28892,6 +28892,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the paper's Theorem 6, the packing-chain strict '<' fails at the boundary s=0 (for example t=1), where the sphere size equals the displayed Gaussian term, so '≤' is the evident inequality slip; the converse also writes |C| where the existence clause clearly requires |C'|, and its t−1 and Gaussian-index factors are transcription slips consistent with the standard sphere-packing/covering derivation. The Lean refutation exposes precisely the degenerate boundary equality rather than a failure of the corrected bound. Theorem 6 is a bounds result independent of the paper's main Theorem 2 on minimum-distance error/erasure correction, so the main theorem is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2008.926449",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Finite field: F_2 (q=2); W has dimension N=2.\nConstant-dimension code: C={span(1,0), span(0,1)}, ell=1, |C|=2.\nExact minimum distance D(C)=2; t=1, so D(C) >= 2t is True.\ns = floor((t-1)/2) = 0.\n|P(W,1)| = 3; exact Gaussian coefficient [2 choose 1]_2 = 3.\n|S(V,1,0)| = 1 (only V itself).\nq^(s^2)[ell choose s]_q[N-ell choose s]_q = 1.\nPrinted packing upper chain values:\n  |C| <= |P|/|S|  gives 2 <= 3.\n  [N choose ell]_q/|S| = 3.\n  [N choose ell]_q/(q^(s^2)[ell choose s]_q[N-ell choose s]_q) = 3.\n  Final printed upper term 4*q^((ell-s)(N-s-ell)) = 8.\nStrict inequality 3 < 3 is False.\nThe printed strict inequality is therefore false: both sides equal 3.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations, product\n\n# Working over F_2 = ZMod(2).  Elements of W = F_2^2 are pairs.\nzero = (0, 0)\nW_vectors = list(product((0, 1), repeat=2))\nnonzero_vectors = [v for v in W_vectors if v != zero]\n\ndef add(u, v):\n    return ((u[0] + v[0]) % 2, (u[1] + v[1]) % 2)\n\ndef span(gens):\n    \"\"\"Span over F_2 of the supplied vectors, represented as a frozenset.\"\"\"\n    result = {zero}\n    for g in gens:\n        result |= {add(x, g) for x in list(result)}\n    return frozenset(result)\n\ndef dimension(S):\n    # Every subspace over F_2 has size 2^d.\n    n = len(S)\n    assert n & (n - 1) == 0\n    return n.bit_length() - 1\n\ndef subspace_sum(A, B):\n    return span(list(A | B))\n\ndef subspace_intersection(A, B):\n    return frozenset(A & B)\n\ndef distance(A, B):\n    # Paper's definition: dim(A+B) - dim(A intersection B).\n    return dimension(subspace_sum(A, B)) - dimension(subspace_intersection(A, B))\n\n# Enumerate all subspaces of W by taking spans of subsets of nonzero vectors.\nall_subspaces = set()\nfor r in range(len(nonzero_vectors) + 1):\n    for gens in combinations(nonzero_vectors, r):\n        all_subspaces.add(span(gens))\nall_subspaces = sorted(all_subspaces, key=lambda S: (len(S), sorted(S)))\n\ndef gaussian(q, n, k):\n    \"\"\"The paper's Gaussian coefficient [n choose k]_q, exactly.\"\"\"\n    if k < 0 or k > n:\n        return Fraction(0, 1)\n    ans = Fraction(1, 1)\n    for i in range(k):\n        ans *= Fraction(q ** (n - i) - 1, q ** (k - i) - 1)\n    return ans\n\n# Lean-refutation instance: q=2, W dimension N=2, ell=1, t=1.\nq = 2\nN = 2\nell = 1\nt = 1\ns = (t - 1) // 2  # floor((t-1)/2) = 0\n\nA = span([(1, 0)])\nB = span([(0, 1)])\nassert A != B\nassert dimension(A) == dimension(B) == ell\n\nC = [A, B]\ncode_size = len(C)\nD_C = min(distance(U, V) for i, U in enumerate(C) for V in C[i+1:])\n\n# Check hypotheses of Theorem 6.\nassert D_C >= 2 * t\nassert all(dimension(U) == ell for U in C)\n\n# Enumerate the Grassmannian P(W, ell) and the sphere S(V, ell, s).\nV = A\ngrassmannian = [U for U in all_subspaces if dimension(U) == ell]\nsphere_s = [\n    U for U in grassmannian\n    if distance(U, V) <= 2 * s\n]\n\nP_count = len(grassmannian)\nS_count = len(sphere_s)\n\n# Exact Gaussian coefficients and the reduced denominator in the printed chain.\nG_N_ell = gaussian(q, N, ell)                 # [N choose ell]_q\nG_ell_s = gaussian(q, ell, s)\nG_Nell_s = gaussian(q, N - ell, s)\n\nqpow_s2 = q ** (s * s)\nreduced_denominator = Fraction(qpow_s2, 1) * G_ell_s * G_Nell_s\n\n# The printed chain quantities.\nleft_packing = Fraction(P_count, S_count)\nleft_gaussian_over_sphere = G_N_ell / S_count\nmiddle_gaussian_over_product = G_N_ell / reduced_denominator\nterminal_bound = Fraction(\n    4 * q ** ((ell - s) * (N - s - ell)), 1\n)\n\n# Check that the enumerated Grassmannian agrees with the Gaussian coefficient.\nassert Fraction(P_count, 1) == G_N_ell\nassert S_count == 1\n\n# Printed upper-bound chain:\n# |C| <= |P|/|S(V,ell,s)| = [N choose ell]_q / |S| < [N choose ell]_q / product ...\nchecks = {\n    \"code_size_le_quotient\": Fraction(code_size, 1) <= left_packing,\n    \"quotient_equals_gaussian_quotient\": left_packing == left_gaussian_over_sphere,\n    \"strict_gaussian_bound\": left_gaussian_over_sphere < middle_gaussian_over_product,\n    \"terminal_bound\": middle_gaussian_over_product < terminal_bound,\n}\nprinted_upper_chain_holds = all(checks.values())\n\nprint(\"Finite field: F_2 (q=2); W has dimension N=2.\")\nprint(f\"Constant-dimension code: C={{span(1,0), span(0,1)}}, ell=1, |C|={code_size}.\")\nprint(f\"Exact minimum distance D(C)={D_C}; t={t}, so D(C) >= 2t is {D_C >= 2*t}.\")\nprint(f\"s = floor((t-1)/2) = {s}.\")\nprint(f\"|P(W,{ell})| = {P_count}; exact Gaussian coefficient [{N} choose {ell}]_2 = {G_N_ell}.\")\nprint(f\"|S(V,{ell},{s})| = {S_count} (only V itself).\")\nprint(f\"q^(s^2)[ell choose s]_q[N-ell choose s]_q = {reduced_denominator}.\")\nprint(\"Printed packing upper chain values:\")\nprint(f\"  |C| <= |P|/|S|  gives {code_size} <= {left_packing}.\")\nprint(f\"  [N choose ell]_q/|S| = {left_gaussian_over_sphere}.\")\nprint(f\"  [N choose ell]_q/(q^(s^2)[ell choose s]_q[N-ell choose s]_q) \"\n      f\"= {middle_gaussian_over_product}.\")\nprint(f\"  Final printed upper term 4*q^((ell-s)(N-s-ell)) = {terminal_bound}.\")\nprint(f\"Strict inequality {left_gaussian_over_sphere} < \"\n      f\"{middle_gaussian_over_product} is \"\n      f\"{left_gaussian_over_sphere < middle_gaussian_over_product}.\")\nprint(\"The printed strict inequality is therefore false: both sides equal 3.\")\nprint(\"CONFIRMED\" if not printed_upper_chain_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节定理 6 的球填充严格不等式，在 q=2、N=2、ℓ=1、t=1、s=0、D(C)=2、|C|=2 时，中间量 [N choose ℓ]_2/(q^{s^2}[ℓ choose s]_2[N−ℓ choose s]_2) 应为严格大于其左侧值 3，实际该量也是 3。",
+    "at": "2026-12-20T13:33:53Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:33:53Z"
    }
   },
   "A3804.claim_24": {
@@ -29601,6 +29635,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The paper's printed ℓ²-eigenvalue and singular-value equations (§§5–6) are scale-equivariant, so in §10 the largest printed eigenvalue/singular value need not exist; the Lean counterexample A=(1) shows this, and the same scaling issue affects every nonzero symmetric tensor. However, the paper's own Banach-theorem proof uses unit-sphere normalization and spectral norm, under which the intended equality is true and the §10 NP-hardness theorem survives. Thus this is a normalization slip, not a false main result.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.1145/2512329",
+      "venue": "Journal of the ACM",
+      "year": 2013,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: n = 1, symmetric rational tensor S_{111} = 1.\nBest mixed rank-one coefficient sigma   = 1\nBest symmetric rank-one coefficient lam = 1\nSquared errors at the optima            = 0, 0\nSpectral norm                           = 1\nPrinted l2 eigen-equation: x^2 = lambda*x; for x != 0, lambda = x.\n  Therefore every nonzero real lambda occurs; no greatest eigenvalue exists.\nPrinted l2 singular equations: v*w=sigma*u, u*w=sigma*v, u*v=sigma*w.\n  Taking u=v=w=t!=0 gives sigma=t, so every nonzero real sigma occurs;\n  no greatest singular value exists.  For any M>=0, M+1 is a larger witness.\nThe best rank-one coefficients and spectral norm are all 1, but the\nclaimed greatest printed eigenvalue/singular value does not exist.\nPrinted assertion fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent exact check of the counterexample to the claim in Section 10\nthat the best rank-one coefficient equals the \"largest\" printed l2\neigenvalue / singular value and the spectral norm.\n\nAll arithmetic uses fractions.Fraction; no floating point is used.\n\"\"\"\n\nfrom fractions import Fraction as Q\n\n# Counterexample: n = 1 and the symmetric rational 3-tensor S_{111} = 1.\nS111 = Q(1, 1)\n\n# ------------------------------------------------------------\n# 1. Best (mixed) rank-one and best symmetric rank-one coefficients\n# ------------------------------------------------------------\n# For n = 1, every unit vector is +1 or -1.\nunit_values = [Q(-1), Q(1)]\n\ndef squared_frob_error_mixed(sigma, u, v, w):\n    outer = sigma * u * v * w\n    return (S111 - outer) ** 2\n\ndef squared_frob_error_symmetric(lam, v):\n    outer = lam * v ** 3\n    return (S111 - outer) ** 2\n\n# For a fixed sign p in {+1,-1}, minimize (1 - sigma*p)^2 over sigma >= 0.\ndef best_sigma_for_sign(p):\n    # Unconstrained minimizer is sigma = 1/p; for p = -1 this is negative,\n    # so the boundary sigma = 0 is best.\n    candidate = Q(1, 1) / p\n    return candidate if candidate >= 0 else Q(0, 1)\n\nmixed_results = []\nfor u in unit_values:\n    for v in unit_values:\n        for w in unit_values:\n            p = u * v * w\n            sigma = best_sigma_for_sign(p)\n            mixed_results.append(\n                (squared_frob_error_mixed(sigma, u, v, w), sigma, (u, v, w))\n            )\n\nbest_mixed_error_sq, best_sigma, best_mixed_vectors = min(\n    mixed_results, key=lambda item: item[0]\n)\nassert best_mixed_error_sq == 0\nassert best_sigma == 1\n\nsyn_results = []\nfor v in unit_values:\n    p = v ** 3  # v is +/-1, so p is +/-1\n    lam = best_sigma_for_sign(p)\n    syn_results.append(\n        (squared_frob_error_symmetric(lam, v), lam, v)\n    )\n\nbest_syn_error_sq, best_lambda, best_sym_vector = min(\n    syn_results, key=lambda item: item[0]\n)\nassert best_syn_error_sq == 0\nassert best_lambda == 1\n\n# ------------------------------------------------------------\n# 2. Spectral norm for the 1x1x1 tensor with sole entry 1\n# ------------------------------------------------------------\n# Its quotient is |u*v*w| / (|u|*|v|*|w|) = 1 for all nonzero u,v,w.\nspectral_norm = Q(1, 1)\n\n# ------------------------------------------------------------\n# 3. Printed l2 eigenvalue/singular equations from the paper\n# ------------------------------------------------------------\n# Eigenvector equation for n = 1:\n#       x^2 = lambda * x,  x != 0\n# Hence lambda = x, and every nonzero real lambda occurs.\ndef is_printed_eigenpair(lam, x):\n    return x != 0 and x * x == lam * x\n\n# Singular-vector equations for n = 1:\n#       v*w = sigma*u,  u*w = sigma*v,  u*v = sigma*w,\n# with u,v,w != 0.\ndef is_printed_singular_triple(sigma, u, v, w):\n    return (\n        u != 0 and v != 0 and w != 0\n        and v * w == sigma * u\n        and u * w == sigma * v\n        and u * v == sigma * w\n    )\n\n# For every nonzero t, x = t yields the eigenvalue lambda = t,\n# and u = v = w = t yields the singular value sigma = t.\nfor t in [Q(1), Q(2), Q(101)]:\n    assert is_printed_eigenpair(t, t)\n    assert is_printed_singular_triple(t, t, t, t)\n\n# Thus, if a candidate M >= 0 is proposed, M + 1 is also a valid\n# positive eigenvalue and singular value and is strictly larger.\ndef exact_larger_witness(M):\n    assert M >= 0\n    t = M + Q(1, 1)\n    assert t > M\n    assert is_printed_eigenpair(t, t)\n    assert is_printed_singular_triple(t, t, t, t)\n    return t\n\nassert exact_larger_witness(best_sigma) == Q(2, 1)\n\n# Consequently neither the printed eigenvalue set nor the printed\n# singular-value set has a greatest element.  In particular, neither\n# can have greatest element 1, or any other proposed real number.\n\nprint(\"Counterexample: n = 1, symmetric rational tensor S_{111} = 1.\")\nprint(f\"Best mixed rank-one coefficient sigma   = {best_sigma}\")\nprint(f\"Best symmetric rank-one coefficient lam = {best_lambda}\")\nprint(f\"Squared errors at the optima            = {best_mixed_error_sq}, {best_syn_error_sq}\")\nprint(f\"Spectral norm                           = {spectral_norm}\")\nprint(\"Printed l2 eigen-equation: x^2 = lambda*x; for x != 0, lambda = x.\")\nprint(\"  Therefore every nonzero real lambda occurs; no greatest eigenvalue exists.\")\nprint(\"Printed l2 singular equations: v*w=sigma*u, u*w=sigma*v, u*v=sigma*w.\")\nprint(\"  Taking u=v=w=t!=0 gives sigma=t, so every nonzero real sigma occurs;\")\nprint(\"  no greatest singular value exists.  For any M>=0, M+1 is a larger witness.\")\nprint(\"The best rank-one coefficients and spectral norm are all 1, but the\")\nprint(\"claimed greatest printed eigenvalue/singular value does not exist.\")\nprint(\"Printed assertion fails on this instance.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 10 节中关于对称张量最大 ℓ² 特征值、最大 ℓ² 奇异值与最佳秩一系数相等的论证，在 n=1 且 S_{111}=1 时，最大 ℓ² 特征值（以及最大 ℓ² 奇异值）应为 1，实际是所有非零实数都满足相应方程、集合无上界而不存在最大值。",
+    "at": "2026-12-20T13:33:53Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:33:53Z"
    }
   },
   "A3770s24.claim_1": {

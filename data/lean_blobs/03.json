@@ -22908,6 +22908,37 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 2.16 (`\\label{ext}`) ignores the loss from injectivity/collisions with already chosen or fixed vertices, so the exact `(1 ± (e_E+1)c)` factor is false; the Lean counterexample uses the complete 2-graph, where the claimed lower bound can exceed the actual number of injective extensions. This is a boundary/approximation defect and can be repaired by adding a lower-order collision/injectivity error term (or the corresponding spaciousness hypothesis), which all applications in the paper satisfy. The main theorem, Theorem 1.10, and the main contributions are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "year": 2014
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n=10, r=2, h=3, c=1/10, G=K_10^(2).\nH = {{0,2},{2,3},{3,1}}, F={0,1}, phi(0)=0, phi(1)=1.\nThe (c,h)-typicality check succeeds for all |A| <= 3.\nd(G) = 1\ne_E = 3, v_E = 2\nExact count X_E(G) = 56\nLower printed bound = 60\nUpper printed bound = 140\nLower-bound inequality holds: False\nUpper-bound inequality holds: True\nThus the printed interval is [60, 140], while X_E(G)=56.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations, permutations\nfrom math import comb\n\n# ----------------------------------------------------------------------\n# Instance extracted from the Lean counterexample\n# ----------------------------------------------------------------------\nn = 10\nr = 2\nh = 3\nc = Fraction(1, 10)\n\n# Vertex set of the ambient r-graph: 0,...,9\nV = tuple(range(n))\n\n# G is the complete r-graph K_n^(r): all 2-subsets of {0,...,9}\nG = {frozenset(e) for e in combinations(V, r)}\n\n# H is a 2-graph on vertices 0,1,2,3 with edges {0,2}, {2,3}, {3,1}\nH_vertices = tuple(range(4))\nH = {\n    frozenset((0, 2)),\n    frozenset((2, 3)),\n    frozenset((3, 1)),\n}\n\n# F = {0,1}, and phi fixes 0 -> 0 and 1 -> 1\nF = {0, 1}\nphi = {0: 0, 1: 1}\n\n# ----------------------------------------------------------------------\n# Basic definition checks\n# ----------------------------------------------------------------------\ndef is_r_graph(edges, edge_size):\n    return all(len(e) == edge_size for e in edges)\n\nassert is_r_graph(G, r)\nassert is_r_graph(H, r)\n\n# Every vertex of H occurs in some H-edge\nassert all(any(v in e for e in H) for v in H_vertices)\n\n# phi is injective\nassert len(set(phi.values())) == len(phi)\n\n# |H| <= h\nassert len(H) <= h\n\n# c < h^{-2}\nassert c < Fraction(1, h * h)\n\n# ----------------------------------------------------------------------\n# Check (c,h)-typicality directly from the paper's definition\n#\n# r - 1 = 1, so A is a set of singleton subsets of V(G).\n# For complete G, the common neighbourhood is every vertex outside\n# the union of the singleton sets in A.\n# ----------------------------------------------------------------------\ndef common_neighbours(G_edges, A, ambient_vertices):\n    out = []\n    for v in ambient_vertices:\n        ok = True\n        for S in A:\n            if v in S or frozenset(set(S) | {v}) not in G_edges:\n                ok = False\n                break\n        if ok:\n            out.append(v)\n    return out\n\ndG = Fraction(len(G), comb(n, r))\nassert dG == 1\n\nsingletons = [frozenset((v,)) for v in V]\n\ntypicality_ok = True\ntypicality_records = []\n\nfor a_size in range(0, min(h, n) + 1):\n    for A_tuple in combinations(singletons, a_size):\n        A = list(A_tuple)\n        cn = common_neighbours(G, A, V)\n        actual = Fraction(len(cn), 1)\n\n        main_term = (dG ** a_size) * Fraction(n, 1)\n        lower = (Fraction(1, 1) - Fraction(a_size, 1) * c) * main_term\n        upper = (Fraction(1, 1) + Fraction(a_size, 1) * c) * main_term\n\n        typicality_records.append((a_size, len(cn), lower, upper))\n        if not (lower <= actual <= upper):\n            typicality_ok = False\n\nassert typicality_ok\n\n# ----------------------------------------------------------------------\n# Extension data and X_E(G)\n# ----------------------------------------------------------------------\n# H[F] consists of H-edges contained in F\nH_F = {e for e in H if e <= F}\n\n# New edges of the extension\nnew_edges = H - H_F\n\ne_E = len(new_edges)\nv_E = len(set(H_vertices) - F)\n\n# In this instance e_E=3 and v_E=2\nassert e_E == 3\nassert v_E == 2\n\n# Count embeddings psi: V(H) -> [n] which:\n#   - are injective,\n#   - restrict to phi on F,\n#   - map every H-edge into G.\n#\n# Since G is complete, the edge condition is automatic; nevertheless\n# we check it explicitly.\nremaining_H_vertices = [v for v in H_vertices if v not in F]\nfixed_images = set(phi.values())\navailable_images = [x for x in V if x not in fixed_images]\n\nX_E = 0\nfor images in permutations(available_images, len(remaining_H_vertices)):\n    psi = dict(phi)\n    psi.update(zip(remaining_H_vertices, images))\n\n    if len(set(psi.values())) != len(H_vertices):\n        continue\n\n    if all(frozenset(psi[x] for x in e) in G for e in H):\n        X_E += 1\n\n# ----------------------------------------------------------------------\n# Compare both sides of the printed Lemma 2.16 statement\n#\n# X_E(G) should lie in\n# [(1 - (e_E+1)c) d(G)^e_E n^v_E,\n#  (1 + (e_E+1)c) d(G)^e_E n^v_E].\n# ----------------------------------------------------------------------\ncoefficient = Fraction(e_E + 1, 1) * c\nscale = (dG ** e_E) * Fraction(n ** v_E, 1)\n\nlower_bound = (Fraction(1, 1) - coefficient) * scale\nupper_bound = (Fraction(1, 1) + coefficient) * scale\n\nX_fraction = Fraction(X_E, 1)\n\nstatement_fails = not (lower_bound <= X_fraction <= upper_bound)\n\nprint(\"Instance: n=10, r=2, h=3, c=1/10, G=K_10^(2).\")\nprint(\"H = {{0,2},{2,3},{3,1}}, F={0,1}, phi(0)=0, phi(1)=1.\")\nprint(\"The (c,h)-typicality check succeeds for all |A| <= 3.\")\nprint(f\"d(G) = {dG}\")\nprint(f\"e_E = {e_E}, v_E = {v_E}\")\nprint(f\"Exact count X_E(G) = {X_E}\")\nprint(f\"Lower printed bound = {lower_bound}\")\nprint(f\"Upper printed bound = {upper_bound}\")\nprint(f\"Lower-bound inequality holds: {lower_bound <= X_fraction}\")\nprint(f\"Upper-bound inequality holds: {X_fraction <= upper_bound}\")\nprint(\n    \"Thus the printed interval is \"\n    f\"[{lower_bound}, {upper_bound}], while X_E(G)={X_E}.\"\n)\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的引理 2.16，在 n=10、r=2、c=1/10、h=3、G=K_10^(2)、H={{0,2},{2,3},{3,1}}、F={0,1} 且 φ(0)=0、φ(1)=1 时，X_E(G) 应落在 [60,140] 内，实际是 56。",
+    "at": "2026-12-20T13:33:53Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:33:53Z"
    }
   },
   "A3549.claim_2": {
@@ -31508,6 +31539,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In §IV the printed condition C_k<C should be the non-strict bound C_k≤C, as the paper's own subsequent sentence says nC is an upper bound on mutual information for inputs in a type class. The Lean counterexample only exploits strictness in a degenerate one-symbol channel, and the intended non-strict statement is true. Theorem 1 and the paper's main contributions are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2002.802612",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2002,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper Section IV type-class instance:\n  alphabet sizes a = 1, b = 1; block length n = 1\n  DMC transition matrix = [[1]]\n  number of input type classes = 1\n  uniform ITC distribution = {(0,): Fraction(1, 1)}\n  C_k (exact) = 0/1\n  C   (exact) = 0/1\n  printed strict inequality C_k < C evaluates to: False\nThe exact values give 0 < 0, which is false.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Self-contained check of the printed strict inequality C_k < C\n# in Section IV of quant-ph/0106052v2, using the paper's type-class\n# definitions.  Only the standard library is used.\n\nfrom fractions import Fraction\nfrom itertools import product\n\n# ---------- Exact rational probabilities and entropy in bits ----------\n\ndef entropy_bits(probs):\n    \"\"\"\n    Exact Shannon entropy in bits for rational probabilities whose\n    nonzero values are powers of two.  The counterexample used here\n    only has probabilities 0 and 1, so no floating point is needed.\n    \"\"\"\n    total = Fraction(0, 1)\n    for p in probs:\n        if p < 0:\n            raise ValueError(\"negative probability\")\n        if p == 0 or p == 1:\n            continue\n        # For completeness, handle probabilities 2^{-e} exactly.\n        num, den = p.numerator, p.denominator\n        if num != 1 or (den & (den - 1)) != 0:\n            raise ValueError(\n                \"This exact routine only handles dyadic power-of-two probabilities\"\n            )\n        e = den.bit_length() - 1\n        total += p * e          # -p log2(p) = p*e\n    return total\n\n# ---------- Paper's DMC and n-block definitions ----------\n\n# Counterexample parameters, matching the Lean refutation:\n# one input symbol, one output symbol, n = 1, deterministic channel.\na = 1\nb = 1\nn = 1\n\n# DMC transition matrix: a single row [1].\nN = [[Fraction(1, 1)]]\n\ndef words(alphabet_size, length):\n    return list(product(range(alphabet_size), repeat=length))\n\ndef channel_probability(word_x, word_y):\n    \"\"\"Product probability of the n-fold DMC.\"\"\"\n    p = Fraction(1, 1)\n    for x, y in zip(word_x, word_y):\n        p *= N[x][y]\n    return p\n\ndef input_type(word):\n    \"\"\"\n    Under the paper's definition, an input type class is determined by\n    the letter-frequency vector of the word.\n    \"\"\"\n    return tuple(word.count(s) for s in range(a))\n\ndef mutual_information_block(input_distribution):\n    \"\"\"\n    Exact mutual information I(X;Y) in bits for the n-block channel,\n    where input_distribution maps n-letter input words to rational\n    probabilities.\n    \"\"\"\n    output_words = words(b, n)\n\n    joint = {}\n    for x, px in input_distribution.items():\n        for y in output_words:\n            q = channel_probability(x, y)\n            joint[(x, y)] = px * q\n\n    output_distribution = {\n        y: sum(joint.get((x, y), Fraction(0, 1))\n               for x in input_distribution)\n        for y in output_words\n    }\n\n    H_out = entropy_bits(output_distribution.values())\n\n    H_given_in = Fraction(0, 1)\n    for x, px in input_distribution.items():\n        row = [channel_probability(x, y) for y in output_words]\n        if sum(row, Fraction(0, 1)) != 1:\n            raise ValueError(\"channel row does not sum to 1\")\n        H_given_in += px * entropy_bits(row)\n\n    return H_out - H_given_in\n\n# ---------- Construct the input type class ----------\n\nall_input_words = words(a, n)\ntype_classes = {}\nfor x in all_input_words:\n    type_classes.setdefault(input_type(x), []).append(x)\n\n# With a=1 and n=1 there is exactly one ITC.\nassert len(type_classes) == 1\nonly_type_class = next(iter(type_classes.values()))\n\n# Uniform distribution over this ITC, exactly as in the paper/Lean file.\nuniform_distribution = {\n    x: Fraction(1, len(only_type_class))\n    for x in only_type_class\n}\n\n# C_k: 1/n times the mutual information on n-letter inputs uniformly\n# distributed over the k-th ITC.\nC_k_numerator = mutual_information_block(uniform_distribution)\nC_k = C_k_numerator / Fraction(n, 1)\n\n# Capacity C of the single-symbol DMC.  There is only one input symbol,\n# hence only one possible input distribution, so the maximization is trivial.\nassert a == 1 and b == 1\nonly_single_input_distribution = {(0,): Fraction(1, 1)}\nC = mutual_information_block(only_single_input_distribution)\n\n# ---------- Report and decide ----------\n\nprint(\"Paper Section IV type-class instance:\")\nprint(\"  alphabet sizes a = 1, b = 1; block length n = 1\")\nprint(\"  DMC transition matrix = [[1]]\")\nprint(\"  number of input type classes =\", len(type_classes))\nprint(\"  uniform ITC distribution =\", uniform_distribution)\nprint(\"  C_k (exact) =\", f\"{C_k.numerator}/{C_k.denominator}\")\nprint(\"  C   (exact) =\", f\"{C.numerator}/{C.denominator}\")\nprint(\"  printed strict inequality C_k < C evaluates to:\", C_k < C)\n\nif not (C_k < C):\n    print(\"The exact values give 0 < 0, which is false.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The strict inequality holds on this instance.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 IV 节对输入类型类和 C_k 的定义，在输入输出字母表大小均为 1、n=1、信道转移矩阵为 [[1]] 时，C_k 的精确值为 0，信道容量 C 的精确值为 0，因而原印严格不等式在此时成为 0<0。",
+    "at": "2026-12-20T13:33:53Z",
+    "passed": true,
+    "publish_at": "2026-12-20T13:33:53Z"
    }
   },
   "A3828.claim_19": {
