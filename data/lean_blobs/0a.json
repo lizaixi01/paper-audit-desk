@@ -36235,6 +36235,10 @@
     "at": "2026-12-20T03:41:23Z",
     "passed": true,
     "publish_at": "2026-12-20T03:41:23Z"
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
    }
   },
   "A4038.claim_23": {
@@ -46443,6 +46447,32 @@
   "A7549.claim_1": {
    "original": "Let $k, c$ and $e$ be integers with $k\\ge 2$ and $e\\ge 1$. Then $\\mathcal{N}_{k,c,e}$ is a multiplicative function.",
    "plain": "$\\mathbb Z_n$ 用 $\\mathrm{ZMod}\\,n$ 表示（下面 $n$ 都取正整数）。$\\mathcal N_{k,c,e}(n)$ 按原文定义实现为：满足 $x_i$ 与 $1-x_i$ 在 $\\mathrm{ZMod}\\,n$ 中都是单位（即一般的单位与 $1-u$ 都为单位，也就是原文的例外单位 $\\mathbb Z_n^{**}$），且 $\\sum_{i=1}^k x_i^e\\equiv c\\pmod n$ 的 $k$-元组 $(x_1,\\dots,x_k)$ 的数目；即 Lean 中 $\\mathrm{paN}\\,n\\,k\\,c\\,e$ 的计数（对 $n=0$ 不计入论文范围，Lean 里约定为 $0$）。断言是乘性：对所有 $k\\ge 2$、$e\\ge 1$、$c\\in\\mathbb Z$、正数 $m,n$ 且 $\\gcd(m,n)=1$，有 $\\mathrm{paN}\\,(mn)\\,k\\,c\\,e=\\mathrm{paN}\\,m\\,k\\,c\\,e\\cdot\\mathrm{paN}\\,n\\,k\\,c\\,e$。证明照原文：用中国剩余定理的环同构 $\\mathrm{ZMod}\\,(m n)\\simeq\\mathrm{ZMod}\\,m\\times\\mathrm{ZMod}\\,n$，每个坐标同时满足「$x$ 与 $1-x$ 都是单位」当且仅当它在两个分量上都满足；幂和同余也逐分量等价，故该环同构给出解集合之间的双射，两边计数相乘。没有添加原文之外的前提，也没有缩小参数范围（$k\\ge2$、$e\\ge1$、$n$ 为正、$m,n$ 互素都与原文一致）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7549,
+     "verdict": "ok",
+     "note": "Lemma 2.2。第1节明确定义 exceptional unit 为 x 与 1−x 均可逆，paCondR 在 ZMod n 逐项写这两条件，幂和等式对应同余。paN 计有序 Fin k 函数且约束正模数，m=1 的单元素环亦保留。乘法性等式与 CRT 证明的目标相同。",
+     "readback": "任意整数 c、自然数 k≥2、e≥1 与互素正模数 m,n，模 mn 的 k 个 exceptional units 的 e 次幂和等于 c 的有序解数等于分别模 m,n 的解数乘积。",
+     "at": "2026-12-20T09:01:57Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ZJYUESTC",
+    "issue": 7549,
+    "at": "2026-12-20T09:01:57Z",
+    "module": "Audit.A7549",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "deepseek-flash",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ZJYUESTC",
@@ -46462,7 +46492,17 @@
   },
   "A7552.claim_1": {
    "original": "No tunable parameters implies absence of predefined-time stability.",
-   "plain": "第 2 页。固定系统只有一种参数选择，用 Unit 表示。状态空间为正维实欧氏空间。按式 (1) 的全局约定，对每个初值取唯一的 Filippov 正向解，以零为唯一平衡点。预定义时间稳定要求可为每个正时限选参，得到 Lyapunov 稳定且所有初值都在该时限起保持为零。"
+   "plain": "第 2 页。固定系统只有一种参数选择，用 Unit 表示。状态空间为正维实欧氏空间。按式 (1) 的全局约定，对每个初值取唯一的 Filippov 正向解，以零为唯一平衡点。预定义时间稳定要求可为每个正时限选参，得到 Lyapunov 稳定且所有初值都在该时限起保持为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7552,
+     "verdict": "ok",
+     "note": "Proposition 1。Unit 参数表达没有可调参数；preset 对每个 T>0 量化参数并要求稳定与所有初值在该时刻及以后归零，正是 Definition 3 的量词内容。",
+     "readback": "对正维数、仅有一个参数选择的自治系统，满足唯一 Filippov 解及唯一零平衡时，不能对每个正预设时间都存在一个使原点稳定并在该时间内全局归零的参数。",
+     "at": "2026-12-20T09:01:57Z"
+    }
+   ]
   },
   "A7572.claim_2": {
    "original": "One interior lattice point, 2(2ⁿ−1) facets and one lattice point in each relative facet interior; c(n,1)=2(2ⁿ−1).",
