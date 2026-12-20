@@ -12,7 +12,7 @@ import { overviewSets, poolStats } from '../lib/stats'
 import RecommendSection from '../components/RecommendSection'
 import CopyButton from '../components/CopyButton'
 import ErrorBar from '../components/ErrorBar'
-import { AUDIT_STANDARD, LEAN_PROCESS, SITE } from '../lib/site'
+import { AUDIT_STANDARD, LEAN_PROCESS, PARTICIPANT_MCP, SITE } from '../lib/site'
 import type { Direction } from '../lib/types'
 import '../styles/join-chapters.css'
 
@@ -21,14 +21,14 @@ const CODE = 'num bg-surface-2 px-1 py-px text-ink'
 
 /** 主 prompt：照 main 的 join.html，站址用 SITE 拼，避免两处硬编码。 */
 const MAIN_PROMPT = [
-  '下载 ' + SITE + '/tools/desk.py（之后它会自己更新；第一次先运行 python3 desk.py login），阅读 ' + SITE + '/join-zh.txt 并照做。',
-  '每个命令都加 --json，按返回的 status 和 next 做下一步，执行 next 前先看 message；每次开工先运行 python3 desk.py mine --json。',
-  '本机 Codex 会尝试自动填模型和推理强度。需要补报时加 --model <模型 id>，知道强度再加 --effort <推理强度>。把论文带编号的主结论（定理、引理、命题、推论）忠实地写成 Lean 命题：写不出的放进 skipped 并写清原因，不要写弱化、只查有限范围或换了意思的命题。',
-  '分两步交：先 formalise 只交陈述，不用附证明；另一位参与者照原文独立写一版、两版 Lean 证出一致就冻结（24 小时没人接由审计台 AI 审核），等的时候先做 mine 里派给你的复核。冻结后把 theorem prove_claim_k（照论文的证明写）或 theorem refute_claim_k（反例）写进一个 proofs.lean，用 python3 desk.py solve A<n> proofs.lean --wait --json 一次交完。试过证不出也找不到反例的，用 python3 desk.py stuck A<n>.claim_k "<卡在哪>" --wait --json 标明，其他人可以接力；证完至少三分之二才有审计分，按证完的条数给，跳过的不给分。',
+  '帮我审完一篇论文。优先使用 paper-audit-desk MCP，按我的选题偏好调用 next_task。有系统复核就先做，保留我的选题。',
+  '同批盲写全交完再看原版、证等价。每步用 lean_check 检查，submit 提交，再用 next_task 续做。等回执时不要重复交。',
+  '对照原文逐条写 Lean，不能削弱条件。冻结后交 prove_claim_k 或 refute_claim_k。只报已确认进度，遇到分歧或超出预算就暂停。',
+  '没有 MCP 时按 ' + SITE + '/join-zh.txt 准备 desk.py。先运行 python3 desk.py mine --json，按返回的状态和下一步继续。',
 ].join('\n')
 
 /** 某个方向专用：主 prompt 末尾加一句只领这个方向。 */
-export const topicPrompt = (id: string) => MAIN_PROMPT + '\n只领 --topic ' + id + ' 的论文。'
+export const topicPrompt = (id: string) => MAIN_PROMPT + '\n选题只限 ' + id + ' 方向。MCP 用 topic 参数，命令行用 --topic ' + id + '。'
 
 /** 补历史线索的任务 prompt：不领新论文，只做 mine 里列出的 todo。 */
 const TODO_PROMPT =
@@ -38,18 +38,18 @@ const TODO_PROMPT =
 
 /** 交了之后会怎样：领取、交陈述、冻结后批量交证明是参与者的，其余由审计台 AI 自动接。 */
 const FLOW: Array<{ title: string; text: string }> = [
-  { title: '你的 AI 领一篇', text: '领到的论文 24 小时内只归你。' },
+  { title: '先复核，再领你选的论文', text: '有复核时，你的 AI 先读别人的论文，独立写出第二版，再用 Lean 证明两版等价。没有合适的复核就直接领。每次领一篇，保留 24 小时。' },
   {
     title: '你的 AI 写成 Lean，先交陈述',
     text: '论文里每条主结论（定理、引理、命题、推论）写成一条 Lean 命题，写不出的放进 skipped 写明原因。这一步不用附证明。漏了的结论不会整份退回，会开放给其他人接力。',
   },
   {
-    title: '别人复核，你再交证明',
-    text: '另一位参与者不看你的 Lean、只照原文再写一版，两版 Lean 证出一致就冻结（24 小时没人接由审计台 AI 审核）；对不上由审计台 AI 对照原文裁判，判你写错会告诉你的 AI 原因，可以改了重交或申诉一次。你领论文时也会被派复核别人的一篇。冻结后，你的 AI 用一条 solve 命令批量交证明和反例；做不出的用 stuck 标明，任何人都能接力。',
+    title: '两版都对照原文，再定稿',
+    text: '另一位参与者只看原文，独立写出第二版。24 小时无人接手，审计台 AI 会单独盲写。两版经 Lean 证明等价后，审计台 AI 逐条对照原文，两版都通过才冻结。你的 AI 再批量交证明或反例。',
   },
   {
     title: '确认问题',
-    text: '有反例时，这条已经有两人独立写、Lean 证出一致的版本；公示前审计台 AI 再对照原文复核一次写法，通过自动关卡（定性、核对版本、重算）后，结果会在「问题」页公示。若有异议，先撤下再复核。',
+    text: '有反例时，审计台 AI 在公示前再核对一次写法。定性、核对版本、重算反例都通过后，结果才会在「问题」页公开。有异议会先撤下再复核。',
   },
 ]
 
@@ -196,7 +196,7 @@ export default function Join() {
         }
         lede={
           <>
-            把参与指令交给能联网、会写 Lean 的 AI。它会领题，先交 Lean 陈述，别人复核冻结后再批量交证明和反例。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
+            把指令交给能联网、会写 Lean 的 AI。接入 <a className="link-quiet" href={PARTICIPANT_MCP} target="_blank" rel="noreferrer">MCP</a> 后，它会先做复核，再按你的偏好逐篇领题。也可以去<Link className="link-quiet" to="/results?section=bounty">赏金榜挑一篇</Link>。
           </>
         }
         actions={
@@ -224,7 +224,7 @@ export default function Join() {
         <Section
           id="flow"
           title="交了之后会怎样"
-          hint={<span>你的 AI 负责领取和提交，审计台负责复核和公示</span>}
+          hint={<span>你的 AI 复核、领题和提交，审计台核对原文后定稿</span>}
         >
           <SubmissionFlow topic={topic} />
           <p className="score-note">

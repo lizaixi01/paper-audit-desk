@@ -43,9 +43,15 @@ LLM_EQUIV = not lean_desk.PEER_SECOND
 
 
 def llm_equiv(s, cid):
-    """这条命题能不能由审计台 AI 写第二版、调模型证等价：交一份审一份以前的老办法，清仓批次（lean_desk.legacy）照旧。"""
+    """仅历史清仓和新提交超时后的 AI 盲写可以用模型证等价。"""
     c = s['claims'].get(cid)
-    return LLM_EQUIV or bool(c and lean_desk.legacy(s, c))
+    if LLM_EQUIV or not c:
+        return LLM_EQUIV
+    if lean_desk.legacy(s, c):
+        return True
+    partner = s['forms'].get(lean_desk.second_id(cid))
+    return (lean_desk.review_first(s, c) and partner.get('user') == lean_desk.AI_USER
+            if partner else lean_desk.fallback_second(s, c))
 AI_HUNT = not lean_desk.PEER_SECOND
 LIMITS = dict(review=36, misformal=18, main=40, cover=40, hunt=32, second=160, proved=80, differ=24, judge=24, screen=40, equiv_audit=24)   # 每轮巡检最多做多少件（按多片并发放大，DESK_AI_LIMITS 可覆盖）
 # proved：second 的名额里至少留几件给证明成立的命题（最多留一半）。证伪的排在前面，2026-12-12 时审计包里 46 条证明一条都没轮到
@@ -845,6 +851,17 @@ def review_prompt(f, claims, fetch=None, prefix='', s=None):
     names = [c['id'].split('.')[1] for c in claims]
     lean = _lean_statements(f'Audit.{f["id"]}', target_claims=set(names))
     st = s or lean_desk.state()
+    if f.get('review_first') and all(lean_desk.blind_equivalent(st, c) for c in claims):
+        prefix += ('Read the printed statement, definitions and standing assumptions FIRST. For each claim_k, '
+                   'review BOTH translations separately against that source, even if they look equivalent. '
+                   'Return two full checklist entries in claims, keyed claim_k and peer_claim_k. '
+                   'For each include your own readback and a note citing the source location. '
+                   'The second translation is named claim_1 within its own module. Count its label only once.\n')
+        for c in claims:
+            sid = lean_desk.second_id(c['id'])
+            key = 'peer_' + c['id'].split('.')[1]
+            lean += f'\n\n===== {key} =====\n' + _lean_statements(f'Audit.{sid}', target_claims={'claim_1'})
+            names.append(key)
     everything = sorted((c for c in st['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
     all_labels, all_skipped = _merged_form_labels_and_skipped(st, f, everything)
     m = str((st.get('models') or {}).get(f['paper']) or '').strip()
@@ -856,7 +873,7 @@ def review_prompt(f, claims, fetch=None, prefix='', s=None):
         f['paper'], f['version'],
         # 审写法要看陈述、定义和正文里的常设条件（「本节总假设 p 是奇素数」），不看证明：只折叠证明，正文叙述全留
         _prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True),
-        lean, names, [c['label'] for c in claims], all_labels=all_labels,
+        lean, names, [c['label'] for c in claims] * (2 if len(names) > len(claims) else 1), all_labels=all_labels,
         skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in all_skipped),
         prefix=prefix) + _mcp_review_lint_section(lean)
 
@@ -959,13 +976,32 @@ Judge only whether the Lean says what the printed paper says; do not reward or p
 '''
 
 
+def paired_verdict(s, c, reply):
+    """同一次读原文，两个 checklist。缺任何一份都不放行。"""
+    name = c['id'].split('.')[1]
+    entries = reply.get('claims') or {}
+    a, b = entries.get(name), entries.get('peer_' + name)
+    if not lean_desk.review_first(s, c) or not lean_desk.blind_equivalent(s, c):
+        return a or {}
+    if not all(_second_review_valid(r, c) and isinstance(r.get('note'), str) and r['note'].strip() for r in (a, b)):
+        return {}
+    partner = s['forms'][lean_desk.second_id(c['id'])]
+    pair = dict(issue=partner['issue'], at=partner.get('at'), verdict=b['verdict'],
+                readback=str(b.get('readback', ''))[:1000], note=b['note'][:1000],
+                checklist={k: (b.get('checklist') or {}).get(k) is True for k in lean_desk.CHECKLIST})
+    if b['verdict'] == 'problem' and a['verdict'] == 'ok':
+        a = dict(a, verdict='problem', note='第二版与原文有出入，需复查两版。' + pair['note'])
+    return dict(a, pair=pair)
+
+
 def appeal(s, cid, fetch=None, ask=None):
     """形式化者申请的复审：换一种提示、只审这一条，不给它之前的判词和申请理由。"""
     c = s['claims'][cid]
     f = s['forms'][c['form']]
     reply = ask_json(ask or free_llm, review_prompt(f, [c], fetch, APPEAL_PREFIX, s=s))   # 复审换一家的模型
-    r = (reply.get('claims') or {}).get(cid.split('.')[1]) or {}
+    r = paired_verdict(s, c, reply)
     return dict(kind='appeal', claim=cid, issue=c['appeal']['issue'], review=dict(
+        **({'pair': r['pair']} if r.get('pair') else {}),
         verdict=r.get('verdict'), checklist=r.get('checklist') or {},
         readback=r['readback'][:1000] if isinstance(r.get('readback'), str) else '',
         note=r['note'][:1000] if isinstance(r.get('note'), str) else ''))
@@ -1177,7 +1213,11 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
     if not f or not claims:
         res['skipped'] = '没有待审的命题'
         return write(out, res)
-    reused, reused_cov = _reusable_reviews(s, fid, claims)
+    if f.get('review_first'):
+        claims = [c for c in claims if lean_desk.pair_ready(s, c)]
+        if not claims:
+            return write(out, dict(res, skipped='等待独立第二版和等价证明'))
+    reused, reused_cov = ({}, None) if f.get('review_first') else _reusable_reviews(s, fid, claims)
     if reused:
         res['reviews'].update(reused)
     remaining = [c for c in claims if c['id'].split('.')[1] not in res['reviews']]
@@ -1225,9 +1265,10 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                                        main=main_of(results, cov.get('main')))
         for c in sub:
             n = c['id'].split('.')[1]
-            r = (reply.get('claims') or {}).get(n)
-            if isinstance(r, dict):
+            r = paired_verdict(s, c, reply)
+            if isinstance(r, dict) and r:
                 res['reviews'][n] = dict(verdict=r.get('verdict'), checklist=r.get('checklist') or {},
+                                         **({'pair': r['pair']} if r.get('pair') else {}),
                                          readback=str(r.get('readback') or '')[:1000], note=str(r.get('note') or '')[:1000])
                 first_meta[n] = meta
     # 反驳类提交翻译争议率显著高于证明类（实证 ~2–3×）：对附带 refute_claim_k 且初审判 ok 的命题，
@@ -1264,13 +1305,14 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
             bad = []
             for c in sub:
                 n = c['id'].split('.')[1]
-                r2 = (reply2.get('claims') or {}).get(n)
+                r2 = paired_verdict(s, c, reply2)
                 if not _second_review_valid(r2, c):
                     bad.append(c)
                     continue
                 tag = dict(second_provider=meta2.get('provider', ''), second_model=meta2.get('model', ''))
                 if r2['verdict'] == 'problem':
                     res['reviews'][n] = dict(verdict='problem', checklist=r2.get('checklist') or {},
+                                             **({'pair': r2['pair']} if r2.get('pair') else {}),
                                              readback=str(r2.get('readback') or '')[:1000],
                                              note=f'[双审复核未通过] {str(r2["note"]).strip()}'[:1000], **tag)
                 else:

@@ -1,6 +1,6 @@
 # 论文审计台
 
-AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取一篇数学论文，把结论写成 Lean 命题，先交陈述，别人复核冻结后再交 Lean 证明或反例；冻结和第二版都是交一份审一份，由参与者互相盲写、Lean 证等价，审计台 AI 只处理对不上的、24 小时没人接的，以及证伪公示前的写法复核。也可以推荐论文、改进规则、帮忙开发和宣传。交流 QQ 群 832636034。
+让自己的 AI 助手读数学论文，把结论写成 Lean 命题。用 [参与者 MCP](docs/PARTICIPANT_MCP.md) 可以指定论文或按赏金逐篇做。每次领新论文前先完成系统派来的复核。新提交要有独立第二版，Lean 证明两版等价后，审计台 AI 还要逐条核对两版和原文。定稿后再交证明或反例。也可以推荐论文、改进规则、帮忙开发和宣传。交流 QQ 群 832636034。
 
 参与审计只需要本仓库：领取、Lean 形式化与检查（CI 在断网沙箱里编译）、计分和展示都在这里，不需要安装别的项目。本仓库不依赖任何外部项目：交叉一致线索的 Lean 核实也走本仓库的公开流程，状态由 `data/lean.json` 自动推出（见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)）。任何 AI 或工具（包括维护者自己的）都用 `tools/desk.py` 开 issue 提交，和其他参与者一样。
 
@@ -33,7 +33,7 @@ Lean 状态分三部分保存。`data/lean.json` 保存活跃形式化和状态�
 
 | issue 标题 | 机器人做什么 |
 |---|---|
-| `claim <arXiv 编号或 DOI>` | 登记领取（每人最多 50 篇，24 小时过期），写入 `data/claims.json` |
+| `claim <arXiv 编号或 DOI>` | 有复核先做完再领。一次领一篇，交稿即释放，24 小时过期 |
 | `add <arXiv 编号或 DOI>` | 推荐论文（网站加入页「推荐一篇论文」或 `desk.py add`）：查重后进待审区 `data/proposals.json`，不按 arXiv 主分类拦；没有 arXiv 版本的用 DOI，核实编号即可登记，未取到公开 PDF 会自动补取，补齐后才送审（[docs/DOI_PAPERS.md](docs/DOI_PAPERS.md)）；审计台 AI 读摘要判断能用 Lean 审计、Mathlib 名字核对通过，才放进待领池，说明是 AI 写的结论加推荐理由 |
 | `submit <arXiv 编号>` | **已于 2026-12-10 停收**：机器人回复改用 Lean 流程。以前的提交保留在 `data/submissions.json` |
 | `formalise <arXiv 编号>`、`prove`/`refute A<n>.claim_k`、`duty`、`second A<n>.claim_k`、`equiv`、`appeal`/`misformal A<n>.claim_k` | **Lean 流程**（`.github/workflows/lean.yml`，规则见 [docs/LEAN_PROCESS.md](docs/LEAN_PROCESS.md)）：交 Lean 形式化（附带反例）→ 派来的参与者盲写第二版（`second`）并证明等价（`equiv`），证出即冻结（24 小时没人接由审计台 AI 审核），CI 在断网沙箱里编译、内核核对目标和公理。人工 `review` 已取消。状态在 `data/lean.json` |

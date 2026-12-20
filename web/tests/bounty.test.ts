@@ -135,6 +135,9 @@ describe('领题指令', () => {
 
   it('只领取所选题目，先交陈述，冻结后批量交证明或反例', () => {
     const prompt = claimPrompt('math/0404188', '标题', 1011, '数论')
+    expect(prompt).toContain('next_task({"paper":"math/0404188"})')
+    expect(prompt).toContain('review_required')
+    expect(prompt).toContain('别换题')
     expect(prompt).toContain('desk.py claim math/0404188 --wait --json')
     expect(prompt).toContain('desk.py prompt math/0404188')
     expect(prompt).toContain('prove_claim_k')

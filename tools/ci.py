@@ -27,7 +27,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 LEASE_HOURS = 24
-MAX_CLAIMS = 50
 # 质量闸门：最近 QUALITY_WINDOW 条被审计台 AI 审过的命题里，判 problem 的超过一半（且至少审过 QUALITY_MIN 条），
 # 同时只能有 LOW_QUALITY_CAP 篇「还没有命题过审」的论文（领取中的也算），先改好重交再领新的
 QUALITY_WINDOW, QUALITY_MIN, LOW_QUALITY_CAP, QUALITY_PER_PAPER, MAX_UNSOLVED_PAPERS = 30, 10, 5, 5, 10
@@ -41,7 +40,7 @@ OLD_RECOMMEND_POINTS = 5  # Python 时期的推荐分：只进 clue_points，权
 # 命题状态码的白话（机器人回复里跟在状态码后面）。tools/desk.py 有同一份 CLAIM_STATUS，test_desk 核对两边一致。
 # refuted 没确认前只说「按这份 Lean 写法不成立」，不说论文错了（AUDIT_STANDARD：Lean 确认才算）。
 STATUS_ZH = {
-    'pending': '等复核：另一位参与者照原文独立写一版、证出两版一致就冻结（24 小时没人接由审计台 AI 审核；12-15 交一份审一份上线前交的由审计台 AI 直接审核）',
+    'pending': '等复核。新提交要有独立第二版、Lean 等价和审计台 AI 对两版的原文核对，旧提交按原流程处理',
     'disputed': '审核没通过（原因见 why），照 why 改好后重交',
     'frozen': '审核通过，Lean 写法定下来了；还没人证明它成立，也没人推翻它',
     'proved': '已证明成立：有 Lean 证明，按这份 Lean 写法这条结论成立',
@@ -1466,6 +1465,7 @@ def quality_gate(lean, user, pid, leases=None):
 
 
 def claim():
+    import lean_desk
     it = issue()
     pid = paper_id(it['title'])
     tasks = {t['id'] for t in load('tasks.json', [])}
@@ -1483,18 +1483,33 @@ def claim():
                            'rejected', paper=pid, open_claims=[x['id'] for x in oc[:20]],
                            next=f'python3 desk.py prove {oc[0]["id"]} solution.lean --wait --json'))
         return say(tag(f'`{pid}` 已经由 `{owner}` 形式化了，请换一篇。', 'rejected', paper=pid))
-    if c and c['status'] == 'claimed' and c['user'] != it['user']:
+    if c and c['status'] == 'claimed' and c['user'].lower() != it['user'].lower():
         return say(tag(f'`{pid}` 已经被 `{c["user"]}` 领取，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'done' and not c.get('leads'):
         return say(tag(f'`{pid}` 已经审完，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'check' and it['user'] in c.get('auditors', []):
         return say(tag(f'`{pid}` 你已经审过了，交叉复核要由别人来做。请换一篇。', 'rejected', paper=pid))
-    mine = [k for k, v in claims.items() if v['user'] == it['user'] and v['status'] == 'claimed']
-    gate = None if pid in mine or (owner and owner.lower() == it['user'].lower()) else quality_gate(lean, it['user'], pid, claims)
+    mine = [k for k, v in claims.items() if v['user'].lower() == it['user'].lower() and v['status'] == 'claimed'
+            and lean_desk._hours_since(v.get('at')) < LEASE_HOURS]
+    if pid in mine:
+        return say(tag(f'已经领到 `{pid}`，继续这篇。', 'ok', paper=pid, version=c.get('version'),
+                       until=later_than(c['at'], LEASE_HOURS / 24), next=f'python3 desk.py prompt {sh(pid)} --json'), quiet=True)
+    gate = None if owner and owner.lower() == it['user'].lower() else quality_gate(lean, it['user'], pid, claims)
     if gate:
         return say(tag(gate, 'rejected', paper=pid, next='python3 desk.py mine --json'))
-    if len(mine) >= MAX_CLAIMS and pid not in mine:
-        return say(tag(f'每人最多同时领取 {MAX_CLAIMS} 篇。你正在审：{", ".join(mine)}。先提交其中一篇再领。', 'rejected', paper=pid))
+    if mine:
+        return say(tag('请先完成手上已领的论文。', 'rejected', reason='finish_claim', papers=mine,
+                       next='python3 desk.py mine --json'))
+    if not owner:
+        lean.setdefault('forms', {})
+        lean.setdefault('claims', {})
+        rows = lean_desk.review_before_claim(lean, it['user'], it['number'], pid)
+        if rows:
+            msg = '先完成这批复核，再领新论文。当前没有占用目标论文。'
+            details = lean_desk.duty_text(lean, [lean['claims'][r['claim']] for r in rows]) if rows[0]['kind'] == 'second' else rows[0]['next']
+            lean_desk.save_progress(lean)
+            return say(tag(msg + '\n\n' + details, 'review_required', paper=pid, review=rows, message=msg,
+                           next=rows[0]['next'], resume=f'python3 desk.py claim {sh(pid)} --wait --json'), quiet=True)
     # 要覆盖的结论：Python 时期的历史线索（两人都判 fail）或单人判 fail、等复核的结论
     leads = (c or {}).get('leads') or (c or {}).get('lead_for') or []
     check = c.get('check', []) if c and c['status'] == 'check' else (c or {}).get('check_for', [])
@@ -1519,23 +1534,12 @@ def claim():
                  '形式化时务必把它们写进去（照原文写，不要为了能证伪而改写；确实没法忠实写出的放进 skipped 并说明原因），'
                  'label 用论文里的编号：\n\n' + '\n'.join(f'- {l}' for l in labels) + '\n\n')
     until = later(LEASE_HOURS / 24)
-    duty_ids, duty_note = [], ''
-    try:   # 交一份审一份：领论文时顺手派一份别人论文的复核（派不到就算了，不影响领取）
-        import lean_desk
-        if lean_desk.PEER_SECOND:
-            duties = lean_desk.load_duties(lean)
-            got = lean_desk.assign_duties(lean, duties, it['user'], it['number'])
-            if got:
-                save(lean_desk.DUTIES, duties)
-                duty_ids, duty_note = [c['id'] for c in got], '\n\n' + lean_desk.duty_text(lean, got)
-    except Exception as e:  # noqa: BLE001
-        print(f'派复核失败：{e!r}', file=sys.stderr)
     say(tag(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时（到 {until[:16]} UTC）。'
         f'领取期间只有你能形式化这篇；交了形式化之后，这篇一直归你。\n\n'
         f'论文：{paper_url(pid, version)}' + ((f'（照出版版形式化，原文 PDF：{pdf_of(pid)}）' if version == PUBLISHED else f'（照这一版 {version} 形式化，版本由审计台记下，meta.json 不用写）') if version else '') + f'\n\n{extra}'
         f'做法：`python3 desk.py prompt {sh(pid)}` 拿 Lean 形式化提示词，写好后 '
-        f'`python3 desk.py formalise {sh(pid)} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。' + duty_note,
-            'ok', paper=pid, until=until, version=version, duties=duty_ids,
+        f'`python3 desk.py formalise {sh(pid)} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。',
+            'ok', paper=pid, until=until, version=version, duties=[],
             next=f'python3 desk.py prompt {sh(pid)} --json',
             message=f'形式化后运行 python3 desk.py formalise {sh(pid)} meta.json claims.lean --wait --json'), quiet=True)
 

@@ -33,6 +33,7 @@ class FlowBase(unittest.TestCase):
     """临时目录里的空审计台：假的编译，act() 模拟一个 issue 事件。没有测试，给别的测试文件继承。
     PACKAGE=False：按审计包之前的规则交（不附证明也能冻结），测后面的流程；审计包本身见 test_package.py。"""
     PACKAGE = False
+    REVIEW_FIRST = False  # 历史流程回归。新规则见 test_review_first.py。
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
@@ -41,6 +42,7 @@ class FlowBase(unittest.TestCase):
         self.patches = [mock.patch.object(ci, 'DATA', root / 'data'), mock.patch.object(ci, 'ROOT', root),
                         mock.patch.object(lean_check, 'LEAN', root / 'lean'),
                         mock.patch.object(lean_desk, 'PACKAGE', self.PACKAGE),
+                        mock.patch.object(lean_desk, 'REVIEW_FIRST', self.REVIEW_FIRST),
                         # 清仓截止时间挪到很早：测试里往前拨的时间不会碰巧落进清仓批次；测清仓的用例自己改回来
                         mock.patch.object(lean_desk, 'PEER_CUTOFF', '2000-01-01T00:00:00Z')]
         for p in self.patches:
@@ -1398,15 +1400,15 @@ class PeerSecond(FlowBase):
         self.assertIn('没有派给你', self.act('second A10.claim_2', SECOND, 'bob', 20))
         self.assertIn('A10.claim_2', self.act('duty', '', 'carol', 21, cmd='duty'))
 
-    def test_claim_also_assigns_a_duty(self):
+    def test_claim_does_not_assign_a_historical_duty(self):
         self.refuted()
         ci.save('tasks.json', [dict(id='2501.00009')])
         with mock.patch.dict(os.environ, dict(ISSUE_TITLE='claim 2501.00009', ISSUE_BODY='', ISSUE_USER='bob', ISSUE_NUMBER='30')):
             ci.claim()
         msg = (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8')
         self.assertIn('已领取', msg)
-        self.assertIn('交一份审一份', msg)
-        self.assertIn('"duties": ["A10.claim_2"]', msg)
+        self.assertIn('"duties": []', msg)
+        self.assertFalse(ci.load(lean_desk.DUTIES, {}))
 
     def test_desk_ai_only_auto_equivs_peer_seconds_and_waits_before_judging(self):
         import ai_desk

@@ -1982,10 +1982,10 @@ async function suiteJoin() {
     d.copyButtons === 3 && d.labels.length === 3
       && d.labels[0] === '复制 AI 参与 prompt' && d.labels[1] === '复制任务 prompt' && d.labels[2] === '复制给 AI 的推荐 prompt',
     d.labels);
-  check('join「交了之后会怎样」流程 4 条（你的 AI 领一篇 / 你的 AI 写成 Lean / 别人复核 / 确认问题）',
-    d.flow.length === 4 && d.flow[0].title.indexOf('你的 AI 领一篇') === 0
+  check('join 先复核再领题、写 Lean、两版核对原文、确认问题',
+    d.flow.length === 4 && d.flow[0].title === '先复核，再领你选的论文'
       && d.flow[1].title.indexOf('你的 AI 写成 Lean') === 0
-      && d.flow[2].title.indexOf('别人复核') === 0
+      && d.flow[2].title === '两版都对照原文，再定稿'
       && d.flow[3].title.indexOf('确认问题') === 0,
     d.flow.map(f => f.title));
   check('join 不再放赏金榜，hero 和方向说明里各有一个去「论文」页赏金榜（#/results?section=bounty）的链接',
@@ -1996,8 +1996,9 @@ async function suiteJoin() {
     d.hasHunt === false && d.hasSteps === false, { hunt: d.hasHunt, steps: d.hasSteps });
 
   const openPrompt = d.openPrompts[0] || '';
-  check('join 主 prompt 默认展开，全文含 desk.py / mine --json / refute_claim_k',
+  check('join 参与指令含 MCP 三步、盲写顺序和命令行用法',
     d.openPrompts.length === 1 && openPrompt.includes('desk.py')
+      && ['next_task', 'lean_check', 'submit', '同批盲写全交完再看原版'].every(t => openPrompt.includes(t))
       && openPrompt.includes('mine --json') && openPrompt.includes('refute_claim_k'),
     { open: d.openPrompts.length, head: openPrompt.slice(0, 140) });
   check('join 任务 prompt 与推荐 prompt 的 details 默认收起（正文分别含 todo --json / desk.py add）',
