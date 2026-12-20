@@ -46444,6 +46444,34 @@
   "A8081.claim_8": {
    "original": "p. 15. For n≥3, overline p^{ou}_{eu}(2n) < overline p^{eu}_{ou}(2n+1).",
    "plain": "左边仅最大偶数部件的重数为奇数。没有偶数部件时，按原文把 0 视为出现一次，所有实际部件的重数为偶数。右边要求奇偶部件都有，且两类的最大部件各出现奇数次，其余均出现偶数次。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8081,
+     "verdict": "ok",
+     "note": "The paper states, 'Let n≥3. Then, overline p^{ou}_{eu}(2n) < overline p^{eu}_{ou}(2n+1).' The Lean filters enforce the announced odd/even ordering, the odd-multiplicity condition for the largest value of each required parity group, and the even-multiplicity condition for all other values. The paper's convention treating a partition with only odd parts as having a single artificial even part 0 is faithfully represented by the empty-even-parts alternative.",
+     "readback": "For every natural number n with n ≥ 3, the number of partitions of 2n in which all odd parts are larger than all even parts, every odd part has even multiplicity, and the even parts are either absent or have exactly one largest even value occurring with odd multiplicity while all other even values have even multiplicity, is strictly less than the number of partitions of 2n+1 in which all even parts are larger than all odd parts and, within each parity, the largest part value occurs with odd multiplicity while every other value occurs with even multiplicity.",
+     "at": "2026-12-20T16:15:25Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8081,
+    "at": "2026-12-20T16:15:25Z",
+    "module": "Audit.A8081",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -46465,7 +46493,17 @@
   },
   "A8081.claim_11": {
    "original": "p. 18. For sufficiently large n, p^{ou}_{end}(n) < p^{ond}_{eu}(n) < p^{eu}_{ond}(n).",
-   "plain": "对充分大的 n 成立。nd 表示相应奇偶类中至少有一个数出现两次或更多，u 表示不限。保留两步严格比较。"
+   "plain": "对充分大的 n 成立。nd 表示相应奇偶类中至少有一个数出现两次或更多，u 表示不限。保留两步严格比较。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8081,
+     "verdict": "ok",
+     "note": "The paper states: “For n sufficiently large, p^{ou}_{en}(n) < p^{on}_{eu}(n) < p^{eu}_{on}(n).” Lean's filter-at-top formulation means that a single finite threshold exists after which both strict inequalities hold. The modifier “not all distinct” is represented by the requirement that the relevant list is not Nodup, as defined in the paper.",
+     "readback": "For all sufficiently large natural numbers n, the Lean statement gives the chain: odd parts unrestricted above even parts not-all-distinct is strictly less than odd parts not-all-distinct above even parts unrestricted, which is strictly less than even parts unrestricted above odd parts not-all-distinct.",
+     "at": "2026-12-20T16:15:25Z"
+    }
+   ]
   },
   "A5121s30.claim_1": {
    "original": "It is easy to see that the condition $q \\geq n$ is tight by considering the length $3$ parity check code over $\\mathbb{F}_2$, where the set of supports is not closed under union."
