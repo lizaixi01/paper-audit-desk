@@ -37945,6 +37945,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The iff in Theorem 4.1(i) and the corresponding necessity claim in Remark 4.1 omit a nonemptiness condition on I_e: on a four-element chain with e=1 and S(2,2)=top, separatedness is vacuous and the constructed operation is still a uninorm although S(x,y)<top fails. This is a degenerate boundary case; adding an incomparable element repairs the statement (as the Lean claim_46 also shows), and the paper's examples have such elements. The desk-identified main theorem Theorem 2.1 is unaffected, since its sufficiency assertion remains true.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3233/jifs-224537",
+      "venue": "Journal of Intelligent & Fuzzy Systems",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "L = {0,1,2,3} with chain order 0 < 1 < 2 < 3; bottom=0, top=3, e=1.\nI_e = [] (so the separation hypothesis is vacuously satisfied).\nT_e(x,y) = min(x,y) on [0,1]; S_e uses S_e(e,x)=x and S_e(x,y)=3 for x,y>e.\n\nTable of U_1^e (row index x, column index y):\n  0 : [0, 0, 0, 0]\n  1 : [0, 1, 2, 3]\n  2 : [0, 2, 3, 3]\n  3 : [0, 3, 3, 3]\n\nAssumptions:\n  e is neither bottom nor top: True\n  T_e is a t-norm on [0,e]: True\n  S_e is a t-conorm on [e,top]: True\n  separation hypothesis holds: True\n\nLeft side  (U_1^e is a uninorm): True\nRight side (T>bottom and S<top conditions): False\n  T_e(x,y)>bottom for all x,y>0: True\n  S_e(x,y)<top for all x,y<top: False\n  Counterexamples to S_e(x,y)<top [x,y,S_e(x,y)]: [(2, 2, 3)]\n\nPrinted biconditional has value: False\nRemark 4.1 necessity assertion fails: True\n\nThe printed statement fails on this valid instance.\nCONFIRMED\n",
+     "script": "from itertools import product\n\n# Bounded chain L = {0, 1, 2, 3}, ordered as 0 < 1 < 2 < 3.\n# The paper writes bottom as 0, top as 1, and the distinguished element as e.\n# Here BOT=0, E=1, TOP=3. This is the Fin(4) example used by the Lean refutation.\nL = (0, 1, 2, 3)\nBOT, E, TOP = 0, 1, 3\n\n\ndef le(x, y):\n    return x <= y\n\n\ndef meet(x, y):\n    return min(x, y)\n\n\ndef join(x, y):\n    return max(x, y)\n\n\n# Subintervals appearing in the paper's definitions.\nlow = tuple(x for x in L if le(x, E))          # [0, e]\nhigh = tuple(x for x in L if le(E, x))        # [e, top]\nIe = tuple(x for x in L if not le(x, E) and not le(E, x))\n\nassert Ie == (), \"For the four-element chain I_e is empty.\"\n\n\ndef in_Ie(x):\n    return x in Ie\n\n\n# Underlying t-norm T_e on [0, e]: lattice meet.\ndef T_e(x, y):\n    assert le(x, E) and le(y, E)\n    return meet(x, y)\n\n\n# Underlying t-conorm S_e on [e, top].\n# This is the \"raised\" conorm used in the Lean counterexample:\n#   S_e(e, x) = x, and S_e(x, y) = top when x > e and y > e.\ndef S_e(x, y):\n    assert le(E, x) and le(E, y)\n    if x == E:\n        return y\n    if y == E:\n        return x\n    return TOP\n\n\n# The paper's printed function U_1^e from Theorem 4.1(i).\n# Intervals involving the paper's top element are translated from 1 to TOP=3.\ndef U_1e(x, y):\n    # (x,y) in [0,e]^2\n    if le(x, E) and le(y, E):\n        return T_e(x, y)\n\n    # (x,y) in [e,top]^2\n    if le(E, x) and le(E, y):\n        return S_e(x, y)\n\n    # I_e x [e,top[  union  I_e x ]0,e[\n    if in_Ie(x) and ((le(E, y) and y < TOP) or (BOT < y < E)):\n        return x\n\n    # [e,top[ x I_e  union  ]0,e[ x I_e\n    if ((le(E, x) and x < TOP) or (BOT < x < E)) and in_Ie(y):\n        return y\n\n    # I_e^2 union I_e x {top} union {top} x I_e\n    # union ]0,e[ x {top} union {top} x ]0,e[\n    if ((in_Ie(x) and in_Ie(y))\n            or (in_Ie(x) and y == TOP)\n            or (x == TOP and in_Ie(y))\n            or (BOT < x < E and y == TOP)\n            or (x == TOP and BOT < y < E)):\n        return join(x, y)\n\n    # otherwise\n    return meet(x, y)\n\n\ndef closure(op, domain):\n    return all(op(x, y) in domain for x, y in product(domain, repeat=2))\n\n\ndef commutative(op, domain):\n    return all(op(x, y) == op(y, x) for x, y in product(domain, repeat=2))\n\n\ndef associative(op, domain):\n    return all(\n        op(op(x, y), z) == op(x, op(y, z))\n        for x, y, z in product(domain, repeat=3)\n    )\n\n\ndef monotone(op, domain):\n    return all(\n        op(x, z) <= op(y, z)\n        for x, y, z in product(domain, repeat=3)\n        if x <= y\n    )\n\n\ndef has_neutral(op, domain, neutral):\n    return all(op(neutral, x) == x and op(x, neutral) == x for x in domain)\n\n\ndef is_t_norm(op, domain, neutral):\n    return (\n        closure(op, domain)\n        and commutative(op, domain)\n        and associative(op, domain)\n        and monotone(op, domain)\n        and has_neutral(op, domain, neutral)\n    )\n\n\ndef is_t_conorm(op, domain, neutral):\n    # Same algebraic conditions as a t-norm, with bottom of the interval as neutral.\n    return is_t_norm(op, domain, neutral)\n\n\ndef is_uninorm_on_whole_lattice(op, neutral):\n    return (\n        closure(op, L)\n        and commutative(op, L)\n        and associative(op, L)\n        and monotone(op, L)\n        and has_neutral(op, L, neutral)\n    )\n\n\n# Check the hypotheses of the printed theorem.\ne_is_middle = BOT < E < TOP\nt_norm_ok = is_t_norm(T_e, low, E)\nt_conorm_ok = is_t_conorm(S_e, high, E)\n\n# \"x parallel y for all x in I_e and y in [e, top[\" is vacuous here.\nseparation_hypothesis_ok = all(\n    (not le(x, y)) and (not le(y, x))\n    for x in Ie\n    for y in L\n    if le(E, y) and y < TOP\n)\n\n# Evaluate the two sides of the printed \"iff\".\nu_is_uninorm = is_uninorm_on_whole_lattice(U_1e, E)\n\npositive_low = tuple(x for x in low if BOT < x)\nbelow_top_high = tuple(x for x in high if x < TOP)\n\nT_positive_condition = all(\n    T_e(x, y) > BOT\n    for x, y in product(positive_low, repeat=2)\n)\n\nS_lt_top_condition = all(\n    S_e(x, y) < TOP\n    for x, y in product(below_top_high, repeat=2)\n)\n\nrhs_condition = T_positive_condition and S_lt_top_condition\n\n# The printed biconditional itself.\nprinted_biconditional_value = (u_is_uninorm == rhs_condition)\n\n# Also check Remark 4.1's necessity assertion on this instance.\nremark_necessity_fails = u_is_uninorm and (not S_lt_top_condition)\n\nS_counterexamples = [\n    (x, y, S_e(x, y))\n    for x, y in product(below_top_high, repeat=2)\n    if not (S_e(x, y) < TOP)\n]\n\nprint(\"L = {0,1,2,3} with chain order 0 < 1 < 2 < 3; bottom=0, top=3, e=1.\")\nprint(\"I_e =\", list(Ie), \"(so the separation hypothesis is vacuously satisfied).\")\nprint(\"T_e(x,y) = min(x,y) on [0,1]; S_e uses S_e(e,x)=x and S_e(x,y)=3 for x,y>e.\")\nprint()\nprint(\"Table of U_1^e (row index x, column index y):\")\nfor x in L:\n    print(\" \", x, \":\", [U_1e(x, y) for y in L])\nprint()\nprint(\"Assumptions:\")\nprint(\"  e is neither bottom nor top:\", e_is_middle)\nprint(\"  T_e is a t-norm on [0,e]:\", t_norm_ok)\nprint(\"  S_e is a t-conorm on [e,top]:\", t_conorm_ok)\nprint(\"  separation hypothesis holds:\", separation_hypothesis_ok)\nprint()\nprint(\"Left side  (U_1^e is a uninorm):\", u_is_uninorm)\nprint(\"Right side (T>bottom and S<top conditions):\", rhs_condition)\nprint(\"  T_e(x,y)>bottom for all x,y>0:\", T_positive_condition)\nprint(\"  S_e(x,y)<top for all x,y<top:\", S_lt_top_condition)\nprint(\"  Counterexamples to S_e(x,y)<top [x,y,S_e(x,y)]:\", S_counterexamples)\nprint()\nprint(\"Printed biconditional has value:\", printed_biconditional_value)\nprint(\"Remark 4.1 necessity assertion fails:\", remark_necessity_fails)\n\nassumptions_ok = (\n    e_is_middle\n    and t_norm_ok\n    and t_conorm_ok\n    and separation_hypothesis_ok\n)\n\nconfirmed = assumptions_ok and (not printed_biconditional_value)\n\nprint()\nif confirmed:\n    print(\"The printed statement fails on this valid instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The printed statement was not refuted by this computation.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节的定理4.1(i)与注4.1，在四元链 0<1<2<3、e=1、T_e=min 且 S_e(1,1)=1、S_e(1,2)=2、S_e(2,2)=3 时，U_1^e 为 uninorm 所要求的“对所有 x,y<1 有 S_e(x,y)<1”应为真，实际是假。",
+    "at": "2026-12-20T09:05:30Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:05:30Z"
    }
   },
   "A4800.claim_24": {
@@ -43911,6 +43945,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false item is the strengthening in Lemma 5.5 that negation defines a quantaloid homomorphism K_sQ→H_sQ for every frame; the Lean counterexample uses the five-element frame LF2, where NL fails to preserve the relevant local join (NL(⊥)=⊤, whereas NL(p)∨NL(q)=r). This is not a mere misprint: the proof attempts the reverse De Morgan inequality, which fails for non-Boolean frames. The lemma is an unused strengthening of the lax-functor Lemma 5.2—Proposition 5.4 still follows from Lemma 5.2 and the opposite-direction Lemma 5.6—so the main theorem, Theorem 4.5, is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2020.01.013",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "LF2 = {bottom, p, q, r, top}; multiplication = meet; unit = top.\nDistributive/frame check: True\nKsQ(bottom,bottom) input arrows q and p valid: True\nLocal supremum in KsQ is Q-infimum of {q,p}: bottom (in KsQ: True )\nNL(bottom) = top ; NL(p) = q ; NL(q) = p\nImages are valid HsQ arrows: True\nLeft side  NL(local_sup_KsQ) = top\nRight side sup_Q{NL(p),NL(q)} = r\nEquality holds: False\nCONFIRMED\n",
+     "script": "from functools import reduce\n\n# Five-element frame LF2:\n#   bottom < p < r < top\n#   bottom < q < r < top\nELEMS = (\"bottom\", \"p\", \"q\", \"r\", \"top\")\n\nUPPER = {\n    \"bottom\": {\"bottom\", \"p\", \"q\", \"r\", \"top\"},\n    \"p\":      {\"p\", \"r\", \"top\"},\n    \"q\":      {\"q\", \"r\", \"top\"},\n    \"r\":      {\"r\", \"top\"},\n    \"top\":    {\"top\"},\n}\n\ndef le(a, b):\n    return b in UPPER[a]\n\ndef join(a, b):\n    ubs = [z for z in ELEMS if le(a, z) and le(b, z)]\n    # least upper bound: the unique one below all other upper bounds\n    return next(z for z in ubs if all(le(z, y) for y in ubs))\n\ndef meet(a, b):\n    lbs = [z for z in ELEMS if le(z, a) and le(z, b)]\n    # greatest lower bound: the unique one above all other lower bounds\n    return next(z for z in lbs if all(le(y, z) for y in lbs))\n\ndef sup(xs):\n    return reduce(join, xs, \"bottom\")\n\ndef inf(xs):\n    return reduce(meet, xs, \"top\")\n\n# The quantale multiplication is lattice meet, as required for a frame.\ndef mul(a, b):\n    return meet(a, b)\n\n# ql(c, b) = c \\ldd b = sup{x | x*b <= c}\n# qr(a, c) = a \\rdd c = sup{x | a*x <= c}\ndef ql(c, b):\n    return sup([x for x in ELEMS if le(mul(x, b), c)])\n\ndef qr(a, c):\n    return sup([x for x in ELEMS if le(mul(a, x), c)])\n\n# Paper's left negation NL(a) = bottom \\ldd a.\ndef NL(a):\n    return ql(\"bottom\", a)\n\n# Back-diagonal condition QB and KsQ condition QK.\ndef QB(p, q, b):\n    return (ql(p, qr(b, p)) == b and\n            qr(ql(q, b), q) == b)\n\ndef QK(p, q, b):\n    return QB(p, q, b) and le(join(p, q), b)\n\n# Membership in HsQ(P,Q): diagonal from P to Q bounded by P and Q.\ndef HsQ_arrow(P, Q, d):\n    return (le(d, meet(P, Q)) and\n            mul(ql(d, P), P) == d and\n            mul(Q, qr(Q, d)) == d)\n\n# Sanity check: LF2 is a finite distributive lattice and hence a frame.\nis_distributive = all(\n    meet(a, join(b, c)) == join(meet(a, b), meet(a, c))\n    for a in ELEMS for b in ELEMS for c in ELEMS\n)\nassert is_distributive\n\nbase = \"bottom\"\n\n# The two KsQ-arrows from bottom to bottom used in the counterexample:\n# f(false) = q, f(true) = p.\nvalues = [\"q\", \"p\"]\n\narrows_valid = all(QK(base, base, b) for b in values)\n\n# KsQ hom-sets have the reverse order inherited from Q, so their local\n# supremum is the infimum in Q.\nlocal_sup_KsQ = inf(values)\nsup_member_valid = QK(base, base, local_sup_KsQ)\n\n# Negation sends the objects and arrows to the HsQ hom-set from NL(base)\n# to NL(base).\nneg_object = NL(base)\nimages = [NL(b) for b in values]\nimages_valid = all(HsQ_arrow(neg_object, neg_object, d) for d in images)\n\n# Both sides of the equation required of a quantaloid homomorphism:\n# NL(local supremum in KsQ) = local supremum of NL(images) in HsQ.\nlhs = NL(local_sup_KsQ)\nrhs = sup(images)   # HsQ uses the order inherited from Q\n\nfails = arrows_valid and sup_member_valid and images_valid and (lhs != rhs)\n\nprint(\"LF2 = {bottom, p, q, r, top}; multiplication = meet; unit = top.\")\nprint(\"Distributive/frame check:\", is_distributive)\nprint(\"KsQ(bottom,bottom) input arrows q and p valid:\", arrows_valid)\nprint(\"Local supremum in KsQ is Q-infimum of {q,p}:\", local_sup_KsQ,\n      \"(in KsQ:\", sup_member_valid, \")\")\nprint(\"NL(bottom) =\", NL(\"bottom\"), \"; NL(p) =\", NL(\"p\"),\n      \"; NL(q) =\", NL(\"q\"))\nprint(\"Images are valid HsQ arrows:\", images_valid)\nprint(\"Left side  NL(local_sup_KsQ) =\", lhs)\nprint(\"Right side sup_Q{NL(p),NL(q)} =\", rhs)\nprint(\"Equality holds:\", lhs == rhs)\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的 Lemma 5.5，在五元分配格 LF2（乘法为交、单位为 top）中取 p=q=bottom 以及指标族 f(false)=q、f(true)=p 时，该 KsQ 局部上确界经否定映射的像应为 r=p∨q，实际是 top=¬bottom。",
+    "at": "2026-12-20T09:05:30Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:05:30Z"
    }
   },
   "A5570.claim_46": {
@@ -43995,6 +44063,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Remark 3.14 presents diagonal-zero and the triangle inequality as sufficient for a rigid Boolean-valued dissimilarity, but omits the symmetry axiom; the Lean counterexample qAsym on Bool satisfies those two conditions without symmetry. Symmetry is already built into Definition 3.9(D2) and retained in Remark 3.13 (\"in the presence of symmetry\"), so adding it is the evident textual repair. This isolated remark does not support the desk's main Theorem 4.5 and leaves its proof and contribution unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2020.01.013",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "B = the two-element complete Boolean algebra {0,1}; X = {0,1}.\nExact values of beta(x,y) = [x=0 and y=1]:\n  x=0: [0, 1]\n  x=1: [0, 0]\nTwo printed defining formulas for beta: diagonal=True, triangle=True\nPaper Definition 3.6 checks: D1=True, D2(symmetry)=False, D3=True, D4=True\nAt (x,y)=(0,1): beta(0,1)=1 but beta(1,0)=0, so symmetry fails.\nLiteral apartness sentence, gamma(x,y)=[x != y]:\n  apartness conditions (bounds, diagonal, symmetry, triangle)=(True, True, True, True)\n  similarity conditions (S1,S2,S3,S4)=(False, False, False, False)\n  At (0,1): gamma(0,1)=1 exceeds gamma(0,0) and gamma(1,1)=0.\nThe two printed formulas hold, but the paper's dissimilarity symmetry axiom fails; the literal apartness-to-similarity claim also fails on the inequality relation.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Standard-library only. Exact 0/1 arithmetic in the two-element complete\n# Boolean algebra B = {0, 1}.  No floating-point arithmetic is used.\n\nX = (0, 1)\nBOT, TOP = 0, 1\n\ndef b_join(a, b):\n    return max(a, b)\n\ndef b_meet(a, b):\n    return min(a, b)\n\ndef b_complement(a):\n    return 1 - a\n\n# In a Boolean algebra, a -> b is (not a) or b.\ndef b_imp(a, b):\n    return b_join(b_complement(a), b)\n\n# Quantale left/right residuation in a commutative Boolean frame:\n# r \\ldd q = q -> r and q \\rdd r = q -> r.\ndef ldd(r, q):\n    return b_imp(q, r)\n\ndef rdd(q, r):\n    return b_imp(q, r)\n\ndef le(a, b):\n    return a == 0 or b == 1\n\n# The Lean counterexample for the \"two formulas suffice\" claim:\n# a(x,y) is true exactly when x = 0 and y = 1.\ndef asym(x, y):\n    return TOP if (x == 0 and y == 1) else BOT\n\n# The symmetric inequality relation, used for the literal apartness sentence.\ndef apartness_relation(x, y):\n    return TOP if x != y else BOT\n\ndef check_remark_rigid_dissimilarity(beta):\n    # The two formulas printed in Remark 3.14:\n    # (i) beta(x,x) = bottom;\n    # (ii) beta(x,z) <= beta(x,y) or beta(y,z).\n    diagonal = all(beta(x, x) == BOT for x in X)\n    triangle = all(\n        le(beta(x, z), b_join(beta(x, y), beta(y, z)))\n        for x in X for y in X for z in X\n    )\n    return diagonal, triangle\n\ndef check_paper_dissimilarity(beta):\n    # Definition 3.6 of the paper, specialized to a complete Boolean algebra\n    # with its identity involution and multiplication = meet.\n    D1 = all(\n        le(b_join(beta(x, x), beta(y, y)), beta(x, y))\n        for x in X for y in X\n    )\n    D2 = all(beta(x, y) == b_complement(beta(y, x))\n             for x in X for y in X)\n    D3 = all(\n        beta(x, y) == ldd(beta(x, x),\n                          rdd(beta(x, y), beta(x, x)))\n        for x in X for y in X\n    )\n    D4 = all(\n        le(beta(x, z),\n           ldd(beta(x, y), rdd(beta(y, z), beta(y, y))))\n        for x in X for y in X for z in X\n    )\n    return D1, D2, D3, D4\n\ndef check_apartness(gamma, E=lambda _: TOP):\n    # Conditions of an apartness relation in Remark 3.14.\n    A1 = all(le(gamma(x, y), b_meet(E(x), E(y)))\n             for x in X for y in X)\n    A2 = all(gamma(x, x) == BOT for x in X)\n    A3 = all(gamma(x, y) == gamma(y, x) for x in X for y in X)\n    A4 = all(\n        le(b_meet(gamma(x, z), E(y)),\n           b_join(gamma(x, y), gamma(y, z)))\n        for x in X for y in X for z in X\n    )\n    return A1, A2, A3, A4\n\ndef check_paper_similarity(alpha):\n    # Definition 3.1 of the paper, specialized to a Boolean frame.\n    S1 = all(\n        le(alpha(x, y), b_meet(alpha(x, x), alpha(y, y)))\n        for x in X for y in X\n    )\n    S2 = all(alpha(x, y) == b_complement(alpha(y, x))\n             for x in X for y in X)\n    S3 = all(\n        alpha(x, y) == b_meet(ldd(alpha(x, y), alpha(x, x)),\n                              alpha(x, x))\n        for x in X for y in X\n    )\n    S4 = all(\n        le(b_meet(ldd(alpha(y, z), alpha(y, y)), alpha(x, y)),\n           alpha(x, z))\n        for x in X for y in X for z in X\n    )\n    return S1, S2, S3, S4\n\nprint(\"B = the two-element complete Boolean algebra {0,1}; X = {0,1}.\")\nprint(\"Exact values of beta(x,y) = [x=0 and y=1]:\")\nfor x in X:\n    print(\"  x=%d:\" % x, [asym(x, y) for y in X])\n\ndiag, tri = check_remark_rigid_dissimilarity(asym)\nD1, D2, D3, D4 = check_paper_dissimilarity(asym)\nprint(\"Two printed defining formulas for beta: diagonal=%s, triangle=%s\" %\n      (diag, tri))\nprint(\"Paper Definition 3.6 checks: D1=%s, D2(symmetry)=%s, D3=%s, D4=%s\" %\n      (D1, D2, D3, D4))\nprint(\"At (x,y)=(0,1): beta(0,1)=%d but beta(1,0)=%d, so symmetry fails.\" %\n      (asym(0, 1), asym(1, 0)))\n\n# Also check the literal apartness-to-similarity sentence with the symmetric\n# inequality relation on the same two-element set.\nA = check_apartness(apartness_relation)\nS = check_paper_similarity(apartness_relation)\nprint(\"Literal apartness sentence, gamma(x,y)=[x != y]:\")\nprint(\"  apartness conditions (bounds, diagonal, symmetry, triangle)=%s\" % (A,))\nprint(\"  similarity conditions (S1,S2,S3,S4)=%s\" % (S,))\nprint(\"  At (0,1): gamma(0,1)=%d exceeds gamma(0,0) and gamma(1,1)=0.\" %\n      apartness_relation(0, 1))\n\nfails = (diag and tri and not all((D1, D2, D3, D4))) or \\\n        (all(A) and not all(S))\nprint(\"The two printed formulas hold, but the paper's dissimilarity \"\n      \"symmetry axiom fails; the literal apartness-to-similarity claim \"\n      \"also fails on the inequality relation.\")\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节 Remark 3.14，在 X={0,1}、B={0,1}、β(x,y)=[x=0且y=1] 时，对称性要求 β(0,1)=β(1,0)=0，实际是 β(0,1)=1，故所列两条公式不充分。",
+    "at": "2026-12-20T09:05:30Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:05:30Z"
    }
   },
   "A5570.claim_80": {

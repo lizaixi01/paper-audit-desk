@@ -47076,6 +47076,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Remark 3.4's one-sided divisibility-plus-transitivity claim is false without symmetry: the Lean counterexample on LC3 with qR34 satisfies QOneS but fails QA/QPre. Adding the symmetry hypothesis QSym—already satisfied in the paper's Q-valued similarity setting—repairs the implication, and the defective statement is only a side remark about Q-preorders. The paper's main theorem, Theorem 4.5, does not depend on this remark and is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2020.01.013",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Finite quantale: C3 with elements ⊥ < k < ⊤\nQuantale laws, distributivity, and both adjunctions hold: True\nAxiom (S3) holds for all ordered pairs: True (4/4)\nAxiom (S4) holds for all ordered triples: True (8/8)\nInstance: X={0,1}, alpha(x,y)=⊤ if x=1, otherwise ⊥.\nDiagonal mu: mu(1)=⊤, mu(0)=⊥.\nAt (x,y)=(1,0): alpha(1,0)=⊤, mu(1)=⊤, mu(0)=⊥.\nRequired left diagonal equality value: ⊤ = alpha(1,0)\nRequired right diagonal equality value: ⊥ = not alpha(1,0)\nThus the Q-preorder diagonal condition fails at (1,0): True\nQ-preorder conclusion holds for this alpha: False\nPremise (S3 and S4) holds: True\nThe printed implication fails on this instance.\nCONFIRMED\n",
+     "script": "# Standard library only.\n# Exact verification on the 3-element chain C3. No floating-point arithmetic is used.\n\nfrom itertools import product\n\n# Elements of C3:\nBOT, K, TOP = 0, 1, 2\nELEMS = (BOT, K, TOP)\nNAME = {BOT: \"⊥\", K: \"k\", TOP: \"⊤\"}\n\n# C3 is a chain ⊥ < k < ⊤, so the lattice operations are min and max.\ndef le(a, b):\n    return a <= b\n\ndef join(a, b):\n    return max(a, b)\n\ndef meet(a, b):\n    return min(a, b)\n\n# Multiplication from Example 2.1(5) of the paper:\n# ⊥ is absorbing, k is the unit, and ⊤ * ⊤ = ⊤.\ndef mul(a, b):\n    if a == BOT or b == BOT:\n        return BOT\n    if a == K:\n        return b\n    if b == K:\n        return a\n    # The only remaining case is (⊤, ⊤).\n    return TOP\n\n# Residuation, computed directly from the adjoint property:\n# b \\ ldd c (?) Here imp(b, c) = largest a with a * b <= c.\n# Since C3 is commutative, this also equals the right residual.\ndef imp(b, c):\n    candidates = [a for a in ELEMS if mul(a, b) <= c]\n    return max(candidates)\n\n# Paper/Lean naming:\n# ql(c, b) = c \\ldd b = largest a with a * b <= c\n# qr(a, c) = a \\rdd c = largest b with a * b <= c\ndef ql(c, b):\n    return imp(b, c)\n\ndef qr(a, c):\n    return imp(a, c)\n\n# Diagonal composite d_c(q, e, d) = (e \\ldd q) * d.\ndef dc(q, e, d):\n    return mul(ql(e, q), d)\n\n# Check basic quantale laws and adjunctions exactly.\nassociative = all(\n    mul(mul(a, b), c) == mul(a, mul(b, c))\n    for a, b, c in product(ELEMS, repeat=3)\n)\nleft_unit = all(mul(K, a) == a for a in ELEMS)\nright_unit = all(mul(a, K) == a for a in ELEMS)\nleft_distributive = all(\n    mul(a, join(b, c)) == join(mul(a, b), mul(a, c))\n    for a, b, c in product(ELEMS, repeat=3)\n)\nright_distributive = all(\n    mul(join(a, b), c) == join(mul(a, c), mul(b, c))\n    for a, b, c in product(ELEMS, repeat=3)\n)\nleft_adjunction = all(\n    (mul(a, b) <= c) == (a <= ql(c, b))\n    for a, b, c in product(ELEMS, repeat=3)\n)\nright_adjunction = all(\n    (mul(a, b) <= c) == (b <= qr(a, c))\n    for a, b, c in product(ELEMS, repeat=3)\n)\n\nquantale_ok = all((\n    associative, left_unit, right_unit,\n    left_distributive, right_distributive,\n    left_adjunction, right_adjunction\n))\n\n# Counterexample instance from the Lean refutation:\n# X = Bool represented by {0, 1}, and alpha(x, y) ignores y:\n# alpha(0, *) = ⊥, alpha(1, *) = ⊤.\nX = (0, 1)\n\ndef alpha(x, y):\n    return TOP if x == 1 else BOT\n\ndef mu(x):\n    return alpha(x, x)\n\n# Axiom (S3), divisibility:\n# alpha(x, y) = (alpha(x, y) \\ldd alpha(x, x)) * alpha(x, x).\ns3_checks = []\nfor x, y in product(X, repeat=2):\n    d = alpha(x, y)\n    p = alpha(x, x)\n    lhs = mul(ql(d, p), p)\n    s3_checks.append(lhs == d)\n\n# Axiom (S4), transitivity:\n# (alpha(y, z) \\ldd alpha(y, y)) * alpha(x, y) <= alpha(x, z).\ns4_checks = []\nfor x, y, z in product(X, repeat=3):\n    lhs = dc(mu(y), alpha(y, z), alpha(x, y))\n    rhs = alpha(x, z)\n    s4_checks.append(le(lhs, rhs))\n\n# A Q-preorder on the Q-subset (X, mu) requires, for every x,y,\n# that alpha(x,y) be a diagonal from mu(x) to mu(y):\n#   (alpha(x,y) \\ldd mu(x)) * mu(x) = alpha(x,y)\n# and\n#   mu(y) * (mu(y) \\rdd alpha(x,y)) = alpha(x,y),\n# together with mu(x) <= alpha(x,x) and the transitivity inequality.\ndiagonal_checks = []\nfor x, y in product(X, repeat=2):\n    d = alpha(x, y)\n    p = mu(x)\n    q = mu(y)\n    left_half = mul(ql(d, p), p) == d\n    right_half = mul(q, qr(q, d)) == d\n    diagonal_checks.append((x, y, left_half, right_half))\n\nreflexive = all(le(mu(x), alpha(x, x)) for x in X)\ntransitive = all(s4_checks)\nqpreorder_holds = (\n    all(left and right for _, _, left, right in diagonal_checks)\n    and reflexive\n    and transitive\n)\n\n# The decisive pair (x, y) = (1, 0), also used in the Lean counterexample.\nx, y = 1, 0\np = mu(x)          # alpha(1,1) = ⊤\nq = mu(y)          # alpha(0,0) = ⊥\nd = alpha(x, y)    # alpha(1,0) = ⊤\nleft_value = mul(ql(d, p), p)\nright_value = mul(q, qr(q, d))\n\nprint(\"Finite quantale: C3 with elements ⊥ < k < ⊤\")\nprint(\"Quantale laws, distributivity, and both adjunctions hold:\", quantale_ok)\nprint(\"Axiom (S3) holds for all ordered pairs:\", all(s3_checks),\n      f\"({sum(s3_checks)}/{len(s3_checks)})\")\nprint(\"Axiom (S4) holds for all ordered triples:\", all(s4_checks),\n      f\"({sum(s4_checks)}/{len(s4_checks)})\")\nprint(\"Instance: X={0,1}, alpha(x,y)=⊤ if x=1, otherwise ⊥.\")\nprint(\"Diagonal mu: mu(1)=⊤, mu(0)=⊥.\")\nprint(f\"At (x,y)=(1,0): alpha(1,0)={NAME[d]}, mu(1)={NAME[p]}, mu(0)={NAME[q]}.\")\nprint(\"Required left diagonal equality value:\",\n      NAME[left_value], \"=\", \"alpha(1,0)\" if left_value == d else \"not alpha(1,0)\")\nprint(\"Required right diagonal equality value:\",\n      NAME[right_value], \"=\", \"alpha(1,0)\" if right_value == d else \"not alpha(1,0)\")\nprint(\"Thus the Q-preorder diagonal condition fails at (1,0):\",\n      not (left_value == d and right_value == d))\nprint(\"Q-preorder conclusion holds for this alpha:\", qpreorder_holds)\nprint(\"Premise (S3 and S4) holds:\", all(s3_checks) and all(s4_checks))\n\nif quantale_ok and all(s3_checks) and all(s4_checks) and not qpreorder_holds:\n    print(\"The printed implication fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节的 Remark 3.4（Q-preorder），在 Q=C_3、X={0,1}、α(x,y)=⊤（当 x=1）或⊥（当 x=0）且 (x,y)=(1,0) 时，右侧对角等式 μ(y)⊗(μ(y) rdd α(x,y))=α(x,y) 的左端应为 α(1,0)=⊤，实际是 ⊥。",
+    "at": "2026-12-20T09:05:30Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:05:30Z"
    }
   },
   "A5570.claim_68": {
