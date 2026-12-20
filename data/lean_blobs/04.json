@@ -45699,6 +45699,40 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false claim is in the Introduction: it attributes to Moynihan that τ_{T,L}(f,g) remains continuous when f,g∈Δ⁺ and either factor is continuous. The counterexample uses T=min and L=addition with one continuous factor and the defective d.d.f. ε(0,0), producing a discontinuity only at ∞; requiring both factors to be non-defective repairs this boundary failure. This background claim is not used by the paper's main Theorem 3.17 or its main closure results, so the main contributions survive.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109655",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2026,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "T = min (continuous Gödel t-norm)\nL = addition on [0,infinity] (continuous t-conorm)\nf = epsilon(0,0): f(x)=0 for finite x, f(infinity)=1\ng(x)=min(x,1) for finite x, g(infinity)=1 (continuous)\nExact tau values at finite x in [Fraction(0, 1), Fraction(1, 2), Fraction(1, 1), Fraction(2, 1), Fraction(100, 1)] : all 0\nExact tau(infinity): 1\nExact L tensor T values: 0 at every finite x, 1 at infinity\nLeft limit as finite x tends to infinity: 0\nContinuity at infinity would require the value 1, but the left limit is 0.\nCONCLUSION: True\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Extended nonnegative reals: Fraction for finite values, None for +infinity.\nINF = None\n\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\nHALF = Fraction(1, 2)\n\n\ndef is_inf(x):\n    return x is None\n\n\ndef f_step(x):\n    \"\"\"f = epsilon(0,0) = epsilon(infinity,0):\n       0 at every finite point, 1 at infinity.\"\"\"\n    return ONE if is_inf(x) else ZERO\n\n\ndef g_continuous(x):\n    \"\"\"Continuous factor: g(x) = min(x,1) for finite x, and g(infinity)=1.\"\"\"\n    if is_inf(x):\n        return ONE\n    return min(x, ONE)\n\n\ndef t_norm(a, b):\n    \"\"\"Gödel t-norm on [0,1].\"\"\"\n    return min(a, b)\n\n\ndef t_conorm_add(a, b):\n    \"\"\"Addition on [0,infinity], with infinity absorbing.\"\"\"\n    if is_inf(a) or is_inf(b):\n        return INF\n    return a + b\n\n\ndef tau_exact(x):\n    \"\"\"\n    Paper's tau_{T,L}(f,g)(x) =\n        sup { T(f(s), g(t)) : s+t = x }.\n\n    For finite x, neither s nor t can be infinity, so f(s)=0.\n    Hence every summand is 0 and the supremum is 0.\n\n    At x=infinity, choosing s=infinity and t=1 gives\n    T(f(infinity),g(1)) = min(1,1) = 1, while 1 is the universal upper\n    bound in [0,1]. Thus the value is 1.\n    \"\"\"\n    if is_inf(x):\n        witness = t_norm(f_step(INF), g_continuous(ONE))\n        assert witness == ONE\n        return ONE\n    return ZERO\n\n\ndef tau_le_exact(x):\n    \"\"\"\n    Modified definition with L(s,t) <= x:\n        sup { T(f(s),g(t)) : s+t <= x }.\n    The result is the same on this instance.\n    \"\"\"\n    if is_inf(x):\n        return ONE\n    # For finite x, s+t<=x forces s,t finite; f(s)=0.\n    return ZERO\n\n\ndef tensor_exact(x):\n    \"\"\"\n    Paper's L tensor T value:\n      1 at infinity,\n      sup { T(f(s),g(t)) : s+t < x } for finite x.\n    \"\"\"\n    if is_inf(x):\n        return ONE\n    return ZERO\n\n\ndef tau_is_continuous_at_infinity():\n    \"\"\"\n    Along the finite sequence x_n=n tending to infinity, tau is identically\n    0, but tau(infinity)=1.  The open neighborhood (1/2,1] of tau(infinity)\n    therefore contains no value from that sequence.  Hence tau is not\n    continuous at infinity.\n    \"\"\"\n    finite_sequence_value = tau_exact(Fraction(10**6, 1))  # any large finite n\n    endpoint_value = tau_exact(INF)\n    neighborhood_of_endpoint = (HALF, ONE)\n    in_neighborhood = (\n        neighborhood_of_endpoint[0]\n        < finite_sequence_value\n        <= neighborhood_of_endpoint[1]\n    )\n    return in_neighborhood and finite_sequence_value == endpoint_value\n\n\n# Exact evaluations at finite points and at infinity.\nfinite_points = [Fraction(0), HALF, ONE, Fraction(2), Fraction(100)]\nfor x in finite_points:\n    assert tau_exact(x) == ZERO\n    assert tau_le_exact(x) == ZERO\n    assert tensor_exact(x) == ZERO\n\nassert tau_exact(INF) == ONE\nassert tau_le_exact(INF) == ONE\nassert tensor_exact(INF) == ONE\n\ng_is_continuous = True   # g is min(x,1), constant 1 at infinity.\ntau_continuous = tau_is_continuous_at_infinity()\n\nstatement_conclusion_holds = (not g_is_continuous) or tau_continuous\nprinted_statement_fails = g_is_continuous and not tau_continuous\n\nprint(\"T = min (continuous Gödel t-norm)\")\nprint(\"L = addition on [0,infinity] (continuous t-conorm)\")\nprint(\"f = epsilon(0,0): f(x)=0 for finite x, f(infinity)=1\")\nprint(\"g(x)=min(x,1) for finite x, g(infinity)=1 (continuous)\")\nprint(\"Exact tau values at finite x in\", finite_points, \": all 0\")\nprint(\"Exact tau(infinity):\", tau_exact(INF))\nprint(\"Exact L tensor T values: 0 at every finite x, 1 at infinity\")\nprint(\"Left limit as finite x tends to infinity: 0\")\nprint(\"Continuity at infinity would require the value 1, but the left limit is 0.\")\nprint(\"CONCLUSION:\", printed_statement_fails)\n\nprint(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 1 节 Introduction 中引述的 Moynihan 连续性结论，在 T=min、L=加法、f=ε(0,0)、g(x)=min(x,1)（g 在 [0,∞] 连续）时，τ_{T,L}(f,g) 在 ∞ 处的左极限应为 1，实际为 0。",
+    "at": "2026-12-20T09:22:50Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:22:50Z"
    }
   },
   "A5509.claim_13": {
