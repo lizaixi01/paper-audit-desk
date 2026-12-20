@@ -103,6 +103,21 @@ class InlineDataTest(unittest.TestCase):
             self.assertEqual(page('results')['findings'], [dict(paper='a', source='desk')])
             self.assertEqual(page('findings'), {'findings': [row]})
 
+    def test_first_screen_keeps_score_inputs_and_open_task_status_without_mutating_source(self):
+        score = dict(user='u', kind='audit', source='desk', points=12.5, count=2)
+        progress = dict(paper='p', total=4, finished=2, complete=False)
+        claim = dict(status='done', user='u', leads=[{'paper': 'p'}])
+        cache = {'lean_credits': [{**score, **progress, 'agent': 'agent'}],
+                 'claims': {'p': {**claim, 'at': 'old', 'issue': 1}}}
+        def page(name, route):
+            return json.loads(inline_data.payload([name], Path('.'), cache, route))
+        self.assertEqual(page('lean_credits', 'community'), {'lean_credits': [score], '$partial': ['lean_credits']})
+        self.assertEqual(page('lean_credits', 'user')['lean_credits'], [{**score, **progress}])
+        for route in ('results', 'dashboard', 'join', 'findings'):
+            self.assertEqual(page('claims', route), {'claims': {'p': claim}, '$partial': ['claims']})
+        self.assertEqual(page('claims', 'user')['claims']['p']['issue'], 1)
+        self.assertEqual(cache['lean_credits'][0]['agent'], 'agent')
+
     def test_finding_search_retains_all_papers_but_only_evidence_needs_publication_info(self):
         cache = {
             'tasks': [dict(id=k, title=k, year=2023, doi='doi', accepted=True) for k in ('a', 'b', 'c')],

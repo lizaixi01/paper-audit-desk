@@ -8,6 +8,8 @@ const page = /^\/(?:index\.html|(?:dashboard|join|results|community|user|finding
 const hashed = /^\/assets\/[^/]+-[\w-]{8,}\.(?:js|css|woff2?|png|webp|svg)$/;
 const pageTTL = 30;
 const refreshAfter = 10;
+// 旧正文只为条件请求保留。超过 pageTTL 必须得到源站确认才能再用。
+const retainForValidation = 30 * 60;
 function policy(path) {
   if (hashed.test(path)) return [31536000, 'public, max-age=31536000, immutable'];
   if (path === '/sw.js' || path === '/data/views.json') return [5, 'no-cache'];
@@ -32,15 +34,23 @@ async function publicPage(context, path, target) {
   const cache = globalThis.caches?.default;
   const key = new Request(new URL(BASE + path, context.request.url));
   const hit = await cache?.match(key).catch(() => undefined);
+  const tag = hit?.headers.get('etag');
   const refresh = async (background = false) => {
-    const response = await fetch(target, { redirect: 'manual', cache: 'no-store' });
+    // 后台请求期间访客会读走 hit 的正文，提前留下用于 304 的副本。
+    const previous = tag && background ? hit.clone() : hit;
+    const origin = await fetch(target, {
+      redirect: 'manual', cache: 'no-store', headers: tag ? { 'If-None-Match': tag } : {},
+    });
+    const response = origin.status === 304 && tag ? previous : origin;
     if (cache && response.status === 200 && response.headers.get('content-type')?.includes('text/html')
         && !response.headers.has('set-cookie')) {
       const saved = new Response(background ? response.body : response.clone().body, response);
       // Workers 读到的是解码后的正文。缓存里保留上游压缩头会让命中时再压一次。
       saved.headers.delete('content-encoding');
       saved.headers.delete('content-length');
-      saved.headers.set('cache-control', 'public, max-age=' + pageTTL);
+      saved.headers.delete('age');
+      saved.headers.set('date', new Date().toUTCString());
+      saved.headers.set('cache-control', 'public, max-age=' + (saved.headers.has('etag') ? retainForValidation : pageTTL));
       saved.headers.set('x-desk-stored', String(Date.now()));
       if (background) return cache.put(key, saved);
       context.waitUntil(cache.put(key, saved).catch(() => {}));

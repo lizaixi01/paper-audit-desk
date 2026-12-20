@@ -46,6 +46,34 @@ function edge() {
 
 const html = text => new Response(text, { headers: { 'content-type': 'text/html; charset=utf-8' } })
 
+it('reuses bytes on a confirmed 304, but never serves unconfirmed expired data', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  const { get, work } = edge()
+  const first = html('edition one')
+  first.headers.set('etag', 'W/"one"')
+  const fetch = vi.fn().mockResolvedValueOnce(first)
+    .mockResolvedValueOnce(new Response(null, { status: 304 }))
+    .mockResolvedValueOnce(new Response(null, { status: 304 }))
+    .mockResolvedValueOnce(new Response('failure', { status: 503 }))
+    .mockResolvedValueOnce(html('edition two'))
+  vi.stubGlobal('fetch', fetch)
+  for (const elapsed of [0, 11000, 60000]) {
+    vi.setSystemTime(Date.now() + elapsed)
+    const result = await get('/user?u=alice')
+    expect(result.status).toBe(200)
+    expect(result.headers.get('cache-control')).toContain('must-revalidate')
+    expect(await result.text()).toBe('edition one')
+    await Promise.all(work)
+    if (elapsed) expect(fetch.mock.lastCall[1].headers['If-None-Match']).toBe('W/"one"')
+  }
+  vi.setSystemTime(Date.now() + 30000)
+  expect((await get('/user')).status).toBe(503)
+  expect(await (await get('/user')).text()).toBe('edition two')
+  await Promise.all(work)
+  expect(await (await get('/user')).text()).toBe('edition two')
+  expect(fetch).toHaveBeenCalledTimes(5)
+})
+
 it('serves a shared page immediately during refresh and never caches the visitor query', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   const { get, work, pages } = edge()

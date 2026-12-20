@@ -2,13 +2,14 @@
 // 每页有自己的 title / description / canonical / OG / JSON-LD 和一段可读摘要，
 // 没有 JS 的爬虫也能拿到内容；应用启动后照常接管 #root。
 // 同时生成 sitemap.xml、robots.txt 和 GitHub Pages 的 404.html。
-import { readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import { createServer } from 'vite'
+import Beasties from 'beasties'
 
 const WEB = dirname(dirname(fileURLToPath(import.meta.url)))
 const DIST = join(WEB, 'dist')
@@ -35,13 +36,36 @@ function firstResponse(html) {
   const js = readFileSync(join(DIST, jsName), 'utf8')
   const css = readFileSync(join(DIST, cssName), 'utf8')
   if (jsName.includes('/') || /<\/script|<!--/i.test(js) || /<\/style/i.test(css)) throw Error('构建产物不适合内嵌')
+  for (const file of readdirSync(join(DIST, 'assets'))) {
+    if (file.endsWith('.js') && readFileSync(join(DIST, 'assets', file), 'utf8').includes(jsName)) {
+      throw Error(`按需模块 ${file} 仍依赖即将内嵌的 ${jsName}`)
+    }
+  }
   unlinkSync(join(DIST, jsName))
   unlinkSync(join(DIST, cssName))
-  return html.replace(entry[0], () => `<meta name="desk-entry" content="${jsName} ${cssName}">`)
-    .replace(style[0], () => `<style>${css}</style>`)
-    .replace('</body>', () => `<script type="module">${js}</script>\n</body>`)
+  // 镜像挂在根路径，内嵌模块里的 ./assets/ 会解析到 /assets/。与 Vite 的带前缀
+  // modulepreload 统一地址，否则公式等模块会在首次进入镜像时下载两遍。
+  const imports = JSON.stringify({ imports: { '/assets/': BASE_PATH + 'assets/' } })
+  return html.replace(entry[0], () => `<meta name="desk-entry" content="${jsName} ${cssName}">\n  <script type="importmap">${imports}</script>`)
+    .replace(style[0], '<!-- COVER_STYLE -->')
+    .replace('</body>', () => `<style>${css}</style>\n<script type="module">${js}</script>\n</body>`)
 }
 const BASE_HTML = firstResponse(readFileSync(INDEX, 'utf8'))
+
+// 先把可用的链接和标题发出去。完整样式仍在同一个响应里，避免为它多等一次网络。
+// 仅从临时文档提取样式，正文、脚本、结构化数据和发布时的校验码都不经 HTML 重写。
+const stylesheet = BASE_HTML.match(/<style>[\s\S]*?<\/style>/)[0]
+async function coverStyle(content) {
+  const extractor = new Beasties({
+    external: false, logLevel: 'error', allowRules: [/data-theme/, /^\.dark\b/],
+  })
+  const doc = await extractor.process(`<html><head>${stylesheet}</head><body><div id="root">${content}</div></body></html>`)
+  const style = doc.match(/<style>[\s\S]*?<\/style>/)?.[0]
+  if (!style?.includes('.seo-static') || (content.includes('audit-cover') && !style.includes('.audit-cover'))) {
+    throw Error('未提取到首屏样式')
+  }
+  return style
+}
 
 // 首访不用等整个应用下载完才出现封面。复用 React 组件，静态页只放能直接打开的链接，
 // 数据仍由发布脚本统一写入，构建时不读取工作目录里的统计值。
@@ -196,7 +220,7 @@ function staticFor(route) {
   ].join('\n')
 }
 
-function render(route, is404 = false) {
+async function render(route, is404 = false) {
   let html = BASE_HTML
   // 一律用函数替换：文案里的 $& 之类不会被 String.replace 当成替换模式展开。
   html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(route.title)}</title>`)
@@ -219,12 +243,13 @@ function render(route, is404 = false) {
     throw new Error('构建出的 index.html 里找不到空的 <div id="root"></div>，无法注入静态摘要')
   }
   html = html.replace(/<div id="root">\s*<\/div>/, () => `<div id="root">${content}</div>`)
-  return html
+  const style = await coverStyle(content)
+  return html.replace('<!-- COVER_STYLE -->', () => style)
 }
 
 for (const route of ROUTES) {
   const file = join(DIST, route.path ? route.path + '.html' : 'index.html')
-  writeFileSync(file, render(route))
+  writeFileSync(file, await render(route))
   console.log('prerender: ' + file.slice(DIST.length + 1))
 }
 
@@ -289,7 +314,7 @@ const notFound = {
   description: '这条记录不在档案里。地址可能写错了，或者这条结论已经被撤回。',
   keywords: '',
 }
-writeFileSync(join(DIST, '404.html'), render(notFound, true))
+writeFileSync(join(DIST, '404.html'), await render(notFound, true))
 console.log('prerender: 404.html')
 
 const urls = ROUTES.map((route) => {
