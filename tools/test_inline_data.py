@@ -90,6 +90,29 @@ class InlineDataTest(unittest.TestCase):
             self.assertEqual(slim['tasks'], [dict(id='a', topic='t', skip_reports=[{}])])
             self.assertEqual(json.loads(inline_data.payload(['tasks'], data, cache, 'dashboard'))['tasks'][0]['title'], 'Title')
 
+    def test_evidence_is_only_sent_where_read_and_the_source_is_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            data = Path(d)
+            row = dict(paper='a', source='desk', title='T', paper_title='P', model='M', checks=['proof'], text='evidence')
+            (data / 'findings.json').write_text(json.dumps([row]))
+            cache = {}
+            def page(route):
+                return json.loads(inline_data.payload(['findings'], data, cache, route))
+            self.assertEqual(page('dashboard'), {'$partial': ['findings'], 'findings': [
+                dict(paper='a', title='T', paper_title='P', model='M')]})
+            self.assertEqual(page('results')['findings'], [dict(paper='a', source='desk')])
+            self.assertEqual(page('findings'), {'findings': [row]})
+
+    def test_finding_search_retains_all_papers_but_only_evidence_needs_publication_info(self):
+        cache = {
+            'tasks': [dict(id=k, title=k, year=2023, doi='doi', accepted=True) for k in ('a', 'b', 'c')],
+            'findings': [{'paper': 'a'}], 'lean_queue': [{'paper': 'b'}],
+        }
+        rows = json.loads(inline_data.payload(list(cache), Path('.'), cache, 'findings'))['tasks']
+        self.assertEqual(rows[:2], cache['tasks'][:2])
+        self.assertEqual(rows[2], dict(id='c', title='c', year=2023))
+        self.assertEqual(json.loads(inline_data.payload(['tasks'], Path('.'), cache, 'results'))['tasks'], cache['tasks'])
+
     def test_failures_never_block_the_sync(self):
         self.assertEqual(inline_data.inject('<p>没有 body</p>', '{}', '2026-12-15T00:00:00Z'), '<p>没有 body</p>')
         with tempfile.TemporaryDirectory() as d:

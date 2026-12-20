@@ -108,7 +108,9 @@ class DashboardTest(unittest.TestCase):
             self.assertEqual(short.get('duties'), user.get('duties'))
             for a, b in zip(short['papers'], user['papers'], strict=True):
                 self.assertEqual(a['historyCount'], len(b.get('history', [])))
-                self.assertEqual(a['rows'], [{'id': r['id'], 'k': r['k']} for r in b['rows']])
+                self.assertEqual(a['rows'], [{'k': r['k']} for r in b['rows']])
+                for field in ('stages', 'act', 'wait', 'done', 'todo'):
+                    self.assertEqual(a.get(field), b.get(field))
         self.assertEqual(len(people['proposals']), len(json.loads((data / 'proposals.json').read_text())))
 
     def test_recommendations_appeals_and_submission_window(self):

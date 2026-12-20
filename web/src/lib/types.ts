@@ -434,7 +434,8 @@ export interface Proposal {
 /** data/progress.json：每个参与者的论文和命题走到哪一步（tools/lean_desk.py user_progress 写，判定和 desk.py mine 同一份）。前端只显示，不自己推导。 */
 export type ProgressTone = 'todo' | 'wait' | 'good' | 'problem' | 'minor' | 'neutral'
 export interface ProgressKind { stage: number; tone: ProgressTone; say: string }
-export interface ProgressRow { id: string; k: string; label?: string; why?: string; since?: string }
+/** 首屏摘要只带 k，展开后同一版的 progress.json 才提供编号和说明。 */
+export interface ProgressRow { id?: string; k: string; label?: string; why?: string; since?: string }
 export interface ProgressHistoryRow {
   id: string; label: string; why: string; replacement: string; matched: boolean
 }

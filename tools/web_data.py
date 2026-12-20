@@ -176,7 +176,8 @@ def profiles(data: Path) -> dict | None:
     progress = read('progress')
     for user in progress['users'].values():
         for p in user['papers']:
-            p['rows'] = [_pick(row, ('id', 'k')) for row in p['rows']]
+            # 首屏只按状态计数。逐条展开后才从同版本 progress.json 读取编号、说明和意见。
+            p['rows'] = [{'k': row['k']} for row in p['rows']]
             p['historyCount'] = len(p.pop('history', []))
     active = {pid for pid, claim in read('claims').items() if claim.get('status') in ('claimed', 'check')}
     tasks = [_pick(t, ('id', 'title', 'topic')) for t in read('tasks') if t['id'] in active]

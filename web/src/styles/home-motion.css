@@ -30,25 +30,16 @@
   .overview #cover-title { font-size:clamp(26px,6vh,36px); }
 }
 @media(prefers-reduced-motion:no-preference) {
-  /* Start on separated leaves. They meet before the check and heading arrive. */
+  /* Keep the seal animation independent of the text and links. */
   .cover-seal { animation:fold-seal 1.12s var(--turn) both; }
   .cover-seal path:nth-child(-n+3) { animation:bind-leaf .82s var(--turn) both; }
   .cover-seal path:nth-child(1) { --offset:42px; --angle:-14deg; }
   .cover-seal path:nth-child(2) { --offset:0px; --angle:11deg; animation-delay:65ms; }
   .cover-seal path:nth-child(3) { --offset:-42px; --angle:-9deg; animation-delay:120ms; }
   .cover-seal path:last-child { stroke-dasharray:1; animation:trace-line .37s .58s var(--turn) backwards; }
-  #cover-title i { animation:headline-open .72s .38s var(--turn) backwards; }
-  #cover-title span:first-child i+i { animation-delay:.46s; }
-  #cover-title span:last-child i { animation-delay:.54s; }
-  #cover-title span:last-child i+i { animation-delay:.62s; }
-  #cover-title span:last-child i+i+i { animation-delay:.70s; }
-  #cover-title span:last-child i+i+i+i { animation-delay:.78s; }
-  .cover-intro p { animation:intro-lift .56s .68s var(--turn) backwards; }
-  .cover-intro .cover-actions { animation:intro-lift .56s .77s var(--turn) backwards; }
   .cover-next svg { animation:intro-chevron .98s ease-in-out 1.35s 2; }
-  .cover-next { animation:intro-lift .5s .91s var(--turn) backwards; }
   /* A return via the header already has a route entrance. */
-  .route-enter :is(.cover-seal,.cover-seal path,#cover-title i,.cover-intro p,.cover-intro .cover-actions) {
+  .route-enter :is(.cover-seal,.cover-seal path) {
     animation:none;
   }
   @keyframes fold-seal {
@@ -64,10 +55,6 @@
     to { transform:none; }
   }
   @keyframes trace-line { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
-  @keyframes headline-open {
-    from { clip-path:inset(0 0 100%); transform:translateY(64%) rotate(3deg); }
-    to { clip-path:inset(-8%); transform:none; }
-  }
 }
 
 .overview .audit-purpose, .paper-finale {
