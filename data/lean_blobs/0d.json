@@ -44714,6 +44714,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The failure is confined to the boundary case n=1: for F_q=F_2 and λ=μ=1, Theorem 3.2(ii) holds, but its printed (iii) requires a positive k<1, which is impossible. Permitting n>1 (or allowing k=0 only when n=1) repairs the statement, and in Theorem 4.1 the case where a positive k is invoked has 0≤j<v, hence n=ℓ^t p^s>1 while n=1 falls under case (i). Therefore the boundary defect does not affect the paper's main Theorem 4.1 or its scope.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2012.10.001",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample using the paper's own definitions\nField F = Z/2Z; F^* = {1}\nParameters: ξ = 1, n = 1, λ = 1, μ = 1\n\nStatement (ii):\n  ξ^n = 1\n  <λ, ξ^n> = {1}\n  <μ, ξ^n> = {1}\n  Equality holds: True\n\nStatement (iii):\n  Integers k satisfying 0 < k < n: []\n  Number of admissible k values: 0\n  Number of complete witnesses (k, a, isometry): 0\n  Existence holds: False\n\nThus the antecedent (ii) is true while the consequent (iii) is false:\nfor n = 1 no positive integer k can satisfy k < n.\n\nCONFIRMED\n",
+     "script": "# Self-contained check of a counterexample to Theorem 3.2,\n# (ii) => (iii), of arXiv:1301.0369v1, following the paper's definitions.\n#\n# Counterexample field: F = GF(2) = Z/2Z\n# Nonzero multiplicative group F^* = {1}.\n# Parameters: ξ = 1, n = 1, λ = μ = 1.\n\nfrom math import gcd\n\n# ---------- Exact arithmetic in F = Z/2Z ----------\n\nMOD = 2\n\ndef add(a, b):\n    return (a + b) % MOD\n\ndef mul(a, b):\n    return (a * b) % MOD\n\ndef power(a, e):\n    result = 1  # multiplicative identity\n    base = a\n    while e > 0:\n        if e & 1:\n            result = mul(result, base)\n        base = mul(base, base)\n        e >>= 1\n    return result\n\ndef inv(a):\n    # F_2^* = {1}\n    if a == 0:\n        raise ZeroDivisionError\n    return 1\n\n# All nonzero field elements.\nF_nonzero = [a for a in range(1, MOD)]\nassert F_nonzero == [1]\n\n# ---------- Paper parameters ----------\n\nxi = 1          # primitive (and only) nonzero element; generates F^*\nn = 1\nlam = 1\nmu = 1\n\nassert xi in F_nonzero\nassert lam in F_nonzero\nassert mu in F_nonzero\nassert n > 0\n\n# Verify ξ generates F^*, as required in the paper.\nfor a in F_nonzero:\n    assert any(power(xi, i) == a for i in range(1, len(F_nonzero) + 1))\n\n# ---------- Exact subgroup computation in F^* ----------\n\ndef subgroup_closure(generators):\n    \"\"\"Smallest multiplicative subgroup of F^* containing generators.\"\"\"\n    S = {1}\n    changed = True\n    while changed:\n        changed = False\n        current = list(S)\n        for x in current:\n            for g in generators:\n                for factor in (g, inv(g)):\n                    y = mul(x, factor)\n                    if y not in S:\n                        S.add(y)\n                        changed = True\n    return frozenset(S)\n\nxi_to_n = power(xi, n)\n\n# Statement (ii):\n# <λ, ξ^n> = <μ, ξ^n>.\nleft_subgroup = subgroup_closure((lam, xi_to_n))\nright_subgroup = subgroup_closure((mu, xi_to_n))\nii_holds = (left_subgroup == right_subgroup)\n\n# Statement (iii):\n# There must exist an integer k with 0 < k < n and gcd(k,n)=1,\n# and then some a ∈ F^* satisfying a^n λ = μ^k together with\n# the specified isometry φ_a.\n#\n# We enumerate the possible k exactly.  At this instance the range is empty.\ncandidate_ks = [k for k in range(1, n) if gcd(k, n) == 1]\npossible_witnesses = []\n\nfor k in candidate_ks:\n    mu_to_k = power(mu, k)\n    for a in F_nonzero:\n        if mul(power(a, n), lam) == mu_to_k:\n            # Since a != 0, multiplication by a preserves the support of\n            # each canonical polynomial representative, so φ_a is an\n            # isometry.  Here no k is reached at all.\n            possible_witnesses.append((k, a))\n\niii_holds = (len(possible_witnesses) > 0)\n\n# ---------- Output ----------\n\nprint(\"Counterexample using the paper's own definitions\")\nprint(\"Field F = Z/2Z; F^* = {1}\")\nprint(f\"Parameters: ξ = {xi}, n = {n}, λ = {lam}, μ = {mu}\")\nprint()\nprint(\"Statement (ii):\")\nprint(f\"  ξ^n = {xi_to_n}\")\nprint(f\"  <λ, ξ^n> = {set(left_subgroup)}\")\nprint(f\"  <μ, ξ^n> = {set(right_subgroup)}\")\nprint(f\"  Equality holds: {ii_holds}\")\nprint()\nprint(\"Statement (iii):\")\nprint(f\"  Integers k satisfying 0 < k < n: {candidate_ks}\")\nprint(f\"  Number of admissible k values: {len(candidate_ks)}\")\nprint(f\"  Number of complete witnesses (k, a, isometry): {len(possible_witnesses)}\")\nprint(f\"  Existence holds: {iii_holds}\")\nprint()\nprint(\"Thus the antecedent (ii) is true while the consequent (iii) is false:\")\nprint(\"for n = 1 no positive integer k can satisfy k < n.\")\nprint()\nif ii_holds and not iii_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的定理 3.2，在 F=F_2、ξ=1、n=1、λ=μ=1 时，(ii) 的子群等式成立，而 (iii) 中满足 0<k<n 的正整数 k 的个数应为至少 1，实际是 0。",
+    "at": "2026-12-20T09:51:32Z",
+    "passed": true,
+    "publish_at": "2026-12-20T09:51:32Z"
    }
   },
   "A6035.claim_3": {
@@ -46232,7 +46266,17 @@
   },
   "A7603.claim_1": {
    "original": "For a connected graph, 2mr(G) ≤ ξᶜ(G) ≤ 2mD(G). Either endpoint is attained exactly for self-centered graphs.",
-   "plain": "用边数、半径和直径给出两个界。任一端取等号，都等价于所有顶点离心率相同。"
+   "plain": "用边数、半径和直径给出两个界。任一端取等号，都等价于所有顶点离心率相同。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper states: \"Let G be a connected graph with m edges. Then 2mr(G) ≤ ξc(G) ≤ 2mD(G) with either equality if and only if G is a self-centered graph.\" The Lean proposition preserves the connectedness hypothesis, both non-strict bounds, and the equivalence of either equality with constant vertex eccentricity, which is exactly the paper's self-centered condition.",
+     "readback": "For every natural number n and every simple graph G on an n-element vertex set, if G is connected, then with m equal to the number of edges and with radius and diameter defined as the infimum and supremum of vertex eccentricities, 2m·rad(G) ≤ ξ(G) ≤ 2m·diam(G); moreover, equality in the lower bound holds exactly when all vertices have the same eccentricity, and equality in the upper bound also holds exactly in that case.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7614.claim_12": {
    "original": "Fig. 2: only vertices in M adjacent to y in G₁ change their adjacency from y to x. If max d(y,M) ≤ max d(y,N) and N is not a singleton, subject to the given tree and path hypotheses, ξᶜ(G₁) < ξᶜ(G₂).",

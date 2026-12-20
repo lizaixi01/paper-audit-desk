@@ -46549,15 +46549,45 @@
   },
   "A7603.claim_6": {
    "original": "For bicyclic G of order n ≥ 5, ξᶜ(G) ≥ 3n+5. Equality iff G is a star with two edges added.",
-   "plain": "连通图的边数比顶点数多一时，只有给星图补两条边的图达到下界。"
+   "plain": "连通图的边数比顶点数多一时，只有给星图补两条边的图达到下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper states: “Let G be a bicyclic graph with n ≥ 5 vertices. Then ξ_c(G) ≥ 3n + 5 with equality if and only if G is formed by adding two edges to the star S_n.” A connected graph with n vertices and n+1 edges is bicyclic, and the universal-vertex condition expresses exactly the star-plus-two-edges form.",
+     "readback": "For every connected simple graph G on n ≥ 5 vertices with exactly n+1 edges, ξ(G) ≥ 3n+5, with equality if and only if G has a vertex adjacent to every other vertex, i.e. G is a star with two additional edges between leaves.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7603.claim_7": {
    "original": "For a connected graph on n ≥ 2 vertices, ξᶜ(G) ≥ D′(G)/(n−1), with equality iff G is complete.",
-   "plain": "把各顶点的距离总和按度数加权，再除以 n−1，得到下界。只有完全图达到下界。"
+   "plain": "把各顶点的距离总和按度数加权，再除以 n−1，得到下界。只有完全图达到下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper states ξ_c(G) ≥ D′(G)/(n−1), with equality if and only if G = K_n, and defines D′ as the sum of d_u D_u. Lean's multiplication by n−1 is equivalent because n ≥ 2, and its complete graph is the top simple graph.",
+     "readback": "For every connected simple graph G on n ≥ 2 vertices, (n−1)ξ(G) is at least the degree distance D′(G) = sum over vertices u of deg(u) times the sum of distances from u to all vertices, with equality if and only if G is complete.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7603.claim_14": {
    "original": "n ≥ 6: the three largest distinct values occur exactly for Pₙ, T_(n,1), T_(n,2), with values floor((3(n−1)²+1)/2), floor(3(n−1)²/2)−n, floor(3(n−1)²/2)−n−2.",
-   "plain": "给出树的三个最大指数值和取等树形。后两类在 n−1 个顶点的路径上，离一端一步或两步处再接一片叶子。"
+   "plain": "给出树的三个最大指数值和取等树形。后两类在 n−1 个顶点的路径上，离一端一步或两步处再接一片叶子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper states: \"Among the n-vertex trees, where n ≥ 6, Pn, Tn,1 and Tn,2 are respectively the unique trees with the maximum, second-maximum, and third-maximum eccentric connectivity indices, which are equal to floor((3(n−1)²+1)/2), floor(3(n−1)²/2) − n, and floor(3(n−1)²/2) − n − 2, respectively.\" The Lean spine conditions identify respectively the full n-vertex path and the two trees obtained by attaching one leaf at position 1 or 2 of the (n−1)-vertex path, and the final inequality excludes every value above the third maximum for other trees.",
+     "readback": "For every n ≥ 6, set a = floor((3(n−1)²+1)/2), b = floor(3(n−1)²/2) − n, and c = floor(3(n−1)²/2) − n − 2. Then c < b < a and each value is attained by an n-vertex tree. For every n-vertex tree G, ξ(G)=a exactly for the path Pn, ξ(G)=b exactly for T_{n,1} (a pendant vertex attached at position 1 of P_{n−1}), and ξ(G)=c exactly for T_{n,2} (a pendant vertex attached at position 2 of P_{n−1}); every other tree has ξ(G) ≤ c.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7657.claim_3": {
    "original": "Given that pi, pi_tilde are alpha-coupled policies, for all s, |A_bar(s)| <= 2 * alpha * max_{s,a} |A_pi(s,a)|.",

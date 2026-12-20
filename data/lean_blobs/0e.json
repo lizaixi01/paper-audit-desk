@@ -47447,15 +47447,45 @@
   },
   "A7603.claim_9": {
    "original": "Fig. 1: On a tree Q with at least two vertices, joining u to the center of S_(a+1) gives G₁. Attaching a+1 leaves directly gives G₂. For a ≥ 1, ξᶜ(G₂) < ξᶜ(G₁).",
-   "plain": "在原树的同一顶点接新星的中心，指数大于直接接同样数量的新叶子。"
+   "plain": "在原树的同一顶点接新星的中心，指数大于直接接同样数量的新叶子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper says: “Let u be a vertex of a tree Q with at least two vertices. For integer a ≥ 1, let G1 be the tree obtained by attaching a star S_{a+1} at its center v to u of Q, G2 the tree obtained by attaching a+1 pendent vertices to u of Q ... Then ξ_c(G2) < ξ_c(G1).” The Lean encoding keeps Q as a tree with 2 ≤ q vertices, u in Q, a ≥ 1, and the two constructions match G1 and G2, with G1 encoded by deep=true and G2 by deep=false. The graphs are connected by the tree hypothesis, so eccentricities and graph distances do not encounter junk values.",
+     "readback": "Lean asserts that for all natural numbers q and a, every tree Q on Fin q with 2 ≤ q, every vertex u of Q, and every a with 1 ≤ a, if G and H are simple graphs on the union of Q with a+1 new vertices such that G's adjacency relation makes the distinguished new vertex the center of a star joined to u and gives it a leaves, while H's adjacency relation joins all a+1 new vertices directly to u, then ξ_c(H) < ξ_c(G).",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7603.claim_10": {
    "original": "Trees on n vertices of diameter 2 ≤ d ≤ n−2 satisfy ξᶜ ≥ floor((3d²+1)/2)+(n−d−1)(1+2ceil(d/2)), with equality exactly in T_(n,d).",
-   "plain": "定直径树在最长路径的中间一处或两处接上所有剩余叶子时，恰好达到下界。"
+   "plain": "定直径树在最长路径的中间一处或两处接上所有剩余叶子时，恰好达到下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7603,
+     "verdict": "ok",
+     "note": "The paper states: \"Let G ∈ T(n,d), where 2 ≤ d ≤ n−2. Then ξc(G) ≥ floor((3d²+1)/2) + (n−d−1)(1+2⌈d/2⌉) with equality if and only if G ∈ T̄(n,d).\" Lean's natural-number division correctly represents the stated floor, `(d+1)/2` represents ⌈d/2⌉, and the spine-and-leaf condition describes exactly the paper's trees obtained from P_{d+1} by attaching leaves to the middle vertex or two middle vertices.",
+     "readback": "For every n,d and every n-vertex tree G whose diameter is d, where 2 ≤ d ≤ n−2, one has ξ(G) ≥ floor((3d²+1)/2) + (n−d−1)(1+2⌈d/2⌉); equality holds exactly when G consists of a geodesic path of length d together with leaves, all attached only to vertices at positions floor(d/2) and/or ceil(d/2) along that path.",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7604.claim_6": {
    "original": "Let $q\\geq2$, $m\\geq 2$ and $v\\leq m$ be a nonnegative integer, $\\pi$ be a partition of $\\{1,2,\\cdots,m-v\\}$. Let $f(\\mathbf{x}) = \\alpha\\sum\\limits_{k=1}^{m-v-1}x_{\\pi(k)}x_{\\pi(k+1)}+\\sum_{l=1}^{q-1}\\sum_{k=1}^{m}c_{l,k}x_k^l+c_0,$ where $\\alpha\\in\\mathbb{Z}_q^{*}$ and $\\alpha$ is coprime with $q$, $c_0,c_{l,k}\\in\\mathbb{Z}_q$. Then, $\\mathcal{S}=\\{\\mathbf{S}^0,\\mathbf{S}^1,\\cdots,\\mathbf{S}^{q^{v+1}-1}\\}$ is a $(q^{v+1},q,q^m,q^{m-v})$-ZCCS, where $\\mathbf{S}^{p}=\\{\\mathbf{s}_0^p,\\mathbf{s}_1^p,\\cdots,\\mathbf{s}_{q-1}^p\\}$ and $s_n^p(\\mathbf{x}) = f(\\mathbf{x})+nx_{\\pi(1)}+\\beta\\left({p_1x_{\\pi(m-v)}}+\\sum_{k=1}^{v}p_{k+1}x_{m-v+k}\\right)$ for $n=0,1,\\cdots,q-1$ and $p=0,1,\\cdots,q^{v+1}-1$ with $q$-ary representation $(p_1,p_2,\\cdots,p_{v+1})$, where $\\beta\\in\\mathbb{Z}_q^{*}$ and $\\beta$ is coprime with $q$.",
-   "plain": "th-zccs：$q\\ge2$，$m\\ge2$，$v<m$，$\\pi$ 是 $\\{1,\\dots,m-v\\}$ 的置换（原文印作 partition，但公式 $x_{\\pi(1)},x_{\\pi(k)},x_{\\pi(m-v)}$ 用的是置换；$v=m$ 时 $\\pi(1)$ 无定义且命题不成立，故要求 $v<m$），$\\alpha,\\beta\\in\\mathbb{Z}_q^\\times$，则 $\\mathcal{S}=\\{\\mathbf{S}^p\\}_{p=0}^{q^{v+1}-1}$ 是 $(q^{v+1},q,q^m,q^{m-v})$-ZCCS，其中 $\\mathbf{S}^p=\\{\\mathbf{s}_n^p\\}_{n=0}^{q-1}$，$s_n^p=f+n\\,x_{\\pi(1)}+\\beta\\big(p_1x_{\\pi(m-v)}+\\sum_{k=1}^{v}p_{k+1}x_{m-v+k}\\big)$，$p$ 的 $q$ 进制为 $(p_1,\\dots,p_{v+1})$（最低位为 $p_1$）。"
+   "plain": "th-zccs：$q\\ge2$，$m\\ge2$，$v<m$，$\\pi$ 是 $\\{1,\\dots,m-v\\}$ 的置换（原文印作 partition，但公式 $x_{\\pi(1)},x_{\\pi(k)},x_{\\pi(m-v)}$ 用的是置换；$v=m$ 时 $\\pi(1)$ 无定义且命题不成立，故要求 $v<m$），$\\alpha,\\beta\\in\\mathbb{Z}_q^\\times$，则 $\\mathcal{S}=\\{\\mathbf{S}^p\\}_{p=0}^{q^{v+1}-1}$ 是 $(q^{v+1},q,q^m,q^{m-v})$-ZCCS，其中 $\\mathbf{S}^p=\\{\\mathbf{s}_n^p\\}_{n=0}^{q-1}$，$s_n^p=f+n\\,x_{\\pi(1)}+\\beta\\big(p_1x_{\\pi(m-v)}+\\sum_{k=1}^{v}p_{k+1}x_{m-v+k}\\big)$，$p$ 的 $q$ 进制为 $(p_1,\\dots,p_{v+1})$（最低位为 $p_1$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7604,
+     "verdict": "problem",
+     "note": "The printed theorem says “Let q≥2, m≥2 and v≤m ... π be a partition of {1,2,...,m-v} ... Then ... is a ... ZCCS.” Lean instead requires v<m and interprets π as a permutation via IsPermOn. These silently correct the printed boundary and terminology—when v=m the displayed π(1) and π(m-v)=π(0) are undefined—so the statement is not literally the paper's printed version, although the remaining construction and parameters match.",
+     "readback": "For all q,m≥2 and v<m, every permutation π of {0,...,m-v-1}, all units α,β in Z/qZ, all c and c0, the family indexed by p<q^(v+1) and rows n<q, with sequence entries given by the digit-based zccsSeq formula of length q^m, is a ZCCS with parameters M=q^(v+1), N=q, L=q^m and Z=q^(m-v).",
+     "at": "2026-12-20T09:51:32Z"
+    }
+   ]
   },
   "A7666.claim_7": {
    "original": "Section II-B, equation (2): $W_j(x)=\\prod_{i=0}^{2^j-1}(x+\\omega_i)$, where $0\\leq j\\leq r-1$. It can be seen that $deg(W_j(x))=2^j$.",
