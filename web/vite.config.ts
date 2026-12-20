@@ -1,7 +1,8 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
@@ -20,34 +21,37 @@ const TYPES: Record<string, string> = {
   '.py': 'text/plain; charset=utf-8',
 }
 
-// data/lean_index.json、lean_detail.json、lean_list.json 和 data/bulletin.json 在发布时由 tools/web_data.py 生成（见 sync-pages.yml），仓库里没有。
-// 本地按来源文件的修改时间现生成并缓存；python3 不可用时回 404，前端退回 lean.json。
-const DERIVED: Record<string, string> = { 'data/lean_index.json': 'index', 'data/lean_detail.json': 'detail', 'data/lean_list.json': 'list', 'data/bulletin.json': 'bulletin' }
-const BULLETIN_FROM = ['overview', 'tasks', 'lean_credits', 'findings', 'activity']
-const derived = new Map<string, { mtime: number; body: Buffer }>()
-function derivedBody(kind: string): Buffer | null {
-  const source = join(ROOT, 'data', 'lean.json')
-  if (!existsSync(source)) return null
-  const from = kind === 'bulletin' ? BULLETIN_FROM.map((n) => join(ROOT, 'data', n + '.json')).filter(existsSync) : [source]
-  const mtime = Math.max(0, ...from.map((f) => statSync(f).mtimeMs))
+// 发布时生成的文件，本地按源数据的修改时间异步生成。多个页面共享同一次计算。
+const DERIVED: Record<string, string> = {
+  'data/lean_index.json': 'index', 'data/lean_detail.json': 'detail', 'data/lean_list.json': 'list',
+  'data/bulletin.json': 'bulletin', 'data/dashboard.json': 'dashboard',
+}
+const SOURCES: Record<string, string[]> = {
+  bulletin: ['overview', 'tasks', 'lean_credits', 'findings', 'activity'],
+  dashboard: ['lean', 'overview', 'ai_usage', 'proposals', 'duties'],
+}
+const derived = new Map<string, { version: string; pending: Promise<Buffer | null> }>()
+function derivedBody(kind: string) {
+  const files = (SOURCES[kind] || ['lean']).map(n => join(ROOT, 'data', n + '.json'))
+  const version = files.map(path => existsSync(path) ? statSync(path).mtimeMs : 0).join(',')
   const hit = derived.get(kind)
-  if (hit?.mtime === mtime) return hit.body
-  try {
-    const body = execFileSync('python3', [join(ROOT, 'tools', 'web_data.py'), '-', kind], { maxBuffer: 1 << 30 })
-    derived.set(kind, { mtime, body })
-    return body
-  } catch {
+  if (hit?.version === version) return hit.pending
+  const pending = promisify(execFile)('python3', [join(ROOT, 'tools', 'web_data.py'), '-', kind],
+    { encoding: 'buffer', maxBuffer: 1 << 30 }).then(({ stdout }) => stdout, () => {
+    derived.delete(kind)
     return null
-  }
+  })
+  derived.set(kind, { version, pending })
+  return pending
 }
 
-function serveContent(req: IncomingMessage, res: ServerResponse, next: () => void) {
+async function serveContent(req: IncomingMessage, res: ServerResponse, next: () => void) {
   const url = decodeURIComponent((req.url || '').split('?')[0])
   if (!url.startsWith(BASE)) return next()
   const rel = url.slice(BASE.length)
   if (!CONTENT.some((p) => rel === p || rel.startsWith(p + '/'))) return next()
   if (DERIVED[rel]) {
-    const body = derivedBody(DERIVED[rel])
+    const body = await derivedBody(DERIVED[rel])
     res.statusCode = body ? 200 : 404
     res.setHeader('content-type', TYPES['.json'])
     res.setHeader('cache-control', 'no-store')

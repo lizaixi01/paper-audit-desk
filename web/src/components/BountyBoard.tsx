@@ -166,11 +166,11 @@ function BountyLedgerRow({
           type="button"
           className="whitespace-nowrap border border-line px-2.5 py-1.5 text-xs text-ink transition-colors hover:border-dim hover:bg-surface-2"
           aria-haspopup="dialog"
-          aria-label={'领题 prompt：' + entry.id + (entry.title ? ' ' + entry.title : '')}
-          title="拿到这题的领题 prompt，交给 AI 形式化"
+          aria-label={'领题提示词：' + entry.id + (entry.title ? ' ' + entry.title : '')}
+          title="拿到这题的领题提示词，交给 AI 形式化"
           onClick={() => onClaim(entry.task)}
         >
-          领题 prompt
+          领题提示词
         </button>
       }
     />

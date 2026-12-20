@@ -1,22 +1,23 @@
-"""给网页用的瘦身数据：从 data/lean.json 派生三份文件（另有一份公告栏的），读取时自动还原历史与证据分片。
+"""给网页用的瘦身数据：从同一批数据生成页面摘要和索引，读取时自动还原历史与证据分片。
 
 - lean_index.json：论文页列表要的最小数据（约 40KB 压缩后）：每份形式化的编号、论文、提交者、版本、issue，
   每条命题的状态，以及后端算好的「Lean 确认」进展（view，见 claim_view，判定用 ci.py 同一套函数）。
   页面先用它把列表、筛选、KPI、状态标签都显示出来。
 - lean_detail.json：展开、搜索时才用的文字：命题标题（label）、白话说明（plain）、跳过的结论（skipped）。
   约 2MB，论文页等列表出来后在后台取。
-- lean_list.json：看板（审计台 AI 待办、提交节奏）要的全部状态字段，删掉网页不读的长文本和上面的展示文字。
+- dashboard.json 由巡检调度器给出各类待办和最近的趋势数据。
+- lean_list.json：旧页面兼容用的状态字段，删掉网页不读的长文本和上面的展示文字。
 - bulletin.json：公告栏弹窗要的那点数据（十几 KB），从 tasks、lean_credits、findings、activity、overview 里
   只挑用得上的行和字段，形状不变；怎么算仍在 web/src/lib/bulletin.ts。发布时也写进每个页面（tools/inline_data.py），点开不用等。
 
-  python3 tools/web_data.py <输出目录>   # 写上面四份（发布 gh-pages 时用）
+  python3 tools/web_data.py <输出目录>   # 写上述文件（发布 gh-pages 时用）
   python3 tools/web_data.py - index       # lean_index 写到标准输出（本地 vite dev/preview 用；detail、list、bulletin 同理）
 
 删掉的都是网页从来不显示、也不参与判定的长文本。前端要用其中某个字段时，先从 DROP 里拿掉。
 """
 import json
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import ci
@@ -24,7 +25,8 @@ import lean_store
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'data' / 'lean.json'
-NAMES = {'index': 'lean_index.json', 'detail': 'lean_detail.json', 'list': 'lean_list.json', 'bulletin': 'bulletin.json'}
+NAMES = {'index': 'lean_index.json', 'detail': 'lean_detail.json', 'list': 'lean_list.json', 'bulletin': 'bulletin.json',
+         'dashboard': 'dashboard.json'}
 
 # 命题顶层：论文原文摘录、给重写第二版的提示，网页不显示。
 DROP_CLAIM = {'original', 'second_hint'}
@@ -163,6 +165,58 @@ def bulletin_or_none(data: Path) -> dict | None:
         return None
 
 
+def dashboard(lean: dict) -> dict:
+    """直接读巡检的实际待办。返回每类总数与展开时可见的前 30 件，不下发命题源码。"""
+    import ai_desk
+    import lean_desk
+
+    review, second, judge, hunt, cover, differ = ai_desk.todo(lean)
+    stages = dict(review=review, judge=judge, misformal=ai_desk.misformal_todo(lean), screen=ai_desk.screens(),
+                  cover=cover, main=ai_desk.main_todo(lean), hunt=hunt, second=second + differ)
+
+    def item(r, key):
+        tag = ''
+        if isinstance(r, tuple):
+            _, r = r
+            tag = '申诉'
+        if key == 'screen':
+            return dict(id='#' + str(r.get('issue') or ''), paper=r['id'], label=r.get('title', ''), user=r.get('user', ''))
+        return dict(id=r['id'], paper=r['paper'], label=r.get('label', ''), user=r.get('user', ''), tag=tag)
+
+    queue = {k: dict(count=len(rows), items=[item(r, k) for r in rows[:30]]) for k, rows in stages.items()}
+    usage = sorted(ci.load('ai_usage.json', []), key=lambda r: r['at'])
+    # 图表每小时取最后一次，速度需要近 6 小时全部记录。另保留最近两轮编译和窗口开始前的最后一条。
+    points = []
+    rows = [r for r in usage if all(isinstance((r.get('backlog') or {}).get(k), int) for k in ('second', 'equiv'))]
+    if rows:
+        recent = datetime.fromisoformat(rows[-1]['at'].replace('Z', '+00:00'))
+        hours = {}
+        keep = {i for i, r in enumerate(rows) if r.get('lane') == 'slow'}
+        keep = set(sorted(keep)[-2:])
+        for i, r in enumerate(rows):
+            at = datetime.fromisoformat(r['at'].replace('Z', '+00:00'))
+            age = (recent - at).total_seconds() / 3600
+            if age <= 6:
+                keep.add(i)
+            else:
+                hours[at.replace(minute=0, second=0, microsecond=0) if age < 74 else None] = i
+        for i in sorted(keep.union(hours.values())):
+            r = rows[i]
+            points.append(dict(at=r['at'], lane=r.get('lane'), backlog=_pick(r['backlog'], ('second', 'equiv')),
+                               done=_pick(r.get('done') or {}, ('second', 'differ'))))
+    latest = {r.get('lane'): r for r in usage}
+    alerts = sorted({name for r in latest.values() for name in r.get('auth_errors') or {}})
+    # 在北京时间下按小时分组。沿用看板统计时刻，保留最近 36 小时内的提交。
+    stamp = ci.load('overview.json', {})['updated']
+    end = datetime.fromisoformat(stamp.replace(' ', 'T') + ':59+08:00')
+    start = end.replace(minute=0, second=0) - timedelta(hours=35)
+    submissions = [_pick(f, ('id', 'paper', 'user', 'at', 'all_skipped')) for f in lean['forms'].values()
+                   if f.get('at') and start <= datetime.fromisoformat(f['at'].replace('Z', '+00:00')) <= end]
+    complete = len(lean_desk.audited_papers(lean))
+    return dict(schema=1, updated=stamp, completed=complete, queue=queue, usage=points, alerts=alerts,
+                submissions=submissions, legacy=sum(lean_desk.legacy(lean, c) for c in stages['second']))
+
+
 def _dump(value) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
@@ -171,15 +225,38 @@ def render(source: Path | None = None) -> dict[str, str]:
     source = source or SOURCE
     lean = lean_store.load(source)
     out = {'index': _dump(lean_index(lean)), 'detail': _dump(lean_detail(lean)), 'list': _dump(slim_lean(lean))}
+    if source.parent == ci.DATA and (ci.DATA / 'ai_usage.json').is_file():
+        out['dashboard'] = _dump(dashboard(lean))
     board = bulletin_or_none(source.parent)
     if board is not None:
         out['bulletin'] = _dump(board)
     return out
 
 
+def dashboard_from(data: Path) -> dict:
+    """首次发布时从现有站点的同一份数据生成，调度器也从该目录读派单和推荐。"""
+    old = ci.DATA
+    try:
+        ci.DATA = data
+        return dashboard(lean_store.load(data / 'lean.json'))
+    finally:
+        ci.DATA = old
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[:2] == ['-', 'dashboard']:
+        sys.stdout.write(_dump(dashboard_from(Path(argv[2]))))
+        return 0
     if argv[:1] == ['-'] and len(argv) == 2 and argv[1] in NAMES:
-        text = render().get(argv[1])
+        key = argv[1]
+        if key == 'dashboard':
+            text = _dump(dashboard(lean_store.load(SOURCE)))
+        elif key == 'bulletin':
+            value = bulletin_or_none(SOURCE.parent)
+            text = _dump(value) if value is not None else None
+        else:
+            fn = {'index': lean_index, 'list': slim_lean, 'detail': lean_detail}[key]
+            text = _dump(fn(lean_store.load(SOURCE)))
         if text is None:
             return 1
         sys.stdout.write(text)

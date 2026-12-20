@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useDefaultUser } from '../lib/useDefaultUser'
 import { useData } from '../lib/useData'
 import { relTime, str } from '../lib/format'
 import { paperUrl, issueUrl, userPath } from '../lib/site'
-import { paperRef, checkPaper, proposalTitle, RECOMMEND_PROMPT, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
+import { paperRef, checkPaper, proposalTitle, recommendPrompt, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
 import CopyButton from './CopyButton'
 import Tag from './Tag'
 import ErrorBar from './ErrorBar'
@@ -18,7 +19,7 @@ const FLOW: Array<{ title: string; text: string }> = [
 
 const CHECK_TEXT: Record<string, string> = {
   bad: '看不出 arXiv 编号或 DOI：写成 2501.01234、10.3390/photonics13010070，或粘贴 arXiv、doi.org 链接。',
-  task: '这篇已经在论文池里了。请用 desk.py tasks --search 加上论文编号，查看可领取或可接力的任务。',
+  task: '这篇已经在论文池里了。让 AI 查一下谁在审、审到哪一步了。',
   audited: '这篇已经审过，结果在「论文」页。',
   waiting_metadata: '这个 DOI 已登记。系统会自动补取论文信息和公开全文，不用重复推荐。',
   waiting_pdf: '这篇已登记。系统会自动补取公开 PDF，拿到全文后再送审，不用重复推荐。',
@@ -29,7 +30,9 @@ const FIELD = 'w-full border border-line bg-surface px-3 py-2.5 text-base text-i
 
 /** 加入页里的「推荐一篇论文」（原推荐论文页）：表单、推荐之后会怎样、最近的推荐。 */
 export default function RecommendSection() {
-  const { data, loading, error, retry } = useData(['tasks', 'papers', 'proposals'], ['tasks', 'papers', 'proposals'])
+  const [opened, setOpened] = useState(false)
+  const files = opened ? (['tasks', 'papers', 'proposals'] as const) : [] as const
+  const { data, loading, error, retry } = useData(files, files)
   const [ref, setRef] = useState('')
   const [note, setNote] = useState('')
 
@@ -41,158 +44,174 @@ export default function RecommendSection() {
   const loaded = data.tasks && data.papers && data.proposals
   const ready = loaded && (check.kind === 'ok' || check.kind === 'rejected')
 
+  const me = useDefaultUser()
   const paperId = paperRef(ref)
+  const lookup = !!paperId && !ready
+  const prompt = check.kind === 'bad' ? '' : recommendPrompt(paperId, note, lookup)
   const issue = ready && paperId ? new URL(recommendIssueUrl(paperId, note)) : null
 
   return (
-    <section id="recommend" className="border-t border-line py-10 md:py-16" aria-labelledby="recommend-title">
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-line pb-4">
+    <section id="recommend" aria-labelledby="recommend-title">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="recommend-title" className="display min-w-0 text-2xl md:text-3xl">推荐一篇论文</h2>
-        <CopyButton text={RECOMMEND_PROMPT} label="复制给 AI 的推荐 prompt" />
+        {prompt && <CopyButton text={prompt} label={lookup ? '复制查进度提示词' : '复制推荐提示词'} primary />}
       </div>
-      {error && <ErrorBar onRetry={retry} />}
-      <p className="max-w-3xl text-base leading-7 text-dim">
-        知道哪篇论文的数学结论值得查，可以在这里推荐。没有 arXiv 版本的论文用 DOI，核实后可先登记。
-        系统会自动补取公开 PDF。<b className="font-semibold text-ink">拿到全文后才送审</b>，审计台 AI 判断能用 Lean 审计后才可领取。
-      </p>
-      <div className="recommend-grid mt-6">
-        <div className="recommend-entry">
-          <form
-            className="max-w-2xl space-y-5"
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (issue) window.open(issue.href, '_blank', 'noreferrer')
-            }}
-          >
-            <label className="block">
-              <span className="mb-2 block text-sm text-dim">arXiv 编号、DOI 或链接</span>
-              <input
-                className={FIELD + ' num'}
-                value={ref}
-                onChange={(e) => setRef(e.target.value)}
-                placeholder="2501.01234、10.3390/… 或链接"
-                autoComplete="off"
-                spellCheck={false}
-                aria-describedby="check-msg"
-                aria-invalid={check.kind === 'bad'}
-                data-ready={!!issue}
-              />
-            </label>
-            <p id="check-msg" className="min-h-6 text-sm leading-6" aria-live="polite">
-              {!loaded ? (
-                <span className="text-dim">{loading ? '正在核对已有记录…' : '未能加载全部记录，请重试。'}</span>
-              ) : check.kind === 'ok' ? (
-                <span className="text-mineral">
-                  <a className="link-quiet" href={paperUrl(check.id)} target="_blank" rel="noreferrer">{check.id}</a>{' '}
-                  还没人审过，可以推荐。
-                </span>
-              ) : check.kind === 'rejected' ? (
-                <span className="text-amber">
-                  以前被判暂不收：{check.why || '写不出忠实的 Lean 命题'}。补充说明哪条结论能写成 Lean，可以再推荐一次。
-                </span>
-              ) : check.kind === 'waiting_pdf' || check.kind === 'waiting_metadata' ? (
-                <span className="text-amber">{CHECK_TEXT[check.kind]}</span>
-              ) : check.kind !== 'empty' ? (
-                <span className="text-vermilion">{CHECK_TEXT[check.kind]}</span>
-              ) : <span className="text-dim">支持 arXiv 摘要页、PDF 链接和 doi.org 链接，自动去掉版本号。</span>}
+      <details className="recommend-options" onToggle={e => { if (e.currentTarget.open) setOpened(true) }}>
+        <summary>指定论文、预览和推荐记录</summary>
+        {opened && <>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <p className="max-w-3xl leading-7 text-dim">
+              填上编号，顶部的提示词就只推荐这一篇。留空让 AI 找一篇。AI 会先查重，再用你的 GitHub 账号公开推荐。
             </p>
-
-            <label className="block">
-              <span className="note-label mb-2 text-sm text-dim">
-                哪条结论值得查（选填）
-                <span className="note-count" aria-hidden="true" data-limit={note.length === 500}>{note.length} / 500</span>
-              </span>
-              <textarea
-                className={FIELD + ' min-h-28 leading-7'}
-                value={note}
-                maxLength={500}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="例如：Theorem 3 的计数公式在小参数下可以直接验算"
-              />
-            </label>
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={!issue}
-                className="inline-flex items-center gap-2 border border-ink bg-ink px-4 py-2.5 text-sm text-surface transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+            <Link className="link-quiet text-sm" to={(me ? userPath(me) + '&' : '/user?') + 'view=recommended'}>
+              查看我的推荐和进度 →
+            </Link>
+          </div>
+          {error && <ErrorBar onRetry={retry} />}
+          <div className="recommend-grid mt-6">
+            <div className="recommend-entry">
+              <form
+                className="max-w-2xl space-y-5"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (issue) window.open(issue.href, '_blank', 'noreferrer')
+                }}
               >
-                在 GitHub 提交推荐
-              </button>
-              <span className="text-xs text-dim">每人每天最多 100 篇</span>
+                <label className="block">
+                  <span className="mb-2 block text-sm text-dim">arXiv 编号、DOI 或链接</span>
+                  <input
+                    className={FIELD + ' num'}
+                    value={ref}
+                    onChange={(e) => setRef(e.target.value)}
+                    placeholder="2501.01234、10.3390/… 或链接"
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-describedby="check-msg"
+                    aria-invalid={check.kind === 'bad'}
+                    data-ready={!!issue}
+                  />
+                </label>
+                <p id="check-msg" className="min-h-6 text-sm leading-6" aria-live="polite">
+                  {!loaded ? (
+                    <span className="text-dim">{loading ? '正在核对已有记录…' : '未能加载全部记录，请重试。'}</span>
+                  ) : check.kind === 'ok' ? (
+                    <span className="text-mineral">
+                      <a className="link-quiet" href={paperUrl(check.id)} target="_blank" rel="noreferrer">{check.id}</a>{' '}
+                      还没人审过，可以推荐。
+                    </span>
+                  ) : check.kind === 'rejected' ? (
+                    <span className="text-amber">
+                      以前被判暂不收：{check.why || '写不出忠实的 Lean 命题'}。补充说明哪条结论能写成 Lean，可以再推荐一次。
+                    </span>
+                  ) : check.kind === 'waiting_pdf' || check.kind === 'waiting_metadata' ? (
+                    <span className="text-amber">{CHECK_TEXT[check.kind]}</span>
+                  ) : check.kind !== 'empty' ? (
+                    <span className="text-vermilion">{CHECK_TEXT[check.kind]}</span>
+                  ) : <span className="text-dim">支持 arXiv 摘要页、PDF 链接和 doi.org 链接，自动去掉版本号。</span>}
+                </p>
+
+                <label className="block">
+                  <span className="note-label mb-2 text-sm text-dim">
+                    哪条结论值得查（选填）
+                    <span className="note-count" aria-hidden="true" data-limit={note.length === 500}>{note.length} / 500</span>
+                  </span>
+                  <textarea
+                    className={FIELD + ' min-h-20 leading-7'}
+                    value={note}
+                    maxLength={500}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="例如：Theorem 3 的计数公式在小参数下可以直接验算"
+                  />
+                </label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    disabled={!issue}
+                    className="border border-line px-4 py-2.5 text-sm hover:border-dim disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    自己去 GitHub 提交
+                  </button>
+                </div>
+                <p className="text-sm leading-6 text-dim">
+                  {lookup ? '已经有记录，提示词只让 AI 查询进度。' : '复制后不会自动发布。每人每天最多推荐 100 篇。'}
+                </p>
+              </form>
+              <details className="mt-8 max-w-3xl border border-line bg-surface">
+                <summary className="cursor-pointer list-none px-4 py-2.5 text-xs text-dim transition-colors hover:bg-surface-2 hover:text-ink">
+                  推荐之后会怎样
+                </summary>
+                <ol className="list-decimal space-y-4 px-4 py-3 pl-10 text-sm leading-7 marker:font-mono marker:text-dim">
+                  {FLOW.map((s) => (
+                    <li key={s.title} className="pl-1">
+                      <b className="font-semibold text-ink">{s.title}</b>
+                      <span className="block text-dim">{s.text}</span>
+                    </li>
+                  ))}
+                </ol>
+                {prompt && <>
+                  <p className="px-4 pb-2 text-xs text-dim">给 AI 的提示词全文</p>
+                  <pre className="prompt-box m-4 mt-0" tabIndex={0}>{prompt}</pre>
+                </>}
+              </details>
             </div>
-          </form>
-          <details className="mt-8 max-w-3xl border border-line bg-surface">
-            <summary className="cursor-pointer list-none px-4 py-2.5 text-xs text-dim transition-colors hover:bg-surface-2 hover:text-ink">
-              推荐之后会怎样
-            </summary>
-            <ol className="list-decimal space-y-4 px-4 py-3 pl-10 text-sm leading-7 marker:font-mono marker:text-dim">
-              {FLOW.map((s) => (
-                <li key={s.title} className="pl-1">
-                  <b className="font-semibold text-ink">{s.title}</b>
-                  <span className="text-dim">：{s.text}</span>
-                </li>
-              ))}
-            </ol>
-            <p className="px-4 pb-2 text-xs text-dim">给 AI 的推荐 prompt 全文：</p>
-            <pre className="prompt-box m-4 mt-0" tabIndex={0}>{RECOMMEND_PROMPT}</pre>
-          </details>
-        </div>
-        <div className="recommend-recent">
-          <section className="issue-preview" aria-labelledby="issue-preview-title">
-            <div className="issue-heading">
-              <h3 id="issue-preview-title">推荐预览</h3>
-              <span key={check.kind} data-ready={!!issue}>{!ref.trim() ? '待填写' : issue ? '可提交' : check.kind === 'bad' ? '检查编号' : '已有记录'}</span>
+            <div className="recommend-recent">
+              <section className="issue-preview" aria-labelledby="issue-preview-title">
+                <div className="issue-heading">
+                  <h3 id="issue-preview-title">推荐预览</h3>
+                  <span key={check.kind} data-ready={!!issue}>{!ref.trim() ? '待填写' : issue ? '可提交' : check.kind === 'bad' ? '检查编号' : '已有记录'}</span>
+                </div>
+                <div className="issue-draft">
+                  <div>
+                    <span>公开标题</span>
+                    {issue ? <code>{issue.searchParams.get('title')}</code> :
+                      <p>{paperId ? paperId + ' 已有记录，暂不生成推荐。' : '填写有效编号后自动生成'}</p>}
+                  </div>
+                  <div>
+                    <span>正文</span>
+                    {note.trim() ? <p className="issue-text">{note.trim()}</p> :
+                      <p>可以写下定理编号、适用条件，或一组便于验证的参数。</p>}
+                  </div>
+                </div>
+                <p>选择手动提交时，会先打开 GitHub 草稿。</p>
+              </section>
+              <h3 className="mb-4 text-base font-semibold">最近的推荐</h3>
+              {loading && !data.proposals ? (
+                <Skeleton rows={4} />
+              ) : recent.length ? (
+                <ul className="divide-y divide-line border-y border-line">
+                  {recent.map((p, i) => {
+                    const st = STATUS_LABEL[str(p.status)] || { label: str(p.status), tone: 'neutral' as const }
+                    return (
+                      <li key={p.id + i} className="grid gap-2 py-4 md:grid-cols-[9rem_1fr_auto] md:items-baseline md:gap-6">
+                        <Tag tag={st} className="justify-self-start" />
+                        <div className="min-w-0">
+                          <a className="link-quiet text-base text-ink [overflow-wrap:anywhere]" href={paperUrl(p.id)} target="_blank" rel="noreferrer">
+                            <span className="num text-dim">{p.id}</span> {proposalTitle(p)}
+                          </a>
+                          {(p.claim || p.why) && (
+                            <p className="mt-1 text-sm leading-6 text-dim">{p.status === 'accepted' ? p.claim : p.why}</p>
+                          )}
+                        </div>
+                        <div className="text-xs text-dim md:text-right">
+                          {p.user && <Link className="link-quiet" to={userPath(str(p.user))}>{p.user}</Link>}
+                          {' · '}
+                          {p.issue ? (
+                            <a className="link-quiet" href={issueUrl(p.issue)} target="_blank" rel="noreferrer">
+                              {relTime(p.decided_at || p.at)}
+                            </a>
+                          ) : relTime(p.decided_at || p.at)}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                <p className="text-sm text-dim">还没有新的推荐。</p>
+              )}
             </div>
-            <div className="issue-draft">
-              <div>
-                <span>Issue 标题</span>
-                {issue ? <code>{issue.searchParams.get('title')}</code> :
-                  <p>{paperId ? paperId + ' 已有记录，暂不生成推荐。' : '填写有效编号后自动生成'}</p>}
-              </div>
-              <div>
-                <span>正文</span>
-                {note.trim() ? <p className="issue-text">{note.trim()}</p> :
-                  <p>可以写下定理编号、适用条件，或一组便于验证的参数。</p>}
-              </div>
-            </div>
-            <p>点击提交按钮会打开 GitHub 草稿，在那里确认后才会发布。</p>
-          </section>
-          <h3 className="mb-4 text-base font-semibold">最近的推荐</h3>
-          {loading && !data.proposals ? (
-            <Skeleton rows={4} />
-          ) : recent.length ? (
-            <ul className="divide-y divide-line border-y border-line">
-              {recent.map((p, i) => {
-                const st = STATUS_LABEL[str(p.status)] || { label: str(p.status), tone: 'neutral' as const }
-                return (
-                  <li key={p.id + i} className="grid gap-2 py-4 md:grid-cols-[9rem_1fr_auto] md:items-baseline md:gap-6">
-                    <Tag tag={st} className="justify-self-start" />
-                    <div className="min-w-0">
-                      <a className="link-quiet text-base text-ink [overflow-wrap:anywhere]" href={paperUrl(p.id)} target="_blank" rel="noreferrer">
-                        <span className="num text-dim">{p.id}</span> {proposalTitle(p)}
-                      </a>
-                      {(p.claim || p.why) && (
-                        <p className="mt-1 text-sm leading-6 text-dim">{p.status === 'accepted' ? p.claim : p.why}</p>
-                      )}
-                    </div>
-                    <div className="text-xs text-dim md:text-right">
-                      {p.user && <Link className="link-quiet" to={userPath(str(p.user))}>{p.user}</Link>}
-                      {' · '}
-                      {p.issue ? (
-                        <a className="link-quiet" href={issueUrl(p.issue)} target="_blank" rel="noreferrer">
-                          {relTime(p.decided_at || p.at)}
-                        </a>
-                      ) : relTime(p.decided_at || p.at)}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="text-sm text-dim">还没有新的推荐。</p>
-          )}
-        </div>
-      </div>
+          </div>
+        </>}
+      </details>
     </section>
   )
 }

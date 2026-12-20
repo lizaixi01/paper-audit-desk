@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fmtInt } from '../lib/format'
+import { paperUrl } from '../lib/site'
 import MathText from './MathText'
+import CopyButton from './CopyButton'
+import RecommendationList, { Meter } from './RecommendationList'
+import { activeDuties, auditCounts, recommendationsFor, progressPrompt, type AuditCount } from '../lib/workspace'
+import type { Claim, LeanCredit, Proposal } from '../lib/types'
 import type { ProgressData, ProgressDuty, ProgressHistoryRow, ProgressPaper, ProgressRow, ProgressTone, ProgressUser } from '../lib/types'
 import '../styles/progress.css'
-
-/**
- * 「我的进度」：给不懂 Lean 的人看——一共几篇、几条，完成多少，每条卡在五站中的哪一站，哪些要自己的 AI 处理。
- * 所有判定都在后端（tools/lean_desk.py user_progress，和 desk.py mine 同一份）；这里只按 data/progress.json 的字段画出来。
- */
 
 const TONES: { tone: ProgressTone; label: string }[] = [
   { tone: 'good', label: '证明成立' },
@@ -20,12 +20,7 @@ const TONES: { tone: ProgressTone; label: string }[] = [
 ]
 const DONE: ProgressTone[] = ['good', 'problem', 'minor', 'neutral']
 type Filter = 'all' | 'todo' | 'wait' | 'done'
-const FILTERS: { key: Filter; label: string }[] = [
-  { key: 'all', label: '全部' },
-  { key: 'todo', label: '有要你处理的' },
-  { key: 'wait', label: '有在等结果的' },
-  { key: 'done', label: '全部完成' },
-]
+type View = Filter | 'recommended'
 const STEP = 10
 
 function toneCounts(data: ProgressData, rows: ProgressRow[]) {
@@ -43,18 +38,27 @@ function paperState(p: ProgressPaper): Exclude<Filter, 'all'> | 'history' {
   return p.done ? 'done' : 'history'
 }
 
-/** 筛选按「这篇里有没有这类结论」：一篇可以同时出现在「要你处理」和「在等结果」里，和上面的条数对得上。 */
-function inFilter(p: ProgressPaper, f: Filter): boolean {
-  if (f === 'todo') return p.act
-  if (f === 'wait') return p.wait > 0
-  if (f === 'done') return paperState(p) === 'done'
-  return true
+type Props = {
+  data?: ProgressData | null; user: string; isMe: boolean; showRecommended?: boolean
+  proposals?: Proposal[] | null; credits?: LeanCredit[] | null; claims?: Record<string, Claim> | null
 }
 
-export default function MyProgress({ data, user, isMe }: { data: ProgressData | null | undefined; user: string; isMe: boolean }) {
+export function ProgressQuery({ user = '' }: { user?: string }) {
+  return (
+    <section className="mp-agent" aria-label="用 AI 查自己的进度">
+      <h3>用 AI 查自己的进度</h3>
+      <CopyButton text={progressPrompt(user, false)} label="复制查进度提示词" />
+    </section>
+  )
+}
+
+export default function MyProgress({ data, user, isMe, proposals, credits, claims, showRecommended }: Props) {
   const who = isMe ? '你' : ' @' + user + ' '
   const me: ProgressUser | undefined = data?.users?.[user.toLowerCase()]
-  const [filter, setFilter] = useState<Filter>('all')
+  const counts = useMemo(() => auditCounts(credits), [credits])
+  const recommended = useMemo(() => recommendationsFor(user, proposals, credits), [user, proposals, credits])
+  const [selection, setSelection] = useState<View | null>(null)
+  const filter = selection ?? (showRecommended || (!me && recommended.length) ? 'recommended' : 'all')
   const [shown, setShown] = useState(STEP)
 
   const all = useMemo(() => (data && me ? me.papers.flatMap((p) => p.rows) : []), [data, me])
@@ -67,124 +71,128 @@ export default function MyProgress({ data, user, isMe }: { data: ProgressData | 
   const byFilter = useMemo(() => {
     const out: Record<Filter, ProgressPaper[]> = { all: [], todo: [], wait: [], done: [] }
     for (const p of me?.papers || []) {
-      for (const { key } of FILTERS) if (inFilter(p, key)) out[key].push(p)
+      out.all.push(p)
+      const state = paperState(p)
+      if (state !== 'history') out[state].push(p)
     }
     return out
   }, [me])
 
-  if (!data || !data.kinds || !data.stages) {
-    return <p className="py-4 text-base text-dim">进度数据还在生成，稍后刷新再看。</p>
+  const [now, setNow] = useState(Date.now)
+  const duties = useMemo(() => activeDuties(me?.duties || [], now), [me, now])
+  useEffect(() => {
+    const next = Math.min(...duties.map(d => d.k === 'duty' && d.until ? Date.parse(d.until) : Infinity).filter(Number.isFinite))
+    if (!Number.isFinite(next)) return
+    const tick = () => setNow(Date.now())
+    const timer = window.setTimeout(tick, Math.min(2_147_483_647, Math.max(0, next - Date.now())))
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [duties])
+  const pending = duties.length + byFilter.todo.length
+  const list = filter === 'recommended' ? [] : byFilter[filter]
+  const showDuties = (filter === 'all' || filter === 'todo') && !!duties.length
+  const select = (view: View) => {
+    setSelection(filter === view ? 'all' : view)
+    setShown(STEP)
   }
-  const duties = me?.duties || []
-  if (!me || !tones) {
-    return (
-      <p className="py-4 text-base text-dim">
-        {isMe ? '你' : '@' + user + ' '}还没有交过论文。领一篇论文、让 AI 把它写成 Lean 交上来，进度就会出现在这里。
-      </p>
-    )
-  }
-
+  const done = me?.done || 0
   const total = all.length
-  const done = DONE.reduce((n, t) => n + tones[t], 0)
-  const percent = total ? Math.round((done / total) * 100) : 0
-  const list = byFilter[filter]
-  const papers = list.slice(0, shown)
-  const lastStage = data.stages.length - 1
+  const admitted = recommended.filter(r => r.status === 'accepted').length
 
   return (
-    <div className="my-progress" data-my-progress={me.user}>
-      {duties.length > 0 && <Duties duties={duties} who={who} />}
-      {me.papers.length > 0 && <>
-      <div className="mp-summary">
-        <p className="mp-headline">
-          {isMe ? '你' : '@' + user + ' '}有 <b className="num">{fmtInt(me.papers.length)}</b> 篇论文记录。{total > 0 && <>进度统计覆盖 <b className="num">{fmtInt(total)}</b> 条结论，已经完成 <b className="num">{percent}%</b>。</>}
-        </p>
-        <p className="mp-sub">
-          {me.act_papers
-            ? <><span className="mp-dot" data-tone="todo" aria-hidden="true" />有 <b className="num">{fmtInt(me.act_papers)}</b> 篇论文等{who}的 AI 动手{me.todo ? <>（共 <b className="num">{fmtInt(me.todo)}</b> 条结论）</> : null}。</>
-            : '自己的论文现在没有待办。'}
-        </p>
-
-        <ToneBar counts={tones} total={total} big />
-        <ul className="mp-legend" aria-label="颜色说明">
-          {TONES.map(({ tone, label }) => (
-            <li key={tone}><span className="mp-dot" data-tone={tone} aria-hidden="true" />{label} <b className="num">{fmtInt(tones[tone])}</b></li>
-          ))}
-        </ul>
-
-        <div className="mp-tiles">
-          <Tile tone="todo" value={me.todo} label="要你处理" note="自己提交的结论" active={filter === 'todo'} onClick={() => { setFilter('todo'); setShown(STEP) }} />
-          <Tile tone="wait" value={me.wait} label="在等结果" note="审计台 AI 或别人正在处理，不用管" active={filter === 'wait'} onClick={() => { setFilter('wait'); setShown(STEP) }} />
-          <Tile tone="good" value={done} label="已完成" note="证明成立、确认了问题或已结束" active={filter === 'done'} onClick={() => { setFilter('done'); setShown(STEP) }} />
-        </div>
-
-        <h3 className="mp-h3">每条结论要走的五站</h3>
-        <ol className="mp-pipeline" aria-label="每站现在停着多少">
-          {data.stages.map((name, i) => (
-            <li key={name} data-active={stageCounts[i] > 0 || undefined} data-last={i === lastStage || undefined}>
-              <span className="mp-node num">{fmtInt(stageCounts[i])}</span>
-              <span className="mp-stage">{i + 1}. {name}{i === 0 ? '（篇）' : ''}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="mp-note">第 1 站数的是领了还没交的论文篇数，其余数的是停在这一站的结论条数。前四站走完才算完成；被 AI 打回的停在第 2 站，等改好重交。</p>
+    <div className="my-progress" data-my-progress={user}>
+      <div className="mp-tiles" role="group" aria-label="选择要看的进度">
+        <Tile tone="todo" value={pending} label="待处理" note={duties.length + ' 条复核 · ' + byFilter.todo.length + ' 篇论文'}
+          active={filter === 'todo'} onClick={() => select('todo')} />
+        <Tile tone="wait" value={byFilter.wait.length} label="等结果" note="暂时不用动手"
+          active={filter === 'wait'} onClick={() => select('wait')} />
+        <Tile tone="good" value={byFilter.done.length} label="已结束" note="个人提交都已结束"
+          active={filter === 'done'} onClick={() => select('done')} />
+        <Tile tone="good" value={recommended.length} label="推荐论文" note={admitted + ' 篇已入池'}
+          active={filter === 'recommended'} onClick={() => select('recommended')} />
       </div>
-
-      <div className="mp-filter" role="group" aria-label="按状态筛选论文">
-        {FILTERS.map(({ key, label }) => (
-          <button key={key} type="button" aria-pressed={filter === key} onClick={() => { setFilter(key); setShown(STEP) }}>
-            {label} <span className="num">{byFilter[key].length}</span>
-          </button>
-        ))}
-      </div>
-
-      {papers.length ? (
-        <div className="mp-papers">
-          {papers.map((p) => <PaperCard key={p.paper} data={data} paper={p} who={who} />)}
-        </div>
-      ) : (
-        <p className="py-4 text-base text-dim">这一类没有论文。</p>
-      )}
-      {list.length > shown && (
-        <button type="button" className="link-quiet mt-4 text-base" onClick={() => setShown(shown + STEP)}>
-          再显示 {Math.min(STEP, list.length - shown)} 篇（还有 {list.length - shown} 篇）
+      <div className="mp-actions">
+        <button className="link-quiet text-sm" type="button" aria-pressed={filter === 'all'} onClick={() => select('all')}>
+          全部论文和复核
         </button>
-      )}
+        {isMe && pending > 0 && <CopyButton text={progressPrompt(user, true)} label="复制待办提示词" />}
+      </div>
 
-      </>}
+      {filter === 'recommended' ? <RecommendationList items={recommended} claims={claims} counts={counts} />
+        : !data || !data.kinds || !data.stages ? <p className="py-4 text-base text-dim">进度数据还在生成，稍后刷新再看。</p>
+        : !me || !tones ? <p className="py-4 text-base text-dim">{who}还没有交过论文。</p>
+        : <>
+          {showDuties && <Duties duties={duties} who={who} />}
+          {total > 0 && filter === 'all' && <div className="mp-summary">
+            <Meter label="个人提交进度 · 已结束" done={done} total={total} />
+            <details className="mp-detail">
+              <summary>看结论分布和各步进度</summary>
+              <ToneBar counts={tones} total={total} big />
+              <ul className="mp-legend" aria-label="颜色说明">
+                {TONES.map(({ tone, label }) => (
+                  <li key={tone}><span className="mp-dot" data-tone={tone} aria-hidden="true" />{label} <b className="num">{fmtInt(tones[tone])}</b></li>
+                ))}
+              </ul>
+              <ol className="mp-pipeline" aria-label="每步停着多少">
+                {data.stages.map((stage, i) => (
+                  <li key={stage} data-active={stageCounts[i] > 0 || undefined} data-last={i === data.stages.length - 1 || undefined}>
+                    <span className="mp-node num">{fmtInt(stageCounts[i])}</span>
+                    <span className="mp-stage">{stage}{i === 0 ? '（篇）' : '（条）'}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mp-note">已结束包含没有结论的提交。整篇是否审完，按全部主结论单独统计。</p>
+            </details>
+          </div>}
+          {list.length ? (
+            <div className="mp-papers">
+              {list.slice(0, shown).map((p) => <PaperCard key={p.paper} data={data} paper={p} who={who} audit={counts.get(p.paper)} />)}
+            </div>
+          ) : !showDuties && (
+            <p className="py-4 text-base text-dim">{filter === 'todo' ? '现在没有待办。' : '这一类没有论文。'}</p>
+          )}
+          {list.length > shown && (
+            <button type="button" className="link-quiet mt-4 text-base" onClick={() => setShown(shown + STEP)}>
+              再显示 {Math.min(STEP, list.length - shown)} 篇（还有 {list.length - shown} 篇）
+            </button>
+          )}
+        </>}
 
-      <details className="mp-agent">
-        <summary>给 AI 用的命令</summary>
-        <p>让你的 AI 运行 <code>python3 desk.py mine --json</code>，能拿到同一份清单，每条都带下一步要运行的命令。这页和它用的是同一套判定。</p>
-      </details>
     </div>
   )
 }
 
-/** 交一份审一份：派给这个人的复核，排在进度最上面（和 desk.py mine 的 todo 前几条同一份）。 */
 function Duties({ duties, who }: { duties: ProgressDuty[]; who: string }) {
-  const pending = duties.filter((d) => d.k === 'duty').length
+  const [shown, setShown] = useState(STEP)
   return (
-    <section className="mp-duties" data-mp-duties={duties.length} aria-label="派给你的复核">
+    <section className="mp-duties" data-mp-duties={duties.length} aria-label="复核待办">
       <h3 className="mp-h3">派给{who}的复核 <span className="num text-dim">{duties.length}</span></h3>
       <p className="mp-note">
-        逐条复核。{pending ? <>{who}被派了 <b className="num">{pending}</b> 条别人的结论，只照论文原文再写一版 Lean（不看原版），一天内交。</> : null}
-        交了第二版的，再证明它和原版等价，证出来就算复核完成、拿复核分。
+        每条先照原文独立写出第二版 Lean，提交后再证明两版等价。
       </p>
       <ul className="mp-duty-list">
-        {duties.map((d) => (
+        {duties.slice(0, shown).map((d) => (
           <li key={d.id} data-duty={d.k}>
             <span className="mp-dot" data-tone="todo" aria-hidden="true" />
-            <Link to={'/results?paper=' + encodeURIComponent(d.paper)} state={{ fromList: '我的进度' }} className="link-quiet">
+            <a href={paperUrl(d.paper)} target="_blank" rel="noreferrer" className="link-quiet">
               <span className="num text-xs text-dim">{d.of || d.id}</span>
               {d.label ? <span> {d.label}</span> : null}
               {d.title ? <span className="text-dim"> · <MathText text={d.title} /></span> : null}
-            </Link>
-            <span className="mp-why">{d.k === 'duty' ? '照原文盲写第二版' : '证明第二版和原版等价'}{d.until ? <>，<span className="num">{d.until.slice(5, 16).replace('T', ' ')}</span> 前交（UTC）</> : null}</span>
-            <code className="mp-duty-cmd">{d.next}</code>
+            </a>
+            <span className="mp-why">{d.k === 'duty' ? '第 1 步，照原文盲写第二版' : '第 2 步，证明两版等价'}{d.until ? <>，<span className="num">{d.until.slice(5, 16).replace('T', ' ')}</span> 前交（UTC）</> : null}</span>
+            <details className="mp-detail">
+              <summary>查看 AI 命令</summary>
+              <code className="mp-duty-cmd">{d.next}</code>
+            </details>
           </li>
         ))}
       </ul>
+      {duties.length > shown && <button type="button" className="link-quiet mt-4" onClick={() => setShown(shown + STEP)}>
+        再显示 {Math.min(STEP, duties.length - shown)} 条复核
+      </button>}
     </section>
   )
 }
@@ -194,8 +202,8 @@ function Tile({ tone, value, label, note, active, onClick }: {
 }) {
   return (
     <button type="button" className="mp-tile" data-tone={tone} aria-pressed={active} onClick={onClick}>
-      <span className="mp-tile-value num">{fmtInt(value)}</span>
       <span className="mp-tile-label"><span className="mp-dot" data-tone={tone} aria-hidden="true" />{label}</span>
+      <span><span className="mp-tile-value num">{fmtInt(value)}</span> <span className="text-sm text-dim">{tone === 'todo' ? '项' : '篇'}</span></span>
       <span className="mp-tile-note">{note}</span>
     </button>
   )
@@ -212,7 +220,8 @@ function ToneBar({ counts, total, big }: { counts: Record<ProgressTone, number>;
   )
 }
 
-function PaperCard({ data, paper, who }: { data: ProgressData; paper: ProgressPaper; who: string }) {
+function PaperCard({ data, paper, who, audit }: { data: ProgressData; paper: ProgressPaper; who: string; audit?: AuditCount }) {
+  const [expanded, setExpanded] = useState(false)
   const counts = toneCounts(data, paper.rows)
   const total = paper.rows.length
   const done = total - paper.todo - paper.wait
@@ -222,7 +231,10 @@ function PaperCard({ data, paper, who }: { data: ProgressData; paper: ProgressPa
   const state = paperState(paper)
   const groups = useMemo(() => {
     const m = new Map<string, ProgressRow[]>()
-    for (const r of paper.rows) m.set(r.k, [...(m.get(r.k) || []), r])
+    for (const r of paper.rows) {
+      if (!m.has(r.k)) m.set(r.k, [])
+      m.get(r.k)!.push(r)
+    }
     return [...m.entries()]
   }, [paper.rows])
 
@@ -235,14 +247,15 @@ function PaperCard({ data, paper, who }: { data: ProgressData; paper: ProgressPa
           <span className="mp-paper-name"><MathText text={paper.title || '（标题待补）'} /></span>
         </Link>
         <span className="mp-chip" data-tone={state === 'done' ? 'good' : state === 'history' ? 'neutral' : state}>
-          {state === 'todo' ? '要你处理' : state === 'wait' ? '在等结果' : state === 'done' ? '全部完成' : '历史版本'}
+          {state === 'todo' ? (paper.claimed != null ? '待提交' : '待处理') : state === 'wait' ? '等结果' : state === 'done' ? (audit?.complete ? '已审完' : '提交已结束') : '历史版本'}
         </span>
       </div>
 
-      {total > 0 && <ToneBar counts={counts} total={total} />}
+      {audit ? <Meter label="全篇已审完的主结论" done={audit.finished} total={audit.total} />
+        : total > 0 && <Meter label="已结束的提交" done={done} total={total} />}
       {(total > 0 || paper.claimed != null) && <p className="mp-paper-line">
         {total > 0 ? <>
-          <span className="num">{total}</span> 条结论，完成 <span className="num">{done}</span> 条
+          {audit ? <>已交 {total} 条，结束 {done} 条</> : <>已交 {total} 条</>}
           {paper.wait ? <>，<span className="num">{paper.wait}</span> 条在等结果</> : null}
           {paper.todo ? <>，<b className="mp-todo-text"><span className="num">{paper.todo}</span> 条要{who}处理</b></> : null}
           {open.length ? <span className="text-dim"> · 最慢的一条在第 {slowest + 1} 站「{data.stages[slowest]}」</span> : null}
@@ -257,9 +270,10 @@ function PaperCard({ data, paper, who }: { data: ProgressData; paper: ProgressPa
       ) : null}
 
       {total > 0 && (
-        <details className="mp-detail">
+        <details className="mp-detail" onToggle={e => setExpanded(e.currentTarget.open)}>
           <summary>看每条结论</summary>
-          {groups.map(([k, rows]) => {
+          <ToneBar counts={counts} total={total} />
+          {expanded && groups.map(([k, rows]) => {
             const kind = data.kinds[k]
             return (
               <div key={k} className="mp-group">
@@ -269,14 +283,13 @@ function PaperCard({ data, paper, who }: { data: ProgressData; paper: ProgressPa
                   <span className="text-dim"> · <span className="num">{rows.length}</span> 条 · 第 {(kind?.stage ?? 0) + 1} 站</span>
                 </p>
                 <ul>
-                  {rows.slice(0, 30).map((r) => (
+                  {rows.map((r) => (
                     <li key={r.id}>
                       <span className="num text-xs text-dim">{r.id}</span>
                       {r.label ? <span> {r.label}</span> : null}
                       {r.why ? <span className="mp-why">AI 的意见：{r.why}</span> : null}
                     </li>
                   ))}
-                  {rows.length > 30 && <li className="text-dim">还有 {rows.length - 30} 条</li>}
                 </ul>
               </div>
             )

@@ -27,7 +27,7 @@ import ErrorBar from '../components/ErrorBar'
 import Heatmap, { type HeatmapHandle } from '../components/Heatmap'
 import PioneerBadge, { pioneerNo } from '../components/PioneerBadge'
 import MathText from '../components/MathText'
-import MyProgress from '../components/MyProgress'
+import MyProgress, { ProgressQuery } from '../components/MyProgress'
 import { REPO } from '../lib/site'
 import type { LeaderboardEntry } from '../lib/types'
 import '../styles/people-chapters.css'
@@ -56,9 +56,9 @@ const stamp = (iso: string): number => {
  */
 export default function User() {
   const { data, loading, error, stale, retry } = useData(
-    ['activity', 'leaderboard', 'tasks', 'claims', 'directions', 'badges', 'lean_credits', 'progress'],
+    ['activity', 'leaderboard', 'tasks', 'claims', 'directions', 'badges', 'lean_credits', 'proposals', 'progress'],
     ['activity'],
-    ['progress'],   // 1.6MB，「我的进度」有自己的骨架屏，其余先显示
+    ['progress'],   // 「我的进度」有自己的骨架屏，其余先显示
   )
   const [params, setParams] = useSearchParams()
   const me = useDefaultUser()
@@ -72,13 +72,13 @@ export default function User() {
   const jumped = useRef(false)
 
   const people = useMemo(
-    () => peopleOf(data.activity, data.leaderboard, data.claims),
-    [data.activity, data.leaderboard, data.claims],
+    () => peopleOf(data.activity, data.leaderboard, data.claims, data.proposals, data.progress, data.lean_credits),
+    [data.activity, data.leaderboard, data.claims, data.proposals, data.progress, data.lean_credits],
   )
 
   // ?u= 优先；没有就默认显示「我」；都没有就不显示个人区块，只列所有用户。
   const current = useMemo(
-    () => findPerson(people, params.get('u')) ?? findPerson(people, me),
+    () => findPerson(people, params.get('u') || me),
     [people, params, me],
   )
   const name = current?.user
@@ -201,7 +201,7 @@ export default function User() {
       ) : (
         <PageHero
           title="用户"
-          lede="查看每篇论文的进度、得分和在领的论文。得分按北京时间计日。"
+          lede="输入 GitHub 用户名，查看待办、论文进度和推荐记录。得分按北京时间计日。"
           actions={<Link to="/community" className="link-quiet">查看贡献榜</Link>}
         />
       )}
@@ -276,15 +276,19 @@ export default function User() {
                     <summary>得分构成</summary>
                     <p><span className="sr-only">得分构成：</span>{partsText}</p>
                   </details>
-                ) : <p className="mt-4 text-sm leading-6 text-dim">还没有 Lean 得分：形式化要冻结之后才算分。</p>}
+                ) : <p className="mt-4 text-sm leading-6 text-dim">还没有 Lean 得分。完成审计、复核或符合条件的推荐后获得积分。</p>}
               </section>
             )}
 
+            {!current && <ProgressQuery />}
             {current && (
               <Section id="progress" title={isMe ? '我的进度' : '进度'}
-                hint={<span>每条结论走到了哪一步；数据随机器人同步更新</span>}>
+                hint={<span>数据随机器人同步更新</span>}>
+                <ProgressQuery user={isMe ? current.user : ''} />
                 {loading && !data.progress ? <Skeleton rows={3} height={56} />
-                  : <MyProgress key={current.user} data={data.progress} user={current.user} isMe={isMe} />}
+                  : <MyProgress key={current.user} data={data.progress} user={current.user} isMe={isMe}
+                      proposals={data.proposals} credits={data.lean_credits} claims={data.claims}
+                      showRecommended={params.get('view') === 'recommended'} />}
               </Section>
             )}
 
@@ -294,7 +298,7 @@ export default function User() {
                 <details className="heat-help">
                   <summary>每日得分怎么算</summary>
                   <p>「找到问题」按复核确认日计分。反例和独立复核都通过的那天就是确认日，后来补的分也记在这一天。帮别人复核的分数记在两版首次证出等价那天。</p>
-                  <p>审完论文的分数记在最后一条证明或证伪通过当天。主定理按证明通过日记分。</p>
+                  <p>审计分按每条主结论的完成日记。主定理按证明通过日记分。</p>
                 </details>
               </Section>
             )}
@@ -336,7 +340,7 @@ export default function User() {
               hint={<span>{peopleQ ? peopleHits.length + ' 人匹配' : people.length + ' 人'}</span>}
             >
               {!current && people.length > 0 && (
-                <p className="people-note">选中用户查看记录。点「这是我」设为本机默认。</p>
+                <p className="people-note">选中用户名查看进度和推荐。点「这是我」就能记住这个账号。</p>
               )}
               {people.length === 0 ? (
                 <p className="py-4 text-base text-dim">

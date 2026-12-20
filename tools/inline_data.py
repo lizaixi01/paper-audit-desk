@@ -44,6 +44,8 @@ def payload(names: list[str], data: Path, cache: dict) -> str:
             if name == 'lean_index':
                 f = data / 'lean.json'
                 cache[name] = web_data.lean_index(lean_store.load(f)) if f.exists() else None
+            elif name == 'dashboard' and not (data / 'dashboard.json').exists() and (data / 'ai_usage.json').exists():
+                cache[name] = web_data.dashboard_from(data)
             elif name == 'bulletin':
                 cache[name] = web_data.bulletin_or_none(data)
             else:
