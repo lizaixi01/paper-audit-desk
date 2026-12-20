@@ -51005,6 +51005,10 @@
   "A8972.claim_1": {
    "original": "For positive integers n,r with r ≥ 2, we have that Ã⁺_{n,r}(z) ≪ Ã⁻_{n,r}(z), and hence Ã_{n,r}(z) = Ã⁺_{n,r}(z) + Ã⁻_{n,r}(z) has only real roots.",
    "plain": "对任意正整数 n、r 且 r≥2，按论文定义的彩色下降（包含末位与颜色 0、值 n+1 的哨兵比较）、坏元素、以及 d⁺/d⁻（末位颜色分别为 0/非 0 且没有坏元素的彩色排列下降生成函数）构造 Ã⁺、Ã⁻；它们满足 Ã⁺ 交错于 Ã⁻。论文定义的 Ã_{n,r}（由 A_{m,r} 按二项式系数和 z^{n-m} 加权）等于 Ã⁺+Ã⁻，并且只有实根。论文在定理之后的说明第 800 行把 Ã⁺ 写了两次，结合上下文及定义 (wA+)/(wA−)，这里视为排版笔误，定理仍按明确的加减定义理解。"
+  },
+  "A8973.claim_1": {
+   "original": "For positive integers n and r, we have that\\n\\widetilde{A}^+_{n,r}(z) := \\sum_{w \\in (\\mathbb{Z}_r \\wr \\mathfrak{S}_n)^+} (1+z)^{\\bad(w)} z^{\\des(w)},\\quad \\widetilde{A}^-_{n,r}(z) := \\sum_{w \\in (\\mathbb{Z}_r \\wr \\mathfrak{S}_n)^-} (1+z)^{\\bad(w)} z^{\\des(w)}.",
+   "plain": "对正整数 n、r，末位颜色为 0 的彩色排列所对应的 Ã⁺，等于对所有这类排列求和 (1+z)^(坏元素数)z^(彩色下降数)；末位颜色非 0 的 Ã⁻ 也等于相应求和。彩色排列取值按论文的 1,…,n 编号，约定 π₀=0、c₀=0；Lean 用 Fin n 表示排列值 0,…,n−1，因此在 valueAt 中将实际排列值加 1，同时保留 valueAt(0)=0。坏元素的 j 是满足 π_j=i 的 1-based 位置，两个全称条件分别保留论文的 k>j 与 k>j−1，且 k≤n；颜色相等比较 c_j 与 c_(j−1)。下降数按论文方向比较位置 i 与 i+1（末端补 π_(n+1)=n+1、c_(n+1)=0）。原文引理显示处使用 := 而非通常的等号，我按其作为所陈述的多项式恒等式理解并编码为等式；上下文中第 800 行将两个标题都写成 Ã⁺，看起来是笔误，第二个应为 Ã⁻，本命题依引理显示式的 Ã⁻。"
   }
  }
 }
