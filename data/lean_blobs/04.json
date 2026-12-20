@@ -16262,12 +16262,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "failed to synthesize instance of type class\n  Mul H\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression\n  Equiv.Set.image (⇑e.toEquiv) s\nof type\n  Function.Injective ⇑e.toEquiv → ↑s ≃ ↑(⇑e.toEquiv '' s)",
-     "Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression\n  Equiv.Set.image (⇑e.toEquiv) s\nof type\n  Function.Injective ⇑e.toEquiv → ↑s ≃ ↑(⇑e.toEquiv '' s)"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -23934,11 +23930,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first states the identity for every finite field `K`, while the second states it only over `GaloisField p e` and adds the hypotheses `p e`, `Fact p.Prime`, `0 < e`, and `0 < m`.",
-     "LSP 检查超时"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -42118,6 +42111,51 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The Lean counterexample to claim_6 supplies continuous F∈Z_k and a continuous t-conorm S satisfying CDl for which extLeft F S fails, so Theorem 4.1 is not a mere misprint; it fails away from degenerate cases. Moreover, refute_claim_10 gives a CDr counterexample with a U_max-type uninorm, so the paper's main Theorem 4.5 is itself false rather than merely a theorem that loses support. Hence the error affects the main theorem and cannot be repaired while retaining its stated scope.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "peer"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "取 k=1/4,a=1/2。连续 F 是真正的 nullnorm，当然属于 Z_k，在低区为 max，跨 k 固定 k，高区为 min，且 [a,1]² 为归一化乘积；S 在 [a,1]² 为归一化截断和、其他为 max，是连续 t-conorm。S(u,v)<1 时，若 u,v 均≥a 且 y≥a，F_y 的归一化乘积是对 x−a 的缩放，故保持未饱和截断和；其余由 max 的单调性或 F_y 为常值保持。取 y=3/4,u=v=7/8，则 S(u,v)=1，F(y,1)=3/4，S(F(y,u),F(y,v))=7/8。对三个点示性函数的扩张式在不同点取得 1，直接否定定理 4.1。论文中这一连续 t-conorm 扩张分配族需缩小范围或增加无条件分配假设。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ijar.2020.06.006",
+      "venue": "International Journal of Approximate Reasoning",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\nk,a=Q(1,4),Q(1,2)\ndef F(x,y):\n    if x<=k and y<=k:\n        return max(x,y)\n    if min(x,y)<=k<=max(x,y):\n        return k\n    if x>=a and y>=a:\n        return a+(x-a)*(y-a)/(1-a)\n    return min(x,y)\ndef S(x,y):\n    return min(Q(1),x+y-a) if x>=a and y>=a else max(x,y)\ngrid=[Q(i,16) for i in range(17)]\nassert all(F(k,x)==k and F(x,k)==k and S(0,x)==x for x in grid)\nfor x,y,z in product(grid,repeat=3):\n    if S(y,z)<1:\n        assert F(x,S(y,z))==S(F(x,y),F(x,z))\n    assert S(S(x,y),z)==S(x,S(y,z))\ny,u,v=Q(3,4),Q(7,8),Q(7,8)\nassert S(u,v)==1\nassert F(y,S(u,v))==Q(3,4)\nassert S(F(y,u),F(y,v))==Q(7,8)\nprint('Continuous ordinal-sum conorm; scalar distributivity fails at 3/4,7/8,7/8')\nprint('CONFIRMED')\n",
+     "output": "Continuous ordinal-sum conorm; scalar distributivity fails at 3/4,7/8,7/8\nCONFIRMED\n"
+    },
+    "fact": "连续 Z_k 及连续 t-conorm 的饱和例，标量两侧 3/4 与 7/8。",
+    "at": "2026-12-20T01:54:21Z",
+    "passed": true,
+    "publish_at": "2026-12-20T01:54:21Z"
    }
   },
   "A5082.claim_12": {
@@ -42559,6 +42597,10 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
    }
   },
   "A5156.claim_11": {
@@ -43648,6 +43690,10 @@
     "at": "2026-12-19T20:49:46Z",
     "passed": true,
     "publish_at": "2026-12-19T20:49:46Z"
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
    }
   },
   "A5255.claim_15": {
@@ -43806,6 +43852,10 @@
     "at": "2026-12-19T20:49:46Z",
     "passed": true,
     "publish_at": "2026-12-19T20:49:46Z"
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
    }
   },
   "A5255.claim_37": {
