@@ -49205,6 +49205,30 @@
   "A8172.claim_2": {
    "original": "If $N(\\cdot)$ is differentiable and $1$-strongly convex, and $\\ell$ is convex and differentiable with $|\\ell'(z)| \\leq 1$ for all $z$, then, the $L_2$-sensitivity of $J(\\mathbf{f}, \\mathcal{D})$ is at most $\\frac{2}{n \\Lambda}$.",
    "plain": "设 $n \\ge 1$、$d \\ge 0$、$\\Lambda > 0$，$N : \\mathbb{R}^d \\to \\mathbb{R}$ 处处可微且 $1$-强凸，$\\ell : \\mathbb{R} \\to \\mathbb{R}$ 凸且处处可微并满足 $|\\ell'(z)| \\le 1$。对任意满足 $\\|\\mathbf{x}_i\\|_2 \\le 1$、$|y_i| \\le 1$（推广 $y_i \\in \\{-1,+1\\}$）且至多在一个样本处不同的数据集 $\\mathcal{D}, \\mathcal{D}'$，正则化 ERM 目标 $J(\\mathbf{f}, \\mathcal{D}) = \\frac{1}{n}\\sum_{i=1}^n \\ell(y_i \\langle \\mathbf{f}, \\mathbf{x}_i \\rangle) + \\Lambda N(\\mathbf{f})$ 在两者上均存在唯一全局极小点 $\\mathbf{f}_1, \\mathbf{f}_2$，且 $\\|\\mathbf{f}_1 - \\mathbf{f}_2\\|_2 \\le \\frac{2}{n\\Lambda}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "ok",
+     "note": "The paper's Corollary 1 states that under the same differentiability, 1-strong-convexity, convexity and |loss'| <= 1 assumptions, the L2 sensitivity of the regularized ERM minimizer is at most '2/(n reg)'. Lean states precisely that bound for adjacent datasets and includes the unique-minimizer existence guaranteed by strong convexity. No zero denominator or empty-minimum artifact occurs because n and lambda are positive.",
+     "readback": "For positive n and lambda, if N is differentiable and 1-strongly convex and the scalar loss is convex and differentiable with derivative bounded by 1, then on any two adjacent valid datasets their regularized ERM objectives have unique minimizers, and the distance between those minimizers is at most 2/(n lambda).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8172,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8172",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49780,7 +49804,17 @@
   },
   "A8439.claim_1": {
    "original": "As for any x0 ∈ Z_{3^n}, sequence S(x0; μ, 3^n) is periodic if x0 mod 3 = 0; ultimately periodic with pre-period m otherwise, where m = 1 when x0 mod 3 = 2 and m = 2 when x0 mod 3 = 1.",
-   "plain": "取 f(x) = μx(x+1) mod 3^n（论文 Eq.(1)），x_i 为 f 的 i 次迭代。命题：对一切 n ≥ 1 及 μ, x₀ ∈ Z_{3^n}（即 μ < 3^n，x₀ < 3^n），若 x₀ mod 3 = 0 则序列 (x_i) 是周期的，即存在 L > 0 使对一切 m 都有 x_{m+L} = x_m；若 x₀ mod 3 = 2 则从下标 1 起尾部周期；若 x₀ mod 3 = 1 则从下标 2 起尾部周期。按印刷版写：原文对 μ 没有额外假设（未要求 μ mod 3 ≠ 0），n 只要求为自然数，此处取 n ≥ 1。"
+   "plain": "取 f(x) = μx(x+1) mod 3^n（论文 Eq.(1)），x_i 为 f 的 i 次迭代。命题：对一切 n ≥ 1 及 μ, x₀ ∈ Z_{3^n}（即 μ < 3^n，x₀ < 3^n），若 x₀ mod 3 = 0 则序列 (x_i) 是周期的，即存在 L > 0 使对一切 m 都有 x_{m+L} = x_m；若 x₀ mod 3 = 2 则从下标 1 起尾部周期；若 x₀ mod 3 = 1 则从下标 2 起尾部周期。按印刷版写：原文对 μ 没有额外假设（未要求 μ mod 3 ≠ 0），n 只要求为自然数，此处取 n ≥ 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8439,
+     "verdict": "problem",
+     "note": "The paper says: “sequence S(x₀; μ, 3ⁿ) is periodic if x₀ mod 3 = 0; ultimately periodic with pre-period m otherwise, where m = 1 when x₀ mod 3 = 2 and m = 2 when x₀ mod 3 = 1.” The Lean only requires eventual agreement from index 1 or 2 onward; it does not require 1 or 2 to be the exact (or minimal) pre-period, nor that the latter two cases not already be periodic. For example, with n = 1, μ = 2 and x₀ = 1 the Lean condition holds with L = 1 from m ≥ 2, even though the sequence is actually constant from the start while the printed property assigns pre-period 2.",
+     "readback": "For every natural n, μ and x₀ with n ≥ 1, μ < 3^n and x₀ < 3^n, where x ↦ μx(x+1) mod 3^n is iterated: if x₀ ≡ 0 (mod 3), then some positive L satisfies x_{m+L} = x_m for every m ≥ 0; if x₀ ≡ 2 (mod 3), then some positive L satisfies this for every m ≥ 1; and if x₀ ≡ 1 (mod 3), then some positive L satisfies it for every m ≥ 2.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ]
   },
   "A8464.claim_1": {
    "original": "In the proof of Theorem 5.2 (arXiv:2511.03398v4), Case 1 (1 + sum_{t=0}^l eta_t S_{t+1} != 0), the vectors u^2 * alpha^0, ..., u^2 * alpha^{n-k-l-2}, u^2 * alpha^{n-k-l-1} - Theta_{n-k-l-1} alpha^{n-k}, ..., u^2 * alpha^{n-k-1} - Theta_{n-k-1} alpha^{n-k}, u^2 * alpha^{n-k} - Theta_{n-k-1} alpha^{n-k+1}, ..., u^2 * alpha^{2n-2k-l-3} - Theta_{n-k-1} alpha^{2n-2k-l-2}, u^2 * alpha^{2n-2k-2l-3} - Theta_{n-k-l-1} alpha^{2n-2k-l-2}, u^2 * Gamma_{n-k-l-1,s_2} - Theta_{s_2} alpha^{2n-2k-l-1}, ..., u^2 * Gamma_{n-k-1,s_2} - Theta_{s_2} alpha^{2n-2k-1} are F_q-linearly independent, where Gamma_{s_1,s_2} = alpha^{s_1+s_2} - Theta_{s_1} alpha^{n-k+s_2} + Theta_{s_1} Theta_{s_2} alpha^{2n-2k}.",

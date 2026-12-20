@@ -50576,6 +50576,16 @@
   "A8172.claim_14": {
    "original": "Let training data $\\mathcal{D}$ be generated i.i.d. according to $P$ and $\\mathbf{f}_0$ have $L(\\mathbf{f}_0)=L^*$, $\\ell = \\ell_{\\mathrm{LR}}$. (1) For Algorithm 1 with $n > C_1 \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|^2}{\\epsilon_g^{3/2}\\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$. (2) For Algorithm 2 with $c = 1/4$ and $n > C_2 \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{\\|\\mathbf{f}_0\\|^2}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$.",
    "plain": "对逻辑斯蒂损失 $\\ell_{\\mathrm{LR}}$（$c = 1/4$），由 Theorem 3 与 Theorem 4（令 $\\delta' = \\delta/2$ 并将 $\\log 2$ 吸收进通用常数 $C_1, C_2$）推出 Algorithm 1（$\\epsilon_g < 1$）与 Algorithm 2 的 $1 - \\delta$ 高概率泛化界。（注：原文第 1554 行将 $C_2$ 笔误写为 $C$。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "problem",
+     "note": "The second item of the printed corollary says: \"There exists a C2 such that if n > C max(...)\", using the printed symbol C rather than C2. The Lean statement silently replaces that occurrence by C2, correcting the paper's evident typo instead of preserving it. It also adds the unprinted f0 != 0, delta < 1/2, and (in the first branch) epsilon_g < 1 restrictions.",
+     "readback": "For logistic loss there are positive constants C1 and C2 such that, under the stated positivity, support, epsilon_g < 1, delta < 1/2, and nonzero-reference-vector restrictions: (1) if n exceeds C1 times the three-term bound involving the square root of the logistic derivative curvature, then output perturbation has expected excess loss at most epsilon_g with probability at least 1-delta; and (2) if n exceeds C2 times the three-term objective-perturbation bound, then Algorithm 2 with c = 1/4 has the same excess-loss guarantee with probability at least 1-delta.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51417,11 +51427,49 @@
   },
   "A8440.claim_1": {
    "original": "Suppose A and B are multiplicative sequences of positive density rho_A and rho_B respectively. For k >= 1, let a(p^k) = rho_A(p^k)/p^k - rho_A(p^{k-1})/p^{k-1}. Define b(p^k) in the same fashion. Then r(n) = rho_A rho_B sigma(n) n + o(n) where sigma(n) = prod_{p^m || n} (1 + sum_{k=1}^m p^{k-1} a(p^k) b(p^k)/(p-1) - p^m a(p^{m+1}) b(p^{m+1})/(p-1)^2).",
-   "plain": "设 A、B 为正密度 rho_A、rho_B 的乘性序列（即其示性函数为乘性函数），rho_A(d) 为 A 中 d 的倍数在 A 中的渐近密度，r(n) 为 a+b=n、a 在 A 中、b 在 B 中的表示个数。对素数幂 p^k 令 a(p^k)=rho_A(p^k)/p^k - rho_A(p^{k-1})/p^{k-1}（b(p^k) 同理），sigma(n) 为对所有素数 p、m=v_p(n)（含 p 不整除 n 时的 m=0）取乘积的奇异级数。定理断言 r(n)=rho_A rho_B sigma(n) n + o(n)（n 趋于无穷）。形式化说明：A、B 建模为正整数集（0 不在其中），乘性条件为互素乘积的示性函数条件；rhoA、rhoB 由第 1.6 节的定义极限刻画；o(n) 写为 (r(n)-rho_A rho_B sigma(n) n)/n 趋于 0；repCount 在 a=1..n-1 上计数，与 (a,b) 对计数相同。注意：如印刷版所示的 a(p^k) 定义是错的——它多除了 p^k 且漏除了 rho_A（正确应为 (rho_A(p^k)-rho_A(p^{k-1}))/rho_A），形式化忠实照印刷版写，未做修正。"
+   "plain": "设 A、B 为正密度 rho_A、rho_B 的乘性序列（即其示性函数为乘性函数），rho_A(d) 为 A 中 d 的倍数在 A 中的渐近密度，r(n) 为 a+b=n、a 在 A 中、b 在 B 中的表示个数。对素数幂 p^k 令 a(p^k)=rho_A(p^k)/p^k - rho_A(p^{k-1})/p^{k-1}（b(p^k) 同理），sigma(n) 为对所有素数 p、m=v_p(n)（含 p 不整除 n 时的 m=0）取乘积的奇异级数。定理断言 r(n)=rho_A rho_B sigma(n) n + o(n)（n 趋于无穷）。形式化说明：A、B 建模为正整数集（0 不在其中），乘性条件为互素乘积的示性函数条件；rhoA、rhoB 由第 1.6 节的定义极限刻画；o(n) 写为 (r(n)-rho_A rho_B sigma(n) n)/n 趋于 0；repCount 在 a=1..n-1 上计数，与 (a,b) 对计数相同。注意：如印刷版所示的 a(p^k) 定义是错的——它多除了 p^k 且漏除了 rho_A（正确应为 (rho_A(p^k)-rho_A(p^{k-1}))/rho_A），形式化忠实照印刷版写，未做修正。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8440,
+     "verdict": "problem",
+     "note": "The paper says “Then, r(n)=ρ_Aρ_Bσ(n)n+o(n) where σ(n)=∏_{p^m||n}(...)” and “We define ρ_A(d)=lim...”; it also says “We will deduce [this theorem] from Theorem 1.3 in section 6” (elsewhere the paper attributes the result to Brüdern). The Lean definition of `brudernSigma`, however, takes a product over *all* primes, using the local factor with m=v_p(n) even when v_p(n)=0; at m=0 this factor is 1−a(p)b(p)/(p−1)^2, which is not generally 1, whereas the printed product only includes primes whose positive power divides n. This changes the theorem's formula rather than preserving the printed one.",
+     "readback": "For every pair of multiplicatively closed subsets A and B of the positive integers and every pair of functions ρ_A, ρ_B on positive integers such that all densities of multiples converge, with ρ_A(1)>0 and ρ_B(1)>0, the normalized difference between the number of representations n=a+b with a∈A, b∈B and n times ρ_A(1)ρ_B(1) times an infinite product over every prime p tends to zero. In that product, the local factor at a prime p depends on the full p-adic valuation m=v_p(n), including m=0, and uses a_p(k)=ρ_A(p^k)/p^k−ρ_A(p^(k−1))/p^(k−1) and the analogous b_p(k).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ]
   },
   "A8447.claim_1": {
    "original": "p. 2. For $n \\ge 2$, $$f(n, 3)=n+3.$$ For $k \\ge 4$ and $n \\ge 3$, $$n+k+1 \\le f(n, k) \\le n + \\binom{k}{2}.$$",
    "plain": "把非零顶点记为取值为 1 的坐标集，把避开原点的超平面归一化到右端为 1，列表允许重复。最小数 f 有实际覆盖取到。证出三重覆盖精确值和所有 k≥4 的双边界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8447,
+     "verdict": "ok",
+     "note": "The paper states: “For n ≥ 2, f(n,3)=n+3. For k ≥ 4 and n ≥ 3, n+k+1 ≤ f(n,k) ≤ n+binom(k,2).” The Lean quantifiers, bounds, and upper bound n+Nat.choose k 2 match the printed result without correction.",
+     "readback": "For every natural number n with n ≥ 2, the minimum number f(n,3) of normalized nonzero affine hyperplanes a·x=1 covering every nonempty binary vertex at least three times is n+3; and for all natural n ≥ 3 and k ≥ 4, n+k+1 ≤ f(n,k) ≤ n + binom(k,2).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8447,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8447",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -51444,6 +51492,34 @@
   "A8447.claim_8": {
    "original": "p. 10. No permutation of $[n]$ is associated to more than one vertex on the same hyperplane.",
    "plain": "关联的排列由支撑集的一个排列和补集的一个排列拼接，支撑集内所有真前缀和严格小于 1。同一个超平面上的不同顶点不能共用排列。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8447,
+     "verdict": "ok",
+     "note": "The paper states: \"No permutation of [n] is associated to more than one vertex on the same hyperplane.\" The associated permutations in Lean begin with the vertex's subset in an admissible order and then list the complement, with the strict condition that every prefix before the full subset has sum < 1. Pairwise disjointness of `associated a s` over the covered subsets expresses exactly that statement.",
+     "readback": "For every n and every coefficient vector a, the sets of full permutations associated to distinct nonempty subsets S with sum_{i in S} a_i = 1 are pairwise disjoint. A permutation is associated to S when its first |S| entries order S so that every proper prefix sum is strictly less than 1, and the remaining entries arbitrarily order the complement of S.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8447,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8447",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

@@ -48054,6 +48054,30 @@
   "A8161.claim_1": {
    "original": "Consider an arbitrary signal $\\bx$ in $\\R^n$ or $\\C^n$ and suppose that the number of measurements obeys $m \\ge c_0 \\, n \\log n$, where $c_0$ is a sufficiently large constant. Then in both the real and complex cases, the solution to the trace-minimization program is exact with high probability in the sense that \\eqref{eq:tracemin} has a unique solution obeying $\\hat{\\bX} = \\bx\\bx^*$. This holds with probability at least $1 - 3e^{-\\gamma \\frac{m}{n}}$, where $\\gamma$ is a positive absolute constant.",
    "plain": "实数与复数两种模型下，存在绝对常数 $c_0 > 0$ 与 $\\gamma > 0$，使得对任意维数 $n \\ge 1$、任意测量数 $m \\ge c_0 n \\log n$ 与任意信号 $\\bx \\in \\R^n$（或 $\\C^n$），当测量向量 $\\bz_1, \\dots, \\bz_m$ 独立同分布于单位球面（按正交群 / 酉群不变概率测度 `IsUnifSphereRealRadius 1` / `IsUnifSphereComplexRadius 1` 刻画）时，迹最小化凸规划 (1.5) 以至少 $1 - 3 e^{-\\gamma m/n}$ 的概率有唯一最优解 $\\hat{\\bX} = \\bx\\bx^*$。$n=1, m=0$ 时右侧 $1-3=-2 \\le 0$ 平凡成立；$\\bx=0$ 与 $n=1, m \\ge 1$ 时以概率 $1$ 成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "ok",
+     "note": "The paper says: “Consider an arbitrary signal x in R^n or C^n” and “m ≥ c0 n log n”, with the trace-minimization program having “a unique solution obeying \\hat X = x x*” with probability at least 1−3e^{−γm/n}. The Lean statement preserves both the real and complex models, independent uniform sphere sampling, arbitrary signal, uniqueness of the trace minimizer, and the printed probability bound.",
+     "readback": "There are positive constants c0 and gamma such that, for n≥1, m with m≥c0·n·log n, an arbitrary real or complex signal x, and measurement vectors sampled independently from the uniform probability measure on the corresponding unit sphere, with probability at least 1−3exp(−gamma·m/n) the matrix x x* is the unique positive-semidefinite minimizer of trace subject to matching all measurements z_i* X z_i.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8161,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8161",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48072,6 +48096,16 @@
   "A8161.claim_7": {
    "original": "Let $X_1,\\ldots, X_m$ be i.i.d.~sub-exponential random variables. Then $\\P\\bigl(\\bigl\\vert \\frac{1}{m} \\sum_{i = 1}^m X_i - \\E X_1\\bigr\\vert \\ge \\epsilon\\bigr) \\leq 2 \\exp\\bigl[ - c_0 \\, m \\min\\bigl(\\frac{\\epsilon^2}{\\|X\\|^2_{\\psi_1}}, \\frac{\\epsilon}{\\|X\\|_{\\psi_1}}\\bigr)\\bigr]$ in which $c_0$ is a positive numerical constant.",
    "plain": "Vershynin Bernstein 型不等式：存在绝对常数 $c_0 > 0$，使得对任意概率空间、任意 $m \\in \\mathbb{N}$、任意独立同分布的实亚指数随机变量 $X_1, \\dots, X_m$ 与任意 $\\epsilon \\in \\R$，有 $\\P(|m^{-1}\\sum X_i - \\E X_1| \\ge \\epsilon) \\le 2 \\exp(-c_0 m \\min(\\epsilon^2 / K^2, \\epsilon / K))$，其中 $K = \\|X_1\\|_{\\psi_1} := \\sup_{p \\ge 1} p^{-1} (\\E |X_1|^p)^{1/p}$ 采用引用文献 [VershyninRMT] 的标准 Orlicz/亚指数范数（注：原文第 999 行行内公式笔误漏写了 $p^{-1}$ 因子）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "problem",
+     "note": "The paper's Lemma 3.3 says: 'Let Z1 and Z2 be independent N(0,1) variables and t ∈ [0,1]. We have E |Z1^2 - t Z2^2| = f(t).' The Lean proposition is instead a generic empirical-mean concentration inequality for iid subexponential variables, with no Gaussian pair, absolute squares, or t. It also divides by K without requiring K > 0, so Lean's division-by-zero convention makes the bound trivial for K = 0.",
+     "readback": "There is a positive constant c0 such that on every probability space, for every positive m and every finite equimeasurable independent family of measurable real random variables each having all absolute moments of order at least 1 integrable and a bounded ψ1-moment set, the probability that the sample average of the m variables differs from their common mean by at least ε is at most 2 exp(-c0 m min(ε^2/K^2, ε/K)), where K is the ψ1 norm and Lean's division-by-zero rules apply when K = 0.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48090,6 +48124,30 @@
   "A8161.claim_10": {
    "original": "Let ${\\bY}$ be as in~\\eqref{eq:truncated}. Then $\\P \\bigl( \\| {\\bY}_{T^\\perp} \\| \\ge \\frac{1}{2} \\bigr) \\le 4 \\exp \\bigl(-\\gamma \\frac{m}{\\log n}\\bigr)$, where $\\gamma > 0$ is an absolute constant. This holds with the proviso that $m \\ge c_1 \\, n \\log n$ for some numerical constant $c_1 > 0$, and that $n$ is sufficiently large.",
    "plain": "实数情形截断对偶证书 (4.5)（同 Lemma 4.1）：存在绝对常数 $c_1 > 0, \\gamma > 0$ 与 $N_0 \\in \\mathbb{N}$，使得对所有 $n \\ge N_0$ 与 $m \\ge c_1 n \\log n$，有 $\\P(\\|\\bY_{T^\\perp}\\|_{\\mathrm{op}} \\ge 1/2) \\le 4\\exp(-\\gamma m / \\log n)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "ok",
+     "note": "The paper states that P(||Y_{T⊥}|| ≥ 1/2) ≤ 4exp(−γm/log n), “with the proviso that m ≥ c1 n log n” and n sufficiently large. The Lean definition keeps the printed truncation |z1|≤sqrt(6log n), ||z||≤sqrt(3n), the factor 1/2 and coefficient 1/(n+2), and uses the operator norm of the projection onto the orthogonal complement of the first coordinate.",
+     "readback": "There exist positive c1 and gamma and an N0 such that, for n≥N0 and m≥c1·n·log n, under i.i.d. standard real Gaussian measurements the truncated dual-certificate matrix satisfies ||Y_{T⊥}|| ≥ 1/2 with probability at most 4exp(−gamma·m/log n).",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8161,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8161",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48144,6 +48202,30 @@
   "A8172.claim_1": {
    "original": "Let $G(\\mathbf{f})$ and $g(\\mathbf{f})$ be two vector-valued functions, which are continuous, and differentiable at all points. Moreover, let $G(\\mathbf{f})$ and $G(\\mathbf{f}) + g(\\mathbf{f})$ be $\\lambda$-strongly convex. If $\\mathbf{f}_1 = \\argmin_{\\mathbf{f}} G(\\mathbf{f})$ and $\\mathbf{f}_2 = \\argmin_{\\mathbf{f}} G(\\mathbf{f}) + g(\\mathbf{f})$, then $\\|\\mathbf{f}_1 - \\mathbf{f}_2\\| \\leq \\frac{1}{\\lambda} \\max_{\\mathbf{f}} \\|\\nabla g(\\mathbf{f})\\|$.",
    "plain": "设 $d \\ge 0$、$\\lambda > 0$，$G, g : \\mathbb{R}^d \\to \\mathbb{R}$ 处处可微（从而连续），且 $G$ 与 $G+g$ 均为 $\\lambda$-强凸（Definition 1）。若 $\\mathbf{f}_1$ 全局极小化 $G$、$\\mathbf{f}_2$ 全局极小化 $G+g$，且 $\\{\\|\\nabla g(\\mathbf{f})\\|_2 : \\mathbf{f} \\in \\mathbb{R}^d\\}$ 有上界，则 $\\|\\mathbf{f}_1 - \\mathbf{f}_2\\|_2 \\le \\frac{1}{\\lambda} \\sup_{\\mathbf{f} \\in \\mathbb{R}^d} \\|\\nabla g(\\mathbf{f})\\|_2$。（注：原文误将实值函数 $G, g$ 写作 vector-valued；使用有界上确界替代 $\\max$ 可避免无界集 `sSup = 0` 的退化陷阱。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8172,
+     "verdict": "ok",
+     "note": "The paper says: \"If f1 = argmin G and f2 = argmin (G + g), then ||f1 - f2|| <= (1/lambda) max_f ||grad g(f)||.\" The Lean statement matches this, with differentiability ensuring continuity and with the printed max represented by a supremum under an explicit bounded-above hypothesis.",
+     "readback": "For 0 < lambda, let G and g be real-valued functions on R^d with gradients gradG and gradg everywhere. If G and G+g are lambda-strongly convex, f1 globally minimizes G, f2 globally minimizes G+g, and the norms of gradg are bounded above, then the distance between f1 and f2 is at most (1/lambda) times the supremum of the norms of gradg.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8172,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8172",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48763,6 +48845,34 @@
   "A8447.claim_2": {
    "original": "p. 3. For every $n$ and $k$, $$f^*(n, k)=\\left(1+\\frac{1}{2}+\\cdots + \\frac{1}{n}\\right) k.$$ It implies that for fixed $n$ and $k \\rightarrow \\infty$, $$f(n, k)= \\left(1+\\frac{1}{2}+\\cdots + \\frac{1}{n}+o(1)\\right) k,$$ which grows linearly in $k$.",
    "plain": "权重非负且总和有限，过原点的平面权重必须为零。直接求所有可行总权的最小值，并证明固定 n 时整数最小数除以 k 的极限。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8447,
+     "verdict": "ok",
+     "note": "The paper states: “For every n and k, f*(n,k)=(1+1/2+...+1/n)k. It implies that for fixed n and k→∞, f(n,k)=(1+1/2+...+1/n+o(1))k.” IsLeast expresses the stated minimum, and the Tendsto statement is exactly the asserted asymptotic ratio; the possible division by zero at k=0 is irrelevant to the atTop limit.",
+     "readback": "For every natural n and k, the real numbers obtainable as the total weight of a nonnegative summable fractional cover of all nonempty binary vertices at least k times, with the empty normal assigned zero weight, have H_n·k as their attained minimum, where H_n=∑_{j=1}^n 1/j; moreover, for every fixed n, f(n,k)/k tends to H_n as the natural number k tends to infinity.",
+     "at": "2026-12-20T22:45:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8447,
+    "at": "2026-12-20T22:45:08Z",
+    "module": "Audit.A8447",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
