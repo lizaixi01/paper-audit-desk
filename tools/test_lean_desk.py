@@ -33,6 +33,7 @@ class FlowBase(unittest.TestCase):
     """临时目录里的空审计台：假的编译，act() 模拟一个 issue 事件。没有测试，给别的测试文件继承。
     PACKAGE=False：按审计包之前的规则交（不附证明也能冻结），测后面的流程；审计包本身见 test_package.py。"""
     PACKAGE = False
+    REVIEW_FIRST = False  # 历史流程回归。新规则见 test_review_first.py。
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
@@ -41,6 +42,7 @@ class FlowBase(unittest.TestCase):
         self.patches = [mock.patch.object(ci, 'DATA', root / 'data'), mock.patch.object(ci, 'ROOT', root),
                         mock.patch.object(lean_check, 'LEAN', root / 'lean'),
                         mock.patch.object(lean_desk, 'PACKAGE', self.PACKAGE),
+                        mock.patch.object(lean_desk, 'REVIEW_FIRST', self.REVIEW_FIRST),
                         # 清仓截止时间挪到很早：测试里往前拨的时间不会碰巧落进清仓批次；测清仓的用例自己改回来
                         mock.patch.object(lean_desk, 'PEER_CUTOFF', '2000-01-01T00:00:00Z')]
         for p in self.patches:
@@ -137,15 +139,15 @@ class Flow(FlowBase):
         # 先记基础档：自动关卡还没定性，按笔误那档 5（/checked 之前）；审核、第二版、等价是审计台 AI 做的，不计分
         s = lean_desk.state()
         s['claims']['A10.claim_2'].pop('checked')
-        self.assertEqual(sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s)), [('alice', 'problem_misprint', 5)])
+        self.assertEqual(sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s)), [('alice', 'audit', 4.47), ('alice', 'problem_misprint', 5)])
         # 维护者 /checked 过（或自动关卡判实质性且通过）：补到「找到问题」30（另一条没证，不算审完）
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        self.assertEqual(got, [('alice', 'problem', 30)])
+        self.assertEqual(got, [('alice', 'audit', 4.47), ('alice', 'problem', 30)])
         board = {b['user']: b for b in ci.load('leaderboard.json', [])}
-        self.assertEqual(board['alice']['lean_points'], 30)
+        self.assertEqual(board['alice']['lean_points'], 34.47)
         # 知名度倍数：这篇论文的所有分都乘，可以是小数，结果四舍五入
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 3.3))
-        self.assertEqual(got, [('alice', 'problem', 99)])
+        self.assertEqual(got, [('alice', 'audit', 14.76), ('alice', 'problem', 99)])
         # 判为笔误：5
         self.act('refute A10.claim_2', '', 'alice', 15, cmd='maintain', comment='/misprint')
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
@@ -167,35 +169,16 @@ class Flow(FlowBase):
         s['claims']['A10.claim_2']['judge'] = dict(severity='实质性', passed=True, scale=3)   # 自动关卡判实质性并通过
         ci.save(lean_desk.STATE, s)
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        # 主定理 30 分和抓错 30 分：接力者 bob 拿 80%（24），原形式化者 alice 拿 20%（6）；全篇覆盖 20 分归 alice
-        self.assertEqual(got, [('alice', 'audit', 20), ('alice', 'main', 6), ('alice', 'problem', 6),
+        # 主定理 30 分和抓错 30 分：接力者 bob 拿 80%（24），原形式化者 alice 拿 20%（6）；两条审计贡献归 alice
+        self.assertEqual(got, [('alice', 'audit', 4.47), ('alice', 'audit', 4.47), ('alice', 'main', 6), ('alice', 'problem', 6),
                                ('bob', 'main', 24), ('bob', 'problem', 24)])
         # 维护者判为轻微：按笔误那档，也是 5
         msg = self.act('refute A10.claim_2', '', 'alice', 15, cmd='maintain', comment='/minor')
         self.assertIn('轻微', msg)
         self.assertEqual(lean_desk.state()['claims']['A10.claim_2']['severity'], '轻微')
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        self.assertIn(('alice', 'problem_misprint', 5), got)
-
-    def test_relay_prove_and_refute_split_points_80_20(self):
-        self.act('formalise 2501.00001', FORM, 'alice', 10)
-        self.act('review A10', review_body(claim_1=OK_REVIEW, claim_2=OK_REVIEW), 'carol', 11)
-        # bob 接力证明 alice 的主定理，并接力证伪 alice 的 Lemma 2
-        self.assertIn('Lean 证明通过', self.act('prove A10.claim_1', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 12))
-        self.assertIn('Lean 证伪通过', self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 13))
-        s = lean_desk.state()
-        s['forms']['A10']['coverage'] = dict(results=['Theorem 1', 'Lemma 2'], missing=[], main='Theorem 1', at=ci.now())
-        s['forms']['A10s2'] = dict(id='A10s2', paper='2501.00001', user=lean_desk.AI_USER, issue=10, version='v1', skipped=[], second_of='A10.claim_2')
-        s['claims']['A10s2.claim_1'] = dict(id='A10s2.claim_1', form='A10s2', paper='2501.00001', user=lean_desk.AI_USER, label='Lemma 2',
-                                            original='', plain='', status='second', reviews=[], reports=[], result=None,
-                                            equiv=[dict(other='A10.claim_2', user=lean_desk.AI_USER, issue=10)])
-        s['claims']['A10.claim_2']['equiv'].append(dict(other='A10s2.claim_1', user=lean_desk.AI_USER, issue=10))
-        s['claims']['A10.claim_2']['judge'] = dict(severity='实质性', passed=True, scale=3)   # 自动关卡判实质性并通过
-        ci.save(lean_desk.STATE, s)
-        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        # 主定理 30 分和抓错 30 分：接力者 bob 拿 80%（24），原形式化者 alice 拿 20%（6）；全篇覆盖 20 分归 alice
-        self.assertEqual(got, [('alice', 'audit', 20), ('alice', 'main', 6), ('alice', 'problem', 6),
-                               ('bob', 'main', 24), ('bob', 'problem', 24)])
+        self.assertIn(('alice', 'problem_misprint', 1), got)
+        self.assertIn(('bob', 'problem_misprint', 4), got)
 
     def test_gist_meta_change_after_check_is_rejected(self):
         """Gist 里的 meta.json 也进 digest：检查之后只改 meta、不改正文和 Lean，record 也要拒收。"""
@@ -251,7 +234,7 @@ class Flow(FlowBase):
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s))
         # r 的审核放过了后来作废的命题，整份不得分；q 是第二份 ok，没有起作用，也不计分
         # 作废的那条不算；剩下一条已证明：a 审完一篇（全覆盖、没有 open），m 的报告被采纳得更正分
-        self.assertEqual(got, [('a', 'audit', 20), ('m', 'correct', 15)])            # 没有时间的报告是旧记录，保留旧分
+        self.assertEqual(got, [('a', 'audit', 6.32), ('m', 'correct', 15)])            # 没有时间的报告是旧记录，保留旧分
         s['claims']['A1.claim_1']['reports'][0]['at'] = '2026-12-12T15:59:59Z'          # 截止前报告：旧分照算
         self.assertIn('correct', [r['kind'] for r in lean_desk.credits(s)])
         s['claims']['A1.claim_1']['reports'][0]['at'] = ci.CORRECT_UNTIL                # 截止起报告：不再计分
@@ -270,12 +253,12 @@ class Flow(FlowBase):
             claims=dict([claim('A1', 1, 'a', 'Theorem 1'), claim('A1', 2, 'a', 'Lemma 2'), claim('A2', 1, 'b', 'Theorem 4')]))
         self.assertEqual(lean_desk.audited_papers(s), {})                 # Lemma 3 还没人写
         s['forms']['A3'] = dict(id='A3', user='b', paper='1', coverage=dict(results=res, missing=['Theorem 1', 'Lemma 2', 'Theorem 4']))
-        s['claims'].update([claim('A3', 1, 'b', 'Lemma 3', 'refuted')])
+        s['claims'].update([claim('A3', 1, 'b', 'Lemma 3')])
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s, lambda p: 10))
-        self.assertEqual(got, [('a', 'audit', 100), ('b', 'audit', 100)])   # 合起来审完：200 按 2:2 分
+        self.assertEqual(got, [('a', 'audit', 31.62), ('a', 'audit', 31.62), ('b', 'audit', 31.62), ('b', 'audit', 31.63)])
         s['claims']['A1.claim_2']['status'] = 'frozen'
         s['claims']['A1.claim_1']['status'] = 'frozen'
-        self.assertEqual(lean_desk.audited_papers(s), {})                 # 没证完的超过三分之一
+        self.assertEqual(lean_desk.audited_papers(s), {})                 # 还有没证完的结论
 
     def test_incremental_fix_of_disputed_claim_does_not_penalize_audited_papers(self):
         res = ['Theorem 1', 'Lemma 2']
@@ -311,10 +294,10 @@ class Flow(FlowBase):
         return s
 
     def shares(self, s):
-        return {u: round(x, 3) for u, (x, _) in (lean_desk.audited_papers(s).get('1') or {}).get('shares', {}).items()}
+        return {u: round(x, 3) for u, (x, _) in (lean_desk.paper_progress(s).get('1') or {}).get('shares', {}).items()}
 
     def test_recommender_scores_when_someone_else_finishes(self):
-        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01')}, [])])
+        s = self.audit_state([('A1', 'a', 1, {f'Theorem {i}': ('proved', '2026-12-01') for i in range(1, 11)}, [])])
         rec = lambda who, m=1: [(r['user'], r['points'], r['at']) for r in lean_desk.credits(s, lambda p: m, {'1': who}) if r['kind'] == 'recommend']
         self.assertEqual(rec('r'), [('r', ci.LEAN_POINTS['recommend'], '2026-12-01')])
         self.assertEqual(rec('r', 10), [('r', 50, '2026-12-01')])
@@ -342,8 +325,9 @@ class Flow(FlowBase):
         self.assertEqual(lean_desk.recommenders(), {'1': 'u', '3': 'v'})
 
     def test_skipped_results_earn_nothing(self):
-        """只证 1 条、其余 9 条写进 skipped：算审完，但只给 1/10。"""
+        """只证 1 条、其余 9 条写进 skipped：不算审完，只给 1/10。"""
         s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01')}, [])])
+        self.assertFalse(lean_desk.audited_papers(s))
         self.assertEqual(self.shares(s), {'a': 0.1})
         self.assertEqual([r['points'] for r in lean_desk.credits(s, lambda p: 10) if r['kind'] == 'audit'], [20])
 
@@ -442,8 +426,8 @@ class Flow(FlowBase):
         s['forms']['A1']['coverage'] = dict(results=['Theorem 1'], missing=[], main='Theorem 1')
         s['claims']['A1.claim_1']['label'] = 'Theorem 1'
         got = sorted((r['kind'], r['points']) for r in lean_desk.credits(s))
-        self.assertEqual(got, [('audit', 20), ('main', 30)])   # 全覆盖、证完、证的是主定理
-        self.assertEqual(sorted(r['points'] for r in lean_desk.credits(s, lambda p: 10)), [200, 300])
+        self.assertEqual(got, [('audit', 6.32), ('main', 30)])   # 全覆盖、证完、证的是主定理
+        self.assertEqual(sorted(r['points'] for r in lean_desk.credits(s, lambda p: 10)), [63.25, 300])
 
     def all_skip(self, user, number, paper='2501.00001'):
         body = '```json\n' + json.dumps({'version': 'v1', 'claims': [], 'skipped': [
@@ -1376,12 +1360,12 @@ class PeerSecond(FlowBase):
         # 还没证等价：不确认，没有复核分
         self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
         self.assertFalse([r for r in lean_desk.credits(lean_desk.state()) if r['kind'] == 'peer'])
-        # bob 证出等价：Lean 确认，bob 拿复核分（每篇一次），alice 拿找到问题的基础分
+        # bob 证出等价：Lean 确认，bob 拿复核分（两条中的一条），alice 拿找到问题的基础分
         self.assertIn('算独立的双人形式化', self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 26))
         s = lean_desk.state()
         self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), s))
         rows = {(r['user'], r['kind']): r['points'] for r in lean_desk.credits(s)}
-        self.assertEqual(rows[('bob', 'peer')], ci.LEAN_POINTS['peer'])
+        self.assertEqual(rows[('bob', 'peer')], 2.24)
         self.assertEqual(rows[('alice', 'problem_misprint')], ci.LEAN_POINTS['problem_misprint'])
 
     def test_people_who_saw_the_lean_cannot_review(self):
@@ -1398,15 +1382,15 @@ class PeerSecond(FlowBase):
         self.assertIn('没有派给你', self.act('second A10.claim_2', SECOND, 'bob', 20))
         self.assertIn('A10.claim_2', self.act('duty', '', 'carol', 21, cmd='duty'))
 
-    def test_claim_also_assigns_a_duty(self):
+    def test_claim_does_not_assign_a_historical_duty(self):
         self.refuted()
         ci.save('tasks.json', [dict(id='2501.00009')])
         with mock.patch.dict(os.environ, dict(ISSUE_TITLE='claim 2501.00009', ISSUE_BODY='', ISSUE_USER='bob', ISSUE_NUMBER='30')):
             ci.claim()
         msg = (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8')
         self.assertIn('已领取', msg)
-        self.assertIn('交一份审一份', msg)
-        self.assertIn('"duties": ["A10.claim_2"]', msg)
+        self.assertIn('"duties": []', msg)
+        self.assertFalse(ci.load(lean_desk.DUTIES, {}))
 
     def test_desk_ai_only_auto_equivs_peer_seconds_and_waits_before_judging(self):
         import ai_desk
@@ -1567,7 +1551,9 @@ class PeerFreeze(FlowBase):
         self.assertEqual(lean_desk.open_gate_reviews(s), [])   # 不重复开
         self.assertEqual(sum(1 for r in s['claims']['A10.claim_2']['reports'] if r.get('auto')), 1)
         rows = {(r['user'], r['kind']) for r in lean_desk.credits(s)}
-        self.assertIn(('bob', 'peer'), rows)
+        self.assertNotIn(('bob', 'peer'), rows)  # 先等审计台清点原文
+        s['forms']['A10']['coverage'] = dict(results=['Theorem 1', 'Lemma 2'], missing=[])
+        self.assertIn(('bob', 'peer'), {(r['user'], r['kind']) for r in lean_desk.credits(s)})
 
     def test_gate_review_retires_when_both_models_say_misformalised(self):
         self.act('formalise 2501.00001', ONE_SHOT_FORM, 'alice', 10)

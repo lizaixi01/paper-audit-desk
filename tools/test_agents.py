@@ -204,7 +204,8 @@ class RecordTests(unittest.TestCase):
                         mock.patch.object(lean_check, 'check_solution', lambda n, goal, src, mods: dict(ok=True, fault=False, errors=[])),
                         mock.patch.object(ci, 'paper_version', lambda pid, user, given=None: 'v2'),
                         mock.patch.object(ci, 'say', lambda text, quiet=False: None),
-                        mock.patch.object(lean_desk, 'PACKAGE', False)]   # 测模型榜，不测审计包
+                        mock.patch.object(lean_desk, 'REVIEW_FIRST', False),
+                        mock.patch.object(lean_desk, 'PACKAGE', False)]   # 测模型榜，使用历史提交
         for p in self.patches:
             p.start()
         self.out = root / 'out'

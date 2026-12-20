@@ -67,13 +67,13 @@ describe('bountyTail 赏金与状态标记', () => {
   })
 
   it('赏金是琥珀色，带审完加主定理大约的分', () => {
-    expect(bountyTail(undefined, 100)).toEqual({ label: '赏金 ×3.3 · 约 165 分', tone: 'amber' })
-    expect(bountyTail(undefined, 50)).toEqual({ label: '赏金 ×2.4 · 约 120 分', tone: 'amber' })
-    expect(bountyTail(undefined, 3, true)).toEqual({ label: '赏金 ×20 · 约 1000 分', tone: 'amber' })
-    expect(bountyTail(undefined, 3600)).toEqual({ label: '赏金 ×20 · 约 1000 分', tone: 'amber' })
-    expect(bountyTail(undefined, 10000)).toEqual({ label: '赏金 ×33.3 · 约 1665 分', tone: 'amber' })
-    expect(bountyTail(undefined, 17078, true)).toEqual({ label: '赏金 ×43.6 · 约 2180 分', tone: 'amber' })
-    expect(bountyTail(undefined, 1e6)).toEqual({ label: '赏金 ×50 · 约 2500 分', tone: 'amber' })
+    expect(bountyTail(undefined, 100)).toEqual({ label: '赏金 ×3.3', tone: 'amber' })
+    expect(bountyTail(undefined, 50)).toEqual({ label: '赏金 ×2.4', tone: 'amber' })
+    expect(bountyTail(undefined, 3, true)).toEqual({ label: '赏金 ×20', tone: 'amber' })
+    expect(bountyTail(undefined, 3600)).toEqual({ label: '赏金 ×20', tone: 'amber' })
+    expect(bountyTail(undefined, 10000)).toEqual({ label: '赏金 ×33.3', tone: 'amber' })
+    expect(bountyTail(undefined, 17078, true)).toEqual({ label: '赏金 ×43.6', tone: 'amber' })
+    expect(bountyTail(undefined, 1e6)).toEqual({ label: '赏金 ×50', tone: 'amber' })
   })
 
   it('待交叉复核是琥珀色，其余可领取是矿物绿', () => {
@@ -85,7 +85,7 @@ describe('bountyTail 赏金与状态标记', () => {
   it('行数据带上引用数与尾标', () => {
     const [row] = bountyEntries([task('x', '120')], {})
     expect(row.citations).toBe(120)
-    expect(row.tail).toEqual({ label: '赏金 ×3.7 · 约 185 分', tone: 'amber' })
+    expect(row.tail).toEqual({ label: '赏金 ×3.7', tone: 'amber' })
   })
 })
 
@@ -122,7 +122,7 @@ describe('bountyEntries 醒目标签', () => {
 
   it('高引里程碑论文按实际更高倍数算赏金，不封死在 ×20', () => {
     const [row] = bountyEntries([task('math/0409186', 17078, { spotlight: '里程碑 · X' })], {})
-    expect(row.tail).toEqual({ label: '赏金 ×43.6 · 约 2180 分', tone: 'amber' })
+    expect(row.tail).toEqual({ label: '赏金 ×43.6', tone: 'amber' })
   })
 })
 
@@ -135,6 +135,9 @@ describe('领题指令', () => {
 
   it('只领取所选题目，先交陈述，冻结后批量交证明或反例', () => {
     const prompt = claimPrompt('math/0404188', '标题', 1011, '数论')
+    expect(prompt).toContain('next_task({"paper":"math/0404188"})')
+    expect(prompt).toContain('review_required')
+    expect(prompt).toContain('别换题')
     expect(prompt).toContain('desk.py claim math/0404188 --wait --json')
     expect(prompt).toContain('desk.py prompt math/0404188')
     expect(prompt).toContain('prove_claim_k')

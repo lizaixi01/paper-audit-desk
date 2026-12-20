@@ -1,6 +1,6 @@
 import type { ActivityData, Finding, LeanCredit, Overview, Task } from './types'
 import { DAY, cnToday, mondayIndex, ymd } from './activity'
-import { num, str, term } from './format'
+import { num, roundScore, str, term } from './format'
 import { AI_USER } from './owners'
 
 /**
@@ -15,7 +15,7 @@ import { AI_USER } from './owners'
  * problem_misprint 是基础分（笔误、轻微或还没定性），不能写成「找到问题」。
  */
 const KIND_SHORT: Record<string, string> = {
-  audit: '审完一篇',
+  audit: '审计贡献',
   main: '证出主定理',
   problem: '找到问题',
   problem_misprint: '笔误、轻微或待定性（基础分）',
@@ -24,7 +24,7 @@ const KIND_ORDER = Object.keys(KIND_SHORT)
 
 /** 弹窗切到英文时的短名（键是 KIND_SHORT 的中文短名）。 */
 export const KIND_SHORT_EN: Record<string, string> = {
-  审完一篇: 'audited the paper',
+  审计贡献: 'audit contribution',
   证出主定理: 'proved the main theorem',
   找到问题: 'found a problem',
   '笔误、轻微或待定性（基础分）': 'typo, minor or unclassified (base points)',
@@ -36,7 +36,7 @@ export interface Hunter {
   title: string
   spotlight: string
   citations: number
-  /** 这个人在这篇论文上拿到的分（各项相加，取整）。 */
+  /** 这个人在这篇论文上拿到的分（各项相加，保留两位小数）。 */
   points: number
   /** 拿分的动作短名，按 KIND_SHORT 的顺序。 */
   kinds: string[]
@@ -69,7 +69,7 @@ export function hunters(credits: readonly LeanCredit[] | null | undefined, tasks
   return [...rows.values()]
     .map(({ seen, ...row }) => ({
       ...row,
-      points: Math.round(row.points),
+      points: roundScore(row.points),
       kinds: KIND_ORDER.filter((k) => seen.has(k)).map((k) => KIND_SHORT[k]),
     }))
     .sort((a, b) => b.points - a.points || b.citations - a.citations || a.paper.localeCompare(b.paper)
@@ -104,7 +104,7 @@ export function weeklyTop(activity: ActivityData | null | undefined, now: number
       if (term(user) === AI_USER) continue
       let sum = 0
       for (const [date, value] of Object.entries(days || {})) if (date >= from && date <= to) sum += Math.max(0, num(value))
-      const points = Math.round(sum)
+      const points = roundScore(sum)
       if (points > 0) rows.push({ user, points })
     }
     if (!rows.length) continue

@@ -681,7 +681,7 @@ const COMMUNITY_STATE = `(() => {
     return {
       parts: parts.length,
       kinds: parts.map(p => p.kind),
-      sum: parts.reduce((a, p) => a + (Number.isFinite(p.points) ? p.points : 0), 0),
+      sum: parts.reduce((a, p) => a + Math.round(p.points * 100), 0) / 100,
       total: totalEl ? Number((totalEl.textContent || '').trim()) : null,
     };
   });
@@ -1982,10 +1982,10 @@ async function suiteJoin() {
     d.copyButtons === 3 && d.labels.length === 3
       && d.labels[0] === '复制 AI 参与 prompt' && d.labels[1] === '复制任务 prompt' && d.labels[2] === '复制给 AI 的推荐 prompt',
     d.labels);
-  check('join「交了之后会怎样」流程 4 条（你的 AI 领一篇 / 你的 AI 写成 Lean / 别人复核 / 确认问题）',
-    d.flow.length === 4 && d.flow[0].title.indexOf('你的 AI 领一篇') === 0
+  check('join 先复核再领题、写 Lean、两版核对原文、确认问题',
+    d.flow.length === 4 && d.flow[0].title === '先复核，再领你选的论文'
       && d.flow[1].title.indexOf('你的 AI 写成 Lean') === 0
-      && d.flow[2].title.indexOf('别人复核') === 0
+      && d.flow[2].title === '两版都对照原文，再定稿'
       && d.flow[3].title.indexOf('确认问题') === 0,
     d.flow.map(f => f.title));
   check('join 不再放赏金榜，hero 和方向说明里各有一个去「论文」页赏金榜（#/results?section=bounty）的链接',
@@ -1996,8 +1996,9 @@ async function suiteJoin() {
     d.hasHunt === false && d.hasSteps === false, { hunt: d.hasHunt, steps: d.hasSteps });
 
   const openPrompt = d.openPrompts[0] || '';
-  check('join 主 prompt 默认展开，全文含 desk.py / mine --json / refute_claim_k',
+  check('join 参与指令含 MCP 三步、盲写顺序和命令行用法',
     d.openPrompts.length === 1 && openPrompt.includes('desk.py')
+      && ['next_task', 'lean_check', 'submit', 'parallelism', 'worker', '盲写一条，交完再看这一条的原版'].every(t => openPrompt.includes(t))
       && openPrompt.includes('mine --json') && openPrompt.includes('refute_claim_k'),
     { open: d.openPrompts.length, head: openPrompt.slice(0, 140) });
   check('join 任务 prompt 与推荐 prompt 的 details 默认收起（正文分别含 todo --json / desk.py add）',
@@ -2283,7 +2284,7 @@ async function suiteCommunity() {
   check('community 早期贡献的分不进总分（[data-score-total] 仍是 Lean 明细之和）',
     d.scores.every(s => s.sum === s.total) && d.earlyRows.every(rw => {
       const entry = expected.earlyEntries.find(e => e.user === rw.user.slice(1));
-      return !!entry && rw.kinds.reduce((a, b) => a + b, 0) === entry.points;
+      return !!entry && rw.kinds.reduce((a, b) => a + Math.round(100 * b), 0) / 100 === entry.points;
     }),
     { early: d.earlyRows.map(e => ({ user: e.user, kinds: e.kinds })), expected: expected.earlyEntries });
   const agentsData = readData('agents');
@@ -2339,10 +2340,10 @@ async function suiteCommunity() {
     rulesClicked === true && rules.label === '计分规则' && rules.rows === 6,
     { label: rules.label, rows: rules.rows, title: rules.title });
   const ruleRows = rules.cells.map(c => c.slice(0, 2).join(' '));
-  check('计分规则 6 行：审完一篇 20 × 倍数 / 主定理 / 找到问题 / 笔误 / 复核 / 推荐（指出形式化写错已改为旧分项），含知名度倍数口径',
-    ruleRows.length === 6 && !rules.text.includes('形式化写错') && ruleRows[0].endsWith('20 × 倍数') && rules.text.includes('主定理')
-      && rules.text.includes('复核') && ruleRows[4].endsWith('+10 × 倍数') && ruleRows[5].startsWith('推荐论文') && ruleRows[5].endsWith('+5 × 倍数')
-      && rules.text.includes('√引用数 ÷ 3') && rules.text.includes('最高 50') && rules.text.includes('保底 ×20') && rules.text.includes('AI4math'),
+  check('计分规则包含工作量、按条复核、赏金和另外四项奖励',
+    ruleRows.length === 6 && !rules.text.includes('形式化写错') && ruleRows[0].endsWith('20 × 工作量 × 倍数') && rules.text.includes('主定理')
+      && rules.text.includes('复核') && ruleRows[4].endsWith('10 × 工作量 × 倍数') && ruleRows[5].startsWith('推荐论文') && ruleRows[5].endsWith('+5 × 倍数')
+      && rules.text.includes('√(原文主结论数 ÷ 10)') && rules.text.includes('√引用数 ÷ 3') && rules.text.includes('最高 50') && rules.text.includes('保底 ×20') && rules.text.includes('AI4math'),
     { rows: ruleRows, text: rules.text.slice(0, 260) });
 
   await evaluate(CLOSE_DRAWER);
@@ -3401,7 +3402,7 @@ function bulletinExpected() {
     const key = low(c.user) + '\n' + c.paper;
     sums.set(key, (sums.get(key) || 0) + Number(c.points));
   }
-  const hunters = [...sums.values()].map(Math.round).sort((a, b) => b - a).slice(0, 4);
+  const hunters = [...sums.values()].map(v => Math.round(v * 100) / 100).sort((a, b) => b - a).slice(0, 4);
 
   const t = new Date(Date.now() + 8 * 3_600_000);
   const today = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
@@ -3411,7 +3412,7 @@ function bulletinExpected() {
   let week = null;
   for (const [label, from, to] of [['本周', ymd(monday), ymd(today)], ['上周', ymd(monday - 7 * 86_400_000), ymd(monday - 86_400_000)]]) {
     const rows = Object.entries(users).filter(([u]) => low(u) !== 'desk-ai')
-      .map(([user, days]) => [user, Math.round(Object.entries(days).reduce((s, [d, v]) => (d >= from && d <= to ? s + Math.max(0, Number(v) || 0) : s), 0))])
+      .map(([user, days]) => [user, Math.round(Object.entries(days).reduce((s, [d, v]) => (d >= from && d <= to ? s + Math.max(0, Number(v) || 0) : s), 0) * 100) / 100])
       .filter(([, points]) => points > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
     if (rows.length) { week = { label, range: from.slice(5) + ' 至 ' + to.slice(5), rows }; break; }
   }
@@ -3431,7 +3432,7 @@ function bulletinExpected() {
 const BULLETIN_STATE = `(() => {
   const d = document.querySelector('dialog.bulletin');
   const flat = el => (el?.textContent || '').replace(/\\s+/g, ' ').trim();
-  const score = el => Number(flat(el).replace(/[^0-9]/g, ''));
+  const score = el => Number(flat(el).replace(/[^0-9.]/g, ''));
   const section = name => d?.querySelector('[data-bulletin="' + name + '"]');
   // 量 dialog 本体的布局框：里面的面板进场时有缩放动画，量它会量到动画中途的大小。
   const panel = d?.getBoundingClientRect();

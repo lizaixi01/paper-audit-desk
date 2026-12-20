@@ -26,7 +26,7 @@ def check(lean, credits, board, daily, bulletin, today):
     weekly = {}
     for user in sorted(earned.keys() | totals.keys() | actual.keys() | recent.keys()):
         days = earned.get(user, {})
-        if sum(days.values()) != totals.get(user, 0):
+        if round(sum(days.values()), 2) != totals.get(user, 0):
             raise ValueError(f'{user} 的贡献榜总分与计分明细不符')
         if days != actual.get(user, {}):
             raise ValueError(f'{user} 的每日得分与计分明细不符')
@@ -35,7 +35,7 @@ def check(lean, credits, board, daily, bulletin, today):
             raise ValueError(f'{user} 的公告栏得分与本周或上周的明细不符')
         if any(d > end for d in days):
             raise ValueError(f'{user} 有记到未来的分数')
-        points = sum(v for d, v in days.items() if d >= start)
+        points = round(sum(v for d, v in days.items() if d >= start), 2)
         if points:
             weekly[user] = points
     return {'ok': True, 'from': start, 'to': end, 'scorers': len(earned), 'weekly': weekly}
