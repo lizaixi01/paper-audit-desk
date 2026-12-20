@@ -2644,6 +2644,30 @@
      "why": "需要 BF-monoid、atomic monoid、sets of lengths L(a)、delta set Δ(H)、transfer/Krull monoid、class group 等 factorization theory 结构；本轮只写了 Lemma 2.1(2)，其余未建立。"
     }
    ]
+  },
+  "A8682": {
+   "skipped": [
+    {
+     "label": "Theorem 4.1",
+     "why": "这条只断言：当固定/无约束边构成圈秩 r 的图时，min-cost circulation 可在 O(m) 时间内求出（m 为边数），是算法的渐近运行时间界（证明依赖 Megiddo 常数维线性规划与 Zemel 的算法）。Lean 4 + Mathlib 没有 Word-RAM/图灵机的计步复杂度框架，也没有形式化的 min-cost flow 算法及其运行时间分析，无法忠实写出这个 O(m) 时间界；硬编码一个人工计费模型会改变原命题含义。"
+    },
+    {
+     "label": "Lemma 4.2",
+     "why": "这条是合取：圈秩 r 的图中 ‖f‖∞ ≤ k 的 circulation 至多 (2k+1)^r 个，且可在 O((2k+1)^r m) 时间内全部求出。计数上界可以写成纯组合命题，但后半是算法运行时间界，Mathlib 没有计算复杂度模型，无法忠实写出；只写前半会弱化原命题，故整条跳过。"
+    },
+    {
+     "label": "Corollary 4.3",
+     "why": "这条是合取：给定 min-cost circulation f，满足 ‖f−g‖∞ ≤ r 的 circulation g 至多 O((2r+1)^r) 个，且可在 O((2r+1)^r m) 时间内求出。与 Lemma 4.2 相同，时间界部分没有可用的复杂度框架，只写计数部分会弱化原命题，故整条跳过。"
+    },
+    {
+     "label": "Theorem 4.4",
+     "why": "这条只断言：对混合图 G = (V, E ∪ R)，给定弧上流量为 1 的 circulation f，在 [f] 中求 min-cost tour 需 O(p + 2^k MST(m)) 时间（m = |E|，p = |R|，k 为 B 的 branch 顶点数，MST(m) 是原文抽象的、未定义的运行时间函数）。Mathlib 没有计算复杂度/计步模型，也没有形式化的 Steiner tree 算法运行时间分析，无法忠实写出该时间界。"
+    },
+    {
+     "label": "Theorem 4.5",
+     "why": "主定理，只断言：n 个顶点、p 个请求的 SCP(H) 可在 O(MST(n) + p) 时间内求解。MST 是原文抽象的运行时间函数，Mathlib 没有计算复杂度模型与 MST 运行时间的形式化，无法忠实表达这个渐近时间界；其证明中的组合内容（枚举与 Steiner tree 归约）本身也没有可用的形式化框架。"
+    }
+   ]
   }
  },
  "claims": {
@@ -48940,6 +48964,10 @@
   "A8681.claim_12": {
    "original": "Let q>2. Then alpha_{q^2}^H(delta)=alpha_{q^2}^lin(delta) for any delta in [0,1].",
    "plain": "alpha 定义同 claim_7。等式部分已证明；TVZ 下界部分引用 Proposition 2.3，列入 skipped。"
+  },
+  "A8682.claim_1": {
+   "original": "Let $f$ be a min-cost circulation in $G = (V, E \\cup R)$, where the flows on arcs in $R$ are fixed to $1$, and edges $E$ are unconstrained. There exists a circulation $g$ such that the min-cost tour is in the homology class $[g]$ and $g - f$ is an elementary circulation in the base graph $B = (V, E)$.",
+   "plain": "白话：对任意有限简单底图 B、有限弧集 R（带尾/头）、正代价 c，若存在一条可行 tour（SCP 输入隐含可行，这里显式写成存在性前提），且 f 是混合图 G 上的最小代价 circulation（弧上流量固定为 1、边无约束），则存在 circulation g（弧上流量同为 1）以及一条最小代价 tour u，使 u 的净流量等于 g，且 g−f 限制在 B 的边上是一个 elementary circulation（不包含值为 2 的 cycle flow）。读法：tour 用遍历计数表示——每条弧恰好遍历一次、每个顶点出入次数平衡、支撑连通，等价于一条欧拉回路；同调类 [g] 指净流量等于 g 的全部 tour；min-cost tour 指总代价最小的可行 tour。修复（desk-ai issue 7315）：原文第 2 节明言“For simplicity, we assume that the requests are distinct”，故补假设 Function.Injective (fun a => (aT a, aH a))，即请求弧作为有序对互不相同；原形式化对任意 aT、aH 量化，覆盖了重复请求的多重集，比印刷版更强。"
   }
  }
 }
