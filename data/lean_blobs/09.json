@@ -22773,6 +22773,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Lemma 9.3 in Section 9 says P determines at most n^(d^2) regions, but the Lean counterexample at d=1, n=3 needs four incidence patterns, not three, because boundary points of the intervals are included. This is a constant-factor/boundary-stratum slip: the standard arrangement bound is O_d(n^(d^2)) (for example 2^d n^(d^2)), which suffices for the paper's later union-bound use. The lemma is used only for the tightness result (Theorem 1.7), not for the main theorem Theorem 1.8, which is unaffected and whose scope survives the repair.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1515/crelle.2011.157",
+      "venue": "Journal für die reine und angewandte Mathematik (Crelles Journal)",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "d=1, n=3, P=(0, 1, 2)\nx=-1: membership in [0,1],[1,2],[0,2] = (False, False, False)\nx=0: membership in [0,1],[1,2],[0,2] = (True, True, False)\nx=1/2: membership in [0,1],[1,2],[0,2] = (True, True, False)\nx=1: membership in [0,1],[1,2],[0,2] = (True, True, True)\nx=3/2: membership in [0,1],[1,2],[0,2] = (False, True, True)\nx=2: membership in [0,1],[1,2],[0,2] = (False, True, True)\nx=3: membership in [0,1],[1,2],[0,2] = (False, False, False)\nexact number of distinct simplex-membership collections = 4\nprinted upper bound n^(d^2) = 3\nAny region can contain only points with one fixed membership collection, so at least as many regions as distinct collections are required.\nPrinted statement fails: required regions > n^(d^2).\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# Paper's setting: d = 1, P has n = 3 distinct points.\nd = 1\nn = 3\nP = (Fraction(0), Fraction(1), Fraction(2))\n\n# In dimension d=1, a simplex with vertices in P has d+1=2 vertices.\n# Its closed convex hull is the closed interval between its two endpoints.\nsimplices = list(combinations(P, d + 1))\n\ndef membership_signature(x: Fraction):\n    \"\"\"Exact collection of simplices whose convex hull contains x.\"\"\"\n    return tuple(min(S) <= x <= max(S) for S in simplices)\n\n# The endpoints 0,1,2 partition the real line into finitely many pieces\n# on which the membership signature is constant.  Test every piece:\n#   (-inf,0), {0}, (0,1), {1}, (1,2), {2}, (2,inf).\nprobes = (\n    Fraction(-1),          # (-inf, 0)\n    Fraction(0),           # {0}\n    Fraction(1, 2),        # (0, 1)\n    Fraction(1),           # {1}\n    Fraction(3, 2),        # (1, 2)\n    Fraction(2),           # {2}\n    Fraction(3),           # (2, inf)\n)\n\nsignatures = [(x, membership_signature(x)) for x in probes]\ndistinct_signatures = {sig for _, sig in signatures}\n\n# Printed bound: n^(d^2).\nprinted_bound = n ** (d * d)\n\nprint(f\"d={d}, n={n}, P={tuple(int(p) if p.denominator == 1 else str(p) for p in P)}\")\nfor x, sig in signatures:\n    print(f\"x={x}: membership in [0,1],[1,2],[0,2] = {sig}\")\nprint(f\"exact number of distinct simplex-membership collections = {len(distinct_signatures)}\")\nprint(f\"printed upper bound n^(d^2) = {printed_bound}\")\nprint(\"Any region can contain only points with one fixed membership collection, \"\n      \"so at least as many regions as distinct collections are required.\")\n\nif len(distinct_signatures) > printed_bound:\n    print(\"Printed statement fails: required regions > n^(d^2).\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"Printed statement does not fail on this instance.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 9 节的引理 9.3，在 d=1、n=3、P={0,1,2} 时，可区分这些单纯形包含关系的区域数上界应为 n^(d^2)=3，实际至少为 4。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A3559.claim_1": {
@@ -42352,6 +42386,40 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample refutes the [0,1] specialization stated in Remark 3.1(iii): taking f=id and e1=a=e2=0, the printed formula fails to return x for x≥a, so twoAt fails. This is only an equality/boundary defect (failure when a=c<top, while a<c or a=top is repaired), not a substantive failure of the additive-generator constructions. Likewise, Theorems 3.1 and 3.2 and Corollary 3.1 survive after excluding or repairing this degenerate endpoint, which none of the intended applications needs.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00500-025-10674-0",
+      "venue": "Soft Computing",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: L=[0,1], f(x)=x, e1=a=e2=0 (exact Fractions).\nCondition (i) holds: its premise forces x=y=0, and the required value is f(0)=0 in Ran(f).\nTake x=1 >= a=0. The 2-uninorm identity requires U(e2,x)=x.\nActual U(e2=0, x=1) = 0; required right-hand side x = 1.\nThus the claimed operation fails the defining upper-identity condition.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Exact arithmetic throughout; no floating point is used.\n# Instance from the Lean refutation:\n#   L = [0, 1], f(x) = x, e1 = a = e2 = 0.\n#\n# The paper defines f^{(-1)} as the pseudo-inverse of the injective\n# increasing function f.  For f(x)=x on [0,1], f^{(-1)}(t)=t whenever\n# t is in the range [0,1]; for t<0 its infimum definition gives 0.\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\n\ndef f(x: Fraction) -> Fraction:\n    return x\n\ndef f_inv(t: Fraction) -> Fraction:\n    # t in Ran(f) = [0,1].\n    if ZERO <= t <= ONE:\n        return t\n    # If t < 0, {x in [0,1] : f(x) > t} is all of [0,1], with infimum 0.\n    if t < ZERO:\n        return ZERO\n    raise ValueError(\"Pseudo-inverse undefined here\")\n\n# Chosen parameters, all as elements of [0,1].\ne1 = ZERO\na = ZERO\ne2 = ZERO\nfa = f(a)\nfe2 = f(e2)\n\ndef U(x: Fraction, y: Fraction) -> Fraction:\n    \"\"\"The operation printed in Remark 3.1(iii).\"\"\"\n    assert ZERO <= x <= ONE and ZERO <= y <= ONE\n    fx, fy = f(x), f(y)\n\n    # First printed branch:\n    # (fx,fy) in [-inf,0]^2 or [0,f(a)]^2.\n    if (fx <= ZERO and fy <= ZERO) or (\n        ZERO <= fx <= fa and ZERO <= fy <= fa\n    ):\n        return f_inv(min(fx + fy, fa))\n\n    # Second printed branch:\n    # (f(a),+inf] x [0,f(a)] or its transpose.\n    if (fa < fx and ZERO <= fy <= fa) or (\n        ZERO <= fx <= fa and fa < fy\n    ):\n        return a\n\n    # Third printed branch:\n    # (f(e2),+inf]^2,\n    # (f(e2),+inf] x (f(a),f(e2)],\n    # or (f(a),f(e2)] x (f(e2),+inf].\n    if (\n        (fe2 < fx and fe2 < fy)\n        or (fe2 < fx and fa < fy <= fe2)\n        or (fa < fx <= fe2 and fe2 < fy)\n    ):\n        return f_inv(max(fx, fy))\n\n    # Otherwise.\n    return f_inv(min(fx, fy))\n\n# Check the hypotheses of the paper's instance exactly.\n# f is injective and increasing, f(e1)=0, and 0<=e1<=a<=e2<=1.\nassert f(ZERO) == ZERO\nassert e1 <= a <= e2 <= ONE\n\n# Condition (i) of Theorem 3.1:\n# On [0,1], f(x)=x >= 0 and f(a)=0.  Thus the premise\n# (f(x),f(y)) in [0,f(a)]^2 union [-inf,0]^2 forces x=y=0.\n# Then min(f(x)+f(y),f(a)) = 0 = f(0), which is in Ran(f).\nassert min(f(ZERO) + f(ZERO), fa) == f(ZERO)\n\n# A 2-uninorm must satisfy U(e2, x) = x for every x >= a.\n# Take x = 1 >= a = 0 and compute both sides exactly.\nx = ONE\nactual = U(e2, x)\nrequired = x\n\nprint(\"Instance: L=[0,1], f(x)=x, e1=a=e2=0 (exact Fractions).\")\nprint(\"Condition (i) holds: its premise forces x=y=0, and the required value is f(0)=0 in Ran(f).\")\nprint(f\"Take x=1 >= a=0. The 2-uninorm identity requires U(e2,x)=x.\")\nprint(f\"Actual U(e2=0, x=1) = {actual}; required right-hand side x = {required}.\")\nprint(\"Thus the claimed operation fails the defining upper-identity condition.\")\n\nfailed = (actual != required)\nif failed:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Remark 3.1(iii)，在 L=[0,1]、f(x)=x、e_1=a=e_2=0 时，U(e_2,1) 应为 1，实际是 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5183.claim_1": {

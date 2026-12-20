@@ -46607,6 +46607,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Example 4.9 the printed claim that S(u_m,u_k)=1-e^{-min(m,k)} \"for general m,k\" omits the case m=k: when m=k, S(u_m,u_m)=1, as the Lean refutation shows. The surrounding computation and Cauchy-net argument only use distinct m,k (off-diagonal pairs), for which the formula is correct, and the infimum is still 1-e^{-n}. Thus the intended statement is repair-restorable by excluding m=k or handling the diagonal separately, and the main Theorem 3.11 is not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to Example 4.9's stated general-m,k similarity:\n  Choose m = k = 1 with the paper's definition\n  u_n(x) = exp(x) on [-n,0], and 0 otherwise.\n  Then u_1(x) = u_1(x) for every real x.\n\nActual computation from the paper's definition:\n  sup_x |u_1(x) - u_1(x)| = 0\n  S_Luk(u_1, u_1) = 1 - 0 = 1  (exact Fraction)\n\nPrinted general formula at m = k = 1:\n  predicted S = 1 - exp(-min(1,1)) = 1 - exp(-1).\nExact rational alternating-series enclosure of exp(-1):\n  63633137/172972800 < exp(-1) < 16019531/43545600\nTherefore exp(-1) > 0, so the printed value 1 - exp(-1) is\nstrictly less than 1, whereas the actual value is exactly 1.\n(For m != k the paper's exp(-min(m,k)) distance formula is valid;\n the diagonal m = k is the failing case.)\n\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n\ndef exp_minus_one_bounds(n_even: int = 12):\n    \"\"\"\n    Return rational lower and upper bounds for exp(-1).\n\n    exp(-1) = sum_{k=0}^infty (-1)^k / k! is an alternating series\n    with decreasing positive terms. Two consecutive partial sums\n    therefore bracket the exact value.\n    \"\"\"\n    assert n_even % 2 == 0\n    current = Fraction(0, 1)\n    factorial = 1\n    s_even = None\n    s_odd = None\n\n    for k in range(n_even + 2):\n        if k > 0:\n            factorial *= k\n        term = Fraction(1 if k % 2 == 0 else -1, factorial)\n        current += term\n        if k == n_even:\n            s_even = current\n        elif k == n_even + 1:\n            s_odd = current\n\n    return min(s_even, s_odd), max(s_even, s_odd)\n\n\ndef main() -> None:\n    # The printed claim says:\n    #   S_Luk(u_m, u_k) = 1 - exp(-min(m, k))\n    # for general positive m, k.\n    # The Lean refutation uses the diagonal instance m = k = 1.\n    m = 1\n    k = 1\n\n    # Paper definition:\n    #   u_n(x) = exp(x) for -n <= x <= 0, and 0 otherwise.\n    # Hence u_m == u_k when m == k.\n    #\n    # By the paper's own reflexivity/identity, or equivalently its\n    # Lukasiewicz formula S_Luk(u,v) = 1 - sup_x |u(x)-v(x)|,\n    # the actual values are:\n    actual_sup_distance = Fraction(0, 1)       # because u_1 - u_1 == 0\n    actual_S = Fraction(1, 1) - actual_sup_distance\n\n    # The printed right-hand side at m = k = 1 is 1 - exp(-1).\n    # exp(-1) is transcendental, so compare exactly using rational bounds.\n    lower, upper = exp_minus_one_bounds()\n\n    # Alternating-series bounds establish 0 < exp(-1) < 1 without floats.\n    positive_exp = lower > Fraction(0, 1)\n    exp_less_than_one = upper < Fraction(1, 1)\n\n    # Thus printed RHS = 1 - exp(-1) < 1 = actual S.\n    fails = (\n        m == k\n        and actual_S == Fraction(1, 1)\n        and positive_exp\n        and exp_less_than_one\n    )\n\n    print(\"Counterexample to Example 4.9's stated general-m,k similarity:\")\n    print(\"  Choose m = k = 1 with the paper's definition\")\n    print(\"  u_n(x) = exp(x) on [-n,0], and 0 otherwise.\")\n    print(\"  Then u_1(x) = u_1(x) for every real x.\")\n    print()\n    print(\"Actual computation from the paper's definition:\")\n    print(f\"  sup_x |u_1(x) - u_1(x)| = {actual_sup_distance}\")\n    print(f\"  S_Luk(u_1, u_1) = 1 - 0 = {actual_S}  (exact Fraction)\")\n    print()\n    print(\"Printed general formula at m = k = 1:\")\n    print(\"  predicted S = 1 - exp(-min(1,1)) = 1 - exp(-1).\")\n    print(\"Exact rational alternating-series enclosure of exp(-1):\")\n    print(f\"  {lower} < exp(-1) < {upper}\")\n    print(\"Therefore exp(-1) > 0, so the printed value 1 - exp(-1) is\")\n    print(\"strictly less than 1, whereas the actual value is exactly 1.\")\n    print(\"(For m != k the paper's exp(-min(m,k)) distance formula is valid;\")\n    print(\" the diagonal m = k is the failing case.)\")\n    print()\n    print(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 4 节的例 4.9（ex:cauchy-not-complete）中的一般 m,k 相似度陈述，在 m=k=1 时，S_Luk(u_1,u_1) 按该陈述应为 1-e^(-1)，实际按论文定义为 1。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5510.claim_35": {

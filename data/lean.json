@@ -90054,7 +90054,56 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem (thm:final-result)",
+     "Theorem (thm:X-main)",
+     "Theorem (main-theorem)",
+     "Theorem (thm:span-is-maximal)",
+     "Theorem (thm:cosets-span)",
+     "Theorem (thm:span-is-disjoint-union)",
+     "Lemma (Schur's Lemma)",
+     "Theorem (product-is-convolution)",
+     "Theorem (thm:hoffman-linear)",
+     "Theorem (thm:Xhoffman)",
+     "Theorem (thm:spechtmodules)",
+     "Theorem (thm:young-rule)",
+     "Theorem (thm:branching-rule)",
+     "Theorem (thm:transpose-sign)",
+     "Lemma (thm:dimension-for-short-2)",
+     "Lemma (lemma:kostka)",
+     "Lemma (thm:dominance-lemma)",
+     "Theorem (thm:minor-is-invertible)",
+     "Theorem (thm:minor-is-invertible-2)",
+     "Corollary (thm:hoffman-calc)",
+     "Lemma (lemma:cycle-measure)",
+     "Theorem (thm:linear-exist)",
+     "Theorem (thm:medreps)",
+     "Lemma (thm:cauchy-schwarz)",
+     "Lemma (thm:high-dimension-eigenvalue)",
+     "Theorem (thm:yeven-is-ok)",
+     "Theorem (thm:yodd-is-ok)",
+     "Theorem (thm:y-is-ok)",
+     "Theorem (thm:linear-combination-is-union)",
+     "Theorem (thm:linear-second-proof-1)",
+     "Corollary (Boolean V_1)",
+     "Theorem (thm:genbirkhoff)"
+    ],
+    "missing": [
+     "Lemma (Schur's Lemma)",
+     "Theorem (thm:spechtmodules)",
+     "Theorem (thm:transpose-sign)",
+     "Lemma (lemma:kostka)",
+     "Lemma (lemma:cycle-measure)",
+     "Corollary (Boolean V_1)"
+    ],
+    "main": "Theorem (thm:final-result)",
+    "at": "2026-12-20T05:17:04Z"
+   }
   },
   "A7465": {
    "id": "A7465",
@@ -144774,28 +144823,40 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "ai_equiv": {
     "tries": 1
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Too Many Requests",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "笔误",
-      "reason": "The printed Hoeffding–Azuma inequality (Proposition prop:ha) assumes |Z_i−Z_{i−1}| ≤ c_i but gives exponent −2λ²/Σc_i²; the Lean refutation is a one-step ±1 martingale with c_1 = λ = 1, whose lower-tail probability is 1/2 while the printed bound is e^{-2}. In this convention the standard inequality is exp(−λ²/(2Σc_i²)), a factor of four in the exponent (equivalently, the increment interval has width 2c_i), so this is a constant slip. The paper uses the inequality in Lemma thm:concentration toward Theorem 1, but only the numerical constants in that argument need retuning; the main theorem and its scope are not affected.",
-      "provider": "peer",
-      "model": "deepseek-v4.1-flash"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2024.199.2.8",
+      "venue": "Annals of Mathematics",
+      "year": 2024,
+      "checked": true
      }
-    ],
-    "key": "Sub.S8066.refute_claim_5"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第3.1节中的 Hoeffding–Azuma 不等式（命题 prop:ha），在 k=1、λ=1、c_1=1 且 Z_1-Z_0 以各 1/2 概率取 ±1 时，所要求的上界应为 exp(-2)（<1/2），而事件 {Z_1-Z_0≤-1} 的概率实际是 1/2。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A2686.claim_6": {
@@ -298213,7 +298274,7 @@
    "attached": true,
    "notified": "2026-12-14T01:22:11Z",
    "frozen_at": "2026-12-14T08:53:15Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -298221,8 +298282,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:38:59Z",
    "second_redos": 3,
@@ -298251,18 +298312,30 @@
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Too Many Requests",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "轻微",
-      "reason": "Theorem A.1's printed bound uses exp(-M)M, which vanishes at M=0; taking f=1 and h=X makes the short-interval mean square bounded below while the right-hand side tends to zero, refuting the statement as printed. This is a boundary/pretentious failure: replacing the factor by exp(-M), as noted after Proposition A.3 in the paper, or imposing M≥1 repairs it. The paper's main theorem is not affected, since its applications of Appendix A occur in the large-M regime (e.g. W≤exp(M/3)).",
-      "provider": "peer",
-      "model": "deepseek-v4.1-flash"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.2140/ant.2015.9.2167",
+      "venue": "Algebra & Number Theory",
+      "year": 2015,
+      "checked": true
      }
-    ],
-    "key": "Audit.A3408.refute_claim_4"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文附录A的定理A.1，在 f(n)≡1 且 X=h 取整数时，M(f;X) 应为 0，而实际左端归一化短区间平方平均恒为 1，且右端三项之和随 X→∞ 趋于 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A3408.claim_5": {
@@ -346554,7 +346627,7 @@
    },
    "attached": true,
    "frozen_at": "2026-12-14T06:50:04Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -346562,8 +346635,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -346592,18 +346665,30 @@
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Too Many Requests",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "笔误",
-      "reason": "Lemma 9.3 in Section 9 says P determines at most n^(d^2) regions, but the Lean counterexample at d=1, n=3 needs four incidence patterns, not three, because boundary points of the intervals are included. This is a constant-factor/boundary-stratum slip: the standard arrangement bound is O_d(n^(d^2)) (for example 2^d n^(d^2)), which suffices for the paper's later union-bound use. The lemma is used only for the tightness result (Theorem 1.7), not for the main theorem Theorem 1.8, which is unaffected and whose scope survives the repair.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1515/crelle.2011.157",
+      "venue": "Journal für die reine und angewandte Mathematik (Crelles Journal)",
+      "year": 2012,
+      "checked": false
      }
-    ],
-    "key": "Audit.A3555.refute_claim_2"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第 9 节的引理 9.3，在 d=1、n=3、P={0,1,2} 时，可区分这些单纯形包含关系的区域数上界应为 n^(d^2)=3，实际至少为 4。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A3555.claim_3": {
@@ -367258,7 +367343,7 @@
    },
    "attached": true,
    "frozen_at": "2026-12-14T08:44:43Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 4,
     "revived": 2
@@ -367267,24 +367352,36 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "ai_equiv": {
     "tries": 2
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Too Many Requests",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "轻微",
-      "reason": "The false statement is the illustrative remark after Theorem 4.2: for v = 1 + ab in F₂D_{2k}, k > 2, the paper asserts v² ≠ 0 while C_v is self-dual. The Lean refutation shows already for k = 3 that v² = 0 (indeed (ab)² = 1 in characteristic 2, so this holds for every k), although C_v remains self-dual. The paper's main construction and Theorem 4.2 do not rely on this remark, so the paper's main contributions survive.",
-      "provider": "peer",
-      "model": "deepseek-v4.1-flash"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-017-0440-7",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2018,
+      "checked": false
      }
-    ],
-    "key": "Audit.A3616.refute_claim_13"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第 4 节的 Remark（Theorem 4.2 之后），在 k=3、D_{2k}=D_6、v=1+ab 时，(1e_{D_{2k}}+ab)^2 应为非零，实际是 0（而算得的 C_v 为自对偶码）。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A3616.claim_14": {
@@ -519740,11 +519837,11 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "second_authors": [
     "manganese-ds"
    ],
@@ -519754,18 +519851,30 @@
    },
    "second_redos": 1,
    "second_redone": "2026-12-18T11:07:43Z",
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Unknown Error",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "笔误",
-      "reason": "The false result is the recalled Wang–Zhang theorem printed as Theorem 4.2 in §4. Its right-hand side uses binom(n,k), even though the forbidden-intersection sum counts l-subsets and the hypothesis assumes binom(n,k) ≤ binom(n,l); replacing that single k by l gives the intended true statement. The Lean counterexample n=6, k=2, l=3, q=1 breaks the printed bound but satisfies the corrected binom(n,l) bound. This side theorem is not used in the proof of the main Theorem 1.4 or Corollary 1.5, which remain unaffected.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00493-021-4839-4",
+      "venue": "COMBINATORICA",
+      "year": 2022,
+      "checked": false
      }
-    ],
-    "key": "Audit.A4123.refute_claim_16"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第4节的定理4.2，在 n=6、k=2、l=3、q=1 时，所允许的 |A|+|B| 上界应为 12，而所构造的非空 cross-1-intersecting  families 的 |A|+|B| 实际是 15。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A4123.claim_17": {
@@ -526928,7 +527037,7 @@
    "severity": "实质性",
    "ai_misformal": {
     "tries": 2,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    },
    "second_authors": [
     "ff66ccff"
@@ -564814,29 +564923,41 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 0,
     "escalate": true
    },
    "second_redos": 1,
    "second_redone": "2026-12-18T11:07:43Z",
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Too Many Requests",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "笔误",
-      "reason": "In Equation (9) of the proof of Theorem 3, the third sum should be over v ∈ B of |Γ(v) ∩ A| (= e(A,B)), not over v ∈ A of |Γ(v) ∩ A|; this is an index/set slip. The surrounding text already identifies the quantity as e(A,B), and the subsequent equality analysis requires counting common neighbors for nonadjacent vertices, confirming the intended expression. The corrected chain is valid, so the paper's main Theorem 3 is not affected.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2007.07.010",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2007,
+      "checked": false
      }
-    ],
-    "key": "Audit.A4299.refute_claim_38"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第2节定理3证明中的式(9)，在 n=3、G=K3、k=l=1、u为任一顶点时，Σ_{v∈A}|Γ(v)∩A| 应为 e(A,B)=0，实际是 2。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A4299.claim_39": {
@@ -573564,7 +573685,7 @@
    },
    "ai_misformal": {
     "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    }
   },
   "A4346.claim_13": {
@@ -601048,7 +601169,7 @@
    "severity": "轻微",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
    },
    "judge_tries": 1,
    "judge": {
@@ -601141,7 +601262,7 @@
    "severity": "轻微",
    "ai_misformal": {
     "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    },
    "judge_tries": 1,
    "judge": {
@@ -622029,26 +622150,38 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_equiv": {
     "tries": 1
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Unknown Error",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "轻微",
-      "reason": "The Lean counterexample refutes the [0,1] specialization stated in Remark 3.1(iii): taking f=id and e1=a=e2=0, the printed formula fails to return x for x≥a, so twoAt fails. This is only an equality/boundary defect (failure when a=c<top, while a<c or a=top is repaired), not a substantive failure of the additive-generator constructions. Likewise, Theorems 3.1 and 3.2 and Corollary 3.1 survive after excluding or repairing this degenerate endpoint, which none of the intended applications needs.",
-      "provider": "peer",
-      "model": "deepseek-v4.1-flash"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00500-025-10674-0",
+      "venue": "Soft Computing",
+      "year": 2025,
+      "checked": false
      }
-    ],
-    "key": "Audit.A5169.refute_claim_20"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第 3 节的 Remark 3.1(iii)，在 L=[0,1]、f(x)=x、e_1=a=e_2=0 时，U(e_2,1) 应为 1，实际是 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5169.claim_21": {
@@ -663336,23 +663469,32 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Too Many Requests",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "轻微",
-      "reason": "Example 4.9 (p.9) is wrong only on the diagonal m=n: u_n−u_n is zero, so the supremum norm is 0 (and S_Luk is 1), not e^{−n}. For m>n the stated exponential value is correct, and the diagonal is harmless in the later infimum over m,k≥n, so the Cauchy-net argument retains its conclusion. The desk's main theorem, Theorem 3.11, is unaffected, as are the paper's principal completeness contributions.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+   "severity": "轻微",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
      }
-    ],
-    "key": "Audit.A5510.refute_claim_22"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第4节的 Example 4.9，在 m=n=1 时，无穷范数 ||u_m-u_n||_infty 按打印公式应为 e^{-1}，实际是 0。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5510.claim_23": {
@@ -663395,23 +663537,32 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Unknown Error",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "笔误",
-      "reason": "In Example 4.9 the printed claim that S(u_m,u_k)=1-e^{-min(m,k)} \"for general m,k\" omits the case m=k: when m=k, S(u_m,u_m)=1, as the Lean refutation shows. The surrounding computation and Cauchy-net argument only use distinct m,k (off-diagonal pairs), for which the formula is correct, and the infimum is still 1-e^{-n}. Thus the intended statement is repair-restorable by excluding m=k or handling the diagonal separately, and the main Theorem 3.11 is not affected.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+   "severity": "笔误",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
      }
-    ],
-    "key": "Audit.A5510.refute_claim_23"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第 4 节的例 4.9（ex:cauchy-not-complete）中的一般 m,k 相似度陈述，在 m=k=1 时，S_Luk(u_1,u_1) 按该陈述应为 1-e^(-1)，实际按论文定义为 1。",
+    "at": "2026-12-20T05:17:05Z",
+    "passed": true,
+    "publish_at": "2026-12-20T05:17:05Z"
    }
   },
   "A5510.claim_24": {
@@ -664641,7 +664792,20 @@
     "step": "gate_wait"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
-   "severity": "实质性"
+   "severity": "实质性",
+   "judge_tries": 0,
+   "judge_error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
+   "judge_held": {
+    "votes": [
+     {
+      "severity": "实质性",
+      "reason": "Proposition 3.2 is genuinely false, not a slip: the Lean jump construction satisfies all its hypotheses—continuous conorm, strictly increasing f with idempotent f(0+), single summand, associated range gaps, and semigroup on the range—yet violates D1 (and hence D2 and D5). The same jump family gives a border-continuous generated t-conorm while D678 fails, so Proposition 4.1 and the iff stated in Theorem 4.1 are affected for an infinite family of parameters rather than only a degenerate case.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "key": "Audit.A5546.refute_claim_3"
+   }
   },
   "A5546.claim_4": {
    "id": "A5546.claim_4",
@@ -665808,7 +665972,20 @@
     "step": "gate_wait"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
-   "severity": "实质性"
+   "severity": "实质性",
+   "judge_tries": 0,
+   "judge_error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
+   "judge_held": {
+    "votes": [
+     {
+      "severity": "实质性",
+      "reason": "The Lean counterexample (jumpS/jumpLift with a=1/2) satisfies the hypotheses of Proposition 3.2, including the single Archimedean summand and semigroup condition, but violates D1 because values just above the excluded gap combine with the gap idempotent to land at 1∈M\\C. The construction also yields a border-continuous generated conorm with no D6 row/triple decomposition, directly refuting Theorem 4.1’s claimed equivalence, so the error is not confined to a harmless boundary slip or unused side result.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "key": "Audit.A5546.refute_claim_35"
+   }
   },
   "A5546.claim_36": {
    "id": "A5546.claim_36",
@@ -665853,7 +666030,20 @@
     "step": "gate_wait"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
-   "severity": "实质性"
+   "severity": "实质性",
+   "judge_tries": 0,
+   "judge_error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
+   "judge_held": {
+    "votes": [
+     {
+      "severity": "实质性",
+      "reason": "The paper uses Proposition 3.2(D2) in Proposition 4.1 to derive the necessary conditions (D6)–(D8) for Theorem 4.1. The Lean counterexample satisfies the paper's generating assumptions and produces a border-continuous t-conorm, yet violates (D2) (and (D1)) and also fails (D6)/(D7)/(D8), so the necessity direction of Theorem 4.1 itself fails rather than merely containing a typo or a degenerate exception.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "key": "Audit.A5546.refute_claim_36"
+   }
   },
   "A5546.claim_37": {
    "id": "A5546.claim_37",
@@ -697382,7 +697572,7 @@
    "severity": "轻微",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试"
    },
    "judge_tries": 1,
    "judge": {
@@ -738068,8 +738258,15 @@
    "label": "Theorem (one-intersecting)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7464,
+     "verdict": "problem",
+     "at": "2026-12-20T05:17:04Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -738078,7 +738275,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-20T05:17:04Z"
   },
   "A7464.claim_2": {
    "id": "A7464.claim_2",
@@ -738088,8 +738286,15 @@
    "label": "Theorem (thm:final-result)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7464,
+     "verdict": "ok",
+     "at": "2026-12-20T05:17:04Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -738098,7 +738303,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-20T05:17:04Z"
   },
   "A7464.claim_3": {
    "id": "A7464.claim_3",
@@ -738108,8 +738314,15 @@
    "label": "Theorem (thm:X-main)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7464,
+     "verdict": "ok",
+     "at": "2026-12-20T05:17:04Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -738118,7 +738331,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-20T05:17:04Z"
   },
   "A7464.claim_4": {
    "id": "A7464.claim_4",
@@ -738128,8 +738342,15 @@
    "label": "Theorem (main-theorem)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7464,
+     "verdict": "ok",
+     "at": "2026-12-20T05:17:04Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -738138,7 +738359,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-20T05:17:04Z"
   },
   "A7465.claim_1": {
    "id": "A7465.claim_1",
@@ -763223,22 +763445,22 @@
   "version": 1,
   "parts": {
    "lean_archive.json": "c5accf43f2f46f3e108648e6ba682d73076d6fdf98197c95690b6b715ae81489",
-   "lean_blobs/00.json": "90fc60029c01a5eddad64560c31476679a600fee9e1620524d5b4ee06dc98097",
-   "lean_blobs/01.json": "01775df69518cbed804e7eaf5e6bcdffde0acbfb1c38dd86cef9623db33bd245",
+   "lean_blobs/00.json": "4c5d1785ed8080727449fe0d96a21affd69d3ae832e46d8da5c2b557e330635c",
+   "lean_blobs/01.json": "0505d8e307cabadeb5fdebc0ce7fca3579fe06c1dbae80beb7ad801e059856a8",
    "lean_blobs/02.json": "e42c1a1876283ff7d818c0451774e31e6b16c829624bc58cbe6a6442f7820496",
    "lean_blobs/03.json": "cbeade69c9d22700369c44b95c0adeb50a7896057ed890c38c509f1e8e39655a",
-   "lean_blobs/04.json": "0ff17f12045395b939ac9f06df7d5e1d89c27484f9992ccee89458f12a12817c",
-   "lean_blobs/05.json": "0e530ba06ec371bb31a28e31755d5ee1c204ea4af8a093c6d3e7eb2a485c7fe0",
+   "lean_blobs/04.json": "05fa4965bcc8f587a8c77c52852952a7221c1d6088b54956e72cb3506a0fbb4d",
+   "lean_blobs/05.json": "a35e7a509721b372b0d2a88a132a61f468a1b3e3cd7555ada0d6a01ebaa58634",
    "lean_blobs/06.json": "342a68554bae68c944c490d785f42e2ae85a5ceb204811a384740045e6b7fee2",
-   "lean_blobs/07.json": "951778106063fe5b5623565b18ad48ab7b87aab159e05c1c6e2916bb10f90934",
-   "lean_blobs/08.json": "092acc1ed8d90582f58ea624891654bbf95e645146e8a858bf217a1ee6c291cf",
-   "lean_blobs/09.json": "c46bec560ee985085dd26005affd522448b8bc36446f2f959ed2b8cd5d6db8fc",
-   "lean_blobs/0a.json": "df78658d339bd48328bd37d7c7a8e7aecb68e718ed6f8ec0b62f0ab0c508d171",
+   "lean_blobs/07.json": "fff7e99ef213c9c817e2eec9dbe4addb6e080e68f85057160af3c64daf1b89df",
+   "lean_blobs/08.json": "74261c2efd7b8227a41b1c88723ec350e5b35eb69fa1fc8acca21564b9c74f53",
+   "lean_blobs/09.json": "be7d3b214b4c98dab81fe70405347203f6ded9c1b28b9856bde47139769853f3",
+   "lean_blobs/0a.json": "7269caf12de2e4d581aa33db91b4ff70d0e9b06fb190f55e814afa2df5e08115",
    "lean_blobs/0b.json": "c3c6d11cf1e9e51b4dfad557f0929571162f78038d5596026d417417f010c94e",
    "lean_blobs/0c.json": "9762e4b545e909e44f00a0fc4cb49c00887c214820a3a411d18dff26d7d99e88",
    "lean_blobs/0d.json": "f7011275db5f5838a5967049b96a5f44a3c011b96fa13741897a972b53b1d9aa",
-   "lean_blobs/0e.json": "d039b2c630c2bf2a18601bc9c8ad450a5056e88b4ab2f88180a8230555bc5dbd",
-   "lean_blobs/0f.json": "76babaab990ee2acf60f5b4c52fd61edc9b7033d97c737408c01d6e71938cf0d"
+   "lean_blobs/0e.json": "38a051069a5641aa38452c6accff40ffb2e53ecfd21584235b8055fad94b8beb",
+   "lean_blobs/0f.json": "5034227d84813e21beadbfc58f52695fd0e60cc3d421c49df2a0fa94bcdb7f31"
   }
  }
 }
