@@ -50777,7 +50777,17 @@
   },
   "A8255.claim_18": {
    "original": "p. 16. Strip creators, uniqueness and parity counts.",
-   "plain": "除标记条带外每条下降条带由唯一 N 或 S 主格创建，每条上升条带对应唯一 E 或 W 主格，并给出条带总数。"
+   "plain": "除标记条带外每条下降条带由唯一 N 或 S 主格创建，每条上升条带对应唯一 E 或 W 主格，并给出条带总数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8255,
+     "verdict": "ok",
+     "note": "The paper asserts that every other descending strip contains a unique N- or S-labeled stem cell, every ascending strip contains a unique E- or W-labeled stem cell, and i odd and j even nodes give i+1 descending strips and j ascending strips. The Lean uniqueness statements and cardinality equalities match those assertions.",
+     "readback": "For every marked construction from a ternary tree T to a fish F with marked descending strip Q, every descending strip other than Q has exactly one associated tree node whose image is a stem cell reachable along that strip and whose direction label is N or S; every ascending strip has exactly one such node with label E or W; and the numbers of descending and ascending strips equal the numbers of odd- and even-abscissa nodes, respectively, with one extra descending strip.",
+     "at": "2026-12-20T18:56:22Z"
+    }
+   ]
   },
   "A8255.claim_25": {
    "original": "p. 23. Counts for i+1 even and j odd nodes.",
@@ -50800,6 +50810,34 @@
   "A8297.claim_10": {
    "original": "p. 11. Automorphism after removing wz interchanges {u,w} and {v,z}.",
    "plain": "在给定的四点边与非边条件下，删去 wz 后若有自同构互换两对点，分别补 uw 或 vz 得到的两个图有相同染色对称函数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8297,
+     "verdict": "ok",
+     "note": "The paper states: `H = (V(G), E(G) ∪ {uw})` and `J = (V(G), E(G) ∪ {vz})` `have the same chromatic symmetric function` under the stated automorphism condition. The Lean claim preserves all six edge-presence or edge-absence clauses and both unordered-pair image conditions; equality for every finite colour set and every integer specialization determines the symmetric function.",
+     "readback": "For every graph G and vertices u, v, w, z with uz, wz and vw edges and uw, vz and uv non-edges, if G with edge wz removed has an automorphism sending the unordered pair {u,w} to {v,z} and {v,z} to {u,w}, then, after adjoining uw or adjoining vz, the resulting graphs have equal chromatic symmetric functions; the Lean conclusion expresses this as equality of all finite-colour weighted proper-colouring sums.",
+     "at": "2026-12-20T18:56:22Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8297,
+    "at": "2026-12-20T18:56:22Z",
+    "module": "Audit.A8297",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -50822,6 +50860,34 @@
   "A8297.claim_12": {
    "original": "p. 13. θ for two edges, both the i=k and i>k cases.",
    "plain": "给定两条边各自切开的两块大小，按较小块大小是否相等分类，给出双边切分后的所有可能。多重集消除分量的排列次序。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8297,
+     "verdict": "ok",
+     "note": "The paper states: `If k=i then θ_T({e_a,e_b})= re(n-2i, i,i)` and if `k<i` then the result is `either re(n-i-k, i, k) or re(n-i, i-k, k)`. Lean uses multisets, which faithfully represent the printed partitions while ignoring their ordering, and its inequalities ensure the natural-number subtractions do not truncate.",
+     "readback": "Let T be a tree with two distinct edges a and b whose single-edge cuts have component-size partitions (n−i,i) and (n−k,k), with 0 < i,k ≤ n/2 and k ≤ i. If k = i, removing both edges produces component sizes n−2i, i, i; if k < i, removing both produces either sizes n−i−k, i, k or sizes n−i, i−k, k.",
+     "at": "2026-12-20T18:56:22Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8297,
+    "at": "2026-12-20T18:56:22Z",
+    "module": "Audit.A8297",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -50844,6 +50910,34 @@
   "A8297.claim_14": {
    "original": "p. 14. Equal single-edge θ implies repulsion.",
    "plain": "两条不同边的单边切分相等时，不可能同处一条从重心出发的路径。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8297,
+     "verdict": "ok",
+     "note": "The paper states: `If θ_T(e_a)=θ_T(e_b), then e_a and e_b repel.` Since repel is defined as the negation of attract, the Lean conclusion `¬ attracts T a b`, with the required distinct edges, is exactly the printed corollary.",
+     "readback": "For any two distinct edges a and b of a tree T, if deleting a or deleting b yields the same component-size partition, then a and b do not attract each other.",
+     "at": "2026-12-20T18:56:22Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8297,
+    "at": "2026-12-20T18:56:22Z",
+    "module": "Audit.A8297",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
