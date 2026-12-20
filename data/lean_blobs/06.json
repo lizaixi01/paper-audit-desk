@@ -49989,6 +49989,30 @@
   "A7472.claim_2": {
    "original": "Assume $f(x) = f_0(x) + f_1(x)$, where $f_0(\\cdot)$ is continuously differentiable and the directional derivative of $f_1(\\cdot)$ exists at every point $x \\in \\mathcal{X}$. Consider $u_i(x_i,y) = u_{0,i}(x_i,y) + f_1(x)$, where $u_{0,i}(x_i,y)$ satisfies $u_{0,i}(x_i, x) = f_0(x), \\forall x \\in \\mathcal{X}, \\forall i$ and $u_{0,i}(x_i,y) \\ge f_0(y_1,\\ldots,y_{i-1},x_i,y_{i+1},\\ldots,y_n), \\forall x,y \\in \\mathcal{X}, \\forall i$. Then, (B1), (B2), and (B3) hold.",
    "plain": "按印刷版原样形式化：设 $\\mathcal{X} = \\mathcal{X}_1 \\times \\cdots \\times \\mathcal{X}_n$ 为闭凸乘积集，$f = f_0 + f_1$，其中 $f_0$ 连续可微、$f_1$ 在每点沿可行方向的下极限方向导数存在有限；令 $u_i(x_i, y) = u_{0,i}(x_i, y) + f_1(y_{-i}, x_i)$，其中 $u_{0,i}$ 满足对角紧致与块上界条件（印刷版遗漏了 $u_{0,i}$ 连续可微假设）。结论断言 (B1)-(B3) 成立；该印刷版命题可由 $n=1, \\mathcal{X}_0=\\mathbb{R}, f_0=f_1=0, u_{0,0}(x_0,y)=|x_0-y_0|$ 证伪。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7472,
+     "verdict": "ok",
+     "note": "Proposition 2 的两个列式条件并不要求 u₀,i 可微；其证明对 Proposition 1 的引用无法额外成为假设。本版准确保留遗漏，方向导数也按原文的 liminf，而不是普通极限。u_i(x_i,y) 中 f₁ 的 x 按当前第 i 块替换 y 的自然块语义，B2/B3 对应同一替换。 独立双审曾有分歧。Claude 认为 f₁(x) 的 x 未绑定及有限 liminf 属于擅自加条件。 Gemini Helium 第三票裁决为 ok：Claude 的两点异议均未构成对原文数学的实质偏离。第一，原文印刷的 u_i(x_i,y) = u_{0,i}(x_i,y) + f_1(x) 中的 x 是未绑定的排版笔误，在分块子问题语境下唯一合理且能使 (B1)、(B2) 成立的解读就是将 y 的第 i 块替换为 x_i（即 f_1(blockUpdate y i xi)）；第二，原文虽将方向导数定义为 liminf，但在实分析语境下说方向导数“存在”通常指其取有限实数值，因此 Lean 要求 f_1 的 liminf 有限属于常规忠实解读。",
+     "readback": "同一闭凸乘积域上，连续可微的 f₀ 加具有有限下方向导数的 f₁。每个代理 u₀,i 只要求对角等式及对第 i 块替换后 f₀ 的上界。把 f₁ 在同一替换后的向量处加进去，得到 (B1)、(B2) 及块方向导数一致性 (B3)。",
+     "at": "2026-12-20T06:58:42Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 7472,
+    "at": "2026-12-20T06:58:42Z",
+    "module": "Audit.A7472",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
