@@ -75,6 +75,21 @@ export async function fetchPage(key: string, current: Page | undefined, signal: 
   return { page: await verifiedPage(key, stamp, blob), blob }
 }
 
+export async function refreshPage(key: string, current: Page | undefined, signal: AbortSignal) {
+  // 部分浏览器没有 AbortSignal.any。每轮单独计时，超时后仍可重试。
+  const request = new AbortController()
+  const cancel = () => request.abort()
+  if (signal.aborted) cancel()
+  signal.addEventListener('abort', cancel)
+  const timer = setTimeout(cancel, 15_000)
+  try {
+    return await fetchPage(key, current, request.signal)
+  } finally {
+    clearTimeout(timer)
+    signal.removeEventListener('abort', cancel)
+  }
+}
+
 export function usePublishedPage(pathname: string): View | null {
   const key = pathname.replace(/^\/|\/$/g, '') || 'index'
   const files = pages.size ? names.get(key) : undefined
@@ -107,7 +122,7 @@ export function usePublishedPage(pathname: string): View | null {
       busy = true
       show('checking')
       try {
-        const { page, blob } = await fetchPage(key, pages.get(key), AbortSignal.any([signal, AbortSignal.timeout(15_000)]))
+        const { page, blob } = await refreshPage(key, pages.get(key), signal)
         if (signal.aborted) return
         if (page.at < (pages.get(key)?.at || '')) throw Error('Older than local data')
         show('idle', page)
