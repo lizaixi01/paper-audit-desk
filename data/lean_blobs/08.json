@@ -48166,7 +48166,17 @@
   },
   "A7951.claim_2": {
    "original": "[Probabilistic construction] Let $N$ be sufficiently large. Then one can find a random tuple $(\\mathbf{n}_1,\\dots,\\mathbf{n}_k)$ of natural numbers and an event $E$ obeying the following properties: \\begin{itemize} \\item[(i)] With probability $1$, $\\mathbf{n}_1 \\dots \\mathbf{n}_k$ is a perfect square. \\item[(ii)] On the event $E$, one has $\\mathbf{n}_i \\leq N$ for all $i=1,\\dots,k$. \\item[(iii)] One has $\\P(E) \\gg \\frac{1}{\\log^k N}$. \\item[(iv)] For every $1 \\leq i < j \\leq k$, one has $\\P( \\mathbf{n}_i = \\mathbf{n}_j ) = o\\left( \\frac{1}{\\log^k N} \\right)$ as $N \\to \\infty$. \\item[(v)] For any $1 \\leq n \\leq N$ and $i=1,\\dots,k$, one has $\\P( \\mathbf{n}_i = n \\wedge E ) \\ll \\frac{1}{N \\log^k N}$. \\end{itemize}",
-   "plain": "对每个 k≥4，用 k 元组与事件指示值的联合概率分布表示随机构造。保留五项要求，事件概率的下界常数和单点概率的上界常数只依赖于 k。不同坐标碰撞概率在全空间上取，单点上界则要与事件 E 相交。"
+   "plain": "对每个 k≥4，用 k 元组与事件指示值的联合概率分布表示随机构造。保留五项要求，事件概率的下界常数和单点概率的上界常数只依赖于 k。不同坐标碰撞概率在全空间上取，单点上界则要与事件 E 相交。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7951,
+     "verdict": "ok",
+     "note": "The paper states that “one can find a random tuple (n_1,…,n_k) of natural numbers and an event E” satisfying properties (i)–(v), including P(E) ≫ 1/log^k N and P(n_i = n ∧ E) ≪ 1/(N log^k N). The Lean version correctly expands the little-o condition using an arbitrary ε > 0 and eventual bounds, keeps i < j and 1 ≤ n ≤ N, and incorporates the paper's convention that natural numbers start from 1. All denominators are used only eventually at large N, avoiding log 0 or log 1 junk values.",
+     "readback": "For every k ≥ 4, there exist a sequence μ_N of probability measures on k-tuples of positive natural numbers with a distinguished event E, and positive constants c and C, such that for every ε > 0 and all sufficiently large N: the product of the tuple is almost surely a square; E almost surely implies every coordinate is at most N; P(E) ≥ c/(log N)^k; P(n_i = n_j) ≤ ε/(log N)^k for all i < j; and P(n_i = n ∧ E) ≤ C/(N (log N)^k) for every i and every 1 ≤ n ≤ N.",
+     "at": "2026-12-20T14:20:10Z"
+    }
+   ]
   },
   "A7975.claim_11": {
    "original": "p. 5. Disjoint A₁,…,Aₖ, (q+1)-colouring φ on ⋃ E(Aᵢ), ℓφ(Aᵢ)≤r. Extension φ′ to E(⋃ Aᵢ) with ℓφ′(⋃ Aᵢ) ≤ q(r+1)⌈k^(1/q)⌉.",
