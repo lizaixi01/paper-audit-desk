@@ -48534,6 +48534,30 @@
   "A8198.claim_3": {
    "original": "The vector $D^*h$ obeys the following cone constraint, $\\|D_{T_0^c}^*h\\|_1 \\leq 2\\|D_{T_0^c}^*f\\|_1 + \\|D_{T_0}^*h\\|_1$.",
    "plain": "在 Theorem 1.4 的上下文（$s > 0$，$D$ 为紧框架，$\\varepsilon \\ge 0$，$\\|z\\|_2 \\le \\varepsilon$，$\\hat{f}$ 为 $(P_1)$ 对 $y = Af + z$ 的极小解，$T_0$ 为 $D^\\top f$ 中模最大的 $\\min(s, d)$ 个坐标，$h = f - \\hat{f}$）下，有锥约束 $\\|D_{T_0^c}^\\top h\\|_1 \\le 2\\|D_{T_0^c}^\\top f\\|_1 + \\|D_{T_0}^\\top h\\|_1$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8198,
+     "verdict": "ok",
+     "note": "The printed lemma says: “The vector D^*h obeys the following cone constraint, ‖D_{T_0^c}^*h‖_1 ≤ 2‖D_{T_0^c}^*f‖_1 + ‖D_{T_0}^*h‖_1.” The Lean projections are exactly the restrictions to T0 and its complement, and the factor 2 and both terms are preserved. The hypotheses on feasibility and minimisation match those used in the paper's proof.",
+     "readback": "For positive s, suppose D is a tight frame, z satisfies ||z|| ≤ ε with ε ≥ 0, f_hat minimizes the ℓ1-analysis objective subject to ||A f_hat − (Af + z)|| ≤ ε, and T0 contains min(s,d) of the largest-magnitude coordinates of D^T f. Then, with h = f − f_hat, the ℓ1 mass of D^T h outside T0 is at most twice the ℓ1 mass of D^T f outside T0 plus the ℓ1 mass of D^T h on T0.",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8198,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8198",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48889,6 +48913,42 @@
      "harness": "codex",
      "harness_version": "unknown",
      "effort": "unknown"
+    }
+   },
+   "ai_pair": {
+    "key": "fb9df460f0c9c49dd777acd24e8f1f554b9362f701a5241233cdd8f47032923d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8910,
+      "at": "2026-12-20T18:09:15Z",
+      "verdict": "problem",
+      "readback": "For every finite vertex type V, every simple graph G on V, every real α > 1/2, and every k with 2 ≤ k ≤ |V|, the Hermitian matrix αD(G)+(1-α)A(G) has every zero-based eigenvalue entry with index 1 through |V|-1 equal to α|V| - 1 if and only if some k vertices all have degree |V|-1.",
+      "note": "Theorem 1.1 says only that λ_k(A_α(G)) equals αn-1, while the proof establishes equality only for λ_2 through λ_k; this translation instead requires every eigenvalue except the first, λ_2 through λ_n, to equal αn-1. For example, with a complete split graph having exactly two universal vertices and k=2, the source condition for λ_2 can hold while later eigenvalues need not equal αn-1. The translation also omits the standing upper bound α ≤ 1 from the paper's α∈[0,1] convention.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every natural n and k with 2 ≤ k ≤ n, every simple graph G on n vertices, and every real a with 1/2 < a ≤ 1, the real number a*n - 1 is exactly the k-th largest eigenvalue of the quadratic form of A_a(G) = a D(G) + (1-a) A(G) if and only if G has at least k vertices adjacent to every other vertex, equivalently of degree n - 1.",
+     "note": "第二版与原文有出入，需复查两版。Theorem 1.1 says only that λ_k(A_α(G)) equals αn-1, while the proof establishes equality only for λ_2 through λ_k; this translation instead requires every eigenvalue except the first, λ_2 through λ_n, to equal αn-1. For example, with a complete split graph having exactly two universal vertices and k=2, the source condition for λ_2 can hold while later eigenvalues need not equal αn-1. The translation also omits the standing upper bound α ≤ 1 from the paper's α∈[0,1] convention.",
+     "pair_key": "fb9df460f0c9c49dd777acd24e8f1f554b9362f701a5241233cdd8f47032923d"
     }
    }
   }

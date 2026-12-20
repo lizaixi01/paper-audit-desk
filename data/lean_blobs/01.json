@@ -47526,6 +47526,30 @@
   "A8196.claim_3": {
    "original": "Suppose that $C = A^\\star + B^\\star$. Then $(\\hat{A},\\hat{B}) = (A^\\star,B^\\star)$ is the unique optimizer of (3) if the following conditions are satisfied: 1. $\\Omega(A^\\star) \\cap T(B^\\star) = \\{0\\}$. 2. There exists a dual $Q \\in \\mathbb{R}^{n \\times n}$ such that (a) $P_{T(B^\\star)}(Q) = U V'$, (b) $P_{\\Omega(A^\\star)}(Q) = \\gamma \\mathrm{sign}(A^\\star)$, (c) $\\|P_{T(B^\\star)^\\bot}(Q)\\| < 1$, (d) $\\|P_{\\Omega(A^\\star)^c}(Q)\\|_\\infty < \\gamma$.",
    "plain": "设 $C = A^\\star + B^\\star$，$B^\\star = U \\Sigma V^\\top$ 为其紧奇异值分解（$U, V \\in \\mathbb{R}^{n \\times k}$ 列正交且 $\\Sigma$ 对角元均严格为正；$B^\\star = 0$ 时取 $k=0$，$UV^\\top = 0$）。若 (1) $\\Omega(A^\\star) \\cap T(B^\\star) = \\{0\\}$，且 (2) 存在对偶矩阵 $Q \\in \\mathbb{R}^{n \\times n}$ 满足 $P_{T(B^\\star)}(Q) = UV^\\top$、$P_{\\Omega(A^\\star)}(Q) = \\gamma\\,\\mathrm{sign}(A^\\star)$、$\\|P_{T(B^\\star)^\\bot}(Q)\\| < 1$ 及 $\\|P_{\\Omega(A^\\star)^c}(Q)\\|_\\infty < \\gamma$（后者自动保证 $\\gamma > 0$），则 $(A^\\star, B^\\star)$ 是凸优化问题 $\\min_{A+B=C} \\gamma \\|A\\|_1 + \\|B\\|_\\ast$ 的唯一全局最优解。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8196,
+     "verdict": "ok",
+     "note": "The paper states that (As,Bs) is the unique optimizer provided Ω(As)∩T(Bs)={0} and there is a dual Q satisfying P_T(Q)=UV′, P_Ω(Q)=γ sign(As), ||P_T⊥(Q)||<1, and ||P_Ωc(Q)||∞<γ. The explicit Lean conditions on U,V,σ match the reduced-SVD context preceding the proposition, and both strict inequalities are preserved.",
+     "readback": "For every n, real n-by-n matrices As and Bs, real γ, and reduced SVD data Bs = U diag(σ)Vᵀ with U,V of orthonormal columns and all σ positive, if Ω(As) and T(Bs) intersect trivially and there exists a real n-by-n Q whose projection onto T(Bs) is UVᵀ, whose projection onto Ω(As) is γ times the entrywise sign of As, whose projection onto T(Bs) perpendicular has spectral norm strictly below 1, and whose projection onto Ω(As) perpendicular has maximum entry magnitude strictly below γ, then (As,Bs) is the unique minimizer of γ times the entrywise ℓ1 norm plus the nuclear norm over all decompositions A+B=As+Bs.",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8196,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8196",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47544,6 +47568,30 @@
   "A8194.claim_9": {
    "original": "Suppose that $\\mathcal{G}(\\boldsymbol{A})$ is strongly connected and there exists $\\boldsymbol{\\omega}\\in\\mathbb{R}^n$ such that $\\boldsymbol{\\omega}>0$ and $\\boldsymbol{\\omega}^T L(\\boldsymbol{A})=0$. If the following protocol $u_i=\\sum_{j=1}^n a_{ij}(\\operatorname{sig}(x_j)^{\\alpha_j}-\\operatorname{sig}(x_i)^{\\alpha_i}), i\\in\\mathcal{I}_n$, where $0<\\alpha_i,\\alpha_j<1$, is taken and the initial state $\\boldsymbol{x}(0)$ satisfies $\\boldsymbol{\\omega}^T\\boldsymbol{x}(0)=0$, then the states of agents will reach zero in finite time.",
    "plain": "对任意 $n \\ge 1$，设非负零对角阵 $A$ 的图 $\\mathcal{G}(A)$ 强连通，正向量 $\\omega > 0$ 满足 $\\omega^T L(A) = 0$，$0 < \\alpha_i < 1$，初值 $x_0$ 满足 $\\omega^T x_0 = 0$。则在协议 (4)（`protocol3`）下存在全局解，且每条解都存在 $t^* \\ge 0$ 使得对所有 $t \\ge t^*$ 和所有 $j$ 有 $x_j(t) = 0$。注：原文第 960 行未加 `\\label` 的推论。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose that G(A) is strongly connected and there exists w>0 such that w^T L(A)=0 … and the initial state x(0) satisfies w^T x(0)=0, then the states of agents will reach zero in finite time.” The Lean proposition uses the same Laplacian, the printed protocol (3) with α_j in the first term and α_i in the second, and the exact weighted-sum restriction.",
+     "readback": "For a nonempty strongly connected nonnegative zero-diagonal graph A, positive weights ω with ω^T L(A)=0, parameters 0<α_i<1, and any initial state whose ω-weighted sum is zero, protocol (3) has a global solution and every solution reaches the all-zero state in finite time.",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

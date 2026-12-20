@@ -45188,6 +45188,30 @@
   "A8194.claim_4": {
    "original": "Protocols (2) and (3) are continuous with respect to state variables $x_1,x_2,\\dots,x_n$. Moreover, under either of those two protocols, there exists at least one solution of differential equations (1) on $[0,\\infty)$ for any initial state $\\boldsymbol{x}(0)$. Furthermore, $\\max_i x_i(t)$ is non-increasing and $\\min_i x_i(t)$ is non-decreasing. Hence, $\\|\\boldsymbol{x}(t)\\|_\\infty$ is also non-increasing and $\\|\\boldsymbol{x}(t)\\|_\\infty\\leq\\|\\boldsymbol{x}(0)\\|_\\infty$ for all $t\\geq 0$.",
    "plain": "对任意 $n \\ge 1$、非负零对角阵 $A$ 及满足 $0 < \\alpha_i, \\alpha_{ij} < 1$ 的指数参数，协议 (2)（`protocol1`）和协议 (3)（`protocol2`）关于状态变量连续；对任意初值 $x_0 \\in \\mathbb{R}^n$，微分方程 $\\dot{x} = u(x)$ 在 $[0, \\infty)$ 上至少存在一条解（$t > 0$ 处经典可导，$t = 0$ 处右可导）；且对任意此类解，$\\max_i x_i(t)$ 单调不增、$\\min_i x_i(t)$ 单调不减、$\\|x(t)\\|_\\infty$ 单调不增，特别地对所有 $t \\ge 0$ 有 $\\|x(t)\\|_\\infty \\le \\|x(0)\\|_\\infty$。注：采用第 III 节常设假设（$n \\ge 1$，$A$ 非负且对角线全 $0$）；原文标签为 `xz1`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper says: “Protocols (1) and (2) are continuous with respect to state variables” and “there exists at least one solution … on [0,∞)” and that max is non-increasing while min is non-decreasing. The Lean statement also records the stated infinity-norm bound; on finite function spaces Mathlib's default norm is the supremum norm. The zero-neighbor case evaluates to zero through sigPow 0 and an empty sum, matching the printed piecewise protocol.",
+     "readback": "For every positive number n, every nonnegative zero-diagonal real n-by-n matrix A, and every parameter choice 0<α_i<1 (or 0<α_ij<1), both protocols are continuous in the state vector; for every initial state there exists a global solution on [0,∞), and for every such solution the maximum state is non-increasing, the minimum state is non-decreasing, the infinity norm is non-increasing on [0,∞), and its value at every t≥0 is at most its initial value.",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45260,6 +45284,30 @@
   "A8198.claim_6": {
    "original": "The following inequality holds, $\\sqrt{1 - \\delta_{s+M}}\\|D_{T_{01}}D_{T_{01}}^*h\\|_2 - \\sqrt{\\rho(1 + \\delta_M)}(\\|h\\|_2 + \\eta) \\leq 2\\varepsilon$.",
    "plain": "在 Lemma 2.2 的假设下，若 $A$ 分别以常数 $\\delta_{s+M} \\in [0, 1]$ 与 $\\delta_M \\ge 0$ 满足 $(s+M)$-阶与 $M$-阶 D-RIP，记 $T_{01} = T_0 \\cup T_1$、$\\rho = s/M$、$\\eta = 2\\|D_{T_0^c}^\\top f\\|_1 / \\sqrt{s}$，则 $\\sqrt{1 - \\delta_{s+M}}\\|D_{T_{01}}D_{T_{01}}^\\top h\\|_2 - \\sqrt{\\rho(1 + \\delta_M)}(\\|h\\|_2 + \\eta) \\le 2\\varepsilon$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8198,
+     "verdict": "ok",
+     "note": "The paper states: “√(1 − δ_{s+M})‖D_{T_{01}}D_{T_{01}}^*h‖_2 − √(ρ(1 + δ_M))(‖h‖_2 + η) ≤ 2ε.” The Lean expression D(proj_{T01}(D^T h)) is exactly D_{T01}D_{T01}^*h, and the two D-RIP levels s + M and M are both imposed. All square roots have nonnegative arguments under the stated hypotheses.",
+     "readback": "For positive s and M, suppose D is a tight frame, A satisfies D-RIP at sparsity s + M with constant δ_{s+M} ∈ [0,1] and at sparsity M with constant δ_M ≥ 0, and the feasibility and minimisation assumptions hold, with T0 a top-s set for D^T f and T1, T2, ... a tail partition for D^T h. Then, writing T01 = T0 ∪ T1, h = f − f_hat, ρ = s/M, and η = 2 ||(D^T f)_{T0^c}||_1 / sqrt(s), one has sqrt(1 − δ_{s+M}) ||D_{T01}D_{T01}^T h||_2 − sqrt(ρ(1 + δ_M))(||h||_2 + η) ≤ 2ε.",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8198,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8198",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45695,7 +45743,43 @@
   },
   "A8808.claim_3": {
    "original": "\\begin{theorem}\\label{thm:KK}\nLet $\\ell\\ge 2$. There is a universal constant $L$ such that for any nonempty $\\ell$-bounded hypergraph $\\cH$ on $X$ that is \\textbf{not} $p$-small, \n\\beq{conclusion} \\mbox{a uniformly random $((Lp\\log \\ell)|X|)$-element subset of $X$ belongs to $\\langle \\cH\\rangle$ with probability $1-o_{\\ell\\to \\infty}(1)$.} \\enq\n\\end{theorem}",
-   "plain": "存在统一正数 L。对任意容差，边长上界充分大时，对所有非空、非 p-small 的对应超图，等概率抽样命中概率至少为 1 减容差。按原文约定用二进对数。原文省略取整；此处样本大小向上取整，超过底集大小时取全集。"
+   "plain": "存在统一正数 L。对任意容差，边长上界充分大时，对所有非空、非 p-small 的对应超图，等概率抽样命中概率至少为 1 减容差。按原文约定用二进对数。原文省略取整；此处样本大小向上取整，超过底集大小时取全集。",
+   "ai_pair": {
+    "key": "79e38e3e8eee161173445b3b9612dfa4228a12dceaaa8ca8325c3b159a607e5e",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8912,
+      "at": "2026-12-20T18:16:18Z",
+      "verdict": "problem",
+      "readback": "There is a positive L and a sequence ε_ℓ→0 such that for every natural ℓ≥2, every finite X, every nonempty ℓ-bounded H, and every p∈[0,1] for which H is not p-small, a uniformly random m-subset of X with m=min(|X|, floor(L p ln(ℓ)|X|)) contains an edge of H with probability at least 1−ε_ℓ.",
+      "note": "The source states the same theorem and explicitly records under “Notations and Conventions” that “All logarithms are base 2 unless specified otherwise.” This Lean proposition uses Real.log, which is the natural logarithm, rather than log₂. Although an unrestricted existential factor L could rescale this constant for existential purposes, the stated base-2 convention is not literally preserved; the floor/ceiling choice itself is harmless under the paper's convention that floor and ceiling signs may be omitted.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "There is a positive universal constant L such that for every ε>0 there is l₀ for which, whenever l≥2 and l≥l₀, every finite set X, every nonempty l-bounded hypergraph H on X, and every p∈[0,1] for which H is not p-small satisfy the following: a uniformly random w-subset of X, where w=min(|X|, ceil(L p log₂(l)|X|)), contains an edge of H with probability at least 1−ε.",
+     "note": "第二版与原文有出入，需复查两版。The source states the same theorem and explicitly records under “Notations and Conventions” that “All logarithms are base 2 unless specified otherwise.” This Lean proposition uses Real.log, which is the natural logarithm, rather than log₂. Although an unrestricted existential factor L could rescale this constant for existential purposes, the stated base-2 convention is not literally preserved; the floor/ceiling choice itself is harmless under the paper's convention that floor and ceiling signs may be omitted.",
+     "pair_key": "79e38e3e8eee161173445b3b9612dfa4228a12dceaaa8ca8325c3b159a607e5e"
+    }
+   }
   },
   "A3816s87.claim_1": {
    "original": "\\begin{proof}\nConsider the above system $S$ of polynomials.  For each of the unknowns $y$ in $S$, we add an equation in four new variables $a,b,c,d$ encoding (by Lagrange's Four-Square Theorem) that $y$ should be a positive integer:  \n\\[y = a^2 + b^2 + c^2 + d^2 + 1.\\] \nLet $S'$ denote this new system.  Polynomials $S'(x)$ have a common zero in integers if and only if $S(x)$ has a solution in positive integers.  Thus, if we could decide the solvability of quadratic equations over the integers, we would solve the Halting problem."

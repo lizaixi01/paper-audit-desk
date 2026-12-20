@@ -50576,6 +50576,16 @@
   "A8196.claim_4": {
    "original": "Given $C = A^\\star + B^\\star$ with $\\mu(A^\\star) \\xi(B^\\star) < \\frac{1}{6}$, the unique optimum $(\\hat{A},\\hat{B})$ of (3) is $(A^\\star,B^\\star)$ for the following range of $\\gamma$: $\\gamma \\in \\left(\\frac{\\xi(B^\\star)}{1 - 4 \\mu(A^\\star) \\xi(B^\\star)}, \\frac{1 - 3 \\mu(A^\\star) \\xi(B^\\star)}{\\mu(A^\\star)}\\right)$. Specifically $\\gamma = \\sqrt{\\frac{3 \\xi(B^\\star)}{2\\mu(A^\\star)}}$ is always inside the above range, and thus guarantees exact recovery of $(A^\\star,B^\\star)$.",
    "plain": "主定理：设 $C = A^\\star + B^\\star$，其中 $A^\\star, B^\\star \\in \\mathbb{R}^{n \\times n}$ 均非零（原文区间公式以 $\\mu(A^\\star)$ 为分母并取 $\\sqrt{3\\xi(B^\\star)/(2\\mu(A^\\star))}$ 落在开区间内，隐含 $\\mu(A^\\star) > 0$ 与 $\\xi(B^\\star) > 0$，即 $A^\\star \\neq 0$ 且 $B^\\star \\neq 0$），且满足 $\\mu(A^\\star) \\xi(B^\\star) < 1/6$。则对开区间 $\\left(\\frac{\\xi(B^\\star)}{1 - 4\\mu(A^\\star)\\xi(B^\\star)},\\, \\frac{1 - 3\\mu(A^\\star)\\xi(B^\\star)}{\\mu(A^\\star)}\\right)$ 内的任意 $\\gamma$，$(A^\\star, B^\\star)$ 均为凸规划 $\\min_{A+B=C} \\gamma \\|A\\|_1 + \\|B\\|_\\ast$ 的唯一全局最优解；并且 $\\gamma = \\sqrt{\\frac{3\\xi(B^\\star)}{2\\mu(A^\\star)}}$ 恒严格落在该开区间内。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8196,
+     "verdict": "problem",
+     "note": "The paper states “Given C = As + Bs with μ(As) ξ(Bs) < 1/6 the unique optimum ... for the following range of γ”, and adds that γ = sqrt(3ξ(Bs)/(2μ(As))) “is always inside the above range”; it states no nonzero hypotheses on As or Bs. Lean silently adds As ≠ 0 and Bs ≠ 0. This matters because with Bs=0 the printed range begins at 0 and the claimed interior point sqrt(0)=0 is not strictly inside it, while with As=0 the printed upper endpoint divides by μ(As)=0.",
+     "readback": "For every natural n and every pair of nonzero real n-by-n matrices As and Bs with μ(As)ξ(Bs) < 1/6, every real γ strictly greater than ξ(Bs)/(1−4μ(As)ξ(Bs)) and strictly less than (1−3μ(As)ξ(Bs))/μ(As) gives (As,Bs) as the unique minimizer of the weighted ℓ1-plus-nuclear objective, and sqrt(3ξ(Bs)/(2μ(As))) lies strictly inside that interval.",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50594,6 +50604,30 @@
   "A8194.claim_6": {
    "original": "Let $\\xi_1,\\xi_2,\\dots,\\xi_n\\geq 0$ and let $0<p\\leq 1$. Then $\\left(\\sum_{i=1}^n\\xi_i\\right)^p\\leq\\sum_{i=1}^n\\xi_i^p\\leq n^{1-p}\\left(\\sum_{i=1}^n\\xi_i\\right)^p$.",
    "plain": "对任意 $n \\in \\mathbb{N}$、非负实数 $\\xi_1, \\dots, \\xi_n \\ge 0$ 及 $0 < p \\le 1$，有 $(\\sum_{i=1}^n \\xi_i)^p \\le \\sum_{i=1}^n \\xi_i^p \\le n^{1-p}(\\sum_{i=1}^n \\xi_i)^p$。注：原文标签为 `yl1`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8194,
+     "verdict": "ok",
+     "note": "The paper's Lemma states: “Let ξ_1, …, ξ_n ≥ 0 and let 0<p≤1. Then (∑ ξ_i)^p ≤ ∑ ξ_i^p ≤ n^(1-p)(∑ ξ_i)^p.” The Lean proposition preserves the nonnegativity, both strict/non-strict parameter bounds, the order of the two inequalities, and the factor n^(1-p).",
+     "readback": "For every finite family of nonnegative real numbers ξ_i and every real p with 0<p≤1, the p-th power of their sum is at most the sum of their p-th powers, which is at most n^(1-p) times the p-th power of the sum.",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8194,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8194",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51144,7 +51178,43 @@
   },
   "A8808.claim_4": {
    "original": "\\begin{lemma}\\label{lem3.1} For $W$ uniformly chosen from ${X \\choose w}$, \n\\beq{3.1} \\mathbb{E}\\left[ \\sum_{U\\in \\cU(W)}p^{|U|} \\right] < L^{-0.8\\ell},\n\\enq\nwhere the expectation is over the randomness of $W$. \n\\end{lemma}",
-   "plain": "对充分大的 L 和任意合法最小片段选择，按集合去重后，对均匀样本求大块覆盖费用的平均，严格小于 L 的负 0.8ℓ 次方。抽样数向上取整并截在底集大小。"
+   "plain": "对充分大的 L 和任意合法最小片段选择，按集合去重后，对均匀样本求大块覆盖费用的平均，严格小于 L 的负 0.8ℓ 次方。抽样数向上取整并截在底集大小。",
+   "ai_pair": {
+    "key": "913fdcbc2de443a890eb5c47b87c8c5046d0213f5253ad163ebb40f65f89344d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 8918,
+      "at": "2026-12-20T18:20:35Z",
+      "verdict": "problem",
+      "readback": "There is L₀ such that, for every finite X, natural ℓ, ℓ-bounded H, real L>L₀, positive p, and natural w≤|X| with w=Lp|X|, if T(S,W) is a minimum fragment for every w-subset W and S∈H, then the average over w-subsets of the sum of p^{|U|} over minimum fragments of size at least 0.9ℓ is strictly less than L^{−0.8ℓ}.",
+      "note": "The paper's Lemma 2.1 is under ℓ≥2 and p∈[0,1], with w interpreted by omitting the floor or ceiling sign; it does not require Lp|X| to be an exact integer. This Lean statement omits ℓ≥2 and p≤1, excludes p=0, and retains only the special parameter values for which w=Lp|X| is an exact integer with w≤|X|. The missing ℓ≥2 restriction already produces a counterexample with ℓ=1, H the singleton edges, w=n/2 and p=1/(2L), whose average cost n/(4L) is not less than L^{−4/5}.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "There is L₀>1 such that for every L≥L₀, every finite X, every hypergraph H, every p∈[0,1] and every real l>0 with |S|≤l for S∈H, and for every choice of minimum fragments T(S,W) over random w-subsets W with w=min(|X|, ceil(Lpn)), the expected p-cost of fragments whose size is at least 0.9l is strictly less than L^{−0.8l}, written after clearing the expectation denominator.",
+     "note": "Lemma 2.1 occurs under the standing assumption “Let ℓ≥2” from Theorem 1.4, and states E[∑_{U∈U(W)}p^{|U|}]<L^{−0.8ℓ} for W uniform from the w-subsets. This translation only requires 0<l, so it includes l=1 (and other values below 2). Taking l=1, H all singletons of an n-set, p=1/(2L), and w=n/2 gives expected cost n/(4L), which exceeds L^{−0.8}; thus the omitted ℓ≥2 bound changes the truth of the proposition. The minimum-fragment and 0.9ℓ threshold definitions themselves match.",
+     "pair_key": "913fdcbc2de443a890eb5c47b87c8c5046d0213f5253ad163ebb40f65f89344d"
+    }
+   }
   },
   "A8819.claim_1": {
    "original": "Proposition 1 (Converse). There exists a positive-valued function β with β(α)→0 such that (D(P_{f(B^m)}||P_A^n))/n ≤ α implies m/n ≤ H(A)/H(B)+β(α).",

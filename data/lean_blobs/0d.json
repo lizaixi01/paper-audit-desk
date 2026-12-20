@@ -46715,6 +46715,30 @@
   "A8196.claim_1": {
    "original": "Given any two matrices $A^\\star$ and $B^\\star$, we have that $\\mu(A^\\star) \\xi(B^\\star) < 1 \\Rightarrow \\Omega(A^\\star) \\cap T(B^\\star) = \\{0\\}$, where $\\xi(B^\\star)$ and $\\mu(A^\\star)$ are defined in (1) and (2), and the tangent spaces $\\Omega(A^\\star)$ and $T(B^\\star)$ are defined in (6) and (4).",
    "plain": "对任意 $n \\times n$ 实矩阵 $A^\\star, B^\\star$，设 $\\mu(A^\\star) = \\max_{N \\in \\Omega(A^\\star),\\, \\|N\\|_\\infty \\le 1} \\|N\\|$ 且 $\\xi(B^\\star) = \\max_{N \\in T(B^\\star),\\, \\|N\\| \\le 1} \\|N\\|_\\infty$（其中 $\\|\\cdot\\|$ 为谱范数，$\\|\\cdot\\|_\\infty$ 为元素最大绝对值）。若 $\\mu(A^\\star)\\xi(B^\\star) < 1$，则稀疏切空间 $\\Omega(A^\\star)$ 与低秩切空间 $T(B^\\star)$ 横截相交，即 $\\Omega(A^\\star) \\cap T(B^\\star) = \\{0\\}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8196,
+     "verdict": "ok",
+     "note": "The paper states “Given any two matrices As and Bs, we have that μ(As) ξ(Bs) < 1 ⇒ Ω(As) ∩ T(Bs) = {0}”. The Lean statement has the same strict bound, the same trivial-intersection conclusion, and the same definitions of Ω and T for real square matrices; the use of supremum instead of maximum is equivalent in finite dimension.",
+     "readback": "For every natural dimension n and every pair of real n-by-n matrices As and Bs, if μ(As) is at most the maximum spectral norm among matrices supported in As with max-entry norm at most 1, ξ(Bs) is at most the maximum-entry norm among matrices in the tangent space at Bs with spectral norm at most 1, and μ(As)ξ(Bs) < 1, then the coordinate-support subspace Ω(As) and the tangent space T(Bs) intersect only in the zero matrix.",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8196,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8196",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -46733,6 +46757,30 @@
   "A8198.claim_1": {
    "original": "Let $D$ be an arbitrary $n \\times d$ tight frame and let $A$ be a $m\\times n$ Gaussian matrix with $m$ on the order of $s\\log(d/s)$. Then the solution $\\hat{f}$ to $(P_1)$ obeys $\\|\\hat{f} - f\\|_2 \\leq C_0\\varepsilon + C_1\\frac{\\|D^*f - (D^*f)_s\\|_1}{\\sqrt{s}}$, for some numerical constants $C_0$ and $C_1$, and where $(D^*f)_s$ is the vector consisting of the largest $s$ entries of $D^*f$ in magnitude as in~(1.2).",
    "plain": "存在通用正常数 $C_0, C_1, C_2, c_1, c_2 > 0$（证明取 $C_0=16, C_1=10, C_2=2, c_1=8192, c_2=1/1024$），使得对任意概率空间 $(\\Omega, P)$、任意满足 $0 < s \\le d$ 且 $m \\ge c_1 s \\log(ed/s)$ 的维度 $n, d, m, s$、任意 Parseval 紧框架 $D \\in \\mathbb{R}^{n \\times d}$（$DD^\\top = I_n$）及任意元素独立同分布于 $\\mathcal{N}(0, 1/m)$ 的可测随机矩阵 $A : \\Omega \\to \\mathbb{R}^{m \\times n}$，存在可测事件 $E \\subseteq \\Omega$ 满足 $P(E) \\ge 1 - C_2 e^{-c_2 m}$，且在 $E$ 上对所有 $f \\in \\mathbb{R}^n$、$\\varepsilon \\ge 0$、$\\|z\\|_2 \\le \\varepsilon$、$(P_1)$ 问题的任意极小解 $\\hat{f}$ 以及 $D^\\top f$ 的任意最优 $s$-稀疏逼近 $f_s$，均有 $\\|\\hat{f} - f\\|_2 \\le C_0 \\varepsilon + C_1 \\frac{\\|D^\\top f - f_s\\|_1}{\\sqrt{s}}$。（注：原文非正式地表述了方差归一化、“高概率”及 $m \\asymp s\\log(d/s)$；此处显式采用标准 $1/\\sqrt{m}$ 缩放与 $m \\ge c_1 s \\log(ed/s)$ 以覆盖 $s = d$ 边界，当 $d \\ge 2s$ 时与 $s\\log(d/s)$ 等价；并在 Section 1.5 式 (1.4) 中指出原文将失败概率误写为 $\\le C e^{-\\gamma m}$ 而非成功概率 $\\ge 1 - C e^{-\\gamma m}$。证明直接建立高斯 D-RIP（$\\delta_{2s} \\le 1/4$）并调用一般恢复引理完成。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8198,
+     "verdict": "ok",
+     "note": "The paper states: “Let D be an arbitrary n × d tight frame and let A be a m × n Gaussian matrix with m on the order of s log(d/s). Then the solution f_hat to (P1) obeys” the displayed error bound. The Lean version makes the probabilistic meaning explicit, consistently with the paper's subsequent statement that Gaussian matrices obey the D-RIP with overwhelming probability and with the exponential probability estimate in the paper. The tight-frame condition, normalized Gaussian distribution, noise feasibility, best s-sparse approximation, and constants are all preserved.",
+     "readback": "There exist universal positive constants C0, C1, C2, c1, c2 such that for every positive sparsity s with s ≤ d, every m ≥ c1 s log(e d/s), every tight n×d frame D, and every m×n random matrix with independent Gaussian entries of variance 1/m, there is an event of probability at least 1 − C2 exp(−c2 m) on which every solution f_hat of the ℓ1-analysis problem with feasible noise bound ||z|| ≤ ε, and every best s-sparse approximation f_s to D^T f, satisfies ||f_hat − f|| ≤ C0 ε + C1 ||D^T f − f_s||_1 / sqrt(s).",
+     "at": "2026-12-20T18:38:06Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8198,
+    "at": "2026-12-20T18:38:06Z",
+    "module": "Audit.A8198",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
