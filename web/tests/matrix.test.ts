@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { initialScale, searchPool, moveInMatrix, layoutMatrix, matrixGroups, modes, type Mode } from '../src/lib/matrix'
+import { libraryTasks, initialScale, searchPool, moveInMatrix, layoutMatrix, matrixGroups, modes, type Mode } from '../src/lib/matrix'
 import { overviewSets, poolStats } from '../src/lib/stats'
 import type { Task } from '../src/lib/types'
 
@@ -149,5 +149,22 @@ describe('审计池键盘浏览', () => {
     const cells = layoutMatrix([{ label:'test', indices:[0,1,2,3,4] }], 300, 200, 'all')
     expect(moveInMatrix(cells, cells[2], 'ArrowDown')).toBe(cells[2])
     expect(moveInMatrix([], undefined, 'Home')).toBeUndefined()
+  })
+})
+
+describe('论文库', () => {
+  it('补齐池外已审论文，可按标题检索，未收录的档案仍可按编号找', () => {
+    const pool = [{ id: 'a', title: '新版' }, { id: 'b' }]
+    const audited = new Set(['a', 'c', 'd'])
+    const library = libraryTasks(pool, audited, [
+      { id: 'a', title: '旧版' }, { id: 'c', title: '旧档案', topic: 'nt' }, { id: 'e' },
+    ])
+    expect(library).toEqual([...pool, { id: 'c', title: '旧档案', topic: 'nt' }, { id: 'd' }])
+    const { status } = matrixGroups(library, {}, audited, [])
+    const group = status.find(g => g.label === '已审')
+    expect(group?.indices).toEqual([0, 2, 3])
+    expect(searchPool(library, group, '旧档案')).toEqual([2])
+    expect(searchPool(library, group, 'd')).toEqual([3])
+    expect(pool).toHaveLength(2)
   })
 })

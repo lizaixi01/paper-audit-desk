@@ -1,4 +1,4 @@
-import type { Claim, Direction, Task } from './types'
+import type { Claim, Direction, Paper, Task } from './types'
 import { poolState, type PoolState } from './stats'
 import { num, paperQuery, topicId } from './format'
 
@@ -28,6 +28,16 @@ const years = ['2010 年前', '2010–14', '2015–19', '2020–24', '2025 年�
 function yearLabel(year: number) {
   if (!year) return years[5]
   return years[year < 2010 ? 0 : year < 2015 ? 1 : year < 2020 ? 2 : year < 2025 ? 3 : 4]
+}
+
+/** 论文库还收录任务池外的已审论文。保留任务池原序和元数据，不改变看板的池内统计。 */
+export function libraryTasks(tasks: Task[], audited: ReadonlySet<string>, papers: Paper[]): Task[] {
+  const missing = new Set(audited)
+  for (const task of tasks) missing.delete(task.id)
+  if (!missing.size) return tasks
+
+  const archive = new Map(papers.map(p => [p.id, p]))
+  return [...tasks, ...Array.from(missing, id => archive.get(id) ?? { id })]
 }
 
 /** “全部论文”保持审计池原序；选了分组则只在该组中检索。 */
