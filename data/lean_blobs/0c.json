@@ -49381,7 +49381,17 @@
   },
   "A7643.claim_13": {
    "original": "We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$, and we set $y_m = \\# \\Big\\{ 1 \\leq n \\leq N:~x_n \\in I_m \\Big\\}$. Then trivially we have $\\sum_{m=1}^M y_m = N$. For notational convenience, we assume that the sequence $(y_m)_{1 \\leq m \\leq M}$ and the partition $I_1, \\dots, I_M$ are extended periodically; in other words, we set $y_m = y_{(m~\\textup{mod}~M)}$, and $I_m = I_{(m~\\textup{mod}~M)}$, $m \\in \\mathbb{Z}$.",
-   "plain": "照印刷版保留 I_m = [m/M,(m+1)/M)，不改成 [(m-1)/M,m/M)。论文紧接着显式声明周期延拓 I_m = I_(m mod M)（m 取整数）：由此 I_0 = [0,1/M)，且 I_M = I_0，即 I_M 绕回覆盖 [0,1/M)；I_1,...,I_M 因而恰好划分 [0,1)（在圆周上）。Lean 里用「存在整数 k，使 x + k 落在印刷区间 [m/M,(m+1)/M) 内」来表达这个周期延拓下的成员关系，k 就是论文里的整数下标平移。序列取论文全篇的约定 x_n 在闭区间 [0,1]（第 154 行「the whole sequence is contained in [0,1]」）；在圆周上 1 与 0 是同一点，x_n = 1 归入 I_M，所以闭区间假设下求和恒等式仍成立。前一条被指出的反例（N=1, M=2, x_1=0）在这个写法下 x_1 属于 I_2（取 k=1，因为 0+1 在 [1, 3/2) 内），和式为 1，不再是 0。"
+   "plain": "照印刷版保留 I_m = [m/M,(m+1)/M)，不改成 [(m-1)/M,m/M)。论文紧接着显式声明周期延拓 I_m = I_(m mod M)（m 取整数）：由此 I_0 = [0,1/M)，且 I_M = I_0，即 I_M 绕回覆盖 [0,1/M)；I_1,...,I_M 因而恰好划分 [0,1)（在圆周上）。Lean 里用「存在整数 k，使 x + k 落在印刷区间 [m/M,(m+1)/M) 内」来表达这个周期延拓下的成员关系，k 就是论文里的整数下标平移。序列取论文全篇的约定 x_n 在闭区间 [0,1]（第 154 行「the whole sequence is contained in [0,1]」）；在圆周上 1 与 0 是同一点，x_n = 1 归入 I_M，所以闭区间假设下求和恒等式仍成立。前一条被指出的反例（N=1, M=2, x_1=0）在这个写法下 x_1 属于 I_2（取 k=1，因为 0+1 在 [1, 3/2) 内），和式为 1，不再是 0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7643,
+     "verdict": "problem",
+     "note": "The paper says: “We partition the unit interval [0,1) into subintervals I_1,...,I_M, where I_m = [m/M,(m+1)/M), ... Then trivially we have ∑_{m=1}^M y_m = N.” With the indices as printed, the intervals m=1,...,M do not cover [0,1), since [0,1/M) is omitted and I_M=[1,1+1/M) lies outside [0,1) (apart from its left endpoint). The Lean definition `part` adds the condition that x+k, for some integer k, lies in [m/M,(m+1)/M), thereby silently wrapping the intervals modulo 1 and repairing this evident indexing misprint. Thus the Lean proposition is true and covers the intended partition, but it is not the interval definition printed in the paper.",
+     "readback": "For every sequence x of natural-number-indexed reals, every N and M with M > 0, if x_n belongs to [0,1] for all 1 ≤ n ≤ N, then summing over m = 1,...,M the number of indices n in {1,...,N} for which there is an integer k with x_n + k in the half-open interval [m/M,(m+1)/M) gives N; equivalently, the M intervals are taken periodically modulo integers and partition the torus classes of the N points.",
+     "at": "2026-12-20T10:55:59Z"
+    }
+   ]
   },
   "A7657.claim_2": {
    "original": "Given two policies pi, pi_tilde, eta(pi_tilde) = eta(pi) + E_{tau ~ pi_tilde}[sum_{t=0}^infty gamma^t A_pi(s_t, a_t)].",

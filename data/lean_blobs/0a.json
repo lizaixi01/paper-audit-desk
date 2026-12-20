@@ -46534,7 +46534,17 @@
   },
   "A7647.claim_1": {
    "original": "Let $a_i,b_j\\in\\mathbb{C}$ for $i=1,\\ldots,m$, $j=1,\\ldots,n$, $n\\geq2$, $m+n\\geq3$, such that none of the $a_i$ is collinear with any of the $b_j$ then $\\frac{1}{\\pi}\\int_{\\mathbb{C}}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}^2 x = \\sum_{i=1}^m\\left(\\prod_{k\\neq i}\\frac{1}{a_i-a_k}\\right)\\int_{\\overline{a_i}}^\\infty\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}x - \\sum_{j=1}^n\\left(\\prod_{k\\neq j}\\frac{1}{\\overline{b_j}-\\overline{b_k}}\\right)\\int_0^{b_j}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\mathrm{d}x$, where the integral contours are straight lines which originate from 0.",
-   "plain": "照印刷版（as printed）：m,n 为自然数，n ≥ 2，m+n ≥ 3；a_i,b_j 为复数，任一对 (a_i,b_j) 不共线（二维叉积 (a_i).re*(b_j).im ≠ (a_i).im*(b_j).re）。a 与 b 各自两两互异：印刷版没有明说，但右端分母含 a_i-a_k 与 b̄_j-b̄_k，重根时是 0 的倒数（Lean 取 0），按印刷表达式有定义的要求补上互异。左端是 1/π 乘复平面上的二维 Lebesgue 积分。右端第一项沿从 0 出发、经过 ā_i 的直线射线，按印刷版字面读：参数 x = t·ā_i（t ≥ 1），故 dx = ā_i dt、x̄ = t·a_i，分母为 ∏(t·a_i - b̄_j)。第二项沿从 0 到 b_j 的直线段：x = t·b_j（t ∈ [0,1]），dx = b_j dt，分母为 ∏(t·b_j - a_i)。注意：论文证明（部分分式后出现 ln(R²/|a_i-b_j|²)）看起来把第一项的围道变量当作反全纯坐标（此时微分应为 dx̄），与印刷版的 dx 不一致，疑似印刷笔误；按 as_printed 规则仍照印刷版写。"
+   "plain": "照印刷版（as printed）：m,n 为自然数，n ≥ 2，m+n ≥ 3；a_i,b_j 为复数，任一对 (a_i,b_j) 不共线（二维叉积 (a_i).re*(b_j).im ≠ (a_i).im*(b_j).re）。a 与 b 各自两两互异：印刷版没有明说，但右端分母含 a_i-a_k 与 b̄_j-b̄_k，重根时是 0 的倒数（Lean 取 0），按印刷表达式有定义的要求补上互异。左端是 1/π 乘复平面上的二维 Lebesgue 积分。右端第一项沿从 0 出发、经过 ā_i 的直线射线，按印刷版字面读：参数 x = t·ā_i（t ≥ 1），故 dx = ā_i dt、x̄ = t·a_i，分母为 ∏(t·a_i - b̄_j)。第二项沿从 0 到 b_j 的直线段：x = t·b_j（t ∈ [0,1]），dx = b_j dt，分母为 ∏(t·b_j - a_i)。注意：论文证明（部分分式后出现 ln(R²/|a_i-b_j|²)）看起来把第一项的围道变量当作反全纯坐标（此时微分应为 dx̄），与印刷版的 dx 不一致，疑似印刷笔误；按 as_printed 规则仍照印刷版写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7647,
+     "verdict": "problem",
+     "note": "The paper says: “Let a_i,b_j∈ℂ ... n≥2, m+n≥3, such that none of the a_i is collinear with any of the b_j” and specifies straight contours originating from 0. Lean silently adds Function.Injective for both sequences, which is not in the printed hypothesis. Moreover, non-collinearity of a_i and b_j does not exclude a_i = conj(b_j); taking m=1,n=2 and nonzero b_j with both real and imaginary parts gives such an example, and then the first right-hand ray integral has a pole at t=1. That improper integral is not Lebesgue integrable, so Lean falls back on its totalized integral value rather than expressing the paper's contour integral faithfully.",
+     "readback": "For all natural numbers m,n with n ≥ 2 and m+n ≥ 3, and all injective sequences a : Fin m → ℂ and b : Fin n → ℂ such that Re(a_i) Im(b_j) ≠ Im(a_i) Re(b_j) for all i,j, Lean asserts that (1/π) times the two-dimensional integral over ℂ of ∏(x-a_i)⁻¹ ∏(conj(x)-conj(b_j))⁻¹ equals the sum over i of [∏_{k≠i}(a_i-a_k)⁻¹] times the integral along t≥1 of conj(a_i) ∏_j(t a_i-conj(b_j))⁻¹, minus the sum over j of [∏_{k≠j}(conj(b_j)-conj(b_k))⁻¹] times the integral over 0≤t≤1 of b_j ∏_i(t b_j-a_i)⁻¹.",
+     "at": "2026-12-20T10:55:58Z"
+    }
+   ]
   },
   "A7650.claim_4": {
    "original": "The largest $Q_2$-free family of subsets of $[n]$ having at most three different sizes has at most $\\middleresult N$ members where $N = \\binom{n}{\\lfloor n/2 \\rfloor}$。其中 middleresult = 2.15121（主文件第 25 行宏定义）。",
