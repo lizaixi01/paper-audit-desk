@@ -45310,6 +45310,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (2.vi) suppresses the composite on the second diagonal block: block composition gives (ψ∘φ) ⊔ (ξ∘ξ) = (ψ⊔ξ)∘(φ⊔ξ), whereas the printed equality writes ξ alone (and its stated ξ:Z→W domain is also incompatible). This is a dropped-composition/neutral-block slip, exposed by ξ being non-idempotent, such as the graph of Bool.not. Equation (2.vi) is not used in the proof of the main Theorem 3.13, so that theorem is unaffected.",
+      "provider": "free",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109441",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Quantale: Q = {bottom < top}, multiplication = meet, unit = top\nParameters: X=Y=Z={*}, W=Bool, phi=psi=identity, xi=graph(Bool.not)\nProbe entry: domain ('R', True), codomain ('R', False)\nLeft side  ((psi o phi) amal xi): top\nRight side ((psi amal xi) o (phi amal xi)): bottom\nTotal mismatching entries in the finite relation: 4\nThe printed equality fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of the printed identity (2.vi) in Section 2 of\narXiv:2408.00393v2.\n\nThe quantale used below is the two-element frame Q = {bottom, top},\nwith multiplication = meet and unit = top.  Truth values are represented\nexactly by Python booleans: False = bottom, True = top.\n\"\"\"\n\nfrom itertools import product\n\n# Truth values in the two-element frame Q.\nBOT = False\nTOP = True\n\n\ndef q_join(values):\n    \"\"\"Finite supremum in Q: False < True.\"\"\"\n    return any(values)\n\n\ndef q_mul(a, b):\n    \"\"\"Multiplication in Q, i.e. meet.\"\"\"\n    return bool(a and b)\n\n\ndef show(a):\n    return \"top\" if a else \"bottom\"\n\n\ndef q_id(elements):\n    \"\"\"Identity Q-relation: unit (top) on the diagonal, bottom elsewhere.\"\"\"\n    def rel(x, y):\n        return TOP if x == y else BOT\n    return rel\n\n\ndef q_graph(f):\n    \"\"\"Graph of an ordinary function as a Q-relation.\"\"\"\n    def rel(x, y):\n        return TOP if f(x) == y else BOT\n    return rel\n\n\ndef compose(eta, zeta, middle_values):\n    \"\"\"\n    Paper's Q-relation composition:\n        (eta o zeta)(x,z) = sup_{y in middle} eta(y,z) * zeta(x,y).\n    \"\"\"\n    def rel(x, z):\n        return q_join(\n            q_mul(eta(y, z), zeta(x, y))\n            for y in middle_values\n        )\n    return rel\n\n\ndef disjoint_union(r1, r2):\n    \"\"\"\n    Disjoint union of Q-relations.  Elements of the two domains/codomains\n    are tagged as (\"L\", value) and (\"R\", value).  Cross terms are bottom.\n    \"\"\"\n    def rel(x, y):\n        tx, vx = x\n        ty, vy = y\n        if tx == \"L\" and ty == \"L\":\n            return r1(vx, vy)\n        if tx == \"R\" and ty == \"R\":\n            return r2(vx, vy)\n        return BOT\n    return rel\n\n\ndef main():\n    # Parameters:\n    # X = Y = Z = a singleton {0}, W = Bool = {False, True}.\n    unit_values = [0]\n    bool_values = [False, True]\n\n    # phi : X -> Y and psi : Y -> Z are identity relations.\n    phi = q_id(unit_values)\n    psi = q_id(unit_values)\n\n    # xi : W -> W is the graph of Bool.not.\n    xi = q_graph(lambda b: not b)\n\n    # Left side: (psi o phi) amal xi.\n    psi_o_phi = compose(psi, phi, unit_values)\n    lhs = disjoint_union(psi_o_phi, xi)\n\n    # Right side: (psi amal xi) o (phi amal xi).\n    psi_amal_xi = disjoint_union(psi, xi)\n    phi_amal_xi = disjoint_union(phi, xi)\n\n    middle_values = (\n        [(\"L\", x) for x in unit_values] +\n        [(\"R\", b) for b in bool_values]\n    )\n    rhs = compose(psi_amal_xi, phi_amal_xi, middle_values)\n\n    # Domain of both sides is X disjoint-union W; codomain is Z disjoint-union W.\n    domain_values = (\n        [(\"L\", x) for x in unit_values] +\n        [(\"R\", b) for b in bool_values]\n    )\n    codomain_values = (\n        [(\"L\", z) for z in unit_values] +\n        [(\"R\", b) for b in bool_values]\n    )\n\n    mismatches = []\n    for x, z in product(domain_values, codomain_values):\n        lv = lhs(x, z)\n        rv = rhs(x, z)\n        if lv != rv:\n            mismatches.append((x, z, lv, rv))\n\n    # The instance singled out by the Lean refutation.\n    probe_x = (\"R\", True)\n    probe_z = (\"R\", False)\n    lhs_probe = lhs(probe_x, probe_z)\n    rhs_probe = rhs(probe_x, probe_z)\n\n    print(\"Quantale: Q = {bottom < top}, multiplication = meet, unit = top\")\n    print(\"Parameters: X=Y=Z={*}, W=Bool, phi=psi=identity, xi=graph(Bool.not)\")\n    print(f\"Probe entry: domain {probe_x}, codomain {probe_z}\")\n    print(f\"Left side  ((psi o phi) amal xi): {show(lhs_probe)}\")\n    print(f\"Right side ((psi amal xi) o (phi amal xi)): {show(rhs_probe)}\")\n    print(f\"Total mismatching entries in the finite relation: {len(mismatches)}\")\n\n    if mismatches:\n        print(\"The printed equality fails on this instance.\")\n        print(\"CONFIRMED\")\n    else:\n        print(\"The printed equality holds on this instance.\")\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 2 节的式 (2.vi)，在 Q={⊥,⊤}（乘法为交、单位为⊤）、X=Y=Z={*}、W=Bool、φ=ψ=id_{*} 且 ξ 为 Bool.not 的图时，等式左侧在 (inr(true), inr(false)) 处的值应为 ⊥，实际是 ⊤。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5553.claim_35": {

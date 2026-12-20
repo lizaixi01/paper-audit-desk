@@ -45603,6 +45603,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Lemma 3.10, the displayed definition of v should be v := ⋁_{i≠j} p_i ⋆ q_i, not p_j ⋆ q_j; the very next displayed equality in the paper already uses p_i ⋆ q_i. The Lean refutation targets the literal repeated-j version, while the corrected formula is true and makes the authors' proof work. Thus this is an index slip, and it does not undermine the main theorem (Theorem 3.13).",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.fss.2025.109441",
+      "venue": "Fuzzy Sets and Systems",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Quantale: paper's frame F2 = {bot < p,q < r < top}; multiplication is meet, k=top.\nInstance: I={False,True}, j=False, p_j=q_j=top, p_True=q_True=bot.\nCheck of the hypotheses: sup_i(p_i q_i) = top; orthogonality holds; bottom < p_j q_j = top.\nu = top\nv from the displayed definition = top\nsup_{i != j}(p_i q_i) = bot\nu vee v = top; k = top  [first conjunct holds: True]\nu with v = top; displayed middle term = bot; final term = bot; printed bottom = bot  [second conjunct holds: False]\nTherefore the displayed conjunction fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Exact check of the counterexample to the displayed v in the proof of\n# Lemma 3.10 of arXiv:2408.00393v2, using the paper's own definitions.\n\nfrom itertools import product\n\n# The paper's frame F2:\n#        top\n#         |\n#         r\n#        / \\\n#       p   q\n#        \\ /\n#        bot\nELEMENTS = (\"bot\", \"p\", \"q\", \"r\", \"top\")\nBOT = \"bot\"\nK = \"top\"                 # In an integral quantale, the monoid unit is top.\n\ndef leq(a, b):\n    \"\"\"Order of the paper's frame F2.\"\"\"\n    if a == BOT or b == \"top\":\n        return True\n    if a == b:\n        return True\n    if a == \"r\" and b == \"p\":       # not in F2\n        return False\n    if a == \"r\":\n        return b == \"r\"\n    if a == \"p\":\n        return b in (\"p\", \"r\", \"top\")\n    if a == \"q\":\n        return b in (\"q\", \"r\", \"top\")\n    return False\n\ndef join(a, b):\n    \"\"\"Least upper bound in F2.\"\"\"\n    if a == \"top\" or b == \"top\":\n        return \"top\"\n    if a == BOT:\n        return b\n    if b == BOT:\n        return a\n    if a == b:\n        return a\n    if a == \"r\" or b == \"r\":\n        return \"r\"\n    if {a, b} == {\"p\", \"q\"}:\n        return \"r\"\n    raise ValueError((a, b))\n\ndef meet(a, b):\n    \"\"\"Greatest lower bound in F2.\"\"\"\n    if a == BOT or b == BOT:\n        return BOT\n    if a == \"top\":\n        return b\n    if b == \"top\":\n        return a\n    if a == b:\n        return a\n    if a == \"r\":\n        return b\n    if b == \"r\":\n        return a\n    if {a, b} == {\"p\", \"q\"}:\n        return BOT\n    raise ValueError((a, b))\n\n# F2 is a frame, so its quantale multiplication is meet, with unit top.\ndef mul(a, b):\n    return meet(a, b)\n\ndef sup_all(values):\n    \"\"\"Finite join; the empty join is bottom.\"\"\"\n    result = BOT\n    for x in values:\n        result = join(result, x)\n    return result\n\n# Verify that F2 with multiplication = meet and unit top is lean\n# in the paper's Definition 3.7.\ndef is_lean():\n    # First lean condition.\n    for a, b in product(ELEMENTS, repeat=2):\n        if join(a, b) == K and mul(a, b) == BOT:\n            if not (a == K or b == K):\n                return False\n    # Second lean condition.\n    for a, b in product(ELEMENTS, repeat=2):\n        if (mul(a, b) == K) != (a == K and b == K):\n            return False\n    return True\n\nassert is_lean()\n\n# The Lean refutation's instance, stated directly with the paper's F2.\n# Index set I has two elements false and true.  Choose j = false.\nI = (False, True)\nj = False\n\n# p_false = q_false = k = top, and p_true = q_true = bottom.\np = {False: K, True: BOT}\nq = {False: K, True: BOT}\n\n# Check the hypotheses preceding the displayed u and v.\njoin_products = sup_all(mul(p[i], q[i]) for i in I)\nassert join_products == K\n\nfor i, h in product(I, repeat=2):\n    if i != h:\n        assert mul(p[i], q[h]) == BOT\n\nu = mul(p[j], q[j])\nassert u != BOT and leq(BOT, u)   # bottom < p_j with q_j\n\nother_indices = [i for i in I if i != j]\n\n# The displayed v in the paper is\n#   v := bigvee_{i != j} (p_j with q_j).\n# Since p_j and q_j do not depend on the summation index, this is u\n# repeated over the index set {i != j}.\nv = sup_all(mul(p[j], q[j]) for _ in other_indices)\n\n# For comparison, compute the expression appearing on the right-hand side\n# of the displayed equation after u with v:\nrest_products = sup_all(mul(p[i], q[i]) for i in other_indices)\nprinted_rhs_middle = mul(mul(p[j], q[j]), rest_products)\nprinted_last = sup_all(\n    mul(mul(p[j], q[j]), mul(p[i], q[i])) for i in other_indices\n)\n\n# Both sides of the two conjuncts in the printed statement.\nleft_join = join(u, v)\nright_join = K\nleft_product = mul(u, v)\nright_product = BOT\n\nfirst_conjunct_holds = (left_join == right_join)\nsecond_conjunct_holds = (\n    left_product == printed_rhs_middle == printed_last == right_product\n)\nstatement_holds = first_conjunct_holds and second_conjunct_holds\n\nprint(\"Quantale: paper's frame F2 = {bot < p,q < r < top}; multiplication is meet, k=top.\")\nprint(\"Instance: I={False,True}, j=False, p_j=q_j=top, p_True=q_True=bot.\")\nprint(f\"Check of the hypotheses: sup_i(p_i q_i) = {join_products}; \"\n      f\"orthogonality holds; bottom < p_j q_j = {u}.\")\nprint(f\"u = {u}\")\nprint(f\"v from the displayed definition = {v}\")\nprint(f\"sup_{{i != j}}(p_i q_i) = {rest_products}\")\nprint(f\"u vee v = {left_join}; k = {right_join}  \"\n      f\"[first conjunct holds: {first_conjunct_holds}]\")\nprint(f\"u with v = {left_product}; displayed middle term = {printed_rhs_middle}; \"\n      f\"final term = {printed_last}; printed bottom = {right_product}  \"\n      f\"[second conjunct holds: {second_conjunct_holds}]\")\nprint(\"Therefore the displayed conjunction fails on this instance.\")\nprint(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节引理 3.10 的证明，在框架 F2 上取 I={false,true}、j=false、p_false=q_false=⊤、p_true=q_true=⊥ 时，u·v 应为 ⊥，实际是 ⊤。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5556.claim_40": {

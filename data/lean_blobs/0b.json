@@ -40015,6 +40015,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section 3.2 the paper prints the output variables as $a_i=c_{i,n}$ (column entries), while its own wording says they are the “last row” and the recurrence requires $a_i=c_{n,i}$ (formalised as $c\\,n\\,(i+1)$). The Lean refutation targets the printed column index, whereas the corrected row-index statement is proved. This is an index-transposition slip and does not affect the main result, Theorem 2.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ipl.2011.02.001",
+      "venue": "Information Processing Letters",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=2, s=1, f constant true, w=(False, False)\nb_i = [1, 1]\nsorted b_i descending = [1, 1]\npaper outputs a_i=c_{i,n} = [0, 1]\nactual s(f,w)=0; actual s(f,w)<=s is True\nf(w)=True; paper implementation evaluates to False\nglobal actual condition = True\nglobal printed conjunction = False\nThe displayed a_i=c_{i,n} outputs do not give the sorted a_i and make the printed constraint false although the actual sensitivity constraint is true.\nCONFIRMED\n",
+     "script": "from itertools import product\n\n# Paper definitions:\n# w is a bit string of length n, w^{{i}} flips bit i (1-based in paper).\n# f is a Boolean function.\n# s(f,w) = number of coordinates i for which f(w^{{i}}) != f(w).\n\nn = 2\ns = 1\nf = lambda w: True          # Lean counterexample: constant true on Fin 2\nw0 = (False, False)\n\ndef flip_one(w, i0):\n    \"\"\"Flip coordinate i0 (0-based).\"\"\"\n    v = list(w)\n    v[i0] = not v[i0]\n    return tuple(v)\n\ndef sensitivity_at(f, w):\n    base = f(w)\n    return sum(f(flip_one(w, i)) != base for i in range(len(w)))\n\n# Paper: b_i denotes f(w^{{i}}), i = 1,...,n.\nb = [f(flip_one(w0, i)) for i in range(n)]\n\n# Paper dynamic-programming table c_{i,j}:\n# c_{i,j}=1 iff at least j of b_1,...,b_i are 1.\n# Base: c_{i,0}=1 and c_{i,j}=0 for i<j.\n# Recurrence: c_{i,j} = (c_{i-1,j-1} and b_i) or c_{i-1,j}.\nc = [[False] * (n + 1) for _ in range(n + 1)]\nfor i in range(n + 1):\n    c[i][0] = True\n\nfor i in range(1, n + 1):\n    for j in range(1, i + 1):\n        c[i][j] = ((c[i - 1][j - 1] and b[i - 1])\n                   or (c[i - 1][j] if j <= n else False))\n\n# Displayed output indices in the paper: a_i = c_{i,n}, i=1,...,n.\nprinted_a = [c[i][n] for i in range(1, n + 1)]\n\n# The genuinely descending-sorted b_i's.\nsorted_a = sorted(b, reverse=True)\n\n# Paper's printed implementation for s(f,w) <= s:\n# (!f(w) & !a_{s+1}) | (f(w) & a_{n-s}), with 1-based a indices.\nfw = f(w0)\nprinted_expr = ((not fw and not printed_a[s]) or\n                (fw and printed_a[n - s - 1]))\n\nactual_count = sensitivity_at(f, w0)\nactual_statement = (actual_count <= s)\n\n# Check every w as in the global constraint; here f is constant, but do it exactly.\nglobal_printed_ok = True\nglobal_actual_ok = True\nfor w in product((False, True), repeat=n):\n    bw = [f(flip_one(w, i)) for i in range(n)]\n    cw = [[False] * (n + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        cw[i][0] = True\n    for i in range(1, n + 1):\n        for j in range(1, i + 1):\n            cw[i][j] = ((cw[i - 1][j - 1] and bw[i - 1]) or cw[i - 1][j])\n    aw = [cw[i][n] for i in range(1, n + 1)]\n    fval = f(w)\n    expr = ((not fval and not aw[s]) or\n            (fval and aw[n - s - 1]))\n    global_printed_ok &= expr\n    global_actual_ok &= (sensitivity_at(f, w) <= s)\n\nprint(f\"n={n}, s={s}, f constant true, w={w0}\")\nprint(f\"b_i = {[int(x) for x in b]}\")\nprint(f\"sorted b_i descending = {[int(x) for x in sorted_a]}\")\nprint(f\"paper outputs a_i=c_{{i,n}} = {[int(x) for x in printed_a]}\")\nprint(f\"actual s(f,w)={actual_count}; actual s(f,w)<=s is {actual_statement}\")\nprint(f\"f(w)={fw}; paper implementation evaluates to {printed_expr}\")\nprint(f\"global actual condition = {global_actual_ok}\")\nprint(f\"global printed conjunction = {global_printed_ok}\")\n\nif global_actual_ok and not global_printed_ok:\n    print(\"The displayed a_i=c_{i,n} outputs do not give the sorted a_i and make the printed constraint false although the actual sensitivity constraint is true.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3.2节中关于约束 s(f,w)≤s 的显示输出索引实现 a_i=c_{i,n}，在 n=2、s=1、f 恒为真、w=(0,0) 时，单独该约束的真值应为 true（因为 s(f,w)=0≤1），实际是 false（c_{1,2}=false 使 f(w)∧a_{n-s}=false）。",
+    "at": "2026-12-20T08:25:13Z",
+    "passed": true,
+    "publish_at": "2026-12-20T08:25:13Z"
    }
   },
   "A5108.claim_19": {
