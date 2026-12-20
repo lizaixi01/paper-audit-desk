@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import { useData } from '../lib/useData'
-import { matrixGroups, states } from '../lib/matrix'
+import { libraryTasks, matrixGroups, states } from '../lib/matrix'
 import { overviewSets, type PoolState } from '../lib/stats'
 import PoolReader from './PoolReader'
 import Drawer from './Drawer'
@@ -37,14 +37,15 @@ export function LibraryTrigger({ show }: { show: OpenLibrary }) {
 
 // 按需加载审计池，避免其他页面首屏请求整份论文数据。
 export default function Library({ scope, topic = '', onClosed }: { scope: LibraryScope; topic?: string; onClosed: () => void }) {
-  const { data, error, retry } = useData(['tasks', 'claims', 'overview', 'directions'], ['tasks', 'claims', 'overview', 'directions'])
+  const { data, error, retry } = useData(['tasks', 'claims', 'overview', 'directions', 'papers'], ['tasks', 'claims', 'overview', 'directions'])
   const [open, setOpen] = useState(true)
   const [reading, setReading] = useState({
     group: Object.keys(states).indexOf(scope), offset: 0, query: '',
   })
-  const matrix = useMemo(() => {
+  const { tasks, matrix } = useMemo(() => {
     const { audited, ownedUnreviewed } = overviewSets(data.overview)
-    return matrixGroups(data.tasks || [], data.claims || {}, audited, data.directions || [], ownedUnreviewed)
+    const tasks = libraryTasks(data.tasks || [], audited, data.papers || [])
+    return { tasks, matrix: matrixGroups(tasks, data.claims || {}, audited, data.directions || [], ownedUnreviewed) }
   }, [data])
   const dialog = { open, onClose: () => setOpen(false), onClosed }
   if (!data.tasks || !data.claims || !data.overview || !data.directions) {
@@ -53,5 +54,5 @@ export default function Library({ scope, topic = '', onClosed }: { scope: Librar
     </Drawer>
   }
   return <PoolReader {...dialog} groups={matrix.status} statuses={matrix.status} topics={matrix.topic}
-    tasks={data.tasks} perCell={10} reading={reading} onChange={setReading} quick={scope === 'quick'} paged initialTopic={topic} initialSaved={scope === 'saved'} />
+    tasks={tasks} perCell={10} reading={reading} onChange={setReading} quick={scope === 'quick'} paged initialTopic={topic} initialSaved={scope === 'saved'} />
 }

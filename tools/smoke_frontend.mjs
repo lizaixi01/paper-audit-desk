@@ -1194,6 +1194,14 @@ async function suiteHome() {
   check('退场后保留阅读位置和焦点', await evaluate("document.activeElement?.matches('.home-signature') && scrollY > 0"))
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
 
+  await evaluate("document.querySelector('.summary-figures button').click(); 1");
+  const auditedGroup = await waitFor('打开已审论文列表', () =>
+    evaluate("document.querySelector('dialog[open] select[aria-label=选择论文分组] option:checked')?.textContent"), NAV_TIMEOUT);
+  check('论文库已审篇数和首页一致，含任务池外的已审论文',
+    auditedGroup === '已审 · ' + expected.readouts[0] + ' 篇', auditedGroup);
+  await evaluate("document.querySelector('dialog[open] button[aria-label=关闭]').click(); 1");
+  await waitFor('已审论文列表关闭', () => evaluate("!document.querySelector('dialog[open]')"));
+
   await evaluate("document.querySelector('.summary-dashboard').click(); 1");
   await waitFor('从首页打开数据看板', () => evaluate(READY_DASHBOARD), NAV_TIMEOUT);
   check('看板包含论文分布标题及筛选栏，不含首页彩蛋',
