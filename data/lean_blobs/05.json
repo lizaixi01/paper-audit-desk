@@ -46958,6 +46958,16 @@
   "A8196.claim_7": {
    "original": "Let $C = A^\\star + B^\\star$ with $\\mathrm{deg}_{\\mathrm{max}}(A^\\star)$ being the maximum number of nonzero entries per row/column of $A^\\star$ and $\\mathrm{inc}(B^\\star)$ being the maximum incoherence of the row/column spaces of $B^\\star$ (as defined by (12)). If we have that $\\mathrm{deg}_{\\mathrm{max}}(A^\\star)\\,\\mathrm{inc}(B^\\star) < \\frac{1}{12}$, then the unique optimum of the convex program (3) is $(\\hat{A},\\hat{B}) = (A^\\star,B^\\star)$ for a range of values of $\\gamma$: $\\gamma \\in \\left(\\frac{2\\,\\mathrm{inc}(B^\\star)}{1 - 8\\,\\mathrm{deg}_{\\mathrm{max}}(A^\\star)\\,\\mathrm{inc}(B^\\star)}, \\frac{1 - 6\\,\\mathrm{deg}_{\\mathrm{max}}(A^\\star)\\,\\mathrm{inc}(B^\\star)}{\\mathrm{deg}_{\\mathrm{max}}(A^\\star)}\\right)$. Specifically $\\gamma = \\sqrt{\\frac{3\\,\\mathrm{inc}(B^\\star)}{\\mathrm{deg}_{\\mathrm{max}}(A^\\star)}}$ is always inside the above range, and thus guarantees exact recovery of $(A^\\star,B^\\star)$.",
    "plain": "推论 3（LaTeX 中 CORL 与 THEO 共用计数器）：设 $C = A^\\star + B^\\star$，其中 $A^\\star, B^\\star \\in \\mathbb{R}^{n \\times n}$ 均非零（原文区间公式以 $\\mathrm{deg}_{\\mathrm{max}}(A^\\star)$ 为分母并取 $\\sqrt{3\\,\\mathrm{inc}(B^\\star)/\\mathrm{deg}_{\\mathrm{max}}(A^\\star)}$ 落在开区间内，隐含 $\\mathrm{deg}_{\\mathrm{max}}(A^\\star) > 0$ 与 $\\mathrm{inc}(B^\\star) > 0$，即 $A^\\star \\neq 0$ 且 $B^\\star \\neq 0$），且 $\\mathrm{deg}_{\\mathrm{max}}(A^\\star)\\,\\mathrm{inc}(B^\\star) < 1/12$。则对开区间 $\\left(\\frac{2\\,\\mathrm{inc}(B^\\star)}{1 - 8\\,\\mathrm{deg}_{\\mathrm{max}}(A^\\star)\\,\\mathrm{inc}(B^\\star)},\\, \\frac{1 - 6\\,\\mathrm{deg}_{\\mathrm{max}}(A^\\star)\\,\\mathrm{inc}(B^\\star)}{\\mathrm{deg}_{\\mathrm{max}}(A^\\star)}\\right)$ 内的任意 $\\gamma$，$(A^\\star, B^\\star)$ 为凸规划 (3) 的唯一全局最优解；且 $\\gamma = \\sqrt{\\frac{3\\,\\mathrm{inc}(B^\\star)}{\\mathrm{deg}_{\\mathrm{max}}(A^\\star)}}$ 恒严格落在该开区间内。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8196,
+     "verdict": "problem",
+     "note": "The paper states “Let C = A* + B* … If we have that degmax(A*) inc(B*) < 1/12, then the unique optimum …” and “Specifically γ = √(3 inc(B*)/degmax(A*)) is always inside the above range.” Lean reproduces the condition, strict interval bounds, unique-optimum conclusion, and square-root formula, but silently adds A* ≠ 0 and B* ≠ 0. Neither hypothesis is printed, and they matter at degenerate cases: for example, B* = 0 makes the square-root choice equal the open lower endpoint, while A* = 0 makes the displayed denominator zero. Thus the Lean restricts the statement to repair boundary cases instead of following the printed text.",
+     "readback": "For every natural n and every pair of nonzero n-by-n real matrices As and Bs, if degMax(As)·inc(Bs) < 1/12—where degMax is the maximum row/column support size and inc is the larger of the two subspace incoherence maxima over the row and column spaces—then for every real γ strictly between 2·inc(Bs)/(1−8·degMax(As)·inc(Bs)) and (1−6·degMax(As)·inc(Bs))/degMax(As), the pair (As,Bs) is the unique minimizer of γ‖A‖₁+‖B‖_* subject to A+B=As+Bs, and moreover √(3·inc(Bs)/degMax(As)) lies strictly between those same two endpoints.",
+     "at": "2026-12-20T17:36:12Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -46976,6 +46986,34 @@
   "A8199.claim_6": {
    "original": "p. 8. π⁽²⁾ₚ=2t+2, s₃, multiplicity at π⁽²⁾ₚ₁+4.",
    "plain": "若第二行第 p 项为 2t+2 且起始类型为 s₃，第一起始簇的首项加四至多出现一次。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8199,
+     "verdict": "ok",
+     "note": "The paper states: “Let π be a partition in C_<(k,r|p,t) such that π^(2)_p=2t+2 with starting type s3. Then, π^(2)_{p1}+4 occurs at most once in π, where p1 is the first starting cluster of π.” The Lean first-cluster index is defined by the same arithmetic progression and constant-starting-type condition, and the conclusion is the same occurrence bound.",
+     "readback": "For all k,r with 3≤r≤k, all p,t and every partition-shape a satisfying the C_< conditions, if the p-th 2-marked part has size 2t+2 and starting type s3, and p1 is the first starting-cluster index, then the part size π^(2)_{p1}+4 occurs at most once in a.",
+     "at": "2026-12-20T17:36:12Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8199,
+    "at": "2026-12-20T17:36:12Z",
+    "module": "Audit.A8199",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -46998,6 +47036,34 @@
   "A8199.claim_12": {
    "original": "p. 38. E(k,r) membership in C_<(k,r|m) iff m≥N₂.",
    "plain": "对没有奇部件的分拆，属于小于类的并集当且仅当 m 不小于第二行长度。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8199,
+     "verdict": "ok",
+     "note": "The paper states: “Then, π is a partition in C_<(k,r|m) if and only if m≥N₂.” Lean defines N₂ as the number of entries in row 2 of the marking and takes the union over all p+t=m, exactly as stated.",
+     "readback": "For every k, r with 3 ≤ r ≤ k, every C(k,r) partition a having no odd parts, and every natural m, a belongs to the union of C_<(k,r|p,t) over p+t=m if and only if the number of 2-marked parts of a is at most m.",
+     "at": "2026-12-20T17:36:12Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8199,
+    "at": "2026-12-20T17:36:12Z",
+    "module": "Audit.A8199",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
