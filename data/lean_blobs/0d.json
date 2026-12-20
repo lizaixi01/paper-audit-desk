@@ -47105,6 +47105,16 @@
   "A8373.claim_9": {
    "original": "There exists a linear code over $\\mathbb{F}$ with locality $r$ and length $n$, such that $(r+1)|n$, that has distance $d=n-\\left\\lceil\\frac{k}{r}\\right\\rceil-k+2$, if $|\\mathbb{F}|=q>{{n}\\choose{k+\\left\\lceil\\frac{k}{r}\\right\\rceil-1}}=\\mathcal{O}\\left(2^{nH_2\\left(\\frac{r}{(r+1)R}\\right)}\\right).$ Moreover, we can construct explicit codes over $\\mathbb{F}$, with $|\\mathbb{F}|=q$, in time $\\mathcal{O}\\left(k^28^{nH_2\\left(\\frac{r}{(r+1)R}\\right)}\\right)$.",
    "plain": "按印刷版忠实形式化：第一部分为 $|\\mathbb{F}| > \\binom{n}{k + \\lceil k/r \\rceil - 1}$ 时的最优 LRC 存在性（该部分本身为真，并在本文件中以 `exists_optimal_lrc` 完整证明，用于证明 Corollary 2 与 Theorem 3）；第二部分为印刷版宣称的渐近界 $\\binom{n}{k + \\lceil k/r \\rceil - 1} = \\mathcal{O}(2^{n H_2(r / ((r+1)R))})$（其中 $R = k/n$）。印刷版将二元熵 $H_2$ 的自变量写反：应为 $(r+1)R / r$ 而非 $r / ((r+1)R)$。对任意合法码 $k \\le rn/(r+1)$ 均有 $r/((r+1)R) \\ge 1$；特别取 $r = 1, k = m, n = 2m$（$R = 1/2$）时自变量恰好等于 $1$（甚至不涉及负对数），$H_2(1) = 0$，右边为常数 $C \\cdot 2^0 = C$，而左边 $\\binom{2m}{2m-1} = 2m \\to \\infty$，故原定理为假并被证伪。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8373,
+     "verdict": "problem",
+     "note": "The paper says “There exists a linear code over F” and adds “we can construct explicit codes over F ... in time O(k²8^{nH₂(...)}).” Lean omits both linearity and the construction-time claim, replacing the latter with only the binomial O(2^{nH₂(...)}) clause. It does retain the printed reciprocal r/((r+1)R), but the added hypothesis k≤r·(n/(r+1)) forces that argument to be at least 1; binaryEntropy then uses Real.logb's nonpositive-input junk value and becomes negative, making the asserted asymptotic bound false.",
+     "readback": "Lean first says that for k,n,r,M and a finite field F satisfying 1≤k, 1≤r, (r+1)∣n, k≤r·(n/(r+1)), M>0, and binom(n, k+⌈k/r⌉−1)<|F|, there exists an arbitrary map G:F^k→F^n with every coordinate entropy M/k, full entropy M, uniform locality at most r, and exact code distance n−⌈k/r⌉−k+2. Its second conjunct asserts a uniform asymptotic bound binom(n, k+⌈k/r⌉−1) ≤ C·2^{n·H₂(r/((r+1)R))} for large n.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",

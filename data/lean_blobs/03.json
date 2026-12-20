@@ -2193,6 +2193,66 @@
      "why": "Asymptotic convergence of local minima of the augmented Lagrangian in the method of multipliers relies on Bertsekas' nonlinear programming multiplier convergence theory with local-minimum optimality sequences and unbounded penalty parameters sigma^(k) -> infinity."
     }
    ]
+  },
+  "A8947": {
+   "skipped": [
+    {
+     "label": "Theorem 3.1",
+     "why": "陈述含 With probability at least 1−δ 的随机事件、Rademacher 平均以及 O(·) 渐近记号；论文未在该定理处给出可直接翻译为 Lean 的概率空间、样本测度和 O 记号定义，若只写不含这些对象的实数不等式会丢失定理的概率与复杂度内容。"
+    },
+    {
+     "label": "Lemma 3.2",
+     "why": "该引理是关于训练集上的高概率泛化事件，并使用论文前文定义的经验损失、总体损失和 Gen_M；当前 Mathlib 形式化文件没有论文所用数据分布及经验泛函的定义，无法忠实表达高概率量词。"
+    },
+    {
+     "label": "Lemma 3.3",
+     "why": "Jensen 引理依赖 L_sup^μ 与 L_un 来自同一个凸损失和同一类分布的条件期望。把两者抽象成任意 F→ℝ 会产生直接反例（例如 F=Unit、左侧取 10、右侧取 0、τ=0），而增加 L_sup^μ≤右端本身作为假设只是重述结论，不是忠实形式化；缺少论文概率模型与损失定义，故跳过。"
+    },
+    {
+     "label": "Lemma 3.4",
+     "why": "该引理中的 L_un^= 与 s(f) 由同一表示函数、类内协方差和同类样本期望定义。任意抽象泛函下可令 L_un^= 为任意大常数而 s=0，从而命题为假；把不等式作为额外假设会循环地假定引理。Mathlib 文件中没有论文专用的这些概率/协方差定义，故跳过。"
+    },
+    {
+     "label": "Theorem 3.5",
+     "why": "该主定理的核心量 L_sup、L_sup^μ、L_un^{≠}、V 和 Gen_M 都由同一数据分布、损失函数及经验最小化表示定义。若把它们各自抽象成任意实值泛函，命题不成立（可令左侧泛函为大常数、右侧泛函为零），而当前文件没有这些真实定义及高概率事件的 Lean 表示；补充一个使不等式成立的假设会把定理本身变成前提，故跳过。"
+    },
+    {
+     "label": "Lemma 4.1",
+     "why": "该引理依赖随机向量在每个方向上的 σ²-sub-Gaussian 定义、类分布上的条件期望、范数上界 R 以及带间隔的损失 L_{γ,sup}^μ；论文没有把这些对象编码为可直接复用的 Lean 定义，省略它们会改变命题。"
+    },
+    {
+     "label": "Corollary 4.2",
+     "why": "该推论同时含高概率事件、对所有函数的量词、γ(f) 的 sub-Gaussian 定义、s(f)、Gen_M 和常数 β、η；缺少论文概率模型与损失定义时无法在 Lean 中忠实写出而不弱化陈述。"
+    },
+    {
+     "label": "Theorem 5.1",
+     "why": "正文 k 负样本定理中的各损失、s(f)、Gen_M 及学习到的 hat f 受同一采样过程、凸损失和经验最小化约束。任意实值泛函的抽象命题并不成立，加入目标不等式或其等价关系作为假设会丢失定理内容；高概率模型和论文专用定义未形式化，故跳过。"
+    },
+    {
+     "label": "Proposition 5.2",
+     "why": "块式命题的两条不等式来自同一个凸损失的 Jensen 不等式及块样本的联合分布。若将 L_sup、L_un^{block}、L_un 当作任意泛函，第二条可被反例直接否定；若把它作为假设则只是把结论搬进前提。当前 Mathlib 文件没有该论文的损失和采样定义，故跳过。"
+    },
+    {
+     "label": "Lemma A.1",
+     "why": "附录一般偏差引理依赖 t-路 hinge/logistic 损失、随机样本的 i.i.d. 分布、协方差矩阵谱范数和条件期望；这些概率与矩阵对象未在本文件中定义，无法保持原文的完整量词和损失分支。"
+    },
+    {
+     "label": "Lemma A.2",
+     "why": "附录泛化引理使用 η-Lipschitz 且有界的损失、训练集随机抽样、Rademacher 复杂度和 O(·) 误差项；要忠实形式化必须先建立论文的样本空间、经验损失和复杂度定义，不能用未约束实数替代。"
+    },
+    {
+     "label": "Theorem A.3",
+     "why": "这是引用 Maurer 文献的向量收缩定理，陈述依赖函数类在有限样本上的 Rademacher 平均和 Lipschitz 映射；论文未给出这些对象的 Lean 表示，直接写抽象不等式会丢失函数类、样本和期望结构。"
+    },
+    {
+     "label": "Theorem A.4",
+     "why": "多分类附录主定理含任务分布上的条件期望、高概率泛化事件、τ_k、τ'、ρ_min^+、p_max、L_un^{≠}、s(f) 与 Gen_M 等多层概率定义，且常数 c' 未具体化；当前可用 Mathlib 代码没有这些论文专用定义，无法忠实展开。"
+    },
+    {
+     "label": "Lemma A.5",
+     "why": "多分类 sub-Gaussian 引理结合任务分布 D、D'、条件概率、均值分类损失和 γ(f) 的对数表达式，并含高概率量词；缺少这些随机模型及损失的形式化定义，写成简单实数不等式会改变原命题。"
+    }
+   ]
   }
  },
  "claims": {
@@ -46908,7 +46968,17 @@
   },
   "A8255.claim_12": {
    "original": "p. 10. Algorithm D, available sides and stem labels.",
-   "plain": "初始只有一格。每步父格为主格，相应方向可用。当前节点及其标签与当前主格一一对应。"
+   "plain": "初始只有一格。每步父格为主格，相应方向可用。当前节点及其标签与当前主格一一对应。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8255,
+     "verdict": "ok",
+     "note": "The paper's Lemma 3.8 states that U_1 consists of a single cell, that the parent w of the newly added node is a stem cell, with the N/E right edges free and with no stem cell on the W/S side, and that “the stem cells of U_j consist of the cells associated to the nodes of T_j and carry the same labeling as in T_j.” Lean's three conjuncts reproduce these assertions; the direction of each route records its label and runD records that it was added in that direction. The Set.BijOn clause expresses both the equality of the associated cells with the stem cells and their distinctness.",
+     "readback": "For every partial Algorithm D construction A of a tree in QT_n and every reachable scene s, if A is empty then its net is the single-cell seed. If a node with route p++[d] may be added next, then the cell assigned to p is currently a stem cell and the direction d is available there: upper or lower right edge free for N or E, and no adjacent stem cell in the W or S direction for W or S. Finally, the route-to-cell map is a bijection from the root and all routes already added onto the set of stem cells of the current net.",
+     "at": "2026-12-20T20:50:02Z"
+    }
+   ]
   },
   "A8278.claim_13": {
    "original": "p. 11. Adjacency x∼w.",
