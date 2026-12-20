@@ -2611,6 +2611,42 @@
      "why": "该引理要求对实对称 PSD 矩阵定义最小奇异值、谱范数和迹，并证明 σ_min(A) tr(B) ≤ tr(AB) ≤ ‖A‖ tr(B)；虽然可另行搭建矩阵特征值接口，但论文没有规定其奇异值/矩阵范数定义与 Mathlib 对应方式，因此不能保证当前转写不改变原文约定。"
     }
    ]
+  },
+  "A8949": {
+   "skipped": [
+    {
+     "label": "Theorem 3.1",
+     "why": "原文断言相对熵魔性在所有 stabilizer protocols 下是 magic monotone。忠实陈述必须定义各维度密度算子、稳定子态集合、协议映射及其测量分支概率，并表达平均单调性；Mathlib 没有论文所用 stabilizer protocol / stabilizer-state 语义，不能以普通实函数不增替代。"
+    },
+    {
+     "label": "Lemma 3.2",
+     "why": "原文断言正则化相对熵魔性为零当且仅当量子态是稳定子态。这里需要对任意有限维密度算子定义稳定子集合上的量子相对熵距离及张量幂序列的极限，还需“稳定子态”判定；Mathlib 没有这些论文域定义，直接写实数序列极限会漏掉量子态内容。"
+    },
+    {
+     "label": "Theorem 3.3",
+     "why": "原文在满足渐近单调条件的魔性单调量下，断言可逆渐近互换的转化率等于两个正则化资源量之比。命题需同时形式化随输入数变化的 stabilizer protocols、近似输出的迹范数收敛、可逆可转换率和量的正则化；Mathlib 没有这些量子资源理论定义，单独写比值等式会删去定理核心前提。"
+    },
+    {
+     "label": "Corollary 3.4",
+     "why": "原文断言可逆渐近互换率等于 regrelent(σ)/regrelent(ρ)，并称其为正则化相对熵；要忠实表达仍需前述量子态、稳定子协议、迹范数与正则化相对熵定义，Mathlib 不提供这些结构。另按印刷版保留该方向；它与前述 Theorem 3.3 给出的 ρ/σ 方向相反，疑似笔误。"
+    },
+    {
+     "label": "Theorem 4.2",
+     "why": "原文断言 Wigner 表示负值之和（sum negativity）是 magic monotone。忠实陈述需定义奇素数维量子态的离散 Wigner 函数、相空间、负项和，以及 stabilizer protocol 的概率分支平均；Mathlib 没有论文该 Wigner/stabilizer 形式体系，不能只声明某个任意函数单调。"
+    },
+    {
+     "label": "Theorem 4.4",
+     "why": "原文断言 mana（Wigner 函数绝对值和的对数）是 magic monotone。除了 mana 的 Wigner 定义，还需量子态归一化、稳定子协议的分支概率和平均单调条件；这些论文专属定义不由 Mathlib 提供，孤立地形式化对数不等式会弱化结论。"
+    },
+    {
+     "label": "Theorem 4.5",
+     "why": "原文断言任何以概率成功、用 stabilizer protocol 将 k 份资源态转为 m 份目标态的协议，平均资源消耗至少为 m·mana(σ)/mana(ρ)。需要协议的成功/失败分支及概率、mana 的 Wigner 定义，并处理 mana(ρ) 的除法定义域；Mathlib 没有该 stabilizer protocol 模型，写成无协议语义的实数不等式不忠实。"
+    },
+    {
+     "label": "Theorem 4.6",
+     "why": "原文断言任何仅由离散 Wigner 函数负值决定、对相空间任意置换不变且为 magic monotone 的量，都只依赖 sum negativity。须定义量子态的 Wigner 表示、负值数据、相空间任意置换作用及稳定子协议单调性；Mathlib 没有这些论文域概念，不能以未解释的函数变量替代。"
+    }
+   ]
   }
  },
  "claims": {
