@@ -56,7 +56,7 @@ export default function Footer({ show }: { show: OpenLibrary }) {
             <p className="pad-tagline">{t('数学形式化验证与学术审阅平台', 'Formal Mathematics Verification & Audit')}</p>
             <p>{t('本站结论只到 L2，仍待人工核实，尚未联系论文作者。',
               'Findings here reach L2 at most: not yet verified by a human, and the authors have not been contacted.')}</p>
-            <span>{t('数据更新于', 'Data updated')} <time>{updated ?? '—'}</time></span>
+            <span>{t('数据更新于（北京时间）', 'Data updated (UTC+8)')} <time>{updated ?? '—'}</time></span>
           </div>
           {group('browse', t('查阅审计', 'Browse audits'), <>
             <Link to="/dashboard">{t('数据看板', 'Dashboard')}</Link>
@@ -79,7 +79,7 @@ export default function Footer({ show }: { show: OpenLibrary }) {
           </>)}
         </div>
         <div className="footer-base">
-          <span>© {new Date().getFullYear()} Paper Audit Desk · Apache-2.0</span>
+          <span>© {new Date(Date.now() + 8 * 3600_000).getUTCFullYear()} Paper Audit Desk · Apache-2.0</span>
           <GroupBadge className="footer-group" />
           <button type="button" onClick={() => {
             document.getElementById('main')?.focus({ preventScroll: true })

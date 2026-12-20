@@ -262,6 +262,16 @@ def now():
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
 
 
+def beijing_time(stamp):
+    from datetime import datetime, timedelta, timezone
+    if not stamp:
+        return ''
+    dt = datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
+
+
 def plus_days(at, days):
     import calendar
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(calendar.timegm(time.strptime(at, '%Y-%m-%dT%H:%M:%SZ')) + days * 86400))
@@ -1091,7 +1101,7 @@ def review_tasks(lean, duties, user, batch):
                 and c['status'] in ('pending', 'proved', 'refuted') and sec.get('user') in (None, 'desk-ai')):
             rows.append(dict(kind='second', claim=cid, paper=c['paper'], label=c['label'], version=version,
                              source=paper_url(c['paper']) + (version if version.startswith('v') else ''),
-                             assumptions=(lean.get('models') or {}).get(c['paper'], ''), until=plus_days(d['at'], 1),
+                             assumptions=(lean.get('models') or {}).get(c['paper'], ''), until=plus_days(d['at'], 1), until_beijing=beijing_time(plus_days(d['at'], 1)),
                              next=f'python3 desk.py second {cid} second.lean --wait --json'))
         elif (sec.get('user', '').lower() == user.lower() and sec.get('second_of') == cid
               and c['status'] in ('pending', 'proved', 'refuted') and not c.get('differ')
@@ -1118,7 +1128,7 @@ def duty_rows(lean, duties, user):
         done = sid in forms and str(forms[sid].get('user', '')).lower() != 'desk-ai'
         if str(d.get('user', '')).lower() != u or done or plus_days(d.get('at') or now(), 1) <= now():
             continue
-        rows.append(dict(claim=cid, paper=d.get('paper'), status='duty', since=d.get('at'), until=plus_days(d['at'], 1),
+        rows.append(dict(claim=cid, paper=d.get('paper'), status='duty', since=d.get('at'), until=plus_days(d['at'], 1), until_beijing=beijing_time(plus_days(d['at'], 1)),
                          next=f'python3 desk.py second {cid} second.lean --wait --json',
                          message=f'复核：只照论文原文把 {orig.get("label") or cid} 写成 def claim_1 : Prop，不看原版 Lean'))
     for f in sorted(forms.values(), key=lambda f: f.get('issue') or 0):
@@ -1233,10 +1243,12 @@ def mine(user, read_only=False):
     if auth_errs:
         print('\n⚠ 审计台 AI 模型渠道不可用（密钥失效或额度用完，请维护者检查对应 GitHub Secret 或充值）：')
         for e in auth_errs:
-            print(f"  {e['provider']}: {e['error']}（{e['lane']} {e['at']}）")
+            print(f"  {e['provider']}: {e['error']}（{e['lane']} {beijing_time(e['at'])} 北京时间）")
     for title, rows in (('要你处理', todo_items), ('等结果', waiting), ('已结束', done), ('历史版本', history)):
         print(f'\n{title} {len(rows)} 项：')
         for r in rows:
+            if r.get('until_beijing'):
+                print(f"  请在 {r['until_beijing']} 前提交（北京时间）")
             print(f"  {r.get('claim') or r.get('paper'):16} {r['status']:10} {r.get('next', '')}" +
                   (f"\n      {r['message']}" if r.get('message') else '') +
                   (f"\n      含义：{r['meaning']}" if r.get('meaning') else '') + (f"\n      why：{r['why'][:200]}" if r.get('why') else ''))

@@ -24,6 +24,11 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
+if __package__:
+    from .desk import beijing_time
+else:
+    from desk import beijing_time
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 LEASE_HOURS = 24
@@ -49,7 +54,7 @@ STATUS_ZH = {
     'retired': '已作废，不再算数',
     'second': '别人照原文盲写的第二版，只用来和原版对照',
 }
-MAX_ADDS_PER_DAY = 100  # 每人每天（UTC）最多推荐几篇：只防脚本失控刷满待审区，正常推荐碰不到
+MAX_ADDS_PER_DAY = 100  # 每人每天（北京时间）最多推荐几篇：只防脚本失控刷满待审区，正常推荐碰不到
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
     # 审计、复核以 10 条独立主结论为基准，乘 √(主结论数/10)、原有知名度倍数和有效完成比例。
@@ -1154,9 +1159,9 @@ def add():
     prior = next((p for p in props if p['id'] == pid and p['status'] in DOI_WAIT), None) if hint else None
     if prior and prior['user'].lower() != it['user'].lower():
         return say(add_tag('请由原推荐人补地址。', 'rejected', paper=pid, reason='not_owner'))
-    today = now()[:10]
-    if not prior and sum(p.get('user', '').lower() == it['user'].lower() and p.get('at', '')[:10] == today for p in props) >= MAX_ADDS_PER_DAY:
-        return say(add_tag(f'你今天（UTC）已经推荐了 {MAX_ADDS_PER_DAY} 篇，明天再推荐。', 'rejected', paper=pid, reason='limit'))
+    today = beijing_time(now())[:10]
+    if not prior and sum(p.get('user', '').lower() == it['user'].lower() and beijing_time(p.get('at'))[:10] == today for p in props) >= MAX_ADDS_PER_DAY:
+        return say(add_tag(f'你今天（北京时间）已经推荐了 {MAX_ADDS_PER_DAY} 篇，明天再推荐。', 'rejected', paper=pid, reason='limit'))
 
     row = prepare_proposal(pid, [p for p in props if p is not prior], hint=hint)
     if row['status'] in ('fault', 'rejected'):
@@ -1534,12 +1539,13 @@ def claim():
                  '形式化时务必把它们写进去（照原文写，不要为了能证伪而改写；确实没法忠实写出的放进 skipped 并说明原因），'
                  'label 用论文里的编号：\n\n' + '\n'.join(f'- {l}' for l in labels) + '\n\n')
     until = later(LEASE_HOURS / 24)
-    say(tag(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时（到 {until[:16]} UTC）。'
+    local_until = beijing_time(until)
+    say(tag(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时（到北京时间 {local_until}）。'
         f'领取期间只有你能形式化这篇；交了形式化之后，这篇一直归你。\n\n'
         f'论文：{paper_url(pid, version)}' + ((f'（照出版版形式化，原文 PDF：{pdf_of(pid)}）' if version == PUBLISHED else f'（照这一版 {version} 形式化，版本由审计台记下，meta.json 不用写）') if version else '') + f'\n\n{extra}'
         f'做法：`python3 desk.py prompt {sh(pid)}` 拿 Lean 形式化提示词，写好后 '
         f'`python3 desk.py formalise {sh(pid)} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。',
-            'ok', paper=pid, until=until, version=version, duties=[],
+            'ok', paper=pid, until=until, until_beijing=local_until, version=version, duties=[],
             next=f'python3 desk.py prompt {sh(pid)} --json',
             message=f'形式化后运行 python3 desk.py formalise {sh(pid)} meta.json claims.lean --wait --json'), quiet=True)
 

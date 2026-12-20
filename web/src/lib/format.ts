@@ -1,3 +1,4 @@
+import { beijingTime } from './beijing'
 import type { Claim, Num } from './types'
 
 export const num = (v: Num): number => {
@@ -44,12 +45,7 @@ export function paperQuery(input: string) {
   return match?.[1].replace(/^([a-z-]+)\.[a-z]{2}\//, '$1/') ?? value
 }
 
-export const fmtDate = (iso?: string | null): string => {
-  if (!iso) return '—'
-  const t = Date.parse(iso)
-  if (!Number.isFinite(t)) return '—'
-  return new Date(t).toISOString().slice(0, 10)
-}
+export const fmtDate = (iso?: string | null): string => beijingTime(iso).slice(0, 10)
 
 /** 笔误或轻微问题（不影响主定理）：不算「找到问题」，问题页单列，积分按笔误那档。与 tools/lean_desk.py 的 stages() 一致。 */
 export const isMinorSev = (sev: unknown): boolean => str(sev) === '笔误' || str(sev) === '轻微'
