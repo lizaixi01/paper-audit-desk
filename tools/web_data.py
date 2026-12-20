@@ -33,7 +33,7 @@ NAMES = {'index': 'lean_index.json', 'detail': 'lean_detail.json', 'list': 'lean
 DROP_CLAIM = {'original', 'second_hint'}
 # 命题里各条记录（reviews、judge、result、differ、ai_equiv 等）的长文本：
 # 审核意见、复述、逐条判词、重算脚本、Agent 自报信息、报错、定性理由。
-DROP = {'note', 'readback', 'verdicts', 'recompute', 'agent', 'errors', 'reasons', 'two_level'}
+DROP = {'note', 'readback', 'verdicts', 'recompute', 'agent', 'errors', 'reasons', 'two_level', 'held'}
 # 拆到 lean_detail.json 的展示文字：命题的白话说明、整份形式化的跳过理由（标题 label 在 lean_list 里也留着，看板要用）。
 TEXT_CLAIM = 'plain'
 TEXT_FORM = 'skipped'
@@ -216,9 +216,11 @@ def dashboard(lean: dict) -> dict:
     import ai_desk
     import lean_desk
 
+    usage = sorted(ci.load('ai_usage.json', []), key=lambda r: r['at'])
+    limits = next((r['limits'] for r in reversed(usage) if 'legacy' in (r.get('limits') or {})), None)
     # 从后台落盘到网页发布可能恰好跨过 24 小时。与命题页共用归属判定的时刻。
     with lean_desk.review_at(review_stamp(lean)):
-        review, second, judge, hunt, cover, differ = ai_desk.todo(lean)
+        review, second, judge, hunt, cover, differ = ai_desk.todo(lean, limits)
     stages = dict(review=review, judge=judge, misformal=ai_desk.misformal_todo(lean), screen=ai_desk.screens(),
                   cover=cover, main=ai_desk.main_todo(lean), hunt=hunt, second=second + differ)
 
@@ -232,7 +234,6 @@ def dashboard(lean: dict) -> dict:
         return dict(id=r['id'], paper=r['paper'], label=r.get('label', ''), user=r.get('user', ''), tag=tag)
 
     queue = {k: dict(count=len(rows), items=[item(r, k) for r in rows[:30]]) for k, rows in stages.items()}
-    usage = sorted(ci.load('ai_usage.json', []), key=lambda r: r['at'])
     # 图表每小时取最后一次，速度需要近 6 小时全部记录。另保留最近两轮编译和窗口开始前的最后一条。
     points = []
     rows = [r for r in usage if all(isinstance((r.get('backlog') or {}).get(k), int) for k in ('second', 'equiv'))]
@@ -251,6 +252,7 @@ def dashboard(lean: dict) -> dict:
         for i in sorted(keep.union(hours.values())):
             r = rows[i]
             points.append(dict(at=r['at'], lane=r.get('lane'), backlog=_pick(r['backlog'], ('second', 'equiv')),
+                               limits=_pick(r.get('limits') or {}, ('legacy',)),
                                done=_pick(r.get('done') or {}, ('second', 'differ'))))
     latest = {r.get('lane'): r for r in usage}
     alerts = sorted({name for r in latest.values() for name in r.get('auth_errors') or {}})

@@ -1259,23 +1259,30 @@ def _audit_run(built, seconds):
     check = LEAN / '.check' / 'equiv_audit.lean'
     check.parent.mkdir(parents=True, exist_ok=True)
     check.write_text(text, encoding='utf-8')
-    code, log, slow = _run(['lake', 'env', 'lean', str(check.relative_to(LEAN))], max(30, int(seconds)))
+    try:
+        code, log, slow = _run(['lake', 'env', 'lean', str(check.relative_to(LEAN))], max(30, int(seconds)))
+    except OSError as exc:
+        print(f'补查无法启动 Lean：{exc}', file=sys.stderr)
+        return None
     errs = {}
     for mm in re.finditer(r'(?m)^[^\n]*?:(\d+):\d+: error:? ?(.*)$', log):
         errs.setdefault(int(mm.group(1)), mm.group(2).strip())
-    if slow or EQUIV_AUDIT_DONE not in log or any(e in log for e in ENV_ERRORS) or any(line not in marks for line in errs):
+    if (slow or EQUIV_AUDIT_DONE not in log or any(e in log for e in ENV_ERRORS)
+            or (code and not errs) or any(line not in marks for line in errs)):
         return None
     return {m: errs.get(line) for line, m in marks.items()}
 
 
-def audit_equivs(modules, total_seconds=900):
+def audit_equivs(modules, total_seconds=900, *, deferred=None):
     """已经记下的等价证明（lean/Sub 里的模块）按现在的非空洞规则再查一遍，总时长不超过 total_seconds。
     返回 (结论, 没查成的)：结论是 {模块: 空洞的理由，或 None 表示查过没问题}；没查成的（文件不在、编译失败、
     检查超时或崩溃、报了和空洞无关的错）放进第二项，由调用方记一次尝试，绝不当成「空洞」或「没问题」。
-    整批没跑完时逐个重查，免得一个坏模块拖累同批。"""
+    整批没跑完时逐个重查，免得一个坏模块拖累同批。提供 deferred 时，把机器故障和没来得及查的
+    模块单独放进去，调用方不扣次数。"""
     end = time.time() + total_seconds
     left = lambda: end - time.time()
     out, todo, unsure = {}, [], []
+    skipped = deferred if deferred is not None else unsure
     for m in dict.fromkeys(modules):
         path = module_path(m)
         if not path.exists():
@@ -1287,16 +1294,31 @@ def audit_equivs(modules, total_seconds=900):
             todo.append(m)
     if not todo:
         return out, unsure
-    _run(['lake', 'build', *todo], max(30, int(left() * 0.5)))
+    try:
+        code, log, slow = _run(['lake', 'build', *todo], max(30, int(left() * 0.5)))
+    except OSError as exc:
+        print(f'补查无法启动 lake：{exc}', file=sys.stderr)
+        skipped.extend(todo)
+        return out, unsure
+    if slow or code in (126, 127) or code < 0 or any(e in log for e in ENV_ERRORS):
+        skipped.extend(todo)
+        return out, unsure
+    if code:
+        # 构建失败时即使有 .olean 也可能是上次的。只给日志里确实有该模块编译错误的记次数。
+        for m in todo:
+            target = m.replace('.', '/') + '.lean:'
+            failed = any(target in line and 'error' in line.lower() for line in log.splitlines())
+            (unsure if failed else skipped).append(m)
+        return out, unsure
     built = [m for m in todo if (LEAN / '.lake/build/lib/lean' / (m.replace('.', '/') + '.olean')).exists()]
-    unsure += [m for m in todo if m not in built]
+    skipped.extend(m for m in todo if m not in built)
     got = _audit_run(built, left() * 0.6) if built and left() > 60 else None
     if got is None:
         got = {}
         for m in built:                     # 整批没跑完：逐个查，只给真出问题的那个记次数
             r = _audit_run([m], min(120, left())) if left() > 40 else None
             if r is None:
-                unsure.append(m)
+                skipped.append(m)
             else:
                 got.update(r)
     for m, e in got.items():

@@ -540,6 +540,18 @@ class OneShot(base.FlowBase):
             ai_desk.judge(s, 'A10.claim_2')
             self.assertEqual(votes[-1], [])                         # 反例换了：旧票作废
 
+    def test_tiebreak_is_not_repeated_after_version_timeout(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        self.sweep(Model(review={'claim_2': REVIEW_OK}, severity=('substantive', 'misprint', 'minor')),
+                   latest=mock.Mock(side_effect=TimeoutError('timed out')))
+        self.assertTrue(self.claim('A10.claim_2')['judge_held']['votes'][2]['tiebreak'])
+        model = Model(severity=())
+        self.sweep(model, lane='fast')
+        self.assertFalse(any('MISPRINT' in p for p in model.prompts))
+        c = self.claim('A10.claim_2')
+        self.assertEqual((c['severity'], c['judge']['passed']), ('轻微', True))
+        self.assertNotIn('judge_held', c)
+
     def test_minor_does_not_count_as_found_problem(self):
         """轻微（作者本意不成立，但不影响主定理）：不算「找到问题」，和笔误一样单列、按笔误那档计分。"""
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
@@ -1484,7 +1496,7 @@ class JudgeBacklog(unittest.TestCase):
     def sweep_with(self, out, judges, hunt=None, limits=None):
         calls = []
         fake = lambda kind: (lambda s, cid, *a: calls.append((kind, cid)) or dict(kind=kind, claim=cid))
-        lists = lambda s: ([], [], [dict(id=j) for j in judges if (('judge', j) not in calls)], [dict(id='h1')], [], [])
+        lists = lambda s, limits=None: ([], [], [dict(id=j) for j in judges if (('judge', j) not in calls)], [dict(id='h1')], [], [])
         with mock.patch.object(ai_desk, 'todo', lists), \
              mock.patch.object(ai_desk, 'misformal_todo', lambda s: []), \
              mock.patch.object(ai_desk, 'judge', fake('judge')), \
@@ -1850,7 +1862,22 @@ class ReliabilityAndFastSharding(base.FlowBase):
             lean_desk.ai_record(out_d1)
         self.assertEqual(seen, ['strong'])   # 绝不再调一次 strong
         self.assertEqual(self.claim('A10.claim_2')['ai_differ']['tries'], 0)
+        self.assertEqual(self.claim('A10.claim_2')['ai_differ']['held']['vote']['provider'], 'strong')
         self.assertEqual(ci.load('ai_usage.json', [])[-1]['deferred'], {'differ': 1})
+
+        # 第二家仍未恢复时，一次模型都不调。第二版换过则旧票和旧结果都不能用。
+        s = lean_desk.state()
+        cid = 'A10.claim_2'
+        with mock.patch.object(ai_desk, 'call', fake_call), mock.patch.dict(os.environ, env_one):
+            before = ai_desk.differ(s, cid, fetch=lambda url: PAPER)
+            self.assertEqual(seen, ['strong'])
+            s['forms']['A10s2']['issue'] = 99
+            s['claims'][cid].pop('ai_differ')
+            lean_desk.apply_ai(s, before)
+            self.assertNotIn('ai_differ', s['claims'][cid])
+            s['claims'][cid]['ai_differ'] = dict(tries=0, held=before['held'])
+            ai_desk.differ(s, cid, fetch=lambda url: PAPER)
+            self.assertEqual(seen, ['strong', 'strong'])
 
         # 配上免费池后两家不同模型完成 differ，并记下各自 provider 和 model
         seen.clear()
@@ -1859,10 +1886,60 @@ class ReliabilityAndFastSharding(base.FlowBase):
             ai_desk.sweep(out_d2, fetch=lambda url: PAPER, workers=1, lane='slow', limits=dict(hunt=0, second=0))
         with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
             lean_desk.ai_record(out_d2)
-        self.assertEqual(seen, ['strong', 'free'])
+        self.assertEqual(seen, ['free'])   # 沿用已写回的第一票
+        self.assertNotIn('held', self.claim('A10.claim_2')['ai_differ'])
         verdicts = self.claim('A10.claim_2')['differ']['verdicts']
         self.assertEqual([(v['provider'], v['model']) for v in verdicts],
                          [('strong', 'qwen4-max'), ('free', 'meta/muse-ember-1.1:free')])
+
+    def test_misformal_resumes_independent_review_and_drops_stale_votes(self):
+        self._confirmed_claim()
+        cid = 'A10.claim_2'
+        self.act(f'misformal {cid}', '原文只对一部分自然数成立，这里写成了对所有自然数成立。', 'bob', 20, cmd='misformal')
+        env = dict(STEP_API_KEY='', BACKUP_API_KEY='b', FREE_API_KEY='', STRONG_MODEL='deepseek-v4', PEER_MODEL='deepseek-v4-flash')
+        seen = []
+        def fake_call(provider, prompt, effort):
+            self.assertNotIn('首票的独立意见', prompt)
+            seen.append(provider)
+            return json.dumps(dict(claims=dict(claim_2=dict(verdict='problem', note='首票的独立意见' if provider == 'strong' else '缺条件'))))
+
+        def sweep(name):
+            out = Path(self.tmp.name) / name
+            with mock.patch.dict(os.environ, env), mock.patch.object(ai_desk, 'call', fake_call):
+                ai_desk.sweep(out, fetch=lambda url: PAPER, lane='fast', workers=1, limits=dict(judge=0))
+            lean_desk.ai_record(out)
+
+        sweep('report1')
+        sweep('report2')
+        self.assertEqual(seen, ['strong'])
+        c = self.claim(cid)
+        self.assertEqual((c['status'], c['ai_misformal']['tries'], c['reports'][0]['status']), ('refuted', 0, 'open'))
+        self.assertEqual(c['ai_misformal']['held']['vote']['model'], 'deepseek-v4')
+        s = lean_desk.state()
+        s['claims'][cid]['reports'][0]['issue'] += 1
+        with mock.patch.dict(os.environ, env), mock.patch.object(ai_desk, 'call', fake_call):
+            ai_desk.misformal(s, cid, fetch=lambda url: PAPER)
+        self.assertEqual(seen, ['strong', 'strong'])
+        env['PEER_MODEL'] = 'glm-5.4'
+        sweep('report3')
+        self.assertEqual(seen, ['strong', 'strong', 'peer'])
+        self.assertEqual(self.claim(cid)['status'], 'retired')
+        self.assertNotIn('held', self.claim(cid)['ai_misformal'])
+
+    def test_valid_ok_alone_rejects_report_but_incomplete_ok_cannot(self):
+        self._confirmed_claim()
+        cid = 'A10.claim_2'
+        self.act(f'misformal {cid}', '请核对这里变量的取值范围是否和论文写的一致。', 'bob', 20, cmd='misformal')
+        s = lean_desk.state()
+        c = s['claims'][cid]
+        with self.assertRaises(ValueError):
+            ai_desk.misformal(s, cid, fetch=lambda url: PAPER, ask=Model(review=dict(claim_2=dict(REVIEW_OK, readback=''))))
+        self.assertEqual(c['reports'][0]['status'], 'open')
+        model = Model(review=dict(claim_2=REVIEW_OK))
+        v = ai_desk.misformal(s, cid, fetch=lambda url: PAPER, ask=model)
+        self.assertEqual(len(model.prompts), 1)
+        lean_desk.apply_ai(s, v)
+        self.assertEqual((c['status'], c['reports'][0]['status']), ('refuted', 'rejected'))
 
     def test_third_vote_uses_bailian_glm_when_step_is_out(self):
         """Google 渠道删掉以后：第三票（前两票是 qwen 和 muse）、Step 额度用完时，走百炼上的 glm-5.4。"""

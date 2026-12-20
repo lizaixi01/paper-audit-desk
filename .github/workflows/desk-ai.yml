@@ -75,6 +75,7 @@ jobs:
           BACKUP_API_KEY: ${{ secrets.BACKUP_API_KEY }}      # 阿里云百炼：判断类主模型 STRONG_MODEL（默认 qwen3.7-max），试错类 BACKUP_MODEL（默认 qwen3.8-flash）
           BACKUP_BASE_URL: ${{ vars.BACKUP_BASE_URL }}
           BACKUP_MODEL: ${{ vars.BACKUP_MODEL }}
+          BACKUP_FALLBACK_MODEL: ${{ vars.BACKUP_FALLBACK_MODEL }}
           STRONG_MODEL: ${{ vars.STRONG_MODEL }}
           DESK_AI_LIMITS: ${{ vars.DESK_AI_LIMITS }}         # 例如 review=48,hunt=32,second=160,proved=80,judge=24
           DESK_AI_WORKERS: ${{ vars.DESK_AI_WORKERS }}       # 每片同时做几件，默认 4
@@ -128,6 +129,7 @@ jobs:
       - uses: ./.github/actions/commit-and-reply
         env:
           MAXLEAN_ENABLED: ${{ vars.MAXLEAN_ENABLED }}
+          DESK_AI_LIMITS: ${{ vars.DESK_AI_LIMITS }}
         with: { run: 'python3 tools/ci.py expire && (python3 tools/activity.py || true)', message: 'expire stale claims, refresh review state and activity', app-id: '${{ vars.DESK_APP_ID }}', app-key: '${{ secrets.DESK_APP_KEY }}' }
       # 自续跑 + 互为看门狗：GitHub 定时任务常丢 10–18 小时，本轮结束后若有剩余待办立刻续跑下一轮，同时巡查并唤醒空闲的慢车道（已有 pending 时跳过，绝不顶掉队列）
       - name: chain next round and watch slow lane

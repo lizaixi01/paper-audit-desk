@@ -53,7 +53,7 @@ def llm_equiv(s, cid):
     return (lean_desk.review_first(s, c) and partner.get('user') == lean_desk.AI_USER
             if partner else lean_desk.fallback_second(s, c))
 AI_HUNT = not lean_desk.PEER_SECOND
-LIMITS = dict(review=36, misformal=18, main=40, cover=40, hunt=32, second=160, proved=80, differ=24, judge=24, screen=40, equiv_audit=24)   # 每轮巡检最多做多少件（按多片并发放大，DESK_AI_LIMITS 可覆盖）
+LIMITS = dict(review=36, misformal=18, main=40, cover=40, hunt=32, second=160, proved=80, differ=24, judge=24, screen=40, equiv_audit=24, legacy=1)   # 每轮巡检最多做多少件（按多片并发放大，DESK_AI_LIMITS 可覆盖）
 # proved：second 的名额里至少留几件给证明成立的命题（最多留一半）。证伪的排在前面，2026-12-12 时审计包里 46 条证明一条都没轮到
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译最多同时 LEAN_JOBS 个（lean_check）
 HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
@@ -1015,29 +1015,52 @@ can name the exact place where the Lean and the printed paper differ; otherwise 
 '''
 
 
+def _paired_review(s, c, kind, prompt, parse, ask=None):
+    """缺独立第二票时保留第一票。只传原提示给第二家，不让它看到上一票的结论。"""
+    key = lean_desk.review_key(s, c, kind)
+    fingerprint = lean_desk.digest(key, prompt)
+    held = (c.get('ai_' + kind) or {}).get('held') or {}
+    first = held.get('vote') if held.get('key') == fingerprint else None
+    result = dict(kind=kind, claim=c['id'], review_key=key)
+
+    def vote(who):
+        raw, meta = ask_json_meta(who, prompt)
+        return dict(parse(raw), provider=meta.get('provider', ''), model=meta.get('model', ''))
+
+    if not first or not first.get('provider') or not first.get('model'):
+        first = vote(ask or llm)
+    if kind == 'misformal' and lean_desk.ai_says_ok(first, c):
+        return dict(result, reviews=[first])  # 现行规则：任一有效 ok 就不采纳报告
+    try:
+        second = vote(ask or (lambda p: second_opinion(p, first)))
+    except Exception as exc:  # noqa: BLE001  第二家缺席、超时或输出不合格，均不重抽有效首票
+        if not first.get('provider') or not first.get('model'):
+            raise
+        return dict(result, error=str(exc)[:300], held=dict(key=fingerprint, vote=first))
+    result['reviews' if kind == 'misformal' else 'verdicts'] = [first, second]
+    return result
+
+
 def misformal(s, cid, fetch=None, ask=None):
     """有人报告这条命题形式化写错了：独立复审一次，不给它报告内容（报告是参与者写的，可能夹带指令）。
     已经 Lean 确认有问题的命题，作废会撤掉一条确认的问题，所以必须由两家不同模型都判 problem。"""
     c = s['claims'][cid]
     f = s['forms'][c['form']]
     prompt = review_prompt(f, [c], fetch, MISFORMAL_PREFIX, s=s)
-    reviews, exclude = [], None
-    n_votes = 2 if lean_desk.confirmed(c, s) else 1
-    for idx in range(n_votes):
-        if ask:
-            who = ask
-        elif n_votes == 1:
-            who = free_llm
-        else:
-            who = llm if idx == 0 else (lambda p, ex=exclude: second_opinion(p, ex))
-        raw, meta = ask_json_meta(who, prompt)
-        if idx == 0 and not ask:
-            exclude = meta
+
+    def parse(raw):
         r = (raw.get('claims') or {}).get(cid.split('.')[1]) or {}
-        reviews.append(dict(verdict=r.get('verdict'), checklist=r.get('checklist') or {},
-                            readback=str(r.get('readback') or '')[:1000], note=str(r.get('note') or '')[:1000],
-                            provider=meta.get('provider', ''), model=meta.get('model', '')))
-    return dict(kind='misformal', claim=cid, reviews=reviews)
+        review = dict(verdict=r.get('verdict'), checklist=r.get('checklist') or {},
+                      readback=str(r.get('readback') or '')[:1000], note=str(r.get('note') or '')[:1000])
+        if not lean_desk.ai_says_ok(review, c) and not (review['verdict'] == 'problem' and review['note'].strip()):
+            raise ValueError('复核缺少有效读回或具体问题')
+        return review
+
+    if lean_desk.confirmed(c, s):
+        return _paired_review(s, c, 'misformal', prompt, parse, ask)
+    raw, meta = ask_json_meta(ask or free_llm, prompt)
+    review = dict(parse(raw), provider=meta.get('provider', ''), model=meta.get('model', ''))
+    return dict(kind='misformal', claim=cid, reviews=[review], review_key=lean_desk.review_key(s, c, 'misformal'))
 
 
 def misformal_todo(s):
@@ -3028,7 +3051,7 @@ equivalent. Do not trust either author; the paper decides.
 
 def differ(s, cid, fetch=None, ask=None, judge=None):
     """等价试满还没证出：请两家不同模型各自对照原文，判断两版哪里不同、哪一版和原文一致。
-    第二票严格排除第一票的渠道和同家族模型；没有第二家可用时抛可重试故障留到下一轮。
+    第二票严格排除第一票的渠道和同家族模型；没有第二家可用时保留首票留到下一轮。
     只记判断，怎么处理由 lean_desk.apply_ai 按两次判断是否一致决定。
     没说是原版读错的，第二版多半要重写：再单独拿第二版对照原文（fidelity），把错在哪记成 second_hint 留给重写的模型。
     不直接用两家的 difference：里面引了原版的 Lean，给出去就不是盲写了。"""
@@ -3041,18 +3064,19 @@ def differ(s, cid, fetch=None, ask=None, judge=None):
     paper = _prune_paper(paper_source(c['paper'], f['version'], fetch), drop_proofs=True)
     prompt = DIFFER_PROMPT.format(pid=c['paper'], version=f['version'], label=c['label'], ma=f'{ma}.{cid.split(".")[1]}',
                                   mb=f'{mb}.claim_1', a=a, b=b, paper=paper)
-    verdicts, exclude = [], None
-    for idx in range(2):
-        who = ask if ask else (llm if idx == 0 else (lambda p, ex=exclude: second_opinion(p, ex)))
-        r, meta = ask_json_meta(who, prompt)
-        if idx == 0 and not ask:
-            exclude = meta
+
+    def parse(r):
         m = r.get('matches_paper')
-        verdicts.append(dict(equivalent=r.get('equivalent') is True,
-                             matches=m if m in ('first', 'second', 'both', 'neither') else 'neither',
-                             difference=str(r.get('difference') or '')[:1000], why=str(r.get('why') or '')[:1000],
-                             provider=meta.get('provider', ''), model=meta.get('model', '')))
-    res = dict(kind='differ', claim=cid, verdicts=verdicts, rule=lean_desk.DIFFER_RULE)
+        if not isinstance(r.get('equivalent'), bool) or (not r['equivalent'] and m not in ('first', 'second', 'both', 'neither')):
+            raise ValueError('两版对照缺少有效结论')
+        return dict(equivalent=r['equivalent'], matches=m if m in ('first', 'second', 'both', 'neither') else 'both',
+                    difference=str(r.get('difference') or '')[:1000], why=str(r.get('why') or '')[:1000])
+
+    res = _paired_review(s, c, 'differ', prompt, parse, ask)
+    if res.get('error'):
+        return res
+    res['rule'] = lean_desk.DIFFER_RULE
+    verdicts = res['verdicts']
     if ((judge or ask is None) and llm_equiv(s, cid)   # 参与者重写的用不上，不白问
             and lean_desk.differ_kind(verdicts) in ('second', 'split') and not _past_deadline()):
         hint = fidelity(s, cid, b, paper, judge)
@@ -3251,21 +3275,22 @@ def solution_source(c):
 def _held_key(c):
     """存下的票对应哪一份反例：反例换了（撤下后别人重新证伪），旧票作废。"""
     r = c.get('result') or {}
-    return f'{r.get("module", "")}.{r.get("name", "")}'
+    key = f'{r.get("module", "")}.{r.get("name", "")}'
+    if c.get('judge'):
+        key += f'/{lean_desk.rejudge_key(c)}/{c["judge"].get("at", "")}'
+    return key
 
 
 def judge(s, cid, fetch=None, ask=None, run=None, latest=None, errata_check=None):
-    """自动关卡。已经投出的定性票（不含第三票）在后面任何一步出错时都交回去存着（judge_held），下一轮接着投，
-    不重抽：否则「判轻就定档、判重遇错就重来」会让结果越重试越轻。重新定性（已有 judge）不存。"""
+    """定性和重新定性均保留已投的票，包括裁决票。后续步骤失败时不重抽。"""
     c = s['claims'][cid]
-    held = c.get('judge_held') if not c.get('judge') else None
+    held = c.get('judge_held') if not lean_desk.needs_recompute_retry(c) else None
     votes = list(held['votes']) if held and held.get('key') == _held_key(c) else []
     try:
         return _judge(s, cid, votes, fetch=fetch, ask=ask, run=run, latest=latest, errata_check=errata_check)
     except Exception as e:  # noqa: BLE001
-        kept = [v for v in votes if not v.get('tiebreak')][:2]
-        if kept and not c.get('judge'):
-            return dict(kind='judge', claim=cid, error=str(e)[:300], held=dict(votes=kept, key=_held_key(c)))
+        if votes:
+            return dict(kind='judge', claim=cid, error=str(e)[:300], held=dict(votes=votes, key=_held_key(c)))
         raise
 
 
@@ -3338,7 +3363,7 @@ def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None, errata_ch
     single = len(votes) == 1
     agree = single or votes[0]['severity'] == votes[1]['severity']
     severity = votes[0]['severity']
-    if not agree:   # 两次不一致：第三次看过两边的理由、对照原文再判，三票取中间那档（以前按较轻的记，推导错了的也记成了笔误）
+    if not agree and len(votes) == 2:   # 两次不一致且尚未裁决
         # 第三票换一家：前两票的渠道和同家族模型都排除，免得第一票的模型看着自己的理由再投一次、等于它说了算
         third = ask or (lambda p: second_opinion(p, [{k: v.get(k) for k in ('provider', 'model')} for v in votes]))
         r, meta = ask_json_meta(third, TIEBREAK_PROMPT.format(
@@ -3346,6 +3371,7 @@ def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None, errata_ch
             b=SEVERITY_EN[votes[1]['severity']], rb=votes[1]['reason'], **args))
         votes.append(dict(severity=severity_of(r.get('severity')), reason=str(r.get('reason', ''))[:800],
                           provider=meta.get('provider', ''), model=meta.get('model', ''), tiebreak=True))
+    if not agree:
         severity = middle([v['severity'] for v in votes])
     if c.get('judge'):   # 重新定性（两档时代的实质性、以前不一致按较轻记的）：只重判定性，版本和重算沿用原来的结果
         return dict(kind='judge', claim=cid, severity=severity, agree=agree, tiebreak=not agree, reasons=votes, scale=3, rejudge=True,
@@ -3592,19 +3618,19 @@ def _cap_hunts(s, candidates):
     return out
 
 
-def todo(s):
+def todo(s, limits=None):
     """这一轮要做的事：(审核的形式化, 要写第二版的命题, 要过关卡的命题, 要找反例的冻结命题, 要补清点覆盖率的形式化,
     等价试满、要判断两版哪里不同的命题)。新的优先；失败过 TRIES 轮的不再试；仅跳过按 label 被新版精确覆盖的旧命题，不连坐同份里已证明的命题。"""
     claims = s['claims'].values()
     sup = lean_desk.superseded_claims(s)
-    active_sec = lean_desk.active_second_claims(s)
+    active_sec = lean_desk.desk_second_claims(s, limits)
     duties = lean_desk.load_duties(s)
     pending = lean_desk.review_due_forms(s, duties)
     forms = [f for f in s['forms'].values() if f.get('user') != lean_desk.AI_USER
              and _retryable(f.get('ai_review')) and f['id'] in pending]
-    seconds = [c for c in active_sec if (
+    seconds = [c for c in active_sec if c['id'] not in duties and (
         _retryable(c.get('ai_equiv')) if lean_desk.second_id(c['id']) in s['forms']   # 第二版有了，重试等价
-        else (llm_equiv(s, c['id']) and c['id'] not in duties and _retryable(c.get('ai_second'))))]
+        else (llm_equiv(s, c['id']) and _retryable(c.get('ai_second'))))]
     # 交一份审一份：新的第二版等参与者交；清仓批次由 AI 写，但已经派出去、还在租期里的复核不抢
     alive = {c['form'] for c in claims if c['status'] in ('frozen', 'proved', 'refuted')}
     covers = [f for f in s['forms'].values() if f.get('user') != lean_desk.AI_USER and not f.get('second_of')
@@ -3623,7 +3649,7 @@ def todo(s):
     # 证伪的先做；再做等冻结的（PR2：交了的人在等）；证明成立的最后
     seconds = (newest([c for c in seconds if c['status'] == 'refuted']) + newest([c for c in seconds if c['status'] == 'pending'])
                + newest([c for c in seconds if c['status'] == 'proved']))
-    differs = [c for c in active_sec if not c.get('differ')
+    differs = [c for c in active_sec if c['id'] not in duties and not c.get('differ')
                and lean_desk.second_id(c['id']) in s['forms'] and not _retryable(c.get('ai_equiv'))
                and _retryable(c.get('ai_differ')) and peer_grace_over(s, c)]
     differs = (newest([c for c in differs if c['status'] == 'refuted']) + newest([c for c in differs if c['status'] == 'pending'])
@@ -3659,7 +3685,7 @@ def oldest_first(claims):
 
 
 def resolve_limits(overrides=None):
-    env = dict(x.split('=') for x in os.environ.get('DESK_AI_LIMITS', '').replace(' ', '').split(',') if '=' in x)
+    env = lean_desk.desk_ai_limits()
     return dict(LIMITS, **{k: int(v) for k, v in env.items() if k in LIMITS}, **(overrides or {}))
 
 
@@ -3714,7 +3740,7 @@ def plan(lane='slow', limits=None, max_shards=None, s=None):
         raise ValueError(f'lane 只能是 {"、".join(LANES)}，不是 {lane}')
     s = s or lean_desk.state()
     limits = resolve_limits(limits)
-    forms, seconds, judges, hunts, covers, differs = todo(s)
+    forms, seconds, judges, hunts, covers, differs = todo(s, limits)
     hunt_pause = int(os.environ.get('DESK_AI_HUNT_PAUSE') or HUNT_PAUSE)
     counts = {}
     if lane in ('all', 'fast'):
@@ -3748,9 +3774,10 @@ EQUIV_AUDIT_SECONDS = 900   # 补查一轮的总时长上限（编译 + 检查 +
 def equiv_audit(mods):
     """用 Lean 检查器重查还没按非空洞规则查过的旧等价证明；结果在 lean_desk.apply_equiv_audit 里记。"""
     t0 = time.time()
-    results, unsure = lean_check.audit_equivs(mods, total_seconds=EQUIV_AUDIT_SECONDS)
+    deferred = []
+    results, unsure = lean_check.audit_equivs(mods, total_seconds=EQUIV_AUDIT_SECONDS, deferred=deferred)
     # seconds 只进日志：每轮份数（LIMITS['equiv_audit']）要照它调，快到 EQUIV_AUDIT_SECONDS 就别再加
-    return dict(kind='equiv_audit', results=results, unsure=unsure, seconds=round(time.time() - t0))
+    return dict(kind='equiv_audit', results=results, unsure=unsure, deferred=deferred, seconds=round(time.time() - t0))
 
 
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None, lane='all',
@@ -3977,7 +4004,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
 
         if shards > 1:
             # 多片并行时按慢车道开工快照切分，确保各片完全不重叠；同论文待写第二版/等价聚合成批并按批大小 LPT 负载均衡
-            _, init_seconds, _, init_hunts, init_covers, init_differs = todo(s)
+            _, init_seconds, _, init_hunts, init_covers, init_differs = todo(s, limits)
             init_mains = main_todo(s)
             pause_hunt = len(init_seconds) >= hunt_pause
             sec_chunks = part_weighted(group_seconds(s, pick_seconds(init_seconds, limits)), shard, shards, len)
@@ -3992,7 +4019,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 seen_dif = {c['id'] for c in init_dif_slice}
                 batch([(differ, s, c['id'], fetch, ask) for c in init_dif_slice], 'differ')
                 batch(make_second_jobs(sec_chunks), 'second')
-                extra_dif = [c for c in todo(s)[5] if c['id'] in seen_sec and c['id'] not in seen_dif]
+                extra_dif = [c for c in todo(s, limits)[5] if c['id'] in seen_sec and c['id'] not in seen_dif]
                 batch([(differ, s, c['id'], fetch, ask) for c in extra_dif], 'differ')
             else:
                 batch([(cover, s, f['id'], fetch, ask) for f in part(init_covers[:limits['cover']])], 'cover')
@@ -4005,31 +4032,31 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 batch(make_second_jobs(sec_chunks), 'second')
                 dif_jobs = list(part(init_differs[:limits['differ']]))
                 seen_dif = {c['id'] for c in dif_jobs}
-                for c in todo(s)[5]:
+                for c in todo(s, limits)[5]:
                     if c['id'] in seen_sec and c['id'] not in seen_dif:
                         dif_jobs.append(c)
                         seen_dif.add(c['id'])
                 batch([(differ, s, c['id'], fetch, ask) for c in dif_jobs], 'differ')
         else:
-            _, init_seconds, *_ = todo(s)
+            _, init_seconds, *_ = todo(s, limits)
             pause_hunt = len(init_seconds) >= hunt_pause
             if pause_hunt:
                 print(f'[{tag}] second/equiv 积压 {len(init_seconds)} >= {hunt_pause}，本轮暂停 hunt、预热期先清 cover/differ 再全力清 second', flush=True)
                 batch([(cover, s, f['id'], fetch, ask) for f in todo(s)[4][:limits['cover']]], 'cover')
                 batch([(main_theorem, s, f['id'], fetch, ask) for f in main_todo(s)[:limits['main']]], 'main')
-                init_dif = todo(s)[5][:limits['differ']]
+                init_dif = todo(s, limits)[5][:limits['differ']]
                 seen_dif = {c['id'] for c in init_dif}
                 batch([(differ, s, c['id'], fetch, ask) for c in init_dif], 'differ')
                 batch(make_second_jobs(group_seconds(s, pick_seconds(init_seconds, limits))), 'second')
-                extra_dif = [c for c in todo(s)[5][:limits['differ']] if c['id'] not in seen_dif]
+                extra_dif = [c for c in todo(s, limits)[5][:limits['differ']] if c['id'] not in seen_dif]
                 batch([(differ, s, c['id'], fetch, ask) for c in extra_dif], 'differ')
             else:
                 batch([(cover, s, f['id'], fetch, ask) for f in todo(s)[4][:limits['cover']]], 'cover')   # 早期没清点覆盖率的形式化：补清点后才能算审完
                 batch([(main_theorem, s, f['id'], fetch, ask) for f in main_todo(s)[:limits['main']]], 'main')   # 补标主定理（统一积分要用）
                 batch([(hunt, s, c['id'], fetch, ask, check_sol, run) for c in todo(s)[3][:limits['hunt']]], 'hunt')   # 找到反例的，同一轮接着写第二版
-                _, seconds, *_ = todo(s)
+                _, seconds, *_ = todo(s, limits)
                 batch(make_second_jobs(group_seconds(s, pick_seconds(seconds, limits))), 'second')
-                batch([(differ, s, c['id'], fetch, ask) for c in todo(s)[5][:limits['differ']]], 'differ')   # 等价试满的：两版哪里不同、谁读错了原文
+                batch([(differ, s, c['id'], fetch, ask) for c in todo(s, limits)[5][:limits['differ']]], 'differ')   # 等价试满的：两版哪里不同、谁读错了原文
     if slow and audit_thread:
         audit_thread.join(max(0, started + EQUIV_AUDIT_SECONDS + 60 - time.time()))
         if audit_box:
@@ -4037,6 +4064,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             lean_desk.apply_ai(s, audit_box[0])
             snapshot()
             print(f'[{tag}] equiv_audit: {len(audit_box[0]["results"])} 份有结论，{len(audit_box[0]["unsure"])} 份没查成，'
+                  f'{len(audit_box[0].get("deferred", []))} 份环境或时间不足，未扣次数，'
                   f'用时 {audit_box[0].get("seconds", "?")} 秒（上限 {EQUIV_AUDIT_SECONDS} 秒）', flush=True)
     if lane == 'all':   # 本轮新确认的，用剩下的额度；分车道跑时由快车道下一轮做（慢车道每轮结束都会叫它）
         batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]], 'judge')
@@ -4088,7 +4116,7 @@ def needed_modules(lane='slow', shard=0, shards=1, limits=None, s=None):
         return []
     s = s or lean_desk.state()
     limits = resolve_limits(limits)
-    _, seconds, _, hunts, _, differs = todo(s)
+    _, seconds, _, hunts, _, differs = todo(s, limits)
     hunt_pause = int(os.environ.get('DESK_AI_HUNT_PAUSE') or HUNT_PAUSE)
     part = (lambda xs: xs[shard::shards]) if shards > 1 else (lambda xs: xs)
     mods = set()

@@ -393,6 +393,10 @@ describe('peer freeze mode (冻结也交给复核)', () => {
     expect(ids('review')).toEqual(['A1'])                 // 不等 24 小时
     expect(ids('review', { 'A1.claim_1': { at: '2026-12-15T10:00:00Z' } })).toEqual([])   // 清仓前派出去的复核还在写：整份先不审
     expect(ids('second')).toEqual(['A1.claim_2'])         // AI 盲写第二版；A2 的等参与者
+    const off = [{ at: '2026-12-15T10:00:00Z', limits: { legacy: 0 } }]
+    const external = buildAiTodo(lean, off, null, { now })
+    expect(external.stages.find(s => s.key === 'second')!.items).toEqual([])
+    expect(external.stages.find(s => s.key === 'review')!.items.map(i => i.id)).toEqual(['A1'])
     expect(ids('second', { 'A1.claim_2': { at: '2026-12-15T10:00:00Z' } })).toEqual([])   // 派出去还在租期里：AI 不抢
   })
 })

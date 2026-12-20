@@ -49,7 +49,7 @@ def _summary(key, value):
             result['verdicts'] = _without(result['verdicts'], {'why', 'difference', 'reason', 'readback'})
         return result
     if key.startswith('ai_'):
-        return _without(value, {'errors'})
+        return _without(value, {'errors', 'held'})
     if key == 'result':
         return _without(value, {'agent'})
     return value
