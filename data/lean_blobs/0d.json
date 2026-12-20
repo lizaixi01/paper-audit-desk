@@ -45870,6 +45870,30 @@
   "A7469.claim_2": {
    "original": "Let $(\\mathbf{X}^\\star, \\mathbf{y}^\\star)$ be a primal-dual optimal pair for (3.4). Then for each $\\delta > 0$, $\\mathbf{y}^\\star$ obeys $\\mathbf{y}^\\star = [\\mathbf{y}^\\star + \\delta \\mathcal{F}(\\mathbf{X}^\\star)]_+$.",
    "plain": "在固定 $\\tau > 0$、约束映射 $\\mathcal{F}(X) = (f_1(X), \\dots, f_m(X))$ 的各分量 $f_i$ 为凸泛函且 $\\mathcal{F}$ 以非负常数 $L \\ge 0$ 满足 Frobenius-欧氏 Lipschitz 条件的设定下，设 $(X^\\star, y^\\star)$ 是凸约束问题 (3.4) 的拉格朗日鞍点（原始-对偶最优对，其中 $y^\\star \\ge 0$），则对任意 $\\delta > 0$，有逐分量正部投影不动点等式 $y^\\star = [y^\\star + \\delta \\mathcal{F}(X^\\star)]_+$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7469,
+     "verdict": "ok",
+     "note": "Lemma 4.3 之前固定 τ>0、凸分量、非负 Lipschitz 常数与强对偶；在原始-对偶最优对的前提下鞍点条件正是强对偶的等价表述。Lean 明确写出两个鞍点方向和非负乘子，正部逐坐标截为 max(uᵢ,0)，与印版更新式完整一致。",
+     "readback": "给正 τ、分量为凸且整体关于 Frobenius 与欧氏范数 Lipschitz 的约束映射 F，如果非负乘子 y 与矩阵 X 是目标加乘子内积的拉格朗日鞍点，则任意正 δ 下 y 等于 y+δF(X) 的逐坐标非负投影。",
+     "at": "2026-12-20T06:56:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7469,
+    "at": "2026-12-20T06:56:01Z",
+    "module": "Audit.A7469",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45888,6 +45912,30 @@
   "A7472.claim_1": {
    "original": "Assume $f(x) = f_0(x) + f_1(x)$, where $f_0(\\cdot)$ is continuously differentiable and the directional derivative of $f_1(\\cdot)$ exists at every point $x \\in \\mathcal{X}$. Consider $u(x,y) = u_0(x,y) + f_1(x)$, where $u_0(x,y)$ is a continuously differentiable function satisfying $u_0(y, y) = f_0(y), \\forall y \\in \\mathcal{X}$ and $u_0(x,y) \\ge f_0(x), \\forall x,y \\in \\mathcal{X}$. Then, (A1), (A2) and (A3) hold for $u(\\cdot,\\cdot)$.",
    "plain": "设 $\\mathcal{X} \\subseteq \\mathbb{R}^m$ 为闭凸集，$f(x) = f_0(x) + f_1(x)$，其中 $f_0$ 连续可微、$f_1$ 在 $\\mathcal{X}$ 内每点沿每个可行方向的（论文定义的下极限型）方向导数存在且有限。令 $u(x, y) = u_0(x, y) + f_1(x)$，其中 $u_0$ 连续可微且满足 $u_0(y, y) = f_0(y)$ 与 $u_0(x, y) \\ge f_0(x)$（$\\forall x, y \\in \\mathcal{X}$）。则 $u$ 满足 (A1)、(A2) 和 (A3)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7472,
+     "verdict": "ok",
+     "note": "技术预备明确用右侧 λ↓0 的 liminf 定义方向导数。Proposition 1 要 f₀,u₀ 连续可微、f₁ 的方向导数存在，并列对角紧致和上界条件。Lean 用 EReal 允许一般 liminf、以存在有限 L 表达 f₁ 导数存在，结论准确对应 (A1)–(A3)，没有补入 (A4)。",
+     "readback": "在闭凸可行集上，f₀ 和代理 u₀ 连续可微，f₁ 沿可行方向的 liminf 方向导数为有限实数；若 u₀ 在对角线上紧且是 f₀ 的全局上界，加入 f₁ 后仍紧、仍为总目标上界，且代理第一参数与原目标在每个可行方向的下方向导数一致。",
+     "at": "2026-12-20T06:56:01Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 7472,
+    "at": "2026-12-20T06:56:01Z",
+    "module": "Audit.A7472",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

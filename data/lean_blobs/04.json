@@ -49181,6 +49181,30 @@
   "A7474.claim_4": {
    "original": "\\log\\frac{R^{n}}{|r_{1} r_{2} \\cdots r_{n}|} = \\frac{1}{2\\pi}\\int_{0}^{2\\pi} \\log f(a+ Re^{i\\phi})\\, d\\phi - \\log |f(a)|.",
    "plain": "Jensen 公式（本意版，按审核意见修正）：f 在闭圆盘 |z - a| ≤ R 上解析（R > 0）、f(a) ≠ 0；z_1, ..., z_n 是圆盘内（严格 |z_k - a| < R）的全部零点，按重数计（用除子条件表达），记 r_k = |z_k - a|；则 log(R^n / |r_1 ... r_n|) = (1/2π) ∫_0^{2π} log |f(a + R e^{iφ})| dφ - log |f(a)|。与上一版的区别：零点改为严格在圆盘内（不再是闭圆盘），被积函数改为实对数 log |f|（不再是复主值对数 log f），等式两端都是实数。原文印刷版把被积函数写成 log f（疑似笔误），标准 Jensen 公式与本意是 log |f|；本命题按审核意见写本意版，label 保持 Lemma 1 (intended)。附带的 prove_claim_4 用 Mathlib 的 AnalyticOnNhd.circleAverage_log_norm 给出证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7474,
+     "verdict": "ok",
+     "note": "Lemma 1 (intended) 明确以 Jensen 的本意版为对象。此前复审要求严格内部的零点和实对数 log|f|；本版采用严格半径及 Real.log ‖f‖，用 divisor 条件保证按重数完整枚举。在普通实对数被积函数有定义的读法下，圆周无零点与这个版本的前提相容。中心非零、闭圆盘解析、2π 归一化均与原文一致。",
+     "readback": "任取正半径和闭圆盘邻域内解析、在中心非零的复函数，将其闭圆盘内的零点以重数枚举，并要求这些点严格在内部，则半径的 n 次幂除以各零点离中心距离乘积的实对数等于边界 log 模长的平均值减中心的 log 模长。",
+     "at": "2026-12-20T06:56:00Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7474,
+    "at": "2026-12-20T06:56:00Z",
+    "module": "Audit.A7474",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
