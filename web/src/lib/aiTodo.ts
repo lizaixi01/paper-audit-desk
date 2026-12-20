@@ -209,7 +209,11 @@ export function buildAiTodo(
   const reviewAll = fs.filter((f: Rec): boolean => {
     if (!human(f)) return false
     const open = (byForm.get(f.id) || []).filter(unreviewed)
-    if (f.review_first) return open.some(blindEquivalent)
+    if (f.review_first) return open.some((c: Rec) => {
+      const b = claims[secondId(c.id) + '.claim_1']
+      return blindSecond(c) && !!b && b.status !== 'retired' && lower(b.user) !== lower(c.user)
+        && (!c.ai_pair || blindEquivalent(c))
+    })
     if (!peerFreeze) return open.length > 0
     return !open.some(inReview) && open.some((c) => dueClaim(f, c))
   })
@@ -301,7 +305,8 @@ export function buildAiTodo(
       && (!partner || lower(partner.user) === AI_USER)) return false
     return !peerSecond || !!partner || canWriteSecond(c)
   })
-  const second = secondAll.filter((c) => (forms[secondId(c.id)] ? tries(c.ai_equiv) : tries(c.ai_second)) < TRIES)
+  const equivTries = (c: Rec) => c.ai_equiv?.auto_key ? TRIES : tries(c.ai_equiv)
+  const second = secondAll.filter((c) => (forms[secondId(c.id)] ? equivTries(c) : tries(c.ai_second)) < TRIES)
   const graceOver = (c: Rec) => {
     const f = forms[secondId(c.id)] || {}
     if (!peerSecond || lower(f.user) === AI_USER) return true
@@ -312,7 +317,7 @@ export function buildAiTodo(
   }
   // 两版哪里不同：等价试满还没证出的，两家模型对照原文判断是哪一版读错了（differ()）。是第二版的后续，并进第二版这一类
   const differAll = secondAll.filter((c) => !c.differ
-    && !!forms[secondId(c.id)] && tries(c.ai_equiv) >= TRIES && graceOver(c))
+    && !!forms[secondId(c.id)] && equivTries(c) >= TRIES && graceOver(c))
   const differ = differAll.filter((c) => tries(c.ai_differ) < TRIES)
   // 判过「说不清」停住、还能接着补证等价或重写第二版的（lean_desk.unclear_next / redo_unclear，每次记录接着做）
   const redos = (c: Rec) => Number(c.second_redos || (c.second_redone ? 1 : 0))
@@ -324,7 +329,7 @@ export function buildAiTodo(
     && (redos(c) < SECOND_REDOS || (saysEquivalent(c) && !c.equiv_rescued && (!peerSecond || legacy(c)))))
   // 不算「试满没做完」的：两家模型都判原版读错的已经有结论；参与者的第二版还在宽限期里的是在等，之后会判
   const concluded = secondAll.filter((c) => (c.differ || {}).outcome === 'original').length
-  const inGrace = secondAll.filter((c) => !c.differ && !!forms[secondId(c.id)] && tries(c.ai_equiv) >= TRIES && !graceOver(c)).length
+  const inGrace = secondAll.filter((c) => !c.differ && !!forms[secondId(c.id)] && equivTries(c) >= TRIES && !graceOver(c)).length
 
   const queued = [...second, ...redo, ...differ]
   const rewrites = [0, 1].map((n) => queued.filter((c) => Math.min(redos(c), 1) === n).length)

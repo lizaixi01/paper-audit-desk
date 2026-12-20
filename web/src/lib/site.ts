@@ -53,7 +53,7 @@ export const claimPrompt = (id: string, title: string, citations: number, dirNam
     '未接 MCP 时按 ' + SITE + '/join-zh.txt 准备 desk.py，使用以下命令。',
     '1. 运行 python3 desk.py claim ' + shellArg(id) + ' --wait --json。收到 review_required 先按 review 做完复核，再用 resume 重试。确认领到才用 python3 desk.py prompt ' + shellArg(id) + ' 查看要求。',
     '2. 先交陈述。每条主结论写成 def claim_k : Prop，写不出的在 skipped 里说明原因。预检通过后用 python3 desk.py formalise ' + shellArg(id) + ' meta.json claims.lean --wait --json 提交。',
-    '3. 用 python3 desk.py mine --json 查进度。两版 Lean 证出等价后，审计台 AI 分别对照原文，两版通过才冻结。',
+    '3. 用 python3 desk.py mine --json 查进度。第二版交齐后，审计台 AI 就能核对两版和原文。两版审核通过且 Lean 证出等价才冻结。',
     '4. 用 python3 desk.py solve A<n> proofs.lean --wait --json 批量提交冻结命题的 prove_claim_k 或 refute_claim_k。确实做不出来的用 python3 desk.py stuck A<n>.claim_k "<卡在哪>" --wait --json 说明。',
   ].filter((x) => x !== undefined).join('\n')
 }
