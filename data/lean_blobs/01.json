@@ -46956,15 +46956,45 @@
   },
   "A7766.claim_1": {
    "original": "Theorem 2 The function F′ : F_{2^m} → F_{2^m}, m ≥ 4 even, F′(x) = x^{2^i+1} + (x^{2^i} + x + 1) tr(x^{2^i+1}), gcd(m,i)=1, is an APN function which is EA-inequivalent to any power function.",
-   "plain": "取 GaloisField 2 m 表示 F_{2^m}；tr2 x = Algebra.trace (ZMod 2) (F2m m) x，再用 algebraMap 升到 F2m。APN f 定义为：∀a≠0, ∀y，方程 f(x+a)+f(x)=y 的解数 Nat.card 为 0 或 2（即导数差分 2-to-1）。claim_1：m≥4、m 偶、gcd(m,i)=1 时，f(x)=x^(2^i+1)+(x^(2^i)+x+1)·tr2(x^(2^i+1)) 是 APN。EA-inequivalent to power function 的部分未写进 claim。"
+   "plain": "取 GaloisField 2 m 表示 F_{2^m}；tr2 x = Algebra.trace (ZMod 2) (F2m m) x，再用 algebraMap 升到 F2m。APN f 定义为：∀a≠0, ∀y，方程 f(x+a)+f(x)=y 的解数 Nat.card 为 0 或 2（即导数差分 2-to-1）。claim_1：m≥4、m 偶、gcd(m,i)=1 时，f(x)=x^(2^i+1)+(x^(2^i)+x+1)·tr2(x^(2^i+1)) 是 APN。EA-inequivalent to power function 的部分未写进 claim。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7766,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 2）：∀ (m i : ℕ), 4 ≤ m → Even m → Nat.gcd m i = 1 → APN (F := F2m m) (fun x : F2m m => x ^ (2 ^ i + 1) + (x ^ (2 ^ i) + x + 1) * (algebraMap (ZMod 2) (F2m m) (tr2 (x ^ (2 ^ i + 1)))))",
+     "at": "2026-12-20T12:41:11Z"
+    }
+   ]
   },
   "A7770.claim_2": {
    "original": "There exists an absolute constant $c>0$ such that $$ \\delta_n \\geq \\frac{1}{2n} + \\frac{c \\log n}{n^2 (\\log\\log n)^2}$$ for all sufficiently large $n$.",
-   "plain": "存在统一的正数 c，使所有足够大的 n 都享有原式给出的对数改进。log 是自然对数。"
+   "plain": "存在统一的正数 c，使所有足够大的 n 都享有原式给出的对数改进。log 是自然对数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7770,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1.2）：∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, 1 / (2 * (n:ℝ)) + c * Real.log n / ((n:ℝ)^2 * (Real.log (Real.log n))^2) ≤ gap n",
+     "at": "2026-12-20T12:41:11Z"
+    }
+   ]
   },
   "A7770.claim_5": {
    "original": "Let $C > 0$, and suppose that $n$ is sufficiently large depending on $C$. Let $v_1,\\dots,v_n$ be positive integers such that $v_i \\leq Cn$ for all $i=1,\\dots,n$. Then one has $\\delta(v_1,\\dots,v_n) \\geq \\frac{1+c}{2n}$, where $c>0$ depends only on $C$.",
-   "plain": "对每个固定的正 C，存在只依赖 C 的正改进量，所有充分大的 n 以及每个速度不超过 Cn 的正整数速度组都适用。"
+   "plain": "对每个固定的正 C，存在只依赖 C 的正改进量，所有充分大的 n 以及每个速度不超过 Cn 的正整数速度组都适用。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7770,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 1.6：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 1.6）：∀ C : ℝ, 0 < C → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ v : Speeds n, (∀ i, 0 < v i ∧ (v i:ℝ) ≤ C*n) → (1+c) / (2 * (n:ℝ)) ≤ clearance v",
+     "at": "2026-12-20T12:41:11Z"
+    }
+   ]
   },
   "A7865.claim_9": {
    "original": "Let $G$ be a connected graph with vertex set $V$, and, for integers $d \\ge 1$ and $q$, let $g:V \\longrightarrow d \\mathbb{Z} + q$ be a function such that $|g(x) - g(y)| \\in \\{0, d\\}$ for any pair of adjacent vertices $x, y \\in V$. Then, for vertices $u, v \\in V$ such that $g(u) < g(v)$ and for any $p \\in d \\mathbb{Z} + q$ with $g(u) \\le p \\le g(v)$, there exists a vertex $w \\in V$ with $g(w) = p$.",

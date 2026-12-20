@@ -46518,6 +46518,34 @@
   "A7734.claim_8": {
    "original": "Let $G=(V,E)$ be a graph with at least $(9c-15)(c+1)n$ triangles and at most $n$ vertices, then it contains a copy of $F_c$.",
    "plain": "顶点数至多 n、三角形数达到给定阈值就应包含 F_c。原文对友谊图取正整数参数，本引理未注明 c≥2。阈值按实数算，保留 c=1，并按本节约定允许 n 充分大。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7734,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 3.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 3.1）：∀ c : ℕ, 0 < c → ∀ᶠ n : ℕ in atTop, ∀ (q : ℕ) (G : Gr q), q ≤ n → (9 * (c:ℝ) - 15) * ((c:ℝ)+1) * n ≤ (G.copyCount (Complete 3) : ℝ) → (friends c).IsContained G",
+     "at": "2026-12-20T12:41:11Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ysuny1172",
+    "issue": 7734,
+    "at": "2026-12-20T12:41:11Z",
+    "module": "Audit.A7734",
+    "name": "refute_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",
@@ -46539,7 +46567,17 @@
   },
   "A7770.claim_11": {
    "original": "After removing at most $n^{3/4+o(1)}$ exceptional choices of $k$, for all remaining $k$ obeying \\eqref{ag}, there exists a positive integer \\begin{equation} 1 \\leq a'_k \\ll A_1 \\end{equation} and an integer $n'_{0,k}$ coprime to $a'_k$ with \\begin{equation} |n'_{0,k}| \\ll A_1 n \\end{equation} such that \\begin{equation} a'_k v_k = n'_{0,k} v_0. \\end{equation}",
-   "plain": "把两个固定速度写成互素整数分别乘 v₀。除至多 n^(3/4+ε) 个例外指标，每个满足 (3.12) 的 k 均有原式给出的互素系数和两个量级界。ε 可任意小。"
+   "plain": "把两个固定速度写成互素整数分别乘 v₀。除至多 n^(3/4+ε) 个例外指标，每个满足 (3.12) 的 k 均有原式给出的互素系数和两个量级界。ε 可任意小。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7770,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 3.4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 3.4）：∀ (N : ℕ → ℕ) (v : ∀ m, Speeds (N m)) (B : ℕ → ℝ) (i j : ∀ m, Fin (N m)) (D : ℝ), setup3 N v → scale3 N B → 0 < D → ∃ C : ℝ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∀ᶠ m in atTop, ∀ v₀ u w : ℤ, v₀ ≠ 0 → IsCoprime u w → v m (i m) = u*v₀ → v m (j m) = w*v₀ → ∃ E : Finset (Fin (N m)), (E.card:ℝ) ≤ (N m:ℝ) ^ (3/4 + ε) ∧ ∀ k, k ∉ E → ratio312 (v m) (i m) (j m) k (B m) D → ∃ a p : ℤ, 1 ≤ a ∧ IsCoprime p a ∧ (a:ℝ) ≤ C * B m ∧ |(p:ℝ)| ≤ C * B m * N m ∧ a * v m k = p * v₀",
+     "at": "2026-12-20T12:41:11Z"
+    }
+   ]
   },
   "A7865.claim_8": {
    "original": "Let $k$, $d$ and $n$ be positive integers such that $k \\ge 6$ is even, $d \\ge 2$, and $n \\ge\\frac{d+1}{8}(k^2-2sk+4s-4) + 1$, where $s \\in \\{0,1\\}$ with $s \\equiv \\frac{k-2}{2} \\;({\\rm mod}\\; 2)$. Then, for any function $f:[n] \\rightarrow \\{-1,1\\}$ such that $|f([n])| \\le \\frac{d-1}{d+1}n$, there exists a ZS $(d,k)$-block.",
