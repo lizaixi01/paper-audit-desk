@@ -47859,7 +47859,17 @@
   },
   "A7770.claim_3": {
    "original": "For any natural number $n_0 \\geq 1$, the assertion that Conjecture \\ref{lrc} holds for $n$ up to $n_0$ is decidable (and the truth value may be computed in time $O(n_0^{O(n_0^2)})$).",
-   "plain": "用有限栈字母表的图灵机判定从 1 到给定上限的全部猜想。输入用一元正整数，输出一位布尔值，运行步数最终不超过常数倍的 n₀^(C n₀²)。"
+   "plain": "用有限栈字母表的图灵机判定从 1 到给定上限的全部猜想。输入用一元正整数，输出一位布尔值，运行步数最终不超过常数倍的 n₀^(C n₀²)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7770,
+     "verdict": "ok",
+     "note": "对照印刷版 Corollary 1.4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Corollary 1.4）：∃ (answer : ℕ → Bool) (M : Turing.TM2ComputableInTime (fun n : ℕ => List.replicate n true) (fun b : Bool => [b]) answer), (∀ k, Finite (M.tm.Γ k)) ∧ (∀ n : ℕ, 1 ≤ n → (answer n = true ↔ through n)) ∧ ∃ C K : ℕ, 0 < C ∧ 0 < K ∧ ∀ᶠ n : ℕ in atTop, M.time n ≤ K * n ^ (C*n^2)",
+     "at": "2026-12-20T12:41:11Z"
+    }
+   ]
   },
   "A7865.claim_22": {
    "original": "Let $k\\equiv 2$ (mod $4$) and $n=\\frac{1}{4}k^2-1$. If $\\frac{k}{2}$ is not a prime, then any function $f:[n]\\to \\{-1,1\\}$ with $f([n])=0$ contains a ZS $k$-term arithmetic progression.",
