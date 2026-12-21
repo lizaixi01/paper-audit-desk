@@ -50476,6 +50476,30 @@
   "A8147.claim_10": {
    "original": "With probability at least $1-\\delta$ over the initialization, we have $\\sum_{i=1}^{n}\\abs{S_i^\\perp} \\le \\frac{CmnR}{\\delta}$ for some positive constant $C>0$.",
    "plain": "存在常数 $C > 0$（证明取 $C = 1$，因 $2/\\sqrt{2\\pi} < 1$），使得对任意 $n, d, m \\ge 1$、单位向量 $x_i$、$R \\ge 0$ 与 $\\delta \\in (0, 1]$，记 $S_i^\\perp$ 为在半径 $R$ 扰动内可能改变 $x_i$ 激活符号的神经元集合，则以至少 $1-\\delta$ 概率有 $\\sum_{i=1}^n |S_i^\\perp| \\le C m n R / \\delta$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "ok",
+     "note": "The paper says: 'With probability at least 1-delta over the initialization, we have sum_{i=1}^n |S_i^\\perp| <= C m n R / delta for some positive constant C > 0.' The Lean statement uses exactly the same radius condition, sign comparison, summation, and probability bound; considering only the marginal Gaussian distribution of the first-layer weights is harmless because the event does not depend on the second-layer initialization.",
+     "readback": "There is an absolute positive constant C such that for every choice of positive n, d, m, unit-length inputs x_i, R >= 0, and 0 < delta <= 1, under independent standard Gaussian initialization of the m weight vectors, with probability at least 1 - delta the sum over i of the number of hidden nodes whose activation pattern on x_i can change within distance R of its initialization is at most C*m*n*R/delta.",
+     "at": "2026-12-21T00:46:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-21T00:46:51Z",
+    "module": "Audit.A8147",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

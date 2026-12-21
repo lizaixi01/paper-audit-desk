@@ -50192,6 +50192,30 @@
   "A8147.claim_13": {
    "original": "With probability at least $1-\\delta$ over initialization, if a set of weight vectors $\\left\\{\\vect{w}_r\\right\\}_{r=1}^m$ and the output weight $\\vect{a}$ satisfy for all $r \\in [m]$, $\\norm{\\vect{w}_r - \\vect{w}_r(0)}_2 \\le R_w$ and $\\abs{a_r - a_r(0)} \\le R_a$, then the matrix $\\mat{H} \\in \\mathbb{R}^{n \\times n}$ defined by $\\mat{H}_{ij} = \\frac{1}{m} \\vect{x}_i^\\top \\vect{x}_j \\sum_{r=1}^{m}\\vect{a}_r^2 \\indict\\{\\vect{w}_r^\\top \\vect{x}_i \\ge 0, \\vect{w}_r^\\top \\vect{x}_j\\ge 0\\}$ satisfies $\\norm{\\mat{H} - \\mat{H}(0)}_2 \\le \\frac{\\lambda_0}{4}$ and $\\lambda_{\\min}\\left(\\mat H\\right) > \\frac{\\lambda_0}{2}$.",
    "plain": "取 $R_w = \\frac{\\sqrt{2\\pi}\\lambda_0\\delta}{32 n^2}$ 与 $R_a = \\frac{\\lambda_0}{16 n^2}$。对任意 $n, d, m \\ge 1$、单位向量 $x_i$、$\\lambda_0 > 0$ 与 $\\delta \\in (0, 1]$，以至少 $1-\\delta$ 初始化概率，对所有满足 $\\|w'_r - w_r(0)\\|_2 \\le R_w$ 与 $|a'_r - a_r(0)| \\le R_a$ 的 $(W', a')$ 有 $\\|H(W', a') - H(0)\\|_2 \\le \\lambda_0/4$，且在 $\\lambda_{\\min}(H(0)) \\ge \\frac{3}{4}\\lambda_0$（原文第 34 行全局前提）时有 $\\lambda_{\\min}(H(W', a')) > \\lambda_0/2$。注：原文第 84 行漏写了 $R_a^2$ 项，但改用 Frobenius 范数界 $n(2R_a + R_a^2)$ 与对角线紧界（$n=1$ 时）后结论仍严格成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "ok",
+     "note": "The paper states the perturbation radii R_w = sqrt(2*pi)*lambda_0*delta/(32*n^2) and R_a = lambda_0/(16*n^2), and concludes '||H-H(0)||_2 <= lambda_0/4 and lambda_min(H) > lambda_0/2'. Lean uses the same joint Gram matrix, spectral operator norm, smallest-eigenvalue notion, and strict/non-strict bounds; the preceding 3*lambda_0/4 condition is represented as the implication needed for the second conclusion.",
+     "readback": "With probability at least 1 - delta over independent Gaussian initial weights and Rademacher initial output weights, every perturbation W',a' whose weight vectors stay within sqrt(2*pi)*lambda_0*delta/(32*n^2) of their initializations and whose output weights stay within lambda_0/(16*n^2) makes the resulting joint Gram matrix differ from its initial Gram matrix in operator norm by at most lambda_0/4; moreover, whenever the initial Gram matrix has smallest eigenvalue at least 3*lambda_0/4, the perturbed matrix has smallest eigenvalue strictly greater than lambda_0/2.",
+     "at": "2026-12-21T00:46:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-21T00:46:51Z",
+    "module": "Audit.A8147",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50252,6 +50276,30 @@
   "A8155.claim_6": {
    "original": "The matrix $P_n(G)$ satisfies the bound $\\sigma_2(P_n(G)) \\le \\max \\left\\{ 1 - \\frac{\\min_i \\delta_i}{\\delta_{\\max} + 1} \\lambda_{n-1}(\\mathcal{L}), \\frac{\\delta_{\\max}}{\\delta_{\\max} + 1} \\lambda_1(\\mathcal{L}) - 1 \\right\\}$.",
    "plain": "（第 6.2 节引理 `lemma:stochmat-laplacian`）设 $G$ 为 $n \\ge 2$ 个顶点的连通无向图，$\\mathcal{L} = I - D^{-1/2} A D^{-1/2}$ 为其归一化图拉普拉斯矩阵（特征值按降序排列 $\\lambda_1 \\ge \\dots \\ge \\lambda_{n-1} \\ge \\lambda_n = 0$），$P_n(G) = I - \\frac{1}{\\delta_{\\max}+1}(D - A)$。则 $\\sigma_2(P_n(G)) \\le \\max\\{1 - \\frac{\\delta_{\\min}}{\\delta_{\\max}+1}\\lambda_{n-1}(\\mathcal{L}), \\frac{\\delta_{\\max}}{\\delta_{\\max}+1}\\lambda_1(\\mathcal{L}) - 1\\}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "ok",
+     "note": "This matches the printed Lemma 3: “σ₂(P_n(G)) ≤ max{1 − (min_i δ_i)/(δ_max+1) λ_{n-1}(L), (δ_max/(δ_max+1))λ₁(L) − 1}.” Connectedness ensures positive degrees, and the eigenvalue indices correspond to λ₁ largest and λ_{n−1} second-smallest.",
+     "readback": "For every n≥2 and connected simple graph G on n vertices, let L_G=I-D^{-1/2}AD^{-1/2}, with eigenvalues ordered λ₁≥…≥λ_n, and let P_n(G)=I-(D-A)/(δ_max+1). Then the second singular value of P_n(G) is at most max{1 − δ_min λ_{n−1}(L_G)/(δ_max+1), δ_max λ₁(L_G)/(δ_max+1) − 1}.",
+     "at": "2026-12-21T00:46:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-21T00:46:51Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

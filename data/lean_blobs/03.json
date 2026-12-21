@@ -46977,6 +46977,16 @@
   "A8155.claim_15": {
    "original": "Let $\\alpha(t)$ be a decreasing sequence and $g(t) \\in \\mathbb{R}^d$ be an arbitrary sequence of vectors. If $x(t+1) = \\Pi_{\\mathcal{X}}^t(\\sum_{\\tau=1}^t g(\\tau))$, then for any $x^* \\in \\mathcal{X}$, $\\sum_{t=1}^T \\langle g(t), x(t) - x^* \\rangle + \\varphi(x(t)) - \\varphi(x^*) \\le \\frac{1}{\\alpha(T)}\\psi(x^*) + \\frac{1}{2}\\sum_{t=1}^T \\alpha(t-1)\\|g(t)\\|_*^2$.",
    "plain": "（附录 D 命题 `proposition:linear-rda`，**已证伪**）印刷版仅假设正则项 $\\varphi$ 闭、凸且非负（L2994-2995），**遗漏了 $\\varphi(0) = 0$**（对比 Xiao 2010 原定理保留了 $\\varphi(x(1)) - \\varphi(x(T+1))$ 项）。反例：$d=1$，$\\mathcal{X} = [0, 1]$，$\\psi(x) = \\frac{1}{2}x^2$，$\\varphi(x) = (1-x)^2$（连续、凸、非负但 $\\varphi(0)=1$），$\\alpha(t) \\equiv 10$，$g(t) \\equiv 0$，$T=1$，$x^*=1$。此时 $x(1) = \\Pi_{\\mathcal{X}}^0(0) = 0$，左端 $= \\varphi(0) - \\varphi(1) = 1$，右端 $= \\frac{1}{10}\\cdot\\frac{1}{2} = 0.05$，$1 > 0.05$ 矛盾。注：补上假设 $\\varphi(0)=0$ 后（并将印刷版求和中的笔误 $g(t)$ 理解为 $g(\\tau)$），该命题成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "problem",
+     "note": "The printed proposition says “If x(t+1) = Π_t(∑_{τ=1}^t g(t))”, repeating g(t) inside the sum. The Lean version sums g(s) over s=1,...,t, silently correcting that evident index misprint instead of reproducing it, which is prohibited by the as-printed rule.",
+     "readback": "For every finite-dimensional Euclidean space, proximal setup on a closed convex set X, continuous convex nonnegative φ, positive nonincreasing step sizes α, and sequences g and x such that x(t+1) minimizes ⟨∑_{s=1}^t g(s), y⟩ + tφ(y) + ψ(y)/α(t) over y∈X for every natural t, the inequality ∑_{t=1}^T (⟨g(t), x(t)-x*⟩ + φ(x(t))-φ(x*)) ≤ ψ(x*)/α(T) + 1/2 ∑_{t=1}^T α(t-1) ||g(t)||_*² holds for every T≥1 and x*∈X.",
+     "at": "2026-12-21T00:46:51Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
