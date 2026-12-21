@@ -48,7 +48,8 @@
   python3 tools/desk.py lean-check equiv A<n>.claim_k A<m>.claim_j <proof.lean>
       提交前在本地跑和 CI 一样的检查（文本守卫、编译、类型、公理），打印 JSON。
       编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
-      没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
+      只有编译和检查都通过才返回 ok=true（退出码 0）。文本检查失败退出码为 1。
+      文本检查通过但环境不支持编译时返回 ok=false、compiled=false、status=not_compiled（退出码 2）。
   python3 tools/desk.py add <arXiv 编号、DOI 或链接> [为什么值得审] [--pdf 公开HTTPS地址] [--wait]
       --pdf 可在推荐 DOI 时使用，原推荐人也可补交。只用该 DOI 在开放目录中的公开 HTTPS 地址，勿填带密钥的链接。
       推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI。缺全文时先登记，返回 waiting_pdf 或 waiting_metadata，
@@ -2098,13 +2099,15 @@ def lean_check(a):
         problems += getattr(lc, 'meta_size_problems', lambda m: [])(meta)
         problems += getattr(lc, 'package_problems', lambda m, x: [])(meta, src)
     if problems or not can_compile:
-        r = dict(ok=not problems, compiled=False, errors=problems)
+        r = dict(ok=False, compiled=False, errors=problems)
         if warnings:
             r['warnings'] = warnings
         if not problems:
-            r['note'] = f'文本守卫通过；{why}，跳过了编译、类型和公理检查'
+            r.update(status='not_compiled', errors=[why],
+                     note='仅通过文本检查，跳过了编译、类型和公理检查。',
+                     next='请在装好 Lean 和 lake 的完整仓库里重新运行这条命令。')
         print(json.dumps(r, ensure_ascii=False, indent=1))
-        sys.exit(0 if not problems else 1)
+        sys.exit(1 if problems else 2)
     for m in mods:
         if not lc.module_path(m).is_file():
             sys.exit(f'本地没有 {m}：先 git pull 拿到主分支上的形式化')

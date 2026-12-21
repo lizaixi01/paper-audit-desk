@@ -563,13 +563,19 @@ class LeanCheckWithoutLean(unittest.TestCase):
             desk.lean_check(list(argv))
         return e.exception.code, json.loads(buf.getvalue())
 
+    def assert_not_compiled(self, code, r):
+        self.assertEqual((code, r['ok'], r['compiled']), (2, False, False))
+        self.assertEqual(r['status'], 'not_compiled')
+        self.assertIn('找不到 lake', r['errors'][0])
+        self.assertIn('跳过了编译', r['note'])
+        self.assertIn('重新运行', r['next'])
+
     def test_guard_only(self):
         with tempfile.TemporaryDirectory() as t:
             good = Path(t, 'p.lean'); good.write_text('import Mathlib\n\ntheorem solution : True := trivial\n', encoding='utf-8')
             bad = Path(t, 'b.lean'); bad.write_text('import Mathlib\n\n#eval 1\ntheorem foo : True := trivial\n', encoding='utf-8')
             code, r = self.run_check('prove', 'A1.claim_1', str(good))
-            self.assertEqual((code, r['ok'], r['compiled']), (0, True, False))
-            self.assertIn('跳过了编译', r['note'])
+            self.assert_not_compiled(code, r)
             code, r = self.run_check('prove', 'A1.claim_1', str(bad))
             self.assertEqual(code, 1)
             self.assertTrue(any('#命令' in e for e in r['errors']) and any('theorem solution' in e for e in r['errors']))
@@ -600,7 +606,7 @@ class LeanCheckWithoutLean(unittest.TestCase):
                          '∀ τ : ℝ, 1 / Real.log τ > 0', "∀ f : ℕ → ℝ, ∏' n, f n = 1"):
                 src.write_text(clean.replace(':= True', ':= ' + body), encoding='utf-8')
                 code, r = self.run_check('formalise', str(meta), str(src))
-                self.assertEqual((code, r['ok']), (0, True))
+                self.assert_not_compiled(code, r)
                 self.assertEqual('warnings' in r, body != 'True')
 
     def test_meta_length_limits_checked_locally(self):
@@ -614,7 +620,7 @@ class LeanCheckWithoutLean(unittest.TestCase):
                                 encoding='utf-8')
                 return self.run_check('formalise', str(meta), str(src))
             code, r = check('T' * lc.MAX_LABEL_CHARS, [dict(label='L', why='w' * lc.MAX_SKIPPED_WHY)] * lc.MAX_SKIPPED_ITEMS)
-            self.assertEqual((code, r['ok']), (0, True))
+            self.assert_not_compiled(code, r)
             for args, why in ((('T' * (lc.MAX_LABEL_CHARS + 1),), 'claim_1 的 label 太长'),
                               (('T1', [dict(label='L' * (lc.MAX_LABEL_CHARS + 1), why='w')]), 'skipped 第 1 条 的 label 太长'),
                               (('T1', [dict(label='L', why='w' * (lc.MAX_SKIPPED_WHY + 1))]), '的 why 太长'),
@@ -634,7 +640,7 @@ class LeanCheckWithoutLean(unittest.TestCase):
             # 纯陈述（0 证明、不写 open）本地通过，支持先审陈述再证
             meta.write_text(json.dumps(dict(claims=claims)), encoding='utf-8')
             code, r = self.run_check('formalise', str(meta), str(src))
-            self.assertEqual((code, r['ok']), (0, True))
+            self.assert_not_compiled(code, r)
             # 显式写了过短的 open 仍会报出来
             claims[2]['open'] = '做不出'
             meta.write_text(json.dumps(dict(claims=claims), ensure_ascii=False), encoding='utf-8')
@@ -644,7 +650,7 @@ class LeanCheckWithoutLean(unittest.TestCase):
             claims[2]['open'] = '要用论文第 3 节的估计，Mathlib 没有；n ≤ 1000 内没搜到反例'
             meta.write_text(json.dumps(dict(claims=claims), ensure_ascii=False), encoding='utf-8')
             code, r = self.run_check('formalise', str(meta), str(src))
-            self.assertEqual((code, r['ok']), (0, True))
+            self.assert_not_compiled(code, r)
             # lean-check solve：缺 prove_/refute_ 报错，写对通过
             bad_solve = Path(t, 'bad_solve.lean')
             bad_solve.write_text('import Mathlib\ntheorem helper : True := trivial\n', encoding='utf-8')
@@ -654,7 +660,7 @@ class LeanCheckWithoutLean(unittest.TestCase):
             good_solve = Path(t, 'good_solve.lean')
             good_solve.write_text('import Mathlib\nimport Audit.A10\ntheorem prove_claim_1 : Audit.A10.claim_1 := trivial\n', encoding='utf-8')
             code, r = self.run_check('solve', 'A10', str(good_solve))
-            self.assertEqual((code, r['ok']), (0, True))
+            self.assert_not_compiled(code, r)
             src.write_text(src.read_text(encoding='utf-8') + '\ntheorem prove_claim_1 : ¬ claim_1 := trivial\n',
                            encoding='utf-8')
             code, r = self.run_check('formalise', str(meta), str(src))
