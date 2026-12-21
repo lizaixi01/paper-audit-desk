@@ -48646,6 +48646,16 @@
   "A8747.claim_1": {
    "original": "Let F_Omega be a measurement process such that UUP and ERP hold with oversampling factors lambda_1 and lambda_2 respectively. Put lambda = max(lambda_1, lambda_2) and assume K >= lambda. Suppose that f is a signal in R^N obeying |f|_{(n)} <= R n^{-1/p} for some fixed 0 < p < 1 or ||f||_{l1} <= R for p = 1, and let r := 1/p - 1/2. Then for any sufficiently small alpha, any minimizer f^sharp to (P_1) obeys ||f - f^sharp||_{l2} <= C_{p,alpha} * R * (K / lambda)^{-r}.",
    "plain": "若测量矩阵 F_Omega 同时满足超采样因子为 lambda_1 的一致不确定性原则 (UUP) 与超采样因子为 lambda_2 的精确重构原则 (ERP)，且 K >= lambda = max(lambda_1, lambda_2)，则对弱 l_p 球（0 < p < 1）或 l_1 球（p = 1）半径为 R 的信号 f，任意 l_1 极小解 f^sharp 均满足 ||f - f^sharp||_{l2} <= C_{p,alpha} * R * (K / lambda)^{-(1/p - 1/2)}。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8747,
+     "verdict": "problem",
+     "note": "The paper says the reconstruction obeys the estimate \"with probability at least 1 - O(N^{-ρ/α})\" and only \"for any sufficiently small α\". Lean states an unconditional deterministic implication, drops the probability bound, and requires ERP deterministically for all T and all σ rather than on its probabilistic event. It also takes K to be an integer equal to the number of matrix rows, whereas the paper defines K:=E(|Ω|), which need not be the realized row count or an integer.",
+     "readback": "For every real p in (0,1] and every α>0 there is C>0 such that, for every N,K>0, every real matrix F of size K by N, positive λ1,λ2, R≥0, and every f,fsharp, if F satisfies the stated deterministic UUP at (α,λ1), satisfies the stated deterministic ERP simultaneously for every subset T with |T|≤αK/λ2 and every sign vector σ, max(λ1,λ2)≤K, f is in weak ℓp of radius R (or has ℓ1 norm at most R when p=1), and fsharp is an ℓ1-minimizer with Ffsharp=Ff, then ||f-fsharp||₂ ≤ C R (K/max(λ1,λ2))^{-(1/p-1/2)}.",
+     "at": "2026-12-21T09:04:34Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",

@@ -51862,6 +51862,16 @@
   "A8747.claim_5": {
    "original": "Conditional on V, the components of P^c are independent and obey P(|P^c(t)| > lambda | V) <= 2 exp(-lambda^2 N / (2 ||V||_{l2}^2)).",
    "plain": "二进制 Rademacher 测量矩阵下，条件给定向量 V 时，对偶证书在 T 补集上的分量 P^c(t) = (1/sqrt(N)) sum_k eps_k V_k 满足 Hoeffding 尾部上界 P(|P^c(t)| > lambda | V) <= 2 exp(-lambda^2 N / (2 ||V||_{l2}^2))。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8747,
+     "verdict": "problem",
+     "note": "The paper states in Proposition 6.4 that \"Conditional on V, the components of P^c are independent and obey\" the displayed tail bound. Lean faithfully counts the signs in one K-term linear form and matches the strict threshold and constants, but it asserts only this marginal tail inequality and omits the asserted independence of the components of the whole vector P^c. It also imposes V≠0 to avoid a zero denominator, which is implicit in the printed formula.",
+     "readback": "For every N>0, K, nonzero real vector V∈R^K and λ≥0, among the 2^K symmetric ±1 sign choices, the proportion for which |sum_k ε_k V_k / sqrt(N)|>λ is at most 2 exp(-λ² N/(2||V||₂²)).",
+     "at": "2026-12-21T09:04:34Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
