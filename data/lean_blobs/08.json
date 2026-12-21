@@ -49377,7 +49377,17 @@
   },
   "A8655.claim_5": {
    "original": "If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8. Moreover χ_ρ^{2,2}(S^k) = 6 for k=2, and = 7 for k ∈ {3,4,5}.",
-   "plain": "三条合取：(1) 每个 k≥6，印刷版 S^k 存在 8 色 (2,2)-packing 着色且不存在 6 色着色；(2) k=2 时色数恰为 6；(3) k=3,4,5 时色数恰为 7。s_i=2+⌊(i-1)/2⌋。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+   "plain": "三条合取：(1) 每个 k≥6，印刷版 S^k 存在 8 色 (2,2)-packing 着色且不存在 6 色着色；(2) k=2 时色数恰为 6；(3) k=3,4,5 时色数恰为 7。s_i=2+⌊(i-1)/2⌋。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8655,
+     "verdict": "problem",
+     "note": "The paper says “If k ≥ 6 then 7 ≤ χρ^{2,2}(S^k) ≤ 8,” followed by the exact values 6 for k=2 and 7 for k∈{3,4,5}. The ranges and lower/upper bounds are faithfully represented, but the graph definition is not the printed one: equal-tail length replaces the printed `n−1`, and the `a=b` clause eliminates the intended cross-edges. The Lean's colorings also omit the paper's surjectivity requirement.",
+     "readback": "For every natural k≥6, the Lean graph S^k admits a (2,2)-packing with 8 available colors and admits none with 6 available colors, hence has packing number between 7 and 8; additionally S^2 has (2,2)-packing chromatic number exactly 6, and S^3, S^4, S^5 each have it exactly 7.",
+     "at": "2026-12-21T07:26:52Z"
+    }
+   ]
   },
   "A8656.claim_5": {
    "original": "Let G be a group of composite order. Then the following are equivalent: (a) G has no nontrivial proper subgroup as a perfect code; (b) G is a 2-group with a unique involution; (c) G is either a cyclic 2-group or a generalized quaternion 2-group.",
