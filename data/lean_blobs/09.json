@@ -2627,6 +2627,15 @@
      "why": "该结论针对任意随时间切换的无向连通通信图上的边权协议 (clcsw)，要求任意切换信号下状态共识与协议状态趋零，并且边耦合权重趋于有限值。它要求表示分段常值的切换信号、每个时刻图族、切换 ODE 的解及其全局渐近收敛；Mathlib 没有论文所定义的 switching consensus system 现成模型。仅写单个固定图的结论或只写 Lyapunov 矩阵不等式均非该定理，故跳过。"
     }
    ]
+  },
+  "A8991": {
+   "skipped": [
+    {
+     "label": "Theorem 1",
+     "original": "$\\combucb$ is computationally and sample efficient in any $(L, K)$ stochastic combinatorial semi-bandit where the offline optimization oracle $\\arg\\max_{A \\in \\Theta} f(A, w)$ can be implemented efficiently for any $w \\in (\\realset^+)^E$.",
+     "why": "Theorem 1 asserts that CombUCB1 is 'computationally efficient' and 'sample efficient'; computational efficiency is defined only informally ('can be implemented efficiently whenever the offline variant can be solved computationally efficiently', i.e. polynomial running time relative to an oracle) and sample efficiency as 'optimal regret up to polylogarithmic factors' without a fixed problem class or quantifier order. Mathlib has no notion of oracle running time / polynomial-time algorithms, so the statement has no faithful Lean formulation; its mathematical content (matching upper and lower bounds) is covered by Theorems 5, 6 and Propositions 1, 2."
+    }
+   ]
   }
  },
  "claims": {
@@ -49625,6 +49634,18 @@
   "A8984.claim_1": {
    "original": "Let ω ≥ 6 and √(d−1) ≥ 2^{ω+2}. Let G₀ be a finite graph with vertex set 𝔾₀ and deficit function g. Assume that (1) any connected component of G₀ has excess at most ω, and (2) the sum of the deficit function over any connected component of G₀ satisfies ∑ g(v) ≤ 8ω. Then for all z ∈ ℂ₊ and all i,j ∈ 𝔾₀: (i) the Green's function Pᵢⱼ(G₀,z) of TE(G₀) satisfies |Pᵢⱼ(G₀,z)| ≤ 2^{ω+2}|m_sc(z)|q^{dist_G₀(i,j)}, and |Pᵢᵢ(G₀,z)−m_d(z)| ≤ |m_sc(z)|/4; (ii) for any subgraph H₀ ⊂ G₀ with vertex set 𝔥₀ and any i,j ∈ 𝔥₀ such that E_ℓ(i,j) ⊂ H₀, |Pᵢⱼ(G₀,z)−Pᵢⱼ(H₀,z)| ≤ 2^{2ω+3}|m_sc(z)|q^{ℓ+1}.",
    "plain": "对任意有限图 G₀ 及其 deficit 函数 g，若每个连通分支的 excess 至多 ω、该分支上的 deficit 总和至多 8ω，且 ω≥6、√(d−1)≥2^{ω+2}，则对上半平面 z 和所有顶点 i,j，树扩展 Green 函数有给出的衰减界与对角项界；此外，对 G₀ 的任一子图 H₀（顶点集为 𝔥₀），仅当 i,j 都属于 𝔥₀ 且由 i 到 j 长度至多 ℓ 的所有路径所含边均在 H₀ 中，才有两树扩展 Green 函数的差界。沿用论文约定，子图 H₀ 上的 deficit 函数是 G₀ 上 g 的限制；Lean 中 H 由 ambient Fin n 图和支持集 U 表示，边必须落在 U 内。q 依论文前文定义为 q(z)=|m_sc(z)|/√(d−1)。印刷版在条件 (2) 的右端写作 8ν（即 8ω），此处没有发现笔误；印刷版写成 q 而非在该式内重新定义，按前文 q(z) 约定。"
+  },
+  "A8991.claim_4": {
+   "original": "In any $(L, K)$ stochastic combinatorial semi-bandit, the regret of $\\combucb$ is bounded as: \\begin{align*} R(n) \\leq \\sum_{e \\in \\tilde{E}} K^\\frac{4}{3} \\frac{96}{\\Delta_{e, \\min}} \\log n + \\left(\\frac{\\pi^2}{3} + 1\\right) K L\\,. \\end{align*}",
+   "plain": "For every (L,K) semi-bandit, R(n) <= sum_{e in E \\ A*} K^(4/3) (96/Delta_{e,min}) log n + (pi^2/3+1) K L, Delta_{e,min} the minimum gap of a suboptimal solution containing e (non-empty under the standing assumptions since any solution containing e not in A* differs from A*). Model: ground set E = Fin L, feasible set Theta (non-empty, every item in some feasible solution, as assumed w.l.o.g. in Section 2.2), P a probability measure on [0,1]^E, A* the unique optimal solution (footnote 1), CombUCB1 = Algorithms 1-2 run with any measurable argmax oracle (arbitrary tie-breaking), K = max |A|, R(n) = E over i.i.d. w_1..w_n ~ P of sum_t f(A*,w_t) - f(A_t,w_t). Time t uses the state after t-1 steps; U_t(e) = what(e) + c_{t-1,T_{t-1}(e)}, c_{t,s} = sqrt(1.5 log t / s) with natural log; Init overwrites what(e) with the observed weight and counters are 1 after Init."
+  },
+  "A8991.claim_6": {
+   "original": "In any $(L, K, \\Delta)$ stochastic combinatorial semi-bandit where $\\Delta_{A} = \\Delta$ for all suboptimal solutions $A$, the regret of $\\combucb$ is bounded as: \\begin{align*} R(n) \\leq K L \\frac{267}{\\Delta} \\log n + \\left(\\frac{\\pi^2}{3} + 1\\right) K L\\,. \\end{align*}",
+   "plain": "For every (L,K,Delta) semi-bandit with all suboptimal gaps equal to Delta > 0, R(n) <= K L (267/Delta) log n + (pi^2/3+1) K L. Model: ground set E = Fin L, feasible set Theta (non-empty, every item in some feasible solution, as assumed w.l.o.g. in Section 2.2), P a probability measure on [0,1]^E, A* the unique optimal solution (footnote 1), CombUCB1 = Algorithms 1-2 run with any measurable argmax oracle (arbitrary tie-breaking), K = max |A|, R(n) = E over i.i.d. w_1..w_n ~ P of sum_t f(A*,w_t) - f(A_t,w_t). Time t uses the state after t-1 steps; U_t(e) = what(e) + c_{t-1,T_{t-1}(e)}, c_{t,s} = sqrt(1.5 log t / s) with natural log; Init overwrites what(e) with the observed weight and counters are 1 after Init."
+  },
+  "A8991.claim_9": {
+   "original": "Let $S_i$, $\\bar{S}_i$, and $m_i$ be defined as in Lemma~\\ref{lem:complete system}; and $|S_i| < \\beta_i K$ for all $i > 0$. Then: \\begin{align*} \\sum_{i = 1}^\\infty \\frac{|\\bar{S}_i \\setminus \\bar{S}_{i - 1}|}{\\sqrt{m_i}} < \\sum_{i = 1}^\\infty \\frac{(\\beta_{i - 1} - \\beta_i) K}{\\sqrt{m_i}}\\,. \\end{align*}",
+   "plain": "In the setting of Lemma 3 (fixed t with Delta_{A_t} > 0; sequences satisfying (1)-(3)), with S_0 = A_t \\ A*, S_i (i>=1), Sbar_i = (A_t \\ A*) \\ S_i, if |S_i| < beta_i K for all i > 0 then sum_{i>=1} |Sbar_i \\ Sbar_{i-1}|/sqrt(m_i) < sum_{i>=1} (beta_{i-1}-beta_i) K/sqrt(m_i). The hypothesis n > 1 is included only so that m_i > 0 and 1/sqrt(m_i) is defined (at n = 1, m_i = 0 and both sides are undefined in the paper). Model: ground set E = Fin L, feasible set Theta (non-empty, every item in some feasible solution, as assumed w.l.o.g. in Section 2.2), P a probability measure on [0,1]^E, A* the unique optimal solution (footnote 1), CombUCB1 = Algorithms 1-2 run with any measurable argmax oracle (arbitrary tie-breaking), K = max |A|, R(n) = E over i.i.d. w_1..w_n ~ P of sum_t f(A*,w_t) - f(A_t,w_t). Time t uses the state after t-1 steps; U_t(e) = what(e) + c_{t-1,T_{t-1}(e)}, c_{t,s} = sqrt(1.5 log t / s) with natural log; Init overwrites what(e) with the observed weight and counters are 1 after Init."
   }
  }
 }
