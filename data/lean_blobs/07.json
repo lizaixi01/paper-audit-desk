@@ -45268,6 +45268,16 @@
   "A7651.claim_2": {
    "original": "For any mu(a|s) with supp mu subset supp beta_hat, with probability >= 1 - delta, Q_hat^pi (the Q-function obtained by iterating Equation (1)) satisfies: forall s in D, a, Q_hat^pi(s, a) <= Q^pi(s, a) - alpha [(I - gamma P^pi)^{-1} (mu / beta_hat)](s, a) + [(I - gamma P^pi)^{-1} C_{r,T,delta} R_max / ((1 - gamma) sqrt(|D|))](s, a). When B_hat^pi = B^pi, any alpha > 0 guarantees Q_hat^pi(s, a) <= Q^pi(s, a), forall s in D, a in A.",
    "plain": "在有限表格型 MDP 及经验 Bellman 算子误差界下，方程 (1) 不动点 Q_hat^pi 逐状态-动作对满足基于状态-动作转移矩阵逆 (I - gamma P^pi)^{-1} 的点态下界；当无采样误差 (B_hat = B) 时任意 alpha > 0 即保证处处 Q_hat^pi(s, a) <= Q^pi(s, a)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7651,
+     "verdict": "problem",
+     "note": "The printed theorem is “For any μ(a|s) with supp μ ⊂ supp \u001ehatbehavior, with probability ≥1−δ,” and explicitly handles zero counts by using “a very large but finite value δ ≥ 2Rmax/(1−γ).” Lean instead requires β>0 everywhere and Dcount(s,a)>0 everywhere, thereby excluding those zero-support and zero-count cases and replacing the probabilistic conclusion with a conditional uniform error assumption. It also omits the printed consequence that α sufficiently large gives the pointwise lower bound under sampling error, retaining only the exact-Bellman consequence. Finally, Lean permits γ=0 and does not impose the paper's |r(s,a)|≤Rmax reward-bound convention.",
+     "readback": "For every finite tabular MDP, policies π, μ and strictly positive β, discount γ∈[0,1), α,C,Rmax≥0, and strictly positive counts at every state-action pair, suppose Q is the exact policy-evaluation fixed point, Qhat satisfies Qhat(s,a)=Bhat(Qhat)(s,a)-α μ(a|s)/β(a|s), and the empirical Bellman error is bounded pointwise by C·Rmax/((1-γ)√Dcount(s,a)). Then as vectors indexed by state-action pairs, Qhat is at most Q minus α(I-γPπ)^{-1}[μ/β] plus (I-γPπ)^{-1} of the error vector; moreover, if Bhat equals the exact Bellman operator and α>0, then Qhat(s,a)≤Q(s,a) at every pair.",
+     "at": "2026-12-21T01:45:28Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",

@@ -50452,6 +50452,16 @@
   "A7651.claim_1": {
    "original": "The value of the policy under the Q-function from Equation (2), V_hat^pi(s) = E_{pi(a|s)}[Q_hat^pi(s,a)], lower-bounds the true value of the policy obtained via exact policy evaluation, V^pi(s) = E_{pi(a|s)}[Q^pi(s,a)], when mu = pi, according to: forall s in D, V_hat^pi(s) <= V^pi(s) - alpha [(I - gamma P^pi)^{-1} E_pi[pi/beta_hat - 1]](s) + [(I - gamma P^pi)^{-1} C_{r,T,delta} R_max / ((1 - gamma) sqrt(|D|))](s). Thus, if alpha > (C_{r,T} R_max / (1 - gamma)) * max_{s in D} (1 / sqrt(|D(s)|)) * [sum_a pi(a|s)(pi(a|s)/beta_hat(a|s) - 1)]^{-1}, forall s in D, V_hat^pi(s) <= V^pi(s), with probability >= 1 - delta. When B_hat^pi = B^pi, then any alpha > 0 guarantees V_hat^pi(s) <= V^pi(s), forall s in D.",
    "plain": "在有限状态-动作表格型 MDP 及经验 Bellman 算子集中误差界 |B_hat Q_hat - B Q_hat| <= C * R_max / ((1 - gamma) * sqrt(|D(s)|)) 下，当 mu = pi 且 Q_hat 为方程 (2) 的不动点时，策略价值 V_hat^pi 满足矩阵逆形式下界；当各状态 pi(s) != beta_hat(s) 且 alpha 大于各状态误差与 chi^2 散度之比时处处有 V_hat^pi(s) <= V^pi(s)；当无采样误差 (B_hat = B) 时任意 alpha > 0 即保证 V_hat^pi(s) <= V^pi(s)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7651,
+     "verdict": "problem",
+     "note": "The theorem says the inverse-square-root vector has “a similar correction as before used to handle the entries of this vector at states with zero counts,” while Lean requires Dcount(s)>0 at every state and quantifies only observed states. Lean also adds the global guard that π(s)≠β(s) at every state before asserting the α-threshold consequence and excludes the paper's γ=0 boundary while omitting the standing assumption |r(s,a)|≤Rmax. The printed background takes γ∈(0,1), and the printed threshold does not impose a global nondifference guard; silently adding one changes the statement rather than preserving it as printed.",
+     "readback": "For every finite tabular MDP, target policy π, strictly positive behavior policy β, discount γ∈[0,1), α,C,Rmax≥0, and strictly positive state counts, suppose Q is the exact policy-evaluation fixed point, Qhat satisfies Qhat(s,a)=Bhat(Qhat)(s,a)-α(π(a|s)/β(a|s)-1), and Bhat differs from the exact Bellman operator by at most C·Rmax/((1-γ)√Dcount(s)) at every state-action pair. Then the π-averaged value of Qhat is at most that of Q minus α(I-γPπ)^{-1}[Σ_a π(a|s)(π/β-1)] plus (I-γPπ)^{-1} of the error vector; if π(s) and β(s) differ at every state and α exceeds err(s)/D_CQL(s) at every state, this value is globally no larger, and if Bhat is the exact Bellman operator and α>0, it is no larger as well.",
+     "at": "2026-12-21T01:45:28Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
@@ -50702,6 +50712,34 @@
   "A8132.claim_5": {
    "original": "pp. 6–7. The eight excesses (1)–(8) are 2D_e, D, 2H^o_{N<O}, H_{N<O}, 2(p″_o−p″_e), p′_o−p′_e, 2p_e, p(n).",
    "plain": "比较方向改为小于或小于等于另一类的最大值，另一类为空时取正无穷。依次写出全部八个恒等式，波浪号限制另一类必须出现。两撇的分拆数还要求大于最小部件的部件个数为奇数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8132,
+     "verdict": "ok",
+     "note": "Theorem 1.5 of the paper gives equations (1)–(8) for A_{O≤N}, \\widetilde A_{O≤N}, A_{O<N}, \\widetilde A_{O<N}, A_{N≤O}, \\widetilde A_{N≤O}, A_{N<O}, and \\widetilde A_{N<O}. The Lean statement reproduces the eight distinctions, including the special p''_o-p''_e condition that the number of parts greater than the smallest part is odd. The natural-number subtraction used to count those larger parts is safe because the multiplicity of the smallest part never exceeds the total number of parts.",
+     "readback": "For every n ≥ 1, the eight signed sums give: over all overpartitions for overlined parts at most the largest non-overlined part, twice the number of distinct partitions with even length; over those having a non-overlined part, the number of all distinct partitions; over all overpartitions with strict bound, twice the number of overpartitions where all non-overlined parts equal the smallest underlying part and the smallest overlined part is at least that value, with an odd number of overlined parts; over those having a non-overlined part, the same count without the odd-overlined requirement; for non-overlined parts at most the largest overlined part over all overpartitions, twice the difference between partitions whose smallest part has odd multiplicity and an odd number of larger parts and those with even smallest-part multiplicity and an odd number of larger parts; over those having an overlined part, the difference between partitions whose smallest part has odd and even multiplicity;",
+     "at": "2026-12-21T01:45:28Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8132,
+    "at": "2026-12-21T01:45:28Z",
+    "module": "Audit.A8132",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -50724,6 +50762,34 @@
   "A8132.claim_6": {
    "original": "p. 7. The even and odd counts for O≥N and O≤N agree, both on all overpartitions and on those with non-overlined parts.",
    "plain": "分别对全部上划线分拆和含未标记部件的分拆比较两种含等号的 O 统计，偶数个和奇数个两类的数量分别相同。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8132,
+     "verdict": "ok",
+     "note": "The paper states \\overline A_{O≥N}=A_{O≤N}, \\overline B_{O≥N}=B_{O≤N}, A_{O≥N}=\\widetilde A_{O≤N}, and B_{O≥N}=\\widetilde B_{O≤N}. Equality for both parity classes 0 and 1, first over all overpartitions and then under the presence of a non-overlined part, matches exactly these four equalities.",
+     "readback": "For every n ≥ 1, over all overpartitions the parity distribution of the number of overlined parts at least the smallest non-overlined part is identical to that of the number of overlined parts at most the largest non-overlined part; and the same parity-distribution equality holds after restricting to overpartitions having at least one non-overlined part.",
+     "at": "2026-12-21T01:45:28Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8132,
+    "at": "2026-12-21T01:45:28Z",
+    "module": "Audit.A8132",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

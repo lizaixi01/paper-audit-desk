@@ -47477,11 +47477,49 @@
   },
   "A8132.claim_1": {
    "original": "pp. 2–3, (1.1)–(1.4). Generating functions in order uu, ud, du, dd. The numerators include q, the partial theta sum ∑ q^(k²), the terms q^(m²+m)∑ q^(−j²), and the difference of the two signed infinite products.",
-   "plain": "分拆必须含有奇数部件，每个偶数部件都小于所有奇数部件。两个字母依次约束偶数和奇数。按原文 |q|<1 对复数写四条求和式，第三式合并幂指数，消去 q=0 的可去奇点。"
+   "plain": "分拆必须含有奇数部件，每个偶数部件都小于所有奇数部件。两个字母依次约束偶数和奇数。按原文 |q|<1 对复数写四条求和式，第三式合并幂指数，消去 q=0 的可去奇点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8132,
+     "verdict": "ok",
+     "note": "The paper states the four generating functions in Theorem 1.1, including ∑_{m≥1} q^{m²+m}/(q²;q²)_m ∑_{j=1}^m q^{-j²} and 1/(1-q)((-q;q²)_∞-(-q²;q²)_∞). The Lean proposition reproduces all four under |q|<1; writing q^{m²+m-j²} instead of the formally equivalent negative-power factor does not change the series or introduce a junk value. The nonvanishing conditions needed for the displayed divisions follow from |q|<1 and D ≠ 0.",
+     "readback": "For every complex q with |q| < 1, there exist complex limits D, O, E, A and B for the products ∏_{j≥0}(1-q^{2j+2}), ∏_{j≥0}(1+q^{2j+1}), ∏_{j≥0}(1+q^{2j+2}) and the sums ∑_{k≥1} q^{k²} and ∑_{m≥1}(∑_{j=1}^m q^{m²+m-j²})/∏_{j=1}^m(1-q^{2j}), with D ≠ 0; the four generating series for partitions with odd parts appearing and every even part below every odd part, with no distinctness condition, distinct odd parts, distinct even parts, or all parts distinct, are respectively q/((1-q)D), A/D, B, and (O-E)/(1-q).",
+     "at": "2026-12-21T01:45:28Z"
+    }
+   ]
   },
   "A8132.claim_3": {
    "original": "p. 4. The barred differences for N≥O, N>O, O≥N and O>N are p^o−p^e, p(n), 2D_e and 2H^o_ON.",
    "plain": "补充四种统计。前两项要求至少一个标记，后两项允许全标记。依次得到最大部件的奇偶重数差、普通分拆数、偶长度互异分拆数的两倍和特殊上划线分拆数的两倍。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8132,
+     "verdict": "ok",
+     "note": "The paper states for n ≥ 1 that \\bar A_{N≥O}-\\bar B_{N≥O}=p^o-p^e, \\bar A_{N>O}-\\bar B_{N>O}=p(n), \\bar A_{O≥N}-\\bar B_{O≥N}=2D_e, and \\bar A_{O>N}-\\bar B_{O>N}=2H^o_{ON}. The Lean definitions correctly distinguish factorial restriction “overlined parts appear” from the restriction “non-overlined parts appear,” and the multiplicity parity in p^o-p^e is taken on the largest part.",
+     "readback": "For every n ≥ 1, over overpartitions having an overlined part, the signed sum for non-overlined parts at least the smallest overlined part equals the number of partitions whose largest part has odd multiplicity minus the number where it has even multiplicity; the strict version equals the total number of partitions of n; over all overpartitions, the signed sum for overlined parts at least the smallest non-overlined part equals twice the number of distinct partitions with an even number of parts; and the strict version equals twice the number of overpartitions with LN=SN≥1, SN≥LO, and an odd number of overlined parts.",
+     "at": "2026-12-21T01:45:28Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8132,
+    "at": "2026-12-21T01:45:28Z",
+    "module": "Audit.A8132",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
