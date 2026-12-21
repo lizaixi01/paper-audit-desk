@@ -47510,6 +47510,16 @@
   "A8144.claim_11": {
    "original": "If $f$ is a $(t_1,t_2,m_1,m_2)$-biometric embedding of $\\mathcal{M}_1$ into $\\mathcal{M}_2$ and $(\\mathsf{Gen}(\\cdot),\\mathsf{Rec}(\\cdot,\\cdot))$ is an $(\\mathcal{M}_2, m_2,\\ell, t_2, \\epsilon)$-fuzzy extractor, then $(\\mathsf{Gen}(f(\\cdot)), \\mathsf{Rep}(f(\\cdot),\\cdot))$ is an $(\\mathcal{M}_1, m_1, \\ell, t_1, \\epsilon)$-fuzzy extractor.",
    "plain": "（信息论定义）若 $f : \\mathcal{M}_1 \\to \\mathcal{M}_2$ 是 $(t_1, t_2, m_1, m_2)$-生物特征嵌入，且 $(\\mathsf{Gen}, \\mathsf{Rep})$ 是 $(\\mathcal{M}_2, m_2, \\ell, t_2, \\epsilon)$-模糊提取器，则 $(\\mathsf{Gen}(f(\\cdot)), \\mathsf{Rep}(f(\\cdot), \\cdot))$ 是 $(\\mathcal{M}_1, m_1, \\ell, t_1, \\epsilon)$-模糊提取器。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "problem",
+     "note": "The printed definition in the source says \"for any w₁,w₁′ ... we have dis(f(w₁), f(w₂))₂ ≤ t₂,\" although the second variable was introduced as w₁′; Lean silently replaces the printed f(w₂) by f(w′). The instruction requires preserving even evident misprints, and this correction is hidden in the definition used as the hypothesis of the composition lemma.",
+     "readback": "If f : M₁ → M₂ sends pairs at distance at most t₁ to pairs at distance at most t₂ and maps every distribution of min-entropy at least m₁ to one of min-entropy at least m₂, then any standard fuzzy extractor on M₂ with parameters (m₂,ℓ,t₂,ε) composes with f to give a standard fuzzy extractor on M₁ with parameters (m₁,ℓ,t₁,ε).",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47598,6 +47608,16 @@
   "A8161.claim_3": {
    "original": "Suppose that the mapping $\\cA$ obeys the following two properties: for all positive semidefinite matrices $X$, $m^{-1} \\|\\cA(\\bX)\\|_1 < (1+1/9) \\|\\bX\\|_1$; and for all matrices $\\bX \\in T$, $m^{-1} \\|\\cA(\\bX)\\|_1 > 0.94(1-1/9) \\|\\bX\\|$. Suppose further that there exists $\\bY$ in the range of $\\cA^*$ obeying $\\|\\bY_T - \\be_1 \\be_1^*\\|_2 \\le 1/3$ and $\\|\\bY_{T^\\perp}\\| \\le 1/2$. Then $\\be_1 \\be_1^*$ is the unique minimizer to \\eqref{eq:tracemin}.",
    "plain": "实数情形（$n \\ge 1, m \\ge 1, \\bx = \\be_1$）：若对所有非零半正定对称矩阵 $\\bX$ 有 $m^{-1}\\|\\cA(\\bX)\\|_1 < (1+1/9)\\|\\bX\\|_1$，对所有非零 $\\bX \\in T_{\\be_1}$ 有 $m^{-1}\\|\\cA(\\bX)\\|_1 > 0.94(1-1/9)\\|\\bX\\|_{\\mathrm{op}}$，且存在 $\\bY \\in \\operatorname{range}(\\cA^*)$ 满足 $\\|\\bY_T - \\be_1\\be_1^*\\|_F \\le 1/3$ 与 $\\|\\bY_{T^\\perp}\\|_{\\mathrm{op}} \\le 1/2$，则 $\\be_1\\be_1^*$ 是规划 (1.5) 的唯一最优解。（按通用约定，严格不等式 (2.1)–(2.2) 排除了平凡的 $\\bX = 0$，且要求 $m \\ge 1$。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "problem",
+     "note": "The printed hypothesis says “for all positive semidefinite matrices X” and “for all matrices X ∈ T” with strict inequalities, without excluding X = 0. At X = 0 those strict inequalities are false, so Lean adds X ≠ 0 to both universal quantifiers, silently repairing the printed statement. This changes the range of the quantifiers and violates the as-printed requirement, even though it makes the hypotheses satisfiable.",
+     "readback": "For positive n and m, suppose the real measurement map satisfies m^{−1}‖A(X)‖_1 < (1+1/9)‖X‖_1 for every nonzero positive semidefinite X and m^{−1}‖A(X)‖_1 > 0.94(1−1/9)‖X‖_op for every nonzero X in the tangent space, and suppose a dual certificate Y in the range of A* satisfies ‖Y_T − e1e1*‖_F ≤ 1/3 and ‖Y_Tperp‖_op ≤ 1/2. Then e1e1* is the unique minimizer of the trace-minimization program.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

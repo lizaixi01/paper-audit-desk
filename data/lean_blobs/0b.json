@@ -47964,6 +47964,30 @@
   "A8144.claim_4": {
    "original": "Assume $\\{H_x: \\{0,1\\}^n\\to \\{0,1\\}^\\ell\\}_{x\\in X}$ is a family of universal hash functions. Then, for any random variables $W$ and $I$, $\\mathbf{SD}((H_X(W),X,I), (U_\\ell,X,I)) \\le \\frac{1}{2}\\sqrt{2^{-\\tilde{\\mathbf{H}}_\\infty(W\\mid I)} 2^\\ell}$. In particular, universal hash functions are average-case $(n,m,\\ell,\\epsilon)$-strong extractors whenever $\\ell\\le m-2\\log(1/\\epsilon)+2$.",
    "plain": "设 $\\{H_x : \\{0,1\\}^n \\to \\{0,1\\}^\\ell\\}_{x \\in X}$ 为泛哈希族。则对任意有限随机变量对 $(W, I)$，有 $\\mathbf{SD}((H_X(W), X, I), (U_\\ell, X, I)) \\le \\frac{1}{2}\\sqrt{2^{-\\tilde{\\mathbf{H}}_\\infty(W \\mid I)} 2^\\ell}$；特别地，当 $\\epsilon > 0$ 且 $\\ell \\le m - 2\\log_2(1/\\epsilon) + 2$ 时，由 $\\tilde{\\mathbf{H}}_\\infty(W \\mid I) \\ge m$ 得统计距离 $\\le \\epsilon$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The paper states: “SD((H_X(W),X,I),(U_ℓ,X,I)) ≤ 1/2 sqrt(2^{-H̃∞(W|I)} 2^ℓ)” and “In particular, universal hash functions are (n,m,ℓ,ε)-strong extractors whenever ℓ ≤ m − 2 log(1/ε) + 2.” The Lean formulation preserves the universality hypothesis, the statistical-distance inequality, the average-case min-entropy condition, and the non-strict bound, using base-2 logarithms as in the paper.",
+     "readback": "For every natural n and ℓ, every finite index type X, and every family H indexed by X of functions from n-bit strings to ℓ-bit strings, if H is universal then for every finite auxiliary variable (W,I) the statistical distance between (H_X(W),X,I) and (U_ℓ,X,I) is at most (1/2) times the square root of 2 to the power minus the average min-entropy of W given I times 2^ℓ; moreover, for every m and ε>0 satisfying ℓ ≤ m − 2 log₂(1/ε) + 2, every such pair with average min-entropy at least m has statistical distance at most ε.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:05:38Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47982,6 +48006,30 @@
   "A8144.claim_5": {
    "original": "Assume some algorithms $\\mathsf{SS}$ and $\\mathsf{Rec}$ satisfy the correctness property of a secure sketch for some value of $t$, and that the output range of $\\mathsf{SS}$ has size at most $2^\\lambda$. Then, for any min-entropy threshold $m$, $(\\mathsf{SS},\\mathsf{Rec})$ form an average-case $(\\mathcal{M},m,m-\\lambda,t)$-secure sketch for $\\mathcal{M}$.",
    "plain": "（信息论定义）设随机过程 $(\\mathsf{SS}, \\mathsf{Rec})$ 在有限整数度量空间 $\\mathcal{M}$ 上满足误差阈值 $t$ 的安全草图正确性，且 $\\mathsf{SS}$ 可能输出的取值个数不超过 $2^\\lambda$。则对任意最小熵阈值 $m$，$(\\mathsf{SS}, \\mathsf{Rec})$ 构成平均情况 $(\\mathcal{M}, m, m - \\lambda, t)$-安全草图。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The paper states: “Then, for any min-entropy threshold m, (ff,rec) form an average-case (M,m,m−loss,t)-secure sketch.” Lean represents the output-range bound by counting the positive-probability values of the randomized sketching kernel, which is the corresponding finite-probability formulation; correctness, support bound, and residual entropy agree with the printed result.",
+     "readback": "For every finite integral metric space M, finite output type S, probability kernels ss and rec satisfying sketch correctness up to distance t, and real λ for which the set of sketch outputs having positive probability for some input has cardinality at most 2^λ, and for every real m, the pair (ss,rec) is an average-case secure sketch on M with input min-entropy threshold m, residual min-entropy threshold m−λ, and error tolerance t.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:05:38Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48000,6 +48048,16 @@
   "A8144.claim_13": {
    "original": "Given an $[n, k, 2t+1]_\\mathcal{F}$ error-correcting code, one can construct an average-case $(\\mathcal{F}^n, m, m-(n-k)f, t)$ secure sketch, which is efficient if encoding and decoding are efficient. Furthermore, if the code is linear, then the sketch is deterministic and its output is $(n-k)$ symbols long.",
    "plain": "（信息论定义，省略编码/译码效率声明）对任意有限加法群 $\\mathcal{F}$ 上的非空最小距离 $\\ge 2t+1$ 码 $C \\subseteq \\mathcal{F}^n$，存在平均情况 $(\\mathcal{F}^n, m, m - (n\\log_2|\\mathcal{F}| - \\log_2|C|), t)$-安全草图（当 $|C|=|\\mathcal{F}|^k$ 时即 $m - (n-k)\\log_2|\\mathcal{F}|$）；此外，当 $\\mathcal{F}$ 为有限域且 $C$ 为 $k$ 维线性子码时，存在输出长度为 $n-k$ 个 $\\mathcal{F}$ 符号的确定性平均情况 $(\\mathcal{F}^n, m, m - (n-k)\\log_2|\\mathcal{F}|, t)$-安全草图。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "problem",
+     "note": "The paper says: \"Given an [n,k,2t+1]_F error-correcting code, one can construct an average-case (F^n,m,m−(n−k)f,t) secure sketch.\" In context it explicitly requires viewing the alphabet as an additive cyclic group, whereas Lean quantifies over all finite additive commutative groups and so changes the range of the statement; the printed efficiency conditional on efficient encoding and decoding is also absent from the Lean proposition.",
+     "readback": "First, for any finite additive commutative group alphabet, any nonempty code C in the length-n Hamming space with pairwise distances at least 2t+1 and any real m, there exists an average-case secure sketch with correction radius t and residual entropy m−(n log₂|F|−log₂|C|). Second, when C is a linear subspace of a finite-field vector space of dimension k, there exists a deterministic average-case sketch with correction radius t and output in F^{n−k}, with residual entropy m−(n−k) log₂|F|.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49146,7 +49204,17 @@
   },
   "A8528.claim_2": {
    "original": "For $X, Y \\in \\mathbb{F}_q^{n \\times m}$, $\\operatorname{rank} \\begin{bmatrix} X \\\\ Y \\end{bmatrix} \\leq \\operatorname{rank}(Y - X) + \\min\\{\\operatorname{rank} X, \\operatorname{rank} Y\\}$.",
-   "plain": "命题2：上下叠起的矩阵 [X; Y] 的秩不超过 rank(Y-X) 加上 rank X 与 rank Y 的较小者。证明要点：行变换 [X; Y] → [X; Y-X] 不改变秩，列空间包含关系给出 rank[fromCols] ≤ 两秩之和。已证明。"
+   "plain": "命题2：上下叠起的矩阵 [X; Y] 的秩不超过 rank(Y-X) 加上 rank X 与 rank Y 的较小者。证明要点：行变换 [X; Y] → [X; Y-X] 不改变秩，列空间包含关系给出 rank[fromCols] ≤ 两秩之和。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8528,
+     "verdict": "ok",
+     "note": "The paper states: “Let X,Y ∈ F_q^{N×M}. Then rank [X;Y] ≤ rank(Y−X)+min{rank X, rank Y}.” The Lean proposition matches this identity exactly, including the non-strict inequality.",
+     "readback": "For all N×M matrices X and Y over F, rank of the vertically stacked matrix [X;Y] is at most rank(Y−X) plus the minimum of rank(X) and rank(Y).",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ]
   },
   "A2687s11.claim_1": {
    "original": "\\begin{lem}[Bounds on multiplicative functions]\n\\tLet $k\\in\\N$ and write $\\tau_k$ for the $k$-th divisor function. If $f$ is a multiplicative function such that $0\\le f\\le \\tau_k$, then\n\t\\[\n\t\\sum_{n\\le x} f(n) \\ll_k x \\cdot \\exp\\Big\\{\\sum_{p\\le x}\\frac{f(p)-1}{p}\\Big\\} .\n\t\\]\n\\end{lem}"

@@ -49129,6 +49129,30 @@
   "A8144.claim_1": {
    "original": "Assume a family of functions $\\{H_x: \\{0,1\\}^n\\to \\{0,1\\}^\\ell\\}_{x\\in X}$ is universal: for all $a\\neq b\\in\\{0,1\\}^n$, $\\Pr_{x\\in X}[H_x(a)=H_x(b)]=2^{-\\ell}$. Then, for any random variable $W$, $\\mathbf{SD}((H_X(W), X), (U_\\ell, X)) \\le \\frac{1}{2}\\sqrt{2^{-\\mathbf{H}_\\infty(W)} 2^\\ell}$. In particular, universal hash functions are $(n,m,\\ell,\\epsilon)$-strong extractors whenever $\\ell \\le m - 2\\log(1/\\epsilon) + 2$.",
    "plain": "设函数族 $\\{H_x : \\{0,1\\}^n \\to \\{0,1\\}^\\ell\\}_{x \\in X}$ 满足泛哈希条件（对任意 $a \\neq b$，随机 $x \\in X$ 使 $H_x(a) = H_x(b)$ 的概率恰好为 $2^{-\\ell}$）。则对任意有限分布 $W$，统计距离 $\\mathbf{SD}((H_X(W), X), (U_\\ell, X)) \\le \\frac{1}{2}\\sqrt{2^{-\\mathbf{H}_\\infty(W)} 2^\\ell}$；特别地，对任意 $\\epsilon > 0$ 与 $\\ell \\le m - 2\\log_2(1/\\epsilon) + 2$，凡最小熵 $\\ge m$ 的 $W$ 均有 $\\mathbf{SD}((H_X(W), X), (U_\\ell, X)) \\le \\epsilon$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The paper says: \"Assume a family of functions ... is universal ... Then, for any random variable W, [SD inequality] ... In particular, universal hash functions are (n,m,ℓ,ε)-strong extractors whenever ℓ≤m−2 log(1/ε)+2.\" The Lean quantifies over finite seed types, probabilities and the exact universality equation, and it preserves the square-root bound and the non-strict bound on ℓ.",
+     "readback": "For every n, ℓ and finite index type X with a universal family H : X → (n-bit strings) → (ℓ-bit strings), every probability distribution W on n-bit strings satisfies SD((H_X(W),X),(U_ℓ,X)) ≤ (1/2)√(2^{-H∞(W)}2^ℓ); moreover, whenever m and ε>0 satisfy ℓ ≤ m − 2 log₂(1/ε) + 2, every W of min-entropy at least m satisfies that same statistical distance bound with ε.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:05:38Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49165,6 +49189,30 @@
   "A8144.claim_9": {
    "original": "Assume some algorithms $\\mathsf{SS}$ and $\\mathsf{Rec}$ satisfy the correctness property of a secure sketch for some value of $t$, and that the output range of $\\mathsf{SS}$ has size at most $2^\\lambda$. Then, for any min-entropy threshold $m$, there exists an average-case $(\\mathcal{M},m,m-\\lambda-2\\log(1/\\epsilon)+2,t,\\epsilon)$-fuzzy extractor for $\\mathcal{M}$.",
    "plain": "（信息论定义，取自然数输出长度 $\\ell \\le m - \\lambda - 2\\log_2(1/\\epsilon) + 2$）若 $(\\mathsf{SS}, \\mathsf{Rec})$ 满足误差阈值 $t$ 的安全草图正确性且 $\\mathsf{SS}$ 输出取值个数 $\\le 2^\\lambda$，则对任意 $m$ 与 $\\epsilon > 0$，存在平均情况 $(\\mathcal{M}, m, \\ell, t, \\epsilon)$-模糊提取器。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The paper states: “Then, for any min-entropy threshold m, there exists an average-case (M,m,m−loss−2 logeps+2,t,ε)-fuzzy extractor.” Lean writes the output-length requirement as every natural ℓ satisfying the corresponding non-strict upper bound, which is the natural finite-bit-length form of the printed statement and also covers the claimed entropy-loss bound.",
+     "readback": "For every finite integral metric space M, finite sketch-output type S, randomized kernels ss and rec satisfying correctness up to distance t, real λ bounding the number of positive-probability sketch outputs by 2^λ, positive ε, and every integer ℓ with ℓ ≤ m−λ−2 log₂(1/ε)+2, there exist a finite helper-output type and randomized generation and reproduction procedures forming an average-case fuzzy extractor on M with input threshold m, output length ℓ, tolerance t, and error ε.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:05:38Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49996,11 +50044,31 @@
   },
   "A8528.claim_5": {
    "original": "If $\\mathcal{C} \\subseteq \\mathbb{F}_q^{n \\times m}$ is an MRD code with $d_R(\\mathcal{C}) = d$, then $d_S(I(\\mathcal{C})) = 2d$, $A_q[n+m, 2d, n] < 4|I(\\mathcal{C})|$, and $\\alpha(I(\\mathcal{C})) < 4/((n+m)\\log_2 q)$.",
-   "plain": "命题5：提升的 MRD 码几乎最优。第一部分 d_S(I(C)) = 2d 由命题4即得；后两个不等式依赖论文引用的外部界 (14)（Kötter–Kschischang 的常维码上界）与高斯二项式估计，本次未形式化。形式化中 A_q[M,2d,n] 写成 maxConstDimCode，α 按定义 (15) 用实数对数写出；4|I(C)| 写成 4*(liftCode C).card（与 4|C| 相等需提升单射性，已证但未并入此条）。未证明。"
+   "plain": "命题5：提升的 MRD 码几乎最优。第一部分 d_S(I(C)) = 2d 由命题4即得；后两个不等式依赖论文引用的外部界 (14)（Kötter–Kschischang 的常维码上界）与高斯二项式估计，本次未形式化。形式化中 A_q[M,2d,n] 写成 maxConstDimCode，α 按定义 (15) 用实数对数写出；4|I(C)| 写成 4*(liftCode C).card（与 4|C| 相等需提升单射性，已证但未并入此条）。未证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8528,
+     "verdict": "problem",
+     "note": "The paper assumes the standing lifting setup “M=n+m, where m>0”, and its sub-optimality bound is for genuine code parameters. The Lean statement allows n=m=0: C can be the singleton zero matrix, IsMRD holds with d=0, and the third inequality becomes 0<4/0, i.e. 0<0 under Lean’s division-by-zero convention, so the universal proposition is false. This is exactly the kind of degenerate-parameter/junk-value issue the paper’s positive-parameter setup avoids; the Lean statement should have retained the nondegeneracy/hypotheses needed for the logarithmic sub-optimality ratio and positive packet length.",
+     "readback": "For all n,m, finite sets C of n×m matrices, and d, if C is MRD according to equality in the rank-metric Singleton bound and has minimum rank distance d, then the lifted code has minimum subspace distance 2d; the maximum constant-dimension-code size A_q[n+m,2d,n] is less than four times the number of lifted codewords; and the sub-optimality of the lifted code is less than 4/((n+m) log₂|F|).",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ]
   },
   "A8528.claim_8": {
    "original": "Let $(r, \\hat{L}, \\hat{E})$ be a reduction of $(\\hat{A}, y)$ with index set $\\mathcal{U}$. If $\\mathcal{S}$ is another index set with $|\\mathcal{S}| = n - \\operatorname{rank} \\hat{A}$, $T$ is invertible with $\\hat{L}T$ in place of $\\hat{L}$, and $R$ is invertible with $R\\hat{E}$ in place of $\\hat{E}$, and the equations (23)--(26) still hold, then the row space in (27) is unchanged.",
-   "plain": "命题8：约化的不变性。换指标集 U→S、L̂→L̂T、Ê→RÊ（T、R 可逆）且方程 (23)–(26) 仍成立时，方程 (27) 中的行空间不变。未证明。"
+   "plain": "命题8：约化的不变性。换指标集 U→S、L̂→L̂T、Ê→RÊ（T、R 可逆）且方程 (23)–(26) 仍成立时，方程 (27) 中的行空间不变。未证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8528,
+     "verdict": "ok",
+     "note": "The printed statement says: “For any S, T and R such that (r, L̂T, RÊ) and S satisfy (1)–(4), we have [the displayed equality of subspaces].” Lean preserves the cardinality, orthogonality and rank conditions and compares exactly the two displayed block row spaces. Bundling condition (5) inside IsReduction does not change this statement: every tuple satisfying (1)–(4) can be represented as a reduction by taking [Â | y] to have a basis of the displayed block row space as its rows.",
+     "readback": "Let A be an N by n matrix, y an N by m matrix, Y=[A | y], and let r, L, E and the index set U satisfy the reduction conditions: U has size n−rank(A), I_U^T r=0, I_U^T L=−I, rank(E)=N−rank(A), and the displayed block matrix with L, r, E and U has the same row space as Y. For every index set S and matrices T and R such that S has size n−rank(A), I_S^T r=0, I_S^T(LT)=−I, and rank(RE)=N−rank(A), the block row space formed from I+(LT)I_S^T, r and RE equals the block row space formed from I+LI_U^T, r and E.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ]
   },
   "A8553.claim_18": {
    "original": "W_n^{(k)}(x;\\lambda)=\\frac{1}{4^{k}}\\sum_{m=0}^{n}(-1)^{n-m}\\binom{n}{m}E_m^{(k)}\\left(\\frac{x}{2};\\lambda\\right)E_{n-m}^{(k)}\\left(\\frac{x}{2};\\lambda^{-1}\\right).",

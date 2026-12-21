@@ -46889,6 +46889,16 @@
   "A8161.claim_12": {
    "original": "Let $\\{X_i\\}$ be a finite sequence of independent random variables. Suppose that there exists $V$ and $c$ such that for all $k \\ge 3$, $\\sum_i \\E |X_i|^k \\le \\frac12 k! V c_0^{k-2}$. Then for all $t \\geq 0$, $\\P\\bigl(\\bigl|\\sum_i X_i -\\E X_i\\bigr| \\geq t\\bigr) \\leq 2 \\exp\\bigl(-\\frac{t^2}{2V + 2c_0t}\\bigr)$.",
    "plain": "【印刷版有实质性错误，已证伪】按原文照写：假设阶矩条件 $\\sum_i \\E|X_i|^k \\le \\frac{1}{2} k! V c_0^{k-2}$ 仅对所有 $k \\ge 3$ 成立（漏掉了 $k=2$ 的方差上界 $\\sum_i \\E X_i^2 \\le V$；注意第 1509 行实际按 $k \\ge 2$ 使用）。即使额外限定 $V > 0, c_0 > 0$、随机变量有界、独立同分布且零均值，依然不成立：取 $m = 120$ 个独立同分布对称 Rademacher 变量 $X_i \\in \\{\\pm 1\\}$、$V = 40$、$c_0 = 1$、$t = 48$，对 $k=3$ 有 $120 = \\frac{1}{2} \\cdot 6 \\cdot 40 \\cdot 1$，对 $k \\ge 4$ 有 $120 \\le 20 k!$，但 $\\P(|\\sum X_i| \\ge 48) \\ge 2 \\binom{120}{84} 2^{-120} > 8.16 \\times 10^{-6} > 4.13 \\times 10^{-6} \\ge 2 e^{-144/11}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "problem",
+     "note": "The paper says “Suppose that there exists V and c such that for all k ≥ 3, … V c_0^{k-2},” while the bound itself uses c_0. The Lean statement quantifies only c0 and silently identifies the printed c with c_0; under the as-printed rule this evident typo should not be repaired silently. The rest of the theorem is represented faithfully.",
+     "readback": "For any probability space and any finite sequence of independent real random variables X_i whose positive moments are integrable, if positive constants V and c0 satisfy ∑_i E|X_i|^k ≤ (1/2) k! V c0^{k−2} for every integer k ≥ 3, then for every t ≥ 0 the probability that |∑_i X_i − E X_i| ≥ t is at most 2 exp(−t²/(2V + 2 c0 t)).",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
