@@ -22410,37 +22410,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`Audit.A3485.claim_15` requires `0 < n` and concludes equations for `S := unitSum n (plane d e r s)`, whereas `Audit.A3485s15.claim_1` has no positivity hypothesis and instead concludes a cardinality formula for each `δ`",
-     "linarith failed to find a contradiction\ncase h.h1\n_h15 : Audit.A3485.claim_15\nn d e : ℕ\nr s : ℤ\nδ : ℕ\nhd : d ∣ n\nhe : e ∣ n\nhr : r.natAbs.gcd d = 1\nhs : s.natAbs.gcd e = 1\nhg : ↑(d.gcd e) ∣ r - s\nhδn : δ ∣ n\nhδd : δ.gcd d = 1\nhδe : δ.gcd e = 1\nhn0 : ¬n = 0\nhn : 0 < n\nhd0 : d ≠ 0\nhe0 : e ≠ 0\nhδpos : ",
-     "Application type mismatch: The argument\n  huL\nhas type\n  u * ↑δ ≡ 1 [ZMOD ↑L]\nbut is expected to have type\n  1 ≡ u * ↑δ [ZMOD ↑L]\nin the application\n  Int.modEq_iff_dvd.mp huL"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first evaluates the coprime restricted sum S itself: 'let S := unitSum n (plane d e r s); S = (n : ℂ) / (d.lcm e : ℂ) * (∑ δ ∈ n.divisors with δ.Coprime (d*e), (ArithmeticFunction.moebius δ : ℂ) / δ) ∧ S = (n : ℂ) / (d.lcm e : ℂ) * (((n.totient : ℂ) / n) / (((d*e).totient : ℂ) / (d*e : ℂ))) ∧ S = (n.totient : ℂ) / (d*e).totient * d.gcd e'. The second never mentions S; it universally quantifies an extra δ ('∀ (n d e : ℕ) (r s : ℤ) (δ : ℕ) ... δ ∣ n → Nat.gcd δ d = 1 → Nat.gcd δ e = 1 →') and asserts only the inner count '(((Finset.Icc 1 (n / δ)).filter (fun j : ℕ => ((δ : ℤ) * (j : ℤ)) ≡ r [ZMOD (d : ℤ)] ∧ ((δ : ℤ) * (j : ℤ)) ≡ s [ZMOD (e : ℤ)])).card : ℚ) = (n : ℚ) / ((δ : ℚ) * ((Nat.lcm d e : ℕ) : ℚ))', i.e. the auxiliary N = n/(δ[d,e]); it also drops the paper's n ∈ ℕ positivity ('0 < n' present only in the first).",
-      "why": "The printed final evaluation is 'S= \\frac{n}{[d,e]} \\sum_{\\delta \\mid n, (\\delta,de)=1} \\frac{\\mu(\\delta)}{\\delta}= \\frac{n}{[d,e]} \\cdot \\frac{\\varphi(n)/n}{\\varphi(de)/(de)}= \\frac{\\varphi(n)}{\\varphi(de)}(d,e)', under Lemma 2.1's hypotheses d∣n, e∣n, (r,d)=(s,e)=1, (d,e)∣r−s; the first reproduces exactly these three equalities for the sum over 1≤a≤n with (a,n)=1 and the two congruences, while the second formalizes only the intermediate line 'N= \\frac{n}{\\delta[d,e]}' for the inner j-sum, a different (and weaker) statement.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First asserts, for S=unitSum n (plane d e r s), the three final equalities S=(n/lcm)*(sum over delta|n coprime to d*e of moebius(delta)/delta), S=(n/lcm)*(((totient n)/n)/((totient (d*e))/(d*e))) and S=(totient n)/(totient (d*e))*gcd(d,e). Second instead asserts, for every delta|n coprime to d and e, that the cardinality of {j in Icc 1 (n/delta) : delta*j=r mod d and delta*j=s mod e} equals n/(delta*lcm), with no S, Mobius sum or totients.",
-      "why": "The printed final evaluation reads 'S = n/[d,e] sum_{delta|n,(delta,de)=1} mu(delta)/delta = n/[d,e]*(phi(n)/n)/(phi(de)/(de)) = phi(n)/phi(de)(d,e)', which the first statement copies; the second copies only the earlier intermediate assertion 'N = n/(delta[d,e]) solutions (mod n/delta)'.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T05:41:09Z",
-    "rule": 2
    }
   },
   "A3485.claim_16": {
@@ -48717,6 +48686,12 @@
   "A9039.claim_2": {
    "original": "Lemma 3.2 Let G be a graph on n vertices with m edges, then LEL(G) ≤ sqrt(2)·m < 2m.",
    "plain": "按印刷版：根号只覆盖 2，两个 m 都是乘数，且保留严格小于。注意 m=0 时严格不等式 0<0 不成立，这是印刷版本身的边界问题，按要求照印刷版写。"
+  },
+  "A3485s7.claim_1": {
+   "original": "n\\in\\mathbb N,\\ \\chi_j\\bmod n,\\ d_j=\\operatorname{cond}(\\chi_j),\\ s_j,w_\\ell\\in\\mathbb Z,\\ \\lambda_\\ell(b)=\\exp(2\\pi i w_\\ell b/n),\\ 1\\le j\\le m,\\ 1\\le\\ell\\le k.\\quad \\exists j:\\ (s_j,d_j)>1\\ \\Longrightarrow\\ \\mathrm{LHS}(1.4)=0."
+  },
+  "A2587s7.claim_1": {
+   "original": "Let $T:[0,1]^2\\rightarrow[0,1]$ be a general pseudo-homogeneous t-norm for a binary function $F:[0,1]^2 \\rightarrow[0,1]$. Then $\\lim_{x \\nearrow 1}T(x,x)=1$ or $\\lim_{x \\nearrow 1}T(x,x)=0$."
   }
  }
 }

@@ -22242,37 +22242,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：A3485 claims equalities between a complex-valued unitSum and Möbius-function expressions (over ℂ), while A3485s1 claims a cardinality formula over ℚ for solutions to simultaneous congruences, and A3485s1 adds hypotheses ",
-     "simp_all made no progress",
-     "Application type mismatch: The argument\n  hdn\nhas type\n  d ∣ n\nbut is expected to have type\n  n ∣ d\nin the application\n  Nat.pos_of_dvd_of_pos hdn"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first statement is the two-step Möbius chain of Eq. (2.1): 'unitSum n (plane d e r s) = (∑ a ∈ Ioc 0 n with (a : ZMod d) = r ∧ (a : ZMod e) = s, ∑ δ ∈ (a.gcd n).divisors, moebius δ) ∧ unitSum n (plane d e r s) = ∑ δ ∈ n.divisors, moebius δ * ∑ j ∈ Ioc 0 (n / δ), plane d e r s (δ * j)', with no hypotheses on r, s. The second statement instead asserts the closed-form count 'card {j ∈ Icc 1 (n/δ) | δ*j ≡ r [ZMOD d] ∧ δ*j ≡ s [ZMOD e]} = n / (δ * lcm d e)' under the extra hypotheses '(r,d)=(s,e)=1', '(d,e) ∣ r - s' and '(δ,de)=1'. It never states the identity (2.1); it formalizes the later, unnumbered sentence of the proof.",
-      "why": "Equation (2.1), the cited result, is printed as 'S = ∑_{a≡r (mod d), a≡s (mod e)} ∑_{δ∣(a,n)} μ(δ) = ∑_{δ∣n} μ(δ) ∑_{j=1, δj≡r, δj≡s}^{n/δ} 1', which is exactly Audit.A3485.claim_1 (its '0 < n' merely encodes the printed 'n ∈ ℕ'). The formula 'there are N = n/(δ[d,e]) solutions (mod n/δ)' is a separate unnumbered deduction later in the proof, so Audit.A3485s1.claim_1 copies a different sentence of the paper, not Equation (2.1), and the two Lean statements are therefore not the same claim.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First asserts, for all r,s with d|n and e|n, unitSum n (plane d e r s) equals both the sum over congruent a of sum_{δ|(a,n)} μ(δ) and sum_{δ|n} μ(δ) times the inner count over j≤n/δ. Second instead assumes (r,d)=(s,e)=1, (d,e)|r-s, δ|n and (δ,d)=(δ,e)=1, and asserts only that the filtered card in Icc 1 (n/δ) equals n/(δ*lcm d e), with no Möbius sums or S equality.",
-      "why": "Printed (2.1) reads S = sum_{a≡r (mod d), a≡s (mod e)} sum_{δ|(a,n)} μ(δ) = sum_{δ|n} μ(δ) sum_{j=1, δj≡r, δj≡s}^{n/δ} 1, which the first version copies. The second version instead copies the later deduced count N = n/(δ[d,e]) under the proof's temporary coprimality assumptions, omitting the Möbius-sum identity (2.1).",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T05:41:09Z",
-    "rule": 2
    }
   },
   "A3486.claim_2": {
@@ -51376,6 +51345,12 @@
   "A9022.claim_2": {
    "original": "If r ≥ 2, then χρ(H(r)) = 5 if r is even, 7 otherwise.",
    "plain": "对每个整数 r≥2，若 r 为偶数则 packing chromatic number 为 5，若 r 为奇数则为 7。最小色数的定义包含满射着色；与否不影响最小值。仍按印刷版列 i,i+1 表示列；畸形边 wi_{i+1} 无法指向 H(r) 的顶点，因此只把其余可解析边纳入形式图，不将其校正为 w_{i+1}。所以形式图没有满足原文所称 3-正则图定义，命题陈述保留了印刷数字但此缺陷限制其解释。"
+  },
+  "A2504s1.claim_1": {
+   "original": "If $\\mathscr{C}$ is a double cyclic code of length $(r,s)$ over $R$, then the dual code $\\mathscr{C}^\\perp$ is also a double cyclic code of length $(r, s)$ over $R$."
+  },
+  "A2606s4.claim_1": {
+   "original": "Assume there exists a weighing matrix of order $n$ and weight $k$, and a set of $f$ mutually suitable Latin squares of side $t$, where $t\\ge n$. Then there exists a set of $f$ mutually unbiased weighing matrices of order $tn$ and weight $k^2$."
   }
  }
 }
