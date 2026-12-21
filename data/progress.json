@@ -114450,8 +114450,8 @@
   "wzhyhxn": {
    "user": "wzhyhxn",
    "points": 1169.3,
-   "todo": 24,
-   "wait": 140,
+   "todo": 20,
+   "wait": 144,
    "done": 66,
    "act_papers": 5,
    "claimed": 0,
@@ -115083,28 +115083,24 @@
      "title": "Additive energy and the Hausdorff dimension of the exceptional set in metric pair correlation problems",
      "rows": [
       {
-       "id": "A4257.claim_1",
-       "k": "disputed",
-       "label": "Theorem 1",
-       "why": "The paper states: \"Let {a(x)}_{x ≥ 1} be a sequence of distinct integers, and suppose that there exists a fixed constant ε > 0 such that E(A_N) ≪ N^{3-ε} as N → ∞. Then for almost all α one has R_2([-s,s],α,N) → 2s ... Moreover if a(x) ≪ x^d, then the Hausdorff dimension ... is at most (d+3-ε)/(d+3)"
+       "id": "A9080.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
       },
       {
-       "id": "A4257.claim_2",
-       "k": "disputed",
-       "label": "Lemma 1",
-       "why": "The paper's equation (5) states the upper bound `exp(κ * sqrt((log M) * log log log M) / sqrt(log log M))` for the GCD sum. In Lean, `logFactor` is defined as `Real.log N * Real.log (Real.log (Real.log N)) / Real.sqrt (Real.log (Real.log N))`, omitting `Real.sqrt` on the numerator `Real.log N * Real"
+       "id": "A9080.claim_2",
+       "k": "pending",
+       "label": "Lemma 1"
       },
       {
-       "id": "A4257.claim_4",
-       "k": "disputed",
-       "label": "Lemma 3",
-       "why": "Lemma 3 states `∫₀¹ (R_2([-s,s],α,N) - 2(N-1)s/N)^2 dα ≪ E(A_N) N^{-3} exp(κ̂ sqrt(log N log log log N) / sqrt(log log N))`, assuming `N` is large enough that all logarithms are well-defined and positive. `claim_4` has four defects: (1) it drops the square inside the integral and puts `|...|` outsid"
+       "id": "A9080.claim_3",
+       "k": "pending",
+       "label": "Lemma 3"
       },
       {
-       "id": "A6945.claim_2",
-       "k": "disputed",
-       "label": "Lemma 6",
-       "why": "The paper states: “With positive probability all the following three properties hold” for the previously introduced K_N, followed by the three bounds. It states no existence of a universal cap and no uniform assertion for every diverging K_N eventually below that cap, nor does it turn positive proba"
+       "id": "A9080.claim_4",
+       "k": "pending",
+       "label": "Lemma 6"
       },
       {
        "id": "A4257.claim_6",
@@ -115128,10 +115124,38 @@
      ],
      "history": [
       {
+       "id": "A4257.claim_1",
+       "label": "Theorem 1",
+       "why": "The paper states: \"Let {a(x)}_{x ≥ 1} be a sequence of distinct integers, and suppose that there exists a fixed constant ε > 0 such that E(A_N) ≪ N^{3-ε} as N → ∞. Then for almost all α one has R_2([-s,s],α,N) → 2s ... Moreover if a(x) ≪ x^d, then the Hausdorff dimension ... is at most (d+3-ε)/(d+3).\" In `claim_1`, the energy hypothesis `∃ C > 0, ∃ N₀, ∀ N ≥ N₀, ...` is conjoined (`∧`) with the conclusions under `∃ ε > 0` instead of implying them (`→`). Consequently `claim_1` falsely asserts tha",
+       "replacement": "A9080",
+       "matched": true
+      },
+      {
+       "id": "A4257.claim_2",
+       "label": "Lemma 1",
+       "why": "The paper's equation (5) states the upper bound `exp(κ * sqrt((log M) * log log log M) / sqrt(log log M))` for the GCD sum. In Lean, `logFactor` is defined as `Real.log N * Real.log (Real.log (Real.log N)) / Real.sqrt (Real.log (Real.log N))`, omitting `Real.sqrt` on the numerator `Real.log N * Real.log (Real.log (Real.log N))`. This replaces `sqrt((log M) * log log log M)` with `(log M) * log log log M`, substantially weakening the bound.",
+       "replacement": "A9080",
+       "matched": true
+      },
+      {
+       "id": "A4257.claim_4",
+       "label": "Lemma 3",
+       "why": "Lemma 3 states `∫₀¹ (R_2([-s,s],α,N) - 2(N-1)s/N)^2 dα ≪ E(A_N) N^{-3} exp(κ̂ sqrt(log N log log log N) / sqrt(log log N))`, assuming `N` is large enough that all logarithms are well-defined and positive. `claim_4` has four defects: (1) it drops the square inside the integral and puts `|...|` outside; (2) it writes `* N` instead of `* N^(-3)` on the right-hand side; (3) `logFactor N` omits `Real.sqrt` in the numerator; and (4) it omits the distinctness hypothesis on `a` (causing `Finset` `trunca",
+       "replacement": "A9080",
+       "matched": true
+      },
+      {
        "id": "A4257.claim_5",
        "label": "Lemma 4",
        "why": "Lemma 4 states: \"Let A ⊂ ℤ be a finite set of integers. For any c > 0 there exist c₁, c₂ > 0 depending only on c such that the following holds. If E(A) ≥ c|A|^3, then there is a subset B ⊂ A such that (i) |B| ≥ c₁|A|, (ii) |B-B| ≤ c₂|A|.\" First, `claim_5` quantifies `∃ c₁ c₂` inside `∀ A : Finset ℤ`, allowing `c₁, c₂` to depend on `A` rather than only on `c`. Second, because `∧` binds tighter than `→` in Lean, `0 < c₁ ∧ 0 < c₂ ∧ c * |A|^3 ≤ E(A) → ...` puts `0 < c₁ ∧ 0 < c₂` in the antecedent, m",
        "replacement": "A6945",
+       "matched": true
+      },
+      {
+       "id": "A6945.claim_2",
+       "label": "Lemma 6",
+       "why": "The paper states: “With positive probability all the following three properties hold” for the previously introduced K_N, followed by the three bounds. It states no existence of a universal cap and no uniform assertion for every diverging K_N eventually below that cap, nor does it turn positive probability into an eventual-in-N assertion. The internal three inequalities and the Bernoulli model in Lean match the printed lemma, but the outer quantifier structure and uniformity are additions to the ",
+       "replacement": "A9080",
        "matched": true
       }
      ],
@@ -115142,8 +115166,8 @@
       2,
       1
      ],
-     "todo": 4,
-     "wait": 2,
+     "todo": 0,
+     "wait": 6,
      "done": 1,
      "act": true
     },
