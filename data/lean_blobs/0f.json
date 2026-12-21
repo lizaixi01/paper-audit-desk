@@ -50577,6 +50577,30 @@
   "A8161.claim_5": {
    "original": "Fix any $\\delta > 0$ and assume $m \\ge 16 \\delta^{-2} \\, n$. Then for all unit vectors $\\bu$, $(1-\\delta) \\le \\frac{1}{m} \\|\\cA(\\bu\\bu^*)\\|_1 \\le (1+\\delta)$ on an event $E_\\delta$ of probability at least $1-2e^{-m \\epsilon^2/2}$, where $\\delta/4 = \\epsilon^2 + \\epsilon$. On the same event, $(1-\\delta) \\|\\bX\\|_1 \\le \\frac{1}{m} \\|\\cA(\\bX)\\|_1 \\le (1+\\delta) \\|\\bX\\|_1$ for all positive semidefinite matrices. The right inequality holds for all matrices.",
    "plain": "【印刷版有实质性错误，已证伪】按原文照写：对任意 $\\delta > 0$、$n \\ge 1$、$m \\ge 1$，若 $m \\ge 16 \\delta^{-2} n$ 且 $\\delta/4 = \\epsilon^2 + \\epsilon$（$\\epsilon > 0$），则对于独立标准高斯测量向量 $\\bz_i \\sim \\mathcal{N}(0, I_n)$，存在概率至少 $1 - 2 e^{-m\\epsilon^2/2}$ 的事件使得三条不等式同时成立。然而原文证明第 930 行实际需要更强的 $m \\ge \\epsilon^{-2} n$（因 $\\delta/4 = \\epsilon^2 + \\epsilon > \\epsilon$，故 $16\\delta^{-2} < \\epsilon^{-2}$）。取 $n = 3200, m = 2, \\delta = 160$（满足 $16 \\delta^{-2} n = 2 = m$ 与 $\\epsilon = (\\sqrt{161}-1)/2 > 5$），由 Chebyshev 不等式 $\\P(m^{-1}\\|\\bz_1\\|_2^2 \\le 161) = \\P(\\|\\bz_1\\|_2^2 \\le 322) \\le 6400 / 2878^2 < 0.001$，远小于 $1 - 2e^{-\\epsilon^2} > 0.99$。证明主定理时内部改用已证的修正版 $0 < \\delta < 1, m \\ge \\epsilon^{-2} n$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 引理3.1实高斯模型中m至少为16n/δ²且ε为正根，同一高概率事件上控制所有单位向量、所有半正定矩阵，并把上界推广至任意矩阵。核范数为奇异值之和。 The paper's Lemma 3.1 states: 'Fix any δ > 0 and assume m ≥ 16 δ^{-2} n. Then for all unit vectors u, (1−δ) ≤ (1/m)‖A(uu*)‖₁ ≤ (1+δ) on an event E_δ of probability at least 1−2e^{−mε²/2}, where δ/4 = ε²+ε. On the same event, (1−δ)‖X‖₁ ≤ (1/m)‖A(X)‖₁ ≤ (1+δ)‖X‖₁ for all positive semidefinite matrices. The right inequality holds for all matrices.' The Lean proposition reproduces every quantifier, the bound m ≥ 16 δ⁻² n, the relation δ/4 = ε² + ε, the probability bound, and all three conclusions, w",
+     "readback": "For all natural numbers n, m and reals δ, ε with n ≥ 1, m ≥ 1, δ > 0, ε > 0, δ/4 = ε² + ε, and 16 δ⁻² n ≤ m, there exists a measurable set E of m-tuples of real n-vectors (each entry standard Gaussian) whose probability is at least 1 − 2 exp(−m ε²/2), such that for every z in E: (i) for every unit vector u, (1/m)‖A_z(u u*)‖₁ lies between 1 − δ and 1 + δ; (ii) for every positive semidefinite real matrix X, (1/m)‖A_z(X)‖₁ lies between (1 − δ)‖X‖₁ and (1 + δ)‖X‖₁; and (iii) for every real matrix X, (1/m)‖A_z(X)‖₁ ≤ (1 + δ)‖X‖₁, where A_z(X) is the vector of real quadratic forms z_iᵀ X z_i and ‖·‖₁ is the nuclear norm.",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8161,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8161",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -50749,6 +50773,30 @@
   "A8192.claim_3": {
    "original": "For any filtration ${\\cal F}_{t-1}$ such that $\\Emu(t)$ is true, $\\PrR{\\theta_{a^*(t)}(t) > b_{a^*(t)}(t)^T\\mu \\condR {\\cal F}_{t-1}} \\ge \\probt$.",
    "plain": "按原文（$R \\ge 0, t \\ge 1, 0 < \\delta < 1$）表述：在任意使 $E^\\mu(t)$ 成立的过滤 $\\mathcal{F}_{t-1}$ 下，$\\Pr(\\theta_{a^*(t)}(t) > b_{a^*(t)}(t)^T\\mu \\mid \\mathcal{F}_{t-1}) \\ge p = \\frac{1}{4e\\sqrt{\\pi}}$。注：该印刷版命题实为假命题——原文第 1002-1005 行声称 $\\frac{R\\sqrt{d\\ln(t^3/\\delta)}+1}{R\\sqrt{9d\\ln(t/\\delta)}} \\le 1$，但常数项 $+1$ 未乘 $R$；即使在 $R=1, d=1, N=1, \\mu=1, b_1(1)=1$ 处取 $t=1, \\delta=99/100$，也有 $\\Pr(\\theta_1(1) > 1 \\mid \\mathcal{F}_0) = \\Pr(Z > (3\\sqrt{\\ln(100/99)})^{-1}) < p$（低估超 380 倍）；且在 $R < 1$ 或 $b_{a^*(t)}=0$ 时同样失效。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8192,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 引理2在估计事件成立时，最优臂抽样分数严格超过其真实均值的条件概率至少是1/(4e√π)。原文允许零上下文及R为零，未将严格大于换成非严格。 The paper states: 'For any filtration F_{t-1} such that Emu(t) is true, Pr(theta_{a*(t)}(t) > b_{a*(t)}(t)^T mu | F_{t-1}) >= p.' The Lean reproduces the strict inequality, the conditioning on Emu(t) (as an almost-sure implication), and the constant p = 1/(4 e sqrt(pi)).",
+     "readback": "Under the same setup and the assumption v(t) = R sqrt(9 d log(t/delta)), for every 1 <= t <= T, almost surely on the event Emu(t), the conditional probability given F_{t-1} that theta_{a*(t)}(t) > b_{a*(t)}(t)^T mu is at least p = 1/(4 e sqrt(pi)).",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8192,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8192",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
