@@ -49804,7 +49804,17 @@
   },
   "A8782.claim_8": {
    "original": "$t(n,n-1,n-2)\\leq 2n-4$.",
-   "plain": "对 n≥4，tMin n (n-1) (n-2) ≤ 2n-4。原文 t(n,k,l) 的全局定义域是 2≤l≤n-1 且 2≤k≤n（见摘要与第 1 节）；本定理取 k=n-1、l=n-2，定义域条件即 n≥4，因此把该限制显式写进命题。不加限制时 n=1、n=2（以及 n=3 的 k=2、l=1）在 Lean 里都是退化值：Fin 0 无法着色使 tMin 取到 ⊤，命题为假。这是形式化缺陷的修复，不是主张原文在定义域内有错。"
+   "plain": "对 n≥4，tMin n (n-1) (n-2) ≤ 2n-4。原文 t(n,k,l) 的全局定义域是 2≤l≤n-1 且 2≤k≤n（见摘要与第 1 节）；本定理取 k=n-1、l=n-2，定义域条件即 n≥4，因此把该限制显式写进命题。不加限制时 n=1、n=2（以及 n=3 的 k=2、l=1）在 Lean 里都是退化值：Fin 0 无法着色使 tMin 取到 ⊤，命题为假。这是形式化缺陷的修复，不是主张原文在定义域内有错。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8782,
+     "verdict": "ok",
+     "note": "The paper states: “$t(n,n-1,n-2)\\leq 2n-4$.” The restriction 4 ≤ n in Lean is exactly the domain imposed by the paper’s definition that 2 ≤ k ≤ n and 2 ≤ ℓ ≤ n−1. The Lean's minimum is over connected simple graphs on n vertices having the required (n−1)-subset rainbow-tree coloring, and the bound is non-strict as printed. It is satisfiable, for example via the paper’s K_{2,n−2} construction.",
+     "readback": "For every integer n ≥ 4, the infimum of the numbers of edges of connected simple graphs on n vertices that admit an edge-coloring with n−2 colors such that every (n−1)-element vertex subset is contained in a rainbow subtree is at most 2n−4.",
+     "at": "2026-12-21T09:42:28Z"
+    }
+   ]
   },
   "A3420s12.claim_1": {
    "original": "$P(\\vec{0};z)_{honey} = \\frac{1}{(2\\pi)^2} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2}{1 - \\frac{z^2}{3}(1 + \\frac{2}{3}[\\cos k_1 + \\cos k_2 + \\cos(k_1+k_2)])} = \\frac{1}{(2\\pi)^2} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2}{1 - \\frac{z^2}{9}(1 + 4\\cos^2 k_1 + 4\\cos k_1 \\cos k_2)}$."
