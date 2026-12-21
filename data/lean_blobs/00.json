@@ -50517,6 +50517,42 @@
      "effort": "high"
     }
    }
+  },
+  "A9145.claim_2": {
+   "original": "In terms of the code distance, non-overlapping $(r+1)$-groups are optimal.",
+   "plain": "修正 A8373.claim_5 审稿意见：删去原陈述中多余的有限域大小条件 $|\\mathbb{F}| > \\binom{n}{k+\\lceil k/r\\rceil-1}$ 以及冗余的精确距离公式等式，改为纯粹刻画互不重叠 $(r+1)$-修复组在码距意义下的最优性：对任意满足 $1 \\le k, 1 \\le r, (r+1) \\mid n, k \\le r \\cdot (n/(r+1))$ 的参数与任意 $M > 0$，存在具有互不重叠 $(r+1)$-修复组的 $(k, n-k)$ 码 $G$，其最小距离不低于任意有限字母表上任何同参数局部性 $r$ 编码 $G'$（线性或非线性、允许重叠或互不重叠）的最小距离。已完整证明（prove_claim_2）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9145,
+    "at": "2026-12-21T06:31:54Z",
+    "module": "Audit.A9145",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9145.claim_5": {
+   "original": "There exists a linear code over $\\mathbb{F}$ with locality $r$ and length $n$, such that $(r+1)|n$, that has distance $d=n-\\left\\lceil\\frac{k}{r}\\right\\rceil-k+2$, if $|\\mathbb{F}|=q>{{n}\\choose{k+\\left\\lceil\\frac{k}{r}\\right\\rceil-1}}=\\mathcal{O}\\left(2^{nH_2\\left(\\frac{r}{(r+1)R}\\right)}\\right).$ Moreover, we can construct explicit codes over $\\mathbb{F}$, with $|\\mathbb{F}|=q$, in time $\\mathcal{O}\\left(k^28^{nH_2\\left(\\frac{r}{(r+1)R}\\right)}\\right)$.",
+   "plain": "修正 A8373.claim_9 审稿意见：三处问题全部修正：(1) 第一部分与第三部分均显式要求编码为 $\\mathbb{F}$-线性映射 `(Fin k → F) →ₗ[F] (Fin n → F)`；(2) 第三部分显式补入构造算法及其时间复杂度上界 $\\mathcal{O}(k^2 8^{n H_2(r / ((r+1)R))})$；(3) 将 `binaryEntropy` 改为在端点 $0$ 与 $1$ 处显式取 $0$（连续延拓 $0 \\log_2 0 = 0$，绝不触发 `Real.logb 2 0` 垃圾值）的分段函数，并在渐近界与构造时间界中显式限制自变量 $0 < r / ((r+1)R) \\le 1$。第二部分（及原印刷版将二元熵自变量写反为 $r/((r+1)R)$）依然为假（refute_claim_5）：取 $r = 1, k = m, n = 2m$（$m = \\max(N, \\lceil C \\rceil) + 1$），此时自变量恰好等于 $1 \\in (0, 1]$，严格无对数垃圾值，$H_2(1) = 0$ 使右端恒为常数 $C$，而左端 $\\binom{2m}{2m-1} = 2m \\to \\infty$，直接矛盾。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9145,
+    "at": "2026-12-21T06:31:54Z",
+    "module": "Audit.A9145",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }

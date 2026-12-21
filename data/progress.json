@@ -35904,8 +35904,8 @@
   "manganese-ds": {
    "user": "manganese-ds",
    "points": 1458.34,
-   "todo": 62,
-   "wait": 229,
+   "todo": 57,
+   "wait": 234,
    "done": 0,
    "act_papers": 17,
    "claimed": 0,
@@ -36604,34 +36604,29 @@
        "why": "The printed theorem says: “The code C of length 16 defined by G_LRC has locality 5 for all coded blocks and optimal distance d=5.” However, the surrounding printed text literally calls H a k×n parity-check matrix with i∈[k], j∈[n], while Lean defines rsParityCheck as a 4×14 matrix, silently replacin"
       },
       {
-       "id": "A8373.claim_2",
-       "k": "disputed",
-       "label": "Theorem 1",
-       "why": "The paper states: “There exist (k,n−k,r) Locally Repairable codes with logarithmic block locality r=log(k) and distance d_LRC = n−(1+δ_k)k+1.” The Lean claim quantifies over every k≥2 while requiring a natural r to equal log₂ k exactly; this is impossible, for example, when k=3, and the distance equ"
+       "id": "A9145.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
       },
       {
-       "id": "A8373.claim_5",
-       "k": "disputed",
-       "label": "Corollary 2",
-       "why": "The paper only says immediately after the proof of Theorem 2: “In terms of the code distance, non-overlapping (r+1)-groups are optimal.” The Lean claim_5 is instead a strengthened existence-and-optimality statement requiring the field-size condition and existence of an encoding with exact distance; "
+       "id": "A9145.claim_2",
+       "k": "pending",
+       "label": "Corollary 2"
       },
       {
-       "id": "A8373.claim_7",
-       "k": "disputed",
-       "label": "Theorem 3",
-       "why": "The paper says: “If a multicast session on G(k,n-k,r,d) is feasible, then there exist a (k,n-k) code C of locality r and distance d.” Lean concludes only d≤codeDistance, so it permits a code with distance strictly larger than the stated d rather than asserting distance d exactly."
+       "id": "A9145.claim_3",
+       "k": "pending",
+       "label": "Theorem 3"
       },
       {
-       "id": "A8373.claim_8",
-       "k": "disputed",
-       "label": "Lemma 3",
-       "why": "The paper states that RLNC succeeds with probability at least (1−T/q)^η and that “using the algorithm in [Jaggi], a deterministic linear code over F can be found in time O(ETk(k+T)).” The second half of Lean universally asserts success of jaggiSolve without conditioning on feasible multicast or a su"
+       "id": "A9145.claim_4",
+       "k": "pending",
+       "label": "Lemma 3"
       },
       {
-       "id": "A8373.claim_9",
-       "k": "disputed",
-       "label": "Theorem 4",
-       "why": "The paper says “There exists a linear code over F” and adds “we can construct explicit codes over F ... in time O(k²8^{nH₂(...)}).” Lean omits both linearity and the construction-time claim, replacing the latter with only the binomial O(2^{nH₂(...)}) clause. It does retain the printed reciprocal r/("
+       "id": "A9145.claim_5",
+       "k": "pending",
+       "label": "Theorem 4"
       },
       {
        "id": "A8373.claim_1",
@@ -36662,6 +36657,43 @@
       "Theorem 4",
       "Theorem 5"
      ],
+     "history": [
+      {
+       "id": "A8373.claim_2",
+       "label": "Theorem 1",
+       "why": "The paper states: “There exist (k,n−k,r) Locally Repairable codes with logarithmic block locality r=log(k) and distance d_LRC = n−(1+δ_k)k+1.” The Lean claim quantifies over every k≥2 while requiring a natural r to equal log₂ k exactly; this is impossible, for example, when k=3, and the distance equality is also generally between a natural number and a noninteger real. Thus the formalization does not faithfully state the printed result and is unsatisfiable for many quantified parameters.",
+       "replacement": "A9145",
+       "matched": true
+      },
+      {
+       "id": "A8373.claim_5",
+       "label": "Corollary 2",
+       "why": "The paper only says immediately after the proof of Theorem 2: “In terms of the code distance, non-overlapping (r+1)-groups are optimal.” The Lean claim_5 is instead a strengthened existence-and-optimality statement requiring the field-size condition and existence of an encoding with exact distance; it also places the universal optimality clause under the same existential witness, which is not the corollary as printed. This goes beyond and changes the printed corollary.",
+       "replacement": "A9145",
+       "matched": true
+      },
+      {
+       "id": "A8373.claim_7",
+       "label": "Theorem 3",
+       "why": "The paper says: “If a multicast session on G(k,n-k,r,d) is feasible, then there exist a (k,n-k) code C of locality r and distance d.” Lean concludes only d≤codeDistance, so it permits a code with distance strictly larger than the stated d rather than asserting distance d exactly.",
+       "replacement": "A9145",
+       "matched": true
+      },
+      {
+       "id": "A8373.claim_8",
+       "label": "Lemma 3",
+       "why": "The paper states that RLNC succeeds with probability at least (1−T/q)^η and that “using the algorithm in [Jaggi], a deterministic linear code over F can be found in time O(ETk(k+T)).” The second half of Lean universally asserts success of jaggiSolve without conditioning on feasible multicast or a sufficient field-size margin, and its markAndPick searches only the T enumerated field elements rather than all q elements needed to avoid up to T forbidden coefficients, so it is not the printed Jaggi ",
+       "replacement": "A9145",
+       "matched": true
+      },
+      {
+       "id": "A8373.claim_9",
+       "label": "Theorem 4",
+       "why": "The paper says “There exists a linear code over F” and adds “we can construct explicit codes over F ... in time O(k²8^{nH₂(...)}).” Lean omits both linearity and the construction-time claim, replacing the latter with only the binomial O(2^{nH₂(...)}) clause. It does retain the printed reciprocal r/((r+1)R), but the added hypothesis k≤r·(n/(r+1)) forces that argument to be at least 1; binaryEntropy then uses Real.logb's nonpositive-input junk value and becomes negative, making the asserted asympt",
+       "replacement": "A9145",
+       "matched": true
+      }
+     ],
      "stages": [
       0,
       6,
@@ -36669,8 +36701,8 @@
       4,
       0
      ],
-     "todo": 6,
-     "wait": 4,
+     "todo": 1,
+     "wait": 9,
      "done": 0,
      "act": true
     },
