@@ -49171,6 +49171,30 @@
   "A8144.claim_3": {
    "original": "For any $\\delta>0$, if $\\mathsf{Ext}$ is a (worst-case) $(n,m-\\log(1/\\delta),\\ell,\\epsilon)$-strong extractor, then $\\mathsf{Ext}$ is also an average-case $(n,m,\\ell,\\epsilon+\\delta)$-strong extractor.",
    "plain": "（信息论意义下，省略多项式时间要求）对任意 $\\delta > 0$ 与 $\\epsilon \\ge 0$，若 $\\mathsf{Ext} : \\{0,1\\}^n \\times \\{0,1\\}^r \\to \\{0,1\\}^\\ell$ 是最坏情况 $(n, m - \\log_2(1/\\delta), \\ell, \\epsilon)$-强提取器，则它也是平均情况 $(n, m, \\ell, \\epsilon + \\delta)$-强提取器。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The paper states: \"For any delta>0, if Ext is a (worst-case) (n,m-log(1/delta),l,epsilon)-strong extractor, then Ext is also an average-case (n,m,l,epsilon+delta)-strong extractor.\" Lean reproduces exactly this deduction using base-2 logarithms. The condition delta>0 prevents any logarithm problem at 1/delta, and the added epsilon>=0 is harmless because statistical distance cannot be bounded by a negative epsilon anyway.",
+     "readback": "For all bit lengths n,r,l, every extractor function, real m and epsilon>=0, and real delta>0, if the extractor is a worst-case strong (n, m-log2(1/delta), l, epsilon)-extractor, then it is also an average-case strong (n,m,l,epsilon+delta)-extractor against every finite auxiliary variable.",
+     "at": "2026-12-21T01:25:00Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:25:00Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49231,6 +49255,30 @@
   "A8144.claim_21": {
    "original": "For any error rate $0<p<1/2$, any secure sketch $\\mathsf{SS}$ which corrects random errors (with rate $p$) with probability at least $2/3$ has entropy loss at least $n(h(p)-o(1))$; that is, $\\tilde{\\mathbf{H}}_\\infty(W|\\mathsf{SS}(W)) \\le n(1-h(p)-o(1))$ when $W$ is drawn uniformly from $\\{0,1\\}^n$.",
    "plain": "（注：原文第二句印作 $n(1 - h(p) - o(1))$，按带符号 $o(1)$ 与第一句“熵损失 $\\ge n(h(p)-o(1))$”等价于 $n(1 - h(p) + o(1))$；使用 Chebyshev 典型壳强逆定理直接证明）对任意 $0 < p < 1/2$，存在趋于 $0$ 的函数 $f(n)$，使得任何在 $\\mathrm{BSC}_p$ 下对每个 $w$ 正确恢复概率 $\\ge 2/3$ 的随机安全草图在均匀分布 $W = U_n$ 下满足 $\\tilde{\\mathbf{H}}_\\infty(W \\mid \\mathsf{SS}(W)) \\le n(1 - h(p) + f(n))$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The printed statement says that any such sketch \"has entropy loss at least n(h(p)-o(1)); that is, thinf(W|ff(W)) <= n(1-h(p)-o(1))\" for uniformly drawn W. The Lean bound n(1-h_2(p)+f(n)) with f(n)->0 is the same lower-order asymptotic statement because the tending-to-zero error has no fixed sign. The probability 2/3 is averaged over sketch randomness and BSC errors separately for every fixed w, as in the random-error model.",
+     "readback": "For every real p in (0,1/2), there is a sequence f(n) tending to zero such that for every n and every finite-valued sketch and recovery kernel, if each n-bit input is recovered after a BSC(p) error with probability at least 2/3, then the average min-entropy of a uniform n-bit input conditioned on the sketch is at most n times (1-h_2(p)+f(n)).",
+     "at": "2026-12-21T01:25:00Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:25:00Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

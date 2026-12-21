@@ -46998,6 +46998,16 @@
   "A8144.claim_15": {
    "original": "Construction 4 (Improved JS) is an average-case $(\\mathsf{SDif}_s(\\mathcal{U}), m, m - t\\log n, t)$ secure sketch. The entropy loss and storage of the scheme are at most $t\\log n$, and both the sketch generation $\\mathsf{SS}()$ and the recovery procedure $\\mathsf{Rec}()$ run in time polynomial in $s$, $t$ and $\\log n$.",
    "plain": "（信息论与代数核心，省略多项式时间复杂度声明）在大小 $n = |\\mathcal{F}|$ 的有限域 $\\mathcal{F}$ 上，对任意满足 $t \\le s$ 的参数，改进的 Juels-Sudan 构造（输出特征多项式 $s-1$ 至 $s-t$ 次的 $t$ 个域系数，存储 $t\\log_2 n$ 位）构成平均情况 $(\\mathsf{SDif}_s(\\mathcal{F}), m, m - t\\log_2 n, t)$-安全草图。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "problem",
+     "note": "The paper states that construction is an average-case secure sketch and that “both the sketch generation SS() and the recovery procedure Rec() run in time polynomial in s, t and log n.” The Lean proposition captures the entropy bound and output size but only asserts the existence of an arbitrary recovery function and does not capture the polynomial-time requirement.",
+     "readback": "For every finite field F, natural numbers s and t with t ≤ s, and real m, there is a recovery function on s-element subsets whose sketch consists of the t coefficients of degrees s-1 down to s-t of the monic polynomial with roots equal to the set, and this pair is an average-case secure sketch for fixed-size symmetric-difference metric with residual min-entropy m - t log₂|F| and error tolerance t.",
+     "at": "2026-12-21T01:25:00Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47016,6 +47026,30 @@
   "A8144.claim_23": {
    "original": "The existence of $(\\mathcal{M},m,\\ell,t,\\epsilon)$-fuzzy extractors implies that $\\ell \\le L(\\mathcal{M},t,m) - \\log(1-\\epsilon)$. In particular, when $m = \\log |\\mathcal{M}|$ (i.e., when the password is truly uniform), $\\ell \\le \\log K(\\mathcal{M},t) - \\log(1-\\epsilon)$.",
    "plain": "设 $2^m \\le |\\mathcal{M}|$、$0 \\le \\epsilon < 1$ 且存在 $(\\mathcal{M}, m, \\ell, t, \\epsilon)$-模糊提取器，则 $\\ell \\le L(\\mathcal{M}, t, m) - \\log_2(1-\\epsilon)$；特别地，当 $|\\mathcal{M}| = 2^m$ 时有 $\\ell \\le \\log_2 K(\\mathcal{M}, t) - \\log_2(1-\\epsilon)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The paper states: \"The existence of (M,m,l,t,epsilon)-fuzzy extractors implies that l <= L(M,t,m) - log(1-epsilon)\", with the analogous bound when m=log|M|. The finite-extractor formulation in Lean reproduces the randomized generation/reproduction, distance-t correctness, and statistical-distance security. The range 0<=epsilon<1 keeps 1-epsilon positive.",
+     "readback": "For every finite metric space M, output length l and entropy threshold m, and every real epsilon with 0<=epsilon<1, if a fuzzy extractor with length l corrects distance t and has error epsilon, and if |M|>=2^m, then l<=log2(K_min(M,t,m))-log2(1-epsilon); when |M|=2^m, l is instead bounded by log2(K(M,t))-log2(1-epsilon).",
+     "at": "2026-12-21T01:25:00Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:25:00Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
