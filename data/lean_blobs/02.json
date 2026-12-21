@@ -32878,7 +32878,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Wallet in-flight request cap reached (5). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Wallet in-flight request cap reached (5). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -39259,6 +39259,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
+    "held": {
+     "key": "294413bc3503dd734b4d8de7e5a666fb8ca6822bf22be87b55bf1bf86ff0dd9c",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A4062.claim_2 states only the listed values of `cOmega`, whereas Audit.A4062s2.claim_1 additionally imposes `∀ i, i ≠ 0 → i ≠ 1 → i ≠ (q+3)/4 → ω i = 0` and `∀ i, i ≠ 0 → i ≠ 2 → i ≠ (q+1)/4 → i ≠ (q+5)/4 → ω i = 0`. (The use of `cOmega (-1)` versus `(x+1)^d + x^d`, and `eta (-1)` versus `IsSquare (-1)`, are otherwise equivalent.)",
+      "why": "The paper defines the spectrum as the multiset `{cω_i : 0 ≤ i ≤ cΔ_F and cω_i > 0}` and says `the spectrum is` the listed entries, so it excludes any other positive `cω_i`; only the second statement records that exclusion. This is not redundant at the printed repeated index, e.g. `p^n=7` makes `(p^n+1)/4=2`, so the second version preserves the printed index behavior while the first can admit an extra nonzero entry.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    }
    }
   },
   "A4068.claim_4": {
