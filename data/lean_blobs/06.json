@@ -52429,7 +52429,17 @@
   },
   "A8664.claim_2": {
    "original": "If (r+1) divides n and r <= n - d, then there exist optimal (n, r, d, M, alpha)-locally repairable codes attaining the bound of Theorem 1, over a sufficiently large finite field.",
-   "plain": "Existence of optimal locally repairable codes attaining the Theorem 1 bound. Formalized as existence of an injective encoding with locality r and codeDist exactly equal to the bound; the hypothesis r <= n - d is written as r + d <= n with d the bound. Two qualifiers of the printed statement are not encoded in the Lean statement and are recorded here: the construction is linear over a finite field (the Lean statement allows any encoding function), and the paper's proof in fact builds codes for file size M* in [M, ceil(M/alpha)*alpha] (Corollary 1) rather than exactly M. Unproven."
+   "plain": "Existence of optimal locally repairable codes attaining the Theorem 1 bound. Formalized as existence of an injective encoding with locality r and codeDist exactly equal to the bound; the hypothesis r <= n - d is written as r + d <= n with d the bound. Two qualifiers of the printed statement are not encoded in the Lean statement and are recorded here: the construction is linear over a finite field (the Lean statement allows any encoding function), and the paper's proof in fact builds codes for file size M* in [M, ceil(M/alpha)*alpha] (Corollary 1) rather than exactly M. Unproven.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8664,
+     "verdict": "problem",
+     "note": "The printed theorem says, \"Let (r+1)|n and r <= n-d. Then, there exist (n,r,d,M,alpha)-LRCs with minimum code distance d = n - ceil(M/alpha) - ceil(M/(r a)) + 2, over a sufficiently large finite field.\" The Lean natural-number expression truncates intermediate subtraction to zero: for example, with n=10, r=1, alpha=1, M=1000, it yields d=2 and satisfies r+d <= n, but then demands an injection from 2^1000 inputs into only 10 symbols of size 2, which is impossible. It also replaces the printed `ra` by `r * alpha` and omits the sufficiently-large-finite-field requirement.",
+     "readback": "For all positive n, M, alpha and r < n, if (r+1) divides n and r plus the natural-number ceiling expression n - ceil(M/alpha) - ceil(M/(r alpha)) + 2 is at most n, then there exists an injective encoding from 2^M files into n symbols of size 2^alpha, every symbol of which is reconstructible from exactly r other symbols, whose code distance equals that ceiling expression.",
+     "at": "2026-12-21T17:45:56Z"
+    }
+   ]
   },
   "A8665.claim_4": {
    "original": "Let G be isomorphic to C_{n_1} + ... + C_{n_r} with invariant factors 1 < n_1 | ... | n_r, and let 1 <= k <= |G| - 1. Then |N(G, k)| = |N(G, |G| - k)| if and only if at least one of the following holds: (i) |G| is odd; (ii) r >= 2 and 2 | n_{r-1}; (iii) v_2(k) < v_2(n_r).",
