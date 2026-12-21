@@ -4,43 +4,30 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3307s12
 
-def folnerSeq (Phi : ℕ → Finset ℕ) : Prop :=
-  (∀ N : ℕ, (Phi N).Nonempty) ∧
-  ∀ m : ℕ,
-    Filter.Tendsto
-      (fun N : ℕ =>
-        ((((Phi N).image (fun x : ℕ => x + m) \ Phi N) ∪
-          (Phi N \ (Phi N).image (fun x : ℕ => x + m))).card : ℝ) /
-        ((Phi N).card : ℝ))
-      Filter.atTop
-      (nhds 0)
+def isFolner (Φ : ℕ → Finset ℕ) : Prop :=
+  (∀ N, (Φ N).Nonempty) ∧
+  ∀ m : ℕ, Filter.Tendsto
+    (fun N =>
+      let S := Φ N
+      let T := S.image (fun n => n + m)
+      (((T \ S) ∪ (S \ T)).card : ℝ) / (S.card : ℝ))
+    Filter.atTop (nhds 0)
 
-noncomputable def avgSq (Phi : ℕ → Finset ℕ) (f : ℕ → ℂ) (N : ℕ) : ℝ :=
-  ((Phi N).sum fun n : ℕ => ‖f n‖ ^ 2) / ((Phi N).card : ℝ)
+noncomputable def avgSq (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) (N : ℕ) : ℝ :=
+  Finset.sum (Φ N) (fun n => ‖f n‖ ^ 2) / ((Φ N).card : ℝ)
 
-noncomputable def besicovitchSeminorm (Phi : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
-  Real.sqrt (Filter.limsup (fun N : ℕ => avgSq Phi f N) Filter.atTop)
+def memL2 (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
+  ∃ C : ℝ, Filter.Eventually (fun N => avgSq Φ f N ≤ C) Filter.atTop
 
-def inLp2 (Phi : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
-  BddAbove (Set.range fun N : ℕ => avgSq Phi f N)
-
-def cauchyBesi (Phi : ℕ → Finset ℕ) (u : ℕ → ℕ → ℂ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ j k : ℕ, N₀ ≤ j → N₀ ≤ k →
-    besicovitchSeminorm Phi (fun n : ℕ => u k n - u j n) ≤ ε
-
-def convergesBesi (Phi : ℕ → Finset ℕ) (u : ℕ → ℕ → ℂ) (f : ℕ → ℂ) : Prop :=
-  Filter.Tendsto
-    (fun j : ℕ => besicovitchSeminorm Phi (fun n : ℕ => f n - u j n))
-    Filter.atTop
-    (nhds 0)
+noncomputable def l2Norm (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
+  Real.sqrt (Filter.limsup (avgSq Φ f) Filter.atTop)
 
 def claim_1 : Prop :=
-  ∀ Phi : ℕ → Finset ℕ,
-    folnerSeq Phi →
-    (∀ N : ℕ, Phi N ⊆ Phi (N + 1)) →
-    ∀ u : ℕ → ℕ → ℂ,
-      (∀ k : ℕ, inLp2 Phi (u k)) →
-      cauchyBesi Phi u →
-      ∃ f : ℕ → ℂ, inLp2 Phi f ∧ convergesBesi Phi u f
+  ∀ (Φ : ℕ → Finset ℕ), isFolner Φ → (∀ N : ℕ, Φ N ⊆ Φ (N + 1)) →
+  ∀ (f : ℕ → ℕ → ℂ), (∀ j : ℕ, memL2 Φ (f j)) →
+  (∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ j k : ℕ, M ≤ j → M ≤ k →
+    l2Norm Φ (fun n => f k n - f j n) ≤ ε) →
+  ∃ g : ℕ → ℂ, memL2 Φ g ∧
+    Filter.Tendsto (fun j => l2Norm Φ (fun n => g n - f j n)) Filter.atTop (nhds 0)
 
 end Audit.A3307s12

@@ -1,28 +1,29 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2587s4
 
-def U : Type := {x : ℝ // x ∈ Set.Icc 0 1}
-def mulU (a b : U) : U :=
-  ⟨a.1 * b.1,
-    ⟨mul_nonneg a.2.1 b.2.1,
-      by
-        have h := mul_le_mul a.2.2 b.2.2 b.2.1 (zero_le_one : (0 : ℝ) ≤ 1)
-        simpa using h⟩⟩
-def oneU : U := ⟨1, ⟨zero_le_one, le_refl (1 : ℝ)⟩⟩
-def IsTNorm (T : U → U → U) : Prop :=
-  (∀ x y : U, T x y = T y x) ∧
-  (∀ x y z : U, T x (T y z) = T (T x y) z) ∧
-  (∀ x y z : U, y.1 ≤ z.1 → (T x y).1 ≤ (T x z).1) ∧
-  (∀ x : U, T x oneU = x)
-def IsGenPseudo (T F : U → U → U) : Prop :=
-  IsTNorm T ∧
-  (∀ x y lam : U, T (mulU lam x) (mulU lam y) = F lam (T x y))
+def unitOne : Set.Icc (0 : ℝ) 1 := ⟨1, zero_le_one, le_rfl⟩
+
+def unitMul (a b : Set.Icc (0 : ℝ) 1) : Set.Icc (0 : ℝ) 1 :=
+  ⟨a.1 * b.1, mul_nonneg a.2.1 b.2.1,
+    le_trans (mul_le_mul_of_nonneg_right a.2.2 b.2.1) (by rw [one_mul]; exact b.2.2)⟩
+
+def IsTNorm (T : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1) : Prop :=
+  (∀ x y, T x y = T y x) ∧
+  (∀ x y z, T x (T y z) = T (T x y) z) ∧
+  (∀ x y z, y ≤ z → T x y ≤ T x z) ∧
+  (∀ x, T x unitOne = x)
+
+def IsGenPseudoHomog
+    (T F : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1) : Prop :=
+  IsTNorm T ∧ ∀ x y lam, T (unitMul lam x) (unitMul lam y) = F lam (T x y)
+
 def claim_1 : Prop :=
-  ∀ T F : U → U → U, IsGenPseudo T F →
-    ((∀ F' : U → U → U, IsGenPseudo T F' → F' = F) ∧
-     (∀ T' : U → U → U, IsGenPseudo T' F → T' = T))
+  (∀ T F₁ F₂ : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1,
+    IsGenPseudoHomog T F₁ → IsGenPseudoHomog T F₂ → F₁ = F₂) ∧
+  (∀ T₁ T₂ F : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1,
+    IsGenPseudoHomog T₁ F → IsGenPseudoHomog T₂ F → T₁ = T₂)
 
 end Audit.A2587s4

@@ -16170,37 +16170,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_52 uses ℕ+ (positive naturals) as the underlying set for ultrafilters while claim_1 uses ℕ; additionally, claim_52 has an extra conjunct '∀ A : Set ℕ+, (pure : ℕ+ → Ultrafilter ℕ+) ⁻¹' coneU A = A' that is absent f",
-     "Application type mismatch: The argument\n  Exists.choose_spec q.property.left\nhas type\n  Exists.choose ⋯ ∈ ↑q\nbut is expected to have type\n  Set.univ ∈ ↑q\nin the application\n  q.property.right.right.left Set.univ Set.univ (Exists.choose_spec q.property.left)",
-     "Type mismatch\n  hsuper\nhas type\n  ∀ (A B : Set ℕ), A ∈ ↑q → A ⊆ B → B ∈ ↑q\nbut is expected to have type\n  x✝ ∈ ↑q → x✝ ⊆ y✝ → y✝ ∈ ↑q\nthe following variables have been introduced by the implicit lambda feature\n  x✝ : Set ℕ\n  y✝ : Set ℕ\nyou can disable implicit lambdas using `@` or writing a lambda e"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3307.claim_52 uses `ℕ+` (positive integers) via Mathlib's `Ultrafilter ℕ+` and includes `(∀ A : Set ℕ+, (pure : ℕ+ → Ultrafilter ℕ+) ⁻¹' coneU A = A)`, whereas Audit.A3307s52.claim_1 uses Lean's 0-based `ℕ` (`IsUltrafilterNat (p : Set (Set ℕ))`, `principalEmb (n : ℕ)`, `clSet (A : Set ℕ)`) via a custom `betaNat` subtype and omits the preimage identity `principalEmb ⁻¹' clSet A = A`.",
-      "why": "Throughout the paper, $\\N$ denotes the positive integers $\\{1, 2, \\dots\\}$—as shown by `|A\\cap \\{1,\\ldots,N\\}|` (Conjecture 1.1), `Let $u_1,u_2,\\dots$ be a sequence ... for all $j \\in \\N$` (Lemma 2.3), and `$\\Phi_k\\coloneqq [1,N_k]$ for all $k\\in\\N$` (Example 2.18)—so Audit.A3307.claim_52 (`ℕ+`) follows the paper's convention (and its extra `pure ⁻¹' coneU A = A` conjunct is a definitional tautology), whereas Audit.A3307s52.claim_1 uses Lean's 0-based `ℕ`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3307.claim_52 uses ℕ+ (positive natural numbers), whereas Audit.A3307s52.claim_1 uses ℕ (natural numbers).",
-      "why": "The paper defines ultrafilters and subsets on N ('An ultrafilter on N is...', 'Given A subset N'), which Audit.A3307s52.claim_1 follows.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3307.claim_55": {

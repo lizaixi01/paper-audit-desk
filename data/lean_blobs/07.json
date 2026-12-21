@@ -14977,36 +14977,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first theorem requires `[T2Space K]` (Hausdorffness), whereas the second has no Hausdorff/T2 hypothesis on `G`.",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "They differ in two places: (1) Audit.A3307.claim_35 assumes `[T2Space K]`, whereas Audit.A3307s35.claim_1 has no `T2Space` hypothesis (`[TopologicalSpace G] [CompactSpace G] [CommGroup G] [ContinuousMul G] [ContinuousInv G]`); (2) Audit.A3307.claim_35 uses `abbrev N := ℕ+` with `(a : N → K), (∀ m n, a (m+n) = a m * a n)` (domain ≥ 1, no identity element), whereas Audit.A3307s35.claim_1 uses `(a : Multiplicative ℕ →* G)` (domain `ℕ` starting at 0, forcing `a (Multiplicative.ofAdd 0) = 1` in `Set.range a`).",
-      "why": "Lemma 4.7 states \"Let $a : \\N \\to G$ be a homomorphism from $\\N$ to a compact abelian topological group $G$\" without stating Hausdorff (unlike \"compact Hausdorff space\" elsewhere in the paper), so the first version adds `[T2Space K]` (or at best \"compact\" is ambiguous). Meanwhile, the paper consistently uses $\\N = \\{1, 2, 3, \\dots\\}$ (e.g., \"|A \\cap \\{1,\\ldots,N\\}|\", \"u_1,u_2,\\dots\" \"for all j \\in \\N\", \"1 \\le k \\le K\" \"for all m \\in \\N\", and \"\\Phi_k \\coloneqq [1,N_k] for all k \\in \\N\"), so the second version misreads $\\N$ as including $0$ via `Multiplicative ℕ →* G`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3307.claim_35 uses `(a : N → K)` where `abbrev N := ℕ+` with condition `(∀ m n, a (m+n) = a m * a n)`, whereas Audit.A3307s35.claim_1 uses `(a : Multiplicative ℕ →* G)`.",
-      "why": "The paper uses the notation $\\mathbb{N}$, which honestly allows both readings ($\\mathbb{N}^+$ vs $\\mathbb{N}$), so neither version is uniquely determined by the printed text.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3307.claim_45": {
@@ -46790,6 +46760,12 @@
   "A9019.claim_2": {
    "original": "Let A be a set in F_p with |A| <= p^{1/2}. Then, for any integer d >= 2, we have |A^d||dA| >> |A|^{8/3 - (2/3)(2/5)^{d-1}}, where A^d and dA are the d-fold product and sum sets.",
    "plain": "对每个整数 d≥2，都存在一个正的显式常数，使任意素数 p>2 和任意满足 |A|²≤p 的 A⊆F_p 都满足：d 重积集与 d 重和集的基数之积，至少为 |A|^(8/3−(2/3)(2/5)^(d−1)) 的该常数倍。常数可依赖 d，但不依赖 p 或 A；不再要求 p 大于额外阈值。"
+  },
+  "A2504s15.claim_1": {
+   "original": "Let $(F_1(x)|0)$ and $(l(x)|F_2(x))$ belong to $R_{r,s}$, where $\\varphi((F_1(x)|0), (l(x)|F_2(x)))=0$, then $F_1(x)l^*(x)=0$ in $R[x]/(x^r-1)$. Respectively, if $(0|D_1(x))$ and $(m(x)|D_2(x))$ are elements of $R_{r,s}$ with the condition $\\varphi((0|D_1(x)),(m(x)|D_2(x)))=0$, then $D_1(x)D^*_2(x)=0$ in $R[x]/(x^s-1)$."
+  },
+  "A2606s8.claim_1": {
+   "original": "Assume a weighing matrix of order $n$ and weight $n-1$ exists. Let $q$ be a prime power with $q\\ge n$. Then a set of $q-1$ mutually unbiased weighing matrices of order $nq$ and weight $(n-1)^2$ exists."
   }
  }
 }

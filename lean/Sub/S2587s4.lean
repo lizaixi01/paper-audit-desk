@@ -3,84 +3,145 @@ import Audit.A2587
 import Audit.A2587s4
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2587s4
 
 theorem solution : Audit.A2587.claim_4 ↔ Audit.A2587s4.claim_1 := by
-  have hL : Audit.A2587.claim_4 := Audit.A2587.prove_claim_4
-  have hR : Audit.A2587s4.claim_1 := by
-    have hmul_one : ∀ a : Audit.A2587s4.U, Audit.A2587s4.mulU a Audit.A2587s4.oneU = a := by
-      intro a
-      apply Subtype.ext
-      show a.1 * (1 : ℝ) = a.1
-      exact mul_one a.1
-    have hone_left : ∀ (S : Audit.A2587s4.U → Audit.A2587s4.U → Audit.A2587s4.U), Audit.A2587s4.IsTNorm S → ∀ c : Audit.A2587s4.U, S Audit.A2587s4.oneU c = c := by
-      intro S hS c
-      unfold Audit.A2587s4.IsTNorm at hS
-      obtain ⟨hcomm, -, -, hid⟩ := hS
-      rw [hcomm Audit.A2587s4.oneU c]
-      exact hid c
-    have hzero_val : ∀ (S : Audit.A2587s4.U → Audit.A2587s4.U → Audit.A2587s4.U), Audit.A2587s4.IsTNorm S → ∀ (p q : Audit.A2587s4.U), p.1 = 0 → q.1 = 0 → (S p q).1 = 0 := by
-      intro S hS p q hp hq
-      unfold Audit.A2587s4.IsTNorm at hS
-      obtain ⟨-, -, hmono, hid⟩ := hS
-      have hle : (S p q).1 ≤ (S p Audit.A2587s4.oneU).1 := hmono p q Audit.A2587s4.oneU (by rw [hq]; exact zero_le_one)
-      rw [hid p, hp] at hle
-      exact le_antisymm hle (S p q).2.1
-    unfold Audit.A2587s4.claim_1
-    intro T F hG
-    unfold Audit.A2587s4.IsGenPseudo at hG
-    obtain ⟨hTnorm, hHom⟩ := hG
-    have hTcopy := hTnorm
-    unfold Audit.A2587s4.IsTNorm at hTcopy
-    obtain ⟨hTcomm, -, -, hTid⟩ := hTcopy
-    have hform : ∀ (S : Audit.A2587s4.U → Audit.A2587s4.U → Audit.A2587s4.U) (a b c : Audit.A2587s4.U), Audit.A2587s4.IsTNorm S → (∀ x y lam : Audit.A2587s4.U, S (Audit.A2587s4.mulU lam x) (Audit.A2587s4.mulU lam y) = F lam (S x y)) → c.1 = b.1 / a.1 → a.1 ≠ 0 → S a b = F a c := by
-      intro S a b c hS hHomS hc ha0
-      have hmulac : Audit.A2587s4.mulU a c = b := by
-        apply Subtype.ext
-        show a.1 * c.1 = b.1
-        rw [hc]
-        exact mul_div_cancel₀ b.1 ha0
-      have hh := hHomS Audit.A2587s4.oneU c a
-      rw [hmul_one a, hmulac, hone_left S hS c] at hh
-      exact hh
+  let clamp : ℝ → Set.Icc (0 : ℝ) 1 :=
+    fun x => ⟨max 0 (min x 1), le_max_left 0 (min x 1),
+      max_le zero_le_one (min_le_right x 1)⟩
+  have clamp_val : ∀ {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1), (clamp x).1 = x := by
+    intro x hx
+    change max 0 (min x 1) = x
+    rw [min_eq_left hx.2, max_eq_right hx.1]
+  let lift : (Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1) → ℝ → ℝ → ℝ :=
+    fun G x y => (G (clamp x) (clamp y)).1
+  have lift_val : ∀ (G : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1)
+      {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1),
+      lift G x y = (G ⟨x, hx⟩ ⟨y, hy⟩).1 := by
+    intro G x y hx hy
+    have hcx : clamp x = ⟨x, hx⟩ := Subtype.ext (clamp_val hx)
+    have hcy : clamp y = ⟨y, hy⟩ := Subtype.ext (clamp_val hy)
+    change (G (clamp x) (clamp y)).1 = (G ⟨x, hx⟩ ⟨y, hy⟩).1
+    rw [hcx, hcy]
+  have mul_mem : ∀ {a b : ℝ}, a ∈ Set.Icc (0 : ℝ) 1 → b ∈ Set.Icc (0 : ℝ) 1 →
+      a * b ∈ Set.Icc (0 : ℝ) 1 := by
+    intro a b ha hb
+    exact (Audit.A2587s4.unitMul ⟨a, ha⟩ ⟨b, hb⟩).2
+  have isTNorm_lift : ∀ (T : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1),
+      Audit.A2587s4.IsTNorm T → Audit.A2587.IsTNorm (lift T) := by
+    intro T hT
+    rcases hT with ⟨hsym, hassoc, hmono, hone⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · intro x y hx hy
+      rw [lift_val T hx hy]
+      exact (T ⟨x, hx⟩ ⟨y, hy⟩).2
+    · intro x y hx hy
+      rw [lift_val T hx hy, lift_val T hy hx]
+      exact congrArg Subtype.val (hsym ⟨x, hx⟩ ⟨y, hy⟩)
+    · intro x y z hx hy hz
+      have hyz : lift T y z ∈ Set.Icc (0 : ℝ) 1 := by
+        rw [lift_val T hy hz]; exact (T ⟨y, hy⟩ ⟨z, hz⟩).2
+      have hxy : lift T x y ∈ Set.Icc (0 : ℝ) 1 := by
+        rw [lift_val T hx hy]; exact (T ⟨x, hx⟩ ⟨y, hy⟩).2
+      rw [lift_val T hx hyz, lift_val T hxy hz]
+      have h1 : (⟨lift T y z, hyz⟩ : Set.Icc (0 : ℝ) 1) = T ⟨y, hy⟩ ⟨z, hz⟩ :=
+        Subtype.ext (lift_val T hy hz)
+      have h2 : (⟨lift T x y, hxy⟩ : Set.Icc (0 : ℝ) 1) = T ⟨x, hx⟩ ⟨y, hy⟩ :=
+        Subtype.ext (lift_val T hx hy)
+      rw [h1, h2]
+      exact congrArg Subtype.val (hassoc ⟨x, hx⟩ ⟨y, hy⟩ ⟨z, hz⟩)
+    · intro x y z hx hy hz hyz
+      rw [lift_val T hx hy, lift_val T hx hz]
+      exact hmono ⟨x, hx⟩ ⟨y, hy⟩ ⟨z, hz⟩ hyz
+    · intro x hx
+      have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+      rw [lift_val T hx h1]
+      exact congrArg Subtype.val (hone ⟨x, hx⟩)
+  have gph_lift : ∀ (T F : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1),
+      Audit.A2587s4.IsGenPseudoHomog T F → Audit.A2587.GenPseudoHomog (lift T) (lift F) := by
+    intro T F h
+    refine ⟨isTNorm_lift T h.1, ?_, ?_⟩
+    · intro x y hx hy
+      rw [lift_val F hx hy]
+      exact (F ⟨x, hx⟩ ⟨y, hy⟩).2
+    · intro x y lam hx hy hlam
+      have hlx : lam * x ∈ Set.Icc (0 : ℝ) 1 := mul_mem hlam hx
+      have hly : lam * y ∈ Set.Icc (0 : ℝ) 1 := mul_mem hlam hy
+      have htxy : lift T x y ∈ Set.Icc (0 : ℝ) 1 := by
+        rw [lift_val T hx hy]; exact (T ⟨x, hx⟩ ⟨y, hy⟩).2
+      rw [lift_val T hlx hly, lift_val F hlam htxy]
+      have h1 : (⟨lift T x y, htxy⟩ : Set.Icc (0 : ℝ) 1) = T ⟨x, hx⟩ ⟨y, hy⟩ :=
+        Subtype.ext (lift_val T hx hy)
+      rw [h1]
+      exact congrArg Subtype.val (h.2 ⟨x, hx⟩ ⟨y, hy⟩ ⟨lam, hlam⟩)
+  have isTNorm_res : ∀ (T : ℝ → ℝ → ℝ) (hT : Audit.A2587.IsTNorm T),
+      Audit.A2587s4.IsTNorm (fun x y : Set.Icc (0 : ℝ) 1 => ⟨T x.1 y.1, hT.1 x.1 y.1 x.2 y.2⟩) := by
+    intro T hT
+    rcases hT with ⟨hmem, hsym, hassoc, hmono, hone⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro x y
+      exact Subtype.ext (hsym x.1 y.1 x.2 y.2)
+    · intro x y z
+      exact Subtype.ext (hassoc x.1 y.1 z.1 x.2 y.2 z.2)
+    · intro x y z hyz
+      exact hmono x.1 y.1 z.1 x.2 y.2 z.2 hyz
+    · intro x
+      exact Subtype.ext (hone x.1 x.2)
+  have gph_res : ∀ (T F : ℝ → ℝ → ℝ) (h : Audit.A2587.GenPseudoHomog T F),
+      Audit.A2587s4.IsGenPseudoHomog
+        (fun x y : Set.Icc (0 : ℝ) 1 => ⟨T x.1 y.1, h.1.1 x.1 y.1 x.2 y.2⟩)
+        (fun x y : Set.Icc (0 : ℝ) 1 => ⟨F x.1 y.1, h.2.1 x.1 y.1 x.2 y.2⟩) := by
+    intro T F h
+    refine ⟨isTNorm_res T h.1, ?_⟩
+    intro x y lam
+    exact Subtype.ext (h.2.2 x.1 y.1 lam.1 x.2 y.2 lam.2)
+  constructor
+  · intro h4
     constructor
-    · intro F2 hF2
-      unfold Audit.A2587s4.IsGenPseudo at hF2
-      obtain ⟨-, hHom2⟩ := hF2
-      funext lam
-      funext z
-      have e1 := hHom2 z Audit.A2587s4.oneU lam
-      have e2 := hHom z Audit.A2587s4.oneU lam
-      rw [hmul_one lam, hTid z] at e1 e2
-      rw [← e1, e2]
-    · intro T2 hT2
-      unfold Audit.A2587s4.IsGenPseudo at hT2
-      obtain ⟨hT2norm, hHomT2⟩ := hT2
-      have hT2copy := hT2norm
-      unfold Audit.A2587s4.IsTNorm at hT2copy
-      obtain ⟨hT2comm, -, -, -⟩ := hT2copy
-      funext a
-      funext b
-      rcases le_total b.1 a.1 with hab | hab
-      · by_cases ha0 : a.1 = 0
-        · have hb0 : b.1 = 0 := le_antisymm (by linarith) b.2.1
-          apply Subtype.ext
-          rw [hzero_val T2 hT2norm a b ha0 hb0, hzero_val T hTnorm a b ha0 hb0]
-        · have hapos : (0 : ℝ) < a.1 := lt_of_le_of_ne a.2.1 (fun hh => ha0 hh.symm)
-          have hex : ∃ c : Audit.A2587s4.U, c.1 = b.1 / a.1 := ⟨⟨b.1 / a.1, Set.mem_Icc.mpr ⟨div_nonneg b.2.1 hapos.le, div_le_one_of_le₀ hab hapos.le⟩⟩, rfl⟩
-          obtain ⟨c, hc⟩ := hex
-          rw [hform T2 a b c hT2norm hHomT2 hc ha0, hform T a b c hTnorm hHom hc ha0]
-      · by_cases hb0 : b.1 = 0
-        · have ha0 : a.1 = 0 := le_antisymm (by linarith) a.2.1
-          apply Subtype.ext
-          rw [hzero_val T2 hT2norm a b ha0 hb0, hzero_val T hTnorm a b ha0 hb0]
-        · have hbpos : (0 : ℝ) < b.1 := lt_of_le_of_ne b.2.1 (fun hh => hb0 hh.symm)
-          have hex : ∃ c : Audit.A2587s4.U, c.1 = a.1 / b.1 := ⟨⟨a.1 / b.1, Set.mem_Icc.mpr ⟨div_nonneg a.2.1 hbpos.le, div_le_one_of_le₀ hab hbpos.le⟩⟩, rfl⟩
-          obtain ⟨c, hc⟩ := hex
-          have e1 := hform T2 b a c hT2norm hHomT2 hc hb0
-          have e2 := hform T b a c hTnorm hHom hc hb0
-          rw [hT2comm a b, hTcomm a b, e1, e2]
-  exact ⟨fun _ => hR, fun _ => hL⟩
+    · intro T F₁ F₂ h1 h2
+      have hres := (h4 (lift T) (lift F₁) (gph_lift T F₁ h1)).1
+        (lift F₁) (lift F₂) (gph_lift T F₁ h1).2.1 (gph_lift T F₂ h2).2.1
+        (gph_lift T F₁ h1).2.2 (gph_lift T F₂ h2).2.2
+      funext x y
+      exact Subtype.ext (by
+        have hx := hres x.1 y.1 x.2 y.2
+        rwa [lift_val F₁ x.2 y.2, lift_val F₂ x.2 y.2] at hx)
+    · intro T₁ T₂ F h1 h2
+      have hres := (h4 (lift T₁) (lift F) (gph_lift T₁ F h1)).2
+        (lift T₁) (lift T₂) (isTNorm_lift T₁ h1.1) (isTNorm_lift T₂ h2.1)
+        (gph_lift T₁ F h1).2.2 (gph_lift T₂ F h2).2.2
+      funext x y
+      exact Subtype.ext (by
+        have hx := hres x.1 y.1 x.2 y.2
+        rwa [lift_val T₁ x.2 y.2, lift_val T₂ x.2 y.2] at hx)
+  · intro h1 T F hTF
+    constructor
+    · intro F₁ F₂ hF1m hF2m hF1e hF2e x y hx hy
+      have hg1 : Audit.A2587s4.IsGenPseudoHomog
+          (fun a b => ⟨T a.1 b.1, hTF.1.1 a.1 b.1 a.2 b.2⟩)
+          (fun a b => ⟨F₁ a.1 b.1, hF1m a.1 b.1 a.2 b.2⟩) :=
+        gph_res T F₁ ⟨hTF.1, hF1m, hF1e⟩
+      have hg2 : Audit.A2587s4.IsGenPseudoHomog
+          (fun a b => ⟨T a.1 b.1, hTF.1.1 a.1 b.1 a.2 b.2⟩)
+          (fun a b => ⟨F₂ a.1 b.1, hF2m a.1 b.1 a.2 b.2⟩) :=
+        gph_res T F₂ ⟨hTF.1, hF2m, hF2e⟩
+      have heq := h1.1 _ _ _ hg1 hg2
+      exact congrArg
+        (fun G : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 =>
+          (G ⟨x, hx⟩ ⟨y, hy⟩).1) heq
+    · intro T₁ T₂ hT1 hT2 hT1e hT2e x y hx hy
+      have hg1 : Audit.A2587s4.IsGenPseudoHomog
+          (fun a b => ⟨T₁ a.1 b.1, hT1.1 a.1 b.1 a.2 b.2⟩)
+          (fun a b => ⟨F a.1 b.1, hTF.2.1 a.1 b.1 a.2 b.2⟩) :=
+        gph_res T₁ F ⟨hT1, hTF.2.1, hT1e⟩
+      have hg2 : Audit.A2587s4.IsGenPseudoHomog
+          (fun a b => ⟨T₂ a.1 b.1, hT2.1 a.1 b.1 a.2 b.2⟩)
+          (fun a b => ⟨F a.1 b.1, hTF.2.1 a.1 b.1 a.2 b.2⟩) :=
+        gph_res T₂ F ⟨hT2, hTF.2.1, hT2e⟩
+      have heq := h1.2 _ _ _ hg1 hg2
+      exact congrArg
+        (fun G : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 =>
+          (G ⟨x, hx⟩ ⟨y, hy⟩).1) heq
 
 end Sub.S2587s4
