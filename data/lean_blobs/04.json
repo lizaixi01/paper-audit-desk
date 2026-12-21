@@ -51019,7 +51019,43 @@
   },
   "A9044.claim_1": {
    "original": "For a $(M,N,L)$-MOCSS, the upper bound of family size satisfies $M\\leq N$.",
-   "plain": "对任意字母表大小 q、正的行数 N 和正的序列长度 L，如果有 M 个 N×L 的复序列矩阵组成一个 (M,N,L)-MOCSS，那么矩阵族数量 M 不超过每个矩阵的行数 N。正参数是对论文中序列长度、矩阵行数以及字母表规模的标准非退化约定。"
+   "plain": "对任意字母表大小 q、正的行数 N 和正的序列长度 L，如果有 M 个 N×L 的复序列矩阵组成一个 (M,N,L)-MOCSS，那么矩阵族数量 M 不超过每个矩阵的行数 N。正参数是对论文中序列长度、矩阵行数以及字母表规模的标准非退化约定。",
+   "ai_pair": {
+    "key": "981cefc53aae5f4aee6268f0d40c2b9c7f2fb2f17fffb456ca3e11fb734e7432",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9119,
+      "at": "2026-12-21T05:39:51Z",
+      "verdict": "ok",
+      "readback": "The second Lean proposition says that for every positive q, N, and L and every natural M, if a family of M q-ary N-by-L finite sequences indexed by Fin L satisfies the ZCCS conditions with Z = L, then its family size satisfies M ≤ N. Its ACCF definition separately checks 0 ≤ τ < L and -L < τ < 0, sums the same shifted terms as in the paper, and uses integer powers of exp(2πi/q), which agree modulo q with the paper's exponents.",
+      "note": "The source is again Section II, Lemma 1 [Suehiro-1988]: 'For a (M,N,L)-MOCSS, the upper bound of family size satisfies M ≤ N.' Here the strict branch bounds 0 ≤ τ < L and -L < τ < 0 are exactly the paper's integer shift ranges, and the IsZCCS conditions 1 ≤ |τ| < L and |τ| < L for cross-correlations match the printed 1 ≤ |τ| ≤ Z−1 and 0 ≤ |τ| ≤ Z−1 when Z=L. Negative integral powers are harmless because the q-th root is nonzero, and their values are congruent modulo q to the paper's exponents. No difference was found.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The Lean proposition says that for every positive q, N, and L and every natural M, if a family of M q-ary N-by-L sequence sets satisfies the ZCCS conditions with Z = L, then M ≤ N. In this encoding each row is an arbitrary function ℕ → ZMod q, but the correlation definitions only inspect its first L entries, and the complex correlation uses the q-th root exp(2πi/q) with the paper's positive- and negative-shift index conventions.",
+     "note": "Section II, Lemma 1 [Suehiro-1988], states: 'For a (M,N,L)-MOCSS, the upper bound of family size satisfies M ≤ N.' The Lean definition of IsMOCSS is the paper's ZCCS condition with Z = L, including zero-shift diagonal value NL and vanishing auto- and cross-correlations for absolute shifts below L. Natural-number subtraction gives an empty sum outside the supported shift range, matching the paper's 'otherwise 0' convention, and the unused tail of ℕ→ZMod q is never read. No difference was found.",
+     "pair_key": "981cefc53aae5f4aee6268f0d40c2b9c7f2fb2f17fffb456ca3e11fb734e7432"
+    }
+   }
   },
   "A3307s52.claim_1": {
    "original": "The set of all ultrafilters on $\\N$ is denoted by $\\beta \\N$.\nGiven $A \\subset \\N$ and using the above embedding of $\\N$ in $\\beta \\N$, write $\\cl(A) \\coloneqq \\{ \\ultra{p} \\in \\beta \\N : A \\in \\ultra{p} \\}$ for the \\define{closure} of $A$ in $\\beta \\N$.\nThe family $\\{ \\cl(A) : A \\subset \\N \\}$ forms a base for a topology on $\\beta \\N$ with respect to which $\\beta \\N$ is a compact Hausdorff space.\nWe note that $\\cl(A) \\cap \\cl(B) = \\cl(A \\cap B)$ for all $A,B \\subset \\N$.\nThe map $n \\mapsto \\ultra{p}_n$ embeds $\\N$ densely in $\\beta\\N$."
