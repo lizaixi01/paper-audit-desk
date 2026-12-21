@@ -2037,8 +2037,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1386.46,
-   "todo": 119,
-   "wait": 873,
+   "todo": 118,
+   "wait": 874,
    "done": 219,
    "act_papers": 53,
    "claimed": 0,
@@ -4701,12 +4701,6 @@
        "why": "The paper's context has km≥3, and the lemma requires indexed entries l_{i,1},...,l_{i,t_i} with a least entry at least km. Lean requires only every listed value to be at least km; it neither requires 3≤km nor nonempty lists or positive s. For km=0 or km=1, the final bracketThree evaluates with divis"
       },
       {
-       "id": "A7289.claim_6",
-       "k": "disputed",
-       "label": "Corollary 3.1",
-       "why": "The paper says: “If l is an even number, then ex(n,k·P_l)=max{[n,kl,l],[n,kl]}. Moreover the extremal graphs are Ex(n−kl+1,P_l)∪K_{kl−1}, K_{kl/2−1}+\\overline K_{n−kl/2+1}.” The numerical equality in Lean is faithful, but `SimpleGraph.pathGraph l` in Mathlib is the path with l+1 vertices, so the cha"
-      },
-      {
        "id": "A7289.claim_7",
        "k": "disputed",
        "label": "Corollary 3.2",
@@ -4741,6 +4735,11 @@
        "id": "A8983.claim_1",
        "k": "pending",
        "label": "Lemma 2.1"
+      },
+      {
+       "id": "A8996.claim_1",
+       "k": "pending",
+       "label": "Corollary 3.1"
       }
      ],
      "history": [
@@ -4764,6 +4763,13 @@
        "why": "The printed lemma begins “Let G be a connected graph with n vertices” and in part (2) states “ex_con(n,F_m)=max{{k-2 choose 2}+(n-k+2),[n,k]}”. Lean nevertheless quantifies over every natural n, including n<k, and uses truncating natural-number subtraction in n−k+2; for example, with m=2, [6,5] and n=0, Lean's ex_con is 0 while the right side becomes 38. It also permits n=0 even though the paper's connected graph convention excludes it.",
        "replacement": "A8983",
        "matched": true
+      },
+      {
+       "id": "A7289.claim_6",
+       "label": "Corollary 3.1",
+       "why": "The paper says: “If l is an even number, then ex(n,k·P_l)=max{[n,kl,l],[n,kl]}. Moreover the extremal graphs are Ex(n−kl+1,P_l)∪K_{kl−1}, K_{kl/2−1}+\\overline K_{n−kl/2+1}.” The numerical equality in Lean is faithful, but `SimpleGraph.pathGraph l` in Mathlib is the path with l+1 vertices, so the characterization uses Ex(n−kl+1,P_{l+1}) rather than the printed Ex(n−kl+1,P_l). Thus the extremal-graph clause is not exactly the printed corollary.",
+       "replacement": "A8996",
+       "matched": true
       }
      ],
      "stages": [
@@ -4773,8 +4779,8 @@
       0,
       0
      ],
-     "todo": 6,
-     "wait": 3,
+     "todo": 5,
+     "wait": 4,
      "done": 0,
      "act": true
     },
