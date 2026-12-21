@@ -2062,11 +2062,16 @@ def pair_problems(meta, src):
 
 
 def _pcc_module():
-    """按路径加载同目录 tools/pcc_v51.py，保持 desk.py 顶层只依赖 Python 标准库。"""
+    """按路径加载同目录 tools/pcc_v51.py（单文件下载时自动从站点取一份），保持 desk.py 顶层只依赖 Python 标准库。"""
     root = Path(os.environ.get('PAPER_DESK_ROOT') or ROOT)
     path = root / 'tools' / 'pcc_v51.py'
     if not path.is_file():
-        return None
+        try:
+            tmp = Path(tempfile.mkdtemp()) / 'pcc_v51.py'
+            tmp.write_text(fetch('tools/pcc_v51.py'), encoding='utf-8')
+            path = tmp
+        except Exception:  # noqa: BLE001
+            return None
     spec = importlib.util.spec_from_file_location('desk_pcc_v51', path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

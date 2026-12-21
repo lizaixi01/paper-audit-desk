@@ -391,6 +391,16 @@ class TestDeskAndAiDeskHooks(unittest.TestCase):
         self.assertEqual(len(items), 4)
         self.assertIn('join-zh.txt', m.group(1))
 
+        # 4. Website AI-agent update notice in web/index.html and web/public/llms.txt
+        idx_html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
+        self.assertIn('id="desk-agent-notice"', idx_html)
+        self.assertIn('name="ai-agent-update"', idx_html)
+        self.assertIn('pcc-audit-zh.md', idx_html)
+        self.assertIn('<div id="root"></div>', idx_html)
+        llms_txt = (ROOT / 'web/public/llms.txt').read_text(encoding='utf-8')
+        self.assertIn('PCC v5.1', llms_txt)
+        self.assertIn('-- [REPAIR]', llms_txt)
+
 
 if __name__ == '__main__':
     unittest.main()
