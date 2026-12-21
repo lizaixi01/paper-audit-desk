@@ -48076,6 +48076,30 @@
   "A8144.claim_20": {
    "original": "For any error rate $0<p<1/2$ and constant $\\delta>0$, for large enough $n$ there exist secure sketches with entropy loss $(h(p)+\\delta)n$, which correct the error rate of $p$ in the data with high probability (roughly $2^{-c_\\delta n}$ for a constant $c_\\delta>0$). The probability here is taken over the errors only (the distribution on input strings $w$ can be arbitrary).",
    "plain": "（信息论存在性证明：通过随机线性伴随式码 + Hoeffding/Chernoff 界 + 二元熵汉明球体积上界，不依赖 Forney 级联码的有效译码）对任意 $0 < p < 1/2$ 与 $\\delta > 0$，存在常数 $c > 0$ 与 $N$，使得对所有 $n \\ge N$ 存在确定性线性草图 $\\mathsf{SS} : \\{0,1\\}^n \\to \\{0,1\\}^r$（$r \\le (h(p)+\\delta)n$，平均情况熵损失 $\\le (h(p)+\\delta)n$）与译码器 $\\mathsf{Rec}$，对每个输入 $w \\in \\{0,1\\}^n$ 在 $\\mathrm{BSC}_p$ 噪声下的失败概率 $\\le 2^{-cn}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The paper says: \"For any error rate 0<p<1/2 and constant delta>0, for large enough n there exist secure sketches with entropy loss (h(p)+delta)n, which correct the error rate of p in the data with high probability (roughly 2^{-c_delta n}).\" The Lean statement has the same p, delta, asymptotic n, entropy-loss bound, and error probability over the BSC only. Its use of average-case security is consistent with the paper's convention that its constructions are in fact average-case secure sketches.",
+     "readback": "For every real p with 0<p<1/2 and every real delta>0, there are c>0 and N such that for every n>=N there exist a sketch length r<= (h_2(p)+delta)n and deterministic sketch and recovery functions on n-bit strings; the sketch has average-case entropy loss at most (h_2(p)+delta)n for every min-entropy threshold and every auxiliary variable, and for every input w the probability, over binary-symmetric-channel errors of rate p, that recovery fails is at most 2^(-c n).",
+     "at": "2026-12-21T01:25:00Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:25:00Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
