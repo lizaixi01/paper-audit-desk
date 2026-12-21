@@ -48038,7 +48038,49 @@
   },
   "A8887.claim_1": {
    "original": "For every $\\hat{A} \\in \\mathbb{F}_q^{N \\times n}$ and $y \\in \\mathbb{F}_q^{N \\times m}$ there exist $r \\in \\mathbb{F}_q^{n \\times m}$, an index set $\\mathcal{U} \\subseteq \\{1,\\dots,n\\}$, $\\hat{L} \\in \\mathbb{F}_q^{n \\times \\mu}$ and $\\hat{E} \\in \\mathbb{F}_q^{\\delta \\times m}$ such that the reduction equations (23)--(27) hold, where $\\mu = n - \\operatorname{rank} \\hat{A}$ and $\\delta = N - \\operatorname{rank} \\hat{A}$.",
-   "plain": "命题7修正版：约化的存在性。相对原表单 claim_7 补上接收矩阵满行秩假设 (Matrix.fromCols Â y).rank = N：附录 A 的 RRE 论证（N 个主元、Ê 秩为 δ）预设 [Â y] 满行秩；无此假设命题为假（n=m=N=1、Â=0、y=0 时，约化的行空间等式迫使 Ê=0，但第四合取要求 Ê.rank=1，矛盾）。其余与原陈述逐字一致。已证明（枢元列构造 RRE + 分块形 + Ê 秩 + (23)–(26) + 行空间等式）。"
+   "plain": "命题7修正版：约化的存在性。相对原表单 claim_7 补上接收矩阵满行秩假设 (Matrix.fromCols Â y).rank = N：附录 A 的 RRE 论证（N 个主元、Ê 秩为 δ）预设 [Â y] 满行秩；无此假设命题为假（n=m=N=1、Â=0、y=0 时，约化的行空间等式迫使 Ê=0，但第四合取要求 Ê.rank=1，矛盾）。其余与原陈述逐字一致。已证明（枢元列构造 RRE + 分块形 + Ê 秩 + (23)–(26) + 行空间等式）。",
+   "ai_equiv": {
+    "tries": 0,
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Wallet in-flight request cap reached (5). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    ]
+   },
+   "ai_pair": {
+    "key": "97d84917a28272e3e1f0b717d9d1a882d2723e18631a4827628dc8123f45e9cf",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 8887,
+      "at": "2026-12-21T15:46:45Z",
+      "verdict": "ok",
+      "readback": "For every finite field K, positive natural number m, and natural numbers n,N, given an N by n matrix A and an N by m matrix y whose paired row span has dimension N, let mu = n - rank A and delta = N - rank A. There exist a subset U of Fin n, a bijective indexing of U by Fin mu, an n by mu matrix L, a delta by m matrix E, and an n by m matrix r such that I_U is the selector matrix obtained from that indexing, |U| = mu, I_U^T r = 0, I_U^T L = -I, rank E = delta, and the span of the rows of [[I + L I_U^T, r], [0, E]] equals the paired row span of (A,y).",
+      "note": "The paper states: “Let $Y$, $\\mu$ and $\\delta$ be defined as above. There exist a tuple $...$ and a set $\\mathcal U$ ... satisfying” the displayed equations and row-space equality. The second translation retains the standing $m>0$ assumption and the hypothesis that the received matrix has rank $N$; its explicit indexing of $U$ by $\\mathrm{Fin}\\,\\mu$ and its paired-vector representation of row spans are equivalent to the paper's $I_{\\mathcal U}$ notation and row-space notation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite field F and all natural numbers n,m,N, given an N by n matrix Ahat and an N by m matrix y whose horizontal concatenation has rank N, there exist an n by m matrix r, a subset U of Fin n, an n by |U| matrix Lhat, and an (N - rank Ahat) by m matrix Ehat such that |U| = n - rank Ahat, I_U^T r = 0, I_U^T Lhat = -I, rank Ehat = N - rank Ahat, and the row space of the block matrix [[I + Lhat I_U^T, r], [0, Ehat]] equals the row space of [Ahat, y].",
+     "note": "The paper says: “Let $Y$, $\\mu$ and $\\delta$ be defined as above. There exist a tuple ...” and, at the start of this construction, “From now on, assume that $M = n + m$, where $m>0$.” The first Lean proposition includes the rank-$N$ hypothesis and all the displayed cardinality, zero-product, minus-identity, rank, and row-space conditions, but it also covers $m=0$ because the standing positivity condition on $m$ is omitted. Even if the degenerate case happens to remain true, the statement is broader than the printed one.",
+     "pair_key": "97d84917a28272e3e1f0b717d9d1a882d2723e18631a4827628dc8123f45e9cf"
+    }
+   }
   },
   "A8889.claim_1": {
    "original": "\\begin{theorem}\\label{thm4}\nLet $G$ be a graph of order $n$. If $G$ has no isolated vertices and $\\frac{1}{2}<\\alpha<1$, then\n$$\\lambda_n(A_{\\alpha}({G}))\\geq 2\\alpha-1,$$\nthe equality holds if and only if $G$ has a component isomorphic to $K_{2}$.\n\\end{theorem}",
