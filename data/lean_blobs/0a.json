@@ -47972,11 +47972,31 @@
   },
   "A8661.claim_6": {
    "original": "Let G be the circuit of the graphs G_1, ..., G_k. Then SO(G) >= 2k sqrt 2 + sum_{i=1}^k SO(G_i), with equality if and only if G_i = K_1 for all i.",
-   "plain": "The circuit construction is the same as in Theorem 2.5. Equality with every G_i = K_1 is formalized as every monomer vertex type being a subsingleton (any two vertices are equal), together with connectedness, which forces each monomer to be a single isolated vertex. The statement assumes 3 <= k, as required by the cycle C_k."
+   "plain": "The circuit construction is the same as in Theorem 2.5. Equality with every G_i = K_1 is formalized as every monomer vertex type being a subsingleton (any two vertices are equal), together with connectedness, which forces each monomer to be a single isolated vertex. The statement assumes 3 <= k, as required by the cycle C_k.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "ok",
+     "note": "The paper states: “SO(G)≥2k√2+∑_{i=1}^{k}SO(G_i). The equality holds if and only if for every 1≤i≤k, G_i=K_1.” The Lean non-strict lower bound and its equality characterization agree; connectedness rules out the empty graph, so a finite connected graph with all vertices equal is exactly K_1.",
+     "readback": "For every k ≥ 3 and every finite sequence of pairwise disjoint connected finite graphs G_1,...,G_k with selected vertices x_i ∈ V(G_i), the Sombor index of the circuit is at least 2k√2 plus the sum of the monomer Sombor indices, and equality holds exactly when every G_i has only one vertex.",
+     "at": "2026-12-21T11:05:26Z"
+    }
+   ]
   },
   "A8661.claim_8": {
    "original": "Let B be the bouquet of the graphs G_1, ..., G_n, obtained by identifying all the vertices x_i to a single vertex. Then SO(B) > SO(G_1) + sum_{i=2}^n SO(G_i - x_i) + sum_{i=1}^{n-1} sum_{u ~ x_{i+1}} |d_u - d_{x_{i+1}}| / sqrt 2.",
-   "plain": "The bouquet is formalized as the pushforward identifying all contact vertices x_i to a single centre vertex, with the other vertices kept private. The statement assumes 2 <= n and is formalized exactly as printed; it is false as printed (see the refutation: n = 2, G_1 = K_2, G_2 = K_1, where the bouquet is K_2 and the right-hand side equals SO(K_2))."
+   "plain": "The bouquet is formalized as the pushforward identifying all contact vertices x_i to a single centre vertex, with the other vertices kept private. The statement assumes 2 <= n and is formalized exactly as printed; it is false as printed (see the refutation: n = 2, G_1 = K_2, G_2 = K_1, where the bouquet is K_2 and the right-hand side equals SO(K_2)).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "ok",
+     "note": "The paper states: “SO(B(G_1,...,G_n))>SO(G_1)+∑_{i=2}^n SO(G_i-x_i)+∑_{i=1}^{n-1}∑_{u∼x_{i+1},u∈V(G_{i+1})}|d_u-d_{x_{i+1}}|/√2.” The Lean bouquet construction identifies all selected vertices to Option.none, and the strict inequality, index shifts, deletion terms, and neighbor sums agree.",
+     "readback": "For every n ≥ 2 and every sequence of pairwise disjoint finite connected graphs G_1,...,G_n with selected vertices x_i ∈ V(G_i), the Sombor index of the bouquet formed by identifying all x_i is strictly greater than SO(G_1) plus the sum of SO(G_i − x_i) for i = 2,...,n, plus the sum over i = 1,...,n−1 and over neighbors u of x_{i+1} in G_{i+1} of |deg_{G_{i+1}}(u) − deg_{G_{i+1}}(x_{i+1})|/√2.",
+     "at": "2026-12-21T11:05:26Z"
+    }
+   ]
   },
   "A8664.claim_5": {
    "original": "The explicit construction of Section 5 has distance exactly n - k + 1, and is optimal when (r+1) does not divide k.",

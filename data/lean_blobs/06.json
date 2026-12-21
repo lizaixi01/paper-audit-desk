@@ -52336,7 +52336,17 @@
   },
   "A8661.claim_7": {
    "original": "Let G be the chain of the graphs G_1, ..., G_n, obtained by identifying y_i with x_{i+1}. Then (i) SO(G) > SO(G_1...G_{n-1} chain) + SO(G_n - y_{n-1}) + sum_{u ~ y_{n-1}} |d_u - d_{y_{n-1}}| / sqrt 2 and (ii) SO(G) > SO(G_1) + sum_{i=1}^{n-1} SO(G_{i+1} - y_i) + sum_{i=1}^{n-1} sum_{u ~ y_i} |d_u - d_{y_i}| / sqrt 2.",
-   "plain": "The chain is formalized as the pushforward identifying y_i with x_{i+1}. The paper's notation is sloppy: the term G_n - y_{n-1} and the sum over neighbours of y_{n-1} inside G_n must mean the vertex identified with y_{n-1} inside G_n, which is its contact vertex x_n; likewise G_i - y_{i-1} and neighbours of y_{i-1} inside G_i mean G_i - x_i and neighbours of x_i. The statement is formalized with that reading, for 2 <= n, exactly as printed otherwise; it is false as printed (see the refutation: n = 2, G_1 = K_2, G_2 = K_1, where the chain is K_2 and both right-hand sides equal SO(K_2))."
+   "plain": "The chain is formalized as the pushforward identifying y_i with x_{i+1}. The paper's notation is sloppy: the term G_n - y_{n-1} and the sum over neighbours of y_{n-1} inside G_n must mean the vertex identified with y_{n-1} inside G_n, which is its contact vertex x_n; likewise G_i - y_{i-1} and neighbours of y_{i-1} inside G_i mean G_i - x_i and neighbours of x_i. The statement is formalized with that reading, for 2 <= n, exactly as printed otherwise; it is false as printed (see the refutation: n = 2, G_1 = K_2, G_2 = K_1, where the chain is K_2 and both right-hand sides equal SO(K_2)).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "problem",
+     "note": "The printed theorem says “with respect to the vertices {x_i, y_i}_{i=1}^k” although the sequence is G_1,...,G_n and the later indices run to n; the Lean statement silently uses n instead. The two displayed inequalities otherwise match the printed statement, but this upper index misprint was not preserved as required.",
+     "readback": "For every n ≥ 2 and every sequence of pairwise disjoint finite connected graphs G_1,...,G_n with selected vertices x_i,y_i, both published chain inequalities hold: the Sombor index of the n-chain is strictly greater than the (n−1)-chain Sombor index plus the Sombor index of G_n with its contact vertex deleted plus the neighbor absolute-degree-difference sum, and is also strictly greater than the one-monomer chain plus the sum of the deleted-contact Sombor indices over G_2,...,G_n plus the corresponding double sum of absolute degree differences.",
+     "at": "2026-12-21T11:05:26Z"
+    }
+   ]
   },
   "A8664.claim_2": {
    "original": "If (r+1) divides n and r <= n - d, then there exist optimal (n, r, d, M, alpha)-locally repairable codes attaining the bound of Theorem 1, over a sufficiently large finite field.",
