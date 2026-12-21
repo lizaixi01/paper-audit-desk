@@ -357,6 +357,40 @@ class TestDeskAndAiDeskHooks(unittest.TestCase):
             self.assertEqual(dec['decision']['production_action'], 'CLEAN_EXACT')
             self.assertEqual(dec['desk_review']['verdict'], 'ok')
 
+    def test_participant_pcc_prompts_and_desk_prompt_pcc_audit(self):
+        # 1. desk.py prompt pcc-audit --json returns the standalone participant audit workflow
+        buf, err = io.StringIO(), io.StringIO()
+        old_json = desk.JSON
+        try:
+            with mock.patch.object(desk, 'self_update', return_value=None), \
+                 mock.patch.object(sys, 'argv', ['desk.py', 'prompt', 'pcc-audit', '--json']), \
+                 redirect_stdout(buf), redirect_stderr(err):
+                code = desk.cli()
+        finally:
+            desk.JSON = old_json
+        self.assertEqual(code, 0)
+        res = json.loads(buf.getvalue())
+        self.assertEqual(res['status'], 'ok')
+        self.assertIn('-- [REPAIR]', res['prompt'])
+        self.assertIn('pcc_v51.py judge-package', res['prompt'])
+        self.assertIn('PENDING_DISPROOF_CONSENSUS', res['prompt'])
+
+        # 2. All user-facing copy-prompts wire the PCC v5.1 isolated audit + -- [REPAIR] + pcc_cert rules
+        for rel in ('join-zh.txt', 'prompt/lean-zh.md', 'docs/PARTICIPANT_MCP.md', 'web/src/pages/Join.tsx', 'web/src/lib/site.ts'):
+            txt = (ROOT / rel).read_text(encoding='utf-8')
+            self.assertIn('pcc-audit-zh.md', txt, rel)
+            self.assertIn('-- [REPAIR]', txt, rel)
+            self.assertIn('pcc_cert', txt, rel)
+
+        # 3. Join.tsx MAIN_PROMPT stays 4 lines (keeping 5th-line data-topic highlight) and includes join-zh.txt
+        join_src = (ROOT / 'web/src/pages/Join.tsx').read_text(encoding='utf-8')
+        import re
+        m = re.search(r'const MAIN_PROMPT = \[(.*?)\]\.join\(', join_src, re.S)
+        self.assertIsNotNone(m)
+        items = [ln.strip() for ln in m.group(1).splitlines() if ln.strip().startswith("'")]
+        self.assertEqual(len(items), 4)
+        self.assertIn('join-zh.txt', m.group(1))
+
 
 if __name__ == '__main__':
     unittest.main()

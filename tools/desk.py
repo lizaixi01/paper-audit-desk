@@ -14,6 +14,7 @@
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇，跳过已有归属的接力任务
   方向：ai AI 与学习理论 · econ 博弈、经济与优化 · graph 图论与组合 · nt 数论与代数 · code 编码、密码与信息论 · alg 算法、复杂度与逻辑 · phys 物理与工程（试点） · other 分析、概率与几何
   python3 tools/desk.py prompt <arXiv 编号或 DOI>                    打印完整的 Lean 形式化提示词（流程、规则、格式都在里面）
+  python3 tools/desk.py prompt pcc-audit                            打印 PCC v5.1 独立子 Agent 隔离审计工作流提示词
   python3 tools/desk.py todo [--severity 实质性] [--limit 20]   现在最缺人的 Lean 任务：等第二版、等证伪、等审核、等形式化的历史线索
   python3 tools/desk.py prompt tasks                          打印处理这些任务的提示词（给 AI 助手）
   python3 tools/desk.py formalise <arXiv 编号或 DOI> <meta.json> <claims.lean>   交 Lean 形式化（可先只交陈述等复核冻结，也可顺手附证明/反例）；
@@ -575,11 +576,12 @@ def full_prompt(pid):
             '2. 补缺、证明接力无需领取。整篇任务先运行 `python3 desk.py claim <arXiv 编号> --wait --json`。'
             '收到 review_required 就先按 review 盲写这一条，再证等价，之后用 resume 重新领。确认领到再开工。'
             '本机 Codex 会尝试自动识别模型和推理强度。需要补报时加 `--model <模型 id>`，知道强度再加 `--effort <推理强度>`。\n'
-            '3. 先交陈述：按下面的规则写 meta.json 和 claims.lean，不用附证明。先 `python3 desk.py lean-check formalise meta.json claims.lean --json`，\n'
-            '   通过后 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，等登记后用 mine 跟进。\n'
+            '3. 先交陈述：按下面的规则写 meta.json（含 pcc_cert 或配套 cert.json）和 claims.lean，所有实质性修补/补充前提须在 Lean 中用 `-- [REPAIR]` 注释标明，不用附证明。\n'
+            '   先跑 `python3 desk.py lean-check formalise meta.json claims.lean --cert cert.json --tex paper.tex --pcc-strict --json`，\n'
+            f'   再按 {SITE}/prompt/pcc-audit-zh.md 用 tools/pcc_v51.py 切出审计包交给无记忆独立子 Agent 复核，通过后再 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，等登记后用 mine 跟进。\n'
             '   看结果的 review：frozen 已冻结；disputed 照 why 改好后重新 formalise，确信 AI 判错了可以 `python3 desk.py appeal A<n>.claim_k --wait --json` 复审一次。\n'
             '4. 再批量交证明：冻结命题的 `theorem prove_claim_k : Audit.A<n>.claim_k` 或 `theorem refute_claim_k : ¬ Audit.A<n>.claim_k` 写进 proofs.lean，\n'
-            '   `python3 desk.py lean-check solve A<n> proofs.lean --json` 通过后 `python3 desk.py solve A<n> proofs.lean --wait --json`。\n'
+            '   `python3 desk.py lean-check solve A<n> proofs.lean --json` 并过独立子 Agent PCC 审计（若含证伪须两次独立复核并用纯 Python 按原文定义重算反例），通过后 `python3 desk.py solve A<n> proofs.lean --wait --json`。\n'
             '   试过证不出也找不到反例的：`python3 desk.py stuck A<n>.claim_k "<卡在哪>" --wait --json`。\n'
             '5. 之后的第二版、等价、定性、核对版本、重算、公示都是自动的（过了自动关卡当场公示）。已冻结且未解决的命题开放 prove / refute 接力。\n'
             '6. 每步先看 JSON 里的 status 和 message，按要求备好文件后再运行 next。任务列表没有唯一选择时按条目选。'
@@ -2234,8 +2236,12 @@ def main():
     elif a[0] == 'todo':
         todo(a[1:])
     elif a[0] == 'prompt':
-        need(len(a) == 2, 'prompt <arXiv 编号或 DOI> | prompt tasks')
-        prompt = fetch('prompt/tasks-zh.md') if a[1] in ('leads', 'tasks') else full_prompt(a[1])
+        need(len(a) == 2, 'prompt <arXiv 编号或 DOI> | prompt tasks | prompt pcc-audit')
+        if a[1] in ('pcc', 'pcc-audit'):
+            local_p = ROOT / 'prompt' / 'pcc-audit-zh.md'
+            prompt = local_p.read_text(encoding='utf-8') if local_p.is_file() else fetch('prompt/pcc-audit-zh.md')
+        else:
+            prompt = fetch('prompt/tasks-zh.md') if a[1] in ('leads', 'tasks') else full_prompt(a[1])
         out(dict(status='ok', prompt=prompt), prompt)
     elif a[0] == 'claim':
         need(a[1:2] == ['--topic'] or (len(a) == 2 and not a[1].startswith('-')),
