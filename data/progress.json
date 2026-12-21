@@ -2037,8 +2037,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1386.46,
-   "todo": 119,
-   "wait": 878,
+   "todo": 118,
+   "wait": 880,
    "done": 219,
    "act_papers": 56,
    "claimed": 0,
@@ -3514,15 +3514,19 @@
        "why": "The supplied paper source marks the proof of Theorem th-zccs as omitted, so it displays no Equations (21)-(23) against which to check these existential block-difference assertions. Furthermore, the theorem to which they belong prints “v≤m” and “π be a partition”, whereas Lean uses v<m and IsPermOn, "
       },
       {
-       "id": "A7604.claim_6",
-       "k": "disputed",
-       "label": "Theorem th-zccs",
-       "why": "The printed theorem says “Let q≥2, m≥2 and v≤m ... π be a partition of {1,2,...,m-v} ... Then ... is a ... ZCCS.” Lean instead requires v<m and interprets π as a permutation via IsPermOn. These silently correct the printed boundary and terminology—when v=m the displayed π(1) and π(m-v)=π(0) are unde"
-      },
-      {
        "id": "A7604.claim_2",
        "k": "frozen",
        "label": "Lemma (Feng-2013)"
+      },
+      {
+       "id": "A9025.claim_1",
+       "k": "pending",
+       "label": "Theorem th-zccs"
+      },
+      {
+       "id": "A9025.claim_2",
+       "k": "pending",
+       "label": "Theorem th-zccs"
       },
       {
        "id": "A3351.claim_14",
@@ -3759,7 +3763,7 @@
        "id": "A2582.claim_9",
        "label": "Theorem th-zccs",
        "why": "The theorem explicitly assumes “q≥2, m≥2 and v≤m be a nonnegative integer,” whereas Lean requires the stronger v+1≤m. This silently tightens the printed hypothesis instead of preserving the paper's stated v≤m, even though the stricter range avoids the boundary case v=m.",
-       "replacement": "A7604",
+       "replacement": "A9025",
        "matched": true
       },
       {
@@ -3885,7 +3889,7 @@
        "id": "A2593.claim_9",
        "label": "Theorem th-zccs",
        "why": "覆盖不全，整份退回（漏了 Theorem th-ccc）；这条本身也有问题：The printed theorem says “\\(\\pi\\) be a partition of \\(\\{1,2,\\cdots,m-v\\}\\)” and assumes only “\\(v\\leq m\\),” while Lean replaces this with a permutation and permits v=m. At v=m the printed formula still refers to \\(x_{\\pi(1)}\\) and \\(x_{\\pi(m-v)}\\) although the index set is empty, whereas Lean access",
-       "replacement": "A7604",
+       "replacement": "A9025",
        "matched": true
       },
       {
@@ -4004,7 +4008,7 @@
        "id": "A2602.claim_9",
        "label": "Theorem th-zccs",
        "why": "The theorem prints “π be a partition of {1,2,…,m−v},” but Lean silently replaces this with a full permutation via IsPermRange. The printed formula also contains x_{π(1)} and x_{π(m−v)}, which are undefined when v=m; Lean instead uses π(0) and natural subtraction at that boundary. These are corrections or choices not made by the printed statement.",
-       "replacement": "A7604",
+       "replacement": "A9025",
        "matched": true
       },
       {
@@ -4046,19 +4050,26 @@
        "id": "A6751.claim_6",
        "label": "Theorem th-zccs",
        "why": "The paper says “π be a partition of {1,2,…,m-v}” and then uses π(1), π(k) and π(m-v) in the definition of f and s_n^p; this is either the printed misprint for permutation or an undefined ordering of a set partition. Lean instead imposes the retraction condition IsPartition π (m−v), which does not require injectivity or surjectivity and therefore admits non-permutation maps that change the construction. It also makes the antecedent impossible when v=m because π(k)<0 cannot hold, whereas the print",
-       "replacement": "A7604",
+       "replacement": "A9025",
+       "matched": true
+      },
+      {
+       "id": "A7604.claim_6",
+       "label": "Theorem th-zccs",
+       "why": "The printed theorem says “Let q≥2, m≥2 and v≤m ... π be a partition of {1,2,...,m-v} ... Then ... is a ... ZCCS.” Lean instead requires v<m and interprets π as a permutation via IsPermOn. These silently correct the printed boundary and terminology—when v=m the displayed π(1) and π(m-v)=π(0) are undefined—so the statement is not literally the paper's printed version, although the remaining construction and parameters match.",
+       "replacement": "A9025",
        "matched": true
       }
      ],
      "stages": [
       0,
-      2,
+      3,
       5,
       9,
       5
      ],
-     "todo": 3,
-     "wait": 13,
+     "todo": 2,
+     "wait": 15,
      "done": 5,
      "act": true
     },
