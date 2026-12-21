@@ -50862,6 +50862,30 @@
   "A8155.claim_2": {
    "original": "For any non-increasing sequence $\\{\\alpha(t)\\}_{t=0}^\\infty$ of positive stepsizes, and for any $x^* \\in \\mathcal{X}$, we have $\\sum_{t=1}^T \\langle g(t), x(t) - x^* \\rangle \\le \\frac{1}{2} \\sum_{t=1}^T \\alpha(t - 1) \\|g(t)\\|_*^2 + \\frac{1}{\\alpha(T)} \\psi(x^*)$.",
    "plain": "（第 5.1 节引理 `lemma:ftrl-linear`）设 $(\\|\\cdot\\|, \\mathcal{X}, \\psi, \\nabla\\psi)$ 满足近端设置（$\\mathcal{X}$ 闭凸且 $0 \\in \\mathcal{X}$，$\\psi$ 在 $\\mathcal{X}$ 上可微、$1$-强凸、非负且 $\\psi(0) = 0$），$\\{\\alpha(t)\\}$ 为正的非增步长序列，$\\{g(t)\\}$ 为 $\\mathbb{R}^d$ 中任意向量序列，且 $x(t+1) = \\Pi_{\\mathcal{X}}^\\psi(\\sum_{s=1}^t g(s), \\alpha(t))$。则对任意 $T \\ge 1$ 与任意 $x^* \\in \\mathcal{X}$，线性化遗憾满足 $\\sum_{t=1}^T \\langle g(t), x(t) - x^* \\rangle \\le \\frac{1}{2} \\sum_{t=1}^T \\alpha(t-1) \\|g(t)\\|_*^2 + \\frac{1}{\\alpha(T)} \\psi(x^*)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8155,
+     "verdict": "ok",
+     "note": "The paper states the same bound: “∑_{t=1}^T ⟨g(t), x(t)-x*⟩ ≤ 1/2 ∑_{t=1}^T α(t-1)||g(t)||_*² + ψ(x*)/α(T).” The Lean statement preserves the indexing, positivity and monotonicity assumptions, and non-strict inequality.",
+     "readback": "Under the paper's closed-convex proximal setup and a positive nonincreasing step sequence α, if x(t+1) is the proximal minimizer for the sum of g(1),...,g(t) with step α(t), then for every T≥1 and x*∈X, ∑_{t=1}^T ⟨g(t), x(t)-x*⟩ ≤ 1/2 ∑_{t=1}^T α(t-1) ||g(t)||_*² + ψ(x*)/α(T).",
+     "at": "2026-12-21T00:46:51Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8155,
+    "at": "2026-12-21T00:46:51Z",
+    "module": "Audit.A8155",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -52030,7 +52054,17 @@
   },
   "A8525.claim_1": {
    "original": "In the proof of Theorem VII.3 of arXiv:2606.25662, the Schur square of an MGRS code is claimed to have dimension 2k+1: dim(MGRS_{n,k}^2) = 2k+1, for every MGRS code with 6 <= 2k <= n. The proof argues via a decomposition into subspaces U and W with dim U = 2k-2 and dim W = 3 and the key step U ∩ W = {0}, the latter justified by claiming that the homogeneous linear system (VII.1) has solution space of dimension (2k-2)-(2k-2) = 0.",
-   "plain": "证伪的是 Theorem 7.3 证明的关键步骤，不是定理陈述本身。形式化的是证明中断言的 dim(MGRS_{n,k}^2) = 2k+1（全称命题：对一切满足 6 <= 2k <= n 的 MGRS 码）。MGRS 生成矩阵按定义 III.1 与注记 III.2：前 n-1 列为 v_j 乘 alpha_j 的范德蒙列，最后一列在第 0 行取 v_n、第 t 行取 v_n eta，其余为 0。Schur 平方取生成矩阵各行两两分量乘积张成的子空间，维数取 finrank。参数范围取自定义 III.1 与定理 7.3 的条件：2 <= k，6 <= 2k <= n，n <= q（q 为域的元素个数），1 <= t <= k-1，alpha 单射（各分量互不相同），v 各分量非零。反例实例：q=7，n=6，k=3，t=1，eta=1，alpha=(1,2,3,4,5)，v=1，满足全部假设；此时 dim(MGRS^2)=6 而非证明声称的 7。按证明自身的分解，dim U=4，dim W=3，dim(U+W)=6，故 dim(U ∩ W)=1 而非 0，关键步骤 U ∩ W = {0} 直接失败。已知疑点：(VII.1) 的维数计算本身就是错的——y 有 2k-1 个分量而非 2k-2 个；且当 t=k-1 时 beta_{2k-2}=(alpha^{2k-2},0) 根本不是 Schur 乘积，生成元列表亦有误。定理结论本身（不存在与椭圆曲线码线性等价的 MGRS 码）在小参数下是否成立，本次工作未判定；直接反例（F_11 上 E: y^2=x^3+1 的单点 AG 码等于一个 MGRS 码）已有 Python 验证（见 REPORT.md），但其形式化需在 Lean 中构造椭圆曲线 AG 码，未在本条中完成。"
+   "plain": "证伪的是 Theorem 7.3 证明的关键步骤，不是定理陈述本身。形式化的是证明中断言的 dim(MGRS_{n,k}^2) = 2k+1（全称命题：对一切满足 6 <= 2k <= n 的 MGRS 码）。MGRS 生成矩阵按定义 III.1 与注记 III.2：前 n-1 列为 v_j 乘 alpha_j 的范德蒙列，最后一列在第 0 行取 v_n、第 t 行取 v_n eta，其余为 0。Schur 平方取生成矩阵各行两两分量乘积张成的子空间，维数取 finrank。参数范围取自定义 III.1 与定理 7.3 的条件：2 <= k，6 <= 2k <= n，n <= q（q 为域的元素个数），1 <= t <= k-1，alpha 单射（各分量互不相同），v 各分量非零。反例实例：q=7，n=6，k=3，t=1，eta=1，alpha=(1,2,3,4,5)，v=1，满足全部假设；此时 dim(MGRS^2)=6 而非证明声称的 7。按证明自身的分解，dim U=4，dim W=3，dim(U+W)=6，故 dim(U ∩ W)=1 而非 0，关键步骤 U ∩ W = {0} 直接失败。已知疑点：(VII.1) 的维数计算本身就是错的——y 有 2k-1 个分量而非 2k-2 个；且当 t=k-1 时 beta_{2k-2}=(alpha^{2k-2},0) 根本不是 Schur 乘积，生成元列表亦有误。定理结论本身（不存在与椭圆曲线码线性等价的 MGRS 码）在小参数下是否成立，本次工作未判定；直接反例（F_11 上 E: y^2=x^3+1 的单点 AG 码等于一个 MGRS 码）已有 Python 验证（见 REPORT.md），但其形式化需在 Lean 中构造椭圆曲线 AG 码，未在本条中完成。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8525,
+     "verdict": "problem",
+     "note": "The proof states “thus dim(MGRS_{n,k}^2(α,1,η,t))=2k+1≠2k” under “When 6≤2k≤n,” and the Lean claim encodes this Schur-square-dimension assertion for the displayed MGRS generator. It does not silently repair the problematic 2k+1 equality. However, the paper globally fixes “q is the odd prime power,” whereas the Lean proposition quantifies over every finite field, so even-characteristic finite fields are admitted; this changes the range of the quantifier and omits a standing convention.",
+     "readback": "For every finite field F, every n, k, t in ℕ, every injective assignment α : Fin(n-1) → F, every nonzero multiplier vector v : Fin(n) → F, and every η ∈ F, if 2 ≤ k, 6 ≤ 2k, 2k ≤ n ≤ |F|, and 1 ≤ t ≤ k-1, then the F-linear span of all coordinatewise products of pairs of rows of the MGRS generator matrix (whose entries are v_j α_j^i in the first n-1 columns and whose final column is v_n at row 0, v_n η at row t, and 0 elsewhere) has dimension 2k+1.",
+     "at": "2026-12-21T00:46:51Z"
+    }
+   ]
   },
   "A8651.claim_5": {
    "original": "Given i >= 2, LCD[n, n-i] = 2 for all n >= 2^i.",

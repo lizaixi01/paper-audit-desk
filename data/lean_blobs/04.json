@@ -49973,6 +49973,16 @@
   "A8147.claim_12": {
    "original": "If for $0 \\le s \\le t$, $\\lambda_{\\min}(\\mat{H}(s)) \\ge \\frac{\\lambda_0}{2}$, we have $\\norm{\\vect{y}-\\vect{u}(t)}_2^2 \\le \\exp(-\\lambda_0 t)\\norm{\\vect{y}-\\vect{u}(0)}_2^2$.",
    "plain": "在双层联合训练梯度流中，若在 $0 \\le s \\le t$ 上恒有 $\\lambda_{\\min}(H(s)) \\ge \\lambda_0/2$（其中 $H_{ij}(s) = \\frac{1}{m} x_i^\\top x_j \\sum_r a_r(s)^2 \\mathbf{1}\\{w_r(s)^\\top x_i \\ge 0, w_r(s)^\\top x_j \\ge 0\\}$），则 $\\|y - u(t)\\|_2^2 \\le e^{-\\lambda_0 t} \\|y - u(0)\\|_2^2$。证明利用可数例外集单调性引理严格处理可能出现的孤立负向过零点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "problem",
+     "note": "The printed joint-training ODE says, as written, that the derivative of w_r is set equal both to minus the w_r-gradient and to minus the scalar a_r-gradient; Lean silently replaces the second equation by a derivative for a_r. The printed output-layer Gram formula also lacks its sum over r, while Lean's gradient-based trajectory uses the summed expression. These are evident misprints, but the instruction is to preserve misprints rather than silently repair them.",
+     "readback": "For any joint gradient-flow trajectory initialised at W0,a0, if H(s) has smallest eigenvalue at least lambda_0/2 throughout 0 <= s <= t, then the squared Euclidean prediction error at time t is at most exp(-lambda_0*t) times its value at time zero, where H is the joint first-layer Gram matrix weighted by a_r(s)^2 and lambda_0 is the positive smallest eigenvalue of the population Gram matrix.",
+     "at": "2026-12-21T00:46:51Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

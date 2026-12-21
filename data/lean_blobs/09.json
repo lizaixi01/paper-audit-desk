@@ -48374,6 +48374,16 @@
   "A8147.claim_14": {
    "original": "Suppose for $0 \\le s \\le t$, $\\lambda_{\\min}\\left(\\mat{H}(s)\\right) \\ge \\frac{\\lambda_0}{2}$ and $\\abs{\\vect{a}_r(s) - \\vect{a}_r(0)} \\le R_a$. Then we have $\\norm{\\vect{w}_r(t)-\\vect{w}_r(0)}_2 \\le R'_w$.",
    "plain": "在双层联合训练梯度流中（$a_r(0) \\in \\{-1, 1\\}$，$\\|x_i\\|_2 = 1$，$\\lambda_0 > 0$），若在 $0 \\le s \\le t$ 上恒有 $\\lambda_{\\min}(H(s)) \\ge \\lambda_0/2$ 且 $\\forall r, |a_r(s) - a_r(0)| \\le R_a$，则对所有 $r \\in [m]$ 有 $\\|w_r(t) - w_r(0)\\|_2 \\le R'_w = \\frac{4\\sqrt{n}\\|y - u(0)\\|_2}{\\sqrt{m}\\lambda_0}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "problem",
+     "note": "Apart from matching the printed bound R'_w = 4*sqrt(n)*||y-u_0||_2/(sqrt(m)*lambda_0), the Lean predicate for the trajectory silently makes the second printed gradient-flow equation a derivative of a_r. The paper as printed repeats d w_r(t)/dt on that second equation, so this is an uncorrected-misprint issue even though the intended meaning is clear.",
+     "readback": "For a joint gradient-flow trajectory with unit inputs and Rademacher initial output weights, if the joint Gram matrix has smallest eigenvalue at least lambda_0/2 throughout 0 <= s <= t and every output weight differs from its initialization by at most lambda_0/(16*n^2), then each first-layer weight vector at time t is within 4*sqrt(n)*||y-u(0)||_2/(sqrt(m)*lambda_0) of its initial value.",
+     "at": "2026-12-21T00:46:51Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
