@@ -50037,6 +50037,10 @@
      "effort": "high"
     }
    }
+  },
+  "A9195.claim_1": {
+   "original": "For any k-subset I of {1,...,n}, let prod_{j in I}(x-alpha_j) = sum_{j in I} c_j x^(k-j), with c_j = 0 for j > k; beta_t = (c_{t+1},...,c_2,c_1), gamma_t^T = (1,0,...,0) in F_q^(t+1), and A_{I,t} = [[1,0,...],[c_1,1,...],...,[c_t,...,c_1,1]]. Then C_{k-1}(alpha,v,eta) is NMDS iff (1) eta is not in Omega = {eta in F_q^(ell+1) minus {0} | for every k-subset I, 1 - sum_{t=0}^ell eta_t beta_t A_{I,t}^{-1} gamma_t^T != 0}; and (2) for every (k+1)-subset J there is a k-subset I contained in J such that 1 - sum_{t=0}^ell eta_t beta_t A_{I,t}^{-1} gamma_t^T != 0.",
+   "plain": "对任意 k 元下标集 I，取其根多项式系数 c_j（j>k 时按印刷版置零），并用这些系数构造 beta_t、gamma_t 与下三角 Toeplitz 矩阵 A_{I,t}。在论文全局假设（有限素域上的互异求值点、非零乘子、0≤ell≤n-k-1 且 eta 非零）下，代码 C_{k-1}(alpha,v,eta) 是 NMDS，当且仅当 eta 不属于 Omega（Omega 中要求所有 k 子集对应的表达式非零），且每个 k+1 子集 J 都含有一个 k 子集 I 使该表达式非零。形式化用生成矩阵列的线性无关刻画 NMDS；原文印刷式 sum_{j in I} c_j x^(k-j) 对一般 I 可能出现 j>k，与 c_j=0 的约定存在笔误/歧义，Lean 按根多项式的标准系数并将 j>k 置零实现；TeX 标签 +LPTGRSNMDScondition 在第 5 节印刷为 Theorem 5.1。"
   }
  }
 }
