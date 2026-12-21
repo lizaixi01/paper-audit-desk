@@ -22808,43 +22808,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3485 sums over `a ∈ Ioc 0 n` and `b ∈ box n k` where `box n k` uses `Ioc 0 n`, whereas Audit.A3485s8 sums over `a ∈ Icc 1 n` and `b i ∈ Icc 1 n`, so the former includes zero-valued indices absent from the latter.",
-     "unexpected token ':='; expected ')', ',' or ':'",
-     "Application type mismatch: The argument\n  hn\nhas type\n  DirichletCharacter ℂ n\nof sort `Type` but is expected to have type\n  0 < n\nof sort `Prop` in the application\n  h n k hn"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The gcd inside the sum. First: `n.gcd ((((a : ℕ) : ℤ) - 1).natAbs.gcd (univ.gcd b))`, i.e. (n, a-1, b_1, …, b_k). Second: `Nat.gcd (a - 1) (Finset.gcd Finset.univ (fun i : Fin k => Nat.gcd (b i) n))`. For k ≥ 1 both equal (a-1, b_1,…,b_k, n), but when k = 0 the second's inner `Finset.gcd Finset.univ (fun i : Fin 0 => …)` is the gcd of an empty set, i.e. 0, so its gcd collapses to `Nat.gcd (a-1) 0 = a-1` and the entry n is lost. At k = 0, n = 2, χ principal the second statement reads 0 = φ(2)·σ_0(2) = 2, which is false, while the first gives ∑(a-1,n)χ(a) = 2 = φ(2)τ(2), true. (The two also differ in that only the first assumes `0 < n`, but the second's n = 0 instance holds trivially with 0 = 0, so that is not what breaks equivalence.)",
-      "why": "The printed summand is \"(a-1,b_1,\\ldots,b_k,n)\\chi(a)\\lambda_1(b_1)\\cdots \\lambda_k(b_k)\", and the gcd tuple ends with n for every k (no restriction k ≥ 1 is stated in Theorem 1.1). The first version's `n.gcd (...)` keeps that n unconditionally — at k = 0 it reduces exactly to identity (1.2) — whereas the second version's `Finset.gcd Finset.univ (fun i => Nat.gcd (b i) n)` silently drops the n when k = 0 and states a false identity there.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∀ n k : ℕ, 0 < n →' and gcd '(n.gcd ((((a : ℕ) : ℤ) - 1).natAbs.gcd (univ.gcd b)))'; second: '∀ (n k : ℕ) (χ) (w)' with no '0 < n' and gcd 'Nat.gcd (a - 1) (Finset.gcd Finset.univ (fun i : Fin k => Nat.gcd (b i) n))'. For k=0 the second's gcd drops n, so e.g. n=2 with principal χ gives LHS 0 versus the first's 2.",
-      "why": "The paper states 'Let n∈ℕ' and 'χ be a Dirichlet character (mod n)', and the printed gcd is '(a-1,b_1,\\ldots,b_k,n)' with indices '1≤ℓ≤k' and no stated k≥1; the first version keeps 0<n and keeps n as a separate gcd entry even for an empty b-list, while the second only obtains n by folding it into each b_i and loses it when k=0.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T04:34:43Z",
-    "rule": 2
    }
   },
   "A3485.claim_9": {
@@ -51013,6 +50976,9 @@
   "A9044.claim_1": {
    "original": "For a $(M,N,L)$-MOCSS, the upper bound of family size satisfies $M\\leq N$.",
    "plain": "对任意字母表大小 q、正的行数 N 和正的序列长度 L，如果有 M 个 N×L 的复序列矩阵组成一个 (M,N,L)-MOCSS，那么矩阵族数量 M 不超过每个矩阵的行数 N。正参数是对论文中序列长度、矩阵行数以及字母表规模的标准非退化约定。"
+  },
+  "A3307s52.claim_1": {
+   "original": "The set of all ultrafilters on $\\N$ is denoted by $\\beta \\N$.\nGiven $A \\subset \\N$ and using the above embedding of $\\N$ in $\\beta \\N$, write $\\cl(A) \\coloneqq \\{ \\ultra{p} \\in \\beta \\N : A \\in \\ultra{p} \\}$ for the \\define{closure} of $A$ in $\\beta \\N$.\nThe family $\\{ \\cl(A) : A \\subset \\N \\}$ forms a base for a topology on $\\beta \\N$ with respect to which $\\beta \\N$ is a compact Hausdorff space.\nWe note that $\\cl(A) \\cap \\cl(B) = \\cl(A \\cap B)$ for all $A,B \\subset \\N$.\nThe map $n \\mapsto \\ultra{p}_n$ embeds $\\N$ densely in $\\beta\\N$."
   }
  }
 }

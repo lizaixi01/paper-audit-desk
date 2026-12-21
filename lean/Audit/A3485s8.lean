@@ -4,24 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3485s8
 
-noncomputable def lam (n : ℕ) (w : ℤ) (b : ℕ) : ℂ :=
-  Complex.exp (2 * Real.pi * Complex.I * (w : ℂ) * (b : ℂ) / (n : ℂ))
-
-def sigma (k : ℕ) (t : ℕ) : ℕ := ∑ d ∈ Nat.divisors t, d ^ k
+def finGcd : (r : ℕ) → (Fin r → ℕ) → ℕ
+  | 0, _ => 0
+  | r + 1, f => Nat.gcd (f ⟨0, Nat.zero_lt_succ r⟩) (finGcd r (fun i => f i.succ))
 
 def claim_1 : Prop :=
-  ∀ (n k : ℕ) (χ : DirichletCharacter ℂ n) (w : Fin k → ℤ),
-    let d := χ.conductor
-    ∑ a ∈ Finset.Icc 1 n,
-      ∑ b ∈ Fintype.piFinset (fun _ : Fin k => Finset.Icc 1 n),
-        ((Nat.gcd (a - 1)
-          (Finset.gcd Finset.univ (fun i : Fin k => Nat.gcd (b i) n)) : ℂ) *
-          χ a * ∏ ℓ : Fin k, lam n (w ℓ) (b ℓ)) =
-      (Nat.totient n : ℂ) *
-        (sigma k (Finset.gcd Finset.univ
-          (fun i : Option (Fin k) =>
-            match i with
-            | none => n / d
-            | some ℓ => (w ℓ).natAbs)) : ℂ)
+  ∀ (n : ℕ) [NeZero n] (k : ℕ) (χ : DirichletCharacter ℂ n) (w : Fin k → ℤ),
+    Finset.sum (Finset.Icc (1 : ℕ) n) (fun a =>
+      Finset.sum (Fintype.piFinset (fun _ : Fin k => Finset.Icc (1 : ℕ) n)) (fun b =>
+        ((n.gcd (Nat.gcd (a - 1) (finGcd k b)) : ℕ) : ℂ) *
+        χ (a : ZMod n) *
+        Finset.prod (Finset.univ : Finset (Fin k)) (fun l =>
+          Complex.exp ((2 : ℂ) * (Real.pi : ℂ) * Complex.I * (w l : ℂ) * (b l : ℂ) / (n : ℂ))))) =
+    ((Nat.totient n *
+      Finset.sum
+        (Nat.divisors ((n / DirichletCharacter.conductor χ).gcd (finGcd k (fun l => (w l).natAbs))))
+        (fun e => e ^ k) : ℕ) : ℂ)
 
 end Audit.A3485s8

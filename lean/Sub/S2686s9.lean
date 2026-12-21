@@ -3,30 +3,36 @@ import Audit.A2686
 import Audit.A2686s9
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2686s9
 
 theorem solution : Audit.A2686.claim_9 ↔ Audit.A2686s9.claim_1 := by
-  have polyR : ∀ x : ℝ, 2 ≤ x → x ^ 4 / 2 + x ≤ x ^ 2 * (x ^ 2 - x + 1) := by
-    intro x hx
-    have ht : 0 ≤ x - 2 := by linarith
-    nlinarith [pow_nonneg ht 2, pow_nonneg ht 3, pow_nonneg ht 4, ht]
-  have polyQ : ∀ x : ℚ, 2 ≤ x → x ^ 4 / 2 + x ≤ x ^ 2 * (x ^ 2 - x + 1) := by
-    intro x hx
-    have ht : 0 ≤ x - 2 := by linarith
-    nlinarith [pow_nonneg ht 2, pow_nonneg ht 3, pow_nonneg ht 4, ht]
-  constructor
-  · intro _ q _hqprime hq2 n hn
-    subst hn
-    have hle : q ≤ q ^ 2 := Nat.le_self_pow (by norm_num) q
-    have hcast : ((q ^ 2 * (q ^ 2 - q + 1) : ℕ) : ℝ)
-        = (q : ℝ) ^ 2 * ((q : ℝ) ^ 2 - (q : ℝ) + 1) := by
-      rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_add, Nat.cast_sub hle, Nat.cast_pow, Nat.cast_one]
-    rw [hcast]
-    apply polyR
-    exact_mod_cast hq2
-  · intro _ q hq2
-    have hx : (2 : ℚ) ≤ (q : ℚ) := by exact_mod_cast hq2
-    exact polyQ (q : ℚ) hx
+  unfold Audit.A2686.claim_9 Audit.A2686s9.claim_1
+  dsimp only
+  have h : ∀ q : ℕ, 2 ≤ q →
+      (((q : ℚ) ^ 4) / 2 + (q : ℚ) ≤ (q : ℚ) ^ 2 * ((q : ℚ) ^ 2 - (q : ℚ) + 1) ↔
+        (q : ℝ) ^ (4 : ℕ) / 2 + (q : ℝ) ≤ ((q ^ 2 * (q ^ 2 - q + 1) : ℕ) : ℝ)) := by
+    intro q hq
+    have hq2 : q ≤ q ^ 2 := by
+      calc q = q * 1 := (Nat.mul_one q).symm
+        _ ≤ q * q := Nat.mul_le_mul_left q (Nat.le_trans (Nat.le_succ 1) hq)
+        _ = q ^ 2 := (sq q).symm
+    have hcast : ((q ^ 2 * (q ^ 2 - q + 1) : ℕ) : ℚ) =
+        (q : ℚ) ^ 2 * ((q : ℚ) ^ 2 - (q : ℚ) + 1) := by
+      rw [Nat.cast_mul, Nat.cast_add, Nat.cast_sub hq2, Nat.cast_pow, Nat.cast_one]
+    rw [← hcast]
+    constructor
+    · intro hl
+      have hl' : ((((q : ℚ) ^ 4) / 2 + (q : ℚ) : ℚ) : ℝ) ≤
+          (((q ^ 2 * (q ^ 2 - q + 1) : ℕ) : ℚ) : ℝ) := Rat.cast_le.mpr hl
+      push_cast at hl' ⊢
+      exact hl'
+    · intro hr
+      have hr' : ((((q : ℚ) ^ 4) / 2 + (q : ℚ) : ℚ) : ℝ) ≤
+          (((q ^ 2 * (q ^ 2 - q + 1) : ℕ) : ℚ) : ℝ) := by
+        push_cast at hr ⊢
+        exact hr
+      exact Rat.cast_le.mp hr'
+  exact ⟨fun H q hq => (h q hq).mp (H q hq), fun H q hq => (h q hq).mpr (H q hq)⟩
 
 end Sub.S2686s9
