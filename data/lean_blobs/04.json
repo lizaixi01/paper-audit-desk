@@ -51014,7 +51014,17 @@
   },
   "A8707.claim_9": {
    "original": "If $y \\geq B$, the robustness constraints between $\\mathcal{C}(B)$ and $\\mathcal{C}(y)$ are redundant.",
-   "plain": "在附录 A 的滑雪租赁线性规划 P 中（β ≤ γ），若 y ≥ B，则任何满足概率分布约束与一致性约束的 p 自动满足 B ≤ x ≤ y 范围内的所有鲁棒性约束 C(x)。"
+   "plain": "在附录 A 的滑雪租赁线性规划 P 中（β ≤ γ），若 y ≥ B，则任何满足概率分布约束与一致性约束的 p 自动满足 B ≤ x ≤ y 范围内的所有鲁棒性约束 C(x)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8707,
+     "verdict": "problem",
+     "note": "The paper's Lemma A.1 says: “If y ≥ B, the robustness constraints between C(B) and C(y) are redundant.” The LP construction is preceded by “We assume without loss of generality that β < γ; otherwise, the consistency requirement is redundant.” The Lean proposition correctly models the probability distribution, consistency inequality, and redundancy for every B ≤ x ≤ y, but it replaces the printed strict assumption β < γ by the weaker condition β ≤ γ, thereby including the boundary case excluded by the printed convention.",
+     "readback": "For every positive natural number B and natural number y with B ≤ y, and all reals β, γ with β ≤ γ, every nonnegative day-indexed probability distribution p on ℕ whose total mass is 1, if its expected ski-rental cost for a season of length y is at most β · min(B,y), then for every natural x with B ≤ x ≤ y its expected cost for a season of length x is at most γ · min(B,x).",
+     "at": "2026-12-21T08:26:47Z"
+    }
+   ]
   },
   "A8707.claim_10": {
    "original": "If $y \\ge 2B - 1$ and $\\mathcal{P}$ is feasible, then there exists a feasible solution to $\\mathcal{P}$ such that $p_i = 0$ for all $i \\geq y+1$.",
@@ -51029,6 +51039,32 @@
   "A8715.claim_6": {
    "original": "Let A and B be matrices of the same dimensions. If the row and column spaces of A and B are orthogonal, then ||A + B||_* = ||A||_* + ||B||_*.",
    "plain": "若同维实矩阵 A, B 的行空间与列空间分别正交，则 ||A + B||_* = ||A||_* + ||B||_*。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8715,
+     "verdict": "ok",
+     "note": "The paper states, \"If the row and column spaces of A and B are orthogonal, then ||A+B||_* = ||A||_*+||B||_*.\" The Lean hypotheses express orthogonality of the column spaces and row spaces, and its nuclear norm is the sum of all singular values; the nonsquare and zero-sized cases are harmless.",
+     "readback": "For every pair of real m-by-n matrices A and B, if every vector in the column space of A is orthogonal to every vector in the column space of B and every vector in the row space of A is orthogonal to every vector in the row space of B, then the nuclear norm of A+B equals the nuclear norm of A plus the nuclear norm of B.",
+     "at": "2026-12-21T08:26:47Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-21T08:26:47Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
