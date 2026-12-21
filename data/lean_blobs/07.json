@@ -47034,6 +47034,42 @@
   "A9184.claim_1": {
    "original": "For the code $\\mathcal{C}_{k-1}\\left(\\boldsymbol{\\alpha},\\boldsymbol{v},\\boldsymbol{\\eta}\\right)$ with $\\ell=0$, if $n\\geq2k+2\\geq 6$ and there exists some  $\\lambda\\in\\mathbb{F}_{q}^{*}$ such that $\\lambda u_{i}=v_{i}^{2}$ for $1 \\leq i \\leq n$, then the code $\\mathcal{C}_{k-1}\\left(\\boldsymbol{\\alpha},\\boldsymbol{v},\\boldsymbol{\\eta}\\right)$ is self-orthogonal.",
    "plain": "在论文全局约定下，取有限域 F 上的该类码，评价点彼此不同、各 v_i 非零，且 ℓ=0（因此 η₀≠0）。如果 k≥2、n≥2k+2，并存在非零 λ 使每个 i 都满足 λu_i=v_i²（其中 u_i=∏_{j≠i}(α_i−α_j)⁻¹），则该码自正交。计数器核对：此处印刷编号为 Theorem 4.7；不是按 theorem 的 label 名称推断。"
+  },
+  "A9186.claim_1": {
+   "original": "Fix $\\bx \\in \\C^n$ or $\\R^n$ and assume the $\\bz_i$'s are uniformly sampled on the sphere of radius $\\sqrt{n}$. Under the hypotheses of Theorem \\ref{teo:main}, the solution to \\eqref{eq:traceminnoisy} obeys ($\\|\\bX\\|_2$ is the Frobenius norm of $\\bX$) $\\|\\hat{\\bX} - \\bx\\bx^*\\|_2 \\le C_0 \\, \\epsilon$ for some positive numerical constant $C_0$. We also have $\\|\\hat{\\bx} - e^{i\\phi} \\bx\\|_2 \\le C_0 \\, \\min(\\|\\bx\\|_2, \\epsilon/\\|\\bx\\|_2)$ for some $\\phi \\in [0,2\\pi]$. Both these estimates hold with nearly the same probability as in the noiseless case.",
+   "plain": "实数与复数两种模型下，存在绝对常数 $c_0, \\gamma, C_0 > 0$，使得对任意 $n \\ge 1$、$m \\ge c_0 n \\log n$、信号 $\\bx$、噪声界 $\\epsilon \\ge 0$ 与满足 $\\|\\vct{\\nu}\\|_2 \\le \\epsilon$ 的噪声 $\\vct{\\nu}$，当 $\\bz_i$ 独立均匀采样于半径 $\\sqrt{n}$ 的球面且 $b_i = |\\langle \\bx, \\bz_i\\rangle|^2 + \\nu_i$ 时，以至少 $1 - 3 e^{-\\gamma m/n}$ 的概率存在含噪迹最小化规划 (1.8) 的最优解，且其任意最优解 $\\hat{\\bX}$ 满足 $\\|\\hat{\\bX} - \\bx\\bx^*\\|_F \\le C_0 \\epsilon$，同时其任意最大特征值对应的单位特征向量 $\\hat{\\bu}_1$ 给出 $\\hat{\\bx} = \\sqrt{\\hat{\\lambda}_1}\\hat{\\bu}_1$ 满足存在单位相位因子（实数 $s \\in \\{\\pm 1\\}$，复数 $e^{i\\phi}, \\phi \\in [0, 2\\pi]$）使在广义非负实数 $\\mathbb{R}_{\\ge 0} \\cup \\{\\infty\\}$（Lean `ENNReal`）中有 $\\mathrm{ofReal}(\\|\\hat{\\bx} - e^{i\\phi}\\bx\\|_2) \\le \\mathrm{ofReal}(C_0) \\min(\\mathrm{ofReal}(\\|\\bx\\|_2), \\mathrm{ofReal}(\\epsilon) / \\mathrm{ofReal}(\\|\\bx\\|_2))$。改用 `ENNReal` 避免了实数 `ℝ` 的 `ε/0 = 0` 约定：当 $\\bx = 0, \\epsilon > 0$ 时 $\\mathrm{ofReal}(\\epsilon)/0 = \\top$（`ENNReal.div_zero`），而 $\\min(0, \\top) = 0$，且此时 $\\hat{\\bX} = 0$ 为唯一最优解（最大特征值 $\\hat{\\lambda}_1 = 0$），左端 $\\|\\hat{\\bx}\\|_2 = 0 \\le 0$ 严格成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9186,
+    "at": "2026-12-21T09:37:38Z",
+    "module": "Audit.A9186",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9186.claim_4": {
+   "original": "Fix $\\delta > 0$. Then there are positive numerical constants $c_0$ and $\\gamma_0$ such that if $m \\ge c_0 \\, [\\delta^{-2} \\log \\delta^{-1}] \\, n$, $\\cA$ obeys the following property with probability at least $1 - 3 e^{-\\gamma_0 m\\delta^2}$: for any symmetric rank-2 matrix $\\bX$, $\\frac{1}{m} \\|\\cA(\\bX)\\|_1 \\ge 0.94 (1-\\delta) \\|\\bX\\|$.",
+   "plain": "按原文 'Fix $\\delta > 0$. Then there are positive numerical constants $c_0$ and $\\gamma_0$ ...' 将量词 $\\exists c_0, \\gamma_0 > 0$ 移入 $\\forall \\delta > 0$ 内部（逐 $\\delta$ 常数），已完整证明：对任意 $\\delta > 0$，存在 $c_0, \\gamma_0 > 0$，使得对任意 $n \\ge 1, m \\ge 1$，只要 $m \\ge c_0 [\\delta^{-2} \\log(\\delta^{-1})] n$，独立标准高斯测量算子 $\\cA$ 以至少 $1 - 3 e^{-\\gamma_0 m \\delta^2}$ 的概率对所有实对称秩 2 矩阵 $\\bX$ 满足 $m^{-1}\\|\\cA(\\bX)\\|_1 \\ge 0.94(1-\\delta)\\|\\bX\\|_{\\mathrm{op}}$。当 $\\delta \\ge 1$ 或 $n = 1$ 时事件为全空间；当 $0 < \\delta < 1, n \\ge 2$ 时，由精确解析界 $\\inf_{t\\in[0,1]} f(t) > 0.94$、Gaussian $\\chi^2$ 尾部与 $\\delta/100$-球面网并界直接证得。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9186,
+    "at": "2026-12-21T09:37:38Z",
+    "module": "Audit.A9186",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
