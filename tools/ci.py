@@ -969,8 +969,20 @@ def openalex_meta(pid, get=None):
             oa = record.get('openAccessPdf') or {}
             url = oa.get('url')
             if (record.get('isOpenAccess') is True and oa.get('status') in ('GOLD', 'HYBRID', 'BRONZE', 'DIAMOND')
-                    and _doi(ids.get('DOI')) == pid and isinstance(url, str) and url and url not in pdfs):
-                pdfs.insert(1, url)
+                    and _doi(ids.get('DOI')) == pid and isinstance(url, str) and url):
+                # 两个目录常给同一条失效的出版方链接。只为双方确认的开放出版版试 S2 公开副本。
+                paper = record.get('paperId')
+                published = any(x.get('pdf_url') == url and x.get('version') == 'publishedVersion'
+                                and x.get('is_oa') is True for x in locs)
+                if url not in pdfs:
+                    pdfs.insert(1, url)
+                if (published and _doi(w.get('doi')) == pid and not a2
+                        and oa.get('status') in ('GOLD', 'HYBRID', 'DIAMOND')
+                        and oa.get('license') in ('CC0', 'CCBY', 'CCBYSA', 'CCBYND', 'CCBYNC', 'CCBYNCSA', 'CCBYNCND')
+                        and isinstance(paper, str) and re.fullmatch(r'[0-9a-f]{40}', paper)):
+                    copy_url = f'https://pdfs.semanticscholar.org/{paper[:4]}/{paper[4:]}.pdf'
+                    if copy_url not in pdfs:
+                        pdfs.append(copy_url)
         except (ValueError, AttributeError):
             s2_unavailable = True
             a2 = None
@@ -978,7 +990,12 @@ def openalex_meta(pid, get=None):
     field = (((w.get('primary_topic') or {}).get('field') or {}).get('display_name')) or ''
     doi = _doi(str(w.get('doi') or ''))   # OpenAlex 的规范 DOI：同一篇的不同写法查重时算同一个
     source = (((w.get('primary_location') or {}).get('source') or {}).get('type')) or ''
+    korean_oa = doi == pid and any(
+        x.get('is_oa') is True and x.get('version') == 'publishedVersion'
+        and re.fullmatch(r'https://koreascience\.(?:or\.)?kr/article/JAKO[0-9]+\.pdf', str(x.get('pdf_url')))
+        for x in locs)
     return dict(title=title, year=w.get('publication_year'), field=field, abstract=' '.join(word for _, word in words),
+                korean_oa=korean_oa,
                 arxiv=arxiv, pdfs=pdfs, s2_unavailable=s2_unavailable, type=w.get('type') or '', source=source,
                 doi=doi if doi and is_doi(doi) else pid)
 
@@ -1053,7 +1070,22 @@ def norm_title(t):
     return re.sub(r'[\W_]+', '', str(t or '').lower())
 
 
-def open_pdf(urls, get=None):
+def oak_pdf(pid, url, get):
+    """仅用数字编号查询韩国 OAK 文章题录。核对主文 DOI 和文件名，不在引用列表中搜索。"""
+    match = re.fullmatch(r'https://oak\.go\.kr/repository/journal/([1-9][0-9]{0,9})/[A-Za-z0-9_-]+\.pdf', url)
+    if not match:
+        return False
+    code, page = get('https://oak.go.kr/central/journallist/journaldetail.do?article_seq=' + match[1])
+    if code != 200:
+        return False if code == 404 else None
+    head = page.partition('</head>')[0]
+    dois = re.findall(r'<meta\s+name="citation_doi"\s+content="([^"]+)"\s*/?>', head, re.I)
+    links = re.findall(r'<meta\s+name="citation_pdf_url"\s+content="([^"]+)"\s*/?>', head, re.I)
+    return (len(dois) == len(links) == 1 and _doi(dois[0]) == pid
+            and links[0] in (url, url.replace('https://', 'http://', 1)))
+
+
+def open_pdf(urls, get=None, failures=None):
     """第一个能下载到真 PDF 的地址：(地址, SHA-256)。都不行返回 None。"""
     import hashlib
     get = get or _get_bytes
@@ -1061,6 +1093,8 @@ def open_pdf(urls, get=None):
         code, data = get(url)
         if code == 200 and data[:5] == b'%PDF-':
             return url, hashlib.sha256(data).hexdigest()
+        if failures is not None:
+            failures.append(code if code != 200 else 422)
     return None
 
 
@@ -1219,6 +1253,7 @@ def update_doi(p, row):
     """补交与定时重试共用，保留原来的署名、说明和回执。"""
     original_doi = p['id']
     p.pop('preferred_pdf', None)
+    p.pop('pdf_failures', None)
     p.update(row)
     if not is_doi(p['id']):
         # 旧记录可能没有 requested_doi，保留原编号以便 status 跟踪。
@@ -1288,22 +1323,33 @@ def prepare_proposal(pid, props, retry=False, hint=None, preferred=None, deadlin
             import doi_pdf
             # 只访问目录给出的地址。用户输入只改变顺序，定时重试时重新核对。
             urls = [u for u in meta['pdfs'] if doi_pdf.address(u)]
-            if hint and hint not in urls and meta.get('s2_unavailable'):
+            first = hint or preferred
+            unavailable = meta.get('s2_unavailable')
+            if first and first not in urls and meta.get('korean_oa'):
+                verified = oak_pdf(pid, first, lambda u: _get(u, timeout=timeout(12)))
+                if verified:
+                    urls.append(first)
+                elif verified is None:
+                    unavailable = True
+            if hint and hint not in urls and unavailable:
                 return reject('全文目录暂时不可用，请稍后重试补交。', 'fault', paper=pid)
             if hint and hint not in urls:
-                return reject('该地址未匹配此 DOI 的 OpenAlex 或 Semantic Scholar 公开全文。请核对链接或去掉 --pdf。',
+                return reject('该地址未匹配此 DOI 的 OpenAlex、Semantic Scholar 或 OAK 公开全文。请核对链接或去掉 --pdf。',
                               'rejected', paper=pid, reason='unverified_pdf')
-            first = hint or preferred
             if first in urls:
                 urls.insert(0, urls.pop(urls.index(first)))
-            pdf = open_pdf(urls, get=lambda url: _get_bytes(url, timeout=timeout(30))) if retry else open_pdf(urls)
-            if not pdf and first and (first in urls or meta.get('s2_unavailable')):
+            failures = []
+            fetch = (lambda url: _get_bytes(url, timeout=timeout(30))) if retry else None
+            pdf = open_pdf(urls, get=fetch, failures=failures)
+            if not pdf and first and (first in urls or unavailable):
                 extra['preferred_pdf'] = first
             if pdf:
                 extra.update(pdf=pdf[0], pdf_sha256=pdf[1])
             else:
                 state = 'waiting_pdf' if meta['title'] else 'waiting_metadata'
                 extra.update(registry=meta.get('registry', 'OpenAlex'), requested_doi=pid)
+                if state == 'waiting_pdf':
+                    extra['pdf_failures'] = failures
     if not is_doi(pid):
         try:
             meta = arxiv_meta(pid)
