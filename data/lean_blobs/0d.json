@@ -47928,6 +47928,24 @@
   "A9116.claim_1": {
    "original": "If {α₁,…,αₙ₋₁}⊆F_q^*, then MGRSₙ,ₖ(α,v,η,1) is either MDS or NMDS.",
    "plain": "若 α₁,…,αₙ₋₁ 两两不同且非零，则按论文约定 q 为奇素数幂、2≤k≤n≤q，参数 t=1 的 MGRS 码不是 MDS 就是 NMDS（Lean 中 MDS 表示任取 k 列线性无关，NMDS 表示引理 2.1 的三项条件）。"
+  },
+  "A9134.claim_2": {
+   "original": "Let $A'=A + xx^T$, where $x\\in {\\mathbb R}^d, A, A'\\in {\\mathbb R}^{d\\times d}$, and all the eigenvalues $\\lambda_j,j=1,\\ldots, d$ of $A$ are greater than or equal to $1$. Then, the eigenvalues $\\lambda'_j, j=1,\\ldots, d$ of $A'$ can be arranged so that $\\lambda_j \\le \\lambda'_{j}$ for all $j$, and $x^TA^{-1}x \\le 10 \\sum_{j=1}^d \\frac{\\lambda'_j-\\lambda_j}{\\lambda_j}$.",
+   "plain": "修正 A8192.claim_10 审稿意见：移除原形式化中未在论文印出的对称性假设 `A.IsHermitian`，改用特征多项式因式分解表达一般实方阵 $A, A' \\in \\mathbb{R}^{d\\times d}$ 的全部特征值（含代数重数）。该印刷版命题实为假命题（refute_claim_2）：即使要求 $A$ 可在 $\\mathbb{R}$ 上对角化且特征值互异并满足 $\\|x\\|_2 < 1$，取 $d = 2$、$A = \\begin{pmatrix}1 & 100\\\\0 & 2\\end{pmatrix}$（特征多项式 $(X-1)(X-2)$，特征值 $1, 2 \\ge 1$）与 $x = (1/2, -1/2)^\\top$（$\\|x\\|_2^2 = 1/2 < 1$），则 $A' = A + xx^\\top$ 的特征多项式为 $X^2 - \\frac{7}{2}X + \\frac{111}{4} = (X - \\frac{7}{4})^2 + \\frac{395}{16}$，无任何实特征值，直接矛盾。（此外即便在对称情形下，若不补充 $\\|x\\|_2 \\le 1$，A8192 的 $A = \\operatorname{diag}(1,50), x=(50,50)$ 反例亦同样成立。）",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9134,
+    "at": "2026-12-21T05:58:15Z",
+    "module": "Audit.A9134",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
