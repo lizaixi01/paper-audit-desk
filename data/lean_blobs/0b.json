@@ -49287,11 +49287,31 @@
   },
   "A8655.claim_2": {
    "original": "Let k ≥ ℓ. If T^ℓ admits an (n,d)-packing b-coloring such that d + ⌊(b-1)/n⌋ ≤ 2^ℓ, then χ_ρ^{d,n}(S^k) ≤ b.",
-   "plain": "对自然数 k,ℓ,b,n,d：n≥1、d≥1、ℓ≤k；若 T^ℓ（印刷版 S^ℓ 加极端顶点间三条边）存在 (n,d)-packing b-着色（s_i=n+⌊(i-1)/d⌋，照印刷版保留 (n,d) 写法），且 d+⌊(b-1)/n⌋≤2^ℓ，则 S^k 存在 (d,n)-packing b-着色，即 χ_ρ^{d,n}(S^k)≤b。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+   "plain": "对自然数 k,ℓ,b,n,d：n≥1、d≥1、ℓ≤k；若 T^ℓ（印刷版 S^ℓ 加极端顶点间三条边）存在 (n,d)-packing b-着色（s_i=n+⌊(i-1)/d⌋，照印刷版保留 (n,d) 写法），且 d+⌊(b-1)/n⌋≤2^ℓ，则 S^k 存在 (d,n)-packing b-着色，即 χ_ρ^{d,n}(S^k)≤b。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8655,
+     "verdict": "problem",
+     "note": "The printed lemma says “If T^ell admits an (n,d)-packing b-coloring such that d+floor((b−1)/n)≤2^ell, then χρ^{d,n}(S^k)≤b,” and the Lean correctly preserves the swapped (n,d) versus (d,n) and the displayed bound. However, Lean's `IsPackingColoring` does not require a k-coloring to be onto, contrary to the paper's explicit definition. Moreover, `sierpStepPrinted` silently changes the printed exponent `n−1` into equal tail lengths, and its `a=b` cross-edge clause makes every generated edge degenerate, so `SGraph` is empty rather than the printed graph.",
+     "readback": "For all natural numbers k, l, b, n, d with 1≤n and 1≤d, if l≤k, if T^l admits a coloring into b available colors whose same-color pairs are separated by more than n + floor((i−1)/d) for color i, and if d + floor((b−1)/n) ≤ 2^l, then S^k admits a coloring into b available colors whose same-color pairs are separated by more than d + floor((i−1)/n).",
+     "at": "2026-12-21T07:26:52Z"
+    }
+   ]
   },
   "A8655.claim_4": {
    "original": "If k ≥ 2 and n ≥ 2, then χ_ρ^{1,n}(S^k) = 4 if k ≥ 3 and n=2, and 3 otherwise.",
-   "plain": "对自然数 k,n：2≤k、2≤n。若 3≤k 且 n=2，则印刷版 S^k 的 (1,n)-packing 色数恰为 4；否则恰为 3。s_i=1+⌊(i-1)/n⌋。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+   "plain": "对自然数 k,n：2≤k、2≤n。若 3≤k 且 n=2，则印刷版 S^k 的 (1,n)-packing 色数恰为 4；否则恰为 3。s_i=1+⌊(i-1)/n⌋。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8655,
+     "verdict": "problem",
+     "note": "The printed theorem is “If k ≥ 2 and n ≥ 2, then χρ^{1,n}(S^k) = 4 if k≥3 and n=2, and 3 otherwise.” The quantifier range and piecewise cases in Lean match, but all its S^k instances use the faulty `sierpStepPrinted` construction, which both alters the printed `n−1` exponent and collapses cross-edges to degenerate self-pairs. Its colorings also need not be onto as the paper's definition requires.",
+     "readback": "For all natural numbers k and n with k≥2 and n≥2, the Lean graph S^k has (1,n)-packing chromatic number 4 when k≥3 and n=2, and has (1,n)-packing chromatic number 3 in every other allowed case, with same-color separation at least strictly greater than 1 + floor((i−1)/n) for color i.",
+     "at": "2026-12-21T07:26:52Z"
+    }
+   ]
   },
   "A8657.claim_17": {
    "original": "For Q primes outside {2,3,5}, gamma(A5 x C2 x E_Q) - 9/2 = (sum of 1/(q+1)) - 4/9, with the three comparisons sum < 4/9, sum = 4/9, sum > 4/9 equivalent to gamma < 9/2, gamma = 9/2, gamma > 9/2 respectively.",

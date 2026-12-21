@@ -52290,7 +52290,17 @@
   },
   "A8655.claim_3": {
    "original": "If k ≥ 5, then χ_ρ(S^k) = 8.",
-   "plain": "对任意 k≥5，印刷版 S^k 的 packing 色数恰为 8：存在 8 色 packing 着色且少于 8 色不存在。packing 即 (1,1)-packing。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。"
+   "plain": "对任意 k≥5，印刷版 S^k 的 packing 色数恰为 8：存在 8 色 packing 着色且少于 8 色不存在。packing 即 (1,1)-packing。修复说明（照 desk-ai 的 why）：S^k 改用原文 §2 印刷版边集定义 E(S^k)={{is,it}:i∈[3]_0,{s,t}∈E(S^{k-1})}∪{{ij^{k-1},ji^{n-1}}:i,j∈[3]_0,i=j}，即连接边条件照印刷版取 i=j（而非静默改成的 i≠j）；ji^{n-1} 中的 n 原文未定义，作为 S^k 的顶点其长度须为 k，故尾长取 k-1。于是 i=j 时连接边两端同为常词 i^k，只是环，印刷版 S^k 无边。着色定义与原表单相同。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8655,
+     "verdict": "problem",
+     "note": "The paper states “If k ≥ 5, then χρ(S^k)=8.” The Lean graph is not the printed Sierpinski graph: the second clause of `sierpStepPrinted` enforces `a=b`, while equal tail length silently replaces the printed `n−1` exponent, and no nondegenerate cross-edge is produced, leaving the graph empty. Lean also omits the paper's global requirement that a k-coloring be onto all k colors.",
+     "readback": "For every natural number k≥5, the Lean graph S^k has packing chromatic number exactly 8 for the sequence s_i = i, meaning it admits an 8-color packing with available colors 1,…,8 and admits no packing with fewer than 8 available colors.",
+     "at": "2026-12-21T07:26:52Z"
+    }
+   ]
   },
   "A8657.claim_6": {
    "original": "For nilpotent N with d_p = sigma_p(N), gamma(A5 x N) = 5/(4 d_2+1) + 10/(3 d_3+1) + 6/(5 d_5+1) + sum over new primes q of 1/(d_q+1); the difference from 9/2 is the sum of the three old-prime deviations plus the new-prime sum; and gamma(A5 x N) = 9/2 iff the new-prime sum equals the total old-prime defect.",
@@ -52358,7 +52368,17 @@
   },
   "A8665.claim_4": {
    "original": "Let G be isomorphic to C_{n_1} + ... + C_{n_r} with invariant factors 1 < n_1 | ... | n_r, and let 1 <= k <= |G| - 1. Then |N(G, k)| = |N(G, |G| - k)| if and only if at least one of the following holds: (i) |G| is odd; (ii) r >= 2 and 2 | n_{r-1}; (iii) v_2(k) < v_2(n_r).",
-   "plain": "For a finite additive abelian group G presented by sorted invariant factors 1 < n_1 | ... | n_r (encoded as n : Fin r -> Nat with 1 < n i and n i | n j for i <= j, plus a nonempty additive equivalence G ≃+ (Fin r -> ZMod (n i))), and 0 < k <= |G| - 1, the number of zero-sum k-subsets equals the number of zero-sum (|G|-k)-subsets if and only if: |G| is odd, or n_{r-1} is even (identified by an index i with i.val + 2 = r), or the 2-adic valuation of k is smaller than that of n_r (identified by an index i with i.val + 1 = r, with v_2 written as padicValNat 2). The existential-index formulation avoids dependent r-2 / r-1 index arithmetic. When r = 0 the group is trivial and 0 < k <= 0 is impossible, so the claim is vacuous there. Status: NOT proved (see REPORT.md for the blocker)."
+   "plain": "For a finite additive abelian group G presented by sorted invariant factors 1 < n_1 | ... | n_r (encoded as n : Fin r -> Nat with 1 < n i and n i | n j for i <= j, plus a nonempty additive equivalence G ≃+ (Fin r -> ZMod (n i))), and 0 < k <= |G| - 1, the number of zero-sum k-subsets equals the number of zero-sum (|G|-k)-subsets if and only if: |G| is odd, or n_{r-1} is even (identified by an index i with i.val + 2 = r), or the 2-adic valuation of k is smaller than that of n_r (identified by an index i with i.val + 1 = r, with v_2 written as padicValNat 2). The existential-index formulation avoids dependent r-2 / r-1 index arithmetic. When r = 0 the group is trivial and 0 < k <= 0 is impossible, so the claim is vacuous there. Status: NOT proved (see REPORT.md for the blocker).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8665,
+     "verdict": "ok",
+     "note": "The paper states: “Let G≅C_{n_1}⊕...⊕C_{n_r} ... and k a positive integer with k≤|G|-1. Then ... if and only if one of the following conditions holds: |G| is odd; r≥2 and 2|n_{r-1}; v_2(k)<v_2(n_r).” Lean models the direct sum as a product over Fin r, keeps 1<n_i and the divisibility chain, and the index conditions i.val+2=r and i.val+1=r select respectively n_{r-1} and n_r. The positivity assumptions ensure that the 2-adic valuations and the natural-number subtraction are used only at meaningful arguments.",
+     "readback": "Let G be a finite additive commutative group isomorphic to a product of cyclic groups with positive orders n_1,...,n_r satisfying 1<n_1|...|n_r. For every positive k ≤ |G|-1, the count of zero-sum k-subsets equals the count of zero-sum (|G|-k)-subsets if and only if |G| is odd, or r≥2 and n_{r-1} is even, or v_2(k) < v_2(n_r).",
+     "at": "2026-12-21T07:26:52Z"
+    }
+   ]
   },
   "A8681.claim_4": {
    "original": "With the notation of Theorem 4.1, t >= h_E(C)-1.",

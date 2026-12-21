@@ -51414,7 +51414,17 @@
   },
   "A8676.claim_1": {
    "original": "Lemma 2.1. Let H be a monoid. 2. Suppose that H is atomic. Then H is either half-factorial or for every N ∈ N there is an element a_N ∈ H such that |L(a_N)| > N.",
-   "plain": "Monoid H。IsAtomicMonoid H：每个 a≠1 都有分解成有限个 Irreducible 元素的 List（l.prod=a）。lengthsSet a = {n | 存在一个 Irreducible 分解 l，l.prod=a 且 l.length=n}。HalfFactorial H = 所有 lengthsSet a 都是 Subsingleton（即每个元素的分解长度唯一）。claim_1：若 H atomic，则 H half-factorial 或 ∀N, ∃a, N < (lengthsSet a).ncard。只写 Lemma 2.1 第 2 部分；第 1 部分（ACC 条件）在 skipped。"
+   "plain": "Monoid H。IsAtomicMonoid H：每个 a≠1 都有分解成有限个 Irreducible 元素的 List（l.prod=a）。lengthsSet a = {n | 存在一个 Irreducible 分解 l，l.prod=a 且 l.length=n}。HalfFactorial H = 所有 lengthsSet a 都是 Subsingleton（即每个元素的分解长度唯一）。claim_1：若 H atomic，则 H half-factorial 或 ∀N, ∃a, N < (lengthsSet a).ncard。只写 Lemma 2.1 第 2 部分；第 1 部分（ACC 条件）在 skipped。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8676,
+     "verdict": "problem",
+     "note": "Lemma 2.1(2) says: \"Suppose that H is atomic. Then H is either half-factorial or for every N in N there is an element a_N in H such that |L(a_N)| > N.\" The Lean version omits the paper's global requirement that monoids are cancelative, replaces 'non-unit' by 'not equal to 1' in atomicity, and does not use the paper's convention L(a)={0} for arbitrary units. More seriously, Mathlib's Set.ncard returns 0 for an infinite set, whereas the paper counts an infinite set of lengths as larger than every finite N; thus the Lean consequence can fail even when the printed consequence holds at an element with infinitely many factorization lengths. The use of all integers N including 0 instead of the paper's positive integers is a further range difference.",
+     "readback": "For every type H equipped with a monoid structure, if every element other than the identity 1 is a product of a finite list of Mathlib-irreducible elements, then either every element's set of factorization lengths has at most one element, or for every natural number N there exists an element a whose number of factorization lengths is greater than N; however, Set.ncard is the actual cardinal only when the set is finite and is defined to be 0 when it is infinite.",
+     "at": "2026-12-21T07:26:52Z"
+    }
+   ]
   },
   "A8702.claim_3": {
    "original": "main.tex L359–366. Let $Z_k$ be the random variable with value\n$n^{-1}\\rank(\\alpha_1\\alpha_2\\cdots\\alpha_k)$, where\n$\\alpha_1,\\alpha_2,\\dots,\\alpha_k$ are randomly selected members of $\\On$. Then\n\\[\nM_k=\\lim_{n\\to\\infty}\\E(Z_k)=1/(1+k)\\quad\\text{for all } k\\ge1.\n\\]",
