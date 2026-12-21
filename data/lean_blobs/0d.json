@@ -48253,6 +48253,120 @@
   "A9205.claim_1": {
    "original": "Let $G$ be a polymer graph with composed of monomers $\\{G_i\\}_{i=1}^k$. Then $SO(G)> \\sum_{i=1}^k SO(G_i)$.",
    "plain": "对由 k 个单体图通过逐次点粘合得到的连通聚合物图 G，整体 Sombor 指数严格大于各单体 Sombor 指数之和。Lean 中沿用既有形式化：用不交并图经顶点映射 pushGraph 识别顶点，要求每个单体连通、同一单体内映射保持单射、结果图连通。"
+  },
+  "A9224.claim_10": {
+   "original": "\\begin{lemma} For fixed $d,r$ there is a constant, $c$, such that\nfor $k\\ge 1$ we have that in $\\cgnd$\n$$\n\\E{\\irdtr{A}{k}} = g_0(k)+\\frac{g_1(k)}{n} + \\frac{g_2(k)}{n^2} + \\cdots\n+ \\frac{g_{r-1}(k)}{n^{r-1}} + {\\rm error},\n$$\nwhere\n$$\n|{\\rm error}| \\le  c (d-1)^{k-1}k^{4r+2}/n^{r}.\n$$\n\\end{lemma}",
+   "plain": "按规范化首访编号恢复 g_i，从所有可行闭不可约步行概率生成真实期望，保留原印对全正 k,n 的误差范围。"
+  },
+  "A9224.claim_12": {
+   "original": "\\begin{theorem}\\label{th:expansion_consequence}\nWith the same hypotheses as Theorem~\\ref{th:f_ivalues},\nwe have (in $\\cgnd$)\n\\begin{equation}\\label{eq:expansion_consequence}\n\\E{  \\sum_{i=2}^n \\lambda_i^k} \\le \\rho^k\n\\end{equation}\nfor all $k\\le h(n,r,d)$, with $h$ as above, where\n\\begin{equation}\\label{eq:rho}\n\\rho = 2\\sqrt{d-1}\\; \\Bigl( d/\\bigl( 2\\sqrt{d-1}\\,\\bigr) \\Bigr)^{1/(r+1)}\n\\left( 1 + \\frac{c\\log\\log n}{\\log n} \\right)\n\\end{equation}\nand $c$ depends only on $r,d$.\n\\end{theorem}",
+   "plain": "用排列图的实本征值和均匀平均，保留公式 ρ、h 及 C 量词在 n,k 之前。"
+  },
+  "A9224.claim_30": {
+   "original": "\\begin{lemma}\\label{lm:inclusion_order}\nLet $\\iota\\from \\tang\\to G$ be an inclusion of graphs, with\n$G$ connected.\nThen the order of $G$ is at least that of $\\tang$.\n\\end{lemma}",
+   "plain": "对非空源图的顶点与边注入，以跨边同步增长有限集证明，容许重边、任一类自环。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_30",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_36": {
+   "original": "\\begin{equation}\\label{eq:expansion_polynomials}",
+   "plain": "对每个正的生成元数给出一族统一多元系数，总次数至多 2i；对每个正长度、实际可行的编号走法重现其形式系数及真实对称概率，在每个 n≥k+1 时按 1/n 的幂列精确收敛。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_36",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_49": {
+   "original": "\\begin{theorem}\\label{th:crucial_cycle_count}\nLet $T$ by any type, with specified edge set partition\n$\\El$,$\\Ef$, and a $\\Pi$-lettering specified.  \nLet the edges be indexed so that\n$$\n\\El=\\{e_1,\\ldots,e_t\\}, \\qquad \\Ef=\\{e_{t+1},\\ldots,e_b\\}.\n$$\nThen there is a $c$, an\n$\\epsilon>0$, and\nan $S_0$ such\nthat the following is true for all $S\\ge S_0$.  Let\n$\\tset$ be a set of tangles containing all supercritical tangles included\nin a form of type $T$; e.g., by Lemma~\\ref{lm:inclusion_order} we may\ntake $\\tset$ to be any $r$-supercritical set for $r=\\ord(T)$.\nLet\n$$\nW_{\\widetilde T,S}(M_1,M_2) = \n% \\sum_{\\scriptstyle m_1+\\ldots+m_t=M_1\\atop\n% \\scriptstyle m_{t+1}+\\cdots+m_b=M_2} \n\\sum_{\\substack{ m_1+\\ldots+m_t=M_1\\\\\n% \\scriptstyle \nm_{t+1}+\\cdots+m_b=M_2\\\\ m_i\\ge 1}}\nW_{\\widetilde T}(\\vec m;S,\\tset),\n$$\nfor a $B$-new type, $\\widetilde T$, with $B>S$ and with $\\widetilde T$\nhaving edge set partition $\\El,\\Ef$.  Then\n$$\nW_{\\widetilde T,S}(M_1,M_2) \\le c (\\sqrt{d-1}-\\epsilon)^{(S_0+1)M_1+M_2}\n\\le c (\\sqrt{d-1}-\\epsilon)^{BM_1+M_2}.\n$$\n\\end{theorem}",
+   "plain": "任意类型、固定/长边划分、字母配对、Θ 超临界覆盖、B>S≥S₀、实际细分图合法选择闭走和两个指数界。W 的不同可行代表一致性及 §6 前段的 Θ 闭合约定还需独立证明读回。"
+  },
+  "A9224.claim_51": {
+   "original": "\\begin{lemma}\\label{lm:contract_distance_two}\nLet $u,v$ be vertices of distance two in a graph, $G$, \ni.e., there are no\nedges joining $u$ and $v$, but there is a $w$ with edges to each of\n$u,v$.  Let $G'$ be the graph obtained by identifying $u$ and $v$\nand deleting one of the edges from $w$ to $u$ (or to $v$) (so that the order\nof $G'$ is the same as that of $G$).\nThen $\\lambda_{\\ird{}}(G)\\le \\lambda_{\\ird{}}(G')$.\n\\end{lemma}",
+   "plain": "u,v 距离二，通过 w 选边时可删任一侧及其反向副本，允许重边；保留整个谱半径不等式。"
+  },
+  "A9224.claim_71": {
+   "original": "\\begin{proposition} There exist reals numbers $\\{\\mob_\\Omega\\}_{\\Omega\\in\n\\tset^+}$ such that for any $\\Omega'\\in\\tset^+$ we have\n$$\n\\sum_{\\Omega\\le\\Omega'} N(\\Omega,\\Omega')\\mob_\\Omega = 1.\n$$\n\\end{proposition}\n\\proof This is just generalized M\\\"obius inversion:  $\\tset^+$ is a\npartially ordered set, and given $\\Omega'$\nthere are only finitely many $\\Omega$\nwith $\\Omega<\\Omega'$.  Furthermore $N(\\Omega',\\Omega')$ is positive for\nall $\\Omega'$.  So we can inductively solve for $\\mob_\\Omega$.\n\\proofbox\n\nIt follows that\n\\begin{eqnarray}\\label{eq:mother1}\n\\E{\\chi_\\tset\\irdsel_{S,\\tset'}(G;k)} \n&=& \\sum_{(w,\\vec t\\>)\\in\\cw} \\E{\\chi_{(w;\\vec t\\;)}\\chi_\\tset} \\\\\n\\label{eq:mother2}\n&=& \\sum_{(w,\\vec t\\>)\\in\\cw}\n\\quad\\sum_{(\\Omega,\\sigma),\\Omega\\in\\tset^+}  \n\\E{\\chi_{(w;\\vec t\\;)}\\chi_{\\Omega,\\sigma}} \\mob_\\Omega,\n\\end{eqnarray}\nwhere $\\cw$ is the walk collection corresponding to the irreducible\n$(S,\\tset')$ selective walks.\n\n\\begin{lemma}\\label{lm:truncate}\nLet $\\cw_{<r}$  be those\nelements of $\\cw$ of order less than $r$,\nand similarly for $\\tset^+_{<r}$.\nIn equation~(\\ref{eq:mother2}), by replacing the summation over $\\cw$\nand $\\tset^+$ by summation over $\\cw_{<r}$ and $\\tset^+_{<r}$, the\ndifference is at most $C(d-1)^k n^{-r}k^{2r}$.\nFurthermore, the set $\\tset^+_{<r}$ is finite for each $r$.\n\\end{lemma}",
+   "plain": "PDF 第 84 页第一条独立编号等式。固定任意两组 tangles，把带有第一组出现指示的选择迹期望改写成逐条合法走法的真实概率和。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_71",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_77": {
+   "original": "\\begin{lemma}\\label{lm:main_sit}\nLet $G$ be a $d$-regular graph on $n$ vertices with $h$ half-loops.\nThen for all\nintegers $k\\ge 2$ we have\\footnote{\n\tFor $k=2$ the summation in the formula to follow is ignored, since it\n\tranges from $i=1$ to $i=\\lfloor(k-1)/2\\rfloor=0$.\n}\n$$\n\\irdtr{G}{k} = \\sit(G,k)+(d-2)\\sum_{i=1}^{\\lfloor(k-1)/2\\rfloor}(d-1)^{i-1}\n\\sit(G,k-2i)\n$$\n$$\n+ \\left\\{\\begin{array}{ll} 0 & \\mbox{if $k$ is even,}\\\\ (d-1)^{(k-3)/2}h &\n\\mbox{if $k$ is odd.} \\end{array}\\right.\n$$\nTherefore for all $k\\ge 4$ (and for $k=3$ when $h=0$) we have\n\\begin{equation}\\label{eq:sit_recur}\n\\irdtr{G}{k}-(d-1)\\irdtr{G}{k-2} = \\sit(G,k)-\\sit(G,k-2)\n\\end{equation}\n\\end{lemma}",
+   "plain": "按闭走唯一地去掉反向尾部，双射保留空和、半环校正和全部 k 范围。用配对有向弧在尾部递归时排除首两条候选弧的精确计数，得到两个原印系数公式。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_77",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_82": {
+   "original": "\\begin{theorem}\\label{th:magnify_cgnd}\nFor any $\\epsilon>0$ and even $d\\ge 4$ there is a $\\gamma>0$\nsuch that $G\\in\\cgnd$ is a $\\gamma$-spreader\nwith probability\n$1-O(n^{-\\taufund})$.\n\\end{theorem}",
+   "plain": "PDF 第 100 页 Theorem 12.3 明印 ε>0，结论没有用 ε。保留这一量词和正 γ、偶数 d≥4 及 \\(O(n^{-τ})\\) 的失败概率。"
+  },
+  "A9224.claim_88": {
+   "original": "the $\\sigma_i$ represent the near perfect matching and the $\\tau_i$\nrepresents the single completing half-loop for $\\sigma_i$.\n\nCoincidence is easily checked for all three models.\n\nWe address the issue of Simple Word Sum.  The word sum for $\\chnd$\nis the same as for $\\cgnd$.  For $\\cind$, the technique of Lemma~2.11\nof \\cite{friedman_random_graphs} reduces the matter to the irreducible\neigenvalues\nof a vertex with $d$ half-loops; since these eigenvalues are the\neigenvalues of a $d\\times d$ matrix which is $0$ on the diagonal and\n$1$'s elsewhere, the eigenvalues are $d-1$ with multiplicity $1$ and\n$-1$ with multiplicity $d-1$.  Hence the simple word sum of\nequation~(\\ref{eq:simple_word}) is given by \n\\begin{equation}\\label{eq:matching_walk}\n(d-1)^k Q_1(k)+(-1)^k Q_2(k)\n\\end{equation}\nwhere $Q_i$ are polynomials.\nFor $\\cjnd$ we can break the sum by how many half-loops are involved.\nFor a fixed set of half-loops involved in the irreducible word,\nthe sum is a convolution of functions of the form in\nequation~(\\ref{eq:matching_walk}), which by Theorem~\\ref{th:baby_convolute}\nis again super-{\\dtreelike}.\n",
+   "plain": "任意匹配字母端点与全部正长度，通过真实无自步转移及任意多元权的有限差分运算复原全部两个特征模态 (d−1)^k 与 (−1)^k。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_88",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_93": {
+   "original": "\nWe now establish Expansion with Error for the three models.\nEquation~(\\ref{eq:probability}) has the $\\chnd$ analogue\n$$\nP(w;\\vec t\\>) = \\prod_{i=1}^{d/2} \\frac{(n-a_i-1)!}{(n-1)!}.\n$$\nNow recall the proof of Theorem~\\ref{th:exp_polys}, especially\nequations~(\\ref{eq:g_rational}) and (\\ref{eq:error_term}).\nFor $\\chnd$, we have\n\\begin{equation}\\label{eq:chnd_form}\n\\Esymm(H)_n= n(n-1)\\cdots(n-v+1)\n\\prod_{i=1}^{d/2} \\frac{(n-a_i-1)!}{(n-1)!}.\n\\end{equation}\n$$\n= n^{v-e} g(1/n),\n$$\nwith $g$ as in equation~(\\ref{eq:g_rational})\nwith $b_1,\\ldots,b_v$ being $0,1,\\ldots,v-1$\nand $c_1,\\ldots,c_e$ being the collection of the sequences \n$1,2,\\ldots,a_i$.  Hence for a walk of length at most $k$ we have\n$$\n\\sum b_j+\\sum c_j \\le \\binom{k}{2}+\\binom{k+1}{2}=k^2.\n$$\nAccordingly Expansion with Error holds for $\\chnd$ with expansion polynomials\ndetermined by equation~(\\ref{eq:chnd_form}), and with\nerror term bounded by\n$$\ne^{rk/(n-k)}k^{2r};\n$$\nthis bound is $\\le ck^{r'}$ for all $k\\le n$ with $r'=2r$ and $c=e^r$.\n\nSimilarly for $\\cind$ we have the analogue\n$$\nP(w;\\vec t\\>) = \\prod_{i=1}^{d} \\frac{(n-a_i)\\oddf}{n\\oddf}.\n$$\nThe analysis goes through essentially as before; in the error bound\nwe have $\\sum b_j$ is again $\\binom{k}{2}$, but this time the\n$\\sum c_j$ is as large as\n$$\n1+3+5+\\cdots+(2k-1) = k^2\n$$\n(taking one $a_i=2k$ and the rest $0$).\nSo Expansion with Error holds for $\\cind$ with\nerror term bounded by\n$$\ne^{rk/n}\\left(k^2+\\binom{k}{2}\\right)^{r}\\le\ne^{rk/n}(2k)^{2r}.\n$$\n\n\nFor $\\cjnd$, consider a random $1$-regular graph, $G'$, consisting of a near\nperfect matching plus one complementing half-loop on the vertex set\n$\\intn$.  Notice that the\nnumber of such graphs is $n(n-1)\\oddf$.  Hence the probability of\noccurrence of a specified half-loop and $a$ other matchings in $G'$ is\n$$\n\\frac{(n-1-2a)\\oddf}{n(n-1)\\oddf} = \\frac{1}{n(n-2)\\cdots(n-2a)},\n$$\nand the probability of $a$ specified matchings (with no specified half-loop)\nis\n$$\n\\frac{(n-2a)(n-1-2a)\\oddf}{n(n-1)\\oddf} = \\frac{1}{n(n-2)\\cdots(n-2a-2)}.\n$$\nSo for any specification of half-loops in $H$, i.e., any fixing of each\n$a_{\\tau_i}$ to $0$ or $1$,\n$\\Esymm(H)_n$ is a polynomial in the $a_{\\sigma_i}$'s; this makes \n$\\Esymm(H)_n$ a polynomial\nin the $\\vec a$, namely\n$$\n\\sum_{I\\subset\\{1,\\ldots,d\\}} \\biggl(p_I(a_{\\sigma_1},\\ldots,a_{\\sigma_d})\n\\prod_{i\\in I} a_{\\tau_i}\n\\prod_{i\\notin I} (1-a_{\\tau_i})\\biggr).\n$$\nWe also see that, in the terminology above, $\\sum b_j = \\binom{k}{2}$ \nand $\\sum c_j \\le 2\\binom{k-1}{2}$.  Hence Expansion with Error holds",
+   "plain": "按固定点表示的实际近匹配样本空间，分普通弧与补足半环，保留同一展开与误差范围。"
   }
  }
 }
