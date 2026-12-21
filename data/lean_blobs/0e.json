@@ -48645,7 +48645,17 @@
   },
   "A8707.claim_13": {
    "original": "For all $B > 1$ and $x \\in [0, 1]$, the following inequality holds: $\\frac{1}{B}x - (1 + \\frac{1}{B-1})^{-1}((1 + \\frac{1}{B-1})^x - 1) \\ge 0$.",
-   "plain": "对任意实数 B > 1 与 x ∈ [0, 1]，成立不等式 (1/B) x - (1 + 1/(B-1))^{-1} ((1 + 1/(B-1))^x - 1) ≥ 0。"
+   "plain": "对任意实数 B > 1 与 x ∈ [0, 1]，成立不等式 (1/B) x - (1 + 1/(B-1))^{-1} ((1 + 1/(B-1))^x - 1) ≥ 0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8707,
+     "verdict": "ok",
+     "note": "The paper states: 'For all B > 1 and x in [0,1], ... >= 0.' The Lean statement matches the strict lower bound B > 1, the closed interval for x, the exact expression, and its non-strict nonnegativity conclusion; all denominators and the real power base are positive under B > 1.",
+     "readback": "For all real B and x with B > 1 and 0 <= x <= 1, the real number (1/B)*x - (1 + 1/(B - 1))^(-1) * ((1 + 1/(B - 1))^x - 1) is nonnegative.",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ]
   },
   "A7296s1.claim_1": {
    "original": "Let n be a positive integer. Then y_1(n,k;\\lambda)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j} j^{n}\\lambda^{j}."
@@ -48656,6 +48666,32 @@
   "A8715.claim_4": {
    "original": "The convex envelope of rank(X) on the set {X in R^{m x n} : ||X|| <= 1} is the nuclear norm ||X||_*.",
    "plain": "算子范数单位球 {X : ||X|| <= 1} 上秩函数 rank(X) 的凸包络（最大凸下界）恰好是核范数 ||X||_*。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8715,
+     "verdict": "ok",
+     "note": "The paper says, \"The convex envelope of rank{X} on the set {X∈R^{m×n} : ||X||≤1} is the nuclear norm ||X||_*.\" Lean spells out the definition of greatest convex lower bound by asserting convexity of the nuclear norm on the ball, nuclear norm ≤ rank on the ball, and that every convex g≤rank is pointwise ≤ the nuclear norm. These are exactly the required characterization.",
+     "readback": "For every m,n, on the operator-norm unit ball of m-by-n real matrices, the nuclear norm is convex, is no greater than the rank, and dominates every real-valued function on that ball which is convex there and pointwise no greater than the rank; equivalently, the nuclear norm is the greatest convex minorant and hence the convex envelope of rank on that ball.",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-21T08:46:19Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",

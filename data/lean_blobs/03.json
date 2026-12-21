@@ -47968,7 +47968,17 @@
   },
   "A8707.claim_2": {
    "original": "Any (randomized) algorithm for ski-rental with machine-learned prediction that achieves robustness $\\gamma$ must have consistency $\\beta \\ge \\gamma \\log(1 + \\frac{1}{\\gamma - 1})$. In particular, any (randomized) algorithm achieving robustness $\\gamma \\le 1/(1 - e^{-\\lambda})$ for the ski-rental with machine-learned prediction problem must have consistency $\\beta \\ge \\lambda / (1 - e^{-\\lambda})$.",
-   "plain": "对带预测滑雪租赁问题的任何随机算法，若其达到 γ-鲁棒性与 β-一致性，则必然满足 β ≥ γ log(1 + 1/(γ - 1))；特别地，对任意 λ > 0，若 γ ≤ 1/(1 - e^{-λ})，则 β ≥ λ/(1 - e^{-λ})。"
+   "plain": "对带预测滑雪租赁问题的任何随机算法，若其达到 γ-鲁棒性与 β-一致性，则必然满足 β ≥ γ log(1 + 1/(γ - 1))；特别地，对任意 λ > 0，若 γ ≤ 1/(1 - e^{-λ})，则 β ≥ λ/(1 - e^{-λ})。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8707,
+     "verdict": "ok",
+     "note": "The paper states that an algorithm achieving robustness gamma must have consistency beta >= gamma log(1 + 1/(gamma - 1)), and that robustness gamma <= 1/(1 - exp(-lambda)) forces beta >= lambda/(1 - exp(-lambda)). The Lean statement gives both assertions. In the first expression gamma > 1 is forced by nontrivial robustness of a randomized ski-rental algorithm, and in the second lambda > 0 makes the denominator positive, so the real-log and division conventions do not introduce junk cases.",
+     "readback": "The proposition has two parts. First, for every randomized ski-rental strategy represented by a nonnegative probability distribution over positive purchase days, every real gamma for which the expected cost is at most gamma times the offline optimum for all B, actual length x, and prediction y, and every real beta for which the expected cost under perfect prediction is at most beta times the offline optimum, one has beta >= gamma * log(1 + 1/(gamma - 1)). Second, for every positive real lambda and every such strategy, if it is gamma-robust with gamma <= 1/(1 - exp(-lambda)) and beta-consistent, then beta >= lambda/(1 - exp(-lambda)).",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ]
   },
   "A7296s4.claim_1": {
    "original": "y_3(n,k;\\lambda;a,b)=\\sum_{j=0}^{k}\\sum_{m=0}^{n}\\binom{n}{m}a^{m}b^{n-m}y_1(m,j;\\lambda)S_2(n-m,k-j)."
@@ -47981,7 +47991,17 @@
   },
   "A8731.claim_6": {
    "original": "Let $\\psi$ be a potential. The regret of {\\sc osmd} with $F=F_{\\psi}$ and any non-negative unbiased loss estimate $\\tilde{z}_t$ satisfies $$R_n \\leq \\frac{\\sup_{a \\in \\cA} F(a) - F(x_1)}{\\eta} + \\frac{\\eta}{2} \\sum_{t=1}^n \\sum_{i=1}^d \\E \\frac{\\tilde{z}_t(i)^2}{(\\psi^{-1})'(x_t(i))} .$$ In particular, with the estimate \\eqref{eq:semibanditestimate}, $\\psi(x) = (- x)^{-q}$, $q>1$, and $\\eta= \\sqrt{\\frac{2}{q-1} \\frac{m^{1 - 2/q}}{d^{1 - 2/q}} \\frac{1}{n}}$, $$R_n \\leq q \\sqrt{\\frac{2}{q-1} m d n}~.$$ With $q=2$ this gives $$R_n \\leq 2 \\sqrt{2 m d n}~.$$",
-   "plain": "For any 0-potential psi, OSMD with F = F_psi and any non-negative unbiased loss estimate z_tilde_t satisfies R_n <= (sup_{a in A} F(a) - F(x_1))/eta + (eta/2) * sum_{t=1}^n sum_{i=1}^d E[z_tilde_t(i)^2 / (psi^(-1))'(x_t(i))]. In particular, with the semi-bandit estimate (4), psi(x) = (-x)^(-q) for q > 1, and eta = sqrt((2/(q-1)) * (m^(1-2/q)/d^(1-2/q)) / n), R_n <= q * sqrt((2/(q-1)) m d n); with q = 2 this gives R_n <= 2 sqrt(2 m d n)."
+   "plain": "For any 0-potential psi, OSMD with F = F_psi and any non-negative unbiased loss estimate z_tilde_t satisfies R_n <= (sup_{a in A} F(a) - F(x_1))/eta + (eta/2) * sum_{t=1}^n sum_{i=1}^d E[z_tilde_t(i)^2 / (psi^(-1))'(x_t(i))]. In particular, with the semi-bandit estimate (4), psi(x) = (-x)^(-q) for q > 1, and eta = sqrt((2/(q-1)) * (m^(1-2/q)/d^(1-2/q)) / n), R_n <= q * sqrt((2/(q-1)) m d n); with q = 2 this gives R_n <= 2 sqrt(2 m d n).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8731,
+     "verdict": "ok",
+     "note": "The paper states: “The regret of OSMD with F=Fψ and any non-negative unbiased loss estimate z̃_t satisfies” the displayed bound, and then gives the same q-parameter choice and the q=2 specialization. The Lean formalization preserves the expectation placement, the denominator (ψ^{-1})′(x_t(i)), the step sizes, the square-root factors, and the printed constants. Positive coordinates and x_i>0 keep the inverse derivative away from a degenerate boundary.",
+     "readback": "The claim is a conjunction of three statements. First, for every nonempty combinatorial action set of binary vectors of common weight m, every 0-potential ψ and every positive step size η, any unbiased nonnegative OSMD run using Fψ satisfies the stated regret bound with supremum over A and the expected sum of coordinatewise squared estimates divided by (ψ^{-1})′(x_t(i)). Second, for ψ(x)=(-x)^{-q}, q>1, with the stipulated step size and the semi-bandit estimate z_t(i)a_t(i)/x_t(i), the regret is at most q√(2mdn/(q−1)); third, for q=2 with η=√(2/n), the regret is at most 2√(2mdn).",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ]
   },
   "A3500s17.claim_1": {
    "original": "Note that the hypercube $\\Q_n$ has $2^n$ vertices（引言第6行）"
