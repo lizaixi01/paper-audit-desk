@@ -36113,8 +36113,8 @@
   "manganese-ds": {
    "user": "manganese-ds",
    "points": 1458.34,
-   "todo": 31,
-   "wait": 260,
+   "todo": 24,
+   "wait": 267,
    "done": 0,
    "act_papers": 17,
    "claimed": 0,
@@ -37349,52 +37349,45 @@
      "title": "PhaseLift: Exact and Stable Signal Recovery from Magnitude Measurements via Convex Programming",
      "rows": [
       {
-       "id": "A8161.claim_12",
-       "k": "disputed",
-       "label": "Theorem 4.4",
-       "why": "The paper says “Suppose that there exists V and c such that for all k ≥ 3, … V c_0^{k-2},” while the bound itself uses c_0. The Lean statement quantifies only c0 and silently identifies the printed c with c_0; under the as-printed rule this evident typo should not be repaired silently. The rest of t"
-      },
-      {
-       "id": "A8161.claim_13",
-       "k": "disputed",
-       "label": "Lemma 5.1",
-       "why": "The paper says: \"Fix delta > 0. Then there are positive numerical constants c0 and gamma0 such that if ...\". Thus the printed order fixes delta first and introduces the constants afterwards, so the constants are not required to work uniformly for all delta; the Lean proposition instead chooses one p"
-      },
-      {
-       "id": "A8161.claim_2",
-       "k": "disputed",
-       "label": "Theorem 1.2",
-       "why": "The paper gives the estimate “‖xhat − e^{iφ} x‖_2 ≤ C0 min(‖x‖_2, ε/‖x‖_2)” without excluding the zero signal. Lean also allows x = 0, where its real division convention makes ε / 0 equal 0 rather than treating the printed quotient as undefined; thus the proposition silently invokes the division-by-"
-      },
-      {
-       "id": "A8161.claim_3",
-       "k": "disputed",
-       "label": "Lemma 2.1",
-       "why": "The printed hypothesis says “for all positive semidefinite matrices X” and “for all matrices X ∈ T” with strict inequalities, without excluding X = 0. At X = 0 those strict inequalities are false, so Lean adds X ≠ 0 to both universal quantifiers, silently repairing the printed statement. This change"
-      },
-      {
-       "id": "A8161.claim_4",
-       "k": "disputed",
-       "label": "Lemma 2.2",
-       "why": "The paper says: “Any feasible matrix H such that tr(H) ≤ 0 must obey ||H_T||_2 ≤ sqrt(17/16)||H_T||.” The Lean proposition also imports the ambient strict inequalities from Lemma 2.1, but adds X≠0 to both of them. As printed, those inequalities are required “for all positive semidefinite matrices X”"
-      },
-      {
-       "id": "A8161.claim_6",
-       "k": "disputed",
-       "label": "Lemma 3.2",
-       "why": "The paper says: “Fix δ>0. Then there are positive numerical constants c₀ and γ₀ such that if m ≥ c₀[δ^{-2} log δ^{-1}]n…”. Thus the printed quantifier order is that for each δ there exist c₀ and γ₀, whereas the Lean proposition places ∃c₀∃γ₀ outside the universal quantifier over δ and therefore dema"
-      },
-      {
-       "id": "A8161.claim_7",
-       "k": "disputed",
-       "label": "Lemma 3.3",
-       "why": "The paper's Lemma 3.3 says: 'Let Z1 and Z2 be independent N(0,1) variables and t ∈ [0,1]. We have E |Z1^2 - t Z2^2| = f(t).' The Lean proposition is instead a generic empirical-mean concentration inequality for iid subexponential variables, with no Gaussian pair, absolute squares, or t. It also divi"
-      },
-      {
        "id": "A8161.claim_8",
        "k": "disputed",
        "label": "Lemma 3.4",
        "why": "The supplied paper has no numbered Lemma 3.4. Its Lemma 3.3 states: 'Let Z1 and Z2 be independent N(0,1) variables and t ∈ [0,1]. We have E |Z1^2 - t Z2^2| = f(t), where f(t) is given by (eq:f).' The Lean content matches that Gaussian expectation claim rather than any Lemma 3.4, while the batch sepa"
+      },
+      {
+       "id": "A9186.claim_1",
+       "k": "pending",
+       "label": "Theorem 1.2"
+      },
+      {
+       "id": "A9186.claim_2",
+       "k": "pending",
+       "label": "Lemma 2.1"
+      },
+      {
+       "id": "A9186.claim_3",
+       "k": "pending",
+       "label": "Lemma 2.2"
+      },
+      {
+       "id": "A9186.claim_4",
+       "k": "pending",
+       "label": "Lemma 3.2"
+      },
+      {
+       "id": "A9186.claim_5",
+       "k": "pending",
+       "label": "Lemma 3.3"
+      },
+      {
+       "id": "A9186.claim_6",
+       "k": "pending",
+       "label": "Theorem 4.4"
+      },
+      {
+       "id": "A9186.claim_7",
+       "k": "pending",
+       "label": "Lemma 5.1"
       },
       {
        "id": "A8161.claim_1",
@@ -37446,6 +37439,57 @@
       "Theorem 4.4",
       "Lemma 5.1"
      ],
+     "history": [
+      {
+       "id": "A8161.claim_12",
+       "label": "Theorem 4.4",
+       "why": "The paper says “Suppose that there exists V and c such that for all k ≥ 3, … V c_0^{k-2},” while the bound itself uses c_0. The Lean statement quantifies only c0 and silently identifies the printed c with c_0; under the as-printed rule this evident typo should not be repaired silently. The rest of the theorem is represented faithfully.",
+       "replacement": "A9186",
+       "matched": true
+      },
+      {
+       "id": "A8161.claim_13",
+       "label": "Lemma 5.1",
+       "why": "The paper says: \"Fix delta > 0. Then there are positive numerical constants c0 and gamma0 such that if ...\". Thus the printed order fixes delta first and introduces the constants afterwards, so the constants are not required to work uniformly for all delta; the Lean proposition instead chooses one pair c0,gamma0 before quantifying over every delta. The complex Gaussian model, Hermitian rank-2 restriction, measurement bound, probability, and two inequalities otherwise match the printed lemma.",
+       "replacement": "A9186",
+       "matched": true
+      },
+      {
+       "id": "A8161.claim_2",
+       "label": "Theorem 1.2",
+       "why": "The paper gives the estimate “‖xhat − e^{iφ} x‖_2 ≤ C0 min(‖x‖_2, ε/‖x‖_2)” without excluding the zero signal. Lean also allows x = 0, where its real division convention makes ε / 0 equal 0 rather than treating the printed quotient as undefined; thus the proposition silently invokes the division-by-zero default. Apart from this zero-norm junk-value issue, the noisy optimization, sphere radius, Frobenius bound, and global-phase estimate are represented faithfully.",
+       "replacement": "A9186",
+       "matched": true
+      },
+      {
+       "id": "A8161.claim_3",
+       "label": "Lemma 2.1",
+       "why": "The printed hypothesis says “for all positive semidefinite matrices X” and “for all matrices X ∈ T” with strict inequalities, without excluding X = 0. At X = 0 those strict inequalities are false, so Lean adds X ≠ 0 to both universal quantifiers, silently repairing the printed statement. This changes the range of the quantifiers and violates the as-printed requirement, even though it makes the hypotheses satisfiable.",
+       "replacement": "A9186",
+       "matched": true
+      },
+      {
+       "id": "A8161.claim_4",
+       "label": "Lemma 2.2",
+       "why": "The paper says: “Any feasible matrix H such that tr(H) ≤ 0 must obey ||H_T||_2 ≤ sqrt(17/16)||H_T||.” The Lean proposition also imports the ambient strict inequalities from Lemma 2.1, but adds X≠0 to both of them. As printed, those inequalities are required “for all positive semidefinite matrices X” and all X∈T, which is impossible at X=0 because both sides are zero; the Lean silently corrects this printed defect and changes the quantifier range.",
+       "replacement": "A9186",
+       "matched": true
+      },
+      {
+       "id": "A8161.claim_6",
+       "label": "Lemma 3.2",
+       "why": "The paper says: “Fix δ>0. Then there are positive numerical constants c₀ and γ₀ such that if m ≥ c₀[δ^{-2} log δ^{-1}]n…”. Thus the printed quantifier order is that for each δ there exist c₀ and γ₀, whereas the Lean proposition places ∃c₀∃γ₀ outside the universal quantifier over δ and therefore demands constants uniform in δ. The rank-2 condition, coefficient 0.94(1−δ), threshold, and probability bound otherwise match.",
+       "replacement": "A9186",
+       "matched": true
+      },
+      {
+       "id": "A8161.claim_7",
+       "label": "Lemma 3.3",
+       "why": "The paper's Lemma 3.3 says: 'Let Z1 and Z2 be independent N(0,1) variables and t ∈ [0,1]. We have E |Z1^2 - t Z2^2| = f(t).' The Lean proposition is instead a generic empirical-mean concentration inequality for iid subexponential variables, with no Gaussian pair, absolute squares, or t. It also divides by K without requiring K > 0, so Lean's division-by-zero convention makes the bound trivial for K = 0.",
+       "replacement": "A9186",
+       "matched": true
+      }
+     ],
      "stages": [
       0,
       8,
@@ -37453,8 +37497,8 @@
       8,
       0
      ],
-     "todo": 8,
-     "wait": 8,
+     "todo": 1,
+     "wait": 15,
      "done": 0,
      "act": true
     },
