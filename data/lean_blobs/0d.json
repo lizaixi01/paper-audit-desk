@@ -46907,6 +46907,30 @@
   "A8192.claim_6": {
    "original": "$(Y_t; t = 0,\\ldots, T)$ is a super-martingale process with respect to filtration ${\\cal F}_t$.",
    "plain": "按原文（$R \\ge 0, 0 < \\delta < 1$）表述：过程 $Y_t = \\sum_{w=1}^t X_w$（$t = 0, \\ldots, T$）是关于过滤 $\\mathcal{F}_t$ 的上鞅。注：该印刷版命题实为假命题——在与 Lemma 3、4 相同的可实现无噪反例（$R=10^{-5} > 0, d=2, N=2, T=10^5, \\delta=1/2$）中，第 $T$ 步 $E^\\mu(T)$ 恒成立，故 $\\mathbb{E}[Y_T - Y_{T-1} \\mid \\mathcal{F}_{T-1}] = \\mathbb{E}[X_T \\mid \\mathcal{F}_{T-1}] > 0$，违反上鞅定义。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8192,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 引理5把只在估计事件成立时计入的遗憾减去两项补偿，逐轮累加为Y。由零到T要求适应且可积，给定前一轮信息的增量条件期望非正。 The paper states: '(Y_t; t = 0,...,T) is a super-martingale process with respect to filtration F_t.' The Lean spells out the super-martingale definition (adaptedness, integrability, non-positive conditional drift) with the paper's X_t and Y_t definitions, including the indicator of Emu(t) in regret'.",
+     "readback": "Under the same setup and v(t) = R sqrt(9 d log(t/delta)), the process Y_t = sum_{w=1}^t X_w, where X_w = regret'(w) - (3 g_w / p) s_{a(w)}(w) - 2 g_w / (p w^2) and regret'(w) = regret(w) if Emu(w) holds and 0 otherwise, is adapted to the filtration F_t, integrable, and satisfies E[Y_t - Y_{t-1} | F_{t-1}] <= 0 almost surely for all 1 <= t <= T; i.e. it is a super-martingale with respect to F_t.",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8192,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8192",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -46925,6 +46949,30 @@
   "A8192.claim_9": {
    "original": "Let $({\\cal F}'_t; t\\ge 0)$ be a filtration, $(m_t; t\\ge 1)$ be an $\\mathbb{R}^d$-valued stochastic process such that $m_t$ is $({\\cal F}'_{t-1})$-measurable, $(\\eta_t; t\\ge 1)$ be a real-valued martingale difference process such that $\\eta_t$ is $({\\cal F}'_t)$-measurable. For $t\\ge 0$, define $\\xi_t =\\sum_{\\tau=1}^t m_{\\tau}\\eta_{\\tau}$ and $M_t=I_d+\\sum_{\\tau=1}^t m_{\\tau}m_{\\tau}^T$, where $I_d$ is the $d$-dimensional identity matrix. Assume $\\eta_t$ is conditionally $R$-sub-Gaussian. Then, for any $\\delta'>0$, $t\\ge 0$, with probability at least $1-\\delta'$, $||\\xi_t||_{M_t^{-1}} \\le R\\sqrt{d\\ln\\left(\\frac{t+1}{\\delta'}\\right)}$, where $||\\xi_t||_{M_t^{-1}} = \\sqrt{\\xi_t^T M_t^{-1}\\xi_t}$.",
    "plain": "自归一化向量鞅集中不等式（声称由 Abbasi-Yadkori et al. 2011 定理 1 蕴含）。注：该印刷版命题实为假命题——不仅注释掉了 $\\|m_u\\|_2 \\le 1$ 条件，而且将正确的 $2\\ln(1/\\delta')$ 错写为 $d\\ln(1/\\delta')$；即使同时满足 $\\|m_\\tau\\|_2 \\le 1$ 与有界噪声 $|\\eta_\\tau| \\le 1$，取 $d=1, R=1, t=18, \\delta'=1/1000, m_\\tau=1$ 及独立 Rademacher $\\eta_\\tau \\in \\{-1,+1\\}$ 时，违背概率至少 $344/2^{18} \\approx 0.001312 > 0.001$。（正确版本 $R\\sqrt{d\\ln(t+1)+2\\ln(1/\\delta')}$ 已作为 Theorem 1 的辅助引理完整证出。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8192,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 引理8对可预测向量与条件次高斯鞅差的加权和，用单位阵加外积和的逆矩阵定义范数。每个固定时刻的界为R√(d ln((t+1)/δ′))，没有补入向量有界条件。 The paper states: 'Then, for any delta'>0, t>=0, with probability at least 1-delta', ||xi_t||_{M_t^{-1}} <= R sqrt(d ln((t+1)/delta'))'. The Lean keeps the (t+1) inside the log, the t >= 0 range (empty sum at t = 0), the sub-Gaussian hypothesis, and the M_t^{-1} norm; the conditional sub-Gaussian condition is encoded as conditional expectation of exp(lambda eta) bounded by exp(lambda^2 R^2/2).",
+     "readback": "For every d >= 1, every probability space with a filtration F', every adapted process m_t (F'_{t-1}-measurable) and martingale-difference process eta_t (F'_t-measurable) that is conditionally R-sub-Gaussian with R >= 0, and every delta' > 0 and t >= 0: with probability at least 1 - delta', the norm of xi_t = sum_{tau=1}^t eta_tau m_tau in the metric M_t^{-1}, where M_t = I_d + sum_{tau=1}^t m_tau m_tau^T, is at most R sqrt(d log((t+1)/delta')).",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8192,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8192",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
