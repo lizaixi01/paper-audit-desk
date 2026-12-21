@@ -48522,7 +48522,17 @@
   },
   "A8647.claim_1": {
    "original": "Let p_LP be the parameter of LP constraints. Let X be a spherical s-distance set in R^n with A(X) = {d_1, ..., d_s}. Then |X| <= max{1 + sum_{j=1}^s a_j | sum_{i=1}^s a_i G^n_k(d_i) >= -1 (k = 1, ..., p_LP), a_i >= 0}.",
-   "plain": "引理 4.2（Delsarte 线性规划界）的修正版：相对原表单 A2606.claim_10，补上原文 max 写法隐含的两个前提——LP 可行集的目标值有上界（BddAbove 假设，有界时上确界即原文的 max），以及 n 不小于 2（Gegenbauer 递推在 n=1、次数 2 时分母为零，球谐理论只在 n>=2 有意义）；其余（单位向量、内积集、约束、目标函数）与原文逐字一致。原陈述因无界实例被 sSup 约定为 0 而为假，属形式化缺陷，非论文错误。本修正陈述尚未证明，需后续接力。"
+   "plain": "引理 4.2（Delsarte 线性规划界）的修正版：相对原表单 A2606.claim_10，补上原文 max 写法隐含的两个前提——LP 可行集的目标值有上界（BddAbove 假设，有界时上确界即原文的 max），以及 n 不小于 2（Gegenbauer 递推在 n=1、次数 2 时分母为零，球谐理论只在 n>=2 有意义）；其余（单位向量、内积集、约束、目标函数）与原文逐字一致。原陈述因无界实例被 sSup 约定为 0 而为假，属形式化缺陷，非论文错误。本修正陈述尚未证明，需后续接力。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8647,
+     "verdict": "problem",
+     "note": "The printed lemma says: “Let X be a spherical s-distance set in R^n with A(X)={d_1,d_2,\\ldots,d_s}. Then |X|≤max {1+Σ a_j | … Σ a_i G_k^n(d_i)≥−1 …, a_i≥0}.” The Lean version adds the extra hypothesis BddAbove, writes sSup instead of the printed max, adds n≥2 and pL≥1, and omits the paper's declaration that s is positive. Under BddAbove the feasible set is nonempty and closed, so sSup does agree with the maximum when that added hypothesis holds; nevertheless the added boundedness and dimension restrictions are not in the printed result, while the printed positivity restriction on s has been lost.",
+     "readback": "For every natural number n, s and pL, every finite set X of unit vectors in R^n, and every function d:Fin s→R that bijectively enumerates the s distinct inner products of pairs of distinct vectors in X, if n≥2, pL≥1, and the set of feasible LP objective values y=1+Σa_i—where a_i≥0 and Σa_i G_{k}^{n}(d_i)≥−1 for k=1,…,pL—is bounded above, then |X| is at most the supremum of those feasible objective values.",
+     "at": "2026-12-21T05:52:57Z"
+    }
+   ]
   },
   "A8650.claim_2": {
    "original": "Any Boolean function that has bounded bias has trivial probabilistic communication complexity.",
@@ -48748,6 +48758,10 @@
      "effort": "high"
     }
    }
+  },
+  "A9131.claim_1": {
+   "original": "If $\\left\\{\\alpha_{1},\\ldots,\\alpha_{n-1}\\right\\}\\subseteq\\mathbb{F}_{q}^{*}$, then $\\mathrm{EMGRS}_{n,k}\\left(\\boldsymbol{\\alpha},\\boldsymbol{v},\\eta,1\\right)$ is either MDS or NMDS.",
+   "plain": "在论文全局约定的有限域参数下，若前 n−1 个评价点 α₁,…,αₙ₋₁ 都是非零元素，则参数为 t=1 的 EMGRS 码要么是 MDS，要么是 NMDS。Lean 用生成矩阵的任意 k 列线性无关表示 MDS，用引理 2.1 的三个条件表示 NMDS；保留论文对 α 两两不同、乘子 v 非零以及 2≤k≤n≤q 的全局假设。印刷版定义处 EMGRS 的下标与展示的 n+1 个坐标存在索引笔误；本条沿用既有形式化的 n 列生成矩阵约定，不改结论内容。审计台 missing 列表把这条写作 Proposition 4.3，但印刷版实际是 Theorem 4.3，故 label 按印刷版填写。"
   }
  }
 }
