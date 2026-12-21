@@ -51386,11 +51386,31 @@
   },
   "A8662.claim_10": {
    "original": "Let ell be prime and A a d-defect ell-oddtown in [n]. There is a constant C>0 such that if n >= C d log d then |A| <= (d+1)(n-2(ceil(log2(d+2))-1)).",
-   "plain": "Constant taken uniform in ell,d,n as produced by the proof (pp.11-13); bound over integers. Formalized but not proved: the proof uses Brooks' theorem (cited Theorem 8) and a rank/block-matrix argument."
+   "plain": "Constant taken uniform in ell,d,n as produced by the proof (pp.11-13); bound over integers. Formalized but not proved: the proof uses Brooks' theorem (cited Theorem 8) and a rank/block-matrix argument.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "problem",
+     "note": "The paper states: “There is a constant C>0 such that if n≥Cd log d then |A|≤(d+1)(n−2(⌈log₂(d+2)⌉−1)).” A d-defect family is allowed to have d=0—the paper itself discusses 0-defect oddtowns—but Real.log 0 is defined as 0 in Lean, so the Lean condition silently assigns a value to d log d at d=0 where the real logarithm is undefined. The integer subtraction and the globally quantified constant C otherwise match the printed theorem.",
+     "readback": "There is a positive real constant C such that, for every prime ell, all natural d and n, and every d-defect ell-oddtown A on an n-element set, if n≥C·d·log d then |A|≤(d+1)(n−2(ceil(log₂(d+2))−1)), with the right side evaluated using integer subtraction.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8661.claim_12": {
    "original": "SO(L_{q,1,k}) = (2qk - 5) sqrt 2 + 2k sqrt 13, where L_{q,1,k} is the polyphenylene (link of k cycles C_q) with contact distance 1.",
-   "plain": "Same polyphenylene construction as Theorem 3.4 with h = 1. The paper's formula is false for the degenerate case k = 1 (a single cycle has Sombor index 2q sqrt 2, not the printed value); a link of cycles implicitly has at least two cycles, so the statement assumes 3 <= q and 2 <= k."
+   "plain": "Same polyphenylene construction as Theorem 3.4 with h = 1. The paper's formula is false for the degenerate case k = 1 (a single cycle has Sombor index 2q sqrt 2, not the printed value); a link of cycles implicitly has at least two cycles, so the statement assumes 3 <= q and 2 <= k.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "ok",
+     "note": "The printed theorem gives SO(L_{q,1,k})=(2qk-5)√2+2k√13. Lean uses the same edge-linked cycles with adjacent contact vertices and the same formula; the restrictions q≥3 and k≥2 are implicit in a simple cycle and a link of at least two cycles.",
+     "readback": "For all natural q and k with q≠0, q≥3, and k≥2, the link of k copies of C_q whose contact vertices are at distance 1 has Sombor index (2qk-5)√2 + 2k√13.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8676.claim_1": {
    "original": "Lemma 2.1. Let H be a monoid. 2. Suppose that H is atomic. Then H is either half-factorial or for every N ∈ N there is an element a_N ∈ H such that |L(a_N)| > N.",

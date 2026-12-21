@@ -47658,15 +47658,45 @@
   },
   "A8662.claim_2": {
    "original": "Let A be a k-wise eventown on [n] for some k>=3. If |A| > (3/4)2^{floor(n/2)}+(k-1)n and n >= 2*ceil(log2(k-1))+4 then A is a subfamily of a family in Construction 1.",
-   "plain": "Stability theorem; size hypothesis multiplied by 4 to avoid fractions. This is the first new result of the paper."
+   "plain": "Stability theorem; size hypothesis multiplied by 4 to avoid fractions. This is the first new result of the paper.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "ok",
+     "note": "The paper states: “If |A|> (3/4)2^{⌊n/2⌋}+(k-1)n and n≥ 2⌈log₂(k-1)⌉+4 then A is a subfamily of a family in Construction 1.” The Lean version clears denominators to give 3·2^{n/2}+4(k−1)n<4|A|, which is exactly equivalent, and its formalization of both parts of Construction 1 matches the printed construction.",
+     "readback": "For all n and k with k≥3 and n≥2·ceil(log₂(k−1))+4, any k-wise eventown A on an n-element set with |A| strictly greater than (3/4)·2^{floor(n/2)}+(k−1)n is contained in some family F covered by Construction 1, either the basic union-of-disjoint-pairs family or, when n is odd, that family with k−1 distinguished members each augmented by the unique uncovered point.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8662.claim_3": {
    "original": "If A is a k-wise eventown in [n] for every k in N, then there exist disjoint even-sized subsets B_1,...,B_s of [n] such that A is contained in the family of all unions of the B_i.",
-   "plain": "N is positive in the paper (condition (2) uses nonempty index sets), so the hypothesis is for all positive k."
+   "plain": "N is positive in the paper (condition (2) uses nonempty index sets), so the hypothesis is for all positive k.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "ok",
+     "note": "Lemma 12 and the first part of Theorem 3 say: “If A is a k-wise eventown for every k∈ℕ, then there exist disjoint even-sized subsets B₁,...,B_s of [n] such that A⊆{⋃_{i∈S}B_i:S⊆[s]}.” The Lean statement expresses the same universal quantification over positive k, pairwise disjointness, even cardinalities, and membership in the union-generated family.",
+     "readback": "For every n and every family A of subsets of an n-element set, if for every positive integer k every intersection of exactly k members of A has even cardinality, then there are finitely many pairwise disjoint subsets B_i, each of even cardinality, such that every member of A is a union of some subcollection of the B_i.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8661.claim_11": {
    "original": "For h >= 2, SO(L_{q,h,k}) = (2qk - 5k + 5) sqrt 2 + (4k - 4) sqrt 13, where L_{q,h,k} is the polyphenylene (link of k cycles C_q) in which consecutive contact vertices in a cycle are at distance h.",
-   "plain": "The polyphenylene is formalized as the link of k cycles C_q with contact vertices 0 and h. The distance-h condition in a cycle forces 2h <= q, which is included as a hypothesis; k >= 1 is included. The formula is stated exactly as printed."
+   "plain": "The polyphenylene is formalized as the link of k cycles C_q with contact vertices 0 and h. The distance-h condition in a cycle forces 2h <= q, which is included as a hypothesis; k >= 1 is included. The formula is stated exactly as printed.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "ok",
+     "note": "The printed theorem says that when h≥2, SO(L_{q,h,k})=(2qk-5k+5)√2+(4k-4)√13. Lean's link graph adds edges between consecutive contact vertices, as in the paper's link construction, and the explicit condition 2h≤q is exactly what makes h the cycle distance between the two contact vertices.",
+     "readback": "For all natural q, h, and k with q≠0, h≥2, 2h≤q, and k≥1, the link of k copies of C_q in which the two contact vertices in each cycle have graph distance h has Sombor index (2qk-5k+5)√2 + (4k-4)√13.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8665.claim_1": {
    "original": "If (|G|, |H|) = 1, then |M(G, |H|)| = |M(H, |G|)| = Cat_{|G|, |H|}, where M(G, m) is the set of zero-sum sequences over the finite abelian group G of length m and Cat_{n,m} = (1/(n+m)) * binom(n+m, n). (The paper also asserts bijections with the set D_{|G|,|H|} of rational Dyck paths; that bijection part is a skipped item, not part of this claim.)",
