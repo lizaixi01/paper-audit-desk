@@ -52405,6 +52405,24 @@
   "A9084.claim_8": {
    "original": "If the constant $A$ is sufficiently large, then $d < 10^{-8} S k L^{-1}$.",
    "plain": "对任意正常数 $\\theta > 0$，存在仅依赖于 $\\theta$ 的阈值 $A_0 > 0$，使得对任意 $A \\ge A_0$ 以及任意满足 $L > 0, S > 0, k \\ge 3$、$S \\ge A L^{3/2} k^{-2} + L k^{-1}$ 且 $d \\le \\theta L^2 / (S k^3)$ 的自然数 $L, S, k, d$，均有严格不等式 $d < 10^{-8} S k / L$。"
+  },
+  "A9134.claim_1": {
+   "original": "With probability $1-\\delta$, the total regret for Thompson Sampling algorithm in time $T$ is bounded as ${\\cal R}(T) = O\\left(d^{3/2}\\sqrt{T} \\left( \\ln (T) + \\sqrt{\\ln(T) \\ln(\\frac{1}{\\delta})}\\right)\\right)$, or, ${\\cal R}(T) = O\\left(d\\sqrt{T \\log(N)} \\left( \\ln (T) + \\sqrt{\\ln(T) \\ln(\\frac{1}{\\delta})}\\right)\\right)$, whichever is smaller, for any $0<\\delta<1$, where $\\delta$ is a parameter used by the algorithm.",
+   "plain": "修正 A8192.claim_1 审稿意见：移除原形式化中未在论文印出的 $R > 0$ 与 $T \\ge 2$ 限制，按第 2.1 节与主定理原意改为 $R \\ge 0$ 与 $T \\ge 1$。该印刷版主定理实为假命题（refute_claim_1）：取允许的 $R = 0$（从而算法探索参数 $v_t = v = 0$）、$d = 2, N = 2, \\delta = 1/2$、$\\mu = (3/5, 4/5)$、无噪确定性奖励 $r_i(t) = b_i(t)^\\top \\mu$，第 $1$ 轮两臂共享上下文 $(1,0)$（无平局依赖与遗憾），第 $t \\ge 2$ 轮令 $b_0(t) = (1,0), b_1(t) = (3/5, 4/5)$。此时 $\\hat{\\mu}(t) = (\\frac{3(t-1)}{5t}, 0)$ 使臂 $0$ 对所有 $t \\ge 2$ 严格唯一最大化预测奖励，确定性总遗憾为 $\\frac{2}{5}(T-1) = \\Omega(T)$；对任意常数 $C > 0$，取 $T = m^4$（$m = \\max(2, \\lceil 120C \\rceil + 1)$）即可使好事件集合为空，测度 $0 < 1 - \\delta = 1/2$（同时避免 $T=1$ 时 $\\ln T = 0$ 的退化情形，无论 $O(\\cdot)$ 理解为对全部 $T \\ge 1$ 还是充分大 $T$ 均成立）。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9134,
+    "at": "2026-12-21T05:58:15Z",
+    "module": "Audit.A9134",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
