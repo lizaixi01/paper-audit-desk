@@ -46689,7 +46689,17 @@
   },
   "A8681.claim_1": {
    "original": "Let M be an l x l matrix over F_q and t an integer with 0 <= t <= l-1. Suppose det(M_I)=0 for any subset I with 0<=#I<=t. Then for any 1<=j<=t+1 and every word u of Hamming weight j with support J, det(M+diag_l[u]) = (prod_{i in J} u_i) det(M_J).",
-   "plain": "M_I 编码为删去 I 中行列后的主子式行列式（空矩阵行列式为 1，与原文 M_I=1 约定一致）；u 的支撑集用 filter 表示。域推广到任意域，原文 F_q 是特例。已证明。"
+   "plain": "M_I 编码为删去 I 中行列后的主子式行列式（空矩阵行列式为 1，与原文 M_I=1 约定一致）；u 的支撑集用 filter 表示。域推广到任意域，原文 F_q 是特例。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8681,
+     "verdict": "problem",
+     "note": "The paper says: \"Let M be an l×l matrix over F_q and t an integer with 0≤t≤l-1. Suppose that det(M_I)=0 holds...\". The minor, support and determinant formula are read correctly, including the empty minor convention, but the Lean statement quantifies over every Field F rather than the globally fixed finite field F_q of prime-power order. Thus it is a strict strengthening, not exactly the printed range.",
+     "readback": "For every field F, every natural number l, every l×l matrix M over F and t<l such that every principal minor obtained by deleting a set I with |I|≤t vanishes, and every u∈F^l of Hamming weight j with 1≤j≤t+1, det(M+diag(u)) equals the product of the nonzero entries of u times the determinant obtained by deleting their indices.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8707.claim_11": {
    "original": "If $y \\geq 2B - 1$, all robustness constraints in $\\mathcal{P}$ are redundant except those between $\\mathcal{C}(1)$ and $\\mathcal{C}(B-1)$.",

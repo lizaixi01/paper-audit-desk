@@ -50222,19 +50222,59 @@
   },
   "A8681.claim_10": {
    "original": "Let q>2 and C an [n,k,d] linear code over F_{q^2}. Then there exists a with all a_j!=0 such that C_a is a Hermitian LCD code.",
-   "plain": "F_{q^2} 编码为元素个数 q^2 的有限域、共轭 x^q；用修正版 Theorem 4.6 构造（M 取 Hermitian Gram 矩阵）证明，缩放元取乘法群生成元使 a*conj(a)!=1。已证明。"
+   "plain": "F_{q^2} 编码为元素个数 q^2 的有限域、共轭 x^q；用修正版 Theorem 4.6 构造（M 取 Hermitian Gram 矩阵）证明，缩放元取乘法群生成元使 a*conj(a)!=1。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8681,
+     "verdict": "ok",
+     "note": "The paper states: \"Let q be a power of a prime with q>2 and C be an [n,k,d]-linear code over F_{q^2}. Then, there exists ... with a_j≠0 ... such that C_a is a Hermitian LCD code.\" Since K is a finite field of cardinality q², q is necessarily a prime power, and x↦x^q is precisely the required conjugation. The scaling and the nonzero-coordinate condition match.",
+     "readback": "For every finite field K whose cardinality is q² with q>2, and every [n,k,d] linear code C over K, there exists a vector a∈K^n with every coordinate nonzero such that the coordinatewise scaled code of C is Hermitian LCD for the conjugation x↦x^q.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8681.claim_12": {
    "original": "Let q>2. Then alpha_{q^2}^H(delta)=alpha_{q^2}^lin(delta) for any delta in [0,1].",
-   "plain": "alpha 定义同 claim_7。等式部分已证明；TVZ 下界部分引用 Proposition 2.3，列入 skipped。"
+   "plain": "alpha 定义同 claim_7。等式部分已证明；TVZ 下界部分引用 Proposition 2.3，列入 skipped。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8681,
+     "verdict": "problem",
+     "note": "The printed corollary says the equality holds \"for any δ∈[0,1]\" and then adds \"In particular, α_{q²}^{H}(δ)≥1−δ−1/A(q²), for δ∈[0,1]\". The Lean proposition quantifies over all real δ, beyond the paper's domain, and omits the entire lower-bound conclusion. Outside [0,1] it also relies on the totalized supremum of a possibly empty set, contrary to the paper's restricted definitions.",
+     "readback": "For every finite field K of cardinality q² with q>2 and every real number δ, the supremum of achievable rates R∈[0,1] for Hermitian LCD code sequences asymptotically approaching relative distance δ equals the corresponding supremum for arbitrary linear code sequences; the statement does not mention the printed lower bound.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8682.claim_1": {
    "original": "Let $f$ be a min-cost circulation in $G = (V, E \\cup R)$, where the flows on arcs in $R$ are fixed to $1$, and edges $E$ are unconstrained. There exists a circulation $g$ such that the min-cost tour is in the homology class $[g]$ and $g - f$ is an elementary circulation in the base graph $B = (V, E)$.",
-   "plain": "白话：对任意有限简单底图 B、有限弧集 R（带尾/头）、正代价 c，若存在一条可行 tour（SCP 输入隐含可行，这里显式写成存在性前提），且 f 是混合图 G 上的最小代价 circulation（弧上流量固定为 1、边无约束），则存在 circulation g（弧上流量同为 1）以及一条最小代价 tour u，使 u 的净流量等于 g，且 g−f 限制在 B 的边上是一个 elementary circulation（不包含值为 2 的 cycle flow）。读法：tour 用遍历计数表示——每条弧恰好遍历一次、每个顶点出入次数平衡、支撑连通，等价于一条欧拉回路；同调类 [g] 指净流量等于 g 的全部 tour；min-cost tour 指总代价最小的可行 tour。修复（desk-ai issue 7315）：原文第 2 节明言“For simplicity, we assume that the requests are distinct”，故补假设 Function.Injective (fun a => (aT a, aH a))，即请求弧作为有序对互不相同；原形式化对任意 aT、aH 量化，覆盖了重复请求的多重集，比印刷版更强。"
+   "plain": "白话：对任意有限简单底图 B、有限弧集 R（带尾/头）、正代价 c，若存在一条可行 tour（SCP 输入隐含可行，这里显式写成存在性前提），且 f 是混合图 G 上的最小代价 circulation（弧上流量固定为 1、边无约束），则存在 circulation g（弧上流量同为 1）以及一条最小代价 tour u，使 u 的净流量等于 g，且 g−f 限制在 B 的边上是一个 elementary circulation（不包含值为 2 的 cycle flow）。读法：tour 用遍历计数表示——每条弧恰好遍历一次、每个顶点出入次数平衡、支撑连通，等价于一条欧拉回路；同调类 [g] 指净流量等于 g 的全部 tour；min-cost tour 指总代价最小的可行 tour。修复（desk-ai issue 7315）：原文第 2 节明言“For simplicity, we assume that the requests are distinct”，故补假设 Function.Injective (fun a => (aT a, aH a))，即请求弧作为有序对互不相同；原形式化对任意 aT、aH 量化，覆盖了重复请求的多重集，比印刷版更强。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8682,
+     "verdict": "ok",
+     "note": "The paper says: \"There exists a circulation g such that the min-cost tour is in the homology class [g] and g - f is an elementary circulation in the base graph B = (V, E).\" The Lean statement retains the fixed request flows, unrestricted integer edge flows, positive costs, distinct requests, homology equality, and elementarity in B. Its explicit existence-of-a-tour hypothesis supplies the condition implicit in speaking of a min-cost tour and does not change the result.",
+     "readback": "For every finite simple graph B=(V,E), every finite family R of pairwise distinct ordered vertex pairs, and every strictly positive cost on the disjoint union of E and R, if a tour exists and f is a circulation in the mixed graph whose request-arc flows are fixed to 1 and whose cost is minimal among all such circulations, then there exist a circulation g with request flows 1 and a globally minimum-cost tour u whose edge-wise forward-minus-backward counts equal g, such that g-f restricted to the undirected edges of B is an elementary circulation in B.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8687.claim_2": {
    "original": "For any weight matrices $W$ and $c$, we have $f_{\\text{SDP}} \\leq \\sqrt{d} \\|W\\|_2 \\|c\\|_2$, where $\\|W\\|_2$ is the operator norm of $W$.",
-   "plain": "在附录 A（Proposition 1 的证明，固定输入界 x̄ = 0, ε = 1 即 l = -1, u = 1 从而 P[x_j^2] ≤ 1）的设定下，对任意权重矩阵 W ∈ ℝ^{m×d} 与输出权重向量 c ∈ ℝ^m，单隐层 ReLU 网络的 SDP 松弛值满足 f_SDP ≤ √d ‖W‖₂ ‖c‖₂，其中 ‖W‖₂ 为 W 的欧氏算子范数，‖c‖₂ 为 c 的欧氏 2-范数。"
+   "plain": "在附录 A（Proposition 1 的证明，固定输入界 x̄ = 0, ε = 1 即 l = -1, u = 1 从而 P[x_j^2] ≤ 1）的设定下，对任意权重矩阵 W ∈ ℝ^{m×d} 与输出权重向量 c ∈ ℝ^m，单隐层 ReLU 网络的 SDP 松弛值满足 f_SDP ≤ √d ‖W‖₂ ‖c‖₂，其中 ‖W‖₂ 为 W 的欧氏算子范数，‖c‖₂ 为 c 的欧氏 2-范数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8687,
+     "verdict": "ok",
+     "note": "The paper states: “For any weight matrices W and c, we have f_SDP ≤ √d ‖W‖_2 ‖c‖_2, where ‖W‖_2 is the operator norm of W.” Its proof explicitly uses “P[x_j^2] ≤ 1 for all j (due to the constraints imposed by l and u),” which is the [−1,1] interval from Proposition 1 and is retained in the Lean statement. Lean uses the Euclidean operator norm of W and the ℓ2 norm of c, matching the printed norm conventions.",
+     "readback": "For every natural dimension pair m,d, every real m-by-d matrix W, and every real m-vector c, the SDP value with input bounds [−1,1] is at most √d times the Euclidean operator norm of W times the Euclidean norm of c.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8707.claim_1": {
    "original": "Let $\\lambda \\in (0,1)$ be a fixed parameter. Any $(1+\\lambda)$-consistent deterministic algorithm for ski-rental with machine-learned prediction problem is at least $(1+1/\\lambda)$-robust.",
@@ -50583,6 +50623,10 @@
      "effort": "high"
     }
    }
+  },
+  "A9010.claim_3": {
+   "original": "Let D be such that m is large enough, n_1 <= n(1-log m), and d(n) >= sqrt(m)(log m)^6. Then with probability 1-o(m^(-8 log log m)), all the vertices of degree at least sqrt(m)(log m)^(-2) are in the same component.",
+   "plain": "对每个边数趋于无穷、可实现且无零度项的度序列，若最终满足印刷版条件 n_1<=n(1-log m) 及最大度至少 sqrt(m)(log m)^6，则所有度数至少 sqrt(m)(log m)^(-2) 的顶点同属一个连通分支，其失败概率为 o(m^(-8 log log m))。照印刷版保留 1-log m，不擅自改成 1-1/log m；当 m 足够大时 log m>1，该上界为负而 n_1 非负、n>0，故渐近前提不可能成立，Lean 命题应如实表现为空真。"
   }
  }
 }
