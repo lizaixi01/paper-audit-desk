@@ -4201,7 +4201,7 @@
     "errors": []
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Wallet in-flight request cap reached (5). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
@@ -42242,6 +42242,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
+    "held": {
+     "key": "0b9d083d1aa9f2750101a530c11c681ef2706fe270c7dc91773a301716469962",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A5156.claim_36 states `∀ D E S : BOp Pt, ValueNorm D → ValueConorm E → ValueNorm S → RestrictedNorm (conv D S) ∧ RestrictedConorm (conv E S)`, whereas Audit.A5156s36.claim_1 states `∀ star tri trid : UnitI → UnitI → UnitI, IsTNorm tri → IsTConorm trid → IsTrNorm (convWedge star tri) ∧ IsTrConorm (convVee star trid)`; the second omits any hypothesis that `star` is a t-norm (corresponding to `ValueNorm S`).",
+      "why": "The introduction says, under Definition 3, that `the following are equivalent: (1) ⋆ is a t-norm on I; ... (2) ⋏ is a t_r-norm ... (4) ⋎ is a t_r-conorm`, so the forward assertion requires ⋆ to be a t-norm before concluding both restrictive properties. Audit.A5156.claim_36 keeps that hypothesis via `ValueNorm S`, while Audit.A5156s36.claim_1 drops it.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    }
    }
   },
   "A5169.claim_1": {
@@ -49815,6 +49830,9 @@
   "A9258.claim_1": {
    "original": "The matching number and transversal number are solutions of integer linear programs: ν(H) = max { 1ᵀ z | Az ≤ 1, z_j ∈ {0,1}, 1 ≤ j ≤ m }; τ(H) = min { 1ᵀ w | Aᵀ w ≥ 1, w_i ∈ {0,1}, 1 ≤ i ≤ n }, where 1 denotes a column vector of all 1s of appropriate dimension.",
    "plain": "对任意有限超图 H（n 个顶点、m 条非空超边，A 是其 n×m 关联矩阵），匹配数等于满足 Az≤1 且每个 z_j 取 0 或 1 时目标和 1^Tz 的最大值；横截数等于满足 A^T w≥1 且每个 w_i 取 0 或 1 时目标和 1^Tw 的最小值。Lean 中用 Bool 精确表示 0/1，并用对应的有限求和表示矩阵乘法和目标函数；按印刷版保留两条等式，未另行修正。"
+  },
+  "A2498s7.claim_1": {
+   "original": "Let $\\bbu \\in \\mathbb{Z}_q^m$ with Hamming weight $\\wt(\\bbu)=i$. Then\n$$\n\\sum_{\\substack{\\bbv \\in \\mathbb{Z}_q^m\\\\ \\wt(\\bbv)=t}} \\zeta_{q}^{\\bbu \\cdot \\bbv} = K_t(i,m),\n$$\nwhere $\\zeta_q$ denotes the $q$-th primitive root of complex unity, and the inner product $\\bbu\\cdot \\bbv$ in $\\mathbb{Z}_q^m$ is defined by  $\\bbu\\cdot \\bbv=u_1v_1+\\cdots+u_mv_m$."
   }
  }
 }
