@@ -48718,7 +48718,17 @@
   },
   "A8778.claim_1": {
    "original": "Theorem 1. If n ≥ 1 and A ⊆ Z_4^n is progression-free, then letting γ := max{(1/2)(H(0.5−ε)+H(2ε)):0<ε<0.25} ≈ 0.926 we have |A| ≤ 4^{γn}.",
-   "plain": "修正：上界改为 4^{γn}（Real.rpow 4 (γ*n)），不是 4·γ^n。"
+   "plain": "修正：上界改为 4^{γn}（Real.rpow 4 (γ*n)），不是 4·γ^n。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8778,
+     "verdict": "ok",
+     "note": "The paper states: “If n≥1 and A⊆Z_4^n is progression-free, then ... |A| ≤ 4^{γ n}.” The Lean definition of progression-free is exactly the stated nonexistence of pairwise distinct a,b,c with a+b=2c, and the non-strict bound and positive n are preserved. Using sSup instead of max does not change γ here, since the continuous objective function reaches its maximum inside (0,1/4); its endpoint limits are smaller than its interior values.",
+     "readback": "For every natural number n ≥ 1 and every finite subset A of (Z/4Z)^n containing no pairwise distinct elements a,b,c with a+b=2c, the real-valued cardinality |A| is at most 4^(γn), where γ is the supremum of (H(1/2−ε)+H(2ε))/2 over 0 < ε < 1/4 and H is the base-2 entropy function.",
+     "at": "2026-12-21T09:23:04Z"
+    }
+   ]
   },
   "A3330s8.claim_1": {
    "original": "Proof step：∑_{j=0}^k j·C(k,j)q^j(1-q)^{k-j}=qk（二项均值）。"
