@@ -35883,8 +35883,8 @@
   "manganese-ds": {
    "user": "manganese-ds",
    "points": 1458.34,
-   "todo": 74,
-   "wait": 217,
+   "todo": 71,
+   "wait": 220,
    "done": 0,
    "act_papers": 17,
    "claimed": 0,
@@ -36417,28 +36417,25 @@
      "title": "Harnessing Smoothness to Accelerate Distributed Optimization",
      "rows": [
       {
-       "id": "A8353.claim_2",
-       "k": "disputed",
-       "label": "Lemma 2",
-       "why": "The paper's global assertion is 'As a result, ∃σ∈(0,1) which is the spectral norm of W−1/n 11^T', and Lemma 2 states 'When 0<η<1/β, we have ...'. The Lean proposition instead assumes only 0≤σ<1, thereby admitting σ=0. This silently relaxes the printed strict lower bound on σ; even if it is a correct"
-      },
-      {
        "id": "A8353.claim_6",
        "k": "disputed",
        "label": "Theorem 6",
        "why": "The paper only says that “F(·,·) is assumed to be L-Lipschitz continuous in its second variable (when fixing the first variable).” It does not impose joint continuity of F, whereas Lean adds `_hFcont : Continuous F`, silently narrowing the class of algorithms covered by the theorem. Lean also streng"
       },
       {
-       "id": "A8353.claim_7",
-       "k": "disputed",
-       "label": "Lemma 7",
-       "why": "The paper’s global setup states that “Matrix W is doubly stochastic,” including both row and column sums equal to one, and the lemma is stated in the algorithm’s smooth convex setting. Lean assumes only that the columns sum to one and imposes no row-sum, support, positivity, differentiability, or co"
+       "id": "A9142.claim_1",
+       "k": "pending",
+       "label": "Lemma 2"
       },
       {
-       "id": "A8353.claim_8",
-       "k": "disputed",
-       "label": "Lemma 8",
-       "why": "Lemma 8 is introduced by “Under Assumption 2, the following inequalities hold,” where Assumption 2 requires every f_i to be both convex and β-smooth. Lean requires only `IsSmooth β (f i)`, namely differentiability and a β-Lipschitz gradient, and omits convexity. The three inequalities, indices, and "
+       "id": "A9142.claim_2",
+       "k": "pending",
+       "label": "Lemma 7"
+      },
+      {
+       "id": "A9142.claim_3",
+       "k": "pending",
+       "label": "Lemma 8"
       },
       {
        "id": "A8353.claim_1",
@@ -36482,6 +36479,29 @@
       "Lemma 7",
       "Lemma 8"
      ],
+     "history": [
+      {
+       "id": "A8353.claim_2",
+       "label": "Lemma 2",
+       "why": "The paper's global assertion is 'As a result, ∃σ∈(0,1) which is the spectral norm of W−1/n 11^T', and Lemma 2 states 'When 0<η<1/β, we have ...'. The Lean proposition instead assumes only 0≤σ<1, thereby admitting σ=0. This silently relaxes the printed strict lower bound on σ; even if it is a correction to the paper, the as-printed rule requires retaining the strict positivity.",
+       "replacement": "A9142",
+       "matched": true
+      },
+      {
+       "id": "A8353.claim_7",
+       "label": "Lemma 7",
+       "why": "The paper’s global setup states that “Matrix W is doubly stochastic,” including both row and column sums equal to one, and the lemma is stated in the algorithm’s smooth convex setting. Lean assumes only that the columns sum to one and imposes no row-sum, support, positivity, differentiability, or convexity conditions. The two displayed equality chains themselves are correct, but the Lean proposition is a strictly more general assertion than the printed lemma.",
+       "replacement": "A9142",
+       "matched": true
+      },
+      {
+       "id": "A8353.claim_8",
+       "label": "Lemma 8",
+       "why": "Lemma 8 is introduced by “Under Assumption 2, the following inequalities hold,” where Assumption 2 requires every f_i to be both convex and β-smooth. Lean requires only `IsSmooth β (f i)`, namely differentiability and a β-Lipschitz gradient, and omits convexity. The three inequalities, indices, and √n factors match the paper, but the Lean statement is broader than the printed one.",
+       "replacement": "A9142",
+       "matched": true
+      }
+     ],
      "stages": [
       0,
       4,
@@ -36489,8 +36509,8 @@
       7,
       0
      ],
-     "todo": 4,
-     "wait": 7,
+     "todo": 1,
+     "wait": 10,
      "done": 0,
      "act": true
     },
