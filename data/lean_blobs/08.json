@@ -49453,11 +49453,31 @@
   },
   "A8707.claim_3": {
    "original": "Any $(1+\\lambda)$-consistent algorithm for non-clairvoyant scheduling with machine-learned prediction must have robustness $\\gamma \\geq \\frac{n + n(n+1)\\lambda}{1 + \\lambda (n+1)(n+2)/2}$.",
-   "plain": "对 n ≥ 1 个作业的带预测非先知调度问题及 λ ≥ 0，任何 (1+λ)-一致的非先知调度算法的鲁棒性 γ 必然满足 γ ≥ (n + n(n+1)λ) / (1 + λ(n+1)(n+2)/2)。"
+   "plain": "对 n ≥ 1 个作业的带预测非先知调度问题及 λ ≥ 0，任何 (1+λ)-一致的非先知调度算法的鲁棒性 γ 必然满足 γ ≥ (n + n(n+1)λ) / (1 + λ(n+1)(n+2)/2)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8707,
+     "verdict": "ok",
+     "note": "The paper states: “Any (1+λ)-consistent algorithm for non-clairvoyant scheduling with machine-learned prediction must have robustness γ ≥ (n + n(n+1)λ)/(1 + λ(n+1)(n+2)/2).” The Lean statement preserves the quantifier order, the positive number of jobs, nonnegative λ, and the exact rational expression.",
+     "readback": "For every positive natural number n and real λ ≥ 0, every deterministic non-clairvoyant scheduling algorithm on n jobs that is (1+λ)-consistent for strictly positive predictions and processing times must have every robustness parameter γ at least [n + n(n+1)λ] / [1 + λ(n+1)(n+2)/2].",
+     "at": "2026-12-21T08:26:47Z"
+    }
+   ]
   },
   "A8707.claim_6": {
    "original": "Given a parameter $\\lambda\\in (0,1)$, the Randomized-Ski-Rental algorithm is $(1 / (1 - e^{-(\\lambda - 1/B)}))$-robust and $(\\lambda / (1 - e^{-\\lambda}))$-consistent.",
-   "plain": "照印刷版陈述：给定 λ ∈ (0, 1)，Randomized-Ski-Rental 算法（按 y ≥ B 取 k = ⌈λB⌉ 或 ⌈B/λ⌉，并以正比于 (1-1/B)^{k-i} 的概率在第 i ∈ {1,…,k} 天购买）对任意 B ≥ 1 满足鲁棒性 1/(1 - e^{-(λ-1/B)}) 与一致性 λ/(1 - e^{-λ})。注：印刷版省略了 λ > 1/B 条件且将原文献的 ⌊λB⌋ 写成 ⌈λB⌉，小 B 时（如 B=2）该陈述疑似不成立，此处严格按印刷版形式化。"
+   "plain": "照印刷版陈述：给定 λ ∈ (0, 1)，Randomized-Ski-Rental 算法（按 y ≥ B 取 k = ⌈λB⌉ 或 ⌈B/λ⌉，并以正比于 (1-1/B)^{k-i} 的概率在第 i ∈ {1,…,k} 天购买）对任意 B ≥ 1 满足鲁棒性 1/(1 - e^{-(λ-1/B)}) 与一致性 λ/(1 - e^{-λ})。注：印刷版省略了 λ > 1/B 条件且将原文献的 ⌊λB⌋ 写成 ⌈λB⌉，小 B 时（如 B=2）该陈述疑似不成立，此处严格按印刷版形式化。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8707,
+     "verdict": "problem",
+     "note": "The paper states: “the Randomized-Ski-Rental algorithm is (1/(1-e^{-(λ-1/B)}))-robust and (λ/(1-e^{-λ}))-consistent.” The Lean quantifiers permit B=1 or λ≤1/B, so the robustness denominator is nonpositive and is zero when λ=1/B; Lean's total real division then evaluates 1/0 to 0. Thus the Lean proposition imposes a zero (or negative) robustness bound at permitted parameters and is false, rather than representing an undefined or infinite paper expression.",
+     "readback": "For every λ in (0,1), the randomized ski-rental distribution is valid for every B,y ≥ 1, its expected cost for every positive B,x,y is at most [1/(1-exp(-(λ-1/B)))] times min(B,x), and under perfect predictions it is at most [λ/(1-exp(-λ))] times the optimal cost.",
+     "at": "2026-12-21T08:26:47Z"
+    }
+   ]
   },
   "A7296s19.claim_1": {
    "original": "W_n^{(-k)}(\\lambda)=(2k)!y_2(n,k;\\lambda)."

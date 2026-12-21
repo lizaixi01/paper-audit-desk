@@ -1164,6 +1164,11 @@ def doi_receipt(p):
              next=f'python3 desk.py status {p["issue"]} --json')
     if state in DOI_WAIT:
         r['message'] = 'DOI 已登记，系统会自动补取题录和全文，暂不可领取。无需重复推荐。'
+        if state == 'waiting_pdf' and 'pdf_failures' in p:
+            r['pdf_failures'] = p['pdf_failures']
+            reasons = {0: '连接失败或地址受限', 413: '文件过大', 422: '未取得完整 PDF'}
+            detail = '、'.join(reasons.get(code, f'HTTP {code}') for code in p['pdf_failures'])
+            r['message'] += '最近一次下载结果为' + detail + '。' if detail else '目录未提供可用的公开 PDF 地址。'
     elif state == 'pending':
         downloaded = pid.startswith('doi:') and p.get('pdf') and p.get('pdf_sha256')
         r.update(status='pending', message=('已经补齐原文，' if downloaded else '') + '等待审计台 AI 判断。')
@@ -1197,6 +1202,8 @@ def recommended_rows(proposals, credits, user):
         if st in DOI_WAIT and p.get('issue'):
             receipt = doi_receipt(p)
             r.update(next=receipt['next'], message=receipt['message'])
+            if 'pdf_failures' in receipt:
+                r['pdf_failures'] = receipt['pdf_failures']
         elif p.get('requested_doi') and not pid.startswith('doi:'):
             r.update(arxiv_switch(pid))
         rows.append(r)
