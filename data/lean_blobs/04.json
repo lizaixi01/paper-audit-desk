@@ -50834,7 +50834,17 @@
   },
   "A8542.claim_1": {
    "original": "A rank-metric code C of minimum distance d is able to correct every pattern of eps errors, mu erasures and delta deviations if and only if 2*eps + mu + delta <= d - 1.",
-   "plain": "定理11修正版（主定理）：纠错能力 iff 2eps+mu+delta <= d-1。相对原表单 claim_11 加入 mu <= n 与 delta <= m 两条假设，恢复论文隐含条件：mu 是 n 个包中的删失数、delta 是偏差数，且 rank Lhat = mu、rank Ehat = delta 本身要求 mu <= n、delta <= m。原形式化只有 eps <= min (n-mu) (m-delta)，自然数截断减法下 mu > n 且 eps = 0 时条件仍成立，CorrectsErrata 空洞成立而右端为假（n=m=1、mu=2、delta=eps=0、C={0,1} 为反例），故原 claim_11 为假。1 < C.card 与 eps 上界同原表单。证明：充分性经修正版命题10的残差刻画（两码字残差相减得 rank(x'-x) <= mu+delta+2eps）；必要性取最近码字对，选 mu 维子空间 U 最大限度交 D=x'-x 的列空间、选 m-delta 维子空间 W' 最大限度交 ker(pi D)，投影后 rank(pi D iota) <= 2eps，再分裂为秩 eps 的 Abar 与秩至多 eps 的 Abar-pi D iota，提升回 A 后分块秩恰为 mu+delta+eps 而对 x' 至多 mu+delta+eps。已证明。"
+   "plain": "定理11修正版（主定理）：纠错能力 iff 2eps+mu+delta <= d-1。相对原表单 claim_11 加入 mu <= n 与 delta <= m 两条假设，恢复论文隐含条件：mu 是 n 个包中的删失数、delta 是偏差数，且 rank Lhat = mu、rank Ehat = delta 本身要求 mu <= n、delta <= m。原形式化只有 eps <= min (n-mu) (m-delta)，自然数截断减法下 mu > n 且 eps = 0 时条件仍成立，CorrectsErrata 空洞成立而右端为假（n=m=1、mu=2、delta=eps=0、C={0,1} 为反例），故原 claim_11 为假。1 < C.card 与 eps 上界同原表单。证明：充分性经修正版命题10的残差刻画（两码字残差相减得 rank(x'-x) <= mu+delta+2eps）；必要性取最近码字对，选 mu 维子空间 U 最大限度交 D=x'-x 的列空间、选 m-delta 维子空间 W' 最大限度交 ker(pi D)，投影后 rank(pi D iota) <= 2eps，再分裂为秩 eps 的 Abar 与秩至多 eps 的 Abar-pi D iota，提升回 A 后分块秩恰为 mu+delta+eps 而对 x' 至多 mu+delta+eps。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8542,
+     "verdict": "ok",
+     "note": "The paper states: “A rank-metric code C ⊆ F_q^{n×m} of minimum distance d is able to correct every pattern of ε errors, μ erasures and δ deviations if and only if 2ε + μ + δ ≤ d−1.” The Lean block-rank expression matches the generalized decoding objective and the strict comparison with every other codeword correctly expresses uniqueness of the decoder's solution. The extra conditions μ≤n, δ≤m, ε≤min(n−μ,m−δ) merely restrict to feasible errata dimensions, while card C>1 makes minimum distance nonvacuous; under the stated inequality these restrictions follow from d≤min(n,m). Thus no printed constant or strictness is altered, and natural-number subtraction is safe because distinct matrices have positive rank distance.",
+     "readback": "Over an arbitrary finite field and for any finite set C of n×m matrices with at least two elements, for all natural numbers ε, μ, δ satisfying μ≤n, δ≤m and ε≤min(n−μ,m−δ), C uniquely corrects every errata pattern consisting of μ erasures, δ deviations and ε further full errors—formalized as: whenever full-rank Lhat and Ehat and a received matrix r give [Lhat, r−x; 0, Ehat] rank μ+δ+ε for some transmitted x∈C, every other codeword x'∈C gives a strictly larger rank—if and only if 2ε+μ+δ is at most the code's minimum pairwise rank distance minus one.",
+     "at": "2026-12-21T02:28:46Z"
+    }
+   ]
   },
   "A8553.claim_15": {
    "original": "W_n(\\lambda)=\\frac{\\lambda}{4}\\sum_{m=0}^{n}\\binom{n}{m}E_m^{*}(1;\\lambda)E_{n-m}^{*}(1;\\lambda).",
