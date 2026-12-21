@@ -49425,11 +49425,31 @@
   },
   "A8731.claim_4": {
    "original": "The regret of OSMD with $F(x) = \\sum_{i=1}^d x_i \\log x_i - \\sum_{i=1}^d x_i$ (and $\\cD = (0, +\\infty)^d$) and any non-negative unbiased loss estimate $\\tz_t(i) \\geq 0$ satisfies $$R_n \\leq \\frac{m \\log \\frac{d}{m}}{\\eta} + \\frac{\\eta}{2} \\sum_{t=1}^n \\sum_{i=1}^d x_t(i) \\tilde{z}_t(i)^2 .$$ In particular, with the estimate \\eqref{eq:semibanditestimate} and $\\eta= \\sqrt{2 \\frac{m \\log{d}{m}}{n d}}$, $$R_n \\leq \\sqrt{2 m d n \\log \\frac{d}{m}} .$$",
-   "plain": "The regret of OSMD with negative entropy F(x) = sum_i (x_i log x_i - x_i) on D = (0,+infty)^d and any non-negative unbiased loss estimate z_tilde_t >= 0 satisfies R_n <= (m log(d/m))/eta + (eta/2) * sum_{t=1}^n sum_{i=1}^d E[x_t(i) z_tilde_t(i)^2] (taking the intended expectation E as in line 486; the printed display omits E, and eta writes log{d}{m} for log(d/m)). In particular, with the semi-bandit estimate (4) and eta = sqrt(2 m log(d/m) / (n d)) (for m < d), R_n <= sqrt(2 m d n log(d/m))."
+   "plain": "The regret of OSMD with negative entropy F(x) = sum_i (x_i log x_i - x_i) on D = (0,+infty)^d and any non-negative unbiased loss estimate z_tilde_t >= 0 satisfies R_n <= (m log(d/m))/eta + (eta/2) * sum_{t=1}^n sum_{i=1}^d E[x_t(i) z_tilde_t(i)^2] (taking the intended expectation E as in line 486; the printed display omits E, and eta writes log{d}{m} for log(d/m)). In particular, with the semi-bandit estimate (4) and eta = sqrt(2 m log(d/m) / (n d)) (for m < d), R_n <= sqrt(2 m d n log(d/m)).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8731,
+     "verdict": "problem",
+     "note": "The printed bound is “R_n ≤ ... + (η/2) ∑ x_t(i) z̃_t(i)^2” with no expectation over the random history, whereas Lean inserts expVal over the whole trajectory. Also, the source literally writes the learning rate as “η = sqrt(2 m \\log{d}{m}/(n d))”, while Lean silently uses log(d/m); in addition, Lean restricts the second conjunct to m<d although the printed theorem does not state that extra restriction. These are changes to what was printed, even though they look like natural corrections.",
+     "readback": "The Lean has two parts. First, for a nonempty binary action set of fixed size m≤d, every positive η and every OSMD run using negative entropy with non-negative unbiased estimates has regret bounded by m log(d/m)/η plus (η/2) times the expected sum of x_t(i)z̃_t(i)² over trajectories. Second, for m<d and η defined as sqrt(2m log(d/m)/(nd)), every run using the semi-bandit estimate z̃_t(i)=z_t(i)a_t(i)/x_t(i) has regret at most sqrt(2mdn log(d/m)).",
+     "at": "2026-12-21T15:28:12Z"
+    }
+   ]
   },
   "A8731.claim_10": {
    "original": "The following inequality holds for any $x\\ge x_0$ with $x_0\\in(0,1)$: $$-\\log(x) \\le -(x-1)+\\frac{(x-1)^2}{2x_0}.$$",
-   "plain": "For any real x_0 in (0, 1) and any x >= x_0, -log(x) <= -(x - 1) + (x - 1)^2 / (2 x_0)."
+   "plain": "For any real x_0 in (0, 1) and any x >= x_0, -log(x) <= -(x - 1) + (x - 1)^2 / (2 x_0).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8731,
+     "verdict": "ok",
+     "note": "This is the logarithmic estimate referenced in the source by “Finally, from Lemma \\ref{lem:log4} and \\eqref{eq:qp} ...”. The Lean inequality has the stated ranges 0<x₀<1 and x₀≤x, the non-strict conclusion, and the denominator 2x₀ as stated; no boundary or division-by-zero case is introduced.",
+     "readback": "For all real numbers x and x₀ with 0<x₀<1 and x₀≤x, one has -log x ≤ -(x-1)+(x-1)²/(2x₀). The positivity condition ensures that Real.log receives a positive argument.",
+     "at": "2026-12-21T15:28:12Z"
+    }
+   ]
   },
   "A8747.claim_3": {
    "original": "Let f^sharp be any l_1-minimizer to (P_1) and rearrange the entries of f^sharp in decreasing order of magnitude |f^sharp|_{(1)} >= ... >= |f^sharp|_{(N)}. Under the hypotheses of Lemma 2.1, the m-th largest entry of f^sharp obeys |f^sharp|_{(m)} <= C_p * R * |T|^{-1/p} for all m > 2|T|.",
