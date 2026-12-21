@@ -30,6 +30,7 @@ import ci  # noqa: E402
 import lean_check  # noqa: E402
 import lean_desk  # noqa: E402
 import maxlean_mcp  # noqa: E402
+import pcc_v51  # noqa: E402
 import venue  # noqa: E402
 
 SOURCE_LIMIT = 600_000      # 论文源文件最多给这么多字符
@@ -4201,6 +4202,127 @@ def needed_modules(lane='slow', shard=0, shards=1, limits=None, s=None):
     return sorted(m for m in mods if lean_check.module_path(m).exists())
 
 
+def pcc_prepare_claim(s, cid, cert=None, *, fetch=None, mode='strict', lean_text=None, sub_text=None, paper_text=None):
+    """PCC v5.1 模型无关适配层（Prompt + 0-token 门控）：
+    从 paper-audit-desk 状态读取原文与 Lean 源码，返回：
+      - status='ready' + prompt（可直接发给外部编排层的 Gemini Helium 模型）；
+      - status='auto_reject' + decision（G2_v3 0-token 自动拦截）；
+      - status='needs_cert'（strict 默认模式下缺少对齐凭证，0-token 打回）；
+      - status='needs_proposer' + proposer_prompt（fallback-proposer 兼容模式）。"""
+    c = (s.get('claims') or {}).get(cid)
+    if not c:
+        raise KeyError(f'找不到命题 {cid}')
+    fid = c['form']
+    f = (s.get('forms') or {}).get(fid) or {}
+    cname = cid.split('.', 1)[1] if '.' in cid else cid
+    if lean_text is None:
+        lpath = lean_check.module_path(f'Audit.{fid}')
+        lean_text = lpath.read_text(encoding='utf-8', errors='replace') if lpath.is_file() else ''
+    if sub_text is None:
+        mod = ((c.get('result') or {}).get('module') or '')
+        if mod.startswith('Sub.'):
+            spath = lean_check.module_path(mod)
+            sub_text = spath.read_text(encoding='utf-8', errors='replace') if spath.is_file() else ''
+        else:
+            sub_text = ''
+    if paper_text is None:
+        paper_text = paper_source(c.get('paper') or f.get('paper', ''), f.get('version', 'v1'), fetch)
+    rk = ((c.get('result') or {}).get('kind') or '').lower()
+    pol = 'DISPROOF' if rk == 'refute' else ('PROOF' if rk == 'prove' else '')
+    item = dict(
+        cid=cid,
+        polarity=pol,
+        paper=c.get('paper') or f.get('paper', ''),
+        version=f.get('version', 'v1'),
+        label=c.get('label', ''),
+    )
+    use_cert = cert if cert is not None else c.get('pcc_cert')
+    return pcc_v51.build_judge_package(
+        item,
+        use_cert,
+        lean_text,
+        paper_text,
+        sub_text=sub_text,
+        all_claims_index=s.get('claims'),
+        mode=mode,
+    )
+
+
+def pcc_finalize_claim(polarity, judge1_reply, judge2_reply=None, *, bounce_round=0, max_bounce_rounds=2):
+    """PCC v5.1 模型无关终裁器：解析 Judge 回复 JSON，执行 G4 一致性、样板过滤、注释核验与 DISPROOF N=2 共识。"""
+    j1 = pcc_v51.parse_json_reply(judge1_reply)
+    j2 = pcc_v51.parse_json_reply(judge2_reply) if judge2_reply is not None else None
+    dec = pcc_v51.apply_nohitl_decision(j1, polarity, j2, bounce_round=bounce_round, max_bounce_rounds=max_bounce_rounds)
+    return dict(
+        decision=dec,
+        desk_review=pcc_v51.to_desk_review_entry(dec, j1, j2),
+        judge1=j1,
+        judge2=j2,
+    )
+
+
+def pcc_review_claim(
+    s,
+    cid,
+    *,
+    cert=None,
+    ask=None,
+    peer_ask=None,
+    fetch=None,
+    mode='strict',
+    bounce_round=0,
+    max_bounce_rounds=2,
+    lean_text=None,
+    sub_text=None,
+    paper_text=None,
+):
+    """可选的端到端回调编排器（仅在调用方显式传入 `ask` 时调用模型，不自动碰 PROVIDERS）：
+    - 未传 `ask`：直接返回 `pcc_prepare_claim` 的 Prompt / 0-token 门控包，由外部编排层自己调模型；
+    - 传入 `ask`：自动按 `mode`（strict / fallback-proposer）执行，并在 DISPROOF 首票判 VALID_REFUTATION 时
+      使用 `peer_ask or ask` 触发第 2 次独立共识投票。"""
+    pkg = pcc_prepare_claim(
+        s, cid, cert=cert, fetch=fetch, mode=mode,
+        lean_text=lean_text, sub_text=sub_text, paper_text=paper_text,
+    )
+    if ask is None or pkg['status'] in ('needs_cert', 'gate_fail', 'auto_reject'):
+        if pkg['status'] == 'auto_reject':
+            pkg['desk_review'] = pcc_v51.to_desk_review_entry(pkg['decision'])
+        return pkg
+
+    used_fallback = False
+    if pkg['status'] == 'needs_proposer':
+        prop_raw = ask(pkg['proposer_prompt'])
+        gen_cert = pcc_v51.parse_json_reply(prop_raw)
+        used_fallback = True
+        pkg = pcc_prepare_claim(
+            s, cid, cert=gen_cert, fetch=fetch, mode='strict',
+            lean_text=lean_text, sub_text=sub_text, paper_text=paper_text,
+        )
+        if pkg['status'] != 'ready':
+            if pkg['status'] == 'auto_reject':
+                pkg['desk_review'] = pcc_v51.to_desk_review_entry(pkg['decision'])
+            pkg['used_fallback_proposer'] = used_fallback
+            return pkg
+
+    j1_raw = ask(pkg['prompt'])
+    res = pcc_finalize_claim(pkg['polarity'], j1_raw, bounce_round=bounce_round, max_bounce_rounds=max_bounce_rounds)
+    if res['decision'].get('needs_consensus_vote'):
+        voter2 = peer_ask or ask
+        j2_raw = voter2(pkg['prompt'])
+        res = pcc_finalize_claim(
+            pkg['polarity'], res['judge1'], j2_raw,
+            bounce_round=bounce_round, max_bounce_rounds=max_bounce_rounds,
+        )
+    res.update(
+        status='done',
+        cid=cid,
+        polarity=pkg['polarity'],
+        used_fallback_proposer=used_fallback,
+        g3e_triggered=pkg.get('g3e_triggered', False),
+    )
+    return res
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a and a[0] == 'plan':   # plan [slow|fast|all]
@@ -4208,6 +4330,22 @@ if __name__ == '__main__':
     elif a and a[0] == 'needed-modules':   # needed-modules [slow|fast|all] [shard/shards]
         shard, shards = (int(x) for x in a[2].split('/', 1)) if len(a) > 2 and '/' in a[2] else (0, 1)
         print(' '.join(needed_modules(a[1] if len(a) > 1 else 'slow', shard=shard, shards=shards)))
+    elif a and a[0] == 'pcc-prepare':   # pcc-prepare <A<n>.claim_k> [--cert <cert.json>] [--mode strict|fallback-proposer]
+        cid = a[1]
+        cert_obj = json.loads(Path(a[a.index('--cert') + 1]).read_text(encoding='utf-8')) if '--cert' in a else None
+        mode = a[a.index('--mode') + 1] if '--mode' in a else 'strict'
+        print(json.dumps(pcc_prepare_claim(lean_desk.state(), cid, cert=cert_obj, mode=mode), ensure_ascii=False))
+    elif a and a[0] == 'pcc-decide':   # pcc-decide <PROOF|DISPROOF> <j1.json> [j2.json] [--bounce-round N]
+        pol, j1p = a[1], a[2]
+        br = int(a[a.index('--bounce-round') + 1]) if '--bounce-round' in a else 0
+        pos = [x for x in a[3:] if not x.startswith('-')]
+        if '--bounce-round' in a:
+            br_val = a[a.index('--bounce-round') + 1]
+            if br_val in pos:
+                pos.remove(br_val)
+        j1_txt = Path(j1p).read_text(encoding='utf-8')
+        j2_txt = Path(pos[0]).read_text(encoding='utf-8') if pos else None
+        print(json.dumps(pcc_finalize_claim(pol, j1_txt, j2_txt, bounce_round=br), ensure_ascii=False))
     elif not any(configured(p) for p in PROVIDERS):
         print('没有配置任何模型密钥，跳过')
     elif a and a[0] == 'sweep':   # sweep <out> [fast|slow|all] [shard/shards]

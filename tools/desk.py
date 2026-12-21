@@ -42,11 +42,12 @@
       加 --wait 时，formalise 和 appeal 会继续等审计台 AI 的审核或复审结果。
       读机器人的结论，打印一行 JSON：{"status": "ok|fail|fault|rejected|pending", "id": …, "errors": [...]}
       退出码：0 ok · 1 fail/rejected · 2 fault（机器问题，可重交）· 3 还没回复 · 4 机器人回复了但没有 JSON（旧 issue）
-  python3 tools/desk.py lean-check formalise <meta.json> <claims.lean>
+  python3 tools/desk.py lean-check formalise <meta.json> <claims.lean> [--cert <cert.json>] [--tex <paper.tex>] [--pcc-strict|--fallback-proposer]
   python3 tools/desk.py lean-check solve A<n> <proofs.lean>
   python3 tools/desk.py lean-check prove|refute A<n>.claim_k <proof.lean>
   python3 tools/desk.py lean-check equiv A<n>.claim_k A<m>.claim_j <proof.lean>
       提交前在本地跑和 CI 一样的检查（文本守卫、编译、类型、公理），打印 JSON。
+      加 --cert / --tex / --pcc-strict 可在本地 0-token 预检 PCC v5.1 对齐凭证（--fallback-proposer 允许兼容无凭证旧提交）。
       编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
       只有编译和检查都通过才返回 ok=true（退出码 0）。文本检查失败退出码为 1。
       文本检查通过但环境不支持编译时返回 ok=false、compiled=false、status=not_compiled（退出码 2）。
@@ -2058,20 +2059,68 @@ def pair_problems(meta, src):
     return p
 
 
+def _pcc_module():
+    """按路径加载同目录 tools/pcc_v51.py，保持 desk.py 顶层只依赖 Python 标准库。"""
+    root = Path(os.environ.get('PAPER_DESK_ROOT') or ROOT)
+    path = root / 'tools' / 'pcc_v51.py'
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location('desk_pcc_v51', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _parse_pcc_flags(args):
+    """解析 lean-check formalise 的可选 PCC 参数：--cert、--tex、--pcc-strict、--fallback-proposer。"""
+    pos, cert_path, tex_path, pcc_strict, fallback_proposer = [], '', '', False, False
+    i = 0
+    while i < len(args):
+        tok = args[i]
+        if tok == '--cert':
+            need(i + 1 < len(args) and not args[i + 1].startswith('-'), '--cert 后面要跟凭证 JSON 文件路径')
+            cert_path = args[i + 1]
+            i += 2
+        elif tok == '--tex':
+            need(i + 1 < len(args) and not args[i + 1].startswith('-'), '--tex 后面要跟原论文 .tex 文件路径')
+            tex_path = args[i + 1]
+            i += 2
+        elif tok == '--pcc-strict':
+            pcc_strict = True
+            i += 1
+        elif tok == '--fallback-proposer':
+            fallback_proposer = True
+            i += 1
+        else:
+            pos.append(tok)
+            i += 1
+    return pos, cert_path, tex_path, pcc_strict, fallback_proposer
+
+
 def lean_check(a):
     """和 CI 一样的检查，用临时编号 A0 / S0，检查完删掉临时文件。"""
     kind = a[0] if a else ''
+    pcc_opts = None
     if kind == 'formalise':
-        need(len(a) == 3, 'lean-check formalise <meta.json> <claims.lean>')
-        meta_raw = read_file(a[1])
+        pos, cert_path, tex_path, pcc_strict, fallback_proposer = _parse_pcc_flags(a[1:])
+        need(len(pos) == 2, 'lean-check formalise <meta.json> <claims.lean> [--cert <cert.json>] [--tex <paper.tex>] [--pcc-strict|--fallback-proposer]')
+        meta_raw = read_file(pos[0])
         if meta_raw.startswith('\ufeff'):
             print(json.dumps(dict(ok=False, compiled=False, errors=[
-                f'{Path(a[1]).name} 开头含 UTF-8 BOM，请改存为 UTF-8 无 BOM 后再提交']), ensure_ascii=False, indent=1))
+                f'{Path(pos[0]).name} 开头含 UTF-8 BOM，请改存为 UTF-8 无 BOM 后再提交']), ensure_ascii=False, indent=1))
             sys.exit(1)
-        meta = read_meta(meta_raw, a[1])
-        src = read_file(a[2])
+        meta = read_meta(meta_raw, pos[0])
+        src = read_file(pos[1])
         claims = [c.get('name') for c in meta.get('claims', [])]
         mods, goal = [], None
+        certs_obj = None
+        if cert_path:
+            try:
+                certs_obj = json.loads(read_file(cert_path))
+            except ValueError as e:
+                need(False, f'{cert_path} 不是合法 JSON：{e}')
+        tex_text = read_file(tex_path) if tex_path else None
+        pcc_opts = (certs_obj, tex_text, pcc_strict, fallback_proposer)
     elif kind == 'solve':
         need(len(a) == 3 and FORM_ID.match(a[1]), 'lean-check solve A<n> <proofs.lean>')
         fid = a[1]
@@ -2090,6 +2139,7 @@ def lean_check(a):
     lc, can_compile, why = checker()
     warnings = getattr(lc, 'preflight_warnings', lambda _src: [])(src) if kind == 'formalise' else []
     problems = lc.guard(src, allowed_audit=set(mods))
+    pcc_res = None
     if goal:
         body = lc.split_imports(src)[1]
         if hasattr(lc, 'solution_problem'):
@@ -2105,10 +2155,23 @@ def lean_check(a):
         problems += pair_problems(meta, src)
         problems += getattr(lc, 'meta_size_problems', lambda m: [])(meta)
         problems += getattr(lc, 'package_problems', lambda m, x: [])(meta, src)
+        certs_obj, tex_text, pcc_strict, fallback_proposer = pcc_opts
+        has_embedded_cert = bool(meta.get('pcc_cert') or any(isinstance(c, dict) and c.get('pcc_cert') for c in meta.get('claims', [])))
+        if pcc_strict or certs_obj is not None or tex_text is not None or has_embedded_cert:
+            strict_flag = bool(pcc_strict and not fallback_proposer)
+            if hasattr(lc, 'pcc_preflight'):
+                pcc_res = lc.pcc_preflight(meta, src, certs=certs_obj, tex_text=tex_text, strict=strict_flag)
+            elif (pcc := _pcc_module()) is not None:
+                pcc_res = pcc.preflight_formalisation(meta, src, certs=certs_obj, raw_tex=tex_text, strict=strict_flag)
+            if isinstance(pcc_res, dict):
+                problems += list(pcc_res.get('errors') or [])
+                warnings += list(pcc_res.get('warnings') or [])
     if problems or not can_compile:
         r = dict(ok=False, compiled=False, errors=problems)
         if warnings:
             r['warnings'] = warnings
+        if pcc_res is not None:
+            r['pcc'] = pcc_res
         if not problems:
             r.update(status='not_compiled', errors=[why],
                      note='仅通过文本检查，跳过了编译、类型和公理检查。',
@@ -2131,6 +2194,8 @@ def lean_check(a):
     r['compiled'] = True
     if warnings:
         r['warnings'] = warnings
+    if pcc_res is not None:
+        r['pcc'] = pcc_res
     if r.get('fault'):
         r['note'] = '编译超时或本地环境出错，不一定是文件的问题'
     print(json.dumps(r, ensure_ascii=False, indent=1))
