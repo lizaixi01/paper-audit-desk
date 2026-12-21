@@ -9739,12 +9739,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S2916s3.lean:50:50: error: Application type mismatch: The argument",
-     ".check/Sub_S2916s3.lean:67:48: error: Application type mismatch: The argument",
-     ".check/Sub_S2916s3.lean:68:17: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -23764,46 +23760,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "Invalid field `card`: The environment does not contain `Subtype.card`, so it is not possible to project the field `card` from an expression\n  A\nof type `↥(paperGround m)`",
-     "failed to synthesize instance of type class\n  OrderBot ↥(paperGround m)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Min (Finset α)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ],
-    "revived": 1
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：A3526.claim_10 requires hypothesis `1 ≤ l` which is absent from A3526s10.claim_1; additionally, A3526's matching space uses ordered tuples (`Fin t → Finset ℕ`) while A3526s10 uses unordered sets (`Finset (Finset (Fin m))",
-     ".check/Sub_S3526s10.lean:13:4: error: Type mismatch: After simplification, term",
-     ".check/Sub_S3526s10.lean:15:4: error: Type mismatch: After simplification, term"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First, Audit.A3526.claim_10 assumes `1 ≤ l → 1 ≤ t → t * l ≤ m`, whereas Audit.A3526s10.claim_1 assumes `l * t ≤ m → 0 < t` (allowing `l = 0`). Second, Audit.A3526.claim_10 computes the true expectation `unifExp Ω (etaRV G) = α * (t : ℝ)` over ordered `t`-tuples `tMatchingSpace m l t : Finset (Fin t → Finset ℕ)` and quantifies `∀ β : ℝ, 0 < β`, whereas Audit.A3526s10.claim_1 defines `etaExpectation m l t G := (G.card : ℚ) * (t : ℚ) / (Nat.choose m l)` (making `etaExpectation m l t G = alphaVal m l G * (t : ℚ)` a tautology rather than E[η] = αt), uses unordered `t`-sets `allMatchings m l t : Finset (Finset (Fin m))`, and quantifies `∀ β : ℚ, 0 < β`.",
-      "why": "Lemma 10 states \"Suppose that $m,l,t$ are integers and $m\\ge tl$\" without stating $l\\ge 1$ or $t\\ge 1$, so Audit.A3526.claim_10 adds the unstated hypothesis `1 ≤ l` (and `1 ≤ t`) to exclude the degenerate case $l=0$. Meanwhile, Audit.A3526s10.claim_1 also adds `0 < t`, ignores Section 3's explicit definition \"set of all $t$-tuples of pairwise disjoint $\\ell$-element sets\" by using unordered $t$-sets, restricts $\\beta$ to `ℚ`, and fails to state \"Then $\\E[\\eta]=\\alpha t$\" because `etaExpectation` is defined as `G.card * t / choose m l` rather than the expectation over matchings.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3526.claim_10 requires 1 ≤ l → 1 ≤ t → t * l ≤ m, while Audit.A3526s10.claim_1 requires l * t ≤ m → 0 < t.",
-      "why": "The paper states only that m, l, t are integers and m ≥ tl, so both versions add unstated hypotheses (1 ≤ l and 0 < t respectively).",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3526.claim_24": {
@@ -38971,9 +38927,6 @@
   "A3835s9.claim_1": {
    "original": "Our proof is based on Hofmeister's inequality: μ² ≥ (1/n) Σ_{u∈V} d²(u)."
   },
-  "A3485s11.claim_1": {
-   "original": "Let \\(n\\in\\N\\) and let \\(\\chi\\) be a Dirichlet character (mod \\(n\\)) with conductor \\(d\\) (\\(d\\mid n\\)). Let \\(b\\mapsto\\lambda_{\\ell}(b):=\\exp(2\\pi i w_{\\ell}b/n)\\) be additive characters of the group \\(\\Z_n\\), with \\(w_{\\ell}\\in\\Z\\) (\\(1\\le \\ell\\le k\\)). Then \\[\\sum_{a,b_1,\\ldots,b_k=1}^n (a-1,b_1,\\ldots,b_k,n)\\chi(a)\\lambda_1(b_1)\\cdots \\lambda_k(b_k) = \\varphi(n) \\sigma_k((n/d,w_1,\\ldots,w_k)),\\] where \\(\\sigma_k(n)=\\sum_{d\\mid n} d^k\\). In the case \\(w_1=\\cdots=w_k=0\\), \\(\\lambda_{\\ell}(b)=1\\) and the right-hand side is \\(\\varphi(n)\\sigma_k(n/d)\\)."
-  },
   "A4267.claim_7": {
    "original": "\\begin{proposition}\\label{wowgen}\nLet $d,n\\geq 1$, $\\eps > 0$ and $M_{1},\\hdots,M_{n}$ be positive\nsemi-definite real symmetric $d\\times d$ matrices. In addition\nsuppose that\n$p=(p_{1},\\hdots,p_n)\\in (0,\\infty)^{n}$ is such that the sum\n$p_{1}M_{1}+\\cdots+p_{n}M_{n}$ is non-singular and\n\\begin{equation}\\label{gap}\np_{1}M_{1}+\\cdots+p_{n}M_{n}>_{pd} M_{j}\n\\end{equation}\nfor all $1\\leq j\\leq n$. For each $1\\leq j\\leq n$ let $\\Omega_j$\nbe a collection of pairs $(A_j,v_j)$, where $v_j \\in \\R^d$, $A_j\n\\geq_{pd} 0$, $\\|A_j^{1/2} - M_j^{1/2} \\| \\leq \\eps$, and let\n$\\mu_j$ be a finite compactly supported positive Borel\nmeasure on $\\Omega_j$.  For $t \\geq 0$, $x\n\\in \\R^d$, and $1 \\leq j \\leq n$ let $f_j(t,x)$ denote the\nnon-negative quantity\n$$ f_j(t,x) := \\int_{\\Omega_j} e^{-\\pi \\langle A_j(x-v_jt), (x-v_jt) \\rangle}\\ d\\mu_j(A_j,v_j).$$\nThen if $\\eps$ is sufficiently small depending on $p$ and the\n$M_{j}$'s, we have the approximate monotonicity formula\n$$\\int_{{\\bf R}^{d}}\\prod_{j=1}^n f_j(t,x)^{p_{j}}dx\\leq (1 + O(\\eps))\n\\int_{{\\bf R}^d} \\prod_{j=1}^n f_j(0,x)^{p_{j}}dx$$ for all $t\n\\geq 0$, where we use $O(X)$ to denote a quantity bounded by $C X$\nfor some constant $C> 0$ depending only on $p$ and the $M_{j}$'s.\n\\end{proposition}",
    "plain": "第 11 页印出的严格序为 A>_{pd}B 当 B−A 正定。按这个方向核查，d=n=1 的两原子高斯例对任意小允许扰动给出超过 1+Cε 的增长。反例限于印出的序方向。",
@@ -52039,6 +51992,12 @@
      "effort": "high"
     }
    }
+  },
+  "A2687s1.claim_1": {
+   "original": "\\begin{thm}\\label{thm:MainThm}\nLet $\\psi:\\N\\rightarrow \\R_{\\ge 0}$ be a function such that\n\\[\n\\sum_{q=1}^\\infty \\frac{\\psi(q)\\phi(q)}{q}=\\infty.\n\\]\nLet $\\CA$ be the set of $\\alpha\\in[0,1]$ for which the inequality\n\\eq{\n\t\\label{eq:rational approximations again}\n\\bigg|\\alpha-\\frac{a}{q}\\bigg| \\le \\frac{\\psi(q)}{q}\n}\nhas infinitely many coprime solutions $a$ and $q$. \nThen $\\CA$ has Lebesgue measure 1. \n\\end{thm}"
+  },
+  "A3485s11.claim_1": {
+   "original": "(1.3),\\quad w_1=\\cdots=w_k=0,\\quad\\lambda_\\ell(b)=1,\\quad\\varphi(n)\\sigma_k(n/d)."
   }
  }
 }
