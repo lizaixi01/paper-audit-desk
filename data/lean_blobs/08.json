@@ -4201,6 +4201,12 @@
     "errors": []
    },
    "ai_second": {
+    "tries": 1,
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Wallet in-flight request cap reached (5). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    ]
+   },
+   "ai_equiv": {
     "tries": 0,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Wallet in-flight request cap reached (5). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
@@ -42242,6 +42248,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
+    "held": {
+     "key": "0b9d083d1aa9f2750101a530c11c681ef2706fe270c7dc91773a301716469962",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A5156.claim_36 states `∀ D E S : BOp Pt, ValueNorm D → ValueConorm E → ValueNorm S → RestrictedNorm (conv D S) ∧ RestrictedConorm (conv E S)`, whereas Audit.A5156s36.claim_1 states `∀ star tri trid : UnitI → UnitI → UnitI, IsTNorm tri → IsTConorm trid → IsTrNorm (convWedge star tri) ∧ IsTrConorm (convVee star trid)`; the second omits any hypothesis that `star` is a t-norm (corresponding to `ValueNorm S`).",
+      "why": "The introduction says, under Definition 3, that `the following are equivalent: (1) ⋆ is a t-norm on I; ... (2) ⋏ is a t_r-norm ... (4) ⋎ is a t_r-conorm`, so the forward assertion requires ⋆ to be a t-norm before concluding both restrictive properties. Audit.A5156.claim_36 keeps that hypothesis via `ValueNorm S`, while Audit.A5156s36.claim_1 drops it.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    }
    }
   },
   "A5169.claim_1": {
@@ -42413,6 +42434,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
+    "held": {
+     "key": "35ac99516a7429645dfc4f5af883c7fc050790f8ded54308e3647d952af6ad89",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The first statement quantifies over a candidate pseudo-inverse and requires global existence: `... (r : EReal → L), ... → upInv f r → ...`, where `upInv` demands `Function.LeftInverse r f ∧ ∀ t, t ∉ Set.range f → IsGLB {x | t < f x} (r t)`. The second has no such quantifier or hypothesis and instead uses `pinvInc`, whose missing case is `else if h' : ∃ z, IsGLB {x | y < f x} z then Classical.choose h' else ⊥`, silently returning `⊥` when the required GLB does not exist.",
+      "why": "The printed definition specifies `f^{(-1)}(y)=inf{x∈P|f(x)>y},` and states that this pseudo-inverse is given `when it exists`; it never replaces a nonexistent infimum by the bottom element. The first formalization preserves that existence/GLB requirement, whereas the second adds an unprinted `⊥` fallback.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    }
    }
   },
   "A5179.claim_1": {
@@ -49507,7 +49543,17 @@
   },
   "A8664.claim_3": {
    "original": "In the explicit construction of Section 5, every node can be recovered from the r other nodes in its group of r+1 nodes; the code has locality r.",
-   "plain": "Locality of the Section 5 explicit construction: the file is r parts of k symbols over ZMod p, each part Reed-Solomon encoded, plus a parity row; nodes are grouped in blocks of r+1 consecutive coordinates with circular placement (sec5Idx). The claim says each node is a function of the r other nodes of its group. Unproven."
+   "plain": "Locality of the Section 5 explicit construction: the file is r parts of k symbols over ZMod p, each part Reed-Solomon encoded, plus a parity row; nodes are grouped in blocks of r+1 consecutive coordinates with circular placement (sec5Idx). The claim says each node is a function of the r other nodes of its group. Unproven.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8664,
+     "verdict": "problem",
+     "note": "The paper says that each repair group has r+1 nodes, that a failed node's r+1 blocks are regenerated from the other r nodes in its group, and therefore \"the code has locality r.\" The Lean locality structure faithfully models the circular block placement, but it uses the prime field ZMod p with n <= p, whereas the paper explicitly uses Reed-Solomon blocks over F_{2^p} with 2^p >= n; this silently changes the finite-field convention.",
+     "readback": "For every prime p, positive r and k, and n with k <= n <= p and r+1 dividing n, for every node j of the construction using evaluation over ZMod p, there is a fixed set R of exactly r other nodes and a function from their stored vectors to that of j which reconstructs node j's vector for every possible input file.",
+     "at": "2026-12-21T17:45:56Z"
+    }
+   ]
   },
   "A8681.claim_8": {
    "original": "Let C be an [n,k,d] linear code over F_{q^2} with generator matrix G=[I_k:P] and M=GG^T (as printed). Suppose t<=k-1, det(M_I)=0 for #I<=t and det(M_J)!=0 for some J of size t+1. Let a_j not in (F_{q^2}^*)^{q-1} for j in J and a_j in (F_{q^2}^*)^{q-1} otherwise. Then C_a is Hermitian LCD.",
@@ -49815,6 +49861,9 @@
   "A9258.claim_1": {
    "original": "The matching number and transversal number are solutions of integer linear programs: ν(H) = max { 1ᵀ z | Az ≤ 1, z_j ∈ {0,1}, 1 ≤ j ≤ m }; τ(H) = min { 1ᵀ w | Aᵀ w ≥ 1, w_i ∈ {0,1}, 1 ≤ i ≤ n }, where 1 denotes a column vector of all 1s of appropriate dimension.",
    "plain": "对任意有限超图 H（n 个顶点、m 条非空超边，A 是其 n×m 关联矩阵），匹配数等于满足 Az≤1 且每个 z_j 取 0 或 1 时目标和 1^Tz 的最大值；横截数等于满足 A^T w≥1 且每个 w_i 取 0 或 1 时目标和 1^Tw 的最小值。Lean 中用 Bool 精确表示 0/1，并用对应的有限求和表示矩阵乘法和目标函数；按印刷版保留两条等式，未另行修正。"
+  },
+  "A2498s7.claim_1": {
+   "original": "Let $\\bbu \\in \\mathbb{Z}_q^m$ with Hamming weight $\\wt(\\bbu)=i$. Then\n$$\n\\sum_{\\substack{\\bbv \\in \\mathbb{Z}_q^m\\\\ \\wt(\\bbv)=t}} \\zeta_{q}^{\\bbu \\cdot \\bbv} = K_t(i,m),\n$$\nwhere $\\zeta_q$ denotes the $q$-th primitive root of complex unity, and the inner product $\\bbu\\cdot \\bbv$ in $\\mathbb{Z}_q^m$ is defined by  $\\bbu\\cdot \\bbv=u_1v_1+\\cdots+u_mv_m$."
   }
  }
 }
