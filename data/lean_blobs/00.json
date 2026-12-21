@@ -49797,6 +49797,16 @@
   "A8337.claim_12": {
    "original": "p. 7, ll. 450–457. Strong descent and m−h under translation.",
    "plain": "引理 4 的同一组平移使 m−h 从 1 变成 0。另证 m+Δ>0 时，两项不变性均成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "problem",
+     "note": "The paper says: “Let Λ be a numerical semigroup, and suppose that Λ' = τ(Λ, Δ) is also a numerical semigroup. Suppose further that f(Λ) < 2m(Λ) and f(Λ') < 2m(Λ'). Then, Λ is strongly descended if and only if Λ' is, and m(Λ) - h(Λ) = m(Λ') - h(Λ').” Since the paper defines f(Λ) as max(N \\ Λ), f and the definition of h using f are unavailable when Λ is the genus-zero semigroup N (empty gap set); the Lean statement omits this non-emptiness restriction and uses the default Finset.sup ∅ = 0 and hence a totalized h on N. The subtraction equality is otherwise correctly rewritten as m(A)+h(B)=m(B)+h(A), but the extra undefined-Frobenius cases mean the quantifier range is not exactly the printed statement.",
+     "readback": "For every finite gap set A, integer d, and finite gap set B, if A and B define numerical semigroups, B's non-gap set is Lean's translation of A's positive non-gaps by d together with 0, and f(A) < 2m(A) and f(B) < 2m(B), then A is strongly descended if and only if B is, and m(A) + h(B) = m(B) + h(A). Lean also allows A or B to be empty, in which case its totalized Frobenius function F has value 0.",
+     "at": "2026-12-21T02:28:46Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",
