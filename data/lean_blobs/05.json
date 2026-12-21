@@ -48244,11 +48244,31 @@
   },
   "A8681.claim_7": {
    "original": "Let q>3. Then alpha_q^E(delta)=alpha_q^lin(delta) for any delta in [0,1].",
-   "plain": "alpha 按原文第二节定义编码为可达 (delta,R) 对的 R 上确界，码序列参数与极限照原文。等式部分已证明；原文同一推论中的 TVZ 下界部分引用 Proposition 2.3，列入 skipped。"
+   "plain": "alpha 按原文第二节定义编码为可达 (delta,R) 对的 R 上确界，码序列参数与极限照原文。等式部分已证明；原文同一推论中的 TVZ 下界部分引用 Proposition 2.3，列入 skipped。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8681,
+     "verdict": "problem",
+     "note": "The paper states: “Then, α_q^E(δ)=α_q^{lin}(δ) for any δ∈[0,1]. In particular, α_q^E(δ)≥1−δ−1/A(q), for δ∈[0,1].” The Lean proposition quantifies over all real δ and omits the entire “In particular” lower-bound assertion, so it is neither restricted nor complete as printed.",
+     "readback": "For every finite field F with more than 3 elements and every real number δ, without requiring 0≤δ≤1 in the Lean statement, the supremum information rate for Euclidean LCD codes of asymptotic relative distance δ equals the corresponding supremum for arbitrary linear codes; the corollary's additional TVZ-type lower bound is not included.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8681.claim_14": {
    "original": "Let C be [n,k] with h=h_E(C)>0 and L:C->F_q^t linear with C=Ker(L)+Hull(C). If Rank(L)<h then C_L is not Euclidean LCD.",
-   "plain": "C_L 按原文式 (2) 编码为 c 映到 (c,Lc) 的像；分解条件逐点编码。已证明（取 hull 中被 L 杀死的非零元）。"
+   "plain": "C_L 按原文式 (2) 编码为 c 映到 (c,Lc) 的像；分解条件逐点编码。已证明（取 hull 中被 L 杀死的非零元）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8681,
+     "verdict": "problem",
+     "note": "The paper states: \"Let C be an [n,k]-linear over F_q with h:=h_E(C)>0 and L be a linear transform from C to F_q^t ... If Rank(L)<h, then C_L ... is not an Euclidean LCD code.\" The decomposition C=Ker(L)+Hull(C), strict rank inequality and appended-code definition are all captured. However, the paper globally uses finite fields F_q and previously requires t to be a positive integer, while Lean permits every field and includes t=0.",
+     "readback": "For every field F, every subspace C≤F^n, every natural t and linear map L:C→F^t, if the Euclidean hull has positive dimension h, every element of C is a sum of an element of ker L and an element of the hull, and rank L<h, then the appended code {(c,L c):c∈C} in F^{n+t} is not Euclidean LCD.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8702.claim_10": {
    "original": "main.tex L867–880. The probability distribution for the random variable $Z_n(\\alpha)$, the component\nnumber of a random $\\alpha\\in\\Cn$, is given by\n\\begin{equation}\\tag{3.9}\n\\Pr(Z_n=k)=p(n,k)=\\frac{k(n+1)(n-1)(n-2)\\cdots(n-k+1)}{2(2n-1)(2n-2)\\cdots(2n-k)}\n\\quad\\text{for } k=1,2,\\dots,n.\n\\end{equation}\nAs $n$ increases, $Z_n$ approaches in distribution and in moments the random\nvariable $Z$, where $p_k=\\Pr(Z=k)=k/2^{k+1}$ for $k=1,2,\\dots$. In particular,\nthe limiting values of the mean and variance are $3$ and $2$ respectively.\nFurthermore, for $n>1$, the probability sequence is bi-modal, with modes $k=1$\nand $k=2$, and is strictly monotonically decreasing for $k>2$, features shared\nwith the limiting distribution $Z$.",

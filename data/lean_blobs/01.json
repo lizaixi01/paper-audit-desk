@@ -48555,11 +48555,31 @@
   },
   "A8681.claim_2": {
    "original": "Given a matrix G with k rows and n columns, one has Rank(GG^T) <= Rank(G).",
-   "plain": "Matrix.rank 直接编码。已证明。"
+   "plain": "Matrix.rank 直接编码。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8681,
+     "verdict": "problem",
+     "note": "The paper's global convention is 'Throughout this paper, ... F_q ... is the finite field of order q', and Lemma 3.2 says 'Given a matrix G with k rows and n columns, one has Rank(GG^T)≤Rank(G)'. The Lean inequality and transpose are correct, but the matrix is allowed over an arbitrary field instead of the paper's finite field. Thus the quantifier range is broader than printed.",
+     "readback": "For every field F and every k-by-n matrix G over F, the rank of the product G G^T is at most the rank of G.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8681.claim_16": {
    "original": "If there is an [n,k,d] code C over F_q with h=h_E(C)>0, then there is a linear Euclidean LCD code with parameters [n+h,k,>=d].",
-   "plain": "结论编码为长度 n+h、维数 k、最小距离至少 d 的 LCD 码；L 由 hull 的补空间投影与 hull 到 F^h 的同构复合构造，再用 Theorem 4.13。已证明。"
+   "plain": "结论编码为长度 n+h、维数 k、最小距离至少 d 的 LCD 码；L 由 hull 的补空间投影与 hull 到 F^h 的同构复合构造，再用 Theorem 4.13。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8681,
+     "verdict": "problem",
+     "note": "The paper states: 'If there is an [n,k,d]-linear code C over F_q with h:=h_E(C)>0, then there is a linear Euclidean LCD code with parameters [n+h, k, ≥d].' The Lean conclusion correctly uses length n+dim(Hull_E(C)), dimension k and minimum weight at least d, but it allows an arbitrary coefficient field rather than the finite field F_q. This broadens the quantified domain.",
+     "readback": "For every field F, length n, dimension k and distance d, if C is a linear code over F with parameters [n,k,d] and its Euclidean hull has positive dimension, then there exists a Euclidean LCD subspace of F^(n + dim Hull_E(C)) having dimension k and all nonzero words of weight at least d.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8702.claim_1": {
    "original": "main.tex L231–234. The cycles of the components of $\\alpha\\in\\On$ each consist of a unique fixed\npoint. Each orbit of $\\alpha\\in\\On$ is convex in the ordered set $X_n$.",
