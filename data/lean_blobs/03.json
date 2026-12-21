@@ -48218,6 +48218,24 @@
   },
   "A2687s4.claim_1": {
    "original": "\\begin{lem}[Gallagher's 0-1 law]\\label{lem:Gallagher}\nConsider a function $\\psi:\\N\\to\\R_{\\ge0}$ and let $\\CA$ be as in \\eqref{eq:A-dfn}. Then either $\\lambda(\\CA)=0$ or $\\lambda(\\CA)=1$. \n\\end{lem}"
+  },
+  "A9177.claim_12": {
+   "original": "Let $f$ be a $(t_1,t_2, \\lambda)$ biometric embedding with recovery information $g$. Let $(\\mathsf{SS},\\mathsf{Rec})$ be an $(\\mathcal{M}_2, m_1-\\lambda, \\tilde{m}_2, t_2)$ average-case secure sketch. Let $\\mathsf{SS}'(w) = (\\mathsf{SS}(f(w)), g(w))$. Let $\\mathsf{Rec}'(w', (s, r))$ be obtained by computing $\\mathsf{Rec}(w', s)$ to get $f(w)$ and then inverting $(f(w), r)$ to get $w$. Then $(\\mathsf{SS}', \\mathsf{Rec}')$ is an $(\\mathcal{M}_1, m_1, \\tilde{m}_2, t_1)$ average-case secure sketch.",
+   "plain": "按印刷版原文同时保留：(1) Definition 4.7 中 `dis(f(w₁), f(w₂))₂ ≤ t₂` 的 `f(w₂)` 印刷误排（全称量化 `w₂`，`IsBiometricEmbeddingWithRecPrinted`）；(2) 原文展示的恢复构造 `Rec'(w', (s, r))`——直接调用 `Rec(w', s)` 而非 `Rec(f(w'), s)` 再求 `(f, g)` 的左逆（为使 `Rec(w', s)` 良类型，取 `M₁ = M₂ = M`）。该按印刷版陈述的命题为假（已证伪 `refute_claim_12`，且对任意左逆 `invFn` 均失败）：取 `M = Fin 4`、`ms₁ = ms₂` 为整数绝对值距离 `|x - y|`、`t₁ = 0, t₂ = 1, lam = 1, m₁ = 2, mTilde₂ = 0`、`f(x) = if x < 2 then 2 else 3`（值域直径为 `1 = t₂`）、`g(x) = (x % 2 == 1)`（`G = Bool`，`|G| = 2 ≤ 2^1`，`(f, g)` 单射）、`ss = id`、`rec(w', s) = if |w' - s| ≤ 1 then s else 3`（满足 `t₂ = 1` 正确性与平均最小熵 `≥ 0`）。对 `w = w' = 0`、`s = ss(f(0)) = 2`、`r = g(0) = false`，有 `ms.dis 0 0 = 0 ≤ 0` 且 `ss'(0, (2, false)) = 1 > 0`，但 `rec(0, 2) = 3` 且任意左逆满足 `invFn(3, false) = invFn(f 2, g 2) = 2 ≠ 0`，故 `rec'(0, (2, false), 0) = 0 ≠ 1`，零垃圾值反例。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-21T09:11:48Z",
+    "module": "Audit.A9177",
+    "name": "refute_claim_12",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }

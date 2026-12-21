@@ -49973,6 +49973,42 @@
   "A9172.claim_1": {
    "original": "If \\ell=1, n=2k+1, 1+\\eta_0 S_1+\\eta_1 S_2\\ne 0 and there exists some \\lambda\\in\\mathbb{F}_q^* such that \\lambda u_i=v_i^2 for 1\\le i\\le n, then the code \\mathcal{C}_{k-1}(\\boldsymbol{\\alpha},\\boldsymbol{v},\\boldsymbol{\\eta}) is self-orthogonal if and only if 2\\eta_1+\\eta_0^2+2\\eta_0\\eta_1S_1+\\eta_1^2S_2=0.",
    "plain": "当 ell=1、n=2k+1、1+eta_0 S1+eta_1 S2 不等于 0，并存在同一个非零 lambda 使所有坐标满足 lambda*u_i=v_i^2 时，论文定义的 C_{k-1}(alpha,v,eta) 自正交，当且仅当 2*eta_1+eta_0^2+2*eta_0*eta_1*S1+eta_1^2*S2=0。这里 S1、S2 按论文定义为求值点的一次和二次完全齐次对称多项式；Lean 中将码按生成矩阵行空间定义，并用欧氏内积表达自正交。"
+  },
+  "A9177.claim_14": {
+   "original": "Given any $[n,k,2t+1]_\\mathcal{F}$ code $C$ and any $m,\\epsilon$, there exists an average-case $(\\mathcal{M},m,\\ell, t,\\epsilon)$-fuzzy extractor, where $\\ell = m + kf - nf - 2 \\log(1/\\epsilon) + 2$. The generation $\\mathsf{Gen}$ and recovery $\\mathsf{Rep}$ are efficient if $C$ has efficient encoding and decoding.",
+   "plain": "修复三项审稿意见：(1) 字母表 `F` 限制为有限加法循环群（`[AddCommGroup F] [IsAddCyclic F]`）；(2) 保留原文精确等式 `(ℓ : ℝ) = m + log₂|C| - n * log₂|F| - 2 * log₂(1/ε) + 2`（对 `|C| = |F|^k` 即 `ℓ = m + kf - nf - 2 log₂(1/ε) + 2`，不再弱化为 `≤`）；(3) 使用显式二元矩阵泛哈希 `univHashBits`（`2 * ℓ * nb` 比特运算，`nb = ⌈log₂(|F|^n)⌉`），在给定编码/译码（步数 `costEnc, costDec`）时显式构造步数分别为 `≤ costEnc + n + 2 * ℓ * nb` 与 `≤ costDec + costEnc + 2 * n + 2 * ℓ * nb` 的 `genAlg` 与 `repAlg`。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-21T09:11:48Z",
+    "module": "Audit.A9177",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9177.claim_16": {
+   "original": "PinSketch is an average-case $(\\mathsf{SDif}(\\mathcal{U}), m, m - t\\log(n+1), t)$ secure sketch for set difference with storage $t\\log(n+1)$. The algorithms $\\mathsf{SS}$ and $\\mathsf{Rec}$ both run in time polynomial in $t$ and $\\log n$.",
+   "plain": "在原有 PinSketch 信息论安全草图核心证明（平均熵损失与存储 `t log₂|F| = t log₂(n+1)`）基础上，补齐 **100% 确定性、零预言机、零随机性** 的多项式时间算法与步数上界（给定 `GF(2^{mBits})` 的标准 `ZMod 2`-基 `eF`）：(1) `pinSketchSSCosted` 利用二进制快速幂在 `≤ |w| * t * (2 * ⌈log₂(2t)⌉ + 1)` 域运算内计算奇数幂和草图；(2) `pinSketchRecCosted` 通过 Frobenius 平方展开偶数伴随式、Peterson-Gorenstein-Zierler (PGZ) Hankel 线性系统（由 `pgzMat_eq_ker_zero` 与 `pgzMat_singular_gt` 与 `rrefCosted` 证明精确找出 `e = |w △ w'|` 及错误定位多项式，耗时 `O(t⁴)` 域运算），以及完全确定性的特征 `2` Berlekamp 分解算法 `berlekampGF2`（基于 `g ↦ g² - g mod f` 在 `ZMod 2` 上的零空间与 Lagrange 插值证明必然存在分裂因子，耗时 `≤ 2 * t * berlekampNodeCost t mBits`），全流程总耗时不超过显式多项式 `pinSketchRecBudget t mBits |w'|`。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-21T09:11:48Z",
+    "module": "Audit.A9177",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
