@@ -51933,6 +51933,24 @@
   "A9080.claim_1": {
    "original": "Let $\\{a(x)\\}_{x \\geq 1}$ be a sequence of distinct integers, and suppose that there exists a fixed constant $\\varepsilon > 0$ such that $E(A_N) \\ll N^{3-\\varepsilon}$ as $N \\to \\infty$. Then for almost all $\\alpha$ one has $R_2([-s,s],\\alpha,N) \\to 2s$ as $N \\to \\infty$ for all $s \\geq 0$. Moreover if $a(x) \\ll x^d$, then the Hausdorff dimension of the set of $\\alpha$ for which (2) fails is at most $\\frac{d+3-\\varepsilon}{d+3}$.",
    "plain": "对任意互不相同的整数序列 $\\{a(x)\\}_{x \\ge 1}$ 与任意常数 $\\varepsilon > 0$，若其前 $N$ 项截断 $A_N$ 的加法能量满足 $E(A_N) \\ll N^{3-\\varepsilon}$（即存在 $C>0, N_0$ 使 $N \\ge N_0$ 时 $E(A_N) \\le C N^{3-\\varepsilon}$），则对几乎所有 $\\alpha \\in [0,1]$，对一切 $s \\ge 0$ 有 $R_2([-s,s],\\alpha,N) \\to 2s$；进一步若 $|a(x)| \\ll x^d$（$d>0$），则该泊松对关联性质失效的 $\\alpha$ 集合之 Hausdorff 维数不超过 $(d+3-\\varepsilon)/(d+3)$。已修正旧版将加法能量前提与结论用合取连接的错误，改为蕴含。"
+  },
+  "A9133.claim_1": {
+   "original": "We examine a multilayer neural network with component-wise ReLU functions $f(z)=\\max[z,0]$, and weights $\\{\\mathbf{W}_l\\}_{l=1}^L$. Given input $\\mathbf{x}_n$ and target $y_n\\in\\{-1,1\\}$, the DNN produces a scalar output $u_n=\\mathbf{W}_L f(\\mathbf{W}_{L-1}f(\\cdots\\mathbf{W}_2 f(\\mathbf{W}_1\\mathbf{x}_n)))$ and has loss $\\ell(y_n u_n)$, where $\\ell$ obeys assumptions \\ref{assum: loss properties} and \\ref{assum: exponential tail}. If we optimize a single weight layer $\\mathbf{w}_l=\\mathrm{vec}(\\mathbf{W}_l^{\\top})$ using gradient descent, so that $\\mathcal{L}(\\mathbf{w}_l)=\\sum_{n=1}^N \\ell(y_n u_n(\\mathbf{w}_l))$ converges to zero, and $\\exists t_0$ such that $\\forall t>t_0$ the ReLU inputs do not switch signs, then $\\mathbf{w}_l(t)/\\Vert\\mathbf{w}_l(t)\\Vert$ converges to $\\hat{\\mathbf{w}}_l=\\mathrm{argmin}_{\\mathbf{w}_l}\\Vert\\mathbf{w}_l\\Vert^2\\,\\mathrm{s.t.}\\,y_n u_n(\\mathbf{w}_l)\\ge 1$.",
+   "plain": "按印刷版原文精确形式化 Corollary 8：去掉未声明的 $L \\ge 2$ 与额外小步长阈值 $\\exists \\eta_0 > 0, \\eta < \\eta_0$，并保持极限为未归一化的 $\\hat{\\mathbf{w}}_l$（而非 $\\hat{\\mathbf{w}}_l / \\|\\hat{\\mathbf{w}}_l\\|$）。该陈述为假命题：取 $N=1, L=2, \\text{dims}=(1,1,1), l=0, \\mathbf{W}_2=(1), x_1=(1/2), y_1=1$、逻辑损失、$\\eta=1$ 与初值 $w_0=(1)$ 时，所有预激活恒正且永不变号、损失趋于 0、单位向量 $\\mathbf{w}_0(t)/\\|\\mathbf{w}_0(t)\\|$ 的范数恒为 1，但唯一最小范数可行解满足 $\\|\\hat{\\mathbf{w}}_0\\|=2 \\neq 1$，故不能收敛到 $\\hat{\\mathbf{w}}_0$。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9133,
+    "at": "2026-12-21T05:59:20Z",
+    "module": "Audit.A9133",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
