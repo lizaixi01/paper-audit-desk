@@ -6243,6 +6243,22 @@
      "at": "2026-12-13T04:51:57Z"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9170,
+    "at": "2026-12-21T08:44:32Z",
+    "module": "Sub.S9170",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
    "ai_hunt": {
     "tries": 1,
     "holds": false,
@@ -46665,11 +46681,47 @@
   },
   "A8707.claim_11": {
    "original": "If $y \\geq 2B - 1$, all robustness constraints in $\\mathcal{P}$ are redundant except those between $\\mathcal{C}(1)$ and $\\mathcal{C}(B-1)$.",
-   "plain": "在附录 A 的线性规划 P 中（β ≤ γ），若 y ≥ 2B - 1，则 P 可行当且仅当仅保留概率分布约束、一致性约束与 C(1),…,C(B-1) 的约简线性规划可行。"
+   "plain": "在附录 A 的线性规划 P 中（β ≤ γ），若 y ≥ 2B - 1，则 P 可行当且仅当仅保留概率分布约束、一致性约束与 C(1),…,C(B-1) 的约简线性规划可行。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8707,
+     "verdict": "problem",
+     "note": "The paper states 'If y >= 2B-1, all robustness constraints in P are redundant except those between C(1) and C(B-1).' Earlier, however, it stipulates beta < gamma rather than beta <= gamma; the Lean equivalence includes the boundary beta = gamma and therefore silently relaxes the printed convention. The retained range C(1) through C(B-1) and the feasibility-equivalence reading are otherwise faithful.",
+     "readback": "For all positive natural B, natural y, and real beta and gamma, if 1 <= B, y >= 2B - 1, and beta <= gamma, then feasibility of the full infinite LP is equivalent to the existence of a probability distribution satisfying consistency at y and only the robustness constraints for positive integers x with 1 <= x <= B - 1.",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ]
   },
   "A8715.claim_3": {
    "original": "The dual norm of the operator norm ||.|| in R^{m x n} is the nuclear norm ||.||_*.",
    "plain": "R^{m x n} 上算子范数的对偶范数等于核范数，即 ||X||_* = sup_{||Y|| <= 1} <X, Y>。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8715,
+     "verdict": "ok",
+     "note": "The paper states, \"The dual norm of the operator norm ||·|| in R^{m×n} is the nuclear norm ||·||_*.\" Lean expresses this as equality between the nuclear norm and the supremum of ⟨X,Y⟩ over the operator-norm unit ball. In finite dimensions the supremum is attained, so using sSup rather than max is equivalent.",
+     "readback": "For every m-by-n real matrix X, its nuclear norm equals the supremum of the Frobenius pairing ⟨X,Y⟩ over all m-by-n real matrices Y whose induced Euclidean operator norm is at most 1.",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-21T08:46:19Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",

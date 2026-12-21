@@ -8335,6 +8335,14 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "ai_equiv": {
+    "tries": 2,
+    "errors": [
+     ".check/Sub_S2892s52.lean:36:42: error: Application type mismatch: The argument",
+     ".check/Sub_S2892s52.lean:38:21: error: Application type mismatch: The argument",
+     ".check/Sub_S2892s52.lean:62:44: error: Application type mismatch: The argument"
+    ]
    }
   },
   "A2892.claim_57": {
@@ -50288,7 +50296,17 @@
   },
   "A8707.claim_1": {
    "original": "Let $\\lambda \\in (0,1)$ be a fixed parameter. Any $(1+\\lambda)$-consistent deterministic algorithm for ski-rental with machine-learned prediction problem is at least $(1+1/\\lambda)$-robust.",
-   "plain": "对任意固定参数 λ ∈ (0, 1)，带机器学习预测的滑雪租赁问题中，任何 (1+λ)-一致的确定性算法的鲁棒性 γ 必然满足 γ ≥ 1 + 1/λ。"
+   "plain": "对任意固定参数 λ ∈ (0, 1)，带机器学习预测的滑雪租赁问题中，任何 (1+λ)-一致的确定性算法的鲁棒性 γ 必然满足 γ ≥ 1 + 1/λ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8707,
+     "verdict": "ok",
+     "note": "The paper says: 'Let lambda in (0,1) be a fixed parameter. Any (1+lambda)-consistent deterministic algorithm ... is at least (1+1/lambda)-robust.' The Lean statement correctly expresses consistency at prediction equals actual length and robustness against every pair of actual length and prediction, with the same strict range for lambda and non-strict 'at least' conclusion.",
+     "readback": "For every real lambda with 0 < lambda < 1, every valid deterministic ski-rental strategy mapping each positive integer cost B and prediction y to either a positive purchase day or never buying, if the strategy is (1 + lambda)-consistent over all positive integer B and y, then every real gamma for which its cost is at most gamma times the offline optimum on every positive integer B, actual season length x, and prediction y satisfies 1 + 1/lambda <= gamma.",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ]
   },
   "A7296s5.claim_1": {
    "original": "y_3(n,k;\\lambda;a,b)=\\sum_{j=0}^{n}\\binom{n}{j}(a-b)^{j}(bk)^{n-j}y_1(j,k;\\lambda)."

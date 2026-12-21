@@ -11367,7 +11367,23 @@
      "readback": "The three LCD EAQECC rate regimes are proved by constructing expanded codes with positive net rate and rate above 1/2.",
      "at": "2026-12-13T08:37:10Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9169,
+    "at": "2026-12-21T08:45:37Z",
+    "module": "Sub.S9169",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A2999.claim_4": {
    "original": "$\\langle\\mathbf 1_X,\\mathbf 1_Y\\rangle=|X\\cap Y|=2^{\\dim(X\\cap Y)}$.",
@@ -48629,7 +48645,17 @@
   },
   "A8707.claim_13": {
    "original": "For all $B > 1$ and $x \\in [0, 1]$, the following inequality holds: $\\frac{1}{B}x - (1 + \\frac{1}{B-1})^{-1}((1 + \\frac{1}{B-1})^x - 1) \\ge 0$.",
-   "plain": "对任意实数 B > 1 与 x ∈ [0, 1]，成立不等式 (1/B) x - (1 + 1/(B-1))^{-1} ((1 + 1/(B-1))^x - 1) ≥ 0。"
+   "plain": "对任意实数 B > 1 与 x ∈ [0, 1]，成立不等式 (1/B) x - (1 + 1/(B-1))^{-1} ((1 + 1/(B-1))^x - 1) ≥ 0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8707,
+     "verdict": "ok",
+     "note": "The paper states: 'For all B > 1 and x in [0,1], ... >= 0.' The Lean statement matches the strict lower bound B > 1, the closed interval for x, the exact expression, and its non-strict nonnegativity conclusion; all denominators and the real power base are positive under B > 1.",
+     "readback": "For all real B and x with B > 1 and 0 <= x <= 1, the real number (1/B)*x - (1 + 1/(B - 1))^(-1) * ((1 + 1/(B - 1))^x - 1) is nonnegative.",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ]
   },
   "A7296s1.claim_1": {
    "original": "Let n be a positive integer. Then y_1(n,k;\\lambda)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j} j^{n}\\lambda^{j}."
@@ -48640,6 +48666,32 @@
   "A8715.claim_4": {
    "original": "The convex envelope of rank(X) on the set {X in R^{m x n} : ||X|| <= 1} is the nuclear norm ||X||_*.",
    "plain": "算子范数单位球 {X : ||X|| <= 1} 上秩函数 rank(X) 的凸包络（最大凸下界）恰好是核范数 ||X||_*。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8715,
+     "verdict": "ok",
+     "note": "The paper says, \"The convex envelope of rank{X} on the set {X∈R^{m×n} : ||X||≤1} is the nuclear norm ||X||_*.\" Lean spells out the definition of greatest convex lower bound by asserting convexity of the nuclear norm on the ball, nuclear norm ≤ rank on the ball, and that every convex g≤rank is pointwise ≤ the nuclear norm. These are exactly the required characterization.",
+     "readback": "For every m,n, on the operator-norm unit ball of m-by-n real matrices, the nuclear norm is convex, is no greater than the rank, and dominates every real-valued function on that ball which is convex there and pointwise no greater than the rank; equivalently, the nuclear norm is the greatest convex minorant and hence the convex envelope of rank on that ball.",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-21T08:46:19Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
@@ -48804,6 +48856,10 @@
   "A9102.claim_2": {
    "original": "Let q ≠ 3 be an odd prime power, F_q be the finite field with q elements and F_q^*=F_q\\{0}. Let g be a primitive element of F_q. For any α∈F_q^*, denote Ind(α) to be the least nonnegative integer k such that α=g^k. Let d be a positive divisor of q−1. Let C_j be the j-th cyclotomic class of order d defined by C_j={g^j x^d : x∈F_q^*} with 0≤j≤d−1. Let β be a given nonzero element of F_q. We have that if d≤d_0:=(2−4/√5)^(1/2)q^(1/4)≈0.4595q^(1/4) then for any two integers 0≤j_1,j_2≤q−2 there exists an element γ∈F_q^*\\{±β} such that β+γ∈C_{j_1} and β−γ∈C_{j_2}.",
    "plain": "q≠3 為奇素數冪，F 是 q 元有限域，g 是本原元；d 是 q−1 的正因子，β≠0。若 d≤√(2−4/√5)·q^(1/4)，則對每個 0≤j₁,j₂≤q−2，存在 γ 非零且不等於 β 或 −β，使 β+γ 落在 {g^j₁x^d:x≠0}，β−γ 落在 {g^j₂x^d:x≠0}。照印刷版保留 j₁,j₂ 的上界 q−2，雖然 C_j 的前文定義只明說 0≤j≤d−1；集合公式本身對這些指標仍有明確含義。Ind(α) 是前文引入但不參與此結論。"
+  },
+  "A9168.claim_1": {
+   "original": "For any given positive integer $k$, $m$ and $\\delta$ with $1\\leq\\delta\\leq\\min\\left\\{k-1,m\\right\\}$. If $q\\geq 2k-2\\delta+1$, $k-\\delta\\leq m\\leq q-1-(k-\\delta)$, then the following two statements are true. (1) If $\\delta=1$, then there exists an $[m(q+1)+1,k]_{q^2}$ MGRS code with $\\dim(\\hhull(\\mathrm{MGRS}_{m(q+1)+1,k}(\\boldsymbol{\\alpha},\\boldsymbol{v},\\eta,t)))=0\\text{ or }1$. (2) If $\\delta\\geq2$, then there exists an $[m(q+1)+1,k]_{q^2}$ MGRS code with $\\dim(\\hhull(\\mathrm{MGRS}_{m(q+1)+1,k}(\\boldsymbol{\\alpha},\\boldsymbol{v},\\eta,t)))=\\delta-2$.",
+   "plain": "按论文 LaTeX 环境顺序计数，这条在原文印刷为 Theorem 6.4（标签 MGRSHhull），而任务称 Theorem 6.5；本条按原文印刷编号标注。对任意正整数 k、m、δ，若 1≤δ≤min(k−1,m)，且 q≥2k−2δ+1、k−δ≤m≤q−1−(k−δ)，则存在一个长度 m(q+1)+1、维数 k、底域大小 q² 的 MGRS 码：当 δ=1 时，其 Hermitian hull 维数为 0 或 1；当 δ≥2 时，维数恰为 δ−2。这里 q 是奇素数幂；δ=1 的‘0 或 1’按析取理解。"
   }
  }
 }
