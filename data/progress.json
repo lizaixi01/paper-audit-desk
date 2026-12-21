@@ -2037,8 +2037,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1428.78,
-   "todo": 220,
-   "wait": 793,
+   "todo": 216,
+   "wait": 797,
    "done": 227,
    "act_papers": 67,
    "claimed": 0,
@@ -2791,30 +2791,6 @@
      "title": "What is The Probability That A Random Graph With A Given Degree Sequence is Connected?",
      "rows": [
       {
-       "id": "A7344.claim_6",
-       "k": "disputed",
-       "label": "Lemma 3.3",
-       "why": "The paper states: Let D be such that m is large enough and n1 <= n(1-log m). Lean faithfully keeps the printed expression 1-log m rather than silently correcting it to 1-1/log m. However, for all sufficiently large m, log m>1, so n(1-log m) is negative while n1 is nonnegative; with m at least M>0 an"
-      },
-      {
-       "id": "A7344.claim_7",
-       "k": "disputed",
-       "label": "Corollary 3.4",
-       "why": "The paper states: “Let D be such that m is large enough, n_1 ≤ n(1−log m), and d(n) ≥ sqrt(m)(log m)^6.” Lean copies the printed expression 1−log m, but once m is large log m>1 and n>0, so the nonnegative integer n_1 cannot satisfy n_1 ≤ n(1−log m). Thus the hypotheses can never all hold eventually,"
-      },
-      {
-       "id": "A7344.claim_9",
-       "k": "disputed",
-       "label": "Corollary 7.2",
-       "why": "The paper states “for any two vertices i and j such that ij ∉ H, 10>d(i)>d_H(i), and 10>d(j)>d_H(j),” which requires two distinct vertices. Lean quantifies over arbitrary i,j and omits i≠j; it also verifies the printed 10>d(i)>d_H(i) bounds strictly. Taking i=j in any sufficiently large 3-regular re"
-      },
-      {
-       "id": "A7349.claim_1",
-       "k": "disputed",
-       "label": "Lemma 1.4",
-       "why": "The printed lemma states: “Then the conditional probability, given N⊆R, that h_vh_w is an edge of R and that D(v)<m/100, is at most 4/(3m).” The Lean version replaces this unconditional statement with an eventual statement by introducing an extra threshold M and only considering m≥M, whereas the pri"
-      },
-      {
        "id": "A7344.claim_1",
        "k": "frozen",
        "label": "Theorem 1.1"
@@ -2840,9 +2816,59 @@
        "label": "Lemma 3.5"
       },
       {
+       "id": "A9010.claim_1",
+       "k": "pending",
+       "label": "Lemma 1.4"
+      },
+      {
+       "id": "A9010.claim_2",
+       "k": "pending",
+       "label": "Lemma 3.3"
+      },
+      {
+       "id": "A9010.claim_3",
+       "k": "pending",
+       "label": "Corollary 3.4"
+      },
+      {
+       "id": "A9010.claim_4",
+       "k": "pending",
+       "label": "Corollary 7.2"
+      },
+      {
        "id": "A7344.claim_4",
        "k": "refuted_wait",
        "label": "Lemma 3.1"
+      }
+     ],
+     "history": [
+      {
+       "id": "A7344.claim_6",
+       "label": "Lemma 3.3",
+       "why": "The paper states: Let D be such that m is large enough and n1 <= n(1-log m). Lean faithfully keeps the printed expression 1-log m rather than silently correcting it to 1-1/log m. However, for all sufficiently large m, log m>1, so n(1-log m) is negative while n1 is nonnegative; with m at least M>0 and positive degrees, n is also positive, so the hypotheses are unsatisfiable and the Lean claim is vacuously true.",
+       "replacement": "A9010",
+       "matched": true
+      },
+      {
+       "id": "A7344.claim_7",
+       "label": "Corollary 3.4",
+       "why": "The paper states: “Let D be such that m is large enough, n_1 ≤ n(1−log m), and d(n) ≥ sqrt(m)(log m)^6.” Lean copies the printed expression 1−log m, but once m is large log m>1 and n>0, so the nonnegative integer n_1 cannot satisfy n_1 ≤ n(1−log m). Thus the hypotheses can never all hold eventually, making the Lean proposition vacuous; this is a satisfiability problem even though no printed misprint was silently corrected.",
+       "replacement": "A9010",
+       "matched": true
+      },
+      {
+       "id": "A7344.claim_9",
+       "label": "Corollary 7.2",
+       "why": "The paper states “for any two vertices i and j such that ij ∉ H, 10>d(i)>d_H(i), and 10>d(j)>d_H(j),” which requires two distinct vertices. Lean quantifies over arbitrary i,j and omits i≠j; it also verifies the printed 10>d(i)>d_H(i) bounds strictly. Taking i=j in any sufficiently large 3-regular realizable sequence makes all Lean hypotheses satisfiable, but G.Adj i i is always false, so the conditional probability is zero and contradicts the asserted positive lower bound c/m.",
+       "replacement": "A9010",
+       "matched": true
+      },
+      {
+       "id": "A7349.claim_1",
+       "label": "Lemma 1.4",
+       "why": "The printed lemma states: “Then the conditional probability, given N⊆R, that h_vh_w is an edge of R and that D(v)<m/100, is at most 4/(3m).” The Lean version replaces this unconditional statement with an eventual statement by introducing an extra threshold M and only considering m≥M, whereas the printed lemma states no such restriction. It also omits the paper's global convention, “we restrict our attention to degree sequences [with no vertex of degree 0] from now on,” so zero-degree entries in ",
+       "replacement": "A9010",
+       "matched": true
       }
      ],
      "stages": [
@@ -2852,8 +2878,8 @@
       1,
       0
      ],
-     "todo": 9,
-     "wait": 1,
+     "todo": 5,
+     "wait": 5,
      "done": 0,
      "act": true
     },
