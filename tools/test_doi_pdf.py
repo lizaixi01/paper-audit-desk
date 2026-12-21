@@ -20,6 +20,91 @@ PDF = b'%PDF-1.7\nbody\n%%EOF\n'
 
 
 class Sources(unittest.TestCase):
+    def test_oak_checks_article_metadata_not_references(self):
+        url = 'https://oak.go.kr/repository/journal/1234/OPT_2013.pdf'
+        page = ('<head><meta name="citation_doi" content="' + DOI[4:] + '">'
+                '<meta name="citation_pdf_url" content="' + url.replace('https:', 'http:') + '"></head>')
+        get = mock.Mock(return_value=(200, page))
+        self.assertTrue(ci.oak_pdf(DOI, url, get))
+        get.assert_called_once_with('https://oak.go.kr/central/journallist/journaldetail.do?article_seq=1234')
+        get.reset_mock()
+        for invalid in (url + '?x', url.replace('go.kr', 'go.kr.example'), url.replace('1234', '..')):
+            self.assertFalse(ci.oak_pdf(DOI, invalid, get))
+        get.assert_not_called()
+        self.assertFalse(ci.oak_pdf(DOI, url.replace('2013', '2014'), get))
+        get.return_value = 200, page.replace(DOI[4:], '10.1234/other') + DOI[4:]
+        self.assertFalse(ci.oak_pdf(DOI, url, get))
+
+    def test_oak_supplement_rechecked_after_outage(self):
+        url = 'https://oak.go.kr/repository/journal/1234/OPT_2013.pdf'
+        origin = 'https://koreascience.or.kr/article/JAKO1234.pdf'
+        work = dict(doi=DOI[4:], title='Mirrors', locations=[
+            dict(is_oa=True, version='publishedVersion', pdf_url=origin)])
+        meta = ci.openalex_meta(DOI, get=lambda u: (404, '') if 'semanticscholar' in u else (200, json.dumps(work)))
+        with mock.patch.object(ci, 'doi_meta', return_value=meta), \
+                mock.patch.object(ci, '_get_bytes', return_value=(403, b'')), \
+                mock.patch.object(ci, 'oak_pdf', return_value=True):
+            self.submit(1, 'Check Eq. 2')
+            self.assertIn('"original_issue": 1', self.submit(2, 'PDF: ' + url))
+        with mock.patch.object(ci, 'openalex_meta', return_value=meta), \
+                mock.patch.object(ci, '_get', return_value=(503, '')), \
+                mock.patch.object(ci, '_get_bytes', return_value=(403, b'')) as fetch:
+            ci.retry_dois()
+            fetch.assert_called_once_with(origin, timeout=30)
+        self.assertEqual(ci.load('proposals.json', [])[0]['preferred_pdf'], url)
+        with mock.patch.object(ci, 'openalex_meta', return_value=meta), \
+                mock.patch.object(ci, 'oak_pdf', return_value=True), \
+                mock.patch.object(ci, '_get_bytes', return_value=(200, PDF)) as fetch:
+            ci.retry_dois()
+            fetch.assert_called_once_with(url, timeout=30)
+        p, = ci.load('proposals.json', [])
+        self.assertEqual((p['issue'], p['status'], p['pdf']), (1, 'pending', url))
+
+    def archive_meta(self, **changes):
+        oa = dict(doi=DOI[4:], title='Mirrors', locations=[dict(
+            pdf_url=FIRST, is_oa=True, version='publishedVersion')])
+        s2 = dict(paperId='abcd' + '1' * 36, externalIds=dict(DOI=DOI[4:].upper()), isOpenAccess=True,
+                  openAccessPdf=dict(url=FIRST, status='GOLD', license='CCBY'))
+        oa.update(changes.pop('work', {}))
+        s2.update(changes)
+        return ci.openalex_meta(DOI, get=lambda url: (200, json.dumps(s2 if 'semanticscholar' in url else oa)))
+
+    def test_archive_requires_joint_published_match(self):
+        mirror = 'https://pdfs.semanticscholar.org/abcd/' + '1' * 36 + '.pdf'
+        self.assertEqual(self.archive_meta()['pdfs'], [FIRST, mirror])
+        for change in [dict(isOpenAccess=False), dict(paperId='../' + 'a' * 37), dict(paperId=None),
+                       dict(externalIds=dict(DOI='10.5277/other')), dict(work=dict(doi='10.5277/other')),
+                       dict(work=dict(locations=[dict(pdf_url=FIRST, is_oa=True, version='acceptedVersion')])),
+                       dict(openAccessPdf=dict(url=FIRST, status='GREEN', license='CCBY')),
+                       dict(openAccessPdf=dict(url=FIRST, status='GOLD', license=None)),
+                       dict(openAccessPdf=dict(url=SECOND, status='GOLD', license='CCBY'))]:
+            with self.subTest(change=change):
+                self.assertNotIn(mirror, self.archive_meta(**change)['pdfs'])
+
+    def test_archive_rechecks_before_supplement_and_recovers_in_place(self):
+        meta = self.archive_meta()
+        mirror = meta['pdfs'][1]
+        with mock.patch.object(ci, 'doi_meta', return_value=meta), \
+                mock.patch.object(ci, '_get_bytes', side_effect=[(403, b''), (202, b'')]):
+            self.submit(12, 'Check the integral')
+        p, = ci.load('proposals.json', [])
+        self.assertEqual((p['status'], p['pdf_failures']), ('waiting_pdf', [403, 202]))
+        self.assertNotIn('pdf_sha256', p)
+        self.assertIn('HTTP 403', desk.doi_receipt(p)['message'])
+        self.assertEqual(desk.recommended_rows([p], [], 'owner')[0]['pdf_failures'], [403, 202])
+        with mock.patch.object(ci, 'doi_meta', return_value=self.archive_meta(isOpenAccess=False)), \
+                mock.patch.object(ci, '_get_bytes') as get:
+            self.assertIn('unverified_pdf', self.submit(13, 'PDF: ' + mirror))
+            get.assert_not_called()
+        with mock.patch.object(ci, 'openalex_meta', return_value=meta), \
+                mock.patch.object(ci, '_get_bytes', side_effect=[(403, b''), (200, PDF)]):
+            ci.retry_dois()
+        q, = ci.load('proposals.json', [])
+        self.assertEqual((q['status'], q['pdf'], q['issue'], q['at']), ('pending', mirror, 12, p['at']))
+        self.assertNotIn('pdf_failures', q)
+        self.assertEqual(len(q['pdf_sha256']), 64)
+        self.assertEqual(ci.load('tasks.json', []), [])
+
     def meta(self, doi=DOI, status='GOLD', public=True):
         oa = dict(title='Mirrors', locations=[dict(pdf_url=FIRST, is_oa=True)])
         s2 = dict(externalIds=dict(DOI=doi[4:]), isOpenAccess=public,
