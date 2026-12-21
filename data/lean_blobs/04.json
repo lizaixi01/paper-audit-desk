@@ -51104,6 +51104,24 @@
      "effort": "high"
     }
    }
+  },
+  "A9145.claim_1": {
+   "original": "There exist $(k,n-k,r)$ Locally Repairable codes with logarithmic block locality $r=\\log(k)$ and distance $d_{\\text{LRC}} = n-\\left(1+\\delta_k\\right)k+1$. Hence, any subset of $k\\left(1+\\delta_k\\right)$ coded blocks can be used to reconstruct the file, where $\\delta_k = \\frac{1}{\\log(k)}-\\frac{1}{k}$.",
+   "plain": "修正 A8373.claim_2 审稿意见：移除原本对任意 $k \\ge 2$ 强行要求自然数 $r = \\log_2 k$ 与非整数距离相等的不可满足全称量化，忠实限定在论文构造实际对应的合法整数参数域：$1 \\le r$、$k = 2^r$（使 $r = \\log_2 k$ 为正整数）、$r \\mid k$（使 $k(1+\\delta_k) = k + k/r - 1$ 与 $d_{\\mathrm{LRC}} = n - k/r - k + 2$ 均为精确整数）、$(r+1) \\mid n$ 且 $k \\le r \\cdot (n/(r+1))$（该域包含无穷族 $(r, k, n) = (2^t, 2^{2^t}, g(2^t+1))$，其中 $g \\ge 2^{2^t - t}$）。在此参数域上完整证明了 Theorem 1（prove_claim_1）：存在有限字母表 $\\alpha$（取素域 $\\mathbb{Z}/p\\mathbb{Z}$，$p > \\binom{n}{k+\\lceil k/r\\rceil-1}$）与 $(k, n-k, r)$ 编码 $G : \\alpha^k \\to \\alpha^n$，同时满足 $r = \\log_2 k$、均匀局部性 $r$、精确码距 $d_{\\mathrm{LRC}} = n - (1+\\delta_k)k + 1$，以及任意大小为 $k(1+\\delta_k)$ 的编码块子集均可无损重构原文件。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9145,
+    "at": "2026-12-21T06:31:54Z",
+    "module": "Audit.A9145",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
