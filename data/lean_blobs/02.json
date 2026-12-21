@@ -51660,6 +51660,24 @@
   },
   "A2687s3.claim_1": {
    "original": "\\begin{cor}\nLet $\\psi:\\N\\rightarrow [0,1/2]$. Write $\\CA$ for the set of $\\alpha\\in[0,1]$ such that \\eqref{eq:rational approximations again} has infinitely many coprime solutions $a$ and $q$, and set\n\\[\ns=\\inf\\Bigl\\{\\beta\\in\\mathbb{R}_{\\ge 0}:\\,\\sum_{q=1}^\\infty \\phi(q)(\\psi(q)/q)^\\beta<\\infty\\Bigl\\}.\n\\]\nThen the Hausdorff dimension $\\dim_{\\CH}(\\CA)$ of $\\CA$ satisfies\n\\[\n\\dim_{\\CH}(\\CA)=\\min(s,1).\n\\]\n\\end{cor}"
+  },
+  "A9177.claim_13": {
+   "original": "Given an $[n, k, 2t+1]_\\mathcal{F}$ error-correcting code, one can construct an average-case $(\\mathcal{F}^n, m, m-(n-k)f, t)$ secure sketch, which is efficient if encoding and decoding are efficient. Furthermore, if the code is linear, then the sketch is deterministic and its output is $(n-k)$ symbols long.",
+   "plain": "修复两项审稿意见：(1) 第一部分（Code-Offset 构造）将字母表 `F` 限制为有限加法循环群（`[AddCommGroup F] [IsAddCyclic F]`），与论文第 1748 行一致；(2) 引入显式步数计数模型 `Costed` 并补齐两部分的效率条件证明——给定任意编码 `enc`（步数 `costEnc`）与 `t`-纠错译码 `dec`（步数 `costDec`），Code-Offset 的 `ssAlg`/`recAlg` 分别在 `≤ costEnc + n` 与 `≤ costDec + costEnc + 2 * n` 步内完成；对于有限域上的线性子码 `C`，显式构造校验矩阵 `H : Matrix (Fin (n - k)) (Fin n) F`（`H.mulVec x = 0 ↔ x ∈ C`），确定性 `n - k` 符号草图 `costMatVec H w` 无条件精确耗时 `2 * (n - k) * n` 域运算，且给定任意伴随式译码 `synDec`（步数 `costDec`）时 `recAlg` 在 `≤ 2 * (n - k) * n + (n - k) + costDec + n` 步内恢复 `w`。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-21T09:11:48Z",
+    "module": "Audit.A9177",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }

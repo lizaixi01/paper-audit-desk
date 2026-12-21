@@ -48109,6 +48109,60 @@
   },
   "A3549s17.claim_1": {
    "original": "If $R$ is a local ring, integrally closed in $T(R)$ with maximal ideal $M$ and residue field $k$, then $R \\Join M$ is seminormal in its integral closure inside $T(R) \\times T(R)$ (which, in this situation, coincides with $R \\times R$)."
+  },
+  "A9177.claim_11": {
+   "original": "If $f$ is a $(t_1,t_2,m_1,m_2)$-biometric embedding of $\\mathcal{M}_1$ into $\\mathcal{M}_2$ and $(\\mathsf{Gen}(\\cdot),\\mathsf{Rec}(\\cdot,\\cdot))$ is an $(\\mathcal{M}_2, m_2,\\ell, t_2, \\epsilon)$-fuzzy extractor, then $(\\mathsf{Gen}(f(\\cdot)), \\mathsf{Rep}(f(\\cdot),\\cdot))$ is an $(\\mathcal{M}_1, m_1, \\ell, t_1, \\epsilon)$-fuzzy extractor.",
+   "plain": "按印刷版原文忠实形式化生物特征嵌入定义（`IsBiometricEmbeddingPrinted`），保留原文 `dis(f(w₁), f(w₂))₂ ≤ t₂` 中的未绑定变量 `w₂`（全称量化为 `∀ w₁ w₁' w₂ : M₁, ms₁.dis w₁ w₁' ≤ t₁ → ms₂.dis (f w₁) (f w₂) ≤ t₂`），不将其替换为 `f(w₁')`。在此定义下实例化 `w₂ := w₁'` 直接推出距离保持条件，配合原有最小熵保持与统计距离等式证明 `prove_claim_11`。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-21T09:11:48Z",
+    "module": "Audit.A9177",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9177.claim_18": {
+   "original": "For any $n, m, c$ and $0 < \\epsilon \\le 1$, there is an efficient average-case $(\\mathsf{Edit}_\\mathcal{F}(n), m, m - \\lceil \\frac{n}{c} \\rceil \\log_2(n-c+1) - (2c-1)t \\lceil \\log(|\\mathcal{F}|^c + 1) \\rceil - 2\\log(1/\\epsilon) + 2, t, \\epsilon)$-fuzzy extractor.",
+   "plain": "在原有平均情况模糊提取器证明（复用 `edit_avg_ss` 与显式泛哈希）基础上，补齐 **100% 确定性、零预言机** 的多项式时间算法 `genAlg` 与 `repAlg`：复合 `shinglesCosted`（`O(n² c)` 运算）、`Theorem 6.3` 中经验证的确定性 PinSketch（在 `GaloisField 2 k` 上由 `galoisField2Equiv` 给出 `ZMod 2`-基，`k = ⌈log₂(|F|^c + 1)⌉`）及显式矩阵泛哈希 `costUnivHashBits`（`2 * ℓ * nb` 比特运算），分别在显式多项式预算 `editSketchSSBudget n c t k + 2 * ℓ * nb` 与 `editSketchRecBudget n c t k + 2 * ℓ * nb` 内完成生成与精确恢复。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-21T09:11:48Z",
+    "module": "Audit.A9177",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9177.claim_19": {
+   "original": "For any $n, m, c$ and $0 < \\epsilon \\le 1$, there is an efficient average-case $(\\mathsf{Edit}_\\mathcal{F}(n), m, m - \\lceil \\frac{n}{c} \\rceil \\log_2(n-c+1) - (2c-1)t \\lceil \\log(|\\mathcal{F}|^c + 1) \\rceil, t)$ secure sketch.",
+   "plain": "保留印刷版来自 Theorem 7.4 的未用参数 `0 < ε ≤ 1`，在原有平均情况安全草图证明基础上补齐 **100% 确定性、零预言机** 的多项式时间算法 `ssAlg` 与 `recAlg`（复合 `shinglesCosted`、`g_c` 恢复信息与 `Theorem 6.3` 中经验证的确定性 PinSketch），分别在显式多项式预算 `editSketchSSBudget n c t k` 与 `editSketchRecBudget n c t k` 内完成草图生成与精确恢复。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-21T09:11:48Z",
+    "module": "Audit.A9177",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
