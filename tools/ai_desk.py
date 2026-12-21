@@ -1246,7 +1246,23 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                 res['reviews'][c['id'].split('.')[1]] = cached
         if len(res['reviews']) == len(claims):
             return write(out, res)
+    refute_names = _attached_refutes(fid)
+    # 老记录只存了“待双审”，没有首票正文。没有独立渠道时不花钱重取首票。
+    # 仅暂停已明确待双审的命题，其他命题（包括首次送审）照常处理。
+    waiting = set(((f.get('ai_review') or {}).get('deferred') or {}).get('claims') or [])
+    if waiting and ask is None and peer_ask is None:
+        providers = _second_candidates([])[1]
+        if len({model_family(p) for p in providers}) < 2:
+            blocked = [c for c in claims if c['id'] in waiting and c['id'].split('.')[1] in refute_names
+                       and not lean_desk.valid_first_vote(s, c, c.get('ai_first') or {})]
+            if blocked:
+                res['deferred'] = dict(claims=[c['id'] for c in blocked], why='缺少第二家独立模型渠道，等待恢复')
+                claims = [c for c in claims if c not in blocked]
+                if not claims:
+                    return write(out, res)
     reused, reused_cov = ({}, None) if f.get('review_first') else _reusable_reviews(s, fid, claims)
+    # 旧稿的单票 ok 不足以放行这次附带的反例。
+    reused = {k: v for k, v in reused.items() if k not in refute_names}
     if reused:
         res['reviews'].update(reused)
     remaining = [c for c in claims if c['id'].split('.')[1] not in res['reviews']]
@@ -1260,15 +1276,12 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
         return write(out, res)
     chunk_size = max(1, int(os.environ.get('DESK_AI_REVIEW_CHUNK') or REVIEW_CHUNK))
     first_meta = {}
-    refute_names = _attached_refutes(fid)
     # 双审第二家暂时不可用时，只重试第二票。首票绝不能直接进正式审核。
-    if f.get('review_first') and (ask is None or peer_ask is not None):
+    if ask is None or peer_ask is not None:
         for c in remaining:
             name = c['id'].split('.')[1]
             first = c.get('ai_first') or {}
-            if (name in refute_names and first.get('provider') and first.get('held')
-                    and first.get('key') == lean_desk.review_key(s, c, 'pair')
-                    and lean_desk.valid_pair_review(s, c, first['held'])):
+            if name in refute_names and lean_desk.valid_first_vote(s, c, first):
                 first_meta[name] = {k: first.get(k, '') for k in ('provider', 'model')}
                 res['reviews'][name] = dict(first['held'])
     fresh = [c for c in remaining if c['id'].split('.')[1] not in first_meta]
@@ -1320,7 +1333,9 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                  if c['id'].split('.')[1] in refute_names
                  and (res['reviews'].get(c['id'].split('.')[1]) or {}).get('verdict') == 'ok']
     if refute_ok and (peer_ask is not None or ask is None):
-        deferred, why = [], []
+        prior = res.get('deferred') or {}
+        deferred = list(prior.get('claims') or [])
+        why = [prior['why']] if prior else []
 
         def defer(cs, msg):
             # 不单票放行反驳：这几条从本轮结果撤回，下一轮补双审；记成临时故障，不占重试次数
@@ -1328,14 +1343,19 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                 name = c['id'].split('.')[1]
                 first = res['reviews'].pop(name, None)
                 meta = first_meta.get(name) or {}
-                if f.get('review_first') and first and meta.get('provider') and lean_desk.valid_pair_review(s, c, first):
-                    res.setdefault('first_votes', {})[name] = dict(
-                        key=lean_desk.review_key(s, c, 'pair'), held=first,
-                        provider=meta['provider'], model=meta.get('model', ''))
+                vote = dict(key=lean_desk.first_vote_key(s, c), held=first,
+                            provider=meta.get('provider'), model=meta.get('model'))
+                if lean_desk.valid_first_vote(s, c, vote):
+                    res.setdefault('first_votes', {})[name] = vote
                 deferred.append(c['id'])
             why.append(msg)
 
-        ref_chunks = [refute_ok[i:i + chunk_size] for i in range(0, len(refute_ok), chunk_size)]
+        # 同一批内不同首票家族不能互相排除对方的可用第二渠道。
+        groups = {}
+        for c in refute_ok:
+            meta = first_meta.get(c['id'].split('.')[1]) or {}
+            groups.setdefault((meta.get('provider'), meta.get('model')), []).append(c)
+        ref_chunks = [group[i:i + chunk_size] for group in groups.values() for i in range(0, len(group), chunk_size)]
         for sub in ref_chunks:
             # 同一批里各条的初审可能出自不同模型：全部排除
             ex = list({(m.get('provider'), m.get('model')): m for c in sub
@@ -1357,7 +1377,8 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                 if not _second_review_valid(r2, c):
                     bad.append(c)
                     continue
-                tag = dict(second_provider=meta2.get('provider', ''), second_model=meta2.get('model', ''))
+                tag = dict(second_provider=meta2.get('provider', ''), second_model=meta2.get('model', ''),
+                           first_key=lean_desk.first_vote_key(s, c))
                 if r2['verdict'] == 'problem':
                     res['reviews'][n] = dict(verdict='problem', checklist=r2.get('checklist') or {},
                                              **({'pair': r2['pair']} if r2.get('pair') else {}),

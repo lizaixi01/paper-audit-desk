@@ -3173,6 +3173,68 @@ class RefutationDualReviewAndEquivSafety(unittest.TestCase):
             with mock.patch.object(lean_check, 'LEAN', root):
                 return ai_desk.review('A10', None, fetch=lambda url: PAPER, ask=lambda p: first, s=s, peer_ask=peer_ask), s
 
+    def test_legacy_waiting_no_paid_retry_and_other_claim_still_reviewed(self):
+        _, s = self._dual(lambda _: '{}')
+        c = s['claims']['A10.claim_1']
+        f = s['forms']['A10']
+        f['ai_review'] = dict(tries=1, deferred=dict(claims=[c['id']], why='缺少第二家独立模型渠道'))
+        self.enterContext(mock.patch.object(ai_desk, '_attached_refutes', return_value={'claim_1'}))
+        self.enterContext(mock.patch.object(ai_desk, 'configured', side_effect=lambda p: p in ('strong', 'peer')))
+        self.enterContext(mock.patch.dict(os.environ, STRONG_MODEL='deepseek-v4', PEER_MODEL='deepseek-v4-flash'))
+        prompt = self.enterContext(mock.patch.object(ai_desk, 'review_prompt', return_value='paper'))
+        model = self.enterContext(mock.patch.object(ai_desk, 'review_llm', return_value='{"claims":{}}'))
+        v = ai_desk.review('A10', None, s=s)
+        self.assertEqual([q['id'] for q in prompt.call_args.args[1]], ['A10.claim_2'])
+        self.assertEqual(v['deferred']['claims'], [c['id']])
+        s['claims']['A10.claim_2']['status'] = 'frozen'
+        prompt.reset_mock()
+        model.reset_mock()
+        v = ai_desk.review('A10', None, s=s)
+        prompt.assert_not_called()
+        model.assert_not_called()
+        lean_desk.apply_ai(s, v)
+        self.assertEqual(f['ai_review']['tries'], 1)
+        self.assertEqual(c['status'], 'pending')
+        self.assertEqual(c['reviews'], [])
+        with mock.patch.dict(os.environ, PEER_MODEL='glm-5'):
+            ai_desk.review('A10', None, s=s)
+        model.assert_called_once()
+
+    def test_legacy_refute_caches_first_and_resumes_only_independent_vote(self):
+        _, s = self._dual(lambda _: '{}')
+        c = s['claims']['A10.claim_1']
+        s['claims']['A10.claim_2']['status'] = 'frozen'
+        f = s['forms']['A10']
+        self.enterContext(mock.patch.object(ai_desk, '_attached_refutes', return_value={'claim_1'}))
+        self.enterContext(mock.patch.object(ai_desk, 'review_prompt', return_value='paper'))
+        self.enterContext(mock.patch.object(ai_desk, 'configured', side_effect=lambda p: p in ('strong', 'peer')))
+        self.enterContext(mock.patch.dict(os.environ, STRONG_MODEL='deepseek-v4', PEER_MODEL='deepseek-v4-flash'))
+        ok = dict(verdict='ok', checklist={k: True for k in lean_desk.CHECKLIST},
+                  readback='对每个自然数 n 都满足 n 等于零的性质。', note='第 3 页')
+        def first(prompt):
+            ai_desk._TLS.last_call = dict(provider='strong', model='deepseek-v4')
+            return json.dumps(dict(claims=dict(claim_1=ok)))
+        model = self.enterContext(mock.patch.object(ai_desk, 'review_llm', side_effect=first))
+        lean_desk.apply_ai(s, ai_desk.review('A10', None, s=s))
+        self.assertIn('ai_first', c)
+        self.assertFalse(c['reviews'])
+        peer = self.enterContext(mock.patch.object(ai_desk, 'second_opinion', return_value=first('paper')))
+        lean_desk.apply_ai(s, ai_desk.review('A10', None, s=s))
+        peer.assert_not_called()
+        with mock.patch.dict(os.environ, PEER_MODEL='glm-5'):
+            v = ai_desk.review('A10', None, s=s)
+        peer.assert_called_once()
+        model.assert_called_once()
+        self.assertEqual(peer.call_args.args[1], [dict(provider='strong', model='deepseek-v4')])
+        f['version'] = 'v2'
+        lean_desk.apply_ai(s, v)
+        self.assertEqual(c['status'], 'pending')
+        self.assertFalse(lean_desk.valid_first_vote(s, c, c['ai_first']))
+        f['version'] = 'v1'
+        lean_desk.apply_ai(s, v)
+        self.assertEqual(c['status'], 'frozen')
+        self.assertNotIn('ai_first', c)
+
     def test_second_reviewer_down_defers_without_single_vote_pass(self):
         def down(prompt):
             raise RuntimeError('HTTP 429 Too Many Requests')

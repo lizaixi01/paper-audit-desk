@@ -604,6 +604,7 @@ def review_claims(s, fid, verdicts, user, issue):
             continue
         c['reviews'].append(dict(user=user, issue=issue, verdict=verdict, note=str(r.get('note', ''))[:1000],
                                  readback=readback[:1000], at=ci.now()))
+        c.pop('ai_first', None)
         if paired:
             c['reviews'][-1]['pair'] = r['pair']
             c.pop('ai_pair', None)
@@ -1093,6 +1094,18 @@ def open_gate_reviews(s):
 def pair_ready(s, c):
     return (c['status'] == 'pending' and blind_equivalent(s, c)
             and c['id'] not in _superseded_claims_cached(s))
+
+
+def first_vote_key(s, c):
+    return review_key(s, c, 'pair' if review_first(s, c) else 'first')
+
+
+def valid_first_vote(s, c, first):
+    """暂存的首票只能用于请求独立第二票。换稿、退回或缺来源都重新审。"""
+    vote = first.get('held') or {}
+    return (c['status'] == 'pending' and first.get('provider') and first.get('model')
+            and first.get('key') == first_vote_key(s, c) and ai_says_ok(vote, c)
+            and (not review_first(s, c) or (pair_review_due(s, c) and valid_pair_review(s, c, vote))))
 
 
 def valid_pair_review(s, c, r):
@@ -1585,14 +1598,16 @@ def apply_ai(s, v, write=False):
         if v.get('coverage') and not f.get('coverage'):
             f['coverage'] = dict(v['coverage'], at=ci.now())
         reviews = dict(v.get('reviews') or {})
-        if f.get('review_first'):
-            for name, first in (v.get('first_votes') or {}).items():
+        for name, first in (v.get('first_votes') or {}).items():
+            c = s['claims'].get(f"{f['id']}.{name}")
+            if c and valid_first_vote(s, c, first):
+                c['ai_first'] = first
+        for name, r in list(reviews.items()):
+            if 'first_key' in r:
                 c = s['claims'].get(f"{f['id']}.{name}")
-                if (c and pair_review_due(s, c) and first.get('provider')
-                        and first.get('key') == review_key(s, c, 'pair')
-                        and (first.get('held') or {}).get('verdict') == 'ok'
-                        and valid_pair_review(s, c, first['held'])):
-                    c['ai_first'] = first
+                if not c or r['first_key'] != first_vote_key(s, c):
+                    reviews.pop(name)
+        if f.get('review_first'):
             for name, r in list(reviews.items()):
                 c = s['claims'].get(f"{f['id']}.{name}")
                 if not c or not pair_review_due(s, c) or not valid_pair_review(s, c, r):
