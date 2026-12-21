@@ -48928,6 +48928,42 @@
      "effort": "high"
     }
    }
+  },
+  "A9193.claim_1": {
+   "original": "Consider the sequences $\\{x_i(t)\\}_{t=1}^\\infty$, $\\{z_i(t)\\}_{t=0}^\\infty$, and $\\{y(t)\\}_{t=0}^\\infty$ defined according to equations (eqn:lazy-unproject), (eqn:lazy-project), and (eqn:ydefn). Recall that each $f_i$ is $L$-Lipschitz. For each $i \\in V$, we have $\\sum_{t=1}^T f(x_i(t)) - f(x^*) \\le \\sum_{t=1}^T f(y(t)) - f(x^*) + L \\sum_{t=1}^T \\alpha(t) \\|\\bar{z}(t) - z_i(t)\\|_*$. Similarly, with the definitions $\\widehat{y}(T) := \\frac{1}{T} \\sum_{t=1}^T y(t)$ and $\\widehat{x}_i(T) := \\frac{1}{T} \\sum_{t=1}^T x_i(t)$, we have $f(\\widehat{x}_i(T)) - f(x^*) \\le f(\\widehat{y}(T)) - f(x^*) + \\frac{L}{T} \\sum_{t=1}^T \\alpha(t) \\|\\bar{z}(t) - z_i(t)\\|_*$.",
+   "plain": "（第 5.1 节引理 `lemma:transfer-y-to-x`，**已证伪**）严格保留原文 on-$\\mathcal{X}$ Lipschitz（L433）、L444 子梯度对偶范数界 $\\|g_i\\|_* \\le L$、L1196 印刷版 $-\\bar{z}(t)$ 投影符号以及 L1269/L1275 印刷版偏差项步长 $\\alpha(t)$。反例：$n=2, d=1, \\mathcal{X}=[-1,1], \\psi(x)=\\frac{1}{2}x^2, f_0(x)=2x, f_1(x)=-x, L=2, P=I, \\alpha=[1,1,1/100,\\dots], T=2, x^*=0, i=1$，左端 $= 1/2 > 7/25 =$ 右端（即便将 $y(2)$ 改为使用 $\\alpha(2)$，右端也仅为 $13/400 < 1/2$）。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-21T09:59:41Z",
+    "module": "Audit.A9193",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9193.claim_8": {
+   "original": "Let $\\{P(t)\\}_{t=0}^\\infty$ be an i.i.d. sequence of doubly stochastic matrices, and define $\\lambda_2(G) := \\lambda_2(\\mathbb{E}[P(t)^\\top P(t)])$. For any $x^* \\in \\mathcal{X}$ and $i \\in V$, with probability at least $1 - 1/T$, we have $f(\\widehat{x}_i(T)) - f(x^*) \\le \\frac{1}{T \\alpha(T)} \\psi(x^*) + \\frac{L^2}{2T} \\sum_{t=1}^T \\alpha(t-1) + \\frac{3L^2}{T} \\left(\\frac{6 \\log(T^2 n)}{1 - \\lambda_2(G)} + \\frac{1}{T \\sqrt{n}} + 2\\right) \\sum_{t=1}^T \\alpha(t)$.",
+   "plain": "（第 3.3 节定理 `theorem:random-P-convergence`）替换为原文 on-$\\mathcal{X}$ Lipschitz（L433）+ L444 子梯度界，并将结论中的步长和严格对齐为印刷版 $\\sum_{t=1}^T \\alpha(t)$（利用 $\\bar{z}(1) - z_j(1) = 0$ 将索引从 $t \\in [2, T]$ 平移至 $s = t-1 \\in [1, T-1] \\subseteq [1, T]$ 直接得证）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-21T09:59:41Z",
+    "module": "Audit.A9193",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
