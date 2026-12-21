@@ -50499,6 +50499,24 @@
      "effort": "high"
     }
    }
+  },
+  "A9144.claim_1": {
+   "original": "There exists an auxiliary constraint cost $\\epsilon:\\mathcal X'\\rightarrow\\mathbb R$ such that the Lyapunov function is given by $L_{\\epsilon}(x)=\\mathbb E\\left[\\sum_{t=0}^{\\mathrm{T}^*-1}d(x_t)+\\epsilon(x_t)\\mid \\pi_{B},x\\right],\\forall x\\in\\mathcal X'$, and $L_{\\epsilon}(x)=0$ for $x\\in\\mathcal X\\setminus\\mathcal X'$. Moreover, $L_{\\epsilon}$ is equal to the constraint value function w.r.t. $\\pi^*$, i.e., $L_{\\epsilon}(x)=\\mathcal D_{\\pi^*}(x)$.",
+   "plain": "按引理正文前引导句（第 221 行）的要求，将结论加强为同时满足 $L_\\epsilon = \\mathcal D_{\\pi^*}$、$L_\\epsilon(x_{\\mathrm{Term}}) = 0$ 与 $L_\\epsilon \\in \\mathcal L_{\\pi_B}(x_0, d_0)$（含 $T_{\\pi_B, d}[L_\\epsilon] \\le L_\\epsilon$ 与 $L_\\epsilon(x_0) \\le d_0$）。在严格路径瞬态假设（一致首达时间上界 $Q^K = 0, K \\le \\overline{\\mathrm{T}}$）及 $D_{\\max} > 0$ 下证伪（`refute_claim_1`）：构造 2 个瞬态态、2 个动作的有限时域 DAG（$0 \\to 1 \\to \\mathrm{Term}$，$Q^2 = 0, \\overline{\\mathrm{T}} = 2$，$d(0)=0, d(1)=1, D_{\\max}=1, d_0=2$），最优策略 $\\pi^*$ 在态 $0$ 选动作 $1$（$\\mathcal D_{\\pi^*}(0)=0, \\mathcal D_{\\pi^*}(1)=1, \\mathcal C_{\\pi^*}(0)=0$），基线策略 $\\pi_B$ 在态 $0$ 以概率 $1/100$ 选动作 $0$（不仅可行且严格满足 Assumption 1，见辅助定理 `lem1CE_satisfies_assumption1`），但 $T_{\\pi_B, d}[\\mathcal D_{\\pi^*}](0) = 1/100 > 0 = \\mathcal D_{\\pi^*}(0)$，故 $L_\\epsilon \\in \\mathcal L_{\\pi_B}(x_0, d_0)$ 失败。注：若不要求 $L_\\epsilon \\in \\mathcal L_{\\pi_B}(x_0, d_0)$，则等式 $L_\\epsilon = \\mathcal D_{\\pi^*}$ 本身仍成立（已作为辅助引理 `lem1_identity` 证出）。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9144,
+    "at": "2026-12-21T06:27:58Z",
+    "module": "Audit.A9144",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }

@@ -48188,7 +48188,17 @@
   },
   "A8651.claim_8": {
    "original": "Suppose n is even, k >= 1, and i >= 0. If n >= 6i, then there is no [n, k, n-2i] LCD code, i.e. LCK[n, n-2i] = 0.",
-   "plain": "For even n, k>=1 and n>=6i, no binary [n,k] LCD code has minimum distance exactly n-2i."
+   "plain": "For even n, k>=1 and n>=6i, no binary [n,k] LCD code has minimum distance exactly n-2i.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8651,
+     "verdict": "ok",
+     "note": "The printed statement says: “Suppose that n is even, k≥1, and i≥0. If n≥6i, then there is no [n,k,n−2i] LCD code.” The Lean conclusion is exactly this nonexistence statement, and 6i≤n ensures that the natural-number subtraction n−2i does not truncate.",
+     "readback": "For all natural numbers n, k, and i such that n is even, k is at least 1, and 6i is at most n, there is no binary LCD code of length n, dimension k, and exact minimum distance n−2i.",
+     "at": "2026-12-21T06:26:38Z"
+    }
+   ]
   },
   "A8662.claim_6": {
    "original": "Strong k-wise eventowns which are not (k+1)-wise eventowns only exist for n >= 2^{k+1}-1.",
@@ -48339,6 +48349,24 @@
     "at": "2026-12-21T06:18:03Z",
     "module": "Audit.A9140",
     "name": "refute_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9144.claim_2": {
+   "original": "Suppose the baseline policy $\\pi_B$ satisfies Assumption $1$, then on top of the properties in \\eqref{eq:baseline_lyap}, the Lyapunov function candidate $L_{\\epsilon^*}$ also satisfies the properties in \\eqref{eq:opt_lyap}, and therefore its induced feasible set of policies $\\mathcal F_{L_{\\epsilon^*}}$ contains an optimal policy.",
+   "plain": "在严格路径瞬态假设（一致首达时间上界 $Q^K = 0, K \\le \\overline{\\mathrm{T}}$，严格强于期望访问次数有界，见 `isTransientMat_strictly_stronger`）以及显式严格正分母条件（`0 < D_max`、`0 < T_bar * D_max`、`0 < T_bar * D_max + dBar M`，彻底杜绝 `0/0` 退化情形）下，设可行基线策略 $\\pi_B$ 与最优策略 $\\pi^*$ 满足 Assumption 1。则 Lyapunov 候选函数 $L_{\\epsilon^*}$ 不仅满足式 (2)（$T_{\\pi_B, d}[L_{\\epsilon^*}] \\le L_{\\epsilon^*}$ 且 $L_{\\epsilon^*} \\ge \\max\\{\\mathcal D_{\\pi^*}, \\mathcal D_{\\pi_B}\\} \\ge 0$），还满足式 (3)（$T_{\\pi^*, d}[L_{\\epsilon^*}] \\le L_{\\epsilon^*}$ 且 $L_{\\epsilon^*}(x_0) \\le d_0$），故 $L_{\\epsilon^*} \\in \\mathcal L_{\\pi_B}(x_0, d_0)$ 且其诱导可行策略集 $\\mathcal F_{L_{\\epsilon^*}}$ 包含最优策略。已证出（`prove_claim_2`）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9144,
+    "at": "2026-12-21T06:27:58Z",
+    "module": "Audit.A9144",
+    "name": "prove_claim_2",
     "agent": {
      "model": "gemini-4-helium",
      "harness": "antigravity",

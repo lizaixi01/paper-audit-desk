@@ -51344,7 +51344,17 @@
   },
   "A8650.claim_1": {
    "original": "Provided Alice and Bob are allowed to share random variables, all Boolean functions are biased. The proof gives success probability 1/2 + 1/2^(n+1), where n is the size of Bob input.",
-   "plain": "Formalized with the exact success probability from the displayed formula in the proof. Inputs of both parties are n-bit strings. The protocol is a mixStep over a shared uniform guess z of Bob input and a shared uniform bit: Alice outputs f(x,z), Bob outputs 0 if y=z and the shared bit otherwise. The statement is quantified over an arbitrary resource box type and distribution because the protocol uses no boxes, only shared randomness."
+   "plain": "Formalized with the exact success probability from the displayed formula in the proof. Inputs of both parties are n-bit strings. The protocol is a mixStep over a shared uniform guess z of Bob input and a shared uniform bit: Alice outputs f(x,z), Bob outputs 0 if y=z and the shared bit otherwise. The statement is quantified over an arbitrary resource box type and distribution because the protocol uses no boxes, only shared randomness.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8650,
+     "verdict": "problem",
+     "note": "The paper says: \"Provided Alice and Bob are allowed to share random variables, all Boolean functions are biased\", and its proof lets z have the same size as Bob's input y while Alice's input x need not have that size. The Lean proposition restricts both inputs to Fin n, excluding Boolean functions whose two parties receive inputs of different lengths. It also requires exact equality to the proof's value 1/2 + 2^{-(n+1)} rather than merely reproducing the lemma's strict bias greater than 1/2.",
+     "readback": "For every pair of types U,V, every function R : U -> V -> Bool -> Bool -> Real, every natural number n, and every Boolean function f on pairs of n-bit strings, there exists a no-communication protocol, allowed to use shared randomness, for which every input pair has probability exactly 1/2 + 2^{-(n+1)} that the two output bits xor to f(x,y).",
+     "at": "2026-12-21T06:26:38Z"
+    }
+   ]
   },
   "A8657.claim_5": {
    "original": "(nu_2, sigma_2) = (5, 4), (nu_3, sigma_3) = (10, 3), (nu_5, sigma_5) = (6, 5) for A5, and gamma(A5) = 9/2.",
@@ -51496,6 +51506,42 @@
     "at": "2026-12-21T05:53:24Z",
     "module": "Audit.A9129",
     "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9144.claim_3": {
+   "original": "Suppose the baseline policy $\\pi_{B}$ satisfies Assumption \\ref{assumption:pi_b}. Then, the fixed-point solution at $x=x_0$, i.e., $V^*(x_0)$, is equal to the solution of problem $\\mathcal{OPT}$. Furthermore, an optimal policy can be constructed by $\\pi^*(\\cdot|x)\\!\\in\\!\\arg\\min_{\\pi\\in\\mathcal F_{L_{\\epsilon^*}}(x)}T_{\\pi,c}[V^*](x)$, $\\forall x\\!\\in\\!\\mathcal X'$.",
+   "plain": "在严格路径瞬态假设（一致首达时间上界 $Q^K = 0, K \\le \\overline{\\mathrm{T}}$）以及 Assumption 1 的显式严格正分母条件（`0 < D_max`、`0 < T_bar * D_max`、`0 < T_bar * D_max + dBar M`，无 `0/0` 退化情形）下，安全 Bellman 算子 $T[V](x) = \\min_{p \\in \\mathcal F_{L_{\\epsilon^*}}(x)} T_{p, c}[V](x)$（终态取 $0$）存在唯一不动点 $V^*$，满足 $V^*(x_0) = \\mathcal C_{\\pi^*}(x_0)$（即问题 $\\mathcal{OPT}$ 的最优值）；并且存在对 $V^*$ 贪心的稳态策略 $\\bar\\pi^*(\\cdot|x) \\in \\arg\\min_{p \\in \\mathcal F_{L_{\\epsilon^*}}(x)} T_{p, c}[V^*](x)$，且任意满足该条件的策略均可行且最优。已证出（`prove_claim_3`）。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9144,
+    "at": "2026-12-21T06:27:58Z",
+    "module": "Audit.A9144",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9144.claim_4": {
+   "original": "The safe Bellman operator has the following properties. \\textbf{Contraction}: There exists a vector with positive components, i.e., $\\rho:\\mathcal X\\rightarrow\\mathbb R_{\\geq 0}$, and a discounting factor $0<\\gamma<1$ such that $\\|T[V]-T[W]\\|_\\rho\\leq \\gamma\\|V-W\\|_\\rho$, where the weighted norm is defined as $\\|V\\|_\\rho=\\max_{x\\in\\mathcal X} \\frac{V(x)}{\\rho(x)}$. \\textbf{Monotonicity}: For any value functions $V,\\,W:\\mathcal X\\rightarrow\\mathbb R$ such that $V(x)\\leq W(x)$, one has the following inequality: $T[V](x)\\leq T[W](x)$, for any state $x\\in\\mathcal X$.",
+   "plain": "严格按附录 C.3 印刷陈述形式化：假设 $\\pi_B$ 可行且 $\\pi^*$ 为问题 $\\mathcal{OPT}$ 的最优策略，并严格按第 838 行无绝对值公式定义 `weightedNormNoAbs ρ V = max_{x ∈ X} V(x) / ρ(x)`。在严格路径瞬态假设（$Q^1 = 0, \\overline{\\mathrm{T}} = 1$）与 $D_{\\max} = 1 > 0$ 下证伪（`refute_claim_4`）：构造 1 态 1 动作 CMDP（$P \\equiv 0, c \\equiv 0, d \\equiv 1, d_0 = 1$），取 $V \\equiv -1, W \\equiv 0$，则对任意正权向量 $\\rho$ 与 $0 < \\gamma < 1$，左端在终态 `none` 处取值为 $0$ 故左端 $\\ge 0$，而右端为 $\\gamma \\max_x (-1 / \\rho(x)) < 0$，产生矛盾（同时给出两条辅助正面定理：`prop3_holds_with_abs` 恢复绝对值后成立；`prop3_no_abs_holds_of_terminal_zero` 限制 $V(\\mathrm{Term}) = W(\\mathrm{Term}) = 0$ 时无绝对值不等式也成立）。",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9144,
+    "at": "2026-12-21T06:27:58Z",
+    "module": "Audit.A9144",
+    "name": "refute_claim_4",
     "agent": {
      "model": "gemini-4-helium",
      "harness": "antigravity",

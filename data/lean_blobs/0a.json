@@ -47874,15 +47874,45 @@
   },
   "A8651.claim_1": {
    "original": "LCD[n, 2] <= floor(2n/3) for n >= 2, where LCD[n,k] is the maximum d such that a binary [n,k,d] LCD code exists (Definition 2.3).",
-   "plain": "For every n>=2, the largest minimum distance of a binary length-n dimension-2 LCD code is at most floor(2n/3). LCDval n k formalizes LCD[n,k] as the supremum of attainable minimum distances; IsLCD C says a codeword orthogonal to all codewords is zero, i.e. C meets its dual trivially (Definition 2.1)."
+   "plain": "For every n>=2, the largest minimum distance of a binary length-n dimension-2 LCD code is at most floor(2n/3). LCDval n k formalizes LCD[n,k] as the supremum of attainable minimum distances; IsLCD C says a codeword orthogonal to all codewords is zero, i.e. C meets its dual trivially (Definition 2.1).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8651,
+     "verdict": "ok",
+     "note": "The paper states: “LCD[n,2] ≤ ⌊2n/3⌋ for n ≥ 2.” The Lean natural-number division represents the floor, and LCDval correctly takes the largest minimum distance among binary 2-dimensional LCD codes. No difference was found.",
+     "readback": "For every natural number n with n ≥ 2, the supremum of the minimum distances of 2-dimensional binary LCD codes of length n is at most floor(2n/3).",
+     "at": "2026-12-21T06:26:38Z"
+    }
+   ]
   },
   "A8651.claim_2": {
    "original": "Let n >= 2. Then LCD[n, 2] = floor(2n/3) for n congruent to 1, +-2, or 3 (mod 6).",
-   "plain": "For n>=2 with n mod 6 in {1,2,3,4}, LCD[n,2] equals floor(2n/3) exactly."
+   "plain": "For n>=2 with n mod 6 in {1,2,3,4}, LCD[n,2] equals floor(2n/3) exactly.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8651,
+     "verdict": "ok",
+     "note": "The paper states that for n ≥ 2, LCD[n,2] = ⌊2n/3⌋ when n ≡ 1, ±2, or 3 (mod 6). The residues 1, ±2, 3 are exactly 1, 2, 4, 3 modulo 6, which matches the Lean disjunction. The equality and floor operation are faithful.",
+     "readback": "For every natural number n with n ≥ 2 whose residue modulo 6 is 1, 2, 3, or 4, the largest minimum distance of a binary LCD [n,2] code equals floor(2n/3).",
+     "at": "2026-12-21T06:26:38Z"
+    }
+   ]
   },
   "A8651.claim_3": {
    "original": "Let n >= 2. Then LCD[n, 2] = floor(2n/3) - 1 for n congruent to 0, -1 (mod 6).",
-   "plain": "For n>=2 with n mod 6 in {0,5}, LCD[n,2] equals floor(2n/3)-1 exactly."
+   "plain": "For n>=2 with n mod 6 in {0,5}, LCD[n,2] equals floor(2n/3)-1 exactly.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8651,
+     "verdict": "ok",
+     "note": "The paper states: “LCD[n,2] = ⌊2n/3⌋ − 1 for n ≡ 0, −1 (mod 6).” The Lean residues 0 and 5 match 0 and −1 modulo 6. Under n ≥ 2 with either residue, the natural-number subtraction does not truncate at zero.",
+     "readback": "For every natural number n with n ≥ 2 whose residue modulo 6 is 0 or 5, the largest minimum distance of a binary LCD [n,2] code equals floor(2n/3) − 1.",
+     "at": "2026-12-21T06:26:38Z"
+    }
+   ]
   },
   "A8657.claim_25": {
    "original": "N0 = C2 x C7 x C11 x C13 x C17 x C19 x C29 x C71 x C83 is cyclic of order 110509861462; |G0| = 6630591687720; Z(G0) = 1 x N0; and the commutator subgroup of G0 is A5 x 1.",
