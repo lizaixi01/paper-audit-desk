@@ -50975,11 +50975,31 @@
   },
   "A8681.claim_15": {
    "original": "Let C be [n,k] with h=h_E(C)>0 and L:C->F_q^h linear with C=Ker(L)+Hull(C). If L is surjective then C_L is Euclidean LCD.",
-   "plain": "原文未给证明；形式化证明用 L 在 hull 上满射加维数论证。已证明。"
+   "plain": "原文未给证明；形式化证明用 L 在 hull 上满射加维数论证。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8681,
+     "verdict": "problem",
+     "note": "The paper says 'Let q be a power of a prime, let C be an [n,k]-linear over F_q', and its context fixes F_q to be a finite field. The Lean claim instead quantifies over an arbitrary field F, with no finiteness or prime-power-order restriction. The kernel-plus-hull condition, dimension h, surjectivity and appended code otherwise match.",
+     "readback": "For every field F, every subspace C of F^n and every F-linear map L from C to F^h, if the Euclidean hull of C has positive dimension equal to h, C = ker(L) + Hull_E(C), and L is surjective, then the appended code {(c, L(c)) : c in C} is Euclidean LCD.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8687.claim_1": {
    "original": "Suppose that the weight matrix $W \\in \\mathbb{R}^{m \\times d}$ is generated randomly by sampling each element $W_{ij}$ uniformly and independently from $\\{-1,+1\\}$. Also let the output vector $c$ be the all-$1$s vector, $\\mathbf{1}$. Take $\\bar{x} = 0$ and $\\epsilon = 1$. Then, for some universal constant $\\gamma$, $f_{\\text{LP}} \\geq \\frac{1}{2}md$ almost surely, while $f_{\\text{SDP}} \\leq \\gamma \\cdot (m \\sqrt{d} + d \\sqrt{m})$ with probability $1 - \\exp(-(d+m))$.",
-   "plain": "对任意维数 m, d，若权重矩阵 W ∈ {-1,+1}^{m×d} 的每个元素独立均匀取自 {-1,+1}，输出向量 c 为全 1 向量，且输入扰动中心 x̄ = 0、半径 ε = 1（即 l = -1, u = 1），则存在不依赖 m, d 的通用常数 γ，使得单隐层 ReLU 网络的 LP 松弛值 f_LP 几乎必然至少为 md/2，而 SDP 松弛值 f_SDP 以至少 1 - exp(-(d+m)) 的概率不超过 γ(m√d + d√m)。"
+   "plain": "对任意维数 m, d，若权重矩阵 W ∈ {-1,+1}^{m×d} 的每个元素独立均匀取自 {-1,+1}，输出向量 c 为全 1 向量，且输入扰动中心 x̄ = 0、半径 ε = 1（即 l = -1, u = 1），则存在不依赖 m, d 的通用常数 γ，使得单隐层 ReLU 网络的 LP 松弛值 f_LP 几乎必然至少为 md/2，而 SDP 松弛值 f_SDP 以至少 1 - exp(-(d+m)) 的概率不超过 γ(m√d + d√m)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8687,
+     "verdict": "ok",
+     "note": "The paper states: “Take épsilon = 1. Then, for some universal constant γ, f_LP ≥ (1/2)md almost surely, while f_SDP ≤ γ·(m√d + d√m) with probability 1 − exp(−(d+m)).” The Lean proposition preserves the uniform sign-matrix distribution, the all-ones c, the box [−1,1], the order of the universal γ, and both probability statements. The LP and SDP definitions retain the stated inequalities, and the zero-range cases in the natural-number dimension indices do not create an undefined division or change the result.",
+     "readback": "There exists a single real constant γ such that, for every pair of natural dimensions m and d, when a matrix is chosen uniformly from all m-by-d matrices with independent entries in {−1,+1}, the probability that f_LP, with all-ones output vector and input bounds [−1,1], is at least (1/2)md equals 1, and the probability that f_SDP is at most γ(m√d + d√m) is at least 1 − exp(−(d+m)).",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8702.claim_9": {
    "original": "main.tex L819–823. \\[\nN(n,k)=\\frac{k}{2n-k}\\binom{2n-k}{n},\\quad\\text{for } k=1,2,\\dots,n.\n\\]",

@@ -49465,7 +49465,17 @@
   },
   "A8681.claim_8": {
    "original": "Let C be an [n,k,d] linear code over F_{q^2} with generator matrix G=[I_k:P] and M=GG^T (as printed). Suppose t<=k-1, det(M_I)=0 for #I<=t and det(M_J)!=0 for some J of size t+1. Let a_j not in (F_{q^2}^*)^{q-1} for j in J and a_j in (F_{q^2}^*)^{q-1} otherwise. Then C_a is Hermitian LCD.",
-   "plain": "照印刷版形式化：M=GG^T（其证明实际用的是 G 与共轭转置之积，疑为印刷错误）。F_{q^2} 编码为元素个数 q^2 的有限域、共轭 x^q。印刷版为假，已证伪：q=3、k=1、n=2，G=[1,x]，x^2=-1，a=[gamma,1]，gamma 为 F_9 乘法群生成元，则缩放码由 [gamma,x] 生成且 Hermitian 自内积为 gamma^4+x^4=0，非 LCD。"
+   "plain": "照印刷版形式化：M=GG^T（其证明实际用的是 G 与共轭转置之积，疑为印刷错误）。F_{q^2} 编码为元素个数 q^2 的有限域、共轭 x^q。印刷版为假，已证伪：q=3、k=1、n=2，G=[1,x]，x^2=-1，a=[gamma,1]，gamma 为 F_9 乘法群生成元，则缩放码由 [gamma,x] 生成且 Hermitian 自内积为 gamma^4+x^4=0，非 LCD。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8681,
+     "verdict": "problem",
+     "note": "The printed theorem says: “suppose there exists J⊆{1,…,k} of size t+1 such that det(M_J)≠0. Let a be any word … for j∈J …”. The Lean proposition instead requires the conclusion for every J of size t+1 with nonzero deleted minor, changing the scope of the existential witness J relative to the universally quantified a and strengthening the statement.",
+     "readback": "For every finite field K of cardinality q^2, every [n,k,d] code C over K with generator matrix whose first k columns are I_k, and every t<k such that all principal minors obtained by deleting at most t first-k row/column indices of G G^T vanish, the statement considers every J of size t+1 whose deleted principal minor is nonzero and every vector a whose coordinates indexed by J are not nonzero (q−1)-st powers while every other coordinate is a nonzero (q−1)-st power; it then asserts that the coordinatewise scaled code is Hermitian LCD and has dimension k, and if every coordinate of a is nonzero it has the original parameter d.",
+     "at": "2026-12-21T07:47:41Z"
+    }
+   ]
   },
   "A8702.claim_4": {
    "original": "main.tex L494–497. $\\E(Z_n)=4^{n-1}/C(2n-1,n-1)$. Moreover\n$\\bigl(\\E(Z_n)-\\sqrt{n\\pi}/2\\bigr)\\to0$ as $n\\to\\infty$.",
