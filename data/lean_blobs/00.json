@@ -50690,6 +50690,42 @@
      "effort": "high"
     }
    }
+  },
+  "A9181.claim_6": {
+   "original": "Let $\\epsilon_p' > 0$. Let $\\mathbf{f}^* = \\argmin J(\\mathbf{f}, \\mathcal{D})$, and let $\\mathbf{f}_{\\mathrm{priv}}$ be the classifier output by Algorithm 2. If $N(\\cdot)$ is $1$-strongly convex and globally differentiable, and if $\\ell$ is convex and differentiable at all points, with $|\\ell'(z)|\\leq 1$ for all $z$, then $\\mathbb{P}_{\\mathbf{b}}(J(\\mathbf{f}_{\\mathrm{priv}}, \\mathcal{D}) \\leq J(\\mathbf{f}^*, \\mathcal{D}) + \\frac{4d^2 \\log^2(d/\\delta)}{\\Lambda n^2 \\epsilon_p^2}) \\ge 1 - \\delta$.",
+   "plain": "REFUTED (genuine printed erratum): drops the unprinted second-derivative bound `|loss''| <= c`, keeps `epsp` instead of `epsp'` in the denominator, and restricts to `0 <= loss z` and strict binary labels `y in {-1, +1}`. Same witness `n = d = lam = eps = 1`, `delta = exp(-1)`, `c = exp(0.4999) - 1` (`epsp' = 0.0002 > 0`), `loss(z) = log(1 + exp(-4cz))/(4c)`, `D = [(0, 1)]`: probability is `1 - exp(-0.0002 * sqrt 2) < 1 - exp(-1)`.",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-21T09:28:40Z",
+    "module": "Audit.A9181",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A9181.claim_7": {
+   "original": "Let $N(\\mathbf{f}) = \\frac{1}{2}\\|\\mathbf{f}\\|^2$, and let $\\mathbf{f}_0$ be a classifier with expected loss $L(\\mathbf{f}_0) = L^*$. Let $\\ell$ be convex, doubly differentiable, and let its derivatives satisfy $|\\ell'(z)| \\leq 1$ and $|\\ell''(z)|\\leq c$ for all $z$. Then there exists a constant $C$ such that for $\\delta > 0$, if $n > C \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{c\\|\\mathbf{f}_0\\|^2}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta) \\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p})$, then $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - 2\\delta$.",
+   "plain": "Drops unprinted `f_0 != 0` and `delta < 1/2` (keeping only `0 < delta`), adds `0 <= loss z` and strict binary labels `y in {-1, +1}`, and quantifies `exists lam > 0` (as in the proof). Proved with `C = 20000`: `delta >= 1/2` is trivial, `f_0 = 0` uses a sufficiently large `lam > 0` so `Delta = 0` and `||f_priv|| <= epsg` with probability >= `1 - delta`, and `f_0 != 0, delta < 1/2` transfers `objAccuracy_general` directly.",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-21T09:28:40Z",
+    "module": "Audit.A9181",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
