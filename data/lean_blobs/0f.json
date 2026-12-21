@@ -50458,6 +50458,16 @@
   "A8144.claim_12": {
    "original": "Let $f$ be a $(t_1,t_2, \\lambda)$ biometric embedding with recovery information $g$. Let $(\\mathsf{SS},\\mathsf{Rec})$ be an $(\\mathcal{M}_2, m_1-\\lambda, \\tilde{m}_2, t_2)$ average-case secure sketch. Let $\\mathsf{SS}'(w) = (\\mathsf{SS}(f(w)), g(w))$. Let $\\mathsf{Rec}'(w', (s, r))$ be obtained by computing $\\mathsf{Rec}(f(w'), s)$ to get $f(w)$ and then inverting $(f(w), r)$ to get $w$. Then $(\\mathsf{SS}', \\mathsf{Rec}')$ is an $(\\mathcal{M}_1, m_1, \\tilde{m}_2, t_1)$ average-case secure sketch.",
    "plain": "（注：原文误印为 $\\mathsf{Rec}(w', s)$，此处按其本意写作 $\\mathsf{Rec}(f(w'), s)$；信息论定义）若 $f : \\mathcal{M}_1 \\to \\mathcal{M}_2$ 是带恢复信息 $g$（值域大小 $\\le 2^\\lambda$）的 $(t_1, t_2, \\lambda)$-生物特征嵌入，且 $(\\mathsf{SS}, \\mathsf{Rec})$ 是平均情况 $(\\mathcal{M}_2, m_1 - \\lambda, \\tilde{m}_2, t_2)$-安全草图，则 $\\mathsf{SS}'(w) = (\\mathsf{SS}(f(w)), g(w))$ 与对应恢复算法构成平均情况 $(\\mathcal{M}_1, m_1, \\tilde{m}_2, t_1)$-安全草图。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "problem",
+     "note": "The same printed definition again contains the undefined f(w₂), which Lean silently corrects to f(w′). The printed construction also says one computes \"rec(w′, s) to get f(w)\" even though w′ lies in M₁, while Lean only asserts that some recovery kernel exists and does not state the paper's displayed construction, so it neither preserves nor explicitly addresses that printed typo.",
+     "readback": "Given f and a finite-valued g with |G|≤2^λ such that (f(w),g(w)) uniquely determines w and f is distance-contracting from radius t₁ to t₂, any average-case secure sketch on M₂ with entropy parameter m₁−λ yields an average-case secure sketch on M₁ with parameter m₁ and the same residual entropy; the new sketch kernel is exactly ss(f(w),s) when the second component equals g(w) and zero otherwise, and some recovery kernel exists.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

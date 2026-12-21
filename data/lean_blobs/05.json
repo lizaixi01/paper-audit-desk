@@ -48099,11 +48099,31 @@
   },
   "A8528.claim_3": {
    "original": "For $X, Z \\in \\mathbb{F}_q^{n \\times m}$, $d_S(\\langle X \\rangle, \\langle X + Z \\rangle) \\leq 2\\operatorname{rank} Z - |\\operatorname{rank} X - \\operatorname{rank}(X + Z)|$.",
-   "plain": "推论3：子空间距离 d_S(⟨X⟩,⟨X+Z⟩) ≤ 2 rank Z − |rank X − rank(X+Z)|。其中绝对值在自然数上写成 max − min。证明由命题2与子空间距离的加性恒等式得到。已证明。"
+   "plain": "推论3：子空间距离 d_S(⟨X⟩,⟨X+Z⟩) ≤ 2 rank Z − |rank X − rank(X+Z)|。其中绝对值在自然数上写成 max − min。证明由命题2与子空间距离的加性恒等式得到。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8528,
+     "verdict": "ok",
+     "note": "The paper states: “Let X,Z ∈ F_q^{N×M} and Y=X+Z. Then d_S(⟨X⟩,⟨Y⟩) ≤ 2 rank Z − |rank X − rank Y|.” The Lean formulation uses max−min for the absolute difference; the subtracted quantity cannot exceed 2·rank(Z), so natural-number subtraction does not truncate on valid inputs.",
+     "readback": "For all N×M matrices X and Z over F, the subspace distance between rowspace(X) and rowspace(X+Z) is at most 2·rank(Z) minus |rank(X)−rank(X+Z)|.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ]
   },
   "A8528.claim_9": {
    "original": "Let $(r, \\hat{L}, \\hat{E})$ be a reduction of $(\\hat{A}, y)$ with index set $\\mathcal{U}$. Then $d_S(\\langle X \\rangle, \\langle Y \\rangle) = 2\\operatorname{rank} \\begin{bmatrix} \\hat{L} & r - x \\\\ 0 & \\hat{E} \\end{bmatrix} - (\\mu + \\delta)$.",
-   "plain": "定理9：由约化给出的子空间距离公式。距离等于两倍的分块矩阵秩减去 μ+δ。形式化中 μ+δ 写成 (n − Â.rank) + (N − Â.rank)。未证明。"
+   "plain": "定理9：由约化给出的子空间距离公式。距离等于两倍的分块矩阵秩减去 μ+δ。形式化中 μ+δ 写成 (n − Â.rank) + (N − Â.rank)。未证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8528,
+     "verdict": "ok",
+     "note": "The printed theorem says: “Let (r, L̂, Ê) be a reduction of Y. Then ds(linspan{X}, linspan{Y}) = 2 rank [[L̂, r−x],[0,Ê]] − (μ+δ).” Lean represents Y as [Â | y], identifies μ with n−rank(Â) and δ with N−rank(Â) through the reduction conditions, and states the same identity. Natural-number subtraction is harmless here because the subspace-distance subtraction is between nested finite dimensions and the block rank is at least max(μ,δ), so 2·rank is at least μ+δ.",
+     "readback": "Let Y=[A | y] be an N by m received matrix, let x be an n by m transmitted payload matrix, and let (r,L,E) together with U be a reduction of Y, so in particular |U|=n−rank(A) and rank(E)=N−rank(A). Then the subspace distance between the row spaces of [I | x] and Y equals twice the rank of the block matrix [[L, r−x], [0, E]], minus the sum (n−rank(A))+(N−rank(A)).",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ]
   },
   "A8528.claim_11": {
    "original": "A rank-metric code $\\mathcal{C} \\subseteq \\mathbb{F}_q^{n \\times m}$ of minimum rank distance $d$ corrects every pattern of $\\epsilon$ errors, $\\mu$ erasures and $\\delta$ deviations if and only if $2\\epsilon + \\mu + \\delta \\leq d - 1$.",

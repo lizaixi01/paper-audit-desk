@@ -48438,6 +48438,16 @@
   "A8144.claim_14": {
    "original": "Given any $[n,k,2t+1]_\\mathcal{F}$ code $C$ and any $m,\\epsilon$, there exists an average-case $(\\mathcal{M},m,\\ell, t,\\epsilon)$-fuzzy extractor, where $\\ell = m + kf - nf - 2 \\log(1/\\epsilon) + 2$. The generation $\\mathsf{Gen}$ and recovery $\\mathsf{Rep}$ are efficient if $C$ has efficient encoding and decoding.",
    "plain": "（信息论定义，省略效率声明；输出长度取自然数 $\\ell \\le m + \\log_2|C| - n\\log_2|\\mathcal{F}| - 2\\log_2(1/\\epsilon) + 2$）给定有限加法群 $\\mathcal{F}$ 上任意非空最小距离 $\\ge 2t+1$ 的码 $C \\subseteq \\mathcal{F}^n$ 及任意 $m$ 与 $\\epsilon > 0$，存在平均情况 $(\\mathcal{F}^n, m, \\ell, t, \\epsilon)$-模糊提取器。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "problem",
+     "note": "The printed theorem says \"where ℓ = m+kf−nf−2 log(1/ε)+2,\" whereas Lean replaces this by a universal quantification over every natural ℓ satisfying an upper bound. That changes the printed equality into a non-strict inequality and weakens the statement; Lean also replaces the additive-cyclic-alphabet assumption by arbitrary additive commutative groups and omits the printed efficiency condition.",
+     "readback": "For every finite additive commutative group alphabet F, length n, radius t, natural number ℓ, nonempty length-n code C of minimum distance at least 2t+1 and every m and ε>0, provided ℓ is no larger than m+log₂|C|−n log₂|F|−2 log₂(1/ε)+2, there exist a finite helper type P and generation/reproduction kernels forming an average-case fuzzy extractor on the Hamming space with parameters (m,ℓ,t,ε).",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49277,7 +49287,17 @@
   },
   "A8528.claim_1": {
    "original": "Let $\\Omega$ be a subspace code with minimum subspace distance $d_S(\\Omega)$. Suppose $X \\in \\mathbb{F}_q^{n \\times m}$ with $\\langle X \\rangle \\in \\Omega$ is transmitted and $Y = AX + BZ$ is received, where $A \\in \\mathbb{F}_q^{N \\times n}$, $B \\in \\mathbb{F}_q^{N \\times \\ell}$, $Z \\in \\mathbb{F}_q^{\\ell \\times m}$. If $\\operatorname{rank} A \\geq n - \\rho$, $Z$ has at most $t$ nonzero rows, and $2t + \\rho < d_S(\\Omega)/2$, then minimum-distance decoding recovers $\\langle X \\rangle$: $\\langle X \\rangle$ is the unique codeword strictly closest to $\\langle Y \\rangle.",
-   "plain": "定理1：子空间译码的性能保证。若信道矩阵 A 的秩至少 n-ρ，错误矩阵 Z 至多 t 个非零行，且 2t+ρ 小于最小子空间距离的一半，则最小距离译码一定成功恢复发送子空间。形式化时未使用论文的 RRE（行最简形）代表元：译码目标只依赖于行空间，故直接用 rowSpace X ∈ Ω 以及“rowSpace X 是 Ω 中严格最近者”来表述；RRE 代表元与子空间一一对应，结论等价。已证明。"
+   "plain": "定理1：子空间译码的性能保证。若信道矩阵 A 的秩至少 n-ρ，错误矩阵 Z 至多 t 个非零行，且 2t+ρ 小于最小子空间距离的一半，则最小距离译码一定成功恢复发送子空间。形式化时未使用论文的 RRE（行最简形）代表元：译码目标只依赖于行空间，故直接用 rowSpace X ∈ Ω 以及“rowSpace X 是 Ω 中严格最近者”来表述；RRE 代表元与子空间一一对应，结论等价。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8528,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose rank A ≥ n−ρ and wt(Z) ≤ t. Then, decoding according to (… ) is guaranteed to be successful provided 2t+ρ < d_S(Ω)/2.” The Lean formulation is the equivalent strict inequality 2(2t+ρ)<d_S(Ω) and expresses successful minimum-distance decoding as strict closeness to the transmitted row space compared with every other codeword. The condition dim(V)≤n and the row-space representation match the paper’s setup.",
+     "readback": "For every finite field F, dimensions n, M, N, ℓ, finite family Ω of subspaces of F^M, matrices A, B, X, Z of the indicated dimensions, and natural numbers ρ,t, if every subspace in Ω has dimension at most n, the row space of X belongs to Ω, rank(A) ≥ n−ρ, wt(Z) ≤ t, and 4t+2ρ < d_S(Ω), then for every V∈Ω different from rowspace(X), the received subspace rowspace(AX+BZ) is strictly closer to rowspace(X) than to V in subspace distance.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ]
   },
   "A8553.claim_16": {
    "original": "Let n be a positive integer. Then \\sum_{m=0}^{n}\\binom{n}{m}W_{n-m}^{(k)}(\\lambda)y_2(m,k;\\lambda)=0.",

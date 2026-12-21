@@ -50844,6 +50844,16 @@
   "A8161.claim_2": {
    "original": "Fix $\\bx \\in \\C^n$ or $\\R^n$ and assume the $\\bz_i$'s are uniformly sampled on the sphere of radius $\\sqrt{n}$. Under the hypotheses of Theorem \\ref{teo:main}, the solution to \\eqref{eq:traceminnoisy} obeys ($\\|\\bX\\|_2$ is the Frobenius norm of $\\bX$) $\\|\\hat{\\bX} - \\bx\\bx^*\\|_2 \\le C_0 \\, \\epsilon$ for some positive numerical constant $C_0$. We also have $\\|\\hat{\\bx} - e^{i\\phi} \\bx\\|_2 \\le C_0 \\, \\min(\\|\\bx\\|_2, \\epsilon/\\|\\bx\\|_2)$ for some $\\phi \\in [0,2\\pi]$. Both these estimates hold with nearly the same probability as in the noiseless case.",
    "plain": "实数与复数两种模型下，存在绝对常数 $c_0, \\gamma, C_0 > 0$，使得对任意 $n \\ge 1$、$m \\ge c_0 n \\log n$、信号 $\\bx$、噪声界 $\\epsilon \\ge 0$ 与满足 $\\|\\vct{\\nu}\\|_2 \\le \\epsilon$ 的噪声 $\\vct{\\nu}$，当 $\\bz_i$ 独立均匀采样于半径 $\\sqrt{n}$ 的球面且 $b_i = |\\langle \\bx, \\bz_i\\rangle|^2 + \\nu_i$ 时，以至少 $1 - 3 e^{-\\gamma m/n}$ 的概率存在含噪迹最小化规划 (1.8) 的最优解，且其任意最优解 $\\hat{\\bX}$ 满足 $\\|\\hat{\\bX} - \\bx\\bx^*\\|_F \\le C_0 \\epsilon$，同时其任意最大特征值对应的单位特征向量 $\\hat{\\bu}_1$ 给出 $\\hat{\\bx} = \\sqrt{\\hat{\\lambda}_1}\\hat{\\bu}_1$ 满足存在单位相位因子（实数 $s \\in \\{\\pm 1\\}$，复数 $e^{i\\phi}, \\phi \\in [0, 2\\pi]$）使 $\\|\\hat{\\bx} - e^{i\\phi}\\bx\\|_2 \\le C_0 \\min(\\|\\bx\\|_2, \\epsilon / \\|\\bx\\|_2)$。$\\bx=0$ 时 $\\hat{\\bX}=0$、$\\min(0, \\epsilon/0)=0$ 亦成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8161,
+     "verdict": "problem",
+     "note": "The paper gives the estimate “‖xhat − e^{iφ} x‖_2 ≤ C0 min(‖x‖_2, ε/‖x‖_2)” without excluding the zero signal. Lean also allows x = 0, where its real division convention makes ε / 0 equal 0 rather than treating the printed quotient as undefined; thus the proposition silently invokes the division-by-zero default. Apart from this zero-norm junk-value issue, the noisy optimization, sphere radius, Frobenius bound, and global-phase estimate are represented faithfully.",
+     "readback": "For both real and complex signals there are positive constants c0, γ and C0 such that whenever n ≥ 1 and m ≥ c0 n log n, and for every signal x, every ε ≥ 0, every noise vector of Euclidean norm at most ε, and every rotationally invariant uniform distribution on the sphere of radius √n, with probability at least 1 − 3 exp(−γ m/n) the noisy trace-minimization program has a solution and every solution Xhat satisfies ‖Xhat − xx*‖_F ≤ C0 ε; moreover every top unit eigenvector u with eigenvalue λ produces, for some global phase of modulus one (or e^{iφ} with 0 ≤ φ ≤ 2π in the complex case), an estimate √λ u whose distance from that phased signal is at most C0 min(‖x‖, ε/‖x‖).",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

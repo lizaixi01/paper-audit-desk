@@ -49937,6 +49937,30 @@
   "A8144.claim_6": {
    "original": "Assume $(\\mathsf{SS}, \\mathsf{Rec})$ is an $(\\mathcal{M},m,\\tilde{m},t)$-secure sketch, and let $\\mathsf{Ext}$ be an average-case $(n,\\tilde{m}, \\ell, \\epsilon)$-strong extractor. Then $(\\mathsf{Gen},\\mathsf{Rep})$ defined by $\\mathsf{Gen}(w;r,x) = (\\mathsf{Ext}(w;x), (\\mathsf{SS}(w;r), x))$ and $\\mathsf{Rep}(w',(s,x)) = \\mathsf{Ext}(\\mathsf{Rec}(w',s);x)$ is an $(\\mathcal{M},m,\\ell,t,\\epsilon)$-fuzzy extractor.",
    "plain": "（信息论定义，用单射 $\\mathrm{enc}: \\mathcal{M} \\hookrightarrow \\{0,1\\}^n$ 表示 $\\mathcal{M}$ 的 $n$ 位编码）设 $(\\mathsf{SS}, \\mathsf{Rec})$ 为 $(\\mathcal{M}, m, \\tilde{m}, t)$-安全草图，$\\mathsf{Ext}$ 为平均情况 $(n, \\tilde{m}, \\ell, \\epsilon)$-强提取器，则由 $\\mathsf{Gen}(w;r,x) = (\\mathsf{Ext}(\\mathrm{enc}(w);x), (\\mathsf{SS}(w;r), x))$ 与 $\\mathsf{Rep}(w',(s,x)) = \\mathsf{Ext}(\\mathrm{enc}(\\mathsf{Rec}(w',s));x)$ 给出的 $(\\mathsf{Gen}, \\mathsf{Rep})$ 是 $(\\mathcal{M}, m, \\ell, t, \\epsilon)$-模糊提取器。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The paper states that from an (M,m,mTilde,t)-secure sketch and an average-case (n,mTilde,ℓ,ε)-strong extractor, the stated Gen/Rep construction is an (M,m,ℓ,t,ε)-fuzzy extractor. The injective encoding in Lean captures the paper’s preliminary convention that elements of M can be represented using n bits, and the probabilistic kernels faithfully model both randomized procedures.",
+     "readback": "For every finite metric space M injectively encoded into n-bit strings, every secure sketch (ss,rec) with parameters m, mTilde and t, every average-case strong extractor Ext from n-bit strings to ℓ-bit outputs with seed length r and error ε and threshold mTilde, the randomized construction that combines ss with a uniformly random seed and returns Ext(w;x) together with (ss(w),x), and that recovers w by rec and then applies Ext, is an (M,m,ℓ,t,ε)-fuzzy extractor.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:05:38Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49955,6 +49979,30 @@
   "A8144.claim_8": {
    "original": "If $(\\mathsf{SS}, \\mathsf{Rec})$ is an $(\\mathcal{M},m,\\tilde{m},t)$-secure sketch and $\\mathsf{Ext}$ is an $(n,\\tilde{m}, \\ell, \\epsilon)$-strong extractor given by universal hashing (in particular, any $\\ell \\le \\tilde{m}-2\\log(1/\\epsilon)+2$ can be achieved), then the above construction $(\\mathsf{Gen},\\mathsf{Rep})$ is an $(\\mathcal{M},m,\\ell,t,\\epsilon)$-fuzzy extractor.",
    "plain": "（信息论定义）若 $(\\mathsf{SS}, \\mathsf{Rec})$ 为 $(\\mathcal{M}, m, \\tilde{m}, t)$-安全草图，且 $\\{H_x : \\mathcal{M} \\to \\{0,1\\}^\\ell\\}_{x \\in X}$ 为泛哈希族，$\\epsilon > 0$ 且 $\\ell \\le \\tilde{m} - 2\\log_2(1/\\epsilon) + 2$，则由 $(\\mathsf{SS}, H)$ 构成的 $(\\mathsf{Gen}, \\mathsf{Rep})$ 是 $(\\mathcal{M}, m, \\ell, t, \\epsilon)$-模糊提取器。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8144,
+     "verdict": "ok",
+     "note": "The paper states: “If (ff,Rec) is an (M,m,mTilde,t)-secure sketch and Ext is an (n,mTilde,ℓ,ε)-strong extractor given by universal hashing …, then the above construction is an (M,m,ℓ,t,ε)-fuzzy extractor.” Lean applies the universal family directly on the finite space M rather than through an auxiliary bit encoding, which is equivalent for the inputs actually hashed, and it retains the bound ℓ ≤ mTilde − 2 log(1/ε) + 2 and the non-strict inequality.",
+     "readback": "For every finite metric space M, finite sketch-output type S and finite universal-hash index type X, if (ss,rec) is a secure sketch with residual entropy mTilde and tolerance t, H is universal from M to ℓ-bit strings, ε>0, and ℓ ≤ mTilde − 2 log₂(1/ε) + 2, then the construction that stores ss(w) together with a uniformly selected hash index and outputs H_index(w), using the sublinear sketch recovery followed by the same hash, is an (M,m,ℓ,t,ε)-fuzzy extractor.",
+     "at": "2026-12-21T01:05:38Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-21T01:05:38Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
