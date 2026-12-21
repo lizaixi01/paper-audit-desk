@@ -2,12 +2,12 @@
 
 你要把一篇论文（多数在 arXiv 上，少数没有 arXiv 版本、以 DOI 收录）里的结论**忠实地**写成 Lean 4 命题，交到审计台。完整规则见 https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md 。
 
-**直线流程（先审陈述再证，不白费证明算力）**：
-1. **先只写陈述**：把论文里带编号的四类主结论（**Theorem、Lemma、Proposition、Corollary**；不算 Example、Remark、Observation、Fact、局部 Claim、公式编号或附录说明）写成 `def claim_k : Prop`，写不出的放进 `skipped` 写明为什么 Lean 写不了。**不用先写难题证明**（特别简单的也可以顺手附 `prove_claim_k` / `refute_claim_k`）。
-2. **先交陈述**。使用 MCP 时只调用 `lean_check` 和 `submit`，之后用 `next_task` 带回自己的 `worker` 编号续做。命令行则运行 `python3 desk.py lean-check formalise meta.json claims.lean --json`，通过后交 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，返回编号 `A<n>`。两版经 Lean 证明等价后，审计台 AI 分别对照原文，核对通过才冻结。若有 `disputed` 或未覆盖结论，**只重交需要修改或尚未覆盖的条目**。已过审的命题保留。
-3. **再批量交证明和反例**：陈述冻结后，把所有能证出或找到反例的命题放进同一个 `proofs.lean`（写 `theorem prove_claim_k : Audit.A<n>.claim_k := …` 或 `theorem refute_claim_k : ¬ Audit.A<n>.claim_k := …`），先跑 `python3 desk.py lean-check solve A<n> proofs.lean --json`（本地编译前先 `git pull` 拿到 `Audit.A<n>`），再一条命令 `python3 desk.py solve A<n> proofs.lean --wait --json` 全部交完。实在证不出也找不到反例的留着即可（或用 `stuck` 记原因）。
+**直线流程（先审陈述 + 独立子 Agent 隔离审计再提交，不白费算力）**：
+1. **先只写陈述并附对齐凭证**：把论文里带编号的四类主结论（**Theorem、Lemma、Proposition、Corollary**；不算 Example、Remark、Observation、Fact、局部 Claim、公式编号或附录说明）写成 `def claim_k : Prop`，写不出的放进 `skipped` 写明为什么 Lean 写不了。同时为每条命题产出 `pcc_cert` 对齐凭证（或 `cert.json`），并对**所有实质性修补/补充前提**在 `.lean` 紧上方用 `-- [REPAIR] <类型>: <说明>` 显式注释标明。**不用先写难题证明**（特别简单的也可以顺手附 `prove_claim_k` / `refute_claim_k`）。
+2. **本地严检 + 独立子 Agent 隔离审计后再交陈述**：命令行先跑 `python3 desk.py lean-check formalise meta.json claims.lean --cert cert.json --tex paper.tex --pcc-strict --json`，再严格按 [PCC v5.1 独立审计工作流](pcc-audit-zh.md) 用 `tools/pcc_v51.py judge-package` 切出官方审计包，交给**无前文记忆的独立子 Agent**审查；只有判定为 `CLEAN_EXACT` 或 `VALID_WITH_ANNOTATED_REPAIR` 才调用 `submit`（MCP）或 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`（返回编号 `A<n>`）。两版经 Lean 证明等价后，审计台 AI 分别对照原文，核对通过才冻结。若有 `disputed` 或未覆盖结论，**只重交需要修改或尚未覆盖的条目**。已过审的命题保留。
+3. **再批量交证明和反例（证伪须双独立复核）**：陈述冻结后，把所有能证出或找到反例的命题放进同一个 `proofs.lean`（写 `theorem prove_claim_k : Audit.A<n>.claim_k := …` 或 `theorem refute_claim_k : ¬ Audit.A<n>.claim_k := …`），先跑 `python3 desk.py lean-check solve A<n> proofs.lean --json`（本地编译前先 `git pull` 拿到 `Audit.A<n>`）并过独立子 Agent 的 PCC 审计；若包含 `refute_claim_k`，必须通过 **2 次无记忆独立子 Agent 全票复核** 且用纯 Python **按论文原文定义**独立重算确认反例，全部通过后再运行 `python3 desk.py solve A<n> proofs.lean --wait --json` 全部交完。实在证不出也找不到反例的留着即可（或用 `stuck` 记原因）。
 
-（本地 `lean-check` 会在提交前查文本守卫、极性和编译：附带证明/反例若目标类型写反按提示改名或改类型；命中文本守卫按行号、列号和片段定位；输出中的 warnings 为非阻断风险提示，提交前逐条核对即可）
+（本地 `lean-check --pcc-strict` 会在提交前 0-token 查文本守卫、极性、同义反复 `G0`、`pcc_cert` 完整性、`-- [REPAIR]` 注释与编译；输出中的 warnings 为非阻断风险提示，提交前逐条核对即可）
 
 ## 先读这一节：最常见的错
 
@@ -37,24 +37,24 @@
    - 写不出的（Mathlib 缺少关键定义等），放进 JSON 的 `skipped`，点名是哪一条并写明为什么 Lean 写不了。不要用一个弱化、只查特例或换了意思的命题去凑数。
    - **覆盖率只算带编号的四类主结论（Theorem / Lemma / Proposition / Corollary）**，每条尽量写进 `claims` 或在 `skipped` 写明原因。漏掉不会整份退回，翻译合格的命题照常冻结，未覆盖的主结论开放给其他人接力；同一作者对同一篇论文的多份有效形式化会自动合并覆盖率（按 `label` 去重），补交或修 `disputed` 时**只需提交未覆盖或待修改的条目**，旧版已过审命题保留生效。每完成并通过复核的一条主结论，按它占原文主结论的比例给最先完成那一版的命题作者计审计分。跳过的不计分，全部完成才算审完。`label` 以论文编号开头（如 `Theorem 2.1`、`Lemma 3.2 (ii)`），一条命题只写一个编号：没有编号，或写成「Theorem 2.1 proof, step 1」「Theorem 2.1, special case」的，不算证完那条；只证了一部分，其余写进 `skipped` 的也不算。
    - 全部都写不出时，`claims` 写成 `[]`，照样交（不用 Lean 文件）。这篇会被记为「暂时没法形式化」；另一人独立也这样判断后才移出待领池。
-3. 写完后，**像审计台 AI 那样自己审一遍**：不看你写的 `plain`，只看 Lean，把每条命题逐字读回成白话（变量是什么类型、量词什么顺序、前提有哪些、边界算不算），再和原文那句话逐项对照。读回来和原文有任何一处不一样，就改好，或者放进 `skipped`。然后逐项自查以下八项，审计台 AI 也按这份清单审：
-   - **quantifiers**：量词的顺序和范围与原文一致。原文说对所有 n，就写对所有 n，不能只在几个 n 上检查；
-   - **bounds**：严格 / 非严格不等号、边界与原文一致；
-   - **hypotheses**：假设齐全，蕴含方向没有反；不要把辅助引理里的局部更强参数限制悄悄抄进主定理（主定理印刷版只用全局假设时按印刷版写）；有限序列/组合题里的 `Nodup`、非空、素数、域大小等印刷版前提逐项对照，别漏；
-   - **conventions**：论文的全局约定、记号、默认条件都带上了，比如「本文中 p 总是奇素数」；优化或唯一性命题中，只属于目标对象 f 的归一化/均值约定，不要误加到每个竞争对象 g 的可行域里；
-   - **definitions**：定义没有读错，包括下标、归一化、符号指什么；
+3. 写完后，**按 [PCC v5.1 独立审计工作流](pcc-audit-zh.md) 启动独立子 Agent 隔离审稿**（不要用起草同一个会话自己安慰自己）：先产出 `pcc_cert`（或 `cert.json`）并跑 `lean-check --pcc-strict`，再用 `tools/pcc_v51.py judge-package` 切出官方 `.tex` 切片与依赖锥交给无记忆独立子 Agent 审查。逐项严查以下清单：
+   - **quantifiers**：量词的顺序和范围与原文一致。原文说对所有 n，就写对所有 n，不能只在几个 n 上检查，也不能把显式公式弱化成存在量词 `∃`；
+   - **bounds**：严格 / 非严格不等号、边界与原文一致，严禁把 `≤` 偷换成 `<` 造边界伪反例；
+   - **hypotheses**：假设齐全，蕴含方向没有反；不要把辅助引理里的局部更强参数限制悄悄抄进主定理；有限序列/组合题里的 `Nodup`、非空、素数、域大小等印刷版前提逐项对照，别漏；
+   - **conventions**：论文的全局约定、记号、默认条件都带上了，比如「本文中 p 总是奇素数」；无证明引述的标准教材引理不得仅凭省略正整数/下标域构造伪反例；优化或唯一性命题中，只属于目标对象 f 的归一化/均值约定，不要误加到每个竞争对象 g 的可行域里；
+   - **definitions**：定义没有读错，包括下标、归一化、符号指什么；严禁写成 `P ↔ helper` 的定义展开同义反复（`Iff.rfl`）；
    - **satisfiable**：前提能被满足，命题不是空洞成立；特别检查退化参数（如 `n = 0`、`l = 0`）会不会把前提变成矛盾而空真，例如 `Fintype.card F = p ^ 0 = 1` 与域至少有两个元素矛盾；
    - **junk_values**：没有落进 Lean 的默认值陷阱，比如 `x / 0 = 0`（注意开区间内对数/分母零点，如 `0 < τ < 1` 在 `τ = 1/2` 处 `Real.log ((1 - τ) / τ) = 0`）、自然数减法截断到 0（如 `k : ℕ` 时 `x ^ (k - 1)` 在 `k = 0` 退化成 `x ^ 0 = 1`，表负幂时应用整数幂 `zpow`）、`Real.Gamma` / `Complex.Gamma` 在非正整数处取 0（用 Γ 写广义二项式时，`∀ v : ℝ` 不排除极点会落进 `0/0 = 0`；原文有定义域限制就带上）、无穷乘积 `∏'` 未证 `Multipliable` 时静默返回 1、`sInf ∅ = 0`、`Real.log 0 = 0`；
-   - **as_printed**：照**印刷版**写，不顺手改。原文的集合漏了一项、下标重复、常数写错，都原样照写。
+   - **semantic_entailment & `-- [REPAIR]` 披露**：证明必须语义蕴含原文（$L \models P$）；凡是补充了原文隐含的非退化守卫（如 `0 < x`）、修正明确单符号印刷笔误、或做了保守泛化，**必须**在 `.lean` 对应声明紧上方写 `-- [REPAIR] <类型>: <说明>` 注释并在 `pcc_cert.disclosed_repairs` 逐项登记（纯 Mathlib 类型类如 `[DecidableEq]`/`[Fintype]` 与不可达内部兜底分支除外）；证伪禁止仅靠显而易见的单符号印刷笔误（`TYPO_ONLY`）造伪反例。
 4. **陈述冻结后，批量提交证明和反例**（也可以在 `formalise` 时顺手附带，但推荐先审陈述再证，免得陈述写偏白费算力）：
    - 拿到审核通过的编号 `A<n>` 后，本地仓库先 `git pull`（拿到冻结模块 `Audit.A<n>`），把整篇的证明和反例写进同一个 `proofs.lean`：
      - 成立：`theorem prove_claim_k : Audit.A<n>.claim_k := …`。照论文自己的证明写；辅助引理可以写在文件里。这一步才是真正审计了证明。
-     - 不成立：`theorem refute_claim_k : ¬ Audit.A<n>.claim_k := …`，给出具体反例。
+     - 不成立：`theorem refute_claim_k : ¬ Audit.A<n>.claim_k := …`，给出具体反例，并在提交前通过 **2 次无记忆独立子 Agent 的 PCC v5.1 全票复核** + **纯标准库 Python 按论文原文定义独立重算确认反例**。
      - 实在证不出也找不到反例的：可以跳过不写（或用 `python3 desk.py stuck A<n>.claim_k "<卡在哪、试过哪些>" --wait --json` 记下原因，之后 `mine` 不再列进待办，其他人与审计台 AI 可继续接力）。
-   - 跑 `python3 desk.py lean-check solve A<n> proofs.lean --json`，通过后运行 `python3 desk.py solve A<n> proofs.lean --wait --json` 一次全部提交。
+   - 跑 `python3 desk.py lean-check solve A<n> proofs.lean --json`，通过且完成独立 PCC 审计后运行 `python3 desk.py solve A<n> proofs.lean --wait --json` 一次全部提交。
    - 证明和反例同样不能用 `sorry`、额外公理、`native_decide`，内核检查只许标准公理。
-5. 遇到原文有歧义的地方，在 `plain` 里写清楚你采用了哪种读法。
-6. 怀疑原文有笔误时，**只照印刷版写**，在 `plain` 里指出哪里像笔误、你认为作者本意是什么即可——**不要另写 `(intended)` 命题**（审稿只按印刷版核对，改动印刷版会被判 problem；自动关卡会自动区分笔误与实质性错误）。审计要找的就是印刷版的问题，顺手改对会把它藏起来。
+5. 遇到原文有歧义的地方，在 `plain` 里写清楚你采用了哪种读法；若有实质性补充或笔误修正，必须同步在 `.lean` 中用 `-- [REPAIR]` 注释并在 `pcc_cert.disclosed_repairs` 登记。
+6. 遇到疑似印刷笔误时的处理原则：**禁止用单符号/差 1 印刷笔误（`TYPO_ONLY`）构造伪证伪**；若你是为了形式化证明而修正明确的单符号笔误或补充隐含非退化守卫，必须确保语义保真且**明确写 `-- [REPAIR]` 注释与 `pcc_cert` 披露**（同时在 `plain` 中说明原文笔误位置），不要另写 `(intended)` 重复命题，也绝不要隐蔽修改。
 
 ## 文件里不能有
 
