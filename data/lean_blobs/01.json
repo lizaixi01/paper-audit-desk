@@ -5175,7 +5175,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：已到本轮时长上限（TimeoutError）"
     ]
@@ -22878,45 +22878,6 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "Unknown constant `Polynomial.coeff`"
-    ],
-    "revived": 2
-   },
-   "second_hint": "- The Lean statement allows the maximal ideal M to be (0), e.g. when R is a field, since it only requires M.IsMaximal in the conclusion. The paper's Section 3 standing assumption states that the ideal I (here M) is assumed to be proper and different from (0), to avoid trivial cases; this hypothesis is missing in the Lean claim.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3549s17.lean:14:45: error(lean.invalidField): Invalid field `exists_prime_iff`: The environment does not contain `Ideal.IsMaximal.exists_prime_iff`, so it is not possible to project the field `exists_prime_iff` from an expression",
-     ".check/Sub_S3549s17.lean:14:17: error: Tactic `rcases` failed: `x✝ : ?m.31` is not an inductive datatype",
-     ".check/Sub_S3549s17.lean:21:43: error: Application type mismatch: The argument"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3549s17.claim_1 quantifies over `∀ (R : Type*) [CommRing R] (M : Ideal R), M.IsMaximal → M ≠ ⊥ → M ≠ ⊤ → (∀ x : R, x ∉ M → IsUnit x) →`, explicitly assuming `M ≠ ⊥` (excluding fields) and universe-polymorphic `R : Type*`, whereas Audit.A3549.claim_17 quantifies over `∀ (R : Type) [CommRing R] [IsLocalRing R], ... let M : Ideal R := IsLocalRing.maximalIdeal R`, which omits `M ≠ ⊥` (allowing `M = ⊥`, i.e., `R` a field) and restricts `R : Type`.",
-      "why": "Corollary 3.10 lies in Section 3, whose opening standing assumption states: \"In this section we study the case when the $R$-module $E=I$ is an ideal of $R$ (that we will assume to be proper and different from $(0)$, to avoid the trivial cases)\". Only the second version (`Audit.A3549s17.claim_1`) includes the standing assumption `M ≠ ⊥` (and keeps `R` universe-polymorphic), whereas the first ignores `M ≠ (0)`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3549.claim_17 defines RJoinIInTR using an existential over R for fractions r and i in I (p.1 = algebraMap R (FractionRing R) r and p.2 = algebraMap R (FractionRing R) (r + i)), whereas Audit.A3549s17.claim_1 defines dupSubring and totalRing over the Localization at nonZeroDivisors (totalRing R), using IsIntegral and dupToTotal over totalRing R × totalRing R.",
-      "why": "The paper defines the amalgamated duplication R Join E in T(R) where E is an R-submodule of T(R), matching the fraction ring approach of Audit.A3549.claim_17, whereas Audit.A3549s17 uses localization type definitions.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3552.claim_2": {
@@ -23154,10 +23115,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 97、98、189 行，首处第 97 行第 7 列：sorry）"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",

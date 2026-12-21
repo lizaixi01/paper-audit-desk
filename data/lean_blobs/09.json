@@ -20257,37 +20257,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3454s13.lean:86:23: error: unknown tactic",
-     ".check/Sub_S3454s13.lean:12:49: error: Application type mismatch: The argument",
-     ".check/Sub_S3454s13.lean:12:65: error: type class instance expected"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Lemma III.10 states: \"Let $k$ be a positive integer with $k|(q-1)$ and $k<q-1$. Then there is an $[2k+2,k]$ LCD MDS code.\" Both versions faithfully follow this together with Section II's definitions ($q=p^m$ with $p$ prime and $m>0$, Euclidean LCD $\\mathcal C \\cap \\mathcal C^\\perp = \\{0\\}$, and MDS $d = n+1-k$); `IsMDS C` and `∀ v ∈ C, v ≠ 0 → 2*k+2+1-k ≤ hamWeight v` are equivalent for `0 < k` by the Singleton bound, and `F : Type` vs `F : Type*` are equivalent for finite fields.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3454.claim_13 uses IsMDS C (requiring minDist C = n + 1 - k) to specify an MDS code, whereas Audit.A3454s13.claim_1 uses existsLCDMDS with a distance bound (∀ v ∈ C, v ≠ 0 → d ≤ hamWeight v) instead of requiring the code to be MDS.",
-      "why": "Lemma III.10 of the paper states the existence of an [2k+2, k] LCD MDS code, which requires the code to be MDS. Audit.A3454.claim_13 correctly formalises this via IsMDS, while Audit.A3454s13.claim_1 only specifies a minimum distance inequality.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3457.claim_2": {
@@ -40321,9 +40290,6 @@
     }
    }
   },
-  "A3526s39.claim_1": {
-   "original": "Theorem~\\ref{thm1v1} easily implies Theorem~\\ref{thm1}. Indeed, we only have to choose $\\epsilon<5/3-1.666$ and apply Theorem~\\ref{thm1v1}. [Theorem thm1v1: For any $\\eps>0$ there exists $s_0=s_0(\\eps)$, such that for any $s\\ge s_0$ and $n\\ge s+(1.666+\\eps)s(k-1)$ the conclusion of Theorem~\\ref{thm1} is valid. Theorem thm1: There exists an absolute constant $s_0$, such that $m(n,k,s)= {n\\choose k}-{n-s\\choose k}$ holds if $n\\ge \\frac 53 sk-\\frac 23s$ and $s\\ge s_0$. Global convention: positive integers $n,k,s$ satisfy $n\\ge k(s+1)$, $\\ff\\subset{[n]\\choose k}$, $\\nu(\\ff)$ is the maximum size of a matching in $\\ff$, and $m(n,k,s)$ is the maximum of $|\\ff|$ subject to $\\nu(\\ff)<s+1$.]"
-  },
   "A3064s21.claim_1": {
    "original": "\\begin{theorem}\n\\begin{equation*}\nT(n,k)=2^{-n}(2k)!\\sum_{j=0}^{n}\\left( \\begin{array}{c} n \\\\ j\\end{array}\\right) y_{2}(j,k;1)T(n-j,k).\n\\end{equation*}\n\\end{theorem}"
   },
@@ -49880,6 +49846,15 @@
   "A9136.claim_1": {
    "original": "If $\\mathbb{F}_{q}^{*}=\\langle\\omega\\rangle$ and $\\eta=\\omega^{t}$ with $1\\leq t\\leq q-1$, then for the NMDS MGRS code $\\mathrm{EMGRS}_{n,k}\\left(\\mathbb{F}_{q}^{*},\\boldsymbol{v},\\eta,k-1\\right)$, the total number $A_{n+1-k}$ of codewords with Hamming weight $n-k$ is $$A_{n+1-k}=\\sum_{r\\mid \\gcd(q-1,k-1)}(-1)^{k-1+\\frac{k-1}{r}}\\binom{\\frac{q-1}{r}}{\\frac{k-1}{r}}\\sum_{\\substack{d\\mid (r,t-\\frac{k(q-1)}{2})}} \\mu\\left(\\frac{r}{d}\\right)d.$$",
    "plain": "将 F_q 具体表示为有限域 F（q 为其基数），把 F_q^* 的 q−1 个元素按 α 一一编号，并按论文定义用多项式系数生成长度 q+1 的 EMGRS 码字；假设该码为 NMDS（非零码字最小重量 q+1−k），并按印刷版逐字统计重量 q−k 的码字数，令其等于原文的 Möbius 双重和。标签按 LaTeX section/theorem 计数为 Theorem 4.4。原文印刷的定理把码写成 EMGRS_{n,k}，紧接着证明（tex 第 667 行）却写 EMGRS_{n+1,k}；而定理说重量 n−k，证明第 673 行却转为计算最小重量 n+1−k。此处形式化按定理陈述照写为 EMGRS 长度 q+1、重量 q−k，并保留下标/重量疑似笔误，不替原文改正。"
+  },
+  "A2498s10.claim_1": {
+   "original": "For any $\\mathbf{a},\\mathbf{b}\\in \\mathrm{GF}(q)^{n}$, $\\mathbf{b}\\preceq \\mathbf{a}$ if and only if $\\sum_{c\\in \\mathrm{GF}(q)^*}\\mathrm{wt}(\\mathbf{a}+c\\mathbf{b})=(q-1)\\mathrm{wt}(\\mathbf{a})-\\mathrm{wt}(\\mathbf{b})$."
+  },
+  "A3526s39.claim_1": {
+   "original": "Theorem 14 easily implies Theorem 1. Indeed, we only have to choose $\\epsilon<5/3-1.666$ and apply Theorem 14."
+  },
+  "A2687s35.claim_1": {
+   "original": "Just like before, using the `easy' direction of the Borel-Cantelli lemma, we immediately find that\n\\begin{equation}\\label{DS-BC}\n\\sum_{q=1}^\\infty \\frac{\\phi(q)\\psi(q)}{q}<\\infty\n\\qquad\\implies\\qquad \\lambda(\\CA)=0.\n\\end{equation}"
   }
  }
 }

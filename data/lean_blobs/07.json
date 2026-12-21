@@ -21661,44 +21661,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "Invalid field `get?`: The environment does not contain `List.get?`, so it is not possible to project the field `get?` from an expression\n  A.sort fun x1 x2 => x1 ≤ x2\nof type `List ℕ`",
-     "Invalid field `get?`: The environment does not contain `List.get?`, so it is not possible to project the field `get?` from an expression\n  B.sort fun x1 x2 => x1 ≤ x2\nof type `List ℕ`"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_1` additionally concludes `G = ⋃ i ∈ Set.Icc 1 (k - 1), subfam k s m G i` and pairwise `Disjoint (resShadow k s m (subfam k s m G i)) (resShadow k s m (subfam k s m G j))`, whereas `claim_38` concludes only the nu",
-     ".check/Sub_S3526s38.lean:13:69: error(lean.synthInstanceFailed): failed to synthesize instance of type class",
-     ".check/Sub_S3526s38.lean:28:30: error: Application type mismatch: The argument"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions accurately formalize the printed remark in Section 2.1 (\"the coefficient $\\frac{i+1}{is}$ in \\eqref{eqgoodshadow} is at least $\\frac{k}{(k-1)s}$, which is greater than $\\frac 1s$. Using that $\\G = \\bigsqcup_{i=1}^{k-1}\\G_i$ and the fact that $\\partial_{res}\\G_i$ are disjoint for different $i$, we obtain that $|\\partial_{res}\\G|\\ge \\frac{k}{(k-1)s}|\\G|$\") under the same hypotheses ($k \\ge 2$, $s \\ge 1$, $\\G \\subset \\binom{[m]}{k}$ initial with $\\nu(\\partial\\G) \\le s$); both statements are true and therefore logically equivalent, with Audit.A3526s38.claim_1 merely spelling out the two true intermediate facts ($\\G = \\bigsqcup_{i=1}^{k-1}\\G_i$ and pairwise disjointness of $\\partial_{res}\\G_i$) that Audit.A3526.claim_38 leaves implicit.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3526.claim_38 uses `Finset (Finset ℕ)` with `shiftLt` and `matchNum`, whereas Audit.A3526s38.claim_1 uses `Set (Finset (Fin m))` with `precedes` and `matchingLe`. Moreover, Audit.A3526.claim_38 operates over finsets of $\\mathbb{N}$ with a parameter `m` bounding the universe, while Audit.A3526s38.claim_1 operates over `Finset (Fin m)` where the universe size `m` is explicit in the type `Fin m`.",
-      "why": "Audit.A3526.claim_38 correctly models families of subsets of $[n]$ (or $[m]$) and the shifting partial order corresponding to the printed text, whereas Audit.A3526s38.claim_1 uses sets of finsets of `Fin m` and types that diverge from the standard combinatorial setup in Frankl-Kupavskii papers.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3526.claim_40": {

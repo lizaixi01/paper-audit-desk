@@ -22247,36 +22247,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "second_hint": "- The Lean predicate IsDistanceRegularGraph does not encode the paper's graph distance-regularity: it allows an arbitrary adjacency relation adj and an unrelated metric dist, requiring only that certain adj/dist counts equal b_i and c_i. It omits the paper's defining link that dist is the graph distance for adj (equivalently adjacency corresponds to distance 1, with a connected simple graph). In the paper, in the section defining distance-regular graphs, a connected graph is distance-regular when, for vertices u,v at graph distance i, the numbers of neighbours of v at distances i-1 and i+1 from ",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 145、148 行，首处第 145 行第 9 列：sorry）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3528.claim_1 has `b 1 < b 0 ∧ (∀ i, 1 ≤ i → i + 1 < d → b (i + 1) ≤ b i) ∧ ... ∧ (∀ i, 1 ≤ i → i < d → c i ≤ c (i + 1))` (with `c i` constrained for `1 ≤ i ≤ d` on `Fin n`), whereas Audit.A3528s1.claim_1 has `(1 < d → b 0 > b 1) ∧ (∀ i : ℕ, i + 1 ≤ d → b i ≥ b (i + 1)) ∧ ... ∧ (∀ i : ℕ, i + 1 ≤ d → c i ≤ c (i + 1))` (with `c i` constrained for `0 ≤ i ≤ d` on `{V : Type*}`).",
-      "why": "Proposition 3.1 states: \"If $\\{b_0,b_1,...,b_{d-1} ;\\ c_1,c_2,...,c_d\\}$ is the intersection array of a distance-regular graph, then $b_0 > b_1 \\geq b_2 \\geq ... \\geq b_{d-1} > 0$ and $1 = c_1 \\leq c_2 \\leq ... \\leq c_d \\leq b_0$.\" Only Audit.A3528.claim_1 follows this as printed, stating `b 1 < b 0` without an added `1 < d →` guard and restricting the chains to `b_1 ≥ ... ≥ b_{d-1}` and `c_1 ≤ ... ≤ c_d` without introducing `b_d` or `c_0`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3528 has hypothesis '1 ≤ d' and states 'b 1 < b 0' and '∀ i, 1 ≤ i → i + 1 < d → b (i + 1) ≤ b i', whereas Audit.A3528s1 has '1 < d → b 0 > b 1' and '∀ i : ℕ, i + 1 ≤ d → b i ≥ b (i + 1)'.",
-      "why": "The paper states 'b_0 > b_1 \\geq b_2 \\geq ... \\geq b_{d-1} > 0', which Audit.A3528 follows directly as printed without extraneous conditional branching on d.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3528.claim_3": {
@@ -48225,6 +48195,9 @@
      "effort": "high"
     }
    }
+  },
+  "A2687s4.claim_1": {
+   "original": "\\begin{lem}[Gallagher's 0-1 law]\\label{lem:Gallagher}\nConsider a function $\\psi:\\N\\to\\R_{\\ge0}$ and let $\\CA$ be as in \\eqref{eq:A-dfn}. Then either $\\lambda(\\CA)=0$ or $\\lambda(\\CA)=1$. \n\\end{lem}"
   }
  }
 }
