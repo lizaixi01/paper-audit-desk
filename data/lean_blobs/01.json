@@ -2220,6 +2220,18 @@
      "why": "该定理断言在 n ≤ 2k−2、p ≥ n 且 p 为素数时，存在每份额一个 p 维量子态、共享 p² 大小经典秘密的 (k,n) 阈值方案。Mathlib 虽可表达数论前提，但没有论文使用的 qupit、CSS 稳定子码、秘密共享方案及阈值访问结构定义；只有前提的算术式会完全漏掉核心存在性结论。"
     }
    ]
+  },
+  "A9224": {
+   "skipped": [
+    {
+     "label": "Eq. (67)",
+     "why": "H、I 两分支已有完整 Lean。J 的原印 Σ∩T 在两组异名标签下为空，不能覆盖模型的边。改为并集后，式 (67) 没有规定重复半环标签或可实现性的限制。两种补法的词集及加权和不同，后续同作者论文只有固定点规则及类型记忆规则，尚不足以确定这一行的完整词域。"
+    },
+    {
+     "label": "Section 14 Jₙ,d convolution word sum",
+     "why": "固定所经过半环的集合并不能确定重复次数、半环之间的分段或卷积因子需要匹配的端点。原印的 Σ∩T 也不能给模型边标号。补上任一具体词域或分段规则会改变加权和与卷积，故无法忠实形式化整个断言。"
+    }
+   ]
   }
  },
  "claims": {
@@ -48998,6 +49010,28 @@
   "A9213.claim_1": {
    "original": "Let k,m,n be positive integers. Let G and H be two abelian groups. (1) If (|G|,|H|)=1, there are bijections between M(G,|H|), M(H,|G|), and D_{|G|,|H|}; therefore |M(G,|H|)|=|M(H,|G|)|=Cat_{|G|,|H|}. (2) For abelian groups G=C_n^r and H=C_m^r with (n,m^r)=(n^r,m), we have |M(G,|H|)|=|M(H,|G|)|. (3) For k<|G| with (k,|G|)=1, there are bijections between N(G,k), N(G,|G|-k), and D_{k,|G|-k}; therefore |N(G,k)|=|N(G,|G|-k)|=1/|G| binom(|G|,k).",
    "plain": "对任意正整数 k、m、n 及有限阿贝尔群 G、H，(1) 若群阶互素，则多重集零和序列 M(G,|H|)、M(H,|G|) 与相应有理 Dyck 路径集之间两两存在双射，且基数相等为 Cat_{|G|,|H|}；(2) 若 G、H 分别是同秩 r 的 n 阶、m 阶循环群直积，且 gcd(n,m^r)=gcd(n^r,m)，则两类多重集的基数相等；(3) 若 k<|G| 且 gcd(k,|G|)=1，则 N(G,k)、N(G,|G|-k) 与相应 Dyck 路径集之间两两存在双射，基数相等为 binom(|G|,k)/|G|。原文定理开头列出的 m、n 在第(3)项没有参与，该写法照印刷版保留。"
+  },
+  "A9224.claim_63": {
+   "original": "\\begin{theorem}\\label{th:reduce3}\nWith notation as in Theorem~\\ref{th:reduce1}, let\n$K_1,K_2,K_3$ be a partition of $k_1,\\ldots,k_b$, and let $|K_i|$ for\n$i=1,2,3$ denote the sum of the $k_j$ in $K_i$.  Then for fixed non-negative\nintegers $\\ell_1,\\ldots,\\ell_b$, Theorem~\\ref{th:reduce1} holds with\n$R_{T,\\cl}$ replaced by\n\\begin{equation}\\label{eq:specific_R}\nR_{T,\\cl}(k_1,\\ldots,k_b) = \n(d-1)^{|K_1|}(-1)^{|K_2|}k_1^{\\ell_1}\\cdots\nk_b^{\\ell_b}.\n\\end{equation}\nMore generally, Theorem~\\ref{th:reduce1} holds with\n$R_{T,\\cl}$ replaced by\n\\begin{equation}\\label{eq:general_R}\nR_{T,\\cl}(k_1,\\ldots,k_b) = \n(d-1)^{|K_1|} k_1^{\\ell_1}\\cdots\nk_u^{\\ell_u} \\beta(k_{u+1},\\ldots,k_b),\n\\end{equation}\nwhere the edges are ordered so that\n$$\n\\{ i | \\mbox{$e_i\\in \\El$ and $k_i\\in K_1$} \\} = \\{1,\\ldots,u\\},\n$$\nand where $\\beta$ is a function such\nthat\n$$\n|\\beta(k_{u+1},\\ldots,k_b)| \\le c(|k_{u+1}|+\\cdots+|k_b|)^c\n$$\nfor some constant $c$.\n\\end{theorem}",
+   "plain": "三个集合是长度索引的分区；两个 R 替代表达式均进入，保持 (−1)^|K₂|、指数 ℓ 与 β 的多项式界。沿用 Theorem 6.6 的 W 适用范围。"
+  },
+  "A9224.claim_65": {
+   "original": "\\begin{lemma}\\label{lm:crucial_B_type_est}\nIf $\\widetilde T$ is a $B$-new type, then\n$$\n|g_{\\vec m}(r)|\\le cr^c (d-1)^{(r-BM_1-M_2+Bc)/2}\n$$\nfor some constant $c$ depending only on $\\widetilde T$.\n\\end{lemma}",
+   "plain": "原文称 c 只依赖 B-new type。固定一个长度 1 的整环、B=2、r=1，改变符合多项式界的 β 比例，反证该依赖范围。若允许 c 随 β，反例不适用。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "refute_claim_65",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

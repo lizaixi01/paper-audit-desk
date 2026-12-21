@@ -50073,6 +50073,148 @@
   "A9195.claim_1": {
    "original": "For any k-subset I of {1,...,n}, let prod_{j in I}(x-alpha_j) = sum_{j in I} c_j x^(k-j), with c_j = 0 for j > k; beta_t = (c_{t+1},...,c_2,c_1), gamma_t^T = (1,0,...,0) in F_q^(t+1), and A_{I,t} = [[1,0,...],[c_1,1,...],...,[c_t,...,c_1,1]]. Then C_{k-1}(alpha,v,eta) is NMDS iff (1) eta is not in Omega = {eta in F_q^(ell+1) minus {0} | for every k-subset I, 1 - sum_{t=0}^ell eta_t beta_t A_{I,t}^{-1} gamma_t^T != 0}; and (2) for every (k+1)-subset J there is a k-subset I contained in J such that 1 - sum_{t=0}^ell eta_t beta_t A_{I,t}^{-1} gamma_t^T != 0.",
    "plain": "对任意 k 元下标集 I，取其根多项式系数 c_j（j>k 时按印刷版置零），并用这些系数构造 beta_t、gamma_t 与下三角 Toeplitz 矩阵 A_{I,t}。在论文全局假设（有限素域上的互异求值点、非零乘子、0≤ell≤n-k-1 且 eta 非零）下，代码 C_{k-1}(alpha,v,eta) 是 NMDS，当且仅当 eta 不属于 Omega（Omega 中要求所有 k 子集对应的表达式非零），且每个 k+1 子集 J 都含有一个 k 子集 I 使该表达式非零。形式化用生成矩阵列的线性无关刻画 NMDS；原文印刷式 sum_{j in I} c_j x^(k-j) 对一般 I 可能出现 j>k，与 c_j=0 的约定存在笔误/歧义，Lean 按根多项式的标准系数并将 j>k 置零实现；TeX 标签 +LPTGRSNMDScondition 在第 5 节印刷为 Theorem 5.1。"
+  },
+  "A9224.claim_1": {
+   "original": "\\begin{theorem}\\label{th:main}\nFix a real\n$\\epsilon>0$ and an even positive integer $d$.  Then there is a constant,\n$c$, such that for a random graph, $G$,\nin $\\cgnd$ we have that with probability at least\n$1-c/n^\\tau$ we have for all $i>1$\n$$\n|\\lambda_i(G)|\\le 2\\sqrt{d-1}\\;+\\epsilon,\n$$\nwhere\n$\\tau=\\taufund=\\lceil \\bigl(\\sqrt{d-1}\\;+1\\bigr)/2 \\rceil-1$\n\\mythreeindex{taufund}{$\\taufund$}{smallest order of a supercritical\ntangle}.\nFurthermore, for some constant $c'>0$ we have that $\\lambda_2(G)>2\\sqrt{d-1}$\nwith probability at least \n$c'/n^s$, where $s=\\lfloor \\bigl(\\sqrt{d-1}\\;+1\\bigr)/2\n\\rfloor$.  (So $s=\\taufund$ unless $\\bigl(\\sqrt{d-1}\\;+1\\bigr)/2$ is an\ninteger, in which case $\\taufund=s-1$.)\n\\end{theorem}",
+   "plain": "印版偶正整数 d 包含 d=2。真实独立均匀排列模型的邻接本征值均在 [-2,2]，严格上尾 λ₂>2 概率恒零，任意足够大的 n 仍违反 c′/n^s 下界。d≥4 的解释另待验证。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_9": {
+   "original": "\\begin{sublemma}\\label{lm:tree_norm}\n$A_T$ has norm $\\le 2\\sqrt{d-1}$.\n\\end{sublemma}",
+   "plain": "从真实配对弧上的无环条件推出无环简单图与唯一短路径。按根距离赋正权，逐个实际邻点满足 Schur 行和。交换全体有向边与反弧，整合真实无限图 ℓ² 连续线性映射，得到原印范数上界 2√(d−1)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_20": {
+   "original": "\\begin{theorem}\\label{th:infinite_edge}\nWith notation as above, \n$$\n\\lim_{i\\to\\infty} \\lambda_1(G_i) = \\lambda_1(G_\\infty).\n$$\n\\end{theorem}",
+   "plain": "原印允许唯一边长度趋于无穷并在极限删去。单顶点单位权环的长度增大后，Perron 值始终至少 1，极限无边图的 Perron 值恰为 0。保留有限顶点、边与分区量词。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "refute_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_25": {
+   "original": "\\begin{theorem}\\label{th:remarkable}\nLet $d\\ge 3$, and let $\\tang$ be a finite connected\ngraph with each vertex of degree\n$\\le d$.  Then\n\\begin{eqnarray*}\n\\lambda_1\\bigl( \\tree_d(\\tang) \\bigr)=2\\sqrt{d-1} & \\Longleftrightarrow &\n\\lambda_{\\ird{}}(\\tang)\\le\\sqrt{d-1}, \\\\ \n\\lambda_1\\bigl( \\tree_d(\\tang) \\bigr)>2\\sqrt{d-1}  & \\Longleftrightarrow &\n\\lambda_{\\ird{}}(\\tang)\n>\\sqrt{d-1}.\n\\end{eqnarray*}\nThe same is true for any real $d>2$, provided that\n$\\lambda_1\\bigl( \\tree_d(\\tang) \\bigr)$ is interpreted with an appropriate\nanalytic continuation in $d$ (described below).\n\\end{theorem}",
+   "plain": "保留有限图的 d-正则森林补全，以及实 d 的对角附加解析函数与两种严格/非严格谱关系。"
+  },
+  "A9224.claim_40": {
+   "original": "\\begin{theorem}\\label{th:SSIICexpansion}\nLet $\\cw$ be SSIIC and let $r\\ge 1$.  Then for all $k\\le n/2$ we have\n$$\n\\walksum{\\cw}{k,n} =   f_0(k)+\\frac{  f_1(k)}{n}+\\cdots+\n\\frac{  f_{r-1}(k)}{n^{r-1}}+\\frac{{\\rm error}}{n^r},\n$$\nwhere \n$$\nf_i(k) = \\sum_{j=0}^{r-1}\\;\\; \\sum_{(w;[\\vec t\\>]){\\rm \\;order\\;}j,\\in\\cw(k)}\np_{i-j}(w;[\\vec t\\>])\n$$\n(with $p_i$ the expansion polynomials, which can be viewed as a\nfunction of $(w;[\\vec t\\>])$ since $(w;[\\vec t\\>])$ determines the\n$a_i$ and $v$)\nand where for some $c$ depending only on $r$,\n$$\n|{\\rm error}| \\le ck^{4r}(d-1)^k.\n$$\n\\end{theorem}",
+   "plain": "确切 SSIIC 四条件、r≥1、正 k≤n/2，系数从规范化索引形成，C 只依赖 r。"
+  },
+  "A9224.claim_41": {
+   "original": "\\begin{corollary}\n\\label{cr:stsl_dtreelike}\nWe have each $f_i(k)$ as in Theorem~\\ref{th:SSIICexpansion}\nfor ${\\cal W}=\\cwstsl$\nis {\\dtreelike}.\n\\end{corollary}",
+   "plain": "规范编号后的真正强不可约简单闭走精确对应可行的有头尾约束字。保留任意正长度和任意系数次序，实际展开系数的多元次数控制与 Lemma 5.10 的有限谱投影共同给出 d-Ramanujan 界。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_41",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_52": {
+   "original": "\\begin{theorem} For the model $\\cgnd$, we have \n$\\taufund=\\lceil (\\sqrt{d-1}\\;+1)/2 \\rceil-1$.\n\\end{theorem}",
+   "plain": "偶 d≥4 的独立均匀排列支持之中连通 tangle，保留 √(d−1) 的弱超临界门槛和最小阶的 IsLeast，公式 ceil((√(d−1)+1)/2)−1。"
+  },
+  "A9224.claim_70": {
+   "original": "\\begin{corollary} With notation and conditions\nas in Theorem~\\ref{th:with}, we have\nthat\n$$\n\\E{(1-\\chi_\\tset)\\irdsel_{S,\\tset'}(G;k)}\n$$\nalso has an expansion of the form given by the right-hand-side of\nequation~(\\ref{eq:with_expansion}).\n\\end{corollary}",
+   "plain": "同条件下真实补事件的展开。证明依赖第 8.1 和第 9.3 的展开及系数闭合。"
+  },
+  "A9224.claim_84": {
+   "original": "in the numerator and denominator; in other words, the $\\mu\\log(n/e)$ terms\nin the numerator will exactly cancel those in the denominator.\n\\item Let $f(\\theta)=-\\theta\\log\\theta$.\nWe claim that for $\\theta_1,\\theta_2\\in[0,1]$ we have\n$$\n|f(\\theta_1)-f(\\theta_2)| \\le \\max\\bigl( f(|\\Delta\\theta|),f(1-|\\Delta\\theta|)\n\\bigr),\\qquad\\mbox{with}\\quad \\Delta\\theta=\\theta_2-\\theta_1.\n$$\nIndeed, since $f''(\\theta)=-1/\\theta<0$ for $\\theta>0$, $f$ is concave\nin $[0,1]$, and so $g(\\theta)=f(\\theta+\\Delta\\theta)-f(\\theta)$ is decreasing\nin $\\theta$ for $\\Delta\\theta$ fixed; so $|g|$'s maximum over an interval is\ntaken at its endpoints, and since $f(0)=f(1)=0$, the above claim is \nestablished.\n\nNext, a Taylor expansion shows that $-\\epsilon\\log\\epsilon\\ge\n-(1-\\epsilon)\\log(1-\\epsilon)$ for sufficiently small $\\epsilon>0$.  Hence\nthere is an $\\epsilon_0$ such that \n\\begin{equation}\\label{eq:difference}\n|f(\\theta_1)-f(\\theta_2)| \\le f(|\\theta_1-\\theta_2|)\n\\end{equation}\nfor all $\\theta_1,\\theta_2\\in[0,1]$ with $|\\theta_1-\\theta_2|\\le \\epsilon_0$.\n\\end{enumerate}",
+   "plain": "局部连续模量可取 ε₀=exp(−1)。对全实区间 [0,1] 两点证明，包含端点。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_84",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_85": {
+   "original": "in the numerator and denominator; in other words, the $\\mu\\log(n/e)$ terms\nin the numerator will exactly cancel those in the denominator.\n\\item Let $f(\\theta)=-\\theta\\log\\theta$.\nWe claim that for $\\theta_1,\\theta_2\\in[0,1]$ we have\n$$\n|f(\\theta_1)-f(\\theta_2)| \\le \\max\\bigl( f(|\\Delta\\theta|),f(1-|\\Delta\\theta|)\n\\bigr),\\qquad\\mbox{with}\\quad \\Delta\\theta=\\theta_2-\\theta_1.\n$$\nIndeed, since $f''(\\theta)=-1/\\theta<0$ for $\\theta>0$, $f$ is concave\nin $[0,1]$, and so $g(\\theta)=f(\\theta+\\Delta\\theta)-f(\\theta)$ is decreasing\nin $\\theta$ for $\\Delta\\theta$ fixed; so $|g|$'s maximum over an interval is\ntaken at its endpoints, and since $f(0)=f(1)=0$, the above claim is \nestablished.\n\nNext, a Taylor expansion shows that $-\\epsilon\\log\\epsilon\\ge\n-(1-\\epsilon)\\log(1-\\epsilon)$ for sufficiently small $\\epsilon>0$.  Hence\nthere is an $\\epsilon_0$ such that \n\\begin{equation}\\label{eq:difference}\n|f(\\theta_1)-f(\\theta_2)| \\le f(|\\theta_1-\\theta_2|)\n\\end{equation}\nfor all $\\theta_1,\\theta_2\\in[0,1]$ with $|\\theta_1-\\theta_2|\\le \\epsilon_0$.\n\\end{enumerate}",
+   "plain": "凹性给固定增量的差分单调。以最左与最右端点差分控制绝对值，保留全部 θ₁、θ₂∈[0,1]。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_85",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_86": {
+   "original": "\nNow we claim that for any constant $C>0$ there is a constant $\\gamma>0$\nsuch that for all $\\alpha\\in[0,1/2]$ we have\n\\begin{equation}\\label{eq:alphalog}\n-\\alpha\\log\\alpha \\ge -C (\\gamma\\alpha)\\log(\\gamma\\alpha).\n\\end{equation}\nIndeed, for $\\gamma<1$ fixed we have\n\\begin{equation}\\label{eq:g_alpha}\ng(\\alpha) = \\frac{(\\gamma\\alpha)\\log(\\gamma\\alpha)}{\\alpha\\log\\alpha}\n=\\gamma+\\frac{\\gamma\\log\\gamma}{\\log\\alpha}\n\\end{equation}\nis increasing for $\\alpha\\in[0,1/2]$.  Hence it suffices to choose a\n$\\gamma>0$ sufficiently small so that\n$$\ng(1/2)=\\frac{(1/2)\\log(1/2)}{(\\gamma/2)\\log(\\gamma/2)} \\ge C,\n$$\nso that\n$$\ng(\\alpha)\\ge g(1/2)\\ge C,\n$$\nwhich along with equation~(\\ref{eq:g_alpha}) yields ",
+   "plain": "第 12 节 p103 式 (64) 对任意 C>0 的熵缩放结论。Lean 直接用 −γ log γ→0 证明，保留 α=0 和 α=1/2。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_86",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

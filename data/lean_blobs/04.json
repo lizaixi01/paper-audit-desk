@@ -51381,6 +51381,104 @@
   "A9199.claim_4": {
    "original": "Theorem 4.2(c)(iv): A_w3 = 2(ell^{m-1}-1)q/(2 ell^{2m-2}) + (3 ell^{m-1}-1) sqrt(q)/ell^{2m-2} - 2 sqrt(q) + (4 ell^{m-1}-1)/ell^{2m-2} - 2 for w3 = 2q/9 + sqrt(q)/3. At (ell, m) = (5, 1), q = 81, sqrt(q) = 9, the printed value is A_w3 = 1 for w3 = 21.",
    "plain": "形式化的是 Theorem 4.2(c)(iv) 在 (5,1)、alpha=1、beta=1 的 A_w3 实例。印刷值 A_w3=1（权 w3=21），而真值由 F_81 直接枚举得到：权 21 的码字数为 0，实际分布为 {12:22, 15:40, 18:18}（与 (c) 前言的 [22,4] 码描述一致）。形式化中 wtList 列出 gamma 跑遍 F_81 时码字 c_gamma 的 81 个重量，countW21 为其中等于 21 的个数（=0），claim_4 为 1=countW21。dev.lean 中另有引理证实权 12/15/18 的个数分别为 22/40/18。已知疑点：同 claim_3，wtList 由 Python 直接枚举算出。"
+  },
+  "A9224.claim_6": {
+   "original": "\\begin{lemma}\\label{lm:chebyshev}\nThe $A_k$ are given by\n$$\nA_k=q_k(A), \n$$\nwhere $q_k$ is the degree $k$ polynomial given via\n\\begin{equation}\\label{eq:chebyshev}\nq_k( 2\\sqrt{d-1}\\cos\\theta) = \\bigl( \\sqrt{d-1}\\bigr)^k\n\\biggl( \\frac{2}{d-1} \\cos k\\theta + \\frac{d-2}{d-1}\\;\\frac{\\sin (k+1)\\theta}\n{\\sin\\theta}\\biggr) \n\\end{equation}\n(which is a type of Chebyshev polynomial);\nalternatively we have $q_1(x)=x$, $q_2(x)=x^2-d$, and for $k\\ge 3$ we have\n$$\nq_k(x) = x\\;q_{k-1}(x)-(d-1)q_{k-2}(x).\n$$\nAlso\n$$\n\\irdtr{A}{k}=\\Trace{A_k}=\\sum_{i=1}^n q_k(\\lambda_i).\n$$\n\\end{lemma}",
+   "plain": "真配对边图上换用弧序列，按首两步分非回溯和回退，对第二类逐项删除反向的两条步。由 d、d−1 两个不同计数取得矩阵多项式前两项和原印全递推。再按同起终点求迹，由 Hermitian 谱重排作多项式代入。三角商在 sin θ 非零处证明，零点按同一多项式解释连续延拓。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_16": {
+   "original": "\\begin{theorem}\\label{th:nottreelike}\nThere is an absolute constant (independent of $d$), $C$, such that the\n$g_i$ of equation~(\\ref{eq:g_idef}) cannot be {\\dtreelike}\nfor all $i\\le C\\sqrt{d}\\log d$.\n\\end{theorem}",
+   "plain": "绝对 C 在 d 前，全部 g_i 均同阶的断言取否定，阈值 C√d log d。"
+  },
+  "A9224.claim_17": {
+   "original": "In directed graphs,\nsupression, realization, and subdivision preserve walk counts\n(i.e., the $c(u,v;k)$'s) between appropriate vertices (those present\nin the two graphs in question).  Therefore these operations also\npreserve $\\lambda_1$.",
+   "plain": "原 Definition 3.3 对任意实现顶点集 W 未排除空 W。单顶点环实现到空集后 Perron 值从至少 1 变为 0。非空 W 与共同顶点游走计数由 directedOperationsInvariant 另列。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "refute_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_58": {
+   "original": "\\begin{definition} A function, $f(k)$, on positive integers, $k$, is\nsaid to be {\\em {\\dtreelike} of order $\\alpha>0$}\nif there is a polynomial $p=p(k)$ and a\nconstant $c>0$ such\nthat\n$$\n|f(k)-(d-1)^kp(k)|\\le ck^c \\alpha^k\n$$\nfor all $k$.  We call $(d-1)^kp(k)$ the {\\em principal term} of $f$,\nand $f(k)-(d-1)^kp(k)$ the {\\em error term} (both terms are uniquely\ndetermined if $\\alpha<d-1$).  A function is {\\em super-{\\dtreelike}}\nif it is {\\dtreelike} of order $1$.\n\\end{definition} ",
+   "plain": "按原文固定 0<α<d−1，任意两组合法主项和误差项在每个正整数处相等。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_58",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_62": {
+   "original": "\\begin{theorem}\\label{th:reduce1}\nFix a lettering, $\\cl$, of type $T$, and fixed non-negative\nintegers \n% $e_{ij}$ for $i=1,\\ldots,e$ and $j=1,\\ldots,d/2$.\n$\\ell_1,\\ldots,\\ell_{d/2}$.  Let\n$$\nR_{T,\\cl}(k_1,\\ldots,k_b) = \n\\sum_{(w_1,\\ldots,w_b)} \n% \\prod_{i=1}^{e} \n\\prod_{j=1}^{d/2}\n% a_j^{e_{ij}}(w_i),\n\\bigl( a_j(w_1)+\\ldots+a_j(w_b) \\bigr)^{\\ell_j}\n$$\nwhere the sum is over all tuples of words $(w_1,\\ldots,w_b)$ such that each\n$w_i$ is irreducible and of length $k_i$ and is compatible with $\\cl$.\nLet $\\widetilde T$ be a $B$-new type based on $T$, and let\n\\begin{equation}\\label{eq:define_f}\n% f(k) = \\sum_{\\scriptstyle k_1m_1+\\ldots+k_bm_b=k\\atop \\scriptstyle\n% k_i,m_i\\ge 1} W_{\\widetilde T}(\\vec m;S,\\tset)R_{T,\\cl}(k_1,\\ldots,k_b),\nf(k) = \\sum_{m_i\\ge 1}\\;\\;\n\\sum_{\\substack{ k_1m_1+\\ldots+k_bm_b=k\\\\ k_i\\ge B\\;{\\rm if}\\;e_i\\in\n\\El \\\\ k_i=\\kf_i\\;{\\rm if}\\;e_i\\in \\Ef}}\nW_{\\widetilde T}(\\vec m;S,\\tset)R_{T,\\cl}(k_1,\\ldots,k_b)\n\\end{equation}\n(with $W$ as in Theorem~\\ref{th:crucial_cycle_count}).  Then\n$f$ is {\\dtreelike} for all $B\\ge B_0=B_0(T)$.\n\\end{theorem}",
+   "plain": "全部词元计数幂、端点兼容与固定/长边选取条件；W 依 Theorem 6.6 适用范围，保留 B₀(T) 阈值。需读回 S₀ 与 B₀ 的继承优先级并证 Ramanujan。"
+  },
+  "A9224.claim_75": {
+   "original": "With a closed walk of length $k$ in $G_{\\ird{}}$ about a directed edge, $e$, of \n$G$, we may associate the strongly irreducible closed walk in $G$ about the vertex\nin which $e$ originates.  It follows that if $\\mu_i$ are the eigenvalues\nof $G_{\\ird{}}$, we have \n\\begin{equation}\\label{eq:SIT_sum}\n\\sit(G,k) = \\sum_{i=1}^{nd} \\mu_i^k\n\\end{equation}\nfor all $k\\ge 2$; for $k=1$ we must add the number of half-loops to the\nright-hand-side of the above equation, since there is no edge in\n$G_{\\ird{}}$ from a vertex to itself when the vertex corresponds to a\nhalf-loop.",
+   "plain": "按完整配对弧图，对每个正 k 将强不可约闭走与真实无回溯邻接矩阵的闭走对应。按完整代数重数取得复根幂和，k=1 单独加回半环。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_75",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A9224.claim_83": {
+   "original": "\\item All factorials in the above equations are of the form $(\\mu n)!$\nfor some $\\mu\\in[0,1]$.  Stirling's formula $m!\\sim (m/e)^m\\sqrt{2\\pi m}$\nimplies that\n\\begin{equation}\\label{eq:Stirling}\n\\frac{1}{n}\\log[ (\\mu n)! ] = \\mu\\log(n/e) + \\mu\\log\\mu + O\\left(\\frac{\\log n}{\nn}\\right),\n\\end{equation}\nwhere the constant in the $O(\\,\\cdot\\,)$ is independent of $n$ and \n$\\mu\\in[0,1]$.\n\\item In analyzing $b$ and $p$ above, we may ignore the $\\mu\\log(n/e)$ term",
+   "plain": "Stirling 对数界证明 C=1+1/log 2、N=2，对所有 μ,n 满足 μn 为非负整数，包含 μ=0。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_83",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
