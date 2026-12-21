@@ -51078,11 +51078,31 @@
   },
   "A8662.claim_13": {
    "original": "Let B_1,...,B_{floor(n/ell)} be disjoint ell-element subsets of [n]. The family of all unions of the B_i is a strong k-wise ell-eventown of size 2^{floor(n/ell)} for every k.",
-   "plain": "ell>=2 as in Section 1 of the paper."
+   "plain": "ell>=2 as in Section 1 of the paper.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "problem",
+     "note": "The printed construction says: “Let B₁,…,B_⌊n/ell⌋ be ⌊n/ell⌋ disjoint subsets of [n] of size ell. Then the family A={⋃_{i∈S}B_i: S⊆[⌊n/ell⌋]} is a strong k-wise ell-eventown of size 2^⌊n/ell⌋.” The Lean assertion only says that some family of the stated size and property exists; it never requires the family to consist of unions of disjoint ell-sized blocks, nor does it state the construction for arbitrary such blocks. Thus it drops the defining structure of Construction 2.",
+     "readback": "For all natural ell,n,k with ell≥2, there exists some family A of subsets of an n-element set that is a strong k-wise ell-eventown (all j-fold intersections for 1≤j≤k have cardinality divisible by ell) and has cardinality 2^(⌊n/ell⌋).",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8663.claim_8": {
    "original": "Let n,d in N, 1 < d <= n. The optimal codebook for S_n(d,infinity), C*_{S_n(d,infinity)}, satisfies |C*_{S_n(d,infinity)}| <= sum_{r=0}^{rbar} binom(n-2-r-(d-1)(r+1), r)/(2r+1) + sum_{r=1}^{rbar'} (r+1) binom(n-2-r-(d-1)(r+1), r-1)/(2r+1), where rbar = floor((n-1-d)/(d+1)) and rbar' = floor((n-d)/(d+1)).",
-   "plain": "rllSet n d is S_n(d,infinity): binary strings of length n with no adjacent 1s, first and last runs 0-runs, every 0-run of length at least d, encoded through runList. Nat division is floor division and Nat subtraction is truncated, as in (27)."
+   "plain": "rllSet n d is S_n(d,infinity): binary strings of length n with no adjacent 1s, first and last runs 0-runs, every 0-run of length at least d, encoded through runList. Nat division is floor division and Nat subtraction is truncated, as in (27).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8663,
+     "verdict": "problem",
+     "note": "The paper states: “Let n,d ∈ N, 1<d ≤ n. The optimal codebook ... satisfies [the displayed bound], where r̄=⌊(n−1−d)/(d+1)⌋ and r̄′=⌊(n−d)/(d+1)⌋.” At the allowed boundary n=d, the printed quantity n−1−d equals −1, so the real floor is −1 and the first sum is empty. Lean instead computes n−1−d by natural-number subtraction, getting 0, and includes r=0; its truncated binomial binom(0,0) then contributes a spurious 1. This silently repairs the printed statement: for n=d the string 0^d gives a valid code of size 1, whereas the printed empty sums would give upper bound 0.",
+     "readback": "For all naturals n,d with 1 < d ≤ n, let the run-length-limited set consist of all nonempty binary strings of length n whose first and last runs are 0-runs, every 0-run has length at least d, and every 1-run has length one. The largest subset with pairwise disjoint single-deletion sets has cardinality at most the sum for r from 0 through the natural-number quotient (n−1−d)/(d+1) of binary(n−2−r−(d−1)(r+1), r)/(2r+1), plus the sum for r from 1 through (n−d)/(d+1) of (r+1) binary(..., r−1)/(2r+1), with all inner subtractions and the binomial arguments interpreted using truncated natural-number arithmetic.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8707.claim_8": {
    "original": "For the non-clairvoyant scheduling problem of $2$ jobs, the algorithm Two-Stage-Schedule achieves $(1+\\lambda)$-consistency and $(1 + 1/(1+6\\lambda))$-robustness for a $\\lambda \\in (0,1/3)$.",

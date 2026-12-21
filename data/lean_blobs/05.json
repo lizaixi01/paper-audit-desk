@@ -48202,15 +48202,45 @@
   },
   "A8662.claim_6": {
    "original": "Strong k-wise eventowns which are not (k+1)-wise eventowns only exist for n >= 2^{k+1}-1.",
-   "plain": "Necessity of the threshold in claim_5, justified on p.9 by inclusion-exclusion on atoms."
+   "plain": "Necessity of the threshold in claim_5, justified on p.9 by inclusion-exclusion on atoms.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "ok",
+     "note": "The paper states: “We remark that strong $k$-wise eventowns which are not $(k+1)$-wise eventowns only exist for $n\\ge 2^{k+1}-1$.” The Lean statement preserves the k ≥ 2 context, the strong k-wise hypothesis, the failure of (k+1)-wiseness, and the bound n ≥ 2^(k+1) − 1.",
+     "readback": "For every universe size n, every k ≥ 2, and every family A of subsets of an n-element set, if A is a strong k-wise eventown—meaning that intersections of every 1, 2, ..., k distinct sets have even cardinality—but is not a (k+1)-wise eventown, then n ≥ 2^(k+1) − 1.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8663.claim_4": {
    "original": "Let s,q,n in N, q >= 2, n > 2s. The optimal s-deletion correcting code C*_{q,s,n} satisfies |C*_{q,s,n}| <= U_{q,s,n}, where U_{q,s,n} is the expression of (20) with delta of (19).",
-   "plain": "ubound is U_{q,s,n} of (20): the first sum runs over r = 3 to n-s with denominator delta(r,s) + sum_{i} delta(r-2,i) over the interval of (18), the second sum over r = 1, 2 is the trivial count. delta is (19), with Nat truncated subtraction."
+   "plain": "ubound is U_{q,s,n} of (20): the first sum runs over r = 3 to n-s with denominator delta(r,s) + sum_{i} delta(r-2,i) over the interval of (18), the second sum over r = 1, 2 is the trivial count. delta is (19), with Nat truncated subtraction.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8663,
+     "verdict": "problem",
+     "note": "The paper defines `U_{q,s,n}` with the inner summation from `s+r-(n-s)-1` to `min(s-2,r-3)`. For the valid parameter s = 1 (with n > 2), the paper's upper limit is -1, so that inner sum is empty, whereas Lean's truncated subtraction makes `s - 2 = 0` and includes i = 0, adding `δ(r-2,0) = 1` to every denominator. Negative lower indices are also truncated to zero, so Lean's U is not the printed expression even on its valid domain.",
+     "readback": "For all q, s, n with q ≥ 2 and 2s < n, the maximum length-n s-deletion code size is at most Lean's rational number U(q,s,n), formed by the printed outer sums but with all natural-number subtractions in the inner summation limits truncated at zero.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8663.claim_7": {
    "original": "Let q,s,n in N, n > s, and let S be a set of strings in F_q^n. Then |S|/(binom(n+s-1, s) iota_{q,s,n}) <= |C*_{S,s}| <= sum_{x in D_s(S)} 1/|D_s(x)|, where iota_{q,s,n} = sum_{j=0}^s binom(n, j) (q-1)^j is the size of the insertion set of (6) and D_s(S) is the union of the s-deletion sets of members of S.",
-   "plain": "maxCodeIn S s is the optimal codebook size inside S; insNum is iota_{q,s,n} of (6); S.biUnion (delS s) is D_s(S)."
+   "plain": "maxCodeIn S s is the optimal codebook size inside S; insNum is iota_{q,s,n} of (6); S.biUnion (delS s) is D_s(S).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8663,
+     "verdict": "problem",
+     "note": "The paper states: “Let q,s,n ∈ N, n>s and let S be a set of strings in F_q^n. Then |S|/(C(n+s−1,s) iota_{q,s,n}) ≤ |C^*_{S,s}| ≤ ∑_{x∈D_s(S)} 1/|D_s(x)|.” Lean adds the unprinted restriction 2 ≤ q, and its deletion operation uses natural-number subtraction of lengths whenever s exceeds the string length. Consequently, when n>s but n−s<s, an intermediate string x of length n−s has s>x.length; Lean truncates x.length−s to 0 and returns the singleton set containing the empty string with cardinality 1, rather than the paper's empty s-deletion set and undefined reciprocal. Thus the formalization silently replaces this boundary case by a regularized value.",
+     "readback": "For all naturals q,s,n with q ≥ 2 and s < n, and every finite set S of q-ary strings all of length n, the ratio |S| divided by [binomial(n+s−1,s) times the sum from j=0 to s of binomial(n,j)(q−1)^j] is at most the maximum cardinality of a subset of S whose distinct strings have pairwise disjoint exact s-deletion sets, and that maximum is at most the sum over all strings x obtainable by deleting s symbols from a member of S of 1/|D_s(x)|, where Lean defines D_s(x) using the truncated length x.length − s.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8681.claim_7": {
    "original": "Let q>3. Then alpha_q^E(delta)=alpha_q^lin(delta) for any delta in [0,1].",

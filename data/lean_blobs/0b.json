@@ -49323,11 +49323,31 @@
   },
   "A8662.claim_7": {
    "original": "Let b_1,...,b_t be distinct {0,1}-vectors in a non-degenerate subspace W of F_ell^n such that (b_1.b_1)(b_i.b_j)=(b_1.b_i)(b_1.b_j) != 0 for every i,j. Then dim W >= 2*ceil(log2(t+1))-1.",
-   "plain": "ell prime; non-degenerate spelled out as in the paper; t positive is implicit since b_1 is indexed."
+   "plain": "ell prime; non-degenerate spelled out as in the paper; t positive is implicit since b_1 is indexed.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "ok",
+     "note": "The paper says: “Suppose $b_1,\\ldots,b_{t}$ are distinct $\\{0,1\\}$-vectors in a non-degenerate subspace $W$ of $\\mathbb{F}_{\\ell}^{n}$ such that $(b_1\\cdot b_1)(b_i\\cdot b_j)=(b_1\\cdot b_i)(b_1\\cdot b_j)\\neq 0$ for every $i,j\\in [t]$. Then $\\dim W\\ge 2\\lceil \\log_{2}(t+1)\\rceil-1$.” The Lean version retains primality of ell, distinctness, the {0,1}-coordinate restriction, non-degeneracy, the first-vector normalization condition, and the same ceiling-log bound; t > 0 is required because b_1 occurs.",
+     "readback": "Let ell be prime, n and t be natural numbers with t > 0, and let b be an injective list of t vectors in F_ell^n whose coordinates are all 0 or 1. If all b_i lie in a subspace W of F_ell^n, W is non-degenerate for the standard dot product, and for all i,j one has (b_1·b_1)(b_i·b_j) = (b_1·b_i)(b_1·b_j) ≠ 0, then dim_F_ell(W) ≥ 2⌈log_2(t+1)⌉ − 1.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8662.claim_14": {
    "original": "Suppose A is a strong (k-1)-wise ell-eventown on [n], ell divides n and k is odd. Duplicating each member together with its complement on a second copy of [n] gives a strong k-wise ell-eventown on [2n] of the same size.",
-   "plain": "Universe [2n] written Fin (n+n); dupSet is the duplication map."
+   "plain": "Universe [2n] written Fin (n+n); dupSet is the duplication map.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "ok",
+     "note": "The paper says: “If ell|n and k is odd then B={B₁,…,B_m} is a strong k-wise ell-eventown on the universe [2n] of size |B|=|A|.” The Lean dupSet function implements A_i∪(([n]\\A_i)+n) on the lower and upper halves of Fin(2n), and the lower half recovers A_i, ensuring injectivity and the stated cardinality.",
+     "readback": "For every ell≥2, n, and odd k satisfying ell|n, if A is a strong (k−1)-wise ell-eventown on Fin n, then replacing every A_i by A_i together with n+([n]\\A_i) produces a strong k-wise ell-eventown on Fin(2n), and this replacement is injective so the cardinality is unchanged.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8681.claim_6": {
    "original": "Let q>3. Then an [n,k,d] Euclidean LCD code over F_q exists if there is an [n,k,d] linear code over F_q.",

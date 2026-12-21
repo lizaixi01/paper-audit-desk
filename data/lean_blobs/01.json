@@ -48564,11 +48564,31 @@
   },
   "A8662.claim_1": {
    "original": "Let B_1,...,B_{floor(n/2)} be disjoint 2-element subsets of [n]. The family of all unions of the B_i is a k-wise eventown of size 2^{floor(n/2)} for every k. If n is odd, adjoining the uncovered point i to k-1 distinct members gives a k-wise eventown of size 2^{floor(n/2)}+k-1, for k>=2 and n>=2*ceil(log2(k-1)).",
-   "plain": "Existence of a Construction 1 family (constr1Family) that is k-wise even, with the stated size; Nat.clog 2 is ceil log2 and n/2 is floor(n/2)."
+   "plain": "Existence of a Construction 1 family (constr1Family) that is k-wise even, with the stated size; Nat.clog 2 is ceil log2 and n/2 is floor(n/2).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "ok",
+     "note": "The paper says: “The next construction provides k-wise eventowns with the sizes indicated in Theorem 1, for any k≥2 and n≥2⌈log₂(k−1)⌉.” The Lean predicate constr1Family encodes both printed alternatives, including pairwise disjoint 2-element blocks, the unique uncovered point when n is odd, and exactly k−1 distinct added sets; the required size formula is also retained.",
+     "readback": "For all natural n and k with k≥2 and n≥2·ceil(log₂(k−1)), there exists a family F of subsets of an n-element set such that F comes either from the disjoint-pairs construction or, when n is odd, from adjoining k−1 pair-unions to the distinguished uncovered point; F is k-wise eventown, and its size is 2^(⌊n/2⌋) when n is even and 2^(⌊n/2⌋)+k−1 when n is odd.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8662.claim_16": {
    "original": "With t=ceil(log2(d+1)) and s=ell t <= n, there is a d-defect ell-oddtown in [n] of size (d+1)(n-s), for prime ell.",
-   "plain": "Construction on p.17: an ell-eventown of size d+1 on [s] (unions of ell-blocks) times singletons outside [s]."
+   "plain": "Construction on p.17: an ell-eventown of size d+1 on [s] (unions of ell-blocks) times singletons outside [s].",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "problem",
+     "note": "Construction 3 says: “Then, the family A defined by ... is a d-defect ℓ-oddtown of size |A|=(d+1)(n-s).” That construction imposes no primality condition on ℓ, and the surrounding discussion explicitly presents Vu's lower construction for every ℓ. The Lean claim instead requires Nat.Prime ell, so it omits composite moduli allowed by the printed construction. The defect condition and cardinality are otherwise faithful.",
+     "readback": "For all natural numbers ℓ, d, and n, if ℓ is prime and ℓ·ceil(log₂(d+1)) ≤ n, then there exists a d-defect ℓ-oddtown A on n points—every member has size nonzero modulo ℓ and has at most d other members with nonzero-modulo-ℓ intersection—with cardinality (d+1)(n − ℓ·ceil(log₂(d+1))).",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8661.claim_4": {
    "original": "Let G be the link of the graphs G_1, ..., G_k. Then SO(G) > sum_{i=1}^k SO(G_i) + sum_{i=1}^{k-1} |d_{x_{i+1}} - d_{y_i}| / sqrt 2, where the link joins y_i to x_{i+1} by an edge.",

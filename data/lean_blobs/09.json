@@ -49605,11 +49605,31 @@
   },
   "A8661.claim_1": {
    "original": "Let G be a polymer graph obtained from the monomer graphs G_1, ..., G_k. Then SO(G) > sum_{i=1}^k SO(G_i).",
-   "plain": "The Sombor index is formalized as half the sum over ordered adjacent pairs (u, v) of sqrt(d_u^2 + d_v^2), which equals the paper's sum over edges. A polymer graph is formalized as a connected identification quotient of the disjoint union of connected monomer graphs, with the identification map injective inside each monomer. The statement is formalized exactly as printed, for every k and every such polymer; it is false as printed (see the refutation: k = 2, G_1 = K_2, G_2 = K_1 gives equality, since the resulting graph is K_2)."
+   "plain": "The Sombor index is formalized as half the sum over ordered adjacent pairs (u, v) of sqrt(d_u^2 + d_v^2), which equals the paper's sum over edges. A polymer graph is formalized as a connected identification quotient of the disjoint union of connected monomer graphs, with the identification map injective inside each monomer. The statement is formalized exactly as printed, for every k and every such polymer; it is false as printed (see the refutation: k = 2, G_1 = K_2, G_2 = K_1 gives equality, since the resulting graph is K_2).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "problem",
+     "note": "The paper says to construct the graph by selecting one vertex of G_1 and one of G_2 and identifying those two vertices, then continuing inductively. The Lean statement instead admits an arbitrary quotient that is only injective within each monomer, allowing multiple attachments between the same two monomers; for example, identifying both endpoint pairs of two K_2 graphs gives a quotient whose Sombor index is less than the sum, and k=1 also gives equality rather than strict inequality.",
+     "readback": "For every natural k, every family of finite simple graphs G_i indexed by i<k, every finite type W, and every map from the disjoint union of the V_i to W that is injective on each monomer and whose quotient graph is connected, the Sombor index of the quotient is strictly greater than the sum of the Sombor indices of the G_i for i<k.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8661.claim_2": {
    "original": "For n >= 2, SO(Q(m, n)) = m(((m + n - 2)(m - 1)/2 + (n - 1)^2(n/2 - 1)) sqrt 2 + m(n - 1) sqrt((m + n - 2)^2 + (n - 1)^2), where Q(m, n) is obtained from K_m by identifying each vertex of K_m with a vertex of a unique copy of K_n.",
-   "plain": "Q(m, n) is formalized as the pushforward of the explicit graph K_m plus m disjoint copies of K_n under the map identifying each K_m vertex with the distinguished vertex of its copy of K_n. The formula is stated for 1 <= m and 2 <= n, as in the paper (m is a positive integer there). The proof splits into the cases m >= 2 (two-weight counting) and m = 1 (constant weight)."
+   "plain": "Q(m, n) is formalized as the pushforward of the explicit graph K_m plus m disjoint copies of K_n under the map identifying each K_m vertex with the distinguished vertex of its copy of K_n. The formula is stated for 1 <= m and 2 <= n, as in the paper (m is a positive integer there). The proof splits into the cases m >= 2 (two-weight counting) and m = 1 (constant weight).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "ok",
+     "note": "The printed theorem says that for Q(m,n) and n≥2 the displayed formula holds. The Lean quotient construction is exactly the identification of one vertex in each K_n copy with a vertex of K_m, and the constants, strictness-neutral equality, and n≥2 condition agree with the printed result.",
+     "readback": "For all natural numbers m and n with m≥1 and n≥2, the Sombor index of Q(m,n), obtained by identifying one vertex from each of m disjoint copies of K_n with each of the m vertices of K_m, equals m((((m+n-2)(m-1))/2)+((n-1)^2(n/2-1)))√2 + m(n-1)√((m+n-2)^2+(n-1)^2).",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8664.claim_1": {
    "original": "Let C be an (n, r, d, M, alpha)-locally repairable code. Then d <= n - ceil(M/alpha) - ceil(M/(r alpha)) + 2.",

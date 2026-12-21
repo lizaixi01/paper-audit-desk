@@ -50891,15 +50891,45 @@
   },
   "A8662.claim_8": {
    "original": "If A is a strong k-wise eventown then its linear closure is also a strong k-wise eventown.",
-   "plain": "linClosure is the family of subsets whose characteristic vector lies in the F2-span of the characteristic vectors of A (p.7)."
+   "plain": "linClosure is the family of subsets whose characteristic vector lies in the F2-span of the characteristic vectors of A (p.7).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "ok",
+     "note": "The paper states: “If $\\mathcal A$ is a strong $k$-wise eventown then $\\overline{\\mathcal A}$ is also a strong $k$-wise eventown.” The Lean definition of linear closure uses precisely the F_2-span of the characteristic vectors and passes strong k-wiseness unchanged.",
+     "readback": "For every n and k and every family A of subsets of an n-element set, if A is a strong k-wise eventown, then its characteristic-vector linear closure—the family of all subsets whose F_2 characteristic vector lies in the span of the vectors of members of A—is also a strong k-wise eventown.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8662.claim_15": {
    "original": "For any k and ell a power of 2, there are strong k-wise ell-eventowns in [n] of size (2^{k+1} ell)^{floor(n/(2^k ell))}.",
-   "plain": "ell=2^a; floor division. Proof in the paper is a sketch via a recursive family and block products."
+   "plain": "ell=2^a; floor division. Proof in the paper is a sketch via a recursive family and block products.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "ok",
+     "note": "The paper's Lemma 17 states: “For any k∈N and ℓ a power of 2, there are strong k-wise ℓ-eventowns in the universe [n] of size (2^{k+1}ℓ)^{⌊n/(2^kℓ)⌋}.” Substituting ℓ=2^a gives exactly the Lean quantifiers and cardinality. The natural-number division is the printed floor, and the modulus 2^a is always positive.",
+     "readback": "For every natural number k, exponent a, and universe size n, writing ℓ = 2^a, there exists a family A of subsets of an n-element set which is a strong k-wise ℓ-eventown, meaning every intersection of between 1 and k members has cardinality divisible by ℓ, and which has cardinality (2^{k+1}·2^a) raised to floor(n/(2^k·2^a)).",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8663.claim_2": {
    "original": "The optimal single-deletion correcting code for binary alphabet has size asymptotically satisfying |C*_{2,1,n}| ~ 2^n/n. The optimal single-deletion correcting code for q-ary alphabet satisfies |C*_{q,1,n}| ≲ q^n/((q-1)n).",
-   "plain": "The paper defines f ~ g as lim f(n)/g(n) = 1 and f ≲ g as limsup f(n)/g(n) <= 1; formalized with Asymptotics.IsEquivalent for the binary part and Filter.limsup for the q-ary part. maxCode is the optimal code size."
+   "plain": "The paper defines f ~ g as lim f(n)/g(n) = 1 and f ≲ g as limsup f(n)/g(n) <= 1; formalized with Asymptotics.IsEquivalent for the binary part and Filter.limsup for the q-ary part. maxCode is the optimal code size.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8663,
+     "verdict": "ok",
+     "note": "The paper states: \"The optimal single-deletion correcting code for binary alphabet has size that asymptotically satisfies |C^*_{2,1,n}| ∼ 2^n/n\" and \"The optimal ... for q-ary alphabet satisfies |C^*_{q,1,n}| ≲ q^n/((q-1)n).\" Lean's IsEquivalent and limsup ≤ 1 are the corresponding asymptotic-equivalence and asymptotic-upper-bound assertions, with maxCode giving |C^*_{q,1,n}|.",
+     "readback": "The maximum binary one-deletion-correcting code size is asymptotically equivalent to 2^n/n, and for every q ≥ 2 the limsup as n tends to infinity of the ratio of the maximum q-ary one-deletion code size to q^n/((q-1)n) is at most 1.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8665.claim_2": {
    "original": "Let G = C_n^r and H = C_m^r. If (n, m^r) = (n^r, m), then |M(G, |H|)| = |M(H, |G|)|.",

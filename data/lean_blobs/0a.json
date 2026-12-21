@@ -47930,11 +47930,31 @@
   },
   "A8662.claim_11": {
    "original": "Let ell be prime. If A is a 1-defect ell-oddtown in [n] then |A| <= max{n,2n-4}.",
-   "plain": "Upper bound half of Theorem 6."
+   "plain": "Upper bound half of Theorem 6.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8662,
+     "verdict": "ok",
+     "note": "The paper states: “If A is a 1-defect ell-oddtown in [n] then |A|≤max{n,2n−4}.” Although Lean uses natural subtraction in 2*n−4, it truncates only when 2n−4<0, and n is already the larger member of the maximum in precisely those cases, so the resulting bound is unchanged.",
+     "readback": "For every prime ell, natural n, and 1-defect ell-oddtown A on an n-element set, the cardinality of A is at most max(n, 2n−4).",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8663.claim_1": {
    "original": "Let q >= 2 and n >= 2. The optimal q-ary single-deletion correcting code C*_{q,1,n} satisfies |C*_{q,1,n}| <= (q^n - q)/((q-1)(n-1)).",
-   "plain": "Main theorem. Stated for every codebook C of strings of length n over Fin q whose 1-deletion sets are pairwise disjoint, so that C.card bounds the optimal code size; delSet is the 1-deletion set D_1."
+   "plain": "Main theorem. Stated for every codebook C of strings of length n over Fin q whose 1-deletion sets are pairwise disjoint, so that C.card bounds the optimal code size; delSet is the 1-deletion set D_1.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8663,
+     "verdict": "ok",
+     "note": "The paper states: \"Let q,n ∈ N, q ≥ 2, n ≥ 2. The optimal q-ary single-deletion correction code C^*_{q,1,n} satisfies |C^*_{q,1,n}| ≤ (q^n-q)/((q-1)(n-1)).\" The Lean formulation for any such code C is equivalent to the maximum-size formulation, and its one-deletion set uses exact eraseIdx deletion with duplicates removed by Finset.image.",
+     "readback": "For every natural q and n with q ≥ 2 and n ≥ 2, if C is a finite set of length-n strings over a q-symbol alphabet whose members have pairwise disjoint one-symbol deletion sets, then |C| is at most (q^n - q)/((q - 1)(n - 1)).",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8661.claim_6": {
    "original": "Let G be the circuit of the graphs G_1, ..., G_k. Then SO(G) >= 2k sqrt 2 + sum_{i=1}^k SO(G_i), with equality if and only if G_i = K_1 for all i.",
@@ -48099,6 +48119,10 @@
   "A9080.claim_3": {
    "original": "We have $\\int_0^1 \\left( R_2([-s,s],\\alpha,N) - \\frac{2(N-1)s}{N} \\right)^2 \\, d\\alpha \\ll E(A_N) N^{-3} \\exp\\left(\\frac{\\hat{\\kappa} \\sqrt{\\log N \\log\\log\\log N}}{\\sqrt{\\log\\log N}}\\right)$, where $\\hat{\\kappa}$ is an absolute constant. (We assume that $N$ is so large that all logarithms are well-defined and positive.)",
    "plain": "存在绝对常数 $\\hat{\\kappa} > 0$，对任意 $s \\ge 0$ 存在常数 $C > 0$（不依赖 $N$ 与序列 $a$），使对任意互异整数序列 $\\{a(x)\\}_{x \\ge 1}$ 与任意使 $\\log N, \\log\\log N, \\log\\log\\log N$ 均严格为正且满足 $2s \\le N$ 的 $N$，有 $\\int_0^1 (R_2([-s,s],\\alpha,N) - 2(N-1)s/N)^2 \\, d\\alpha \\le C E(A_N) N^{-3} \\exp(\\hat{\\kappa} \\sqrt{(\\log N)\\log\\log\\log N}/\\sqrt{\\log\\log N})$。已修复平方位置、$N^{-3}$ 指数、分子 `Real.sqrt`、序列互异性以及对 $N$ 的对数正性下界。"
+  },
+  "A9155.claim_1": {
+   "original": "Let $I_{m}=\\left\\{c_{1},c_{2},\\ldots,c_{m}\\right\\}$ and $J_{m}=\\mathbb{F}_{q}^{*}\\backslash I_{m}.$ Then for any $1\\leq i\\leq m$, $S_{i}\\left(I_{m}\\right)\\neq 0\\Longleftrightarrow \\sigma_{i}\\left(J_{m}\\right)\\neq 0.$",
+   "plain": "在论文约定的奇素数幂有限域 F_q 中，取任意由 m 个互异非零元素组成的集合 I_m，并令 J_m 为 F_q^* 去掉 I_m 后的补集。对每个 1≤i≤m，I_m 上第 i 次完全对称多项式 S_i 非零，当且仅当 J_m 上第 i 次初等对称多项式 σ_i 非零。"
   }
  }
 }

@@ -48543,7 +48543,17 @@
   },
   "A8661.claim_3": {
    "original": "Let G be a graph and e = uv an edge of G. Then SO(G - e) < SO(G) - |d_u - d_v| / sqrt 2.",
-   "plain": "Edge deletion is formalized with SimpleGraph.deleteEdges on the single edge {u, v}. The statement is for every finite graph and every adjacent pair u, v, exactly as printed."
+   "plain": "Edge deletion is formalized with SimpleGraph.deleteEdges on the single edge {u, v}. The statement is for every finite graph and every adjacent pair u, v, exactly as printed.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "ok",
+     "note": "The paper states that for e=uv in E, SO(G-e) < SO(G) - |d_u-d_v|/√2, with d_u,d_v defined as degrees in G. Lean takes the degrees in G rather than G-e, uses the strict inequality, and deletes precisely the unordered edge uv, so the printed statement is preserved.",
+     "readback": "For every finite simple graph G and adjacent vertices u and v, the Sombor index after deleting the edge uv is strictly less than SO(G) minus |deg_G(u)-deg_G(v)|/√2, where both degrees are degrees in the original graph G.",
+     "at": "2026-12-21T07:08:00Z"
+    }
+   ]
   },
   "A8664.claim_6": {
    "original": "For M = r k and alpha = r + 1, the bound of Theorem 1 equals n - k + 1 exactly when (r+1) does not divide k; that is, ceil(r k / (r+1)) + ceil(k / (r+1)) = k + 1.",
