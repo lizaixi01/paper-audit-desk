@@ -37504,6 +37504,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
+    "held": {
+     "key": "d032304f0c4ffb9b11db8a27055bfef0a7c456ea28ce6e0d61a22bafe6920a34",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first requires full support and has `IsEmpiricalMDP Mhat counts`, which contains `(∀ s a, 0 < counts s a)`, plus `(∀ s a, 0 < β s a)` and reward/transition error bounds quantified over `∀ s a` using `Real.sqrt (counts s a : ℝ)`. The second only requires `Sample.observed : ∃ s a, 0 < count s a`, `support : ∀ s, 0 < ∑ a, count s a → ∀ a, 0 < beh s a`, and `eventD ... := ∀ s a, 0 < D.count s a → ...`, while it handles a state with zero visits by `invRoot large (visits D s)` under `2*R/(1-γ) ≤ large`. The first also allows `0 ≤ α`, whereas the second requires `0 < α`.",
+      "why": "The paper assumes positivity only for observed states (`∀ a ..., ∀ s ∈ D`) and states that zero-count entries are replaced by `a very large but finite value ... ≥ 2 R_max/(1−γ)`, while the concentration assumption is only for `s, a ∈ D`. The second preserves this zero-count convention and restricts error bounds to positive counts; the first adds unprinted full-support and everywhere-error hypotheses.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    }
    }
   },
   "A3748s9.claim_1": {

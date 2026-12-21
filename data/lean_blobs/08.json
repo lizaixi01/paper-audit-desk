@@ -4205,6 +4205,12 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Wallet in-flight request cap reached (5). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Wallet in-flight request cap reached (5). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+    ]
    }
   },
   "A2504.claim_5": {
@@ -42428,6 +42434,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
+    "held": {
+     "key": "35ac99516a7429645dfc4f5af883c7fc050790f8ded54308e3647d952af6ad89",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The first statement quantifies over a candidate pseudo-inverse and requires global existence: `... (r : EReal → L), ... → upInv f r → ...`, where `upInv` demands `Function.LeftInverse r f ∧ ∀ t, t ∉ Set.range f → IsGLB {x | t < f x} (r t)`. The second has no such quantifier or hypothesis and instead uses `pinvInc`, whose missing case is `else if h' : ∃ z, IsGLB {x | y < f x} z then Classical.choose h' else ⊥`, silently returning `⊥` when the required GLB does not exist.",
+      "why": "The printed definition specifies `f^{(-1)}(y)=inf{x∈P|f(x)>y},` and states that this pseudo-inverse is given `when it exists`; it never replaces a nonexistent infimum by the bottom element. The first formalization preserves that existence/GLB requirement, whereas the second adds an unprinted `⊥` fallback.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    }
    }
   },
   "A5179.claim_1": {
