@@ -35904,8 +35904,8 @@
   "manganese-ds": {
    "user": "manganese-ds",
    "points": 1458.34,
-   "todo": 67,
-   "wait": 224,
+   "todo": 62,
+   "wait": 229,
    "done": 0,
    "act_papers": 17,
    "claimed": 0,
@@ -36070,34 +36070,29 @@
      "title": "The effect of data encoding on the expressive power of variational quantum machine learning models",
      "rows": [
       {
-       "id": "A8166.claim_1",
-       "k": "disputed",
-       "label": "Theorem (Section 3)",
-       "why": "The theorem as printed says there is a state |Gamma> in C^{d^{m'}}, although N coordinates are simultaneously encoded and the construction uses a tensor product of N copies, so the printed type is an evident dimension misprint. The Lean state is indexed by Fin N -> Fin(d^m'), hence has dimension (d^"
+       "id": "A9146.claim_1",
+       "k": "pending",
+       "label": "Theorem (Section 3)"
       },
       {
-       "id": "A8166.claim_3",
-       "k": "disputed",
-       "label": "Section 2.1, Eq. (eq:single_qubit_encoding)",
-       "why": "The paper explicitly says: As a single-qubit gate generator, H has two distinct eigenvalues (lambda_1, lambda_2). The Lean claim allows every Hermitian H, including a scalar or degenerate one. The conclusion still holds trivially in the degenerate case, but the printed distinct-eigenvalue hypothesis"
+       "id": "A9146.claim_2",
+       "k": "pending",
+       "label": "Section 2.1, Eq. (eq:single_qubit_encoding)"
       },
       {
-       "id": "A8166.claim_5",
-       "k": "disputed",
-       "label": "Section 2.2, sequential Pauli encodings",
-       "why": "The printed text introduces this case as considering L = r > 1 layers, so r = 1 is excluded there. The Lean claim assumes only 0 < r, thereby adding the boundary case r = 1. The frequency computation and Fourier representation otherwise match the paper, but the strict printed bound has been relaxed."
+       "id": "A9146.claim_3",
+       "k": "pending",
+       "label": "Section 2.2, sequential Pauli encodings"
       },
       {
-       "id": "A8166.claim_6",
-       "k": "disputed",
-       "label": "Section 2.3, Eq. (eq:bound)",
-       "why": "The printed definition in this paragraph has the mixed/repeated-index expression lambda_{j_1}+... ending at lambda_{k_L} in each sum. The Lean proposition instead uses the evidently intended, and earlier correctly stated, form: one sum over an entire j tuple minus one sum over an entire k tuple. Thi"
+       "id": "A9146.claim_4",
+       "k": "pending",
+       "label": "Section 2.3, Eq. (eq:bound)"
       },
       {
-       "id": "A8166.claim_7",
-       "k": "disputed",
-       "label": "Appendix A, Eq. (eq:multivariate_FS)",
-       "why": "The printed equation says f(x)=Σ_{j,k} γ*_j γ_k M_{j,k} exp(i x·(λ_k-λ_j)). With S(x)=exp(-i x·H), however, the actual matrix element [S†MS]_{j,k} gives exp(-i x·(λ_k-λ_j)), so the printed plus sign is an evident misprint; the Lean model correctly uses qEncode=exp(-i xH) but then existsentially choo"
+       "id": "A9146.claim_5",
+       "k": "pending",
+       "label": "Appendix A, Eq. (eq:multivariate_FS)"
       },
       {
        "id": "A8166.claim_2",
@@ -36113,6 +36108,43 @@
      "missing": [
       "Theorem (Section 3)"
      ],
+     "history": [
+      {
+       "id": "A8166.claim_1",
+       "label": "Theorem (Section 3)",
+       "why": "The theorem as printed says there is a state |Gamma> in C^{d^{m'}}, although N coordinates are simultaneously encoded and the construction uses a tensor product of N copies, so the printed type is an evident dimension misprint. The Lean state is indexed by Fin N -> Fin(d^m'), hence has dimension (d^m')^N. The paper sentence contains a typo, and the Lean silently uses the mathematically corrected dimension rather than the printed one.",
+       "replacement": "A9146",
+       "matched": true
+      },
+      {
+       "id": "A8166.claim_3",
+       "label": "Section 2.1, Eq. (eq:single_qubit_encoding)",
+       "why": "The paper explicitly says: As a single-qubit gate generator, H has two distinct eigenvalues (lambda_1, lambda_2). The Lean claim allows every Hermitian H, including a scalar or degenerate one. The conclusion still holds trivially in the degenerate case, but the printed distinct-eigenvalue hypothesis has been omitted.",
+       "replacement": "A9146",
+       "matched": true
+      },
+      {
+       "id": "A8166.claim_5",
+       "label": "Section 2.2, sequential Pauli encodings",
+       "why": "The printed text introduces this case as considering L = r > 1 layers, so r = 1 is excluded there. The Lean claim assumes only 0 < r, thereby adding the boundary case r = 1. The frequency computation and Fourier representation otherwise match the paper, but the strict printed bound has been relaxed.",
+       "replacement": "A9146",
+       "matched": true
+      },
+      {
+       "id": "A8166.claim_6",
+       "label": "Section 2.3, Eq. (eq:bound)",
+       "why": "The printed definition in this paragraph has the mixed/repeated-index expression lambda_{j_1}+... ending at lambda_{k_L} in each sum. The Lean proposition instead uses the evidently intended, and earlier correctly stated, form: one sum over an entire j tuple minus one sum over an entire k tuple. This is another case where a printed index error was silently corrected. The stated inequality itself matches K <= d^(2L)/2 - 1.",
+       "replacement": "A9146",
+       "matched": true
+      },
+      {
+       "id": "A8166.claim_7",
+       "label": "Appendix A, Eq. (eq:multivariate_FS)",
+       "why": "The printed equation says f(x)=Σ_{j,k} γ*_j γ_k M_{j,k} exp(i x·(λ_k-λ_j)). With S(x)=exp(-i x·H), however, the actual matrix element [S†MS]_{j,k} gives exp(-i x·(λ_k-λ_j)), so the printed plus sign is an evident misprint; the Lean model correctly uses qEncode=exp(-i xH) but then existsentially chooses c over the sign-symmetric Ω, effectively moving coefficients to -ω and not preserving the printed index/sign association. It also drops the explicit γ*_j γ_k M_{j,k} coefficient formula, adds sepa",
+       "replacement": "A9146",
+       "matched": true
+      }
+     ],
      "stages": [
       0,
       5,
@@ -36120,8 +36152,8 @@
       2,
       0
      ],
-     "todo": 5,
-     "wait": 2,
+     "todo": 0,
+     "wait": 7,
      "done": 0,
      "act": true
     },
