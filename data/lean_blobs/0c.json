@@ -51050,11 +51050,31 @@
   },
   "A8657.claim_2": {
    "original": "If p is prime and p does not divide |G| then nu_p(G) = 1 and sigma_p(G) = 1.",
-   "plain": "sylowNu p G is Nat.card (Sylow p G), which is 1 when the only Sylow p-subgroup is trivial. sylowSigma p G is p ^ (Nat.card G).factorization p, the p-part of |G|; by Sylow.card_eq_multiplicity this is the common order of the Sylow p-subgroups, and it is 1 when p does not divide |G|, matching the neutral convention."
+   "plain": "sylowNu p G is Nat.card (Sylow p G), which is 1 when the only Sylow p-subgroup is trivial. sylowSigma p G is p ^ (Nat.card G).factorization p, the p-part of |G|; by Sylow.card_eq_multiplicity this is the common order of the Sylow p-subgroups, and it is 1 when p does not divide |G|, matching the neutral convention.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper says: \"If p∉π(G), we use the neutral conventions Syl_p(G)={1}, ν_p(G)=1, σ_p(G)=1.\" The Lean statement captures the numerical parts of this convention under exactly the hypothesis p∤|G|; the definitions of sylowNu and sylowSigma retain the ordinary Sylow meanings when p divides |G|. No truncation or zero-denominator issue arises because p is prime and finite groups have positive order.",
+     "readback": "For every prime p and every finite group G such that p does not divide the order of G, the number of Sylow p-subgroups is 1 and their common order (the p-primary part of |G|) is 1.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_18": {
    "original": "For Q primes outside {2,3,5}, |A5 x C2 x E_Q| = 120 * product of q in Q, and the group is a counterexample (nonsolvable, not isomorphic to A5, gamma = 9/2) iff sum of 1/(q+1) over Q equals 4/9.",
-   "plain": "certGroup Q as in claim_9."
+   "plain": "certGroup Q as in claim_9.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper states: \"G(Q) is a counterexample to (1.2) if and only if Θ(Q)=4/9,\" and explicitly lists γ(G(Q))=9/2, G(Q) not isomorphic to A5, and nonsolvability as the certificate output. Lean spells out that counterexample condition as the conjunction of nonsolvability, nonisomorphism with A5, and gamma 9/2, and includes the printed order formula |G(Q)|=120M(Q). Both directions of the equivalence are present.",
+     "readback": "For every finite set Q of primes disjoint from {2,3,5}, the group G(Q)=A5×C2×∏_{q∈Q}C_q has order 120∏_{q∈Q}q, and G(Q) is nonsolvable, is not isomorphic to A5, and has gamma 9/2 if and only if ∑_{q∈Q}1/(q+1)=4/9.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8662.claim_13": {
    "original": "Let B_1,...,B_{floor(n/ell)} be disjoint ell-element subsets of [n]. The family of all unions of the B_i is a strong k-wise ell-eventown of size 2^{floor(n/ell)} for every k.",

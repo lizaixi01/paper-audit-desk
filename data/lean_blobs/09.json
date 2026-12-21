@@ -49549,19 +49549,59 @@
   },
   "A8653.claim_3": {
    "original": "Since m_{(q-1)n/3} = O(c^n) for some c < q, a subset of F_q^n with no three-term arithmetic progression has size O(c^n) for some c < q (abstract and text following Theorem 4).",
-   "plain": "Formalized in explicit big-O form: for every finite field F there exist real constants c and C with 0 <= c < |F| such that for every n and every finset A of vectors Fin n -> F with no three-term arithmetic progression (x + z = 2y with x, y, z in A only when x = y = z), |A| <= C * c^n. The constant C is included because the paper states the bound with O notation, m_{(q-1)n/3} = O(c^n); no bound |A| <= c^n for all small n is asserted. The progression-free condition is the x + z = 2y form of a three-term progression."
+   "plain": "Formalized in explicit big-O form: for every finite field F there exist real constants c and C with 0 <= c < |F| such that for every n and every finset A of vectors Fin n -> F with no three-term arithmetic progression (x + z = 2y with x, y, z in A only when x = y = z), |A| <= C * c^n. The constant C is included because the paper states the bound with O notation, m_{(q-1)n/3} = O(c^n); no bound |A| <= c^n for all small n is asserted. The progression-free condition is the x + z = 2y form of a three-term progression.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8653,
+     "verdict": "problem",
+     "note": "The sentence after Theorem 4 says, “this shows m_{(q−1)n/3} = O(c^n) for some c<q.” The Lean statement says nothing about capM or m; instead it bounds every progression-free set A by C·c^n. That is a downstream consequence of the exponential estimate for m combined with Theorem 4, not the printed unnumbered assertion itself.",
+     "readback": "For every finite field F, there exist real numbers c and C with 0≤c<|F| such that every finite subset A of F^n containing no solution of x+z=2y other than x=y=z has cardinality at most C·c^n, uniformly for all natural n.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_3": {
    "original": "For a finite family of finite groups, Sylow p-subgroups of the product are exactly products of Sylow p-subgroups of the factors; nu_p and sigma_p are multiplicative; the prime divisors of the product order are the union over factors; and gamma of the product is the sum over those primes of (product of nu_p) / (product of sigma_p + 1).",
-   "plain": "The product is the pi type. The first two components give the two inclusions of the Sylow correspondence, with Subgroup.pi Set.univ as the product subgroup."
+   "plain": "The product is the pi type. The first two components give the two inclusions of the Sylow correspondence, with Subgroup.pi Set.univ as the product subgroup.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper states: “Let G_1,...,G_r be finite groups and put G=G_1×...×G_r. For every prime p, Sylow_p(G)={P_1×...×P_r: ...}.” It then states (2.3) and (2.4). The Lean formulation preserves the set description, both product formulas, and the prime-union gamma sum; allowing an empty indexing type adds only harmless trivial cases.",
+     "readback": "The Lean proposition says that for every finite-index family of finite groups (G_i) and every prime p, the Sylow p-subgroups of the direct product are exactly the subgroup products of Sylow p-subgroups chosen in every factor, in both directions; it also says their numbers and their orders multiply, the prime divisors of the product's order are the union of the factors' prime divisors, and gamma of the product is the sum over those primes of the product of the Sylow numbers divided by one plus the product of the Sylow orders.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_7": {
    "original": "For nontrivial nilpotent N: if pi(N) is contained in {2,3,5} then gamma(A5 x N) < 9/2; if pi(N) is disjoint from {2,3,5} then gamma(A5 x N) > 9/2.",
-   "plain": "The extracted text of (3.8) and (3.9) drops the 9/2 on the right-hand side; the statement here follows the proof in the paper, where the comparison is against gamma(A5) = 9/2."
+   "plain": "The extracted text of (3.8) and (3.9) drops the 9/2 on the right-hand side; the statement here follows the proof in the paper, where the comparison is against gamma(A5) = 9/2.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper states: “Let N be nontrivial nilpotent. (i) If π(N)⊆{2,3,5}, then gamma(A_5×N)<9/2. (ii) If π(N)∩{2,3,5}=∅, then gamma(A_5×N)>9/2.” Both implications and their strict inequalities appear in Lean, with Finset disjointness expressing the empty intersection. The closing necessity statement is a direct consequence of these two assertions.",
+     "readback": "The Lean proposition says that for every nontrivial finite nilpotent group N, if all prime divisors of |N| lie in {2,3,5}, then gamma(A_5×N)<9/2, while if none of those prime divisors lies in {2,3,5}, then gamma(A_5×N)>9/2.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_9": {
    "original": "For Q a finite set of primes outside {2,3,5}, gamma(A5 x C2 x E_Q) = 73/18 + sum over q in Q of 1/(q+1), and this equals 9/2 iff the sum equals 4/9.",
-   "plain": "E_Q is primeSetGroup Q, the pi type of cyclic groups C_q for q in Q; certGroup Q is A5 x C2 x E_Q."
+   "plain": "E_Q is primeSetGroup Q, the pi type of cyclic groups C_q for q in Q; certGroup Q is A5 x C2 x E_Q.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper states: “Let Q be a finite set of primes with Q∩{2,3,5}=∅” and then gives γ(A5×C2×E_Q)=73/18+Σ1/(q+1) and the iff with 4/9. The Lean proposition preserves finiteness of Q, primality of every member, exclusion of 2, 3, and 5, the product group, both equations, and their equivalence. Its Sylow definitions use the actual Sylow-subgroup count and p-part of the group order, while every denominator involved is positive.",
+     "readback": "For every finite set Q of natural numbers, if every q in Q is prime and q is not 2, 3, or 5, then the Sylow-integral invariant γ of A5 × C2 × ∏_{q∈Q} C_q equals 73/18 + Σ_{q∈Q} 1/(q+1), and γ equals 9/2 if and only if Σ_{q∈Q} 1/(q+1) equals 4/9.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8661.claim_1": {
    "original": "Let G be a polymer graph obtained from the monomer graphs G_1, ..., G_k. Then SO(G) > sum_{i=1}^k SO(G_i).",

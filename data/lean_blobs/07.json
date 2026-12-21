@@ -46587,19 +46587,59 @@
   },
   "A8656.claim_3": {
    "original": "Let G be a group and let H be a 2-subgroup of G. Then the following are equivalent: (a) H is a perfect code of G; (b) for each x in N_G(H) such that x^2 in H, there exists y in Hx such that y^2 = e; (c) for each x in N_G(H) minus H such that x^2 in H, there exists an involution in Hx.",
-   "plain": "A 2-subgroup is formalized by Nat.card H = 2^n for some n. An involution is y != 1 with y^2 = 1. y in Hx is written y = h*x. The equivalence is stated as (a)<->(b) and (b)<->(c)."
+   "plain": "A 2-subgroup is formalized by Nat.card H = 2^n for some n. An involution is y != 1 with y^2 = 1. y in Hx is written y = h*x. The equivalence is stated as (a)<->(b) and (b)<->(c).",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8656,
+     "verdict": "ok",
+     "note": "The paper says: \"Let G be a group and let H be a 2-subgroup of G. Then the following are equivalent\" and lists exactly the perfect-code, normalizer, and involution conditions. Writing the 2-subgroup hypothesis as |H|=2^n preserves it, and an involution in Hx is correctly rendered as y ∈ Hx with y ≠ 1 and y^2=1.",
+     "readback": "For every finite group G, every subgroup H ≤ G whose cardinality is 2^n for some natural number n, the following are equivalent: (a) H is a perfect code of G; (b) for every x in the normalizer of H with x^2 in H there is y in Hx with y^2=1; and (c) for every x in the normalizer of H but outside H with x^2 in H there is y in Hx with y ≠ 1 and y^2=1, i.e. an involution in Hx.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8656.claim_4": {
    "original": "Let G be a group and let H be a Sylow 2-subgroup of G. Then H is a perfect code of G.",
-   "plain": "Sylow 2-subgroup is Mathlib's Sylow 2 G (maximal 2-subgroup); in a finite group this agrees with the usual notion."
+   "plain": "Sylow 2-subgroup is Mathlib's Sylow 2 G (maximal 2-subgroup); in a finite group this agrees with the usual notion.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8656,
+     "verdict": "ok",
+     "note": "The paper states: \"Let G be a group and let H be a Sylow 2-subgroup of G. Then H is a perfect code of G.\" The Lean statement quantifies over every Mathlib Sylow 2-subgroup P of a finite group G and asserts exactly the same conclusion.",
+     "readback": "For every finite group G and every Sylow 2-subgroup P of G, P is a perfect code of G.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_10": {
    "original": "1/8 + 1/12 + 1/14 + 1/18 + 1/20 + 1/30 + 1/72 + 1/84 = 4/9, and the sum of 1/(q+1) over Q0 = {7,11,13,17,19,29,71,83} equals 4/9.",
-   "plain": "Exact rational arithmetic."
+   "plain": "Exact rational arithmetic.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "Lemma 5.1 states the exact identity '1/8+1/12+...+1/84=4/9', and the paper then records the equivalent sum over Q0. Both equalities appear verbatim as rational identities in the Lean proposition, with no denominator or indexing discrepancy.",
+     "readback": "The rational sum 1/8 + 1/12 + 1/14 + 1/18 + 1/20 + 1/30 + 1/72 + 1/84 equals 4/9, and the sum over the eight primes {7,11,13,17,19,29,71,83} of 1/(q+1) also equals 4/9.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_19": {
    "original": "With the notation of Theorem 4.1, gamma(A5 x N) - 9/2 = new-prime sum - D2(2^a) - D3(3^b) - D5(5^c), gamma(A5 x N) = 9/2 iff the new-prime sum equals D2(2^a) + D3(3^b) + D5(5^c), and the special values at (a,b,c) = (0,0,0), (1,0,0), (0,1,0), (0,0,1) are 9/2 + sum, 9/2 - 4/9 + sum, 9/2 - 3/2 + sum, 9/2 - 10/13 + sum.",
-   "plain": "defect2, defect3, defect5 are D2, D3, D5 of (11.2). N described by Sylow orders as in claim_8."
+   "plain": "defect2, defect3, defect5 are D2, D3, D5 of (11.2). N described by Sylow orders as in claim_8.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper states: \"Hence γ(A5×N)=9/2 iff ∑_{q∈Q}1/(q^{e_q}+1)=D_2(2^a)+D_3(3^b)+D_5(5^c),\" after the corresponding displayed formula for γ(A5×N)-9/2. Using an arbitrary finite nilpotent N together with its primary orders is equivalent to the paper's prescribed direct product N(a,b,c;Q,e), since finite nilpotent groups split over their Sylow subgroups and gamma depends only on those orders. The displayed special cases for (a,b,c)=(0,0,0),(1,0,0),(0,1,0),(0,0,1) match the paper's four lines.",
+     "readback": "For any finite nilpotent group N whose 2-, 3- and 5-primary parts have orders 2^a, 3^b and 5^c, whose remaining prime set Q is disjoint from {2,3,5}, and whose q-primary part has order q^(e q), one has gamma(A5×N)-9/2 = ∑_{q∈Q}1/(q^(e q)+1) - D2(2^a)-D3(3^b)-D5(5^c), with equality gamma=9/2 exactly when the reciprocal sum equals the sum of the three defects; the four displayed special cases are also recorded.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8662.claim_4": {
    "original": "For k>=2, if A is a strong k-wise eventown in [n] but not a (k+1)-wise eventown then |A| <= 2^{floor(n/2)}-(2^k-k-2).",

@@ -49363,7 +49363,17 @@
   },
   "A8653.claim_2": {
    "original": "Let alpha, beta, gamma be elements of F_q with alpha + beta + gamma = 0 and gamma nonzero, and let A be a subset of F_q^n such that the equation alpha a_1 + beta a_2 + gamma a_3 = 0 has no solutions with a_1, a_2, a_3 in A except a_1 = a_2 = a_3. Then |A| <= 3 m_{(q-1)n/3}.",
-   "plain": "Formalized exactly as printed, for an arbitrary finite field F with q = |F|, arbitrary n, finset A, and scalars alpha, beta, gamma with alpha + beta + gamma = 0 and gamma != 0. The no-solutions hypothesis says every solution in A^3 satisfies a_1 = a_2 and a_2 = a_3. The bound is A.card <= 3 * capM F n (((|F| - 1) * n) / 3) with capM as in claim_1. This is the main theorem of the paper."
+   "plain": "Formalized exactly as printed, for an arbitrary finite field F with q = |F|, arbitrary n, finset A, and scalars alpha, beta, gamma with alpha + beta + gamma = 0 and gamma != 0. The no-solutions hypothesis says every solution in A^3 satisfies a_1 = a_2 and a_2 = a_3. The bound is A.card <= 3 * capM F n (((|F| - 1) * n) / 3) with capM as in claim_1. This is the main theorem of the paper.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8653,
+     "verdict": "problem",
+     "note": "The paper states that equation αa₁+βa₂+γa₃=0 “has no solutions (a₁,a₂,a₃)∈A³ apart from those with a₁=a₂=a₃” and concludes |A|≤3m_{(q−1)n/3}. The Lean implication and the capM count reproduce both conditions and the bound exactly. However, the paper's global convention is that n is a positive integer, whereas Lean allows every n:ℕ, including n=0; although the extra case is harmless, the quantified range is not the printed one.",
+     "readback": "For every finite field F, natural number n, finite set A of vectors in F^n, and scalars α, β, γ satisfying α+β+γ=0 and γ≠0, if every solution in A^3 of αa₁+βa₂+γa₃=0 has a₁=a₂=a₃, then |A| is at most 3 times the number of exponent vectors with every coordinate at most |F|-1 and total degree at most ((|F|-1)n)/3.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8655.claim_5": {
    "original": "If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8. Moreover χ_ρ^{2,2}(S^k) = 6 for k=2, and = 7 for k ∈ {3,4,5}.",
@@ -49371,11 +49381,31 @@
   },
   "A8656.claim_5": {
    "original": "Let G be a group of composite order. Then the following are equivalent: (a) G has no nontrivial proper subgroup as a perfect code; (b) G is a 2-group with a unique involution; (c) G is either a cyclic 2-group or a generalized quaternion 2-group.",
-   "plain": "Composite order is formalized as Nat.card G = a*b with 1 < a and 1 < b. Only the equivalence (a)<->(b) is claimed here: it is the part proved in the paper (Section 3). The equivalence (b)<->(c) is Lemma 3.1 of the paper, explicitly quoted from Burnside [1, Theorem VI.105] without proof, and is listed under skipped. Unique involution is ExistsUnique u, u != 1 and u^2 = 1."
+   "plain": "Composite order is formalized as Nat.card G = a*b with 1 < a and 1 < b. Only the equivalence (a)<->(b) is claimed here: it is the part proved in the paper (Section 3). The equivalence (b)<->(c) is Lemma 3.1 of the paper, explicitly quoted from Burnside [1, Theorem VI.105] without proof, and is listed under skipped. Unique involution is ExistsUnique u, u != 1 and u^2 = 1.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8656,
+     "verdict": "ok",
+     "note": "The paper says: \"Let G be a group of composite order\" and states the equivalence between \"G has no nontrivial proper subgroup as a perfect code\" and \"G is a 2-group with a unique involution\". The factorization condition with both factors greater than 1 exactly expresses composite order, and uniqueness of u ≠ 1 with u^2=1 exactly expresses a unique involution.",
+     "readback": "For every finite group G of composite order (that is, |G|=ab with a,b>1), the following are equivalent: (a) no subgroup H of G that is neither trivial nor all of G is a perfect code of G; and (b) G is a 2-group and has a unique element u ≠ 1 with u^2=1, i.e. a unique involution.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_21": {
    "original": "gamma(A5 x C2) - gamma(A5) = -4/9, gamma(A5 x C7) - gamma(A5) = 1/8, gamma(G0) - gamma(A5) = 0.",
-   "plain": "From claim_15 and gamma(A5) = 9/2."
+   "plain": "From claim_15 and gamma(A5) = 9/2.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The printed calculation states the three values “-4/9”, “1/8” and “0” for γ(A5 × C2) − γ(A5), γ(A5 × C7) − γ(A5), and γ(A5 × N0) − γ(A5), respectively. Lean reproduces all three equalities; its expanded product for G0 is canonically isomorphic to A5 × N0, so the Sylow count and integral are unchanged.",
+     "readback": "The Sylow-integral value increases by -4/9 on adjoining C2 to A5, by 1/8 on adjoining C7 to A5, and does not change when the full counterexample group is compared with A5.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8662.claim_9": {
    "original": "If A is a k-wise eventown on [n] then it contains a subfamily A' of size at least |A|-(k-1)n which is a strong k-wise eventown.",

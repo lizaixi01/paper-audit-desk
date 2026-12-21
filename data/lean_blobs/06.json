@@ -52276,7 +52276,17 @@
   },
   "A8653.claim_1": {
    "original": "Let P be in S_n^d, let alpha, beta, gamma be elements of F_q with alpha + beta + gamma = 0, and let A be a subset of F_q^n such that P(alpha a + beta b) = 0 for all distinct a, b in A. Then the number of a in A such that P(-gamma a) is nonzero is at most 2 m_{d/2}.",
-   "plain": "Formalized for an arbitrary finite field F (the paper's F_q), arbitrary n, a finset A of vectors Fin n -> F, scalars alpha, beta, gamma summing to 0, a real degree bound d, and a function P in capSpace F n d. Here capExpSet F n d is the set of exponent vectors e : Fin n -> Nat with each e i < |F| and total degree at most d, capM F n d is its cardinality (the paper's m_d), capMon is the monomial function x |-> prod_i (x i)^(e i), and capSpace is the span of these monomial functions, i.e. the paper's S_n^d identified with its evaluation image. The count of a in A with P(-gamma a) nonzero is written as Nat.card of the corresponding subtype. Allowing real d and n = 0 is a harmless strengthening; the paper's d is a nonnegative integer. No extra hypotheses were added."
+   "plain": "Formalized for an arbitrary finite field F (the paper's F_q), arbitrary n, a finset A of vectors Fin n -> F, scalars alpha, beta, gamma summing to 0, a real degree bound d, and a function P in capSpace F n d. Here capExpSet F n d is the set of exponent vectors e : Fin n -> Nat with each e i < |F| and total degree at most d, capM F n d is its cardinality (the paper's m_d), capMon is the monomial function x |-> prod_i (x i)^(e i), and capSpace is the span of these monomial functions, i.e. the paper's S_n^d identified with its evaluation image. The count of a in A with P(-gamma a) nonzero is written as Nat.card of the corresponding subtype. Allowing real d and n = 0 is a harmless strengthening; the paper's d is a nonnegative integer. No extra hypotheses were added.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8653,
+     "verdict": "problem",
+     "note": "The paper says, “For any real number d in [0,2n],” and earlier specifies that n is a positive integer. The Lean statement quantifies over arbitrary real d without restricting it to [0,2n] and permits n=0. The remaining equation, distinctness condition, and bound 2m_{d/2} match, but the omitted printed domain restriction makes the formal statement stronger rather than faithful to the paper as printed.",
+     "readback": "For every finite field F, natural number n, finite set A of vectors in F^n, scalars α, β, γ with α+β+γ=0, real d, and function P in the F-span of monomial functions whose exponents are each below |F| and whose total degree is at most d, if P(αa+βb)=0 for all distinct a,b in A, then at most 2·capM(F,n,d/2) elements a of A satisfy P(-γa)≠0.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8655.claim_3": {
    "original": "If k ≥ 5, then χ_ρ(S^k) = 8.",
@@ -52284,15 +52294,45 @@
   },
   "A8657.claim_6": {
    "original": "For nilpotent N with d_p = sigma_p(N), gamma(A5 x N) = 5/(4 d_2+1) + 10/(3 d_3+1) + 6/(5 d_5+1) + sum over new primes q of 1/(d_q+1); the difference from 9/2 is the sum of the three old-prime deviations plus the new-prime sum; and gamma(A5 x N) = 9/2 iff the new-prime sum equals the total old-prime defect.",
-   "plain": "d_p is sylowSigma p N, which is 1 when p is not in pi(N), as in the paper."
+   "plain": "d_p is sylowSigma p N, which is 1 when p is not in pi(N), as in the paper.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper states the compensation formula (3.3), its difference form (3.4), and “Therefore gamma(A_5×N)=9/2 if and only if” (3.6). Lean's sylowSigma p N is the paper's d_p when p divides |N| and equals 1 otherwise, so the three displayed forms match exactly, including the signs.",
+     "readback": "The Lean proposition says that for every finite nilpotent group N, gamma(A_5×N) is the sum of the modified 2-, 3-, and 5-contributions using σ_2(N), σ_3(N), σ_5(N), plus the sum of 1/(σ_q(N)+1) over primes of N outside {2,3,5}; it also gives the same formula for gamma(A_5×N)−9/2 and the equivalent equality condition gamma(A_5×N)=9/2 in terms of the new-prime sum and the three old-prime defects.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_8": {
    "original": "If N is nilpotent with sigma_2(N) = 2^a, sigma_3(N) = 3^b, sigma_5(N) = 5^c, new prime support Q and sigma_q(N) = q^(e q) for q in Q, then gamma(A5 x N) = 5/(2^(a+2)+1) + 10/(3^(b+1)+1) + 6/(5^(c+1)+1) + sum over q in Q of 1/(q^(e q)+1), and gamma(A5 x N) = 9/2 iff the new-prime sum equals 9/2 minus the three old-prime terms.",
-   "plain": "The paper presents N through the decomposition (4.1), (4.2); only the Sylow orders of N enter the formula, so N is described here by those orders. compValue a b c Q e is the displayed value."
+   "plain": "The paper presents N through the decomposition (4.1), (4.2); only the Sylow orders of N enter the formula, so N is described here by those orders. compValue a b c Q e is the displayed value.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper states formula (4.3) and “Moreover gamma(A_5×N)=9/2 if and only if” (4.5) under the prime-power decomposition (4.1)-(4.2). Lean encodes that decomposition through the Sylow orders of a finite nilpotent group; the printed condition e_q≥1 is forced because q∈Q is a prime divisor of |N| and σ_q(N)=q^(e q). All denominators are strictly positive.",
+     "readback": "The Lean proposition says that for natural numbers a,b,c, a finite set Q of primes outside {2,3,5}, an exponent function e, and a finite nilpotent group N whose Sylow 2-, 3-, and 5-orders are 2^a, 3^b, and 5^c, whose remaining prime divisors are exactly Q, and whose Sylow q-order for each q in Q is q^(e q), gamma(A_5×N) equals 5/(2^(a+2)+1)+10/(3^(b+1)+1)+6/(5^(c+1)+1)+sum_{q in Q}1/(q^(e q)+1), and gamma(A_5×N)=9/2 is equivalent to the stated equation for the Q-sum and the three old-prime terms.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_20": {
    "original": "For nilpotent N, Z(A5 x N) = 1 x Z(N); if N is nontrivial then Z(N) is nontrivial; N is trivial iff Z(A5 x N) is trivial; and N is trivial iff A5 x N is isomorphic to A5.",
-   "plain": "The solvable-radical parts of Proposition 15.1 are in skipped because Mathlib has no finite-group solvable radical; the center parts are stated here. Trivial means not Nontrivial."
+   "plain": "The solvable-radical parts of Proposition 15.1 are in skipped because Mathlib has no finite-group solvable radical; the center parts are stated here. Trivial means not Nontrivial.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper says: “Since N is nilpotent, Z(N) ≠ 1 whenever N ≠ 1”, and states the equivalences between N = 1, Z(G) = 1 and G ≅ A5. The Lean statement faithfully gives these center and triviality restrictions, using the trivial subgroup in place of Z(A5). The radical equalities are covered by the translator's separately declared skip because Mathlib lacks a solvable radical.",
+     "readback": "For every finite nilpotent group N, the center of A5 × N is the product of the trivial subgroup of A5 and the center of N; N nontrivial implies its center is nontrivial; N is trivial exactly when the center of A5 × N is trivial and exactly when A5 × N is isomorphic to A5.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8662.claim_5": {
    "original": "For n >= 2^{k+1}-1 there exist strong k-wise eventowns of size 2^{floor(n/2)-(2^k-k-2)} which are not (k+1)-wise eventowns.",
