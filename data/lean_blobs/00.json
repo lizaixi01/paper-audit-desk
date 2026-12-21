@@ -50710,6 +50710,42 @@
      "harness_signal": "AI_AGENT",
      "harness_confidence": "high"
     }
+   },
+   "ai_pair": {
+    "key": "f07df94bce8fb3876d80dd66eccda1c21f991c7c02aca22506b0aad7a5fde993",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 8904,
+      "at": "2026-12-21T18:18:39Z",
+      "verdict": "problem",
+      "readback": "For every finite state/action space, MDP with positive reward bound and γ∈(0,1), policy sequence, μ sequence, behavior policy, and exact Q sequence satisfying the Bellman recurrence, if all distributions and transitions are valid, β is strictly positive, and all policies are normalized, then there exist a globally positive α sequence and a whole regularized Q sequence such that each Qhat^(k+1) is the Bellman update of Qhat^k using π_k and subtracting α_k(μ_k−β)/β, and for every k including zero and every state the β-versus-μ_k expected-Q gap of Qhat^k exceeds that of Q^k.",
+      "note": "Theorem 3.4 in Section 3.2 only requires that, at a given iteration and with sufficiently large α_k, the strict gap inequality hold; it does not assert the existence of one global merely-positive α sequence satisfying the inequality at every k including k=0. Moreover, the Lean recurrence applies μ_k and α_k when constructing Qhat^(k+1), but the conclusion tests the gap using μ_k against Qhat^k, an off-by-one mismatch. It also allows μ_k=β, in which case the asserted strict gap is identically zero for every Q-function and state, so the conclusion cannot hold; this follows the omitted qualification of the printed sentence but makes the formalized universal implication impossible.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For any finite nonempty state and action spaces, normalized MDP, policy sequences π and μ, strictly positive normalized behavior policy β, common starting Q-function, discount γ in (0,1), and any iteration k≥1 at which μ_k differs from β as an action distribution at every state, for every arbitrary history of earlier α-values there exists a lower threshold α₀ such that whenever the current α_k is at least α₀, the β-versus-μ_k expected-Q gap of the regularized CQL iterate at iteration k is strictly larger than the corresponding gap of the exact Bellman iterate, whose iteration from n to n+1 uses π_n and whose CQL counterpart subtracts α_{n+1}(μ_{n+1}−β)/β.",
+     "note": "Theorem 3.4 in Section 3.2 states: 'At any iteration k, CQL expands the difference ... such that for large enough values of α_k, ...'. The Lean statement silently adds the hypothesis that μ_k is different from β at every state (and k≥1), whereas the printed theorem places no such restriction. This avoids the degenerate case μ_k=β, where both expected gaps coincide and the printed strict inequality cannot hold; under the stated rule that even an evident paper defect must be preserved, this is a mismatch. The comparison at index k using μ_k does, however, agree with the printed theorem's indexing, unlike the common k+1 indexing in the appendix proof.",
+     "pair_key": "f07df94bce8fb3876d80dd66eccda1c21f991c7c02aca22506b0aad7a5fde993"
+    }
    }
   },
   "A9019.claim_1": {
