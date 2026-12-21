@@ -347,6 +347,12 @@ def preflight_warnings(src) -> list[str]:
     return list(dict.fromkeys(warnings))
 
 
+def pcc_preflight(meta, src, certs=None, tex_text=None, strict=False) -> dict:
+    """PCC v5.1 0-token 本地预检（G0 同义反复 + 对齐凭证校验 + G2_v3 极性拦截 + G3 引文核对）。"""
+    import pcc_v51  # 延迟导入，避免单独下载 lean_check.py 时强依赖同目录文件
+    return pcc_v51.preflight_formalisation(meta, src, certs=certs, raw_tex=tex_text, strict=strict)
+
+
 def strip_unused_proofs(text, extra_refs='', target_claims=None, prune_defs=False):
     """按依赖闭包裁剪 Audit.* 中未被目标命题或目标证明引用的声明（直接省略，不替换为 sorry/axiom，100% 保持内核健全性）：
     - 默认（prune_defs=False）：裁剪所有未被 def/目标引用的 theorem/lemma 证明体；
