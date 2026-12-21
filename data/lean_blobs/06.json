@@ -52381,6 +52381,32 @@
   "A8715.claim_10": {
    "original": "Let (L*, R*, y*) satisfy (i)-(ii) in Theorem 5.2 and suppose ||A*(y*)|| <= 1. Then (L* R*', L* L*', R* R*') is an optimal primal solution and y* is an optimal dual solution of the SDP (2.11).",
    "plain": "若 (L*, R*, y*) 满足增广拉格朗日平稳条件 L* = A*(y*) R*、R* = A*(y*)^T L*、可行性 A(L* R*^T) = b 及对偶可行性 ||A*(y*)|| <= 1，则 (L* R*^T, L* L*^T, R* R*^T) 与 y* 是半定规划 (2.11) 的原-对偶最优解对。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8715,
+     "verdict": "ok",
+     "note": "The paper says, \"Let (L*,R*,y*) satisfy (i)-(ii) in Theorem 5.2 and suppose ||A*(y*)||≤1. Then (L*R*',L*L*',R*R*') is an optimal primal solution and y* is an optimal dual solution\" of the SDP pair. Lean unpacks (i)-(ii) at feasibility into the two stationarity equations and A(L*R*')=b, and its block-PSD condition and primal/dual comparisons state exactly the claimed SDP optimality. The adjoint identity is explicitly included.",
+     "readback": "For all m,n,p,r, every linear map A with specified adjoint Astar, b, Lstar of size m-by-r, Rstar of size n-by-r, and ystar in R^p, if Lstar = Astar(ystar) Rstar, Rstar = Astar(ystar)^T Lstar, A(Lstar Rstar^T) = b, and the operator norm of Astar(ystar) is at most 1, then the block (Lstar Lstar^T, Lstar Rstar^T, Rstar Rstar^T) is positive semidefinite and minimizes half the trace sum over all positive-semidefinite feasible primal triples, while ystar maximizes b·z over all z with operator norm of Astar(z) at most 1.",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8715,
+    "at": "2026-12-21T08:46:19Z",
+    "module": "Audit.A8715",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
@@ -52403,7 +52429,17 @@
   },
   "A8731.claim_9": {
    "original": "Let $\\ell$ and $n$ be integers with $\\frac12\\le \\frac{n}2\\le \\ell\\le n$. Let $p,p',q,p_1,\\dots,p_n$ be real numbers in $(0,1)$ with $q\\in\\{p,p'\\}$, $p_1=\\cdots=p_\\ell=q$ and $p_{\\ell+1}=\\cdots=p_n$. Let $\\cB$ (resp. $\\cB'$) be the sum of $n+1$ independent Bernoulli distributions with parameters $p,p_1,\\dots,p_n$ (resp. $p',p_1,\\dots,p_n$). We have $$\\KL(\\cB, \\cB') \\le \\frac{2(p'-p)^2}{(1-p')(n+2)q}.$$",
-   "plain": "For integers l, n with 1/2 <= n/2 <= l <= n and p, p', q, p_1, ..., p_n in (0,1) with q in {p, p'}, p_1 = ... = p_l = q, and p_{l+1} = ... = p_n, letting B and B' be the sums of n+1 independent Bernoullis with parameters (p, p_1, ..., p_n) and (p', p_1, ..., p_n), KL(B, B') <= 2 (p' - p)^2 / ((1 - p')(n + 2) q). (As printed: the proof sets x_0 = (1-p')/(1-p) in Lemma 5 which requires p' > p; when q = p > p' the claimed bound fails, e.g. at n = l = 1, p = q = 9/10, p' = 1/10.)"
+   "plain": "For integers l, n with 1/2 <= n/2 <= l <= n and p, p', q, p_1, ..., p_n in (0,1) with q in {p, p'}, p_1 = ... = p_l = q, and p_{l+1} = ... = p_n, letting B and B' be the sums of n+1 independent Bernoullis with parameters (p, p_1, ..., p_n) and (p', p_1, ..., p_n), KL(B, B') <= 2 (p' - p)^2 / ((1 - p')(n + 2) q). (As printed: the proof sets x_0 = (1-p')/(1-p) in Lemma 5 which requires p' > p; when q = p > p' the claimed bound fails, e.g. at n = l = 1, p = q = 9/10, p' = 1/10.)",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8731,
+     "verdict": "ok",
+     "note": "The paper states the integer condition “1/2≤n/2≤ℓ≤n,” the parameter ranges in (0,1), q∈{p,p′}, and the same upper bound with n+2 in the denominator. For natural n, the condition 1/2≤n/2 is exactly n≥1, while n≤2ℓ and ℓ≤n are also preserved. All Bernoulli parameters lie strictly between 0 and 1, so the mass function and KL denominator remain positive.",
+     "readback": "For natural numbers n,ℓ with 1≤n, n≤2ℓ and ℓ≤n, and real p,p′,q and parameters p_1,…,p_n in (0,1), if q is either p or p′, the first ℓ parameters equal q, and all remaining parameters are equal to one another, then the Kullback–Leibler divergence between the sums of n+1 Bernoulli variables with parameter lists (p,p_1,…,p_n) and (p′,p_1,…,p_n) is at most 2(p′−p)^2/((1−p′)(n+2)q).",
+     "at": "2026-12-21T08:46:19Z"
+    }
+   ]
   },
   "A3500s10.claim_1": {
    "original": "For any subset $V\\prime\\subseteq V$, we have $D(f(V\\prime)) = \\phi(D(V\\prime))$.（Lemma 1 结论；其 D(V′)⊆D(V) 部分）"
