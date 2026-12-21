@@ -51696,6 +51696,24 @@
      "effort": "high"
     }
    }
+  },
+  "A9181.claim_9": {
+   "original": "Let training data $\\mathcal{D}$ be generated i.i.d. according to $P$ and $\\mathbf{f}_0$ have $L(\\mathbf{f}_0)=L^*$, $\\ell = \\ell_{\\mathrm{Huber}}$. (1) For Algorithm 1 with $n > C_1 \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|^2}{h^{1/2}\\epsilon_g^{3/2}\\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$. (2) For Algorithm 2 with $c = 1/4$ and $n > C \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{\\|\\mathbf{f}_0\\|^2}{h\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$.",
+   "plain": "REFUTED (clause 2 keeps printed `c = 1/4` unconditionally without `h <= 1`, preserves printed `C` instead of `C_2`, drops `f_0 != 0` and `delta < 1/2`). Clean zero-junk-value witness with `d = 1`, `P = dirac(e_0, 1)`, `M = max C 1`, `h = 10000 * M^2`, `f_0 = (h + 1) * e_0 != 0` (`L(f_0) = 0`), `epsg = 1/4`, `delta = 1/4`, `epsp = 1/(10h)`, `n = floor(M * t3) + 1`: `epsp' < 0` forces extra regularization `Delta` large enough that `|b| < n/(200M)` yields `L(f_priv) > 1/4 = epsg`, giving `P(good) <= exp(-2) < 1/4 < 3/4 = 1 - delta`.",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-21T09:28:40Z",
+    "module": "Audit.A9181",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
