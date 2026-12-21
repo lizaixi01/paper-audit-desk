@@ -561,9 +561,20 @@ class Flow(FlowBase):
             lean_desk.record(self.out / 'none')
         self.assertEqual(res((Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))['status'], 'fault')
 
-    def test_form_metadata_is_required(self):
-        bad = FORM.replace('"version": "v2", ', '')
-        self.assertIn('version', self.act('formalise 2501.00001', bad, 'alice', 10))
+    def test_version_lookup_once_at_record(self):
+        body = FORM.replace('"version": "v2", ', '')
+        with mock.patch.object(ci, 'latest_version', return_value='v1') as lookup:
+            self.act('formalise 1607.03015', body, 'alice', 9071)
+        lookup.assert_called_once_with('1607.03015')
+        self.assertEqual(lean_desk.state()['forms']['A9071']['version'], 'v1')
+
+    def test_unavailable_version_is_not_a_lean_failure(self):
+        body = FORM.replace('"version": "v2", ', '')
+        msg = self.act('formalise 1607.03015', body, 'alice', 9071)
+        self.assertIn('version', msg)
+        self.assertNotIn('没有通过 Lean 检查', msg)
+        self.assertIn('"status": "fault"', msg)
+        self.assertNotIn('A9071', lean_desk.state()['forms'])
 
 
 class ProblemPointsOnlyRise(unittest.TestCase):
