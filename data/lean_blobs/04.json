@@ -50863,7 +50863,17 @@
   },
   "A8650.claim_7": {
    "original": "In any world in which probabilistic communication complexity is nontrivial, nonlocal boxes cannot be implemented without communication, even if we are satisfied in obtaining the correct behaviour with probability (3+sqrt 6)/6.",
-   "plain": "Formalized as the contrapositive of Theorem 1, hence with the strict inequality p > (3+sqrt 6)/6 that Theorem 1 provides; the printed corollary writes the threshold value itself, while the proof only gives the strict version, since at equality the majority success probability is exactly 5/6 and Lemma 3 needs q > 5/6."
+   "plain": "Formalized as the contrapositive of Theorem 1, hence with the strict inequality p > (3+sqrt 6)/6 that Theorem 1 provides; the printed corollary writes the threshold value itself, while the proof only gives the strict version, since at equality the majority success probability is exactly 5/6 and Lemma 3 needs q > 5/6.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8650,
+     "verdict": "problem",
+     "note": "The printed Corollary 1 states: “In any world in which probabilistic communication complexity is nontrivial, nonlocal boxes cannot be implemented without communication, even if we are satisfied in obtaining the correct behaviour with probability (3+√6)/6 ≈ 90.8%.” But the Lean definition of TrivialCC is already true: for every n and f one can take Alice's bit uniformly random and Bob's bit to be its XOR with f(x,y), which is no-signalling, and let Bob's transmitted bit let Alice recover f with probability 1; hence the antecedent ¬TrivialCC is impossible and claim_7 is vacuous. The formalization also uses only no-signalling distributions with a single shared t>1/2, losing the paper's world/resource qualification and allowing function-dependent perfect correlations, and its strict threshold < p does not literally include the threshold probability stated in the corollary. These are substantive rather than typographical mismatches.",
+     "readback": "The Lean statement says that if there do not exist one fixed real t > 1/2 and, for every n and every Boolean function f on pairs of n-bit strings, a no-signalling joint distribution of two bits enabling Alice, with one received bit, to guess f(x,y) correctly with probability at least t, then for every real p strictly greater than (3 + sqrt 6)/6 there is no no-signalling binary-input binary-output box whose XOR equals x AND y with probability exactly p on every input pair.",
+     "at": "2026-12-21T06:26:38Z"
+    }
+   ]
   },
   "A8657.claim_4": {
    "original": "If N is nilpotent then nu_p(N) = 1 for every prime p, gamma(H x N) is the sum over p in pi(H) union pi(N) of nu_p(H) / (sigma_p(H) sigma_p(N) + 1), and gamma(H x N) - gamma(H) is the sum over old primes in both supports of the termwise difference plus the sum over new primes q of 1 / (sigma_q(N) + 1).",

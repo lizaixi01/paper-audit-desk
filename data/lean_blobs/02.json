@@ -51344,7 +51344,17 @@
   },
   "A8650.claim_1": {
    "original": "Provided Alice and Bob are allowed to share random variables, all Boolean functions are biased. The proof gives success probability 1/2 + 1/2^(n+1), where n is the size of Bob input.",
-   "plain": "Formalized with the exact success probability from the displayed formula in the proof. Inputs of both parties are n-bit strings. The protocol is a mixStep over a shared uniform guess z of Bob input and a shared uniform bit: Alice outputs f(x,z), Bob outputs 0 if y=z and the shared bit otherwise. The statement is quantified over an arbitrary resource box type and distribution because the protocol uses no boxes, only shared randomness."
+   "plain": "Formalized with the exact success probability from the displayed formula in the proof. Inputs of both parties are n-bit strings. The protocol is a mixStep over a shared uniform guess z of Bob input and a shared uniform bit: Alice outputs f(x,z), Bob outputs 0 if y=z and the shared bit otherwise. The statement is quantified over an arbitrary resource box type and distribution because the protocol uses no boxes, only shared randomness.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8650,
+     "verdict": "problem",
+     "note": "The paper says: \"Provided Alice and Bob are allowed to share random variables, all Boolean functions are biased\", and its proof lets z have the same size as Bob's input y while Alice's input x need not have that size. The Lean proposition restricts both inputs to Fin n, excluding Boolean functions whose two parties receive inputs of different lengths. It also requires exact equality to the proof's value 1/2 + 2^{-(n+1)} rather than merely reproducing the lemma's strict bias greater than 1/2.",
+     "readback": "For every pair of types U,V, every function R : U -> V -> Bool -> Bool -> Real, every natural number n, and every Boolean function f on pairs of n-bit strings, there exists a no-communication protocol, allowed to use shared randomness, for which every input pair has probability exactly 1/2 + 2^{-(n+1)} that the two output bits xor to f(x,y).",
+     "at": "2026-12-21T06:26:38Z"
+    }
+   ]
   },
   "A8657.claim_5": {
    "original": "(nu_2, sigma_2) = (5, 4), (nu_3, sigma_3) = (10, 3), (nu_5, sigma_5) = (6, 5) for A5, and gamma(A5) = 9/2.",
