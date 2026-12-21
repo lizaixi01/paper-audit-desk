@@ -174,6 +174,10 @@ def model_note(s, pid):
     return f'（这篇建立在物理模型上：数学推导已确认，物理模型未核。Lean 不核对的建模假设：{m}）' if m else ''
 
 
+class VersionUnavailable(ValueError):
+    """没有可用的论文版本，允许稍后重试。"""
+
+
 def form_meta(body, user, pid=None):
     """提交的 meta.json。给了 pid 就由论文池定版本（ci.paper_version：领取时记下的 arXiv 最新版），参与者不用填。"""
     d = json.loads(ci.submission_text(body, user))
@@ -199,7 +203,7 @@ def form_meta(body, user, pid=None):
         if ci.is_doi(pid):
             d['version'] = ci.PUBLISHED   # DOI 论文以出版版为准（docs/DOI_PAPERS.md），不收参与者写的 vN
         elif not re.fullmatch(r'v\d+', str(d.get('version') or '')):
-            raise ValueError('查不到这篇论文在 arXiv 上的版本（网络问题）。过一会儿重交，或在 JSON 里写 "version": "vN"（arXiv 最新版）')
+            raise VersionUnavailable('暂时无法确认 arXiv 版本。请稍后重交，或在 JSON 里用 "version" 填上最新版号（例如 "v2"）。')
     d['claims'], d['skipped'] = claims, skipped
     return d
 
@@ -345,7 +349,7 @@ def check(out):
         if problem:
             res.update(errors=[problem], rejected=True)   # 条件不符（没冻结、已被证明等），不是 Lean 没通过
         elif kind == 'formalise':
-            meta = form_meta(it['body'], it['user'], groups[0])
+            meta = form_meta(it['body'], it['user'])  # 编译只需要命题，入库时再定论文版本
             package = lean_check.package_problems(meta, src) if PACKAGE and meta['claims'] else []
             if not meta['claims']:
                 res.update(ok=True)   # 全部跳过：没有命题要编译
@@ -406,10 +410,15 @@ def record(out):
     imports, body = lean_check.split_imports(src)
     n = it['number']
     agent = agents.agent_of(it['body'])   # 自报的模型 / Harness / 推理强度，给模型榜用（data/agents.json）
-    if kind == 'formalise' and not form_meta(it['body'], it['user'])['claims']:
-        record_all_skipped(it, groups[0], form_meta(it['body'], it['user'], groups[0]), s)
+    if kind == 'formalise':
+        try:
+            meta = form_meta(it['body'], it['user'], groups[0])
+        except VersionUnavailable as e:
+            return reply(f'未入库，不扣分。{e}', 'fault', reason='arxiv_version_unavailable',
+                         errors=[str(e)], next='retry')
+    if kind == 'formalise' and not meta['claims']:
+        record_all_skipped(it, groups[0], meta, s)
     elif kind == 'formalise':
-        meta = form_meta(it['body'], it['user'], groups[0])
         fid = f'A{n}'
         lean_check.module_path(f'Audit.{fid}').parent.mkdir(parents=True, exist_ok=True)
         lean_check.module_path(f'Audit.{fid}').write_text(lean_check.wrap(f'Audit.{fid}', imports, body), encoding='utf-8')

@@ -494,6 +494,14 @@ class TwoTrack(unittest.TestCase):
 
 
 class PoolVersion(unittest.TestCase):
+    def test_version_fallback_only_uses_matching_page(self):
+        page = '<meta property="og:url" content="https://arxiv.org/abs/1607.03015v1" />'
+        with mock.patch.dict(os.environ, DESK_NO_ARXIV=''), mock.patch.object(
+                ci, '_get', side_effect=[(429, ''), (200, page), (200, '<feed/>'), (200, page)]) as get:
+            self.assertEqual(ci.latest_version('1607.03015'), 'v1')
+            self.assertEqual(get.call_args.args[0], 'https://arxiv.org/abs/1607.03015')
+            self.assertIsNone(ci.latest_version('1607.03016'))
+
     def test_pool_decides_version(self):
         lease = {'2501.00001': dict(user='alice', status='claimed', version='v3')}
         with mock.patch.object(ci, 'load', lambda name, default=None: lease if name == 'claims.json' else default), \

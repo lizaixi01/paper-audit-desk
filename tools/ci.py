@@ -886,6 +886,14 @@ def latest_version(pid):
         return None
     code, text = _get(ARXIV_API + pid)
     m = re.search(r'<id>\s*https?://arxiv\.org/abs/' + re.escape(pid) + r'(v\d+)\s*</id>', text or '') if code == 200 else None
+    if m:
+        return m.group(1)
+    # API 限流或返回空结果时，只认这篇摘要页自身的版本链接，避免误读引用。
+    url = paper_url(pid)
+    code, page = _get(url, timeout=10)
+    if code != 200:
+        return None
+    m = re.search(r'<meta\s+property="og:url"\s+content="' + re.escape(url) + r'(v\d+)"', page)
     return m.group(1) if m else None
 
 
