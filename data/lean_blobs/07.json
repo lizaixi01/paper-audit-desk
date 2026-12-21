@@ -45336,6 +45336,30 @@
   "A8142.claim_6": {
    "original": "Let $\\x$ be a signal from the structured sparsity model $\\S$, and let $\\y = \\Phi \\x + \\n$ be a set of noisy CS measurements. If $\\Phi$ has the $\\S_K^4$-RIP with $\\delta_{\\S_K^4} \\le 0.1$, then the estimate obtained from iteration $i$ of block-based CoSaMP, using the approximation algorithm~(\\ref{eq:blockapprox}), satisfies $\\|\\x - \\xhat_i\\|_2 \\le 2^{-i} \\|\\x\\|_2 + 20\\left(\\|\\X-\\X_K^\\S\\|_{(2,2)} + \\frac{1}{\\sqrt{K}} \\|\\X-\\X_K^\\S\\|_{(2,1)} + \\|\\n\\|_2\\right)$.",
    "plain": "对任意块大小 $J \\ge 1$、块数 $N \\ge 1$、块稀疏度 $1 \\le K \\le N$ 及 $J \\times N$ 信号矩阵 $X$（等价表示为 $\\operatorname{Fin} J \\times \\operatorname{Fin} N \\to \\mathbb{R}$），记 $\\mathcal{S}_K$ 为最多 $K$ 列非零的 $K$-块稀疏子空间并集。若 $y = \\Phi X + n$ 且 $\\Phi$ 满足 $\\mathcal{S}_K^4$-RIP（$\\delta \\le 0.1$），则使用最优 $K$-块逼近（等价于式 (eq:blockapprox) 的 $\\min_{\\|\\bar{X}\\|_{(2,0)} \\le K} \\|X - \\bar{X}\\|_{(2,2)}$）的块 CoSaMP 算法第 $i$ 次迭代满足 $\\|X - \\hat{X}_i\\|_2 \\le 2^{-i}\\|X\\|_2 + 20(\\|X - X_K^{\\mathcal{S}}\\|_{(2,2)} + \\frac{1}{\\sqrt{K}}\\|X - X_K^{\\mathcal{S}}\\|_{(2,1)} + \\|n\\|_2)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8142,
+     "verdict": "ok",
+     "note": "The paper states: 'If Φ has the S_K^4-RIP with δ_{S_K^4} ≤ 0.1, then ... ||x − xhat_i||_2 ≤ 2^{-i}||x||_2 + 20(||X − X_K^S||_(2,2) + 1/√K ||X − X_K^S||_(2,1) + ||n||_2).' The Lean matches the fourth-order RIP, the two mixed norms, the factor 20, and the initial zero iterate; K is required to be positive and at most N.",
+     "readback": "For block signals in R^{J×N}, K ≥ 1 with K ≤ N, if Φ has RIP constant δ ≤ 0.1 on fourfold sums of K-block-sparse signals, if approx1 is best in the K-block model and approx2 best in its two-order sum, and Xhat is a model-based CoSaMP sequence using these approximations, then every iterate satisfies ||X − Xhat_i||_2 ≤ 2^{-i}||X||_2 + 20( ||X − approx1(X)||_(2,2) + K^{-1/2}||X − approx1(X)||_(2,1) + ||n||_2 ).",
+     "at": "2026-12-21T02:02:55Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8142,
+    "at": "2026-12-21T02:02:55Z",
+    "module": "Audit.A8142",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45354,6 +45378,30 @@
   "A8142.claim_10": {
    "original": "(Support Merger) Let $\\Omega$ be a set of at most $2K$ indices. Then the set $\\Lambda = \\Omega \\cup \\mathrm{supp}(\\xhat)$ contains at most $3K$ indices, and $\\|\\x\\vert_{\\Lambda^C}\\|_2 \\le \\|\\s\\vert_{\\Omega^C}\\|_2$.",
    "plain": "设 $K \\le N$，$|\\Omega| \\le 2K$，$\\hat{x} \\in \\mathcal{M}_K$，令 $\\Lambda = \\Omega \\cup \\mathrm{supp}(\\hat{x})$。则 $|\\Lambda| \\le 3K$，且对任意 $x \\in \\mathbb{R}^N$ 有 $\\|x|_{\\Lambda^c}\\|_2 \\le \\|(x - \\hat{x})|_{\\Omega^c}\\|_2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8142,
+     "verdict": "ok",
+     "note": "The paper states “Let Ω be a set of at most 2K indices. Then the set Λ = Ω ∪ supp(xhat) contains at most 3K indices, and ||x restricted to Λᶜ||₂ ≤ ||s restricted to Ωᶜ||₂.” Here s was defined as x − xhat, and the Lean xhat ∈ modelSet K supplies the implicit K-sparsity of xhat needed for the cardinality conclusion.",
+     "readback": "For every finite ambient size N, every K and structured model, every index set Ω and vectors x and xhat, if K ≤ N, |Ω| ≤ 2K, and xhat belongs to the K-structured model, then Λ = Ω ∪ supp(xhat) has cardinality at most 3K and ||x restricted to Λᶜ||₂ ≤ ||(x − xhat) restricted to Ωᶜ||₂.",
+     "at": "2026-12-21T02:02:55Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8142,
+    "at": "2026-12-21T02:02:55Z",
+    "module": "Audit.A8142",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",

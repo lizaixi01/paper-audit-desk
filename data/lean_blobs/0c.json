@@ -49733,6 +49733,30 @@
   "A8142.claim_3": {
    "original": "Let $\\x \\in \\aaprox_s$ be an $s$-structured compressible signal from a structured sparsity model $\\A$ that obeys the NAP, and let $\\y = \\Phi \\x + \\n$ be a set of noisy CS measurements. If $\\Phi$ has the $\\A^4_K$-RIP with $\\delta_{\\A^4_K} \\le 0.1$ and the $(\\epsilon_K,r)$-RAmP with $\\epsilon_K \\le 0.1$ and $r=s-1$, then the signal estimate $\\xhat_i$ obtained from iteration $i$ of the model-based CoSaMP algorithm satisfies $\\|\\x - \\xhat_i\\|_2 \\le 2^{-i} \\|\\x\\|_2 + 35\\|\\n\\|_2 + 35C_s|\\x|_{\\aaprox_s}K^{-s}(1+\\ln \\lceil N/K \\rceil)$.",
    "plain": "设 $s > 0$，$1 \\le K \\le N$，$\\mathcal{M}$ 满足 NAP，$x \\in \\mathfrak{M}_s$ 为 $s$-结构化可压缩信号，$y = \\Phi x + n$。若 $\\Phi$ 同时满足 $\\mathcal{M}_K^4$-RIP（$\\delta \\le 0.1$）和 $(\\epsilon_K, s-1)$-RAmP（$\\epsilon_K \\le 0.1$），则存在仅依赖于 $s$ 的常数 $C_s > 0$（与 Theorem 3 为同一常数，证明取 $\\max(2^s+1, 1) = 2^s+1$，并同时约束其满足 Theorem 3 残差界以防空洞放大），使得模型 CoSaMP 第 $i$ 次迭代满足 $\\|x - \\hat{x}_i\\|_2 \\le 2^{-i}\\|x\\|_2 + 35\\|n\\|_2 + 35 C_s |x|_{\\mathfrak{M}_s} K^{-s}(1 + \\ln \\lceil N/K \\rceil)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8142,
+     "verdict": "ok",
+     "note": "The paper states the bound with “δ_{A_K^4} ≤ 0.1”, “ε_K ≤ 0.1 and r=s−1”, and the three terms 2^(−i)||x||₂ + 35||n||₂ + 35 C_s |x| K^(−s)(1+ln⌈N/K⌉). Lean preserves those constants and binds C_s only to s; conjoining the Theorem 3 residual inequality ties this C_s to the same constant used there, as the paper's cross-reference does.",
+     "readback": "For every real s > 0 there is a positive C_s depending only on s such that the residual-amplification bound from Theorem 3 holds for that C_s, and for all K with 1 ≤ K ≤ N, every NAP-obeying structured model and s-structured-compressible x, every Φ satisfying δ ≤ 0.1 for the fourfold-sum RIP and ε ≤ 0.1 for the (ε,s−1)-RAmP, and every sequence xhat produced by model-based CoSaMP, every iteration satisfies ||x − xhat_i||₂ ≤ 2^(−i)||x||₂ + 35||n||₂ + 35 C_s |x| K^(−s)(1 + log⌈N/K⌉).",
+     "at": "2026-12-21T02:02:55Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8142,
+    "at": "2026-12-21T02:02:55Z",
+    "module": "Audit.A8142",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51106,7 +51130,43 @@
   },
   "A9007.claim_1": {
    "original": "If an arc jk is not red (i.e., jk ∉ R), then ρ_jk is at most max{(2μ+1)/(μ+1), 1+ν}.",
-   "plain": "对任意有限任务集合，在论文给定的非负、一般位置和参数条件下，只对按作业大小递增方向（σ_j < σ_k）的有向弧 jk，若 jk 不是红弧，则 ρ_jk ≤ max{(2μ+1)/(μ+1), 1+ν}。方向前提照论文弧的定义补明；反向弧不在本引理范围内。"
+   "plain": "对任意有限任务集合，在论文给定的非负、一般位置和参数条件下，只对按作业大小递增方向（σ_j < σ_k）的有向弧 jk，若 jk 不是红弧，则 ρ_jk ≤ max{(2μ+1)/(μ+1), 1+ν}。方向前提照论文弧的定义补明；反向弧不在本引理范围内。",
+   "ai_pair": {
+    "key": "3ad37abe049a9e3557d9ee7280e59c52dd22e842f30688d69d4e2da001795c6a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9030,
+      "at": "2026-12-21T01:47:21Z",
+      "verdict": "problem",
+      "readback": "For every finite job set satisfying nonnegativity and the stated distinctness conditions, and for valid μ,ν, if job k has an incoming red arc and r is an earlier-test-time red vertex sharing some incoming red predecessor with k, then: (1) whenever j2 is an incoming red neighbor of k also pointing to r, every incoming red neighbor j1 of k with m_{j1}≤m_{j2} also points to r; and (2) no imbalanced job whose m value is larger than every incoming red neighbor of k can have a red arc to r.",
+      "note": "The printed Lemma 3.4 states the delay-ratio bound “max{(2μ+1)/(μ+1), 1+ν}” for every non-red arc jk. The peer proposition never states any bound on ρ_jk or D/D*; instead its two conclusions express the prefix and no-later-vertex content of Lemma 3.6 (“the intersection ... is a ... prefix of N^-(k)” and “N^-(r) cannot contain any vertex ... that comes after N^-(k)”). Thus it formalises a different lemma under the wrong label.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every finite job set with nonnegative processing and test times satisfying the paper's pairwise distinctness convention, for every parameters μ,ν with 1<μ, 0<ν<1, μ>1/ν and 1+1/μ≤ν+ν², and for any two distinct jobs j,k whose total sizes satisfy σ_j<σ_k, if the arc jk is not red under the conditions defining imbalance and red arcs, then the ratio D(j,k)/D*(j,k) computed from the pairwise projection of the 1-SORT schedule is at most max((2μ+1)/(μ+1), 1+ν).",
+     "note": "第二版与原文有出入，需复查两版。The printed Lemma 3.4 states the delay-ratio bound “max{(2μ+1)/(μ+1), 1+ν}” for every non-red arc jk. The peer proposition never states any bound on ρ_jk or D/D*; instead its two conclusions express the prefix and no-later-vertex content of Lemma 3.6 (“the intersection ... is a ... prefix of N^-(k)” and “N^-(r) cannot contain any vertex ... that comes after N^-(k)”). Thus it formalises a different lemma under the wrong label.",
+     "pair_key": "3ad37abe049a9e3557d9ee7280e59c52dd22e842f30688d69d4e2da001795c6a"
+    }
+   }
   },
   "A9029.claim_1": {
    "original": "For 3≤k≤n/2, we have the coefficient-wise relation i(U_{2,n},t)≤i(U_{k,n},t).",
