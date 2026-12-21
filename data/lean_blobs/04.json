@@ -51377,6 +51377,10 @@
   "A9196.claim_1": {
    "original": "When ell = -1 (mod 3), w(alpha, beta) is equal to (-2 ell^{m-1} - 3)(q - 1) / (2 ell^{m-1}) if alpha != 0 and beta = 0. At (ell, m) = (5, 1), q = 81, this gives w(alpha, 0) = -200 for every nonzero alpha in F_3.",
    "plain": "形式化的是 Corollary 3.2(b) 中 alpha!=0、beta=0 这一分支在 (ell,m)=(5,1) 的实例，印刷值 -200。w(alpha,0) 按论文 (3.12) 定义：w(alpha,beta)=zeta^{-alpha} S(1,beta)+zeta^{alpha} S(2,2beta)，其中 S(a,0)=(q-1)/(2 ell^m) S(a)=8 S(a) 用 (2.2)，S(1)、S(2) 按 (2.1) 是 sum_{i=0}^{9} chi(a xi^i)。形式化中用 Lemma 2.4 的迹表 Tr(xi^j)（j=0..9 为 4,1,-1,1,-1,-4,-1,1,-1,1，模 3 记为 trTab）写出 chi 的取值，从而 Sone、Stwo 直接写成 zeta 的幂之和；trTab2 是 2 倍迹表（Tr(2 xi^j)=2 Tr(xi^j)）。已知疑点：本条只覆盖 (ell,m)=(5,1) 这一实例与 beta=0 分支，未形式化一般 ell、m 与 beta!=0 的情形（需要完整的有限域 F_q 与指数和，超出本次范围）；但普遍命题蕴含本实例，证伪本实例即证伪普遍命题。反例：alpha=1 时 w(1,0)=40（由 S(1)=S(2)=-5，见 Corollary 2.3），不等于印刷值 -200。独立 Python 验算（F_81 直接枚举）确认 w(1,0)=w(2,0)=40，且整个 Corollary 3.2(b) 在 (5,1) 有 162/243 个 (alpha,beta) 不符。"
+  },
+  "A9199.claim_4": {
+   "original": "Theorem 4.2(c)(iv): A_w3 = 2(ell^{m-1}-1)q/(2 ell^{2m-2}) + (3 ell^{m-1}-1) sqrt(q)/ell^{2m-2} - 2 sqrt(q) + (4 ell^{m-1}-1)/ell^{2m-2} - 2 for w3 = 2q/9 + sqrt(q)/3. At (ell, m) = (5, 1), q = 81, sqrt(q) = 9, the printed value is A_w3 = 1 for w3 = 21.",
+   "plain": "形式化的是 Theorem 4.2(c)(iv) 在 (5,1)、alpha=1、beta=1 的 A_w3 实例。印刷值 A_w3=1（权 w3=21），而真值由 F_81 直接枚举得到：权 21 的码字数为 0，实际分布为 {12:22, 15:40, 18:18}（与 (c) 前言的 [22,4] 码描述一致）。形式化中 wtList 列出 gamma 跑遍 F_81 时码字 c_gamma 的 81 个重量，countW21 为其中等于 21 的个数（=0），claim_4 为 1=countW21。dev.lean 中另有引理证实权 12/15/18 的个数分别为 22/40/18。已知疑点：同 claim_3，wtList 由 Python 直接枚举算出。"
   }
  }
 }
