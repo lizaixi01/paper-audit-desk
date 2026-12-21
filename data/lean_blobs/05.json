@@ -47792,6 +47792,15 @@
      "note": "The paper’s final theorem says: “The code C of length 16 defined by G_LRC has locality 5 for all coded blocks and optimal distance d=5.” In its proof this uses G formed from a generator matrix of a (10,4)-RS over F_{2^m}; the preceding construction says α generates the multiplicative group. Lean instead assumes only that every nonzero field element is a power of α, which is equivalent, but it also assumes 14 ≤ |F| and injectivity/parity-check orthogonality; more importantly, the printed construction states the base RS code over a binary field, so this part matches. No discrepancy in the mathematical content of the printed theorem is apparent.",
      "readback": "Let F be a finite field of characteristic 2 and size at least 14, let α be a multiplicative generator, and let G be a 10×14 matrix of rank 10 whose rows are orthogonal to the 4×14 RS parity-check matrix with entries α^(ij). Form the 10×16 matrix obtained by appending sums of columns 1–5 and 6–10. Then its encoding has block entropy M/10 on every coordinate, total entropy M, uniform locality 5, and distance exactly 5; moreover no code of length 16 with the same individual block entropies, total entropy, and locality 5 can have larger distance.",
      "at": "2026-12-20T20:32:01Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 9137,
+     "verdict": "problem",
+     "appeal": true,
+     "note": "The printed theorem says: “The code C of length 16 defined by G_LRC has locality 5 for all coded blocks and optimal distance d=5.” However, the surrounding printed text literally calls H a k×n parity-check matrix with i∈[k], j∈[n], while Lean defines rsParityCheck as a 4×14 matrix, silently replacing the printed k by n-k=4. In addition, the optimality quantifier in Lean ranges over arbitrary finite alphabets of size at least 2, whereas the paper's entropy setup considers codes over finite fields. Thus Lean corrects an apparent paper misprint and slightly broadens the optimality quantifier rather than reproducing the printed setup exactly.",
+     "readback": "For every finite characteristic-2 field F with at least 14 elements, every multiplicative generator α of F, every injective linear map G from F^10 to F^14 whose rowspace is orthogonal to the 4×14 α-Vandermonde parity-check matrix, and every M>0, the 10×16 code obtained by appending the sums of the first five and second five generator columns has single-coordinate entropy M/10, full entropy M, uniform locality at most 5, and entropy-based minimum distance exactly 5. It also asserts that every ten-input, sixteen-output code over any finite alphabet of cardinality at least 2, with positive M′, singleton entropies M′/10, full entropy M′, and locality at most 5, must have distance at most 5.",
+     "at": "2026-12-21T06:08:21Z"
     }
    ],
    "attached": {
