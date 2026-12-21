@@ -36045,6 +36045,15 @@
      "note": "In the provided paper source, Section 9 ends with \"We can now easily deduce Theorem~\\ref{thm:KLR} from Theorem~\\ref{thm:main}.\" with the proof omitted (`% [proof omitted]`), so the formula $p = n^{2 - 1/m_2(H)}$ does not appear in the provided text and cannot be verified as printed. Moreover, for any graph $H$ with $m_2(H) \\ge 1/2$ (for example $H = K_3$, where $m_2(K_3) = 2$), $p = n^{2 - 1/m_2(H)} \\ge 1$ for all $n \\ge 1$, which makes the asserted bound `p < 1` impossible; in Theorem 1.9 the paper writes \"$m \\ge Cn^{2 - 1/m_2(H)}$\" and uses density $m/n^2$.",
      "readback": "For every natural number h > 2 and every 2-uniform graph H on Fin h with positive 2-density m_2(H), there exist c > 0 and N such that for all n ≥ N, letting p = n^(2 - 1/m_2(H)), we have 0 < p < 1 and for all 1 ≤ l ≤ e(H), the maximum l-degree of the hypergraph of canonical copies of H in the complete n-blow-up of H is at most c * p^(l - 1) * e(HH) / v(HH).",
      "at": "2026-12-17T04:05:28Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 9220,
+     "verdict": "problem",
+     "appeal": true,
+     "note": "The printed degree condition uses the auxiliary probability p = n^(-1/m₂(H)) (cf. Proposition 7.3: “letting p = n^{-1/m_t(H)}”), whereas Lean writes p = n^(2 - 1/m₂(H)), which is instead the exponent in the printed edge-count threshold “m ≥ Cn^{2-1/m₂(H)}” of Theorem 1.9. Consequently the Lean conjunction 0 < p < 1 is impossible for large n on every admissible nontrivial H—for example, H = K₃ gives exponent 3/2—so the proposition is false and cannot formalize the printed application. Also, bmsDensity evaluates |S|-1 by truncated natural-number subtraction, although the positive-density assumption masks that defect when taking the maximum.",
+     "readback": "The Lean proposition says that for every simple graph H on h > 2 labelled vertices with positive 2-density, there exist c > 0 and N such that for every n ≥ N, setting p = n^(2 - 1/m₂(H)) gives 0 < p < 1, and for every 1 ≤ ℓ ≤ e(H), the maximum multiplicity of canonical copies of H in the complete blow-up containing any fixed ℓ edge-slots is at most c p^(ℓ-1) times the total number of canonical copies divided by the number of possible edge-slots (e(H)n²).",
+     "at": "2026-12-21T12:12:16Z"
     }
    ],
    "attached": {
@@ -39368,6 +39377,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
+    "held": {
+     "key": "a4b0f41156615db3c08b68810e620616e4c68caec4529f2b6a40484d79c85383",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first has `Zed F k → cOp F → Uni U e → isMax U e → weakC U e → CDr F U` with no properness condition on `e`, whereas the second inserts `⊥ < e → e < ⊤` before `unitOp U e → weakCont U e`. The one-sided absorption in `Zed` versus both sides in `relaxed`, and `isMax` versus the one-quadrant maximum condition, are equivalent using monotonicity/commutativity.",
+      "why": "The printed theorem assumes `U∈U_{\\max}\\cap\\mathcal{WCU}` with neutral element `e`, and WCU is defined following the paper's standing `e∈(0,1)` setting as having a continuous underlying t-norm and t-conorm. Thus `⊥ < e` and `e < ⊤` are part of the printed hypothesis, as stated only by the second Lean version.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    }
    }
   },
   "A5111.claim_3": {
