@@ -1,0 +1,36 @@
+import Mathlib
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Audit.A9184
+
+def codeOfMatrix {F : Type*} [Field F] {k n : ℕ}
+    (G : Matrix (Fin k) (Fin n) F) : Submodule F (Fin n → F) :=
+  Submodule.span F (Set.range (fun i => G i))
+
+def IsEuclideanSO {F : Type*} [Field F] {k n : ℕ}
+    (G : Matrix (Fin k) (Fin n) F) : Prop :=
+  ∀ x ∈ codeOfMatrix G, ∀ y ∈ codeOfMatrix G,
+    ∑ i : Fin n, x i * y i = 0
+
+def uValue {F : Type*} [Field F] {n : ℕ}
+    (alpha : Fin n → F) (i : Fin n) : F :=
+  ∏ j ∈ Finset.univ.erase i, (alpha i - alpha j)⁻¹
+
+def twistedGenerator {F : Type*} [Field F] {n k : ℕ}
+    (alpha v : Fin n → F) (eta0 : F) : Matrix (Fin k) (Fin n) F :=
+  fun i j => v j * if i.val = k - 1 then
+    alpha j ^ (k - 1) + eta0 * alpha j ^ k
+  else alpha j ^ i.val
+
+def claim_1 : Prop :=
+  ∀ (F : Type*) [Field F] [Fintype F] [DecidableEq F],
+    ∀ (n k : ℕ) (alpha v : Fin n → F) (eta0 : F),
+      2 ≤ k → 2 * k + 2 ≤ n →
+      (∀ i j : Fin n, i ≠ j → alpha i ≠ alpha j) →
+      (∀ i : Fin n, v i ≠ 0) → eta0 ≠ 0 →
+      (∃ lambda : F, lambda ≠ 0 ∧
+        ∀ i : Fin n, lambda * uValue alpha i = v i ^ 2) →
+      IsEuclideanSO (twistedGenerator (n := n) (k := k) alpha v eta0)
+
+end Audit.A9184
