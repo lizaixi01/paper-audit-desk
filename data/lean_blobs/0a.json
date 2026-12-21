@@ -47131,6 +47131,30 @@
   "A8142.claim_12": {
    "original": "(Pruning) The pruned approximation $\\xhat_i = \\aalg(\\b,K)$ is such that $\\|\\x-\\xhat_i\\|_2 \\le 2 \\|\\x - \\b\\|_2$.",
    "plain": "设 $x \\in \\mathcal{M}_K$，$b \\in \\mathbb{R}^N$，$\\hat{x}_i = \\mathbb{M}(b, K)$ 为 $b$ 在 $\\mathcal{M}_K$ 中的最优逼近，则 $\\|x - \\hat{x}_i\\|_2 \\le 2 \\|x - b\\|_2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8142,
+     "verdict": "ok",
+     "note": "The paper states “The pruned approximation xhat_i = A(b,K) is such that ||x − xhat_i||₂ ≤ 2 ||x − b||₂.” Lean states exactly this local best-approximation consequence with the same factor 2 and the same non-strict bound.",
+     "readback": "For every K and structured model, every x in the K-structured model, and every best K-structured approximation operator approx1, the pruned estimate approx1(b) satisfies ||x − approx1(b)||₂ ≤ 2 ||x − b||₂ for every vector b.",
+     "at": "2026-12-21T02:02:55Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8142,
+    "at": "2026-12-21T02:02:55Z",
+    "module": "Audit.A8142",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -47799,7 +47823,17 @@
   },
   "A8532.claim_1": {
    "original": "Let $e \\in \\mathbb{F}_q^{n \\times m}$, $\\hat{L} \\in \\mathbb{F}_q^{n \\times \\mu}$ and $\\hat{E} \\in \\mathbb{F}_q^{\\delta \\times m}$ with $\\operatorname{rank} \\hat{L} = \\mu$ and $\\operatorname{rank} \\hat{E} = \\delta$. Then the following are equal: (1) $\\tau^* = \\operatorname{rank} \\begin{bmatrix} \\hat{L} & e \\\\ 0 & \\hat{E} \\end{bmatrix}$; (2) $\\tau^* - \\mu - \\delta$ is the minimum of $\\operatorname{rank}(e - \\hat{L}E^{(1)} - L^{(2)}\\hat{E})$ over all $E^{(1)}, L^{(2)}$; (3) $\\tau^*$ is the minimum number of outer-product terms in an expansion $e = \\sum_{j=1}^{\\tau} L_j E_j$ with $L_j = \\hat{L}_j$ for $j = 1, \\dots, \\mu$ and $E_{\\mu+j} = \\hat{E}_j$ for $j = 1, \\dots, \\delta$.",
-   "plain": "命题10修正版：τ* 的三种刻画。相对原表单 claim_10 有两处修正，均恢复论文的隐含假设。其一，加入满秩假设 rank L̂ = μ 与 rank Ê = δ：约化方程 (25) I_UᵀL̂ = −I 迫使 L̂ 列满秩，方程 (26) 明写 rank Ê = δ，广义译码问题处亦明写 rank L̂ = μ、rank Ê = δ；无此假设命题为假（n=m=μ=1、δ=0、L̂=0、e=1 时第一式左边为 0 而右边为 1）。其二，外积展开项数 τ 须满足 μ+δ ≤ τ：原文第 3) 条要求前 μ 个位置与随后 δ 个值被固定，这些指标的存在预设 τ ≥ μ+δ；无此条件约束空洞（e=0、τ=0 即使第二式失败）。另注：印刷版写 Ê ∈ F_q^{δ×n} 疑似笔误，分块矩阵要求 δ×m，形式化按 δ×m。证明：第一式两次应用附录引理 14 的可达性（先消 L⁽²⁾ 再消 E⁽¹⁾）得极小残差，下界由分块因子分解；第二式由最优残差的秩因子分解构造 μ+δ+k 项外积展开，下界由分块矩阵经 τ 维中间空间的因子分解。已证明。"
+   "plain": "命题10修正版：τ* 的三种刻画。相对原表单 claim_10 有两处修正，均恢复论文的隐含假设。其一，加入满秩假设 rank L̂ = μ 与 rank Ê = δ：约化方程 (25) I_UᵀL̂ = −I 迫使 L̂ 列满秩，方程 (26) 明写 rank Ê = δ，广义译码问题处亦明写 rank L̂ = μ、rank Ê = δ；无此假设命题为假（n=m=μ=1、δ=0、L̂=0、e=1 时第一式左边为 0 而右边为 1）。其二，外积展开项数 τ 须满足 μ+δ ≤ τ：原文第 3) 条要求前 μ 个位置与随后 δ 个值被固定，这些指标的存在预设 τ ≥ μ+δ；无此条件约束空洞（e=0、τ=0 即使第二式失败）。另注：印刷版写 Ê ∈ F_q^{δ×n} 疑似笔误，分块矩阵要求 δ×m，形式化按 δ×m。证明：第一式两次应用附录引理 14 的可达性（先消 L⁽²⁾ 再消 E⁽¹⁾）得极小残差，下界由分块因子分解；第二式由最优残差的秩因子分解构造 μ+δ+k 项外积展开，下界由分块矩阵经 τ 维中间空间的因子分解。已证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8532,
+     "verdict": "problem",
+     "note": "The printed proposition says: \"Let $\\bm{e} \\in \\Fq^{n \\times m}$, $\\hat{L} \\in \\Fq^{n \\times \\mu}$ and $\\hat{E} \\in \\Fq^{\\delta \\times n}$.\" The block matrix and the expression $\\bm{e} - \\hat{L}E^{(1)} - L^{(2)}\\hat{E}$ require $\\hat{E}$ to have $m$ columns, so the printed $n$ is an evident misprint; the Lean uses $\\delta \\times m$ and silently corrects it. Under the rule that printed misprints must be preserved, this is a problem even though the correction is mathematically forced.",
+     "readback": "For every finite field F, natural numbers n,m, matrix e of size n×m, and matrices Lhat of size n×μ and Ehat of size δ×m whose ranks are μ and δ respectively, the rank of the block matrix [[Lhat,e],[0,Ehat]], minus μ+δ, equals the minimum rank of e - Lhat E1 - L2 Ehat over E1 and L2; moreover, that same block rank equals the minimum τ≥μ+δ for which e is a sum of τ rank-one outer products L_j E_j, with the first μ column factors fixed to the columns of Lhat and Ehat's rows fixed in positions μ+1,...,μ+δ.",
+     "at": "2026-12-21T02:02:55Z"
+    }
+   ]
   },
   "A8651.claim_1": {
    "original": "LCD[n, 2] <= floor(2n/3) for n >= 2, where LCD[n,k] is the maximum d such that a binary [n,k,d] LCD code exists (Definition 2.3).",
