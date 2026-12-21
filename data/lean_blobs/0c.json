@@ -51050,11 +51050,31 @@
   },
   "A8657.claim_2": {
    "original": "If p is prime and p does not divide |G| then nu_p(G) = 1 and sigma_p(G) = 1.",
-   "plain": "sylowNu p G is Nat.card (Sylow p G), which is 1 when the only Sylow p-subgroup is trivial. sylowSigma p G is p ^ (Nat.card G).factorization p, the p-part of |G|; by Sylow.card_eq_multiplicity this is the common order of the Sylow p-subgroups, and it is 1 when p does not divide |G|, matching the neutral convention."
+   "plain": "sylowNu p G is Nat.card (Sylow p G), which is 1 when the only Sylow p-subgroup is trivial. sylowSigma p G is p ^ (Nat.card G).factorization p, the p-part of |G|; by Sylow.card_eq_multiplicity this is the common order of the Sylow p-subgroups, and it is 1 when p does not divide |G|, matching the neutral convention.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper says: \"If p∉π(G), we use the neutral conventions Syl_p(G)={1}, ν_p(G)=1, σ_p(G)=1.\" The Lean statement captures the numerical parts of this convention under exactly the hypothesis p∤|G|; the definitions of sylowNu and sylowSigma retain the ordinary Sylow meanings when p divides |G|. No truncation or zero-denominator issue arises because p is prime and finite groups have positive order.",
+     "readback": "For every prime p and every finite group G such that p does not divide the order of G, the number of Sylow p-subgroups is 1 and their common order (the p-primary part of |G|) is 1.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_18": {
    "original": "For Q primes outside {2,3,5}, |A5 x C2 x E_Q| = 120 * product of q in Q, and the group is a counterexample (nonsolvable, not isomorphic to A5, gamma = 9/2) iff sum of 1/(q+1) over Q equals 4/9.",
-   "plain": "certGroup Q as in claim_9."
+   "plain": "certGroup Q as in claim_9.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper states: \"G(Q) is a counterexample to (1.2) if and only if Θ(Q)=4/9,\" and explicitly lists γ(G(Q))=9/2, G(Q) not isomorphic to A5, and nonsolvability as the certificate output. Lean spells out that counterexample condition as the conjunction of nonsolvability, nonisomorphism with A5, and gamma 9/2, and includes the printed order formula |G(Q)|=120M(Q). Both directions of the equivalence are present.",
+     "readback": "For every finite set Q of primes disjoint from {2,3,5}, the group G(Q)=A5×C2×∏_{q∈Q}C_q has order 120∏_{q∈Q}q, and G(Q) is nonsolvable, is not isomorphic to A5, and has gamma 9/2 if and only if ∑_{q∈Q}1/(q+1)=4/9.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8662.claim_13": {
    "original": "Let B_1,...,B_{floor(n/ell)} be disjoint ell-element subsets of [n]. The family of all unions of the B_i is a strong k-wise ell-eventown of size 2^{floor(n/ell)} for every k.",
@@ -51286,6 +51306,10 @@
   "A9149.claim_1": {
    "original": "Let \\boldsymbol{\\alpha}=(0,\\gamma^{\\delta}\\alpha_1,\\ldots,\\gamma^{\\delta}\\alpha_k) with 1\\leq\\delta\\leq q-1 and k\\mid q-1. Then \\dim(\\mathrm{Hull}_E(\\mathcal C))=\\begin{cases}1,&\\text{if }k=2t, p\\nmid k+2, \\gamma^{\\delta k}k+\\eta^2\\in\\mathbb F_q^* \\text{ and } \\gamma^{\\delta k}k+\\frac{k\\eta^2}{k+2}=0;\\text{ or }k\\neq2t\\text{ and }p\\mid k+2;\\0,&\\text{if }k=2t\\text{ and }p\\mid k+2;\\text{ or }k=2t\\text{ and }\\gamma^{\\delta k}k+\\eta^2=0;\\text{ or }k=2t,p\\nmid k+2, \\gamma^{\\delta k}k+\\eta^2\\in\\mathbb F_q^* \\text{ and } \\gamma^{\\delta k}k+\\frac{k\\eta^2}{k+2}\\in\\mathbb F_q^*;\\text{ or }k\\neq2t\\text{ and }p\\mid k+2.\\end{cases}",
    "plain": "沿用第5节的有限域设定：q 是奇素数幂，F 有 q 个元素、特征为 p，γ 生成 F 的非零元乘法群，k 整除 q−1，α_i=γ^(((q−1)/k)i)，t 在 1 到 k−1 之间，且各坐标缩放因子非零。对求值点 (0, γ^δ α₁,…,γ^δ α_k)，其中 1≤δ≤q−1，欧氏 hull 维数按印刷版所列条件取 0 或 1。印刷版把 k≠2t 且 p|(k+2) 同时列在维数 1 和维数 0 的条件中；Lean 按 cases 自上而下优先采用前一支（维数 1），并在 plain 中标明该处疑似笔误，可能原意是第一处应为 p∤(k+2)。"
+  },
+  "A9152.claim_1": {
+   "original": "Let \\boldsymbol{\\alpha}=(\\gamma^{s}\\alpha_{1},\\ldots,\\gamma^{s}\\alpha_{k},\\gamma^{t}\\alpha_{1},\\ldots,\\gamma^{t}\\alpha_{k}) and \\Delta_{2}=(\\gamma^{sk}+\\gamma^{tk})k. If 1\\leq s\\neq t\\leq q-1, k\\mid q-1, (q-1)/k\\nmid s-t and v_{2}(s-t)\\neq v_{2}(q-1)-v_{2}(k)-1, then \\dim(\\mathrm{Hull}_{E}(\\mathcal C))=\\begin{cases}1,&\\text{if }k=2t,p\\nmid 2k+1,\\Delta_{2}+\\eta^{2}\\in\\mathbb F_q^{*}\\text{ and }\\Delta_{2}+\\frac{2k\\eta^{2}}{2k+1}=0;\\text{ or }k\\neq 2t\\text{ and }p\\nmid 2k+1;\\0,&\\text{if }k=2t\\text{ and }p\\mid 2k+1;\\text{ or }k=2t\\text{ and }\\Delta_{2}+\\eta^{2}=0;\\text{ or }k=2t,p\\nmid 2k+1,\\Delta_{2}+\\eta^{2}\\in\\mathbb F_q^{*}\\text{ and }\\Delta_{2}+\\frac{2k\\eta^{2}}{2k+1}\\in\\mathbb F_q^{*};\\text{ or }k\\neq 2t\\text{ and }p\\mid 2k+1.\\end{cases}",
+   "plain": "沿用第5节的有限域和 MGRS 设定：q 是奇素数幂，F 有 q 个元素、特征为 p，γ 生成 F 的非零元乘法群，k 整除 q−1，α_i=γ^(((q−1)/k)i)，代码参数 t 满足 1≤t<k，坐标缩放因子均非零。对依次由 γ^sα_i、γ^tα_i 组成的 2k 个求值点（另含 MGRS 的一个修改坐标），并令 Δ₂=(γ^(sk)+γ^(tk))k；在原文给出的 s,t、整除与 2-adic valuation 前提下，欧氏 hull 维数按印刷版的 1/0 分支取值。印刷版用同一个 t 同时表示第二组求值点的指数和代码修改位置，Lean 照字面用同一变量，故这是原文符号复用导致的歧义；另有印刷版上下文不一致：第5节开头把 C 固定为 MGRS_{k+1,k}，而本定理的 α 明列 2k 个求值点；此处按本定理的 2k 点陈述，用 2k 个求值点加修改坐标构造矩阵。"
   }
  }
 }

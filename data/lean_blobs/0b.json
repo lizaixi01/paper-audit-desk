@@ -49295,11 +49295,31 @@
   },
   "A8657.claim_17": {
    "original": "For Q primes outside {2,3,5}, gamma(A5 x C2 x E_Q) - 9/2 = (sum of 1/(q+1)) - 4/9, with the three comparisons sum < 4/9, sum = 4/9, sum > 4/9 equivalent to gamma < 9/2, gamma = 9/2, gamma > 9/2 respectively.",
-   "plain": "Direct from Corollary 4.2."
+   "plain": "Direct from Corollary 4.2.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper states: \"Let Q be a finite set of primes disjoint from {2,3,5} and put E_Q=∏_{q∈Q}C_q. Then γ(A5×C2×E_Q)-9/2 = ∑_{q∈Q}1/(q+1) - 4/9.\" Lean preserves the exact strict inequalities and equality cases in the displayed trichotomy. The empty Q is permitted and gives a valid non-vacuous instance, and every denominator is positive.",
+     "readback": "For every finite set Q of primes disjoint from {2,3,5}, the group A5×C2×∏_{q∈Q}C_q satisfies gamma - 9/2 = ∑_{q∈Q}1/(q+1) - 4/9, with the corresponding strict and equality trichotomy for comparison with 4/9 and 9/2.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8657.claim_23": {
    "original": "D2(d) = 4(d-1)/(4d+1), D3(d) = 15(d-1)/(2(3d+1)), D5(d) = 5(d-1)/(5d+1); for d >= 1 the defects are nonnegative, vanish iff d = 1, and are strictly increasing in d; D2(2) = 4/9, D3(3) = 3/2, D5(5) = 10/13 with 4/9 < 10/13 < 3/2; the least nonzero values along prime powers are bounded below by these; and gamma(A5 x N) = 9/2 - D2(d_2) - D3(d_3) - D5(d_5) + new-prime sum with the corresponding criterion.",
-   "plain": "defect2/3/5 as in claim_19. The prime-power lower bounds are for exponents at least 1."
+   "plain": "defect2/3/5 as in claim_19. The prime-power lower bounds are for exponents at least 1.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8657,
+     "verdict": "ok",
+     "note": "The paper says “The three defects admit the closed forms” and, after defining R(N), that “Thus equality with 9/2 is equivalent to R(N)=D2(d2)+D3(d3)+D5(d5)”, with the stated positivity, monotonicity and minima. The Lean statement includes all these facts for d ≥ 1 and a, b, c ≥ 1. The printed explicit difference quotients follow algebraically from Lean's closed forms, so recording strict monotonicity does not weaken the mathematical content.",
+     "readback": "The three old-prime defects have the printed closed forms, are nonnegative for d ≥ 1, vanish for d ≥ 1 exactly at d = 1, and strictly increase when d increases; their values at 2, 3 and 5 give 4/9, 3/2 and 10/13 in that strict order, these are the respective minima over positive prime-power arguments, and for every finite nilpotent N the Sylow-integral value of A5 × N equals 9/2 minus the three relevant defects plus the sum of reciprocal new-prime contributions, with equality to 9/2 exactly when the new-prime sum equals the sum of defects.",
+     "at": "2026-12-21T06:49:36Z"
+    }
+   ]
   },
   "A8662.claim_7": {
    "original": "Let b_1,...,b_t be distinct {0,1}-vectors in a non-degenerate subspace W of F_ell^n such that (b_1.b_1)(b_i.b_j)=(b_1.b_i)(b_1.b_j) != 0 for every i,j. Then dim W >= 2*ceil(log2(t+1))-1.",
