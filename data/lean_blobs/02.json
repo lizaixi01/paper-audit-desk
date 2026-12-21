@@ -51052,6 +51052,34 @@
   "A8509.claim_1": {
    "original": "p. 3. Let $x$ be a real number such that $\\abs{x} \\le 1$. Let $v_1$, $v_2$, \\dots, $v_n$ be real numbers such that \\[ \\sum_{i = 1}^n v_i^2 \\le \\frac{2}{7} (1 + \\abs{x})^2 . \\] Let $a_1$, $a_2$, \\dots, $a_n$ be independent random signs. Let $Y$ be $\\sum_{i=1}^n a_i v_i$. Then \\[ \\Pr[ \\abs{x + Y} \\le 1 ] \\ge \\frac{37}{98} \\, . \\]",
    "plain": "任意有限实数列。在偏移量绝对值至多 1、平方和不超过指定界时，用正负配对和四次矩得到至少 37/98。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8509,
+     "verdict": "ok",
+     "note": "The paper states: “Let x be a real number such that |x| ≤ 1” and “Let v_1, ..., v_n be real numbers such that ∑ v_i^2 ≤ (2/7)(1+|x|)^2,” concluding Pr[|x+Y| ≤ 1] ≥ 37/98. The Lean claim matches all inequalities, including the non-strict bounds, and the finite averaging correctly represents independent random signs.",
+     "readback": "For every real number x and every finite list of real numbers v, if |x| ≤ 1 and the sum of the squares of the entries of v is at most (2/7)(1+|x|)^2, then the uniform average over all independent choices of signs of the indicator of |x + ∑ ε_i v_i| ≤ 1 is at least 37/98.",
+     "at": "2026-12-21T00:06:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8509,
+    "at": "2026-12-21T00:06:08Z",
+    "module": "Audit.A8509",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -51073,7 +51101,17 @@
   },
   "A8509.claim_5": {
    "original": "p. 10. [Khintchine's inequality] Let $p$ be a real number such that $p \\ge 2$. Let $v_1$, $v_2$, \\dots, $v_n$ be real numbers. Let $a_1$, $a_2$, \\dots, $a_n$ be independent random signs. Let $S$ be $\\sum_{i = 1}^n a_i v_i$. Then \\[ \\E(\\abs{S}^p) \\le B_p \\Bigl( \\sum_{i=1}^n v_i^2 \\Bigr)^{p/2} . \\]",
-   "plain": "任意实数 p≥2，B(p)=2^(p/2) Γ((p+1)/2)/√π，左侧为同一个独立符号分布下的绝对 p 阶矩。"
+   "plain": "任意实数 p≥2，B(p)=2^(p/2) Γ((p+1)/2)/√π，左侧为同一个独立符号分布下的绝对 p 阶矩。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8509,
+     "verdict": "ok",
+     "note": "The paper states: “Let p be a real number such that p ≥ 2” and E(|S|^p) ≤ B_p (∑ v_i^2)^(p/2), with the displayed formula for B_p. The Lean proposition matches the domain p ≥ 2, the exponentiation, and the Gamma-function constant; the allowed range avoids Gamma poles and negative-base power issues.",
+     "readback": "For every real p ≥ 2 and every finite list of real numbers v, the uniform average over independent signs of |∑ ε_i v_i|^p is at most B_p times the sum of the squared entries of v raised to the power p/2, where B_p = 2^(p/2) Γ((p+1)/2) / √π.",
+     "at": "2026-12-21T00:06:08Z"
+    }
+   ]
   },
   "A8526.claim_1": {
    "original": "Let n be the length of C_{alpha,beta}. Then C_{alpha,beta}^perp is an [n, n - ell^{m-1}(ell-1), 2] code, with the exceptional case ell = -1 (mod 3), m = 1, alpha = 0 and beta != 0 with j_beta in J \\ J'' where the dual code has d >= 3. At (ell, m) = (5, 1), alpha = beta = 0 (not the exceptional case), this claims a [0, -4, 2] code.",

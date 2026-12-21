@@ -47745,6 +47745,16 @@
   "A8502.claim_2": {
    "original": "p. 3. [Polynomial van der Waerden] Given a finite coloring of $\\mathbb{Z}^{\\ell}$, and some integer valued polynomials $p_1, \\cdots, p_k$ with $p_i(0)=0$, for any vectors $v_1, \\cdots, v_k$ there exist $n \\in \\mathbb{Z}$ and $u \\in \\mathbb{Z}^{\\ell}$ so that $u+p_i(n)v_i$ for $i \\le k$ are all the same color.",
    "plain": "任意有限族整值多项式，常数项为 0，任意整向量。按第 3 页的非退化约定取非零 n，证明实际取正整数。先在有理向量空间作多项式归纳，再利用整数平移与取整可交换。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8502,
+     "verdict": "problem",
+     "note": "The printed Theorem 2.3 says only that \"there exist n ∈ ℤ and u ∈ ℤ^l\" with no requirement that n be nonzero. The Lean proposition adds n ≠ 0, thereby excluding zero. This is the standard nontrivial formulation and avoids a trivial n = 0 choice, but it silently corrects what is printed and is therefore an as-printed mismatch.",
+     "readback": "For every positive l, k, r, every r-coloring f of ℤ^l, every list of k rational polynomials that are integer-valued on ℤ and vanish at 0, and every choice of integer vectors v_i, there exist a nonzero integer n, an integer vector u, and a color c such that f(u + p_i(n)·v_i) = c for every i.",
+     "at": "2026-12-21T00:06:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -47767,6 +47777,16 @@
   "A8502.claim_3": {
    "original": "p. 4. [Multidimensional Polynomial van der Waerden] Given a finite coloring of $\\mathbb{Q}^{\\ell}$, and some integer valued polynomials $p_1, \\cdots, p_k$ with $p_i(0)=0$, for any vectors $v_1, \\cdots, v_k$ there exist $n \\in \\mathbb{Z}$ and $u \\in \\mathbb{Q}^{\\ell}$ so that $u+\\sum c_ip_i(n)v_i$ for $i \\le k$ are all the same color, as the $c_i$'s range over all rational numbers with size at most $M$.",
    "plain": "所有坐标共用同一个非零 n 和同一平移向量。枚举约分后分子绝对值、正分母都不超过 M 的所有有理系数组合。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8502,
+     "verdict": "problem",
+     "note": "The paper's Theorem 2.4 says that \"there exist n ∈ ℤ and u ∈ ℚ^l\" and then quantifies over rational coefficients of size at most M. The Lean statement faithfully encodes the rational size bound and all coefficient choices, but again imposes n ≠ 0, which is absent from the printed theorem. This silently changes the printed statement to avoid its trivial n = 0 case.",
+     "readback": "For every positive l, k, r and every natural size bound m, every r-coloring f of ℚ^l, every list of k integer-valued rational polynomials vanishing at 0, and every choice of vectors v_i ∈ ℚ^l, there exist a nonzero integer n, u ∈ ℚ^l, and a color c such that for every tuple (a_i) of rationals each of size at most m, the point u + Σ a_i p_i(n)v_i has color c.",
+     "at": "2026-12-21T00:06:08Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -47789,6 +47809,34 @@
   "A8502.claim_6": {
    "original": "p. 13. The pattern $\\{dx, dx+d^2\\}$ is partition regular.",
    "plain": "按定理前的说明同时给出正整数版和非零有理数版。平方差的步长与首项共享因子 d，不能只证明存在同色平方差。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8502,
+     "verdict": "ok",
+     "note": "The paper says that expressions {dx, dx+d^2} are partition regular \"over ℚ, and also over ℕ,\" and then states Theorem 6.1: \"The pattern {dx, dx+d^2} is partition regular.\" The Lean proposition asserts both the natural-number and rational-number forms, with nonzero parameters as stipulated by the paper's convention, and asks only that the two displayed expressions have the same color.",
+     "readback": "For every finite coloring of the natural numbers, there exist positive d and x such that dx and dx+d² have the same color; and for every finite coloring of ℚ, there exist nonzero rational d and x such that dx and dx+d² have the same color.",
+     "at": "2026-12-21T00:06:08Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 8502,
+    "at": "2026-12-21T00:06:08Z",
+    "module": "Audit.A8502",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
