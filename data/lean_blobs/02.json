@@ -50233,6 +50233,30 @@
   "A8147.claim_6": {
    "original": "If $R' < R$, we have for all $t \\ge 0 $, $\\lambda_{\\min}\\mat{(H}(t)) \\ge \\frac{1}{2}\\lambda_0$, for all $r \\in [m]$, $\\norm{\\vect{w}_r(t)-\\vect{w}_r(0)}_2 \\le R'$ and $\\norm{\\vect{y}-\\vect{u}(t)}_2^2 \\le \\exp(-\\lambda_0 t)\\norm{\\vect{y}-\\vect{u}(0)}_2^2$.",
    "plain": "已证伪（继承 Lemma 3.3 中 $R'$ 漏掉因子 $2$ 的原稿错误）：在原文所定义的 $R' = \\frac{\\sqrt{n}\\|y - u(0)\\|_2}{\\sqrt{m}\\lambda_0}$ 与满足 Lemma 3.1/3.2 结论的 $R$ 下，即使满足 $\\|H(0)-H^\\infty\\|_2 \\le \\lambda_0/4$、$\\lambda_{\\min}(H(0)) \\ge \\frac{3}{4}\\lambda_0$ 及 $R' < R$，同样取 $n=d=1, m=16, x_1=1, y_1=1/4, R=1/2$（此时 $R' = 1/8 < 1/2 = R$，且半径 $R$ 内所有神经元符号不变、$H(W') \\equiv 3/8 > \\lambda_0/2$），在 $t = \\frac{8}{3}\\ln 8$ 时仍有 $|w_0(t) - w_0(0)| = 7/48 > 1/8 = R'$。若将 $R'$ 修正为 $2 R'$ 则命题成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8147,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 引理3.4在初始化和邻域谱控制事件内，R′严格小于有效半径R时，每个非负时刻同时有谱下界、逐行位移界与平方误差界。R在此由邻域性质约束。 The paper's Lemma 3.4 states: 'If R' < R, we have for all t >= 0, lambda_min(H(t)) >= (1/2) lambda_0, for all r in [m], ||w_r(t)-w_r(0)||_2 <= R' and ||y-u(t)||_2^2 <= exp(-lambda_0 t)||y-u(0)||_2^2.' The Lean statement keeps the strict inequality R' < R, the non-strict eigenvalue bound lambda_0/2, and all three conclusions; the perturbation hypotheses are the conclusions of Lemmas 3.1 and 3.2 that the paper's proof of Lemma 3.4 invokes, and the strict/non-strict inequalities in those hypotheses",
+     "readback": "For any positive n, d, m, any inputs x_i with squared norm 1, labels y, output weights a_r in {-1,1}, initial weights W0, a gradient-flow trajectory W(t) starting at W0, and any R > 0: if lambda_0 = lambda_min(H^inf) > 0, if ||H(0) - H^inf||_2 <= lambda_0/4 and lambda_min(H(0)) >= 3 lambda_0/4, and if every weight configuration W' within distance R of W0 (in the sense ||w_r(0) - w'_r|| <= R for all r) induces a Gram matrix with ||H(W') - H(0)||_2 < lambda_0/4 and lambda_min(H(W')) > lambda_0/2, then whenever R' := sqrt(n)||y-u(0)||/(sqrt(m) lambda_0) < R, for all t >= 0 we have lambda_min(H(t)) >= lambda_0/2, ||w_r(t) - w_r(0)|| <= R' for all r, and ||y - u(t)||^2 <= exp(-lambda_0 t)||y - u(0)||^2.",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8147,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8147",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -51119,6 +51143,34 @@
   "A8348.claim_3": {
    "original": "p. 5, ll. 363–373. Valid flags and spherical realization of the order complex.",
    "plain": "旗标判据对任意拟阵成立，见 flatCriterion。几何部分用正系数指标向量模常向量，和为零、平方和为一的球面截取。原文未单列无环假设。一个环加两个自由元素时，扇为空但去掉上下端的格非空。另证无环情形的完整几何实现、系数唯一性以及一般适用条件 realizesIff。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8348,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 定理1以最小权基覆盖全体为有效性，等价于权重旗各层均为平坦集。细分用去掉顶底的链和正层差坐标实现，并经平移缩放归一。正文没有排除环元。 The paper states: 'The weight class of a flag F is valid for M if and only if F is a flag of flats of M. Therefore, the fine subdivision of the Bergman complex B(M) is a geometric realization of Delta(L_M - {0-hat, 1-hat})'. The Lean's 'valid' (every element lies in some minimum-weight basis) matches 'M_w has no loops', 'flag w' matches the weight-class flag, and 'face' requires a nonempty chain of nonempty proper flats, matching the proper part of the lattice of flats. The realization clause en",
+     "readback": "For every natural number n and every matroid M on the ground set Fin n whose ground set is all of Fin n, two things hold. First, for every weight vector w, the minimum-weight bases of M have no loops (i.e. every element lies in some minimum-weight basis) if and only if every set X in the flag of w (the sets X such that w is strictly smaller on X than off X) is a flat of M. Second, the fine subdivision of the Bergman complex is a geometric realization of the order complex of the proper part of the lattice of flats: every normalized valid weight vector lies in the relative interior of the cell given by its flag, that cell is a chain of nonempty proper flats, the cells are disjoint in the sense that two vectors with the same cell have the same differences, and every such chain of flats is realized by a normalized valid weight vector whose flag is exactly that chain.",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ysuny1172",
+    "issue": 8348,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8348",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",
@@ -51141,6 +51193,30 @@
   "A8353.claim_9": {
    "original": "The following is true. Assuming $\\|s(t)-\\mathbf{1}g(t)\\|$ decays at a linear rate, then $\\|x(t)-\\mathbf{1}x^*\\|$ also decays at a linear rate. Assuming $\\|x(t)-\\mathbf{1}x^*\\|$ decays at a linear rate, then $\\|s(t)-\\mathbf{1}g(t)\\|$ also decays at a linear rate.",
    "plain": "在 Assumption 1 和 2（$\\alpha,\\beta>0$）与共识矩阵 $W$ 及固定步长 $\\eta > 0$（原命题与 Section 4.1–4.2 均未要求 $\\eta < 2/\\beta$）下，印刷版声称 $\\|s(t)-\\mathbf{1}g(t)\\|_F$ 线性衰减与 $\\|x(t)-\\mathbf{1}x^*\\|_F$ 线性衰减互相蕴含。该陈述在未加 $\\eta < 2/\\beta$ 时为假（已用 `refute_claim_9` 反驳）：取 $n=2,\\,N=1,\\,G=K_2,\\,W=\\begin{bmatrix}2/3 & 1/3\\\\1/3 & 2/3\\end{bmatrix}$（$\\sigma=1/3\\in(0,1)$），$f_1(x)=f_2(x)=\\frac{1}{2}\\|x\\|^2$（$\\alpha=\\beta=1$），$\\eta=2$，$x_1(0)=x_2(0)=1$，$x^*=0$，则 $x_i(t)=s_i(t)=g(t)=(-1)^t$，故 $\\|s(t)-\\mathbf{1}g(t)\\|_F=0$ 线性衰减而 $\\|x(t)-\\mathbf{1}x^*\\|_F=\\sqrt{2}$ 恒不衰减。加上附录证明第 55 行隐含调用 Lemma 10 所需的 $\\eta < 2/\\beta$ 后，该等价命题成立（已在辅助引理 `prop9_of_lt_two_div_beta` 中证明）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8353,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 命题9在光滑强凸目标和双随机共识迭代下，梯度跟踪误差与各节点至最优点的整体误差几何衰减互相推出。固定正步长，命题未另写步长上界。 The paper states: 'Assuming ‖s(t) − 1 g(t)‖ decays at a linear rate, then ‖x(t) − 1 x*‖ also decays at a linear rate' and the converse, under the standing assumptions that each f_i is α-strongly convex and β-smooth. The Lean proposition keeps both directions, the strong-convexity and smoothness hypotheses, the connected-graph and doubly-stochastic consensus-matrix hypotheses, and the existence of a minimizer xStar; the two norms are the same quantities (Frobenius norm of the stacked vectors, wit",
+     "readback": "For any positive number of agents n, any dimension N, any connected simple graph G on Fin n, any doubly stochastic consensus matrix W supported on G with positive diagonal, any positive α, β, η, any family of functions f_i that are β-smooth and α-strongly convex, any initial points x0 and any global minimizer xStar of the average objective, the following two implications hold: (1) if the gradient-estimation error, measured as the Frobenius norm of the vector whose i-th entry is s_i(t) minus the average of the local gradients at x_i(t), decays linearly in t, then the distance-to-optimizer error, measured as the Frobenius norm of the vector whose i-th entry is x_i(t) minus xStar, also decays linearly; and (2) conversely, if that distance-to-optimizer error decays linearly, then the gradient-estimation error decays linearly. Here 'decays linearly' means there exist C > 0 and κ in (0,1) with a(t) ≤ C κ^t for all t.",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8353,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8353",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",

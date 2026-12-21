@@ -48655,6 +48655,30 @@
   "A8192.claim_5": {
    "original": "For any filtration ${\\cal F}_{t-1}$ such that $\\Emu(t)$ is true, $\\ExR{\\Delta_{a(t)}(t) \\condR {\\cal F}_{t-1}} \\le \\frac{3\\tdev}{\\probt} \\ExR{s_{a(t)}(t) \\condR {\\cal F}_{t-1}} + \\frac{2 \\tdev}{\\probt t^2}$.",
    "plain": "按原文（$R \\ge 0, t \\ge 1, 0 < \\delta < 1$）表述：在任意使 $E^\\mu(t)$ 成立的过滤 $\\mathcal{F}_{t-1}$ 下，单步条件期望遗憾受 $\\frac{3g_t}{p} \\mathbb{E}[s_{a(t)}(t) \\mid \\mathcal{F}_{t-1}] + \\frac{2g_t}{pt^2}$ 控制。注：该印刷版命题实为假命题——在与 Lemma 3 相同的可实现无噪反例（$R=10^{-5} > 0, d=2, N=2, T=10^5, \\delta=1/2$）中，$\\mathbb{E}[\\Delta_{a(T)}(T) \\mid \\mathcal{F}_{T-1}] \\ge 0.9999$，而右端不超过 $0.8$（实际约 $0.607$）。（在 $R \\ge 1$ 条件下 Lemma 3、4、5 均成立。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8192,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 引理4在估计事件内，所选臂均值差的条件期望至多为其尺度条件期望乘3g/p再加2g/(pt²)。两项均用当轮参数，条件取抽样前信息。 The paper states: 'For any filtration F_{t-1} such that Emu(t) is true, E[Delta_{a(t)}(t) | F_{t-1}] <= (3 g_t / p) E[s_{a(t)}(t) | F_{t-1}] + 2 g_t / (p t^2).' The Lean matches the coefficients, the conditioning on Emu(t), and the non-strict inequality.",
+     "readback": "Under the same setup and v(t) = R sqrt(9 d log(t/delta)), for every 1 <= t <= T, almost surely on Emu(t), the conditional expectation given F_{t-1} of Delta_{a(t)}(t) is at most (3 g_t / p) times the conditional expectation of s_{a(t)}(t) plus 2 g_t / (p t^2).",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8192,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8192",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",

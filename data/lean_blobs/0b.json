@@ -49199,6 +49199,34 @@
   "A8486.claim_17": {
    "original": "p. 16. For a LID, infinitely many monochromatic (s+1)-tuples with products and polynomial shifts.",
    "plain": "第 7 节明说包括所有域。保留“无限多”这一表述，二元域中已无从取得无限多个定长元组。此边界不涉及无限整环。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8486,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 定理7.5对大理想整环的有限染色要求有同色的无穷多组元组。每个前缀乘积加对应连续段的函数值及总乘积都须同色。末变量乘多项式编码零常数项，原文未排除有限域。 The paper states: 'Let R be a LID, let s∈N and, for each i=1,…,s, let F_i be a finite set of functions R^i→R such that for all f∈F_i and any x_1,…,x_{i-1}∈R, the function x↦f(x_1,…,x_{i-1},x) is polynomial with 0 constant term. Then for any finite coloring of R there exists a color C⊂R and (infinitely many) (s+1)-tuples x_0,…,x_s∈R such that {x_0⋯x_s}∪{x_0⋯x_j+f(x_{j+1},…,x_i):0≤j<i≤s, f∈F_{i-j}}⊂C.' The Lean encodes exactly this: LID as finite additive index of every nonzero element, s ≥ 1, fin",
+     "readback": "For every commutative ring R that is an integral domain and satisfies the LID condition (every nonzero a has finite additive index, i.e. R/aR is finite), for every s ≥ 1, every family F assigning to each i ≥ 1 a finite set of functions R^i → R, and every finite coloring f : R → Fin k with k ≥ 1, there is a color c such that infinitely many pairs (x, (x_1,…,x_s)) satisfy the pattern: x ∈ color c, and recursively for each position, for every prefix v of the remaining tuple and every n, for every g in F(|v|+1), the element x + n·(g v)(n) lies in color c, with x replaced by x·y at each step. In other words, the set {x_0⋯x_s} ∪ {x_0⋯x_j + f(x_{j+1},…,x_i)} is monochromatic, with infinitely many tuples.",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ysuny1172",
+    "issue": 8486,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8486",
+    "name": "refute_claim_17",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",

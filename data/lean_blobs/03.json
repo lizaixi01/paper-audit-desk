@@ -47121,6 +47121,30 @@
   "A8192.claim_2": {
    "original": "For all $t$, $0<\\delta<1$, $\\Pr(\\Emu(t)) \\ge 1-\\frac{\\delta}{t^2}$. And, for all possible filtrations ${\\cal F}_{t-1}$, $\\Pr(\\Etheta(t) | {\\cal F}_{t-1}) \\ge 1-\\frac{1}{t^2}$.",
    "plain": "按原文（未限制 $d \\ge 2$）表述：对所有 $t \\in [1, T]$ 及 $0 < \\delta < 1$，事件 $E^\\mu(t)$ 发生概率至少 $1 - \\delta/t^2$，且给定任意过滤 $\\mathcal{F}_{t-1}$ 后事件 $E^\\theta(t)$ 条件概率至少 $1 - 1/t^2$。注：该印刷版命题实为假命题——第 1 部分继承了 Lemma 8 在 $d=1$ 处用 $d\\ln(1/\\delta')$ 替代 $2\\ln(1/\\delta')$ 的错误，取 $d=1, N=1, R=1, \\mu=0, b_1(\\tau)=1, \\eta_\\tau \\stackrel{\\mathrm{i.i.d.}}{\\sim} \\mathcal{N}(0,1), t=10^8, \\delta=10^{-8}$ 时 $\\Pr(\\neg E^\\mu(t)) > \\delta/t^2$（放大超 900 倍）。（第 2 部分对所有 $d, N, t \\ge 1$ 成立，第 1 部分对所有 $d \\ge 2$ 成立，均已在本文件辅助引理中证出。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8192,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 引理1对每轮的全臂估计事件给出无条件下界1−δ/t²，对抽样事件给出给定历史及本轮上下文的下界1−1/t²。条件概率按几乎处处解释，两种误差半径不同。 The paper states: 'For all t, 0<delta<1, Pr(Emu(t)) >= 1 - delta/t^2. And, for all possible filtrations F_{t-1}, Pr(Etheta(t) | F_{t-1}) >= 1 - 1/t^2.' The Lean matches both bounds, uses the paper's definitions of ell_t, v_t, g_t and the min-form logdev, and keeps the conditional-probability form as an almost-sure statement about the conditional expectation. The t = 1 case is harmless since log 1 = 0 and the bounds remain meaningful.",
+     "readback": "For every d, N, T, R, delta and every probability space carrying a LinearContextualTS structure (with d, N positive, 0 <= R, 0 < delta < 1, sub-Gaussian rewards, unit-norm contexts and mu, and the algorithm's sampling rule), if the sampling standard deviation v(t) equals R sqrt(9 d log(t/delta)) for all 1 <= t <= T, then for every such t: the probability that the event Emu(t) holds (for all arms i, |b_i(t)^T muHat(t) - b_i(t)^T mu| <= ell_t * s_i(t)) is at least 1 - delta/t^2, and almost surely the conditional probability given F_{t-1} that Etheta(t) holds (for all arms i, |theta_i(t) - b_i(t)^T muHat(t)| <= min(sqrt(4 d log t), sqrt(4 log(tN))) * v(t) * s_i(t)) is at least 1 - 1/t^2.",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8192,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8192",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -47491,6 +47515,34 @@
   "A8337.claim_4": {
    "original": "p. 4, ll. 234–240. Weighted sum for fixed m,f.",
    "plain": "按原文的 5(f−m) 和整数指数计。取 m=2,f=1，右端为负。另证 f<m 且该类非空时，只能是普通半群，其权重恰为 φ。这一边界不推翻主定理。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8337,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 引理3固定重数和Frobenius数，按强下降半群求和，权为黄金比的有效生成元数减亏格次幂。右端保留5(f−m)及指数f−m−1，未补f大于m的限制。 The paper's Lemma 3 (main lemma) states: 'Let S(m, f) be the set of all strongly descended numerical semigroups having multiplicity m and Frobenius number f. Then sum_{Lambda in S(m,f)} phi^{-g(Lambda) + h(Lambda)} <= 5 (f - m) (1.618/phi)^{f - m - 1}.' The Lean claim matches this: the exponent h(A) - |A| equals -g + h since the genus is the number of gaps, the constant 1.618 is kept as printed, and the bound is non-strict. The extra hypotheses 0 < u and 0 < f are harmless (a numerical semigroup",
+     "readback": "For all natural numbers u and f with u > 0 and f > 0, the sum over all finite sets A of natural numbers with A contained in {1,...,f}, A containing no 0 and closed under addition of non-members (i.e. a numerical semigroup's gap set), A strongly descended, multiplicity m(A) = u and Frobenius number F(A) = f, of phi raised to the integer (h(A) - |A|), is at most 5*(f - u)*(1.618/phi)^(f - u - 1), where h(A) is the number of effective generators of A and phi is the golden ratio.",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ysuny1172",
+    "issue": 8337,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8337",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",
@@ -47559,6 +47611,34 @@
   "A8348.claim_5": {
    "original": "p. 9, ll. 905–916 and 981–987. Ultrametrics and the Bergman fan of K_n.",
    "plain": "完全图的图拟阵用定向关联矩阵的列表示。按定义允许实值且对所有 i,j,k 检验。两点间取 −1，重复下标时不满足强三角不等式。另证互异三角形版本 fanIff 对任意实权成立，允许重复时恰须再要求距离非负，见 repeatIff。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8348,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 定理3对对角为零的实对称相异度，三点最大距离至少出现两次等价于完全图每条边都在某棵最小权生成树内。原定义量化全部三元组，包括重复下标。 The paper states: 'A dissimilarity map delta: [n] x [n] -> R is an ultrametric if and only if the corresponding weight vector on the edges of K_n is in the Bergman fan B~(K_n)'. The Lean keeps the dissimilarity hypotheses (zero diagonal, symmetry), uses the standard equivalent form of the ultrametric inequality (d(i,j) <= max(d(i,k), d(j,k))), and defines the Bergman fan membership as 'valid', i.e. the minimum-weight bases have no loops, which is exactly the paper's definition of the Bergman fan",
+     "readback": "For every natural number n and every symmetric dissimilarity map d on Fin n with zero diagonal, d is an ultrametric (for all i, j, k, d(i,j) is at most the maximum of d(i,k) and d(j,k)) if and only if the weight vector on the edges of the complete graph K_n given by the edge weights d(i,j) lies in the Bergman fan of the graphic matroid of K_n, i.e. the minimum-weight spanning trees of K_n have no loops (every edge belongs to some minimum-weight spanning tree).",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ysuny1172",
+    "issue": 8348,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8348",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",

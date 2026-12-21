@@ -48360,6 +48360,34 @@
   "A8366.claim_2": {
    "original": "p. 3, lines 196–203. Both stability assertions for 1≤s≤n/k.",
    "plain": "原文把近完全型也写到 s=n/k。取 k=3、n=3s，完全超图满足近完全型前提，但没有足够顶点容纳定义要求的 3s+2 点团。反例对任意正容差和任意大 s 都成立。主定理采用不同范围。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8366,
+     "verdict": "ok",
+     "note": "[DeepSeek / deepseek-v4.1-flash + OpenAI / GPT-6 双审一致，核对翻译] 引理2固定k至少为3后统一选容差和规模阈值，对匹配数恰为s的最大边数超图，分别由近覆盖和近团推出精确覆盖族及ks+k−1点完全子图加孤立点族。 The paper states: 'For every k >= 3 there exist eps > 0 and n_0 such that for every n >= n_0, 1 <= s <= n/k, and G in M_k(n,s) the following holds: (i) if G in Cov_k(n,s;eps), then G in Cov_k(n,s); (ii) if G in Cl_k(n,s;eps), then G in Cl_k(n,s).' The Lean proposition matches this exactly: the quantifier order (k, then eps and N, then n, s, G), the bounds 3 <= k, 1 <= s, k*s <= n, and the two implications with the same eps are all preserved. The definitions of nearlyCovered (at most eps*|E| unco",
+     "readback": "For every natural number k with k at least 3, there exist a real eps > 0 and a natural number N such that for every n at least N, every natural number s with 1 <= s and k*s <= n, and every 3-uniform... rather, every k-uniform hypergraph G on the vertex set Fin n that is optimal (uniform of edge size k, maximum matching size exactly s, and of maximum edge count among all such hypergraphs), the following two implications hold: if G has a set S of s vertices covering all but at most eps times the number of edges of G, then G is exactly the full covering hypergraph determined by some s-set; and if G contains a complete k-uniform subhypergraph on a vertex set T with (1-eps)*k*s <= |T|, then G is exactly the complete k-uniform hypergraph on a set of size k*s+k-1 (plus isolated vertices).",
+     "at": "2026-12-21T04:27:54Z"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ysuny1172",
+    "issue": 8366,
+    "at": "2026-12-21T04:27:54Z",
+    "module": "Audit.A8366",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",
