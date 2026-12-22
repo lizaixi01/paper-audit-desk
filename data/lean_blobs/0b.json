@@ -29747,7 +29747,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -50082,11 +50082,23 @@
   },
   "A9153.claim_1": {
    "original": "Let \\gcd(3k,q)=1 and \\boldsymbol{\\alpha}=(\\gamma^{\\mu}\\alpha_1,\\ldots,\\gamma^{\\mu}\\alpha_k,\\gamma^{\\mu+1}\\alpha_1,\\ldots,\\gamma^{\\mu+1}\\alpha_k,\\gamma^{\\mu+2}\\alpha_1,\\ldots,\\gamma^{\\mu+2}\\alpha_k), where 1\\leq\\mu\\leq q-1, and \\Delta_{\\mu}=(\\gamma^{\\mu k}+\\gamma^{(\\mu+1)k}+\\gamma^{(\\mu+2)k})k. If 1\\leq s\\neq t\\leq q-1, k\\mid q-1 and q-1\\notin\\{k,2k,3k\\}, then \\dim(\\mathrm{Hull}_E(\\mathcal C))=1 if k=2t, p\\nmid 3k+1, \\Delta_{\\mu}+\\eta^2\\in\\mathbb F_q^* and \\Delta_{\\mu}+\\frac{3k\\eta^2}{3k+1}=0, or if k\\neq2t and p\\nmid 3k+1; and it is 0 if k=2t and p\\mid 3k+1, or k=2t and \\Delta_{\\mu}+\\eta^2=0, or k=2t, p\\nmid 3k+1, \\Delta_{\\mu}+\\eta^2\\in\\mathbb F_q^* and \\Delta_{\\mu}+\\frac{3k\\eta^2}{3k+1}\\in\\mathbb F_q^*, or k\\neq2t and p\\mid 3k+1.",
-   "plain": "沿用第5节固定的 MGRS 设定（q 为奇素数幂，F 有 q 个元素且特征为 p，γ 的阶为 q−1，k 整除 q−1，α_i=γ^(((q−1)/k)i)，代码修改位置参数 t 在 1 到 q−1 之间，各 v 坐标非零）。在印刷版给出的三组 3k 个求值点 γ^μ α_i、γ^(μ+1) α_i、γ^(μ+2) α_i（1≤μ≤q−1）及 gcd(3k,q)=1、q−1 不等于 k、2k、3k 的条件下，欧氏 hull 维数按列出的条件取 1 或 0；Lean 用 Gram 矩阵秩亏 k−rank(GGᵀ) 表示该维数。印刷版此处写有 1≤s≠t≤q−1，但 s 在三组求值点和结论中均未使用，属于疑似笔误；为忠实照印刷版，Lean 保留 s、t 的量化及这些不等式前提。 另需指出原文第5节开头把 C 固定为 MGRS_{k+1,k}，而 Theorem 5.4 写出的 α 向量有 3k 个点；Lean 按该定理局部写明的三组点构造长度 3k+1 的矩阵。"
+   "plain": "沿用第5节固定的 MGRS 设定（q 为奇素数幂，F 有 q 个元素且特征为 p，γ 的阶为 q−1，k 整除 q−1，α_i=γ^(((q−1)/k)i)，代码修改位置参数 t 在 1 到 q−1 之间，各 v 坐标非零）。在印刷版给出的三组 3k 个求值点 γ^μ α_i、γ^(μ+1) α_i、γ^(μ+2) α_i（1≤μ≤q−1）及 gcd(3k,q)=1、q−1 不等于 k、2k、3k 的条件下，欧氏 hull 维数按列出的条件取 1 或 0；Lean 用 Gram 矩阵秩亏 k−rank(GGᵀ) 表示该维数。印刷版此处写有 1≤s≠t≤q−1，但 s 在三组求值点和结论中均未使用，属于疑似笔误；为忠实照印刷版，Lean 保留 s、t 的量化及这些不等式前提。 另需指出原文第5节开头把 C 固定为 MGRS_{k+1,k}，而 Theorem 5.4 写出的 α 向量有 3k 个点；Lean 按该定理局部写明的三组点构造长度 3k+1 的矩阵。",
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9154.claim_1": {
    "original": "For any indeterminate x with 1-x^j≠0 (i=1,...,n), let I={1,x,x^2,...,x^(n-1)}, then σ_i(I)=x^(i(i-1)/2) ∏_{j=1}^i (1-x^(n-i+j))/(1-x^j) (i=1,...,n).",
-   "plain": "对任意域 F、元素 x 及正整数 n，只要对每个 j=1,...,n 都有 1-x^j 非零，则对每个 i=1,...,n，集合 I={1,x,...,x^(n-1)} 的 i 阶初等对称多项式等于 x^(i(i-1)/2) 乘以 j=1,...,i 的各项 (1-x^(n-i+j))/(1-x^j) 之积。Lean 中用 Fin n 上的幂值按指标求和定义初等对称多项式；非零条件保证这些幂值互异，因此与论文的集合写法一致。原文条件括号写成 1-x^j≠0(i=1,...,n)，指标字母 j/i 不一致；按条件左侧的 j 作为被遍历指数解释。"
+   "plain": "对任意域 F、元素 x 及正整数 n，只要对每个 j=1,...,n 都有 1-x^j 非零，则对每个 i=1,...,n，集合 I={1,x,...,x^(n-1)} 的 i 阶初等对称多项式等于 x^(i(i-1)/2) 乘以 j=1,...,i 的各项 (1-x^(n-i+j))/(1-x^j) 之积。Lean 中用 Fin n 上的幂值按指标求和定义初等对称多项式；非零条件保证这些幂值互异，因此与论文的集合写法一致。原文条件括号写成 1-x^j≠0(i=1,...,n)，指标字母 j/i 不一致；按条件左侧的 j 作为被遍历指数解释。",
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9178.claim_1": {
    "original": "If for any $i \\neq j$, $\\vect{x}_i \\not \\parallel \\vect{x}_j$, then $\\lambda_0 > 0$.",
