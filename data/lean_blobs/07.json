@@ -37760,6 +37760,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T07:15:26Z",
      "issue": 4346
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-22T11:13:59Z",
+     "issue": 4346
     }
    ],
    "result": {
@@ -39402,20 +39410,28 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "0d1ee36a34e408dc5cda2b8b2a4ea329afc9ce65ee27422264e286cdc4d28cc9",
-     "vote": {
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
       "equivalent": false,
       "matches": "second",
       "difference": "The first statement binds `∀ F k U e, Zed F k → cOp F → Uni U e → isMax U e → weakC U e → ...` with no restriction on e, whereas the second binds `... → ⊥ < e → e < ⊤ → unitOp U e → weakCont U e → ...`. The first therefore includes e = ⊥ and e = ⊤, which the second excludes. (The second's `x < e → e < y → U x y = max x y` is equivalent to `isMax U e` once commutativity in `Uni`/`unitOp` is used.)",
       "why": "Lemma 4.2 assumes `U∈\\mathcal{U}_{\\max}\\cap\\mathcal{WCU}` with neutral element e; the paper defines the continuous underlying t-norm and t-conorm only for `e∈(0,1)`, so WCU excludes the endpoints. The second statement explicitly records `⊥ < e` and `e < ⊤`, while the first silently allows them.",
       "provider": "peer",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A5075s14.claim_1 adds the hypotheses `⊥ < e → e < ⊤` (line 253: `⊥ < e → e < ⊤ → unitOp U e → weakCont U e`), whereas Audit.A5075.claim_14 omits them (line 190: `∀ F k U e, Zed F k → cOp F → Uni U e → isMax U e → weakC U e → ...`). In particular, when e = k = 0, F = min, and U = max, CDl F U holds while maxCases F U k e fails because it requires e < k.",
+      "why": "Lemma 4.2 assumes \"a uninorm $U\\in U_{\\max}\\cap\\mathcal{WCU}$ with neutral element $e$\", and Section 2 defines $\\mathcal{WCU}$ as uninorms \"that are with a continuous underlying t-norm and t-conorm\", where the underlying t-norm $T_U$ and t-conorm $S_U$ (and $E$) are defined \"With any uninorm $U$ with neutral element $e\\in(0,1)$\". Hence $e\\in(0,1)$ is part of the printed hypothesis $U\\in U_{\\max}\\cap\\mathcal{WCU}$, which Audit.A5075s14.claim_1 preserves via `⊥ < e → e < ⊤` and Audit.A5075.claim_14 omits.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
      }
-    }
+    ],
+    "at": "2026-12-22T11:13:59Z",
+    "rule": 2
    }
   },
   "A5075.claim_24": {

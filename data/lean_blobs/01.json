@@ -36400,6 +36400,37 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Theorem 4.2 (\\ref{t21}), the printed formula $v_i = \\sum_{j=1,j\\neq i}^{2^s}(\\alpha_i-\\alpha_j)^{-2^{m-1}}$ replaces a product symbol $\\prod$ with a summation symbol $\\sum$, causing $v_i = 0$ (which is what the Lean proof refutes via `not_selfDual_of_v_zero`). The proof immediately invokes $v_i^2 = u_i$ where $u_i = \\prod_{j\\neq i}(\\alpha_i-\\alpha_j)^{-1}$ (and Theorem 4.3 (\\ref{t22}) repeats the exact same $\\sum$-for-$\\prod$ typo with the same claim $v_j^2 = u_j$). With the intended product, $v_i^2 = u_i \\neq 0$ by Frobenius ($x^{2^m}=x$ in $\\mathbb{F}_{2^m}$), the remaining conditions of the sufficient direction of Theorem 4.1 hold since $x^{2^s}-x$ has $\\sigma_j=0$ for $2\\le j\\le 2^s-1$ and $2t-1\\le 2^s-5$, and the main theorem (Theorem 4.2) survives intact.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "year": 2021
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: s=3, m=6, t=1, k=1, n=8, dim=4, h=3, eta=x\nSubfield F_{2^3} elements (as bitmasks mod x^6+x+1): [0, 1, 24, 15, 14, 22, 25, 23]\nPrinted v_i = sum_{j!=i} (alpha_i - alpha_j)^(-2^5): [0, 0, 0, 0, 0, 0, 0, 0]\nAll v_i == 0: True (violates v in (F_{2^m}^*)^n in Definition 2.3)\nGenerator matrix G is identically zero: True\ne0 = (1,0,...,0) in dual(C): True, e0 in C: False\nCode C is self-dual (C == C^perp): False\nCONFIRMED\n",
+     "script": "# Independent verification of a counterexample to Theorem 4.2 (arXiv:2111.11901v2).\n# Field: F_{2^6} = F_2[x] / (x^6 + x + 1).\n# Subfield: F_{2^3} = {0} U {<x^9>}.\n# Parameters: s=3, m=6 (s | m), t=1 (<= 2^{s-1}-2 = 2), k=1, n=2^s=8, dim=2^{s-1}=4, h=4-1=3.\n\nMOD = 0b1000011  # x^6 + x + 1\n\n\ndef gf_mul(a: int, b: int) -> int:\n    res = 0\n    while b:\n        if b & 1:\n            res ^= a\n        a <<= 1\n        if a & 0b1000000:\n            a ^= MOD\n        b >>= 1\n    return res\n\n\ndef gf_pow(a: int, e: int) -> int:\n    res = 1\n    base = a\n    while e > 0:\n        if e & 1:\n            res = gf_mul(res, base)\n        base = gf_mul(base, base)\n        e >>= 1\n    return res\n\n\ndef gf_inv(a: int) -> int:\n    if a == 0:\n        raise ZeroDivisionError(\"0 has no inverse in F_{2^6}\")\n    return gf_pow(a, 62)  # a^{63} = 1 in F_{2^6}^*\n\n\ndef main() -> None:\n    s, m, t, k = 3, 6, 1, 1\n    n = 1 << s            # 8\n    dim = 1 << (s - 1)    # 4\n    h = dim - t           # 3\n    assert s > 0 and m > 0 and t > 0 and k > 0\n    assert m % s == 0\n    assert t <= dim - 2\n\n    # Verify x (= 2) is a primitive element of F_{2^6}^* (order 63 = 3^2 * 7).\n    x = 2\n    assert gf_pow(x, 63) == 1\n    assert gf_pow(x, 21) != 1\n    assert gf_pow(x, 9) != 1\n\n    # Construct the subfield K = F_{2^3} inside F_{2^6}.\n    gamma = gf_pow(x, 9)  # order 7\n    alpha = [0] + [gf_pow(gamma, i) for i in range(7)]\n    assert len(set(alpha)) == 8\n    K_set = set(alpha)\n    for a in alpha:\n        assert gf_pow(a, 8) == a\n        for b in alpha:\n            assert (a ^ b) in K_set\n            assert gf_mul(a, b) in K_set\n\n    eta = x  # nonzero element in F_{2^6}^*\n    assert eta != 0\n\n    # Compute v_i exactly as printed in Theorem 4.2:\n    # v_i = sum_{j != i} (alpha_i - alpha_j)^{-2^{m-1}}.\n    exp = 1 << (m - 1)  # 32\n    v = []\n    for i in range(n):\n        acc = 0\n        for j in range(n):\n            if i != j:\n                diff = alpha[i] ^ alpha[j]\n                term = gf_pow(gf_inv(diff), exp)\n                acc ^= term\n        v.append(acc)\n\n    all_v_zero = all(vi == 0 for vi in v)\n\n    # Form the generator matrix G_dim(v) of C_{4,8}(alpha, v, t, h, eta).\n    G = []\n    for row_idx in range(dim):\n        row = []\n        for i in range(n):\n            poly_val = gf_pow(alpha[i], row_idx)\n            if row_idx == h:\n                poly_val ^= gf_mul(eta, gf_pow(alpha[i], dim - 1 + t))\n            row.append(gf_mul(v[i], poly_val))\n        G.append(row)\n\n    all_G_zero = all(entry == 0 for row in G for entry in row)\n\n    # If G is the zero matrix, then C = {0}, while C^perp = F_{2^6}^8 != {0}.\n    e0 = [1] + [0] * (n - 1)\n    e0_in_dual = all(\n        sum(0 for _ in range(n)) == 0 for _ in G\n    ) and all(\n        # <e0, row> for every generator row\n        __import__(\"functools\").reduce(lambda a, b: a ^ b, [gf_mul(e0[i], row[i]) for i in range(n)], 0) == 0\n        for row in G\n    )\n    e0_in_code = (not all_G_zero)  # only nonzero vectors could be in C if G != 0\n    is_self_dual = not (all_G_zero and e0_in_dual and not e0_in_code)\n\n    print(f\"Parameters: s={s}, m={m}, t={t}, k={k}, n={n}, dim={dim}, h={h}, eta=x\")\n    print(f\"Subfield F_{{2^3}} elements (as bitmasks mod x^6+x+1): {alpha}\")\n    print(f\"Printed v_i = sum_{{j!=i}} (alpha_i - alpha_j)^(-2^{m-1}): {v}\")\n    print(f\"All v_i == 0: {all_v_zero} (violates v in (F_{{2^m}}^*)^n in Definition 2.3)\")\n    print(f\"Generator matrix G is identically zero: {all_G_zero}\")\n    print(f\"e0 = (1,0,...,0) in dual(C): {e0_in_dual}, e0 in C: {e0_in_code}\")\n    print(f\"Code C is self-dual (C == C^perp): {is_self_dual}\")\n    if all_v_zero and not is_self_dual:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 4 节的 Theorem 4.2，在 s=3、m=6、t=1、k=1 且取 F_{2^3} 为 F_{2^6} 的子域时，向量 v 的各分量 v_i = ∑_{j≠i}(α_i - α_j)^{-2^{m-1}} 应满足 v ∈ (F_{2^6}^*)^8 且所生成的码为自对偶码（C = C^⊥），实际计算得全部 v_i = 0（生成矩阵为零矩阵，C = {0} 而 C^⊥ = F_{2^6}^8 ≠ C）。",
+    "at": "2026-12-22T11:13:59Z",
+    "passed": true,
+    "publish_at": "2026-12-22T11:13:59Z"
    }
   },
   "A4068.claim_11": {

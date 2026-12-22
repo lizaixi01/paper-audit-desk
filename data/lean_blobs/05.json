@@ -39448,20 +39448,28 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "a4b0f41156615db3c08b68810e620616e4c68caec4529f2b6a40484d79c85383",
-     "vote": {
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
       "equivalent": false,
       "matches": "second",
       "difference": "The first has `Zed F k → cOp F → Uni U e → isMax U e → weakC U e → CDr F U` with no properness condition on `e`, whereas the second inserts `⊥ < e → e < ⊤` before `unitOp U e → weakCont U e`. The one-sided absorption in `Zed` versus both sides in `relaxed`, and `isMax` versus the one-quadrant maximum condition, are equivalent using monotonicity/commutativity.",
       "why": "The printed theorem assumes `U∈U_{\\max}\\cap\\mathcal{WCU}` with neutral element `e`, and WCU is defined following the paper's standing `e∈(0,1)` setting as having a continuous underlying t-norm and t-conorm. Thus `⊥ < e` and `e < ⊤` are part of the printed hypothesis, as stated only by the second Lean version.",
       "provider": "strong",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A5075s10.claim_1 adds the hypotheses `⊥ < e → e < ⊤ →` (requiring the neutral element `e` to lie in `(0, 1)`), whereas Audit.A5075.claim_10 quantifies over all `e : Pt` (`[0, 1]`) with no strict bounds on `e`.",
+      "why": "Theorem 4.5 assumes `$U\\in U_{\\max}\\cap\\mathcal{WCU}$ a uninorm with neutral element $e$`, and in Section 2 the paper defines the underlying t-norm `$T_U$`, underlying t-conorm `$S_U$` (dividing by `$e$` and `$1-e$`), and hence `$\\mathcal{WCU}$` only 'With any uninorm $U$ with neutral element $e\\in(0,1)$'. Audit.A5075s10.claim_1 captures this standing requirement with `⊥ < e → e < ⊤`, whereas Audit.A5075.claim_10 omits it and allows the degenerate cases `e = 0` and `e = 1`.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
      }
-    }
+    ],
+    "at": "2026-12-22T11:13:59Z",
+    "rule": 2
    }
   },
   "A5111.claim_3": {
