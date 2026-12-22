@@ -577,6 +577,25 @@ def review():
           next='python3 desk.py mine --json')
 
 
+PCC_PROBLEM_ACTIONS = (
+    'MISFORMALIZED', 'REJECT_UNANNOTATED_REPAIR',
+    'REJECT_BOUNCE_LIMIT_EXCEEDED', 'REJECT_MISSING_CERT',
+)
+
+
+def valid_pcc_review(r):
+    """PCC v5.1 无人工终裁复核记录：核对 Lean 语义忠实度即可直接放行或打回，不依赖盲写第二版。"""
+    if not isinstance(r, dict) or str(r.get('pcc_version') or '') != '5.1':
+        return False
+    act = str(r.get('pcc_action') or '')
+    verdict = r.get('verdict')
+    note = r.get('note')
+    if not isinstance(note, str) or not note.strip():
+        return False
+    return ((verdict == 'ok' and act in ci.PCC_OK_ACTIONS)
+            or (verdict == 'problem' and act in PCC_PROBLEM_ACTIONS))
+
+
 def review_claims(s, fid, verdicts, user, issue):
     """把一份审核（人工的 review issue，或审计台 AI）记到各条命题上。返回 (每条的说明, 记了几条, {命题: 新状态})。"""
     lines, touched, result = [], 0, {}
@@ -587,35 +606,48 @@ def review_claims(s, fid, verdicts, user, issue):
             lines.append(f'- `{name}`：没有这条，跳过')
             continue
         paired = review_first(s, c)
-        if paired and (not pair_ready(s, c) or user != AI_USER or not valid_pair_review(s, c, r)):
+        is_pcc = (user == AI_USER and valid_pcc_review(r))
+        if paired and not is_pcc and (not pair_ready(s, c) or user != AI_USER or not valid_pair_review(s, c, r)):
             lines.append(f'- `{name}`：还缺有效等价或两版的原文审核，继续等待')
             continue
-        if any(x['user'].lower() == user.lower() for x in c['reviews']):
+        if is_pcc:
+            if any(str(x.get('pcc_version') or '') == '5.1' for x in c['reviews']):
+                lines.append(f'- `{name}`：已经过 PCC v5.1 审核，跳过')
+                continue
+        elif any(x['user'].lower() == user.lower() for x in c['reviews']):
             lines.append(f'- `{name}`：已经审过，跳过')
             continue
         missing = [k for k in CHECKLIST if (r.get('checklist') or {}).get(k) is not True]
         verdict = r.get('verdict')
-        if verdict == 'ok' and missing:
+        if not is_pcc and verdict == 'ok' and missing:
             lines.append(f'- `{name}`：判 ok 但清单没有全部勾上（{", ".join(missing)}），不算数')
             continue
         if verdict not in ('ok', 'problem'):
             lines.append(f'- `{name}`：verdict 只能是 ok 或 problem')
             continue
         readback = r.get('readback') if isinstance(r.get('readback'), str) else ''
-        if verdict == 'ok' and len(readback.strip()) < READBACK_MIN:
+        if not is_pcc and verdict == 'ok' and len(readback.strip()) < READBACK_MIN:
             lines.append(f'- `{name}`：判 ok 要在 readback 里写你自己从 Lean 读回的白话（至少 {READBACK_MIN} 字），不算数')
             continue
-        if verdict == 'ok' and squash(readback) == squash(c.get('plain')):
+        if not is_pcc and verdict == 'ok' and squash(readback) == squash(c.get('plain')):
             lines.append(f'- `{name}`：readback 照抄了形式化者的 plain，要自己从 Lean 读回，不算数')
             continue
         if verdict == 'problem' and not r.get('note'):
             lines.append(f'- `{name}`：判 problem 要在 note 里写清楚哪里不对')
             continue
-        c['reviews'].append(dict(user=user, issue=issue, verdict=verdict, note=str(r.get('note', ''))[:1000],
-                                 readback=readback[:1000], at=ci.now()))
+        entry = dict(user=user, issue=issue, verdict=verdict, note=str(r.get('note', ''))[:1000],
+                     readback=readback[:1000], at=ci.now())
+        if is_pcc:
+            for k in ('pcc_version', 'pcc_action', 'pcc_verdict', 'error_severity',
+                      'repairs', 'repairs_annotated', 'consensus_votes', 'confidence'):
+                if k in r:
+                    entry[k] = r[k]
+        c['reviews'].append(entry)
         c.pop('ai_first', None)
-        if paired:
+        if paired and not is_pcc:
             c['reviews'][-1]['pair'] = r['pair']
+            c.pop('ai_pair', None)
+        elif is_pcc:
             c.pop('ai_pair', None)
         touched += 1
         if c['status'] in ('pending', 'disputed'):
@@ -623,6 +655,14 @@ def review_claims(s, fid, verdicts, user, issue):
                 freeze(c)
             else:
                 c['status'] = 'disputed'
+        elif is_pcc and verdict == 'problem' and c['status'] in ('proved', 'refuted'):
+            c['differ'] = dict(
+                outcome='original', pcc_version='5.1', pcc_action=str(r.get('pcc_action') or ''),
+                at=ci.now(),
+                verdicts=[dict(equivalent=False, matches='second',
+                               difference=str(r.get('note', ''))[:500],
+                               why=str(r.get('note', ''))[:500])],
+            )
         lines.append(f'- `{name}`：审核 {verdict}，现在 {c["status"]}（{ci.STATUS_ZH.get(c["status"], c["status"])}）' +
                      (f'。{str(r.get("note", ""))[:300]}' if verdict == 'problem' else ''))
         result[cid] = c['status']
@@ -674,8 +714,8 @@ def needs_second(c, s):
 
 
 def proof_counts(c, s):
-    """证明成立计分：审计包里的要等第二版等价，之前的照旧。"""
-    return c['status'] == 'proved' and (not needs_second(c, s) or ci.equivalent(c, s['claims']))
+    """证明成立计分：已通过 PCC v5.1 语义忠实度复核，或审计包里的已证第二版等价。"""
+    return c['status'] == 'proved' and (not needs_second(c, s) or ci.equivalent(c, s['claims']) or ci.pcc_passed(c))
 
 
 def apply_attached(c):
@@ -1040,7 +1080,9 @@ def pair_review_due(s, c):
 
 
 def second_done(s, c):
-    """这条不用再做第二版/等价了：待审命题只认派来的盲写第二版；证明、证伪照旧（任何独立的等价都算）。"""
+    """这条不用再做第二版/等价了：已通过 PCC v5.1 语义忠实度复核，或已有独立等价证明。"""
+    if ci.pcc_passed(c):
+        return True
     return blind_equivalent(s, c) if c['status'] == 'pending' else ci.equivalent(c, s['claims'])
 
 
@@ -1596,7 +1638,8 @@ def apply_ai(s, v, write=False):
         f = s['forms'].get(v.get('form'))
         if not f:
             return notes
-        if f.get('review_first') and f['id'] not in review_due_forms(s):
+        has_pcc = any(valid_pcc_review(r) for r in (v.get('reviews') or {}).values())
+        if f.get('review_first') and not has_pcc and f['id'] not in review_due_forms(s):
             return notes
         f.setdefault('ai_review', dict(tries=0))['tries'] += n
         if v.get('error'):
@@ -1618,6 +1661,8 @@ def apply_ai(s, v, write=False):
                     reviews.pop(name)
         if f.get('review_first'):
             for name, r in list(reviews.items()):
+                if valid_pcc_review(r):
+                    continue
                 c = s['claims'].get(f"{f['id']}.{name}")
                 if not c or not pair_review_due(s, c) or not valid_pair_review(s, c, r):
                     reviews.pop(name)
@@ -2952,7 +2997,7 @@ def paper_progress(s):
         if f['id'] in alive or f.get('all_skipped'):
             by_paper.setdefault(f['paper'], []).append(f)
     def done(c):
-        if review_first(s, c) and not blind_equivalent(s, c):
+        if review_first(s, c) and not (blind_equivalent(s, c) or ci.pcc_passed(c)):
             return False
         # 证伪也要等独立复核。不能给尚未确认或已判原版写错的反例发审计分。
         return confirmed(c, s) or proof_counts(c, s)
