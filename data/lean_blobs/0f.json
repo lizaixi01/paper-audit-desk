@@ -3087,6 +3087,22 @@
      "note": "The printed lemma says: “Let u ∈ Z_q^m with Hamming weight wt(u)=i. Then sum_{wt(v)=t} ζ_q^{u·v}=K_t(i,m).” The Lean retains the weight-t sum, the standard inner product, and a primitive q-th root; q ≥ 2 is implicit in the existence of such a root.",
      "readback": "For q ≥ 2, positive m, and t ≤ m, every vector u of ZMod q of weight i has its weight-t character sum equal to the complex embedding of K_t(i,m), using ζ_q = exp(2πi/q).",
      "at": "2026-12-12T08:43:54Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] States the exact complex-valued equality between the character sum over weight-t vectors in Z_q^m and K_t(wt(u), m), matching Lemma 7.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -3119,7 +3135,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -4112,6 +4128,24 @@
      "note": "The paper states verbatim that 'F_7824 has 6492 (occurring) variables and 18930 clauses, F_7825 has 6494 variables and 18944 clauses, while after BCE-reduction we get 3740 variables and 14652 clauses resp. 3745 variables and 14672 clauses.' It also states 'the most occurring variable is x_2520', matching the maximality condition and the two-clauses-per-triple count.",
      "readback": "There are complete triple-edge lists for n=7824 and n=7825 with respectively 6492 and 6494 occurring variables and 18930 and 18944 clauses, which peel by BCE to lists with respectively 3740 and 3745 variables and 14652 and 14672 clauses, with no remaining variable of degree below 2 and with 2520 a most frequent variable in the original lists.",
      "at": "2026-12-16T07:21:07Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 2581,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：The Lean formalization omits the paper's maximum-occurrence conclusion for F_7825, weakening the conclusion to the F_7824 case.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_REFUTATION",
+     "error_severity": "SUBSTANTIVE_FLAW",
+     "repairs": [
+      "The Lean formalization omits the paper's maximum-occurrence conclusion for F_7825, weakening the conclusion to the F_7824 case."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -4135,6 +4169,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In Section 5.2 (Transform) of arXiv:1605.00723v1, the authors state that in the two formulas used for their experiments (F_7824 and F_7825), the most frequently occurring variable is x_2520, whereas the Lean refutation proves that in F_7824 the variable x_1680 occurs in at least 55 Pythagorean triples while x_2520 occurs in at most 53. This is not a mere typo, since the authors explicitly chose x_2520 for symmetry breaking on the basis of that claim. However, the paper notes in the same paragraph that symmetry breaking may assign an arbitrary variable x_i to true and that choosing the most frequent one is purely a practical heuristic, so the main theorem (Theorem 1 / thm:bPyth) is completely unaffected.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/978-3-319-40970-2_15",
+      "venue": "Lecture notes in computer science",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "F_7824:\n  vars = 6492, clauses = 18930\n  after BCE: vars = 3740, clauses = 14652\n  deg(2520) = 53 triples (106 clauses)\n  deg(1680) = 55 triples (110 clauses)\n  max degree = 55 triples (110 clauses), achieved by [1680]\nF_7825:\n  vars = 6494, clauses = 18944\n  after BCE: vars = 3745, clauses = 14672\n  deg(2520) = 53 triples (106 clauses)\n  deg(1680) = 55 triples (110 clauses)\n  max degree = 55 triples (110 clauses), achieved by [1680]\nsizes_match_paper = True\nx_2520_is_most_occurring = False\nCounterexample: in F_7824, x_1680 occurs in 55 triples (110 clauses) > x_2520 in 53 triples (106 clauses).\nCONFIRMED\n",
+     "script": "import math\nfrom collections import Counter\n\n\ndef all_pythagorean_triples(n):\n    triples = set()\n    limit_m = math.isqrt(n)\n    for m in range(2, limit_m + 1):\n        for k_n in range(1, m):\n            if (m - k_n) % 2 == 1 and math.gcd(m, k_n) == 1:\n                a0 = m * m - k_n * k_n\n                b0 = 2 * m * k_n\n                c0 = m * m + k_n * k_n\n                if a0 > b0:\n                    a0, b0 = b0, a0\n                assert a0 > 0 and a0 < b0 < c0 and a0 * a0 + b0 * b0 == c0 * c0\n                k = 1\n                while k * c0 <= n:\n                    triples.add((k * a0, k * b0, k * c0))\n                    k += 1\n    return triples\n\n\ndef bce_reduce(triples):\n    remaining = set(triples)\n    by_var = {}\n    for t in remaining:\n        for v in t:\n            by_var.setdefault(v, set()).add(t)\n    queue = [v for v, ts in by_var.items() if len(ts) == 1]\n    while queue:\n        v = queue.pop()\n        ts = by_var.get(v)\n        if not ts or len(ts) != 1:\n            continue\n        t = next(iter(ts))\n        if t not in remaining:\n            continue\n        remaining.remove(t)\n        for u in t:\n            s = by_var[u]\n            s.discard(t)\n            if len(s) == 1:\n                queue.append(u)\n    return remaining\n\n\ndef analyze(n):\n    triples = all_pythagorean_triples(n)\n    for a, b, c in triples:\n        assert 1 <= a <= b < c <= n\n        assert a * a + b * b == c * c\n\n    deg = Counter()\n    for t in triples:\n        for v in t:\n            deg[v] += 1\n\n    num_vars = len(deg)\n    num_clauses = 2 * len(triples)\n\n    bce = bce_reduce(triples)\n    bce_deg = Counter()\n    for t in bce:\n        for v in t:\n            bce_deg[v] += 1\n    bce_vars = len(bce_deg)\n    bce_clauses = 2 * len(bce)\n\n    max_deg = max(deg.values())\n    max_vars = sorted(v for v, d in deg.items() if d == max_deg)\n    return {\n        \"n\": n,\n        \"vars\": num_vars,\n        \"clauses\": num_clauses,\n        \"bce_vars\": bce_vars,\n        \"bce_clauses\": bce_clauses,\n        \"deg\": deg,\n        \"max_deg\": max_deg,\n        \"max_vars\": max_vars,\n    }\n\n\ndef main():\n    r7824 = analyze(7824)\n    r7825 = analyze(7825)\n\n    for r in (r7824, r7825):\n        n = r[\"n\"]\n        deg = r[\"deg\"]\n        d2520 = deg[2520]\n        d1680 = deg[1680]\n        print(f\"F_{n}:\")\n        print(f\"  vars = {r['vars']}, clauses = {r['clauses']}\")\n        print(f\"  after BCE: vars = {r['bce_vars']}, clauses = {r['bce_clauses']}\")\n        print(f\"  deg(2520) = {d2520} triples ({2 * d2520} clauses)\")\n        print(f\"  deg(1680) = {d1680} triples ({2 * d1680} clauses)\")\n        print(f\"  max degree = {r['max_deg']} triples ({2 * r['max_deg']} clauses), achieved by {r['max_vars']}\")\n\n    sizes_ok = (\n        r7824[\"vars\"] == 6492\n        and r7824[\"clauses\"] == 18930\n        and r7824[\"bce_vars\"] == 3740\n        and r7824[\"bce_clauses\"] == 14652\n        and r7825[\"vars\"] == 6494\n        and r7825[\"clauses\"] == 18944\n        and r7825[\"bce_vars\"] == 3745\n        and r7825[\"bce_clauses\"] == 14672\n    )\n    max_2520_ok = (\n        r7824[\"deg\"][2520] == r7824[\"max_deg\"]\n        and r7825[\"deg\"][2520] == r7825[\"max_deg\"]\n    )\n    print(f\"sizes_match_paper = {sizes_ok}\")\n    print(f\"x_2520_is_most_occurring = {max_2520_ok}\")\n\n    if not max_2520_ok:\n        print(\n            f\"Counterexample: in F_7824, x_1680 occurs in {r7824['deg'][1680]} triples \"\n            f\"({2 * r7824['deg'][1680]} clauses) > x_2520 in {r7824['deg'][2520]} triples \"\n            f\"({2 * r7824['deg'][2520]} clauses).\"\n        )\n\n    if not (sizes_ok and max_2520_ok):\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-22T12:23:01Z",
+    "passed": true,
+    "publish_at": "2026-12-22T12:23:01Z"
    }
   },
   "A2581.claim_20": {
@@ -28675,6 +28743,22 @@
      "note": "Paper: \"If $1 \\leq x \\leq 2^{t+2}+7$ or $x\\in \\{\\delta_2, \\delta_3, \\delta_4, \\delta_5\\}$, then $|C_x|=2m$.\" The hypothesis disjunction, the inclusive bounds and the value 2m are reproduced literally. cycCoset takes the image over k ∈ range n, and since the coset period divides ord_n(2) = 2m < n this image is the whole coset, so its card is |C_x|; all x in range are < n, so no reduction artefacts arise.",
      "readback": "For every t ≥ 5 and every natural x with 1 ≤ x ≤ 2^{t+2}+7, or x equal to δ2, δ3, δ4 or δ5 of Lemma 3.2, the 2-cyclotomic coset of x modulo n = 2^{2t+1}+1 has cardinality exactly 2m = 4t+2.",
      "at": "2026-12-14T13:55:16Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3722,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion (cycCoset 2 n x).card = 2 * m matches Lemma 3.6's conclusion |C_x| = 2m completely.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -33333,6 +33417,22 @@
      "note": "Paper: \"Denote $E=\\textrm{lcm}\\{\\varphi(p_i^{e_i})=p_i^{e_i-1}(p_i-1):1\\leq i\\leq s\\}=NR$ with $N\\geq2$ ... Then there is an element $\\alpha$ of order $N$ in $\\mathbb{Z}_K^\\ast$.\" StdHyp reproduces s ≥ 1, distinct odd primes (Prime ∧ ≠ 2), e i ≥ 1, K = ∏ p i ^ e i, E = N*R and N ≥ 2; R : ℕ is harmless since E ≥ 2 forces R ≥ 1. The hypotheses are satisfiable (e.g. K = 25, N = 20, R = 1), K ≥ 3 so ZMod K and its unit group are nontrivial, and Finset.univ.lcm is over the nonempty Fin s, so no empty-lcm default is used.",
      "readback": "For every s ≥ 1, every injective family p : Fin s → ℕ of primes different from 2 and exponents e i ≥ 1, and naturals K, N, R with K = ∏ p i ^ e i, lcm_i φ(p i ^ e i) = N * R and N ≥ 2, there exists a unit α in (ZMod K)ˣ whose multiplicative order is exactly N.",
      "at": "2026-12-15T02:16:59Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3830,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion ∃ α : (ZMod K)ˣ, orderOf α = N matches Lemma 3's exact existential statement ('there is an element α of order N in ℤ_K^*'); the paper gives no explicit formula or uniqueness claim, so no existential weakening occurs.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -37647,12 +37747,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4061.claim_40": {
@@ -46849,12 +46943,6 @@
     "at": "2026-12-20T05:17:05Z",
     "passed": true,
     "publish_at": "2026-12-20T05:17:05Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5510.claim_35": {
@@ -48521,12 +48609,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A6003.claim_3": {
@@ -52206,42 +52288,24 @@
   "A8808.claim_4": {
    "original": "\\begin{lemma}\\label{lem3.1} For $W$ uniformly chosen from ${X \\choose w}$, \n\\beq{3.1} \\mathbb{E}\\left[ \\sum_{U\\in \\cU(W)}p^{|U|} \\right] < L^{-0.8\\ell},\n\\enq\nwhere the expectation is over the randomness of $W$. \n\\end{lemma}",
    "plain": "对充分大的 L 和任意合法最小片段选择，按集合去重后，对均匀样本求大块覆盖费用的平均，严格小于 L 的负 0.8ℓ 次方。抽样数向上取整并截在底集大小。",
-   "ai_pair": {
-    "key": "913fdcbc2de443a890eb5c47b87c8c5046d0213f5253ad163ebb40f65f89344d",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": false,
-      "bounds": true,
-      "hypotheses": false,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 8918,
-      "at": "2026-12-20T18:20:35Z",
-      "verdict": "problem",
-      "readback": "There is L₀ such that, for every finite X, natural ℓ, ℓ-bounded H, real L>L₀, positive p, and natural w≤|X| with w=Lp|X|, if T(S,W) is a minimum fragment for every w-subset W and S∈H, then the average over w-subsets of the sum of p^{|U|} over minimum fragments of size at least 0.9ℓ is strictly less than L^{−0.8ℓ}.",
-      "note": "The paper's Lemma 2.1 is under ℓ≥2 and p∈[0,1], with w interpreted by omitting the floor or ceiling sign; it does not require Lp|X| to be an exact integer. This Lean statement omits ℓ≥2 and p≤1, excludes p=0, and retains only the special parameter values for which w=Lp|X| is an exact integer with w≤|X|. The missing ℓ≥2 restriction already produces a counterexample with ℓ=1, H the singleton edges, w=n/2 and p=1/(2L), whose average cost n/(4L) is not less than L^{−4/5}.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": true,
-       "hypotheses": false,
-       "conventions": false,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "There is L₀>1 such that for every L≥L₀, every finite X, every hypergraph H, every p∈[0,1] and every real l>0 with |S|≤l for S∈H, and for every choice of minimum fragments T(S,W) over random w-subsets W with w=min(|X|, ceil(Lpn)), the expected p-cost of fragments whose size is at least 0.9l is strictly less than L^{−0.8l}, written after clearing the expectation denominator.",
-     "note": "Lemma 2.1 occurs under the standing assumption “Let ℓ≥2” from Theorem 1.4, and states E[∑_{U∈U(W)}p^{|U|}]<L^{−0.8ℓ} for W uniform from the w-subsets. This translation only requires 0<l, so it includes l=1 (and other values below 2). Taking l=1, H all singletons of an n-set, p=1/(2L), and w=n/2 gives expected cost n/(4L), which exceeds L^{−0.8}; thus the omitted ℓ≥2 bound changes the truth of the proposition. The minimum-fragment and 0.9ℓ threshold definitions themselves match.",
-     "pair_key": "913fdcbc2de443a890eb5c47b87c8c5046d0213f5253ad163ebb40f65f89344d"
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8808,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion matches equation (lem.alt), which the paper explicitly states is equivalent to Lemma 2.1 equation (3.1): summing ∑_{U ∈ U(W)} p^{|U|} over W ∈ A is strictly less than |A| * L^{-0.8ℓ}.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
-   },
+   ],
    "ai_equiv": {
     "tries": 1,
     "errors": [
@@ -52269,6 +52333,24 @@
   "A8936.claim_1": {
    "original": "Let $N\\geq 2$ and $A\\subset \\{1,\\ldots,N\\}$ be a set with no non-trivial three-term arithmetic progressions, i.e. solutions to $x+y=2z$ with $x\\neq y$. Then $|A|\\ll N/(\\log N)^{1+c}$, where $c>0$ is an absolute constant.",
    "plain": "存在与 N、A 无关的常数 c>0、K>0，使每个 N≥2 及 [1,N] 中无非平凡三项等差数列的有限集 A 都满足 |A|≤K·N/(log N)^(1+c)。Lean 把隐含的绝对常数显式化；这里 x+y=2z 且 x≠y 的约定与原文一致。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8936,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The bound `(A.card : ℝ) ≤ K * (N : ℝ) / (Real.log (N : ℝ)) ^ (1 + c)` matches `|A| ≪ N / (log N)^{1+c}` since all quantities are positive for `N ≥ 2`. Theorem 1.1 gives no explicit formula for `c` or the implicit constant, so the existential quantification over `c` and `K` introduces no weakening.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -52279,6 +52361,27 @@
   "A8980.claim_1": {
    "original": "If ρ ≤ 1/30 and G is a graph on N ≥ 4(2/ρ)^{2Δ}α^{-1}n vertices which is (α, 1/(2Δ), ρ, Δ)-dense, then G contains every graph H on n vertices with maximum degree at most Δ.",
    "plain": "对任意顶点数 N、n 和自然数 Δ，以及实数 ρ、α 和 N 阶简单图 G：要求 ρ>0、ρ≤1/30、α>0、Δ>0，且 N≥4(2/ρ)^(2Δ)α⁻¹n；若 G 按论文定义是 (α,1/(2Δ),ρ,Δ)-dense，则每个有 n 个顶点且最大度不超过 Δ 的简单图 H 都能作为子图嵌入 G。这里把定理中 ρ、α、Δ 的隐含正值定义域明确写出，避免 Lean 的除零和零参数退化。论文印刷表述没有明写这些定义域限制；不是改动印刷公式，而是按判词要求补明其通常定义域。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8980,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added nonzero/positivity well-definedness guards `0 < rho`, `0 < alpha`, and `0 < Delta` (needed so `2 / rho`, `alpha⁻¹`, and `1 / (2 * Delta)` are well-defined).；Added `A.Nonempty` and `B.Nonempty` guards in `BiDenseSubset` for edge density well-definedness.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added nonzero/positivity well-definedness guards `0 < rho`, `0 < alpha`, and `0 < Delta` (needed so `2 / rho`, `alpha⁻¹`, and `1 / (2 * Delta)` are well-defined).",
+      "Added `A.Nonempty` and `B.Nonempty` guards in `BiDenseSubset` for edge density well-definedness."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -52289,6 +52392,24 @@
   "A9077.claim_1": {
    "original": "If $A\\in\\mathscr{S}^*(n)$ has parameters $c=c(A)$, $v=v(A)$, $s=s(A)$ and the function $\\phi(A)$ of $A$ is as in (\\ref{eq3.1}), then the following (i)-(iii) hold. (i) $\\rho(A)\\leq \\phi(A)$. Moreover, if $A\\in\\mathscr{S}^*_s(n)$, then $\\rho(A)= \\phi(A)$ if and only if $A=A(K_{r_1+1}+N_{n-r_1-1})$ or there exists $t$ such that $2\\leq t\\leq c+1$ and $A=A((K_{t-1}\\vee N_{r_1+2-t})+N_{n-r_1-1})$. (ii) $v\\leq c$ and $0<s\\leq 2c-v$. (iii) $c-1<\\phi(A)\\leq c$, and $\\phi(A)=c$ if and only if $s+v=2c$.",
    "plain": "对任意 n ≥ 3 和 A ∈ S*(n)，记其参数 c=c(A), v=v(A), s=s(A)、首行和 r₁ 及上界函数 φ(A) = (v - 1 + √((2c - v - 1)² + 4s))/2，则：(i) ρ(A) ≤ φ(A)，且当 A ∈ S_s*(n) 对称时等号成立当且仅当 A 是 K_{r₁+1} + N_{n-r₁-1} 的阶梯邻接矩阵，或存在 2 ≤ t ≤ c+1 使 A 是 (K_{t-1} ∨ N_{r₁+2-t}) + N_{n-r₁-1} 的阶梯邻接矩阵；(ii) v ≤ c 且 0 < s ≤ 2c - v；(iii) c - 1 < φ(A) ≤ c，且 φ(A) = c 当且仅当 s + v = 2c。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9077,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Includes all three parts (i)-(iii) in full: the upper bound `matRadius A ≤ phi A`, the full iff equality characterization for `inSSymStar A` (with the exact existential `∃ t, 2 ≤ t ∧ t ≤ c + 1 ∧ ...`), the parameter bounds `v ≤ c ∧ 0 < s ∧ s ≤ 2 * c - v`, and `c - 1 < phi A ≤ c` with the equality iff `s + v = 2 * c`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -52299,6 +52420,24 @@
   "A9080.claim_1": {
    "original": "Let $\\{a(x)\\}_{x \\geq 1}$ be a sequence of distinct integers, and suppose that there exists a fixed constant $\\varepsilon > 0$ such that $E(A_N) \\ll N^{3-\\varepsilon}$ as $N \\to \\infty$. Then for almost all $\\alpha$ one has $R_2([-s,s],\\alpha,N) \\to 2s$ as $N \\to \\infty$ for all $s \\geq 0$. Moreover if $a(x) \\ll x^d$, then the Hausdorff dimension of the set of $\\alpha$ for which (2) fails is at most $\\frac{d+3-\\varepsilon}{d+3}$.",
    "plain": "对任意互不相同的整数序列 $\\{a(x)\\}_{x \\ge 1}$ 与任意常数 $\\varepsilon > 0$，若其前 $N$ 项截断 $A_N$ 的加法能量满足 $E(A_N) \\ll N^{3-\\varepsilon}$（即存在 $C>0, N_0$ 使 $N \\ge N_0$ 时 $E(A_N) \\le C N^{3-\\varepsilon}$），则对几乎所有 $\\alpha \\in [0,1]$，对一切 $s \\ge 0$ 有 $R_2([-s,s],\\alpha,N) \\to 2s$；进一步若 $|a(x)| \\ll x^d$（$d>0$），则该泊松对关联性质失效的 $\\alpha$ 集合之 Hausdorff 维数不超过 $(d+3-\\varepsilon)/(d+3)$。已修正旧版将加法能量前提与结论用合取连接的错误，改为蕴含。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9080,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both parts of Theorem 1 are proved: almost-all Poissonian pair correlation for all s >= 0 (via 1-periodicity, Lebesgue-null exceptional set on [0,1] implies null on R) and dimH of the exceptional set <= (d+3-epsilon)/(d+3). Since dimH on R is at most 1 < infinity, .toReal does not distort the value.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -52309,6 +52448,24 @@
   "A9133.claim_1": {
    "original": "We examine a multilayer neural network with component-wise ReLU functions $f(z)=\\max[z,0]$, and weights $\\{\\mathbf{W}_l\\}_{l=1}^L$. Given input $\\mathbf{x}_n$ and target $y_n\\in\\{-1,1\\}$, the DNN produces a scalar output $u_n=\\mathbf{W}_L f(\\mathbf{W}_{L-1}f(\\cdots\\mathbf{W}_2 f(\\mathbf{W}_1\\mathbf{x}_n)))$ and has loss $\\ell(y_n u_n)$, where $\\ell$ obeys assumptions \\ref{assum: loss properties} and \\ref{assum: exponential tail}. If we optimize a single weight layer $\\mathbf{w}_l=\\mathrm{vec}(\\mathbf{W}_l^{\\top})$ using gradient descent, so that $\\mathcal{L}(\\mathbf{w}_l)=\\sum_{n=1}^N \\ell(y_n u_n(\\mathbf{w}_l))$ converges to zero, and $\\exists t_0$ such that $\\forall t>t_0$ the ReLU inputs do not switch signs, then $\\mathbf{w}_l(t)/\\Vert\\mathbf{w}_l(t)\\Vert$ converges to $\\hat{\\mathbf{w}}_l=\\mathrm{argmin}_{\\mathbf{w}_l}\\Vert\\mathbf{w}_l\\Vert^2\\,\\mathrm{s.t.}\\,y_n u_n(\\mathbf{w}_l)\\ge 1$.",
    "plain": "按印刷版原文精确形式化 Corollary 8：去掉未声明的 $L \\ge 2$ 与额外小步长阈值 $\\exists \\eta_0 > 0, \\eta < \\eta_0$，并保持极限为未归一化的 $\\hat{\\mathbf{w}}_l$（而非 $\\hat{\\mathbf{w}}_l / \\|\\hat{\\mathbf{w}}_l\\|$）。该陈述为假命题：取 $N=1, L=2, \\text{dims}=(1,1,1), l=0, \\mathbf{W}_2=(1), x_1=(1/2), y_1=1$、逻辑损失、$\\eta=1$ 与初值 $w_0=(1)$ 时，所有预激活恒正且永不变号、损失趋于 0、单位向量 $\\mathbf{w}_0(t)/\\|\\mathbf{w}_0(t)\\|$ 的范数恒为 1，但唯一最小范数可行解满足 $\\|\\hat{\\mathbf{w}}_0\\|=2 \\neq 1$，故不能收敛到 $\\hat{\\mathbf{w}}_0$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9133,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The paper states Corollary 8 as saying w_l(t)/||w_l(t)|| converges to wHat_l = argmin ||w_l||^2 s.t. y_n u_n(w_l) >= 1, omitting the obvious normalization factor / ||wHat_l|| even though the LHS is a unit vector and the paper's main theorem and introduction explicitly state convergence to the direction wHat / ||wHat||. The submitted 1D witness (dims=[1,1,1], X_0=1/2, y_0=1, W_1=1, w_0=1, logistic loss, eta=1) actually converges to the intended max-margin direction wHat_l/||wHat_l|| = 1 and refutes the theorem solely via the norm mismatch ||w_l(t)/||w_l(t)|||| = 1 != 2 = ||wHat_l||.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -52333,6 +52490,24 @@
   "A9146.claim_5": {
    "original": "$f(\\vec{x}) = \\sum_{\\vec{j}} \\sum_{\\vec{k}} \\gamma_{\\vec{j}}^* \\gamma_{\\vec{k}} M_{\\vec{j}, \\vec{k}} e^{i \\vec{x} \\cdot (\\vec{\\lambda}_{\\vec{k}} - \\vec{\\lambda}_{\\vec{j}})}$, which is a partial multivariate Fourier series with accessible frequencies fully determined by the spectra of $\\{H_k\\}$.",
    "plain": "忠实按印刷版附录 A 形式化：子系统维数 $D = 2^d$、对角编码哈密顿量 $H_l = \\mathrm{diag}(\\lambda^{(l)})$、编码算符 $S(\\vec{x}) = \\bigotimes_{l=1}^N e^{-i x_l H_l}$ 与显式系数 $\\gamma_{\\vec{j}}^* \\gamma_{\\vec{k}} M_{\\vec{j}, \\vec{k}}$ 乘以印刷版指数 $e^{i \\vec{x} \\cdot (\\vec{\\lambda}_{\\vec{k}} - \\vec{\\lambda}_{\\vec{j}})}$（不抽象为存在系数 $c_{\\vec{\\omega}}$、不修正符号）。由于 $[S^\\dagger(\\vec{x}) M S(\\vec{x})]_{\\vec{j}, \\vec{k}} = M_{\\vec{j}, \\vec{k}} e^{i \\vec{x} \\cdot (\\vec{\\lambda}_{\\vec{j}} - \\vec{\\lambda}_{\\vec{k}})}$，印刷版指数符号恰相反。零垃圾值反例（`refute_claim_5`）：取 $N = 2, d = 1$（$D = 2$）、$H_0 = \\mathrm{diag}(0, 1)$、$H_1 = 0$、归一化初态 $|\\Gamma\\rangle = \\frac{1}{\\sqrt{2}}(|0,0\\rangle + |1,0\\rangle)$、厄米可观测量 $M = \\sigma_y \\otimes |0\\rangle\\langle 0|$、输入 $\\vec{x} = (\\pi/2, 0)$，实际 $f(\\vec{x}) = -1$，而印刷版右侧求值为 $+1$，$-1 \\neq +1$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9146,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：Substituting the proposed witness does not refute the paper’s identity: the expectation is real by Hermiticity, and reversing the phase difference conjugates the full sum without changing it. The claimed Lean counterexample therefore reflects a failure in the submitted refutation or its formalization.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -52363,6 +52538,27 @@
   "A9177.claim_15": {
    "original": "Construction 4 (Improved JS) is an average-case $(\\mathsf{SDif}_s(\\mathcal{U}), m, m - t\\log n, t)$ secure sketch. The entropy loss and storage of the scheme are at most $t\\log n$, and both the sketch generation $\\mathsf{SS}()$ and the recovery procedure $\\mathsf{Rec}()$ run in time polynomial in $s$, $t$ and $\\log n$.",
    "plain": "在原有信息论安全草图核心证明（平均熵损失与存储 `t log₂|F|`）基础上，补齐完全自包含、零预言机的多项式时间算法与步数上界：(1) `jsSketchCosted` 逐因子乘积生成特征多项式高次系数，耗时 `≤ s*(s+1) + t` 域运算；(2) `jsRecoverPolyCosted` 基于 Welch-Berlekamp 线性方程组与自研经验证的 RREF 高斯消元 `rrefCosted`，在 `O(s³)` 域运算内无条件确定性恢复精确特征多项式 `jsCharPoly w`（零预言机）；(3) 求根阶段提供经验证的 Cantor-Zassenhaus 单次试验 `czOddTrial`（耗时 `O(s² log|F|)` 域运算），证明奇特征有限域上任意两不同根被 `gcd(p, (X+a)^((|F|-1)/2) - 1)` 分离的 `a` 至少有 `(|F|-1)/2` 个（概率 `≥ (|F|-1)/(2|F|)`）；特征 `2` 情形另有完全确定性 `berlekampGF2`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9177,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Part 1 proves IsAvgSecureSketch with an existentially quantified recovery function rec that is decoupled from jsRecoverPolyCosted. Part 3 only proves polynomial-time recovery of the characteristic polynomial jsCharPoly w.val (not the set of roots w), and Part 4 only states a single-trial Cantor-Zassenhaus splitting count restricted to odd-cardinality fields (Fintype.card F % 2 = 1), omitting characteristic-2 root finding and an end-to-end polynomial-time Rec() returning w.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added implicit domain guard t ≤ s without an explicit Lean annotation/comment.",
+      "Restricted Cantor-Zassenhaus splitting lemma (Part 4) to odd-order fields (Fintype.card F % 2 = 1)."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -52387,6 +52583,24 @@
   "A9192.claim_1": {
    "original": "For the MDS code \\mathcal{C}_{k-1}\\left(\\boldsymbol{\\alpha},\\boldsymbol{v},\\boldsymbol{\\eta}\\right), if there exists some  \\lambda\\in\\mathbb{F}_{q}^{*} such that \\lambda u_{i}=v_{i}^{2} for 1 \\leq i \\leq n and one of the following conditions holds, then for any \\beta\\in\\mathbb{F}_{q}\\backslash\\left\\{0,-1,1\\right\\}, the code \\mathcal{C}\\left(\\boldsymbol{\\alpha},\\boldsymbol{v}^{\\prime},\\boldsymbol{\\eta}\\right) with \\boldsymbol{v}^{\\prime}=\\left(v_1,\\ldots,v_k,\\beta v_{k+1},\\ldots,\\beta v_{n}\\right) is an LCD MDS code. \\ (1) \\ell=0, n=2k with k\\geq 2, \\sum_{i=1}^{n}\\alpha_i=0 and \\mathrm{Char}(\\mathbb{F}_{q})=2; (2) \\ell=1, n=2k+1, 1+\\eta_0S_1+\\eta_1S_2\\neq 0, and 2\\eta_1+\\eta_0^2+2\\eta_0\\eta_1S_1+\\eta_1^2S_2=0; (3) \\ell=1, n=2k+1, 1+\\eta_0S_1+\\eta_1S_2=0, and \\eta_0^2+\\eta_0\\eta_1S_1+\\eta_1=0; (4) \\ell\\geq 1, n=2k+\\ell+1, and \\sum_{t=0}^{\\ell}S_t\\sum_{i=t}^{\\ell}\\eta_i\\eta_{\\ell+t-i}=0; (5) \\ell\\geq 0, n=2k+2\\ell+2.",
    "plain": "若原码 C_{k−1}(α,v,η) 是 MDS，且存在非零 λ 使 λu_i=v_i²，则在下面任一条件下，对每个 β∉{0,−1,1}，把 v 的前 k 个分量保持不变、后面各分量乘 β 后得到的码都是 LCD MDS：(1) ℓ=0、n=2k、k≥2、α_i 总和为零且域特征为 2；(2) ℓ=1、n=2k+1、1+η₀S₁+η₁S₂≠0 且 2η₁+η₀²+2η₀η₁S₁+η₁²S₂=0；(3) ℓ=1、n=2k+1、1+η₀S₁+η₁S₂=0 且 η₀²+η₀η₁S₁+η₁=0；(4) ℓ≥1、n=2k+ℓ+1 且 Σₜ₌₀^ℓ Sₜ Σᵢ₌ₜ^ℓ ηᵢη_{ℓ+ₜ−ᵢ}=0；或 (5) ℓ≥0、n=2k+2ℓ+2。沿用既有交付中生成矩阵行空间的码表示、u_i 的乘积定义和完全齐次对称多项式 S_t；MDS/LCD 分别按维数与最小距离、码与欧氏对偶交仅为零码定义。按第四节 theorem 计数，前面共有八个 Theorem，故印刷编号确为 Theorem 4.9。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9192,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion asserts both IsMDS and IsLCD for the scaled code C(alpha, v', eta), matching Theorem 4.9 completely.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -52397,6 +52611,24 @@
   "A9224.claim_5": {
    "original": "\\begin{lemma}\\label{lm:counting}\nFor fixed even $d\\ge 4$ there is an $\\eta>0$ such that\nwith probability $1-n^{1-d}+O(n^{2-2d})$ we have that a\n$G$ in $\\cgnd$ has $max(\\lambda_2,-\\lambda_n)\\le d-\\eta$\n(also with probability $n^{1-d}+O(n^{2-2d})$ we have that\n$\\lambda_2=d$).\n\\end{lemma}",
    "plain": "任意偶 d≥4 的两条印版概率主项和误差都有完整声明。用有限均匀排列族在 d=4 的样本等价移植已验证反例。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The visible proof only invokes an omitted d=4 refutation lemma; no numerical or asymptotic witness is available to plug into the paper's claim. The submitted counterexample therefore fails witness-legality review on the provided record.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -52421,6 +52653,38 @@
   "A9224.claim_21": {
    "original": "\\begin{proposition}\n\\label{pr:ird_invar}\nWe have\n$\\lambda_{\\ird{}}$ of a VLG\nis invariant under the subdivision of any set of edges devoid of\nhalf-loops; in particular, $\\lambda_{\\ird{}}$ is invariant under\npassing to a subdivided form of any VLG with all half-loops of length one.\nSimilarly, \n$\\lambda_{\\ird{}}$ of a graph is invariant under any supression.\n\\end{proposition}",
    "plain": "任意可数配对可变长度图，对非半环边完整细分，并核对反向压缩。各内部点的非回溯转移唯一，闭走按完整细分路径一一对应，保留总长度，经细分弧起点循环移位核对 Perron 根等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] claim_21 proves both subdivision invariance (G.irreduciblePerron = H.irreduciblePerron when isSubdivision G H S) and suppression invariance (when isSubdivision H G S). The 'in particular' remark about subdivided forms with length-one half-loops follows immediately by taking S to be all non-half-loop edges.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52445,6 +52709,40 @@
   "A9224.claim_54": {
    "original": "If $d=4$, then consider the tangle of order $1$ with three vertices,\nconsisting of one ``middle''\nvertex joined by two edges to each of two vertices.\n(This is a tangle by labelling the left to middle edges and the middle to\nright edges $\\pi_1,\\pi_2$.)\nWe easily compute $\\lambda_{\\ird{}}=\\sqrt{3}$, as this graph is\nbipartite and the number of irreducible\nwalks of length $2m$ from the middle vertex,\nall such walks being closed walks, is clearly $4\\cdot 3^{m-1}$.\nSo for $d=4$, $\\taufund=1$.\n",
    "plain": "具体三点四边 tangle 确由两条独立全循环排列的支持实现，正权向量证明非回溯谱半径恰为 √3。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Scoped to the two core facts (realizable .cyclicPermutations 4 degreeFourExample and irredRadius = sqrt 3); omits explicitly stating degreeFourExample.order = 1, connectedness, the walk count 4*3^{m-1}, and the conclusion tau_fund = 1 for d=4.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Scoped to the two core facts (realizable .cyclicPermutations 4 degreeFourExample and irredRadius = sqrt 3); omits explicitly stating degreeFourExample.order = 1, connectedness, the walk count 4*3^{m-1}, and the conclusion tau_fund = 1 for d=4."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_54",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52469,6 +52767,38 @@
   "A9224.claim_60": {
    "original": "\\begin{theorem}\\label{th:baby_convolute}\nLet $f_1,f_2$ be {\\dtreelike} of order $\\alpha$ with $\\alpha<d-1$.  \nThen their convolution,\n$$\ng(k)= (f_1*f_2)(k) = \\sum_{j=1}^{k-1} f_1(j)f_2(k-j)\n$$\nis also {\\dtreelike} of order $\\alpha$.\n\\end{theorem}",
    "plain": "同一 α<d−1 的全称卷积闭性。纯多项式有限卷积给主项的一部分，两交叉项各扩写成完整可和矩及尾部几何误差，误差间有限卷积仍保指数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Directly concludes ramanujanOrder d α (convolution f g), fully matching the theorem's statement.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_60",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52493,6 +52823,38 @@
   "A9224.claim_90": {
    "original": "the $\\sigma_i$ represent the near perfect matching and the $\\tau_i$\nrepresents the single completing half-loop for $\\sigma_i$.\n\nCoincidence is easily checked for all three models.\n\nWe address the issue of Simple Word Sum.  The word sum for $\\chnd$\nis the same as for $\\cgnd$.  For $\\cind$, the technique of Lemma~2.11\nof \\cite{friedman_random_graphs} reduces the matter to the irreducible\neigenvalues\nof a vertex with $d$ half-loops; since these eigenvalues are the\neigenvalues of a $d\\times d$ matrix which is $0$ on the diagonal and\n$1$'s elsewhere, the eigenvalues are $d-1$ with multiplicity $1$ and\n$-1$ with multiplicity $d-1$.  Hence the simple word sum of\nequation~(\\ref{eq:simple_word}) is given by \n\\begin{equation}\\label{eq:matching_walk}\n(d-1)^k Q_1(k)+(-1)^k Q_2(k)\n\\end{equation}\nwhere $Q_i$ are polynomials.\nFor $\\cjnd$ we can break the sum by how many half-loops are involved.\nFor a fixed set of half-loops involved in the irreducible word,\nthe sum is a convolution of functions of the form in\nequation~(\\ref{eq:matching_walk}), which by Theorem~\\ref{th:baby_convolute}\nis again super-{\\dtreelike}.\n",
    "plain": "零对角、非对角一的实际矩阵写成全一秩一矩阵减单位阵，特征多项式完整因式给出 d−1 一次和 −1 的 d−1 重。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The identity `(matchingWordMatrix d).charpoly = (X - C ((d : ℝ) - 1)) * (X + 1)^(d - 1)` completely captures the paper's statement that the eigenvalues of the matrix with `0` on the diagonal and `1` elsewhere are `d - 1` with multiplicity `1` and `-1` with multiplicity `d - 1`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_90",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

@@ -36768,12 +36768,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4038.claim_62": {
@@ -42135,12 +42129,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5117.claim_14": {
@@ -44846,12 +44834,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5487.claim_71": {
@@ -45104,12 +45086,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5509.claim_84": {
@@ -46419,12 +46395,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5570.claim_37": {
@@ -51279,6 +51249,40 @@
   "A8875.claim_1": {
    "original": "Let $w$ be a vertex of a nontrivial connected graph $G$. For nonnegative integers $p$ and $q$, let $G(p,q)$ denote the graph obtained from $G$ by attaching to vertex $w$ pendent paths $P=w v_1 v_2 \\ldots v_p$ and $Q=w u_1 u_2 \\dots u_q$ of lengths $p$ and $q$, respectively. If $p \\geq q \\geq 1$, then $$ecc(G(p,q)) < ecc(G(p+1,q-1)).$$",
    "plain": "底图 G 是有限类型 α 上的连通简单图，且 α 非平凡（Nontrivial α，即至少两个顶点）。顶点类型 Vtx α p q = α ⊕ (Fin p ⊕ Fin q)：Fin p 的指标 i 对应路径 P 上深度为 i+1 的顶点 v_{i+1}，Fin q 的指标 j 对应路径 Q 上深度为 j+1 的顶点 u_{j+1}。attach G w p q 的边恰为：G 原有的边；w 与 v_1、w 与 u_1；相邻的 v_i 与 v_{i+1}；相邻的 u_j 与 u_{j+1}；除此之外没有边。于是它正是原文的 G(p,q)（p 或 q 为 0 时相应路径为空，仅剩顶点 w）。平均离心率 avgEcc 按原文定义为顶点离心率（Mathlib 的 SimpleGraph.eccent，连通有限图上为有限值）之和除以顶点数。结论对任意自然数 p、q，只要 p ≥ q ≥ 1，就有 avgEcc(G(p,q)) < avgEcc(G(p+1,q-1))；没有添加原文之外的前提，也没有只写特例。证明按原文对 M=ecc_G(w) 与 p、q 的大小分三种情形逐点计算距离与离心率，并补正了原文中若干印错的中间等式（如 Case 1 的差值与 Case 2 的逐点变化），严格不等式在三种情形下分别由 M ≥ 1、p+1−q ≥ 1、|V| ≥ 2 得到。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8875,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion asserts the exact strict inequality `avgEcc (attach G w p q) < avgEcc (attach G w (p + 1) (q - 1))` over `ℚ`, matching `ecc(G(p, q)) < ecc(G(p + 1, q - 1))`. The `ℕ` subtraction `q - 1` is guarded by `1 ≤ q`, so it is exact (including at the boundary `q = 1`, where `q - 1 = 0` yields an empty second path `Fin 0`).",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ZJYUESTC",
+    "issue": 8875,
+    "at": "2026-12-22T12:23:00Z",
+    "module": "Audit.A8875",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "deepseek-flash",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ZJYUESTC",
@@ -51295,42 +51299,6 @@
      "harness_confidence": "medium"
     }
    },
-   "ai_pair": {
-    "key": "39c8b532b6fa30500b27b4fc62c2eda482657b5f8df0a45663dc781703e1c8f8",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 8914,
-      "at": "2026-12-20T18:14:14Z",
-      "verdict": "problem",
-      "readback": "For every abstract record G consisting of a nonempty vertex type and an otherwise unconstrained real-valued function of two natural numbers, and for all natural p and q satisfying p ≥ q and q ≥ 1, the function's value at (p,q) is strictly less than its value at (p+1,q−1).",
-      "note": "Theorem 2.1 in Section 2 concerns a nontrivial connected graph and its average eccentricity after attaching concrete paths: “If p ≥ q ≥ 1, then ecc(G(p,q)) < ecc(G(p+1,q−1)).” Here those notions are replaced by an arbitrary real-valued function, with no connectedness, graph structure, chosen vertex w, or attachment construction. A constant choice of `averageEccentricityAfterAttach` even falsifies the claimed universal inequality, so this translation does not express the printed theorem.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": true,
-       "hypotheses": false,
-       "conventions": false,
-       "definitions": false,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For every finite vertex type α, simple graph G on α, vertex w of G, and natural numbers p and q, if G is connected and α has at least two elements, p ≥ q, and q ≥ 1, then the average eccentricity of the graph obtained by attaching to w paths with p and q new vertices is strictly less than the average eccentricity of the graph obtained by attaching paths with p+1 and q−1 new vertices; average eccentricity is the rational sum of all vertex eccentricities divided by the number of vertices.",
-     "note": "第二版与原文有出入，需复查两版。Theorem 2.1 in Section 2 concerns a nontrivial connected graph and its average eccentricity after attaching concrete paths: “If p ≥ q ≥ 1, then ecc(G(p,q)) < ecc(G(p+1,q−1)).” Here those notions are replaced by an arbitrary real-valued function, with no connectedness, graph structure, chosen vertex w, or attachment construction. A constant choice of `averageEccentricityAfterAttach` even falsifies the claimed universal inequality, so this translation does not express the printed theorem.",
-     "pair_key": "39c8b532b6fa30500b27b4fc62c2eda482657b5f8df0a45663dc781703e1c8f8"
-    }
-   },
    "ai_equiv": {
     "tries": 1,
     "errors": [
@@ -51342,6 +51310,24 @@
   "A8942.claim_1": {
    "original": "$R_d = \\sqrt{\\frac{1}{\\pi}}\\left(\\Gamma\\left(\\frac{d}{2}+1\\right)\\right)^{1/d}$, which is always between $\\frac{1}{5}\\sqrt{d}$ and $\\frac{1}{2}\\sqrt{d}$.",
    "plain": "对每个正自然数维度 d，按原文给出的 Gamma 函数公式定义体积为 1 的 d 维球半径 R_d；它至少是 √d/5，且至多是 √d/2。这里把“维度”按正整数处理。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8942,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both the lower bound (1/5)√d ≤ R and the upper bound R ≤ (1/2)√d from Lemma 1 are faithfully included. The preceding contextual fact that R_d B_d has unit volume is a standard textbook definition outside the inequality assertion itself.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51352,6 +51338,24 @@
   "A8955.claim_1": {
    "original": "Let S be a subspace of R^{N×1}. For x∈R^{N×1}, consider the orthogonal decomposition x=x_S+x_{S^⊥}. Then ρ(x,S)=||x_{S^⊥}||.",
    "plain": "在欧氏空间中，若 x 分解为子空间 S 中的分量 x_S 与其正交补中的分量 x_{S^⊥}，则 x 到 S 的距离等于正交分量的范数。Lean 用 Metric.infDist 表示 ρ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8955,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion `Metric.infDist x (S : Set (EuclideanSpace ℝ (Fin N))) = ‖xSp‖` exactly matches the paper's equality `ρ(x, S) = ‖x_{S^⊥}‖`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51362,6 +51366,26 @@
   "A8971.claim_1": {
    "original": "For any strongly proper witness tree T with root labeled A_0, the probability p'_T that the modified branching process described above produces exactly the tree T is p'_T = μ_{A_0}^{-1} ∏_{v∈T} [ μ_{A_u} / (∑_{I ⊆ Γ̄(A_v), I independent} ∏_{A∈I} μ_A ) ].",
    "plain": "对任意有限事件集、依赖关系和正权重，以及任意事件 u，任何强 proper 见证树 T（根标签为 A₀）被修改分枝过程恰好生成的概率，等于 μ(A₀) 的倒数乘以对树中每个顶点 v 的因子 μ(u) 除以 A_v 的闭邻域中所有独立子集权重乘积之和。按判词，子标签与父标签相等也允许，或与父标签相邻；兄弟标签仍互异且两两不相邻。印刷公式在对 v 的乘积内写的是未绑定的 A_u，而不是 A_v；这里把 u 显式作任意事件量化并原样保留 μ(u)，我认为这是笔误，作者本意可能是每个因子中的 μ(A_v)，但没有擅自修正。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8971,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The statement introduces a spurious universally quantified variable `∀ (u : E)` to capture the paper's typographical error `\\mu_{A_u}` in Eq. (l.ipbound) instead of binding it to the vertex label `A_v` as required by the proof. It also leaves `Adj : E → E → Prop` unconstrained (without symmetry or irreflexivity).",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Unrepaired paper typo literalized as a false universal variable: Lemma 2.2 (Eq. l.ipbound) prints `\\mu_{A_u}` instead of `\\mu_{A_v}`, and `claim_1` introduces `∀ (u : E)` with `fun A => mu u / claimIndepSum Adj mu A` instead of `fun A => mu A / claimIndepSum Adj mu A`."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51372,6 +51396,24 @@
   "A8972.claim_1": {
    "original": "For positive integers n,r with r ≥ 2, we have that Ã⁺_{n,r}(z) ≪ Ã⁻_{n,r}(z), and hence Ã_{n,r}(z) = Ã⁺_{n,r}(z) + Ã⁻_{n,r}(z) has only real roots.",
    "plain": "对任意正整数 n、r 且 r≥2，按论文定义的彩色下降（包含末位与颜色 0、值 n+1 的哨兵比较）、坏元素、以及 d⁺/d⁻（末位颜色分别为 0/非 0 且没有坏元素的彩色排列下降生成函数）构造 Ã⁺、Ã⁻；它们满足 Ã⁺ 交错于 Ã⁻。论文定义的 Ã_{n,r}（由 A_{m,r} 按二项式系数和 z^{n-m} 加权）等于 Ã⁺+Ã⁻，并且只有实根。论文在定理之后的说明第 800 行把 Ã⁺ 写了两次，结合上下文及定义 (wA+)/(wA−)，这里视为排版笔误，定理仍按明确的加减定义理解。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8972,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] MISFORMALIZATION: valueAt omits the +1 offset (returning (π ⟨k, h⟩ : ℕ) instead of (π ⟨k, h⟩ : ℕ) + 1 while setting valueAt 0 = 0), so valueAt w.1 0 = 0 is not strictly less than valueAt w.1 j when w.1 ⟨j - 1, _⟩ = 0. This breaks isBad, dPlus, and ATildePlus (e.g., for n = 1, r = 2, the unique color-0 permutation is wrongly excluded from being bad, giving ATildePlus 1 2 = 2 + X instead of 1 + X and violating ATildeColored 1 2 = ATildePlus 1 2 + ATildeMinus 1 2).",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51382,6 +51424,24 @@
   "A8973.claim_1": {
    "original": "For positive integers n and r, we have that\\n\\widetilde{A}^+_{n,r}(z) := \\sum_{w \\in (\\mathbb{Z}_r \\wr \\mathfrak{S}_n)^+} (1+z)^{\\bad(w)} z^{\\des(w)},\\quad \\widetilde{A}^-_{n,r}(z) := \\sum_{w \\in (\\mathbb{Z}_r \\wr \\mathfrak{S}_n)^-} (1+z)^{\\bad(w)} z^{\\des(w)}.",
    "plain": "对正整数 n、r，末位颜色为 0 的彩色排列所对应的 Ã⁺，等于对所有这类排列求和 (1+z)^(坏元素数)z^(彩色下降数)；末位颜色非 0 的 Ã⁻ 也等于相应求和。彩色排列取值按论文的 1,…,n 编号，约定 π₀=0、c₀=0；Lean 用 Fin n 表示排列值 0,…,n−1，因此在 valueAt 中将实际排列值加 1，同时保留 valueAt(0)=0。坏元素的 j 是满足 π_j=i 的 1-based 位置，两个全称条件分别保留论文的 k>j 与 k>j−1，且 k≤n；颜色相等比较 c_j 与 c_(j−1)。下降数按论文方向比较位置 i 与 i+1（末端补 π_(n+1)=n+1、c_(n+1)=0）。原文引理显示处使用 := 而非通常的等号，我按其作为所陈述的多项式恒等式理解并编码为等式；上下文中第 800 行将两个标题都写成 Ã⁺，看起来是笔误，第二个应为 Ã⁻，本命题依引理显示式的 Ã⁻。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8973,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both equalities for ATildePlus n r and ATildeMinus n r are stated completely over ℕ[X].",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51392,6 +51452,24 @@
   "A8991.claim_7": {
    "original": "In any $(L, K)$ stochastic combinatorial semi-bandit, the regret of $\\combucb$ is bounded as: \\begin{align*} R(n) \\leq \\sum_{e \\in \\tilde{E}} K \\frac{534}{\\Delta_{e, \\min}} \\log n + \\left(\\frac{\\pi^2}{3} + 1\\right) K L\\,, \\end{align*} where $\\Delta_{e, \\min}$ is the minimum gap of suboptimal solutions that contain item $e$, which is defined in \\eqref{eq:min gap}.",
    "plain": "For every (L,K) semi-bandit, R(n) <= sum_{e in E \\ A*} K (534/Delta_{e,min}) log n + (pi^2/3+1) K L. Model: ground set E = Fin L, feasible set Theta (non-empty, every item in some feasible solution, as assumed w.l.o.g. in Section 2.2), P a probability measure on [0,1]^E, A* the unique optimal solution (footnote 1), CombUCB1 = Algorithms 1-2 run with any measurable argmax oracle (arbitrary tie-breaking), K = max |A|, R(n) = E over i.i.d. w_1..w_n ~ P of sum_t f(A*,w_t) - f(A_t,w_t). Time t uses the state after t-1 steps; U_t(e) = what(e) + c_{t-1,T_{t-1}(e)}, c_{t,s} = sqrt(1.5 log t / s) with natural log; Init overwrites what(e) with the observed weight and counters are 1 after Init.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8991,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] States ucbRegret ≤ (∑_{e ∈ E \\ A*} K * (534 / minGap e) * log n) + (π^2 / 3 + 1) * K * L, matching Theorem 5 verbatim.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51402,6 +51480,24 @@
   "A9004.claim_2": {
    "original": "Let H be a numerical semigroup and let PF(H)={f_1<...<f_{t(H)-1}<F(H)}. Then F(H)-f_1 ≤ f_{t(H)-1}.",
    "plain": "对每个数值半群 H，若其伪 Frobenius 数中除最大元 F(H) 外至少还有一个（即 type 至少为 2），则最小伪 Frobenius 数 f₁ 满足 F(H)-f₁ 不大于其余伪 Frobenius 数中的最大者 f_{t(H)-1}。印刷版用 f₁ 和 f_{t(H)-1} 的枚举本身隐含至少有两个伪 Frobenius 数；这里显式写出该非退化条件，避免 Lean 在空集上将上确界默认为 0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9004,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion (Frobenius H : ℤ) - sInf (PF H) <= sSup (PF H \\ {(Frobenius H : ℤ)}) faithfully encodes F(H) - f_1 <= f_{t(H)-1} over ℤ.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51412,42 +51508,24 @@
   "A9007.claim_1": {
    "original": "If an arc jk is not red (i.e., jk ∉ R), then ρ_jk is at most max{(2μ+1)/(μ+1), 1+ν}.",
    "plain": "对任意有限任务集合，在论文给定的非负、一般位置和参数条件下，只对按作业大小递增方向（σ_j < σ_k）的有向弧 jk，若 jk 不是红弧，则 ρ_jk ≤ max{(2μ+1)/(μ+1), 1+ν}。方向前提照论文弧的定义补明；反向弧不在本引理范围内。",
-   "ai_pair": {
-    "key": "3ad37abe049a9e3557d9ee7280e59c52dd22e842f30688d69d4e2da001795c6a",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 9030,
-      "at": "2026-12-21T01:47:21Z",
-      "verdict": "problem",
-      "readback": "For every finite job set satisfying nonnegativity and the stated distinctness conditions, and for valid μ,ν, if job k has an incoming red arc and r is an earlier-test-time red vertex sharing some incoming red predecessor with k, then: (1) whenever j2 is an incoming red neighbor of k also pointing to r, every incoming red neighbor j1 of k with m_{j1}≤m_{j2} also points to r; and (2) no imbalanced job whose m value is larger than every incoming red neighbor of k can have a red arc to r.",
-      "note": "The printed Lemma 3.4 states the delay-ratio bound “max{(2μ+1)/(μ+1), 1+ν}” for every non-red arc jk. The peer proposition never states any bound on ρ_jk or D/D*; instead its two conclusions express the prefix and no-later-vertex content of Lemma 3.6 (“the intersection ... is a ... prefix of N^-(k)” and “N^-(r) cannot contain any vertex ... that comes after N^-(k)”). Thus it formalises a different lemma under the wrong label.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": false,
-       "hypotheses": false,
-       "conventions": false,
-       "definitions": false,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For every finite job set with nonnegative processing and test times satisfying the paper's pairwise distinctness convention, for every parameters μ,ν with 1<μ, 0<ν<1, μ>1/ν and 1+1/μ≤ν+ν², and for any two distinct jobs j,k whose total sizes satisfy σ_j<σ_k, if the arc jk is not red under the conditions defining imbalance and red arcs, then the ratio D(j,k)/D*(j,k) computed from the pairwise projection of the 1-SORT schedule is at most max((2μ+1)/(μ+1), 1+ν).",
-     "note": "第二版与原文有出入，需复查两版。The printed Lemma 3.4 states the delay-ratio bound “max{(2μ+1)/(μ+1), 1+ν}” for every non-red arc jk. The peer proposition never states any bound on ρ_jk or D/D*; instead its two conclusions express the prefix and no-later-vertex content of Lemma 3.6 (“the intersection ... is a ... prefix of N^-(k)” and “N^-(r) cannot contain any vertex ... that comes after N^-(k)”). Thus it formalises a different lemma under the wrong label.",
-     "pair_key": "3ad37abe049a9e3557d9ee7280e59c52dd22e842f30688d69d4e2da001795c6a"
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9007,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion faRho t p j k ≤ max ((2 * μ + 1) / (μ + 1)) (1 + ν) matches Lemma 3.4 exactly, with faGenPos ensuring strictly positive test and processing times so D*(j, k) > 0.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
-   },
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "38148b7312e60808b6b894a9b93bf081422366b65c91905aa61e808c70cb46ce",
@@ -51459,6 +51537,24 @@
   "A9029.claim_1": {
    "original": "For 3≤k≤n/2, we have the coefficient-wise relation i(U_{2,n},t)≤i(U_{k,n},t).",
    "plain": "对所有自然数 n、k、m，只要 3≤k 且 2k≤n，则由论文式 (1.1) 给出的均匀拟阵 U_{2,n} Ehrhart 多项式的 t^m 系数，不大于 U_{k,n} 的 t^m 系数。这里直接比较多项式系数；不再把前向有限差分误当作系数提取。未发现需要按印刷版照录的疑似笔误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9029,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion states (uniformEhrhartPoly 2 n).coeff m \\le (uniformEhrhartPoly k n).coeff m for all m : \\mathbb{N}, completely capturing i(U_{2,n}, t) \\le i(U_{k,n}, t) coefficient-wise.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51469,6 +51565,24 @@
   "A9084.claim_2": {
    "original": "Let $n \\ge 3$. Let $\\frak L$ be a set of $L$ lines in $\\mathbb{R}^n$. A joint of $\\frak L$ is a point that lies in $n$ lines of $\\frak L$ with linearly independent directions. The number of joints of $\\frak L$ is $\\le C_n L^{\\frac{n+1}{n}}$.",
    "plain": "对任意 $n \\ge 3$，存在仅依赖于 $n$ 的正常数 $C_n > 0$，使得 $\\mathbb{R}^n$ 中任意 $L$ 条直线所形成的关节（即同时位于 $n$ 条方向线性无关的直线上的点）的总数不超过 $C_n L^{(n+1)/n}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The bound (Set.ncard (jointSet L) : ℝ) ≤ C * (L.card : ℝ) ^ (((n + 1 : ℕ) : ℝ) / (n : ℝ)) matches Theorem 1.3 verbatim.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51479,6 +51593,26 @@
   "A9139.claim_1": {
    "original": "If {α₁,…,αₙ₋₁}⊆F_q^*, then EMGRSₙ,ₖ(α,v,η,1) is either MDS or NMDS.",
    "plain": "在全局范围 2≤k≤n≤q 内，若前 n−1 个 α 互不相同且均非零，且 v 的各坐标非零，则相应 t=1 的扩展 MGRS 码必为 MDS 或 NMDS。按定义，码字有 n+1 个坐标（n−1 个求值坐标和两个扩展坐标）；原文这里写 EMGRS_{n,k}，与该长度描述有一位下标不一致。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9139,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The disjunction `emgrsIsMDS ∨ emgrsIsNMDS` is strictly weaker than the paper's claim because `emgrsIsNMDS` only asserts AMDS (minimum weight equals n + 1 - k) and omits the dual-distance requirement d^⊥ = k (Lemma 2.1(3)(iii): any k + 1 columns are full rank) required for NMDS.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "emgrsIsNMDS only encodes AMDS (d = n + 1 - k), omitting the NMDS dual-distance condition d^⊥ = k."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51489,6 +51623,24 @@
   "A9149.claim_1": {
    "original": "Let \\boldsymbol{\\alpha}=(0,\\gamma^{\\delta}\\alpha_1,\\ldots,\\gamma^{\\delta}\\alpha_k) with 1\\leq\\delta\\leq q-1 and k\\mid q-1. Then \\dim(\\mathrm{Hull}_E(\\mathcal C))=\\begin{cases}1,&\\text{if }k=2t, p\\nmid k+2, \\gamma^{\\delta k}k+\\eta^2\\in\\mathbb F_q^* \\text{ and } \\gamma^{\\delta k}k+\\frac{k\\eta^2}{k+2}=0;\\text{ or }k\\neq2t\\text{ and }p\\mid k+2;\\0,&\\text{if }k=2t\\text{ and }p\\mid k+2;\\text{ or }k=2t\\text{ and }\\gamma^{\\delta k}k+\\eta^2=0;\\text{ or }k=2t,p\\nmid k+2, \\gamma^{\\delta k}k+\\eta^2\\in\\mathbb F_q^* \\text{ and } \\gamma^{\\delta k}k+\\frac{k\\eta^2}{k+2}\\in\\mathbb F_q^*;\\text{ or }k\\neq2t\\text{ and }p\\mid k+2.\\end{cases}",
    "plain": "沿用第5节的有限域设定：q 是奇素数幂，F 有 q 个元素、特征为 p，γ 生成 F 的非零元乘法群，k 整除 q−1，α_i=γ^(((q−1)/k)i)，t 在 1 到 k−1 之间，且各坐标缩放因子非零。对求值点 (0, γ^δ α₁,…,γ^δ α_k)，其中 1≤δ≤q−1，欧氏 hull 维数按印刷版所列条件取 0 或 1。印刷版把 k≠2t 且 p|(k+2) 同时列在维数 1 和维数 0 的条件中；Lean 按 cases 自上而下优先采用前一支（维数 1），并在 plain 中标明该处疑似笔误，可能原意是第一处应为 p∤(k+2)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9149,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Theorem 5.2 defines alpha = (0, gamma^delta * alpha_1, ..., gamma^delta * alpha_k), whereas Lean defines the nonzero entries as gamma ^ (delta * k) * gamma ^ ((q - 1) / k * i.val), replacing the exponent delta with delta * k.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51499,6 +51651,24 @@
   "A9152.claim_1": {
    "original": "Let \\boldsymbol{\\alpha}=(\\gamma^{s}\\alpha_{1},\\ldots,\\gamma^{s}\\alpha_{k},\\gamma^{t}\\alpha_{1},\\ldots,\\gamma^{t}\\alpha_{k}) and \\Delta_{2}=(\\gamma^{sk}+\\gamma^{tk})k. If 1\\leq s\\neq t\\leq q-1, k\\mid q-1, (q-1)/k\\nmid s-t and v_{2}(s-t)\\neq v_{2}(q-1)-v_{2}(k)-1, then \\dim(\\mathrm{Hull}_{E}(\\mathcal C))=\\begin{cases}1,&\\text{if }k=2t,p\\nmid 2k+1,\\Delta_{2}+\\eta^{2}\\in\\mathbb F_q^{*}\\text{ and }\\Delta_{2}+\\frac{2k\\eta^{2}}{2k+1}=0;\\text{ or }k\\neq 2t\\text{ and }p\\nmid 2k+1;\\0,&\\text{if }k=2t\\text{ and }p\\mid 2k+1;\\text{ or }k=2t\\text{ and }\\Delta_{2}+\\eta^{2}=0;\\text{ or }k=2t,p\\nmid 2k+1,\\Delta_{2}+\\eta^{2}\\in\\mathbb F_q^{*}\\text{ and }\\Delta_{2}+\\frac{2k\\eta^{2}}{2k+1}\\in\\mathbb F_q^{*};\\text{ or }k\\neq 2t\\text{ and }p\\mid 2k+1.\\end{cases}",
    "plain": "沿用第5节的有限域和 MGRS 设定：q 是奇素数幂，F 有 q 个元素、特征为 p，γ 生成 F 的非零元乘法群，k 整除 q−1，α_i=γ^(((q−1)/k)i)，代码参数 t 满足 1≤t<k，坐标缩放因子均非零。对依次由 γ^sα_i、γ^tα_i 组成的 2k 个求值点（另含 MGRS 的一个修改坐标），并令 Δ₂=(γ^(sk)+γ^(tk))k；在原文给出的 s,t、整除与 2-adic valuation 前提下，欧氏 hull 维数按印刷版的 1/0 分支取值。印刷版用同一个 t 同时表示第二组求值点的指数和代码修改位置，Lean 照字面用同一变量，故这是原文符号复用导致的歧义；另有印刷版上下文不一致：第5节开头把 C 固定为 MGRS_{k+1,k}，而本定理的 α 明列 2k 个求值点；此处按本定理的 2k 点陈述，用 2k 个求值点加修改坐标构造矩阵。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9152,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Theorem 5.3 defines alpha = (gamma^s * alpha_1, ..., gamma^s * alpha_k, gamma^t * alpha_1, ..., gamma^t * alpha_k), whereas Lean multiplies alpha_i by gamma ^ (s * k) and gamma ^ (t * k), replacing exponents s, t with s*k, t*k.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51518,6 +51688,26 @@
   "A9178.claim_4": {
    "original": "If for $0 \\le s \\le t$, $\\lambda_{\\min}(\\mat{H}(s)) \\ge \\frac{\\lambda_0}{2}$, we have $\\norm{\\vect{y}-\\vect{u}(t)}_2^2 \\le \\exp(-\\lambda_0 t)\\norm{\\vect{y}-\\vect{u}(0)}_2^2$.",
    "plain": "已证（忠实保留原文联合训练 ODE 印刷形式 `IsGFJointTransPrinted` 与未求和输出层 Gram 矩阵定义 `gramMatGPrinted` 并证明其逐神经元半正定）：利用恒等式 $\\|e(\\tau)\\|^2 - \\|e(s)\\|^2 = (e(\\tau) + e(s)) \\cdot (u(\\tau) - u(s))$ 以及在 $w_r \\cdot g_r \\neq 0$ 时由印刷 ODE 强制推出的 $a_r(\\tau) = \\sum_k w_{r,k}(\\tau)$，严格证明即使不对 $a_r$ 施加可微性假设（仅需最弱连续性 `ContinuousOn`），在可数负向过零点集外仍有 $\\frac{d^+}{ds} \\|y - u(s)\\|_2^2 = -2(y - u)^\\top H(s)(y - u) - 2d \\sum_r (\\partial L/\\partial a_r)^2 \\le -\\lambda_0 \\|y - u(s)\\|_2^2$，从而指数衰减成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9178,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] `claim_4` assumes `IsGFJointTransPrinted x y W0 a0 W a`, which imposes both `HasDerivWithinAt (W · r) (-gradW ...)` and `HasDerivWithinAt (W · r) (fun _ => -gradA ...)` on the same function `W · r` at every `t >= 0`. By uniqueness of derivatives on `[0, ∞)`, this forces `gradW = gradA` identically across all `t >= 0`, `r`, and coordinates `k`, collapsing the lemma's hypothesis into a degenerate/vacuous condition.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Preserves verbatim printed ODE typo in `IsGFJointTransPrinted` (repeats `dw_r/dt = -dL/da_r` instead of `da_r/dt = -dL/da_r`)."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51542,6 +51732,38 @@
   "A9181.claim_10": {
    "original": "Given data $\\{(\\mathbf{x}(i), y(i)) : i = 1, 2, \\ldots, n\\}$ with $\\|\\mathbf{x}(i)\\| \\le 1$, the outputs $(\\mathbf{f}_{\\mathrm{priv}}, \\{\\theta_j : j \\in [D]\\})$ of Algorithm 3 guarantee $\\epsilon_p$-differential privacy.",
    "plain": "REFUTED (genuine printed erratum): covers both Algorithm 1 and Algorithm 2 branches of Algorithm 3, drops unprinted `|loss''| <= 1/4`, uses the paper's Definition 2 density/ratio DP (`dpPairDef2`), and restricts to strict binary labels `y in {-1, +1}`. Refuted via the Algorithm 1 branch on the cosine-phase kernel (`D = [(0,1)]`, `D' = [(0,-1)]`, `loss(z) = log(1 + exp(10 - z))`): `mu2(S) > 0` is finite and `mu1(S) / mu2(S) >= exp(1.3) > exp(1)`.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9181,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] With Dproj=1, x=0, and |theta 0|<=0.1, the random feature vector alg3Feature phi theta 0 has Euclidean norm sqrt(2)*|cos(theta 0)| approx sqrt(2) > 1 (exceeding the unit-norm assumption needed for beta = n*lam*eps/2 = 1/2). This increases the L2 sensitivity between D and D' to approx 2*sqrt(2) > 2 for the shifted logistic loss, pushing the privacy loss ratio above exp(eps)=exp(1) on the event {|theta 0|<=0.1, f 0>=1.5}, exposing a substantive missing sqrt(2)*zeta norm-scaling factor in the random-feature sensitivity calibration.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_REFUTATION",
+     "error_severity": "SUBSTANTIVE_FLAW",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "MEDIUM"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9181",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -51561,11 +51783,77 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In arXiv 0912.0071v5 (Chaudhuri, Monteleoni, Sarwate), Theorem 5 states differential privacy for Algorithm 3 (kernelized ERM via random projections) by directly invoking Algorithm 1 (output perturbation) and Algorithm 2 (objective perturbation) with noise parameters calibrated for unit-norm inputs. However, when |φ(x, θ)| ≤ ζ, the projected feature vector alg3Feature φ θ x has norm bounded by √2 ζ rather than 1, so the unscaled noise fails to ensure ε-differential privacy when ζ > 1/√2 (including the standard case ζ = 1 for cosine features). The paper's main theorems—the privacy and utility guarantees for output perturbation and objective perturbation (Algorithms 1 and 2)—do not depend on Theorem 5 and are completely unaffected; the flaw is easily repaired by normalizing the projected feat",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.5555/1953048.2021036",
+      "venue": "Journal of machine learning research",
+      "year": 2009,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: n=1, d=1, Dproj=1, lam=4, eps_p=1, zeta=1, h=1/4\nProjected feature norm: ||z|| = sqrt(2) > 1\nERM minimizers: f1 = +sqrt(2)/4, f2 = -sqrt(2)/4 (margins = 1/2 < 3/4)\nSensitivity: |f1 - f2| = sqrt(2)/2 (exceeds 2/(n*lam) = 1/2)\nAlgorithm 1 noise parameter: beta = n*lam*eps_p/2 = 2\nOn S = [f1, +inf) x {0}: log(mu1(S)/mu2(S)) = beta*|f1-f2| = sqrt(2) ~= 1.4142135624\nExact squares: (log_ratio)^2 = 2 > eps_p^2 = 1\nRatio mu1(S)/mu2(S) = exp(sqrt(2)) ~= 4.1132503788 > exp(eps_p) = exp(1) ~= 2.7182818285\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Counterexample to Theorem 5 (Algorithm 3 with Algorithm 1) of arXiv:0912.0071v5\n#\n# Paper definitions:\n# - Translation-invariant PSD kernel: k(x, x') = 1 on R^1\n#   Representation: Theta = {0}, kbar_meas = delta_0, phi(x, theta) = 1\n#   Bound: |phi(x, theta)| = 1 <= zeta = 1 for all x with ||x|| <= 1.\n# - Parameters: n = 1, d = 1, Dproj = 1, lam = 4, eps_p = 1, zeta = 1.\n# - Regularizer: N(f) = (1/2) * f^2 (1-strongly convex).\n# - Loss: Huberized hinge loss with h = 1/4:\n#       loss(z) = 0                  if z > 5/4\n#               = (1/(4h))*(5/4-z)^2 if 3/4 <= z <= 5/4\n#               = 1 - z              if z < 3/4\n#   Satisfies: loss(z) >= 0, convex, everywhere differentiable, |loss'(z)| <= 1.\n# - Adjacent binary datasets (||x_i|| <= 1, y_i in {-1, +1}):\n#       D  = [(0, +1)]\n#       D' = [(0, -1)]\n# - Algorithm 3 random feature map:\n#       z = sqrt(2 / Dproj) * phi(x, theta_1) = sqrt(2)\n#   Note ||z|| = sqrt(2) > 1.\n\nn = 1\nd = 1\nDproj = 1\nlam = Fraction(4)\neps_p = Fraction(1)\nzeta = Fraction(1)\nh = Fraction(1, 4)\n\n# Exact representation of numbers of the form a + b * sqrt(2)\ndef sq2_mul(u, v):\n    a, b = u\n    c, d_ = v\n    return (a * c + 2 * b * d_, a * d_ + b * c)\n\ndef sq2_sub(u, v):\n    return (u[0] - v[0], u[1] - v[1])\n\n# Feature z = sqrt(2 / Dproj) * 1 = sqrt(2)\nassert Fraction(2, Dproj) == 2\nz_feat = (Fraction(0), Fraction(1))  # sqrt(2)\n\n# Candidate minimizers: f1 = +sqrt(2)/4, f2 = -sqrt(2)/4\nf1 = (Fraction(0), Fraction(1, 4))\nf2 = (Fraction(0), Fraction(-1, 4))\n\n# Check margins y * z_feat * f < 1 - h = 3/4 so loss is linear with slope -1\nmargin1 = sq2_mul((Fraction(1), Fraction(0)), sq2_mul(z_feat, f1))\nmargin2 = sq2_mul((Fraction(-1), Fraction(0)), sq2_mul(z_feat, f2))\nassert margin1[1] == 0 and margin1[0] == Fraction(1, 2)\nassert margin2[1] == 0 and margin2[0] == Fraction(1, 2)\nassert margin1[0] < 1 - h and margin2[0] < 1 - h\n\n# Check first-order optimality: (1/n) * y * (-1) * z_feat + lam * f = 0\ngrad1 = (Fraction(-1) * z_feat[0] + lam * f1[0], Fraction(-1) * z_feat[1] + lam * f1[1])\ngrad2 = (Fraction(1) * z_feat[0] + lam * f2[0], Fraction(1) * z_feat[1] + lam * f2[1])\nassert grad1 == (Fraction(0), Fraction(0))\nassert grad2 == (Fraction(0), Fraction(0))\n\n# Exact difference f1 - f2 = sqrt(2)/2\ndiff = sq2_sub(f1, f2)\nassert diff == (Fraction(0), Fraction(1, 2))\n\n# Algorithm 1 noise parameter: beta = n * lam * eps_p / 2 = 2\nbeta = Fraction(n) * lam * eps_p / 2\nassert beta == Fraction(2)\n\n# For measurable event S = [f1, +inf) x {0}, both densities satisfy\n#   p1(f) / p2(f) = exp(beta * (f1 - f2)) = exp(sqrt(2)) for all f >= f1.\n# Therefore mu1(S) / mu2(S) = exp(beta * (f1 - f2)).\nlog_ratio = (beta * diff[0], beta * diff[1])  # (0, 1) = sqrt(2)\nassert log_ratio == (Fraction(0), Fraction(1))\n\n# Exact comparison without floats: (beta * (f1 - f2))^2 = 2 > 1 = eps_p^2\nlog_ratio_sq = log_ratio[0] ** 2 + 2 * log_ratio[1] ** 2\neps_p_sq = eps_p ** 2\n\nprint(f\"Parameters: n={n}, d={d}, Dproj={Dproj}, lam={lam}, eps_p={eps_p}, zeta={zeta}, h={h}\")\nprint(f\"Projected feature norm: ||z|| = sqrt(2) > 1\")\nprint(f\"ERM minimizers: f1 = +sqrt(2)/4, f2 = -sqrt(2)/4 (margins = {margin1[0]} < {1 - h})\")\nprint(f\"Sensitivity: |f1 - f2| = sqrt(2)/2 (exceeds 2/(n*lam) = {Fraction(2, n * lam)})\")\nprint(f\"Algorithm 1 noise parameter: beta = n*lam*eps_p/2 = {beta}\")\nprint(f\"On S = [f1, +inf) x {{0}}: log(mu1(S)/mu2(S)) = beta*|f1-f2| = sqrt(2) ~= {math.sqrt(2):.10f}\")\nprint(f\"Exact squares: (log_ratio)^2 = {log_ratio_sq} > eps_p^2 = {eps_p_sq}\")\nprint(f\"Ratio mu1(S)/mu2(S) = exp(sqrt(2)) ~= {math.exp(math.sqrt(2)):.10f} > exp(eps_p) = exp(1) ~= {math.exp(1):.10f}\")\n\nif log_ratio_sq > eps_p_sq:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-22T12:23:01Z",
+    "passed": true,
+    "publish_at": "2026-12-22T12:23:01Z"
    }
   },
   "A9193.claim_7": {
    "original": "For expanders with bounded ratio of minimum to maximum node degree, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\log(Tn)\\right)$.",
    "plain": "（第 3.2 节推论 `corollary:graph-catalog` (d)）替换为原文 on-$\\mathcal{X}$ Lipschitz（L433）+ L444 子梯度界与精确 Theorem 2 步长（$t \\ge 1$，`dda_IsDDARunFrom1`），使用惰性随机游走矩阵 $\\frac{1}{2}(I + P_n(G))$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9193,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Matches Corollary 1(d) exactly: C * (R * L / sqrt(T)) * log(T * n).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9193",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51590,6 +51878,24 @@
   "A9199.claim_1": {
    "original": "Theorem 4.2(b)(i): if ell = 1 (mod 3), alpha = 0 and beta != 0 with j_beta in J', then C is a [q/3 + (ell-1) sqrt(q)/ell^m + (-ell^m + p - 1)/ell^m, (ell-1) ell^{m-1}] code. At (ell, m) = (7, 1), q = 729, sqrt(q) = 27, p = 3, the printed length is 729/3 + 6*27/7 + (-7+3-1)/7 = 1858/7.",
    "plain": "形式化的是 Theorem 4.2(b)(i) 在 (ell,m)=(7,1) 的长度实例。印刷公式给出长度 1858/7，不是整数，而码长必为自然数，故形式化为存在自然数 n 使 (n:Q) 等于该有理表达式；由 7n=1858 无自然数解得矛盾。真值由 Python 直接枚举 F_729 得到 n=266，重量分布 {162:30, 171:144, 180:552, 216:2}。已知疑点：本条只覆盖长度这一数值，未形式化整个重量分布与一般 ell、m；但普遍命题蕴含本实例，证伪本实例即证伪普遍命题。印刷值 1858/7 原样保留，未改正。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9199,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Drops all theorem hypotheses (ell = 7 prime with 3 primitive root mod 14, alpha = 0, beta != 0, j_beta in J') and the universal quantification over qualifying beta, replacing the theorem with a bare specialization at (ell, m) = (7, 1).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51600,6 +51906,24 @@
   "A9199.claim_3": {
    "original": "Theorem 4.2(c)(iv): if ell = -1 (mod 3), alpha != 0 and beta != 0 with (m + T_alpha, j_beta) in (2Z+1) x ({0} u J_1^{(2)} u J_3^{(2)}) or in (2Z) x ({ell^m} u J_1^{(3)} u J_3^{(3)}), then C is a [(q + 3 sqrt(q))/3 - (sqrt(q)+1)/(2 ell^{m-1}), (ell-1) ell^{m-1}] code. At (ell, m) = (5, 1), q = 81, sqrt(q) = 9, the printed length is (81+27)/3 - 10/2 = 31.",
    "plain": "形式化的是 Theorem 4.2(c)(iv) 在 (ell,m)=(5,1)、alpha=1、beta=1 的长度实例。beta=1 时 j_beta=0，m+T_alpha=1 为奇数（alpha=1 时 T_alpha=0），属于 (c)(iv) 的第一种情形；印刷长度为 31。真值由 F_81 直接枚举得到：D={x in F_81^*: Tr(x^8+x)=1} 的大小为 22。形式化中 traceList 列出 x 跑遍 F_81（按基 3 位数顺序，F_81=F_3[x]/(x^4-x^3+x^2-x+1)）时 Tr(x^8+x) 的 81 个值，codeLen 为其中等于 1 的个数（=22），claim_3 为 31=codeLen。已知疑点：traceList 与 wtList 由 Python 对 F_81 的直接枚举算出，未在 Lean 内从域模型推导；但普遍命题蕴含本实例，证伪本实例即证伪普遍命题。注意 (c) 前言自称该例外情形是 [22,4] 码、权 12/18/15、个数 22/18/40，与 (c)(iv) 公式给出的 31 自相矛盾。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9199,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Drops the general parameters and universal quantification over (alpha, beta) satisfying Theorem 4.2(c)(iv), specializing silently (via comments only) to a single instance (ell, m) = (5, 1), alpha = 1, beta = 1.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51610,6 +51934,24 @@
   "A9224.claim_34": {
    "original": "\\begin{theorem}\\label{th:other_ss}\nFor $G$ drawn from $\\chnd$ or\n$\\cind$, we have that $\\lambda_2(G)>2\\sqrt{d-1}$\nwith probability at least $n^{-s}/2+O(n^{-s-1})$ where\n$s=\\lfloor \\sqrt{d-1}\\rfloor$, except for when $d=4$ in $\\chnd$, where\nwe may take $s=2$.  The same holds for $\\cjnd$ with probability\n$n^{-s}+O(n^{-s-1})$, where\n$s=\\lfloor \\bigl(\\sqrt{d-1}\\;+1\\bigr)/2\n\\rfloor$ (and no exceptional values of $d$).\n\\end{theorem}",
    "plain": "三个标准有限样本下的真实第二本征值事件，保留 d=4 循环模型特例和 1/2、1 的前导系数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] lowerSpectralAsymptotic asserts c/(n+2)^s - C/(n+2)^(s+1) <= Prob(lambda_2(G) > 2 sqrt(d-1)) for sufficiently large n+2 in the model domain. The exponents and leading constants match Theorem th:other_ss exactly: c = 1/2 and s = 2 for d=4 or floor(sqrt(d-1)) otherwise in H_{n,d}; c = 1/2 and s = floor(sqrt(d-1)) in I_{n,d}; and c = 1 and s = floor((sqrt(d-1)+1)/2) in J_{n,d}.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51620,6 +51962,24 @@
   "A9224.claim_81": {
    "original": "\\begin{theorem}\\label{th:separation}\nLet $G$ be a $d$-regular $\\gamma$-spreader.\nThen for all $i>1$ we have \n$$\n\\lambda_i^2(G) \\le d^2 -\\frac{\\gamma^2}{4+2\\gamma^2}.\n$$\n\\end{theorem}",
    "plain": "PDF 第 100 页 Definition 给出 γ-spreader 的邻域边界，Theorem 12.2 未明写 γ>0。当前只否定原印逐字理解，γ=-1 时的正则不连通图满足定义。后文明确为正的 γ 另属局部用途。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The Lean formalization `claim_81` literally quantifies over all `γ : ℝ` without imposing the definitional/standing positivity condition `0 < γ` for a γ-spreader. Because `γ = -1` is not restricted out, the spreader hypothesis `(1 + γ) * |A| ≤ |N(A)|` collapses to `0 ≤ |N(A)|` for every graph.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
