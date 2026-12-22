@@ -4209,7 +4209,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -39424,6 +39424,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-17T01:38:37Z",
      "issue": 4292
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-22T11:13:59Z",
+     "issue": 4292
     }
    ],
    "result": {
@@ -42264,27 +42272,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "0b9d083d1aa9f2750101a530c11c681ef2706fe270c7dc91773a301716469962",
-     "vote": {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A5156.claim_36 states `∀ D E S : BOp Pt, ValueNorm D → ValueConorm E → ValueNorm S → RestrictedNorm (conv D S) ∧ RestrictedConorm (conv E S)`, whereas Audit.A5156s36.claim_1 states `∀ star tri trid : UnitI → UnitI → UnitI, IsTNorm tri → IsTConorm trid → IsTrNorm (convWedge star tri) ∧ IsTrConorm (convVee star trid)`; the second omits any hypothesis that `star` is a t-norm (corresponding to `ValueNorm S`).",
-      "why": "The introduction says, under Definition 3, that `the following are equivalent: (1) ⋆ is a t-norm on I; ... (2) ⋏ is a t_r-norm ... (4) ⋎ is a t_r-conorm`, so the forward assertion requires ⋆ to be a t-norm before concluding both restrictive properties. Audit.A5156.claim_36 keeps that hypothesis via `ValueNorm S`, while Audit.A5156s36.claim_1 drops it.",
-      "provider": "peer",
-      "model": "deepseek-v4.1-flash"
-     }
-    }
    }
   },
   "A5169.claim_1": {
@@ -42457,20 +42444,28 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "35ac99516a7429645dfc4f5af883c7fc050790f8ded54308e3647d952af6ad89",
-     "vote": {
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
       "equivalent": false,
       "matches": "first",
       "difference": "The first statement quantifies over a candidate pseudo-inverse and requires global existence: `... (r : EReal → L), ... → upInv f r → ...`, where `upInv` demands `Function.LeftInverse r f ∧ ∀ t, t ∉ Set.range f → IsGLB {x | t < f x} (r t)`. The second has no such quantifier or hypothesis and instead uses `pinvInc`, whose missing case is `else if h' : ∃ z, IsGLB {x | y < f x} z then Classical.choose h' else ⊥`, silently returning `⊥` when the required GLB does not exist.",
       "why": "The printed definition specifies `f^{(-1)}(y)=inf{x∈P|f(x)>y},` and states that this pseudo-inverse is given `when it exists`; it never replaces a nonexistent infimum by the bottom element. The first formalization preserves that existence/GLB requirement, whereas the second adds an unprinted `⊥` fallback.",
       "provider": "strong",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "In Audit.A5169.claim_11, the pseudo-inverse r is quantified and assumed to exist everywhere via `upInv f r` (`Function.LeftInverse r f ∧ ∀ t, t ∉ Set.range f → IsGLB {x | t < f x} (r t)`). In Audit.A5169s11.claim_1, no existence hypothesis on the pseudo-inverse is assumed; instead `pinvInc f y` is defined with `if h : ∃ x : L, f x = y then Classical.choose h else if h' : ∃ z : L, IsGLB {x : L | y < f x} z then Classical.choose h' else ⊥`, falling back to `⊥` when no GLB exists.",
+      "why": "Definition 2.4 states: \"If f is increasing, then a pseudo-inverse f^{(-1)}: Q → P is given by (2.1) when it exists\", with `f^{(-1)}(y) = inf{x ∈ P | f(x) > y}` if `card{f^{-1}(y)} = 0` and `f^{-1}(y)` if `card{f^{-1}(y)} = 1`. Audit.A5169.claim_11 follows this directly by assuming `upInv f r`, whereas Audit.A5169s11.claim_1 omits the existence assumption and invents an `else ⊥` fallback not in the paper.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
      }
-    }
+    ],
+    "at": "2026-12-22T11:13:59Z",
+    "rule": 2
    }
   },
   "A5179.claim_1": {

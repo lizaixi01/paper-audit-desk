@@ -49953,6 +49953,42 @@
     "errors": [
      "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
+   },
+   "ai_pair": {
+    "key": "ebc6e3cf593ba250299914832c337e1f38dc6c53a11c5addd37a2f9d2b4c87ba",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9075,
+      "at": "2026-12-22T04:32:16Z",
+      "verdict": "problem",
+      "readback": "There exist positive real constants c1 and c2 such that for all types α and β with decidable equality, all finite sets A ⊆ α and B ⊆ β, every decidable relation r : α → β → Prop, and every real number X with |B| ≤ X, if |{(a, b) ∈ A × B : r(a, b)}| ≥ c1 * X, then |{(a, a', b) ∈ A × A × B : a ≠ a', r(a, b), r(a', b)}| ≥ c2 * X^2 / |B|.",
+      "note": "Lemma 5.1 (\\label{cz}, lines 415-420) states: \"such that $|\\{ (a,b) \\in A \\times B: a \\sim b \\}| \\gtrsim X$ for some $X \\gg |B|$. Then $|\\{ (a,a',b) \\in A \\times A \\times B: a \\neq a'; a, a' \\sim b \\}| \\gtrsim \\frac{X^2}{|B|}$.\" The peer translation puts an existential quantifier `∃ c₁` on the hypothesis constant instead of a universal quantifier `∀ c₀` (with a sufficiently large `C₀` for `X ≥ C₀ |B|`). This weakens the lemma substantially: a prover can simply choose `c₁ = 2` and `c₂ = 1`, so the statement does not apply when the hypothesis holds with a small constant `c₀ < 2`. It also omits `B.Nonempty`, relying on Lean's `x / 0 = 0` junk value when `B = ∅`.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every positive real constant c0, there exist positive real constants C0 and c1 such that for all types α and β, all finite sets A ⊆ α and B ⊆ β with B nonempty, every relation R : α → β → Prop, and every real number X > 0 with C0 * |B| ≤ X, if |{(a, b) ∈ A × B : R(a, b)}| ≥ c0 * X, then |{(a, a', b) ∈ A × A × B : a ≠ a', R(a, b), R(a', b)}| ≥ c1 * X^2 / |B|.",
+     "note": "第二版与原文有出入，需复查两版。Lemma 5.1 (\\label{cz}, lines 415-420) states: \"such that $|\\{ (a,b) \\in A \\times B: a \\sim b \\}| \\gtrsim X$ for some $X \\gg |B|$. Then $|\\{ (a,a',b) \\in A \\times A \\times B: a \\neq a'; a, a' \\sim b \\}| \\gtrsim \\frac{X^2}{|B|}$.\" The peer translation puts an existential quantifier `∃ c₁` on the hypothesis constant instead of a universal quantifier `∀ c₀` (with a sufficiently large `C₀` for `X ≥ C₀ |B|`). This weakens the lemma substantially: a prover can simply choose `c₁ = 2` and `c₂ = 1`, so the statement does not apply when the hypothesis holds with a small constant `c₀ < 2`. It also omits `B.Nonempty`, relying on Lean's `x / 0 = 0` junk value when `B = ∅`.",
+     "pair_key": "ebc6e3cf593ba250299914832c337e1f38dc6c53a11c5addd37a2f9d2b4c87ba"
+    }
    }
   },
   "A9077.claim_2": {
@@ -50237,6 +50273,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "2f8d1fb6515f90b3ae5becfa3306cc305d29329447639a83885797384b46ad0e",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9381,
+      "at": "2026-12-22T02:02:24Z",
+      "verdict": "problem",
+      "readback": "For every natural number n, every pair of nonnegative vectors x, y : Fin n → ℝ, and every real p > 1, the ℓ_p norm of x + y is at most the sum of the ℓ_p norms of x and y; moreover, if x ≠ 0 and y ≠ 0, then equality holds if and only if there exists a real α > 0 such that x = α • y.",
+      "note": "Lemma 2.4 (lines 364-372) states Multiple Minkowski's inequality for general $k \\geq 2$ vectors: 'Let $k\\in \\mathbb{Z}$, $k\\geq 2$, and $x^i\\in \\mathbb{R}^n_+$ where $i\\in [k]$. ... equality holds if and only if there exists $\\alpha_{i,j}>0$ such that $x^i=\\alpha_{i,j} x^j$ for all $i,j\\in [n]$ with $i\\neq j$.' Instead of Lemma 2.4, peer_claim_1 formalizes only the two-vector case (which is Lemma 2.3, Minkowski's inequality, lines 353-360), completely omitting the quantifier over k ≥ 2, the general k-vector sum, the hypothesis n ≥ 1, and the printed equality condition involving α_{i,j} and i, j ∈ [n].",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For all natural numbers k ≥ 2 and n ≥ 1 satisfying n ≤ k, for every real p > 1, and for every k-tuple of vectors x : Fin k → Fin n → ℝ with nonnegative entries, the ℓ_p norm of ∑ i, x i is at most ∑ i, ‖x i‖_p; moreover, if every x i is nonzero, then equality holds if and only if there exists α : Fin n → Fin n → ℝ such that for all distinct i, j : Fin n, α i j > 0 and x i = α i j • x j (viewing i, j as elements of Fin k via n ≤ k).",
+     "note": "In Lemma 2.4 (lines 364-372), the paper states: 'Let $k\\in \\mathbb{Z}$, $k\\geq 2$, and $x^i\\in \\mathbb{R}^n_+$ where $i\\in [k]$. If $p>1$ then $\\|\\sum_{i=1}^k x^i\\|_p\\leq \\sum_{i=1}^k\\|x^i\\|_p$. Moreover, if $x^i\\neq \\theta$ for all $i$, then equality holds if and only if there exists $\\alpha_{i,j}>0$ such that $x^i=\\alpha_{i,j} x^j$ for all $i,j\\in [n]$ with $i\\neq j$.' The Lean proposition faithfully preserves the printed misprint $i, j \\in [n]$ (using Fin n instead of Fin k), so as_printed is true, and the ℓ_p norm and positivity conditions match. However, it adds the extra unstated hypothesis `hnk : n ≤ k` in order to embed Fin n into Fin k, which restricts the quantifiers over (k, n) and drops all cases with n > k.",
+     "pair_key": "2f8d1fb6515f90b3ae5becfa3306cc305d29329447639a83885797384b46ad0e"
+    }
    }
   },
   "A9075s2.claim_1": {

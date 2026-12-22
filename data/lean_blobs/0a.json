@@ -4085,7 +4085,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -48646,6 +48646,42 @@
     "errors": [
      "Lean 探测中断，下轮再证等价"
     ]
+   },
+   "ai_pair": {
+    "key": "f1a5e18de46187ac92457b134a99614831593cbe48e379c60a6fd192e57c990e",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9384,
+      "at": "2026-12-22T02:05:35Z",
+      "verdict": "ok",
+      "readback": "For all integers d >= 3 even and r <= d, for any asymptotic power series coefficient array P of the word return probabilities prob w n and any sequence of real polynomials p : N -> Polynomial R such that for every i <= r the function g(P, i) is d-Ramanujan with polynomial p(i), we have that for every 1 <= i <= r and every k >= 1, principal d (p i) k = 0, and for every k >= 1, principal d (p 0) k = d * (d - 1)^(k - 1).",
+      "note": "Matches Theorem 2.7 (th:f_ivalues, PDF p. 13): \"Let g_0,g_1,...,g_r be d-Ramanujan for some r<=d. Then the principal term of g_i vanishes for 1<=i<=r, and the principal term of g_0 is d(d-1)^{k-1}.\" The hypotheses `3 <= d`, `Even d`, and `r <= d` match the standing assumptions (lines 253-257) and theorem statement. The Poincare asymptotic expansion `expansion P` uniquely specifies P(w)'s coefficients, `ramanujan` matches Definition 2.1, and because d >= 3 > 2 the principal term is unique, so universally quantifying over p is faithful.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all integers s >= 2 and r <= 2s (so d = 2s >= 4 is even), if the functions gCoefficient s i are d-Ramanujan (with alpha = sqrt(2s - 1)) for all 0 <= i <= r, then gCoefficient s 0 has principal term polynomial equal to the constant 2s / (2s - 1) (giving principal term 2s * (2s - 1)^(k - 1) for k >= 1), and for every 1 <= i <= r the function gCoefficient s i has principal term polynomial 0.",
+     "note": "Matches Theorem 2.7 (th:f_ivalues, PDF p. 13): \"Let g_0,g_1,...,g_r be d-Ramanujan for some r<=d. Then the principal term of g_i vanishes for 1<=i<=r, and the principal term of g_0 is d(d-1)^{k-1}.\" The constant polynomial C ((2*s)/(2*s-1)) multiplied by (2*s-1)^k equals (2*s)*(2*s-1)^(k-1) for all k >= 1, with no division by zero since 2*s >= 4. The condition r <= 2*s and the standing assumption of even d >= 3 are accurately preserved.",
+     "pair_key": "f1a5e18de46187ac92457b134a99614831593cbe48e379c60a6fd192e57c990e"
+    }
    }
   },
   "A9224.claim_15": {
