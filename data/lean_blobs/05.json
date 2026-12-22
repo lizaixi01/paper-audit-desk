@@ -26506,6 +26506,22 @@
      "note": "Paper printed: \"If $m\\geq 3$ is an odd integer, $2 \\leq \\delta \\leq q^{h+1}$, $k=\\dim(\\mathcal{C}(n,q,\\delta,1))$\" with the two displayed cases for $\\delta\\leq q^{h+1}-q$ and $q^{h+1}-q+1 \\leq \\delta\\leq q^{h+1}$. Lean matches hypotheses, split point and both formulas; natural subtraction is harmless here since q^(h+1)≥q^2.",
      "readback": "For all finite fields F of cardinality q and extensions K containing a primitive (q^m+1)-th root ξ, for all odd m≥3, with h=floor((m-1)/2) and 2≤δ≤q^(h+1), the dimension k of C(q^m+1,q,δ,1) equals q^m+1-2m(δ-1-floor((δ-1)/q)) when δ≤q^(h+1)-q, and equals q^m+1-2m(q^(h+1)-q-floor((δ-1)/q)) when q^(h+1)-q+1≤δ.",
      "at": "2026-12-14T13:55:16Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3722,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Plugging (q,m,h,delta)=(2,3,1,4) into Lemma 2.4(2) yields k = 3, whereas C_3={3,6} has size 2 and is disjoint from C_1={1,2,4,5,7,8}, giving the true dimension k = 1.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_REFUTATION",
+     "error_severity": "MISSING_HYPOTHESIS",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -26529,6 +26545,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 2.4(2) is a background result cited from Theorems 38 and 39 of [Ding8] in Section 2, and the Lean refutation falsifies it at the boundary case q=2, m=3, delta=4 (n=9), where the formula gives k=3 while the actual defining set T_4 = C_1 union C_3 = {1,2,4,8,7,5} union {3,6} (as computed in the paper's own Section 2 example) has size 8 and yields k=1. This happens only because for (q,m)=(2,3), the element q^{h+1}-1=3=n/3 is a coset leader of a short coset of size 2 rather than lying in an earlier coset. The paper's main theorems and contributions (Sections 3-5, determining the first five largest coset leaders and dimensions of binary antiprimitive BCH codes for m=2t+1, 4t+2, 8t+4 with m>=10 and delta > 2^{ceil(m/2)}) are completely unaffected, and restricting m>=5 (or excluding this bo",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2018.09.005",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: q=2, m=3, n=q^m+1=9, h=1, delta=4\nq^(h+1) = 4, q^(h+1) - q = 2\nBranch of Lemma 2.4(2): second (q^(h+1) - q + 1 <= delta <= q^(h+1))\nDefining set T = [1, 2, 3, 4, 5, 6, 7, 8], |T| = 8\nActual dimension k = n - |T| = 1 (direct GF(2) rank check: 1)\nFormula value in Lemma 2.4(2): k = 3\nMismatch: formula predicts 3, actual dimension is 1.\nCONFIRMED\n",
+     "script": "import math\n\n\ndef cyclotomic_coset(q, n, x):\n    \"\"\"Return the q-cyclotomic coset modulo n containing x (paper Section 1).\"\"\"\n    coset = set()\n    cur = x % n\n    while cur not in coset:\n        coset.add(cur)\n        cur = (cur * q) % n\n    return coset\n\n\ndef bch_defining_set(q, n, delta, b=1):\n    \"\"\"Return defining set T = C_b U C_{b+1} U ... U C_{b+delta-2} mod n.\"\"\"\n    T = set()\n    for j in range(delta - 1):\n        T |= cyclotomic_coset(q, n, b + j)\n    return T\n\n\ndef gf2_poly_mul(a, b):\n    res = 0\n    while b:\n        if b & 1:\n            res ^= a\n        a <<= 1\n        b >>= 1\n    return res\n\n\ndef gf2_poly_mod(a, mod):\n    deg_mod = mod.bit_length() - 1\n    while a.bit_length() - 1 >= deg_mod:\n        a ^= mod << (a.bit_length() - 1 - deg_mod)\n    return a\n\n\ndef gf2_poly_mul_mod(a, b, mod):\n    return gf2_poly_mod(gf2_poly_mul(a, b), mod)\n\n\ndef gf2_poly_pow_mod(base, exp, mod):\n    res = 1\n    b = gf2_poly_mod(base, mod)\n    while exp > 0:\n        if exp & 1:\n            res = gf2_poly_mul_mod(res, b, mod)\n        b = gf2_poly_mul_mod(b, b, mod)\n        exp >>= 1\n    return res\n\n\ndef find_primitive_poly_gf2(deg):\n    \"\"\"Find a primitive polynomial of given degree over GF(2) as an integer bitmask.\"\"\"\n    order = (1 << deg) - 1\n    primes = []\n    tmp = order\n    d = 2\n    while d * d <= tmp:\n        if tmp % d == 0:\n            primes.append(d)\n            while tmp % d == 0:\n                tmp //= d\n        d += 1\n    if tmp > 1:\n        primes.append(tmp)\n\n    for mask in range(1 << deg, 1 << (deg + 1)):\n        if (mask & 1) == 0:\n            continue\n        if gf2_poly_pow_mod(2, order, mask) != 1:\n            continue\n        if all(gf2_poly_pow_mod(2, order // p, mask) != 1 for p in primes):\n            return mask\n    raise RuntimeError(\"No primitive polynomial found\")\n\n\ndef gf2_code_dimension_direct(n, T):\n    \"\"\"Compute dim over GF(2) of {c in GF(2)^n : sum_j c_j (xi^i)^j = 0 for i in T}.\"\"\"\n    deg = 1\n    while ((1 << deg) - 1) % n != 0:\n        deg += 1\n    mod = find_primitive_poly_gf2(deg)\n    order = (1 << deg) - 1\n    xi = gf2_poly_pow_mod(2, order // n, mod)\n\n    assert gf2_poly_pow_mod(xi, n, mod) == 1\n    for d in range(1, n):\n        assert gf2_poly_pow_mod(xi, d, mod) != 1\n\n    rows = []\n    for i in sorted(T):\n        xi_i = gf2_poly_pow_mod(xi, i, mod)\n        powers = [gf2_poly_pow_mod(xi_i, j, mod) for j in range(n)]\n        for bit in range(deg):\n            row = 0\n            for j in range(n):\n                if (powers[j] >> bit) & 1:\n                    row |= 1 << j\n            if row:\n                rows.append(row)\n\n    basis = []\n    for row in rows:\n        cur = row\n        for b in basis:\n            if cur.bit_length() == b.bit_length():\n                cur ^= b\n        if cur:\n            basis.append(cur)\n            basis.sort(reverse=True)\n    return n - len(basis)\n\n\ndef main():\n    q = 2\n    m = 3\n    delta = 4\n    n = q ** m + 1\n    h = (m - 1) // 2\n\n    assert m >= 3 and m % 2 == 1\n    assert math.gcd(q, n) == 1\n    assert 2 <= delta <= q ** (h + 1)\n\n    T = bch_defining_set(q, n, delta, b=1)\n    k_by_defining_set = n - len(T)\n    k_direct = gf2_code_dimension_direct(n, T)\n    assert k_by_defining_set == k_direct\n\n    threshold = q ** (h + 1) - q\n    if delta <= threshold:\n        branch = \"first (delta <= q^(h+1) - q)\"\n        k_formula = q ** m + 1 - 2 * m * (delta - 1 - (delta - 1) // q)\n    else:\n        branch = \"second (q^(h+1) - q + 1 <= delta <= q^(h+1))\"\n        k_formula = q ** m + 1 - 2 * m * (q ** (h + 1) - q - (delta - 1) // q)\n\n    print(f\"Parameters: q={q}, m={m}, n=q^m+1={n}, h={h}, delta={delta}\")\n    print(f\"q^(h+1) = {q ** (h + 1)}, q^(h+1) - q = {threshold}\")\n    print(f\"Branch of Lemma 2.4(2): {branch}\")\n    print(f\"Defining set T = {sorted(T)}, |T| = {len(T)}\")\n    print(f\"Actual dimension k = n - |T| = {k_by_defining_set} (direct GF(2) rank check: {k_direct})\")\n    print(f\"Formula value in Lemma 2.4(2): k = {k_formula}\")\n\n    if k_by_defining_set != k_formula:\n        print(f\"Mismatch: formula predicts {k_formula}, actual dimension is {k_by_defining_set}.\")\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 2 节的引理 2.4(2)，在 q=2、m=3、δ=4（此时 n=9、h=1）时，C(9,2,4,1) 的维数 k 应为 3，实际是 1。",
+    "at": "2026-12-22T12:23:01Z",
+    "passed": true,
+    "publish_at": "2026-12-22T12:23:01Z"
    }
   },
   "A3728.claim_10": {
@@ -37225,6 +37275,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "`first` defines independence as `∀ a : X, a ⊓ sSup (S \\ {a}) = ⊥` (`PrintedIndependent`), quantifying over all elements of the lattice; `second` defines it as `∀ a ∈ S, a ⊓ sSup (S \\ {a}) = ⊥` (`Independent22`), quantifying only over elements of `S`. (Also `first` fixes `X : Type` while `second` uses `L : Type*`.)",
+      "why": "Definition 2.2 (`\\label{de0001}`) literally prints: \"A subset $S\\subseteq L$ is said to be independent if, for all $a\\in L$, $a\\wedge \\vee(S\\setminus a)=0$.\" `first` preserves this printed misprint verbatim, whereas `second` silently repairs `a ∈ L` to `a ∈ S`.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     },
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "first 要求独立性对所有 a : X 成立；second 只要求对 a ∈ Bx 成立。两者的极大性量词方向也相反：first 要求每个包含 Bx 的合法独立集 R 都满足 R ⊆ Bx；second 要求每个包含 Bx 的合法独立集 C 满足 Bx ⊆ C 时 C ⊆ Bx。",
+      "why": "定义 2.2 明确写独立性为“for all a∈L”，但紧接着命题 2.3 的文字又称 Bx 是 A(x) 的 maximal independent subset。claim 所标位置是定义 2.2 之后的结论，论文该结论应读作：Bx 是 A(x) 中的极大独立子集，且其并为 x。second 用包含关系表达了相对于 A(x) 的极大性；first 把独立性要求扩展到全部 X 中的 a，并以更强的全局条件定义极大性。",
+      "provider": "local-codex",
+      "model": "gpt-6-luna"
+     }
+    ],
+    "at": "2026-12-22T12:23:00Z",
+    "rule": 2
    }
   },
   "A4369.claim_28": {
@@ -39393,12 +39466,6 @@
     "at": "2026-12-19T16:14:35Z",
     "passed": true,
     "publish_at": "2026-12-19T16:14:35Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5075.claim_10": {
@@ -39832,6 +39899,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "In first, the pseudo-inverse r is passed as an explicit variable with hypothesis downInv f r (Function.LeftInverse r f and IsLUB {x | t < f x} (r t) for every t not in Set.range f), whereas second omits any pseudo-inverse existence hypothesis and uses pinvDec f, which silently returns ⊥ whenever no LUB exists for {x | y < f x}. (All other hypotheses (i)-(v), the four piecewise branches including lowPair vs its 3-way expansion, and the 2-uninorm conclusion are equivalent.)",
+      "why": "Definition 2.4 defines the decreasing pseudo-inverse f^{(-1)} by (2.2) 'when it exists' as sup{x | f(x) > y} when card{f^{-1}(y)} = 0 and f^{-1}(y) when card{f^{-1}(y)} = 1. It never defines f^{(-1)}(y) = 0_L (⊥) when the supremum does not exist, so first matches the printed specification while second introduces a fabricated default value.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     },
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The second statement adds the hypothesis f x + f y ∈ Set.range f to the final sum-comparison condition.",
+      "why": "Theorem 3.2 is the decreasing-generator theorem. Its condition (v) requires f(a) < f(x), f(x) < 0, f(a) < f(y), f(y) < 0, f(a) ≤ f(x)+f(y), and f(x)+f(y) < 0, then concludes f⁻¹(f(x)+f(y)) is comparable with a. It does not require the sum to lie in Ran(f). The first encodes that condition using the pseudo-inverse r; the second adds the unstated range-membership hypothesis. The other displayed theorem conditions are aligned with the printed text.",
+      "provider": "local-codex",
+      "model": "gpt-6-luna"
+     }
+    ],
+    "at": "2026-12-22T12:23:00Z",
+    "rule": 2
    }
   },
   "A5169.claim_31": {
@@ -43081,12 +43171,6 @@
     "at": "2026-12-20T05:17:05Z",
     "passed": true,
     "publish_at": "2026-12-20T05:17:05Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5510.claim_29": {
@@ -44373,12 +44457,6 @@
     "at": "2026-12-20T09:05:30Z",
     "passed": true,
     "publish_at": "2026-12-20T09:05:30Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5570.claim_80": {
@@ -48605,6 +48683,24 @@
   "A8934.claim_1": {
    "original": "Let $m\\in\\mathbb{N}$. We have \\[\\liminf_{n}(p_{n+m}-p_n)\\ll m^3 e^{4m}.\\]",
    "plain": "对每个正整数 m，存在一个与 m 无关的正常数 C，使素数序列中相隔 m 项的间距下极限不超过 C·m³e^(4m)。Lean 将下极限上界写成：对每个正误差，间距不超过上界加该误差的 n 有无穷多个。这里按本文约定 m∈{1,2,…}。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8934,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Critical quantifier-order inversion: Lean writes `∀ m : ℕ, 0 < m → ∃ C : ℝ, 0 < C ∧ ...`, allowing the implied constant C to depend on m. In Theorem 1.1 (and its proof using an absolute constant C independent of m and k), `liminf_n (p_{n+m} - p_n) ≪ m^3 e^{4m}` requires `∃ C > 0, ∀ m > 0, ...`. The restriction `0 < m` faithfully reflects the paper's convention ℕ = {1, 2, ...}.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48615,6 +48711,24 @@
   "A8992.claim_1": {
    "original": "Let n ≥ 2 be an integer and let S be a finite set of primes. Then there exist infinitely many monic irreducible polynomials P(x) of degree n with integer coefficients such that Δ(P) is squarefree and not divisible by any of the primes in S. More precisely, for some c>0 (depending on n and S), the number of distinct discriminants produced in the range [-N, N] is at least cN^{1/(n-1)}.",
    "plain": "对每个整数 n≥2 和有限素数集 S，都有无穷多个 n 次首一不可约整系数多项式，其判别式平方自由且不被 S 中任何素数整除。此外，对固定的 n 和 S，存在 c>0，使得对充分大的自然数 N，区间 [-N,N] 内由这些多项式产生的不同判别式个数至少为 c·N^(1/(n−1))。把印刷版中未明写的渐近阈值按通常渐近含义写成存在 N₀、对所有 N≥N₀ 成立；这不是改动多项式性质或判别式的范围。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8992,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both the infinitude of qualifying monic irreducible polynomials and the lower bound c * N^(1/(n-1)) on the number of distinct squarefree discriminants in [-N, N] for N ≥ N₀ are present and faithful to Proposition 2.1.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48625,6 +48739,24 @@
   "A9016.claim_3": {
    "original": "Let Q be a quadratic form, as in (2.1) with aᵢⱼ∈Q, M∈N, and r∈Z^ℓ be given. Then R_{Q,r,M}(n)≤((2/M+1)^ℓ(2n)^{ℓ/2})/√Δ_Q+ℓ(2/M+1)^{ℓ−1}n^{(ℓ−1)/2}.",
    "plain": "计数上界第二项的指数按印刷式的实数指数 (ℓ−1)/2 表达为 Real.rpow，不再发生自然数除法截断；ℓ=4 时得到 3/2，且 n=0 时保留实数幂的实际语义。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9016,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The upper bound matches Lemma 2.6 (cited as Lemma 4.1 of Blomer) term-for-term: `(((2/M + 1)^ℓ * (2n)^(ℓ/2)) / sqrt(det A)) + ℓ * (2/M + 1)^(ℓ - 1) * n^((ℓ - 1)/2)`, with `1 ≤ ℓ` preventing truncated natural subtraction in `ℓ - 1`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48635,6 +48767,24 @@
   "A9073.claim_2": {
    "original": "Let $G$ be a graph of order $n$ with degrees $d(1) \\ge \\cdots \\ge d(n)$ and with $A_\\alpha(G) = A_\\alpha$. If $k \\in [n]$, then $\\lambda_k(A_\\alpha) \\le d(k)$. In particular, $\\lambda(A_\\alpha) \\le \\Delta(G)$.",
    "plain": "在论文全局约定 0 ≤ α ≤ 1 下，设有限简单图 G 的顶点度数按降序排列为 d(0) ≥ d(1) ≥ ... ≥ d(n-1)，则对每个下标 k : Fin |V| 有 λ_k(A_α(G)) ≤ d(k)，特别地最大特征值 λ(A_α(G)) ≤ Δ(G)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9073,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Includes both parts of the conclusion as a conjunction: λ_k(A_α) ≤ d(k) for all k : Fin (Fintype.card V), and λ(A_α) ≤ Δ(G).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48645,6 +48795,24 @@
   "A9077.claim_15": {
    "original": "If $A\\in \\mathscr{S}^*(n)$, $\\rho(A)+\\rho(\\overline{A})\\geq \\rho_0$, $v= n-\\overline{c}$, $\\overline{v}=n-c-1$, and $(n,c+\\overline{c})\\ne(3k+2,4k+1)$, $(n, c, \\overline{c})\\ne(3k+2, 2k+1, 2k+1)$, then $g(\\rho_0)\\geq 0$. Moreover $g(\\rho_0)= 0$ if and only if $(n,c,\\overline{c})=(3k,2k-1,2k)$ or $(3k+1,2k,2k)$.",
    "plain": "若 A ∈ S*(n) 满足 ρ(A) + ρ(Ā) ≥ ρ₀、v = n - c̄、v̄ = n - c - 1，且对所有自然数 k 均不满足 (n, c + c̄) = (3k + 2, 4k + 1) 也不满足 (n, c, c̄) = (3k + 2, 2k + 1, 2k + 1)，则 g(ρ₀) ≥ 0，且 g(ρ₀) = 0 当且仅当存在自然数 k 使 (n, c, c̄) = (3k, 2k - 1, 2k) 或 (3k + 1, 2k, 2k)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9077,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Proves both `0 ≤ polyG A (rho0 n)` and the exact biconditional `polyG A (rho0 n) = 0 ↔ ∃ k : ℕ, (n = 3k ∧ c = 2k-1 ∧ c̄ = 2k) ∨ (n = 3k+1 ∧ c = 2k ∧ c̄ = 2k)`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48655,6 +48823,24 @@
   "A9083.claim_9": {
    "original": "For the parameter settings and conditions assumed in Theorem~\\ref{thm:amsgrad-proof}, we have $\\sum_{t=1}^{T} \\alpha_t \\|\\hat{V}_t^{-1/4} m_{t}\\|^2 \\leq \\frac{\\alpha \\sqrt{1 + \\log T}}{(1 - \\beta_1)(1 - \\gamma)\\sqrt{(1 - \\beta_2)}} \\sum_{i=1}^d\\|g_{1:T, i}\\|_2$.",
    "plain": "在 Theorem 4 的全部参数设定与条件下，AMSGrad 生成的序列满足 $\\sum_{t=1}^T \\alpha_t \\sum_{i=1}^d m_{t,i}^2/\\sqrt{\\hat{v}_{t,i}} \\le \\frac{\\alpha\\sqrt{1+\\log T}}{(1-\\beta_1)(1-\\gamma)\\sqrt{1-\\beta_2}}\\sum_{i=1}^d\\|g_{1:T,i}\\|_2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9083,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The Lean inequality matches Σ_{t=1}^T α_t ||V̂_t^{-1/4} m_t||^2 ≤ (α √(1 + log T)) / ((1 - β₁)(1 - γ) √(1 - β₂)) Σ_{i=1}^d ||g_{1:T,i}||_2 term for term, expanding the diagonal quadratic form as Σ_i (m t i)^2 / √(v_hat t i) and using gradCoordNorm for ||g_{1:T,i}||_2.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48665,6 +48851,26 @@
   "A9083.claim_10": {
    "original": "For the parameter settings and conditions assumed in Theorem~\\ref{thm:adamnc-proof}, we have $\\sum_{t=1}^{T} \\alpha_t \\|V_t^{-1/4} m_{t}\\|^2 \\leq \\frac{2\\zeta}{(1 - \\beta_1)^2} \\sum_{i=1}^d \\|g_{1:T, i}\\|_2$.",
    "plain": "在 Theorem 5 的全部参数设定与条件下，AdamNC 生成的序列满足 $\\sum_{t=1}^T \\alpha_t \\sum_{i=1}^d m_{t,i}^2/\\sqrt{v_{t,i}} \\le \\frac{2\\zeta}{(1-\\beta_1)^2}\\sum_{i=1}^d\\|g_{1:T,i}\\|_2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9083,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Fixes single-symbol typo in Theorem 5 condition (1) from paper's `j \\in [d]` to `i : Fin d`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Fixes single-symbol typo in Theorem 5 condition (1) from paper's `j \\in [d]` to `i : Fin d`."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48675,6 +48881,24 @@
   "A9084.claim_12": {
    "original": "Suppose that a line $l$ contains more than $d$ critical points of $Z$. Then $l$ is a critical line of $Z$.",
    "plain": "若直线 $l$ 上包含多于 $\\deg(p)$ 个 $Z$ 的临界点（即存在基数严格大于 $\\deg(p)$ 的有限点集 $T \\subset l$，其上同时满足 $p(x)=0$ 且 $\\nabla p(x)=0$），则 $l$ 是 $Z$ 的临界直线（即 $l$ 上每一点均满足 $p(x)=0$ 且 $\\nabla p(x)=0$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Concludes CriticalLine p l, i.e., p vanishes identically on l and every point of l is a critical point of p, matching the paper exactly.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48685,6 +48909,24 @@
   "A9118.claim_1": {
    "original": "If F_q^* = ⟨ω⟩ and η = ω^t, t ∈ {1,2,…,q−1}, then for the NMDS MGRS code MGRS_{n,k}(F_q^*,v,η,k−1), the total number A_{n−k} of codewords with Hamming weight n−k is A_{n−k} = ∑_{r | gcd(q−1,k−1)} (−1)^{k−1+(k−1)/r} binom((q−1)/r,(k−1)/r) ∑_{d | (r,t−k(q−1)/2)} μ(r/d)d.",
    "plain": "在论文全局约定 q 为奇素数幂、2≤k≤n≤q 下，F_q^* 是全部 q−1 个非零域元素，故这里 n=q。假设 ω 生成 F_q^*、η=ω^t（1≤t≤q−1），且该 MGRS 码满足 NMDS 条件（等价地，η 等于某个含 k−1 个非零评价点的乘积乘以 (−1)^k）；所有坐标乘子 v 均非零。则码字中 Hamming 重量恰为 n−k 的个数等于原文的 Möbius 双重求和。Lean 以 F 上的函数表示长度 q 的码字，特殊坐标采用 f(0)+η·f_{k−1}，并将整数公因数求和写成正自然数除数上的有限和。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9118,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Exact equality between mgrsWeightCount k eta v (q - k) and mobiusWeightFormula q k t matches Theorem MGRSk-1weight (Theorem 3.8 in Section 3.3; submitted label says Theorem 3.7).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48695,6 +48937,40 @@
   "A9140.claim_2": {
    "original": "Assume that the function $u_i(x_i,y)$ is quasi-convex in $x_i$ and Assumption 2 is satisfied. Furthermore, assume that the overlapping essentially cyclic update rule is used and the subproblem (7) has a unique solution for every block $\\vartheta^r$. Then, every limit point $z$ of the iterates generated by the BSUM algorithm is a coordinatewise minimum of (6). In addition, if $f(\\cdot)$ is regular at $z$ with respect to the updated blocks, then $z$ is a stationary point of (6).",
    "plain": "按印刷版原样形式化：采用**顺序逐坐标** BSUM 块组更新（`IsBSUMGroupStep` / `IsBSUMOverlapSeq`：每轮按无重复序列 `order` 遍历 $\\vartheta^r$ 内各块，依次相对于最新中间迭代点 $w^s$ 极小化单块近似函数 $u_i(\\cdot, w^s)$，保证逐次下降），单块近似函数 $u_i$ 满足 Assumption 2（(B1)–(B4)）、关于 $x_i$ 拟凸且单块子问题 (7) 对每个 $i \\in \\vartheta^r$ 有唯一解；正则性 `IsRegularWrtUpdatedBlocks` 按第 2 节定义使用单个坐标块方向 $d_k^0 = (0,\\ldots,d_k,\\ldots,0)$（$k \\in \\bigcup_r \\vartheta^r$）。在 $[-1, 1]^2$ 上取 $f(x_1, x_2) = -(x_1^2 + x_2^2)$、$u_i(x_i, y) = f(y_{-i}, x_i) + 2(x_i - y_i)^2$、重叠本质循环调度 $\\vartheta^{2k} = \\{0, 1\\}, \\vartheta^{2k+1} = \\{1\\}$（$T=2$）及常序列 $x^r = (0, 0)$：所有假设均满足且每步顺序更新保持 $(0, 0)$，但极限点 $(0, 0)$ 不满足第 2 节定义的逐坐标极小性 $f(z + d_k^0) \\ge f(z)$（$f(1, 0) = -1 < 0 = f(0, 0)$），故证伪（refute_claim_2）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9140,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Group update over vartheta^r encoded as sequential single-block updates using u_i (explicitly noted in Lean header comments L12-L14).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_REFUTATION",
+     "error_severity": "SUBSTANTIVE_FLAW",
+     "repairs": [
+      "Group update over vartheta^r encoded as sequential single-block updates using u_i (explicitly noted in Lean header comments L12-L14)."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9140,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9140",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -48714,11 +48990,77 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Corollary 2(a) (coro:ConvergenceBSUMConvex) is false as stated because the paper concludes that a limit point z is a coordinatewise minimum of f, whereas the Lean counterexample f(x_0, x_1) = -(x_0^2 + x_1^2) on [-1,1]^2 with strictly convex quadratic upper bounds u_i(x_i, y) = f(blockUpdate y i x_i) + 2(x_i - y_i)^2 stays at z = (0,0), which is not a coordinatewise minimum. The proof of Theorem 2(a) (on which Corollary 2(a) relies) actually establishes coordinatewise stationarity, f'(z; d_k^0) >= 0, and then erroneously labels this 'coordinatewise minimum' (lines 1386-1390). The paper's main theorems and contributions (convergence to stationary points under regularity in Theorems 1, 2, 3, and 4, and all applications in Section 7) are unaffected because they do not depend on Corollary 2(a)",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1137/120891009",
+      "venue": "SIAM Journal on Optimization",
+      "year": 2013,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 2, X_1 = X_2 = [-1, 1], f(x1, x2) = -(x1^2 + x2^2)\nu_i(x_i, y) = f(update(y, i, x_i)) + 2*(x_i - y_i)^2 = x_i^2 - 4*y_i*x_i + 2*y_i^2 - y_{3-i}^2\nAssumption 2 checks: (B1)=True, (B2)=True, (B3)=True, (B4)=True\nQuasi-convex (strictly convex, a=1>0) and unique minimizer: True\nOverlapping essentially cyclic (T=2, even->{1,2}, odd->{2}): True\nBSUM iterates from x^0=(0,0): [('0', '0'), ('0', '0'), ('0', '0'), ('0', '0'), ('0', '0'), ('0', '0'), ('0', '0')]\nLimit point z = (0, 0), all iterates equal to z: True\nAt z = (0, 0): f(z) = 0; feasible step z + (1, 0) = (1, 0) gives f = -1\nIs z a coordinatewise minimum? False (expected True by Corollary 2(a))\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n\ndef f(x1: Fraction, x2: Fraction) -> Fraction:\n    \"\"\"Objective: f(x1, x2) = -(x1^2 + x2^2) on [-1, 1]^2.\"\"\"\n    return -(x1 * x1 + x2 * x2)\n\n\ndef update(y: tuple[Fraction, Fraction], i: int, xi: Fraction) -> tuple[Fraction, Fraction]:\n    \"\"\"Replace block i (0-indexed: 0 means block 1, 1 means block 2) with xi.\"\"\"\n    return (xi, y[1]) if i == 0 else (y[0], xi)\n\n\ndef u(i: int, xi: Fraction, y: tuple[Fraction, Fraction]) -> Fraction:\n    \"\"\"Surrogate: u_i(xi, y) = f(update(y, i, xi)) + 2*(xi - y_i)^2.\"\"\"\n    diff = xi - y[i]\n    return f(*update(y, i, xi)) + 2 * diff * diff\n\n\ndef u_coeffs(i: int, y: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction, Fraction]:\n    \"\"\"Exact quadratic coefficients (a, b, c) of u_i(xi, y) = a*xi^2 + b*xi + c.\"\"\"\n    other = y[1 - i]\n    yi = y[i]\n    return (Fraction(1), -4 * yi, 2 * yi * yi - other * other)\n\n\ndef argmin_interval(a: Fraction, b: Fraction, lo: Fraction, hi: Fraction) -> Fraction:\n    \"\"\"Unique minimizer of a*t^2 + b*t + c (with a > 0) on [lo, hi].\"\"\"\n    assert a > 0\n    vertex = -b / (2 * a)\n    if vertex < lo:\n        return lo\n    if vertex > hi:\n        return hi\n    return vertex\n\n\ndef theta_rule(r: int) -> frozenset[int]:\n    \"\"\"Overlapping essentially cyclic rule with period T = 2 (0-indexed blocks {0, 1}).\"\"\"\n    return frozenset({0, 1}) if r % 2 == 0 else frozenset({1})\n\n\ndef main() -> None:\n    lo, hi = Fraction(-1), Fraction(1)\n    samples = [Fraction(k, 2) for k in range(-2, 3)]  # -1, -1/2, 0, 1/2, 1\n\n    # 1. Check Assumption 2: (B1) tightness, (B2) upper bound, (B3) directional derivative match.\n    b1_ok = True\n    b2_ok = True\n    b3_ok = True\n    for i in (0, 1):\n        for y0 in samples:\n            for y1 in samples:\n                y = (y0, y1)\n                # (B1): u_i(y_i, y) == f(y)\n                if u(i, y[i], y) != f(*y):\n                    b1_ok = False\n                # (B2): u_i(xi, y) >= f(update(y, i, xi))\n                for xi in samples:\n                    diff = xi - y[i]\n                    if u(i, xi, y) - f(*update(y, i, xi)) != 2 * diff * diff or u(i, xi, y) < f(*update(y, i, xi)):\n                        b2_ok = False\n                # (B3): Compare exact polynomial directional derivatives at xi = y_i along d_i.\n                # f(y + t*d_i^0) - f(y) = -2*y_i*d_i*t - d_i^2*t^2  => f'(y; d_i^0) = -2*y_i*d_i\n                # u_i(y_i + t*d_i, y) - u_i(y_i, y) = -2*y_i*d_i*t + d_i^2*t^2 => u_i'(y_i, y; d_i) = -2*y_i*d_i\n                for di in samples:\n                    if lo <= y[i] + di <= hi:\n                        a, b, _ = u_coeffs(i, y)\n                        du = (2 * a * y[i] + b) * di\n                        df = -2 * y[i] * di\n                        if du != df:\n                            b3_ok = False\n                        # Also check algebraic identity for difference quotient:\n                        # (u_i(y_i + t*d_i, y) - u_i(y_i, y))/t - (f(y + t*d_i^0) - f(y))/t = 2*t*d_i^2 -> 0\n                        t_test = Fraction(1, 100)\n                        dq_u = (u(i, y[i] + t_test * di, y) - u(i, y[i], y)) / t_test\n                        dq_f = (f(*update(y, i, y[i] + t_test * di)) - f(*y)) / t_test\n                        if dq_u - dq_f != 2 * t_test * di * di:\n                            b3_ok = False\n\n    # (B4): u_i(xi, y) = xi^2 - 4*y_i*xi + 2*y_i^2 - y_{1-i}^2 is a polynomial, hence continuous.\n    b4_ok = True\n\n    # 2. Check quasi-convexity (in fact strict convexity) and uniqueness of subproblem minimizer.\n    # For every y and i, u_i(xi, y) = 1*xi^2 - 4*y_i*xi + const has leading coeff a = 1 > 0.\n    qc_and_unique_ok = True\n    for i in (0, 1):\n        for y0 in samples:\n            for y1 in samples:\n                y = (y0, y1)\n                a, b, c = u_coeffs(i, y)\n                if a != Fraction(1):\n                    qc_and_unique_ok = False\n                # Verify strict convexity identity on sample pairs\n                t_star = argmin_interval(a, b, lo, hi)\n                for s in samples:\n                    if s != t_star and u(i, s, y) <= u(i, t_star, y):\n                        qc_and_unique_ok = False\n                # Check midpoint convexity (implies quasi-convexity)\n                for x1 in samples:\n                    for x2 in samples:\n                        mid = (x1 + x2) / 2\n                        if u(i, mid, y) > max(u(i, x1, y), u(i, x2, y)):\n                            qc_and_unique_ok = False\n\n    # 3. Check overlapping essentially cyclic update rule (Section 6: union_{i=1}^T theta^{r+i} = {1,...,n}).\n    T = 2\n    oec_ok = True\n    for r in range(10):\n        if not theta_rule(r):\n            oec_ok = False\n        union_blocks = set()\n        for k in range(1, T + 1):\n            union_blocks |= theta_rule(r + k)\n        if union_blocks != {0, 1}:\n            oec_ok = False\n\n    # 4. Run BSUM from x^0 = (0, 0).\n    x = (Fraction(0), Fraction(0))\n    iterates = [x]\n    for r in range(6):\n        # Update each block in theta_rule(r) sequentially in sorted order.\n        for i in sorted(theta_rule(r)):\n            a, b, _ = u_coeffs(i, x)\n            xi_new = argmin_interval(a, b, lo, hi)\n            x = update(x, i, xi_new)\n        iterates.append(x)\n\n    all_zero = all(pt == (Fraction(0), Fraction(0)) for pt in iterates)\n    z = (Fraction(0), Fraction(0))\n\n    # 5. Check whether limit point z = (0, 0) is a coordinatewise minimum of f on [-1, 1]^2.\n    fz = f(*z)\n    d1 = Fraction(1)\n    z_plus_d1 = (z[0] + d1, z[1])\n    feasible_step = (lo <= z_plus_d1[0] <= hi) and (lo <= z_plus_d1[1] <= hi)\n    f_step = f(*z_plus_d1)\n    is_coord_min = f_step >= fz\n\n    print(f\"n = 2, X_1 = X_2 = [{lo}, {hi}], f(x1, x2) = -(x1^2 + x2^2)\")\n    print(\"u_i(x_i, y) = f(update(y, i, x_i)) + 2*(x_i - y_i)^2 = x_i^2 - 4*y_i*x_i + 2*y_i^2 - y_{3-i}^2\")\n    print(f\"Assumption 2 checks: (B1)={b1_ok}, (B2)={b2_ok}, (B3)={b3_ok}, (B4)={b4_ok}\")\n    print(f\"Quasi-convex (strictly convex, a=1>0) and unique minimizer: {qc_and_unique_ok}\")\n    print(f\"Overlapping essentially cyclic (T={T}, even->{{1,2}}, odd->{{2}}): {oec_ok}\")\n    print(f\"BSUM iterates from x^0=(0,0): {[(str(p[0]), str(p[1])) for p in iterates]}\")\n    print(f\"Limit point z = (0, 0), all iterates equal to z: {all_zero}\")\n    print(f\"At z = (0, 0): f(z) = {fz}; feasible step z + (1, 0) = ({z_plus_d1[0]}, {z_plus_d1[1]}) gives f = {f_step}\")\n    print(f\"Is z a coordinatewise minimum? {is_coord_min} (expected True by Corollary 2(a))\")\n\n    if (\n        b1_ok\n        and b2_ok\n        and b3_ok\n        and b4_ok\n        and qc_and_unique_ok\n        and oec_ok\n        and all_zero\n        and feasible_step\n        and not is_coord_min\n    ):\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 6 节的推论 2(a)（Corollary 2(a)），在 n=2、X_1=X_2=[-1,1]、f(x_1,x_2)=-(x_1^2+x_2^2)、u_i(x_i,y)=f(y_{-i},x_i)+2(x_i-y_i)^2、周期 T=2 的重叠本质循环规则（r 为偶时取 {1,2}，r 为奇时取 {2}）及初值 x^0=(0,0) 时，极限点 z=(0,0) 在可行方向 d_1=1 上应满足 f(1,0) >= f(0,0)=0，实际是 f(1,0)=-1<0。",
+    "at": "2026-12-22T12:23:01Z",
+    "passed": true,
+    "publish_at": "2026-12-22T12:23:01Z"
    }
   },
   "A9144.claim_2": {
    "original": "Suppose the baseline policy $\\pi_B$ satisfies Assumption $1$, then on top of the properties in \\eqref{eq:baseline_lyap}, the Lyapunov function candidate $L_{\\epsilon^*}$ also satisfies the properties in \\eqref{eq:opt_lyap}, and therefore its induced feasible set of policies $\\mathcal F_{L_{\\epsilon^*}}$ contains an optimal policy.",
    "plain": "在严格路径瞬态假设（一致首达时间上界 $Q^K = 0, K \\le \\overline{\\mathrm{T}}$，严格强于期望访问次数有界，见 `isTransientMat_strictly_stronger`）以及显式严格正分母条件（`0 < D_max`、`0 < T_bar * D_max`、`0 < T_bar * D_max + dBar M`，彻底杜绝 `0/0` 退化情形）下，设可行基线策略 $\\pi_B$ 与最优策略 $\\pi^*$ 满足 Assumption 1。则 Lyapunov 候选函数 $L_{\\epsilon^*}$ 不仅满足式 (2)（$T_{\\pi_B, d}[L_{\\epsilon^*}] \\le L_{\\epsilon^*}$ 且 $L_{\\epsilon^*} \\ge \\max\\{\\mathcal D_{\\pi^*}, \\mathcal D_{\\pi_B}\\} \\ge 0$），还满足式 (3)（$T_{\\pi^*, d}[L_{\\epsilon^*}] \\le L_{\\epsilon^*}$ 且 $L_{\\epsilon^*}(x_0) \\le d_0$），故 $L_{\\epsilon^*} \\in \\mathcal L_{\\pi_B}(x_0, d_0)$ 且其诱导可行策略集 $\\mathcal F_{L_{\\epsilon^*}}$ 包含最优策略。已证出（`prove_claim_2`）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9144,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Captures all properties required by Theorem 1 (thm:L_star): all three inequalities of eq. (eq:baseline_lyap), both inequalities of eq. (eq:opt_lyap), membership InLyapSet M πB L (eq. (eq:Lyap_fn)), and existence of an optimal policy πOpt contained in the induced feasible set FL M L at every transient state x.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9144,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9144",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48746,6 +49088,26 @@
   "A9178.claim_5": {
    "original": "Suppose for $0 \\le s \\le t$, $\\lambda_{\\min}\\left(\\mat{H}(s)\\right) \\ge \\frac{\\lambda_0}{2}$ and $\\abs{\\vect{a}_r(s) - \\vect{a}_r(0)} \\le R_a$. Then we have $\\norm{\\vect{w}_r(t)-\\vect{w}_r(0)}_2 \\le R'_w$.",
    "plain": "已证（忠实保留原文联合训练 ODE 印刷形式 `IsGFJointTransPrinted`）：由 Lemma A.2（`claim_4`）给出误差指数衰减 $\\|y - u(s)\\|_2 \\le e^{-\\lambda_0 s / 2} \\|y - u(0)\\|_2$，结合 $|a_r(s)| \\le 2$ 与梯度范数上界，经平滑扰动单调性引理严格得到 $\\|w_r(t) - w_r(0)\\|_2 \\le R'_w = \\frac{4\\sqrt{n}\\|y - u(0)\\|_2}{\\sqrt{m}\\lambda_0}$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9178,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] `claim_5` relies on `IsGFJointTransPrinted x y W0 a0 W a`, which assigns two conflicting derivatives (`-gradW` and `fun _ => -gradA`) to `fun s => W s r` for every `t >= 0` and `r`. This forces `gradW = gradA` pointwise across all `t >= 0`, `r`, `k`, making the ODE hypothesis degenerate/vacuous for generic trajectories.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Preserves verbatim printed ODE typo in `IsGFJointTransPrinted` (repeats `dw_r/dt = -dL/da_r` instead of `da_r/dt = -dL/da_r`)."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48770,6 +49132,38 @@
   "A9186.claim_5": {
    "original": "Let $Z_1$ and $Z_2$ be independent $\\mathcal{N}(0,1)$ variables and $t \\in [0,1]$. We have $E |Z_1^2 - t Z_2^2| = f(t)$, where $f(t) = \\frac{2}{\\pi} \\bigl(2\\sqrt{t} + (1-t)(\\pi/2 - 2 \\arctan(\\sqrt{t}))\\bigr)$.",
    "plain": "对任意概率空间上独立的标准正态随机变量 $Z_1, Z_2 \\sim \\mathcal{N}(0,1)$ 与任意 $t \\in [0,1]$，有 $\\E |Z_1^2 - t Z_2^2| = \\frac{2}{\\pi}(2\\sqrt{t} + (1-t)(\\pi/2 - 2\\arctan(\\sqrt{t})))$。（修正此前 `A8161` 将该引理误标为 'Lemma 3.4' 的编号错误。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9186,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The equality ∫ ω, |(Z1 ω)^2 - t * (Z2 ω)^2| ∂μ = rankTwoExpReal t exactly matches E|Z1^2 - t Z2^2| = (2/π)(2√t + (1-t)(π/2 - 2 arctan(√t))).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9186,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9186",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48794,6 +49188,38 @@
   "A9193.claim_6": {
    "original": "For random geometric graphs with connectivity radius $r = \\Omega(\\sqrt{\\log^{1+\\epsilon} n / n})$ for any $\\epsilon > 0$, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\sqrt{\\frac{n}{\\log n}} \\log(Tn)\\right)$ with high-probability.",
    "plain": "（第 3.2 节推论 `corollary:graph-catalog` (c)）替换为原文 on-$\\mathcal{X}$ Lipschitz（L433）+ L444 子梯度界与精确 Theorem 2 步长（$t \\ge 1$，`dda_IsDDARunFrom1`），使用原文 L1694 指定的惰性随机游走矩阵 $\\frac{1}{2}(I + P_n(G))$，通过网格离散化、乘性 Chernoff 界与块平均 Poincaré 不等式完成自包含证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9193,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Matches Corollary 1(c) completely: G.Connected, dda_sigma2 hn P < 1, and f(x_hat_i(T)) - f(x_star) <= C * (R * L / sqrt(T)) * (sqrt(n / log n) * log(T * n)) with probability 1 - o(1).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9193",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48822,6 +49248,24 @@
   "A9224.claim_22": {
    "original": "\\begin{theorem}\\label{th:loopy}\nFor a connected graph, $G$, the following are equivalent:\n\\begin{enumerate}\n\\item $G$ is $1$-loopy,\n\\item $G_{\\ird{}}$ is strongly connected, and\n\\item $G$ is not a cycle and all vertices in $G$ have degree at least $2$.\n\\end{enumerate}\n%% \\begin{theorem}\\label{th:loopy} A connected graph, $G$, has $G_{\\ird{}}$\n%% strongly connected iff $G$ is $1$-loopy.  \nIn particular, if $G$ is connected\nand $d$-regular for $d\\ge 3$, then $G_{\\ird{}}$ is strongly connected.\n\\end{theorem}",
    "plain": "原 Definition 3.8 的每边删除条件对无边孤立单顶点真，第三款度至少 2 假。保留非回溯弧图闭包和正则附带结论。若默认有边，这一反例不适用。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The contradiction follows only because the formalization labels the isolated vertex 1-loopy, contrary to the paper’s definition. The exact witness is therefore illegal under the source semantics.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -48846,6 +49290,38 @@
   "A9224.claim_39": {
    "original": "\\begin{lemma}\\label{lm:equiv_classes}\nFor any irreducible word, $w$, over $\\Pi$, of length $k$,\nthere are at most \n\\begin{equation}\\label{eq:equiv_classes}\n\\sum_{j=0}^r \\binom{k}{j} k^j \\le c k^{2r}\n\\end{equation}\nequivalence classes $[\\vec t\\>]$ whose order with $w$ is $\\le r-1$.\n\\end{lemma}",
    "plain": "对所有 r、任意正长度和真实可行值的不可约字，逐步记录必须重新选择已见顶点的时刻和该顶点的此前编号，以真实单射得到原印组合项总和。统一常数可取 2；k≥2 的加强保留印版 4/3。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Proves countSmallClass w r <= classPolynomialBound k r, classPolynomialBound k r <= C * k^(2r), and additionally the explicit constant 4/3 for k >= 2, completely covering both inequalities in Lemma 5.8 (eq:equiv_classes).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_39",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -48870,6 +49346,24 @@
   "A9224.claim_44": {
    "original": "\\begin{theorem} The $f_i(k)$ corresponding to $\\cwsl$ are {\\dtreelike},\nand have the same principal term as the $f_i(k)$ corresponding to\n$\\cwstsl$.\n\\end{theorem}",
    "plain": "照印版 r 整除 s 且 rs=k 的 SL 在素数 k 只能取重复长度 r=1，每个零阶项至多有 4 个单位字贡献。改以原定义的 STSL 真实闭走，每个由两个正标号组成的长 k 字可在有限循环行程实现，贡献不少于 2^k。共同 d=4 主项会使差仅为任意多项式乘 (√3)^k，在任意大素数上导致矛盾。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Theorem 5.12 asserts that the f_i(k) for \\cwsl are d-Ramanujan and have the same principal term as those for \\cwstsl, proved directly from Eq. (22) and Corollary 5.11. However, Lean's slCollection is defined using printedSimpleLoop, which retains the exact same single-symbol typo 'period ∣ reps' (from 'r dividing s' instead of 'r dividing k'), eliminating primitive simple loops of prime length k and breaking the principal-term equality with stslCollection.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -48894,6 +49388,24 @@
   "A9224.claim_64": {
    "original": "\\begin{theorem}\\label{th:f_vecm_est}\nFor any vector of positive integers, $\\vec m$, we have\n$f_{\\vec m}$ is {\\dtreelike} with principal term $(d-1)^kp_{\\vec m}(k)$\nand error term $e_{\\vec m}(k)$ satisfying\n$$\n|p_{\\vec m}| \\le c(d-1)^{(-BM_1-M_2+c)/2},\n$$\nand \n$$\n|e_{\\vec m}(k)| \\le ck^c (d-1)^{(k-BM_1-M_2+Bc)/2},\n$$\nwhere $c$ depends only on the $\\ell_i$ and $\\beta$.\n\\end{theorem}",
    "plain": "固定 d=4、两个整环的 T、一个长边和一个长度 1 固定边、m=(1,1)、ℓ=0、β(k₂)=k₂。任大 B 时主多项式为 1/3，原范数界中 c 独立 B 导致矛盾。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The supplied alias does not expose a paper-level counterexample or enough information to verify one. The claimed refutation cannot be validated against Theorem 8.5 from this excerpt.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "MEDIUM"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -48918,6 +49430,27 @@
   "A9224.claim_69": {
    "original": "\\begin{theorem}\\label{th:with}\nLet $\\tset$ be a finite set of pruned (nonempty)\ntangles of order at least $1$.  Let $\\chi_\\tset$ be the\nindicator function of the event that $G\\in\\cgnd$ contains a (i.e., at \nleast one) tangle\nfrom $\\tset$, i.e.,\n$$\n\\chi_\\tset(G)=\\left\\{ \\begin{array}{ll} 1 & \\mbox{if $G$ contains a tangle\nfrom $\\tset$,} \\\\ 0 & \\mbox{if not.}\\end{array} \\right. \n$$\nLet $\\tset'$ be a set of tangles including all\nsupercritical tangles of order less than $r$.  \nThen for any $r$ there is an $S_0=S_0(r,\\tset,\\tset')$ such\nthat for all $S\\ge S_0$ we have an expansion\n\\begin{equation}\\label{eq:with_expansion}\n\\E{\\chi_\\tset\\irdsel_{S,\\tset'}(G;k)} = f_0(k)+\\frac{  f_1(k)}{n}+\\cdots+\n\\frac{  f_{r-1}(k)}{n^{r-1}}+\\frac{{\\rm error}}{n^r},\n\\end{equation}\nwhere \nthe $f_i$ are {\\dtreelike} and the error term satisfies \n% the bound given in Theorem~\\ref{th:SSIICexpansion}.  \n$$\n|{\\rm error}| \\le c k^{\\widetilde r}(d-1)^k\n$$\nwith $c$ and $\\widetilde r$ depending only on $r$, $\\tset$, and $\\tset'$.\n\\end{theorem}",
    "plain": "真实独立排列平均与出现指示，保留 Θ 非空阶至少一、Θ′ 超临界覆盖、S₀/C/rBound 依赖、余项和 k≤n/2。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Adds explicit non-degeneracy and proof-regime guards: 2 <= s (even degree d = 2s >= 4), 0 < r, 0 < S, 0 < n, 0 < k, and k <= n/2 (the proof of Theorem 9.3 restricts to k <= n/2, though the theorem statement leaves it implicit).；validTheta omits connectedness of elements of Theta (mild conservative generalization relative to tangles).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Adds explicit non-degeneracy and proof-regime guards: 2 <= s (even degree d = 2s >= 4), 0 < r, 0 < S, 0 < n, 0 < k, and k <= n/2 (the proof of Theorem 9.3 restricts to k <= n/2, though the theorem statement leaves it implicit).",
+      "validTheta omits connectedness of elements of Theta (mild conservative generalization relative to tangles)."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48928,6 +49461,40 @@
   "A9224.claim_72": {
    "original": "\\begin{proposition} There exist reals numbers $\\{\\mob_\\Omega\\}_{\\Omega\\in\n\\tset^+}$ such that for any $\\Omega'\\in\\tset^+$ we have\n$$\n\\sum_{\\Omega\\le\\Omega'} N(\\Omega,\\Omega')\\mob_\\Omega = 1.\n$$\n\\end{proposition}\n\\proof This is just generalized M\\\"obius inversion:  $\\tset^+$ is a\npartially ordered set, and given $\\Omega'$\nthere are only finitely many $\\Omega$\nwith $\\Omega<\\Omega'$.  Furthermore $N(\\Omega',\\Omega')$ is positive for\nall $\\Omega'$.  So we can inductively solve for $\\mob_\\Omega$.\n\\proofbox\n\nIt follows that\n\\begin{eqnarray}\\label{eq:mother1}\n\\E{\\chi_\\tset\\irdsel_{S,\\tset'}(G;k)} \n&=& \\sum_{(w,\\vec t\\>)\\in\\cw} \\E{\\chi_{(w;\\vec t\\;)}\\chi_\\tset} \\\\\n\\label{eq:mother2}\n&=& \\sum_{(w,\\vec t\\>)\\in\\cw}\n\\quad\\sum_{(\\Omega,\\sigma),\\Omega\\in\\tset^+}  \n\\E{\\chi_{(w;\\vec t\\;)}\\chi_{\\Omega,\\sigma}} \\mob_\\Omega,\n\\end{eqnarray}\nwhere $\\cw$ is the walk collection corresponding to the irreducible\n$(S,\\tset')$ selective walks.\n\n\\begin{lemma}\\label{lm:truncate}\nLet $\\cw_{<r}$  be those\nelements of $\\cw$ of order less than $r$,\nand similarly for $\\tset^+_{<r}$.\nIn equation~(\\ref{eq:mother2}), by replacing the summation over $\\cw$\nand $\\tset^+$ by summation over $\\cw_{<r}$ and $\\tset^+_{<r}$, the\ndifference is at most $C(d-1)^k n^{-r}k^{2r}$.\nFurthermore, the set $\\tset^+_{<r}$ is finite for each $r$.\n\\end{lemma}",
    "plain": "PDF 同一显示的第二条独立编号等式。左边沿用式 (37) 的有效走法见证和。额外量化派生 tangles 代表与 Möbius 系数，逐图改写为各合法走法与所有 tangle 注入的加权期望。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Adds mild non-degeneracy guards 2 <= s, 0 < n, and 0 < k.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Adds mild non-degeneracy guards 2 <= s, 0 < n, and 0 < k."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_72",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

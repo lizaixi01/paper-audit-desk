@@ -27282,6 +27282,22 @@
      "note": "Paper: \"if $s=10=(01010)_{2}$, then $i=1$ and $\\lambda=2^{4}$, $J_{s}=J_{2^1}+2^{14}=J_{2^1}+2^{10}\\cdot 2^{4}$\" and \"if $s=15$ ... $J_{s}=J_{2^0}+2^6+2^{10}+2^{14}=J_{2^0}+2^6\\cdot273$\". The Lean's ia2Step implements IA 2 exactly (shift 3·2^{4(t-3)+2}, last block [a_{2^{t-3}}+3·2^{4t-10}, 3·2^{4t-6}], base J_1=[1,12] at t=2), and t=8 corresponds to ia2Step 6 with J_1 at index 0. Note the printed Example (like Remark 2) drops the factor 3 that IA 2 itself carries, so the transcribed equalities are actually false for the faithful partition; the Lean nevertheless keeps the printed constants instead of silently repairing them, which is what as_printed demands. The getD default (0,0) is never used since the list has 2^{t-2}=64 entries.",
      "readback": "Taking J_s to be the s-th (1-based) interval of the IA-2 partition at t=8 (the Lean list ia2Step 6, whose base case [(1,12)] is t=2, so index s-1), the claim asserts the three printed identities: J_8 = J_{2^3} shifted by 2^18·0, J_10 = J_{2^1} shifted by 2^14 and also by 2^10·2^4, and J_15 = J_{2^0} shifted by 2^6+2^10+2^14 and also by 2^6·273.",
      "at": "2026-12-14T13:55:16Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3722,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The paper states J10 = J2 + 2^14, but the Lean counterexample plugs values into the formal recursive encoding rather than demonstrating a failure of that paper identity.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -27304,6 +27320,20 @@
     "tries": 0,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   },
+   "differ": {
+    "outcome": "original",
+    "pcc_version": "5.1",
+    "pcc_action": "MISFORMALIZED",
+    "at": "2026-12-22T12:23:00Z",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The paper states J10 = J2 + 2^14, but the Lean counterexample plugs values into the formal recursive encoding rather than demonstrating a failure of that paper identity.",
+      "why": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The paper states J10 = J2 + 2^14, but the Lean counterexample plugs values into the formal recursive encoding rather than demonstrating a failure of that paper identity."
+     }
     ]
    }
   },
@@ -31055,6 +31085,22 @@
      "note": "Paper: \"If there is an integer constant $c > 1$ such that the weight of every vector in a self-dual code is divisible by $c$, then $c=2$.\" The Lean universal quantification over c with the strict hypothesis 1 < c is the same statement, divisibility is over ℤ with the weight cast, and self-duality is the additive trace-dual notion. The hypothesis is satisfiable (c=2 for the even self-dual code d₂⁺), and weight 0 causes no junk-value problem.",
      "readback": "For every length n, every additive self-dual code C over GF(4) and every integer c with c > 1, if c divides the Hamming weight of every codeword of C (weights cast to ℤ), then c = 2.",
      "at": "2026-12-15T11:13:43Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3807,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The submitted witness uses the degenerate zero-length code n = 0, C = {0}, c = 3, which violates the standing coding-theory and paper convention that codes have positive length n >= 1 (throughout Sections 2, 3, 4, and 6, sums run from j = 1 to n, trivial codes require n >= 1, and the enumeration of self-dual codes begins at n = 1 with c_1). Because the zero-length code has only the weight-0 vector, the divisibility hypothesis holds vacuously for every integer c > 1.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -31077,6 +31123,20 @@
     "tries": 0,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   },
+   "differ": {
+    "outcome": "original",
+    "pcc_version": "5.1",
+    "pcc_action": "MISFORMALIZED",
+    "at": "2026-12-22T12:23:00Z",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "[PCC v5.1 | MISFORMALIZED] The submitted witness uses the degenerate zero-length code n = 0, C = {0}, c = 3, which violates the standing coding-theory and paper convention that codes have positive length n >= 1 (throughout Sections 2, 3, 4, and 6, sums run from j = 1 to n, trivial codes require n >= 1, and the enumeration of self-dual codes begins at n = 1 with c_1). Because the zero-length code has only the weight-0 vector, the divisibility hypothesis holds vacuously for every integer c > 1.",
+      "why": "[PCC v5.1 | MISFORMALIZED] The submitted witness uses the degenerate zero-length code n = 0, C = {0}, c = 3, which violates the standing coding-theory and paper convention that codes have positive length n >= 1 (throughout Sections 2, 3, 4, and 6, sums run from j = 1 to n, trivial codes require n >= 1, and the enumeration of self-dual codes begins at n = 1 with c_1). Because the zero-length code has only the weight-0 vector, the divisibility hypothesis holds vacuously for every integer c > 1."
+     }
     ]
    }
   },
@@ -39059,6 +39119,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "first states an equivalence of real roots (charpoly.eval x = 0 ↔ x^r = clSum (turanGraph n r) r x, with redundant [NeZero n] given 0 < r ≤ n), whereas second states an equality of polynomials in ℝ[X] (charpoly = displayed n r).",
+      "why": "Both versions omit the factor x^{n-r} as in the printed paper, and both are false for r < n (second even has mismatched degrees n vs r). However, the paper calls equation (6) 'the characteristic equation of the Turán graph'—an equation in x characterizing roots/eigenvalues—which matches first's root-equivalence formulation rather than second's stronger polynomial equality.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     },
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The first states an equivalence at each real x between the characteristic polynomial evaluating to zero and the printed scalar characteristic equation. The second asserts equality of the entire characteristic polynomial with the polynomial formed from that equation.",
+      "why": "The paper says the displayed scalar equation is the characteristic equation of the Turán graph; it does not print an identity of polynomials. The first captures that root-equation reading, while the second adds equality with a monic polynomial expression. The first quantifies over 0<r≤n with n nonzero, which matches the printed equation's range 2≤s≤r in the stated Turán setting only if r is in the usual positive range; the paper's surrounding theorem uses r as a positive clique parameter. The second uses 1≤r≤n and also changes the claim from a statement about roots to polynomial equality.",
+      "provider": "local-codex",
+      "model": "gpt-6-luna"
+     }
+    ],
+    "at": "2026-12-22T12:23:00Z",
+    "rule": 2
    }
   },
   "A4318.claim_3": {
@@ -44409,12 +44492,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5570.claim_14": {
@@ -48200,6 +48277,40 @@
   "A8888.claim_1": {
    "original": "\\begin{theorem}\\label{general} \nLet $F$ be a graph and let $\\mathcal{H}$ be an $F$-free hypergraph on $n$ vertices. If every hyperedge in $\\mathcal{H}$ has size at least $|V(F)|$, then \n$$\\sum_{v \\in V(\\mathcal{H})}d(v) = O(n^2).$$\nFurthermore, there exists a $K_r$-free hypergraph $\\mathcal{H}$ such that each edge has size $r$ and\n$$\\sum_{v \\in V(\\mathcal{H})} d(v) = \\Omega(n^2).$$\n\\end{theorem}",
    "plain": "F 以 r 个标号顶点和升序端点对表示。超边按独立编号索引，允许重边。Berge 包含要求顶点与边分别单射。上界对所有 F 成立，先对 F 选常数，度数总和按原文的双计数恒等式写成边大小之和。下界固定 r≥3，按原文第 3 定理证明末段使用含二次多条边的无 K_r 图这一前提解释。原句没有显式标出 r≥3，r=2 时任何二元边已经包含 K₂，故不能推广到该端点。对所有充分大 n 构造，含孤立点补足顶点数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8888,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：lowerB30 adds the implicit non-degeneracy premise 3 ≤ r (not explicitly stated in Theorem 3, which is required because the Ω(n^2) lower bound fails for r ∈ {0, 1, 2}).",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "lowerB30 adds the implicit non-degeneracy premise 3 ≤ r (not explicitly stated in Theorem 3, which is required because the Ω(n^2) lower bound fails for r ∈ {0, 1, 2})."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 8888,
+    "at": "2026-12-22T12:23:00Z",
+    "module": "Audit.A8888",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -48220,42 +48331,6 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "60d5eaff3b5c1ec8d0d5d70171ed4770cb191a3df7028a40f8dc08b17e24df8c"
-   },
-   "ai_pair": {
-    "key": "dc8d8bde4c5c94c532adebbe4dfcbfeef287c860051b0190ae8cc017bb749e6d",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": false,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 8920,
-      "at": "2026-12-20T18:26:11Z",
-      "verdict": "problem",
-      "readback": "The second proposition says that there is a nonnegative real C such that every finite list H of subsets of Fin n which has no Berge C4 using four distinct vertices and four distinct hyperedge positions satisfies the sum over list positions of (|h| - 3), evaluated as a signed integer and then as a real number, at most (sqrt 6 / 2) n^(3/2) + C n. It also asserts the existence of a sequence H_n of C4-free finite lists on n vertices for every n such that, for every positive epsilon, eventually the signed excess is at least (1/(3 sqrt 3) - epsilon) n^(3/2).",
-      "note": "The translator labels this as Theorem 3, whose printed statement is the general F-free O(n^2)/Omega(n^2) result quoted above. The Lean proposition instead states the C4-free excess upper and lower bounds from Section 1, Theorem C4-free (printed Theorem 6): 'If H is a C4-free hypergraph, then sum (|h|-3) <= sqrt(6)/2 n^(3/2) + O(n)' and the printed lower bound. Even though that is a different paper result and the signed integer subtraction correctly avoids truncation, it does not say what the labelled Theorem 3 says, so the translation targets the wrong result.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": false,
-       "hypotheses": false,
-       "conventions": false,
-       "definitions": false,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "The proposition conjoins two assertions. First, for every natural number r and every graph F represented as a subset of the edges of K_r, there is a positive integer constant C such that for every finite vertex type V and every finite indexed family H of subsets of V, if every hyperedge has cardinality at least r and H contains no injective-vertex, injective-hyperedge Berge copy of F, then the sum of the hyperedge cardinalities is at most C times |V| squared. Second, for every r at least 3, there are positive integers C and N such that every n at least N admits a finite indexed hypergraph on n vertices whose every hyperedge has size exactly r, which contains no Berge K_r, and whose total hyperedge cardinality is at least n squared divided by C in the equivalent inequality n^2 <= C times that total.",
-     "note": "Section 1, Theorem general (printed Theorem 3), says: 'If every hyperedge in H has size at least |V(F)|, then sum d(v) = O(n^2). Furthermore, there exists a K_r-free hypergraph H such that each edge has size r and sum d(v) = Omega(n^2).' The indexed-family encoding, multi-hyperedge allowance, sum of edge sizes, and the asymptotic-to-constant inequalities are faithful. However, the Lean lower-bound part universally restricts r to r >= 3, whereas the printed sentence states no such restriction or explicit quantification over r; this is a silent correction of an omission or misprint rather than the printed statement.",
-     "pair_key": "dc8d8bde4c5c94c532adebbe4dfcbfeef287c860051b0190ae8cc017bb749e6d"
-    }
    }
   },
   "A8889.claim_7": {
@@ -48299,6 +48374,24 @@
   "A8978.claim_1": {
    "original": "Suppose that (f_i(z))_{i=1}^q is a polynomial sequence with nonnegative coefficients. Define another polynomial sequence (g_i(z))_{i=1}^p by g_i(z) = z sum_{j=1}^{t_i-1} f_j(z) + a_i f_{t_i}(z) + sum_{j=t_i+1}^q f_j(z), where a_k is 1 or 1+z and 1 <= t_1 <= ... <= t_p <= q. Also, if t_i=t_j for some i<j, then a_i=1+z and a_j=1 cannot happen at the same time. If the sequence (f_i(z))_{i=1}^q is interlacing, then so is (g_i(z))_{i=0}^p.",
    "plain": "给定 q 个系数非负且两两交错的实系数多项式 f_1,...,f_q，以及非降整数 t_1,...,t_p（1≤t_i≤q）和 a_i∈{1,1+z}；若两个位置 i<j 的 t 值相同，禁止 a_i=1+z、a_j=1 同时发生，则按原文公式定义 g_1,...,g_p。为忠实保留印刷结论的下标 0,...,p，命题把未定义的 g_0 当作任意实系数多项式，并要求对每一种 g_0，扩展序列 (g_0,g_1,...,g_p) 两两交错。印刷版前面只定义了 g_i（1≤i≤p），结尾却写成 i=0,...,p；我认为这是下标笔误，作者本意很可能是只说 g_1,...,g_p，但此处按要求照印刷版保留 0,...,p。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8978,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] MISFORMALIZATION: The formalization literally copies the paper's typo (g_i(z))_{i=0}^p (for (g_i(z))_{i=1}^p) as ∀ g0 : ℝ[X], interlacingFam (Fin.cons g0 ...). Because g0 is arbitrary (e.g. g0 = X^2 + 1 does not split over ℝ), this conclusion is mathematically false and does not faithfully represent Theorem 2.1.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48309,6 +48402,24 @@
   "A8983.claim_1": {
    "original": "If there is exact one odd in {k_1,k_2,...,k_m} with k_m>3, then ex_con(n,F_m)=max{{k-2 choose 2}+(n-k+2),[n,k]}.",
    "plain": "对所有正整数 n（连通图有顶点这一约定），若 m≥2、路径长度按降序排列且均至少为 3，并且恰有一个长度为奇数、最小长度 k_m>3，则连通图中不含这些不交路径并 F_m 的最大边数，等于二者较大值：二项式项加 n−k+2，以及论文定义的 [n,k]。论文印刷版没有写 n≥k，但 [n,k] 的定义处要求 n≥k；这看起来是引理漏写了 n≥k。为忠实照印刷版，我没有补上该条件。自然数减法按 Lean 截断。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8983,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] All three parts (1), (2), and (3) of Lemma 2.1—including the extremal graph biconditional in part (1), the exact formula in part (2), and the upper bound and equality in part (3)—are fully formalized.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48319,6 +48430,27 @@
   "A8989.claim_1": {
    "original": "Let h be a nonnegative integer and f be such that f(ρ,0)=1. Define α_h=2^{−2h}f(ρ,0)^{−1}f(ρ,2^h−1)^{−1}∏_{i=0}^h f(ρ,2^i−1)^2. Then (α_h,2^{h+1}ρ,ρ,f,2^h−1,2^h−1) is universal.",
    "plain": "对任意自然数 h、实数 ρ 和函数 f：ℝ→ℕ→ℝ，若 f(ρ,0)=1 且 f(ρ,2^h−1)≠0，则令 α_h=2^(−2h)·f(ρ,0)^(−1)·f(ρ,2^h−1)^(−1)·∏_{i=0}^h f(ρ,2^i−1)^2，六元组 (α_h,2^(h+1)ρ,ρ,f,2^h−1,2^h−1) universal。额外明确排除 f(ρ,2^h−1)=0，是因为印刷公式在该处取倒数，必须有定义；h=0 时该条件已由 f(ρ,0)=1 保证。乘积中其余项位于分子，允许为零。印刷公式照写，未发现明显笔误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8989,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added nonzero-denominator guard `f rho (2 ^ h - 1) ≠ 0` (needed so `f(rho, 2^h - 1)^{-1}` in `alpha_h` is well-defined).；Added `A.Nonempty` and `B.Nonempty` guards in `BiDenseSubset` for edge density well-definedness.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added nonzero-denominator guard `f rho (2 ^ h - 1) ≠ 0` (needed so `f(rho, 2^h - 1)^{-1}` in `alpha_h` is well-defined).",
+      "Added `A.Nonempty` and `B.Nonempty` guards in `BiDenseSubset` for edge density well-definedness."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48329,6 +48461,24 @@
   "A8991.claim_3": {
    "original": "Let $\\alpha \\geq 1$, $d > 0$, and event $\\cF_t$ happen. Then either event $G_{1, t}$ or $G_{2, t}$ happens.",
    "plain": "Pathwise, for alpha >= 1, d > 0: if F_t happens then G_{1,t} = {|S_t| >= d} or G_{2,t} = {|S_t| < d and some e in A_t \\ A* has T_{t-1}(e) <= alpha d^2/(sqrt(alpha)-1)^2 * 6/Delta_{A_t}^2 * log n}, S_t = {e in A_t \\ A*: T_{t-1}(e) <= alpha K^2 6/Delta_{A_t}^2 log n}. The G_{2,t} threshold is written multiplied out by (sqrt(alpha)-1)^2, so that at alpha = 1 it is +infinity as in the paper (no division by zero). Model: ground set E = Fin L, feasible set Theta (non-empty, every item in some feasible solution, as assumed w.l.o.g. in Section 2.2), P a probability measure on [0,1]^E, A* the unique optimal solution (footnote 1), CombUCB1 = Algorithms 1-2 run with any measurable argmax oracle (arbitrary tie-breaking), K = max |A|, R(n) = E over i.i.d. w_1..w_n ~ P of sum_t f(A*,w_t) - f(A_t,w_t). Time t uses the state after t-1 steps; U_t(e) = what(e) + c_{t-1,T_{t-1}(e)}, c_{t,s} = sqrt(1.5 log t / s) with natural log; Init overwrites what(e) with the observed weight and counters are 1 after Init.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8991,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Concludes d ≤ |S| ∨ (|S| < d ∧ ∃ e ∈ A_t \\ A*, T_{t-1}(e) * (√α - 1)^2 ≤ α * d^2 * (6 / Δ_t^2) * log n). Multiplying out (√α - 1)^2 avoids division by zero at α = 1 while staying equivalent for α > 1.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48339,6 +48489,24 @@
   "A9000.claim_1": {
    "original": "ex(n,P_{6k}\\bigcup P_{6k}\\bigcup P_{4k})=ex(n,P_{8k}\\bigcup P_{4k}\\bigcup P_{4k}) for all n,k. Moreover, if n\\ge 14k, the extremal graphs are K_{16k-1}\\bigcup Ex(n-16k+1,4k) and K_{8k-1}+\\overline{K}_{n-8k+1}.",
    "plain": "对所有自然数 n、k，禁止由 P_{6k},P_{6k},P_{4k} 不交并得到的极值边数，等于禁止 P_{8k},P_{4k},P_{4k} 不交并得到的极值边数；这里 P_m 按论文记号是有 m 个顶点的路径。若 n≥14k，则每个第一种禁图的极值图同构于所列两个结构之一：K_{16k−1} 与一个 P_{4k}-极值图的不交并，或 K_{8k−1} 与 n−8k+1 个孤立点的完全连接。为避免自然数减法截断造成虚假的顶点数，第一种结构的剩余图顶点数写成 Nat.card G0 + 16k = n + 1；当 n<16k−1 时该分支因等式无解，不会把负数误写成 1。印刷版写 all n,k 而未注明 k>0；k=0 时 K_{16k−1} 的下标为 −1，按常见自然数参数约定这很可能是漏写 k 为正的笔误，我仍照印刷版保留了全称量词。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9000,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The equality exN n (forestG [6*k, 6*k, 4*k]) = exN n (forestG [8*k, 4*k, 4*k]) and both extremal graph forms K_{16k-1} ∪ Ex(n-16k+1, P_{4k}) and K_{8k-1} + \\overline{K}_{n-8k+1} are faithfully included (using the non-truncating cardinality condition Nat.card β + 16 * k = n + 1).",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48349,6 +48517,24 @@
   "A9016.claim_1": {
    "original": "For N∈N the indices of Γ₀(N), Γ(N), and Γ₀(N)∩Γ₁(L) (when L∣N) are the displayed formulas. The printed definition is Γ(N)={[[a,b],[c,d]]∈SL₂(Z): a≡d≡1 (mod N), c≡d≡0 (mod N)}.",
    "plain": "照印刷定义，矩阵右下角 d 同时须模 N 同余于 1 和 0；当 N>1 时没有任何这样的整数矩阵，因而这不是含单位元的子群，涉及它的指数在字面上无定义。Lean 明确保留这个印刷条件，并只写余下 Γ₀ 相关的两个指数公式；不把 Mathlib 的标准 Γ(N) 偷换成印刷版定义。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9016,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Instead of formalizing the index formula for the principal congruence subgroup $\\Gamma(N)$, Lean defines `printedGammaCondition` capturing the literal single-symbol typo $c \\equiv d \\equiv 0 \\pmod{N}$ alongside $d \\equiv 1 \\pmod{N}$, and proves that no such integers exist for $N > 1$. This exploits an obvious typographical error to turn part (2) into a trivial contradiction.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48363,6 +48549,24 @@
   "A9038.claim_1": {
    "original": "Let Y, μ and δ be defined as above, with Y = [Â  y] and rank Y = N. There exist r ∈ F_q^{n×m}, L̂ ∈ F_q^{n×μ}, Ê ∈ F_q^{δ×m}, and U ⊆ {1,…,n} such that |U| = μ, I_Uᵀ r = 0, I_Uᵀ L̂ = −I_{μ×μ}, rank Ê = δ, and rowspan([I + L̂ I_Uᵀ  r; 0  Ê]) = rowspan(Y).",
    "plain": "对论文定义的满行秩接收矩阵 Y=[Â y]，令 μ=n−rank(Â)、δ=N−rank(Â)。命题称总能找到矩阵 r、L̂、Ê 和指标集 U，使 U 的大小为 μ，U 对应单位列矩阵的转置分别乘 r 得零、乘 L̂ 得负单位阵，Ê 的秩为 δ，并且拼出的规范块矩阵与 Y 有相同行空间。原文没有明显印刷笔误；这里保留了其满行秩条件 rank Y=N，并将其上文定义的 μ、δ 由秩差展开。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9038,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Proposition prop:reduction.existence is strictly existential with no uniqueness claim or closed-form formula. All five equations (eq:reduc.property-1)--(eq:reduc.property-5) are included verbatim in isReduction.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48373,52 +48577,54 @@
   "A9044.claim_2": {
    "original": "For any $(M,N,L,Z)$-ZCCS, there exists an inequality given as $M\\leq N\\left\\lfloor\\frac{L}{Z}\\right\\rfloor$.",
    "plain": "对任意 q、正的 N 和 L、正的零相关区宽度 Z，以及任意 (M,N,L,Z)-ZCCS，集合数 M 不超过 N 乘以 L/Z 的下取整。使用自然数整除表示下取整；正参数是论文码集定义中的非退化约定。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9044,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion M <= N * (L / Z) uses exact Nat floor division and matches the paper's bound M <= N * floor(L / Z) verbatim.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_equiv": {
     "tries": 0,
     "errors": [
      "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
-   },
-   "ai_pair": {
-    "key": "c495b4f4dcab5eda87923e8d5f9451a6abd4dd317ffbc42f670973195fa6fea2",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": false,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 9044,
-      "at": "2026-12-22T02:43:11Z",
-      "verdict": "problem",
-      "readback": "For all positive natural numbers q, M, N, L, Z and every family A : Fin M → Fin N → Fin L → Fin q of M matrices of size N × L over Fin q such that for all i, j : Fin M and all integers shift with |shift| < Z the set aperiodic correlation equals N * L if i = j and shift = 0 and equals 0 otherwise, we have M ≤ N * (L / Z) in natural-number floor division.",
-      "note": "The paper states in Lemma [Feng-2013] (lines 203–207): \"For any (M,N,L,Z)-ZCCS, there exists an inequality given as M ≤ N ⌊L/Z⌋.\" The definitions `rootPhase`, `correlation`, and `ZFamily` accurately encode Definitions 1, 2, and 5, including `j = i + shift` for both positive and negative shifts and 0 outside `|shift| < L`. However, just like `claim_2`, `peer_claim_2` omits the hypothesis `Z ≤ L`; for `q = 2, M = 1, N = 1, L = 1, Z = 2` and `A := fun _ _ _ => 0`, `ZFamily 2 1 1 1 2 A` holds while `1 ≤ 1 * (1 / 2) = 0` is false.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": false,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For all natural numbers q, M, N, L, Z with q > 0, N > 0, L > 0, and Z ≥ 1, and for every family fam : Fin M → Fin N → ℕ → ZMod q of M sets of N sequences (indexed by ℕ, evaluated on the first L entries) satisfying the ZCCS correlation conditions (diagonal zero-shift autocorrelation equals N * L, diagonal nonzero-shift autocorrelation for |τ| < Z equals 0, and off-diagonal cross-correlation for |τ| < Z equals 0), we have M ≤ N * (L / Z) in natural-number floor division.",
-     "note": "The paper states in Lemma [Feng-2013] (lines 203–207): \"For any (M,N,L,Z)-ZCCS, there exists an inequality given as M ≤ N ⌊L/Z⌋.\" While the correlation definitions (xi, corrPos, corr, corrSet) and IsZCCS faithfully match Definitions 1, 2, and 5 (including the `0, otherwise` branch via `Finset.range (L - τ)`), claim_2 omits the necessary upper bound Z ≤ L (implicit in Definition 2's shift range `0 ≤ |τ| ≤ L - 1` and standard for a ZCCS). Without Z ≤ L, claim_2 is false: taking q = 2, M = 1, N = 1, L = 1, Z = 2 and the zero family gives `IsZCCS fam 1 2` (since the sums at τ = ±1 are empty), whereas `M ≤ N * (L / Z)` becomes `1 ≤ 0`.",
-     "pair_key": "c495b4f4dcab5eda87923e8d5f9451a6abd4dd317ffbc42f670973195fa6fea2"
-    }
    }
   },
   "A9044.claim_3": {
    "original": "Let $q\\geq2$, $m\\geq 2$ and $v\\leq m$ be a nonnegative integer, $\\pi$ be a partition of $\\{1,2,\\cdots,m-v\\}$. Let $f(\\mathbf{x})=\\alpha\\sum_{k=1}^{m-v-1}x_{\\pi(k)}x_{\\pi(k+1)}+\\sum_{l=1}^{q-1}\\sum_{k=1}^{m}c_{l,k}x_k^l+c_0$, where $\\alpha\\in\\mathbb{Z}_q^*$ and $\\alpha$ is coprime with $q$, $c_0,c_{l,k}\\in\\mathbb{Z}_q$. Then $\\mathcal{S}=\\{\\mathbf{S}^0,\\mathbf{S}^1,\\cdots,\\mathbf{S}^{q^{v+1}-1}\\}$ is a $(q^{v+1},q,q^m,q^{m-v})$-ZCCS, where $\\mathbf{S}^{p}=\\{\\mathbf{s}_0^p,\\mathbf{s}_1^p,\\cdots,\\mathbf{s}_{q-1}^p\\}$ and $s_n^p(\\mathbf{x})=f(\\mathbf{x})+nx_{\\pi(1)}+\\beta(p_1x_{\\pi(m-v)}+\\sum_{k=1}^{v}p_{k+1}x_{m-v+k})$ for $n=0,1,\\cdots,q-1$ and $p=0,1,\\cdots,q^{v+1}-1$ with q-ary representation $(p_1,\\cdots,p_{v+1})$, where $\\beta\\in\\mathbb{Z}_q^*$ and $\\beta$ is coprime with $q$.",
    "plain": "对任意 q≥2、m≥2、0≤v≤m，按论文的分块映射 π 取参数 α、β 为模 q 的单位（原文也明说与 q 互素），并任取系数 c 与 c₀，按印刷公式定义 f 和各个 sₙᵖ，则由所有 p=0,…,q^(v+1)−1 组成的族 S 是 (q^(v+1),q,q^m,q^(m−v))-ZCCS。π 的一基索引在 Lean 中按既有约定零基化为 IsPartition；p 的 q 进制位按低位优先。印刷陈述包含 v=m 的边界，公式仍照定义化的自然数减法编码，不额外排除该边界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9044,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] When v = m (allowed by v <= m), the hypothesis IsPartition pi (m - v) requires forall k, pi k < 0, which is unsatisfiable and makes that boundary case vacuous.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "IsPartition is misformalized as an idempotent map (forall k, pi k < n) /\\ (forall k, pi (pi k) = pi k) instead of a permutation/bijection on {0, ..., m - v - 1}, and is unannotated in Lean."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48441,6 +48647,24 @@
   "A9077.claim_8": {
    "original": "With the notations above, let $c+\\overline{c}\\geq n$. Then $s+\\overline{s}\\leq -\\frac{3}{4}(c+\\overline{c})^2+(n+1)(c+\\overline{c})-\\frac{1}{4}(c-\\overline{c})^2-v-\\overline{c}$, with the equality if $\\overline{v}=n-c-1$. Moreover, we have $c+\\overline{c}<\\frac{4n}{3}+\\frac{1}{3}$.",
    "plain": "对任意 A ∈ S*(n)，若 c + c̄ ≥ n，则 s + s̄ ≤ -(3/4)(c + c̄)² + (n + 1)(c + c̄) - (1/4)(c - c̄)² - v - c̄，且当 v̄ = n - c - 1 时取等号；此外恒有 c + c̄ < 4n/3 + 1/3。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9077,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Contains all three parts of Lemma 5.1: inequality (5.1) for s + \\overline{s}, equality when \\overline{v} = n - c - 1, and strict inequality (5.2) c + \\overline{c} < 4n/3 + 1/3.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48451,6 +48675,24 @@
   "A9084.claim_14": {
    "original": "A surface $Z$ of degree $d$ contains $\\le d^2$ critical lines.",
    "plain": "对任意非零无平方因子三元多项式 $p$（满足第 4 节约定：每个不可约因子仅出现一次），其零点曲面 $Z$ 上任意有限个临界直线组成的集合基数均不超过 $(\\deg p)^2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Concludes L.card ≤ p.totalDegree ^ 2, matching Lemma 4.19 verbatim.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48461,6 +48703,24 @@
   "A9145.claim_3": {
    "original": "If a multicast session on $\\mathcal{G}(k,n-k,r,d)$ is feasible, then there exist a $(k,n-k)$ code $\\mathcal{C}$ of locality $r$ and distance $d$ .",
    "plain": "修正 A8373.claim_7 审稿意见：保持全部前提不变，将结论从宽松的 $d \\le \\mathrm{codeDistance}$ 严格收紧为精确等式 $\\mathrm{codeDistance} = d$。该命题实为假命题（refute_claim_3）：取 $k = 2, n = 4, r = 1, d = 1, M = 1, \\alpha = \\mathrm{Bool}$，信息流图 $\\mathcal{G}(2, 2, 1, 1)$ 上的多播会话显然可行（两组各重复传输一个源块，大小为 $n - d + 1 = 4$ 的数据收集器可见全部块并无损解码）；然而任何满足均匀局部性 $r = 1$ 与全体熵为 $M$ 的 $(2, 2)$ 码，任意大小为 $n - 1 = 3$ 的子集均可由局部性确定缺失的第 $4$ 块从而联合熵仍等于 $M$，故必有 $\\mathrm{codeDistance} \\ge 2 > 1 = d$。（注：$k = 1, n = 4, r = 1, d = 2$ 时单块熵恒为 $M$ 同样导致 $\\mathrm{codeDistance} = 4 > 2$。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9145,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The witness is feasible, but it only contradicts the extra requirement that the full-set code entropy equal M. The paper’s theorem promises locality and distance, without that entropy conjunct; the witness therefore does not refute the paper’s stated claim.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -48488,6 +48748,24 @@
   "A9177.claim_12": {
    "original": "Let $f$ be a $(t_1,t_2, \\lambda)$ biometric embedding with recovery information $g$. Let $(\\mathsf{SS},\\mathsf{Rec})$ be an $(\\mathcal{M}_2, m_1-\\lambda, \\tilde{m}_2, t_2)$ average-case secure sketch. Let $\\mathsf{SS}'(w) = (\\mathsf{SS}(f(w)), g(w))$. Let $\\mathsf{Rec}'(w', (s, r))$ be obtained by computing $\\mathsf{Rec}(w', s)$ to get $f(w)$ and then inverting $(f(w), r)$ to get $w$. Then $(\\mathsf{SS}', \\mathsf{Rec}')$ is an $(\\mathcal{M}_1, m_1, \\tilde{m}_2, t_1)$ average-case secure sketch.",
    "plain": "按印刷版原文同时保留：(1) Definition 4.7 中 `dis(f(w₁), f(w₂))₂ ≤ t₂` 的 `f(w₂)` 印刷误排（全称量化 `w₂`，`IsBiometricEmbeddingWithRecPrinted`）；(2) 原文展示的恢复构造 `Rec'(w', (s, r))`——直接调用 `Rec(w', s)` 而非 `Rec(f(w'), s)` 再求 `(f, g)` 的左逆（为使 `Rec(w', s)` 良类型，取 `M₁ = M₂ = M`）。该按印刷版陈述的命题为假（已证伪 `refute_claim_12`，且对任意左逆 `invFn` 均失败）：取 `M = Fin 4`、`ms₁ = ms₂` 为整数绝对值距离 `|x - y|`、`t₁ = 0, t₂ = 1, lam = 1, m₁ = 2, mTilde₂ = 0`、`f(x) = if x < 2 then 2 else 3`（值域直径为 `1 = t₂`）、`g(x) = (x % 2 == 1)`（`G = Bool`，`|G| = 2 ≤ 2^1`，`(f, g)` 单射）、`ss = id`、`rec(w', s) = if |w' - s| ≤ 1 then s else 3`（满足 `t₂ = 1` 正确性与平均最小熵 `≥ 0`）。对 `w = w' = 0`、`s = ss(f(0)) = 2`、`r = g(0) = false`，有 `ms.dis 0 0 = 0 ≤ 0` 且 `ss'(0, (2, false)) = 1 > 0`，但 `rec(0, 2) = 3` 且任意左逆满足 `invFn(3, false) = invFn(f 2, g 2) = 2 ≠ 0`，故 `rec'(0, (2, false), 0) = 0 ≠ 1`，零垃圾值反例。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9177,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The refutation solely exploits the pure clerical typo `\\rec(w', s)` instead of `\\rec(f(w'), s)` in Lemma 4.7 (`lem:embedff`, line 1848): for general metric spaces $\\mathcal{M}_1, \\mathcal{M}_2$, `\\rec` is defined on $\\mathcal{M}_2$ so applying it to $w' \\in \\mathcal{M}_1$ is not even well-typed, and the intended meaning `\\rec(f(w'), s)` is immediately obvious from Lemma 4.6 (`lem:embedfe`, which writes `\\rep(f(\\cdot), \\cdot)`) and the proof of Lemma 4.7.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -48512,6 +48790,24 @@
   "A9180.claim_1": {
    "original": "If 2\\leq k\\leq\\frac{n-2\\ell-2}{2} and there exists some \\lambda\\in\\mathbb{F}_q^* such that \\lambda u_i=v_i^2 for 1\\leq i\\leq n, then the code \\mathcal{C}_{k-1}(\\boldsymbol{\\alpha},\\boldsymbol{v},\\boldsymbol{\\eta}) is self-orthogonal.",
    "plain": "当 2≤k≤(n−2ell−2)/2，且存在同一个非零 lambda 使所有坐标满足 lambda*u_i=v_i² 时，论文定义的 C_{k−1}(alpha,v,eta) 自正交。沿用论文全局约定：ell≥1、有限域 F_q、求值点 alpha 两两不同、v_i 非零、eta 非零且 eta_ell 非零；Lean 中码按生成矩阵行空间定义，并用欧氏内积表达自正交。Lean 将分式不等式写成等价的自然数不等式 2*k≤n−2*ell−2。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9180,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion states IsEuclideanSO (twistedGeneratorGeneral alpha v eta), matching Theorem 4.6 completely.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48522,6 +48818,38 @@
   "A9181.claim_1": {
    "original": "If $N(\\cdot)$ is $1$-strongly convex and doubly differentiable, and $\\ell(\\cdot)$ is convex and doubly differentiable, with $|\\ell'(z)| \\leq 1$ and $|\\ell''(z)| \\leq c$ for all $z$, then Algorithm 2 is $\\epsilon_p$-differentially private.",
    "plain": "Restricts binary labels strictly to $y_i \\in \\{-1, +1\\}$ (`binaryValidDataset`) and adds the paper's global nonnegativity assumption $\\forall z, 0 \\le \\ell(z)$. Proved by transferring `A8172.prove_claim_4` directly.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9181,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Concludes positivity of beta and lam + delta, integrability of the noise density, positivity of outputPerturbAlpha, unique minimizer existence for both D and D', total measure 1 for both output measures, both dpPairDef3 and dpPairDef2, and explicit positive densities with ratio bounded between exp(-eps) and exp(eps).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9181",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48546,6 +48874,38 @@
   "A9181.claim_2": {
    "original": "The output of Algorithm 1 with $N(\\mathbf{f})= \\frac{1}{2} \\|\\mathbf{f}\\|^2$, $\\ell = \\ell_{\\mathrm{LR}}$ is an $\\epsilon_p$-differentially private approximation to logistic regression. The output of Algorithm 2 with $N(\\mathbf{f}) = \\frac{1}{2} \\|\\mathbf{f}\\|^2$, $c=\\frac{1}{4}$, and $\\ell = \\ell_{\\mathrm{LR}}$, is an $\\epsilon_p$-differentially private approximation to logistic regression.",
    "plain": "Restricts binary labels strictly to $y_i \\in \\{-1, +1\\}$ (`binaryValidDataset`). Proved by transferring `A8172.prove_claim_6` directly.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9181,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Establishes both parts of Corollary 2: total measure 1 and both dpPairDef3 eps and dpPairDef2 eps for Algorithm 1 (with beta1 = n * lam * eps / 2) and Algorithm 2 (with c = 1/4).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9181",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -48570,6 +48930,38 @@
   "A9224.claim_13": {
    "original": "\\begin{lemma}\\label{lm:fix_bug}\nLet $A$ be a real, symmetric matrix.\nLet $u,v$ be nonzero vectors with $v$ orthogonal to $u$ and $Au$.  Then\n$$\n\\lambda_2 \\ge \\min\\bigl( {\\cal R}_A(u), {\\cal R}_A(v) \\bigr).\n$$\n\\end{lemma}",
    "plain": "任意实对称矩阵的 Rayleigh–Ritz 下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Proves min (rayleigh29 A.toEuclideanLin u) (rayleigh29 A.toEuclideanLin v) <= orderedEig hA 1, where orderedEig hA 1 is the 0-indexed second largest eigenvalue lambda_2, matching Lemma 2.9 exactly.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -48588,6 +48980,24 @@
   "A9224.claim_27": {
    "original": "\\begin{proposition}\\label{pr:lies_on_irred}\nGiven a graph, $G$, there is a unique pruned graph $H$ \nobtainable from completely pruning $G$.  Furthermore, $H$ is completely\npruned iff each edge of $H$ lies on an irreducible cycle.\n\\end{proposition}",
    "plain": "单边树删任一个叶节点得不同原顶点子图，击破原顶点下的唯一性。两个剩余图同构，原印采用同构唯一时该反例不适用。完整第二断言已写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The two pruning orders leave different singleton vertex sets, but both outcomes are isomorphic edgeless one-vertex graphs. Thus the witness does not disprove the paper's graph-level uniqueness statement.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "MEDIUM"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -48612,6 +49022,24 @@
   "A9224.claim_38": {
    "original": "\\begin{lemma}\\label{lm:big_order}\nGiven a word, $w$, of length $k$ over $\\Pi$, we have\n$$\n\\sum_{\\vec t\\;{\\rm such\\;that}\\;(w,\\vec t\\>)\\;{\\rm is\\;of\\;order} \\; \\ge r} \nP(w,\\vec t\\>)\n\\le n\\binom{k}{r+1}\\left(\\frac{k}{n-k}\\right)^{r+1},\n$$\nwhich for $k\\le n/2$ is at most $ck^{2r+2}n^{-r}$ for some constant $c$\ndepending only on $r$.\n\\end{lemma}",
    "plain": "印版第一界书写无 k<n；第二界明指 k≤n/2。n=2,k=3,r=2 第一右端为 −54。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The refutation chooses `s = 2, r = 2, n = 2, k = 3` (so `k > n`), making `n - k = -1 < 0` and `(k / (n - k))^(r+1) = -27`. In the paper's trace-method context (`n` large, immediately followed by `k ≤ n/2`), the bound `n * C(k, r+1) * (k / (n - k))^(r+1)` obviously presupposes `k < n` so the denominator is positive.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -48636,6 +49064,38 @@
   "A9224.claim_50": {
    "original": "\\begin{lemma}\\label{lm:contract}\nLet $G$ be a graph with edge $e=\\{u,v\\}$ with $u\\ne v$.\nLet $G_e$ be the {\\em contraction} of $G$ along $e$, i.e. the graph\nobtained by discarding $e$ and identifying $u$ with $v$.  Then\n$\\lambda_{\\ird{}}(G)\\le \\lambda_{\\ird{}}(G_e)$.\n\\end{lemma}",
    "plain": "对真实配对弧的无回溯谱，旧复特征向量取逐项模。保留的接续仍合法，跨被收缩的非环弧的合法接续成为直接接续，给出收缩矩阵的非负次特征向量。用 Gelfand 范数极限并处理正整数邻接矩阵的低于一边界，得印版的完整谱半径不减。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Concludes `G.irredRadius <= H.irredRadius`, which matches `\\lambda_{\\mathrm{Irred}}(G) \\le \\lambda_{\\mathrm{Irred}}(G_e)` with no dropped conjuncts or weakening.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_50",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -48660,6 +49120,24 @@
   "A9224.claim_53": {
    "original": "\\begin{theorem}\\label{th:taufund_chnd}\nFor the model $\\chnd$, we have\n$\\taufund=\\lceil \\sqrt{d-1}\\;\\rceil-1$.\n\\end{theorem}",
    "plain": "偶 d≥4，逐排列只有一个整周期。保留 d=4、6 在该结论内，对称组合 Lemma 6.9 尚待证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion IsLeast (supercriticalOrders .cyclicPermutations d) (⌈Real.sqrt ((d : ℝ) - 1)⌉ - 1) matches Theorem 6.10 (τ_fund = ⌈√(d-1)⌉ - 1) exactly.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -48673,6 +49151,24 @@
   "A9264.claim_1": {
    "original": "Let $q,n \\in \\Nbb$ and let $x \\in \\Fbb_q^*$ be a string. Then for any supersequence $y \\in I_1(x)$, the number of runs of $x$ and $y$ satisfy $r(x) \\leq r(y)$.",
    "plain": "对任意自然数 q、n 和任意 q 元字母表上的有限字符串 x，所有由 x 插入一个符号得到的字符串 y 都满足 runs(x) ≤ runs(y)。按印刷版保留 n，但原句没有使用 n，也没有要求 x 的长度等于 n；这看起来是无关参数（可能是笔误），此处不擅自改写。空串也按论文的 F_q^* 约定纳入，runs(空串)=0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9264,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] States the complete inequality `runs x <= runs y` with no dropped conjuncts or weakening.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "72e1ba2e6736c213295f842f1d49a49b19783ad7e4ded7404150ac149b7e78ad",

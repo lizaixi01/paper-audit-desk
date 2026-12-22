@@ -8292,6 +8292,22 @@
      "note": "Proposition 6.6 states: \"The maximum size among sets of mutually unbiased weighing matrices of order 16 and weight 9 is 15.\" Max9 16 15 faithfully combines a fifteen-element construction with the exclusion of sixteen elements.",
      "readback": "The largest possible cardinality of a set of mutually unbiased order-sixteen weight-nine weighing matrices is fifteen.",
      "at": "2026-12-14T08:53:16Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 2606,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Because MutUnb9 is hereditary under subsets, HasSet9 16 15 ∧ ¬ HasSet9 16 16 is mathematically equivalent to stating that the maximum size among sets of mutually unbiased weighing matrices of order 16 and weight 9 is 15.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -32895,6 +32911,22 @@
      "note": "Paper: \"there exist unique linearized polynomials $q_L(x)$, $q_R(x)$, $r_L(x)$ and $r_R(x)$ such that $a(x) = q_L(x) \\otimes b(x) + r_L(x) = b(x) \\otimes q_R(x) + r_R(x)$, where $r_L(x) \\equiv 0$ or $\\deg(r_L(x)) < \\deg(b(x))$\". The Lean splits this into two independent ∃! statements, which is equivalent, and `qr.1.comp b` / `b.comp qr.1` correctly realise q_L⊗b and b⊗q_R (Mathlib `p.comp q = p(q)`). The paper's alternative \"r ≡ 0\" is not lost: with b ≠ 0, `Polynomial.degree 0 = ⊥ < b.degree`, so the single strict inequality covers the zero remainder. The explicit b ≠ 0 matches the RDiv input condition \"with $b(x) \\not\\equiv 0$\"; [Fintype F] makes F = F_{q^m} as in the paper.",
      "readback": "For any finite field R (playing F_q) and any finite extension field F of R, and any two linearized polynomials a, b over F (i.e. sums of monomials a_i x^{q^i} with q = |R|) with b ≠ 0, there is exactly one pair (q_L, r_L) of linearized polynomials with a = q_L(b(x)) + r_L and deg r_L < deg b, and exactly one pair (q_R, r_R) of linearized polynomials with a = b(q_R(x)) + r_R and deg r_R < deg b.",
      "at": "2026-12-14T22:09:35Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3804,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both left (`a = qr.1.comp b + qr.2`) and right (`a = b.comp qr.1 + qr.2`) divisions are proved with `∃!` (existence and uniqueness) of linearized quotient-remainder pairs. In Mathlib `WithBot ℕ`, `qr.2.degree < b.degree` for `b ≠ 0` is strictly equivalent to `r = 0 ∨ deg(r) < deg(b)`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -33674,6 +33706,25 @@
      "note": "Paper: \"the condition (\\ref{xtlx}) also implies \\[ \\forall x\\in\\R^n\\quad \\frac{1}{1+\\epsilon}x^TL^{+}x\\le x^T\\tilde{L}^{+}x\\le \\frac{1}{1-\\epsilon}x^TL^{+}x,\\] where $L^{+}$ is the pseudoinverse of $L$.\" The implication direction, the two-sided non-strict bounds and the constants 1/(1±ε) are exactly as printed; grMoorePenrose encodes the four Penrose conditions, so P, Q really are L^+, L̃^+. The added ε < 1 is needed for 1/(1-ε) not to become the Lean junk value 1/0 = 0 (the printed remark is only meaningful there), and requiring H connected is already forced by the hypothesis with G connected and ε < 1, so nothing is lost.",
      "readback": "For every n, connected graphs G, H with Moore–Penrose pseudoinverses P, Q of their Laplacians, and every ε with 0 ≤ ε < 1, if (1-ε)x^T L x ≤ x^T L̃ x ≤ (1+ε)x^T L x for all x, then for all x, (1/(1+ε))x^T P x ≤ x^T Q x ≤ (1/(1-ε))x^T P x.",
      "at": "2026-12-14T22:36:54Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3808,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added minimal non-degeneracy guard eps < 1 (and generalized lower bound to 0 <= eps) to prevent division by zero in 1/(1-eps), whereas Theorem 1 states 1/sqrt(n) < eps <= 1.；Explicitly included grGraphConnected G (with 0 < n) and grGraphConnected H (the latter is redundant given grGraphConnected G, 0 <= eps < 1, and the spectral bound) to reflect Section 2.1's standing connectivity assumption.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added minimal non-degeneracy guard eps < 1 (and generalized lower bound to 0 <= eps) to prevent division by zero in 1/(1-eps), whereas Theorem 1 states 1/sqrt(n) < eps <= 1.",
+      "Explicitly included grGraphConnected G (with 0 < n) and grGraphConnected H (the latter is redundant given grGraphConnected G, 0 <= eps < 1, and the spectral bound) to reflect Section 2.1's standing connectivity assumption."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -41628,6 +41679,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "first quantifies over a graph G with 4 ≤ |V|, u : V, j : ℕ, 1 ≤ j, and exceptional G u j (j-1) (which implies j ≤ n - 2 and that n * j is odd by the handshaking lemma), whereas second drops the graph entirely and quantifies over n k : ℕ with 4 ≤ n, 2 ≤ k, and k ≤ n - 2. Both preserve the printed misprint + 2*k + 1 (instead of + 2*k - 1).",
+      "why": "The displayed identity appears inside the case where G is a subregular graph of order n ≥ 4 with a single vertex of degree δ = k - 1 and all others of degree Δ = k, with δ ≥ 1 (line 580, so k ≥ 2) and k ≤ n - 2 (line 647). Both Lean versions faithfully keep the printed misprint + 2*k + 1 (making both false), but each omits a different part of the paper's context: first keeps G and exceptional G u j (j-1) yet weakens k ≥ 2 to 1 ≤ j (allowing δ = 0, contradicting line 580), while second captures 4 ≤ n, 2 ≤ k, and k ≤ n - 2 yet omits the graph G and exceptional assumption (which also implies n * k is odd).",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     },
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "The first statement quantifies over a graph with one vertex of degree j−1 and every other vertex of degree j. The second instead quantifies over integers n and k with 4 ≤ n and 2 ≤ k ≤ n−2; it has no graph or degree hypotheses.",
+      "why": "The printed expression is the calculation of P(c) in the case where there is a single vertex of degree δ, with k denoting the maximum degree. The stated setup gives n ≥ 4 and k ≤ n−2, but does not require k ≥ 2; it allows k=1. The first has the matching degree pattern but writes j for the printed k and imposes no printed lower bound k≥2. The second uses the matching numeric bounds except for that added lower bound and omits the degree-pattern hypothesis. Neither reproduces the printed hypotheses.",
+      "provider": "local-codex",
+      "model": "gpt-6-luna"
+     }
+    ],
+    "at": "2026-12-22T12:23:00Z",
+    "rule": 2
    }
   },
   "A4299.claim_34": {
@@ -44025,12 +44099,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5121.claim_29": {
@@ -44386,12 +44454,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5169.claim_39": {
@@ -44434,12 +44496,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5169.claim_54": {
@@ -47642,12 +47698,6 @@
     "at": "2026-12-20T09:05:30Z",
     "passed": true,
     "publish_at": "2026-12-20T09:05:30Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5570.claim_68": {
@@ -51800,6 +51850,27 @@
   "A8955.claim_2": {
    "original": "Recall γ_2=ρ(W−(1/N)J). Then, for 0<ε,δ<1, T̂^{γ_2}(ε,δ) is an increasing function of γ_2 in the interval 0<γ_2<1.",
    "plain": "按论文前式定义的近似平均时间 T̂(γ,ε,δ)（含 N、K、φ_max 参数）在 0<γ<1 上随 γ 单调不减；原文把 ln ε/2 未加括号，我照印刷版读作 (ln ε)/2，并在 Lean 辅助定义中保留这一读法。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8955,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] In `appAvgTime`, both occurrences of `Real.log ε / 2` parse in Lean as `(Real.log ε) / 2` rather than `Real.log (ε / 2)`. In the paper's eqn. (\\ref{eq:def_appavgtime}), `\\frac{\\ln\\epsilon/2}{\\ln\\gamma_2}` denotes `\\frac{\\ln(\\epsilon/2)}{\\ln\\gamma_2}` (arising from solving `γ_2^i = ε/2`), so `appAvgTime` defines a mathematically different function from `\\widehat{T}^{γ_2}(ε, δ)`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Operator precedence bug in `appAvgTime`: `Real.log ε / 2` parses as `(Real.log ε) / 2` instead of `Real.log (ε / 2)` in both numerators.",
+      "Unannotated domain restriction `0 < ϕ` (paper allows `ϕ ≥ 0`) and weak monotonicity `≤` instead of strict monotonicity `<`."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51810,6 +51881,24 @@
   "A8965.claim_1": {
    "original": "\begin{theorem}label{turan} Let $G$ be a directed graph on $n$ vertices, then there exists an induced directed acyclic subgraph of $G$ on at least $\frac{n}{1+\frac1nsum_i d_i^{\text{out}}}$ vertices, where $d_i^{\text{out}}$ is the outgoing degree of vertex $i$.end{theorem}",
    "plain": "对任意有限顶点数 n 与有向边关系，存在诱导无环子图 U，其大小至少为 n/(1 + 平均出度)。Lean 中以交叉相乘的自然数不等式 n² ≤ (n + 总出度)·|U| 表示该界；无环指 U 上的边关系不存在正长度有向闭路。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8965,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The existential ∃ U faithfully matches the paper's 'there exists an induced directed acyclic subgraph' (no explicit witness or uniqueness is claimed). For every n > 0, the cross-multiplied inequality n * n ≤ (n + ∑ x, paperAuditOutdegree R x) * U.card is algebraically equivalent to |U| ≥ n / (1 + (1/n) ∑_i d_i^{out}), avoiding natural-number division truncation and division-by-zero at n = 0.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51820,6 +51909,24 @@
   "A8969.claim_1": {
    "original": "There exist absolute constants κ̂ > 0 and N₀ such that for every s ≥ 0 there is a constant C > 0 for which, whenever N ≥ N₀ and 2s ≤ N, every sequence a of distinct integers satisfies ∫₀¹ (R₂([-s,s], α, N) − 2(N−1)s/N)² dα ≤ C E(A_N) N⁻³ exp(κ̂ logFactor(N)).",
    "plain": "对每个非负的 s，存在常数 C，使得当 N 足够大且 2s ≤ N 时，任意互异整数序列的配对相关统计量与其期望值 2(N−1)s/N 的平方偏差，在 α∈[0,1] 上的积分至多为 C 乘以截断序列的加法能量、N⁻³ 和一个次多项式因子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8969,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Captures the complete variance upper bound inequality with no dropped conjuncts or trivializing weakening; the existential constants match the paper's absolute kappaHat and implicit constant in <<.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51830,6 +51937,24 @@
   "A8976.claim_1": {
    "original": "The vertex set of $C$ can be partitioned into two nonempty subsets $X$ and $Y$ (say), such that the neighborhood of any vertex outside $C$ intersects $C$ in $X$, $Y$, or $\\emptyset$.",
    "plain": "在论文前文的上下文中，G 属于图类 G 且不是二部图；C 是最大团，并且在所有最大团中选取出边数最少的一个（并列时任取）。这里把出边理解为恰有一个端点在 C 中的边。结论是 C 可分成两个非空、不交的部分 X、Y；每个 C 外顶点在 C 中的邻居集合恰为 X、恰为 Y 或为空。印刷版 Lemma 4 本身未重述选取条件，因此将该上下文条件作为前提。未发现数学性印刷笔误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8976,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion states the exact existence of two nonempty disjoint subsets X, Y of C with X union Y = C such that for every v not in C, N(v) intersect C equals X, Y, or empty set. The existential quantifier matches the paper verbatim ('can be partitioned into two nonempty subsets X and Y'), with no dropped conjuncts or missing uniqueness.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51840,6 +51965,24 @@
   "A8997.claim_1": {
    "original": "Let $n\\ge\\sum_{i=1}^{s}n_i,n_{i}\\geq l_{i,1}+l_{i,2}+\\ldots+l_{i,t_{i}}$, $l_{i,1}\\geq l_{i,2}\\geq \\ldots \\geq l_{i,t_{i}}\\geq k_m,i\\in\\{1,2,\\ldots,s\\}$. If there is at most one odd in $\\{l_{1,1},\\ldots,l_{1,t_{1}},\\ldots,\\ldots,l_{s,1},\\ldots,l_{s,t_{s}},k_m\\}$, then $$\\sum_{i=1}^{s}ex_{con}(n_i,P_{l_{i,1}}\\bigcup\\ldots\\bigcup P_{l_{i,t_{i}}}\\bigcup P_{k_{m}})+ex(n-\\sum_{i=1}^{s}n_i,P_{k_m})\\leq\\max\\left\\{[n,\\sum_{i=1}^{s}\\sum_{j=1}^{t_i}l_{i,j}+k_{m},k_m],[n,\\sum_{i=1}^{s}\\sum_{j=1}^{t_i}l_{i,j}+k_{m}]\\right\\}.$$",
    "plain": "对任意正整数 s、km、n，若 km≥3，每个 i 的路径长度列表非空且按非增序排列、每项至少为 km；所有这些长度连同 km 至多一个为奇数；并且每个连通块规模 n_i 至少是对应路径长度之和、总规模不超过 n，则各块所对应禁路径森林的连通极值数之和，加上剩余顶点上禁 P_{km} 的一般极值数，不超过论文给出的两个表达式的较大者。原文的 l_{i,1},…,l_{i,t_i} 明确要求每个列表有首项，且论文全局约定路径长度至少为 3，因此补入 s>0、各列表非空及 km≥3；其余按印刷版下标与定义照写。未发现需要改写的数学笔误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8997,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The exact sum inequality comparing ∑ exConN(n_i, F_i) + exN(n - ∑ n_i, P_{k_m}) against max([n, ∑∑ l_{i,j} + k_m, k_m], [n, ∑∑ l_{i,j} + k_m]) is completely formalized.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51850,6 +51993,24 @@
   "A9007.claim_2": {
    "original": "For each special green arc r_gk_g (with r∈P(k)) in G_k, we have D*(r_g,k_g) ≥ ν t_k and ρ_{r_gk_g} ≤ ρ^S = 1+1/(ν(μ+1)).",
    "plain": "每个由一条同时作为蓝弧和绿弧的原弧拆出的特殊绿弧 r_gk_g（r∈P(k)）均满足所述下界和比例界。因此补上原构造要求：r、k 都是不平衡点，且存在一个共同目标 x，使 r→x、k→x 都是红弧（即二者确实能作为蓝弧）。原文印刷证明第1269行写 ν max{t_r,t_k}=t_k；结合该处 t_r<t_k，这一等号疑似应为 ν t_k，命题仍照引理印刷陈述写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9007,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion ν * t k ≤ s.dsG ∧ s.dG / s.dsG ≤ 1 + 1 / (ν * (μ + 1)) matches Lemma 3.10 completely, and s.dsG ≥ min (t r) (t k) > 0 under faGenPos prevents division by zero.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51860,6 +52021,24 @@
   "A9022.claim_2": {
    "original": "If r ≥ 2, then χρ(H(r)) = 5 if r is even, 7 otherwise.",
    "plain": "对每个整数 r≥2，若 r 为偶数则 packing chromatic number 为 5，若 r 为奇数则为 7。最小色数的定义包含满射着色；与否不影响最小值。仍按印刷版列 i,i+1 表示列；畸形边 wi_{i+1} 无法指向 H(r) 的顶点，因此只把其余可解析边纳入形式图，不将其校正为 w_{i+1}。所以形式图没有满足原文所称 3-正则图定义，命题陈述保留了印刷数字但此缺陷限制其解释。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9022,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] `printedHStep` omits all bottom-row edges `(w_i, w_{i+1})` (i.e., `x.2 = 2 ∧ y.2 = 2 ∧ y.1.val = (x.1.val + 1) % (2 * r)`). Consequently, `printedHGraph r` is not the paper's 3-regular `H`-graph `H(r)`, but a different graph in which every `w_i` is a degree-1 leaf attached only to `v_i`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51876,6 +52055,28 @@
   "A9079.claim_1": {
    "original": "Assume that the Q-function is represented as a linear function of given state-action feature vectors $\\mathbf{F}$, i.e., $Q(s, a) = w^T \\mathbf{F}(s, a)$. Let $D = \\operatorname{diag}(d^{\\pi_\\beta}(\\mathbf{s}) \\pi_\\beta(\\mathbf{a}|\\mathbf{s}))$ denote the diagonal matrix with data density, and assume that $\\mathbf{F}^T D \\mathbf{F}$ is invertible. Then, the expected value of the policy under Q-value from Eqn (2) at iteration $k+1$, $\\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{a})}[\\hat{V}^{k+1}(\\mathbf{s})] = \\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{s}), \\pi(\\mathbf{a}|\\mathbf{s})}[\\hat{Q}^{k+1}(\\mathbf{s}, \\mathbf{a})]$, lower-bounds the corresponding tabular value, $\\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{s})}[V^{k+1}(\\mathbf{s})] = \\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{s}), \\pi(\\mathbf{a}|\\mathbf{s})}[Q^{k+1}(\\mathbf{s}, \\mathbf{a})]$, if $\\alpha_k \\geq \\max\\left(\\frac{D^T[\\mathbf{F}(\\mathbf{F}^T D \\mathbf{F})^{-1}\\mathbf{F}^T - I]((\\mathcal{B}^\\pi \\hat{Q}^k)(\\mathbf{s}, \\mathbf{a}))}{D^T[\\mathbf{F}(\\mathbf{F}^T D \\mathbf{F})^{-1}\\mathbf{F}^T](D[\\frac{\\pi(\\mathbf{a}|\\mathbf{s}) - \\pi_\\beta(\\mathbf{a}|\\mathbf{s})}{\\pi_\\beta(\\mathbf{a}|\\mathbf{s})}])}, 0\\right)$.",
    "plain": "在线性函数逼近 $Q(s,a)=w^T \\mathbf{F}(s,a)$ 下，取行为策略 $\\pi_\\beta$ 的真实折扣状态占用分布 $d^{\\pi_\\beta}$ 及数据密度对角矩阵 $D=\\operatorname{diag}(d^{\\pi_\\beta}(s)\\pi_\\beta(a|s))$，并假设 $\\mathbf{F}^T D \\mathbf{F}$ 可逆且印刷阈值分母非零。从同一线性初值 $q_0=\\mathbf{F} w_0$ 出发，记第 $j$ 步线性 CQL 迭代为 $\\hat{Q}^j$、精确表格 Bellman 迭代为 $Q^j$。若对所有 $j \\le k$ 均有 $\\alpha_j \\ge \\max(\\text{分子}/\\text{分母}, 0)$（分子分母均按印刷版矩阵公式与 $D^T$ 标量加权转写，并加分母非零前提避免 Lean 的 $x/0=0$ 陷阱），则第 $k+1$ 步在 $d^{\\pi_\\beta}(s)\\pi(a|s)$ 下的期望线性 CQL 值不超过精确表格期望值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9079,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added positivity guard (∀ s a, 0 < β s a) for well-defined division by β.；Added non-degeneracy guard (D1Den Fmat Dd π β ≠ 0) to avoid division by zero in the threshold fraction.；Quantified the alpha_j threshold condition for all j ≤ k (rather than only at k) to match the inductive comparison against TrueIter.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added positivity guard (∀ s a, 0 < β s a) for well-defined division by β.",
+      "Added non-degeneracy guard (D1Den Fmat Dd π β ≠ 0) to avoid division by zero in the threshold fraction.",
+      "Quantified the alpha_j threshold condition for all j ≤ k (rather than only at k) to match the inductive comparison against TrueIter."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51886,6 +52087,24 @@
   "A9083.claim_2": {
    "original": "For any constant $\\beta_1, \\beta_2 \\in [0,1)$ such that $\\beta_1 < \\sqrt{\\beta_2}$, there is an online convex optimization problem where $\\adam$ has non-zero average regret i.e., $R_T/T \\nrightarrow 0$ as $T \\rightarrow \\infty$.",
    "plain": "对任意满足 $\\beta_1,\\beta_2\\in[0,1)$ 且 $\\beta_1<\\sqrt{\\beta_2}$ 的常数，都存在一个在线凸优化问题，使得对任意步长系数 $\\alpha>0$ 及任意由 $\\alpha_t=\\alpha/\\sqrt{t}$ 生成的 Adam 轨迹，其平均遗憾 $R_T/T$ 在 $T\\to\\infty$ 时不收敛到 $0$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9083,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Conclusion asserts the exact negation of R_T/T -> 0 as T -> \\infty.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51896,6 +52115,24 @@
   "A9084.claim_7": {
    "original": "If $\\frak L$ is a set of $L$ lines in ${\\bf R^n}$, and $\\frak S$ denotes the set of points lying in at least $k$ lines of $\\frak L$, then $| \\frak S | \\lesssim L^2 k^{-3} + L k^{-1}$.",
    "plain": "存在通用正常数 $C > 0$，使得对任意维数 $n$、$\\mathbb{R}^n$ 中任意有限直线集 $\\frak L$ 以及任意 $k \\ge 2$，至少位于 $k$ 条直线上的点数不超过 $C (|\\frak L|^2 / k^3 + |\\frak L| / k)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion faithfully captures |S| <= C * (L^2 / k^3 + L / k) from Theorem 4.6 (\\ref{sthigh}).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51906,6 +52143,24 @@
   "A9127.claim_2": {
    "original": "(Estimation) Let $\\Lambda$ be a support corresponding to a subspace in $\\A_K^3$, and define the least squares signal estimate $\\b$ by $\\b\\vert_T = \\Phi_T\\pinv y$, $\\b\\vert_{T^C} = 0$. Then $\\|\\x-\\b\\|_2 \\le 1.112 \\|\\x\\vert_{\\Lambda^C}\\|_2 + 1.06\\|\\n\\|_2$.",
    "plain": "按印刷版原文忠实形式化 Lemma 5，保留未绑定符号 $T$ 为独立于 $\\Lambda$ 的全称量化支持集（$b|_T = \\Phi_T^\\dagger y$ 且 $b|_{T^c} = 0$，其中 $\\Phi_T^\\dagger$ 满足 Moore-Penrose 四公理），其余常数、模型 RIP 与支持集条件与原形式化完全一致。该按印刷版陈述的命题为假（已证伪 `refute_claim_2`）：取 $N = M_{\\mathrm{dim}} = 2, K = 1$、标准稀疏模型、单位阵 $\\Phi = I_2$（RIP 常数 $\\delta = 0 \\le 0.1$）、信号 $x = (1, 0)$、噪声 $n = 0$、$\\Lambda = \\{0\\}$、非空支持集 $T = \\{1\\}$ 与 $b = 0$（满足 $P = \\Phi_T^\\top$ 的四条 Moore-Penrose 公理且 $P(\\Phi x + n) = 0$），则左端 $\\|x - b\\|_2 = 1$ 而右端 $1.112 \\|x|_{\\Lambda^c}\\|_2 + 1.06 \\|n\\|_2 = 0$，矛盾。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9127,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] In Lemma 5 (\\label{lemm:est}), the paper states: 'Let $\\Lambda$ be a support corresponding to a subspace in $\\A_K^3$, and define the least squares signal estimate $\\b$ by $\\b\\vert_T = \\Phi_T\\pinv y$, $\\b\\vert_{T^C} = 0$. Then $\\|\\x-\\b\\|_2 \\le 1.112 \\|\\x\\vert_{\\Lambda^C}\\|_2 + 1.06\\|\\n\\|_2$.' The unbound symbol $T$ is an indisputable clerical copy-paste typo from CoSaMP (where the merged support is denoted $T$ instead of $\\Lambda$, as also reflected by stray $\\Pi$ symbols in the proof of Lemma 5). The Lean formalization intentionally keeps `T` as an independent universally quantified variable, and the submitted witness sets `Λ = {0}` and `T = {1}` to exploit this exact symbol mismatch.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -51930,6 +52185,24 @@
   "A9129.claim_2": {
    "original": "For the $N$-armed stochastic bandit problem, Thompson Sampling algorithm has expected regret $\\Ex[{\\cal R}(T)] \\leq O\\left(\\left(\\sum_{a=2}^N\\frac{1}{\\Delta_a^2}\\right)^2 \\ln T\\right)$ in time $T$, where $\\Delta_i=\\mu_1-\\mu_i$.",
    "plain": "对于支承在 $[0,1]$ 上的 $N$ 臂随机多臂老虎机问题（$N \\ge 2$，全局约定第 1 臂唯一最优，即 $\\forall i \\ge 2, \\mu_i < \\mu_1$，记 $\\Delta_i = \\mu_1 - \\mu_i$），通用 Thompson Sampling 算法（Algorithm 2，包含 Bernoulli 情形 Algorithm 1）按论文脚注的逐实例大 O 定义满足：对任意给定的 $N \\ge 2$ 与奖励分布 $\\nu$，存在常数 $C > 0$ 与 $T_0 \\in \\mathbb{N}$，使得对所有 $T \\ge T_0$ 有 $\\Ex[\\mathcal{R}(T)] \\le C(\\sum_{a=2}^N 1/\\Delta_a^2)^2 \\ln T$（证明中给出更强的一致常数 $C=3000, T_0=3$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9129,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The existential quantifiers ∃ C : ℝ, 0 < C ∧ ∃ T₀ : ℕ are placed INSIDE ∀ (N : ℕ) (hN : 2 ≤ N) (ν : Fin N → Measure ℝ), allowing C and T₀ to depend arbitrarily on both N and all reward distributions ν (and hence on all gaps Δ_a).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51954,6 +52227,38 @@
   "A9144.claim_3": {
    "original": "Suppose the baseline policy $\\pi_{B}$ satisfies Assumption \\ref{assumption:pi_b}. Then, the fixed-point solution at $x=x_0$, i.e., $V^*(x_0)$, is equal to the solution of problem $\\mathcal{OPT}$. Furthermore, an optimal policy can be constructed by $\\pi^*(\\cdot|x)\\!\\in\\!\\arg\\min_{\\pi\\in\\mathcal F_{L_{\\epsilon^*}}(x)}T_{\\pi,c}[V^*](x)$, $\\forall x\\!\\in\\!\\mathcal X'$.",
    "plain": "在严格路径瞬态假设（一致首达时间上界 $Q^K = 0, K \\le \\overline{\\mathrm{T}}$）以及 Assumption 1 的显式严格正分母条件（`0 < D_max`、`0 < T_bar * D_max`、`0 < T_bar * D_max + dBar M`，无 `0/0` 退化情形）下，安全 Bellman 算子 $T[V](x) = \\min_{p \\in \\mathcal F_{L_{\\epsilon^*}}(x)} T_{p, c}[V](x)$（终态取 $0$）存在唯一不动点 $V^*$，满足 $V^*(x_0) = \\mathcal C_{\\pi^*}(x_0)$（即问题 $\\mathcal{OPT}$ 的最优值）；并且存在对 $V^*$ 贪心的稳态策略 $\\bar\\pi^*(\\cdot|x) \\in \\arg\\min_{p \\in \\mathcal F_{L_{\\epsilon^*}}(x)} T_{p, c}[V^*](x)$，且任意满足该条件的策略均可行且最优。已证出（`prove_claim_3`）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9144,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Proves the full conclusion of Theorem 2: existence and uniqueness of the fixed point VStar of safeBellman M L, equality VStar (some M.x0) = costVal M πStar (some M.x0) with the optimal value of Problem OPT, existence of a greedy policy πBar attaining the minimum in FL M L x at every transient state, and optimality (IsOptimal M πBar) of every such greedy policy.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9144,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9144",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51978,6 +52283,26 @@
   "A9144.claim_4": {
    "original": "The safe Bellman operator has the following properties. \\textbf{Contraction}: There exists a vector with positive components, i.e., $\\rho:\\mathcal X\\rightarrow\\mathbb R_{\\geq 0}$, and a discounting factor $0<\\gamma<1$ such that $\\|T[V]-T[W]\\|_\\rho\\leq \\gamma\\|V-W\\|_\\rho$, where the weighted norm is defined as $\\|V\\|_\\rho=\\max_{x\\in\\mathcal X} \\frac{V(x)}{\\rho(x)}$. \\textbf{Monotonicity}: For any value functions $V,\\,W:\\mathcal X\\rightarrow\\mathbb R$ such that $V(x)\\leq W(x)$, one has the following inequality: $T[V](x)\\leq T[W](x)$, for any state $x\\in\\mathcal X$.",
    "plain": "严格按附录 C.3 印刷陈述形式化：假设 $\\pi_B$ 可行且 $\\pi^*$ 为问题 $\\mathcal{OPT}$ 的最优策略，并严格按第 838 行无绝对值公式定义 `weightedNormNoAbs ρ V = max_{x ∈ X} V(x) / ρ(x)`。在严格路径瞬态假设（$Q^1 = 0, \\overline{\\mathrm{T}} = 1$）与 $D_{\\max} = 1 > 0$ 下证伪（`refute_claim_4`）：构造 1 态 1 动作 CMDP（$P \\equiv 0, c \\equiv 0, d \\equiv 1, d_0 = 1$），取 $V \\equiv -1, W \\equiv 0$，则对任意正权向量 $\\rho$ 与 $0 < \\gamma < 1$，左端在终态 `none` 处取值为 $0$ 故左端 $\\ge 0$，而右端为 $\\gamma \\max_x (-1 / \\rho(x)) < 0$，产生矛盾（同时给出两条辅助正面定理：`prop3_holds_with_abs` 恢复绝对值后成立；`prop3_no_abs_holds_of_terminal_zero` 限制 $V(\\mathrm{Term}) = W(\\mathrm{Term}) = 0$ 时无绝对值不等式也成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9144,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The paper states in Proposition 3 (Appendix C.3) that T is a contraction in 'the weighted norm' and cites Bertsekas (1995) Proposition 1.5.2, where the weighted maximum norm is max_x |V(x)| / rho(x). The printed omission of absolute value bars in ||V||_rho = max_x V(x)/rho(x) is an indisputable single-symbol clerical typo (alongside writing R_{>=0} for 'positive components', which Lean charitably fixed to 0 < rho x).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [
+      "Repaired printed rho : X -> R_{>=0} to (∀ x, 0 < rho x) matching 'positive components'."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -52008,6 +52333,38 @@
   "A9177.claim_13": {
    "original": "Given an $[n, k, 2t+1]_\\mathcal{F}$ error-correcting code, one can construct an average-case $(\\mathcal{F}^n, m, m-(n-k)f, t)$ secure sketch, which is efficient if encoding and decoding are efficient. Furthermore, if the code is linear, then the sketch is deterministic and its output is $(n-k)$ symbols long.",
    "plain": "修复两项审稿意见：(1) 第一部分（Code-Offset 构造）将字母表 `F` 限制为有限加法循环群（`[AddCommGroup F] [IsAddCyclic F]`），与论文第 1748 行一致；(2) 引入显式步数计数模型 `Costed` 并补齐两部分的效率条件证明——给定任意编码 `enc`（步数 `costEnc`）与 `t`-纠错译码 `dec`（步数 `costDec`），Code-Offset 的 `ssAlg`/`recAlg` 分别在 `≤ costEnc + n` 与 `≤ costDec + costEnc + 2 * n` 步内完成；对于有限域上的线性子码 `C`，显式构造校验矩阵 `H : Matrix (Fin (n - k)) (Fin n) F`（`H.mulVec x = 0 ↔ x ∈ C`），确定性 `n - k` 符号草图 `costMatVec H w` 无条件精确耗时 `2 * (n - k) * n` 域运算，且给定任意伴随式译码 `synDec`（步数 `costDec`）时 `recAlg` 在 `≤ 2 * (n - k) * n + (n - k) + costDec + n` 步内恢复 `w`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9177,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Covers both parts of Theorem 5.1: existence of an average-case (F^n, m, m-(n-k)f, t) secure sketch with efficient code-offset algorithms when encoding/decoding are efficient, and for linear codes a deterministic parity-check syndrome sketch of output length n - finrank F C with polynomial-time costed sketching and syndrome recovery.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9177",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -52032,6 +52389,24 @@
   "A9178.claim_6": {
    "original": "With probability at least $1-\\delta$ over initialization, the following holds. Suppose for $0 \\le s \\le t$, $\\lambda_{\\min}\\left(\\mat{H}(s)\\right) \\ge \\frac{\\lambda_0}{2}$ and $\\norm{\\vect{w}_r(s)-\\vect{w}_r(0)}_2\\le R_w$. Then we have $\\abs{a(t)-a_r(0)} \\le R'_a$ for all $r\\in[m]$.",
    "plain": "已证伪（忠实保留原文缺失下标的 $|a(t) - a_r(0)| \\le R'_a$ 形式为 $\\forall j, r \\in [m], |a_j(t) - a_r(0)| \\le R'_a$，并在固定数据 $(X, y)$ 下对完整初始化 $(W(0), a(0)) \\sim \\mathrm{initLaw}$ 取概率）：取 $n = d = 1, m = 2, x_1 = 1$（$\\lambda_0 = 1/2$）、$y_1 = 1/(2\\sqrt{2})$、$\\delta = 1/2000$。在事件 $a_1(0) = 1, a_2(0) = -1, w_1(0) \\in [15/32, 1/2), w_2(0) < 0$（由高斯密度下界 $\\ge 1/6$ 得概率 $\\ge 1/1536 > \\delta$）上，通过 1D 自治 ODE 反函数严格构造了全局光滑联合梯度流轨迹 $(W, a)$，且在 $t = 0$ 时 $\\lambda_{\\min}(H(0)) = 1/2 \\ge \\lambda_0/2$、$\\|W(0) - W(0)\\|_2 = 0 \\le R_w$、$R'_a < 3/4$，而 $|a_2(0) - a_1(0)| = |-1 - 1| = 2 > 3/4 > R'_a$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9178,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Lemma A.5 (simultaneous_trainig.tex) prints |a(t) - a_r(0)| <= R'_a for all r in [m], clearly omitting the subscript r on a(t); the Lean formalization intentionally models the missing subscript as an unbound quantifier forall j : Fin m, forall r : Fin m, |a t j - p.2 r| <= R'_a.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -52056,6 +52431,24 @@
   "A9181.claim_9": {
    "original": "Let training data $\\mathcal{D}$ be generated i.i.d. according to $P$ and $\\mathbf{f}_0$ have $L(\\mathbf{f}_0)=L^*$, $\\ell = \\ell_{\\mathrm{Huber}}$. (1) For Algorithm 1 with $n > C_1 \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|^2}{h^{1/2}\\epsilon_g^{3/2}\\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$. (2) For Algorithm 2 with $c = 1/4$ and $n > C \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{\\|\\mathbf{f}_0\\|^2}{h\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$.",
    "plain": "REFUTED (clause 2 keeps printed `c = 1/4` unconditionally without `h <= 1`, preserves printed `C` instead of `C_2`, drops `f_0 != 0` and `delta < 1/2`). Clean zero-junk-value witness with `d = 1`, `P = dirac(e_0, 1)`, `M = max C 1`, `h = 10000 * M^2`, `f_0 = (h + 1) * e_0 != 0` (`L(f_0) = 0`), `epsg = 1/4`, `delta = 1/4`, `epsp = 1/(10h)`, `n = floor(M * t3) + 1`: `epsp' < 0` forces extra regularization `Delta` large enough that `|b| < n/(200M)` yields `L(f_priv) > 1/4 = epsg`, giving `P(good) <= exp(-2) < 1/4 < 3/4 = 1 - delta`.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9181,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] claim_9 literally encodes the printed 'c = 1/4' in Corollary 6(2) (cor:accuracysvm, line 2336), which is an indisputable copy-paste clerical typo from Corollary 5(2) (logistic regression); both Corollary 4 (cor:huber) and the immediately following proof of Corollary 6(2) (lines 2353-2358) unambiguously specify c = 1/(2h) for Huber loss.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -52080,6 +52473,38 @@
   "A9193.claim_5": {
    "original": "For $k$-connected $\\sqrt{n} \\times \\sqrt{n}$ grids, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\frac{\\sqrt{n} \\log(Tn)}{k}\\right)$.",
    "plain": "（第 3.2 节推论 `corollary:graph-catalog` (b)）移除未印刷的 $k^2 \\le m$ 限制，并按原文 `dist_notes.tex` L1633 严格定义轴对齐边距离 $< k$（即 `dda_kGridLt m k := dda_kGrid m (k-1)`、`dda_kTorusLt m k := dda_kTorus m (k-1)`，容许范围为 $m \\ge 2, 2 \\le k \\le m$）；使用渐近 $\\exists C > 0, T_0 \\ge 1, \\forall T \\ge T_0$ 大 O 形式、on-$\\mathcal{X}$ Lipschitz（L433）+ L444 子梯度界与精确 Theorem 2 步长（$t \\ge 1$）。通过笛卡尔积二次型下界（$\\ge -4/5$）与全范围一维 Poincaré 不等式完成证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9193,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Matches Corollary 1(b) exactly: C * (R * L / sqrt(T)) * (sqrt(n) * log(T * n) / k) where n = m * m.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9193",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -52104,6 +52529,24 @@
   "A9224.claim_14": {
    "original": "\\begin{theorem}\\label{th:weak}\nFor fixed integer $m$ with $1\\le m\\le d/2$,\nwe have that $\\lambda_2\\ge 2m$\nfor sufficiently large $n$ with probability at least\n$n^{1-m}-(1/2)n^{2-2m}$.\n\\end{theorem}",
    "plain": "对任意固定合法 m 保留渐近 n 下界、均匀排列和第二本征值 ≥2m。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] lowerFixedPointProbability (2s) m ⟨fun _ eig => (2m : ℝ) ≤ eig 1⟩ matches Theorem 2.10's exact probability lower bound (n+2)^{1-m} - (1/2)(n+2)^{2-2m} for the event λ_2 ≥ 2m for all sufficiently large n + 2.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -52114,6 +52557,24 @@
   "A9224.claim_29": {
    "original": "\\begin{lemma}\n\\label{lm:order_increases}\nLet $\\iota\\from \\tang\\to G$ be an inclusion of pruned graphs.\nThen the order of $G$ is at least that of $\\tang$, and $G$'s order is strictly\ngreater than $\\tang$'s if $\\iota(\\tang)$ is properly\ncontained in $G$.\n\\end{lemma}",
    "plain": "三角形加孤立点证伪弱分支；两个不交三角形证伪真包含的严格分支。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Lemma 4.10 asserts that for an inclusion of pruned graphs iota : psi -> G, ord(G) >= ord(psi), with strict inequality if iota(psi) is properly contained in G. Lean defines pruned G as 'forall v, degree G v != 1', allowing isolated vertices of degree 0, and the submitted witness triangleAndIsolate adds an isolated vertex (degree 0) to a triangle to obtain ord = 3 - 4 = -1 < 0 = ord(triangle).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -52138,6 +52599,24 @@
   "A9224.claim_31": {
    "original": "\\begin{lemma}\\label{lm:edge_removal}\nLet $G$ be a pruned graph and let $e\\in E_G$.  If $G\\setminus\\{e\\}$\n(i.e., $G$ with $e$ removed) has two connected components, then each\nconnected component has order at least $0$.\n\\end{lemma}",
    "plain": "原句只明言移除后有两个分量；另需区分连接 G 的意读。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The negative component order is obtained from a disconnected input graph, so this witness does not disprove Lemma 4.9 as used in the paper.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -52162,6 +52641,41 @@
   "A9224.claim_35": {
    "original": "$$\n\\walksum{\\cw}{k,n}=\\sum_{(w;[\\vec t\\>])\\in\\cw(k)}\\Esymm(w;\\vec t\\>)_n,\n$$\nwhere the right-hand-side summation has a fixed, finite number of summands\nindependent of $n$\n(for fixed $k$).\n\nOur next step is to comment about $\\Esymm(w,\\vec t\\>)_n$.  Notice that if\nthe conditions $\\sigma_i(t_{i-1})=t_i$ involve determining \n$a_j$\\myindexaj values\nof $\\pi_j$, then\n\\begin{equation}\\label{eq:probability}\nP(w;\\vec t\\>) = \\prod_{i=1}^{d/2} \\frac{1}{n(n-1)\\cdots(n-a_j+1)}\n=\\prod_{i=1}^{d/2}\\frac{(n-a_j)!}{n!}.\n\\end{equation}\nLet $e=a_1+\\cdots+a_{d/2}$.\nWe have\n$$\n\\Esymm(w,\\vec t\\>)_n = n(n-1)\\ldots (n-v+1) \\prod_{i=1}^{d/2}\n\\frac{1}{n(n-1)\\cdots(n-a_j+1)}.\n$$\nNotice that in the power series expansions about $x=0$ of\n$$\n(1-x)(1-2x)\\ldots(1-mx) \\quad\\mbox{and}\\quad\n(1-x)^{-1}(1-2x)^{-1}\\ldots(1-mx)^{-1},\n$$\nthe $x^i$ coefficient\nis a polynomial (of degree at most $2i$) in $m$.\nIt follows that \nthere exist polynomials $p_0,p_1,\\ldots$ in the\nvariables $a_1,\\ldots,a_{d/2},v$ such that\n\\begin{equation}\\label{eq:expansion_polynomials}\n\\Esymm(w,\\vec t\\>)_n = n^{v-e} \\sum_{i=0}^\\infty n^{-i}",
    "plain": "可行部分排列按一个延拓化为逐点固定集合，限制到补集得到双射。每个 π 的延拓数为 (n−a_j)!，独立积给原概率。原 TeX 的 i/j 证据另留。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Explicitly adds walkFeasible w t (implicit in the paper's wording 'if the conditions involve determining a_j values of \\pi_j').；Fixes the paper's minor index typo in Eq. (16) where the product index is i=1..d/2 while the summand uses a_j.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Explicitly adds walkFeasible w t (implicit in the paper's wording 'if the conditions involve determining a_j values of \\pi_j').",
+      "Fixes the paper's minor index typo in Eq. (16) where the product index is i=1..d/2 while the summand uses a_j."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_35",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52186,6 +52700,38 @@
   "A9224.claim_42": {
    "original": "\\begin{lemma}\\label{lm:irdeigens}\nLet $p=p(a_1,\\ldots,a_{d/2},k)$ be a polynomial.  \nFor every $\\sigma,\\tau$ there are polynomials $Q_1,Q_2,Q_3$ of $k$\nof degree at most the degree of $p$ such that\n$$\n\\sum_{w\\in\\ird{k,\\sigma,\\tau}} p\\bigl( a_1(w),\\ldots,a_{d/2}(w),k\\bigr)\n= (d-1)^k Q_1(k)+(-1)^k Q_2(k) + Q_3(k).\n$$\n\\end{lemma}",
    "plain": "任意源末标号与任意多元字母次数权，经原印不可约转移的三个谱投影及有限差分，恢复所有三模态，逐项保留多项式次数不超过输入总次数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Captures the full conclusion of the quoted Lemma 5.10: existence of Q₁, Q₂, Q₃ ∈ ℝ[X], degree bounds Q_i.natDegree ≤ P.totalDegree for all three, and the identity letterWeightSum P a b k = (2s - 1)^k Q₁(k) + (-1)^k Q₂(k) + Q₃(k) for all k > 0. (Note: the paper LaTeX excerpt in the prompt ends in Section 4, so verification uses the submitted Lemma 5.10 quote and Sections 1-3 definitions.)",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_42",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52210,6 +52756,24 @@
   "A9224.claim_47": {
    "original": "\\begin{proposition} $W_\\Gamma(\\cw,k)$ is the number of legal walks on\n$\\Gamma$ of length $k$.\n\\end{proposition}",
    "plain": "WΓ 先定义为 𝒲 中的类数，legal walk 定义未加与 𝒲 的成员关系。空 𝒲 和一个合法自环给字面读法的见证。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The witness refutes the Lean equality because classCount filters by W while the right side counts every legal walk. It does not refute the paper's correspondence between legal walks in the specified collection and its walk classes.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -52234,6 +52798,24 @@
   "A9224.claim_56": {
    "original": "\\begin{theorem} For the model $\\cind$, we have\n$\\taufund=\\bigl\\lceil \\sqrt{d-1}\\;\\bigr\\rceil-1$ for all $d\\ge 3$.\n\\end{theorem}",
    "plain": "所有 d≥3，偶 n、无固定点对合，取所有实际支持中的最小阶。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] IsLeast (supercriticalOrders .matchings d) (ceil(sqrt(d-1)) - 1) captures the exact meaning of \\taufund = \\lceil \\sqrt{d-1} \\rceil - 1 in Theorem 6.11, covering both the upper bound (witness tangle) and lower bound (no smaller order supercritical tangle).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -52244,6 +52826,40 @@
   "A9224.claim_66": {
    "original": "\\begin{lemma}\\label{lm:Q}\nFor any non-negative integers $\\ell_1,\\ldots,\\ell_s$ there is\na polynomial $Q$ such that for\nall $k\\ge s$ we have\n$$\n\\sum_{\\substack{k_1+\\cdots+k_s=k\\\\ {\\rm integers}\\;k_i\\ge 1}} \n% \\sum_{k_1+\\cdots+k_s=k\\atop {\\rm integers}\\;k_i\\ge 1} \nk_1^{\\ell_1}\\ldots k_s^{\\ell_s} = Q(k).\n$$\n\\end{lemma}",
    "plain": "正数 s 用 Faulhaber 多项式和弱组成递归给完整证明；s=0 的字面序列仅在 0 取 1，没有多项式。原证 p80 确实把空参数另当函数处理，反例另见 refuteEmptyBoundaryLemma87。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added minimal non-degeneracy guard `hs : 0 < s` (unannotated in Lean) to exclude the degenerate empty-tuple case `s = 0` where no polynomial agrees with `compositionWeight ℓ k` for all `k ≥ 0`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added minimal non-degeneracy guard `hs : 0 < s` (unannotated in Lean) to exclude the degenerate empty-tuple case `s = 0` where no polynomial agrees with `compositionWeight ℓ k` for all `k ≥ 0`."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_66",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52268,6 +52884,38 @@
   "A9224.claim_78": {
    "original": "\\begin{theorem} Fix an integer $d>2$ and a real\n$\\epsilon>0$.  There\nis an $\\eta>0$ such that if $G$ is a $d$-regular graph with\n$|\\lambda_i|\\le d-\\epsilon$ for all $i>1$, then the $\\mu_i$ of\nequation~(\\ref{eq:SIT_sum}) satisfy $\\mu_1=d-1$ and\n$|\\mu_i|\\le d-\\eta$ for all $i>1$.\n\\end{theorem}",
    "plain": "每条有向半边正好有 d−1 后继，常向量给出本征值 d−1，最大坐标范数界同时控制全部其余本征值。可取 η=1。Adjacency 假设保留。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Concludes both that d - 1 is a nonbacktracking eigenvalue and that every nonbacktracking eigenvalue μ satisfies ‖μ‖ ≤ d - η. Bounding all μ (including μ_1 = d - 1, valid whenever η ≤ 1) conservatively entails the paper's bound for all i > 1; note that d - η matches the paper's literal statement (which is weaker than the likely intended d - 1 - η).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_78",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52292,6 +52940,24 @@
   "A9225.claim_1": {
    "original": "Let $G$ be a finite abelian group. We have $\\sum_{g\\in G}g=0$ if and only if $|G|$ is odd or $G\\cong C_{n_1}\\oplus\\cdots\\oplus C_{n_r}$ with $r\\ge2$ and $2|n_{r-1}$.",
    "plain": "对任意有限阿贝尔群 G，G 中所有元素之和为零，当且仅当 G 的阶为奇数，或者存在 r≥2 的循环群直和分解 G ≅ C_{n₁}⊕⋯⊕C_{nᵣ}，且 2 整除 nᵣ₋₁。Lean 中用有限多个 ZMod(nᵢ) 的加法群直积表达该分解，未额外要求因子阶按整除关系排列；照印刷版写法理解 2|n_{r-1} 为 2 整除 n_{r-1}。未发现印刷版笔误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9225,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Omitting 1 < n_1 | ⋯ | n_r makes the Lean statement mathematically false and unfaithful to Lemma 4.3: for G = C_2 (∑ g = 1 ≠ 0, |G| even), taking r = 2 and n = (2, 1) satisfies the RHS; even with 1 < n_i, for G = C_6 ≅ C_2 ⊕ C_3 (∑ g = 3 ≠ 0), taking r = 2 and n = (2, 3) satisfies the RHS.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [

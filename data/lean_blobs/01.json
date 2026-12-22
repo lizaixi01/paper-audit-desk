@@ -41098,6 +41098,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "Two differences: (1) first assumes explicit pseudo-inverse functions r satisfying upInv f r / downInv f r, whereas second omits any existence hypothesis and uses pinvInc / pinvDec defaulting to ⊥ when no GLB/LUB exists. (2) In parts (i)-(iv), first concludes ∃ e v, uniNullAt ... e v (resp. ∃ v e, nullUniAt ... v e), requiring strict inequality e < v (resp. v < e) with existentially quantified parameters, whereas second concludes isTwoUninorm e₁ a ⊤ ... (resp. isTwoUninorm ⊥ a e₂ ...) with the given parameters and only non-strict e₁ ≤ a (resp. a ≤ e₂).",
+      "why": "Second invents a fallback value ⊥ in pinvInc/pinvDec when no GLB/LUB exists, which is not in Definition 2.4. First faithfully requires the pseudo-inverse hypothesis, and uses Definition 2.6's strict inequality for uni-nullnorms/null-uninorms, but existentially quantifies the parameters (e, v) rather than naming the given e₁, a (resp. a, e₂), while Corollary 3.1 derives parts (i)-(iv) directly from Remark 2.2 (which treats e₂ = 1_L / e₁ = 0_L 2-uninorms as uni-nullnorms/null-uninorms without strict inequality).",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     },
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "The first encodes only the eight corollary constructions and their conclusions. The second instead encodes the full hypotheses and conclusions of Theorems 3.1 and 3.2 as well as the corollary, with several theorem conditions differing from the printed text.",
+      "why": "The paper’s Corollary 3.1 is the conjunction of eight specialization claims, matching the shape of the first statement. But the first has a concrete mismatch in corThree: the printed null-uninorm construction uses condition (iv′), namely f(a) ≤ f(x) < f(y) implies x and y are comparable; the first uses the stronger full upCmp condition, which also includes another disjunct. The second contains extra theorem claims beyond the corollary, so it is not equivalent to the printed corollary. Its theorem conditions also do not all match the printed text: for example, thm1CondIV is encoded as f(a) ≤ f(x) ∧ f(x) < f(y) instead of the printed disjunction, and thm2CondIV'' reverses the printed comparability condition’s variables and inequalities.",
+      "provider": "local-codex",
+      "model": "gpt-6-luna"
+     }
+    ],
+    "at": "2026-12-22T12:23:00Z",
+    "rule": 2
    }
   },
   "A5169.claim_23": {
@@ -41908,12 +41931,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5225.claim_47": {
@@ -45790,12 +45807,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A6032.claim_1": {
@@ -49013,6 +49024,24 @@
   "A8991.claim_1": {
    "original": "In any $(L, K, \\Delta)$ stochastic combinatorial semi-bandit where $\\Delta_{A} = \\Delta$ for all suboptimal solutions $A$, the regret of $\\combucb$ is bounded as: \\begin{align*} R(n) \\leq K^\\frac{4}{3} L \\frac{48}{\\Delta} \\log n + \\left(\\frac{\\pi^2}{3} + 1\\right) K L\\,. \\end{align*}",
    "plain": "For every (L,K,Delta) semi-bandit in which all suboptimal solutions have the same gap Delta > 0, the regret of CombUCB1 satisfies R(n) <= K^(4/3) L (48/Delta) log n + (pi^2/3 + 1) K L for all n. Model: ground set E = Fin L, feasible set Theta (non-empty, every item in some feasible solution, as assumed w.l.o.g. in Section 2.2), P a probability measure on [0,1]^E, A* the unique optimal solution (footnote 1), CombUCB1 = Algorithms 1-2 run with any measurable argmax oracle (arbitrary tie-breaking), K = max |A|, R(n) = E over i.i.d. w_1..w_n ~ P of sum_t f(A*,w_t) - f(A_t,w_t). Time t uses the state after t-1 steps; U_t(e) = what(e) + c_{t-1,T_{t-1}(e)}, c_{t,s} = sqrt(1.5 log t / s) with natural log; Init overwrites what(e) with the observed weight and counters are 1 after Init.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8991,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] States the exact Theorem 2 upper bound ucbRegret ≤ K^(4/3) * L * (48 / Δ) * log n + (π^2 / 3 + 1) * K * L with no dropped constants or weakened bounds.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49027,6 +49056,24 @@
   "A9027.claim_1": {
    "original": "Theorem 1 ([10, Theorem 5.5]). Suppose C is an [nm, nk, m-k+1]_p MRD code in M_{m×n}(F_q). Then the Delsarte dual C⊥ is an [nm, n(m-k), k+1]_p MRD code in M_{m×n}(F_q).",
    "plain": "修正：q=p^e 下 |C|=q^{nk}=p^{e·n·k}，故 MRD 定义改为 finrank_{Z_p} C = e·n·k（不再漏 e 因子），并补全局约定 m≤n 与 1≤k≤m；于是 m−k 不会截断，对偶的最小距离 m−(m−k)+1 = k+1。delsarteForm X Y = Tr(trace(X·Yᵀ))，delsarteDual 为正交补。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9027,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion asserts `MRD (k := m - k) (delsarteDual C)`, giving `Module.finrank (ZMod p) (delsarteDual C) = e * n * (m - k)` and `m - (m - k) + 1 ≤ X.rank` for all nonzero `X ∈ delsarteDual C`. Because `k ≤ m`, `ℕ` truncated subtraction does not underflow and simplifies cleanly to `k + 1`, matching the paper's `[nm, n(m-k), k+1]_p` MRD parameters.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49037,6 +49084,24 @@
   "A9035.claim_1": {
    "original": "Proposition 1 (Converse). There exists a positive-valued function β with β(α)→0 such that (5) implies m/n ≤ H(A)/H(B)+β(α).",
    "plain": "修正量词顺序：β 按 P_A 选取，写在 ∀ P 之后（∃beta 在 ∀(A)(P) 之内、∀α/∀m∀n/∀f 之前）。(5) 中 D(P_f(B^m)||P_A^n) 用 klDiv 表示，并保留 Q≪P 前提（prodProb P n y=0 → pushProb m n f y=0）以匹配论文有限散度条件。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9035,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] All parts of Proposition 1 are captured: beta is strictly positive for α > 0, tends to 0 as α → 0+, and yields (m : ℝ) / (n : ℝ) ≤ entropy P + beta α. Using entropy P instead of H(A)/H(B) is exact since B is Bernoulli(1/2) and the paper explicitly states H(B) = 1 immediately after Proposition 1. The static-scan warnings about ∃ and Nat subtraction are benign (no explicit formula for beta is given in the paper, and no Nat subtraction occurs).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49047,6 +49112,24 @@
   "A9043.claim_1": {
    "original": "The volume of the generalized permutohedron $P_n(\\{z_I\\})$ is a polynomial function of the $z_I$’s defined on the deformation cone $\\D_n$. The number of lattice points $P_n(\\{z_I\\})\\cap \\Z^{n}$ in the generalized permutohedron is a polynomial function of the $z_I$’s defined on the lattice points $\\D_n\\cap\\Z^{2^{n}-1}$ of the deformation cone.",
    "plain": "对每个正整数 n，广义 permutohedron 的体积在形变锥 D_n 上由 z_I 的多项式给出；其整点数在 D_n 的整数格点上也由 z_I 的多项式给出。TeX 中这条 Proposition 实际位于 Generalized permutohedra 节约第 1091 行；TeX 没有显式编号，按 missing 列表原样保留标签 Proposition (Section 6, volume polynomial)，供审计台按 label 去重。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9043,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both parts of the Proposition are present: volume on D_n as a multivariate polynomial in z, and lattice-point count on D_n ∩ Z^{2^n-1} as a multivariate polynomial in z. The existentials match the paper's qualitative statement that each function is a polynomial, with no explicit formula omitted.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49060,6 +49143,24 @@
   "A9077.claim_5": {
    "original": "If $A\\in\\mathscr{S}^*(n)$ has parameters $c,v,s,\\overline{c},\\overline{v},\\overline{s}$ satisfying $n-\\overline{c}< v$ and $\\overline{v}=2\\overline{c}-\\overline{s}$, then there exists $A_2\\in \\mathscr{S}^*(n)$ whose parameters satisfy $c_2=c$, $v_2=\\max\\{2c_2-s_2,n-\\overline{c}\\}$, $s_2+v_2\\geq s+v$, $\\overline{c}_2=\\overline{c}$, $\\overline{v}_2=\\overline{v}$, $\\overline{s}_2=\\overline{s}$. Moreover, $\\phi(A)\\leq \\phi(A_2)$ and $\\phi(\\overline{A})\\leq \\phi(\\overline{A}_2)$.",
    "plain": "若 A ∈ S*(n) 满足 n - c̄ < v 且 v̄ = 2c̄ - s̄，则存在 A₂ ∈ S*(n)，使 c₂=c, v₂ = max(2c₂ - s₂, n - c̄), s₂ + v₂ ≥ s + v, c̄₂=c̄, v̄₂=v̄, s̄₂=s̄，且 φ(A) ≤ φ(A₂) 与 φ(Ā) ≤ φ(Ā₂)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9077,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Preserves all 9 conjuncts of Lemma 3.5 verbatim: A₂ ∈ \\mathscr{S}^*(n), c₂ = c, v₂ = max{2c₂ - s₂, n - \\overline{c}}, s₂ + v₂ >= s + v, \\overline{c}₂ = \\overline{c}, \\overline{v}₂ = \\overline{v}, \\overline{s}₂ = \\overline{s}, \\phi(A) <= \\phi(A₂), and \\phi(\\overline{A}) <= \\phi(\\overline{A}₂).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49070,6 +49171,24 @@
   "A9084.claim_1": {
    "original": "Let $\\frak L$ be a set of $N^2$ lines in $\\mathbb{R}^3$. Suppose that $\\frak L$ contains $\\lesssim N$ lines in any plane or any regulus. Suppose that $2 \\le k \\le N$. Then the number of points that lie in at least $k$ lines is $\\lesssim N^3 k^{-2}$.",
    "plain": "对任意正常数 $C_p, C_r > 0$，存在正常数 $C > 0$，使得对任意自然数 $N$、任意满足 $2 \\le k \\le N$ 的 $k$ 以及 $\\mathbb{R}^3$ 中任意 $N^2$ 条直线组成的集合 $\\frak L$，若每个平面内至多含 $C_p N$ 条直线且每个直纹二次曲面（regulus）内至多含 $C_r N$ 条直线，则至少位于 $k$ 条直线交点处的点数不超过 $C N^3 / k^2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion richCount L k ≤ C * N^3 / k^2 matches Theorem 1.2 completely without weakening or dropping any conjunct.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49080,6 +49199,24 @@
   "A9084.claim_6": {
    "original": "If $\\frak S$ is a set of $S$ points in ${\\bf R^n}$ and $J \\ge 1$ is an integer, then there is a polynomial surface $Z$ of degree $d \\lesssim 2^{J/n}$ with the following property. The complement ${\\bf R^n} \\setminus Z$ is the union of $2^J$ open cells $O_i$, and each cell contains $\\le 2^{-J} S$ points of $\\frak S$.",
    "plain": "对任意维数 $n \\ge 1$，存在正常数 $C > 0$，使得对 $\\mathbb{R}^n$ 中任意有限点集 $S$ 及任意整数 $J \\ge 1$，存在非零多项式 $p \\in \\mathbb{R}[x_1,\\dots,x_n]$（次数不超过 $C \\cdot 2^{J/n}$）及 $2^J$ 个两两不相交的开胞腔 $O_i$，其并等于 $p$ 零点集的补集且每个胞腔至多包含 $2^{-J}|S|$ 个 $S$ 中的点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion provides the nonzero polynomial p, the degree bound p.totalDegree <= C * 2^{J/n}, and CellDecomposition yielding 2^J pairwise disjoint open cells covering (polyZeroSet p)^c with at most 2^{-J} |S| points each.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49090,6 +49227,24 @@
   "A9084.claim_10": {
    "original": "The set $\\frak L_Z$ contains at least $(1/200) L$ lines.",
    "plain": "在 Proposition 4.7（$k \\ge 3$，每个 $x \\in S$ 恰过 $k$ 到 $2k$ 条 $L$ 中直线，且至少 $|L|/100$ 条直线各自含至少 $|S|k/(100|L|)$ 个 $S$ 中点）、Lemma 4.8（$|S \\setminus S_Z| \\le 10^{-8}|S|$）和 Lemma 4.10（每条不在 $Z$ 内的 $L$ 中直线含严格少于 $10^{-8}|S|k/|L|$ 个 $S_Z$ 中点）的假设下，包含于 $Z$ 中的直线集 $L_Z$ 至少含 $|L|/200$ 条直线。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion (L.card : ℝ) / 200 ≤ ((surfaceLines p L).card : ℝ) matches Lemma 4.11 verbatim.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49138,6 +49293,41 @@
   "A9127.claim_1": {
    "original": "The number of $K$-dimensional subspaces that comprise $\\R_{j,K}$ obeys $R_j \\le \\frac{(2e)^{K(2j+1)}}{(Kj+K+1)(Kj+1)}$.",
    "plain": "按论文第 786 行原始定义忠实形式化二元小波树模型（父节点规则 $\\lfloor(k-1)/2\\rfloor$，与已通过的 Proposition 1 一致）在 $1 \\le j \\le \\lceil N/K \\rceil$ 上的残差向量集合 $\\mathcal{R}_{j,K} = \\{u = \\mathbb{A}(x, jK) - \\mathbb{A}(x, (j-1)K) \\mid x \\in \\mathbb{R}^N\\}$，不附加原稿未写的嵌套假设 $S_1 \\subseteq S_2$；陈述存在某最优树逼近算子使 $\\mathcal{R}_{j,K}$ 可被至多 $\\frac{(2e)^{K(2j+1)}}{(Kj+K+1)(Kj+1)}$ 个维数 $\\le K$ 的子空间覆盖。该命题为假（已证伪 `refute_claim_1`）：取 $N=4, K=1, j=3$（满足 $1 \\le 3 \\le \\lceil 4/1 \\rceil = 4$）与信号族 $x_m = (0, 0, 1, m+2)$（$m \\in \\mathbb{N}$），不论如何选择并列破除规则，唯一最优 2-子树逼近均在 $\\{0,2\\}$ 上得到 $(0,0,1,0)$，唯一最优 3-子树逼近均在 $\\{0,1,3\\}$ 上得到 $(0,0,0,m+2)$，故残差向量 $u_m = (0,0,-1,m+2) \\in \\mathcal{R}_{3,1}$。任意两两不同的 $u_{m_1}, u_{m_2}$ 线性无关，因此由鸽巢原理不可能被任何有限族维数 $\\le 1$ 的子空间覆盖。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9127,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Uses complete binary heap indexing parent(k)=(k-1)/2 on Fin N for treeModel rather than separating scaling coefficient v_0 from wavelet coefficients w_{i,j}；Uses existential quantification over optimal approximation selector approx (conservative for disproof)",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_REFUTATION",
+     "error_severity": "SUBSTANTIVE_FLAW",
+     "repairs": [
+      "Uses complete binary heap indexing parent(k)=(k-1)/2 on Fin N for treeModel rather than separating scaling coefficient v_0 from wavelet coefficients w_{i,j}",
+      "Uses existential quantification over optimal approximation selector approx (conservative for disproof)"
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9127,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9127",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -49157,11 +49347,71 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Proposition 2 (prop:treercount) claims that the residual set R_{j,K} of the connected wavelet-tree model T is a union of at most (2e)^{K(2j+1)}/((Kj+K+1)(Kj+1)) subspaces of dimension K, relying on the false assumption that best rooted-tree approximations satisfy the nested approximation property (NAP, Section 3.4). In reality, as the refutation demonstrates even for N=4, K=1, j=3 with x=(0,0,1,m+2), the best 2-term tree uses {0,2} while the best 3-term tree drops node 2 to use {0,1,3}, so the residual vectors (0,0,-1,m+2) have support size 2 and cannot be covered by any finite union of K-dimensional subspaces. This is not a misprint or boundary case: it reflects a genuine failure of NAP for the wavelet-tree model, which breaks Proposition 3 (prop:treecomp) and the paper's flagship wavelet",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     },
+     {
+      "severity": "实质性",
+      "reason": "Proposition 2 (prop:treercount) claims that the residual set R_{j,K} of the connected wavelet-tree model T is a union of at most (2e)^{K(2j+1)}/((Kj+K+1)(Kj+1)) subspaces of dimension K, relying on the false assumption that best rooted-tree approximations satisfy the nested approximation property (NAP, Section 3.4). In reality, as the refutation demonstrates even for N=4, K=1, j=3 with x=(0,0,1,m+2), the best 2-term tree uses {0,2} while the best 3-term tree drops node 2 to use {0,1,3}, so the residual vectors (0,0,-1,m+2) have support size 2 and cannot be covered by any finite union of K-dimensional subspaces. This is not a misprint or boundary case: it reflects a genuine failure of NAP for the wavelet-tree model, which breaks Proposition 3 (prop:treecomp) and the paper's flagship wavelet",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2010.2040894",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2010,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: N=4, K=1, j=3 (ceil(N/K)=4)\nRooted tree supports of size 2: [(0, 1), (0, 2)]\nRooted tree supports of size 3: [(0, 1, 2), (0, 1, 3)]\nPrinted RHS: (2e)^7 / 20 ≈ 7018.452214\nStrict rational upper bound (using e < 3): 6^7 / 20 = 69984/5 = 13996.8\nSample witnesses (m, x_m, T(x_m,2), T(x_m,3), u_m):\n  m=0: x=(0, 0, 1, 2), T2=(0, 0, 1, 0) (sup=(0, 2), err^2=4), T3=(0, 0, 0, 2) (sup=(0, 1, 3), err^2=1), u=(0, 0, -1, 2)\n  m=1: x=(0, 0, 1, 3), T2=(0, 0, 1, 0) (sup=(0, 2), err^2=9), T3=(0, 0, 0, 3) (sup=(0, 1, 3), err^2=1), u=(0, 0, -1, 3)\n  m=2: x=(0, 0, 1, 4), T2=(0, 0, 1, 0) (sup=(0, 2), err^2=16), T3=(0, 0, 0, 4) (sup=(0, 1, 3), err^2=1), u=(0, 0, -1, 4)\nChecked B=13998 signals x_m = (0,0,1,m+2) for m=0..13997:\n  All best 2- and 3-term tree approximations unique: True\n  All residuals equal (0,0,-1,m+2): True\n  Distinct 1-D spans (pairwise linearly independent): 13998\n  Lower bound on R_3: 13998 > 69984/5 > (2e)^7 / 20 (in fact R_3 = infinity)\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\nimport math\n\nN = 4\nK = 1\nj = 3\n\ndef is_rooted_tree(support):\n    s = set(support)\n    for k in s:\n        if k != 0 and (k - 1) // 2 not in s:\n            return False\n    return True\n\ndef tree_supports(n, k):\n    if k <= n:\n        return [comb for comb in combinations(range(n), k) if is_rooted_tree(comb)]\n    return [tuple(range(n))]\n\ndef best_tree_approx(x, n, k):\n    \"\"\"Return (best_approx_vector, best_support, best_sq_err, is_unique).\"\"\"\n    supports = tree_supports(n, k)\n    best_err = None\n    best_vec = None\n    best_sup = None\n    tie = False\n    for sup in supports:\n        sup_set = set(sup)\n        err = sum(x[i] * x[i] for i in range(n) if i not in sup_set)\n        vec = tuple(x[i] if i in sup_set else Fraction(0) for i in range(n))\n        if best_err is None or err < best_err:\n            best_err = err\n            best_vec = vec\n            best_sup = sup\n            tie = False\n        elif err == best_err and vec != best_vec:\n            tie = True\n    return best_vec, best_sup, best_err, not tie\n\n# Sanity check: list all rooted binary tree supports of size 2 and 3 for N=4\nsups_2 = tree_supports(N, (j - 1) * K)\nsups_3 = tree_supports(N, j * K)\nprint(f\"Parameters: N={N}, K={K}, j={j} (ceil(N/K)={(N + K - 1) // K})\")\nprint(f\"Rooted tree supports of size {(j - 1) * K}: {sups_2}\")\nprint(f\"Rooted tree supports of size {j * K}: {sups_3}\")\n\n# Exact rational upper bound on the printed RHS using e < 3:\n# (2e)^(K*(2j+1)) / ((Kj + K + 1)(Kj + 1)) = (2e)^7 / (5 * 4) < 6^7 / 20 = 13996.8\nexp_num = K * (2 * j + 1)\ndenom = (K * j + K + 1) * (K * j + 1)\nrhs_upper_rational = Fraction(6 ** exp_num, denom)\nrhs_float = (2 * math.e) ** exp_num / denom\nprint(f\"Printed RHS: (2e)^{exp_num} / {denom} ≈ {rhs_float:.6f}\")\nprint(f\"Strict rational upper bound (using e < 3): 6^{exp_num} / {denom} = {rhs_upper_rational} = {float(rhs_upper_rational)}\")\n\n# Construct B = floor(rhs_upper_rational) + 1 = 13997 signals x_m = (0, 0, 1, m + 2)\n# Each yields residual u_m = T(x_m, 3) - T(x_m, 2) = (0, 0, -1, m + 2) in R_{3,1}.\n# Any two distinct u_{m1}, u_{m2} have (2,3)-minor m1 - m2 != 0, so they are linearly independent.\n# Thus no K=1-dimensional subspace can contain more than one u_m, forcing R_3 >= B > RHS.\n# Moreover, the same argument holds for all m in N, so actually R_3 = infinity.\nB = int(rhs_upper_rational) + 2  # 13998 vectors\nratios = set()\nall_unique = True\nall_match = True\n\nfor m in range(B):\n    x = (Fraction(0), Fraction(0), Fraction(1), Fraction(m + 2))\n    a2, s2, e2, u2 = best_tree_approx(x, N, (j - 1) * K)\n    a3, s3, e3, u3 = best_tree_approx(x, N, j * K)\n    if not (u2 and u3):\n        all_unique = False\n        break\n    res = tuple(a3[i] - a2[i] for i in range(N))\n    expected = (Fraction(0), Fraction(0), Fraction(-1), Fraction(m + 2))\n    if res != expected:\n        all_match = False\n        break\n    # Since res[0]=res[1]=0 and res[2]=-1, its 1-D span is uniquely determined by res[3]/res[2].\n    ratios.add(res[3] / res[2])\n\n# Explicitly show the first 3 witnesses\nprint(\"Sample witnesses (m, x_m, T(x_m,2), T(x_m,3), u_m):\")\nfor m in range(3):\n    x = (Fraction(0), Fraction(0), Fraction(1), Fraction(m + 2))\n    a2, s2, e2, _ = best_tree_approx(x, N, 2)\n    a3, s3, e3, _ = best_tree_approx(x, N, 3)\n    res = tuple(a3[i] - a2[i] for i in range(N))\n    print(f\"  m={m}: x={tuple(map(int, x))}, T2={tuple(map(int, a2))} (sup={s2}, err^2={e2}), \"\n          f\"T3={tuple(map(int, a3))} (sup={s3}, err^2={e3}), u={tuple(map(int, res))}\")\n\nprint(f\"Checked B={B} signals x_m = (0,0,1,m+2) for m=0..{B-1}:\")\nprint(f\"  All best 2- and 3-term tree approximations unique: {all_unique}\")\nprint(f\"  All residuals equal (0,0,-1,m+2): {all_match}\")\nprint(f\"  Distinct 1-D spans (pairwise linearly independent): {len(ratios)}\")\nprint(f\"  Lower bound on R_3: {len(ratios)} > {rhs_upper_rational} > (2e)^7 / 20 (in fact R_3 = infinity)\")\n\nif all_unique and all_match and Fraction(len(ratios)) > rhs_upper_rational:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 V-D 节的 Proposition 2，在 N=4、K=1、j=3 时，残差集 R_{3,1} 所需的 1 维子空间个数 R_3 应不超过 (2e)^7 / 20（小于 6^7 / 20 = 13996.8），实际对任意非负整数 m，信号 x_m = (0, 0, 1, m+2) 的唯一最优 2 项和 3 项树逼近之差 u_m = (0, 0, -1, m+2) 属于 R_{3,1} 且两两线性无关，因此无法被任何有限个 1 维子空间覆盖（R_3 实际为无穷大）。",
+    "at": "2026-12-22T12:23:01Z",
+    "passed": true,
+    "publish_at": "2026-12-22T12:23:01Z"
    }
   },
   "A9131.claim_1": {
    "original": "If $\\left\\{\\alpha_{1},\\ldots,\\alpha_{n-1}\\right\\}\\subseteq\\mathbb{F}_{q}^{*}$, then $\\mathrm{EMGRS}_{n,k}\\left(\\boldsymbol{\\alpha},\\boldsymbol{v},\\eta,1\\right)$ is either MDS or NMDS.",
    "plain": "在论文全局约定的有限域参数下，若前 n−1 个评价点 α₁,…,αₙ₋₁ 都是非零元素，则参数为 t=1 的 EMGRS 码要么是 MDS，要么是 NMDS。Lean 用生成矩阵的任意 k 列线性无关表示 MDS，用引理 2.1 的三个条件表示 NMDS；保留论文对 α 两两不同、乘子 v 非零以及 2≤k≤n≤q 的全局假设。印刷版定义处 EMGRS 的下标与展示的 n+1 个坐标存在索引笔误；本条沿用既有形式化的 n 列生成矩阵约定，不改结论内容。审计台 missing 列表把这条写作 Proposition 4.3，但印刷版实际是 Theorem 4.3，故 label 按印刷版填写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9131,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Uses `mgrsGenOne` (the non-extended MGRS code of length n without the extended coordinate v_{n+1} f_{k-1}) instead of EMGRS_{n+1,k}(α, v, η, 1) from Definition 4.1. This is a copy of A9116.claim_1 formalizing the wrong mathematical object.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Formalizes MGRS_{n,k} (mgrsGenOne) instead of EMGRS_{n+1,k}."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49172,6 +49422,27 @@
   "A9141.claim_1": {
    "original": "If $\\mathbb{F}_{q}^{*}=\\langle\\omega\\rangle$ and $\\eta=\\omega^{t}$ with $1\\leq t\\leq q-1$, then for the NMDS MGRS code $\\mathrm{EMGRS}_{n,k}\\left(\\mathbb{F}_{q}^{*},\\boldsymbol{v},\\eta,k-1\\right)$, the total number $A_{n+1-k}$ of codewords with Hamming weight $n-k$ is $$A_{n+1-k}=\\sum_{r\\mid \\gcd(q-1,k-1)}(-1)^{k-1+\\frac{k-1}{r}}\\binom{\\frac{q-1}{r}}{\\frac{k-1}{r}}\\sum_{\\substack{d\\mid (r,t-\\frac{k(q-1)}{2})}} \\mu\\left(\\frac{r}{d}\\right)d.$$",
    "plain": "把有限域 F_q 写成基数为 q 的有限域 F，并将 F_q^* 的 q−1 个非零元素一一编号为求值点；按 EMGRS 的定义，用系数向量生成长度 q+1 的码字。假设该码为 NMDS，并按印刷定理所说统计重量 q−k 的码字数；当 F_q^* 由 ω 生成、η=ω^t 且 1≤t≤q−1 时，这个数等于所印 Möbius 双重和。标签按 LaTeX 共享 theorem 计数器（含 Lemma/Proposition）核对为 Theorem 4.6。印刷版自身把计数符号写成 A_{n+1−k}，但文字说码字重量 n−k；后续证明第 673 行又称最小重量 n+1−k，疑似重量笔误。本形式化照定理印刷版保留 A_{q+1−k} 与重量 q−k 的不一致，不替作者更正。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9141,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Omits the standing convention that q is odd (so `(k * (q - 1) : ℤ) / 2` truncates for even q).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Conclusion checks emgrsWeight q w = q - k instead of q + 1 - k.",
+      "Omits the standing assumption Odd q."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49182,6 +49453,38 @@
   "A9146.claim_3": {
    "original": "$\\Omega_{\\mathrm{seq}} = \\{(\\lambda_{k_1} + \\dots + \\lambda_{k_r}) - (\\lambda_{j_1} + \\dots + \\lambda_{j_r}) \\mid k_1,\\dots,k_r,j_1,\\dots,j_r \\in \\{1,2\\}\\} = \\Omega_{\\mathrm{par}} = \\{-r, \\dots, r\\}$, and a quantum model with $r$ sequential repetitions of the single-qubit Pauli encoding can be expressed as a truncated Fourier series of degree $r$.",
    "plain": "已按印刷版第 2.2 节（$L = r > 1$）将原 `A8166.claim_5` 的 `0 < r` 严格收紧为 `1 < r`：对任意 $r > 1$ 与任意单比特泡利序列 $\\sigma_1, \\dots, \\sigma_r \\in \\{\\sigma_x, \\sigma_y, \\sigma_z\\}$，顺序重复编码的频率谱 $\\Omega_{\\mathrm{seq}}$ 恰好等于 $\\{-r, \\dots, r\\}$，且任意环境维数 $d_{\\mathrm{env}} \\ge 1$ 上的 $r$ 层顺序电路模型必可表为次数至多 $r$ 的截断傅里叶级数 $\\sum_{n=-r}^r c_n e^{inx}$（满足 $c_n = c_{-n}^*$，`prove_claim_3`）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9146,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both parts of the paper's claim are proved completely: the spectrum equivalence with Finset/ℤ interval {-r, ..., r} and the degree-r truncated Fourier series expansion with c n = star (c (-n)).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9146,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9146",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49206,6 +49509,24 @@
   "A9181.claim_8": {
    "original": "Let training data $\\mathcal{D}$ be generated i.i.d. according to $P$ and $\\mathbf{f}_0$ have $L(\\mathbf{f}_0)=L^*$, $\\ell = \\ell_{\\mathrm{LR}}$. (1) For Algorithm 1 with $n > C_1 \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|^2}{\\epsilon_g^{3/2}\\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$. (2) For Algorithm 2 with $c = 1/4$ and $n > C \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{\\|\\mathbf{f}_0\\|^2}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$.",
    "plain": "REFUTED (unbounded `delta > 0` without `delta < 1/2`, preserving printed `C` instead of `C_2` in item 2, dropping `f_0 != 0` and `epsg < 1`, restricting to binary labels `y in {-1, +1}`). Clean zero-junk-value witness for item 1 with `f_0 = e_0 != 0`, `d = n = 1`, `epsg = 1/200`, `P = (1 - p) * dirac(e_0, 1) + p * dirac(e_0, -1)` (`p = 1/(1+e)`), `delta = exp(-1/(80000 * max C 1))` in `(1/2, 1)`, and large `epsp = 800 / s`: for both samples `|f*| >= 3`, while `L(f) <= L(e_0) + 1/200` forces `0 <= f <= 2`, so `|b| >= 1` is required, yielding `P(good) <= exp(-2/s) < s/2 <= 1 - delta`.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9181,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Although Corollary 5 omits an explicit upper bound on delta (Theorems 3 and 4 write only delta > 0), the witness sets delta = exp(-1/(80000 * max(C, 1))) arbitrarily close to 1 and epsp = 800/s arbitrarily large simultaneously so that log(1/delta) -> 0 and all three terms in the max collapse below 1/C, allowing n = 1; this violates the standard PAC high-probability regime convention (e.g., delta in (0, 1/e) or (0, 1/2) so log(1/delta) = Omega(1)).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "MISSING_HYPOTHESIS",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -49230,6 +49551,27 @@
   "A9193.claim_1": {
    "original": "Consider the sequences $\\{x_i(t)\\}_{t=1}^\\infty$, $\\{z_i(t)\\}_{t=0}^\\infty$, and $\\{y(t)\\}_{t=0}^\\infty$ defined according to equations (eqn:lazy-unproject), (eqn:lazy-project), and (eqn:ydefn). Recall that each $f_i$ is $L$-Lipschitz. For each $i \\in V$, we have $\\sum_{t=1}^T f(x_i(t)) - f(x^*) \\le \\sum_{t=1}^T f(y(t)) - f(x^*) + L \\sum_{t=1}^T \\alpha(t) \\|\\bar{z}(t) - z_i(t)\\|_*$. Similarly, with the definitions $\\widehat{y}(T) := \\frac{1}{T} \\sum_{t=1}^T y(t)$ and $\\widehat{x}_i(T) := \\frac{1}{T} \\sum_{t=1}^T x_i(t)$, we have $f(\\widehat{x}_i(T)) - f(x^*) \\le f(\\widehat{y}(T)) - f(x^*) + \\frac{L}{T} \\sum_{t=1}^T \\alpha(t) \\|\\bar{z}(t) - z_i(t)\\|_*$.",
    "plain": "（第 5.1 节引理 `lemma:transfer-y-to-x`，**已证伪**）严格保留原文 on-$\\mathcal{X}$ Lipschitz（L433）、L444 子梯度对偶范数界 $\\|g_i\\|_* \\le L$、L1196 印刷版 $-\\bar{z}(t)$ 投影符号以及 L1269/L1275 印刷版偏差项步长 $\\alpha(t)$。反例：$n=2, d=1, \\mathcal{X}=[-1,1], \\psi(x)=\\frac{1}{2}x^2, f_0(x)=2x, f_1(x)=-x, L=2, P=I, \\alpha=[1,1,1/100,\\dots], T=2, x^*=0, i=1$，左端 $= 1/2 > 7/25 =$ 右端（即便将 $y(2)$ 改为使用 $\\alpha(2)$，右端也仅为 $13/400 < 1/2$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9193,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The exact witness does not refute the paper’s Lemma 2 because its y sequence is not the paper-defined sequence. The submitted refutation is misformalized.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [
+      "Supplied explicit alpha(t-1) argument in y(t)'s projection (paper eq. (eqn:ydefn) omits the time argument on alpha)",
+      "Added explicit global dual-norm subgradient bound alongside on-X L-Lipschitzness"
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -49254,6 +49596,38 @@
   "A9193.claim_8": {
    "original": "Let $\\{P(t)\\}_{t=0}^\\infty$ be an i.i.d. sequence of doubly stochastic matrices, and define $\\lambda_2(G) := \\lambda_2(\\mathbb{E}[P(t)^\\top P(t)])$. For any $x^* \\in \\mathcal{X}$ and $i \\in V$, with probability at least $1 - 1/T$, we have $f(\\widehat{x}_i(T)) - f(x^*) \\le \\frac{1}{T \\alpha(T)} \\psi(x^*) + \\frac{L^2}{2T} \\sum_{t=1}^T \\alpha(t-1) + \\frac{3L^2}{T} \\left(\\frac{6 \\log(T^2 n)}{1 - \\lambda_2(G)} + \\frac{1}{T \\sqrt{n}} + 2\\right) \\sum_{t=1}^T \\alpha(t)$.",
    "plain": "（第 3.3 节定理 `theorem:random-P-convergence`）替换为原文 on-$\\mathcal{X}$ Lipschitz（L433）+ L444 子梯度界，并将结论中的步长和严格对齐为印刷版 $\\sum_{t=1}^T \\alpha(t)$（利用 $\\bar{z}(1) - z_j(1) = 0$ 将索引从 $t \\in [2, T]$ 平移至 $s = t-1 \\in [1, T-1] \\subseteq [1, T]$ 直接得证）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9193,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The probabilistic bound matches Theorem 3 with every constant and term identical: probability >= 1 - 1/T that f(x_hat_i(T)) - f(x_star) <= psi(x_star)/(T * alpha(T)) + (L^2 / (2T)) * sum_{t=1}^T alpha(t-1) + (3L^2 / T) * (6 log(T^2 n) / (1 - lam2) + 1 / (T * sqrt(n)) + 2) * sum_{t=1}^T alpha(t).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9193",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -49282,6 +49656,24 @@
   "A9213.claim_1": {
    "original": "Let k,m,n be positive integers. Let G and H be two abelian groups. (1) If (|G|,|H|)=1, there are bijections between M(G,|H|), M(H,|G|), and D_{|G|,|H|}; therefore |M(G,|H|)|=|M(H,|G|)|=Cat_{|G|,|H|}. (2) For abelian groups G=C_n^r and H=C_m^r with (n,m^r)=(n^r,m), we have |M(G,|H|)|=|M(H,|G|)|. (3) For k<|G| with (k,|G|)=1, there are bijections between N(G,k), N(G,|G|-k), and D_{k,|G|-k}; therefore |N(G,k)|=|N(G,|G|-k)|=1/|G| binom(|G|,k).",
    "plain": "对任意正整数 k、m、n 及有限阿贝尔群 G、H，(1) 若群阶互素，则多重集零和序列 M(G,|H|)、M(H,|G|) 与相应有理 Dyck 路径集之间两两存在双射，且基数相等为 Cat_{|G|,|H|}；(2) 若 G、H 分别是同秩 r 的 n 阶、m 阶循环群直积，且 gcd(n,m^r)=gcd(n^r,m)，则两类多重集的基数相等；(3) 若 k<|G| 且 gcd(k,|G|)=1，则 N(G,k)、N(G,|G|-k) 与相应 Dyck 路径集之间两两存在双射，基数相等为 binom(|G|,k)/|G|。原文定理开头列出的 m、n 在第(3)项没有参与，该写法照印刷版保留。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9213,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] All three parts of Theorem 1.1 are fully captured, including all pairwise bijections (expressed via ∃ f, Function.Bijective f, matching the paper's existence claim), cardinality equalities, and exact rational Catalan / binomial counting formulas where natural division is exact under coprimality.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49292,6 +49684,27 @@
   "A9224.claim_63": {
    "original": "\\begin{theorem}\\label{th:reduce3}\nWith notation as in Theorem~\\ref{th:reduce1}, let\n$K_1,K_2,K_3$ be a partition of $k_1,\\ldots,k_b$, and let $|K_i|$ for\n$i=1,2,3$ denote the sum of the $k_j$ in $K_i$.  Then for fixed non-negative\nintegers $\\ell_1,\\ldots,\\ell_b$, Theorem~\\ref{th:reduce1} holds with\n$R_{T,\\cl}$ replaced by\n\\begin{equation}\\label{eq:specific_R}\nR_{T,\\cl}(k_1,\\ldots,k_b) = \n(d-1)^{|K_1|}(-1)^{|K_2|}k_1^{\\ell_1}\\cdots\nk_b^{\\ell_b}.\n\\end{equation}\nMore generally, Theorem~\\ref{th:reduce1} holds with\n$R_{T,\\cl}$ replaced by\n\\begin{equation}\\label{eq:general_R}\nR_{T,\\cl}(k_1,\\ldots,k_b) = \n(d-1)^{|K_1|} k_1^{\\ell_1}\\cdots\nk_u^{\\ell_u} \\beta(k_{u+1},\\ldots,k_b),\n\\end{equation}\nwhere the edges are ordered so that\n$$\n\\{ i | \\mbox{$e_i\\in \\El$ and $k_i\\in K_1$} \\} = \\{1,\\ldots,u\\},\n$$\nand where $\\beta$ is a function such\nthat\n$$\n|\\beta(k_{u+1},\\ldots,k_b)| \\le c(|k_{u+1}|+\\cdots+|k_b|)^c\n$$\nfor some constant $c$.\n\\end{theorem}",
    "plain": "三个集合是长度索引的分区；两个 R 替代表达式均进入，保持 (−1)^|K₂|、指数 ℓ 与 β 的多项式界。沿用 Theorem 6.6 的 W 适用范围。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Conservatively quantifies B_0 uniformly over P, power, u, and beta.；Adds explicit hypotheses 2 <= s, 0 < S, S < B, and countRange T l t S (packaging the bound from Theorem th:crucial_cycle_count).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Conservatively quantifies B_0 uniformly over P, power, u, and beta.",
+      "Adds explicit hypotheses 2 <= s, 0 < S, S < B, and countRange T l t S (packaging the bound from Theorem th:crucial_cycle_count)."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -49302,6 +49715,24 @@
   "A9224.claim_65": {
    "original": "\\begin{lemma}\\label{lm:crucial_B_type_est}\nIf $\\widetilde T$ is a $B$-new type, then\n$$\n|g_{\\vec m}(r)|\\le cr^c (d-1)^{(r-BM_1-M_2+Bc)/2}\n$$\nfor some constant $c$ depending only on $\\widetilde T$.\n\\end{lemma}",
    "plain": "原文称 c 只依赖 B-new type。固定一个长度 1 的整环、B=2、r=1，改变符合多项式界的 β 比例，反证该依赖范围。若允许 c 随 β，反例不适用。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] In the paper, Lemma 8.6 is stated inside the proofs of Theorems 8.4 (th:reduce3) and 8.5 (th:f_vecm_est), where the function \\beta and its polynomial-growth constant are already fixed; Theorem 8.5 explicitly states 'where c depends only on the \\ell_i and \\beta', and Lemma 8.6's proof immediately invokes that bound on \\beta. Lean's claim_65 instead places \\forall \\beta inside \\exists c, forcing c to be uniform across all \\beta with arbitrarily large growth constant, and the submitted witness refuteUniformReadingLemma86 directly exploits this quantifier inversion by choosing A := c * 3^c + 1.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
