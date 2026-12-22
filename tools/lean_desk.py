@@ -592,6 +592,9 @@ def valid_pcc_review(r):
     note = r.get('note')
     if not isinstance(note, str) or not note.strip():
         return False
+    # 老版批处理曾把 G0 的原始警告直接当作驳回理由。要求提供实际语义核对意见。
+    if verdict == 'problem' and '0-token G0 definitional tautology detected:' in note:
+        return False
     return ((verdict == 'ok' and act in ci.PCC_OK_ACTIONS)
             or (verdict == 'problem' and act in PCC_PROBLEM_ACTIONS))
 

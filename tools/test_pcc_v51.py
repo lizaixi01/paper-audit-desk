@@ -124,6 +124,24 @@ def claim_1 : Prop := ∀ F p, (∀ y : Nat, y > p → F y) ↔ ess F p
         self.assertTrue(any('G0_DEF_UNFOLDING_TAUTOLOGY' in a for a in alerts))
         self.assertEqual(pcc_v51.detect_definitional_tautology(SAMPLE_LEAN_PROOF, 'claim_1'), [])
 
+    def test_g0_does_not_reject_nested_equivalences_or_non_predicates(self):
+        for fid, name in [('A9039', 'claim_1'), ('A2498', 'claim_14')]:
+            with self.subTest(fid=fid):
+                src = (ROOT / 'lean' / 'Audit' / (fid + '.lean')).read_text()
+                self.assertEqual(pcc_v51.detect_definitional_tautology(src, name), [])
+        changed_arg = """def positive (x : Nat) : Prop := x > 0
+def claim_1 : Prop := ∀ x y, x > 0 ↔ positive y
+"""
+        self.assertEqual(pcc_v51.detect_definitional_tautology(changed_arg, 'claim_1'), [])
+
+    def test_raw_g0_warning_is_not_a_pcc_verdict(self):
+        import lean_desk
+        review = dict(pcc_version='5.1', pcc_action='MISFORMALIZED', verdict='problem',
+                      note='[PCC v5.1 | MISFORMALIZED] 0-token G0 definitional tautology detected: [...]')
+        self.assertFalse(lean_desk.valid_pcc_review(review))
+        review['note'] = '原文要求证明两个方向，提交只证明了一个方向。'
+        self.assertTrue(lean_desk.valid_pcc_review(review))
+
     def test_boilerplate_filter(self):
         self.assertTrue(pcc_v51.is_lean_boilerplate_repair('Added standard typeclass [DecidableEq Alphabet] for Finset.image'))
         self.assertTrue(pcc_v51.is_lean_boilerplate_repair('Added guard `if a = 0 then 0 else ...` (unreachable here since a > 0).'))
