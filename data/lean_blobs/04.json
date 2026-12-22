@@ -4831,6 +4831,24 @@
      "note": "The printed corollary gives the minimum distance sum_{j=1}^k 2^j binom(m,j) and says “w_min/w_max ≤ 2/3 if and only if” the displayed inequality holds. The Lean makes the extrema interpretation explicit by bounds and attainment and retains the same non-strict equivalence.",
      "readback": "For m ≥ 5 and 2 ≤ k ≤ floor((m-1)/2), the Lean gives lower and upper bounds on every nonzero weight, asserts that both are attained, and states the exact equivalence for wmin/wmax ≤ 2/3.",
      "at": "2026-12-12T08:43:54Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Omits the explicit dimension conjunct Module.finrank (ZMod 3) (ternaryCode (gFun m k)) = m + 1, which is already established by sibling claim A2498.claim_15 for all 1 ≤ k ≤ m.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Omits the explicit dimension conjunct Module.finrank (ZMod 3) (ternaryCode (gFun m k)) = m + 1, which is already established by sibling claim A2498.claim_15 for all 1 ≤ k ≤ m."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -42649,12 +42667,6 @@
     "at": "2026-12-19T09:58:38Z",
     "passed": true,
     "publish_at": "2026-12-19T09:58:38Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4985.claim_31": {
@@ -46168,12 +46180,6 @@
     "at": "2026-12-20T04:00:06Z",
     "passed": true,
     "publish_at": "2026-12-20T04:00:06Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5509.claim_65": {
@@ -51428,6 +51434,24 @@
   "A8982.claim_1": {
    "original": "Let n \\ge 10. Then ex(n,P_5 \\bigcup P_5)= \\max\\{[n,10,5],3n-5\\}. Moreover, the extremal graphs are K_9 \\bigcup Ex(n,P_5) and K_3+(K_2 \\bigcup \\overline{K}_{n-5}).",
    "plain": "对每个 n≥10，P5 与 P5 的不交并的 Turán 数等于 max([n,10,5], 3n−5)；每个极值图同构于 K9 与一个 n 顶点的 P5-极值图 Ex(n,P5) 的不交并，或同构于 K3+(K2 与 n−5 阶空图的不交并)。印刷版第一种构造的顶点数是 9+n，与被刻画的 n 阶极值图不符；我认为 Ex(n,P5) 的下标是原文笔误，但按要求保留印刷版的 n，没有改成 n−9。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8982,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both the exact equality exN n (forestG [5, 5]) = max (bracketThree n 10 5) (3 * n - 5) and the disjunctive extremal graph characterization are included (literally reproducing the paper's own typo Ex(n, P_5) via Nat.card β = n instead of n - 9). Only the converse direction that the named graphs achieve the maximum is omitted, which is a standard encoding of the classification.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51438,6 +51462,24 @@
   "A9039.claim_1": {
    "original": "Theorem 3.1 ([11]) Let G be a graph on n vertices with m edges, then sqrt(2m) ≤ LEL(G) ≤ sqrt(2)·m. The first equality is attained if and only if G ≅ K̄_n or K2 ∪ (n−2)K1, and the second equality is attained if and only if G ≅ rK2 ∪ (n−2r)K1, where 0 ≤ r ≤ floor(n/2).",
    "plain": "按印刷版修正上界为 sqrt(2)·m（原文 TeX 上界是 \\sqrt{2}m，不是 sqrt(2m)）。LEL G 用 SimpleGraph.lapMatrix 的 Hermitian 特征值（降序 eigenvalues₀）取前 n−1 个开方求和。等号条件按图类型写：下界取等 iff 无边（IsEmptyGraph，即 K̄_n）或恰一条边（IsSingleEdge，即 K2∪(n−2)K1）；上界取等 iff 每个顶点度数 ≤1（IsMatchingGraph，即 rK2∪(n−2r)K1）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9039,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 0-token G0 definitional tautology detected: ['[G0_DEF_UNFOLDING_TAUTOLOGY] `claim_1` appears to assert a trivial `P ↔ IsEmptyGraph` definitional unfolding (where `IsEmptyGraph` matches `P` -> provable by `Iff.rfl`!). Verify under P-S1!']",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51482,6 +51524,24 @@
   "A9075.claim_1": {
    "original": "Let $A$ be a subset of a finite field $F$ such that $|A| > |F|^\\delta$ for some $0 < \\delta < 1$, and suppose that $|A+A|, |A \\cdot A| \\leq K |A|$ for some $K \\gg 1$. Then there exists a subfield $G$ of $F$ of cardinality $|G| \\leq K^{C(\\delta)} |A|$, a non-zero field element $\\xi \\in F - \\{0\\}$, and a set $X \\subseteq F$ of cardinality $|X| \\leq K^{C(\\delta)}$ such that $A \\subseteq \\xi G \\cup X$.",
    "plain": "对任意 0 < δ < 1，存在常数 C > 0 和 K₀ > 1，使得对任意有限域 F、子集 A ⊆ F 及 K ≥ K₀，若 |A| > |F|^δ 且 |A+A|, |A·A| ≤ K|A|，则存在 F 的子域 G、非零元 ξ ∈ F 和集合 X ⊆ F，满足 |G| ≤ K^C |A|、|X| ≤ K^C 且 A ⊆ ξG ∪ X。注：该定理是第 4 节中唯一的 Theorem（LaTeX 中 \\begin{theorem}\\label{general}，因与 Lemma 4.1、4.2 共享 subsection 计数器在印刷版中排为 Theorem 4.3，此处按审计台覆盖清单标为 Theorem 4.1 补交）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9075,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] All conjuncts of Theorem 4.1 are preserved: there exist a subfield G of F with |G| ≤ K^C |A|, a nonzero ξ ∈ F, and a finite set X ⊆ F with |X| ≤ K^C such that every a ∈ A lies in ξG ∪ X. The existential is faithful to the paper statement, which gives no explicit formula or uniqueness.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51492,6 +51552,24 @@
   "A9084.claim_13": {
    "original": "The number of lines in $\\frak L_Z'$ is $\\ge (1/200) L$.",
    "plain": "在 Proposition 4.7（$k \\ge 3$，每个 $x \\in S$ 过 $k$ 到 $2k$ 条直线，至少 $|L|/100$ 条直线含至少 $|S|k/(100|L|)$ 个 $S$ 中点）、Lemma 4.13（$|S \\setminus S_Z'| \\le 10^{-7}|S|$）以及 Lemma 4.10（每条不在 $Z$ 内的直线含严格少于 $10^{-8}|S|k/|L|$ 个 $S_Z$ 中点）的假设下，集合 $L_Z'$（即 $L_Z$ 中含至少 $|S|k/(200|L|)$ 个 $S_Z'$ 点的直线）至少包含 $|L|/200$ 条直线。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion (L.card : ℝ) / 200 ≤ ((primeLines p L S k).card : ℝ) matches Lemma 4.18 (|L_Z'| ≥ (1/200) L) verbatim.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51502,6 +51580,38 @@
   "A9130.claim_1": {
    "original": "Given $C = A^* + B^*$ with $\\mu(A^*) \\xi(B^*) < \\frac{1}{6}$ the unique optimum $(\\hat{A},\\hat{B})$ of (\\ref{eq:sdp}) is $(A^*,B^*)$ for the following range of $\\gamma$: $\\gamma \\in \\left(\\frac{\\xi(B^*)}{1 - 4 \\mu(A^*) \\xi(B^*)}, \\frac{1 - 3 \\mu(A^*) \\xi(B^*)}{\\mu(A^*)}\\right)$. Specifically $\\gamma = \\sqrt{\\frac{3 \\xi(B^*)}{2\\mu(A^*)}}$ is always inside the above range, and thus guarantees exact recovery of $(A^*,B^*)$.",
    "plain": "按印刷版原样形式化（去掉了原 A8196.claim_4 静默添加的 $A^* \\neq 0$ 与 $B^* \\neq 0$ 假设）：给定任意 $n \\in \\mathbb{N}$ 及矩阵 $A^*, B^* \\in \\mathbb{R}^{n \\times n}$，若 $\\mu(A^*) \\xi(B^*) < \\frac{1}{6}$，则对开区间 $\\left(\\frac{\\xi(B^*)}{1 - 4 \\mu(A^*) \\xi(B^*)}, \\frac{1 - 3 \\mu(A^*) \\xi(B^*)}{\\mu(A^*)}\\right)$ 内的任意 $\\gamma$，$(A^*, B^*)$ 是凸规划的唯一全局最优解，且 $\\gamma = \\sqrt{\\frac{3 \\xi(B^*)}{2 \\mu(A^*)}}$ 恒严格落入上述开区间。反例（无任何除零/垃圾值）：取 $n = 1$、$A^* = [1] \\neq 0$、$B^* = [0]$，此时 $\\mu(A^*) = 1 > 0$、$\\xi(B^*) = 0$，所有分母均为严格正数（$1 - 4\\mu\\xi = 1$，$\\mu = 1$，$2\\mu = 2$），开区间为 $(0, 1)$，而宣称的内部点 $\\gamma = \\sqrt{0} = 0$ 不满足 $0 < \\gamma$，故 `refute_claim_1` 严格证伪该印刷版陈述。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9130,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] In the proof of Theorem 2, the claim that \\gamma = \\sqrt{3\\xi(B^*)/(2\\mu(A^*))} lies strictly inside the open interval implicitly requires \\mu(A^*) > 0 and \\xi(B^*) > 0; plugging in A^* = [1], B^* = [0] gives \\mu(A^*)\\xi(B^*) = 0 < 1/6, open interval (0, 1), and \\gamma = 0 \\notin (0, 1), falsifying the strict lower bound 0 < 0.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_REFUTATION",
+     "error_severity": "MISSING_HYPOTHESIS",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9130,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9130",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -51521,11 +51631,77 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refutation takes the degenerate boundary case n = 1, A* = 1, B* = 0, where mu(A*) = 1 and xi(B*) = 0, so the printed strict inequality xi(B*)/(1 - 4 mu(A*) xi(B*)) < sqrt(3 xi(B*)/(2 mu(A*))) in Theorem 2 (theo:main) collapses to 0 < 0. Theorem 2 is the paper's main theorem, and its proof in Appendix B (eq:gammarange and following lines) implicitly assumes the non-degenerate case A* != 0 and B* != 0 (i.e., mu(A*) > 0 and xi(B*) > 0), under which both strict inequalities hold for every 0 < mu(A*) xi(B*) < 1/6. Adding the hypothesis A* != 0 and B* != 0 (satisfied by all intended sparse-plus-low-rank decomposition applications) completely repairs the theorem without affecting the paper's main contributions.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1137/090761793",
+      "venue": "SIAM Journal on Optimization",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n=1, A*=[[1]], B*=[[0]]\nmu(A*) = 1, xi(B*) = 0\nmu(A*) * xi(B*) = 0 < 1/6? True\nClaimed open interval for gamma: (0, 1)\ngamma^2 = 3*xi(B*)/(2*mu(A*)) = 0\ngamma = sqrt(0) = 0\nExact check: 0 < 0 is False; 0 < 1 is True\nExplanation: The hypothesis mu(A*)*xi(B*) = 0 < 1/6 holds, the claimed open interval is (0, 1), and the specific choice gamma = sqrt(3*xi(B*)/(2*mu(A*))) = 0 is NOT strictly inside (0, 1).\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Counterexample: n = 1, A* = [[1]], B* = [[0]]\n# For any 1x1 matrix M = [[m]]:\n#   ||M|| (spectral norm) = |m|\n#   ||M||_inf (entrywise max norm) = |m|\n#   ||M||_1 (entrywise l1 norm) = |m|\n#   ||M||_* (nuclear norm) = |m|\n\ndef mu_1x1(A):\n    # Omega(A) = {N : support(N) <= support(A)}\n    return Fraction(1) if A[0][0] != 0 else Fraction(0)\n\ndef xi_1x1(B):\n    # For rank(B) = 0 (B = [[0]]), P_U = P_V = [[0]], so T(B) = {0} and xi(B) = 0.\n    # For rank(B) = 1 (B != [[0]]), P_U = P_V = [[1]], so T(B) = R^{1x1} and xi(B) = 1.\n    return Fraction(1) if B[0][0] != 0 else Fraction(0)\n\nA_star = [[Fraction(1)]]\nB_star = [[Fraction(0)]]\n\nmu_val = mu_1x1(A_star)\nxi_val = xi_1x1(B_star)\nprod = mu_val * xi_val\nthreshold = Fraction(1, 6)\n\nprint(\"Instance: n=1, A*=[[1]], B*=[[0]]\")\nprint(f\"mu(A*) = {mu_val}, xi(B*) = {xi_val}\")\nprint(f\"mu(A*) * xi(B*) = {prod} < {threshold}? {prod < threshold}\")\n\nif not (prod < threshold):\n    print(\"Hypothesis not satisfied.\")\n    print(\"NOT CONFIRMED\")\nelse:\n    lower = xi_val / (Fraction(1) - Fraction(4) * prod)\n    upper = (Fraction(1) - Fraction(3) * prod) / mu_val\n    gamma_sq = (Fraction(3) * xi_val) / (Fraction(2) * mu_val)\n\n    print(f\"Claimed open interval for gamma: ({lower}, {upper})\")\n    print(f\"gamma^2 = 3*xi(B*)/(2*mu(A*)) = {gamma_sq}\")\n\n    if gamma_sq == 0:\n        gamma = Fraction(0)\n        print(f\"gamma = sqrt({gamma_sq}) = {gamma}\")\n        in_range = (lower < gamma) and (gamma < upper)\n        print(f\"Exact check: {lower} < {gamma} is {lower < gamma}; {gamma} < {upper} is {gamma < upper}\")\n    else:\n        g_float = math.sqrt(float(gamma_sq))\n        print(f\"gamma = sqrt({gamma_sq}) = {g_float}\")\n        in_range = (float(lower) < g_float) and (g_float < float(upper))\n\n    if not in_range:\n        print(\"Explanation: The hypothesis mu(A*)*xi(B*) = 0 < 1/6 holds, \"\n              \"the claimed open interval is (0, 1), and the specific choice \"\n              \"gamma = sqrt(3*xi(B*)/(2*mu(A*))) = 0 is NOT strictly inside (0, 1).\")\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-22T12:23:01Z",
+    "passed": true,
+    "publish_at": "2026-12-22T12:23:01Z"
    }
   },
   "A9142.claim_3": {
    "original": "Under Assumption \\ref{assump:smooth}, the following inequalities hold. (a) $\\|\\nabla(t)-\\nabla(t-1)\\| \\leq \\beta \\|x(t)-x(t-1)\\|$ (b) $\\|g(t)-g(t-1)\\| \\leq \\beta \\frac{1}{\\sqrt{n}}\\|x(t)-x(t-1)\\|$ (c) $\\|g(t)-h(t)\\| \\leq \\beta \\frac{1}{\\sqrt{n}}\\|x(t)-\\mathbf{1}\\bar{x}(t)\\|$",
    "plain": "在 Assumption 2（补全了原 A8353.claim_8 遗漏的凸性条件 `ConvexOn ℝ Set.univ (f i)`，各 $f_i$ 均凸且 $\\beta$-光滑，$\\beta \\ge 0$）和 $n \\ge 1$ 下：(a) 对 $t \\ge 1$，$\\|\\nabla(t)-\\nabla(t-1)\\|_F \\le \\beta \\|x(t)-x(t-1)\\|_F$；(b) 对 $t \\ge 1$，$\\|g(t)-g(t-1)\\| \\le \\frac{\\beta}{\\sqrt{n}}\\|x(t)-x(t-1)\\|_F$；(c) 对所有 $t \\ge 0$，$\\|g(t)-h(t)\\| \\le \\frac{\\beta}{\\sqrt{n}}\\|x(t)-\\mathbf{1}\\bar{x}(t)\\|_F$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9142,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] All three inequalities (a), (b), and (c) of Lemma 8 are completely formalized with the exact factors β and β/√n.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9142,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9142",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51550,6 +51726,41 @@
   "A9145.claim_1": {
    "original": "There exist $(k,n-k,r)$ Locally Repairable codes with logarithmic block locality $r=\\log(k)$ and distance $d_{\\text{LRC}} = n-\\left(1+\\delta_k\\right)k+1$. Hence, any subset of $k\\left(1+\\delta_k\\right)$ coded blocks can be used to reconstruct the file, where $\\delta_k = \\frac{1}{\\log(k)}-\\frac{1}{k}$.",
    "plain": "修正 A8373.claim_2 审稿意见：移除原本对任意 $k \\ge 2$ 强行要求自然数 $r = \\log_2 k$ 与非整数距离相等的不可满足全称量化，忠实限定在论文构造实际对应的合法整数参数域：$1 \\le r$、$k = 2^r$（使 $r = \\log_2 k$ 为正整数）、$r \\mid k$（使 $k(1+\\delta_k) = k + k/r - 1$ 与 $d_{\\mathrm{LRC}} = n - k/r - k + 2$ 均为精确整数）、$(r+1) \\mid n$ 且 $k \\le r \\cdot (n/(r+1))$（该域包含无穷族 $(r, k, n) = (2^t, 2^{2^t}, g(2^t+1))$，其中 $g \\ge 2^{2^t - t}$）。在此参数域上完整证明了 Theorem 1（prove_claim_1）：存在有限字母表 $\\alpha$（取素域 $\\mathbb{Z}/p\\mathbb{Z}$，$p > \\binom{n}{k+\\lceil k/r\\rceil-1}$）与 $(k, n-k, r)$ 编码 $G : \\alpha^k \\to \\alpha^n$，同时满足 $r = \\log_2 k$、均匀局部性 $r$、精确码距 $d_{\\mathrm{LRC}} = n - (1+\\delta_k)k + 1$，以及任意大小为 $k(1+\\delta_k)$ 的编码块子集均可无损重构原文件。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9145,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added explicit feasibility and integer well-definedness conditions not stated directly in Theorem 1: 0 < M, 1 <= r, k = 2^r, r | k, (r + 1) | n (stated in Appendix B footnote / Theorem existence), and k <= r * (n / (r + 1)).；Fixed the base of log(k) to 2 (Real.logb 2 k).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added explicit feasibility and integer well-definedness conditions not stated directly in Theorem 1: 0 < M, 1 <= r, k = 2^r, r | k, (r + 1) | n (stated in Appendix B footnote / Theorem existence), and k <= r * (n / (r + 1)).",
+      "Fixed the base of log(k) to 2 (Real.logb 2 k)."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9145,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9145",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51574,6 +51785,26 @@
   "A9010.claim_2": {
    "original": "Let D be such that m is large enough and n_1 <= n(1-log m). Fix u,v in [n] with d(u),d(v) >= (log m)^4 and such that d(u)d(v) >= m(log m)^4. Then the probability that u and v are not in the same component is at most m^(-9 log log m).",
    "plain": "存在一个足够大的阈值 M；对所有可实现且无零度项的度序列，若边数 m>=M、度为 1 的顶点数 n_1 满足印刷版条件 n_1<=n(1-log m)，则任意 u,v 在各自度数至少 (log m)^4 且度数乘积至少 m(log m)^4 时，二者不连通的概率至多 m^(-9 log log m)。这里严格照印刷版保留 1-log m，没有改成 1-1/log m。该可疑式在所有足够大的 m 上右端为负，而 n_1 非负且 n>0，故前提不可满足；因此该命题在渐近范围内空真，并非有意修正笔误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9010,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The formalization literally transcribes the paper typo n_1 ≤ n(1 - log m) from Lemma 3.3 (line 667; intended as 1 - (log m)^{-1} as in Lemma 3.2 and Lemma 3.6). For any M ≥ 3, 1 - Real.log (edgeCount D) < 0, making the premise unsatisfiable for all n ≥ 1 (and edgeCount D = 0 < M for n = 0), so claim_2 is vacuously true without proving the intended theorem.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Unrepaired paper typo: Lemma 3.3 writes n_1 ≤ n(1 - log m) instead of n_1 ≤ n(1 - (log m)^{-1}) (cf. Lemma 3.2 line 662 and Lemma 3.6 line 710). The Lean statement literally encodes 1 - Real.log (edgeCount D), rendering the claim vacuously true for M ≥ 3, with no comment or repair annotation."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51587,6 +51818,24 @@
   "A9176.claim_1": {
    "original": "Let 2 ≤ k = (n − ℓ − 1)/2 with ℓ ≥ 1. If the following two conditions hold simultaneously: (1) there exists some λ ∈ F_q^* such that λ u_i = v_i^2 for 1 ≤ i ≤ n; (2) Σ_{t=0}^{ℓ} S_t Σ_{i=t}^{ℓ} η_i η_{ℓ+t−i} = 0; then the code C_{k−1}(α,v,η) is self-orthogonal.",
    "plain": "设 k 至少为 2，ℓ 至少为 1，且 n=2k+ℓ+1。对论文约定的有限域 F_q、互异的 α_i、非零 v_i 和扭曲系数 η（η 不全为零且 η_ℓ≠0），若存在非零 λ 使每个 i 都满足 λu_i=v_i²，并且 Σ_{t=0}^{ℓ}S_t Σ_{i=t}^{ℓ}η_iη_{ℓ+t−i}=0，则由生成行 (v_i α_i^r) (0≤r<k−1) 及最后一行 v_i(α_i^{k−1}+Σ_{t=0}^{ℓ}η_tα_i^{k+t}) 生成的码自正交。这里 u_i=∏_{j≠i}(α_i−α_j)^{-1}，S_t 是 α_1,…,α_n 的 t 次完全齐次对称多项式。按该节 theorem 计数，这是 Theorem 4.5。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9176,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion states IsEuclideanSO (twistedGeneratorGeneral alpha v eta), matching Theorem 4.5's conclusion completely.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51597,6 +51846,27 @@
   "A9178.claim_3": {
    "original": "Under the same assumptions as in Theorem~\\ref{thm:main_gf}, if we set the number of hidden nodes $m = \\Omega\\left(\\frac{n^6\\log(m/\\delta)}{\\lambda_0^4\\delta^3}\\right)$ and we i.i.d. initialize $\\vect{w}_r \\sim N(\\vect{0},\\mat{I})$, $a_r \\sim \\unif\\left[\\left\\{-1,1\\right\\}\\right]$ for $r \\in [m]$, with probability at least $1-\\delta$ over the initialization we have $\\norm{\\vect{u}(t)-\\vect{y}}_2^2 \\le \\exp(-\\lambda_0 t)\\norm{\\vect{u}(0)-\\vect{y}}_2^2$.",
    "plain": "已证（忠实保留原文第 193 行联合训练 ODE 印刷形式 $dw_r/dt = -\\partial L/\\partial w_r \\land dw_r/dt = -\\partial L/\\partial a_r$，未静默改写为 $da_r/dt$；并仅对 $a_r(t)$ 施加最弱轨迹连续性 `ContinuousOn`）：取 $c = 1$，对任意 $n, d, m \\ge 1$、$\\delta \\in (0, 1/2]$ 及满足过参数化下界的 $m$，由于右侧导数唯一性要求所有激活神经元满足超定代数方程 $\\nabla_{w_r} L(0) = \\nabla_{a_r} L(0)$（在每个激活锥内为关于单坐标非退化二次多项式零点集，由 Fubini 定理测度为 0），仅在全体神经元对 $x_1$ 失活的事件（概率 $2^{-m} \\le \\delta$）外该 ODE 无解，故好事件概率至少 $1 - \\delta$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9178,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The ODE predicate `IsGFJointTransPrinted` encodes the paper's typographical error by asserting two `HasDerivWithinAt` conditions on `fun s => W s r` with derivatives `-gradW` and `fun _ => -gradA` at every `t >= 0`, `r`, which forces `gradW x y (a t) (W t) r k = gradA x y (W t) (a t) r` pointwise for all `t >= 0`, `r`, `k`. This makes the trajectory hypothesis degenerate/unsatisfiable for generic initializations `p = (W0, a0)`, rendering the universally quantified conclusion over `(W, a)` vacuous on a set of measure at least `1 - δ`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Preserves verbatim printed ODE typo in `IsGFJointTransPrinted` (repeats `dw_r/dt = -dL/da_r` instead of `da_r/dt = -dL/da_r`).",
+      "Adds `δ <= 1 / 2` restriction on failure probability `δ`."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51621,6 +51891,24 @@
   "A9186.claim_2": {
    "original": "Suppose that the mapping $\\cA$ obeys the following two properties: for all positive semidefinite matrices $X$, $m^{-1} \\|\\cA(\\bX)\\|_1 < (1+1/9) \\|\\bX\\|_1$; and for all matrices $\\bX \\in T$, $m^{-1} \\|\\cA(\\bX)\\|_1 > 0.94(1-1/9) \\|\\bX\\|$. Suppose further that there exists $\\bY$ in the range of $\\cA^*$ obeying $\\|\\bY_T - \\be_1 \\be_1^*\\|_2 \\le 1/3$ and $\\|\\bY_{T^\\perp}\\| \\le 1/2$. Then $\\be_1 \\be_1^*$ is the unique minimizer to \\eqref{eq:tracemin}.",
    "plain": "实数情形（$n \\ge 1, m \\ge 1, \\bx = \\be_1$），严格按原文印刷表述去除额外假设 $\\bX \\ne 0$：若对所有半正定对称矩阵 $\\bX$ 有 $m^{-1}\\|\\cA(\\bX)\\|_1 < (1+1/9)\\|\\bX\\|_1$，对所有 $\\bX \\in T_{\\be_1}$ 有 $m^{-1}\\|\\cA(\\bX)\\|_1 > 0.94(1-1/9)\\|\\bX\\|_{\\mathrm{op}}$，且存在 $\\bY \\in \\operatorname{range}(\\cA^*)$ 满足 $\\|\\bY_T - \\be_1\\be_1^*\\|_F \\le 1/3$ 与 $\\|\\bY_{T^\\perp}\\|_{\\mathrm{op}} \\le 1/2$，则 $\\be_1\\be_1^*$ 是规划 (1.5) 的唯一最优解。（按审稿人 `as_printed` 意见忠实保留对所有 $\\bX$ 的严格不等式：取 $\\bX = 0$ 时第一条给出 $0 < 0$ 矛盾，故前提不可满足，蕴含式空真成立。）",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9186,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] VACUOUS: Although the paper's display equations carelessly omit X ≠ 0, Lean's first two hypotheses assert strict inequalities (m⁻¹ * vecL1 (measOp z X) < (1 + 1/9) * nucNorm X for all PosSemidef X, and > 0.94*(1-1/9) * opNorm X for all InTangentSpace X). Instantiating X = 0 yields 0 < 0 and 0 > 0, making claim_2 vacuously true (False → C) and failing to entail the intended non-vacuous Lemma 2.1.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51649,6 +51937,24 @@
   "A9199.claim_4": {
    "original": "Theorem 4.2(c)(iv): A_w3 = 2(ell^{m-1}-1)q/(2 ell^{2m-2}) + (3 ell^{m-1}-1) sqrt(q)/ell^{2m-2} - 2 sqrt(q) + (4 ell^{m-1}-1)/ell^{2m-2} - 2 for w3 = 2q/9 + sqrt(q)/3. At (ell, m) = (5, 1), q = 81, sqrt(q) = 9, the printed value is A_w3 = 1 for w3 = 21.",
    "plain": "形式化的是 Theorem 4.2(c)(iv) 在 (5,1)、alpha=1、beta=1 的 A_w3 实例。印刷值 A_w3=1（权 w3=21），而真值由 F_81 直接枚举得到：权 21 的码字数为 0，实际分布为 {12:22, 15:40, 18:18}（与 (c) 前言的 [22,4] 码描述一致）。形式化中 wtList 列出 gamma 跑遍 F_81 时码字 c_gamma 的 81 个重量，countW21 为其中等于 21 的个数（=0），claim_4 为 1=countW21。dev.lean 中另有引理证实权 12/15/18 的个数分别为 22/40/18。已知疑点：同 claim_3，wtList 由 Python 直接枚举算出。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9199,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Drops the general parameters and universal quantification over qualifying (alpha, beta) in Theorem 4.2(c)(iv), specializing via comments only to (ell, m) = (5, 1), alpha = 1, beta = 1.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51659,6 +51965,40 @@
   "A9224.claim_6": {
    "original": "\\begin{lemma}\\label{lm:chebyshev}\nThe $A_k$ are given by\n$$\nA_k=q_k(A), \n$$\nwhere $q_k$ is the degree $k$ polynomial given via\n\\begin{equation}\\label{eq:chebyshev}\nq_k( 2\\sqrt{d-1}\\cos\\theta) = \\bigl( \\sqrt{d-1}\\bigr)^k\n\\biggl( \\frac{2}{d-1} \\cos k\\theta + \\frac{d-2}{d-1}\\;\\frac{\\sin (k+1)\\theta}\n{\\sin\\theta}\\biggr) \n\\end{equation}\n(which is a type of Chebyshev polynomial);\nalternatively we have $q_1(x)=x$, $q_2(x)=x^2-d$, and for $k\\ge 3$ we have\n$$\nq_k(x) = x\\;q_{k-1}(x)-(d-1)q_{k-2}(x).\n$$\nAlso\n$$\n\\irdtr{A}{k}=\\Trace{A_k}=\\sum_{i=1}^n q_k(\\lambda_i).\n$$\n\\end{lemma}",
    "plain": "真配对边图上换用弧序列，按首两步分非回溯和回退，对第二类逐项删除反向的两条步。由 d、d−1 两个不同计数取得矩阵多项式前两项和原印全递推。再按同起终点求迹，由 Hermitian 谱重排作多项式代入。三角商在 sin θ 非零处证明，零点按同一多项式解释连续延拓。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added minimal non-degeneracy guard Real.sin θ ≠ 0 in the trigonometric formula for q23 (to prevent division by zero at sin θ = 0), accompanied by a Continuity assertion for θ ↦ q_k(2*sqrt(d-1)*cos θ).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added minimal non-degeneracy guard Real.sin θ ≠ 0 in the trigonometric formula for q23 (to prevent division by zero at sin θ = 0), accompanied by a Continuity assertion for θ ↦ q_k(2*sqrt(d-1)*cos θ)."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51683,6 +52023,24 @@
   "A9224.claim_16": {
    "original": "\\begin{theorem}\\label{th:nottreelike}\nThere is an absolute constant (independent of $d$), $C$, such that the\n$g_i$ of equation~(\\ref{eq:g_idef}) cannot be {\\dtreelike}\nfor all $i\\le C\\sqrt{d}\\log d$.\n\\end{theorem}",
    "plain": "绝对 C 在 d 前，全部 g_i 均同阶的断言取否定，阈值 C√d log d。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion accurately states that it is not the case that g_i is d-Ramanujan for all i ≤ C*sqrt(d)*log(d), matching Theorem 2.12.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51693,6 +52051,24 @@
   "A9224.claim_17": {
    "original": "In directed graphs,\nsupression, realization, and subdivision preserve walk counts\n(i.e., the $c(u,v;k)$'s) between appropriate vertices (those present\nin the two graphs in question).  Therefore these operations also\npreserve $\\lambda_1$.",
    "plain": "原 Definition 3.3 对任意实现顶点集 W 未排除空 W。单顶点环实现到空集后 Perron 值从至少 1 变为 0。非空 W 与共同顶点游走计数由 directedOperationsInvariant 另列。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The submitted witness sets `U = ∅` on `G = fixedLoop 1`, producing a degenerate empty realized graph outside the intended strongly connected / nonempty VLG regime of Section 3.3 where Perron-Frobenius theory applies.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -51717,6 +52093,38 @@
   "A9224.claim_58": {
    "original": "\\begin{definition} A function, $f(k)$, on positive integers, $k$, is\nsaid to be {\\em {\\dtreelike} of order $\\alpha>0$}\nif there is a polynomial $p=p(k)$ and a\nconstant $c>0$ such\nthat\n$$\n|f(k)-(d-1)^kp(k)|\\le ck^c \\alpha^k\n$$\nfor all $k$.  We call $(d-1)^kp(k)$ the {\\em principal term} of $f$,\nand $f(k)-(d-1)^kp(k)$ the {\\em error term} (both terms are uniquely\ndetermined if $\\alpha<d-1$).  A function is {\\em super-{\\dtreelike}}\nif it is {\\dtreelike} of order $1$.\n\\end{definition} ",
    "plain": "按原文固定 0<α<d−1，任意两组合法主项和误差项在每个正整数处相等。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Establishes uniqueness of both the principal term ((d : ℝ) - 1)^k * P.eval (k : ℝ) and the error term f k - ((d : ℝ) - 1)^k * P.eval (k : ℝ) for every positive integer k > 0.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_58",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51741,6 +52149,26 @@
   "A9224.claim_62": {
    "original": "\\begin{theorem}\\label{th:reduce1}\nFix a lettering, $\\cl$, of type $T$, and fixed non-negative\nintegers \n% $e_{ij}$ for $i=1,\\ldots,e$ and $j=1,\\ldots,d/2$.\n$\\ell_1,\\ldots,\\ell_{d/2}$.  Let\n$$\nR_{T,\\cl}(k_1,\\ldots,k_b) = \n\\sum_{(w_1,\\ldots,w_b)} \n% \\prod_{i=1}^{e} \n\\prod_{j=1}^{d/2}\n% a_j^{e_{ij}}(w_i),\n\\bigl( a_j(w_1)+\\ldots+a_j(w_b) \\bigr)^{\\ell_j}\n$$\nwhere the sum is over all tuples of words $(w_1,\\ldots,w_b)$ such that each\n$w_i$ is irreducible and of length $k_i$ and is compatible with $\\cl$.\nLet $\\widetilde T$ be a $B$-new type based on $T$, and let\n\\begin{equation}\\label{eq:define_f}\n% f(k) = \\sum_{\\scriptstyle k_1m_1+\\ldots+k_bm_b=k\\atop \\scriptstyle\n% k_i,m_i\\ge 1} W_{\\widetilde T}(\\vec m;S,\\tset)R_{T,\\cl}(k_1,\\ldots,k_b),\nf(k) = \\sum_{m_i\\ge 1}\\;\\;\n\\sum_{\\substack{ k_1m_1+\\ldots+k_bm_b=k\\\\ k_i\\ge B\\;{\\rm if}\\;e_i\\in\n\\El \\\\ k_i=\\kf_i\\;{\\rm if}\\;e_i\\in \\Ef}}\nW_{\\widetilde T}(\\vec m;S,\\tset)R_{T,\\cl}(k_1,\\ldots,k_b)\n\\end{equation}\n(with $W$ as in Theorem~\\ref{th:crucial_cycle_count}).  Then\n$f$ is {\\dtreelike} for all $B\\ge B_0=B_0(T)$.\n\\end{theorem}",
    "plain": "全部词元计数幂、端点兼容与固定/长边选取条件；W 依 Theorem 6.6 适用范围，保留 B₀(T) 阈值。需读回 S₀ 与 B₀ 的继承优先级并证 Ramanujan。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Adds explicit hypotheses 2 <= s, 0 < S, S < B, and countRange T l t S (explicitly packaging the bound from Theorem th:crucial_cycle_count).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Adds explicit hypotheses 2 <= s, 0 < S, S < B, and countRange T l t S (explicitly packaging the bound from Theorem th:crucial_cycle_count)."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -51751,6 +52179,38 @@
   "A9224.claim_75": {
    "original": "With a closed walk of length $k$ in $G_{\\ird{}}$ about a directed edge, $e$, of \n$G$, we may associate the strongly irreducible closed walk in $G$ about the vertex\nin which $e$ originates.  It follows that if $\\mu_i$ are the eigenvalues\nof $G_{\\ird{}}$, we have \n\\begin{equation}\\label{eq:SIT_sum}\n\\sit(G,k) = \\sum_{i=1}^{nd} \\mu_i^k\n\\end{equation}\nfor all $k\\ge 2$; for $k=1$ we must add the number of half-loops to the\nright-hand-side of the above equation, since there is no edge in\n$G_{\\ird{}}$ from a vertex to itself when the vertex corresponds to a\nhalf-loop.",
    "plain": "按完整配对弧图，对每个正 k 将强不可约闭走与真实无回溯邻接矩阵的闭走对应。按完整代数重数取得复根幂和，k=1 单独加回半环。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion `(strongTrace G k : ℂ) = nonbacktrackingSpectrumPower G k + (if k=1 then (halfLoops G : ℂ) else 0)` matches Eq. (43) completely for both `k ≥ 2` and `k = 1`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_75",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51775,6 +52235,38 @@
   "A9224.claim_83": {
    "original": "\\item All factorials in the above equations are of the form $(\\mu n)!$\nfor some $\\mu\\in[0,1]$.  Stirling's formula $m!\\sim (m/e)^m\\sqrt{2\\pi m}$\nimplies that\n\\begin{equation}\\label{eq:Stirling}\n\\frac{1}{n}\\log[ (\\mu n)! ] = \\mu\\log(n/e) + \\mu\\log\\mu + O\\left(\\frac{\\log n}{\nn}\\right),\n\\end{equation}\nwhere the constant in the $O(\\,\\cdot\\,)$ is independent of $n$ and \n$\\mu\\in[0,1]$.\n\\item In analyzing $b$ and $p$ above, we may ignore the $\\mu\\log(n/e)$ term",
    "plain": "Stirling 对数界证明 C=1+1/log 2、N=2，对所有 μ,n 满足 μn 为非负整数，包含 μ=0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Proves |log(m!)/n - (μ log(n/e) + μ log μ)| ≤ C log(n)/n for all n ≥ N and μ ∈ [0, 1] with μn = m, matching Eq. (61) verbatim (including the μ = 0 endpoint via Mathlib's Real.log 0 = 0).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_83",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51801,7 +52293,25 @@
   },
   "A9233.claim_1": {
    "original": "Let $G\\cong C_{n_1}\\oplus\\cdots\\oplus C_{n_r}$ be a finite abelian group and $k$ a positive integer with $k\\le |G|-1$. If $v_2(k)<v_2(n_r)$, then we have $|\\mathsf N(G,k)|=|\\mathsf N(G,|G|-k)|$.",
-   "plain": "對有限阿貝爾群 G 及正整數 k，若 G 可寫成有限個循環群 C_{n₁}⊕⋯⊕C_{nᵣ} 的直和，且 k 不超過 |G|−1，並且 k 的 2-adic valuation 小於最後一個循環因子階 nᵣ 的 2-adic valuation，則長度 k 的零和子集數等於長度 |G|−k 的零和子集數。Lean 用加法群同構到 ZMod(nᵢ) 的有限直積表示循環群直和；N(G,k) 表示 G 中基數為 k 且元素和為零的子集。原文印刷版未見此引理的明顯筆誤。"
+   "plain": "對有限阿貝爾群 G 及正整數 k，若 G 可寫成有限個循環群 C_{n₁}⊕⋯⊕C_{nᵣ} 的直和，且 k 不超過 |G|−1，並且 k 的 2-adic valuation 小於最後一個循環因子階 nᵣ 的 2-adic valuation，則長度 k 的零和子集數等於長度 |G|−k 的零和子集數。Lean 用加法群同構到 ZMod(nᵢ) 的有限直積表示循環群直和；N(G,k) 表示 G 中基數為 k 且元素和為零的子集。原文印刷版未見此引理的明顯筆誤。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9233,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion zeroSumSubsetCount G k = zeroSumSubsetCount G (Fintype.card G - k) matches |N(G, k)| = |N(G, |G| - k)| exactly, and since G is a finite AddCommGroup (|G| ≥ 1) and k ≤ |G| - 1, natural subtraction never underflows.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ]
   },
   "A2498s17.claim_1": {
    "original": "Let $m,k$ be integers with $m\\geq 5$ and $2\\leq k \\leq \\lfloor\\frac{m-1}{2}\\rfloor$.  Then the linear code $\\C_{g_{(m,k)}}$ in Theorem \\ref{thm-weightdistribution} has parameters\n$$\\left[3^{m}-1,m+1,\\sum_{j=1}^{k}2^{j}\\binom{m}{j}\\right].$$ Furthermore, $w_{\\min}/w_{\\max}\\leq 2/3$ if and only if\n$$3\\sum_{j=1}^{k}2^{j}\\binom{m}{j}\\leq 2(3^{m}-3^{m-1})+2^{k+1}\\binom{m-1}{k}-2.$$"
