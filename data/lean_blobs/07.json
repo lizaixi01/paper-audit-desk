@@ -46945,20 +46945,14 @@
   "A8808.claim_3": {
    "original": "\\begin{theorem}\\label{thm:KK}\nLet $\\ell\\ge 2$. There is a universal constant $L$ such that for any nonempty $\\ell$-bounded hypergraph $\\cH$ on $X$ that is \\textbf{not} $p$-small, \n\\beq{conclusion} \\mbox{a uniformly random $((Lp\\log \\ell)|X|)$-element subset of $X$ belongs to $\\langle \\cH\\rangle$ with probability $1-o_{\\ell\\to \\infty}(1)$.} \\enq\n\\end{theorem}",
    "plain": "存在统一正数 L。对任意容差，边长上界充分大时，对所有非空、非 p-small 的对应超图，等概率抽样命中概率至少为 1 减容差。按原文约定用二进对数。原文省略取整；此处样本大小向上取整，超过底集大小时取全集。",
-   "ai_pair": {
-    "key": "79e38e3e8eee161173445b3b9612dfa4228a12dceaaa8ca8325c3b159a607e5e",
-    "held": {
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8808,
      "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
+     "note": "第二版与原文有出入，需复查两版。The source states the same theorem and explicitly records under “Notations and Conventions” that “All logarithms are base 2 unless specified otherwise.” This Lean proposition uses Real.log, which is the natural logarithm, rather than log₂. Although an unrestricted existential factor L could rescale this constant for existential purposes, the stated base-2 convention is not literally preserved; the floor/ceiling choice itself is harmless under the paper's convention that floor and ceiling signs may be omitted.",
+     "readback": "There is a positive universal constant L such that for every ε>0 there is l₀ for which, whenever l≥2 and l≥l₀, every finite set X, every nonempty l-bounded hypergraph H on X, and every p∈[0,1] for which H is not p-small satisfy the following: a uniformly random w-subset of X, where w=min(|X|, ceil(L p log₂(l)|X|)), contains an edge of H with probability at least 1−ε.",
+     "at": "2026-12-22T10:21:14Z",
      "pair": {
       "issue": 8912,
       "at": "2026-12-20T18:16:18Z",
@@ -46975,12 +46969,9 @@
        "junk_values": true,
        "as_printed": true
       }
-     },
-     "readback": "There is a positive universal constant L such that for every ε>0 there is l₀ for which, whenever l≥2 and l≥l₀, every finite set X, every nonempty l-bounded hypergraph H on X, and every p∈[0,1] for which H is not p-small satisfy the following: a uniformly random w-subset of X, where w=min(|X|, ceil(L p log₂(l)|X|)), contains an edge of H with probability at least 1−ε.",
-     "note": "第二版与原文有出入，需复查两版。The source states the same theorem and explicitly records under “Notations and Conventions” that “All logarithms are base 2 unless specified otherwise.” This Lean proposition uses Real.log, which is the natural logarithm, rather than log₂. Although an unrestricted existential factor L could rescale this constant for existential purposes, the stated base-2 convention is not literally preserved; the floor/ceiling choice itself is harmless under the paper's convention that floor and ceiling signs may be omitted.",
-     "pair_key": "79e38e3e8eee161173445b3b9612dfa4228a12dceaaa8ca8325c3b159a607e5e"
+     }
     }
-   },
+   ],
    "ai_equiv": {
     "tries": 1,
     "errors": [
