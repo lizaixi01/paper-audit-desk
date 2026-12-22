@@ -48684,6 +48684,42 @@
     "errors": [
      "Lean 探测中断，下轮再证等价"
     ]
+   },
+   "ai_pair": {
+    "key": "275177b05d038cdbb7d14dd7f81ccb168b0cb51a8e40d36619119bf14e737293",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9383,
+      "at": "2026-12-22T02:05:11Z",
+      "verdict": "problem",
+      "readback": "For every positive even integer d, there exists a coefficient array p mapping each word length k, word w of length k over Fin (d/2) x Bool, and index i to a real number such that for every k and w, for all sufficiently large n the series sum_i p(k, w, i) / n^i converges (HasSum) to the return probability returns w n; and for every r >= 1, there exists c > 0 such that for all n >= 1 and k >= 1, |expectedTrace d k n - sum_{i=0}^{r-1} g(d, p, i, k) / n^i| <= c * (d - 1)^(k - 1) * k^(4r + 2) / n^r.",
+      "note": "The printed standing assumption (lines 253-257) states: \"Throughout the rest of this paper we will work with G_{n,d} unless we explicitly say otherwise, and we understand d to be a fixed integer at least 3. At times we insist that d be even (for example, in dealing with G_{n,d} and H_{n,d}).\" In Audit.A9224s10.claim_1, the hypothesis is `0 < d -> Even d`, which includes d = 2 rather than enforcing `3 <= d` (i.e. even d >= 4). The rest of the statement (HasSum power series expansion of P(w), definition of g_i(k), and the error bound of Lemma 2.6, PDF p. 13) matches the printed text.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all integers s >= 2 and r >= 1 (so d = 2s >= 4 is even), there exists a real constant C > 0 such that for all positive integers n and k, the absolute difference between the expected number of closed irreducible walks of length k in the random 2s-regular permutation graph G_{n,2s} (computed as loopSum over irreducibleClosedCollection) and the truncated expansion sum_{i=0}^{r-1} gCoefficient s i k / n^i is at most C * (2s - 1)^(k - 1) * k^(4r + 2) / n^r.",
+     "note": "第二版与原文有出入，需复查两版。The printed standing assumption (lines 253-257) states: \"Throughout the rest of this paper we will work with G_{n,d} unless we explicitly say otherwise, and we understand d to be a fixed integer at least 3. At times we insist that d be even (for example, in dealing with G_{n,d} and H_{n,d}).\" In Audit.A9224s10.claim_1, the hypothesis is `0 < d -> Even d`, which includes d = 2 rather than enforcing `3 <= d` (i.e. even d >= 4). The rest of the statement (HasSum power series expansion of P(w), definition of g_i(k), and the error bound of Lemma 2.6, PDF p. 13) matches the printed text.",
+     "pair_key": "275177b05d038cdbb7d14dd7f81ccb168b0cb51a8e40d36619119bf14e737293"
+    }
    }
   },
   "A9224.claim_12": {

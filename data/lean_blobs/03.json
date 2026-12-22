@@ -40995,27 +40995,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "97b68f24ce575252fea2a5497042ba61b3280618748eb1c8533ad118705350d5",
-     "vote": {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "For F, Audit.A5075.Zed has `atBot : ∀ x, x ≤ k → F ⊥ x = x` and `atTop : ∀ x, k ≤ x → F ⊤ x = x`, while Audit.A5075s8.InZk additionally requires `F x ui0 = x` and `F x ui1 = x` in those same clauses; it also spells out `F x k = k`, which already follows from the first version's boundary clauses and monotonicity. For U, Audit.A5075.weakC only requires `ContinuousOn` on `{p | p.1 ≤ e ∧ p.2 ≤ e}` and `{p | e ≤ p.1 ∧ e ≤ p.2}` and permits endpoint e, whereas IsWCU requires `ui0 < e ∧ e < ui1` and continuity of the scaled underlyingTNorm and underlyingTConorm.",
-      "why": "Definition 2.4's printed `F(0,x)=x` and `F(1,x)=x`, retained when `commutativity and associativity` are omitted, constrain only the first argument, so the second version's added `F x ui0 = x` and `F x ui1 = x` silently symmetrize them, while the first version follows there. But `WCU` is defined through underlying t-norm/t-conorm only introduced `with neutral element e∈(0,1)`, so the second version's `ui0 < e ∧ e < ui1` follows the paper and the first version omits it; hence neither version is exact.",
-      "provider": "peer",
-      "model": "deepseek-v4.1-flash"
-     }
-    }
    }
   },
   "A5075.claim_17": {
@@ -48399,6 +48378,42 @@
     "errors": [
      "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
+   },
+   "ai_pair": {
+    "key": "c495b4f4dcab5eda87923e8d5f9451a6abd4dd317ffbc42f670973195fa6fea2",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9044,
+      "at": "2026-12-22T02:43:11Z",
+      "verdict": "problem",
+      "readback": "For all positive natural numbers q, M, N, L, Z and every family A : Fin M → Fin N → Fin L → Fin q of M matrices of size N × L over Fin q such that for all i, j : Fin M and all integers shift with |shift| < Z the set aperiodic correlation equals N * L if i = j and shift = 0 and equals 0 otherwise, we have M ≤ N * (L / Z) in natural-number floor division.",
+      "note": "The paper states in Lemma [Feng-2013] (lines 203–207): \"For any (M,N,L,Z)-ZCCS, there exists an inequality given as M ≤ N ⌊L/Z⌋.\" The definitions `rootPhase`, `correlation`, and `ZFamily` accurately encode Definitions 1, 2, and 5, including `j = i + shift` for both positive and negative shifts and 0 outside `|shift| < L`. However, just like `claim_2`, `peer_claim_2` omits the hypothesis `Z ≤ L`; for `q = 2, M = 1, N = 1, L = 1, Z = 2` and `A := fun _ _ _ => 0`, `ZFamily 2 1 1 1 2 A` holds while `1 ≤ 1 * (1 / 2) = 0` is false.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all natural numbers q, M, N, L, Z with q > 0, N > 0, L > 0, and Z ≥ 1, and for every family fam : Fin M → Fin N → ℕ → ZMod q of M sets of N sequences (indexed by ℕ, evaluated on the first L entries) satisfying the ZCCS correlation conditions (diagonal zero-shift autocorrelation equals N * L, diagonal nonzero-shift autocorrelation for |τ| < Z equals 0, and off-diagonal cross-correlation for |τ| < Z equals 0), we have M ≤ N * (L / Z) in natural-number floor division.",
+     "note": "The paper states in Lemma [Feng-2013] (lines 203–207): \"For any (M,N,L,Z)-ZCCS, there exists an inequality given as M ≤ N ⌊L/Z⌋.\" While the correlation definitions (xi, corrPos, corr, corrSet) and IsZCCS faithfully match Definitions 1, 2, and 5 (including the `0, otherwise` branch via `Finset.range (L - τ)`), claim_2 omits the necessary upper bound Z ≤ L (implicit in Definition 2's shift range `0 ≤ |τ| ≤ L - 1` and standard for a ZCCS). Without Z ≤ L, claim_2 is false: taking q = 2, M = 1, N = 1, L = 1, Z = 2 and the zero family gives `IsZCCS fam 1 2` (since the sums at τ = ±1 are empty), whereas `M ≤ N * (L / Z)` becomes `1 ≤ 0`.",
+     "pair_key": "c495b4f4dcab5eda87923e8d5f9451a6abd4dd317ffbc42f670973195fa6fea2"
+    }
    }
   },
   "A9044.claim_3": {

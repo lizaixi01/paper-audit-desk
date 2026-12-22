@@ -37543,20 +37543,28 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "d032304f0c4ffb9b11db8a27055bfef0a7c456ea28ce6e0d61a22bafe6920a34",
-     "vote": {
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
       "equivalent": false,
       "matches": "second",
       "difference": "The first requires full support and has `IsEmpiricalMDP Mhat counts`, which contains `(∀ s a, 0 < counts s a)`, plus `(∀ s a, 0 < β s a)` and reward/transition error bounds quantified over `∀ s a` using `Real.sqrt (counts s a : ℝ)`. The second only requires `Sample.observed : ∃ s a, 0 < count s a`, `support : ∀ s, 0 < ∑ a, count s a → ∀ a, 0 < beh s a`, and `eventD ... := ∀ s a, 0 < D.count s a → ...`, while it handles a state with zero visits by `invRoot large (visits D s)` under `2*R/(1-γ) ≤ large`. The first also allows `0 ≤ α`, whereas the second requires `0 < α`.",
       "why": "The paper assumes positivity only for observed states (`∀ a ..., ∀ s ∈ D`) and states that zero-count entries are replaced by `a very large but finite value ... ≥ 2 R_max/(1−γ)`, while the concentration assumption is only for `s, a ∈ D`. The second preserves this zero-count convention and restricts error bounds to positive counts; the first adds unprinted full-support and everywhere-error hypotheses.",
       "provider": "strong",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A4255.claim_1 uses `Real.sqrt (Fintype.card A) / Real.sqrt ((∑ a, counts s a : ℕ) : ℝ)` in `SamplingTerm`, requires `IsEmpiricalMDP Mhat counts` (including `∀ s a, 0 < counts s a`), `∀ s a, 0 < β s a`, `[Nonempty S] [Nonempty A]`, and `0 ≤ α`, and applies the concentration bounds `∀ s a`. Audit.A4255s1.claim_1 replaces `1 / √|D(s)|` with `invRoot large (visits D s)` (defined as `if n=0 then large else (Real.sqrt n)⁻¹`) for an extra parameter `large : ℝ` satisfying `2*R/(1-γ) ≤ large`, only assumes `observed : ∃ s a, 0 < count s a` and `support : ∀ s, 0 < ∑ a, count s a → ∀ a, 0 < beh s a`, restricts `eventD` to `0 < D.count s a`, drops `IsEmpiricalMDP`, and assumes `0 < α` instead of `0 ≤ α`.",
+      "why": "Theorem D.4 (`thm:zeta_safe_app`) prints the factor literally as `\\frac{\\sqrt{|\\mathcal{A}|}}{\\sqrt{|\\mathcal{D}(\\bs)|}}` with no `large` parameter and no piecewise fallback when `|\\mathcal{D}(\\bs)| = 0`. Audit.A4255.claim_1 follows this printed formula directly (though both versions add domain/positivity assumptions not explicitly stated in Theorem D.4, with the first assuming `∀ s a, 0 < counts s a` and the second introducing the unprinted `invRoot large` fallback).",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
      }
-    }
+    ],
+    "at": "2026-12-22T11:13:59Z",
+    "rule": 2
    }
   },
   "A3748s9.claim_1": {
@@ -40130,20 +40138,28 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "ca192c288e1c5418782fdbefe7656e822f56bf071b6199618dad36991a07a326",
-     "vote": {
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
       "equivalent": false,
       "matches": "second",
       "difference": "Audit.A5075.claim_11 has `∀ F k U e, Zed F k → cOp F → Uni U e → ...` with no interior condition on e, whereas Audit.A5075s11.claim_1 has `⊥ < e → e < ⊤` before `unitOp U e` (i.e. `... → ⊥ < e → e < ⊤ → unitOp U e → ...`).",
       "why": "The paper defines the classes after saying `With any uninorm U with neutral element e∈(0,1)` and defines `U_min` using `E` and `WCU` using the underlying t-norm and t-conorm; Theorem 4.6's `U∈ U_min∩WCU` therefore requires `0<e<1`, which is stated explicitly in the second Lean version but omitted in the first.",
       "provider": "peer",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A5075s11.claim_1 includes the hypotheses `⊥ < e → e < ⊤` (i.e. e ∈ (0,1)), whereas Audit.A5075.claim_11 omits them: `∀ F k U e, Zed F k → cOp F → Uni U e → isMin U e → weakC U e → CDr F U → extRightPrint F U` vs `∀ (F U : Op) (k e : Truth), relaxed F k → Continuous (Function.uncurry F) → ⊥ < e → e < ⊤ → unitOp U e → weakCont U e → ...`.",
+      "why": "In Section 2, the paper defines the underlying t-norm and t-conorm (dividing by e and 1-e) for \"any uninorm U with neutral element e ∈ (0,1)\" and defines \\mathcal{WCU} as uninorms \"with a continuous underlying t-norm and t-conorm\", and Lemma 4.3 (which Theorem 4.6 invokes via Remark 4.1) explicitly writes \"U ∈ U_{min} ∩ \\mathcal{WCU} with neutral element e ∈ (0,1)\"; Audit.A5075s11.claim_1 keeps `⊥ < e → e < ⊤`, while Audit.A5075.claim_11 drops it.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
      }
-    }
+    ],
+    "at": "2026-12-22T11:13:59Z",
+    "rule": 2
    }
   },
   "A5113.claim_1": {

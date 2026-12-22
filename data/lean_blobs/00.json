@@ -8335,29 +8335,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S2892s52.lean:17:12: error(lean.unknownIdentifier): Unknown identifier `Basis`",
-     ".check/Sub_S2892s52.lean:38:21: error: Application type mismatch: The argument",
-     ".check/Sub_S2892s52.lean:42:12: error(lean.unknownIdentifier): Unknown identifier `Basis`"
-    ]
-   },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "3878c8faa93813270b865c42cb7b7b6c269c6cb2fb9bfe7942192c7bef23026a",
-     "vote": {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "None.",
-      "why": "The printed sentence says “If χ is an integer-valued character and g is an element of order a prime power p^π, then χ(g)≡χ(e) (mod p).” Both formalizations express the same finite-group trace character condition, the same prime-power order hypothesis, and the same divisibility p ∣ χ(g) − χ(1); matrix trace versus linear-map trace and taking χ : G → ℤ versus χ : G → ℂ with integer-valuedness are equivalent.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
-     }
-    }
    }
   },
   "A2892.claim_57": {
@@ -41067,27 +41044,6 @@
     "at": "2026-12-19T11:13:33Z",
     "passed": true,
     "publish_at": "2026-12-19T11:13:33Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "cdf502242d8d2b3903c840e935f94b8a67d033699dd5b542052830d51f412e35",
-     "vote": {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A4985.claim_29 is `pairMatch e21 r21 q21 base21 full21 labels21 ∧ Uni e21 full21`, where pairMatch contains `∃ P, Neutral (Low r) e P ∧ agreesOn labels T P ∧ W = formula e r q P`. Audit.A4985s29.claim_1 has no corresponding existence, no Table-7 agreement, and no formula construction: it only asserts that `tab8` is commutative and associative, is monotone on both sides under `below`, and has `2` as neutral element.",
-      "why": "Both keep the printed Table 8 entry, but the Example also states “a uninorm U*:[0,rho]^2→[0,rho] shown in Table 7” and “By Theorem 3.3, the uninorm … is defined as in Table 8”. Only first requires a neutral operation agreeing with Table 7 on [0,rho] and requires Table 8 to equal the paper’s construction formula; second omits those printed assertions.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
-     }
-    }
    }
   },
   "A4985.claim_33": {
@@ -41497,20 +41453,28 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-    "held": {
-     "key": "35c24796600135551e7b8990e762f79b74b4a476928933cfb559a72be2b37dfa",
-     "vote": {
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
       "equivalent": false,
       "matches": "first",
       "difference": "The second statement adds the hypothesis `2 ≤ m`: it has `∀ (m n q : ℕ), 2 ≤ m → 1 ≤ n → ...`, whereas the first has `∀ (k n q : ℕ) ... 1 ≤ n → 1 ≤ q → q ≤ k+1 → ...` with no lower bound on k (so m = k+1 may be 1). Thus the first allows k = 0, i.e. m = 1, while the second excludes it.",
       "why": "The printed theorem says only “Given m, n ∈ ℕ” for (V_i)_{i=1}^m, and its product from i=2 to m is an empty product when m=1; it never states m ≥ 2. Hence the first version's allowance of k=0/m=1 follows the paper, whereas the second adds an unstated hypothesis.",
       "provider": "strong",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "Audit.A5117.claim_10 quantifies over `k : ℕ` (corresponding to `m = k + 1 ≥ 1`) and states the LHS as a sum over rooted forests `componentWeight n q v l a` (`∑ D : ForestCode (counts n v) with oldLinks D = k+1-q, plainMass l a D`), whereas Audit.A5117s10.claim_1 adds the hypothesis `2 ≤ m` and states the LHS directly as a sum over set partitions `∑ P ∈ setPartitions (Finset.Icc 1 m) q, lam * (v 1 : ℝ) * (∏ j ∈ Finset.Icc 2 m, rho lam (v j)) * (∏ J ∈ P, (setSize v J : ℝ) ^ (J.card - 1)) * (n : ℝ) ^ (q - 1) * (lam * (totalSize v m : ℝ) + a * (n : ℝ)) ^ (n - 1)`.",
+      "why": "The proof of Theorem 3 containing the 'sum over q groups, p. 4' identity is omitted from the provided LaTeX (`% [proof omitted]` right after Theorem 3), so the printed text does not let us verify whether the source writes the LHS as a sum over forests or over set partitions, nor what lower bound it puts on `m` there (though Theorem 3 itself only states `Given $m, n \\in \\mathbb{N}$`, with no `2 ≤ m` restriction).",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
      }
-    }
+    ],
+    "at": "2026-12-22T11:13:59Z",
+    "rule": 2
    }
   },
   "A5121.claim_13": {
