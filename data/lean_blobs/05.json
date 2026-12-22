@@ -2343,10 +2343,6 @@
      {
       "severity": "笔误",
       "reason": "In Proposition 5, the proof replaces the sum involving \\((u+1)z^3-4(u+1)z^2+4u^2(u+1)z\\) by \\(\\Gamma_0(u)\\), but the preceding definition of \\(\\Gamma_0(u)\\) omits the final factor \\(z\\) in its constant term. Restoring that factor makes the stated identity consistent with the proof; the Lean counterexample over \\(\\mathbb F_7\\) with \\(u=3\\) refutes only the printed, mistranscribed definition."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Proposition 5 (\\label{number}) is false as printed because \\eqref{defofGm} defines Gamma0(u) with last term 4u^2(u+1), missing a factor x; the proof's expansion actually uses chi((u+1)z^3-4(u+1)z^2+4u^2(u+1)z), i.e. the corrected Gamma0, which does satisfy 8T1(u)=p^n-7-Gamma0+Gamma1-Gamma2. Later results use only Corollary \\ref{coro1} for T(u), where Gamma0 cancels and only Gamma1,Gamma2 remain, so Propositions \\ref{2-uniform} and \\ref{3-uniform} do not depend on the misprinted definition."
      }
     ],
     "version": {
@@ -2361,8 +2357,46 @@
     "fact": "",
     "at": "2026-12-11T12:46:13Z",
     "passed": true,
-    "publish_at": "2026-12-18T12:46:13Z"
-   }
+    "publish_at": "2026-12-18T12:46:13Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Proposition 5, the proof replaces the sum involving \\((u+1)z^3-4(u+1)z^2+4u^2(u+1)z\\) by \\(\\Gamma_0(u)\\), but the preceding definition of \\(\\Gamma_0(u)\\) omits the final factor \\(z\\) in its constant term. Restoring that factor makes the stated identity consistent with the proof; the Lean counterexample over \\(\\mathbb F_7\\) with \\(u=3\\) refutes only the printed, mistranscribed definition."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Proposition 5 (\\label{number}) is false as printed because \\eqref{defofGm} defines Gamma0(u) with last term 4u^2(u+1), missing a factor x; the proof's expansion actually uses chi((u+1)z^3-4(u+1)z^2+4u^2(u+1)z), i.e. the corrected Gamma0, which does satisfy 8T1(u)=p^n-7-Gamma0+Gamma1-Gamma2. Later results use only Corollary \\ref{coro1} for T(u), where Gamma0 cancels and only Gamma1,Gamma2 remain, so Propositions \\ref{2-uniform} and \\ref{3-uniform} do not depend on the misprinted definition."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "p^n = 7, p^n % 4 = 3, u = 3\nchi(u+1) = chi(4) = 1, chi(u-1) = chi(2) = 1, in U_1: True\nT1(u) = 0, T2(u) = 0, T1(-u) = T1(4) = 0\nGamma0(u) = -2, Gamma1(u) = 4, Gamma2(u) = 0\n8*T1(u) = 0\np^n-7-Gamma0(u)+Gamma1(u)-Gamma2(u) = 7-7-(-2)+(4)-(0) = 6\nT1(-u)=T2(u) holds: True; 8*T1(u)=p^n-7-Gamma0+Gamma1-Gamma2 holds: False\nCONFIRMED\n",
+       "script": "# Check Proposition 5 (Proposition \\ref{number}) of arXiv:2408.17272v1\n# in F_7 with u = 3, following the paper's definitions of chi, U_1,\n# T_1, T_2 and Gamma_0, Gamma_1, Gamma_2 in (43).\n\np = 7\nn = 1\nq = p ** n\nu = 3\n\n# Field F_7 represented by residues 0,...,6.\ndef mod(x):\n    return x % p\n\nsquares = {(x * x) % p for x in range(p) if x % p != 0}\n\ndef chi(x):\n    x %= p\n    if x == 0:\n        return 0\n    return 1 if x in squares else -1\n\n# u in U_1 iff chi(u+1) == chi(u-1)\nchi_up1 = chi(u + 1)\nchi_um1 = chi(u - 1)\nin_U1 = (chi_up1 == chi_um1)\n\ndef T1(uu):\n    cnt = 0\n    for z in range(p):\n        if z == 0:\n            continue\n        if chi((uu + 1) * z) == -1 \\\n           and chi(z * z - 4 * (uu + 1) * z) == 1 \\\n           and chi(z * z - 4 * z + 4 * uu * uu) == 1:\n            cnt += 1\n    return cnt\n\ndef T2(uu):\n    cnt = 0\n    for z in range(p):\n        if z == 0:\n            continue\n        if chi((uu + 1) * z) == 1 \\\n           and chi(z * z + 4 * (uu - 1) * z) == 1 \\\n           and chi(z * z - 4 * z + 4 * uu * uu) == 1:\n            cnt += 1\n    return cnt\n\ndef Gamma0(uu):\n    return sum(chi((uu + 1) * x**3 - 4 * (uu + 1) * x**2\n                   + 4 * uu**2 * (uu + 1)) for x in range(p))\n\ndef Gamma1(uu):\n    return sum(chi((uu + 1)**2 * x**3\n                   + (uu**2 - 2 * uu - 2) * x**2\n                   + (1 - uu**2) * x) for x in range(p))\n\ndef Gamma2(uu):\n    return sum(chi((uu + 1) * x**3\n                   - 4 * (uu + 2) * (uu + 1) * x**2\n                   + 4 * (uu + 2)**2 * (uu + 1) * x\n                   - 16 * uu**2 * (uu + 1)**2) for x in range(p))\n\nt1_u = T1(u)\nt2_u = T2(u)\nt1_mu = T1((-u) % p)\ng0 = Gamma0(u)\ng1 = Gamma1(u)\ng2 = Gamma2(u)\n\nlhs = 8 * t1_u\nrhs = q - 7 - g0 + g1 - g2\n\nprint(f\"p^n = {q}, p^n % 4 = {q % 4}, u = {u}\")\nprint(f\"chi(u+1) = chi({(u+1) % p}) = {chi_up1}, \"\n      f\"chi(u-1) = chi({(u-1) % p}) = {chi_um1}, in U_1: {in_U1}\")\nprint(f\"T1(u) = {t1_u}, T2(u) = {t2_u}, T1(-u) = T1({(-u) % p}) = {t1_mu}\")\nprint(f\"Gamma0(u) = {g0}, Gamma1(u) = {g1}, Gamma2(u) = {g2}\")\nprint(f\"8*T1(u) = {lhs}\")\nprint(f\"p^n-7-Gamma0(u)+Gamma1(u)-Gamma2(u) = {q}-7-({g0})+({g1})-({g2}) = {rhs}\")\nprint(f\"T1(-u)=T2(u) holds: {t1_mu == t2_u}; \"\n      f\"8*T1(u)=p^n-7-Gamma0+Gamma1-Gamma2 holds: {lhs == rhs}\")\n\nfailed = (not in_U1) or (t1_mu != t2_u) or (lhs != rhs)\n# The instance is in U_1, so failure means the printed identity fails.\nif in_U1 and (t1_mu != t2_u or lhs != rhs):\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-11T12:46:13Z",
+      "passed": true,
+      "publish_at": "2026-12-18T12:46:13Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1633.claim_20": {
    "original": "With the notation of Proposition 5, let $T(u)=T_1(u)+T_2(u)$ with $u\\in\\mathcal{U}_1$. Then, we have $8T(u)=2p^n-14+\\Gamma_1(u)-\\Gamma_2(u)+\\Gamma_1(-u)-\\Gamma_2(-u)$, where $\\Gamma_1(u)$ and $\\Gamma_2(u)$ are defined in (43).",

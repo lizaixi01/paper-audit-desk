@@ -2702,10 +2702,6 @@
      {
       "severity": "笔误",
       "reason": "Corollary 1.2, equation (1.12), omits the constant term 1 on its right-hand side. For k=1, the paper’s definition gives a_{1,0}=1, so the printed identity reduces to 1/(1-e^{-t})=1/(1-e^{-t})-1, explaining the Lean refutation. The corollary is obtained by substitution from equation (1.3), whose right-hand side explicitly contains 1+∑, and the later equation (1.14) retains this constant, confirming that the intended statement is true with the missing 1 restored."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Substituting 1/(e^t-1)=1/(1-e^{-t})-1 into Theorem 1.1 leaves all terms with i>=2 unchanged, while the i=1, zeroth-derivative term contributes -b_{k,0}; thus the argument gives -b_{k,0}+sum_{i=1}^k b_{k,i-1}(1/(1-e^{-t}))^{(i-1)}, not the printed +1. The authors obtain +1 only by invoking their claimed b_{k,0}=-1 from the proof of Theorem 1.1, so (1.12) is a constant/sign misprint for -b_{k,0}."
      }
     ],
     "version": {
@@ -2720,7 +2716,10 @@
     "fact": "",
     "at": "2026-12-12T09:37:57Z",
     "passed": true,
-    "publish_at": "2026-12-12T09:37:57Z"
+    "publish_at": "2026-12-12T09:37:57Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 4,
@@ -2748,7 +2747,42 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Corollary 1.2, equation (1.12), omits the constant term 1 on its right-hand side. For k=1, the paper’s definition gives a_{1,0}=1, so the printed identity reduces to 1/(1-e^{-t})=1/(1-e^{-t})-1, explaining the Lean refutation. The corollary is obtained by substitution from equation (1.3), whose right-hand side explicitly contains 1+∑, and the later equation (1.14) retains this constant, confirming that the intended statement is true with the missing 1 restored."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Substituting 1/(e^t-1)=1/(1-e^{-t})-1 into Theorem 1.1 leaves all terms with i>=2 unchanged, while the i=1, zeroth-derivative term contributes -b_{k,0}; thus the argument gives -b_{k,0}+sum_{i=1}^k b_{k,i-1}(1/(1-e^{-t}))^{(i-1)}, not the printed +1. The authors obtain +1 only by invoking their claimed b_{k,0}=-1 from the proof of Theorem 1.1, so (1.12) is a constant/sign misprint for -b_{k,0}."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Counterexample: k=1, t=log(2), so e^t=2 and e^(-t)=1/2 exactly.\nM_1(1,1) = [[Fraction(1, 1)]], determinant = 1\na_{1,0} = (-1)^(1^2+1)*det = 1\nb_{1,0} = (-1)^(1-1)*a_{1,0} = 1\n(1/(1-e^(-t)))^(0) at t=log(2) = 2\nLHS 1/(e^t-1)^1 = 1\nRHS 1 + b_{1,0}*2 = 3\n1 != 3, so the printed identity fails here.\nCONFIRMED\n",
+       "script": "import math\nfrom fractions import Fraction\n\n\ndef binom(n, k):\n    if k < 0 or k > n:\n        return 0\n    return math.comb(n, k)\n\n\ndef stirling_second(n, k):\n    \"\"\"S(n,k) by the paper's formula:\n    S(n,k) = 1/k! * sum_{l=0}^k (-1)^(k-l) C(k,l) l^n.\n    \"\"\"\n    if k < 0 or n < 0:\n        return Fraction(0)\n    total = Fraction(0)\n    for ell in range(k + 1):\n        total += Fraction((-1) ** (k - ell) * binom(k, ell) * (ell ** n))\n    return total / Fraction(math.factorial(k))\n\n\ndef determinant(matrix):\n    \"\"\"Exact determinant of a square Fraction matrix by Gaussian elimination.\"\"\"\n    n = len(matrix)\n    if n == 0:\n        return Fraction(1)\n    a = [row[:] for row in matrix]\n    det = Fraction(1)\n    sign = 1\n    for col in range(n):\n        pivot = None\n        for row in range(col, n):\n            if a[row][col] != 0:\n                pivot = row\n                break\n        if pivot is None:\n            return Fraction(0)\n        if pivot != col:\n            a[col], a[pivot] = a[pivot], a[col]\n            sign = -sign\n        piv = a[col][col]\n        det *= piv\n        for row in range(col + 1, n):\n            if a[row][col] == 0:\n                continue\n            factor = a[row][col] / piv\n            for c in range(col, n):\n                a[row][c] -= factor * a[col][c]\n    return det * sign\n\n\ndef paper_a(k, i):\n    \"\"\"a_{k,i-1} = (-1)^(i^2+1) * |M_{k-i+1}(k,i)| from the paper.\"\"\"\n    j = k - i + 1  # size of M_j(k,i)\n    matrix = []\n    for r in range(j):\n        row_index = i + r\n        row = []\n        for c in range(j):\n            if c == 0:\n                # (1/(i+r-1)!) * C(k, i+r)\n                entry = Fraction(binom(k, row_index), math.factorial(row_index - 1))\n            else:\n                # S(i+c, i+r)\n                entry = stirling_second(i + c, row_index)\n            row.append(entry)\n        matrix.append(row)\n    return Fraction((-1) ** (i * i + 1)) * determinant(matrix), matrix\n\n\ndef paper_b(k, i):\n    \"\"\"b_{k,i-1} = (-1)^(i-1) * a_{k,i-1} from the paper.\"\"\"\n    a, matrix = paper_a(k, i)\n    b = Fraction((-1) ** (i - 1)) * a\n    return b, a, matrix\n\n\ndef main():\n    # Counterexample instance: k=1, t=log(2), hence e^t=2 and e^-t=1/2 exactly.\n    k = 1\n    exp_t = Fraction(2, 1)\n    exp_neg_t = Fraction(1, 2)\n\n    # Only i=1 occurs. Compute a_{1,0} and b_{1,0} from the paper's definitions.\n    b, a, matrix = paper_b(k, 1)\n    det = determinant(matrix)\n\n    print(\"Counterexample: k=1, t=log(2), so e^t=2 and e^(-t)=1/2 exactly.\")\n    print(f\"M_1(1,1) = {matrix}, determinant = {det}\")\n    print(f\"a_{{1,0}} = (-1)^(1^2+1)*det = {a}\")\n    print(f\"b_{{1,0}} = (-1)^(1-1)*a_{{1,0}} = {b}\")\n\n    # Left side of (1.12): 1/(e^t-1)^k\n    lhs = Fraction(1, 1) / ((exp_t - 1) ** k)\n\n    # The only derivative on the right is the 0th derivative:\n    # (1/(1-e^(-t)))^(0) = 1/(1-e^(-t)) = 1/(1-1/2) = 2.\n    deriv0 = Fraction(1, 1) / (1 - exp_neg_t)\n\n    # Right side of (1.12): 1 + sum_{i=1}^k b_{k,i-1} * (1/(1-e^(-t)))^(i-1)\n    rhs = Fraction(1) + b * deriv0\n\n    print(f\"(1/(1-e^(-t)))^(0) at t=log(2) = {deriv0}\")\n    print(f\"LHS 1/(e^t-1)^1 = {lhs}\")\n    print(f\"RHS 1 + b_{{1,0}}*2 = {rhs}\")\n    print(f\"{lhs} != {rhs}, so the printed identity fails here.\")\n\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T09:37:57Z",
+      "passed": true,
+      "publish_at": "2026-12-12T09:37:57Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1759.claim_1": {
    "original": "\\(G_1\\times G_2\\) and \\(G_1\\square G_2\\) are diagonalisable by \\(H_1\\otimes H_2\\).",
@@ -3287,10 +3321,6 @@
      {
       "severity": "笔误",
       "reason": "In Example 8.1, the prescribed floor-choice bound is not valid on the closed cube \\(0\\le x_i\\le1\\): taking \\(n=1\\) and \\(x_1=1\\) gives \\(\\lfloor\\sum_i x_i\\rfloor=1=n\\), contradicting the strict inequality. The natural bound \\(\\lfloor\\sum_i x_i\\rfloor\\le n\\) follows immediately from \\(\\sum_i x_i\\le n\\), indicating a boundary-symbol slip (or an omitted strict hypothesis) rather than a substantive false claim."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the example f(x)=(1/n)sum_{i<j}x_i x_j in Section 'The low complexity gradient condition', the paper defines D using 0<=k<=n-1 and takes k to be the integer part of sum_j x_j, but x=(1,...,1) gives k=n. Including k=n gives |D|=n+1 and C(f)<=(2+log(n+1))/n, still o(1) with the same distance estimate, so the later application of Theorem easythm using only C(f_n)=o(1) is unaffected; it is an off-by-one endpoint omission."
      }
     ],
     "version": {
@@ -3305,12 +3335,50 @@
     "fact": "",
     "at": "2026-12-12T02:20:37Z",
     "passed": true,
-    "publish_at": "2026-12-19T02:20:37Z"
+    "publish_at": "2026-12-19T02:20:37Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Example 8.1, the prescribed floor-choice bound is not valid on the closed cube \\(0\\le x_i\\le1\\): taking \\(n=1\\) and \\(x_1=1\\) gives \\(\\lfloor\\sum_i x_i\\rfloor=1=n\\), contradicting the strict inequality. The natural bound \\(\\lfloor\\sum_i x_i\\rfloor\\le n\\) follows immediately from \\(\\sum_i x_i\\le n\\), indicating a boundary-symbol slip (or an omitted strict hypothesis) rather than a substantive false claim."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the example f(x)=(1/n)sum_{i<j}x_i x_j in Section 'The low complexity gradient condition', the paper defines D using 0<=k<=n-1 and takes k to be the integer part of sum_j x_j, but x=(1,...,1) gives k=n. Including k=n gives |D|=n+1 and C(f)<=(2+log(n+1))/n, still o(1) with the same distance estimate, so the later application of Theorem easythm using only C(f_n)=o(1) is unaffected; it is an off-by-one endpoint omission."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Example 8.1: D={(k/n,...,k/n): 0<=k<=n-1}, prescribed k=floor(sum x_j)\nInstance: n=1, x=('1',)\nsum x_j = 1, so prescribed k = floor(sum) = 1\nprescribed z = ('1',)\nD = [('0',)]\nk in [0,n-1]: False (requires k <= 0, actual k=1)\nz in D: False\ngrad f(x) = ('0',), dist^2 = 1, bound^2 = 4, distance bound holds: True\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\n# Paper, Section 8, Example 8.1:\n# f(x) = (1/n) * sum_{i<j} x_i x_j\n# grad_i f(x) = (1/n) * sum_{j != i} x_j = (sum_j x_j - x_i) / n\n# D = { (k/n, ..., k/n) : 0 <= k <= n-1 }\n# Prescribed choice: k = integer part (floor) of sum_j x_j,\n# z = (k/n, ..., k/n), claimed to lie in D and satisfy\n# ||grad f(x) - z|| <= 2 / sqrt(n).\n\n# Counterexample instance: n = 1, x = (1)\nn = 1\nx = [Fraction(1, 1)]\nassert n > 0\nassert all(Fraction(0) <= xi <= Fraction(1) for xi in x)\n\ns = sum(x, Fraction(0))                 # sum_j x_j\nk = s.numerator // s.denominator        # floor(s), since s >= 0\nz = tuple(Fraction(k, n) for _ in range(n))\n\nD = {\n    tuple(Fraction(kp, n) for _ in range(n))\n    for kp in range(n)                  # kp = 0, ..., n-1 only\n}\n\ngrad = tuple((s - xi) / n for xi in x)\ndist_sq = sum((g - zi) ** 2 for g, zi in zip(grad, z))\nbound_sq = Fraction(4, n)               # (2*n^(-1/2))^2 = 4/n\n\nk_in_range = 0 <= k <= n - 1\nz_in_D = z in D\ndist_ok = dist_sq <= bound_sq\n\nprint(\"Example 8.1: D={(k/n,...,k/n): 0<=k<=n-1}, prescribed k=floor(sum x_j)\")\nprint(f\"Instance: n={n}, x={tuple(str(v) for v in x)}\")\nprint(f\"sum x_j = {s}, so prescribed k = floor(sum) = {k}\")\nprint(f\"prescribed z = {tuple(str(v) for v in z)}\")\nprint(f\"D = {sorted(tuple(str(v) for v in d) for d in D)}\")\nprint(f\"k in [0,n-1]: {k_in_range} (requires k <= {n-1}, actual k={k})\")\nprint(f\"z in D: {z_in_D}\")\nprint(f\"grad f(x) = {tuple(str(v) for v in grad)}, dist^2 = {dist_sq}, bound^2 = {bound_sq}, distance bound holds: {dist_ok}\")\n\n# The prescribed floor choice fails on this instance because the\n# resulting z is not in D (equivalently k=n is not <= n-1).\nfailed = not (k_in_range and z_in_D and dist_ok)\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T02:20:37Z",
+      "passed": true,
+      "publish_at": "2026-12-19T02:20:37Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1944.claim_3": {
    "original": "there exists z ∈ D such that the Euclidean distance between ∇f(x) and z is bounded by 2n⁻¹ᐟ².",
@@ -3482,10 +3550,6 @@
      {
       "severity": "笔误",
       "reason": "In Construction E, the penultimate appended row is 01010, so the final row should be 11010, differing from it in exactly one position and preserving the construction’s single-step transition. The printed 11000 differs in three positions, contradicting the stated distance-one result and the Lean refutation of claim_1. This is a localized entry/symbol slip in the final row, not a substantive failure of the intended statement."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In Construction E (const:skip1general), Blood the last appended row alone prints \\sum_{i=1}^n\\mathbf{e}_i, whereas all preceding appended rows and the right-hand matrix in the same display show the unchanged block \\sum_{i=1}^{R+n}\\mathbf{e}_i (\\(1\\dots10\\)). The proof of Theorem thm:skip1general invokes the proof of Theorem thm:1SkTGC/Lemma lemma:1SkTGC, which establishes successsive appended rows differing only in positions \\(0,-1,\\dots\\), i.e. the corrected last row. Later uses depend only on the size recursion/constants, not on the dropped \\(\\mathbf{e}_{R+1}\\dots\\mathbf{e}_{R+n}\\) terms, so this is an index typo in the last row."
      }
     ],
     "version": {
@@ -3500,12 +3564,50 @@
     "fact": "",
     "at": "2026-12-12T03:27:20Z",
     "passed": true,
-    "publish_at": "2026-12-19T03:27:20Z"
+    "publish_at": "2026-12-19T03:27:20Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Construction E, the penultimate appended row is 01010, so the final row should be 11010, differing from it in exactly one position and preserving the construction’s single-step transition. The printed 11000 differs in three positions, contradicting the stated distance-one result and the Lean refutation of claim_1. This is a localized entry/symbol slip in the final row, not a substantive failure of the intended statement."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In Construction E (const:skip1general), Blood the last appended row alone prints \\sum_{i=1}^n\\mathbf{e}_i, whereas all preceding appended rows and the right-hand matrix in the same display show the unchanged block \\sum_{i=1}^{R+n}\\mathbf{e}_i (\\(1\\dots10\\)). The proof of Theorem thm:skip1general invokes the proof of Theorem thm:1SkTGC/Lemma lemma:1SkTGC, which establishes successsive appended rows differing only in positions \\(0,-1,\\dots\\), i.e. the corrected last row. Later uses depend only on the size recursion/constants, not on the dropped \\(\\mathbf{e}_{R+1}\\dots\\mathbf{e}_{R+n}\\) terms, so this is an index typo in the last row."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "L=1, R=1, n=0\npositions (left to right) = [-2, -1, 0, 1, 2]\npenultimate printed row = [0, 1, 0, 1, 0]\nlast algebraically printed row = [1, 1, 0, 0, 0]\nHamming distance: expected 1, actual 2\ndiffering positions = [-2, 1]\nCONFIRMED\n",
+       "script": "# Counterexample check for Construction E (skip1general), L=R=1, n=0.\n# Positions are indexed -(L+n+1), ..., 0, ..., R+n+1, as in the paper.\n# Algebraically printed appended rows:\n#   row j (1 <= j <= L+n):  sum_{i=1}^j e_{-i} + sum_{i=1}^{R+n} e_i\n#   last row (j = L+n+1):   sum_{i=1}^{L+n+1} e_{-i} + sum_{i=1}^{n} e_i\n# A Gray-code step requires consecutive rows to differ in one position.\n\nL = 1\nR = 1\nn = 0\n\nleft_extent = L + n + 1       # 2\nright_extent = R + n + 1      # 2\npositions = list(range(-left_extent, right_extent + 1))\n\n\ndef row(left_count, right_count):\n    \"\"\"Vector with 1s at positions -1,...,-left_count and 1,...,right_count.\"\"\"\n    v = []\n    for p in positions:\n        v.append(1 if (-left_count <= p <= -1 or 1 <= p <= right_count) else 0)\n    return v\n\n\n# Penultimate printed row: j = L+n, right sum up to R+n.\npenultimate = row(L + n, R + n)\n\n# Last algebraically printed row: left sum up to L+n+1, right sum up to n.\nlast_printed = row(L + n + 1, n)\n\n\ndef hamming(u, v):\n    return sum(1 for a, b in zip(u, v) if a != b)\n\n\nexpected = 1\nactual = hamming(penultimate, last_printed)\ndiffering = [positions[i] for i, (a, b) in enumerate(zip(penultimate, last_printed)) if a != b]\n\nprint(f\"L={L}, R={R}, n={n}\")\nprint(f\"positions (left to right) = {positions}\")\nprint(f\"penultimate printed row = {penultimate}\")\nprint(f\"last algebraically printed row = {last_printed}\")\nprint(f\"Hamming distance: expected {expected}, actual {actual}\")\nprint(f\"differing positions = {differing}\")\n\nif actual != expected:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T03:27:20Z",
+      "passed": true,
+      "publish_at": "2026-12-19T03:27:20Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1998.claim_2": {
    "original": "The corresponding last row of the printed binary array leaves the right-side ones in place.",
@@ -3559,10 +3661,6 @@
      {
       "severity": "笔误",
       "reason": "In the Theorem 15 proof’s third block, the shift index is off by one relative to the paper’s zero-based vector indexing: the operation must act on coordinate 0, not coordinate 1. With coordinate 1, the formalised operation sends 00 to 02 rather than 20, whereas coordinate 0 gives exactly the stated results, namely claim_4. Thus the intended statement is true and the printed result differs only by an index slip."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof of Theorem 15 (thm:base3cyclic), Construction base3cyclic defines the third block as $2\\bfe_1+A_{n-1}$, so the printed occurrences of $2\\bfe_2+A_{n-1}$ are index typos for $2\\bfe_1+A_{n-1}$. The proof itself computes with $\\bfe_1$: the last word of $\\bfe_1+A_{n-1}$ is $2\\bfe_1$, the first word of the third block, and the last word of $2\\bfe_1+A_{n-1}$ is $2\\bfe_1+\\bfe_1=\\bzero$, the first word of $A_{n-1}$, giving the required block transitions. No later argument uses the $\\bfe_2$ version, and the theorem's conclusion is unchanged after this correction."
      }
     ],
     "version": {
@@ -3577,8 +3675,46 @@
     "fact": "",
     "at": "2026-12-12T04:49:55Z",
     "passed": true,
-    "publish_at": "2026-12-19T04:49:55Z"
-   }
+    "publish_at": "2026-12-19T04:49:55Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In the Theorem 15 proof’s third block, the shift index is off by one relative to the paper’s zero-based vector indexing: the operation must act on coordinate 0, not coordinate 1. With coordinate 1, the formalised operation sends 00 to 02 rather than 20, whereas coordinate 0 gives exactly the stated results, namely claim_4. Thus the intended statement is true and the printed result differs only by an index slip."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Theorem 15 (thm:base3cyclic), Construction base3cyclic defines the third block as $2\\bfe_1+A_{n-1}$, so the printed occurrences of $2\\bfe_2+A_{n-1}$ are index typos for $2\\bfe_1+A_{n-1}$. The proof itself computes with $\\bfe_1$: the last word of $\\bfe_1+A_{n-1}$ is $2\\bfe_1$, the first word of the third block, and the last word of $2\\bfe_1+A_{n-1}$ is $2\\bfe_1+\\bfe_1=\\bzero$, the first word of $A_{n-1}$, giving the required block transitions. No later argument uses the $\\bfe_2$ version, and the theorem's conclusion is unchanged after this correction."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n = 3, A_(n-1) = A_2, first(A_2) = (0, 0) , last(A_2) = (1, 0)\nClaimed endpoints for third block: first = (2, 0) , last = (0, 0)\nActual endpoints of 2e2 + A_2:      first = (0, 2) , last = (1, 2)\nEndpoints of 2e1 + A_2:             first = (2, 0) , last = (0, 0)\nFirst words differ: True\nLast words differ: True\nCONFIRMED\n",
+       "script": "from fractions import Fraction  # exact integer arithmetic is used below\n\ndef add_mod3(u, v):\n    return tuple((a + b) % 3 for a, b in zip(u, v))\n\ndef mul_mod3(k, u):\n    return tuple((k * a) % 3 for a in u)\n\n# Paper definitions: positions are numbered from 1.\n# For length 2, using 0-based lists here:\n# e1 = (1, 0), e2 = (0, 1).\ne1 = (1, 0)\ne2 = (0, 1)\nzero = (0, 0)\n\n# A_2 from the ternary construction, over Z_3:\n# 00, 01, 02, 22, 20, 21, 11, 12, 10\nA2 = [\n    (0, 0), (0, 1), (0, 2),\n    (2, 2), (2, 0), (2, 1),\n    (1, 1), (1, 2), (1, 0),\n]\n\nassert A2[0] == zero\nassert A2[-1] == e1  # A_{n-1} ends with e1 for n = 3\n\n# Endpoints claimed in the proof for the third block:\n# first word 2e1, last word 2e1 + e1 = 0.\nclaimed_first = add_mod3(mul_mod3(2, e1), A2[0])\nclaimed_last = add_mod3(mul_mod3(2, e1), A2[-1])\n\n# Actual endpoints of the block as literally named in that sentence: 2e2 + A_2.\nactual_first = add_mod3(mul_mod3(2, e2), A2[0])\nactual_last = add_mod3(mul_mod3(2, e2), A2[-1])\n\n# For comparison, the correctly named block 2e1 + A_2 indeed has the claimed endpoints.\ncorrect_first = add_mod3(mul_mod3(2, e1), A2[0])\ncorrect_last = add_mod3(mul_mod3(2, e1), A2[-1])\n\nprint(\"n = 3, A_(n-1) = A_2, first(A_2) =\", A2[0], \", last(A_2) =\", A2[-1])\nprint(\"Claimed endpoints for third block: first =\", claimed_first, \", last =\", claimed_last)\nprint(\"Actual endpoints of 2e2 + A_2:      first =\", actual_first, \", last =\", actual_last)\nprint(\"Endpoints of 2e1 + A_2:             first =\", correct_first, \", last =\", correct_last)\nprint(\"First words differ:\", claimed_first != actual_first)\nprint(\"Last words differ:\", claimed_last != actual_last)\n\nif claimed_first != actual_first or claimed_last != actual_last:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T04:49:55Z",
+      "passed": true,
+      "publish_at": "2026-12-19T04:49:55Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1998.claim_4": {
    "original": "Construction I uses 2e₁+A_(n−1), whose endpoints are 2e₁ and 0.",
@@ -3834,10 +3970,6 @@
      {
       "severity": "笔误",
       "reason": "The printed Lemma 1 fails for f(x)=x, I=ℝ, a=0, b=1, q=2: its left-hand side is 0, while its right-hand side is 1/12. Replacing the integrand’s f by f′ yields the valid identity, consistent with the paper’s subsequent use of convexity of |f′|^q and the endpoint quantities |f′(a)| and |f′(b)| in Theorem 3.1 and its proof. Thus the intended statement is true, and the printed error is a missing-prime misprint."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Lemma L-3.1 omits a prime: the Dragomir identity quoted from [DA98] is (f(a)+f(b))/2-(1/(b-a))\\int_a^b f = ((b-a)/2)\\int_0^1 (1-2t) f'(ta+(1-t)b) dt, which is true by integration by parts, whereas the printed f-version fails e.g. for f(x)=x. In the proof of (3-1-1) the author applies the lemma and then bounds the q-integrals using convexity of |f'|^q to endpoint values |f'(a)|^q, |f'(b)|^q in (3-2)-(3-3). Thus the argument and later use rely on the true f' identity, with only the prime missing in print."
      }
     ],
     "version": {
@@ -3861,7 +3993,10 @@
     },
     "fact": "",
     "at": "2026-12-12T03:27:20Z",
-    "passed": false
+    "passed": false,
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "publication_reviews": [
     {
@@ -3876,6 +4011,48 @@
       "latest": "v1",
       "ok": true
      }
+    },
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "The printed Lemma 1 fails for f(x)=x, I=ℝ, a=0, b=1, q=2: its left-hand side is 0, while its right-hand side is 1/12. Replacing the integrand’s f by f′ yields the valid identity, consistent with the paper’s subsequent use of convexity of |f′|^q and the endpoint quantities |f′(a)| and |f′(b)| in Theorem 3.1 and its proof. Thus the intended statement is true, and the printed error is a missing-prime misprint."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Lemma L-3.1 omits a prime: the Dragomir identity quoted from [DA98] is (f(a)+f(b))/2-(1/(b-a))\\int_a^b f = ((b-a)/2)\\int_0^1 (1-2t) f'(ta+(1-t)b) dt, which is true by integration by parts, whereas the printed f-version fails e.g. for f(x)=x. In the proof of (3-1-1) the author applies the lemma and then bounds the q-integrals using convexity of |f'|^q to endpoint values |f'(a)|^q, |f'(b)|^q in (3-2)-(3-3). Thus the argument and later use rely on the true f' identity, with only the prime missing in print."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": false,
+       "corrected_in": "2019 年 Journal of Inequalities and Applications 2019:304, Lemma 3.1 (10.1186/s13660-019-2258-5)",
+       "corrected_by": "desk-ai",
+       "corrected_at": "2026-12-18T12:48:54Z",
+       "journal": {
+        "venue": "Journal of Inequalities and Applications",
+        "year": 2019,
+        "checked": true,
+        "url": "https://link.springer.com/article/10.1186/s13660-019-2258-5",
+        "doi": "10.1186/s13660-019-2258-5"
+       }
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Instance: f(x)=x, a=0, b=1, q=2 (f differentiable, integrable, a<b, q>1)\nf(a)=0, f(b)=1, integral_a^b f(x)dx=1/2\nLeft side: (f(a)+f(b))/2 - (1/(b-a))*integral = (0+1)/2 - 1/2 = 0\nRight integrand (1-2t)f(ta+(1-t)b) has integral_0^1 = 1/6\nRight side: (b-a)/2 * integral_0^1 = 1/2 * 1/6 = 1/12\nLeft side != right side: 0 != 1/12\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef eval_poly(p, x):\n    s = Fraction(0)\n    for c in reversed(p):\n        s = s * x + c\n    return s\n\ndef poly_integral(p, lo, hi):\n    total = Fraction(0)\n    for i, c in enumerate(p):\n        n = i + 1\n        total += c * (hi ** n - lo ** n) / Fraction(n)\n    return total\n\ndef poly_add_const(p, c):\n    q = list(p) if p else [Fraction(0)]\n    q[0] += c\n    return q\n\ndef poly_mul(p, q):\n    if not p or not q:\n        return [Fraction(0)]\n    r = [Fraction(0)] * (len(p) + len(q) - 1)\n    for i, ci in enumerate(p):\n        for j, cj in enumerate(q):\n            r[i + j] += ci * cj\n    return r\n\ndef poly_compose(p, inner):\n    # Horner composition p(inner(t))\n    result = [p[-1]]\n    for c in reversed(p[:-1]):\n        result = poly_add_const(poly_mul(result, inner), c)\n    return result\n\ndef main():\n    # Counterexample from the refutation: I = R, f(x)=x, a=0, b=1, q=2\n    a = Fraction(0)\n    b = Fraction(1)\n    q = Fraction(2)\n\n    # f(x) = x, as polynomial coefficients [0, 1]\n    f_poly = [Fraction(0), Fraction(1)]\n\n    assert a < b\n    assert q > 1\n    # f is differentiable everywhere and integrable on [a,b] (polynomial).\n\n    fa = eval_poly(f_poly, a)\n    fb = eval_poly(f_poly, b)\n    int_f = poly_integral(f_poly, a, b)  # ∫_a^b x dx\n\n    # Left side printed in Lemma L-3.1:\n    # (f(a)+f(b))/2 - (1/(b-a)) * ∫_a^b f(x) dx\n    lhs = (fa + fb) / Fraction(2) - Fraction(1) / (b - a) * int_f\n\n    # Right side printed in Lemma L-3.1:\n    # (b-a)/2 * ∫_0^1 (1-2t) * f(t*a + (1-t)*b) dt\n    # Argument as polynomial in t: b + (a-b)*t\n    arg_poly = [b, a - b]\n    f_of_arg = poly_compose(f_poly, arg_poly)  # f(t*a+(1-t)*b) = 1-t here\n    weight_poly = [Fraction(1), Fraction(-2)]  # 1-2t\n    integrand = poly_mul(weight_poly, f_of_arg)  # (1-2t)(1-t) = 1-3t+2t^2\n    int_t = poly_integral(integrand, Fraction(0), Fraction(1))\n    rhs = (b - a) / Fraction(2) * int_t\n\n    print(\"Instance: f(x)=x, a=0, b=1, q=2 (f differentiable, integrable, a<b, q>1)\")\n    print(f\"f(a)={fa}, f(b)={fb}, integral_a^b f(x)dx={int_f}\")\n    print(f\"Left side: (f(a)+f(b))/2 - (1/(b-a))*integral = ({fa}+{fb})/2 - {int_f} = {lhs}\")\n    print(f\"Right integrand (1-2t)f(ta+(1-t)b) has integral_0^1 = {int_t}\")\n    print(f\"Right side: (b-a)/2 * integral_0^1 = 1/2 * {int_t} = {rhs}\")\n    print(f\"Left side != right side: {lhs} != {rhs}\")\n\n    if lhs != rhs:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T03:27:20Z",
+      "passed": false
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
     }
    ]
   },
@@ -4174,10 +4351,6 @@
      {
       "severity": "笔误",
       "reason": "The paper’s Lemma 4 states K_t(x,m) ≤ K_t(0,m) while the preceding definition allows q = 1. At q = 1, m = 2, x = t = 2, the two sides are 1 and 0, respectively, so the printed statement fails. Restricting q to the standard Krawtchouk range q ≥ 2 restores the intended bound; this agrees with the termwise estimate used in the proof of the following lemma and with the paper’s later use of these bounds for ternary codes."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Lemma 4 (`lem-bound1`, $K_t(x,m)\\le K_t(0,m)$) is stated in Section 2 for a positive integer $q$ but cited from FKLW in the prime-power setting of Sections 1-2; the $q=1$ counterexample is the degenerate case excluded by the intended $q\\ge2$, under which the inequality follows from $|K_t(x,m)|\\le K_t(0,m)$ in Lemma 5 (`lem-bound2`). Later results do not depend on the $q=1$ case: Corollary 1 is deduced from the Lloyd lemma and Lemma 5, and the main construction and Theorem `mainth` apply these bounds only for $q=3$. Thus this is a missing $q\\ge2$ hypothesis—a misprint—not a substantive error."
      }
     ],
     "version": {
@@ -4192,8 +4365,46 @@
     "fact": "",
     "at": "2026-12-12T10:00:48Z",
     "passed": true,
-    "publish_at": "2026-12-12T10:00:48Z"
-   }
+    "publish_at": "2026-12-12T10:00:48Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "The paper’s Lemma 4 states K_t(x,m) ≤ K_t(0,m) while the preceding definition allows q = 1. At q = 1, m = 2, x = t = 2, the two sides are 1 and 0, respectively, so the printed statement fails. Restricting q to the standard Krawtchouk range q ≥ 2 restores the intended bound; this agrees with the termwise estimate used in the proof of the following lemma and with the paper’s later use of these bounds for ternary codes."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Lemma 4 (`lem-bound1`, $K_t(x,m)\\le K_t(0,m)$) is stated in Section 2 for a positive integer $q$ but cited from FKLW in the prime-power setting of Sections 1-2; the $q=1$ counterexample is the degenerate case excluded by the intended $q\\ge2$, under which the inequality follows from $|K_t(x,m)|\\le K_t(0,m)$ in Lemma 5 (`lem-bound2`). Later results do not depend on the $q=1$ case: Corollary 1 is deduced from the Lloyd lemma and Lemma 5, and the main construction and Theorem `mainth` apply these bounds only for $q=3$. Thus this is a missing $q\\ge2$ hypothesis—a misprint—not a substantive error."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Lemma 4 statement: for x,t in {0,...,m}, K_t(x,m) <= K_t(0,m)\nParameters: q=1, m=2, x=2, t=2\nK_t(x,m) terms (j=0..t): [0, 0, 1], so K_2(2,2) = 1\nK_t(0,m) terms (j=0..t): [0, 0, 0], so K_2(0,2) = 0\nClaimed inequality 1 <= 0 is False.\nCONFIRMED\n",
+       "script": "from math import comb\n\ndef C(n, k):\n    # Binomial coefficient, zero outside 0 <= k <= n (as in the paper's sum).\n    if k < 0 or k > n:\n        return 0\n    return comb(n, k)\n\ndef krawtchouk(q, t, x, m):\n    # K_t(x, m) = sum_{j=0}^{t} (-1)^j (q-1)^{t-j} C(x, j) C(m-x, t-j)\n    # Integer arithmetic only; Python gives 0**0 == 1.\n    terms = []\n    total = 0\n    for j in range(t + 1):\n        term = ((-1) ** j) * ((q - 1) ** (t - j)) * C(x, j) * C(m - x, t - j)\n        terms.append(term)\n        total += term\n    return total, terms\n\n# Instance from the Lean refutation of claim_4:\n# q = 1, m = 2, x = 2, t = 2.\nq, m, x, t = 1, 2, 2, 2\n\nlhs, lhs_terms = krawtchouk(q, t, x, m)\nrhs, rhs_terms = krawtchouk(q, t, 0, m)\n\nprint(f\"Lemma 4 statement: for x,t in {{0,...,m}}, K_t(x,m) <= K_t(0,m)\")\nprint(f\"Parameters: q={q}, m={m}, x={x}, t={t}\")\nprint(f\"K_t(x,m) terms (j=0..t): {lhs_terms}, so K_{t}({x},{m}) = {lhs}\")\nprint(f\"K_t(0,m) terms (j=0..t): {rhs_terms}, so K_{t}(0,{m}) = {rhs}\")\nprint(f\"Claimed inequality {lhs} <= {rhs} is {lhs <= rhs}.\")\n\nif lhs <= rhs:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T10:00:48Z",
+      "passed": true,
+      "publish_at": "2026-12-12T10:00:48Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2504.claim_14": {
    "original": "Let $c_1$ and $c_2$ be elements of $R^r\\times R^s$ with associated polynomials $c_1(x)=(c_{1,1}(x)|c_{1,2}(x))$ and $c_2(x)=(c_{2,1}(x)|c_{2,2}(x))$ respectively, then $c_1$ is orthogonal to $c_2$ and all its cyclic shifts if and only if $\\varphi((c_1(x), c_2(x)))=0$.",
@@ -4284,11 +4495,56 @@
      "output": "inner product = 3+3 = 2 mod 4 != 0\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n# Example 5 dual generator (x^2-1 | x-1) inner product with (x+1 | x^6+x^3+1) over Z/4.\n# Constant term of h(x)*g(x^{-1}) = sum_i h_i g_i.\nh_left=[-1,0,1]; g_left=[1,1,0]        # x^2-1, x+1 mod x^3-1\nh_right=[-1,1,0,0,0,0,0,0,0]; g_right=[1,0,0,1,0,0,1,0,0]  # x-1, x^6+x^3+1 mod x^9-1\nc1=sum(a*b for a,b in zip(h_left,g_left))%4\nc2=sum(a*b for a,b in zip(h_right,g_right))%4\nassert c1==3 and c2==3 and (c1+c2)%4==2\nprint(f\"inner product = {c1}+{c2} = {(c1+c2)%4} mod 4 != 0\")\nprint(\"CONFIRMED\")\n"
     },
-    "fact": "按印刷版 Example 5：Example 5 声称 C = ((x^2+x+1|0), (x+1|x^6+x^3+1)) 的对偶码为 C^⊥ = (x^2-1 | x-1)。反例（源于 Corollary 5 中 ν(x) 缺负号）：(x^2-1 | x-1) 与 (x+1 | x^6+x^3+1) ∈ C 的内积为 3 + 3 = 2 ≠ 0 (mod 4)，根本不在 C^⊥ 中。",
+    "fact": "例 5 印出的生成元与原码生成元内积为 2 mod 4。改成 (1−x² | x−1) 后，全部移位都正交，前八个移位生成 4⁸ 个码字，正好是整个对偶码。此条只判断例 5，不能据此确认命题 8(ii) 的一般公式已修复。",
     "at": "2026-12-20T12:39:02Z",
     "passed": true,
     "publish_at": "2026-12-20T12:39:02Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "severity",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "实质性",
+        "reason": "Example 5 由 Proposition 8(ii) 的 Z/4 双循环码对偶生成式算出对偶生成元 (x²−1 | x−1)，但它和原码生成元 (x+1 | x⁶+x³+1) 的内积为 2 mod 4，故不在对偶。独立枚举校验，改为 (1−x² | x−1) 后八个移位生成 4^8 个码字，并且全体与原码正交。原文 ν 的计算本身得到所印的一对，错误来自 Z/4 对偶公式中相对符号；它影响论文主要成果之一 Proposition 8(ii) 的显式对偶生成元，而不仅是示例末尾的排印。"
+       },
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "实质性",
+        "reason": "Example 5 的对偶生成元 (x^2-1|x-1) 与原码生成元 (x+1|x^6+x^3+1) 在 Z/4 上内积为 2 mod 4，不在对偶；错误源自 Proposition 8(ii) 的对偶公式，影响主要结果之一。"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "inner product = 3+3 = 2 mod 4 != 0\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n# Example 5 dual generator (x^2-1 | x-1) inner product with (x+1 | x^6+x^3+1) over Z/4.\n# Constant term of h(x)*g(x^{-1}) = sum_i h_i g_i.\nh_left=[-1,0,1]; g_left=[1,1,0]        # x^2-1, x+1 mod x^3-1\nh_right=[-1,1,0,0,0,0,0,0,0]; g_right=[1,0,0,1,0,0,1,0,0]  # x-1, x^6+x^3+1 mod x^9-1\nc1=sum(a*b for a,b in zip(h_left,g_left))%4\nc2=sum(a*b for a,b in zip(h_right,g_right))%4\nassert c1==3 and c2==3 and (c1+c2)%4==2\nprint(f\"inner product = {c1}+{c2} = {(c1+c2)%4} mod 4 != 0\")\nprint(\"CONFIRMED\")\n"
+      },
+      "fact": "按印刷版 Example 5：Example 5 声称 C = ((x^2+x+1|0), (x+1|x^6+x^3+1)) 的对偶码为 C^⊥ = (x^2-1 | x-1)。反例（源于 Corollary 5 中 ν(x) 缺负号）：(x^2-1 | x-1) 与 (x+1 | x^6+x^3+1) ∈ C 的内积为 3 + 3 = 2 ≠ 0 (mod 4)，根本不在 C^⊥ 中。",
+      "at": "2026-12-20T12:39:02Z",
+      "passed": true,
+      "publish_at": "2026-12-20T12:39:02Z"
+     },
+     "note": "例 5 印出的生成元与原码生成元内积为 2 mod 4。改成 (1−x² | x−1) 后，全部移位都正交，前八个移位生成 4⁸ 个码字，正好是整个对偶码。此条只判断例 5，不能据此确认命题 8(ii) 的一般公式已修复。",
+     "model": "gpt-6",
+     "provider": "openai",
+     "source": "https://arxiv.org/abs/1501.01360v1"
+    }
+   ]
   },
   "A2489.claim_6": {
    "original": "Let $k$ be a positive integer and $q$ be a prime power with $q\\not\\equiv 0 \\pmod{3}$, and let $\\bar{y}$ denote $y^{q^{m/2}}$, where $m$ is an even positive integer. Then the equation $y^{2k}+y^k\\bar{y}^k+\\bar{y}^{2k}=0$ has the only solution $y=0$ in $\\mathbb{F}_{q^m}$ if and only if one of the following conditions holds: (i) $m \\equiv 0 \\pmod{4}$; (ii) $q \\equiv 1 \\pmod{3}$; (iii) $m \\equiv 2 \\pmod{4}$, $q\\equiv 2\\pmod{3}$ and $\\exp_3(k)\\ge \\exp_3(q^{m/2}+1)$.",
@@ -4407,10 +4663,6 @@
      {
       "severity": "笔误",
       "reason": "Theorem 2.7 (Theorem 7 in the paper) prints the first sum over 1 ≤ m ≤ n and the second over 0 ≤ m ≤ n−1. The preceding derivation in equation (32) instead gives 1 ≤ m ≤ n+1 and 0 ≤ m ≤ n, confirming that the theorem's upper limits are off by one; with the printed bounds, n=0 makes the empty sum zero while the left side is (1)^k = 1."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Theorem 7 as printed sums to $m=n$ and, after reindexing, to $m=n-1$, hence is empty and false for $n=0$, but the proof's equation (32) actually ends with $\\frac1{n+1}\\sum_{m=1}^{n+1}m\\widehat D_{m-1,\\lambda}^{(k)}S_2(n+1,m)$, which with (33) gives the true corrected upper limits $n+1$ and $n$. This is a transcription error in the summation index only, and Theorem 7 is not used in any later argument in the paper."
      }
     ],
     "version": {
@@ -4434,7 +4686,10 @@
     "fact": "n=0、λ=k=1 时，定理右边的和为空等于0，左边1；前面的式(2.19)给出了正确的求和上限 n+1。",
     "at": "2026-12-12T10:55:03Z",
     "passed": true,
-    "publish_at": "2026-12-12T10:55:03Z"
+    "publish_at": "2026-12-12T10:55:03Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "publication_reviews": [
     {
@@ -4450,6 +4705,48 @@
       "ok": true
      },
      "previous_fact": ""
+    },
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Theorem 2.7 (Theorem 7 in the paper) prints the first sum over 1 ≤ m ≤ n and the second over 0 ≤ m ≤ n−1. The preceding derivation in equation (32) instead gives 1 ≤ m ≤ n+1 and 0 ≤ m ≤ n, confirming that the theorem's upper limits are off by one; with the printed bounds, n=0 makes the empty sum zero while the left side is (1)^k = 1."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Theorem 7 as printed sums to $m=n$ and, after reindexing, to $m=n-1$, hence is empty and false for $n=0$, but the proof's equation (32) actually ends with $\\frac1{n+1}\\sum_{m=1}^{n+1}m\\widehat D_{m-1,\\lambda}^{(k)}S_2(n+1,m)$, which with (33) gives the true corrected upper limits $n+1$ and $n$. This is a transcription error in the summation index only, and Theorem 7 is not used in any later argument in the paper."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true,
+       "journal": {
+        "venue": "Advances in Difference Equations",
+        "year": 2020,
+        "url": "https://link.springer.com/article/10.1186/s13662-020-02778-8",
+        "checked": true,
+        "doi": "10.1186/s13662-020-02778-8"
+       },
+       "source": "https://link.springer.com/article/10.1186/s13662-020-02778-8",
+       "quote": "2020 正式版 Theorem 2.7 仍将两处求和上限写为 n 和 n−1，但紧前的正确推导(2.19)上限为 n+1。取 n=0、λ=k=1，左边1、右边两个空和均0。明确是上限笔误。"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Instance: lambda=1, k=1, n=0\nDhat values from generating function (first 3): [Fraction(1, 1), Fraction(0, 1), Fraction(0, 1)]\nLHS lambda^n/(n+1)^k = 1\nFirst RHS sum (m=1..0, empty when n=0) = 0\nSecond RHS sum (m=0..-1, empty when n=0) = 0\nThe printed equalities would require LHS = first RHS, but they differ.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import factorial\n\n# Counterexample instance from the Lean refutation: lambda=1, k=1, n=0.\nlam = 1\nk = 1\nn = 0\nN = 6\n\n\ndef series_mul(a, b, N):\n    c = [Fraction(0)] * (N + 1)\n    for i in range(N + 1):\n        if a[i] == 0:\n            continue\n        for j in range(N + 1 - i):\n            if b[j] != 0:\n                c[i + j] += a[i] * b[j]\n    return c\n\n\ndef series_pow(a, p, N):\n    result = [Fraction(0)] * (N + 1)\n    result[0] = Fraction(1)\n    for _ in range(p):\n        result = series_mul(result, a, N)\n    return result\n\n\ndef dhat_values(lam_, k_, N):\n    \"\"\"Coefficients from the paper's definition\n    sum_n Dhat_{n,lambda}^{(k)} t^n/n! = 1/(lambda*t) * Ei_k(lambda*log(1+t)),\n    Ei_k(x) = sum_{m>=1} x^m/((m-1)! m^k).\"\"\"\n    lam_f = Fraction(lam_)\n    # log(1+t) = sum_{j>=1} (-1)^(j-1) t^j/j\n    log_s = [Fraction(0)] * (N + 2)\n    for j in range(1, N + 2):\n        log_s[j] = Fraction((-1) ** (j - 1), j)\n    scaled = [lam_f * c for c in log_s]\n    ei = [Fraction(0)] * (N + 2)\n    for m in range(1, N + 2):\n        p = series_pow(scaled, m, N + 1)\n        denom = Fraction(factorial(m - 1) * (m ** k_))\n        for i in range(N + 2):\n            ei[i] += p[i] / denom\n    out = []\n    for nn in range(N + 1):\n        g = ei[nn + 1] / lam_f  # divide Ei_k(lambda*log(1+t)) by lambda*t\n        out.append(g * factorial(nn))\n    return out\n\n\ndef stirling2(nn, kk):\n    \"\"\"Unsigned Stirling numbers of the second kind S2(nn,kk).\"\"\"\n    if kk < 0 or kk > nn:\n        return Fraction(0)\n    table = [Fraction(0)] * (nn + 1)\n    table[0] = Fraction(1)\n    for i in range(1, nn + 1):\n        new = [Fraction(0)] * (nn + 1)\n        for j in range(1, i + 1):\n            new[j] = j * table[j] + table[j - 1]\n        table = new\n    return table[kk] if nn > 0 else Fraction(1)\n\n\ndhat = dhat_values(lam, k, N)\n\n# Printed statement (Theorem 7 / Theorem 2.7):\n# lambda^n/(n+1)^k\n#   = 1/(n+1) * sum_{m=1}^n m * Dhat_{m-1,lambda}^{(k)} * S2(n+1,m)\n#   = 1/(n+1) * sum_{m=0}^{n-1} (m+1) * Dhat_{m,lambda}^{(k)} * S2(n+1,m+1)\nlhs = Fraction(lam) ** n / Fraction(n + 1) ** k\n\nrhs1 = Fraction(1, n + 1) * sum(\n    Fraction(m) * dhat[m - 1] * stirling2(n + 1, m)\n    for m in range(1, n + 1)\n)\nrhs2 = Fraction(1, n + 1) * sum(\n    Fraction(m + 1) * dhat[m] * stirling2(n + 1, m + 1)\n    for m in range(0, n)\n)\n\nprint(f\"Instance: lambda={lam}, k={k}, n={n}\")\nprint(f\"Dhat values from generating function (first 3): {dhat[:3]}\")\nprint(f\"LHS lambda^n/(n+1)^k = {lhs}\")\nprint(\n    f\"First RHS sum (m=1..{n}, empty when n=0) = {rhs1}\"\n)\nprint(\n    f\"Second RHS sum (m=0..{n-1}, empty when n=0) = {rhs2}\"\n)\nprint(\"The printed equalities would require LHS = first RHS, but they differ.\")\n\nif lhs != rhs1 or rhs1 != rhs2:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "n=0、λ=k=1 时，定理右边的和为空等于0，左边1；前面的式(2.19)给出了正确的求和上限 n+1。",
+      "at": "2026-12-12T10:55:03Z",
+      "passed": true,
+      "publish_at": "2026-12-12T10:55:03Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
     }
    ]
   },
