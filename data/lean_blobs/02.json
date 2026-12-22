@@ -51851,7 +51851,13 @@
   },
   "A9079.claim_1": {
    "original": "Assume that the Q-function is represented as a linear function of given state-action feature vectors $\\mathbf{F}$, i.e., $Q(s, a) = w^T \\mathbf{F}(s, a)$. Let $D = \\operatorname{diag}(d^{\\pi_\\beta}(\\mathbf{s}) \\pi_\\beta(\\mathbf{a}|\\mathbf{s}))$ denote the diagonal matrix with data density, and assume that $\\mathbf{F}^T D \\mathbf{F}$ is invertible. Then, the expected value of the policy under Q-value from Eqn (2) at iteration $k+1$, $\\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{a})}[\\hat{V}^{k+1}(\\mathbf{s})] = \\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{s}), \\pi(\\mathbf{a}|\\mathbf{s})}[\\hat{Q}^{k+1}(\\mathbf{s}, \\mathbf{a})]$, lower-bounds the corresponding tabular value, $\\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{s})}[V^{k+1}(\\mathbf{s})] = \\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{s}), \\pi(\\mathbf{a}|\\mathbf{s})}[Q^{k+1}(\\mathbf{s}, \\mathbf{a})]$, if $\\alpha_k \\geq \\max\\left(\\frac{D^T[\\mathbf{F}(\\mathbf{F}^T D \\mathbf{F})^{-1}\\mathbf{F}^T - I]((\\mathcal{B}^\\pi \\hat{Q}^k)(\\mathbf{s}, \\mathbf{a}))}{D^T[\\mathbf{F}(\\mathbf{F}^T D \\mathbf{F})^{-1}\\mathbf{F}^T](D[\\frac{\\pi(\\mathbf{a}|\\mathbf{s}) - \\pi_\\beta(\\mathbf{a}|\\mathbf{s})}{\\pi_\\beta(\\mathbf{a}|\\mathbf{s})}])}, 0\\right)$.",
-   "plain": "在线性函数逼近 $Q(s,a)=w^T \\mathbf{F}(s,a)$ 下，取行为策略 $\\pi_\\beta$ 的真实折扣状态占用分布 $d^{\\pi_\\beta}$ 及数据密度对角矩阵 $D=\\operatorname{diag}(d^{\\pi_\\beta}(s)\\pi_\\beta(a|s))$，并假设 $\\mathbf{F}^T D \\mathbf{F}$ 可逆且印刷阈值分母非零。从同一线性初值 $q_0=\\mathbf{F} w_0$ 出发，记第 $j$ 步线性 CQL 迭代为 $\\hat{Q}^j$、精确表格 Bellman 迭代为 $Q^j$。若对所有 $j \\le k$ 均有 $\\alpha_j \\ge \\max(\\text{分子}/\\text{分母}, 0)$（分子分母均按印刷版矩阵公式与 $D^T$ 标量加权转写，并加分母非零前提避免 Lean 的 $x/0=0$ 陷阱），则第 $k+1$ 步在 $d^{\\pi_\\beta}(s)\\pi(a|s)$ 下的期望线性 CQL 值不超过精确表格期望值。"
+   "plain": "在线性函数逼近 $Q(s,a)=w^T \\mathbf{F}(s,a)$ 下，取行为策略 $\\pi_\\beta$ 的真实折扣状态占用分布 $d^{\\pi_\\beta}$ 及数据密度对角矩阵 $D=\\operatorname{diag}(d^{\\pi_\\beta}(s)\\pi_\\beta(a|s))$，并假设 $\\mathbf{F}^T D \\mathbf{F}$ 可逆且印刷阈值分母非零。从同一线性初值 $q_0=\\mathbf{F} w_0$ 出发，记第 $j$ 步线性 CQL 迭代为 $\\hat{Q}^j$、精确表格 Bellman 迭代为 $Q^j$。若对所有 $j \\le k$ 均有 $\\alpha_j \\ge \\max(\\text{分子}/\\text{分母}, 0)$（分子分母均按印刷版矩阵公式与 $D^T$ 标量加权转写，并加分母非零前提避免 Lean 的 $x/0=0$ 陷阱），则第 $k+1$ 步在 $d^{\\pi_\\beta}(s)\\pi(a|s)$ 下的期望线性 CQL 值不超过精确表格期望值。",
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9083.claim_2": {
    "original": "For any constant $\\beta_1, \\beta_2 \\in [0,1)$ such that $\\beta_1 < \\sqrt{\\beta_2}$, there is an online convex optimization problem where $\\adam$ has non-zero average regret i.e., $R_T/T \\nrightarrow 0$ as $T \\rightarrow \\infty$.",
