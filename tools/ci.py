@@ -640,9 +640,22 @@ def equivalent(c, claims):
     return False
 
 
+PCC_OK_ACTIONS = ('CLEAN_EXACT', 'VALID_WITH_ANNOTATED_REPAIR')
+
+
+def pcc_passed(c):
+    """命题已通过 PCC v5.1 语义忠实度直审放行（核对 Lean 语义忠实即可放行，无需盲写第二版）。"""
+    return any(
+        r.get('verdict') == 'ok'
+        and str(r.get('pcc_version') or '') == '5.1'
+        and str(r.get('pcc_action') or '') in PCC_OK_ACTIONS
+        for r in c.get('reviews') or ()
+    )
+
+
 def lean_confirmed(c, claims):
-    """命题已冻结并被 Lean 证伪，且另一人独立写的形式化与它被证明等价（对方那条也没作废）。claims 是 lean.json 的 claims。"""
-    return c.get('status') == 'refuted' and equivalent(c, claims)
+    """命题已冻结并被 Lean 证伪，且经独立等价或 PCC v5.1 语义忠实度复核通过。claims 是 lean.json 的 claims。"""
+    return c.get('status') == 'refuted' and (equivalent(c, claims) or pcc_passed(c))
 
 
 def equiv_module(e):
@@ -672,6 +685,12 @@ def problem_confirmed_at(c, claims, *, require_both=False):
         at = e.get('at') or _legacy_equiv_times().get(equiv_module(e))
         if at:
             times.append(at.replace(' ', 'T'))
+    for r in c.get('reviews') or []:
+        if (r.get('verdict') == 'ok'
+                and str(r.get('pcc_version') or '') == '5.1'
+                and str(r.get('pcc_action') or '') in PCC_OK_ACTIONS
+                and r.get('at')):
+            times.append(str(r['at']).replace(' ', 'T'))
     if require_both and (not result or not times):
         return ''
     return max(result, min(times, default=''))
@@ -699,7 +718,7 @@ def claim_view(c, claims):
             step = 'corrected'
         else:
             step = 'gate_failed' if j else 'gate_wait'
-    return dict(equiv=equivalent(c, claims), confirmed=conf, public=pub, step=step)
+    return dict(equiv=equivalent(c, claims) or pcc_passed(c), confirmed=conf, public=pub, step=step)
 
 
 def lean_status(lead, claims):

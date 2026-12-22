@@ -401,6 +401,65 @@ class TestDeskAndAiDeskHooks(unittest.TestCase):
         self.assertIn('PCC v5.1', llms_txt)
         self.assertIn('-- [REPAIR]', llms_txt)
 
+    def test_pcc_v51_direct_release_without_blind_second(self):
+        import ci, lean_desk
+        now = ci.now()
+        s = {
+            'forms': {
+                'A100': {
+                    'id': 'A100', 'paper': '2501.00001', 'user': 'alice', 'issue': 100,
+                    'at': now, 'version': 'v1', 'skipped': [], 'review_first': True, 'package': True,
+                },
+            },
+            'claims': {
+                'A100.claim_1': {
+                    'id': 'A100.claim_1', 'form': 'A100', 'paper': '2501.00001', 'user': 'alice',
+                    'label': 'Theorem 1', 'original': 'stmt 1', 'plain': 'plain 1',
+                    'status': 'pending', 'reviews': [], 'equiv': [], 'reports': [], 'result': None,
+                },
+                'A100.claim_2': {
+                    'id': 'A100.claim_2', 'form': 'A100', 'paper': '2501.00001', 'user': 'alice',
+                    'label': 'Theorem 2', 'original': 'stmt 2', 'plain': 'plain 2',
+                    'status': 'pending', 'reviews': [], 'equiv': [], 'reports': [], 'result': None,
+                    'attached': {'kind': 'refute', 'user': 'alice', 'issue': 100, 'module': 'Audit.A100', 'name': 'refute_claim_2'},
+                },
+                'A100.claim_3': {
+                    'id': 'A100.claim_3', 'form': 'A100', 'paper': '2501.00001', 'user': 'alice',
+                    'label': 'Theorem 3', 'original': 'stmt 3', 'plain': 'plain 3',
+                    'status': 'pending', 'reviews': [], 'equiv': [], 'reports': [], 'result': None,
+                },
+            },
+        }
+        # PCC v5.1 ok releases pending directly without blind second/equiv; problem disputes it
+        res = {
+            'kind': 'review',
+            'form': 'A100',
+            'reviews': {
+                'claim_1': pcc_v51.to_desk_review_entry({
+                    'production_action': 'CLEAN_EXACT', 'faithfulness_verdict': 'VALID_PROOF',
+                    'material_repairs': [], 'repairs_annotated': True, 'consensus_votes': 1, 'confidence': 'HIGH',
+                }),
+                'claim_2': pcc_v51.to_desk_review_entry({
+                    'production_action': 'VALID_WITH_ANNOTATED_REPAIR', 'faithfulness_verdict': 'VALID_REFUTATION',
+                    'material_repairs': ['added x > 0'], 'repairs_annotated': True, 'consensus_votes': 2, 'confidence': 'HIGH',
+                }),
+                'claim_3': pcc_v51.to_desk_review_entry({
+                    'production_action': 'MISFORMALIZED', 'faithfulness_verdict': 'MISFORMALIZED_PROOF',
+                    'material_repairs': [], 'repairs_annotated': False, 'consensus_votes': 1, 'confidence': 'HIGH',
+                }),
+            },
+        }
+        lean_desk.apply_ai(s, res, write=False)
+        c1, c2, c3 = s['claims']['A100.claim_1'], s['claims']['A100.claim_2'], s['claims']['A100.claim_3']
+        self.assertEqual(c1['status'], 'frozen')
+        self.assertTrue(ci.pcc_passed(c1))
+        self.assertTrue(lean_desk.second_done(s, c1))
+        self.assertEqual(c2['status'], 'refuted')
+        self.assertTrue(ci.lean_confirmed(c2, s['claims']))
+        self.assertTrue(bool(ci.problem_confirmed_at(c2, s['claims'], require_both=True)))
+        self.assertEqual(c3['status'], 'disputed')
+        self.assertFalse(ci.pcc_passed(c3))
+
 
 if __name__ == '__main__':
     unittest.main()
