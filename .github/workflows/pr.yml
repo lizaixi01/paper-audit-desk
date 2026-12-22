@@ -34,6 +34,8 @@ jobs:
           python tools/guard_pr.py "$title" < "$RUNNER_TEMP/files.txt"
       - name: compile
         run: python -m py_compile tools/*.py
+      - name: check independent judge votes
+        run: python tools/judge_votes.py
       - name: unit tests (bot, desk CLI, Lean flow; the Lean compile test is skipped here)
         run: python -m unittest discover -s tools -p 'test_*.py'
 

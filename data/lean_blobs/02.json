@@ -3002,10 +3002,6 @@
      {
       "severity": "笔误",
       "reason": "Lemma 3.10 in if4inter.tex claims that the symmetric difference A − σAσᵀ has rank 2, but the zero matrix (or any matrix invariant under σ) gives rank 0, as the Lean refutation demonstrates. The lemma’s own block-matrix argument establishes only that the rank is at most 2, and its later use in the proof of Lemma 3.11 requires only a trace-zero difference expressible as bbᵀ − aaᵀ. Thus the intended statement is obtained by changing “rank 2” to “rank at most 2.”"
-     },
-     {
-      "severity": "笔误",
-      "reason": "Lemma \\ref{lem:rank2} as printed claims rank exactly 2, which fails e.g. for A=0, but its proof displays A-\\sigma A\\sigma^T with all rows in the span of the first row and (1,-1,0,\\ldots,0), establishing the true statement rank \\le 2 and trace 0. The only later use, in the proof of Lemma \\ref{lem:rswap}, writes \\sigma A_1\\sigma^T-A_1=-aa^T+bb^T and applies rank-1 interlacing; this requires only rank \\le2 and trace 0, with a or b allowed to be zero in the lower-rank cases. Thus the equality is an overstatement/missing lower-rank cases, not a dependence on the false exact-rank claim."
      }
     ],
     "version": {
@@ -3020,8 +3016,46 @@
     "fact": "按论文第 3 节的引理 3.10，在 d=2、A 为 2×2 零矩阵且 σ 交换第 1、2 个坐标时，A-σAσ^T 的秩应为 2，实际是 0。",
     "at": "2026-12-11T21:45:46Z",
     "passed": true,
-    "publish_at": "2026-12-18T21:45:46Z"
-   }
+    "publish_at": "2026-12-18T21:45:46Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Lemma 3.10 in if4inter.tex claims that the symmetric difference A − σAσᵀ has rank 2, but the zero matrix (or any matrix invariant under σ) gives rank 0, as the Lean refutation demonstrates. The lemma’s own block-matrix argument establishes only that the rank is at most 2, and its later use in the proof of Lemma 3.11 requires only a trace-zero difference expressible as bbᵀ − aaᵀ. Thus the intended statement is obtained by changing “rank 2” to “rank at most 2.”"
+       },
+       {
+        "severity": "笔误",
+        "reason": "Lemma \\ref{lem:rank2} as printed claims rank exactly 2, which fails e.g. for A=0, but its proof displays A-\\sigma A\\sigma^T with all rows in the span of the first row and (1,-1,0,\\ldots,0), establishing the true statement rank \\le 2 and trace 0. The only later use, in the proof of Lemma \\ref{lem:rswap}, writes \\sigma A_1\\sigma^T-A_1=-aa^T+bb^T and applies rank-1 interlacing; this requires only rank \\le2 and trace 0, with a or b allowed to be zero in the lower-rank cases. Thus the equality is an overstatement/missing lower-rank cases, not a dependence on the false exact-rank claim."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "d = 2\nA = [['0', '0'], ['0', '0']] (symmetric)\nsigma (swap of coordinates 0 and 1) = [['0', '1'], ['1', '0']]\nsigma * A * sigma^T = [['0', '0'], ['0', '0']]\nA - sigma * A * sigma^T = [['0', '0'], ['0', '0']]\ntrace(A - sigma * A * sigma^T) = 0\nrank(A - sigma * A * sigma^T) = 0\nPrinted lemma predicts rank 2 and trace 0; actual rank is 0 and actual trace is 0\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef transpose(M):\n    return [list(row) for row in zip(*M)]\n\ndef matmul(A, B):\n    n = len(A)\n    p = len(B[0])\n    k = len(B)\n    C = [[Fraction(0)] * p for _ in range(n)]\n    for i in range(n):\n        for t in range(k):\n            if A[i][t] != 0:\n                for j in range(p):\n                    C[i][j] += A[i][t] * B[t][j]\n    return C\n\ndef rank_fraction(M):\n    A = [row[:] for row in M]\n    nrows = len(A)\n    ncols = len(A[0]) if nrows else 0\n    r = 0\n    for c in range(ncols):\n        pivot = None\n        for i in range(r, nrows):\n            if A[i][c] != 0:\n                pivot = i\n                break\n        if pivot is None:\n            continue\n        A[r], A[pivot] = A[pivot], A[r]\n        piv = A[r][c]\n        A[r] = [x / piv for x in A[r]]\n        for i in range(nrows):\n            if i != r and A[i][c] != 0:\n                factor = A[i][c]\n                A[i] = [A[i][j] - factor * A[r][j] for j in range(ncols)]\n        r += 1\n        if r == nrows:\n            break\n    return r\n\n# Instance from the refutation: d = 2, A = 0, sigma swaps indices 0 and 1.\nd = 2\nA = [[Fraction(0), Fraction(0)],\n     [Fraction(0), Fraction(0)]]\n\n# Permutation matrix of the transposition (0 1), so sigma^T = sigma.\nsigma = [[Fraction(0), Fraction(1)],\n         [Fraction(1), Fraction(0)]]\n\nassert all(A[i][j] == A[j][i] for i in range(d) for j in range(d)), \"A must be symmetric\"\n\nsigma_A_sigmaT = matmul(matmul(sigma, A), transpose(sigma))\n\nD = [[A[i][j] - sigma_A_sigmaT[i][j] for j in range(d)] for i in range(d)]\ntrace_D = sum(D[i][i] for i in range(d))\nrank_D = rank_fraction(D)\n\nprint(\"d =\", d)\nprint(\"A =\", [[str(x) for x in row] for row in A], \"(symmetric)\")\nprint(\"sigma (swap of coordinates 0 and 1) =\", [[str(x) for x in row] for row in sigma])\nprint(\"sigma * A * sigma^T =\", [[str(x) for x in row] for row in sigma_A_sigmaT])\nprint(\"A - sigma * A * sigma^T =\", [[str(x) for x in row] for row in D])\nprint(\"trace(A - sigma * A * sigma^T) =\", trace_D)\nprint(\"rank(A - sigma * A * sigma^T) =\", rank_D)\nprint(\"Printed lemma predicts rank 2 and trace 0; actual rank is\", rank_D, \"and actual trace is\", trace_D)\n\nif rank_D == 2 and trace_D == 0:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"CONFIRMED\")"
+      },
+      "fact": "按论文第 3 节的引理 3.10，在 d=2、A 为 2×2 零矩阵且 σ 交换第 1、2 个坐标时，A-σAσ^T 的秩应为 2，实际是 0。",
+      "at": "2026-12-11T21:45:46Z",
+      "passed": true,
+      "publish_at": "2026-12-18T21:45:46Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1729.claim_1": {
    "original": "\\(ar(K_n,F)\\geq\\max\\{\\binom{\\sum_i p_i-2}{2}+1,\\,sn-\\binom{s+1}{2}+r\\}\\) for \\(n\\geq\\sum_i p_i\\), \\(k\\geq2\\), \\(p_i\\geq2\\).",
@@ -3087,10 +3121,6 @@
      {
       "severity": "笔误",
       "reason": "Equation (2.2) prints a_1^i, b_1^i and (a_1·b_1)^i in the three numerators, whereas the numerator weights x_1, y_1 and x_1y_1 are required by the definition in Equation (2.1). The intended quasi-shuffle identity is confirmed by the subsequent stuffle examples in Section 7.1, which use products of the argument weights. Thus the formalisation faithfully exposes a typesetting slip, not a substantive mathematical error."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Equation (2.2), labelled SSsumproduct, prints the quasi-shuffle numerators as a_1^i, b_1^i and (a_1 b_1)^i, whereas the true identity from the definition (2.1) and Moch et al. has x_1^i, y_1^i and (x_1 y_1)^i; the a_i/b_i are the exponents, not the weights. Later uses in the paper employ the corrected form, e.g. extracting a leading S_a(b;n) giving merged weights b/2 and b/3, and S_{1,3}(1/2,1/2;n) = -S_{3,1}(1/2,1/2;n)+S_1(1/2;n)S_3(1/2;n)+S_4(1/4;n), with 1/4=(1/2)(1/2). Thus the argument and applications depend on the true quasi-shuffle relation, not on the misprinted numerators."
      }
     ],
     "version": {
@@ -3105,12 +3135,50 @@
     "fact": "",
     "at": "2026-12-11T21:45:46Z",
     "passed": true,
-    "publish_at": "2026-12-18T21:45:46Z"
+    "publish_at": "2026-12-18T21:45:46Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Equation (2.2) prints a_1^i, b_1^i and (a_1·b_1)^i in the three numerators, whereas the numerator weights x_1, y_1 and x_1y_1 are required by the definition in Equation (2.1). The intended quasi-shuffle identity is confirmed by the subsequent stuffle examples in Section 7.1, which use products of the argument weights. Thus the formalisation faithfully exposes a typesetting slip, not a substantive mathematical error."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Equation (2.2), labelled SSsumproduct, prints the quasi-shuffle numerators as a_1^i, b_1^i and (a_1 b_1)^i, whereas the true identity from the definition (2.1) and Moch et al. has x_1^i, y_1^i and (x_1 y_1)^i; the a_i/b_i are the exponents, not the weights. Later uses in the paper employ the corrected form, e.g. extracting a leading S_a(b;n) giving merged weights b/2 and b/3, and S_{1,3}(1/2,1/2;n) = -S_{3,1}(1/2,1/2;n)+S_1(1/2;n)S_3(1/2;n)+S_4(1/4;n), with 1/4=(1/2)(1/2). Thus the argument and applications depend on the true quasi-shuffle relation, not on the misprinted numerators."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n=1, a1=1, b1=1, x1=2, y1=2, tails empty\nS_{a1}{x1;n} = S_1(2;1) = 2\nS_{b1}{y1;n} = S_1(2;1) = 2\nLeft-hand side = 2 * 2 = 4\nRight-hand side (printed, bases a1,b1,a1*b1) = 3\nLeft-hand side != right-hand side: 4 != 3\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\n\ndef s_sum(letters, n):\n    \"\"\"S-sum S_{a1,...,ak}{x1,...,xk;n} per the paper's definition.\n\n    letters = [(a1, x1), ..., (ak, xk)], with a_i positive integers\n    and x_i nonzero rationals.  Empty list gives 1.\n    \"\"\"\n    if not letters:\n        return Fraction(1)\n    a1, x1 = letters[0]\n    total = Fraction(0)\n    for i in range(1, n + 1):\n        total += (x1 ** i) / Fraction(i ** a1) * s_sum(letters[1:], i)\n    return total\n\n\ndef main():\n    # Counterexample instance from the refutation:\n    # n = 1, a1 = 1, b1 = 1, x1 = 2, y1 = 2, remaining tails empty.\n    n = 1\n    a1, b1 = 1, 1\n    x1, y1 = Fraction(2), Fraction(2)\n    tail_a = []\n    tail_b = []\n\n    letters_a = [(a1, x1)] + tail_a\n    letters_b = [(b1, y1)] + tail_b\n\n    # Left-hand side: product of the two S-sums at n.\n    lhs_a = s_sum(letters_a, n)\n    lhs_b = s_sum(letters_b, n)\n    lhs = lhs_a * lhs_b\n\n    # Right-hand side exactly as printed in Equation (2.2):\n    # numerator bases are a1, b1 and a1*b1 (not x1, y1, x1*y1).\n    rhs = Fraction(0)\n    for i in range(1, n + 1):\n        term1 = (Fraction(a1) ** i) / Fraction(i ** a1) \\\n            * s_sum(tail_a, i) * s_sum(letters_b, i)\n        term2 = (Fraction(b1) ** i) / Fraction(i ** b1) \\\n            * s_sum(letters_a, i) * s_sum(tail_b, i)\n        term3 = (Fraction(a1 * b1) ** i) / Fraction(i ** (a1 + b1)) \\\n            * s_sum(tail_a, i) * s_sum(tail_b, i)\n        rhs += term1 + term2 - term3\n\n    print(f\"n={n}, a1={a1}, b1={b1}, x1={x1}, y1={y1}, tails empty\")\n    print(f\"S_{{a1}}{{x1;n}} = S_1(2;{n}) = {lhs_a}\")\n    print(f\"S_{{b1}}{{y1;n}} = S_1(2;{n}) = {lhs_b}\")\n    print(f\"Left-hand side = {lhs_a} * {lhs_b} = {lhs}\")\n    print(f\"Right-hand side (printed, bases a1,b1,a1*b1) = {rhs}\")\n    print(f\"Left-hand side != right-hand side: {lhs} != {rhs}\")\n\n    if lhs != rhs:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-11T21:45:46Z",
+      "passed": true,
+      "publish_at": "2026-12-18T21:45:46Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1734.claim_1": {
    "original": "the new graph \\(G'\\) has still no copy of \\(K_{r+1}\\).",
@@ -4508,10 +4576,6 @@
      {
       "severity": "笔误",
       "reason": "In Theorem 1.2, equation (1.11), the final Bell-polynomial argument is printed as \\(-\\cos[x+(m-k)\\pi/2]\\). The proof immediately following (1.11) instead sets \\(x_m=\\sin(x+m\\pi/2)\\), so the correct final argument is \\(\\sin[x+(m-k)\\pi/2]\\); the same slip appears in the introductory display. This agrees with the generating-function derivation and the subsequent application to cotangent derivatives, indicating a trigonometric-symbol/argument misprint rather than a false intended theorem."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof of Theorem 1.2, taking x_m=sin(x+mπ/2) in the generating identity gives the last Bell argument x_{m-k+1}=sin(x+(m-k+1)π/2)=+cos(x+(m-k)π/2), and differentiating in t and letting t→0 proves the stated right-hand side for this corrected list; the minus sign in (1.11) is a transcription sign error. Later, the cotangent derivation writes the Bell arguments ending in -sin[t+(n-k)π/2], i.e. the correct derivative list for m=n+1, not the printed -cos form, so (1.13) does not depend on the false printed final argument."
      }
     ],
     "version": {
@@ -4526,7 +4590,10 @@
     "fact": "",
     "at": "2026-12-12T12:31:19Z",
     "passed": true,
-    "publish_at": "2026-12-12T12:31:19Z"
+    "publish_at": "2026-12-12T12:31:19Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "second_hint": "- Lean bellPoly does not encode the paper's Bell polynomial B_{m,k} used in (1.10)-(1.11) (equations bell-sin-eq and bell-sin=ans in Theorem 1.2). The paper defines B_{n,k}(x_1,...,x_{n-k+1}) as the sum over l_q with sum q*l_q=n and sum l_q=k of n!/prod(l_q!) * prod((x_q/q!)^{l_q}), in the Bell-polynomial definition preceding Theorem 1.1. Lean instead sums over ordered compositions/parts-tuples via compositions m k r, so a given l-vector is counted once for each distinct ordering of its parts (e.g. for m=3,k=2 the tuples [1,2] and [2,1] both occur), and tuples containing 0 parts, corresponding t",
    "ai_equiv": {
@@ -4557,7 +4624,42 @@
      }
     ],
     "at": "2026-12-16T04:04:09Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Theorem 1.2, equation (1.11), the final Bell-polynomial argument is printed as \\(-\\cos[x+(m-k)\\pi/2]\\). The proof immediately following (1.11) instead sets \\(x_m=\\sin(x+m\\pi/2)\\), so the correct final argument is \\(\\sin[x+(m-k)\\pi/2]\\); the same slip appears in the introductory display. This agrees with the generating-function derivation and the subsequent application to cotangent derivatives, indicating a trigonometric-symbol/argument misprint rather than a false intended theorem."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Theorem 1.2, taking x_m=sin(x+mπ/2) in the generating identity gives the last Bell argument x_{m-k+1}=sin(x+(m-k+1)π/2)=+cos(x+(m-k)π/2), and differentiating in t and letting t→0 proves the stated right-hand side for this corrected list; the minus sign in (1.11) is a transcription sign error. Later, the cotangent derivation writes the Bell arguments ending in -sin[t+(n-k)π/2], i.e. the correct derivative list for m=n+1, not the printed -cos form, so (1.13) does not depend on the false printed final argument."
+       }
+      ],
+      "version": {
+       "latest": "v5",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Instance: (1.11) with m=6, k=1, x=pi/2\nPrinted Bell arguments x_1..x_6 = ['0', '-1', '0', '1', '0', '1']\nLeft side B_6,1(printed arguments) = 1\nRight side of (1.11) = -1\nPrinted last argument is -cos(pi/2+5pi/2) = -cos(3pi) = 1,\nwhereas the right-hand sum gives -1; hence the two sides differ.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import factorial\n\ndef cos_half(t):\n    # cos(t*pi/2) for integer t, exact\n    return {0: 1, 1: 0, 2: -1, 3: 0}[t % 4]\n\ndef sin_half(t):\n    # sin(t*pi/2) for integer t, exact\n    return {0: 0, 1: 1, 2: 0, 3: -1}[t % 4]\n\ndef bell_paper(m, k, args):\n    # Paper definition:\n    # B_{m,k}(x_1,...,x_{m-k+1}) =\n    # sum over l_q>=0 with sum l_q=k, sum q*l_q=m of\n    #   m! / prod l_q! * prod (x_q/q!)^{l_q}\n    n_arg = m - k + 1\n    total = Fraction(0)\n\n    def rec(pos, rem_k, rem_m, chosen):\n        nonlocal total\n        if pos == n_arg:\n            if rem_k == 0 and rem_m == 0:\n                term = Fraction(factorial(m), 1)\n                for qi, lq in enumerate(chosen, start=1):\n                    term /= factorial(lq)\n                    if lq:\n                        term *= (args[qi - 1] / factorial(qi)) ** lq\n                total += term\n            return\n        q = pos + 1\n        for lq in range(rem_k + 1):\n            if lq * q > rem_m:\n                break\n            chosen.append(lq)\n            rec(pos + 1, rem_k - lq, rem_m - lq * q, chosen)\n            chosen.pop()\n\n    rec(0, k, m, [])\n    return total\n\ndef main():\n    # Counterexample instance from the Lean refutation of (1.11):\n    # m=6, k=1, x=pi/2.  Here x is 1*(pi/2).\n    m, k = 6, 1\n    x_coeff = 1          # x = pi/2\n    sin_x = Fraction(sin_half(x_coeff))  # sin(pi/2)=1\n\n    # Printed arguments in (1.11):\n    # (cos x, -sin x, -cos x, sin x, ..., -cos[x+(m-k)pi/2])\n    # The first m-k arguments are cos[x+(j-1)pi/2], j=1..m-k;\n    # the last (j=m-k+1) is printed as -cos[x+(m-k)pi/2].\n    args = []\n    for j in range(1, m - k + 2):  # j=1..m-k+1\n        if j == m - k + 1:\n            v = -cos_half(x_coeff + (m - k))\n        else:\n            v = cos_half(x_coeff + (j - 1))\n        args.append(Fraction(v))\n\n    lhs = bell_paper(m, k, args)\n\n    # RHS of printed (1.11):\n    # (-1)^k/k! * sin^k x * sum_{l=0}^k 1/2^l C(k,l)/sin^l x *\n    #   sum_{q=0}^l (-1)^q C(l,q)(2q-l)^m cos[(m-l)pi/2+(2q-l)x]\n    from math import comb\n    rhs_sum = Fraction(0)\n    for l in range(k + 1):\n        inner = Fraction(0)\n        for q in range(l + 1):\n            coeff = ((-1) ** q) * comb(l, q) * ((2 * q - l) ** m)\n            # angle coefficient of pi/2: (m-l) + (2q-l)*x_coeff\n            c = cos_half((m - l) + (2 * q - l) * x_coeff)\n            inner += Fraction(coeff * c, 1)\n        rhs_sum += Fraction(comb(k, l), 2 ** l) * inner / (sin_x ** l)\n\n    rhs = Fraction((-1) ** k, factorial(k)) * (sin_x ** k) * rhs_sum\n\n    print(f\"Instance: (1.11) with m={m}, k={k}, x=pi/2\")\n    print(f\"Printed Bell arguments x_1..x_{m-k+1} = {[str(a) for a in args]}\")\n    print(f\"Left side B_6,1(printed arguments) = {lhs}\")\n    print(f\"Right side of (1.11) = {rhs}\")\n    print(\"Printed last argument is -cos(pi/2+5pi/2) = -cos(3pi) = 1,\")\n    print(\"whereas the right-hand sum gives -1; hence the two sides differ.\")\n\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T12:31:19Z",
+      "passed": true,
+      "publish_at": "2026-12-12T12:31:19Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2515.claim_6": {
    "original": "For N∈ℕ, n∈ℤ₊, Hₙ⁽ᴺ⁾(x|u)=N((1−u)/u)^(N−1) Σ_{k=0}^{N−1} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} 1/(ℓ₁ℓ₂⋯ℓₖ₊₁) Σ_{m=0}^n binom(n,m) H_{m+k}(u)x^(n−m).",
@@ -31356,29 +31458,9 @@
    "judge": {
     "severity": "轻微",
     "agree": false,
-    "tiebreak": true,
+    "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Theorem 2.2 is one of the main theorems of the paper (computing the c-differential spectrum of x^((p^n+1)/2) for c = -1 over F_{p^n}, p odd, n >= 1). For eta(-1) = -1, the proof separates b = 1, b = -1, and b != +-1, assigning them multiplicities (p^n+5)/4, (p^n+1)/4, and 2, respectively. However, the theorem omits the boundary condition p^n > 7: when p^n = 7, (p^n+1)/4 = 2 coincides with 2, so _c\\omega_2 is 2 rather than (p^n-3)/4 = 1 (and similarly for p^n = 3, (p^n+5)/4 = 2 coincides with 2). Because Theorem 2.2 itself is a main theorem and its stated formula is false for p^n in {3, 7} without restricting p^n > 7 or merging the colliding terms, this is a substantive error (实质性).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2.2 (lines 310–312 of 2210.12249.txt) is one of the main results computing the c-differential spectrum for c = -1, and its printed statement omits small-field boundary handling rather than suffering a mere typo (its proof in lines 376–398 treats {b = 1}, {b = -1}, and {b ≠ ±1 with 2 solutions} as always having distinct solution counts). However, it fails only in the two boundary cases p^n = 3 and p^n = 7 when η(-1) = -1: at p^n = 7 (used in refute_claim_2), (p^n+1)/4 = 2 collides with index 2 so cOmega (-1) 2 = 2 rather than 1; at p^n = 3, (p^n-3)/4 = 0 vanishes and (p^n+5)/4 = 2 gives cOmega (-1) 2 = 1. For all other odd prime powers p^n ∉ {3, 7}, the formula holds verbatim, and Corollary 2.3 remains true even at p^n = 3 and 7. Because it fails only in two finite boundary cases and the paper's main contribution for c = -1 survives intact, this is 轻微 (minor).",
-      "severity": "轻微",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     },
-     {
-      "reason": "Theorem 2.2 (lines 310–312 of 2210.12249.txt) omits small-field boundary handling rather than suffering a mere typo: its proof (lines 376–398) assumes the multiplicities 2, (p^n+1)/4, and (p^n+5)/4 are always distinct and (p^n-3)/4 > 0. However, the formula holds verbatim for all odd prime powers p^n with eta(-1) = 1 and for all p^n > 7 with eta(-1) = -1, failing only in the two finite boundary cases p^n = 3 (where (p^n-3)/4 = 0 and (p^n+5)/4 = 2) and p^n = 7 (where (p^n+1)/4 = 2 collides with index 2, making _c\\omega_2 = 2 rather than 1). Corollary 2.3 still holds at p^n = 3 and 7, no other theorem depends on Theorem 2.2, and the paper's main contribution for c = -1 survives intact; under the severity criteria (failing only in degenerate/boundary cases, and choosing the milder level when between two levels), this is 轻微.",
-      "severity": "轻微",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash",
-      "tiebreak": true
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -31391,8 +31473,9 @@
     },
     "fact": "F₇，a=1,c=−1,F(x)=x⁴ 时，F(x+1)+F(x) 依次为1,3,6,1,6,3,1，实际 ω₀=4、ω₂=2、ω₃=1。F₃ 对应值1,2,1，实际 ω₀=1、ω₁=1、ω₂=1。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
    },
    "publication_reviews": [
     {
@@ -31420,6 +31503,53 @@
       }
      ],
      "previous_fact": "在F_7上取F(x)=x^4与c=-1，η(-1)=-1，实际算得_{-1}ω_2=2，与定理声称的(7-3)/4=1矛盾。"
+    },
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "轻微",
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Theorem 2.2 is one of the main theorems of the paper (computing the c-differential spectrum of x^((p^n+1)/2) for c = -1 over F_{p^n}, p odd, n >= 1). For eta(-1) = -1, the proof separates b = 1, b = -1, and b != +-1, assigning them multiplicities (p^n+5)/4, (p^n+1)/4, and 2, respectively. However, the theorem omits the boundary condition p^n > 7: when p^n = 7, (p^n+1)/4 = 2 coincides with 2, so _c\\omega_2 is 2 rather than (p^n-3)/4 = 1 (and similarly for p^n = 3, (p^n+5)/4 = 2 coincides with 2). Because Theorem 2.2 itself is a main theorem and its stated formula is false for p^n in {3, 7} without restricting p^n > 7 or merging the colliding terms, this is a substantive error (实质性).",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2.2 (lines 310–312 of 2210.12249.txt) is one of the main results computing the c-differential spectrum for c = -1, and its printed statement omits small-field boundary handling rather than suffering a mere typo (its proof in lines 376–398 treats {b = 1}, {b = -1}, and {b ≠ ±1 with 2 solutions} as always having distinct solution counts). However, it fails only in the two boundary cases p^n = 3 and p^n = 7 when η(-1) = -1: at p^n = 7 (used in refute_claim_2), (p^n+1)/4 = 2 collides with index 2 so cOmega (-1) 2 = 2 rather than 1; at p^n = 3, (p^n-3)/4 = 0 vanishes and (p^n+5)/4 = 2 gives cOmega (-1) 2 = 1. For all other odd prime powers p^n ∉ {3, 7}, the formula holds verbatim, and Corollary 2.3 remains true even at p^n = 3 and 7. Because it fails only in two finite boundary cases and the paper's main contribution for c = -1 survives intact, this is 轻微 (minor).",
+        "severity": "轻微",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       },
+       {
+        "reason": "Theorem 2.2 (lines 310–312 of 2210.12249.txt) omits small-field boundary handling rather than suffering a mere typo: its proof (lines 376–398) assumes the multiplicities 2, (p^n+1)/4, and (p^n+5)/4 are always distinct and (p^n-3)/4 > 0. However, the formula holds verbatim for all odd prime powers p^n with eta(-1) = 1 and for all p^n > 7 with eta(-1) = -1, failing only in the two finite boundary cases p^n = 3 (where (p^n-3)/4 = 0 and (p^n+5)/4 = 2) and p^n = 7 (where (p^n+1)/4 = 2 collides with index 2, making _c\\omega_2 = 2 rather than 1). Corollary 2.3 still holds at p^n = 3 and 7, no other theorem depends on Theorem 2.2, and the paper's main contribution for c = -1 survives intact; under the severity criteria (failing only in degenerate/boundary cases, and choosing the milder level when between two levels), this is 轻微.",
+        "severity": "轻微",
+        "provider": "antigravity-flash",
+        "model": "gemini-4-flash",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Field: F_7^1 (q=7), d=4, c=-1, eta(-1)=-1\nActual c-differential spectrum (non-zero _c omega_i): {0: 4, 2: 2, 3: 1}\nClaimed _c omega_2 = (p^n - 3)/4 = 1\nClaimed special index (p^n + 1)/4 = 2 (collides with i = 2)\nActual _c omega_2 = 2\nCONFIRMED\n",
+       "script": "\"\"\"Independent verification of the counterexample to A3774.claim_2 (Theorem 2.2, arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for d in range(2, int(n**0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef quadratic_char_prime(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta(a) on F_p (p odd prime).\"\"\"\n    a_mod = a % p\n    if a_mod == 0:\n        return 0\n    squares = {(x * x) % p for x in range(1, p)}\n    return 1 if a_mod in squares else -1\n\n\ndef c_ddt(p: int, d: int, c: int, a: int, b: int) -> int:\n    \"\"\"_c Delta_F(a, b) = |{x in F_p : F(x + a) - c * F(x) = b}| for F(x) = x^d.\"\"\"\n    b_mod = b % p\n    count = 0\n    for x in range(p):\n        lhs = (pow((x + a) % p, d, p) - c * pow(x, d, p)) % p\n        if lhs == b_mod:\n            count += 1\n    return count\n\n\ndef c_omega(p: int, d: int, c: int, i: int) -> int:\n    \"\"\"_c omega_i = |{b in F_p : _c Delta_F(1, b) = i}|.\"\"\"\n    return sum(1 for b in range(p) if c_ddt(p, d, c, 1, b) == i)\n\n\ndef main() -> None:\n    p = 7\n    n = 1\n    q = p**n\n    assert is_prime(p) and p != 2 and n >= 1\n\n    d = (q + 1) // 2\n    c = (-1) % p\n    eta_neg1 = quadratic_char_prime(-1, p)\n    assert eta_neg1 == -1, f\"Expected eta(-1) = -1 in F_{p}, got {eta_neg1}\"\n\n    # Compute actual c-differential spectrum for F(x) = x^d, c = -1 over F_7\n    spectrum = {}\n    for i in range(q + 1):\n        w_i = c_omega(p, d, c, i)\n        if w_i > 0:\n            spectrum[i] = w_i\n\n    actual_omega_2 = c_omega(p, d, c, 2)\n    claimed_omega_2 = Fraction(q - 3, 4)\n    claimed_special_index = Fraction(q + 1, 4)\n\n    print(f\"Field: F_{p}^{n} (q={q}), d={d}, c=-1, eta(-1)={eta_neg1}\")\n    print(f\"Actual c-differential spectrum (non-zero _c omega_i): {spectrum}\")\n    print(f\"Claimed _c omega_2 = (p^n - 3)/4 = {claimed_omega_2}\")\n    print(f\"Claimed special index (p^n + 1)/4 = {claimed_special_index} (collides with i = 2)\")\n    print(f\"Actual _c omega_2 = {actual_omega_2}\")\n\n    assert actual_omega_2 == 2\n    assert Fraction(actual_omega_2) != claimed_omega_2\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      "fact": "F₇，a=1,c=−1,F(x)=x⁴ 时，F(x+1)+F(x) 依次为1,3,6,1,6,3,1，实际 ω₀=4、ω₂=2、ω₃=1。F₃ 对应值1,2,1，实际 ω₀=1、ω₁=1、ω₂=1。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
     }
    ]
   },
@@ -31924,29 +32054,9 @@
    "judge": {
     "severity": "轻微",
     "agree": false,
-    "tiebreak": true,
+    "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "In Lemma 5 (`\\label{ZCP_2}`, line 470 of the paper), the authors switched the array indexing from $(i,g)$ (used in Corollary 1) to $(g,i)$ (giving a $((2^n, L_1), (2^n, Z_1))$-ZCAP), but left an index-swap typo on the right-hand side of $t_{g,i}$: they wrote $t_{g,i} = s_{i,g} + \\frac{q}{2} g_{\\pi_2(1)}$ instead of $t_{g,i} = s_{g,i} + \\frac{q}{2} g_{\\pi_2(1)}$. The Lean counterexample (`refute_claim_7`) directly exploits `sL5 ... i.val g.val` in the definition of `tTab7`. With $s_{g,i}$ in place of $s_{i,g}$, the intended statement follows directly from Corollary 1 and holds. Moreover, the main Theorem 2 does not depend on Lemma 5.",
-      "severity": "笔误",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Lemma 5 (\\label{ZCP_2}, claim_7) has two errors: (1) an index-swap typo t_{g,i} = s_{i,g} + (q/2)g_{\\pi_2(1)} instead of s_{g,i} + (q/2)g_{\\pi_2(1)} (which refute_claim_7 triggers at q=2), and (2) an intended algebraic error v'_l = (1 - 2 i_{\\pi_1(1)}) v_l (from miscomputing -(\\overleftarrow{d}_g + c_g) on line 469 as having 2\\sum v_l g_l when the v_l g_l terms cancel, so v'_l should be v_l), plus a missing constant +v_0. Even after fixing s_{i,g} -> s_{g,i} (and +v_0), the author's intended Lemma 5 remains false for q >= 4 (e.g., q=4, n=2, m=2, t'=1, v=0, \\pi_1=(2,1), \\pi_2=id, p=0, v_0=0, v_1=1, v_2=0 gives aacf2 at (1,1) = 8i != 0), ruling out '笔误'. However, Lemma 5 is a specialization of Corollary 1 only referenced in Remark 1; neither Theorem 1, Corollary 1, nor Theorem 2 (whose proof in Section 3.2 is direct and cites only Lemma 4 and Lemma 6, though Theorem 2 independently fails in claim_9 for the same algebraic mistake) relies on Lemma 5. Thus A3787.claim_7 is '轻微'.",
-      "severity": "轻微",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     },
-     {
-      "reason": "Lemma 5 (`\\label{ZCP_2}`, lines 451–476) has both an index-swap typo (`t_{g,i} = s_{i,g} + \\frac{q}{2}g_{\\pi_2(1)}` on line 470) and an intended algebraic error: the authors define `v'_l = (1 - 2 i_{\\pi_1(1)}) v_l` on line 474 (and omit `+ v_0` on lines 467–468) because of a miscalculation recorded on line 469 (`-(\\overleftarrow{d}_g + c_g) = \\frac{q}{2}(n + g_{\\pi_2(n)}) + 2\\sum_{l=1}^n v_l g_l + \\sum_{l=1}^n v_l + 2v_0`), whereas the `\\sum_{l=1}^n v_l g_l` terms cancel in `\\overleftarrow{d}_g + c_g` so the coefficient should be `v_l`. Even after fixing `s_{i,g}` to `s_{g,i}` (and restoring `+ v_0`), Lemma 5 fails for `q >= 4` (verified for `q=4, n=2, m=2, t'=1, v=0, \\pi_1=(2,1), \\pi_2=\\mathrm{id}, p=0, v_0=0, v_1=1, v_2=0`, where the autocorrelation sum at shift `(1, 1)` is `8j \\neq 0`), ruling out `笔误`. However, Lemma 5 is a specialization of Corollary 1 only referenced in Remark 1 (line 479); neither Theorem 1, Corollary 1, nor Theorem 2 (Section 3.2, which proceeds via Lemma 6 and Lemma 4) depends on Lemma 5. Hence `A3787.claim_7` is `轻微`.",
-      "severity": "轻微",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash",
-      "tiebreak": true
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -31959,8 +32069,9 @@
     },
     "fact": "当q=2,n=1,m=2,t'=1,v=0且π₁交换1,2时，按引理5公式构造的2×3阵列在位移(-1,0)处自相关和为2而非0，不构成((2,3),(2,2))-ZCAP。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
    },
    "publication_reviews": [
     {
@@ -31990,6 +32101,53 @@
        "evidence": "反例取 q=2, n=1, m=2, t'=1, v=0, π₁=(1 2), π₂=id, p≡0, v_l≡0，此时阵列尺寸为 2^n×L₁ = 2×3，i=2 已超出第一维索引范围 [0,2)。Lean 中 sL5(2,0)=0, sL5(2,1)=1 系越界截断计算的结果，由此得出 tTab7 = [[0,0,0],[0,1,0]] 并在位移 (1,0) 处自相关和为 2。若按引理 5 数学本意取 t_{g,i} = s_{g,i} + (q/2)g_{π₂(1)}，则 s=[[0,1,0],[0,0,0]], t=[[0,1,0],[1,1,1]]，在 (1,0)、(0,1)、(1,±1) 处二维自相关和分别为 1+(−1)=0、0+0=0、0+0=0，确为 ((2,3),(2,2))-ZCAP。"
       }
      ]
+    },
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "轻微",
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "In Lemma 5 (`\\label{ZCP_2}`, line 470 of the paper), the authors switched the array indexing from $(i,g)$ (used in Corollary 1) to $(g,i)$ (giving a $((2^n, L_1), (2^n, Z_1))$-ZCAP), but left an index-swap typo on the right-hand side of $t_{g,i}$: they wrote $t_{g,i} = s_{i,g} + \\frac{q}{2} g_{\\pi_2(1)}$ instead of $t_{g,i} = s_{g,i} + \\frac{q}{2} g_{\\pi_2(1)}$. The Lean counterexample (`refute_claim_7`) directly exploits `sL5 ... i.val g.val` in the definition of `tTab7`. With $s_{g,i}$ in place of $s_{i,g}$, the intended statement follows directly from Corollary 1 and holds. Moreover, the main Theorem 2 does not depend on Lemma 5.",
+        "severity": "笔误",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Lemma 5 (\\label{ZCP_2}, claim_7) has two errors: (1) an index-swap typo t_{g,i} = s_{i,g} + (q/2)g_{\\pi_2(1)} instead of s_{g,i} + (q/2)g_{\\pi_2(1)} (which refute_claim_7 triggers at q=2), and (2) an intended algebraic error v'_l = (1 - 2 i_{\\pi_1(1)}) v_l (from miscomputing -(\\overleftarrow{d}_g + c_g) on line 469 as having 2\\sum v_l g_l when the v_l g_l terms cancel, so v'_l should be v_l), plus a missing constant +v_0. Even after fixing s_{i,g} -> s_{g,i} (and +v_0), the author's intended Lemma 5 remains false for q >= 4 (e.g., q=4, n=2, m=2, t'=1, v=0, \\pi_1=(2,1), \\pi_2=id, p=0, v_0=0, v_1=1, v_2=0 gives aacf2 at (1,1) = 8i != 0), ruling out '笔误'. However, Lemma 5 is a specialization of Corollary 1 only referenced in Remark 1; neither Theorem 1, Corollary 1, nor Theorem 2 (whose proof in Section 3.2 is direct and cites only Lemma 4 and Lemma 6, though Theorem 2 independently fails in claim_9 for the same algebraic mistake) relies on Lemma 5. Thus A3787.claim_7 is '轻微'.",
+        "severity": "轻微",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       },
+       {
+        "reason": "Lemma 5 (`\\label{ZCP_2}`, lines 451–476) has both an index-swap typo (`t_{g,i} = s_{i,g} + \\frac{q}{2}g_{\\pi_2(1)}` on line 470) and an intended algebraic error: the authors define `v'_l = (1 - 2 i_{\\pi_1(1)}) v_l` on line 474 (and omit `+ v_0` on lines 467–468) because of a miscalculation recorded on line 469 (`-(\\overleftarrow{d}_g + c_g) = \\frac{q}{2}(n + g_{\\pi_2(n)}) + 2\\sum_{l=1}^n v_l g_l + \\sum_{l=1}^n v_l + 2v_0`), whereas the `\\sum_{l=1}^n v_l g_l` terms cancel in `\\overleftarrow{d}_g + c_g` so the coefficient should be `v_l`. Even after fixing `s_{i,g}` to `s_{g,i}` (and restoring `+ v_0`), Lemma 5 fails for `q >= 4` (verified for `q=4, n=2, m=2, t'=1, v=0, \\pi_1=(2,1), \\pi_2=\\mathrm{id}, p=0, v_0=0, v_1=1, v_2=0`, where the autocorrelation sum at shift `(1, 1)` is `8j \\neq 0`), ruling out `笔误`. However, Lemma 5 is a specialization of Corollary 1 only referenced in Remark 1 (line 479); neither Theorem 1, Corollary 1, nor Theorem 2 (Section 3.2, which proceeds via Lemma 6 and Lemma 4) depends on Lemma 5. Hence `A3787.claim_7` is `轻微`.",
+        "severity": "轻微",
+        "provider": "antigravity-flash",
+        "model": "gemini-4-flash",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "s_arr = [[0, 1, 0], [0, 0, 0]]\nt_arr = [[0, 0, 0], [0, 1, 0]]\nZCAP failed at shift (-1, 0): rho(S; u) + rho(T; u) = 2 != 0\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A3787.claim_7 (Lemma 5, arXiv:2107.11599v1).\"\"\"\n\nfrom __future__ import annotations\n\nimport cmath\nimport math\n\n\ndef xi(q: int, val: int) -> complex:\n    \"\"\"q-th primitive root of unity xi^val = exp(2*pi*i*val/q).\"\"\"\n    return cmath.exp(2j * math.pi * (val % q) / q)\n\n\ndef bit(m: int, x: int, l: int) -> int:\n    \"\"\"l-th bit (1-indexed, MSB first) of x in m-bit representation: x = sum_{l=1}^m x_l 2^{m-l}.\"\"\"\n    return (x >> (m - l)) & 1\n\n\ndef accf_1d(A: list[complex], B: list[complex], u: int) -> complex:\n    \"\"\"1-D aperiodic cross-correlation rho(A, B; u) per Definition 1.\"\"\"\n    L = len(A)\n    assert len(B) == L\n    if 0 <= u < L:\n        return sum(A[i + u] * B[i].conjugate() for i in range(L - u))\n    if -L < u < 0:\n        return sum(A[i] * B[i - u].conjugate() for i in range(L + u))\n    return 0j\n\n\ndef is_zcp(A: list[complex], B: list[complex], Z: int, tol: float = 1e-9) -> bool:\n    \"\"\"Check whether (A, B) is an (L, Z)-ZCP per Definition 2.\"\"\"\n    L = len(A)\n    if len(B) != L or Z > L:\n        return False\n    if abs((accf_1d(A, A, 0) + accf_1d(B, B, 0)) - 2 * L) > tol:\n        return False\n    for u in range(-(Z - 1), Z):\n        if u == 0:\n            continue\n        if abs(accf_1d(A, A, u) + accf_1d(B, B, u)) > tol:\n            return False\n    return True\n\n\ndef aacf_2d(C: list[list[complex]], u1: int, u2: int) -> complex:\n    \"\"\"2-D aperiodic autocorrelation rho(C; u1, u2) per Definition 4.\"\"\"\n    L1 = len(C)\n    L2 = len(C[0])\n    if 0 <= u1 < L1 and 0 <= u2 < L2:\n        return sum(\n            C[i + u1][g + u2] * C[i][g].conjugate()\n            for i in range(L1 - u1)\n            for g in range(L2 - u2)\n        )\n    if 0 <= u1 < L1 and -L2 < u2 < 0:\n        return sum(\n            C[i + u1][g] * C[i][g - u2].conjugate()\n            for i in range(L1 - u1)\n            for g in range(L2 + u2)\n        )\n    if -L1 < u1 < 0 and 0 <= u2 < L2:\n        return sum(\n            C[i][g + u2] * C[i - u1][g].conjugate()\n            for i in range(L1 + u1)\n            for g in range(L2 - u2)\n        )\n    if -L1 < u1 < 0 and -L2 < u2 < 0:\n        return sum(\n            C[i][g] * C[i - u1][g - u2].conjugate()\n            for i in range(L1 + u1)\n            for g in range(L2 + u2)\n        )\n    return 0j\n\n\ndef check_zcap(\n    C: list[list[complex]], D: list[list[complex]], Z1: int, Z2: int, tol: float = 1e-9\n) -> tuple[bool, tuple[int, int] | None, complex | None]:\n    \"\"\"Check whether (C, D) is an ((L1, L2), (Z1, Z2))-ZCAP per Definition 5.\"\"\"\n    L1 = len(C)\n    L2 = len(C[0])\n    assert len(D) == L1 and len(D[0]) == L2\n    val0 = aacf_2d(C, 0, 0) + aacf_2d(D, 0, 0)\n    if abs(val0 - 2 * L1 * L2) > tol:\n        return False, (0, 0), val0\n    for u1 in range(-(Z1 - 1), Z1):\n        for u2 in range(-(Z2 - 1), Z2):\n            if (u1, u2) == (0, 0):\n                continue\n            val = aacf_2d(C, u1, u2) + aacf_2d(D, u1, u2)\n            if abs(val) > tol:\n                return False, (u1, u2), val\n    return True, None, None\n\n\ndef main() -> None:\n    # Counterexample parameters from Audit.A3787.refute_claim_7\n    q = 2\n    n = 1\n    m = 2\n    t_prime = 1\n    v = 0\n    d_alpha = {}  # sum_{alpha=t'+1}^{m-1} is empty since t'+1=2 > m-1=1\n\n    assert q > 0 and q % 2 == 0\n    assert 1 <= n and 0 <= v < t_prime < m\n\n    L1 = 2 ** (m - 1) + sum(d_alpha.get(a, 0) * (2 ** (a - 1)) for a in range(t_prime + 1, m)) + 2**v\n    Z1 = 2 ** (t_prime - 1) + 2**v\n    assert L1 == 3 and Z1 == 2\n\n    # Permutations (1-indexed): pi1 swaps 1 and 2; pi2 is identity on {1}\n    pi1 = {1: 2, 2: 1}\n    pi2 = {1: 1}\n\n    p = {k: 0 for k in range(m + 1)}\n    vv = {l: 0 for l in range(n + 1)}\n\n    # Binary (L1, Z1)-ZCP (a, b) per Lemma 5\n    a_seq = [\n        (\n            sum(bit(m, i, pi1[k]) * bit(m, i, pi1[k + 1]) for k in range(1, t_prime))\n            + sum(p[k] * bit(m, i, k) for k in range(1, m + 1))\n            + p[0]\n        )\n        % 2\n        for i in range(L1)\n    ]\n    b_seq = [(a_seq[i] + bit(m, i, pi1[1])) % 2 for i in range(L1)]\n\n    A = [xi(2, x) for x in a_seq]\n    B = [xi(2, x) for x in b_seq]\n    assert a_seq == [0, 0, 0]\n    assert b_seq == [0, 1, 0]\n    assert is_zcp(A, B, Z1), \"(a, b) must be a binary (3, 2)-ZCP\"\n\n    # q-ary GDJ (GCP) (c, d) of length 2^n per Lemma 5\n    c_seq = [\n        (\n            (q // 2) * sum(bit(n, g, pi2[l]) * bit(n, g, pi2[l + 1]) for l in range(1, n))\n            + sum(vv[l] * bit(n, g, l) for l in range(1, n + 1))\n            + vv[0]\n        )\n        % q\n        for g in range(2**n)\n    ]\n    d_seq = [(c_seq[g] + (q // 2) * bit(n, g, pi2[1])) % q for g in range(2**n)]\n\n    C_seq = [xi(q, x) for x in c_seq]\n    D_seq = [xi(q, x) for x in d_seq]\n    assert is_zcp(C_seq, D_seq, 2**n), \"(c, d) must be a q-ary GCP of length 2^n\"\n\n    # Lemma 5 formula for s_{g, i}\n    def s_formula(g: int, i: int) -> int:\n        i_pi1_1 = bit(m, i, pi1[1])\n        term1 = (q // 2) * sum(bit(n, g, pi2[l]) * bit(n, g, pi2[l + 1]) for l in range(1, n))\n        term2 = sum((1 - 2 * i_pi1_1) * vv[l] * bit(n, g, l) for l in range(1, n + 1))\n        term3 = (q // 2) * bit(n, g, pi2[n]) * i_pi1_1\n        term4 = (q // 2) * sum(bit(m, i, pi1[k]) * bit(m, i, pi1[k + 1]) for k in range(1, t_prime))\n        term5 = ((q // 2) * n - 2 * vv[0] - sum(vv[l] for l in range(1, n + 1))) * i_pi1_1\n        term6 = sum((q // 2) * p[k] * bit(m, i, k) for k in range(1, m + 1))\n        term7 = (q // 2) * p[0]\n        return (term1 + term2 + term3 + term4 + term5 + term6 + term7) % q\n\n    # Paper's exact Lemma 5 statement: t_{g, i} = s_{i, g} + (q/2) g_{pi2(1)}\n    s_arr = [[s_formula(g, i) for i in range(L1)] for g in range(2**n)]\n    t_arr = [\n        [(s_formula(i, g) + (q // 2) * bit(n, g, pi2[1])) % q for i in range(L1)]\n        for g in range(2**n)\n    ]\n\n    assert s_arr == [[0, 1, 0], [0, 0, 0]]\n    assert t_arr == [[0, 0, 0], [0, 1, 0]]\n\n    S = [[xi(q, val) for val in row] for row in s_arr]\n    T = [[xi(q, val) for val in row] for row in t_arr]\n\n    ok, bad_shift, bad_val = check_zcap(S, T, 2**n, Z1)\n    assert not ok, \"Expected ZCAP property to fail for Lemma 5 counterexample\"\n    assert bad_shift is not None and bad_val is not None\n\n    print(f\"s_arr = {s_arr}\")\n    print(f\"t_arr = {t_arr}\")\n    print(f\"ZCAP failed at shift {bad_shift}: rho(S; u) + rho(T; u) = {bad_val.real:.6g} != 0\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "当q=2,n=1,m=2,t'=1,v=0且π₁交换1,2时，按引理5公式构造的2×3阵列在位移(-1,0)处自相关和为2而非0，不构成((2,3),(2,2))-ZCAP。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
     }
    ]
   },

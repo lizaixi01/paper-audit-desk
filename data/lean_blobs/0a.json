@@ -3019,10 +3019,6 @@
      {
       "severity": "笔误",
       "reason": "In Theorem 1.8 of arXiv:1611.00981v1, the third term printed as \\([n,l]+1\\) does not give the edge count of the listed graph \\(K_l+(K_2\\cup\\overline{K}_{n-l-2})\\). The proof in Section 4 instead uses \\(\\binom{l}{2}+l(n-l)+1\\), exactly the edge count of that graph and the value 40 at \\(n=15,l=3\\), whereas the printed formula gives a maximum of only 39. This indicates a misprint in the theorem’s third candidate expression, not a false intended construction."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Theorem \\ref{p2l+1,3} prints the third term as $[n,l]+1$, but its proof assumes and proves the bound with ${l\\choose 2}+l(n-l)+1$, attained by the listed graph $K_l+(K_2\\cup\\overline{K}_{n-l-2})$; by the paper's definition this is $[n,2l+2]+1$, not $[n,l]+1$ (e.g. for $l=3,n=15$ it is $40$, versus the printed maximum $39$). The proof's Case 1 and Case 2 consistently use the correct expression, and no later argument uses the misprinted $[n,l]+1$, so this is an index typo in the statement."
      }
     ],
     "version": {
@@ -3037,7 +3033,10 @@
     "fact": "",
     "at": "2026-12-12T04:49:55Z",
     "passed": true,
-    "publish_at": "2026-12-19T04:49:55Z"
+    "publish_at": "2026-12-19T04:49:55Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 3,
@@ -3068,7 +3067,42 @@
     ],
     "at": "2026-12-16T04:34:43Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Theorem 1.8 of arXiv:1611.00981v1, the third term printed as \\([n,l]+1\\) does not give the edge count of the listed graph \\(K_l+(K_2\\cup\\overline{K}_{n-l-2})\\). The proof in Section 4 instead uses \\(\\binom{l}{2}+l(n-l)+1\\), exactly the edge count of that graph and the value 40 at \\(n=15,l=3\\), whereas the printed formula gives a maximum of only 39. This indicates a misprint in the theorem’s third candidate expression, not a false intended construction."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Theorem \\ref{p2l+1,3} prints the third term as $[n,l]+1$, but its proof assumes and proves the bound with ${l\\choose 2}+l(n-l)+1$, attained by the listed graph $K_l+(K_2\\cup\\overline{K}_{n-l-2})$; by the paper's definition this is $[n,2l+2]+1$, not $[n,l]+1$ (e.g. for $l=3,n=15$ it is $40$, versus the printed maximum $39$). The proof's Case 1 and Case 2 consistently use the correct expression, and no later argument uses the misprinted $[n,l]+1$, so this is an index typo in the statement."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Case: n=15, l=3  (forbidden graph P_7 union P_3 = P_7 union P_3)\n[n,2l+1,2l+1] = [15,7,7]  = 33\n[n,2l+4,3]    = [15,10,3] = 39\n[n,l]+1       = [15,3]+1  = 1\nprinted maximum = max(33, 39, 1) = 39\nListed graph K_3+(K_2 union E_10): C(3,2)=3 inside K_l, 3*12=36 join edges, 1 edge in K_2, total e(G)=40 (formula gives 40)\nGraph contains disjoint P_7 union P_3: False\nComparison: e(G)=40 > printed maximum=39, so the printed maximum does not bound this listed graph.\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent check of Theorem 1.8 in arXiv:1611.00981v1.\n\nPaper definitions (Section 1):\n  [n,m,l] = C(m-1,2) + t*C(l-1,2) + C(r,2),\n            where n = (m-1) + t*(l-1) + r, 0 <= r < l-1,\n            and [n,m,l] = C(n,2) if n <= m-1.\n  [n,m]   = C(floor(m/2)-1,2) + floor((m-2)/2)*(n-floor(m/2)+1).\n\nFor P_{2l+1} union P_3 the printed maximum is\n  max{[n,2l+1,2l+1], [n,2l+4,3], [n,l]+1},\nand one listed extremal graph is K_l + (K_2 union E_{n-l-2}).\n\"\"\"\n\nfrom functools import lru_cache\nfrom math import comb\n\nif hasattr(int, \"bit_count\"):\n    def popcount(x):\n        return x.bit_count()\nelse:\n    def popcount(x):\n        return bin(x).count(\"1\")\n\n\ndef choose2(n):\n    return comb(n, 2) if n >= 2 else 0\n\n\ndef bracket_three(n, m, l):\n    \"\"\"[n,m,l] from the paper.\"\"\"\n    if n <= m - 1:\n        return choose2(n)\n    t, r = divmod(n - (m - 1), l - 1)\n    return choose2(m - 1) + t * choose2(l - 1) + choose2(r)\n\n\ndef bracket_two(n, m):\n    \"\"\"[n,m] from the paper.\"\"\"\n    s = m // 2\n    return choose2(s - 1) + ((m - 2) // 2) * (n - s + 1)\n\n\ndef main():\n    n, l = 15, 3\n\n    # Printed maximum for ex(n, P_{2l+1} union P_3), computed exactly.\n    term1 = bracket_three(n, 2 * l + 1, 2 * l + 1)   # [15,7,7]\n    term2 = bracket_three(n, 2 * l + 4, 3)           # [15,10,3]\n    term3 = bracket_two(n, l) + 1                    # [15,3]+1\n    printed_maximum = max(term1, term2, term3)\n\n    print(f\"Case: n={n}, l={l}  (forbidden graph P_{2*l+1} union P_3 = P_7 union P_3)\")\n    print(f\"[n,2l+1,2l+1] = [15,7,7]  = {term1}\")\n    print(f\"[n,2l+4,3]    = [15,10,3] = {term2}\")\n    print(f\"[n,l]+1       = [15,3]+1  = {term3}\")\n    print(f\"printed maximum = max({term1}, {term2}, {term3}) = {printed_maximum}\")\n\n    # Construct the listed graph K_l + (K_2 union E_{n-l-2}) concretely.\n    # Vertices 0..l-1: the join clique K_l.\n    # Vertices l,l+1: the K_2 in the second part.\n    # Remaining vertices: isolated vertices in the second part (no edges\n    # among themselves, and no edges to the K_2).\n    A = list(range(l))\n    B = [l, l + 1]\n    rest = list(range(l + 2, n))          # E_{n-l-2}, here 10 vertices\n    second = B + rest\n\n    edges = set()\n\n    def add_edge(u, v):\n        if u != v:\n            edges.add((min(u, v), max(u, v)))\n\n    for i, u in enumerate(A):\n        for v in A[i + 1:]:\n            add_edge(u, v)                # edges inside K_l\n    add_edge(B[0], B[1])                  # the single edge of K_2\n    for u in A:                           # join: every A-vertex to every\n        for v in second:                  # vertex of the second part\n            add_edge(u, v)\n\n    edge_count = len(edges)\n    expected = choose2(l) + l * (n - l) + 1\n    print(\n        f\"Listed graph K_{l}+(K_2 union E_{n-l-2}): \"\n        f\"C({l},2)={choose2(l)} inside K_l, {l}*{n-l}={l*(n-l)} join edges, \"\n        f\"1 edge in K_2, total e(G)={edge_count} (formula gives {expected})\"\n    )\n\n    # Verify concretely that this graph contains no disjoint P_7 union P_3.\n    # A P_3 in a vertex set exists iff some vertex has at least two\n    # neighbours inside that set.  Memoised search over simple paths on\n    # 7 vertices (state = current endpoint, used-vertex mask) decides\n    # whether any P_7 has a P_3 on the remaining vertices.\n    neighbours = [[] for _ in range(n)]\n    adj_mask = [0] * n\n    for u, v in edges:\n        neighbours[u].append(v)\n        neighbours[v].append(u)\n        adj_mask[u] |= 1 << v\n        adj_mask[v] |= 1 << u\n    full_mask = (1 << n) - 1\n\n    def complement_has_p3(used):\n        comp = full_mask ^ used\n        for y in range(n):\n            if (comp >> y) & 1 and popcount(adj_mask[y] & comp) >= 2:\n                return True\n        return False\n\n    @lru_cache(maxsize=None)\n    def exists_completion(last, used):\n        if popcount(used) == 7:\n            return complement_has_p3(used)\n        for nb in neighbours[last]:\n            bit = 1 << nb\n            if not (used & bit) and exists_completion(nb, used | bit):\n                return True\n        return False\n\n    contains_p7_union_p3 = any(\n        exists_completion(s, 1 << s) for s in range(n)\n    )\n    print(f\"Graph contains disjoint P_7 union P_3: {contains_p7_union_p3}\")\n\n    confirmed = (\n        edge_count == expected\n        and not contains_p7_union_p3\n        and edge_count > printed_maximum\n    )\n    print(\n        f\"Comparison: e(G)={edge_count} > printed maximum={printed_maximum}, \"\n        f\"so the printed maximum does not bound this listed graph.\"\n    )\n    print(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T04:49:55Z",
+      "passed": true,
+      "publish_at": "2026-12-19T04:49:55Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1994.claim_1": {
    "original": "The text says the group-law formulas with P=Q reduce to Bachet's displayed formula (3.5).",
@@ -3090,10 +3124,6 @@
      {
       "severity": "笔误",
       "reason": "In §3.1, the printed Bachet formula gives \\((0,-1)\\) for the point \\((2,3)\\) on \\(y^2-x^3=1\\), whereas the tangent formula gives \\(2P=(0,1)\\). Reversing the sign of the printed \\(y\\)-coordinate yields \\(2P\\), so this is a single-sign slip, not a substantive failure of the intended duplication statement. The Appendix C entry for ECPBachetDuplication reinforces this reading: it explicitly says the whole-point form agrees with ECPMultiply[2,P,curve]."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In \\u00a73.1 the displayed Bachet tuple has the sign of the correct tangent-doubling $y$-coordinate reversed (e.g. for $(2,3)$ on $y^2=x^3+1$ it gives $-2P=(0,-1)$ rather than $2P=(0,1)$), so it is $-2P$, not $2P$. But the paper's stated conclusion from (3.4)--(3.5) is only that the tuple is also a rational solution of $y^2-x^3=c$, and the negated point/matching $x$-coordinate does satisfy this; the subsequent infinitude claim and the appendix's ECPBachetDuplication, which is said to agree with ECMultiply[2,P], do not use the wrong sign. Hence a sign misprint in the identification, not a substantive dependence on the false equality."
      }
     ],
     "version": {
@@ -3108,12 +3138,50 @@
     "fact": "",
     "at": "2026-12-12T04:49:55Z",
     "passed": true,
-    "publish_at": "2026-12-19T04:49:55Z"
+    "publish_at": "2026-12-19T04:49:55Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In §3.1, the printed Bachet formula gives \\((0,-1)\\) for the point \\((2,3)\\) on \\(y^2-x^3=1\\), whereas the tangent formula gives \\(2P=(0,1)\\). Reversing the sign of the printed \\(y\\)-coordinate yields \\(2P\\), so this is a single-sign slip, not a substantive failure of the intended duplication statement. The Appendix C entry for ECPBachetDuplication reinforces this reading: it explicitly says the whole-point form agrees with ECPMultiply[2,P,curve]."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In \\u00a73.1 the displayed Bachet tuple has the sign of the correct tangent-doubling $y$-coordinate reversed (e.g. for $(2,3)$ on $y^2=x^3+1$ it gives $-2P=(0,-1)$ rather than $2P=(0,1)$), so it is $-2P$, not $2P$. But the paper's stated conclusion from (3.4)--(3.5) is only that the tuple is also a rational solution of $y^2-x^3=c$, and the negated point/matching $x$-coordinate does satisfy this; the subsequent infinitude claim and the appendix's ECPBachetDuplication, which is said to agree with ECMultiply[2,P], do not use the wrong sign. Hence a sign misprint in the identification, not a substantive dependence on the false equality."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Instance: c=1, x=2, y=3; check y^2-x^3=1=c.\nGroup-law doubling (3.2)-(3.3), A=0: lambda=2, nu=-1, 2P=(0, 1).\nPrinted formula (3.5): (0, -1).\nCurve values y^2-x^3: doubled point gives 1, printed point gives 1; both satisfy the curve, but the printed point is the negative of 2P.\nPoints equal: False (y-coordinates: 1 vs -1).\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef main() -> None:\n    # Instance from the refutation: c = 1, x = 2, y = 3.\n    # Paper Sec. 3.1, eqs. (3.2)-(3.5):\n    #   curve y^2 = x^3 + c, i.e. A = 0, B = c, with y^2 - x^3 = c.\n    #   Group-law doubling for P = Q:\n    #     lambda = (3*x^2 + A)/(2*y), nu = y - lambda*x,\n    #     x_2P = lambda^2 - 2*x, y_2P = -(lambda*x_2P + nu).\n    #   Printed Bachet formula (3.5):\n    #     ((x^4 - 8*c*x)/(4*y^2), (-x^6 - 20*c*x^3 + 8*c^2)/(8*y^3)).\n    c = Fraction(1)\n    x = Fraction(2)\n    y = Fraction(3)\n    A = Fraction(0)\n\n    assert y != 0\n    assert y * y - x**3 == c, \"premise y^2 - x^3 = c fails\"\n\n    lam = (3 * x * x + A) / (2 * y)\n    nu = y - lam * x\n    tangent_x = lam * lam - x - x\n    tangent_y = -(lam * tangent_x + nu)\n\n    printed_x = (x**4 - 8 * c * x) / (4 * y**2)\n    printed_y = (-x**6 - 20 * c * x**3 + 8 * c**2) / (8 * y**3)\n\n    print(f\"Instance: c={c}, x={x}, y={y}; check y^2-x^3={y*y-x**3}=c.\")\n    print(f\"Group-law doubling (3.2)-(3.3), A=0: lambda={lam}, nu={nu}, \"\n          f\"2P=({tangent_x}, {tangent_y}).\")\n    print(f\"Printed formula (3.5): ({printed_x}, {printed_y}).\")\n    print(f\"Curve values y^2-x^3: doubled point gives {tangent_y*tangent_y-tangent_x**3}, \"\n          f\"printed point gives {printed_y*printed_y-printed_x**3}; \"\n          f\"both satisfy the curve, but the printed point is the negative of 2P.\")\n    print(f\"Points equal: {(tangent_x, tangent_y) == (printed_x, printed_y)} \"\n          f\"(y-coordinates: {tangent_y} vs {printed_y}).\")\n\n    confirmed = (tangent_x, tangent_y) != (printed_x, printed_y)\n    print(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T04:49:55Z",
+      "passed": true,
+      "publish_at": "2026-12-19T04:49:55Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2004.claim_1": {
    "original": "The displayed N−1≤96·320·35·10^96 log(200·35·10) is used to conclude N<10^103.",
@@ -3547,10 +3615,6 @@
      {
       "severity": "笔误",
       "reason": "Section 2, Equation (uniformsum), incorrectly equates ∑ j(1+p_j) with n(n+1)/2 + ∑ p_j; the correct processing-time term is position-weighted. For the formalisation’s instance [2,1], the listed completion is 7 while the printed expression gives 6. The later SIDLE analysis uses the correct weighted processing-time contributions (e.g. opt_S), indicating that the final equality in Equation (uniformsum) dropped the positional weights rather than expressing a substantively false claim."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In Section 2, Equation (2) (eq:uniformsum), for p1 >= p2 >= ... >= pn the sum sum_j j(1+p_j) equals n(n+1)/2 + sum_j j*p_j, so the printed final term sum_j p_j is missing the weights j: an algebraic slip in the last equality. Later uses do not rely on the unweighted form: in Section 4 the proof of Theorem th:sidle defines opt_S and opt_L as the (correctly weighted) SPT costs without tests and computes them accordingly, and the sqrt(2) lower-bound proof computes completion sums directly. The intended true formula is exactly what those arguments use."
      }
     ],
     "version": {
@@ -3574,7 +3638,10 @@
     },
     "fact": "",
     "at": "2026-12-11T18:29:22Z",
-    "passed": false
+    "passed": false,
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "publication_reviews": [
     {
@@ -3589,6 +3656,48 @@
       "latest": "v1",
       "ok": true
      }
+    },
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Section 2, Equation (uniformsum), incorrectly equates ∑ j(1+p_j) with n(n+1)/2 + ∑ p_j; the correct processing-time term is position-weighted. For the formalisation’s instance [2,1], the listed completion is 7 while the printed expression gives 6. The later SIDLE analysis uses the correct weighted processing-time contributions (e.g. opt_S), indicating that the final equality in Equation (uniformsum) dropped the positional weights rather than expressing a substantively false claim."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In Section 2, Equation (2) (eq:uniformsum), for p1 >= p2 >= ... >= pn the sum sum_j j(1+p_j) equals n(n+1)/2 + sum_j j*p_j, so the printed final term sum_j p_j is missing the weights j: an algebraic slip in the last equality. Later uses do not rely on the unweighted form: in Section 4 the proof of Theorem th:sidle defines opt_S and opt_L as the (correctly weighted) SPT costs without tests and computes them accordingly, and the sqrt(2) lower-bound proof computes completion sums directly. The intended true formula is exactly what those arguments use."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": false,
+       "corrected_in": "ESA 2024, LIPIcs 308, 48:4, Equation (2)",
+       "corrected_by": "desk-ai",
+       "corrected_at": "2026-12-18T12:48:54Z",
+       "journal": {
+        "venue": "Leibniz international proceedings in informatics",
+        "year": 2024,
+        "checked": true,
+        "url": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol308-esa2024/LIPIcs.ESA.2024.48/LIPIcs.ESA.2024.48.pdf#page=4",
+        "doi": "10.4230/lipics.esa.2024.48"
+       }
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n = 2, p = ['2', '1'], t_j = 1 for all j\nActual sum of completion times in SPT order = 7\nMiddle term sum_j j(1+p_j) = 7\nPrinted final RHS n(n+1)/2 + sum_j p_j = 6\nThe final equality would require middle = printed RHS, but they differ (in fact sum_j j*p_j != sum_j p_j here).\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef main():\n    # Paper, Section 2, Equation (2): uniform test times t_j = 1,\n    # p_1 >= p_2 >= ... >= p_n, jobs executed in SPT order\n    # (hence here in reverse listed order), each test immediately\n    # followed by its processing part.\n    # Counterexample instance from the Lean refutation:\n    ps = [Fraction(2), Fraction(1)]  # p_1, p_2\n    n = len(ps)\n\n    # Conditions stated in the paper for this formula\n    assert all(ps[i] >= ps[i + 1] for i in range(n - 1))\n    assert all(p >= 0 for p in ps)\n\n    # Actual sum of completion times under the described schedule:\n    # SPT order is ascending p, i.e. reversed ps; each job takes 1 + p_j.\n    actual_sum_C = Fraction(0)\n    clock = Fraction(0)\n    for p in reversed(ps):\n        clock += Fraction(1) + p  # test time 1 plus processing time p\n        actual_sum_C += clock\n\n    # Middle term of the printed equality: sum_{j=1}^n j * (1 + p_j)\n    middle = sum(Fraction(j) * (Fraction(1) + p) for j, p in enumerate(ps, start=1))\n\n    # Final term of the printed equality: n(n+1)/2 + sum_{j=1}^n p_j\n    printed_rhs = Fraction(n * (n + 1), 2) + sum(ps)\n\n    print(f\"n = {n}, p = {[str(p) for p in ps]}, t_j = 1 for all j\")\n    print(f\"Actual sum of completion times in SPT order = {actual_sum_C}\")\n    print(f\"Middle term sum_j j(1+p_j) = {middle}\")\n    print(f\"Printed final RHS n(n+1)/2 + sum_j p_j = {printed_rhs}\")\n    print(\"The final equality would require middle = printed RHS, \"\n          \"but they differ (in fact sum_j j*p_j != sum_j p_j here).\")\n\n    if middle != printed_rhs:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-11T18:29:22Z",
+      "passed": false
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
     }
    ]
   },
@@ -3929,10 +4038,6 @@
      {
       "severity": "笔误",
       "reason": "In Example 3.1, the displayed factorization has twelve distinct squared irreducible quintic factors together with \\((x-1)^2\\), so it gives \\(12\\cdot5+1=61\\) distinct solutions in \\(\\mathbb F_{3^5}\\), not 122. The printed 122 is the polynomial’s degree, apparently counting roots with multiplicity rather than distinct solutions. Since 61 is still greater than one, the intended conclusion via Lemma 3.5’s condition \\(Q_2\\)—that \\(\\mathcal C_{(1,122)}\\) is not optimal—remains valid."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In Example 3.1 the displayed Magma factorization is a product of squared factors, so by Lemma l11 it gives 122 roots counting multiplicity but only 61 distinct roots in F_{3^5} (1 from x-1 and 5 from each of the 12 quintics), not 122 distinct roots as printed. The paper uses Example 3.1 only via Lemma l13 Q2 to conclude C_{(1,e)} is not optimal, which requires only more than the unique solution x=1, not the exact count 122, and no later result uses that exact count. Hence this is a multiplicity-vs-distinct miscount, while the counterexample conclusion supported by the factorization remains intact."
      }
     ],
     "version": {
@@ -3947,7 +4052,10 @@
     "fact": "",
     "at": "2026-12-12T09:37:57Z",
     "passed": true,
-    "publish_at": "2026-12-12T09:37:57Z"
+    "publish_at": "2026-12-12T09:37:57Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "second_hint": "- Lean defines the roots over ZMod (3^m), i.e. ZMod 243 for m=5, while Example 3.1 in the paper states '(x+1)^e+x^e+1=0 has 122 solutions in F_{3^5}'. The Introduction defines F_{p^m} as the finite field with p^m elements; F_{3^5} is the Galois field of characteristic 3, not the ring ZMod (3^5), so the Lean cardinality count is over a different ring.",
    "ai_equiv": {
@@ -3976,7 +4084,42 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Example 3.1, the displayed factorization has twelve distinct squared irreducible quintic factors together with \\((x-1)^2\\), so it gives \\(12\\cdot5+1=61\\) distinct solutions in \\(\\mathbb F_{3^5}\\), not 122. The printed 122 is the polynomial’s degree, apparently counting roots with multiplicity rather than distinct solutions. Since 61 is still greater than one, the intended conclusion via Lemma 3.5’s condition \\(Q_2\\)—that \\(\\mathcal C_{(1,122)}\\) is not optimal—remains valid."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In Example 3.1 the displayed Magma factorization is a product of squared factors, so by Lemma l11 it gives 122 roots counting multiplicity but only 61 distinct roots in F_{3^5} (1 from x-1 and 5 from each of the 12 quintics), not 122 distinct roots as printed. The paper uses Example 3.1 only via Lemma l13 Q2 to conclude C_{(1,e)} is not optimal, which requires only more than the unique solution x=1, not the exact count 122, and no later result uses that exact count. Hence this is a multiplicity-vs-distinct miscount, while the counterexample conclusion supported by the factorization remains intact."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "m=5, h=4, e=(3^4-1)/2+3^4+1=122\nconstructed F_(3^5)=F_3[x]/(modulus), modulus coefficients (low-to-high)=[1, 2, 0, 0, 0, 1]\nenumerated all 243 elements of F_(3^5)\ncomputed number of distinct solutions of (x+1)^122+x^122+1=0: 61\nprinted statement claims: 122 solutions\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent exact check of Example 3.1 (m=5, e=122) over F_{3^5}.\"\"\"\n\nfrom itertools import product\n\nMOD3 = 3\nINV = {1: 1, 2: 2}  # inverses modulo 3\n\n\ndef trim(p):\n    p = list(p)\n    while len(p) > 1 and p[-1] % 3 == 0:\n        p.pop()\n    return [c % 3 for c in p]\n\n\ndef poly_deg(p):\n    p = trim(p)\n    return -1 if p == [0] else len(p) - 1\n\n\ndef poly_remainder(a, b):\n    \"\"\"Remainder of a modulo b over F_3; coefficients low-to-high.\"\"\"\n    a = trim(a)\n    b = trim(b)\n    db = poly_deg(b)\n    while a != [0] and poly_deg(a) >= db:\n        shift = poly_deg(a) - db\n        coeff = a[-1] * INV[b[-1]] % 3\n        if len(a) < shift + len(b):\n            a += [0] * (shift + len(b) - len(a))\n        for i in range(len(b)):\n            a[shift + i] = (a[shift + i] - coeff * b[i]) % 3\n        a = trim(a)\n    return a\n\n\ndef find_irreducible_degree5():\n    # A degree-5 polynomial is reducible iff it has a monic factor\n    # of degree 1 or 2.\n    divisors = []\n    for a in range(3):\n        divisors.append([a, 1])                    # x + a\n    for a, b in product(range(3), repeat=2):\n        divisors.append([b, a, 1])                 # x^2 + a*x + b\n\n    for code in range(3 ** 5):\n        coeffs = [(code // 3 ** i) % 3 for i in range(5)] + [1]\n        if all(poly_remainder(coeffs, d) != [0] for d in divisors):\n            return tuple(coeffs)\n    raise AssertionError(\"no irreducible degree-5 polynomial found\")\n\n\nMODULUS = find_irreducible_degree5()  # monic, degree 5, over F_3\nZERO = (0, 0, 0, 0, 0)\nONE = (1, 0, 0, 0, 0)\n\n\ndef elem_add(a, b):\n    return tuple((x + y) % 3 for x, y in zip(a, b))\n\n\ndef elem_mul(a, b):\n    conv = [0] * 9\n    for i, x in enumerate(a):\n        for j, y in enumerate(b):\n            conv[i + j] = (conv[i + j] + x * y) % 3\n    # Reduce modulo MODULUS (monic degree 5).\n    for k in range(8, 4, -1):\n        coeff = conv[k]\n        if coeff:\n            for j in range(6):\n                conv[k - 5 + j] = (conv[k - 5 + j] - coeff * MODULUS[j]) % 3\n    return tuple(conv[:5])\n\n\ndef elem_pow(a, e):\n    result = ONE\n    base = a\n    while e:\n        if e & 1:\n            result = elem_mul(result, base)\n        base = elem_mul(base, base)\n        e >>= 1\n    return result\n\n\ndef decode(n):\n    return tuple((n // 3 ** i) % 3 for i in range(5))\n\n\ndef main():\n    m = 5\n    h = m - 1\n    assert (3 ** (m - 1) - 1) % 2 == 0\n    e = (3 ** (m - 1) - 1) // 2 + 3 ** h + 1\n\n    print(f\"m={m}, h={h}, e=(3^{m-1}-1)/2+3^{h}+1={e}\")\n    print(f\"constructed F_(3^5)=F_3[x]/(modulus), modulus coefficients \"\n          f\"(low-to-high)={list(MODULUS)}\")\n\n    # Basic exact sanity check: every nonzero element satisfies a^242=1.\n    for n in range(1, 243):\n        a = decode(n)\n        assert elem_pow(a, 242) == ONE\n\n    solutions = []\n    for n in range(243):\n        x = decode(n)\n        x_plus_1 = elem_add(x, ONE)\n        value = elem_add(elem_add(elem_pow(x_plus_1, e), elem_pow(x, e)), ONE)\n        if value == ZERO:\n            solutions.append(n)\n\n    claimed = e  # the printed statement claims 122 solutions\n    print(f\"enumerated all 243 elements of F_(3^5)\")\n    print(f\"computed number of distinct solutions of \"\n          f\"(x+1)^{e}+x^{e}+1=0: {len(solutions)}\")\n    print(f\"printed statement claims: {claimed} solutions\")\n\n    if len(solutions) != claimed:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T09:37:57Z",
+      "passed": true,
+      "publish_at": "2026-12-12T09:37:57Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2498.claim_3": {
    "original": "(1) $K_t(0,m)=(q-1)^{t}\\binom{m}{t}$. (2) $K_t(1,m)=(q-1)^{t}\\binom{m-1}{t}-(q-1)^{t-1}\\binom{m-1}{t-1}$. (3) $K_t(m,m)=(-1)^{t}\\binom{m}{t}$. (4) For $0\\leq x,t\\leq m$, $(q-1)(m-x)K_t(x+1,m)-(x+(q-1)(m-x)-qt)K_t(x,m)+xK_t(x-1,m)=0$. (5) For $0\\leq x,t\\leq m$, $(q-1)^{x}\\binom{m}{x}K_t(x,m)=(q-1)^{t}\\binom{m}{t}K_x(t,m)$.",
@@ -4633,10 +4776,6 @@
      {
       "severity": "笔误",
       "reason": "Theorem 7 (Theorem 2.7 in the paper's numbering) prints the first sum's upper limit as n, but the derivation in Eq. (32) sums through n+1, matching the second sum's range. With that single bound corrected, the identity follows directly from Eq. (32); as printed, n=0 gives the false equality 1=0 because the first sum is empty. This is an index slip, not a substantive error in the intended result."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof, Eq. (32) ends with the coefficient $\\frac1{n+1}\\sum_{m=1}^{n+1}m\\widehat D_{m-1,\\lambda}^{(k)}S_2(n+1,m)$, which compared with Eq. (33) yields the sum to $n+1$, equivalently $m=0$ to $n$ in the second form, not the printed sums to $n$ and $n-1$ in Theorem 7. Thus the printed statement merely omits the final $m=n+1$ term established by the argument. No later result cites Theorem 7: Eqs. (34)--(42) and Theorems 8--11 are developed independently, so the truncation is not used downstream."
      }
     ],
     "version": {
@@ -4660,7 +4799,10 @@
     "fact": "n=0、λ=k=1 时，定理右边的和为空等于0，左边1；前面的式(2.19)给出了正确的求和上限 n+1。",
     "at": "2026-12-12T11:39:51Z",
     "passed": true,
-    "publish_at": "2026-12-12T11:39:51Z"
+    "publish_at": "2026-12-12T11:39:51Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 2,
@@ -4680,6 +4822,48 @@
       "ok": true
      },
      "previous_fact": ""
+    },
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Theorem 7 (Theorem 2.7 in the paper's numbering) prints the first sum's upper limit as n, but the derivation in Eq. (32) sums through n+1, matching the second sum's range. With that single bound corrected, the identity follows directly from Eq. (32); as printed, n=0 gives the false equality 1=0 because the first sum is empty. This is an index slip, not a substantive error in the intended result."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof, Eq. (32) ends with the coefficient $\\frac1{n+1}\\sum_{m=1}^{n+1}m\\widehat D_{m-1,\\lambda}^{(k)}S_2(n+1,m)$, which compared with Eq. (33) yields the sum to $n+1$, equivalently $m=0$ to $n$ in the second form, not the printed sums to $n$ and $n-1$ in Theorem 7. Thus the printed statement merely omits the final $m=n+1$ term established by the argument. No later result cites Theorem 7: Eqs. (34)--(42) and Theorems 8--11 are developed independently, so the truncation is not used downstream."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true,
+       "journal": {
+        "venue": "Advances in Difference Equations",
+        "year": 2020,
+        "url": "https://link.springer.com/article/10.1186/s13662-020-02778-8",
+        "checked": true,
+        "doi": "10.1186/s13662-020-02778-8"
+       },
+       "source": "https://link.springer.com/article/10.1186/s13662-020-02778-8",
+       "quote": "2020 正式版 Theorem 2.7 仍将两处求和上限写为 n 和 n−1，但紧前的正确推导(2.19)上限为 n+1。取 n=0、λ=k=1，左边1、右边两个空和均0。明确是上限笔误。"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Instance: lambda=1, k=1, n=0\nDhat_0 computed from Eqs. (2.27)-(2.28) = 1\nS2(n+1,n+1) = S2(1,1) = 1\nLHS lambda^n/(n+1)^k = 1\nPrinted RHS1 1/(n+1)*sum_{m=1}^n m*Dhat_{m-1}*S2(n+1,m) = 0  (empty sum)\nPrinted RHS2 1/(n+1)*sum_{m=0}^{n-1} (m+1)*Dhat_m*S2(n+1,m+1) = 0  (empty sum)\nOmitted final term m=n+1 would contribute 1\nThus LHS=1 but RHS1=0 and RHS2=0; the printed equality fails.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nimport math\n\n# Power-series arithmetic (truncated, exact Fraction coefficients)\nLIMIT = 8\n\ndef series_zero():\n    return [Fraction(0)] * (LIMIT + 1)\n\ndef series_add(a, b):\n    return [a[i] + b[i] for i in range(LIMIT + 1)]\n\ndef series_mul(a, b):\n    c = series_zero()\n    for i in range(LIMIT + 1):\n        if a[i] == 0:\n            continue\n        for j in range(LIMIT + 1 - i):\n            if b[j] != 0:\n                c[i + j] += a[i] * b[j]\n    return c\n\ndef series_pow(a, p):\n    r = series_zero()\n    r[0] = Fraction(1)\n    for _ in range(p):\n        r = series_mul(r, a)\n    return r\n\ndef stirling2(n, k):\n    # S2(n,k) from x^n = sum_k S2(n,k) (x)_k, by the standard recurrence\n    if k < 0 or k > n:\n        return Fraction(0)\n    if n == 0:\n        return Fraction(1) if k == 0 else Fraction(0)\n    if k == 0:\n        return Fraction(0)\n    return Fraction(k) * stirling2(n - 1, k) + stirling2(n - 1, k - 1)\n\n# Counterexample instance used for Theorem 7 (Section 2)\nlam = Fraction(1)   # lambda\nk = 1               # exponent k\nn = 0               # n\n\n# Paper definition, Eqs. (2.27)-(2.28):\n#   sum_{n>=0} Dhat_{n,lambda}^{(k)} t^n/n! = 1/(lambda*t) * Ei_k(lambda*log(1+t))\n#   Ei_k(x) = sum_{m>=1} x^m / ((m-1)! * m^k)          (Eq. (2.23))\nu = series_zero()  # log(1+t)\nfor i in range(1, LIMIT + 1):\n    u[i] = Fraction((-1) ** (i - 1), i)\n\nEi = series_zero()\nfor m in range(1, LIMIT + 1):\n    coeff_factor = (lam ** m) / Fraction(math.factorial(m - 1) * (m ** k))\n    term = [c * coeff_factor for c in series_pow(u, m)]\n    Ei = series_add(Ei, term)\n\n# G = Ei/(lambda*t); Dhat_n = n! * [t^n] G\nG = series_zero()\nfor i in range(LIMIT):\n    G[i] = Ei[i + 1] / lam\n\ndef Dhat(idx):\n    return G[idx] * math.factorial(idx)\n\n# Left-hand side of printed Theorem 7\nlhs = (lam ** n) / Fraction((n + 1) ** k)\n\n# Printed right-hand sides, with the printed bounds\nrhs1 = Fraction(0)\nfor m in range(1, n + 1):  # m = 1 .. n\n    rhs1 += Fraction(m) * Dhat(m - 1) * stirling2(n + 1, m)\nrhs1 = rhs1 / Fraction(n + 1)\n\nrhs2 = Fraction(0)\nfor m in range(0, n):  # m = 0 .. n-1\n    rhs2 += Fraction(m + 1) * Dhat(m) * stirling2(n + 1, m + 1)\nrhs2 = rhs2 / Fraction(n + 1)\n\n# The omitted final term m = n+1 in the first sum, for explanation\nomitted = (Fraction(n + 1) * Dhat(n) * stirling2(n + 1, n + 1) / Fraction(n + 1))\n\nprint(f\"Instance: lambda={lam}, k={k}, n={n}\")\nprint(f\"Dhat_0 computed from Eqs. (2.27)-(2.28) = {Dhat(0)}\")\nprint(f\"S2(n+1,n+1) = S2(1,1) = {stirling2(1, 1)}\")\nprint(f\"LHS lambda^n/(n+1)^k = {lhs}\")\nprint(f\"Printed RHS1 1/(n+1)*sum_{{m=1}}^n m*Dhat_{{m-1}}*S2(n+1,m) = {rhs1}  (empty sum)\")\nprint(f\"Printed RHS2 1/(n+1)*sum_{{m=0}}^{{n-1}} (m+1)*Dhat_m*S2(n+1,m+1) = {rhs2}  (empty sum)\")\nprint(f\"Omitted final term m=n+1 would contribute {omitted}\")\nprint(f\"Thus LHS={lhs} but RHS1={rhs1} and RHS2={rhs2}; the printed equality fails.\")\nprint(\"CONFIRMED\" if lhs != rhs1 or lhs != rhs2 or rhs1 != rhs2 else \"NOT CONFIRMED\")"
+      },
+      "fact": "n=0、λ=k=1 时，定理右边的和为空等于0，左边1；前面的式(2.19)给出了正确的求和上限 n+1。",
+      "at": "2026-12-12T11:39:51Z",
+      "passed": true,
+      "publish_at": "2026-12-12T11:39:51Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
     }
    ]
   },
@@ -30512,23 +30696,10 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": true,
+    "agree": false,
     "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "claim_9 formalizes Theorem 2, which is one of the paper's two main theorems (\"a direct construction of 2-D ZCAPs based on generalized Boolean functions\"). Theorem 2 is false for even q >= 4 (e.g., q = 4, m = 1, v_1 = 1) due to a systematic algebraic error repeated across Lemma 5 (claim_7), Lemma 6, Theorem 2, and the proof of Theorem 2 (Case 3): when computing -(d_rev_g + c_g) from Corollary 1, the linear terms sum v_l(1 - g_l) + sum v_l g_l = sum v_l cancel the g_l-dependent terms, but the authors erroneously included -2 * sum v_l * y_l (invisibly 0 mod 2 for q = 2, but false for q >= 4). Additionally, the binary expression a_i XOR b_i is written as an unreduced sum in Z_q in Theorem 2's formula. Since a main theorem itself and the lemmas/proof it relies on are false, the severity is 实质性.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2 (`claim_9`) is one of the two main theorems of the paper (giving the direct construction of $q$-ary 2-D ZCAPs with ZCZ ratio $6/7$ via 2-D generalized Boolean functions), and both Theorem 2 and Lemma 6 (which Theorem 2 relies on) are false for even $q \\ge 4$ (as in the counterexample $q=4, m=1, n=0, v_0=0, v_1=1$, where $\\rho(\\mathcal{S};11,0)+\\rho(\\mathcal{T};11,0)=-4i \\ne 0$) due to two independent, substantive derivation errors: (1) a miscalculation of $-(\\overleftarrow{d}_g + c_g)$ that introduces the spurious term $-2\\sum_{l=1}^m v_l y_l$ (whereas $\\sum v_l(1-g_l)$ in $\\overleftarrow{d}_g$ cancels $\\sum v_l g_l$ in $c_g$); this error is propagated into Theorem 2's proof (Case 3 lines 644, 654 wrongly write $-\\sum v_l y_l$, and Case 2 lines 576–588 ignore the resulting sign flip) and breaks Theorem 2 for $q \\ge 4$ even if the $x$-polynomial were reduced mod 2; (2) substituting the $\\mathbb{Z}_2$-ANF of $a_i \\oplus b_i$ directly into a $\\mathbb{Z}_q$-valued generalized Boolean function without modulo-2 reduction or $\\mathbb{Z}_q$-ANF conversion ($a+b-2ab$), causing that factor to take values $2,3,4,5$ instead of $\\{0,1\\}$ and breaking Theorem 2 for $q \\ge 4$ even without $-2\\sum v_l y_l$ (Examples 4–5 only checked $q=2, v_l=0$, hiding both errors).",
-      "severity": "实质性",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30541,9 +30712,52 @@
     },
     "fact": "当 q=4, m=1, n=0, v_0=0, v_1=1 时，定理2构造的 14×2 阵列对在位移 (11,0) 处自相关之和为 -4i≠0，反驳了 ZCZ 性质。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "claim_9 formalizes Theorem 2, which is one of the paper's two main theorems (\"a direct construction of 2-D ZCAPs based on generalized Boolean functions\"). Theorem 2 is false for even q >= 4 (e.g., q = 4, m = 1, v_1 = 1) due to a systematic algebraic error repeated across Lemma 5 (claim_7), Lemma 6, Theorem 2, and the proof of Theorem 2 (Case 3): when computing -(d_rev_g + c_g) from Corollary 1, the linear terms sum v_l(1 - g_l) + sum v_l g_l = sum v_l cancel the g_l-dependent terms, but the authors erroneously included -2 * sum v_l * y_l (invisibly 0 mod 2 for q = 2, but false for q >= 4). Additionally, the binary expression a_i XOR b_i is written as an unreduced sum in Z_q in Theorem 2's formula. Since a main theorem itself and the lemmas/proof it relies on are false, the severity is 实质性.",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2 (`claim_9`) is one of the two main theorems of the paper (giving the direct construction of $q$-ary 2-D ZCAPs with ZCZ ratio $6/7$ via 2-D generalized Boolean functions), and both Theorem 2 and Lemma 6 (which Theorem 2 relies on) are false for even $q \\ge 4$ (as in the counterexample $q=4, m=1, n=0, v_0=0, v_1=1$, where $\\rho(\\mathcal{S};11,0)+\\rho(\\mathcal{T};11,0)=-4i \\ne 0$) due to two independent, substantive derivation errors: (1) a miscalculation of $-(\\overleftarrow{d}_g + c_g)$ that introduces the spurious term $-2\\sum_{l=1}^m v_l y_l$ (whereas $\\sum v_l(1-g_l)$ in $\\overleftarrow{d}_g$ cancels $\\sum v_l g_l$ in $c_g$); this error is propagated into Theorem 2's proof (Case 3 lines 644, 654 wrongly write $-\\sum v_l y_l$, and Case 2 lines 576–588 ignore the resulting sign flip) and breaks Theorem 2 for $q \\ge 4$ even if the $x$-polynomial were reduced mod 2; (2) substituting the $\\mathbb{Z}_2$-ANF of $a_i \\oplus b_i$ directly into a $\\mathbb{Z}_q$-valued generalized Boolean function without modulo-2 reduction or $\\mathbb{Z}_q$-ANF conversion ($a+b-2ab$), causing that factor to take values $2,3,4,5$ instead of $\\{0,1\\}$ and breaking Theorem 2 for $q \\ge 4$ even without $-2\\sum v_l y_l$ (Examples 4–5 only checked $q=2, v_l=0$, hiding both errors).",
+        "severity": "实质性",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "q=4, m=1, n=0, L1=14, L2=2, Z1=12, Z2=2\ns = [[0, 1], [1, 2], [0, 1], [2, 3], [2, 3], [2, 3], [3, 0], [0, 1], [3, 0], [1, 2], [1, 2], [1, 2], [0, 1], [3, 0]]\nt = [[0, 3], [1, 0], [0, 3], [2, 1], [2, 1], [2, 1], [3, 2], [0, 3], [3, 2], [1, 0], [1, 0], [1, 0], [0, 3], [3, 2]]\nrho(S; 11, 0) + rho(T; 11, 0) = (-2.449293598294706e-16-4j)\nCONFIRMED\n",
+       "script": "\"\"\"Independent verification of the counterexample to Theorem 2 (claim_9) of arXiv:2107.11599v1.\"\"\"\n\nimport cmath\nimport math\n\n\ndef xi(q: int, a: int) -> complex:\n    return cmath.exp(2j * math.pi * (a % q) / q)\n\n\ndef bits_msb(val: int, width: int) -> list[int]:\n    \"\"\"1-indexed bits: result[k] = (val >> (width - k)) & 1 for k in 1..width.\"\"\"\n    return [0] + [(val >> (width - k)) & 1 for k in range(1, width + 1)]\n\n\ndef f_thm2(q: int, m: int, pi: list[int], v: list[int], x: list[int], y: list[int]) -> int:\n    \"\"\"2-D generalized Boolean function f in Theorem 2 of arXiv:2107.11599v1 (mod q).\"\"\"\n    half = q // 2\n    term1 = half * sum(y[pi[l]] * y[pi[l + 1]] for l in range(1, m))\n    term2 = sum(v[l] * y[l] for l in range(1, m + 1)) + v[0]\n    term3 = half * (\n        x[1] + x[2] + x[1] * x[2] + x[1] * x[3] + x[2] * x[4] + x[1] * x[2] * x[4]\n    )\n    coeff = (\n        half * m\n        + half * y[pi[m]]\n        - 2 * sum(v[l] * y[l] for l in range(1, m + 1))\n        - sum(v[l] for l in range(1, m + 1))\n        - 2 * v[0]\n    )\n    poly = (\n        x[1]\n        + x[4]\n        + x[1] * x[2]\n        + x[2] * x[3]\n        + x[2] * x[4]\n        + x[3] * x[4]\n        + x[1] * x[4]\n        + x[1] * x[2] * x[3]\n        + x[1] * x[3] * x[4]\n    )\n    return (term1 + term2 + term3 + coeff * poly) % q\n\n\ndef aacf2(arr: list[list[complex]], u1: int, u2: int) -> complex:\n    \"\"\"2-D aperiodic autocorrelation function rho(arr; u1, u2).\"\"\"\n    L1 = len(arr)\n    L2 = len(arr[0])\n    total = 0j\n    if 0 <= u1 < L1 and 0 <= u2 < L2:\n        for i in range(L1 - u1):\n            for g in range(L2 - u2):\n                total += arr[i + u1][g + u2] * arr[i][g].conjugate()\n    elif 0 <= u1 < L1 and -L2 < u2 < 0:\n        for i in range(L1 - u1):\n            for g in range(L2 + u2):\n                total += arr[i + u1][g] * arr[i][g - u2].conjugate()\n    elif -L1 < u1 < 0 and 0 <= u2 < L2:\n        for i in range(L1 + u1):\n            for g in range(L2 - u2):\n                total += arr[i][g + u2] * arr[i - u1][g].conjugate()\n    elif -L1 < u1 < 0 and -L2 < u2 < 0:\n        for i in range(L1 + u1):\n            for g in range(L2 + u2):\n                total += arr[i][g] * arr[i - u1][g - u2].conjugate()\n    return total\n\n\ndef main() -> None:\n    q = 4\n    m = 1\n    n = 0\n    pi = [0, 1]  # 1-indexed permutation of {1}: pi(1) = 1\n    v = [0, 1]   # v_0 = 0, v_1 = 1\n\n    L1 = 14 * (2 ** n)\n    L2 = 2 ** (m - n)\n    Z1 = 12 * (2 ** n)\n    Z2 = 2 ** (m - n)\n\n    s_arr = []\n    t_arr = []\n    S_arr = []\n    T_arr = []\n\n    for r in range(L1):\n        s_row = []\n        t_row = []\n        S_row = []\n        T_row = []\n        for c in range(L2):\n            j = r * L2 + c\n            x = bits_msb(j // (2 ** m), 4)\n            y = bits_msb(j % (2 ** m), m)\n            s_val = f_thm2(q, m, pi, v, x, y)\n            t_val = (s_val + (q // 2) * y[pi[1]]) % q\n            s_row.append(s_val)\n            t_row.append(t_val)\n            S_row.append(xi(q, s_val))\n            T_row.append(xi(q, t_val))\n        s_arr.append(s_row)\n        t_arr.append(t_row)\n        S_arr.append(S_row)\n        T_arr.append(T_row)\n\n    u1, u2 = 11, 0\n    assert abs(u1) < Z1 and abs(u2) < Z2 and (u1, u2) != (0, 0)\n\n    corr_sum = aacf2(S_arr, u1, u2) + aacf2(T_arr, u1, u2)\n    print(f\"q={q}, m={m}, n={n}, L1={L1}, L2={L2}, Z1={Z1}, Z2={Z2}\")\n    print(f\"s = {s_arr}\")\n    print(f\"t = {t_arr}\")\n    print(f\"rho(S; {u1}, {u2}) + rho(T; {u1}, {u2}) = {corr_sum}\")\n    assert abs(corr_sum) > 1e-9, \"Expected non-zero autocorrelation sum in ZCZ\"\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      "fact": "当 q=4, m=1, n=0, v_0=0, v_1=1 时，定理2构造的 14×2 阵列对在位移 (11,0) 处自相关之和为 -4i≠0，反驳了 ZCZ 性质。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A3788.claim_42": {
    "original": "so is $Q(x,f(x))$, given by\n\\[\nQ(x,f(x))  =  Q_x(x) + Q_y(f(x))  =  Q_x(x) + Q_y(x) \\otimes f(x).\n\\]\nSince the degree of $f(x)$ is\nat most $q^{k-1}$, the degree of $Q(x,f(x))$ is at most $q^{\\tau-1}$.\n\nNow let $\\{ (a_1,b_1), \\ldots, (a_{\\ell-\\rho},b_{\\ell-\\rho})\\}$\nbe a basis for $U \\cap V$.  Since all vectors of $U$ are zeros of $Q(x,y)$,\nwe have $Q(a_i,b_i)=0$ for $i=1,\\ldots,\\ell-\\rho$.\nHowever, since $(a_i,b_i) \\in V$\nwe also have $b_i=f(a_i)$ for $i=1,\\ldots,\\ell-\\rho$.\nIn particular,\n\\[\nQ(a_i,b_i) = Q(a_i,f(a_i)) = 0,~ i = 1,\\ldots,\\ell-\\rho,\n\\]\nthus $Q(x,f(x))$ is a linearized polynomial having\n$a_1, \\ldots, a_{\\ell-\\rho}$ as roots.\nBy Lemma~\\ref{lem:indep},\nthese roots are linearly independent.\nThus $Q(x,f(x))$ is a linearized polynomial of \ndegree at most $q^{\\tau-1}$ that evaluates to\nzero on a space of dimension $\\ell-\\rho$.\nIf the condition\n\\begin{equation}\n\\ell-\\rho \\geq \\tau\n\\label{eqn:deccon2}\n\\end{equation}\nholds, then $Q(x,f(x))$ has more zeros than its degree,\nwhich is only possible if\n$Q(x,f(x)) \\equiv 0$.\nSince in general\n\\[\nQ(x,y) = Q_y(y-f(x)) + Q(x,f(x)),\n\\]\nwe have, when $Q(x,f(x))\\equiv 0$,\n\\[\nQ(x,y) = Q_y(y-f(x))\n\\]\nand so we may hope to extract $y-f(x)$ from $Q(x,y)$.\nEquivalently, we may hope to find $f(x)$\nfrom the equation\n\\begin{equation}\nQ_y(x) \\otimes f(x) + Q_x(x) \\equiv 0.\n\\label{eqn:key}\n\\end{equation}\nHowever, this equation is easily solved\nusing the {\\tt RDiv} procedure described in\nSection~\\ref{subsec:linearized}, with $a(x) = -Q_x(x)$ and\n$b(x) = Q_y(x)$.  Alternatively, we can expand \n(\\ref{eqn:key}) into a system of equations involving\nthe unknown coefficients of $f(x)$; this system is readily solved\nrecursively (i.e., via back-substitution).\n",
