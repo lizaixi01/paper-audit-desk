@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import activity
+import judge_votes
 import lean_store
 import web_data
 
@@ -50,7 +51,9 @@ def main(directory=None):
 
     try:
         bulletin = read('bulletin') if directory else web_data.bulletin(data)
-        result = check(read('lean'), read('lean_credits'), read('leaderboard'), read('activity'),
+        lean = read('lean')
+        judge_votes.check_state(lean)
+        result = check(lean, read('lean_credits'), read('leaderboard'), read('activity'),
                        bulletin, datetime.now(activity.CN).date())
     except (KeyError, TypeError, ValueError, AttributeError, OSError) as error:
         result = {'ok': False, 'reason': str(error), 'next': '核对计分明细和复核时间，重新生成每日得分及公告栏后再试'}

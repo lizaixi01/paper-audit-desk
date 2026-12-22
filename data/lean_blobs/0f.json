@@ -2669,10 +2669,6 @@
      {
       "severity": "笔误",
       "reason": "Theorem 2 (label t2) omits the nondegeneracy assumption n ≥ 2. For the one-vertex tree at α = 1, A_α = D = 0 and its spectral radius is 0, whereas the printed right-hand side equals 1; indeed, the displayed formula fails for this tree whenever α > 0. The proof treats α = 1 separately using maximal degree, and the cited star formula is consistent with the intended theorem for n ≥ 2, so this is a degenerate-case omission rather than a substantive failure of the intended bound."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof of Theorem t2 the paper separates alpha=1 and alpha<1, identifies the extremal tree as K_{1,n-1}, and quotes Nik16 Proposition 38 for its spectral radius. That formula and the star argument presuppose a non-degenerate star with n>=2; for the omitted trivial case n=1, alpha>0 the formalised value is alpha while the actual spectral radius is 0. The later use in the proof of Theorem t3 invokes Theorem t2 only for n=4 and n>=5, so adding the missing hypothesis n>=2 gives the intended true statement."
      }
     ],
     "version": {
@@ -2687,8 +2683,46 @@
     "fact": "",
     "at": "2026-12-11T11:35:29Z",
     "passed": true,
-    "publish_at": "2026-12-18T11:35:29Z"
-   }
+    "publish_at": "2026-12-18T11:35:29Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Theorem 2 (label t2) omits the nondegeneracy assumption n ≥ 2. For the one-vertex tree at α = 1, A_α = D = 0 and its spectral radius is 0, whereas the printed right-hand side equals 1; indeed, the displayed formula fails for this tree whenever α > 0. The proof treats α = 1 separately using maximal degree, and the cited star formula is consistent with the intended theorem for n ≥ 2, so this is a degenerate-case omission rather than a substantive failure of the intended bound."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Theorem t2 the paper separates alpha=1 and alpha<1, identifies the extremal tree as K_{1,n-1}, and quotes Nik16 Proposition 38 for its spectral radius. That formula and the star argument presuppose a non-degenerate star with n>=2; for the omitted trivial case n=1, alpha>0 the formalised value is alpha while the actual spectral radius is 0. The later use in the proof of Theorem t3 invokes Theorem t2 only for n=4 and n>=5, so adding the missing hypothesis n>=2 gives the intended true statement."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n=1, alpha=1, T=K_{1,0} (single vertex), is_star=True\ndegrees=[0], A_alpha=[['0']]\nspectral radius rho(A_alpha(T))=0\ndiscriminant=1, sqrt=1, RHS=1\nrho <= RHS: True; rho == RHS: False; (rho == RHS) <-> is_star: False\nT is the star, so the printed statement requires rho == RHS, but rho=0 while RHS=1; hence the stated equivalence fails.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nimport math\n\ndef main():\n    # Counterexample from the Lean refutation of claim_2:\n    # n = 1, T = starGraph 1 = K_{1,0}, alpha = 1.\n    n = 1\n    alpha = Fraction(1, 1)\n\n    # Single vertex, no edges: adjacency matrix.\n    adj = [[0]]\n    degrees = [sum(row) for row in adj]\n\n    # T is a tree of order 1: connected and has n-1 = 0 edges.\n    num_edges = sum(sum(row) for row in adj) // 2\n    assert num_edges == n - 1\n\n    # Star K_{1,n-1} for n=1 also has adjacency [[0]].\n    star_adj = [[0]]\n    is_star = (adj == star_adj)\n\n    # Paper definition: A_alpha = alpha*D + (1-alpha)*A, with Fractions.\n    A_alpha = [[Fraction(0) for _ in range(n)] for _ in range(n)]\n    for i in range(n):\n        for j in range(n):\n            d_ij = Fraction(degrees[i]) if i == j else Fraction(0)\n            A_alpha[i][j] = alpha * d_ij + (1 - alpha) * Fraction(adj[i][j])\n\n    # 1x1 matrix: its only eigenvalue is its sole entry.\n    assert n == 1\n    eigenvalue = A_alpha[0][0]\n    rho = abs(eigenvalue)  # spectral radius\n\n    # Printed RHS for Theorem 2, computed exactly:\n    # (alpha*n + sqrt(alpha^2*n^2 + 4*(n-1)*(1-2*alpha))) / 2\n    disc = alpha * alpha * n * n + 4 * (n - 1) * (1 - 2 * alpha)\n    assert disc >= 0\n    # disc is a perfect square rational here.\n    num, den = disc.numerator, disc.denominator\n    sqrt_num = math.isqrt(num)\n    sqrt_den = math.isqrt(den)\n    assert sqrt_num * sqrt_num == num and sqrt_den * sqrt_den == den\n    rhs = (alpha * n + Fraction(sqrt_num, sqrt_den)) / 2\n\n    inequality_holds = (rho <= rhs)\n    equality_holds = (rho == rhs)\n    iff_holds = (equality_holds == is_star)\n    statement_holds = inequality_holds and iff_holds\n\n    print(f\"n={n}, alpha={alpha}, T=K_{{1,0}} (single vertex), is_star={is_star}\")\n    print(f\"degrees={degrees}, A_alpha={[[str(x) for x in row] for row in A_alpha]}\")\n    print(f\"spectral radius rho(A_alpha(T))={rho}\")\n    print(f\"discriminant={disc}, sqrt={Fraction(sqrt_num, sqrt_den)}, RHS={rhs}\")\n    print(f\"rho <= RHS: {inequality_holds}; rho == RHS: {equality_holds}; \"\n          f\"(rho == RHS) <-> is_star: {iff_holds}\")\n    print(\"T is the star, so the printed statement requires rho == RHS, \"\n          \"but rho=0 while RHS=1; hence the stated equivalence fails.\")\n\n    print(\"NOT CONFIRMED\" if statement_holds else \"CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-11T11:35:29Z",
+      "passed": true,
+      "publish_at": "2026-12-18T11:35:29Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2192.claim_5": {
    "original": "Let $B_{k}$ be a generalized Bethe tree, and $\\alpha\\in\\left[ 0,1\\right) .$ If the matrices $T_{1},\\ldots,T_{k}$ are defined as in Definition \\ref{T}, then \\[ \\left\\vert \\lambda I-T_{j}\\right\\vert =P_{j}(\\lambda) \\] for any $j\\in\\left[ k\\right] .$",
@@ -2837,10 +2871,6 @@
      {
       "severity": "笔误",
       "reason": "In Section 3, the displayed derivative is asserted to be strictly positive, but its numerator contains the factor t^2, so at t = 0 the derivative is exactly 0 (the Lean refutation uses t = 0 and θ = 1/2). The proof only needs non-negativity to deduce R(t,θ) ≥ R(t,0) and then the stated lower bound for the square root, so the strict sign appears to be the isolated printing slip."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the Estimate of \\mathscr{B}_1, the displayed \\partial R_1/\\partial\\theta=((3-\\theta)t+2)t^2/(16(1+\\theta t)^{5/2})>0 is false at t=0, where the numerator vanishes. For |t|\\le 1/10 and 0<\\theta<1 the derivative is nevertheless \\ge 0 (strict for t\\ne0), so R_1 is still non-decreasing in \\theta with minimum at \\theta=0. The later argument only uses the resulting (1+t)^{1/2}\\ge 1+t/2-t^2/8, not strict positivity."
      }
     ],
     "version": {
@@ -2855,8 +2885,46 @@
     "fact": "",
     "at": "2026-12-12T07:18:19Z",
     "passed": true,
-    "publish_at": "2026-12-19T07:18:19Z"
-   }
+    "publish_at": "2026-12-19T07:18:19Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Section 3, the displayed derivative is asserted to be strictly positive, but its numerator contains the factor t^2, so at t = 0 the derivative is exactly 0 (the Lean refutation uses t = 0 and θ = 1/2). The proof only needs non-negativity to deduce R(t,θ) ≥ R(t,0) and then the stated lower bound for the square root, so the strict sign appears to be the isolated printing slip."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the Estimate of \\mathscr{B}_1, the displayed \\partial R_1/\\partial\\theta=((3-\\theta)t+2)t^2/(16(1+\\theta t)^{5/2})>0 is false at t=0, where the numerator vanishes. For |t|\\le 1/10 and 0<\\theta<1 the derivative is nevertheless \\ge 0 (strict for t\\ne0), so R_1 is still non-decreasing in \\theta with minimum at \\theta=0. The later argument only uses the resulting (1+t)^{1/2}\\ge 1+t/2-t^2/8, not strict positivity."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "t = 0, theta = 1/2\nConditions hold: |t| <= 1/10 is True, 0 < theta < 1 is True\nR1(t,theta) = 0\nLeft side dR1/dtheta at this point (difference quotient) = 0\nRight side numerator = 0, denominator = 16, value = 0\nPrinted claim requires this value > 0, but it is 0, and the numerator has factor t^2 = 0.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nimport math\n\ndef exact_sqrt(x: Fraction) -> Fraction:\n    \"\"\"Return sqrt(x) exactly as a Fraction, requiring x to be a rational square.\"\"\"\n    assert x >= 0\n    n = math.isqrt(x.numerator)\n    d = math.isqrt(x.denominator)\n    assert n * n == x.numerator and d * d == x.denominator, \"not a rational square\"\n    return Fraction(n, d)\n\n# Instance from the refutation: t = 0, theta = 1/2, using exact rationals.\nt = Fraction(0, 1)\ntheta = Fraction(1, 2)\n\n# Hypotheses in the printed statement: |t| <= 0.1 and 0 < theta < 1.\nassert abs(t) <= Fraction(1, 10)\nassert Fraction(0, 1) < theta < Fraction(1, 1)\n\n# Paper definition:\n# R1(t,theta) = -(1-theta) * t^2 / (8 * (1+theta*t)^(3/2))\ndef R1(tt: Fraction, th: Fraction) -> Fraction:\n    base = Fraction(1, 1) + th * tt\n    return -(Fraction(1, 1) - th) * tt * tt / (Fraction(8, 1) * exact_sqrt(base) ** 3)\n\n# At t = 0, R1 is identically 0 in theta, so a difference quotient is exactly 0.\nh = Fraction(1, 1000)\nlhs = (R1(t, theta + h) - R1(t, theta)) / h\n\n# Printed right-hand side:\n# (((3-theta)*t + 2) * t^2) / (16 * (1+theta*t)^(5/2))\nnumerator = ((Fraction(3, 1) - theta) * t + Fraction(2, 1)) * t * t\nbase = Fraction(1, 1) + theta * t\ndenominator = Fraction(16, 1) * exact_sqrt(base) ** 5\nrhs = numerator / denominator\n\nprint(f\"t = {t}, theta = {theta}\")\nprint(f\"Conditions hold: |t| <= 1/10 is {abs(t) <= Fraction(1,10)}, 0 < theta < 1 is {Fraction(0,1) < theta < Fraction(1,1)}\")\nprint(f\"R1(t,theta) = {R1(t, theta)}\")\nprint(f\"Left side dR1/dtheta at this point (difference quotient) = {lhs}\")\nprint(f\"Right side numerator = {numerator}, denominator = {denominator}, value = {rhs}\")\nprint(f\"Printed claim requires this value > 0, but it is {rhs}, and the numerator has factor t^2 = 0.\")\n\nfailed = not (rhs > 0)\nif lhs == rhs and failed:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T07:18:19Z",
+      "passed": true,
+      "publish_at": "2026-12-19T07:18:19Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2407.claim_2": {
    "original": "S_a(x;N) S_b(y;N)=S_{a,b}(x,y;N)+S_{b,a}(y,x;N)−S_{a+b}(xy;N) at depth one.",
@@ -3013,10 +3081,6 @@
      {
       "severity": "笔误",
       "reason": "Theorem 1.2 as printed restricts the prime divisors \\(p_1,\\dots,p_s\\) to be odd, which the formalisation refutes: over \\(\\mathbb F_3\\), \\(X^2-1\\) is 3-sparse, yet \\(2\\) is not an odd prime divisor of \\(3^2-1=8\\). The paper’s own proof instead uses all prime divisors of \\(q^2-1\\), including \\(p=2\\), and its Section 4 examples explicitly characterize \\(n\\) as \\(2^k\\) over \\(\\mathbb F_3\\) and \\(2^{k_1}5^{k_2}\\) over \\(\\mathbb F_9\\). This indicates a local slip in the theorem statement rather than a false intended result."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Theorem 1.2 as printed says 'distinct odd prime divisors of q^2-1', omitting the prime 2, but the proof establishes the version with all prime divisors: necessity shows every prime divisor p of n must divide q^2-1 (automatic for p=2 when q is odd), and sufficiency takes P to be the set of prime divisors of q^2-1, treats p_i=2 separately via Lemma 2.5(a), and allows a 2-power factor. Section 4 also uses this corrected version, deducing n=2^k over F_3 and n=2^{k_1}5^{k_2} over F_9, which the odd-only statement would falsely forbid. Hence only the word 'odd' in the statement is wrong."
      }
     ],
     "version": {
@@ -3031,8 +3095,46 @@
     "fact": "",
     "at": "2026-12-12T04:49:55Z",
     "passed": true,
-    "publish_at": "2026-12-19T04:49:55Z"
-   }
+    "publish_at": "2026-12-19T04:49:55Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Theorem 1.2 as printed restricts the prime divisors \\(p_1,\\dots,p_s\\) to be odd, which the formalisation refutes: over \\(\\mathbb F_3\\), \\(X^2-1\\) is 3-sparse, yet \\(2\\) is not an odd prime divisor of \\(3^2-1=8\\). The paper’s own proof instead uses all prime divisors of \\(q^2-1\\), including \\(p=2\\), and its Section 4 examples explicitly characterize \\(n\\) as \\(2^k\\) over \\(\\mathbb F_3\\) and \\(2^{k_1}5^{k_2}\\) over \\(\\mathbb F_9\\). This indicates a local slip in the theorem statement rather than a false intended result."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Theorem 1.2 as printed says 'distinct odd prime divisors of q^2-1', omitting the prime 2, but the proof establishes the version with all prime divisors: necessity shows every prime divisor p of n must divide q^2-1 (automatic for p=2 when q is odd), and sufficiency takes P to be the set of prime divisors of q^2-1, treats p_i=2 separately via Lemma 2.5(a), and allows a 2-power factor. Section 4 also uses this corrected version, deducing n=2^k over F_3 and n=2^{k_1}5^{k_2} over F_9, which the odd-only statement would falsely forbid. Hence only the word 'odd' in the statement is wrong."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "q=3, r=3, n=2\nF = X^n-1 = 2+1X^2 over F_3\n  irreducible divisor 1+1X: support size = 2\n  irreducible divisor 2+1X: support size = 2\nLHS 3-sparse: True\nq^2-1 = 8, distinct odd prime divisors = []\nprime factors of n = [2], RHS form holds: False\nRHS product over the empty set of primes = 1, but n = 2\nPrinted iff holds: False (LHS=True, RHS=False)\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent check of Theorem 1.2 for q=3, n=2 over F_3.\n\nPaper definitions:\n- p_1,...,p_s are the distinct odd prime divisors of q^2-1.\n- X^n-1 is 3-sparse over F_q iff every irreducible factor\n  is a binomial or a trinomial, i.e. has support size 2 or 3.\n- The claimed RHS is n = p_1^e_1 ... p_s^e_s for some e_i >= 0.\nAll arithmetic is exact integer arithmetic modulo 3.\n\"\"\"\n\nfrom itertools import product\n\nMOD = 3\nq = 3\nr = 3\nn = 2\n\nassert q == r**1 and r == 3 and n >= 1 and n % r != 0\n\n# Polynomials over F_3 as tuples of coefficients, low degree first.\ndef trim(p):\n    p = list(p)\n    while p and p[-1] % MOD == 0:\n        p.pop()\n    return tuple(x % MOD for x in p)\n\ndef degree(p):\n    p = trim(p)\n    return len(p) - 1 if p else -1\n\ndef eval_mod(p, x):\n    return sum(c * pow(x, i, MOD) for i, c in enumerate(p)) % MOD\n\ndef divmod_poly(a, b):\n    a = list(trim(a))\n    b = trim(b)\n    assert b\n    db = len(b) - 1\n    inv_lead = pow(b[-1], -1, MOD)\n    quot = [0] * max(0, len(a) - db)\n    rem = a[:]\n    while len(trim(rem)) - 1 >= db and trim(rem):\n        d = len(trim(rem)) - 1 - db\n        coeff = trim(rem)[-1] * inv_lead % MOD\n        if len(quot) <= d:\n            quot.extend([0] * (d - len(quot) + 1))\n        quot[d] = coeff\n        if len(rem) < d + len(b):\n            rem.extend([0] * (d + len(b) - len(rem)))\n        for i, c in enumerate(b):\n            rem[d + i] = (rem[d + i] - coeff * c) % MOD\n        rem = list(trim(rem))\n    return trim(quot), trim(rem)\n\ndef divides(a, b):\n    _, rem = divmod_poly(b, a)\n    return rem == ()\n\ndef support_size(p):\n    return sum(1 for c in p if c % MOD != 0)\n\ndef monic_polys(d):\n    for lower in product(range(MOD), repeat=d):\n        yield tuple(lower) + (1,)\n\ndef is_irreducible_monic(p):\n    d = degree(p)\n    if d <= 1:\n        return d == 1\n    # trial division by monic polynomials of degree 1..d//2\n    for dd in range(1, d // 2 + 1):\n        for h in monic_polys(dd):\n            if divides(h, p):\n                return False\n    return True\n\ndef fmt(p):\n    if not p:\n        return \"0\"\n    terms = []\n    for i, c in enumerate(p):\n        if c == 0:\n            continue\n        mon = \"\" if i == 0 else (\"X\" if i == 1 else f\"X^{i}\")\n        terms.append(f\"{c}{mon}\" if mon else f\"{c}\")\n    return \"+\".join(terms) if terms else \"0\"\n\n# LHS: is X^2-1 3-sparse over F_3?\nF = trim((MOD - 1, 0, 1))  # X^2 - 1 over F_3\nirr_divisors = []\nfor d in (1, 2):\n    for g in monic_polys(d):\n        # Scalar associates have the same support, so monic reps suffice.\n        if is_irreducible_monic(g) and divides(g, F):\n            irr_divisors.append(g)\n\nprint(f\"q={q}, r={r}, n={n}\")\nprint(f\"F = X^n-1 = {fmt(F)} over F_3\")\nfor g in irr_divisors:\n    print(f\"  irreducible divisor {fmt(g)}: support size = {support_size(g)}\")\nlhs_sparse = len(irr_divisors) > 0 and all(support_size(g) in (2, 3) for g in irr_divisors)\nprint(f\"LHS 3-sparse: {lhs_sparse}\")\n\n# RHS: distinct odd prime divisors of q^2-1, and the claimed form of n.\ndef odd_prime_divisors(m):\n    out = []\n    x = m\n    p = 2\n    while p * p <= x:\n        if x % p == 0:\n            if p % 2 == 1:\n                out.append(p)\n            while x % p == 0:\n                x //= p\n        p += 1 if p == 2 else 2\n    if x > 1 and x % 2 == 1:\n        out.append(x)\n    return out\n\nodd_primes = odd_prime_divisors(q * q - 1)\nprint(f\"q^2-1 = {q*q-1}, distinct odd prime divisors = {odd_primes}\")\n\ndef prime_factors(m):\n    out = []\n    x = m\n    p = 2\n    while p * p <= x:\n        while x % p == 0:\n            out.append(p)\n            x //= p\n        p += 1 if p == 2 else 2\n    if x > 1:\n        out.append(x)\n    return out\n\n# n has the claimed form iff every prime factor of n is among odd_primes\n# (n=1 is the empty product).  With odd_primes empty, that product is 1.\nrhs_value = 1 if not odd_primes else None\nrhs_holds = all(p in odd_primes for p in prime_factors(n))\nprint(f\"prime factors of n = {prime_factors(n)}, RHS form holds: {rhs_holds}\")\nif not odd_primes:\n    print(f\"RHS product over the empty set of primes = {rhs_value}, but n = {n}\")\n\niff_holds = (lhs_sparse == rhs_holds)\nprint(f\"Printed iff holds: {iff_holds} (LHS={lhs_sparse}, RHS={rhs_holds})\")\n\nprint(\"CONFIRMED\" if not iff_holds else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T04:49:55Z",
+      "passed": true,
+      "publish_at": "2026-12-19T04:49:55Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2494.claim_8": {
    "original": "For n≥0, D_{n,λ}^(r)=1/C(n+r,n) S_{1,λ}(n+r,r), (r∈ℕ).",
@@ -4671,10 +4773,6 @@
      {
       "severity": "笔误",
       "reason": "In Remark 3.5(a), the statement that the added matrix W' has weight k contradicts the displayed calculation W'W'^T = k^2 I_n. The same remark later treats (1/k)W'\\widetilde{W}_m^T as a weighing matrix, which also requires W' to have weight k^2. Replacing k by k^2 is consistent with the proof and with Proposition 3.2’s conclusion of order n^2 and weight k^2, so this is a constant-symbol slip rather than a substantive error."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In Remark 3.5 the authors define $W'=(w_jw_i^T)$ and compute its $(i,j)$-block as $\\delta_{ij}k\\sum_m w_mw_m^T=k^2I_n$, so their argument proves $W'$ is a weighing matrix of weight $k^2$, not the printed weight $k$. The later use in the same remark, to obtain Proposition HKO's $f+1$ mutually unbiased matrices of weight $k^2$ together with the $\\widetilde W_m$, also requires the corrected weight $k^2$. Hence this is a typo in the constant, not a substantive dependence on the false statement."
      }
     ],
     "version": {
@@ -4698,7 +4796,10 @@
     "fact": "取论文所举的4阶3权矩阵，Remark 3.5 的块构造 W′ 的权是9，原印3。其后证明本身即计算 k²，因此修正容易。",
     "at": "2026-12-12T17:27:00Z",
     "passed": true,
-    "publish_at": "2026-12-12T17:27:00Z"
+    "publish_at": "2026-12-12T17:27:00Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "publication_reviews": [
     {
@@ -4714,6 +4815,48 @@
       "ok": true
      },
      "previous_fact": ""
+    },
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Remark 3.5(a), the statement that the added matrix W' has weight k contradicts the displayed calculation W'W'^T = k^2 I_n. The same remark later treats (1/k)W'\\widetilde{W}_m^T as a weighing matrix, which also requires W' to have weight k^2. Replacing k by k^2 is consistent with the proof and with Proposition 3.2’s conclusion of order n^2 and weight k^2, so this is a constant-symbol slip rather than a substantive error."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In Remark 3.5 the authors define $W'=(w_jw_i^T)$ and compute its $(i,j)$-block as $\\delta_{ij}k\\sum_m w_mw_m^T=k^2I_n$, so their argument proves $W'$ is a weighing matrix of weight $k^2$, not the printed weight $k$. The later use in the same remark, to obtain Proposition HKO's $f+1$ mutually unbiased matrices of weight $k^2$ together with the $\\widetilde W_m$, also requires the corrected weight $k^2$. Hence this is a typo in the constant, not a substantive dependence on the false statement."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true,
+       "journal": {
+        "venue": "Designs, Codes and Cryptography",
+        "year": 2025,
+        "url": "https://link.springer.com/article/10.1007/s10623-025-01676-y",
+        "checked": true,
+        "doi": "10.1007/s10623-025-01676-y"
+       },
+       "source": "https://link.springer.com/article/10.1007/s10623-025-01676-y",
+       "quote": "2025 正式版 Remark 3.5 仍写 W′ 的权为 k，但紧随其后的乘积计算给出权 k²（每个对角块 k²I）。以原文4阶3权矩阵为输入，W′ 的行平方和9而非3，属于权指数笔误。"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "W entries in {-1,0,1}: True\nW * W^T = 3 I_4 (premise holds): True\nW' is (1,-1,0)-matrix: True\nPrinted claim predicts (W' W'^T)[0,0] = k = 3\nExact computation gives (W' W'^T)[0,0] = 9\nW' W'^T = 9 I_16: True\nW' W'^T = 3 I_16 as printed: False\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Check Remark 3.5(a): with W' = (w_j w_i^T)_{i,j}, the printed claim\nis that W' is a weighing matrix of weight k.  Test it on the paper's\n4x4 weight-3 example, using exact integer arithmetic.\"\"\"\n\n# Paper example: 4x4 (1,-1,0)-matrix of weight 3\nW = [\n    [ 0,  1,  1,  1],\n    [-1,  0,  1, -1],\n    [-1, -1,  0,  1],\n    [-1,  1, -1,  0],\n]\nn = 4\nk = 3\n\ndef transpose(A):\n    return [list(row) for row in zip(*A)]\n\ndef matmul(A, B):\n    Bt = transpose(B)\n    return [[sum(a * b for a, b in zip(row, col)) for col in Bt] for row in A]\n\ndef scalar_identity(c, size):\n    return [[c if i == j else 0 for j in range(size)] for i in range(size)]\n\n# Columns w_i of W (0-based)\ncols = [[W[r][c] for r in range(n)] for c in range(n)]\n\n# W' block matrix: block (i,j) is w_j w_i^T, i.e.\n# W'[(i,a),(j,b)] = w_j[a] * w_i[b] = W[a][j] * W[b][i]\nsize = n * n\nWp = [[0] * size for _ in range(size)]\nfor i in range(n):\n    for j in range(n):\n        for a in range(n):\n            for b in range(n):\n                Wp[i * n + a][j * n + b] = cols[j][a] * cols[i][b]\n\n# Verify the premise exactly: W is a weighing matrix of weight k=3\nentries_ok = all(x in (-1, 0, 1) for row in W for x in row)\npremise_ok = entries_ok and matmul(W, transpose(W)) == scalar_identity(k, n)\n\n# Printed claim would require W' W'^T = k I = 3 I.\nclaimed = scalar_identity(k, size)\nactual_product = matmul(Wp, transpose(Wp))\ndiag00_actual = actual_product[0][0]\ndiag00_claimed = claimed[0][0]\nis_16_expected_3 = (actual_product == claimed)\n\nWp_entries_ok = all(x in (-1, 0, 1) for row in Wp for x in row)\nis_weight_9 = (actual_product == scalar_identity(k * k, size))\n\nprint(f\"W entries in {{-1,0,1}}: {entries_ok}\")\nprint(f\"W * W^T = {k} I_4 (premise holds): {premise_ok}\")\nprint(f\"W' is (1,-1,0)-matrix: {Wp_entries_ok}\")\nprint(f\"Printed claim predicts (W' W'^T)[0,0] = k = {diag00_claimed}\")\nprint(f\"Exact computation gives (W' W'^T)[0,0] = {diag00_actual}\")\nprint(f\"W' W'^T = {k*k} I_16: {is_weight_9}\")\nprint(f\"W' W'^T = {k} I_16 as printed: {is_16_expected_3}\")\n\nprinted_statement_fails = premise_ok and not is_16_expected_3\nprint(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")"
+      },
+      "fact": "取论文所举的4阶3权矩阵，Remark 3.5 的块构造 W′ 的权是9，原印3。其后证明本身即计算 k²，因此修正容易。",
+      "at": "2026-12-12T17:27:00Z",
+      "passed": true,
+      "publish_at": "2026-12-12T17:27:00Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
     }
    ]
   },
@@ -5120,10 +5263,6 @@
      {
       "severity": "笔误",
       "reason": "In Section III.D, the printed soft-thresholding operator uses the second branch “x + Δ if x < Δ,” which contradicts the standard proximal operator for the ℓ1 penalty and makes the Eq. (16) S-update false. The intended statement is recovered by changing that condition to “x < −Δ”; the corresponding intended soft-thresholded update is true for the S-subproblem. Thus the failure is a symbol slip in the printed operator, not a substantive error in the authors’ intended result."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In Section III.C the soft-thresholding operator is printed as x+Delta if x<Delta instead of the standard x<-Delta, omitting the minus sign. The preceding proximal reformulations for the F- and S-subproblems, argmin lambda||S||_1+(mu/2)||S-(Y-X-N+Gamma_1/mu)||_F^2, yield the intended operator with the -Delta case, and Eq. (16) in Section III.D merely applies that operator. No argument in the paper uses the literally printed x<Delta branch; with the missing minus restored the closed form is correct."
      }
     ],
     "version": {
@@ -5138,7 +5277,10 @@
     "fact": "",
     "at": "2026-12-13T06:34:55Z",
     "passed": true,
-    "publish_at": "2026-12-13T06:34:55Z"
+    "publish_at": "2026-12-13T06:34:55Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 3,
@@ -5170,7 +5312,42 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Section III.D, the printed soft-thresholding operator uses the second branch “x + Δ if x < Δ,” which contradicts the standard proximal operator for the ℓ1 penalty and makes the Eq. (16) S-update false. The intended statement is recovered by changing that condition to “x < −Δ”; the corresponding intended soft-thresholded update is true for the S-subproblem. Thus the failure is a symbol slip in the printed operator, not a substantive error in the authors’ intended result."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In Section III.C the soft-thresholding operator is printed as x+Delta if x<Delta instead of the standard x<-Delta, omitting the minus sign. The preceding proximal reformulations for the F- and S-subproblems, argmin lambda||S||_1+(mu/2)||S-(Y-X-N+Gamma_1/mu)||_F^2, yield the intended operator with the -Delta case, and Eq. (16) in Section III.D merely applies that operator. No argument in the paper uses the literally printed x<Delta branch; with the missing minus restored the closed form is correct."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "lambda=1, mu=1, Delta=lambda/mu=1\nY=0, X=0, Gamma1=0, input v=Y-X+Gamma1/mu=0\nPrinted R_Delta(v): v>Delta is False, v<Delta is True, so R_Delta(v)=v+Delta=1\nObjective at printed Sstar=1: 3/2\nObjective at S=0: 0\nThus obj(Sstar) > obj(0), so the printed Sstar is not a minimizer.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef R_printed(delta, x):\n    # Printed operator in the paper:\n    # x-delta if x>delta; x+delta if x<delta; 0 otherwise.\n    if x > delta:\n        return x - delta\n    elif x < delta:\n        return x + delta\n    else:\n        return Fraction(0)\n\ndef obj(S, lam, mu, rest, gamma):\n    # 1x1x1 case: l1(S)=|S|, <Gamma,rest-S>=gamma*(rest-S),\n    # ||rest-S||_F^2=(rest-S)^2.\n    residual = rest - S\n    return lam * abs(S) + gamma * residual + (mu / 2) * residual * residual\n\nlam = Fraction(1)\nmu = Fraction(1)\nY = Fraction(0)\nX = Fraction(0)\nGamma1 = Fraction(0)\n\ndelta = lam / mu\nv = Y - X + Gamma1 / mu\nSstar = R_printed(delta, v)\nrest = Y - X\n\nobj_star = obj(Sstar, lam, mu, rest, Gamma1)\nobj_zero = obj(Fraction(0), lam, mu, rest, Gamma1)\n\nprint(f\"lambda={lam}, mu={mu}, Delta=lambda/mu={delta}\")\nprint(f\"Y={Y}, X={X}, Gamma1={Gamma1}, input v=Y-X+Gamma1/mu={v}\")\nprint(f\"Printed R_Delta(v): v>Delta is False, v<Delta is True, so R_Delta(v)=v+Delta={Sstar}\")\nprint(f\"Objective at printed Sstar={Sstar}: {obj_star}\")\nprint(f\"Objective at S=0: {obj_zero}\")\nprint(f\"Thus obj(Sstar) > obj(0), so the printed Sstar is not a minimizer.\")\n\nif obj_star > obj_zero:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-13T06:34:55Z",
+      "passed": true,
+      "publish_at": "2026-12-13T06:34:55Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2670.claim_9": {
    "original": "Solving $\\mathcal{S}$ subproblem for the LRTDTV approximate model (\\ref{app_model}): $\\mathcal{S}^{k+1} = \\mathcal{R}_{\\frac{\\lambda}{\\mu}}(\\mathcal{Y}-\\mathcal{X}^{(k+1)}+\\frac{\\Gamma_1^{(k)}}{\\mu})$ with intended soft-thresholding condition $x < -\\Delta$.",
@@ -30433,23 +30610,10 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": true,
+    "agree": false,
     "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Theorem 2.4 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c^2 = -1, directly building on Theorem 2.3, which is also false). The failure in Theorem 2.4 (i) is not a minor typo: for p=3, n=2 over F_9 with c^2=-1, the actual value is _c\\omega_0 = 2 while the claimed formula gives 1 (and reversing the sign of 2(-p)^{n/2} gives 5/2, not an integer), reflecting a substantive error in the underlying spectrum formula of Theorem 2.3 (i) and the Frobenius trace sign.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2.4 (i) is part of one of the paper's main theorems: the abstract states the paper's goal is to compute the detailed $c$-differential spectrum of $x \\mapsto x^{(p^n+1)/2}$ over $\\mathbb{F}_{p^n}$ for all $c \\neq 1$, and the introduction specifically highlights the result for $c^2 = -1$ (Theorem 2.4). The refutation is not a misprint or boundary slip: the authors' own proof explicitly derives Theorem 2.4 (i) from Theorem 2.3 (i) and the Weil–Deligne trace formula, combining two mathematical errors—omitting the 4 points $\\infty, (0,0), (1,0), (c^2,0)$ on $y^2 = x(x-1)(x-c^2)$ in Theorem 2.3's proof (giving $C = a_{p^n}^{(c)} + 3$ instead of $a_{p^n}^{(c)} - 1$, hence $+5$ instead of $+1$) and dropping the minus sign between $a_{p^n}^{(c)} = \\#E(\\mathbb{F}_{p^n}) - (p^n+1)$ and $\\#E(\\mathbb{F}_{q^n}) = 1 + q^n - (\\alpha^n + \\beta^n)$ (giving $a_{p^n} = 2(-p)^{n/2}$ instead of $-2(-p)^{n/2}$). As a result, the stated spectrum formulas differ from the true values ${}_c\\omega_0 = {}_c\\omega_2 = \\frac{1}{8}(p^n - 2(-p)^{n/2} + 1)$ and ${}_c\\omega_1 = \\frac{1}{4}(3p^n + 2(-p)^{n/2} - 1)$ for every $(p, n)$ in the entire infinite family $p \\equiv 3, 7 \\pmod 8$ with even $n \\ge 2$ (e.g., at $p=3, n=2$, actual ${}_c\\omega_0 = 2$ vs. claimed $1$).",
-      "severity": "实质性",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30462,9 +30626,52 @@
     },
     "fact": "在有限域 F_9 (p=3, n=2) 上取满足 c^2=-1 的元素 c，映射 x^5 的实际 c-差分谱为 ω_0=2, ω_1=5, ω_2=2，与定理 2.4(i) 给出的 ω_0=1, ω_1=7, ω_2=1 不符。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Theorem 2.4 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c^2 = -1, directly building on Theorem 2.3, which is also false). The failure in Theorem 2.4 (i) is not a minor typo: for p=3, n=2 over F_9 with c^2=-1, the actual value is _c\\omega_0 = 2 while the claimed formula gives 1 (and reversing the sign of 2(-p)^{n/2} gives 5/2, not an integer), reflecting a substantive error in the underlying spectrum formula of Theorem 2.3 (i) and the Frobenius trace sign.",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2.4 (i) is part of one of the paper's main theorems: the abstract states the paper's goal is to compute the detailed $c$-differential spectrum of $x \\mapsto x^{(p^n+1)/2}$ over $\\mathbb{F}_{p^n}$ for all $c \\neq 1$, and the introduction specifically highlights the result for $c^2 = -1$ (Theorem 2.4). The refutation is not a misprint or boundary slip: the authors' own proof explicitly derives Theorem 2.4 (i) from Theorem 2.3 (i) and the Weil–Deligne trace formula, combining two mathematical errors—omitting the 4 points $\\infty, (0,0), (1,0), (c^2,0)$ on $y^2 = x(x-1)(x-c^2)$ in Theorem 2.3's proof (giving $C = a_{p^n}^{(c)} + 3$ instead of $a_{p^n}^{(c)} - 1$, hence $+5$ instead of $+1$) and dropping the minus sign between $a_{p^n}^{(c)} = \\#E(\\mathbb{F}_{p^n}) - (p^n+1)$ and $\\#E(\\mathbb{F}_{q^n}) = 1 + q^n - (\\alpha^n + \\beta^n)$ (giving $a_{p^n} = 2(-p)^{n/2}$ instead of $-2(-p)^{n/2}$). As a result, the stated spectrum formulas differ from the true values ${}_c\\omega_0 = {}_c\\omega_2 = \\frac{1}{8}(p^n - 2(-p)^{n/2} + 1)$ and ${}_c\\omega_1 = \\frac{1}{4}(3p^n + 2(-p)^{n/2} - 1)$ for every $(p, n)$ in the entire infinite family $p \\equiv 3, 7 \\pmod 8$ with even $n \\ge 2$ (e.g., at $p=3, n=2$, actual ${}_c\\omega_0 = 2$ vs. claimed $1$).",
+        "severity": "实质性",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "p=3, n=2, q=9, d=5, c=(0, 1)\nClaimed: omega_0=1, omega_1=7, omega_2=1\nActual:  omega_0=2, omega_1=5, omega_2=2\nFull spectrum omega: {0: 2, 1: 5, 2: 2}\nc-differential uniformity: 2\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of counterexample for A3774.claim_7 (Theorem 2.4(i), arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef f9_add(x, y):\n    return ((x[0] + y[0]) % 3, (x[1] + y[1]) % 3)\n\n\ndef f9_sub(x, y):\n    return ((x[0] - y[0]) % 3, (x[1] - y[1]) % 3)\n\n\ndef f9_neg(x):\n    return ((-x[0]) % 3, (-x[1]) % 3)\n\n\ndef f9_mul(x, y):\n    # F_9 = F_3[i] / (i^2 + 1), so i^2 = -1 = 2 (mod 3)\n    a, b = x\n    c, d = y\n    return ((a * c - b * d) % 3, (a * d + b * c) % 3)\n\n\ndef f9_pow(x, e):\n    res = (1, 0)\n    base = x\n    while e > 0:\n        if e & 1:\n            res = f9_mul(res, base)\n        base = f9_mul(base, base)\n        e >>= 1\n    return res\n\n\ndef main():\n    p = 3\n    n = 2\n    q = p ** n  # 9\n    d = (q + 1) // 2  # 5\n\n    # Check Theorem 2.4(i) hypotheses\n    assert p % 4 == 3 and n % 2 == 0\n    assert p % 8 == 3\n\n    elements = [(u, v) for u in range(3) for v in range(3)]\n    assert len(elements) == q\n\n    zero = (0, 0)\n    one = (1, 0)\n    neg_one = f9_neg(one)\n\n    # Verify F_9 is a field (every nonzero element has a multiplicative inverse)\n    for x in elements:\n        if x != zero:\n            invs = [y for y in elements if f9_mul(x, y) == one]\n            assert len(invs) == 1, f\"Missing inverse for {x}\"\n\n    # Choose c = i = (0, 1) satisfying c^2 = -1\n    c = (0, 1)\n    assert f9_mul(c, c) == neg_one\n    assert c != one\n\n    # Power function F(x) = x^((p^n + 1) / 2) = x^5\n    def F(x):\n        return f9_pow(x, d)\n\n    # Compute c-DDT entries _c\\Delta_F(1, b) = #{x in F_9 : F(x + 1) - c * F(x) = b}\n    counts_for_a1 = {}\n    for b in elements:\n        cnt = 0\n        for x in elements:\n            lhs = f9_sub(F(f9_add(x, one)), f9_mul(c, F(x)))\n            if lhs == b:\n                cnt += 1\n        counts_for_a1[b] = cnt\n\n    # Compute _c\\omega_i = #{b in F_9 : _c\\Delta_F(1, b) = i}\n    omega = {}\n    for b, cnt in counts_for_a1.items():\n        omega[cnt] = omega.get(cnt, 0) + 1\n\n    # Compute c-differential uniformity _c\\Delta_F (since c != 1, all a in F_9 are allowed)\n    c_diff_unif = 0\n    for a in elements:\n        for b in elements:\n            cnt = 0\n            for x in elements:\n                lhs = f9_sub(F(f9_add(x, a)), f9_mul(c, F(x)))\n                if lhs == b:\n                    cnt += 1\n            if cnt > c_diff_unif:\n                c_diff_unif = cnt\n\n    # Theorem 2.4(i) claimed values\n    claimed_omega_0 = Fraction(q + 2 * ((-p) ** (n // 2)) + 5, 8)\n    claimed_omega_1 = Fraction(3 * q - 2 * ((-p) ** (n // 2)) - 5, 4)\n    claimed_omega_2 = Fraction(q + 2 * ((-p) ** (n // 2)) + 5, 8)\n\n    actual_omega_0 = omega.get(0, 0)\n    actual_omega_1 = omega.get(1, 0)\n    actual_omega_2 = omega.get(2, 0)\n\n    print(f\"p={p}, n={n}, q={q}, d={d}, c={c}\")\n    print(f\"Claimed: omega_0={claimed_omega_0}, omega_1={claimed_omega_1}, omega_2={claimed_omega_2}\")\n    print(f\"Actual:  omega_0={actual_omega_0}, omega_1={actual_omega_1}, omega_2={actual_omega_2}\")\n    print(f\"Full spectrum omega: {dict(sorted(omega.items()))}\")\n    print(f\"c-differential uniformity: {c_diff_unif}\")\n\n    # Verify sum rules and counterexample mismatch\n    assert sum(omega.values()) == q\n    assert sum(k * v for k, v in omega.items()) == q\n    assert actual_omega_0 == 2\n    assert actual_omega_1 == 5\n    assert actual_omega_2 == 2\n    assert Fraction(actual_omega_0) != claimed_omega_0\n    assert Fraction(actual_omega_1) != claimed_omega_1\n    assert Fraction(actual_omega_2) != claimed_omega_2\n\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "在有限域 F_9 (p=3, n=2) 上取满足 c^2=-1 的元素 c，映射 x^5 的实际 c-差分谱为 ω_0=2, ω_1=5, ω_2=2，与定理 2.4(i) 给出的 ω_0=1, ω_1=7, ω_2=1 不符。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A3774.claim_10": {
    "original": "Let $F(x)=x^d$, where $d=\\frac{p^n +1}{2}$ ($p$ odd prime, $n\\geq 1$). If $c\\neq0,\\pm1$ and $\\eta(-1)=-1$, then, (i) If $\\eta(-1)=-1$ and $\\eta(1-c^2)=1$: $_c\\omega_0=\\frac{1}{8}(3p^n+a_{p^n}^{(c)}-3)$, $_c\\omega_1=\\frac{1}{4}(p^n-a_{p^n}^{(c)}+1)$, $_c\\omega_2=\\frac{1}{8}(3p^n+a_{p^n}^{(c)}+1)$.",
@@ -30535,23 +30742,10 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": true,
+    "agree": false,
     "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Theorem 2.5 (i) (claim_10) is one of the main theorems of the paper, which aims to compute the complete c-differential spectrum of x^{(p^n+1)/2} for all c ≠ 1 (Theorem 2.5 covers c ≠ 0, ±1 with η(-1) = -1). The statement is mathematically false—for instance, at p=7, n=1, c=2 (with ecTrace c = 0), the claimed formulas for _cω_0 and _cω_2 evaluate to non-integers (9/4 and 11/4 instead of 2) and _cω_1 evaluates to 2 instead of 3—due to errors in both the character-sum counting in the proof (lines 1068–1071) and the substitution C = a_{p^n}^{(c)} + 3 (line 1171). Because a main theorem itself is false, the severity is 实质性.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2.5 (i) (`A3774.claim_10`) is one of the paper's main theorems—computing the $c$-differential spectrum of $x^{(p^n+1)/2}$ for $c \\neq 0, \\pm 1$ with $\\eta(-1)=-1$ (see Abstract, lines 186-188, and Section 1, lines 263-264)—and both the theorem statement and its proof are mathematically wrong (not a mere typo). First, the stated formulas ${}_c\\omega_0 = \\frac{1}{8}(3p^n + a_{p^n}^{(c)} - 3)$, ${}_c\\omega_1 = \\frac{1}{4}(p^n - a_{p^n}^{(c)} + 1)$, and ${}_c\\omega_2 = \\frac{1}{8}(3p^n + a_{p^n}^{(c)} + 1)$ are never simultaneously integers (since ${}_c\\omega_2 - {}_c\\omega_0 = 1/2$) and violate $\\sum i \\cdot {}_c\\omega_i = p^n$ (summing to $p^n + 1/2$); for instance, on $\\mathbb{F}_7$ with $c=2$, $a_7^{(2)} = 0$, the actual spectrum is $(2, 3, 2)$ whereas Theorem 2.5 (i) claims $(9/4, 2, 11/4)$. Second, the error is directly produced by two substantive proof mistakes: (1) in Cases A2 and B2 (lines 1068-1072, 1101-1103), the authors never evaluated the cyclotomic set sizes $|S^c_{i,j,u,v}|$ for $\\eta(-1)=-1$ and miscomputed ${}_c\\omega_0, {}_c\\omega_2$ in terms of $C$ as $(3p^n+C-6)/8$ and $(3p^n+C-2)/8$ instead of both equaling $(3p^n+C-4)/8$; and (2) at line 1171 they substituted the false relation $C = a_{p^n}^{(c)} + 3$ from lines 892-898 (which forgot to exclude the $4$ points $\\{\\infty, (0,0), (1,0), (c^2,0)\\}$ on $E: y^2=x(x-1)(x-c^2)$, whereas the true identity is $C = a_{p^n}^{(c)} - 1$). The true spectrum is ${}_c\\omega_0 = {}_c\\omega_2 = \\frac{1}{8}(3p^n + a_{p^n}^{(c)} - 5)$ and ${}_c\\omega_1 = \\frac{1}{4}(p^n - a_{p^n}^{(c)} + 5)$.",
-      "severity": "实质性",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30564,9 +30758,52 @@
     },
     "fact": "在有限域 F_7 上取 d=4、c=2 时，满足定理 2.5(i) 条件且 a_7^(2)=0，实际 c_omega_0=2，但公式给出 9/4。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Theorem 2.5 (i) (claim_10) is one of the main theorems of the paper, which aims to compute the complete c-differential spectrum of x^{(p^n+1)/2} for all c ≠ 1 (Theorem 2.5 covers c ≠ 0, ±1 with η(-1) = -1). The statement is mathematically false—for instance, at p=7, n=1, c=2 (with ecTrace c = 0), the claimed formulas for _cω_0 and _cω_2 evaluate to non-integers (9/4 and 11/4 instead of 2) and _cω_1 evaluates to 2 instead of 3—due to errors in both the character-sum counting in the proof (lines 1068–1071) and the substitution C = a_{p^n}^{(c)} + 3 (line 1171). Because a main theorem itself is false, the severity is 实质性.",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2.5 (i) (`A3774.claim_10`) is one of the paper's main theorems—computing the $c$-differential spectrum of $x^{(p^n+1)/2}$ for $c \\neq 0, \\pm 1$ with $\\eta(-1)=-1$ (see Abstract, lines 186-188, and Section 1, lines 263-264)—and both the theorem statement and its proof are mathematically wrong (not a mere typo). First, the stated formulas ${}_c\\omega_0 = \\frac{1}{8}(3p^n + a_{p^n}^{(c)} - 3)$, ${}_c\\omega_1 = \\frac{1}{4}(p^n - a_{p^n}^{(c)} + 1)$, and ${}_c\\omega_2 = \\frac{1}{8}(3p^n + a_{p^n}^{(c)} + 1)$ are never simultaneously integers (since ${}_c\\omega_2 - {}_c\\omega_0 = 1/2$) and violate $\\sum i \\cdot {}_c\\omega_i = p^n$ (summing to $p^n + 1/2$); for instance, on $\\mathbb{F}_7$ with $c=2$, $a_7^{(2)} = 0$, the actual spectrum is $(2, 3, 2)$ whereas Theorem 2.5 (i) claims $(9/4, 2, 11/4)$. Second, the error is directly produced by two substantive proof mistakes: (1) in Cases A2 and B2 (lines 1068-1072, 1101-1103), the authors never evaluated the cyclotomic set sizes $|S^c_{i,j,u,v}|$ for $\\eta(-1)=-1$ and miscomputed ${}_c\\omega_0, {}_c\\omega_2$ in terms of $C$ as $(3p^n+C-6)/8$ and $(3p^n+C-2)/8$ instead of both equaling $(3p^n+C-4)/8$; and (2) at line 1171 they substituted the false relation $C = a_{p^n}^{(c)} + 3$ from lines 892-898 (which forgot to exclude the $4$ points $\\{\\infty, (0,0), (1,0), (c^2,0)\\}$ on $E: y^2=x(x-1)(x-c^2)$, whereas the true identity is $C = a_{p^n}^{(c)} - 1$). The true spectrum is ${}_c\\omega_0 = {}_c\\omega_2 = \\frac{1}{8}(3p^n + a_{p^n}^{(c)} - 5)$ and ${}_c\\omega_1 = \\frac{1}{4}(p^n - a_{p^n}^{(c)} + 5)$.",
+        "severity": "实质性",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "p=7, n=1, d=4, c=2\neta(-1)=-1, eta(1-c^2)=1\na_7^(2) = 0\nactual:  w0=2, w1=3, w2=2\nclaimed: w0=9/4, w1=2, w2=11/4\nCONFIRMED\n",
+       "script": "\"\"\"Independent verification of the counterexample to A3774.claim_10 (Theorem 2.5(i), arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef quad_char_fp(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta(a) in F_p (p odd prime).\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    for r in range(1, p):\n        if (r * r) % p == a:\n            return 1\n    return -1\n\n\ndef c_ddt_fp(d: int, c: int, a: int, b: int, p: int) -> int:\n    \"\"\"_c Delta_F(a, b) = |{x in F_p : (x + a)^d - c * x^d = b}| for F(x) = x^d.\"\"\"\n    count = 0\n    for x in range(p):\n        val = (pow((x + a) % p, d, p) - c * pow(x, d, p)) % p\n        if val == b % p:\n            count += 1\n    return count\n\n\ndef c_omega_fp(d: int, c: int, i: int, p: int) -> int:\n    \"\"\"_c omega_i = |{b in F_p : _c Delta_F(1, b) = i}|.\"\"\"\n    count = 0\n    for b in range(p):\n        if c_ddt_fp(d, c, 1, b, p) == i:\n            count += 1\n    return count\n\n\ndef ec_trace_fp(c: int, p: int) -> int:\n    \"\"\"a_{p}^{(c)} = #E(F_p) - (p + 1) for E: y^2 = x(x - 1)(x - c^2) (including infinity).\"\"\"\n    c2 = (c * c) % p\n    affine_points = 0\n    for x in range(p):\n        rhs = (x * ((x - 1) % p) * ((x - c2) % p)) % p\n        for y in range(p):\n            if (y * y) % p == rhs:\n                affine_points += 1\n    num_points = affine_points + 1\n    return num_points - (p + 1)\n\n\ndef main() -> None:\n    p = 7\n    n = 1\n    q = p ** n\n    d = (q + 1) // 2\n    c = 2\n\n    # Verify hypotheses of Theorem 2.5 (i)\n    assert q == 7 and d == 4\n    assert c % p != 0 and c % p != 1 and c % p != (p - 1)\n    assert quad_char_fp(-1, p) == -1\n    assert quad_char_fp(1 - c * c, p) == 1\n\n    # Compute actual spectrum values and elliptic curve trace\n    w0 = c_omega_fp(d, c, 0, p)\n    w1 = c_omega_fp(d, c, 1, p)\n    w2 = c_omega_fp(d, c, 2, p)\n    a_c = ec_trace_fp(c, p)\n\n    # Claimed values from Theorem 2.5 (i)\n    claimed_w0 = Fraction(3 * q + a_c - 3, 8)\n    claimed_w1 = Fraction(q - a_c + 1, 4)\n    claimed_w2 = Fraction(3 * q + a_c + 1, 8)\n\n    print(f\"p={p}, n={n}, d={d}, c={c}\")\n    print(f\"eta(-1)={quad_char_fp(-1, p)}, eta(1-c^2)={quad_char_fp(1 - c * c, p)}\")\n    print(f\"a_{q}^({c}) = {a_c}\")\n    print(f\"actual:  w0={w0}, w1={w1}, w2={w2}\")\n    print(f\"claimed: w0={claimed_w0}, w1={claimed_w1}, w2={claimed_w2}\")\n\n    assert w0 == 2\n    assert a_c == 0\n    assert Fraction(w0) != claimed_w0\n\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      "fact": "在有限域 F_7 上取 d=4、c=2 时，满足定理 2.5(i) 条件且 a_7^(2)=0，实际 c_omega_0=2，但公式给出 9/4。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A3774.claim_11": {
    "original": "(same: $c\\neq0,\\pm1$, $\\eta(-1)=-1$) (ii) If $\\eta(-1)=-1$ and $\\eta(1-c)=1,\\eta(1+c)=-1$: $_c\\omega_0=\\frac{1}{8}(3p^n+a_{p^n}^{(c)}-21)$, $_c\\omega_1=\\frac{1}{4}(p^n-a_{p^n}^{(c)}+1)$, $_c\\omega_2=\\frac{1}{8}(3p^n+a_{p^n}^{(c)}+19)$.",
@@ -30637,23 +30874,10 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": true,
+    "agree": false,
     "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Theorem 2.5 (ii) is part of the paper's main contribution (computing the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1). Its formulas for _c ω_0, _c ω_1, and _c ω_2 are all false due to miscalculations in Case C2 of the proof (lines 1148–1150, yielding constants -21, +1, +19 instead of -5, +5, -5, and violating ∑ i · _c ω_i = p^n). For instance, at p=7, n=1, c=4, the theorem predicts (_c ω_0, _c ω_1, _c ω_2) = (0, 2, 5) while the true spectrum is (2, 3, 2).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2.5 is one of the paper's main theorems—the abstract and introduction state the paper's central goal is computing the c-differential spectrum of x^((p^n+1)/2) over F_{p^n} for all c != 1, and Theorem 2.5 covers the general c != 0, ±1 case under η(-1) = -1. Claim A3774.claim_11 faithfully formalizes Theorem 2.5 (ii), and the theorem itself is substantively false due to multiple proof errors (not a transcription typo): (1) in Theorem 2.3's proof (line 896, reused at line 1171), 2#{a ≠ 0,1,c^2 : a(a-1)(a-c^2) is a square} is equated directly to #E(F_{p^n}), omitting the 4 points (0,0), (1,0), (c^2,0), and ∞, giving C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1; (2) in Case C2 of Theorem 2.5's proof (lines 1148-1151), the cyclotomic-set sum for _cω_0 is miscomputed as (3p^n - 40 + C)/8 instead of (3p^n + C - 16 - 4η(2))/8, the η(2) = -1 boundary branch is dropped, and _cω_2 = p^n - (_cω_0 + _cω_1) has an algebraic error ((5p^n + 40 + C)/8 - 3 = (3p^n + C + 16)/8). As a result, all three frequencies in Theorem 2.5 (ii) are false (claimed: (3p^n+a-21)/8, (p^n-a+1)/4, (3p^n+a+19)/8; true: (3p^n+a-5)/8, (p^n-a+5)/4, (3p^n+a-5)/8), and the stated formula even violates Σ i·_cω_i = p^n (yielding p^n + 5 and _cω_0 ≠ _cω_2). For p = 7, n = 1, c = 4, the actual spectrum is (2, 3, 2) whereas Theorem 2.5 (ii) yields (0, 2, 5).",
-      "severity": "实质性",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30666,9 +30890,52 @@
     },
     "fact": "在 F_7 中取 c=4（满足 η(-1)=-1, η(1-c)=1, η(1+c)=-1），a_7^(4)=0 时实际 c-差分谱为 ω_0=2, ω_1=3, ω_2=2，而非公式给出的 0, 2, 5。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Theorem 2.5 (ii) is part of the paper's main contribution (computing the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1). Its formulas for _c ω_0, _c ω_1, and _c ω_2 are all false due to miscalculations in Case C2 of the proof (lines 1148–1150, yielding constants -21, +1, +19 instead of -5, +5, -5, and violating ∑ i · _c ω_i = p^n). For instance, at p=7, n=1, c=4, the theorem predicts (_c ω_0, _c ω_1, _c ω_2) = (0, 2, 5) while the true spectrum is (2, 3, 2).",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2.5 is one of the paper's main theorems—the abstract and introduction state the paper's central goal is computing the c-differential spectrum of x^((p^n+1)/2) over F_{p^n} for all c != 1, and Theorem 2.5 covers the general c != 0, ±1 case under η(-1) = -1. Claim A3774.claim_11 faithfully formalizes Theorem 2.5 (ii), and the theorem itself is substantively false due to multiple proof errors (not a transcription typo): (1) in Theorem 2.3's proof (line 896, reused at line 1171), 2#{a ≠ 0,1,c^2 : a(a-1)(a-c^2) is a square} is equated directly to #E(F_{p^n}), omitting the 4 points (0,0), (1,0), (c^2,0), and ∞, giving C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1; (2) in Case C2 of Theorem 2.5's proof (lines 1148-1151), the cyclotomic-set sum for _cω_0 is miscomputed as (3p^n - 40 + C)/8 instead of (3p^n + C - 16 - 4η(2))/8, the η(2) = -1 boundary branch is dropped, and _cω_2 = p^n - (_cω_0 + _cω_1) has an algebraic error ((5p^n + 40 + C)/8 - 3 = (3p^n + C + 16)/8). As a result, all three frequencies in Theorem 2.5 (ii) are false (claimed: (3p^n+a-21)/8, (p^n-a+1)/4, (3p^n+a+19)/8; true: (3p^n+a-5)/8, (p^n-a+5)/4, (3p^n+a-5)/8), and the stated formula even violates Σ i·_cω_i = p^n (yielding p^n + 5 and _cω_0 ≠ _cω_2). For p = 7, n = 1, c = 4, the actual spectrum is (2, 3, 2) whereas Theorem 2.5 (ii) yields (0, 2, 5).",
+        "severity": "实质性",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "p=7, n=1, d=4, c=4\neta(-1)=-1, eta(1-c)=1, eta(1+c)=-1\n#E(F_7)=8, a_q^(c)=0\nActual:  omega_0=2, omega_1=3, omega_2=2\nClaimed: omega_0=0, omega_1=2, omega_2=5\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample to A3774.claim_11 (Theorem 2.5 (ii), arXiv:2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef eta_mod_p(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta(a) in F_p (p odd prime).\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    val = pow(a, (p - 1) // 2, p)\n    return 1 if val == 1 else -1\n\n\ndef main() -> None:\n    p = 7\n    n = 1\n    q = p ** n\n    d = (q + 1) // 2\n    c = 4 % p\n\n    assert p > 2 and n >= 1\n    assert c not in (0, 1, p - 1), f\"c={c} must not be 0, 1, or -1 mod {p}\"\n\n    eta_neg1 = eta_mod_p(-1, p)\n    eta_1_minus_c = eta_mod_p(1 - c, p)\n    eta_1_plus_c = eta_mod_p(1 + c, p)\n\n    assert eta_neg1 == -1, f\"Expected eta(-1) = -1, got {eta_neg1}\"\n    assert eta_1_minus_c == 1, f\"Expected eta(1 - c) = 1, got {eta_1_minus_c}\"\n    assert eta_1_plus_c == -1, f\"Expected eta(1 + c) = -1, got {eta_1_plus_c}\"\n\n    # Compute c-DDT(1, b) = |{x in F_p : F(x + 1) - c * F(x) = b}| where F(x) = x^d\n    f_vals = [pow(x, d, p) for x in range(p)]\n    counts_by_b = [0] * p\n    for x in range(p):\n        b = (f_vals[(x + 1) % p] - c * f_vals[x]) % p\n        counts_by_b[b] += 1\n\n    # Compute c-differential spectrum _c\\omega_i = |{b in F_p : cDDT(1, b) = i}|\n    omega = {}\n    for cnt in counts_by_b:\n        omega[cnt] = omega.get(cnt, 0) + 1\n\n    omega_0 = omega.get(0, 0)\n    omega_1 = omega.get(1, 0)\n    omega_2 = omega.get(2, 0)\n\n    # Compute #E(F_p) for E: y^2 = x(x - 1)(x - c^2) including point at infinity\n    c2 = (c * c) % p\n    squares = {}\n    for y in range(p):\n        y2 = (y * y) % p\n        squares[y2] = squares.get(y2, 0) + 1\n\n    affine_points = 0\n    for x in range(p):\n        rhs = (x * ((x - 1) % p) * ((x - c2) % p)) % p\n        affine_points += squares.get(rhs, 0)\n\n    num_E = affine_points + 1\n    a_c = num_E - (q + 1)\n\n    # Theorem 2.5 (ii) formulas\n    claimed_omega_0 = Fraction(3 * q + a_c - 21, 8)\n    claimed_omega_1 = Fraction(q - a_c + 1, 4)\n    claimed_omega_2 = Fraction(3 * q + a_c + 19, 8)\n\n    print(f\"p={p}, n={n}, d={d}, c={c}\")\n    print(f\"eta(-1)={eta_neg1}, eta(1-c)={eta_1_minus_c}, eta(1+c)={eta_1_plus_c}\")\n    print(f\"#E(F_{q})={num_E}, a_q^(c)={a_c}\")\n    print(f\"Actual:  omega_0={omega_0}, omega_1={omega_1}, omega_2={omega_2}\")\n    print(f\"Claimed: omega_0={claimed_omega_0}, omega_1={claimed_omega_1}, omega_2={claimed_omega_2}\")\n\n    assert (\n        Fraction(omega_0) != claimed_omega_0\n        or Fraction(omega_1) != claimed_omega_1\n        or Fraction(omega_2) != claimed_omega_2\n    ), \"No discrepancy found!\"\n\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      "fact": "在 F_7 中取 c=4（满足 η(-1)=-1, η(1-c)=1, η(1+c)=-1），a_7^(4)=0 时实际 c-差分谱为 ω_0=2, ω_1=3, ω_2=2，而非公式给出的 0, 2, 5。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A3777.claim_1": {
    "original": "Let $m,n\\ge 2$, $G = (S,T,E_1 \\cup E_2)$ be an $m \\times n$ augmented bipartite graph with vertex sets $S=[m]$, $T=[n]$. Then, if $G$ does not contain any generalized $C_4$-cycle in the sense of Definition 2.1, then $P_G$ defined by (e7) is irreducible. Namely, $\\sos(P_G)=|E_1|+|E_2|$.",
@@ -42253,29 +42520,9 @@
    "judge": {
     "severity": "笔误",
     "agree": false,
-    "tiebreak": true,
+    "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Remark 3.8 (line 1160, \\label{rem189}) states unconditionally that any uninorm U constructed in Proposition \\ref{co156} satisfies U ∉ U_max ∪ U_min^r. This universal claim is false: if I_e = ∅ (e.g., L is a chain) then U ∈ U_max ∩ U_min^r, and even when I_e ≠ ∅, taking int = id gives U ∈ U_max. The author omitted the qualifier \"in general\" (cf. the commented-out Remark \\label{re313} at line 862). Remark 3.8 is a standalone remark on a degenerate single-operator case and is never referenced elsewhere in the paper, so it does not affect Proposition \\ref{co156} or any of the main theorems.",
-      "severity": "轻微",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Remark 3.8 (\\label{rem189}, lines 1160–1162 of 2505.04220.txt) states: \"Let U be a uninorm constructed in Proposition \\ref{co156}. Then U ∈ \\mathcal{U}_{max}^* but U ∉ \\mathcal{U}_{max} ∪ \\mathcal{U}_{min}^r.\" As printed without \"in general\", this universal claim (formalised as Audit.A4907.claim_28) fails, e.g., when d = id (on any bounded lattice, since id(y) ∨ (y ∧ e) = y for y ∈ I_e puts U ∈ \\mathcal{U}_{max}) or when I_e = ∅ (e.g., a chain, where U ∈ \\mathcal{U}_{max} ∩ \\mathcal{U}_{min}^r). However, the authors' intended statement is true and omits \", in general\" as a slip: (1) Proposition \\ref{co156} is introduced as the dual of Remark \\ref{co123} (line 1132), whose parallel draft remark (lines 861–863) uses the exact phrasing \"Then U ∈ \\mathcal{U}_{min}^* but U ∉ \\mathcal{U}_{min} ∪ \\mathcal{U}_{max}^r, in general\" followed by Example \\ref{ex2}; (2) all other exclusion statements in the paper (Abstract, Introduction, lines 737, 745, 1053, 1411, 1487, 1613, 1625, 1693, 1705, 1717) explicitly include \"in general\", \"does not necessarily\", or \"need not\"; (3) just above, Remark \\ref{re9} (line 1109) explicitly notes that taking int(x) = x yields Karaçal–Mesiar's U_t ∈ \\mathcal{U}_{max}; and (4) with \"in general\" restored, the dual of Example \\ref{ex2} gives a uninorm from Proposition \\ref{co156} outside \\mathcal{U}_{max} ∪ \\mathcal{U}_{min}^r. Moreover, the paper's main theorems (Theorems \\ref{th32}, \\ref{th31}, \\ref{th35}, \\ref{th36}, as identified from the Abstract, Introduction, and Conclusion) never reference or depend on \\ref{rem189}.",
-      "severity": "笔误",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     },
-     {
-      "reason": "Remark 3.8 (\\label{rem189}, lines 1160–1162 of 2505.04220.txt) omits the qualifier \", in general\" as a slip, whereas the authors' intended statement (\"U ∈ \\mathcal{U}_{max}^{*} but U ∉ \\mathcal{U}_{max} ∪ \\mathcal{U}_{min}^{r}, in general\") is true (e.g., via the dual of Example \\ref{ex2}). This is confirmed by the parallel draft remark for its dual Remark \\ref{co123} (commented-out Remark \\ref{re313}, line 862: \"Then U ∈ \\mathcal{U}_{min}^{*} but U ∉ \\mathcal{U}_{min} ∪ \\mathcal{U}_{max}^{r}, in general\") and all other exclusion statements in the paper (lines 737, 745, 1053, 1411, 1487, 1613, 1625, 1693, 1705, 1717), which consistently include \"in general\", \"does not necessarily\", or \"need not\". Remark \\ref{rem189} is also never referenced elsewhere in the paper, and under the milder-when-torn rule this is 笔误.",
-      "severity": "笔误",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash",
-      "tiebreak": true
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -42288,9 +42535,59 @@
     },
     "fact": "在三元链 L={0,1,2}（e=1, T=min, d=id）上构造的 U 满足 Uni 且同时属于 U_max 和 U_min^r，反驳了 Remark 3.8。",
     "at": "2026-12-16T13:52:08Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:52:08Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:52:08Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Remark 3.8 (line 1160, \\label{rem189}) states unconditionally that any uninorm U constructed in Proposition \\ref{co156} satisfies U ∉ U_max ∪ U_min^r. This universal claim is false: if I_e = ∅ (e.g., L is a chain) then U ∈ U_max ∩ U_min^r, and even when I_e ≠ ∅, taking int = id gives U ∈ U_max. The author omitted the qualifier \"in general\" (cf. the commented-out Remark \\label{re313} at line 862). Remark 3.8 is a standalone remark on a degenerate single-operator case and is never referenced elsewhere in the paper, so it does not affect Proposition \\ref{co156} or any of the main theorems.",
+        "severity": "轻微",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Remark 3.8 (\\label{rem189}, lines 1160–1162 of 2505.04220.txt) states: \"Let U be a uninorm constructed in Proposition \\ref{co156}. Then U ∈ \\mathcal{U}_{max}^* but U ∉ \\mathcal{U}_{max} ∪ \\mathcal{U}_{min}^r.\" As printed without \"in general\", this universal claim (formalised as Audit.A4907.claim_28) fails, e.g., when d = id (on any bounded lattice, since id(y) ∨ (y ∧ e) = y for y ∈ I_e puts U ∈ \\mathcal{U}_{max}) or when I_e = ∅ (e.g., a chain, where U ∈ \\mathcal{U}_{max} ∩ \\mathcal{U}_{min}^r). However, the authors' intended statement is true and omits \", in general\" as a slip: (1) Proposition \\ref{co156} is introduced as the dual of Remark \\ref{co123} (line 1132), whose parallel draft remark (lines 861–863) uses the exact phrasing \"Then U ∈ \\mathcal{U}_{min}^* but U ∉ \\mathcal{U}_{min} ∪ \\mathcal{U}_{max}^r, in general\" followed by Example \\ref{ex2}; (2) all other exclusion statements in the paper (Abstract, Introduction, lines 737, 745, 1053, 1411, 1487, 1613, 1625, 1693, 1705, 1717) explicitly include \"in general\", \"does not necessarily\", or \"need not\"; (3) just above, Remark \\ref{re9} (line 1109) explicitly notes that taking int(x) = x yields Karaçal–Mesiar's U_t ∈ \\mathcal{U}_{max}; and (4) with \"in general\" restored, the dual of Example \\ref{ex2} gives a uninorm from Proposition \\ref{co156} outside \\mathcal{U}_{max} ∪ \\mathcal{U}_{min}^r. Moreover, the paper's main theorems (Theorems \\ref{th32}, \\ref{th31}, \\ref{th35}, \\ref{th36}, as identified from the Abstract, Introduction, and Conclusion) never reference or depend on \\ref{rem189}.",
+        "severity": "笔误",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       },
+       {
+        "reason": "Remark 3.8 (\\label{rem189}, lines 1160–1162 of 2505.04220.txt) omits the qualifier \", in general\" as a slip, whereas the authors' intended statement (\"U ∈ \\mathcal{U}_{max}^{*} but U ∉ \\mathcal{U}_{max} ∪ \\mathcal{U}_{min}^{r}, in general\") is true (e.g., via the dual of Example \\ref{ex2}). This is confirmed by the parallel draft remark for its dual Remark \\ref{co123} (commented-out Remark \\ref{re313}, line 862: \"Then U ∈ \\mathcal{U}_{min}^{*} but U ∉ \\mathcal{U}_{min} ∪ \\mathcal{U}_{max}^{r}, in general\") and all other exclusion statements in the paper (lines 737, 745, 1053, 1411, 1487, 1613, 1625, 1693, 1705, 1717), which consistently include \"in general\", \"does not necessarily\", or \"need not\". Remark \\ref{rem189} is also never referenced elsewhere in the paper, and under the milder-when-torn rule this is 笔误.",
+        "severity": "笔误",
+        "provider": "antigravity-flash",
+        "model": "gemini-4-flash",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Counterexample: L=[0, 1, 2], e=1, T=min, d=id\nUni(e, U)=True, maxZone(e, U)=True, minReverse(e, U)=True\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample to A4907.claim_28 (Remark 3.8, arXiv:2505.04220v1).\"\"\"\n\n\ndef verify():\n    # Bounded lattice L = {0, 1, 2} with 0 < 1 < 2, bot = 0, top = 2, e = 1.\n    elems = (0, 1, 2)\n    bot, e, top = 0, 1, 2\n\n    def le(x, y):\n        return x <= y\n\n    def lt(x, y):\n        return x < y\n\n    def join(x, y):\n        return max(x, y)\n\n    def meet(x, y):\n        return min(x, y)\n\n    # 1. Verify bounded lattice axioms\n    for x in elems:\n        assert le(x, x)\n        assert le(bot, x) and le(x, top)\n        for y in elems:\n            if le(x, y) and le(y, x):\n                assert x == y\n            assert le(x, join(x, y)) and le(y, join(x, y))\n            assert le(meet(x, y), x) and le(meet(x, y), y)\n            for z in elems:\n                if le(x, y) and le(y, z):\n                    assert le(x, z)\n                if le(x, z) and le(y, z):\n                    assert le(join(x, y), z)\n                if le(x, y) and le(x, z):\n                    assert le(x, meet(y, z))\n\n    # 2. Verify middle(e): 0 < e < 1_L\n    assert lt(bot, e) and lt(e, top)\n\n    # 3. Define T on Low(e) = [0, e] = {0, 1} as meet (t-norm min)\n    low_e = [x for x in elems if le(x, e)]\n    assert low_e == [0, 1]\n\n    def T(x, y):\n        return meet(x, y)\n\n    # Verify Neutral (Low e) e T\n    assert e in low_e\n    for x in low_e:\n        assert T(e, x) == x\n        for y in low_e:\n            assert T(x, y) in low_e\n            assert T(x, y) == T(y, x)\n            for z in low_e:\n                assert T(T(x, y), z) == T(x, T(y, z))\n                if le(y, z):\n                    assert le(T(x, y), T(x, z))\n\n    # 4. Define interior operator d = id on L (Inside d := Closing (L:=L^op) d)\n    def d(x):\n        return x\n\n    # Verify Inside d: d(x) <= x, d(x /\\ y) = d(x) /\\ d(y), d(d(x)) = d(x)\n    for x in elems:\n        assert le(d(x), x)\n        assert d(d(x)) == d(x)\n        for y in elems:\n            assert d(meet(x, y)) == meet(d(x), d(y))\n\n    # Paper's Proposition 3.7 (co156) condition: int(x) not in [0, e] for all x in I_e\n    incomparable_e = [x for x in elems if not le(x, e) and not le(e, x)]\n    assert incomparable_e == []\n    for x in incomparable_e:\n        assert d(x) not in low_e\n\n    # 5. Construct U = normCon e T id d = con (L:=L^op) e T id d\n    # In L^op: bot_op = top, le_op(x, y) = le(y, x), meet_op = join, join_op = meet.\n    def lift_at_op(c_fn, d_fn, x):\n        if x == top:\n            return top\n        branch = c_fn(x) if le(e, x) else d_fn(x)\n        return join(branch, meet(x, e))\n\n    def act_op(f_fn, t, x):\n        return x if t == e else f_fn(x)\n\n    def U(x, y):\n        if le(x, e):\n            if le(y, e):\n                return T(x, y)\n            return act_op(lambda z: lift_at_op(lambda w: w, d, z), x, y)\n        elif le(y, e):\n            return act_op(lambda z: lift_at_op(lambda w: w, d, z), y, x)\n        else:\n            return top\n\n    # Verify Uni e U (U is a uninorm on L with neutral element e)\n    for x in elems:\n        assert U(e, x) == x\n        for y in elems:\n            assert U(x, y) in elems\n            assert U(x, y) == U(y, x)\n            for z in elems:\n                assert U(U(x, y), z) == U(x, U(y, z))\n                if le(y, z):\n                    assert le(U(x, y), U(x, z))\n\n    # 6. Check maxZone e U (U in U_max) and minReverse e U (U in U_min^r)\n    in_U_max = all(\n        U(x, y) == y\n        for x in elems\n        for y in elems\n        if lt(x, e) and not le(y, e)\n    )\n    in_U_min_r = all(\n        U(x, y) == x\n        for x in elems\n        for y in elems\n        if lt(e, x) and not le(e, y)\n    )\n\n    assert in_U_max, \"Expected U in U_max\"\n    assert in_U_min_r, \"Expected U in U_min^r\"\n    assert in_U_max or in_U_min_r\n\n    print(f\"Counterexample: L={list(elems)}, e={e}, T=min, d=id\")\n    print(f\"Uni(e, U)=True, maxZone(e, U)={in_U_max}, minReverse(e, U)={in_U_min_r}\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    verify()\n"
+      },
+      "fact": "在三元链 L={0,1,2}（e=1, T=min, d=id）上构造的 U 满足 Uni 且同时属于 U_max 和 U_min^r，反驳了 Remark 3.8。",
+      "at": "2026-12-16T13:52:08Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:52:08Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A4985.claim_1": {
    "original": "\\begin{proposition}[\\cite{FK15}]\\label{de34}\nLet $\\mathbb{U}$ be a uninorm on $\\mathbb{L_{B}}$ with  $\\mathfrak{e} \\in \\mathbb{L_{B}}\\setminus\\{0,1\\}$. Then the following statements hold:\\\\\n$(1)$ $\\mathbb{T}_{e}=\\mathbb{U}\\mid [0,\\mathfrak{e}]^{2}\\rightarrow [0,\\mathfrak{e}]$ is a $t$-norm on $[0,\\mathfrak{e}]$.\\\\\n$(2)$ $\\mathbb{S}_{e}=\\mathbb{U}\\mid [\\mathfrak{e},1]^{2}\\rightarrow [\\mathfrak{e},1]$ is a $t$-conorm on $[\\mathfrak{e},1]$.\n\\end{proposition}",

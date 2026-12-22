@@ -3176,10 +3176,6 @@
      {
       "severity": "笔误",
       "reason": "In Section 4, formula (Caa3) gives \\(E_0^{(-k)}=2^{-k}\\sum_{j=0}^k\\binom{k}{j}0^0=1\\), using the paper's convention \\(0^0=1\\). The printed \\(n=0\\) table row correctly begins with \\(1/2,3/4,7/8,\\ldots\\), but its \\(k=0\\) entry is \\(0\\) rather than \\(1\\). The Lean refutation is caused solely by this single erroneous table entry, so the intended statement is true."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Formula (Caa3), proved via Theorem (Cab3) $E_n^{(-k)}=k!2^{-k}y_1(n,k;\\lambda)$, correctly gives $E_0^{(-k)}=2^{-k}\\sum_j\\binom{k}{j}j^0$, i.e. $1$ under the paper's $0^0=1$ convention (or $(2^k-1)/2^k$ if the $j=0$ term is dropped), not the printed $0,1/2,3/4,\\ldots,33/32,33/64,81/64$. The $n=0$ row in the Remark after (Caa3) is only a displayed numerical table; no later proof, e.g. Theorem (Eul.3c) for the second-kind numbers, uses these entries. Hence the wrong entries are arithmetic/transcription typos in an illustrative table, not a substantive logical dependence."
      }
     ],
     "version": {
@@ -3194,14 +3190,52 @@
     "fact": "",
     "at": "2026-12-12T06:05:52Z",
     "passed": true,
-    "publish_at": "2026-12-19T06:05:52Z"
+    "publish_at": "2026-12-19T06:05:52Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Section 4, formula (Caa3) gives \\(E_0^{(-k)}=2^{-k}\\sum_{j=0}^k\\binom{k}{j}0^0=1\\), using the paper's convention \\(0^0=1\\). The printed \\(n=0\\) table row correctly begins with \\(1/2,3/4,7/8,\\ldots\\), but its \\(k=0\\) entry is \\(0\\) rather than \\(1\\). The Lean refutation is caused solely by this single erroneous table entry, so the intended statement is true."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Formula (Caa3), proved via Theorem (Cab3) $E_n^{(-k)}=k!2^{-k}y_1(n,k;\\lambda)$, correctly gives $E_0^{(-k)}=2^{-k}\\sum_j\\binom{k}{j}j^0$, i.e. $1$ under the paper's $0^0=1$ convention (or $(2^k-1)/2^k$ if the $j=0$ term is dropped), not the printed $0,1/2,3/4,\\ldots,33/32,33/64,81/64$. The $n=0$ row in the Remark after (Caa3) is only a displayed numerical table; no later proof, e.g. Theorem (Eul.3c) for the second-kind numbers, uses these entries. Hence the wrong entries are arithmetic/transcription typos in an illustrative table, not a substantive logical dependence."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n = 0, computed by E_0^(-k) = 2^(-k) * sum_j binom(k,j) j^0:\nk=0: printed E_0^(-0) = 0, computed = 1, generating-function value = 1 [MISMATCH]\nk=1: printed E_0^(-1) = 1/2, computed = 1, generating-function value = 1 [MISMATCH]\nk=2: printed E_0^(-2) = 3/4, computed = 1, generating-function value = 1 [MISMATCH]\nk=3: printed E_0^(-3) = 7/8, computed = 1, generating-function value = 1 [MISMATCH]\nk=4: printed E_0^(-4) = 15/16, computed = 1, generating-function value = 1 [MISMATCH]\nk=5: printed E_0^(-5) = 33/32, computed = 1, generating-function value = 1 [MISMATCH]\nk=6: printed E_0^(-6) = 33/64, computed = 1, generating-function value = 1 [MISMATCH]\nk=7: printed E_0^(-7) = 81/64, computed = 1, generating-function value = 1 [MISMATCH]\nCounterexample: k=0 (order 0), n=0: printed value is 0, but the paper's formula gives 1.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import comb\n\n# Printed values for n = 0, in order k = 0, 1, ..., 7,\n# i.e. E_0^(0), E_0^(-1), ..., E_0^(-7).\nclaimed = [\n    Fraction(0, 1),\n    Fraction(1, 2),\n    Fraction(3, 4),\n    Fraction(7, 8),\n    Fraction(15, 16),\n    Fraction(33, 32),\n    Fraction(33, 64),\n    Fraction(81, 64),\n]\n\ndef euler_first_negative_order(n, k):\n    # Paper, Section 4, formula (Caa3), with lambda = 1:\n    #   E_n^(-k) = 2^(-k) * sum_{j=0}^k binom(k, j) * j^n\n    # The paper defines 0^0 = 1; Python also gives 0**0 == 1.\n    total = sum(comb(k, j) * (j ** n) for j in range(k + 1))\n    return Fraction(total, 2 ** k)\n\n# Independent check from the generating function in the paper:\n# ((e^t + 1)/2)^k = sum_n E_n^(-k) t^n / n!\n# At t = 0 this gives E_0^(-k) = ((1 + 1)/2)^k = 1 for every k.\n\nmismatches = []\nprint(\"n = 0, computed by E_0^(-k) = 2^(-k) * sum_j binom(k,j) j^0:\")\nfor k, printed in enumerate(claimed):\n    actual = euler_first_negative_order(0, k)\n    generating_at_zero = Fraction(1, 1)  # ((1+1)/2)^k\n    status = \"match\" if actual == printed else \"MISMATCH\"\n    if actual != printed:\n        mismatches.append((k, printed, actual))\n    print(\n        f\"k={k}: printed E_0^(-{k}) = {printed}, \"\n        f\"computed = {actual}, generating-function value = {generating_at_zero} [{status}]\"\n    )\n\nif mismatches:\n    k, printed, actual = mismatches[0]\n    print(\n        f\"Counterexample: k={k} (order {-k}), n=0: \"\n        f\"printed value is {printed}, but the paper's formula gives {actual}.\"\n    )\n    print(\"CONFIRMED\")\nelse:\n    print(\"No mismatch found.\")\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T06:05:52Z",
+      "passed": true,
+      "publish_at": "2026-12-19T06:05:52Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1794.claim_1": {
    "original": "The p-adic valuation of s(apⁿ,apⁿ−k) satisfies the displayed equality or lower bound depending on the next coefficient.",
@@ -3685,10 +3719,6 @@
      {
       "severity": "笔误",
       "reason": "Theorem 1 should restrict α to [0,1), not [0,1]: at α=1, Aα(T)=D(T), and for T=K2 with Δ=1 both the spectral radius and the stated bound equal 1, contradicting the strict inequality. The paper's proof invokes the Bethe-tree corollary under the hypothesis α∈[0,1), and its final argument requires unequal row sums, which fails at α=1. This supports interpreting the discrepancy as an endpoint typo rather than a substantive false claim."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof of Theorem 1 (t1), the authors embed $T_\\Delta$ in $B(\\Delta-1,k)$ and conclude $\\rho(T_k)<\\alpha\\Delta+2(1-\\alpha)\\sqrt{\\Delta-1}$ because $T_k$ is 'an irreducible nonnegative matrix, with no equal row sums'. This applies only when $(1-\\alpha)\\sqrt{\\Delta-1}>0$, i.e. $\\alpha<1$ and $\\Delta>1$; at $\\alpha=1$ the bound is an equality $\\rho=\\Delta$, and $\\Delta=1$ is degenerate, so these are missing hypotheses rather than a failure of the main argument. Correcting the statement to those cases (or $\\le$ at the endpoint) makes the proof valid. No later result in Sections ton, cg, or Sb uses Theorem 1; they rely instead on the Bethe-tree spectrum corollary and Propositions ub/lb, so nothing downstream depends on the false edge case."
      }
     ],
     "version": {
@@ -3703,7 +3733,10 @@
     "fact": "Lean 取 T=K₂、Δ=1、α=1，此时 A₁=I₂ 且谱半径为1，原严格上界也为1。",
     "at": "2026-12-11T11:35:29Z",
     "passed": true,
-    "publish_at": "2026-12-18T11:35:29Z"
+    "publish_at": "2026-12-18T11:35:29Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "publication_reviews": [
     {
@@ -3732,6 +3765,39 @@
       }
      ],
      "previous_fact": ""
+    },
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Theorem 1 should restrict α to [0,1), not [0,1]: at α=1, Aα(T)=D(T), and for T=K2 with Δ=1 both the spectral radius and the stated bound equal 1, contradicting the strict inequality. The paper's proof invokes the Bethe-tree corollary under the hypothesis α∈[0,1), and its final argument requires unequal row sums, which fails at α=1. This supports interpreting the discrepancy as an endpoint typo rather than a substantive false claim."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Theorem 1 (t1), the authors embed $T_\\Delta$ in $B(\\Delta-1,k)$ and conclude $\\rho(T_k)<\\alpha\\Delta+2(1-\\alpha)\\sqrt{\\Delta-1}$ because $T_k$ is 'an irreducible nonnegative matrix, with no equal row sums'. This applies only when $(1-\\alpha)\\sqrt{\\Delta-1}>0$, i.e. $\\alpha<1$ and $\\Delta>1$; at $\\alpha=1$ the bound is an equality $\\rho=\\Delta$, and $\\Delta=1$ is degenerate, so these are missing hypotheses rather than a failure of the main argument. Correcting the statement to those cases (or $\\le$ at the endpoint) makes the proof valid. No later result in Sections ton, cg, or Sb uses Theorem 1; they rely instead on the Bethe-tree spectrum corollary and Propositions ub/lb, so nothing downstream depends on the false edge case."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Instance: P2 on vertices {0,1} with edge (0,1), alpha=1\nDegrees: [1, 1], Delta=1; connected=True, |E|=1=n-1, is_tree=True\nA_alpha = alpha*D+(1-alpha)*A = [[Fraction(1, 1), Fraction(0, 1)], [Fraction(0, 1), Fraction(1, 1)]]\nCharacteristic polynomial: x^2 - (2)x + (1); eigenvalues=[Fraction(1, 1), Fraction(1, 1)]\nLHS rho(A_alpha) = 1\nRHS alpha*Delta+2(1-alpha)sqrt(Delta-1) = 1*1 + 2*0*sqrt(0) = 1\nPrinted strict inequality rho < RHS is False (1 < 1)\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nimport math\nfrom collections import deque\n\ndef sqrt_fraction(x: Fraction) -> Fraction:\n    \"\"\"Exact square root of a non-negative Fraction that is a rational square.\"\"\"\n    assert x >= 0\n    n = math.isqrt(x.numerator)\n    d = math.isqrt(x.denominator)\n    assert n * n == x.numerator and d * d == x.denominator\n    return Fraction(n, d)\n\n# Counterexample instance: P2 with a single edge, alpha = 1.\nn = 2\nedges = [(0, 1)]\nalpha = Fraction(1, 1)\n\n# Adjacency and degrees.\nadj = [[Fraction(0) for _ in range(n)] for _ in range(n)]\nneighbours = [[] for _ in range(n)]\nfor u, v in edges:\n    adj[u][v] = adj[v][u] = Fraction(1)\n    neighbours[u].append(v)\n    neighbours[v].append(u)\n\ndegrees = [len(neighbours[v]) for v in range(n)]\nDelta = max(degrees)\n\n# Check that this is a tree: connected and |E| = n-1.\nseen = {0}\nq = deque([0])\nwhile q:\n    u = q.popleft()\n    for w in neighbours[u]:\n        if w not in seen:\n            seen.add(w)\n            q.append(w)\nis_tree = (len(seen) == n and len(edges) == n - 1)\n\n# A_alpha = alpha*D + (1-alpha)*A, exactly with Fractions.\nD = [[Fraction(degrees[i]) if i == j else Fraction(0) for j in range(n)] for i in range(n)]\nA_alpha = [\n    [alpha * D[i][j] + (1 - alpha) * adj[i][j] for j in range(n)]\n    for i in range(n)\n]\n\n# Characteristic polynomial of the 2x2 matrix: x^2 - tr*x + det.\ntr = A_alpha[0][0] + A_alpha[1][1]\ndet = A_alpha[0][0] * A_alpha[1][1] - A_alpha[0][1] * A_alpha[1][0]\ndiscriminant = tr * tr - 4 * det\nsqrt_disc = sqrt_fraction(discriminant)\neigenvalues = [(tr + sqrt_disc) / 2, (tr - sqrt_disc) / 2]\nrho = max(abs(e) for e in eigenvalues)  # spectral radius, eigenvalues are real here\n\n# Printed right-hand side: alpha*Delta + 2*(1-alpha)*sqrt(Delta-1).\nrhs = alpha * Delta + 2 * (1 - alpha) * sqrt_fraction(Fraction(Delta - 1, 1))\n\nprint(f\"Instance: P2 on vertices {{0,1}} with edge (0,1), alpha={alpha}\")\nprint(f\"Degrees: {degrees}, Delta={Delta}; connected={len(seen)==n}, |E|={len(edges)}=n-1, is_tree={is_tree}\")\nprint(f\"A_alpha = alpha*D+(1-alpha)*A = {A_alpha}\")\nprint(f\"Characteristic polynomial: x^2 - ({tr})x + ({det}); eigenvalues={eigenvalues}\")\nprint(f\"LHS rho(A_alpha) = {rho}\")\nprint(f\"RHS alpha*Delta+2(1-alpha)sqrt(Delta-1) = {alpha}*{Delta} + 2*{1-alpha}*sqrt({Delta-1}) = {rhs}\")\nprint(f\"Printed strict inequality rho < RHS is {rho < rhs} ({rho} < {rhs})\")\n\nif is_tree and not (rho < rhs):\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "Lean 取 T=K₂、Δ=1、α=1，此时 A₁=I₂ 且谱半径为1，原严格上界也为1。",
+      "at": "2026-12-11T11:35:29Z",
+      "passed": true,
+      "publish_at": "2026-12-18T11:35:29Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
     }
    ]
   },
@@ -3763,10 +3829,6 @@
      {
       "severity": "笔误",
       "reason": "In the paper's final Bethe-tree proposition, the proof of the lower bound (lbb) first obtains a non-strict inequality and then obtains strictness from a correction term proportional to α. At α = 0 that correction vanishes; for d ≥ 2, the Bethe-tree adjacency spectral radius is exactly 2√d cos(π/k), contradicting the printed strict lower bound. Excluding the endpoint α = 0 from the lower-bound assertion agrees with the authors' proof and is a minor endpoint misprint, rather than a substantive false estimate."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Corollary 16 (ubc) is proved by applying Proposition ub(ii) and substituting Δ(Pn)=2, which requires n≥3; for P2 the graph is 1-regular with Δ=1 and ρ(A1(P2))=1, not the bound 2 at α=1. The argument therefore establishes the stated bound and equality case for n≥3, with n≤2 a missing small case. No later result in the paper uses the false equality case for n=2, α=1."
      }
     ],
     "version": {
@@ -3781,12 +3843,50 @@
     "fact": "",
     "at": "2026-12-11T10:19:36Z",
     "passed": true,
-    "publish_at": "2026-12-18T10:19:36Z"
+    "publish_at": "2026-12-18T10:19:36Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In the paper's final Bethe-tree proposition, the proof of the lower bound (lbb) first obtains a non-strict inequality and then obtains strictness from a correction term proportional to α. At α = 0 that correction vanishes; for d ≥ 2, the Bethe-tree adjacency spectral radius is exactly 2√d cos(π/k), contradicting the printed strict lower bound. Excluding the endpoint α = 0 from the lower-bound assertion agrees with the authors' proof and is a minor endpoint misprint, rather than a substantive false estimate."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Corollary 16 (ubc) is proved by applying Proposition ub(ii) and substituting Δ(Pn)=2, which requires n≥3; for P2 the graph is 1-regular with Δ=1 and ρ(A1(P2))=1, not the bound 2 at α=1. The argument therefore establishes the stated bound and equality case for n≥3, with n≤2 a missing small case. No later result in the paper uses the false equality case for n=2, α=1."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n = 2, alpha = 1\nP_2 degrees = ['1', '1']\nA_alpha(P_2) = [['1', '0'], ['0', '1']]\ncharpoly: x^2 - (2)x + (1); eigenvalues = 1, 1\nspectral radius rho = 1\nprinted bound = 2*alpha + 2*(1-alpha)*cos(pi/2) = 2 (cosine term multiplied by 0)\ninequality rho <= bound: 1 <= 2 is True\nprinted statement claims equality iff alpha in {0, 1/2, 1}: alpha=1 gives claimed equality = True\nactual equality rho == bound: False (rho=1, bound=2)\nThe equality characterization fails: alpha=1 is listed as an equality case, but rho != bound.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nimport math\n\ndef rational_sqrt(fr: Fraction) -> Fraction:\n    \"\"\"Exact square root of a rational perfect square.\"\"\"\n    num, den = fr.numerator, fr.denominator\n    rn, rd = math.isqrt(num), math.isqrt(den)\n    if rn * rn != num or rd * rd != den:\n        raise ValueError(f\"not a rational perfect square: {fr}\")\n    return Fraction(rn, rd)\n\n# Counterexample instance from the Lean refutation: P_2, alpha = 1\nn = 2\nalpha = Fraction(1, 1)\n\n# Path graph P_n: vertices 0-1-...-(n-1), adjacency and degrees\nadj = [[Fraction(1) if i != j and abs(i - j) == 1 else Fraction(0)\n        for j in range(n)] for i in range(n)]\ndeg = [sum(row) for row in adj]\n\n# Paper definition: A_alpha = alpha*D + (1-alpha)*A\nAalpha = [[alpha * (deg[i] if i == j else Fraction(0)) + (1 - alpha) * adj[i][j]\n           for j in range(n)] for i in range(n)]\n\n# Characteristic polynomial of the 2x2 matrix: x^2 - tr*x + det\ntr = Aalpha[0][0] + Aalpha[1][1]\ndet = Aalpha[0][0] * Aalpha[1][1] - Aalpha[0][1] * Aalpha[1][0]\ndisc = tr * tr - 4 * det\nsqrt_disc = rational_sqrt(disc)\neig1 = (tr + sqrt_disc) / 2\neig2 = (tr - sqrt_disc) / 2\nrho = max(abs(eig1), abs(eig2))  # spectral radius, exactly\n\n# Printed bound for alpha >= 1/2: 2*alpha + 2*(1-alpha)*cos(pi/n)\n# Here (1-alpha) = 0, so the cosine term vanishes exactly and bound = 2*alpha.\ncoeff = 2 * (1 - alpha)\nif alpha < Fraction(1, 2):\n    denom = n + 1\nelse:\n    denom = n\nassert coeff == 0\nbound = 2 * alpha  # exact Fraction, independent of cos(pi/denom)\n\nclaimed_equality = alpha in (Fraction(0), Fraction(1, 2), Fraction(1))\nactual_equality = (rho == bound)\n\nprint(f\"n = {n}, alpha = {alpha}\")\nprint(f\"P_{n} degrees = {[str(d) for d in deg]}\")\nprint(f\"A_alpha(P_{n}) = {[[str(x) for x in row] for row in Aalpha]}\")\nprint(f\"charpoly: x^2 - ({tr})x + ({det}); eigenvalues = {eig1}, {eig2}\")\nprint(f\"spectral radius rho = {rho}\")\nprint(f\"printed bound = 2*alpha + 2*(1-alpha)*cos(pi/{denom}) = {bound} (cosine term multiplied by 0)\")\nprint(f\"inequality rho <= bound: {rho} <= {bound} is {rho <= bound}\")\nprint(f\"printed statement claims equality iff alpha in {{0, 1/2, 1}}: \"\n      f\"alpha={alpha} gives claimed equality = {claimed_equality}\")\nprint(f\"actual equality rho == bound: {actual_equality} (rho={rho}, bound={bound})\")\nprint(\"The equality characterization fails: alpha=1 is listed as an equality case, but rho != bound.\")\n\nif claimed_equality != actual_equality:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-11T10:19:36Z",
+      "passed": true,
+      "publish_at": "2026-12-18T10:19:36Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2217.claim_1": {
    "original": "The formula includes n=0 and r=1, where F₀(x)=F₀^(2,Y)(x)=1 and E[(S₁)₀,λ]=1 by the constant terms.",
@@ -4263,10 +4363,6 @@
      {
       "severity": "笔误",
       "reason": "In Theorem 2.7 (Theorem 7 in the supplied source), the first sum should run to n+1, not n; this is the same boundary slip as in equation (32), whose derivation produces the upper limit n+1. At n=0 the printed formula gives 1=0, whereas the corrected formula agrees with the paper’s second expression and its generating-function proof."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Theorem 7 (Theorem 2.7) is printed with sums to $n$ and $n-1$, but the derivation in (32)-(33) yields $\\frac1{n+1}\\sum_{m=1}^{n+1}m\\widehat D_{m-1,\\lambda}^{(k)}S_2(n+1,m)$, so the upper limits are off by one (failing e.g. $n=0$). No later result in Section 3 cites or depends on Theorem 7, so correcting the limits restores the proved statement."
      }
     ],
     "version": {
@@ -4290,7 +4386,10 @@
     "fact": "n=0、λ=k=1 时，定理右边的和为空等于0，左边1；前面的式(2.19)给出了正确的求和上限 n+1。",
     "at": "2026-12-12T08:43:54Z",
     "passed": true,
-    "publish_at": "2026-12-19T08:43:54Z"
+    "publish_at": "2026-12-19T08:43:54Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "publication_reviews": [
     {
@@ -4306,6 +4405,48 @@
       "ok": true
      },
      "previous_fact": ""
+    },
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Theorem 2.7 (Theorem 7 in the supplied source), the first sum should run to n+1, not n; this is the same boundary slip as in equation (32), whose derivation produces the upper limit n+1. At n=0 the printed formula gives 1=0, whereas the corrected formula agrees with the paper’s second expression and its generating-function proof."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Theorem 7 (Theorem 2.7) is printed with sums to $n$ and $n-1$, but the derivation in (32)-(33) yields $\\frac1{n+1}\\sum_{m=1}^{n+1}m\\widehat D_{m-1,\\lambda}^{(k)}S_2(n+1,m)$, so the upper limits are off by one (failing e.g. $n=0$). No later result in Section 3 cites or depends on Theorem 7, so correcting the limits restores the proved statement."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true,
+       "journal": {
+        "venue": "Advances in Difference Equations",
+        "year": 2020,
+        "url": "https://link.springer.com/article/10.1186/s13662-020-02778-8",
+        "checked": true,
+        "doi": "10.1186/s13662-020-02778-8"
+       },
+       "source": "https://link.springer.com/article/10.1186/s13662-020-02778-8",
+       "quote": "2020 正式版 Theorem 2.7 仍将两处求和上限写为 n 和 n−1，但紧前的正确推导(2.19)上限为 n+1。取 n=0、λ=k=1，左边1、右边两个空和均0。明确是上限笔误。"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "lambda = 1, k = 1, n = 0\nDhat_0 (for reference) = 1\nleft-hand side lambda^n/(n+1)^k = 1\nfirst sum m=1..n is empty, its value = 0\nmiddle expression = 0\nsecond sum m=0..n-1 is empty, its value = 0\nlast expression = 0\nFor n=0 both printed sums are empty, hence both are 0, while the left-hand side is 1.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom functools import lru_cache\n\n\n# Paper definitions (Section 2):\n# S1: (x)_n = sum_l S1(n,l) x^l          (eq. 01, signed Stirling first kind)\n# S2: x^n = sum_l S2(n,l) (x)_l          (eq. 02, Stirling second kind)\n# Dhat_{n,lambda}^{(k)}: generating function in eqs. 27-28.\n# Eq. 29 / Theorem 5 gives its explicit formula:\n#   Dhat_{n,lambda}^{(k)}\n#     = 1/(n+1) * sum_{m=1}^{n+1} lambda^{m-1} / m^{k-1} * S1(n+1,m)\n# Theorem 7 (printed statement) claims, for n >= 0:\n#   lambda^n/(n+1)^k\n#     = 1/(n+1) * sum_{m=1}^n m * Dhat_{m-1,lambda}^{(k)} * S2(n+1,m)\n#     = 1/(n+1) * sum_{m=0}^{n-1} (m+1) * Dhat_{m,lambda}^{(k)} * S2(n+1,m+1)\n\n@lru_cache(maxsize=None)\ndef stirling1(n: int, k: int) -> int:\n    if n == 0:\n        return 1 if k == 0 else 0\n    if k <= 0 or k > n:\n        return 0\n    return stirling1(n - 1, k - 1) - (n - 1) * stirling1(n - 1, k)\n\n\n@lru_cache(maxsize=None)\ndef stirling2(n: int, k: int) -> int:\n    if n == 0:\n        return 1 if k == 0 else 0\n    if k <= 0 or k > n:\n        return 0\n    return k * stirling2(n - 1, k) + stirling2(n - 1, k - 1)\n\n\ndef dhat(n: int, lam: Fraction, k: int) -> Fraction:\n    # Theorem 5 formula above; here k = 1, so k-1 = 0.\n    total = Fraction(0, 1)\n    for m in range(1, n + 2):\n        total += (lam ** (m - 1)) * Fraction(stirling1(n + 1, m), m ** (k - 1))\n    return total / Fraction(n + 1, 1)\n\n\ndef main() -> None:\n    # Counterexample instance used in the Lean refutation: lambda=1, k=1, n=0.\n    lam = Fraction(1, 1)\n    k = 1\n    n = 0\n\n    lhs = (lam ** n) / Fraction((n + 1) ** k, 1)\n\n    middle_sum = sum(\n        Fraction(m, 1) * dhat(m - 1, lam, k) * Fraction(stirling2(n + 1, m), 1)\n        for m in range(1, n + 1)\n    )\n    middle = middle_sum / Fraction(n + 1, 1)\n\n    last_sum = sum(\n        Fraction(m + 1, 1) * dhat(m, lam, k) * Fraction(stirling2(n + 1, m + 1), 1)\n        for m in range(0, n)\n    )\n    last = last_sum / Fraction(n + 1, 1)\n\n    print(f\"lambda = {lam}, k = {k}, n = {n}\")\n    print(f\"Dhat_0 (for reference) = {dhat(0, lam, k)}\")\n    print(f\"left-hand side lambda^n/(n+1)^k = {lhs}\")\n    print(f\"first sum m=1..n is {'empty' if n == 0 else 'nonempty'}, its value = {middle_sum}\")\n    print(f\"middle expression = {middle}\")\n    print(f\"second sum m=0..n-1 is {'empty' if n == 0 else 'nonempty'}, its value = {last_sum}\")\n    print(f\"last expression = {last}\")\n    print(\"For n=0 both printed sums are empty, hence both are 0, while the left-hand side is 1.\")\n\n    if lhs == middle == last:\n        print(\"NOT CONFIRMED\")\n    else:\n        print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "n=0、λ=k=1 时，定理右边的和为空等于0，左边1；前面的式(2.19)给出了正确的求和上限 n+1。",
+      "at": "2026-12-12T08:43:54Z",
+      "passed": true,
+      "publish_at": "2026-12-19T08:43:54Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
     }
    ]
   },
@@ -4399,10 +4540,6 @@
      {
       "severity": "笔误",
       "reason": "In the second Remark, the calculation of Ψ₂(x,5) correctly shows that the ternary code for m=5, k=2 has five nonzero weights, but the following sentence mistakenly names C_{g(7,2)} instead of C_{g(5,2)}. The Remark itself then correctly states that C_{g(7,2)} is nine-weight, and Example 1’s weight enumerator for m=5 confirms five nonzero weights. This is a parameter-index slip, not a false intended conclusion."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In Remark 2 the authors compute Psi_2(x,5)=6 for x in {2,5} and -3 for x in {3,4}, which establishes five nonzero weights for C_{g_{(5,2)}}, as confirmed by Example 1's enumerator with weights 50,158,162,167,185; the printed subscript (7,2) is a typo. The same remark and the following example correctly state that C_{g_{(7,2)}} is nine-weight, and no later theorem or corollary uses the false five-weight assertion for (7,2)."
      }
     ],
     "version": {
@@ -4417,14 +4554,52 @@
     "fact": "",
     "at": "2026-12-12T12:31:19Z",
     "passed": true,
-    "publish_at": "2026-12-12T12:31:19Z"
+    "publish_at": "2026-12-12T12:31:19Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In the second Remark, the calculation of Ψ₂(x,5) correctly shows that the ternary code for m=5, k=2 has five nonzero weights, but the following sentence mistakenly names C_{g(7,2)} instead of C_{g(5,2)}. The Remark itself then correctly states that C_{g(7,2)} is nine-weight, and Example 1’s weight enumerator for m=5 confirms five nonzero weights. This is a parameter-index slip, not a false intended conclusion."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In Remark 2 the authors compute Psi_2(x,5)=6 for x in {2,5} and -3 for x in {3,4}, which establishes five nonzero weights for C_{g_{(5,2)}}, as confirmed by Example 1's enumerator with weights 50,158,162,167,185; the printed subscript (7,2) is a typo. The same remark and the following example correctly state that C_{g_{(7,2)}} is nine-weight, and no later theorem or corollary uses the false five-weight assertion for (7,2)."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Printed claim: number of nonzero weights of C_{g_(7,2)} is 5\nDirect weights for exhibited codewords (u,v) -> weight:\n  u=1, wt(v)=0: weight = 98\n  u=1, wt(v)=1: weight = 1517\n  u=1, wt(v)=2: weight = 1487\n  u=1, wt(v)=3: weight = 1466\n  u=1, wt(v)=4: weight = 1454\n  u=1, wt(v)=5: weight = 1451\n  u=1, wt(v)=6: weight = 1457\n  u=1, wt(v)=7: weight = 1472\n  u=0, wt(v)=1: weight = 1458\nDistinct exhibited nonzero weights (9): [98, 1451, 1454, 1457, 1458, 1466, 1472, 1487, 1517]\nWeights from the table formula for m=7,k=2 (9): [98, 1451, 1454, 1457, 1458, 1466, 1472, 1487, 1517]\nDirect representatives match the table weights: True\nClaimed number = 5; exhibited distinct nonzero weights = 9, so the number of nonzero weights is at least 9, not 5.\nCONFIRMED\n",
+       "script": "from itertools import product\nfrom math import comb\n\n# Paper definitions (Section 4, Remark 2 / Theorem 15):\n# g_(7,2)(x)=1 iff 1<=wt(x)<=2, else 0, over GF(3)^7.\n# C_g = { (u*g(x)+v.x)_{x != 0} : u in GF(3), v in GF(3)^7 }.\nm, k = 7, 2\n\ndef wt(x):\n    return sum(1 for a in x if a != 0)\n\ndef g(x):\n    return 1 if 1 <= wt(x) <= k else 0\n\ndef dot(v, x):\n    return sum(a * b for a, b in zip(v, x)) % 3\n\n# All coordinate positions x != 0, with precomputed g(x).\npositions = [x for x in product(range(3), repeat=m) if wt(x) != 0]\ngvals = [g(x) for x in positions]\n\ndef codeword_weight(u, v):\n    \"\"\"Direct exact Hamming weight of the codeword for (u,v).\"\"\"\n    return sum(1 for x, gx in zip(positions, gvals)\n               if (u * gx + dot(v, x)) % 3 != 0)\n\ndef vr(r):\n    \"\"\"Vector with first r coordinates equal to 1, the rest 0.\"\"\"\n    return tuple(1 if i < r else 0 for i in range(m))\n\n# Explicit codewords exhibiting many distinct nonzero weights.\nexamples = []\nexamples.append(((1, vr(0)), codeword_weight(1, vr(0))))   # u=1, v=0\nfor i in range(1, m + 1):\n    examples.append(((1, vr(i)), codeword_weight(1, vr(i))))  # u=1, wt(v)=i\nexamples.append(((0, vr(1)), codeword_weight(0, vr(1))))   # u=0, v!=0\n\nexhibited = sorted({w for _, w in examples if w != 0})\nprint(\"Printed claim: number of nonzero weights of C_{g_(7,2)} is 5\")\nprint(\"Direct weights for exhibited codewords (u,v) -> weight:\")\nfor (u, v), w in examples:\n    print(f\"  u={u}, wt(v)={wt(v)}: weight = {w}\")\nprint(f\"Distinct exhibited nonzero weights ({len(exhibited)}): {exhibited}\")\n\n# Cross-check with the paper's Table weights, using exact integers:\n# Psi_k(i,m)=sum_t K_t(i,m), K_t(x,m)=sum_j (-1)^j 2^(t-j) C(x,j)C(m-x,t-j).\ndef krawtchouk(t, x):\n    return sum(((-1) ** j) * (2 ** (t - j)) * comb(x, j) * comb(m - x, t - j)\n               for j in range(t + 1))\n\ndef lloyd(i):\n    return sum(krawtchouk(t, i) for t in range(k + 1))\n\nbase = 3 ** m - 3 ** (m - 1)\ntable_weights = {base + lloyd(i) - 1 for i in range(1, m + 1)}\ntable_weights.add(sum((2 ** j) * comb(m, j) for j in range(1, k + 1)))  # u!=0, v=0\ntable_weights.add(base)                                                # u=0, v!=0\ntable_weights.discard(0)\nprint(f\"Weights from the table formula for m=7,k=2 ({len(table_weights)}): \"\n      f\"{sorted(table_weights)}\")\nprint(f\"Direct representatives match the table weights: \"\n      f\"{set(exhibited) == table_weights}\")\n\nclaimed = 5\nactual_at_least = len(exhibited)\nprint(f\"Claimed number = {claimed}; exhibited distinct nonzero weights = \"\n      f\"{actual_at_least}, so the number of nonzero weights is at least \"\n      f\"{actual_at_least}, not {claimed}.\")\nprint(\"CONFIRMED\" if actual_at_least != claimed else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T12:31:19Z",
+      "passed": true,
+      "publish_at": "2026-12-12T12:31:19Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2489.claim_1": {
    "original": "For any odd integer $m>1$, $f(x)=x + x^{2^{(m+1)/2}-1} + x^{2^m-2^{(m+1)/2}+1}$ is a permutation polynomial over $\\mathbb{F}_{2^m}$.",
@@ -5626,10 +5801,6 @@
      {
       "severity": "笔误",
       "reason": "In the Remark following Theorem 4.1, the matrix W' is claimed to have weight k, but the displayed calculation gives W'W'^T = k^2 I_n, so the intended weight is k^2. Proposition 4.3’s subsequent use of W' relies on weight k^2, and the corrected statement is exactly the first conjunct formalised in claim_7. Thus claim_6’s k should be k^2, a constant slip rather than a substantive error."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Proposition 4.3 (prop:f) is restated from [Corollary 10] BKR and later used only for weight 9 and n=10,...,30 in Table UB and bounds such as Wmax(16,9)\\le 15. Its printed form omits the non-degenerate hypothesis needed for the spherical argument, e.g. k>1 so that \\pm1/\\sqrt{k} are distinct from 1; the Lean counterexample n=k=1, f=2 with [1],[-1] violates (n-1)(n+4)/6=0. Adding that missing case makes the cited bound true in all applications, so this is a misprint rather than a substantive dependence."
      }
     ],
     "version": {
@@ -5644,8 +5815,46 @@
     "fact": "",
     "at": "2026-12-12T19:54:27Z",
     "passed": true,
-    "publish_at": "2026-12-12T19:54:27Z"
-   }
+    "publish_at": "2026-12-12T19:54:27Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In the Remark following Theorem 4.1, the matrix W' is claimed to have weight k, but the displayed calculation gives W'W'^T = k^2 I_n, so the intended weight is k^2. Proposition 4.3’s subsequent use of W' relies on weight k^2, and the corrected statement is exactly the first conjunct formalised in claim_7. Thus claim_6’s k should be k^2, a constant slip rather than a substantive error."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Proposition 4.3 (prop:f) is restated from [Corollary 10] BKR and later used only for weight 9 and n=10,...,30 in Table UB and bounds such as Wmax(16,9)\\le 15. Its printed form omits the non-degenerate hypothesis needed for the spherical argument, e.g. k>1 so that \\pm1/\\sqrt{k} are distinct from 1; the Lean counterexample n=k=1, f=2 with [1],[-1] violates (n-1)(n+4)/6=0. Adding that missing case makes the cited bound true in all applications, so this is a misprint rather than a substantive dependence."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n=1, k=1, f=2\nMatrices [1] and [-1] are weighing of weight 1, and are unbiased:\n  (1/sqrt(1))*[1]*[-1]^T = [-1], and similarly in reverse order, both weighing.\nFirst bound: (n-1)(n+4)/6 = 0\nCondition for second bound: 3k-(n+2) = 0 > 0 is False, so second bound is not applicable here.\nBut f = 2 > 0.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nimport math\n\n# Paper definitions:\n# W is weighing of order n, weight k iff entries in {-1,0,1} and W*W^T = k*I_n.\n# W1,W2 are unbiased iff (1/sqrt(k))*W1*W2^T is weighing of order n, weight k.\n# Instance from Lean refutation: n=1, k=1, S={[1],[-1]}, f=2.\n\nn = 1\nk = 1\nmats = [\n    [[1]],\n    [[-1]],\n]\nf = len(mats)\n\ndef transpose(A):\n    return [[A[i][j] for i in range(len(A))] for j in range(len(A[0]))]\n\ndef matmul(A, B):\n    return [[sum(A[i][t] * B[t][j] for t in range(len(B)))\n             for j in range(len(B[0]))] for i in range(len(A))]\n\ndef is_weighing(W, k):\n    nn = len(W)\n    if any(len(row) != nn for row in W):\n        return False\n    if any(x not in (-1, 0, 1) for row in W for x in row):\n        return False\n    P = matmul(W, transpose(W))\n    for i in range(nn):\n        for j in range(nn):\n            expected = k if i == j else 0\n            if P[i][j] != expected:\n                return False\n    return True\n\ndef is_unbiased(W1, W2, k):\n    m = math.isqrt(k)\n    if m * m != k:\n        return False\n    P = matmul(W1, transpose(W2))\n    if any(x % m != 0 for row in P for x in row):\n        return False\n    U = [[x // m for x in row] for row in P]\n    return is_weighing(U, k)\n\n# Verify the set is mutually unbiased in the paper's sense.\nassert mats[0] != mats[1]\nfor W in mats:\n    assert is_weighing(W, k), f\"not weighing: {W}\"\nfor i in range(f):\n    for j in range(f):\n        if i != j:\n            assert is_unbiased(mats[i], mats[j], k), f\"not unbiased pair {i},{j}\"\n\n# Printed Proposition 4.3 bounds, computed exactly.\nbound1 = Fraction((n - 1) * (n + 4), 6)\ndenom = 3 * k - (n + 2)\nbound2 = Fraction(k * (n - 1), denom) if denom > 0 else None\n\nprint(f\"n={n}, k={k}, f={f}\")\nprint(\"Matrices [1] and [-1] are weighing of weight 1, and are unbiased:\")\nprint(\"  (1/sqrt(1))*[1]*[-1]^T = [-1], and similarly in reverse order, both weighing.\")\nprint(f\"First bound: (n-1)(n+4)/6 = {bound1}\")\nprint(f\"Condition for second bound: 3k-(n+2) = {denom} > 0 is {denom > 0}, so second bound is not applicable here.\")\nprint(f\"But f = {f} > {bound1}.\" if f > bound1 else f\"f = {f} <= {bound1}.\")\n\nfails = Fraction(f) > bound1\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T19:54:27Z",
+      "passed": true,
+      "publish_at": "2026-12-12T19:54:27Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2599.claim_1": {
    "original": "Let $A,a\\in \\mathbb{K}$ $\\left( \\mathbb{K}=\\mathbb{C},\\mathbb{R}\\right) $ and $x,y\\in H.$ If\\begin{equation} \\operatorname{Re}\\left\\langle Ay-x,x-ay\\right\\rangle \\geq 0, \\end{equation}or, equivalently,\\begin{equation} \\left\\Vert x-\\frac{a+A}{2}\\cdot y\\right\\Vert \\leq \\frac{1}{2}\\left\\vert A-a\\right\\vert \\left\\Vert y\\right\\Vert , \\end{equation}holds, then one has the inequality\\begin{equation} 0\\leq \\left\\Vert x\\right\\Vert ^{2}\\left\\Vert y\\right\\Vert ^{2}-\\left\\vert \\left\\langle x,y\\right\\rangle \\right\\vert ^{2}\\leq \\frac{1}{4}\\left\\vert A-a\\right\\vert ^{2}\\left\\Vert y\\right\\Vert ^{4}. \\end{equation}The constant $\\frac{1}{4}$ is sharp in (\\ref{2.2}).",
@@ -30221,23 +30430,10 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": true,
+    "agree": false,
     "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Theorem 2.3 (i) is one of the main theorems of the paper (computing the c-differential spectrum for c ≠ 0, ±1 when η(-1) = 1). Its stated formulas are false (for example, at p = 13, n = 1, c = 2, ecTrace(2) = 2, giving (p^n + a_{p^n}^{(c)} + 5)/8 = 2.5, which is not even an integer, whereas _cω_0 = 2). The error stems from a mathematical mistake in the proof (lines 895–898), where 2#{a ≠ 0, 1, c^2 : a(a-1)(a-c^2) is a square} is erroneously equated to #E(F_{p^n}) instead of #E(F_{p^n}) - 4 (omitting the three 2-torsion points (0,0), (1,0), (c^2,0) and the point at infinity), shifting C by +4 and invalidating the constants in Theorem 2.3 (as well as Theorems 2.4 and 2.5).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2.3 (i) is one of the paper's main theorems computing the c-differential spectrum of x^((p^n+1)/2) for c != 0, +-1 and eta(-1) = 1 (Abstract, lines 186-188; Introduction, lines 263-264), and Theorem 2.4 also relies on it. The error is not a typographical slip: in the proof (lines 891-898), the authors omit the 4 points (0,0), (1,0), (c^2,0), and infinity on E(F_{p^n}): y^2 = x(x-1)(x-c^2), equating 2#{a != 0,1,c^2 : a(a-1)(a-c^2) is a square} with #E(F_{p^n}) instead of #E(F_{p^n}) - 4, which yields C = a_{p^n}^{(c)} + 3 instead of a_{p^n}^{(c)} - 1. Because this wrong value of C is deliberately propagated into Theorem 2.3 (and also Theorems 2.4 and 2.5, e.g. line 1171), the authors' intended formula for _c\\omega_0 = _c\\omega_2 = (p^n + a_{p^n}^{(c)} + 5)/8 fails across the entire infinite family covered by Theorem 2.3 (i) (never even giving an integer; e.g., at p=13, n=1, c=2 it gives 5/2 while the true value is 2).",
-      "severity": "实质性",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30250,9 +30446,52 @@
     },
     "fact": "在 F_13 上取 c=2，满足 Theorem 2.3 (i) 全部条件且 a_13^(2)=2，但实际 _2ω_0=2、_2ω_1=9、_2ω_2=2，与公式给出的 5/2、8、5/2 矛盾。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Theorem 2.3 (i) is one of the main theorems of the paper (computing the c-differential spectrum for c ≠ 0, ±1 when η(-1) = 1). Its stated formulas are false (for example, at p = 13, n = 1, c = 2, ecTrace(2) = 2, giving (p^n + a_{p^n}^{(c)} + 5)/8 = 2.5, which is not even an integer, whereas _cω_0 = 2). The error stems from a mathematical mistake in the proof (lines 895–898), where 2#{a ≠ 0, 1, c^2 : a(a-1)(a-c^2) is a square} is erroneously equated to #E(F_{p^n}) instead of #E(F_{p^n}) - 4 (omitting the three 2-torsion points (0,0), (1,0), (c^2,0) and the point at infinity), shifting C by +4 and invalidating the constants in Theorem 2.3 (as well as Theorems 2.4 and 2.5).",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2.3 (i) is one of the paper's main theorems computing the c-differential spectrum of x^((p^n+1)/2) for c != 0, +-1 and eta(-1) = 1 (Abstract, lines 186-188; Introduction, lines 263-264), and Theorem 2.4 also relies on it. The error is not a typographical slip: in the proof (lines 891-898), the authors omit the 4 points (0,0), (1,0), (c^2,0), and infinity on E(F_{p^n}): y^2 = x(x-1)(x-c^2), equating 2#{a != 0,1,c^2 : a(a-1)(a-c^2) is a square} with #E(F_{p^n}) instead of #E(F_{p^n}) - 4, which yields C = a_{p^n}^{(c)} + 3 instead of a_{p^n}^{(c)} - 1. Because this wrong value of C is deliberately propagated into Theorem 2.3 (and also Theorems 2.4 and 2.5, e.g. line 1171), the authors' intended formula for _c\\omega_0 = _c\\omega_2 = (p^n + a_{p^n}^{(c)} + 5)/8 fails across the entire infinite family covered by Theorem 2.3 (i) (never even giving an integer; e.g., at p=13, n=1, c=2 it gives 5/2 while the true value is 2).",
+        "severity": "实质性",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "p=13, n=1, q=13, d=7, c=2\neta(-1)=1, eta(1-c^2)=1\n#E(F_13)=16, a_13^(2)=2\nActual c-differential spectrum (a=1): {0: 2, 1: 9, 2: 2}\nActual c-differential uniformity: 2\nClaimed _c\\omega_0 = 5/2, actual = 2\nClaimed _c\\omega_1 = 8, actual = 9\nClaimed _c\\omega_2 = 5/2, actual = 2\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A3774.claim_4 (Theorem 2.3 (i), arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef eta(a: int, p: int) -> int:\n    \"\"\"Quadratic character on F_p (p odd prime).\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    for r in range(1, p):\n        if (r * r) % p == a:\n            return 1\n    return -1\n\n\ndef main() -> None:\n    p = 13\n    n = 1\n    q = p ** n  # 13\n    c = 2\n\n    # Check hypotheses of Theorem 2.3 (i)\n    assert is_prime(p) and p != 2 and n >= 1\n    assert c % p not in (0, 1, p - 1)\n    assert eta(-1, p) == 1\n    assert eta(1 - c * c, p) == 1\n\n    d = (q + 1) // 2  # 7\n\n    def F(x: int) -> int:\n        return pow(x % p, d, p)\n\n    # Compute c-DDT(a, b) = #{x in F_p : F(x + a) - c * F(x) = b}\n    def c_ddt(a: int, b: int) -> int:\n        return sum(1 for x in range(p) if (F(x + a) - c * F(x)) % p == b % p)\n\n    # c-differential spectrum entries _c\\omega_i = #{b in F_p : _c\\delta_F(1, b) = i}\n    ddt_a1 = [c_ddt(1, b) for b in range(p)]\n    omega = {}\n    for i in range(p + 1):\n        cnt = sum(1 for val in ddt_a1 if val == i)\n        if cnt > 0 or i in (0, 1, 2):\n            omega[i] = cnt\n\n    # c-differential uniformity _c\\Delta_F = max_{(a, b) : c != 1 or a != 0} _c\\delta_F(a, b)\n    c_diff_unif = max(c_ddt(a, b) for a in range(p) for b in range(p) if c != 1 or a != 0)\n\n    # Elliptic curve E(F_p): y^2 = x(x - 1)(x - c^2), plus point at infinity\n    affine_points = sum(\n        1\n        for x in range(p)\n        for y in range(p)\n        if (y * y) % p == (x * (x - 1) * (x - c * c)) % p\n    )\n    num_E = affine_points + 1\n    a_trace = num_E - (q + 1)\n\n    # Claimed formulas in Theorem 2.3 (i)\n    claimed_omega_0 = Fraction(q + a_trace + 5, 8)\n    claimed_omega_1 = Fraction(3 * q - a_trace - 5, 4)\n    claimed_omega_2 = Fraction(q + a_trace + 5, 8)\n\n    print(f\"p={p}, n={n}, q={q}, d={d}, c={c}\")\n    print(f\"eta(-1)={eta(-1, p)}, eta(1-c^2)={eta(1 - c * c, p)}\")\n    print(f\"#E(F_{q})={num_E}, a_{q}^({c})={a_trace}\")\n    print(f\"Actual c-differential spectrum (a=1): {omega}\")\n    print(f\"Actual c-differential uniformity: {c_diff_unif}\")\n    print(f\"Claimed _c\\\\omega_0 = {claimed_omega_0}, actual = {omega[0]}\")\n    print(f\"Claimed _c\\\\omega_1 = {claimed_omega_1}, actual = {omega[1]}\")\n    print(f\"Claimed _c\\\\omega_2 = {claimed_omega_2}, actual = {omega[2]}\")\n\n    assert a_trace == 2\n    assert omega[0] == 2\n    assert Fraction(omega[0]) != claimed_omega_0\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      "fact": "在 F_13 上取 c=2，满足 Theorem 2.3 (i) 全部条件且 a_13^(2)=2，但实际 _2ω_0=2、_2ω_1=9、_2ω_2=2，与公式给出的 5/2、8、5/2 矛盾。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A3776.claim_2": {
    "original": "\\begin{thm}\\label{th2}  There is an $\\Otilde(m (\\log r)/\\epsilon^2)$\ntime algorithm which on input $\\epsilon>0$ and $G=(V,E,w)$ with\n  $r = w_{max} / w_{min}$  computes a \n$(24\\log n/\\epsilon^2)\\times n$ matrix $\\Ztilde $\nsuch that with probability at least $1-1/n$\n \\[ (1-\\epsilon)R_{uv}\\le \\|\\Ztilde (\\chi_u-\\chi_v)\\|^2\\le (1+\\epsilon)R_{uv}\\]\n for every pair of vertices $u,v\\in V$.\n\\end{thm}",
@@ -42713,11 +42952,63 @@
      "script": "from fractions import Fraction\n\nA = {Fraction(0), Fraction(1)}\nx = Fraction(1)\nassert Fraction(0) in A\nassert x in A and x != 0\n\na = x\nwitnesses_b = [b for b in A if x == a + b and a * b > 0]\nassert len(witnesses_b) == 0\n\nprint('A =', sorted(A), 'x =', x, 'a =', a)\nprint('claimed: x is a summand of itself in A (exists b in A with x = a + b and a*b > 0)')\nprint('actual: matching b in A =', witnesses_b)\nprint('CONFIRMED')\n",
      "output": "A = [Fraction(0, 1), Fraction(1, 1)] x = 1 a = 1\nclaimed: x is a summand of itself in A (exists b in A with x = a + b and a*b > 0)\nactual: matching b in A = []\nCONFIRMED\n"
     },
-    "fact": "取集合 A={0,1} 及非零元 x=1，令 a=x=1。在 A 中唯一满足 1=1+b 的元素是 b=0，但此时 a*b=0 不满足严格大于 0，因此 1 不是自身在 A 中的 summand，与 Remark 2.1 断言每个非零元都是自身 summand 矛盾。",
+    "fact": "定义 2.5 要求 ab>0，有限非零数不可能是自己的加数。该问题还影响定理 3.1。取五元格底<u,v<e<顶，u,v 不可比，e₁=a=e₂=e，函数值依次为 −3,−2,−1,0,1。五项条件成立，但 U(v,v)=u 不小于等于 U(v,e)=v，违反单调性。Lean 只反驳注 2.1。",
     "at": "2026-12-18T10:35:09Z",
     "passed": true,
     "publish_at": "2026-12-18T10:55:49Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "severity",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Remark 2.1 (self) 的断言不成立：任一非零元素都是自身加数。用集合 {0,1} 中的 1 检验，另一加数为零时不能满足乘积严格为正。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "实质性",
+        "reason": "第2页 Definition 2.5 要求 x=a+b 且 ab>0。取 A={0,1}、x=a=1，只能取 b=0，严格条件失败；Remark 2.1 却称每个非零元都是自己的 summand。第5页 Theorem 3.1 的单调性证明在 Case 2.2.2 明确用到该自分量断言，原定义下不能如此推断。"
+       },
+       {
+        "provider": "google",
+        "model": "gemini-4-hydrogen-high",
+        "severity": "实质性",
+        "reason": "源文 Definition 2.5 要求 x=a+b 且 ab>0。取 A={0,1}、x=a=1（或任意非零有限实数），只能取 b=0，不满足 ab>0，故 Remark 2.1 断言每个非零元都是自身 summand 为假。该错误直接破坏主定理 Theorem 3.1：在原定义下取 5 元格 {0_L, u, v, e₁, 1_L}（0_L<u,v<e₁=a=e₂<1_L，u∥v，f(0_L)=−3, f(u)=−2, f(v)=−1, f(e₁)=0, f(1_L)=1），Theorem 3.1 的条件 (i)–(v) 全部成立（−1 无 summand），但 𝕌(v,v)=u ≰ v=𝕌(v,e₁) 违反单调性；且审阅证据指出 Theorem 3.1 证明的 Case 2.2.2 明确使用该自分量断言，导致主定理及其证明失效。",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "script": "from fractions import Fraction\n\nA = {Fraction(0), Fraction(1)}\nx = Fraction(1)\nassert Fraction(0) in A\nassert x in A and x != 0\n\na = x\nwitnesses_b = [b for b in A if x == a + b and a * b > 0]\nassert len(witnesses_b) == 0\n\nprint('A =', sorted(A), 'x =', x, 'a =', a)\nprint('claimed: x is a summand of itself in A (exists b in A with x = a + b and a*b > 0)')\nprint('actual: matching b in A =', witnesses_b)\nprint('CONFIRMED')\n",
+       "output": "A = [Fraction(0, 1), Fraction(1, 1)] x = 1 a = 1\nclaimed: x is a summand of itself in A (exists b in A with x = a + b and a*b > 0)\nactual: matching b in A = []\nCONFIRMED\n"
+      },
+      "fact": "取集合 A={0,1} 及非零元 x=1，令 a=x=1。在 A 中唯一满足 1=1+b 的元素是 b=0，但此时 a*b=0 不满足严格大于 0，因此 1 不是自身在 A 中的 summand，与 Remark 2.1 断言每个非零元都是自身 summand 矛盾。",
+      "at": "2026-12-18T10:35:09Z",
+      "passed": true,
+      "publish_at": "2026-12-18T10:55:49Z"
+     },
+     "note": "定义 2.5 要求 ab>0，有限非零数不可能是自己的加数。该问题还影响定理 3.1。取五元格底<u,v<e<顶，u,v 不可比，e₁=a=e₂=e，函数值依次为 −3,−2,−1,0,1。五项条件成立，但 U(v,v)=u 不小于等于 U(v,e)=v，违反单调性。Lean 只反驳注 2.1。",
+     "model": "gpt-6",
+     "provider": "openai",
+     "source": "https://arxiv.org/abs/2211.17105v1"
+    }
+   ]
   },
   "A5169.claim_28": {
    "original": "Also, one can easily verify that $f_2: L_1\\to [-11, 24]$ satisfies (i), (iii), (iv) and (v), but it doesn't satisfy (ii) of Theorem \\ref{thm-1} since both $f_2(x_5)$ and $f_2(x_3)$ have a same summand $f_2(x_3)$ but $x_3\\parallel x_5$. By using Formula \\eqref{eq-1}, we have\n$\\mathbb{U}(x_3,e_1)=x_3\\parallel x_5=\\mathbb{U}(x_3,x_3)$ while $e_1\\leq x_3$. It follows that $\\mathbb{U}$ isn't a 2-uninorm.",

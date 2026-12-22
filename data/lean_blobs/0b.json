@@ -3132,10 +3132,6 @@
      {
       "severity": "笔误",
       "reason": "In Section 4, the generating function (Cac3) gives \\(E_0^{\\ast(-k)}(1)=((1+1)/2)^k=1\\) for every \\(k\\geq0\\), consistent with the preceding explicit formulas for \\(E_n^{\\ast(-k)}\\). The printed \\(n=0\\) row on p. 14 instead alternates 1 and 0; at \\(k=1\\), the faithful formalisation yields 2 rather than 0. This is an isolated table-entry slip, not a false intended claim, since the paper’s definitions and subsequent computations support the constant row of ones."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In Section 4 the paper defines $E_n^{*(-k)}$ by $((\\lambda e^t+\\lambda^{-1}e^{-t})/2)^k$, derives Corollary (Eul.3d) from (St2a), and immediately before the table gives $E_n^{*(-1)}=((-1)^n+1)/2$; with $0^0=1$ stated in Section 2, these give $E_0^{*(-k)}=1$ for all $k$, not $0$ in the odd columns of the $n=0$ row. The table is only presented as numerical values computed from those formulas, and no later theorem or proof uses the erroneous $E_0^{*(-k)}=0$ entries. Thus the authors' argument establishes the true statement and the entries are isolated computational/typographical slips."
      }
     ],
     "version": {
@@ -3150,12 +3146,50 @@
     "fact": "",
     "at": "2026-12-12T09:37:57Z",
     "passed": true,
-    "publish_at": "2026-12-12T09:37:57Z"
+    "publish_at": "2026-12-12T09:37:57Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Section 4, the generating function (Cac3) gives \\(E_0^{\\ast(-k)}(1)=((1+1)/2)^k=1\\) for every \\(k\\geq0\\), consistent with the preceding explicit formulas for \\(E_n^{\\ast(-k)}\\). The printed \\(n=0\\) row on p. 14 instead alternates 1 and 0; at \\(k=1\\), the faithful formalisation yields 2 rather than 0. This is an isolated table-entry slip, not a false intended claim, since the paper’s definitions and subsequent computations support the constant row of ones."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In Section 4 the paper defines $E_n^{*(-k)}$ by $((\\lambda e^t+\\lambda^{-1}e^{-t})/2)^k$, derives Corollary (Eul.3d) from (St2a), and immediately before the table gives $E_n^{*(-1)}=((-1)^n+1)/2$; with $0^0=1$ stated in Section 2, these give $E_0^{*(-k)}=1$ for all $k$, not $0$ in the odd columns of the $n=0$ row. The table is only presented as numerical values computed from those formulas, and no later theorem or proof uses the erroneous $E_0^{*(-k)}=0$ entries. Thus the authors' argument establishes the true statement and the entries are isolated computational/typographical slips."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Paper definition (Sec.4, eq. Cac3, lambda=1): E_n star (-k) = 2^{-k} sum_j binom(k,j)*(2j-k)^n\nInstance: n=0, k=1 (order -1)\nTerms (j, binom(k,j), (2j-k)^n): [(0, 1, 1), (1, 1, 1)]\nNumerator sum = 2, denominator = 2^k = 2\nPrinted table value for E_0 of order -1 = 0\nComputed from definition for E_0 of order -1 = 1\nWhole computed n=0 row k=0..9: ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1']\nThe values differ at k=1: printed 0, computed 1.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import comb\n\n# Printed n=0 row, for orders 0,-1,...,-9 (i.e. k=0,...,9):\nclaimed = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0]\n\n# Paper, Section 4, eq. (Cac3), with lambda=1:\n#   ((e^t + e^{-t})/2)^k = sum_n E_n^{*(-k)} t^n/n!\n# Expanding, E_n^{*(-k)} = 2^{-k} * sum_{j=0}^k binom(k,j)*(2j-k)^n.\n# The paper's convention 0^0=1 is used (Python's 0**0=1 agrees).\ndef actual_E(n, k):\n    total = sum(comb(k, j) * (2 * j - k) ** n for j in range(k + 1))\n    return Fraction(total, 2 ** k)\n\nn = 0\nk = 1  # order -1, the first mismatching entry\nterms = [(j, comb(k, j), (2 * j - k) ** n) for j in range(k + 1)]\ncomputed = actual_E(n, k)\nprinted = Fraction(claimed[k])\n\nprint(\"Paper definition (Sec.4, eq. Cac3, lambda=1): \"\n      \"E_n star (-k) = 2^{-k} sum_j binom(k,j)*(2j-k)^n\")\nprint(\"Instance: n=\" + str(n) + \", k=\" + str(k) + \" (order \" + str(-k) + \")\")\nprint(\"Terms (j, binom(k,j), (2j-k)^n): \" + str(terms))\nprint(\"Numerator sum = \" + str(sum(c * v for _, c, v in terms))\n      + \", denominator = 2^k = \" + str(2 ** k))\nprint(\"Printed table value for E_0 of order -1 = \" + str(printed))\nprint(\"Computed from definition for E_0 of order -1 = \" + str(computed))\nprint(\"Whole computed n=0 row k=0..9: \"\n      + str([str(actual_E(0, kk)) for kk in range(10)]))\nprint(\"The values differ at k=1: printed 0, computed 1.\")\nprint(\"CONFIRMED\" if computed != printed else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T09:37:57Z",
+      "passed": true,
+      "publish_at": "2026-12-12T09:37:57Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1701.claim_1": {
    "original": "Let $f$ be a nonnegative, monotone, submodular set function on $X$. Then, for all sets $A,B,C\\subseteq X$, it holds that $f(A\\cap C)\\cdot f(B\\cup C) + f(A\\cup C)\\cdot f(B\\cap C) \\le f(C) \\cdot (f(A)+f(B))$.",
@@ -3257,7 +3291,7 @@
      "output": "m=1, n=1, q=1/2 (exact Fraction arithmetic)\nleft term r=0: 75/32\nleft term r=1: 15/16\nleft-hand side  = 105/32\nright-hand side = 315/128\nThe printed identity would require left-hand side == right-hand side.\nBut 105/32 != 315/128, so the printed statement fails on this instance.\nCONFIRMED\n",
      "script": "from fractions import Fraction\n\ndef q_pochhammer(q, n):\n    # Paper: (a;q)_n = prod_{k=0}^{n-1} (1 - a q^k)\n    # Hence (q;q)_n = prod_{j=1}^{n} (1 - q^j), and (q;q)_0 = 1.\n    result = Fraction(1)\n    for j in range(1, n + 1):\n        result *= (1 - q ** j)\n    return result\n\ndef gaussian(q, N, K):\n    # Paper definition: {N \\brack K}_q = (q;q)_N / ((q;q)_{N-K} (q;q)_K)\n    # if 0 <= K <= N, otherwise 0.\n    if K < 0 or K > N:\n        return Fraction(0)\n    return q_pochhammer(q, N) / (q_pochhammer(q, K) * q_pochhammer(q, N - K))\n\n# Counterexample instance used in the Lean refutation\nm = 1\nn = 1\nq = Fraction(1, 2)\n\nassert m >= 1 and n >= 1 and abs(q) < 1\n\n# Left-hand side:\n# sum_{r=0}^n q^{binom{r+1}{2}} {2m+r-1 \\brack r}_q\n#     {2m+2n \\brack n-r}_q {m+n \\brack n}_{q^2}\nleft = Fraction(0)\nprint(f\"m={m}, n={n}, q={q} (exact Fraction arithmetic)\")\nfor r in range(n + 1):\n    exponent = (r + 1) * r // 2  # binom{r+1}{2}\n    term = (\n        (q ** exponent)\n        * gaussian(q, 2 * m + r - 1, r)\n        * gaussian(q, 2 * m + 2 * n, n - r)\n        * gaussian(q ** 2, m + n, n)\n    )\n    print(f\"left term r={r}: {term}\")\n    left += term\n\n# Right-hand side:\n# (1 - q^{n+1}) {2m+2n \\brack 2n+1}_q {2n+1 \\brack n}_q\nright = (\n    (1 - q ** (n + 1))\n    * gaussian(q, 2 * m + 2 * n, 2 * n + 1)\n    * gaussian(q, 2 * n + 1, n)\n)\n\nprint(f\"left-hand side  = {left}\")\nprint(f\"right-hand side = {right}\")\nprint(\"The printed identity would require left-hand side == right-hand side.\")\n\nif left != right:\n    print(f\"But {left} != {right}, so the printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "m=n=1、q=1/2 时，严格按原文高斯 q-二项式的定义计算，Identity 1.4 等号左端为 105/32，右端为 315/128。右端少了因子 1/(1−q^{2m})，其证明的无穷乘积消去步骤也有同一遗漏。2026 年正式版公式仍然如此。",
+    "fact": "Identity 1.4 在 m=n=1、q=1/2 时两边是 105/32 和 315/128。§4.2 展开 [A;2]=(1−q^(2A))[A+1;2] 后，右边应除以 1−q^(2m)。因子与求和指标无关，原参数范围不变。推导也漏了因子，故记轻微。",
     "at": "2026-12-12T06:05:52Z",
     "passed": true,
     "publish_at": "2026-12-19T06:05:52Z",
@@ -3333,6 +3367,76 @@
       "latest": "v3",
       "ok": true
      }
+    },
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "severity",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "reasons": [
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "实质性",
+        "reason": "原文引言把 Identity 1.4 作为自动发现新恒等式的主要例子、第4.2节又声称算法输出它并给出推导。m=n=1、q=1/2 时 Python Fraction 独立算得 105/32 与 315/128，正缺少因子 (1−q²)⁻¹。证明第二步将 [A;2] 当作 [A+1;2] 消去，多次传递错误。此问题直接影响论文展示的原创恒等式与对应证明。期刊引言公式未改。"
+       },
+       {
+        "provider": "google",
+        "model": "gemini-4-hydrogen-high",
+        "severity": "实质性",
+        "reason": "Identity 1.4 及其在 Section 4.2 的证明中遗漏了因子 (1 - q^{2m})^{-1}。由 Bailey–Daum q-Kummer 和化出的 eq. (19) 右端包含 [1, A-B+1; 2] / [A, -B+1; 2]，但在证明第 2 步中论文错误地将其直接替换为 [A-B; -B]_{q²}^{-1}。根据 Lemma 2.3，[A-B; -B]_{q²} = [A+1, -B+1; 2] / [A-B+1, 1; 2]，而 [A; 2] = (1 - q^{2A})[A+1; 2]，因此正确替换应多出因子 (1 - q^{2A})^{-1} = (1 - q^{2m})^{-1}。该遗漏贯穿证明后续步骤与 eq. (20)，导致等式普遍不成立（仅在 q = 0 等特殊点巧合成立，且 q → 1 时右边趋于 0 而左边恒为正）。",
+        "source_location": "Section 1 (Identity 1.4, eq. (5)) 及 Section 4.2 (Identity 1.4 and Its Proof, eq. (19)–(20))",
+        "evidence": "取 m = 1, n = 1, q = 1/2（满足 1 ≤ m, 1 ≤ n, ‖q‖ < 1）。左边 = q^0·[1;0]_{1/2}·[4;1]_{1/2}·[2;1]_{1/4} + q^1·[2;1]_{1/2}·[4;0]_{1/2}·[2;1]_{1/4} = 1·1·(15/8)·(5/4) + (1/2)·(3/2)·1·(5/4) = 75/32 + 30/32 = 105/32 = 420/128；右边 = (1 - (1/2)²)·[4;3]_{1/2}·[3;1]_{1/2} = (3/4)·(15/8)·(7/4) = 315/128。显然 420/128 ≠ 315/128（二者恰差因子 1 - q² = 3/4）。",
+        "impact": "Identity 1.4 是论文在摘要/引言及 Section 4.2 重点展示的唯一新发现并给出完整机器辅助证明的代表性恒等式，其陈述与证明均实质性失败；将右边修正为 ((1 - q^{n+1}) / (1 - q^{2m})) · [2m+2n; 2n+1]_q · [2n+1; n]_q 并补回证明第 2 步的 (1 - q^{2A})^{-1} 即可修复该恒等式，论文第 2–3 节的算法框架及 Identity 1.2、1.3 不受此错误影响。"
+       }
+      ],
+      "version": {
+       "latest": "v3",
+       "ok": true,
+       "journal": {
+        "doi": "10.1016/j.aam.2025.102965",
+        "venue": "Advances in Applied Mathematics",
+        "year": 2026,
+        "checked": true,
+        "url": "https://www.sciencedirect.com/science/article/abs/pii/S0196885825001277"
+       },
+       "source": "https://www.sciencedirect.com/science/article/abs/pii/S0196885825001277",
+       "quote": "2026 年 Advances in Applied Mathematics 正式版引言 Identity 1.4 的右端仍为 (1−q^{n+1}) 乘两个 q-二项式，漏因子 1/(1−q^{2m})。"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "m=1, n=1, q=1/2 (exact Fraction arithmetic)\nleft term r=0: 75/32\nleft term r=1: 15/16\nleft-hand side  = 105/32\nright-hand side = 315/128\nThe printed identity would require left-hand side == right-hand side.\nBut 105/32 != 315/128, so the printed statement fails on this instance.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef q_pochhammer(q, n):\n    # Paper: (a;q)_n = prod_{k=0}^{n-1} (1 - a q^k)\n    # Hence (q;q)_n = prod_{j=1}^{n} (1 - q^j), and (q;q)_0 = 1.\n    result = Fraction(1)\n    for j in range(1, n + 1):\n        result *= (1 - q ** j)\n    return result\n\ndef gaussian(q, N, K):\n    # Paper definition: {N \\brack K}_q = (q;q)_N / ((q;q)_{N-K} (q;q)_K)\n    # if 0 <= K <= N, otherwise 0.\n    if K < 0 or K > N:\n        return Fraction(0)\n    return q_pochhammer(q, N) / (q_pochhammer(q, K) * q_pochhammer(q, N - K))\n\n# Counterexample instance used in the Lean refutation\nm = 1\nn = 1\nq = Fraction(1, 2)\n\nassert m >= 1 and n >= 1 and abs(q) < 1\n\n# Left-hand side:\n# sum_{r=0}^n q^{binom{r+1}{2}} {2m+r-1 \\brack r}_q\n#     {2m+2n \\brack n-r}_q {m+n \\brack n}_{q^2}\nleft = Fraction(0)\nprint(f\"m={m}, n={n}, q={q} (exact Fraction arithmetic)\")\nfor r in range(n + 1):\n    exponent = (r + 1) * r // 2  # binom{r+1}{2}\n    term = (\n        (q ** exponent)\n        * gaussian(q, 2 * m + r - 1, r)\n        * gaussian(q, 2 * m + 2 * n, n - r)\n        * gaussian(q ** 2, m + n, n)\n    )\n    print(f\"left term r={r}: {term}\")\n    left += term\n\n# Right-hand side:\n# (1 - q^{n+1}) {2m+2n \\brack 2n+1}_q {2n+1 \\brack n}_q\nright = (\n    (1 - q ** (n + 1))\n    * gaussian(q, 2 * m + 2 * n, 2 * n + 1)\n    * gaussian(q, 2 * n + 1, n)\n)\n\nprint(f\"left-hand side  = {left}\")\nprint(f\"right-hand side = {right}\")\nprint(\"The printed identity would require left-hand side == right-hand side.\")\n\nif left != right:\n    print(f\"But {left} != {right}, so the printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "m=n=1、q=1/2 时，严格按原文高斯 q-二项式的定义计算，Identity 1.4 等号左端为 105/32，右端为 315/128。右端少了因子 1/(1−q^{2m})，其证明的无穷乘积消去步骤也有同一遗漏。2026 年正式版公式仍然如此。",
+      "at": "2026-12-12T06:05:52Z",
+      "passed": true,
+      "publish_at": "2026-12-19T06:05:52Z",
+      "two_level": {
+       "severity": "笔误",
+       "agree": false,
+       "reasons": [
+        {
+         "severity": "实质性",
+         "reason": "Identity 1.4 (eq. (5)) is false under the paper’s own definition of Gaussian binomial coefficients: for m=n=1 and q=1/2, its left side is 55/16, whereas its right side is 315/128. The derivation in §3.2 repeats the same formula and depends on the conversion lemma in §2.1, whose displayed ratio [m+1,n+1]/[m+n+1,1] does not equal the Gaussian binomial defined in eq. (1). Thus the claim is substantively wrong, not merely misprinted by a symbol or index."
+        },
+        {
+         "severity": "笔误",
+         "reason": "The proof of Identity 1.4 from the Bailey-Daum sum in Eq. (input) is otherwise a bracket manipulation, but in the second displayed step it identifies the $q^2$-binomial inverse while dropping the ratio $[A;2]/[A+1;2]=1-q^{2A}$. Restoring it, Eq. (final) and the substitution $A=m,\\ B=-n$ give the true identity with RHS $(1-q^{n+1})/(1-q^{2m})\\binom{2m+2n}{2n+1}_q\\binom{2n+1}{n}_q$, i.e. a missing factor in the printed statement. Identity 1.4 is only exhibited as an example and is not used in any later result in the paper, so no later argument depends on the false printed form."
+        }
+       ]
+      },
+      "tiebreak": false,
+      "scale": 3,
+      "rejudged_at": "2026-12-18T12:35:12Z",
+      "single": false
+     },
+     "note": "Identity 1.4 在 m=n=1、q=1/2 时两边是 105/32 和 315/128。§4.2 展开 [A;2]=(1−q^(2A))[A+1;2] 后，右边应除以 1−q^(2m)。因子与求和指标无关，原参数范围不变。推导也漏了因子，故记轻微。",
+     "model": "gpt-6",
+     "provider": "openai",
+     "source": "https://arxiv.org/abs/2408.00186v3"
     }
    ]
   },
@@ -3691,10 +3795,6 @@
      {
       "severity": "笔误",
       "reason": "In Fact 2(1), the degree n−1 occurs 2k−n+2 times, so Fact 4(2.1) should have exponent (n−1)(2k−n+2), not n−1; the remaining product is correct. For k=2 and n=3, this correction gives 2^6=64, agreeing with the three edges of K_3. Thus the error is a localized omission in the exponent, consistent with the intended multiplicative Zagreb index used in Theorem 3."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Fact 2(1) gives 2k-n+2 middle vertices of degree n-1 and two vertices of each degree i=k,...,n-2, so prod_v d(v)^{d(v)} is (n-1)^{(n-1)(2k-n+2)} prod_{i=k}^{n-2} i^{2i}; Fact 4(2.1) merely omits the multiplicity \\(2k-n+2\\) in the exponent. The authors state the indices are easily deduced from Fact 2, which yields this corrected formula. The later proofs of Theorems 2 and 3 use Lemmas 1-3 to identify extremal graphs, not the numerical value in Fact 4(2.1), so the typo is not used substantively."
      }
     ],
     "version": {
@@ -3709,7 +3809,10 @@
     "fact": "",
     "at": "2026-12-12T07:18:19Z",
     "passed": true,
-    "publish_at": "2026-12-19T07:18:19Z"
+    "publish_at": "2026-12-19T07:18:19Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 3,
@@ -3741,7 +3844,42 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Fact 2(1), the degree n−1 occurs 2k−n+2 times, so Fact 4(2.1) should have exponent (n−1)(2k−n+2), not n−1; the remaining product is correct. For k=2 and n=3, this correction gives 2^6=64, agreeing with the three edges of K_3. Thus the error is a localized omission in the exponent, consistent with the intended multiplicative Zagreb index used in Theorem 3."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Fact 2(1) gives 2k-n+2 middle vertices of degree n-1 and two vertices of each degree i=k,...,n-2, so prod_v d(v)^{d(v)} is (n-1)^{(n-1)(2k-n+2)} prod_{i=k}^{n-2} i^{2i}; Fact 4(2.1) merely omits the multiplicity \\(2k-n+2\\) in the exponent. The authors state the indices are easily deduced from Fact 2, which yields this corrected formula. The later proofs of Theorems 2 and 3 use Lemmas 1-3 to identify extremal graphs, not the numerical value in Fact 4(2.1), so the typo is not used substantively."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "k=2, n=3\nP_n^k vertices (paper 1-based): below 0-based indices [0, 1, 2]\nedges: [(0, 1), (0, 2), (1, 2)]\ndegrees d(v): [2, 2, 2]\nPi_2(P_n^k) by definition prod over edges d(u)d(v) = 64\nFact 4(2.1) printed RHS (n-1)^(n-1) * prod_{i=k}^{n-2} i^(2i) = 4\nproduct range i=k..n-2 is empty here, so RHS = (3-1)^2 = 4, while LHS = 4*4*4 = 64\nLHS != RHS on this instance, so the printed statement fails.\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\nfrom fractions import Fraction\n\n# Instance from the refutation: k=2, n=3\n# Check conditions of Fact 4(2.1): n >= k+1 and n in [k+1, 2k]\nk = 2\nn = 3\nassert 0 < k and n >= k + 1 and k + 1 <= n <= 2 * k\n\n# Paper Definition 2 (Preliminary): k-path P_n^k\n# Start with a k-clique on v_1,...,v_k.\n# For i in [k+1, n], v_i is adjacent to v_{i-1},...,v_{i-k} only.\n# Use 0-based indices internally: vertex i corresponds to v_{i+1}.\nedges = set()\n# initial k-clique\nfor a in range(k):\n    for b in range(a + 1, k):\n        edges.add((a, b))\n# subsequent vertices\nfor i in range(k, n):  # paper index i+1 in [k+1, n]\n    for j in range(i - k, i):\n        a, b = (j, i) if j < i else (i, j)\n        edges.add((a, b))\n\nedges = sorted(edges)\ndegrees = [0] * n\nfor a, b in edges:\n    degrees[a] += 1\n    degrees[b] += 1\n\n# Paper definition (2): Pi_2(G) = prod_{uv in E(G)} d(u) d(v)\nlhs = Fraction(1, 1)\nfor a, b in edges:\n    lhs *= degrees[a] * degrees[b]\n\n# Cross-check identity stated in the paper: Pi_2(G) = prod_v d(v)^{d(v)}\nlhs_alt = Fraction(1, 1)\nfor d in degrees:\n    lhs_alt *= d ** d\nassert lhs == lhs_alt\n\n# Printed Fact 4(2.1): Pi_2(P_n^k) = (n-1)^{n-1} * prod_{i=k}^{n-2} i^{2i}\n# for n in [k+1, 2k]; empty product = 1 when k > n-2.\nrhs = Fraction((n - 1) ** (n - 1), 1)\nfor i in range(k, n - 1):  # i = k, ..., n-2 inclusive\n    rhs *= i ** (2 * i)\n\nprint(f\"k={k}, n={n}\")\nprint(f\"P_n^k vertices (paper 1-based): below 0-based indices {list(range(n))}\")\nprint(f\"edges: {edges}\")\nprint(f\"degrees d(v): {degrees}\")\nprint(f\"Pi_2(P_n^k) by definition prod over edges d(u)d(v) = {lhs}\")\nprint(f\"Fact 4(2.1) printed RHS (n-1)^(n-1) * prod_{{i=k}}^{{n-2}} i^(2i) = {rhs}\")\nprint(f\"product range i=k..n-2 is empty here, so RHS = (3-1)^2 = 4, while LHS = 4*4*4 = 64\")\nif lhs != rhs:\n    print(\"LHS != RHS on this instance, so the printed statement fails.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"LHS == RHS on this instance.\")\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T07:18:19Z",
+      "passed": true,
+      "publish_at": "2026-12-19T07:18:19Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1907.claim_2": {
    "original": "The depth-one specialization of the generalized harmonic sum product.",
@@ -3777,10 +3915,6 @@
      {
       "severity": "笔误",
       "reason": "On p. 5, the paper takes F(m)=ma^m, G(n)=a^n and m=a^i, n=a^i+i, concluding that |m-n|=i=o(max{m,n}). For a=1 this becomes i=o(i+1), which is false, exactly as the Lean refutation shows. Restricting the stated positive-integer parameter to a≥2 makes the conclusion true, since 2^i dominates i; this is a local domain slip rather than a substantive failure of the intended example."
-     },
-     {
-      "severity": "笔误",
-      "reason": "The example following Theorem gcdrecurrencebasic claims for a given positive integer a, with F(m)=ma^m, G(n)=a^n, m=a^i and n=a^i+i, that |m-n|=i=o(max{m,n}); this holds for a≥2 by exponential domination but fails for a=1, where max{m,n}=i+1. Thus the statement is missing the hypothesis a>1, a true nearby statement established by the same calculation. The example is purely illustrative of conclusion (ii) and is not used in the proof of any later theorem, so no subsequent argument depends on the false a=1 case."
      }
     ],
     "version": {
@@ -3795,12 +3929,50 @@
     "fact": "",
     "at": "2026-12-12T02:20:37Z",
     "passed": true,
-    "publish_at": "2026-12-19T02:20:37Z"
+    "publish_at": "2026-12-19T02:20:37Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "On p. 5, the paper takes F(m)=ma^m, G(n)=a^n and m=a^i, n=a^i+i, concluding that |m-n|=i=o(max{m,n}). For a=1 this becomes i=o(i+1), which is false, exactly as the Lean refutation shows. Restricting the stated positive-integer parameter to a≥2 makes the conclusion true, since 2^i dominates i; this is a local domain slip rather than a substantive failure of the intended example."
+       },
+       {
+        "severity": "笔误",
+        "reason": "The example following Theorem gcdrecurrencebasic claims for a given positive integer a, with F(m)=ma^m, G(n)=a^n, m=a^i and n=a^i+i, that |m-n|=i=o(max{m,n}); this holds for a≥2 by exponential domination but fails for a=1, where max{m,n}=i+1. Thus the statement is missing the hypothesis a>1, a true nearby statement established by the same calculation. The example is purely illustrative of conclusion (ii) and is not used in the proof of any later theorem, so no subsequent argument depends on the false a=1 case."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Paper example: F(m)=m*a^m, G(n)=a^n, m=a^i, n=a^i+i, |m-n|=i=o(max{m,n})\nChosen positive integer a=1, k=2, threshold N=10, i=11\nm = a^i = 1\nn = a^i+i = 12\nF(m) = m*a^m = 1,  G(n) = a^n = 1\n|m-n| = 11,  max(m,n) = 12,  |m-n|/max(m,n) = 11/12\nLittle-o would require eventually k*|m-n| < max(m,n); here k*|m-n| = 2*11 = 22, max(m,n) = 12, and 22 < 12 is False.\n  a=1, i=2: m=1, n=3, |m-n|=2, max=3, ratio=2/3, 2*|m-n|<max is False\n  a=1, i=10: m=1, n=11, |m-n|=10, max=11, ratio=10/11, 2*|m-n|<max is False\n  a=1, i=11: m=1, n=12, |m-n|=11, max=12, ratio=11/12, 2*|m-n|<max is False\n  a=1, i=100: m=1, n=101, |m-n|=100, max=101, ratio=100/101, 2*|m-n|<max is False\n  a=1, i=1000: m=1, n=1001, |m-n|=1000, max=1001, ratio=1000/1001, 2*|m-n|<max is False\nFor a=1, for every threshold one can take i large enough that k*|m-n| < max(m,n) still fails; indeed i/(i+1) -> 1, not 0. Hence |m-n| is not o(max{m,n}) on this instance, so the printed statement fails.\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\nfrom fractions import Fraction\n\ndef main():\n    # Paper's example (Introduction, the example after\n    # Theorem gcdrecurrencebasic(ii)):\n    #   F(m) = m*a^m,  G(n) = a^n,  for a a given positive integer,\n    #   m = a^i,       n = a^i + i,\n    # with the printed assertion |m-n| = i = o(max{m,n}) as i -> infinity.\n    # F(m)=G(n) holds because F(a^i) = a^i * a^(a^i) ... in the\n    # intended form given in the paper; here we check directly.\n    # The little-o assertion means: for every k>0, eventually\n    # k*|m-n| < max{m,n}.\n\n    a = 1                # positive integer, in the printed domain\n    k = 2                # test the little-o definition with k=2\n    N = 10               # arbitrary threshold\n    i = N + 1            # 11, larger than the threshold\n\n    m = a ** i           # left index\n    n = a ** i + i       # right index\n    gap = abs(m - n)\n    mx = max(m, n)\n    ratio = Fraction(gap, mx)\n\n    Fm = m * (a ** m)    # F(m) = m*a^m\n    Gn = a ** n          # G(n) = a^n\n\n    print(\"Paper example: F(m)=m*a^m, G(n)=a^n, m=a^i, n=a^i+i, |m-n|=i=o(max{m,n})\")\n    print(f\"Chosen positive integer a={a}, k={k}, threshold N={N}, i={i}\")\n    print(f\"m = a^i = {m}\")\n    print(f\"n = a^i+i = {n}\")\n    print(f\"F(m) = m*a^m = {Fm},  G(n) = a^n = {Gn}\")\n    print(f\"|m-n| = {gap},  max(m,n) = {mx},  |m-n|/max(m,n) = {ratio}\")\n    print(f\"Little-o would require eventually k*|m-n| < max(m,n); \"\n          f\"here k*|m-n| = {k}*{gap} = {k*gap}, max(m,n) = {mx}, \"\n          f\"and {k*gap} < {mx} is {k*gap < mx}.\")\n\n    # General reason for a=1, checked exactly for several large i:\n    # m=1, n=i+1, gap=i, max=i+1, ratio=i/(i+1), and 2i >= i+1,\n    # so the required eventual inequality fails for arbitrarily large i.\n    for j in (2, 10, 11, 100, 1000):\n        mj = a ** j\n        nj = a ** j + j\n        gj = abs(mj - nj)\n        mxj = max(mj, nj)\n        print(f\"  a=1, i={j}: m={mj}, n={nj}, |m-n|={gj}, max={mxj}, \"\n              f\"ratio={Fraction(gj, mxj)}, 2*|m-n|<max is {2*gj < mxj}\")\n\n    print(\"For a=1, for every threshold one can take i large enough that \"\n          \"k*|m-n| < max(m,n) still fails; indeed i/(i+1) -> 1, not 0. \"\n          \"Hence |m-n| is not o(max{m,n}) on this instance, \"\n          \"so the printed statement fails.\")\n    print(\"CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T02:20:37Z",
+      "passed": true,
+      "publish_at": "2026-12-19T02:20:37Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1969.claim_3": {
    "original": "δ(G) = (1/(D−1)!)∑π gπ.",
@@ -4560,10 +4732,6 @@
      {
       "severity": "笔误",
       "reason": "Equation (52) fails already for u=2, N=2, t=0: F(0)=-1 and F'(0)=-1, so its right-hand side is F(0)+F'(0)=-1, whereas F(0)^2=1. The underlying slip is the sign in (8): correctly F'=-F-uF^2, not -F+uF^2. With that correction, the recurrence (15) and coefficients (51) give the intended true formula obtained from (52) by replacing u^(N-1) with (-u)^(N-1)."
-     },
-     {
-      "severity": "笔误",
-      "reason": "The sign slip is in (8): correctly F'=-F-uF^2, so (15) and Theorem 1 (52) should have (-u)^{N-1} in place of u^{N-1}. With that sign change, the recurrence (21)-(22) and generating-function computation (48)-(51) for a_k(N) are unchanged and prove the corrected identity, and Theorem 3/Corollaries 4-5 follow with the corresponding (-1)^{N-1} factor."
      }
     ],
     "version": {
@@ -4580,8 +4748,48 @@
     },
     "fact": "",
     "at": "2026-12-12T08:43:54Z",
-    "passed": false
-   }
+    "passed": false,
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Equation (52) fails already for u=2, N=2, t=0: F(0)=-1 and F'(0)=-1, so its right-hand side is F(0)+F'(0)=-1, whereas F(0)^2=1. The underlying slip is the sign in (8): correctly F'=-F-uF^2, not -F+uF^2. With that correction, the recurrence (15) and coefficients (51) give the intended true formula obtained from (52) by replacing u^(N-1) with (-u)^(N-1)."
+       },
+       {
+        "severity": "笔误",
+        "reason": "The sign slip is in (8): correctly F'=-F-uF^2, so (15) and Theorem 1 (52) should have (-u)^{N-1} in place of u^{N-1}. With that sign change, the recurrence (21)-(22) and generating-function computation (48)-(51) for a_k(N) are unchanged and prove the corrected identity, and Theorem 3/Corollaries 4-5 follow with the corresponding (-1)^{N-1} factor."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": false,
+       "corrected_in": "2013 期刊勘误 (10.1016/j.jnt.2012.08.002)",
+       "corrected_by": "lizaixi01",
+       "corrected_at": "2026-12-16T17:16:30Z"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "k=0: composition_sum=1/2, F^(0)(0)=-1, term=-1/2\nk=1: composition_sum=1, F^(1)(0)=-1, term=-1/2\nu=2, N=2, t=0\nF(0) = -1, F^N(0) [left side] = 1\nN/u^(N-1) = 1\nright side of (52) = -1\nleft side = 1, right side = -1, equal = False\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import factorial\n\n# Instance from the refutation: u = 2, N = 2, evaluated at t = 0.\n# Paper definition: F(t) = 1/(e^t - u), F^(k)(t) = d^k F(t)/dt^k.\n# Printed equation (52):\n# F(t)^N = N/u^(N-1) * sum_{k=0}^{N-1} 1/(k+1)!\n#          * sum_{l_1+...+l_{k+1}=N} 1/(l_1*...*l_{k+1}) * F^(k)(t)\n# The l_i must be positive, since 1/l_i occurs.\n\nu = Fraction(2)\nN = 2\nmax_k = N - 1\n\n# Exact Taylor coefficients at t=0.\n# e^t - u = sum a_n t^n, with a_0 = 1-u, a_n = 1/n! for n>=1.\na = [Fraction(0)] * (max_k + 1)\na[0] = Fraction(1) - u\nfor n in range(1, max_k + 1):\n    a[n] = Fraction(1, factorial(n))\n\n# Invert the power series exactly: F(t) = sum b_n t^n.\nb = [Fraction(0)] * (max_k + 1)\nb[0] = Fraction(1) / a[0]\nfor n in range(1, max_k + 1):\n    s = sum(a[i] * b[n - i] for i in range(1, n + 1))\n    b[n] = -s / a[0]\n\n# F^(k)(0) = k! * b_k.\nderiv = [factorial(k) * b[k] for k in range(max_k + 1)]\n\ndef compositions(total, parts):\n    \"\"\"Positive-integer tuples of length `parts` summing to `total`.\"\"\"\n    if parts == 1:\n        if total >= 1:\n            yield (total,)\n        return\n    for first in range(1, total - parts + 2):\n        for rest in compositions(total - first, parts - 1):\n            yield (first,) + rest\n\nlhs = deriv[0] ** N\n\nrhs_terms = []\nfor k in range(N):\n    comp_sum = Fraction(0)\n    for comp in compositions(N, k + 1):\n        denom = 1\n        for ell in comp:\n            denom *= ell\n        comp_sum += Fraction(1, denom)\n    term = Fraction(1, factorial(k + 1)) * comp_sum * deriv[k]\n    rhs_terms.append(term)\n    print(f\"k={k}: composition_sum={comp_sum}, F^({k})(0)={deriv[k]}, term={term}\")\n\nrhs = Fraction(N) / (u ** (N - 1)) * sum(rhs_terms, Fraction(0))\n\nprint(f\"u={u}, N={N}, t=0\")\nprint(f\"F(0) = {deriv[0]}, F^N(0) [left side] = {lhs}\")\nprint(f\"N/u^(N-1) = {Fraction(N) / (u ** (N - 1))}\")\nprint(f\"right side of (52) = {rhs}\")\nprint(f\"left side = {lhs}, right side = {rhs}, equal = {lhs == rhs}\")\n\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T08:43:54Z",
+      "passed": false
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2495.claim_11": {
    "original": "For any odd integer $m$ and $e=\\frac{3^{m}-1}{2}-3$, the ternary cyclic code $\\mathcal{C}_{(1, e)}$ has parameters $[3^m-1,3^m-1-2 m, 4]$.",
@@ -4659,10 +4867,6 @@
      {
       "severity": "笔误",
       "reason": "Corollary 6 (the bound on the Lloyd polynomial) follows directly from Lemma 2 (the Lloyd identity) and Lemma 4 (the absolute-value bound), under the paper's standing convention that q is a prime power, hence q ≥ 2. The Lean refutation uses q = 1, which violates that convention: for q = 1, m = 2, x = 2, k = 1, the left side is 2 while the right side is 0. The intended corollary is therefore valid; the discrepancy comes from the formalisation allowing q = 1, not from a substantive error in the authors' statement."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Corollary 6 (cor1) is deduced from Lemma lem-Lloydpolynomial, $\\Psi_k(x,m)=K_k(x-1,m-1)$, and Lemma lem-bound2, whose estimate requires $(q-1)^{t-j}\\le (q-1)^t$, i.e. tacitly $q\\ge 2$ as in the paper's prime-power setting; the formalisation's $0<q$ admits the degenerate false case $q=1$. All later uses of Corollary 1 are for $q=3$, e.g. in Corollary cor2 and Theorem mainth, where the bound is true, so this is a missing hypothesis rather than a substantive dependence on a false statement."
      }
     ],
     "version": {
@@ -4677,8 +4881,46 @@
     "fact": "",
     "at": "2026-12-12T10:00:48Z",
     "passed": true,
-    "publish_at": "2026-12-12T10:00:48Z"
-   }
+    "publish_at": "2026-12-12T10:00:48Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Corollary 6 (the bound on the Lloyd polynomial) follows directly from Lemma 2 (the Lloyd identity) and Lemma 4 (the absolute-value bound), under the paper's standing convention that q is a prime power, hence q ≥ 2. The Lean refutation uses q = 1, which violates that convention: for q = 1, m = 2, x = 2, k = 1, the left side is 2 while the right side is 0. The intended corollary is therefore valid; the discrepancy comes from the formalisation allowing q = 1, not from a substantive error in the authors' statement."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Corollary 6 (cor1) is deduced from Lemma lem-Lloydpolynomial, $\\Psi_k(x,m)=K_k(x-1,m-1)$, and Lemma lem-bound2, whose estimate requires $(q-1)^{t-j}\\le (q-1)^t$, i.e. tacitly $q\\ge 2$ as in the paper's prime-power setting; the formalisation's $0<q$ admits the degenerate false case $q=1$. All later uses of Corollary 1 are for $q=3$, e.g. in Corollary cor2 and Theorem mainth, where the bound is true, so this is a missing hypothesis rather than a substantive dependence on a false statement."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Instance: q=1, m=2, x=2, k=1\nK_0(2,2) = 1, K_1(2,2) = -2\nPsi_k(x,m) = K_0 + K_1 = -1, so |Psi_k(x,m)| = 1\nRHS = (q-1)^k * C(m-1,k) = 0\nPrinted inequality requires 1 <= 0, which is false.\nCONFIRMED\n",
+       "script": "from math import comb\n\ndef choose(n, k):\n    if k < 0 or k > n:\n        return 0\n    return comb(n, k)\n\ndef krawtchouk(q, t, x, m):\n    # K_t(x, m) = sum_{j=0}^t (-1)^j (q-1)^(t-j) C(x,j) C(m-x,t-j)\n    # Integer arithmetic; (q-1)^0 = 0^0 = 1 when q = 1.\n    total = 0\n    for j in range(t + 1):\n        total += ((-1) ** j) * ((q - 1) ** (t - j)) * choose(x, j) * choose(m - x, t - j)\n    return total\n\ndef lloyd_psi(q, k, x, m):\n    # Psi_k(x, m) = sum_{t=0}^k K_t(x, m)\n    return sum(krawtchouk(q, t, x, m) for t in range(k + 1))\n\n# Counterexample instance from the printed statement's hypotheses:\nq, m, x, k = 1, 2, 2, 1\nassert 0 < q and 1 <= x <= m and 1 <= k <= m - 1\n\nk0 = krawtchouk(q, 0, x, m)\nk1 = krawtchouk(q, 1, x, m)\npsi = lloyd_psi(q, k, x, m)\nlhs = abs(psi)\nrhs = ((q - 1) ** k) * choose(m - 1, k)\n\nprint(f\"Instance: q={q}, m={m}, x={x}, k={k}\")\nprint(f\"K_0({x},{m}) = {k0}, K_1({x},{m}) = {k1}\")\nprint(f\"Psi_k(x,m) = K_0 + K_1 = {psi}, so |Psi_k(x,m)| = {lhs}\")\nprint(f\"RHS = (q-1)^k * C(m-1,k) = {rhs}\")\nprint(f\"Printed inequality requires {lhs} <= {rhs}, which is false.\")\n\nprint(\"CONFIRMED\" if lhs > rhs else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T10:00:48Z",
+      "passed": true,
+      "publish_at": "2026-12-12T10:00:48Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2498.claim_13": {
    "original": "Assume that $f(x)\\neq w \\cdot x$ for any $w\\in \\mathrm{GF}(3)^{m}$. The linear code $\\mathcal{C}_f$ has length $3^m-1$ and dimension $m+1$. In addition, the weight distribution of $\\mathcal{C}_f$ is given by the multiset union of $2(3^{m-1} - \\mathrm{Re}(\\hat{f}(v))/3)$ (for $u\\in \\mathrm{GF}(3)^*, v\\in \\mathrm{GF}(3)^m$), $3^m - 3^{m-1}$ (for $u=0, v\\neq 0$), and $0$.",
@@ -4925,10 +5167,6 @@
      {
       "severity": "笔误",
       "reason": "Theorem 2.3 prints only that m is odd, but its proof uses f(0)=0 and f(1)=1, which fail at m=1: over F_2 the stated polynomial is x+x^3+1 and maps both 0 and 1 to 1. Restricting the statement to odd m>1 matches the proof's implicit boundary assumption and the preceding theorem's explicit hypothesis, so this is an omitted-constant misprint rather than a substantive false assertion."
-     },
-     {
-      "severity": "笔误",
-      "reason": "The proof of Theorem thm-oddmain tacitly assumes f(0)=0, i.e. a positive last exponent, and works for odd m>1 as in the preceding theorem; the counterexample is only the omitted case m=1 over F2, where 2^1-2^2+2=0 and f(0)=f(1)=1. The sole later use, Theorem thm-4second4, involves 2^{m-2} and also requires m>=3. Thus the argument establishes the intended statement with the missing hypothesis 1<m, and no later argument depends on m=1."
      }
     ],
     "version": {
@@ -4943,7 +5181,10 @@
     "fact": "",
     "at": "2026-12-12T10:00:48Z",
     "passed": true,
-    "publish_at": "2026-12-12T10:00:48Z"
+    "publish_at": "2026-12-12T10:00:48Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 4,
@@ -4971,7 +5212,42 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Theorem 2.3 prints only that m is odd, but its proof uses f(0)=0 and f(1)=1, which fail at m=1: over F_2 the stated polynomial is x+x^3+1 and maps both 0 and 1 to 1. Restricting the statement to odd m>1 matches the proof's implicit boundary assumption and the preceding theorem's explicit hypothesis, so this is an omitted-constant misprint rather than a substantive false assertion."
+       },
+       {
+        "severity": "笔误",
+        "reason": "The proof of Theorem thm-oddmain tacitly assumes f(0)=0, i.e. a positive last exponent, and works for odd m>1 as in the preceding theorem; the counterexample is only the omitted case m=1 over F2, where 2^1-2^2+2=0 and f(0)=f(1)=1. The sole later use, Theorem thm-4second4, involves 2^{m-2} and also requires m>=3. Thus the argument establishes the intended statement with the missing hypothesis 1<m, and no later argument depends on m=1."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "m = 1 (odd)\nF = F_2 = {0, 1}\nexponent 2^m - 2^((m+3)/2) + 2 = 0\nf(x) = x + x^3 + x^0 in F_2\nf(0) = 0 + 0^3 + 0^0 = 1\nf(1) = 1 + 1^3 + 1^0 = 1 in F_2 (1+1+1=1)\nimages of F_2 under f: [1, 1]\n0 != 1 in F_2, but f(0) == f(1), so f is not injective and not a permutation.\nCONFIRMED\n",
+       "script": "# Counterexample to Theorem 2.3 in the paper.\n# Printed statement: for odd m,\n# f(x) = x + x^3 + x^{2^m - 2^{(m+3)/2} + 2}\n# is a permutation polynomial of F_{2^m}.\n# The Lean refutation uses m = 1 and F = F_2 = ZMod 2.\n# We recompute this directly with integer arithmetic in F_2.\n\ndef gf2_add(a, b):\n    return (a + b) % 2\n\ndef gf2_pow(a, e):\n    # Polynomial evaluation in F_2.\n    # The monomial x^0 is the constant polynomial 1, including at x=0.\n    if e == 0:\n        return 1\n    if a == 0:\n        return 0\n    return 1  # 1^e = 1 in F_2\n\ndef f(x, m, exponent):\n    # x + x^3 + x^exponent, computed in F_2\n    result = x\n    result = gf2_add(result, gf2_pow(x, 3))\n    result = gf2_add(result, gf2_pow(x, exponent))\n    return result\n\ndef main():\n    m = 1\n    assert m % 2 == 1, \"m must be odd\"\n\n    # Exact integer exponent from the printed statement:\n    # 2^m - 2^{(m+3)/2} + 2, with (m+3)/2 = 2 for m=1.\n    exponent = 2**m - 2**((m + 3) // 2) + 2\n\n    # F_2 elements are the integers 0 and 1.\n    elements = [0, 1]\n    values = [f(x, m, exponent) for x in elements]\n\n    f0 = f(0, m, exponent)\n    f1 = f(1, m, exponent)\n\n    print(f\"m = {m} (odd)\")\n    print(f\"F = F_2 = {{0, 1}}\")\n    print(f\"exponent 2^m - 2^((m+3)/2) + 2 = {exponent}\")\n    print(f\"f(x) = x + x^3 + x^{exponent} in F_2\")\n    print(f\"f(0) = 0 + 0^3 + 0^{exponent} = {f0}\")\n    print(f\"f(1) = 1 + 1^3 + 1^{exponent} = {f1} in F_2 (1+1+1=1)\")\n    print(f\"images of F_2 under f: {values}\")\n    print(\"0 != 1 in F_2, but f(0) == f(1), so f is not injective and not a permutation.\")\n\n    if f0 == f1 and 0 != 1:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T10:00:48Z",
+      "passed": true,
+      "publish_at": "2026-12-12T10:00:48Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2514.claim_1": {
    "original": "For m∈ℕ, the tangent numbers T₂ₘ₋₁ may be computed by (1.14) T₂ₘ₋₁=Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1) and (1.15) T₂ₘ₋₁=(-1)^m Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m) and satisfy a recurrence (1.16) T₂ₘ₊₁=Σ[k=1..m] C(2m,2k-1) T_{2k−1} T_{2(m−k)+1}.",
@@ -5021,10 +5297,6 @@
      {
       "severity": "笔误",
       "reason": "In Theorem 1.3, equation (1.15) prints the weight as \\(1/\\ell-1/(m+1)\\), but the proof’s binomial-summation step gives \\((2m+1-\\ell)/((2m+1)\\ell)\\binom{2m+1}{\\ell}\\), corresponding to \\(1/\\ell-1/(2m+1)\\). With the printed denominator, the formalisation gives \\(T_1=1\\) but \\((-1)^1W_1=3/2\\); correcting this single denominator makes the base case consistent. The same denominator slip is repeated in the Bernoulli, zeta, Genocchi, and Euler formulas (1.17), (1.20), (1.22), and (1.24)."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof of Theorem 1.3, the computation from (1.13) for (1.15) explicitly obtains the factor $(2m+1-\\ell)/((2m+1)\\ell)=1/\\ell-1/(2m+1)$, whereas the printed statement has the typographical $1/\\ell-1/(m+1)$ in (1.15). With $2m+1$ the $m=1$ value agrees with (1.14) and $T_1=1$, and (1.14) and (1.16) themselves are correctly derived. Theorem 1.4 merely substitutes (1.15), repeating the same constant, so the single correction $m+1\\mapsto2m+1$ repairs the argument and its later use."
      }
     ],
     "version": {
@@ -5039,8 +5311,46 @@
     "fact": "",
     "at": "2026-12-12T11:39:51Z",
     "passed": true,
-    "publish_at": "2026-12-12T11:39:51Z"
-   }
+    "publish_at": "2026-12-12T11:39:51Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Theorem 1.3, equation (1.15) prints the weight as \\(1/\\ell-1/(m+1)\\), but the proof’s binomial-summation step gives \\((2m+1-\\ell)/((2m+1)\\ell)\\binom{2m+1}{\\ell}\\), corresponding to \\(1/\\ell-1/(2m+1)\\). With the printed denominator, the formalisation gives \\(T_1=1\\) but \\((-1)^1W_1=3/2\\); correcting this single denominator makes the base case consistent. The same denominator slip is repeated in the Bernoulli, zeta, Genocchi, and Euler formulas (1.17), (1.20), (1.22), and (1.24)."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Theorem 1.3, the computation from (1.13) for (1.15) explicitly obtains the factor $(2m+1-\\ell)/((2m+1)\\ell)=1/\\ell-1/(2m+1)$, whereas the printed statement has the typographical $1/\\ell-1/(m+1)$ in (1.15). With $2m+1$ the $m=1$ value agrees with (1.14) and $T_1=1$, and (1.14) and (1.16) themselves are correctly derived. Theorem 1.4 merely substitutes (1.15), repeating the same constant, so the single correction $m+1\\mapsto2m+1$ repairs the argument and its later use."
+       }
+      ],
+      "version": {
+       "latest": "v5",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Case m = 1, so T_{2m-1} = T_1 = tan'(0).\nExact value from the series of tan x: T_1 = 1\n(1.14) right-hand side = 1\n(1.15) inner sum = -3/2;  (-1)^m times inner sum = 3/2\nTheorem 1.3 asserts that both (1.14) and (1.15) equal T_1, but (1.15) gives 3/2 instead of 1.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import comb, factorial\n\n\ndef first_sum(m):\n    \"\"\"Right-hand side of (1.14), without the left-hand side T_{2m-1}.\"\"\"\n    exp = 2 * m - 1\n    total = Fraction(0)\n    for k in range(m):  # k = 0 .. m-1\n        total += Fraction((-1) ** k * comb(2 * m, k) * (m - k) ** exp)\n    for k in range(1, m):  # k = 1 .. m-1\n        inner = Fraction(0)\n        for ell in range(m - k):  # ell = 0 .. m-k-1\n            inner += Fraction((-1) ** ell * comb(2 * m, ell) * (m - k - ell) ** exp)\n        total += 2 * Fraction((-1) ** k) * inner\n    return total\n\n\ndef weighted_sum(m):\n    \"\"\"The sum S in (1.15), so that (1.15) claims T_{2m-1} = (-1)^m * S.\"\"\"\n    exp = 2 * m\n    total = Fraction(0)\n    for ell in range(1, 2 * m + 1):  # ell = 1 .. 2m\n        inner = 0\n        for q in range(ell + 1):  # q = 0 .. ell\n            inner += comb(ell, q) * (2 * q - ell) ** exp\n        term = (\n            Fraction((-1) ** ell, 2 ** ell)\n            * (Fraction(1, ell) - Fraction(1, m + 1))\n            * comb(2 * m + 1, ell)\n            * inner\n        )\n        total += term\n    return total\n\n\ndef true_tangent_number(m):\n    \"\"\"T_{2m-1} = tan^{(2m-1)}(0), computed exactly from tan = sin/cos series.\"\"\"\n    n_degree = 2 * m - 1\n\n    def sin_coeff(n):\n        if n % 2 == 0:\n            return Fraction(0)\n        return Fraction((-1) ** ((n - 1) // 2), factorial(n))\n\n    def cos_coeff(n):\n        if n % 2 == 1:\n            return Fraction(0)\n        return Fraction((-1) ** (n // 2), factorial(n))\n\n    # Series division: (sum t_i x^i)(sum c_i x^i) = sum s_i x^i, with c_0 = 1.\n    t = []\n    for n in range(n_degree + 1):\n        value = sin_coeff(n) - sum(t[i] * cos_coeff(n - i) for i in range(n))\n        t.append(value)\n    return t[n_degree] * factorial(n_degree)\n\n\ndef main():\n    m = 1\n    t_true = true_tangent_number(m)\n    rhs_114 = first_sum(m)\n    s_115 = weighted_sum(m)\n    rhs_115 = Fraction((-1) ** m) * s_115\n\n    print(f\"Case m = {m}, so T_{{2m-1}} = T_1 = tan'(0).\")\n    print(f\"Exact value from the series of tan x: T_1 = {t_true}\")\n    print(f\"(1.14) right-hand side = {rhs_114}\")\n    print(f\"(1.15) inner sum = {s_115};  (-1)^m times inner sum = {rhs_115}\")\n    print(\n        \"Theorem 1.3 asserts that both (1.14) and (1.15) equal T_1, \"\n        f\"but (1.15) gives {rhs_115} instead of {t_true}.\"\n    )\n    if rhs_114 != t_true or rhs_115 != t_true:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T11:39:51Z",
+      "passed": true,
+      "publish_at": "2026-12-12T11:39:51Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2517.claim_4": {
    "original": "For n≥0, D_{n,λ}(x)=Σ_{m=0}^n β_{m,λ}(x) S_{1,λ}(n,m).",
@@ -6042,10 +6352,6 @@
      {
       "severity": "笔误",
       "reason": "Proposition 4.3 (Lemma MUWM) omits a nondegeneracy hypothesis, most likely k ≥ 2. As printed, it fails for f = n = k = 1: the two matrices [1] and [-1] are mutually unbiased weighing matrices, but the corresponding two-vector set {1, -1} has inner-product set {1, -1}, not {±1/√k, 0}. All subsequent applications use weights 4 or 9, so adding k ≥ 2 (or excluding this degenerate case) restores the intended equivalence without changing those applications."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Proposition 4.3 (prop:f), restated from BKR Corollary 10, is derived via Lemma lem:MUWM from a spherical set X with partition into f+1 orthonormal bases and A(X)={±1/√k,0}; this construction only degenerates in the omitted nondegenerate case n=k=1, where ±1/√k=±1 and the normalised rows coincide, so adding the intended hypotheses (e.g. k>1) makes the LP argument valid. All later uses in the paper are for weight k=9 and orders n≥10 (Table Tab:UB, the n=16 bound Wmax≤15, and the n=17–24 ranges), where those hypotheses hold. Hence the error is a missing case/hypothesis, not a substantive dependence on the false degenerate instance."
      }
     ],
     "version": {
@@ -6060,8 +6366,46 @@
     "fact": "",
     "at": "2026-12-12T17:27:00Z",
     "passed": true,
-    "publish_at": "2026-12-12T17:27:00Z"
-   }
+    "publish_at": "2026-12-12T17:27:00Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Proposition 4.3 (Lemma MUWM) omits a nondegeneracy hypothesis, most likely k ≥ 2. As printed, it fails for f = n = k = 1: the two matrices [1] and [-1] are mutually unbiased weighing matrices, but the corresponding two-vector set {1, -1} has inner-product set {1, -1}, not {±1/√k, 0}. All subsequent applications use weights 4 or 9, so adding k ≥ 2 (or excluding this degenerate case) restores the intended equivalence without changing those applications."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Proposition 4.3 (prop:f), restated from BKR Corollary 10, is derived via Lemma lem:MUWM from a spherical set X with partition into f+1 orthonormal bases and A(X)={±1/√k,0}; this construction only degenerates in the omitted nondegenerate case n=k=1, where ±1/√k=±1 and the normalised rows coincide, so adding the intended hypotheses (e.g. k>1) makes the LP argument valid. All later uses in the paper are for weight k=9 and orders n≥10 (Table Tab:UB, the n=16 bound Wmax≤15, and the n=17–24 ranges), where those hypotheses hold. Hence the error is a missing case/hypothesis, not a substantive dependence on the false degenerate instance."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n=1, k=1, f=2, S=[[[1]], [[-1]]]\nW1 is weighing of order 1 weight 1: True\nW2 is weighing of order 1 weight 1: True\nW1 != W2: True\nW1,W2 unbiased (U = W1*W2^T): True U12 = [[-1]]\nW2,W1 unbiased (U = W2*W1^T): True U21 = [[-1]]\nSet of f mutually unbiased weighing matrices exists: True\nFirst bound: f <= (n-1)(n+4)/6 = 0 (as Fraction 0/1)\nActual f = 2;  f <= bound1 is False\n3k-(n+2) = 0, so second-bound hypothesis 3k-(n+2)>0 is False\nExplanation: the two 1x1 matrices [1] and [-1] are mutually unbiased weighing matrices of order 1 and weight 1, so f=2 occurs, but the printed first bound gives (1-1)(1+4)/6 = 0, and 2 <= 0 is false.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef transpose(A):\n    return [list(row) for row in zip(*A)] if A else []\n\ndef matmul(A, B):\n    n, m, p = len(A), len(B), len(B[0])\n    return [[sum(A[i][k] * B[k][j] for k in range(m)) for j in range(p)]\n            for i in range(n)]\n\ndef is_weighing(W, k):\n    n = len(W)\n    if any(x not in (-1, 0, 1) for row in W for x in row):\n        return False\n    WWt = matmul(W, transpose(W))\n    expected = [[k if i == j else 0 for j in range(n)] for i in range(n)]\n    return WWt == expected\n\ndef is_unbiased(W1, W2, k):\n    # Paper definition: (1/sqrt(k)) * W1 * W2^T is a weighing matrix.\n    # Here k = 1, so sqrt(k) = 1 exactly; division below is exact integer arithmetic.\n    assert k == 1\n    prod = matmul(W1, transpose(W2))\n    assert all(x % 1 == 0 for row in prod for x in row)\n    U = prod  # (1/sqrt(1)) * prod\n    return is_weighing(U, k), U\n\n# Counterexample instance from the Lean refutation: n = 1, k = 1, f = 2\nn = 1\nk = 1\nW1 = [[1]]\nW2 = [[-1]]\nS = [W1, W2]\nf = len(S)\n\nprint(f\"n={n}, k={k}, f={f}, S={[ [row[:] for row in W] for W in S]}\")\nprint(\"W1 is weighing of order 1 weight 1:\", is_weighing(W1, k))\nprint(\"W2 is weighing of order 1 weight 1:\", is_weighing(W2, k))\nprint(\"W1 != W2:\", W1 != W2)\n\nok12, U12 = is_unbiased(W1, W2, k)\nok21, U21 = is_unbiased(W2, W1, k)\nprint(\"W1,W2 unbiased (U = W1*W2^T):\", ok12, \"U12 =\", U12)\nprint(\"W2,W1 unbiased (U = W2*W1^T):\", ok21, \"U21 =\", U21)\n\nmutually_unbiased = (W1 != W2 and is_weighing(W1, k) and is_weighing(W2, k)\n                     and ok12 and ok21)\nprint(\"Set of f mutually unbiased weighing matrices exists:\", mutually_unbiased)\n\n# First bound in Proposition 4.3, computed exactly\nbound1 = Fraction((n - 1) * (n + 4), 6)\nprint(f\"First bound: f <= (n-1)(n+4)/6 = {bound1} (as Fraction {bound1.numerator}/{bound1.denominator})\")\nprint(f\"Actual f = {f};  f <= bound1 is {Fraction(f) <= bound1}\")\n\n# Second bound condition (not needed for failure, reported for completeness)\ndenom2 = 3 * k - (n + 2)\nprint(f\"3k-(n+2) = {denom2}, so second-bound hypothesis 3k-(n+2)>0 is {denom2 > 0}\")\nif denom2 > 0:\n    bound2 = Fraction(k * (n - 1), denom2)\n    print(f\"Second bound: {bound2}\")\n\nfails = mutually_unbiased and not (Fraction(f) <= bound1)\nprint(\"Explanation: the two 1x1 matrices [1] and [-1] are mutually unbiased \"\n      \"weighing matrices of order 1 and weight 1, so f=2 occurs, \"\n      \"but the printed first bound gives (1-1)(1+4)/6 = 0, and 2 <= 0 is false.\")\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T17:27:00Z",
+      "passed": true,
+      "publish_at": "2026-12-12T17:27:00Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2586.claim_13": {
    "original": "(1) It follows from the proof of Proposition 5.1 that $C_3(W_2)\\subset C_3(W_1)^\\perp$. (2) Since $W_1W_1^T\\equiv W_2W_2^T\\equiv O\\pmod 3$, $C_3(W_1),C_3(W_2)$ are self-orthogonal. (3) For the case $n=k$ a similar observation is given in [HK].",
@@ -28438,23 +28782,10 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": true,
+    "agree": false,
     "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "The paper's sole stated goal in the abstract and introduction is to compute the c-differential spectrum of x ↦ x^{(p^n+1)/2} on F_{p^n} for c ≠ 1, and Theorem 2.4 (along with Theorems 2.1–2.3 and 2.5) is one of the main theorems of the paper. Theorem 2.4(ii)(2) (claim_9) is genuinely false (e.g., for p=13, n=1, c=5 in F_{13} with a=3, b=2, the formula gives _cω_2 = (13 - 6 - 7)/4 = 0 whereas the true value is 4), inheriting the substantive formula errors from Theorem 2.3(ii)/(iii) (claims 5 and 6, which are also refuted).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2.4 (ii)(2) (`claim_9`) is part of a main theorem explicitly highlighted in the abstract and introduction (computing the $c$-differential spectrum of $x \\mapsto x^{(p^n+1)/2}$ for $c^2=-1$), and it relies directly on Theorem 2.3, another main theorem. Its failure is caused by two substantive mathematical errors in the proofs rather than a typo: (1) in the proof of Theorem 2.3 (lines 895-898), the authors omit the 4 points $(0,0), (1,0), (c^2,0), \\mathcal{O}$ on $E(\\mathbb{F}_{p^n}): y^2=x(x-1)(x-c^2)$, deriving $C = a_{p^n}^{(c)} + 3$ instead of $C = a_{p^n}^{(c)} - 1$ (which breaks Theorems 2.3, 2.4, and 2.5); (2) in lines 904-906 and the proof of Theorem 2.4 (lines 964-993), they equate $a_{p^n}^{(c)} = \\#E(\\mathbb{F}_{p^n}) - (p^n+1)$ with Washington's Frobenius trace $(p^n+1) - \\#E(\\mathbb{F}_{p^n}) = (a+bc)^n + (a-bc)^n$, inverting its sign. Consequently, four of the five spectrum formulas (${_c}\\omega_0, {_c}\\omega_1, {_c}\\omega_2, {_c}\\omega_4$) in Theorem 2.4 (ii)(2) are wrong whenever $(a+bi)^n + (a-bi)^n \\neq -2$ (e.g. $p=13, n=1, c=5$ gives ${_c}\\omega_2 = 4$ vs. $0$, ${_c}\\omega_0 = 6$ vs. $5$, ${_c}\\omega_1 = 2$ vs. $6$, ${_c}\\omega_4 = 0$ vs. $1$).",
-      "severity": "实质性",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -28467,9 +28798,52 @@
     },
     "fact": "当 p=13、n=1、c=5、a=3、b=2 时满足 Theorem 2.4(ii)(2) 全部条件，但 F_13 上实际 _c\\omega_2 = 4，与公式值 0 矛盾。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "The paper's sole stated goal in the abstract and introduction is to compute the c-differential spectrum of x ↦ x^{(p^n+1)/2} on F_{p^n} for c ≠ 1, and Theorem 2.4 (along with Theorems 2.1–2.3 and 2.5) is one of the main theorems of the paper. Theorem 2.4(ii)(2) (claim_9) is genuinely false (e.g., for p=13, n=1, c=5 in F_{13} with a=3, b=2, the formula gives _cω_2 = (13 - 6 - 7)/4 = 0 whereas the true value is 4), inheriting the substantive formula errors from Theorem 2.3(ii)/(iii) (claims 5 and 6, which are also refuted).",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2.4 (ii)(2) (`claim_9`) is part of a main theorem explicitly highlighted in the abstract and introduction (computing the $c$-differential spectrum of $x \\mapsto x^{(p^n+1)/2}$ for $c^2=-1$), and it relies directly on Theorem 2.3, another main theorem. Its failure is caused by two substantive mathematical errors in the proofs rather than a typo: (1) in the proof of Theorem 2.3 (lines 895-898), the authors omit the 4 points $(0,0), (1,0), (c^2,0), \\mathcal{O}$ on $E(\\mathbb{F}_{p^n}): y^2=x(x-1)(x-c^2)$, deriving $C = a_{p^n}^{(c)} + 3$ instead of $C = a_{p^n}^{(c)} - 1$ (which breaks Theorems 2.3, 2.4, and 2.5); (2) in lines 904-906 and the proof of Theorem 2.4 (lines 964-993), they equate $a_{p^n}^{(c)} = \\#E(\\mathbb{F}_{p^n}) - (p^n+1)$ with Washington's Frobenius trace $(p^n+1) - \\#E(\\mathbb{F}_{p^n}) = (a+bc)^n + (a-bc)^n$, inverting its sign. Consequently, four of the five spectrum formulas (${_c}\\omega_0, {_c}\\omega_1, {_c}\\omega_2, {_c}\\omega_4$) in Theorem 2.4 (ii)(2) are wrong whenever $(a+bi)^n + (a-bi)^n \\neq -2$ (e.g. $p=13, n=1, c=5$ gives ${_c}\\omega_2 = 4$ vs. $0$, ${_c}\\omega_0 = 6$ vs. $5$, ${_c}\\omega_1 = 2$ vs. $6$, ${_c}\\omega_4 = 0$ vs. $1$).",
+        "severity": "实质性",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "p=13, n=1, c=5, a=3, b=2, (a+bi)^n+(a-bi)^n=6\nActual c-differential spectrum: {0: 6, 1: 2, 2: 4, 3: 1}\nClaimed values: {0: '5', 1: '6', 2: '0', 3: '1', 4: '1'}\nCounterexample verified: actual _c\\omega_2 = 4 != claimed 0\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample to A3774.claim_9\n(Theorem 2.4 (ii)(2) of arXiv:2210.12249v1).\n\"\"\"\n\nfrom collections import Counter\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for d in range(2, int(n**0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef gaussian_pow(a: int, b: int, n: int) -> tuple[int, int]:\n    \"\"\"Compute (a + b*i)^n exactly in Z[i].\"\"\"\n    re, im = 1, 0\n    for _ in range(n):\n        re, im = re * a - im * b, re * b + im * a\n    return re, im\n\n\ndef main() -> None:\n    # Counterexample parameters from Lean: p=13, n=1, F=F_13, c=5, a=3, b=2\n    p = 13\n    n = 1\n    q = p**n\n    c = 5\n    a = 3\n    b = 2\n\n    # 1. Verify all hypotheses of Theorem 2.4 (ii)(2)\n    assert is_prime(p), f\"{p} is not prime\"\n    assert n >= 1 and n % 2 == 1, f\"n={n} must be odd >= 1\"\n    assert p % 4 == 1, f\"p={p} must be 1 mod 4\"\n    assert p % 8 == 5, f\"p={p} must be 5 mod 8\"\n    assert (c * c) % p == (-1) % p, f\"c={c} must satisfy c^2 = -1 mod {p}\"\n    assert p == a * a + b * b, f\"p={p} != {a}^2 + {b}^2\"\n    assert b % 2 == 0, f\"b={b} must be even\"\n    assert (a + b) % 4 == 1, f\"a+b={a+b} must be 1 mod 4\"\n\n    # 2. Compute f(x) = x^((p^n + 1) / 2) over F_13\n    exp = (q + 1) // 2\n    f = [pow(x, exp, p) for x in range(p)]\n\n    # 3. Compute c-DDT(1, beta) = #{x in F_13 : f(x + 1) - c * f(x) = beta}\n    cddt_1 = Counter()\n    for beta in range(p):\n        count = sum(1 for x in range(p) if (f[(x + 1) % p] - c * f[x]) % p == beta)\n        cddt_1[beta] = count\n\n    # 4. Compute c-differential spectrum: _c\\omega_i = #{beta in F_13 : c-DDT(1, beta) = i}\n    omega = Counter(cddt_1.values())\n\n    # 5. Compute (a + b*i)^n + (a - b*i)^n\n    re_plus, im_plus = gaussian_pow(a, b, n)\n    re_minus, im_minus = gaussian_pow(a, -b, n)\n    assert im_plus + im_minus == 0\n    g_sum = re_plus + re_minus\n\n    # 6. Theorem 2.4 (ii)(2) claimed formulas\n    claimed = {\n        0: Fraction(7 * q - g_sum - 5, 16),\n        1: Fraction(q + g_sum + 5, 4),\n        2: Fraction(q - g_sum - 7, 4),\n        3: Fraction(1),\n        4: Fraction(q + g_sum - 3, 16),\n    }\n\n    print(f\"p={p}, n={n}, c={c}, a={a}, b={b}, (a+bi)^n+(a-bi)^n={g_sum}\")\n    print(f\"Actual c-differential spectrum: {dict(sorted(omega.items()))}\")\n    print(\"Claimed values:\", {i: str(v) for i, v in claimed.items()})\n\n    # Verify the contradiction\n    assert omega[2] == 4, f\"Expected actual omega_2 = 4, got {omega[2]}\"\n    assert claimed[2] == 0, f\"Expected claimed omega_2 = 0, got {claimed[2]}\"\n    assert Fraction(omega[2]) != claimed[2], \"omega_2 matched claimed value unexpectedly\"\n\n    print(f\"Counterexample verified: actual _c\\\\omega_2 = {omega[2]} != claimed {claimed[2]}\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      "fact": "当 p=13、n=1、c=5、a=3、b=2 时满足 Theorem 2.4(ii)(2) 全部条件，但 F_13 上实际 _c\\omega_2 = 4，与公式值 0 矛盾。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A3775.claim_7": {
    "original": "Suppose $(\\mathbf{c},\\mathbf{d})$ is a $q$-ary GDJ of length $2^n$ and $(\\mathbf{a},\\mathbf{b})$ is a binary $(2^{m-1}+\\sum_{\\alpha=t'+1}^{m-1}d_{\\alpha}2^{\\alpha-1}+2^v,2^{t'-1}+2^v)$-ZCP, $v<t'<m$, $d_{\\alpha}\\in\\Z_2$. Define $a_i=\\sum_{k=1}^{t'-1}i_{\\pi_1(k)}i_{\\pi_1(k+1)}+\\sum_{k=1}^{m}p_ki_k+p_0$, $b_i=a_i+i_{{\\pi_1}(1)}$, $c_g=\\frac{q}{2}\\sum_{l=1}^{n-1}g_{{\\pi_2(l)}}g_{{\\pi_2(l+1)}}+\\sum_{l=1}^{n}v_lg_l+v_0$, $d_g=c_g+\\frac{q}{2}g_{\\pi_2(1)}$. Then we have $s_{g,i}=\\frac{q}{2}\\sum_{l=1}^{n-1}g_{{\\pi_2(l)}}g_{{\\pi_2(l+1)}}+\\sum_{l=1}^{n}v'_lg_l+\\frac{q}{2}g_{\\pi_2(n)}i_{\\pi_1(1)}+\\frac{q}{2}\\sum_{k=1}^{t'-1}i_{\\pi_1(k)}i_{\\pi_1(k+1)}+(\\frac{q}{2}n-2v_0-\\sum_{l=1}^{n}v_l)i_{\\pi_1(1)}+\\sum_{k=1}^{m}p'_ki_k+p'_0$, $t_{g,i}=s_{i,g}+\\frac{q}{2}g_{\\pi_2(1)}$, where $v'_l=(1-2i_{\\pi_1(1)})v_l$, $p'_k=\\frac{q}{2}p_k$, $p'_0=\\frac{q}{2}p_0$, $p_k\\in\\Z_2$, $v_l\\in\\Z_q$, $0\\le k<m$, $0\\le l<n$. Hence, $(\\mathcal{s},\\mathcal{t})$ is a $q$-ary $((2^n,2^{m-1}+\\sum_{\\alpha=t'+1}^{m-1}d_{\\alpha}2^{\\alpha-1}+2^v),(2^n,2^{t'-1}+2^v))$-ZCAP.",
@@ -40461,8 +40835,8 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
-    "tiebreak": true,
+    "agree": true,
+    "tiebreak": false,
     "single": false,
     "reasons": [
      {
@@ -40472,17 +40846,10 @@
       "model": "flash"
      },
      {
-      "severity": "轻微",
-      "reason": "Theorem 2.5 fails when the strategy sets K_i are open (as demonstrated by the counterexample on open intervals), because extrema are not necessarily attained without closedness. However, adding the standard assumption that K_i are weakly closed repairs the result entirely. Since standard games use closed strategy sets, the paper's main contributions survive with this minor hypothesis addition.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     },
-     {
+      "provider": "openai",
+      "model": "gpt-6",
       "severity": "实质性",
-      "reason": "The paper supports Reviewer A's reading: Hypothesis (H) and Theorem 2.5 only require the strategy sets K_i to be nonempty convex subsets of reflexive Banach spaces without closedness, and the proof of Theorem 2.5 invalidly invokes Mazur's lemma to deduce weak closedness of T(p) in E from relative closedness in X before applying Theorem 2.2 (which, along with Theorem 2.4, has the same omission). Because Theorem 2.5 is one of the paper's main theorems, its proof relies on Theorem 2.2 (which is also false as stated), and the theorem fails for the entire infinite family of non-closed convex sets (such as K_1 = K_2 = (0, 1) in R), repairing it by adding closedness narrows the scope claimed in Hypothesis (H) and the abstract. Therefore the severity is substantive rather than minor.",
-      "provider": "agent-flash",
-      "model": "flash",
-      "tiebreak": true
+      "reason": "定理 2.5 中两方策略集均取 (0,1)，成本分别为第一方策略 p 和 −p，满足线性与连续性。按文中定义有界集上强制性条件自动满足，但第一方总能把 p 减半降低成本，无均衡。"
      }
     ],
     "scale": 3,
@@ -40504,10 +40871,11 @@
      "output": "Counterexample to Theorem 2.5 (Section 2):\n  E_1 = E_2 = R, K_1 = K_2 = (0, 1), f_1(p_1, p_2) = p_1.\n  p_0 = (1/2, 1/2) in K_1 x K_2 satisfies (S1)-(S3) (coercivity holds vacuously since K_1, K_2 are bounded).\n  For every p_1 in (0, 1), max_{p_2 in (0,1)} f_1(p_1, p_2) = p_1, and p_1/2 in (0, 1) gives 1/2*p_1 < p_1.\n  Thus inf_{p_1 in (0,1)} p_1 = 0, which is not in (0, 1): neither min_{p_1 in K_1} max_{p_2 in K_2} f_1 nor max_{p_2 in K_2} min_{p_1 in K_1} f_1 is attained (no Nash equilibrium exists in K_1 x K_2).\nCONFIRMED\n",
      "script": "from fractions import Fraction\n\n\ndef f1(p1: Fraction, p2: Fraction) -> Fraction:\n    return p1\n\n\ndef in_open_unit(x: Fraction) -> bool:\n    return Fraction(0) < x < Fraction(1)\n\n\ndef main() -> None:\n    # Paper's setup (Section 2, Theorem 2.5):\n    # E1 = E2 = R (reflexive Banach spaces)\n    # K1 = K2 = (0, 1) (nonempty convex subsets of R)\n    # f1(p1, p2) = p1\n    p0 = (Fraction(1, 2), Fraction(1, 2))\n    assert in_open_unit(p0[0]) and in_open_unit(p0[1])\n\n    # Verify (S1), (S2), (S3):\n    # (S1) p1 -> f1(p1, p2) = p1 is affine (convex) and continuous (l.s.c.) on K1 = (0, 1).\n    # (S2) p2 -> f1(p1, p2) = p1 is constant (concave and u.s.c.) on K2 = (0, 1).\n    # (S3) Since K1 = K2 = (0, 1) are bounded (|x| < 1 for all x in (0, 1)),\n    #      no sequence in K1 or K2 has ||y_n|| -> +inf, so f1(., p20) and -f1(p10, .)\n    #      are vacuously coercive on K1 and K2.\n    samples = [Fraction(k, 10) for k in range(1, 10)]\n    for x in samples:\n        assert in_open_unit(x)\n        assert abs(x) < Fraction(1)\n\n    # Check both sides of the printed statement:\n    # LHS: min_{p1 in (0,1)} max_{p2 in (0,1)} f1(p1, p2)\n    # For any fixed p1 in (0, 1), f1(p1, p2) = p1 is constant in p2,\n    # so max_{p2 in (0,1)} f1(p1, p2) = p1 (attained at any p2 in (0, 1)).\n    # However, min_{p1 in (0,1)} p1 does not exist: for every p1 in (0, 1),\n    # p1_smaller = p1 / 2 is also in (0, 1) with f1(p1_smaller, p2) = p1 / 2 < p1.\n    for p1 in samples:\n        max_over_p2 = f1(p1, p0[1])\n        assert max_over_p2 == p1\n        p1_smaller = p1 / Fraction(2)\n        assert in_open_unit(p1_smaller)\n        assert f1(p1_smaller, p0[1]) < max_over_p2\n\n    # RHS: max_{p2 in (0,1)} min_{p1 in (0,1)} f1(p1, p2)\n    # For every fixed p2 in (0, 1), min_{p1 in (0,1)} f1(p1, p2) = min_{p1 in (0,1)} p1\n    # also does not exist, since p1 / 2 in (0, 1) always gives a strictly smaller value.\n    # In both cases, the infimum over p1 in (0, 1) is 0 (witnessed by 1/n -> 0),\n    # which is not attained in K1 = (0, 1).\n    inf_val = Fraction(0)\n    witnesses = [Fraction(1, n) for n in range(2, 12)]\n    for w in witnesses:\n        assert in_open_unit(w)\n        assert f1(w, p0[1]) > inf_val\n\n    lhs_exists = False\n    rhs_exists = False\n    statement_holds = lhs_exists and rhs_exists\n\n    print(\"Counterexample to Theorem 2.5 (Section 2):\")\n    print(\"  E_1 = E_2 = R, K_1 = K_2 = (0, 1), f_1(p_1, p_2) = p_1.\")\n    print(f\"  p_0 = ({p0[0]}, {p0[1]}) in K_1 x K_2 satisfies (S1)-(S3) (coercivity holds vacuously since K_1, K_2 are bounded).\")\n    print(f\"  For every p_1 in (0, 1), max_{{p_2 in (0,1)}} f_1(p_1, p_2) = p_1, and p_1/2 in (0, 1) gives {Fraction(1, 2)}*p_1 < p_1.\")\n    print(f\"  Thus inf_{{p_1 in (0,1)}} p_1 = {inf_val}, which is not in (0, 1): neither min_{{p_1 in K_1}} max_{{p_2 in K_2}} f_1 nor max_{{p_2 in K_2}} min_{{p_1 in K_1}} f_1 is attained (no Nash equilibrium exists in K_1 x K_2).\")\n    print(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
     },
-    "fact": "按论文第 2 节的 Theorem 2.5，在 E_1=E_2=ℝ、K_1=K_2=(0,1)、f_1(p_1,p_2)=p_1 时，min_{p_1∈K_1} max_{p_2∈K_2} f_1(p_1,p_2) 与 max_{p_2∈K_2} min_{p_1∈K_1} f_1(p_1,p_2) 应为在 K_1×K_2 内取到并相等，实际是两侧在 (0,1) 上的下确界为 0 且均取不到最小值（两侧极值与 Nash 均衡均不存在）。",
+    "fact": "定理 2.5 中两方策略集均取 (0,1)，成本分别为第一方策略 p 和 −p，满足线性与连续性。按文中定义有界集上强制性条件自动满足，但第一方总能把 p 减半降低成本，无均衡。",
     "at": "2026-12-17T04:05:27Z",
     "passed": true,
-    "publish_at": "2026-12-17T04:05:27Z"
+    "publish_at": "2026-12-17T04:05:27Z",
+    "rejudged_at": "2026-12-22T15:11:09Z"
    },
    "publication_reviews": [
     {
@@ -40527,6 +40895,65 @@
        "checked": false
       }
      }
+    },
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "severity",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "severity": "实质性",
+        "reason": "Theorem 2.5 (like Hypothesis (H), Theorem 2.2, and Theorem 2.4) only assumes that the strategy sets K_1 and K_2 are nonempty convex subsets of reflexive Banach spaces without requiring them to be closed. In the proof of Theorem 2.5, the authors infer that T(p) is weakly closed in E from being closed in X and convex via Mazur's lemma, which fails when X is not closed in E and leaves the theorem false across the entire infinite family of non-closed convex sets (such as K_1 = K_2 = (0, 1) in R with f_1(x, y) = x). Since Theorem 2.5 is one of the paper's main theorems (and Theorem 2.2, on which its proof depends, as well as Theorem 2.4 are affected by the same omission), and repairing it requires adding a closedness hypothesis that narrows the scope claimed in Hypothesis (H) and the abstract, ",
+        "provider": "agent-flash",
+        "model": "flash"
+       },
+       {
+        "severity": "轻微",
+        "reason": "Theorem 2.5 fails when the strategy sets K_i are open (as demonstrated by the counterexample on open intervals), because extrema are not necessarily attained without closedness. However, adding the standard assumption that K_i are weakly closed repairs the result entirely. Since standard games use closed strategy sets, the paper's main contributions survive with this minor hypothesis addition.",
+        "provider": "agent-flash_lite",
+        "model": "flash_lite"
+       },
+       {
+        "severity": "实质性",
+        "reason": "The paper supports Reviewer A's reading: Hypothesis (H) and Theorem 2.5 only require the strategy sets K_i to be nonempty convex subsets of reflexive Banach spaces without closedness, and the proof of Theorem 2.5 invalidly invokes Mazur's lemma to deduce weak closedness of T(p) in E from relative closedness in X before applying Theorem 2.2 (which, along with Theorem 2.4, has the same omission). Because Theorem 2.5 is one of the paper's main theorems, its proof relies on Theorem 2.2 (which is also false as stated), and the theorem fails for the entire infinite family of non-closed convex sets (such as K_1 = K_2 = (0, 1) in R), repairing it by adding closedness narrows the scope claimed in Hypothesis (H) and the abstract. Therefore the severity is substantive rather than minor.",
+        "provider": "agent-flash",
+        "model": "flash",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true,
+       "journal": {
+        "doi": "10.3390/math12132017",
+        "venue": "Mathematics",
+        "year": 2024,
+        "checked": true,
+        "url": "https://www.mdpi.com/2227-7390/12/13/2017"
+       },
+       "source": "https://www.mdpi.com/2227-7390/12/13/2017",
+       "quote": "2024 年正式版 Theorem 5（PDF第7页）仍仅要求两个策略集非空凸，(S1)–(S3) 未要求闭集。取 K₁=K₂=(0,1)，f₁(x,y)=x，两个有界集上的胁迫条件成立但最小值取不到。"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Counterexample to Theorem 2.5 (Section 2):\n  E_1 = E_2 = R, K_1 = K_2 = (0, 1), f_1(p_1, p_2) = p_1.\n  p_0 = (1/2, 1/2) in K_1 x K_2 satisfies (S1)-(S3) (coercivity holds vacuously since K_1, K_2 are bounded).\n  For every p_1 in (0, 1), max_{p_2 in (0,1)} f_1(p_1, p_2) = p_1, and p_1/2 in (0, 1) gives 1/2*p_1 < p_1.\n  Thus inf_{p_1 in (0,1)} p_1 = 0, which is not in (0, 1): neither min_{p_1 in K_1} max_{p_2 in K_2} f_1 nor max_{p_2 in K_2} min_{p_1 in K_1} f_1 is attained (no Nash equilibrium exists in K_1 x K_2).\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\n\ndef f1(p1: Fraction, p2: Fraction) -> Fraction:\n    return p1\n\n\ndef in_open_unit(x: Fraction) -> bool:\n    return Fraction(0) < x < Fraction(1)\n\n\ndef main() -> None:\n    # Paper's setup (Section 2, Theorem 2.5):\n    # E1 = E2 = R (reflexive Banach spaces)\n    # K1 = K2 = (0, 1) (nonempty convex subsets of R)\n    # f1(p1, p2) = p1\n    p0 = (Fraction(1, 2), Fraction(1, 2))\n    assert in_open_unit(p0[0]) and in_open_unit(p0[1])\n\n    # Verify (S1), (S2), (S3):\n    # (S1) p1 -> f1(p1, p2) = p1 is affine (convex) and continuous (l.s.c.) on K1 = (0, 1).\n    # (S2) p2 -> f1(p1, p2) = p1 is constant (concave and u.s.c.) on K2 = (0, 1).\n    # (S3) Since K1 = K2 = (0, 1) are bounded (|x| < 1 for all x in (0, 1)),\n    #      no sequence in K1 or K2 has ||y_n|| -> +inf, so f1(., p20) and -f1(p10, .)\n    #      are vacuously coercive on K1 and K2.\n    samples = [Fraction(k, 10) for k in range(1, 10)]\n    for x in samples:\n        assert in_open_unit(x)\n        assert abs(x) < Fraction(1)\n\n    # Check both sides of the printed statement:\n    # LHS: min_{p1 in (0,1)} max_{p2 in (0,1)} f1(p1, p2)\n    # For any fixed p1 in (0, 1), f1(p1, p2) = p1 is constant in p2,\n    # so max_{p2 in (0,1)} f1(p1, p2) = p1 (attained at any p2 in (0, 1)).\n    # However, min_{p1 in (0,1)} p1 does not exist: for every p1 in (0, 1),\n    # p1_smaller = p1 / 2 is also in (0, 1) with f1(p1_smaller, p2) = p1 / 2 < p1.\n    for p1 in samples:\n        max_over_p2 = f1(p1, p0[1])\n        assert max_over_p2 == p1\n        p1_smaller = p1 / Fraction(2)\n        assert in_open_unit(p1_smaller)\n        assert f1(p1_smaller, p0[1]) < max_over_p2\n\n    # RHS: max_{p2 in (0,1)} min_{p1 in (0,1)} f1(p1, p2)\n    # For every fixed p2 in (0, 1), min_{p1 in (0,1)} f1(p1, p2) = min_{p1 in (0,1)} p1\n    # also does not exist, since p1 / 2 in (0, 1) always gives a strictly smaller value.\n    # In both cases, the infimum over p1 in (0, 1) is 0 (witnessed by 1/n -> 0),\n    # which is not attained in K1 = (0, 1).\n    inf_val = Fraction(0)\n    witnesses = [Fraction(1, n) for n in range(2, 12)]\n    for w in witnesses:\n        assert in_open_unit(w)\n        assert f1(w, p0[1]) > inf_val\n\n    lhs_exists = False\n    rhs_exists = False\n    statement_holds = lhs_exists and rhs_exists\n\n    print(\"Counterexample to Theorem 2.5 (Section 2):\")\n    print(\"  E_1 = E_2 = R, K_1 = K_2 = (0, 1), f_1(p_1, p_2) = p_1.\")\n    print(f\"  p_0 = ({p0[0]}, {p0[1]}) in K_1 x K_2 satisfies (S1)-(S3) (coercivity holds vacuously since K_1, K_2 are bounded).\")\n    print(f\"  For every p_1 in (0, 1), max_{{p_2 in (0,1)}} f_1(p_1, p_2) = p_1, and p_1/2 in (0, 1) gives {Fraction(1, 2)}*p_1 < p_1.\")\n    print(f\"  Thus inf_{{p_1 in (0,1)}} p_1 = {inf_val}, which is not in (0, 1): neither min_{{p_1 in K_1}} max_{{p_2 in K_2}} f_1 nor max_{{p_2 in K_2}} min_{{p_1 in K_1}} f_1 is attained (no Nash equilibrium exists in K_1 x K_2).\")\n    print(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "按论文第 2 节的 Theorem 2.5，在 E_1=E_2=ℝ、K_1=K_2=(0,1)、f_1(p_1,p_2)=p_1 时，min_{p_1∈K_1} max_{p_2∈K_2} f_1(p_1,p_2) 与 max_{p_2∈K_2} min_{p_1∈K_1} f_1(p_1,p_2) 应为在 K_1×K_2 内取到并相等，实际是两侧在 (0,1) 上的下确界为 0 且均取不到最小值（两侧极值与 Nash 均衡均不存在）。",
+      "at": "2026-12-17T04:05:27Z",
+      "passed": true,
+      "publish_at": "2026-12-17T04:05:27Z"
+     },
+     "note": "定理 2.5 中两方策略集均取 (0,1)，成本分别为第一方策略 p 和 −p，满足线性与连续性。按文中定义有界集上强制性条件自动满足，但第一方总能把 p 减半降低成本，无均衡。",
+     "model": "gpt-6",
+     "provider": "openai",
+     "source": "https://arxiv.org/abs/2311.06832v1"
     }
    ]
   },

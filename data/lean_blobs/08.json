@@ -2794,10 +2794,6 @@
      {
       "severity": "笔误",
       "reason": "Proposition 11 states the equality alternative for an arbitrary graph, but the counterexample \\(K_2\\cup K_1\\) with \\(\\alpha=0\\) has \\(\\Delta=\\rho(A_0(G))=1\\), is irregular, and has \\(\\alpha\ne1\\). The paper’s surrounding equality arguments explicitly rely on connectedness to ensure that the Perron eigenvector has no zero entries, and its later use of this result in Theorem 3 assumes a connected graph. Thus the intended statement appears to be the printed assertion with the missing connectedness qualification on the equality case."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Proposition pro2 (claim_9) as printed omits connectedness, so equality rho(A_alpha)=Delta at alpha=0 can hold for a disconnected edge plus isolated vertex with Delta=1 without regularity. The proposition is quoted from Nik16 and its only uses in the paper, in Proposition pro3 for the connected path P_n and in Theorem t3 for a connected minimiser G, need only the connected case, where the positive Perron vector gives equality only for regular G or alpha=1. Adding the missing connected hypothesis makes the statement true and suffices for all later arguments."
      }
     ],
     "version": {
@@ -2812,8 +2808,46 @@
     "fact": "",
     "at": "2026-12-12T08:29:20Z",
     "passed": true,
-    "publish_at": "2026-12-19T08:29:20Z"
-   }
+    "publish_at": "2026-12-19T08:29:20Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Proposition 11 states the equality alternative for an arbitrary graph, but the counterexample \\(K_2\\cup K_1\\) with \\(\\alpha=0\\) has \\(\\Delta=\\rho(A_0(G))=1\\), is irregular, and has \\(\\alpha\ne1\\). The paper’s surrounding equality arguments explicitly rely on connectedness to ensure that the Perron eigenvector has no zero entries, and its later use of this result in Theorem 3 assumes a connected graph. Thus the intended statement appears to be the printed assertion with the missing connectedness qualification on the equality case."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Proposition pro2 (claim_9) as printed omits connectedness, so equality rho(A_alpha)=Delta at alpha=0 can hold for a disconnected edge plus isolated vertex with Delta=1 without regularity. The proposition is quoted from Nik16 and its only uses in the paper, in Proposition pro3 for the connected path P_n and in Theorem t3 for a connected minimiser G, need only the connected case, where the positive Perron vector gives equality only for regular G or alpha=1. Adding the missing connected hypothesis makes the statement true and suffices for all later arguments."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Graph: vertices 0,1,2; single edge 0-1; vertex 2 isolated\ndegrees = [1, 1, 0]\nDelta = 1\nalpha = 0\nA_alpha(G) = [[Fraction(0, 1), Fraction(1, 1), Fraction(0, 1)], [Fraction(1, 1), Fraction(0, 1), Fraction(0, 1)], [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)]]\neigenvector check A_alpha*(1,1,0) = [Fraction(1, 1), Fraction(1, 1), Fraction(0, 1)] = 1*(1,1,0)\ncharpoly coefficients (low to high) = [Fraction(0, 1), Fraction(-1, 1), Fraction(0, 1), Fraction(1, 1)]  i.e. lambda^3-lambda\nexact factorisation lambda*(lambda-1)*(lambda+1) verified; roots = [Fraction(-1, 1), Fraction(0, 1), Fraction(1, 1)]\nrho(A_alpha(G)) = 1\nrho == Delta ? True\nalpha == 1 ? False\nG regular of degree Delta ? False  (degrees are 1,1,0)\nPremise rho(A_alpha(G))=Delta holds, but alpha=1 is false and G is not regular, so the printed implication fails.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom itertools import permutations\n\n# Counterexample graph: vertices 0,1,2 with the single edge 0-1.\nn = 3\nedges = {(0, 1), (1, 0)}\n\nadj = [[Fraction(1) if (i, j) in edges else Fraction(0) for j in range(n)]\n       for i in range(n)]\ndegrees = [sum(1 for j in range(n) if (i, j) in edges) for i in range(n)]\nDelta = max(degrees)\nalpha = Fraction(0)\n\n# A_alpha = alpha*D + (1-alpha)*A, exactly.\nA_alpha = [[alpha * degrees[i] * (1 if i == j else 0)\n            + (1 - alpha) * adj[i][j] for j in range(n)]\n           for i in range(n)]\n\n# Polynomial arithmetic over Fraction, coefficients low to high.\ndef padd(p, q):\n    r = [Fraction(0)] * max(len(p), len(q))\n    for i, c in enumerate(p):\n        r[i] += c\n    for i, c in enumerate(q):\n        r[i] += c\n    return r\n\ndef pmul(p, q):\n    r = [Fraction(0)] * (len(p) + len(q) - 1)\n    for i, a in enumerate(p):\n        for j, b in enumerate(q):\n            r[i + j] += a * b\n    return r\n\ndef perm_sign(p):\n    inv = sum(1 for i in range(len(p)) for j in range(i + 1, len(p)) if p[i] > p[j])\n    return Fraction(-1) if inv % 2 else Fraction(1)\n\n# Characteristic polynomial det(lambda*I - A_alpha) by the permutation formula.\nchar = [Fraction(0)]\nfor perm in permutations(range(n)):\n    term = [perm_sign(perm)]\n    for i, j in enumerate(perm):\n        entry = [-A_alpha[i][j]]\n        if i == j:\n            entry.append(Fraction(1))\n        term = pmul(term, entry)\n    char = padd(char, term)\nwhile len(char) > 1 and char[-1] == 0:\n    char.pop()\n\n# Exact factorisation lambda*(lambda-1)*(lambda+1) = lambda^3 - lambda.\nfactors = [[Fraction(0), Fraction(1)],\n           [Fraction(-1), Fraction(1)],\n           [Fraction(1), Fraction(1)]]\nfactored = [Fraction(1)]\nfor f in factors:\n    factored = pmul(factored, f)\nroots = [Fraction(-1), Fraction(0), Fraction(1)]\nassert factored == char, (factored, char)\nrho = max(abs(r) for r in roots)  # all complex roots are these three\n\n# Independent eigenvector check for eigenvalue 1: A_alpha*(1,1,0) = (1,1,0).\nv = [Fraction(1), Fraction(1), Fraction(0)]\nAv = [sum(A_alpha[i][j] * v[j] for j in range(n)) for i in range(n)]\nassert Av == v\n\nis_regular_delta = all(d == Delta for d in degrees)  # regular of degree Delta\n\nprint(\"Graph: vertices 0,1,2; single edge 0-1; vertex 2 isolated\")\nprint(\"degrees =\", degrees)\nprint(\"Delta =\", Delta)\nprint(\"alpha =\", alpha)\nprint(\"A_alpha(G) =\", A_alpha)\nprint(\"eigenvector check A_alpha*(1,1,0) =\", Av, \"= 1*(1,1,0)\")\nprint(\"charpoly coefficients (low to high) =\", char, \" i.e. lambda^3-lambda\")\nprint(\"exact factorisation lambda*(lambda-1)*(lambda+1) verified; roots =\", roots)\nprint(\"rho(A_alpha(G)) =\", rho)\nprint(\"rho == Delta ?\", rho == Delta)\nprint(\"alpha == 1 ?\", alpha == 1)\nprint(\"G regular of degree Delta ?\", is_regular_delta, \" (degrees are 1,1,0)\")\n\npremise = (rho == Delta)\nconclusion = (alpha == 1) or is_regular_delta\nif premise and not conclusion:\n    print(\"Premise rho(A_alpha(G))=Delta holds, but alpha=1 is false and G is not regular, so the printed implication fails.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T08:29:20Z",
+      "passed": true,
+      "publish_at": "2026-12-19T08:29:20Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1682.claim_11": {
    "original": "Suppose the pairs $(X,S)$ and $(Y,T)$ are isomorphic and controllable. Then the matrix $W_TW_S^{-1}$ represents the isomorphism from $(X,S)$ to $(Y,T)$.",
@@ -2946,10 +2980,6 @@
      {
       "severity": "笔误",
       "reason": "On PDF p. 9, the displayed finite sum for g₂(n) evaluates to n(6n²+3n+1), not the printed 2n(1+3n+3n²); already at n=1 it gives 10 rather than 14. Thus the paper’s own distance-sum expression supports the intended statement, while the closed-form right-hand side is an algebraic misprint. The leading cubic term, and hence the asymptotic ratio proved afterward, is unaffected."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof of Theorem 1.2, the displayed sum for g_2(n) actually evaluates to n(1+3n+6n^2) (e.g. 10 for n=1), so the printed RHS 2n(1+3n+3n^2) is an algebraic slip. Correcting it changes only lower-order terms in the intermediate Wiener index, leaving its n^3 coefficient and hence the stated limit Kf(O_n)/W(O_n)=1/4 unchanged. The later use therefore does not depend substantively on the false closed form."
      }
     ],
     "version": {
@@ -2964,7 +2994,10 @@
     "fact": "",
     "at": "2026-12-11T23:33:23Z",
     "passed": true,
-    "publish_at": "2026-12-18T23:33:23Z"
+    "publish_at": "2026-12-18T23:33:23Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 4,
@@ -2992,7 +3025,42 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "On PDF p. 9, the displayed finite sum for g₂(n) evaluates to n(6n²+3n+1), not the printed 2n(1+3n+3n²); already at n=1 it gives 10 rather than 14. Thus the paper’s own distance-sum expression supports the intended statement, while the closed-form right-hand side is an algebraic misprint. The leading cubic term, and hence the asymptotic ratio proved afterward, is unaffected."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Theorem 1.2, the displayed sum for g_2(n) actually evaluates to n(1+3n+6n^2) (e.g. 10 for n=1), so the printed RHS 2n(1+3n+3n^2) is an algebraic slip. Correcting it changes only lower-order terms in the intermediate Wiener index, leaving its n^3 coefficient and hence the stated limit Kf(O_n)/W(O_n)=1/4 unchanged. The later use therefore does not depend substantively on the false closed form."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n=1: |V|=8, |E|=14 (paper: 6n+2=8, 13n+1=14)\ndistance sum from ('A', 2) (type 3s-1): 10; distances sorted: [0, 1, 1, 1, 1, 2, 2, 2]\nactual g2(1) = sum of those distance sums = 10\nprinted formula g2(n)=2n(1+3n+3n^2) gives g2(1) = 14\nMismatch: actual 10 != claimed 14, so the printed statement fails at n=1.\nCONFIRMED\n",
+       "script": "from collections import deque\n\ndef build(n):\n    # Paper Sec. 2: V1={1,...,3n+1}, V2={1',...,(3n+1)'},\n    # |V|=6n+2, |E|=13n+1; edges from L(V1,V1) and L(V1,V2):\n    # within each part consecutive vertices, crossed A_i-B_{i+1}\n    # and B_i-A_{i+1}, and A_i-B_i when i = 3k+1.\n    vertices = [('A', i) for i in range(1, 3*n+2)] + \\\n               [('B', i) for i in range(1, 3*n+2)]\n    adj = {v: set() for v in vertices}\n    def add(u, v):\n        adj[u].add(v)\n        adj[v].add(u)\n    for i in range(1, 3*n+1):\n        add(('A', i), ('A', i+1))\n        add(('B', i), ('B', i+1))\n        add(('A', i), ('B', i+1))\n        add(('B', i), ('A', i+1))\n    for i in range(1, 3*n+2):\n        if i % 3 == 1:\n            add(('A', i), ('B', i))\n    return vertices, adj\n\ndef bfs_distances(adj, source):\n    dist = {source: 0}\n    q = deque([source])\n    while q:\n        u = q.popleft()\n        for w in adj[u]:\n            if w not in dist:\n                dist[w] = dist[u] + 1\n                q.append(w)\n    return dist\n\ndef actual_g2(n):\n    vertices, adj = build(n)\n    edge_count = sum(len(adj[v]) for v in vertices) // 2\n    assert len(vertices) == 6*n + 2\n    assert edge_count == 13*n + 1\n    total = 0\n    details = []\n    # Paper Proof of Theorem 1.2: vertices 3s-1, s=1,...,n, in V1.\n    for s in range(1, n+1):\n        source = ('A', 3*s - 1)\n        dist = bfs_distances(adj, source)\n        assert len(dist) == len(vertices)\n        ssum = sum(dist.values())\n        total += ssum\n        details.append((source, ssum, sorted(dist.values())))\n    return total, details\n\ndef main():\n    n = 1  # instance used in the Lean refutation\n    actual, details = actual_g2(n)\n    claimed = 2*n*(1 + 3*n + 3*n*n)  # printed closed form for g2(n)\n    vertices, adj = build(n)\n    edge_count = sum(len(adj[v]) for v in vertices) // 2\n    print(f\"n={n}: |V|={len(vertices)}, |E|={edge_count} (paper: 6n+2=8, 13n+1=14)\")\n    for source, ssum, ds in details:\n        print(f\"distance sum from {source} (type 3s-1): {ssum}; distances sorted: {ds}\")\n    print(f\"actual g2({n}) = sum of those distance sums = {actual}\")\n    print(f\"printed formula g2(n)=2n(1+3n+3n^2) gives g2({n}) = {claimed}\")\n    if actual != claimed:\n        print(f\"Mismatch: actual {actual} != claimed {claimed}, so the printed statement fails at n=1.\")\n        print(\"CONFIRMED\")\n    else:\n        print(f\"No mismatch at n={n}.\")\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-11T23:33:23Z",
+      "passed": true,
+      "publish_at": "2026-12-18T23:33:23Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1756.claim_1": {
    "original": "For \\(S=[1,\\infty)\\) an optimal solution can start by testing equality to key 1, but none can start by testing equality to key 2; the example also holds with \\(\\le\\) comparisons.",
@@ -3573,10 +3641,6 @@
      {
       "severity": "笔误",
       "reason": "In the Proof of Theorem 5, the preceding edge-count equation has coefficient \\(s+s(s-1)(t-1)+t\\), but the rearranged equality prints \\(s+(s-1)(t-1)+t\\), omitting the leading \\(s\\). Rearranging the authors’ own equation requires the former coefficient, which is exactly the statement proved by the Lean theorem claim_2; claim_1 fails because of that omitted term. This is therefore a local symbol omission, not a substantive error."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof of Theorem bipar the preceding edge-count display is |E(G)| = (1/2) sum_{H1}|h| - (1/2)(s+s(s-1)(t-1)+t)|H1|, so rearrangement correctly gives threshold s+s(s-1)(t-1)+t, not the printed s+(s-1)(t-1)+t; the factor s was dropped typographically. The coefficient is a constant depending only on s,t and is used only with |H1| = O(n^{2-1/s}) to absorb it into O(n^{2-1/s}), so the claimed bound and subsequent summation over H1 and H2 remain valid with the correct coefficient."
      }
     ],
     "version": {
@@ -3591,7 +3655,10 @@
     "fact": "",
     "at": "2026-12-11T14:13:50Z",
     "passed": true,
-    "publish_at": "2026-12-18T14:13:50Z"
+    "publish_at": "2026-12-18T14:13:50Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 3,
@@ -3622,7 +3689,42 @@
     ],
     "at": "2026-12-16T04:34:43Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In the Proof of Theorem 5, the preceding edge-count equation has coefficient \\(s+s(s-1)(t-1)+t\\), but the rearranged equality prints \\(s+(s-1)(t-1)+t\\), omitting the leading \\(s\\). Rearranging the authors’ own equation requires the former coefficient, which is exactly the statement proved by the Lean theorem claim_2; claim_1 fails because of that omitted term. This is therefore a local symbol omission, not a substantive error."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Theorem bipar the preceding edge-count display is |E(G)| = (1/2) sum_{H1}|h| - (1/2)(s+s(s-1)(t-1)+t)|H1|, so rearrangement correctly gives threshold s+s(s-1)(t-1)+t, not the printed s+(s-1)(t-1)+t; the factor s was dropped typographically. The coefficient is a constant depending only on s,t and is used only with |H1| = O(n^{2-1/s}) to absorb it into O(n^{2-1/s}), so the claimed bound and subsequent summation over H1 and H2 remain valid with the correct coefficient."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "s=2, t=2 (satisfies 2<=s and s<=t)\nthreshold s+s(s-1)(t-1)+t = 6\n|H1|=1, sum|h|=8, hence |E(G)|=(sum|h|-threshold|H1|)/2 = 1\nprinted coefficient s+(s-1)(t-1)+t = 5\nprinted rearrangement RHS 2|E(G)|+coefficient|H1| = 7\nLHS sum|h| = 8, which differs from RHS 7\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef main():\n    # Paper notation from the proof of Theorem 5 (Theorem bipar) in Section 2:\n    # threshold T = s + s*(s-1)*(t-1) + t\n    # edge-count: |E(G)| = (1/2) * sum_{h in H1}|h| - (1/2) * T * |H1|\n    # printed rearrangement uses coefficient s + (s-1)*(t-1) + t\n    s = Fraction(2)\n    t = Fraction(2)\n    m = Fraction(1)          # |H1|, number of large hyperedges\n    sum_sizes = Fraction(8)  # sum_{h in H1} |h|\n\n    threshold = s + s * (s - 1) * (t - 1) + t\n    e = (sum_sizes - threshold * m) / 2  # |E(G)| from the edge-count equation\n\n    written_coefficient = s + (s - 1) * (t - 1) + t\n    rearranged_rhs = 2 * e + written_coefficient * m\n\n    print(f\"s={s}, t={t} (satisfies 2<=s and s<=t)\")\n    print(f\"threshold s+s(s-1)(t-1)+t = {threshold}\")\n    print(f\"|H1|={m}, sum|h|={sum_sizes}, hence |E(G)|=(sum|h|-threshold|H1|)/2 = {e}\")\n    print(f\"printed coefficient s+(s-1)(t-1)+t = {written_coefficient}\")\n    print(f\"printed rearrangement RHS 2|E(G)|+coefficient|H1| = {rearranged_rhs}\")\n    print(f\"LHS sum|h| = {sum_sizes}, which differs from RHS {rearranged_rhs}\")\n\n    if rearranged_rhs != sum_sizes:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-11T14:13:50Z",
+      "passed": true,
+      "publish_at": "2026-12-18T14:13:50Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2232.claim_1": {
    "original": "In this branch the printed example asserts the clique candidate, while Theorem 1.4 specifies the minimum of that candidate and the independence-polynomial root.",
@@ -3897,10 +3999,6 @@
      {
       "severity": "笔误",
       "reason": "The final Remark lists the p^n=7 spectrum as [ω0=18, ω1=12, ω2=18, ω7=1], but the paper’s own Theorem thm:DifSpm and Remark rmk:spmwithchi2 give ω1=18 and ω2=6; since (p^n+1)/4=2, the separate entry ω_(p^n+1)/4=p^n−1 contributes another 6 to ω2. Thus the intended spectrum is [18,18,12,1], which also satisfies the paper’s spectrum identities; only the ω1 and ω2 values were transposed."
-     },
-     {
-      "severity": "笔误",
-      "reason": "For p^n=7, chi(2)=1, the formulas in Remark \\ref{rmk:spmwithchi2} (from Theorem \\ref{thm:DifSpm}) give omega_0=18, omega_1=18, and omega_2=6 plus the coincident omega_{(p^n+1)/4}=omega_2 contribution 6, i.e. omega_2=12, omega_7=1, satisfying Theorem \\ref{thm:sol_eqts}. The printed remark merely transposes omega_1 and omega_2. Its only use is the qualitative conclusion in that remark that the uniformity is 2/APN, which remains true for the corrected values, and no later result uses the exact swapped numbers."
      }
     ],
     "version": {
@@ -3915,8 +4013,46 @@
     "fact": "",
     "at": "2026-12-12T04:49:55Z",
     "passed": true,
-    "publish_at": "2026-12-19T04:49:55Z"
-   }
+    "publish_at": "2026-12-19T04:49:55Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "The final Remark lists the p^n=7 spectrum as [ω0=18, ω1=12, ω2=18, ω7=1], but the paper’s own Theorem thm:DifSpm and Remark rmk:spmwithchi2 give ω1=18 and ω2=6; since (p^n+1)/4=2, the separate entry ω_(p^n+1)/4=p^n−1 contributes another 6 to ω2. Thus the intended spectrum is [18,18,12,1], which also satisfies the paper’s spectrum identities; only the ω1 and ω2 values were transposed."
+       },
+       {
+        "severity": "笔误",
+        "reason": "For p^n=7, chi(2)=1, the formulas in Remark \\ref{rmk:spmwithchi2} (from Theorem \\ref{thm:DifSpm}) give omega_0=18, omega_1=18, and omega_2=6 plus the coincident omega_{(p^n+1)/4}=omega_2 contribution 6, i.e. omega_2=12, omega_7=1, satisfying Theorem \\ref{thm:sol_eqts}. The printed remark merely transposes omega_1 and omega_2. Its only use is the qualitative conclusion in that remark that the uniformity is 2/APN, which remains true for the corrected values, and no later result uses the exact swapped numbers."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Field: Z/7Z, f(x) = x^5 + x^2\nf values: [0, 2, 1, 0, 4, 0, 0]\ndelta table (rows a, columns b): [[7, 0, 0, 0, 0, 0, 0], [2, 0, 1, 1, 1, 0, 2], [2, 1, 1, 2, 0, 1, 0], [2, 1, 2, 1, 0, 0, 1], [2, 1, 0, 0, 1, 2, 1], [2, 0, 1, 0, 2, 1, 1], [2, 2, 0, 1, 1, 1, 0]]\nActual omega: omega_0=18, omega_1=18, omega_2=12, omega_7=1\nFull actual omega_0..omega_7: [18, 18, 12, 0, 0, 0, 0, 1]\nPrinted claim: omega_0=18, omega_1=12, omega_2=18, omega_7=1\nDifferential uniformity (a != 0): 2\nChecks: sum omega_i = 49 (q^2=49), sum i*omega_i = 49\nMismatches vs printed claim: {1: (12, 18), 2: (18, 12)}\nThe printed spectrum fails: e.g. omega_1 is 18, not the printed 12 (and omega_2 is 12, not the printed 18).\nCONFIRMED\n",
+       "script": "# Counterexample check for Remark 2, case p^n = 7, of arXiv:2501.04233v1.\n# Paper definitions:\n#   delta_F(a,b) = #{x in F_q : F(x+a)-F(x) = b}\n#   omega_i      = #{(a,b) in F_q x F_q : delta_F(a,b) = i}\n#   f_1(x) = x^((p^n+3)/2) + x^2\n# For p^n = 7 this is f(x) = x^5 + x^2 over Z/7Z.\n\nq = 7\nexp1 = (q + 3) // 2  # 5\n\ndef f(x):\n    return (pow(x, exp1, q) + pow(x, 2, q)) % q\n\n# delta[a][b]\ndelta = [[0] * q for _ in range(q)]\nfor a in range(q):\n    for x in range(q):\n        b = (f((x + a) % q) - f(x)) % q\n        delta[a][b] += 1\n\n# omega_i for i = 0..q\nomega = [0] * (q + 1)\nfor a in range(q):\n    for b in range(q):\n        omega[delta[a][b]] += 1\n\nactual = {0: omega[0], 1: omega[1], 2: omega[2], 7: omega[7]}\n\n# Printed statement in Remark 2 for p^n = 7:\n# differential uniformity 2 and\n# [omega_0 = 18, omega_1 = 12, omega_2 = 18, omega_7 = 1]\nclaimed = {0: 18, 1: 12, 2: 18, 7: 1}\n\n# Differential uniformity in the paper: max over a != 0.\ndiff_uniformity = max(delta[a][b] for a in range(1, q) for b in range(q))\n\nprint(f\"Field: Z/{q}Z, f(x) = x^{exp1} + x^2\")\nprint(f\"f values: {[f(x) for x in range(q)]}\")\nprint(f\"delta table (rows a, columns b): {delta}\")\nprint(f\"Actual omega: omega_0={actual[0]}, omega_1={actual[1]}, \"\n      f\"omega_2={actual[2]}, omega_7={actual[7]}\")\nprint(f\"Full actual omega_0..omega_7: {omega}\")\nprint(f\"Printed claim: omega_0=18, omega_1=12, omega_2=18, omega_7=1\")\nprint(f\"Differential uniformity (a != 0): {diff_uniformity}\")\nprint(f\"Checks: sum omega_i = {sum(omega)} (q^2={q*q}), \"\n      f\"sum i*omega_i = {sum(i * omega[i] for i in range(q + 1))}\")\nprint(f\"Mismatches vs printed claim: \"\n      f\"{ {k: (claimed[k], actual[k]) for k in claimed if claimed[k] != actual[k]} }\")\n\nif actual != claimed:\n    print(\"The printed spectrum fails: e.g. omega_1 is 18, not the printed 12 \"\n          \"(and omega_2 is 12, not the printed 18).\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The printed spectrum agrees on this instance.\")\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T04:49:55Z",
+      "passed": true,
+      "publish_at": "2026-12-19T04:49:55Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2490.claim_2": {
    "original": "Fᴺ(t)=(1/(1−u)ᴺ)Σ_{ℓ≥0} H_ℓ⁽ᴺ⁾(u)t^ℓ/ℓ!, F(t)=(1/(1−u))Σ_{ℓ≥0} H_ℓ(u)t^ℓ/ℓ!. From (55), F⁽ᵏ⁾(t)=dᵏF(t)/dtᵏ=Σ_{ℓ≥0} H_{ℓ+k}(u)t^ℓ/ℓ!.",
@@ -3966,10 +4102,6 @@
      {
       "severity": "笔误",
       "reason": "Equation (56) omits the factor 1/(1-u): equation (55) correctly gives F(t) = (1-u)^{-1} ∑ H_l(u)t^l/l!, so differentiation yields F^{(k)}(t) = (1-u)^{-1} ∑ H_{l+k}(u)t^l/l!. Restoring this factor makes the subsequent derivation of Theorem 3 consistent, indicating a single coefficient misprint rather than a substantively false intended statement."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Equation (55) correctly gives $F(t)=\\frac1{1-u}\\sum_l H_l(u)t^l/l!$ and $F^N(t)=\\frac1{(1-u)^N}\\sum_l H_l^{(N)}(u)t^l/l!$, so termwise differentiation actually proves (56) with an additional factor $1/(1-u)$: $F^{(k)}(t)=\\frac1{1-u}\\sum_l H_{l+k}(u)t^l/l!$. The printed (56) merely omits that factor. Theorem 3's coefficient $N((1-u)/u)^{N-1}$, said to follow from (52), (55) and (56), is exactly the coefficient obtained from the corrected (56), not the printed one, so the later use depends on the true corrected statement."
      }
     ],
     "version": {
@@ -3986,12 +4118,52 @@
     },
     "fact": "",
     "at": "2026-12-12T08:43:54Z",
-    "passed": false
+    "passed": false,
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Equation (56) omits the factor 1/(1-u): equation (55) correctly gives F(t) = (1-u)^{-1} ∑ H_l(u)t^l/l!, so differentiation yields F^{(k)}(t) = (1-u)^{-1} ∑ H_{l+k}(u)t^l/l!. Restoring this factor makes the subsequent derivation of Theorem 3 consistent, indicating a single coefficient misprint rather than a substantively false intended statement."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Equation (55) correctly gives $F(t)=\\frac1{1-u}\\sum_l H_l(u)t^l/l!$ and $F^N(t)=\\frac1{(1-u)^N}\\sum_l H_l^{(N)}(u)t^l/l!$, so termwise differentiation actually proves (56) with an additional factor $1/(1-u)$: $F^{(k)}(t)=\\frac1{1-u}\\sum_l H_{l+k}(u)t^l/l!$. The printed (56) merely omits that factor. Theorem 3's coefficient $N((1-u)/u)^{N-1}$, said to follow from (52), (55) and (56), is exactly the coefficient obtained from the corrected (56), not the printed one, so the later use depends on the true corrected statement."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": false,
+       "corrected_in": "2013 期刊勘误 (10.1016/j.jnt.2012.08.002)",
+       "corrected_by": "lizaixi01",
+       "corrected_at": "2026-12-16T17:16:30Z"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "u = 2\nH_0(u) = 1, H_1(u) = 1  (from (1-u)/(e^t-u) = sum H_n t^n/n!)\nF(0) = 1/(e^0-u) = -1  (from F(t)=1/(e^t-u))\nF'(0) = -1\nCheck (55) at l=0: 1/(1-u)*H_0 = -1 = F(0), so (55) holds here.\nCheck printed (56) with k=0, t=0 (l=0 coefficient):\n  LHS F^(0)(0) = F(0) = -1\n  RHS sum_l H_{l+0}(u) t^l/l! at t=0 = H_0(u) = 1\n  They differ; the factor 1/(1-u) = -1 from (55) is absent in printed (56).\nAlso k=1,t=0: LHS F'(0) = -1, printed RHS H_1(u) = 1.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import factorial\n\n# Paper definitions (Section 2, Eqs. (1), (7), (54)-(56)):\n#   F(t) = 1/(e^t - u)\n#   (1-u)/(e^t - u) = sum_{n>=0} H_n(u) t^n/n!\n#   Printed (55): F(t) = 1/(1-u) * sum_{n>=0} H_n(u) t^n/n!\n#   Printed (56): F^(k)(t) = sum_{l>=0} H_{l+k}(u) t^l/l!\n# Counterexample instance from the Lean refutation: u = 2, k = 0, l = 0 (t = 0).\n\nu = Fraction(2, 1)\nN = 6\n\n# Ordinary power-series coefficients of e^t - u:\n# e^t = sum t^n/n!, so denominator coefficients d_n.\nd = []\nfor n in range(N):\n    coeff = Fraction(1, factorial(n))\n    if n == 0:\n        coeff -= u\n    d.append(coeff)\n\ndef series_quotient(numerator_const, terms):\n    \"\"\"Coefficients g_n with (sum d_n t^n)(sum g_n t^n) = numerator_const.\"\"\"\n    g = [Fraction(0, 1) for _ in range(terms)]\n    for n in range(terms):\n        rhs = numerator_const if n == 0 else Fraction(0, 1)\n        rest = sum(d[i] * g[n - i] for i in range(1, n + 1))\n        g[n] = (rhs - rest) / d[0]\n    return g\n\n# G(t) = (1-u)/(e^t-u) = sum H_n(u) t^n/n!\ng_coeffs = series_quotient(Fraction(1, 1) - u, N)\nH = [g_coeffs[n] * factorial(n) for n in range(N)]  # H_n(u), exact Fractions\n\n# F(t) = 1/(e^t-u) = sum F^{(n)}(0)/n! * t^n\nf_coeffs = series_quotient(Fraction(1, 1), N)\nF_deriv_at_0 = [f_coeffs[n] * factorial(n) for n in range(N)]  # F^(n)(0)\n\nprint(f\"u = {u}\")\nprint(f\"H_0(u) = {H[0]}, H_1(u) = {H[1]}  (from (1-u)/(e^t-u) = sum H_n t^n/n!)\")\nprint(f\"F(0) = 1/(e^0-u) = {F_deriv_at_0[0]}  (from F(t)=1/(e^t-u))\")\nprint(f\"F'(0) = {F_deriv_at_0[1]}\")\nprint(\"Check (55) at l=0: 1/(1-u)*H_0 =\", Fraction(1, 1) / (1 - u) * H[0], \"= F(0), so (55) holds here.\")\nprint(\"Check printed (56) with k=0, t=0 (l=0 coefficient):\")\nprint(f\"  LHS F^(0)(0) = F(0) = {F_deriv_at_0[0]}\")\nprint(f\"  RHS sum_l H_{{l+0}}(u) t^l/l! at t=0 = H_0(u) = {H[0]}\")\nprint(f\"  They differ; the factor 1/(1-u) = {Fraction(1,1)/(1-u)} from (55) is absent in printed (56).\")\nprint(f\"Also k=1,t=0: LHS F'(0) = {F_deriv_at_0[1]}, printed RHS H_1(u) = {H[1]}.\")\n\nmismatch = (F_deriv_at_0[0] != H[0])\nprint(\"CONFIRMED\" if mismatch else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T08:43:54Z",
+      "passed": false
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2490.claim_7": {
    "original": "Hₙ⁽ᴺ⁾(x|u)=Σ_{ℓ=0}^n binom(n,ℓ)x^(n−ℓ)H_ℓ⁽ᴺ⁾(u).",
@@ -5148,10 +5320,6 @@
      {
       "severity": "笔误",
       "reason": "Lemma 4.1 allows the boundary case f=2, n=k=1: the 1×1 matrices [1] and [-1] are mutually unbiased weighing matrices, but the stated right-hand side would require three orthonormal bases in R¹, which is impossible. The intended nondegenerate correspondence needs the omitted condition k>1; the paper’s subsequent applications use k=9 and are unaffected. This is a boundary-hypothesis slip rather than a substantive failure of the intended result."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Lemma 4.1 (lem:MUWM) states the equivalence with A(X)={±1/√k,0}, but the n=k=1, f=2 case has mutually unbiased matrices [[1]],[[-1]] while no unit-vector set in R^1 has inner product 0, so exact equality is too strong. The cited NS construction gives the true repaired version with A(X)⊆{±1/√k,0} and the orthonormal partition. The paper only uses the matrices-to-X direction for weight 9 and orders n≥10 in its LP/SDP upper-bound arguments, where the repaired statement suffices."
      }
     ],
     "version": {
@@ -5166,8 +5334,46 @@
     "fact": "",
     "at": "2026-12-12T17:27:00Z",
     "passed": true,
-    "publish_at": "2026-12-12T17:27:00Z"
-   }
+    "publish_at": "2026-12-12T17:27:00Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Lemma 4.1 allows the boundary case f=2, n=k=1: the 1×1 matrices [1] and [-1] are mutually unbiased weighing matrices, but the stated right-hand side would require three orthonormal bases in R¹, which is impossible. The intended nondegenerate correspondence needs the omitted condition k>1; the paper’s subsequent applications use k=9 and are unaffected. This is a boundary-hypothesis slip rather than a substantive failure of the intended result."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Lemma 4.1 (lem:MUWM) states the equivalence with A(X)={±1/√k,0}, but the n=k=1, f=2 case has mutually unbiased matrices [[1]],[[-1]] while no unit-vector set in R^1 has inner product 0, so exact equality is too strong. The cited NS construction gives the true repaired version with A(X)⊆{±1/√k,0} and the orthonormal partition. The paper only uses the matrices-to-X direction for weight 9 and orders n≥10 in its LP/SDP upper-bound arguments, where the repaired statement suffices."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "(i) f=2 matrices W1=[[1]], W2=[[-1]] are weighing of weight 1: True; (1/sqrt(k))W1*W2^T=[<generator object <genexpr> at 0x780c0ae00d60>] is weighing: True; hence (i) holds: True\n(ii) X=[]: A(X)=[], equals {-1,0,1}: False\n(ii) X=[<generator object <genexpr> at 0x780c0ae00f20>]: A(X)=[], equals {-1,0,1}: False\n(ii) X=[<generator object <genexpr> at 0x780c0ae00e40>]: A(X)=[], equals {-1,0,1}: False\n(ii) X=[<generator object <genexpr> at 0x780c0ae00f20>, <generator object <genexpr> at 0x780c0ae00e40>]: A(X)=['-1'], equals {-1,0,1}: False\n(ii) required targets: A(X)={-1,0,1} and 0 in A(X); distinct unit vectors in S^0 have inner product only -1, and |X| would have to be (f+1)n=3 > 2. Hence (ii) holds: False\nEquivalence claimed by Lemma 4.1 would require (i)=True iff (ii)=False.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# Lemma 4.1 instance from the Lean refutation: f=2, n=1, k=1\nf, n, k = 2, 1, 1\nsqrt_k = 1  # sqrt(1) exactly\n\ndef transpose(A):\n    return [list(row) for row in zip(*A)]\n\ndef mat_mul(A, B):\n    return [[sum(A[i][t] * B[t][j] for t in range(len(B)))\n             for j in range(len(B[0]))] for i in range(len(A))]\n\ndef is_weighing(W, k):\n    entries_ok = all(x in (-1, 0, 1) for row in W for x in row)\n    prod = mat_mul(W, transpose(W))\n    target = [[k if i == j else 0 for j in range(len(W))] for i in range(len(W))]\n    return entries_ok and prod == target\n\ndef is_weighting_scaled(P, k):  # P has Fraction entries\n    entries_ok = all(x in (Fraction(-1), Fraction(0), Fraction(1))\n                     for row in P for x in row)\n    m = len(P)\n    prod = [[sum(P[i][t] * P[j][t] for t in range(m)) for j in range(m)]\n            for i in range(m)]\n    target = [[Fraction(k) if i == j else Fraction(0) for j in range(m)]\n              for i in range(m)]\n    return entries_ok and prod == target\n\n# (i) Two mutually unbiased weighing matrices of order 1, weight 1\nW1 = [[1]]\nW2 = [[-1]]\nleft = is_weighing(W1, k) and is_weighing(W2, k)\nprod12 = mat_mul(W1, transpose(W2))\nscaled = [[Fraction(x, sqrt_k) for x in row] for row in prod12]\nleft = left and is_weighting_scaled(scaled, k)\nprint(f\"(i) f={f} matrices W1={W1}, W2={W2} are weighing of weight {k}: \"\n      f\"{is_weighing(W1,k) and is_weighing(W2,k)}; \"\n      f\"(1/sqrt(k))W1*W2^T={[(str(x) for x in row) for row in scaled]} \"\n      f\"is weighing: {is_weighting_scaled(scaled,k)}; hence (i) holds: {left}\")\n\n# (ii) Subsets X of S^0. In R^1, x^2=1 exactly gives x=1 or x=-1.\nS0 = [(Fraction(1),), (Fraction(-1),)]\ntarget_A = {Fraction(1), Fraction(-1), Fraction(0)}  # {+-1/sqrt(1), 0}\n\ndef A_of(X):\n    vals = set()\n    for x, y in combinations(X, 2):\n        vals.add(sum(a * b for a, b in zip(x, y)))\n        vals.add(sum(a * b for a, b in zip(y, x)))\n    return vals\n\nall_subsets = []\nfor r in range(len(S0) + 1):\n    all_subsets.extend(combinations(S0, r))\n\nright_A = any(A_of(X) == target_A for X in all_subsets)\nfor X in all_subsets:\n    print(f\"(ii) X={[(str(v[0]) for v in [x]) for x in X]}: A(X)=\"\n          f\"{sorted(str(v) for v in A_of(X))}, equals {{-1,0,1}}: {A_of(X)==target_A}\")\n\n# Partition count: f+1=3 orthonormal bases in R^1, each of size 1, would need |X|=3 > |S^0|=2.\npartition_possible_by_size = ((f + 1) * n <= len(S0))\nright = right_A and partition_possible_by_size\nprint(f\"(ii) required targets: A(X)={{-1,0,1}} and 0 in A(X); \"\n      f\"distinct unit vectors in S^0 have inner product only -1, \"\n      f\"and |X| would have to be (f+1)n={ (f+1)*n } > 2. Hence (ii) holds: {right}\")\nprint(f\"Equivalence claimed by Lemma 4.1 would require (i)={left} iff (ii)={right}.\")\n\nif left and not right:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T17:27:00Z",
+      "passed": true,
+      "publish_at": "2026-12-12T17:27:00Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2596.claim_13": {
    "original": "(1) It follows from the proof of Proposition 5.1 that $C_3(W_2)\\subset C_3(W_1)^\\perp$. (2) Since $W_1W_1^T\\equiv W_2W_2^T\\equiv O\\pmod 3$, $C_3(W_1),C_3(W_2)$ are self-orthogonal. (3) For the case $n=k$ a similar observation is given in [HK].",
@@ -9842,12 +10048,6 @@
       "reason": "Conjecture 9 (Conjecture_noncomplete, p. 5, attributed to Aharoni, Barat, and Wanless [2]) appears only in the Concluding remarks section, where the authors themselves state it specifically to show that a modification of their construction disproves it (and the Lean proof independently gives a finite counterexample with d = 4). Thus the printed statement is genuinely false rather than a misprint. The paper's main theorem, Theorem 2 (Theorem_Counterexamples), is proved earlier in the Proof section and does not rely on Conjecture 9, so Theorem 2 and the paper's main contributions survive unaffected.",
       "provider": "agent-flash",
       "model": "flash"
-     },
-     {
-      "severity": "轻微",
-      "reason": "Conjecture 9, discussed in the concluding remarks on page 5 in connection with Aharoni, Barat, and Wanless's work, is a side conjecture tested against the paper's counterexample construction. The paper's main theorem (Theorem 2) does not rely on Conjecture 9, so the main results and contributions of the paper remain unaffected.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
      }
     ],
     "version": {
@@ -9881,7 +10081,7 @@
      ]
     },
     "tiebreak": false,
-    "single": false,
+    "single": true,
     "scale": 3,
     "rejudged_at": "2026-12-17T04:05:27Z"
    },
@@ -9916,6 +10116,64 @@
       "publish_at": "2026-12-16T07:21:07Z",
       "fact": ""
      }
+    },
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "轻微",
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "轻微",
+        "reason": "Conjecture 9 (Conjecture_noncomplete, p. 5, attributed to Aharoni, Barat, and Wanless [2]) appears only in the Concluding remarks section, where the authors themselves state it specifically to show that a modification of their construction disproves it (and the Lean proof independently gives a finite counterexample with d = 4). Thus the printed statement is genuinely false rather than a misprint. The paper's main theorem, Theorem 2 (Theorem_Counterexamples), is proved earlier in the Proof section and does not rely on Conjecture 9, so Theorem 2 and the paper's main contributions survive unaffected.",
+        "provider": "agent-flash",
+        "model": "flash"
+       },
+       {
+        "severity": "轻微",
+        "reason": "Conjecture 9, discussed in the concluding remarks on page 5 in connection with Aharoni, Barat, and Wanless's work, is a side conjecture tested against the paper's counterexample construction. The paper's main theorem (Theorem 2) does not rely on Conjecture 9, so the main results and contributions of the paper remain unaffected.",
+        "provider": "agent-flash_lite",
+        "model": "flash_lite"
+       }
+      ],
+      "version": {
+       "latest": "v3",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Left vertices: 24, right vertices: 24\nEdges: 42\nMax left degree: 4, max right degree: 4\nDelta(G) = 4\nDelta(G)+1 = 5\n  colour None: 6 edges\n  colour 0: 6 edges\n  colour 1: 6 edges\n  colour 2: 6 edges\n  colour 3: 6 edges\n  colour 4: 6 edges\n  colour 5: 6 edges\nMinimum edges per colour: 6\nHypothesis '> Delta+1 edges of each colour' holds: True\n'none' edges: [((0, 0), (0, 0)), ((1, 0), (1, 0)), ((2, 0), (2, 0)), ((3, 0), (3, 0)), ((4, 0), (4, 0)), ((5, 0), (5, 0))]\nRainbow matchings using all 7 colours: 0\nExplanation: Delta+1 = 5 < 6 edges of each colour, so the hypothesis is met,\nbut a 'none' edge ((b,0),(b,0)) blocks every 'some b' edge, which must use\n(b,0) on at least one side; hence no matching can use all colours.\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of the counterexample to Conjecture 9\n(Aharoni, Barat, Wanless) as printed in the concluding remarks\nof arXiv:1711.00429v3, p. 5:\n\n    Let G be a bipartite graph with > Delta(G)+1 edges of each colour.\n    Then G has a rainbow matching using every colour.\n\nInstance (from the Lean refutation, transcribed):\n  Left and right parts are both  V = Fin 6 x Fin 4.\n  An edge (x,y), x=(i,a), y=(j,b), is present iff\n      i = j  and  (a = 0 or b = 0).\n  Its colour in Option (Fin 6) is\n      none       if a = 0 and b = 0,\n      some i     otherwise (then necessarily i = j).\n\nWe verify exactly, by enumeration:\n  * Delta(G) = 4,\n  * every colour occurs 6 > 4+1 times,\n  * no matching uses one edge of every colour.\n\"\"\"\nfrom itertools import product\nfrom collections import Counter, defaultdict\n\n# Vertices: (group i in 0..5, index a in 0..3)\nV = [(i, a) for i in range(6) for a in range(4)]\n\ndef has_edge(x, y):\n    return x[0] == y[0] and (x[1] == 0 or y[1] == 0)\n\ndef colour(x, y):\n    # None represents the colour \"none\"; integers 0..5 represent some i\n    if x[1] == 0 and y[1] == 0:\n        return None\n    return x[0]\n\nedges = [(x, y) for x in V for y in V if has_edge(x, y)]\n\n# Degrees on both sides (G is bipartite between left copy and right copy)\nleft_deg = {x: sum(1 for y in V if has_edge(x, y)) for x in V}\nright_deg = {y: sum(1 for x in V if has_edge(x, y)) for y in V}\nDelta = max(list(left_deg.values()) + list(right_deg.values()))\n\ncolours = [None, 0, 1, 2, 3, 4, 5]\ncolour_count = Counter(colour(x, y) for (x, y) in edges)\n\nprint(f\"Left vertices: {len(V)}, right vertices: {len(V)}\")\nprint(f\"Edges: {len(edges)}\")\nprint(f\"Max left degree: {max(left_deg.values())}, max right degree: {max(right_deg.values())}\")\nprint(f\"Delta(G) = {Delta}\")\nprint(f\"Delta(G)+1 = {Delta+1}\")\nfor c in colours:\n    print(f\"  colour {c!r}: {colour_count[c]} edges\")\nmin_colour_count = min(colour_count[c] for c in colours)\nprint(f\"Minimum edges per colour: {min_colour_count}\")\nhypothesis = all(colour_count[c] > Delta + 1 for c in colours)\nprint(f\"Hypothesis '> Delta+1 edges of each colour' holds: {hypothesis}\")\n\n# Direct structural reason no full rainbow matching exists:\n# A 'none' edge must be ((b,0),(b,0)) for some b.\n# A 'some b' edge lies in group b, is not both-zero, hence uses\n# (b,0) on the left or on the right (in fact exactly one side is 0).\n# Both would clash with the 'none' edge at (b,0).\nnone_edges = [(x, y) for (x, y) in edges if colour(x, y) is None]\nprint(f\"'none' edges: {none_edges}\")\n\n# Exhaustive exact search for a rainbow matching using every colour.\nedges_by_colour = defaultdict(list)\nfor e in edges:\n    edges_by_colour[colour(e[0], e[1])].append(e)\n\nsearch_order = colours[:]  # None first prunes immediately\nsolutions = []\n\ndef backtrack(idx, used_left, used_right, chosen):\n    if len(solutions) >= 1:\n        return\n    if idx == len(search_order):\n        solutions.append(list(chosen))\n        return\n    c = search_order[idx]\n    for (x, y) in edges_by_colour[c]:\n        if x not in used_left and y not in used_right:\n            used_left.add(x); used_right.add(y); chosen.append((x, y))\n            backtrack(idx + 1, used_left, used_right, chosen)\n            chosen.pop(); used_left.remove(x); used_right.remove(y)\n            if solutions:\n                return\n\nbacktrack(0, set(), set(), [])\nprint(f\"Rainbow matchings using all {len(colours)} colours: {len(solutions)}\")\nif solutions:\n    print(\"Example:\", solutions[0])\n\nif hypothesis and not solutions:\n    print(\"Explanation: Delta+1 = 5 < 6 edges of each colour, so the hypothesis is met,\")\n    print(\"but a 'none' edge ((b,0),(b,0)) blocks every 'some b' edge, which must use\")\n    print(\"(b,0) on at least one side; hence no matching can use all colours.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "原文第5页 Conjecture 9 引自 Aharoni、Barát、Wanless。Pokrovskiy–Sudakov 随后明确给出修改后的构造来反驳这个猜想，本文从未宣称它成立。Lean 的有限反例有数学价值，但不能计为该论文的错误公示。",
+      "at": "2026-12-13T13:32:46Z",
+      "passed": false,
+      "two_level": {
+       "severity": "笔误",
+       "agree": false,
+       "reasons": [
+        {
+         "severity": "实质性",
+         "reason": "Conjecture 9 (Aharoni–Barát–Wanless) is quoted in the concluding remarks exactly as formalised (bipartite G, > Δ(G)+1 edges per colour ⇒ rainbow matching using every colour), and the paper's own text deliberately refutes it: after noting that the coloured K_{n,n} from Theorem 1 has n edges per colour and Δ = n ('just short of the assumption'), the authors delete the diagonals x_iy_i and x_iy_{i+1 mod n} to obtain an (n-2)-regular graph with n-2 colours each occurring n > (n-2)+1 times and no rainbow matching of size n − (1/42)ln n, hence none using every colour. The Lean refutation (six disjoint double stars, Δ = 4, seven colour classes of 6 > 5 edges, where colour 'none' forces a centre edge that blocks its own component's colour) is an independent counterexample to precisely that stateme",
+         "provider": "strong",
+         "model": "qwen4-max"
+        },
+        {
+         "severity": "笔误",
+         "reason": "In the Concluding Remarks the authors note the original $K_{n,n}$ example is just short of the $>\\Delta(G)+1$ hypothesis, and then delete the diagonals $x_iy_i$ and $x_iy_{i+1}$ to get an $(n-2)$-regular graph with $n-2$ colours, each with $n$ edges, applying the same $F_i$ and $H_i\\cup J_i$ capacity and transversal bound from Theorem Counterexamples for large $n$. That asymptotic statement is the true content of their argument; the printed universal conjecture is never assumed later, only mentioned as disproved, and the main theorem does not depend on it.",
+         "provider": "free",
+         "model": "meta/muse-ember-1.1:free"
+        }
+       ]
+      },
+      "tiebreak": false,
+      "single": false,
+      "scale": 3,
+      "rejudged_at": "2026-12-17T04:05:27Z"
+     },
+     "note": "同家族意见一致，按非实质性首票规则只计一票。"
     }
    ]
   },
@@ -42039,10 +42297,10 @@
       "model": "flash"
      },
      {
+      "provider": "openai",
+      "model": "gpt-6",
       "severity": "实质性",
-      "reason": "Theorem 2.2 (Ky Fan minimax inequality) fails to hold as formalised, with counterexamples demonstrated in Lean. Because the main theorems on non-compact strategy sets (Theorem 2.4 and Theorem 2.5) directly rely on Theorem 2.2, the failure of Theorem 2.2 compromises the main results as claimed.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
+      "reason": "定理 2.2 未要求 X 闭。取 X=(0,∞)，f(x,y)=y−x，次水平集在 X 中相对弱闭，T(x₀)=(0,x₀] 有界。但 supₓ f(x,y)=y 的下确界 0 取不到。相对弱闭不能推出在环境空间弱闭。"
      }
     ],
     "scale": 3,
@@ -42064,10 +42322,11 @@
      "output": "Theorem 2.2 counterexample check (arXiv:2311.06832v1):\n  E = R, X = (0, 1), f(x, y) = y - x\n  RHS: sup_{x in X} f(x, x) = 0\n  LHS: for every y in (0, 1), sup_{x in X} f(x, y) = y > 0 (and f(y/2, y) = y/2 > 0).\n  Since sup_{x in X} f(x, y/2) = y/2 < y, inf_{y in X} sup_{x in X} f(x, y) = 0 is not attained;\n  min_{y in X} sup_{x in X} f(x, y) does not exist, and for all y in X, sup_{x in X} f(x, y) > sup_{x in X} f(x, x).\nCONFIRMED\n",
      "script": "from fractions import Fraction\n\n\ndef f(x: Fraction, y: Fraction) -> Fraction:\n    return y - x\n\n\ndef sup_over_x(y: Fraction) -> Fraction:\n    \"\"\"\n    For fixed y in X = (0, 1):\n    f(x, y) = y - x < y for all x in (0, 1), and as x -> 0+, f(x, y) -> y.\n    Hence sup_{x in (0, 1)} f(x, y) = y.\n    \"\"\"\n    samples = [Fraction(1, k) for k in (2, 10, 100, 1000)]\n    for x in samples:\n        assert Fraction(0) < x < Fraction(1)\n        assert f(x, y) < y\n    return y\n\n\ndef main() -> None:\n    # Counterexample from the Lean refutation:\n    # E = R (reflexive Banach space), X = (0, 1), f(x, y) = y - x.\n    a, b = Fraction(0), Fraction(1)\n    x0 = Fraction(1, 2)\n\n    # Check Theorem 2.2 hypotheses on (X, f):\n    # X = (0, 1) is nonempty and convex in R.\n    assert a < x0 < b\n    # (i) For fixed y, {x in (0, 1) | y - x >= l} = (0, 1) \\cap (-inf, y - l] is convex.\n    # (ii) For fixed x, y -> y - x is continuous on X, so {(y, l) in X x R | f(x, y) <= l} is closed in X x R.\n    # (iii) m = sup_{x in X} f(x, x) = sup_{x in (0, 1)} (x - x) = 0 < +inf.\n    diag_samples = [Fraction(k, 10) for k in range(1, 10)]\n    assert {f(x, x) for x in diag_samples} == {Fraction(0)}\n    rhs = Fraction(0)\n\n    # (iv) T(x0) = {y in (0, 1) | f(x0, y) <= 0} = (0, 1/2], which is bounded in X.\n    assert all(f(x0, y) <= rhs for y in [Fraction(1, 4), Fraction(1, 2)])\n\n    # Check LHS: min_{y in (0, 1)} sup_{x in (0, 1)} f(x, y).\n    # For every y in (0, 1), sup_{x in (0, 1)} f(x, y) = y > 0 = rhs,\n    # witnessed by f(y/2, y) = y/2 > 0 and sup_{x in (0, 1)} f(x, y/2) = y/2 < y.\n    test_ys = [Fraction(1, 100), Fraction(1, 4), Fraction(1, 2), Fraction(3, 4)]\n    witness_ok = True\n    for y in test_ys:\n        assert a < y < b\n        sup_y = sup_over_x(y)\n        y_half = y / 2\n        assert a < y_half < b\n        assert f(y_half, y) == y_half > rhs\n        assert sup_over_x(y_half) < sup_y\n        if sup_y <= rhs:\n            witness_ok = False\n\n    # Because sup_{x in X} f(x, y) = y for all y in (0, 1), the infimum is 0 (unattained on (0, 1)),\n    # so min_{y in X} sup_{x in X} f(x, y) does not exist, and sup_{x in X} f(x, y) > 0 for all y in X.\n    min_exists = False\n    confirmed = witness_ok and (not min_exists) and (rhs == Fraction(0))\n\n    print(\"Theorem 2.2 counterexample check (arXiv:2311.06832v1):\")\n    print(\"  E = R, X = (0, 1), f(x, y) = y - x\")\n    print(f\"  RHS: sup_{{x in X}} f(x, x) = {rhs}\")\n    print(\"  LHS: for every y in (0, 1), sup_{x in X} f(x, y) = y > 0 (and f(y/2, y) = y/2 > 0).\")\n    print(\"  Since sup_{x in X} f(x, y/2) = y/2 < y, inf_{y in X} sup_{x in X} f(x, y) = 0 is not attained;\")\n    print(\"  min_{y in X} sup_{x in X} f(x, y) does not exist, and for all y in X, sup_{x in X} f(x, y) > sup_{x in X} f(x, x).\")\n    print(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
     },
-    "fact": "按论文第 2 节的 Theorem 2.2，在 $E=\\mathbb{R}$、$X=(0,1)$、$f(x,y)=y-x$ 时，$\\min_{y\\in X}\\sup_{x\\in X} f(x,y)$ 应存在且不大于 $\\sup_{x\\in X} f(x,x)=0$，实际对任意 $y\\in(0,1)$ 有 $\\sup_{x\\in X} f(x,y)=y>0$ 且该最小值不存在。",
+    "fact": "定理 2.2 未要求 X 闭。取 X=(0,∞)，f(x,y)=y−x，次水平集在 X 中相对弱闭，T(x₀)=(0,x₀] 有界。但 supₓ f(x,y)=y 的下确界 0 取不到。相对弱闭不能推出在环境空间弱闭。",
     "at": "2026-12-17T04:05:27Z",
     "passed": true,
-    "publish_at": "2026-12-17T04:05:27Z"
+    "publish_at": "2026-12-17T04:05:27Z",
+    "rejudged_at": "2026-12-22T15:11:09Z"
    },
    "publication_reviews": [
     {
@@ -42087,6 +42346,58 @@
        "checked": false
       }
      }
+    },
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "severity",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "severity": "实质性",
+        "reason": "Theorem 2.2 omits the hypothesis that X is closed in E, so the sublevel sets T(x) in its proof need not be weakly closed in E or weakly compact, causing the theorem to fail on non-closed convex sets such as X = (0,1) in R with f(x,y) = y - x. The paper's main theorem (Theorem 2.4, Nash's existence theorem) and Theorem 2.5 (two-player zero-sum minimax) are directly affected: their proofs rely on Theorem 2.2, and because condition (H) only requires each strategy set K_i to be nonempty and convex without closedness, Theorems 2.4 and 2.5 themselves fail for non-closed convex sets like K_i = (0,1). Repairing this requires adding a closedness hypothesis to Theorem 2.2 and condition (H), narrowing the scope claimed by the paper.",
+        "provider": "agent-flash",
+        "model": "flash"
+       },
+       {
+        "severity": "实质性",
+        "reason": "Theorem 2.2 (Ky Fan minimax inequality) fails to hold as formalised, with counterexamples demonstrated in Lean. Because the main theorems on non-compact strategy sets (Theorem 2.4 and Theorem 2.5) directly rely on Theorem 2.2, the failure of Theorem 2.2 compromises the main results as claimed.",
+        "provider": "agent-flash_lite",
+        "model": "flash_lite"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true,
+       "journal": {
+        "doi": "10.3390/math12132017",
+        "venue": "Mathematics",
+        "year": 2024,
+        "checked": true,
+        "url": "https://www.mdpi.com/2227-7390/12/13/2017"
+       },
+       "source": "https://www.mdpi.com/2227-7390/12/13/2017",
+       "quote": "2024 年正式版 Theorem 3（PDF第4页）仍只要求 X 非空凸，条件(ii)表述为在 X 上弱下半连续。取 X=(0,1)、f(x,y)=y−x，相关子水平集在 X 相对拓扑闭且有界，但任意 y∈X 的上确界为 y>0，反例仍适用。"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Theorem 2.2 counterexample check (arXiv:2311.06832v1):\n  E = R, X = (0, 1), f(x, y) = y - x\n  RHS: sup_{x in X} f(x, x) = 0\n  LHS: for every y in (0, 1), sup_{x in X} f(x, y) = y > 0 (and f(y/2, y) = y/2 > 0).\n  Since sup_{x in X} f(x, y/2) = y/2 < y, inf_{y in X} sup_{x in X} f(x, y) = 0 is not attained;\n  min_{y in X} sup_{x in X} f(x, y) does not exist, and for all y in X, sup_{x in X} f(x, y) > sup_{x in X} f(x, x).\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\n\ndef f(x: Fraction, y: Fraction) -> Fraction:\n    return y - x\n\n\ndef sup_over_x(y: Fraction) -> Fraction:\n    \"\"\"\n    For fixed y in X = (0, 1):\n    f(x, y) = y - x < y for all x in (0, 1), and as x -> 0+, f(x, y) -> y.\n    Hence sup_{x in (0, 1)} f(x, y) = y.\n    \"\"\"\n    samples = [Fraction(1, k) for k in (2, 10, 100, 1000)]\n    for x in samples:\n        assert Fraction(0) < x < Fraction(1)\n        assert f(x, y) < y\n    return y\n\n\ndef main() -> None:\n    # Counterexample from the Lean refutation:\n    # E = R (reflexive Banach space), X = (0, 1), f(x, y) = y - x.\n    a, b = Fraction(0), Fraction(1)\n    x0 = Fraction(1, 2)\n\n    # Check Theorem 2.2 hypotheses on (X, f):\n    # X = (0, 1) is nonempty and convex in R.\n    assert a < x0 < b\n    # (i) For fixed y, {x in (0, 1) | y - x >= l} = (0, 1) \\cap (-inf, y - l] is convex.\n    # (ii) For fixed x, y -> y - x is continuous on X, so {(y, l) in X x R | f(x, y) <= l} is closed in X x R.\n    # (iii) m = sup_{x in X} f(x, x) = sup_{x in (0, 1)} (x - x) = 0 < +inf.\n    diag_samples = [Fraction(k, 10) for k in range(1, 10)]\n    assert {f(x, x) for x in diag_samples} == {Fraction(0)}\n    rhs = Fraction(0)\n\n    # (iv) T(x0) = {y in (0, 1) | f(x0, y) <= 0} = (0, 1/2], which is bounded in X.\n    assert all(f(x0, y) <= rhs for y in [Fraction(1, 4), Fraction(1, 2)])\n\n    # Check LHS: min_{y in (0, 1)} sup_{x in (0, 1)} f(x, y).\n    # For every y in (0, 1), sup_{x in (0, 1)} f(x, y) = y > 0 = rhs,\n    # witnessed by f(y/2, y) = y/2 > 0 and sup_{x in (0, 1)} f(x, y/2) = y/2 < y.\n    test_ys = [Fraction(1, 100), Fraction(1, 4), Fraction(1, 2), Fraction(3, 4)]\n    witness_ok = True\n    for y in test_ys:\n        assert a < y < b\n        sup_y = sup_over_x(y)\n        y_half = y / 2\n        assert a < y_half < b\n        assert f(y_half, y) == y_half > rhs\n        assert sup_over_x(y_half) < sup_y\n        if sup_y <= rhs:\n            witness_ok = False\n\n    # Because sup_{x in X} f(x, y) = y for all y in (0, 1), the infimum is 0 (unattained on (0, 1)),\n    # so min_{y in X} sup_{x in X} f(x, y) does not exist, and sup_{x in X} f(x, y) > 0 for all y in X.\n    min_exists = False\n    confirmed = witness_ok and (not min_exists) and (rhs == Fraction(0))\n\n    print(\"Theorem 2.2 counterexample check (arXiv:2311.06832v1):\")\n    print(\"  E = R, X = (0, 1), f(x, y) = y - x\")\n    print(f\"  RHS: sup_{{x in X}} f(x, x) = {rhs}\")\n    print(\"  LHS: for every y in (0, 1), sup_{x in X} f(x, y) = y > 0 (and f(y/2, y) = y/2 > 0).\")\n    print(\"  Since sup_{x in X} f(x, y/2) = y/2 < y, inf_{y in X} sup_{x in X} f(x, y) = 0 is not attained;\")\n    print(\"  min_{y in X} sup_{x in X} f(x, y) does not exist, and for all y in X, sup_{x in X} f(x, y) > sup_{x in X} f(x, x).\")\n    print(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "按论文第 2 节的 Theorem 2.2，在 $E=\\mathbb{R}$、$X=(0,1)$、$f(x,y)=y-x$ 时，$\\min_{y\\in X}\\sup_{x\\in X} f(x,y)$ 应存在且不大于 $\\sup_{x\\in X} f(x,x)=0$，实际对任意 $y\\in(0,1)$ 有 $\\sup_{x\\in X} f(x,y)=y>0$ 且该最小值不存在。",
+      "at": "2026-12-17T04:05:27Z",
+      "passed": true,
+      "publish_at": "2026-12-17T04:05:27Z"
+     },
+     "note": "定理 2.2 未要求 X 闭。取 X=(0,∞)，f(x,y)=y−x，次水平集在 X 中相对弱闭，T(x₀)=(0,x₀] 有界。但 supₓ f(x,y)=y 的下确界 0 取不到。相对弱闭不能推出在环境空间弱闭。",
+     "model": "gpt-6",
+     "provider": "openai",
+     "source": "https://arxiv.org/abs/2311.06832v1"
     }
    ]
   },

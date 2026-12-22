@@ -2749,10 +2749,6 @@
      {
       "severity": "笔误",
       "reason": "Section 1.1 states that the expected number of edge components in the configuration model is exactly binom(n_1,2)/(m-1). For each pair of degree-1 vertices, their unique half-edges are matched with probability 1/(2m-1), so the correct denominator is 2m-1, not m-1. The Lean counterexample takes m=2 and n_1=4: the expected count is 2, whereas the printed formula gives 3. This is a single-constant slip, consistent with the paper’s subsequent asymptotic use of the expectation."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Section 1.1 states the expected number of edge components in the unconditioned configuration model is exactly \\(\\binom{n_1}{2}/(m-1)\\), but linearity of expectation gives probability \\(1/(2m-1)\\) for a given pair of degree-1 vertices to be matched, hence the true value is \\(\\binom{n_1}{2}/(2m-1)\\). This is only a constant-factor denominator typo: the paper later uses the claim qualitatively, e.g. that \\(n_1=\\omega(\\sqrt m)\\) yields an edge component whp, and in the optimality remark only that the expectation is \\(\\Omega(u_{edge})\\) with \\(u_{edge}=\\max(n_1-1,0)^2/m\\), both unaffected by the factor. No proof or later argument depends on the exact denominator \\(m-1\\)."
      }
     ],
     "version": {
@@ -2767,8 +2763,46 @@
     "fact": "",
     "at": "2026-12-12T08:29:20Z",
     "passed": true,
-    "publish_at": "2026-12-19T08:29:20Z"
-   }
+    "publish_at": "2026-12-19T08:29:20Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Section 1.1 states that the expected number of edge components in the configuration model is exactly binom(n_1,2)/(m-1). For each pair of degree-1 vertices, their unique half-edges are matched with probability 1/(2m-1), so the correct denominator is 2m-1, not m-1. The Lean counterexample takes m=2 and n_1=4: the expected count is 2, whereas the printed formula gives 3. This is a single-constant slip, consistent with the paper’s subsequent asymptotic use of the expectation."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Section 1.1 states the expected number of edge components in the unconditioned configuration model is exactly \\(\\binom{n_1}{2}/(m-1)\\), but linearity of expectation gives probability \\(1/(2m-1)\\) for a given pair of degree-1 vertices to be matched, hence the true value is \\(\\binom{n_1}{2}/(2m-1)\\). This is only a constant-factor denominator typo: the paper later uses the claim qualitatively, e.g. that \\(n_1=\\omega(\\sqrt m)\\) yields an edge component whp, and in the optimality remark only that the expectation is \\(\\Omega(u_{edge})\\) with \\(u_{edge}=\\max(n_1-1,0)^2/m\\), both unaffected by the factor. No proof or later argument depends on the exact denominator \\(m-1\\)."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n=4, m=2, degrees=[1, 1, 1, 1], n1=4\nfeasible witness edges=[(0, 1), (2, 3)], witness degrees=[1, 1, 1, 1]\nnumber of configuration-model matchings=3\none-edge component counts for matchings=[2, 2, 2], total=6\nactual expected number of one-edge components = 6/3 = 2\nprinted formula binom(n1,2)/(m-1) = binom(4,2)/1 = 6\nactual 2 != printed 6\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import comb\nfrom collections import Counter\n\n# Counterexample from the Lean refutation:\n# n = 4 vertices, m = 2 (half-edges 0,1,2,3 owned by 0,1,2,3),\n# degree sequence (1,1,1,1). It is feasible, e.g. edges (0,1) and (2,3).\nn = 4\nm = 2\nowner = [0, 1, 2, 3]  # half-edge a belongs to vertex owner[a]\n\ndegrees = [0] * n\nfor u in owner:\n    degrees[u] += 1\n\nassert sum(degrees) == 2 * m\nassert all(d > 0 for d in degrees)\nassert degrees == [1, 1, 1, 1]\n# feasibility witness: a simple graph with these degrees\nwitness_edges = [(0, 1), (2, 3)]\nwitness_degrees = [0] * n\nfor a, b in witness_edges:\n    witness_degrees[a] += 1\n    witness_degrees[b] += 1\nassert witness_degrees == degrees\n\nn1 = sum(1 for d in degrees if d == 1)\n\n\ndef generate_pairings(items):\n    \"\"\"Yield all perfect matchings of the given half-edges.\"\"\"\n    if not items:\n        yield []\n        return\n    a = items[0]\n    for i in range(1, len(items)):\n        b = items[i]\n        rest = items[1:i] + items[i + 1:]\n        for pairs in generate_pairings(rest):\n            yield [(a, b)] + pairs\n\n\ndef count_one_edge_components(pairs):\n    \"\"\"Count connected components (in vertices) having exactly one edge.\"\"\"\n    edges = [(owner[a], owner[b]) for a, b in pairs]\n    adjacency = {v: [] for v in range(n)}\n    for idx, (a, b) in enumerate(edges):\n        adjacency[a].append(b)\n        adjacency[b].append(a)\n\n    seen = set()\n    count = 0\n    for start in range(n):\n        if start in seen:\n            continue\n        stack = [start]\n        seen.add(start)\n        component = []\n        while stack:\n            v = stack.pop()\n            component.append(v)\n            for w in adjacency[v]:\n                if w not in seen:\n                    seen.add(w)\n                    stack.append(w)\n        comp_set = set(component)\n        edge_count = sum(1 for a, b in edges if a in comp_set and b in comp_set)\n        if edge_count == 1:\n            count += 1\n    return count\n\n\nmatchings = list(generate_pairings(list(range(2 * m))))\ncounts = [count_one_edge_components(pairs) for pairs in matchings]\ntotal = sum(counts)\nexpected = Fraction(total, len(matchings))\nprinted = Fraction(comb(n1, 2), m - 1)\n\nprint(f\"n={n}, m={m}, degrees={degrees}, n1={n1}\")\nprint(f\"feasible witness edges={witness_edges}, witness degrees={witness_degrees}\")\nprint(f\"number of configuration-model matchings={len(matchings)}\")\nprint(f\"one-edge component counts for matchings={counts}, total={total}\")\nprint(f\"actual expected number of one-edge components = {total}/{len(matchings)} = {expected}\")\nprint(f\"printed formula binom(n1,2)/(m-1) = binom({n1},2)/{m-1} = {printed}\")\nprint(f\"actual {expected} != printed {printed}\" if expected != printed else f\"actual {expected} == printed {printed}\")\nprint(\"CONFIRMED\" if expected != printed else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T08:29:20Z",
+      "passed": true,
+      "publish_at": "2026-12-19T08:29:20Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1739.claim_2": {
    "original": "\\(\\tau(H)=32\\) for each \\(H\\in C_4(u)\\) in \\(W'_5\\).",
@@ -2797,10 +2831,6 @@
      {
       "severity": "笔误",
       "reason": "In Section 4, the discussion after Eq. (17) gives τ(H)=4×3²−2−2=32 for H∈C₄(u), but the induced graph on [0,1,2,3] has 30 spanning trees, not 32. The author’s commented calculation immediately before Eq. (17) instead uses 4×3²−2−2×2=30, which also makes the displayed final value τ(W′₅)=722 arithmetically correct. This supports a dropped factor of 2 (and consequent incorrect constant 32), rather than a substantively false intended claim."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In Eq. EXM3 for $\\tau(W'_5)$ the authors use the $\\mathcal C_4(u)$ term as $5(4\\times3^2-2-2\\times2)=5\\cdot30$, yielding $722$, which is the correct value for e.g. $H$ on centre plus three consecutive rim vertices. The paragraph below Eq. (17) drops the factor $2$, writing $4\\times3^2-2-2=32$, but this erroneous $32$ is not used in the calculation or elsewhere; the equation itself uses $30$. Hence it is a typographical slip in the explanatory sentence, not a substantive dependence."
      }
     ],
     "version": {
@@ -2815,7 +2845,10 @@
     "fact": "",
     "at": "2026-12-12T06:05:52Z",
     "passed": true,
-    "publish_at": "2026-12-19T06:05:52Z"
+    "publish_at": "2026-12-19T06:05:52Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "second_hint": "- Lean encodes W'_5 with only two double spokes: endpointsW5 gives double edges from the centre 0 only to rim vertices 1 and 2, and single edges to rim vertices 3, 4 and 5 (12 edges total). The paper's W'_5, in Section 4 and Figure f3-1(c), is obtained from W_5 by adding a parallel edge to every edge incident with the central vertex, shown with two parallel spokes from u to each of the five rim vertices (15 edges total); consistently, the calculation of τ(W'_5) uses ∏_{v≠u} d(v)=4^5, i.e. degree 4 at every rim vertex. Thus the Lean graph whose induced subgraphs and spanning-tree counts are quant",
    "ai_equiv": {
@@ -2846,7 +2879,42 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Section 4, the discussion after Eq. (17) gives τ(H)=4×3²−2−2=32 for H∈C₄(u), but the induced graph on [0,1,2,3] has 30 spanning trees, not 32. The author’s commented calculation immediately before Eq. (17) instead uses 4×3²−2−2×2=30, which also makes the displayed final value τ(W′₅)=722 arithmetically correct. This supports a dropped factor of 2 (and consequent incorrect constant 32), rather than a substantively false intended claim."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In Eq. EXM3 for $\\tau(W'_5)$ the authors use the $\\mathcal C_4(u)$ term as $5(4\\times3^2-2-2\\times2)=5\\cdot30$, yielding $722$, which is the correct value for e.g. $H$ on centre plus three consecutive rim vertices. The paragraph below Eq. (17) drops the factor $2$, writing $4\\times3^2-2-2=32$, but this erroneous $32$ is not used in the calculation or elsewhere; the equation itself uses $30$. Hence it is a typographical slip in the explanatory sentence, not a substantive dependence."
+       }
+      ],
+      "version": {
+       "latest": "v3",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "W'_5: centre u=0, rim 1-2-3-4-5-1, each spoke doubled\nH vertex set S=[0, 1, 2, 3] (u plus rim vertices 1,2,3)\nremaining vertices G-S: [4, 5], induced edges in G-S: [(4, 5)]\nH in C_4(u) by paper definition: connected=True, G-S has no isolated vertex=True, so member=True\ninduced edges of H (with multiplicity): [(1, 2), (2, 3), (0, 1), (0, 1), (0, 2), (0, 2), (0, 3), (0, 3)]\nLaplacian of H in order [0, 1, 2, 3]: [[6, -2, -2, -2], [-2, 3, -1, 0], [-2, -1, 4, -1], [-2, 0, -1, 3]]\nKirchhoff cofactor determinant tau(H) = 30\nbrute-force spanning-tree enumeration tau(H) = 30\nprinted claim: tau(H) = 32 for each H in C_4(u) in W'_5\nactual tau(H) = 30, claimed value = 32\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\nfrom fractions import Fraction\nfrom itertools import combinations\n\n# Paper, Section 4: W'_5 is the wheel with rim vertices 1,2,3,4,5\n# in a cycle and centre u=0, with two parallel edges for every spoke.\n# C_4(u) consists of connected induced subgraphs H=G[S] with\n# u in S, |S|=4, and G-S having no isolated vertex.\n\ndef build_Wp5():\n    edges = []\n    rim = [1, 2, 3, 4, 5]\n    for i in range(5):\n        edges.append((rim[i], rim[(i + 1) % 5]))          # single rim edges\n    for v in rim:\n        edges.append((0, v))                              # double spokes\n        edges.append((0, v))\n    return list(range(6)), edges\n\ndef induced_edges(S, edges):\n    s = set(S)\n    return [e for e in edges if e[0] in s and e[1] in s]\n\ndef is_connected(S, edges):\n    S = list(S)\n    adj = {v: set() for v in S}\n    for a, b in edges:\n        if a in adj and b in adj:\n            adj[a].add(b)\n            adj[b].add(a)\n    seen = {S[0]}\n    stack = [S[0]]\n    while stack:\n        x = stack.pop()\n        for y in adj[x]:\n            if y not in seen:\n                seen.add(y)\n                stack.append(y)\n    return seen == set(S)\n\ndef no_isolated(S, edges):\n    S = set(S)\n    deg = {v: 0 for v in S}\n    for a, b in edges:\n        if a in S and b in S:\n            deg[a] += 1\n            deg[b] += 1\n    return all(deg[v] > 0 for v in S)\n\ndef det_fraction(mat):\n    n = len(mat)\n    A = [[Fraction(x) for x in row] for row in mat]\n    det = Fraction(1)\n    sign = 1\n    for i in range(n):\n        piv = None\n        for r in range(i, n):\n            if A[r][i] != 0:\n                piv = r\n                break\n        if piv is None:\n            return Fraction(0)\n        if piv != i:\n            A[i], A[piv] = A[piv], A[i]\n            sign = -sign\n        det *= A[i][i]\n        pv = A[i][i]\n        for r in range(i + 1, n):\n            if A[r][i] != 0:\n                factor = A[r][i] / pv\n                for c in range(i, n):\n                    A[r][c] -= factor * A[i][c]\n    return sign * det\n\ndef tau_kirchhoff(S, edges):\n    idx = {v: i for i, v in enumerate(S)}\n    n = len(S)\n    L = [[0] * n for _ in range(n)]\n    for a, b in edges:\n        i, j = idx[a], idx[b]\n        L[i][i] += 1\n        L[j][j] += 1\n        L[i][j] -= 1\n        L[j][i] -= 1\n    cofactor = [row[:-1] for row in L[:-1]]\n    d = det_fraction(cofactor)\n    assert d.denominator == 1\n    return int(d), L\n\ndef tau_bruteforce(S, edges):\n    # Parallel edges are distinct list entries; choose |S|-1 of them.\n    count = 0\n    for chosen in combinations(edges, len(S) - 1):\n        if is_connected(S, list(chosen)):\n            count += 1\n    return count\n\ndef main():\n    V, E = build_Wp5()\n    u = 0\n    # Instance from the refutation: S = [0,1,2,3], i.e. centre plus\n    # three consecutive rim vertices.\n    S = [0, 1, 2, 3]\n    H_edges = induced_edges(S, E)\n    remaining = [v for v in V if v not in S]\n\n    in_C4 = (\n        u in S and len(S) == 4\n        and is_connected(S, H_edges)\n        and no_isolated(remaining, E)\n    )\n\n    tau_det, L = tau_kirchhoff(S, H_edges)\n    tau_brute = tau_bruteforce(S, H_edges)\n    claimed = 32\n\n    print(\"W'_5: centre u=0, rim 1-2-3-4-5-1, each spoke doubled\")\n    print(f\"H vertex set S={S} (u plus rim vertices 1,2,3)\")\n    print(f\"remaining vertices G-S: {remaining}, induced edges in G-S: \"\n          f\"{induced_edges(remaining, E)}\")\n    print(f\"H in C_4(u) by paper definition: connected={is_connected(S, H_edges)}, \"\n          f\"G-S has no isolated vertex={no_isolated(remaining, E)}, so member={in_C4}\")\n    print(f\"induced edges of H (with multiplicity): {H_edges}\")\n    print(f\"Laplacian of H in order {S}: {L}\")\n    print(f\"Kirchhoff cofactor determinant tau(H) = {tau_det}\")\n    print(f\"brute-force spanning-tree enumeration tau(H) = {tau_brute}\")\n    print(f\"printed claim: tau(H) = {claimed} for each H in C_4(u) in W'_5\")\n    print(f\"actual tau(H) = {tau_det}, claimed value = {claimed}\")\n\n    if in_C4 and tau_det == tau_brute and tau_det != claimed:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T06:05:52Z",
+      "passed": true,
+      "publish_at": "2026-12-19T06:05:52Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1744.claim_1": {
    "original": "If \\(u\\in jS_{k-1}\\) and \\(v\\in iS_{k-1}\\), for \\(i\\ne j\\), every shortest \\(u,v\\)-path contains \\(ij^{k-1}\\) and \\(ji^{k-1}\\).",
@@ -2916,10 +2984,6 @@
      {
       "severity": "笔误",
       "reason": "The refutation exploits the degenerate set A={0}, for which AC={0} and the asserted growth in |C| is impossible. The proof of Lemma 3.2 silently uses nondegeneracy: its incidence lower bound and the assertion |A+B||AC|≥|B||C| require A to contain a nonzero element. Thus the printed statement appears to omit a nondegeneracy hypothesis (or a separate trivial-case exclusion), rather than the intended sum-product estimate being false."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Lemma \\ref{bridge} is stated without excluding the degenerate case \\(A=\\{0\\}, B=\\{0\\}, C=\\mathbb{F}_p\\); its proof assumes \\(0\notin C\\) and uses \\(|A+B||AC|\\ge |B||C|\\), which fails only in such singleton-zero cases, while the incidence argument gives the bound (up to constants) when \\(|A|\\ge2\\), the case \\(|A|=1\\) being trivial. The lemma is used only in Lemma \\ref{per-chinh}, where the sets in the bridge lemma are \\(A\\) itself and sums/powers of that same \\(A\\), so the false instance never occurs and the proof of Theorem \\ref{thmper} is unaffected after adding the missing non-degeneracy assumption."
      }
     ],
     "version": {
@@ -2934,8 +2998,46 @@
     "fact": "",
     "at": "2026-12-12T01:03:24Z",
     "passed": true,
-    "publish_at": "2026-12-19T01:03:24Z"
-   }
+    "publish_at": "2026-12-19T01:03:24Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "The refutation exploits the degenerate set A={0}, for which AC={0} and the asserted growth in |C| is impossible. The proof of Lemma 3.2 silently uses nondegeneracy: its incidence lower bound and the assertion |A+B||AC|≥|B||C| require A to contain a nonzero element. Thus the printed statement appears to omit a nondegeneracy hypothesis (or a separate trivial-case exclusion), rather than the intended sum-product estimate being false."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Lemma \\ref{bridge} is stated without excluding the degenerate case \\(A=\\{0\\}, B=\\{0\\}, C=\\mathbb{F}_p\\); its proof assumes \\(0\notin C\\) and uses \\(|A+B||AC|\\ge |B||C|\\), which fails only in such singleton-zero cases, while the incidence argument gives the bound (up to constants) when \\(|A|\\ge2\\), the case \\(|A|=1\\) being trivial. The lemma is used only in Lemma \\ref{per-chinh}, where the sets in the bridge lemma are \\(A\\) itself and sums/powers of that same \\(A\\), so the false instance never occurs and the proof of Theorem \\ref{thmper} is unaffected after adding the missing non-degeneracy assumption."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Lemma 3.2 instance: A=B={0}, C=F_p in F_p.\nThen A+B={0} and AC={0}, so |A+B||AC|=1 for every prime p,\nwhereas |A|^8|B|^2|C|^2 = p^2. The required bound on scale is 1/p^2.\np=5: |A|=1, |B|=1, |C|=5, |A+B|=1, |AC|=1\n  (|A+B||AC|)^5 = 1\n  |A|^8|B|^2|C|^2 = 25\n  hence any admissible scale must satisfy scale <= 1/25\np=101: |A|=1, |B|=1, |C|=101, |A+B|=1, |AC|=1\n  (|A+B||AC|)^5 = 1\n  |A|^8|B|^2|C|^2 = 10201\n  hence any admissible scale must satisfy scale <= 1/10201\np=1009: |A|=1, |B|=1, |C|=1009, |A+B|=1, |AC|=1\n  (|A+B||AC|)^5 = 1\n  |A|^8|B|^2|C|^2 = 1018081\n  hence any admissible scale must satisfy scale <= 1/1018081\np=3: |A|=1, |B|=1, |C|=3, |A+B|=1, |AC|=1\n  (|A+B||AC|)^5 = 1\n  |A|^8|B|^2|C|^2 = 9\n  hence any admissible scale must satisfy scale <= 1/9\nscale=1: p=3 gives scale*p^2=9 > 1 = (|A+B||AC|)^5\np=11: |A|=1, |B|=1, |C|=11, |A+B|=1, |AC|=1\n  (|A+B||AC|)^5 = 1\n  |A|^8|B|^2|C|^2 = 121\n  hence any admissible scale must satisfy scale <= 1/121\nscale=1/100: p=11 gives scale*p^2=121/100 > 1 = (|A+B||AC|)^5\np=1009: |A|=1, |B|=1, |C|=1009, |A+B|=1, |AC|=1\n  (|A+B||AC|)^5 = 1\n  |A|^8|B|^2|C|^2 = 1018081\n  hence any admissible scale must satisfy scale <= 1/1018081\nscale=1/1000000: p=1009 gives scale*p^2=1018081/1000000 > 1 = (|A+B||AC|)^5\nIn general the bound is scale <= 1/p^2 for arbitrarily large primes p,\nso no fixed positive scale can work for all large p. The printed >> claim fails.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef sum_image(A, B, p):\n    return {(a + b) % p for a in A for b in B}\n\ndef product_image(A, C, p):\n    return {(a * c) % p for a in A for c in C}\n\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    d = 3\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 2\n    return True\n\ndef next_prime_after(n):\n    m = n + 1\n    while not is_prime(m):\n        m += 1\n    return m\n\ndef check(p):\n    assert is_prime(p) and p > 2\n    A = {0}\n    B = {0}\n    C = set(range(p))          # F_p\n    S = sum_image(A, B, p)     # A+B\n    P = product_image(A, C, p) # AC\n    a, b, c = len(A), len(B), len(C)\n    s, pr = len(S), len(P)\n\n    # Hypotheses of Lemma 3.2 (bridge lemma): |B|,|C| >= |A|, |A| <= sqrt(p).\n    assert a <= b and a <= c and a * a <= p\n\n    # Raise |A+B||AC| >> |A|^(8/5)|B|^(2/5)|C|^(2/5) to the 5th power:\n    # scale*|A|^8|B|^2|C|^2 <= (|A+B||AC|)^5, with exact integers.\n    lhs5 = (s * pr) ** 5\n    rhs_unscaled = a**8 * b**2 * c**2\n    max_scale = Fraction(lhs5, rhs_unscaled)\n\n    print(f\"p={p}: |A|={a}, |B|={b}, |C|={c}, |A+B|={s}, |AC|={pr}\")\n    print(f\"  (|A+B||AC|)^5 = {lhs5}\")\n    print(f\"  |A|^8|B|^2|C|^2 = {rhs_unscaled}\")\n    print(f\"  hence any admissible scale must satisfy scale <= {max_scale}\")\n    return lhs5, rhs_unscaled, max_scale\n\ndef main():\n    print(\"Lemma 3.2 instance: A=B={0}, C=F_p in F_p.\")\n    print(\"Then A+B={0} and AC={0}, so |A+B||AC|=1 for every prime p,\")\n    print(\"whereas |A|^8|B|^2|C|^2 = p^2. The required bound on scale is 1/p^2.\")\n    for p in (5, 101, 1009):\n        check(p)\n\n    # For each concrete positive scale, a larger prime violates the bound.\n    for scale in (Fraction(1, 1), Fraction(1, 100), Fraction(1, 10**6)):\n        p = 3\n        while scale * p * p <= 1:\n            p = next_prime_after(p)\n        lhs5, rhs_unscaled, _ = check(p)\n        assert scale * rhs_unscaled > lhs5\n        print(f\"scale={scale}: p={p} gives scale*p^2={scale * p * p} > 1 = (|A+B||AC|)^5\")\n\n    print(\"In general the bound is scale <= 1/p^2 for arbitrarily large primes p,\")\n    print(\"so no fixed positive scale can work for all large p. The printed >> claim fails.\")\n    print(\"CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T01:03:24Z",
+      "passed": true,
+      "publish_at": "2026-12-19T01:03:24Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1747.claim_2": {
    "original": "\\(W(O_n)=1+10n+21n^2+18n^3\\).",
@@ -2957,10 +3059,6 @@
      {
       "severity": "笔误",
       "reason": "On p. 10, the displayed summation for g_2(n) simplifies to n(1+3n+6n^2), not the printed 2n(1+3n+3n^2); using the proved summation gives W(O_n)=1+9n+18n^2+18n^3. This corrected formula agrees with the formalised graph, giving W(O_1)=46 rather than the printed 50, and still yields Kf(O_n)/W(O_n)→1/4. Thus the false Wiener polynomial propagates a local closed-form slip in the proof rather than expressing a false intended theorem."
-     },
-     {
-      "severity": "笔误",
-      "reason": "The Proof of Theorem 1.2 mis-evaluates the distance sums, e.g. for vertices \\(3s-1\\), giving \\(W(O_n)=1+10n+21n^2+18n^3\\) instead of the correct \\(1+9n+18n^2+18n^3\\) (46 rather than 50 for \\(n=1\\)). Only the cubic coefficient \\(18\\) is used later, to obtain \\(\\lim Kf(O_n)/W(O_n)=(27/6)/18=1/4\\) in Theorem 1.2. Hence the stated limit theorem remains true and unaffected; the error is confined to lower-degree terms in the intermediate Wiener polynomial."
      }
     ],
     "version": {
@@ -2975,7 +3073,10 @@
     "fact": "",
     "at": "2026-12-11T23:33:23Z",
     "passed": true,
-    "publish_at": "2026-12-18T23:33:23Z"
+    "publish_at": "2026-12-18T23:33:23Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 3,
@@ -3005,7 +3106,42 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "On p. 10, the displayed summation for g_2(n) simplifies to n(1+3n+6n^2), not the printed 2n(1+3n+3n^2); using the proved summation gives W(O_n)=1+9n+18n^2+18n^3. This corrected formula agrees with the formalised graph, giving W(O_1)=46 rather than the printed 50, and still yields Kf(O_n)/W(O_n)→1/4. Thus the false Wiener polynomial propagates a local closed-form slip in the proof rather than expressing a false intended theorem."
+       },
+       {
+        "severity": "笔误",
+        "reason": "The Proof of Theorem 1.2 mis-evaluates the distance sums, e.g. for vertices \\(3s-1\\), giving \\(W(O_n)=1+10n+21n^2+18n^3\\) instead of the correct \\(1+9n+18n^2+18n^3\\) (46 rather than 50 for \\(n=1\\)). Only the cubic coefficient \\(18\\) is used later, to obtain \\(\\lim Kf(O_n)/W(O_n)=(27/6)/18=1/4\\) in Theorem 1.2. Hence the stated limit theorem remains true and unaffected; the error is confined to lower-degree terms in the intermediate Wiener polynomial."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Graph O_1 from the paper's Section 2 blocks: |V|=8 (6n+2=8), |E|=14 (13n+1=14)\nPrinted Wiener formula 1+10n+21n^2+18n^3 at n=1 gives 50\nExact sum_{i<j} d_ij by BFS on O_1 is 46\nCONFIRMED\n",
+       "script": "from collections import deque\n\ndef build_on(n):\n    # Paper O_n: two chains V1,V2 of length 3n+1 (indices 0..3n).\n    # Vertices: ('a',k) and ('b',k).\n    # Edges from the Laplacian blocks in Section 2:\n    #   within each chain: k - (k+1)\n    #   crossed edges:     a_k - b_{k+1} and a_{k+1} - b_k\n    #   vertical edges:    a_k - b_k exactly when k % 3 == 0\n    #     (paper indices i=k+1 with i % 3 == 1, including ends)\n    # This gives |V|=6n+2 and |E|=13n+1, as stated in the paper.\n    vertices = [('a', k) for k in range(3*n+1)] + [('b', k) for k in range(3*n+1)]\n    adj = {v: set() for v in vertices}\n    def add(u, v):\n        adj[u].add(v)\n        adj[v].add(u)\n    for k in range(3*n):\n        add(('a', k), ('a', k+1))\n        add(('b', k), ('b', k+1))\n        add(('a', k), ('b', k+1))\n        add(('a', k+1), ('b', k))\n    for k in range(3*n+1):\n        if k % 3 == 0:\n            add(('a', k), ('b', k))\n    return vertices, adj\n\ndef wiener(n):\n    vertices, adj = build_on(n)\n    edge_count = sum(len(adj[v]) for v in vertices) // 2\n    total = 0\n    for i, s in enumerate(vertices):\n        dist = {s: 0}\n        q = deque([s])\n        while q:\n            u = q.popleft()\n            for w in adj[u]:\n                if w not in dist:\n                    dist[w] = dist[u] + 1\n                    q.append(w)\n        for t in vertices[i+1:]:\n            total += dist[t]  # exact integer shortest-path distance\n    return total, len(vertices), edge_count\n\nn = 1\nclaimed = 1 + 10*n + 21*n*n + 18*n**3\nactual, nv, ne = wiener(n)\nprint(f\"Graph O_{n} from the paper's Section 2 blocks: |V|={nv} (6n+2={6*n+2}), |E|={ne} (13n+1={13*n+1})\")\nprint(f\"Printed Wiener formula 1+10n+21n^2+18n^3 at n=1 gives {claimed}\")\nprint(f\"Exact sum_{{i<j}} d_ij by BFS on O_{n} is {actual}\")\nprint(\"CONFIRMED\" if actual != claimed else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-11T23:33:23Z",
+      "passed": true,
+      "publish_at": "2026-12-18T23:33:23Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1784.claim_1": {
    "original": "For an odd prime p, the truncated sum in Entry (K.2) is 5p(−1)^((p−1)/2) modulo p⁴.",
@@ -3415,10 +3551,6 @@
      {
       "severity": "笔误",
       "reason": "The paper’s Theorem 1 states the strict bound for all α∈[0,1], but at Δ=1 and α=1 the tree is K₂, so A₁(G)=I and ρ(A₁(G))=1 while the right-hand side is also 1. The proof’s Bethe-tree argument, particularly its use of unequal row sums and irreducible nonnegative matrices, requires the standard nondegenerate assumption Δ≥2; under that assumption the endpoint α=1 gives ρ=Δ<Δ. Thus the printed theorem appears to omit a necessary restriction on Δ, rather than assert a substantively false intended result."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Theorem 1's proof relies on Lemma TP, Theorem spectrum, and Corollary bethe, all stated for alpha in [0,1), and on T_k being irreducible with spectral radius below its largest row sum, which requires beta=1-alpha>0. It therefore proves the strict bound for alpha<1, whereas at alpha=1, A_1=D and rho=Delta, so the correct endpoint statement is equality/non-strict inequality. No later proof uses Theorem 1 at alpha=1; Theorems 2 and 3 treat that case separately."
      }
     ],
     "version": {
@@ -3433,7 +3565,10 @@
     "fact": "Lean 取 T=K₂、Δ=1、α=1，此时 A₁=I₂ 且谱半径为1，原严格上界也为1。",
     "at": "2026-12-12T04:49:55Z",
     "passed": true,
-    "publish_at": "2026-12-19T04:49:55Z"
+    "publish_at": "2026-12-19T04:49:55Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 2,
@@ -3466,6 +3601,39 @@
       }
      ],
      "previous_fact": ""
+    },
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "The paper’s Theorem 1 states the strict bound for all α∈[0,1], but at Δ=1 and α=1 the tree is K₂, so A₁(G)=I and ρ(A₁(G))=1 while the right-hand side is also 1. The proof’s Bethe-tree argument, particularly its use of unequal row sums and irreducible nonnegative matrices, requires the standard nondegenerate assumption Δ≥2; under that assumption the endpoint α=1 gives ρ=Δ<Δ. Thus the printed theorem appears to omit a necessary restriction on Δ, rather than assert a substantively false intended result."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Theorem 1's proof relies on Lemma TP, Theorem spectrum, and Corollary bethe, all stated for alpha in [0,1), and on T_k being irreducible with spectral radius below its largest row sum, which requires beta=1-alpha>0. It therefore proves the strict bound for alpha<1, whereas at alpha=1, A_1=D and rho=Delta, so the correct endpoint statement is equality/non-strict inequality. No later proof uses Theorem 1 at alpha=1; Theorems 2 and 3 treat that case separately."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "K2 adjacency A = [[Fraction(0, 1), Fraction(1, 1)], [Fraction(1, 1), Fraction(0, 1)]]\ndegrees = [Fraction(1, 1), Fraction(1, 1)], Delta = 1\nD = [[Fraction(1, 1), Fraction(0, 1)], [Fraction(0, 1), Fraction(1, 1)]]\nalpha = 1\nA_alpha = alpha*D + (1-alpha)*A = [[Fraction(1, 1), Fraction(0, 1)], [Fraction(0, 1), Fraction(1, 1)]]\nw = [Fraction(1, 1), Fraction(1, 1)], x = 1\nA_alpha*w = [Fraction(1, 1), Fraction(1, 1)], x*w = [Fraction(1, 1), Fraction(1, 1)], eigenvalue check = True\nA_alpha is identity, so rho(A_alpha(K2)) = 1\nsqrt(Delta-1) = sqrt(0) = 0\nPrinted bound = alpha*Delta + 2*(1-alpha)*sqrt(Delta-1) = 1\nStrict claim rho < bound is: 1 < 1 -> False\nEigenvalue form |x| < bound is: 1 < 1 -> False\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nimport math\n\n# Paper definition: A_alpha(G) = alpha*D(G) + (1-alpha)*A(G)\n# Counterexample instance: K2, alpha = 1, Delta = 1\nn = 2\n\n# Adjacency matrix of K2: the two vertices are adjacent\nA = [[Fraction(0) if i == j else Fraction(1) for j in range(n)] for i in range(n)]\n\n# Degree diagonal matrix D(G)\ndegrees = [sum(row) for row in A]\nDelta = max(degrees)  # Fraction(1)\nD = [[degrees[i] if i == j else Fraction(0) for j in range(n)] for i in range(n)]\n\nalpha = Fraction(1, 1)\nA_alpha = [[alpha * D[i][j] + (1 - alpha) * A[i][j] for j in range(n)] for i in range(n)]\n\nprint(f\"K2 adjacency A = {A}\")\nprint(f\"degrees = {degrees}, Delta = {Delta}\")\nprint(f\"D = {D}\")\nprint(f\"alpha = {alpha}\")\nprint(f\"A_alpha = alpha*D + (1-alpha)*A = {A_alpha}\")\n\n# At alpha=1, A_alpha is the identity, so 1 is an eigenvalue.\n# Check exactly with eigenvector w = (1,1).\nw = [Fraction(1), Fraction(1)]\nx = Fraction(1)\nMw = [sum(A_alpha[i][j] * w[j] for j in range(n)) for i in range(n)]\nxw = [x * w[i] for i in range(n)]\nis_eigen = (w != [Fraction(0), Fraction(0)]) and (Mw == xw)\nprint(f\"w = {w}, x = {x}\")\nprint(f\"A_alpha*w = {Mw}, x*w = {xw}, eigenvalue check = {is_eigen}\")\nassert is_eigen\n\n# A_alpha = I, hence every eigenvalue is 1 and rho(A_alpha) = 1.\nidentity = [[Fraction(1) if i == j else Fraction(0) for j in range(n)] for i in range(n)]\nassert A_alpha == identity\nrho = Fraction(1)\nprint(f\"A_alpha is identity, so rho(A_alpha(K2)) = {rho}\")\n\n# Printed bound in Theorem 1: alpha*Delta + 2*(1-alpha)*sqrt(Delta-1)\n# Delta-1 = 0, so sqrt is exactly 0.\ndminus1 = int(Delta - 1)\ns = math.isqrt(dminus1)\nassert s * s == dminus1\nsqrt_term = Fraction(s, 1)\nbound = alpha * Delta + 2 * (1 - alpha) * sqrt_term\nlhs = abs(x)\n\nprint(f\"sqrt(Delta-1) = sqrt({dminus1}) = {sqrt_term}\")\nprint(f\"Printed bound = alpha*Delta + 2*(1-alpha)*sqrt(Delta-1) = {bound}\")\nprint(f\"Strict claim rho < bound is: {rho} < {bound} -> {rho < bound}\")\nprint(f\"Eigenvalue form |x| < bound is: {lhs} < {bound} -> {lhs < bound}\")\n\nif lhs < bound:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"CONFIRMED\")"
+      },
+      "fact": "Lean 取 T=K₂、Δ=1、α=1，此时 A₁=I₂ 且谱半径为1，原严格上界也为1。",
+      "at": "2026-12-12T04:49:55Z",
+      "passed": true,
+      "publish_at": "2026-12-19T04:49:55Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
     }
    ]
   },
@@ -3526,10 +3694,6 @@
      {
       "severity": "笔误",
       "reason": "Corollary 3.7 (assprimes) omits the necessary hypothesis that the family 𝔐 is nonempty. The empty family vacuously satisfies ∅ ∉ 𝔐 and condition (3.5), but no transversal ideal can have empty associated-prime set, as the Lean refutation confirms. The authors’ proof writes 𝔐 = {A₁,…,Aᵣ} and constructs a product over its factors, thereby presupposing the missing nonemptiness condition."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof of Corollary \\ref{assprimes} the authors write MF={A1,...,Ar} and set I=prod_i P_{Ai}, tacitly assuming r>=1 as required for a transversal ideal in (\\ref{classic}), so the argument proves the statement for nonempty MF but misses the degenerate MF=emptyset case refuted in Lean. Adding the missing hypothesis MF nonempty makes it true, and the converse direction is proved correctly. No later result in Section 3 uses the empty-family case; Corollary \\ref{primarydecomp} and Theorem \\ref{depthtransversal} rely on Theorem \\ref{asstransversal}, not on this existential case."
      }
     ],
     "version": {
@@ -3544,8 +3708,46 @@
     "fact": "",
     "at": "2026-12-12T04:49:55Z",
     "passed": true,
-    "publish_at": "2026-12-19T04:49:55Z"
-   }
+    "publish_at": "2026-12-19T04:49:55Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Corollary 3.7 (assprimes) omits the necessary hypothesis that the family 𝔐 is nonempty. The empty family vacuously satisfies ∅ ∉ 𝔐 and condition (3.5), but no transversal ideal can have empty associated-prime set, as the Lean refutation confirms. The authors’ proof writes 𝔐 = {A₁,…,Aᵣ} and constructs a product over its factors, thereby presupposing the missing nonemptiness condition."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Corollary \\ref{assprimes} the authors write MF={A1,...,Ar} and set I=prod_i P_{Ai}, tacitly assuming r>=1 as required for a transversal ideal in (\\ref{classic}), so the argument proves the statement for nonempty MF but misses the degenerate MF=emptyset case refuted in Lean. Adding the missing hypothesis MF nonempty makes it true, and the converse direction is proved correctly. No later result in Section 3 uses the empty-family case; Corollary \\ref{primarydecomp} and Theorem \\ref{depthtransversal} rely on Theorem \\ref{asstransversal}, not on this existential case."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n=1, F=empty family\nhypothesis empty-not-in-F: True\nhypothesis union-closed on intersecting pairs (vacuous): True\nprinted statement requires: exists transversal I with Ass(I) = {}\nm=1: I=(x1^1), z=x1^0 not in I, Ann(z mod I)=(x1)=P_{1}, threshold=1\nm=2: I=(x1^2), z=x1^1 not in I, Ann(z mod I)=(x1)=P_{1}, threshold=1\nm=3: I=(x1^3), z=x1^2 not in I, Ann(z mod I)=(x1)=P_{1}, threshold=1\nm=4: I=(x1^4), z=x1^3 not in I, Ann(z mod I)=(x1)=P_{1}, threshold=1\nfor every transversal I=(x1^m), m>=1: Ass(I) = {(x1)}, not empty\nhence no transversal I has Ass(I) = {} = {P_A : A in F}\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom itertools import product\n\n# n = 1, ground set [1] = {1}; use 0-based index internally.\nn = 1\nground = frozenset({0})\n\n# The instance used in the refutation: the family F is empty.\nF = frozenset()\n\n# Hypotheses in Corollary 3.7 (assprimes) of the paper, Sec. 3:\n#   (i) empty set not in F\n#   (ii) A,B in F, A cap B != empty  =>  A union B in F\nhyp1 = frozenset() not in F\nhyp2 = all((A | B) in F for A in F for B in F if A & B)\nprint(f\"n=1, F=empty family\")\nprint(f\"hypothesis empty-not-in-F: {hyp1}\")\nprint(f\"hypothesis union-closed on intersecting pairs (vacuous): {hyp2}\")\nassert hyp1 and hyp2\n\n# According to the printed statement, there should exist a transversal\n# polymatroidal ideal I with Ass(I) = {P_A : A in F} = empty set.\nprint(\"printed statement requires: exists transversal I with Ass(I) = {}\")\n\n# Transversal ideals in K[x1]: I = product_{i=1}^m P_{F_i}, m>=1,\n# each F_i nonempty subset of {1}.  The only nonempty subset is {1},\n# and P_{{1}} = (x1).\nnonempty_subsets = [frozenset({0})]\nassert nonempty_subsets == [ground]\n\ndef min_exponent_of_product(presentation):\n    # P_{{1}} is generated by x1^1, so each factor contributes min exponent 1.\n    return sum(1 for _ in presentation)\n\ndef in_I(exp, m):\n    # I = (x1^m); monomial x1^exp lies in I iff exp >= m.\n    return exp >= m\n\ndef colon_threshold(m):\n    # Witness monomial z = x1^(m-1) mod I.\n    # x1^t * z in I  iff  t + (m-1) >= m  iff  t >= m-(m-1).\n    # Computed exactly with Fraction; the value is 1 for every m>=1.\n    return Fraction(m, 1) - Fraction(m - 1, 1)\n\n# Check presentations of lengths 1..4 concretely, and the threshold\n# formula for arbitrary m>=1 (the Fraction computation above is\n# m-(m-1)=1 identically).\nfor m in range(1, 5):\n    for presentation in product(nonempty_subsets, repeat=m):\n        assert min_exponent_of_product(presentation) == m\n    assert colon_threshold(m) == 1\n    witness = m - 1\n    assert not in_I(witness, m)          # z not in I, so I is proper\n    assert not in_I(0, m)                # 1 not in I\n    for t in range(0, m + 3):\n        # monomial colon: x1^t annihilates z mod I iff t>=1\n        assert in_I(t + witness, m) == (t >= 1)\n    print(f\"m={m}: I=(x1^{m}), z=x1^{witness} not in I, \"\n          f\"Ann(z mod I)=(x1)=P_{{1}}, threshold={colon_threshold(m)}\")\n\n# Generic conclusion: for every m>=1, P_{{1}} = (x1) is associated to\n# I=(x1^m), because its annihilator is exactly (x1).  Any associated\n# prime contains x1^m, hence contains x1; (x1) is maximal in K[x1],\n# so (x1) is the only possible associated prime.  Thus Ass(I)={(x1)},\n# in particular Ass(I) is never empty for a transversal I when n=1.\nprint(\"for every transversal I=(x1^m), m>=1: Ass(I) = {(x1)}, not empty\")\nprint(\"hence no transversal I has Ass(I) = {} = {P_A : A in F}\")\nprint(\"CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T04:49:55Z",
+      "passed": true,
+      "publish_at": "2026-12-19T04:49:55Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2185.claim_14": {
    "original": "Let $I=I_{d;a_1,\\ldots,a_n}$ be an ideal of Veronese type with $a_1\\geq a_2\\geq\\cdots\\geq a_n$. Then for all $P_F\\in V^*(I)$ and $1\\leq i<j\\leq n$ with $j\\in F$ and $i\\notin F$ it follows that $P_{(F\\setminus\\{j\\})\\cup\\{i\\}}\\in V^*(I)$.",
@@ -17825,12 +18027,6 @@
       "reason": "The proof of the corollary in the paper appeals to sum_{F_q}=sum_{F_q^*}=0; complementation therefore gives the true pairing N(k,b,F_q)=N(q-k,-b,F_q)=N(q-k,b,F_q) for 0≤k≤q (with q>2, using Lemma 2.1 scaling for b≠0), not the shifted pairing read off from the printed list 1≤k≤q. This is an index/end-point typo. Later uses, in Corollary 2.8 and Corollary 5.2, need only this correct interior pairing and the resulting positivity ranges, so they do not depend on the false shifted statement.",
       "provider": "free",
       "model": "meta/muse-ember-1.1:free"
-     },
-     {
-      "provider": "openai",
-      "model": "gpt-6",
-      "severity": "笔误",
-      "reason": "第2节 Corollary 2.6 把完整互补配对的 k=0..q 序列印成 k=1..q。F₃、b=1 的计数为0,1,1,0；删去 k=0 后首末不等。补回空集项即恢复对称（补集配对并取负元置换），后续计数公式无须改动。"
      }
     ],
     "scale": 3,
@@ -17847,7 +18043,55 @@
     "at": "2026-12-18T15:01:56Z",
     "passed": true,
     "publish_at": "2026-12-18T15:01:56Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T15:11:09Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Corollary 2.6 (labelled cor2.7 in the source) asserts that N(k,b,F_q) for 1≤k≤q is 'symmetric' under the paper's definition a_i=a_{n-i}, which for the listed range pairs k with q+1-k; that pairing is genuinely false (Lean refutes it with F_3, b=1: N(1,1)=1 but N(3,1)=0). The authors' own proof, however, says symmetry follows from '∑_{a∈F_q} a = ∑_{a∈F_q^*} a = 0', i.e. from complementation S ↦ D\\S, which gives the mirror k ↦ q-k (resp. q-1-k), and their unimodality argument explicitly reduces to 'k ≤ (q-1)/2', confirming that mirror; the printed range simply omits the k=0 term (N(0,b)=1 iff b=0) that the complement argument needs. With that index corrected (0≤k≤q, and q>2 so that ∑a=0 holds — the paper assumes q>2 elsewhere, e.g. Theorem 1.3), the statement is true and is proved in the Lea",
+        "provider": "strong",
+        "model": "qwen4-max"
+       },
+       {
+        "severity": "笔误",
+        "reason": "The proof of the corollary in the paper appeals to sum_{F_q}=sum_{F_q^*}=0; complementation therefore gives the true pairing N(k,b,F_q)=N(q-k,-b,F_q)=N(q-k,b,F_q) for 0≤k≤q (with q>2, using Lemma 2.1 scaling for b≠0), not the shifted pairing read off from the printed list 1≤k≤q. This is an index/end-point typo. Later uses, in Corollary 2.8 and Corollary 5.2, need only this correct interior pairing and the resulting positivity ranges, so they do not depend on the false shifted statement.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "笔误",
+        "reason": "第2节 Corollary 2.6 把完整互补配对的 k=0..q 序列印成 k=1..q。F₃、b=1 的计数为0,1,1,0；删去 k=0 后首末不等。补回空集项即恢复对称（补集配对并取负元置换），后续计数公式无须改动。"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "script": "from itertools import combinations\nq=3\nF=tuple(range(q))\nb=1\ncounts=[sum(sum(S)%q==b for S in combinations(F,k)) for k in range(q+1)]\nassert counts[1]==1 and counts[3]==0 and counts[1]!=counts[3]\nassert counts==counts[::-1]\nprint('F3, b=1, counts k=0,1,2,3:',counts,'printed k=1..3 asymmetric')\nprint('CONFIRMED')\n",
+       "output": "F3, b=1, counts k=0,1,2,3: [0, 1, 1, 0] printed k=1..3 asymmetric\nCONFIRMED\n"
+      },
+      "fact": "取 F₃、b=1，k=0,1,2,3 对应子集数为0,1,1,0；印刷序列从 k=1 开始，首末为1与0，不对称。包含 k=0 的完整序列对称。",
+      "at": "2026-12-18T15:01:56Z",
+      "passed": true,
+      "publish_at": "2026-12-18T15:01:56Z"
+     },
+     "note": "前两票一致，多余的第三票只作存档。"
+    }
+   ]
   },
   "A3348.claim_100": {
    "original": "When $c=3$, noting that $a_2=1$, (\\ref{3.5}) implies that N(k,b,{\\bf F}_q\\backslash{\\{a_1,a_2,a_3\\}}) =\\sum_{i=0}^{k}(-1)^i \\left(\\frac 1 q{q-2 \\choose k-i} + \\frac1 q (-1)^{k-i}R_{k-i}^2-(-1)^{k-i}S(k-i,k-i-(b-ia_3))\\right) =\\frac 1q{q-3\\choose k}+\\frac 1q(-1)^kR_k^3 -(-1)^k\\sum _{i=0}^k S(k-i,k-i-b+ia_3).",

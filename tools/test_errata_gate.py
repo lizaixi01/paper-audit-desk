@@ -193,8 +193,12 @@ class DualVersionGateAndCorrectedCommandTests(unittest.TestCase):
                 return b'<html><body>Just a moment...</body></html>'
             return b'\\documentclass{article}\\begin{document}Corollary 2\\end{document}'
 
+        sources = iter(('openai', 'google'))
+
         def fake_ask(prompt):
             if 'Classify it' in prompt:
+                source = next(sources)
+                ai_desk._TLS.last_call = dict(provider=source, model=source)
                 return '```json\n{"severity": "substantive", "reason": "main result affected"}\n```'
             return '```python\nprint("CONFIRMED")\n```\n```json\n{"fact": "按论文定义反例成立"}\n```'
 
@@ -229,8 +233,12 @@ class DualVersionGateAndCorrectedCommandTests(unittest.TestCase):
                 return ('In our 2012 paper, Corollary 2 equation (53) had an alternating sign error and is hereby corrected ' * 5).encode()
             return b'\\documentclass{article}\\begin{document}Corollary 2\\end{document}'
 
+        sources = iter(('openai', 'google'))
+
         def fake_ask(prompt):
             if 'Classify it' in prompt:
+                source = next(sources)
+                ai_desk._TLS.last_call = dict(provider=source, model=source)
                 return '```json\n{"severity": "substantive", "reason": "main"}\n```'
             if 'journal erratum / corrigendum' in prompt:
                 return '```json\n{"fixed": true, "quote": "Corollary 2 (53) is hereby corrected"}\n```'
@@ -261,8 +269,12 @@ class DualVersionGateAndCorrectedCommandTests(unittest.TestCase):
                 return ('Published version of the paper with corrected Corollary 2 statement and full proof. ' * 5).encode()
             return b'\\documentclass{article}\\begin{document}Corollary 2\\end{document}'
 
+        sources = iter(('openai', 'google'))
+
         def fake_ask(prompt):
             if 'Classify it' in prompt:
+                source = next(sources)
+                ai_desk._TLS.last_call = dict(provider=source, model=source)
                 return '```json\n{"severity": "substantive", "reason": "main"}\n```'
             if 'published journal version' in prompt:
                 return '```json\n{"unchanged": false, "quote": "Fixed in published journal version"}\n```'

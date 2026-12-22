@@ -26,6 +26,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import judge_votes
 import ci  # noqa: E402
 import lean_check  # noqa: E402
 import lean_desk  # noqa: E402
@@ -208,22 +209,7 @@ def provider_model(provider):
 
 def model_family(provider, model=None):
     """按模型名识别开发方家族，确保交叉判断两票不会落到同一家（例如 qwen3.7-max 与 qwen3.8-flash，或不同渠道的 muse）。"""
-    m = (model or provider_model(provider)).lower().split('/')[-1].split(':')[0]
-    for fam, prefixes in (
-        ('alibaba', ('qwen', 'qwq')),
-        ('meta', ('muse', 'llama')),
-        ('stepfun', ('step',)),
-        ('deepseek', ('deepseek',)),
-        ('zai', ('glm',)),
-        ('moonshot', ('kimi',)),
-        ('minimax', ('minimax',)),
-        ('openai', ('gpt', 'o3', 'o4')),
-        ('anthropic', ('claude',)),
-        ('google', ('gemini', 'gemma')),
-    ):
-        if any(m.startswith(k) for k in prefixes):
-            return fam
-    return provider
+    return judge_votes.family(provider, model or provider_model(provider))
 
 
 def _free_rotation():
@@ -3349,7 +3335,7 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None, errata_check=None
     """定性和重新定性均保留已投的票，包括裁决票。后续步骤失败时不重抽。"""
     c = s['claims'][cid]
     held = c.get('judge_held') if not lean_desk.needs_recompute_retry(c) else None
-    votes = list(held['votes']) if held and held.get('key') == _held_key(c) else []
+    votes = judge_votes.prefix(held['votes']) if held and held.get('key') == _held_key(c) else []
     try:
         return _judge(s, cid, votes, fetch=fetch, ask=ask, run=run, latest=latest, errata_check=errata_check)
     except Exception as e:  # noqa: BLE001
@@ -3421,6 +3407,9 @@ def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None, errata_ch
         votes.append(dict(severity=severity_of(r.get('severity')),
                           reason=str(r.get('reason', ''))[:800],
                           provider=meta.get('provider', ''), model=meta.get('model', '')))
+        if judge_votes.prefix(votes) != votes:
+            votes.pop()
+            raise RuntimeError(judge_votes.RETRY)
         if idx == 0 and votes[0]['severity'] != '实质性' and not c.get('judge'):
             break   # 第一票判笔误或轻微就采用：这两档积分一样、也不说论文主线错了；只有判实质性才要另一家确认。
             #         重新定性（已经有定性的）不省：那是要改掉以前两家都同意的结果，照旧两票
@@ -3435,6 +3424,9 @@ def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None, errata_ch
             b=SEVERITY_EN[votes[1]['severity']], rb=votes[1]['reason'], **args))
         votes.append(dict(severity=severity_of(r.get('severity')), reason=str(r.get('reason', ''))[:800],
                           provider=meta.get('provider', ''), model=meta.get('model', ''), tiebreak=True))
+    if judge_votes.prefix(votes) != votes:
+        votes.pop()
+        raise RuntimeError(judge_votes.RETRY)
     if not agree:
         severity = middle([v['severity'] for v in votes])
     if c.get('judge'):   # 重新定性（两档时代的实质性、以前不一致按较轻记的）：只重判定性，版本和重算沿用原来的结果

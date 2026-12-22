@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import agents  # noqa: E402
+import judge_votes
 import ci  # noqa: E402
 from ci import equiv_module  # noqa: E402
 import desk  # noqa: E402
@@ -1903,6 +1904,17 @@ def apply_ai(s, v, write=False):
         return notes + apply_misformal(s, c, v, write)
     if kind == 'differ':
         return notes + apply_differ(s, c, v, n, write)
+    if kind == 'judge' and not v.get('recompute_only'):
+        if v.get('error'):
+            if v.get('held'):
+                held = v['held']
+                v = dict(v, held=dict(held, votes=judge_votes.prefix(held['votes'])))
+        else:
+            try:
+                judge_votes.validate(v, rejudge=bool(v.get('rejudge')))
+            except ValueError as exc:
+                c['rejudge_error' if c.get('judge') else 'judge_error'] = str(exc)
+                return notes
     if kind == 'judge' and (v.get('recompute_only') or (v.get('error') and needs_recompute_retry(c))):
         return notes + apply_recompute_retry(s, c, v, n)
     if kind == 'judge' and (v.get('rejudge') or (v.get('error') and c.get('judge'))):
@@ -1977,6 +1989,8 @@ SEVERITY_NOTE = {'笔误': '作者本意成立，只是写错了符号、下标�
 
 def rejudge_key(c):
     """重新定性用哪个次数字段：两档改三档用 rejudge_tries，按较轻记的补判用 split_tries（两件事各有完整的重试次数）。"""
+    if (c.get('judge') or {}).get('independence_pending'):
+        return 'independence_tries'
     return 'rejudge_tries' if ((c.get('judge') or {}).get('scale') or 2) < 3 and c.get('severity', '实质性') == '实质性' else 'split_tries'
 
 
@@ -1989,12 +2003,12 @@ def needs_rejudge(c):
         return False
     two_level_sub = (j.get('scale') or 2) < 3 and c.get('severity', '实质性') == '实质性'
     milder_split = j.get('agree') is False and not j.get('tiebreak')
-    return two_level_sub or milder_split
+    return two_level_sub or milder_split or bool(j.get('independence_pending'))
 
 
 def rejudge_todo(s, tries=3):
     return [c for c in s['claims'].values()
-            if needs_rejudge(c) and confirmed(c, s) and (c.get('judge') or {}).get('passed')
+            if needs_rejudge(c) and confirmed(c, s) and (c['judge'].get('passed') or c['judge'].get('independence_pending'))
             and (c.get(rejudge_key(c), 0) < tries or transient(c.get('rejudge_error')))]
 
 
@@ -2063,7 +2077,10 @@ def apply_rejudge(s, c, v, n):
     c.pop('rejudge_error', None)
     c.pop('judge_held', None)
     two_level = (j.get('scale') or 2) < 3
-    key = 'two_level' if two_level else 'milder_split'
+    pending = j.pop('independence_pending', False)
+    if pending:
+        j['passed'] = bool(j['version']['ok'] and j['recompute']['ok'])
+    key = 'independence_review' if pending else 'two_level' if two_level else 'milder_split'
     j[key] = {k: j.get(k) for k in ('severity', 'agree', 'reasons')}
     j.update(severity=v['severity'], agree=bool(v.get('agree')), tiebreak=bool(v.get('tiebreak')), single=bool(v.get('single')),
              reasons=v.get('reasons'),
@@ -2072,7 +2089,7 @@ def apply_rejudge(s, c, v, n):
     if c.get('severity_by') == 'maintainer' or v['severity'] == old:
         return []
     c['severity'] = v['severity']
-    head = ('按三档（笔误 / 轻微 / 实质性）重新定性' if two_level else
+    head = ('补齐独立模型票后重新定性' if pending else '按三档（笔误 / 轻微 / 实质性）重新定性' if two_level else
             '重新定性（之前两次判断不一致，直接按较轻的记了）')
     return [(c['result']['issue'],
              f'`{c["id"]}` {head}：由{old}改为**{c["severity"]}**（{SEVERITY_NOTE[c["severity"]]}）'
