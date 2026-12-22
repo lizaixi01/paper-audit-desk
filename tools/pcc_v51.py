@@ -419,44 +419,43 @@ def extract_sibling_claims(raw_lean: str, cid: str, all_claims_index: dict | Non
 # =============================================================================
 
 def detect_definitional_tautology(stmt_code: str, claim_name: str) -> list[str]:
-    """Fix 3 (G0): Detect trivial `P <-> helper ...` definitional unfolding tautologies (`Iff.rfl`)."""
-    alerts = []
-    m = re.search(
-        rf'\b(?:def|theorem|abbrev)\s+{re.escape(claim_name)}\b[^:]*:\s*Prop\s*:=(.*?)'
-        r'(?:\n(?:def|theorem|lemma|abbrev|end|section|private|protected)\b|\Z)',
-        stmt_code,
-        re.S,
-    )
-    if not m:
-        return alerts
-    body = m.group(1).strip()
-    helpers = {}
-    for hm in re.finditer(
-        r"^(?:noncomputable\s+|private\s+|protected\s+)?(?:def|abbrev)\s+([A-Za-z_][A-Za-z0-9_']*)\b[^\n]*?:=\s*(.*?)"
-        r'(?:\n\n|\n(?:noncomputable\s+|private\s+|protected\s+)?(?:def|theorem|lemma|abbrev)\b|\Z)',
-        stmt_code,
-        re.M | re.S,
-    ):
-        hname, hbody = hm.group(1), hm.group(2).strip()
-        if hname != claim_name:
-            helpers[hname] = re.sub(r'\s+', ' ', hbody)
+    """只提示整个等价式疑似展开同一个谓词的情况。静态匹配不能代替 Lean 校验。"""
+    blocks = split_lean_blocks(strip_comments(stmt_code))
+    claim = next((b['text'] for b in blocks if b['short_name'] == claim_name), '')
+    body = claim.partition(':=')[2].strip()
+    if body.count('↔') != 1:
+        return []
 
-    if '↔' in body:
-        lhs_norm, rhs_norm = (re.sub(r'\s+', ' ', p) for p in body.split('↔', 1))
-        for hname, hbody in helpers.items():
-            if re.search(rf'\b{re.escape(hname)}\b', rhs_norm) or re.search(rf'\b{re.escape(hname)}\b', lhs_norm):
-                other = lhs_norm if re.search(rf'\b{re.escape(hname)}\b', rhs_norm) else rhs_norm
-                htoks = set(re.findall(r"[A-Za-z_][A-Za-z0-9_']*|[<>≤≥∈∉∀∃=+\-*/]", hbody))
-                otoks = set(re.findall(r"[A-Za-z_][A-Za-z0-9_']*|[<>≤≥∈∉∀∃=+\-*/]", other))
-                htoks_s = {t for t in htoks if len(t) > 1 or t in '<>≤≥∈∉∀∃=+-*/'}
-                otoks_s = {t for t in otoks if len(t) > 1 or t in '<>≤≥∈∉∀∃=+-*/'}
-                if htoks_s and len(htoks_s & otoks_s) / len(htoks_s) >= 0.85:
-                    alerts.append(
-                        f'[G0_DEF_UNFOLDING_TAUTOLOGY] `{claim_name}` appears to assert a trivial `P ↔ {hname}` '
-                        f'definitional unfolding (where `{hname}` matches `P` -> provable by `Iff.rfl`!). Verify under P-S1!'
-                    )
-                    break
-    return alerts
+    # 只处理简单的外层全称量词。遇到嵌套表达式宁可交给语义审核。
+    body = re.sub(r'^∀\s+[\w\s\'():→]+,\s*', '', body)
+    left, right = (part.strip() for part in body.split('↔'))
+
+    def normalized(expr):
+        # 允许单个全称绑定变量改名，例如 ∀ x : Nat, ... 与 ∀ y : Nat, ...
+        expr = expr.strip()
+        if expr.startswith('(') and expr.endswith(')') and '(' not in expr[1:-1]:
+            expr = expr[1:-1].strip()
+        tokens = re.findall(r"[\w']+|[^\s]", expr)
+        if len(tokens) > 3 and tokens[0] == '∀' and tokens[2] in (':', ','):
+            name = tokens[1]
+            tokens = [None if t == name else t for t in tokens]
+        return tokens
+
+    for block in blocks:
+        name = block['short_name']
+        if not name or name == claim_name or block['kind'] != 'def':
+            continue
+        head, _, definition = block['text'].partition(':=')
+        if not definition.strip() or not re.search(r':\s*Prop\s*$', head):
+            continue
+        params = re.findall(r"\(([\w']+)\s*:", head)
+        for call, other in ((left, right), (right, left)):
+            if call.split() != [name, *params]:
+                continue
+            if normalized(definition) == normalized(other):
+                return [f'[G0_DEF_UNFOLDING_TAUTOLOGY] `{claim_name}` may unfold `{name}`. '
+                        'Check the arguments and both sides against the paper before deciding.']
+    return []
 
 
 _ENV_MAP = {
@@ -1549,7 +1548,9 @@ def build_judge_package(
         if pol_alerts:
             rec_bullets.insert(0, 'DUAL-POLARITY-CONCESSION: Proposer atom_map admits UNPRINTED_ADDED premise or OMITTED_IN_LEAN conclusion!')
         if taut_alerts:
-            rec_bullets.insert(0, 'G0-TAUTOLOGY-ALERT: `claim_k` looks like a trivial `P ↔ helper` definitional unfolding (`Iff.rfl`) -> MUST reject under P-S1!')
+            rec_bullets.insert(0, 'G0: Check whether the entire equivalence is definitionally trivial. '
+                                  'Do not reject on this signal alone. Verify the arguments and explain '
+                                  'what content of the paper is missing.')
         rec_bullets.append('SCOPE-CHECK: Inspect BOTH labels AND 1-line Lean signatures in `SIBLING CLAIMS` — do NOT reject for omitting a case already proved by a sibling claim!')
         rec_bullets.append('MATERIAL-DISCLOSURE-CHECK: List ONLY material repairs/additions/generalizations in `repairs_or_additions` (EXCLUDE `[DecidableEq]`/`[Fintype]` and unreachable helper `if`-guards!) and check `SUBMITTED LEAN COMMENTS`!')
 
