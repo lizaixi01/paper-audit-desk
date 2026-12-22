@@ -31550,6 +31550,25 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "轻微",
+     "note": "定理 2.2 第 7 页把 b=±1 和其他值分开计数。域大小为 7 时两组都恰有两个解，应合并为 ω₂=2；大小为 3 时同样出现下标重合。按定义 6 同一下标只能有一个总频数。重合只在这两个小域发生，不能拿定理 2.3–2.5 的其他错误给本条升级。",
+     "sources": [
+      "https://arxiv.org/abs/2210.12249v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "轻微",
+       "reason": "定理 2.2 第 7 页把 b=±1 和其他值分开计数。域大小为 7 时两组都恰有两个解，应合并为 ω₂=2；大小为 3 时同样出现下标重合。按定义 6 同一下标只能有一个总频数。重合只在这两个小域发生，不能拿定理 2.3–2.5 的其他错误给本条升级。"
+      }
+     ],
+     "previous_fact": "F₇，a=1,c=−1,F(x)=x⁴ 时，F(x+1)+F(x) 依次为1,3,6,1,6,3,1，实际 ω₀=4、ω₂=2、ω₃=1。F₃ 对应值1,2,1，实际 ω₀=1、ω₁=1、ω₂=1。",
+     "superseded_by": "A4062"
     }
    ]
   },
@@ -32051,28 +32070,6 @@
     ],
     "at": "2026-12-15T21:39:00Z"
    },
-   "judge": {
-    "severity": "轻微",
-    "agree": false,
-    "tiebreak": false,
-    "single": false,
-    "reasons": [],
-    "scale": 3,
-    "version": {
-     "latest": "v1",
-     "ok": true
-    },
-    "recompute": {
-     "ok": true,
-     "output": "s_arr = [[0, 1, 0], [0, 0, 0]]\nt_arr = [[0, 0, 0], [0, 1, 0]]\nZCAP failed at shift (-1, 0): rho(S; u) + rho(T; u) = 2 != 0\nCONFIRMED\n",
-     "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A3787.claim_7 (Lemma 5, arXiv:2107.11599v1).\"\"\"\n\nfrom __future__ import annotations\n\nimport cmath\nimport math\n\n\ndef xi(q: int, val: int) -> complex:\n    \"\"\"q-th primitive root of unity xi^val = exp(2*pi*i*val/q).\"\"\"\n    return cmath.exp(2j * math.pi * (val % q) / q)\n\n\ndef bit(m: int, x: int, l: int) -> int:\n    \"\"\"l-th bit (1-indexed, MSB first) of x in m-bit representation: x = sum_{l=1}^m x_l 2^{m-l}.\"\"\"\n    return (x >> (m - l)) & 1\n\n\ndef accf_1d(A: list[complex], B: list[complex], u: int) -> complex:\n    \"\"\"1-D aperiodic cross-correlation rho(A, B; u) per Definition 1.\"\"\"\n    L = len(A)\n    assert len(B) == L\n    if 0 <= u < L:\n        return sum(A[i + u] * B[i].conjugate() for i in range(L - u))\n    if -L < u < 0:\n        return sum(A[i] * B[i - u].conjugate() for i in range(L + u))\n    return 0j\n\n\ndef is_zcp(A: list[complex], B: list[complex], Z: int, tol: float = 1e-9) -> bool:\n    \"\"\"Check whether (A, B) is an (L, Z)-ZCP per Definition 2.\"\"\"\n    L = len(A)\n    if len(B) != L or Z > L:\n        return False\n    if abs((accf_1d(A, A, 0) + accf_1d(B, B, 0)) - 2 * L) > tol:\n        return False\n    for u in range(-(Z - 1), Z):\n        if u == 0:\n            continue\n        if abs(accf_1d(A, A, u) + accf_1d(B, B, u)) > tol:\n            return False\n    return True\n\n\ndef aacf_2d(C: list[list[complex]], u1: int, u2: int) -> complex:\n    \"\"\"2-D aperiodic autocorrelation rho(C; u1, u2) per Definition 4.\"\"\"\n    L1 = len(C)\n    L2 = len(C[0])\n    if 0 <= u1 < L1 and 0 <= u2 < L2:\n        return sum(\n            C[i + u1][g + u2] * C[i][g].conjugate()\n            for i in range(L1 - u1)\n            for g in range(L2 - u2)\n        )\n    if 0 <= u1 < L1 and -L2 < u2 < 0:\n        return sum(\n            C[i + u1][g] * C[i][g - u2].conjugate()\n            for i in range(L1 - u1)\n            for g in range(L2 + u2)\n        )\n    if -L1 < u1 < 0 and 0 <= u2 < L2:\n        return sum(\n            C[i][g + u2] * C[i - u1][g].conjugate()\n            for i in range(L1 + u1)\n            for g in range(L2 - u2)\n        )\n    if -L1 < u1 < 0 and -L2 < u2 < 0:\n        return sum(\n            C[i][g] * C[i - u1][g - u2].conjugate()\n            for i in range(L1 + u1)\n            for g in range(L2 + u2)\n        )\n    return 0j\n\n\ndef check_zcap(\n    C: list[list[complex]], D: list[list[complex]], Z1: int, Z2: int, tol: float = 1e-9\n) -> tuple[bool, tuple[int, int] | None, complex | None]:\n    \"\"\"Check whether (C, D) is an ((L1, L2), (Z1, Z2))-ZCAP per Definition 5.\"\"\"\n    L1 = len(C)\n    L2 = len(C[0])\n    assert len(D) == L1 and len(D[0]) == L2\n    val0 = aacf_2d(C, 0, 0) + aacf_2d(D, 0, 0)\n    if abs(val0 - 2 * L1 * L2) > tol:\n        return False, (0, 0), val0\n    for u1 in range(-(Z1 - 1), Z1):\n        for u2 in range(-(Z2 - 1), Z2):\n            if (u1, u2) == (0, 0):\n                continue\n            val = aacf_2d(C, u1, u2) + aacf_2d(D, u1, u2)\n            if abs(val) > tol:\n                return False, (u1, u2), val\n    return True, None, None\n\n\ndef main() -> None:\n    # Counterexample parameters from Audit.A3787.refute_claim_7\n    q = 2\n    n = 1\n    m = 2\n    t_prime = 1\n    v = 0\n    d_alpha = {}  # sum_{alpha=t'+1}^{m-1} is empty since t'+1=2 > m-1=1\n\n    assert q > 0 and q % 2 == 0\n    assert 1 <= n and 0 <= v < t_prime < m\n\n    L1 = 2 ** (m - 1) + sum(d_alpha.get(a, 0) * (2 ** (a - 1)) for a in range(t_prime + 1, m)) + 2**v\n    Z1 = 2 ** (t_prime - 1) + 2**v\n    assert L1 == 3 and Z1 == 2\n\n    # Permutations (1-indexed): pi1 swaps 1 and 2; pi2 is identity on {1}\n    pi1 = {1: 2, 2: 1}\n    pi2 = {1: 1}\n\n    p = {k: 0 for k in range(m + 1)}\n    vv = {l: 0 for l in range(n + 1)}\n\n    # Binary (L1, Z1)-ZCP (a, b) per Lemma 5\n    a_seq = [\n        (\n            sum(bit(m, i, pi1[k]) * bit(m, i, pi1[k + 1]) for k in range(1, t_prime))\n            + sum(p[k] * bit(m, i, k) for k in range(1, m + 1))\n            + p[0]\n        )\n        % 2\n        for i in range(L1)\n    ]\n    b_seq = [(a_seq[i] + bit(m, i, pi1[1])) % 2 for i in range(L1)]\n\n    A = [xi(2, x) for x in a_seq]\n    B = [xi(2, x) for x in b_seq]\n    assert a_seq == [0, 0, 0]\n    assert b_seq == [0, 1, 0]\n    assert is_zcp(A, B, Z1), \"(a, b) must be a binary (3, 2)-ZCP\"\n\n    # q-ary GDJ (GCP) (c, d) of length 2^n per Lemma 5\n    c_seq = [\n        (\n            (q // 2) * sum(bit(n, g, pi2[l]) * bit(n, g, pi2[l + 1]) for l in range(1, n))\n            + sum(vv[l] * bit(n, g, l) for l in range(1, n + 1))\n            + vv[0]\n        )\n        % q\n        for g in range(2**n)\n    ]\n    d_seq = [(c_seq[g] + (q // 2) * bit(n, g, pi2[1])) % q for g in range(2**n)]\n\n    C_seq = [xi(q, x) for x in c_seq]\n    D_seq = [xi(q, x) for x in d_seq]\n    assert is_zcp(C_seq, D_seq, 2**n), \"(c, d) must be a q-ary GCP of length 2^n\"\n\n    # Lemma 5 formula for s_{g, i}\n    def s_formula(g: int, i: int) -> int:\n        i_pi1_1 = bit(m, i, pi1[1])\n        term1 = (q // 2) * sum(bit(n, g, pi2[l]) * bit(n, g, pi2[l + 1]) for l in range(1, n))\n        term2 = sum((1 - 2 * i_pi1_1) * vv[l] * bit(n, g, l) for l in range(1, n + 1))\n        term3 = (q // 2) * bit(n, g, pi2[n]) * i_pi1_1\n        term4 = (q // 2) * sum(bit(m, i, pi1[k]) * bit(m, i, pi1[k + 1]) for k in range(1, t_prime))\n        term5 = ((q // 2) * n - 2 * vv[0] - sum(vv[l] for l in range(1, n + 1))) * i_pi1_1\n        term6 = sum((q // 2) * p[k] * bit(m, i, k) for k in range(1, m + 1))\n        term7 = (q // 2) * p[0]\n        return (term1 + term2 + term3 + term4 + term5 + term6 + term7) % q\n\n    # Paper's exact Lemma 5 statement: t_{g, i} = s_{i, g} + (q/2) g_{pi2(1)}\n    s_arr = [[s_formula(g, i) for i in range(L1)] for g in range(2**n)]\n    t_arr = [\n        [(s_formula(i, g) + (q // 2) * bit(n, g, pi2[1])) % q for i in range(L1)]\n        for g in range(2**n)\n    ]\n\n    assert s_arr == [[0, 1, 0], [0, 0, 0]]\n    assert t_arr == [[0, 0, 0], [0, 1, 0]]\n\n    S = [[xi(q, val) for val in row] for row in s_arr]\n    T = [[xi(q, val) for val in row] for row in t_arr]\n\n    ok, bad_shift, bad_val = check_zcap(S, T, 2**n, Z1)\n    assert not ok, \"Expected ZCAP property to fail for Lemma 5 counterexample\"\n    assert bad_shift is not None and bad_val is not None\n\n    print(f\"s_arr = {s_arr}\")\n    print(f\"t_arr = {t_arr}\")\n    print(f\"ZCAP failed at shift {bad_shift}: rho(S; u) + rho(T; u) = {bad_val.real:.6g} != 0\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
-    },
-    "fact": "当q=2,n=1,m=2,t'=1,v=0且π₁交换1,2时，按引理5公式构造的2×3阵列在位移(-1,0)处自相关和为2而非0，不构成((2,3),(2,2))-ZCAP。",
-    "at": "2026-12-16T13:24:37Z",
-    "passed": false,
-    "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
-   },
    "publication_reviews": [
     {
      "at": "2026-12-18T13:25:15Z",
@@ -32148,6 +32145,58 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "轻微",
+     "note": "维持撤下。引理 5 的旧见证把 2×3 阵列的 sᵢ,𝗀 当作处处有定义，i=2 已越界。改回 s𝗀,ᵢ 后，原见证在 (2,2) 窗口的全部八个非零位移都符合要求。此结论只针对旧见证，不推翻 A4067 的另一组参数。",
+     "sources": [
+      "https://arxiv.org/abs/2107.11599v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "笔误",
+       "reason": "维持撤下。引理 5 的旧见证把 2×3 阵列的 sᵢ,𝗀 当作处处有定义，i=2 已越界。改回 s𝗀,ᵢ 后，原见证在 (2,2) 窗口的全部八个非零位移都符合要求。此结论只针对旧见证，不推翻 A4067 的另一组参数。"
+      }
+     ],
+     "previous_fact": "当q=2,n=1,m=2,t'=1,v=0且π₁交换1,2时，按引理5公式构造的2×3阵列在位移(-1,0)处自相关和为2而非0，不构成((2,3),(2,2))-ZCAP。",
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": false,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "s_arr = [[0, 1, 0], [0, 0, 0]]\nt_arr = [[0, 0, 0], [0, 1, 0]]\nZCAP failed at shift (-1, 0): rho(S; u) + rho(T; u) = 2 != 0\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A3787.claim_7 (Lemma 5, arXiv:2107.11599v1).\"\"\"\n\nfrom __future__ import annotations\n\nimport cmath\nimport math\n\n\ndef xi(q: int, val: int) -> complex:\n    \"\"\"q-th primitive root of unity xi^val = exp(2*pi*i*val/q).\"\"\"\n    return cmath.exp(2j * math.pi * (val % q) / q)\n\n\ndef bit(m: int, x: int, l: int) -> int:\n    \"\"\"l-th bit (1-indexed, MSB first) of x in m-bit representation: x = sum_{l=1}^m x_l 2^{m-l}.\"\"\"\n    return (x >> (m - l)) & 1\n\n\ndef accf_1d(A: list[complex], B: list[complex], u: int) -> complex:\n    \"\"\"1-D aperiodic cross-correlation rho(A, B; u) per Definition 1.\"\"\"\n    L = len(A)\n    assert len(B) == L\n    if 0 <= u < L:\n        return sum(A[i + u] * B[i].conjugate() for i in range(L - u))\n    if -L < u < 0:\n        return sum(A[i] * B[i - u].conjugate() for i in range(L + u))\n    return 0j\n\n\ndef is_zcp(A: list[complex], B: list[complex], Z: int, tol: float = 1e-9) -> bool:\n    \"\"\"Check whether (A, B) is an (L, Z)-ZCP per Definition 2.\"\"\"\n    L = len(A)\n    if len(B) != L or Z > L:\n        return False\n    if abs((accf_1d(A, A, 0) + accf_1d(B, B, 0)) - 2 * L) > tol:\n        return False\n    for u in range(-(Z - 1), Z):\n        if u == 0:\n            continue\n        if abs(accf_1d(A, A, u) + accf_1d(B, B, u)) > tol:\n            return False\n    return True\n\n\ndef aacf_2d(C: list[list[complex]], u1: int, u2: int) -> complex:\n    \"\"\"2-D aperiodic autocorrelation rho(C; u1, u2) per Definition 4.\"\"\"\n    L1 = len(C)\n    L2 = len(C[0])\n    if 0 <= u1 < L1 and 0 <= u2 < L2:\n        return sum(\n            C[i + u1][g + u2] * C[i][g].conjugate()\n            for i in range(L1 - u1)\n            for g in range(L2 - u2)\n        )\n    if 0 <= u1 < L1 and -L2 < u2 < 0:\n        return sum(\n            C[i + u1][g] * C[i][g - u2].conjugate()\n            for i in range(L1 - u1)\n            for g in range(L2 + u2)\n        )\n    if -L1 < u1 < 0 and 0 <= u2 < L2:\n        return sum(\n            C[i][g + u2] * C[i - u1][g].conjugate()\n            for i in range(L1 + u1)\n            for g in range(L2 - u2)\n        )\n    if -L1 < u1 < 0 and -L2 < u2 < 0:\n        return sum(\n            C[i][g] * C[i - u1][g - u2].conjugate()\n            for i in range(L1 + u1)\n            for g in range(L2 + u2)\n        )\n    return 0j\n\n\ndef check_zcap(\n    C: list[list[complex]], D: list[list[complex]], Z1: int, Z2: int, tol: float = 1e-9\n) -> tuple[bool, tuple[int, int] | None, complex | None]:\n    \"\"\"Check whether (C, D) is an ((L1, L2), (Z1, Z2))-ZCAP per Definition 5.\"\"\"\n    L1 = len(C)\n    L2 = len(C[0])\n    assert len(D) == L1 and len(D[0]) == L2\n    val0 = aacf_2d(C, 0, 0) + aacf_2d(D, 0, 0)\n    if abs(val0 - 2 * L1 * L2) > tol:\n        return False, (0, 0), val0\n    for u1 in range(-(Z1 - 1), Z1):\n        for u2 in range(-(Z2 - 1), Z2):\n            if (u1, u2) == (0, 0):\n                continue\n            val = aacf_2d(C, u1, u2) + aacf_2d(D, u1, u2)\n            if abs(val) > tol:\n                return False, (u1, u2), val\n    return True, None, None\n\n\ndef main() -> None:\n    # Counterexample parameters from Audit.A3787.refute_claim_7\n    q = 2\n    n = 1\n    m = 2\n    t_prime = 1\n    v = 0\n    d_alpha = {}  # sum_{alpha=t'+1}^{m-1} is empty since t'+1=2 > m-1=1\n\n    assert q > 0 and q % 2 == 0\n    assert 1 <= n and 0 <= v < t_prime < m\n\n    L1 = 2 ** (m - 1) + sum(d_alpha.get(a, 0) * (2 ** (a - 1)) for a in range(t_prime + 1, m)) + 2**v\n    Z1 = 2 ** (t_prime - 1) + 2**v\n    assert L1 == 3 and Z1 == 2\n\n    # Permutations (1-indexed): pi1 swaps 1 and 2; pi2 is identity on {1}\n    pi1 = {1: 2, 2: 1}\n    pi2 = {1: 1}\n\n    p = {k: 0 for k in range(m + 1)}\n    vv = {l: 0 for l in range(n + 1)}\n\n    # Binary (L1, Z1)-ZCP (a, b) per Lemma 5\n    a_seq = [\n        (\n            sum(bit(m, i, pi1[k]) * bit(m, i, pi1[k + 1]) for k in range(1, t_prime))\n            + sum(p[k] * bit(m, i, k) for k in range(1, m + 1))\n            + p[0]\n        )\n        % 2\n        for i in range(L1)\n    ]\n    b_seq = [(a_seq[i] + bit(m, i, pi1[1])) % 2 for i in range(L1)]\n\n    A = [xi(2, x) for x in a_seq]\n    B = [xi(2, x) for x in b_seq]\n    assert a_seq == [0, 0, 0]\n    assert b_seq == [0, 1, 0]\n    assert is_zcp(A, B, Z1), \"(a, b) must be a binary (3, 2)-ZCP\"\n\n    # q-ary GDJ (GCP) (c, d) of length 2^n per Lemma 5\n    c_seq = [\n        (\n            (q // 2) * sum(bit(n, g, pi2[l]) * bit(n, g, pi2[l + 1]) for l in range(1, n))\n            + sum(vv[l] * bit(n, g, l) for l in range(1, n + 1))\n            + vv[0]\n        )\n        % q\n        for g in range(2**n)\n    ]\n    d_seq = [(c_seq[g] + (q // 2) * bit(n, g, pi2[1])) % q for g in range(2**n)]\n\n    C_seq = [xi(q, x) for x in c_seq]\n    D_seq = [xi(q, x) for x in d_seq]\n    assert is_zcp(C_seq, D_seq, 2**n), \"(c, d) must be a q-ary GCP of length 2^n\"\n\n    # Lemma 5 formula for s_{g, i}\n    def s_formula(g: int, i: int) -> int:\n        i_pi1_1 = bit(m, i, pi1[1])\n        term1 = (q // 2) * sum(bit(n, g, pi2[l]) * bit(n, g, pi2[l + 1]) for l in range(1, n))\n        term2 = sum((1 - 2 * i_pi1_1) * vv[l] * bit(n, g, l) for l in range(1, n + 1))\n        term3 = (q // 2) * bit(n, g, pi2[n]) * i_pi1_1\n        term4 = (q // 2) * sum(bit(m, i, pi1[k]) * bit(m, i, pi1[k + 1]) for k in range(1, t_prime))\n        term5 = ((q // 2) * n - 2 * vv[0] - sum(vv[l] for l in range(1, n + 1))) * i_pi1_1\n        term6 = sum((q // 2) * p[k] * bit(m, i, k) for k in range(1, m + 1))\n        term7 = (q // 2) * p[0]\n        return (term1 + term2 + term3 + term4 + term5 + term6 + term7) % q\n\n    # Paper's exact Lemma 5 statement: t_{g, i} = s_{i, g} + (q/2) g_{pi2(1)}\n    s_arr = [[s_formula(g, i) for i in range(L1)] for g in range(2**n)]\n    t_arr = [\n        [(s_formula(i, g) + (q // 2) * bit(n, g, pi2[1])) % q for i in range(L1)]\n        for g in range(2**n)\n    ]\n\n    assert s_arr == [[0, 1, 0], [0, 0, 0]]\n    assert t_arr == [[0, 0, 0], [0, 1, 0]]\n\n    S = [[xi(q, val) for val in row] for row in s_arr]\n    T = [[xi(q, val) for val in row] for row in t_arr]\n\n    ok, bad_shift, bad_val = check_zcap(S, T, 2**n, Z1)\n    assert not ok, \"Expected ZCAP property to fail for Lemma 5 counterexample\"\n    assert bad_shift is not None and bad_val is not None\n\n    print(f\"s_arr = {s_arr}\")\n    print(f\"t_arr = {t_arr}\")\n    print(f\"ZCAP failed at shift {bad_shift}: rho(S; u) + rho(T; u) = {bad_val.real:.6g} != 0\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "当q=2,n=1,m=2,t'=1,v=0且π₁交换1,2时，按引理5公式构造的2×3阵列在位移(-1,0)处自相关和为2而非0，不构成((2,3),(2,2))-ZCAP。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": false,
+      "publish_at": "2026-12-16T13:24:37Z",
+      "independence_pending": true
+     },
+     "previous_held": {
+      "key": "Audit.A3787.refute_claim_7/independence_tries/2026-12-16T13:24:37Z",
+      "votes": [
+       {
+        "reason": "In Lemma 5 (`\\label{ZCP_2}`, line 470 of the paper), the authors switched the array indexing from $(i,g)$ (used in Corollary 1) to $(g,i)$ (giving a $((2^n, L_1), (2^n, Z_1))$-ZCAP), but left an index-swap typo on the right-hand side of $t_{g,i}$: they wrote $t_{g,i} = s_{i,g} + \\frac{q}{2} g_{\\pi_2(1)}$ instead of $t_{g,i} = s_{g,i} + \\frac{q}{2} g_{\\pi_2(1)}$. The Lean counterexample (`refute_claim_7`) directly exploits `sL5 ... i.val g.val` in the definition of `tTab7`. With $s_{g,i}$ in place of $s_{i,g}$, the intended statement follows directly from Corollary 1 and holds. Moreover, the main Theorem 2 does not depend on Lemma 5.",
+        "severity": "笔误",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       }
+      ]
+     },
+     "previous_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
     }
    ]
   },

@@ -431591,7 +431591,6 @@
     "independence_pending": true
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-18T13:57:32Z",
@@ -431600,6 +431599,11 @@
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
+     "previous_display_severity": "轻微"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
      "previous_display_severity": "轻微"
     }
    ],
@@ -431610,6 +431614,12 @@
       "severity": "实质性",
       "provider": "antigravity-hydrogen",
       "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "定理 2.2 第 7 页把 b=±1 和其他值分开计数。域大小为 7 时两组都恰有两个解，应合并为 ω₂=2；大小为 3 时同样出现下标重合。按定义 6 同一下标只能有一个总频数。重合只在这两个小域发生，不能拿定理 2.3–2.5 的其他错误给本条升级。"
      }
     ],
     "key": "Audit.A3774.refute_claim_2/independence_tries/2026-12-16T13:24:37Z"
@@ -431690,8 +431700,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
@@ -431722,7 +431732,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -431733,33 +431743,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在 F_13 上取 c=2，满足 Theorem 2.3 (i) 全部条件且 a_13^(2)=2，但实际 _2ω_0=2、_2ω_1=9、_2ω_2=2，与公式给出的 5/2、8、5/2 矛盾。",
+    "fact": "定理 2.3(i) 按第 8 页明确写出的点数减去域大小再减一的约定，域大小 13、c=2 时该差为 2。原式给出 ω₀=5/2，逐项计数为 2。违反的是主定理的频数等式，不据此否定所有附带结论。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.3 (i) is one of the main theorems of the paper (computing the c-differential spectrum for c ≠ 0, ±1 when η(-1) = 1). Its stated formulas are false (for example, at p = 13, n = 1, c = 2, ecTrace(2) = 2, giving (p^n + a_{p^n}^{(c)} + 5)/8 = 2.5, which is not even an integer, whereas _cω_0 = 2). The error stems from a mathematical mistake in the proof (lines 895–898), where 2#{a ≠ 0, 1, c^2 : a(a-1)(a-c^2) is a square} is erroneously equated to #E(F_{p^n}) instead of #E(F_{p^n}) - 4 (omitting the three 2-torsion points (0,0), (1,0), (c^2,0) and the point at infinity), shifting C by +4 and invalidating the constants in Theorem 2.3 (as well as Theorems 2.4 and 2.5).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_4/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_5": {
    "id": "A3774.claim_5",
@@ -431807,8 +431815,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -431838,7 +431846,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -431849,33 +431857,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在 F_5 上取 c=2，F(x)=x^3 满足定理 2.3 (ii) 全部前提且 a_5^{(2)}=2，但实际 _2ω_2=0，而公式 (5-2-7)/4=-1，确证反例。",
+    "fact": "定理 2.3(ii) 在域大小 5、c=2 时，1−c 是平方，1+c 不是平方，满足此分支。原式把 ω₂ 算为 −1，实际为 0。这里按论文明确的符号定义代入。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.3 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c ≠ 0, ±1 when η(-1) = 1). Theorem 2.3 (ii) (claim_5) is false, as witnessed by p = 5, n = 1, F = F_5, c = 2, where the theorem gives _2ω_2 = (5 - 2 - 7)/4 = -1 while the actual value is 0. This stems from a calculation error in the proof (lines 895–898) when relating the character sum C to the elliptic curve Frobenius trace a_{p^n}^{(c)} (obtaining C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1), which falsifies the spectrum formulas in the main theorem.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_5/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_6": {
    "id": "A3774.claim_6",
@@ -431923,8 +431929,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
@@ -431955,7 +431961,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -431966,33 +431972,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在 F_5 上取 c=3 满足 Theorem 2.3 (iii) 条件，算得 a_5^(3)=2 且实际 _3ω_2=0，但定理公式给出 _3ω_2=-1，命题不成立。",
+    "fact": "定理 2.3(iii) 在域大小 5、c=3 时，1−c 不是平方，1+c 是平方。与第 (ii) 项条件相反，此分支也给出负频数 −1，实际为 0。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.3 (iii) is part of a main theorem of the paper (computing the c-differential spectrum of x^((p^n+1)/2) for c ≠ 0, ±1 with η(-1)=1). Its formulas are false due to a mathematical error in the proof (lines 895–898): when relating the character sum C to #E(F_{p^n}), the authors omitted the point at infinity and the three 2-torsion points (y=0), obtaining C = a_{p^n}^{(c)} + 3 instead of a_{p^n}^{(c)} - 1. Propagating this into Theorem 2.3 (iii) makes the stated formulas for _cω_1, _cω_2, _cω_4, _cω_0 false (e.g., over F_5 with c=3, the formula gives _3ω_2 = -1 and _3ω_4 = 1/4, whereas the true values are both 0).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_6/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_7": {
    "id": "A3774.claim_7",
@@ -432040,8 +432044,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -432071,7 +432075,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -432082,33 +432086,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在有限域 F_9 (p=3, n=2) 上取满足 c^2=-1 的元素 c，映射 x^5 的实际 c-差分谱为 ω_0=2, ω_1=5, ω_2=2，与定理 2.4(i) 给出的 ω_0=1, ω_1=7, ω_2=1 不符。",
+    "fact": "定理 2.4(i) 按列出的模 8 条件取 p=3、n=2。用 i²=−1 的九元域，九项计数为 (2,5,2)，所列公式给 (1,7,1)。括号中的模 4 说明与前文冲突，按证明 Case 1 的明确分类核对。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.4 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c^2 = -1, directly building on Theorem 2.3, which is also false). The failure in Theorem 2.4 (i) is not a minor typo: for p=3, n=2 over F_9 with c^2=-1, the actual value is _c\\omega_0 = 2 while the claimed formula gives 1 (and reversing the sign of 2(-p)^{n/2} gives 5/2, not an integer), reflecting a substantive error in the underlying spectrum formula of Theorem 2.3 (i) and the Frobenius trace sign.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_7/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_8": {
    "id": "A3774.claim_8",
@@ -432156,8 +432158,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -432187,7 +432189,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -432198,33 +432200,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在域 F_17 上取 c=4（满足 c^2=-1）与 f(x)=x^9，实测 c-差分谱为 ω_0=2, ω_1=13, ω_2=2，与定理 2.4(ii)(1) 预测的 ω_0=3, ω_1=11, ω_2=3 不符。",
+    "fact": "定理 2.4(ii)(1) 取 p=17、n=1、a=1、b=4、c=4，符合证明 Case 2 的第一个分支。印出的两个共轭项之和为 2，原式给 (3,11,3)，实际为 (2,13,2)。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.4 is one of the paper's main theorems computing the c-differential spectrum of x ↦ x^((p^n+1)/2) for c^2 = -1 (highlighted in the abstract and introduction). Its part (ii)(1) (claim_8) is false—for instance at p=17, n=1, c=4 (and also p=41, n=1, c=9), where it predicts _cω_0 = _cω_2 = 3 and _cω_1 = 11 instead of the actual 2 and 13—and its proof relies directly on Theorem 2.3(i) (claim_4), which is also false.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_8/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_9": {
    "id": "A3774.claim_9",
@@ -432272,8 +432272,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
@@ -432304,7 +432304,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -432315,33 +432315,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "当 p=13、n=1、c=5、a=3、b=2 时满足 Theorem 2.4(ii)(2) 全部条件，但 F_13 上实际 _c\\omega_2 = 4，与公式值 0 矛盾。",
+    "fact": "定理 2.4(ii)(2) 取 p=13、n=1、a=3、b=2、c=5。a+b≡1 mod 4，c²=−1。原式给 ω₂=0，实际为 4。该项直接给出显式数值，不涉及另选符号约定。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "The paper's sole stated goal in the abstract and introduction is to compute the c-differential spectrum of x ↦ x^{(p^n+1)/2} on F_{p^n} for c ≠ 1, and Theorem 2.4 (along with Theorems 2.1–2.3 and 2.5) is one of the main theorems of the paper. Theorem 2.4(ii)(2) (claim_9) is genuinely false (e.g., for p=13, n=1, c=5 in F_{13} with a=3, b=2, the formula gives _cω_2 = (13 - 6 - 7)/4 = 0 whereas the true value is 4), inheriting the substantive formula errors from Theorem 2.3(ii)/(iii) (claims 5 and 6, which are also refuted).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_9/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_10": {
    "id": "A3774.claim_10",
@@ -432389,8 +432387,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
@@ -432421,7 +432419,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -432432,33 +432430,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在有限域 F_7 上取 d=4、c=2 时，满足定理 2.5(i) 条件且 a_7^(2)=0，实际 c_omega_0=2，但公式给出 9/4。",
+    "fact": "定理 2.5(i) 在七元域取 c=2。按第 8 页定义点数差为 0，原式给 ω₀=9/4，实际为 2。更换点数差的正负号也不改变此矛盾。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.5 (i) (claim_10) is one of the main theorems of the paper, which aims to compute the complete c-differential spectrum of x^{(p^n+1)/2} for all c ≠ 1 (Theorem 2.5 covers c ≠ 0, ±1 with η(-1) = -1). The statement is mathematically false—for instance, at p=7, n=1, c=2 (with ecTrace c = 0), the claimed formulas for _cω_0 and _cω_2 evaluate to non-integers (9/4 and 11/4 instead of 2) and _cω_1 evaluates to 2 instead of 3—due to errors in both the character-sum counting in the proof (lines 1068–1071) and the substitution C = a_{p^n}^{(c)} + 3 (line 1171). Because a main theorem itself is false, the severity is 实质性.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_10/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_11": {
    "id": "A3774.claim_11",
@@ -432506,8 +432502,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
@@ -432538,7 +432534,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -432549,33 +432545,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在 F_7 中取 c=4（满足 η(-1)=-1, η(1-c)=1, η(1+c)=-1），a_7^(4)=0 时实际 c-差分谱为 ω_0=2, ω_1=3, ω_2=2，而非公式给出的 0, 2, 5。",
+    "fact": "定理 2.5(ii) 在七元域取 c=4，1−c 为平方，1+c 非平方。点数差为 0，公式给 (0,2,5)，实际为 (2,3,2)。这不是点数差正负号造成的。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.5 (ii) is part of the paper's main contribution (computing the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1). Its formulas for _c ω_0, _c ω_1, and _c ω_2 are all false due to miscalculations in Case C2 of the proof (lines 1148–1150, yielding constants -21, +1, +19 instead of -5, +5, -5, and violating ∑ i · _c ω_i = p^n). For instance, at p=7, n=1, c=4, the theorem predicts (_c ω_0, _c ω_1, _c ω_2) = (0, 2, 5) while the true spectrum is (2, 3, 2).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_11/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_12": {
    "id": "A3774.claim_12",
@@ -432623,8 +432617,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
@@ -432655,7 +432649,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -432666,33 +432660,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在 F_7 上取 c=3 满足 η(-1)=η(1-c)=-1 且 η(1+c)=1，但实际 ω_1=3（ω_0=ω_2=2），与定理 2.5(iii) 给出的 2（及 7/2、3/2）不符。",
+    "fact": "定理 2.5(iii) 在七元域取 c=3，1−c 非平方，1+c 为平方。点数差为 0，原式给 ω₁=2，实际为 3。三种情形分别核对，未混用分支。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.5 is one of the main theorems of the paper (which aims to compute the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1, with Theorem 2.5 covering c ≠ 0, ±1 and η(-1) = -1). Part (iii) (claim_12) is genuinely false rather than a mere typo: for F = F_7 (p = 7, n = 1) and c = 3, where η(-1) = -1, η(1-c) = -1, η(1+c) = 1, η(2) = 1, and a_7^(3) = 0, the stated formulas yield _cω_0 = 7/2 and _cω_2 = 3/2 (not even integers) and _cω_1 = 2, whereas the actual value is _cω_1 = 3. The proof in Case D2 contains substantive calculation errors in deriving the spectrum.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_12/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3775.claim_1": {
    "id": "A3775.claim_1",
@@ -433032,8 +433024,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -433063,7 +433055,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -433074,33 +433066,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "当q=4、m=1、v_1=1且v_0=0时，引理6构造的14×2阵列在位移(11,0)处自相关和为-4i，不构成((14,2),(12,2))-ZCAP。",
+    "fact": "引理 6 取 q=4、m=1、v₀=0、v₁=1，按原文高位在前构造。先核验两个输入序列对均满足前提，再算 14×2 阵列，位移 (11,0) 自相关和为 −4i。定理 2 沿用了同一构造。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Lemma 6 (`claim_8`) is false due to the `- 2 ∑ v_l y_l` term in the formula for `s_{i,g}` (from a sign error when computing `-(\\overleftarrow{d}_g + c_g)`), which fails when `q = 4, m = 1, v_1 = 1` (`2 v_1 ≠ 0 mod 4`). This exact same erroneous formula is used in the main theorem, Theorem 2 (`claim_9`), which is also false and refuted by the same counterexample (`refute_claim_9`).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3775.refute_claim_8/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3775.claim_9": {
    "id": "A3775.claim_9",
@@ -619551,11 +619541,11 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-16T13:05:23Z",
-   "severity": "笔误",
+   "severity": "轻微",
    "ai_misformal": {
     "tries": 4,
     "error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
@@ -619563,8 +619553,8 @@
    "judge_tries": 4,
    "judge_revived": 1,
    "judge": {
-    "severity": "笔误",
-    "agree": false,
+    "severity": "轻微",
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -619575,32 +619565,30 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在三元链 L={0,1,2}（e=1, T=min, d=id）上构造的 U 满足 Uni 且同时属于 U_max 和 U_min^r，反驳了 Remark 3.8。",
+    "fact": "注 3.8 的排除断言不成立。三元链 0<e<1 取内部算子为恒等、T=min，命题 3.5 给出满足全部公理的运算。跨越 e 的两种次序都返回 1，故同时属于 Umax 和 Uminʳ。错在分类注记，构造本身仍可用，未见仅为符号误植的依据。",
     "at": "2026-12-16T13:52:08Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:52:08Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "笔误",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "笔误"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "笔误"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Remark 3.8 (line 1160, \\label{rem189}) states unconditionally that any uninorm U constructed in Proposition \\ref{co156} satisfies U ∉ U_max ∪ U_min^r. This universal claim is false: if I_e = ∅ (e.g., L is a chain) then U ∈ U_max ∩ U_min^r, and even when I_e ≠ ∅, taking int = id gives U ∈ U_max. The author omitted the qualifier \"in general\" (cf. the commented-out Remark \\label{re313} at line 862). Remark 3.8 is a standalone remark on a degenerate single-operator case and is never referenced elsewhere in the paper, so it does not affect Proposition \\ref{co156} or any of the main theorems.",
-      "severity": "轻微",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A4907.refute_claim_28/independence_tries/2026-12-16T13:52:08Z"
-   },
-   "independence_tries": 0,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试"
+   "independence_tries": 1
   },
   "A4907.claim_29": {
    "id": "A4907.claim_29",
@@ -621637,11 +621625,11 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-16T13:16:23Z",
-   "severity": "笔误",
+   "severity": "轻微",
    "ai_misformal": {
     "tries": 4,
     "error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
@@ -621649,8 +621637,8 @@
    "judge_tries": 4,
    "judge_revived": 1,
    "judge": {
-    "severity": "笔误",
-    "agree": false,
+    "severity": "轻微",
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -621661,32 +621649,30 @@
     "recompute": {
      "ok": true
     },
-    "fact": "在有界格 L_{B11} 上，k ≤ m 但 U_{11}(m, k) = 1 ≰ m = U_{11}(m, m)，故表2定义的 U_{11} 不满足单调性，不是一致模。",
+    "fact": "例 3.1 图 1.1 有 k<m，表 2 给 U(m,k)=1、U(m,m)=m<1，违反单调性。m 与 e、ρ 不可比而与 q 可比，k 与 e 不可比且 k≤ρ，二者可比，未满足定理 3.1 的必要条件。例子错用条件，不能据此反驳主定理。",
     "at": "2026-12-16T13:52:08Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:52:08Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "笔误",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "笔误"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "笔误"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Example 3.1 asserts that U_11 (Table 2, formalized as full11) on the 11-element lattice L_{B11} (Fig. 1.1, formalized as fig11) is a uninorm with neutral element e (e11) by Theorem 3.1. However, in Fig. 1.1, q < k < m with k in I_e^rho and m in I_{e,rho} cap I^q, which violates Theorem 3.1's hypothesis that all elements in I_{e,rho} cap I^q be incomparable to all elements in I_e^rho. As a result, U_11 is not increasing: k <= m, yet U_11(m, k) = 1 while U_11(m, m) = m < 1. Thus claim_18 is genuinely false as stated in the paper, not a mere typo. Since Example 3.1 is only an illustrative example and no main theorem (Theorems 3.1, 3.3, 3.4, 3.6) depends on it, the severity is 轻微.",
-      "severity": "轻微",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A4985.refute_claim_18/independence_tries/2026-12-16T13:52:08Z"
-   },
-   "independence_tries": 0,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试"
+   "independence_tries": 1
   },
   "A4985.claim_19": {
    "id": "A4985.claim_19",
@@ -819868,23 +819854,23 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "efa090dc6b4ac4af3d08c9b4836b7fcbb4fdd17d649c25f4c1ce68e05a31ae96",
-   "lean_blobs/00.json": "c3460ecf1614035525a88c671d60ecf0fd703fb24584f4262b424271e1d0485c",
-   "lean_blobs/01.json": "fb5755f51695e432d8bfd86d78b5a5d72355a02518a8da2eff6ec851621d2beb",
-   "lean_blobs/02.json": "10defeb0e77de84e5d1f271eaa81984271ba8ee9c9afb2c3a973345b9d388d07",
+   "lean_archive.json": "00d0911ed37e9794da7ec88d1e7dad1c3bc95060d10084bd9436a50de93275e2",
+   "lean_blobs/00.json": "a4fc26ef0ffee6040bb9dcbdd673978551af6bbcf73e18187fc4a3df23af2a88",
+   "lean_blobs/01.json": "acfb8f114f020b4bf215558bafa1fa9fe707554b325da04d3754d2fb018db496",
+   "lean_blobs/02.json": "3632b74243dc476b9da0ebac028fa3de3761592c6aa51298f94df27316414d59",
    "lean_blobs/03.json": "446d4e42369419114cae986b9ea47053e7ac858014c10497352c97acd454072f",
-   "lean_blobs/04.json": "1de43d34f9dd5ddc896f0335263c0d2d0ea62a67bc246b7843d3329bb77f8643",
+   "lean_blobs/04.json": "5b69bd7c9a12940e96a767ebefa8adfb9764384768a851dc66059608058779d9",
    "lean_blobs/05.json": "44c6e73abdc9151d58769f25a8880c4300b2d3ed86625c3af5bc00f38d152669",
    "lean_blobs/06.json": "f344fc9c0ab29bcf0c2c45f9a44c9a2e7ee88d4ae67c6bdbe1ccac6e8611fb59",
    "lean_blobs/07.json": "f2f7f0628f33070e9f01bfad17babce1c62d8f9540de97974f23917737a1145e",
    "lean_blobs/08.json": "cc71ac16764f98a17368da792c17fb8e693fbc015f70cc05aef7ca52f03b1728",
-   "lean_blobs/09.json": "adc331e9f7b0180489d124368624401319aed13098771a5cf528415cca5cd978",
-   "lean_blobs/0a.json": "a16c0b65d862c639ece395452d13cfa4df750b84b44c211c86629a474b72d1fd",
-   "lean_blobs/0b.json": "3f4822b12485587b9bacebf99aa955098c8b7efc7d629aa56d1263241a0e3406",
-   "lean_blobs/0c.json": "8365138fe453a6b103eef46f6ea0ee589b9aac348120c78d27ad479b43031f57",
+   "lean_blobs/09.json": "c3e2122713b537cda296e1aa336511eba3aefa13f5082ec90bb7211dffa0af13",
+   "lean_blobs/0a.json": "5cba1b8441dee56f03246265b18fd594d63d0351ad16cec5d420395aee3a75f8",
+   "lean_blobs/0b.json": "22376d1d3917f2a983c91f7ad753a43d0bfd4ddc81dbb23610ce9cd522b999c4",
+   "lean_blobs/0c.json": "9e903e1fdb31458cd8b3b3bb0ef5b63465adab1f169a5352221d630e55e3669a",
    "lean_blobs/0d.json": "01f3fb0ffbbbe750c4cdff1d9b1ed2e07ea162476fb1b54d4eb58b7b1a053ad7",
    "lean_blobs/0e.json": "3e546fefba1cd07593d4f9e719b3965848ccfff2c66d3a5faaed39ffea63af6e",
-   "lean_blobs/0f.json": "2e0c74ace4f97740333f10425a776e18276e823408ffe113108426ad1964a230"
+   "lean_blobs/0f.json": "afc9a90d18262cb4a66d9b3f032aae2bd4ea9f5d2b0b8d7906cf3d73546150ac"
   }
  }
 }

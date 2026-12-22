@@ -30610,10 +30610,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.4 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c^2 = -1, directly building on Theorem 2.3, which is also false). The failure in Theorem 2.4 (i) is not a minor typo: for p=3, n=2 over F_9 with c^2=-1, the actual value is _c\\omega_0 = 2 while the claimed formula gives 1 (and reversing the sign of 2(-p)^{n/2} gives 5/2, not an integer), reflecting a substantive error in the underlying spectrum formula of Theorem 2.3 (i) and the Frobenius trace sign.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 2.4(i) 按列出的模 8 条件取 p=3、n=2。用 i²=−1 的九元域，九项计数为 (2,5,2)，所列公式给 (1,7,1)。括号中的模 4 说明与前文冲突，按证明 Case 1 的明确分类核对。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30624,11 +30637,16 @@
      "output": "p=3, n=2, q=9, d=5, c=(0, 1)\nClaimed: omega_0=1, omega_1=7, omega_2=1\nActual:  omega_0=2, omega_1=5, omega_2=2\nFull spectrum omega: {0: 2, 1: 5, 2: 2}\nc-differential uniformity: 2\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of counterexample for A3774.claim_7 (Theorem 2.4(i), arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef f9_add(x, y):\n    return ((x[0] + y[0]) % 3, (x[1] + y[1]) % 3)\n\n\ndef f9_sub(x, y):\n    return ((x[0] - y[0]) % 3, (x[1] - y[1]) % 3)\n\n\ndef f9_neg(x):\n    return ((-x[0]) % 3, (-x[1]) % 3)\n\n\ndef f9_mul(x, y):\n    # F_9 = F_3[i] / (i^2 + 1), so i^2 = -1 = 2 (mod 3)\n    a, b = x\n    c, d = y\n    return ((a * c - b * d) % 3, (a * d + b * c) % 3)\n\n\ndef f9_pow(x, e):\n    res = (1, 0)\n    base = x\n    while e > 0:\n        if e & 1:\n            res = f9_mul(res, base)\n        base = f9_mul(base, base)\n        e >>= 1\n    return res\n\n\ndef main():\n    p = 3\n    n = 2\n    q = p ** n  # 9\n    d = (q + 1) // 2  # 5\n\n    # Check Theorem 2.4(i) hypotheses\n    assert p % 4 == 3 and n % 2 == 0\n    assert p % 8 == 3\n\n    elements = [(u, v) for u in range(3) for v in range(3)]\n    assert len(elements) == q\n\n    zero = (0, 0)\n    one = (1, 0)\n    neg_one = f9_neg(one)\n\n    # Verify F_9 is a field (every nonzero element has a multiplicative inverse)\n    for x in elements:\n        if x != zero:\n            invs = [y for y in elements if f9_mul(x, y) == one]\n            assert len(invs) == 1, f\"Missing inverse for {x}\"\n\n    # Choose c = i = (0, 1) satisfying c^2 = -1\n    c = (0, 1)\n    assert f9_mul(c, c) == neg_one\n    assert c != one\n\n    # Power function F(x) = x^((p^n + 1) / 2) = x^5\n    def F(x):\n        return f9_pow(x, d)\n\n    # Compute c-DDT entries _c\\Delta_F(1, b) = #{x in F_9 : F(x + 1) - c * F(x) = b}\n    counts_for_a1 = {}\n    for b in elements:\n        cnt = 0\n        for x in elements:\n            lhs = f9_sub(F(f9_add(x, one)), f9_mul(c, F(x)))\n            if lhs == b:\n                cnt += 1\n        counts_for_a1[b] = cnt\n\n    # Compute _c\\omega_i = #{b in F_9 : _c\\Delta_F(1, b) = i}\n    omega = {}\n    for b, cnt in counts_for_a1.items():\n        omega[cnt] = omega.get(cnt, 0) + 1\n\n    # Compute c-differential uniformity _c\\Delta_F (since c != 1, all a in F_9 are allowed)\n    c_diff_unif = 0\n    for a in elements:\n        for b in elements:\n            cnt = 0\n            for x in elements:\n                lhs = f9_sub(F(f9_add(x, a)), f9_mul(c, F(x)))\n                if lhs == b:\n                    cnt += 1\n            if cnt > c_diff_unif:\n                c_diff_unif = cnt\n\n    # Theorem 2.4(i) claimed values\n    claimed_omega_0 = Fraction(q + 2 * ((-p) ** (n // 2)) + 5, 8)\n    claimed_omega_1 = Fraction(3 * q - 2 * ((-p) ** (n // 2)) - 5, 4)\n    claimed_omega_2 = Fraction(q + 2 * ((-p) ** (n // 2)) + 5, 8)\n\n    actual_omega_0 = omega.get(0, 0)\n    actual_omega_1 = omega.get(1, 0)\n    actual_omega_2 = omega.get(2, 0)\n\n    print(f\"p={p}, n={n}, q={q}, d={d}, c={c}\")\n    print(f\"Claimed: omega_0={claimed_omega_0}, omega_1={claimed_omega_1}, omega_2={claimed_omega_2}\")\n    print(f\"Actual:  omega_0={actual_omega_0}, omega_1={actual_omega_1}, omega_2={actual_omega_2}\")\n    print(f\"Full spectrum omega: {dict(sorted(omega.items()))}\")\n    print(f\"c-differential uniformity: {c_diff_unif}\")\n\n    # Verify sum rules and counterexample mismatch\n    assert sum(omega.values()) == q\n    assert sum(k * v for k, v in omega.items()) == q\n    assert actual_omega_0 == 2\n    assert actual_omega_1 == 5\n    assert actual_omega_2 == 2\n    assert Fraction(actual_omega_0) != claimed_omega_0\n    assert Fraction(actual_omega_1) != claimed_omega_1\n    assert Fraction(actual_omega_2) != claimed_omega_2\n\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
     },
-    "fact": "在有限域 F_9 (p=3, n=2) 上取满足 c^2=-1 的元素 c，映射 x^5 的实际 c-差分谱为 ω_0=2, ω_1=5, ω_2=2，与定理 2.4(i) 给出的 ω_0=1, ω_1=7, ω_2=1 不符。",
+    "fact": "定理 2.4(i) 按列出的模 8 条件取 p=3、n=2。用 i²=−1 的九元域，九项计数为 (2,5,2)，所列公式给 (1,7,1)。括号中的模 4 说明与前文冲突，按证明 Case 1 的明确分类核对。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
@@ -30670,6 +30688,25 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性",
+     "note": "定理 2.4(i) 按列出的模 8 条件取 p=3、n=2。用 i²=−1 的九元域，九项计数为 (2,5,2)，所列公式给 (1,7,1)。括号中的模 4 说明与前文冲突，按证明 Case 1 的明确分类核对。",
+     "sources": [
+      "https://arxiv.org/abs/2210.12249v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "定理 2.4(i) 按列出的模 8 条件取 p=3、n=2。用 i²=−1 的九元域，九项计数为 (2,5,2)，所列公式给 (1,7,1)。括号中的模 4 说明与前文冲突，按证明 Case 1 的明确分类核对。"
+      }
+     ],
+     "previous_fact": "在有限域 F_9 (p=3, n=2) 上取满足 c^2=-1 的元素 c，映射 x^5 的实际 c-差分谱为 ω_0=2, ω_1=5, ω_2=2，与定理 2.4(i) 给出的 ω_0=1, ω_1=7, ω_2=1 不符。",
+     "superseded_by": "A4062"
     }
    ]
   },
@@ -30742,10 +30779,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.5 (i) (claim_10) is one of the main theorems of the paper, which aims to compute the complete c-differential spectrum of x^{(p^n+1)/2} for all c ≠ 1 (Theorem 2.5 covers c ≠ 0, ±1 with η(-1) = -1). The statement is mathematically false—for instance, at p=7, n=1, c=2 (with ecTrace c = 0), the claimed formulas for _cω_0 and _cω_2 evaluate to non-integers (9/4 and 11/4 instead of 2) and _cω_1 evaluates to 2 instead of 3—due to errors in both the character-sum counting in the proof (lines 1068–1071) and the substitution C = a_{p^n}^{(c)} + 3 (line 1171). Because a main theorem itself is false, the severity is 实质性.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 2.5(i) 在七元域取 c=2。按第 8 页定义点数差为 0，原式给 ω₀=9/4，实际为 2。更换点数差的正负号也不改变此矛盾。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30756,11 +30806,16 @@
      "output": "p=7, n=1, d=4, c=2\neta(-1)=-1, eta(1-c^2)=1\na_7^(2) = 0\nactual:  w0=2, w1=3, w2=2\nclaimed: w0=9/4, w1=2, w2=11/4\nCONFIRMED\n",
      "script": "\"\"\"Independent verification of the counterexample to A3774.claim_10 (Theorem 2.5(i), arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef quad_char_fp(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta(a) in F_p (p odd prime).\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    for r in range(1, p):\n        if (r * r) % p == a:\n            return 1\n    return -1\n\n\ndef c_ddt_fp(d: int, c: int, a: int, b: int, p: int) -> int:\n    \"\"\"_c Delta_F(a, b) = |{x in F_p : (x + a)^d - c * x^d = b}| for F(x) = x^d.\"\"\"\n    count = 0\n    for x in range(p):\n        val = (pow((x + a) % p, d, p) - c * pow(x, d, p)) % p\n        if val == b % p:\n            count += 1\n    return count\n\n\ndef c_omega_fp(d: int, c: int, i: int, p: int) -> int:\n    \"\"\"_c omega_i = |{b in F_p : _c Delta_F(1, b) = i}|.\"\"\"\n    count = 0\n    for b in range(p):\n        if c_ddt_fp(d, c, 1, b, p) == i:\n            count += 1\n    return count\n\n\ndef ec_trace_fp(c: int, p: int) -> int:\n    \"\"\"a_{p}^{(c)} = #E(F_p) - (p + 1) for E: y^2 = x(x - 1)(x - c^2) (including infinity).\"\"\"\n    c2 = (c * c) % p\n    affine_points = 0\n    for x in range(p):\n        rhs = (x * ((x - 1) % p) * ((x - c2) % p)) % p\n        for y in range(p):\n            if (y * y) % p == rhs:\n                affine_points += 1\n    num_points = affine_points + 1\n    return num_points - (p + 1)\n\n\ndef main() -> None:\n    p = 7\n    n = 1\n    q = p ** n\n    d = (q + 1) // 2\n    c = 2\n\n    # Verify hypotheses of Theorem 2.5 (i)\n    assert q == 7 and d == 4\n    assert c % p != 0 and c % p != 1 and c % p != (p - 1)\n    assert quad_char_fp(-1, p) == -1\n    assert quad_char_fp(1 - c * c, p) == 1\n\n    # Compute actual spectrum values and elliptic curve trace\n    w0 = c_omega_fp(d, c, 0, p)\n    w1 = c_omega_fp(d, c, 1, p)\n    w2 = c_omega_fp(d, c, 2, p)\n    a_c = ec_trace_fp(c, p)\n\n    # Claimed values from Theorem 2.5 (i)\n    claimed_w0 = Fraction(3 * q + a_c - 3, 8)\n    claimed_w1 = Fraction(q - a_c + 1, 4)\n    claimed_w2 = Fraction(3 * q + a_c + 1, 8)\n\n    print(f\"p={p}, n={n}, d={d}, c={c}\")\n    print(f\"eta(-1)={quad_char_fp(-1, p)}, eta(1-c^2)={quad_char_fp(1 - c * c, p)}\")\n    print(f\"a_{q}^({c}) = {a_c}\")\n    print(f\"actual:  w0={w0}, w1={w1}, w2={w2}\")\n    print(f\"claimed: w0={claimed_w0}, w1={claimed_w1}, w2={claimed_w2}\")\n\n    assert w0 == 2\n    assert a_c == 0\n    assert Fraction(w0) != claimed_w0\n\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
     },
-    "fact": "在有限域 F_7 上取 d=4、c=2 时，满足定理 2.5(i) 条件且 a_7^(2)=0，实际 c_omega_0=2，但公式给出 9/4。",
+    "fact": "定理 2.5(i) 在七元域取 c=2。按第 8 页定义点数差为 0，原式给 ω₀=9/4，实际为 2。更换点数差的正负号也不改变此矛盾。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
@@ -30802,6 +30857,25 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性",
+     "note": "定理 2.5(i) 在七元域取 c=2。按第 8 页定义点数差为 0，原式给 ω₀=9/4，实际为 2。更换点数差的正负号也不改变此矛盾。",
+     "sources": [
+      "https://arxiv.org/abs/2210.12249v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "定理 2.5(i) 在七元域取 c=2。按第 8 页定义点数差为 0，原式给 ω₀=9/4，实际为 2。更换点数差的正负号也不改变此矛盾。"
+      }
+     ],
+     "previous_fact": "在有限域 F_7 上取 d=4、c=2 时，满足定理 2.5(i) 条件且 a_7^(2)=0，实际 c_omega_0=2，但公式给出 9/4。",
+     "superseded_by": "A4062"
     }
    ]
   },
@@ -30874,10 +30948,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.5 (ii) is part of the paper's main contribution (computing the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1). Its formulas for _c ω_0, _c ω_1, and _c ω_2 are all false due to miscalculations in Case C2 of the proof (lines 1148–1150, yielding constants -21, +1, +19 instead of -5, +5, -5, and violating ∑ i · _c ω_i = p^n). For instance, at p=7, n=1, c=4, the theorem predicts (_c ω_0, _c ω_1, _c ω_2) = (0, 2, 5) while the true spectrum is (2, 3, 2).",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 2.5(ii) 在七元域取 c=4，1−c 为平方，1+c 非平方。点数差为 0，公式给 (0,2,5)，实际为 (2,3,2)。这不是点数差正负号造成的。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30888,11 +30975,16 @@
      "output": "p=7, n=1, d=4, c=4\neta(-1)=-1, eta(1-c)=1, eta(1+c)=-1\n#E(F_7)=8, a_q^(c)=0\nActual:  omega_0=2, omega_1=3, omega_2=2\nClaimed: omega_0=0, omega_1=2, omega_2=5\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample to A3774.claim_11 (Theorem 2.5 (ii), arXiv:2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef eta_mod_p(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta(a) in F_p (p odd prime).\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    val = pow(a, (p - 1) // 2, p)\n    return 1 if val == 1 else -1\n\n\ndef main() -> None:\n    p = 7\n    n = 1\n    q = p ** n\n    d = (q + 1) // 2\n    c = 4 % p\n\n    assert p > 2 and n >= 1\n    assert c not in (0, 1, p - 1), f\"c={c} must not be 0, 1, or -1 mod {p}\"\n\n    eta_neg1 = eta_mod_p(-1, p)\n    eta_1_minus_c = eta_mod_p(1 - c, p)\n    eta_1_plus_c = eta_mod_p(1 + c, p)\n\n    assert eta_neg1 == -1, f\"Expected eta(-1) = -1, got {eta_neg1}\"\n    assert eta_1_minus_c == 1, f\"Expected eta(1 - c) = 1, got {eta_1_minus_c}\"\n    assert eta_1_plus_c == -1, f\"Expected eta(1 + c) = -1, got {eta_1_plus_c}\"\n\n    # Compute c-DDT(1, b) = |{x in F_p : F(x + 1) - c * F(x) = b}| where F(x) = x^d\n    f_vals = [pow(x, d, p) for x in range(p)]\n    counts_by_b = [0] * p\n    for x in range(p):\n        b = (f_vals[(x + 1) % p] - c * f_vals[x]) % p\n        counts_by_b[b] += 1\n\n    # Compute c-differential spectrum _c\\omega_i = |{b in F_p : cDDT(1, b) = i}|\n    omega = {}\n    for cnt in counts_by_b:\n        omega[cnt] = omega.get(cnt, 0) + 1\n\n    omega_0 = omega.get(0, 0)\n    omega_1 = omega.get(1, 0)\n    omega_2 = omega.get(2, 0)\n\n    # Compute #E(F_p) for E: y^2 = x(x - 1)(x - c^2) including point at infinity\n    c2 = (c * c) % p\n    squares = {}\n    for y in range(p):\n        y2 = (y * y) % p\n        squares[y2] = squares.get(y2, 0) + 1\n\n    affine_points = 0\n    for x in range(p):\n        rhs = (x * ((x - 1) % p) * ((x - c2) % p)) % p\n        affine_points += squares.get(rhs, 0)\n\n    num_E = affine_points + 1\n    a_c = num_E - (q + 1)\n\n    # Theorem 2.5 (ii) formulas\n    claimed_omega_0 = Fraction(3 * q + a_c - 21, 8)\n    claimed_omega_1 = Fraction(q - a_c + 1, 4)\n    claimed_omega_2 = Fraction(3 * q + a_c + 19, 8)\n\n    print(f\"p={p}, n={n}, d={d}, c={c}\")\n    print(f\"eta(-1)={eta_neg1}, eta(1-c)={eta_1_minus_c}, eta(1+c)={eta_1_plus_c}\")\n    print(f\"#E(F_{q})={num_E}, a_q^(c)={a_c}\")\n    print(f\"Actual:  omega_0={omega_0}, omega_1={omega_1}, omega_2={omega_2}\")\n    print(f\"Claimed: omega_0={claimed_omega_0}, omega_1={claimed_omega_1}, omega_2={claimed_omega_2}\")\n\n    assert (\n        Fraction(omega_0) != claimed_omega_0\n        or Fraction(omega_1) != claimed_omega_1\n        or Fraction(omega_2) != claimed_omega_2\n    ), \"No discrepancy found!\"\n\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
     },
-    "fact": "在 F_7 中取 c=4（满足 η(-1)=-1, η(1-c)=1, η(1+c)=-1），a_7^(4)=0 时实际 c-差分谱为 ω_0=2, ω_1=3, ω_2=2，而非公式给出的 0, 2, 5。",
+    "fact": "定理 2.5(ii) 在七元域取 c=4，1−c 为平方，1+c 非平方。点数差为 0，公式给 (0,2,5)，实际为 (2,3,2)。这不是点数差正负号造成的。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
@@ -30934,6 +31026,24 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性",
+     "note": "定理 2.5(ii) 在七元域取 c=4，1−c 为平方，1+c 非平方。点数差为 0，公式给 (0,2,5)，实际为 (2,3,2)。这不是点数差正负号造成的。",
+     "sources": [
+      "https://arxiv.org/abs/2210.12249v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "定理 2.5(ii) 在七元域取 c=4，1−c 为平方，1+c 非平方。点数差为 0，公式给 (0,2,5)，实际为 (2,3,2)。这不是点数差正负号造成的。"
+      }
+     ],
+     "previous_fact": "在 F_7 中取 c=4（满足 η(-1)=-1, η(1-c)=1, η(1+c)=-1），a_7^(4)=0 时实际 c-差分谱为 ω_0=2, ω_1=3, ω_2=2，而非公式给出的 0, 2, 5。"
     }
    ]
   },
@@ -42518,11 +42628,24 @@
     }
    },
    "judge": {
-    "severity": "笔误",
-    "agree": false,
+    "severity": "轻微",
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Remark 3.8 (line 1160, \\label{rem189}) states unconditionally that any uninorm U constructed in Proposition \\ref{co156} satisfies U ∉ U_max ∪ U_min^r. This universal claim is false: if I_e = ∅ (e.g., L is a chain) then U ∈ U_max ∩ U_min^r, and even when I_e ≠ ∅, taking int = id gives U ∈ U_max. The author omitted the qualifier \"in general\" (cf. the commented-out Remark \\label{re313} at line 862). Remark 3.8 is a standalone remark on a degenerate single-operator case and is never referenced elsewhere in the paper, so it does not affect Proposition \\ref{co156} or any of the main theorems.",
+      "severity": "轻微",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "注 3.8 的排除断言不成立。三元链 0<e<1 取内部算子为恒等、T=min，命题 3.5 给出满足全部公理的运算。跨越 e 的两种次序都返回 1，故同时属于 Umax 和 Uminʳ。错在分类注记，构造本身仍可用，未见仅为符号误植的依据。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -42533,11 +42656,16 @@
      "output": "Counterexample: L=[0, 1, 2], e=1, T=min, d=id\nUni(e, U)=True, maxZone(e, U)=True, minReverse(e, U)=True\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample to A4907.claim_28 (Remark 3.8, arXiv:2505.04220v1).\"\"\"\n\n\ndef verify():\n    # Bounded lattice L = {0, 1, 2} with 0 < 1 < 2, bot = 0, top = 2, e = 1.\n    elems = (0, 1, 2)\n    bot, e, top = 0, 1, 2\n\n    def le(x, y):\n        return x <= y\n\n    def lt(x, y):\n        return x < y\n\n    def join(x, y):\n        return max(x, y)\n\n    def meet(x, y):\n        return min(x, y)\n\n    # 1. Verify bounded lattice axioms\n    for x in elems:\n        assert le(x, x)\n        assert le(bot, x) and le(x, top)\n        for y in elems:\n            if le(x, y) and le(y, x):\n                assert x == y\n            assert le(x, join(x, y)) and le(y, join(x, y))\n            assert le(meet(x, y), x) and le(meet(x, y), y)\n            for z in elems:\n                if le(x, y) and le(y, z):\n                    assert le(x, z)\n                if le(x, z) and le(y, z):\n                    assert le(join(x, y), z)\n                if le(x, y) and le(x, z):\n                    assert le(x, meet(y, z))\n\n    # 2. Verify middle(e): 0 < e < 1_L\n    assert lt(bot, e) and lt(e, top)\n\n    # 3. Define T on Low(e) = [0, e] = {0, 1} as meet (t-norm min)\n    low_e = [x for x in elems if le(x, e)]\n    assert low_e == [0, 1]\n\n    def T(x, y):\n        return meet(x, y)\n\n    # Verify Neutral (Low e) e T\n    assert e in low_e\n    for x in low_e:\n        assert T(e, x) == x\n        for y in low_e:\n            assert T(x, y) in low_e\n            assert T(x, y) == T(y, x)\n            for z in low_e:\n                assert T(T(x, y), z) == T(x, T(y, z))\n                if le(y, z):\n                    assert le(T(x, y), T(x, z))\n\n    # 4. Define interior operator d = id on L (Inside d := Closing (L:=L^op) d)\n    def d(x):\n        return x\n\n    # Verify Inside d: d(x) <= x, d(x /\\ y) = d(x) /\\ d(y), d(d(x)) = d(x)\n    for x in elems:\n        assert le(d(x), x)\n        assert d(d(x)) == d(x)\n        for y in elems:\n            assert d(meet(x, y)) == meet(d(x), d(y))\n\n    # Paper's Proposition 3.7 (co156) condition: int(x) not in [0, e] for all x in I_e\n    incomparable_e = [x for x in elems if not le(x, e) and not le(e, x)]\n    assert incomparable_e == []\n    for x in incomparable_e:\n        assert d(x) not in low_e\n\n    # 5. Construct U = normCon e T id d = con (L:=L^op) e T id d\n    # In L^op: bot_op = top, le_op(x, y) = le(y, x), meet_op = join, join_op = meet.\n    def lift_at_op(c_fn, d_fn, x):\n        if x == top:\n            return top\n        branch = c_fn(x) if le(e, x) else d_fn(x)\n        return join(branch, meet(x, e))\n\n    def act_op(f_fn, t, x):\n        return x if t == e else f_fn(x)\n\n    def U(x, y):\n        if le(x, e):\n            if le(y, e):\n                return T(x, y)\n            return act_op(lambda z: lift_at_op(lambda w: w, d, z), x, y)\n        elif le(y, e):\n            return act_op(lambda z: lift_at_op(lambda w: w, d, z), y, x)\n        else:\n            return top\n\n    # Verify Uni e U (U is a uninorm on L with neutral element e)\n    for x in elems:\n        assert U(e, x) == x\n        for y in elems:\n            assert U(x, y) in elems\n            assert U(x, y) == U(y, x)\n            for z in elems:\n                assert U(U(x, y), z) == U(x, U(y, z))\n                if le(y, z):\n                    assert le(U(x, y), U(x, z))\n\n    # 6. Check maxZone e U (U in U_max) and minReverse e U (U in U_min^r)\n    in_U_max = all(\n        U(x, y) == y\n        for x in elems\n        for y in elems\n        if lt(x, e) and not le(y, e)\n    )\n    in_U_min_r = all(\n        U(x, y) == x\n        for x in elems\n        for y in elems\n        if lt(e, x) and not le(e, y)\n    )\n\n    assert in_U_max, \"Expected U in U_max\"\n    assert in_U_min_r, \"Expected U in U_min^r\"\n    assert in_U_max or in_U_min_r\n\n    print(f\"Counterexample: L={list(elems)}, e={e}, T=min, d=id\")\n    print(f\"Uni(e, U)=True, maxZone(e, U)={in_U_max}, minReverse(e, U)={in_U_min_r}\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    verify()\n"
     },
-    "fact": "在三元链 L={0,1,2}（e=1, T=min, d=id）上构造的 U 满足 Uni 且同时属于 U_max 和 U_min^r，反驳了 Remark 3.8。",
+    "fact": "注 3.8 的排除断言不成立。三元链 0<e<1 取内部算子为恒等、T=min，命题 3.5 给出满足全部公理的运算。跨越 e 的两种次序都返回 1，故同时属于 Umax 和 Uminʳ。错在分类注记，构造本身仍可用，未见仅为符号误植的依据。",
     "at": "2026-12-16T13:52:08Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:52:08Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "笔误",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
@@ -42586,6 +42714,24 @@
       "publish_at": "2026-12-16T13:52:08Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "笔误",
+     "note": "注 3.8 的排除断言不成立。三元链 0<e<1 取内部算子为恒等、T=min，命题 3.5 给出满足全部公理的运算。跨越 e 的两种次序都返回 1，故同时属于 Umax 和 Uminʳ。错在分类注记，构造本身仍可用，未见仅为符号误植的依据。",
+     "sources": [
+      "https://arxiv.org/abs/2505.04220v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "轻微",
+       "reason": "注 3.8 的排除断言不成立。三元链 0<e<1 取内部算子为恒等、T=min，命题 3.5 给出满足全部公理的运算。跨越 e 的两种次序都返回 1，故同时属于 Umax 和 Uminʳ。错在分类注记，构造本身仍可用，未见仅为符号误植的依据。"
+      }
+     ],
+     "previous_fact": "在三元链 L={0,1,2}（e=1, T=min, d=id）上构造的 U 满足 Uni 且同时属于 U_max 和 U_min^r，反驳了 Remark 3.8。"
     }
    ]
   },

@@ -28782,10 +28782,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "The paper's sole stated goal in the abstract and introduction is to compute the c-differential spectrum of x ↦ x^{(p^n+1)/2} on F_{p^n} for c ≠ 1, and Theorem 2.4 (along with Theorems 2.1–2.3 and 2.5) is one of the main theorems of the paper. Theorem 2.4(ii)(2) (claim_9) is genuinely false (e.g., for p=13, n=1, c=5 in F_{13} with a=3, b=2, the formula gives _cω_2 = (13 - 6 - 7)/4 = 0 whereas the true value is 4), inheriting the substantive formula errors from Theorem 2.3(ii)/(iii) (claims 5 and 6, which are also refuted).",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 2.4(ii)(2) 取 p=13、n=1、a=3、b=2、c=5。a+b≡1 mod 4，c²=−1。原式给 ω₂=0，实际为 4。该项直接给出显式数值，不涉及另选符号约定。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -28796,11 +28809,16 @@
      "output": "p=13, n=1, c=5, a=3, b=2, (a+bi)^n+(a-bi)^n=6\nActual c-differential spectrum: {0: 6, 1: 2, 2: 4, 3: 1}\nClaimed values: {0: '5', 1: '6', 2: '0', 3: '1', 4: '1'}\nCounterexample verified: actual _c\\omega_2 = 4 != claimed 0\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample to A3774.claim_9\n(Theorem 2.4 (ii)(2) of arXiv:2210.12249v1).\n\"\"\"\n\nfrom collections import Counter\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for d in range(2, int(n**0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef gaussian_pow(a: int, b: int, n: int) -> tuple[int, int]:\n    \"\"\"Compute (a + b*i)^n exactly in Z[i].\"\"\"\n    re, im = 1, 0\n    for _ in range(n):\n        re, im = re * a - im * b, re * b + im * a\n    return re, im\n\n\ndef main() -> None:\n    # Counterexample parameters from Lean: p=13, n=1, F=F_13, c=5, a=3, b=2\n    p = 13\n    n = 1\n    q = p**n\n    c = 5\n    a = 3\n    b = 2\n\n    # 1. Verify all hypotheses of Theorem 2.4 (ii)(2)\n    assert is_prime(p), f\"{p} is not prime\"\n    assert n >= 1 and n % 2 == 1, f\"n={n} must be odd >= 1\"\n    assert p % 4 == 1, f\"p={p} must be 1 mod 4\"\n    assert p % 8 == 5, f\"p={p} must be 5 mod 8\"\n    assert (c * c) % p == (-1) % p, f\"c={c} must satisfy c^2 = -1 mod {p}\"\n    assert p == a * a + b * b, f\"p={p} != {a}^2 + {b}^2\"\n    assert b % 2 == 0, f\"b={b} must be even\"\n    assert (a + b) % 4 == 1, f\"a+b={a+b} must be 1 mod 4\"\n\n    # 2. Compute f(x) = x^((p^n + 1) / 2) over F_13\n    exp = (q + 1) // 2\n    f = [pow(x, exp, p) for x in range(p)]\n\n    # 3. Compute c-DDT(1, beta) = #{x in F_13 : f(x + 1) - c * f(x) = beta}\n    cddt_1 = Counter()\n    for beta in range(p):\n        count = sum(1 for x in range(p) if (f[(x + 1) % p] - c * f[x]) % p == beta)\n        cddt_1[beta] = count\n\n    # 4. Compute c-differential spectrum: _c\\omega_i = #{beta in F_13 : c-DDT(1, beta) = i}\n    omega = Counter(cddt_1.values())\n\n    # 5. Compute (a + b*i)^n + (a - b*i)^n\n    re_plus, im_plus = gaussian_pow(a, b, n)\n    re_minus, im_minus = gaussian_pow(a, -b, n)\n    assert im_plus + im_minus == 0\n    g_sum = re_plus + re_minus\n\n    # 6. Theorem 2.4 (ii)(2) claimed formulas\n    claimed = {\n        0: Fraction(7 * q - g_sum - 5, 16),\n        1: Fraction(q + g_sum + 5, 4),\n        2: Fraction(q - g_sum - 7, 4),\n        3: Fraction(1),\n        4: Fraction(q + g_sum - 3, 16),\n    }\n\n    print(f\"p={p}, n={n}, c={c}, a={a}, b={b}, (a+bi)^n+(a-bi)^n={g_sum}\")\n    print(f\"Actual c-differential spectrum: {dict(sorted(omega.items()))}\")\n    print(\"Claimed values:\", {i: str(v) for i, v in claimed.items()})\n\n    # Verify the contradiction\n    assert omega[2] == 4, f\"Expected actual omega_2 = 4, got {omega[2]}\"\n    assert claimed[2] == 0, f\"Expected claimed omega_2 = 0, got {claimed[2]}\"\n    assert Fraction(omega[2]) != claimed[2], \"omega_2 matched claimed value unexpectedly\"\n\n    print(f\"Counterexample verified: actual _c\\\\omega_2 = {omega[2]} != claimed {claimed[2]}\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
     },
-    "fact": "当 p=13、n=1、c=5、a=3、b=2 时满足 Theorem 2.4(ii)(2) 全部条件，但 F_13 上实际 _c\\omega_2 = 4，与公式值 0 矛盾。",
+    "fact": "定理 2.4(ii)(2) 取 p=13、n=1、a=3、b=2、c=5。a+b≡1 mod 4，c²=−1。原式给 ω₂=0，实际为 4。该项直接给出显式数值，不涉及另选符号约定。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
@@ -28842,6 +28860,24 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性",
+     "note": "定理 2.4(ii)(2) 取 p=13、n=1、a=3、b=2、c=5。a+b≡1 mod 4，c²=−1。原式给 ω₂=0，实际为 4。该项直接给出显式数值，不涉及另选符号约定。",
+     "sources": [
+      "https://arxiv.org/abs/2210.12249v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "定理 2.4(ii)(2) 取 p=13、n=1、a=3、b=2、c=5。a+b≡1 mod 4，c²=−1。原式给 ω₂=0，实际为 4。该项直接给出显式数值，不涉及另选符号约定。"
+      }
+     ],
+     "previous_fact": "当 p=13、n=1、c=5、a=3、b=2 时满足 Theorem 2.4(ii)(2) 全部条件，但 F_13 上实际 _c\\omega_2 = 4，与公式值 0 矛盾。"
     }
    ]
   },

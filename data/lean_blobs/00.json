@@ -30209,10 +30209,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.3 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c ≠ 0, ±1 when η(-1) = 1). Theorem 2.3 (ii) (claim_5) is false, as witnessed by p = 5, n = 1, F = F_5, c = 2, where the theorem gives _2ω_2 = (5 - 2 - 7)/4 = -1 while the actual value is 0. This stems from a calculation error in the proof (lines 895–898) when relating the character sum C to the elliptic curve Frobenius trace a_{p^n}^{(c)} (obtaining C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1), which falsifies the spectrum formulas in the main theorem.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 2.3(ii) 在域大小 5、c=2 时，1−c 是平方，1+c 不是平方，满足此分支。原式把 ω₂ 算为 −1，实际为 0。这里按论文明确的符号定义代入。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30223,11 +30236,16 @@
      "output": "p=5, n=1, c=2, d=3\neta(-1)=1, eta(1-c)=1, eta(1+c)=-1\neta(2)=-1, eta(c)=-1, a_{p^n}^{(c)}=2\nActual cOmega:    0->2, 1->2, 2->0, 3->1, 4->0\nPredicted (ii):   0->7/4, 1->3, 2->-1, 3->1, 4->1/4\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A3774.claim_5 (Theorem 2.3 (ii), arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    d = 3\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 2\n    return True\n\n\ndef quad_char(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta(a) on F_p for odd prime p.\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    squares = {(x * x) % p for x in range(1, p)}\n    return 1 if a in squares else -1\n\n\ndef c_ddt(p: int, d: int, c: int, a: int, b: int) -> int:\n    \"\"\"_c Delta_F(a, b) = |{x in F_p : (x + a)^d - c * x^d = b}|.\"\"\"\n    return sum(\n        1\n        for x in range(p)\n        if (pow((x + a) % p, d, p) - c * pow(x, d, p)) % p == b % p\n    )\n\n\ndef c_omega(p: int, d: int, c: int, i: int) -> int:\n    \"\"\"_c omega_i = |{b in F_p : _c Delta_F(1, b) = i}|.\"\"\"\n    return sum(1 for b in range(p) if c_ddt(p, d, c, 1, b) == i)\n\n\ndef ec_trace(p: int, c: int) -> int:\n    \"\"\"Frobenius trace a_{p^n}^{(c)} = #E(F_p) - (p + 1) for y^2 = x(x-1)(x-c^2).\"\"\"\n    c2 = (c * c) % p\n    affine_points = sum(\n        1\n        for x in range(p)\n        for y in range(p)\n        if (y * y) % p == (x * (x - 1) * (x - c2)) % p\n    )\n    e_count = affine_points + 1  # include point at infinity\n    return e_count - (p + 1)\n\n\ndef main() -> None:\n    p = 5\n    n = 1\n    q = p ** n\n    c = 2\n    d = (q + 1) // 2\n\n    assert is_prime(p) and p != 2 and n >= 1\n    assert c % p != 0 and c % p != 1 and c % p != (-1) % p\n    assert quad_char(-1, p) == 1\n    assert quad_char(1 - c, p) == 1\n    assert quad_char(1 + c, p) == -1\n\n    a_trace = ec_trace(p, c)\n    eta_2 = quad_char(2, p)\n    eta_c = quad_char(c, p)\n\n    omega = {i: c_omega(p, d, c, i) for i in range(q + 1)}\n\n    if eta_2 == 1 and eta_c == 1:\n        adj_1 = 2\n    elif eta_c == -1:\n        adj_1 = 1\n    else:\n        adj_1 = 0\n\n    pred_1 = Fraction(q + a_trace + 1, 4) + adj_1\n    pred_2 = Fraction(q - a_trace - 7, 4)\n    pred_3 = Fraction(1 if eta_c == -1 else 0)\n    pred_4 = Fraction(q + a_trace - 3 - 4 * eta_2 * (1 + eta_c), 16)\n    pred_0 = q - (pred_1 + pred_2 + pred_3 + pred_4)\n\n    print(f\"p={p}, n={n}, c={c}, d={d}\")\n    print(f\"eta(-1)={quad_char(-1, p)}, eta(1-c)={quad_char(1 - c, p)}, eta(1+c)={quad_char(1 + c, p)}\")\n    print(f\"eta(2)={eta_2}, eta(c)={eta_c}, a_{{p^n}}^{{(c)}}={a_trace}\")\n    print(f\"Actual cOmega:    0->{omega[0]}, 1->{omega[1]}, 2->{omega[2]}, 3->{omega[3]}, 4->{omega[4]}\")\n    print(f\"Predicted (ii):   0->{pred_0}, 1->{pred_1}, 2->{pred_2}, 3->{pred_3}, 4->{pred_4}\")\n\n    assert a_trace == 2\n    assert omega[2] == 0\n    assert pred_2 == -1\n    assert Fraction(omega[2]) != pred_2\n\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
     },
-    "fact": "在 F_5 上取 c=2，F(x)=x^3 满足定理 2.3 (ii) 全部前提且 a_5^{(2)}=2，但实际 _2ω_2=0，而公式 (5-2-7)/4=-1，确证反例。",
+    "fact": "定理 2.3(ii) 在域大小 5、c=2 时，1−c 是平方，1+c 不是平方，满足此分支。原式把 ω₂ 算为 −1，实际为 0。这里按论文明确的符号定义代入。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
@@ -30269,6 +30287,25 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性",
+     "note": "定理 2.3(ii) 在域大小 5、c=2 时，1−c 是平方，1+c 不是平方，满足此分支。原式把 ω₂ 算为 −1，实际为 0。这里按论文明确的符号定义代入。",
+     "sources": [
+      "https://arxiv.org/abs/2210.12249v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "定理 2.3(ii) 在域大小 5、c=2 时，1−c 是平方，1+c 不是平方，满足此分支。原式把 ω₂ 算为 −1，实际为 0。这里按论文明确的符号定义代入。"
+      }
+     ],
+     "previous_fact": "在 F_5 上取 c=2，F(x)=x^3 满足定理 2.3 (ii) 全部前提且 a_5^{(2)}=2，但实际 _2ω_2=0，而公式 (5-2-7)/4=-1，确证反例。",
+     "superseded_by": "A4062"
     }
    ]
   },
@@ -30341,10 +30378,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.5 is one of the main theorems of the paper (which aims to compute the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1, with Theorem 2.5 covering c ≠ 0, ±1 and η(-1) = -1). Part (iii) (claim_12) is genuinely false rather than a mere typo: for F = F_7 (p = 7, n = 1) and c = 3, where η(-1) = -1, η(1-c) = -1, η(1+c) = 1, η(2) = 1, and a_7^(3) = 0, the stated formulas yield _cω_0 = 7/2 and _cω_2 = 3/2 (not even integers) and _cω_1 = 2, whereas the actual value is _cω_1 = 3. The proof in Case D2 contains substantive calculation errors in deriving the spectrum.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 2.5(iii) 在七元域取 c=3，1−c 非平方，1+c 为平方。点数差为 0，原式给 ω₁=2，实际为 3。三种情形分别核对，未混用分支。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30355,11 +30405,16 @@
      "output": "p=7, n=1, c=3, d=4\neta(-1)=-1, eta(1-c)=-1, eta(1+c)=1, eta(2)=1\na_7^(3) = 0\nActual:  w0=2, w1=3, w2=2\nClaimed: w0=7/2, w1=2, w2=3/2\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample to Theorem 2.5 (iii) (arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef eta_prime(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta on F_p (p odd prime).\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    return 1 if pow(a, (p - 1) // 2, p) == 1 else -1\n\n\ndef c_ddt(p: int, d: int, c: int, a: int, b: int) -> int:\n    \"\"\"Number of x in F_p such that (x + a)^d - c * x^d = b (mod p).\"\"\"\n    return sum(1 for x in range(p) if (pow((x + a) % p, d, p) - c * pow(x, d, p)) % p == b % p)\n\n\ndef c_omega(p: int, d: int, c: int, i: int) -> int:\n    \"\"\"c_omega_i = #{b in F_p : c_delta_F(1, b) = i}.\"\"\"\n    return sum(1 for b in range(p) if c_ddt(p, d, c, 1, b) == i)\n\n\ndef ec_trace(p: int, c: int) -> int:\n    \"\"\"Frobenius trace a_p^(c) = #E(F_p) - (p + 1) for E: y^2 = x(x - 1)(x - c^2) over F_p.\"\"\"\n    c2 = (c * c) % p\n    affine_points = 0\n    for x in range(p):\n        rhs = (x * ((x - 1) % p) * ((x - c2) % p)) % p\n        for y in range(p):\n            if (y * y) % p == rhs:\n                affine_points += 1\n    num_points = affine_points + 1  # include point at infinity\n    return num_points - (p + 1)\n\n\ndef main() -> None:\n    p = 7\n    n = 1\n    q = p ** n\n    d = (q + 1) // 2\n    c = 3\n\n    assert is_prime(p) and p != 2 and n >= 1\n    assert c % p not in (0, 1, p - 1)\n\n    eta_minus1 = eta_prime(-1, p)\n    eta_1_minus_c = eta_prime(1 - c, p)\n    eta_1_plus_c = eta_prime(1 + c, p)\n    eta_2 = eta_prime(2, p)\n\n    assert eta_minus1 == -1, f\"Expected eta(-1) = -1, got {eta_minus1}\"\n    assert eta_1_minus_c == -1, f\"Expected eta(1 - c) = -1, got {eta_1_minus_c}\"\n    assert eta_1_plus_c == 1, f\"Expected eta(1 + c) = 1, got {eta_1_plus_c}\"\n\n    w0 = c_omega(p, d, c, 0)\n    w1 = c_omega(p, d, c, 1)\n    w2 = c_omega(p, d, c, 2)\n    a_c = ec_trace(p, c)\n\n    claimed_w0 = Fraction(3 * q + a_c + 3 + 4 * eta_2, 8)\n    claimed_w1 = Fraction(q - a_c + 1, 4)\n    claimed_w2 = Fraction(3 * q + a_c - 5 - 4 * eta_2, 8)\n\n    print(f\"p={p}, n={n}, c={c}, d={d}\")\n    print(f\"eta(-1)={eta_minus1}, eta(1-c)={eta_1_minus_c}, eta(1+c)={eta_1_plus_c}, eta(2)={eta_2}\")\n    print(f\"a_{q}^({c}) = {a_c}\")\n    print(f\"Actual:  w0={w0}, w1={w1}, w2={w2}\")\n    print(f\"Claimed: w0={claimed_w0}, w1={claimed_w1}, w2={claimed_w2}\")\n\n    assert (w0, w1, w2) != (claimed_w0, claimed_w1, claimed_w2), \"Counterexample failed: claimed values matched!\"\n    assert w1 == 3 and claimed_w1 == 2, f\"Unexpected w1={w1} vs claimed_w1={claimed_w1}\"\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
     },
-    "fact": "在 F_7 上取 c=3 满足 η(-1)=η(1-c)=-1 且 η(1+c)=1，但实际 ω_1=3（ω_0=ω_2=2），与定理 2.5(iii) 给出的 2（及 7/2、3/2）不符。",
+    "fact": "定理 2.5(iii) 在七元域取 c=3，1−c 非平方，1+c 为平方。点数差为 0，原式给 ω₁=2，实际为 3。三种情形分别核对，未混用分支。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
@@ -30401,6 +30456,25 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性",
+     "note": "定理 2.5(iii) 在七元域取 c=3，1−c 非平方，1+c 为平方。点数差为 0，原式给 ω₁=2，实际为 3。三种情形分别核对，未混用分支。",
+     "sources": [
+      "https://arxiv.org/abs/2210.12249v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "定理 2.5(iii) 在七元域取 c=3，1−c 非平方，1+c 为平方。点数差为 0，原式给 ω₁=2，实际为 3。三种情形分别核对，未混用分支。"
+      }
+     ],
+     "previous_fact": "在 F_7 上取 c=3 满足 η(-1)=η(1-c)=-1 且 η(1+c)=1，但实际 ω_1=3（ω_0=ω_2=2），与定理 2.5(iii) 给出的 2（及 7/2、3/2）不符。",
+     "superseded_by": "A4062"
     }
    ]
   },
@@ -41177,11 +41251,24 @@
     }
    },
    "judge": {
-    "severity": "笔误",
-    "agree": false,
+    "severity": "轻微",
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Example 3.1 asserts that U_11 (Table 2, formalized as full11) on the 11-element lattice L_{B11} (Fig. 1.1, formalized as fig11) is a uninorm with neutral element e (e11) by Theorem 3.1. However, in Fig. 1.1, q < k < m with k in I_e^rho and m in I_{e,rho} cap I^q, which violates Theorem 3.1's hypothesis that all elements in I_{e,rho} cap I^q be incomparable to all elements in I_e^rho. As a result, U_11 is not increasing: k <= m, yet U_11(m, k) = 1 while U_11(m, m) = m < 1. Thus claim_18 is genuinely false as stated in the paper, not a mere typo. Since Example 3.1 is only an illustrative example and no main theorem (Theorems 3.1, 3.3, 3.4, 3.6) depends on it, the severity is 轻微.",
+      "severity": "轻微",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "例 3.1 图 1.1 有 k<m，表 2 给 U(m,k)=1、U(m,m)=m<1，违反单调性。m 与 e、ρ 不可比而与 q 可比，k 与 e 不可比且 k≤ρ，二者可比，未满足定理 3.1 的必要条件。例子错用条件，不能据此反驳主定理。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -41192,11 +41279,16 @@
      "output": "Neutral failures: 0\nCommutativity failures: 0\nMonotonicity failures: 1\n  First monotonicity failure: k <= m, but U(m, k) = 1 </= m = U(m, m)\nAssociativity failures: 0\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A4985.claim_18 (Example 3.1, arXiv:2407.02051v1).\"\"\"\n\nELEMENTS = [\"0\", \"q\", \"e\", \"k\", \"c\", \"rho\", \"m\", \"t\", \"s\", \"d\", \"1\"]\n\n# Covering relations from Fig. 1.1 of arXiv:2407.02051v1\nCOVERS = [\n    (\"0\", \"q\"),\n    (\"q\", \"e\"),\n    (\"q\", \"k\"),\n    (\"q\", \"t\"),\n    (\"e\", \"c\"),\n    (\"e\", \"s\"),\n    (\"k\", \"c\"),\n    (\"k\", \"m\"),\n    (\"c\", \"rho\"),\n    (\"rho\", \"d\"),\n    (\"s\", \"d\"),\n    (\"d\", \"1\"),\n    (\"m\", \"1\"),\n    (\"t\", \"1\"),\n]\n\n# Table 2 (Tab:02): U_{11} = U^1_{[0, rho]} on L_{B11}\nU11_TABLE = [\n    # 0     q     e     k     c    rho    m     t     s     d     1\n    [\"0\",  \"0\",  \"0\",  \"k\",  \"c\", \"rho\", \"m\",  \"t\",  \"s\",  \"d\",  \"1\"],  # 0\n    [\"0\",  \"q\",  \"q\",  \"k\",  \"c\", \"rho\", \"m\",  \"t\",  \"s\",  \"d\",  \"1\"],  # q\n    [\"0\",  \"q\",  \"e\",  \"k\",  \"c\", \"rho\", \"m\",  \"t\",  \"s\",  \"d\",  \"1\"],  # e\n    [\"k\",  \"k\",  \"k\",  \"k\",  \"c\", \"rho\", \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # k\n    [\"c\",  \"c\",  \"c\",  \"c\",  \"c\", \"rho\", \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # c\n    [\"rho\",\"rho\",\"rho\",\"rho\",\"rho\",\"rho\",\"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # rho\n    [\"m\",  \"m\",  \"m\",  \"1\",  \"1\",  \"1\",  \"m\",  \"1\",  \"1\",  \"1\",  \"1\"],  # m\n    [\"t\",  \"t\",  \"t\",  \"1\",  \"1\",  \"1\",  \"1\",  \"t\",  \"1\",  \"1\",  \"1\"],  # t\n    [\"s\",  \"s\",  \"s\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # s\n    [\"d\",  \"d\",  \"d\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # d\n    [\"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # 1\n]\n\n\ndef build_poset(elements, covers):\n    le = {x: {x} for x in elements}\n    for a, b in covers:\n        le[a].add(b)\n    # Transitive closure\n    changed = True\n    while changed:\n        changed = False\n        for x in elements:\n            new_set = set(le[x])\n            for y in list(le[x]):\n                new_set.update(le[y])\n            if len(new_set) > len(le[x]):\n                le[x] = new_set\n                changed = True\n    # Verify antisymmetry\n    for x in elements:\n        for y in elements:\n            if y in le[x] and x in le[y] and x != y:\n                raise AssertionError(f\"Not antisymmetric: {x}, {y}\")\n    return le\n\n\ndef verify_bounded_lattice(elements, le):\n    for x in elements:\n        assert \"0\" in [a for a in elements if x in le[a]], f\"0 not <= {x}\"\n        assert \"1\" in le[x], f\"{x} not <= 1\"\n    for x in elements:\n        for y in elements:\n            upper = [z for z in elements if z in le[x] and z in le[y]]\n            joins = [z for z in upper if all(w in le[z] for w in upper)]\n            assert len(joins) == 1, f\"No unique join for {x}, {y}: {joins}\"\n            lower = [z for z in elements if x in le[z] and y in le[z]]\n            meets = [z for z in lower if all(z in le[w] for w in lower)]\n            assert len(meets) == 1, f\"No unique meet for {x}, {y}: {meets}\"\n\n\ndef main():\n    le = build_poset(ELEMENTS, COVERS)\n    verify_bounded_lattice(ELEMENTS, le)\n\n    idx = {x: i for i, x in enumerate(ELEMENTS)}\n    u = {(x, y): U11_TABLE[idx[x]][idx[y]] for x in ELEMENTS for y in ELEMENTS}\n\n    # Check Definition 2.4 (uninorm with neutral element e)\n    neutral_failures = []\n    for x in ELEMENTS:\n        if u[(\"e\", x)] != x:\n            neutral_failures.append((x, u[(\"e\", x)]))\n\n    comm_failures = []\n    for x in ELEMENTS:\n        for y in ELEMENTS:\n            if u[(x, y)] != u[(y, x)]:\n                comm_failures.append((x, y, u[(x, y)], u[(y, x)]))\n\n    mono_failures = []\n    for x in ELEMENTS:\n        for y in ELEMENTS:\n            for z in ELEMENTS:\n                if z in le[y] and u[(x, z)] not in le[u[(x, y)]]:\n                    mono_failures.append((x, y, z, u[(x, y)], u[(x, z)]))\n\n    assoc_failures = []\n    for x in ELEMENTS:\n        for y in ELEMENTS:\n            for z in ELEMENTS:\n                lhs = u[(u[(x, y)], z)]\n                rhs = u[(x, u[(y, z)])]\n                if lhs != rhs:\n                    assoc_failures.append((x, y, z, lhs, rhs))\n\n    print(f\"Neutral failures: {len(neutral_failures)}\")\n    print(f\"Commutativity failures: {len(comm_failures)}\")\n    print(f\"Monotonicity failures: {len(mono_failures)}\")\n    if mono_failures:\n        x, y, z, uxy, uxz = mono_failures[0]\n        print(f\"  First monotonicity failure: {y} <= {z}, but U({x}, {y}) = {uxy} </= {uxz} = U({x}, {z})\")\n    print(f\"Associativity failures: {len(assoc_failures)}\")\n    if assoc_failures:\n        x, y, z, lhs, rhs = assoc_failures[0]\n        print(f\"  First associativity failure: U(U({x}, {y}), {z}) = {lhs} != {rhs} = U({x}, U({y}, {z}))\")\n\n    is_uninorm = (\n        not neutral_failures\n        and not comm_failures\n        and not mono_failures\n        and not assoc_failures\n    )\n    assert not is_uninorm, \"Expected U11 not to be a uninorm!\"\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
     },
-    "fact": "在有界格 L_{B11} 上，k ≤ m 但 U_{11}(m, k) = 1 ≰ m = U_{11}(m, m)，故表2定义的 U_{11} 不满足单调性，不是一致模。",
+    "fact": "例 3.1 图 1.1 有 k<m，表 2 给 U(m,k)=1、U(m,m)=m<1，违反单调性。m 与 e、ρ 不可比而与 q 可比，k 与 e 不可比且 k≤ρ，二者可比，未满足定理 3.1 的必要条件。例子错用条件，不能据此反驳主定理。",
     "at": "2026-12-16T13:52:08Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:52:08Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "笔误",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:50:59Z"
    },
    "publication_reviews": [
     {
@@ -41245,6 +41337,24 @@
       "publish_at": "2026-12-16T13:52:08Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:50:59Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "笔误",
+     "note": "例 3.1 图 1.1 有 k<m，表 2 给 U(m,k)=1、U(m,m)=m<1，违反单调性。m 与 e、ρ 不可比而与 q 可比，k 与 e 不可比且 k≤ρ，二者可比，未满足定理 3.1 的必要条件。例子错用条件，不能据此反驳主定理。",
+     "sources": [
+      "https://arxiv.org/abs/2407.02051v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "轻微",
+       "reason": "例 3.1 图 1.1 有 k<m，表 2 给 U(m,k)=1、U(m,m)=m<1，违反单调性。m 与 e、ρ 不可比而与 q 可比，k 与 e 不可比且 k≤ρ，二者可比，未满足定理 3.1 的必要条件。例子错用条件，不能据此反驳主定理。"
+      }
+     ],
+     "previous_fact": "在有界格 L_{B11} 上，k ≤ m 但 U_{11}(m, k) = 1 ≰ m = U_{11}(m, m)，故表2定义的 U_{11} 不满足单调性，不是一致模。"
     }
    ]
   },
