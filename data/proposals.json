@@ -8334,5 +8334,70 @@
   "user": "wzhyhxn",
   "issue": 9551,
   "at": "2026-12-23T21:31:16Z"
+ },
+ {
+  "id": "math/0612682",
+  "title": "Convergence Speed in Distributed Consensus and Control",
+  "year": 2006,
+  "field": "math.OC",
+  "status": "pending",
+  "topic": "econ",
+  "abstract": "We study the convergence speed of distributed iterative algorithms for the consensus and averaging problems, with emphasis on the latter. We first consider the case of a fixed communication topology. We show that a simple adaptation of a consensus algorithm leads to an averaging algorithm. We prove lower bounds on the worst-case convergence time for various classes of linear, time-invariant, distributed consensus methods, and provide an algorithm that essentially matches those lower bounds. We then consider the case of a time-varying topology, and provide a polynomial-time averaging algorithm.",
+  "note": "建议审计主要定理：对固定通信拓扑上的线性时不变分布式一致/平均算法，证明最坏情形收敛时间的下界（与拓扑/矩阵谱性质相关），并给出在常数因子内匹配该下界的最优平均算法；还给出时变拓扑下多项式时间平均算法。只涉及有限维向量序列、随机矩阵乘积、谱范数与收敛速率，Mathlib 的 Matrix/NormedSpace/Real 可自包含表达。",
+  "user": "wzhyhxn",
+  "issue": 9552,
+  "at": "2026-12-23T21:31:42Z"
+ },
+ {
+  "id": "1303.2289",
+  "title": "Distributed optimization over time-varying directed graphs",
+  "year": 2013,
+  "field": "math.OC",
+  "status": "pending",
+  "topic": "econ",
+  "abstract": "We consider distributed optimization by a collection of nodes, each having access to its own convex function, whose collective goal is to minimize the sum of the functions. The communications between nodes are described by a time-varying sequence of directed graphs, which is uniformly strongly connected. For such communications, assuming that every node knows its out-degree, we develop a broadcast-based algorithm, termed the subgradient-push, which steers every node to an optimal value under a standard assumption of subgradient boundedness. The subgradient-push requires no knowledge of either the number of agents or the graph sequence to implement. Our analysis shows that the subgradient-push algorithm converges at a rate of $O(\\ln(t)/\\sqrt{t})$, where the constant depends on the initial values at the nodes, the subgradient norms, and, more interestingly, on both the consensus speed and the imbalances of influence among the nodes.",
+  "note": "建议审计主定理：在时变有向图一致强连通、每节点知出度且子梯度有界的条件下，subgradient-push 算法使每个节点对总目标 ∑f_i 的优化误差以 O(log t/√t) 速率收敛到最优值；常数显式依赖初始值、子梯度界、一致性速度与影响不平衡。只涉及有限维向量/凸函数、次梯度、非负随机矩阵序列与实数不等式，Mathlib 的 NormedSpace/ConvexOn/Matrix/Real 可自包含表达。",
+  "user": "wzhyhxn",
+  "issue": 9554,
+  "at": "2026-12-23T21:31:53Z"
+ },
+ {
+  "id": "0804.0703",
+  "title": "High-dimensional generalized linear models and the lasso",
+  "year": 2008,
+  "field": "math.ST",
+  "status": "pending",
+  "topic": "other",
+  "abstract": "We consider high-dimensional generalized linear models with Lipschitz loss functions, and prove a nonasymptotic oracle inequality for the empirical risk minimizer with Lasso penalty. The penalty is based on the coefficients in the linear predictor, after normalization with the empirical norm. The examples include logistic regression, density estimation and classification with hinge loss. Least squares regression is also discussed.",
+  "note": "建议审计主要定理：对高维广义线性模型（损失函数 Lipschitz）的 Lasso 惩罚经验风险最小化，给出非渐近 oracle 不等式：预测/估计误差由稀疏度 s、ℓ1 范数与惩罚参数按显式速率控制，适用于 logistic、hinge、密度估计等 Lipschitz 损失。只涉及有限样本、凸损失、ℓ1/ℓ2 范数与概率集中，Mathlib 的 Finset/Real/概率论可自包含表达。",
+  "user": "wzhyhxn",
+  "issue": 9553,
+  "at": "2026-12-23T21:31:57Z"
+ },
+ {
+  "id": "1310.7063",
+  "title": "On the Convergence of Decentralized Gradient Descent",
+  "year": 2013,
+  "field": "math.OC",
+  "status": "pending",
+  "topic": "econ",
+  "abstract": "Consider the consensus problem of minimizing $f(x)=\\sum_{i=1}^n f_i(x)$ where each $f_i$ is only known to one individual agent $i$ out of a connected network of $n$ agents. All the agents shall collaboratively solve this problem and obtain the solution subject to data exchanges restricted to between neighboring agents. Such algorithms avoid the need of a fusion center, offer better network load balance, and improve data privacy. We study the decentralized gradient descent method in which each agent $i$ updates its variable $x_{(i)}$, which is a local approximate to the unknown variable $x$, by combining the average of its neighbors' with the negative gradient step $-α\\nabla f_i(x_{(i)})$. The iteration is $$x_{(i)}(k+1) \\gets \\sum_{\\text{neighbor} j \\text{of} i} w_{ij} x_{(j)}(k) - α\\nabla f_i(x_{(i)}(k)),\\quad\\text{for each agent} i,$$ where the averaging coefficients form a symmetric doubly stochastic matrix $W=[w_{ij}] \\in \\mathbb{R}^{n \\times n}$. We analyze the convergence of this iteration and derive its converge rate, assuming that each $f_i$ is proper closed convex and lower bounded, $\\nabla f_i$ is Lipschitz continuous with constant $L_{f_i}$, and stepsize $α$ is fixed. Provided that $α&lt; O(1/L_h)$ where $L_h=\\max_i\\{L_{f_i}\\}$, the objective error at the averaged solution, $f(\\frac{1}{n}\\sum_i x_{(i)}(k))-f^*$, reduces at a speed of $O(1/k)$ until it reaches $O(α)$. If $f_i$ are further (restricted) strongly convex, then both $\\frac{1}{n}\\sum_i x_{(i)}(k)$ and each $x_{(i)}(k)$ converge to the global minimizer $x^*$ at a linear rate until reaching an $O(α)$-neighborhood of $x^*$. We also develop an iteration for decentralized basis pursuit and establish its linear convergence to an $O(α)$-neighborhood of the true unknown sparse signal.",
+  "note": "建议审计主定理：对连通网络上的分布式梯度下降 x_i^{t+1}=Σ_j w_{ij} x_j^t − α ∇f_i(x_i^t)，在目标函数 ∑f_i 光滑凸（或强凸）且步长满足相应条件下，证明所有节点值收敛到一致全局最优解并给出显式非渐近速率（光滑凸情形次线性、强凸情形线性）。只涉及有限向量序列、凸函数梯度、双随机权重矩阵与范数，Mathlib 的 NormedSpace/ConvexOn/Matrix/Real 可自包含表达。",
+  "user": "wzhyhxn",
+  "issue": 9555,
+  "at": "2026-12-23T21:32:04Z"
+ },
+ {
+  "id": "1102.2237",
+  "title": "Adaptive Thresholding for Sparse Covariance Matrix Estimation",
+  "year": 2011,
+  "field": "stat.ME",
+  "status": "pending",
+  "topic": "other",
+  "abstract": "In this paper we consider estimation of sparse covariance matrices and propose a thresholding procedure which is adaptive to the variability of individual entries. The estimators are fully data driven and enjoy excellent performance both theoretically and numerically. It is shown that the estimators adaptively achieve the optimal rate of convergence over a large class of sparse covariance matrices under the spectral norm. In contrast, the commonly used universal thresholding estimators are shown to be sub-optimal over the same parameter spaces. Support recovery is also discussed. The adaptive thresholding estimators are easy to implement. Numerical performance of the estimators is studied using both simulated and real data. Simulation results show that the adaptive thresholding estimators uniformly outperform the universal thresholding estimators. The method is also illustrated in an analysis on a dataset from a small round blue-cell tumors microarray experiment. A supplement to this paper which contains additional technical proofs is available online.",
+  "note": "建议审计主定理：对稀疏协方差矩阵估计，提出对每个矩阵元素按样本波动自适应阈值化的估计量；在谱范数下，该估计量对一大类稀疏协方差矩阵自适应达到最优收敛速率（至多常数因子），优于统一阈值化。只涉及有限矩阵、样本协方差、谱范数、稀疏性类与概率集中，Mathlib 的 Matrix/Real/概率论可自包含表达。",
+  "user": "wzhyhxn",
+  "issue": 9556,
+  "at": "2026-12-23T21:32:14Z"
  }
 ]
