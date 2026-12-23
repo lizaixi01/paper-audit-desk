@@ -1484,6 +1484,43 @@ class Screen(unittest.TestCase):
                            names={'SimpleGraph'})
         self.assertEqual((r['ok'], r['claim']), (True, '某某老师证明的 Ramsey 数'))
 
+    def test_old_screen_cannot_decide_a_resubmission(self):
+        for fields in (dict(ok=False), dict(error='HTTP 429')):
+            stale = dict(kind='screen', paper='2501.00009', issue=8, **fields)
+            self.assertEqual(lean_desk.apply_ai({}, stale, write=True), [])
+        self.assertNotIn('retry_at', ai_desk.screens()[0])
+
+    def test_screen_old_outage_retries_after_redaction(self):
+        p, = ai_desk.screens()
+        p.update(tries=3, error='没有可用的模型渠道')
+        ci.save('proposals.json', [p])
+        with mock.patch.object(ci, 'now', return_value='2026-12-23T00:00:00Z'):
+            self.assertEqual(len(ai_desk.screens()), 1)
+            lean_desk.apply_screen(dict(paper=p['id'], issue=9, error='没有可用的模型渠道'))
+            self.assertEqual(ai_desk.screens(), [])
+        with mock.patch.object(ci, 'now', return_value='2026-12-23T00:05:00Z'):
+            self.assertEqual([v['id'] for v in ai_desk.screens()], [p['id']])
+
+    def test_screen_outage_waits_then_recovers(self):
+        for err in ('HTTP 404 free: unavailable for free', 'HTTP 429 strong: budget', 'HTTP 402 free: overdue'):
+            with mock.patch.object(ci, 'now', return_value='2026-12-23T00:00:00Z'):
+                v = dict(kind='screen', paper='2501.00009', error=err + ' private')
+                self.assertEqual(lean_desk.apply_ai({}, v, write=True), [])
+                self.assertEqual(ai_desk.screens(), [])
+        with mock.patch.object(ci, 'now', return_value='2026-12-23T00:20:00Z'):
+            p, = ai_desk.screens()
+        self.assertEqual((p['tries'], p['error']), (0, 'HTTP 402'))
+        self.assertTrue(p['abstract'])
+        lean_desk.apply_ai({}, dict(kind='screen', paper=p['id'], ok=False, why='缺少定义'), write=True)
+        p, = ci.load('proposals.json', [])
+        self.assertEqual((p['status'], p['tries']), ('rejected', 1))
+        self.assertFalse({'outages', 'retry_at', 'error'} & p.keys())
+
+    def test_incomplete_screen_is_not_a_negative_vote(self):
+        for answer in (dict(why='x'), dict(formalisable='false'), dict(formalisable=True, mathlib=[])):
+            with self.assertRaises(ValueError):
+                ai_desk.screen(ai_desk.screens()[0], self.answer(**answer), names=set())
+
     def test_errors_retry_then_give_up(self):
         for i in range(3):   # 网络超时不算次数
             lean_desk.apply_ai({}, dict(kind='screen', paper='2501.00009', error='The read operation timed out'), write=True)
@@ -1501,6 +1538,7 @@ class Screen(unittest.TestCase):
                 mock.patch.object(ai_desk, 'usage', return_value=None), \
                 mock.patch.object(ai_desk, 'mathlib_names', return_value=None):
             r = ai_desk.sweep(None, ask=model)
+        self.assertEqual(r['results'][0]['issue'], 9)
         self.assertEqual([(x['kind'], x['paper'], x['ok']) for x in r['results']], [('screen', '2501.00009', False)])
 
 
