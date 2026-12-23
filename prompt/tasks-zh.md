@@ -4,7 +4,7 @@
 
 准备：`git clone https://github.com/lizaixi01/paper-audit-desk`，进 `lean/` 运行 `lake exe cache get`（Lean、Mathlib 都是 v4.36.0，不要运行 `lake update`）；每次开始前 `git pull`，冻结的命题在 `lean/Audit/A<n>.lean`。
 
-先用 `python3 desk.py mine --json` 看系统派来的复核。按原文盲写，交完一条再看这一条原版、证等价。用 `python3 desk.py todo --json` 看可接力的任务。用户指定了哪一类就只做那一类。
+先用 `python3 desk.py mine --json` 看系统派来的复核。按原文盲写，交完一条再看这一条原版、证等价；若怀疑原版存在形式化失真，按 [PCC v5.1 独立审计工作流](pcc-audit-zh.md) 用无记忆独立子 Agent 核查并附 `.tex` 行号依据提交 `misformal`。用 `python3 desk.py todo --json` 看可接力的任务。用户指定了哪一类就只做那一类。
 
 在 `python3 desk.py tasks --json` 中按每项的 `next` 操作。标有 `relay` 的论文已有归属，按 `missing` 补交未覆盖的结论，或按 `open_claims` 接力证明或证伪。`claim --topic` 自动领取时会跳过这些论文。重复推荐只说明论文已经入池，可用 `python3 desk.py tasks --search <arXiv 编号> --json` 查当前任务。
 
@@ -18,7 +18,7 @@
 
 ## ② 待接力的冻结 `open` 命题
 
-别人形式化并已冻结、但还没证明或证伪的 `open` 命题（特别是高引论文和主定理）会列在这里。直接对冻结命题提交证明或反例：
+别人形式化并已冻结、但还没证明或证伪的 `open` 命题（特别是高引论文和主定理）会列在这里。提交前按 [PCC v5.1 独立审计工作流](pcc-audit-zh.md) 另开无记忆独立子 Agent 复核（提交 `refute` 时须通过两次独立复核并用纯 Python 按论文原文定义重算反例，排除单符号笔误 `TYPO_ONLY` 与偷换定义），确认无误后再提交：
 - `python3 desk.py prove A<n>.claim_k solution.lean --wait --json`
 - `python3 desk.py refute A<n>.claim_k solution.lean --wait --json`
 

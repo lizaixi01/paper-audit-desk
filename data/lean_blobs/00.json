@@ -3457,10 +3457,6 @@
      {
       "severity": "笔误",
       "reason": "In the Caution table (Section 3.1), the star column’s entry for λ(A₁/₂) should be (3k² + 2)/2, not (3k² + 1)/2. For k = 2, the star is K₁,₁₃, and the nonzero vector with center entry 13 and all leaf entries 1 is an eigenvector of A₁/₂ with eigenvalue 7, exceeding the printed 13/2. The paper’s bipartite theorem already states that at α = 1/2 the largest eigenvalue of every complete bipartite graph of order n is n/2, confirming the intended formula."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Proposition prost in the paper gives λ(A_{1/2}(K_{1,n-1}))=n/2, so for K_{1,3k^2+1} (n=3k^2+2) the correct value is (3k^2+2)/2, not the table's (3k^2+1)/2; the printed entry uses the leaf count instead of n. The corrected value is still below (3k^2+3)/2 for K_{3,3k^2} at α=1/2, and the α=0 and α=1 comparisons are unchanged, so the Caution example's conclusion that the maximum moves between components remains true. The table is not used in any later proof."
      }
     ],
     "version": {
@@ -3475,7 +3471,10 @@
     "fact": "",
     "at": "2026-12-12T02:20:37Z",
     "passed": true,
-    "publish_at": "2026-12-19T02:20:37Z"
+    "publish_at": "2026-12-19T02:20:37Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "second_hint": "- Lean's starHalfMatrix has diagonal entries 3k^2+1 at the centre and 1 at leaves, encoding D(K_{1,3k^2+1}) on the diagonal. The paper defines A_alpha(G)=alpha D(G)+(1-alpha)A(G) in the Introduction, equation (def), so for the table's A_{1/2} the diagonal should be (1/2)D(G), i.e. (3k^2+1)/2 at the centre and 1/2 at leaves, while the off-diagonal 1/2 in Lean is correct. Hence the Lean matrix is not the paper's A_{1/2}(K_{1,3k^2+1}) whose largest eigenvalue is tabled in the Caution in Section 2.1.",
    "ai_equiv": {
@@ -3504,7 +3503,42 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In the Caution table (Section 3.1), the star column’s entry for λ(A₁/₂) should be (3k² + 2)/2, not (3k² + 1)/2. For k = 2, the star is K₁,₁₃, and the nonzero vector with center entry 13 and all leaf entries 1 is an eigenvector of A₁/₂ with eigenvalue 7, exceeding the printed 13/2. The paper’s bipartite theorem already states that at α = 1/2 the largest eigenvalue of every complete bipartite graph of order n is n/2, confirming the intended formula."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Proposition prost in the paper gives λ(A_{1/2}(K_{1,n-1}))=n/2, so for K_{1,3k^2+1} (n=3k^2+2) the correct value is (3k^2+2)/2, not the table's (3k^2+1)/2; the printed entry uses the leaf count instead of n. The corrected value is still below (3k^2+3)/2 for K_{3,3k^2} at α=1/2, and the α=0 and α=1 comparisons are unchanged, so the Caution example's conclusion that the maximum moves between components remains true. The table is not used in any later proof."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "k = 2, star K_{1,13} (leaves m = 13, vertices n = 14)\nprinted claim for lambda(A_{1/2}): (3k^2+1)/2 = 13/2\ncandidate eigenvector: centre = 13, leaves = 1\nA_{1/2} v at centre = 91, at a leaf = 7\ncheck centre equation: True, leaf equation: True\nso 7 is an exact eigenvalue of A_{1/2} on K_{1,13}\nbut 7 > 13/2, so 13/2 cannot be the largest eigenvalue\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\n# Paper definition: A_alpha(G) = alpha*D(G) + (1-alpha)*A(G), here alpha = 1/2.\n# Caution table claims, for k >= 2,\n#   lambda(A_{1/2}) on K_{1,3k^2+1} is (3k^2+1)/2.\n# Test the smallest case k = 2, i.e. the star K_{1,13} with 13 leaves.\n\nk = 2\nm = 3 * k * k + 1          # number of leaves = 13\nn = m + 1                  # total vertices = 14\nalpha = Fraction(1, 2)\n\nclaimed = Fraction(3 * k * k + 1, 2)   # printed value (3k^2+1)/2\n\n# Vertices: 0 = centre, 1..m = leaves.\ndegrees = [m] + [1] * m\n\ndef neighbours(i):\n    if i == 0:\n        return range(1, n)\n    return [0]\n\ndef apply_A_half(v):\n    \"\"\"Multiply by A_{1/2} = (1/2)D + (1/2)A, exactly with Fractions.\"\"\"\n    out = []\n    for i in range(n):\n        diag = alpha * degrees[i] * v[i]\n        off = (1 - alpha) * sum(v[j] for j in neighbours(i))\n        out.append(diag + off)\n    return out\n\n# Counterexample vector: centre = m = 13, every leaf = 1.\nv = [Fraction(m)] + [Fraction(1)] * m\nAv = apply_A_half(v)\n\n# Check A_{1/2} v = lambda v with lambda = (m+1)/2 = 7, exactly.\nlam = Fraction(m + 1, 2)\nis_eigen = all(Av[i] == lam * v[i] for i in range(n)) and any(x != 0 for x in v)\n\ncentre_eq = Av[0] == lam * v[0]      # (13/2)*13 + (1/2)*13 = 91 = 7*13\nleaf_eq = Av[1] == lam * v[1]       # (1/2)*1 + (1/2)*13 = 7 = 7*1\n\nprint(f\"k = {k}, star K_{{1,{m}}} (leaves m = {m}, vertices n = {n})\")\nprint(f\"printed claim for lambda(A_{{1/2}}): (3k^2+1)/2 = {claimed}\")\nprint(f\"candidate eigenvector: centre = {v[0]}, leaves = {v[1]}\")\nprint(f\"A_{{1/2}} v at centre = {Av[0]}, at a leaf = {Av[1]}\")\nprint(f\"check centre equation: {centre_eq}, leaf equation: {leaf_eq}\")\nprint(f\"so {lam} is an exact eigenvalue of A_{{1/2}} on K_{{1,{m}}}\")\nprint(f\"but {lam} > {claimed}, so {claimed} cannot be the largest eigenvalue\")\n\nif is_eigen and lam > claimed:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T02:20:37Z",
+      "passed": true,
+      "publish_at": "2026-12-19T02:20:37Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2367.claim_1": {
    "original": "For all k, m ≥ 1 and n ≥ m, we have B(k, m, n) > 0.",
@@ -3639,10 +3673,6 @@
      {
       "severity": "笔误",
       "reason": "In the proof of the lemma reducing the case t>3 to t=3, immediately after equation (2), the printed formula for f_t'(x) omits the factor 1/(t-1)! arising from the paper's definition of the generalized binomial coefficient. The chain rule gives u'(x)/(t-1)! times the displayed sum of products; at t=4 and x=3, this yields 11/15 rather than the printed expression's 22/5. The subsequent convexity argument is unaffected by this positive constant factor, indicating a simple omitted normalization rather than a substantive false claim."
-     },
-     {
-      "severity": "笔误",
-      "reason": "The printed formula for $f_t'(x)$ in the proof of Lemma 2.4 omits the factor $1/(t-1)!$ from $\\binom{u}{t-1}=u(u-1)\\cdots(u-t+2)/(t-1)!$, so the correct derivative is the printed one divided by $(t-1)!$. The paper thereafter uses this display only to conclude that $f_t'$ is a sum of products of positive increasing functions, hence $f_t$ is strictly convex and increasing where applied in the perturbation of the $x_i$; multiplying by this positive constant changes none of those properties or the later values $(\\Delta+1)\\binom{\\Delta}{t-1}+b\\binom{b-1}{t-1}$. Thus the false constant does not affect any subsequent argument."
      }
     ],
     "version": {
@@ -3657,8 +3687,46 @@
     "fact": "",
     "at": "2026-12-12T08:29:20Z",
     "passed": true,
-    "publish_at": "2026-12-19T08:29:20Z"
-   }
+    "publish_at": "2026-12-19T08:29:20Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In the proof of the lemma reducing the case t>3 to t=3, immediately after equation (2), the printed formula for f_t'(x) omits the factor 1/(t-1)! arising from the paper's definition of the generalized binomial coefficient. The chain rule gives u'(x)/(t-1)! times the displayed sum of products; at t=4 and x=3, this yields 11/15 rather than the printed expression's 22/5. The subsequent convexity argument is unaffected by this positive constant factor, indicating a simple omitted normalization rather than a substantive false claim."
+       },
+       {
+        "severity": "笔误",
+        "reason": "The printed formula for $f_t'(x)$ in the proof of Lemma 2.4 omits the factor $1/(t-1)!$ from $\\binom{u}{t-1}=u(u-1)\\cdots(u-t+2)/(t-1)!$, so the correct derivative is the printed one divided by $(t-1)!$. The paper thereafter uses this display only to conclude that $f_t'$ is a sum of products of positive increasing functions, hence $f_t$ is strictly convex and increasing where applied in the perturbation of the $x_i$; multiplying by this positive constant changes none of those properties or the later values $(\\Delta+1)\\binom{\\Delta}{t-1}+b\\binom{b-1}{t-1}$. Thus the false constant does not affect any subsequent argument."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "t = 4, x = 3\n1+8x = 25, sqrt(1+8x) = 5\nu(x) = 3, u'(x) = 2/5\nproducts in printed sum: [Fraction(2, 1), Fraction(3, 1), Fraction(6, 1)], sum = 11\nprinted f_t'(x) = u' * sum = 11 * 2/5 = 22/5\nactual f_t'(x) = u' * sum / (t-1)! = 11 * 2/5 / 6 = 11/15\nprinted == actual? False\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import factorial, isqrt\n\n# Instance from the refutation: t = 4, x = 3.\nt = 4\nx = Fraction(3)\n\n# Paper definitions:\n# u(x) = (1 + sqrt(1 + 8x)) / 2,\n# f_t(x) = 0 if u(x) < t-2, otherwise binom{u(x)}{t-1},\n# where binom{y}{k} = y(y-1)...(y-k+1) / k!.\ndisc = 1 + 8 * x\ns = isqrt(disc.numerator // disc.denominator) if disc.denominator == 1 else None\nassert disc == 25 and s * s == disc\n\nu = (Fraction(1) + Fraction(s)) / 2\nuprime = Fraction(2, s)  # derivative of (1+sqrt(1+8x))/2 at x=3 is 2/sqrt(1+8x)\n\n# Near x=3, u(x) is near 3, hence > t-2 = 2, so f_t uses the binomial branch.\nassert u >= t - 2\nassert Fraction((t - 2) * (t - 3), 2) < x  # binom(t-2,2) < x, the paper's domain condition\n\nk = t - 1  # 3\n\n# Sum appearing in the printed formula:\n# sum_j prod_{i != j} (u - i), for i,j = 0,...,t-2.\nterms = []\nfor j in range(k):\n    prod = Fraction(1)\n    for i in range(k):\n        if i != j:\n            prod *= u - i\n    terms.append(prod)\nprinted_sum = sum(terms, Fraction(0))\n\nprinted = uprime * printed_sum\n\n# Actual derivative: differentiate binom{u}{k} = [prod_i (u-i)] / k!\n# by the product rule, then multiply by u'(x).\nactual = uprime * printed_sum / factorial(k)\n\nprint(f\"t = {t}, x = {x}\")\nprint(f\"1+8x = {disc}, sqrt(1+8x) = {s}\")\nprint(f\"u(x) = {u}, u'(x) = {uprime}\")\nprint(f\"products in printed sum: {terms}, sum = {printed_sum}\")\nprint(f\"printed f_t'(x) = u' * sum = {printed_sum} * {uprime} = {printed}\")\nprint(f\"actual f_t'(x) = u' * sum / (t-1)! = {printed_sum} * {uprime} / {factorial(k)} = {actual}\")\nprint(f\"printed == actual? {printed == actual}\")\n\nprint(\"CONFIRMED\" if printed != actual else \"NOT CONFIRMED\")"
+      },
+      "fact": "",
+      "at": "2026-12-12T08:29:20Z",
+      "passed": true,
+      "publish_at": "2026-12-19T08:29:20Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2446.claim_3": {
    "original": "Let $r$ be a prime, and let $m,n$ be positive integer. Then $\\Phi_{mr^n}(X)=\\Phi_{mr}(X^{r^{n-1}})$.",
@@ -4749,10 +4817,6 @@
      {
       "severity": "笔误",
       "reason": "In Remark 3.5(a), the matrix \\(W'=(w_jw_i^T)_{i,j=1}^n\\) has order \\(n^2\\), and the displayed calculation gives \\(W'(W')^T=k^2I_n\\), so its weight is \\(k^2\\), not the printed \\(k\\). The following paragraph explicitly treats \\(W'\\) and the constructed matrices as weighing matrices of weight \\(k^2\\), confirming that only the weight parameter was mistyped."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Remark 3.5 states $W'$ is a weighing matrix of weight $k$, but its own proof computes $W'W'^T = k\\sum_m w_mw_m^T = k^2 I_n$, so the established (and intended) weight is $k^2$. The later argument uses exactly this corrected weight: $W'$ is paired with $\\widetilde W_m$ of weight $k^2$, with block $k w_a w_i^T$, giving unbiasedness via $(1/k)W'\\widetilde W_m^T$. Hence this is a typo in the constant, not a substantive dependence on the false $k$ statement."
      }
     ],
     "version": {
@@ -4776,7 +4840,10 @@
     "fact": "取论文所举的4阶3权矩阵，Remark 3.5 的块构造 W′ 的权是9，原印3。其后证明本身即计算 k²，因此修正容易。",
     "at": "2026-12-12T17:27:00Z",
     "passed": true,
-    "publish_at": "2026-12-12T17:27:00Z"
+    "publish_at": "2026-12-12T17:27:00Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "publication_reviews": [
     {
@@ -4792,6 +4859,48 @@
       "ok": true
      },
      "previous_fact": ""
+    },
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Remark 3.5(a), the matrix \\(W'=(w_jw_i^T)_{i,j=1}^n\\) has order \\(n^2\\), and the displayed calculation gives \\(W'(W')^T=k^2I_n\\), so its weight is \\(k^2\\), not the printed \\(k\\). The following paragraph explicitly treats \\(W'\\) and the constructed matrices as weighing matrices of weight \\(k^2\\), confirming that only the weight parameter was mistyped."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Remark 3.5 states $W'$ is a weighing matrix of weight $k$, but its own proof computes $W'W'^T = k\\sum_m w_mw_m^T = k^2 I_n$, so the established (and intended) weight is $k^2$. The later argument uses exactly this corrected weight: $W'$ is paired with $\\widetilde W_m$ of weight $k^2$, with block $k w_a w_i^T$, giving unbiasedness via $(1/k)W'\\widetilde W_m^T$. Hence this is a typo in the constant, not a substantive dependence on the false $k$ statement."
+       }
+      ],
+      "version": {
+       "latest": "v2",
+       "ok": true,
+       "journal": {
+        "venue": "Designs, Codes and Cryptography",
+        "year": 2025,
+        "url": "https://link.springer.com/article/10.1007/s10623-025-01676-y",
+        "checked": true,
+        "doi": "10.1007/s10623-025-01676-y"
+       },
+       "source": "https://link.springer.com/article/10.1007/s10623-025-01676-y",
+       "quote": "2025 正式版 Remark 3.5 仍写 W′ 的权为 k，但紧随其后的乘积计算给出权 k²（每个对角块 k²I）。以原文4阶3权矩阵为输入，W′ 的行平方和9而非3，属于权指数笔误。"
+      },
+      "recompute": {
+       "ok": true,
+       "output": "W is weighing of order 4 and weight 3: W W^T = 3 I_4 verified exactly.\nW' is 16x16; (W' W'^T)[0][0] = 9 (sum of squares of first row of W').\nIf W' had weight k=3 as printed, this diagonal entry would have to be 3.\nActual value 9 != claimed 3; in fact the full product is computed exactly:\nW' W'^T equals 9 I_16: True\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef matmul(A, B):\n    n = len(A); m = len(B[0]); p = len(B)\n    return [[sum(A[i][t] * B[t][j] for t in range(p)) for j in range(m)] for i in range(n)]\n\ndef transpose(A):\n    return [list(row) for row in zip(*A)]\n\n# Paper's example / Lean refutation instance: order n=4, weight k=3\nW = [\n    [ 0,  1,  1,  1],\n    [-1,  0,  1, -1],\n    [-1, -1,  0,  1],\n    [-1,  1, -1,  0],\n]\nn = 4\nk = 3\n\n# Verify W is a (1,-1,0)-weighing matrix of weight k: W W^T = k I\nassert all(x in (-1, 0, 1) for row in W for x in row)\nWWt = matmul(W, transpose(W))\nexpected_W = [[k if i == j else 0 for j in range(n)] for i in range(n)]\nassert WWt == expected_W, \"W is not weighing of weight 3\"\nprint(f\"W is weighing of order {n} and weight {k}: W W^T = {k} I_4 verified exactly.\")\n\n# Paper Remark 3.5(a): W' = (w_j w_i^T)_{i,j=1}^n, w_i = i-th column of W.\n# Flattened entry ((i,a),(j,b)) = W[a][j] * W[b][i]. Claimed: weighing of weight k.\nN = n * n\nWp = [[0] * N for _ in range(N)]\nfor i in range(n):\n    for a in range(n):\n        for j in range(n):\n            for b in range(n):\n                Wp[i * n + a][j * n + b] = W[a][j] * W[b][i]\n\nassert all(x in (-1, 0, 1) for row in Wp for x in row)\n\n# Compute (W' W'^T)_{(0,0),(0,0)} exactly as an integer.\ndiag = sum(Wp[0][c] * Wp[0][c] for c in range(N))\nprint(f\"W' is {N}x{N}; (W' W'^T)[0][0] = {diag} (sum of squares of first row of W').\")\nprint(f\"If W' had weight k={k} as printed, this diagonal entry would have to be {k}.\")\nprint(f\"Actual value {diag} != claimed {k}; in fact the full product is computed exactly:\")\nWpWt = matmul(Wp, transpose(Wp))\nprint(f\"W' W'^T equals {k*k} I_{N}: {WpWt == [[k*k if i==j else 0 for j in range(N)] for i in range(N)]}\")\n\nconfirmed = (diag != k)\nprint(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")"
+      },
+      "fact": "取论文所举的4阶3权矩阵，Remark 3.5 的块构造 W′ 的权是9，原印3。其后证明本身即计算 k²，因此修正容易。",
+      "at": "2026-12-12T17:27:00Z",
+      "passed": true,
+      "publish_at": "2026-12-12T17:27:00Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
     }
    ]
   },
@@ -8321,6 +8430,22 @@
      "note": "Printed: \"If $\\chi$ is an integer-valued character and $g$ is an element of order a prime power $p^\\pi$, then $\\chi(g)\\equiv \\chi(e)$ (mod $p$).\" The Lean requires χ to be the trace of an honest representation (a true character, as the word 'character' means here), χ integer-valued, p prime, orderOf g = p^e, and concludes divisibility by p (not p^π), exactly as printed. The identity is written 1 in Lean's group notation, matching χ(e); no vacuity or default-value issue.",
      "readback": "For any finite group G, any complex matrix representation f of G of any dimension d, and any integer-valued function χ equal to the trace of f, and for any prime p, any exponent e and any g ∈ G whose order is exactly p^e, the prime p divides χ(g) − χ(1).",
      "at": "2026-12-13T09:55:43Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 2892,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion (p : ℤ) ∣ χ g - χ 1 directly and completely encodes the congruence χ(g) ≡ χ(e) (mod p) in ℤ, where 1 : G is the identity element denoted e in the paper.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
    ],
    "result": {
@@ -8337,12 +8462,25 @@
     }
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 1,
     "errors": [
-     ".check/Sub_S2892s52.lean:36:42: error: Application type mismatch: The argument",
-     ".check/Sub_S2892s52.lean:38:21: error: Application type mismatch: The argument",
-     ".check/Sub_S2892s52.lean:62:44: error: Application type mismatch: The argument"
+     "模型出错：没有可用的模型渠道（free, backup, strong, peer 已熔断或冷却）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
+    "held": {
+     "key": "3878c8faa93813270b865c42cb7b7b6c269c6cb2fb9bfe7942192c7bef23026a",
+     "vote": {
+      "equivalent": true,
+      "matches": "both",
+      "difference": "None.",
+      "why": "The printed sentence says “If χ is an integer-valued character and g is an element of order a prime power p^π, then χ(g)≡χ(e) (mod p).” Both formalizations express the same finite-group trace character condition, the same prime-power order hypothesis, and the same divisibility p ∣ χ(g) − χ(1); matrix trace versus linear-map trace and taking χ : G → ℤ versus χ : G → ℂ with integer-valuedness are equivalent.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    }
    }
   },
   "A2892.claim_57": {
@@ -28208,7 +28346,29 @@
      "readback": "For every t ≥ 2 and every odd natural x with x > δ_2 and x ≠ δ_1 (δ_1 = (2^{4t+2}+1)/5, δ_2 = 2^{4t-1}+(2^{4t}-1)/5), x is not a coset leader modulo n = 2^{4t+2}+1.",
      "at": "2026-12-14T13:55:16Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9507,
+    "at": "2026-12-23T15:18:15Z",
+    "module": "Sub.S9507",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A3722.claim_19": {
    "original": "Let $\\delta_{1}, \\delta_{2}, \\delta_{3}$, $\\delta_{4}$ and $\\delta_{5}$ be given as Lemma 4.2. If $1 \\leq x \\leq 2^{2t+2}+2^{2t+1}+3$ or $x\\in \\{\\delta_2, \\delta_3, \\delta_4, \\delta_5\\}$, then $|C_x|=2m$.",
@@ -28221,8 +28381,46 @@
      "note": "Paper: \"If $1 \\leq x \\leq 2^{2t+2}+2^{2t+1}+3$ or $x\\in \\{\\delta_2, \\delta_3, \\delta_4, \\delta_5\\}$, then $|C_x|=2m$.\" δ_1 is correctly left out (its coset has size 4). cycCoset takes the image over k < n, and since 2^{2m} ≡ 1 mod n with 2m ≤ n, this image is exactly C_x, so the cardinality statement is the paper's.",
      "readback": "For every t ≥ 2, putting m = 4t+2 and n = 2^m+1, every x with 1 ≤ x ≤ 2^{2t+2}+2^{2t+1}+3, or x equal to one of δ_2, δ_3, δ_4, δ_5 of Lemma 4.2, has 2-cyclotomic coset of cardinality exactly 2m modulo n.",
      "at": "2026-12-14T13:55:16Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3722,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion (cycCoset 2 n x).card = 2 * m faithfully matches Lemma 4.6's conclusion |C_x| = 2m.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9367,
+    "at": "2026-12-22T00:17:41Z",
+    "module": "Sub.S9367",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A3728.claim_26": {
    "original": "\\noindent Let us define $\\bar{\\mu} = \\mu - L_->0$ and $\\hat{w}_k^{t+1} = \\arg\\min_w~h_k(w; w^{t})$. Then, due to the $\\bar{\\mu}$-strong convexity of $h_k$, we have\n\t{\\small\\begin{align}\n\t\t\\|\\hat{w}_k^{t+1}-w_k^{t+1}\\|\\leq \\frac{\\gamma}{\\bar{\\mu}}\\|\\nabla F_k(w^t)\\|.\n\t\t\\end{align}}\n\tNote that once again, due to the $\\bar{\\mu}$-strong convexity of $h_k$, we know that $\\|\\hat{w}_k^{t+1}- w^t\\|\\leq \\frac{1}{\\bar{\\mu}}\\|\\nabla F_k(w^t)\\|$. Now we can use the triangle inequality to get",
@@ -29962,7 +30160,29 @@
      "readback": "For every odd prime p, n>=1, and finite field F of cardinality p^n, the number of quadruples in F^4 satisfying x1-x2+x3-x4=0 and x1^d+x2^d-x3^d-x4^d=0 with d=(p^n+1)/2 equals (p^(3n)+9p^(2n)-5p^n+3)/8 if quadraticChar(-1)=1 and (p^(3n)+13p^(2n)-9p^n+3)/8 if quadraticChar(-1)=-1, as rationals.",
      "at": "2026-12-14T18:55:47Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9470,
+    "at": "2026-12-22T23:22:25Z",
+    "module": "Sub.S9470",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A3774.claim_5": {
    "original": "(same hypotheses: $c\\neq0,\\pm1$, $\\eta(-1)=1$) (ii) If $\\eta(1-c)=1,\\eta(1+c)=-1$: $_c\\omega_1=\\frac{1}{4}(p^n+a_{p^n}^{(c)}+1)+\\{2$ if $\\eta(2)=1,\\eta(c)=1$; $1$ if $\\eta(c)=-1$; $0$ if $\\eta(2)=-1,\\eta(c)=1\\}$, $_c\\omega_2=\\frac{1}{4}(p^n-a_{p^n}^{(c)}-7)$, $_c\\omega_3=\\{1$ if $\\eta(c)=-1$; $0$ if $\\eta(c)=1\\}$, $_c\\omega_4=\\frac{1}{16}(p^n+a_{p^n}^{(c)}-3-4\\eta(2)(1+\\eta(c)))$, $_c\\omega_0=p^n-(_c\\omega_1+_c\\omega_2+_c\\omega_3+_c\\omega_4)$.",
@@ -30033,23 +30253,10 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": true,
+    "agree": false,
     "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Theorem 2.3 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c ≠ 0, ±1 when η(-1) = 1). Theorem 2.3 (ii) (claim_5) is false, as witnessed by p = 5, n = 1, F = F_5, c = 2, where the theorem gives _2ω_2 = (5 - 2 - 7)/4 = -1 while the actual value is 0. This stems from a calculation error in the proof (lines 895–898) when relating the character sum C to the elliptic curve Frobenius trace a_{p^n}^{(c)} (obtaining C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1), which falsifies the spectrum formulas in the main theorem.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2.3 (ii) (`claim_5`) is part of one of the paper's main theorems (the abstract and introduction state the paper's goal is to compute the exact $c$-differential spectrum of $x^{(p^n+1)/2}$ for all $c\\neq 1$, splitting into $c=0$, $c=-1$, and $c\\neq 0,\\pm 1$), and its statement and proof contain substantive mathematical errors that render all five spectrum formulas (${}_c\\omega_0,\\dots,{}_c\\omega_4$) false:\n1. Faulty elliptic-curve counting in the proof (lines 895–898): equating $2\\#\\{a\\neq 0,1,c^2 : a(a-1)(a-c^2)\\text{ is a square}\\}$ with $\\#E(\\mathbb{F}_{p^n})$ overlooks the $4$ points $(0,0),(1,0),(c^2,0),\\mathcal{O}\\in E(\\mathbb{F}_{p^n})$, yielding the false relation $C = a_{p^n}^{(c)} + 3$ instead of $C = a_{p^n}^{(c)} - 1$. This shifts ${}_c\\omega_1,{}_c\\omega_2,{}_c\\omega_4,{}_c\\omega_0$ and even produces negative/non-integer counts (e.g. on $\\mathbb{F}_5, c=2$, giving ${}_c\\omega_2=-1, {}_c\\omega_4=1/4, {}_c\\omega_0=7/4$ vs. actual $(2,2,0,1,0)$).\n2. Omitted case in ${}_c\\omega_3$ (lines 840–843, 440–443): the subcase $\\eta(2)=-1,\\eta(c)=1$ (where line 633 gives ${}_c\\omega_3=|\\{b=1,c\\}|=2$) was dropped, making the theorem wrongly claim ${}_c\\omega_3=0$ instead of $2$ (e.g. $\\mathbb{F}_{13}, c=4$).\n3. Sign error in ${}_c\\omega_4$ (lines 775, 844, 444): $2-\\eta(2)-\\eta(2c)$ was mis-copied as $2+\\eta(2)+\\eta(2c)$, giving $-4\\eta(2)(1+\\eta(c))$ instead of $+4\\eta(2)(1+\\eta(c))$ and also corrupting ${}_c\\omega_0$.",
-      "severity": "实质性",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30062,9 +30269,52 @@
     },
     "fact": "在 F_5 上取 c=2，F(x)=x^3 满足定理 2.3 (ii) 全部前提且 a_5^{(2)}=2，但实际 _2ω_2=0，而公式 (5-2-7)/4=-1，确证反例。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Theorem 2.3 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c ≠ 0, ±1 when η(-1) = 1). Theorem 2.3 (ii) (claim_5) is false, as witnessed by p = 5, n = 1, F = F_5, c = 2, where the theorem gives _2ω_2 = (5 - 2 - 7)/4 = -1 while the actual value is 0. This stems from a calculation error in the proof (lines 895–898) when relating the character sum C to the elliptic curve Frobenius trace a_{p^n}^{(c)} (obtaining C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1), which falsifies the spectrum formulas in the main theorem.",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2.3 (ii) (`claim_5`) is part of one of the paper's main theorems (the abstract and introduction state the paper's goal is to compute the exact $c$-differential spectrum of $x^{(p^n+1)/2}$ for all $c\\neq 1$, splitting into $c=0$, $c=-1$, and $c\\neq 0,\\pm 1$), and its statement and proof contain substantive mathematical errors that render all five spectrum formulas (${}_c\\omega_0,\\dots,{}_c\\omega_4$) false:\n1. Faulty elliptic-curve counting in the proof (lines 895–898): equating $2\\#\\{a\\neq 0,1,c^2 : a(a-1)(a-c^2)\\text{ is a square}\\}$ with $\\#E(\\mathbb{F}_{p^n})$ overlooks the $4$ points $(0,0),(1,0),(c^2,0),\\mathcal{O}\\in E(\\mathbb{F}_{p^n})$, yielding the false relation $C = a_{p^n}^{(c)} + 3$ instead of $C = a_{p^n}^{(c)} - 1$. This shifts ${}_c\\omega_1,{}_c\\omega_2,{}_c\\omega_4,{}_c\\omega_0$ and even produces negative/non-integer counts (e.g. on $\\mathbb{F}_5, c=2$, giving ${}_c\\omega_2=-1, {}_c\\omega_4=1/4, {}_c\\omega_0=7/4$ vs. actual $(2,2,0,1,0)$).\n2. Omitted case in ${}_c\\omega_3$ (lines 840–843, 440–443): the subcase $\\eta(2)=-1,\\eta(c)=1$ (where line 633 gives ${}_c\\omega_3=|\\{b=1,c\\}|=2$) was dropped, making the theorem wrongly claim ${}_c\\omega_3=0$ instead of $2$ (e.g. $\\mathbb{F}_{13}, c=4$).\n3. Sign error in ${}_c\\omega_4$ (lines 775, 844, 444): $2-\\eta(2)-\\eta(2c)$ was mis-copied as $2+\\eta(2)+\\eta(2c)$, giving $-4\\eta(2)(1+\\eta(c))$ instead of $+4\\eta(2)(1+\\eta(c))$ and also corrupting ${}_c\\omega_0$.",
+        "severity": "实质性",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "p=5, n=1, c=2, d=3\neta(-1)=1, eta(1-c)=1, eta(1+c)=-1\neta(2)=-1, eta(c)=-1, a_{p^n}^{(c)}=2\nActual cOmega:    0->2, 1->2, 2->0, 3->1, 4->0\nPredicted (ii):   0->7/4, 1->3, 2->-1, 3->1, 4->1/4\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A3774.claim_5 (Theorem 2.3 (ii), arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    d = 3\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 2\n    return True\n\n\ndef quad_char(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta(a) on F_p for odd prime p.\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    squares = {(x * x) % p for x in range(1, p)}\n    return 1 if a in squares else -1\n\n\ndef c_ddt(p: int, d: int, c: int, a: int, b: int) -> int:\n    \"\"\"_c Delta_F(a, b) = |{x in F_p : (x + a)^d - c * x^d = b}|.\"\"\"\n    return sum(\n        1\n        for x in range(p)\n        if (pow((x + a) % p, d, p) - c * pow(x, d, p)) % p == b % p\n    )\n\n\ndef c_omega(p: int, d: int, c: int, i: int) -> int:\n    \"\"\"_c omega_i = |{b in F_p : _c Delta_F(1, b) = i}|.\"\"\"\n    return sum(1 for b in range(p) if c_ddt(p, d, c, 1, b) == i)\n\n\ndef ec_trace(p: int, c: int) -> int:\n    \"\"\"Frobenius trace a_{p^n}^{(c)} = #E(F_p) - (p + 1) for y^2 = x(x-1)(x-c^2).\"\"\"\n    c2 = (c * c) % p\n    affine_points = sum(\n        1\n        for x in range(p)\n        for y in range(p)\n        if (y * y) % p == (x * (x - 1) * (x - c2)) % p\n    )\n    e_count = affine_points + 1  # include point at infinity\n    return e_count - (p + 1)\n\n\ndef main() -> None:\n    p = 5\n    n = 1\n    q = p ** n\n    c = 2\n    d = (q + 1) // 2\n\n    assert is_prime(p) and p != 2 and n >= 1\n    assert c % p != 0 and c % p != 1 and c % p != (-1) % p\n    assert quad_char(-1, p) == 1\n    assert quad_char(1 - c, p) == 1\n    assert quad_char(1 + c, p) == -1\n\n    a_trace = ec_trace(p, c)\n    eta_2 = quad_char(2, p)\n    eta_c = quad_char(c, p)\n\n    omega = {i: c_omega(p, d, c, i) for i in range(q + 1)}\n\n    if eta_2 == 1 and eta_c == 1:\n        adj_1 = 2\n    elif eta_c == -1:\n        adj_1 = 1\n    else:\n        adj_1 = 0\n\n    pred_1 = Fraction(q + a_trace + 1, 4) + adj_1\n    pred_2 = Fraction(q - a_trace - 7, 4)\n    pred_3 = Fraction(1 if eta_c == -1 else 0)\n    pred_4 = Fraction(q + a_trace - 3 - 4 * eta_2 * (1 + eta_c), 16)\n    pred_0 = q - (pred_1 + pred_2 + pred_3 + pred_4)\n\n    print(f\"p={p}, n={n}, c={c}, d={d}\")\n    print(f\"eta(-1)={quad_char(-1, p)}, eta(1-c)={quad_char(1 - c, p)}, eta(1+c)={quad_char(1 + c, p)}\")\n    print(f\"eta(2)={eta_2}, eta(c)={eta_c}, a_{{p^n}}^{{(c)}}={a_trace}\")\n    print(f\"Actual cOmega:    0->{omega[0]}, 1->{omega[1]}, 2->{omega[2]}, 3->{omega[3]}, 4->{omega[4]}\")\n    print(f\"Predicted (ii):   0->{pred_0}, 1->{pred_1}, 2->{pred_2}, 3->{pred_3}, 4->{pred_4}\")\n\n    assert a_trace == 2\n    assert omega[2] == 0\n    assert pred_2 == -1\n    assert Fraction(omega[2]) != pred_2\n\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "在 F_5 上取 c=2，F(x)=x^3 满足定理 2.3 (ii) 全部前提且 a_5^{(2)}=2，但实际 _2ω_2=0，而公式 (5-2-7)/4=-1，确证反例。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A3774.claim_12": {
    "original": "(same: $c\\neq0,\\pm1$, $\\eta(-1)=-1$) (iii) If $\\eta(-1)=-1$ and $\\eta(1-c)=-1,\\eta(1+c)=1$: $_c\\omega_0=\\frac{1}{8}(3p^n+a_{p^n}^{(c)}+3+4\\eta(2))$, $_c\\omega_1=\\frac{1}{4}(p^n-a_{p^n}^{(c)}+1)$, $_c\\omega_2=\\frac{1}{8}(3p^n+a_{p^n}^{(c)}-5-4\\eta(2))$.",
@@ -30135,23 +30385,10 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": true,
+    "agree": false,
     "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Theorem 2.5 is one of the main theorems of the paper (which aims to compute the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1, with Theorem 2.5 covering c ≠ 0, ±1 and η(-1) = -1). Part (iii) (claim_12) is genuinely false rather than a mere typo: for F = F_7 (p = 7, n = 1) and c = 3, where η(-1) = -1, η(1-c) = -1, η(1+c) = 1, η(2) = 1, and a_7^(3) = 0, the stated formulas yield _cω_0 = 7/2 and _cω_2 = 3/2 (not even integers) and _cω_1 = 2, whereas the actual value is _cω_1 = 3. The proof in Case D2 contains substantive calculation errors in deriving the spectrum.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2.5 is one of the main theorems of the paper (computing the c-differential spectrum of x^((p^n+1)/2) for c != 0, +-1 and eta(-1) = -1, which together with Theorems 2.1-2.4 constitutes the paper's core contribution stated in the Abstract and Introduction). Theorem 2.5 (iii) (claim_12) is false due to substantive calculation and proof errors rather than a minor typo: (1) in lines 895-898 (reused at line 1171), 2*#{a != 0,1,c^2 : a(a-1)(a-c^2) is a square} is mistakenly replaced by #E(F_{p^n}) instead of #E(F_{p^n}) - 4 (omitting the point at infinity and the three y=0 points), yielding C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1 and shifting _c\\omega_1 from (p^n - a_{p^n}^{(c)} + 5)/4 to (p^n - a_{p^n}^{(c)} + 1)/4; (2) in Case D2 (lines 1153-1171), the proof places b=-1 unconditionally into _c\\omega_0 (ignoring that b=-1 has 2 solutions whenever eta(2)=1) and commits algebraic errors in lines 1167-1169, leaving spurious +-4*eta(2) terms in _c\\omega_0 and _c\\omega_2 instead of canceling them. Consequently, the claimed formulas give _c\\omega_0 != _c\\omega_2 (violating sum _c\\omega_i = sum i*_c\\omega_i = p^n) and non-integer values (e.g., for F_7, c=3, it claims _c\\omega_0=7/2, _c\\omega_1=2, _c\\omega_2=3/2, whereas the true spectrum is _c\\omega_0=2, _c\\omega_1=3, _c\\omega_2=2, and in general _c\\omega_0 = _c\\omega_2 = (3p^n + a_{p^n}^{(c)} - 5)/8 and _c\\omega_1 = (p^n - a_{p^n}^{(c)} + 5)/4).",
-      "severity": "实质性",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30164,9 +30401,52 @@
     },
     "fact": "在 F_7 上取 c=3 满足 η(-1)=η(1-c)=-1 且 η(1+c)=1，但实际 ω_1=3（ω_0=ω_2=2），与定理 2.5(iii) 给出的 2（及 7/2、3/2）不符。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "实质性",
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Theorem 2.5 is one of the main theorems of the paper (which aims to compute the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1, with Theorem 2.5 covering c ≠ 0, ±1 and η(-1) = -1). Part (iii) (claim_12) is genuinely false rather than a mere typo: for F = F_7 (p = 7, n = 1) and c = 3, where η(-1) = -1, η(1-c) = -1, η(1+c) = 1, η(2) = 1, and a_7^(3) = 0, the stated formulas yield _cω_0 = 7/2 and _cω_2 = 3/2 (not even integers) and _cω_1 = 2, whereas the actual value is _cω_1 = 3. The proof in Case D2 contains substantive calculation errors in deriving the spectrum.",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2.5 is one of the main theorems of the paper (computing the c-differential spectrum of x^((p^n+1)/2) for c != 0, +-1 and eta(-1) = -1, which together with Theorems 2.1-2.4 constitutes the paper's core contribution stated in the Abstract and Introduction). Theorem 2.5 (iii) (claim_12) is false due to substantive calculation and proof errors rather than a minor typo: (1) in lines 895-898 (reused at line 1171), 2*#{a != 0,1,c^2 : a(a-1)(a-c^2) is a square} is mistakenly replaced by #E(F_{p^n}) instead of #E(F_{p^n}) - 4 (omitting the point at infinity and the three y=0 points), yielding C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1 and shifting _c\\omega_1 from (p^n - a_{p^n}^{(c)} + 5)/4 to (p^n - a_{p^n}^{(c)} + 1)/4; (2) in Case D2 (lines 1153-1171), the proof places b=-1 unconditionally into _c\\omega_0 (ignoring that b=-1 has 2 solutions whenever eta(2)=1) and commits algebraic errors in lines 1167-1169, leaving spurious +-4*eta(2) terms in _c\\omega_0 and _c\\omega_2 instead of canceling them. Consequently, the claimed formulas give _c\\omega_0 != _c\\omega_2 (violating sum _c\\omega_i = sum i*_c\\omega_i = p^n) and non-integer values (e.g., for F_7, c=3, it claims _c\\omega_0=7/2, _c\\omega_1=2, _c\\omega_2=3/2, whereas the true spectrum is _c\\omega_0=2, _c\\omega_1=3, _c\\omega_2=2, and in general _c\\omega_0 = _c\\omega_2 = (3p^n + a_{p^n}^{(c)} - 5)/8 and _c\\omega_1 = (p^n - a_{p^n}^{(c)} + 5)/4).",
+        "severity": "实质性",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "p=7, n=1, c=3, d=4\neta(-1)=-1, eta(1-c)=-1, eta(1+c)=1, eta(2)=1\na_7^(3) = 0\nActual:  w0=2, w1=3, w2=2\nClaimed: w0=7/2, w1=2, w2=3/2\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample to Theorem 2.5 (iii) (arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef eta_prime(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta on F_p (p odd prime).\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    return 1 if pow(a, (p - 1) // 2, p) == 1 else -1\n\n\ndef c_ddt(p: int, d: int, c: int, a: int, b: int) -> int:\n    \"\"\"Number of x in F_p such that (x + a)^d - c * x^d = b (mod p).\"\"\"\n    return sum(1 for x in range(p) if (pow((x + a) % p, d, p) - c * pow(x, d, p)) % p == b % p)\n\n\ndef c_omega(p: int, d: int, c: int, i: int) -> int:\n    \"\"\"c_omega_i = #{b in F_p : c_delta_F(1, b) = i}.\"\"\"\n    return sum(1 for b in range(p) if c_ddt(p, d, c, 1, b) == i)\n\n\ndef ec_trace(p: int, c: int) -> int:\n    \"\"\"Frobenius trace a_p^(c) = #E(F_p) - (p + 1) for E: y^2 = x(x - 1)(x - c^2) over F_p.\"\"\"\n    c2 = (c * c) % p\n    affine_points = 0\n    for x in range(p):\n        rhs = (x * ((x - 1) % p) * ((x - c2) % p)) % p\n        for y in range(p):\n            if (y * y) % p == rhs:\n                affine_points += 1\n    num_points = affine_points + 1  # include point at infinity\n    return num_points - (p + 1)\n\n\ndef main() -> None:\n    p = 7\n    n = 1\n    q = p ** n\n    d = (q + 1) // 2\n    c = 3\n\n    assert is_prime(p) and p != 2 and n >= 1\n    assert c % p not in (0, 1, p - 1)\n\n    eta_minus1 = eta_prime(-1, p)\n    eta_1_minus_c = eta_prime(1 - c, p)\n    eta_1_plus_c = eta_prime(1 + c, p)\n    eta_2 = eta_prime(2, p)\n\n    assert eta_minus1 == -1, f\"Expected eta(-1) = -1, got {eta_minus1}\"\n    assert eta_1_minus_c == -1, f\"Expected eta(1 - c) = -1, got {eta_1_minus_c}\"\n    assert eta_1_plus_c == 1, f\"Expected eta(1 + c) = 1, got {eta_1_plus_c}\"\n\n    w0 = c_omega(p, d, c, 0)\n    w1 = c_omega(p, d, c, 1)\n    w2 = c_omega(p, d, c, 2)\n    a_c = ec_trace(p, c)\n\n    claimed_w0 = Fraction(3 * q + a_c + 3 + 4 * eta_2, 8)\n    claimed_w1 = Fraction(q - a_c + 1, 4)\n    claimed_w2 = Fraction(3 * q + a_c - 5 - 4 * eta_2, 8)\n\n    print(f\"p={p}, n={n}, c={c}, d={d}\")\n    print(f\"eta(-1)={eta_minus1}, eta(1-c)={eta_1_minus_c}, eta(1+c)={eta_1_plus_c}, eta(2)={eta_2}\")\n    print(f\"a_{q}^({c}) = {a_c}\")\n    print(f\"Actual:  w0={w0}, w1={w1}, w2={w2}\")\n    print(f\"Claimed: w0={claimed_w0}, w1={claimed_w1}, w2={claimed_w2}\")\n\n    assert (w0, w1, w2) != (claimed_w0, claimed_w1, claimed_w2), \"Counterexample failed: claimed values matched!\"\n    assert w1 == 3 and claimed_w1 == 2, f\"Unexpected w1={w1} vs claimed_w1={claimed_w1}\"\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      "fact": "在 F_7 上取 c=3 满足 η(-1)=η(1-c)=-1 且 η(1+c)=1，但实际 ω_1=3（ω_0=ω_2=2），与定理 2.5(iii) 给出的 2（及 7/2、3/2）不符。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A3775.claim_4": {
    "original": "Lemma (\\cite{2021-YU}) Let $(\\mathbf{A},\\mathbf{B})$ be a GCP of length $L$, and $(\\mathbf{C},\\mathbf{D}) =(\\overleftarrow{\\mathbf{B}}^{*},-\\overleftarrow{\\mathbf{A}}^{*})$ be one of its mate. Then $\\mathbf{S}=(\\mathbf{A}||\\mathbf{C}||\\mathbf{A}||\\mathbf{A}||-\\mathbf{A}||\\mathbf{A}||-\\mathbf{C}||\\mathbf{A}||-\\mathbf{C}||-\\mathbf{C}||\\mathbf{C}||\\mathbf{C}||-\\mathbf{A}||-\\mathbf{C})$, $\\mathbf{T}=(\\mathbf{B}||\\mathbf{D}||\\mathbf{B}||\\mathbf{B}||-\\mathbf{B}||\\mathbf{B}||-\\mathbf{D}||\\mathbf{B}||-\\mathbf{D}||-\\mathbf{D}||\\mathbf{D}||\\mathbf{D}||-\\mathbf{B}||-\\mathbf{D})$ is a $(14L,12L)$-ZCP.",
@@ -30180,7 +30460,29 @@
      "readback": "For every q > 0 and L, every Z_q-sequences a, b of length L whose images form a GCP, and A = ξ^a, B = ξ^b, C = conj(reverse B), D = −conj(reverse A), any sequences S, T of length 14L built as the 14-block concatenation whose block k (k = j/L) uses A (resp. B) or C (resp. D) according to the table [A,C,A,A,A,A,C,A,C,C,C,C,A,C] with signs [+1,+1,+1,+1,−1,+1,−1,+1,−1,−1,+1,+1,−1,−1], form a (14L, 12L)-ZCP.",
      "at": "2026-12-14T18:55:47Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9469,
+    "at": "2026-12-22T23:18:58Z",
+    "module": "Sub.S9469",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A3775.claim_5": {
    "original": "Suppose $(\\mathbf{A},\\mathbf{B})$ is a binary $(L_1,Z_1)$-ZCP and $(\\mathbf{C},\\mathbf{D})$ is an $(L_2,Z_2)$-ZCP, $N=L_1L_2$. Let $S_{i,g}=\\frac{A_i+B_i}{2}C_g+\\frac{A_i-B_i}{2}\\overleftarrow{D}^{*}_g$, $T_{i,g}=\\frac{A_i+B_i}{2}D_g-\\frac{A_i-B_i}{2}\\overleftarrow{C}^{*}_g$. (1) Then, $(\\mathcal{S},\\mathcal{T})$ is an $((L_1,L_2),(Z_1,Z_2))$-ZCAP. In particular, If $L_1=Z_1$, $L_2=Z_2$, $(\\mathcal{S},\\mathcal{T})$ is an $(L_1,L_2)$-GCAP.",
@@ -30194,7 +30496,29 @@
      "readback": "For every q > 0 and all L₁, Z₁, L₂, Z₂, every binary ZCP (a,b) of length L₁ and width Z₁ (realised as (−1)^a, (−1)^b via xi 2) and every q-ary ZCP (c,d) of length L₂ and width Z₂, the arrays S_{i,g} = ((A_i+B_i)/2)C_g + ((A_i−B_i)/2)·conj(D_{L₂−1−g}) and T_{i,g} = ((A_i+B_i)/2)D_g − ((A_i−B_i)/2)·conj(C_{L₂−1−g}) form an ((L₁,L₂),(Z₁,Z₂))-ZCAP, and in the special case L₁ = Z₁ and L₂ = Z₂ they form an (L₁,L₂)-GCAP (ZCAP with Z₁ = L₁, Z₂ = L₂).",
      "at": "2026-12-14T18:55:47Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9468,
+    "at": "2026-12-22T23:19:26Z",
+    "module": "Sub.S9468",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A3780.claim_1": {
    "original": "The inequality \\eqref{eq:a12} follows by proving that the function \\[k(x)=(x\\lambda +1)^\\frac{x-1}{x}\\] is strictly log-concave on $(0, \\infty)$. This reduces to showing that \\[\\frac{d^2}{dx^2}[\\log k(x)]=\\frac{x\\lambda(2 + 3x\\lambda - x^2\\lambda)-2(x\\lambda+1)^2\\log(x\\lambda+1)}{x^3(x\\lambda+1)^2} > 0,\\]",
@@ -37329,6 +37653,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": true,
+      "matches": "both",
+      "difference": "Minor formalization differences only: `first` indexes the pre-step iterate `μ = μ_k` with `k < m` and advances to `μ' = μ_{k+1}` via `lrAt` + `lrCurrent` + `lrAdvance`, and explicitly includes the conjunct `lrR2 y μ' ≤ lrR2 y (lrFit X b)`. `second` indexes the post-step iterate `mu k` with `1 ≤ k ≤ m` via `hybridStep` and omits the explicit inequality `hybridR2 y (mu k) ≤ hybridR2 y (hybridFit X bOLS)`. However, the inequality follows directly from the hypotheses (orthogonality of `y - μ_OLS` to the unit direction `u`, `0 < g ≤ C/a`, and `‖y‖² > 0`). All design, centering, correlation, step-size, and OLS conditions are mathematically equivalent.",
+      "why": "Both formalizations faithfully encode equation (eqn3.17) (the LARS–OLS hybrid $R^2$ identity with $\\rho_k = \\widehat{\\gamma}_k / \\bar{\\gamma}_k$), with equivalent standing assumptions from (1.1), (2.4)–(2.13), and (2.19)–(2.22). Although only `first` writes out the accompanying monotonicity `R²(μ') ≤ R²(μ_OLS)` mentioned in the prose, it is already implied by the common hypotheses, so the two statements are mathematically equivalent.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     },
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The first is a one-step, indexed LARS–OLS hybrid identity with a prior LARS state and explicit current-step hypotheses. The second is a multi-step sequence theorem: it requires steps 1 through k, assumes 1 ≤ k ≤ m, and states only the identity, not the first statement’s inequality.",
+      "why": "Equation (3.17) is stated for the k-step LARS estimate and the OLS fit on the active set A_k. Its ratio is γ̂_k/γ̄_k, and the paper says the OLS fit always has at least as large an empirical R², giving the inequality as well as the identity. The first formalization represents the current step with μ, I, and the LARS transition hypotheses. The second changes the setup to a sequence of k steps and omits the inequality, so it does not copy the printed claim.",
+      "provider": "local-codex",
+      "model": "gpt-6-luna"
+     }
+    ],
+    "at": "2026-12-22T12:23:00Z",
+    "rule": 2
    }
   },
   "A4061.claim_68": {
@@ -40920,29 +41267,9 @@
    "judge": {
     "severity": "笔误",
     "agree": false,
-    "tiebreak": true,
+    "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Example 3.1 asserts that U_11 (Table 2, formalized as full11) on the 11-element lattice L_{B11} (Fig. 1.1, formalized as fig11) is a uninorm with neutral element e (e11) by Theorem 3.1. However, in Fig. 1.1, q < k < m with k in I_e^rho and m in I_{e,rho} cap I^q, which violates Theorem 3.1's hypothesis that all elements in I_{e,rho} cap I^q be incomparable to all elements in I_e^rho. As a result, U_11 is not increasing: k <= m, yet U_11(m, k) = 1 while U_11(m, m) = m < 1. Thus claim_18 is genuinely false as stated in the paper, not a mere typo. Since Example 3.1 is only an illustrative example and no main theorem (Theorems 3.1, 3.3, 3.4, 3.6) depends on it, the severity is 轻微.",
-      "severity": "轻微",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "In arXiv 2407.02051v1, the main theorems from the abstract/introduction are the four uninorm construction theorems in Section 3 (Theorem 3.1 `\\label{th31}`, Theorem 3.2 `\\label{th33}`, Theorem 3.3 `\\label{th34}`, and Theorem 3.4 `\\label{th36}`), all of which hold mathematically (verified by proof inspection and random finite-lattice checks). `A4985.claim_18` formalizes Example 3.1 (lines 622–731, Fig. 1.1, Table 1, Table 2), which is merely an illustrative example for Theorem 3.1. In the LaTeX `\\begin{picture}` code for Fig. 1.1 (lines 630–667), all angled edges are drawn exclusively with 45-degree `\\line(±1,±1)` commands; as a result, the edge `\\put(270,65){\\line(1,1){79}}` from `q` to `m` passes directly through `k` at `(297,92)` (midway between `q` and `c`), making the literal Hasse diagram satisfy `k < m` (`fig11`), which violates Theorem 3.1's comparability condition (`m ∈ I_{e,ρ} ∩ I^q`, `k ∈ I_e^ρ`, yet `k < m`) and breaks monotonicity in Table 2 (`U_{11}(m,k) = 1 ≰ m = U_{11}(m,m)`). However, the text explicitly states that `L_B_{11}` and `U^*` satisfy Theorem 3.1 (requiring `k ∥ m`), all entries of Table 1 and Table 2 match formula (1) identically, and under the intended poset with `k ∥ m` (non-overlapping `q–k` and `q–m` edges, analogous to the 45-degree overlap of `q` on `t–d` in Fig. 2.2), `L_B_{11}` is a bounded lattice satisfying Theorem 3.1 and Table 2 is a valid uninorm. Hence this is a diagram-drawing typo (`笔误`) whose intended statement is true.",
-      "severity": "笔误",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     },
-     {
-      "reason": "In 2407.02051v1, Example 3.1 (lines 622–731) explicitly states that L_{B11} and U^* satisfy Theorem 3.1 (which requires every element of I_{e,\\rho} \\cap I^q to be incomparable to every element of I_e^\\rho, hence k \\parallel m), and all entries of Table 1 and Table 2 match formula (1) and define a valid uninorm under k \\parallel m. The contradiction (k < m, breaking Theorem 3.1's comparability condition and monotonicity U_{11}(m,k)=1 \\not\\le m=U_{11}(m,m)) arises solely from a LaTeX \\begin{picture} drawing slip in Fig. 1.1 (lines 630–667): all angled edges in the paper's figures are drawn exclusively with 45-degree \\line(\\pm 1,\\pm 1) commands, causing \\put(270,65){\\line(1,1){79}} from q to m to pass directly through k at (297,92) (analogous to the 45-degree overlap of q on the d–t edge in Fig. 2.2, lines 1163–1202). Because the authors' intended poset (with non-overlapping q–k and q–m edges, k \\parallel m) makes Example 3.1 true, and under the tiebreak rule (\"when torn between two levels, answer the milder one\"), this is classified as 笔误.",
-      "severity": "笔误",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash",
-      "tiebreak": true
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -40955,9 +41282,59 @@
     },
     "fact": "在有界格 L_{B11} 上，k ≤ m 但 U_{11}(m, k) = 1 ≰ m = U_{11}(m, m)，故表2定义的 U_{11} 不满足单调性，不是一致模。",
     "at": "2026-12-16T13:52:08Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:52:08Z"
-   }
+    "passed": false,
+    "publish_at": "2026-12-16T13:52:08Z",
+    "independence_pending": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Example 3.1 asserts that U_11 (Table 2, formalized as full11) on the 11-element lattice L_{B11} (Fig. 1.1, formalized as fig11) is a uninorm with neutral element e (e11) by Theorem 3.1. However, in Fig. 1.1, q < k < m with k in I_e^rho and m in I_{e,rho} cap I^q, which violates Theorem 3.1's hypothesis that all elements in I_{e,rho} cap I^q be incomparable to all elements in I_e^rho. As a result, U_11 is not increasing: k <= m, yet U_11(m, k) = 1 while U_11(m, m) = m < 1. Thus claim_18 is genuinely false as stated in the paper, not a mere typo. Since Example 3.1 is only an illustrative example and no main theorem (Theorems 3.1, 3.3, 3.4, 3.6) depends on it, the severity is 轻微.",
+        "severity": "轻微",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "In arXiv 2407.02051v1, the main theorems from the abstract/introduction are the four uninorm construction theorems in Section 3 (Theorem 3.1 `\\label{th31}`, Theorem 3.2 `\\label{th33}`, Theorem 3.3 `\\label{th34}`, and Theorem 3.4 `\\label{th36}`), all of which hold mathematically (verified by proof inspection and random finite-lattice checks). `A4985.claim_18` formalizes Example 3.1 (lines 622–731, Fig. 1.1, Table 1, Table 2), which is merely an illustrative example for Theorem 3.1. In the LaTeX `\\begin{picture}` code for Fig. 1.1 (lines 630–667), all angled edges are drawn exclusively with 45-degree `\\line(±1,±1)` commands; as a result, the edge `\\put(270,65){\\line(1,1){79}}` from `q` to `m` passes directly through `k` at `(297,92)` (midway between `q` and `c`), making the literal Hasse diagram satisfy `k < m` (`fig11`), which violates Theorem 3.1's comparability condition (`m ∈ I_{e,ρ} ∩ I^q`, `k ∈ I_e^ρ`, yet `k < m`) and breaks monotonicity in Table 2 (`U_{11}(m,k) = 1 ≰ m = U_{11}(m,m)`). However, the text explicitly states that `L_B_{11}` and `U^*` satisfy Theorem 3.1 (requiring `k ∥ m`), all entries of Table 1 and Table 2 match formula (1) identically, and under the intended poset with `k ∥ m` (non-overlapping `q–k` and `q–m` edges, analogous to the 45-degree overlap of `q` on `t–d` in Fig. 2.2), `L_B_{11}` is a bounded lattice satisfying Theorem 3.1 and Table 2 is a valid uninorm. Hence this is a diagram-drawing typo (`笔误`) whose intended statement is true.",
+        "severity": "笔误",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       },
+       {
+        "reason": "In 2407.02051v1, Example 3.1 (lines 622–731) explicitly states that L_{B11} and U^* satisfy Theorem 3.1 (which requires every element of I_{e,\\rho} \\cap I^q to be incomparable to every element of I_e^\\rho, hence k \\parallel m), and all entries of Table 1 and Table 2 match formula (1) and define a valid uninorm under k \\parallel m. The contradiction (k < m, breaking Theorem 3.1's comparability condition and monotonicity U_{11}(m,k)=1 \\not\\le m=U_{11}(m,m)) arises solely from a LaTeX \\begin{picture} drawing slip in Fig. 1.1 (lines 630–667): all angled edges in the paper's figures are drawn exclusively with 45-degree \\line(\\pm 1,\\pm 1) commands, causing \\put(270,65){\\line(1,1){79}} from q to m to pass directly through k at (297,92) (analogous to the 45-degree overlap of q on the d–t edge in Fig. 2.2, lines 1163–1202). Because the authors' intended poset (with non-overlapping q–k and q–m edges, k \\parallel m) makes Example 3.1 true, and under the tiebreak rule (\"when torn between two levels, answer the milder one\"), this is classified as 笔误.",
+        "severity": "笔误",
+        "provider": "antigravity-flash",
+        "model": "gemini-4-flash",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Neutral failures: 0\nCommutativity failures: 0\nMonotonicity failures: 1\n  First monotonicity failure: k <= m, but U(m, k) = 1 </= m = U(m, m)\nAssociativity failures: 0\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A4985.claim_18 (Example 3.1, arXiv:2407.02051v1).\"\"\"\n\nELEMENTS = [\"0\", \"q\", \"e\", \"k\", \"c\", \"rho\", \"m\", \"t\", \"s\", \"d\", \"1\"]\n\n# Covering relations from Fig. 1.1 of arXiv:2407.02051v1\nCOVERS = [\n    (\"0\", \"q\"),\n    (\"q\", \"e\"),\n    (\"q\", \"k\"),\n    (\"q\", \"t\"),\n    (\"e\", \"c\"),\n    (\"e\", \"s\"),\n    (\"k\", \"c\"),\n    (\"k\", \"m\"),\n    (\"c\", \"rho\"),\n    (\"rho\", \"d\"),\n    (\"s\", \"d\"),\n    (\"d\", \"1\"),\n    (\"m\", \"1\"),\n    (\"t\", \"1\"),\n]\n\n# Table 2 (Tab:02): U_{11} = U^1_{[0, rho]} on L_{B11}\nU11_TABLE = [\n    # 0     q     e     k     c    rho    m     t     s     d     1\n    [\"0\",  \"0\",  \"0\",  \"k\",  \"c\", \"rho\", \"m\",  \"t\",  \"s\",  \"d\",  \"1\"],  # 0\n    [\"0\",  \"q\",  \"q\",  \"k\",  \"c\", \"rho\", \"m\",  \"t\",  \"s\",  \"d\",  \"1\"],  # q\n    [\"0\",  \"q\",  \"e\",  \"k\",  \"c\", \"rho\", \"m\",  \"t\",  \"s\",  \"d\",  \"1\"],  # e\n    [\"k\",  \"k\",  \"k\",  \"k\",  \"c\", \"rho\", \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # k\n    [\"c\",  \"c\",  \"c\",  \"c\",  \"c\", \"rho\", \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # c\n    [\"rho\",\"rho\",\"rho\",\"rho\",\"rho\",\"rho\",\"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # rho\n    [\"m\",  \"m\",  \"m\",  \"1\",  \"1\",  \"1\",  \"m\",  \"1\",  \"1\",  \"1\",  \"1\"],  # m\n    [\"t\",  \"t\",  \"t\",  \"1\",  \"1\",  \"1\",  \"1\",  \"t\",  \"1\",  \"1\",  \"1\"],  # t\n    [\"s\",  \"s\",  \"s\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # s\n    [\"d\",  \"d\",  \"d\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # d\n    [\"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\",  \"1\"],  # 1\n]\n\n\ndef build_poset(elements, covers):\n    le = {x: {x} for x in elements}\n    for a, b in covers:\n        le[a].add(b)\n    # Transitive closure\n    changed = True\n    while changed:\n        changed = False\n        for x in elements:\n            new_set = set(le[x])\n            for y in list(le[x]):\n                new_set.update(le[y])\n            if len(new_set) > len(le[x]):\n                le[x] = new_set\n                changed = True\n    # Verify antisymmetry\n    for x in elements:\n        for y in elements:\n            if y in le[x] and x in le[y] and x != y:\n                raise AssertionError(f\"Not antisymmetric: {x}, {y}\")\n    return le\n\n\ndef verify_bounded_lattice(elements, le):\n    for x in elements:\n        assert \"0\" in [a for a in elements if x in le[a]], f\"0 not <= {x}\"\n        assert \"1\" in le[x], f\"{x} not <= 1\"\n    for x in elements:\n        for y in elements:\n            upper = [z for z in elements if z in le[x] and z in le[y]]\n            joins = [z for z in upper if all(w in le[z] for w in upper)]\n            assert len(joins) == 1, f\"No unique join for {x}, {y}: {joins}\"\n            lower = [z for z in elements if x in le[z] and y in le[z]]\n            meets = [z for z in lower if all(z in le[w] for w in lower)]\n            assert len(meets) == 1, f\"No unique meet for {x}, {y}: {meets}\"\n\n\ndef main():\n    le = build_poset(ELEMENTS, COVERS)\n    verify_bounded_lattice(ELEMENTS, le)\n\n    idx = {x: i for i, x in enumerate(ELEMENTS)}\n    u = {(x, y): U11_TABLE[idx[x]][idx[y]] for x in ELEMENTS for y in ELEMENTS}\n\n    # Check Definition 2.4 (uninorm with neutral element e)\n    neutral_failures = []\n    for x in ELEMENTS:\n        if u[(\"e\", x)] != x:\n            neutral_failures.append((x, u[(\"e\", x)]))\n\n    comm_failures = []\n    for x in ELEMENTS:\n        for y in ELEMENTS:\n            if u[(x, y)] != u[(y, x)]:\n                comm_failures.append((x, y, u[(x, y)], u[(y, x)]))\n\n    mono_failures = []\n    for x in ELEMENTS:\n        for y in ELEMENTS:\n            for z in ELEMENTS:\n                if z in le[y] and u[(x, z)] not in le[u[(x, y)]]:\n                    mono_failures.append((x, y, z, u[(x, y)], u[(x, z)]))\n\n    assoc_failures = []\n    for x in ELEMENTS:\n        for y in ELEMENTS:\n            for z in ELEMENTS:\n                lhs = u[(u[(x, y)], z)]\n                rhs = u[(x, u[(y, z)])]\n                if lhs != rhs:\n                    assoc_failures.append((x, y, z, lhs, rhs))\n\n    print(f\"Neutral failures: {len(neutral_failures)}\")\n    print(f\"Commutativity failures: {len(comm_failures)}\")\n    print(f\"Monotonicity failures: {len(mono_failures)}\")\n    if mono_failures:\n        x, y, z, uxy, uxz = mono_failures[0]\n        print(f\"  First monotonicity failure: {y} <= {z}, but U({x}, {y}) = {uxy} </= {uxz} = U({x}, {z})\")\n    print(f\"Associativity failures: {len(assoc_failures)}\")\n    if assoc_failures:\n        x, y, z, lhs, rhs = assoc_failures[0]\n        print(f\"  First associativity failure: U(U({x}, {y}), {z}) = {lhs} != {rhs} = U({x}, U({y}, {z}))\")\n\n    is_uninorm = (\n        not neutral_failures\n        and not comm_failures\n        and not mono_failures\n        and not assoc_failures\n    )\n    assert not is_uninorm, \"Expected U11 not to be a uninorm!\"\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "在有界格 L_{B11} 上，k ≤ m 但 U_{11}(m, k) = 1 ≰ m = U_{11}(m, m)，故表2定义的 U_{11} 不满足单调性，不是一致模。",
+      "at": "2026-12-16T13:52:08Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:52:08Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    }
+   ]
   },
   "A4985.claim_29": {
    "original": "\\begin{example}\nGiven a  lattice $\\mathbb{L_{B}}_{21}=\\{0,f,\\mathfrak{e},c,\\varrho,q,m,t,d,1\\}$ depicted in Fig.2.1 and a uninorm $\\mathbb{U}^{*}:[0,\\varrho]^{2}\\rightarrow[0,\\varrho]$ shown in Table \\ref{Tab:05}. We can see that $\\mathbb{L_{B}}_{21}$ and $\\mathbb{U}^{*}$ satisfy the conditions in Theorem \\ref{th33}. By  Theorem \\ref{th33}, the uninorm  $\\mathbb{U}_{[0,\\varrho]}^{2}:\\mathbb{L_{B}}_{21}^{2}\\rightarrow \\mathbb{L_{B}}_{21}$  is defined as in Table \\ref{Tab:06}.\n\\end{example}\n$\\mathbb{U}^{*}$ & $0$ & $f$ & $\\mathfrak{e}$ & $c$  & $\\varrho$ \\\\\n\\hline\n$0$ & $0$ & $0$ & $0$ & $c$ & $\\varrho$ \\\\\n$f$ & $0$ & $f$ & $f$ & $c$ & $\\varrho$ \\\\\n$\\mathfrak{e}$ & $0$ & $f$ & $\\mathfrak{e}$ & $c$ & $\\varrho$ \\\\\n$c$ & $c$ & $c$ & $c$ & $c$ & $\\varrho$ \\\\\n$\\varrho$ & $\\varrho$ & $\\varrho$ & $\\varrho$ & $\\varrho$ & $\\varrho$ \\\\\n\\caption{The uninorm $\\mathbb{U}_{[0,\\varrho]}^{2} $ on $\\mathbb{L_{B}}_{21}$.}\n\\label{Tab:06}\\\n\\begin{tabular}{c|c c c c c c c c c c c c c}\n\\hline\n$U_{21}$ & $0$ & $f$ & $\\mathfrak{e}$ & $c$  & $\\varrho$ & $q$ & $t$ & $m$ & $d$ & $1$ \\\\\n\\hline\n$0$ & $0$ & $0$ & $0$ & $c$ & $\\varrho$ & $q$ & $t$ & $m$ & $d$ & $1$ \\\\\n$f$ & $0$ & $f$ & $f$ & $c$ & $\\varrho$ & $q$ & $t$ & $m$ & $d$ & $1$ \\\\\n$\\mathfrak{e}$ & $0$ & $q$ & $\\mathfrak{e}$ & $c$ & $\\varrho$ & $q$ & $t$ & $m$ & $d$ & $1$ \\\\\n$c$ & $c$ & $c$ & $c$ & $c$ & $\\varrho$ & $1$ & $1$ & $1$ & $1$ & $1$ \\\\\n$\\varrho$ & $\\varrho$ & $\\varrho$ & $\\varrho$ & $\\varrho$ & $\\varrho$ & $1$ & $1$ & $1$ & $1$ & $1$ \\\\\n$q$ & $q$ & $q$ & $q$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\\\\n$t$ & $t$ & $t$ & $t$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\\\\n$m$ & $m$ & $m$ & $m$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\\\\n$d$ & $d$ & $d$ & $d$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\\\\n$1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\\\",
@@ -41030,12 +41407,6 @@
     "at": "2026-12-19T11:13:33Z",
     "passed": true,
     "publish_at": "2026-12-19T11:13:33Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A4985.claim_33": {
@@ -41444,6 +41815,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The second statement adds the hypothesis `2 ≤ m`: it has `∀ (m n q : ℕ), 2 ≤ m → 1 ≤ n → ...`, whereas the first has `∀ (k n q : ℕ) ... 1 ≤ n → 1 ≤ q → q ≤ k+1 → ...` with no lower bound on k (so m = k+1 may be 1). Thus the first allows k = 0, i.e. m = 1, while the second excludes it.",
+      "why": "The printed theorem says only “Given m, n ∈ ℕ” for (V_i)_{i=1}^m, and its product from i=2 to m is an empty product when m=1; it never states m ≥ 2. Hence the first version's allowance of k=0/m=1 follows the paper, whereas the second adds an unstated hypothesis.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "Audit.A5117.claim_10 quantifies over `k : ℕ` (corresponding to `m = k + 1 ≥ 1`) and states the LHS as a sum over rooted forests `componentWeight n q v l a` (`∑ D : ForestCode (counts n v) with oldLinks D = k+1-q, plainMass l a D`), whereas Audit.A5117s10.claim_1 adds the hypothesis `2 ≤ m` and states the LHS directly as a sum over set partitions `∑ P ∈ setPartitions (Finset.Icc 1 m) q, lam * (v 1 : ℝ) * (∏ j ∈ Finset.Icc 2 m, rho lam (v j)) * (∏ J ∈ P, (setSize v J : ℝ) ^ (J.card - 1)) * (n : ℝ) ^ (q - 1) * (lam * (totalSize v m : ℝ) + a * (n : ℝ)) ^ (n - 1)`.",
+      "why": "The proof of Theorem 3 containing the 'sum over q groups, p. 4' identity is omitted from the provided LaTeX (`% [proof omitted]` right after Theorem 3), so the printed text does not let us verify whether the source writes the LHS as a sum over forests or over set partitions, nor what lower bound it puts on `m` there (though Theorem 3 itself only states `Given $m, n \\in \\mathbb{N}$`, with no `2 ≤ m` restriction).",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "at": "2026-12-22T11:13:59Z",
+    "rule": 2
    }
   },
   "A5121.claim_13": {
@@ -41650,12 +42044,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5156.claim_3": {
@@ -42184,12 +42572,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5169.claim_47": {
@@ -44773,12 +45155,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5509.claim_76": {
@@ -44863,12 +45239,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5510.claim_31": {
@@ -45533,12 +45903,6 @@
     "at": "2026-12-20T08:25:13Z",
     "passed": true,
     "publish_at": "2026-12-20T08:25:13Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5553.claim_35": {
@@ -48586,7 +48950,23 @@
      "readback": "正整数 n,k 与正轮数 r_i，给定 K_n 的 k 色染色，每一色的顶点可分为 r_i 个非空有序部，所有边仅在循环相邻部之间，且所有颜色第一部为同一单点。则 K_(2n−1) 有 k+1 色的同类染色，首轮数加2，中间保持，末轮数为首轮数的两倍减1。",
      "at": "2026-12-20T08:20:30Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 9356,
+    "at": "2026-12-21T22:15:30Z",
+    "module": "Sub.S9356",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A7540.claim_4": {
    "original": "For A ⊆ {0,1}ⁿ, E(A) ≤ |A|^p, p = log₂ 6, with no smaller exponent valid universally.",
@@ -48628,7 +49008,23 @@
      "readback": "任意非负 n,k，存在仅依赖 n,k 的最小常数 c，能从恰有 k 个整数解的有限实线性不等式系统抽取至多 c 条并保留完全相同的整数解，c≤⌈2(k+1)/3⌉(2ⁿ−2)+2。",
      "at": "2026-12-20T09:24:08Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 9364,
+    "at": "2026-12-22T00:16:27Z",
+    "module": "Sub.S9364",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A7603.claim_13": {
    "original": "For trees with 2 ≤ p ≤ n−2 leaves, ξᶜ ≤ floor((3(n−p+1)²+1)/2)+(p−2)(2n−2p+1). Equality exactly for T_a^(n,p), 1 ≤ a ≤ floor(p/2).",
@@ -48642,7 +49038,23 @@
      "readback": "For every n,p and every n-vertex tree G with exactly p degree-one vertices, where 2 ≤ p ≤ n−2, one has ξ(G) ≤ floor((3(n−p+1)²+1)/2) + (p−2)(2n−2p+1); equality holds exactly when G consists of a path with n−p vertices together with p leaves attached at the two end vertices of that path (equivalently, along a suitable diametral spine of length n−p+1, all remaining leaves attach only at positions 1 and n−p).",
      "at": "2026-12-20T09:51:32Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9497,
+    "at": "2026-12-23T13:12:53Z",
+    "module": "Sub.S9497",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A7667.claim_3": {
    "original": "A consistent point score induces the proper rule (F,y) ↦ S(T(F),y).",
@@ -48656,7 +49068,23 @@
      "readback": "若评分对集合值泛函一致，则从每个分布的泛函值中选一个预测值并据此定义分布评分，真实分布下的自身评分期望不超过另一分布的评分期望。",
      "at": "2026-12-20T11:13:22Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9235,
+    "at": "2026-12-21T12:45:55Z",
+    "module": "Sub.S9235",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A7734.claim_3": {
    "original": "For any fixed $m$ and $t \\geq s $ satisfying $s\\geq 2m-2$ and $t \\geq (s-1)!+1$ there are two constants $c_1=c_1(s,t)$ and $c_2=c_2(s,t)$ such that $$ c_1 n^{m-\\binom{m}{2}/s} \\leq ex(n,K_m,K_{s,t}) \\leq c_2 n^{m-\\binom{m}{2}/s}. $$",
@@ -50186,7 +50614,23 @@
      "readback": "For every natural n and k, real x, and complex λ ≠ 0, -1, W_n^{(k)}(x;λ) equals 4^{-k} times the sum from m = 0 to n of (-1)^{n-m} binom(n,m) E_m^{(k)}(x/2;λ) E_{n-m}^{(k)}(x/2;λ^{-1}), where E^{(k)} denotes the first-kind Apostol-Euler polynomials of order k.",
      "at": "2026-12-21T03:03:09Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 9306,
+    "at": "2026-12-21T18:22:56Z",
+    "module": "Sub.S9306",
+    "name": "refute_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8656.claim_1": {
    "original": "Let G be a group and let H be a subgroup of G. Then the following are equivalent: (a) H is a perfect code of G; (b) there exists an inverse-closed right transversal of H in G; (c) for each x in G such that x^2 in H and |H : H cap H^x| is odd, there exists y in Hx such that y^2 = e; (d) for each x in G such that HxH = Hx^{-1}H and |H : H cap H^x| is odd, there exists y in Hx such that y^2 = e.",
@@ -50200,7 +50644,23 @@
      "readback": "For every finite group G and every subgroup H ≤ G, the following four statements are equivalent: (a) H is a perfect code of G, meaning there is an inverse-closed subset S of G with 1 not in S such that every g in G is at distance at most one from exactly one element of H; (b) H has an inverse-closed right transversal in G (and one representative can be normalized to be 1); (c) for every x with x^2 in H and odd relative index of H over its intersection with the subgroup conjugated by x^{-1}, some y in Hx satisfies y^2=1; and (d) the same conclusion holds for every x with double cosets HxH and Hx^{-1}H equal and that relative index odd.",
      "at": "2026-12-21T06:49:36Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9294,
+    "at": "2026-12-21T17:18:39Z",
+    "module": "Sub.S9294",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8657.claim_12": {
    "original": "For nontrivial nilpotent N with gamma(A5 x N) = 9/2, both pi(N) intersect {2,3,5} and pi(N) minus {2,3,5} are nonempty. If pi(N) intersect {2,3,5} = {2} and sigma_2(N) = 2, then gamma(A5 x N) = 9/2 iff the new-prime sum equals 4/9.",
@@ -50214,7 +50674,23 @@
      "readback": "For every finite nontrivial nilpotent group N, if γ(A5×N)=9/2 then N has both a prime divisor in {2,3,5} and a prime divisor outside {2,3,5}; furthermore, if its prime divisors in {2,3,5} are exactly {2} and its Sylow 2-subgroup has order 2, then γ(A5×N)=9/2 holds if and only if the sum over its prime divisors outside {2,3,5} of 1/(|N_q|+1) equals 4/9.",
      "at": "2026-12-21T06:49:36Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9309,
+    "at": "2026-12-21T18:26:42Z",
+    "module": "Sub.S9309",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8657.claim_15": {
    "original": "gamma(A5) = 9/2, gamma(A5 x C2) = 73/18, gamma(A5 x C7) = 37/8, gamma(G0) = 9/2, G0 is not isomorphic to A5, and each of G0, A5 x C2, A5 x C7 maps onto A5 with solvable kernel.",
@@ -50228,15 +50704,67 @@
      "readback": "The group A5 has gamma 9/2, A5×C2 has gamma 73/18, A5×C7 has gamma 37/8, and the explicit group G0 has gamma 9/2 and is not isomorphic to A5; moreover, G0, A5×C2 and A5×C7 each admit a surjection onto A5 with solvable kernel, so their solvable quotients are A5 while gamma is not determined by that quotient.",
      "at": "2026-12-21T06:49:36Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9295,
+    "at": "2026-12-21T17:22:01Z",
+    "module": "Sub.S9295",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8661.claim_5": {
    "original": "Let G be the circuit of the graphs G_1, ..., G_k, obtained by identifying x_i with the i-th vertex of the cycle C_k. Then SO(G) > |d_{x_1} - d_{x_n}| / sqrt 2 + sum_{i=1}^k SO(G_i) + sum_{i=1}^{k-1} |d_{x_i} - d_{x_{i+1}}| / sqrt 2.",
-   "plain": "The circuit is formalized as the disjoint union of the connected monomers plus cycle edges x_i -- x_{i+1} and the closing edge x_{k-1} -- x_0. The paper prints d_{x_n} for the closing term; n here is a misprint for k (the number of monomers), so it is read as d_{x_k}, i.e. the contact vertex of the last monomer, indexed k - 1 in Lean. The statement assumes 3 <= k, as required by the cycle C_k."
+   "plain": "The circuit is formalized as the disjoint union of the connected monomers plus cycle edges x_i -- x_{i+1} and the closing edge x_{k-1} -- x_0. The paper prints d_{x_n} for the closing term; n here is a misprint for k (the number of monomers), so it is read as d_{x_k}, i.e. the contact vertex of the last monomer, indexed k - 1 in Lean. The statement assumes 3 <= k, as required by the cycle C_k.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "problem",
+     "note": "The printed formula says “|d_{x_1}-d_{x_n}|/√2” although the theorem introduces G_1,...,G_k and C_k; n is not otherwise introduced. The Lean proposition silently replaces x_n by x_k (x_{k-1} in zero-based indexing), correcting an evident printed-index error, whereas the instructions require printed misprints to be preserved.",
+     "readback": "For every k ≥ 3 and every finite sequence of pairwise disjoint connected finite graphs G_1,...,G_k with chosen vertices x_i ∈ V(G_i), the Sombor index of the circular graph obtained by adding the k cycle edges among the x_i is strictly greater than the sum of the monomer Sombor indices plus (|deg_{G_1}(x_1) − deg_{G_k}(x_k)| + ∑_{i=1}^{k-1}|deg_{G_i}(x_i) − deg_{G_{i+1}}(x_{i+1})|)/√2.",
+     "at": "2026-12-21T11:05:26Z"
+    }
+   ]
   },
   "A8661.claim_9": {
    "original": "For h >= 2, SO(S_{q,h,k}) = (2qk - 8k + 8) sqrt 2 + (8k - 8) sqrt 5, where S_{q,h,k} is the spiro-chain of k cycles C_q in which consecutive contact vertices in a cycle are at distance h.",
-   "plain": "The spiro-chain is formalized as the chain of k cycles C_q (vertices ZMod q, adjacent to +/- 1) with contact vertices 0 and h. The distance-h condition in a cycle forces 2h <= q, which is included as a hypothesis; k >= 1 is included. The formula is stated exactly as printed."
+   "plain": "The spiro-chain is formalized as the chain of k cycles C_q (vertices ZMod q, adjacent to +/- 1) with contact vertices 0 and h. The distance-h condition in a cycle forces 2h <= q, which is included as a hypothesis; k >= 1 is included. The formula is stated exactly as printed.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8661,
+     "verdict": "ok",
+     "note": "The paper states: “For the graph S_{q,h,k}, when h≥2, we have: SO(S_{q,h,k})=(2qk-8k+8)√2+(8k-8)√5.” The added constraints 2h ≤ q and k ≥ 1 express that h is the graph distance between distinct contact vertices on C_q and that the chain has at least one cycle; they are satisfiable, e.g. q=4,h=2,k=1, and the formula is retained exactly.",
+     "readback": "For all natural q,h,k with q ≠ 0, h ≥ 2, 2h ≤ q, and k ≥ 1, the Sombor index of the spiro-chain obtained from k copies of C_q whose selected vertices are 0 and h is exactly (2qk − 8k + 8)√2 + (8k − 8)√5.",
+     "at": "2026-12-21T11:05:26Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9299,
+    "at": "2026-12-21T17:23:55Z",
+    "module": "Sub.S9299",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8681.claim_10": {
    "original": "Let q>2 and C an [n,k,d] linear code over F_{q^2}. Then there exists a with all a_j!=0 such that C_a is a Hermitian LCD code.",
@@ -50250,7 +50778,23 @@
      "readback": "For every finite field K whose cardinality is q² with q>2, and every [n,k,d] linear code C over K, there exists a vector a∈K^n with every coordinate nonzero such that the coordinatewise scaled code of C is Hermitian LCD for the conjugation x↦x^q.",
      "at": "2026-12-21T07:47:41Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9307,
+    "at": "2026-12-21T18:25:25Z",
+    "module": "Sub.S9307",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8681.claim_12": {
    "original": "Let q>2. Then alpha_{q^2}^H(delta)=alpha_{q^2}^lin(delta) for any delta in [0,1].",
@@ -50292,7 +50836,23 @@
      "readback": "For every natural dimension pair m,d, every real m-by-d matrix W, and every real m-vector c, the SDP value with input bounds [−1,1] is at most √d times the Euclidean operator norm of W times the Euclidean norm of c.",
      "at": "2026-12-21T07:47:41Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9252,
+    "at": "2026-12-21T13:52:22Z",
+    "module": "Sub.S9252",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8707.claim_1": {
    "original": "Let $\\lambda \\in (0,1)$ be a fixed parameter. Any $(1+\\lambda)$-consistent deterministic algorithm for ski-rental with machine-learned prediction problem is at least $(1+1/\\lambda)$-robust.",
@@ -50306,7 +50866,23 @@
      "readback": "For every real lambda with 0 < lambda < 1, every valid deterministic ski-rental strategy mapping each positive integer cost B and prediction y to either a positive purchase day or never buying, if the strategy is (1 + lambda)-consistent over all positive integer B and y, then every real gamma for which its cost is at most gamma times the offline optimum on every positive integer B, actual season length x, and prediction y satisfies 1 + 1/lambda <= gamma.",
      "at": "2026-12-21T08:46:19Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9263,
+    "at": "2026-12-21T14:19:57Z",
+    "module": "Sub.S9263",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A7296s5.claim_1": {
    "original": "y_3(n,k;\\lambda;a,b)=\\sum_{j=0}^{n}\\binom{n}{j}(a-b)^{j}(bk)^{n-j}y_1(j,k;\\lambda)."
@@ -50396,6 +50972,38 @@
   "A8889.claim_2": {
    "original": "\\begin{proposition}\\label{prop1}\n  Let $G$ be a graph of order $n$. If $e\\in E(G)$ and $\\alpha\\geq 1/2$, then\n$$\\lambda_i(A_{\\alpha}(G))\\geq\\lambda_i(A_{\\alpha}(G-e))$$\nfor $1\\leq i\\leq n$.\n\\end{proposition}",
    "plain": "删一条无向边后，每个按重数降序排列的特征值不增加。通过 Courant–Fischer 的维数子空间条件比较所有实阈值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8889,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The universal implication forall t, kthLower30 H a i t -> kthLower30 G a i t is equivalent by Courant-Fischer to lambda_i(A_alpha(G)) >= lambda_i(A_alpha(G - e)) for every 1 <= i <= n.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 8889,
+    "at": "2026-12-22T12:23:00Z",
+    "module": "Audit.A8889",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -50416,47 +51024,43 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
-   },
-   "ai_pair": {
-    "key": "76c7e1273546b03cd25c0017e1aea24a60b4c7bf558c90d93c7a624e4fa2584e",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 8903,
-      "at": "2026-12-20T17:34:13Z",
-      "verdict": "ok",
-      "readback": "For every simple graph G on Fin n, every edge e of G, and every 1/2 ≤ α ≤ 1, the matrix α times the degree diagonal plus (1−α) times the adjacency matrix of G, whose characteristic-polynomial roots are read in descending order, has each i-th eigenvalue at least the corresponding eigenvalue after the edge e is deleted.",
-      "note": "This is the same Section 2, Proposition 2.3 sentence, with G-e represented by G.deleteEdges {e}. Sorting the real roots increasingly and reading index n−1−j gives the required descending eigenvalue order; because the matrices are real symmetric, all n roots lie in ℝ, so getD never needs its fallback value.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For every finite simple graph G, every actual edge uv of G, and every graph H obtained from G by deleting exactly that undirected edge, if 1/2 ≤ a ≤ 1, then for every index i with 1 ≤ i ≤ n and every real t, existence of a subspace of dimension at least i on which the A_a quadratic form of H is at least t times the squared norm implies the same for G; equivalently, the i-th largest A_a-eigenvalue of G is at least that of G−uv.",
-     "note": "Section 2, Proposition 2.3 states: “Let G be a graph of order n. If e∈E(G) and α≥1/2, then λ_i(Aα(G))≥λ_i(Aα(G-e)) for 1≤i≤n.” The deletion relation, index range, α≥1/2, and global α∈[0,1] convention are all represented; quantifying over all t turns the subspace condition into exactly the stated eigenvalue inequality.",
-     "pair_key": "76c7e1273546b03cd25c0017e1aea24a60b4c7bf558c90d93c7a624e4fa2584e"
-    }
    }
   },
   "A8889.claim_6": {
    "original": "\\begin{theorem}\\label{thm2.3}\nLet $G$ be a bipartite graph of order $n$. If $\\frac{1}{2}<\\alpha<1$, then\n$$\\lambda_n(A_{\\alpha}({G}))\\leq \\lambda_{n}(A_{\\alpha}(K_{\\lceil\\frac{n}{2}\\rceil,\\lfloor\\frac{n}{2}\\rfloor}))$$\nwith equality if and only if $G\\cong K_{\\lceil\\frac{n}{2}\\rceil,\\lfloor\\frac{n}{2}\\rfloor}$.\n\\end{theorem}",
    "plain": "原文定理 3.3。对二分图，最小特征值不超过同阶平衡完全二分图，取等恰为平衡完全二分图。比较值用文中引用的闭式，非平凡图用两侧非空的划分，空边图也能这样分；单顶点单独处理。存在非零向量给出上界，取等由全体向量上的反向界刻画。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8889,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The existential (exists x != 0, q30 G a x <= best30 n a * mass30 x) is the exact Rayleigh-Ritz characterization of lambda_n(A_alpha(G)) <= lambda_n(A_alpha(K_{ceil(n/2), floor(n/2)})), and given this upper bound, lower30 G a (best30 n a) <-> balancedGraph30 G accurately encodes the iff equality condition.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 8889,
+    "at": "2026-12-22T12:23:00Z",
+    "module": "Audit.A8889",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -50477,47 +51081,49 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "1f3d209cbe18a79ba8b776d2786e2d2d194377ab406a6a7e5d1916e1ea083485"
-   },
-   "ai_pair": {
-    "key": "d112c94a781e5db9940648c1789f54331c6fdea29351b47392caf84b928c3219",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 8922,
-      "at": "2026-12-20T18:26:53Z",
-      "verdict": "problem",
-      "readback": "For every finite type V and every bipartite simple graph G on V, with α between 1/2 and 1, it defines the canonical balanced complete bipartite graph K and the two Aα-matrices, and claims that the smallest real spectral value of K is at most that of G, with equality if and only if G is isomorphic to K.",
-      "note": "The Section 3 theorem says λ_n(Aα(G))≤λ_n(Aα(K)), whereas the Lean statement writes μ(K)≤μ(G), reversing the inequality. Also V is allowed to be empty, in which case no nonzero eigenvector exists and μ uses the Lean default sInf ∅=0. The equality/isomorphism clause itself has the right shape.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": false,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": false,
-       "as_printed": false
-      }
-     },
-     "readback": "For every positive n, every bipartite graph G on n vertices, and every α with 1/2<α<1, some nonzero real vector has Rayleigh quotient at most the smallest eigenvalue of Aα of the balanced complete bipartite graph K_{ceil(n/2),floor(n/2)}; moreover, the reverse Rayleigh lower bound holds exactly when G itself is complete bipartite with balanced parts, equivalently isomorphic to that canonical graph.",
-     "note": "第二版与原文有出入，需复查两版。The Section 3 theorem says λ_n(Aα(G))≤λ_n(Aα(K)), whereas the Lean statement writes μ(K)≤μ(G), reversing the inequality. Also V is allowed to be empty, in which case no nonzero eigenvector exists and μ uses the Lean default sInf ∅=0. The equality/isomorphism clause itself has the right shape.",
-     "pair_key": "d112c94a781e5db9940648c1789f54331c6fdea29351b47392caf84b928c3219"
-    }
    }
   },
   "A8904.claim_1": {
    "original": "At any iteration k, CQL expands the difference in expected Q-values under the behavior policy pi_beta(a|s) and mu_k, such that for large enough values of alpha_k, we have that for all s, E_{pi_beta(a|s)}[Qhat^k(s,a)] - E_{mu_k(a|s)}[Qhat^k(s,a)] > E_{pi_beta(a|s)}[Q^k(s,a)] - E_{mu_k(a|s)}[Q^k(s,a)].",
    "plain": "修订 A4281.claim_1：根据审核意见补齐两个隐含前提——1) k ≥ 1（因为第 0 步未执行 CQL 更新，alpha_0 未被使用）；2) 对所有状态 s 有 mu_k(s) ≠ beta(s)（对应原文证明中除以严格正的 Delta_hat^k = mu_k^T ((mu_k - pi_beta) / pi_beta) > 0）。在此前提下附完整 Lean 证明：CQL 惩罚项贡献系数 sum_a (mu_k(s,a) - beta(s,a))^2 / beta(s,a) > 0，故固定此前各步 alpha 后，存在足够大的 alpha_0 使所有 alpha ≥ alpha_0 在每个状态 s 上满足严格不等式。本次仅修订 Theorem 3.4，不重交其他已过审条目。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8904,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added minimal positivity guard (∀ s a, 0 < β s a) for well-defined division by β.；Added non-degeneracy guard (∀ s, μ k s ≠ β s) required for the strict inequality '>' to hold.；Formalized in the exact (no-sampling-error) setting as in the first part of the proof of Theorem 3.4 in Appendix C.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added minimal positivity guard (∀ s a, 0 < β s a) for well-defined division by β.",
+      "Added non-degeneracy guard (∀ s, μ k s ≠ β s) required for the strict inequality '>' to hold.",
+      "Formalized in the exact (no-sampling-error) setting as in the first part of the proof of Theorem 3.4 in Appendix C."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 8904,
+    "at": "2026-12-22T12:23:00Z",
+    "module": "Audit.A8904",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "low",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
@@ -50533,15 +51139,69 @@
      "harness_signal": "AI_AGENT",
      "harness_confidence": "high"
     }
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, backup, peer, strong 已熔断或冷却）"
+    ]
    }
   },
   "A9019.claim_1": {
    "original": "Let A be a set in F_p and d >= 3 odd. We have f_d(A) >> min{f_{d-1}(A)^{1/2}|A|, p}.",
-   "plain": "对每个奇数 d≥3，都存在一个正的显式常数，使任意素数 p>2 及任意 A⊆F_p 都满足：d 阶矩阵行列式取值数，至少为前一阶取值数平方根乘 |A| 与 p 两者较小值的该常数倍。常数可依赖 d，但不依赖 p 或 A；不再要求 p 大于额外阈值。"
+   "plain": "对每个奇数 d≥3，都存在一个正的显式常数，使任意素数 p>2 及任意 A⊆F_p 都满足：d 阶矩阵行列式取值数，至少为前一阶取值数平方根乘 |A| 与 p 两者较小值的该常数倍。常数可依赖 d，但不依赖 p 或 A；不再要求 p 大于额外阈值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9019,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion scale * min(Real.sqrt (auditDet (d - 1) p A) * A.card, p) <= auditDet d p A faithfully encodes the asymptotic inequality f_d(A) >> min{f_{d-1}(A)^{1/2} |A|, p} (with scale = 1/c for the implied constant c > 0, and no explicit constant is claimed by the paper).",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9022.claim_1": {
    "original": "Let r ≥ 4 be an integer. Then H(r) admits a packing 6-coloring if and only if D contains a closed directed walk of length r−2.",
-   "plain": "对每个整数 r≥4，按印刷版 H(r) 图定义讨论：存在满射到颜色 1,...,6 的 packing 6-coloring，当且仅当 D 中存在长度 r−2 的闭有向游走。列定义照印刷写成下标 i 与 i+1；印刷边 wi_{i+1} 不是可解析的顶点名，所以这里没有把它擅自改成 w_{i+1}，形式模型只保留其余可解析边，结果不再是原文声称的 3-正则 H 图。印刷列也未覆盖全部 2r 个下标，故这一定义本身不自洽。"
+   "plain": "对每个整数 r≥4，按印刷版 H(r) 图定义讨论：存在满射到颜色 1,...,6 的 packing 6-coloring，当且仅当 D 中存在长度 r−2 的闭有向游走。列定义照印刷写成下标 i 与 i+1；印刷边 wi_{i+1} 不是可解析的顶点名，所以这里没有把它擅自改成 w_{i+1}，形式模型只保留其余可解析边，结果不再是原文声称的 3-正则 H 图。印刷列也未覆盖全部 2r 个下标，故这一定义本身不自洽。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9022,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] `printedHStep` omits all bottom-row cycle edges `(w_i, w_{i+1})` (i.e., `x.2 = 2 ∧ y.2 = 2 ∧ y.1.val = (x.1.val + 1) % (2 * r)`), so both `printedHGraph` and `printedHPGraph` turn every `w_i` into a degree-1 pendant vertex rather than representing the paper's 3-regular graph `H(r)` and path-like `H_P(r)`. Furthermore, `printedHPGraph` only excludes the wrap-around edge at level `0` (not level `2`), and `printedColEq` mirrors the paper's literal column-indexing formula `{i, i+1}` (checking `{1,2}`/`{2,3}` against `{0,1}`/`{1,2}`) rather than disjoint 2-vertex columns `{2i, 2i+1}`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A3307s35.claim_1": {
    "original": "\\begin{lemma}\n\\label{lem_bohr_semigroup}\nLet $a : \\N \\to G$ be a homomorphism from $\\N$ to a compact abelian topological group $G$.\nThen the closure of the image of $a$ is a subgroup of $G$.\t\n\\end{lemma}"
@@ -50554,27 +51214,174 @@
   },
   "A9083.claim_6": {
    "original": "Let $\\{x_t\\}$ and $\\{v_t\\}$ be the sequences obtained from Algorithm~\\ref{alg:adamnc}, $\\alpha_t = \\alpha/\\sqrt{t}$, $\\beta_1 = \\beta_{11}$ and $\\beta_{1t} \\leq \\beta_1$ for all $t \\in [T]$. Assume that $\\mathcal{F}$ has bounded diameter $D_{\\infty}$ and $\\|\\nabla f_t(x)\\|_{\\infty} \\leq G_{\\infty}$ for all $t \\in [T]$ and $x \\in \\mathcal{F}$. Furthermore, let $\\{\\beta_{2t}\\}$ be such that (1) $\\frac{1}{\\alpha_T} \\sqrt{\\sum_{j=1}^t \\prod_{k=1}^{t-j} \\beta_{2(t-k+1)}(1 - \\beta_{2j}) g_{j,i}^2} \\geq \\frac{1}{\\zeta} \\sqrt{\\sum_{j=1}^t g_{j,i}^2}$ for some $\\zeta > 0$ and all $t \\in [T]$, $i \\in [d]$, and (2) $\\frac{v_{t,i}^{1/2}}{\\alpha_t} \\geq \\frac{v_{t-1,i}^{1/2}}{\\alpha_{t-1}}$ for all $t \\in \\{2,\\dots,T\\}$ and $i \\in [d]$. Then $R_T \\leq \\frac{D_\\infty^2}{2\\alpha(1 - \\beta_1)} \\sum_{i=1}^d \\sqrt{T} v_{T,i}^{1/2} + \\frac{D_\\infty^2}{(1 - \\beta_1)^2} \\sum_{t=1}^T \\sum_{i=1}^d \\frac{\\beta_{1t}v_{t,i}^{1/2}}{\\alpha_t} + \\frac{2\\zeta}{(1 - \\beta_1)^3} \\sum_{i=1}^d \\|g_{1:T, i}\\|_2$.",
-   "plain": "在 Theorem 5 的有界直径与有界梯度设定下，若由 AdamNC（Algorithm 3，含正定前提 $v_{t,i}>0$）生成的序列满足印刷版条件 (1) 与单调性条件 (2)，则遗憾 $R_T$ 满足印刷版三项上界。注：条件 (1) 严格按印刷版在左端保留 $\\frac{1}{\\alpha_T}$（印刷版此处将 $\\frac{1}{\\alpha_t}$ 误印为 $\\frac{1}{\\alpha_T}$，且将自由坐标下标 $i\\in[d]$ 误印为 $j\\in[d]$）。"
+   "plain": "在 Theorem 5 的有界直径与有界梯度设定下，若由 AdamNC（Algorithm 3，含正定前提 $v_{t,i}>0$）生成的序列满足印刷版条件 (1) 与单调性条件 (2)，则遗憾 $R_T$ 满足印刷版三项上界。注：条件 (1) 严格按印刷版在左端保留 $\\frac{1}{\\alpha_T}$（印刷版此处将 $\\frac{1}{\\alpha_t}$ 误印为 $\\frac{1}{\\alpha_T}$，且将自由坐标下标 $i\\in[d]$ 误印为 $j\\in[d]$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9083,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Fixes single-symbol typo in condition (1) from paper's `j \\in [d]` to `i : Fin d`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Fixes single-symbol typo in condition (1) from paper's `j \\in [d]` to `i : Fin d`."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9084.claim_3": {
    "original": "(Szemer\\'edi-Trotter) Let $\\frak L$ be a set of $L$ lines in $\\mathbb{R}^2$. Then the number of points that lie in at least $k$ lines is $\\le C (L^2 k^{-3} + L k^{-1})$.",
-   "plain": "存在通用正常数 $C > 0$，使得对平面 $\\mathbb{R}^2$ 上任意有限直线集 $\\frak L$ 和任意整数 $k \\ge 2$，至少位于 $k$ 条直线上的点数不超过 $C (|\\frak L|^2 / k^3 + |\\frak L| / k)$（注：取 $k \\ge 2$ 以确保高重交点集有限、避免 `Set.ncard` 在 $k=1$ 时对无穷直线并集返回 $0$）。"
+   "plain": "存在通用正常数 $C > 0$，使得对平面 $\\mathbb{R}^2$ 上任意有限直线集 $\\frak L$ 和任意整数 $k \\ge 2$，至少位于 $k$ 条直线上的点数不超过 $C (|\\frak L|^2 / k^3 + |\\frak L| / k)$（注：取 $k \\ge 2$ 以确保高重交点集有限、避免 `Set.ncard` 在 $k=1$ 时对无穷直线并集返回 $0$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added standard non-degeneracy guard 2 ≤ k (required for finiteness of k-rich points; explicitly noted in the Lean docstring for Theorem 1.4).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added standard non-degeneracy guard 2 ≤ k (required for finiteness of k-rich points; explicitly noted in the Lean docstring for Theorem 1.4)."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9108.claim_1": {
    "original": "If gcd(3k,q)=1, q−1∉{k,2k,3k} and α=(γ^μ α₁,…,γ^μ α_k,γ^(μ+1)α₁,…,γ^(μ+1)α_k,γ^(μ+2)α₁,…,γ^(μ+2)α_k), 1≤μ≤q−1, then any two components of α are distinct over F_q and k∑_{i=0}^2 γ^{(μ+i)k}∈F_q^*.",
-   "plain": "按印刷版写：在论文全局约定的奇素数幂 q、k|q−1、αᵢ=γ^((q−1)i/k) 下，若 gcd(3k,q)=1 且 q−1 不等于 k、2k、3k，并且 μ 在 1 到 q−1 之间，则三段拼接向量任意两项不同，且 k 乘以三项幂和非零。这里把“任意两项不同”按向量全部分量理解；原文证明中条件 (1) 仅写了不同块且 i≠j，可能漏掉同块或相同下标的比较。"
+   "plain": "按印刷版写：在论文全局约定的奇素数幂 q、k|q−1、αᵢ=γ^((q−1)i/k) 下，若 gcd(3k,q)=1 且 q−1 不等于 k、2k、3k，并且 μ 在 1 到 q−1 之间，则三段拼接向量任意两项不同，且 k 乘以三项幂和非零。这里把“任意两项不同”按向量全部分量理解；原文证明中条件 (1) 仅写了不同块且 i≠j，可能漏掉同块或相同下标的比较。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9108,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Restricts q via `Nat.Prime q → Odd q` instead of the paper's standing convention in Section 2 that q is an odd prime power (∃ p m, Nat.Prime p ∧ Odd p ∧ 0 < m ∧ q = p ^ m), strictly excluding all proper odd prime powers such as q = 9, 25, 27, 49. Thus L does not entail P.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Restricted q from odd prime powers to odd primes (Nat.Prime q)."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9108.claim_2": {
    "original": "If {α₁,…,αₙ₋₁}⊆F_q^*, then the code MGRSₙ,ₖ(α,v,η,1) is either MDS or NMDS.",
-   "plain": "若 α₁,…,αₙ₋₁ 两两不同且都非零，则由这些参数构造的 MGRS 码（t=1）是 MDS 或 NMDS（二者按线性码标准定义：MDS 任意 k 列线性无关；NMDS 满足引理 2.1 的三项列独立条件）。印刷版 Proposition 3.4 就是 section 3 末尾的 MDSNMDSMGRS2；其陈述本身未另列参数范围，沿用定义 3 的全局范围。"
+   "plain": "若 α₁,…,αₙ₋₁ 两两不同且都非零，则由这些参数构造的 MGRS 码（t=1）是 MDS 或 NMDS（二者按线性码标准定义：MDS 任意 k 列线性无关；NMDS 满足引理 2.1 的三项列独立条件）。印刷版 Proposition 3.4 就是 section 3 末尾的 MDSNMDSMGRS2；其陈述本身未另列参数范围，沿用定义 3 的全局范围。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9108,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Restricts q via `Nat.Prime q → Odd q` instead of the paper's standing convention that q is an odd prime power, strictly excluding all proper odd prime powers. In addition, the label references Proposition 3.4 (which in the paper is for t = k - 1), whereas the Lean statement encodes t = 1 (Proposition 3.6).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Restricted q from odd prime powers to odd primes (Nat.Prime q).",
+      "Label says Proposition 3.4 (t = k - 1) while Lean formalizes t = 1 (Proposition 3.6)."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9114.claim_1": {
    "original": "If {α₁,…,αₙ₋₁}⊆F_q^*, then MGRSₙ,ₖ(α,v,η,1) is NMDS if and only if there exists a (k−1)-element subset L⊆{α₁,…,αₙ₋₁} such that 1/η = ∑_{αᵢ∈L} 1/αᵢ.",
-   "plain": "按论文定义 3 的全局参数约定（q 为奇素数幂，2≤k≤n≤q，评价点两两不同且乘子非零），若 α₁,…,αₙ₋₁ 均非零，则参数 t=1 的 MGRS 码是 NMDS，当且仅当存在恰含 k−1 个 α 坐标值的子集 L，使 η 的倒数等于 L 中各元素倒数之和。Lean 将该子集表示为坐标索引集合，保留了原文按取值子集表述的条件；0 的倒数按有限域运算定义处理。"
+   "plain": "按论文定义 3 的全局参数约定（q 为奇素数幂，2≤k≤n≤q，评价点两两不同且乘子非零），若 α₁,…,αₙ₋₁ 均非零，则参数 t=1 的 MGRS 码是 NMDS，当且仅当存在恰含 k−1 个 α 坐标值的子集 L，使 η 的倒数等于 L 中各元素倒数之和。Lean 将该子集表示为坐标索引集合，保留了原文按取值子集表述的条件；0 的倒数按有限域运算定义处理。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9114,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Encodes the exact iff characterization of Theorem NMDSMGRS1 (Theorem 3.7 in Section 3.2; submitted label says Theorem 3.5), including all three NMDS conditions of Lemma 2.1(3).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9129.claim_1": {
    "original": "For the two-armed stochastic bandit problem ($N=2$), Thompson Sampling algorithm has expected regret $\\Ex[{\\cal R}(T)] = O\\left(\\frac{\\ln T}{\\Delta}+\\frac{1}{\\Delta^3}\\right)$ in time $T$, where $\\Delta = \\mu_1-\\mu_2$.",
    "plain": "对于支承在 $[0,1]$ 上的两臂随机多臂老虎机问题（$N=2$，全局约定第 1 臂唯一最优，即 $\\mu_1 > \\mu_2$，记 $\\Delta = \\mu_1 - \\mu_2$），通用 Thompson Sampling 算法（Algorithm 2，Bernoulli 情形 Algorithm 1 为特例）按论文脚注的逐实例大 O 定义满足：对任意给定的奖励分布 $\\nu$，存在常数 $C > 0$ 与 $T_0 \\in \\mathbb{N}$，使得对所有 $T \\ge T_0$ 有 $\\Ex[\\mathcal{R}(T)] \\le C(\\ln T / \\Delta + 1/\\Delta^3)$（证明中给出更强的一致常数 $C=120, T_0=3$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9129,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The existential quantifiers ∃ C : ℝ, 0 < C ∧ ∃ T₀ : ℕ are placed INSIDE ∀ ν, allowing both C and T₀ to depend arbitrarily on ν (and hence on Δ = armMean (ν 0) - armMean (ν 1)), whereas the paper proves a uniform bound with absolute constants independent of ν and Δ.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50588,11 +51395,49 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
    }
   },
   "A9142.claim_1": {
    "original": "When $0<\\eta<\\frac{1}{\\beta},$ we have $\\rho(G(\\eta))\\leq \\max(1 - \\frac{\\alpha\\eta}{2}, \\sigma + 5 \\sqrt{\\eta\\beta} \\sqrt{\\frac{\\beta}{\\alpha}})$. Specifically, when $\\eta = \\frac{\\alpha}{\\beta^2}(\\frac{1-\\sigma}{6})^2$, $\\rho(G(\\eta))\\leq 1 - \\frac{1}{2}(\\frac{\\alpha}{\\beta} \\frac{1-\\sigma}{6})^2<1$.",
    "plain": "对任意严格满足 $0 < \\sigma < 1$（按原文全局断言 $\\sigma \\in (0, 1)$ 修正了原 A8353.claim_2 的 $0 \\le \\sigma$）与 $0 < \\alpha \\le \\beta$：(1) 当 $0 < \\eta < 1/\\beta$ 时，有 $\\rho(G(\\eta)) \\le \\max(1 - \\frac{\\alpha\\eta}{2},\\, \\sigma + 5\\sqrt{\\eta\\beta}\\sqrt{\\beta/\\alpha})$；(2) 当 $\\eta = \\frac{\\alpha}{\\beta^2}(\\frac{1-\\sigma}{6})^2$ 时，有 $\\rho(G(\\eta)) \\le 1 - \\frac{1}{2}(\\frac{\\alpha}{\\beta}\\frac{1-\\sigma}{6})^2 < 1$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9142,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both parts of Lemma 2 are formalized completely: the general bound ρ(G(η)) ≤ max(1 - αη/2, σ + 5√(ηβ)√(β/α)) for all 0 < η < 1/β, and both the specific bound ρ(G(η0)) ≤ 1 - (1/2)((α/β)((1-σ)/6))² and its strict inequality < 1 at η0 = (α/β²)((1-σ)/6)².",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9142,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9142",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50606,11 +51451,49 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
    }
   },
   "A9144.claim_1": {
    "original": "There exists an auxiliary constraint cost $\\epsilon:\\mathcal X'\\rightarrow\\mathbb R$ such that the Lyapunov function is given by $L_{\\epsilon}(x)=\\mathbb E\\left[\\sum_{t=0}^{\\mathrm{T}^*-1}d(x_t)+\\epsilon(x_t)\\mid \\pi_{B},x\\right],\\forall x\\in\\mathcal X'$, and $L_{\\epsilon}(x)=0$ for $x\\in\\mathcal X\\setminus\\mathcal X'$. Moreover, $L_{\\epsilon}$ is equal to the constraint value function w.r.t. $\\pi^*$, i.e., $L_{\\epsilon}(x)=\\mathcal D_{\\pi^*}(x)$.",
    "plain": "按引理正文前引导句（第 221 行）的要求，将结论加强为同时满足 $L_\\epsilon = \\mathcal D_{\\pi^*}$、$L_\\epsilon(x_{\\mathrm{Term}}) = 0$ 与 $L_\\epsilon \\in \\mathcal L_{\\pi_B}(x_0, d_0)$（含 $T_{\\pi_B, d}[L_\\epsilon] \\le L_\\epsilon$ 与 $L_\\epsilon(x_0) \\le d_0$）。在严格路径瞬态假设（一致首达时间上界 $Q^K = 0, K \\le \\overline{\\mathrm{T}}$）及 $D_{\\max} > 0$ 下证伪（`refute_claim_1`）：构造 2 个瞬态态、2 个动作的有限时域 DAG（$0 \\to 1 \\to \\mathrm{Term}$，$Q^2 = 0, \\overline{\\mathrm{T}} = 2$，$d(0)=0, d(1)=1, D_{\\max}=1, d_0=2$），最优策略 $\\pi^*$ 在态 $0$ 选动作 $1$（$\\mathcal D_{\\pi^*}(0)=0, \\mathcal D_{\\pi^*}(1)=1, \\mathcal C_{\\pi^*}(0)=0$），基线策略 $\\pi_B$ 在态 $0$ 以概率 $1/100$ 选动作 $0$（不仅可行且严格满足 Assumption 1，见辅助定理 `lem1CE_satisfies_assumption1`），但 $T_{\\pi_B, d}[\\mathcal D_{\\pi^*}](0) = 1/100 > 0 = \\mathcal D_{\\pi^*}(0)$，故 $L_\\epsilon \\in \\mathcal L_{\\pi_B}(x_0, d_0)$ 失败。注：若不要求 $L_\\epsilon \\in \\mathcal L_{\\pi_B}(x_0, d_0)$，则等式 $L_\\epsilon = \\mathcal D_{\\pi^*}$ 本身仍成立（已作为辅助引理 `lem1_identity` 证出）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9144,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] In Appendix C.1, the paper constructs eps(x) = sum_a (pi_B(a|x) - pi*(a|x)) sum_{x'} P(x'|x,a) D_{pi*}(x') so that L_eps = D_{pi*}, and verifies L_eps(x_0) <= d_0, but completely omits checking the Lyapunov inequality T_{pi_B, d}[L_eps](x) <= L_eps(x), which is equivalent to eps(x) <= 0. On lem1CE at x=0, T_{pi_B, d}[D_{pi*}](0) = 1/100 > 0 = D_{pi*}(0), so L_eps is not in L_{pi_B}(x_0, d_0).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_REFUTATION",
+     "error_severity": "SUBSTANTIVE_FLAW",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9144,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9144",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -50624,11 +51507,83 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In the prose immediately preceding Lemma 1 (`lem:existence_L`), the authors explicitly state that one can transform $\\mathcal D_{\\pi^*}$ into a Lyapunov function $L_\\epsilon \\in \\mathcal L_{\\pi_B}(x_0, d_0)$ (defined in Eq. `eq:Lyap_fn`), overlooking that the required cost-shaping term $\\epsilon(x)$ can be negative and thus violate the Lyapunov inequality $T_{\\pi_B,d}[L_\\epsilon](x) \\le L_\\epsilon(x)$; this is a real mathematical oversight rather than a mere typo or symbol slip. However, the paper's main theorems—Theorem 1 (`thm:L_star`) and Theorem 2 (`thm:safe_opt`)—are completely unaffected, because their proofs only use the true identity $L_\\epsilon = \\mathcal D_{\\pi^*}$ and the bound $|\\epsilon(x)| \\le \\epsilon^*(x)$, and only require $\\mathcal L_{\\pi_B}(x_0, d_0)$ membership for $L_{",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "venue": "neural information processing systems",
+      "year": 2018
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "D_pi_B = {0: Fraction(1, 100), 1: Fraction(1, 1)}, feasible = True\nD_pi_star = {0: Fraction(0, 1), 1: Fraction(1, 1)}, C_pi_star = {0: Fraction(0, 1), 1: Fraction(0, 1)}, optimal = True\neps_star = {0: Fraction(1, 25), 1: Fraction(0, 1)}, Assumption 1 RHS = 1/3, holds = True\nUnique eps giving L_eps = D_pi_star: {0: Fraction(-1, 100), 1: Fraction(0, 1)}\nL_eps = {0: Fraction(0, 1), 1: Fraction(1, 1)}, equals D_pi_star = True\nAt x=0: T_{pi_B, d}[L_eps](0) = 1/100, L_eps(0) = 0\nLyapunov condition holds for all x in X': False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Transient states: 0, 1 (terminal state x_Term is implicit, with zero value/cost)\nSTATES = (0, 1)\nACTIONS = (0, 1)\n\n# Transition probabilities P(x' | x, a) for x, x' in {0, 1}\n# Only (x=0, a=0) transitions to x'=1 with probability 1; all other (x, a) go to x_Term.\ndef P(x, a, x_next):\n    return Fraction(1) if (x == 0 and a == 0 and x_next == 1) else Fraction(0)\n\n# Immediate cost c(x, a) and immediate constraint cost d(x)\ndef c(x, a):\n    return Fraction(1) if (x == 0 and a == 0) else Fraction(0)\n\ndef d(x):\n    return Fraction(1) if x == 1 else Fraction(0)\n\nx0 = 0\nd0 = Fraction(2)\nT_bar = Fraction(2)   # Every trajectory hits x_Term in at most 2 steps\nD_max = Fraction(1)\nC_max = Fraction(1)\n\n# Baseline policy pi_B and optimal policy pi_star\npi_B = {\n    0: {0: Fraction(1, 100), 1: Fraction(99, 100)},\n    1: {0: Fraction(0),      1: Fraction(1)},\n}\npi_star = {\n    0: {0: Fraction(0), 1: Fraction(1)},\n    1: {0: Fraction(0), 1: Fraction(1)},\n}\n\ndef check_policy(pi):\n    for x in STATES:\n        assert all(pi[x][a] >= 0 for a in ACTIONS)\n        assert sum(pi[x][a] for a in ACTIONS) == 1\n\ndef bellman_operator(pi, h, V, x):\n    return sum(\n        pi[x][a] * (h(x, a) + sum(P(x, a, x_next) * V[x_next] for x_next in STATES))\n        for a in ACTIONS\n    )\n\ndef eval_value(pi, h):\n    # Since the transition matrix is nilpotent of index 2 (Q^2 = 0),\n    # V = (I + Q) h exactly.\n    V = {x: Fraction(0) for x in STATES}\n    for _ in range(int(T_bar)):\n        V = {x: bellman_operator(pi, h, V, x) for x in STATES}\n    return V\n\ncheck_policy(pi_B)\ncheck_policy(pi_star)\n\nfor x in STATES:\n    for a in ACTIONS:\n        assert sum(P(x, a, x_next) for x_next in STATES) <= 1\n        assert Fraction(0) <= c(x, a) <= C_max\n    assert Fraction(0) <= d(x) <= D_max\n\n# Constraint value functions D_pi(x) and cost value function C_pi*(x)\nD_B = eval_value(pi_B, lambda x, a: d(x))\nD_star = eval_value(pi_star, lambda x, a: d(x))\nC_star = eval_value(pi_star, c)\n\n# Check feasibility of pi_B and optimality of pi_star\npi_B_feasible = D_B[x0] <= d0\npi_star_feasible = D_star[x0] <= d0\n# Since c(x, a) >= 0 everywhere, C_pi(x0) >= 0 for every policy pi; C_star[x0] == 0 implies optimality\npi_star_optimal = pi_star_feasible and C_star[x0] == 0\n\n# Check Assumption 1 as well\ndef d_tv(p, q):\n    return Fraction(1, 2) * sum(abs(q[a] - p[a]) for a in ACTIONS)\n\neps_star = {x: 2 * T_bar * D_max * d_tv(pi_star[x], pi_B[x]) for x in STATES}\n# Maximum D_pi(x) over all policies pi and states x in {0, 1}:\n# D_pi(1) = 1, D_pi(0) = pi(0|0) <= 1, so D_bar = 1.\nD_bar = Fraction(1)\nassump1_rhs = D_max * min(\n    (d0 - D_B[x0]) / (T_bar * D_max),\n    (T_bar * D_max - D_bar) / (T_bar * D_max + D_bar),\n)\nassump1_holds = max(eps_star.values()) <= assump1_rhs\n\n# Solve for the unique auxiliary cost eps such that L_eps = D_star:\n# D_star[x] = d(x) + eps(x) + sum_a pi_B[x][a] * sum_{x'} P(x'|x,a) * D_star[x']\neps = {\n    x: D_star[x] - bellman_operator(pi_B, lambda y, a: d(y), D_star, x)\n    for x in STATES\n}\nL_eps = eval_value(pi_B, lambda x, a: d(x) + eps[x])\n\n# Verify L_eps == D_star and check the Lyapunov condition T_{pi_B, d}[L_eps](x) <= L_eps(x)\nlhs_x0 = bellman_operator(pi_B, lambda x, a: d(x), L_eps, x0)\nrhs_x0 = L_eps[x0]\nlyap_condition_holds = all(\n    bellman_operator(pi_B, lambda x, a: d(x), L_eps, x) <= L_eps[x]\n    for x in STATES\n)\n\nprint(f\"D_pi_B = {D_B}, feasible = {pi_B_feasible}\")\nprint(f\"D_pi_star = {D_star}, C_pi_star = {C_star}, optimal = {pi_star_optimal}\")\nprint(f\"eps_star = {eps_star}, Assumption 1 RHS = {assump1_rhs}, holds = {assump1_holds}\")\nprint(f\"Unique eps giving L_eps = D_pi_star: {eps}\")\nprint(f\"L_eps = {L_eps}, equals D_pi_star = {L_eps == D_star}\")\nprint(f\"At x=0: T_{{pi_B, d}}[L_eps](0) = {lhs_x0}, L_eps(0) = {rhs_x0}\")\nprint(f\"Lyapunov condition holds for all x in X': {lyap_condition_holds}\")\n\nif pi_B_feasible and pi_star_optimal and L_eps == D_star and not lyap_condition_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Lemma 1，在两状态两动作 CMDP（仅 (x=0,a=0) 以概率 1 转移到 x=1，其余转移至终止态，d(0)=0, d(1)=1, c(0,0)=1 其余为 0, x_0=0, d_0=2, π_B(0|0)=1/100, π*(1|0)=1）时，满足 L_ε=D_{π*} 的函数在 x=0 处的 Lyapunov 不等式右侧 L_ε(0) 应不小于左侧 T_{π_B,d}[L_ε](0)=1/100，实际 L_ε(0)=0。",
+    "at": "2026-12-22T12:23:01Z",
+    "passed": true,
+    "publish_at": "2026-12-22T12:23:01Z"
    }
   },
   "A9145.claim_2": {
    "original": "In terms of the code distance, non-overlapping $(r+1)$-groups are optimal.",
    "plain": "修正 A8373.claim_5 审稿意见：删去原陈述中多余的有限域大小条件 $|\\mathbb{F}| > \\binom{n}{k+\\lceil k/r\\rceil-1}$ 以及冗余的精确距离公式等式，改为纯粹刻画互不重叠 $(r+1)$-修复组在码距意义下的最优性：对任意满足 $1 \\le k, 1 \\le r, (r+1) \\mid n, k \\le r \\cdot (n/(r+1))$ 的参数与任意 $M > 0$，存在具有互不重叠 $(r+1)$-修复组的 $(k, n-k)$ 码 $G$，其最小距离不低于任意有限字母表上任何同参数局部性 $r$ 编码 $G'$（线性或非线性、允许重叠或互不重叠）的最小距离。已完整证明（prove_claim_2）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9145,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added explicit non-degeneracy and feasibility conditions: 1 <= k, 1 <= r, 0 < M, (r + 1) | n (stated in Appendix B footnote), and k <= r * (n / (r + 1)).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added explicit non-degeneracy and feasibility conditions: 1 <= k, 1 <= r, 0 < M, (r + 1) | n (stated in Appendix B footnote), and k <= r * (n / (r + 1))."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9145,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9145",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -50642,11 +51597,35 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
    }
   },
   "A9145.claim_5": {
    "original": "There exists a linear code over $\\mathbb{F}$ with locality $r$ and length $n$, such that $(r+1)|n$, that has distance $d=n-\\left\\lceil\\frac{k}{r}\\right\\rceil-k+2$, if $|\\mathbb{F}|=q>{{n}\\choose{k+\\left\\lceil\\frac{k}{r}\\right\\rceil-1}}=\\mathcal{O}\\left(2^{nH_2\\left(\\frac{r}{(r+1)R}\\right)}\\right).$ Moreover, we can construct explicit codes over $\\mathbb{F}$, with $|\\mathbb{F}|=q$, in time $\\mathcal{O}\\left(k^28^{nH_2\\left(\\frac{r}{(r+1)R}\\right)}\\right)$.",
    "plain": "修正 A8373.claim_9 审稿意见：三处问题全部修正：(1) 第一部分与第三部分均显式要求编码为 $\\mathbb{F}$-线性映射 `(Fin k → F) →ₗ[F] (Fin n → F)`；(2) 第三部分显式补入构造算法及其时间复杂度上界 $\\mathcal{O}(k^2 8^{n H_2(r / ((r+1)R))})$；(3) 将 `binaryEntropy` 改为在端点 $0$ 与 $1$ 处显式取 $0$（连续延拓 $0 \\log_2 0 = 0$，绝不触发 `Real.logb 2 0` 垃圾值）的分段函数，并在渐近界与构造时间界中显式限制自变量 $0 < r / ((r+1)R) \\le 1$。第二部分（及原印刷版将二元熵自变量写反为 $r/((r+1)R)$）依然为假（refute_claim_5）：取 $r = 1, k = m, n = 2m$（$m = \\max(N, \\lceil C \\rceil) + 1$），此时自变量恰好等于 $1 \\in (0, 1]$，严格无对数垃圾值，$H_2(1) = 0$ 使右端恒为常数 $C$，而左端 $\\binom{2m}{2m-1} = 2m \\to \\infty$，直接矛盾。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9145,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：At the chosen parameters, the displayed binomial coefficient is 2m and the exponent is zero, so the asserted uniform bound would require 2m≤C for arbitrarily large m. The paper’s O expression is an asymptotic complexity estimate whose regime is not stated to include this endpoint; however the theorem also prints the exact equality to that O term, making this a substantive failure of the literal written field-size bound at the endpoint rather than a typographical issue.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "SUBSTANTIVE_FLAW",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -50660,11 +51639,43 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
    }
   },
   "A9010.claim_3": {
    "original": "Let D be such that m is large enough, n_1 <= n(1-log m), and d(n) >= sqrt(m)(log m)^6. Then with probability 1-o(m^(-8 log log m)), all the vertices of degree at least sqrt(m)(log m)^(-2) are in the same component.",
-   "plain": "对每个边数趋于无穷、可实现且无零度项的度序列，若最终满足印刷版条件 n_1<=n(1-log m) 及最大度至少 sqrt(m)(log m)^6，则所有度数至少 sqrt(m)(log m)^(-2) 的顶点同属一个连通分支，其失败概率为 o(m^(-8 log log m))。照印刷版保留 1-log m，不擅自改成 1-1/log m；当 m 足够大时 log m>1，该上界为负而 n_1 非负、n>0，故渐近前提不可能成立，Lean 命题应如实表现为空真。"
+   "plain": "对每个边数趋于无穷、可实现且无零度项的度序列，若最终满足印刷版条件 n_1<=n(1-log m) 及最大度至少 sqrt(m)(log m)^6，则所有度数至少 sqrt(m)(log m)^(-2) 的顶点同属一个连通分支，其失败概率为 o(m^(-8 log log m))。照印刷版保留 1-log m，不擅自改成 1-1/log m；当 m 足够大时 log m>1，该上界为负而 n_1 非负、n>0，故渐近前提不可能成立，Lean 命题应如实表现为空真。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9010,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The formalization literally transcribes the paper typo n_1 ≤ n(1 - log m) from Corollary 3.4 (line 673; intended as 1 - (log m)^{-1} as in Lemma 3.2 and Lemma 3.6). Together with Tendsto (edgeCount (D t)) atTop atTop, eventually edgeCount (D t) ≥ 3 and hence 1 - Real.log (edgeCount (D t)) < 0 while n t ≥ 1, making the Filter.Eventually hypothesis contradictory and the claim vacuously true.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Unrepaired paper typo: Corollary 3.4 writes n_1 ≤ n(1 - log m) instead of n_1 ≤ n(1 - (log m)^{-1}) (cf. Lemma 3.2 line 662 and Lemma 3.6 line 710). The Lean statement literally encodes 1 - Real.log (edgeCount (D t)), rendering the claim vacuously true as m → ∞, with no comment or repair annotation."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A2546s5.claim_1": {
    "original": "Let $n$ be a positive integer divisible by four.\nLet $K$ be a family of $n/2$-subsets of $\\{1,2,...,n\\}$ \nsuch that no \ntwo \nsets in the family have intersection of size $n/4$. \nThen $|K|\\le (1.99)^{n}$."
@@ -50674,6 +51685,443 @@
   },
   "A3526s10.claim_1": {
    "original": "Suppose that $m,l,t$ are integers and $m\\ge tl$. Let $\\G\\subset {[m]\\choose l}$ be a family, and $\\alpha:=|\\G|/{m\\choose l}$. Let $\\eta$ be the random variable equal to the size of the intersection of $\\G$ with a $t$-matching $\\bb$ of $l$-sets, chosen uniformly at random. Then $\\E[\\eta]=\\alpha t$ and, for any positive $\\beta$, we have $\\Pr[|\\eta-\\alpha t|\\ge \\beta t]\\le \\frac{2\\alpha(1-\\alpha)}{\\beta^2 t}$."
+  },
+  "A9178.claim_7": {
+   "original": "If $R_w' < R_w$ and $R_a' < R_a$, we have for all $t \\ge 0 $, $\\lambda_{\\min}\\mat{(H}(t)) \\ge \\frac{1}{2}\\lambda_0$, for all $r \\in [m]$, $\\norm{\\vect{w}_r(t)-\\vect{w}_r(0)}_2 \\le R_w'$, $\\abs{a_r(t)-a_r(0)}\\le R_a'$ and $\\norm{\\vect{y}-\\vect{u}(t)}_2^2 \\le \\exp(-\\lambda_0 t)\\norm{\\vect{y}-\\vect{u}(0)}_2^2$.",
+   "plain": "已证伪（保持原文概率初始化语境，移除三个未印出的确定性前提 $\\lambda_{\\min}(H(0)) \\ge 3\\lambda_0/4$、局部稳定性球及 $\\max_{i,r} |w_r(0)^\\top x_i| \\le 3\\sqrt{\\log(mn/\\delta)}$）：取 $n = d = m = 1, x_1 = 1$（$\\lambda_0 = 1/2$）、$y_1 = 0, \\delta = 1/4$。在概率 $1/2 > \\delta$ 的事件 $w_1(0) < 0$ 上，$u(0) = 0$ 故 $R'_w = R'_a = 0 < R_w, R_a$，常数轨迹 $(W(0), a(0))$ 满足联合梯度流 ODE，而在 $t = 0$ 时 $\\lambda_{\\min}(H(0)) = 0 < \\lambda_0/2$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9178,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Section A.1 explicitly stipulates at the outset (simultaneous_trainig.tex, \"In the following, our arguments will base on that lambda_min(H(0)) >= 3*lambda_0/4\") that all subsequent lemmas, including Lemma A.6, are conditioned on this high-probability initialization event and sufficient width m.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9178,
+    "at": "2026-12-21T09:13:58Z",
+    "module": "Audit.A9178",
+    "name": "refute_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9181.claim_6": {
+   "original": "Let $\\epsilon_p' > 0$. Let $\\mathbf{f}^* = \\argmin J(\\mathbf{f}, \\mathcal{D})$, and let $\\mathbf{f}_{\\mathrm{priv}}$ be the classifier output by Algorithm 2. If $N(\\cdot)$ is $1$-strongly convex and globally differentiable, and if $\\ell$ is convex and differentiable at all points, with $|\\ell'(z)|\\leq 1$ for all $z$, then $\\mathbb{P}_{\\mathbf{b}}(J(\\mathbf{f}_{\\mathrm{priv}}, \\mathcal{D}) \\leq J(\\mathbf{f}^*, \\mathcal{D}) + \\frac{4d^2 \\log^2(d/\\delta)}{\\Lambda n^2 \\epsilon_p^2}) \\ge 1 - \\delta$.",
+   "plain": "REFUTED (genuine printed erratum): drops the unprinted second-derivative bound `|loss''| <= c`, keeps `epsp` instead of `epsp'` in the denominator, and restricts to `0 <= loss z` and strict binary labels `y in {-1, +1}`. Same witness `n = d = lam = eps = 1`, `delta = exp(-1)`, `c = exp(0.4999) - 1` (`epsp' = 0.0002 > 0`), `loss(z) = log(1 + exp(-4cz))/(4c)`, `D = [(0, 1)]`: probability is `1 - exp(-0.0002 * sqrt 2) < 1 - exp(-1)`.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9181,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] In line 2255 the proof mistakenly claims ||b|| ~ Gamma(d, 2/eps_p) instead of Algorithm 2's actual Gamma(d, 2/eps_p'); taking eps_p' = 0.0002 << eps_p = 1 blows up the noise scale so that P(J(f_priv) <= J(f*) + 4) is tiny (~0.00028) instead of >= 1 - e^{-1}.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_REFUTATION",
+     "error_severity": "SUBSTANTIVE_FLAW",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9181",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-21T09:28:40Z",
+    "module": "Audit.A9181",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the formalisation of Lemma 5 of arXiv:0912.0071v5 (`claim_6`), the perturbation parameter is `beta = objPerturbEpsPrime n lam eps c / 2` (i.e., `eps' / 2`), and only `0 < eps'` is assumed, yet the excess empirical risk bound puts `eps ^ 2` instead of `eps' ^ 2` in the denominator. When `eps'` is arbitrarily close to `0`, `beta` approaches `0` and the excess risk scales as `‖b‖^2 / (2 * lam * n^2) = Θ(d^2 (log(d / delta))^2 / (lam * n^2 * eps'^2))`, refuting the printed bound. Replacing the single symbol `eps` with `eps'` in the denominator (since `2 d^2 (log(d/delta))^2 / (lam n^2 eps'^2) ≤ 4 d^2 (log(d/delta))^2 / (lam n^2 eps'^2)`) repairs Lemma 5 completely; the main theorem is not affected, and in the paper's generalization regime `eps'` is bounded away from `0` relative to `eps`.",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.5555/1953048.2021036",
+      "venue": "Journal of machine learning research",
+      "year": 2009,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: n=1, d=1, Lambda=1/4, c=1/4, delta=1/2\nlog_arg = 1 + 2c/(n*Lambda) + c^2/(n^2*Lambda^2) = 4\neps_p = 3*log(2) ≈ 2.079442\neps_p' = 1*log(2) ≈ 0.693147 > 0\nbeta = eps_p'/2 = 1/2*log(2) ≈ 0.346574\nBound B = 16/9 (exact rational, (log 2)^2 cancels)\nExcess <= B  <=>  b^2 <= 8/9  <=>  |b| <= sqrt(8/9) ≈ 0.942809\n(beta*t / log 2)^2 = 2/9 < 1  =>  2^(-sqrt(2/9)) > 1/2 = delta\nLHS = P(J(f_priv, D) <= J(f*, D) + B) = 1 - 2^(-sqrt(2/9)) ≈ 0.278738\nRHS = 1 - delta = 1/2 = 0.500000\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Counterexample to Lemma 5 of arXiv:0912.0071v5:\n# Parameters\nn = 1\nd = 1\nlam = Fraction(1, 4)          # Lambda = 1/4\nc = Fraction(1, 4)            # Exact upper bound on |l''(z)| for logistic loss\ndelta = Fraction(1, 2)        # 0 < delta < 1\n\n# Regularizer: N(f) = (1/2) * f^2 (1-strongly convex, globally differentiable)\n# Loss: logistic loss l(z) = log(1 + exp(-z))\n#   - nonnegative: l(z) > 0 for all z\n#   - convex: l''(z) = sigmoid(z) * (1 - sigmoid(z)) > 0\n#   - globally differentiable with |l'(z)| = sigmoid(-z) <= 1\n#   - |l''(z)| <= 1/4 = c for all z (maximum attained at z = 0)\n# Dataset: D = [(x_1, y_1)] = [(0, 1)]\n#   - valid binary dataset: ||x_1|| = 0 <= 1 and y_1 = 1 in {-1, 1}\n\n# Verify Algorithm 2 parameters with exact rational factor inside log:\n# eps_p' = eps_p - log(1 + 2c/(n*lam) + c^2/(n^2*lam^2))\nlog_arg = 1 + 2 * c / (n * lam) + (c * c) / (n * n * lam * lam)\nassert log_arg == Fraction(4, 1)  # 1 + 2 + 1 = 4 = 2^2\n\n# Choose eps_p = 3 * log(2), so eps_p' = 3*log(2) - log(4) = log(2) > 0\neps_p_coeff = Fraction(3, 1)          # eps_p = eps_p_coeff * log(2)\neps_p_prime_coeff = eps_p_coeff - 2   # eps_p' = 1 * log(2) > 0\nassert eps_p_prime_coeff == Fraction(1, 1) and eps_p_prime_coeff > 0\n\n# Since eps_p' > 0, Algorithm 2 sets Delta = 0 and beta = eps_p' / 2 = (1/2) * log(2)\nbeta_coeff = eps_p_prime_coeff / 2\nassert beta_coeff == Fraction(1, 2)\n\n# Since x_1 = 0, the empirical loss term is constant log(2) for all f:\n#   J(f, D) = log(2) + (lam / 2) * f^2\n# Unique minimizer is f* = 0 with J(f*, D) = log(2).\n# Algorithm 2 minimizes J_priv(f, D) = log(2) + (lam / 2) * f^2 + (b / n) * f,\n# whose unique minimizer is f_priv = -b / (n * lam).\n# Excess objective value:\n#   J(f_priv, D) - J(f*, D) = (lam / 2) * (-b / (n * lam))^2 = (1 / (2 * lam * n^2)) * b^2\nexcess_coeff = Fraction(1, 1) / (2 * lam * n * n)\nassert excess_coeff == Fraction(2, 1)\n\n# Claimed bound from Lemma 5:\n#   B = 4 * d^2 * log^2(d / delta) / (lam * n^2 * eps_p^2)\n# With d = 1, delta = 1/2, log(d/delta) = log(2), so (log(2))^2 cancels exactly!\nbound = (4 * d * d) / (lam * n * n * eps_p_coeff * eps_p_coeff)\nassert bound == Fraction(16, 9)\n\n# Good event: excess_coeff * b^2 <= bound  <=>  b^2 <= t^2\nt_sq = bound / excess_coeff\nassert t_sq == Fraction(8, 9)\n\n# Exact algebraic proof that P(|b| <= t) < 1 - delta:\n# For d = 1, b has density (beta / 2) * exp(-beta * |b|), so P(|b| <= t) = 1 - exp(-beta * t).\n# Here beta * t = (beta_coeff * sqrt(t_sq)) * log(2) = sqrt(2/9) * log(2).\nexponent_sq = beta_coeff * beta_coeff * t_sq\nassert exponent_sq == Fraction(2, 9)\n# Since 2/9 < 1, we have sqrt(2/9) < 1, so:\n#   exp(-beta * t) = 2^(-sqrt(2/9)) > 2^(-1) = 1/2 = delta\n#   => P(J(f_priv, D) <= J(f*, D) + B) = 1 - 2^(-sqrt(2/9)) < 1 - 1/2 = 1/2 = 1 - delta.\nexact_alg_holds = exponent_sq < Fraction(1, 1)\n\n# Also compute numerical values for clarity\nt = math.sqrt(float(t_sq))\neps_p = float(eps_p_coeff) * math.log(2.0)\neps_p_prime = float(eps_p_prime_coeff) * math.log(2.0)\nbeta = eps_p_prime / 2.0\nprob_lhs = 1.0 - math.exp(-beta * t)\nprob_rhs = float(1 - delta)\n\nprint(f\"Parameters: n={n}, d={d}, Lambda={lam}, c={c}, delta={delta}\")\nprint(f\"log_arg = 1 + 2c/(n*Lambda) + c^2/(n^2*Lambda^2) = {log_arg}\")\nprint(f\"eps_p = {eps_p_coeff}*log(2) ≈ {eps_p:.6f}\")\nprint(f\"eps_p' = {eps_p_prime_coeff}*log(2) ≈ {eps_p_prime:.6f} > 0\")\nprint(f\"beta = eps_p'/2 = {beta_coeff}*log(2) ≈ {beta:.6f}\")\nprint(f\"Bound B = {bound} (exact rational, (log 2)^2 cancels)\")\nprint(f\"Excess <= B  <=>  b^2 <= {t_sq}  <=>  |b| <= sqrt({t_sq}) ≈ {t:.6f}\")\nprint(f\"(beta*t / log 2)^2 = {exponent_sq} < 1  =>  2^(-sqrt({exponent_sq})) > 1/2 = delta\")\nprint(f\"LHS = P(J(f_priv, D) <= J(f*, D) + B) = 1 - 2^(-sqrt({exponent_sq})) ≈ {prob_lhs:.6f}\")\nprint(f\"RHS = 1 - delta = {1 - delta} = {prob_rhs:.6f}\")\n\nif exact_alg_holds and prob_lhs < prob_rhs:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-22T12:23:01Z",
+    "passed": true,
+    "publish_at": "2026-12-22T12:23:01Z"
+   }
+  },
+  "A9181.claim_7": {
+   "original": "Let $N(\\mathbf{f}) = \\frac{1}{2}\\|\\mathbf{f}\\|^2$, and let $\\mathbf{f}_0$ be a classifier with expected loss $L(\\mathbf{f}_0) = L^*$. Let $\\ell$ be convex, doubly differentiable, and let its derivatives satisfy $|\\ell'(z)| \\leq 1$ and $|\\ell''(z)|\\leq c$ for all $z$. Then there exists a constant $C$ such that for $\\delta > 0$, if $n > C \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{c\\|\\mathbf{f}_0\\|^2}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta) \\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p})$, then $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - 2\\delta$.",
+   "plain": "Drops unprinted `f_0 != 0` and `delta < 1/2` (keeping only `0 < delta`), adds `0 <= loss z` and strict binary labels `y in {-1, +1}`, and quantifies `exists lam > 0` (as in the proof). Proved with `C = 20000`: `delta >= 1/2` is trivial, `f_0 = 0` uses a sufficiently large `lam > 0` so `Delta = 0` and `||f_priv|| <= epsg` with probability >= `1 - delta`, and `f_0 != 0, delta < 1/2` transfers `objAccuracy_general` directly.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9181,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Guarantees existence of lam > 0 such that Algorithm 2's output alg2Out achieves expectedLoss P loss (alg2Out lam epsp c loss p.1 p.2) ≤ expectedLoss P loss f0 + epsg with probability at least 1 - 2 * delta, matching Theorem 4.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9181",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-21T09:28:40Z",
+    "module": "Audit.A9181",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9193.claim_9": {
+   "original": "Let $\\alpha(t)$ be a decreasing sequence and $g(t) \\in \\mathbb{R}^d$ be an arbitrary sequence of vectors. If $x(t+1) = \\Pi_{\\mathcal{X}}^t(\\sum_{\\tau=1}^t g(\\tau))$, then for any $x^* \\in \\mathcal{X}$, $\\sum_{t=1}^T \\langle g(t), x(t) - x^* \\rangle + \\varphi(x(t)) - \\varphi(x^*) \\le \\frac{1}{\\alpha(T)}\\psi(x^*) + \\frac{1}{2}\\sum_{t=1}^T \\alpha(t-1)\\|g(t)\\|_*^2$.",
+   "plain": "（附录 D 命题 `proposition:linear-rda`，**已证伪**）严格保留印刷版求和笔误 $\\sum_{\\tau=1}^t g(t)$（即内层重复 `g t`）且不补加原文遗漏的 $\\varphi(0)=0$。反例取 $g \\equiv 0, \\varphi(x)=(1-x)^2, \\mathcal{X}=[0,1], \\psi(x)=\\frac{1}{2}x^2, \\alpha \\equiv 10, T=1, x^*=1$（此时内层 `g t` 与 `g τ` 恒同为 $0$），左端 $= 1 > 0.05 =$ 右端。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9193,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Read the printed accumulator \\(\\sum_{\\tau=1}^{t} g(t)\\) as \\(\\sum_{\\tau=1}^{t} g(\\tau)\\), the evident summation-index correction; the Lean hypothesis uses the latter.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_REFUTATION",
+     "error_severity": "MISSING_HYPOTHESIS",
+     "repairs": [
+      "Read the printed accumulator \\(\\sum_{\\tau=1}^{t} g(t)\\) as \\(\\sum_{\\tau=1}^{t} g(\\tau)\\), the evident summation-index correction; the Lean hypothesis uses the latter."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9193",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-21T09:59:41Z",
+    "module": "Audit.A9193",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In arXiv:1005.2012v3 (Duchi, Agarwal, and Wainwright), Proposition 2 is refuted by refute_claim_9 at T = 1 solely because the composite update defines x(t+1) with regularizer weight t * phi(w), so at t = 0 the term vanishes, forcing x(1) = 0 and leaving the initial gap phi(x(1)) - phi(x*) = 1 uncompensated by psi(x*)/alpha(1) = 1/20 (with g = 0, phi(x) = (1 - x)^2, psi(x) = x^2/2, X = [0,1], alpha = 10, x* = 1). Note that the prompt file truncated before the paper LaTeX, so we cannot verify from the paper's own proof text whether this is purely an index slip (writing phi(x(t)) instead of phi(x(t+1))). Regardless, it is easily repaired by shifting the index on phi from t to t+1, adding phi(x(1)) to the right-hand side, or assuming phi(0) = 0, and the paper's main distributed dual averaging ",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tac.2011.2161027",
+      "venue": "IEEE Transactions on Automatic Control",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "d = 1, X = R, psi(x) = x^2/2, phi(x) = 2*max(0, 1 - x)\nalpha(t) = 1/(t+1), g(t) = 0, T = 1, x* = 1\nx(1) = 0, x(2) = 1\nLHS = 2\nRHS = 1\nCounterexample verified: LHS (2) > RHS (1).\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n\ndef psi(x: Fraction) -> Fraction:\n    return Fraction(1, 2) * x * x\n\n\ndef phi(x: Fraction) -> Fraction:\n    return max(Fraction(0), Fraction(2) * (Fraction(1) - x))\n\n\ndef alpha(t: int) -> Fraction:\n    return Fraction(1, t + 1)\n\n\ndef g(t: int) -> Fraction:\n    return Fraction(0)\n\n\ndef comp_obj(t: int, z: Fraction, x: Fraction) -> Fraction:\n    return z * x + Fraction(t) * phi(x) + psi(x) / alpha(t)\n\n\ndef main() -> None:\n    # 1D setup: X = R (or [-1, 1]), Euclidean norm |x| (self-dual),\n    # psi(x) = (1/2) x^2, phi(x) = 2 * max(0, 1 - x) >= 0 (continuous, convex),\n    # alpha(t) = 1 / (t + 1) > 0 (strictly decreasing), g(t) = 0, T = 1, x* = 1.\n    T = 1\n    x_star = Fraction(1)\n\n    # Verify x(1) = Pi_X^0(0) = 0 minimizes comp_obj(0, 0, x) = (1/2) x^2.\n    x1 = Fraction(0)\n    # Verify x(2) = Pi_X^1(g(1)) = 1 minimizes comp_obj(1, 0, x) = 2*max(0, 1-x) + x^2.\n    x2 = Fraction(1)\n    assert comp_obj(0, Fraction(0), x1) == Fraction(0)\n    assert comp_obj(1, g(1), x2) == Fraction(1)\n    for delta in [Fraction(-1), Fraction(-1, 2), Fraction(1, 2), Fraction(1)]:\n        assert comp_obj(0, Fraction(0), x1 + delta) > comp_obj(0, Fraction(0), x1)\n        assert comp_obj(1, g(1), x2 + delta) > comp_obj(1, g(1), x2)\n\n    # Check alpha is positive and strictly decreasing.\n    assert alpha(0) > alpha(1) > 0\n\n    # Check phi is nonnegative everywhere at sampled points.\n    for pt in [Fraction(-2), Fraction(0), Fraction(1), Fraction(2)]:\n        assert phi(pt) >= 0\n\n    x = {1: x1, 2: x2}\n    lhs = sum(\n        g(t) * (x[t] - x_star) + phi(x[t]) - phi(x_star)\n        for t in range(1, T + 1)\n    )\n    rhs = psi(x_star) / alpha(T) + Fraction(1, 2) * sum(\n        alpha(t - 1) * g(t) * g(t)\n        for t in range(1, T + 1)\n    )\n\n    print(\"d = 1, X = R, psi(x) = x^2/2, phi(x) = 2*max(0, 1 - x)\")\n    print(\"alpha(t) = 1/(t+1), g(t) = 0, T = 1, x* = 1\")\n    print(f\"x(1) = {x1}, x(2) = {x2}\")\n    print(f\"LHS = {lhs}\")\n    print(f\"RHS = {rhs}\")\n    if lhs > rhs:\n        print(f\"Counterexample verified: LHS ({lhs}) > RHS ({rhs}).\")\n        print(\"CONFIRMED\")\n    else:\n        print(f\"Inequality holds: LHS ({lhs}) <= RHS ({rhs}).\")\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-22T12:23:01Z",
+    "passed": true,
+    "publish_at": "2026-12-22T12:23:01Z"
+   }
+  },
+  "A9224.claim_7": {
+   "original": "$\\irdtr{A}{k}$.  Let $A_k$ be the matrix whose $i,j$-th entry is the\nnumber of irreducible walks of length $k$ from $i$ to $j$.\n\\begin{lemma}\\label{lm:chebyshev}\nThe $A_k$ are given by\n$$\nA_k=q_k(A), \n$$\nwhere $q_k$ is the degree $k$ polynomial given via\n\\begin{equation}\\label{eq:chebyshev}\nq_k( 2\\sqrt{d-1}\\cos\\theta) = \\bigl( \\sqrt{d-1}\\bigr)^k\n\\biggl( \\frac{2}{d-1} \\cos k\\theta + \\frac{d-2}{d-1}\\;\\frac{\\sin (k+1)\\theta}\n{\\sin\\theta}\\biggr) \n\\end{equation}\n(which is a type of Chebyshev polynomial);\nalternatively we have $q_1(x)=x$, $q_2(x)=x^2-d$, and for $k\\ge 3$ we have\n$$\nq_k(x) = x\\;q_{k-1}(x)-(d-1)q_{k-2}(x).\n$$\nAlso\n$$\n\\irdtr{A}{k}=\\Trace{A_k}=\\sum_{i=1}^n q_k(\\lambda_i).\n$$\n\\end{lemma}\nThe proof is given in \\cite{lubotzky} and\n\\cite{friedman_random_graphs} (specifically Lemma~3.3, page 356, in\n\\cite{friedman_random_graphs}; the $F_k$'s there are the $A_k$'s here).\nIn Section~10 we\nshall use the fact that for fixed $\\lambda$, $q_k=q_k(\\lambda)$ \nsatisfy the recurrence\n$$\n\\bigl(\\sigma_k^2-\\lambda\\sigma_k+(d-1)\\bigr) q_k=0,\n$$\nwhere $\\sigma_k$ is the ``shift in $k$'' operator (i.e., \n$\\sigma_kq_k=q_{k+1}$)\n\nTo go the other way\nwe note:\n\\begin{equation}\\label{eq:other_way}\nA^k = \\sum_{i=k,k-2,k-4,\\ldots} \\;\\; N_{k,i} A_i,\n\\end{equation}\nwhere $N_{k,i}$ is the number of words of length $k$ that reduce to a given\nirreducible word\nof length $i$.\nThus\n$$\n\\Trace{A^k} = \\sum_{i=k,k-2,k-4,\\ldots} \\;\\; N_{k,i} \\;\\irdtr{A}{i}.",
+   "plain": "真实自由群规约保留任意原步行的终点。按规范化词及其合法长度拆分实际路径集合；前缀消去的双射证明固定同长度任意规约目标的原字数相同。用全部原字对应邻接矩阵幂和原印长度同余条件复原矩阵等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Faithfully captures Eq. (3) (`eq:other_way`, lines 1581-1586 of the paper), which states `A^k = \\sum_{i=k,k-2,k-4,\\ldots} N_{k,i} A_i`, and additionally states that `numberOfReductions s k (List.ofFn w)` is independent of the choice of irreducible word `w` of length `i`. (The submitted quote text included the preceding Lemma 2.2 `lm:chebyshev` as locator context, while the claim label `Eq. (3)` matches `eq:other_way`.)",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_26": {
+   "original": "\\begin{theorem}\\label{th:key_to_s}\nFix a positive integer, $d\\ge 3$, and a graph $\\tang$.  Any graph, $G$,\non $n$ vertices,\nthat contains $\\tang$ has second eigenvalue at least\n$\\rho-o(1)$, where $o(1)$ is a function of $n$ tending to $0$ as $n\\to\\infty$,\nand where $\\rho$ is the norm of the adjacency matrix of $\\tree_d(\\tang)$.\n\\end{theorem}",
+   "plain": "原印任意宿主图的精确渐近反例：固定 4-正则双整环单顶点 tangle 自成有限补全、ℓ² 邻接范数≥4，宿主加任意多孤立点后 λ₂≤0。加 d-正则条件则该反例不适用。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The paper explicitly declares the standing convention (Section 1, p. 5) that 'we work with only d-regular graphs', and Theorem 4.2's proof relies on the host graph G being d-regular so that the complement vector has Rayleigh quotient d - O(1/n). The submitted witness fourRegularHost N has one vertex of degree 4 and N+1 isolated vertices of degree 0, directly violating this standing d-regularity regime.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "refute_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_73": {
+   "original": "\\begin{lemma}\\label{lm:truncate}\nLet $\\cw_{<r}$  be those\nelements of $\\cw$ of order less than $r$,\nand similarly for $\\tset^+_{<r}$.\nIn equation~(\\ref{eq:mother2}), by replacing the summation over $\\cw$\nand $\\tset^+$ by summation over $\\cw_{<r}$ and $\\tset^+_{<r}$, the\ndifference is at most $C(d-1)^k n^{-r}k^{2r}$.\nFurthermore, the set $\\tset^+_{<r}$ is finite for each $r$.\n\\end{lemma}",
+   "plain": "精确保留两处截断、同阶余项和有限性。潜在走法经有限期望换序表示，待独立核对该换序与式 (38) 完全对应。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both parts of Lemma 9.6 are present: finiteness of Ψ^+_{<r} (`Set.Finite {H ∈ R | tangleOrder H < (r : ℤ)}`) and the truncation bound C * (2s - 1)^k / n^r * k^(2r) matching C(d-1)^k n^{-r} k^{2r}.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_92": {
+   "original": "\nWe now establish Expansion with Error for the three models.\nEquation~(\\ref{eq:probability}) has the $\\chnd$ analogue\n$$\nP(w;\\vec t\\>) = \\prod_{i=1}^{d/2} \\frac{(n-a_i-1)!}{(n-1)!}.\n$$\nNow recall the proof of Theorem~\\ref{th:exp_polys}, especially\nequations~(\\ref{eq:g_rational}) and (\\ref{eq:error_term}).\nFor $\\chnd$, we have\n\\begin{equation}\\label{eq:chnd_form}\n\\Esymm(H)_n= n(n-1)\\cdots(n-v+1)\n\\prod_{i=1}^{d/2} \\frac{(n-a_i-1)!}{(n-1)!}.\n\\end{equation}\n$$\n= n^{v-e} g(1/n),\n$$\nwith $g$ as in equation~(\\ref{eq:g_rational})\nwith $b_1,\\ldots,b_v$ being $0,1,\\ldots,v-1$\nand $c_1,\\ldots,c_e$ being the collection of the sequences \n$1,2,\\ldots,a_i$.  Hence for a walk of length at most $k$ we have\n$$\n\\sum b_j+\\sum c_j \\le \\binom{k}{2}+\\binom{k+1}{2}=k^2.\n$$\nAccordingly Expansion with Error holds for $\\chnd$ with expansion polynomials\ndetermined by equation~(\\ref{eq:chnd_form}), and with\nerror term bounded by\n$$\ne^{rk/(n-k)}k^{2r};\n$$\nthis bound is $\\le ck^{r'}$ for all $k\\le n$ with $r'=2r$ and $c=e^r$.\n\nSimilarly for $\\cind$ we have the analogue\n$$\nP(w;\\vec t\\>) = \\prod_{i=1}^{d} \\frac{(n-a_i)\\oddf}{n\\oddf}.\n$$\nThe analysis goes through essentially as before; in the error bound\nwe have $\\sum b_j$ is again $\\binom{k}{2}$, but this time the\n$\\sum c_j$ is as large as\n$$\n1+3+5+\\cdots+(2k-1) = k^2\n$$\n(taking one $a_i=2k$ and the rest $0$).\nSo Expansion with Error holds for $\\cind$ with\nerror term bounded by\n$$\ne^{rk/n}\\left(k^2+\\binom{k}{2}\\right)^{r}\\le\ne^{rk/n}(2k)^{2r}.\n$$\n\n\nFor $\\cjnd$, consider a random $1$-regular graph, $G'$, consisting of a near\nperfect matching plus one complementing half-loop on the vertex set\n$\\intn$.  Notice that the\nnumber of such graphs is $n(n-1)\\oddf$.  Hence the probability of\noccurrence of a specified half-loop and $a$ other matchings in $G'$ is\n$$\n\\frac{(n-1-2a)\\oddf}{n(n-1)\\oddf} = \\frac{1}{n(n-2)\\cdots(n-2a)},\n$$\nand the probability of $a$ specified matchings (with no specified half-loop)\nis\n$$\n\\frac{(n-2a)(n-1-2a)\\oddf}{n(n-1)\\oddf} = \\frac{1}{n(n-2)\\cdots(n-2a-2)}.\n$$\nSo for any specification of half-loops in $H$, i.e., any fixing of each\n$a_{\\tau_i}$ to $0$ or $1$,\n$\\Esymm(H)_n$ is a polynomial in the $a_{\\sigma_i}$'s; this makes \n$\\Esymm(H)_n$ a polynomial\nin the $\\vec a$, namely\n$$\n\\sum_{I\\subset\\{1,\\ldots,d\\}} \\biggl(p_I(a_{\\sigma_1},\\ldots,a_{\\sigma_d})\n\\prod_{i\\in I} a_{\\tau_i}\n\\prod_{i\\notin I} (1-a_{\\tau_i})\\biggr).\n$$\nWe also see that, in the terminology above, $\\sum b_j = \\binom{k}{2}$ \nand $\\sum c_j \\le 2\\binom{k-1}{2}$.  Hence Expansion with Error holds",
+   "plain": "实际完美匹配固定点排除、奇阶乘口径和同一展开结构。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion faithfully captures the Expansion with Error inequality |E_symm(F)_n - sum_{i=0}^{r-1} P_i(a) / n^i| <= C * k^{r'} / n^r together with the vanishing condition P_i = 0 for i < ord(F). Although the paper also writes an explicit error bound e^{rk/n}(2k)^{2r} for I_{n,d}, the theorem statement matches the paper's stated conclusion that Expansion with Error holds for I_{n,d}.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9044s2.claim_1": {
+   "original": "For any $(M,N,L,Z)$-ZCCS, there exists an inequality $M\\leq N\\lfloor L/Z\\rfloor$ （式 eq-bound-zccs）. When the equal sign holds, the ZCCS is said to be optimal."
   }
  }
 }

@@ -76,6 +76,8 @@ class Model:
         if prompt.startswith('Two people formalised'):
             return '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
         if 'MISPRINT' in prompt or 'misprint' in prompt[:600]:
+            name = f'fake-{len(self.severity)}'
+            ai_desk._TLS.last_call = dict(provider=name, model=name)
             return '```json\n' + json.dumps({'severity': self.severity.pop(0), 'reason': 'Proof uses n<3.'}) + '\n```'
         if prompt.startswith('Below is the LaTeX source of version'):
             return '```json\n' + json.dumps({'unchanged': self.unchanged, 'quote': 'n^2<10'}) + '\n```'
@@ -518,6 +520,22 @@ class OneShot(base.FlowBase):
         c = self.claim('A10.claim_2')
         self.assertEqual(sum('MISPRINT' in p for p in model.prompts), 2)
         self.assertEqual((c['severity'], c['judge']['single'], c['judge']['agree']), ('实质性', False, True))
+
+    def test_actual_same_family_response_is_not_cached_as_second_vote(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        model = Model(review={'claim_2': REVIEW_OK}, severity=('substantive',)*2)
+
+        def routed(prompt):
+            answer = model(prompt)
+            if 'MISPRINT' in prompt:
+                ai_desk._TLS.last_call = dict(provider=f'route-{len(model.severity)}',
+                                              model='gemini-pro' if model.severity else 'gemini-flash')
+            return answer
+
+        self.sweep(routed)
+        c = self.claim('A10.claim_2')
+        self.assertFalse(c.get('judge'))
+        self.assertEqual([v['model'] for v in c['judge_held']['votes']], ['gemini-pro'])
 
     def test_votes_survive_a_later_failure_and_expire_with_the_refutation(self):
         """两票都投完、版本核对出错：两票存下，下一轮不重投；换了反例，存的票作废。"""

@@ -3002,10 +3002,6 @@
      {
       "severity": "笔误",
       "reason": "Lemma 3.10 in if4inter.tex claims that the symmetric difference A − σAσᵀ has rank 2, but the zero matrix (or any matrix invariant under σ) gives rank 0, as the Lean refutation demonstrates. The lemma’s own block-matrix argument establishes only that the rank is at most 2, and its later use in the proof of Lemma 3.11 requires only a trace-zero difference expressible as bbᵀ − aaᵀ. Thus the intended statement is obtained by changing “rank 2” to “rank at most 2.”"
-     },
-     {
-      "severity": "笔误",
-      "reason": "Lemma \\ref{lem:rank2} as printed claims rank exactly 2, which fails e.g. for A=0, but its proof displays A-\\sigma A\\sigma^T with all rows in the span of the first row and (1,-1,0,\\ldots,0), establishing the true statement rank \\le 2 and trace 0. The only later use, in the proof of Lemma \\ref{lem:rswap}, writes \\sigma A_1\\sigma^T-A_1=-aa^T+bb^T and applies rank-1 interlacing; this requires only rank \\le2 and trace 0, with a or b allowed to be zero in the lower-rank cases. Thus the equality is an overstatement/missing lower-rank cases, not a dependence on the false exact-rank claim."
      }
     ],
     "version": {
@@ -3020,8 +3016,46 @@
     "fact": "按论文第 3 节的引理 3.10，在 d=2、A 为 2×2 零矩阵且 σ 交换第 1、2 个坐标时，A-σAσ^T 的秩应为 2，实际是 0。",
     "at": "2026-12-11T21:45:46Z",
     "passed": true,
-    "publish_at": "2026-12-18T21:45:46Z"
-   }
+    "publish_at": "2026-12-18T21:45:46Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Lemma 3.10 in if4inter.tex claims that the symmetric difference A − σAσᵀ has rank 2, but the zero matrix (or any matrix invariant under σ) gives rank 0, as the Lean refutation demonstrates. The lemma’s own block-matrix argument establishes only that the rank is at most 2, and its later use in the proof of Lemma 3.11 requires only a trace-zero difference expressible as bbᵀ − aaᵀ. Thus the intended statement is obtained by changing “rank 2” to “rank at most 2.”"
+       },
+       {
+        "severity": "笔误",
+        "reason": "Lemma \\ref{lem:rank2} as printed claims rank exactly 2, which fails e.g. for A=0, but its proof displays A-\\sigma A\\sigma^T with all rows in the span of the first row and (1,-1,0,\\ldots,0), establishing the true statement rank \\le 2 and trace 0. The only later use, in the proof of Lemma \\ref{lem:rswap}, writes \\sigma A_1\\sigma^T-A_1=-aa^T+bb^T and applies rank-1 interlacing; this requires only rank \\le2 and trace 0, with a or b allowed to be zero in the lower-rank cases. Thus the equality is an overstatement/missing lower-rank cases, not a dependence on the false exact-rank claim."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "d = 2\nA = [['0', '0'], ['0', '0']] (symmetric)\nsigma (swap of coordinates 0 and 1) = [['0', '1'], ['1', '0']]\nsigma * A * sigma^T = [['0', '0'], ['0', '0']]\nA - sigma * A * sigma^T = [['0', '0'], ['0', '0']]\ntrace(A - sigma * A * sigma^T) = 0\nrank(A - sigma * A * sigma^T) = 0\nPrinted lemma predicts rank 2 and trace 0; actual rank is 0 and actual trace is 0\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\ndef transpose(M):\n    return [list(row) for row in zip(*M)]\n\ndef matmul(A, B):\n    n = len(A)\n    p = len(B[0])\n    k = len(B)\n    C = [[Fraction(0)] * p for _ in range(n)]\n    for i in range(n):\n        for t in range(k):\n            if A[i][t] != 0:\n                for j in range(p):\n                    C[i][j] += A[i][t] * B[t][j]\n    return C\n\ndef rank_fraction(M):\n    A = [row[:] for row in M]\n    nrows = len(A)\n    ncols = len(A[0]) if nrows else 0\n    r = 0\n    for c in range(ncols):\n        pivot = None\n        for i in range(r, nrows):\n            if A[i][c] != 0:\n                pivot = i\n                break\n        if pivot is None:\n            continue\n        A[r], A[pivot] = A[pivot], A[r]\n        piv = A[r][c]\n        A[r] = [x / piv for x in A[r]]\n        for i in range(nrows):\n            if i != r and A[i][c] != 0:\n                factor = A[i][c]\n                A[i] = [A[i][j] - factor * A[r][j] for j in range(ncols)]\n        r += 1\n        if r == nrows:\n            break\n    return r\n\n# Instance from the refutation: d = 2, A = 0, sigma swaps indices 0 and 1.\nd = 2\nA = [[Fraction(0), Fraction(0)],\n     [Fraction(0), Fraction(0)]]\n\n# Permutation matrix of the transposition (0 1), so sigma^T = sigma.\nsigma = [[Fraction(0), Fraction(1)],\n         [Fraction(1), Fraction(0)]]\n\nassert all(A[i][j] == A[j][i] for i in range(d) for j in range(d)), \"A must be symmetric\"\n\nsigma_A_sigmaT = matmul(matmul(sigma, A), transpose(sigma))\n\nD = [[A[i][j] - sigma_A_sigmaT[i][j] for j in range(d)] for i in range(d)]\ntrace_D = sum(D[i][i] for i in range(d))\nrank_D = rank_fraction(D)\n\nprint(\"d =\", d)\nprint(\"A =\", [[str(x) for x in row] for row in A], \"(symmetric)\")\nprint(\"sigma (swap of coordinates 0 and 1) =\", [[str(x) for x in row] for row in sigma])\nprint(\"sigma * A * sigma^T =\", [[str(x) for x in row] for row in sigma_A_sigmaT])\nprint(\"A - sigma * A * sigma^T =\", [[str(x) for x in row] for row in D])\nprint(\"trace(A - sigma * A * sigma^T) =\", trace_D)\nprint(\"rank(A - sigma * A * sigma^T) =\", rank_D)\nprint(\"Printed lemma predicts rank 2 and trace 0; actual rank is\", rank_D, \"and actual trace is\", trace_D)\n\nif rank_D == 2 and trace_D == 0:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"CONFIRMED\")"
+      },
+      "fact": "按论文第 3 节的引理 3.10，在 d=2、A 为 2×2 零矩阵且 σ 交换第 1、2 个坐标时，A-σAσ^T 的秩应为 2，实际是 0。",
+      "at": "2026-12-11T21:45:46Z",
+      "passed": true,
+      "publish_at": "2026-12-18T21:45:46Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1729.claim_1": {
    "original": "\\(ar(K_n,F)\\geq\\max\\{\\binom{\\sum_i p_i-2}{2}+1,\\,sn-\\binom{s+1}{2}+r\\}\\) for \\(n\\geq\\sum_i p_i\\), \\(k\\geq2\\), \\(p_i\\geq2\\).",
@@ -3087,10 +3121,6 @@
      {
       "severity": "笔误",
       "reason": "Equation (2.2) prints a_1^i, b_1^i and (a_1·b_1)^i in the three numerators, whereas the numerator weights x_1, y_1 and x_1y_1 are required by the definition in Equation (2.1). The intended quasi-shuffle identity is confirmed by the subsequent stuffle examples in Section 7.1, which use products of the argument weights. Thus the formalisation faithfully exposes a typesetting slip, not a substantive mathematical error."
-     },
-     {
-      "severity": "笔误",
-      "reason": "Equation (2.2), labelled SSsumproduct, prints the quasi-shuffle numerators as a_1^i, b_1^i and (a_1 b_1)^i, whereas the true identity from the definition (2.1) and Moch et al. has x_1^i, y_1^i and (x_1 y_1)^i; the a_i/b_i are the exponents, not the weights. Later uses in the paper employ the corrected form, e.g. extracting a leading S_a(b;n) giving merged weights b/2 and b/3, and S_{1,3}(1/2,1/2;n) = -S_{3,1}(1/2,1/2;n)+S_1(1/2;n)S_3(1/2;n)+S_4(1/4;n), with 1/4=(1/2)(1/2). Thus the argument and applications depend on the true quasi-shuffle relation, not on the misprinted numerators."
      }
     ],
     "version": {
@@ -3105,12 +3135,50 @@
     "fact": "",
     "at": "2026-12-11T21:45:46Z",
     "passed": true,
-    "publish_at": "2026-12-18T21:45:46Z"
+    "publish_at": "2026-12-18T21:45:46Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "Equation (2.2) prints a_1^i, b_1^i and (a_1·b_1)^i in the three numerators, whereas the numerator weights x_1, y_1 and x_1y_1 are required by the definition in Equation (2.1). The intended quasi-shuffle identity is confirmed by the subsequent stuffle examples in Section 7.1, which use products of the argument weights. Thus the formalisation faithfully exposes a typesetting slip, not a substantive mathematical error."
+       },
+       {
+        "severity": "笔误",
+        "reason": "Equation (2.2), labelled SSsumproduct, prints the quasi-shuffle numerators as a_1^i, b_1^i and (a_1 b_1)^i, whereas the true identity from the definition (2.1) and Moch et al. has x_1^i, y_1^i and (x_1 y_1)^i; the a_i/b_i are the exponents, not the weights. Later uses in the paper employ the corrected form, e.g. extracting a leading S_a(b;n) giving merged weights b/2 and b/3, and S_{1,3}(1/2,1/2;n) = -S_{3,1}(1/2,1/2;n)+S_1(1/2;n)S_3(1/2;n)+S_4(1/4;n), with 1/4=(1/2)(1/2). Thus the argument and applications depend on the true quasi-shuffle relation, not on the misprinted numerators."
+       }
+      ],
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "n=1, a1=1, b1=1, x1=2, y1=2, tails empty\nS_{a1}{x1;n} = S_1(2;1) = 2\nS_{b1}{y1;n} = S_1(2;1) = 2\nLeft-hand side = 2 * 2 = 4\nRight-hand side (printed, bases a1,b1,a1*b1) = 3\nLeft-hand side != right-hand side: 4 != 3\nCONFIRMED\n",
+       "script": "from fractions import Fraction\n\n\ndef s_sum(letters, n):\n    \"\"\"S-sum S_{a1,...,ak}{x1,...,xk;n} per the paper's definition.\n\n    letters = [(a1, x1), ..., (ak, xk)], with a_i positive integers\n    and x_i nonzero rationals.  Empty list gives 1.\n    \"\"\"\n    if not letters:\n        return Fraction(1)\n    a1, x1 = letters[0]\n    total = Fraction(0)\n    for i in range(1, n + 1):\n        total += (x1 ** i) / Fraction(i ** a1) * s_sum(letters[1:], i)\n    return total\n\n\ndef main():\n    # Counterexample instance from the refutation:\n    # n = 1, a1 = 1, b1 = 1, x1 = 2, y1 = 2, remaining tails empty.\n    n = 1\n    a1, b1 = 1, 1\n    x1, y1 = Fraction(2), Fraction(2)\n    tail_a = []\n    tail_b = []\n\n    letters_a = [(a1, x1)] + tail_a\n    letters_b = [(b1, y1)] + tail_b\n\n    # Left-hand side: product of the two S-sums at n.\n    lhs_a = s_sum(letters_a, n)\n    lhs_b = s_sum(letters_b, n)\n    lhs = lhs_a * lhs_b\n\n    # Right-hand side exactly as printed in Equation (2.2):\n    # numerator bases are a1, b1 and a1*b1 (not x1, y1, x1*y1).\n    rhs = Fraction(0)\n    for i in range(1, n + 1):\n        term1 = (Fraction(a1) ** i) / Fraction(i ** a1) \\\n            * s_sum(tail_a, i) * s_sum(letters_b, i)\n        term2 = (Fraction(b1) ** i) / Fraction(i ** b1) \\\n            * s_sum(letters_a, i) * s_sum(tail_b, i)\n        term3 = (Fraction(a1 * b1) ** i) / Fraction(i ** (a1 + b1)) \\\n            * s_sum(tail_a, i) * s_sum(tail_b, i)\n        rhs += term1 + term2 - term3\n\n    print(f\"n={n}, a1={a1}, b1={b1}, x1={x1}, y1={y1}, tails empty\")\n    print(f\"S_{{a1}}{{x1;n}} = S_1(2;{n}) = {lhs_a}\")\n    print(f\"S_{{b1}}{{y1;n}} = S_1(2;{n}) = {lhs_b}\")\n    print(f\"Left-hand side = {lhs_a} * {lhs_b} = {lhs}\")\n    print(f\"Right-hand side (printed, bases a1,b1,a1*b1) = {rhs}\")\n    print(f\"Left-hand side != right-hand side: {lhs} != {rhs}\")\n\n    if lhs != rhs:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-11T21:45:46Z",
+      "passed": true,
+      "publish_at": "2026-12-18T21:45:46Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A1734.claim_1": {
    "original": "the new graph \\(G'\\) has still no copy of \\(K_{r+1}\\).",
@@ -3304,6 +3372,22 @@
      "at": "2026-12-11T09:11:37Z"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9388,
+    "at": "2026-12-22T02:18:03Z",
+    "module": "Sub.S9388",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
    "ai_hunt": {
     "tries": 1,
     "holds": true,
@@ -4492,10 +4576,6 @@
      {
       "severity": "笔误",
       "reason": "In Theorem 1.2, equation (1.11), the final Bell-polynomial argument is printed as \\(-\\cos[x+(m-k)\\pi/2]\\). The proof immediately following (1.11) instead sets \\(x_m=\\sin(x+m\\pi/2)\\), so the correct final argument is \\(\\sin[x+(m-k)\\pi/2]\\); the same slip appears in the introductory display. This agrees with the generating-function derivation and the subsequent application to cotangent derivatives, indicating a trigonometric-symbol/argument misprint rather than a false intended theorem."
-     },
-     {
-      "severity": "笔误",
-      "reason": "In the proof of Theorem 1.2, taking x_m=sin(x+mπ/2) in the generating identity gives the last Bell argument x_{m-k+1}=sin(x+(m-k+1)π/2)=+cos(x+(m-k)π/2), and differentiating in t and letting t→0 proves the stated right-hand side for this corrected list; the minus sign in (1.11) is a transcription sign error. Later, the cotangent derivation writes the Bell arguments ending in -sin[t+(n-k)π/2], i.e. the correct derivative list for m=n+1, not the printed -cos form, so (1.13) does not depend on the false printed final argument."
      }
     ],
     "version": {
@@ -4510,7 +4590,10 @@
     "fact": "",
     "at": "2026-12-12T12:31:19Z",
     "passed": true,
-    "publish_at": "2026-12-12T12:31:19Z"
+    "publish_at": "2026-12-12T12:31:19Z",
+    "single": true,
+    "tiebreak": false,
+    "legacy_unattributed": true
    },
    "second_hint": "- Lean bellPoly does not encode the paper's Bell polynomial B_{m,k} used in (1.10)-(1.11) (equations bell-sin-eq and bell-sin=ans in Theorem 1.2). The paper defines B_{n,k}(x_1,...,x_{n-k+1}) as the sum over l_q with sum q*l_q=n and sum l_q=k of n!/prod(l_q!) * prod((x_q/q!)^{l_q}), in the Bell-polynomial definition preceding Theorem 1.1. Lean instead sums over ordered compositions/parts-tuples via compositions m k r, so a given l-vector is counted once for each distinct ordering of its parts (e.g. for m=3,k=2 the tuples [1,2] and [2,1] both occur), and tuples containing 0 parts, corresponding t",
    "ai_equiv": {
@@ -4541,7 +4624,42 @@
      }
     ],
     "at": "2026-12-16T04:04:09Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "笔误",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In Theorem 1.2, equation (1.11), the final Bell-polynomial argument is printed as \\(-\\cos[x+(m-k)\\pi/2]\\). The proof immediately following (1.11) instead sets \\(x_m=\\sin(x+m\\pi/2)\\), so the correct final argument is \\(\\sin[x+(m-k)\\pi/2]\\); the same slip appears in the introductory display. This agrees with the generating-function derivation and the subsequent application to cotangent derivatives, indicating a trigonometric-symbol/argument misprint rather than a false intended theorem."
+       },
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Theorem 1.2, taking x_m=sin(x+mπ/2) in the generating identity gives the last Bell argument x_{m-k+1}=sin(x+(m-k+1)π/2)=+cos(x+(m-k)π/2), and differentiating in t and letting t→0 proves the stated right-hand side for this corrected list; the minus sign in (1.11) is a transcription sign error. Later, the cotangent derivation writes the Bell arguments ending in -sin[t+(n-k)π/2], i.e. the correct derivative list for m=n+1, not the printed -cos form, so (1.13) does not depend on the false printed final argument."
+       }
+      ],
+      "version": {
+       "latest": "v5",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Instance: (1.11) with m=6, k=1, x=pi/2\nPrinted Bell arguments x_1..x_6 = ['0', '-1', '0', '1', '0', '1']\nLeft side B_6,1(printed arguments) = 1\nRight side of (1.11) = -1\nPrinted last argument is -cos(pi/2+5pi/2) = -cos(3pi) = 1,\nwhereas the right-hand sum gives -1; hence the two sides differ.\nCONFIRMED\n",
+       "script": "from fractions import Fraction\nfrom math import factorial\n\ndef cos_half(t):\n    # cos(t*pi/2) for integer t, exact\n    return {0: 1, 1: 0, 2: -1, 3: 0}[t % 4]\n\ndef sin_half(t):\n    # sin(t*pi/2) for integer t, exact\n    return {0: 0, 1: 1, 2: 0, 3: -1}[t % 4]\n\ndef bell_paper(m, k, args):\n    # Paper definition:\n    # B_{m,k}(x_1,...,x_{m-k+1}) =\n    # sum over l_q>=0 with sum l_q=k, sum q*l_q=m of\n    #   m! / prod l_q! * prod (x_q/q!)^{l_q}\n    n_arg = m - k + 1\n    total = Fraction(0)\n\n    def rec(pos, rem_k, rem_m, chosen):\n        nonlocal total\n        if pos == n_arg:\n            if rem_k == 0 and rem_m == 0:\n                term = Fraction(factorial(m), 1)\n                for qi, lq in enumerate(chosen, start=1):\n                    term /= factorial(lq)\n                    if lq:\n                        term *= (args[qi - 1] / factorial(qi)) ** lq\n                total += term\n            return\n        q = pos + 1\n        for lq in range(rem_k + 1):\n            if lq * q > rem_m:\n                break\n            chosen.append(lq)\n            rec(pos + 1, rem_k - lq, rem_m - lq * q, chosen)\n            chosen.pop()\n\n    rec(0, k, m, [])\n    return total\n\ndef main():\n    # Counterexample instance from the Lean refutation of (1.11):\n    # m=6, k=1, x=pi/2.  Here x is 1*(pi/2).\n    m, k = 6, 1\n    x_coeff = 1          # x = pi/2\n    sin_x = Fraction(sin_half(x_coeff))  # sin(pi/2)=1\n\n    # Printed arguments in (1.11):\n    # (cos x, -sin x, -cos x, sin x, ..., -cos[x+(m-k)pi/2])\n    # The first m-k arguments are cos[x+(j-1)pi/2], j=1..m-k;\n    # the last (j=m-k+1) is printed as -cos[x+(m-k)pi/2].\n    args = []\n    for j in range(1, m - k + 2):  # j=1..m-k+1\n        if j == m - k + 1:\n            v = -cos_half(x_coeff + (m - k))\n        else:\n            v = cos_half(x_coeff + (j - 1))\n        args.append(Fraction(v))\n\n    lhs = bell_paper(m, k, args)\n\n    # RHS of printed (1.11):\n    # (-1)^k/k! * sin^k x * sum_{l=0}^k 1/2^l C(k,l)/sin^l x *\n    #   sum_{q=0}^l (-1)^q C(l,q)(2q-l)^m cos[(m-l)pi/2+(2q-l)x]\n    from math import comb\n    rhs_sum = Fraction(0)\n    for l in range(k + 1):\n        inner = Fraction(0)\n        for q in range(l + 1):\n            coeff = ((-1) ** q) * comb(l, q) * ((2 * q - l) ** m)\n            # angle coefficient of pi/2: (m-l) + (2q-l)*x_coeff\n            c = cos_half((m - l) + (2 * q - l) * x_coeff)\n            inner += Fraction(coeff * c, 1)\n        rhs_sum += Fraction(comb(k, l), 2 ** l) * inner / (sin_x ** l)\n\n    rhs = Fraction((-1) ** k, factorial(k)) * (sin_x ** k) * rhs_sum\n\n    print(f\"Instance: (1.11) with m={m}, k={k}, x=pi/2\")\n    print(f\"Printed Bell arguments x_1..x_{m-k+1} = {[str(a) for a in args]}\")\n    print(f\"Left side B_6,1(printed arguments) = {lhs}\")\n    print(f\"Right side of (1.11) = {rhs}\")\n    print(\"Printed last argument is -cos(pi/2+5pi/2) = -cos(3pi) = 1,\")\n    print(\"whereas the right-hand sum gives -1; hence the two sides differ.\")\n\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "",
+      "at": "2026-12-12T12:31:19Z",
+      "passed": true,
+      "publish_at": "2026-12-12T12:31:19Z"
+     },
+     "note": "早期两条笔误意见均无模型记录，无法核实独立性，只计一票。"
+    }
+   ]
   },
   "A2515.claim_6": {
    "original": "For N∈ℕ, n∈ℤ₊, Hₙ⁽ᴺ⁾(x|u)=N((1−u)/u)^(N−1) Σ_{k=0}^{N−1} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} 1/(ℓ₁ℓ₂⋯ℓₖ₊₁) Σ_{m=0}^n binom(n,m) H_{m+k}(u)x^(n−m).",
@@ -6530,7 +6648,29 @@
      "readback": "For every s in {3,4,6}, if some full 128-clique assignment with the initial fixed vertices exists, then one exists that in addition has the forced coordinates (c19,1,c19,2,c19,5) = (c35,1,c35,2,c35,6) = (c67,1,c67,2,c67,7) = (s,s+1,s+1) (0-based indices 0,1,4 / 0,1,5 / 0,1,6) and satisfies the Figure-4 ranges: c3 coordinates 3,4 < 2; c19 coordinates 3,4,6 < 3 and coordinate 7 = 1; c35 coordinates 3,4 < 4 and coordinates 5,7 < 3; c67 coordinates 3,4 < 5 and coordinates 5,6 < 4.",
      "at": "2026-12-13T09:55:43Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9479,
+    "at": "2026-12-23T08:15:22Z",
+    "module": "Sub.S9479",
+    "name": "prove_claim_48",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A2693.claim_3": {
    "original": "If one can choose $|S_0|=|S_0prime|=a$, $|S_1|=b$, $|S_2|=c$, and $|S_3|=d$ with $a+c=2^k$, $b+d=2^k$, then $|\\scr S|=a^3+3abc+3acd+c^3=2^{3k}$.",
@@ -8276,8 +8416,46 @@
      "note": "Proposition 6.6 states: \"The maximum size among sets of mutually unbiased weighing matrices of order 16 and weight 9 is 15.\" Max9 16 15 faithfully combines a fifteen-element construction with the exclusion of sixteen elements.",
      "readback": "The largest possible cardinality of a set of mutually unbiased order-sixteen weight-nine weighing matrices is fifteen.",
      "at": "2026-12-14T08:53:16Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 2606,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Because MutUnb9 is hereditary under subsets, HasSet9 16 15 ∧ ¬ HasSet9 16 16 is mathematically equivalent to stating that the maximum size among sets of mutually unbiased weighing matrices of order 16 and weight 9 is 15.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9315,
+    "at": "2026-12-21T18:54:20Z",
+    "module": "Sub.S9315",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A2606.claim_22": {
    "original": "$W_{\\max}(19,9)\\in\\{6,\\dots,27\\}$.",
@@ -31302,29 +31480,9 @@
    "judge": {
     "severity": "轻微",
     "agree": false,
-    "tiebreak": true,
+    "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "Theorem 2.2 is one of the main theorems of the paper (computing the c-differential spectrum of x^((p^n+1)/2) for c = -1 over F_{p^n}, p odd, n >= 1). For eta(-1) = -1, the proof separates b = 1, b = -1, and b != +-1, assigning them multiplicities (p^n+5)/4, (p^n+1)/4, and 2, respectively. However, the theorem omits the boundary condition p^n > 7: when p^n = 7, (p^n+1)/4 = 2 coincides with 2, so _c\\omega_2 is 2 rather than (p^n-3)/4 = 1 (and similarly for p^n = 3, (p^n+5)/4 = 2 coincides with 2). Because Theorem 2.2 itself is a main theorem and its stated formula is false for p^n in {3, 7} without restricting p^n > 7 or merging the colliding terms, this is a substantive error (实质性).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Theorem 2.2 (lines 310–312 of 2210.12249.txt) is one of the main results computing the c-differential spectrum for c = -1, and its printed statement omits small-field boundary handling rather than suffering a mere typo (its proof in lines 376–398 treats {b = 1}, {b = -1}, and {b ≠ ±1 with 2 solutions} as always having distinct solution counts). However, it fails only in the two boundary cases p^n = 3 and p^n = 7 when η(-1) = -1: at p^n = 7 (used in refute_claim_2), (p^n+1)/4 = 2 collides with index 2 so cOmega (-1) 2 = 2 rather than 1; at p^n = 3, (p^n-3)/4 = 0 vanishes and (p^n+5)/4 = 2 gives cOmega (-1) 2 = 1. For all other odd prime powers p^n ∉ {3, 7}, the formula holds verbatim, and Corollary 2.3 remains true even at p^n = 3 and 7. Because it fails only in two finite boundary cases and the paper's main contribution for c = -1 survives intact, this is 轻微 (minor).",
-      "severity": "轻微",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     },
-     {
-      "reason": "Theorem 2.2 (lines 310–312 of 2210.12249.txt) omits small-field boundary handling rather than suffering a mere typo: its proof (lines 376–398) assumes the multiplicities 2, (p^n+1)/4, and (p^n+5)/4 are always distinct and (p^n-3)/4 > 0. However, the formula holds verbatim for all odd prime powers p^n with eta(-1) = 1 and for all p^n > 7 with eta(-1) = -1, failing only in the two finite boundary cases p^n = 3 (where (p^n-3)/4 = 0 and (p^n+5)/4 = 2) and p^n = 7 (where (p^n+1)/4 = 2 collides with index 2, making _c\\omega_2 = 2 rather than 1). Corollary 2.3 still holds at p^n = 3 and 7, no other theorem depends on Theorem 2.2, and the paper's main contribution for c = -1 survives intact; under the severity criteria (failing only in degenerate/boundary cases, and choosing the milder level when between two levels), this is 轻微.",
-      "severity": "轻微",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash",
-      "tiebreak": true
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -31337,8 +31495,9 @@
     },
     "fact": "F₇，a=1,c=−1,F(x)=x⁴ 时，F(x+1)+F(x) 依次为1,3,6,1,6,3,1，实际 ω₀=4、ω₂=2、ω₃=1。F₃ 对应值1,2,1，实际 ω₀=1、ω₁=1、ω₂=1。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
    },
    "publication_reviews": [
     {
@@ -31366,6 +31525,53 @@
       }
      ],
      "previous_fact": "在F_7上取F(x)=x^4与c=-1，η(-1)=-1，实际算得_{-1}ω_2=2，与定理声称的(7-3)/4=1矛盾。"
+    },
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "轻微",
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "Theorem 2.2 is one of the main theorems of the paper (computing the c-differential spectrum of x^((p^n+1)/2) for c = -1 over F_{p^n}, p odd, n >= 1). For eta(-1) = -1, the proof separates b = 1, b = -1, and b != +-1, assigning them multiplicities (p^n+5)/4, (p^n+1)/4, and 2, respectively. However, the theorem omits the boundary condition p^n > 7: when p^n = 7, (p^n+1)/4 = 2 coincides with 2, so _c\\omega_2 is 2 rather than (p^n-3)/4 = 1 (and similarly for p^n = 3, (p^n+5)/4 = 2 coincides with 2). Because Theorem 2.2 itself is a main theorem and its stated formula is false for p^n in {3, 7} without restricting p^n > 7 or merging the colliding terms, this is a substantive error (实质性).",
+        "severity": "实质性",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Theorem 2.2 (lines 310–312 of 2210.12249.txt) is one of the main results computing the c-differential spectrum for c = -1, and its printed statement omits small-field boundary handling rather than suffering a mere typo (its proof in lines 376–398 treats {b = 1}, {b = -1}, and {b ≠ ±1 with 2 solutions} as always having distinct solution counts). However, it fails only in the two boundary cases p^n = 3 and p^n = 7 when η(-1) = -1: at p^n = 7 (used in refute_claim_2), (p^n+1)/4 = 2 collides with index 2 so cOmega (-1) 2 = 2 rather than 1; at p^n = 3, (p^n-3)/4 = 0 vanishes and (p^n+5)/4 = 2 gives cOmega (-1) 2 = 1. For all other odd prime powers p^n ∉ {3, 7}, the formula holds verbatim, and Corollary 2.3 remains true even at p^n = 3 and 7. Because it fails only in two finite boundary cases and the paper's main contribution for c = -1 survives intact, this is 轻微 (minor).",
+        "severity": "轻微",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       },
+       {
+        "reason": "Theorem 2.2 (lines 310–312 of 2210.12249.txt) omits small-field boundary handling rather than suffering a mere typo: its proof (lines 376–398) assumes the multiplicities 2, (p^n+1)/4, and (p^n+5)/4 are always distinct and (p^n-3)/4 > 0. However, the formula holds verbatim for all odd prime powers p^n with eta(-1) = 1 and for all p^n > 7 with eta(-1) = -1, failing only in the two finite boundary cases p^n = 3 (where (p^n-3)/4 = 0 and (p^n+5)/4 = 2) and p^n = 7 (where (p^n+1)/4 = 2 collides with index 2, making _c\\omega_2 = 2 rather than 1). Corollary 2.3 still holds at p^n = 3 and 7, no other theorem depends on Theorem 2.2, and the paper's main contribution for c = -1 survives intact; under the severity criteria (failing only in degenerate/boundary cases, and choosing the milder level when between two levels), this is 轻微.",
+        "severity": "轻微",
+        "provider": "antigravity-flash",
+        "model": "gemini-4-flash",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "Field: F_7^1 (q=7), d=4, c=-1, eta(-1)=-1\nActual c-differential spectrum (non-zero _c omega_i): {0: 4, 2: 2, 3: 1}\nClaimed _c omega_2 = (p^n - 3)/4 = 1\nClaimed special index (p^n + 1)/4 = 2 (collides with i = 2)\nActual _c omega_2 = 2\nCONFIRMED\n",
+       "script": "\"\"\"Independent verification of the counterexample to A3774.claim_2 (Theorem 2.2, arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for d in range(2, int(n**0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef quadratic_char_prime(a: int, p: int) -> int:\n    \"\"\"Quadratic character eta(a) on F_p (p odd prime).\"\"\"\n    a_mod = a % p\n    if a_mod == 0:\n        return 0\n    squares = {(x * x) % p for x in range(1, p)}\n    return 1 if a_mod in squares else -1\n\n\ndef c_ddt(p: int, d: int, c: int, a: int, b: int) -> int:\n    \"\"\"_c Delta_F(a, b) = |{x in F_p : F(x + a) - c * F(x) = b}| for F(x) = x^d.\"\"\"\n    b_mod = b % p\n    count = 0\n    for x in range(p):\n        lhs = (pow((x + a) % p, d, p) - c * pow(x, d, p)) % p\n        if lhs == b_mod:\n            count += 1\n    return count\n\n\ndef c_omega(p: int, d: int, c: int, i: int) -> int:\n    \"\"\"_c omega_i = |{b in F_p : _c Delta_F(1, b) = i}|.\"\"\"\n    return sum(1 for b in range(p) if c_ddt(p, d, c, 1, b) == i)\n\n\ndef main() -> None:\n    p = 7\n    n = 1\n    q = p**n\n    assert is_prime(p) and p != 2 and n >= 1\n\n    d = (q + 1) // 2\n    c = (-1) % p\n    eta_neg1 = quadratic_char_prime(-1, p)\n    assert eta_neg1 == -1, f\"Expected eta(-1) = -1 in F_{p}, got {eta_neg1}\"\n\n    # Compute actual c-differential spectrum for F(x) = x^d, c = -1 over F_7\n    spectrum = {}\n    for i in range(q + 1):\n        w_i = c_omega(p, d, c, i)\n        if w_i > 0:\n            spectrum[i] = w_i\n\n    actual_omega_2 = c_omega(p, d, c, 2)\n    claimed_omega_2 = Fraction(q - 3, 4)\n    claimed_special_index = Fraction(q + 1, 4)\n\n    print(f\"Field: F_{p}^{n} (q={q}), d={d}, c=-1, eta(-1)={eta_neg1}\")\n    print(f\"Actual c-differential spectrum (non-zero _c omega_i): {spectrum}\")\n    print(f\"Claimed _c omega_2 = (p^n - 3)/4 = {claimed_omega_2}\")\n    print(f\"Claimed special index (p^n + 1)/4 = {claimed_special_index} (collides with i = 2)\")\n    print(f\"Actual _c omega_2 = {actual_omega_2}\")\n\n    assert actual_omega_2 == 2\n    assert Fraction(actual_omega_2) != claimed_omega_2\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      "fact": "F₇，a=1,c=−1,F(x)=x⁴ 时，F(x+1)+F(x) 依次为1,3,6,1,6,3,1，实际 ω₀=4、ω₂=2、ω₃=1。F₃ 对应值1,2,1，实际 ω₀=1、ω₁=1、ω₂=1。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
     }
    ]
   },
@@ -31870,29 +32076,9 @@
    "judge": {
     "severity": "轻微",
     "agree": false,
-    "tiebreak": true,
+    "tiebreak": false,
     "single": false,
-    "reasons": [
-     {
-      "reason": "In Lemma 5 (`\\label{ZCP_2}`, line 470 of the paper), the authors switched the array indexing from $(i,g)$ (used in Corollary 1) to $(g,i)$ (giving a $((2^n, L_1), (2^n, Z_1))$-ZCAP), but left an index-swap typo on the right-hand side of $t_{g,i}$: they wrote $t_{g,i} = s_{i,g} + \\frac{q}{2} g_{\\pi_2(1)}$ instead of $t_{g,i} = s_{g,i} + \\frac{q}{2} g_{\\pi_2(1)}$. The Lean counterexample (`refute_claim_7`) directly exploits `sL5 ... i.val g.val` in the definition of `tTab7`. With $s_{g,i}$ in place of $s_{i,g}$, the intended statement follows directly from Corollary 1 and holds. Moreover, the main Theorem 2 does not depend on Lemma 5.",
-      "severity": "笔误",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "reason": "Lemma 5 (\\label{ZCP_2}, claim_7) has two errors: (1) an index-swap typo t_{g,i} = s_{i,g} + (q/2)g_{\\pi_2(1)} instead of s_{g,i} + (q/2)g_{\\pi_2(1)} (which refute_claim_7 triggers at q=2), and (2) an intended algebraic error v'_l = (1 - 2 i_{\\pi_1(1)}) v_l (from miscomputing -(\\overleftarrow{d}_g + c_g) on line 469 as having 2\\sum v_l g_l when the v_l g_l terms cancel, so v'_l should be v_l), plus a missing constant +v_0. Even after fixing s_{i,g} -> s_{g,i} (and +v_0), the author's intended Lemma 5 remains false for q >= 4 (e.g., q=4, n=2, m=2, t'=1, v=0, \\pi_1=(2,1), \\pi_2=id, p=0, v_0=0, v_1=1, v_2=0 gives aacf2 at (1,1) = 8i != 0), ruling out '笔误'. However, Lemma 5 is a specialization of Corollary 1 only referenced in Remark 1; neither Theorem 1, Corollary 1, nor Theorem 2 (whose proof in Section 3.2 is direct and cites only Lemma 4 and Lemma 6, though Theorem 2 independently fails in claim_9 for the same algebraic mistake) relies on Lemma 5. Thus A3787.claim_7 is '轻微'.",
-      "severity": "轻微",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     },
-     {
-      "reason": "Lemma 5 (`\\label{ZCP_2}`, lines 451–476) has both an index-swap typo (`t_{g,i} = s_{i,g} + \\frac{q}{2}g_{\\pi_2(1)}` on line 470) and an intended algebraic error: the authors define `v'_l = (1 - 2 i_{\\pi_1(1)}) v_l` on line 474 (and omit `+ v_0` on lines 467–468) because of a miscalculation recorded on line 469 (`-(\\overleftarrow{d}_g + c_g) = \\frac{q}{2}(n + g_{\\pi_2(n)}) + 2\\sum_{l=1}^n v_l g_l + \\sum_{l=1}^n v_l + 2v_0`), whereas the `\\sum_{l=1}^n v_l g_l` terms cancel in `\\overleftarrow{d}_g + c_g` so the coefficient should be `v_l`. Even after fixing `s_{i,g}` to `s_{g,i}` (and restoring `+ v_0`), Lemma 5 fails for `q >= 4` (verified for `q=4, n=2, m=2, t'=1, v=0, \\pi_1=(2,1), \\pi_2=\\mathrm{id}, p=0, v_0=0, v_1=1, v_2=0`, where the autocorrelation sum at shift `(1, 1)` is `8j \\neq 0`), ruling out `笔误`. However, Lemma 5 is a specialization of Corollary 1 only referenced in Remark 1 (line 479); neither Theorem 1, Corollary 1, nor Theorem 2 (Section 3.2, which proceeds via Lemma 6 and Lemma 4) depends on Lemma 5. Hence `A3787.claim_7` is `轻微`.",
-      "severity": "轻微",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash",
-      "tiebreak": true
-     }
-    ],
+    "reasons": [],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -31905,8 +32091,9 @@
     },
     "fact": "当q=2,n=1,m=2,t'=1,v=0且π₁交换1,2时，按引理5公式构造的2×3阵列在位移(-1,0)处自相关和为2而非0，不构成((2,3),(2,2))-ZCAP。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:24:37Z"
+    "passed": false,
+    "publish_at": "2026-12-16T13:24:37Z",
+    "independence_pending": true
    },
    "publication_reviews": [
     {
@@ -31936,6 +32123,53 @@
        "evidence": "反例取 q=2, n=1, m=2, t'=1, v=0, π₁=(1 2), π₂=id, p≡0, v_l≡0，此时阵列尺寸为 2^n×L₁ = 2×3，i=2 已超出第一维索引范围 [0,2)。Lean 中 sL5(2,0)=0, sL5(2,1)=1 系越界截断计算的结果，由此得出 tTab7 = [[0,0,0],[0,1,0]] 并在位移 (1,0) 处自相关和为 2。若按引理 5 数学本意取 t_{g,i} = s_{g,i} + (q/2)g_{π₂(1)}，则 s=[[0,1,0],[0,0,0]], t=[[0,1,0],[1,1,1]]，在 (1,0)、(0,1)、(1,±1) 处二维自相关和分别为 1+(−1)=0、0+0=0、0+0=0，确为 ((2,3),(2,2))-ZCAP。"
       }
      ]
+    },
+    {
+     "at": "2026-12-22T16:35:50Z",
+     "kind": "independence",
+     "previous_display_severity": "轻微",
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "reason": "In Lemma 5 (`\\label{ZCP_2}`, line 470 of the paper), the authors switched the array indexing from $(i,g)$ (used in Corollary 1) to $(g,i)$ (giving a $((2^n, L_1), (2^n, Z_1))$-ZCAP), but left an index-swap typo on the right-hand side of $t_{g,i}$: they wrote $t_{g,i} = s_{i,g} + \\frac{q}{2} g_{\\pi_2(1)}$ instead of $t_{g,i} = s_{g,i} + \\frac{q}{2} g_{\\pi_2(1)}$. The Lean counterexample (`refute_claim_7`) directly exploits `sL5 ... i.val g.val` in the definition of `tTab7`. With $s_{g,i}$ in place of $s_{i,g}$, the intended statement follows directly from Corollary 1 and holds. Moreover, the main Theorem 2 does not depend on Lemma 5.",
+        "severity": "笔误",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "reason": "Lemma 5 (\\label{ZCP_2}, claim_7) has two errors: (1) an index-swap typo t_{g,i} = s_{i,g} + (q/2)g_{\\pi_2(1)} instead of s_{g,i} + (q/2)g_{\\pi_2(1)} (which refute_claim_7 triggers at q=2), and (2) an intended algebraic error v'_l = (1 - 2 i_{\\pi_1(1)}) v_l (from miscomputing -(\\overleftarrow{d}_g + c_g) on line 469 as having 2\\sum v_l g_l when the v_l g_l terms cancel, so v'_l should be v_l), plus a missing constant +v_0. Even after fixing s_{i,g} -> s_{g,i} (and +v_0), the author's intended Lemma 5 remains false for q >= 4 (e.g., q=4, n=2, m=2, t'=1, v=0, \\pi_1=(2,1), \\pi_2=id, p=0, v_0=0, v_1=1, v_2=0 gives aacf2 at (1,1) = 8i != 0), ruling out '笔误'. However, Lemma 5 is a specialization of Corollary 1 only referenced in Remark 1; neither Theorem 1, Corollary 1, nor Theorem 2 (whose proof in Section 3.2 is direct and cites only Lemma 4 and Lemma 6, though Theorem 2 independently fails in claim_9 for the same algebraic mistake) relies on Lemma 5. Thus A3787.claim_7 is '轻微'.",
+        "severity": "轻微",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       },
+       {
+        "reason": "Lemma 5 (`\\label{ZCP_2}`, lines 451–476) has both an index-swap typo (`t_{g,i} = s_{i,g} + \\frac{q}{2}g_{\\pi_2(1)}` on line 470) and an intended algebraic error: the authors define `v'_l = (1 - 2 i_{\\pi_1(1)}) v_l` on line 474 (and omit `+ v_0` on lines 467–468) because of a miscalculation recorded on line 469 (`-(\\overleftarrow{d}_g + c_g) = \\frac{q}{2}(n + g_{\\pi_2(n)}) + 2\\sum_{l=1}^n v_l g_l + \\sum_{l=1}^n v_l + 2v_0`), whereas the `\\sum_{l=1}^n v_l g_l` terms cancel in `\\overleftarrow{d}_g + c_g` so the coefficient should be `v_l`. Even after fixing `s_{i,g}` to `s_{g,i}` (and restoring `+ v_0`), Lemma 5 fails for `q >= 4` (verified for `q=4, n=2, m=2, t'=1, v=0, \\pi_1=(2,1), \\pi_2=\\mathrm{id}, p=0, v_0=0, v_1=1, v_2=0`, where the autocorrelation sum at shift `(1, 1)` is `8j \\neq 0`), ruling out `笔误`. However, Lemma 5 is a specialization of Corollary 1 only referenced in Remark 1 (line 479); neither Theorem 1, Corollary 1, nor Theorem 2 (Section 3.2, which proceeds via Lemma 6 and Lemma 4) depends on Lemma 5. Hence `A3787.claim_7` is `轻微`.",
+        "severity": "轻微",
+        "provider": "antigravity-flash",
+        "model": "gemini-4-flash",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": true,
+       "output": "s_arr = [[0, 1, 0], [0, 0, 0]]\nt_arr = [[0, 0, 0], [0, 1, 0]]\nZCAP failed at shift (-1, 0): rho(S; u) + rho(T; u) = 2 != 0\nCONFIRMED\n",
+       "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A3787.claim_7 (Lemma 5, arXiv:2107.11599v1).\"\"\"\n\nfrom __future__ import annotations\n\nimport cmath\nimport math\n\n\ndef xi(q: int, val: int) -> complex:\n    \"\"\"q-th primitive root of unity xi^val = exp(2*pi*i*val/q).\"\"\"\n    return cmath.exp(2j * math.pi * (val % q) / q)\n\n\ndef bit(m: int, x: int, l: int) -> int:\n    \"\"\"l-th bit (1-indexed, MSB first) of x in m-bit representation: x = sum_{l=1}^m x_l 2^{m-l}.\"\"\"\n    return (x >> (m - l)) & 1\n\n\ndef accf_1d(A: list[complex], B: list[complex], u: int) -> complex:\n    \"\"\"1-D aperiodic cross-correlation rho(A, B; u) per Definition 1.\"\"\"\n    L = len(A)\n    assert len(B) == L\n    if 0 <= u < L:\n        return sum(A[i + u] * B[i].conjugate() for i in range(L - u))\n    if -L < u < 0:\n        return sum(A[i] * B[i - u].conjugate() for i in range(L + u))\n    return 0j\n\n\ndef is_zcp(A: list[complex], B: list[complex], Z: int, tol: float = 1e-9) -> bool:\n    \"\"\"Check whether (A, B) is an (L, Z)-ZCP per Definition 2.\"\"\"\n    L = len(A)\n    if len(B) != L or Z > L:\n        return False\n    if abs((accf_1d(A, A, 0) + accf_1d(B, B, 0)) - 2 * L) > tol:\n        return False\n    for u in range(-(Z - 1), Z):\n        if u == 0:\n            continue\n        if abs(accf_1d(A, A, u) + accf_1d(B, B, u)) > tol:\n            return False\n    return True\n\n\ndef aacf_2d(C: list[list[complex]], u1: int, u2: int) -> complex:\n    \"\"\"2-D aperiodic autocorrelation rho(C; u1, u2) per Definition 4.\"\"\"\n    L1 = len(C)\n    L2 = len(C[0])\n    if 0 <= u1 < L1 and 0 <= u2 < L2:\n        return sum(\n            C[i + u1][g + u2] * C[i][g].conjugate()\n            for i in range(L1 - u1)\n            for g in range(L2 - u2)\n        )\n    if 0 <= u1 < L1 and -L2 < u2 < 0:\n        return sum(\n            C[i + u1][g] * C[i][g - u2].conjugate()\n            for i in range(L1 - u1)\n            for g in range(L2 + u2)\n        )\n    if -L1 < u1 < 0 and 0 <= u2 < L2:\n        return sum(\n            C[i][g + u2] * C[i - u1][g].conjugate()\n            for i in range(L1 + u1)\n            for g in range(L2 - u2)\n        )\n    if -L1 < u1 < 0 and -L2 < u2 < 0:\n        return sum(\n            C[i][g] * C[i - u1][g - u2].conjugate()\n            for i in range(L1 + u1)\n            for g in range(L2 + u2)\n        )\n    return 0j\n\n\ndef check_zcap(\n    C: list[list[complex]], D: list[list[complex]], Z1: int, Z2: int, tol: float = 1e-9\n) -> tuple[bool, tuple[int, int] | None, complex | None]:\n    \"\"\"Check whether (C, D) is an ((L1, L2), (Z1, Z2))-ZCAP per Definition 5.\"\"\"\n    L1 = len(C)\n    L2 = len(C[0])\n    assert len(D) == L1 and len(D[0]) == L2\n    val0 = aacf_2d(C, 0, 0) + aacf_2d(D, 0, 0)\n    if abs(val0 - 2 * L1 * L2) > tol:\n        return False, (0, 0), val0\n    for u1 in range(-(Z1 - 1), Z1):\n        for u2 in range(-(Z2 - 1), Z2):\n            if (u1, u2) == (0, 0):\n                continue\n            val = aacf_2d(C, u1, u2) + aacf_2d(D, u1, u2)\n            if abs(val) > tol:\n                return False, (u1, u2), val\n    return True, None, None\n\n\ndef main() -> None:\n    # Counterexample parameters from Audit.A3787.refute_claim_7\n    q = 2\n    n = 1\n    m = 2\n    t_prime = 1\n    v = 0\n    d_alpha = {}  # sum_{alpha=t'+1}^{m-1} is empty since t'+1=2 > m-1=1\n\n    assert q > 0 and q % 2 == 0\n    assert 1 <= n and 0 <= v < t_prime < m\n\n    L1 = 2 ** (m - 1) + sum(d_alpha.get(a, 0) * (2 ** (a - 1)) for a in range(t_prime + 1, m)) + 2**v\n    Z1 = 2 ** (t_prime - 1) + 2**v\n    assert L1 == 3 and Z1 == 2\n\n    # Permutations (1-indexed): pi1 swaps 1 and 2; pi2 is identity on {1}\n    pi1 = {1: 2, 2: 1}\n    pi2 = {1: 1}\n\n    p = {k: 0 for k in range(m + 1)}\n    vv = {l: 0 for l in range(n + 1)}\n\n    # Binary (L1, Z1)-ZCP (a, b) per Lemma 5\n    a_seq = [\n        (\n            sum(bit(m, i, pi1[k]) * bit(m, i, pi1[k + 1]) for k in range(1, t_prime))\n            + sum(p[k] * bit(m, i, k) for k in range(1, m + 1))\n            + p[0]\n        )\n        % 2\n        for i in range(L1)\n    ]\n    b_seq = [(a_seq[i] + bit(m, i, pi1[1])) % 2 for i in range(L1)]\n\n    A = [xi(2, x) for x in a_seq]\n    B = [xi(2, x) for x in b_seq]\n    assert a_seq == [0, 0, 0]\n    assert b_seq == [0, 1, 0]\n    assert is_zcp(A, B, Z1), \"(a, b) must be a binary (3, 2)-ZCP\"\n\n    # q-ary GDJ (GCP) (c, d) of length 2^n per Lemma 5\n    c_seq = [\n        (\n            (q // 2) * sum(bit(n, g, pi2[l]) * bit(n, g, pi2[l + 1]) for l in range(1, n))\n            + sum(vv[l] * bit(n, g, l) for l in range(1, n + 1))\n            + vv[0]\n        )\n        % q\n        for g in range(2**n)\n    ]\n    d_seq = [(c_seq[g] + (q // 2) * bit(n, g, pi2[1])) % q for g in range(2**n)]\n\n    C_seq = [xi(q, x) for x in c_seq]\n    D_seq = [xi(q, x) for x in d_seq]\n    assert is_zcp(C_seq, D_seq, 2**n), \"(c, d) must be a q-ary GCP of length 2^n\"\n\n    # Lemma 5 formula for s_{g, i}\n    def s_formula(g: int, i: int) -> int:\n        i_pi1_1 = bit(m, i, pi1[1])\n        term1 = (q // 2) * sum(bit(n, g, pi2[l]) * bit(n, g, pi2[l + 1]) for l in range(1, n))\n        term2 = sum((1 - 2 * i_pi1_1) * vv[l] * bit(n, g, l) for l in range(1, n + 1))\n        term3 = (q // 2) * bit(n, g, pi2[n]) * i_pi1_1\n        term4 = (q // 2) * sum(bit(m, i, pi1[k]) * bit(m, i, pi1[k + 1]) for k in range(1, t_prime))\n        term5 = ((q // 2) * n - 2 * vv[0] - sum(vv[l] for l in range(1, n + 1))) * i_pi1_1\n        term6 = sum((q // 2) * p[k] * bit(m, i, k) for k in range(1, m + 1))\n        term7 = (q // 2) * p[0]\n        return (term1 + term2 + term3 + term4 + term5 + term6 + term7) % q\n\n    # Paper's exact Lemma 5 statement: t_{g, i} = s_{i, g} + (q/2) g_{pi2(1)}\n    s_arr = [[s_formula(g, i) for i in range(L1)] for g in range(2**n)]\n    t_arr = [\n        [(s_formula(i, g) + (q // 2) * bit(n, g, pi2[1])) % q for i in range(L1)]\n        for g in range(2**n)\n    ]\n\n    assert s_arr == [[0, 1, 0], [0, 0, 0]]\n    assert t_arr == [[0, 0, 0], [0, 1, 0]]\n\n    S = [[xi(q, val) for val in row] for row in s_arr]\n    T = [[xi(q, val) for val in row] for row in t_arr]\n\n    ok, bad_shift, bad_val = check_zcap(S, T, 2**n, Z1)\n    assert not ok, \"Expected ZCAP property to fail for Lemma 5 counterexample\"\n    assert bad_shift is not None and bad_val is not None\n\n    print(f\"s_arr = {s_arr}\")\n    print(f\"t_arr = {t_arr}\")\n    print(f\"ZCAP failed at shift {bad_shift}: rho(S; u) + rho(T; u) = {bad_val.real:.6g} != 0\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+      },
+      "fact": "当q=2,n=1,m=2,t'=1,v=0且π₁交换1,2时，按引理5公式构造的2×3阵列在位移(-1,0)处自相关和为2而非0，不构成((2,3),(2,2))-ZCAP。",
+      "at": "2026-12-16T13:24:37Z",
+      "passed": true,
+      "publish_at": "2026-12-16T13:24:37Z"
+     },
+     "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
     }
    ]
   },
@@ -32857,8 +33091,46 @@
      "note": "Paper: \"there exist unique linearized polynomials $q_L(x)$, $q_R(x)$, $r_L(x)$ and $r_R(x)$ such that $a(x) = q_L(x) \\otimes b(x) + r_L(x) = b(x) \\otimes q_R(x) + r_R(x)$, where $r_L(x) \\equiv 0$ or $\\deg(r_L(x)) < \\deg(b(x))$\". The Lean splits this into two independent ∃! statements, which is equivalent, and `qr.1.comp b` / `b.comp qr.1` correctly realise q_L⊗b and b⊗q_R (Mathlib `p.comp q = p(q)`). The paper's alternative \"r ≡ 0\" is not lost: with b ≠ 0, `Polynomial.degree 0 = ⊥ < b.degree`, so the single strict inequality covers the zero remainder. The explicit b ≠ 0 matches the RDiv input condition \"with $b(x) \\not\\equiv 0$\"; [Fintype F] makes F = F_{q^m} as in the paper.",
      "readback": "For any finite field R (playing F_q) and any finite extension field F of R, and any two linearized polynomials a, b over F (i.e. sums of monomials a_i x^{q^i} with q = |R|) with b ≠ 0, there is exactly one pair (q_L, r_L) of linearized polynomials with a = q_L(b(x)) + r_L and deg r_L < deg b, and exactly one pair (q_R, r_R) of linearized polynomials with a = b(q_R(x)) + r_R and deg r_R < deg b.",
      "at": "2026-12-14T22:09:35Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3804,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Both left (`a = qr.1.comp b + qr.2`) and right (`a = b.comp qr.1 + qr.2`) divisions are proved with `∃!` (existence and uniqueness) of linearized quotient-remainder pairs. In Mathlib `WithBot ℕ`, `qr.2.degree < b.degree` for `b ≠ 0` is strictly equivalent to `r = 0 ∨ deg(r) < deg(b)`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9219,
+    "at": "2026-12-21T11:48:50Z",
+    "module": "Sub.S9219",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+    ]
+   }
   },
   "A3804.claim_28": {
    "original": "Q(x,y) = Q_x(x) + Q_y(y), \\mbox{ such that }\nQ(x_i,y_i) = 0 \\mbox { for } i=1,\\ldots,r,\n\\label{eqn:defQ}\n\\end{equation}\nwhere $Q_x(x)$ is a linearized polynomial over $\\F_{q^m}$\nof degree at most $q^{\\tau-1}$\nand $Q_y(y)$ is a linearized\npolynomial over $\\F_{q^m}$ of degree at most $q^{\\tau-k}$.\nAlthough $Q(x,y)$ is chosen to interpolate only a basis\nfor $U$,\nsince $Q(x,y)$ is a linearized polynomial, it follows that\nin fact $Q(x,y)=0$ for all $(x,y) \\in U$.\n\nWe note that (\\ref{eqn:defQ}) defines a homogeneous system\nof $r$ equations in $2\\tau-k+1$ unknown coefficients.  This system\nhas a nonzero solution when it is under-determined, i.e., when\n\\begin{equation}\nr = \\ell- \\rho + t < 2\\tau - k + 1.\n\\label{eqn:deccon1}\n\\end{equation}\n",
@@ -33614,8 +33886,46 @@
      "note": "Paper: \"the condition (\\ref{xtlx}) also implies \\[ \\forall x\\in\\R^n\\quad \\frac{1}{1+\\epsilon}x^TL^{+}x\\le x^T\\tilde{L}^{+}x\\le \\frac{1}{1-\\epsilon}x^TL^{+}x,\\] where $L^{+}$ is the pseudoinverse of $L$.\" The implication direction, the two-sided non-strict bounds and the constants 1/(1±ε) are exactly as printed; grMoorePenrose encodes the four Penrose conditions, so P, Q really are L^+, L̃^+. The added ε < 1 is needed for 1/(1-ε) not to become the Lean junk value 1/0 = 0 (the printed remark is only meaningful there), and requiring H connected is already forced by the hypothesis with G connected and ε < 1, so nothing is lost.",
      "readback": "For every n, connected graphs G, H with Moore–Penrose pseudoinverses P, Q of their Laplacians, and every ε with 0 ≤ ε < 1, if (1-ε)x^T L x ≤ x^T L̃ x ≤ (1+ε)x^T L x for all x, then for all x, (1/(1+ε))x^T P x ≤ x^T Q x ≤ (1/(1-ε))x^T P x.",
      "at": "2026-12-14T22:36:54Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 3808,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added minimal non-degeneracy guard eps < 1 (and generalized lower bound to 0 <= eps) to prevent division by zero in 1/(1-eps), whereas Theorem 1 states 1/sqrt(n) < eps <= 1.；Explicitly included grGraphConnected G (with 0 < n) and grGraphConnected H (the latter is redundant given grGraphConnected G, 0 <= eps < 1, and the spectral bound) to reflect Section 2.1's standing connectivity assumption.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added minimal non-degeneracy guard eps < 1 (and generalized lower bound to 0 <= eps) to prevent division by zero in 1/(1-eps), whereas Theorem 1 states 1/sqrt(n) < eps <= 1.",
+      "Explicitly included grGraphConnected G (with 0 < n) and grGraphConnected H (the latter is redundant given grGraphConnected G, 0 <= eps < 1, and the spectral bound) to reflect Section 2.1's standing connectivity assumption."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 9385,
+    "at": "2026-12-22T02:06:33Z",
+    "module": "Sub.S9385",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A3770s56.claim_1": {
    "original": "Since $G$ is subregular, it has either a single vertex of degree $\\Delta$ or a single vertex of degree $\\delta$."
@@ -38478,7 +38788,23 @@
      "readback": "从 Lean 命题读回（Quadratic model (3.15) and simulation signal · p.14 · aos183_xiv.tex lines 990-1011）：lsrPairs.length = 45 ∧ lsrSquares.length = 9 ∧ 10 + lsrPairs.length + lsrSquares.length = 64 ∧ (∀ j : Fin 10, lsrQuad ⟨j.val,by omega⟩ = lsrDiab j) ∧ rqPath lsrMode.ordinary lsrDiab lsrResp fun P => rqPath lsrMode.lasso lsrDiab lsrResp fun Q => rqPath lsrMode.stage lsrDiab lsrResp fun R => 10 ≤ P.L ∧ 10 ≤ Q.L ∧ 10 ≤ R.L ∧ let μ := lsrFit lsrDiab (P.b 10) let ε := lsrResp - μ let d := lsrLoss μ + lsrLoss ε μ = lsrFit lsrDiab (Q.b 10) ∧ μ = lsrFit lsrDiab (R.b 10) ∧ 0 < d ∧ lsrLoss μ / d ∈ Set.Ico (4155/10000 : ℝ) (4 …",
      "at": "2026-12-17T14:03:40Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 9407,
+    "at": "2026-12-22T08:16:05Z",
+    "module": "Sub.S9407",
+    "name": "refute_claim_46",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A4038.claim_56": {
    "original": "Let $\\widehat \\bmu = g({\\bf y})$ represent a formula for estimating\n$\\bmu$ from the data vector ${\\bf y}$. Here, as usual in regression\nsituations, we are considering the covariate vectors ${\\bf x}_1, {\\bf\n  x}_2, \\ldots, {\\bf x}_m$ fixed at their observed values. We assume\nthat given the ${\\bf x}$'s, ${\\bf y}$ is generated according to an\nhomoskedastic model\n\\begin{equation}\\label{eqn4.1}\n{\\bf y} \\sim (\\bmu, \\sigma^2 {\\bf I}),\n\\end{equation}\nmeaning that the components $y_i$ are uncorrelated, with mean\n$\\mu_i$ and variance $\\sigma^2$. Taking expectations in the identity\n\\begin{equation}\\label{eqn4.2}\n(\\widehat \\mu_i - \\mu_i)^2 = (y_i - \\widehat \\mu_i)^2 - (y_i -\n\\mu_i)^2 + 2 (\\widehat \\mu_i - \\mu_i) (y_i - \\mu_i),\n\\end{equation}\nand summing over $i$, yields\n\\begin{equation}\\label{eqn4.3}\nE\\biggl\\{ \\frac{\\Vert \\widehat \\bmu - \\bmu \\Vert^2}{\\sigma^2} \\biggr\\} =\nE \\biggl\\{ \\frac{\\Vert {\\bf y}-\\widehat \\bmu \\Vert^2}{\\sigma^2} - n\n\\biggr\\} + 2 \\sum_{i=1}^n \\frac{\\cov (\\widehat \\mu_i, y_i)}{\\sigma^2}.\n\\end{equation}",
@@ -39237,6 +39563,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A4062.claim_2 states only the listed values of `cOmega`, whereas Audit.A4062s2.claim_1 additionally imposes `∀ i, i ≠ 0 → i ≠ 1 → i ≠ (q+3)/4 → ω i = 0` and `∀ i, i ≠ 0 → i ≠ 2 → i ≠ (q+1)/4 → i ≠ (q+5)/4 → ω i = 0`. (The use of `cOmega (-1)` versus `(x+1)^d + x^d`, and `eta (-1)` versus `IsSquare (-1)`, are otherwise equivalent.)",
+      "why": "The paper defines the spectrum as the multiset `{cω_i : 0 ≤ i ≤ cΔ_F and cω_i > 0}` and says `the spectrum is` the listed entries, so it excludes any other positive `cω_i`; only the second statement records that exclusion. This is not redundant at the printed repeated index, e.g. `p^n=7` makes `(p^n+1)/4=2`, so the second version preserves the printed index behavior while the first can admit an extra nonzero entry.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "equivalent": true,
+      "matches": "both",
+      "difference": "",
+      "why": "Both Lean statements are literally equivalent (both are False) because Theorem 2.2 says \"(for p odd), over \\F_{p^n}, n\\geq 1\" with \"_c\\omega_2 = (p^n-3)/4\" and \"_c\\omega_{(p^n+5)/4} = 1\" when \\eta(-1)=-1, which at p=3, n=1 (K=ZMod 3) simultaneously asserts \\omega_2 = 0 and \\omega_2 = 1 in both versions (even though Audit.A4062s2.claim_1 additionally states that all unlisted \\omega_i equal 0, which matches the definition of spectrum as all \\omega_i > 0 and also makes the pointwise statements differ at q=7).",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     }
+    ],
+    "at": "2026-12-22T11:13:59Z",
+    "rule": 2
    }
   },
   "A4068.claim_4": {
@@ -40159,7 +40508,23 @@
      "readback": "For every finite field F and all nonempty finite subsets A and B of F, there exists a nonzero element ξ ∈ F such that min(|A| * |B| / 2, |F| / 10) ≤ |A + ξ * B|.",
      "at": "2026-12-17T04:05:27Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9331,
+    "at": "2026-12-21T20:18:28Z",
+    "module": "Sub.S9331",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A4247.claim_20": {
    "original": "Lemma 8.4. There is a map \\Pi from lines l^{\\prime}_{*} in L^{\\prime\\prime}_{*} to points \\Pi(l^{\\prime}_{*}) in the plane F^{2} , and a map \\Lambda from lines l in H^{\\prime} to lines \\Lambda(l) in the plane F^{2} , with the following properties: • \\Pi is injective on L^{\\prime\\prime}_{*} . • For each line {\\bf l} in F^{2} , the fiber \\Lambda^{-1}({\\bf l}) has cardinality at most |F|^{1/2+C\\varepsilon} . • If (l^{\\prime}_{*},l)\\in L^{\\prime\\prime}_{*}\\times H^{\\prime} is such that l\\in\\tilde{H}(l^{\\prime}_{*}) , then the point \\Pi(l^{\\prime}_{*}) lies on the line \\Lambda(l) .",
@@ -41494,6 +41859,29 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "first quantifies over a graph G with 4 ≤ |V|, u : V, j : ℕ, 1 ≤ j, and exceptional G u j (j-1) (which implies j ≤ n - 2 and that n * j is odd by the handshaking lemma), whereas second drops the graph entirely and quantifies over n k : ℕ with 4 ≤ n, 2 ≤ k, and k ≤ n - 2. Both preserve the printed misprint + 2*k + 1 (instead of + 2*k - 1).",
+      "why": "The displayed identity appears inside the case where G is a subregular graph of order n ≥ 4 with a single vertex of degree δ = k - 1 and all others of degree Δ = k, with δ ≥ 1 (line 580, so k ≥ 2) and k ≤ n - 2 (line 647). Both Lean versions faithfully keep the printed misprint + 2*k + 1 (making both false), but each omits a different part of the paper's context: first keeps G and exceptional G u j (j-1) yet weakens k ≥ 2 to 1 ≤ j (allowing δ = 0, contradicting line 580), while second captures 4 ≤ n, 2 ≤ k, and k ≤ n - 2 yet omits the graph G and exceptional assumption (which also implies n * k is odd).",
+      "provider": "local-helium",
+      "model": "gemini-4-helium-medium"
+     },
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "The first statement quantifies over a graph with one vertex of degree j−1 and every other vertex of degree j. The second instead quantifies over integers n and k with 4 ≤ n and 2 ≤ k ≤ n−2; it has no graph or degree hypotheses.",
+      "why": "The printed expression is the calculation of P(c) in the case where there is a single vertex of degree δ, with k denoting the maximum degree. The stated setup gives n ≥ 4 and k ≤ n−2, but does not require k ≥ 2; it allows k=1. The first has the matching degree pattern but writes j for the printed k and imposes no printed lower bound k≥2. The second uses the matching numeric bounds except for that added lower bound and omits the degree-pattern hypothesis. Neither reproduces the printed hypotheses.",
+      "provider": "local-codex",
+      "model": "gpt-6-luna"
+     }
+    ],
+    "at": "2026-12-22T12:23:00Z",
+    "rule": 2
    }
   },
   "A4299.claim_34": {
@@ -43891,12 +44279,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5121.claim_29": {
@@ -44252,12 +44634,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5169.claim_39": {
@@ -44300,12 +44676,6 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5169.claim_54": {
@@ -47508,12 +47878,6 @@
     "at": "2026-12-20T09:05:30Z",
     "passed": true,
     "publish_at": "2026-12-20T09:05:30Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
    }
   },
   "A5570.claim_68": {
@@ -47822,7 +48186,23 @@
      "readback": "从 Lean 命题读回（Theorem 2.1）：(∀ (p n a : ℕ), p.Prime → 0 < n → 0 < a → ¬ p ∣ n → ∀ I : Ideal (CycR p a n), (I = ⊥ ∨ I = ⊤ ∨ I.IsPrime) ↔ I = ⊥ ∨ I = ⊤ ∨ ∃ π : Polynomial (ZMod (p ^ a)), π.Monic ∧ Irreducible π ∧ π ∣ X ^ n - 1 ∧ I = Ideal.span {Ideal.Quotient.mk _ π, Ideal.Quotient.mk _ (C (p : ZMod (p ^ a)))}) ∧ (∀ (p n : ℕ) [Fact p.Prime], 0 < n → ¬ p ∣ n → ∀ I : Ideal (CycRinf p n), (I = ⊥ ∨ I = ⊤ ∨ I.IsPrime) ↔ I = ⊥ ∨ I = ⊤ ∨ (∃ π : Polynomial (PadicInt p), π.Monic ∧ Irreducible π ∧ π ∣ X ^ n - 1 ∧ I = Ideal.span {Ideal.Quotient.mk _ π}) ∨ …",
      "at": "2026-12-18T03:26:34Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9319,
+    "at": "2026-12-21T19:21:44Z",
+    "module": "Sub.S9319",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A5825.claim_2": {
    "original": "Let $\\mathcal R$ be a merging $\\ell$-vertex rule for some $\\ell\\ge2$. For each $n$, let $(G(m))_{m\\ge0}=(G_n^{\\mathcal R}(m))_{m\\ge0}$ be the random sequence of graphs on $\\{1,2,\\ldots,n\\}$ associated to $\\mathcal R$. For each $\\eps>0$ there is a $K=K(\\eps,\\ell)$ such that $\\Pr(\\forall m\\dvtx N_{\\ge K}(m) < L_1(m)+\\eps n) \\to1$ as $n\\to\\infty$.",
@@ -49707,7 +50087,23 @@
      "readback": "上述函数在非负实数域上的反函数在0取0，在 [0,1) 连续严格递增，并在参数由左趋于1时趋于正无穷。",
      "at": "2026-12-20T09:01:57Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9254,
+    "at": "2026-12-21T13:51:35Z",
+    "module": "Sub.S9254",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A7559.claim_1": {
    "original": "Theorem 3.1 ([11]) Let G be a graph on n vertices with m edges, then √(2m) ≤ LEL(G) ≤ √(2m). The first equality is attained if and only if G ≅ K̄_n or K2 ∪ (n−2)K1, and the second equality is attained if and only if G ≅ rK2 ∪ (n−2r)K1, where 0 ≤ r ≤ ⌊n/2⌋.",
@@ -49749,7 +50145,23 @@
      "readback": "原文构造 P 的整数点 y 如某坐标绝对值≥2，则 y 不可行。",
      "at": "2026-12-20T09:24:08Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9373,
+    "at": "2026-12-22T01:47:57Z",
+    "module": "Sub.S9373",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A7572.claim_11": {
    "original": "If every c(n,k)-element subsystem has more than k integer solutions then so does the full system.",
@@ -49763,7 +50175,23 @@
      "readback": "任意 n,k 存在常数 c；若每个恰有 c 条约束的子系统都具有超过 k 个整数解，则整体有超过 k 个整数解。",
      "at": "2026-12-20T09:24:08Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 9363,
+    "at": "2026-12-21T23:54:26Z",
+    "module": "Sub.S9363",
+    "name": "refute_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A7604.claim_4": {
    "original": "\\begin{align}\\label{eq-21} \\mathbf{s}_n^p = \\mathbf{s}_{n,0}^p|(\\mathbf{s}_{n,0}^p\\oplus d_1)|\\cdots|(\\mathbf{s}_{n,0}^p\\oplus d_{q^v-1}) \\end{align} where $d_i\\in\\mathbb{Z}_q$. ... \\begin{align} \\label{eq-22}\\mathbf{s}_n^{r} = \\mathbf{s}_{n,0}^{r}|(\\mathbf{s}_{n,0}^{r}\\oplus x_1)|\\cdots|(\\mathbf{s}_{n,0}^{r}\\oplus x_{q^v-1}),\\\\ \\label{eq-23}\\mathbf{s}_n^{t} = \\mathbf{s}_{n,0}^{t}|(\\mathbf{s}_{n,0}^{t}\\oplus y_1)|\\cdots|(\\mathbf{s}_{n,0}^{t}\\oplus y_{q^v-1}), \\end{align} where $x_i,~y_i\\in \\mathbb{Z}_q$.",
@@ -50027,7 +50455,23 @@
      "readback": "For natural n and r with r ≡ 1 mod 4, 3 ≤ r ≤ n, and for any family Z satisfying the preceding-k endpoint and 1-Gray-code assumptions, if r ≠ n-1 there exists a 1-Gray code for D_n^r ∪ D_n^{r-1} starting at 0^(r-2)1(001)* and ending at 0^(r-1)1(001)*; if r = n-1 there exists a 1-Gray code for D_n^n ∪ D_n^(n-1) ∪ D_n^(n-2) starting at 0^(n-3)100 and ending at 0^(n-1)1.",
      "at": "2026-12-20T15:17:42Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9489,
+    "at": "2026-12-23T10:42:59Z",
+    "module": "Sub.S9489",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8053.claim_1": {
    "original": "For any non-negative real numbers y_1, ..., y_t, the following holds: sum_{i=1}^t y_i / sqrt(sum_{j=1}^i y_j) <= 2 sqrt(sum_{i=1}^t y_i).",
@@ -51403,7 +51847,23 @@
      "readback": "The Lean proposition says that for A_5, the Sylow 2 subgroup number and order are (5,4), the Sylow 3 pair is (10,3), the Sylow 5 pair is (6,5), and gamma(A_5)=9/2.",
      "at": "2026-12-21T06:49:36Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9309,
+    "at": "2026-12-21T18:26:42Z",
+    "module": "Sub.S9309",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8657.claim_16": {
    "original": "The four groups from Proposition 5.2 are nonsolvable, not isomorphic to A5, have gamma = 9/2, and are pairwise nonisomorphic.",
@@ -51417,7 +51877,23 @@
      "readback": "For each of the four displayed finite prime sets Q_i, the group A5×C2×∏_{q∈Q_i}C_q is nonsolvable, is not isomorphic to A5, and has gamma 9/2; any two of these four groups for distinct Q_i are nonisomorphic.",
      "at": "2026-12-21T06:49:36Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9295,
+    "at": "2026-12-21T17:22:01Z",
+    "module": "Sub.S9295",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8662.claim_10": {
    "original": "Let ell be prime and A a d-defect ell-oddtown in [n]. There is a constant C>0 such that if n >= C d log d then |A| <= (d+1)(n-2(ceil(log2(d+2))-1)).",
@@ -51445,7 +51921,23 @@
      "readback": "For all natural q and k with q≠0, q≥3, and k≥2, the link of k copies of C_q whose contact vertices are at distance 1 has Sombor index (2qk-5)√2 + 2k√13.",
      "at": "2026-12-21T07:08:00Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9298,
+    "at": "2026-12-21T17:20:19Z",
+    "module": "Sub.S9298",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A8676.claim_1": {
    "original": "Lemma 2.1. Let H be a monoid. 2. Suppose that H is atomic. Then H is either half-factorial or for every N ∈ N there is an element a_N ∈ H such that |L(a_N)| > N.",
@@ -51473,7 +51965,21 @@
      "readback": "For every natural number k ≥ 1, the Lean proposition considers the average over all ordered k-tuples of independently and uniformly selected order-preserving self-maps of an n-element chain, divides the rank of their composite by n, and asserts that this average tends to 1/(1 + k) as n tends to infinity.",
      "at": "2026-12-21T08:05:38Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 9259,
+    "at": "2026-12-21T14:08:19Z",
+    "module": "Sub.S9259",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   },
   "A7033s2.claim_1": {
    "original": "Let $n\\geq3$ be a positive integer. Then $t(n,3,4)\\leq {n \\choose 2}-n+1$."
@@ -51539,31 +52045,202 @@
   },
   "A8955.claim_2": {
    "original": "Recall γ_2=ρ(W−(1/N)J). Then, for 0<ε,δ<1, T̂^{γ_2}(ε,δ) is an increasing function of γ_2 in the interval 0<γ_2<1.",
-   "plain": "按论文前式定义的近似平均时间 T̂(γ,ε,δ)（含 N、K、φ_max 参数）在 0<γ<1 上随 γ 单调不减；原文把 ln ε/2 未加括号，我照印刷版读作 (ln ε)/2，并在 Lean 辅助定义中保留这一读法。"
+   "plain": "按论文前式定义的近似平均时间 T̂(γ,ε,δ)（含 N、K、φ_max 参数）在 0<γ<1 上随 γ 单调不减；原文把 ln ε/2 未加括号，我照印刷版读作 (ln ε)/2，并在 Lean 辅助定义中保留这一读法。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8955,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] In `appAvgTime`, both occurrences of `Real.log ε / 2` parse in Lean as `(Real.log ε) / 2` rather than `Real.log (ε / 2)`. In the paper's eqn. (\\ref{eq:def_appavgtime}), `\\frac{\\ln\\epsilon/2}{\\ln\\gamma_2}` denotes `\\frac{\\ln(\\epsilon/2)}{\\ln\\gamma_2}` (arising from solving `γ_2^i = ε/2`), so `appAvgTime` defines a mathematically different function from `\\widehat{T}^{γ_2}(ε, δ)`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Operator precedence bug in `appAvgTime`: `Real.log ε / 2` parses as `(Real.log ε) / 2` instead of `Real.log (ε / 2)` in both numerators.",
+      "Unannotated domain restriction `0 < ϕ` (paper allows `ϕ ≥ 0`) and weak monotonicity `≤` instead of strict monotonicity `<`."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A8965.claim_1": {
    "original": "\begin{theorem}label{turan} Let $G$ be a directed graph on $n$ vertices, then there exists an induced directed acyclic subgraph of $G$ on at least $\frac{n}{1+\frac1nsum_i d_i^{\text{out}}}$ vertices, where $d_i^{\text{out}}$ is the outgoing degree of vertex $i$.end{theorem}",
-   "plain": "对任意有限顶点数 n 与有向边关系，存在诱导无环子图 U，其大小至少为 n/(1 + 平均出度)。Lean 中以交叉相乘的自然数不等式 n² ≤ (n + 总出度)·|U| 表示该界；无环指 U 上的边关系不存在正长度有向闭路。"
+   "plain": "对任意有限顶点数 n 与有向边关系，存在诱导无环子图 U，其大小至少为 n/(1 + 平均出度)。Lean 中以交叉相乘的自然数不等式 n² ≤ (n + 总出度)·|U| 表示该界；无环指 U 上的边关系不存在正长度有向闭路。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8965,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The existential ∃ U faithfully matches the paper's 'there exists an induced directed acyclic subgraph' (no explicit witness or uniqueness is claimed). For every n > 0, the cross-multiplied inequality n * n ≤ (n + ∑ x, paperAuditOutdegree R x) * U.card is algebraically equivalent to |U| ≥ n / (1 + (1/n) ∑_i d_i^{out}), avoiding natural-number division truncation and division-by-zero at n = 0.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A8969.claim_1": {
    "original": "There exist absolute constants κ̂ > 0 and N₀ such that for every s ≥ 0 there is a constant C > 0 for which, whenever N ≥ N₀ and 2s ≤ N, every sequence a of distinct integers satisfies ∫₀¹ (R₂([-s,s], α, N) − 2(N−1)s/N)² dα ≤ C E(A_N) N⁻³ exp(κ̂ logFactor(N)).",
-   "plain": "对每个非负的 s，存在常数 C，使得当 N 足够大且 2s ≤ N 时，任意互异整数序列的配对相关统计量与其期望值 2(N−1)s/N 的平方偏差，在 α∈[0,1] 上的积分至多为 C 乘以截断序列的加法能量、N⁻³ 和一个次多项式因子。"
+   "plain": "对每个非负的 s，存在常数 C，使得当 N 足够大且 2s ≤ N 时，任意互异整数序列的配对相关统计量与其期望值 2(N−1)s/N 的平方偏差，在 α∈[0,1] 上的积分至多为 C 乘以截断序列的加法能量、N⁻³ 和一个次多项式因子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8969,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Captures the complete variance upper bound inequality with no dropped conjuncts or trivializing weakening; the existential constants match the paper's absolute kappaHat and implicit constant in <<.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A8976.claim_1": {
    "original": "The vertex set of $C$ can be partitioned into two nonempty subsets $X$ and $Y$ (say), such that the neighborhood of any vertex outside $C$ intersects $C$ in $X$, $Y$, or $\\emptyset$.",
-   "plain": "在论文前文的上下文中，G 属于图类 G 且不是二部图；C 是最大团，并且在所有最大团中选取出边数最少的一个（并列时任取）。这里把出边理解为恰有一个端点在 C 中的边。结论是 C 可分成两个非空、不交的部分 X、Y；每个 C 外顶点在 C 中的邻居集合恰为 X、恰为 Y 或为空。印刷版 Lemma 4 本身未重述选取条件，因此将该上下文条件作为前提。未发现数学性印刷笔误。"
+   "plain": "在论文前文的上下文中，G 属于图类 G 且不是二部图；C 是最大团，并且在所有最大团中选取出边数最少的一个（并列时任取）。这里把出边理解为恰有一个端点在 C 中的边。结论是 C 可分成两个非空、不交的部分 X、Y；每个 C 外顶点在 C 中的邻居集合恰为 X、恰为 Y 或为空。印刷版 Lemma 4 本身未重述选取条件，因此将该上下文条件作为前提。未发现数学性印刷笔误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8976,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion states the exact existence of two nonempty disjoint subsets X, Y of C with X union Y = C such that for every v not in C, N(v) intersect C equals X, Y, or empty set. The existential quantifier matches the paper verbatim ('can be partitioned into two nonempty subsets X and Y'), with no dropped conjuncts or missing uniqueness.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A8997.claim_1": {
    "original": "Let $n\\ge\\sum_{i=1}^{s}n_i,n_{i}\\geq l_{i,1}+l_{i,2}+\\ldots+l_{i,t_{i}}$, $l_{i,1}\\geq l_{i,2}\\geq \\ldots \\geq l_{i,t_{i}}\\geq k_m,i\\in\\{1,2,\\ldots,s\\}$. If there is at most one odd in $\\{l_{1,1},\\ldots,l_{1,t_{1}},\\ldots,\\ldots,l_{s,1},\\ldots,l_{s,t_{s}},k_m\\}$, then $$\\sum_{i=1}^{s}ex_{con}(n_i,P_{l_{i,1}}\\bigcup\\ldots\\bigcup P_{l_{i,t_{i}}}\\bigcup P_{k_{m}})+ex(n-\\sum_{i=1}^{s}n_i,P_{k_m})\\leq\\max\\left\\{[n,\\sum_{i=1}^{s}\\sum_{j=1}^{t_i}l_{i,j}+k_{m},k_m],[n,\\sum_{i=1}^{s}\\sum_{j=1}^{t_i}l_{i,j}+k_{m}]\\right\\}.$$",
-   "plain": "对任意正整数 s、km、n，若 km≥3，每个 i 的路径长度列表非空且按非增序排列、每项至少为 km；所有这些长度连同 km 至多一个为奇数；并且每个连通块规模 n_i 至少是对应路径长度之和、总规模不超过 n，则各块所对应禁路径森林的连通极值数之和，加上剩余顶点上禁 P_{km} 的一般极值数，不超过论文给出的两个表达式的较大者。原文的 l_{i,1},…,l_{i,t_i} 明确要求每个列表有首项，且论文全局约定路径长度至少为 3，因此补入 s>0、各列表非空及 km≥3；其余按印刷版下标与定义照写。未发现需要改写的数学笔误。"
+   "plain": "对任意正整数 s、km、n，若 km≥3，每个 i 的路径长度列表非空且按非增序排列、每项至少为 km；所有这些长度连同 km 至多一个为奇数；并且每个连通块规模 n_i 至少是对应路径长度之和、总规模不超过 n，则各块所对应禁路径森林的连通极值数之和，加上剩余顶点上禁 P_{km} 的一般极值数，不超过论文给出的两个表达式的较大者。原文的 l_{i,1},…,l_{i,t_i} 明确要求每个列表有首项，且论文全局约定路径长度至少为 3，因此补入 s>0、各列表非空及 km≥3；其余按印刷版下标与定义照写。未发现需要改写的数学笔误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 8997,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The exact sum inequality comparing ∑ exConN(n_i, F_i) + exN(n - ∑ n_i, P_{k_m}) against max([n, ∑∑ l_{i,j} + k_m, k_m], [n, ∑∑ l_{i,j} + k_m]) is completely formalized.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9007.claim_2": {
    "original": "For each special green arc r_gk_g (with r∈P(k)) in G_k, we have D*(r_g,k_g) ≥ ν t_k and ρ_{r_gk_g} ≤ ρ^S = 1+1/(ν(μ+1)).",
-   "plain": "每个由一条同时作为蓝弧和绿弧的原弧拆出的特殊绿弧 r_gk_g（r∈P(k)）均满足所述下界和比例界。因此补上原构造要求：r、k 都是不平衡点，且存在一个共同目标 x，使 r→x、k→x 都是红弧（即二者确实能作为蓝弧）。原文印刷证明第1269行写 ν max{t_r,t_k}=t_k；结合该处 t_r<t_k，这一等号疑似应为 ν t_k，命题仍照引理印刷陈述写。"
+   "plain": "每个由一条同时作为蓝弧和绿弧的原弧拆出的特殊绿弧 r_gk_g（r∈P(k)）均满足所述下界和比例界。因此补上原构造要求：r、k 都是不平衡点，且存在一个共同目标 x，使 r→x、k→x 都是红弧（即二者确实能作为蓝弧）。原文印刷证明第1269行写 ν max{t_r,t_k}=t_k；结合该处 t_r<t_k，这一等号疑似应为 ν t_k，命题仍照引理印刷陈述写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9007,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion ν * t k ≤ s.dsG ∧ s.dG / s.dsG ≤ 1 + 1 / (ν * (μ + 1)) matches Lemma 3.10 completely, and s.dsG ≥ min (t r) (t k) > 0 under faGenPos prevents division by zero.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9022.claim_2": {
    "original": "If r ≥ 2, then χρ(H(r)) = 5 if r is even, 7 otherwise.",
-   "plain": "对每个整数 r≥2，若 r 为偶数则 packing chromatic number 为 5，若 r 为奇数则为 7。最小色数的定义包含满射着色；与否不影响最小值。仍按印刷版列 i,i+1 表示列；畸形边 wi_{i+1} 无法指向 H(r) 的顶点，因此只把其余可解析边纳入形式图，不将其校正为 w_{i+1}。所以形式图没有满足原文所称 3-正则图定义，命题陈述保留了印刷数字但此缺陷限制其解释。"
+   "plain": "对每个整数 r≥2，若 r 为偶数则 packing chromatic number 为 5，若 r 为奇数则为 7。最小色数的定义包含满射着色；与否不影响最小值。仍按印刷版列 i,i+1 表示列；畸形边 wi_{i+1} 无法指向 H(r) 的顶点，因此只把其余可解析边纳入形式图，不将其校正为 w_{i+1}。所以形式图没有满足原文所称 3-正则图定义，命题陈述保留了印刷数字但此缺陷限制其解释。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9022,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] `printedHStep` omits all bottom-row edges `(w_i, w_{i+1})` (i.e., `x.2 = 2 ∧ y.2 = 2 ∧ y.1.val = (x.1.val + 1) % (2 * r)`). Consequently, `printedHGraph r` is not the paper's 3-regular `H`-graph `H(r)`, but a different graph in which every `w_i` is a degree-1 leaf attached only to `v_i`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:00Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A2504s1.claim_1": {
    "original": "If $\\mathscr{C}$ is a double cyclic code of length $(r,s)$ over $R$, then the dual code $\\mathscr{C}^\\perp$ is also a double cyclic code of length $(r, s)$ over $R$."
@@ -51573,19 +52250,113 @@
   },
   "A9079.claim_1": {
    "original": "Assume that the Q-function is represented as a linear function of given state-action feature vectors $\\mathbf{F}$, i.e., $Q(s, a) = w^T \\mathbf{F}(s, a)$. Let $D = \\operatorname{diag}(d^{\\pi_\\beta}(\\mathbf{s}) \\pi_\\beta(\\mathbf{a}|\\mathbf{s}))$ denote the diagonal matrix with data density, and assume that $\\mathbf{F}^T D \\mathbf{F}$ is invertible. Then, the expected value of the policy under Q-value from Eqn (2) at iteration $k+1$, $\\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{a})}[\\hat{V}^{k+1}(\\mathbf{s})] = \\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{s}), \\pi(\\mathbf{a}|\\mathbf{s})}[\\hat{Q}^{k+1}(\\mathbf{s}, \\mathbf{a})]$, lower-bounds the corresponding tabular value, $\\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{s})}[V^{k+1}(\\mathbf{s})] = \\mathbb{E}_{d^{\\pi_\\beta}(\\mathbf{s}), \\pi(\\mathbf{a}|\\mathbf{s})}[Q^{k+1}(\\mathbf{s}, \\mathbf{a})]$, if $\\alpha_k \\geq \\max\\left(\\frac{D^T[\\mathbf{F}(\\mathbf{F}^T D \\mathbf{F})^{-1}\\mathbf{F}^T - I]((\\mathcal{B}^\\pi \\hat{Q}^k)(\\mathbf{s}, \\mathbf{a}))}{D^T[\\mathbf{F}(\\mathbf{F}^T D \\mathbf{F})^{-1}\\mathbf{F}^T](D[\\frac{\\pi(\\mathbf{a}|\\mathbf{s}) - \\pi_\\beta(\\mathbf{a}|\\mathbf{s})}{\\pi_\\beta(\\mathbf{a}|\\mathbf{s})}])}, 0\\right)$.",
-   "plain": "在线性函数逼近 $Q(s,a)=w^T \\mathbf{F}(s,a)$ 下，取行为策略 $\\pi_\\beta$ 的真实折扣状态占用分布 $d^{\\pi_\\beta}$ 及数据密度对角矩阵 $D=\\operatorname{diag}(d^{\\pi_\\beta}(s)\\pi_\\beta(a|s))$，并假设 $\\mathbf{F}^T D \\mathbf{F}$ 可逆且印刷阈值分母非零。从同一线性初值 $q_0=\\mathbf{F} w_0$ 出发，记第 $j$ 步线性 CQL 迭代为 $\\hat{Q}^j$、精确表格 Bellman 迭代为 $Q^j$。若对所有 $j \\le k$ 均有 $\\alpha_j \\ge \\max(\\text{分子}/\\text{分母}, 0)$（分子分母均按印刷版矩阵公式与 $D^T$ 标量加权转写，并加分母非零前提避免 Lean 的 $x/0=0$ 陷阱），则第 $k+1$ 步在 $d^{\\pi_\\beta}(s)\\pi(a|s)$ 下的期望线性 CQL 值不超过精确表格期望值。"
+   "plain": "在线性函数逼近 $Q(s,a)=w^T \\mathbf{F}(s,a)$ 下，取行为策略 $\\pi_\\beta$ 的真实折扣状态占用分布 $d^{\\pi_\\beta}$ 及数据密度对角矩阵 $D=\\operatorname{diag}(d^{\\pi_\\beta}(s)\\pi_\\beta(a|s))$，并假设 $\\mathbf{F}^T D \\mathbf{F}$ 可逆且印刷阈值分母非零。从同一线性初值 $q_0=\\mathbf{F} w_0$ 出发，记第 $j$ 步线性 CQL 迭代为 $\\hat{Q}^j$、精确表格 Bellman 迭代为 $Q^j$。若对所有 $j \\le k$ 均有 $\\alpha_j \\ge \\max(\\text{分子}/\\text{分母}, 0)$（分子分母均按印刷版矩阵公式与 $D^T$ 标量加权转写，并加分母非零前提避免 Lean 的 $x/0=0$ 陷阱），则第 $k+1$ 步在 $d^{\\pi_\\beta}(s)\\pi(a|s)$ 下的期望线性 CQL 值不超过精确表格期望值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9079,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added positivity guard (∀ s a, 0 < β s a) for well-defined division by β.；Added non-degeneracy guard (D1Den Fmat Dd π β ≠ 0) to avoid division by zero in the threshold fraction.；Quantified the alpha_j threshold condition for all j ≤ k (rather than only at k) to match the inductive comparison against TrueIter.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added positivity guard (∀ s a, 0 < β s a) for well-defined division by β.",
+      "Added non-degeneracy guard (D1Den Fmat Dd π β ≠ 0) to avoid division by zero in the threshold fraction.",
+      "Quantified the alpha_j threshold condition for all j ≤ k (rather than only at k) to match the inductive comparison against TrueIter."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9083.claim_2": {
    "original": "For any constant $\\beta_1, \\beta_2 \\in [0,1)$ such that $\\beta_1 < \\sqrt{\\beta_2}$, there is an online convex optimization problem where $\\adam$ has non-zero average regret i.e., $R_T/T \\nrightarrow 0$ as $T \\rightarrow \\infty$.",
-   "plain": "对任意满足 $\\beta_1,\\beta_2\\in[0,1)$ 且 $\\beta_1<\\sqrt{\\beta_2}$ 的常数，都存在一个在线凸优化问题，使得对任意步长系数 $\\alpha>0$ 及任意由 $\\alpha_t=\\alpha/\\sqrt{t}$ 生成的 Adam 轨迹，其平均遗憾 $R_T/T$ 在 $T\\to\\infty$ 时不收敛到 $0$。"
+   "plain": "对任意满足 $\\beta_1,\\beta_2\\in[0,1)$ 且 $\\beta_1<\\sqrt{\\beta_2}$ 的常数，都存在一个在线凸优化问题，使得对任意步长系数 $\\alpha>0$ 及任意由 $\\alpha_t=\\alpha/\\sqrt{t}$ 生成的 Adam 轨迹，其平均遗憾 $R_T/T$ 在 $T\\to\\infty$ 时不收敛到 $0$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9083,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Conclusion asserts the exact negation of R_T/T -> 0 as T -> \\infty.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9084.claim_7": {
    "original": "If $\\frak L$ is a set of $L$ lines in ${\\bf R^n}$, and $\\frak S$ denotes the set of points lying in at least $k$ lines of $\\frak L$, then $| \\frak S | \\lesssim L^2 k^{-3} + L k^{-1}$.",
-   "plain": "存在通用正常数 $C > 0$，使得对任意维数 $n$、$\\mathbb{R}^n$ 中任意有限直线集 $\\frak L$ 以及任意 $k \\ge 2$，至少位于 $k$ 条直线上的点数不超过 $C (|\\frak L|^2 / k^3 + |\\frak L| / k)$。"
+   "plain": "存在通用正常数 $C > 0$，使得对任意维数 $n$、$\\mathbb{R}^n$ 中任意有限直线集 $\\frak L$ 以及任意 $k \\ge 2$，至少位于 $k$ 条直线上的点数不超过 $C (|\\frak L|^2 / k^3 + |\\frak L| / k)$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9084,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] The conclusion faithfully captures |S| <= C * (L^2 / k^3 + L / k) from Theorem 4.6 (\\ref{sthigh}).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A9127.claim_2": {
    "original": "(Estimation) Let $\\Lambda$ be a support corresponding to a subspace in $\\A_K^3$, and define the least squares signal estimate $\\b$ by $\\b\\vert_T = \\Phi_T\\pinv y$, $\\b\\vert_{T^C} = 0$. Then $\\|\\x-\\b\\|_2 \\le 1.112 \\|\\x\\vert_{\\Lambda^C}\\|_2 + 1.06\\|\\n\\|_2$.",
    "plain": "按印刷版原文忠实形式化 Lemma 5，保留未绑定符号 $T$ 为独立于 $\\Lambda$ 的全称量化支持集（$b|_T = \\Phi_T^\\dagger y$ 且 $b|_{T^c} = 0$，其中 $\\Phi_T^\\dagger$ 满足 Moore-Penrose 四公理），其余常数、模型 RIP 与支持集条件与原形式化完全一致。该按印刷版陈述的命题为假（已证伪 `refute_claim_2`）：取 $N = M_{\\mathrm{dim}} = 2, K = 1$、标准稀疏模型、单位阵 $\\Phi = I_2$（RIP 常数 $\\delta = 0 \\le 0.1$）、信号 $x = (1, 0)$、噪声 $n = 0$、$\\Lambda = \\{0\\}$、非空支持集 $T = \\{1\\}$ 与 $b = 0$（满足 $P = \\Phi_T^\\top$ 的四条 Moore-Penrose 公理且 $P(\\Phi x + n) = 0$），则左端 $\\|x - b\\|_2 = 1$ 而右端 $1.112 \\|x|_{\\Lambda^c}\\|_2 + 1.06 \\|n\\|_2 = 0$，矛盾。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9127,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] In Lemma 5 (\\label{lemm:est}), the paper states: 'Let $\\Lambda$ be a support corresponding to a subspace in $\\A_K^3$, and define the least squares signal estimate $\\b$ by $\\b\\vert_T = \\Phi_T\\pinv y$, $\\b\\vert_{T^C} = 0$. Then $\\|\\x-\\b\\|_2 \\le 1.112 \\|\\x\\vert_{\\Lambda^C}\\|_2 + 1.06\\|\\n\\|_2$.' The unbound symbol $T$ is an indisputable clerical copy-paste typo from CoSaMP (where the merged support is denoted $T$ instead of $\\Lambda$, as also reflected by stray $\\Pi$ symbols in the proof of Lemma 5). The Lean formalization intentionally keeps `T` as an independent universally quantified variable, and the submitted witness sets `Λ = {0}` and `T = {1}` to exploit this exact symbol mismatch.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -51599,11 +52370,35 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
    }
   },
   "A9129.claim_2": {
    "original": "For the $N$-armed stochastic bandit problem, Thompson Sampling algorithm has expected regret $\\Ex[{\\cal R}(T)] \\leq O\\left(\\left(\\sum_{a=2}^N\\frac{1}{\\Delta_a^2}\\right)^2 \\ln T\\right)$ in time $T$, where $\\Delta_i=\\mu_1-\\mu_i$.",
    "plain": "对于支承在 $[0,1]$ 上的 $N$ 臂随机多臂老虎机问题（$N \\ge 2$，全局约定第 1 臂唯一最优，即 $\\forall i \\ge 2, \\mu_i < \\mu_1$，记 $\\Delta_i = \\mu_1 - \\mu_i$），通用 Thompson Sampling 算法（Algorithm 2，包含 Bernoulli 情形 Algorithm 1）按论文脚注的逐实例大 O 定义满足：对任意给定的 $N \\ge 2$ 与奖励分布 $\\nu$，存在常数 $C > 0$ 与 $T_0 \\in \\mathbb{N}$，使得对所有 $T \\ge T_0$ 有 $\\Ex[\\mathcal{R}(T)] \\le C(\\sum_{a=2}^N 1/\\Delta_a^2)^2 \\ln T$（证明中给出更强的一致常数 $C=3000, T_0=3$）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9129,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The existential quantifiers ∃ C : ℝ, 0 < C ∧ ∃ T₀ : ℕ are placed INSIDE ∀ (N : ℕ) (hN : 2 ≤ N) (ν : Fin N → Measure ℝ), allowing C and T₀ to depend arbitrarily on both N and all reward distributions ν (and hence on all gaps Δ_a).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51617,11 +52412,49 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
    }
   },
   "A9144.claim_3": {
    "original": "Suppose the baseline policy $\\pi_{B}$ satisfies Assumption \\ref{assumption:pi_b}. Then, the fixed-point solution at $x=x_0$, i.e., $V^*(x_0)$, is equal to the solution of problem $\\mathcal{OPT}$. Furthermore, an optimal policy can be constructed by $\\pi^*(\\cdot|x)\\!\\in\\!\\arg\\min_{\\pi\\in\\mathcal F_{L_{\\epsilon^*}}(x)}T_{\\pi,c}[V^*](x)$, $\\forall x\\!\\in\\!\\mathcal X'$.",
    "plain": "在严格路径瞬态假设（一致首达时间上界 $Q^K = 0, K \\le \\overline{\\mathrm{T}}$）以及 Assumption 1 的显式严格正分母条件（`0 < D_max`、`0 < T_bar * D_max`、`0 < T_bar * D_max + dBar M`，无 `0/0` 退化情形）下，安全 Bellman 算子 $T[V](x) = \\min_{p \\in \\mathcal F_{L_{\\epsilon^*}}(x)} T_{p, c}[V](x)$（终态取 $0$）存在唯一不动点 $V^*$，满足 $V^*(x_0) = \\mathcal C_{\\pi^*}(x_0)$（即问题 $\\mathcal{OPT}$ 的最优值）；并且存在对 $V^*$ 贪心的稳态策略 $\\bar\\pi^*(\\cdot|x) \\in \\arg\\min_{p \\in \\mathcal F_{L_{\\epsilon^*}}(x)} T_{p, c}[V^*](x)$，且任意满足该条件的策略均可行且最优。已证出（`prove_claim_3`）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9144,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Proves the full conclusion of Theorem 2: existence and uniqueness of the fixed point VStar of safeBellman M L, equality VStar (some M.x0) = costVal M πStar (some M.x0) with the optimal value of Problem OPT, existence of a greedy policy πBar attaining the minimum in FL M L x at every transient state, and optimality (IsOptimal M πBar) of every such greedy policy.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9144,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9144",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -51635,11 +52468,37 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
    }
   },
   "A9144.claim_4": {
    "original": "The safe Bellman operator has the following properties. \\textbf{Contraction}: There exists a vector with positive components, i.e., $\\rho:\\mathcal X\\rightarrow\\mathbb R_{\\geq 0}$, and a discounting factor $0<\\gamma<1$ such that $\\|T[V]-T[W]\\|_\\rho\\leq \\gamma\\|V-W\\|_\\rho$, where the weighted norm is defined as $\\|V\\|_\\rho=\\max_{x\\in\\mathcal X} \\frac{V(x)}{\\rho(x)}$. \\textbf{Monotonicity}: For any value functions $V,\\,W:\\mathcal X\\rightarrow\\mathbb R$ such that $V(x)\\leq W(x)$, one has the following inequality: $T[V](x)\\leq T[W](x)$, for any state $x\\in\\mathcal X$.",
    "plain": "严格按附录 C.3 印刷陈述形式化：假设 $\\pi_B$ 可行且 $\\pi^*$ 为问题 $\\mathcal{OPT}$ 的最优策略，并严格按第 838 行无绝对值公式定义 `weightedNormNoAbs ρ V = max_{x ∈ X} V(x) / ρ(x)`。在严格路径瞬态假设（$Q^1 = 0, \\overline{\\mathrm{T}} = 1$）与 $D_{\\max} = 1 > 0$ 下证伪（`refute_claim_4`）：构造 1 态 1 动作 CMDP（$P \\equiv 0, c \\equiv 0, d \\equiv 1, d_0 = 1$），取 $V \\equiv -1, W \\equiv 0$，则对任意正权向量 $\\rho$ 与 $0 < \\gamma < 1$，左端在终态 `none` 处取值为 $0$ 故左端 $\\ge 0$，而右端为 $\\gamma \\max_x (-1 / \\rho(x)) < 0$，产生矛盾（同时给出两条辅助正面定理：`prop3_holds_with_abs` 恢复绝对值后成立；`prop3_no_abs_holds_of_terminal_zero` 限制 $V(\\mathrm{Term}) = W(\\mathrm{Term}) = 0$ 时无绝对值不等式也成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9144,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] The paper states in Proposition 3 (Appendix C.3) that T is a contraction in 'the weighted norm' and cites Bertsekas (1995) Proposition 1.5.2, where the weighted maximum norm is max_x |V(x)| / rho(x). The printed omission of absolute value bars in ||V||_rho = max_x V(x)/rho(x) is an indisputable single-symbol clerical typo (alongside writing R_{>=0} for 'positive components', which Lean charitably fixed to 0 < rho x).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [
+      "Repaired printed rho : X -> R_{>=0} to (∀ x, 0 < rho x) matching 'positive components'."
+     ],
+     "repairs_annotated": false,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "manganese-ds",
@@ -51653,6 +52512,12 @@
      "harness_version": "unknown",
      "effort": "high"
     }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
    }
   },
   "A3528s1.claim_1": {
@@ -51660,6 +52525,645 @@
   },
   "A2687s3.claim_1": {
    "original": "\\begin{cor}\nLet $\\psi:\\N\\rightarrow [0,1/2]$. Write $\\CA$ for the set of $\\alpha\\in[0,1]$ such that \\eqref{eq:rational approximations again} has infinitely many coprime solutions $a$ and $q$, and set\n\\[\ns=\\inf\\Bigl\\{\\beta\\in\\mathbb{R}_{\\ge 0}:\\,\\sum_{q=1}^\\infty \\phi(q)(\\psi(q)/q)^\\beta<\\infty\\Bigl\\}.\n\\]\nThen the Hausdorff dimension $\\dim_{\\CH}(\\CA)$ of $\\CA$ satisfies\n\\[\n\\dim_{\\CH}(\\CA)=\\min(s,1).\n\\]\n\\end{cor}"
+  },
+  "A9177.claim_13": {
+   "original": "Given an $[n, k, 2t+1]_\\mathcal{F}$ error-correcting code, one can construct an average-case $(\\mathcal{F}^n, m, m-(n-k)f, t)$ secure sketch, which is efficient if encoding and decoding are efficient. Furthermore, if the code is linear, then the sketch is deterministic and its output is $(n-k)$ symbols long.",
+   "plain": "修复两项审稿意见：(1) 第一部分（Code-Offset 构造）将字母表 `F` 限制为有限加法循环群（`[AddCommGroup F] [IsAddCyclic F]`），与论文第 1748 行一致；(2) 引入显式步数计数模型 `Costed` 并补齐两部分的效率条件证明——给定任意编码 `enc`（步数 `costEnc`）与 `t`-纠错译码 `dec`（步数 `costDec`），Code-Offset 的 `ssAlg`/`recAlg` 分别在 `≤ costEnc + n` 与 `≤ costDec + costEnc + 2 * n` 步内完成；对于有限域上的线性子码 `C`，显式构造校验矩阵 `H : Matrix (Fin (n - k)) (Fin n) F`（`H.mulVec x = 0 ↔ x ∈ C`），确定性 `n - k` 符号草图 `costMatVec H w` 无条件精确耗时 `2 * (n - k) * n` 域运算，且给定任意伴随式译码 `synDec`（步数 `costDec`）时 `recAlg` 在 `≤ 2 * (n - k) * n + (n - k) + costDec + n` 步内恢复 `w`。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9177,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Covers both parts of Theorem 5.1: existence of an average-case (F^n, m, m-(n-k)f, t) secure sketch with efficient code-offset algorithms when encoding/decoding are efficient, and for linear codes a deterministic parity-check syndrome sketch of output length n - finrank F C with polynomial-time costed sketching and syndrome recovery.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9177",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9177,
+    "at": "2026-12-21T09:11:48Z",
+    "module": "Audit.A9177",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9178.claim_6": {
+   "original": "With probability at least $1-\\delta$ over initialization, the following holds. Suppose for $0 \\le s \\le t$, $\\lambda_{\\min}\\left(\\mat{H}(s)\\right) \\ge \\frac{\\lambda_0}{2}$ and $\\norm{\\vect{w}_r(s)-\\vect{w}_r(0)}_2\\le R_w$. Then we have $\\abs{a(t)-a_r(0)} \\le R'_a$ for all $r\\in[m]$.",
+   "plain": "已证伪（忠实保留原文缺失下标的 $|a(t) - a_r(0)| \\le R'_a$ 形式为 $\\forall j, r \\in [m], |a_j(t) - a_r(0)| \\le R'_a$，并在固定数据 $(X, y)$ 下对完整初始化 $(W(0), a(0)) \\sim \\mathrm{initLaw}$ 取概率）：取 $n = d = 1, m = 2, x_1 = 1$（$\\lambda_0 = 1/2$）、$y_1 = 1/(2\\sqrt{2})$、$\\delta = 1/2000$。在事件 $a_1(0) = 1, a_2(0) = -1, w_1(0) \\in [15/32, 1/2), w_2(0) < 0$（由高斯密度下界 $\\ge 1/6$ 得概率 $\\ge 1/1536 > \\delta$）上，通过 1D 自治 ODE 反函数严格构造了全局光滑联合梯度流轨迹 $(W, a)$，且在 $t = 0$ 时 $\\lambda_{\\min}(H(0)) = 1/2 \\ge \\lambda_0/2$、$\\|W(0) - W(0)\\|_2 = 0 \\le R_w$、$R'_a < 3/4$，而 $|a_2(0) - a_1(0)| = |-1 - 1| = 2 > 3/4 > R'_a$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9178,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Lemma A.5 (simultaneous_trainig.tex) prints |a(t) - a_r(0)| <= R'_a for all r in [m], clearly omitting the subscript r on a(t); the Lean formalization intentionally models the missing subscript as an unbound quantifier forall j : Fin m, forall r : Fin m, |a t j - p.2 r| <= R'_a.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9178,
+    "at": "2026-12-21T09:13:58Z",
+    "module": "Audit.A9178",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9181.claim_9": {
+   "original": "Let training data $\\mathcal{D}$ be generated i.i.d. according to $P$ and $\\mathbf{f}_0$ have $L(\\mathbf{f}_0)=L^*$, $\\ell = \\ell_{\\mathrm{Huber}}$. (1) For Algorithm 1 with $n > C_1 \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|^2}{h^{1/2}\\epsilon_g^{3/2}\\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$. (2) For Algorithm 2 with $c = 1/4$ and $n > C \\max(\\frac{\\|\\mathbf{f}_0\\|^2 \\log(1/\\delta)}{\\epsilon_g^2}, \\frac{\\|\\mathbf{f}_0\\|^2}{h\\epsilon_g \\epsilon_p}, \\frac{d\\log(d/\\delta)\\|\\mathbf{f}_0\\|}{\\epsilon_g \\epsilon_p})$, $\\mathbb{P}(L(\\mathbf{f}_{\\mathrm{priv}}) \\le L^* + \\epsilon_g) \\ge 1 - \\delta$.",
+   "plain": "REFUTED (clause 2 keeps printed `c = 1/4` unconditionally without `h <= 1`, preserves printed `C` instead of `C_2`, drops `f_0 != 0` and `delta < 1/2`). Clean zero-junk-value witness with `d = 1`, `P = dirac(e_0, 1)`, `M = max C 1`, `h = 10000 * M^2`, `f_0 = (h + 1) * e_0 != 0` (`L(f_0) = 0`), `epsg = 1/4`, `delta = 1/4`, `epsp = 1/(10h)`, `n = floor(M * t3) + 1`: `epsp' < 0` forces extra regularization `Delta` large enough that `|b| < n/(200M)` yields `L(f_priv) > 1/4 = epsg`, giving `P(good) <= exp(-2) < 1/4 < 3/4 = 1 - delta`.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9181,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] claim_9 literally encodes the printed 'c = 1/4' in Corollary 6(2) (cor:accuracysvm, line 2336), which is an indisputable copy-paste clerical typo from Corollary 5(2) (logistic regression); both Corollary 4 (cor:huber) and the immediately following proof of Corollary 6(2) (lines 2353-2358) unambiguously specify c = 1/(2h) for Huber loss.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "TYPO_ONLY",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 9181,
+    "at": "2026-12-21T09:28:40Z",
+    "module": "Audit.A9181",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9193.claim_5": {
+   "original": "For $k$-connected $\\sqrt{n} \\times \\sqrt{n}$ grids, $f(\\widehat{x}_i(T)) - f(x^*) = \\mathcal{O}\\left(\\frac{RL}{\\sqrt{T}} \\frac{\\sqrt{n} \\log(Tn)}{k}\\right)$.",
+   "plain": "（第 3.2 节推论 `corollary:graph-catalog` (b)）移除未印刷的 $k^2 \\le m$ 限制，并按原文 `dist_notes.tex` L1633 严格定义轴对齐边距离 $< k$（即 `dda_kGridLt m k := dda_kGrid m (k-1)`、`dda_kTorusLt m k := dda_kTorus m (k-1)`，容许范围为 $m \\ge 2, 2 \\le k \\le m$）；使用渐近 $\\exists C > 0, T_0 \\ge 1, \\forall T \\ge T_0$ 大 O 形式、on-$\\mathcal{X}$ Lipschitz（L433）+ L444 子梯度界与精确 Theorem 2 步长（$t \\ge 1$）。通过笛卡尔积二次型下界（$\\ge -4/5$）与全范围一维 Poincaré 不等式完成证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9193,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Matches Corollary 1(b) exactly: C * (R * L / sqrt(T)) * (sqrt(n) * log(T * n) / k) where n = m * m.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9193",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 9193,
+    "at": "2026-12-21T09:59:41Z",
+    "module": "Audit.A9193",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_14": {
+   "original": "\\begin{theorem}\\label{th:weak}\nFor fixed integer $m$ with $1\\le m\\le d/2$,\nwe have that $\\lambda_2\\ge 2m$\nfor sufficiently large $n$ with probability at least\n$n^{1-m}-(1/2)n^{2-2m}$.\n\\end{theorem}",
+   "plain": "对任意固定合法 m 保留渐近 n 下界、均匀排列和第二本征值 ≥2m。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] lowerFixedPointProbability (2s) m ⟨fun _ eig => (2m : ℝ) ≤ eig 1⟩ matches Theorem 2.10's exact probability lower bound (n+2)^{1-m} - (1/2)(n+2)^{2-2m} for the event λ_2 ≥ 2m for all sufficiently large n + 2.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_29": {
+   "original": "\\begin{lemma}\n\\label{lm:order_increases}\nLet $\\iota\\from \\tang\\to G$ be an inclusion of pruned graphs.\nThen the order of $G$ is at least that of $\\tang$, and $G$'s order is strictly\ngreater than $\\tang$'s if $\\iota(\\tang)$ is properly\ncontained in $G$.\n\\end{lemma}",
+   "plain": "三角形加孤立点证伪弱分支；两个不交三角形证伪真包含的严格分支。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Lemma 4.10 asserts that for an inclusion of pruned graphs iota : psi -> G, ord(G) >= ord(psi), with strict inequality if iota(psi) is properly contained in G. Lean defines pruned G as 'forall v, degree G v != 1', allowing isolated vertices of degree 0, and the submitted witness triangleAndIsolate adds an isolated vertex (degree 0) to a triangle to obtain ord = 3 - 4 = -1 < 0 = ord(triangle).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "refute_claim_29",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_31": {
+   "original": "\\begin{lemma}\\label{lm:edge_removal}\nLet $G$ be a pruned graph and let $e\\in E_G$.  If $G\\setminus\\{e\\}$\n(i.e., $G$ with $e$ removed) has two connected components, then each\nconnected component has order at least $0$.\n\\end{lemma}",
+   "plain": "原句只明言移除后有两个分量；另需区分连接 G 的意读。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The negative component order is obtained from a disconnected input graph, so this witness does not disprove Lemma 4.9 as used in the paper.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "refute_claim_31",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_35": {
+   "original": "$$\n\\walksum{\\cw}{k,n}=\\sum_{(w;[\\vec t\\>])\\in\\cw(k)}\\Esymm(w;\\vec t\\>)_n,\n$$\nwhere the right-hand-side summation has a fixed, finite number of summands\nindependent of $n$\n(for fixed $k$).\n\nOur next step is to comment about $\\Esymm(w,\\vec t\\>)_n$.  Notice that if\nthe conditions $\\sigma_i(t_{i-1})=t_i$ involve determining \n$a_j$\\myindexaj values\nof $\\pi_j$, then\n\\begin{equation}\\label{eq:probability}\nP(w;\\vec t\\>) = \\prod_{i=1}^{d/2} \\frac{1}{n(n-1)\\cdots(n-a_j+1)}\n=\\prod_{i=1}^{d/2}\\frac{(n-a_j)!}{n!}.\n\\end{equation}\nLet $e=a_1+\\cdots+a_{d/2}$.\nWe have\n$$\n\\Esymm(w,\\vec t\\>)_n = n(n-1)\\ldots (n-v+1) \\prod_{i=1}^{d/2}\n\\frac{1}{n(n-1)\\cdots(n-a_j+1)}.\n$$\nNotice that in the power series expansions about $x=0$ of\n$$\n(1-x)(1-2x)\\ldots(1-mx) \\quad\\mbox{and}\\quad\n(1-x)^{-1}(1-2x)^{-1}\\ldots(1-mx)^{-1},\n$$\nthe $x^i$ coefficient\nis a polynomial (of degree at most $2i$) in $m$.\nIt follows that \nthere exist polynomials $p_0,p_1,\\ldots$ in the\nvariables $a_1,\\ldots,a_{d/2},v$ such that\n\\begin{equation}\\label{eq:expansion_polynomials}\n\\Esymm(w,\\vec t\\>)_n = n^{v-e} \\sum_{i=0}^\\infty n^{-i}",
+   "plain": "可行部分排列按一个延拓化为逐点固定集合，限制到补集得到双射。每个 π 的延拓数为 (n−a_j)!，独立积给原概率。原 TeX 的 i/j 证据另留。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Explicitly adds walkFeasible w t (implicit in the paper's wording 'if the conditions involve determining a_j values of \\pi_j').；Fixes the paper's minor index typo in Eq. (16) where the product index is i=1..d/2 while the summand uses a_j.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Explicitly adds walkFeasible w t (implicit in the paper's wording 'if the conditions involve determining a_j values of \\pi_j').",
+      "Fixes the paper's minor index typo in Eq. (16) where the product index is i=1..d/2 while the summand uses a_j."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_35",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_35",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_42": {
+   "original": "\\begin{lemma}\\label{lm:irdeigens}\nLet $p=p(a_1,\\ldots,a_{d/2},k)$ be a polynomial.  \nFor every $\\sigma,\\tau$ there are polynomials $Q_1,Q_2,Q_3$ of $k$\nof degree at most the degree of $p$ such that\n$$\n\\sum_{w\\in\\ird{k,\\sigma,\\tau}} p\\bigl( a_1(w),\\ldots,a_{d/2}(w),k\\bigr)\n= (d-1)^k Q_1(k)+(-1)^k Q_2(k) + Q_3(k).\n$$\n\\end{lemma}",
+   "plain": "任意源末标号与任意多元字母次数权，经原印不可约转移的三个谱投影及有限差分，恢复所有三模态，逐项保留多项式次数不超过输入总次数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Captures the full conclusion of the quoted Lemma 5.10: existence of Q₁, Q₂, Q₃ ∈ ℝ[X], degree bounds Q_i.natDegree ≤ P.totalDegree for all three, and the identity letterWeightSum P a b k = (2s - 1)^k Q₁(k) + (-1)^k Q₂(k) + Q₃(k) for all k > 0. (Note: the paper LaTeX excerpt in the prompt ends in Section 4, so verification uses the submitted Lemma 5.10 quote and Sections 1-3 definitions.)",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_42",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_42",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_47": {
+   "original": "\\begin{proposition} $W_\\Gamma(\\cw,k)$ is the number of legal walks on\n$\\Gamma$ of length $k$.\n\\end{proposition}",
+   "plain": "WΓ 先定义为 𝒲 中的类数，legal walk 定义未加与 𝒲 的成员关系。空 𝒲 和一个合法自环给字面读法的见证。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] 双票共识未通过：The witness refutes the Lean equality because classCount filters by W while the right side counts every legal walk. It does not refute the paper's correspondence between legal walks in the specified collection and its walk classes.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_REFUTATION",
+     "error_severity": "LEAN_MISFORMALIZATION",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 2,
+     "confidence": "HIGH"
+    }
+   ],
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "refute_claim_47",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_56": {
+   "original": "\\begin{theorem} For the model $\\cind$, we have\n$\\taufund=\\bigl\\lceil \\sqrt{d-1}\\;\\bigr\\rceil-1$ for all $d\\ge 3$.\n\\end{theorem}",
+   "plain": "所有 d≥3，偶 n、无固定点对合，取所有实际支持中的最小阶。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] IsLeast (supercriticalOrders .matchings d) (ceil(sqrt(d-1)) - 1) captures the exact meaning of \\taufund = \\lceil \\sqrt{d-1} \\rceil - 1 in Theorem 6.11, covering both the upper bound (witness tangle) and lower bound (no smaller order supercritical tangle).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_66": {
+   "original": "\\begin{lemma}\\label{lm:Q}\nFor any non-negative integers $\\ell_1,\\ldots,\\ell_s$ there is\na polynomial $Q$ such that for\nall $k\\ge s$ we have\n$$\n\\sum_{\\substack{k_1+\\cdots+k_s=k\\\\ {\\rm integers}\\;k_i\\ge 1}} \n% \\sum_{k_1+\\cdots+k_s=k\\atop {\\rm integers}\\;k_i\\ge 1} \nk_1^{\\ell_1}\\ldots k_s^{\\ell_s} = Q(k).\n$$\n\\end{lemma}",
+   "plain": "正数 s 用 Faulhaber 多项式和弱组成递归给完整证明；s=0 的字面序列仅在 0 取 1，没有多项式。原证 p80 确实把空参数另当函数处理，反例另见 refuteEmptyBoundaryLemma87。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | VALID_WITH_ANNOTATED_REPAIR] 语义忠实且修补已显式注释：Added minimal non-degeneracy guard `hs : 0 < s` (unannotated in Lean) to exclude the degenerate empty-tuple case `s = 0` where no polynomial agrees with `compositionWeight ℓ k` for all `k ≥ 0`.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "VALID_WITH_ANNOTATED_REPAIR",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [
+      "Added minimal non-degeneracy guard `hs : 0 < s` (unannotated in Lean) to exclude the degenerate empty-tuple case `s = 0` where no polynomial agrees with `compositionWeight ℓ k` for all `k ≥ 0`."
+     ],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_66",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_66",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9224.claim_78": {
+   "original": "\\begin{theorem} Fix an integer $d>2$ and a real\n$\\epsilon>0$.  There\nis an $\\eta>0$ such that if $G$ is a $d$-regular graph with\n$|\\lambda_i|\\le d-\\epsilon$ for all $i>1$, then the $\\mu_i$ of\nequation~(\\ref{eq:SIT_sum}) satisfy $\\mu_1=d-1$ and\n$|\\mu_i|\\le d-\\eta$ for all $i>1$.\n\\end{theorem}",
+   "plain": "每条有向半边正好有 d−1 后继，常向量给出本征值 d−1，最大坐标范数界同时控制全部其余本征值。可取 η=1。Adjacency 假设保留。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9224,
+     "verdict": "ok",
+     "note": "[PCC v5.1 | CLEAN_EXACT] Concludes both that d - 1 is a nonbacktracking eigenvalue and that every nonbacktracking eigenvalue μ satisfies ‖μ‖ ≤ d - η. Bounding all μ (including μ_1 = d - 1, valid whenever η ≤ 1) conservatively entails the paper's bound for all i > 1; note that d - η matches the paper's literal statement (which is weaker than the likely intended d - 1 - η).",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "CLEAN_EXACT",
+     "pcc_verdict": "VALID_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "MEDIUM"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-22T12:23:01Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_78",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 9224,
+    "at": "2026-12-21T11:53:35Z",
+    "module": "Audit.A9224",
+    "name": "prove_claim_78",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9225.claim_1": {
+   "original": "Let $G$ be a finite abelian group. We have $\\sum_{g\\in G}g=0$ if and only if $|G|$ is odd or $G\\cong C_{n_1}\\oplus\\cdots\\oplus C_{n_r}$ with $r\\ge2$ and $2|n_{r-1}$.",
+   "plain": "对任意有限阿贝尔群 G，G 中所有元素之和为零，当且仅当 G 的阶为奇数，或者存在 r≥2 的循环群直和分解 G ≅ C_{n₁}⊕⋯⊕C_{nᵣ}，且 2 整除 nᵣ₋₁。Lean 中用有限多个 ZMod(nᵢ) 的加法群直积表达该分解，未额外要求因子阶按整除关系排列；照印刷版写法理解 2|n_{r-1} 为 2 整除 n_{r-1}。未发现印刷版笔误。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9225,
+     "verdict": "problem",
+     "note": "[PCC v5.1 | MISFORMALIZED] Omitting 1 < n_1 | ⋯ | n_r makes the Lean statement mathematically false and unfaithful to Lemma 4.3: for G = C_2 (∑ g = 1 ≠ 0, |G| even), taking r = 2 and n = (2, 1) satisfies the RHS; even with 1 < n_i, for G = C_6 ≅ C_2 ⊕ C_3 (∑ g = 3 ≠ 0), taking r = 2 and n = (2, 3) satisfies the RHS.",
+     "readback": "",
+     "at": "2026-12-22T12:23:01Z",
+     "pcc_version": "5.1",
+     "pcc_action": "MISFORMALIZED",
+     "pcc_verdict": "MISFORMALIZED_PROOF",
+     "error_severity": "",
+     "repairs": [],
+     "repairs_annotated": true,
+     "consensus_votes": 1,
+     "confidence": "HIGH"
+    }
+   ],
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
+  },
+  "A9508.claim_2": {
+   "original": "Any Boolean function that has bounded bias has trivial probabilistic communication complexity.",
+   "plain": "逐函数形式化：对任意独立输入长度 m,n 和 Boolean 函数 f，若存在 t>1/2 及无信号输出分布 W，使 xor 输出对每个输入对以至少 t 正确，则 Bob 发送一个输出位给 Alice，Alice 用 xor 恢复 f，仍以至少 t 成功。阈值 t 按 Definition 4 对固定 f/输入长度存在，不跨函数或长度统一；该语义修订已在 Lean claim_2 上方用 [REPAIR] 披露。"
   }
  }
 }

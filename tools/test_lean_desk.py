@@ -1317,7 +1317,7 @@ class JudgeChecked(unittest.TestCase):
                                             equiv=[dict(other='A1s1.claim_1', user='desk-ai')], checked=dict(user='m', at='2026-12-01T00:00:00Z'),
                                             severity='实质性'),
                          'A1s1.claim_1': dict(id='A1s1.claim_1', form='A1s1', user='desk-ai', status='second', equiv=[])})
-        v = dict(kind='judge', claim='A1.claim_1', severity='笔误', agree=True, recompute=dict(ok=False), version=dict(ok=True))
+        v = dict(kind='judge', claim='A1.claim_1', severity='笔误', agree=True, reasons=[dict(provider='test', model='test', severity='笔误')], recompute=dict(ok=False), version=dict(ok=True))
         with mock.patch.object(lean_desk, 'confirmed', lambda c, s: True):
             notes = lean_desk.apply_ai(s, v)
         c = s['claims']['A1.claim_1']

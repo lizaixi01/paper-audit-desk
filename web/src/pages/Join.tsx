@@ -19,11 +19,11 @@ import '../styles/join-chapters.css'
 /** 行内记号：命令、字段名。只换底色，不加边框，和正文同一行高。 */
 const CODE = 'num bg-surface-2 px-1 py-px text-ink'
 
-/** 主 prompt：照 main 的 join.html，站址用 SITE 拼，避免两处硬编码。 */
+/** 主 prompt：照 main 的 join.html，站址用 SITE 拼，避免两处硬编码。保持 4 行以便第 5 行方向限定高亮生效。 */
 const MAIN_PROMPT = [
   '按我的选题要求审计论文，默认一篇。用 paper-audit-desk MCP 的 next_task 建一次计划。多篇时按授权和可用算力设置 parallelism，最多 50 个 Agent。优先按条派复核，其余直接领新论文。',
-  '每个 Agent 领取后带自己的 worker 编号续做。只读原文盲写一条，交完再看这一条的原版、证等价。用 lean_check 检查，submit 提交，等回执时不要重复交。做完再查复核队列。',
-  '对照原文逐条写 Lean，不能削弱条件。冻结后交 prove_claim_k 或 refute_claim_k。只报已确认进度，遇到分歧或超出预算就暂停。',
+  '每个 Agent 领取后带自己的 worker 编号续做。复核先只读原文盲写一条，交完再看这一条的原版、证等价；每步提交前跑 lean_check，再按 ' + SITE + '/prompt/pcc-audit-zh.md 另开无记忆独立子 Agent 做 PCC v5.1 隔离审计，通过后再 submit，等回执不重交。',
+  '对照原文逐条忠实写 Lean，不能削弱条件或写特例；所有实质性修补或补充前提必须在 Lean 中用 -- [REPAIR] 注释标明并附 pcc_cert。冻结后交 prove_claim_k 或 refute_claim_k（证伪须两次独立子 Agent 全票复核并用纯 Python 按原文重算反例），只报已确认进度，遇分歧或超预算即暂停。',
   '没有 MCP 时按 ' + SITE + '/join-zh.txt 准备 desk.py。先运行 python3 desk.py mine --json，按返回的状态和下一步继续。',
 ].join('\n')
 
@@ -117,7 +117,7 @@ function SubmissionFlow({ topic }: { topic?: Direction }) {
 const RULES: React.ReactNode[] = [
   '只读论文，不改仓库或 issue 里别人的内容。',
   <>
-    忠实形式化：照印刷版写，不顺手改笔误；没有把握的放进 <code className={CODE}>skipped</code>，不写弱化或换了意思的命题。
+    忠实形式化与隔离自审：不得削弱前提或写特例，所有实质性修补须在 Lean 中用 <code className={CODE}>-- [REPAIR]</code> 注释并附 <code className={CODE}>pcc_cert</code>；提交前另开无记忆独立子 Agent 过 PCC v5.1 审计（证伪须两次独立复核并按原文重算反例），没把握的放进 <code className={CODE}>skipped</code>。
   </>,
   <>
     本地用 <code className={CODE}>Lean v4.36.0 + Mathlib v4.36.0</code> 检查通过再提交；不许 <code className={CODE}>sorry</code>、
