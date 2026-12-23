@@ -3620,6 +3620,11 @@ def screen(p, ask=None, names=None):
     topics = '；'.join(f'{d["id"]}（{d["name"]}）' for d in ci.DIRECTIONS)
     v = ask_json(ask, SCREEN_PROMPT.format(src=src, title=p.get('title', ''), field=field, topics=topics,
                                            abstract=p.get('abstract') or '（没有摘要）', note=p.get('note') or '（没写）'))
+    if (not isinstance(v.get('formalisable'), bool) or
+            (v['formalisable'] and (not isinstance(v.get('mathlib'), list) or not v['mathlib'] or
+                                    not all(isinstance(x, str) and x.strip() for x in v['mathlib']) or
+                                    not isinstance(v.get('claim'), str) or not v['claim'].strip()))):
+        raise ValueError('推荐初筛缺少有效判断、命题或 Mathlib 名称')
     ml = [str(x).strip() for x in v.get('mathlib') or [] if str(x).strip()][:20]
     names = mathlib_names() if names is None else names
     if names is not None:
@@ -4128,9 +4133,9 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     def screen_one(p):
         _TLS.deadline = deadline
         try:
-            return screen(p, ask)
+            return dict(screen(p, ask), issue=p.get('issue'))
         except Exception as e:  # noqa: BLE001  模型出错、回复不合格：下一轮再判
-            return dict(kind='screen', paper=p['id'], error=str(e)[:300])
+            return dict(kind='screen', paper=p['id'], issue=p.get('issue'), error=str(e)[:300])
         finally:
             _TLS.deadline = None
     if fast:   # 推荐初筛：推荐的人在等
@@ -4147,7 +4152,9 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
 
 def screens():
     """待审区里还没判、失败没超过 TRIES 轮（或上次是平台临时/额度故障）的推荐，先推荐的先判。"""
-    return [p for p in ci.load('proposals.json', []) if p.get('status') == 'pending' and _retryable(p)]
+    now = ci.now()
+    return [p for p in ci.load('proposals.json', []) if p.get('status') == 'pending'
+            and p.get('retry_at', '') <= now and (p.get('outages') or _retryable(p))]
 
 
 def review_one(s, fid, fetch=None, ask=None):

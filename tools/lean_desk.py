@@ -2157,15 +2157,28 @@ def apply_screen(v, n=1, s=None):
     待领池的说明是 AI 写的要形式化的结论，后面接推荐理由。摘要判完就删。返回 [(issue 号, 回复)]。"""
     props = ci.load('proposals.json', [])
     p = next((x for x in props if x['id'] == v.get('paper') and x.get('status') == 'pending'), None)
-    if not p:
+    if not p or (v.get('issue') is not None and v['issue'] != p.get('issue')):
         return []
+    # 额度耗尽或模型下线时让出本轮名额，避免队首持续占满所有分片。
+    # proposals.json 是公开文件，只保存故障类别，不保存上游返回的用户标识。
+    if transient(v.get('error')):
+        p.setdefault('tries', 0)
+        p['outages'] = min(5, p.get('outages', 0) + 1)
+        delay = min(60, 5 * 2 ** (p['outages'] - 1))
+        p['retry_at'] = ci.later_than(ci.now(), delay / 1440)
+        match = re.search(r'HTTP (?:Error )?(\d{3})', str(v['error']), re.I)
+        p['error'] = 'HTTP ' + match[1] if match else '平台暂时不可用'
+        ci.save('proposals.json', props)
+        return []
+    p.pop('outages', None)
+    p.pop('retry_at', None)
     p['tries'] = p.get('tries', 0) + n
     if v.get('error'):
-        p['error'] = v['error']
+        p['error'] = '模型回复无法解析'
         if p['tries'] < 3:
             ci.save('proposals.json', props)
             return []
-        p.update(status='error', why='审计台 AI 连续三次没判出结果')
+        p.update(status='error', reason='screen_error', why='审计台 AI 连续三次没判出结果')
     else:
         p.update(status='accepted' if v.get('ok') else 'rejected', why=v.get('why') or '', claim=v.get('claim') or '',
                  mathlib=v.get('mathlib') or [])
