@@ -7855,5 +7855,44 @@
   "user": "wzhyhxn",
   "issue": 9518,
   "at": "2026-12-23T21:11:43Z"
+ },
+ {
+  "id": "1902.02918",
+  "title": "Certified Adversarial Robustness via Randomized Smoothing",
+  "year": 2019,
+  "field": "cs.LG",
+  "status": "pending",
+  "topic": "ai",
+  "abstract": "We show how to turn any classifier that classifies well under Gaussian noise into a new classifier that is certifiably robust to adversarial perturbations under the $\\ell_2$ norm. This \"randomized smoothing\" technique has been proposed recently in the literature, but existing guarantees are loose. We prove a tight robustness guarantee in $\\ell_2$ norm for smoothing with Gaussian noise. We use randomized smoothing to obtain an ImageNet classifier with e.g. a certified top-1 accuracy of 49% under adversarial perturbations with $\\ell_2$ norm less than 0.5 (=127/255). No certified defense has been shown feasible on ImageNet except for smoothing. On smaller-scale datasets where competing approaches to certified $\\ell_2$ robustness are viable, smoothing delivers higher certified accuracies. Our strong empirical results suggest that randomized smoothing is a promising direction for future research into adversarially robust classification. Code and models are available at http://github.com/locuslab/smoothing.",
+  "note": "建议审计主要定理（tight ℓ2 robustness guarantee）：对平滑分类器 g(x)=argmax_c P(f(x+ε)=c)（ε~N(0,σ²I)），若最大类概率 p_A ≥ p_B（p_B 为第二大概率），则对所有 ‖δ‖₂ ≤ (σ/2)(Φ^{-1}(p_A) − Φ^{-1}(p_B)) 都有 g(x+δ)=g(x)。核心对象是有限类概率、高斯分布、正态 CDF 与 ℓ2 范数，可用 Mathlib 的概率分布、Real 和 Finset 自包含定义；该界是严格证明的确定结论而非经验结果。",
+  "user": "wzhyhxn",
+  "issue": 9519,
+  "at": "2026-12-23T21:11:54Z"
+ },
+ {
+  "id": "math/0506081",
+  "title": "The Dantzig selector: Statistical estimation when $p$ is much larger than $n$",
+  "year": 2005,
+  "field": "math.ST",
+  "status": "pending",
+  "topic": "other",
+  "abstract": "In many important statistical applications, the number of variables or parameters $p$ is much larger than the number of observations $n$. Suppose then that we have observations $y=Xβ+z$, where $β\\in\\mathbf{R}^p$ is a parameter vector of interest, $X$ is a data matrix with possibly far fewer rows than columns, $n\\ll p$, and the $z_i$'s are i.i.d. $N(0,σ^2)$. Is it possible to estimate $β$ reliably based on the noisy data $y$? To estimate $β$, we introduce a new estimator--we call it the Dantzig selector--which is a solution to the $\\ell_1$-regularization problem \\[\\min_{\\tilde{\\b eta}\\in\\mathbf{R}^p}\\|\\tildeβ\\|_{\\ell_1}\\quad subject to\\quad \\|X^*r\\|_{\\ell_{\\infty}}\\leq(1+t^{-1})\\sqrt{2\\log p}\\cdotσ,\\] where $r$ is the residual vector $y-X\\tildeβ$ and $t$ is a positive scalar. We show that if $X$ obeys a uniform uncertainty principle (with unit-normed columns) and if the true parameter vector $β$ is sufficiently sparse (which here roughly guarantees that the model is identifiable), then with very large probability, \\[\\|\\hatβ-β\\|_{\\ell_2}^2\\le C^2\\cdot2\\log p\\cdot \\Biggl(σ^2+\\sum_i\\min(β_i^2,σ^2)\\Biggr).\\] Our results are nonasymptotic and we give values for the constant $C$. Even though $n$ may be much smaller than $p$, our estimator achieves a loss within a logarithmic factor of the ideal mean squared error one would achieve with an oracle which would supply perfect information about which coordinates are nonzero, and which were above the noise level. In multivariate regression and from a model selection viewpoint, our result says that it is possible nearly to select the best subset of variables by solving a very simple convex program, which, in fact, can easily be recast as a convenient linear program (LP).",
+  "note": "建议审计主定理：观测 y=Xβ+z（z_i iid N(0,σ²)，X 列单位范数且满足 uniform uncertainty principle），当 β 充分稀疏时，以很大概率 Dantzig selector（min ‖β̃‖_1 s.t. ‖X*(y−Xβ̃)‖_∞ ≤ (1+t^{-1})√(2 log p)σ）满足 ‖β̂−β‖₂² ≤ C²·2 log p·(σ² + Σ_i min(β_i²,σ²))。只涉及有限矩阵/向量、ℓ1/ℓ2/ℓ∞ 范数、高斯分布与概率界，Mathlib 的 Matrix/Finset.sum/Real/概率论可自包含表达。",
+  "user": "wzhyhxn",
+  "issue": 9520,
+  "at": "2026-12-23T21:12:07Z"
+ },
+ {
+  "id": "math/0608017",
+  "title": "High-dimensional graphs and variable selection with the Lasso",
+  "year": 2006,
+  "field": "math.ST",
+  "status": "pending",
+  "topic": "other",
+  "abstract": "The pattern of zero entries in the inverse covariance matrix of a multivariate normal distribution corresponds to conditional independence restrictions between variables. Covariance selection aims at estimating those structural zeros from data. We show that neighborhood selection with the Lasso is a computationally attractive alternative to standard covariance selection for sparse high-dimensional graphs. Neighborhood selection estimates the conditional independence restrictions separately for each node in the graph and is hence equivalent to variable selection for Gaussian linear models. We show that the proposed neighborhood selection scheme is consistent for sparse high-dimensional graphs. Consistency hinges on the choice of the penalty parameter. The oracle value for optimal prediction does not lead to a consistent neighborhood estimate. Controlling instead the probability of falsely joining some distinct connectivity components of the graph, consistent estimation for sparse graphs is achieved (with exponential rates), even when the number of variables grows as the number of observations raised to an arbitrary power.",
+  "note": "建议审计主要定理：在稀疏高斯图模型中，对每个节点用 Lasso 做邻域选择，适当选择惩罚参数后可一致估计条件独立图（恢复精度矩阵零模式），即使 p 随 n 按任意幂增长也有指数收敛速率；并说明 oracle 惩罚不保证一致性。只涉及有限高斯向量、协方差/精度矩阵、Lasso 凸优化与概率界，Mathlib 的 Matrix/Real/Finset 和概率论可自包含表达。",
+  "user": "wzhyhxn",
+  "issue": 9521,
+  "at": "2026-12-23T21:12:15Z"
  }
 ]
