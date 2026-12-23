@@ -30718,10 +30718,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "claim_9 formalizes Theorem 2, which is one of the paper's two main theorems (\"a direct construction of 2-D ZCAPs based on generalized Boolean functions\"). Theorem 2 is false for even q >= 4 (e.g., q = 4, m = 1, v_1 = 1) due to a systematic algebraic error repeated across Lemma 5 (claim_7), Lemma 6, Theorem 2, and the proof of Theorem 2 (Case 3): when computing -(d_rev_g + c_g) from Corollary 1, the linear terms sum v_l(1 - g_l) + sum v_l g_l = sum v_l cancel the g_l-dependent terms, but the authors erroneously included -2 * sum v_l * y_l (invisibly 0 mod 2 for q = 2, but false for q >= 4). Additionally, the binary expression a_i XOR b_i is written as an unreduced sum in Z_q in Theorem 2's formula. Since a main theorem itself and the lemmas/proof it relies on are false, the severity is 实质性.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 2 明确允许 n=0。取 q=4、m=1、v₀=0、v₁=1，在 (11,0) 两项各为 −2i，和为 −4i。第 17 页情形 (2) 在允许列位移为零时用了两列不同的前提，遗漏了这个情形。与引理 6 是同一构造。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30732,11 +30745,16 @@
      "output": "q=4, m=1, n=0, L1=14, L2=2, Z1=12, Z2=2\ns = [[0, 1], [1, 2], [0, 1], [2, 3], [2, 3], [2, 3], [3, 0], [0, 1], [3, 0], [1, 2], [1, 2], [1, 2], [0, 1], [3, 0]]\nt = [[0, 3], [1, 0], [0, 3], [2, 1], [2, 1], [2, 1], [3, 2], [0, 3], [3, 2], [1, 0], [1, 0], [1, 0], [0, 3], [3, 2]]\nrho(S; 11, 0) + rho(T; 11, 0) = (-2.449293598294706e-16-4j)\nCONFIRMED\n",
      "script": "\"\"\"Independent verification of the counterexample to Theorem 2 (claim_9) of arXiv:2107.11599v1.\"\"\"\n\nimport cmath\nimport math\n\n\ndef xi(q: int, a: int) -> complex:\n    return cmath.exp(2j * math.pi * (a % q) / q)\n\n\ndef bits_msb(val: int, width: int) -> list[int]:\n    \"\"\"1-indexed bits: result[k] = (val >> (width - k)) & 1 for k in 1..width.\"\"\"\n    return [0] + [(val >> (width - k)) & 1 for k in range(1, width + 1)]\n\n\ndef f_thm2(q: int, m: int, pi: list[int], v: list[int], x: list[int], y: list[int]) -> int:\n    \"\"\"2-D generalized Boolean function f in Theorem 2 of arXiv:2107.11599v1 (mod q).\"\"\"\n    half = q // 2\n    term1 = half * sum(y[pi[l]] * y[pi[l + 1]] for l in range(1, m))\n    term2 = sum(v[l] * y[l] for l in range(1, m + 1)) + v[0]\n    term3 = half * (\n        x[1] + x[2] + x[1] * x[2] + x[1] * x[3] + x[2] * x[4] + x[1] * x[2] * x[4]\n    )\n    coeff = (\n        half * m\n        + half * y[pi[m]]\n        - 2 * sum(v[l] * y[l] for l in range(1, m + 1))\n        - sum(v[l] for l in range(1, m + 1))\n        - 2 * v[0]\n    )\n    poly = (\n        x[1]\n        + x[4]\n        + x[1] * x[2]\n        + x[2] * x[3]\n        + x[2] * x[4]\n        + x[3] * x[4]\n        + x[1] * x[4]\n        + x[1] * x[2] * x[3]\n        + x[1] * x[3] * x[4]\n    )\n    return (term1 + term2 + term3 + coeff * poly) % q\n\n\ndef aacf2(arr: list[list[complex]], u1: int, u2: int) -> complex:\n    \"\"\"2-D aperiodic autocorrelation function rho(arr; u1, u2).\"\"\"\n    L1 = len(arr)\n    L2 = len(arr[0])\n    total = 0j\n    if 0 <= u1 < L1 and 0 <= u2 < L2:\n        for i in range(L1 - u1):\n            for g in range(L2 - u2):\n                total += arr[i + u1][g + u2] * arr[i][g].conjugate()\n    elif 0 <= u1 < L1 and -L2 < u2 < 0:\n        for i in range(L1 - u1):\n            for g in range(L2 + u2):\n                total += arr[i + u1][g] * arr[i][g - u2].conjugate()\n    elif -L1 < u1 < 0 and 0 <= u2 < L2:\n        for i in range(L1 + u1):\n            for g in range(L2 - u2):\n                total += arr[i][g + u2] * arr[i - u1][g].conjugate()\n    elif -L1 < u1 < 0 and -L2 < u2 < 0:\n        for i in range(L1 + u1):\n            for g in range(L2 + u2):\n                total += arr[i][g] * arr[i - u1][g - u2].conjugate()\n    return total\n\n\ndef main() -> None:\n    q = 4\n    m = 1\n    n = 0\n    pi = [0, 1]  # 1-indexed permutation of {1}: pi(1) = 1\n    v = [0, 1]   # v_0 = 0, v_1 = 1\n\n    L1 = 14 * (2 ** n)\n    L2 = 2 ** (m - n)\n    Z1 = 12 * (2 ** n)\n    Z2 = 2 ** (m - n)\n\n    s_arr = []\n    t_arr = []\n    S_arr = []\n    T_arr = []\n\n    for r in range(L1):\n        s_row = []\n        t_row = []\n        S_row = []\n        T_row = []\n        for c in range(L2):\n            j = r * L2 + c\n            x = bits_msb(j // (2 ** m), 4)\n            y = bits_msb(j % (2 ** m), m)\n            s_val = f_thm2(q, m, pi, v, x, y)\n            t_val = (s_val + (q // 2) * y[pi[1]]) % q\n            s_row.append(s_val)\n            t_row.append(t_val)\n            S_row.append(xi(q, s_val))\n            T_row.append(xi(q, t_val))\n        s_arr.append(s_row)\n        t_arr.append(t_row)\n        S_arr.append(S_row)\n        T_arr.append(T_row)\n\n    u1, u2 = 11, 0\n    assert abs(u1) < Z1 and abs(u2) < Z2 and (u1, u2) != (0, 0)\n\n    corr_sum = aacf2(S_arr, u1, u2) + aacf2(T_arr, u1, u2)\n    print(f\"q={q}, m={m}, n={n}, L1={L1}, L2={L2}, Z1={Z1}, Z2={Z2}\")\n    print(f\"s = {s_arr}\")\n    print(f\"t = {t_arr}\")\n    print(f\"rho(S; {u1}, {u2}) + rho(T; {u1}, {u2}) = {corr_sum}\")\n    assert abs(corr_sum) > 1e-9, \"Expected non-zero autocorrelation sum in ZCZ\"\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
     },
-    "fact": "当 q=4, m=1, n=0, v_0=0, v_1=1 时，定理2构造的 14×2 阵列对在位移 (11,0) 处自相关之和为 -4i≠0，反驳了 ZCZ 性质。",
+    "fact": "定理 2 明确允许 n=0。取 q=4、m=1、v₀=0、v₁=1，在 (11,0) 两项各为 −2i，和为 −4i。第 17 页情形 (2) 在允许列位移为零时用了两列不同的前提，遗漏了这个情形。与引理 6 是同一构造。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:53:14Z"
    },
    "publication_reviews": [
     {
@@ -30778,6 +30796,25 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:53:14Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性",
+     "note": "定理 2 明确允许 n=0。取 q=4、m=1、v₀=0、v₁=1，在 (11,0) 两项各为 −2i，和为 −4i。第 17 页情形 (2) 在允许列位移为零时用了两列不同的前提，遗漏了这个情形。与引理 6 是同一构造。",
+     "sources": [
+      "https://arxiv.org/abs/2107.11599v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "定理 2 明确允许 n=0。取 q=4、m=1、v₀=0、v₁=1，在 (11,0) 两项各为 −2i，和为 −4i。第 17 页情形 (2) 在允许列位移为零时用了两列不同的前提，遗漏了这个情形。与引理 6 是同一构造。"
+      }
+     ],
+     "previous_fact": "当 q=4, m=1, n=0, v_0=0, v_1=1 时，定理2构造的 14×2 阵列对在位移 (11,0) 处自相关之和为 -4i≠0，反驳了 ZCZ 性质。",
+     "superseded_by": "A4067"
     }
    ]
   },

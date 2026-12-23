@@ -30430,10 +30430,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.3 (i) is one of the main theorems of the paper (computing the c-differential spectrum for c ≠ 0, ±1 when η(-1) = 1). Its stated formulas are false (for example, at p = 13, n = 1, c = 2, ecTrace(2) = 2, giving (p^n + a_{p^n}^{(c)} + 5)/8 = 2.5, which is not even an integer, whereas _cω_0 = 2). The error stems from a mathematical mistake in the proof (lines 895–898), where 2#{a ≠ 0, 1, c^2 : a(a-1)(a-c^2) is a square} is erroneously equated to #E(F_{p^n}) instead of #E(F_{p^n}) - 4 (omitting the three 2-torsion points (0,0), (1,0), (c^2,0) and the point at infinity), shifting C by +4 and invalidating the constants in Theorem 2.3 (as well as Theorems 2.4 and 2.5).",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 2.3(i) 按第 8 页明确写出的点数减去域大小再减一的约定，域大小 13、c=2 时该差为 2。原式给出 ω₀=5/2，逐项计数为 2。违反的是主定理的频数等式，不据此否定所有附带结论。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30444,11 +30457,16 @@
      "output": "p=13, n=1, q=13, d=7, c=2\neta(-1)=1, eta(1-c^2)=1\n#E(F_13)=16, a_13^(2)=2\nActual c-differential spectrum (a=1): {0: 2, 1: 9, 2: 2}\nActual c-differential uniformity: 2\nClaimed _c\\omega_0 = 5/2, actual = 2\nClaimed _c\\omega_1 = 8, actual = 9\nClaimed _c\\omega_2 = 5/2, actual = 2\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample for A3774.claim_4 (Theorem 2.3 (i), arXiv 2210.12249v1).\"\"\"\n\nfrom fractions import Fraction\n\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef eta(a: int, p: int) -> int:\n    \"\"\"Quadratic character on F_p (p odd prime).\"\"\"\n    a %= p\n    if a == 0:\n        return 0\n    for r in range(1, p):\n        if (r * r) % p == a:\n            return 1\n    return -1\n\n\ndef main() -> None:\n    p = 13\n    n = 1\n    q = p ** n  # 13\n    c = 2\n\n    # Check hypotheses of Theorem 2.3 (i)\n    assert is_prime(p) and p != 2 and n >= 1\n    assert c % p not in (0, 1, p - 1)\n    assert eta(-1, p) == 1\n    assert eta(1 - c * c, p) == 1\n\n    d = (q + 1) // 2  # 7\n\n    def F(x: int) -> int:\n        return pow(x % p, d, p)\n\n    # Compute c-DDT(a, b) = #{x in F_p : F(x + a) - c * F(x) = b}\n    def c_ddt(a: int, b: int) -> int:\n        return sum(1 for x in range(p) if (F(x + a) - c * F(x)) % p == b % p)\n\n    # c-differential spectrum entries _c\\omega_i = #{b in F_p : _c\\delta_F(1, b) = i}\n    ddt_a1 = [c_ddt(1, b) for b in range(p)]\n    omega = {}\n    for i in range(p + 1):\n        cnt = sum(1 for val in ddt_a1 if val == i)\n        if cnt > 0 or i in (0, 1, 2):\n            omega[i] = cnt\n\n    # c-differential uniformity _c\\Delta_F = max_{(a, b) : c != 1 or a != 0} _c\\delta_F(a, b)\n    c_diff_unif = max(c_ddt(a, b) for a in range(p) for b in range(p) if c != 1 or a != 0)\n\n    # Elliptic curve E(F_p): y^2 = x(x - 1)(x - c^2), plus point at infinity\n    affine_points = sum(\n        1\n        for x in range(p)\n        for y in range(p)\n        if (y * y) % p == (x * (x - 1) * (x - c * c)) % p\n    )\n    num_E = affine_points + 1\n    a_trace = num_E - (q + 1)\n\n    # Claimed formulas in Theorem 2.3 (i)\n    claimed_omega_0 = Fraction(q + a_trace + 5, 8)\n    claimed_omega_1 = Fraction(3 * q - a_trace - 5, 4)\n    claimed_omega_2 = Fraction(q + a_trace + 5, 8)\n\n    print(f\"p={p}, n={n}, q={q}, d={d}, c={c}\")\n    print(f\"eta(-1)={eta(-1, p)}, eta(1-c^2)={eta(1 - c * c, p)}\")\n    print(f\"#E(F_{q})={num_E}, a_{q}^({c})={a_trace}\")\n    print(f\"Actual c-differential spectrum (a=1): {omega}\")\n    print(f\"Actual c-differential uniformity: {c_diff_unif}\")\n    print(f\"Claimed _c\\\\omega_0 = {claimed_omega_0}, actual = {omega[0]}\")\n    print(f\"Claimed _c\\\\omega_1 = {claimed_omega_1}, actual = {omega[1]}\")\n    print(f\"Claimed _c\\\\omega_2 = {claimed_omega_2}, actual = {omega[2]}\")\n\n    assert a_trace == 2\n    assert omega[0] == 2\n    assert Fraction(omega[0]) != claimed_omega_0\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
     },
-    "fact": "在 F_13 上取 c=2，满足 Theorem 2.3 (i) 全部条件且 a_13^(2)=2，但实际 _2ω_0=2、_2ω_1=9、_2ω_2=2，与公式给出的 5/2、8、5/2 矛盾。",
+    "fact": "定理 2.3(i) 按第 8 页明确写出的点数减去域大小再减一的约定，域大小 13、c=2 时该差为 2。原式给出 ω₀=5/2，逐项计数为 2。违反的是主定理的频数等式，不据此否定所有附带结论。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:53:14Z"
    },
    "publication_reviews": [
     {
@@ -30490,6 +30508,25 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:53:14Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性",
+     "note": "定理 2.3(i) 按第 8 页明确写出的点数减去域大小再减一的约定，域大小 13、c=2 时该差为 2。原式给出 ω₀=5/2，逐项计数为 2。违反的是主定理的频数等式，不据此否定所有附带结论。",
+     "sources": [
+      "https://arxiv.org/abs/2210.12249v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "定理 2.3(i) 按第 8 页明确写出的点数减去域大小再减一的约定，域大小 13、c=2 时该差为 2。原式给出 ω₀=5/2，逐项计数为 2。违反的是主定理的频数等式，不据此否定所有附带结论。"
+      }
+     ],
+     "previous_fact": "在 F_13 上取 c=2，满足 Theorem 2.3 (i) 全部条件且 a_13^(2)=2，但实际 _2ω_0=2、_2ω_1=9、_2ω_2=2，与公式给出的 5/2、8、5/2 矛盾。",
+     "superseded_by": "A4062"
     }
    ]
   },

@@ -166994,7 +166994,6 @@
    },
    "attached": true,
    "frozen_at": "2026-12-14T19:51:14Z",
-   "severity": "轻微",
    "ai_second": {
     "tries": 2
    },
@@ -167031,27 +167030,7 @@
     "at": "2026-12-15T21:39:00Z"
    },
    "judge_tries": 2,
-   "judge": {
-    "severity": "轻微",
-    "agree": false,
-    "tiebreak": false,
-    "single": false,
-    "scale": 3,
-    "version": {
-     "latest": "v1",
-     "ok": true
-    },
-    "recompute": {
-     "ok": true
-    },
-    "fact": "当q=2,n=1,m=2,t'=1,v=0且π₁交换1,2时，按引理5公式构造的2×3阵列在位移(-1,0)处自相关和为2而非0，不构成((2,3),(2,2))-ZCAP。",
-    "at": "2026-12-16T13:24:37Z",
-    "passed": false,
-    "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
-   },
    "split_tries": 1,
-   "rejudge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}",
    "publication_reviews": [
     {
      "at": "2026-12-18T13:25:15Z",
@@ -167060,6 +167039,11 @@
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
+     "previous_display_severity": "轻微"
+    },
+    {
+     "at": "2026-12-22T16:53:14Z",
+     "kind": "source_recheck",
      "previous_display_severity": "轻微"
     }
    ],
@@ -167070,17 +167054,6 @@
     "by": "desk-ai",
     "at": "2026-12-18T13:25:16Z",
     "note": "Lemma 5 规定 g<2ⁿ、i<L₁；取 n=1,m=2,t′=1,v=0 得 2×3 阵列。当 i=2 时原 s_{i,g} 第一指标已经越界，Lean 以低位二进制截断给它赋值并纳入自相关。原引理前的 Theorem 1 构造及第二阵列差值要求 s_{g,i}。原见证的 s=[[0,1,0],[0,0,0]]，将两行分别加0和1得到 t=[[0,1,0],[1,1,1]]，该对在要求的非零位移自相关和均为0。；引理 5 将 (s,t) 定义为 2^n×L₁ 阵列，即 s_{g,i} 仅在 0≤g<2^n, 0≤i<L₁ 且 g 以 n 位二进制展开时有定义。原文在 t_{g,i} = s_{i,g} + (q/2)g_{π₂(1)} 中出现明显的下标倒置笔误（本意为 s_{g,i}）。Lean 形式化不仅按字面照搬了该下标笔误，还通过将 sL5 扩充为 ℕ×ℕ 上的全域函数（按 mod 2^n 截断越界下标），使反例在 i=2≥2^1 处对本无定义的阵列位置求值；一旦将排版笔误还原为 s_{g,i}，该见证即满足 ZCAP 结论。"
-   },
-   "judge_held": {
-    "key": "Audit.A3787.refute_claim_7/independence_tries/2026-12-16T13:24:37Z",
-    "votes": [
-     {
-      "reason": "In Lemma 5 (`\\label{ZCP_2}`, line 470 of the paper), the authors switched the array indexing from $(i,g)$ (used in Corollary 1) to $(g,i)$ (giving a $((2^n, L_1), (2^n, Z_1))$-ZCAP), but left an index-swap typo on the right-hand side of $t_{g,i}$: they wrote $t_{g,i} = s_{i,g} + \\frac{q}{2} g_{\\pi_2(1)}$ instead of $t_{g,i} = s_{g,i} + \\frac{q}{2} g_{\\pi_2(1)}$. The Lean counterexample (`refute_claim_7`) directly exploits `sL5 ... i.val g.val` in the definition of `tTab7`. With $s_{g,i}$ in place of $s_{i,g}$, the intended statement follows directly from Corollary 1 and holds. Moreover, the main Theorem 2 does not depend on Lemma 5.",
-      "severity": "笔误",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ]
    }
   },
   "A3787.claim_9": {
@@ -167129,8 +167102,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "equiv_rescued": "2026-12-15T19:31:19Z",
@@ -167161,7 +167134,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -167172,33 +167145,31 @@
     "recompute": {
      "ok": true
     },
-    "fact": "当 q=4, m=1, n=0, v_0=0, v_1=1 时，定理2构造的 14×2 阵列对在位移 (11,0) 处自相关之和为 -4i≠0，反驳了 ZCZ 性质。",
+    "fact": "定理 2 明确允许 n=0。取 q=4、m=1、v₀=0、v₁=1，在 (11,0) 两项各为 −2i，和为 −4i。第 17 页情形 (2) 在允许列位移为零时用了两列不同的前提，遗漏了这个情形。与引理 6 是同一构造。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:53:14Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
      "kind": "independence",
      "previous_display_severity": "实质性"
+    },
+    {
+     "at": "2026-12-22T16:53:14Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "claim_9 formalizes Theorem 2, which is one of the paper's two main theorems (\"a direct construction of 2-D ZCAPs based on generalized Boolean functions\"). Theorem 2 is false for even q >= 4 (e.g., q = 4, m = 1, v_1 = 1) due to a systematic algebraic error repeated across Lemma 5 (claim_7), Lemma 6, Theorem 2, and the proof of Theorem 2 (Case 3): when computing -(d_rev_g + c_g) from Corollary 1, the linear terms sum v_l(1 - g_l) + sum v_l g_l = sum v_l cancel the g_l-dependent terms, but the authors erroneously included -2 * sum v_l * y_l (invisibly 0 mod 2 for q = 2, but false for q >= 4). Additionally, the binary expression a_i XOR b_i is written as an unreduced sum in Z_q in Theorem 2's formula. Since a main theorem itself and the lemmas/proof it relies on are false, the severity is 实质性.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3787.refute_claim_9/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3788.claim_1": {
    "id": "A3788.claim_1",

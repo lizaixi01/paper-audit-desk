@@ -30250,10 +30250,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.4 is one of the paper's main theorems computing the c-differential spectrum of x ↦ x^((p^n+1)/2) for c^2 = -1 (highlighted in the abstract and introduction). Its part (ii)(1) (claim_8) is false—for instance at p=17, n=1, c=4 (and also p=41, n=1, c=9), where it predicts _cω_0 = _cω_2 = 3 and _cω_1 = 11 instead of the actual 2 and 13—and its proof relies directly on Theorem 2.3(i) (claim_4), which is also false.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 2.4(ii)(1) 取 p=17、n=1、a=1、b=4、c=4，符合证明 Case 2 的第一个分支。印出的两个共轭项之和为 2，原式给 (3,11,3)，实际为 (2,13,2)。"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30264,11 +30277,16 @@
      "output": "p=17, n=1, c=4, d=9\nomega spectrum: {0: 2, 1: 13, 2: 2}\npredicted: omega_0=3, omega_1=11, omega_2=3\nactual:    omega_0=2, omega_1=13, omega_2=2\nCONFIRMED\n",
      "script": "from collections import Counter\nfrom fractions import Fraction\n\n\ndef main():\n    p = 17\n    n = 1\n    q = p ** n\n    d = (q + 1) // 2\n    c = 4  # 4^2 = 16 = -1 mod 17\n\n    assert (c * c) % p == p - 1\n    assert p % 4 == 1\n    assert p % 8 == 1\n\n    a, b_int = 1, 4\n    assert a * a + b_int * b_int == p\n    assert b_int % 2 == 0\n    assert (a + b_int) % 4 == 1\n\n    def f(x):\n        return pow(x, d, p)\n\n    # _c\\Delta_F(1, b) = |{x in F_p : F(x + 1) - c * F(x) = b}|\n    counts_by_b = Counter()\n    for x in range(p):\n        b = (f((x + 1) % p) - c * f(x)) % p\n        counts_by_b[b] += 1\n\n    # _c\\omega_i = |{b in F_p : _c\\Delta_F(1, b) = i}|\n    omega = Counter()\n    for b in range(p):\n        omega[counts_by_b[b]] += 1\n\n    # Paper's formula: (a + b*i)^n + (a - b*i)^n where i^2 = -1\n    alpha = complex(a, b_int)\n    beta = complex(a, -b_int)\n    trace_term = round((alpha ** n + beta ** n).real)\n    assert trace_term == 2\n\n    predicted_omega0 = Fraction(q + trace_term + 5, 8)\n    predicted_omega1 = Fraction(3 * q - trace_term - 5, 4)\n    predicted_omega2 = Fraction(q + trace_term + 5, 8)\n\n    actual_omega0 = omega[0]\n    actual_omega1 = omega[1]\n    actual_omega2 = omega[2]\n\n    print(f\"p={p}, n={n}, c={c}, d={d}\")\n    print(f\"omega spectrum: {dict(sorted(omega.items()))}\")\n    print(f\"predicted: omega_0={predicted_omega0}, omega_1={predicted_omega1}, omega_2={predicted_omega2}\")\n    print(f\"actual:    omega_0={actual_omega0}, omega_1={actual_omega1}, omega_2={actual_omega2}\")\n\n    assert actual_omega0 != predicted_omega0\n    assert actual_omega0 == 2\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
     },
-    "fact": "在域 F_17 上取 c=4（满足 c^2=-1）与 f(x)=x^9，实测 c-差分谱为 ω_0=2, ω_1=13, ω_2=2，与定理 2.4(ii)(1) 预测的 ω_0=3, ω_1=11, ω_2=3 不符。",
+    "fact": "定理 2.4(ii)(1) 取 p=17、n=1、a=1、b=4、c=4，符合证明 Case 2 的第一个分支。印出的两个共轭项之和为 2，原式给 (3,11,3)，实际为 (2,13,2)。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-22T16:53:14Z"
    },
    "publication_reviews": [
     {
@@ -30310,6 +30328,24 @@
       "publish_at": "2026-12-16T13:24:37Z"
      },
      "note": "同家族重复投票，撤下等待独立复核。只保留第一票，原分歧和裁决在历史记录中。"
+    },
+    {
+     "at": "2026-12-22T16:53:14Z",
+     "kind": "source_recheck",
+     "previous_display_severity": "实质性",
+     "note": "定理 2.4(ii)(1) 取 p=17、n=1、a=1、b=4、c=4，符合证明 Case 2 的第一个分支。印出的两个共轭项之和为 2，原式给 (3,11,3)，实际为 (2,13,2)。",
+     "sources": [
+      "https://arxiv.org/abs/2210.12249v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "定理 2.4(ii)(1) 取 p=17、n=1、a=1、b=4、c=4，符合证明 Case 2 的第一个分支。印出的两个共轭项之和为 2，原式给 (3,11,3)，实际为 (2,13,2)。"
+      }
+     ],
+     "previous_fact": "在域 F_17 上取 c=4（满足 c^2=-1）与 f(x)=x^9，实测 c-差分谱为 ω_0=2, ω_1=13, ω_2=2，与定理 2.4(ii)(1) 预测的 ω_0=3, ω_1=11, ω_2=3 不符。"
     }
    ]
   },
