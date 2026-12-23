@@ -4154,7 +4154,7 @@ def screens():
     """待审区里还没判、失败没超过 TRIES 轮（或上次是平台临时/额度故障）的推荐，先推荐的先判。"""
     now = ci.now()
     return [p for p in ci.load('proposals.json', []) if p.get('status') == 'pending'
-            and p.get('retry_at', '') <= now and _retryable(p)]
+            and p.get('retry_at', '') <= now and (p.get('outages') or _retryable(p))]
 
 
 def review_one(s, fid, fetch=None, ask=None):

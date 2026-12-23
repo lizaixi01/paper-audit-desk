@@ -1490,6 +1490,17 @@ class Screen(unittest.TestCase):
             self.assertEqual(lean_desk.apply_ai({}, stale, write=True), [])
         self.assertNotIn('retry_at', ai_desk.screens()[0])
 
+    def test_screen_old_outage_retries_after_redaction(self):
+        p, = ai_desk.screens()
+        p.update(tries=3, error='没有可用的模型渠道')
+        ci.save('proposals.json', [p])
+        with mock.patch.object(ci, 'now', return_value='2026-12-23T00:00:00Z'):
+            self.assertEqual(len(ai_desk.screens()), 1)
+            lean_desk.apply_screen(dict(paper=p['id'], issue=9, error='没有可用的模型渠道'))
+            self.assertEqual(ai_desk.screens(), [])
+        with mock.patch.object(ci, 'now', return_value='2026-12-23T00:05:00Z'):
+            self.assertEqual([v['id'] for v in ai_desk.screens()], [p['id']])
+
     def test_screen_outage_waits_then_recovers(self):
         for err in ('HTTP 404 free: unavailable for free', 'HTTP 429 strong: budget', 'HTTP 402 free: overdue'):
             with mock.patch.object(ci, 'now', return_value='2026-12-23T00:00:00Z'):
