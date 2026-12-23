@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { fetchPage, verifiedPage } from '../src/lib/pageData'
+import { fetchPage, refreshPage, verifiedPage } from '../src/lib/pageData'
 
 const at = '2026-12-20T08:30:40Z'
 const controller = new AbortController()
@@ -9,7 +9,10 @@ async function edition(body: unknown) {
   return { stamp: { at, rev: Buffer.from(hash).toString('hex') }, blob }
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
 it('does not download an unchanged view and rejects an older index', async () => {
   const { stamp, blob } = await edition({ overview: { statements: 5 }, bulletin: {} })
@@ -49,4 +52,33 @@ it('rejects details from a different release even when the file is valid JSON', 
   vi.stubGlobal('fetch', fetch)
   await expect(loadDetail('progress', stamp.rev, controller.signal)).rejects.toThrow('Wrong page revision')
   expect(await loadDetail('progress', stamp.rev, controller.signal)).toEqual({ users: { alice: {} } })
+})
+
+it('loads a new route without AbortSignal.any or timeout', async () => {
+  // 换一个检查周期，避免复用前一条测试的页面索引。
+  vi.spyOn(Date, 'now').mockReturnValue(0)
+  const { stamp, blob } = await edition({ overview: { statements: 3 }, bulletin: {} })
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json({ index: stamp }))
+    .mockResolvedValueOnce(new Response(blob))
+  vi.stubGlobal('fetch', fetch)
+  vi.stubGlobal('AbortSignal', {})
+  const { page } = await refreshPage('index', undefined, controller.signal)
+  expect(page.data.overview?.statements).toBe(3)
+})
+
+it('cancels pending requests on navigation and after 15 seconds', async () => {
+  vi.useFakeTimers()
+  try {
+    vi.stubGlobal('fetch', (_: string, { signal }: RequestInit) => new Promise((_, reject) => {
+      signal!.addEventListener('abort', () => reject(Error('aborted')))
+    }))
+    for (const navigate of [true, false]) {
+      const route = new AbortController()
+      const pending = refreshPage('index', undefined, route.signal)
+      if (navigate) route.abort()
+      else vi.advanceTimersByTime(15_000)
+      await expect(pending).rejects.toThrow('aborted')
+      expect(vi.getTimerCount()).toBe(0)
+    }
+  } finally { vi.useRealTimers() }
 })

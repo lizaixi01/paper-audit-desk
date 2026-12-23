@@ -2437,6 +2437,58 @@
      "why": "已在既有表单 A7118 形式化；本次仅重交 Lemma 2.4 修正版，避免重复。"
     }
    ]
+  },
+  "A9478": {
+   "skipped": [
+    {
+     "label": "Theorem (Thm-BN)",
+     "why": "依赖邻接矩阵按大小排序的前两个特征值 λ₁,λ₂ 及 blow-up 图族刻画；Mathlib 无图邻接矩阵谱半径/特征值降序与 blow-up、细分图、P₂∪K₁ 等图族的标准定义，无法忠实表达而不引入大量自定义。可形式化但工作量为整篇量级，本版聚焦定义最标准的三条主结论。"
+    },
+    {
+     "label": "Theorem (Thm-trianglesize)",
+     "why": "依赖 λ₁≥√(m−1) 与谱半径、C₅ 加孤立点的图同构刻画，Mathlib 缺少图的邻接谱半径与此类同构判定定义。"
+    },
+    {
+     "label": "Theorem (Thm-triangleorder)",
+     "why": "依赖谱半径 λ₁(S(K_{floor((n−1)/2),ceil((n−1)/2)})) 与细分图 S(·) 的标准定义，Mathlib 无对应定义。"
+    },
+    {
+     "label": "Lemma (Le-1)",
+     "why": "涉及弱尾随与双随机次矩阵等价刻画，虽可写但需引入双随机次矩阵完整定义；本版优先覆盖论文核心的三条，其余开放接力。"
+    },
+    {
+     "label": "Lemma (Le-2)",
+     "why": "涉及双随机次矩阵是弱置换矩阵凸组合，Mathlib 无弱置换矩阵/凸组合标准定义。"
+    },
+    {
+     "label": "Lemma (Lem-MultMink)",
+     "why": "多重 Minkowski 不等式及等号条件，可基于 claim_1 的思想形式化；本版未覆盖，开放接力。"
+    },
+    {
+     "label": "Lemma (lem5)",
+     "why": "依赖图的秩 rank(G) 与 blow-up of P₂∪K₁ / 2P₂∪K₁ / P₄∪K₁ / P₅∪K₁ 的图族定义，Mathlib 无对应定义。"
+    },
+    {
+     "label": "Theorem (N09)",
+     "why": "依赖 λ₁²≥m 与 blow-up of P₂∪K₁ 的谱图论刻画，Mathlib 无对应定义。"
+    },
+    {
+     "label": "Lemma (Le-HS)",
+     "why": "依赖内部路径、细分图 G_{uv} 与谱半径严格不等式，Mathlib 无对应定义。"
+    },
+    {
+     "label": "Proposition (Prop-1)",
+     "why": "依赖细分完全二部图 S(K_{s+2,t+2}) 的谱半径 λ₁ 严格比较，Mathlib 无对应定义。"
+    },
+    {
+     "label": "Proposition (Prop-2)",
+     "why": "依赖谱半径比较与打印版等号条件（原文此条被标注疑似笔误），且 Mathlib 无细分完全二部图谱半径定义。"
+    },
+    {
+     "label": "Theorem (Thm-LNW)",
+     "why": "依赖奇围长 ≥2k+3 与边数上界的极值图论，需先形式化 odd girth 与简单的图计数；本版仅覆盖同类的 lem6，此条开放接力。"
+    }
+   ]
   }
  },
  "claims": {
@@ -27485,7 +27537,29 @@
      "readback": "For every natural t ≥ 5 and every odd natural x, writing n = 2^(2t+1)+1, δ₁ = n/3 and δ₂ = (n−3)/6 (both exact divisions here), if x > δ₂ and x ≠ δ₁ then x is not a coset leader modulo n, where 'coset leader' is formalised as x < n together with x ≤ y for every y in the 2-cyclotomic coset {x·2^k mod n : 0 ≤ k < n}.",
      "at": "2026-12-14T13:55:16Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9504,
+    "at": "2026-12-23T15:17:38Z",
+    "module": "Sub.S9504",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A3722.claim_10": {
    "original": "Let $\\delta_{1}, \\delta_{2}, \\delta_{3}$, $\\delta_{4}$ and $\\delta_{5}$ be given as Lemma 3.2, then they are the first, second, third, fourth and fifth largest coset leaders, respectively.",
@@ -27499,7 +27573,29 @@
      "readback": "For every natural t ≥ 5 (so m = 2t+1 ≥ 11) and n = 2^m+1, the numbers δ1 = n/3, δ2 = (n−3)/6, δ3 = δ2−2, δ4 = δ2−8, δ5 = δ2−10 are each the least element of their 2-cyclotomic coset modulo n, they satisfy δ5 < δ4 < δ3 < δ2 < δ1, and every coset leader x < n is either ≤ δ5 or equal to one of δ4, δ3, δ2, δ1; hence they are the first through fifth largest coset leaders.",
      "at": "2026-12-14T13:55:16Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9505,
+    "at": "2026-12-23T15:20:02Z",
+    "module": "Sub.S9505",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
+   "ai_second": {
+    "tries": 0,
+    "errors": [
+     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+    ]
+   }
   },
   "A3722.claim_14": {
    "original": "Denote $\\delta_{1}=\\frac{n}{5}$, $\\delta_{2}=2^{4t-1}+\\frac{2^{4t}-1}{5}$, $\\delta_{3}=\\delta_{2}-6$. If $t=2$, let $\\delta_{4}=\\delta_{2}-8$ and $\\delta_{5}=\\delta_{2}-24$; if $t>2$, let $\\delta_{4}=\\delta_{2}-96$ and $\\delta_{5}=\\delta_{2}-102$. Then $\\delta_{1}$, $\\delta_{2}$, $\\delta_{3}$, $\\delta_{4}$ and $\\delta_{5}$ are all coset leaders.",
@@ -47189,7 +47285,23 @@
      "readback": "For every n ≥ 6, set a = floor((3(n−1)²+1)/2), b = floor(3(n−1)²/2) − n, and c = floor(3(n−1)²/2) − n − 2. Then c < b < a and each value is attained by an n-vertex tree. For every n-vertex tree G, ξ(G)=a exactly for the path Pn, ξ(G)=b exactly for T_{n,1} (a pendant vertex attached at position 1 of P_{n−1}), and ξ(G)=c exactly for T_{n,2} (a pendant vertex attached at position 2 of P_{n−1}); every other tree has ξ(G) ≤ c.",
      "at": "2026-12-20T09:51:32Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9499,
+    "at": "2026-12-23T14:44:41Z",
+    "module": "Sub.S9499",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   }
   },
   "A7657.claim_3": {
    "original": "Given that pi, pi_tilde are alpha-coupled policies, for all s, |A_bar(s)| <= 2 * alpha * max_{s,a} |A_pi(s,a)|.",
@@ -48723,6 +48835,22 @@
      "confidence": "HIGH"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9456,
+    "at": "2026-12-22T19:18:47Z",
+    "module": "Sub.S9456",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "model_claimed": "muse-spark-1.3",
+     "harness_claimed": "muse"
+    }
+   },
    "ai_second": {
     "tries": 0,
     "errors": [
