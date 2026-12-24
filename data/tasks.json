@@ -56969,5 +56969,156 @@
    ],
    "why": "这是第3.3节的严格确定上界定理，条件、步数、步长限制与量词明确。核心对象是有限维内积空间上的凸、光滑、Lipschitz 损失函数，有限样本平均、随机索引迭代和均匀稳定性定义，可用所列 Mathlib 名称及少量辅助定义表达；证明只涉及三角不等式、期望线性性、更新非扩张递推和有限和，不依赖大块高阶前置理论。论文第6节虽有实验，但不影响该数学主定理的可形式化性。"
   }
+ },
+ {
+  "id": "1402.1869",
+  "title": "On the Number of Linear Regions of Deep Neural Networks",
+  "year": 2014,
+  "field": "stat.ML",
+  "topic": "ai",
+  "citations": 1445,
+  "citations_checked": true,
+  "why": "定理 4：有 n₀≥1 个输入、L≥1 个隐藏层的前馈 ReLU 网络，若各层宽 nᵢ≥n₀，则可表示函数的最大线性区域数至少为 (∏_{i=1}^{L−1} ⌊nᵢ/n₀⌋^{n₀})·∑_{j=0}^{n₀} C(n_L,j)。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "Real",
+    "Matrix",
+    "Finset",
+    "Finset.card",
+    "Finset.sum",
+    "Finset.range",
+    "Nat.choose",
+    "Function.comp",
+    "Set"
+   ],
+   "why": "这是论文第7页 Theorem 4 给出的严格构造性下界，附录 B 给出证明；初筛将 ReLU/maxout 的多个上下界合并得过宽，本条按主定理限定为 ReLU 深度网络的线性区域数下界。核心对象可由有限维实向量、矩阵仿射层、ReLU、分段线性函数和线性区域定义自包含写出，界只涉及自然数除法、有限乘积、有限求和与二项式系数；最后层用到有限实超平面一般位置区域计数，不依赖 Mathlib 缺失的大"
+  }
+ },
+ {
+  "id": "1807.03765",
+  "title": "Is Q-learning Provably Efficient?",
+  "year": 2018,
+  "field": "cs.LG",
+  "topic": "ai",
+  "citations": 999,
+  "citations_checked": true,
+  "why": "定理 1：有限回合制 MDP 有 S 个状态、A 个动作，确定性奖励在 [0,1]，每回合 H 步，T=KH。存在绝对常数 c>0，对任意 p∈(0,1)，令 ι=log(SAT/p)，算法 1 的 UCB-Hoeffding Q 学习取 bₜ=c√(H³ι/t)，则以至少 1−p 的概率，总遗憾为 O(√(H⁴SATι))。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "Fintype",
+    "Fin",
+    "Finset",
+    "Finset.sum",
+    "Real.sqrt",
+    "Real.log",
+    "NNReal",
+    "ENNReal",
+    "Nat",
+    "Prod",
+    "Function"
+   ],
+   "why": "Theorem 1 在有限状态、有限动作、有限步数的回合制 MDP 上给出了完整高概率遗憾上界；Algorithm 1、Bellman 最优方程、Q/V 更新、UCB bonus、学习率与遗憾定义均在正文中自包含给出。核心对象可用有限类型、有限求和、实数平方根和对数、有限概率分布与递归算法在 5–30 行辅助定义内表达，不依赖概形、PDE、SDE 等 Mathlib 缺失的大块前置理论。初筛所称 "
+  }
+ },
+ {
+  "id": "1605.07110",
+  "title": "Deep Learning without Poor Local Minima",
+  "year": 2016,
+  "field": "stat.ML",
+  "topic": "ai",
+  "citations": 815,
+  "citations_checked": true,
+  "why": "定理 2.3：若 XXᵀ、XYᵀ 满秩，d_y≤d_x，YXᵀ(XXᵀ)⁻¹XYᵀ 特征值互异，则任意 H≥1 个隐藏层、任意正层宽的深度线性网络平方损失非凸非凹，局部极小点均为全局极小点，其余临界点均为鞍点。若鞍点处 W_H⋯W₂ 的秩等于最小隐藏层宽，则 Hessian 有负特征值。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "Matrix",
+    "Real",
+    "Nat",
+    "Fin",
+    "Finset",
+    "EuclideanSpace",
+    "InnerProductSpace",
+    "LinearMap",
+    "ContinuousLinearMap",
+    "fderiv",
+    "HasFDerivAt",
+    "IsLocalMin"
+   ],
+   "why": "页3定理2.3给出有限维实矩阵乘积平方损失的严格确定性数学命题，页3推论2.4进一步给出三层与更深网络坏鞍点的存在/不存在。证明只涉及有限维矩阵、范数、秩、特征值、Kronecker积、广义逆和二阶条件，核心对象可由Mathlib基础定义与有限维辅助定义表达，不依赖大块前置理论。非线性网络推论依赖A1p-m与A5u-m独立性假设，故形式化目标取线性网络主定理。候选原claim缺少XX^T与XY^T"
+  }
+ },
+ {
+  "id": "1605.07139",
+  "title": "Fairness in Learning: Classic and Contextual Bandits",
+  "year": 2016,
+  "field": "cs.LG",
+  "topic": "ai",
+  "citations": 542,
+  "citations_checked": true,
+  "why": "定理 3：在经典随机 k 臂老虎机中，存在实例分布 P，使任意 δ 公平算法（0<δ<1/8，按定义 2）在 P 上至少有 Ω(k³ ln(1/δ)) 轮承受常数量级的每轮遗憾。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "Finset",
+    "Finset.univ",
+    "Finset.sum",
+    "Fin",
+    "Fintype",
+    "Set",
+    "Function",
+    "Real",
+    "Real.log",
+    "Real.sqrt",
+    "NNReal",
+    "ENNReal",
+    "MeasureTheory.Measure",
+    "MeasureTheory.integral",
+    "List",
+    "Option",
+    "Prod",
+    "Subtype",
+    "DecidableEq"
+   ],
+   "why": "原文 Theorem 3 是经 Lemmas 4–7 和 Chernoff 界严格证明的公平随机老虎机遗憾下界，属于确定数学命题中的下界/不可能型结果。核心对象仅为有限臂、Bernoulli 奖励均值先验与后验、算法历史、臂选择概率、δ-fair 约束和有限时域伪遗憾，可由有限集、实值函数、求和与基本测度/概率定义自包含形式化，不依赖 Mathlib 缺失的大块前置理论。初筛把摘要中的多项结果合并"
+  }
+ },
+ {
+  "id": "1806.01811",
+  "title": "AdaGrad stepsizes: Sharp convergence over nonconvex landscapes",
+  "year": 2019,
+  "field": "stat.ML",
+  "topic": "ai",
+  "citations": 491,
+  "citations_checked": true,
+  "why": "定理 2.2：若 F 在有限维欧氏空间上有有限下界且梯度为 L-Lipschitz（L>0），确定性 AdaGrad-Norm 从任意 x₀、b₀>0、η>0 出发，对 0<ε≤1，在 O(1/ε) 次迭代内存在梯度范数平方≤ε 的迭代点，具体步数界按 b₀≥ηL 和 b₀<ηL 分两种情况。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "NormedAddCommGroup",
+    "NormedSpace",
+    "InnerProductSpace",
+    "FiniteDimensional",
+    "Differentiable",
+    "fderiv",
+    "HasFDerivAt",
+    "Real.log",
+    "Real.sqrt",
+    "Finset.sum"
+   ],
+   "why": "第8页 Theorem 2.2 给出了光滑非凸确定性 AdaGrad-Norm 的严格有限步收敛界，属于明确可形式化的数学命题；第6页 Algorithm 1 与第7页假设给出了自包含迭代对象和条件。初筛把随机设置与确定性设置笼统合并且省略分段 N、ε、C_{b0} 等条件，本记录按 Theorem 2.2 修正。核心对象只需有限维实向量、范数、梯度、Lipschitz 光滑性、初值递推、实对数和"
+  }
  }
 ]
