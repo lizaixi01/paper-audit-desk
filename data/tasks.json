@@ -56969,5 +56969,500 @@
    ],
    "why": "这是第3.3节的严格确定上界定理，条件、步数、步长限制与量词明确。核心对象是有限维内积空间上的凸、光滑、Lipschitz 损失函数，有限样本平均、随机索引迭代和均匀稳定性定义，可用所列 Mathlib 名称及少量辅助定义表达；证明只涉及三角不等式、期望线性性、更新非扩张递推和有限和，不依赖大块高阶前置理论。论文第6节虽有实验，但不影响该数学主定理的可形式化性。"
   }
+ },
+ {
+  "id": "1402.1869",
+  "title": "On the Number of Linear Regions of Deep Neural Networks",
+  "year": 2014,
+  "field": "stat.ML",
+  "topic": "ai",
+  "citations": 1445,
+  "citations_checked": true,
+  "why": "定理 4：有 n₀≥1 个输入、L≥1 个隐藏层的前馈 ReLU 网络，若各层宽 nᵢ≥n₀，则可表示函数的最大线性区域数至少为 (∏_{i=1}^{L−1} ⌊nᵢ/n₀⌋^{n₀})·∑_{j=0}^{n₀} C(n_L,j)。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "Real",
+    "Matrix",
+    "Finset",
+    "Finset.card",
+    "Finset.sum",
+    "Finset.range",
+    "Nat.choose",
+    "Function.comp",
+    "Set"
+   ],
+   "why": "这是论文第7页 Theorem 4 给出的严格构造性下界，附录 B 给出证明；初筛将 ReLU/maxout 的多个上下界合并得过宽，本条按主定理限定为 ReLU 深度网络的线性区域数下界。核心对象可由有限维实向量、矩阵仿射层、ReLU、分段线性函数和线性区域定义自包含写出，界只涉及自然数除法、有限乘积、有限求和与二项式系数；最后层用到有限实超平面一般位置区域计数，不依赖 Mathlib 缺失的大"
+  }
+ },
+ {
+  "id": "1807.03765",
+  "title": "Is Q-learning Provably Efficient?",
+  "year": 2018,
+  "field": "cs.LG",
+  "topic": "ai",
+  "citations": 999,
+  "citations_checked": true,
+  "why": "定理 1：有限回合制 MDP 有 S 个状态、A 个动作，确定性奖励在 [0,1]，每回合 H 步，T=KH。存在绝对常数 c>0，对任意 p∈(0,1)，令 ι=log(SAT/p)，算法 1 的 UCB-Hoeffding Q 学习取 bₜ=c√(H³ι/t)，则以至少 1−p 的概率，总遗憾为 O(√(H⁴SATι))。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "Fintype",
+    "Fin",
+    "Finset",
+    "Finset.sum",
+    "Real.sqrt",
+    "Real.log",
+    "NNReal",
+    "ENNReal",
+    "Nat",
+    "Prod",
+    "Function"
+   ],
+   "why": "Theorem 1 在有限状态、有限动作、有限步数的回合制 MDP 上给出了完整高概率遗憾上界；Algorithm 1、Bellman 最优方程、Q/V 更新、UCB bonus、学习率与遗憾定义均在正文中自包含给出。核心对象可用有限类型、有限求和、实数平方根和对数、有限概率分布与递归算法在 5–30 行辅助定义内表达，不依赖概形、PDE、SDE 等 Mathlib 缺失的大块前置理论。初筛所称 "
+  }
+ },
+ {
+  "id": "1605.07110",
+  "title": "Deep Learning without Poor Local Minima",
+  "year": 2016,
+  "field": "stat.ML",
+  "topic": "ai",
+  "citations": 815,
+  "citations_checked": true,
+  "why": "定理 2.3：若 XXᵀ、XYᵀ 满秩，d_y≤d_x，YXᵀ(XXᵀ)⁻¹XYᵀ 特征值互异，则任意 H≥1 个隐藏层、任意正层宽的深度线性网络平方损失非凸非凹，局部极小点均为全局极小点，其余临界点均为鞍点。若鞍点处 W_H⋯W₂ 的秩等于最小隐藏层宽，则 Hessian 有负特征值。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "Matrix",
+    "Real",
+    "Nat",
+    "Fin",
+    "Finset",
+    "EuclideanSpace",
+    "InnerProductSpace",
+    "LinearMap",
+    "ContinuousLinearMap",
+    "fderiv",
+    "HasFDerivAt",
+    "IsLocalMin"
+   ],
+   "why": "页3定理2.3给出有限维实矩阵乘积平方损失的严格确定性数学命题，页3推论2.4进一步给出三层与更深网络坏鞍点的存在/不存在。证明只涉及有限维矩阵、范数、秩、特征值、Kronecker积、广义逆和二阶条件，核心对象可由Mathlib基础定义与有限维辅助定义表达，不依赖大块前置理论。非线性网络推论依赖A1p-m与A5u-m独立性假设，故形式化目标取线性网络主定理。候选原claim缺少XX^T与XY^T"
+  }
+ },
+ {
+  "id": "1605.07139",
+  "title": "Fairness in Learning: Classic and Contextual Bandits",
+  "year": 2016,
+  "field": "cs.LG",
+  "topic": "ai",
+  "citations": 542,
+  "citations_checked": true,
+  "why": "定理 3：在经典随机 k 臂老虎机中，存在实例分布 P，使任意 δ 公平算法（0<δ<1/8，按定义 2）在 P 上至少有 Ω(k³ ln(1/δ)) 轮承受常数量级的每轮遗憾。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "Finset",
+    "Finset.univ",
+    "Finset.sum",
+    "Fin",
+    "Fintype",
+    "Set",
+    "Function",
+    "Real",
+    "Real.log",
+    "Real.sqrt",
+    "NNReal",
+    "ENNReal",
+    "MeasureTheory.Measure",
+    "MeasureTheory.integral",
+    "List",
+    "Option",
+    "Prod",
+    "Subtype",
+    "DecidableEq"
+   ],
+   "why": "原文 Theorem 3 是经 Lemmas 4–7 和 Chernoff 界严格证明的公平随机老虎机遗憾下界，属于确定数学命题中的下界/不可能型结果。核心对象仅为有限臂、Bernoulli 奖励均值先验与后验、算法历史、臂选择概率、δ-fair 约束和有限时域伪遗憾，可由有限集、实值函数、求和与基本测度/概率定义自包含形式化，不依赖 Mathlib 缺失的大块前置理论。初筛把摘要中的多项结果合并"
+  }
+ },
+ {
+  "id": "1806.01811",
+  "title": "AdaGrad stepsizes: Sharp convergence over nonconvex landscapes",
+  "year": 2019,
+  "field": "stat.ML",
+  "topic": "ai",
+  "citations": 491,
+  "citations_checked": true,
+  "why": "定理 2.2：若 F 在有限维欧氏空间上有有限下界且梯度为 L-Lipschitz（L>0），确定性 AdaGrad-Norm 从任意 x₀、b₀>0、η>0 出发，对 0<ε≤1，在 O(1/ε) 次迭代内存在梯度范数平方≤ε 的迭代点，具体步数界按 b₀≥ηL 和 b₀<ηL 分两种情况。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T06:41:40Z",
+  "lean_ready": {
+   "mathlib": [
+    "NormedAddCommGroup",
+    "NormedSpace",
+    "InnerProductSpace",
+    "FiniteDimensional",
+    "Differentiable",
+    "fderiv",
+    "HasFDerivAt",
+    "Real.log",
+    "Real.sqrt",
+    "Finset.sum"
+   ],
+   "why": "第8页 Theorem 2.2 给出了光滑非凸确定性 AdaGrad-Norm 的严格有限步收敛界，属于明确可形式化的数学命题；第6页 Algorithm 1 与第7页假设给出了自包含迭代对象和条件。初筛把随机设置与确定性设置笼统合并且省略分段 N、ε、C_{b0} 等条件，本记录按 Theorem 2.2 修正。核心对象只需有限维实向量、范数、梯度、Lipschitz 光滑性、初值递推、实对数和"
+  }
+ },
+ {
+  "id": "1902.03719",
+  "title": "Lorentzian polynomials",
+  "year": 2020,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 363,
+  "citations_checked": true,
+  "why": "定理 2.16：设 f 是非零 d 次实齐次多项式，d≥2。对每个正坐标点 w，若 f 严格 Lorentzian，则其 Hessian 在 w 处非奇异；若 f 为 Lorentzian，则该 Hessian 恰有一个正特征值。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:00:21Z",
+  "lean_ready": {
+   "mathlib": [
+    "MvPolynomial",
+    "Matrix",
+    "QuadraticForm",
+    "LinearMap",
+    "Finset",
+    "Fintype",
+    "Fin",
+    "Set",
+    "Nat",
+    "Real"
+   ],
+   "why": "可用多元多项式的偏导定义 Hessian，以实矩阵的特征值表达正特征值个数及非奇异性。"
+  }
+ },
+ {
+  "id": "1703.02100",
+  "title": "Guarantees for Greedy Maximization of Non-submodular Functions with Applications",
+  "year": 2017,
+  "field": "cs.DM",
+  "topic": "graph",
+  "citations": 302,
+  "citations_checked": true,
+  "why": "定理 1：有限集上的非负单调集合函数 F 满足 F(∅)=0，子模比为 γ，曲率为 α。预算 1≤K≤基集大小时，贪心 K 步所得值至少为最优值的 [1−(1−αγ/K)^K]/α 倍，因而也至少为 (1−exp(−αγ))/α 倍，α=0 时取极限 γ。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:00:21Z",
+  "lean_ready": {
+   "mathlib": [
+    "Finset",
+    "Fintype",
+    "Set",
+    "Real",
+    "Nat",
+    "NNReal",
+    "Finset.card",
+    "Finset.sum",
+    "Real.exp"
+   ],
+   "why": "有限集合上的贪心迭代与边际收益都可直接定义，有限步近似比可写成实数不等式。"
+  }
+ },
+ {
+  "id": "1911.07676",
+  "title": "Learning with Good Feature Representations in Bandits and in RL with a Generative Model",
+  "year": 2020,
+  "field": "stat.ML",
+  "topic": "ai",
+  "citations": 276,
+  "citations_checked": true,
+  "why": "命题 4.2：若 Φ∈ℝ^{k×d} 的行互异且张成 ℝᵈ，ε≥0，δ>2ε(1+√(2d))，则在 H=range(Φ)+[−ε,ε]^k 上，几乎必然找到 δ 最优动作的最小最坏期望查询数至多为 4d log log d+16。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:00:21Z",
+  "lean_ready": {
+   "mathlib": [
+    "Fin",
+    "Fintype",
+    "Finset",
+    "Finset.sum",
+    "Finset.card",
+    "Matrix",
+    "Matrix.mulVec",
+    "PMF",
+    "Real.sqrt",
+    "Real.log"
+   ],
+   "why": "用有限动作集、特征矩阵、无穷范数和概率分布定义查询复杂度，可明确表达误差阈值与查询数上界。"
+  }
+ },
+ {
+  "id": "1510.08906",
+  "title": "Sample Complexity of Episodic Fixed-Horizon Reinforcement Learning",
+  "year": 2015,
+  "field": "stat.ML",
+  "topic": "ai",
+  "citations": 261,
+  "citations_checked": true,
+  "why": "定理 1：有限状态、动作和时域 H 的 MDP，初态固定，奖励已知且在 [0,1] 内，未知转移核平稳，最大后继数 C>1。任取 ε,δ∈(0,1]，UCFH 以至少 1−δ 的概率至多有 Õ(H²C|S×A|ε⁻² ln(1/δ)) 个回合的策略价值比最优值低超过 ε。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:00:21Z",
+  "lean_ready": {
+   "mathlib": [
+    "Fintype",
+    "Finset",
+    "Finset.sum",
+    "Finset.univ",
+    "Finset.card",
+    "Fintype.card",
+    "Real",
+    "Real.log",
+    "Real.exp",
+    "Real.sqrt",
+    "NNReal",
+    "ENNReal",
+    "MeasureTheory",
+    "ProbabilityTheory",
+    "Filter",
+    "Asymptotics.IsBigO"
+   ],
+   "why": "用有限状态和动作、转移概率及有限求和定义策略价值，再对超过误差阈值的回合计数。"
+  }
+ },
+ {
+  "id": "1502.04482",
+  "title": "A new proof of Friedman's second eigenvalue Theorem and its extension to random lifts",
+  "year": 2020,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 205,
+  "citations_checked": true,
+  "why": "定理 1：固定整数 d≥3，沿 nd 为偶数的 n→∞，在 n 个标号顶点的简单 d 正则图中均匀抽样。邻接矩阵特征值按降序排列，则对每个 ε>0，max(μ₂,|μₙ|)≥2√(d−1)+ε 的概率趋于零。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:00:21Z",
+  "lean_ready": {
+   "mathlib": [
+    "SimpleGraph",
+    "Matrix",
+    "Finset",
+    "Fintype",
+    "Fin",
+    "LinearMap",
+    "LinearMap.ker",
+    "Submodule",
+    "Real.sqrt",
+    "Filter.Tendsto",
+    "Filter.atTop",
+    "MeasureTheory.Measure",
+    "MeasurableSpace"
+   ],
+   "why": "可在有限正则图集合上定义均匀分布，用邻接矩阵的实特征值和极限表达结论。"
+  }
+ },
+ {
+  "id": "math/0609802",
+  "title": "The probability that a random multigraph is simple",
+  "year": 2009,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 195,
+  "citations_checked": true,
+  "why": "定理 1.1：对一列给定非负整数度数的配置模型，以均匀配对构造随机多重图，总度为 2N，N→∞。图为简单图的概率下极限为正当且仅当 ∑dᵢ²=O(N)，该概率趋零当且仅当 ∑dᵢ²/N→∞。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:00:21Z",
+  "lean_ready": {
+   "mathlib": [
+    "Finset",
+    "Fintype",
+    "Equiv.Perm",
+    "Multiset",
+    "Real",
+    "SimpleGraph",
+    "Asymptotics.IsBigO",
+    "Filter.Tendsto"
+   ],
+   "why": "可用有限半边集合的均匀配对定义配置模型，再用渐近界与概率极限表达判据。"
+  }
+ },
+ {
+  "id": "0910.3926",
+  "title": "A new proof of the density Hales-Jewett theorem",
+  "year": 2012,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 184,
+  "citations_checked": true,
+  "why": "定理 1.5 的三元情形：对任意 δ>0，当 n 达到高度为 O(δ⁻²) 的以 2 为底的幂塔所给阈值时，[3]ⁿ 中任意密度至少为 δ 的子集都含有非退化组合线。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:00:21Z",
+  "lean_ready": {
+   "mathlib": [
+    "Fin",
+    "Finset",
+    "Fintype",
+    "Nat",
+    "Real",
+    "Set"
+   ],
+   "why": "可用有限函数表示三元词，以坐标替换定义组合线，再对幂塔递归定义阈值。"
+  }
+ },
+ {
+  "id": "0911.2914",
+  "title": "Abelian Complexity in Minimal Subshifts",
+  "year": 2010,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 134,
+  "citations_checked": true,
+  "why": "定理 4.3：对任意非最终周期的二元无限词 ω′，令 ω 为态射 0↦012、1↦021 的像。对每个 n≥1，ω 的所有长度 n 因子的字母计数向量恰有 3 种。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:00:21Z",
+  "lean_ready": {
+   "mathlib": [
+    "List",
+    "List.length",
+    "List.map",
+    "List.take",
+    "Multiset",
+    "Multiset.count",
+    "Finset",
+    "Finset.card",
+    "Nat",
+    "Fin",
+    "Function",
+    "Set",
+    "Prod",
+    "Option",
+    "Fintype",
+    "DecidableEq"
+   ],
+   "why": "可用自然数索引无限词，用有限列表截取因子，对字母计数向量的集合计数。"
+  }
+ },
+ {
+  "id": "math/9907201",
+  "title": "Set-polynomials and polynomial extension of the Hales-Jewett Theorem",
+  "year": 1999,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 93,
+  "citations_checked": true,
+  "why": "定理 PHJ：任给正整数 r,d,q，存在 N，使 V=[N]^d×[q] 的幂集任意 r 着色后，都存在 a⊆V 和非空 γ⊆[N]，满足 a 与 γ^d×[q] 不交，且 a 和所有 a∪(γ^d×{i})（i∈[q]）同色。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:29:29Z",
+  "lean_ready": {
+   "mathlib": [
+    "Finset",
+    "Fin",
+    "Function",
+    "Set"
+   ],
+   "why": "可用有限类型的笛卡尔积表示网格，用有限集和函数定义子集着色、不交性和同色条件。"
+  }
+ },
+ {
+  "id": "1712.07079",
+  "title": "Generalized Turán problems for even cycles",
+  "year": 2020,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 90,
+  "citations_checked": true,
+  "why": "定理 14：固定整数 k>ℓ≥2、m≥2 且 2k≠mℓ。在不含任何长度为 3 至 2ℓ−1 的圈且不含长度为 2k 的圈的 n 顶点简单图中，长度为 mℓ 的圈的最大拷贝数为 Θ(n^m)。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:29:29Z",
+  "lean_ready": {
+   "mathlib": [
+    "SimpleGraph",
+    "Finset",
+    "Asymptotics.IsTheta",
+    "Filter.atTop"
+   ],
+   "why": "可在有限简单图上计数圈的拷贝，用渐近阶表示固定参数下最大值的上下界。"
+  }
+ },
+ {
+  "id": "1908.08483",
+  "title": "Improved bounds for the sunflower lemma",
+  "year": 2020,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 81,
+  "citations_checked": true,
+  "why": "定理 1.4：对整数 r≥3，存在常数 C，使任意有限基集上由大小至多 w 的集合组成的族，若其大小至少为 (C r³ log w log log w)^w，就含有 r 个互异且两两交集相同的集合。这里 w≥2，按文中约定对数底取 1.9。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:29:29Z",
+  "lean_ready": {
+   "mathlib": [
+    "Finset",
+    "Set",
+    "Finset.card",
+    "Real.log"
+   ],
+   "why": "可用有限集族表达大小上限及交集相等条件，用实数对数和幂表示阈值。"
+  }
+ },
+ {
+  "id": "1307.6344",
+  "title": "The probability that a random multigraph is simple, II",
+  "year": 2014,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 61,
+  "citations_checked": true,
+  "why": "定理 1.1：给定一列非负整数度序列，各序列的总度 N 为偶数且 N→∞。将 N 条半边均匀随机配对，所得多重图为简单图的概率下极限严格为正，当且仅当度数平方和 ∑ᵢ dᵢ²=O(N)。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:29:29Z",
+  "lean_ready": {
+   "mathlib": [
+    "Finset",
+    "Fintype",
+    "Equiv.Perm",
+    "Asymptotics.IsBigO"
+   ],
+   "why": "可用有限半边集合的均匀配对表示配置模型，用有限计数与渐近界表达概率判据。"
+  }
+ },
+ {
+  "id": "1310.7208",
+  "title": "Ramsey numbers of ordered graphs",
+  "year": 2020,
+  "field": "math.CO",
+  "topic": "graph",
+  "citations": 58,
+  "citations_checked": true,
+  "why": "定理 4：对任意整数 r,s≥2，单调圈 Cᵣ 与 Cₛ 的有序二色 Ramsey 数等于 2rs−3r−3s+6。单调圈由顶点依次递增的路径加上首尾边构成，要求单色拷贝保持顶点顺序。",
+  "source": "screened",
+  "added_by": "workbuddy-hy4",
+  "added_at": "2026-12-24T07:29:29Z",
+  "lean_ready": {
+   "mathlib": [
+    "SimpleGraph",
+    "Finset",
+    "Fintype.card",
+    "LinearOrder",
+    "Nat",
+    "Set"
+   ],
+   "why": "用线序有限顶点集上的边着色和保序嵌入定义有序 Ramsey 数，再陈述其精确值。"
+  }
  }
 ]
