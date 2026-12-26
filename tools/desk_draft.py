@@ -52,9 +52,9 @@ def encode(s, c, paper, provider, text):
                 key=sha(json.dumps(identity, ensure_ascii=False)), peer_input_key=state)
 
 
-def rows():
+def rows(variable=VARIABLE):
     try:
-        raw = json.loads(os.environ.get(VARIABLE) or '[]')
+        raw = json.loads(os.environ.get(variable) or '[]')
     except (ValueError, RecursionError):
         return {}
     if not isinstance(raw, list):
