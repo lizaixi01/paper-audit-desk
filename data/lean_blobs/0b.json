@@ -50737,6 +50737,43 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Section 3.1 explicitly allows zero-count states, yet Theorem 3.2 and its proof in Appendix C choose α using only observed states. The inverse Bellman operator propagates errors from unobserved successors back to observed states, yielding an estimated value of 5 versus the true value of 1 in the counterexample, even with arbitrarily many samples at the observed state. The main theorem’s finite-sample guarantee therefore fails, and repairing it requires stronger coverage or penalty conditions that narrow its claimed scope.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     },
+     {
+      "severity": "实质性",
+      "reason": "The refutation breaks Theorem 3.2's finite-sample corollary in method_new.tex: the sufficient condition on alpha only compares the sampling term with alpha D_CQL(s) at observed states, while the bound propagates zero-count-state error through (I - gamma P^pi)^(-1). In the two-state counterexample, observed state 0 has positive count and satisfies that condition, but the reachable zero-count state 1 (handled by the paper's bigVal correction) injects enough sampling error to make Qhat(0,a0) > V(0); the Appendix proof makes the same pointwise comparison. Thus the paper's main lower-bound theorem under sampling error is false as stated, not merely a typo, and the main theorem is affected.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "venue": "neural information processing systems",
+      "year": 2020
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-26T17:25:48Z",
+    "passed": false
    }
   },
   "A9083.claim_12": {
