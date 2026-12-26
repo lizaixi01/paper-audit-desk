@@ -49514,6 +49514,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Lemma 3.2's final strict inequality fails only when m = 0, even for the connected graph K₁. Theorem 3.1 explicitly includes this case, and the proof of Theorem 3.5 uses the non-strict bound LEL(G) ≤ 2m twice, indicating the intended inequality. Replacing < with ≤ leaves Theorem 3.6 and the main lattice asymptotics and boundary-independence results unaffected.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.amc.2014.12.035",
+      "venue": "Applied Mathematics and Computation",
+      "year": 2015,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Empty graph: n = 0, m = 0\nLaplacian matrix: []\nLaplacian spectrum: ()\nLEL(G) = 0 (empty sum)\nsqrt(2) * m = 0\n2 * m = 0\nLEL(G) <= sqrt(2) * m: True\nsqrt(2) * m < 2 * m: False\nPrinted conjunction holds: False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\ndef main():\n    # The refutation uses the empty graph on n = 0 vertices.\n    n = 0\n    vertices = tuple(range(1, n + 1))\n    edges = frozenset()\n\n    # Its 0-by-0 Laplacian has an empty spectrum.\n    laplacian = [[0 for _ in vertices] for _ in vertices]\n    spectrum = tuple()\n\n    # Paper definition: LEL(G) = sum_{i=1}^{n-1} sqrt(mu_i).\n    summands = tuple(Fraction(0, 1) for _ in range(1, n))\n    lel = sum(summands, Fraction(0, 1))\n\n    m = len(edges)\n    sqrt2_times_m = Fraction(0, 1)  # sqrt(2) * 0, exactly\n    twice_m = 2 * m\n\n    first = lel <= sqrt2_times_m\n    second = sqrt2_times_m < twice_m\n    statement_holds = first and second\n\n    print(f\"Empty graph: n = {n}, m = {m}\")\n    print(f\"Laplacian matrix: {laplacian}\")\n    print(f\"Laplacian spectrum: {spectrum}\")\n    print(f\"LEL(G) = {lel} (empty sum)\")\n    print(f\"sqrt(2) * m = {sqrt2_times_m}\")\n    print(f\"2 * m = {twice_m}\")\n    print(f\"LEL(G) <= sqrt(2) * m: {first}\")\n    print(f\"sqrt(2) * m < 2 * m: {second}\")\n    print(f\"Printed conjunction holds: {statement_holds}\")\n    print(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 3 节的引理 3.2，在 n=0、m=0 的空图时，严格不等式 √2·m<2m 应为真，实际是 0<0（假）。",
+    "at": "2026-12-26T15:02:30Z",
+    "passed": true,
+    "publish_at": "2026-12-26T15:02:30Z"
    }
   },
   "A3485s7.claim_1": {
@@ -49564,6 +49598,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Corollary 2.1 fails only at small n: for n=1 and μ=1 it asserts 3^(n−2)=1/3, while the maximum period is an integer at least 1, as the Lean refutation shows. A lower bound on n (uniformly n≥4, or branchwise) repairs this boundary omission, and the paper’s main Theorem 1 is unaffected.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1142/s0218127423500633",
+      "venue": "International Journal of Bifurcation and Chaos",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 1, mu = 1, modulus = 3\nx0 = 0, orbit = 0 -> 0, period = 1\nx0 = 1, orbit = 1 -> 2 -> 0 -> 0, period = 1\nx0 = 2, orbit = 2 -> 0 -> 0, period = 1\nComputed maximum period L(1, 3) = 1\nCorollary 2.1 predicts 3^(1-2) = 1/3\nThe period is the cycle length after any transient states.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Counterexample parameters\nn, mu = 1, 1\nmodulus = 3 ** n\nassert 0 <= mu < modulus\n\n# Logistic map from Section 2.1 of the paper\ndef logistic(x):\n    return (mu * x * (x + 1)) % modulus\n\n# Compute the least positive eventual period by detecting the first repeat.\ndef sequence_period(x0):\n    seen = {}\n    orbit = []\n    x = x0\n\n    while x not in seen:\n        seen[x] = len(orbit)\n        orbit.append(x)\n        x = logistic(x)\n\n    # The cycle consists of distinct states between the two occurrences.\n    period = len(orbit) - seen[x]\n    return period, orbit + [x]\n\n# Left-hand side: maximum period over every initial value.\nprint(f\"n = {n}, mu = {mu}, modulus = {modulus}\")\nperiods = []\n\nfor x0 in range(modulus):\n    period, orbit = sequence_period(x0)\n    periods.append(period)\n    path = \" -> \".join(map(str, orbit))\n    print(f\"x0 = {x0}, orbit = {path}, period = {period}\")\n\nactual = max(periods)\n\n# Right-hand side: the applicable branch of Corollary 2.1.\nassert mu % 3 == 1\npredicted = Fraction(3) ** (n - 2)\n\nprint(f\"Computed maximum period L({mu}, {modulus}) = {actual}\")\nprint(f\"Corollary 2.1 predicts 3^({n}-2) = {predicted}\")\nprint(\"The period is the cycle length after any transient states.\")\nprint(\"CONFIRMED\" if actual != predicted else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的推论 2.1，在 n=1、μ=1 时，最大周期 L(1,3) 应为 1/3，实际是 1。",
+    "at": "2026-12-26T15:02:30Z",
+    "passed": true,
+    "publish_at": "2026-12-26T15:02:30Z"
    }
   },
   "A9077.claim_3": {
