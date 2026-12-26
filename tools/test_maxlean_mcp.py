@@ -150,6 +150,70 @@ class TestMaxLeanClient(unittest.TestCase):
         with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
             client.search(query='sq_nonneg', max_wait=0.1)
 
+    def test_public_inline_preserves_identity_rate_limits_and_workspace_sessions(self):
+        server = FakeMaxLeanServer(lambda name, args, headers: {'status': 'ok'}, sse=True)
+        c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', user='desk-ai',
+                                       transport=server, concurrency=2, rpm=10)
+        for name in ('lean_check', 'lean_try', 'lean_search', 'lean_verify'):
+            self.assertEqual(c.call_tool(name, {})['status'], 'ok')
+        self.assertEqual(server.init_count, 0)
+        self.assertEqual(len(server.calls), 4)
+        for _, headers, req in server.calls:
+            self.assertEqual(headers['X-MaxLean-User'], 'desk-ai')
+            self.assertNotIn('Mcp-Session-Id', headers)
+            self.assertEqual(req['method'], 'tools/call')
+        c.check(session_id='ws', file='Main.lean')
+        self.assertEqual(server.init_count, 1)
+        self.assertEqual(server.calls[-1][1]['Mcp-Session-Id'], 'mcp-sid-1')
+        c.check(code='import Mathlib')
+        self.assertNotIn('Mcp-Session-Id', server.calls[-1][1])
+        c.search(goal_id='goal')
+        self.assertEqual(server.init_count, 1)
+        self.assertEqual(server.calls[-1][1]['Mcp-Session-Id'], 'mcp-sid-1')
+
+    def test_session_limit_stops_reopening_but_respects_cooldown_for_all(self):
+        seen = []
+        def send(url, raw, headers, timeout):
+            req = json.loads(raw)
+            seen.append(req['method'])
+            if req['method'] == 'initialize':
+                raise _http_err(429, 'sub_principal_limit_exceeded', {'Retry-After': '120'})
+            return 200, {}, _mcp_tool_resp({'status': 'ok'})
+        c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', transport=send)
+        with mock.patch.object(maxlean_mcp.time, 'time', return_value=1000):
+            with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
+                c.workspace_open({'Main.lean': 'import Mathlib'})
+        with mock.patch.object(maxlean_mcp.time, 'time', return_value=1090):
+            with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
+                c.check(code='import Mathlib', max_wait=0)
+        with mock.patch.object(maxlean_mcp.time, 'time', return_value=1130):
+            self.assertEqual(c.check(code='import Mathlib')['status'], 'ok')
+            with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
+                c.workspace_open({'Main.lean': 'import Mathlib'})
+        self.assertEqual(seen, ['initialize', 'tools/call'])
+        c.reset()
+        with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
+            c.workspace_open({'Main.lean': 'import Mathlib'})
+        self.assertEqual(seen[-1], 'initialize')
+
+    def test_private_endpoint_keeps_handshake(self):
+        for url, key in ((maxlean_mcp.DEFAULT_MCP_URL, 'test-only'), ('http://localhost:8888/mcp', '')):
+            server = FakeMaxLeanServer(lambda *a: {'status': 'ok'})
+            c = maxlean_mcp.MaxLeanClient(url=url, api_key=key, transport=server)
+            c.check(code='import Mathlib')
+            self.assertEqual(server.init_count, 1)
+            self.assertEqual(server.calls[-1][1]['Mcp-Session-Id'], 'mcp-sid-1')
+
+    def test_public_single_shard_lanes_share_fair_budget(self):
+        with mock.patch.dict(os.environ, {'MAXLEAN_ENABLED': '1'}, clear=True):
+            maxlean_mcp.configure_shard('fast')
+            self.assertEqual(maxlean_mcp.default_client().concurrency, 1)
+            maxlean_mcp.configure_shard('slow')
+            self.assertEqual(maxlean_mcp.default_client().concurrency, 3)
+            os.environ['MAXLEAN_CONCURRENCY'] = '2'
+            maxlean_mcp.configure_shard('fast')
+            self.assertEqual(maxlean_mcp.default_client().concurrency, 2)
+
     def test_configure_shard_isolates_user_and_caps_budget(self):
         with mock.patch.dict(os.environ, {'MAXLEAN_API_KEY': 'mxl_key', 'MAXLEAN_USER': 'desk-ai'}, clear=True):
             maxlean_mcp.configure_shard(lane='slow', shard=3, shards=8)
@@ -265,6 +329,23 @@ class TestAiDeskMaxLeanIntegration(unittest.TestCase):
             )
             self.assertIn('rpow_unconstrained_base', prompt)
             self.assertIn('verify against the paper', prompt)
+
+    def test_public_equiv_checks_candidate_locally_without_opening_workspace(self):
+        self._write_audit('Audit.A10', 'def claim_1 : Prop := True')
+        self._write_audit('Audit.A10s1', 'def claim_1 : Prop := True')
+        s = {'claims': {'A10.claim_1': {'id': 'A10.claim_1', 'form': 'A10'}},
+             'forms': {'A10': {'id': 'A10', 'at': '2026-12-10T00:00:00Z'}}}
+        server = FakeMaxLeanServer(lambda *args: {'status': 'solved', 'proof_script': 'constructor <;> intro h <;> exact h'})
+        client = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', transport=server)
+        local = mock.Mock(return_value={'ok': True})
+        with mock.patch.object(maxlean_mcp, 'available', return_value=True), \
+                mock.patch.object(maxlean_mcp, 'default_client', return_value=client), \
+                mock.patch.object(ai_desk, '_try_auto_equiv', return_value=None):
+            r = ai_desk._run_equiv(s, 'A10.claim_1', 'A10s1', [self.fail], '', local, auto_equiv=True)
+        self.assertTrue(r['ok'] and r['mcp'])
+        self.assertEqual([req['params']['name'] for _, _, req in server.calls], ['lean_try'])
+        local.assert_called_once()
+        self.assertIn('constructor', local.call_args.args[2])
 
     def test_equiv_zero_llm_solved_by_maxlean_and_checked_by_guard(self):
         self._write_audit('Audit.A10', 'def claim_1 : Prop := True')

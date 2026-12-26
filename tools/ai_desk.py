@@ -2575,13 +2575,19 @@ def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto
     srcs = {}
     disprove_hint = ''
 
+    # 公共端点可以直接验等价候选，成功时不分配工作区，也不重复请求模型。
+    inline = auto_equiv and maxlean_mcp.available() and maxlean_mcp.default_client().public_inline
+    if inline:
+        candidate = _mcp_try_solve_equiv_oneshot(s, cid, sid, second_src, check_sol)
+        if candidate and candidate.get('ok'):
+            return candidate
     unfold_line = f'try unfold {ma}.{cname} {mb}.claim_1'
     sess, base_opens = _open_mcp_solution_session(
         sub_mod, [ma, mb], goal, _mcp_equiv_stub(ma, cname, mb, goal),
         fallback_sources={mb: second_src},
     )
     try:
-        if sess is not None and auto_equiv and not _past_deadline():
+        if sess is not None and auto_equiv and not inline and not _past_deadline():
             solved_src, disprove_hint = _mcp_try_solve_target(
                 sess, sub_mod, base_opens, [ma, mb], goal, check_sol, sid[1:], 'mcp_equiv',
                 budget_ms=25_000, tactic_prefix=unfold_line,
