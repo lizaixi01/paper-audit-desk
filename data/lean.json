@@ -110500,8 +110500,28 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "Pirten timeout"
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1",
+     "Lemma 1",
+     "Lemma 2",
+     "Lemma 3",
+     "Lemma 4",
+     "Lemma 5",
+     "Corollary 1"
+    ],
+    "missing": [
+     "Theorem 1",
+     "Lemma 1",
+     "Lemma 2",
+     "Lemma 3",
+     "Lemma 4",
+     "Corollary 1"
+    ],
+    "main": "Theorem 1",
+    "at": "2026-12-26T14:43:10Z"
    }
   },
   "A9630": {
@@ -426560,7 +426580,7 @@
     "independence_pending": true
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen、pirten/gpt-6.3-astra），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-18T13:57:32Z",
@@ -426579,6 +426599,12 @@
       "severity": "实质性",
       "provider": "antigravity-hydrogen",
       "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "轻微",
+      "reason": "Theorem 2.2 supplies the c = −1 case of the main result announced in §1. Its proof leading to equation (7) counts b = ±1 separately, overlooking that their solution counts coincide with index 2 when q = p^n is 3 or 7. Combining the coincident entries gives ω₂ = 1 and 2 respectively, preserving the full scope of the main result and the second-moment calculation in Corollary 2.1. Theorems 2.3–2.5 establish the remaining cases independently of Theorem 2.2.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
      }
     ],
     "key": "Audit.A3774.refute_claim_2/independence_tries/2026-12-16T13:24:37Z"
@@ -426719,7 +426745,7 @@
     "independence_pending": true
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen、pirten/gpt-6.3-astra），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
@@ -426734,6 +426760,12 @@
       "severity": "实质性",
       "provider": "antigravity-hydrogen",
       "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "轻微",
+      "reason": "The proof of Theorem 2.3 explicitly derives the erroneous identity C = a_q^(c) + 3 by overlooking the three points with y = 0 and the point at infinity. Correcting it to C = a_q^(c) − 1 gives ω₀ = ω₂ = #E/8 and ω₁ = q − #E/4 directly from Cases A1 and B1. This affects the main spectrum calculation advertised in the abstract and the explicit applications in Theorem 2.4(i) and (ii)(1), while Theorem 2.5 also reuses the faulty identity. The correction preserves the full parameter range and APcN conclusion of Theorem 2.3(i).",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
      }
     ],
     "key": "Audit.A3774.refute_claim_4/independence_tries/2026-12-16T13:24:37Z"
@@ -426786,8 +426818,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -426817,7 +426849,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -426830,12 +426862,16 @@
     },
     "fact": "在 F_5 上取 c=2，F(x)=x^3 满足定理 2.3 (ii) 全部前提且 a_5^{(2)}=2，但实际 _2ω_2=0，而公式 (5-2-7)/4=-1，确证反例。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T14:43:10Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
@@ -426843,18 +426879,7 @@
      "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.3 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c ≠ 0, ±1 when η(-1) = 1). Theorem 2.3 (ii) (claim_5) is false, as witnessed by p = 5, n = 1, F = F_5, c = 2, where the theorem gives _2ω_2 = (5 - 2 - 7)/4 = -1 while the actual value is 0. This stems from a calculation error in the proof (lines 895–898) when relating the character sum C to the elliptic curve Frobenius trace a_{p^n}^{(c)} (obtaining C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1), which falsifies the spectrum formulas in the main theorem.",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_5/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_6": {
    "id": "A3774.claim_6",
@@ -426902,8 +426927,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
@@ -426934,7 +426959,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -426947,12 +426972,16 @@
     },
     "fact": "在 F_5 上取 c=3 满足 Theorem 2.3 (iii) 条件，算得 a_5^(3)=2 且实际 _3ω_2=0，但定理公式给出 _3ω_2=-1，命题不成立。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T14:43:10Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
@@ -426960,18 +426989,7 @@
      "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.3 (iii) is part of a main theorem of the paper (computing the c-differential spectrum of x^((p^n+1)/2) for c ≠ 0, ±1 with η(-1)=1). Its formulas are false due to a mathematical error in the proof (lines 895–898): when relating the character sum C to #E(F_{p^n}), the authors omitted the point at infinity and the three 2-torsion points (y=0), obtaining C = a_{p^n}^{(c)} + 3 instead of a_{p^n}^{(c)} - 1. Propagating this into Theorem 2.3 (iii) makes the stated formulas for _cω_1, _cω_2, _cω_4, _cω_0 false (e.g., over F_5 with c=3, the formula gives _3ω_2 = -1 and _3ω_4 = 1/4, whereas the true values are both 0).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_6/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_7": {
    "id": "A3774.claim_7",
@@ -427068,7 +427086,7 @@
     "independence_pending": true
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen、pirten/gpt-6.3-astra），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
@@ -427083,6 +427101,12 @@
       "severity": "实质性",
       "provider": "antigravity-hydrogen",
       "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "轻微",
+      "reason": "Theorem 2.4(i), Case 1, explicitly derives the printed formula from Theorem 2.3(i), so this is a genuine proof error. The latter's point count omits four points and uses the opposite Frobenius trace convention, giving the corrected ω₀ = ω₂ = (pⁿ + 1 − 2(−p)^(n/2))/8. The introduction identifies c² = −1 as a special case, and no later proof relies on Theorem 2.4(i). The main spectrum formulas share the counting error, but its correction preserves the claimed parameter range.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
      }
     ],
     "key": "Audit.A3774.refute_claim_7/independence_tries/2026-12-16T13:24:37Z"
@@ -427184,7 +427208,7 @@
     "independence_pending": true
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen、pirten/gpt-6.3-astra），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
@@ -427199,6 +427223,12 @@
       "severity": "实质性",
       "provider": "antigravity-hydrogen",
       "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "轻微",
+      "reason": "The introduction identifies c² = −1 as an additional special case, and no later proof uses Theorem 2.4(ii)(1). Its proof (Case 2) explicitly applies Theorem 2.3(i), whose derivation omits four elliptic-curve points and uses the opposite trace convention, so the error goes beyond a misprint. With t = q + 1 − #E, the correct formula is ω₀ = ω₂ = (q + 1 − t)/8, giving 2 instead of 3 for q = 17 and c = 4. The main spectrum results share the counting error but do not depend on Theorem 2.4, and correcting this error requires no restriction on their claimed scope.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
      }
     ],
     "key": "Audit.A3774.refute_claim_8/independence_tries/2026-12-16T13:24:37Z"
@@ -427251,8 +427281,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
@@ -427283,7 +427313,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -427296,12 +427326,16 @@
     },
     "fact": "当 p=13、n=1、c=5、a=3、b=2 时满足 Theorem 2.4(ii)(2) 全部条件，但 F_13 上实际 _c\\omega_2 = 4，与公式值 0 矛盾。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T14:43:10Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
@@ -427309,18 +427343,7 @@
      "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "The paper's sole stated goal in the abstract and introduction is to compute the c-differential spectrum of x ↦ x^{(p^n+1)/2} on F_{p^n} for c ≠ 1, and Theorem 2.4 (along with Theorems 2.1–2.3 and 2.5) is one of the main theorems of the paper. Theorem 2.4(ii)(2) (claim_9) is genuinely false (e.g., for p=13, n=1, c=5 in F_{13} with a=3, b=2, the formula gives _cω_2 = (13 - 6 - 7)/4 = 0 whereas the true value is 4), inheriting the substantive formula errors from Theorem 2.3(ii)/(iii) (claims 5 and 6, which are also refuted).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_9/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_10": {
    "id": "A3774.claim_10",
@@ -427478,8 +427501,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
@@ -427510,7 +427533,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -427523,12 +427546,16 @@
     },
     "fact": "在 F_7 中取 c=4（满足 η(-1)=-1, η(1-c)=1, η(1+c)=-1），a_7^(4)=0 时实际 c-差分谱为 ω_0=2, ω_1=3, ω_2=2，而非公式给出的 0, 2, 5。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T14:43:10Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试：Pirten timeout",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
@@ -427536,18 +427563,7 @@
      "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Theorem 2.5 (ii) is part of the paper's main contribution (computing the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1). Its formulas for _c ω_0, _c ω_1, and _c ω_2 are all false due to miscalculations in Case C2 of the proof (lines 1148–1150, yielding constants -21, +1, +19 instead of -5, +5, -5, and violating ∑ i · _c ω_i = p^n). For instance, at p=7, n=1, c=4, the theorem predicts (_c ω_0, _c ω_1, _c ω_2) = (0, 2, 5) while the true spectrum is (2, 3, 2).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3774.refute_claim_11/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3774.claim_12": {
    "id": "A3774.claim_12",
@@ -428017,8 +428033,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -428048,7 +428064,7 @@
    "judge_tries": 2,
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
     "scale": 3,
@@ -428061,12 +428077,16 @@
     },
     "fact": "当q=4、m=1、v_1=1且v_0=0时，引理6构造的14×2阵列在位移(11,0)处自相关和为-4i，不构成((14,2),(12,2))-ZCAP。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T14:43:10Z"
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
@@ -428074,18 +428094,7 @@
      "previous_display_severity": "实质性"
     }
    ],
-   "judge_held": {
-    "votes": [
-     {
-      "reason": "Lemma 6 (`claim_8`) is false due to the `- 2 ∑ v_l y_l` term in the formula for `s_{i,g}` (from a sign error when computing `-(\\overleftarrow{d}_g + c_g)`), which fails when `q = 4, m = 1, v_1 = 1` (`2 v_1 ≠ 0 mod 4`). This exact same erroneous formula is used in the main theorem, Theorem 2 (`claim_9`), which is also false and refuted by the same counterexample (`refute_claim_9`).",
-      "severity": "实质性",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     }
-    ],
-    "key": "Audit.A3775.refute_claim_8/independence_tries/2026-12-16T13:24:37Z"
-   },
-   "independence_tries": 0
+   "independence_tries": 1
   },
   "A3775.claim_9": {
    "id": "A3775.claim_9",
@@ -815937,8 +815946,32 @@
    "label": "Lemma 5 (Section 2): nonlocal majority from two perfect nonlocal boxes",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9536,
+     "verdict": "ok",
+     "at": "2026-12-26T14:43:10Z",
+     "pair": {
+      "issue": 9737,
+      "at": "2026-12-25T17:37:11Z",
+      "verdict": "ok",
+      "readback": "There exist four Boolean functions of three bits specifying Alice's and Bob's respective inputs to two boxes, and two Boolean functions of five bits specifying their final outputs. For every choice of the six original input bits and four box output bits, if each box's output XOR equals the AND of its locally selected inputs, then Alice's final output XOR Bob's final output equals the majority of x₁ ⊕ y₁, x₂ ⊕ y₂ and x₃ ⊕ y₃. Each party's final function receives only its own three input bits and its own two box outputs.",
+      "note": "Section 2, Lemma 5 states, “Nonlocal majority can be computed using only two (perfect) nonlocal boxes.” Definition 5 additionally requires, “The computation of a and b must be achieved without any communication between Alice and Bob.” The local function signatures enforce this restriction, and universal quantification over every output assignment satisfying the two perfect-box equations establishes exact correctness for every possible realization of the printed boxes. Each equation admits two output pairs for every input pair, so the implications have satisfiable premises.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A9536s5.claim_1",
@@ -815950,14 +815983,22 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9536,
+    "at": "2026-12-26T14:43:10Z",
+    "module": "Audit.A9536",
+    "name": "prove_claim_5"
+   },
    "attached": true,
    "view": {
     "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-26T14:43:10Z"
   },
   "A9630.claim_2": {
    "id": "A9630.claim_2",
@@ -816167,7 +816208,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -818007,23 +818048,23 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "a10f59e378b1783ea21ab54e430348d6f29151a52ed9f53f1a1b8d80dd04845c",
-   "lean_blobs/00.json": "135d5e7a86b7a9420e126890bd763896ed10cc2978788ab0d7fc628e23921b5e",
-   "lean_blobs/01.json": "732187456b904dadbee7ba7b6da184c21004cc22c9e630727f3ab2b9aaa88326",
+   "lean_archive.json": "5493b2a850ff91ca24e7c3f642f581c808df4f082610048a26ca9903d3165e25",
+   "lean_blobs/00.json": "2de31794397382f41a849cfa81727b4155c471f04f8e507d3e2000551a21f586",
+   "lean_blobs/01.json": "f9396b3edd636657cbcdbe9ce182968c49b59a5da0c039bece68c8964861b29d",
    "lean_blobs/02.json": "00ef6555ec8611ec4570b1e383d9572ddb69cf6c7ee86fb4efb0e9e22eb42665",
    "lean_blobs/03.json": "cd917265718102f9e5edf25870fe5c00acebe244c53a07690480f02c9840375b",
-   "lean_blobs/04.json": "52b185ad58f3e1803a498aa50137f33d5f50df05606ed5793b1aa33a8b66851b",
+   "lean_blobs/04.json": "535cf970bcb134eba936e4145372d87b416ed04d268e3a04e1323e8c737627f7",
    "lean_blobs/05.json": "890a63b3fe6953e8cc98bfe2097436322bdd05638190ea43728b3513be630481",
    "lean_blobs/06.json": "3b36671529f18e7edd9ddb8c749fe5fa27bcbd01de43ea2b7310db0487449a63",
    "lean_blobs/07.json": "257aeb8992186284205cff1ab02e65b9014f39f85912725d1c5156ef1256439d",
    "lean_blobs/08.json": "0a29c0fc7984af1505f69b828d101ee356b8e4d27e50c52e2b5804bc887dd0c2",
    "lean_blobs/09.json": "3e9430e40f205d613f4c58af5121d10d8dab3fde80b22227842f9c48966268b2",
    "lean_blobs/0a.json": "69fae7f30099031520885aba6e54d6f13760cd885cef17387d157712347191b9",
-   "lean_blobs/0b.json": "6cb8da3cd508040366d35e9c2b3ec5dadf2655f371ac1a1950bb7581e8b715e1",
+   "lean_blobs/0b.json": "3d9b403ba31447258b99b5a085d3df400511356caf3be5ac2b9d96e3e94ffa63",
    "lean_blobs/0c.json": "12c8afee2f9bfe5984b4ab2854a6d95b2fc06db6f61bf9ba4ac6714033cb3a8a",
    "lean_blobs/0d.json": "366f2b4ac7b29c27656d3148239a9c112fc0f8877676cd8023f7ca54780a8cf9",
    "lean_blobs/0e.json": "26a1fad4c824c541654761f6d74a312728a6df29069d1b792b9de96887b87dde",
-   "lean_blobs/0f.json": "109f1e15503992ca03b5902c0f135a9ac7407c206eaa7973ff05107b420795ef"
+   "lean_blobs/0f.json": "3817592a2386fbde2d8e033bf8b8edeaafd1d34cc703018cae37a79dff949865"
   }
  }
 }

@@ -30266,10 +30266,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.3 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c ≠ 0, ±1 when η(-1) = 1). Theorem 2.3 (ii) (claim_5) is false, as witnessed by p = 5, n = 1, F = F_5, c = 2, where the theorem gives _2ω_2 = (5 - 2 - 7)/4 = -1 while the actual value is 0. This stems from a calculation error in the proof (lines 895–898) when relating the character sum C to the elliptic curve Frobenius trace a_{p^n}^{(c)} (obtaining C = a_{p^n}^{(c)} + 3 instead of C = a_{p^n}^{(c)} - 1), which falsifies the spectrum formulas in the main theorem.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "实质性",
+      "reason": "The abstract and introduction identify the complete spectrum for every c ≠ 1 as the main result, so Theorem 2.3(ii) is itself a central claim. Its proof omits the three points with y = 0 and the point at infinity, obtaining C = a + 3 instead of C = a − 1, making ω₂ one too small throughout Case C1. The proof also independently loses the ω₃ = 2 branch explicitly identified in Case C1. Theorem 2.4(ii)(2) relies directly on this result and also fails, so the main contribution is affected.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30282,9 +30295,14 @@
     },
     "fact": "在 F_5 上取 c=2，F(x)=x^3 满足定理 2.3 (ii) 全部前提且 a_5^{(2)}=2，但实际 _2ω_2=0，而公式 (5-2-7)/4=-1，确证反例。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T14:43:10Z"
    },
    "publication_reviews": [
     {
