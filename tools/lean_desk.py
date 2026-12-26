@@ -1667,6 +1667,12 @@ def apply_ai(s, v, write=False):
     巡检时在内存里先用（write=False），好在同一轮接着做下一步；记录 job 在最新的状态上再用一次（write=True，写 Lean 文件）。
     审核按人工审核同样的规则校验；第二版、等价证明再过一次文本守卫。"""
     kind, notes = v.get('kind'), []
+    # 旧稿在临时试编阶段必须保持原样。记录阶段用最新主分支和管理端批准的原件再查一次。
+    if kind == 'second' and 'repair' in v:
+        if write:
+            import desk_crossed
+            desk_crossed.apply(s, v)
+        return notes
     n = 0 if transient(v.get('error')) else 1   # 这次算不算一次重试
     if kind == 'screen':
         return apply_screen(v, n, s) if write else notes

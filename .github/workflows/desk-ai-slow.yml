@@ -148,6 +148,9 @@ jobs:
         continue-on-error: true
         with: { pattern: 'ai-*', path: out, merge-multiple: false }
       - uses: ./.github/actions/commit-and-reply
+        env:
+          DESK_AI_SECOND_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_SECOND_DRAFTS || '' }}
+          DESK_AI_LIMITS: ${{ vars.DESK_AI_LIMITS }}
         with: { run: 'python3 tools/lean_desk.py ai_record out && (python3 tools/activity.py || true)', message: 'lean: desk-ai sweep', app-id: '${{ vars.DESK_APP_ID }}', app-key: '${{ secrets.DESK_APP_KEY }}' }
       - name: reply on issues
         env: { GH_TOKEN: '${{ github.token }}' }

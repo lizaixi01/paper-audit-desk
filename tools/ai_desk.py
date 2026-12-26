@@ -2759,6 +2759,11 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
     sid = lean_desk.second_id(cid)
     got = {}
     second_sess = [None]
+    if ask is None and sid in s['forms']:
+        replacement = desk_draft.rows().get(cid) or {}
+        if 'repair' in replacement:
+            import desk_crossed
+            return desk_crossed.check(s, cid, replacement, fetch)
 
     def _mcp_heal_second(src, orig_errors):
         if not maxlean_mcp.available() or _past_deadline():
@@ -4400,8 +4405,9 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             jobs = []
             for grp in sec_chunks:
                 if staged_drafts or staged_equivs:
-                    staged_ids = [c['id'] for c in grp if c['id'] in
-                                  (staged_equivs if lean_desk.second_id(c['id']) in s['forms'] else staged_drafts)]
+                    staged_ids = [c['id'] for c in grp if 'repair' in staged_drafts.get(c['id'], {})
+                                  or c['id'] in (staged_equivs if lean_desk.second_id(c['id']) in s['forms']
+                                                 else staged_drafts)]
                     jobs.extend((second, s, cid, fetch, ask, check, check_sol) for cid in staged_ids)
                     grp = [c for c in grp if c['id'] not in staged_ids]
                     if not grp:

@@ -945,7 +945,7 @@ def batch_solution_problems(src):
     return p
 
 
-def check_formalisation(n, src, claims):
+def check_formalisation(n, src, claims, *, preview=False):
     """一份形式化：claims 是 JSON 里列出的命题名（claim_1 …）。每个都必须是 Prop 类型的定义，且只用标准公理。
     可以附带证伪或证明（见 attached）：内核核对它们的类型就是 ¬ claim_k 或 claim_k，也只许用标准公理。"""
     module = f'Audit.A{n}'
@@ -966,7 +966,8 @@ def check_formalisation(n, src, claims):
         goal = f'¬ {module}.{c}' if kind == 'refute' else f'{module}.{c}'
         queries += [f'example : {goal} := {module}.{kind}_{c}', f'#print axioms {module}.{kind}_{c}']
     wrapped = wrap(module, imports, body)
-    if _mcp_checker_enabled():
+    # 预检替换稿时只在 .check 中用本地内核验证，不能改原模块或它的 .olean。
+    if not preview and _mcp_checker_enabled():
         checks = [f'def _desk_prop_{i} : Prop := {module}.{c}' for i, c in enumerate(claims)]
         for i, (kind, c) in enumerate(extra):
             goal = f'¬ {module}.{c}' if kind == 'refute' else f'{module}.{c}'
@@ -981,7 +982,7 @@ def check_formalisation(n, src, claims):
         path.write_text(wrapped, encoding='utf-8')
         return dict(ok=True, fault=False, module=module, errors=[], source=wrapped,
                     attached=[[k, c] for k, c in extra])
-    if _lsp_enabled() and all(m == 'Mathlib' for m in imports):
+    if not preview and _lsp_enabled() and all(m == 'Mathlib' for m in imports):
         lsp_body = f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n' + '\n'.join(queries) + '\n'
         lsp_res = _lsp_check_body(lsp_body)
         if lsp_res is not None:
@@ -999,7 +1000,10 @@ def check_formalisation(n, src, claims):
             path.write_text(wrapped, encoding='utf-8')
             return dict(ok=True, fault=False, module=module, errors=[], source=wrapped,
                         attached=[[k, c] for k, c in extra])
-    ok, errors, out, slow = compile_and_query(module, wrapped, queries)
+    if preview:
+        ok, errors, out, slow = compile_and_query(module, wrapped, queries, build=False)
+    else:
+        ok, errors, out, slow = compile_and_query(module, wrapped, queries)
     if not ok:
         return dict(ok=False, fault=slow, module=module, errors=errors)
     axioms = _axioms(out)
