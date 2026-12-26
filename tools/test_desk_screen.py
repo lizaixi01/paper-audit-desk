@@ -66,6 +66,20 @@ class PreparedScreens(unittest.TestCase):
         self.assertFalse(desk.sweep(None, lane='fast', limits={'screen': 0})['results'])
         self.assertFalse(desk.sweep(None, lane='fast', limits={'screen': 1})['results'])
 
+    def test_recent_402_avoids_repeated_probes_and_preserves_queue(self):
+        now = time.time()
+        row = dict(at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(now)),
+                   fails={'free': {'HTTP 402': 1}, 'strong': {'HTTP 429 限流': 1}},
+                   pirten_retry_at=self.until)
+        self.assertEqual(desk.billing_pauses([row], now), {'free'})
+        self.assertFalse(desk.billing_pauses([row], now + 600))
+        self.assertFalse(desk.billing_pauses([row, dict(row, calls={'free': 1})], now))
+        with patch.dict(os.environ, {'FREE_API_KEY': 'placeholder'}), \
+                patch.object(desk.ci, 'load', side_effect=lambda name, default=None:
+                             [row] if name == 'ai_usage.json' else default):
+            batch = desk.sweep(None, lane='fast')
+        self.assertEqual([v['issue'] for v in batch['results']], [5])
+
     def test_same_limits_for_queue_and_saved_answers(self):
         with patch.object(desk, 'llm', return_value=json.dumps(self.reply)), \
                 patch.object(desk.ci, 'load', side_effect=lambda name, default=None: default):

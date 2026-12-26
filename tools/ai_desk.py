@@ -23,6 +23,7 @@ Lean 和 Python 都用 LEAN_SANDBOX 前缀（单独的系统用户、断网、�
 """
 import copy, gzip, io, json, os, random, re, shlex, shutil, subprocess, sys, tarfile, tempfile, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -205,6 +206,27 @@ def _count_tokens(provider, base_url, reply):
             t['completion'] += completion
         else:
             t['no_usage'] += 1
+
+
+def billing_pauses(rows, now):
+    """余额不足的渠道等 10 分钟再试。只看最近一次有结果的请求，成功过就放行。"""
+    pending, paused = set(PROVIDERS) - {'pirten'}, set()
+    for row in reversed(rows):
+        try:
+            at = datetime.fromisoformat(row['at'].replace('Z', '+00:00')).timestamp()
+        except (KeyError, ValueError, TypeError, AttributeError):
+            continue
+        if not 0 <= now - at < 600:
+            continue
+        for provider in list(pending):
+            if (row.get('calls') or {}).get(provider):
+                pending.remove(provider)
+            elif ((row.get('fails') or {}).get(provider) or {}).get('HTTP 402'):
+                paused.add(provider)
+                pending.remove(provider)
+        if not pending:
+            break
+    return paused
 
 
 def configured(provider):
@@ -4062,8 +4084,11 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     TOKENS.clear()
     FAILS.clear()
     reset_providers()
+    if ask is None:
+        usage_rows = ci.load('ai_usage.json', [])
+        DEAD.update(billing_pauses(usage_rows, time.time()))
     if ask is None and configured('pirten'):
-        PIRTEN_BACKOFF.load(ci.load('ai_usage.json', []), time.time())
+        PIRTEN_BACKOFF.load(usage_rows, time.time())
         if PIRTEN_BACKOFF.until:
             DEAD.add('pirten')
             retry_at = time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime(PIRTEN_BACKOFF.until))
@@ -4245,7 +4270,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             results.extend(checked)
             snapshot()
     # 给初筛留一个小批次，避免大队列的裁决耗尽整轮预算。剩余名额仍排在复核后。
-    if sc_jobs and configured('pirten') and not expired():
+    if sc_jobs and configured('pirten') and 'pirten' not in DEAD and not expired():
         n = min(len(sc_jobs), _provider_limit('pirten') * 2)
         t0 = time.time()
         early = run_screens(sc_jobs[:n])
