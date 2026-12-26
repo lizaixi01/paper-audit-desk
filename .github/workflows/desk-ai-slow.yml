@@ -85,6 +85,7 @@ jobs:
         uses: ./.github/actions/pirten
       - name: sweep
         env:
+          DESK_AI_PEER_REVIEWS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_PEER_REVIEWS || '' }}
           PIRTEN_API_KEY: ${{ steps.pirten.outcome == 'success' && secrets.PIRTEN_API_KEY || '' }}
           PIRTEN_MODEL: ${{ vars.PIRTEN_MODEL }}
           PIRTEN_SLOTS: ${{ vars.PIRTEN_SLOW_SLOTS || '1' }}
