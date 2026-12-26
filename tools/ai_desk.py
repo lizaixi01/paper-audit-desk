@@ -10,7 +10,7 @@
        列出要用的 Mathlib 名字并在本地 Mathlib 源码里逐个核对；能写才进待领池。
   每一步都先在内存里记下，同一轮接着做下一步；失败的最多重试 3 轮。
 
-模型走 OpenAI 兼容的 chat/completions 接口：
+Pirten 使用 Codex CLI 的 Responses 接口，其余模型走 OpenAI 兼容的 chat/completions 接口：
 - 判断类主模型（review / judge / differ / main / cover / appeal / misformal / screen）：优先 Step（若可用），
   无 Step 或 402 时用百炼强模型（STRONG_MODEL，默认 qwen4-max，复用 BACKUP_API_KEY）；
 - 免费池（OpenRouter FREE_API_KEY）：用于第二票交叉判断（judge / differ / confirmed misformal 严格要求两家不同模型，
@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import judge_votes
+import pirten
 import ci  # noqa: E402
 import lean_check  # noqa: E402
 import lean_desk  # noqa: E402
@@ -65,6 +66,7 @@ LANES = ('all', 'fast', 'slow')   # 巡检车道，见 sweep
 
 # ---- 模型 ----
 PROVIDERS = dict(
+    pirten=('PIRTEN_API_KEY', None, pirten.URL, 'PIRTEN_MODEL', pirten.MODEL),
     # Step（已用尽时整轮跳过；没配 STEP_API_KEY 或本轮检测到 402/额度已满就直接跳过，不反复撞墙）
     step=('STEP_API_KEY', 'STEP_BASE_URL', 'https://api.stepfun.com/v1', 'STEP_MODEL', 'step-5'),
     # 主判断模型（百炼旗舰 qwen4-max，10/30 元/M，实测 126KB 论文 88-111s）：
@@ -78,7 +80,7 @@ PROVIDERS = dict(
     backup=('BACKUP_API_KEY', 'BACKUP_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'BACKUP_MODEL', 'qwen3.8-flash'),
     backup_alt=('BACKUP_API_KEY', 'BACKUP_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'BACKUP_FALLBACK_MODEL', 'qwen3.8-flash'),
 )
-FREE_PROVIDERS = ('free',)
+FREE_PROVIDERS = ('pirten', 'free')
 # 按活的类型分档：判断类高推理、长超时；试错类有内核/沙箱兜底，低推理、短超时、快切提吞吐
 PROFILES = dict(
     judge=dict(effort='high', timeout=480),
@@ -156,6 +158,9 @@ def reset_providers():
 
 
 def _provider_limit(provider):
+    if provider == 'pirten':
+        slots = os.environ.get('PIRTEN_SLOTS', '')
+        return max(1, min(32, int(slots))) if slots.isdigit() else 1
     env = os.environ.get('DESK_AI_PROVIDER_CONCURRENCY', '').replace(' ', '')
     for part in env.split(','):
         if '=' in part:
@@ -177,7 +182,7 @@ def _provider_sem(provider):
 def _provider_auth(provider):
     key_env, base_env, base_default, model_env, _ = PROVIDERS[provider]
     api_key = os.environ.get(key_env)
-    base_url = os.environ.get(base_env) or base_default
+    base_url = (base_env and os.environ.get(base_env)) or base_default
     return api_key, base_url
 
 
@@ -213,7 +218,7 @@ def model_family(provider, model=None):
 
 
 def _free_rotation():
-    """已配置的免费渠道，每次调用轮转起点，现在只剩 OpenRouter 一个。"""
+    """已配置的免费渠道，每次调用轮转起点，未配置密钥的渠道不参与。"""
     global _RR
     avail = [p for p in FREE_PROVIDERS if configured(p)]
     if len(avail) <= 1:
@@ -241,6 +246,29 @@ def call(provider, prompt, effort='high'):
     headers = {'Authorization': 'Bearer ' + (api_key or ''), 'Content-Type': 'application/json', 'User-Agent': 'paper-audit-desk'}
     fast_fail = bool(getattr(_TLS, 'fast_fail', False))
     timeout = int(getattr(_TLS, 'timeout', 0) or PROFILES['judge']['timeout'])
+    if provider == 'pirten':
+        deadline = getattr(_TLS, 'deadline', None)
+        if deadline:
+            timeout = min(timeout, deadline - time.time())
+            if timeout <= 0:
+                raise TimeoutError('已到本轮时长上限')
+        with CALLS_LOCK:
+            if provider in DEAD or COOLDOWN.get(provider, 0) > time.time():
+                raise RuntimeError('没有可用的模型渠道：Pirten 冷却中')
+        try:
+            text, usage = pirten.complete(prompt, model=provider_model(provider), effort=effort, timeout=timeout)
+        except RuntimeError as e:
+            with CALLS_LOCK:
+                if any(code in str(e) for code in ('HTTP 401', 'HTTP 402', 'HTTP 403')):
+                    DEAD.add(provider)
+                    AUTH_ERRORS[provider] = str(e)
+                else:
+                    COOLDOWN[provider] = time.time() + COOLDOWN_SECONDS
+            raise
+        _count_tokens(provider, base_url, {'usage': usage})
+        with CALLS_LOCK:
+            CALLS[provider] = CALLS.get(provider, 0) + 1
+        return text
     tries = 2 if fast_fail else 3
     cur_prompt = _fit_prompt(prompt)
     shrunk_400 = False
@@ -360,6 +388,9 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
     prof = PROFILES.get(profile, PROFILES['judge'])
     eff = prof['effort'] if effort is None else effort
     order = list(dict.fromkeys(order))
+    # 只调整已有候选的顺序，不能把第一票的同家族渠道加回第二票。
+    if 'pirten' in order:
+        order.sort(key=lambda p: p != 'pirten')
     now = time.time()
     with CALLS_LOCK:
         healthy = [p for p in order if p not in DEAD and COOLDOWN.get(p, 0) <= now]
@@ -1988,7 +2019,7 @@ def chain(ask):
     # 别的渠道约 1 次。glm 留给审核、等价、交叉判断这些超时长的活
     paid_avail = [p for p in ('backup', 'strong', 'step') if configured(p)]
     paid_trial = _paid_trial_rotation()
-    if os.environ.get('DESK_AI_TRIAL_PAID_FIRST') == '1' and 'backup' in paid_avail:
+    if os.environ.get('DESK_AI_TRIAL_PAID_FIRST') == '1' and 'backup' in paid_avail and 'pirten' not in free_avail:
         # 慢车道高并发模式：优先百炼试错双模型主动分摊（429 冷却或满槽时瞬切），再回退免费池/Step
         rest = _free_rotation() + [p for p in paid_avail if p != 'backup']
         t1 = lambda p: _call_order(_paid_trial_rotation(), p, allow_cooled=False, profile='trial', fast_fail_all=bool(rest))
@@ -3546,12 +3577,15 @@ SCREEN_PROMPT = """你在为论文审计台判断一篇别人推荐的论文能�
 - claim、why 和 model 会公开显示在网站上。
 """
 MATHLIB_NAMES = None
+_MATHLIB_LOCK = threading.Lock()
 
 
 def mathlib_names():
     """本地 Mathlib 源码里的名字（巡检 job 里 lean-sandbox 已经取好 Mathlib）；没有源码时返回 None，跳过核对。"""
     global MATHLIB_NAMES
-    if MATHLIB_NAMES is None:
+    with _MATHLIB_LOCK:
+        if MATHLIB_NAMES is not None:
+            return MATHLIB_NAMES or None
         import add_screened   # noqa: PLC0415
         MATHLIB_NAMES = add_screened.mathlib_names(add_screened.MATHLIB) if add_screened.MATHLIB.is_dir() else set()
     return MATHLIB_NAMES or None
@@ -3630,7 +3664,10 @@ def screen(p, ask=None, names=None):
     if names is not None:
         missing = [x for x in ml if x not in names]
     else:
-        missing = _mcp_missing_mathlib(ml) or []
+        missing = _mcp_missing_mathlib(ml)
+        if ml and missing is None and configured('pirten'):
+            raise RuntimeError('没有可用的模型渠道：Mathlib 索引不可用，下轮重试')
+        missing = missing or []
     claim, why = str(v.get('claim') or '').strip()[:300], str(v.get('why') or '').strip()[:300]
     model = str(v.get('model') or '').strip()[:300]
     ok = v.get('formalisable') is True and bool(ml) and bool(claim) and not missing
@@ -3995,8 +4032,28 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     def judges_left():
         return max(0, limits['judge'] - sum(1 for r in results if r.get('kind') == 'judge'))
 
+    def screen_one(p):
+        _TLS.deadline = deadline
+        try:
+            return dict(screen(p, ask), issue=p.get('issue'))
+        except Exception as e:  # noqa: BLE001  模型出错、回复不合格：下一轮再判
+            return dict(kind='screen', paper=p['id'], issue=p.get('issue'), error=str(e)[:300])
+        finally:
+            _TLS.deadline = None
+
     init_forms, _, init_judges, *_ = todo(s)
-    init_screens = screens() if (fast and shards > 1) else None
+    init_screens = screens() if fast else []
+    sc_jobs = part(init_screens[:limits['screen']])
+    # 给初筛留一个小批次，避免大队列的裁决耗尽整轮预算。剩余名额仍排在复核后。
+    if sc_jobs and configured('pirten') and not expired():
+        n = min(len(sc_jobs), _provider_limit('pirten') * 2)
+        t0 = time.time()
+        early = run_pool(sc_jobs[:n], screen_one)
+        sc_jobs = sc_jobs[len(early):]
+        if early:
+            timings.append(dict(kind='screen', n=len(early), seconds=round(time.time() - t0)))
+            results.extend(early)
+            snapshot()
     if fast:
         if shards > 1:
             # 多片并行时按快车道开工快照切分，审核按待审命题数做 LPT 负载均衡（避免长论文扎堆拖出长尾）
@@ -4130,17 +4187,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     if lane == 'all':   # 本轮新确认的，用剩下的额度；分车道跑时由快车道下一轮做（慢车道每轮结束都会叫它）
         batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]], 'judge')
 
-    def screen_one(p):
-        _TLS.deadline = deadline
-        try:
-            return dict(screen(p, ask), issue=p.get('issue'))
-        except Exception as e:  # noqa: BLE001  模型出错、回复不合格：下一轮再判
-            return dict(kind='screen', paper=p['id'], issue=p.get('issue'), error=str(e)[:300])
-        finally:
-            _TLS.deadline = None
     if fast:   # 推荐初筛：推荐的人在等
-        sc_src = init_screens if shards > 1 else screens()
-        sc_jobs = part(sc_src[:limits['screen']])
         if sc_jobs and not expired():
             t0 = time.time()
             sc_rs = run_pool(sc_jobs, screen_one)

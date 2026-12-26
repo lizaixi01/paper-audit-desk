@@ -7,7 +7,7 @@ on:
       provider:
         description: 只用这个渠道（留空 = 线上审核的那条模型链）
         type: choice
-        options: ['', strong, peer, step, free, backup]
+        options: ['', strong, peer, step, free, backup, pirten]
         default: ''
       repeat:
         description: 每条题问几次
@@ -21,8 +21,8 @@ on:
 permissions: { contents: read }
 
 concurrency:
-  group: desk-ai-bench
-  cancel-in-progress: true
+  group: ${{ inputs.provider == 'pirten' && 'desk-ai-fast' || 'desk-ai-bench' }}
+  cancel-in-progress: false
 
 jobs:
   bench:
@@ -33,8 +33,17 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: Install Codex for Pirten
+        id: pirten
+        if: vars.PIRTEN_ENABLED == '1' && github.ref == 'refs/heads/main' && inputs.provider == 'pirten'
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: ./.github/actions/pirten
       - name: bench
         env:
+          PIRTEN_API_KEY: ${{ steps.pirten.outcome == 'success' && secrets.PIRTEN_API_KEY || '' }}
+          PIRTEN_MODEL: ${{ vars.PIRTEN_MODEL }}
+          PIRTEN_SLOTS: ${{ vars.PIRTEN_FAST_SLOTS || '1' }}
           STEP_API_KEY: ${{ secrets.STEP_API_KEY }}
           STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
           STEP_MODEL: ${{ vars.STEP_MODEL }}

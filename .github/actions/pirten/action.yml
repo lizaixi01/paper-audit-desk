@@ -1,0 +1,14 @@
+name: Install Codex for Pirten
+description: Install the pinned client without any model credentials
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP"
+        npm install --prefix "$RUNNER_TEMP/pirten" --no-audit --no-fund --ignore-scripts @openai/codex@0.180.0
+        # Launch the native CLI directly so a job timeout also terminates inference.
+        bin=$(find "$RUNNER_TEMP/pirten/node_modules/@openai" -type f -name codex -perm -111 -print -quit)
+        "$bin" --version
+        dirname "$bin" >> "$GITHUB_PATH"
