@@ -42353,8 +42353,8 @@
   "tianhao2316-beep": {
    "user": "tianhao2316-beep",
    "points": 2200.14,
-   "todo": 126,
-   "wait": 2372,
+   "todo": 124,
+   "wait": 2374,
    "done": 634,
    "act_papers": 24,
    "claimed": 0,
@@ -50868,12 +50868,6 @@
      "title": "Note on the Degenerate Gamma Function",
      "rows": [
       {
-       "id": "A3034.claim_21",
-       "k": "disputed",
-       "label": "(2.9), second line (intended)",
-       "why": "The printed (2.9) line reads '= \\lambda^{z}z(\\frac{1}{\\lambda}-z)\\Gamma(\\frac{1}{\\lambda})\\lim_{m \\to \\infty}[\\prod^{m}_{n=1}m^{-\\frac{1}{\\lambda}}(1+\\frac{z}{n})(1+\\frac{\\frac{1}{\\lambda}-z}{n})]', with m^{-1/lambda} inside the product as printed. The Lean silently adopts the intended correction by"
-      },
-      {
        "id": "A3034.claim_31",
        "k": "disputed",
        "label": "(3.2)–(3.3) (intended)",
@@ -50890,12 +50884,6 @@
        "k": "disputed",
        "label": "(3.5) (intended)",
        "why": "The paper assumes '0<lambda<1, 0<Re(s)<1/lambda' and prints unconditionally 'lambda^s Gamma_lambda(s)=i/(2 sin pi s) integral_infty^{+0} (-z)^{s-1}/(1+z)^{1/lambda} dz'. The Lean instead makes the fractional equality conditional on sin(pi s)!=0 and adds analyticity and a punctured-limit statement no"
-      },
-      {
-       "id": "A3034.claim_39",
-       "k": "disputed",
-       "label": "(2.5), unrestricted positive integer reading",
-       "why": "The paper says, 'Let $s=k$ be a positive integer. Then, by Theorem 2.2, we get' (2.5), and Theorem 2.2 holds only for $s\\in\\mathbb{C}-\\{0,-1,-2\\dots,\\frac{1}{\\lambda}-1,\\frac{1}{\\lambda},\\frac{1}{\\lambda}+1,\\dots\\}$. Lean instead quantifies over all $0<l<1$ and all positive $k$ and asserts regularit"
       },
       {
        "id": "A3268.claim_29",
@@ -50931,6 +50919,16 @@
        "id": "A9829.claim_1",
        "k": "pending",
        "label": "(3.2)–(3.3), middle integral at the printed radius, where the integrand is defined"
+      },
+      {
+       "id": "A9833.claim_1",
+       "k": "pending",
+       "label": "(2.9), second line (intended)"
+      },
+      {
+       "id": "A9833.claim_2",
+       "k": "pending",
+       "label": "(2.5), unrestricted positive integer reading"
       },
       {
        "id": "A3034.claim_32",
@@ -51264,6 +51262,13 @@
        "matched": true
       },
       {
+       "id": "A3034.claim_21",
+       "label": "(2.9), second line (intended)",
+       "why": "The printed (2.9) line reads '= \\lambda^{z}z(\\frac{1}{\\lambda}-z)\\Gamma(\\frac{1}{\\lambda})\\lim_{m \\to \\infty}[\\prod^{m}_{n=1}m^{-\\frac{1}{\\lambda}}(1+\\frac{z}{n})(1+\\frac{\\frac{1}{\\lambda}-z}{n})]', with m^{-1/lambda} inside the product as printed. The Lean silently adopts the intended correction by placing m^{-1/l} outside the product in its first conjunct, so it does not reproduce the printed misplacement. It also adds an unrestricted quantifier over all complex z and an extra second assertion",
+       "replacement": "A9833",
+       "matched": true
+      },
+      {
        "id": "A3034.claim_22",
        "label": "(2.9), first, third and last lines",
        "why": "",
@@ -51338,6 +51343,13 @@
        "label": "Symmetry in §3 after (3.4)",
        "why": "The hypothesis on s differs. First (Audit.A3034.claim_38): \"∀ s : ℂ, regD l s →\" where \"regD l s := regG s ∧ regG (param l - s)\" and \"regG s := ∀ k : ℕ, s ≠ -(k:ℂ)\", i.e. s ∉ {0,-1,-2,…} and s ∉ {1/λ,1/λ+1,…} — the whole punctured plane of Lemma 2.1's analytic continuation. Second (Audit.A3034s38.cl；First: '∀ l : ℝ, good l → ∀ s : ℂ, regD l s →' with 'regD l s := regG s ∧ regG (param l - s)' and 'regG s := ∀ k : ℕ, s ≠ -(k:ℂ)', i.e. the excluded-poles domain. Second: '∀ lam : ℝ, ∀ s : ℂ, 0 < lam",
        "replacement": "A4021",
+       "matched": true
+      },
+      {
+       "id": "A3034.claim_39",
+       "label": "(2.5), unrestricted positive integer reading",
+       "why": "The paper says, 'Let $s=k$ be a positive integer. Then, by Theorem 2.2, we get' (2.5), and Theorem 2.2 holds only for $s\\in\\mathbb{C}-\\{0,-1,-2\\dots,\\frac{1}{\\lambda}-1,\\frac{1}{\\lambda},\\frac{1}{\\lambda}+1,\\dots\\}$. Lean instead quantifies over all $0<l<1$ and all positive $k$ and asserts regularity and nonvanishing unconditionally, which are not printed conclusions and fail at pole cases such as l=1/2, k=1. Thus the unrestricted reading drops the pole exclusion attached through Theorem 2.2 and",
+       "replacement": "A9833",
        "matched": true
       },
       {
@@ -52006,8 +52018,8 @@
       30,
       19
      ],
-     "todo": 10,
-     "wait": 31,
+     "todo": 8,
+     "wait": 33,
      "done": 19,
      "act": true
     },
