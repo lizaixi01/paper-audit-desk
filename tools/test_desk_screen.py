@@ -1,0 +1,110 @@
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+import ai_desk as desk
+import desk_screen as screen
+import lean_desk
+
+
+class PreparedScreens(unittest.TestCase):
+    def setUp(self):
+        self.jobs = [dict(status='pending', id=f'2601.0000{i}', issue=i, title='Graph bounds',
+                          topic='graph', abstract='A theorem', note='', at='2026-12-20T00:00:00Z')
+                     for i in range(1, 6)]
+        self.p = self.jobs[-1]
+        self.reply = dict(formalisable=True, claim='A graph inequality', why='proof', mathlib=['SimpleGraph'])
+        self.row = screen.encode(self.p, desk.screen_prompt(self.p), self.reply)
+        self.until = int(time.time()) + 1000
+        env = {'PIRTEN_API_KEY': 'placeholder', screen.VARIABLE: json.dumps([self.row])}
+        for ctx in (patch.dict(os.environ, env, clear=True), patch.dict(desk.CALLS, {}, clear=True),
+                    patch.object(desk, 'screens', return_value=self.jobs), patch.object(desk, 'usage', return_value=None),
+                    patch.object(desk.ci, 'load', side_effect=lambda name, default=None:
+                                 [dict(pirten_retry_at=self.until)] if name == 'ai_usage.json' else default),
+                    patch.object(lean_desk, 'state', return_value=dict(forms={}, claims={})),
+                    patch.object(desk, 'mathlib_names', return_value={'SimpleGraph'}),
+                    patch.object(desk, 'llm', side_effect=AssertionError('must not send'))):
+            ctx.start()
+            self.addCleanup(ctx.stop)
+        self.addCleanup(desk.reset_providers)
+
+    def test_only_current_admin_reply(self):
+        self.assertEqual(screen.ready(self.jobs, desk.screen_prompt), {5: self.reply})
+        for field in ('issue', 'at', 'abstract', 'note', 'status', 'retry_at', 'id'):
+            self.assertFalse(screen.ready([dict(self.p, **{field: 'changed'})], desk.screen_prompt))
+        self.assertFalse(screen.ready([self.p], lambda p: 'new prompt'))
+        for invalid in ('oops', 'null', '{}', '[[1]]', json.dumps([self.row] * 2),
+                        json.dumps([dict(self.row, model='wrong')]),
+                        json.dumps([dict(self.row, reply=dict(self.reply, formalisable='true'))]),
+                        json.dumps([dict(self.row, reply=dict(self.reply, why=''))])):
+            os.environ[screen.VARIABLE] = invalid
+            self.assertFalse(screen.ready([self.p], desk.screen_prompt))
+
+    def test_prepared_when_paused_no_duplicates_across_shards(self):
+        results = []
+        for shard in range(2):
+            batch = desk.sweep(None, lane='fast', shard=shard, shards=2, limits={'screen': 2})
+            results.extend(batch['results'])
+            self.assertEqual(batch['calls'].get('codebuddy_screen', 0), len(batch['results']))
+        row, = results
+        self.assertEqual(row['issue'], 5)
+        self.assertTrue(row['ok'])
+        self.assertEqual(row['screen_input_key'], screen.digest(self.p))
+        with patch.object(desk.ci, 'load', return_value=[dict(self.p, abstract='changed')]), \
+                patch.object(desk.ci, 'save') as save:
+            self.assertEqual(lean_desk.apply_screen(row), [])
+            save.assert_not_called()
+
+    def test_local_checks_cannot_be_skipped(self):
+        for names in (None, {'Other'}):
+            with patch.object(desk, 'mathlib_names', return_value=names):
+                self.assertFalse(desk.sweep(None, lane='fast')['results'])
+        self.assertFalse(desk.sweep(None, lane='fast', limits={'screen': 0})['results'])
+        self.assertFalse(desk.sweep(None, lane='fast', limits={'screen': 1})['results'])
+
+    def test_recent_402_avoids_repeated_probes_and_preserves_queue(self):
+        now = time.time()
+        row = dict(at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(now)),
+                   fails={'free': {'HTTP 402': 1}, 'strong': {'HTTP 429 限流': 1}},
+                   pirten_retry_at=self.until)
+        earlier = dict(row, at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(now - 90)))
+        self.assertFalse(desk.billing_pauses([row], now))
+        self.assertEqual(desk.billing_pauses([earlier, row], now), {'free'})
+        self.assertFalse(desk.billing_pauses([earlier, row], now + 600))
+        self.assertFalse(desk.billing_pauses([earlier, dict(row, calls={'free': 1}), row], now))
+        with patch.dict(os.environ, {'FREE_API_KEY': 'placeholder'}), \
+                patch.object(desk.ci, 'load', side_effect=lambda name, default=None:
+                             [earlier, row] if name == 'ai_usage.json' else default):
+            batch = desk.sweep(None, lane='fast')
+        self.assertEqual([v['issue'] for v in batch['results']], [5])
+
+    def test_same_limits_for_queue_and_saved_answers(self):
+        with patch.object(desk, 'llm', return_value=json.dumps(self.reply)), \
+                patch.object(desk.ci, 'load', side_effect=lambda name, default=None: default):
+            result = desk.sweep(None, lane='fast', limits={'screen': 3})
+        self.assertEqual([r['issue'] for r in result['results']], [5, 1, 2])
+        self.assertEqual(result['calls']['codebuddy_screen'], 1)
+
+    def test_round_deadline_does_not_postpone(self):
+        with patch.object(desk, 'screen', side_effect=TimeoutError('已到本轮时长上限，Pirten 仍在冷却')), \
+                patch.dict(os.environ, {screen.VARIABLE: ''}), \
+                patch.object(desk.ci, 'load', side_effect=lambda name, default=None: default):
+            self.assertFalse(desk.sweep(None, lane='fast')['results'])
+
+    def test_cli_never_overwrites_or_resamples(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print'), \
+                patch.object(screen.desk_peer, 'request_codebuddy', return_value=self.reply) as run:
+            out = Path(tmp) / 'prepared.json'
+            args = ['5', '--out', str(out)]
+            self.assertEqual(screen.main(['check', *args]), 2)
+            self.assertEqual(screen.main(['review', *args]), 0)
+            self.assertEqual(screen.main(['check', *args]), 0)
+            self.p['note'] = 'changed'
+            self.assertEqual(screen.main(['review', *args]), 2)
+            self.assertEqual(json.loads(out.read_text()), self.row)
+            self.assertEqual(screen.main(['review', '12', '--out', str(out)]), 2)
+            run.assert_called_once()

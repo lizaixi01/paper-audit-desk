@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import agents  # noqa: E402
 import judge_votes
+import desk_screen
 import ci  # noqa: E402
 from ci import equiv_module  # noqa: E402
 import desk  # noqa: E402
@@ -2173,6 +2174,8 @@ def apply_screen(v, n=1, s=None):
     props = ci.load('proposals.json', [])
     p = next((x for x in props if x['id'] == v.get('paper') and x.get('status') == 'pending'), None)
     if not p or (v.get('issue') is not None and v['issue'] != p.get('issue')):
+        return []
+    if 'screen_input_key' in v and v['screen_input_key'] != desk_screen.digest(p):
         return []
     # 额度耗尽或模型下线时让出本轮名额，避免队首持续占满所有分片。
     # proposals.json 是公开文件，只保存故障类别，不保存上游返回的用户标识。

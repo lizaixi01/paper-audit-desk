@@ -23,11 +23,13 @@ Lean 和 Python 都用 LEAN_SANDBOX 前缀（单独的系统用户、断网、�
 """
 import copy, gzip, io, json, os, random, re, shlex, shutil, subprocess, sys, tarfile, tempfile, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import judge_votes
 import desk_peer
+import desk_screen
 import pirten
 import ci  # noqa: E402
 import lean_check  # noqa: E402
@@ -204,6 +206,30 @@ def _count_tokens(provider, base_url, reply):
             t['completion'] += completion
         else:
             t['no_usage'] += 1
+
+
+def billing_pauses(rows, now):
+    """最近 10 分钟有两轮余额不足才暂停。一次失败仍可立即恢复，成功过就重新计数。"""
+    pending, paused, seen = set(PROVIDERS) - {'pirten'}, set(), set()
+    for row in reversed(rows):
+        try:
+            at = datetime.fromisoformat(row['at'].replace('Z', '+00:00')).timestamp()
+        except (KeyError, ValueError, TypeError, AttributeError):
+            continue
+        if not 0 <= now - at < 600:
+            continue
+        for provider in list(pending):
+            failed = (row.get('fails') or {}).get(provider) or {}
+            if (row.get('calls') or {}).get(provider) or (failed and not failed.get('HTTP 402')):
+                pending.remove(provider)
+            elif failed.get('HTTP 402'):
+                if provider in seen:
+                    paused.add(provider)
+                    pending.remove(provider)
+                seen.add(provider)
+        if not pending:
+            break
+    return paused
 
 
 def configured(provider):
@@ -3771,14 +3797,17 @@ def _mcp_missing_mathlib(ml):
     return uncertain
 
 
-def screen(p, ask=None, names=None):
-    """待审区里的一篇推荐：判断能不能审计。返回 ok（能进待领池）、claim、why、mathlib、model（物理建模假设）、topic（AI 选的方向）。"""
-    ask = ask or llm
+def screen_prompt(p):
     src = f'DOI {p["id"][4:]}（没有 arXiv 版本）' if ci.is_doi(p['id']) else f'arXiv {p["id"]}'
     field = (f'领域 {p.get("field")}' if ci.is_doi(p['id']) else f'主分类 {p.get("field")}') if p.get('field') else '领域未知'
     topics = '；'.join(f'{d["id"]}（{d["name"]}）' for d in ci.DIRECTIONS)
-    v = ask_json(ask, SCREEN_PROMPT.format(src=src, title=p.get('title', ''), field=field, topics=topics,
-                                           abstract=p.get('abstract') or '（没有摘要）', note=p.get('note') or '（没写）'))
+    return SCREEN_PROMPT.format(src=src, title=p.get('title', ''), field=field, topics=topics,
+                                abstract=p.get('abstract') or '（没有摘要）', note=p.get('note') or '（没写）')
+
+
+def screen(p, ask=None, names=None, *, saved=None):
+    """待审区里的一篇推荐。本机预审和线上模型的回复都要逐一核对 Mathlib 名称。"""
+    v = saved if saved is not None else ask_json(ask or llm, screen_prompt(p))
     if (not isinstance(v.get('formalisable'), bool) or
             (v['formalisable'] and (not isinstance(v.get('mathlib'), list) or not v['mathlib'] or
                                     not all(isinstance(x, str) and x.strip() for x in v['mathlib']) or
@@ -4058,8 +4087,11 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     TOKENS.clear()
     FAILS.clear()
     reset_providers()
+    if ask is None:
+        usage_rows = ci.load('ai_usage.json', [])
+        DEAD.update(billing_pauses(usage_rows, time.time()))
     if ask is None and configured('pirten'):
-        PIRTEN_BACKOFF.load(ci.load('ai_usage.json', []), time.time())
+        PIRTEN_BACKOFF.load(usage_rows, time.time())
         if PIRTEN_BACKOFF.until:
             DEAD.add('pirten')
             retry_at = time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime(PIRTEN_BACKOFF.until))
@@ -4193,11 +4225,18 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     def screen_one(p):
         _TLS.deadline = deadline
         try:
+            saved = staged_screens.get(p.get('issue'))
+            if saved is not None:
+                with CALLS_LOCK:
+                    CALLS['codebuddy_screen'] = CALLS.get('codebuddy_screen', 0) + 1
+                return dict(saved, issue=p['issue'], screen_input_key=desk_screen.digest(p))
             if ask is None and configured('pirten') and not any(
                     configured(k) and k not in DEAD for k in ('pirten', 'free', 'strong', 'peer', 'step')):
                 return None  # 没有发出请求，保持这篇的重试时间不变
             return dict(screen(p, ask), issue=p.get('issue'))
         except Exception as e:  # noqa: BLE001  模型出错、回复不合格：下一轮再判
+            if isinstance(e, TimeoutError) and '本轮时长上限' in str(e):
+                return None  # 仅本轮预算已尽，不能据此推迟这篇推荐
             return dict(kind='screen', paper=p['id'], issue=p.get('issue'), error=str(e)[:300])
         finally:
             _TLS.deadline = None
@@ -4211,9 +4250,30 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
 
     init_forms, _, init_judges, *_ = todo(s)
     init_screens = screens() if fast else []
-    sc_jobs = part(init_screens[:limits['screen']])
+    staged_screens = {}
+    cached = desk_screen.ready(init_screens, screen_prompt) if ask is None else {}
+    if cached and (names := mathlib_names()):
+        for p in init_screens:
+            reply = cached.get(p.get('issue'))
+            if reply is not None:
+                checked = screen(p, names=names, saved=reply)
+                if checked['ok'] == reply['formalisable']:
+                    staged_screens[p['issue']] = checked
+    # 仅预审通过本地核对的推荐可以提前。至少一半位置按原顺序选取，分片前统一排好。
+    ready = [p for p in init_screens if p.get('issue') in staged_screens][:limits['screen'] // 2]
+    selected = {p['issue'] for p in ready}
+    sc_jobs = part((ready + [p for p in init_screens if p.get('issue') not in selected])[:limits['screen']])
+    saved_jobs = [p for p in sc_jobs if p.get('issue') in staged_screens]
+    if saved_jobs and not expired():
+        sc_jobs = [p for p in sc_jobs if p.get('issue') not in staged_screens]
+        t0 = time.time()
+        checked = run_screens(saved_jobs)
+        if checked:
+            timings.append(dict(kind='screen', n=len(checked), seconds=round(time.time() - t0)))
+            results.extend(checked)
+            snapshot()
     # 给初筛留一个小批次，避免大队列的裁决耗尽整轮预算。剩余名额仍排在复核后。
-    if sc_jobs and configured('pirten') and not expired():
+    if sc_jobs and configured('pirten') and 'pirten' not in DEAD and not expired():
         n = min(len(sc_jobs), _provider_limit('pirten') * 2)
         t0 = time.time()
         early = run_screens(sc_jobs[:n])

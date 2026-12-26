@@ -162,6 +162,8 @@ CI 判定：
 - 快车道 `review` / `screen`：在 `review` 中附带 `audit_ci_lint` 静检提示，在不装本地 Mathlib 的快车道 `screen` 里用批量 `api_card` 核对 Mathlib 名称；
 - 慢车道固定用本地 Lean 在断网的 `outsider` 沙箱里验收。MaxLean 的建议同样要过源码检查，等价证明还要过非空洞检查。补查历史证明时，如果工具没装好、构建环境出错或整轮超时，就留到下轮，不扣证明的尝试次数。
 
+**在本机分担推荐初筛。** 管理员用 `python3 tools/desk_screen.py list` 查看已到重试时间的推荐。用 `python3 tools/desk_screen.py review 123 --out /tmp/desk-123.json` 对单篇调用本机已登录的 CodeBuddy，改用 `check` 可复查且不会再次调用模型。结果为 `ready` 后，把核实过的单篇 JSON 对象组成数组，连同还没处理的条目一起保存到仓库变量 `DESK_AI_SCREEN_REVIEWS`。不要放账号、密钥、论文全文或会话日志。只有主分支的快车道读取这个变量。它会核对推荐编号、内容、重试状态、模型、提示词和 Mathlib 名称，写回时再次检查推荐是否变化。原有方向限制、每轮上限和入池条件照常生效。处理完可移除对应条目。
+
 ## 自动关卡（代替维护者）
 
 Lean 确认的问题，进展示厅之前还要过四道自动关卡，任何一道没过就不公开：
