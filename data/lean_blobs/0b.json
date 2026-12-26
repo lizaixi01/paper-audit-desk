@@ -51480,6 +51480,42 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "c5828fd7dd7d7397248d9b59a00f473cfcd98fc9e27f4f499c69f455309b6bfe"
+   },
+   "ai_pair": {
+    "key": "90e36f8e53b78dac04a7ec63ac451418b133dbf6d545cb25feb0c7fdf2e00861",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9732,
+      "at": "2026-12-25T16:24:34Z",
+      "verdict": "problem",
+      "readback": "For every finite label type α, simple graph G on α and strictly positive real weight function μ, consider every finite recursively constructed labeled tree T with lists of children. At every node, each child label must equal or be adjacent to the parent label, children with equal labels must be equal as subtree values, and children with different labels must have nonadjacent labels. The recursively computed probability multiplies the normalized independent-trial weight of the set of child labels, with trial rates μ_A/(μ_A+1), by the probabilities of every listed child subtree. It equals the reciprocal of the root label's weight times the product over all node occurrences v of μ_{A_v} divided by the sum of the products of μ_A over all independent subsets of the closed neighborhood of A_v.",
+      "note": "Section 2 defines proper witness trees by stating, “In the result, W_t, children always overlap their parents, and children of a common parent always get distinct labels (otherwise, whichever was added after the other would have been added as a child of the other).” The Lean predicate permits repeated identical subtree values in a child list, and adjacency alone does not guarantee actual variable overlap under Section 1's dependency-graph convention. For example, with one label a of weight 2 and two identical a-labeled leaves under an a-labeled root, StronglyProper holds, yet the two sides evaluate to 2/27 and 4/27 respectively. Lemma 2.2 also prints μ_{A_u} in the numerator of the product indexed by v, whereas this translation silently substitutes μ_{A_v}. The positive weights and empty independent set prevent zero-denominator problems.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every finite event type E, vertex type V and variable type X, every simple graph G on E and variable-support assignment uses such that distinct nonadjacent events have disjoint supports, and every strictly positive real weight function μ on E, consider any root event A₀, root vertex, parent map and labeling. The root must label A₀ and be its own parent, every vertex must reach the root by finitely many parent iterations, each child must have its parent's label or share a variable with its parent, and sibling labels must be distinct and form an independent subset of the parent's closed neighborhood. The product over all vertices of the probability of selecting exactly their child-label sets, using independent trials with rates μ_A/(μ_A+1) conditioned on independence, equals μ_{A₀}⁻¹ times the product over vertices v of μ_{A_v} divided by the sum of the products of μ_A over all independent subsets of the closed neighborhood of A_v.",
+     "note": "Section 2, Lemma 2.2 (Improved Branching Lemma), states, “For any strongly proper witness tree T with root labeled A₀, the probability p′_T that the modified branching process described above produces exactly the tree T is” followed by a product indexed by v whose numerator is printed as μ_{A_u}. Lean silently replaces that unbound u with v, using μ (lab v). The subsequent proof supports this correction, but the requested as-printed comparison requires preserving the printed index. A singleton tree satisfies the hypotheses, and the empty independent set guarantees positive normalizing denominators.",
+     "pair_key": "90e36f8e53b78dac04a7ec63ac451418b133dbf6d545cb25feb0c7fdf2e00861"
+    }
    }
   },
   "A9798.claim_2": {
