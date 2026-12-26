@@ -4246,7 +4246,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（pirten, free, peer, strong, backup 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（pirten, free, strong, peer, backup 已熔断或冷却）"
     ]
    }
   },
@@ -12255,7 +12255,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 402 free: {\"error\":{\"message\":\"Insufficient balance: apikey status is overdue\",\"type\":\"insufficient_balance\",\"code\":\"insufficient_balance\"},\"trace_id\":\"ff7e4cf614935cfb681934dd7b865e49\",\"request_"
+     "模型出错：HTTP 402 backup: {\"error\":{\"message\":\"Insufficient balance. Need ~$0.000826, grant $0.000000 + wallet $0.000000.\",\"type\":\"billing_error\",\"code\":\"PAYMENT_REQUIRED\"}}"
     ]
    }
   },
@@ -49465,65 +49465,7 @@
   },
   "A9478.claim_2": {
    "original": "Let x=(x_1,...,x_n), y=(y_1,...,y_n) in R^n_+ such that {x_i} and {y_i} are in non-increasing order. If y weakly-majorized-by x, then ||y||_p <= ||x||_p for every real number p>1, where equality holds if and only if x = y.",
-   "plain": "弱尾随下的 ℓ_p 范数单调性：对任意 n、p>1，非负且按分量非增排列的实向量 x,y，若 y 弱尾随于 x（即对每个 k=1..n，y 的前 k 大分量之和 ≤ x 的前 k 大分量之和），则 ‖y‖_p ≤ ‖x‖_p，且等号成立当且仅当 x=y。",
-   "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ],
-    "auto_key": "57b4b3454423d7ddbe6f3bba9f44ac69dff7daa1a342b0aa49faf7824b6d3223"
-   },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 pirten/gpt-6.3-astra），留到下一轮重试",
-    "held": {
-     "key": "f1fe13f40e0e6bd73247b6d4c8e6bf768f24e7037b833d050854b7604d77decd",
-     "vote": {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both encode “y≺_w x” by comparing the first k entries (Lean indices 0 through k−1) for “k=1,2,…,n”; the first additionally checks k=0, which gives only 0≤0. Both require nonnegative vectors in “non-increasing order” and assert the same norm inequality “for every real number p>1, where equality holds if and only if x=y.”",
-      "provider": "pirten",
-      "model": "gpt-6.3-astra"
-     }
-    }
-   },
-   "ai_pair": {
-    "key": "33b4a508315873a49a39f4de999044da87991c9558db257eac2e3573934ab095",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 9488,
-      "at": "2026-12-23T10:09:49Z",
-      "verdict": "ok",
-      "readback": "For every natural dimension n, real exponent p > 1, and pair of nonnegative, non-increasing real vectors x and y on Fin n, suppose that for every natural k satisfying 1 ≤ k ≤ n, the sum of yᵢ over indices with zero-based value less than k is at most the corresponding sum of xᵢ. Then the p-norm of y is at most the p-norm of x, and these two norms are equal if and only if x = y.",
-      "note": "Section 2, Theorem 2.6 (na), states “If $y\\prec_w x$, then $\\|y\\|_p\\leq\\|x\\|_p$ for every real number $p>1$, where equality holds if and only if $x=y$.” The filtered sums select exactly the first k coordinates for the full range specified in Definition 2.1. Although the helper takes x before y, its defining inequality correctly expresses that y is weakly majorized by x. The non-increasing hypotheses, strict exponent bound and equality condition are preserved.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For every natural number n, real number p, and pair of coordinatewise nonnegative real vectors x and y indexed by Fin n, assume both vectors are non-increasing and that for every natural number k ≤ n, the sum of the first k coordinates of y is at most the corresponding sum for x. If p > 1, then the p-norm of y is at most the p-norm of x, with equality if and only if x and y are equal as vectors.",
-     "note": "Section 2, Theorem 2.6 (na), states “If $y\\prec_w x$, then $\\|y\\|_p\\leq\\|x\\|_p$ for every real number $p>1$, where equality holds if and only if $x=y$.” Definition 2.1 uses the first k coordinates after decreasing rearrangement for k = 1 through n. Both Antitone hypotheses ensure the coordinates are already in that order, and the additional k = 0 comparison is identically 0 ≤ 0. The majorization direction, norm comparison and equality characterization all agree with the printed theorem.",
-     "pair_key": "33b4a508315873a49a39f4de999044da87991c9558db257eac2e3573934ab095"
-    }
-   }
+   "plain": "弱尾随下的 ℓ_p 范数单调性：对任意 n、p>1，非负且按分量非增排列的实向量 x,y，若 y 弱尾随于 x（即对每个 k=1..n，y 的前 k 大分量之和 ≤ x 的前 k 大分量之和），则 ‖y‖_p ≤ ‖x‖_p，且等号成立当且仅当 x=y。"
   },
   "A9788.claim_1": {
    "original": "\\begin{proposition}\\label{rema158}\nLet $U $ be a uninorm in  Theorem \\ref{th31}. If $]e ,1 [\\subseteq\\{x \\}$ for some $x\\in L$, or $x \\parallel y $ for all $x ,y \\in ]e ,1 [$, then $U \\in \\mathcal{U}_{max}^{*}$.\n\\end{proposition}",
