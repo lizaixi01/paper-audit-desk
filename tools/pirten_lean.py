@@ -172,6 +172,7 @@ def session(env, timeout):
             env['NO_PROXY'] = ','.join(filter(None, [env.get('NO_PROXY'), '127.0.0.1', 'localhost']))
             yield f'''
 [mcp_servers.maxlean]
+required = true
 url = "http://127.0.0.1:{server.server_port}/mcp"
 bearer_token_env_var = "PAD_LEAN_LOCAL_TOKEN"
 enabled_tools = ["mathlib_search", "lean_check"]

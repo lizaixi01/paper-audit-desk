@@ -22,6 +22,7 @@ Pirten 使用 Codex CLI 的 Responses 接口，其余模型走 OpenAI 兼容的 
 Lean 和 Python 都用 LEAN_SANDBOX 前缀（单独的系统用户、断网、环境里没有密钥）运行。
 """
 import copy, gzip, io, json, os, random, re, shlex, shutil, subprocess, sys, tarfile, tempfile, threading, time, urllib.error, urllib.parse, urllib.request
+from contextvars import copy_context
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime
 from pathlib import Path
@@ -308,6 +309,9 @@ def call(provider, prompt, effort='high'):
             for name, n in usage.get('maxlean_tools', {}).items():
                 key = 'pirten_' + name
                 CALLS[key] = CALLS.get(key, 0) + n
+            if 'resumed' in usage:
+                key = 'pirten_resume' if usage['resumed'] else 'pirten_project'
+                CALLS[key] = CALLS.get(key, 0) + 1
         return text
     tries = 2 if fast_fail else 3
     cur_prompt = _fit_prompt(prompt)
@@ -428,6 +432,8 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
     prof = PROFILES.get(profile, PROFILES['judge'])
     eff = prof['effort'] if effort is None else effort
     order = list(dict.fromkeys(order))
+    if 'pirten' in order and not pirten.permitted():
+        order.remove('pirten')
     # 只调整已有候选的顺序，不能把第一票的同家族渠道加回第二票。
     if 'pirten' in order:
         order.sort(key=lambda p: p != 'pirten')
@@ -2018,6 +2024,7 @@ def hunt(s, cid, fetch=None, ask=None, check_sol=None, run=None):
                          check, attempts=HUNT_ATTEMPTS, feedback=first, final=HUNT_FINAL)
         last = dict(ok=False, errors=['没有可用的模型'])
         hunt_asks = equiv_chain(ask, retry_round=1) if (escalate and ask is None) else chain(ask)
+        hunt_asks = pirten.coding_asks(hunt_asks, 'hunt', c['paper'], f['version'])
         for ask_one in hunt_asks:
             if _past_deadline():
                 break
@@ -2440,11 +2447,22 @@ def _try_auto_equiv(s, cid, sid, second_src, check_sol):
     return None
 
 
+def _code_asks(s, ids, role, asks):
+    """只共享同一篇、同一版本和同一角色的编码上下文。盲写看不到第一版或等价证明。"""
+    scope = set()
+    for cid in ids:
+        c = s['claims'][cid]
+        f = s['forms'].get(c.get('form'), {})
+        scope.add((c.get('paper'), f.get('version')))
+    return pirten.coding_asks(asks, role, *scope.pop()) if len(scope) == 1 else asks
+
+
 def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_equiv=False):
     """把同论文一批 (cid, sid, second_src) 的等价证明先过零 LLM 确定性 Lean tactic 速通，
     剩余未解条目再打包成 1 次 LLM + 1 次合并 Lean 校验（支持部分成功樱桃采摘）；
     同 form 的 Audit.A<n> 只输出一次精简声明（裁剪全部无关证明体），提示词体积压小 10–180×。
     返回 {cid: equiv_dict}（可能全部或部分成功，剩余由调用方回退逐条 _run_equiv）。"""
+    asks = _code_asks(s, [it[0] for it in items], 'equiv', asks)
     check_sol_batch = check_sol_batch or lean_check.check_solutions_batch
     check_sol = check_sol or lean_check.check_solution
     solved = {}
@@ -2619,6 +2637,7 @@ def _may_stop_early(c):
 
 
 def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto_equiv=False, early_stop=False):
+    asks = _code_asks(s, [cid], 'equiv', asks)
     if auto_equiv:
         auto = _try_auto_equiv(s, cid, sid, second_src, check_sol)
         if auto and auto.get('ok'):
@@ -2713,7 +2732,8 @@ def _map_deadline(items, fn, max_workers=8):
             _TLS.deadline = None
 
     with ThreadPoolExecutor(min(len(items), max_workers)) as ex:
-        return list(ex.map(wrapped, items))
+        futures = [ex.submit(copy_context().run, wrapped, x) for x in items]
+        return [f.result() for f in futures]
 
 
 def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=ATTEMPTS, judge=None, hint='', draft=None):
@@ -2726,6 +2746,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
     hint = hint or str(c.get('second_hint') or '')
     escalate = bool((c.get('ai_second') or {}).get('escalate'))
     asks = equiv_chain(ask, retry_round=1) if (escalate and ask is None) else chain(ask)
+    asks = _code_asks(s, [cid], 'second', asks)
     check = check or lean_check.check_formalisation
     check_sol = check_sol or lean_check.check_solution
     f = s['forms'][c['form']]
@@ -2885,6 +2906,7 @@ def second_batch(s, cids, fetch=None, ask=None, check=None, check_sol=None, chec
     first_c = s['claims'][cids[0]]
     first_f = s['forms'][first_c['form']]
     pid, version = first_c['paper'], first_f['version']
+    asks = _code_asks(s, cids, 'second', asks)
 
     # 0) 优先复用重交未改动命题的「第二版 + 等价证明」：0 次 LLM，直接 Lean 内核批量核验
     done_map = {}
@@ -3822,7 +3844,7 @@ def screen(p, ask=None, names=None, *, saved=None):
         missing = [x for x in ml if x not in names]
     else:
         missing = _mcp_missing_mathlib(ml)
-        if ml and missing is None and configured('pirten'):
+        if ml and missing is None:
             raise RuntimeError('没有可用的模型渠道：Mathlib 索引不可用，下轮重试')
         missing = missing or []
     claim, why = str(v.get('claim') or '').strip()[:300], str(v.get('why') or '').strip()[:300]
@@ -4060,6 +4082,7 @@ def equiv_audit(mods):
     return dict(kind='equiv_audit', results=results, unsure=unsure, deferred=deferred, seconds=round(time.time() - t0))
 
 
+@pirten.coding_batch()
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None, lane='all',
           shard=0, shards=1, budget=None):
     """巡检一轮：审核 → 积压的自动关卡 → 补清点覆盖率 → 找反例 → 第二版和等价 → 本轮新确认的自动关卡，
@@ -4143,7 +4166,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 while idx < n_jobs and len(pending) < max_w:
                     if expired():
                         break
-                    pending[ex.submit(runner, jobs[idx])] = idx
+                    pending[ex.submit(copy_context().run, runner, jobs[idx])] = idx
                     idx += 1
             feed()
             while pending:
@@ -4233,8 +4256,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 with CALLS_LOCK:
                     CALLS['codebuddy_screen'] = CALLS.get('codebuddy_screen', 0) + 1
                 return dict(saved, issue=p['issue'], screen_input_key=desk_screen.digest(p))
-            if ask is None and configured('pirten') and not any(
-                    configured(k) and k not in DEAD for k in ('pirten', 'free', 'strong', 'peer', 'step')):
+            if ask is None and not any(
+                    configured(k) and k not in DEAD for k in ('free', 'strong', 'peer', 'step')):
                 return None  # 没有发出请求，保持这篇的重试时间不变
             return dict(screen(p, ask), issue=p.get('issue'))
         except Exception as e:  # noqa: BLE001  模型出错、回复不合格：下一轮再判
@@ -4274,16 +4297,6 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         if checked:
             timings.append(dict(kind='screen', n=len(checked), seconds=round(time.time() - t0)))
             results.extend(checked)
-            snapshot()
-    # 给初筛留一个小批次，避免大队列的裁决耗尽整轮预算。剩余名额仍排在复核后。
-    if sc_jobs and configured('pirten') and 'pirten' not in DEAD and not expired():
-        n = min(len(sc_jobs), _provider_limit('pirten') * 2)
-        t0 = time.time()
-        early = run_screens(sc_jobs[:n])
-        sc_jobs = sc_jobs[n:]
-        if early:
-            timings.append(dict(kind='screen', n=len(early), seconds=round(time.time() - t0)))
-            results.extend(early)
             snapshot()
     if fast:
         if shards > 1:

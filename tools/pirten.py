@@ -1,4 +1,6 @@
-"""Pirten via the official Codex CLI. Each request has a fresh, empty home."""
+"""Pirten via the official Codex CLI. Isolate papers, roles, versions and independent reviews."""
+from contextlib import contextmanager, ExitStack
+from contextvars import ContextVar
 import json
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -7,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import threading
 import time
 import pirten_lean
 
@@ -86,7 +89,8 @@ web_search = "disabled"
 [features]
 shell_tool = false
 unified_exec = false
-multi_agent = false
+[agents]
+enabled = false
 [model_providers.pirten]
 name = "Pirten"
 base_url = "{URL}"
@@ -96,26 +100,119 @@ request_max_retries = 0
 stream_max_retries = 0
 '''
 
+_batch = ContextVar('pirten_batch', default=None)
+_task = ContextVar('pirten_task', default=None)
+
+
+class Project:
+    def __init__(self, path):
+        self.path = path
+        self.lock = threading.Lock()
+        self.thread_id = None
+        self.total_usage = {}
+        self.failed = False
+
+
+@contextmanager
+def coding_batch():
+    """Temporary Codex histories for a single batch. Only the same paper, version and role share a project."""
+    with ExitStack() as cleanup:
+        projects = {}
+        lock = threading.Lock()
+
+        def project(key):
+            with lock:
+                if key not in projects:
+                    path = cleanup.enter_context(tempfile.TemporaryDirectory(prefix='pad-pirten-'))
+                    projects[key] = Project(path)
+                return projects[key]
+
+        token = _batch.set(project)
+        try:
+            yield
+        finally:
+            _batch.reset(token)
+
+
+def coding_asks(asks, role, paper, version):
+    """Scope the writer only. Neither the fidelity check nor a second vote inherits the conversation."""
+    factory = _batch.get()
+    if not factory or not paper or not version or role not in ('second', 'equiv', 'hunt'):
+        return asks
+
+    def bind(ask):
+        def run(prompt):
+            token = _task.set((factory, (role, paper, version)))
+            try:
+                return ask(prompt)
+            finally:
+                _task.reset(token)
+        return run
+    return [bind(ask) for ask in asks]
+
+
+def permitted():
+    active = _task.get()
+    if not active or active[0] is not _batch.get() or os.environ.get('PIRTEN_LEAN_TOOLS') == '0':
+        return False
+    role, paper, version = active[1]
+    return os.environ.get('PIRTEN_PROJECT') == f'{role}:{paper}:{version}'
+
+
+@contextmanager
+def _workspace(model, timeout):
+    factory, key = _task.get()
+    project = factory((*key, model))
+    if not project.lock.acquire(timeout=max(0, timeout)):
+        raise TimeoutError('Pirten 等待同一篇论文的检查结果超时')
+    try:
+        if project.failed:
+            raise RuntimeError('没有可用的模型渠道：Pirten 编程会话已中断')
+        yield project.path, project
+    except BaseException:
+        # 不重放可能已执行一半的操作，也不自动另开短会话。
+        project.failed = True
+        raise
+    finally:
+        project.lock.release()
+
+
 # No repository checkout, personal Codex profile, other provider keys or GitHub tokens.
 def complete(prompt, *, model, effort, timeout):
     if not re.fullmatch(r'gpt-[a-zA-Z0-9._-]+', model):
         raise ValueError('Pirten 模型名无效')
     if not os.environ.get('PIRTEN_API_KEY'):
         raise RuntimeError('没有可用的模型渠道：未配置 Pirten')
-    with tempfile.TemporaryDirectory(prefix='pad-pirten-') as tmp:
+    if not permitted():
+        raise RuntimeError('没有可用的模型渠道：Pirten 仅处理指定的 Lean 编程项目')
+    started = time.monotonic()
+    with _workspace(model, timeout) as (tmp, project):
+        timeout -= time.monotonic() - started
+        if timeout <= 0:
+            raise TimeoutError('Pirten timeout')
         home = Path(tmp)
         work = home / 'work'
-        work.mkdir()
+        work.mkdir(exist_ok=True)
         env = {k: os.environ[k] for k in ('PATH', 'LANG', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY',
                                           'PIRTEN_API_KEY') if k in os.environ}
         env.update(HOME=tmp, CODEX_HOME=tmp)
         reply = home / 'reply'
-        argv = ['codex', 'exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only',
-                '--model', model, '--json', '--output-last-message', str(reply)]
+        reply.unlink(missing_ok=True)
+        previous = project.thread_id
+        argv = ['codex', 'exec']
+        if previous:
+            argv.append('resume')
+        else:
+            argv.extend(['--sandbox', 'read-only'])
+        argv.extend(['--skip-git-repo-check', '--model', model, '--json', '--output-last-message', str(reply)])
         if effort in ('low', 'medium', 'high', 'xhigh'):
-            argv.extend(['-c', f'model_reasoning_effort="{effort}"'])
+            argv.extend(['--effort', effort])
+        if previous:
+            argv.append(previous)
         try:
             with pirten_lean.session(env, timeout) as (extra, tools):
+                if not extra:
+                    raise RuntimeError('没有可用的模型渠道：Pirten 未能连接 Lean 检查工具')
                 (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')
                 r = subprocess.run(argv + ['-'], cwd=work, env=env, input=prompt, text=True,
                                    capture_output=True, timeout=timeout)
@@ -124,13 +221,16 @@ def complete(prompt, *, model, effort, timeout):
         except OSError:
             raise RuntimeError('没有可用的模型渠道：Codex CLI 启动失败') from None
         usage = None
+        thread = None
         errors = [r.stderr]
         for line in r.stdout.splitlines():
             try:
                 event = json.loads(line)
             except ValueError:
                 continue
-            if event.get('type') == 'turn.completed':
+            if event.get('type') == 'thread.started':
+                thread = event.get('thread_id')
+            elif event.get('type') == 'turn.completed':
                 usage = event.get('usage') or {}
             elif event.get('type') in ('error', 'turn.failed'):
                 errors.append(line)
@@ -145,6 +245,16 @@ def complete(prompt, *, model, effort, timeout):
         if not text:
             raise ValueError('Pirten 空回复')
         totals = dict(prompt_tokens=usage.get('input_tokens'), completion_tokens=usage.get('output_tokens'))
+        if not isinstance(thread, str) or not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', thread) or (previous and thread != previous):
+            raise RuntimeError('没有可用的模型渠道：无法确认本次编程会话')
+        project.thread_id = thread
+        # Codex 的 turn.completed 在 resume 后返回会话累计用量。这里只计本轮增加的部分。
+        for key, value in totals.items():
+            if type(value) is int:
+                before = project.total_usage.get(key, 0)
+                totals[key] = value - before if value >= before else value
+                project.total_usage[key] = value
+        totals['resumed'] = bool(previous)
         if tools:
             totals['maxlean_tools'] = dict(tools)
         return text, totals

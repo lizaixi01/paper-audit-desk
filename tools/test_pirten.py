@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,16 @@ from unittest.mock import Mock, patch
 
 import ai_desk as desk
 import pirten
+import pirten_lean
+
+
+THREAD = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+
+
+def result(cmd, prompt=11, completion=3, thread=THREAD):
+    events = [dict(type='thread.started', thread_id=thread),
+              dict(type='turn.completed', usage=dict(input_tokens=prompt, output_tokens=completion))]
+    return subprocess.CompletedProcess(cmd, 0, '\n'.join(map(json.dumps, events)), '')
 
 
 class PirtenTests(unittest.TestCase):
@@ -17,6 +28,13 @@ class PirtenTests(unittest.TestCase):
                                           BACKUP_API_KEY='other', PIRTEN_SLOTS='1'), clear=True)
         env.start()
         self.addCleanup(env.stop)
+        os.environ['PIRTEN_PROJECT'] = 'second:fixture:v1'
+        bridge = patch.object(pirten_lean, 'session', side_effect=lambda *_: nullcontext(('# local test', {})))
+        bridge.start()
+        self.addCleanup(bridge.stop)
+        batch = pirten.coding_batch()
+        batch.__enter__()
+        self.addCleanup(batch.__exit__, None, None, None)
         desk.reset_providers()
         self.addCleanup(desk.reset_providers)
         for d in (desk.TOKENS, desk.CALLS):
@@ -24,10 +42,14 @@ class PirtenTests(unittest.TestCase):
             ctx.start()
             self.addCleanup(ctx.stop)
 
+    def ask(self, fn=None, role='second', paper='fixture', version='v1'):
+        return pirten.coding_asks([fn or (lambda p: desk.call('pirten', p))], role, paper, version)[0]
+
     def test_isolated_cli_and_accounting(self):
         def run(cmd, **kw):
             self.assertEqual(cmd[:2], ['codex', 'exec'])
-            self.assertIn('--ephemeral', cmd)
+            self.assertNotIn('--ephemeral', cmd)
+            self.assertIn('--effort', cmd)
             self.assertIn('read-only', cmd)
             self.assertEqual(kw['input'], 'prompt')
             self.assertNotIn('prompt', cmd)
@@ -39,10 +61,9 @@ class PirtenTests(unittest.TestCase):
             self.assertIn('shell_tool = false', cfg)
             self.assertNotIn('test-only', cfg)
             Path(cmd[cmd.index('--output-last-message') + 1]).write_text('answer')
-            event = dict(type='turn.completed', usage=dict(input_tokens=11, output_tokens=3))
-            return subprocess.CompletedProcess(cmd, 0, json.dumps(event), '')
+            return result(cmd)
         with patch.object(subprocess, 'run', run):
-            self.assertEqual(desk.review_llm('prompt'), 'answer')
+            self.assertEqual(self.ask(desk.chain(None)[0])('prompt'), 'answer')
         self.assertEqual(desk.TOKENS['pirten']['completion'], 3)
         self.assertEqual(desk.TOKENS['pirten']['prompt'], 11)
         self.assertEqual(desk.CALLS['pirten'], 1)
@@ -52,6 +73,72 @@ class PirtenTests(unittest.TestCase):
         del os.environ['PIRTEN_API_KEY']
         self.assertNotIn('pirten', desk._free_rotation())
         self.assertFalse(desk.configured('pirten'))
+
+    def test_only_the_selected_coding_project_can_start(self):
+        with patch.object(subprocess, 'run') as cli:
+            for fn in [lambda p: desk.call('pirten', p), self.ask(role='equiv'), self.ask(role='review'),
+                       self.ask(paper='unrelated'), self.ask(version='v2')]:
+                with self.assertRaisesRegex(RuntimeError, '指定的 Lean 编程项目'):
+                    fn('p')
+                desk.COOLDOWN.clear()
+            with patch.dict(os.environ, PIRTEN_PROJECT=''):
+                self.assertFalse(self.ask(lambda p: pirten.permitted())('p'))
+            with patch.dict(os.environ, PIRTEN_LEAN_TOOLS='0'):
+                self.assertFalse(self.ask(lambda p: pirten.permitted())('p'))
+            with patch.object(pirten_lean, 'session', return_value=nullcontext(('', {}))):
+                with self.assertRaisesRegex(RuntimeError, '连接 Lean 检查工具'):
+                    self.ask()('p')
+            cli.assert_not_called()
+        with patch.object(desk, 'call', return_value='other') as call:
+            desk.COOLDOWN.clear()
+            self.assertEqual(desk.review_llm('review'), 'other')
+            self.assertNotEqual(call.call_args.args[0], 'pirten')
+
+    def test_resume_in_workers_and_only_count_new_usage(self):
+        homes = []
+
+        def run(cmd, **kw):
+            home = Path(kw['env']['CODEX_HOME'])
+            homes.append(home)
+            self.assertEqual('resume' in cmd, len(homes) > 1)
+            if len(homes) > 1:
+                self.assertIn(THREAD, cmd)
+            reply = home / 'reply'
+            self.assertFalse(reply.exists())
+            reply.write_text('result ' + kw['input'])
+            return result(cmd, 11 * len(homes), 3 * len(homes))
+
+        with pirten.coding_batch(), patch.object(subprocess, 'run', side_effect=run):
+            one = self.ask()
+            self.assertEqual(one('draft'), 'result draft')
+            self.assertEqual(desk._map_deadline(['fix'], lambda p: self.ask()(p)), ['result fix'])
+            self.assertEqual(homes[0], homes[1])
+            self.assertEqual((desk.TOKENS['pirten']['prompt'], desk.TOKENS['pirten']['completion']), (22, 6))
+            self.assertEqual((desk.CALLS['pirten_project'], desk.CALLS['pirten_resume']), (1, 1))
+        self.assertFalse(homes[0].exists())
+        self.assertFalse(pirten.permitted())
+        with self.assertRaisesRegex(RuntimeError, '指定的 Lean 编程项目'):
+            one('closed')
+
+    def test_interrupted_project_cannot_be_silently_restarted(self):
+        def run(cmd, **kw):
+            Path(kw['env']['CODEX_HOME'], 'reply').write_text('not enough')
+            return result(cmd, thread='bad')
+        with patch.object(subprocess, 'run', side_effect=run) as cli:
+            with self.assertRaisesRegex(RuntimeError, '确认本次编程会话'):
+                self.ask()('p')
+            desk.COOLDOWN.clear()
+            with self.assertRaisesRegex(RuntimeError, '已中断'):
+                self.ask()('retry')
+            self.assertEqual(cli.call_count, 1)
+
+    def test_without_a_provider_leave_the_original_retry_time(self):
+        jobs = [dict(id='2601.00001', issue=1)]
+        with patch.dict(os.environ, {}, clear=True), patch.object(desk, 'screens', return_value=jobs), \
+                patch.object(desk.lean_desk, 'state', return_value=dict(forms={}, claims={})), \
+                patch.object(desk, 'screen') as fn:
+            self.assertFalse(desk.sweep(None, lane='fast')['results'])
+        fn.assert_not_called()
 
     def test_no_same_family_vote(self):
         _, options = desk._second_candidates(dict(provider='free', model='openai/gpt-6.3-astra'))
@@ -64,7 +151,7 @@ class PirtenTests(unittest.TestCase):
         with patch.object(subprocess, 'run', return_value=failed) as cli:
             for _ in range(2):
                 with self.assertRaises(RuntimeError) as e:
-                    desk.call('pirten', 'p')
+                    self.ask()('p')
                 self.assertNotIn('test-only', str(e.exception))
                 self.assertTrue(desk.lean_desk.transient(str(e.exception)))
             self.assertEqual(cli.call_count, 1)
@@ -73,7 +160,7 @@ class PirtenTests(unittest.TestCase):
         failed = subprocess.CompletedProcess([], 1, '', 'HTTP 402')
         with patch.object(subprocess, 'run', return_value=failed):
             with self.assertRaises(RuntimeError):
-                desk.call('pirten', 'p')
+                self.ask()('p')
         self.assertIn('pirten', desk.DEAD)
         with patch.object(desk, 'call', return_value='other') as call:
             self.assertEqual(desk.llm('p'), 'other')
@@ -139,14 +226,15 @@ class PirtenTests(unittest.TestCase):
 
     def test_index_failure_is_not_acceptance(self):
         reply = dict(formalisable=True, mathlib=['Nat'], claim='x')
-        with patch.object(desk, 'mathlib_names', return_value=None), patch.object(desk, '_mcp_missing_mathlib', return_value=None):
+        with patch.dict(os.environ, {}, clear=True), patch.object(desk, 'mathlib_names', return_value=None), \
+                patch.object(desk, '_mcp_missing_mathlib', return_value=None):
             with self.assertRaisesRegex(RuntimeError, 'Mathlib'):
                 desk.screen(dict(id='2401.00001'), ask=lambda p: json.dumps(reply))
 
     def test_single_slot_and_trial(self):
         self.assertEqual(desk._provider_limit('pirten'), 1)
         with patch.object(desk, 'call', return_value='ok') as call:
-            self.assertEqual(desk.chain(None)[0]('p'), 'ok')
+            self.assertEqual(self.ask(desk.chain(None)[0])('p'), 'ok')
             self.assertEqual(call.call_args.args[0], 'pirten')
 
     def test_busy_slot_queues_even_with_configured_but_broke_backups(self):
@@ -157,7 +245,7 @@ class PirtenTests(unittest.TestCase):
                 sem.acquire.side_effect = lambda timeout: timeout > 3
                 with patch.object(desk, '_provider_sem', return_value=sem), \
                         patch.object(pirten, 'complete', return_value=('lean', {})) as cli:
-                    self.assertEqual(ask('p'), 'lean')
+                    self.assertEqual(self.ask(ask)('p'), 'lean')
                     self.assertEqual(cli.call_args.kwargs['timeout'], 300)
                     sem.release.assert_called_once()
 
@@ -169,11 +257,11 @@ class PirtenTests(unittest.TestCase):
                 patch.object(pirten, 'complete', return_value=('ok', {})) as cli:
             with patch.object(desk._TLS, 'deadline', 110, create=True):
                 with self.assertRaises(TimeoutError):
-                    desk.chain(None)[0]('p')
+                    self.ask(desk.chain(None)[0])('p')
                 wait.assert_not_called()
                 cli.assert_not_called()
             with patch.object(desk._TLS, 'deadline', 220, create=True):
-                self.assertEqual(desk.chain(None)[0]('p'), 'ok')
+                self.assertEqual(self.ask(desk.chain(None)[0])('p'), 'ok')
                 wait.assert_called_once_with(20)
                 self.assertEqual(cli.call_args.kwargs['timeout'], 100)
 

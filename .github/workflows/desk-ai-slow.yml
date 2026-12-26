@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+    inputs:
+      pirten_project:
+        description: '可选。仅让 Pirten 接手一项在排队的 Lean 编程工作，填 角色:论文编号:版本，例如 second:2401.00001:v2'
+        required: false
+        type: string
 
 concurrency:
   group: desk-ai-slow
@@ -79,7 +84,7 @@ jobs:
         run: command -v pdftotext || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; }
       - name: Install Codex for Pirten
         id: pirten
-        if: vars.PIRTEN_ENABLED == '1' && github.ref == 'refs/heads/main' && matrix.shard == 0
+        if: github.event_name == 'workflow_dispatch' && vars.PIRTEN_ENABLED == 'project' && inputs.pirten_project != '' && vars.PIRTEN_LEAN_TOOLS != '0' && github.ref == 'refs/heads/main' && matrix.shard == 0
         continue-on-error: true
         timeout-minutes: 3
         uses: ./.github/actions/pirten
@@ -89,7 +94,8 @@ jobs:
           PIRTEN_API_KEY: ${{ steps.pirten.outcome == 'success' && secrets.PIRTEN_API_KEY || '' }}
           PIRTEN_MODEL: ${{ vars.PIRTEN_MODEL }}
           PIRTEN_LEAN_TOOLS: ${{ vars.PIRTEN_LEAN_TOOLS }}
-          PIRTEN_SLOTS: ${{ vars.PIRTEN_SLOW_SLOTS || '1' }}
+          PIRTEN_PROJECT: ${{ inputs.pirten_project }}
+          PIRTEN_SLOTS: '1'
           STEP_API_KEY: ${{ secrets.STEP_API_KEY }}
           STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
           STEP_MODEL: ${{ vars.STEP_MODEL }}
