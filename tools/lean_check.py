@@ -1074,7 +1074,7 @@ def isClaimCollapseType (aTy bTy t : Expr) : Bool :=
     | some (lhs, rhs) => (isTarget lhs && isConstTF rhs) || (isConstTF lhs && isTarget rhs)
     | none => false
 
-partial def hasTruthCollapse (aTy bTy : Expr) (e : Expr) : Option String := Id.run do
+def truthCollapseHere (aTy bTy : Expr) (e : Expr) : Option String := Id.run do
   let fn := e.getAppFn
   let args := e.getAppArgs
   if let .const nm _ := fn then
@@ -1090,17 +1090,32 @@ partial def hasTruthCollapse (aTy bTy : Expr) (e : Expr) : Option String := Id.r
         return some "propext_to_bool"
       if (args[1]! == aTy || args[1]! == bTy) && (args[0]! == mkConst ``False || args[0]! == mkConst ``True) then
         return some "propext_to_bool"
-  match e with
-  | .app f a => return hasTruthCollapse aTy bTy f <|> hasTruthCollapse aTy bTy a
-  | .lam _ ty b _ =>
-    if isClaimCollapseType aTy bTy ty then return some "collapse_binder"
-    else return hasTruthCollapse aTy bTy b
-  | .letE _ ty v b _ =>
-    if isClaimCollapseType aTy bTy ty then return some "collapse_have"
-    else return hasTruthCollapse aTy bTy v <|> hasTruthCollapse aTy bTy b
-  | .mdata _ b => return hasTruthCollapse aTy bTy b
-  | .proj _ _ b => return hasTruthCollapse aTy bTy b
-  | _ => return none
+  return none
+
+-- 同一段证明显式复用很多次时，按树展开可能呈指数增长。判断只依赖固定的两侧和当前
+-- 表达式。每个结构完全相同的子项查一次，仍按原来从左到右的顺序报告首个问题。
+def hasTruthCollapse (aTy bTy : Expr) (root : Expr) : Option String := Id.run do
+  let mut seen : Std.HashSet ExprStructEq := {}
+  let mut work : List Expr := [root]
+  while !work.isEmpty do
+    match work with
+    | [] => break
+    | e :: rest =>
+      work := rest
+      if seen.contains e then continue
+      seen := seen.insert e
+      if let some reason := truthCollapseHere aTy bTy e then return some reason
+      match e with
+      | .app f a => work := f :: a :: work
+      | .lam _ ty b _ =>
+        if isClaimCollapseType aTy bTy ty then return some "collapse_binder"
+        work := b :: work
+      | .letE _ ty v b _ =>
+        if isClaimCollapseType aTy bTy ty then return some "collapse_have"
+        work := v :: b :: work
+      | .mdata _ b | .proj _ _ b => work := b :: work
+      | _ => pure ()
+  return none
 
 partial def unfoldHead (env : Environment) (nsPrefix : Name) (fuel : Nat) (e : Expr) : MetaM Expr := do
   if fuel == 0 then return e
