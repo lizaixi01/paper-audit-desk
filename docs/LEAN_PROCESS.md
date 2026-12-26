@@ -148,6 +148,10 @@ CI 判定：
 
 确认外部无人接手后，可以保留 `legacy=0`，在原有设置后加上 `,legacy_claims=A10.claim_2+A22.claim_1`，逐条接回。用加号分隔完整编号，名单里只要有一项格式错误，整批都不接回。日常投稿先跑，接回的任务用本轮剩余名额和时间。有效租期、新版覆盖、重试次数、独立复核和计分规则照旧。替换名单可换批，移除 `legacy_claims` 即停止后续轮次接回。巡检记录中的 `legacy_claims` 是当轮名单，完成数另看 `done`。
 
+**在本机补独立票。** 当线上还有第一票、缺另一家模型时，管理员可以用已登录的 CodeBuddy CLI 补一票。先在与主分支相同的代码、数据和 `DESK_AI_LIMITS` 下执行 `python3 tools/desk_peer.py list differ`。选定一条后执行 `python3 tools/desk_peer.py review differ A10.claim_2 --out /tmp/desk-vote.json`，把 `review` 换成 `check` 即可只核对本地结果。每条使用单独的文件，已有文件不会被覆盖或重抽。支持两版分歧 `differ`、已确认问题的形式化纠错 `misformal`、定性第二票或第三票 `judge`。新会话只收到对应提示词，第二票看不到第一票的意见。第三票沿用线上裁决规则。
+
+本机固定用 DeepSeek V4.1 Flash、100 万上下文、Max 推理。禁用工具和 MCP，检查客户端返回的模型身份。管理员只把已核对的结果对象组成 JSON 数组放进仓库变量 `DESK_AI_PEER_REVIEWS`，不要放登录凭据、完整原文或客户端日志。这个变量由仓库管理员维护，线上不会读取投稿人提供的补票文件。没有设置时走原来的线上流程。主分支巡检逐条匹配原文、版本、提示词、命题和前票，跳过重复模型家族，写回前再查稿件、解答、前票和租期。来源不符时仍由线上独立模型接手或保留存票。只有通过原有审核、版本核对和复算等相应步骤才计入结果。清空变量即可停止使用本机补票。
+
 **MaxLean Cloud MCP 加速（可选）**：设置仓库变量 `MAXLEAN_ENABLED=1`（如需令牌认证再配密钥 `MAXLEAN_API_KEY`，端点默认公网网关，可用 `MAXLEAN_MCP_URL` 覆盖）后，`tools/maxlean_mcp.py` 接入 MaxLean Cloud MCP（Lean 4.36.0 + Mathlib 46 万+ 索引）辅助审计台 AI：
 - 默认公共端点的独立检索、源码检查、内核验证和求解可直接请求。需要工作区、令牌认证或自建服务的请求仍进行会话握手。遇到 429，所有请求遵守冷却时间，若会话名额已满，本轮不再申请新会话。单片运行时默认给快车道 1 个并发、慢车道 3 个并发。
 - 慢车道 `equiv`（含参与者提交的第二版）：先跑零 LLM `lean_try(mode="solve")` 直接闭合等价证明，再用持久化会话执行 `autopilot` / `repair` / `lean_search` 修复 LLM 试错报错；

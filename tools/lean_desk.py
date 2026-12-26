@@ -1526,6 +1526,19 @@ def review_key(s, c, kind):
     return meta_digest(json.dumps(parts, ensure_ascii=False))
 
 
+def peer_input_key(s, c, kind):
+    """复核完成到主分支写回之间若换了稿、解答或存票，旧回复作废。"""
+    held = c.get('judge_held') if kind == 'judge' else (c.get('ai_' + kind) or {}).get('held')
+    return meta_digest(json.dumps([review_key(s, c, kind), c.get('result'), held], sort_keys=True, ensure_ascii=False))
+
+
+def stale_peer_reply(s, v):
+    if 'peer_input_key' not in v:
+        return False
+    c = s['claims'].get(v.get('claim'))
+    return not c or c['id'] in load_duties(s) or v['peer_input_key'] != peer_input_key(s, c, v['kind'])
+
+
 def apply_differ(s, c, v, n, write):
     """等价试满后两家模型对照原文的判断（ai_desk.differ）。两次都说原来的形式化读错了：记下来、通知提交者，这条不会被确认；
     其他（第二版读错了、意见不一、说其实等价）交给 unclear_next：补证等价或重写第二版，用完次数还是说不清，才留给人看。"""
@@ -1768,6 +1781,8 @@ def apply_ai(s, v, write=False):
     if not c:
         return notes
     if kind in ('differ', 'misformal') and 'review_key' in v and v['review_key'] != review_key(s, c, kind):
+        return notes
+    if stale_peer_reply(s, v):
         return notes
     if kind == 'second':
         sid = second_id(c['id'])
@@ -2559,6 +2574,7 @@ def ai_record(out):
     all_results = [r for v in batches for r in v.get('results', [v])]
     had_results = bool(all_results)
     s, notes = state(), []
+    all_results = [r for r in all_results if not stale_peer_reply(s, r)]
     released = legacy_claims(limits or {})
     if released:
         # runner 启动后可能有人接手、提交第二版或用新版覆盖。迟到的结果不写回、不计次数。
