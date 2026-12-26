@@ -53009,6 +53009,38 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 2 (§6) fails when L = K because the sole path incurs zero regret. Even with multiple paths, always choosing path 1 defeats the printed quantifier order. The cited reduction to Auer et al. supports the standard minimax statement for L/K ≥ 2, where each algorithm faces some choice of the optimal path. This repair preserves Theorem 1’s worst-case efficiency comparison (§3), and the main regret upper bounds in Theorems 5 and 6 are unaffected.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "venue": "International Conference on Artificial Intelligence and Statistics",
+      "year": 2014
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "L=1, K=1, n=1, feasible paths=[{1}]\nEvery algorithm must choose the unique optimal path.\nThis holds for every admissible Delta.\nWeight=0, probability=1/2, regret=0\nWeight=1, probability=1/2, regret=0\nExpected cumulative regret R(1) = 0\nProposition 2 requires R(1) >= 1/20\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import isqrt\n\nL, K, n = 1, 1, 1\nassert L > 0 and K > 0 and L % K == 0 and n > 0\n\n# Section 6: construct the ground set and feasible paths.\nE = set(range(1, L + 1))\ntheta = [\n    set(range((j - 1) * K + 1, j * K + 1))\n    for j in range(1, L // K + 1)\n]\n\n# Every algorithm must select the unique feasible path.\n(chosen,) = theta\nassert chosen == E\n\n# Section 6: path 1 has Bernoulli mean 1/2.\n# Delta affects only paths j > 1, of which there are none.\np = Fraction(1, 2)\nP = [\n    ({e: 0 for e in E}, 1 - p),\n    ({e: 1 for e in E}, p),\n]\nassert sum(prob for w, prob in P) == 1\n\n# Section 2: reward, expected weights, and optimal solution.\ndef f(A, w):\n    return sum(w[e] for e in A)\n\nmean = {e: sum(prob * w[e] for w, prob in P) for e in E}\noptimal = max(theta, key=lambda A: f(A, mean))\n\n# Enumerate every possible weight realization exactly.\nprint(f\"L={L}, K={K}, n={n}, feasible paths={theta}\")\nprint(\"Every algorithm must choose the unique optimal path.\")\nprint(\"This holds for every admissible Delta.\")\n\nregret = Fraction(0)\nfor w, prob in P:\n    loss = f(optimal, w) - f(chosen, w)\n    regret += prob * loss\n    print(f\"Weight={w[1]}, probability={prob}, regret={loss}\")\n\nregret *= n\n\n# Proposition 2: compute the printed lower bound exactly.\nradicand = K * L * n\nroot = isqrt(radicand)\nassert root * root == radicand\nbound = Fraction(min(root, K * n), 20)\n\nprint(f\"Expected cumulative regret R({n}) = {regret}\")\nprint(f\"Proposition 2 requires R({n}) >= {bound}\")\nprint(\"CONFIRMED\" if regret < bound else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 6 节的命题 2，在 L=K=n=1 时，某个实例中任意算法的期望累积遗憾 R(1) 应为至少 1/20，实际是所有允许的实例中均为 0。",
+    "at": "2026-12-26T16:18:57Z",
+    "passed": true,
+    "publish_at": "2026-12-26T16:18:57Z"
    }
   },
   "A9004.claim_1": {

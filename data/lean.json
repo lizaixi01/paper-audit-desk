@@ -111549,6 +111549,23 @@
     "model_signal": "codex-session",
     "effort_signal": "codex-session"
    }
+  },
+  "A9860": {
+   "id": "A9860",
+   "paper": "math/9702223",
+   "user": "tianleg807-bit",
+   "issue": 9860,
+   "at": "2026-12-26T16:19:28Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "gemini-4-carbon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "medium"
+   },
+   "package": true,
+   "review_first": true
   }
  },
  "claims": {
@@ -798099,16 +798116,37 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "ai_second": {
     "tries": 0
    },
    "frozen_at": "2026-12-22T12:23:00Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（pirten, strong, peer, free 已熔断或冷却）"
+   "severity": "笔误",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "venue": "Conference on Learning Theory",
+      "year": 2015
+     }
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第 A 节的引理 11，在 L=δ=R=1、f(0)=100 且其余各点的函数值均为 0 时，满足宽度、系数和 Lipschitz 约束的 ReLU 函数对 f 的最小一致逼近误差应为 1 或更小，实际是 50。",
+    "at": "2026-12-26T16:18:57Z",
+    "passed": true,
+    "publish_at": "2026-12-26T16:18:57Z"
+   }
   },
   "A8943.claim_1": {
    "id": "A8943.claim_1",
@@ -799603,16 +799641,37 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "ai_second": {
     "tries": 0
    },
    "frozen_at": "2026-12-22T12:23:00Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（pirten, strong, peer, free 已熔断或冷却）"
+   "severity": "轻微",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "venue": "International Conference on Artificial Intelligence and Statistics",
+      "year": 2014
+     }
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第 6 节的命题 2，在 L=K=n=1 时，某个实例中任意算法的期望累积遗憾 R(1) 应为至少 1/20，实际是所有允许的实例中均为 0。",
+    "at": "2026-12-26T16:18:57Z",
+    "passed": true,
+    "publish_at": "2026-12-26T16:18:57Z"
+   }
   },
   "A8992.claim_1": {
    "id": "A8992.claim_1",
@@ -800449,15 +800508,37 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_wait"
+    "step": "gate_failed"
    },
    "ai_second": {
     "tries": 0
    },
    "frozen_at": "2026-12-22T12:23:01Z",
-   "severity": "实质性",
-   "judge_tries": 1,
-   "judge_error": "没有可用的模型渠道（pirten, strong, peer, free 已熔断或冷却）"
+   "severity": "轻微",
+   "judge_tries": 2,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3934/amc.2016019",
+      "venue": "Advances in Mathematics of Communications",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false
+    },
+    "fact": "按论文第 1.1 节的 MRD 码定义，在 p=q=2、m=n=k=1、C={0} 时，满足定理 1 前提所需的码字数应为 2，实际是 1。",
+    "at": "2026-12-26T16:18:57Z",
+    "passed": false
+   }
   },
   "A9029.claim_1": {
    "id": "A9029.claim_1",
@@ -802890,7 +802971,18 @@
    "frozen_at": "2026-12-22T12:23:01Z",
    "severity": "实质性",
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（pirten, strong, peer, free 已熔断或冷却）"
+   "judge_error": "缺少第二家独立模型渠道（前面的票用了 pirten/gpt-6.3-astra），留到下一轮重试",
+   "judge_held": {
+    "votes": [
+     {
+      "severity": "实质性",
+      "reason": "Section 3.1 explicitly allows zero-count states, yet Theorem 3.2 and its proof in Appendix C choose α using only observed states. The inverse Bellman operator propagates errors from unobserved successors back to observed states, yielding an estimated value of 5 versus the true value of 1 in the counterexample, even with arbitrarily many samples at the observed state. The main theorem’s finite-sample guarantee therefore fails, and repairing it requires stronger coverage or penalty conditions that narrow its claimed scope.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
+    "key": "Sub.S9537."
+   }
   },
   "A9079.claim_3": {
    "id": "A9079.claim_3",
@@ -802932,15 +803024,35 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_wait"
+    "step": "gate_failed"
    },
    "ai_second": {
     "tries": 0
    },
    "frozen_at": "2026-12-22T12:23:01Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（pirten, strong, peer, free 已熔断或冷却）"
+   "severity": "轻微",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "venue": "neural information processing systems",
+      "year": 2020
+     }
+    },
+    "recompute": {
+     "ok": false
+    },
+    "fact": "",
+    "at": "2026-12-26T16:18:57Z",
+    "passed": false
+   }
   },
   "A9080.claim_1": {
    "id": "A9080.claim_1",
@@ -806675,7 +806787,7 @@
    "frozen_at": "2026-12-22T12:23:01Z",
    "severity": "实质性",
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（pirten, strong, peer, free 已熔断或冷却）"
+   "judge_error": "没有可用的模型渠道（pirten, strong, peer, free 已熔断、冷却或并发已满）"
   },
   "A9010.claim_1": {
    "id": "A9010.claim_1",
@@ -818257,6 +818369,26 @@
     "public": false,
     "step": ""
    }
+  },
+  "A9860.claim_1": {
+   "id": "A9860.claim_1",
+   "form": "A9860",
+   "paper": "math/9702223",
+   "user": "tianleg807-bit",
+   "label": "Corollary 3",
+   "original": "",
+   "plain": "",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
   }
  },
  "models": {
@@ -818265,23 +818397,23 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "f82ca273b2d41023a658433431ee5ea835ee4b94fe12fb4d7d0ce63dccd7d34b",
+   "lean_archive.json": "2c7432c33dc9083820d9103c4e361cce40a9dbeee5a3e6609e351e8c7c37e4d7",
    "lean_blobs/00.json": "3a2edc20bdb80aa5d331e22d94a680ec231d0fdc0b8fd41cb9edd4be8b8b3047",
-   "lean_blobs/01.json": "7a2cbd54ebad32347ca5292b883e465023a4bae2a81f8054342af534f060a4f8",
+   "lean_blobs/01.json": "e1641e03069d56de53559ee2a6f8765980836c9207837eac08463a1b8214772d",
    "lean_blobs/02.json": "fbf700fa0ded6e1e9cd2b43d79b4dc1f29d4d1f80d127c65154c50ab712a2f3f",
    "lean_blobs/03.json": "42f715df8cdec61b86c13b3adcd0690ecee4c4c17941b53410c595e2b2c4069c",
    "lean_blobs/04.json": "83101181c655e2a60640a44c2eb434cf832afbfca0d899cb00546eb705cff72b",
    "lean_blobs/05.json": "aea76fe8642bda491480d35e6e7c3f19659c3c3237ee8d7ddcd0a2894346e933",
-   "lean_blobs/06.json": "93af21d35a43e1d53dd1d1a4046b50e6525a6f2f88a9742fe26b4d5d599f538b",
-   "lean_blobs/07.json": "5b8f82b4aabe4ba2430976223db174c4c1e5eabbb373c78356322961bfc6b3ad",
+   "lean_blobs/06.json": "fb325a2816e6c6562b42a569f8351776c7d5efd1aab7e04d41d8fc2a78209748",
+   "lean_blobs/07.json": "b4d7cc9d20940f653d1a1a13d00c6942fab36fd23cac91972ebb455777b4284c",
    "lean_blobs/08.json": "24de4d713d9e7e805a1d500d6b5edc42e3a4ea9310878919ecaedc416fdd84e6",
    "lean_blobs/09.json": "92e13bca595fbe49bb9d2f0e11c5ab426f70c6217283538841f1051eae432901",
    "lean_blobs/0a.json": "72c81a53a5c5245540604027aa9938e3dc35f8c3c9cf617bb3fad5caf26c06f0",
    "lean_blobs/0b.json": "1f1fb0d6ac514e1d9759445dc4a74151d5dedf166646d847f1bc7ff13290c8f1",
    "lean_blobs/0c.json": "12c8afee2f9bfe5984b4ab2854a6d95b2fc06db6f61bf9ba4ac6714033cb3a8a",
-   "lean_blobs/0d.json": "0318fb56f0f6c8b4fa9fd33b26a3f0dd73e25ba0b026e2bb1a277172c2751d8d",
+   "lean_blobs/0d.json": "89cdb9e83eb9197f0cf02ab32ab2de03e696e992c8374e9d479cfaaef1d0becf",
    "lean_blobs/0e.json": "0c6b93c92442c68afe333de04f699ce9351717145248550871e533ca187d564b",
-   "lean_blobs/0f.json": "6090b8e9cc2ace0cc8ee5516c84697bef3c261fb821e34a1012d46b3b6ac2e8f"
+   "lean_blobs/0f.json": "6d485a7c2a78d629df4c31d8be8f4552e33d303d2a28a4f386a53e120f44906c"
   }
  }
 }
