@@ -399,6 +399,13 @@ describe('peer freeze mode (冻结也交给复核)', () => {
     const external = buildAiTodo(lean, off, null, { now })
     expect(external.stages.find(s => s.key === 'second')!.items).toEqual([])
     expect(external.stages.find(s => s.key === 'review')!.items.map(i => i.id)).toEqual(['A1'])
+    const batch = { at: '2026-12-15T10:10:00Z', limits: { legacy: 0 }, legacy_claims: ['A1.claim_2'] }
+    const queue = (history: AiUsageRow[], duties = {}) => buildAiTodo(lean, history, null, { now, duties })
+      .stages.find(s => s.key === 'second')!.items.map(i => i.id)
+    expect(queue([batch, ...off])).toEqual(['A1.claim_2'])
+    expect(queue([{ ...batch, legacy_claims: ['A1.claim_20'] }])).toEqual([])
+    expect(queue([batch], { 'A1.claim_2': { at: '2026-12-15T10:00:00Z' } })).toEqual([])
+    expect(queue([batch, { ...off[0], at: '2026-12-15T11:00:00Z' }])).toEqual([])
     expect(ids('second', { 'A1.claim_2': { at: '2026-12-15T10:00:00Z' } })).toEqual([])   // 派出去还在租期里：AI 不抢
   })
 })

@@ -1413,6 +1413,53 @@ class PeerSecond(FlowBase):
             self.assertIn(c, ai_desk.todo(s)[1])
             self.assertEqual(ai_desk.plan(s=s)['counts']['second'], 1)
 
+    @mock.patch.dict(os.environ, DESK_AI_LIMITS='legacy=0,second=20,legacy_claims=A10.claim_2')
+    def test_legacy_batch_exact_selection_and_writeback_lease(self):
+        import ai_desk
+        self.refuted()
+        s = lean_desk.state()
+        cid = 'A10.claim_2'
+        c = s['claims'][cid]
+        c['result']['at'] = s['forms']['A10']['at'] = '1999-01-01T00:00:00Z'
+        lean_desk.save_state(s)
+        limits = ai_desk.resolve_limits(dict(second=2), s=s)
+        self.assertEqual(limits['second'], 2)
+        self.assertEqual(ai_desk.plan(s=s)['counts']['second'], 1)
+        self.assertEqual(lean_desk._ai_backlog(s, limits)['second'], 1)
+        for raw in ('A10.claim_20', 'A10.claim_*', 'A10.claim_2+*', '+A10.claim_2', ''):
+            self.assertEqual(ai_desk.plan(s=s, limits=dict(legacy_claims=raw))['counts']['second'], 0)
+        self.assertEqual(ai_desk.todo(s, limits)[1], [c])
+        with mock.patch.object(ai_desk, 'second', return_value=dict(kind='second', claim=cid, ok=False)) as worker:
+            ai_desk.sweep(self.out, lane='slow', workers=1, limits=dict(hunt=0, cover=0, main=0),
+                          ask=mock.Mock(), fetch=mock.Mock(), check=mock.Mock())
+            worker.assert_called_once()
+            self.assertEqual(worker.call_args.args[1], cid)
+            self.assertEqual(json.loads((self.out / 'ai.json').read_text())['limits']['legacy_claims'], cid)
+        self.out.mkdir(exist_ok=True)
+        result = dict(kind='second', claim=cid, ok=False, errors=['invalid Lean'])
+        (self.out / 'ai.json').write_text(json.dumps(dict(kind='batch', limits=limits, results=[result])))
+        ci.save(lean_desk.DUTIES, {cid: dict(user='bob', at=ci.now(), issue=1, paper=c['paper'])})
+        self.assertEqual(ai_desk.plan(s=s)['counts']['second'], 0)
+        lean_desk.ai_record(self.out)
+        self.assertNotIn('ai_second', self.claim(cid))
+        self.assertEqual(ci.load('ai_usage.json', [])[-1]['done']['second'], 0)
+        ci.save(lean_desk.DUTIES, {})
+        lean_desk.ai_record(self.out)
+        self.assertEqual(self.claim(cid)['ai_second']['tries'], 1)
+        row = ci.load('ai_usage.json', [])[-1]
+        self.assertEqual(row['legacy_claims'], [cid])
+        self.assertNotIn('legacy_claims', row['limits'])
+        self.assertEqual(row['limits']['legacy'], 0)
+        self.assertEqual(row['done']['second'], 0)
+        self.assertEqual(row['errors'], 1)
+        self.assertEqual(row['backlog']['second'], 1)
+        s['forms']['A10s2'] = dict(id='A10s2', user=lean_desk.AI_USER, issue=21, second_of=cid)
+        self.assertEqual(lean_desk._ai_backlog(s, limits)['equiv'], 1)
+        c['ai_equiv'] = dict(tries=3)
+        self.assertIn(c, ai_desk.todo(s, limits)[5])
+        s['forms']['A10s2']['user'] = 'bob'
+        self.assertFalse(lean_desk.legacy_claims(ai_desk.resolve_limits(s=s)))
+
     def test_duty_second_equiv_and_peer_credit(self):
         self.refuted()
         # 自己的论文不派给自己

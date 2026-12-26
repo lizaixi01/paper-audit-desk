@@ -390,6 +390,8 @@ export interface AiUsageRow {
   lane?: 'fast' | 'slow' | 'all'
   seconds?: number
   limits?: Record<string, number>
+  /** 本轮单独接回的外部清理命题，仍需经过正常复核。 */
+  legacy_claims?: string[]
   /** 这一轮每类活做成了几件（出错的不算）。 */
   done?: Record<string, number>
   errors?: number

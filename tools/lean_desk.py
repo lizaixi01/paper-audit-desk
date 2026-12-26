@@ -2364,21 +2364,37 @@ def desk_ai_limits():
     return dict(x.split('=', 1) for x in os.environ.get('DESK_AI_LIMITS', '').replace(' ', '').split(',') if '=' in x)
 
 
+def legacy_claims(limits=None):
+    """只接回逐条确认过的旧命题。整份名单须为完整编号，不接受前缀、范围或通配符。"""
+    cfg = desk_ai_limits() if limits is None else limits
+    raw = cfg.get('legacy_claims')
+    if str(cfg.get('legacy')) != '0' or not isinstance(raw, str):
+        return set()
+    ids = raw.split('+')
+    return set(ids) if all(re.fullmatch(r'A[0-9]+\.claim_[0-9]+', cid) for cid in ids) else set()
+
+
+def handed_off(s, c):
+    """是否属于外部清理批次。旧论文的新结果和参与者交的第二版仍走日常流程。"""
+    if review_first(s, c) or not legacy(s, c) or c['status'] not in ('proved', 'refuted'):
+        return False
+    if ((c.get('result') or {}).get('at') or '') >= LEGACY_HANDOFF:
+        return False
+    partner = s['forms'].get(second_id(c['id']))
+    return not partner or (partner.get('user') or '').lower() == AI_USER
+
+
 def desk_second_claims(s, limits=None):
     """只筛后台排程。独立清仓脚本仍可用 active_second_claims 查看全量，参与者交的第二版照常核对。"""
     active = active_second_claims(s)
-    if int((limits if limits is not None else desk_ai_limits()).get('legacy', 1)):
+    cfg = desk_ai_limits() if limits is None else limits
+    if int(cfg.get('legacy', 1)):
         return active
+    released = legacy_claims(cfg)
+    if released:
+        released.difference_update(load_duties(s))
 
-    def assigned_elsewhere(c):
-        if review_first(s, c) or not legacy(s, c) or c['status'] not in ('proved', 'refuted'):
-            return False
-        if ((c.get('result') or {}).get('at') or '') >= LEGACY_HANDOFF:
-            return False
-        partner = s['forms'].get(second_id(c['id']))
-        return not partner or (partner.get('user') or '').lower() == AI_USER
-
-    return [c for c in active if not assigned_elsewhere(c)]
+    return [c for c in active if c['id'] in released or not handed_off(s, c)]
 
 
 # 自动策略变更时更新版本，让未解的旧命题获得一次新尝试。
@@ -2541,7 +2557,22 @@ def ai_record(out):
     batches = _load_ai_batches(out)
     limits = batches[0].get('limits') if batches else None
     all_results = [r for v in batches for r in v.get('results', [v])]
+    had_results = bool(all_results)
     s, notes = state(), []
+    released = legacy_claims(limits or {})
+    if released:
+        # runner 启动后可能有人接手、提交第二版或用新版覆盖。迟到的结果不写回、不计次数。
+        allowed = {c['id'] for c in desk_second_claims(s, limits) if c['id'] in released and handed_off(s, c)}
+        stale = released - allowed
+        all_results = [r for r in all_results if r.get('kind') not in ('second', 'differ')
+                       or r.get('claim') not in stale]
+    # 第二版编译失败时可能只有 ok=False，没有 error。按写回前后的实际变化计数，重放不重复算。
+    touched = {r['claim'] for r in all_results if r.get('kind') == 'second' and r.get('claim') in s['claims']}
+
+    def second_progress(cid):
+        return int(second_id(cid) in s['forms']) + int(second_done(s, s['claims'][cid]))
+
+    before_second = {cid: second_progress(cid) for cid in touched}
     for r in all_results:
         notes += apply_ai(s, r, write=True)
     notes += vet_equivs_static(s)
@@ -2551,7 +2582,7 @@ def ai_record(out):
     notes += notify(s)
     notes += open_gate_reviews(s)
     save_state(s)
-    if all_results:   # 每轮巡检的用量，给维护者算额度（data/ai_usage.json，最近 1000 轮）
+    if had_results:   # 每轮巡检的用量，给维护者算额度（data/ai_usage.json，最近 1000 轮）
         befores = [v['usage_before'] for v in batches if isinstance((v.get('usage_before') or {}).get('used'), (int, float))]
         afters = [v['usage_after'] for v in batches if isinstance((v.get('usage_after') or {}).get('used'), (int, float))]
         b = min(befores, key=lambda u: u['used']) if befores else {}
@@ -2587,13 +2618,17 @@ def ai_record(out):
                    limits=limits, timings=_merge_timings(batches),
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in all_results)
                          for k in ('review', 'appeal', 'misformal', 'main', 'cover', 'hunt', 'second', 'differ', 'judge', 'screen')},
-                   errors=sum(bool(r.get('error')) for r in all_results),
+                   errors=sum(bool(r.get('error')) or (r.get('kind') == 'second' and r.get('ok') is False) for r in all_results),
                    calls=calls,
                    tokens=tokens,
                    backlog=_ai_backlog(s, limits),
                    # used / total / cost 只查得到 Step 账户余额；其他渠道看 tokens
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),
                    cost=round(e['used'] - b['used'], 4) if isinstance(e.get('used'), (int, float)) and isinstance(b.get('used'), (int, float)) else None)
+        row['done']['second'] = sum(second_progress(cid) > old for cid, old in before_second.items() if cid in s['claims'])
+        if limits and 'legacy_claims' in limits:
+            row['limits'] = {k: v for k, v in limits.items() if k != 'legacy_claims'}
+            row['legacy_claims'] = sorted(released)
         if deferred:
             row['deferred'] = deferred
         if auth_errors:
