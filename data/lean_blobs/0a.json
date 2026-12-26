@@ -30756,10 +30756,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "claim_9 formalizes Theorem 2, which is one of the paper's two main theorems (\"a direct construction of 2-D ZCAPs based on generalized Boolean functions\"). Theorem 2 is false for even q >= 4 (e.g., q = 4, m = 1, v_1 = 1) due to a systematic algebraic error repeated across Lemma 5 (claim_7), Lemma 6, Theorem 2, and the proof of Theorem 2 (Case 3): when computing -(d_rev_g + c_g) from Corollary 1, the linear terms sum v_l(1 - g_l) + sum v_l g_l = sum v_l cancel the g_l-dependent terms, but the authors erroneously included -2 * sum v_l * y_l (invisibly 0 mod 2 for q = 2, but false for q >= 4). Additionally, the binary expression a_i XOR b_i is written as an unreduced sum in Z_q in Theorem 2's formula. Since a main theorem itself and the lemmas/proof it relies on are false, the severity is 实质性.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "实质性",
+      "reason": "Theorem 2 is itself the main direct construction highlighted in Section 4, and Lemma 6 and Case (3) of its proof repeat the erroneous linear term. For q=4, π the identity, v_m=1 and all other coefficients zero, the final multiplier becomes 2m−1, invalidating the complementary-mate argument invoking Lemma 4. Equation (3) then gives a nonzero autocorrelation sum of (−1)^m·2^(m+1)i at shift (11·2^n,0) for every m≥1 and 0≤n≤m. Examples 4–5 use zero coefficients and miss this infinite family of failures, which affects both the main array construction and its sequence specialization.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30772,9 +30785,14 @@
     },
     "fact": "当 q=4, m=1, n=0, v_0=0, v_1=1 时，定理2构造的 14×2 阵列对在位移 (11,0) 处自相关之和为 -4i≠0，反驳了 ZCZ 性质。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T15:02:30Z"
    },
    "publication_reviews": [
     {
