@@ -77,8 +77,17 @@ jobs:
       - name: pdftotext（DOI 论文的原文是 PDF，docs/DOI_PAPERS.md）
         continue-on-error: true
         run: command -v pdftotext || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; }
+      - name: Install Codex for Pirten
+        id: pirten
+        if: vars.PIRTEN_ENABLED == '1' && github.ref == 'refs/heads/main' && matrix.shard == 0
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: ./.github/actions/pirten
       - name: sweep
         env:
+          PIRTEN_API_KEY: ${{ steps.pirten.outcome == 'success' && secrets.PIRTEN_API_KEY || '' }}
+          PIRTEN_MODEL: ${{ vars.PIRTEN_MODEL }}
+          PIRTEN_SLOTS: ${{ vars.PIRTEN_SLOW_SLOTS || '1' }}
           STEP_API_KEY: ${{ secrets.STEP_API_KEY }}
           STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
           STEP_MODEL: ${{ vars.STEP_MODEL }}
