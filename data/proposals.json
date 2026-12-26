@@ -9343,17 +9343,27 @@
   "title": "Shrinkage Algorithms for MMSE Covariance Estimation",
   "year": 2009,
   "field": "stat.ME",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "We address covariance estimation in the sense of minimum mean-squared error (MMSE) for Gaussian samples. Specifically, we consider shrinkage methods which are suitable for high dimensional problems with a small number of samples (large p small n). First, we improve on the Ledoit-Wolf (LW) method by conditioning on a sufficient statistic. By the Rao-Blackwell theorem, this yields a new estimator called RBLW, whose mean-squared error dominates that of LW for Gaussian variables. Second, to further reduce the estimation error, we propose an iterative approach which approximates the clairvoyant shrinkage estimator. Convergence of this iterative method is established and a closed form expression for the limit is determined, which is referred to as the oracle approximating shrinkage (OAS) estimator. Both RBLW and OAS estimators have simple expressions and are easily implemented. Although the two methods are developed from different persepctives, their structure is identical up to specified constants. The RBLW estimator provably dominates the LW method. Numerical simulations demonstrate that the OAS approach can perform even better than RBLW, especially when n is much less than p. We also demonstrate the performance of these techniques in the context of adaptive beamforming.",
   "note": "建议审计主要定理：在高维高斯样本协方差 MMSE 收缩估计中，利用 Rao-Blackwell 定理证明 RBLW 估计量的均方误差严格优于 Ledoit-Wolf 估计；并证明迭代收缩算法收敛、极限有闭式并给出 OAS 估计量。只涉及有限矩阵、样本协方差、期望与迹，Mathlib 的 Matrix/Real/概率论可自包含表达，前置定义极少。",
   "user": "wzhyhxn",
   "issue": 9602,
   "at": "2026-12-23T21:55:41Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:48:02Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "主结论是有限维矩阵、迹与期望的严格不等式及标量迭代的收敛/闭式解，高斯样本可用 Mathlib 的一元高斯乘积测度自包含构造，无需缺失的大块理论。",
+  "claim": "对零均值独立同分布的有限维高斯样本，RBLW 估计量的 Frobenius 均方误差不大于 Ledoit–Wolf 估计量，且 OAS 迭代收缩序列收敛到具有闭式表达式的固定点。",
+  "mathlib": [
+   "Matrix",
+   "Matrix.transpose",
+   "Matrix.trace",
+   "Finset.sum",
+   "ProbabilityTheory.gaussianReal",
+   "MeasureTheory.Measure.pi",
+   "MeasureTheory.integral",
+   "Filter.Tendsto",
+   "Filter.atTop"
+  ],
+  "decided_at": "2026-12-26T17:54:36Z"
  },
  {
   "id": "quant-ph/0005008",
