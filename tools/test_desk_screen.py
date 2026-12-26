@@ -109,3 +109,51 @@ class PreparedScreens(unittest.TestCase):
             self.assertEqual(json.loads(out.read_text()), self.row)
             self.assertEqual(screen.main(['review', '12', '--out', str(out)]), 2)
             run.assert_called_once()
+
+    def test_reschedule_requires_an_unchanged_outage_record_and_reply(self):
+        before = dict(self.p, tries=0, outages=4, error='HTTP 429', retry_at='2026-12-20T01:00:00Z')
+        later = dict(before, outages=5, error='平台暂时不可用', retry_at='2026-12-20T02:00:00Z')
+        saved = screen.encode(before, desk.screen_prompt(before), self.reply)
+        row = screen.revalidate(before, later, saved, desk.screen_prompt)
+        self.assertNotEqual(row['key'], saved['key'])
+        self.assertEqual(row['reply'], saved['reply'])
+        with patch.dict(os.environ, {screen.VARIABLE: json.dumps([row])}):
+            self.assertEqual(screen.ready([later], desk.screen_prompt), {5: self.reply})
+            self.assertFalse(screen.ready([before], desk.screen_prompt))
+            self.assertFalse(screen.ready([dict(later, title='changed')], desk.screen_prompt))
+        for change in (dict(issue=2), dict(status='accepted'), dict(abstract='different'), dict(note='changed'),
+                       dict(at='new'), dict(user='new'), dict(tries=1), dict(outages=3), dict(outages=True),
+                       dict(error='模型回复无法解析'), dict(retry_at=before['retry_at']), dict(retry_at='not a date')):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                screen.revalidate(before, dict(later, **change), saved, desk.screen_prompt)
+        for bad in (dict(saved, key='bad'), dict(saved, provider='unknown'), dict(saved, model='other')):
+            with self.assertRaises(ValueError):
+                screen.revalidate(before, later, bad, desk.screen_prompt)
+        with self.assertRaises(ValueError):
+            screen.revalidate(before, later, saved, lambda p: 'changed')
+        with self.assertRaises(ValueError):
+            screen.at_commit('--help', 5)
+
+    def test_prepare_does_not_advance_online_queue_or_recall_model(self):
+        first = dict(self.p, tries=0, outages=4, error='HTTP 402', retry_at='2031-01-01T00:00:00Z')
+        current = dict(first, outages=5, retry_at='2031-01-01T01:00:00Z')
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print') as log, \
+                patch.object(desk, 'screens', return_value=[]), \
+                patch.object(desk.ci, 'load', side_effect=lambda name, default=None:
+                             [current] if name == 'proposals.json' else default), \
+                patch.object(screen, 'at_commit', return_value=first), \
+                patch.object(screen.desk_peer, 'request_codebuddy') as api:
+            before = Path(tmp) / 'old.json'
+            out = Path(tmp) / 'prepared.json'
+            original = screen.encode(first, desk.screen_prompt(first), self.reply)
+            before.write_text(json.dumps(original))
+            args = ['5', '--out', str(out)]
+            self.assertEqual(screen.main(['review', *args]), 2)
+            self.assertEqual(screen.main(['recheck', *args, '--prepare', '--previous', str(before),
+                                          '--at', 'a' * 40]), 0)
+            self.assertEqual(json.loads(log.call_args.args[0])['status'], 'prepared')
+            self.assertEqual(json.loads(before.read_text()), original)
+            self.assertEqual(screen.main(['check', *args, '--prepare']), 0)
+            os.environ[screen.VARIABLE] = json.dumps([json.loads(out.read_text())])
+            self.assertFalse(desk.sweep(None, lane='fast')['results'])
+            api.assert_not_called()
