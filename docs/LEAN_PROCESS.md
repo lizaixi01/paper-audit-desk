@@ -174,6 +174,15 @@ CI 判定：
 
 如果线上渠道故障，给 `list`、`review` 或 `check` 加 `--prepare` 可以提前核对。状态 `prepared` 表示要等原排期，线上仍只从到期队列读取。保留当时的完整 Git 提交编号和原答文件。如果审核期间仅因渠道故障再次顺延，可执行 `python3 tools/desk_screen.py recheck 123 --prepare --previous /tmp/desk-123.json --at <原提交的40位编号> --out /tmp/desk-123-new.json`。它会比对两份推荐和原答，再核实 Mathlib。不会重新抽答案。资料、模型、提示词或实质重试次数有变化就不能沿用原答。确认内容符合原文后，再由管理员更新变量。
 
+**把初筛结论和原文对上。** 确认论文版本后，保存该版的 UTF-8 原文。把需要核对的条件和结论从原文中分别摘出，存成 JSON 字符串数组。每一段应能唯一定位，可跨行，不跨空行或换页。
+
+```bash
+python3 tools/screen_evidence.py build --screen /tmp/desk-123.json --source-id 2501.01234v2 \
+  --source /tmp/paper.txt --quotes /tmp/quotes.json --receipt /tmp/evidence.json
+```
+
+把 `build` 改成 `check` 就能复查，已有文件不会覆盖。成功时显示行号。请打开原文核对前提、符号、量词和结论说的对象，例如上界针对的是单次估计还是时间加权平均。换版本、改原答或改摘录需要重新核对。凭据只用于找回证据，不投票、不入池，也不证明数学正确。初筛命题、建模假设和理由各限 300 个字符，过长时先精简再核对。
+
 **让模型在写 Lean 时看到检查结果。** 同时启用 Pirten 和 MaxLean 时，每次 Codex 调用在本机临时开启两个只读工具。模型可以批量查询 Mathlib 名称、检查独立代码并根据报错修正。工具沿用当前车道的并发和请求速率限制，每次调用最多 6 次请求，完全相同的查询复用结果。工具不能打开工作区、提交证明、访问审计台文件或改变裁决。工具检查只用于辅助，入库仍要过原有的 Lean 检查。用量记录中的 `pirten_mathlib_search` 和 `pirten_lean_check` 是模型收到结果的实际调用次数，已包含在 MaxLean 总数里。
 
 如需临时关闭会话内工具，将仓库变量 `PIRTEN_LEAN_TOOLS` 设为 `0` 即可。审计台原来的独立 MaxLean 检查继续运行。
