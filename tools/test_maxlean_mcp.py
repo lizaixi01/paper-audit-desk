@@ -707,9 +707,15 @@ class TestAiDeskMaxLeanIntegration(unittest.TestCase):
             self.assertIn('maxlean', res.get('auth_errors') or {})
             self.assertIn('HTTP 401', res['auth_errors']['maxlean'])
             self.assertGreaterEqual(res['calls'].get('mcp_failed', 0), 1)
-            # MaxLean 401 不阻塞 screen，静默回退正常出结果
+            # 无本地索引且远程核验也失败，不把未经核对的名称当作通过或拒绝。
             self.assertEqual(len(res['results']), 1)
-            self.assertTrue(res['results'][0]['ok'])
+            self.assertNotIn('ok', res['results'][0])
+            self.assertIn('Mathlib 索引不可用', res['results'][0]['error'])
+            # 本地索引可用时，MaxLean 的 401 不阻塞初筛。
+            with mock.patch.object(ai_desk, 'mathlib_names', return_value={'Nat.Prime'}), \
+                 mock.patch.object(maxlean_mcp, 'default_client', return_value=client):
+                recovered = ai_desk.sweep(out_dir, ask=lambda _: ok_json, lane='fast')
+            self.assertTrue(recovered['results'][0]['ok'])
         finally:
             ci.DATA = orig_data
 
