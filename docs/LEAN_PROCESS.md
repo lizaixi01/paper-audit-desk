@@ -147,6 +147,7 @@ CI 判定：
 **历史清理和日常投稿分开排队。** 在仓库变量 `DESK_AI_LIMITS` 中加上 `legacy=0`，后台跳过已交给外部清理的旧证明和反例的第二版、等价与分歧任务。范围限于旧流程中北京时间 2026 年 12 月 20 日 22 时 22 分前已有结果、缺第二版或第二版由审计台写的条目。新投稿、旧论文的新解答和参与者交的第二版照常处理。清理脚本仍可通过 `active_second_claims` 读取全量，恢复后台处理用 `legacy=1`。移出后台队列不算审完。
 
 **MaxLean Cloud MCP 加速（可选）**：设置仓库变量 `MAXLEAN_ENABLED=1`（如需令牌认证再配密钥 `MAXLEAN_API_KEY`，端点默认公网网关，可用 `MAXLEAN_MCP_URL` 覆盖）后，`tools/maxlean_mcp.py` 接入 MaxLean Cloud MCP（Lean 4.36.0 + Mathlib 46 万+ 索引）辅助审计台 AI：
+- 默认公共端点的独立检索、源码检查、内核验证和求解可直接请求。需要工作区、令牌认证或自建服务的请求仍进行会话握手。遇到 429，所有请求遵守冷却时间，若会话名额已满，本轮不再申请新会话。单片运行时默认给快车道 1 个并发、慢车道 3 个并发。
 - 慢车道 `equiv`（含参与者提交的第二版）：先跑零 LLM `lean_try(mode="solve")` 直接闭合等价证明，再用持久化会话执行 `autopilot` / `repair` / `lean_search` 修复 LLM 试错报错；
 - 慢车道 `second`：编译失败时用 `autopilot` 自动修补机械错误（如缺失 `noncomputable` / `open`），并用 `lean_search` 把 Lean 4.36.0 精确签名喂回下一次重试，通过后仍须经本机沙箱与原文一致性检查（`fidelity`）；
 - 慢车道 `hunt`：先用 `unfold` + `lean_try(mode="disprove")` 快速探测反例并尝试零 LLM 闭合证伪；

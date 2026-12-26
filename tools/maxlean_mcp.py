@@ -449,6 +449,7 @@ class MaxLeanClient:
         self._sem = threading.BoundedSemaphore(self.concurrency)
         self._req_times = collections.deque()
         self._sid = None
+        self._session_full = False
         self._req_id = 0
         self._dead = False
         self._auth_error = ''
@@ -472,6 +473,7 @@ class MaxLeanClient:
     def reset(self):
         with self._lock:
             self._sid = None
+            self._session_full = False
             self._dead = False
             self._auth_error = ''
             self._cooldown_until = 0.0
@@ -499,6 +501,10 @@ class MaxLeanClient:
             if self._cooldown_until > time.time():
                 return False
         return True
+
+    @property
+    def public_inline(self):
+        return self.url == DEFAULT_MCP_URL and not self.api_key
 
     def _request_url(self):
         if self.user and not all(33 <= ord(c) <= 126 for c in self.user):
@@ -583,6 +589,9 @@ class MaxLeanClient:
                 if self._sid:
                     return self._sid
         with self._init_lock:
+            with self._lock:
+                if self._session_full:
+                    raise MaxLeanRateLimitError('MaxLean 会话名额已满，下轮重试')
             if not force:
                 with self._lock:
                     if self._sid:
@@ -602,7 +611,7 @@ class MaxLeanClient:
                 self._sid = sid or ''
                 return self._sid
 
-    def _handle_http_error(self, e):
+    def _handle_http_error(self, e, session_request=False):
         try:
             body = e.read().decode('utf-8', errors='replace')
         except Exception:  # noqa: BLE001
@@ -628,8 +637,10 @@ class MaxLeanClient:
             self._bump('mcp_failed')
             raise MaxLeanAuthError(msg) from None
         if e.code == 429:
-            cool = min(60, max(5, retry_after or 30))
+            cool = max(5, retry_after or 30)
             with self._lock:
+                if session_request and 'sub_principal_limit_exceeded' in snippet:
+                    self._session_full = True
                 self._cooldown_until = max(self._cooldown_until, time.time() + cool)
             self._bump('mcp_failed')
             raise MaxLeanRateLimitError(f'HTTP 429 (cooldown {cool}s): {snippet}') from None
@@ -654,18 +665,24 @@ class MaxLeanClient:
         if not self._sem.acquire(timeout=max(0.05, sem_wait)):
             raise MaxLeanRateLimitError('MaxLean 并发槽已满')
         try:
+            # 默认公共端点支持独立请求。工作区、已有会话、私有端点和带令牌的调用保留 MCP 握手。
+            args = params.get('arguments', {}) if method == 'tools/call' else {}
+            direct = (self.public_inline and method == 'tools/call'
+                      and params.get('name') in ('lean_search', 'lean_check', 'lean_verify', 'lean_try')
+                      and not any(args.get(k) for k in ('session_id', 'goal_id', 'goal_ids', 'file')))
             for attempt in range(2):
                 try:
-                    sid = self._ensure_sid(timeout=timeout or self.timeout, deadline=deadline, force=(attempt > 0 and self._sid is None))
+                    sid = None if direct else self._ensure_sid(
+                        timeout=timeout or self.timeout, deadline=deadline, force=(attempt > 0 and self._sid is None))
                     payload = {'jsonrpc': '2.0', 'id': self._next_id(), 'method': method, 'params': params}
                     _, out_sid, body = self._raw_post(payload, sid=sid or None, timeout=timeout, deadline=deadline)
                     with self._lock:
-                        if out_sid:
+                        if out_sid and not direct:
                             self._sid = out_sid
                         self._consec_errors = 0
                     return body
                 except urllib.error.HTTPError as e:
-                    if e.code == 404 and attempt == 0:
+                    if e.code == 404 and not direct and attempt == 0:
                         try:
                             e.close()
                         except Exception:  # noqa: BLE001
@@ -688,7 +705,7 @@ class MaxLeanClient:
                                 pass
                             time.sleep(ra)
                             continue
-                    self._handle_http_error(e)
+                    self._handle_http_error(e, session_request=not direct)
                 except MaxLeanError:
                     raise
                 except Exception as e:  # noqa: BLE001
@@ -1024,7 +1041,11 @@ def configure_shard(lane='all', shard=0, shards=1):
     conc = None
     rpm = None
     if not has_conc:
-        conc = max(1, min(2, 4 // total)) if lane == 'fast' else max(1, min(3, 8 // total))
+        # 默认公共网关单租户公平并发 4。单片两车道各留 1 个静检、3 个求解名额。
+        if c.public_inline and total == 1 and lane in ('fast', 'slow'):
+            conc = 1 if lane == 'fast' else 3
+        else:
+            conc = max(1, min(2, 4 // total)) if lane == 'fast' else max(1, min(3, 8 // total))
     if not has_rpm:
         rpm = max(6, 30 // total) if lane == 'fast' else max(8, 90 // total)
     base_user = os.environ.get('MAXLEAN_USER') or DEFAULT_USER
