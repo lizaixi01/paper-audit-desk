@@ -128,13 +128,15 @@ def parse_events(stdout):
     return json_block(text)
 
 
-def request_codebuddy(prompt):
+def request_codebuddy(prompt, *, instruction=None):
     # 只用本机已登录的官方 CLI，不共享审计台的密钥、工具或仓库目录。
     env = {k: os.environ[k] for k in ('HOME', 'PATH', 'LANG', 'USER', 'TMPDIR', 'SHELL', 'SSL_CERT_FILE',
                                       'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY') if k in os.environ}
     args = ['codebuddy', '-p', '--model', MODEL, '--context-window', '1000000', '--effort', 'max',
             '--tools', '', '--strict-mcp-config', '--no-session-persistence', '--max-turns', '1',
             '--session-id', str(uuid.uuid4()), '--output-format', 'stream-json', '--include-partial-messages', '--verbose']
+    if instruction:
+        args.extend(['--append-system-prompt', instruction])
     with tempfile.TemporaryDirectory(prefix='desk-peer-') as tmp:
         reply = subprocess.run(args, cwd=tmp, env=env, input=prompt, text=True, timeout=900,
                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True)
