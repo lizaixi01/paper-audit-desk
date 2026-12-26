@@ -3862,6 +3862,8 @@ def screen(p, ask=None, names=None, *, saved=None):
                                     not all(isinstance(x, str) and x.strip() for x in v['mathlib']) or
                                     not isinstance(v.get('claim'), str) or not v['claim'].strip()))):
         raise ValueError('推荐初筛缺少有效判断、命题或 Mathlib 名称')
+    if v['formalisable']:
+        desk_screen.check_length(v)
     ml = [str(x).strip() for x in v.get('mathlib') or [] if str(x).strip()][:20]
     names = mathlib_names() if names is None else names
     if names is not None:
@@ -3871,8 +3873,9 @@ def screen(p, ask=None, names=None, *, saved=None):
         if ml and missing is None:
             raise RuntimeError('没有可用的模型渠道：Mathlib 索引不可用，下轮重试')
         missing = missing or []
-    claim, why = str(v.get('claim') or '').strip()[:300], str(v.get('why') or '').strip()[:300]
-    model = str(v.get('model') or '').strip()[:300]
+    limit = desk_screen.TEXT_LIMIT
+    claim, why = str(v.get('claim') or '').strip()[:limit], str(v.get('why') or '').strip()[:limit]
+    model = str(v.get('model') or '').strip()[:limit]
     ok = v.get('formalisable') is True and bool(ml) and bool(claim) and not missing
     if missing:
         why = 'Mathlib 里查不到：' + '、'.join(missing[:5]) + (f'。{why}' if why else '')

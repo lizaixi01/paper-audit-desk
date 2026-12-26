@@ -32,6 +32,15 @@ class PreparedScreens(unittest.TestCase):
             self.addCleanup(ctx.stop)
         self.addCleanup(desk.reset_providers)
 
+    def test_no_partial_claim_can_enter_the_pool(self):
+        reply = dict(self.reply, claim='前' * 300 + '重要条件')
+        with self.assertRaisesRegex(ValueError, 'claim'):
+            desk.screen(self.p, ask=lambda _: json.dumps(reply))
+        with self.assertRaisesRegex(ValueError, 'claim'):
+            desk.screen(self.p, saved=reply)
+        os.environ[screen.VARIABLE] = json.dumps([dict(self.row, reply=reply)])
+        self.assertFalse(screen.ready(self.jobs, desk.screen_prompt))
+
     def test_only_current_admin_reply(self):
         self.assertEqual(screen.ready(self.jobs, desk.screen_prompt), {5: self.reply})
         for field in ('issue', 'at', 'abstract', 'note', 'status', 'retry_at', 'id'):
