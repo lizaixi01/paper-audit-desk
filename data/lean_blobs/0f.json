@@ -30930,10 +30930,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.5 (ii) is part of the paper's main contribution (computing the complete c-differential spectrum of x^((p^n+1)/2) for all c ≠ 1). Its formulas for _c ω_0, _c ω_1, and _c ω_2 are all false due to miscalculations in Case C2 of the proof (lines 1148–1150, yielding constants -21, +1, +19 instead of -5, +5, -5, and violating ∑ i · _c ω_i = p^n). For instance, at p=7, n=1, c=4, the theorem predicts (_c ω_0, _c ω_1, _c ω_2) = (0, 2, 5) while the true spectrum is (2, 3, 2).",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "实质性",
+      "reason": "The abstract and §1 promise the complete spectrum for every c ≠ 1, so Theorem 2.5(ii) is itself part of the main result, although no later theorem invokes it. The proof’s Case C2 already yields ω₂ − ω₀ = 5 before substituting for C, and the stated formulas imply ω₁ + 2ω₂ = pⁿ + 5, contradicting the counting identity in §1. This affects the entire case, including c = 4 over every odd-degree extension of 𝔽₇, and requires correcting the underlying enumeration.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30946,9 +30959,14 @@
     },
     "fact": "在 F_7 中取 c=4（满足 η(-1)=-1, η(1-c)=1, η(1+c)=-1），a_7^(4)=0 时实际 c-差分谱为 ω_0=2, ω_1=3, ω_2=2，而非公式给出的 0, 2, 5。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T14:43:10Z"
    },
    "publication_reviews": [
     {

@@ -29924,10 +29924,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Lemma 6 (`claim_8`) is false due to the `- 2 ∑ v_l y_l` term in the formula for `s_{i,g}` (from a sign error when computing `-(\\overleftarrow{d}_g + c_g)`), which fails when `q = 4, m = 1, v_1 = 1` (`2 v_1 ≠ 0 mod 4`). This exact same erroneous formula is used in the main theorem, Theorem 2 (`claim_9`), which is also false and refuted by the same counterexample (`refute_claim_9`).",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "实质性",
+      "reason": "In §3.2, the authors omit Lemma 6’s proof by citing Corollary 1, then explicitly credit Lemma 6 for Theorem 2, whose n=0 case repeats the erroneous formula. The extra term −2∑v_lg_l survives into case (3) of the theorem’s proof, although the linear terms cancel in equation (2) when reversing d. For q=4, π=id, v_m=1 and all other coefficients zero, the autocorrelation sum at (11,0) is (−1)^m·2^{m+1}i for every m≥1, violating Definition 5. Theorem 2 itself therefore fails for an infinite family, at a shift its proof overlooks by assuming g≠h in case (2).",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -29940,9 +29953,14 @@
     },
     "fact": "当q=4、m=1、v_1=1且v_0=0时，引理6构造的14×2阵列在位移(11,0)处自相关和为-4i，不构成((14,2),(12,2))-ZCAP。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T14:43:10Z"
    },
    "publication_reviews": [
     {

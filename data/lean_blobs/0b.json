@@ -28782,10 +28782,23 @@
    },
    "judge": {
     "severity": "实质性",
-    "agree": false,
+    "agree": true,
     "tiebreak": false,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "The paper's sole stated goal in the abstract and introduction is to compute the c-differential spectrum of x ↦ x^{(p^n+1)/2} on F_{p^n} for c ≠ 1, and Theorem 2.4 (along with Theorems 2.1–2.3 and 2.5) is one of the main theorems of the paper. Theorem 2.4(ii)(2) (claim_9) is genuinely false (e.g., for p=13, n=1, c=5 in F_{13} with a=3, b=2, the formula gives _cω_2 = (13 - 6 - 7)/4 = 0 whereas the true value is 4), inheriting the substantive formula errors from Theorem 2.3(ii)/(iii) (claims 5 and 6, which are also refuted).",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "实质性",
+      "reason": "For p=13, n=1, F=𝔽₁₃, and c=5, with 13=3²+2² and Gaussian real sum 6, Theorem 2.4(ii)(2) gives ω₂=(13−6−7)/4=0, while the kernel-checked count is 4. Theorem 2.4 has no later citation, and its proof derives this case from Theorem 2.3(ii)/(iii). The supplied refutation also breaks that general η(−1)=1 spectrum theorem, so the abstract and introduction’s claimed complete c-spectrum for every c≠1 is false on this admissible p≡5 mod 8, odd-n family.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -28798,9 +28811,14 @@
     },
     "fact": "当 p=13、n=1、c=5、a=3、b=2 时满足 Theorem 2.4(ii)(2) 全部条件，但 F_13 上实际 _c\\omega_2 = 4，与公式值 0 矛盾。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2026-12-26T14:43:10Z"
    },
    "publication_reviews": [
     {
@@ -51456,6 +51474,47 @@
   "A9536.claim_5": {
    "original": "Nonlocal majority can be computed using only two (perfect) nonlocal boxes.",
    "plain": "使用显式 TwoCall 类型限定为两次非自适应、各方仅基于本地三位输入提出的完美 AND-NLB 调用；Alice/Bob 再按 Lemma 4 的 equality wiring 加本地奇偶修正，使 xor 输出恰为三位 majority。相较原无界递归 Protocol 形式化，显式资源上限对应论文 only two，已在 claim_5 上方 [REPAIR] 披露。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9536,
+     "verdict": "ok",
+     "note": "Section 2, Lemma 5 states, “Nonlocal majority can be computed using only two (perfect) nonlocal boxes.” The specified queries and local output functions reproduce the constructions in the proofs of Lemmas 4 and 5, with the majority target matching Definition 5. Perfect XOR correctness together with normalization and no-signalling forces uniform local marginals, as required by the introduction. The hypotheses are satisfiable by assigning probability one-half to each of the two valid output pairs for every input pair.",
+     "readback": "For every real-valued conditional probability table R on Boolean input and output pairs, assume that each conditional distribution is nonnegative and normalized, that neither party's output marginal depends on the other party's input, and that the output XOR equals the input AND with probability one for every input pair. Then for every pair of Boolean triples s and t, the specified protocol using two independent calls to R succeeds with probability one in producing local outputs whose XOR is the majority of the three corresponding input XORs. The calls use the respective input pairs (¬x₁ ⊕ x₂, y₂ ⊕ y₃) and (¬x₂ ⊕ x₃, y₁ ⊕ y₂), followed by the local equality and majority computations.",
+     "at": "2026-12-26T14:43:10Z",
+     "pair": {
+      "issue": 9737,
+      "at": "2026-12-25T17:37:11Z",
+      "verdict": "ok",
+      "readback": "There exist four Boolean functions of three bits specifying Alice's and Bob's respective inputs to two boxes, and two Boolean functions of five bits specifying their final outputs. For every choice of the six original input bits and four box output bits, if each box's output XOR equals the AND of its locally selected inputs, then Alice's final output XOR Bob's final output equals the majority of x₁ ⊕ y₁, x₂ ⊕ y₂ and x₃ ⊕ y₃. Each party's final function receives only its own three input bits and its own two box outputs.",
+      "note": "Section 2, Lemma 5 states, “Nonlocal majority can be computed using only two (perfect) nonlocal boxes.” Definition 5 additionally requires, “The computation of a and b must be achieved without any communication between Alice and Bob.” The local function signatures enforce this restriction, and universal quantification over every output assignment satisfying the two perfect-box equations establishes exact correctness for every possible realization of the printed boxes. Each equation admits two output pairs for every input pair, so the implications have satisfiable premises.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 9536,
+    "at": "2026-12-26T14:43:10Z",
+    "module": "Audit.A9536",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gpt-6-astra",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
