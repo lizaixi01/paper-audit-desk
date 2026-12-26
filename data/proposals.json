@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-26T17:44:59Z",
+  "last_checked": "2026-12-26T17:56:41Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-26T17:45:00Z",
+  "last_checked": "2026-12-26T17:56:42Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-26T17:45:00Z",
+  "last_checked": "2026-12-26T17:56:42Z",
   "pdf_failures": [
    403
   ]
@@ -8587,17 +8587,26 @@
   "title": "Finding Fair and Efficient Allocations",
   "year": 2017,
   "field": "cs.GT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We study the problem of allocating a set of indivisible goods among a set of agents in a fair and efficient manner. An allocation is said to be fair if it is envy-free up to one good (EF1), which means that each agent prefers its own bundle over the bundle of any other agent up to the removal of one good. In addition, an allocation is deemed efficient if it satisfies Pareto optimality (PO). While each of these well-studied properties is easy to achieve separately, achieving them together is far from obvious. Recently, Caragiannis et al. (2016) established the surprising result that when agents have additive valuations for the goods, there always exists an allocation that simultaneously satisfies these two seemingly incompatible properties. Specifically, they showed that an allocation that maximizes the Nash social welfare (NSW) objective is both EF1 and PO. However, the problem of maximizing NSW is NP-hard. As a result, this approach does not provide an efficient algorithm for finding a fair and efficient allocation. In this paper, we bypass this barrier, and develop a pseudopolynomial time algorithm for finding allocations that are EF1 and PO; in particular, when the valuations are bounded, our algorithm finds such an allocation in polynomial time. Furthermore, we establish a stronger existence result compared to Caragiannis et al. (2016): For additive valuations, there always exists an allocation that is EF1 and fractionally PO. Another contribution of our work is to show that our algorithm provides a polynomial-time 1.45-approximation to the NSW objective. This improves upon the best known approximation ratio for this problem (namely, the 2-approximation algorithm of Cole et al. (2017)). Unlike many of the existing approaches, our algorithm is completely combinatorial.",
   "note": "建议审计主要定理：在不可分物品的加性估值分配中，存在同时满足 envy-free up to one good (EF1) 与 Pareto 最优 (PO) 的分配（Nash 社会福利最大化解具有该性质），并给出构造这种分配的伪多项式时间算法。只涉及有限物品/代理、有限加性估值与离散分配，Mathlib 的 Finset/Real 可自包含定义。",
   "user": "wzhyhxn",
   "issue": 9559,
   "at": "2026-12-23T21:32:56Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "该结论是有限组合存在性定理；EF1 可用 Finset.card 与加性 Finset.sum 定义，fPO 可用分数分配的 Real 求和不等式表述，因此可在 Mathlib 现有的 Finset、Fintype、Real 上自包含形式化，无需额外前置理论。",
+  "claim": "对任意满足原文设定的公平分配实例（有限代理集 [n]、物品集 [m]，v_i 为非负整数加性估值，且每件物品 j 至少有一个 i 使 v_{i,j}>0），存在一个分配同时满足 EF1 与分数 Pareto 有效（fPO）（定理 thm:EF1+fPO_Existence）。",
+  "mathlib": [
+   "Finset",
+   "Fintype",
+   "Finset.univ",
+   "Finset.sum",
+   "Finset.prod",
+   "Finset.card",
+   "Finset.powerset",
+   "Real"
+  ],
+  "decided_at": "2026-12-26T17:50:30Z"
  },
  {
   "id": "1412.6980",
@@ -8723,34 +8732,41 @@
   "title": "Tensor rank and the ill-posedness of the best low-rank approximation problem",
   "year": 2006,
   "field": "math.NA",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "There has been continued interest in seeking a theorem describing optimal low-rank approximations to tensors of order 3 or higher, that parallels the Eckart-Young theorem for matrices. In this paper, we argue that the naive approach to this problem is doomed to failure because, unlike matrices, tensors of order 3 or higher can fail to have best rank-r approximations. The phenomenon is much more widespread than one might suspect: examples of this failure can be constructed over a wide range of dimensions, orders and ranks, regardless of the choice of norm (or even Bregman divergence). Moreover, we show that in many instances these counterexamples have positive volume: they cannot be regarded as isolated phenomena. In one extreme case, we exhibit a tensor space in which no rank-3 tensor has an optimal rank-2 approximation. The notable exceptions to this misbehavior are rank-1 tensors and order-2 tensors. In a more positive spirit, we propose a natural way of overcoming the ill-posedness of the low-rank approximation problem, by using weak solutions when true solutions do not exist. In our work we emphasize the importance of closely studying concrete low-dimensional examples as a first step towards more general results. To this end, we present a detailed analysis of equivalence classes of 2-by-2-by-2 tensors, and we develop methods for extending results upwards to higher orders and dimensions. Finally, we link our work to existing studies of tensors from an algebraic geometric point of view. The rank of a tensor can in theory be given a semialgebraic description; i.e., can be determined by a system of polynomial inequalities. In particular we make extensive use of the 2-by-2-by-2 hyperdeterminant.",
+  "status": "accepted",
+  "topic": "nt",
   "note": "建议审计主要定理（张量低秩逼近的 ill-posedness）：对 3 阶及以上张量，最佳 rank-r 逼近可以不存在（与矩阵的 Eckart–Young 定理不同）；论文在多种维数、阶数与秩上构造反例，并证明这些反例在许多情形下具有正体积，甚至给出一个张量空间中没有任何 rank-3 张量有最优 rank-2 逼近的例子。只涉及有限维张量空间、张量秩与多项式/线性代数，Mathlib 的 TensorProduct/VectorSpace/Finset/Real 可自包含定义。",
   "user": "wzhyhxn",
   "issue": 9568,
   "at": "2026-12-23T21:40:40Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "核心只需把张量写成 Fin 2 → Fin 2 → Fin 2 → ℝ、把秩定义为有限个简单张量之和，并用 W 态型反例（秩 3 且为秩 2 张量序列的极限）即可自包含表述；不依赖代数几何、上同调或测度论等缺失理论。",
+  "claim": "存在 2×2×2 实张量 T（秩为 3），它是一列秩不超过 2 的张量的极限但自身秩大于 2，因而没有最佳秩 2 逼近。",
+  "mathlib": [
+   "Real",
+   "Fin",
+   "Finset.sum",
+   "Finset.univ",
+   "closure",
+   "dist"
+  ],
+  "decided_at": "2026-12-26T17:50:30Z"
  },
  {
   "id": "math/0406464",
   "title": "Optimal predictive model selection",
   "year": 2004,
   "field": "math.ST",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "Often the goal of model selection is to choose a model for future prediction, and it is natural to measure the accuracy of a future prediction by squared error loss. Under the Bayesian approach, it is commonly perceived that the optimal predictive model is the model with highest posterior probability, but this is not necessarily the case. In this paper we show that, for selection among normal linear models, the optimal predictive model is often the median probability model, which is defined as the model consisting of those variables which have overall posterior probability greater than or equal to 1/2 of being in a model. The median probability model often differs from the highest probability model.",
   "note": "建议审计主要定理：在正态线性模型的贝叶斯模型选择中，以未来观测的平方误差损失为准则，证明最优预测模型往往是 median probability model（包含后验包含概率 ≥1/2 的变量），并给出它与最高后验概率模型不同的条件及最优性定理。只涉及有限变量集合、正态线性模型、后验概率与平方损失期望，Mathlib 的 Finset/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9570,
   "at": "2026-12-23T21:40:46Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "摘要只给出“often”的定性说法，未给出可独立形式化的精确条件、量词与最优性命题；其核心涉及正态线性模型的后验预测分布与平方损失期望，需要多元正态和贝叶斯回归前置理论，无法用 Mathlib 现有定义在5–30行内自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-26T17:50:30Z"
  },
  {
   "id": "math/0406466",
@@ -9123,17 +9139,17 @@
   "title": "Estimating divergence functionals and the likelihood ratio by convex risk minimization",
   "year": 2008,
   "field": "math.ST",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "We develop and analyze $M$-estimation methods for divergence functionals and the likelihood ratios of two probability distributions. Our method is based on a non-asymptotic variational characterization of $f$-divergences, which allows the problem of estimating divergences to be tackled via convex empirical risk optimization. The resulting estimators are simple to implement, requiring only the solution of standard convex programs. We present an analysis of consistency and convergence for these estimators. Given conditions only on the ratios of densities, we show that our estimators can achieve optimal minimax rates for the likelihood ratio and the divergence functionals in certain regimes. We derive an efficient optimization algorithm for computing our estimates, and illustrate their convergence behavior and practical viability by simulations.",
   "note": "建议审计核心定理：给出 f-散度与似然比估计的非渐近变分刻画，证明基于凸经验风险最小化的估计量相合，并在密度比条件下达到似然比/散度的极小极大最优速率。只涉及概率测度/密度、凸函数、有限样本期望与变分下确界，Mathlib 的 MeasureTheory/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9591,
   "at": "2026-12-23T21:52:59Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "变分刻画虽可用测度积分和凸共轭写出，但相合性与极小极大最优速率依赖 Mathlib 缺失的经验过程、括号熵、一致大数律和 minimax 下界等大块统计学习理论，无法在 5–30 行内自包含定义或忠实形式化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-26T17:50:30Z"
  },
  {
   "id": "0811.3628",
@@ -9174,51 +9190,68 @@
   "title": "On the Linear Convergence of the ADMM in Decentralized Consensus Optimization",
   "year": 2013,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "In decentralized consensus optimization, a connected network of agents collaboratively minimize the sum of their local objective functions over a common decision variable, where their information exchange is restricted between the neighbors. To this end, one can first obtain a problem reformulation and then apply the alternating direction method of multipliers (ADMM). The method applies iterative computation at the individual agents and information exchange between the neighbors. This approach has been observed to converge quickly and deemed powerful. This paper establishes its linear convergence rate for decentralized consensus optimization problem with strongly convex local objective functions. The theoretical convergence rate is explicitly given in terms of the network topology, the properties of local objective functions, and the algorithm parameter. This result is not only a performance guarantee but also a guideline toward accelerating the ADMM convergence.",
   "note": "建议审计主定理：对强凸局部目标函数下的去中心化共识 ADMM，证明迭代以线性速率收敛，并给出显式收敛因子（依赖网络拓扑、局部目标函数条件数与算法参数）。只涉及有限网络、实矩阵/向量、凸函数与 ADMM 迭代，Mathlib 的 Matrix/NormedSpace/ConvexOn/Real 可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9594,
   "at": "2026-12-23T21:53:33Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "该文给出的是有限维强凸共识 ADMM 的确定性线性收敛界，所需有限图、实向量/矩阵、凸函数、光滑性与迭代关系均可在 Mathlib 中直接或自包含表达，不依赖缺失的大块理论。",
+  "claim": "对有限连通网络上的去中心化共识 ADMM，在局部目标函数强凸并满足定理正则性假设时，存在由网络拓扑、局部目标函数性质与算法参数显式确定的 ρ∈(0,1)，使加权迭代误差满足 e_{k+1} ≤ ρ e_k，从而线性收敛。",
+  "mathlib": [
+   "Real",
+   "Matrix",
+   "EuclideanSpace",
+   "SimpleGraph",
+   "ConvexOn",
+   "LipschitzWith",
+   "Norm",
+   "Finset"
+  ],
+  "decided_at": "2026-12-26T17:50:30Z"
  },
  {
   "id": "1001.0188",
   "title": "Least squares after model selection in high-dimensional sparse models",
   "year": 2009,
   "field": "math.ST",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "In this article we study post-model selection estimators that apply ordinary least squares (OLS) to the model selected by first-step penalized estimators, typically Lasso. It is well known that Lasso can estimate the nonparametric regression function at nearly the oracle rate, and is thus hard to improve upon. We show that the OLS post-Lasso estimator performs at least as well as Lasso in terms of the rate of convergence, and has the advantage of a smaller bias. Remarkably, this performance occurs even if the Lasso-based model selection \"fails\" in the sense of missing some components of the \"true\" regression model. By the \"true\" model, we mean the best s-dimensional approximation to the nonparametric regression function chosen by the oracle. Furthermore, OLS post-Lasso estimator can perform strictly better than Lasso, in the sense of a strictly faster rate of convergence, if the Lasso-based model selection correctly includes all components of the \"true\" model as a subset and also achieves sufficient sparsity. In the extreme case, when Lasso perfectly selects the \"true\" model, the OLS post-Lasso estimator becomes the oracle estimator. An important ingredient in our analysis is a new sparsity bound on the dimension of the model selected by Lasso, which guarantees that this dimension is at most of the same order as the dimension of the \"true\" model. Our rate results are nonasymptotic and hold in both parametric and nonparametric models. Moreover, our analysis is not limited to the Lasso estimator acting as a selector in the first step, but also applies to any other estimator, for example, various forms of thresholded Lasso, with good rates and good sparsity properties. Our analysis covers both traditional thresholding and a new practical, data-driven thresholding scheme that induces additional sparsity subject to maintaining a certain goodness of fit. The latter scheme has theoretical guarantees similar to those of Lasso or OLS post-Lasso, but it dominates those procedures as well as traditional thresholding in a wide variety of experiments.",
   "note": "建议审计主定理：对第一步用 Lasso 等惩罚估计选择模型、第二步做 OLS 的 post-model selection 估计量，证明其收敛速率至少不慢于 Lasso 且偏差更小；即使模型选择漏掉真实分量，oracle 速率仍成立，条件更好时严格更快。只涉及有限样本/矩阵、Lasso 与最小二乘、ℓ1/ℓ2 范数与概率，Mathlib 的 Finset/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9595,
   "at": "2026-12-23T21:53:46Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "该结论依赖高维统计中的 Lasso 解正则性、限制特征值、稀疏度界、经验过程集中不等式和非参数逼近等成体系前置理论；Mathlib 尚无 Lasso/post-Lasso、稀疏模型选择及相关概率集中工具，无法用 5–30 行自包含定义忠实表述。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-26T17:50:31Z"
  },
  {
   "id": "0806.0145",
   "title": "Lasso-type recovery of sparse representations for high-dimensional data",
   "year": 2008,
   "field": "math.ST",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "The Lasso is an attractive technique for regularization and variable selection for high-dimensional data, where the number of predictor variables $p_n$ is potentially much larger than the number of samples $n$. However, it was recently discovered that the sparsity pattern of the Lasso estimator can only be asymptotically identical to the true sparsity pattern if the design matrix satisfies the so-called irrepresentable condition. The latter condition can easily be violated in the presence of highly correlated variables. Here we examine the behavior of the Lasso estimators if the irrepresentable condition is relaxed. Even though the Lasso cannot recover the correct sparsity pattern, we show that the estimator is still consistent in the $\\ell_2$-norm sense for fixed designs under conditions on (a) the number $s_n$ of nonzero components of the vector $β_n$ and (b) the minimal singular values of design matrices that are induced by selecting small subsets of variables. Furthermore, a rate of convergence result is obtained on the $\\ell_2$ error with an appropriate choice of the smoothing parameter. The rate is shown to be optimal under the condition of bounded maximal and minimal sparse eigenvalues. Our results imply that, with high probability, all important variables are selected. The set of selected variables is a meaningful reduction on the original set of variables. Finally, our results are illustrated with the detection of closely adjacent frequencies, a problem encountered in astrophysics.",
+  "status": "accepted",
+  "topic": "ai",
   "note": "建议审计主定理：当 irrepresentable 条件不成立时，仍可在非零分量数 s_n 与设计矩阵最小奇异值等条件下证明 Lasso 估计量的 ℓ2 范数相合性，并给出相应误差速率与模型选择结论。只涉及有限矩阵/向量、ℓ1/ℓ2 范数、最小二乘凸优化与概率极限，Mathlib 的 Matrix/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9597,
   "at": "2026-12-23T21:54:07Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "该命题只需有限维矩阵与向量、ℓ₁/ℓ₂范数、定义3归一化Gram矩阵的稀疏特征值、凸优化极小解及概率趋于1，可由Mathlib的Matrix、Real、Fin、Finset.sum、MeasureTheory.Measure与Filter.Tendsto、Filter.atTop表述；核心是有限维实分析与测度收敛，不依赖缺失的大块前置理论。",
+  "claim": "在固定设计模型Y=Xβ+ε、ε_i独立同分布N(0,σ²)且设计满足定义4式(6)的非相干条件（存在正序列e_n）下，对式(1)中残差平方和不作归一化、加上λ‖β‖₁的Lasso估计β̂_λ，取λ∝σe_n√(n log p_n)时，定理1式(12)给出存在M>0，使‖β−β̂_λ‖₂²≤Mσ²(s_n log p_n/n)e_n²/φ_min(e_n²s_n)²以趋于1的概率成立。",
+  "mathlib": [
+   "Matrix",
+   "Real",
+   "Fin",
+   "Finset.sum",
+   "MeasureTheory.Measure",
+   "Filter.Tendsto",
+   "Filter.atTop"
+  ],
+  "decided_at": "2026-12-26T17:50:31Z"
  },
  {
   "id": "0811.2595",
@@ -9310,17 +9343,27 @@
   "title": "Shrinkage Algorithms for MMSE Covariance Estimation",
   "year": 2009,
   "field": "stat.ME",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "We address covariance estimation in the sense of minimum mean-squared error (MMSE) for Gaussian samples. Specifically, we consider shrinkage methods which are suitable for high dimensional problems with a small number of samples (large p small n). First, we improve on the Ledoit-Wolf (LW) method by conditioning on a sufficient statistic. By the Rao-Blackwell theorem, this yields a new estimator called RBLW, whose mean-squared error dominates that of LW for Gaussian variables. Second, to further reduce the estimation error, we propose an iterative approach which approximates the clairvoyant shrinkage estimator. Convergence of this iterative method is established and a closed form expression for the limit is determined, which is referred to as the oracle approximating shrinkage (OAS) estimator. Both RBLW and OAS estimators have simple expressions and are easily implemented. Although the two methods are developed from different persepctives, their structure is identical up to specified constants. The RBLW estimator provably dominates the LW method. Numerical simulations demonstrate that the OAS approach can perform even better than RBLW, especially when n is much less than p. We also demonstrate the performance of these techniques in the context of adaptive beamforming.",
   "note": "建议审计主要定理：在高维高斯样本协方差 MMSE 收缩估计中，利用 Rao-Blackwell 定理证明 RBLW 估计量的均方误差严格优于 Ledoit-Wolf 估计；并证明迭代收缩算法收敛、极限有闭式并给出 OAS 估计量。只涉及有限矩阵、样本协方差、期望与迹，Mathlib 的 Matrix/Real/概率论可自包含表达，前置定义极少。",
   "user": "wzhyhxn",
   "issue": 9602,
   "at": "2026-12-23T21:55:41Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:48:02Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "主结论是有限维矩阵、迹与期望的严格不等式及标量迭代的收敛/闭式解，高斯样本可用 Mathlib 的一元高斯乘积测度自包含构造，无需缺失的大块理论。",
+  "claim": "对零均值独立同分布的有限维高斯样本，RBLW 估计量的 Frobenius 均方误差不大于 Ledoit–Wolf 估计量，且 OAS 迭代收缩序列收敛到具有闭式表达式的固定点。",
+  "mathlib": [
+   "Matrix",
+   "Matrix.transpose",
+   "Matrix.trace",
+   "Finset.sum",
+   "ProbabilityTheory.gaussianReal",
+   "MeasureTheory.Measure.pi",
+   "MeasureTheory.integral",
+   "Filter.Tendsto",
+   "Filter.atTop"
+  ],
+  "decided_at": "2026-12-26T17:54:36Z"
  },
  {
   "id": "quant-ph/0005008",
@@ -9668,5 +9711,18 @@
    "NNReal"
   ],
   "decided_at": "2026-12-26T15:57:04Z"
+ },
+ {
+  "id": "1212.2454",
+  "title": "The Clique Density Theorem",
+  "year": 2012,
+  "field": "math.CO",
+  "status": "pending",
+  "topic": "graph",
+  "abstract": "Turán's theorem is a cornerstone of extremal graph theory. It asserts that for any integer $r \\geq 2$ every graph on $n$ vertices with more than ${\\tfrac{r-2}{2(r-1)}\\cdot n^2}$ edges contains a clique of size $r$, i.e., $r$ mutually adjacent vertices. The corresponding extremal graphs are balanced $(r-1)$-partite graphs. The question as to how many such $r$-cliques appear at least in any $n$-vertex graph with $γn^2$ edges has been intensively studied in the literature. In particular, Lovász and Simonovits conjectured in the 1970s that asymptotically the best possible lower bound is given by the complete multipartite graph with $γn^2$ edges in which all but one vertex class is of the same size while the remaining one may be smaller. Their conjecture was recently resolved for $r=3$ by Razborov and for $r=4$ by Nikiforov. In this article, we prove the conjecture for all values of $r$.",
+  "note": "建议核对 arXiv:1212.2454v2 的团密度定理。第 1 节的有限简单图结论由第 2 节 Claim 2.1 的加权形式推出。设 r≥3、s≥1 为整数，0≤α≤1/s，γ=s(1−α²)/(2(s+1))。若 n 个顶点的图有至少 γn² 条边，则 r 元团数至少为 C(s+1,r)(1+α)^(r−1)(1−(r−1)α)n^r/(s+1)^r。请用无序顶点集计数，保留区间端点，核对边数归一化和实数下界。原推荐 #5613 未完成初筛，这次补齐具体断言及定位。",
+  "user": "lizaixi01",
+  "issue": 9885,
+  "at": "2026-12-26T17:58:41Z"
  }
 ]
