@@ -1136,7 +1136,22 @@ class RealLean(unittest.TestCase):
             ('BadSimpTrue', 'claim_2', '∃ m : ℕ, m = 4', 'by simp [Audit.A1.claim_2, B]', False),
             ('BadBothTrue', 'claim_2', '∃ m : ℕ, m = 4', '⟨fun _ => ⟨4, rfl⟩, fun _ => ⟨3, rfl⟩⟩', False),
         ]
-        src = 'import Mathlib\n\n' + lean_check._EQUIV_META_PRELUDE + '\n\n' + audit
+        # 共享子项只有 36 层，展开成树会访问数百亿次。查完左侧的大项后仍要识别右侧的空洞证明。
+        shared = """
+open Lean in
+run_meta do
+  let a := mkConst `Audit.A1.claim_1
+  let b := mkConst `Audit.A1.claim_2
+  let mut tree := mkConst ``True
+  for _ in [:36] do
+    tree := mkApp2 (mkConst ``And) tree tree
+  let scan := _DeskEquivCheck.hasTruthCollapse a b
+  unless (scan tree).isNone do throwError "unexpected collapse"
+  let bad := mkLambda `h .default (mkApp2 (mkConst ``Iff) a (mkConst ``False)) (mkBVar 0)
+  unless scan (mkApp tree bad) == some "collapse_binder" do throwError "missing collapse"
+  logInfo "DESK_SHARED_CHECK_DONE"
+"""
+        src = 'import Mathlib\n\n' + lean_check._EQUIV_META_PRELUDE + '\n\n' + audit + shared
         marks = {}
         for k, cl, b, pf, _ in cases:
             src += f'\nnamespace Sub.{k}\ndef B : Prop := {b}\ntheorem solution : Audit.A1.{cl} ↔ B :=\n  {pf}\nend Sub.{k}\n'
@@ -1149,6 +1164,7 @@ class RealLean(unittest.TestCase):
                                  text=True, timeout=1800).stdout
         finally:
             probe.unlink(missing_ok=True)
+        self.assertIn('DESK_SHARED_CHECK_DONE', out, out[:2000])
         bad = {int(m.group(1)) for m in re.finditer(r':(\d+):\d+: error', out)}
         self.assertFalse(bad - set(marks.values()), out[:2000])        # 证明本身都编译通过，只有检查行报错
         for k, _, _, _, ok in cases:
