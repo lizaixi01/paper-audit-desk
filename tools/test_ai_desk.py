@@ -2454,8 +2454,12 @@ class ReliabilityAndFastSharding(base.FlowBase):
         ai_desk.sweep(out2, fetch=lambda url: PAPER, ask=Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}), workers=1, lane='fast')
         with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
             lean_desk.ai_record(out2)
+        s = lean_desk.state()
+        # 第二版的短引文没有全称量词，也没证出等价，不能仅凭 Lemma 2 这个编号复用。
+        self.assertIsNone(ai_desk._reusable_second(s, s['claims']['A41.claim_2']))
+        s['claims']['A40s2.claim_1']['original'] = s['claims']['A40.claim_2']['original']
         m_eq = Model()
-        res = ai_desk.second(lean_desk.state(), 'A41.claim_2', fetch=lambda url: PAPER, ask=m_eq,
+        res = ai_desk.second(s, 'A41.claim_2', fetch=lambda url: PAPER, ask=m_eq,
                              check=lambda n, src, names: dict(ok=True), check_sol=lambda *a: dict(ok=True))
         self.assertTrue(res['ok'] and res['equiv']['ok'])
         self.assertEqual(res['attempts'], 0)

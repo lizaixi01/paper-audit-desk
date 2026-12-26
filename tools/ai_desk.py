@@ -22,6 +22,7 @@ Pirten 使用 Codex CLI 的 Responses 接口，其余模型走 OpenAI 兼容的 
 Lean 和 Python 都用 LEAN_SANDBOX 前缀（单独的系统用户、断网、环境里没有密钥）运行。
 """
 import copy, gzip, io, json, os, random, re, shlex, shutil, subprocess, sys, tarfile, tempfile, threading, time, urllib.error, urllib.parse, urllib.request
+from collections.abc import Mapping
 from contextvars import copy_context
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime
@@ -33,6 +34,7 @@ import desk_peer
 import desk_screen
 import desk_draft
 import desk_equiv
+import second_reuse
 import pirten
 import ci  # noqa: E402
 import lean_check  # noqa: E402
@@ -2260,34 +2262,36 @@ namespace, section, `#` commands, attributes other than @[simp], the words Lean,
 
 
 def _reusable_second(s, c):
-    """同一篇论文、同一版本、同一条结论（label 相同）若审计台 AI 之前已经独立盲写并编译过第二版
-    （且没被 differ 判为第二版读错），直接复用它的 Lean 源码，跳过重复盲写 LLM 调用。"""
-    f = s['forms'].get(c['form']) or {}
-    pid, ver, lbl = c.get('paper'), f.get('version'), c.get('label')
-    if not pid or not lbl:
+    """仅复用同一结论重交时已有的合格第二版。没有可靠候选则继续盲写。"""
+    if not isinstance(c, Mapping):
+        return None
+    count = c.get('second_redos', 0)
+    if type(count) is not int or count < 0:
         return None
     redo = lean_desk.second_redos(c) > 0
-    for sf in sorted(s['forms'].values(), key=lambda x: x.get('at') or '', reverse=True):
-        if sf.get('user') != lean_desk.AI_USER or not sf.get('second_of'):
+    for sf, orig_c, sc in second_reuse.matching_seconds(
+            s, c, lean_desk.AI_USER, blind_equivalent=getattr(lean_desk, 'blind_equivalent', None)):
+        if orig_c.get('differ'):
             continue
-        if sf.get('paper') != pid or sf.get('version') != ver:
+        # 试满或正在重写时，只能复用已经证出等价的第二版。
+        history = orig_c.get('ai_equiv', {})
+        tries = history.get('tries', 0) if isinstance(history, Mapping) else None
+        if type(tries) is not int or tries < 0:
             continue
-        orig_c = s['claims'].get(sf['second_of']) or {}
-        # 证不出等价的（判过两版不同、或等价试满了还没证出）不复用：以前判的是 outcome == 'second'，这个值从来没写过，等于没挡。
-        # 正在重写的命题只复用证出过等价的第二版，免得删掉坏的第二版又原样拿回同篇另一份同样读错的
-        if orig_c.get('differ') or ((orig_c.get('ai_equiv') or {}).get('tries', 0) >= TRIES and not lean_desk.second_done(s, orig_c)):
-            continue
-        if redo and not lean_desk.second_done(s, orig_c):
-            continue
-        sc = s['claims'].get(f"{sf['id']}.claim_1") or {}
-        if not ci.same(sc.get('label', ''), lbl):
+        if (tries >= TRIES or redo) and not lean_desk.second_done(s, orig_c):
             continue
         p = lean_check.module_path(f"Audit.{sf['id']}")
-        if not p.exists():
+        try:
+            if not p.exists():
+                continue
+            text = p.read_text(encoding='utf-8')
+        except (OSError, UnicodeError):
             continue
-        raw = _unwrap_audit_source(p.read_text(encoding='utf-8'))
-        if not lean_check.guard(raw):
-            return raw, str(sc.get('original') or '')
+        if not isinstance(text, str):
+            continue
+        raw = _unwrap_audit_source(text)
+        if raw.strip() and not lean_check.guard(raw):
+            return raw, sc.get('original', '')
     return None
 
 
