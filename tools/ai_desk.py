@@ -32,6 +32,7 @@ import judge_votes
 import desk_peer
 import desk_screen
 import desk_draft
+import desk_equiv
 import pirten
 import ci  # noqa: E402
 import lean_check  # noqa: E402
@@ -2838,6 +2839,16 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
         # 第二版已经写好、编译过：tries==0 首次证等价先走零 LLM + 高速多模型，tries>=1 才升级强模型，避免未试过的积压全撞强模型限流
         res = dict(kind='second', claim=cid, ok=True, existing=True, attempts=0, errors=[],
                    input_key=lean_desk.auto_equiv_key(s, c))
+        local = desk_equiv.lookup(s, c) if ask is None and not _past_deadline() else None
+        if local:
+            ma, mb = f'Audit.{c["form"]}', f'Audit.{sid}'
+            goal = f'{ma}.{cid.split(".")[1]} ↔ {mb}.claim_1'
+            result = check_sol(sid[1:], goal, local['source'], [ma, mb])
+            if result.get('fault'):
+                return dict(res, error='Lean 沙箱暂时不可用，下轮再证等价')
+            if result.get('ok'):
+                return dict(res, equiv=dict(ok=True, attempts=1, errors=[], source=local['source'],
+                                            draft_key=local['key']))
         k = (c.get('ai_equiv') or {}).get('tries', 0)
         eq_asks = equiv_chain(ask, retry_round=k)
         got['src'] = ''
@@ -4379,13 +4390,14 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             ).start()
 
         staged_drafts = desk_draft.rows() if ask is None else {}
+        staged_equivs = desk_draft.rows(desk_equiv.VARIABLE) if ask is None else {}
 
         def make_second_jobs(sec_chunks):
             jobs = []
             for grp in sec_chunks:
-                if staged_drafts:
-                    staged_ids = [c['id'] for c in grp if c['id'] in staged_drafts
-                                  and lean_desk.second_id(c['id']) not in s['forms']]
+                if staged_drafts or staged_equivs:
+                    staged_ids = [c['id'] for c in grp if c['id'] in
+                                  (staged_equivs if lean_desk.second_id(c['id']) in s['forms'] else staged_drafts)]
                     jobs.extend((second, s, cid, fetch, ask, check, check_sol) for cid in staged_ids)
                     grp = [c for c in grp if c['id'] not in staged_ids]
                     if not grp:

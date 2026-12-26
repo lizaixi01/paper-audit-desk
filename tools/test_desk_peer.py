@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 
 import ai_desk as desk
 import desk_draft
+import desk_equiv
 import desk_peer as peer
 import judge_votes
 import lean_desk
@@ -155,6 +156,31 @@ class PeerReviews(unittest.TestCase):
                 patch.object(desk, 'usage'), patch.object(desk, 'second', side_effect=run), \
                 patch.object(desk, 'second_batch', side_effect=many):
             desk.sweep(None, lane='slow', fetch=Mock(), check_sol=Mock(), workers=1, limits=dict(second=3))
+        self.assertEqual(jobs, [ids[1], [ids[0], ids[2]]])
+
+    def test_equiv_candidates_only_split_existing_jobs_within_the_limit(self):
+        items = [dict(self.c, id=f'A123.claim_{i}') for i in range(1, 5)]
+        ids = [c['id'] for c in items]
+        for cid in ids:
+            self.s['forms'][lean_desk.second_id(cid)] = dict(second_of=cid)
+        staged = [dict(claim=cid) for cid in (ids[1], ids[3])]
+        jobs = []
+
+        def run(s, cid, *args):
+            jobs.append(cid)
+            return dict(kind='second', claim=cid, error='timeout')
+
+        def many(s, group, *args):
+            jobs.append(group)
+            return [dict(kind='second', claim=cid, error='timeout') for cid in group]
+
+        with patch.dict(os.environ, {desk_equiv.VARIABLE: json.dumps(staged), 'DESK_AI_SECOND_BATCH': '4'}), \
+                patch.object(lean_desk, 'state', return_value=self.s), \
+                patch.object(desk, 'todo', return_value=([], items, [], [], [], [])), \
+                patch.object(lean_desk, 'apply_ai'), patch.object(desk, 'main_todo', return_value=[]), \
+                patch.object(desk, 'usage'), patch.object(desk, 'second', side_effect=run), \
+                patch.object(desk, 'equiv_batch', side_effect=many):
+            desk.sweep(None, lane='slow', fetch=Mock(), limits=dict(second=3))
         self.assertEqual(jobs, [ids[1], [ids[0], ids[2]]])
 
     def test_cached_differ_runs_before_generation_once_with_same_quota(self):

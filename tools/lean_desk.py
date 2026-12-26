@@ -1240,8 +1240,9 @@ def add_ai_equiv(s, c, sid, e, write, last):
         s['claims'][b]['equiv'].append(dict(other=c['id'], user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}', at=now))
         froze = freeze_on_equiv(s, c)
         who = '另一位参与者' if (s['forms'].get(sid) or {}).get('user', '').lower() != AI_USER else '审计台 AI'
+        method = '本机提供等价证明，审计台沙箱和内核核对' if e.get('draft_key') else '不调模型的自动证明，内核核对'
         notes.append(progress((c.get('result') or {}).get('issue') or f['issue'], c['id'],
-                              f'{who}没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`；两版等价已证明（不调模型的自动证明，内核核对）。'
+                              f'{who}没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`；两版等价已证明（{method}）。'
                               + ('等审计台 AI 对照原文逐条审核。' if c['status'] == 'pending' else
                                  f'这条现在冻结（{c["status"]}）。' if froze else
                                  '这条的证明现在生效（算进「审完一篇」，是主定理的另加分）。' if c['status'] == 'proved'
@@ -1538,7 +1539,18 @@ def draft_context_key(s, c):
                                    (s.get('models') or {}).get(c['paper'])], ensure_ascii=False))
 
 
+def equiv_draft_key(s, c, source):
+    return digest(auto_equiv_key(s, c) + peer_input_key(s, c, 'auto_equiv'), source)
+
+
 def stale_peer_reply(s, v):
+    eq = v.get('equiv') or {}
+    if v.get('kind') == 'second' and 'draft_key' in eq:
+        c = s['claims'].get(v.get('claim'))
+        return (not c or not v.get('existing') or c['id'] in load_duties(s)
+                or not isinstance(eq.get('source'), str)
+                or v.get('input_key') != auto_equiv_key(s, c)
+                or eq['draft_key'] != equiv_draft_key(s, c, eq['source']))
     if 'peer_input_key' not in v:
         return False
     c = s['claims'].get(v.get('claim'))
