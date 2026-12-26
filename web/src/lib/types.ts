@@ -392,6 +392,8 @@ export interface AiUsageRow {
   limits?: Record<string, number>
   /** 本轮单独接回的外部清理命题，仍需经过正常复核。 */
   legacy_claims?: string[]
+  /** Pirten 要求或连续限流触发的最早恢复时间，Unix 秒。 */
+  pirten_retry_at?: number
   /** 这一轮每类活做成了几件（出错的不算）。 */
   done?: Record<string, number>
   errors?: number

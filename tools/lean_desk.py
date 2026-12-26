@@ -2598,7 +2598,7 @@ def ai_record(out):
     notes += notify(s)
     notes += open_gate_reviews(s)
     save_state(s)
-    if had_results:   # 每轮巡检的用量，给维护者算额度（data/ai_usage.json，最近 1000 轮）
+    if had_results or any(v.get('calls') for v in batches):   # 记录实际发出的请求，包括提早收尾的限流轮次
         befores = [v['usage_before'] for v in batches if isinstance((v.get('usage_before') or {}).get('used'), (int, float))]
         afters = [v['usage_after'] for v in batches if isinstance((v.get('usage_after') or {}).get('used'), (int, float))]
         b = min(befores, key=lambda u: u['used']) if befores else {}
@@ -2653,6 +2653,9 @@ def ai_record(out):
             row['fails'] = fails
         if any(v.get('budget_reached') for v in batches):
             row['budget_reached'] = True
+        retry_at = max((v.get('pirten_retry_at') or 0 for v in batches), default=0)
+        if retry_at:
+            row['pirten_retry_at'] = retry_at
         if len(batches) > 1:
             row['shards'] = len(batches)
         ci.save('ai_usage.json', (ci.load('ai_usage.json', []) + [row])[-1000:])
