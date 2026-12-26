@@ -8095,17 +8095,27 @@
   "title": "Adaptive Submodularity: Theory and Applications in Active Learning and Stochastic Optimization",
   "year": 2010,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "Solving stochastic optimization problems under partial observability, where one needs to adaptively make decisions with uncertain outcomes, is a fundamental but notoriously difficult challenge. In this paper, we introduce the concept of adaptive submodularity, generalizing submodular set functions to adaptive policies. We prove that if a problem satisfies this property, a simple adaptive greedy algorithm is guaranteed to be competitive with the optimal policy. In addition to providing performance guarantees for both stochastic maximization and coverage, adaptive submodularity can be exploited to drastically speed up the greedy algorithm by using lazy evaluations. We illustrate the usefulness of the concept by giving several examples of adaptive submodular objectives arising in diverse applications including sensor placement, viral marketing and active learning. Proving adaptive submodularity for these problems allows us to recover existing results in these applications as special cases, improve approximation guarantees and handle natural generalizations.",
   "note": "建议审计主要定理：对有限集合、随机项状态和自适应策略，若目标函数满足自适应单调性与自适应子模性，则自适应贪心策略对随机最大覆盖/随机最大化问题取得 (1−1/e) 的期望近似比（相对于最优自适应策略）。只涉及有限集合、有限随机状态、策略映射、期望与 Finset 计数，可用 Mathlib 的 Finset/Real/概率有限和自包含定义。",
   "user": "wzhyhxn",
   "issue": 9530,
   "at": "2026-12-23T21:14:09Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "该结论是有限项集与有限状态空间上的组合概率不等式；策略、条件期望、贪心规则及自适应单调/次模性均可用 Finset 有限和自包含定义，无需大块缺失前置理论。",
+  "claim": "对有限项集、有限随机状态和基数约束下自适应单调且自适应次模的目标函数，自适应贪心策略的期望收益至少为最优自适应策略的 (1 - 1/e) 倍。",
+  "mathlib": [
+   "Finset",
+   "Fintype",
+   "Real",
+   "Real.exp",
+   "Finset.sum",
+   "Finset.card",
+   "Finset.filter",
+   "Finset.univ",
+   "Finset.insert"
+  ],
+  "decided_at": "2026-12-26T18:23:11Z"
  },
  {
   "id": "1607.03218",
@@ -9764,12 +9774,23 @@
   "title": "Planar graphs have bounded queue-number",
   "year": 2019,
   "field": "cs.DM",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "We show that planar graphs have bounded queue-number, thus proving a conjecture of Heath, Leighton and Rosenberg from 1992. The key to the proof is a new structural tool called layered partitions, and the result that every planar graph has a vertex-partition and a layering, such that each part has a bounded number of vertices in each layer, and the quotient graph has bounded treewidth. This result generalises for graphs of bounded Euler genus. Moreover, we prove that every graph in a minor-closed class has such a layered partition if and only if the class excludes some apex graph. Building on this work and using the graph minor structure theorem, we prove that every proper minor-closed class of graphs has bounded queue-number. Layered partitions have strong connections to other topics, including the following two examples. First, they can be interpreted in terms of strong products. We show that every planar graph is a subgraph of the strong product of a path with some graph of bounded treewidth. Similar statements hold for all proper minor-closed classes. Second, we give a simple proof of the result by DeVos et al. (2004) that graphs in a proper minor-closed class have low treewidth colourings.",
   "note": "上次初筛遇到服务故障。请核对 v5 的定理 1 及正文中 49 的上界。对任意有限平面图，能否给顶点选一个全序，并把边分到至多 49 个队列，使同一队列内没有两条端点严格嵌套的边？形式化要保留平面性、严格嵌套和常数不依赖图的大小这三点。",
   "user": "lizaixi01",
   "issue": 9894,
-  "at": "2026-12-26T18:10:45Z"
+  "at": "2026-12-26T18:10:45Z",
+  "tries": 1,
+  "why": "这是严格证明的有限图论上界定理；有限图、线性序与边着色可在 Mathlib 的 SimpleGraph 上自包含定义，平面性可用有限旋转系统与欧拉示性数编码，队列条件直接表达严格嵌套禁令，49 不随图规模变化。",
+  "claim": "每个有限简单平面图都存在顶点全序及边集到至多 49 个队列的划分，使同一队列中不存在两条端点严格嵌套的边；上界 49 是独立于顶点数的绝对常数。",
+  "mathlib": [
+   "SimpleGraph",
+   "SimpleGraph.Adj",
+   "Finset",
+   "Fintype",
+   "LinearOrder",
+   "Equiv.Perm"
+  ],
+  "decided_at": "2026-12-26T18:23:11Z"
  }
 ]
