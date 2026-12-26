@@ -89,7 +89,7 @@ def encode(request, reply):
     return dict(kind=kind, claim=cid, key=fingerprint(*request), provider=PROVIDER, model=MODEL, reply=reply)
 
 
-def parse_events(stdout):
+def parse_events(stdout, *, raw=False):
     """只取本次会话的最终结果和客户端报告的模型。拒绝调用工具或切换模型的会话。"""
     from ai_desk import json_block
     seen, sessions, results = set(), set(), []
@@ -125,10 +125,10 @@ def parse_events(stdout):
     text = results[0].get('result')
     if not isinstance(text, str):
         raise ValueError('没有收到复核文本')
-    return json_block(text)
+    return text if raw else json_block(text)
 
 
-def request_codebuddy(prompt, *, instruction=None):
+def request_codebuddy(prompt, *, instruction=None, raw=False):
     # 只用本机已登录的官方 CLI，不共享审计台的密钥、工具或仓库目录。
     env = {k: os.environ[k] for k in ('HOME', 'PATH', 'LANG', 'USER', 'TMPDIR', 'SHELL', 'SSL_CERT_FILE',
                                       'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY') if k in os.environ}
@@ -140,7 +140,7 @@ def request_codebuddy(prompt, *, instruction=None):
     with tempfile.TemporaryDirectory(prefix='desk-peer-') as tmp:
         reply = subprocess.run(args, cwd=tmp, env=env, input=prompt, text=True, timeout=900,
                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True)
-    return parse_events(reply.stdout)
+    return parse_events(reply.stdout, raw=raw)
 
 
 def eligible(s, kind):

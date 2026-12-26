@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import judge_votes
 import desk_peer
 import desk_screen
+import desk_draft
 import pirten
 import ci  # noqa: E402
 import lean_check  # noqa: E402
@@ -2805,8 +2806,8 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
             extra.extend(hints)
         return False, None, extra
 
-    def check_second(text):
-        writer = dict(getattr(_TLS, 'last_call', None) or {})   # 先记下是谁写的：对照原文要换一家
+    def check_second(text, writer=None):
+        writer = writer or dict(getattr(_TLS, 'last_call', None) or {})   # 先记下是谁写的：对照原文要换一家
         src = lean_block(text)
         if not src:
             return dict(ok=False, errors=['回复里没有 Lean 代码块'])
@@ -2843,6 +2844,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
     else:
         eq_asks = equiv_chain(ask, retry_round=0)
         v = None
+        local = None
         reused_eq = _reusable_equiv(s, c, sid)
         if reused_eq:
             src_r, orig_r, eq_r = reused_eq
@@ -2870,12 +2872,31 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
             paper_fast = _prune_paper(raw_paper, drop_proofs=True)
             paper_full = _prune_paper(raw_paper, drop_proofs=False)
             got['paper'], got['draft'], got['rejects'], got['hint'] = paper_fast, draft, 1 if draft else 0, hint
+
+            def make(fb):
+                return SECOND_PROMPT.format(label=c['label'], pid=c['paper'], version=f['version'],
+                                            locator=str(c.get('original') or '')[:1500], feedback=fb,
+                                            model=model_hint(s, c['paper']) + second_hint(got['hint']),
+                                            paper=paper_full if fb else paper_fast)
+
             try:
-                v = retry_chain(asks, lambda fb: SECOND_PROMPT.format(label=c['label'], pid=c['paper'], version=f['version'],
-                                                                       locator=str(c.get('original') or '')[:1500], feedback=fb,
-                                                                       model=model_hint(s, c["paper"]) + second_hint(got['hint']),
-                                                                       paper=paper_full if fb else paper_fast),
-                                check_second, attempts=attempts)
+                if (ask is None and not draft and hint == str(c.get('second_hint') or '')
+                        and not _past_deadline()):
+                    local = desk_draft.lookup(s, c, raw_paper)
+                if local:
+                    writer = dict(provider=local['provider'], model=local['model'])
+                    checked = check_second(local['text'], writer=writer)
+                    with CALLS_LOCK:
+                        key = 'draft_compiled' if checked.get('ok') else 'draft_failed'
+                        CALLS[key] = CALLS.get(key, 0) + 1
+                    if checked.get('ok'):
+                        v = dict(checked, attempts=1)
+                    else:
+                        # 拒绝的外来草稿不能留在“重写失败后收下”的缓存中。
+                        got.update(draft=None, src='', original='', rejects=0)
+                        local = None
+                if v is None:
+                    v = retry_chain(asks, make, check_second, attempts=attempts)
             finally:
                 _close_mcp_session(second_sess[0])
             if not v.get('ok') and got['draft']:
@@ -2889,6 +2910,9 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
         if not v.get('ok'):
             return res
         res.update(source=got['src'], original=got.get('original', '')[:4000])
+        if local:
+            res.update(peer_input_key=local['peer_input_key'], draft_writer=writer,
+                       draft_context=lean_desk.draft_context_key(s, c))
     early = bool(ask is None and sid in s['forms'] and _may_stop_early(c))
     res['equiv'] = _run_equiv(s, cid, sid, eq_asks, got['src'], check_sol, attempts=attempts, auto_equiv=(ask is None), early_stop=early)
     return res
@@ -4351,9 +4375,18 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 daemon=True,
             ).start()
 
+        staged_drafts = desk_draft.rows() if ask is None else {}
+
         def make_second_jobs(sec_chunks):
             jobs = []
             for grp in sec_chunks:
+                if staged_drafts:
+                    staged_ids = [c['id'] for c in grp if c['id'] in staged_drafts
+                                  and lean_desk.second_id(c['id']) not in s['forms']]
+                    jobs.extend((second, s, cid, fetch, ask, check, check_sol) for cid in staged_ids)
+                    grp = [c for c in grp if c['id'] not in staged_ids]
+                    if not grp:
+                        continue
                 existing = all(lean_desk.second_id(c['id']) in s['forms'] for c in grp)
                 if len(grp) > 1 and existing and use_batch_equiv:
                     jobs.append((equiv_batch, s, [c['id'] for c in grp], ask, check_sol))

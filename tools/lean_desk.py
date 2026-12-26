@@ -1533,10 +1533,18 @@ def peer_input_key(s, c, kind):
     return meta_digest(json.dumps([review_key(s, c, kind), c.get('result'), held], sort_keys=True, ensure_ascii=False))
 
 
+def draft_context_key(s, c):
+    return meta_digest(json.dumps([c.get('original'), c.get('second_hint'),
+                                   (s.get('models') or {}).get(c['paper'])], ensure_ascii=False))
+
+
 def stale_peer_reply(s, v):
     if 'peer_input_key' not in v:
         return False
     c = s['claims'].get(v.get('claim'))
+    if c and v.get('kind') == 'second':
+        if second_id(c['id']) in s['forms'] or v.get('draft_context') != draft_context_key(s, c):
+            return True
     return not c or c['id'] in load_duties(s) or v['peer_input_key'] != peer_input_key(s, c, v['kind'])
 
 

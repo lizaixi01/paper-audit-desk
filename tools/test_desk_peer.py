@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import ai_desk as desk
+import desk_draft
 import desk_peer as peer
 import judge_votes
 import lean_desk
@@ -114,6 +115,7 @@ class PeerReviews(unittest.TestCase):
         def read(events):
             return peer.parse_events('\n'.join(map(json.dumps, events)))
         self.assertEqual(read(ev), self.reply)
+        self.assertEqual(peer.parse_events('\n'.join(map(json.dumps, ev)), raw=True), json.dumps(self.reply))
         for bad in ([ev[0], ev[2]], ev + [ev[-1]], ev + [dict(type='user')], ev + [dict(type='result', is_error=True)],
                     ev + [dict(type='assistant', message=dict(model='other'))],
                     ev + [dict(type='assistant', message=dict(content=[dict(type='tool_use')]))],
@@ -121,6 +123,8 @@ class PeerReviews(unittest.TestCase):
                     ev + [dict(session_id='second')]):
             with self.assertRaises(ValueError):
                 read(bad)
+            with self.assertRaises(ValueError):
+                peer.parse_events('\n'.join(map(json.dumps, bad)), raw=True)
         with patch.dict(os.environ, dict(PIRTEN_API_KEY='secret', GH_TOKEN='secret')), \
                 patch.object(peer.subprocess, 'run', return_value=Mock(stdout='\n'.join(map(json.dumps, ev)))) as run:
             self.assertEqual(peer.request_codebuddy('private input'), self.reply)
@@ -129,6 +133,29 @@ class PeerReviews(unittest.TestCase):
         self.assertIn('--strict-mcp-config', args)
         self.assertNotIn('private input', args)
         self.assertNotIn('secret', run.call_args.kwargs['env'].values())
+
+    def test_local_drafts_split_only_selected_jobs_and_leave_the_rest_batched(self):
+        items = [dict(self.c, id=f'A123.claim_{k}') for k in range(1, 5)]
+        ids = [c['id'] for c in items]
+        staged = [dict(claim=cid) for cid in (ids[1], ids[3])]
+        jobs = []
+
+        def run(s, cid, *args):
+            jobs.append(cid)
+            return dict(kind='second', claim=cid, error='timeout')
+
+        def many(s, group, *args):
+            jobs.append(group)
+            return [dict(kind='second', claim=cid, error='timeout') for cid in group]
+
+        with patch.dict(os.environ, {desk_draft.VARIABLE: json.dumps(staged), 'DESK_AI_SECOND_BATCH': '4'}), \
+                patch.object(lean_desk, 'state', return_value=self.s), \
+                patch.object(desk, 'todo', return_value=([], items, [], [], [], [])), \
+                patch.object(lean_desk, 'apply_ai'), patch.object(desk, 'main_todo', return_value=[]), \
+                patch.object(desk, 'usage'), patch.object(desk, 'second', side_effect=run), \
+                patch.object(desk, 'second_batch', side_effect=many):
+            desk.sweep(None, lane='slow', fetch=Mock(), check_sol=Mock(), workers=1, limits=dict(second=3))
+        self.assertEqual(jobs, [ids[1], [ids[0], ids[2]]])
 
     def test_cached_differ_runs_before_generation_once_with_same_quota(self):
         c = self.c
