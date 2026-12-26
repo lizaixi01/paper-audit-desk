@@ -71,12 +71,14 @@ class PreparedScreens(unittest.TestCase):
         row = dict(at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(now)),
                    fails={'free': {'HTTP 402': 1}, 'strong': {'HTTP 429 限流': 1}},
                    pirten_retry_at=self.until)
-        self.assertEqual(desk.billing_pauses([row], now), {'free'})
-        self.assertFalse(desk.billing_pauses([row], now + 600))
-        self.assertFalse(desk.billing_pauses([row, dict(row, calls={'free': 1})], now))
+        earlier = dict(row, at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(now - 90)))
+        self.assertFalse(desk.billing_pauses([row], now))
+        self.assertEqual(desk.billing_pauses([earlier, row], now), {'free'})
+        self.assertFalse(desk.billing_pauses([earlier, row], now + 600))
+        self.assertFalse(desk.billing_pauses([earlier, dict(row, calls={'free': 1}), row], now))
         with patch.dict(os.environ, {'FREE_API_KEY': 'placeholder'}), \
                 patch.object(desk.ci, 'load', side_effect=lambda name, default=None:
-                             [row] if name == 'ai_usage.json' else default):
+                             [earlier, row] if name == 'ai_usage.json' else default):
             batch = desk.sweep(None, lane='fast')
         self.assertEqual([v['issue'] for v in batch['results']], [5])
 

@@ -209,8 +209,8 @@ def _count_tokens(provider, base_url, reply):
 
 
 def billing_pauses(rows, now):
-    """余额不足的渠道等 10 分钟再试。只看最近一次有结果的请求，成功过就放行。"""
-    pending, paused = set(PROVIDERS) - {'pirten'}, set()
+    """最近 10 分钟有两轮余额不足才暂停。一次失败仍可立即恢复，成功过就重新计数。"""
+    pending, paused, seen = set(PROVIDERS) - {'pirten'}, set(), set()
     for row in reversed(rows):
         try:
             at = datetime.fromisoformat(row['at'].replace('Z', '+00:00')).timestamp()
@@ -219,11 +219,14 @@ def billing_pauses(rows, now):
         if not 0 <= now - at < 600:
             continue
         for provider in list(pending):
-            if (row.get('calls') or {}).get(provider):
+            failed = (row.get('fails') or {}).get(provider) or {}
+            if (row.get('calls') or {}).get(provider) or (failed and not failed.get('HTTP 402')):
                 pending.remove(provider)
-            elif ((row.get('fails') or {}).get(provider) or {}).get('HTTP 402'):
-                paused.add(provider)
-                pending.remove(provider)
+            elif failed.get('HTTP 402'):
+                if provider in seen:
+                    paused.add(provider)
+                    pending.remove(provider)
+                seen.add(provider)
         if not pending:
             break
     return paused
