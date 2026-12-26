@@ -11,7 +11,7 @@
 // - /assets/ 缓存优先（文件名带哈希，内容不会变）；缓存里没有的（如字体）取到后补进缓存。
 // - 只保留最近两版的缓存：刚切到新版时，还开着的旧页面按需加载的旧文件仍取得到。
 // - 急刹车见 web/sw.json。
-const VERSION = "2026-12-26T14:35:37.572Z"
+const VERSION = "2026-12-26T15:39:19.102Z"
 const PAGES = {"":"index.html","dashboard":"dashboard.html","join":"join.html","findings":"findings.html","results":"results.html","community":"community.html","user":"user.html"}        // { 路径（相对站点根，首页为 ''）: 页面文件 }
 const OPTIONAL = ["assets/markdown-BGMwF5rX.js","assets/markdown-Bfz1MHaz.js","assets/math-C17t5F50.js","assets/math-D8_iN0jj.css","assets/providerLogos-DEQ5Xo5K.js","icon.svg"]  // 相对站点根的文件列表（JS/CSS 等，不含页面）
 const PREFIX = 'pad-app-'
