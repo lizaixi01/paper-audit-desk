@@ -50322,11 +50322,74 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "8fcd9ffca905c3a4ea6629d5f1265b1912014da475eee105958d8bf2eaee6723",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9440,
+      "at": "2026-12-22T12:50:46Z",
+      "verdict": "problem",
+      "readback": "For every pair of natural numbers n and d satisfying 1 < d ≤ n, consider length-n Boolean words containing at least one true entry, whose blocks of false entries obtained by splitting at true entries all have length at least d. The set of words obtainable by deleting any single entry from any such word is asserted to equal the union of the corresponding length-(n−1) word set and another length-(n−1) word set. In the latter set there are at least two blocks, every block has positive length, the first and last blocks have length at least d, at least one block has length d−1, and every block has length either d−1 or at least d.",
+      "note": "Section 5.3, Lemma 5.1 states “Assume r ≥ rank(X₀). The nonconvex quadratic optimization problem (5.1) is equivalent to the minimum nuclear norm relaxation (3.1).” The peer proposition concerns deletion sets of Boolean words and contains none of the printed matrix variables, rank hypothesis, linear constraints or optimization objectives. Its own hypotheses are satisfiable, and the bounds 1 < d ≤ n prevent truncated subtraction from affecting d−1 or n−1. Indeed, for n = 5 and d = 2, deleting the sole true entry from 00100 yields 0000, which belongs to neither set on the right.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For all natural numbers m, n, p and r, every real linear map 𝒜 from real m×n matrices to ℝᵖ, every b ∈ ℝᵖ and every real m×n matrix X₀, suppose that 𝒜(X₀) = b, that X₀ minimizes the nuclear norm among all feasible matrices, and that rank(X₀) ≤ r. Then every real m×r matrix L and n×r matrix R satisfying 𝒜(LRᵀ) = b has objective (‖L‖F² + ‖R‖F²)/2 at least ‖X₀‖*, and some such pair attains exactly ‖X₀‖*. The nuclear norm sums the square roots of all eigenvalues of XᵀX, including any additional zeros, and the Frobenius norm is the square root of the trace of XᵀX.",
+     "note": "Section 5.3, Lemma 5.1 states “Assume r ≥ rank(X₀). The nonconvex quadratic optimization problem (5.1) is equivalent to the minimum nuclear norm relaxation (3.1).” Section 3 introduces X₀ as the original rank-r matrix and defines X* as the nuclear-norm minimizer in (3.1). Although the paragraph preceding Lemma 5.1 refers to the rank of the optimum, Lean silently resolves this apparent notation inconsistency by requiring X₀ itself to minimize the nuclear norm. This additional hypothesis restricts the printed claim and is not implied by feasibility or the rank bound.",
+     "pair_key": "8fcd9ffca905c3a4ea6629d5f1265b1912014da475eee105958d8bf2eaee6723"
+    }
    }
   },
   "A9630.claim_6": {
    "original": "In any world in which it is possible, without communication, to implement an approximation to the NLB that works correctly with probability greater than (3+sqrt(6))/6, every Boolean function has trivial probabilistic communication complexity.",
    "plain": "把证明链中更强的中间结论直接形式化：对固定 NLB world resource R，存在同一个 t>1/2，使所有输入长度和 Boolean 函数都可通过使用 R 的无通信 Protocol 达到点态成功率至少 t；由 claim2 同一资源下 Bob 发一位即得到论文的 trivial CC 结论。Approx NLB 以逐输入至少 p 表示。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9630,
+     "verdict": "problem",
+     "note": "Section 1, Theorem 1, repeated in Section 3, states, “In any world in which it is possible, without communication, to implement an approximation to the NLB that works correctly with probability greater than (3+√6)/6 ≈ 90.8%, every Boolean function has trivial probabilistic communication complexity.” Lean concludes distributed bounded bias, with one threshold chosen before all functions, whereas the printed conclusion requires Alice to learn the answer using one communicated bit. Lemma 2 supplies the further implication needed to obtain that conclusion. Additionally, IsBox permits biased local output marginals, whereas Section 1 describes each NLB output as a uniformly distributed random bit.",
+     "readback": "For every real p satisfying (3 + √6)/6 < p ≤ 1 and every normalized, nonnegative, nonsignalling binary-input binary-output resource R whose output XOR equals the input AND with probability at least p on each input pair, there exists a single real t > 1/2 such that for every pair of natural input lengths m and n and every Boolean function on those bit strings, some communication-free protocol using local operations, finite shared random mixtures and successive uses of R produces distributed output bits whose XOR is correct with probability at least t on every input pair.",
+     "at": "2026-12-26T14:23:35Z",
+     "pair": {
+      "issue": 9695,
+      "at": "2026-12-24T19:38:28Z",
+      "verdict": "problem",
+      "readback": "For every binary-input binary-output law K with nonnegative probabilities summing to one separately for each input pair, assume that its arithmetic mean XOR-versus-AND success probability over the four input pairs exceeds (3 + √6)/6, with √6 represented by a nonnegative real whose square is 6. There must exist a single real p with 1/2 < p ≤ 1 such that for every pair of natural input lengths m and n and every Boolean function on those bit strings, there exist finite numbers of public fair coin tosses and box calls and a protocol succeeding with probability at least p on every input pair. Each party chooses queries from its own input, shared seed and local output history, successive calls sample K, Bob sends one final bit, and Alice decodes using that message and her local information.",
+      "note": "Section 1 states, “A crucial property of NLBs is that they cannot be used by Alice and Bob to signal instantaneously (faster than light) to one another.” Stochastic allows the deterministic law a = 0 and b = u ∧ v, which scores 1 yet reveals Alice's input to Bob whenever v = 1. Theorem 1 supplies no uniform distribution over box inputs to justify replacing its correctness guarantee by an arithmetic mean, which could exceed the threshold even with individual success probabilities of 1, 1, 1 and 3/4. The numerical threshold and one-bit communication mechanism are captured, but Lean also chooses a common success bound before quantifying over all Boolean functions.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 0,
     "errors": [
