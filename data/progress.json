@@ -42353,8 +42353,8 @@
   "tianhao2316-beep": {
    "user": "tianhao2316-beep",
    "points": 2200.14,
-   "todo": 134,
-   "wait": 2364,
+   "todo": 131,
+   "wait": 2367,
    "done": 634,
    "act_papers": 25,
    "claimed": 0,
@@ -57735,28 +57735,10 @@
        "why": "The paper states in §4 after Lemma 12: \"Similarly, if \\cF\\cong\\cH then any \\sigma_{i,j}(\\cF)\\cong\\cH, and so \\cF'=\\cH, and then \\phi'(\\cK)=\\cH.\" Here \\cH is defined for all r with 2 <= r < n/2 as in Theorem 11 and Lemma 12, not only r = 3; the Lean claim drops the universal quantifier over r and spe"
       },
       {
-       "id": "A4033.claim_24",
-       "k": "disputed",
-       "label": "After Lemma 12 and Lemma 13, the two directions of a K-type shift",
-       "why": "The paper states after Lemma 12: \"there are two types of elements in \\cK and three types in \\cH; the shift \\sigma_{i,j} does not change either family when i and j have the same type, and swaps the types when their types differ.\" When i ∉ X and j ∈ X, i and j have different types, so the printed sent"
-      },
-      {
-       "id": "A4033.claim_26",
-       "k": "disputed",
-       "label": "Lemma 13, reversing the preceding shift in an intersecting family",
-       "why": "Lemma 13 states: \"If \\cG\\cong\\cK then \\sigma_{i,j}^{-1}(\\cG)\\cong\\cK.\" Neither the statement nor the proof of Lemma 13 assumes j < i (the four cases in its proof cover all pairs i, j ∈ [n] regardless of order, whereas §2 defines \\sigma_{i,j} for arbitrary i, j ∈ [n]). By adding the extra hypothesis "
-      },
-      {
        "id": "A4033.claim_4",
        "k": "disputed",
        "label": "Corollary 4",
        "why": "Corollary 4 states: \"Let $\\cF\\sse \\binom{[n]}{r}$ be shifted and intersecting, and let $r\\leq n/2$. Then for every $F\\in \\cF$, there exists a $k=k(F)$ such that $|F\\cap [2k]|=k$.\" Because k : Nat allows k = 0 and Icc 1 (2*0) = ∅, countAt A (2*0) = 0 holds trivially for every A without using any hypo"
-      },
-      {
-       "id": "A4033.claim_35",
-       "k": "misformal_suspected",
-       "label": "Lemma 13 proof, case 4 as printed",
-       "why": "原版: ...∀ n : ℕ , 2 * 3 < n → ∀ i ∈ initialN n , ∀ j... ；第二版: ...∀ ( n i j : ℕ ) ( X : Finset ℕ ) ( G' : Finset ( Finset ℕ ) ) , let Y : = Finset . Icc 1 n \\ X let G : = kFamily35 n X 6 < n → X ⊆ Finset . Icc 1 n → X . card = 3 → i ∈ Y → j ∈ X → ( ∀...；第一版把中间构造缩成两项不交和一个族等式。第二版逐步保留 Z、W/W′、V/V′、U 的存在性与"
       },
       {
        "id": "A9825.claim_1",
@@ -57772,6 +57754,21 @@
        "id": "A9825.claim_3",
        "k": "pending",
        "label": "Lemma 14 proof, case 4, W′ and U"
+      },
+      {
+       "id": "A9826.claim_1",
+       "k": "pending",
+       "label": "Lemma 13, forward shifts of a K-family in the preceding symmetry argument"
+      },
+      {
+       "id": "A9826.claim_2",
+       "k": "pending",
+       "label": "Lemma 13, reversing the preceding shift in an intersecting family"
+      },
+      {
+       "id": "A9826.claim_3",
+       "k": "pending",
+       "label": "Lemma 13 proof, case 4 as printed"
       },
       {
        "id": "A3081.claim_4",
@@ -57986,7 +57983,7 @@
        "id": "A3081.claim_15",
        "label": "Lemma 13, intersecting preimages (intended)",
        "why": "The printed lemma reads in full: \"If $\\cG\\cong\\cK$ then $\\sigma_{i,j}^{-1}(\\cG)\\cong\\cK$.\" It carries no intersecting hypothesis, no uniformity hypothesis and no bound n > 2r, whereas the Lean adds meetsFam F, uniformFam n 3 F and 2*3 < n. The intersecting hypothesis is essential: the same file refutes the hypothesis-free version (claim_26) with a non-intersecting pullOne counterexample, so the Lean is the repaired 'intended' lemma, not the printed statement. The K-type definition (any 3-set X ⊆",
-       "replacement": "A4033",
+       "replacement": "A9826",
        "matched": true
       },
       {
@@ -58098,7 +58095,7 @@
        "id": "A3081.claim_36",
        "label": "Lemma 13 proof, case 4 (intended)",
        "why": "Printed case 4 reads \"$W=\\{j,l,w\\}$ for $w\\in Y\\setminus\\{y\\}$\", \"$V=\\{j,k,v\\}$ for $v\\in Y\\setminus\\{w\\}$\" and \"Because $V\\in\\cG$ and $V\\cap W=\\emptyset$\", concluding \"$\\cG=\\{X'\\}\\cup\\dots$\". The Lean silently repairs all of these: it deletes i from the ranges of w and v, replaces V∩W by V∩W' with W' = {i,l,w}, and asserts the conclusion for 𝓖' (= F) rather than 𝓖. These are the intended corrections, but they are not the printed text, so as_printed fails (the printed form is claim_35).",
-       "replacement": "A4033",
+       "replacement": "A9826",
        "matched": true
       },
       {
@@ -58238,7 +58235,7 @@
        "id": "A3918.claim_26",
        "label": "Lemma 13, all preimages of the displayed family",
        "why": "The printed Lemma 13 says only: \"If G≅K then σ_{i,j}^{-1}(G)≅K\", i.e. it concerns the specific reverse-shift/preimage denoted σ_{i,j}^{-1}(G) in the proof. The Lean statement quantifies over every F with moveF i j F = G, which is stronger because the family shift is not injective and admits other preimages that need not be of K-type. Hence \"all preimages\" is not what is printed.",
-       "replacement": "A4033",
+       "replacement": "A9826",
        "matched": true
       },
       {
@@ -58319,10 +58316,31 @@
        "matched": true
       },
       {
+       "id": "A4033.claim_24",
+       "label": "After Lemma 12 and Lemma 13, the two directions of a K-type shift",
+       "why": "The paper states after Lemma 12: \"there are two types of elements in \\cK and three types in \\cH; the shift \\sigma_{i,j} does not change either family when i and j have the same type, and swaps the types when their types differ.\" When i ∉ X and j ∈ X, i and j have different types, so the printed sentence asserts that \\sigma_{i,j} swaps the types; however, claim_24 has scoreK X i = 0 ≤ 1 = scoreK X j and outputs triangle n X unchanged instead of triangle n (swapS i j X). Thus the Lean silently cor",
+       "replacement": "A9826",
+       "matched": true
+      },
+      {
+       "id": "A4033.claim_26",
+       "label": "Lemma 13, reversing the preceding shift in an intersecting family",
+       "why": "Lemma 13 states: \"If \\cG\\cong\\cK then \\sigma_{i,j}^{-1}(\\cG)\\cong\\cK.\" Neither the statement nor the proof of Lemma 13 assumes j < i (the four cases in its proof cover all pairs i, j ∈ [n] regardless of order, whereas §2 defines \\sigma_{i,j} for arbitrary i, j ∈ [n]). By adding the extra hypothesis j < i, claim_26 strictly restricts the range of (i, j) compared to the printed lemma.",
+       "replacement": "A9826",
+       "matched": true
+      },
+      {
        "id": "A4033.claim_27",
        "label": "Lemma 14, reversing the preceding shift in an intersecting family",
        "why": "Lemma 14 states: \"If \\cG\\cong\\cH then \\sigma_{i,j}^{-1}(\\cG)\\cong\\cH.\" As with Lemma 13, neither the statement nor the six-case proof of Lemma 14 restricts to j < i, while the ambient parameter condition 2 ≤ r < n/2 is used in Cases 4 and 6(b). Adding the unprinted hypothesis j < i restricts the lemma to only the j < i half of pairs i, j ∈ [n].",
        "replacement": "A9825",
+       "matched": true
+      },
+      {
+       "id": "A4033.claim_35",
+       "label": "Lemma 13 proof, case 4 as printed",
+       "why": "原版: ...∀ n : ℕ , 2 * 3 < n → ∀ i ∈ initialN n , ∀ j... ；第二版: ...∀ ( n i j : ℕ ) ( X : Finset ℕ ) ( G' : Finset ( Finset ℕ ) ) , let Y : = Finset . Icc 1 n \\ X let G : = kFamily35 n X 6 < n → X ⊆ Finset . Icc 1 n → X . card = 3 → i ∈ Y → j ∈ X → ( ∀...；第一版把中间构造缩成两项不交和一个族等式。第二版逐步保留 Z、W/W′、V/V′、U 的存在性与成员关系及最后的同构。",
+       "replacement": "A9826",
        "matched": true
       },
       {
@@ -58342,13 +58360,13 @@
      ],
      "stages": [
       0,
-      8,
+      9,
       0,
-      16,
+      15,
       18
      ],
-     "todo": 6,
-     "wait": 18,
+     "todo": 3,
+     "wait": 21,
      "done": 18,
      "act": true
     },
