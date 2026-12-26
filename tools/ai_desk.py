@@ -129,6 +129,7 @@ DEAD = set()                # 本轮已熔断的渠道（401/402/403 或明确�
 FAILS = {}                  # {provider: {原因: 次数}}：每次失败按原因分类计数，记进 ai_usage，好查某个渠道为什么总失败
 AUTH_ERRORS = {}            # {provider: 'HTTP 401/403 ...' 或 '额度用完 ...'}，渠道不可用单独记进 ai_usage，让 mine 和首页能看到
 COOLDOWN = {}               # {provider: 解封时间戳}
+PIRTEN_BACKOFF = pirten.Backoff()
 NO_EFFORT = set()           # 不接受 reasoning_effort 字段的渠道（例如 Meta Model API）
 _PROVIDER_SEMS = {}         # {provider: threading.BoundedSemaphore}，按渠道限制单片在途并发数
 _STEP_PROBE_LOCK = threading.Lock()
@@ -142,12 +143,13 @@ _TLS = threading.local()    # fast_fail / timeout / deadline / last_call
 
 def reset_providers():
     """清空本轮渠道熔断 / 冷却 / 鉴权报错 / 参数适配状态（每轮 sweep 开头和测试用）。"""
-    global _RR, _TRIAL_RR, _REVIEW_RR, _EQUIV_RR, _STEP_OK
+    global _RR, _TRIAL_RR, _REVIEW_RR, _EQUIV_RR, _STEP_OK, PIRTEN_BACKOFF
     with CALLS_LOCK:
         DEAD.clear()
         AUTH_ERRORS.clear()
         FAILS.clear()
         COOLDOWN.clear()
+        PIRTEN_BACKOFF = pirten.Backoff()
         NO_EFFORT.clear()
         _PROVIDER_SEMS.clear()
         _RR = 0
@@ -263,11 +265,19 @@ def call(provider, prompt, effort='high'):
                 if any(code in str(e) for code in ('HTTP 401', 'HTTP 402', 'HTTP 403')):
                     DEAD.add(provider)
                     AUTH_ERRORS[provider] = str(e)
+                elif 'HTTP 429' in str(e):
+                    now = time.time()
+                    until = PIRTEN_BACKOFF.limited(e, now)
+                    if PIRTEN_BACKOFF.streak >= 2 or until > now + 90:
+                        DEAD.add(provider)
+                    else:
+                        COOLDOWN[provider] = max(now + COOLDOWN_SECONDS, until)
                 else:
                     COOLDOWN[provider] = time.time() + COOLDOWN_SECONDS
             raise
         _count_tokens(provider, base_url, {'usage': usage})
         with CALLS_LOCK:
+            PIRTEN_BACKOFF.succeeded()
             CALLS[provider] = CALLS.get(provider, 0) + 1
         return text
     tries = 2 if fast_fail else 3
@@ -412,6 +422,9 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
         # Codex CLI 需要生成整份 Lean 文件，90 秒常在代码返回前截断。仍遵守本轮总时长。
         _TLS.timeout = 300 if p == 'pirten' and profile in ('trial', 'equiv') else prof['timeout']
         try:
+            with CALLS_LOCK:
+                if p in DEAD:
+                    return None, False  # 等并发名额期间已经熔断，不能重复算成一次失败
             if p == 'pirten' and allow_cooled:
                 # 拿到名额后再检查，排在前面的请求可能刚触发冷却。等一次，不让整条队列瞬间空跑。
                 with CALLS_LOCK:
@@ -422,6 +435,8 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
                     if deadline and until >= deadline:
                         raise TimeoutError('已到本轮时长上限，Pirten 仍在冷却')
                     time.sleep(delay)
+            if _past_deadline():
+                return None, False
             text, skipped = _call_one_provider(p, prompt, eff)
             if skipped:
                 return None, False
@@ -4043,6 +4058,12 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     TOKENS.clear()
     FAILS.clear()
     reset_providers()
+    if ask is None and configured('pirten'):
+        PIRTEN_BACKOFF.load(ci.load('ai_usage.json', []), time.time())
+        if PIRTEN_BACKOFF.until:
+            DEAD.add('pirten')
+            retry_at = time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime(PIRTEN_BACKOFF.until))
+            print(f'[{lane}] Pirten 正在退避，最早恢复时间 {retry_at}。其余渠道和本地核对继续。', flush=True)
     maxlean_mcp.configure_shard(lane=lane, shard=shard, shards=shards)
     _PAPER_CACHE.clear()
     # 账单已经显示 Step 额度耗尽：开工前直接熔断，整轮一次都不撞 Step
@@ -4139,6 +4160,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                  timings=timings, usage_before=before, usage_after=after, calls=merged_calls,
                  tokens={k: dict(v) for k, v in TOKENS.items()})
         merged_auth = dict(AUTH_ERRORS)
+        if PIRTEN_BACKOFF.until > time.time():
+            d['pirten_retry_at'] = int(PIRTEN_BACKOFF.until + 0.999)
         mcp_auth = maxlean_mcp.auth_error()
         if mcp_auth:
             merged_auth['maxlean'] = mcp_auth
@@ -4170,6 +4193,9 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     def screen_one(p):
         _TLS.deadline = deadline
         try:
+            if ask is None and configured('pirten') and not any(
+                    configured(k) and k not in DEAD for k in ('pirten', 'free', 'strong', 'peer', 'step')):
+                return None  # 没有发出请求，保持这篇的重试时间不变
             return dict(screen(p, ask), issue=p.get('issue'))
         except Exception as e:  # noqa: BLE001  模型出错、回复不合格：下一轮再判
             return dict(kind='screen', paper=p['id'], issue=p.get('issue'), error=str(e)[:300])
@@ -4179,9 +4205,9 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     def run_screens(jobs):
         def checkpoint(completed):
             if out is not None:
-                partial = results + [completed[i] for i in sorted(completed)]
+                partial = results + [completed[i] for i in sorted(completed) if completed[i] is not None]
                 write(out, payload(before, partial=True, results_override=partial))
-        return run_pool(jobs, screen_one, on_done=checkpoint)
+        return [r for r in run_pool(jobs, screen_one, on_done=checkpoint) if r is not None]
 
     init_forms, _, init_judges, *_ = todo(s)
     init_screens = screens() if fast else []
@@ -4191,7 +4217,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         n = min(len(sc_jobs), _provider_limit('pirten') * 2)
         t0 = time.time()
         early = run_screens(sc_jobs[:n])
-        sc_jobs = sc_jobs[len(early):]
+        sc_jobs = sc_jobs[n:]
         if early:
             timings.append(dict(kind='screen', n=len(early), seconds=round(time.time() - t0)))
             results.extend(early)
