@@ -42353,8 +42353,8 @@
   "tianhao2316-beep": {
    "user": "tianhao2316-beep",
    "points": 2200.14,
-   "todo": 149,
-   "wait": 2349,
+   "todo": 147,
+   "wait": 2351,
    "done": 634,
    "act_papers": 25,
    "claimed": 0,
@@ -44153,22 +44153,20 @@
      "title": "The Energy of Graphs and Matrices",
      "rows": [
       {
-       "id": "A4298.claim_20",
-       "k": "disputed",
-       "label": "Random adjacency matrix, independence and moments, p. 3",
-       "why": "独立双审拦截：The paper states: 'the adjacency matrix A(n,1/2) of the random graph G(n,1/2) is a symmetric matrix with zero diagonal, whose entries a_ij are independent random variables with E(a_ij) = 1/2, Var(a_ij^2) = 1/4 = sigma^2, and E(a_ij^{2k}) = 1/4^k for all 1 <= i < j <= n, k >= 1.' The Lean form"
-      },
-      {
        "id": "A4298.claim_22",
        "k": "disputed",
        "label": "Random graph upper and lower estimates from (1) and (4), p. 3",
        "why": "Paper (p. 3): \"Hence, inequalities (1) and (4) imply that (1/2+o(1))n^{3/2} > E(G) > (1/2+o(1))n + ((1/4+o(1))n^2)/((1+o(1))n^{1/2}) = (1/4+o(1))n^{3/2} for almost all graphs G.\" The printed \"= (1/4+o(1))n^{3/2}\" asserts a two-sided asymptotic equality (requiring both lower and upper bounds around ("
       },
       {
-       "id": "A3672.claim_18",
-       "k": "misformal_suspected",
-       "label": "Random graph model and independence, p. 3",
-       "why": "Audit.A3672.claim_18 constructs a {0, 1}-valued adjacency matrix `adjT` on `Toss n` satisfying `∀ f : Up n → ℝ → ℝ, tossMean (fun w : Toss n => ∏ e, f e (adjT w e.val.1 e.val.2)) = ∏ e, ((f e 1 + f e 0) / 2)` (a true statement where each upper-triangular entry has 2k-th moment 1/2), whereas Audit.A3"
+       "id": "A9816.claim_1",
+       "k": "pending",
+       "label": "Random graph model and independence, p. 3"
+      },
+      {
+       "id": "A9816.claim_2",
+       "k": "pending",
+       "label": "Random adjacency matrix, independence and moments, p. 3"
       },
       {
        "id": "A3672.claim_19",
@@ -44788,7 +44786,7 @@
        "id": "A3647.claim_18",
        "label": "Random graph model and independence, p. 3",
        "why": "The paper describes G(n,1/2) entries aij for i<j as \"independent random variables with E(a_{ij})=1/2.\" In the Lean code the unqualified expectation over the finite toss type uses Mathlib's volume/counting measure unless a normalized probability measure is supplied, so it is a sum over assignments rather than the uniform probability expectation in G(n,1/2); the factorisation is therefore mis-scaled and does not faithfully encode the printed model.",
-       "replacement": "A3672",
+       "replacement": "A9816",
        "matched": true
       },
       {
@@ -44967,6 +44965,13 @@
        "matched": true
       },
       {
+       "id": "A3672.claim_18",
+       "label": "Random graph model and independence, p. 3",
+       "why": "Audit.A3672.claim_18 constructs a {0, 1}-valued adjacency matrix `adjT` on `Toss n` satisfying `∀ f : Up n → ℝ → ℝ, tossMean (fun w : Toss n => ∏ e, f e (adjT w e.val.1 e.val.2)) = ∏ e, ((f e 1 + f e 0) / 2)` (a true statement where each upper-triangular entry has 2k-th moment 1/2), whereas Audit.A3；Audit.A3672.claim_18 defines the random graph via explicit finite tosses over graph edges, whereas Audit.A3672s18.claim_1 defines general measure-theoretic random variables satisfying independent dis",
+       "replacement": "A9816",
+       "matched": true
+      },
+      {
        "id": "A3672.claim_2",
        "label": "Tail identity and inequality preceding (4), p. 2",
        "why": "First defines sv from the unsorted eigenvalue at the same index, 'h.eigenvalues₀ (Fin.cast (Fintype.card_fin m).symm i)' via 'Real.sqrt (ordEig (isHermitian_mul_conjTranspose_self A) ⟨i,h⟩)', and adds the conjunct 'Antitone (sv A) ∧'; second defines singSq by descending order, 'Tuple.sort (Matrix.is；Audit.A3672.claim_2 carries an extra conjunct that claim_1 does not have: \"Antitone (sv A) ∧ trSq A - sv A 0 ^ 2 = ∑ i ∈ range (m-1), sv A (i+1) ^ 2 ∧ trSq A - sv A 0 ^ 2 ≤ sv A 1 * (printedEnergy A ",
@@ -45042,17 +45047,24 @@
        "why": "",
        "replacement": "A4298",
        "matched": true
+      },
+      {
+       "id": "A4298.claim_20",
+       "label": "Random adjacency matrix, independence and moments, p. 3",
+       "why": "独立双审拦截：The paper states: 'the adjacency matrix A(n,1/2) of the random graph G(n,1/2) is a symmetric matrix with zero diagonal, whose entries a_ij are independent random variables with E(a_ij) = 1/2, Var(a_ij^2) = 1/4 = sigma^2, and E(a_ij^{2k}) = 1/4^k for all 1 <= i < j <= n, k >= 1.' The Lean formalisation bundles all these properties into a single proposition with incorrect scoping and quantification over all f, and the variance expression contains a nested tossMean inside the exponentiation ",
+       "replacement": "A9816",
+       "matched": true
       }
      ],
      "stages": [
       0,
-      2,
+      3,
       0,
-      22,
+      21,
       9
      ],
-     "todo": 3,
-     "wait": 21,
+     "todo": 1,
+     "wait": 23,
      "done": 9,
      "act": true
     },
