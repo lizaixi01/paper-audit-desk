@@ -3097,7 +3097,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, strong, peer 已熔断或冷却）"
     ]
    }
   },
@@ -53232,64 +53232,6 @@
      "harness": "deepseek-harness",
      "harness_version": "unknown",
      "effort": "unknown"
-    }
-   },
-   "ai_equiv": {
-    "tries": 1,
-    "auto_key": "a84e4b8565bb65837ef7f6717cca49d423fc0e8b0b21fd0563a4e562c7c0abd2",
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 pirten/gpt-6.3-astra），留到下一轮重试",
-    "held": {
-     "key": "16bbcf8c2f719d9040ebb42637ca876b0a8ea464fd649125a9f15034e3796bc4",
-     "vote": {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First: `∀ (U V : Type) (R : U → V → Bool → Bool → ℝ), IsBox R → ∀ (X Y : Type) (f : X → Y → Bool) (t : ℝ), 1 / 2 < t → ResourceBiasAt R f t → ResourceOneBitAt R f t`. Second: `∀ f : (∀ n : ℕ, (Fin n → Bool) → (Fin n → Bool) → Bool), HasBoundedBias f → HasTrivialProbCC f`, where `HasBoundedBias f := ∃ p, 1 / 2 < p ∧ ∀ n, DistComputesWithProb (f n) p`.",
-      "why": "The printed definition requires “some fixed p>1/2” with correctness at least p “no matter how large the inputs are.” The second expresses this uniform existential p over all n. The first adds an unprinted IsBox R and quantifies a single arbitrary X, Y, and t.",
-      "provider": "pirten",
-      "model": "gpt-6.3-astra"
-     }
-    }
-   },
-   "ai_pair": {
-    "key": "80a9f5dde627a9224a2792b38d2689482d0d7bf4d1917684fefd998ce81ce403",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": false,
-      "bounds": true,
-      "hypotheses": false,
-      "conventions": false,
-      "definitions": false,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 9686,
-      "at": "2026-12-24T13:40:47Z",
-      "verdict": "problem",
-      "readback": "For every family f indexed by natural numbers n, with both parties receiving n-bit strings, suppose there exists a real p > 1/2 such that for every n there is a finite normalized shared random distribution and deterministic local response functions whose XOR computes f at that size with probability at least p on every input pair. Then there exists a possibly different real success bound greater than 1/2, uniform over n, such that at each size a finite shared random distribution allows Bob to send one bit depending on his input and the shared outcome, and Alice to produce the correct answer from her input, the shared outcome and that bit with at least that probability on every input pair.",
-      "note": "Section 2, Lemma 2 states, “Any Boolean function that has bounded bias has trivial probabilistic communication complexity.” The uniform probability bounds correctly implement Remark 1, but both computational predicates restrict the parties to classical shared randomness and deterministic local functions, excluding distributed computations using nonlocal resources to which the paper applies this lemma in Section 3. The equal-length restriction also narrows the input domains without a corresponding printed assumption. The hypotheses are satisfiable, for example by constant functions with a single shared random outcome, including at n = 0.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": true,
-       "hypotheses": false,
-       "conventions": false,
-       "definitions": false,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For every pair of resource input types U and V and every normalized, nonnegative, nonsignalling binary-output resource R, consider arbitrary input types X and Y, a Boolean function f on X × Y, and a real threshold t strictly greater than 1/2. If a protocol constructed from deterministic local operations, finite shared random mixtures and successive uses of R produces bits whose XOR equals f(x,y) with probability at least t for every input pair, then such a protocol exists in which Bob sends one bit and Alice guesses f(x,y) from her input, her local output bit and Bob's message with probability at least the same t for every input pair.",
-     "note": "Section 2, Lemma 2 states, “Any Boolean function that has bounded bias has trivial probabilistic communication complexity.” Remark 1 specifies, “In the latter case, there must be some fixed p > 1/2 such that the probability of being correct is at least p no matter how large the inputs are.” Lean instead states a threshold-preserving reduction for individual input domains, using a specified resource protocol model. Applying that reduction separately at every size with a common threshold would establish the printed implication within that model, but neither predicate here expresses the required existence of a uniform bound across input sizes.",
-     "pair_key": "80a9f5dde627a9224a2792b38d2689482d0d7bf4d1917684fefd998ce81ce403"
     }
    }
   },

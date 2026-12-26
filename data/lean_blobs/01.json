@@ -50370,64 +50370,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 1,
-    "auto_key": "b3b2b86dcaa91d54589e5220f4dd742bb50eb14c8a7db80ed852ef56ec64e8d4",
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   },
-   "ai_differ": {
-    "tries": 0,
-    "error": "缺少第二家独立模型渠道（前面的票用了 pirten/gpt-6.3-astra），留到下一轮重试",
-    "held": {
-     "key": "a742f0bf32dafcc0f52c97ab6afb8a15af5a33c54d62cd7c03a0e43dd06cdf01",
-     "vote": {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The entire proposition differs. The first quantifies over m, n, p, r, a linear map 𝒜, b and X₀, assumes feasibility, nuclear-norm minimality and “X₀.rank ≤ r”, and asserts a lower bound for every feasible factorization with equality for some factorization. The second asserts “∀ n d : ℕ, 1 < d → d ≤ n → DelUnion (RLSet9432 n d) = RLSet9432 (n-1) d ∪ SPrimeSet (n-1) d”, an unrelated statement about deleting bits from Boolean lists.",
-      "why": "The preceding paragraph specifies “the rank of the optimum of the nuclear norm problem”, and Lemma 5.1 says “Assume r ≥ rank(X₀). The nonconvex quadratic optimization problem … is equivalent to the minimum nuclear norm relaxation”. The first expresses precisely this rank assumption and equality of attained optimal values for the printed factorization objective.",
-      "provider": "pirten",
-      "model": "gpt-6.3-astra"
-     }
-    }
-   },
-   "ai_pair": {
-    "key": "8fcd9ffca905c3a4ea6629d5f1265b1912014da475eee105958d8bf2eaee6723",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": false,
-      "bounds": true,
-      "hypotheses": false,
-      "conventions": false,
-      "definitions": false,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 9440,
-      "at": "2026-12-22T12:50:46Z",
-      "verdict": "problem",
-      "readback": "For every pair of natural numbers n and d satisfying 1 < d ≤ n, consider length-n Boolean words containing at least one true entry, whose blocks of false entries obtained by splitting at true entries all have length at least d. The set of words obtainable by deleting any single entry from any such word is asserted to equal the union of the corresponding length-(n−1) word set and another length-(n−1) word set. In the latter set there are at least two blocks, every block has positive length, the first and last blocks have length at least d, at least one block has length d−1, and every block has length either d−1 or at least d.",
-      "note": "Section 5.3, Lemma 5.1 states “Assume r ≥ rank(X₀). The nonconvex quadratic optimization problem (5.1) is equivalent to the minimum nuclear norm relaxation (3.1).” The peer proposition concerns deletion sets of Boolean words and contains none of the printed matrix variables, rank hypothesis, linear constraints or optimization objectives. Its own hypotheses are satisfiable, and the bounds 1 < d ≤ n prevent truncated subtraction from affecting d−1 or n−1. Indeed, for n = 5 and d = 2, deleting the sole true entry from 00100 yields 0000, which belongs to neither set on the right.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": false,
-       "hypotheses": false,
-       "conventions": false,
-       "definitions": false,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For all natural numbers m, n, p and r, every real linear map 𝒜 from real m×n matrices to ℝᵖ, every b ∈ ℝᵖ and every real m×n matrix X₀, suppose that 𝒜(X₀) = b, that X₀ minimizes the nuclear norm among all feasible matrices, and that rank(X₀) ≤ r. Then every real m×r matrix L and n×r matrix R satisfying 𝒜(LRᵀ) = b has objective (‖L‖F² + ‖R‖F²)/2 at least ‖X₀‖*, and some such pair attains exactly ‖X₀‖*. The nuclear norm sums the square roots of all eigenvalues of XᵀX, including any additional zeros, and the Frobenius norm is the square root of the trace of XᵀX.",
-     "note": "Section 5.3, Lemma 5.1 states “Assume r ≥ rank(X₀). The nonconvex quadratic optimization problem (5.1) is equivalent to the minimum nuclear norm relaxation (3.1).” Section 3 introduces X₀ as the original rank-r matrix and defines X* as the nuclear-norm minimizer in (3.1). Although the paragraph preceding Lemma 5.1 refers to the rank of the optimum, Lean silently resolves this apparent notation inconsistency by requiring X₀ itself to minimize the nuclear norm. This additional hypothesis restricts the printed claim and is not implied by feasibility or the rank bound.",
-     "pair_key": "8fcd9ffca905c3a4ea6629d5f1265b1912014da475eee105958d8bf2eaee6723"
-    }
    }
   },
   "A9630.claim_6": {
@@ -50559,7 +50501,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "MaxLean 服务失败，下轮再证等价"
+     "Lean 探测中断，下轮再证等价"
     ]
    }
   },
