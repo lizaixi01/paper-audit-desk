@@ -8,6 +8,7 @@ import re
 import subprocess
 import tempfile
 import time
+import pirten_lean
 
 URL = 'https://api.pirten.com/v1'
 MODEL = 'gpt-6.3-astra'
@@ -105,7 +106,6 @@ def complete(prompt, *, model, effort, timeout):
         home = Path(tmp)
         work = home / 'work'
         work.mkdir()
-        (home / 'config.toml').write_text(CONFIG, encoding='utf-8')
         env = {k: os.environ[k] for k in ('PATH', 'LANG', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY',
                                           'PIRTEN_API_KEY') if k in os.environ}
         env.update(HOME=tmp, CODEX_HOME=tmp)
@@ -115,8 +115,10 @@ def complete(prompt, *, model, effort, timeout):
         if effort in ('low', 'medium', 'high', 'xhigh'):
             argv.extend(['-c', f'model_reasoning_effort="{effort}"'])
         try:
-            r = subprocess.run(argv + ['-'], cwd=work, env=env, input=prompt, text=True,
-                               capture_output=True, timeout=timeout)
+            with pirten_lean.session(env, timeout) as (extra, tools):
+                (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')
+                r = subprocess.run(argv + ['-'], cwd=work, env=env, input=prompt, text=True,
+                                   capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             raise TimeoutError('Pirten timeout') from None
         except OSError:
@@ -142,4 +144,7 @@ def complete(prompt, *, model, effort, timeout):
         text = reply.read_text(encoding='utf-8').strip() if reply.exists() else ''
         if not text:
             raise ValueError('Pirten 空回复')
-        return text, dict(prompt_tokens=usage.get('input_tokens'), completion_tokens=usage.get('output_tokens'))
+        totals = dict(prompt_tokens=usage.get('input_tokens'), completion_tokens=usage.get('output_tokens'))
+        if tools:
+            totals['maxlean_tools'] = dict(tools)
+        return text, totals
