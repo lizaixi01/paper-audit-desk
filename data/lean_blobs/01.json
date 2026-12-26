@@ -49504,6 +49504,39 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refutation of the paper's Theorem 1 (Delsarte duality) uses the degenerate extension degree e=0, outside the finite-field setting q=p^e with e≥1. Adding e≥1 restores the standard dual-MRD statement. The paper's main theorem, Theorem 5 on twisted Gabidulin codes, is unaffected.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3934/amc.2016019",
+      "venue": "Advances in Mathematics of Communications",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "Lean exponent e=0, nominal p^e=1\nActual field order q=2, m=1, n=1, k=1\nC = [0]\n  Required parameters = [1,1,1]_2\n  Required size = 2, actual size = 1\n  Required distance = 1, actual distance = undefined\n  F_2-linear = True\nCperp = [0, 1]\n  Required parameters = [1,0,2]_2\n  Required size = 1, actual size = 2\n  Required distance = 2, actual distance = 1\n  F_2-linear = True\nTheorem hypothesis satisfied = False\nTheorem conclusion satisfied = False\nThe zero code has one word, whereas Section 1.1 requires two.\nThe proposed instance fails the theorem's hypothesis.\nNOT CONFIRMED\n",
+     "script": "from itertools import combinations\n\np, e = 2, 0\nm, n, k = 1, 1, 1\n\n# At e=0, the defining polynomial X^(p^e)-X is zero.\n# Its splitting field requires no extension of F_2.\nassert p ** e == 1\nF = set(range(p))\nq = len(F)\n\n# Represent a 1-by-1 matrix by its sole entry.\nC = {0}\n\ndef rank(x):\n    return int(x % p != 0)\n\ndef minimum_distance(code):\n    return min(\n        (rank(x - y) for x, y in combinations(code, 2)),\n        default=None\n    )\n\ndef linear(code):\n    return (\n        0 in code\n        and all((x + y) % p in code for x in code for y in code)\n        and all((a * x) % p in code for a in F for x in code)\n    )\n\n# Section 1.5. Both the matrix trace for 1-by-1 matrices\n# and the absolute trace from F_2 to F_2 are identities.\ndef b(x, y):\n    return (x * y) % p\n\ndual = {y for y in F if all(b(x, y) == 0 for x in C)}\n\n# Section 1.1. Check linearity, minimum distance and\n# equality in the Singleton-like bound.\ndef check_mrd(name, code, r):\n    required_d = m - r + 1\n    required_size = q ** (n * (m - required_d + 1))\n    actual_d = minimum_distance(code)\n    is_linear = linear(code)\n\n    print(f\"{name} = {sorted(code)}\")\n    print(f\"  Required parameters = [{n*m},{n*r},{required_d}]_{p}\")\n    print(f\"  Required size = {required_size}, actual size = {len(code)}\")\n    print(f\"  Required distance = {required_d}, actual distance = \"\n          f\"{actual_d if actual_d is not None else 'undefined'}\")\n    print(f\"  F_{p}-linear = {is_linear}\")\n\n    return (\n        is_linear\n        and len(code) == required_size\n        and actual_d == required_d\n    )\n\nprint(f\"Lean exponent e={e}, nominal p^e={p**e}\")\nprint(f\"Actual field order q={q}, m={m}, n={n}, k={k}\")\n\npremise = check_mrd(\"C\", C, k)\nconclusion = check_mrd(\"Cperp\", dual, m - k)\n\nprint(f\"Theorem hypothesis satisfied = {premise}\")\nprint(f\"Theorem conclusion satisfied = {conclusion}\")\n\nif not premise:\n    print(\"The zero code has one word, whereas Section 1.1 requires two.\")\n    print(\"The proposed instance fails the theorem's hypothesis.\")\n\ncounterexample = premise and not conclusion\nprint(\"CONFIRMED\" if counterexample else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 1.1 节的 MRD 码定义，在 p=q=2、m=n=k=1、C={0} 时，满足定理 1 前提所需的码字数应为 2，实际是 1。",
+    "at": "2026-12-26T16:18:57Z",
+    "passed": false
    }
   },
   "A9035.claim_1": {

@@ -48759,6 +48759,38 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Lemma 11 omits the hypothesis that f is L-Lipschitz. The Lean counterexample exploits this omission with a point spike, while the proof itself invokes “Since f is L-Lipschitz,” and the lemma is valid once that hypothesis is restored. Theorem 1 is unaffected because it uses the repaired Lipschitz approximation statement.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "venue": "Conference on Learning Theory",
+      "year": 2015
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Appendix A, Lemma 11\nL=1, delta=1, R=1\nf(0)=100 and f(x)=0 everywhere else.\nThus f is constant outside [-1,1].\nThe width bound is 3.\nThe coefficient bound is 2.\nApproximation requires |h(0)-h(2)| >= 98.\nLipschitz continuity requires |h(0)-h(2)| <= 2.\nThe necessary inequality is 100 <= 4.\nTaking nonzero t toward zero gives error at least 50\nThe constant network h(x)=50 attains this error.\nExact minimum uniform error = 50\nClaimed maximum uniform error = 1\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\nL = delta = R = 1\n\ndef f(x):\n    return 100 if x == 0 else 0\n\ndef relu(z):\n    return max(0, z)\n\n# The only nonzero value of f occurs inside [-R, R].\nassert L > 0 and delta > 0 and R > 0\nassert -R <= 0 <= R\n\nwidth_bound = Fraction(3 * R * L, delta)\ncoefficient_bound = 2 * L\n\n# Any proposed h must satisfy the triangle inequality\n# |f(x)-f(y)| <= delta + L*|x-y| + delta.\nx, y = 0, 2\ngap = abs(f(x) - f(y))\nallowed_change = L * abs(x - y)\nrequired_change = gap - 2 * delta\nallowed_gap = 2 * delta + allowed_change\n\nprint(\"Appendix A, Lemma 11\")\nprint(f\"L={L}, delta={delta}, R={R}\")\nprint(\"f(0)=100 and f(x)=0 everywhere else.\")\nprint(\"Thus f is constant outside [-1,1].\")\nprint(f\"The width bound is {width_bound}.\")\nprint(f\"The coefficient bound is {coefficient_bound}.\")\nprint(f\"Approximation requires |h(0)-h(2)| >= {required_change}.\")\nprint(f\"Lipschitz continuity requires |h(0)-h(2)| <= {allowed_change}.\")\nprint(f\"The necessary inequality is {gap} <= {allowed_gap}.\")\n\n# Compute the exact minimum uniform approximation error.\n# For every t != 0, with E = sup |f-h|,\n# 100 <= 2*E + L*|t|. Taking t -> 0 gives E >= 50.\nlower_bound = Fraction(gap, 2)\n\n# The constant ReLU network h(x)=50 attains this bound.\na = Fraction(f(0) + f(2), 2)\nalpha, beta = 0, 0\n\ndef h(x):\n    return a + alpha * relu(x - beta)\n\nassert 1 <= width_bound\nassert abs(alpha) <= coefficient_bound\nassert alpha == 0  # h is constant, hence L-Lipschitz.\n\n# These two cases exhaust the real line because h is constant\n# and f takes exactly two values.\nupper_bound = max(abs(f(0) - h(0)), abs(f(2) - h(2)))\nassert lower_bound == upper_bound\n\nprint(\"Taking nonzero t toward zero gives error at least\",\n      lower_bound)\nprint(f\"The constant network h(x)={a} attains this error.\")\nprint(f\"Exact minimum uniform error = {lower_bound}\")\nprint(f\"Claimed maximum uniform error = {delta}\")\n\nfailed = gap > allowed_gap and lower_bound > delta\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 A 节的引理 11，在 L=δ=R=1、f(0)=100 且其余各点的函数值均为 0 时，满足宽度、系数和 Lipschitz 约束的 ReLU 函数对 f 的最小一致逼近误差应为 1 或更小，实际是 50。",
+    "at": "2026-12-26T16:18:57Z",
+    "passed": true,
+    "publish_at": "2026-12-26T16:18:57Z"
    }
   },
   "A8948.claim_1": {
