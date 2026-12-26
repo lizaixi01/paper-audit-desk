@@ -305,6 +305,9 @@ def call(provider, prompt, effort='high'):
         with CALLS_LOCK:
             PIRTEN_BACKOFF.succeeded()
             CALLS[provider] = CALLS.get(provider, 0) + 1
+            for name, n in usage.get('maxlean_tools', {}).items():
+                key = 'pirten_' + name
+                CALLS[key] = CALLS.get(key, 0) + n
         return text
     tries = 2 if fast_fail else 3
     cur_prompt = _fit_prompt(prompt)

@@ -1,0 +1,116 @@
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+import unittest
+from unittest.mock import Mock, patch
+import urllib.error
+import urllib.request
+
+import ai_desk as desk
+import maxlean_mcp
+import pirten_lean as bridge
+
+
+CODE = 'import Mathlib\ndef claim_1 : Prop := 1 + 1 = 2'
+
+
+class SessionTools(unittest.TestCase):
+    def setUp(self):
+        self.client = Mock()
+        self.client.search.return_value = dict(batch=[dict(query='Real.sqrt', found=True, name='Real.sqrt',
+                                                          trace='private information')])
+        self.client.check.return_value = dict(status='ok', error_count=0, sorry_count=0, session_id='private')
+        for ctx in (patch.dict(os.environ, {'PIRTEN_API_KEY': 'test', 'MAXLEAN_API_KEY': 'other',
+                                            'GITHUB_TOKEN': 'unrelated'}, clear=True),
+                    patch.object(maxlean_mcp, 'available', return_value=True),
+                    patch.object(maxlean_mcp, 'default_client', return_value=self.client),
+                    patch.dict(desk.CALLS, {}, clear=True), patch.dict(desk.TOKENS, {}, clear=True),
+                    patch.dict(desk.COOLDOWN, {}, clear=True)):
+            ctx.start()
+            self.addCleanup(ctx.stop)
+        self.tools = bridge.LeanTools(self.client, time.time() + 40)
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def post(self, url, token, msg, origin=None):
+        headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'}
+        if origin:
+            headers['Origin'] = origin
+        req = urllib.request.Request(url, data=json.dumps(dict(jsonrpc='2.0', **msg)).encode(), headers=headers)
+        with self.opener.open(req, timeout=3) as reply:
+            return json.load(reply) if reply.status == 200 else reply.status
+
+    def test_codex_uses_isolated_tools_and_reports_only_completed_calls(self):
+        def run(cmd, **kw):
+            env = kw['env']
+            config = (Path(env['CODEX_HOME']) / 'config.toml').read_text()
+            url = re.search(r'url = "(http://127\.0\.0\.1:[0-9]+/mcp)"', config)[1]
+            token = env['PAD_LEAN_LOCAL_TOKEN']
+            self.assertNotIn(token, config)
+            self.assertNotIn('GITHUB_TOKEN', env)
+            self.assertNotIn('MAXLEAN_API_KEY', env)
+            self.assertIn('shell_tool = false', config)
+            self.assertIn('read-only', cmd)
+            with self.assertRaises(urllib.error.HTTPError) as bad:
+                self.post(url, 'wrong', dict(id=0, method='tools/list'))
+            self.assertEqual(bad.exception.code, 403)
+            bad.exception.close()
+            with self.assertRaises(urllib.error.HTTPError) as cross:
+                self.post(url, token, dict(id=0, method='tools/list'), origin='https://example.com')
+            self.assertEqual(cross.exception.code, 403)
+            cross.exception.close()
+            init = self.post(url, token, dict(id=1, method='initialize', params=dict(protocolVersion='2025-06-18')))
+            self.assertEqual(init['result']['capabilities'], {'tools': {}})
+            self.assertEqual(self.post(url, token, dict(method='notifications/initialized')), 202)
+            offered = self.post(url, token, dict(id=2, method='tools/list'))['result']['tools']
+            self.assertEqual([x['name'] for x in offered], ['mathlib_search', 'lean_check'])
+            for name, args in [('mathlib_search', dict(names=['Real.sqrt'])), ('lean_check', dict(code=CODE)),
+                               ('lean_check', dict(code=CODE))]:
+                v = self.post(url, token, dict(id=3, method='tools/call', params=dict(name=name, arguments=args)))
+                self.assertNotIn('private', str(v))
+                self.assertFalse(v['result'].get('isError'))
+            Path(cmd[cmd.index('--output-last-message') + 1]).write_text('draft')
+            self.last = url, token
+            event = dict(type='turn.completed', usage=dict(input_tokens=5, output_tokens=4))
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(event), '')
+        with patch.object(subprocess, 'run', side_effect=run), patch.object(desk, 'DEAD', set()):
+            self.assertEqual(desk.call('pirten', 'formalise'), 'draft')
+        with self.assertRaises(urllib.error.URLError):
+            self.post(*self.last, dict(id=4, method='ping'))
+        self.assertEqual(desk.CALLS, {'pirten': 1, 'pirten_lean_check': 1, 'pirten_mathlib_search': 1})
+        self.client.check.assert_called_once()
+        self.client.search.assert_called_once()
+        self.client.workspace_open.assert_not_called()
+
+    def test_bad_inputs_never_reach_maxlean(self):
+        for name, args in [('lean_check', dict(code=CODE, file='/etc/passwd')), ('lean_check', dict(code='import IO')),
+                           ('lean_check', dict(code=CODE + '\n#eval 3')), ('workspace_open', {}),
+                           ('mathlib_search', dict(names=['https://example.com'])), ('mathlib_search', dict(names=['n'] * 21))]:
+            r = self.tools.rpc(dict(method='tools/call', params=dict(name=name, arguments=args)))
+            self.assertTrue(r['result']['isError'])
+        self.client.check.assert_not_called()
+        self.client.search.assert_not_called()
+        self.assertFalse(self.tools.calls)
+
+    def test_deadlines_and_upstream_errors_do_not_publish_or_repeat_indefinitely(self):
+        self.tools.deadline = time.time()
+        with self.assertRaises(ValueError):
+            self.tools.invoke('lean_check', dict(code=CODE))
+        self.tools.deadline += 60
+        self.client.check.side_effect = RuntimeError('sensitive upstream detail')
+        for _ in range(10):
+            r = self.tools.rpc(dict(method='tools/call', params=dict(name='lean_check', arguments=dict(code=CODE))))
+            self.assertTrue(r['result']['isError'])
+            self.assertNotIn('sensitive', str(r))
+        self.assertEqual(self.client.check.call_count, 6)
+        self.assertFalse(self.tools.calls)
+
+    def test_optional_server_falls_back_without_changing_env(self):
+        env = {}
+        with patch.object(bridge, 'ThreadingHTTPServer', side_effect=OSError()), bridge.session(env, 60) as value:
+            self.assertEqual(value, ('', {}))
+        with patch.dict(os.environ, {'PIRTEN_LEAN_TOOLS': '0'}), bridge.session(env, 60) as value:
+            self.assertEqual(value, ('', {}))
+        self.assertEqual(env, {})
