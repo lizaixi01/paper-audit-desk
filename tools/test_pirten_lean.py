@@ -11,6 +11,7 @@ import urllib.request
 
 import ai_desk as desk
 import maxlean_mcp
+import pirten
 import pirten_lean as bridge
 
 
@@ -74,12 +75,15 @@ class SessionTools(unittest.TestCase):
             Path(cmd[cmd.index('--output-last-message') + 1]).write_text('draft')
             self.last = url, token
             event = dict(type='turn.completed', usage=dict(input_tokens=5, output_tokens=4))
-            return subprocess.CompletedProcess(cmd, 0, json.dumps(event), '')
-        with patch.object(subprocess, 'run', side_effect=run), patch.object(desk, 'DEAD', set()):
-            self.assertEqual(desk.call('pirten', 'formalise'), 'draft')
+            start = dict(type='thread.started', thread_id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee')
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(start) + '\n' + json.dumps(event), '')
+        with patch.object(subprocess, 'run', side_effect=run), patch.object(desk, 'DEAD', set()), \
+                patch.dict(os.environ, PIRTEN_PROJECT='second:fixture:v1'), pirten.coding_batch():
+            ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'second', 'fixture', 'v1')
+            self.assertEqual(ask('formalise'), 'draft')
         with self.assertRaises(urllib.error.URLError):
             self.post(*self.last, dict(id=4, method='ping'))
-        self.assertEqual(desk.CALLS, {'pirten': 1, 'pirten_lean_check': 1, 'pirten_mathlib_search': 1})
+        self.assertEqual(desk.CALLS, {'pirten': 1, 'pirten_project': 1, 'pirten_lean_check': 1, 'pirten_mathlib_search': 1})
         self.client.check.assert_called_once()
         self.client.search.assert_called_once()
         self.client.workspace_open.assert_not_called()

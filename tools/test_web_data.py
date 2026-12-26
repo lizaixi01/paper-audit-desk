@@ -84,6 +84,8 @@ class DashboardTest(unittest.TestCase):
         import ai_desk
         import lean_desk
         self.enterContext(mock.patch.object(web_data.ci, 'DATA', web_data.SOURCE.parent))
+        # 生成页面和计算期望值时用同一时刻，否则刚好到期的一批推荐会只出现在后者。
+        self.enterContext(mock.patch.object(web_data.ci, 'now', return_value=web_data.ci.now()))
         lean = web_data.lean_store.load(web_data.SOURCE)
         summary = web_data.dashboard(lean)
         with lean_desk.review_at(web_data.review_stamp(lean)):

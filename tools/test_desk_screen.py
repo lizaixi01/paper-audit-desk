@@ -83,7 +83,8 @@ class PreparedScreens(unittest.TestCase):
         self.assertEqual([v['issue'] for v in batch['results']], [5])
 
     def test_same_limits_for_queue_and_saved_answers(self):
-        with patch.object(desk, 'llm', return_value=json.dumps(self.reply)), \
+        with patch.dict(os.environ, FREE_API_KEY='test-only'), \
+                patch.object(desk, 'llm', return_value=json.dumps(self.reply)), \
                 patch.object(desk.ci, 'load', side_effect=lambda name, default=None: default):
             result = desk.sweep(None, lane='fast', limits={'screen': 3})
         self.assertEqual([r['issue'] for r in result['results']], [5, 1, 2])
