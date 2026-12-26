@@ -52472,6 +52472,24 @@
      "effort": "persistent"
     }
    }
+  },
+  "A9838.claim_1": {
+   "original": "That is, we introduced new Boolean variables $a_1, \\ldots, a_n$ and defined a set of constraints that force $a_1+a_2+\\ldots+a_n=b_1+b_2+\\ldots+b_n$ and $a_1 \\geq a_2 \\geq \\ldots \\geq a_n$, essentially sorting the $b_i$'s.\nThe set of $a_i$'s was built incrementally using a dynamic programming table $\\{ c_{i,j} \\}$ ($0 \\leq i, j \\leq n$), where $c_{i,j} = 1$ iff at least $j$ of $b_1, \\ldots, b_i$ are $1$. Following the semantic meaning of $c_{i,j}$ we have the base conditions of $c_{i,0} = 1$ and $c_{i, j} = 0$ ($i < j$). Furthermore, the following recurrence holds: $c_{i,j} = (c_{i-1, j-1} \\wedge b_i) \\vee c_{i-1,j}$ ($1 \\leq j \\leq i \\leq n$). This can be proved by considering two cases: if $b_i = 1$ then $c_{i,j} = c_{i-1,j-1} \\vee c_{i-1, j} = c_{i-1,j-1}$, because $c_{i-1,j} \\to c_{i-1,j-1}$, if $b_i = 0$ then $c_{i,j} = c_{i-1,j}$; both of these equalities agree with the definition of $c_{i,j}$. The set of $a_i$'s is exactly the last row of the matrix: $a_i = c_{i,n}$.",
+   "plain": "第 3.2 节的计数矩阵。递推唯一确定有序且保留 1 的个数的输出，恰为最后一行。末句印刷下标取到最后一列，另证明它逐位给出同一输出当且仅当 n≤1 或输入全为零。",
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9838,
+    "at": "2026-12-26T13:29:41Z",
+    "module": "Audit.A9838",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   }
   }
  }
 }
