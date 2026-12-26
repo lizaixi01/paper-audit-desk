@@ -3035,6 +3035,104 @@ class SecondFidelity(unittest.TestCase):
         return ai_desk.second(self.s, 'A10.claim_1', fetch=lambda url: PAPER, ask=self.writer(replies), check=self.check,
                               check_sol=lambda *a: dict(ok=True), judge=judge or self.judge, **kw)
 
+    def test_local_draft_is_not_a_vote_and_needs_real_checks(self):
+        import desk_draft
+        c = self.s['claims']['A10.claim_1']
+        paper = ai_desk.paper_source(c['paper'], 'v1', lambda url: PAPER)
+        self.assertNotIn('SECRET_ORIGINAL', desk_draft.prompt(self.s, c, paper, 'codebuddy'))
+        row = desk_draft.encode(self.s, c, paper, 'codebuddy', self.GOOD)
+        with mock.patch.dict(os.environ, {desk_draft.VARIABLE: json.dumps([row])}), \
+                mock.patch.object(lean_desk, 'load_duties', return_value={}) as duties, \
+                mock.patch.object(ai_desk, 'retry_chain', side_effect=AssertionError('duplicate')), \
+                mock.patch.object(ai_desk, 'fidelity', return_value='') as fidelity, \
+                mock.patch.object(ai_desk, '_run_equiv', return_value={'ok': False}) as equiv, \
+                mock.patch.dict(ai_desk.CALLS, {}, clear=True):
+            check = mock.Mock(side_effect=self.check)
+            r = ai_desk.second(self.s, c['id'], fetch=lambda url: PAPER, check=check)
+            self.assertTrue(r['ok'])
+            self.assertFalse(r['equiv']['ok'])
+            check.assert_called_once()
+            self.assertEqual(fidelity.call_args.args[-1], dict(provider='codebuddy', model=row['model']))
+            equiv.assert_called_once()
+            self.assertEqual(ai_desk.CALLS['draft_compiled'], 1)
+            self.assertFalse(lean_desk.stale_peer_reply(self.s, r))
+            duties.return_value = {c['id']: {'user': 'other'}}
+            self.assertTrue(lean_desk.stale_peer_reply(self.s, r))
+            self.assertIsNone(desk_draft.lookup(self.s, c, paper))
+            duties.return_value = {}
+            with mock.patch.dict(c, second_hint='new hint'):
+                self.assertTrue(lean_desk.stale_peer_reply(self.s, r))
+            with mock.patch.dict(self.s['forms'], {lean_desk.second_id(c['id']): {}}):
+                self.assertTrue(lean_desk.stale_peer_reply(self.s, r))
+            self.put('Audit.A10', 'different manuscript')
+            self.assertTrue(lean_desk.stale_peer_reply(self.s, r))
+
+    def test_local_draft_rejected_by_fidelity_is_not_saved_on_outage(self):
+        import desk_draft
+        c = self.s['claims']['A10.claim_1']
+        paper = ai_desk.paper_source(c['paper'], 'v1', lambda url: PAPER)
+        row = desk_draft.encode(self.s, c, paper, 'codebuddy', self.BAD)
+        unavailable = dict(ok=False, errors=['没有可用的模型渠道'])
+        with mock.patch.dict(os.environ, {desk_draft.VARIABLE: json.dumps([row])}), \
+                mock.patch.object(lean_desk, 'load_duties', return_value={}), \
+                mock.patch.object(ai_desk, 'retry_chain', return_value=unavailable) as retry, \
+                mock.patch.object(ai_desk, '_run_equiv') as equiv:
+            r = ai_desk.second(self.s, c['id'], fetch=lambda url: PAPER, check=self.check, judge=self.judge)
+            self.assertFalse(r['ok'])
+            self.assertNotIn('source', r)
+            self.assertEqual(len(self.checks), 1)
+            retry.assert_called_once()
+            equiv.assert_not_called()
+
+    def test_local_draft_binding_and_duplicates(self):
+        import desk_draft
+        c = self.s['claims']['A10.claim_1']
+        row = desk_draft.encode(self.s, c, 'paper', 'codebuddy', self.GOOD)
+        with mock.patch.object(lean_desk, 'load_duties', return_value={}), mock.patch.dict(os.environ, {}):
+            for value in ('invalid', '{}', '[1]', json.dumps([row, row]), json.dumps([dict(row, text=self.BAD)]),
+                          json.dumps([dict(row, provider='other')]), json.dumps([dict(row, model='unknown')])):
+                os.environ[desk_draft.VARIABLE] = value
+                self.assertIsNone(desk_draft.lookup(self.s, c, 'paper'))
+            os.environ[desk_draft.VARIABLE] = json.dumps([row])
+            self.assertEqual(desk_draft.lookup(self.s, c, 'paper'), row)
+            self.assertIsNone(desk_draft.lookup(self.s, c, 'another edition'))
+            for field in ('label', 'original', 'second_hint'):
+                with mock.patch.dict(c, {field: 'changed'}):
+                    self.assertIsNone(desk_draft.lookup(self.s, c, 'paper'))
+            with mock.patch.dict(self.s['forms']['A10'], version='v2'):
+                self.assertIsNone(desk_draft.lookup(self.s, c, 'paper'))
+            with self.assertRaises(ValueError):
+                desk_draft.encode(self.s, c, 'paper', 'codebuddy', self.GOOD.replace('n ^ 2 < 10', 'sorry'))
+            with self.assertRaises(ValueError):
+                desk_draft.encode(self.s, c, '   ', 'codebuddy', self.GOOD)
+            with self.assertRaises(ValueError):
+                text = self.GOOD.replace('n ^ 2 < 10', 'n ^ 2 < 10\ntheorem prove_claim_1 : claim_1 := by decide')
+                desk_draft.encode(self.s, c, 'paper', 'codebuddy', text)
+
+    def test_local_draft_cli_never_overwrites_or_resamples(self):
+        import desk_draft
+        c = self.s['claims']['A10.claim_1']
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(lean_desk, 'state', return_value=self.s), \
+                mock.patch.object(desk_draft, 'candidates', return_value={c['id']: c}) as todo, \
+                mock.patch.object(ai_desk, 'paper_source', return_value='printed text') as source, \
+                mock.patch.object(desk_draft.desk_peer, 'request_codebuddy', return_value=self.GOOD) as write, \
+                mock.patch('sys.stdout', new_callable=io.StringIO) as out:
+            path = Path(tmp) / 'draft.json'
+            args = [c['id'], '--out', str(path)]
+            self.assertEqual(desk_draft.main(['check', *args]), 2)
+            self.assertEqual(desk_draft.main(['write', *args]), 0)
+            saved = path.read_bytes()
+            write.assert_called_once_with(desk_draft.prompt(self.s, c, 'printed text', 'codebuddy'), raw=True)
+            self.assertFalse(json.loads(out.getvalue().splitlines()[-1])['compiled'])
+            self.assertEqual(desk_draft.main(['write', *args]), 0)
+            self.assertEqual(desk_draft.main(['check', *args]), 0)
+            source.return_value = 'changed manuscript'
+            self.assertEqual(desk_draft.main(['write', *args]), 2)
+            todo.return_value = {}
+            self.assertEqual(desk_draft.main(['write', *args]), 2)
+            self.assertEqual(saved, path.read_bytes())
+            self.assertEqual(write.call_count, 1)
+
     def test_rejected_second_is_rewritten_with_the_reason(self):
         r = self.second([self.BAD, self.GOOD])
         self.assertEqual((r['ok'], r['original'], r['equiv']['ok']), (True, 'good', True))
