@@ -7990,17 +7990,26 @@
   "title": "User-friendly tail bounds for sums of random matrices",
   "year": 2010,
   "field": "math.PR",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "This paper presents new probability inequalities for sums of independent, random, self-adjoint matrices. These results place simple and easily verifiable hypotheses on the summands, and they deliver strong conclusions about the large-deviation behavior of the maximum eigenvalue of the sum. Tail bounds for the norm of a sum of random rectangular matrices follow as an immediate corollary. The proof techniques also yield some information about matrix-valued martingales. In other words, this paper provides noncommutative generalizations of the classical bounds associated with the names Azuma, Bennett, Bernstein, Chernoff, Hoeffding, and McDiarmid. The matrix inequalities promise the same diversity of application, ease of use, and strength of conclusion that have made the scalar inequalities so valuable.",
   "note": "建议审计主定理（非交换 Bernstein/Chernoff 尾界）：设 X_1,...,X_n 为独立随机自伴 d×d 矩阵，E X_k=0 且几乎必然 ‖X_k‖≤R，令 σ²=‖Σ E X_k²‖，则对 t≥0 有 P(λ_max(Σ X_k) ≥ t) ≤ d exp(−t²/(2(σ²+Rt/3)))，矩形矩阵范数尾界为其推论。只涉及有限维实矩阵、Loewner 序/特征值、期望与概率，Mathlib 的 Matrix、概率论与 Real 可自包含定义。",
   "user": "wzhyhxn",
   "issue": 9525,
   "at": "2026-12-23T21:13:08Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "修正后与引言 Matrix Bernstein 及正文 Bounded Case 式(ii)一致：条件仅为有限维随机自伴矩阵、零均值及几乎必然 λmax≤R，不要求实对称或谱范数界；有限维自伴谱分解、期望、独立性与几乎必然事件可用 Mathlib 现有对象表达。",
+  "claim": "设 X₁,…,Xₙ 为独立、零均值、几乎必然满足 λmax(Xₖ)≤R 的 d 维随机自伴矩阵，σ²=‖Σ E[Xₖ²]‖；则对任意 t≥0，P(λmax(Σ Xₖ)≥t)≤d·exp(−t²/(2(σ²+Rt/3)))。",
+  "mathlib": [
+   "Matrix",
+   "Matrix.IsHermitian",
+   "MeasureTheory.ProbabilityMeasure",
+   "MeasureTheory.ae",
+   "ProbabilityTheory.IndepFun",
+   "MeasureTheory.integral",
+   "Fin",
+   "Real"
+  ],
+  "decided_at": "2026-12-26T18:09:04Z"
  },
  {
   "id": "1405.0680",
@@ -9669,17 +9678,26 @@
   "title": "A Caro--Wei bound for $k$-independence",
   "year": 2026,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "Let $α_k(G)$ denote the maximum cardinality of a vertex subset of a graph $G$ inducing a subgraph of maximum degree at most $k$. We prove the Caro--Wei type bound \\[α_k(G)\\geq \\sum_{v\\in V(G)}\\frac{k+1}{\\operatorname{deg}(v)+k+1},\\] settling a conjecture of Bojilov, Caro, Hansberg and Nenov.",
   "note": "建议核对定理 1。对任意有限简单图和整数 k ≥ 0，令 r = k+1，pᵥ = r/(deg(v)+r)，则存在顶点集 S，使诱导子图最大度至多为 k，且 |S| ≥ ∑ᵥ pᵥ + (1/r)∑_{uv∈E}(pᵤ−pᵥ)²。这个下界强化了原猜想，尤其值得用 Mathlib 的 SimpleGraph.edgeFinset 核对修正项中每条无向边只计一次。",
   "user": "wwwufjjd",
   "issue": 9734,
   "at": "2026-12-25T17:14:57Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:25:01Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "这是有限简单图上的确定下界；图、顶点度、诱导子图、边集与有限和均已有 Mathlib 定义，α_k 可自包含定义，无需缺失的大块前置理论。",
+  "claim": "对任意有限简单图 G 和整数 k ≥ 0，令 α_k(G) 为诱导子图最大度至多为 k 的顶点子集的最大大小，则 α_k(G) ≥ ∑_{v∈V(G)} (k+1)/(deg(v)+k+1)。",
+  "mathlib": [
+   "SimpleGraph",
+   "SimpleGraph.degree",
+   "SimpleGraph.induce",
+   "SimpleGraph.edgeFinset",
+   "Finset.sum",
+   "Finset.univ",
+   "Finset.card",
+   "Fintype"
+  ],
+  "decided_at": "2026-12-26T18:09:05Z"
  },
  {
   "id": "2612.38604",
@@ -9717,12 +9735,28 @@
   "title": "The Clique Density Theorem",
   "year": 2012,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "Turán's theorem is a cornerstone of extremal graph theory. It asserts that for any integer $r \\geq 2$ every graph on $n$ vertices with more than ${\\tfrac{r-2}{2(r-1)}\\cdot n^2}$ edges contains a clique of size $r$, i.e., $r$ mutually adjacent vertices. The corresponding extremal graphs are balanced $(r-1)$-partite graphs. The question as to how many such $r$-cliques appear at least in any $n$-vertex graph with $γn^2$ edges has been intensively studied in the literature. In particular, Lovász and Simonovits conjectured in the 1970s that asymptotically the best possible lower bound is given by the complete multipartite graph with $γn^2$ edges in which all but one vertex class is of the same size while the remaining one may be smaller. Their conjecture was recently resolved for $r=3$ by Razborov and for $r=4$ by Nikiforov. In this article, we prove the conjecture for all values of $r$.",
   "note": "建议核对 arXiv:1212.2454v2 的团密度定理。第 1 节的有限简单图结论由第 2 节 Claim 2.1 的加权形式推出。设 r≥3、s≥1 为整数，0≤α≤1/s，γ=s(1−α²)/(2(s+1))。若 n 个顶点的图有至少 γn² 条边，则 r 元团数至少为 C(s+1,r)(1+α)^(r−1)(1−(r−1)α)n^r/(s+1)^r。请用无序顶点集计数，保留区间端点，核对边数归一化和实数下界。原推荐 #5613 未完成初筛，这次补齐具体断言及定位。",
   "user": "lizaixi01",
   "issue": 9885,
-  "at": "2026-12-26T17:58:41Z"
+  "at": "2026-12-26T17:58:41Z",
+  "tries": 1,
+  "why": "这是纯有限图极值组合的明确计数下界，只需有限简单图、团计数、二项式系数与实数不等式，均可在 Mathlib 中自包含定义，无大块缺失前置理论。",
+  "claim": "对任意整数 r≥3、s≥1 与实数 0≤α≤1/s，若 n 顶点简单图的边数至少为 s(1−α²)n²/(2(s+1))，则其无序 r 顶点团至少有 C(s+1,r)(1+α)^(r−1)(1−(r−1)α)n^r/(s+1)^r 个。",
+  "mathlib": [
+   "SimpleGraph",
+   "SimpleGraph.Adj",
+   "Finset",
+   "Finset.card",
+   "Finset.powerset",
+   "Finset.filter",
+   "Finset.sum",
+   "Finset.univ",
+   "Nat.choose",
+   "Fintype",
+   "Real"
+  ],
+  "decided_at": "2026-12-26T18:09:05Z"
  }
 ]
