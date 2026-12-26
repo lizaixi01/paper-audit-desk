@@ -2,8 +2,10 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
+import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import ai_desk as desk
 import pirten
@@ -88,6 +90,49 @@ class PirtenTests(unittest.TestCase):
         with patch.object(desk, 'call', return_value='ok') as call:
             self.assertEqual(desk.chain(None)[0]('p'), 'ok')
             self.assertEqual(call.call_args.args[0], 'pirten')
+
+    def test_busy_slot_queues_even_with_configured_but_broke_backups(self):
+        desk.DEAD.update({'free', 'backup', 'backup_alt', 'strong', 'peer'})
+        with patch.object(desk._TLS, 'deadline', time.time() + 400, create=True):
+            for ask in (desk.chain(None)[0], desk.equiv_chain(None)[0], desk.equiv_chain(None, 1)[0]):
+                sem = Mock()
+                sem.acquire.side_effect = lambda timeout: timeout > 3
+                with patch.object(desk, '_provider_sem', return_value=sem), \
+                        patch.object(pirten, 'complete', return_value=('lean', {})) as cli:
+                    self.assertEqual(ask('p'), 'lean')
+                    self.assertEqual(cli.call_args.kwargs['timeout'], 300)
+                    sem.release.assert_called_once()
+
+    def test_cooldown_waits_once_and_preserves_round_deadline(self):
+        desk.DEAD.update({'free', 'backup', 'backup_alt', 'strong', 'peer'})
+        desk.COOLDOWN['pirten'] = 120
+        with patch.object(desk.time, 'time', return_value=100) as clock, \
+                patch.object(desk.time, 'sleep', side_effect=lambda delay: setattr(clock, 'return_value', 100 + delay)) as wait, \
+                patch.object(pirten, 'complete', return_value=('ok', {})) as cli:
+            with patch.object(desk._TLS, 'deadline', 110, create=True):
+                with self.assertRaises(TimeoutError):
+                    desk.chain(None)[0]('p')
+                wait.assert_not_called()
+                cli.assert_not_called()
+            with patch.object(desk._TLS, 'deadline', 220, create=True):
+                self.assertEqual(desk.chain(None)[0]('p'), 'ok')
+                wait.assert_called_once_with(20)
+                self.assertEqual(cli.call_args.kwargs['timeout'], 100)
+
+    def test_each_screen_survives_interruption(self):
+        jobs = [dict(id=f'2601.0000{i}', issue=i) for i in range(5)]
+        def interrupt(p, ask):
+            if p['issue'] == 4:
+                raise KeyboardInterrupt
+            return dict(kind='screen', paper=p['id'])
+        with tempfile.TemporaryDirectory() as out, patch.object(desk, 'screens', return_value=jobs), \
+                patch.object(desk.lean_desk, 'state', return_value=dict(forms={}, claims={})), \
+                patch.object(desk, 'usage', return_value=None), patch.object(desk, 'screen', side_effect=interrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                desk.sweep(out, lane='fast', workers=1, ask=lambda p: '')
+            data = json.loads((Path(out) / 'ai.json').read_text())
+            self.assertTrue(data['partial'])
+            self.assertEqual([x['issue'] for x in data['results']], [0, 1, 2, 3])
 
     def test_early_screen_not_repeated(self):
         jobs = [dict(id=f'2601.0000{i}', issue=i) for i in range(4)]

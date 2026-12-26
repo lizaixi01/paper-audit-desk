@@ -396,6 +396,8 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
         healthy = [p for p in order if p not in DEAD and COOLDOWN.get(p, 0) <= now]
         cooled = [p for p in order if p not in DEAD and COOLDOWN.get(p, 0) > now]
     plan = healthy + (cooled if allow_cooled and not healthy else [])
+    if 'pirten' in cooled and 'pirten' not in plan and allow_cooled:
+        plan.append('pirten')  # 其他渠道也失败时，才等冷却
     if not plan:
         raise RuntimeError(empty_msg or f'没有可用的模型渠道（{", ".join(order)} 已熔断或冷却）')
     last_err = None
@@ -406,7 +408,19 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
     def _invoke(p, idx, sem):
         nonlocal last_err
         _TLS.fast_fail = fast_fail_all or (idx < len(plan) - 1)
+        # Codex CLI 需要生成整份 Lean 文件，90 秒常在代码返回前截断。仍遵守本轮总时长。
+        _TLS.timeout = 300 if p == 'pirten' and profile in ('trial', 'equiv') else prof['timeout']
         try:
+            if p == 'pirten' and allow_cooled:
+                # 拿到名额后再检查，排在前面的请求可能刚触发冷却。等一次，不让整条队列瞬间空跑。
+                with CALLS_LOCK:
+                    until = COOLDOWN.get(p, 0) if p not in DEAD else 0
+                delay = until - time.time()
+                if delay > 0:
+                    deadline = getattr(_TLS, 'deadline', None)
+                    if deadline and until >= deadline:
+                        raise TimeoutError('已到本轮时长上限，Pirten 仍在冷却')
+                    time.sleep(delay)
             text, skipped = _call_one_provider(p, prompt, eff)
             if skipped:
                 return None, False
@@ -424,7 +438,6 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
             sem.release()
 
     try:
-        _TLS.timeout = prof['timeout']
         # 第一轮：优先立刻抢到有空闲并发槽的健康渠道，0 等待分散到不同模型
         if len(plan) > 1:
             for idx, p in enumerate(plan):
@@ -2019,6 +2032,9 @@ def chain(ask):
     # 别的渠道约 1 次。glm 留给审核、等价、交叉判断这些超时长的活
     paid_avail = [p for p in ('backup', 'strong', 'step') if configured(p)]
     paid_trial = _paid_trial_rotation()
+    if 'pirten' in free_avail:
+        # 已配但 402 的备选不代表有空位。按同一张名单先试所有空闲渠道，再排队等可用名额。
+        return [lambda p: _call_order(_free_rotation() + paid_trial + paid_avail, p, profile='trial')]
     if os.environ.get('DESK_AI_TRIAL_PAID_FIRST') == '1' and 'backup' in paid_avail and 'pirten' not in free_avail:
         # 慢车道高并发模式：优先百炼试错双模型主动分摊（429 冷却或满槽时瞬切），再回退免费池/Step
         rest = _free_rotation() + [p for p in paid_avail if p != 'backup']
@@ -2045,6 +2061,9 @@ def equiv_chain(ask, retry_round=0):
     strong_avail = [p for p in ('strong', 'peer', 'step') if configured(p)]
     fast_avail = (['backup'] + (['backup_alt'] if configured('backup') and provider_model('backup_alt') != provider_model('backup') else [])) if configured('backup') else []
     free_avail = [p for p in FREE_PROVIDERS if configured(p)]
+    if 'pirten' in free_avail:
+        return [lambda p: _call_order(_free_rotation() + _strong_equiv_rotation() + _paid_trial_rotation(),
+                                      p, profile='equiv')]
     if retry_round >= 1 and strong_avail:
         def t1(p):
             rot = _strong_equiv_rotation()
@@ -4072,6 +4091,13 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         finally:
             _TLS.deadline = None
 
+    def run_screens(jobs):
+        def checkpoint(completed):
+            if out is not None:
+                partial = results + [completed[i] for i in sorted(completed)]
+                write(out, payload(before, partial=True, results_override=partial))
+        return run_pool(jobs, screen_one, on_done=checkpoint)
+
     init_forms, _, init_judges, *_ = todo(s)
     init_screens = screens() if fast else []
     sc_jobs = part(init_screens[:limits['screen']])
@@ -4079,7 +4105,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     if sc_jobs and configured('pirten') and not expired():
         n = min(len(sc_jobs), _provider_limit('pirten') * 2)
         t0 = time.time()
-        early = run_pool(sc_jobs[:n], screen_one)
+        early = run_screens(sc_jobs[:n])
         sc_jobs = sc_jobs[len(early):]
         if early:
             timings.append(dict(kind='screen', n=len(early), seconds=round(time.time() - t0)))
@@ -4235,7 +4261,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     if fast:   # 推荐初筛：推荐的人在等
         if sc_jobs and not expired():
             t0 = time.time()
-            sc_rs = run_pool(sc_jobs, screen_one)
+            sc_rs = run_screens(sc_jobs)
             if sc_rs:
                 timings.append(dict(kind='screen', n=len(sc_rs), seconds=round(time.time() - t0)))
                 results.extend(sc_rs)
