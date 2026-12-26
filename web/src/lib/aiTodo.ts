@@ -296,11 +296,12 @@ export function buildAiTodo(
   const canWriteSecond = (c: Rec) => !leased(c.id) && (legacy(c) ||
     (c.status === 'pending' && forms[c.form]?.review_first && hoursSince(c.second_redone || forms[c.form].at) >= REVIEW_FALLBACK_HOURS))
   const rows = (usage || []).filter((r) => r && r.at).slice().sort((a, b) => a.at.localeCompare(b.at))
-  const external = rows.slice().reverse().find((r) => r.limits?.legacy != null)?.limits?.legacy === 0
+  const schedule = rows.slice().reverse().find((r) => r.limits?.legacy != null)
+  const released = new Set(schedule?.legacy_claims || [])
   const secondAll = cs.filter(activeSecond).filter((c) => {
     const partner = forms[secondId(c.id)]
     if (leased(c.id)) return false
-    if (external && legacy(c) && !forms[c.form]?.review_first && c.status !== 'pending'
+    if (schedule?.limits?.legacy === 0 && !released.has(c.id) && legacy(c) && !forms[c.form]?.review_first && c.status !== 'pending'
       && String(c.result?.at || '') < LEGACY_HANDOFF
       && (!partner || lower(partner.user) === AI_USER)) return false
     return !peerSecond || !!partner || canWriteSecond(c)

@@ -3758,6 +3758,10 @@ def todo(s, limits=None):
                and _retryable(c.get('ai_differ')) and peer_grace_over(s, c)]
     differs = (newest([c for c in differs if c['status'] == 'refuted']) + newest([c for c in differs if c['status'] == 'pending'])
                + newest([c for c in differs if c['status'] == 'proved']))
+    released = lean_desk.legacy_claims(limits)
+    if released:
+        for queue in (seconds, differs):
+            queue.sort(key=lambda c: c['id'] in released)
     return newest(forms) + [('appeal', c) for c in appeals], seconds, oldest_first(judges), newest(hunts), newest(covers), differs
 
 
@@ -3775,11 +3779,19 @@ def pick_seconds(seconds, limits):
     """本轮做哪些第二版：证伪的先做（todo 已排好），但给证明成立的留 min(proved, second // 2) 个名额，
     名额用不完的再还给证伪的。总数不超过 second。"""
     n = limits['second']
-    refuted = [c for c in seconds if c['status'] == 'refuted']
-    proved = [c for c in seconds if c['status'] != 'refuted']
-    keep = min(limits.get('proved', 0), n // 2, len(proved))
-    head = refuted[:n - keep]
-    return head + proved[:n - len(head)]
+
+    def pick(xs, count):
+        refuted = [c for c in xs if c['status'] == 'refuted']
+        proved = [c for c in xs if c['status'] != 'refuted']
+        keep = min(limits.get('proved', 0), count // 2, len(proved))
+        head = refuted[:count - keep]
+        return head + proved[:count - len(head)]
+
+    released = lean_desk.legacy_claims(limits)
+    if not released:
+        return pick(seconds, n)
+    daily = pick([c for c in seconds if c['id'] not in released], n)
+    return daily + pick([c for c in seconds if c['id'] in released], n - len(daily))
 
 
 def oldest_first(claims):
@@ -3788,12 +3800,21 @@ def oldest_first(claims):
     return sorted(claims, key=lambda c: ((c.get('result') or {}).get('at') or '', c['id']))
 
 
-def resolve_limits(overrides=None):
+def resolve_limits(overrides=None, *, s=None):
     env = lean_desk.desk_ai_limits()
-    return dict(LIMITS, **{k: int(v) for k, v in env.items() if k in LIMITS}, **(overrides or {}))
+    limits = {**LIMITS, **{k: int(v) for k, v in env.items() if k in LIMITS}, **(overrides or {})}
+    raw = limits.pop('legacy_claims', env.get('legacy_claims'))
+    if raw is not None:
+        ids = lean_desk.legacy_claims(dict(limits, legacy_claims=raw))
+        if s is not None:
+            # 固定本轮确实由外部转回的编号。已有人交了第二版的照常排在日常队列。
+            ids = {cid for cid in ids if cid in s['claims'] and lean_desk.handed_off(s, s['claims'][cid])}
+        if ids:
+            limits['legacy_claims'] = '+'.join(sorted(ids))
+    return limits
 
 
-def group_seconds(s, sec_claims, batch_size=None):
+def group_seconds(s, sec_claims, batch_size=None, *, released=()):
     """把待做第二版/等价重试的命题分组成可执行单元：
     按 (是否已有第二版, 重试档位, paper, version) 聚合：
     - 新写第二版每组最多 batch_size（默认 8）条；
@@ -3811,7 +3832,7 @@ def group_seconds(s, sec_claims, batch_size=None):
             continue
         tier = 0 if (not existing or ((c.get('ai_equiv') or {}).get('tries', 0) == 0)) else 1
         cap = (min(bs, EQUIV_FAST_BATCH) if tier == 0 else min(bs, EQUIV_BATCH)) if existing else bs
-        key = (existing, tier, c['paper'], (s['forms'].get(c['form']) or {}).get('version', ''))
+        key = (c['id'] in released, existing, tier, c['paper'], (s['forms'].get(c['form']) or {}).get('version', ''))
         grp = by_paper.get(key)
         if grp is None or len(grp) >= cap:
             grp = []
@@ -3819,6 +3840,10 @@ def group_seconds(s, sec_claims, batch_size=None):
             chunks.append(grp)
         grp.append(c)
     return chunks
+
+
+def second_groups(s, seconds, limits):
+    return group_seconds(s, pick_seconds(seconds, limits), released=lean_desk.legacy_claims(limits))
 
 
 def part_weighted(xs, shard, shards, weight):
@@ -3843,7 +3868,7 @@ def plan(lane='slow', limits=None, max_shards=None, s=None):
     if lane not in LANES:
         raise ValueError(f'lane 只能是 {"、".join(LANES)}，不是 {lane}')
     s = s or lean_desk.state()
-    limits = resolve_limits(limits)
+    limits = resolve_limits(limits, s=s)
     forms, seconds, judges, hunts, covers, differs = todo(s, limits)
     hunt_pause = int(os.environ.get('DESK_AI_HUNT_PAUSE') or HUNT_PAUSE)
     counts = {}
@@ -3897,7 +3922,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         raise ValueError(f'lane 只能是 {"、".join(LANES)}，不是 {lane}')
     if shards < 1 or not (0 <= shard < shards):
         raise ValueError(f'分片参数非法：shard={shard}, shards={shards}')
-    limits = resolve_limits(limits)
+    s = copy.deepcopy(lean_desk.state())
+    limits = resolve_limits(limits, s=s)
     workers = workers or int(os.environ.get('DESK_AI_WORKERS') or WORKERS)
     if budget is None:
         env_budget = os.environ.get('DESK_AI_BUDGET', '').strip()
@@ -3922,7 +3948,6 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             with CALLS_LOCK:
                 DEAD.add('step')
                 AUTH_ERRORS['step'] = f'额度用完（账单 {u_used}/{u_total}）'
-    s = copy.deepcopy(lean_desk.state())
     results, timings = [], []
     budget_hit = [False]
     tag = f'{lane}:{shard}/{shards}' if shards > 1 else lane
@@ -4126,12 +4151,24 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                         jobs.append((second, s, c['id'], fetch, ask, check, check_sol))
             return jobs
 
+        # 日常两类任务都派完后再用剩余预算接回历史批次。分片和编译预热仍按同一份清单。
+        released = lean_desk.legacy_claims(limits)
+        later_seconds, later_differs = [], []
+
+        def run_seconds(chunks):
+            later_seconds.extend(g for g in chunks if g[0]['id'] in released)
+            batch(make_second_jobs([g for g in chunks if g[0]['id'] not in released]), 'second')
+
+        def run_differs(items):
+            later_differs.extend(c for c in items if c['id'] in released)
+            batch([(differ, s, c['id'], fetch, ask) for c in items if c['id'] not in released], 'differ')
+
         if shards > 1:
             # 多片并行时按慢车道开工快照切分，确保各片完全不重叠；同论文待写第二版/等价聚合成批并按批大小 LPT 负载均衡
             _, init_seconds, _, init_hunts, init_covers, init_differs = todo(s, limits)
             init_mains = main_todo(s)
             pause_hunt = len(init_seconds) >= hunt_pause
-            sec_chunks = part_weighted(group_seconds(s, pick_seconds(init_seconds, limits)), shard, shards, len)
+            sec_chunks = part_weighted(second_groups(s, init_seconds, limits), shard, shards, len)
             prefetch_papers(sec_chunks)
             seen_sec = {c['id'] for grp in sec_chunks for c in grp}
             if pause_hunt:
@@ -4141,10 +4178,10 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 batch([(main_theorem, s, f['id'], fetch, ask) for f in part(init_mains[:limits['main']])], 'main')
                 init_dif_slice = list(part(init_differs[:limits['differ']]))
                 seen_dif = {c['id'] for c in init_dif_slice}
-                batch([(differ, s, c['id'], fetch, ask) for c in init_dif_slice], 'differ')
-                batch(make_second_jobs(sec_chunks), 'second')
+                run_differs(init_dif_slice)
+                run_seconds(sec_chunks)
                 extra_dif = [c for c in todo(s, limits)[5] if c['id'] in seen_sec and c['id'] not in seen_dif]
-                batch([(differ, s, c['id'], fetch, ask) for c in extra_dif], 'differ')
+                run_differs(extra_dif)
             else:
                 batch([(cover, s, f['id'], fetch, ask) for f in part(init_covers[:limits['cover']])], 'cover')
                 batch([(main_theorem, s, f['id'], fetch, ask) for f in part(init_mains[:limits['main']])], 'main')
@@ -4153,14 +4190,14 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                     if r.get('kind') == 'hunt' and r.get('ok') and r['claim'] not in seen_sec and r['claim'] in s['claims']:
                         sec_chunks.insert(0, [s['claims'][r['claim']]])
                         seen_sec.add(r['claim'])
-                batch(make_second_jobs(sec_chunks), 'second')
+                run_seconds(sec_chunks)
                 dif_jobs = list(part(init_differs[:limits['differ']]))
                 seen_dif = {c['id'] for c in dif_jobs}
                 for c in todo(s, limits)[5]:
                     if c['id'] in seen_sec and c['id'] not in seen_dif:
                         dif_jobs.append(c)
                         seen_dif.add(c['id'])
-                batch([(differ, s, c['id'], fetch, ask) for c in dif_jobs], 'differ')
+                run_differs(dif_jobs)
         else:
             _, init_seconds, *_ = todo(s, limits)
             pause_hunt = len(init_seconds) >= hunt_pause
@@ -4170,17 +4207,19 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 batch([(main_theorem, s, f['id'], fetch, ask) for f in main_todo(s)[:limits['main']]], 'main')
                 init_dif = todo(s, limits)[5][:limits['differ']]
                 seen_dif = {c['id'] for c in init_dif}
-                batch([(differ, s, c['id'], fetch, ask) for c in init_dif], 'differ')
-                batch(make_second_jobs(group_seconds(s, pick_seconds(init_seconds, limits))), 'second')
+                run_differs(init_dif)
+                run_seconds(second_groups(s, init_seconds, limits))
                 extra_dif = [c for c in todo(s, limits)[5][:limits['differ']] if c['id'] not in seen_dif]
-                batch([(differ, s, c['id'], fetch, ask) for c in extra_dif], 'differ')
+                run_differs(extra_dif)
             else:
                 batch([(cover, s, f['id'], fetch, ask) for f in todo(s)[4][:limits['cover']]], 'cover')   # 早期没清点覆盖率的形式化：补清点后才能算审完
                 batch([(main_theorem, s, f['id'], fetch, ask) for f in main_todo(s)[:limits['main']]], 'main')   # 补标主定理（统一积分要用）
                 batch([(hunt, s, c['id'], fetch, ask, check_sol, run) for c in todo(s)[3][:limits['hunt']]], 'hunt')   # 找到反例的，同一轮接着写第二版
                 _, seconds, *_ = todo(s, limits)
-                batch(make_second_jobs(group_seconds(s, pick_seconds(seconds, limits))), 'second')
-                batch([(differ, s, c['id'], fetch, ask) for c in todo(s, limits)[5][:limits['differ']]], 'differ')   # 等价试满的：两版哪里不同、谁读错了原文
+                run_seconds(second_groups(s, seconds, limits))
+                run_differs(todo(s, limits)[5][:limits['differ']])   # 等价试满的：两版哪里不同、谁读错了原文
+        batch(make_second_jobs(later_seconds), 'second')
+        batch([(differ, s, c['id'], fetch, ask) for c in later_differs], 'differ')
     if slow and audit_thread:
         audit_thread.join(max(0, started + EQUIV_AUDIT_SECONDS + 60 - time.time()))
         if audit_box:
@@ -4231,12 +4270,12 @@ def needed_modules(lane='slow', shard=0, shards=1, limits=None, s=None):
     if lane == 'fast':
         return []
     s = s or lean_desk.state()
-    limits = resolve_limits(limits)
+    limits = resolve_limits(limits, s=s)
     _, seconds, _, hunts, _, differs = todo(s, limits)
     hunt_pause = int(os.environ.get('DESK_AI_HUNT_PAUSE') or HUNT_PAUSE)
     part = (lambda xs: xs[shard::shards]) if shards > 1 else (lambda xs: xs)
     mods = set()
-    sec_chunks = part_weighted(group_seconds(s, pick_seconds(seconds, limits)), shard, shards, len)
+    sec_chunks = part_weighted(second_groups(s, seconds, limits), shard, shards, len)
     for grp in sec_chunks:
         for c in grp:
             mods.add(f'Audit.{c["form"]}')

@@ -1607,6 +1607,16 @@ class Quotas(unittest.TestCase):
         got = ai_desk.pick_seconds(self.items(5, 5), dict(second=3, proved=10))
         self.assertEqual([c['status'] for c in got], ['refuted', 'refuted', 'proved'])
 
+    def test_released_claims_only_fill_unused_slots_and_do_not_mix_batches(self):
+        items = [dict(id=f'A10.claim_{i}', form='A10', paper='1', status=status) for i, status in
+                 enumerate(('refuted', 'refuted', 'pending', 'proved'), 1)]
+        limits = dict(second=2, proved=1, legacy=0, legacy_claims='A10.claim_1+A10.claim_2')
+        self.assertEqual(ai_desk.pick_seconds(items, limits), items[2:])
+        limits.update(second=3)
+        groups = ai_desk.second_groups(dict(forms={}), items, limits)
+        self.assertEqual(groups, [items[2:], items[:1]])
+        self.assertEqual(sum((ai_desk.part_weighted(groups, i, 2, len) for i in range(2)), []), groups)
+
     def test_retry_adds_final_note_only_on_last_attempt(self):
         seen = []
         ai_desk.retry(lambda fb: seen.append(fb) or 'x', lambda text: dict(ok=False, errors=[ai_desk.HUNT_FORMAT]),
