@@ -98,6 +98,7 @@ env_key = "PIRTEN_API_KEY"
 wire_api = "responses"
 request_max_retries = 0
 stream_max_retries = 0
+stream_idle_timeout_ms = 900000
 '''
 
 _batch = ContextVar('pirten_batch', default=None)
@@ -134,7 +135,14 @@ def coding_batch():
             _batch.reset(token)
 
 
-def coding_asks(asks, role, paper, version):
+def requested(role, paper, version):
+    """显式点名、确有密钥、而且位于本轮正式编程上下文内。"""
+    return bool(_batch.get() and paper and version and os.environ.get('PIRTEN_API_KEY')
+                and os.environ.get('PIRTEN_LEAN_TOOLS') != '0'
+                and os.environ.get('PIRTEN_PROJECT') == f'{role}:{paper}:{version}')
+
+
+def coding_asks(asks, role, paper, version, *, target=None):
     """Scope the writer only. Neither the fidelity check nor a second vote inherits the conversation."""
     factory = _batch.get()
     if not factory or not paper or not version or role not in ('second', 'equiv', 'hunt'):
@@ -142,7 +150,7 @@ def coding_asks(asks, role, paper, version):
 
     def bind(ask):
         def run(prompt):
-            token = _task.set((factory, (role, paper, version)))
+            token = _task.set((factory, (role, paper, version), target if role == 'equiv' else None))
             try:
                 return ask(prompt)
             finally:
@@ -153,15 +161,12 @@ def coding_asks(asks, role, paper, version):
 
 def permitted():
     active = _task.get()
-    if not active or active[0] is not _batch.get() or os.environ.get('PIRTEN_LEAN_TOOLS') == '0':
-        return False
-    role, paper, version = active[1]
-    return os.environ.get('PIRTEN_PROJECT') == f'{role}:{paper}:{version}'
+    return bool(active and active[0] is _batch.get() and requested(*active[1]))
 
 
 @contextmanager
 def _workspace(model, timeout):
-    factory, key = _task.get()
+    factory, key, _ = _task.get()
     project = factory((*key, model))
     if not project.lock.acquire(timeout=max(0, timeout)):
         raise TimeoutError('Pirten 等待同一篇论文的检查结果超时')
@@ -210,7 +215,7 @@ def complete(prompt, *, model, effort, timeout):
         if previous:
             argv.append(previous)
         try:
-            with pirten_lean.session(env, timeout) as (extra, tools):
+            with pirten_lean.session(env, timeout, _task.get()[2]) as (extra, tools):
                 if not extra:
                     raise RuntimeError('没有可用的模型渠道：Pirten 未能连接 Lean 检查工具')
                 (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')

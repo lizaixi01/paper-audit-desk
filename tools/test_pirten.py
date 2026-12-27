@@ -49,7 +49,7 @@ class PirtenTests(unittest.TestCase):
         def run(cmd, **kw):
             self.assertEqual(cmd[:2], ['codex', 'exec'])
             self.assertNotIn('--ephemeral', cmd)
-            self.assertIn('--effort', cmd)
+            self.assertEqual(cmd[cmd.index('--effort') + 1], 'high')
             self.assertIn('read-only', cmd)
             self.assertEqual(kw['input'], 'prompt')
             self.assertNotIn('prompt', cmd)
@@ -59,6 +59,8 @@ class PirtenTests(unittest.TestCase):
             self.assertEqual(list(kw['cwd'].iterdir()), [])
             cfg = (Path(kw['env']['CODEX_HOME']) / 'config.toml').read_text()
             self.assertIn('shell_tool = false', cfg)
+            self.assertIn('stream_idle_timeout_ms = 900000', cfg)
+            self.assertIn('stream_max_retries = 0', cfg)
             self.assertNotIn('test-only', cfg)
             Path(cmd[cmd.index('--output-last-message') + 1]).write_text('answer')
             return result(cmd)
@@ -239,15 +241,54 @@ class PirtenTests(unittest.TestCase):
 
     def test_busy_slot_queues_even_with_configured_but_broke_backups(self):
         desk.DEAD.update({'free', 'backup', 'backup_alt', 'strong', 'peer'})
-        with patch.object(desk._TLS, 'deadline', time.time() + 400, create=True):
+        with patch.object(desk._TLS, 'deadline', time.time() + 1200, create=True):
             for ask in (desk.chain(None)[0], desk.equiv_chain(None)[0], desk.equiv_chain(None, 1)[0]):
                 sem = Mock()
                 sem.acquire.side_effect = lambda timeout: timeout > 3
                 with patch.object(desk, '_provider_sem', return_value=sem), \
                         patch.object(pirten, 'complete', return_value=('lean', {})) as cli:
                     self.assertEqual(self.ask(ask)('p'), 'lean')
-                    self.assertEqual(cli.call_args.kwargs['timeout'], 300)
+                    self.assertEqual(cli.call_args.kwargs['timeout'], 900)
                     sem.release.assert_called_once()
+
+    def test_turn_must_fit_remaining_round(self):
+        with patch.object(desk._TLS, 'deadline', time.time() + 131, create=True), \
+                patch.object(pirten, 'complete', return_value=('lean', {})) as cli:
+            self.assertEqual(self.ask(desk.equiv_chain(None)[0])('p'), 'lean')
+        self.assertLessEqual(cli.call_args.kwargs['timeout'], 131)
+        self.assertGreater(cli.call_args.kwargs['timeout'], 0)
+
+    def test_only_named_equivalence_project_checks_one_pair_at_a_time(self):
+        ids = ['A12.claim_1', 'A12.claim_2']
+        s = dict(claims={cid: dict(form='A12', paper='fixture') for cid in ids},
+                 forms={'A12': dict(version='v1'), 'A12s1': {}, 'A12s2': {}})
+        with patch.object(desk, 'llm_equiv', return_value=True) as allowed, \
+                patch.object(desk, 'second', side_effect=lambda s, cid, **kw: cid) as one, \
+                patch.object(desk, '_run_equiv_batch', return_value=dict.fromkeys(ids, {})) as group, \
+                patch.object(desk.lean_desk, 'auto_equiv_key', return_value='test'):
+            desk.equiv_batch(s, ids)  # second is a different role
+            group.assert_called_once()
+            one.assert_not_called()
+            with patch.dict(os.environ, PIRTEN_PROJECT='equiv:fixture:v1'):
+                self.assertEqual(desk.equiv_batch(s, ids), ids)
+                self.assertEqual(one.call_count, 2)
+                group.assert_called_once()
+                allowed.return_value = False
+                desk.equiv_batch(s, ids)
+                self.assertEqual(group.call_count, 2)
+                self.assertEqual(one.call_count, 2)
+
+    def test_only_existing_equivalence_exposes_a_target(self):
+        s = dict(claims={'A12.claim_2': dict(paper='fixture', form='A12')},
+                 forms={'A12': dict(version='v1'), 'A12s2': {}})
+        def bound_target(role):
+            call, = desk._code_asks(s, ['A12.claim_2'], role, [lambda p: pirten._task.get()[2]])
+            return call('prompt')
+        self.assertIsNone(bound_target('second'))
+        self.assertEqual(bound_target('equiv'), 'A12.claim_2')
+        del s['forms']['A12s2']
+        self.assertIsNone(bound_target('equiv'))
+        self.assertIsNone(pirten._task.get())
 
     def test_cooldown_waits_once_and_preserves_round_deadline(self):
         desk.DEAD.update({'free', 'backup', 'backup_alt', 'strong', 'peer'})

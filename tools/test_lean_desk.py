@@ -1053,6 +1053,28 @@ class Guard(unittest.TestCase):
                 self.assertTrue(r_fb['ok'])
                 self.assertEqual(cmds[0][0:3], ['lake', 'env', 'lean'])
 
+    def test_pruning_does_not_leave_orphan_doc_comments(self):
+        src = ('import Mathlib\nnamespace Audit.A77\n'
+               'def first : Prop := True\n'
+               '/-- A nested /- comment -/ with a closing dash --/\n'
+               'def claim_1 : Prop := first\n'
+               '/-- Next claim\nlemma misleading : True := trivial\n-/\n'
+               'def claim_2 : Prop := False\nend Audit.A77')
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'A77.lean'
+            with mock.patch.object(lean_check, 'module_path', return_value=p):
+                p.write_text(src, encoding='utf-8')
+                body = lean_check._unwrap_audit_for_inline('Audit.A77', target_claims={'claim_1'})
+                self.assertIn('def first : Prop := True', body)
+                self.assertIn('def claim_1 : Prop := first', body)
+                self.assertTrue(body.endswith('end Audit.A77'))
+                for dropped in ('/-', 'claim_2', 'misleading'):
+                    self.assertNotIn(dropped, body)
+                self.assertEqual(p.read_text(encoding='utf-8'), src)
+                for extra in ('/- unclosed', 'def text := "/-"'):
+                    p.write_text(src + '\n' + extra, encoding='utf-8')
+                    self.assertIsNone(lean_check._unwrap_audit_for_inline('Audit.A77'))
+
     def test_strip_unused_proofs_keeps_def_deps_and_drops_attached_theorems(self):
         src = (
             'namespace Audit.A80\n'
