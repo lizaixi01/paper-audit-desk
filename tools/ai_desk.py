@@ -321,12 +321,11 @@ def call(provider, prompt, effort='high'):
                     DEAD.add(provider)
                     AUTH_ERRORS[provider] = str(e)
                 elif 'HTTP 429' in str(e):
-                    now = time.time()
-                    until = PIRTEN_BACKOFF.limited(e, now)
-                    if PIRTEN_BACKOFF.streak >= 2 or until > now + 90:
-                        DEAD.add(provider)
-                    else:
-                        COOLDOWN[provider] = max(now + COOLDOWN_SECONDS, until)
+                    PIRTEN_BACKOFF.limited(e, time.time())
+                    DEAD.add(provider)  # 本轮不再开客户端，已在途的工作可以收尾
+                    category = e.category if isinstance(e, pirten.RateLimited) else 'unknown'
+                    key = 'pirten_429_' + category
+                    CALLS[key] = CALLS.get(key, 0) + 1
                 else:
                     COOLDOWN[provider] = time.time() + COOLDOWN_SECONDS
             raise

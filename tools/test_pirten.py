@@ -397,15 +397,15 @@ class PirtenTests(unittest.TestCase):
             self.assertEqual(desk.llm('p'), 'other')
             self.assertNotEqual(call.call_args.args[0], 'pirten')
 
-    def test_two_429s_stop_new_calls_without_disabling_other_providers(self):
+    def test_first_429_stops_new_calls_without_disabling_other_providers(self):
         with patch.object(pirten, 'complete', side_effect=pirten.RateLimited('HTTP 429')) as cli:
-            for _ in range(2):
-                desk.COOLDOWN.clear()  # 假设上一轮冷却已过
-                with self.assertRaisesRegex(RuntimeError, 'HTTP 429'):
-                    desk.call('pirten', 'p')
+            with self.assertRaisesRegex(RuntimeError, 'HTTP 429'):
+                desk.call('pirten', 'p')
+            desk.COOLDOWN.clear()
             with self.assertRaisesRegex(RuntimeError, '没有可用'):
                 desk.call('pirten', 'p')
-            self.assertEqual(cli.call_count, 2)
+            self.assertEqual(cli.call_count, 1)
+            self.assertEqual(desk.CALLS['pirten_429_unknown'], 1)
             self.assertEqual(desk.DEAD, {'pirten'})
             self.assertGreater(desk.PIRTEN_BACKOFF.until, time.time())
         with patch.object(desk, 'call', return_value='ok') as other:
@@ -425,6 +425,33 @@ class PirtenTests(unittest.TestCase):
         guard.load([dict(at='2026-12-26T15:59:20Z', pirten_retry_at=midnight + 60)], midnight)
         self.assertEqual(guard.until, midnight + 60)  # 服务器要求的等待可跨北京时间零点
 
+    def test_single_429_is_shared_without_guessing_a_daily_limit(self):
+        now = 1798300800 - 3600
+        guard = pirten.Backoff()
+        self.assertEqual(guard.limited(pirten.RateLimited('HTTP 429', now), now), now + 600)
+        rows = [dict(at='2026-12-26T15:00:00Z', fails={'pirten': {'HTTP 429 限流': 1}})]
+        other = pirten.Backoff()
+        for offset, expected in [(30, now + 600), (599, now + 600), (600, 0)]:
+            other.load(rows, now + offset)
+            self.assertEqual(other.until, expected)
+        other = pirten.Backoff()
+        other.load([dict(rows[0], pirten_retry_at=now + 30)], now + 1)
+        self.assertEqual(other.until, now + 30)
+        self.assertEqual(other.limited(pirten.RateLimited('HTTP 429', now + 31), now + 31), now + 1231)
+
+    def test_429_reasons_are_safe_and_only_explicit_daily_limits_wait_for_midnight(self):
+        now = 1798300800 - 3600
+        for reason, kind in [('daily_quota_exceeded', 'daily'), ('已达到当日上限', 'daily'),
+                             ('并发排队', 'concurrency'), ('too many concurrent requests', 'concurrency'),
+                             ('tokens per minute', 'minute'), ('RPM', 'minute'), ('too many requests', 'unknown')]:
+            with self.subTest(reason=reason):
+                err = pirten.RateLimited('HTTP 429 test-only ' + reason, now)
+                self.assertEqual(err.category, kind)
+                self.assertEqual(err.until, 1798300800 if kind == 'daily' else 0)
+                self.assertNotIn('test-only', repr(vars(err)) + str(err))
+        err = pirten.RateLimited('HTTP 429 Retry-After: 95', now)
+        self.assertEqual(pirten.Backoff().limited(err, now), now + 95)
+
     def test_cross_lane_backoff_expires_without_sliding_on_every_sweep(self):
         rows = [dict(at='2026-12-26T15:23:43Z', lane='slow', fails={'pirten': {'HTTP 429 限流': 41}}),
                 dict(at='2026-12-26T15:24:29Z', lane='fast', fails={'pirten': {'HTTP 429 限流': 32}})]
@@ -439,7 +466,8 @@ class PirtenTests(unittest.TestCase):
         self.assertEqual(guard.until, 0)
         guard.limited(pirten.RateLimited('HTTP 429'), midnight - 2500)
         guard.succeeded()
-        self.assertEqual(guard.streak, 0)
+        self.assertEqual(guard.until, midnight - 1900)
+        self.assertEqual(guard.delay, 600)
 
     def test_paused_provider_does_not_push_unattempted_screens_back(self):
         jobs = [dict(id=f'2601.0000{i}', issue=i) for i in range(5)]

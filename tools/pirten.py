@@ -64,13 +64,20 @@ def _failure_reason(returncode, diagnostic):
 
 
 class RateLimited(RuntimeError):
-    """Only keep a retry timestamp, never server text or authentication details."""
+    """只保留固定分类和最早可重试时间，不输出诊断正文或凭据。"""
     def __init__(self, diagnostic, now=None):
         super().__init__('没有可用的模型渠道：Pirten HTTP 429')
         now = time.time() if now is None else now
         self.until = 0
-        if re.search(r'daily (?:usage |spending |request )?(?:limit|quota)|今日.{0,8}(?:额度|上限)|每日额度', diagnostic, re.I):
+        self.category = 'unknown'
+        if re.search(r'daily[ _-]+(?:(?:usage|spending|request)[ _-]+)?(?:limit|quota)|'
+                     r'(?:今日|每日|当日).{0,8}(?:额度|上限|配额)', diagnostic, re.I):
+            self.category = 'daily'
             self.until = next_reset(now)
+        elif re.search(r'\bconcurren(?:cy|t)\b|并发(?:数|量|上限|限制|排队|已满)', diagnostic, re.I):
+            self.category = 'concurrency'
+        elif re.search(r'\b(?:rpm|tpm|(?:requests?|tokens?) per minute)\b|每分钟', diagnostic, re.I):
+            self.category = 'minute'
         match = re.search(r'retry[-_ ]after["\s:=]+(\d+|[a-z]{3}, [^"\r\n]{18,35}? GMT)', diagnostic, re.I)
         if match:
             value = match[1]
@@ -82,13 +89,15 @@ class RateLimited(RuntimeError):
 
 
 class Backoff:
-    """Each lane stops after two consecutive 429s. Share cooldowns via existing usage rows."""
+    """首个 429 就跨批次退避。旧记录按产生时间推算，不能从每次读取时重新开始计时。"""
+    INITIAL_DELAY = 600
+
     def __init__(self):
-        self.streak = 0
         self.until = 0
-        self.delay = 600
+        self.delay = self.INITIAL_DELAY
 
     def load(self, rows, now):
+        self.delay = self.INITIAL_DELAY
         for row in reversed(rows):
             retry_at = row.get('pirten_retry_at')
             if isinstance(retry_at, (int, float)):
@@ -96,7 +105,7 @@ class Backoff:
             if (row.get('calls') or {}).get('pirten'):
                 break
             blocked = ((row.get('fails') or {}).get('pirten') or {}).get('HTTP 429 限流', 0)
-            if blocked < 2:
+            if type(blocked) is not int or blocked < 1:
                 continue
             try:
                 at = datetime.fromisoformat(row['at'].replace('Z', '+00:00')).timestamp()
@@ -104,22 +113,22 @@ class Backoff:
                 continue
             if next_reset(at) <= now:
                 break
-            self.delay = min(3600, self.delay * 2)
             if not retry_at:  # existing rows from before explicit pause tracking
-                self.until = max(self.until, min(at + self.delay, next_reset(at)))
+                wait = self.delay * 2 if blocked >= 2 else self.delay
+                self.until = max(self.until, min(at + min(3600, wait), next_reset(at)))
+            self.delay = min(3600, self.delay * 2)
         if self.until <= now:
             self.until = 0
 
     def limited(self, exc, now):
-        self.streak += 1
-        self.until = max(self.until, getattr(exc, 'until', 0))
-        if self.streak >= 2:
-            self.until = max(self.until, min(now + self.delay, next_reset(now)))
+        requested = getattr(exc, 'until', 0)
+        # 没有明确恢复时间时才使用本地退避。服务器指定的等待时间可以跨北京时间零点。
+        self.until = max(self.until, requested if requested > now else min(now + self.delay, next_reset(now)))
         return self.until
 
     def succeeded(self):
-        self.streak = 0
-        self.delay = 600
+        # 同批在途请求迟到的成功回执不能清掉其他请求已收到的限流指令。
+        self.delay = self.INITIAL_DELAY
 
 
 CONFIG = f'''model_provider = "pirten"
