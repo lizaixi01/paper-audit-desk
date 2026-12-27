@@ -5,7 +5,9 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
+import uuid
 
 import desk_peer
 
@@ -111,15 +113,39 @@ def source_input(p, prompt, first, source_id, source, quotes, statement):
     return prompt + '\n\n' + SOURCE_RULES + '\n' + body, support
 
 
-def check_statement(statement):
+def _sandbox_statement(statement):
+    """仅在管理员已配置断网沙箱时使用。预检不写入 Audit 或构建模块。"""
+    import lean_check
+    prefix = shlex.split(os.environ.get('LEAN_SANDBOX', ''))
+    if not prefix or not prefix[0].strip():
+        raise ValueError('未配置 LEAN_SANDBOX，未运行本机 Lean 或请求初筛')
+    ident = 'screen' + uuid.uuid4().hex
+    path = lean_check.LEAN / '.check' / f'Audit_A{ident}.lean'
+    try:
+        result = lean_check.check_formalisation(ident, statement, ['claim_1'], preview=True)
+    finally:
+        path.unlink(missing_ok=True)
+    if (not isinstance(result, dict) or result.get('ok') is not True or result.get('fault') is not False
+            or result.get('errors') != [] or result.get('attached') != []):
+        raise ValueError('断网沙箱未通过命题与公理检查，未请求初筛')
+
+
+def check_statement(statement, *, sandbox_on_transport_error=False):
     import maxlean_mcp
     if not maxlean_mcp.available():
         raise ValueError('MaxLean 暂时不可用，未请求初筛')
-    result = maxlean_mcp.default_client().check(code=statement, strict_ci=True)
+    try:
+        result = maxlean_mcp.default_client().check(code=statement, strict_ci=True)
+    except maxlean_mcp.MaxLeanTransportError:
+        if not sandbox_on_transport_error:
+            raise
+        _sandbox_statement(statement)
+        return 'lean_sandbox'
     if (not isinstance(result, dict) or result.get('status') != 'ok' or result.get('fault')
             or result.get('errors') or any(type(result.get(k)) is not int or result[k] != 0
                                           for k in ('error_count', 'sorry_count'))):
         raise ValueError('候选陈述尚未通过 MaxLean，未请求初筛')
+    return 'maxlean'
 
 
 def _needs_source_review(row):
@@ -204,7 +230,11 @@ def main(argv=None):
     parser.add_argument('--source', type=Path, help='公开论文的 UTF-8 原文，仅在本机定位')
     parser.add_argument('--quotes', type=Path, help='要发给模型的公开摘录 JSON 数组')
     parser.add_argument('--statement', type=Path, help='允许发给 MaxLean 和初筛模型的公开 Lean 陈述')
+    parser.add_argument('--sandbox-on-transport-error', action='store_true',
+                        help='仅补原文复查时使用。MaxLean 首次直连中断时，以已配置的断网沙箱检查命题')
     args = parser.parse_args(argv)
+    if args.sandbox_on_transport_error and (args.action != 'review' or not args.statement or not args.previous):
+        parser.error('--sandbox-on-transport-error 仅用于补原文复查')
     pending = ai_desk.screens()
     due = {p['issue'] for p in pending}
     if args.prepare:
@@ -224,6 +254,7 @@ def main(argv=None):
         p, = matches
         prompt = ai_desk.screen_prompt(p)
         new = not args.out.exists()
+        verification = {}
         source_args = (args.source_id, args.source, args.quotes, args.statement)
         if any(x is not None for x in source_args) or (args.previous and args.action != 'recheck'):
             if args.action not in ('review', 'check') or not all(source_args) or not args.previous or args.at:
@@ -243,9 +274,12 @@ def main(argv=None):
                 lock = args.previous.with_name(args.previous.name + '.source-request')
                 if lock.exists():
                     raise ValueError('已发过原文复查请求，请按 .source-request 中的路径查原结果')
-                check_statement(statement)
+                checker = check_statement(statement, sandbox_on_transport_error=args.sandbox_on_transport_error)
+                if checker not in ('lean_sandbox', 'maxlean'):
+                    raise ValueError('未收到可确认的检查结果，未请求初筛')
+                verification['statement_checker'] = checker
                 with lock.open('x', encoding='utf-8') as f:
-                    json.dump(dict(support=support, out=str(args.out)), f)
+                    json.dump(dict(support=support, out=str(args.out), **verification), f)
                 row = encode(p, prompt, desk_peer.request_codebuddy(full_prompt, instruction=SOURCE_FORMAT), support=support)
             else:
                 raise ValueError('还没有原文复查回复')
@@ -268,7 +302,7 @@ def main(argv=None):
         if _needs_source_review(row):
             print(json.dumps(dict(status='needs_review', issue=p['issue'], paper=p['id'],
                                   reason='原文复查未明确给出对整篇论文的有效判断',
-                                  next='保留两份原答，核对原文和候选的差异，不提交这条结果或重复请求'),
+                                  next='保留两份原答，核对原文和候选的差异，不提交这条结果或重复请求', **verification),
                              ensure_ascii=False))
             return 2
         names = ai_desk.mathlib_names()
@@ -279,7 +313,7 @@ def main(argv=None):
             raise ValueError('Mathlib 核对未通过，留给线上初筛')
         print(json.dumps(dict(status='ready' if args.issue in due else 'prepared',
                               retry_at=p.get('retry_at'), issue=p['issue'], paper=p['id'], key=row['key'],
-                              ok=result['ok'], next='核对后由管理员合并到 ' + VARIABLE), ensure_ascii=False))
+                              ok=result['ok'], next='核对后由管理员合并到 ' + VARIABLE, **verification), ensure_ascii=False))
         return 0
     except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         print(json.dumps(dict(status='skipped', reason=str(exc) if type(exc) is ValueError else type(exc).__name__,

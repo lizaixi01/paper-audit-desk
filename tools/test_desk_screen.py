@@ -139,7 +139,7 @@ class PreparedScreens(unittest.TestCase):
         old = screen.encode(self.p, desk.screen_prompt(self.p), dict(formalisable=False, why='earlier opinion'))
         with tempfile.TemporaryDirectory() as tmp, patch('builtins.print'), \
                 patch.object(screen.desk_peer, 'request_codebuddy', return_value=self.reply) as run, \
-                patch.object(screen, 'check_statement') as verify:
+                patch.object(screen, 'check_statement', return_value='maxlean') as verify:
             first, text, quotes, lean, out = (Path(tmp) / n for n in ('first', 'text', 'quotes', 'lean', 'out'))
             first.write_text(json.dumps(old))
             text.write_bytes(b'Introduction\r\nA strict bound.\r\n')
@@ -208,7 +208,7 @@ class PreparedScreens(unittest.TestCase):
         no = dict(formalisable=False, rejection_scope='candidate', why='Candidate dropped a hypothesis')
         with tempfile.TemporaryDirectory() as tmp, patch('builtins.print') as output, \
                 patch.object(screen.desk_peer, 'request_codebuddy', return_value=no) as run, \
-                patch.object(screen, 'check_statement') as verify:
+                patch.object(screen, 'check_statement', return_value='maxlean') as verify:
             first, text, quotes, lean, out = (Path(tmp) / n for n in ('first', 'text', 'quotes', 'lean', 'out'))
             first.write_text(json.dumps(self.row))
             text.write_text('A strict bound.')
@@ -260,6 +260,85 @@ class PreparedScreens(unittest.TestCase):
             client().check.return_value = good
             screen.check_statement('test')
             client().check.assert_called_with(code='test', strict_ci=True)
+
+    def test_source_fallback_opt_in_and_one_request_after_verified_preview(self):
+        import lean_check
+        import maxlean_mcp
+        statement = 'import Mathlib\ndef claim_1 : Prop := 1 < 2'
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print') as output, \
+                patch.object(maxlean_mcp, 'available', return_value=True), \
+                patch.object(maxlean_mcp, 'default_client') as client, \
+                patch.object(lean_check, 'LEAN', Path(tmp)), \
+                patch.object(lean_check, '_run_locked') as lean, \
+                patch.object(screen.desk_peer, 'request_codebuddy', return_value=self.reply) as run:
+            first, text, quotes, src, out = (Path(tmp) / n for n in ('first', 'text', 'quotes', 'lean', 'out'))
+            lock = Path(tmp) / 'first.source-request'
+            first.write_text(json.dumps(self.row))
+            text.write_text('A strict bound.')
+            quotes.write_text('["A strict bound."]')
+            src.write_text(statement)
+            args = ['review', '5', '--out', str(out), '--previous', str(first), '--source-id', '2601.00005v1',
+                    '--source', str(text), '--quotes', str(quotes), '--statement', str(src)]
+            client().check.side_effect = maxlean_mcp.MaxLeanTransportError('connection lost')
+            self.assertEqual(screen.main(args), 2)
+            args.append('--sandbox-on-transport-error')
+            for prefix in ('', '   ', '""'):
+                os.environ['LEAN_SANDBOX'] = prefix
+                self.assertEqual(screen.main(args), 2)
+            lean.assert_not_called()
+            os.environ['LEAN_SANDBOX'] = 'isolated --offline'
+            lean.return_value = (0, '', False)  # 只看退出码不够，必须取得公理清单。
+            self.assertEqual(screen.main(args), 2)
+            lean.return_value = (1, 'error: type mismatch', False)
+            self.assertEqual(screen.main(args), 2)
+            self.assertFalse(lock.exists() or out.exists())
+            run.assert_not_called()
+
+            def preview(prefix, cmd, seconds):
+                self.assertEqual(prefix, ['isolated', '--offline'])
+                self.assertEqual(cmd[:3], ['lake', 'env', 'lean'])
+                path = Path(tmp) / cmd[3]
+                self.assertEqual(path.parent, Path(tmp) / '.check')
+                module = path.stem.replace('_', '.')
+                self.assertIn(f'#print axioms {module}.claim_1', path.read_text())
+                return 0, f"'{module}.claim_1' does not depend on any axioms", False
+
+            lean.side_effect = preview
+            self.assertEqual(screen.main(args), 0)
+            self.assertEqual(json.loads(output.call_args.args[0])['statement_checker'], 'lean_sandbox')
+            self.assertEqual(json.loads(lock.read_text())['statement_checker'], 'lean_sandbox')
+            self.assertFalse(list((Path(tmp) / '.check').iterdir()))
+            self.assertFalse((Path(tmp) / 'Audit').exists())
+            calls = client().check.call_count
+            self.assertEqual(screen.main(args), 0)
+            self.assertEqual(client().check.call_count, calls)
+            run.assert_called_once()
+            self.assertEqual(json.loads(first.read_text()), self.row)
+
+    def test_fallback_never_reinterprets_cloud_result_or_limit(self):
+        import maxlean_mcp as mc
+        with patch.object(mc, 'available', return_value=True) as enabled, \
+                patch.object(mc, 'default_client') as client, patch.object(screen, '_sandbox_statement') as fallback:
+            def check():
+                return screen.check_statement('test', sandbox_on_transport_error=True)
+
+            for exc in (mc.MaxLeanRateLimitError('429'), mc.MaxLeanAuthError('401'),
+                        mc.MaxLeanError('invalid'), mc.MaxLeanError('deadline', skip='deadline')):
+                client().check.side_effect = exc
+                with self.assertRaises(mc.MaxLeanError):
+                    check()
+            client().check.side_effect = None
+            good = dict(status='ok', error_count=0, sorry_count=0)
+            for reply in (None, {}, dict(good, fault=True), dict(good, errors=['bad']), dict(good, sorry_count=1)):
+                client().check.return_value = reply
+                with self.assertRaises(ValueError):
+                    check()
+            client().check.return_value = good
+            self.assertEqual(check(), 'maxlean')
+            enabled.return_value = False
+            with self.assertRaises(ValueError):
+                check()
+            fallback.assert_not_called()
 
     def test_reschedule_requires_an_unchanged_outage_record_and_reply(self):
         before = dict(self.p, tries=0, outages=4, error='HTTP 429', retry_at='2026-12-20T01:00:00Z')
