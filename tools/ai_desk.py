@@ -34,6 +34,7 @@ import judge_votes
 import desk_peer
 import desk_pair
 import desk_screen
+import desk_judge
 import desk_draft
 import desk_equiv
 import second_reuse
@@ -3580,13 +3581,22 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None, errata_check=None
     held = c.get('judge_held') if not lean_desk.needs_recompute_retry(c) else None
     votes = judge_votes.prefix(held['votes']) if held and held.get('key') == _held_key(c) else []
     held_count = len(votes)
+    inbox = desk_judge.Inbox(s, c, enabled=ask is None and fetch is None, cache=_PAPER_CACHE)
     try:
-        result = _judge(s, cid, votes, fetch=fetch, ask=ask, run=run, latest=latest, errata_check=errata_check)
+        result = _judge(s, cid, votes, fetch=fetch, ask=ask, run=run, latest=latest, errata_check=errata_check,
+                        inbox=inbox)
     except Exception as e:  # noqa: BLE001
         if not votes:
             raise
         result = dict(kind='judge', claim=cid, error=str(e)[:300], held=dict(votes=votes, key=_held_key(c)))
-    if any(v.get('provider') == desk_peer.PROVIDER for v in votes[held_count:]):
+    if inbox.used:
+        result['judge_inputs'] = inbox.used
+        result['judge_proof_key'] = desk_draft.sha(solution_source(c))
+        with CALLS_LOCK:
+            for role in inbox.used:
+                counter = 'judge_script' if role == 'recompute' else 'codebuddy_judge_' + role
+                CALLS[counter] = CALLS.get(counter, 0) + 1
+    if inbox.used or any(v.get('provider') == desk_peer.PROVIDER for v in votes[held_count:]):
         result['peer_input_key'] = lean_desk.peer_input_key(s, c, 'judge')
     return result
 
@@ -3666,38 +3676,64 @@ def _peer_reply(s, c, kind, prompt, votes, key):
     return match
 
 
-def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None, errata_check=None):
+def version_prompt(c, version, newest, paper):
+    return VERSION_PROMPT.format(latest=newest, pid=c['paper'], version=version, label=c['label'],
+                                 original=str(c.get('original') or '')[:3000], paper=_prune_paper(paper, drop_proofs=True))
+
+
+def journal_prompt(c, version, pub, article):
+    yr = pub.get('year') or pub.get('venue') or '期刊版'
+    return VERSION_PROMPT.format(latest=f'published journal version ({yr})', pid=c['paper'], version=version,
+                                 label=c['label'], original=str(c.get('original') or '')[:3000],
+                                 paper=_prune_paper(article, drop_proofs=True)[:180_000])
+
+
+def recompute_prompt(c, args, feedback=''):
+    return RECOMPUTE_PROMPT.format(feedback=feedback, original=str(c.get('original') or '')[:3000], **args)
+
+
+def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None, errata_check=None, *, inbox=None):
     """Lean 确认的问题过自动关卡：定性（第一票判实质性才请另一家模型确认）、核对 arXiv 最新版与期刊发表版/勘误、Python 重算、事实说明。"""
     other, run = ask or free_llm, run or run_python
     c = s['claims'][cid]
     f = s['forms'][c['form']]
     args = judge_args(s, cid, fetch)
+    if inbox is None:
+        inbox = desk_judge.Inbox(s, c, enabled=False, cache=_PAPER_CACHE)
 
     def _run_recompute(prev_out=''):
         got = {}
+
+        def execute(script, fact):
+            got.update(code=script, fact=fact)
+            code, out = run(got['code'])
+            got['output'] = out
+            last = out.strip().splitlines()[-1].strip() if out.strip() else ''
+            if code == 0 and last == 'CONFIRMED':
+                return dict(ok=True)
+            return dict(ok=False, errors=[f'退出码 {code}，最后一行是 {last[:200]!r}', out[-1500:]])
 
         def check_script(text):
             m = re.search(r'```python\s*\n(.*?)\n```', text, re.S)
             if not m:
                 return dict(ok=False, errors=['回复里没有 Python 代码块'])
-            got['code'] = m.group(1)
             try:
-                got['fact'] = str(json_block(text).get('fact', ''))
+                fact = str(json_block(text).get('fact', ''))
             except Exception:  # noqa: BLE001
-                got['fact'] = ''
-            code, out = run(got['code'])
-            got['output'] = out
-            last = out.strip().splitlines()[-1].strip() if out.strip() else ''
-            if last == 'CONFIRMED':
-                return dict(ok=True)
-            return dict(ok=False, errors=[f'退出码 {code}，最后一行是 {last[:200]!r}', out[-1500:]])
+                fact = ''
+            return execute(m.group(1), fact)
 
         init_fb = (
             '\nAn earlier recompute script failed with output:\n' + prev_out[-1500:]
             + '\nWrite a clean, self-contained Python script (standard library only) that fixes this and prints CONFIRMED as its last line.\n'
         ) if prev_out else ''
-        v = retry_chain(chain(ask), lambda fb: RECOMPUTE_PROMPT.format(feedback=fb, original=str(c.get('original') or '')[:3000], **args),
-                        check_script, feedback=init_fb)
+        script = inbox.read('recompute', recompute_prompt(c, args, init_fb))
+        if script:
+            if run is run_python and not os.environ.get('LEAN_SANDBOX', '').strip():
+                raise RuntimeError('没有可用的模型渠道或重算沙箱，本次不执行待核脚本')
+            v = execute(script['script'], script['fact'])
+        else:
+            v = retry_chain(chain(ask), lambda fb: recompute_prompt(c, args, fb), check_script, feedback=init_fb)
         fact = got.get('fact', '')
         if len(fact) > 300 or any(w in fact for w in BANNED_WORDS):
             fact = ''
@@ -3718,7 +3754,12 @@ def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None, errata_ch
             continue
         who = ask if ask else (llm if idx == 0 else (lambda p, ex=exclude: second_opinion(p, ex)))
         text = prompt.format(**args)
-        saved = _peer_reply(s, c, 'judge', text, votes, _held_key(c)) if idx and not ask else None
+        first = inbox.read('first', text) if not idx else None
+        saved = None
+        if first:
+            saved = first, dict(provider=desk_peer.PROVIDER, model=desk_peer.MODEL)
+        elif idx and not ask:
+            saved = _peer_reply(s, c, 'judge', text, votes, _held_key(c))
         r, meta = saved or ask_json_meta(who, text)
         if idx == 0 and not ask:
             exclude = meta
@@ -3754,9 +3795,8 @@ def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None, errata_ch
     newest = (latest or lean_desk.arxiv_latest)(c['paper'])
     version = dict(latest=newest, ok=newest == f['version'])
     if not version['ok']:
-        r = ask_json(other, VERSION_PROMPT.format(latest=newest, pid=c['paper'], version=f['version'], label=c['label'],
-                                                 original=str(c.get('original') or '')[:3000],
-                                                 paper=_prune_paper(paper_source(c['paper'], newest, fetch), drop_proofs=True)))
+        text = version_prompt(c, f['version'], newest, paper_source(c['paper'], newest, fetch))
+        r = inbox.read('latest', text) or ask_json(other, text)
         version.update(ok=r.get('unchanged') is True, quote=str(r.get('quote', ''))[:1500])
         if not version['ok']:
             version['corrected_in'] = newest
@@ -3795,11 +3835,8 @@ def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None, errata_ch
             jtxt = _fetch_open_text(pub['oa_pdf'], fetch=fetch)
             if jtxt:
                 yr = pub.get('year') or pub.get('venue') or '期刊版'
-                jr = ask_json(other, VERSION_PROMPT.format(
-                    latest=f'published journal version ({yr})', pid=c['paper'], version=f['version'],
-                    label=c['label'], original=str(c.get('original') or '')[:3000],
-                    paper=_prune_paper(jtxt, drop_proofs=True)[:180_000],
-                ))
+                text = journal_prompt(c, f['version'], pub, jtxt)
+                jr = inbox.read('journal', text) or ask_json(other, text)
                 j_meta['checked'] = True
                 if jr.get('unchanged') is not True:
                     ref = f' ({pub["doi"]})' if pub.get('doi') else ''
