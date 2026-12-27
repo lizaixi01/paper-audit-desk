@@ -43,6 +43,21 @@ class SessionTools(unittest.TestCase):
         with self.opener.open(req, timeout=3) as reply:
             return json.load(reply) if reply.status == 200 else reply.status
 
+    def test_compact_and_full_mathlib_signatures_reach_the_writer(self):
+        names = ['Finset.map_subset_map', 'SimpleGraph.comap_adj', 'Finset.map_equiv_surjective']
+        self.client.search.return_value = dict(batch=[
+            dict(query=names[0], name=names[0], found=True, sig='map signature', trace='private'),
+            dict(query=names[1], name=names[1], found=True, sig='short', signature='full signature'),
+            dict(query=names[2], name='Finset.equivMap_symm_apply', found=True,
+                 resolved_from='fuzzy_fallback', sig='different declaration'),
+        ])
+        result = json.loads(self.tools.invoke('mathlib_search', dict(names=names)))
+        self.assertEqual([row['signature'] for row in result],
+                         ['map signature', 'full signature', 'different declaration'])
+        self.assertEqual(result[2]['resolved_from'], 'fuzzy_fallback')
+        self.assertNotEqual(result[2]['query'], result[2]['name'])
+        self.assertNotIn('private', str(result))
+
     def test_proof_check_is_read_only_and_bound_to_the_current_pair(self):
         args = dict(code='import Mathlib\ntheorem solution : Audit.A12.claim_7 ↔ Audit.A12s7.claim_1 := by rfl')
         with self.assertRaises(ValueError):
