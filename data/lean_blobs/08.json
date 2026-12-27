@@ -51121,6 +51121,39 @@
   "A9833.claim_1": {
    "original": "\\frac{1}{\\Gamma_{\\lambda}(z)} &= \\lambda^{z}\\Gamma\\left(\\frac{1}{\\lambda}\\right)z\\left(\\frac{1}{\\lambda}-z\\right)\\lim_{m \\to \\infty}e^{\\frac{1}{\\lambda}\\left(1+\\frac{1}{2}+\\cdots +\\frac{1}{m}-\\log m\\right)}\\\\\n& \\quad \\times \\left[ \\lim_{m \\to \\infty}\\prod^{m}_{n=1}e^{-\\frac{1}{n\\lambda}}\\left(1+\\frac{z}{n}\\right)\\left(1+\\frac{\\frac{1}{\\lambda}-z}{n}\\right)\\right]\\\\\n& = \\lambda^{z}z\\left(\\frac{1}{\\lambda}-z\\right)\\Gamma\\left(\\frac{1}{\\lambda}\\right)\\lim_{m \\to \\infty}\\left[\\prod^{m}_{n=1}m^{-\\frac{1}{\\lambda}}\\left(1+\\frac{z}{n}\\right)\\left( 1+\\frac{\\frac{1}{\\lambda}-z}{n}\\right)\\right]\\\\\n& = \\lambda^{z}z\\left(\\frac{1}{\\lambda}-z\\right)\\Gamma\\left(\\frac{1}{\\lambda}\\right)\\lim_{m \\to \\infty}\\left[\\prod^{m-1}_{n=1}\\left(1+\\frac{1}{n}\\right)^{-\\frac{1}{\\lambda}}\\right]\\\\\n&\\quad \\times \\left[\\prod^{m}_{n=1}\\left(1+\\frac{z}{n}\\right)\\left(1+\\frac{\\frac{1}{\\lambda}-z}{n}\\right)\\right]\\\\",
    "plain": "第 6 页式 (2.9) 第二行，按前后两式将 m 的负幂一次性放在 n 的连乘外。对引理 2.1 的非极点域，单独证明这个序列的极限存在，再将常数前因子乘在极限之外，得到 Γλ(z) 的倒数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9833,
+     "verdict": "problem",
+     "note": "In equation (2.9), second equality line, the printed text has ∏_{n=1}^m m^{-1/λ}(...), which places the m-factor inside the product. The Lean instead multiplies the product by m^{-1/λ} once outside it. The next printed line shows this is evidently intended, but the instruction requires following the printed misplacement.",
+     "readback": "For every real λ with 0<λ<1 and every complex z such that neither z nor 1/λ−z is a non-positive integer, there exists a complex number w which is the limit as m→∞ of m^(−1/λ) times the product over n=1..m of (1+z/n)(1+(1/λ−z)/n), and 1/Γ_λ(z) equals λ^z Γ(1/λ) z(1/λ−z) w.",
+     "at": "2026-12-27T06:23:15Z",
+     "pair": {
+      "issue": 9888,
+      "at": "2026-12-26T18:10:56Z",
+      "verdict": "problem",
+      "readback": "For every real a in (0,1) and every complex z with no regularity restriction, there exists w equal to the limit as m→∞ of m^(−1/a) times the product over n=1..m of (1+z/n)(1+(1/a−z)/n), and the inverse of a^{-z}Γ(z)Γ(1/a−z)/Γ(1/a) equals a^z z(1/a−z)Γ(1/a)w.",
+      "note": "As in the printed (2.9), second equality line, the Lean moves m^{-1/a} outside the product even though the source writes it inside. It also drops the regular-domain restriction from Lemma 2.1: at z=0 or a non-positive integer pole of either Gamma factor the Lean uses inverse 0=0, which the printed statement never invokes.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "271ffd91af6e618798122e6e6615714c974a3e86c20639662b3fc555ad1bd1cb",
+      "binding": "d82cbfb3ea78406f09083206350698dc88e0f3d0978a2d1c701596a82f7b89e0"
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -51141,53 +51174,44 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "9cf9df950940953f17bdbb26cb72b059d58b3f69295f822ab4b1388cf246a67c"
-   },
-   "ai_pair": {
-    "key": "12d8020165ad04703ff160a1fa4a3e1e03c722c4dc7794a8fb85c3e6d68dffff",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 9888,
-      "at": "2026-12-26T18:10:56Z",
-      "verdict": "problem",
-      "readback": "For every real a in (0,1) and every complex z with no regularity restriction, there exists w equal to the limit as m→∞ of m^(−1/a) times the product over n=1..m of (1+z/n)(1+(1/a−z)/n), and the inverse of a^{-z}Γ(z)Γ(1/a−z)/Γ(1/a) equals a^z z(1/a−z)Γ(1/a)w.",
-      "note": "As in the printed (2.9), second equality line, the Lean moves m^{-1/a} outside the product even though the source writes it inside. It also drops the regular-domain restriction from Lemma 2.1: at z=0 or a non-positive integer pole of either Gamma factor the Lean uses inverse 0=0, which the printed statement never invokes.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": true,
-       "hypotheses": false,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": false,
-       "as_printed": false
-      }
-     },
-     "note": "In equation (2.9), second equality line, the printed text has ∏_{n=1}^m m^{-1/λ}(...), which places the m-factor inside the product. The Lean instead multiplies the product by m^{-1/λ} once outside it. The next printed line shows this is evidently intended, but the instruction requires following the printed misplacement.",
-     "readback": "For every real λ with 0<λ<1 and every complex z such that neither z nor 1/λ−z is a non-positive integer, there exists a complex number w which is the limit as m→∞ of m^(−1/λ) times the product over n=1..m of (1+z/n)(1+(1/λ−z)/n), and 1/Γ_λ(z) equals λ^z Γ(1/λ) z(1/λ−z) w.",
-     "pair_key": "12d8020165ad04703ff160a1fa4a3e1e03c722c4dc7794a8fb85c3e6d68dffff",
-     "local_review": {
-      "provider": "codebuddy",
-      "model": "deepseek-v4.1-flash",
-      "key": "271ffd91af6e618798122e6e6615714c974a3e86c20639662b3fc555ad1bd1cb",
-      "binding": "d82cbfb3ea78406f09083206350698dc88e0f3d0978a2d1c701596a82f7b89e0"
-     }
-    }
    }
   },
   "A9835.claim_1": {
    "original": "Is the inequality~\\eqref{Ouimet-lem-iq} in Theorem~\\ref{lambda>0-No-Restr} sharp? Equivalently speaking, can the number $2$ in the right hand side of~\\eqref{Ouimet-lem-iq} be replaced by a larger constant?",
    "plain": "第 6.3 节提出能否用更大的常数代替式 (3.1) 的 2。用 canIncrease 保留原问，给出的答案是不能。除证明 2 可取，还证明即使先固定任意一张正矩阵，再给定任意大于 2 的常数，所有充分小的正 x 都使加强后的不等式失效。这是对此问题的解答。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9835,
+     "verdict": "problem",
+     "note": "In §6.3 the paper asks: \"Is the inequality (3.1) in Theorem 3.1 sharp? Equivalently speaking, can the number 2 in the right hand side of (3.1) be replaced by a larger constant?\" The first two conjuncts encode (3.1) and the sharpness assertion that no c>2 is admissible. However, the third conjunct adds an unprinted eventual strict inequality as x→0+ for every grid and every c>2, which is strictly stronger than the printed question.",
+     "readback": "For every pair of positive dimensions, every positive finite matrix L, and every x>0, the inequality holds with factor 2; no real c>2 can satisfy that inequality for all such matrices and x; and for every positive matrix and every c>2, the left side is strictly less than c times the double sum eventually as x approaches 0 from the right.",
+     "at": "2026-12-27T06:23:15Z",
+     "pair": {
+      "issue": 9876,
+      "at": "2026-12-26T16:26:36Z",
+      "verdict": "ok",
+      "readback": "For all positive integers m and n, every x>0, and every positive m-by-n matrix of parameters, the left sum is at least c times the double sum for c=2; moreover, every c for which this universal inequality holds must satisfy c≤2, so no constant larger than 2 can replace 2.",
+      "note": "The paper's §6.3 asks: \"Is the inequality (3.1) in Theorem 3.1 sharp? Equivalently speaking, can the number 2 in the right hand side of (3.1) be replaced by a larger constant?\" The Lean proposition states scaleOK 2 and that every admissible c satisfies c≤2, which is exactly the negation of replacing 2 by any larger constant. It keeps the positive m, n, x, and entry hypotheses and adds no unprinted strengthening.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "87322fcf483cfab859a128c6c1116b8fe9d4d1f921659456b22f1edf628daee1",
+      "binding": "8bec50d8277ced78dbff77aaba994dd235dea06bb9629c48a7e57014db933eac"
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -51208,48 +51232,6 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
-   },
-   "ai_pair": {
-    "key": "a4bdeb049344ba4d88476fe40b488e26b65f20ffd58357902fc14cc6ae5f0d3e",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": false,
-      "bounds": false,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 9876,
-      "at": "2026-12-26T16:26:36Z",
-      "verdict": "ok",
-      "readback": "For all positive integers m and n, every x>0, and every positive m-by-n matrix of parameters, the left sum is at least c times the double sum for c=2; moreover, every c for which this universal inequality holds must satisfy c≤2, so no constant larger than 2 can replace 2.",
-      "note": "The paper's §6.3 asks: \"Is the inequality (3.1) in Theorem 3.1 sharp? Equivalently speaking, can the number 2 in the right hand side of (3.1) be replaced by a larger constant?\" The Lean proposition states scaleOK 2 and that every admissible c satisfies c≤2, which is exactly the negation of replacing 2 by any larger constant. It keeps the positive m, n, x, and entry hypotheses and adds no unprinted strengthening.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "note": "In §6.3 the paper asks: \"Is the inequality (3.1) in Theorem 3.1 sharp? Equivalently speaking, can the number 2 in the right hand side of (3.1) be replaced by a larger constant?\" The first two conjuncts encode (3.1) and the sharpness assertion that no c>2 is admissible. However, the third conjunct adds an unprinted eventual strict inequality as x→0+ for every grid and every c>2, which is strictly stronger than the printed question.",
-     "readback": "For every pair of positive dimensions, every positive finite matrix L, and every x>0, the inequality holds with factor 2; no real c>2 can satisfy that inequality for all such matrices and x; and for every positive matrix and every c>2, the left side is strictly less than c times the double sum eventually as x approaches 0 from the right.",
-     "pair_key": "a4bdeb049344ba4d88476fe40b488e26b65f20ffd58357902fc14cc6ae5f0d3e",
-     "local_review": {
-      "provider": "codebuddy",
-      "model": "deepseek-v4.1-flash",
-      "key": "87322fcf483cfab859a128c6c1116b8fe9d4d1f921659456b22f1edf628daee1",
-      "binding": "8bec50d8277ced78dbff77aaba994dd235dea06bb9629c48a7e57014db933eac"
-     }
-    }
    }
   },
   "A3350s4.claim_1": {

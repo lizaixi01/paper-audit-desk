@@ -16105,6 +16105,40 @@
     "errors": [
      "模型出错：HTTP 524 backup: error code: 524"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The printed Lemma 5.11 asserts the Bohr_0 return property for every compact f in L²(G,Φ), but the Lean refutation uses an unbounded spike function whose peak contribution survives the Følner symmetric difference, so the statement is false as written. In the paper's applications (Section 5 and the proof of Theorem 1.2), the lemma is used only for the compact component f_comp obtained from the splitting of 1_A, which is bounded by the Jacobs–de Leeuw–Glicksberg splitting. Adding the boundedness hypothesis repairs the translation-invariance argument and yields the Bohr_0 return set without weakening the main theorem, so Theorem 1.2 is unaffected.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v6",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2019.189.2.4",
+      "venue": "Annals of Mathematics",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Squared norm 1, every nonzero shift has squared norm 0; return set at 1 is {0}.\nCONFIRMED\n",
+     "script": "# G=integers. The k-th window is [-2k-1,-k-1] together with 2**(k+1).\n# The squared modulus is k+2 at 2**(k+1) and zero elsewhere.\n# This certificate uses the eventual inequalities, not a sampled limsup.\nfrom fractions import Fraction\n\n# Affine forms (constant, coeff. of |g|-1, coeff. of slack).\n# g != 0, d=|g|=1+a and k=d+b, with a,b arbitrary nonnegative integers.\ndef sub(x,y):\n    return tuple(u-v for u,v in zip(x,y))\ndef plus(x,y):\n    return tuple(u+v for u,v in zip(x,y))\ndef positive(x):\n    return x[0]>0 and min(x[1:])>=0\n\none=(1,0,0)\nd=(1,1,0)\nk=(1,1,1)\n# 2**n >= n+1. Base n=0; induction gap 2(n+1)-(n+2)=n.\nassert 2**0==1\nn=(0,1,0)\nassert sub(plus(plus(n,one),plus(n,one)),plus(plus(n,one),one))==n\n# Every translated negative point stays negative. A translated peak\n# lies strictly between its two neighbour powers and differs from itself.\nassert positive(sub(plus(k,one),d))\nassert positive(d) # d>0\n# Thus for every fixed nonzero translation the shifted function is\n# identically zero on all windows k>=d. The unshifted energy is exactly 1.\ninterval_length=sub(plus(plus(k,k),one),k)\ncard=plus(interval_length,one)\nenergy=plus(k,plus(one,one))\nassert energy==card and positive(card)\n# A translation moves at most 2*d interval points and 2 singleton points\n# in symmetric difference. For fixed d this divided by k+2 tends to zero.\n# The entire orbit has two classes at distance 1, represented by 0 and 1.\ndef sqdist(g,h):\n    return Fraction(int((g==0)!=(h==0)),1)\nassert sqdist(0,0)==sqdist(1,1)==0 and sqdist(1,0)==1\n# Check the endpoint conventions independently on exact instances as well.\ndef weight(x):\n    return x.bit_length() if x>1 and (x & (x-1))==0 else 0\nfor j in range(1,32):\n    win=set(range(-2*j-1,-j))|{2**(j+1)}\n    assert len(win)==j+2 and sum(map(weight,win))==len(win)\n    for g in range(-j,j+1):\n        assert len(win ^ {x+g for x in win})<=2*abs(g)+2\n        if g:\n            assert all(weight(x+g)==0 for x in win)\n            assert Fraction(sum(weight(x) for x in win),len(win))==sqdist(0,g)\n# At epsilon=1 the strict return set is {0}. No Bohr_0 set in Z is\n# contained in {0}: in any compact group choose V with V^-1 V in the\n# given identity neighbourhood U. Finitely many left translates of V\n# cover the group; two distinct integer indices hit one translate, so\n# the nonzero index difference maps into U.\nprint(\"Squared norm 1, every nonzero shift has squared norm 0; return set at 1 is {0}.\")\nprint(\"CONFIRMED\" if energy==card and sqdist(1,0)==1 else \"NOT CONFIRMED\")\n"
+    },
+    "fact": "按第 5 节引理 5.11 的量词，若对一般 L² 函数按公式作平移，在整数群的双侧 Følner 序列上，无界尖峰函数的半范数为 1，所有非零平移的半范数为 0。取 ε=1，返回集只有 0，不能包含 Bohr₀ 集。此例不适用于有界函数。",
+    "at": "2026-12-27T06:23:15Z",
+    "passed": true,
+    "publish_at": "2026-12-27T06:23:15Z"
    }
   },
   "A3307.claim_54": {
