@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-27T16:43:08Z",
+  "last_checked": "2026-12-27T16:58:24Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-27T16:43:09Z",
+  "last_checked": "2026-12-27T16:58:26Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-27T16:43:09Z",
+  "last_checked": "2026-12-27T16:58:27Z",
   "pdf_failures": [
    403
   ]
@@ -12148,90 +12148,181 @@
   "title": "An Improvement of the Lovász Local Lemma via Cluster Expansion",
   "year": 2009,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "An old result by Shearer relates the Lovász Local Lemma with the independent set polynomial on graphs, and consequently, as observed by Scott and Sokal, with the partition function of the hard core lattice gas on graphs. We use this connection and a recent result on the analyticity of the logarithm of the partition function of the abstract polymer gas to get an improved version of the Lovász Local Lemma. As applications we obtain tighter bounds on conditions for the existence of latin transversal matrices and the satisfiability of k-SAT forms.",
   "note": "核对 v2 的改进 Lovász 局部引理 LLL。对有限事件族和依赖图，把非负权 μ 在闭邻域独立集上求和，得到概率上界的分母。联合避开概率下界的指数则使用开邻域的独立集和。两者需区分，不能漏掉空集。",
   "user": "lizaixi01",
   "issue": 10249,
-  "at": "2026-12-27T16:44:27Z"
+  "at": "2026-12-27T16:44:27Z",
+  "tries": 1,
+  "why": "改进的局部引理用有限图描述事件依赖关系。分母是闭邻域独立集的权重和，下界的指数是开邻域独立集的权重和。",
+  "claim": "在概率空间上，对有限图 G=(X,E)、以 G 为依赖图的有限事件族 {A_i}_{i∈X} 及 μ_i∈[0,∞)，记 N(i) 为 i 的开邻域、N[i]=N(i)∪{i}，Z_H(μ)=∑_{I⊆V(H), I 独立}∏_{j∈I}μ_j（含空集）。若对每个 i 有 P(A_i)≤μ_i/Z_{G[N[i]]}(μ)，则 P(∩_{i∈X}A_i^c)≥∏_{i∈X}(1−P(A_i))^{Z_{G[N(i)]}(μ)}>0。",
+  "mathlib": [
+   "SimpleGraph",
+   "SimpleGraph.Adj",
+   "Finset.sum",
+   "Finset.prod",
+   "Finset.powerset",
+   "Finset.filter",
+   "Finset.univ",
+   "Real.exp",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure"
+  ],
+  "decided_at": "2026-12-27T16:56:29Z"
  },
  {
   "id": "1508.06020",
   "title": "On zeros of a polynomial in a finite grid",
   "year": 2015,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "A 1993 result of Alon and Füredi gives a sharp upper bound on the number of zeros of a multivariate polynomial over an integral domain in a finite grid, in terms of the degree of the polynomial. This result was recently generalized to polynomials over an arbitrary commutative ring, assuming a certain \"Condition (D)\" on the grid which holds vacuously when the ring is a domain. In the first half of this paper we give a further Generalized Alon-Füredi Theorem which provides a sharp upper bound when the degrees of the polynomial in each variable are also taken into account. This yields in particular a new proof of Alon-Füredi. We then discuss the relationship between Alon-Füredi and results of DeMillo-Lipton, Schwartz and Zippel. A direct coding theoretic interpretation of Alon-Füredi Theorem and its generalization in terms of Reed--Muller type affine variety codes is shown which gives us the minimum Hamming distance of these codes. Then we apply the Alon-Füredi Theorem to quickly recover (and sometimes strengthen) old and new results in finite geometry, including the Jamison/Brouwer-Schrijver bound on affine blocking sets. We end with a discussion of multiplicity enhancements.",
   "note": "核对 v2 的定理 thm:main。在含幺交换环上，非空有限网格各坐标的不同元素之差不是零因子。原文用各变量次数上界和总次数给出非零取值点数下界，并称可取等。可把下界写成有上下限且和固定的正整数元组的乘积最小值。",
   "user": "lizaixi01",
   "issue": 10250,
-  "at": "2026-12-27T16:44:37Z"
+  "at": "2026-12-27T16:44:37Z",
+  "tries": 1,
+  "why": "广义 Alon–Füredi 定理把网格上非零取值点数与整数元组的乘积最小值联系起来。条件 (D) 要求各坐标集不同元素之差都不是零因子。",
+  "claim": "设R为含幺交换环，A_i⊂R为有限非空集且满足条件 (D)（不同元素之差不是零因子），A=∏A_i。取整数1≤b_i≤|A_i|，令非零f∈R[t_1,…,t_n]满足deg_{t_i}f≤|A_i|-b_i（∀i），记d=deg f、U_A(f)={x∈A:f(x)≠0}。则|U_A(f)|≥mm(|A_1|,…,|A_n|;b_1,…,b_n;Σ|A_i|-d)，其中mm是整数y_i满足b_i≤y_i≤|A_i|且Σy_i=Σ|A_i|-d时∏y_i的最小值。此界可取等。",
+  "mathlib": [
+   "MvPolynomial",
+   "Finset",
+   "CommRing"
+  ],
+  "decided_at": "2026-12-27T16:56:30Z"
  },
  {
   "id": "math/0402285",
   "title": "The Erdős-Szemerédi problem on sum set and product set",
   "year": 2004,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "The basic theme of this paper is the fact that if $A$ is a finite set of integers, then the sum and product sets cannot both be small. A precise formulation of this fact is Conjecture 1 below due to Erd\\H os-Szemerédi [E-S]. (see also [El], [T], and [K-T] for related aspects.) Only much weaker results or very special cases of this conjecture are presently known. One approach consists of assuming the sum set $A + A$ small and then deriving that the product set $AA$ is large (using Freiman's structure theorem). (cf [N-T], [Na3].) We follow the reverse route and prove that if $|AA| &lt; c|A|$, then $|A+A| &gt; c^\\prime |A|^2$ (see Theorem 1). A quantitative version of this phenomenon combined with Plünnecke type of inequality (due to Ruzsa) permit us to settle completely a related conjecture in [E-S] on the growth in $k$. If $$ g(k) \\equiv \\text{min}\\{|A[1]| + |A\\{1\\}|\\} $$ over all sets $A\\subset \\Bbb Z$ of cardinality $|A| = k$ and where $A[1]$ (respectively, $A\\{1\\}$) refers to the simple sum (resp., product) of elements of $A$. (See (0.6), (0.7).) It was conjectured in [E-S] that $g(k)$ grows faster than any power of $k$ for $k\\to\\infty$. We will prove here that $\\ell n g(k)\\sim\\frac{(\\ell n k)^2}{\\ell n \\ell n k}$ (see Theorem 2) which is the main result of this paper.",
   "note": "核对 v1 定理 1 的式 (0.16)。自然数有限集 A 的乘积集严格小于 α|A| 时，和集大小严格大于 36 的负 α 次方乘 |A|²。两处均为严格不等式。式 (0.17) 的 h 范围应另核对。",
   "user": "lizaixi01",
   "issue": 10251,
-  "at": "2026-12-27T16:44:48Z"
+  "at": "2026-12-27T16:44:48Z",
+  "tries": 1,
+  "why": "原文式 (0.6)、(0.7) 给出简单和集与简单积集，定理 2 的式 (0.21) 给出两侧界。可用有限子集、整数求和与求积、实数对数表达。",
+  "claim": "对每个 k 元整数集 A，令 A[1]、A{1} 分别是所有子集的元素和、元素积构成的集合，g(k) 为 |A[1]|+|A{1}| 在这些 A 上的最小值。定理 2 的式 (0.21) 给出存在 ε>0，使 k^((1+ε) ln k / ln ln k) > g(k) > k^((1/8−ε) ln k / ln ln k)。",
+  "mathlib": [
+   "Finset",
+   "Finset.card",
+   "Finset.image",
+   "Finset.product",
+   "Real.log",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds"
+  ],
+  "decided_at": "2026-12-27T16:56:30Z"
  },
  {
   "id": "0706.0223",
   "title": "Two Erdos problems on lacunary sequences: Chromatic number and Diophantine approximation",
   "year": 2007,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "Let ${n_k}$ be an increasing lacunary sequence, i.e., $n_{k+1}/n_k&gt;1+r$ for some $r&gt;0$. In 1987, P. Erdos asked for the chromatic number of a graph $G$ on the integers, where two integers $a,b$ are connected by an edge iff their difference $|a-b|$ is in the sequence ${n_k}$. Y. Katznelson found a connection to a Diophantine approximation problem (also due to Erdos): the existence of $x$ in $(0,1)$ such that all the multiples $n_j x$ are at least distance $δ(x)&gt;0$ from the set of integers. Katznelson bounded the chromatic number of $G$ by $Cr^{-2}|\\log r|$. We apply the Lovász local lemma to establish that $δ(x)&gt;cr|\\log r|^{-1}$ for some $x$, which implies that the chromatic number of $G$ is at most $Cr^{-1} |\\log r|$. This is sharp up to the logarithmic factor.",
   "note": "核对 v1 的 thm:main。正整数序列相邻项比值至少 1+ε，且 0<ε<1/4。定理先给出 θ 使各倍数到最近整数的距离有统一下界，再推出以序列为容许差集的整数图染色数上界。注意定理与摘要的比值不等号有区别。",
   "user": "lizaixi01",
   "issue": 10252,
-  "at": "2026-12-27T16:44:56Z"
+  "at": "2026-12-27T16:44:56Z",
+  "tries": 1,
+  "why": "主定理将到最近整数的距离估计用于整数图染色。序列增长率、实数下确界和整数上的有限着色都能在 Lean 中表述。",
+  "claim": "存在通用常数 c>0，使对所有 0<ε<1/4 和相邻项比值 n_{j+1}/n_j≥1+ε 的正整数序列，都存在 θ∈(0,1) 满足 inf_{j≥1}‖θn_j‖ > cε/|log ε|，其中 ‖·‖ 为到最近整数的距离。以整数为顶点、差的绝对值属于该序列时相邻的图 G 满足 χ(G) ≤ 1+c⁻¹ε⁻¹|log ε|。",
+  "mathlib": [
+   "SimpleGraph",
+   "SimpleGraph.Adj",
+   "Real.log"
+  ],
+  "decided_at": "2026-12-27T16:56:30Z"
  },
  {
   "id": "0711.3496",
   "title": "Van der Waerden/Schrijver-Valiant like Conjectures and Stable (aka Hyperbolic) Homogeneous Polynomials : One Theorem for all",
   "year": 2007,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "Let $p$ be a homogeneous polynomial of degree $n$ in $n$ variables, $p(z_1,...,z_n) = p(Z)$, $Z \\in C^{n}$. We call such a polynomial $p$ {\\bf H-Stable} if $p(z_1,...,z_n) \\neq 0$ provided the real parts $Re(z_i) &gt; 0, 1 \\leq i \\leq n$. This notion from {\\it Control Theory} is closely related to the notion of {\\it Hyperbolicity} used intensively in the {\\it PDE} theory. The main theorem in this paper states that if $p(x_1,...,x_n)$ is a homogeneous {\\bf H-Stable} polynomial of degree $n$ with nonnegative coefficients; $deg_{p}(i)$ is the maximum degree of the variable $x_i$, $C_i = \\min(deg_{p}(i),i)$ and $$ Cap(p) = \\inf_{x_i &gt; 0, 1 \\leq i \\leq n} \\frac{p(x_1,...,x_n)}{x_1 ... x_n} $$ then the following inequality holds $$ \\frac{\\partial^n}{\\partial x_1... \\partial x_n} p(0,...,0) \\geq Cap(p) \\prod_{2 \\leq i \\leq n} (\\frac{C_i -1}{C_i})^{C_{i}-1}. $$ This inequality is a vast (and unifying) generalization of the Van der Waerden conjecture on the permanents of doubly stochastic matrices as well as the Schrijver-Valiant conjecture on the number of perfect matchings in $k$-regular bipartite graphs. These two famous results correspond to the {\\bf H-Stable} polynomials which are products of linear forms. Our proof is relatively simple and ``noncomputational''; it uses just very basic properties of complex numbers and the AM/GM inequality.",
   "note": "核对 v2 的 Waer 推论。对 n 元 n 次非负系数齐次 H 稳定多项式，原点全混合偏导至少是 n!/nⁿ 乘以容量。容量按正变量乘积等于 1 时的下确界定义。主定理更强的次数因子若遇零次变量应另核定义。",
   "user": "lizaixi01",
   "issue": 10253,
-  "at": "2026-12-27T16:45:07Z"
+  "at": "2026-12-27T16:45:07Z",
+  "tries": 1,
+  "why": "候选以有限支撑系数完整编码齐次性、非负性、H-稳定性及容量，mixed 正是原点全混合偏导；结论方向、因子 n!/nⁿ 与 v2 的 Waer 推论一致，且仅需有限和、复数与实数下确界，Mathlib 可直接陈述。",
+  "claim": "对任意 n>0 及 n 元 n 次非负系数齐次多项式 p，若 p 在实部全为正的任意复变量处均不为零，则原点处 ∂ⁿp/∂x₁…∂xₙ 不小于 (n!/nⁿ)·inf_{xᵢ>0} p(x)/(x₁…xₙ)。",
+  "mathlib": [
+   "Fin",
+   "Finset",
+   "Nat.factorial",
+   "Real",
+   "Complex"
+  ],
+  "decided_at": "2026-12-27T16:56:31Z"
  },
  {
   "id": "math/0402395",
   "title": "Proof of the Lovasz Conjecture",
   "year": 2004,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "To any two graphs G and H one can associate a cell complex Hom(G,H) by taking all graph multihomorphisms from G to H as cells. In this paper we prove the Lovasz Conjecture which states that if Hom(C_{2r+1},G) is k-connected, then χ(G)\\geq k+4, where r,k\\in Z, r\\geq 1, k\\geq -1, and C_{2r+1} denotes the cycle with 2r+1 vertices. The proof requires analysis of the complexes Hom(C_{2r+1},K_n). For even n, the obstructions to graph colorings are provided by the presence of torsion in H^*(Hom(C_{2r+1},K_n);Z). For odd n, the obstructions are expressed as vanishing of certain powers of Stiefel-Whitney characteristic classes of Hom(C_{2r+1},K_n), where the latter are viewed as $\\zz$-spaces with the involution induced by the reflection of C_{2r+1}.",
   "note": "核对 v3 的 loconj 定理。若奇圈 C_{2r+1} 到图 G 的 Hom 复形 k 连通，整数 r≥1、k≥−1，则 χ(G)≥k+4。先核对图同态复形及 k=−1 的约定，区分拓扑连通度与图连通度。",
   "user": "lizaixi01",
   "issue": 10254,
-  "at": "2026-12-27T16:45:17Z"
+  "at": "2026-12-27T16:45:17Z",
+  "tries": 1,
+  "why": "该结论仅涉及有限图色数与同态复形的拓扑连通性；同态复形可用概率分布子空间表示，k-连通可由球面映射零伦定义，约二十行即可自包含写出，不依赖论文中的上同调证明。",
+  "claim": "对任意有限无向图 G 和整数 r≥1、k≥−1，若奇圈 C_{2r+1} 到 G 的同态复形 Hom(C_{2r+1},G) 为 k-连通（k=−1 时即非空），则 χ(G)≥k+4。",
+  "mathlib": [
+   "Fin",
+   "Nat",
+   "Real",
+   "EuclideanSpace",
+   "Metric.sphere",
+   "Continuous",
+   "unitInterval",
+   "TopologicalSpace",
+   "Nonempty"
+  ],
+  "decided_at": "2026-12-27T16:56:31Z"
  },
  {
   "id": "0807.0484",
   "title": "Improved bounds and new techniques for Davenport-Schinzel sequences and their generalizations",
   "year": 2008,
   "field": "cs.DM",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "Let lambda_s(n) denote the maximum length of a Davenport-Schinzel sequence of order s on n symbols. For s=3 it is known that lambda_3(n) = Theta(n alpha(n)) (Hart and Sharir, 1986). For general s&gt;=4 there are almost-tight upper and lower bounds, both of the form n * 2^poly(alpha(n)) (Agarwal, Sharir, and Shor, 1989). Our first result is an improvement of the upper-bound technique of Agarwal et al. We obtain improved upper bounds for s&gt;=6, which are tight for even s up to lower-order terms in the exponent. More importantly, we also present a new technique for deriving upper bounds for lambda_s(n). With this new technique we: (1) re-derive the upper bound of lambda_3(n) &lt;= 2n alpha(n) + O(n sqrt alpha(n)) (first shown by Klazar, 1999); (2) re-derive our own new upper bounds for general s; and (3) obtain improved upper bounds for the generalized Davenport-Schinzel sequences considered by Adamec, Klazar, and Valtr (1992). Regarding lower bounds, we show that lambda_3(n) &gt;= 2n alpha(n) - O(n), and therefore, the coefficient 2 is tight. We also present a simpler version of the construction of Agarwal, Sharir, and Shor that achieves the known lower bounds for even s&gt;=4.",
   "note": "核对 v3 的 thm_lambda_new_upper 和 thm_lambda3_lower。固定阶数 s≥3 的 Davenport–Schinzel 序列长度上界按奇偶分段，t=⌊(s−2)/2⌋，奇数情形指数多一个 log₂ α(n) 因子。三阶还有单独的下界。",
   "user": "lizaixi01",
   "issue": 10255,
-  "at": "2026-12-27T16:45:31Z"
+  "at": "2026-12-27T16:45:31Z",
+  "tries": 1,
+  "why": "三阶界分别见定理 thm_lambda3_lower 和三阶上界推论。序列禁形、反 Ackermann 函数与渐近误差可用自然数递推、有限序列及滤子表达。",
+  "claim": "设 α(n) 为反 Ackermann 函数，λ₃(n) 为 n 个不同符号上三阶 Davenport–Schinzel 序列的最大长度，则原文定理给出 λ₃(n) ≥ 2nα(n) − O(n)，相应三阶上界推论给出 λ₃(n) ≤ 2nα(n) + O(n√α(n))。",
+  "mathlib": [
+   "Asymptotics.IsBigO",
+   "Filter.atTop",
+   "Real.sqrt",
+   "Real",
+   "Nat"
+  ],
+  "decided_at": "2026-12-27T16:56:31Z"
+ },
+ {
+  "id": "math/9806037",
+  "title": "A Combinatorial Proof of Bass's Evaluations of the Ihara-Selberg Zeta Function for Graphs",
+  "year": 1998,
+  "field": "math.CO",
+  "status": "pending",
+  "topic": "graph",
+  "abstract": "We derive combinatorial proofs of the main two evaluations of the Ihara-Selberg Zeta function associated with a graph. We give three proofs of the first evaluation all based on the algebra of Lyndon words. In the third proof it is shown that the first evaluation is an immediate consequence of Amitsur's identity on the characteristic polynomial of a sum of matrices. The second evaluation of the Ihara-Selberg Zeta function is first derived by means of a sign-changing involution technique. Our second approach makes use of a short matrix-algebra argument.",
+  "note": "核对 v1 的 (1.2)、(1.3) 与 (6.2)。有限连通无向图每边给两个定向，T 是后继算子减反向算子。两种行列式给出同一素约化圈乘积。比较时需区分无向边数与有向边数，负指数可先清分母。",
+  "user": "lizaixi01",
+  "issue": 10256,
+  "at": "2026-12-27T16:58:53Z"
  }
 ]
