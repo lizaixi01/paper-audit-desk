@@ -52551,6 +52551,86 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_11": {
+   "original": "while $a^\\alpha$ and $b^\\alpha$ are zero whenever $s_\\alpha=0$. To satisfy these relations for undercomplete hidden layers ($N_2 < N_1, N_2 < N_3$), $a^\\alpha$ and $b^\\alpha$ can be nonzero for at most $N_2$ values of $\\alpha$. Since there are $\\textrm{rank}(\\sio)\\equiv r$ nonzero values of $s_\\alpha$, there are $\\begin{pmatrix} r \\\\ N_2\\end{pmatrix}$ families of fixed points. However, all of these fixed points are unstable, except for the one in which only the first $N_2$ strongest modes, i.e. $a^\\alpha$ and $b^\\alpha$ for $\\alpha=1,\\ldots,N_2$ are active.",
+   "plain": "任意 h<n，0<h≤正奇异值个数 r。按前句限制交叉项零，活动对角项等于正 sᵢ。活动指两向量至少一个非零，满容量族以恰 h 个正模式组成的支撑标记。活动数最多 h，可实现的满容量支撑共 r 选 h 个。不把连续的等价因子当作离散点数，也不把低秩驻点算作满容量族。"
+  },
+  "A10265.claim_13": {
+   "original": "Thus remarkably, the dynamics in \\eqref{a_dyn} has only saddle points and no non-global local minima \\cite{Baldi1989}.   In terms of the original synaptic variables $\\wa$ and $\\wb$, all globally stable fixed points satisfy \\beq \\wb \\wa = \\textstyle \\sum_{\\alpha=1}^{N_2} s_\\alpha u_\\alpha v_\\alpha^T. \\eeq … Hence when learning has converged, the network will represent the closest rank $N_2$ approximation to the true input-output correlation matrix.  In this work, we are interested in understanding the dynamical weight trajectories and learning time scales that lead to this final fixed point.",
+   "plain": "任意正交分解和局部极小因子。隐藏宽度正且小于两端，降序非负谱在 h 处严格分开，超出输出维补零。白化后的目标 U S Vᵀ，损失是平方 Frobenius 距离。端到端积等于保留前 h 个模式的重构且误差不大于任何同宽度竞争积。截断处并列时指定基的唯一性无保证，单列这一解释条件。"
+  },
+  "A10265.claim_27": {
+   "original": "Eqn. (\\ref{deep_dyn}) lets us study the dynamics of learning as depth limits to infinity. In particular, as $N_l\\rightarrow \\infty$ we have the dynamics \\beq \\tau \\ddt u = N_l u^2(s-u) \\label{inf_dyn} \\eeq",
+   "plain": "任意固定实 s 与正的模式强度 u。令 n 个权重的层数 n+1 趋无穷。对式 (15) 的 τ 倍速度再除总层数。极限为 u²(s−u)。按 (16) 的主项解释，保留 n/(n+1) 的差别。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_27",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_53": {
+   "original": "In Section 2 we state results on the optimal learning rate as a function of depth in a deep linear network, which we derive here. Starting from the decoupled initial conditions given in the main text, the dynamics arise from gradient descent on \\beq E(a_1,\\cdots,a_{N_l-1})=\\frac{1}{2\\tau}\\left(s - \\prod_{k=1}^{N_l-1}a_k\\right). \\eeq",
+   "plain": "任意 n≥2 个权重、正 τ 与正 s。对每个坐标，其他权重固定。式 (27) 使用未平方残差，动力学取 (14) 的下降方向。印出的能量应在各坐标产生同一负梯度流。取 n=2、τ=s=1、两权重全为 1，印式偏导 −1/2，所需偏导 0。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_53",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_64": {
+   "original": "The optimal learning rate $\\alpha$ is proportional to $1/\\lambda_1(a_{opt})$, and hence scales as \\beq \\alpha \\sim O\\left(\\frac{1}{N_ls^2}\\right) \\eeq for large $N_l$.",
+   "plain": "任意正比例系数 c、正 s 和 τ。存在 K>0 和整数 N，对所有 n≥N。速率按 c 除以上端点的 λ₁。绝对值≤K/((n+1)s²)。取 K=2cτ，阈值可依赖固定 s，未推断离散训练的精确最优率。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_64",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_68": {
+   "original": "In the main text we focused on orthogonal input correlations ($\\si=I$) for simplicity, and to draw out the main intuitions. However our analysis can be extended to input correlations with a very particular structure. Recall that we decompose the input output correlations using the SVD as $\\sio=\\ls \\sv \\rs^T$. We can generalize our solutions to allow input correlations of the form $\\si=\\rs D\\rs^T$. Intuitively, this condition requires the axes of variation in the input to coincide with the axes of variation in the input-output task, though the variances may differ. If we take $D=I$ then we recover the whitened case $\\si=I$, and if we take $D=\\Lambda$, then we can treat the autoencoding case. The final fixed points of the weights are given by the best rank $N_2$ approximation to $\\sio(\\si)^{-1}$. Making the same change of variables as in Eqn.~\\eqref{wbo_dyn} we now obtain",
+   "plain": "任意样本、与输入相关同基的 SVD 及全局训练极小点。0<h<两端宽度，D 正对角，s 非负降序。XXᵀ=VDVᵀ，YXᵀ=USVᵀ，Z=YXᵀ(XXᵀ)⁻¹。按未加权 Frobenius 读法，BA 到 Z 的距离应不大于任何同宽度竞争积的距离。取 X=diag(2,1)、Y=diag(3,2)、h=1。训练最优积到 Z 的平方距离为 4，竞争积为 9/4。加权距离不受此反例影响。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_68",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

@@ -2489,6 +2489,58 @@
      "why": "依赖奇围长 ≥2k+3 与边数上界的极值图论，需先形式化 odd girth 与简单的图计数；本版仅覆盖同类的 lem6，此条开放接力。"
     }
    ]
+  },
+  "A10265": {
+   "skipped": [
+    {
+     "label": "Orientation of the empirical diagonality criterion",
+     "why": "第 9 页图 5 中图只给 VΣVᵀ 的灰度子块。原文未指定“近似对角”的矩阵范数、容许阈值或所示坐标集合。改成精确对角会改变判断，也会掩盖转置方向的差别。"
+    },
+    {
+     "label": "Dependence of the Jacobian law (22) on input variance",
+     "why": "第 12–13 页式 (22) 在输出状态记输入导数，紧接着按旋转对称性预期只依赖 q。未指定初态是否先随机旋转、谱分布按什么随机性取样及极限中如何固定深度。对单个固定输入取谱与对球面平均不能互代。"
+    },
+    {
+     "label": "Figure 3 and the simulated learning delay",
+     "why": "第 5 页图 3 给七个模式和 100 次试验的标准差。没有每次半学习时间、翻转后生成的目标和相对延迟的数值容差。读像素无法还原逐次差值及标准差，式 (12) 单独检验。"
+    },
+    {
+     "label": "Figure 4 and MNIST depth experiment",
+     "why": "第 7–8 页图 4 与附录 C 给 15 个深度、20 个候选率、阈值 13000 和初强度 0.001。缺少各档逐率越阈迭代数和并列选择记录，无法忠实重建曲线极小值及趋平误差。深度列表另验。"
+    },
+    {
+     "label": "Figure 5 and the MNIST pretraining comparison",
+     "why": "第 9 页图 5 右与附录 F 比较随机起点和预训练起点，红线含预训练时间。缺逐步损失、预训练与微调的准确交接记录和比较误差，不能把曲线先后关系写成每一轮都更优。"
+    },
+    {
+     "label": "Figure 6A and initialization dependence",
+     "why": "第 10–11 页图 6A 的红线盖住绿线，图注蓝线为缩放均匀初始化，正文均方推导使用高斯。没有分开的逐深度耗时和误差，无法把覆盖关系当作数值相等或指定增长率。"
+    },
+    {
+     "label": "Figure 6B–C numerical spectra and non-normality",
+     "why": "图 6B、C 缺 500 次样本及完整分箱计数。原点箱被删除，图注 32%、94% 没有说明取整精度，无法反推精确箱数。长尾及高度非正规也没有数值判据，不能替换为单层谱律。"
+    },
+    {
+     "label": "Figure 7 and near-isometry",
+     "why": "第 13 页图 7 的 15 幅直方图横轴尺度不同，没有各箱原始频数或奇异值离 1 多近才算良好的阈值。改用所有奇异值严格等于 1 会改变非线性实验结论。"
+    },
+    {
+     "label": "Figure 8 empirical variance comparison",
+     "why": "图 8 右图以第 26 至 30 层平均与数值求根比较，未给各增益的原始样本、求根精度或匹配容差。有限深度经验平均不能直接等同于无限深不动点。"
+    },
+    {
+     "label": "Near balance after small random initialization",
+     "why": "第 9 页将小随机初始化后的平衡程度写为 C 近似正交，未指定随机律、预训练停止时刻或偏离正交的尺度。精确正交与按概率接近会给出不同的断言。"
+    },
+    {
+     "label": "Small imbalance under random initialization",
+     "why": "第 16 页最后以随机向量长度接近解释失衡小，未指定两向量的联合律、相对哪一种长度尺度以及多大概率才算小。不能从独立同分布或正态假设单方面补齐。"
+    },
+    {
+     "label": "Appendix D optimization and generalization evidence",
+     "why": "附录 D 汇集不同优化器、架构、训练集和泛化指标的已有实验，同时明确若干组合未测试。未定义共同对照集、性能阈值和汇总统计，难以把这组文献判断忠实变成单一全称不等式。"
+    }
+   ]
   }
  },
  "claims": {
@@ -50442,6 +50494,32 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_12": {
+   "original": "while $a^\\alpha$ and $b^\\alpha$ are zero whenever $s_\\alpha=0$. To satisfy these relations for undercomplete hidden layers ($N_2 < N_1, N_2 < N_3$), $a^\\alpha$ and $b^\\alpha$ can be nonzero for at most $N_2$ values of $\\alpha$. Since there are $\\textrm{rank}(\\sio)\\equiv r$ nonzero values of $s_\\alpha$, there are $\\begin{pmatrix} r \\\\ N_2\\end{pmatrix}$ families of fixed points. However, all of these fixed points are unstable, except for the one in which only the first $N_2$ strongest modes, i.e. $a^\\alpha$ and $b^\\alpha$ for $\\alpha=1,\\ldots,N_2$ are active. Thus remarkably, the dynamics in \\eqref{a_dyn} has only saddle points and no non-global local minima \\cite{Baldi1989}.   In terms of the original synaptic variables $\\wa$ and $\\wb$, all globally stable fixed points satisfy",
+   "plain": "任意矩形对角目标和驻点。0<h<输入、输出两宽度，任意半径 r>0。用两因子平方距离之和小于 r² 表示邻域。驻点为全局极小或每个邻域兼有更高与更低损失。鞍点允许退化，不要求 Hessian 严格负特征值。"
+  },
+  "A10265.claim_47": {
+   "original": "Thus $\\theta$ parametrizes the dynamically invariant manifolds $a^2-b^2=\\pm c_0$. For any $c_0$ and $\\theta$, this coordinate system covers the region $a+b>0$, which is the basin of attraction of the upper right component of the hyperbola $ab=s$. A symmetric situation exists for $a+b<0$, which is attracted to the lower left component of $ab=s$. We use $\\theta$ as a coordinate to follow the dynamics of the product $ab$, and using the relations $ab=c_0 \\sinh \\theta$ and $a^2+b^2=c_0\\cosh \\theta$, we obtain \\beq \\tau \\frac{d\\theta}{dt}=s-c_0 \\sinh \\theta. \\eeq",
+   "plain": "任意正 τ、s、c 及满足双曲分支和式 (8) 的速度。用 da=bω/2、db=aω/2 表示角速度。θ 按半角坐标定义。印版 (25) 要求 τω=s−c sinh θ。取 τ=s=c=1、θ=0、(a,b)=(1,0)，速度 (0,1) 给 ω=2，右端为 1。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_47",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_51": {
+   "original": "Here $t$ is the amount of time it takes to travel from $\\theta_0$ to $\\theta_f$ along the hyperbola $a^2-b^2=\\pm c_0$. The fixed point lies at $\\theta = \\sinh^{-1}s/c_0$, but the dynamics cannot reach the fixed point in finite time. Therefore we introduce a cutoff $\\epsilon$ to mark the endpoint of learning, so that $\\theta_f$ obeys $\\sinh \\theta_f=(1-\\epsilon)s/c_0$ (i.e. $ab$ is close to $s$ by a factor $1-\\epsilon$). We can then average over the initial conditions $c_0$ and $\\theta_0$ to obtain the expected learning time of an input-output relation that has  a correlation strength $s$. Rather than doing this, it is easier to obtain a rough estimate of the timescale of learning under the assumption that the initial weights are small, so that $c_0$ and $\\theta_0$ are close to $0$. In this case $t=O(\\tau/s)$ (with a weak logarithmic dependence on the cutoff (i.e. $\\ln(1/\\epsilon)$). This modestly generalizes the result given in the main text: the timescale of learning of each input-output mode $\\alpha$ of the correlation matrix $\\sio$ is inversely proportional to the correlation strength $s_\\alpha$ of the mode even when $a$ and $b$ differ slightly, i.e., $c_0$ small. This is not an unreasonable limit for random initial conditions because $|c_0|=|a \\cdot a - b \\cdot b|$ where $a$ and $b$ are random vectors of $N_2$ synaptic weights into and out of the hidden units. Thus we expect the lengths of the two random vectors to be approximately equal and therefore $c_0$ will be small relative to the length of each vector.",
+   "plain": "存在正比值上限，每个固定小比值 r=c/s 有 C、δ>0。所有正 τ、s，初角绝对值及正 ε 小于 δ，ε<1，起点在末点前。时间按式 (26) 从初角积至 arsinh((1−ε)s/c)。绝对值至多 C(τ/s)(1+log(1/ε))。常数允许依赖无量纲初始不平衡比，不假设随 c/s 趋零仍一致。"
   }
  }
 }

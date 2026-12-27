@@ -51663,6 +51663,114 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_1": {
+   "original": "Here we provide an exact analytical theory of learning in deep linear neural networks that quantitatively answers these questions for this restricted setting. Because of its linearity, the input-output map of a deep linear network can always be rewritten as a shallow network. In this sense, a linear network does not gain expressive power from depth, and hence will underfit and perform poorly on complex real world problems. But while it lacks this important aspect of practical deep learning systems, a deep linear network can nonetheless exhibit highly nonlinear learning dynamics, and these dynamics change with increasing depth. Indeed, the training error, as a function of the network weights, is non-convex, and gradient descent dynamics on this non-convex error surface exhibits a subtle interplay between different weights across multiple layers of the network.  Hence deep linear networks provide an important starting point for understanding deep learning dynamics. … We begin by analyzing learning in a three layer network (input, hidden, and output) with linear activation functions (Fig \\ref{network_fig}).  We let $N_i$ be the number of neurons in layer $i$.  The input-output map of the network is $y=\\wb \\wa x$.",
+   "plain": "任意有限输入输出宽度及其间实线性映射。存在一个矩阵对所有输入同时有效。无偏置线性层的复合仍为线性，取标准基矩阵。整个映射可写成单个矩阵乘向量。未主张有瓶颈的结构能实现任意秩。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_5": {
+   "original": "Because we have assumed orthogonal input representations ($\\si = I$), the input-output correlation matrix contains all of the information about the dataset used in learning, and it plays a pivotal role in the learning dynamics. We consider its singular value decomposition (SVD) \\beq \\sio = \\ls \\sv \\rs^T = \\textstyle \\sum_{\\alpha=1}^{N_1} s_\\alpha u_\\alpha v_\\alpha^T, \\label{eq_svd} \\eeq which will be central in our analysis.  Here $\\rs$ is an $N_1 \\times N_1$ orthogonal matrix whose columns contain \\textit{input-analyzing} singular vectors $v_\\alpha$ that reflect independent modes of variation in the input, $\\ls$ is an $N_3 \\times N_3$ orthogonal matrix whose columns  contain \\textit{output-analyzing} singular vectors $u_\\alpha$ that reflect independent modes of variation in the output, and $\\sv$ is an $N_3 \\times N_1$ matrix whose only nonzero elements are on the diagonal; these elements are the singular values $s_\\alpha,\\alpha=1,\\ldots,N_1$ ordered so that $s_1 \\geq s_2 \\geq \\cdots\\geq s_{N_1}$.",
+   "plain": "对任意两正交基和非负降序奇异值。超出输出维的值为零，对全部行列。矩形 S 只在公共对角线上取 s。USVᵀ 的每个元素是印出的左右模式乘积加权和。给定分解后展开式 (3)，不要求零空间基唯一。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_23": {
+   "original": "In a linear neural network with $N_l$ layers and hence $N_l-1$ weight matrices indexed by $W^l, l=1,\\cdots,N_l-1$, the gradient descent dynamics can be written as \\beq \\tau \\ddt W^l = \\left(\\prod_{i=l+1}^{N_l-1} W^i\\right)^T\\left[\\sio - \\left(\\prod_{i=1}^{N_l-1}W^i\\right) \\si \\right]\\left(\\prod_{i=1}^{l-1}W^{i}\\right)^T, \\label{multilayer_dyn} \\eeq where $\\prod_{i=a}^b W^{i} = W^bW^{(b-1)}\\cdots W^{(a-1)}W^{a}$ with the special case that $\\prod_{i=a}^b W^{i} = I$, the identity, if $a > b$.",
+   "plain": "任意样本和一层权重 W、上下游矩阵 L、C 及方向 D。允许不同宽度，零扰动处取导数。端到端积 LWC，相关残差 J=YXᵀ−LWCXXᵀ。平方损失对 W 的方向导数为 −2 倍 LᵀJCᵀ 与 D 的内积。保留原式的乘积次序，空的一端取单位矩阵。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_33": {
+   "original": "During the pretraining phase, the input-output correlation matrix $\\sio_{\\textrm{pre}}$ is simply the input correlation matrix $\\si$. Hence the SVD of $\\sio_{\\textrm{pre}}$ is PCA on the input correlation matrix, since $\\sio_{\\textrm{pre}}=\\si = Q\\Lambda Q^T$, where $Q$ are eigenvectors of $\\si$ and $\\Lambda$ is a diagonal matrix of variances. Our analysis of the learning dynamics in Section \\ref{learn_dyn_orthog_sec} does not directly apply, because here the input correlation matrix is not white. In Supplementary Appendix \\ref{supp_learn_corr} we generalize our results to handle this case. During pretraining, the weights approach $\\wb \\wa = \\sio(\\sio)^{-1},$ but since they do not reach the fixed point in finite time, they will end at $\\wb\\wa=Q M Q^T$ where $M$ is a diagonal matrix that is approaching the identity matrix during learning. Hence in general, $\\wb=QM^{1/2}C^{-1}$ and $\\wa=CM^{1/2}Q^T$ where $C$ is any invertible matrix. When starting from small random weights, though, each weight matrix will end up with a roughly balanced contribution to the overall map. This corresponds to having $C\\approx R_2$ where $R_2$ is orthogonal. Hence at the end of the pretraining phase, the input-to-hidden mapping will be $\\wa = R_2M^{1/2}Q^T$ where $R_2$ is an arbitrary orthogonal matrix.",
+   "plain": "任意正交 Q、对角 F 及可逆 C。三者为同阶实方阵，行列式非零限于 C。F 代表 M 的对角平方根。QM½C⁻¹ 与 CM½Qᵀ 之积为 QMQᵀ。检验参数化的乘积等式，F 本身无需可逆。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_66": {
+   "original": "Hence the difference is \\beq t_\\infty-t_3 = \\frac{cs}{u_0}-\\frac{cs}{u_f} \\approx \\frac{cs}{\\epsilon} \\eeq where the final approximation is for $u_0=\\epsilon,u_f=s-\\epsilon$, and $\\epsilon$ small. Thus very deep networks incur only a finite delay relative to shallow networks.",
+   "plain": "所有正 c、s 及合法截止区间。0<x<y<s，另取 x=ε、y=s−ε，ε 从右趋零。深层极限时间减三层时间。差为 cs/x−cs/y，与 cs/ε 的比值趋 1。固定截止的有限延迟不等于令截止趋零后保持有界。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_66",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_72": {
+   "original": "This map from input to output variance is numerically computed for $g=1$ and $\\phi(x) = \\tanh(x)$ in Fig. \\ref{nonlin_dyn}, left (other values of $g$ yield a simple multiplicative scaling of this map).  This recursion relation has a stable fixed point $q^\\infty(g)$ obtained by solving the nonlinear fixed point equation \\begin{equation} q^{\\infty} = g^2 \\, \\int \\mathcal{D}z \\,\\phi \\big(\\sqrt{q^{\\infty}} z \\big)^2. \\label{eq:qfixed} \\end{equation}",
+   "plain": "任意实 g、非负 q 和使被积函数可积的激活。对输入 q 固定计算高斯积分。记 (48) 右端为 F_g(q)。F_g=g²F₁ 且不动点条件等价于 (49)。核查缩放和不动点方程，稳定性在下一条。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_72",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

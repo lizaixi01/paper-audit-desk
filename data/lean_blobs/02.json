@@ -54086,6 +54086,108 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_2": {
+   "original": "Here we provide an exact analytical theory of learning in deep linear neural networks that quantitatively answers these questions for this restricted setting. Because of its linearity, the input-output map of a deep linear network can always be rewritten as a shallow network. In this sense, a linear network does not gain expressive power from depth, and hence will underfit and perform poorly on complex real world problems. But while it lacks this important aspect of practical deep learning systems, a deep linear network can nonetheless exhibit highly nonlinear learning dynamics, and these dynamics change with increasing depth. Indeed, the training error, as a function of the network weights, is non-convex, and gradient descent dynamics on this non-convex error surface exhibits a subtle interplay between different weights across multiple layers of the network.  Hence deep linear networks provide an important starting point for understanding deep learning dynamics. … We begin by analyzing learning in a three layer network (input, hidden, and output) with linear activation functions (Fig \\ref{network_fig}).  We let $N_i$ be the number of neurons in layer $i$.  The input-output map of the network is $y=\\wb \\wa x$. We wish to train the network to learn a particular input-output map from a set of $P$ training examples $\\left\\{x^\\mu,y^\\mu\\right\\}, \\mu=1,\\ldots, P$.  Training is accomplished via gradient descent on the squared error $\\sum_{\\mu=1}^P\\left\\| y^\\mu - \\wb \\wa x^\\mu\\right\\|^2$ between the desired feature output, and the network's feature output. This gradient descent procedure yields the batch learning rule",
+   "plain": "任意非零数据矩阵 X、输出 Y 及非空隐藏层和输出层。在两因子的整个实向量空间上。损失是 Y 与 BAX 之差的平方和。对 A、B 联合不凸。排除所有输入为零所致的常数函数。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_15": {
+   "original": "Thus our ability to decouple the connectivity modes yields a dramatically simplified two dimensional nonlinear system.  These equations can by solved by noting that they arise from gradient descent on the error, \\beq E(a,b)= \\textstyle \\frac{1}{2\\tau}(s-ab)^2. \\label{ab_2en} \\eeq",
+   "plain": "任意标量 a、b、s 和速度。τ>0，分别对一坐标求偏导。能量 (s−ab)²/(2τ)。式 (8) 当且仅当两偏导为两速度的相反数。另一坐标始终固定。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_24": {
+   "original": "To describe the initial conditions, we suppose that there are $N_l$ orthogonal matrices $R_l$ that diagonalize the starting weight matrices, that is, $R_{l+1}^TW_l(0)R_l = D_l$ for all $l$, with the special case that $R_1= \\rs$ and $R_{N_l} = \\ls$. This requirement essentially demands that the output singular vectors of layer $l$ be the input singular vectors of the next layer $l+1$, so that a change in mode strength at any layer propagates to the output without mixing into other modes. We note that this formulation does not restrict hidden layer size; each hidden layer can be of a different size, and may be undercomplete or overcomplete. Making the change of variables $W_l = R_{l+1} \\overline W_l R_{l}^T$ along with the assumption that $\\si = I$ leads to a set of decoupled connectivity modes that evolve independently of each other.   In analogy to the simplification occurring in the three layer network from \\eqref{wb_avg} to \\eqref{ab_dyn}, each connectivity mode in the $N_l$ layered network can be described by $N_l-1$ scalars $a^1,\\dots,a^{N_l-1}$, whose dynamics obeys gradient descent on the energy function (the analog of \\eqref{ab_2en}), \\beq E(a_1,\\cdots,a_{N_l-1})=\\frac{1}{2\\tau}\\left(s-\\prod_{i=1}^{N_l-1} a_i\\right)^2. \\eeq",
+   "plain": "任意中间层 W、上游 C、下游 L 和四个正交基。三块是矩形对角，公共模式编号一致，τ>0。首尾用 V、U，邻层共享 R、Q，将白化梯度变回当前层坐标。变换场仍对角，每个条目为 LC(s−LWC)，除 τ 即式 (14) 的负偏导。L、C 分别表示其余两段积，支持不同层宽及单位积。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_39": {
+   "original": "The answer lies in the eigenvalue and singular value spectra of products of Gaussian versus orthgonal random matrices. While a single random orthogonal matrix has eigenvalue spectra lying exactly on the unit circle in the complex plane (Fig. \\ref{dynamic_crit}A right), the eigenvalue spectra of random Gaussian matrices, whose elements have variance $1/N$, form a uniform distribution on a solid disk of radius 1 the complex plane (Fig. \\ref{dynamic_crit}C left).  Moreover the singular values of an orthogonal matrix are all exactly $1$, while the squared singular values of a scaled Gaussian random matrix have the well known Marcenko-Pasteur distribution, with a nontrivial spread even as $N \\rightarrow \\infty$,  (Fig. \\ref{dynamic_crit}B left shows the distribution of singular values themselves).  Now consider a product of these matrices across all $N_l$ layers, representing the total end to end propagation of activity across a deep linear network:",
+   "plain": "任意独立中心高斯方阵律列，方差 1/n。任意有界连续实值测试函数，所有正偏差阈值，n 趋无穷。以复特征多项式根多重集的平均定义经验谱。W 的经验谱依概率趋向单位圆盘均匀律，WᵀW 趋向 (0,4) 上密度 √((4−t)/t)/(2π) 的律。后者针对平方奇异值，未把图中的有限样本当极限定理。"
+  },
+  "A10265.claim_42": {
+   "original": "We have shown above that deep random orthogonal linear networks achieve perfect dynamical isometry. Here we show that nonlinear versions of these networks can also achieve good dynamical isometry properties.  Consider the nonlinear feedforward dynamics \\begin{equation} x^{l+1}_i = \\sum_j \\, g \\, W^{(l+1,l)}_{ij} \\, \\phi (x^l_j), \\label{eq:ffnldyn} \\end{equation} where $x^l_i$ denotes the activity of neuron $i$ in layer $l$, $W^{(l+1,l)}_{ij}$ is a random orthogonal connectivity matrix from layer $l$ to $l+1$, $g$ is a scalar gain factor, and $\\phi(x)$ is any nonlinearity that saturates as $x \\rightarrow \\pm \\infty$.  We show in Supplementary appendix \\ref{nonlin_orth_dyn} that there exists a critical value $g_c$ of the gain $g$ such that if $g < g_c$, activity will decay away to zero as it propagates through the layers, while if $g > g_c$, the strong linear positive gain will combat the damping due to the saturating nonlinearity, and activity will propagate indefinitely without decay, no matter how deep the network is.  When the nonlinearity is odd ($\\phi(x) = -\\phi(-x)$), so that the mean activity in each layer is approximately $0$, these dynamical properties can be quantitatively captured by the neural population variance in layer $l$, \\begin{equation} q^{l} \\equiv \\frac{1}{N} \\sum_{i=1}^N (x^l_i)^2. \\label{eq:ql} \\end{equation} Thus $\\lim_{l\\rightarrow\\infty} q^l \\rightarrow 0$ for $g < g_c$ and  $\\lim_{l\\rightarrow\\infty} q^l \\rightarrow q^{\\infty}(g) > 0$ for $g > g_c$.  When $\\phi(x) = \\tanh(x)$, we compute $g_c = 1$ and numerically compute $q^{\\infty}(g)$ in Fig. \\ref{nonlin_dyn} in Supplementary appendix \\ref{nonlin_orth_dyn}. Thus these nonlinear feedforward networks exhibit a phase-transition at the critical gain; above the critical gain, infinitely deep networks exhibit chaotic percolating activity propagation, so we call the critical gain $g_c$ the edge of chaos, in analogy with terminology for recurrent networks.",
+   "plain": "任一连续奇饱和函数，两端极限为 ±a，a>0。存在正临界增益，任意正初始二阶矩，考察正增益临界两侧。按附录 G 用高斯均场算子迭代。低增益趋零，高增益趋于依赖增益的同一正值。仅解释第 12 页奇函数下的 q 极限，对临界点本身未加断言。"
+  },
+  "A10265.claim_44": {
+   "original": "In Section 1.3 of the main text we treat the dynamics of learning in three layer networks where mode strengths in each layer are equal, i.e, $a=b$, a reasonable limit when starting with small random initial conditions. More generally, though, we are interested in how long it takes for $ab$ to approach $s$ from any given initial condition. To access this, given the hyperbolic nature of the dynamics, it is useful to make the hyperbolic change of coordinates, \\beqr a=\\sqrt{c_0} \\cosh \\frac{\\theta}{2} \\quad b=\\sqrt{c_0}\\sinh\\frac{\\theta}{2} \\quad \\textrm{for} ~~a^2>b^2 \\\\ a=\\sqrt{c_0} \\sinh \\frac{\\theta}{2} \\quad b=\\sqrt{c_0}\\cosh\\frac{\\theta}{2} \\quad \\textrm{for} ~~a^2<b^2. \\eeqr Thus $\\theta$ parametrizes the dynamically invariant manifolds $a^2-b^2=\\pm c_0$. For any $c_0$ and $\\theta$, this coordinate system covers the region $a+b>0$, which is the basin of attraction of the upper right component of the hyperbola $ab=s$. A symmetric situation exists for $a+b<0$, which is attracted to the lower left component of $ab=s$. We use $\\theta$ as a coordinate to follow the dynamics of the product $ab$, and using the relations $ab=c_0 \\sinh \\theta$ and $a^2+b^2=c_0\\cosh \\theta$, we obtain",
+   "plain": "任意 c>0、θ 及任意不等模的 (a,b)。在 a+b>0 的半平面，排除 a²=b²。较大分量 √c cosh(θ/2)，另一个 √c sinh(θ/2)，也允许交换。两支的平方差为 ±c，和为正，反向均存在参数。对称支由正文另解，不能把 c=0 代入本坐标。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_44",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_49": {
+   "original": "Here $t$ is the amount of time it takes to travel from $\\theta_0$ to $\\theta_f$ along the hyperbola $a^2-b^2=\\pm c_0$. The fixed point lies at $\\theta = \\sinh^{-1}s/c_0$, but the dynamics cannot reach the fixed point in finite time. Therefore we introduce a cutoff $\\epsilon$ to mark the endpoint of learning, so that $\\theta_f$ obeys $\\sinh \\theta_f=(1-\\epsilon)s/c_0$ (i.e. $ab$ is close to $s$ by a factor $1-\\epsilon$). We can then average over the initial conditions $c_0$ and $\\theta_0$ to obtain the expected learning time of an input-output relation that has  a correlation strength $s$. Rather than doing this, it is easier to obtain a rough estimate of the timescale of learning",
+   "plain": "所有正 τ、s、c 及印版 (25) 的解。初角不等于平衡角，对每个有限 t≥0。零点取 arsinh(s/c)。右端仅在该角为零且非平衡解不能在有限时间达到。专指 (25)，未混入式 (8) 的另一平衡点。"
+  },
+  "A10265.claim_54": {
+   "original": "Hence for each $a_i$ we have \\beq \\frac{\\partial E}{\\partial a_i} = -\\frac{1}{\\tau}\\left(s - \\prod_{k=1}^{N_l-1}a_k\\right)\\left( \\prod_{k\\neq i}^{N_l-1}a_k\\right) \\equiv f(a_i) \\eeq",
+   "plain": "任意 n≥2、权重向量与正 τ、s。所有坐标 i，求 (27) 的一阶偏导。P 为全乘积，Pᵢ 为去 i 乘积。式 (28) 写作 −(s−P)Pᵢ/τ。两权重及 τ、s 全为 1 时两侧为 −1/2 与 0。正文的平方能量会给出 (28)。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_54",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

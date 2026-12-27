@@ -52781,6 +52781,96 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_9": {
+   "original": "The fixed point structure of gradient descent learning in linear networks was worked out in \\cite{Baldi1989}.  In the language of the connectivity modes, a necessary condition for a fixed point is $a^\\alpha \\cdot b^\\beta = s_\\alpha \\delta_{\\alpha\\beta}$, while $a^\\alpha$ and $b^\\alpha$ are zero whenever $s_\\alpha=0$. To satisfy these relations for undercomplete hidden layers ($N_2 < N_1, N_2 < N_3$), $a^\\alpha$ and $b^\\alpha$ can be nonzero for at most $N_2$ values of $\\alpha$. Since there are $\\textrm{rank}(\\sio)\\equiv r$ nonzero values of $s_\\alpha$, there are $\\begin{pmatrix} r \\\\ N_2\\end{pmatrix}$ families of fixed points. However, all of these fixed points are unstable, except for the one in which only the first $N_2$ strongest modes, i.e. $a^\\alpha$ and $b^\\alpha$ for $\\alpha=1,\\ldots,N_2$ are active.",
+   "plain": "正隐藏宽度、非负降序 s 和任一驻点。按原句对全部 i、j 取值。驻点指式 (4) 的两场都为零。要求 (BA)ⱼᵢ=sᵢδᵢⱼ。s=(2,1)、A=(2,0)、B=(1,0)ᵀ 是驻点，第二模式未激活。若仅指活动模式，本反例不适用。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_10": {
+   "original": "The fixed point structure of gradient descent learning in linear networks was worked out in \\cite{Baldi1989}.  In the language of the connectivity modes, a necessary condition for a fixed point is $a^\\alpha \\cdot b^\\beta = s_\\alpha \\delta_{\\alpha\\beta}$, while $a^\\alpha$ and $b^\\alpha$ are zero whenever $s_\\alpha=0$. To satisfy these relations for undercomplete hidden layers ($N_2 < N_1, N_2 < N_3$), $a^\\alpha$ and $b^\\alpha$ can be nonzero for at most $N_2$ values of $\\alpha$. Since there are $\\textrm{rank}(\\sio)\\equiv r$ nonzero values of $s_\\alpha$, there are $\\begin{pmatrix} r \\\\ N_2\\end{pmatrix}$ families of fixed points. However, all of these fixed points are unstable, except for the one in which only the first $N_2$ strongest modes, i.e. $a^\\alpha$ and $b^\\alpha$ for $\\alpha=1,\\ldots,N_2$ are active.",
+   "plain": "任意非负降序 s 和两场为零的权重。隐藏宽度为正，任一 sᵢ=0。模式由 A 的列与 B 的行组成。二者每一坐标都必须为零。一维 s=0、A=1、B=0 已全局拟合但输入列非零。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_40": {
+   "original": "The answer lies in the eigenvalue and singular value spectra of products of Gaussian versus orthgonal random matrices. While a single random orthogonal matrix has eigenvalue spectra lying exactly on the unit circle in the complex plane (Fig. \\ref{dynamic_crit}A right), the eigenvalue spectra of random Gaussian matrices, whose elements have variance $1/N$, form a uniform distribution on a solid disk of radius 1 the complex plane (Fig. \\ref{dynamic_crit}C left).  Moreover the singular values of an orthogonal matrix are all exactly $1$, while the squared singular values of a scaled Gaussian random matrix have the well known Marcenko-Pasteur distribution, with a nontrivial spread even as $N \\rightarrow \\infty$,  (Fig. \\ref{dynamic_crit}B left shows the distribution of singular values themselves).  Now consider a product of these matrices across all $N_l$ layers, representing the total end to end propagation of activity across a deep linear network: \\begin{equation} W_{\\text{Tot}} = \\prod_{i=1}^{N_l-1} W^{(i+1,i)}. \\label{eq:Wtot} \\end{equation} Due to the random choice of weights in each layer, $W_{\\text{Tot}}$ is itself a random matrix. On average, it preserves the norm of a typical vector $v$ no matter whether the matrices in each layer are Gaussian or orthogonal.  However, the singular value spectra of $W_{\\text{Tot}}$ differ markedly in the two cases.  Under random orthogonal initilization in each layer, $W_{\\text{Tot}}$ is itself an orthogonal matrix and therefore has {\\it all} singular values equal to $1$.  However, under random Gaussian initialization in each layer, there is as of yet no complete theoretical characterization of the singular value distribution of $W_{\\text{Tot}}$. We have computed it numerically as a function of different depths in Fig. \\ref{dynamic_crit}B, and we find that it develops a highly kurtotic nature as the depth increases. Most of the singular values become vanishingly small, while a long tail of very large singular values remain. Thus $W_{\\text{Tot}}$ preserves the norm of a typical, randomly chosen vector $v$, but in a highly anisotropic manner, by strongly amplifying the projection of $v$ onto a very small subset of singular vectors and attenuating $v$ in all other directions.  Intuitively $W_{\\text{Tot}}$, as well as the linear operator $W_{\\text{Tot}}^T$ that would be closely related to backpropagation of gradients to early layers, act as amplifying projection operators at large depth $N_l$. In contrast, all of the eigenvalues of $W_{\\text{Tot}}$ in the scaled Gaussian case concentrate closer to the origin as depth increases.  This discrepancy between the behavior of the eigenvalues and singular values of $W_{\\text{Tot}}$, a phenomenon that could occur only if the eigenvectors of $W_{\\text{Tot}}$ are highly non-orthogonal, reflects the highly non-normal nature of products of random Gaussian matrices (a non-normal matrix is by definition a matrix whose eigenvectors are non-orthogonal).",
+   "plain": "正宽度，任意有限层列和任意输入向量。每层为正交变换或满足第 10 页二阶矩的独立层。逐层嵌套期望表示独立抽样，也允许逐个固定正交因子。端到端输出平方长度的均值等于输入平方长度。按正文给出的二次型理解平均保范，未推出所有方向近似保范。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_40",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_60": {
+   "original": "One eigenvector is $v_1=[1 1 \\cdots 1]^T$ with eigenvalue $\\lambda_1 = h + (N_l-2)g$, or \\beqr \\lambda_1 = (2N_l-3)\\frac{1}{\\tau}a^{2N_l-4} - (N_l-2)\\frac{1}{\\tau}sa^{N_l-3}. \\label{lambda} \\eeqr",
+   "plain": "任意 n≥2、正 s、τ 和共同权重 a。所有行，全 1 向量非零。对 (36) 计算矩阵向量积。特征值为 h+(n−1)g，即 ((2n−1)a^(2n−2)−(n−1)sa^(n−2))/τ。该方向的特征值未必是任意位置的最大特征值。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_60",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_70": {
+   "original": "We can derive a simple, analytical recursion relation for the propagation of neural population variance $q^l$, defined in \\eqref{eq:ql}, across layers $l$ under the nonlinear dynamics \\eqref{eq:ffnldyn}.  We have \\begin{equation} q^{l+1} = \\frac{1}{N} \\sum_{i=1}^N (x^{l+1}_i)^2 = g^2 \\frac{1}{N} \\sum_{i=1}^N \\phi(x^{l}_i)^2, \\end{equation} due to the dynamics in \\eqref{eq:ffnldyn} and the orthogonality of $W^{(l+1,l)}$.  Now we know that by definition, the layer $l$ population $x^l_i$ has normalized variance $q^l$.  If we further assume that the distribution of activity across neurons in layer $l$ is well approximated by a Gaussian distribution, we can replace the sum over neurons $i$ with an integral over a zero mean unit variance Gaussian variable $z$:",
+   "plain": "任意 n>0、正交 W、实增益、激活函数和输入向量。有限宽，按坐标先激活。输出 gWφ(x)，q 为坐标平方的平均。输出 q 等于 g² 乘激活值平方平均。不必把有限样本均值设为零。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_70",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
