@@ -91,6 +91,22 @@ class PreparedScreens(unittest.TestCase):
             batch = desk.sweep(None, lane='fast')
         self.assertEqual([v['issue'] for v in batch['results']], [5])
 
+    def test_billing_backoff_counts_rounds_and_expires_without_new_calls(self):
+        now = time.time()
+
+        def fail(age):
+            return dict(at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(now-age)),
+                        fails={'peer': {'HTTP 402': 3}, 'pirten': {'HTTP 402': 1}})
+
+        self.assertFalse(desk.billing_pauses([fail(1), fail(1)], now))
+        self.assertFalse(desk.billing_pauses([fail(7200), fail(5)], now))
+        rows = [fail(4500), fail(3500), fail(2500), fail(900), fail(1)]
+        for n, window in ((2, 600), (3, 1200), (4, 2400), (5, 3600)):
+            self.assertEqual(desk.billing_pauses(rows[-n:], now + window - 3), {'peer'})
+            self.assertFalse(desk.billing_pauses(rows[-n:] + [dict(at=fail(0)['at'])], now + window))
+        self.assertFalse(desk.billing_pauses(rows + [dict(fail(0), calls={'peer': 1})], now))
+        self.assertFalse(desk.billing_pauses(rows + [dict(fail(0), fails={'peer': {'HTTP 429': 2}})], now))
+
     def test_same_limits_for_queue_and_saved_answers(self):
         with patch.dict(os.environ, FREE_API_KEY='test-only'), \
                 patch.object(desk, 'llm', return_value=json.dumps(self.reply)), \

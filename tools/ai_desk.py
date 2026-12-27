@@ -218,26 +218,38 @@ def _count_tokens(provider, base_url, reply):
 
 
 def billing_pauses(rows, now):
-    """最近 10 分钟有两轮余额不足才暂停。一次失败仍可立即恢复，成功过就重新计数。"""
-    pending, paused, seen = set(PROVIDERS) - {'pirten'}, set(), set()
+    """连续欠费按 10、20、40、60 分钟退避。只有真正的探测能续期，成功就清零。"""
+    pending, paused = set(PROVIDERS) - {'pirten'}, set()
+    hits = {}
     for row in reversed(rows):
         try:
             at = datetime.fromisoformat(row['at'].replace('Z', '+00:00')).timestamp()
         except (KeyError, ValueError, TypeError, AttributeError):
             continue
-        if not 0 <= now - at < 600:
+        if not 0 <= now - at < 4 * 3600:
+            continue
+        calls, fails = row.get('calls') or {}, row.get('fails') or {}
+        if not isinstance(calls, dict) or not isinstance(fails, dict):
             continue
         for provider in list(pending):
-            failed = (row.get('fails') or {}).get(provider) or {}
-            if (row.get('calls') or {}).get(provider) or (failed and not failed.get('HTTP 402')):
+            failed = fails.get(provider) or {}
+            if calls.get(provider) or not isinstance(failed, dict) or (failed and not failed.get('HTTP 402')):
                 pending.remove(provider)
             elif failed.get('HTTP 402'):
-                if provider in seen:
-                    paused.add(provider)
+                # 同一秒的分片只算一轮。长时间没探测过，下一次按首次失败处理。
+                times = hits.setdefault(provider, [])
+                if times and times[-1] - at > 90 * 60:
                     pending.remove(provider)
-                seen.add(provider)
+                    continue
+                if not times or at < times[-1]:
+                    times.append(at)
+                if len(times) == 5:
+                    pending.remove(provider)
         if not pending:
             break
+    for provider, times in hits.items():
+        if len(times) >= 2 and now - times[0] < (600, 1200, 2400, 3600)[len(times) - 2]:
+            paused.add(provider)
     return paused
 
 
@@ -287,7 +299,13 @@ def call(provider, prompt, effort='high'):
     if provider == 'pirten':
         deadline = getattr(_TLS, 'deadline', None)
         if deadline:
-            timeout = min(timeout, deadline - time.time())
+            left = deadline - time.time()
+            if pirten.proof_target():
+                # 等价证明的末尾留给独立核验与落盘。最后两分钟不再开一轮编程。
+                if left < 120:
+                    raise pirten.Deferred('已到本轮时长上限，剩余时间留给证明核验')
+                left -= 45
+            timeout = min(timeout, left)
             if timeout <= 0:
                 raise TimeoutError('已到本轮时长上限')
         with CALLS_LOCK:
@@ -295,6 +313,8 @@ def call(provider, prompt, effort='high'):
                 raise RuntimeError('没有可用的模型渠道：Pirten 冷却中')
         try:
             text, usage = pirten.complete(prompt, model=provider_model(provider), effort=effort, timeout=timeout)
+        except pirten.Deferred:
+            raise
         except RuntimeError as e:
             with CALLS_LOCK:
                 if any(code in str(e) for code in ('HTTP 401', 'HTTP 402', 'HTTP 403')):
@@ -487,6 +507,11 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
                 return None, False
             _TLS.last_call = dict(provider=p, model=provider_model(p))
             return text, True
+        except pirten.Deferred as e:
+            last_err = e
+            with CALLS_LOCK:
+                CALLS['pirten_deferred'] = CALLS.get('pirten_deferred', 0) + 1
+            return None, False
         except Exception as e:  # noqa: BLE001
             last_err = e
             with CALLS_LOCK:
@@ -494,6 +519,8 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
                 why = FAILS.setdefault(p, {})
                 k = fail_reason(e, profile)
                 why[k] = why.get(k, 0) + 1
+            if isinstance(e, pirten.CheckedBeforeTimeout):
+                raise  # 计入超时，检查同一目标的存稿前禁止重发
             return None, False
         finally:
             sem.release()
@@ -2192,6 +2219,8 @@ def retry_chain(asks, make, check, attempts=ATTEMPTS, feedback=''):
             break
         try:
             last = retry(lambda fb: ask(make(fb)), check, attempts=attempts, feedback=feedback)
+        except pirten.CheckedBeforeTimeout:
+            raise
         except Exception as e:  # noqa: BLE001
             last = dict(ok=False, errors=[f'模型出错：{str(e)[:200]}'])
         if last.get('ok') or last.get('fault'):
@@ -2774,7 +2803,18 @@ def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto
                 return dict(vr, errors=list(vr.get('errors') or [])[:4] + extra[:10])
             return vr
 
-        e = retry_chain(asks, lambda fb: EQUIV_PROMPT.format(ma=ma, mb=mb, goal=goal, a=a, b=b, feedback=fb), check_equiv, attempts=attempts)
+        try:
+            e = retry_chain(asks, lambda fb: EQUIV_PROMPT.format(ma=ma, mb=mb, goal=goal, a=a, b=b, feedback=fb), check_equiv, attempts=attempts)
+        except pirten.CheckedBeforeTimeout as saved:
+            # 只救回同目标的完整候选。永远不从模型文字、终端输出或未完成的文件推断成功。
+            if saved.target != cid or _past_deadline() or not _pirten_equiv_project(s, cid):
+                return dict(ok=False, errors=['Pirten timeout'])
+            result = check_sol(sid[1:], goal, saved.source, [ma, mb])
+            if result.get('ok') is not True or result.get('fault') or result.get('errors'):
+                return dict(ok=False, errors=['Pirten timeout，已检查候选未通过独立核验'])
+            with CALLS_LOCK:
+                CALLS['pirten_recovered'] = CALLS.get('pirten_recovered', 0) + 1
+            return dict(ok=True, attempts=1, errors=[], source=saved.source, recovered=True)
         out = dict(ok=bool(e.get('ok')), attempts=e.get('attempts'), errors=e.get('errors') or [])
         if e.get('ok'):
             out['source'] = srcs['src']
@@ -4405,6 +4445,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         merged_auth = dict(AUTH_ERRORS)
         if pirten.peak():
             d['pirten_cli_peak'] = pirten.peak()
+            merged_calls['pirten_cli_started'] = pirten.starts()
         if PIRTEN_BACKOFF.until > time.time():
             d['pirten_retry_at'] = int(PIRTEN_BACKOFF.until + 0.999)
         mcp_auth = maxlean_mcp.auth_error()

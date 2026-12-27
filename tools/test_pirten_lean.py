@@ -84,6 +84,15 @@ class SessionTools(unittest.TestCase):
                 self.assertFalse(reply['ok'])
                 self.assertTrue(reply['errors'])
 
+    def test_only_completed_valid_assigned_proofs_are_kept(self):
+        seen = []
+        with patch.dict(os.environ, LEAN_LSP='1'), patch.object(bridge.lean_check, 'check_solution',
+                side_effect=[dict(ok=False, errors=['bad']), dict(ok=True, errors=[]), dict(ok=True, errors=[])]):
+            tool = bridge.LeanTools(self.client, time.time() + 50, 'A12.claim_7', on_verified=seen.append)
+            for src in ('broken', 'exact candidate', '```'):
+                tool.invoke('equiv_check', dict(code=src))
+        self.assertEqual(seen, ['exact candidate'])
+
     def test_proof_fallback_is_reserved_for_outages_and_never_writes(self):
         args = dict(code='import Mathlib\ntheorem solution : True := trivial')
         with patch.dict(os.environ, LEAN_LSP='1'), patch.object(bridge.lean_check, 'check_solution', side_effect=[

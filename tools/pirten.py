@@ -24,6 +24,17 @@ def next_reset(now):
     return tomorrow.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
 
 
+class Deferred(RuntimeError):
+    """未启动客户端，不计调用失败，也不影响其他论文的客户端。"""
+
+
+class CheckedBeforeTimeout(TimeoutError):
+    """只携带同一轮中已通过指定等价目标检查的候选，调用方仍须重新验算。"""
+    def __init__(self, target, source):
+        super().__init__('Pirten timeout')
+        self.target, self.source = target, source
+
+
 class RateLimited(RuntimeError):
     """Only keep a retry timestamp, never server text or authentication details."""
     def __init__(self, diagnostic, now=None):
@@ -150,7 +161,7 @@ class Batch:
         self.cleanup = cleanup
         self.projects = {}
         self.lock = threading.Lock()
-        self.active = self.peak = 0
+        self.active = self.peak = self.starts = 0
 
     def project(self, key):
         with self.lock:
@@ -163,6 +174,7 @@ class Batch:
     def running(self):
         # 只量官方客户端的重叠运行时间，不把等锁的任务或 MCP 请求算进去。
         with self.lock:
+            self.starts += 1
             self.active += 1
             if self.active > self.peak:
                 self.peak = self.active
@@ -177,6 +189,11 @@ class Batch:
 def peak():
     batch = _batch.get()
     return batch.peak if batch else 0
+
+
+def starts():
+    batch = _batch.get()
+    return batch.starts if batch else 0
 
 
 @contextmanager
@@ -219,6 +236,10 @@ def permitted():
     return bool(active and active[0] is _batch.get() and requested(*active[1]))
 
 
+def proof_target():
+    return _task.get()[2] if permitted() else None
+
+
 @contextmanager
 def _workspace(model, timeout):
     factory, key, _ = _task.get()
@@ -227,7 +248,7 @@ def _workspace(model, timeout):
         raise TimeoutError('Pirten 等待同一篇论文的检查结果超时')
     try:
         if project.failed:
-            raise RuntimeError('没有可用的模型渠道：Pirten 编程会话已中断')
+            raise Deferred('没有可用的模型渠道：Pirten 编程会话已中断')
         yield project.path, project
     except BaseException:
         # 不重放可能已执行一半的操作，也不自动另开短会话。
@@ -269,15 +290,23 @@ def complete(prompt, *, model, effort, timeout):
             argv.extend(['--effort', effort])
         if previous:
             argv.append(previous)
+        target, checked = proof_target(), []
+        if target:
+            prompt = ('This turn is limited to %d seconds. Prioritize a compact complete solution. '
+                      'Use equiv_check on this exact pair while time remains. Once it passes, return '
+                      'the same code immediately. Do not weaken either statement.\n\n' % int(timeout)) + prompt
         try:
-            with pirten_lean.session(env, timeout, _task.get()[2], resume=bool(previous)) as (extra, tools):
+            with pirten_lean.session(env, timeout, target, resume=bool(previous),
+                                     on_verified=checked.append) as (extra, tools):
                 if not extra:
-                    raise RuntimeError('没有可用的模型渠道：Pirten 未能连接 Lean 检查工具')
+                    raise Deferred('没有可用的模型渠道：Pirten 未能连接 Lean 检查工具')
                 (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')
                 with _batch.get().running():
                     r = subprocess.run(argv + ['-'], cwd=work, env=env, input=prompt, text=True,
                                        capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
+            if target and checked:
+                raise CheckedBeforeTimeout(target, checked[-1]) from None
             raise TimeoutError('Pirten timeout') from None
         except OSError:
             raise RuntimeError('没有可用的模型渠道：Codex CLI 启动失败') from None

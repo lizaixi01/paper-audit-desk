@@ -385,6 +385,74 @@ class PirtenTests(unittest.TestCase):
         self.assertIsNone(bound_target('equiv'))
         self.assertIsNone(pirten._task.get())
 
+    def test_interruption_is_not_a_request_or_global_cooldown(self):
+        def ask():
+            return self.ask(lambda p: desk._call_order(['pirten'], p, profile='equiv'))('verify')
+        with patch.object(subprocess, 'run', side_effect=subprocess.TimeoutExpired('codex', 900)) as cli:
+            with self.assertRaises(TimeoutError):
+                ask()
+            with self.assertRaisesRegex(pirten.Deferred, '已中断'):
+                ask()
+            cli.assert_called_once()
+        self.assertEqual(desk.CALLS['pirten_failed'], 1)
+        self.assertEqual(desk.CALLS['pirten_deferred'], 1)
+        self.assertEqual(pirten.starts(), 1)
+        self.assertNotIn('pirten', desk.COOLDOWN)
+
+    def test_dont_start_a_proof_in_the_tail_of_a_round(self):
+        os.environ['PIRTEN_PROJECT'] = 'equiv:fixture:v1'
+        ask, = pirten.coding_asks([lambda p: desk._call_order(['pirten'], p, profile='equiv')],
+                                  'equiv', 'fixture', 'v1', target='A12.claim_2')
+        with patch.object(desk._TLS, 'deadline', time.time() + 99, create=True), \
+                patch.object(pirten, 'complete', return_value=('ok', {})) as cli:
+            with self.assertRaisesRegex(pirten.Deferred, '时长上限'):
+                ask('p')
+            cli.assert_not_called()
+            self.assertNotIn('pirten_failed', desk.CALLS)
+            desk._TLS.deadline = time.time() + 200
+            self.assertEqual(ask('p'), 'ok')
+            self.assertLessEqual(cli.call_args.kwargs['timeout'], 155)
+
+    def test_proof_checkpoint_requires_new_check_and_is_not_a_cli_success(self):
+        cid = 'A12.claim_2'
+        s = dict(claims={cid: dict(paper='fixture', form='A12')},
+                 forms={'A12': dict(version='v1'), 'A12s2': {}})
+        os.environ['PIRTEN_PROJECT'] = 'equiv:fixture:v1'
+        proof = 'import Audit.A12\nimport Audit.A12s2\ntheorem solution : True := trivial'
+
+        def bridge(env, timeout, target, **kw):
+            self.assertEqual(target, cid)
+            kw['on_verified'](proof)
+            return nullcontext(('# test', {}))
+
+        def attempt(check):
+            with patch.object(desk, 'llm_equiv', return_value=True), \
+                    patch.object(desk, '_lean_statements', return_value=''), \
+                    patch.object(desk.lean_check, 'module_path', return_value=Path('absent')), \
+                    patch.object(pirten_lean, 'session', side_effect=bridge):
+                return desk._run_equiv(s, cid, 'A12s2', desk.equiv_chain(None), '', check)
+
+        check = Mock(return_value=dict(ok=True))
+        with patch.object(subprocess, 'run', side_effect=subprocess.TimeoutExpired('codex', 900)) as cli:
+            out = attempt(check)
+            cli.assert_called_once()
+        check.assert_called_once_with('12s2', 'Audit.A12.claim_2 ↔ Audit.A12s2.claim_1', proof,
+                                      ['Audit.A12', 'Audit.A12s2'])
+        self.assertEqual(out['source'], proof)
+        self.assertTrue(out['ok'] and out['recovered'])
+        self.assertEqual(desk.CALLS['pirten_failed'], 1)
+        self.assertEqual(desk.CALLS['pirten_recovered'], 1)
+        self.assertNotIn('pirten', desk.CALLS)
+        check.reset_mock()
+        check.return_value = dict(ok=False)
+        with patch.object(pirten, 'complete', side_effect=pirten.CheckedBeforeTimeout(cid, proof)):
+            self.assertFalse(attempt(check)['ok'])
+            check.assert_called_once()
+        with patch.object(pirten, 'complete', side_effect=pirten.CheckedBeforeTimeout('A12.claim_3', proof)):
+            self.assertFalse(attempt(check)['ok'])
+            check.assert_called_once()
+        self.assertEqual(desk.CALLS['pirten_recovered'], 1)
+
     def test_cooldown_waits_once_and_preserves_round_deadline(self):
         desk.DEAD.update({'free', 'backup', 'backup_alt', 'strong', 'peer'})
         desk.COOLDOWN['pirten'] = 120

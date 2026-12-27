@@ -28,8 +28,8 @@ TOOLS = [
 
 PROOF_TOOL = tool(
     'equiv_check', 'Test a complete Lean theorem solution for the CURRENT equivalence only, including its two '
-    'local Audit imports. The desk fixes both modules and the target type. Returns compiler diagnostics without '
-    'saving, publishing or accepting the proof. Correct concrete errors before returning the requested code.',
+    'local Audit imports. The desk fixes both modules and the target type. Successful candidates stay in '
+    'memory for independent rechecking on timeout. Correct concrete errors and return passing code promptly.',
     'code', dict(type='string', minLength=1, maxLength=40000),
 )
 
@@ -44,7 +44,8 @@ def select_fields(row, keys):
 
 
 class LeanTools:
-    def __init__(self, client, deadline, target=None, *, proof_only=False):
+    def __init__(self, client, deadline, target=None, *, proof_only=False, on_verified=None):
+        self.on_verified = on_verified
         self.target = None
         if target and (maxlean_mcp.available() or lean_check._lsp_enabled()):
             match = re.fullmatch(r'(A[0-9]+)\.claim_([0-9]+)', target)
@@ -108,6 +109,9 @@ class LeanTools:
                 if not report or report.get('fault') or '跳过非 LSP 探测' in (report.get('errors') or ()):
                     raise ValueError('Compiler unavailable')
                 answer = select_fields(report, ('ok', 'errors'))
+                if (self.on_verified and report.get('ok') is True and not report.get('errors')
+                        and '```' not in code and time.time() < self.deadline):
+                    self.on_verified(code)
             elif name == 'lean_check' and set(args) == {'code'}:
                 code = args['code']
                 if not isinstance(code, str) or not 0 < len(code) <= 60000:
@@ -200,7 +204,7 @@ def handler(tools, token):
 
 
 @contextmanager
-def session(env, timeout, target=None, *, resume=False):
+def session(env, timeout, target=None, *, resume=False, on_verified=None):
     if os.environ.get('PIRTEN_LEAN_TOOLS') == '0':
         yield '', {}
         return
@@ -211,7 +215,8 @@ def session(env, timeout, target=None, *, resume=False):
         yield '', {}
         return
     token = secrets.token_urlsafe(32)
-    tools = LeanTools(maxlean_mcp.default_client(), time.time() + timeout, target, proof_only=proof_only)
+    tools = LeanTools(maxlean_mcp.default_client(), time.time() + timeout, target, proof_only=proof_only,
+                      on_verified=on_verified)
     try:
         server = ThreadingHTTPServer(('127.0.0.1', 0), handler(tools, token))
     except OSError:
