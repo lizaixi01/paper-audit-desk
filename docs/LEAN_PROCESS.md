@@ -170,6 +170,10 @@ CI 判定：
 - 快车道 `review` / `screen`：在 `review` 中附带 `audit_ci_lint` 静检提示，在不装本地 Mathlib 的快车道 `screen` 里用批量 `api_card` 核对 Mathlib 名称；
 - 慢车道固定用本地 Lean 在断网的 `outsider` 沙箱里验收。MaxLean 的建议同样要过源码检查，等价证明还要过非空洞检查。补查历史证明时，如果工具没装好、构建环境出错或整轮超时，就留到下轮，不扣证明的尝试次数。
 
+**分清请求失败和本地跳过。** `python3 tools/maxlean_mcp.py stats 20` 只读最近 20 轮记录，返回 JSON。看 `rpc` 可以知道每次调用最后收到回复、报错还是在本机跳过。看 `posts` 可以知道每次传输的情况，包含握手和重试。同一次调用若首次收到 503、重试成功，按一次收到回复、两次传输计算。收到回复不代表证明正确。
+
+`init_429` 是创建会话时被限流，`session_429` 和 `direct_429` 分别来自会话内调用和独立工具调用。`session_full` 只统计明确报告会话名额满的次数。已有冷却、并发槽用完和本地配额耗尽分别记在 `skip_cooldown`、`skip_busy`、`skip_rpm`。旧记录没有这些明细，旧的失败总数单列在 `older_failures`。状态为 `no_details` 时还没有新格式的统计。
+
 **在本机盲写第二版。** 在与主分支相同的代码、数据和 `DESK_AI_LIMITS` 下，执行 `python3 tools/desk_draft.py list`。选好一条后，执行 `python3 tools/desk_draft.py write A123.claim_1 --out /tmp/desk-draft-123.json`。本机 CodeBuddy 只看指定版本的原文、定位和建模提示，看不到第一版 Lean。改用 `check` 可以复查已存文件。相同路径不会重新生成或覆盖。
 
 `compiled: false` 表示还要编译。管理员核对原文与草稿后，只把草稿对象组成 JSON 数组放入仓库变量 `DESK_AI_SECOND_DRAFTS`。主分支慢车道按原顺序和名额处理。遇到重复、换稿、已有第二版或有人接手，就不采用这条草稿。草稿仍须由沙箱编译，再走原有的原文核对和等价证明流程。它不提供裁判票，也不能直接得分。不要把登录信息、论文全文或客户端日志放进仓库变量。
