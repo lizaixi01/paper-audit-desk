@@ -21689,7 +21689,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 402 backup: {\"error\":{\"message\":\"Insufficient balance. Need ~$0.000430, grant $0.000000 + wallet $0.000000.\",\"type\":\"billing_error\",\"code\":\"PAYMENT_REQUIRED\"}}"
+     "模型出错：没有可用的模型渠道（free, backup, peer, strong 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "58ebd899634f246d67201a7ba2cb733d20e33d964511dd2fae0a6f1166bb12b8",
@@ -24822,7 +24822,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "d1843ae23e06a5d0eb113e407faf721118fdab9ec4477c1f035760c6009a0412",
@@ -49321,6 +49321,114 @@
   "A10232.claim_28": {
    "original": "In the case where S_*≤(R/σ)^{1/s}, the method saturates because we do not have enough data to recover the minimax rate, and can only guarantee a squared loss of about O(log p)(R²S_*^{-2r}+S_*·σ²).",
    "plain": "任意给定 s、δ、θ 选择一致正常数和维数阈值。S_*≤(R/σ)^(1/s) 含等号，假设 σ>0。取 biasTerm 在 S_* 的值，保留第 11 页定义的 r。平方损失高概率不超过 C log p 乘 R²S_*^(-2r) 加 S_*σ² 的和。"
+  },
+  "A10234.claim_2": {
+   "original": "If (𝐗,𝐘) is a sample from the joint distribution of (X,Y), then V²_n(𝐗,𝐘) = ‖fⁿ_{X,Y}(t,s)−fⁿ_X(t)fⁿ_Y(s)‖². … (2.14) ‖fⁿ_{X,Y}(t,s)−fⁿ_X(t)fⁿ_Y(s)‖² = S₁ + S₂ − 2S₃.",
+   "plain": "正 p,q,n 的每一对实向量样本，不要求两边独立。包括退化样本与 n=1，均值都除以 n。emp 取双中心距离阵乘积的总平均，epower 为经验联合特征函数减两边乘积的模平方乘原权。经验权积分存在且等于非负 Vₙ²，也等于 S₁+S₂−2S₃。将 s 和负 s 的积分配对，再用引理 1，未调用式 (2.13)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10234.claim_24": {
+   "original": "For z = (z₁,z₂,…,z_p) in ℝᵖ define the function G(y) = ∫_{|z|<y} (1−cos z₁)/|z|^{1+p} dz. Clearly G(y) is bounded by c_p and lim_{y→0} G(y) = 0.",
+   "plain": "所有正维 d 和实截断半径 y。取开球，y 趋零。smallG 使用第一坐标的余弦与 ‖z‖^(1+d) 权。G 非负且不超过 c_d，极限为零。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10234.claim_27": {
+   "original": "Let U = e^{i⟨t,X⟩} − f_X(t) and V = e^{i⟨s,Y⟩} − f_Y(s). Then |f_{X,Y}(t,s) − f_X(t)f_Y(s)|² = |E[UV]|² ≤ (E[|U||V|])² ≤ E[|U|²|V|²] = (1−|f_X(t)|²)(1−|f_Y(s)|²).",
+   "plain": "全部有限一阶矩 X,Y 及任意两个频率。同一对变量未假定独立。U,V 是复指数分别减边际特征函数，按原页取乘积与联合四阶矩。从联合差到绝对值期望再到联合四阶矩，末项按印版等于边际二阶矩之积。令 X=Y 以 3/4、1/4 取 0、1，频率同为 π，末等式左右分别 21/16、9/16，前两界无此矛盾。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "refute_claim_27",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10234.claim_28": {
+   "original": "If R_n(𝐗,𝐘) = 1, then … the dimensions of the linear subspaces spanned by 𝐗 and 𝐘 respectively are almost surely equal.",
+   "plain": "任意正维、正样本量、任一联合律的独立同分布样本几乎处处。仅在样本 Rₙ=1 时比较维数。把各观测向量按其坐标直接取线性张成和实维数。两组样本的线性张成维数相同。等概率取 (e₁,e₁)、(0,e₂)，两次按序抽中概率为 1/4，R₂=1 但线性维数为 1 和 2，仿射维数均为 1。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "refute_claim_28",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10234.claim_41": {
+   "original": "… the transformation (3.2) simply replaces the weight function {c_p c_q |t|_p^{1+p} |s|_q^{1+q}}⁻¹ with the weight function {c_p c_q |S_X^{1/2}t|_p^{1+p} |S_Y^{1/2}s|_q^{1+q}}⁻¹.",
+   "plain": "正维且 n>1，两边样本具有可逆正定协方差平方根 A,B，任意非零频率 t,s。按权重相对 dt ds 的确切密度读，不以只差正比例为相等。原频率分别为 At 和 Bs，变量替换后实际密度等于文中 wtNew 乘分块行列式绝对值。核对照印所称只替换两侧范数的权与换元后的密度相等。两列都取 (−2,0,2)，协方差为 4，两根均为 2，t=s=1 时漏掉因子 4。该因子在 R*ₙ 中相消。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "refute_claim_41",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10234.claim_48": {
+   "original": "For each δ > 0 |V²_{n,δ} − V²_n| ≤ ∫_{|t|_p<δ} |ξ_n(t,s)|² dω + ∫_{|t|_p>1/δ} |ξ_n(t,s)|² dω + ∫_{|s|_q<δ} |ξ_n(t,s)|² dω + ∫_{|s|_q>1/δ} |ξ_n(t,s)|² dω.",
+   "plain": "所有正维、正样本量、每一对观测行阵及每个正 δ。两坐标闭环带，四个尾域用严格不等式，也允许 δ>1。T 对联合特征函数经验差的模平方按 dω 在指定集合积分。环带积分与 Vₙ² 之差的绝对值至多为 t 和 s 各自两个尾积分之和。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_48",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

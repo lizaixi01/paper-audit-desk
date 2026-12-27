@@ -8200,7 +8200,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "6b32f91dc7da1a835ec3c3e0e29c20d4bee2962fe1d222a03ce76c009465f7b6",
@@ -11317,7 +11317,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "cd4f4222bc28deab41179cac4c56bc8051e46e15a2bdf8377b0f511868358f63",
@@ -11383,7 +11383,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "67de17a38b29d35c5c2f7db63c2dcf16d33d2d6f3ce40f21b2aa3479c4dbea63",
@@ -13268,7 +13268,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "2b79b8547825092baca57de6c8efcd4943ed6727ad9dd95210a18429d0e8c37b",
@@ -16107,7 +16107,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "c2e3a9d087ebe5805dad5581531ece943a86b680628ebef3ea86d410b44da611",
@@ -50537,6 +50537,60 @@
   "A10232.claim_8": {
    "original": "Let β be S-sparse such that ‖β‖_{ℓ₂}<λ·S^{1/2} for some λ>0. Then there exists a decomposition β=β′+β′′ such that ‖β′‖_{ℓ₂}≤(1+δ)/(1−δ−θ) ‖β‖_{ℓ₂}, ‖β′‖_{ℓ₁}≤(1+δ)/(1−δ−θ) ‖β‖²_{ℓ₂}/λ and ‖X*Xβ′′‖_{ℓ∞}<(1−δ²)/(1−δ−θ) λ.",
    "plain": "对所有 S 稀疏 β 及满足严格范数条件的 λ>0，存在 β′、β′′。沿用 δ+θ<1，二范数严格小于 λ√S。u 和 v 之和等于 b，e2 b 是原向量二范数平方。两条非严格范数界和逐项严格相关界，最后的系数是 (1−δ²)/(1−δ−θ)。没有把证明末尾重赋值的实数 S 当成整数支持数，λ 为正。"
+  },
+  "A10234.claim_20": {
+   "original": "The statistic V_n(𝐗) = 0 if and only if every sample observation is identical.",
+   "plain": "所有正维、正样本量和任意观测行。包括 n=1，逐对等同。样本 dVar 是双中心距离矩阵元素平方平均的非负平方根。样本 dVar 为零当且仅当全部观测相等。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10234.claim_25": {
+   "original": "|ξ_n(t,s)|² ≤ 2|1/n ∑_k u_k v_k|² + 2|(1/n ∑_k u_k)(1/n ∑_k v_k)|² ≤ (4/n ∑_k |u_k|²)(1/n ∑_k |v_k|²).",
+   "plain": "全部正样本量和任意复数数组 u,v，包含原文的中心相位。两端系数照印为 2 和 4。ca 取复平均，meanSq 取模平方平均，ξ 为乘积平均减两平均之积。ξ 模平方不超过两项模平方之和的两倍，继而不超过两边平均能量之积的四倍。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_25",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10234.claim_38": {
+   "original": "… if p = q = 1, then … R^(2)_n = |ρ̂| and V^(2)_n = 2|σ̂_xy|, where σ̂_xy is the maximum likelihood estimator of Cov(X,Y).",
+   "plain": "每个正样本量、任意两列实数观测。指数等于 2，相关等式要求普通样本方差乘积正，协方差式允许常数列。alphaTab 用原距离平方，covN 是除以 n 的样本中心乘积和。Rₙ^(2) 等于样本 Pearson 绝对值，Vₙ^(2) 等于两倍极大似然协方差绝对值。未改为 n−1 校正，零方差时第二式仍成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_38",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
