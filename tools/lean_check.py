@@ -8,7 +8,7 @@
   python3 tools/lean_check.py formalise <n> <file>            检查形式化：每个 claim_k 是 Prop、不用额外公理
   python3 tools/lean_check.py solution <n> <goal> <file>      检查证明：theorem solution 的类型就是 goal
 """
-import atexit, json, os, queue, re, shlex, subprocess, sys, threading, time
+import atexit, hashlib, json, os, queue, re, shlex, subprocess, sys, threading, time
 from bisect import bisect_right
 from pathlib import Path
 
@@ -231,14 +231,24 @@ def _lsp_enabled():
     return not _mcp_checker_enabled() and os.environ.get('LEAN_LSP') == '1'
 
 
-def _mcp_verify_code(code):
+def _mcp_verify_code(code, *, equiv_targets=(), deadline=None):
     """通过 MaxLean MCP lean_verify(mode='certify') 做官方 Lean 4.36.0 内核认证。
     返回 (ok, errors, fault, axioms_list)。"""
+    if equiv_targets:
+        # 不同证明可能只改动中间一行。给每份证明和审计程序单独的 section，
+        # 避免云端增量编译沿用上一次的证明；回执也必须来自同一份输入。
+        audit = '\n'.join(_equiv_meta_queries(equiv_targets))
+        tag = hashlib.sha256((code + '\n' + audit).encode()).hexdigest()
+        marker = f'{EQUIV_AUDIT_DONE}_{tag}'
+        first, _, body = code.partition('\n')
+        if first != 'import Mathlib':
+            return False, ['MaxLean 等价检查缺少 Mathlib 导入'], True, []
+        code = f'{first}\nsection DeskEq{tag}\n{body}\nend DeskEq{tag}\n'
     try:
         res = maxlean_mcp.default_client().verify(
             code=code, mode='certify', kernel='fast', strict_ci=False, audit_ci_lint=False,
             minify=False, allow_native_decide=False, max_heartbeats=MAX_HEARTBEATS,
-            timeout_ms=55_000, max_wait=30.0,
+            timeout_ms=55_000, max_wait=30.0, deadline=deadline,
         )
     except Exception as e:  # noqa: BLE001
         return False, [f'MaxLean 校验服务出错：{str(e)[:250]}'], True, []
@@ -281,6 +291,27 @@ def _mcp_verify_code(code):
     bad = sorted(set(used) - ALLOWED_AXIOMS)
     if bad:
         return False, [f'用到了不允许的公理：{", ".join(bad)}'], False, used
+    if equiv_targets:
+        # certify 只接受待认证的 Lean 声明。审计器本身有递归的元程序，须在同一份源码上另跑。
+        # 只有内核认证和所有方向的非空洞检查都成功才放行，缺回执时不能算证明有错。
+        # 成功标记放在同一 run_meta do 的最后。单独一条命令在上一条报错后仍可能执行。
+        checked = code + '\n' + audit + f'\n  Lean.logInfo "{marker}"\n'
+        try:
+            meta = maxlean_mcp.default_client().check(
+                code=checked, include_goals=False, max_errors=8, max_heartbeats=MAX_HEARTBEATS,
+                timeout_ms=55_000, max_wait=30.0, deadline=deadline,
+            )
+        except Exception:
+            return False, ['MaxLean 非空洞检查服务暂不可用'], True, []
+        if not isinstance(meta, dict) or meta.get('is_error'):
+            return False, ['MaxLean 非空洞检查没有有效回执'], True, []
+        marked = any(isinstance(row, dict) and row.get('message') == marker
+                     for row in (meta.get('info_messages') or []))
+        if (meta.get('status') != 'ok' or meta.get('error_count') != 0 or meta.get('errors')
+                or meta.get('sorry_count') != 0 or not marked):
+            errors = maxlean_mcp.format_diagnostics(meta, max_errors=8, max_goals=0)
+            vacuous = [err for err in errors if any(msg in err for msg in VACUOUS_ERRORS)]
+            return False, vacuous or ['MaxLean 未确认所有非空洞检查均已执行'], not vacuous, []
     return True, [], False, used
 
 
@@ -769,10 +800,8 @@ def check_formalisations_batch(items):
             queries += [f'#check ({module}.{c} : Prop)', f'#print axioms {module}.{c}']
         parsed.append((n, module, claims, wrapped))
     if _mcp_checker_enabled():
-        prop_checks = [
-            f'def _desk_prop_{i}_{j} : Prop := {module}.{c}'
-            for i, (_, module, claims, _) in enumerate(parsed) for j, c in enumerate(claims)
-        ]
+        # 与本机使用同一类型查询。将多态命题赋值到无参数的 def 会留下未解的宇宙层级。
+        prop_checks = [f'#check ({module}.{c} : Prop)' for _, module, claims, _ in parsed for c in claims]
         head = 'import Mathlib' if all(m == 'Mathlib' or m.startswith('Mathlib.') for m in all_imports) else '\n'.join(f'import {m}' for m in all_imports)
         code = f'{head}\n\n{HEADER}\n' + '\n'.join(blocks) + '\n' + '\n'.join(prop_checks) + '\n'
         ok, errors, slow, _ = _mcp_verify_code(code)
@@ -980,7 +1009,7 @@ def check_formalisation(n, src, claims, *, preview=False):
     wrapped = wrap(module, imports, body)
     # 预检替换稿时只在 .check 中用本地内核验证，不能改原模块或它的 .olean。
     if not preview and _mcp_checker_enabled():
-        checks = [f'def _desk_prop_{i} : Prop := {module}.{c}' for i, c in enumerate(claims)]
+        checks = [f'#check ({module}.{c} : Prop)' for c in claims]
         for i, (kind, c) in enumerate(extra):
             goal = f'¬ {module}.{c}' if kind == 'refute' else f'{module}.{c}'
             checks.append(f'theorem _desk_att_{i} : {goal} := {module}.{kind}_{c}')
@@ -1388,10 +1417,11 @@ def solution_problem(body):
     return problem
 
 
-def check_solution(n, goal, src, audit_modules, lsp_only=False, lsp_timeout=None):
+def check_solution(n, goal, src, audit_modules, lsp_only=False, lsp_timeout=None, *, maxlean=False, deadline=None):
     """一份证明：正文里要有 theorem solution，它的类型（由内核核对）就是 goal。
     goal 里出现的冻结命题来自主分支上已提交的 Audit 模块；提交只能 import 这些模块和 Mathlib。
     goal 为等价（A ↔ B）时，额外在 Lean 内核层校验非空洞等价（禁止 iff_of_false / iff_of_true / False.elim 绕过及引用原模块的 prove_/refute_）。
+    maxlean=True 只对此次调用使用云端验证，不改变其他线程的后端。
     lsp_only=True（零 LLM 速通探测用）：只在能走常驻 LSP 内联时检查，绝不退回耗时的 lake build。"""
     module = f'Sub.S{n}'
     equiv = is_equiv_goal(goal)
@@ -1406,7 +1436,7 @@ def check_solution(n, goal, src, audit_modules, lsp_only=False, lsp_timeout=None
     if equiv:
         queries += _equiv_meta_queries([(module, f'{module}.solution')])
     wrapped = wrap(module, imports, body)
-    if _mcp_checker_enabled():
+    if maxlean or _mcp_checker_enabled():
         if lsp_only:
             return dict(ok=False, fault=False, module=module, errors=['跳过非 LSP 探测'])
         ref_txt = body + '\n' + goal
@@ -1414,14 +1444,13 @@ def check_solution(n, goal, src, audit_modules, lsp_only=False, lsp_timeout=None
                                        target_by_mod=_target_claims_by_module(audit_modules, goal), proof_body=body)
         if inlined is None:
             return dict(ok=False, fault=True, module=module, errors=['无法内联 Audit 模块到 MaxLean 云端校验'])
-        meta_tail = ('\n' + '\n'.join(_equiv_meta_queries([(module, f'{module}.solution')])) + '\n') if equiv else ''
+        targets = [(module, f'{module}.solution')] if equiv else []
         code = (
             f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n'
             f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n'
             f'theorem _desk_goal_check : {goal} := {module}.solution\n'
-            + meta_tail
         )
-        ok, errors, slow, used = _mcp_verify_code(code)
+        ok, errors, slow, used = _mcp_verify_code(code, equiv_targets=targets, deadline=deadline)
         if not ok:
             return dict(ok=False, fault=slow, module=module, errors=errors)
         return dict(ok=True, fault=False, module=module, errors=[], axioms=used, source=wrapped)
@@ -1568,9 +1597,8 @@ def check_solutions_batch(items):
             f'theorem _desk_goal_{i} : {goal} := Sub.S{n}.solution'
             for i, (n, goal, _, _) in enumerate(items)
         ]
-        meta_tail = ('\n' + '\n'.join(_equiv_meta_queries(equiv_targets)) + '\n') if equiv_targets else ''
-        code = f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n' + '\n'.join(blocks) + '\n' + '\n'.join(checks) + '\n' + meta_tail
-        ok, errors, slow, used = _mcp_verify_code(code)
+        code = f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n' + '\n'.join(blocks) + '\n' + '\n'.join(checks) + '\n'
+        ok, errors, slow, used = _mcp_verify_code(code, equiv_targets=equiv_targets)
         if not ok:
             return dict(ok=False, fault=slow, errors=errors)
         return dict(ok=True, fault=False, errors=[],
