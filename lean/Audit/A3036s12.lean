@@ -1,15 +1,18 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3036s12
 
+def paperVertexCount (N0 E0 n : ℕ) : ℕ :=
+  N0 + (((3 : ℕ) ^ n - 1) / 2) * E0
+
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (N₀ E₀ : ℚ) (N : ℕ → ℚ) (m₁ m₂ : ℕ → ℚ),
+  ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (hG : G.Connected) (n : ℕ),
     1 ≤ n →
-    (∀ k : ℕ, N k = N₀ + ((3 : ℚ) ^ k - 1) / 2 * E₀) →
-    (m₁ n = N n - (2 * N (n - 1) - m₂ (n - 1)) ∧
-      N n - (2 * N (n - 1) - m₂ (n - 1)) =
-        ((3 : ℚ) ^ (n - 1) + 1) / 2 * E₀ - N₀ + m₂ (n - 1))
+      let N0 : ℕ := Fintype.card V
+      let E0 : ℕ := Nat.card {e : Sym2 V // e ∈ G.edgeSet}
+      (paperVertexCount N0 E0 n : ℤ) - 2 * (paperVertexCount N0 E0 (n - 1) : ℤ) =
+        (((3 : ℤ) ^ (n - 1) + 1) / 2) * (E0 : ℤ) - (N0 : ℤ)
 
 end Audit.A3036s12
