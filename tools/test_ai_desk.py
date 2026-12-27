@@ -1958,6 +1958,43 @@ class ReliabilityAndFastSharding(base.FlowBase):
         self.assertEqual([(v['provider'], v['model']) for v in verdicts],
                          [('strong', 'qwen4-max'), ('free', 'meta/muse-ember-1.1:free')])
 
+    def test_review_reports_and_appeals_skip_unused_lint_without_losing_votes(self):
+        self._confirmed_claim()
+        s = lean_desk.state()
+        cid = 'A10.claim_2'
+        c = s['claims'][cid]
+        calls = []
+
+        def unavailable(prompt):
+            calls.append(prompt)
+            raise RuntimeError('没有可用的模型渠道')
+
+        with mock.patch.object(ai_desk, '_mcp_review_lint_section', return_value='LINT-MARKER') as lint, \
+                mock.patch.object(ai_desk, 'DEAD', {'strong', 'free'}), \
+                mock.patch.object(ai_desk, 'configured', side_effect=lambda p: p in ('strong', 'free')), \
+                mock.patch.object(ai_desk, 'llm', unavailable), mock.patch.object(ai_desk, 'free_llm', unavailable):
+            for review in (ai_desk.appeal, ai_desk.misformal):
+                with self.assertRaisesRegex(RuntimeError, '没有可用的模型渠道'):
+                    review(s, cid, fetch=lambda url: PAPER)
+            lint.assert_not_called()
+            self.assertEqual(len(calls), 2)
+            self.assertTrue(all('LINT-MARKER' not in p for p in calls))
+
+            # 复审已有首票时，提示必须与生成该票时一致。保留第二家，不退回首家重抽。
+            original = ai_desk.review_prompt(s['forms'][c['form']], [c], lambda url: PAPER,
+                                             ai_desk.MISFORMAL_PREFIX, s=s)
+            key = lean_desk.review_key(s, c, 'misformal')
+            first = dict(provider='strong', model='first-model', verdict='problem', note='漏掉前提。')
+            held = dict(key=lean_desk.digest(key, original), vote=first)
+            c['ai_misformal'] = dict(held=held)
+            with mock.patch.object(ai_desk, '_peer_reply', return_value=None), \
+                    mock.patch.object(ai_desk, 'second_opinion', side_effect=RuntimeError('第二家暂不可用')) as second:
+                pending = ai_desk.misformal(s, cid, fetch=lambda url: PAPER)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(pending['held'], held)
+            second.assert_called_once_with(original, first)
+            self.assertIn('LINT-MARKER', original)
+
     def test_misformal_resumes_independent_review_and_drops_stale_votes(self):
         self._confirmed_claim()
         cid = 'A10.claim_2'

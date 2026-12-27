@@ -935,6 +935,10 @@ def _merged_form_labels_and_skipped(st, f, own_claims):
     return labels, skips
 
 
+def _review_providers(ask):
+    return JUDGE_PROVIDERS + FREE_PROVIDERS if ask is None else None
+
+
 def _review_can_use_lint(providers):
     """不轮转、不探活。短暂冷却的渠道仍可能在本轮回复，只有确定用不上提示时才省掉静检。"""
     if providers is None:  # 直接生成提示或由调用方提供审核函数
@@ -1100,7 +1104,8 @@ def appeal(s, cid, fetch=None, ask=None):
     """形式化者申请的复审：换一种提示、只审这一条，不给它之前的判词和申请理由。"""
     c = s['claims'][cid]
     f = s['forms'][c['form']]
-    reply = ask_json(ask or free_llm, review_prompt(f, [c], fetch, APPEAL_PREFIX, s=s))   # 复审换一家的模型
+    prompt = review_prompt(f, [c], fetch, APPEAL_PREFIX, s=s, lint_providers=_review_providers(ask))
+    reply = ask_json(ask or free_llm, prompt)   # 复审换一家的模型
     r = paired_verdict(s, c, reply)
     return dict(kind='appeal', claim=cid, issue=c['appeal']['issue'], review=dict(
         **({'pair': r['pair']} if r.get('pair') else {}),
@@ -1151,7 +1156,10 @@ def misformal(s, cid, fetch=None, ask=None):
     已经 Lean 确认有问题的命题，作废会撤掉一条确认的问题，所以必须由两家不同模型都判 problem。"""
     c = s['claims'][cid]
     f = s['forms'][c['form']]
-    prompt = review_prompt(f, [c], fetch, MISFORMAL_PREFIX, s=s)
+    # 既有首票和本机补票都绑定原提示；不能因模型暂不可用而改变指纹。
+    held = (c.get('ai_misformal') or {}).get('held')
+    providers = None if held else _review_providers(ask)
+    prompt = review_prompt(f, [c], fetch, MISFORMAL_PREFIX, s=s, lint_providers=providers)
 
     def parse(raw):
         r = (raw.get('claims') or {}).get(cid.split('.')[1]) or {}
@@ -1407,8 +1415,7 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
         if _past_deadline():
             return sub, {}, {}
         try:
-            providers = JUDGE_PROVIDERS + FREE_PROVIDERS if ask is None else None
-            prompt = review_prompt(f, sub, fetch, s=s, lint_providers=providers)
+            prompt = review_prompt(f, sub, fetch, s=s, lint_providers=_review_providers(ask))
             reply, meta = ask_json_meta(ask or review_llm, prompt)
             return sub, reply, meta
         except Exception as e:  # noqa: BLE001
