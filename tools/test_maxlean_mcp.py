@@ -927,6 +927,30 @@ class TestLeanCheckMaxLeanBackend(unittest.TestCase):
             self.assertFalse(lean_check._mcp_verify_code('import Mathlib\n-- invalid', equiv_targets=target)[0])
             client.check.assert_not_called()
 
+    def test_only_compiler_recursion_from_the_frozen_pair_can_request_fallback(self):
+        prefix = 'Verification rejected (unsafe_decl): Unsafe or partial declaration rejected in certify mode: '
+        client = mock.Mock()
+        with mock.patch.object(maxlean_mcp, 'default_client', return_value=client):
+            for name, extra, fault in [
+                ('Audit.A2567.repCount2204._unsafe_rec', {}, True),
+                ('Audit.A2567s7.Nested.recFn._unsafe_rec', {}, True),
+                ('Audit.A2567s8.repCount2204._unsafe_rec', {}, False),
+                ('Sub.S2567s7.myFn._unsafe_rec', {}, False),
+                ('Audit.A2567.repCount2204', {}, False),
+                ('Audit.A2567.fn._unsafe_rec', {'error_count': 1}, False),
+                ('Audit.A2567.fn._unsafe_rec', {'sorry_count': 1}, False),
+                ('Audit.A2567.fn._unsafe_rec', {'custom_axioms': ['bad']}, False),
+            ]:
+                client.verify.return_value = dict(status='INVALID', reason=prefix + name, **extra)
+                with self.subTest(name=name, extra=extra):
+                    ok, errors, retry, _ = lean_check._mcp_verify_code(
+                        'import Mathlib', frozen_modules=['Audit.A2567', 'Audit.A2567s7'])
+                    self.assertFalse(ok)
+                    self.assertTrue(errors)
+                    self.assertEqual(retry, fault)
+                    self.assertFalse(lean_check._mcp_verify_code('import Mathlib')[2])
+        client.check.assert_not_called()
+
     def test_maxlean_backend_rejects_custom_axioms_and_marks_fault_on_network_error(self):
         def bad_axiom_handler(name, args, hdrs):
             return {'status': 'VERIFIED', 'error_count': 0, 'sorry_count': 0, 'axioms': ['propext', 'Lean.ofReduceBool']}

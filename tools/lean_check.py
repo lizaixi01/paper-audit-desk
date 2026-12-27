@@ -231,7 +231,7 @@ def _lsp_enabled():
     return not _mcp_checker_enabled() and os.environ.get('LEAN_LSP') == '1'
 
 
-def _mcp_verify_code(code, *, equiv_targets=(), deadline=None):
+def _mcp_verify_code(code, *, equiv_targets=(), frozen_modules=(), deadline=None):
     """通过 MaxLean MCP lean_verify(mode='certify') 做官方 Lean 4.36.0 内核认证。
     返回 (ok, errors, fault, axioms_list)。"""
     if equiv_targets:
@@ -259,6 +259,15 @@ def _mcp_verify_code(code, *, equiv_targets=(), deadline=None):
     err_cnt = int(res.get('error_count') or 0)
     sorry_cnt = int(res.get('sorry_count') or 0)
     if status != 'VERIFIED' or err_cnt > 0 or sorry_cnt > 0:
+        # 普通递归 def 也会生成 _unsafe_rec。只在已冻结的 Audit 模块碰到这个
+        # 特定认证限制时交回原有备用校验。不能当成候选证明有错，更不能当作通过。
+        if (status == 'INVALID' and not err_cnt and not sorry_cnt and not res.get('errors')
+                and not res.get('custom_axioms') and frozen_modules):
+            rejected = re.fullmatch(
+                r'Verification rejected \(unsafe_decl\): Unsafe or partial declaration rejected in certify mode: '
+                r'(Audit\.A\d+(?:s\d+)?)\.[\w.\']+\._unsafe_rec', str(res.get('reason') or ''))
+            if rejected and rejected[1] in frozen_modules:
+                return False, ['MaxLean 无法认证原命题的递归辅助声明，需用原稿复验'], True, []
         errs = maxlean_mcp.format_diagnostics(res, max_errors=8, max_goals=0)
         if not errs:
             raw_errs = res.get('errors')
@@ -1450,7 +1459,8 @@ def check_solution(n, goal, src, audit_modules, lsp_only=False, lsp_timeout=None
             f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n'
             f'theorem _desk_goal_check : {goal} := {module}.solution\n'
         )
-        ok, errors, slow, used = _mcp_verify_code(code, equiv_targets=targets, deadline=deadline)
+        ok, errors, slow, used = _mcp_verify_code(code, equiv_targets=targets, frozen_modules=audit_modules,
+                                                  deadline=deadline)
         if not ok:
             return dict(ok=False, fault=slow, module=module, errors=errors)
         return dict(ok=True, fault=False, module=module, errors=[], axioms=used, source=wrapped)
@@ -1533,7 +1543,7 @@ def check_batch_solution(n, fid, src):
             f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n'
             + '\n'.join(checks) + '\n'
         )
-        ok, errors, slow, _ = _mcp_verify_code(code)
+        ok, errors, slow, _ = _mcp_verify_code(code, frozen_modules=[audit_mod])
         if not ok:
             return dict(ok=False, fault=slow, module=module, errors=errors)
         return dict(ok=True, fault=False, module=module, errors=[], solved=[[k, c] for k, c in extra], source=wrapped)
@@ -1598,7 +1608,7 @@ def check_solutions_batch(items):
             for i, (n, goal, _, _) in enumerate(items)
         ]
         code = f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n' + '\n'.join(blocks) + '\n' + '\n'.join(checks) + '\n'
-        ok, errors, slow, used = _mcp_verify_code(code, equiv_targets=equiv_targets)
+        ok, errors, slow, used = _mcp_verify_code(code, equiv_targets=equiv_targets, frozen_modules=audit_all)
         if not ok:
             return dict(ok=False, fault=slow, errors=errors)
         return dict(ok=True, fault=False, errors=[],
