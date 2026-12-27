@@ -350,8 +350,9 @@ class TestAiDeskMaxLeanIntegration(unittest.TestCase):
     def _public_unsolved(self, ask, check, *, auto=True, attempts=1, server=None):
         self._write_audit('Audit.A10', 'def claim_1 : Prop := True')
         self._write_audit('Audit.A10s1', 'def claim_1 : Prop := True')
-        s = {'claims': {'A10.claim_1': {'id': 'A10.claim_1', 'form': 'A10'}},
-             'forms': {'A10': {'id': 'A10', 'at': '2026-12-10T00:00:00Z'}}}
+        s = {'claims': {'A10.claim_1': {'id': 'A10.claim_1', 'form': 'A10', 'paper': 'fixture'}},
+             'forms': {'A10': {'id': 'A10', 'version': 'v1', 'at': '2026-12-10T00:00:00Z'},
+                       'A10s1': {'id': 'A10s1'}}}
         server = server or FakeMaxLeanServer(lambda *args: {'status': 'failed', 'solved': False})
         client = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', transport=server)
         with mock.patch.object(maxlean_mcp, 'available', side_effect=client.is_available), \
@@ -361,6 +362,26 @@ class TestAiDeskMaxLeanIntegration(unittest.TestCase):
             result = ai_desk._run_equiv(s, 'A10.claim_1', 'A10s1', [ask], '', check,
                                         auto_equiv=auto, attempts=attempts)
         return result, client.stats()
+
+    def test_named_proof_gets_diagnostics_without_allocating_another_maxlean_session(self):
+        def ask(prompt):
+            prompts.append(prompt)
+            self.assertTrue(ai_desk.pirten.permitted())
+            return '```lean\nimport Mathlib\ntheorem solution : True := by trivial\n```'
+
+        for auto in (True, False):
+            prompts = []
+            check = mock.Mock(side_effect=[dict(ok=False, errors=['diagnostic A10']),
+                                           dict(ok=True, errors=[])])
+            with self.subTest(auto=auto), ai_desk.pirten.coding_batch(), mock.patch.dict(
+                    os.environ, PIRTEN_API_KEY='test-only', PIRTEN_PROJECT='equiv:fixture:v1',
+                    PIRTEN_LEAN_TOOLS='1'):
+                result, stats = self._public_unsolved(ask, check, auto=auto, attempts=2)
+                self.assertTrue(result['ok'], result)
+                self.assertEqual(check.call_count, 2)
+                self.assertIn('diagnostic A10', prompts[1])
+                self.assertEqual(stats.get('mcp_post', 0), int(auto))
+                self.assertEqual(stats.get('mcp_post_direct_reply', 0), int(auto))
 
     def test_no_workspace_when_inline_misses_and_model_is_unavailable(self):
         for auto in (True, False):

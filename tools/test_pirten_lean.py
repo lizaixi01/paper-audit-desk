@@ -108,6 +108,35 @@ class SessionTools(unittest.TestCase):
             with self.assertRaises(ValueError):
                 tools.invoke('equiv_check', dict(code='theorem solution : True := trivial'))
 
+    def test_cooldown_only_allows_continuing_an_existing_assigned_proof(self):
+        env = {}
+        with patch.dict(os.environ, LEAN_LSP='1'), patch.object(maxlean_mcp, 'available', return_value=False), \
+                patch.object(maxlean_mcp, 'configured', return_value=True):
+            for target, resume in [(None, True), ('A12.claim_7', False)]:
+                with bridge.session(env, 60, target, resume=resume) as value:
+                    self.assertEqual(value, ('', {}))
+            self.assertEqual(env, {})
+            with patch.dict(os.environ, LEAN_LSP='0'), bridge.session(env, 60, 'A12.claim_7', resume=True) as value:
+                self.assertEqual(value, ('', {}))
+            with bridge.session(env, 60, 'A12.claim_7', resume=True) as (cfg, calls):
+                self.assertIn('enabled_tools = ["equiv_check"]', cfg)
+                url = re.search(r'url = "(http://127\.0\.0\.1:[0-9]+/mcp)"', cfg)[1]
+                def call(name, args):
+                    return self.post(url, env['PAD_LEAN_LOCAL_TOKEN'], dict(
+                        id=1, method='tools/call', params=dict(name=name, arguments=args)))['result']
+                self.assertTrue(call('mathlib_search', dict(names=['Nat.add_comm']))['isError'])
+                self.client.search.assert_not_called()
+                with patch.object(bridge.lean_check, 'check_solution', return_value=dict(
+                        ok=False, fault=False, errors=['type mismatch'])) as check:
+                    data = call('equiv_check', dict(code=CODE))
+                    self.assertIn('type mismatch', data['content'][0]['text'])
+                    self.assertTrue(check.call_args.kwargs['lsp_only'])
+                    self.assertEqual(check.call_args.args[1], 'Audit.A12.claim_7 ↔ Audit.A12s7.claim_1')
+                    with patch.object(maxlean_mcp, 'available', return_value=True):
+                        call('equiv_check', dict(code=CODE + '\n'))
+                    self.assertTrue(check.call_args.kwargs['maxlean'])
+                self.assertEqual(calls, {'equiv_check': 2})
+
     def test_codex_uses_isolated_tools_and_reports_only_completed_calls(self):
         def run(cmd, **kw):
             env = kw['env']

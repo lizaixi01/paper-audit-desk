@@ -2681,6 +2681,12 @@ def _may_stop_early(c):
     return (c.get('ai_equiv') or {}).get('tries', 0) >= 1 and not c.get('equiv_rescued')
 
 
+def _pirten_equiv_project(s, cid):
+    c = s['claims'][cid]
+    return (lean_desk.second_id(cid) in s['forms']
+            and pirten.requested('equiv', c.get('paper'), s['forms'][c['form']].get('version')))
+
+
 def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto_equiv=False, early_stop=False):
     asks = _code_asks(s, [cid], 'equiv', asks)
     if auto_equiv:
@@ -2715,6 +2721,10 @@ def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto
     unfold_line = f'try unfold {ma}.{cname} {mb}.claim_1'
 
     def open_workspace():
+        # 点名的 Pirten 项目已有绑定这对模块的 equiv_check。公共端点直接把真实报错
+        # 交回原会话，不再为自动修补申请工作区，以免创建会话的 429 阻断后续检查。
+        if _pirten_equiv_project(s, cid) and maxlean_mcp.default_client().public_inline:
+            return None, ()
         return _open_mcp_solution_session(
             sub_mod, [ma, mb], goal, _mcp_equiv_stub(ma, cname, mb, goal),
             fallback_sources={mb: second_src},
@@ -3254,9 +3264,7 @@ def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
     # 指定的编程项目一次只开放一对冻结模块，逐条实测。同一篇的后续证明沿用原会话。
     # 普通巡检、无模型的等价任务和独立审稿仍走原来的批量路径。
     if ask is None and configured('pirten') and all(
-            pirten.requested('equiv', s['claims'][cid].get('paper'),
-                             s['forms'][s['claims'][cid]['form']].get('version'))
-            and llm_equiv(s, cid) and lean_desk.second_id(cid) in s['forms'] for cid in cids):
+            _pirten_equiv_project(s, cid) and llm_equiv(s, cid) for cid in cids):
         return [second(s, cid, check_sol=check_sol) for cid in cids if not _past_deadline()]
     check_sol = check_sol or lean_check.check_solution
     k = max(((s['claims'][cid].get('ai_equiv') or {}).get('tries', 0) for cid in cids), default=0)
