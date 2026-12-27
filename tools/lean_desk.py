@@ -1561,6 +1561,12 @@ def stale_peer_reply(s, v):
                 or not isinstance(eq.get('source'), str)
                 or v.get('input_key') != auto_equiv_key(s, c)
                 or eq['draft_key'] != equiv_draft_key(s, c, eq['source']))
+    if v.get('kind') == 'judge' and 'judge_inputs' in v:
+        import ai_desk
+        c = s['claims'].get(v.get('claim'))
+        if (not c or c.get('judge') or not confirmed(c, s) or 'peer_input_key' not in v
+                or hashlib.sha256(ai_desk.solution_source(c).encode()).hexdigest() != v.get('judge_proof_key')):
+            return True
     if 'peer_input_key' not in v:
         return False
     c = s['claims'].get(v.get('claim'))
