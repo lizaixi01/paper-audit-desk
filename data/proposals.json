@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-27T19:21:26Z",
+  "last_checked": "2026-12-27T19:25:29Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-27T19:21:27Z",
+  "last_checked": "2026-12-27T19:25:30Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-27T19:21:28Z",
+  "last_checked": "2026-12-27T19:25:31Z",
   "pdf_failures": [
    403
   ]
@@ -12872,13 +12872,24 @@
   "title": "Implicit Bias of Gradient Descent on Linear Convolutional Networks",
   "year": 2018,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "We show that gradient descent on full-width linear convolutional networks of depth $L$ converges to a linear predictor related to the $\\ell_{2/L}$ bridge penalty in the frequency domain. This is in contrast to linearly fully connected networks, where gradient descent converges to the hard margin linear support vector machine solution, regardless of depth.",
   "note": "建议核查 v2 的二层线性卷积网络定理 thm:conv-net。对几乎所有线性可分数据和初始化，在文中步长条件下用指数损失作梯度下降。若损失趋零，参数方向收敛并给出正间隔分离器，预测器的傅里叶相位逐坐标收敛且预测器梯度方向收敛，则极限预测方向等于单位间隔约束下傅里叶系数 ℓ₁ 范数最小解的归一化方向。须核对相位为零及步长原文。",
   "user": "lizaixi01",
   "issue": 10279,
-  "at": "2026-12-27T18:11:47Z"
+  "at": "2026-12-27T18:11:47Z",
+  "tries": 1,
+  "why": "忠实编码论文二层 thm:conv-net：保留几乎处处可分数据与初始化、局部 Lipschitz 步长、损失趋零、方向/正间隔/相位/梯度收敛等前提；相位以单位复数表达，零系数处不强制定义相位。所需对象仅为有限维向量、离散傅里叶、极限与零测集，Mathlib 可自包含表达，无需缺失的大块理论。",
+  "claim": "对几乎所有线性可分数据与初始化，二层满宽线性卷积网络在指数损失下作梯度下降且步长小于局部 Lipschitz 常数；若损失趋零、参数与预测器方向收敛到正间隔分离器、傅里叶相位逐坐标收敛且预测器梯度方向收敛，则预测器极限方向是满足 y_n⟨x_n,w⟩≥1 的傅里叶系数 ℓ1 范数最小解的归一化方向。",
+  "mathlib": [
+   "Real.sqrt",
+   "Real.exp",
+   "Real.pi",
+   "Complex.exp",
+   "Complex.I",
+   "MeasureTheory.volume"
+  ],
+  "decided_at": "2026-12-27T19:24:15Z"
  },
  {
   "id": "math/0405251",
