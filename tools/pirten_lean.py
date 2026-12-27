@@ -46,7 +46,7 @@ def select_fields(row, keys):
 class LeanTools:
     def __init__(self, client, deadline, target=None):
         self.target = None
-        if target and lean_check._lsp_enabled():
+        if target and (maxlean_mcp.available() or lean_check._lsp_enabled()):
             match = re.fullmatch(r'(A[0-9]+)\.claim_([0-9]+)', target)
             if not match:
                 raise ValueError('Invalid equivalence target')
@@ -87,12 +87,17 @@ class LeanTools:
                 code = args['code']
                 if not isinstance(code, str) or not 0 < len(code) <= 40000:
                     raise ValueError('Expected a Lean proof for the assigned pair.')
-                # 与正式验收共用导入白名单、空洞等价和公理检查。只在内存里验证，不能回退到写文件。
+                # 只有云端不可用时才回退常驻 Lean。真实编译错误直接交还，不重跑，不写文件。
                 sid, goal, modules = self.target
-                report = lean_check.check_solution(sid, goal, code, modules, lsp_only=True,
-                                                   lsp_timeout=min(22, max(1, self.deadline - time.time())))
-                if report.get('fault') or '跳过非 LSP 探测' in (report.get('errors') or ()):
-                    raise ValueError('Local compiler unavailable')
+                end = min(self.deadline, time.time() + 30)
+                report = None
+                if maxlean_mcp.available():
+                    report = lean_check.check_solution(sid, goal, code, modules, maxlean=True, deadline=end)
+                if (not report or report.get('fault')) and lean_check._lsp_enabled() and end - time.time() >= 3:
+                    report = lean_check.check_solution(sid, goal, code, modules, lsp_only=True,
+                                                       lsp_timeout=min(22, end - time.time()))
+                if not report or report.get('fault') or '跳过非 LSP 探测' in (report.get('errors') or ()):
+                    raise ValueError('Compiler unavailable')
                 answer = select_fields(report, ('ok', 'errors'))
             elif name == 'lean_check' and set(args) == {'code'}:
                 code = args['code']

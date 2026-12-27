@@ -82,9 +82,10 @@ jobs:
       - name: pdftotext（DOI 论文的原文是 PDF，docs/DOI_PAPERS.md）
         continue-on-error: true
         run: command -v pdftotext || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; }
+      # 未设置工具开关时按默认启用处理。先转成带前缀的字符串，避免缺失值与 0 比较时被当成同值。
       - name: Install Codex for Pirten
         id: pirten
-        if: github.event_name == 'workflow_dispatch' && vars.PIRTEN_ENABLED == 'project' && inputs.pirten_project != '' && vars.PIRTEN_LEAN_TOOLS != '0' && github.ref == 'refs/heads/main' && matrix.shard == 0
+        if: github.event_name == 'workflow_dispatch' && vars.PIRTEN_ENABLED == 'project' && inputs.pirten_project != '' && format('x{0}', vars.PIRTEN_LEAN_TOOLS) != 'x0' && github.ref == 'refs/heads/main' && matrix.shard == 0
         continue-on-error: true
         timeout-minutes: 3
         uses: ./.github/actions/pirten

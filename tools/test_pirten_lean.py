@@ -61,15 +61,33 @@ class SessionTools(unittest.TestCase):
                     self.assertEqual(reply, dict(ok=False, errors=['bad proof']))
                 check.assert_called_once_with('12s7', 'Audit.A12.claim_7 ↔ Audit.A12s7.claim_1',
                                               args['code'], ('Audit.A12', 'Audit.A12s7'),
-                                              lsp_only=True, lsp_timeout=22)
+                                              maxlean=True, deadline=check.call_args.kwargs['deadline'])
+                self.assertLessEqual(check.call_args.kwargs['deadline'], tools.deadline)
             self.assertEqual(tools.calls, {'equiv_check': 1})
             for code in ['import Audit.A14', '#eval IO.println "disallowed"', 'axiom cheat : False']:
                 reply = json.loads(tools.invoke('equiv_check', dict(code='import Mathlib\n' + code)))
                 self.assertFalse(reply['ok'])
                 self.assertTrue(reply['errors'])
 
+    def test_proof_fallback_is_reserved_for_outages_and_never_writes(self):
+        args = dict(code='import Mathlib\ntheorem solution : True := trivial')
+        with patch.dict(os.environ, LEAN_LSP='1'), patch.object(bridge.lean_check, 'check_solution', side_effect=[
+                dict(ok=False, fault=True), dict(ok=True, fault=False, errors=[]),
+        ]) as check:
+            tools = bridge.LeanTools(self.client, time.time() + 40, 'A12.claim_7')
+            self.assertTrue(json.loads(tools.invoke('equiv_check', args))['ok'])
+            self.assertTrue(check.call_args_list[0].kwargs['maxlean'])
+            self.assertTrue(check.call_args_list[1].kwargs['lsp_only'])
+        with patch.dict(os.environ, LEAN_LSP='0'), patch.object(bridge.lean_check, 'check_solution',
+                                                               return_value=dict(ok=False, fault=True)) as check:
+            tools = bridge.LeanTools(self.client, time.time() + 40, 'A12.claim_7')
+            with self.assertRaises(ValueError):
+                tools.invoke('equiv_check', args)
+            check.assert_called_once()
+            self.assertTrue(check.call_args.kwargs['maxlean'])
+
     def test_missing_lsp_never_enables_file_builds(self):
-        with patch.dict(os.environ, LEAN_LSP='0'):
+        with patch.dict(os.environ, LEAN_LSP='0'), patch.object(maxlean_mcp, 'available', return_value=False):
             tools = bridge.LeanTools(self.client, time.time() + 40, 'A12.claim_7')
             self.assertEqual(tools.tools, bridge.TOOLS)
             with self.assertRaises(ValueError):
