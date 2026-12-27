@@ -10990,7 +10990,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "0c20b5181fd915e59608af686910c9dcc56aea4d166a6e5daa8f2c472ee41295",
@@ -19364,7 +19364,7 @@
      "at": "2026-12-27T08:42:19Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "lsp_stuck": {
      "key": "b461a274d0c61dd59a5e79d3c0e20827c64b21eeaae223d8d2c7c4298b93f241",
@@ -26860,7 +26860,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "25ffffbaf826e5fd9896b49a2643a3da18ebef6d2b2d8c9bbac8f7a91316b077",
@@ -26922,7 +26922,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "73d4c3746dc89a77a0128e24de2aec836a1988d78d1e263c39d17c639ff07382",
@@ -54389,6 +54389,60 @@
     "at": "2026-12-27T11:01:00Z",
     "module": "Audit.A10219",
     "name": "prove_claim_70",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_21": {
+   "original": "∑_i min(β_i²,σ²)=min_{I⊂{1,…,p}} ‖β−β_I‖²_{ℓ₂}+|I|·σ².",
+   "plain": "任意 b 与非负 σ，遍历全体子集包括空集与全集。逐项 min 不要求设计矩阵有逆。cut 是按给定集合截断，IsLeast 同时给达到性和下界。proxy 等于截断偏差平方加子集大小乘 σ² 的最小值。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_25": {
+   "original": "∑_i min(β_i²,σ²)=S·σ²+∑_{i≥S+1}|β_{(i)}|² ≤ C·(S·σ²+R²S^{-2r}) with r=1/s−1/2.",
+   "plain": "按降序重排后任意 β，R>0、0<s≤1、σ≥0。S 严格数超过 σ 的项，尾部从第 S+1 项开始，负幂式只在 S>0 的实定义域取值。Fin 的位置从零起，biasTerm 使用 r=1/s−1/2。代理风险等于 Sσ² 加尾部平方和，且由统一 C 倍的 Sσ² 加幂次项控制。S=0 仍保留第一等式，第二式的负幂不采用零的默认值。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_25",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_29": {
+   "original": "When X is an orthogonal matrix, the Dantzig selector β̂ is then the ℓ₁-minimizer subject to the constraint ‖X*y−β̂‖_{ℓ∞}≤λ_p·σ. This implies that β̂ is simply the soft-thresholded version of X*y at level λ_p·σ; thus, β̂_i=max(|(X*y)_i|−λ_p·σ,0) sgn((X*y)_i).",
+   "plain": "每个方正交设计、全部 y 与候选 w，λₚ>0、σ≥0。阈值 a=λₚσ，取等号处为零。soft 用绝对值、正部和符号函数，ds 比较全部可行点。可行性变为 Xᵀy 与 w 逐项距离的约束，解当且仅当逐坐标软阈值化。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_29",
     "agent": {
      "model": "unknown",
      "harness": "unknown",

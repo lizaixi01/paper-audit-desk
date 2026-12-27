@@ -8988,6 +8988,10 @@
     "mcp_stuck": {
      "key": "bf5510f0a56027e322f96f3d3f562331363bc317eee1a31149e7a6fa185e0652",
      "at": "2026-12-27T09:36:13Z"
+    },
+    "lsp_stuck": {
+     "key": "7e2f125978e8563f02cfed90ac3b24d4d48054a05f82c22f44ec3560e3d6a370",
+     "at": "2026-12-27T12:19:03Z"
     }
    }
   },
@@ -17482,7 +17486,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "cd239b19e08d98b7a553d90e3341e4fde17dd24daf1cf33ee9535ff1dacec347",
@@ -25751,7 +25755,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "311f36a89518e7bb36b05b93efb48f0335a32169a776327a132cfbb8b1acedc3",
@@ -50994,6 +50998,82 @@
     "at": "2026-12-27T11:01:00Z",
     "module": "Audit.A10219",
     "name": "refute_claim_64",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_7": {
+   "original": "Let c_T be supported on T for some |T|≤S. Then there exists β obeying (6.2) such that (6.8) |⟨Xβ,X^j⟩|≤θ/((1−δ−θ)√S) ‖c_T‖_{ℓ₂} for all j∉T. Furthermore, we have (6.9) ‖β‖_{ℓ₂}≤1/(1−δ−θ) ‖c_T‖_{ℓ₂} and (6.10) ‖β‖_{ℓ₁}≤√(2S)/(1−δ−θ) ‖c_T‖_{ℓ₂}.",
+   "plain": "对支撑在至多 S 个位置上的每个 c，存在一个 β，不强制它仍支撑在 T。沿用附录 δ+θ<1，T 外逐坐标含 √S 的分母。agreesDual 取 (6.2)，len 和 mass 分别为二范数和一范数。保留 (6.8)–(6.10) 包括 √(2S) 及共同分母 1−δ−θ。第 37 页级数要求收缩，来自引理 A.1 的严格条件，未加入证明用的归一化。"
+  },
+  "A10232.claim_16": {
+   "original": "note that for 2S>n, δ_{2S}≥1 since any submatrix with more than n columns must be singular, which implies that in any event S must be less than n/2",
+   "plain": "所有 2S≤p 的设计先论秩障碍，再在论文所用完整条件下论严格上限。2S>n 蕴含 δ₂ₛ≥1，δ₂ₛ+θ<1 时 2S<n。padT 嵌入子矩阵支撑，dimRip 对注入线性映射比较维数。用 θ 额外控制一个不交坐标可严格排除 2S=n。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_18": {
+   "original": "we would set β_i*=y_i for each index in the significant set and β_i*=0 otherwise. The expected mean squared error of this ideal estimator is then (1.11) E‖β*−β‖²_{ℓ₂}=∑_{i=1}^p min(β_i²,σ²).",
+   "plain": "任意实向量 b、单位设计、非负噪声标准差。只保留严格超过 σ 的真坐标，取等号处归零。high 选真支撑，cut 保留相应观测 b+z，noise 是实际高斯积分。理想估计的期望误差恰为每项 bᵢ² 与 σ² 的较小值之和。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_34": {
+   "original": "sup_{h∈ℝ^p} ‖h‖²_{ℓ₂} subject to ‖h_{T₀ᶜ}‖_{ℓ₁}≤‖h_{T₀}‖_{ℓ₁} and ‖X*Xh‖_{ℓ∞}≤2λ_p obeys the desired bound, that is, O(λ_p²·|T₀|).",
+   "plain": "给定 δ 和 θ 满足和小于 1，存在仅依赖它们的正常数对所有合格矩阵及 T₀ 统一有效。T₀ 大小 S，任意正阈值，遍历同时满足两条限制的所有 h。对每个可行 h 作上界等价于限制非空集上的上确界。平方范数至多 Cλₚ²S，取 C=16/(1−δ−θ)²。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_34",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_57": {
+   "original": "note that since θ(X)_{S,2S}≤δ(X)_{3S}, it would be sufficient to have δ(X)_{2S}+δ(X)_{3S}<1",
+   "plain": "任意满足定义域的单位列设计和任意阶数 S。3S≤p 并取三倍阶 RIP 常数。由不交支撑极化得到 θₛ,₂ₛ 的上界。θₛ,₂ₛ≤δ₃ₛ，故 δ₂ₛ+δ₃ₛ<1 足以推出 (5.2)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_57",
     "agent": {
      "model": "unknown",
      "harness": "unknown",

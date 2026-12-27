@@ -5405,7 +5405,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "49cf0745f85b27a9c458a2891af730ab3c34a57ac147eca869e4455aac03299f",
@@ -19177,7 +19177,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "57e935f72f3f44924d650d70b4cd99d00e6ccc800768b26270500b923fc43f56",
@@ -23612,7 +23612,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "b4706fe8c73f97804c0e849fc0b0b99bb78cded805b4267968c7c8c8181ba31e",
@@ -26912,7 +26912,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "a177c11c1cc80750e682b07e22964d9b9f97c3a2ec73c4c8ca305a25a3096b1d",
@@ -52710,6 +52710,68 @@
   "A10219.claim_56": {
    "original": "Assume now that $r \\ge 4\\log n$ (which means that $\\lambda \\le 4\n\\sqrt{2r}$). Then it follows from \\eqref{eq:chi2} that\n\\begin{equation*}\n \\P(Y_r - r \\ge (\\lambda/2)\n\\sqrt{2r}) \\le \\P(Y_r - r \\ge (\\lambda/4)\n\\sqrt{2r} + (\\lambda/4)^2) \\le e^{-\\lambda^2/32} = n^{-4}.\n\\end{equation*}\nHence\n\\[\n\\P(Z_r - r/n \\ge 16 \\sqrt{r \\log n}/n) \\le 2n^{-4}\n\\]\nand, therefore,\n\\begin{equation}\n\\label{eq:conclusion1} \\P(\\max_i \\|\\mtx{P}_U \\vct{e}_i\\|^2 - r/n \\ge\n16 \\sqrt{r \\log n}/n) \\le 2 n^{-3}\n\\end{equation}\nby the union bound. Note that \\eqref{eq:conclusion1} establishes the\nfirst claim of the lemma (even for $r < 4 \\log n$ since in this case\n$Z_r \\le Z_{\\lceil 4\\log n \\rceil}$).",
    "plain": "任意 Haar 前 r 列标架。1≤r≤n 且 r≥4log n，阈值 16√(r log n)/n。逐行能量减 r/n，存在越界行即最大值越界。包括边界的坏事件至多 2 n⁻³。"
+  },
+  "A10232.claim_2": {
+   "original": "Choose t>0 and set λ_p := (1+t⁻¹)√(2 log p) in (1.7). Then if β is S-sparse with δ_{2S}+θ_{S,2S}<1−t, our estimator obeys (1.13) ‖β̂−β‖²_{ℓ₂} ≤ C₂²·λ_p²·(σ²+∑_{i=1}^p min(β_i²,σ²)) with large probability [the probability is as before for λ_p:=(√(1+a)+t⁻¹)×√(2 log p)]. Here, C₂ may only depend on δ_{2S} and θ_{S,2S}; see below.",
+   "plain": "所有设计、至多 S 稀疏的 β、σ≥0、t>0 和每个 a≥0。δ₂ₛ+θ<1−t，概率沿用第 5 页严格界，λₚ=(√(1+a)+1/t)√(2 log p)。Czero 和 Ctwo 逐项录入第 9 页显式常数，proxy 是逐坐标取小后的和。误差平方至多 C₂² λₚ² 乘以 σ² 加 proxy 的和，a=0 给出正文式。单位阵和 t=1/2 可行，未把证明中较小的阈值用于此结论。"
+  },
+  "A10232.claim_3": {
+   "original": "Suppose β∈ℝ^p obeys (1.16) and let S_* be fixed such that δ_{2S_*}+θ_{S_*,2S_*}<1. Choose λ_p as in Theorem 1.1. Then β̂ obeys (1.18) ‖β̂−β‖²_{ℓ₂} ≤ min_{1≤S≤S_*} C₃·2 log p·(S·σ²+R²S^{-2r}) with large probability.",
+   "plain": "每个衰减指数和设计常数有统一正 C₃，适用任意半径、维数、σ≥0、S_* 和合格向量。0<s≤1，δ₂ₛ*+θ<1，所有 1≤S≤S_* 同时成立，基本阈值用定理 1.1 的 a=0。decays 用排列后按绝对值降序的第 i+1 项，r=1/s−1/2，biasTerm=R²S^(-2r)。以第 15 页正交事件保障的概率，任一解的平方误差不超过每个 C₃·2log p·(Sσ²+R²S^(-2r))，等价于不超过最小值。保留端点 s=1，C₃ 不依赖维度或未知信号。所有负幂底数为正。"
+  },
+  "A10232.claim_12": {
+   "original": "In contrast, had we defined the feasibility region with sup_i |r_i| being smaller than a fixed threshold, then the estimation procedure would not be invariant.",
+   "plain": "存在正阈值、设计、数据、候选和同维正交变换。变换后的原始残差严格低于阈值，原来连非严格约束也不满足。rawFit 使用观测坐标上的残差及一范数极小性。该候选在变换后最优而变换前不可行，原始残差准则不具有这种不变性。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_49": {
+   "original": "The number of observations is then n=5,632, whereas there are p=65,536 observations. In other words, about 91.5% of the 2D Fourier coefficients of β are missing.",
+   "plain": "分别检查 256 和 512 边长、各 22 条径线的名义观测量。每线 N 个观测，p=N²，按 n/p 核算。有理运算给精确比例，另对显示近似值给出实际可证的误差界。观测数为 5632、11264，观测比例分别 11/128、11/256，核对图上的 0.086、0.043 及缺失比例。91.5% 与精确的 91.40625% 差 0.09375 个百分点，误差限是审计时的比较值，原文只说约数，未把近似写成精确等式。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_49",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_53": {
+   "original": "F=((I,−I),(−I,−I),(U,0),(−U,0)), b=(0,0,δ+ỹ,δ−ỹ)^T, c=(0,1)^T, which gives F*diag(λ/f)F=((D₁+D₂+U*(D₃+D₄)U,D₂−D₁),(D₂−D₁,D₁+D₂)).",
+   "plain": "所有实设计、数据、正阈值及四块对角权，所有输入向量。U=XᵀX，右端按 0、0、δ+ỹ、δ−ỹ 排列。blocksF 为四块行作用，blocksFt 明写转置并核对内积，weightedSystem 表示两块输出。约束和目标对应 (1.9)，加权 Gram 矩阵作用完全一致，非对角项均为 D₂−D₁。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_53",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
