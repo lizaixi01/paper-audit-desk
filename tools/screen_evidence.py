@@ -160,15 +160,20 @@ def _locate(source, quotes):
     return spans
 
 
+def locate(paper, source_id, source, quotes):
+    """仅核对论文编号、原文版本和摘录位置。没有初筛意见也可使用。"""
+    _check_version(paper, source_id)
+    return dict(source_id=source_id, source_sha256=_text_hash(source, '原文', allow_pages=True),
+                spans=_locate(source, quotes))
+
+
 def build(row: dict, source_id: str, source: str, quotes: list[str]) -> dict:
     """生成独立的 JSON 凭据。行号从 1 起，两端均包含。无效输入抛 ValueError。"""
     _check_screen(row)
-    _check_version(row['paper'], source_id)
     receipt = dict(kind='screen_evidence', schema=1, issue=row['issue'], paper=row['paper'],
-                   source_id=source_id, screen_key=row['key'],
+                   screen_key=row['key'],
                    screen_sha256=hashlib.sha256(_canonical(row)).hexdigest(),
-                   source_sha256=_text_hash(source, '原文', allow_pages=True),
-                   spans=_locate(source, quotes))
+                   **locate(row['paper'], source_id, source, quotes))
     receipt['digest'] = hashlib.sha256(_canonical(receipt)).hexdigest()
     return receipt
 

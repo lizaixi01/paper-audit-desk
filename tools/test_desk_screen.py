@@ -135,6 +135,83 @@ class PreparedScreens(unittest.TestCase):
             self.assertEqual(screen.main(['review', '12', '--out', str(out)]), 2)
             run.assert_called_once()
 
+    def test_source_review_requires_new_evidence_and_keeps_both_answers(self):
+        old = screen.encode(self.p, desk.screen_prompt(self.p), dict(formalisable=False, why='earlier opinion'))
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print'), \
+                patch.object(screen.desk_peer, 'request_codebuddy', return_value=self.reply) as run, \
+                patch.object(screen, 'check_statement') as verify:
+            first, text, quotes, lean, out = (Path(tmp) / n for n in ('first', 'text', 'quotes', 'lean', 'out'))
+            first.write_text(json.dumps(old))
+            text.write_bytes(b'Introduction\r\nA strict bound.\r\n')
+            quotes.write_text('["A strict bound."]')
+            lean.write_text('import Mathlib\ndef claim_1 : Prop := 1 < 2')
+            args = ['5', '--out', str(out), '--previous', str(first), '--source-id', '2601.00005v1',
+                    '--source', str(text), '--quotes', str(quotes), '--statement', str(lean)]
+            self.assertEqual(screen.main(['check', *args]), 2)
+            self.assertEqual(screen.main(['review', *args[:-2]]), 2)
+            self.assertEqual(screen.main(['review', *args]), 0)
+            self.assertEqual(screen.main(['check', *args]), 0)
+            self.assertEqual(screen.main(['review', *args]), 0)
+            verify.assert_called_once()
+            run.assert_called_once()
+            self.assertNotIn('earlier opinion', run.call_args.args[0])
+            self.assertIn('A strict bound.', run.call_args.args[0])
+            self.assertIn('def claim_1', run.call_args.args[0])
+            self.assertEqual(json.loads(first.read_text()), old)
+            self.assertNotIn('A strict bound.', out.read_text())
+            self.assertNotIn('def claim_1', out.read_text())
+            self.assertNotIn(tmp, out.read_text())
+            row = json.loads(out.read_text())
+            self.assertEqual(row['kind'], 'source_review')
+            self.assertEqual(row['support']['spans'][0]['start_line'], 2)
+            os.environ[screen.VARIABLE] = json.dumps([row])
+            self.assertEqual(screen.ready([self.p], desk.screen_prompt), {5: self.reply})
+            for bad in (dict(row, reply=dict(self.reply, why='changed')),
+                        dict(row, support=dict(row['support'], source_id='2601.00004v1')),
+                        dict(row, support=dict(row['support'], spans=[])),
+                        dict(row, support=dict(row['support'], statement_sha256='f' * 64)),
+                        dict(row, support=None), dict(row, kind='screen')):
+                os.environ[screen.VARIABLE] = json.dumps([bad])
+                self.assertFalse(screen.ready([self.p], desk.screen_prompt))
+            os.environ[screen.VARIABLE] = json.dumps([old, row])
+            self.assertFalse(screen.ready([self.p], desk.screen_prompt))
+            text.write_text('Introduction\nA strict bound.\n')
+            self.assertEqual(screen.main(['review', *args]), 2)
+            args[2] = str(out.with_suffix('.other'))
+            self.assertEqual(screen.main(['review', *args]), 2)
+            run.assert_called_once()
+            verify.assert_called_once()
+
+    def test_bad_source_never_reaches_model(self):
+        prompt = desk.screen_prompt(self.p)
+        code = 'import Mathlib\ndef claim_1 : Prop := 1 < 2'
+        def make(row, raw, statement):
+            return screen.source_input(self.p, prompt, row, '2601.00005v2', raw, ['Source theorem'], statement)
+
+        _, support = make(self.row, 'Source theorem', code)
+        second = screen.encode(self.p, prompt, self.reply, support=support)
+        for row, raw, statement in ((second, 'Source theorem', code), (self.row, 'unrelated', code),
+                                    (self.row, 'Source theorem and Source theorem', code),
+                                    (self.row, 'Source theorem', 'import Mathlib'),
+                                    (self.row, 'Source theorem', code + '\n#eval 2'),
+                                    (self.row, 'Source theorem', code + '\n' * 32)):
+            with self.assertRaises(ValueError):
+                make(row, raw, statement)
+
+    def test_statement_check_requires_clean_maxlean_reply(self):
+        import maxlean_mcp
+        good = dict(status='ok', error_count=0, sorry_count=0)
+        with patch.object(maxlean_mcp, 'available', return_value=True), \
+                patch.object(maxlean_mcp, 'default_client') as client:
+            for reply in (None, {}, dict(good, status='failed'), dict(good, fault=True),
+                          dict(good, error_count=1), dict(good, errors=['bad']), dict(good, sorry_count=1)):
+                client().check.return_value = reply
+                with self.assertRaises(ValueError):
+                    screen.check_statement('test')
+            client().check.return_value = good
+            screen.check_statement('test')
+            client().check.assert_called_with(code='test', strict_ci=True)
+
     def test_reschedule_requires_an_unchanged_outage_record_and_reply(self):
         before = dict(self.p, tries=0, outages=4, error='HTTP 429', retry_at='2026-12-20T01:00:00Z')
         later = dict(before, outages=5, error='平台暂时不可用', retry_at='2026-12-20T02:00:00Z')
