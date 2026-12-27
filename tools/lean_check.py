@@ -454,6 +454,14 @@ def _unwrap_audit_for_inline(module, extra_refs='', target_claims=None, proof_bo
     imports, rest = split_imports(text)
     if not imports or any(m != 'Mathlib' and not m.startswith('Mathlib.') for m in imports):
         return None
+    # 声明前的 /-- 文档注释会被分到前一个块。裁掉声明后，孤立的注释会让 Lean 拒绝 end。
+    # 守卫已禁止字符串；旧模块若含引号或注释不完整，宁可走原文件编译。
+    if '/-' in rest:
+        if '"' in rest or '«' in rest:
+            return None
+        rest = _without_comments(rest, strict=True)
+        if rest is None:
+            return None
     lines = [l for l in rest.split('\n') if l.strip() not in HEADER_LINES]
     pruned = strip_unused_proofs('\n'.join(lines).strip(), extra_refs=extra_refs,
                                  target_claims=target_claims, prune_defs=bool(target_claims))
@@ -834,12 +842,14 @@ def check_formalisations_batch(items):
 
 
 _COMMENT_MARK = re.compile(r'/-|-/|--')
+_BLOCK_MARK = re.compile(r'/-|-/')
 
 
-def _without_comments(src):
-    """只给声明早检用：保留换行和词边界，支持嵌套块注释。守卫仍读取原文。"""
+def _without_comments(src, *, strict=False):
+    """供声明早检和已验证模块的内联使用。保留换行和词边界，守卫仍读取原文。"""
     parts, pos, depth, start = [], 0, 0, 0
-    while m := _COMMENT_MARK.search(src, pos):
+    # 块注释里 -- 只是内容。不能将 --/ 的前两字符吞掉而错过结束符。
+    while m := (_BLOCK_MARK if depth else _COMMENT_MARK).search(src, pos):
         pos = m.end()
         mark = m[0]
         if mark == '/-':
@@ -860,6 +870,8 @@ def _without_comments(src):
             pos = start
     if not depth:
         parts.append(src[start:])
+    elif strict:
+        return None
     return ''.join(parts)
 
 
