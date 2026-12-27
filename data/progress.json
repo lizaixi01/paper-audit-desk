@@ -122293,8 +122293,8 @@
   "ysuny1172": {
    "user": "ysuny1172",
    "points": 562.27,
-   "todo": 159,
-   "wait": 219,
+   "todo": 157,
+   "wait": 221,
    "done": 0,
    "act_papers": 26,
    "claimed": 0,
@@ -124596,21 +124596,19 @@
      "title": "A new proof of the graph removal lemma",
      "rows": [
       {
-       "id": "A8325.claim_1",
-       "k": "disputed",
-       "label": "Theorem 1",
-       "why": "The paper states: “For each graph H on h vertices, if δ^{-1} is a tower of twos of height 5h^4 log ε^{-1}, then every graph G on n vertices with at most δ n^h copies of H can be made H-free by removing ε n^2 edges.” Lean silently replaces that height by its natural-number ceiling and also restricts "
-      },
-      {
-       "id": "A8325.claim_11",
-       "k": "disputed",
-       "label": "Lemma 10",
-       "why": "The paper requires that “G ... whose edge set can be partitioned into ε0 n^2 copies of H.” Lean's `coversBy` checks only pairwise-disjoint `Prod.snd` and equality of their union with `G.edgeFinset`; it does not require the edge set of a copy to be nonempty, so for edgeless H a positive collection of"
-      },
-      {
        "id": "A8325.claim_6",
        "k": "frozen",
        "label": "Lemma 5"
+      },
+      {
+       "id": "A10317.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A10317.claim_2",
+       "k": "pending",
+       "label": "Lemma 10"
       },
       {
        "id": "A8325.claim_10",
@@ -124657,6 +124655,22 @@
       "Theorem 1",
       "Lemma 10"
      ],
+     "history": [
+      {
+       "id": "A8325.claim_1",
+       "label": "Theorem 1",
+       "why": "The paper states: “For each graph H on h vertices, if δ^{-1} is a tower of twos of height 5h^4 log ε^{-1}, then every graph G on n vertices with at most δ n^h copies of H can be made H-free by removing ε n^2 edges.” Lean silently replaces that height by its natural-number ceiling and also restricts ε to 0<ε<1, neither of which appears in the printed theorem. In particular, the ceiling changes δ and therefore changes the hypothesis; under the requirement to preserve the printed version, this is a",
+       "replacement": "A10317",
+       "matched": true
+      },
+      {
+       "id": "A8325.claim_11",
+       "label": "Lemma 10",
+       "why": "The paper requires that “G ... whose edge set can be partitioned into ε0 n^2 copies of H.” Lean's `coversBy` checks only pairwise-disjoint `Prod.snd` and equality of their union with `G.edgeFinset`; it does not require the edge set of a copy to be nonempty, so for edgeless H a positive collection of empty edge sets passes. This produces a counterexample: take H edgeless on 3 vertices, G the empty graph with sufficiently large n, e = 1000, T = 1, m = n, and P the one-block partition; all Lean hyp",
+       "replacement": "A10317",
+       "matched": true
+      }
+     ],
      "stages": [
       0,
       2,
@@ -124664,8 +124678,8 @@
       8,
       0
      ],
-     "todo": 3,
-     "wait": 8,
+     "todo": 1,
+     "wait": 10,
      "done": 0,
      "act": true
     },
