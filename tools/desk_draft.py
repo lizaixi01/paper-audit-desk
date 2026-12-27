@@ -30,18 +30,20 @@ def sha(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
-def prompt(s, c, paper, provider):
+def prompt(s, c, paper, provider, *, location=''):
     import ai_desk as desk
     f = s['forms'][c['form']]
     base = desk.SECOND_PROMPT.format(
         label=c['label'], pid=c['paper'], version=f['version'],
         locator=str(c.get('original') or '')[:1500], feedback='',
         model=desk.model_hint(s, c['paper']) + desk.second_hint(str(c.get('second_hint') or '')),
-        paper=desk._prune_paper(paper, drop_proofs=True))
+        paper=desk._prune_paper(paper, drop_proofs=not location))
+    if location:
+        base += '\n' + location
     return base + '\n' + (LEAN_GUIDE if provider == 'pirten' else OFFLINE_GUIDE)
 
 
-def encode(s, c, paper, provider, text):
+def encode(s, c, paper, provider, text, *, location=''):
     import ai_desk as desk
     if (not isinstance(paper, str) or not paper.strip() or provider not in WRITERS
             or not isinstance(text, str) or len(text.encode()) > 40000
@@ -53,7 +55,7 @@ def encode(s, c, paper, provider, text):
     writer = WRITERS[provider]
     state = lean_desk.peer_input_key(s, c, 'second')
     identity = [c['id'], c['paper'], s['forms'][c['form']]['version'], state, provider, writer,
-                sha(paper), sha(prompt(s, c, paper, provider)), sha(text)]
+                sha(paper), sha(prompt(s, c, paper, provider, location=location)), sha(text)]
     return dict(kind='second', claim=c['id'], provider=provider, model=writer, text=text,
                 key=sha(json.dumps(identity, ensure_ascii=False)), peer_input_key=state)
 
