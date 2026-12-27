@@ -99,6 +99,38 @@ class Helpers(unittest.TestCase):
         with self.assertRaises(ValueError):
             ai_desk.paper_source('2501.00001', 'v2', lambda url: b'%PDF-1.5 ...')
 
+    def test_pdf_only_tex_reads_pinned_arxiv_pdf(self):
+        wrapper = r'''\documentclass{article}
+            \usepackage{pdfpages}
+            % \begin{document} old
+            \begin{document}
+            \includepdf[fitpaper=true,pages=-]{main} % body
+            \includepdf [pages=1-last] {https://example.org/supplement.pdf}
+            \end{document}'''
+        for src in (tarball({'main.tex': wrapper}), gzip.compress(wrapper.encode())):
+            urls = []
+            def fetch(url):
+                urls.append(url)
+                return src if len(urls) == 1 else b'%PDF-1.7'
+            with mock.patch.object(ai_desk, 'pdf_text', return_value='full text') as extract:
+                self.assertEqual(ai_desk.paper_source('1708.04181', 'v3', fetch), 'full text')
+            extract.assert_called_once_with(b'%PDF-1.7')
+            self.assertEqual(urls, ['https://arxiv.org/e-print/1708.04181v3', 'https://arxiv.org/pdf/1708.04181v3'])
+
+    def test_pdf_appendix_does_not_replace_tex_body(self):
+        for body in (r'\section{Result} Text. \includepdf{supplement}', r'\includepdf{cover}\input{results}',
+                     '% ' + r'\includepdf{old}', r'\includepdf{broken'):
+            src = r'\begin{document}' + body + '\n' + r'\end{document}'
+            urls = []
+            self.assertEqual(ai_desk.paper_source('math/0408165', 'v1', lambda u: urls.append(u) or src.encode()), src)
+            self.assertEqual(urls, ['https://arxiv.org/e-print/math/0408165v1'])
+
+    def test_pdf_wrapper_cannot_stand_in_for_unreadable_paper(self):
+        wrapper = rb'\begin{document}\includepdf{main}\end{document}'
+        for version in ('', 'v2'):
+            with self.assertRaises(ValueError):
+                ai_desk.paper_source('2501.00001', version, lambda u: wrapper if 'e-print' in u else b'<html>')
+
     def test_doi_paper_source_reads_registered_pdf(self):
         """DOI 论文（docs/DOI_PAPERS.md）读登记时核对过的公开 PDF，转成文字。"""
         got = []

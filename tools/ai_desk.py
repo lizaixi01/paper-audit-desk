@@ -715,6 +715,18 @@ def paper_source(pid, version, fetch=None):
     return _fetch_paper_source(pid, version, fetch)
 
 
+def _pdf_only_tex(text):
+    """有的 e-print 只用 pdfpages 拼接成稿和附录，TeX 本身没有论文正文。"""
+    if r'\includepdf' not in text:
+        return False
+    clean = re.sub(r'(?m)(?<!\\)%.*$', '', text)
+    _, begin, rest = clean.partition(r'\begin{document}')
+    body, end, tail = rest.partition(r'\end{document}')
+    if not begin or not end or tail.strip() or not body.lstrip().startswith(r'\includepdf'):
+        return False
+    return not re.sub(r'\\includepdf\s*(?:\[[^\[\]]*\]\s*)?\{[^{}\n]+\}', '', body).strip()
+
+
 def _fetch_paper_source(pid, version, fetch):
     fetch = fetch or (lambda url: urllib.request.urlopen(
         urllib.request.Request(url, headers={'User-Agent': 'paper-audit-desk'}), timeout=120).read())
@@ -741,6 +753,11 @@ def _fetch_paper_source(pid, version, fetch):
         text = data.decode('utf-8', 'replace')
     if '\\' not in text:
         raise ValueError('源文件里没有 LaTeX')
+    if _pdf_only_tex(text):
+        # 只取 arXiv 公开的同版成稿。忽略 TeX 里的路径和网址，沿用 PDF 沙箱。
+        if not re.fullmatch(ci.ARXIV_ID, pid) or not re.fullmatch(r'v[1-9]\d*', version or ''):
+            raise ValueError('源文件只有 PDF 引用，需要确定的 arXiv 版本')
+        return pdf_text(fetch(f'https://arxiv.org/pdf/{pid}{version}'))
     return text[:SOURCE_LIMIT]
 
 
