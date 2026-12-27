@@ -85,6 +85,23 @@ class SessionTools(unittest.TestCase):
                 self.assertFalse(reply['ok'])
                 self.assertTrue(reply['errors'])
 
+    def test_live_proof_budget_on_cached_result_and_error(self):
+        tools = bridge.LeanTools(self.client, 2000, 'A12.claim_7')
+        query = dict(method='tools/call', params=dict(name='mathlib_search', arguments=dict(names=['Real.sqrt'])))
+        with patch.object(time, 'time', return_value=1100):
+            first = tools.rpc(query)['result']['content']
+            self.assertEqual(json.loads(first[1]['text']), dict(seconds_left=900, checks_left=5))
+        with patch.object(time, 'time', return_value=1910):
+            cached = tools.rpc(query)['result']['content']
+            self.assertEqual(first[0], cached[0])
+            self.assertEqual(json.loads(cached[1]['text']), dict(seconds_left=90, checks_left=5))
+        with patch.object(time, 'time', return_value=2001):
+            error = tools.rpc(dict(method='tools/call', params={}))['result']
+            self.assertTrue(error['isError'])
+            self.assertEqual(json.loads(error['content'][1]['text']), dict(seconds_left=0, checks_left=5))
+        self.client.search.assert_called_once()
+        self.assertEqual(len(self.tools.rpc(query)['result']['content']), 1)
+
     def test_only_completed_valid_assigned_proofs_are_kept(self):
         seen = []
         with patch.dict(os.environ, LEAN_LSP='1'), patch.object(bridge.lean_check, 'check_solution',

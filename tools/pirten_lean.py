@@ -179,6 +179,10 @@ class LeanTools:
             except Exception:  # Never send upstream errors, headers, paths or credentials to the model.
                 result = dict(isError=True, content=[dict(type='text', text='Check unavailable or invalid arguments. '
                                                           'Check the tool description. Do not assume success.')])
+            if self.target:
+                # 计时与缓存的诊断分开。重复查询也要看到当前剩余时间。
+                budget = dict(seconds_left=max(0, int(self.deadline - time.time())), checks_left=self.remaining)
+                result['content'].append(dict(type='text', text=json.dumps(budget)))
         else:
             return dict(error=dict(code=-32601, message='Method not found'))
         return dict(result=result)

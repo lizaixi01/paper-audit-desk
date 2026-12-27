@@ -1,4 +1,5 @@
 """Pirten via the official Codex CLI. Isolate papers, roles, versions and independent reviews."""
+from concurrent.futures import Future
 from contextlib import contextmanager, ExitStack
 from contextvars import ContextVar
 import hashlib
@@ -17,6 +18,7 @@ import pirten_session
 
 URL = 'https://api.pirten.com/v1'
 MODEL = 'gpt-6.3-astra'
+WORK_SECONDS = 900
 MAX_PROJECTS = 32  # 只定义客户端支持的上限。账号可用并发仍由平台决定。
 SHANGHAI = timezone(timedelta(hours=8))
 
@@ -208,6 +210,7 @@ class Batch:
         self.lock = threading.Lock()
         self.active = self.peak = self.starts = self.new_sessions = 0
         self.completed = self.admitted = 0
+        self.reply_signal = Future()
         self.pause_new = False
 
     @contextmanager
@@ -233,7 +236,10 @@ class Batch:
             with self.lock:
                 if complete:
                     self.completed += 1
+                    signal, self.reply_signal = self.reply_signal, Future()
                 self.admitted -= 1
+            if complete:
+                signal.set_result(None)
 
     def project(self, key):
         with self.lock:
@@ -285,6 +291,15 @@ def handoff(results):
         return ''
     with batch.lock:
         return pirten_session.handoff(batch.projects.items(), results)
+
+
+def next_reply():
+    """先订阅再查询名额，防止两者之间完成的回复丢失唤醒。只传信号，不带会话内容。"""
+    batch = _batch.get()
+    if batch:
+        with batch.lock:
+            return batch.reply_signal
+    return None
 
 
 def dispatch_slots(limit):
@@ -419,9 +434,12 @@ def complete(prompt, *, model, effort, timeout):
                 if timeout <= 0:
                     raise Deferred('没有可用的模型渠道：检查准备期间本轮时间已到')
                 if target:
-                    prompt = ('This turn is limited to %d seconds. Prioritize a compact complete solution. '
-                              'Use equiv_check on this exact pair while time remains. Once it passes, return '
-                              'the same code immediately. Do not weaken either statement.\n\n' % int(timeout)) + prompt
+                    prompt = ('Aim to finish in the first %d seconds. The hard stop is %d seconds from now. '
+                              'Use equiv_check on this exact pair early. Check the remaining seconds and checks '
+                              'after each tool result. Once it passes, return the same code immediately. '
+                              'When time is short, finish the current reply without attempting a new approach. '
+                              'Never claim unverified success or weaken either statement.\n\n'
+                              % (min(WORK_SECONDS, int(timeout * 0.8)), int(timeout))) + prompt
                 (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')
                 with _batch.get().running(project, target):
                     project.sent.add(signature)

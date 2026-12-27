@@ -317,6 +317,42 @@ class PirtenTests(unittest.TestCase):
             self.assertEqual(cli.call_count, 2)
         self.assertEqual(pirten.dispatch_slots(2), 2)
 
+    def test_complete_reply_releases_next_paper_before_current_job_finishes(self):
+        os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v1', PIRTEN_SLOTS='2')
+        waiting, second = threading.Event(), threading.Event()
+        checkpoint, observed = [], []
+        original_wait = desk.wait
+
+        def wait(*args, **kwargs):
+            waiting.set()
+            return original_wait(*args, **kwargs)
+
+        def run(cmd, **kwargs):
+            Path(kwargs['env']['CODEX_HOME'], 'reply').write_text('ok')
+            return result(cmd)
+
+        def execute(i):
+            ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', f'2401.0000{i}',
+                                      'v1', target=f'A{i}.claim_1')
+            if i == 1:
+                self.assertTrue(waiting.wait(3))
+                self.assertFalse(second.is_set())
+                reply = ask('first')
+                # 同一篇还在独立验收。此时没有普通任务完成来唤醒调度器。
+                observed.append(second.wait(3))
+                return reply
+            reply = ask('second')
+            second.set()
+            return reply
+
+        with patch.object(desk, 'wait', side_effect=wait), patch.object(subprocess, 'run', side_effect=run):
+            rows = desk._run_jobs([1, 2], execute, 1, lambda: False,
+                                  lambda done: checkpoint.append(sorted(done)), project_for=str)
+        self.assertEqual(observed, [True])
+        self.assertNotIn([], checkpoint)
+        self.assertEqual(rows, ['ok', 'ok'])
+        self.assertEqual(pirten.starts(), 2)
+
     def test_no_extra_launch_when_the_first_project_times_out(self):
         os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v1', PIRTEN_SLOTS='2')
 
@@ -686,7 +722,25 @@ class PirtenTests(unittest.TestCase):
             self.assertNotIn('pirten_failed', desk.CALLS)
             desk._TLS.deadline = time.time() + 980
             self.assertEqual(ask('p'), 'ok')
-            self.assertEqual(cli.call_args.kwargs['timeout'], 900)
+            self.assertGreaterEqual(cli.call_args.kwargs['timeout'], 900)
+            self.assertLessEqual(cli.call_args.kwargs['timeout'], 920)
+
+    def test_long_proof_borrows_unused_time_but_reserves_verification(self):
+        os.environ['PIRTEN_PROJECT'] = 'equiv:fixture:v1'
+        ask, = pirten.coding_asks([lambda p: desk._call_order(['pirten'], p, profile='equiv')],
+                                  'equiv', 'fixture', 'v1', target='A12.claim_2')
+        with patch.object(desk._TLS, 'deadline', 3100, create=True), patch.object(time, 'time', return_value=1000), \
+                patch.object(pirten, 'complete', return_value=('ok', {})) as cli:
+            self.assertEqual(ask('first'), 'ok')
+            self.assertEqual(cli.call_args.kwargs['timeout'], 1800)
+            # 首轮实际只用了五分钟。继续写第二条时按剩余时间计算，不再卡在第 15 分钟。
+            desk._TLS.deadline = 2800
+            self.assertEqual(ask('another'), 'ok')
+            self.assertEqual(cli.call_args.kwargs['timeout'], 1740)
+            desk._TLS.deadline = 1900
+            with self.assertRaises(pirten.Deferred):
+                ask('too late')
+            self.assertEqual(cli.call_count, 2)
 
     def test_interrupted_cli_only_exposes_safe_error_categories(self):
         for rc, msg, reason in ((-9, '', '客户端被终止'), (1, 'stream disconnected', '连接中断'),
