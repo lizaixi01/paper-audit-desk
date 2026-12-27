@@ -3449,6 +3449,40 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 3 asserts that for every connected G and α ∈ [0,1], ρ(Aα(G)) ≥ ρ(Aα(P_n)) with equality iff G = P_n. At the boundary α = 1, A1(G) = D(G), so the spectral radius is the maximum degree; every cycle C_n (for example K3 when n = 3) has maximum degree 2 like P_n but is not a path, so the equality clause is false. The failure is confined to the endpoint α = 1 and does not affect the inequality or Theorem 1's Bethe-tree bound; restricting the equality statement to α < 1 repairs it.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2017.01.029",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "alpha = 1 K3 spectrum [2, 2, 2] P3 spectrum [1, 1, 2] isomorphic False\nCONFIRMED\n",
+     "script": "from itertools import permutations\n\nn = 3\nalpha = 1\npath = {(0, 1), (1, 2)}\ntriangle = path | {(0, 2)}\n\ndef adjacent(E, i, j):\n    return int((min(i, j), max(i, j)) in E)\n\ndef connected(E):\n    seen = {0}\n    for _ in range(n):\n        seen |= {j for i in seen for j in range(n) if adjacent(E, i, j)}\n    return len(seen) == n\n\ndef spectrum(E):\n    A = [[adjacent(E, i, j) for j in range(n)] for i in range(n)]\n    B = [[alpha * (i == j) * sum(A[i]) + (1-alpha) * A[i][j]\n          for j in range(n)] for i in range(n)]\n    assert all(B[i][j] == 0 for i in range(n) for j in range(n) if i != j)\n    return sorted(B[i][i] for i in range(n))\n\ndef iso(E, F):\n    return any(all(adjacent(E, i, j) == adjacent(F, p[i], p[j])\n                   for i in range(n) for j in range(n))\n               for p in permutations(range(n)))\n\nassert 0 <= alpha <= 1 and connected(triangle) and connected(path)\na, b = spectrum(triangle), spectrum(path)\nsame = iso(triangle, path)\nrho_a, rho_b = max(map(abs, a)), max(map(abs, b))\nprint(\"alpha =\", alpha, \"K3 spectrum\", a, \"P3 spectrum\", b, \"isomorphic\", same)\nprint(\"CONFIRMED\" if rho_a == rho_b and not same else \"NOT CONFIRMED\")\n"
+    },
+    "fact": "按论文定理 3，α=1 时三角形 K₃ 与路径 P₃ 的矩阵都退化为度对角矩阵，谱分别为 (2,2,2) 和 (1,1,2)，谱半径均为 2，但两图不同构。",
+    "at": "2026-12-27T17:01:26Z",
+    "passed": true,
+    "publish_at": "2026-12-27T17:01:26Z"
    }
   },
   "A2192.claim_8": {
