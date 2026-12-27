@@ -11074,13 +11074,30 @@
   "title": "The Convergence of Sparsified Gradient Methods",
   "year": 2018,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "Distributed training of massive machine learning models, in particular deep neural networks, via Stochastic Gradient Descent (SGD) is becoming commonplace. Several families of communication-reduction methods, such as quantization, large-batch methods, and gradient sparsification, have been proposed. To date, gradient sparsification methods - where each node sorts gradients by magnitude, and only communicates a subset of the components, accumulating the rest locally - are known to yield some of the largest practical gains. Such methods can reduce the amount of communication per step by up to three orders of magnitude, while preserving model accuracy. Yet, this family of methods currently has no theoretical justification. This is the question we address in this paper. We prove that, under analytic assumptions, sparsifying gradients by magnitude with local error correction provides convergence guarantees, for both convex and non-convex smooth objectives, for data-parallel SGD. The main insight is that sparsification methods implicitly maintain bounds on the maximum impact of stale updates, thanks to selection by magnitude. Our analysis and empirical validation also reveal that these methods do require analytical conditions to converge well, justifying existing heuristics.",
   "note": "建议核查非凸部分标为 lemma_for_noncenvex 的引理。该文给出虚拟迭代与实际迭代之间的平方距离上界，右侧是以 (2γ²)^k 为权的历史更新平方和。可对照算法核验时间下标和压缩误差假设。",
   "user": "lizaixi01",
   "issue": 10190,
-  "at": "2026-12-27T09:46:37Z"
+  "at": "2026-12-27T09:46:37Z",
+  "tries": 1,
+  "why": "主要结论是有限维非凸L-光滑误差反馈TopK-SGD的显式加权梯度平方收敛上界；欧氏空间、梯度、概率积分与独立随机变量均在Mathlib中，TopK选择可数行自包含定义。",
+  "claim": "TopK误差反馈SGD满足加权收敛界：∑_{t=1}^Tα_tE‖∇f(v_t)‖²/∑_{t=1}^Tα_t ≤ 4(f(x0)−f*)/∑α_t + [2LM²+4L²M²(1+ξ/(Pγ))²D]∑α_t²/∑α_t，其中γ=√((n−K)/n)且∑_{k=1}^t(2γ²)^kα_{t-k}²/α_t≤D。",
+  "mathlib": [
+   "EuclideanSpace",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Integrable",
+   "ProbabilityTheory.iIndepFun",
+   "Differentiable",
+   "gradient",
+   "IsMinOn",
+   "Antitone",
+   "Finset.Icc",
+   "Real.sqrt",
+   "ENNReal.ofReal"
+  ],
+  "decided_at": "2026-12-27T10:12:08Z"
  },
  {
   "id": "1611.00429",
@@ -11167,12 +11184,29 @@
   "title": "Online Learning with Predictable Sequences",
   "year": 2012,
   "field": "stat.ML",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "We present methods for online linear optimization that take advantage of benign (as opposed to worst-case) sequences. Specifically if the sequence encountered by the learner is described well by a known \"predictable process\", the algorithms presented enjoy tighter bounds as compared to the typical worst case bounds. Additionally, the methods achieve the usual worst-case regret bounds if the sequence is not benign. Our approach can be seen as a way of adding prior knowledge about the sequence within the paradigm of online learning. The setting is shown to encompass partial and side information. Variance and path-length bounds can be seen as particular examples of online learning with simple predictable sequences. We further extend our methods and results to include competing with a set of possible predictable processes (models), that is \"learning\" the predictable process itself concurrently with using it to obtain better regret guarantees. We show that such model selection is possible under various assumptions on the available feedback. Our results suggest a promising direction of further research with potential applications to stock market and time series prediction.",
   "note": "建议核查原文 lem:non-stoch-multiarmed 的期望累积损失界。在损失向量属于 [0,s]^d、学习率满足文中条件时，可对照 SCRiBLe 算法核验与最佳固定臂的比较及分母 1−4ηsd²。",
   "user": "lizaixi01",
   "issue": 10194,
-  "at": "2026-12-27T09:47:18Z"
+  "at": "2026-12-27T09:47:18Z",
+  "tries": 1,
+  "why": "该式是论文利用可预测序列改进遗憾的核心确定性界；Banach空间、凸集、强凸函数、Bregman散度与对偶范数均可在Mathlib现有凸分析中表达，候选与Lemma two-step-MD逐项一致，仅显式写出迭代点可微性。",
+  "claim": "对任意Banach空间中的凸集F、1-强凸函数R及满足M₁=0的预测序列M，乐观镜像下降对任意T和u∈F的遗憾满足∑_{t=1}^T⟨f_t,x_t⟩−∑_{t=1}^T⟨u,x_t⟩≤η⁻¹(max_F R−min_F R)+(η/2)∑_{t=1}^T‖x_t−M_t‖_*²。",
+  "mathlib": [
+   "NormedAddCommGroup",
+   "NormedSpace",
+   "CompleteSpace",
+   "Norm",
+   "Convex",
+   "IsMaxOn",
+   "IsMinOn",
+   "DifferentiableAt",
+   "fderiv",
+   "ContinuousLinearMap",
+   "Finset.Icc",
+   "Finset.sum"
+  ],
+  "decided_at": "2026-12-27T10:12:08Z"
  }
 ]
