@@ -2006,7 +2006,7 @@ def _mcp_try_solve_equiv_oneshot(s, cid, sid, second_src, check_sol, mcp_misses=
             c = s['claims'][cid]
             key = lean_desk.digest(f'inline-solve:{budget}:{sorry_line}:{lean_desk.auto_equiv_key(s, c)}', full)
             prev = (c.get('ai_equiv') or {}).get('mcp_stuck')
-            if lean_desk.recent_mcp_stuck(prev) and prev['key'] == key:
+            if lean_desk.recent_equiv_miss(prev) and prev['key'] == key:
                 with CALLS_LOCK:
                     CALLS['mcp_stuck_skip'] = CALLS.get('mcp_stuck_skip', 0) + 1
                 return None  # 只跳过本次请求，继续原有的证明流程，不延长有效期
@@ -2519,7 +2519,42 @@ def _auto_equiv_source(ma, cname, mb, a_src='', b_src=''):
     return src
 
 
-def _try_auto_equiv(s, cid, sid, second_src, check_sol):
+def _lsp_probe_key(s, c, src):
+    """只复用同两份原稿、同一套快速策略和同一校验环境的失败。"""
+    try:
+        pins = [(lean_check.LEAN / name).read_text(encoding='utf-8')
+                for name in ('lean-toolchain', 'lakefile.toml', 'lake-manifest.json')]
+        checker = Path(lean_check.__file__).read_text(encoding='utf-8')
+        return lean_desk.digest(lean_desk.auto_equiv_key(s, c),
+                                '\0'.join([src, lean_check.LSP_HEADER, checker, *pins]))
+    except (OSError, UnicodeError):
+        return None
+
+
+def _lsp_tactic_miss(vr, sid):
+    """只记确定性失败，实际耗时超限或不明诊断一律重试。"""
+    if not isinstance(vr, dict) or vr.get('ok') is not False or vr.get('fault') is not False:
+        return False
+    errors = vr.get('errors')
+    if not isinstance(errors, list) or not errors or not all(isinstance(e, str) for e in errors):
+        return False
+    # 速通显式设置了 30000 heartbeats。这是 Lean 固定工作量上限，和 8 秒 LSP 等待无关。
+    # 证明未生成时，紧随其后的公理检查可能附带本模块的报错，单独出现时不能复用。
+    secondary = f"(kernel) unknown constant 'Sub.S{sid[1:]}.solution'"
+    primary = [e for e in errors if e != secondary]
+    if primary and all(re.fullmatch(
+            r"(?:Tactic `[^\n`]+` failed with a nested error:\n)?"
+            r"\(deterministic\) timeout at `[^`\n]+`, maximum number of heartbeats \(30000\) has been reached"
+            r"(?:\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit\.)?"
+            r"(?:\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command\.)?",
+            e.strip()) for e in primary):
+        return True
+    return all(re.match(r"(?i)(unsolved goals\b|tactic .+ failed\b|simp made no progress)", e)
+               and not re.search(r'(?i)timeout|timed out|heartbeat|recursion|stack overflow|memory|interrupt|cancel|超时', e)
+               for e in errors)
+
+
+def _try_auto_equiv(s, cid, sid, second_src, check_sol, lsp_misses=None):
     """零 LLM 确定性 Lean tactic 证等价：仅在常驻 LSP 内联路径下快速探测（lsp_only=True, timeout=8s），
     绝不触发耗时的 lake build；通过即记入 CALLS['auto_equiv'] 并省掉全部大模型请求。"""
     if _past_deadline():
@@ -2538,6 +2573,16 @@ def _try_auto_equiv(s, cid, sid, second_src, check_sol):
     src = _auto_equiv_source(ma, cname, mb, a_src, b_src)
     if lean_check.guard(src, allowed_audit={ma, mb}):
         return None
+    key = None
+    if (lsp_misses is not None and check_sol is lean_check.check_solution and sid in s['forms']
+            and not second_src and llm_equiv(s, cid)):
+        c = s['claims'][cid]
+        key = _lsp_probe_key(s, c, src)
+        prev = (c.get('ai_equiv') or {}).get('lsp_stuck')
+        if key and lean_desk.recent_equiv_miss(prev) and prev['key'] == key:
+            with CALLS_LOCK:
+                CALLS['lsp_stuck_skip'] = CALLS.get('lsp_stuck_skip', 0) + 1
+            return None  # 外来证明已优先验过，MaxLean 和后续模型仍照常尝试。
     try:
         if check_sol is lean_check.check_solution:
             vr = check_sol(sid[1:], goal, src, [ma, mb], lsp_only=True, lsp_timeout=8)
@@ -2551,6 +2596,8 @@ def _try_auto_equiv(s, cid, sid, second_src, check_sol):
         with CALLS_LOCK:
             CALLS['auto_equiv'] = CALLS.get('auto_equiv', 0) + 1
         return dict(ok=True, attempts=0, errors=[], source=src, auto=True)
+    if key and _lsp_tactic_miss(vr, sid):
+        lsp_misses[cid] = dict(key=key, at=ci.now())
     return None
 
 
@@ -2569,7 +2616,7 @@ def _code_asks(s, ids, role, asks):
     return pirten.coding_asks(asks, role, *scope.pop(), target=target)
 
 
-def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_equiv=False, mcp_misses=None):
+def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_equiv=False, mcp_misses=None, lsp_misses=None):
     """把同论文一批 (cid, sid, second_src) 的等价证明先过零 LLM 确定性 Lean tactic 速通，
     剩余未解条目再打包成 1 次 LLM + 1 次合并 Lean 校验（支持部分成功樱桃采摘）；
     同 form 的 Audit.A<n> 只输出一次精简声明（裁剪全部无关证明体），提示词体积压小 10–180×。
@@ -2583,7 +2630,7 @@ def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_
     if auto_equiv and pending and not _past_deadline():
         auto_rs = _map_deadline(
             pending,
-            lambda it: (it[0], _try_auto_equiv(s, it[0], it[1], it[2], check_sol)),
+            lambda it: (it[0], _try_auto_equiv(s, it[0], it[1], it[2], check_sol, lsp_misses)),
             max_workers=min(len(pending), 3),
         )
         faults = {cid: r for cid, r in auto_rs if r and not r.get('ok') and not llm_equiv(s, cid)}
@@ -2754,10 +2801,10 @@ def _pirten_equiv_project(s, cid):
             and pirten.requested('equiv', c.get('paper'), s['forms'][c['form']].get('version')))
 
 
-def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto_equiv=False, early_stop=False, mcp_misses=None):
+def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto_equiv=False, early_stop=False, mcp_misses=None, lsp_misses=None):
     asks = _code_asks(s, [cid], 'equiv', asks)
     if auto_equiv:
-        auto = _try_auto_equiv(s, cid, sid, second_src, check_sol)
+        auto = _try_auto_equiv(s, cid, sid, second_src, check_sol, lsp_misses)
         if auto and auto.get('ok'):
             return auto
     if not llm_equiv(s, cid):   # 交一份审一份：零 LLM（含 MaxLean 确定性 solve）证不出就等参与者交 equiv，绝不调大模型
@@ -2993,6 +3040,10 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
             ma, mb = f'Audit.{c["form"]}', f'Audit.{sid}'
             goal = f'{ma}.{cid.split(".")[1]} ↔ {mb}.claim_1'
             result = check_sol(sid[1:], goal, local['source'], [ma, mb])
+            outcome = 'fault' if result.get('fault') else 'ok' if result.get('ok') else 'invalid'
+            with CALLS_LOCK:
+                tag = 'equiv_draft_' + outcome
+                CALLS[tag] = CALLS.get(tag, 0) + 1
             if result.get('fault'):
                 return dict(res, error='Lean 沙箱暂时不可用，下轮再证等价')
             if result.get('ok'):
@@ -3074,9 +3125,11 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
             res.update(peer_input_key=local['peer_input_key'], draft_writer=writer,
                        draft_context=lean_desk.draft_context_key(s, c))
     early = bool(ask is None and sid in s['forms'] and _may_stop_early(c))
-    misses = {}
+    misses, lsp_misses = {}, {}
     res['equiv'] = _run_equiv(s, cid, sid, eq_asks, got['src'], check_sol, attempts=attempts,
-                              auto_equiv=(ask is None), early_stop=early, mcp_misses=misses)
+                              auto_equiv=(ask is None), early_stop=early, mcp_misses=misses, lsp_misses=lsp_misses)
+    if cid in lsp_misses and not res['equiv'].get('ok'):
+        res['lsp_stuck'] = lsp_misses[cid]
     if cid in misses and not res['equiv'].get('ok'):
         res['mcp_stuck'] = misses[cid]
     return res
@@ -3353,9 +3406,10 @@ def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
     asks = equiv_chain(ask, retry_round=k)
     eq_items = [(cid, lean_desk.second_id(cid), '') for cid in cids]
     batch_asks = asks[:1] if (ask is None and len(asks) > 1) else asks
-    misses = {}
+    misses, lsp_misses = {}, {}
     eq_map = _run_equiv_batch(s, eq_items, batch_asks, check_sol_batch, check_sol=check_sol,
-                              auto_equiv=(ask is None), mcp_misses=misses) if not _past_deadline() else None
+                              auto_equiv=(ask is None), mcp_misses=misses,
+                              lsp_misses=lsp_misses) if not _past_deadline() else None
     unsolved = [cid for cid in cids if not (eq_map and cid in eq_map) and not _past_deadline()]
     fb_map = {}
     if unsolved:
@@ -3378,6 +3432,8 @@ def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
             out.append(fb_map[cid])
     for row in out:
         row['input_key'] = lean_desk.auto_equiv_key(s, s['claims'][row['claim']])
+        if row['claim'] in lsp_misses and not row['equiv'].get('ok'):
+            row['lsp_stuck'] = lsp_misses[row['claim']]
         if row['claim'] in misses and not row['equiv'].get('ok'):
             row['mcp_stuck'] = misses[row['claim']]
     return out

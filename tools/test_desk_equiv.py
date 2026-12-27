@@ -59,6 +59,118 @@ class EquivDrafts(unittest.TestCase):
               patch.object(desk, 'retry_chain', return_value=failure) as fallback):
             yield client, fallback
 
+    @contextlib.contextmanager
+    def local_solver(self):
+        stamp = '2026-01-01T00:00:00Z'
+        failure = dict(ok=False, attempts=0, errors=['模型出错：没有可用的模型渠道'])
+        miss = dict(ok=False, fault=False, errors=['unsolved goals\n⊢ P ↔ Q'])
+        with (patch.dict(os.environ, {drafts.VARIABLE: '[]'}),
+              patch.dict(desk.CALLS, {}, clear=True), ld.review_at(stamp),
+              patch.object(desk.ci, 'now', return_value=stamp),
+              patch.object(lean_check, '_lsp_enabled', return_value=True),
+              patch.object(lean_check, 'check_solution', return_value=miss) as check,
+              patch.object(desk.maxlean_mcp, 'available', return_value=False),
+              patch.object(desk, 'equiv_chain', return_value=[]),
+              patch.object(desk, 'retry_chain', return_value=failure) as fallback):
+            yield check, fallback
+
+    def test_local_probe_defers_only_the_same_tactic_and_not_other_routes(self):
+        with self.local_solver() as (check, fallback):
+            row = desk.second(self.s, self.cid)
+            ld.apply_ai(self.s, row)
+            info = self.c['ai_equiv']
+            self.assertEqual(info['lsp_stuck'], row['lsp_stuck'])
+            self.assertNotIn('mcp_stuck', info)
+            self.assertEqual(info['tries'], 0)
+            with (ld.review_at('2026-01-01T03:59:59Z'),
+                  patch.object(desk.maxlean_mcp, 'available', return_value=True),
+                  patch.object(desk.maxlean_mcp, 'default_client', return_value=Mock(public_inline=True)),
+                  patch.object(desk, '_mcp_try_solve_equiv_oneshot', return_value=None) as mcp):
+                again = desk.second(self.s, self.cid)
+                mcp.assert_called_once()
+                self.assertNotIn('lsp_stuck', again)
+                ld.apply_ai(self.s, again)
+            self.assertEqual((check.call_count, fallback.call_count), (1, 2))
+            self.assertEqual(desk.CALLS['lsp_stuck_skip'], 1)
+            self.assertEqual(info['lsp_stuck']['at'], '2026-01-01T00:00:00Z')
+            with ld.review_at('2026-01-01T04:00:00Z'):
+                self.assertIn('lsp_stuck', desk.second(self.s, self.cid))
+            self.assertEqual(check.call_count, 2)
+            self.assertEqual(info['tries'], 0)
+
+    def test_local_probe_never_caches_faults_or_unknown_errors(self):
+        with self.local_solver() as (check, _):
+            for result in [None, {}, dict(ok=False, fault=True, errors=['unsolved goals'])] + [
+                    dict(ok=False, fault=False, errors=errors) for errors in (
+                        [], ['跳过非 LSP 探测'], ['没有结果'], ['Tactic failed: timeout'],
+                        ['unsolved goals', 'maximum recursion depth reached'],
+                        ['Tactic \'simp\' failed: maximum number of heartbeats exceeded'])]:
+                check.return_value = result
+                self.assertNotIn('lsp_stuck', desk.second(self.s, self.cid))
+            self.assertEqual(check.call_count, 9)
+
+    def test_only_the_explicit_lean_probe_budget_counts_as_deterministic(self):
+        budget = '(deterministic) timeout at `whnf`, maximum number of heartbeats (30000) has been reached'
+        missing = f"(kernel) unknown constant 'Sub.S{self.sid[1:]}.solution'"
+        def cached(errors):
+            return desk._lsp_tactic_miss(dict(ok=False, fault=False, errors=errors), self.sid)
+        for errors in [[budget], [missing, budget], [budget, missing],
+                       ['Tactic `simp` failed with a nested error:\n' + budget +
+                        '\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.' +
+                        '\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.']]:
+            self.assertTrue(cached(errors))
+        for errors in [None, 9, 'unsolved goals', [missing], [budget, 'LSP timeout'], [budget, None],
+                       [budget + '\ninterrupted'], [budget.replace('30000', '200000')],
+                       [budget, missing.replace('solution', 'other')]]:
+            self.assertFalse(cached(errors))
+
+    def test_local_probe_retries_changed_input_and_keeps_new_drafts_first(self):
+        with self.local_solver() as (check, _):
+            row = desk.second(self.s, self.cid)
+            ld.apply_ai(self.s, row)
+            for change in [patch.object(lean_check, 'LSP_HEADER', 'other'),
+                           patch.object(lean_check, 'LEAN', self.root),
+                           patch.object(desk, '_auto_equiv_source', return_value=self.source)]:
+                with change:
+                    desk.second(self.s, self.cid)
+            self.assertEqual(check.call_count, 4)
+            with patch.dict(os.environ, {drafts.VARIABLE: json.dumps([self.row])}):
+                check.return_value = dict(ok=True)
+                fresh = desk.second(self.s, self.cid)
+                self.assertEqual(fresh['equiv']['draft_key'], self.row['key'])
+                self.assertEqual(desk.CALLS['equiv_draft_ok'], 1)
+                self.assertNotIn('lsp_stuck', fresh)
+            self.assertEqual(check.call_count, 5)
+            ld.apply_ai(self.s, fresh)
+            self.assertNotIn('lsp_stuck', self.c['ai_equiv'])
+
+    def test_local_probe_not_used_for_participant_only_or_new_second(self):
+        with self.local_solver() as (check, _):
+            ld.apply_ai(self.s, desk.second(self.s, self.cid))
+            with patch.object(desk, 'llm_equiv', return_value=False):
+                self.assertNotIn('lsp_stuck', desk.second(self.s, self.cid))
+            misses = {}
+            desk._try_auto_equiv(self.s, self.cid, self.sid, 'fresh', check, misses)
+            self.assertFalse(misses)
+            self.assertEqual(check.call_count, 3)
+
+    def test_local_batch_miss_is_per_pair_and_cannot_survive_changed_sources(self):
+        with self.local_solver() as (check, _):
+            other, sid = 'A10.claim_2', 'A10s2'
+            self.s['claims'][other] = dict(self.c, id=other, equiv=[])
+            self.s['forms'][sid] = dict(self.s['forms'][self.sid], id=sid, second_of=other)
+            b = lean_check.module_path('Audit.' + sid)
+            b.write_text('def claim_1 : Prop := True')
+            rows = desk.equiv_batch(self.s, [self.cid, other])
+            self.assertNotEqual(rows[0]['lsp_stuck']['key'], rows[1]['lsp_stuck']['key'])
+            ld.apply_ai(self.s, rows[0])
+            b.write_text('def claim_1 : Prop := False')
+            ld.apply_ai(self.s, rows[1])
+            self.assertNotIn('ai_equiv', self.s['claims'][other])
+            fresh = desk.equiv_batch(self.s, [self.cid, other])
+            self.assertEqual([r['claim'] for r in fresh if 'lsp_stuck' in r], [other])
+            self.assertEqual(check.call_count, 3)
+
     def test_cached_miss_skips_only_unchanged_probe_and_never_slides(self):
         with self.public_solver() as (client, fallback):
             row = desk.second(self.s, self.cid)
@@ -130,7 +242,7 @@ class EquivDrafts(unittest.TestCase):
             row = desk.second(self.s, self.cid)
             for bad in [None, 'bad', {}, dict(key=3), dict(row['mcp_stuck'], at='2026-01-01T00:00:01Z'),
                         dict(row['mcp_stuck'], at='?'), dict(row['mcp_stuck'], key='bad')]:
-                self.assertFalse(ld.recent_mcp_stuck(bad))
+                self.assertFalse(ld.recent_equiv_miss(bad))
                 ld.apply_ai(self.s, dict(row, mcp_stuck=bad))
                 self.assertNotIn('mcp_stuck', self.c['ai_equiv'])
             self.assertEqual(client.try_tactic.call_count, 1)
