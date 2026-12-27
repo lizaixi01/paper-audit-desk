@@ -16,6 +16,7 @@ import pirten_lean as bridge
 
 
 CODE = 'import Mathlib\ndef claim_1 : Prop := 1 + 1 = 2'
+PAIR = 'Audit.A12.claim_7 ↔ Audit.A12s7.claim_1 : Prop'
 
 
 class SessionTools(unittest.TestCase):
@@ -116,6 +117,56 @@ class SessionTools(unittest.TestCase):
             self.assertEqual(tools.tools, bridge.TOOLS)
             with self.assertRaises(ValueError):
                 tools.invoke('equiv_check', dict(code='theorem solution : True := trivial'))
+
+    def test_public_disconnect_opens_only_the_assigned_proof_after_lsp_preflight(self):
+        self.client.public_network_backoff.return_value = True
+        env = {}
+        with patch.dict(os.environ, LEAN_LSP='1', LEAN_SANDBOX='isolated'), \
+                patch.object(maxlean_mcp, 'available', return_value=False), \
+                patch.object(maxlean_mcp, 'configured', return_value=True), \
+                patch.object(bridge.lean_check, '_inline_audit_blocks', return_value='-- pair') as inline, \
+                patch.object(bridge.lean_check, '_lsp_check_body',
+                             return_value=(True, [], PAIR, False)) as check, \
+                bridge.session(env, 60, 'A12.claim_7') as (cfg, calls):
+            self.assertIn('enabled_tools = ["equiv_check"]', cfg)
+            self.assertEqual(calls, {'lsp_preflight': 1})
+            self.assertEqual(inline.call_args.args[0], ('Audit.A12', 'Audit.A12s7'))
+            self.assertIn('#check ((Audit.A12.claim_7 ↔ Audit.A12s7.claim_1) : Prop)', check.call_args.args[0])
+            self.assertLessEqual(check.call_args.kwargs['timeout'], 15)
+            self.client.check.assert_not_called()
+            self.client.search.assert_not_called()
+
+    def test_new_equivalence_requires_sandbox_and_a_recognized_result(self):
+        self.client.public_network_backoff.return_value = True
+        env = {}
+        with patch.dict(os.environ, LEAN_LSP='1'), patch.object(maxlean_mcp, 'available', return_value=False), \
+                patch.object(maxlean_mcp, 'configured', return_value=True), \
+                patch.object(bridge.lean_check, '_inline_audit_blocks', return_value='-- pair') as inline, \
+                patch.object(bridge.lean_check, '_lsp_check_body') as check:
+            with bridge.session(env, 60, 'A12.claim_7') as value:
+                self.assertEqual(value, ('', {}))
+            inline.assert_not_called()
+            with patch.dict(os.environ, LEAN_SANDBOX='isolated'):
+                for reply in [None, (True, [], '', False), (False, ['error'], '', False),
+                              (True, [], 'Audit.A12.claim_7 : Prop', False), (True, [], PAIR, True)]:
+                    check.return_value = reply
+                    with bridge.session(env, 60, 'A12.claim_7') as value:
+                        self.assertEqual(value, ('', {}))
+                check.return_value = (True, [], PAIR, False)
+                self.client.public_network_backoff.side_effect = [True, False]
+                with bridge.session(env, 60, 'A12.claim_7') as value:
+                    self.assertEqual(value, ('', {}))
+            self.assertEqual(env, {})
+
+    def test_lsp_queue_wait_does_not_exceed_tool_budget(self):
+        pool = bridge.lean_check._LeanLspPool(1)
+        worker = pool.q.get_nowait()
+        with patch.object(worker, 'check_body') as run:
+            self.assertIsNone(pool.check_body('example : True := trivial', timeout=0.01))
+            pool.q.put(worker)
+            self.assertIsNone(pool.check_body('example : True := trivial', timeout=0))
+            run.assert_not_called()
+            self.assertIs(pool.q.get_nowait(), worker)
 
     def test_cooldown_only_allows_continuing_an_existing_assigned_proof(self):
         env = {}
