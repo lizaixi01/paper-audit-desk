@@ -194,6 +194,38 @@ class ReplaceCopiedDraft(unittest.TestCase):
         with self.assertRaises(ValueError):
             repair.evidence(self.s, self.cid, self.other)
 
+    def test_reviewed_rewrap_is_bound_to_both_exact_records(self):
+        other = self.root / 'Audit.A10s2'
+        header = 'import Mathlib\n\nset_option autoImplicit false\n'
+        self.current.write_text(header + 'set_option maxHeartbeats 1000000\nnamespace Audit.A10s1\n\n'
+                                'def claim_1 : Prop := ∀ k : ℕ, k ≠ k+1\n\nend Audit.A10s1\n')
+        other.write_text(header + '\nnamespace Audit.A10s2\n\n'
+                         'def claim_1 : Prop := ∀ k : ℕ, k ≠ k+1\n\nend Audit.A10s2\n')
+        self.twin['original'] = 'equality in the second part'
+        def key():
+            return repair._evidence_key(self.s, *repair._linked(self.s, self.cid),
+                                        *repair._linked(self.s, self.other))
+        def rejected():
+            with self.assertRaises(ValueError):
+                repair.evidence(self.s, self.cid, self.other)
+        rejected()
+        snapshot = key()
+        with patch.dict(repair._REVIEWED_REWRAPS, {(self.cid, self.other): snapshot}):
+            self.assertEqual(repair.evidence(self.s, self.cid, self.other), snapshot)
+            with patch.dict(self.twin, status='retired'):
+                rejected()
+            with patch.dict(self.twin, original='some other excerpt'):
+                rejected()
+            with patch.object(desk, 'load_duties', return_value={self.cid: {}}):
+                rejected()
+            with self.assertRaises(ValueError):
+                repair.encode(self.s, self.cid, self.other, self.paper, self.text.replace(
+                    'For all natural numbers, n is bounded by n+1.', self.b['original']))
+            other.write_text(other.read_text() + '-- changed\n')
+            rejected()
+            with patch.dict(repair._REVIEWED_REWRAPS, {(self.cid, self.other): key()}):
+                rejected()
+
     def test_unrelated_approval_cannot_replace_or_make_a_vote(self):
         result = self.checked()
         for bad in (dict(result, claim=self.other), dict(result, ok=1), dict(result, existing=False),
