@@ -651,6 +651,8 @@ def review_claims(s, fid, verdicts, user, issue):
         c.pop('ai_first', None)
         if paired and not is_pcc:
             c['reviews'][-1]['pair'] = r['pair']
+            if 'local_review' in r:
+                entry['local_review'] = r['local_review']
             c.pop('ai_pair', None)
         elif is_pcc:
             c.pop('ai_pair', None)
@@ -1075,7 +1077,12 @@ def blind_equivalent(s, c):
 def cached_pair(s, c):
     cache = c.get('ai_pair') or {}
     if cache and cache.get('key') == review_key(s, c, 'pair'):
-        return cache.get('held')
+        held = cache.get('held')
+        if held and 'local_review' in held:
+            import desk_pair
+            if not desk_pair.current(s, c, held):
+                return None
+        return held
 
 
 def pair_review_due(s, c):
@@ -1544,6 +1551,9 @@ def equiv_draft_key(s, c, source):
 
 
 def stale_peer_reply(s, v):
+    if v.get('kind') == 'review' and 'pair_receipt' in v:
+        import desk_pair
+        return desk_pair.stale(s, v)
     eq = v.get('equiv') or {}
     if v.get('kind') == 'second' and 'draft_key' in eq:
         c = s['claims'].get(v.get('claim'))
@@ -1680,8 +1690,13 @@ def apply_ai(s, v, write=False):
         return apply_equiv_audit(s, v)
     if kind == 'review':
         f = s['forms'].get(v.get('form'))
-        if not f:
+        if not f or stale_peer_reply(s, v):
             return notes
+        for name, r in (v.get('reviews') or {}).items():
+            if isinstance(r, dict) and 'local_review' in r and 'pair_receipt' not in v:
+                c = s['claims'].get(f"{f['id']}.{name}")
+                if not c or r != cached_pair(s, c):
+                    return notes
         has_pcc = any(valid_pcc_review(r) for r in (v.get('reviews') or {}).values())
         if f.get('review_first') and not has_pcc and f['id'] not in review_due_forms(s):
             return notes
