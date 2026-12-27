@@ -87,7 +87,8 @@ class PirtenTests(unittest.TestCase):
         papers = [f'2401.{n:05d}' for n in range(16)]
         os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='16')
         self.assertEqual(desk._provider_limit('pirten'), 16)
-        gates = [threading.Barrier(16, timeout=10) for _ in range(2)]
+        # 第一轮逐步放量。所有首轮完整返回后，续做仍可达到配置上限。
+        gate = threading.Barrier(16, timeout=10)
         paths, active, lock = {}, set(), threading.Lock()
 
         def cli(cmd, **kw):
@@ -106,7 +107,8 @@ class PirtenTests(unittest.TestCase):
                     self.assertIn('resume', cmd)
                     self.assertIn(thread, cmd)
                     self.assertEqual(path, paths[paper])
-            gates[int(phase)].wait()
+            if phase == '1':
+                gate.wait()
             Path(cmd[cmd.index('--output-last-message') + 1]).write_text(item)
             with lock:
                 active.remove(paper)
@@ -133,7 +135,7 @@ class PirtenTests(unittest.TestCase):
         os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v1,equiv:2401.00003:v1',
                           PIRTEN_SLOTS='2')
         stop = threading.Event()
-        gate = threading.Barrier(3, action=stop.set, timeout=10)
+        gate = threading.Barrier(2, action=stop.set, timeout=10)
         checkpoints = []
 
         def execute(name):
@@ -143,8 +145,91 @@ class PirtenTests(unittest.TestCase):
         jobs = ['first', 'first', 'second', 'third', 'ordinary', 'ordinary']
         results = desk._run_jobs(jobs, execute, 1, stop.is_set, lambda r: checkpoints.append(len(r)),
                                  lambda key: None if key == 'ordinary' else key)
-        self.assertEqual(results, ['first', 'second', 'ordinary'])
-        self.assertEqual(checkpoints[-1], 3)
+        self.assertEqual(results, ['first', 'ordinary'])
+        self.assertEqual(checkpoints[-1], 2)
+
+    def test_new_sessions_stop_on_disconnect_but_another_thread_can_finish(self):
+        papers = [f'2401.{i:05d}' for i in range(3)]
+        os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='3')
+
+        def turn(i):
+            ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', papers[i],
+                                      'v1', target=f'A{i+1}.claim_1')
+            return ask('proof')
+
+        def run(cmd, **kw):
+            if 'resume' not in cmd and pirten.starts() > 1:
+                return subprocess.CompletedProcess(cmd, 1, '', 'stream disconnected')
+            Path(kw['env']['CODEX_HOME'], 'reply').write_text('done')
+            return result(cmd)
+
+        with patch.object(subprocess, 'run', side_effect=run) as cli:
+            self.assertEqual(pirten.dispatch_slots(3), 1)
+            self.assertEqual(turn(0), 'done')
+            self.assertEqual(pirten.dispatch_slots(3), 2)
+            with self.assertRaises(pirten.ClientFailure):
+                turn(1)
+            self.assertEqual(pirten.dispatch_slots(3), 2)
+            desk.COOLDOWN.clear()
+            with self.assertRaisesRegex(pirten.Deferred, '暂缓开启新会话'):
+                turn(2)
+            with self.assertRaisesRegex(pirten.Deferred, '已中断'):
+                turn(1)
+            self.assertEqual(turn(0), 'done')
+            self.assertIn('resume', cli.call_args.args[0])
+            with self.assertRaisesRegex(pirten.Deferred, '暂缓开启新会话'):
+                turn(2)
+            self.assertEqual(cli.call_count, 3)
+        with pirten.coding_batch():
+            self.assertEqual(pirten.dispatch_slots(3), 1)
+            with patch.object(subprocess, 'run', side_effect=run):
+                self.assertEqual(turn(2), 'done')
+
+    def test_warmup_rechecks_admission_and_defers_without_consuming_a_project(self):
+        os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v1', PIRTEN_SLOTS='2')
+
+        def turn(i):
+            ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', f'2401.0000{i}',
+                                      'v1', target=f'A{i}.claim_1')
+            return ask('proof')
+
+        def run(cmd, **kw):
+            if pirten.starts() == 1:
+                with self.assertRaisesRegex(pirten.Deferred, '前一轮'):
+                    turn(2)
+            Path(kw['env']['CODEX_HOME'], 'reply').write_text('ok')
+            return result(cmd)
+
+        with patch.object(subprocess, 'run', side_effect=run) as cli:
+            self.assertEqual(turn(1), 'ok')
+            self.assertEqual(turn(2), 'ok')
+            self.assertEqual(cli.call_count, 2)
+        self.assertEqual(pirten.dispatch_slots(2), 2)
+
+    def test_no_extra_launch_when_the_first_project_times_out(self):
+        os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v1', PIRTEN_SLOTS='2')
+
+        def execute(i):
+            ask, = pirten.coding_asks([lambda p: desk._call_order(['pirten'], p, profile='equiv')],
+                                      'equiv', f'2401.0000{i}', 'v1', target=f'A{i}.claim_1')
+            try:
+                ask('proof')
+            except (TimeoutError, pirten.Deferred) as e:
+                return type(e)
+
+        with patch.object(subprocess, 'run', side_effect=subprocess.TimeoutExpired('codex', 900)) as cli:
+            results = desk._run_jobs([1, 2], execute, 1, lambda: False, project_for=str)
+        self.assertEqual(results, [TimeoutError, pirten.Deferred])
+        self.assertEqual(cli.call_count, 1)
+        self.assertEqual(desk.CALLS['pirten_failed'], 1)
+        self.assertEqual(desk.CALLS['pirten_deferred'], 1)
+
+    def test_cooldown_before_launch_is_only_a_deferral(self):
+        desk.COOLDOWN['pirten'] = time.time() + 60
+        with patch.object(subprocess, 'run') as cli, self.assertRaises(pirten.Deferred):
+            self.ask()('proof')
+        cli.assert_not_called()
+        self.assertEqual(pirten.starts(), 0)
 
     def test_only_matching_unstaged_existing_proofs_get_parallel_slots(self):
         s = dict(claims={'A1.claim_1': dict(form='A1', paper='2401.00001')},
