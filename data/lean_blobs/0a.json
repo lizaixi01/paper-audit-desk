@@ -16259,7 +16259,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -38853,7 +38853,24 @@
      "readback": "从 Lean 命题读回（Proposition 2.3）：∀ (P : Finset ℂ) (p1 p2 p3 p4 : ℂ), p1 ∈ P → p2 ∈ P → p3 ∈ P → p4 ∈ P → ‖p2 - p1‖ = ‖p4 - p3‖ → p1 ≠ p2 → ∃! g : Mot, g.1 p1 = p3 ∧ g.1 p2 = p4",
      "at": "2026-12-17T14:03:40Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tanpaopao",
+    "issue": 9937,
+    "at": "2026-12-27T03:41:18Z",
+    "module": "Sub.S9937",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A3613s21.claim_1": {
    "original": "It was conjectured that \\eqref{eq:hom-weighted} holds also when $G$ is non-bipartite.\n\\begin{equation} \\label{eq:hom-weighted}\n\\tZ^\\Lambda(G, H) \\leq \\(Z^\\Lambda(K_{d,d}, H)\\)^{N/2d}.\n\\end{equation}\nHere, for any $d$-regular, $N$-vertex bipartite $G$, any graph $H$ (possibly with self-loops), and any system $\\Lambda$ of positive activities on $V(H)$, $\\Hom(G, H)$ denotes the set of graph homomorphism from $G$ to $H$, i.e., maps $f : V(G) \\to V(H)$ where $f(u)f(v)$ is an edge of $H$ whenever $uv$ is an edge of $G$; each $i \\in V(H)$ is assigned some activity $\\lambda_i$, $\\Lambda$ is the vector of activities, $w^\\Lambda(f) = \\prod_{v \\in V(G)} \\lambda_{f(v)}$ is the weight of $f$, and $Z^\\Lambda(G, H) = \\sum_{f \\in \\Hom(G, H)} w^\\Lambda(f)$. Let $G$ be a (simple, finite, undirected) graph."
@@ -49592,6 +49609,52 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "9b665582e40155adb7291e33b0f8ebef0e45d9b661a1375d40a7fe8aff670048",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9864,
+      "at": "2026-12-26T16:15:48Z",
+      "verdict": "problem",
+      "readback": "There exists one real C>1 such that, for every natural n and k with 0<k and 2k<n and every intersecting family F of k-element subsets of Fin n, Δ(F)+C(|F|-Δ(F))≤binom(n-1,k-1), where Δ is the maximum degree over all n elements; moreover every real c>1 with this same universal property satisfies c≤C.",
+      "note": "Problem 1 in the Conclusion says 'Given an intersecting family ... for n > 2k' and asks for 'the largest possible C>1', so n and k are fixed when C is optimized. The Lean instead demands one C valid simultaneously for all n,k. That is impossible: the paper's own family F_1 (sets with |F∩[3]|≥2) at n=2k+1 gives threshold (binom(n-1,k-1)-Δ)/γ=k/(k-1), which tends to 1; hence no single C>1 satisfies all n,k.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "note": "第二版与原文有出入，需复查两版。Problem 1 in the Conclusion says 'Given an intersecting family ... for n > 2k' and asks for 'the largest possible C>1', so n and k are fixed when C is optimized. The Lean instead demands one C valid simultaneously for all n,k. That is impossible: the paper's own family F_1 (sets with |F∩[3]|≥2) at n=2k+1 gives threshold (binom(n-1,k-1)-Δ)/γ=k/(k-1), which tends to 1; hence no single C>1 satisfies all n,k.",
+     "readback": "For every natural n and k with 0<k and 2k<n, if k≥2 then there exists an inclusion-maximal intersecting family F of k-subsets of [n] whose diversity |F|-max_{i≤n}|F(i)| is positive, and for this F the real number (binom(n-1,k-1)-Δ(F))/γ(F) is the greatest C>1 for which Δ(G)+Cγ(G)≤binom(n-1,k-1) holds for every intersecting k-uniform family G on [n]; if k=1, the inequality holds for every real C.",
+     "pair_key": "9b665582e40155adb7291e33b0f8ebef0e45d9b661a1375d40a7fe8aff670048",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "c1320dc4d1cdf19c79a96006b50416e0c4f711575b6cac7030da81852b26c21f",
+      "binding": "8e6e06322851bd3c9304ecc0e627d05c366143b358cb7b5f786db7de62668edc",
+      "primary": {
+       "verdict": "ok",
+       "note": "In the Conclusion's Problem 1, the paper fixes 'k-sets of [n] for n > 2k' and asks for 'the largest possible C>1'. The Lean quantifies n,k first and captures the greatest admissible C separately for each fixed pair, using exactly Δ=max degree and γ=|F|-Δ. Requiring the maximizing family to be inclusion-maximal with positive diversity is equivalent: extending F cannot decrease γ and cannot increase (binom-Δ)/γ, while γ=0 imposes no condition on C. The k=1 clause handles the degenerate case where every intersecting family has γ=0 and all C work."
+      }
+     }
+    }
    }
   },
   "A3350s6.claim_1": {

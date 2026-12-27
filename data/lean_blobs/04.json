@@ -52802,6 +52802,48 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "fd398610cbb8143479b5e5a6e5a75f36c3a8f32afbb629e316f73ac5b267e17a"
+   },
+   "ai_pair": {
+    "key": "0b24a61ec5d350911abf259d8327781cf02abb25690f1140ddf82638bfb79bd8",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9911,
+      "at": "2026-12-26T18:33:15Z",
+      "verdict": "ok",
+      "readback": "It asserts that the ten old vertices embed unchanged in the thirteen-element cover graph, that the only new vertices are 10, 11 and 12, that 10 and 11 are precisely the extra cover-intermediate vertices between 0 and 4, that 12 is the extra one between 5 and 9, and that the only cover edges incident with 10, 11 or 12 are (0,10), (0,11), (10,4), (11,4), (5,12) and (12,9).",
+      "note": "Figure 3's black-filled eyes are the three added vertices in S+, and the text describes making covering squares into covering M_n-s. The Lean statement records exactly the old cover edges, the three new vertices, and all edges incident with them, thereby placing two eyes in the [0,4] covering square and one in [5,9]. This matches the three specified black dots without changing the printed diagram.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "note": "Figure 3 marks the three eyes in black, and the preceding text says adding eyes makes 'covering squares into covering M_n-s'. Lean identifies exactly three new elements, preserves the old lattice operations and covers, and places 9 and 10 in [0,4] and 11 in [5,12] as interior bi-irreducible atoms of covering intervals. This matches the two lower black dots and the one upper black dot in Figure 3.",
+     "readback": "It asserts that embedding the ten-element S into the thirteen-element S+ sends the old top to element 12 and preserves joins, meets, covers and order, with range exactly all elements except 9, 10 and 11. In the given straight drawing, each of 9, 10 and 11 is bi-irreducible, lies on neither boundary, and belongs to a five-element covering interval with three distinct atoms: 9 and 10 lie in the interval from 0 to 4 together with atoms 1 and 2, and 11 lies in the interval from 5 to 12 together with atoms 7 and 8.",
+     "pair_key": "0b24a61ec5d350911abf259d8327781cf02abb25690f1140ddf82638bfb79bd8",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "b646c2ae224466f460af1873ee6f287b2a93d77ef395f22472d05ddc7e9b7dc3",
+      "binding": "409da15c03da90a5590ca2893be1ca0ce27345f9d5cfdefb5ff7bc41372a00a1"
+     }
+    }
    }
   },
   "A9828.claim_1": {
@@ -52827,6 +52869,52 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "88878c31c8ad7cdc6a68d288ef1440f6c736692823aefcd640fe0a556a2bede7",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9865,
+      "at": "2026-12-26T16:17:36Z",
+      "verdict": "problem",
+      "readback": "Let s(n) be the sInf, hence the minimum for these nonempty sets, of edge counts k for which a finite simple edge set E on Fin m has the property that every Boolean colouring of pairs admits an injective f : Fin n → Fin m whose consecutive pairs are all edges of E of one fixed colour. The Lean asserts both that for every real C there is N with s(n)/n > C for all n ≥ N, and that for every ε > 0 there is N with |s(n)/n²| < ε for all n ≥ N.",
+      "note": "At p. 1 the two limits occur only inside 'Erdős offered $100 for a proof or disproof that ...'. The paper's own result contradicts the first limit: Theorem 1.1 gives r̂(P_n) < 137n eventually, so r̂(P_n)/n is bounded above and cannot tend to +∞. Only the second limit holds, so this Lean proposition asserts as true the conjunction the paper disproves.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "note": "第二版与原文有出入，需复查两版。At p. 1 the two limits occur only inside 'Erdős offered $100 for a proof or disproof that ...'. The paper's own result contradicts the first limit: Theorem 1.1 gives r̂(P_n) < 137n eventually, so r̂(P_n)/n is bounded above and cannot tend to +∞. Only the second limit holds, so this Lean proposition asserts as true the conjunction the paper disproves.",
+     "readback": "The Lean asserts that there exists a sequence r : ℕ → ℕ such that, for every n > 0, r(n) is the least m for which some finite simple graph G on Fin N has m edges and every split of its edges into blue and the rest yields either a blue path or a red path on n distinct vertices. For every such r, the conjunction (r(n)/n → +∞ and r(n)/n² → 0) fails, r(n)/n → +∞ fails, and r(n)/n² → 0 holds.",
+     "pair_key": "88878c31c8ad7cdc6a68d288ef1440f6c736692823aefcd640fe0a556a2bede7",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "95b6cffda2e3ccac4edddf12916a3b98e1c6901b4874ed7a9d713c2b15a1b499",
+      "binding": "0fa47edac6571b40362b6d849805bb030737c26f1d9e5933ca5694582edb49c4",
+      "primary": {
+       "verdict": "ok",
+       "note": "Printed p. 1 poses Erdős's target as 'r̂(P_n)/n → ∞ and r̂(P_n)/n² → 0', while Theorem 1.1 proves 'r̂(P_n) < 137n' for sufficiently large n. That upper bound rules out the first limit and, since edge counts are nonnegative, forces the second limit. The Lean formalises the exact size-Ramsey minimum and this resolution; it preserves the printed constants and conclusions."
+      }
+     }
+    }
    }
   },
   "A9837.claim_1": {

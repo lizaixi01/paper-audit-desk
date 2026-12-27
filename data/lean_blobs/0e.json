@@ -50225,6 +50225,52 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "34f2565c3820999fa3e0bfdf8bc4880f4cec0652b3b6ffea7c9893aacf93a048",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9871,
+      "at": "2026-12-26T16:22:21Z",
+      "verdict": "problem",
+      "readback": "On (0,∞), the Lean defines complete monotonicity by C∞ smoothness and the alternating derivative signs, logarithmic complete monotonicity by positivity and those signs on derivatives of log f of order at least 1, and Stieltjes functions by a/x + b + ∫_0^∞ (x+s)^{-1} dμ(s) with a,b ≥ 0 and integrability. It asserts that every Stieltjes function is logarithmically completely monotonic, that a logarithmically completely monotonic non-Stieltjes function exists, that every logarithmically completely monotonic function is completely monotonic, and that a completely monotonic non-logarithmically-completely-monotonic function exists.",
+      "note": "Paper §1 says: “The logarithmically complete monotonicity is weaker than the Stieltjes function, but stronger than the complete monotonicity.” The first implication is false as written: taking a = b = 0 and μ = 0 makes the zero function satisfy stieltjesFn, whereas logCM requires 0 < f(x) for every x > 0. The paper's inclusion needs a nonzero or positive restriction, as in the other translation; the strictness assertions also go beyond the literal comparative sentence, and the CM-not-log-CM witness is trivially met by zero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "note": "第二版与原文有出入，需复查两版。Paper §1 says: “The logarithmically complete monotonicity is weaker than the Stieltjes function, but stronger than the complete monotonicity.” The first implication is false as written: taking a = b = 0 and μ = 0 makes the zero function satisfy stieltjesFn, whereas logCM requires 0 < f(x) for every x > 0. The paper's inclusion needs a nonzero or positive restriction, as in the other translation; the strictness assertions also go beyond the literal comparative sentence, and the CM-not-log-CM witness is trivially met by zero.",
+     "readback": "The Lean says: every Stieltjes function f on (0,∞), represented by b ≥ 0 plus a nonnegative measure with (1+u)^{-1} integrable, is logarithmically completely monotonic exactly when f is not identically zero on the positive axis; every logarithmically completely monotonic function is completely monotonic, and this remains true on every open subset of ℝ; moreover both class inclusions are proper, witnessed by a logarithmically completely monotonic non-Stieltjes function and a strictly positive completely monotonic function that is not logarithmically completely monotonic.",
+     "pair_key": "34f2565c3820999fa3e0bfdf8bc4880f4cec0652b3b6ffea7c9893aacf93a048",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "69be7743986138fad43f4457e25b824f3c80e6c365b774795bbc0747b7817304",
+      "binding": "9afc9640fb653f357d32dd8c9bb508d710255fec01cc818ea248994459fcb9c1",
+      "primary": {
+       "verdict": "ok",
+       "note": "Paper §1 says: “The logarithmically complete monotonicity is weaker than the Stieltjes function, but stronger than the complete monotonicity.” The proposition encodes both implications, handles the zero Stieltjes function by the nonzero iff, and encodes properness. An atom at u = 0 models the a/x term, and integrability of (1+u)^{-1} on nonnegative support implies integrability of (x+u)^{-1} for every x > 0, so no junk value enters."
+      }
+     }
+    }
    }
   }
  }

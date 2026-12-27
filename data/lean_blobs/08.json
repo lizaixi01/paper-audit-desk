@@ -50947,6 +50947,48 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "4cf90ea7e17d10531687d7b77fa9b7b41a934d87b1a901ac07721a76818906aa"
+   },
+   "ai_pair": {
+    "key": "02fd1d940511b3df63a3a3a92cb2c2df17524692d50151c17870d12e755b8389",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9915,
+      "at": "2026-12-26T18:35:46Z",
+      "verdict": "ok",
+      "readback": "The table tbl is exactly fromTen, which is Eq. (5.1) with a=6 and b=8, where low, first and second encode [0,b), H1 and H2; tbl satisfies T(1,x)=x, T(0,x)=0, commutativity, monotonicity in the second argument, and join distributivity, so it is a join-distributive pseudo-t-norm.",
+      "note": "Table 1 and Eq. (5.1) of Example 5.1 are matched row by row. The fourth conjunct meetF (tbl x y) (tbl x z)=tbl x y under y≤z expresses the paper's monotonicity condition, and the last conjunct expresses T(x,y∨z)=T(x,y)∨T(x,z).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "note": "Example 5.1 says: 'applying Eq. (5.1), we construct the ∨-distributive pseudo-t-norm T on L as shown by Table 1.' The Table 1 rows map exactly to indices 0,...,9, and the H1/H2 cases match Eq. (5.1), including the strict [0,b) and complement conditions. Commutativity is the paper's standing convention after Definition 2.1.",
+     "readback": "With index 6 as a and index 8 as b, the Eq. (5.1) case definition using H1={z | not b<=z} and H2=H1 minus [0,b) gives exactly tableT, as does the equivalent branch definition; tableT satisfies T(1,x)=x, T(0,x)=0, is commutative and monotone in its second argument, and is join-distributive.",
+     "pair_key": "02fd1d940511b3df63a3a3a92cb2c2df17524692d50151c17870d12e755b8389",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "661a5278e561b03b98ff8a390d5e986511ba80ed501a5e02c92d8292d78ac9f8",
+      "binding": "e46163b0f0996b607c49b07e2f2e0795c68b941f199c5d1b1fd3d9a9821c643f"
+     }
+    }
    }
   },
   "A9825.claim_1": {
@@ -50997,6 +51039,48 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "9cf9df950940953f17bdbb26cb72b059d58b3f69295f822ab4b1388cf246a67c"
+   },
+   "ai_pair": {
+    "key": "12d8020165ad04703ff160a1fa4a3e1e03c722c4dc7794a8fb85c3e6d68dffff",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9888,
+      "at": "2026-12-26T18:10:56Z",
+      "verdict": "problem",
+      "readback": "For every real a in (0,1) and every complex z with no regularity restriction, there exists w equal to the limit as m→∞ of m^(−1/a) times the product over n=1..m of (1+z/n)(1+(1/a−z)/n), and the inverse of a^{-z}Γ(z)Γ(1/a−z)/Γ(1/a) equals a^z z(1/a−z)Γ(1/a)w.",
+      "note": "As in the printed (2.9), second equality line, the Lean moves m^{-1/a} outside the product even though the source writes it inside. It also drops the regular-domain restriction from Lemma 2.1: at z=0 or a non-positive integer pole of either Gamma factor the Lean uses inverse 0=0, which the printed statement never invokes.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "note": "In equation (2.9), second equality line, the printed text has ∏_{n=1}^m m^{-1/λ}(...), which places the m-factor inside the product. The Lean instead multiplies the product by m^{-1/λ} once outside it. The next printed line shows this is evidently intended, but the instruction requires following the printed misplacement.",
+     "readback": "For every real λ with 0<λ<1 and every complex z such that neither z nor 1/λ−z is a non-positive integer, there exists a complex number w which is the limit as m→∞ of m^(−1/λ) times the product over n=1..m of (1+z/n)(1+(1/λ−z)/n), and 1/Γ_λ(z) equals λ^z Γ(1/λ) z(1/λ−z) w.",
+     "pair_key": "12d8020165ad04703ff160a1fa4a3e1e03c722c4dc7794a8fb85c3e6d68dffff",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "271ffd91af6e618798122e6e6615714c974a3e86c20639662b3fc555ad1bd1cb",
+      "binding": "d82cbfb3ea78406f09083206350698dc88e0f3d0978a2d1c701596a82f7b89e0"
+     }
+    }
    }
   },
   "A9835.claim_1": {
@@ -51022,6 +51106,48 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "a4bdeb049344ba4d88476fe40b488e26b65f20ffd58357902fc14cc6ae5f0d3e",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9876,
+      "at": "2026-12-26T16:26:36Z",
+      "verdict": "ok",
+      "readback": "For all positive integers m and n, every x>0, and every positive m-by-n matrix of parameters, the left sum is at least c times the double sum for c=2; moreover, every c for which this universal inequality holds must satisfy c≤2, so no constant larger than 2 can replace 2.",
+      "note": "The paper's §6.3 asks: \"Is the inequality (3.1) in Theorem 3.1 sharp? Equivalently speaking, can the number 2 in the right hand side of (3.1) be replaced by a larger constant?\" The Lean proposition states scaleOK 2 and that every admissible c satisfies c≤2, which is exactly the negation of replacing 2 by any larger constant. It keeps the positive m, n, x, and entry hypotheses and adds no unprinted strengthening.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "note": "In §6.3 the paper asks: \"Is the inequality (3.1) in Theorem 3.1 sharp? Equivalently speaking, can the number 2 in the right hand side of (3.1) be replaced by a larger constant?\" The first two conjuncts encode (3.1) and the sharpness assertion that no c>2 is admissible. However, the third conjunct adds an unprinted eventual strict inequality as x→0+ for every grid and every c>2, which is strictly stronger than the printed question.",
+     "readback": "For every pair of positive dimensions, every positive finite matrix L, and every x>0, the inequality holds with factor 2; no real c>2 can satisfy that inequality for all such matrices and x; and for every positive matrix and every c>2, the left side is strictly less than c times the double sum eventually as x approaches 0 from the right.",
+     "pair_key": "a4bdeb049344ba4d88476fe40b488e26b65f20ffd58357902fc14cc6ae5f0d3e",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "87322fcf483cfab859a128c6c1116b8fe9d4d1f921659456b22f1edf628daee1",
+      "binding": "8bec50d8277ced78dbff77aaba994dd235dea06bb9629c48a7e57014db933eac"
+     }
+    }
    }
   },
   "A3350s4.claim_1": {
