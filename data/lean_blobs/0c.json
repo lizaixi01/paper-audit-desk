@@ -52856,6 +52856,82 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_3": {
+   "original": "We begin by analyzing learning in a three layer network (input, hidden, and output) with linear activation functions (Fig \\ref{network_fig}).  We let $N_i$ be the number of neurons in layer $i$.  The input-output map of the network is $y=\\wb \\wa x$. We wish to train the network to learn a particular input-output map from a set of $P$ training examples $\\left\\{x^\\mu,y^\\mu\\right\\}, \\mu=1,\\ldots, P$.  Training is accomplished via gradient descent on the squared error $\\sum_{\\mu=1}^P\\left\\| y^\\mu - \\wb \\wa x^\\mu\\right\\|^2$ between the desired feature output, and the network's feature output. This gradient descent procedure yields the batch learning rule \\beq \\Delta \\wa  =  \\lambda \\sum_{\\mu=1}^{P}\\wb^T \\left( y^\\mu x^{\\mu T} - \\wb \\wa x^\\mu x^{\\mu T} \\right), \\qquad \\Delta \\wb  =  \\lambda \\sum_{\\mu=1}^{P} \\left( y^\\mu x^{\\mu T} - \\wb \\wa x^\\mu x^{\\mu T} \\right) \\wa^T, \\label{wb_delta} \\eeq where $\\lambda$ is a small learning rate. As long as $\\lambda$ is sufficiently small, we can take a continuous time limit to obtain the dynamics,",
+   "plain": "对任意样本、矩阵 A、B 及两组扰动 D、F。学习率 r 为正，在零处取方向导数。J=YXᵀ−BA·XXᵀ，更新分别为 rBᵀJ、rJAᵀ。两导数分别为相应更新与扰动的内积乘 −2/r。保留未折半的平方和，步长吸收因子 2。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_4": {
+   "original": "where $\\lambda$ is a small learning rate. As long as $\\lambda$ is sufficiently small, we can take a continuous time limit to obtain the dynamics, \\beq \\tau \\ddt \\wa  =  \\wb^T \\left( \\sio - \\wb \\wa \\si \\right), \\qquad \\tau \\ddt \\wb  =    \\left( \\sio - \\wb \\wa \\si \\right) \\wa^T,\\label{wb_avg} \\eeq where  $ \\si \\equiv  \\sum_{\\mu=1}^P x^\\mu x^{\\mu T}$ is an $N_1 \\times N_1$ input correlation matrix, $\\sio \\equiv  \\sum_{\\mu=1}^P y^\\mu x^{\\mu T}$  is an $N_3 \\times N_1$ input-output correlation matrix, and $\\tau \\equiv \\frac{1}{\\lambda}.$ Here $t$ measures time in units of iterations; as $t$ varies from 0 to 1, the network has seen $P$ examples corresponding to one iteration. Despite the linearity of the network's input-output map, the gradient descent learning dynamics given in Eqn \\req{wb_avg} constitutes a complex set of coupled nonlinear differential equations with up to cubic interactions in the weights.",
+   "plain": "任意样本和两层权重。时钟 τ=1/r，r>0。R=(Y−BAX)Xᵀ，分解为相关矩阵之差。两次更新乘 τ 后分别为 BᵀJ 与 JAᵀ。核对连续方程的右端，未把离散迭代等同于精确流。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_14": {
+   "original": "It is difficult though to exactly solve (\\ref{a_dyn}) starting from arbitrary initial conditions because of the competitive interactions between different input-output modes. Therefore, to gain intuition for the general dynamics, we restrict our attention to a special class of initial conditions of the form $a^\\alpha$ and $b^\\alpha \\propto r^\\alpha$ for $\\alpha=1,\\ldots,N_2$, where $r^\\alpha \\cdot r^\\beta = \\delta_{\\alpha \\beta}$, with all other connectivity modes $a^\\alpha$ and $b^\\alpha$ set to zero (see \\cite{Fukumizu1998} for solutions to a partially overlapping but distinct set of initial conditions, further discussed in Supplementary Appendix \\ref{hyper_dyn}). … Here $r^\\alpha$ is a fixed collection of $N_2$ vectors that form an orthonormal basis for synaptic connections from an input or output mode onto the set of hidden units. Thus for this set of initial conditions, $a^\\alpha$ and $b^\\alpha$ point in the same direction for each alpha and differ only in their scalar magnitudes, and are orthogonal to all other connectivity modes. Such an initialization can be obtained by computing the SVD of $\\sio$ and taking $\\wb=\\ls D_a R^T, \\wa=R D_b \\rs^T$ where $D_a,D_b$ are diagonal, and $R$ is an arbitrary orthogonal matrix; however, as we show in subsequent experiments, the solutions we find are also excellent approximations to trajectories from small random initial conditions. It is straightforward to verify that starting from these initial conditions, $a^\\alpha$ and $b^\\alpha$ will remain parallel to $r^\\alpha$ for all future time.  Furthermore, because the different active modes are orthogonal to each other, they do not compete, or even interact with each other (all dot products in the second terms of \\eqref{a_dyn}-\\eqref{ab_en} are $0$). Thus this class of conditions defines an invariant manifold in weight space where the modes evolve independently of each other. … If we let $a = a^\\alpha \\cdot r^\\alpha$,  $b = b^\\alpha \\cdot r^\\alpha$, and $s = s^\\alpha$, then the dynamics of the scalar projections $(a,b)$ obeys, \\beq \\tau \\ddt a  =  b \\, (s - a b), \\qquad \\tau \\ddt b  =  a\\, (s - a b). \\label{ab_dyn} \\eeq",
+   "plain": "任意隐藏正交基 R 及两矩形对角权重。共同编号的输入、输出模式，逐个匹配的隐藏坐标。以 RA、BRᵀ 代入右端并变回 R 基。场仍为对角，各对角坐标分别为 b(s−ab)、a(s−ab)。验证不变子空间的切向条件，零模式两边同时为零时保持为零。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_37": {
+   "original": "were backpropagated through the deep network. In our context, the appropriate norm-preserving scaling for the initial condition of an $N$ by $N$ connectivity matrix $W$ between any two layers corresponds to choosing each weight i.i.d. from a zero mean Gaussian with standard deviation $1/\\sqrt{N}$.  With this choice, $\\langle v^T W^T W v \\rangle_W = v^T v$, where $\\langle \\cdot \\rangle_W$ denotes an average over distribution of the random matrix $W$.  Moreover, the distribution of $v^T W^T W v$ concentrates about its mean for large $N$. Thus with this scaling, in linear networks, both the forward propagation of activity, and backpropagation of gradients is typically norm-preserving.  However, with this initialization, the learning time with depth on linear networks trained on MNIST grows with depth (Fig. \\ref{dynamic_crit}A, left, blue). This growth is in distinct contradiction with the theoretical prediction, made above, of depth independent learning times starting from the decoupled submanifold of weights with composite mode strength $O(1)$.  This suggests that the scaled random initialization scheme, despite its norm-preserving nature, does not find this submanifold in weight space.  In contrast, learning times with greedy layerwise pre-training do not grow with depth (Fig. \\ref{dynamic_crit}A, left, green curve hiding under red curve), consistent with the predictions of our theory (as a technical point: note that learning times under greedy pre-training initialization in Fig. \\ref{dynamic_crit}A are faster than those obtained in  Fig. \\ref{depth_dependence_fig} by explicitly choosing a point on the decoupled submanifold, because there the initial mode strength was chosen to be small ($u=0.001$) whereas greedy pre-training finds a composite mode strength closer to $1$).",
+   "plain": "所有随宽度变化的独立 N(0,1/n) 矩阵律与确定单位向量列。对每个 ε>0，n 趋无穷。以联合分布函数的乘积分解表达独立高斯。W 及其转置作用后平方长度偏离 1 至少 ε 的概率均趋零。先给定输入，未声称对同一个矩阵同时控制所有方向。"
+  },
+  "A10265.claim_50": {
+   "original": "Here $t$ is the amount of time it takes to travel from $\\theta_0$ to $\\theta_f$ along the hyperbola $a^2-b^2=\\pm c_0$. The fixed point lies at $\\theta = \\sinh^{-1}s/c_0$, but the dynamics cannot reach the fixed point in finite time. Therefore we introduce a cutoff $\\epsilon$ to mark the endpoint of learning, so that $\\theta_f$ obeys $\\sinh \\theta_f=(1-\\epsilon)s/c_0$ (i.e. $ab$ is close to $s$ by a factor $1-\\epsilon$). We can then average over the initial conditions $c_0$ and $\\theta_0$ to obtain the expected learning time of an input-output relation that has  a correlation strength $s$. Rather than doing this, it is easier to obtain a rough estimate of the timescale of learning",
+   "plain": "任意 s、c>0 及两支坐标。0<ε<1，sinh θ=(1−ε)s/c。末角按附录定义，乘积按式 (23) 或 (24)。照印断言 ab=(1−ε)s。取 s=c=1、ε=1/2，实得 1/4 而印值为 1/2。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_50",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

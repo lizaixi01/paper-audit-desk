@@ -50689,6 +50689,122 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_26": {
+   "original": "This dynamics also has a set of conserved quantities $a_i^2 - a_j^2$ arising from the energetic symmetry w.r.t. the transformation $a_i \\rightarrow \\lambda a_i$, $a_j \\rightarrow \\frac{a_j}{\\lambda}$, and hence can be solved exactly.  We focus on the invariant submanifold in which $a_i(t=0)=a_0$ for all $i$, and track the dynamics of $u=\\textstyle \\prod_{i=1}^{N_l-1}a_i$, the overall strength of this mode, which obeys  (i.e. the generalization of  \\eqref{sigmoidal_dyn}), \\beqr \\tau \\ddt u = (N_l-1) u^{2-2/(N_l-1)}(s - u). \\label{deep_dyn} \\eeqr This can be integrated for any positive integer $N_l$, though the expression is complicated. Once the overall strength increases sufficiently, learning explodes rapidly.",
+   "plain": "任意 n≥2 个权重、τ>0 和对称轨迹在 t 的共同值 a。a≥0，标量速度为 (s−aⁿ)aⁿ⁻¹/τ。令 u 为共同权重的 n 次幂，n=Nₗ−1。乘积导数为 n·u^(2−2/n)·(s−u)/τ。正模式分支并含零边界，用实幂解释非整数指数。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_32": {
+   "original": "During the pretraining phase, the input-output correlation matrix $\\sio_{\\textrm{pre}}$ is simply the input correlation matrix $\\si$. Hence the SVD of $\\sio_{\\textrm{pre}}$ is PCA on the input correlation matrix, since $\\sio_{\\textrm{pre}}=\\si = Q\\Lambda Q^T$, where $Q$ are eigenvectors of $\\si$ and $\\Lambda$ is a diagonal matrix of variances. Our analysis of the learning dynamics in Section \\ref{learn_dyn_orthog_sec} does not directly apply, because here the input correlation matrix is not white. In Supplementary Appendix \\ref{supp_learn_corr} we generalize our results to handle this case. During pretraining, the weights approach $\\wb \\wa = \\sio(\\sio)^{-1},$ but since they do not reach the fixed point in finite time, they will end at $\\wb\\wa=Q M Q^T$ where $M$ is a diagonal matrix that is approaching the identity matrix during learning. Hence in general, $\\wb=QM^{1/2}C^{-1}$ and $\\wa=CM^{1/2}Q^T$ where $C$ is any invertible matrix. When starting from small random weights, though, each weight matrix will end up with a roughly balanced contribution to the overall map. This corresponds to having $C\\approx R_2$ where $R_2$ is orthogonal. Hence at the end of the pretraining phase, the input-to-hidden mapping will be $\\wa = R_2M^{1/2}Q^T$ where $R_2$ is an arbitrary orthogonal matrix.",
+   "plain": "正定相关 D 和同宽预训练流，逐元素满足式 (46)。τ>0，初态同向对齐，模式乘积在 (0,1)，所有 t≥0。D=Q diag(d)Qᵀ，初态用同一隐藏正交基。任何有限时刻 BA=Q diag(v)Qᵀ 且 v 各项小于 1，积趋于 DD⁻¹。沿用解耦分支。一般小随机权重仅有经验近似，见另列跳过项。"
+  },
+  "A10265.claim_34": {
+   "original": "Now consider the fine-tuning phase. Here the weights are trained on the ultimate task of interest with input-output correlations $\\sio=\\ls \\sv \\rs$. The matrix $\\wa$ begins from the pretrained initial condition $\\wa = R_2M^{1/2}Q^T$. For the fine-tuning task, a decoupled initial condition for $\\wa$ is one that can be written as $\\wa=R_2D_1\\rs^T$ (see Section \\ref{deeper_multilayer_dyn}). Clearly, this will be possible only if \\beq Q = \\rs. \\label{consist_cond} \\eeq … Then the initial condition obtained from pretraining will also be a decoupled initial condition for the finetuning phase, with initial mode strengths $D_1=M^{1/2}$ near one. Hence we can state the underlying condition required for successful greedy pretraining in deep linear networks: the right singular vectors of the ultimate input-ouput task of interest $\\rs$ must be similar to the principal components of the input data $Q$. This is a quantitatively precise instantiation of the intuitive idea that unsupervised pretraining can help in a subsequent supervised learning task if (and only if) the statistical structure of the input is consistent with the structure of input-output map to be learned.  Moreover, this quantitative instantiation of this intuitive idea gives a simple empirical criterion that can be evaluated on any new dataset: given the input-output correlation $\\sio$ and input correlation $\\si$, compute the right singular vectors $\\rs$ of $\\sio$ and check that $\\rs \\si \\rs^T$ is approximately diagonal. If the condition in Eqn.~\\req{consist_cond} holds, autoencoder pretraining will have properly set up decoupled initial conditions for $\\wa$, with an appreciable initial association strength near $1$. This argument also goes through straightforwardly for layer-wise pretraining of deeper networks. Fig.~\\ref{pretraining_fig} shows that this consistency condition empirically holds on MNIST, and that a pretrained deep linear neural network learns faster than one started from small random initial conditions, even accounting for pretraining time (see Supplementary Appendix \\ref{mnist_pretrain_expt} for experimental details). We note that this analysis is unlikely to carry over completely to nonlinear networks. Some nonlinear networks are approximately linear (e.g., tanh nonlinearities) after initialization with small random initializations, and hence our solutions may describe these dynamics well early in learning. However as the network enters its nonlinear regime, our solutions should not be expected to remain accurate.",
+   "plain": "所有正交 Q、V、R 与对角 F。同一 R，允许对角权重带符号。解耦指存在对角 D 使 RFQᵀ=RDVᵀ。按 (18) 要求可解耦必有 Q=V，且相等时可用 D=F。一维 V=−1、Q=R=F=1、D=−1 给出必要性的符号反例，子空间仍一致。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_34",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_38": {
+   "original": "The answer lies in the eigenvalue and singular value spectra of products of Gaussian versus orthgonal random matrices. While a single random orthogonal matrix has eigenvalue spectra lying exactly on the unit circle in the complex plane (Fig. \\ref{dynamic_crit}A right), the eigenvalue spectra of random Gaussian matrices, whose elements have variance $1/N$, form a uniform distribution on a solid disk of radius 1 the complex plane (Fig. \\ref{dynamic_crit}C left).  Moreover the singular values of an orthogonal matrix are all exactly $1$, while the squared singular values of a scaled Gaussian random matrix have the well known Marcenko-Pasteur distribution, with a nontrivial spread even as $N \\rightarrow \\infty$,  (Fig. \\ref{dynamic_crit}B left shows the distribution of singular values themselves).  Now consider a product of these matrices across all $N_l$ layers, representing the total end to end propagation of activity across a deep linear network:",
+   "plain": "任意实正交方阵。非负奇异值和一切非零复特征向量。非零向量分成实虚两部，奇异值平方由 WᵀW 定义。奇异值全为 1，复特征值实虚部的平方和为 1。正交性逐个样本成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_38",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_55": {
+   "original": "The elements of the Hessian are thus \\beqr \\frac{\\partial^2 E}{\\partial a_ia_j} & = & \\frac{1}{\\tau}\\left( \\prod_{k\\neq j}^{N_l-1}a_k\\right)\\left( \\prod_{k\\neq i}^{N_l-1}a_k\\right) - \\frac{1}{\\tau}\\left(s - \\prod_{k=1}^{N_l-1}a_k\\right)\\left( \\prod_{k\\neq i,j}^{N_l-1}a_k\\right) \\\\ & \\equiv & g(a_i,a_j) \\eeqr for $i\\neq j$, and",
+   "plain": "所有 n≥2、实权重、正 τ 与正 s。任意 i≠j，先对 i 再对 j 求偏导。从印版 (27) 计算，Pᵢⱼ 去掉两下标。要求混合偏导为 (PⱼPᵢ−(s−P)Pᵢⱼ)/τ。两权重及 τ、s 全为 1 时印版混合偏导 −1/2，(29) 给 1。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_55",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_63": {
+   "original": "To determine the optimal learning rate for first order gradient descent, we compute the maximum of $\\lambda_1$ over the range of mode strengths that can be visited during learning, i.e., $a\\in[0,s^{1/(N_l-1)}]$. This  occurs at the optimum, $a_{opt}=s^{1/(N_l-1)}$. Hence substituting this into \\eqref{lambda} we have \\beq \\lambda_1(a_{opt}) =  (N_l-1)\\frac{1}{\\tau}s^{\\frac{2N_l-4}{N_l-1}} . \\label{opt_lr} \\eeq",
+   "plain": "所有 n≥2、正 s、τ。0≤a≤s^(1/n)，含端点。按 (37) 计算全 1 方向特征值。上端点取到最大值 n s^(2−2/n)/τ。只在原文指定区间和方向最大化。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_63",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_65": {
+   "original": "How does the optimal learning rate impact learning speeds? We compare the three layer learning time to the infinite depth limit learning time, with learning rate set inversely proportional to Eqn.~\\req{opt_lr} with proportionality constant $c$. This yields a three layer learning time $t_3$ of \\beq t_3 = c \\ln \\frac{u_f(s-u_0)}{u_0(s-u_f)} \\eeq and an infinite layer learning time $t_\\infty$ of \\beq t_\\infty = c \\left[  \\log \\left( \\frac{u_f(u_0-s)}{u_0(u_f-s)} \\right) +\\frac{s}{u_0}-\\frac{s}{u_f}  \\right], \\eeq",
+   "plain": "任意 c>0 和 0<x<y<s。取 τₙ=c n s^(2−2/n)，权重数 n 趋无穷。三层取 τ₂=2cs，深层将时钟代入式 (17)。三层时间为 c log(y(s−x)/(x(s−y)))，极限为该量再加 c(s/x−s/y)。c 为时钟的比例常数，保留深层印式两处负差。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_65",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_73": {
+   "original": "Graphically, solving this equation corresponds to scaling the curve in Fig. \\ref{nonlin_dyn} left by $g^2$ and looking for intersections with the line of unity.  For $g<1$, the only solution is $q^{\\infty}=0$.  For $g>1$, this solution remains, but it is unstable under the recurrence \\eqref{eq:qrec}.  Instead, for $g>1$, a new stable solution appears for some nonzero value of $q^\\infty$. The entire set of stable solutions as a function of $g$ is shown as the red curve in Fig. \\ref{nonlin_dyn} right.  It constitutes a theoretical prediction of the population variance at the deepest layers of a nonlinear network as the depth goes to infinity.  It matches well for example, the empirical population variance obtained from numerical simulations of nonlinear networks of depth $30$ (blue points in Fig. \\ref{nonlin_dyn} right). Overall, these results indicate a dynamical phase transition in neural activity propagation through the nonlinear network as $g$ crosses the critical value $g_c = 1$.  When $g > 1$, activity propagates in a chaotic manner, and so $g=1$ constitutes the edge of chaos.",
+   "plain": "对 tanh 的高斯递推，正初始二阶矩和非负增益。低于和高于 1 分开，未断言等号处。吸引以非负邻域迭代收敛表示，零点失稳要求任意小正初值可逃离固定邻域。临界值为 1，低侧零是唯一不动点并吸引，高侧零不稳并有吸引的正不动点且正初值趋向它。只讨论均场递推，不等同于有限深度图上读数。"
   }
  }
 }

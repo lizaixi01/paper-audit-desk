@@ -50986,6 +50986,132 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_7": {
+   "original": "To gain intuition for these equations, note that while the matrix elements of $\\wa$ and $\\wb$ connected neurons in one layer to neurons in the next layer, we can think of the matrix element $\\wao_{i\\alpha}$ as connecting input mode $v_\\alpha$ to hidden neuron $i$, and the matrix element $\\wbo_{\\alpha i}$ as connecting hidden neuron $i$ to output mode $u_\\alpha$. Let $a^\\alpha$ be the $\\alpha^{\\textrm{th}}$ column of $\\wao$, and let $b^{\\alpha T}$ be the $\\alpha^{\\textrm{th}}$ row of $\\wbo$. Intuitively, $a^\\alpha$ is a column vector of $N_2$ synaptic weights presynaptic to the hidden layer coming from input mode $\\alpha$, and $b^\\alpha$ is a column vector of $N_2$ synaptic weights postsynaptic to the hidden layer going to output mode $\\alpha$. In terms of these variables, or connectivity modes, the learning dynamics in (\\ref{wbo_dyn}) become \\beq \\tau \\ddt a^\\alpha  =  (s_\\alpha - a^\\alpha \\cdot b^\\alpha) \\, b^\\alpha - \\sum_{\\gamma \\neq \\alpha} b^\\gamma \\, (a^\\alpha \\cdot b^\\gamma), \\label{a_dyn} \\qquad \\tau \\ddt b^\\alpha  = ( s_\\alpha - a^\\alpha \\cdot b^\\alpha) \\, a^\\alpha - \\sum_{\\gamma \\neq \\alpha} a^\\gamma \\, (b^\\alpha \\cdot a^\\gamma). %\\label{b_dyn} \\eeq Note that $s_\\alpha = 0$ for $\\alpha > N_1$. These dynamics arise from gradient descent on the energy function",
+   "plain": "每个模式 i、隐藏坐标 j 和任意模式权重。共同模式索引，矩形情形以零行或列补齐。BA 的元素是输出行与输入列点积。两场各为本模式残差乘对侧权重减其余模式交叉和。求和明确删去 i，零模式未删。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_16": {
+   "original": "This implies that the product $ab$ monotonically approaches the fixed point $s$ from its initial value. Moreover, $E(a,b)$ satisfies a symmetry under the one parameter family of scaling transformations $a \\rightarrow \\lambda a$, $b \\rightarrow \\frac{b}{\\lambda}$.  This symmetry implies, through Noether's theorem, the existence of a conserved quantity, namely $a^2-b^2$, which is a constant of motion.  Thus the dynamics simply follows hyperbolas of constant $a^2-b^2$ in the $(a,b)$ plane until it approaches the hyperbolic manifold of fixed points, $ab=s$. The origin $a=0,b=0$ is also a fixed point, but is unstable. Fig.~\\ref{vector_field} shows a typical phase portrait for these dynamics.",
+   "plain": "任一满足式 (8) 的非负时间轨迹。τ、s、初始乘积均为正。采用第 5 页同向非零活动模式。初值不超过 s 则乘积单调不减，不低于 s 则单调不增，极限均为 s。排除原点和相反方向分支，初值等于 s 时两方向同时成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_28": {
+   "original": "which can be integrated to obtain \\beq t = \\frac{\\tau}{N_l} \\left[ \\frac{1}{s^2} \\log \\left( \\frac{u_f(u_0-s)}{u_0(u_f-s)} \\right) +\\frac{1}{su_0}-\\frac{1}{su_f}  \\right]. \\label{inf_tc} \\eeq",
+   "plain": "任意层数 N≥3、正 τ 与两个截止值 x、y。0<x<y<s。对式 (16) 分离变量，积分因子 τ/N。时间为 τ/N 乘以 log(y(x−s)/(x(y−s)))/s²+1/(sx)−1/(sy) 的全和。两负差之比为正，未交换积分方向。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_28",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_36": {
+   "original": "As an alternative to greedy layerwise pre-training, \\cite{Glorot2010} proposed choosing appropriately scaled initial conditions on weights that would preserve the norm of typical error vectors as they were backpropagated through the deep network. In our context, the appropriate norm-preserving scaling for the initial condition of an $N$ by $N$ connectivity matrix $W$ between any two layers corresponds to choosing each weight i.i.d. from a zero mean Gaussian with standard deviation $1/\\sqrt{N}$.  With this choice, $\\langle v^T W^T W v \\rangle_W = v^T v$, where $\\langle \\cdot \\rangle_W$ denotes an average over distribution of the random matrix $W$.  Moreover, the distribution of $v^T W^T W v$ concentrates about its mean for large $N$. Thus with this scaling, in linear networks, both the forward propagation of activity, and backpropagation of gradients is typically norm-preserving.  However, with this initialization, the learning time with depth on linear networks trained on MNIST grows with depth (Fig. \\ref{dynamic_crit}A, left, blue). This growth is in distinct contradiction with the theoretical prediction, made above, of depth independent learning times starting from the decoupled submanifold of weights with composite mode strength $O(1)$.  This suggests that the scaled random initialization scheme, despite its norm-preserving nature, does not find this submanifold in weight space.  In contrast, learning times with greedy layerwise pre-training do not grow with depth (Fig. \\ref{dynamic_crit}A, left, green curve hiding under red curve), consistent with the predictions of our theory (as a technical point: note that learning times under greedy pre-training initialization in Fig. \\ref{dynamic_crit}A are faster than those obtained in  Fig. \\ref{depth_dependence_fig} by explicitly choosing a point on the decoupled submanifold, because there the initial mode strength was chosen to be small ($u=0.001$) whereas greedy pre-training finds a composite mode strength closer to $1$).",
+   "plain": "任意 n>0 和满足逐行二阶矩的权重概率律、任意确定向量。同一行每对条目乘积可积，期望为 δⱼₖ/n。平方长度取坐标平方和，独立 N(0,1/n) 满足所用矩条件。W 作用后平方长度的期望等于输入平方长度。逐行展开再积分，没有将期望范数替换成均方根。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_36",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_57": {
+   "original": "We now assume that we start on the symmetric manifold, such that $a_i=a_j=a$ for all $i,j$. Thus we have \\beqr E(a)&=&\\frac{1}{2\\tau}\\left(s - a^{N_l-1}\\right),\\\\",
+   "plain": "任意 n≥2 及正 τ、s。每个坐标取同一实数 a。把常数向量代入 (27)。等于 (s−aⁿ)/(2τ)。式 (32) 也未平方，故该代入等式本身成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_57",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_61": {
+   "original": "Now consider the second order update (Newton-Raphson) (here we use $1$ to denote a vector of ones) \\beqr a^{t+1}1 & = & a^t1 - H^{-1}f(a^t)1 \\\\ & = & a^t 1 - f(a^t)H^{-1}1 \\\\ a^{t+1} & = & a^t - f(a^t)/\\lambda_1(a^t) \\eeqr",
+   "plain": "任意 n≥2、正 s、τ 和实 a。H=(36) 的行列式可逆。梯度为 f 乘全 1 向量。该方向特征值非零且牛顿向量更新化为每坐标 a−f/λ₁。逆阵只在非奇异处使用。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_61",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_79": {
+   "original": "\\textbf{A} \\textbf{Left:} Learning time (on MNIST using the same architecture and parameters as in Fig. \\ref{depth_dependence_fig}) as a function of depth for different initial conditions on weights (scaled i.i.d. uniform weights chosen to preserve the norm of propagated gradients as proposed in \\cite{Glorot2010} (blue), greedy unsupervised pre-training (green) and random orthogonal matrices (red).  The red curve lies on top of the green curve. \\textbf{Middle:} Optimal learning rates as a function of depth for different weight initilizations. \\textbf{Right:} The eigenvalue spectrum, in the complex plane, of a random $100$ by $100$ orthogonal matrix. \\textbf{B} Histograms of the singular values of products of $N_l-1$ independent random Gaussian $N$ by $N$ matrices whose elements themselves are chosen i.i.d. from a zero mean Gaussian with standard deviation $1/\\sqrt{N}$.  In all cases, $N=1000$, and histograms are taken over $500$ realizations of such random product matrices, yielding a total $5\\cdot 10^5$ singular values in each histogram. \\textbf{C} Histograms of the eigenvalue distributions on the complex plane of the same product matrices in \\textbf{B}. The bin width is 0.1, and, for visualization purposes, the bin containing the origin has been removed in each case; this bin would otherwise dominate the histogram in the middle and right plots, as it contains $32\\%$ and $94\\%$ of the eigenvalues respectively.",
+   "plain": "图 6 所列每个矩阵因子数 1、5、100。每档 500 次，每次取 1000 个谱值。按图注乘法计数。各档总数为 5×10⁵。只核算直方图样本量，未将删箱后的频率当总数。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_79",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

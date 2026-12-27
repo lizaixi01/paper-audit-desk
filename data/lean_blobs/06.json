@@ -54556,6 +54556,154 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_8": {
+   "original": "Note that $s_\\alpha = 0$ for $\\alpha > N_1$. These dynamics arise from gradient descent on the energy function \\beq E = \\frac{1}{2\\tau} \\sum_\\alpha  (s_\\alpha - a^\\alpha \\cdot b^\\alpha)^2 + \\frac{1}{2\\tau} \\sum_{\\alpha \\neq \\beta} (a^\\alpha \\cdot b^\\beta)^2 \\label{ab_en}, \\eeq and display an interesting combination of cooperative and competitive interactions. Consider the first terms in each equation. In these terms, the connectivity modes from the two layers, $a^\\alpha$ and $b^\\alpha$ associated with the same input-output mode of strength $s^\\alpha$,  cooperate with each other to drive each other to larger magnitudes as well as point in similar directions in the space of hidden units;  in this fashion these terms drive the product of connectivity modes $a^\\alpha\\cdot b^\\alpha$ to reflect the input-output mode strength $s^\\alpha$.  The second terms describe competition between the connectivity modes in the first ($a^\\alpha$) and second ($b^\\beta$) layers associated with different input modes $\\alpha$ and $\\beta$.  This yields a symmetric, pairwise repulsive force between all distinct pairs of first and second layer connectivity modes, driving the network to a decoupled regime in which the different connectivity modes become orthogonal.",
+   "plain": "任意矩形对角目标，两组权重和方向。τ>0，扰动参数在零求导。式 (6) 的主对角误差与非对角平方和合为总平方差除 2τ。两导数分别为负场与相应方向的内积除 τ。包含所有非对角交叉项。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_18": {
+   "original": "\\caption{Vector field (blue), stable manifold (red) and two solution trajectories (green) for the two dimensional dynamics of $a$ and $b$ in \\eqref{ab_dyn}, with $\\tau=1,s=1$.} … This implies that the product $ab$ monotonically approaches the fixed point $s$ from its initial value. Moreover, $E(a,b)$ satisfies a symmetry under the one parameter family of scaling transformations $a \\rightarrow \\lambda a$, $b \\rightarrow \\frac{b}{\\lambda}$.  This symmetry implies, through Noether's theorem, the existence of a conserved quantity, namely $a^2-b^2$, which is a constant of motion.  Thus the dynamics simply follows hyperbolas of constant $a^2-b^2$ in the $(a,b)$ plane until it approaches the hyperbolic manifold of fixed points, $ab=s$. The origin $a=0,b=0$ is also a fixed point, but is unstable. Fig.~\\ref{vector_field} shows a typical phase portrait for these dynamics.",
+   "plain": "任意正 s、τ，所有零速度状态。存在固定 ε>0，对每个 r>0 存在从 r 球内出发的解及非负时刻。使用 (a,b) 平面的欧氏平方范数。平衡点恰为 ab=s 或原点，且该解会离开 ε 球。用任意小的对称正初值构造逃离轨道。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_20": {
+   "original": "This equation is separable and can be integrated to yield \\beq t = \\tau \\int_{u_0}^{u_f} \\frac{du}{2u(s-u)}=\\frac{\\tau}{2s}\\ln \\frac{u_f(s-u_0)}{u_0(s-u_f)}. \\label{u_int} \\eeq Here $t$ is the time it takes for $u$ to travel from $u_0$ to $u_f$. If we assume a small initial condition $u_0=\\epsilon$, and ask when $u_f$ is within $\\epsilon$ of the fixed point $s$, i.e.~$u_f=s-\\epsilon$, then the learning timescale in the limit $\\epsilon\\rightarrow 0$ is $t = \\tau/s\\ln\\left(s/\\epsilon\\right)=O(\\tau/s)$ (with a weak logarithmic dependence on the cutoff). This yields a key result: the timescale of learning of each input-output mode $\\alpha$ of the correlation matrix $\\sio$ is inversely proportional to the correlation strength $s_\\alpha$ of the mode. Thus the stronger an input-output relationship, the quicker it is learned.",
+   "plain": "任意正 τ 和初末值 x、y。0<x<y<s。对 1/(2u(s−u)) 从 x 积至 y 并乘 τ。积分等于 τ/(2s) 乘 log(y(s−x)/(x(s−y))) 且式 (12) 在此时取 y。分母、对数真数在积分区间严格为正。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_22": {
+   "original": "We can also find the entire time course of learning by inverting \\req{u_int} to obtain \\beq u_f(t)=\\frac{se^{2st/\\tau}}{e^{2st/\\tau}-1+s/u_0}. \\label{u_soln} \\eeq This time course describes the temporal evolution of the product of the magnitudes of all weights from an input mode (with correlation strength $s$) into the hidden layers, and from the hidden layers to the same output mode. If this product starts at a small value $u_0 < s$, then it displays a sigmoidal rise which asymptotes to $s$ as $t\\rightarrow\\infty$. This sigmoid can exhibit sharp transitions from a state of no learning to full learning.   This analytical sigmoid learning curve is shown in Fig. \\ref{mode_streng_traj} to yield a reasonable approximation to learning curves in linear networks that start from random initial conditions that are not on the orthogonal, decoupled invariant manifold--and that therefore exhibit competitive dynamics between connectivity modes--as well as in nonlinear networks solving the same task. We note that though the nonlinear networks behaved similarly to the linear case for this particular task, this is likely to be problem dependent.",
+   "plain": "任意 τ>0，初值 x 在 (0,s)。所有 t≥0 及 t 趋正无穷。式 (12) 为 s exp(2st/τ)/(exp(2st/τ)−1+s/x)。初始为 x，满足式 (10)，严格递增保持在 (0,s) 且趋于 s。分母恒正，极限不代表有限时间达到。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_31": {
+   "original": "We consider the following pretraining and finetuning procedure: First, using autoencoders as the unsupervised pretraining module \\cite{Bengio, Bengio2009}, the network is trained to produce its input as its output ($y_{\\textrm{pre}}^\\mu=x^\\mu$). Subsequently, the network is finetuned on the ultimate input-output task of interest (e.g., a classification task). In the following we consider the case $N_2=N_1$ for simplicity. During the pretraining phase, the input-output correlation matrix $\\sio_{\\textrm{pre}}$ is simply the input correlation matrix $\\si$. Hence the SVD of $\\sio_{\\textrm{pre}}$ is PCA on the input correlation matrix, since $\\sio_{\\textrm{pre}}=\\si = Q\\Lambda Q^T$, where $Q$ are eigenvectors of $\\si$ and $\\Lambda$ is a diagonal matrix of variances. Our analysis of the learning dynamics in Section \\ref{learn_dyn_orthog_sec} does not directly apply, because here the input correlation matrix is not white. In Supplementary Appendix \\ref{supp_learn_corr} we generalize our results to handle this case. During pretraining, the weights approach $\\wb \\wa = \\sio(\\sio)^{-1},$ but since they do not reach the fixed point in finite time, they will end at $\\wb\\wa=Q M Q^T$ where $M$ is a diagonal matrix that is approaching the identity matrix during learning. Hence in general, $\\wb=QM^{1/2}C^{-1}$ and $\\wa=CM^{1/2}Q^T$ where $C$ is any invertible matrix. When starting from small random weights, though, each weight matrix will end up with a roughly balanced contribution to the overall map. This corresponds to having $C\\approx R_2$ where $R_2$ is orthogonal. Hence at the end of the pretraining phase, the input-to-hidden mapping will be $\\wa = R_2M^{1/2}Q^T$ where $R_2$ is an arbitrary orthogonal matrix.",
+   "plain": "所有同宽样本满足重构目标 Y=X。Q 正交，输入相关的对角分解 L 非负。用 XXᵀ=QLQᵀ 作 PCA。交叉相关等于输入相关并可同时以 Q 作两侧奇异基。零根可保留，此处未求逆。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_31",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_45": {
+   "original": "Thus $\\theta$ parametrizes the dynamically invariant manifolds $a^2-b^2=\\pm c_0$. For any $c_0$ and $\\theta$, this coordinate system covers the region $a+b>0$, which is the basin of attraction of the upper right component of the hyperbola $ab=s$. A symmetric situation exists for $a+b<0$, which is attracted to the lower left component of $ab=s$. We use $\\theta$ as a coordinate to follow the dynamics of the product $ab$, and using the relations $ab=c_0 \\sinh \\theta$ and $a^2+b^2=c_0\\cosh \\theta$, we obtain",
+   "plain": "任意 s、τ>0 和式 (8) 在 t≥0 的解。对正负符号 r 分别断言等价。以初值之和判半平面，以两个实极限的乘积及符号判吸引支。r(a₀+b₀)>0 当且仅当收敛到 ab=s 上符号同为 r 的点。分界线及对称初值也保留，未沿用式 (25) 的速度。"
+  },
+  "A10265.claim_52": {
+   "original": "\\par These solutions are distinctly different from solutions for learning dynamics in three layer networks found in \\cite{Fukumizu1998}.  In our notation, in \\cite{Fukumizu1998}, it was shown that if the initial vectors $a^\\alpha$ and $b^\\alpha$ satisfy the matrix identity $\\sum_\\alpha a^\\alpha a^{\\alpha^T} = \\sum_\\alpha b^\\alpha b^{\\alpha^T}$ then the dynamics of learning becomes equivalent to a matrix Riccatti equation.  However, the hyperbolic dynamics derived here arises from a set of initial conditions that do not satisfy the restrictions of \\cite{Fukumizu1998} and therefore do not arise through a solution to a matrix Ricatti equation.  Moreover, in going beyond a statement of the matrix Riccatti solution, our analysis provides intuition about the time-scales over which the learning dynamics unfolds, and crucially, our methods extend beyond the three layer case to the arbitrary $N_l$ layer case, not studied in \\cite{Fukumizu1998}.",
+   "plain": "任意共同正交基 R 和实模式权重列。至少一对模式的平方不同。置 A=R diag(a)、B=R diag(b)，外积之和分别为 AAᵀ、BBᵀ。两和不相等，不满足文中对比的 Riccati 初始条件。只否定该条件，不排除别的表示。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_52",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_67": {
+   "original": "We trained deep linear networks on the MNIST dataset with fifteen different depths  $N_l=\\{3, 5, 8, 10, 14, 20, 28, 36, 44, 54, 64, 74, 84, 94, 100\\}$. Given a 784-dimensional input example, the network tried to predict a 10-dimensional output vector containing a 1 in the index for the correct class, and zeros elsewhere. The network was trained using batch gradient descent via Eqn.~\\req{multilayer_dyn} on the 50,000 sample MNIST training dataset. We note that Eqn.~\\req{multilayer_dyn} makes use of the linearity of the network to speed training and reduce memory requirements. Instead of forward propagating all 50,000 training examples, we precompute $\\sio$ and forward propagate only it. This enables experiments on very deep networks that otherwise would be computationally infeasible. Experiments were accelerated on GPU hardware using the GPUmat package. We used overcomplete hidden layers of size 1000. Here the overcompleteness is simply to demonstrate the applicability of the theory to this case; overcompleteness does not improve the representational power of the network. Networks were initialized with decoupled initial conditions and starting initial mode strength $u_0=0.001$, as described in the text. The random orthogonal matrices $R_l$ were selected by generating random Gaussian matrices and computing a QR decomposition to obtain an orthogonal matrix. Learning times were calculated as the iteration at which training error fell below a fixed threshold of $1.3\\times10^4$ corresponding to nearly complete learning. Note that this level of performance is grossly inferior to what can be obtained using nonlinear networks, which reflects the limited capacity of a linear network. We optimized the learning rate $\\lambda$ separately for each depth by training each network with twenty rates logarithmically spaced between $10^{-4}$ and $10^{-7}$ and picking the one that yielded the minimum learning time according to our threshold criterion. The range $10^{-4}$ and $10^{-7}$ was selected via preliminary experiments to ensure that the optimal learning rate always lay in the interior of the range for all depths.",
+   "plain": "附录 C 指定的完整深度列。含 3、100 两端，检查全列。逐项为 3、5、8、10、14、20、28、36、44、54、64、74、84、94、100。共 15 个互异值并全部落在区间内。仅验证原文列举的有限设计，不外推实验结果。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_67",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_69": {
+   "original": "In the main text we focused on orthogonal input correlations ($\\si=I$) for simplicity, and to draw out the main intuitions. However our analysis can be extended to input correlations with a very particular structure. Recall that we decompose the input output correlations using the SVD as $\\sio=\\ls \\sv \\rs^T$. We can generalize our solutions to allow input correlations of the form $\\si=\\rs D\\rs^T$. Intuitively, this condition requires the axes of variation in the input to coincide with the axes of variation in the input-output task, though the variances may differ. If we take $D=I$ then we recover the whitened case $\\si=I$, and if we take $D=\\Lambda$, then we can treat the autoencoding case. The final fixed points of the weights are given by the best rank $N_2$ approximation to $\\sio(\\si)^{-1}$. Making the same change of variables as in Eqn.~\\eqref{wbo_dyn} we now obtain \\beq \\tau \\ddt \\wao =  \\wbo^T(\\sv - \\wbo \\wao D), \\qquad \\tau \\ddt \\wbo =  (\\sv - \\wbo \\wao D) \\wao^T. \\label{wbo_dyn_input_corr} \\eeq which, again, is decoupled if $\\wbo$ and $\\wao$ begin diagonal. Based on this it is straightforward to generalize our results for the learning dynamics.",
+   "plain": "任意两端正交基、对角目标 Z 和对角 D。输入相关 VDVᵀ，交叉相关 UZVᵀ，各层可不同宽。变换权重 AVᵀ、UB 并旋回。得到 Bᵀ(Z−BAD)、(Z−BAD)Aᵀ，若 A、B 为矩形对角则场也对角。保留非白化的 D 所在乘积位置。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_69",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

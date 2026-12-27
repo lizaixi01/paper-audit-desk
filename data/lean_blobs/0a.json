@@ -50228,6 +50228,96 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10265.claim_25": {
+   "original": "This dynamics also has a set of conserved quantities $a_i^2 - a_j^2$ arising from the energetic symmetry w.r.t. the transformation $a_i \\rightarrow \\lambda a_i$, $a_j \\rightarrow \\frac{a_j}{\\lambda}$, and hence can be solved exactly.  We focus on the invariant submanifold in which $a_i(t=0)=a_0$ for all $i$, and track the dynamics of $u=\\textstyle \\prod_{i=1}^{N_l-1}a_i$, the overall strength of this mode, which obeys  (i.e. the generalization of  \\eqref{sigmoidal_dyn}),",
+   "plain": "任意实权重列和不同的两坐标。τ>0，比例 r≠0。式 (14) 能量，二坐标乘 r 与除 r。能量不变，沿负梯度两坐标平方差的时间导数为零。去一乘积未除以权重，允许零坐标。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_25",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_29": {
+   "original": "Remarkably this implies that, for a fixed learning rate, the learning time as measured by the number of iterations required tends to zero as $N_l$ goes to infinity. This result depends on the continuous time formulation, however. Any implementation will operate in discrete time and must choose a finite learning rate that yields stable dynamics. An estimate of the optimal learning rate can be derived from the maximum eigenvalue of the Hessian over the region of interest. \\begin{wrapfigure}{r}{0.7\\textwidth}",
+   "plain": "任意正 τ 和固定的两截止值。0<x<y<s 且总层数趋无穷。以式 (17) 的连续时间计。学习时间趋于零。未声称离散步数可低于一步。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_29",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_41": {
+   "original": "Due to the random choice of weights in each layer, $W_{\\text{Tot}}$ is itself a random matrix. On average, it preserves the norm of a typical vector $v$ no matter whether the matrices in each layer are Gaussian or orthogonal.  However, the singular value spectra of $W_{\\text{Tot}}$ differ markedly in the two cases.  Under random orthogonal initilization in each layer, $W_{\\text{Tot}}$ is itself an orthogonal matrix and therefore has {\\it all} singular values equal to $1$.  However, under random Gaussian initialization in each layer, there is as of yet no complete theoretical characterization of the singular value distribution of $W_{\\text{Tot}}$. We have computed it numerically as a function of different depths in Fig. \\ref{dynamic_crit}B, and we find that it develops a highly kurtotic nature as the depth increases. Most of the singular values become vanishingly small, while a long tail of very large singular values remain. Thus $W_{\\text{Tot}}$ preserves the norm of a typical, randomly chosen vector $v$, but in a highly anisotropic manner, by strongly amplifying the projection of $v$ onto a very small subset of singular vectors and attenuating $v$ in all other directions.  Intuitively $W_{\\text{Tot}}$, as well as the linear operator $W_{\\text{Tot}}^T$ that would be closely related to backpropagation of gradients to early layers, act as amplifying projection operators at large depth $N_l$. In contrast, all of the eigenvalues of $W_{\\text{Tot}}$ in the scaled Gaussian case concentrate closer to the origin as depth increases.  This discrepancy between the behavior of the eigenvalues and singular values of $W_{\\text{Tot}}$, a phenomenon that could occur only if the eigenvectors of $W_{\\text{Tot}}$ are highly non-orthogonal, reflects the highly non-normal nature of products of random Gaussian matrices (a non-normal matrix is by definition a matrix whose eigenvectors are non-orthogonal). While the combination of amplification and projection in $W_{\\text{Tot}}$ can preserve norm, it is clear that it is not a good way to backpropagate errors; the projection of error vectors onto a high dimensional subspace corresponding to small singular values would be strongly attenuated, yielding vanishingly small gradient signals corresponding to these directions in the early layers. This effect, which is not present for random orthogonal initializations or greedy pretraining, would naturally explain the long learning times starting from scaled random Gaussian initial conditions relative to the other initilizations in Fig. \\ref{dynamic_crit}A left. For both linear and nonlinear networks, a more likely appropriate condition on weights for generating fast learning times would be that of {\\it dynamical isometry}. By this we mean that the product of Jacobians associated with error signal backpropagation should act as a near isometry, up to some overall global $O(1)$ scaling, on a subspace of as high a dimension as possible.  This is equivalent to having as many singular values of the product of Jacobians as possible within a small range around an $O(1)$ constant, and is closely related to the notion of restricted isometry in compressed sensing and random projections.  Preserving norms is a necessary but not sufficient condition for achieving dynamical isometry at large depths, as demonstrated in Fig. \\ref{dynamic_crit}B, and we have shown that for linear networks, orthogonal initializations achieve exact dynamical isometry with all singular values at $1$, while greedy pre-training achieves it approximately. … We have shown above that deep random orthogonal linear networks achieve perfect dynamical isometry. Here we show that nonlinear versions of these networks can also achieve good dynamical isometry properties.  Consider the nonlinear feedforward dynamics",
+   "plain": "任意有限正交方阵列和任意向量。同宽，乘积按列出的次序。奇异值取 WᵀW 特征值的非负平方根。乘积正交、所有奇异值为 1、正向与反向都保持平方长度。结论对每个实现精确成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_41",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_56": {
+   "original": "for $i\\neq j$, and \\beq \\frac{\\partial^2 E}{\\partial a_i^2} = \\frac{1}{\\tau}\\left( \\prod_{k\\neq i}^{N_l-1}a_k\\right)^2 \\equiv h(a_i) \\eeq for $i = j$.",
+   "plain": "所有 n≥2、实权重、正 τ 和正 s。同一坐标 i 连续求两次偏导。从未平方的式 (27) 出发。式 (31) 给 Pᵢ²/τ。两权重及 τ、s 全为 1 时印版二阶导为 0，右端为 1。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "refute_claim_56",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10265.claim_58": {
+   "original": "We now assume that we start on the symmetric manifold, such that $a_i=a_j=a$ for all $i,j$. Thus we have \\beqr E(a)&=&\\frac{1}{2\\tau}\\left(s - a^{N_l-1}\\right),\\\\ f(a)&= &-\\frac{1}{\\tau}\\left(s - a^{N_l-1}\\right)a^{N_l-2},\\\\ g(a) &  =&  \\frac{2}{\\tau}a^{2N_l-4} - \\frac{1}{\\tau}sa^{N_l-3} \\\\ h(a) &= &\\frac{1}{\\tau} a^{2N_l-4} \\eeqr",
+   "plain": "所有 n≥2、正 τ、s 和任意共同权重 a。逐坐标、不同坐标对和同坐标分别取值。以 (28) 至 (31) 写出的右端为代入对象。得到 f=−(s−aⁿ)a^(n−1)/τ、g=(2a^(2n−2)−sa^(n−2))/τ 及 h=a^(2n−2)/τ。是所列代数式的化简，不宣称它们是 (27) 的实际导数。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-27T17:59:21Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_58",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
