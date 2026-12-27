@@ -15,7 +15,7 @@ import pirten_lean
 
 URL = 'https://api.pirten.com/v1'
 MODEL = 'gpt-6.3-astra'
-MAX_PROJECTS = 8
+MAX_PROJECTS = 16
 SHANGHAI = timezone(timedelta(hours=8))
 
 
@@ -233,7 +233,10 @@ def coding_asks(asks, role, paper, version, *, target=None):
 
 def permitted():
     active = _task.get()
-    return bool(active and active[0] is _batch.get() and requested(*active[1]))
+    if not active or active[0] is not _batch.get() or not requested(*active[1]):
+        return False
+    # 同一篇可能还有本轮刚生成的草稿。并行项目只给能逐条核验的已入库双稿开会话。
+    return bool(active[2]) or len(requested_projects()) == 1
 
 
 def proof_target():

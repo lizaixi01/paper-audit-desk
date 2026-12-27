@@ -58,18 +58,41 @@ class PirtenTests(unittest.TestCase):
                          'equiv:*:v1', 'equiv:2401.00002:v*', 'equiv:2401.00002:v2\nfoo'):
                 os.environ['PIRTEN_PROJECT'] = a + ',' + item
                 self.assertFalse(pirten.requested_projects())
-            os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(9))
+            os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(17))
             self.assertFalse(pirten.requested_projects())
+            self.assertFalse(pirten.requested('equiv', '2401.00001', 'v1'))
 
-    def test_eight_independent_clients_reuse_only_their_own_session(self):
-        papers = [f'2401.{n:05d}' for n in range(8)]
-        os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='8')
-        self.assertEqual(desk._provider_limit('pirten'), 8)
-        gates = [threading.Barrier(8, timeout=10) for _ in range(2)]
+    def test_project_ceiling_keeps_lower_limits_and_fails_closed_on_bad_values(self):
+        os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(16))
+        for value, want in (('', 1), ('0', 1), ('-1', 1), ('invalid', 1), ('4', 4), ('8', 8),
+                            ('12', 12), ('16', 16), ('32', 16)):
+            with self.subTest(value=value), patch.dict(os.environ, PIRTEN_SLOTS=value):
+                self.assertEqual(desk._provider_limit('pirten'), want)
+
+    def test_parallel_projects_only_open_a_client_for_a_frozen_pair(self):
+        cid = 'A1.claim_1'
+        s = dict(claims={cid: dict(form='A1', paper='2401.00001')}, forms={'A1': dict(version='v1')})
+        os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v2', PIRTEN_SLOTS='2')
+
+        def check():
+            ask, = desk._code_asks(s, [cid], 'equiv', [lambda _: (pirten.permitted(), pirten.proof_target())])
+            return ask('test')
+
+        self.assertEqual(check(), (False, None))
+        s['forms']['A1s1'] = {}
+        self.assertEqual(check(), (True, cid))
+        self.assertFalse(pirten.permitted())
+
+    def test_sixteen_independent_clients_reuse_only_their_own_session(self):
+        papers = [f'2401.{n:05d}' for n in range(16)]
+        os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='16')
+        self.assertEqual(desk._provider_limit('pirten'), 16)
+        gates = [threading.Barrier(16, timeout=10) for _ in range(2)]
         paths, active, lock = {}, set(), threading.Lock()
 
         def cli(cmd, **kw):
-            paper, phase = kw['input'].split('/')
+            item = kw['input'].splitlines()[-1]
+            paper, phase = item.split('/')
             path = kw['env']['CODEX_HOME']
             thread = f'aaaaaaaa-bbbb-cccc-dddd-{papers.index(paper):012d}'
             with lock:
@@ -84,23 +107,25 @@ class PirtenTests(unittest.TestCase):
                     self.assertIn(thread, cmd)
                     self.assertEqual(path, paths[paper])
             gates[int(phase)].wait()
-            Path(cmd[cmd.index('--output-last-message') + 1]).write_text(kw['input'])
+            Path(cmd[cmd.index('--output-last-message') + 1]).write_text(item)
             with lock:
                 active.remove(paper)
             return result(cmd, thread=thread)
 
         def execute(item):
-            paper, _ = item.split('/')
-            return self.ask(desk.chain(None)[0], 'equiv', paper)(item)
+            paper, phase = item.split('/')
+            cid = f'A{papers.index(paper) + 1}.claim_{int(phase) + 1}'
+            ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', paper, 'v1', target=cid)
+            return ask(item)
 
         jobs = [f'{paper}/{phase}' for paper in papers for phase in range(2)]
         with patch.object(subprocess, 'run', side_effect=cli), pirten.coding_batch():
             out = desk._run_jobs(jobs, execute, 3, lambda: False,
                                  project_for=lambda item: item.split('/')[0])
             self.assertEqual(out, jobs)
-            self.assertEqual(pirten.peak(), 8)
-            self.assertEqual(desk.CALLS['pirten_project'], 8)
-            self.assertEqual(desk.CALLS['pirten_resume'], 8)
+            self.assertEqual(pirten.peak(), 16)
+            self.assertEqual(desk.CALLS['pirten_project'], 16)
+            self.assertEqual(desk.CALLS['pirten_resume'], 16)
         self.assertTrue(all(not Path(path).exists() for path in paths.values()))
         self.assertEqual(pirten.peak(), 0)
 
