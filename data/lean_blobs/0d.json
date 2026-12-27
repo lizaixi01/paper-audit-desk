@@ -50402,6 +50402,53 @@
   "A9839.claim_1": {
    "original": "a generalization of Conjecture \\ref{conj:Kahn} was obtained for $N$-vertex, $d$-regular bipartite $G$:\n\\begin{equation} \\label{eq:hardcore}\n\tP(\\lambda, G) \\leq \\(2 (1+\\lambda)^d - 1 \\)^{N/2d}\n\\end{equation}\nfor all $\\lambda \\geq 0$",
    "plain": "式 (3) 的二部图情形。遍取所有自然数 d，正度时使用原文指数 N/(2d)，零度时直接证无边图的独立多项式等于 (1+λ)^N。保留 λ=0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9839,
+     "verdict": "ok",
+     "note": "Paper p. 2, eq. (3) states \"P(λ, G) ≤ (2 (1+λ)^d - 1)^{N/2d}\" for every N-vertex d-regular bipartite G and \"for all λ ≥ 0\". The Lean reads the same for d > 0, using finite simple graphs, existence of a 2-coloring, regular degree d, and nonnegative z. Its extra d = 0 branch is the true edgeless case and avoids the undefined denominator without changing the positive-degree statement.",
+     "readback": "For every finite simple graph G on a finite vertex set V that admits a Boolean bipartition, every natural d such that every vertex has degree exactly d, and every real z ≥ 0, if d = 0 then the independence polynomial P(z,G) equals (1+z)^|V|; if d > 0 then P(z,G) ≤ (2(1+z)^d − 1)^(|V|/(2d)).",
+     "at": "2026-12-27T06:23:15Z",
+     "pair": {
+      "issue": 9857,
+      "at": "2026-12-26T16:14:49Z",
+      "verdict": "ok",
+      "readback": "For every N and d with d > 0, and every loopless symmetric Boolean adjacency relation e on Fin N such that each vertex has exactly d neighbours and there exists a Boolean proper 2-colouring, for every real x ≥ 0 the sum of x^{|S|} over all independent vertex subsets S is at most (2(1+x)^d − 1)^{N/(2d)}.",
+      "note": "Paper p. 2, eq. (3) gives \"P(λ, G) ≤ (2 (1+λ)^d - 1)^{N/2d}\" for N-vertex d-regular bipartite G and all λ ≥ 0. The Lean represents a finite simple graph by a loopless symmetric Boolean adjacency relation, imposes degree d and existence of a Boolean 2-colouring, and states the same bound for x ≥ 0. It matches the printed positive-degree statement exactly and avoids a zero denominator by requiring 0 < d.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "19d76a9232736b50c2bf71248514af49574cce50b46fa4c917b03f08f8663bb9",
+      "binding": "3f4b3cdb224f6cfb072febf04aacc357621db695de68d16affecccc151df3f92"
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9839,
+    "at": "2026-12-27T06:23:15Z",
+    "module": "Audit.A9839",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -50422,48 +50469,6 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
-   },
-   "ai_pair": {
-    "key": "fac200733f90b3961ca7539994ff528e25a1f49d31fbc82a24cc197281864af1",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 9857,
-      "at": "2026-12-26T16:14:49Z",
-      "verdict": "ok",
-      "readback": "For every N and d with d > 0, and every loopless symmetric Boolean adjacency relation e on Fin N such that each vertex has exactly d neighbours and there exists a Boolean proper 2-colouring, for every real x ≥ 0 the sum of x^{|S|} over all independent vertex subsets S is at most (2(1+x)^d − 1)^{N/(2d)}.",
-      "note": "Paper p. 2, eq. (3) gives \"P(λ, G) ≤ (2 (1+λ)^d - 1)^{N/2d}\" for N-vertex d-regular bipartite G and all λ ≥ 0. The Lean represents a finite simple graph by a loopless symmetric Boolean adjacency relation, imposes degree d and existence of a Boolean 2-colouring, and states the same bound for x ≥ 0. It matches the printed positive-degree statement exactly and avoids a zero denominator by requiring 0 < d.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "note": "Paper p. 2, eq. (3) states \"P(λ, G) ≤ (2 (1+λ)^d - 1)^{N/2d}\" for every N-vertex d-regular bipartite G and \"for all λ ≥ 0\". The Lean reads the same for d > 0, using finite simple graphs, existence of a 2-coloring, regular degree d, and nonnegative z. Its extra d = 0 branch is the true edgeless case and avoids the undefined denominator without changing the positive-degree statement.",
-     "readback": "For every finite simple graph G on a finite vertex set V that admits a Boolean bipartition, every natural d such that every vertex has degree exactly d, and every real z ≥ 0, if d = 0 then the independence polynomial P(z,G) equals (1+z)^|V|; if d > 0 then P(z,G) ≤ (2(1+z)^d − 1)^(|V|/(2d)).",
-     "pair_key": "fac200733f90b3961ca7539994ff528e25a1f49d31fbc82a24cc197281864af1",
-     "local_review": {
-      "provider": "codebuddy",
-      "model": "deepseek-v4.1-flash",
-      "key": "19d76a9232736b50c2bf71248514af49574cce50b46fa4c917b03f08f8663bb9",
-      "binding": "3f4b3cdb224f6cfb072febf04aacc357621db695de68d16affecccc151df3f92"
-     }
-    }
    }
   },
   "A2947s2.claim_1": {
