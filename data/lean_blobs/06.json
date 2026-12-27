@@ -54280,6 +54280,48 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "872e8ad547fcf05ef56a2f16a7e7b3ff3bad086d9587b3756507d6b536f3d8fa",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10159,
+      "at": "2026-12-27T09:12:03Z",
+      "verdict": "problem",
+      "readback": "For positive odd r,s, in each of the three cases every codeword has a representation by coefficient polynomials a,u over Z/4 and binary-coefficient polynomials b,v, but the Lean predicate exactDeg4 requires each coefficient polynomial to have degree exactly the displayed bound r−deg f1−1, s−deg f2−1, deg f1−deg g1−1 or deg f2−deg g2−1, rather than at most that bound.",
+      "note": "Section 3, Corollary 3 says the coefficient polynomials have 'degrees r-t1-1 and t1-t2-1 respectively', which in context means degree at most those bounds (allowing zero and lower-degree terms), as produced by the division argument in Proposition 4. The Lean predicate exactDeg4 instead requires equality with the bound. For r=1 and f=g=1 the bound deg f−deg g−1 is −1, so exactDeg4 is impossible even for the zero codeword, showing the claim is too strong.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "note": "Section 3, Corollary 3 has no monicity hypotheses on f1,g1,f2,g2. The Lean statement adds Monic assumptions in all three parts, restricting the printed universal claim. The strict inequalities degree<bound correctly express the printed degree bounds r−t1−1, etc., and the coefficient lifting from F2 to Z/4 is faithful.",
+     "readback": "For odd r,s, in each of the three generator cases, with monic generator polynomials and the listed divisibility and degree conditions, every codeword has a representation as specified using a,u over Z/4 and b,v over Z/2 lifted coefficientwise to Z/4, where the degrees of these coefficient polynomials are strictly less than r−deg f1, s−deg f2, deg f1−deg g1 and deg f2−deg g2 as applicable.",
+     "pair_key": "872e8ad547fcf05ef56a2f16a7e7b3ff3bad086d9587b3756507d6b536f3d8fa",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "f6f10a41e76253ef8f9a167a60c3627bc98bf106db0e6da5a22d780d139b0a3b",
+      "binding": "046de961ea4891a5634bdb170288eb81578b27798168814c6ac4ec38a37d01ae"
+     }
+    }
    }
   },
   "A10089.claim_1": {
@@ -54291,6 +54333,48 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "25f70269d2a598f86747644e0ff7162033b8d6780c30bf28befec6374a5b69e4"
+   },
+   "ai_pair": {
+    "key": "c0fa826e1c8eedbfdef43d3ac92bdda8438a76f81ba95cb1c7f2eff614dba234",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10128,
+      "at": "2026-12-27T08:01:33Z",
+      "verdict": "ok",
+      "readback": "Over Z/4, for positive odd r,s and polynomials a,l,b,ah,lh,bh, if a=f+2g and b=f'+2g' with g|f|X^r-1 and g'|f'|X^s-1, a and b are monic, the two-generator module with generators (ah,0),(lh,bh) is the dual of that with (a,0),(l,b), and d is a gcd of b and l, then some mu satisfies bh^* a b=mu(X^s-1)d.",
+      "note": "Section 4, Proposition 6 prints Fhat2^* F1 F2=mu(x)(x^s-1)gcd(F2,l). Lean includes the canonical f+2g divisibility hypotheses and monicity, and keeps the printed gcd(F2,l) rather than the gcd(F1,l) appearing in the proof. gcdFour does not require monicity, but any gcd of monic b has unit leading coefficient and changing it by that unit only changes mu.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "note": "Section 4, Proposition 6 prints Fhat2^* F1 F2 = mu(x)(x^s-1) gcd(F2,l); Lean keeps gcd(F2,l), so it does not silently replace the evident proof typo by gcd(F1,l). However the standing setup requires F1=f1+2g1 and F2=f2+2g2 with g1|f1|(x^r-1) and g2|f2|(x^s-1), whereas Lean only assumes F1,F2 monic and permits any dual generating pair. Thus it states a strictly broader proposition.",
+     "readback": "Over Z/4, for every pair of odd lengths r,s and all polynomials F1,l,F2,Fh1,lh,Fh2,d2, if F1 and F2 are monic, the quotient submodule generated by (Fh1,0) and (lh,Fh2) is the orthogonal dual of that generated by (F1,0) and (l,F2), and d2 is a monic greatest common divisor of F2 and l, then there exists mu with Fh2^* F1 F2 = mu (X^s-1) d2, where reciprocal uses natDegree.",
+     "pair_key": "c0fa826e1c8eedbfdef43d3ac92bdda8438a76f81ba95cb1c7f2eff614dba234",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "f7d7ec04d758048ac76f9af9ccf89cb7e488d7faebc003e35448b3427b983384",
+      "binding": "9435156968a9a822ef92876f4ccd5f21c01c91c2e3ac627abc2aca3083be3011"
+     }
+    }
    }
   },
   "A10098.claim_5": {
