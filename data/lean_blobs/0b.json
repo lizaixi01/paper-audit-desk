@@ -51799,6 +51799,53 @@
   "A9798.claim_2": {
    "original": "Obviously, every bounded distributive lattice is $1$-distributive. Nevertheless, the converse is not true generally.\nIn addition, for any bounded lattice $L$, if $1\\in J(L)$ then $L$ is $1$-distributive.",
    "plain": "任一非平凡有界格若分配或顶元并不可约，则满足 1-分配律。逆命题一般不成立，图 1 右格为例，另核查其全部三元组及违反普通分配律的三元组。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9798,
+     "verdict": "ok",
+     "note": "Immediately after Definition 4.1 the paper states 'every bounded distributive lattice is 1-distributive', 'the converse is not true generally', and 'if 1∈J(L) then L is 1-distributive'. Lean's `oneDist` writes `c = (c ⊓ a) ⊔ (c ⊓ b)` under `a ⊔ b = ⊤`, equivalent to the printed `c∧(a∨b) = ...` because 1 is top. The existential matches the failure of the converse, witnessed in the paper by S_{7,2}.",
+     "readback": "Every nontrivial bounded lattice that is either distributive or has a join-irreducible top is 1-distributive, and there exists a nontrivial bounded lattice that is 1-distributive but not distributive.",
+     "at": "2026-12-27T09:35:37Z",
+     "pair": {
+      "issue": 10040,
+      "at": "2026-12-27T06:53:13Z",
+      "verdict": "ok",
+      "readback": "For every nontrivial bounded lattice, full binary distributivity implies 1-distributivity, and a join-irreducible top also implies 1-distributivity; moreover, some nontrivial bounded lattice satisfies 1-distributivity on pairs joining to top but is not fully distributive.",
+      "note": "The paragraph after Definition 4.1 says 'every bounded distributive lattice is 1-distributive', its 'converse is not true generally', and 'if 1∈J(L) then L is 1-distributive'. The three Lean conjuncts state exactly these assertions: `fullLaw → oneLaw`, the non-distributive witness, and `topIrred → oneLaw`. `oneLaw` keeps the printed `c ⊓ (a ⊔ b) = (c ⊓ a) ⊔ (c ⊓ b)` form under `a ⊔ b = ⊤`.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "214ca1ae76124d5df5ace6674a721e4cad90d219f06f4d9d582be81740802e35",
+      "binding": "0f8ac53540706779eb6d99c375c308131eafe495c903213be346c1a5aa5d930c"
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9798,
+    "at": "2026-12-27T09:35:37Z",
+    "module": "Audit.A9798",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -51817,6 +51864,53 @@
   "A9798.claim_3": {
    "original": "Although left-continuous t-norms (resp. pseudo-t-norms) are guaranteed to exist on a complete Brouwerian lattice",
    "plain": "On a nontrivial complete Brouwerian lattice, meet gives a left-continuous t-norm and hence a left-continuous pseudo-t-norm.",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9798,
+     "verdict": "ok",
+     "note": "In §1 the paper says 'left-continuous t-norms (resp. pseudo-t-norms) are guaranteed to exist on a complete Brouwerian lattice'. `Order.Frame` is Mathlib's complete Brouwerian/Heyting lattice, and `leftC` uses the paper's nonempty-set supremum condition from Eq. (1). The conjunction supplies both existential claims, and `Nontrivial` reflects the standing |L|≥2 convention.",
+     "readback": "On every nontrivial complete Brouwerian lattice, i.e. every nontrivial frame, there exists a left-continuous commutative associative t-norm and also a left-continuous commutative pseudo-t-norm.",
+     "at": "2026-12-27T09:35:37Z",
+     "pair": {
+      "issue": 10042,
+      "at": "2026-12-27T06:58:21Z",
+      "verdict": "ok",
+      "readback": "For every nontrivial complete lattice in which each map a∧- has a right adjoint, there exists a commutative associative monotone t-norm with left-continuous nonempty joins, and there exists a commutative pseudo-t-norm with the same left-continuity.",
+      "note": "The §1 assertion is 'left-continuous t-norms (resp. pseudo-t-norms) are guaranteed to exist on a complete Brouwerian lattice'. The peer formalizes complete Brouwerian by the residual law `∀ a b, ∃ r, ∀ x, a ⊓ x ≤ b ↔ x ≤ r`, which characterizes a complete Brouwerian/Heyting lattice. `tLaw`, `pseudoLaw`, and `lcLaw` match the paper's definitions and Eq. (1), including `S.Nonempty`.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "214ca1ae76124d5df5ace6674a721e4cad90d219f06f4d9d582be81740802e35",
+      "binding": "dc3fdf35fa11975df65cd835f103d95144f1a72be2e0626e7bfd639941f34fa3"
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9798,
+    "at": "2026-12-27T09:35:37Z",
+    "module": "Audit.A9798",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
