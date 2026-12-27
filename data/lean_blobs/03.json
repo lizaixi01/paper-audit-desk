@@ -49699,6 +49699,52 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "261b94ba11e9979a663009be5651d95c7bb9f4cbe1649f817833b4b5200bd4d5"
+   },
+   "ai_pair": {
+    "key": "e607e672b078cc369f8d894f23d8a18c377eeac009812bf980f9c466dd131c63",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9918,
+      "at": "2026-12-26T18:38:43Z",
+      "verdict": "problem",
+      "readback": "Every finite nontrivial distributive lattice K admitting a straight-line, crossing-free Hasse embedding of its whole underlying set is order-embeddable onto A∩B inside a grid Fin(a+1)×Fin(b+1), where each of A and B is either the whole grid or is obtained after first deleting the corresponding corner (last row/first column or first row/last column) and then repeatedly deleting a bi-irreducible element on the indicated left or right border.",
+      "note": "Lemma 5.1 says the lattice is obtained “by removing a left and a right corner”, and the preceding definition starts “Removing (1_C,0_D), we get the lattice L_1”. The Lean afterCut allows A=univ (and independently B=univ), so it also accepts deleting no corner at all; it also permits singleton chain factors via Fin(a+1) despite the global convention that every lattice has at least two elements. Thus its corner-removal definition is weaker and does not exactly encode the printed construction.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "note": "第二版与原文有出入，需复查两版。Lemma 5.1 says the lattice is obtained “by removing a left and a right corner”, and the preceding definition starts “Removing (1_C,0_D), we get the lattice L_1”. The Lean afterCut allows A=univ (and independently B=univ), so it also accepts deleting no corner at all; it also permits singleton chain factors via Fin(a+1) despite the global convention that every lattice has at least two elements. Thus its corner-removal definition is weaker and does not exactly encode the printed construction.",
+     "readback": "Every finite nontrivial bounded lattice L that is both planar (with a strictly increasing height coordinate and straight, non-crossing cover segments) and distributive admits integers k,l≥2 such that, in the grid Fin k × Fin l, one can delete a nonempty left corner and a nonempty right corner—each obtained by successively deleting bi-irreducible elements of the left boundary chain, beginning at (⊤,⊥), while preserving the cut, boundary, straightness and distributivity—and L is order-isomorphic to the surviving grid elements.",
+     "pair_key": "e607e672b078cc369f8d894f23d8a18c377eeac009812bf980f9c466dd131c63",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "cf98536df99da17826a8bfb21b1f12f2e9d5b450c11847f6f60d58719da886cd",
+      "binding": "25e289904dbbc812fb9f29eb717452405e78064e5962ef18f51c8d714500f260",
+      "primary": {
+       "verdict": "ok",
+       "note": "Lemma 5.1 (Section 5) states: “A finite, planar, distributive lattice can be obtained from the direct product of two finite chains by removing a left and a right corner.” The Lean statement matches this: it represents the product as Fin k × Fin l, encodes both nonempty iterated boundary removals, and identifies L order-theoretically with the remainder. The conditions 2≤k,l and the intermediate boundary, straightness and distributivity checks simply follow the paper's global |L|≥2 convention and its definition of planar distributive lattices with left boundary chains."
+      }
+     }
+    }
    }
   },
   "A9825.claim_3": {
