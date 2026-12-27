@@ -1075,6 +1075,24 @@ class Guard(unittest.TestCase):
                     p.write_text(src + '\n' + extra, encoding='utf-8')
                     self.assertIsNone(lean_check._unwrap_audit_for_inline('Audit.A77'))
 
+    def test_pruning_scoped_options_keeps_them_with_their_command(self):
+        start = 'namespace Audit.A80\nset_option pp.universes true\n'
+        keep = ('set_option maxRecDepth 256 in\n'
+                'lemma helper : 1 = 1 := rfl\n'
+                'def claim_1 : Prop := 1 = 1\n')
+        drop = ('set_option maxHeartbeats 400000 in\n'
+                'set_option maxRecDepth 1000000 in\n\n'
+                'theorem unused : True := by trivial\n')
+        end = 'end Audit.A80'
+        for src in (start + drop + keep + end, start + keep + drop + end):
+            for prune in (False, True):
+                def trim(refs):
+                    return lean_check.strip_unused_proofs(src, refs, {'claim_1'}, prune_defs=prune)
+                self.assertEqual(trim('helper'), start + keep + end)
+                self.assertEqual(trim('helper unused'), src)
+        inline = 'set_option pp.all true in #check Nat\n'
+        self.assertEqual(lean_check.strip_unused_proofs(start + inline + drop + end), start + inline + end)
+
     def test_strip_unused_proofs_keeps_def_deps_and_drops_attached_theorems(self):
         src = (
             'namespace Audit.A80\n'

@@ -654,19 +654,39 @@ class PirtenTests(unittest.TestCase):
         self.assertEqual(pirten.starts(), 1)
         self.assertNotIn('pirten', desk.COOLDOWN)
 
+    def test_sweep_budget_only_grows_for_enabled_named_equivalence(self):
+        budget = desk._sweep_budget
+        self.assertEqual(budget('slow', None, None), desk.BUDGET_SLOW)
+        os.environ['PIRTEN_PROJECT'] = 'equiv:fixture:v1'
+        self.assertEqual(budget('slow', None, None), 2100)
+        self.assertGreaterEqual(2100, 2 * desk.PIRTEN_TURN_SECONDS + desk.PIRTEN_VERIFY_SECONDS)
+        self.assertEqual(budget('fast', None, None), desk.BUDGET_FAST)
+        self.assertEqual(budget('all', None, None), 0)
+        self.assertEqual(budget('slow', Mock(), None), 0)
+        for env in (dict(PIRTEN_API_KEY=''), dict(PIRTEN_PROJECT=''), dict(PIRTEN_LEAN_TOOLS='0'),
+                    dict(PIRTEN_PROJECT='equiv:bad')):
+            with patch.dict(os.environ, env):
+                self.assertEqual(budget('slow', None, None), desk.BUDGET_SLOW)
+        with patch.dict(os.environ, DESK_AI_BUDGET='680'):
+            self.assertEqual(budget('slow', None, None), 680)
+            self.assertEqual(budget('slow', None, 350), 350)
+            self.assertEqual(budget('slow', None, 0), 0)
+
     def test_dont_start_a_proof_in_the_tail_of_a_round(self):
         os.environ['PIRTEN_PROJECT'] = 'equiv:fixture:v1'
         ask, = pirten.coding_asks([lambda p: desk._call_order(['pirten'], p, profile='equiv')],
                                   'equiv', 'fixture', 'v1', target='A12.claim_2')
         with patch.object(desk._TLS, 'deadline', time.time() + 99, create=True), \
                 patch.object(pirten, 'complete', return_value=('ok', {})) as cli:
-            with self.assertRaisesRegex(pirten.Deferred, '时长上限'):
-                ask('p')
+            for left in (99, 200, 540, 959):
+                desk._TLS.deadline = time.time() + left
+                with self.assertRaisesRegex(pirten.Deferred, '时长上限'):
+                    ask('p')
             cli.assert_not_called()
             self.assertNotIn('pirten_failed', desk.CALLS)
-            desk._TLS.deadline = time.time() + 200
+            desk._TLS.deadline = time.time() + 980
             self.assertEqual(ask('p'), 'ok')
-            self.assertLessEqual(cli.call_args.kwargs['timeout'], 155)
+            self.assertEqual(cli.call_args.kwargs['timeout'], 900)
 
     def test_interrupted_cli_only_exposes_safe_error_categories(self):
         for rc, msg, reason in ((-9, '', '客户端被终止'), (1, 'stream disconnected', '连接中断'),
