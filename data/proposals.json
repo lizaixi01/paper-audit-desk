@@ -1576,9 +1576,9 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-27T19:32:25Z",
+  "last_checked": "2026-12-27T19:39:53Z",
   "pdf_failures": [
-   404,
+   418,
    202
   ]
  },
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-27T19:32:27Z",
+  "last_checked": "2026-12-27T19:39:53Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-27T19:32:27Z",
+  "last_checked": "2026-12-27T19:39:54Z",
   "pdf_failures": [
    403
   ]
@@ -13104,52 +13104,101 @@
   "title": "Improving the Gaussian Mechanism for Differential Privacy: Analytical Calibration and Optimal Denoising",
   "year": 2018,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "The Gaussian mechanism is an essential building block used in multitude of differentially private data analysis algorithms. In this paper we revisit the Gaussian mechanism and show that the original analysis has several important limitations. Our analysis reveals that the variance formula for the original mechanism is far from tight in the high privacy regime ($\\varepsilon \\to 0$) and it cannot be extended to the low privacy regime ($\\varepsilon \\to \\infty$). We address these limitations by developing an optimal Gaussian mechanism whose variance is calibrated directly using the Gaussian cumulative density function instead of a tail bound approximation. We also propose to equip the Gaussian mechanism with a post-processing step based on adaptive estimation techniques by leveraging that the distribution of the perturbation is known. Our experiments show that analytical calibration removes at least a third of the variance of the noise compared to the classical Gaussian mechanism, and that denoising dramatically improves the accuracy of the Gaussian mechanism in the high-dimensional regime.",
   "note": "请核对 v2 解析高斯机制定理。ε≥0，δ∈[0,1]，全局 ℓ₂ 敏感度 Δ，独立噪声服从 N(0,σ²I)。在 σ、Δ 正时，该机制满足 (ε,δ) 差分隐私当且仅当 Φ(Δ/(2σ)−εσ/Δ)−exp(ε)Φ(−Δ/(2σ)−εσ/Δ)≤δ。保留对所有相邻输入及可测事件的要求，Δ=0 时不套用含分母的式子。",
   "user": "lizaixi01",
   "issue": 10292,
-  "at": "2026-12-27T19:21:38Z"
+  "at": "2026-12-27T19:21:38Z",
+  "tries": 1,
+  "why": "只取解析高斯机制定理中 Δ 和 σ 均为正的情形。用乘积测度定义各坐标独立的高斯噪声，把隐私条件写成对相邻输入和可测事件的概率不等式。两侧尾概率可用一维正态分布表述。",
+  "claim": "在对称邻接关系下，设 f 取值于 d 维欧氏空间，全局 ℓ₂ 敏感度 0<Δ<∞，σ>0，ε≥0，δ∈[0,1]。在 f(x) 上加 N(0,σ²I) 噪声得到的机制满足 (ε,δ) 差分隐私，当且仅当 Φ(Δ/(2σ)−εσ/Δ)−exp(ε)Φ(−Δ/(2σ)−εσ/Δ)≤δ。Φ 为标准正态分布函数。",
+  "mathlib": [
+   "ProbabilityTheory.gaussianReal",
+   "MeasureTheory.Measure",
+   "MeasureTheory.Measure.pi",
+   "EuclideanSpace",
+   "Real.exp",
+   "NNReal"
+  ],
+  "decided_at": "2026-12-27T19:38:08Z"
  },
  {
   "id": "1905.02383",
   "title": "Gaussian Differential Privacy",
   "year": 2019,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "Differential privacy has seen remarkable success as a rigorous and practical formalization of data privacy in the past decade. This privacy definition and its divergence based relaxations, however, have several acknowledged weaknesses, either in handling composition of private algorithms or in analyzing important primitives like privacy amplification by subsampling. Inspired by the hypothesis testing formulation of privacy, this paper proposes a new relaxation, which we term `$f$-differential privacy' ($f$-DP). This notion of privacy has a number of appealing properties and, in particular, avoids difficulties associated with divergence based relaxations. First, $f$-DP preserves the hypothesis testing interpretation. In addition, $f$-DP allows for lossless reasoning about composition in an algebraic fashion. Moreover, we provide a powerful technique to import existing results proven for original DP to $f$-DP and, as an application, obtain a simple subsampling theorem for $f$-DP. In addition to the above findings, we introduce a canonical single-parameter family of privacy notions within the $f$-DP class that is referred to as `Gaussian differential privacy' (GDP), defined based on testing two shifted Gaussians. GDP is focal among the $f$-DP class because of a central limit theorem we prove. More precisely, the privacy guarantees of \\emph{any} hypothesis testing based definition of privacy (including original DP) converges to GDP in the limit under composition. The CLT also yields a computationally inexpensive tool for analyzing the exact composition of private algorithms. Taken together, this collection of attractive properties render $f$-DP a mathematically coherent, analytically tractable, and versatile framework for private data analysis. Finally, we demonstrate the use of the tools we develop by giving an improved privacy analysis of noisy stochastic gradient descent.",
   "note": "请核对 v3 推论 cor:gdp_comp 及其上游自适应组合定理 thm:n_steps。若每一步对任意已固定的先前输出都满足 μᵢ-GDP，则联合输出满足 √(∑ᵢ μᵢ²)-GDP。按论文用假设检验的权衡函数定义 GDP，不能只讨论独立高斯噪声相加。",
   "user": "lizaixi01",
   "issue": 10293,
-  "at": "2026-12-27T19:21:50Z"
+  "at": "2026-12-27T19:21:50Z",
+  "tries": 1,
+  "why": "原文组合定理逐步固定先前输出，推论给出参数的平方和开根号。可用测度和检验函数的积分表达两种错误率，再用逐步条件分布表达自适应选择，保留各步可能的依赖关系。",
+  "claim": "对有限步自适应机制，给定任意先前输出，第 i 步都满足 μᵢ 高斯差分隐私，μᵢ≥0。则全部输出合起来满足参数为 √(∑ᵢ μᵢ²) 的高斯差分隐私。这里用 N(0,1) 与 N(μ,1) 的检验权衡函数定义参数 μ 对应的隐私条件。",
+  "mathlib": [
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.integral",
+   "ProbabilityTheory.gaussianReal",
+   "Real.sqrt",
+   "Finset.sum"
+  ],
+  "decided_at": "2026-12-27T19:38:08Z"
  },
  {
   "id": "1804.09699",
   "title": "Towards Fast Computation of Certified Robustness for ReLU Networks",
   "year": 2018,
   "field": "stat.ML",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "Verifying the robustness property of a general Rectified Linear Unit (ReLU) network is an NP-complete problem [Katz, Barrett, Dill, Julian and Kochenderfer CAV17]. Although finding the exact minimum adversarial distortion is hard, giving a certified lower bound of the minimum distortion is possible. Current available methods of computing such a bound are either time-consuming or delivering low quality bounds that are too loose to be useful. In this paper, we exploit the special structure of ReLU networks and provide two computationally efficient algorithms Fast-Lin and Fast-Lip that are able to certify non-trivial lower bounds of minimum distortions, by bounding the ReLU units with appropriate linear functions Fast-Lin, or by bounding the local Lipschitz constant Fast-Lip. Experiments show that (1) our proposed methods deliver bounds close to (the gap is 2-3X) exact minimum distortion found by Reluplex in small MNIST networks while our algorithms are more than 10,000 times faster; (2) our methods deliver similar quality of bounds (the gap is within 35% and usually around 10%; sometimes our bounds are even better) for larger networks compared to the methods based on solving linear programming problems but our algorithms are 33-14,000 times faster; (3) our method is capable of solving large MNIST and CIFAR networks up to 7 layers with more than 10,000 neurons within tens of seconds on a single CPU core. In addition, we show that, in fact, there is no polynomial time algorithm that can approximately find the minimum $\\ell_1$ adversarial distortion of a ReLU network with a $0.99\\ln n$ approximation ratio unless $\\mathsf{NP}$=$\\mathsf{P}$, where $n$ is the number of neurons in the network.",
   "note": "请核对 v4 的 cor:cvx_bnd 和前面的显式上下界定理。在原文的 ReLU 分层递推和激活前区间条件下，对 p 范数球 Bₚ(x₀,ε) 内的每个 x 与输出 j，有 γⱼᴸ≤fⱼ(x)≤γⱼᵁ。按定义保留层间矩阵、偏置修正及 ±ε‖A⁽⁰⁾ⱼ,:‖q，1/p+1/q=1。只声称某个上下界存在会漏掉主要内容。",
   "user": "lizaixi01",
   "issue": 10294,
-  "at": "2026-12-27T19:21:57Z"
+  "at": "2026-12-27T19:21:57Z",
+  "tries": 1,
+  "why": "原文先利用每层有效的激活前区间和 ReLU 分段界得到仿射上下界，再在输入球上用对偶范数取界。有限维矩阵、区间和各项修正都可写成有限和。这里只陈述上下界，不要求取到等号。",
+  "claim": "设 f 是 m 层 ReLU 网络，1/p+1/q=1。按文中递推构造 A⁽ᵏ⁾ 和上下界修正矩阵 U⁽ᵏ⁾、L⁽ᵏ⁾。令 aₖ 为 A⁽ᵏ⁾ 的第 j 行，νⱼ=a₀x₀+bⱼ⁽ᵐ⁾+∑ₖaₖb⁽ᵏ⁾，各和取 1≤k<m。对每个输出 j 和 ‖x−x₀‖ₚ≤ε 的输入，νⱼ−∑ₖaₖL⁽ᵏ⁾₍:,ⱼ₎−ε‖a₀‖_q ≤ fⱼ(x) ≤ νⱼ−∑ₖaₖU⁽ᵏ⁾₍:,ⱼ₎+ε‖a₀‖_q。",
+  "mathlib": [
+   "Real",
+   "Matrix",
+   "Finset",
+   "Finset.sum",
+   "Matrix.mulVec",
+   "Real.rpow"
+  ],
+  "decided_at": "2026-12-27T19:38:08Z"
  },
  {
   "id": "1501.06225",
   "title": "Online Optimization : Competing with Dynamic Comparators",
   "year": 2015,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "Recent literature on online learning has focused on developing adaptive algorithms that take advantage of a regularity of the sequence of observations, yet retain worst-case performance guarantees. A complementary direction is to develop prediction methods that perform well against complex benchmarks. In this paper, we address these two directions together. We present a fully adaptive method that competes with dynamic benchmarks in which regret guarantee scales with regularity of the sequence of cost functions and comparators. Notably, the regret bound adapts to the smaller complexity measure in the problem environment. Finally, we apply our results to drifting zero-sum, two-player games where both players achieve no regret guarantees against best sequences of actions in hindsight.",
   "note": "请核对 v1 Main Theorem。原在线凸优化设定和 AOMD 的更新下，若 Dℛ(x,z)−Dℛ(y,z)≤γ‖x−y‖，则动态遗憾由 √(D_T+1) 和 min{√((D_T+1)C_T), ((D_T+1)T V_T)^(1/3)} 两项控制，均允许论文所述 log T 因子。请保留 C_T 的比较序列、D_T、V_T 和算法前提。",
   "user": "lizaixi01",
   "issue": 10295,
-  "at": "2026-12-27T19:22:10Z"
+  "at": "2026-12-27T19:22:10Z",
+  "tries": 1,
+  "why": "主定理中的 D_T 衡量预测与实际梯度的偏差。可用凸函数、对偶范数、Bregman 散度和有限和定义更新及各项界。C_T 使用逐时最优点并计入起点，V_T 取相邻成本函数之差的绝对值在全域上的上确界。",
+  "claim": "在原文在线凸优化设定下，若任意 x,y,z∈X 满足 D_R(x,z)−D_R(y,z)≤γ‖x−y‖，则 AOMD 的动态遗憾至多为 Õ(√(D_T+1))+Õ(min{√((D_T+1)C_T),((D_T+1)T V_T)^{1/3}})，两项均隐藏 log T 因子。各和从 1 到 T，D_T=∑‖∇f_t(x_t)−M_t‖_*²，M_t 为可预测量，C_T=∑‖x*_t−x*_{t−1}‖，V_T=∑sup_{x∈X}|f_t(x)−f_{t−1}(x)|。",
+  "mathlib": [
+   "Real.sqrt",
+   "Real.rpow",
+   "Real.log",
+   "Finset.sum",
+   "Convex",
+   "ConvexOn",
+   "fderiv",
+   "InnerProductSpace",
+   "Norm",
+   "inner",
+   "IsCompact"
+  ],
+  "decided_at": "2026-12-27T19:38:09Z"
  },
  {
   "id": "math/0601530",
@@ -13169,13 +13218,28 @@
   "title": "Distributed Algorithms for Aggregative Games on Graphs",
   "year": 2016,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We consider a class of Nash games, termed as aggregative games, being played over a networked system. In an aggregative game, a player's objective is a function of the aggregate of all the players' decisions. Every player maintains an estimate of this aggregate, and the players exchange this information with their local neighbors over a connected network. We study distributed synchronous and asynchronous algorithms for information exchange and equilibrium computation over such a network. Under standard conditions, we establish the almost-sure convergence of the obtained sequences to the equilibrium point. We also consider extensions of our schemes to aggregative games where the players' objectives are coupled through a more general form of aggregate function. Finally, we present numerical results that demonstrate the performance of the proposed schemes.",
   "note": "请核对 v2 的 uniq-equil。各参与者可行集紧、凸，原文规定的邻域上各成本连续可微，对自身变量满足相应凸性，且由参与者梯度组成的映射在乘积集上严格单调，则聚合博弈存在唯一 Nash 均衡。核对聚合量的定义及其随自身策略改变的依赖，勿把后面通信算法的收敛假设混入。",
   "user": "lizaixi01",
   "issue": 10297,
-  "at": "2026-12-27T19:22:31Z"
+  "at": "2026-12-27T19:22:31Z",
+  "tries": 1,
+  "why": "原文假设没有单列非空条件，这里明确写出存在性所需的这一约定。自身策略变化也会改变总量。可用复合函数求导，写出均衡对应的变分不等式，再分别表达紧凸域上的存在性和严格单调性给出的唯一性。",
+  "claim": "在有限维 N 人聚合博弈中，各策略集 Kᵢ 紧且凸，成本 fᵢ 在包含策略与总量取值域的开集上联合 C¹。固定其余玩家时，t↦fᵢ(t,t+∑_{j≠i}xⱼ) 在 Kᵢ 上凸。若这些复合函数在 t=xᵢ 处的梯度组成的映射在 ∏Kᵢ 上严格单调，则在各 Kᵢ 非空时存在唯一 Nash 均衡。",
+  "mathlib": [
+   "Fintype",
+   "FiniteDimensional",
+   "EuclideanSpace",
+   "Convex",
+   "IsCompact",
+   "Set.Nonempty",
+   "IsOpen",
+   "ContDiffOn",
+   "fderiv",
+   "Function.update"
+  ],
+  "decided_at": "2026-12-27T19:38:09Z"
  },
  {
   "id": "1003.4699",
@@ -13208,13 +13272,32 @@
   "title": "A proof of the Stanley--Stembridge conjecture",
   "year": 2024,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "We give a probabilistic interpretation of the coefficients of the elementary symmetric function expansion of the chromatic quasisymmetric function for any unit interval graph. As a corollary, we prove the Stanley--Stembridge conjecture.",
   "note": "请核对 v2 的推论 Cor:qSS。对原文自然编号的单位区间图和任意实数 q>0，色拟对称函数 XΓ(x;q) 在初等对称函数基底上的每个展开系数 cλ(Γ;q) 都非负。请保留顶点顺序和对 q 的逐点断言，不替换成 q 的各幂次系数皆非负。",
   "user": "lizaixi01",
   "issue": 10299,
-  "at": "2026-12-27T19:23:06Z"
+  "at": "2026-12-27T19:23:06Z",
+  "tries": 1,
+  "why": "原文推论给出的是在正实数 q 处的取值不等式。对固定 n，可在至少 n 个变量中用多元多项式与有限和表达染色、上升数和初等对称函数基的展开。这里不要求 cλ 作为 q 的多项式各项系数非负。",
+  "claim": "按原文的自然次序给 n 个顶点编号。对任意这样的单位区间图 Γ，把色拟对称函数展开为 XΓ(x;q)=∑_{λ⊢n}cλ(Γ;q)eλ。对 n 的每个分拆 λ 和每个正实数 q，均有 cλ(Γ;q)≥0。",
+  "mathlib": [
+   "MvPolynomial",
+   "MvPolynomial.C",
+   "MvPolynomial.X",
+   "SimpleGraph",
+   "SimpleGraph.Adj",
+   "Finset",
+   "Finset.sum",
+   "Finset.prod",
+   "Finset.powerset",
+   "Finset.card",
+   "Finset.filter",
+   "Finset.univ",
+   "Nat.Partition",
+   "Real"
+  ],
+  "decided_at": "2026-12-27T19:38:09Z"
  },
  {
   "id": "math/9704228",
