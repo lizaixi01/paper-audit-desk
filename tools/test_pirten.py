@@ -58,14 +58,14 @@ class PirtenTests(unittest.TestCase):
                          'equiv:*:v1', 'equiv:2401.00002:v*', 'equiv:2401.00002:v2\nfoo'):
                 os.environ['PIRTEN_PROJECT'] = a + ',' + item
                 self.assertFalse(pirten.requested_projects())
-            os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(17))
+            os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(33))
             self.assertFalse(pirten.requested_projects())
             self.assertFalse(pirten.requested('equiv', '2401.00001', 'v1'))
 
     def test_project_ceiling_keeps_lower_limits_and_fails_closed_on_bad_values(self):
-        os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(16))
+        os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(32))
         for value, want in (('', 1), ('0', 1), ('-1', 1), ('invalid', 1), ('4', 4), ('8', 8),
-                            ('12', 12), ('16', 16), ('32', 16)):
+                            ('12', 12), ('16', 16), ('32', 32), ('33', 32), ('999', 32)):
             with self.subTest(value=value), patch.dict(os.environ, PIRTEN_SLOTS=value):
                 self.assertEqual(desk._provider_limit('pirten'), want)
 
@@ -83,12 +83,36 @@ class PirtenTests(unittest.TestCase):
         self.assertEqual(check(), (True, cid))
         self.assertFalse(pirten.permitted())
 
-    def test_sixteen_independent_clients_reuse_only_their_own_session(self):
-        papers = [f'2401.{n:05d}' for n in range(16)]
-        os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='16')
-        self.assertEqual(desk._provider_limit('pirten'), 16)
+    def test_single_named_equiv_can_start_beside_ordinary_work(self):
+        cid = 'A1.claim_1'
+        s = dict(claims={cid: dict(form='A1', paper='2401.00001')},
+                 forms={'A1': dict(version='v1'), 'A1s1': {}})
+        self.assertIsNone(desk._equiv_router(s, {}))  # 普通的 second 项目
+        os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1', PIRTEN_SLOTS='1')
+        jobs = [(desk.second_batch, s, ['other']), (desk.second, s, cid)]
+        gate = threading.Barrier(2, timeout=5)
+
+        def execute(job):
+            gate.wait()
+            return job[2]
+
+        with patch.object(desk, 'llm_equiv', return_value=True):
+            route = desk._equiv_router(s, {})
+            self.assertIsNotNone(route)
+            self.assertIsNone(route(jobs[0]))
+            self.assertEqual(route(jobs[1]), '2401.00001')
+            self.assertIsNone(desk._equiv_router(s, {cid: {}})(jobs[1]))
+            self.assertEqual(desk._run_jobs(jobs, execute, 1, lambda: False, project_for=route),
+                             [['other'], cid])
+        with patch.dict(os.environ, PIRTEN_API_KEY=''):
+            self.assertIsNone(desk._equiv_router(s, {}))
+
+    def test_thirty_two_independent_clients_reuse_only_their_own_session(self):
+        papers = [f'2401.{n:05d}' for n in range(32)]
+        os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='32')
+        self.assertEqual(desk._provider_limit('pirten'), 32)
         # 第一轮逐步放量。所有首轮完整返回后，续做仍可达到配置上限。
-        gate = threading.Barrier(16, timeout=10)
+        gate = threading.Barrier(32, timeout=10)
         paths, active, lock = {}, set(), threading.Lock()
 
         def cli(cmd, **kw):
@@ -125,9 +149,9 @@ class PirtenTests(unittest.TestCase):
             out = desk._run_jobs(jobs, execute, 3, lambda: False,
                                  project_for=lambda item: item.split('/')[0])
             self.assertEqual(out, jobs)
-            self.assertEqual(pirten.peak(), 16)
-            self.assertEqual(desk.CALLS['pirten_project'], 16)
-            self.assertEqual(desk.CALLS['pirten_resume'], 16)
+            self.assertEqual(pirten.peak(), 32)
+            self.assertEqual(desk.CALLS['pirten_project'], 32)
+            self.assertEqual(desk.CALLS['pirten_resume'], 32)
         self.assertTrue(all(not Path(path).exists() for path in paths.values()))
         self.assertEqual(pirten.peak(), 0)
 
@@ -152,10 +176,10 @@ class PirtenTests(unittest.TestCase):
         papers = [f'2401.{i:05d}' for i in range(3)]
         os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='3')
 
-        def turn(i):
+        def turn(i, prompt='proof'):
             ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', papers[i],
                                       'v1', target=f'A{i+1}.claim_1')
-            return ask('proof')
+            return ask(prompt)
 
         def run(cmd, **kw):
             if 'resume' not in cmd and pirten.starts() > 1:
@@ -175,7 +199,9 @@ class PirtenTests(unittest.TestCase):
                 turn(2)
             with self.assertRaisesRegex(pirten.Deferred, '已中断'):
                 turn(1)
-            self.assertEqual(turn(0), 'done')
+            with self.assertRaisesRegex(pirten.Deferred, '相同任务'):
+                turn(0)
+            self.assertEqual(turn(0, 'fix the missing import'), 'done')
             self.assertIn('resume', cli.call_args.args[0])
             with self.assertRaisesRegex(pirten.Deferred, '暂缓开启新会话'):
                 turn(2)
@@ -184,6 +210,91 @@ class PirtenTests(unittest.TestCase):
             self.assertEqual(pirten.dispatch_slots(3), 1)
             with patch.object(subprocess, 'run', side_effect=run):
                 self.assertEqual(turn(2), 'done')
+
+    def test_one_slot_cannot_cycle_through_a_batch_before_grading(self):
+        os.environ['PIRTEN_PROJECT'] = 'equiv:2401.00001:v1,equiv:2401.00002:v1'
+
+        def run(cmd, **kw):
+            Path(kw['env']['CODEX_HOME'], 'reply').write_text('answer')
+            return result(cmd)
+
+        def turn(n, text):
+            ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', f'2401.0000{n}',
+                                      'v1', target=f'A{n}.claim_1')
+            return ask(text)
+
+        with patch.object(subprocess, 'run', side_effect=run) as cli:
+            self.assertEqual(turn(1, 'proof'), 'answer')
+            with self.assertRaisesRegex(pirten.Deferred, '等待平台判卷'):
+                turn(2, 'another proof')
+            self.assertEqual(turn(1, 'fix type mismatch'), 'answer')
+            self.assertIn('resume', cli.call_args.args[0])
+            self.assertEqual((pirten.peak(), pirten.starts()), (1, 2))
+            self.assertEqual(cli.call_count, 2)
+            self.assertNotIn('2401.00002', pirten.handoff([]))
+
+    def test_no_model_switch_inside_one_project(self):
+        def run(cmd, **kw):
+            Path(kw['env']['CODEX_HOME'], 'reply').write_text('answer')
+            return result(cmd)
+
+        with patch.object(subprocess, 'run', side_effect=run) as cli:
+            self.ask()('first part')
+            with patch.dict(os.environ, PIRTEN_MODEL='gpt-alternate'), self.assertRaisesRegex(pirten.Deferred, '禁止切换'):
+                self.ask()('second part')
+        cli.assert_called_once()
+
+    def test_context_and_activity_handoff_keep_last_answer_without_opening_more_calls(self):
+        def run(cmd, **kw):
+            home = Path(kw['env']['CODEX_HOME'])
+            (home / 'reply').write_text('finished work')
+            d = home / 'sessions'
+            d.mkdir(exist_ok=True)
+            usage = dict(last_token_usage=dict(total_tokens=active), total_token_usage=dict(total_tokens=900000))
+            event = dict(type='event_msg', payload=dict(type='token_count', info=usage))
+            (d / 'rollout-fixture.jsonl').write_text(json.dumps(event) + '\n{"token_count"')
+            r = result(cmd, prompt=900000)
+            item = json.dumps(dict(type='item.completed', item=dict(type='mcp_tool_call')))
+            r.stdout += ('\n' + item) * steps
+            return r
+
+        for active, steps, stop in [(180000, 2, True), (3500, 78, True), (179999, 77, False)]:
+            with self.subTest(active=active, steps=steps), pirten.coding_batch(), \
+                    patch.object(subprocess, 'run', side_effect=run) as cli:
+                self.assertEqual(self.ask()('draft'), 'finished work')
+                if stop:
+                    with self.assertRaisesRegex(pirten.Deferred, '交接点'):
+                        self.ask()('next target')
+                    cli.assert_called_once()
+                    self.assertIn('到达交接点', pirten.handoff([]))
+                else:
+                    self.assertEqual(self.ask()('next target'), 'finished work')
+                    self.assertEqual(cli.call_count, 2)
+
+    def test_handoff_contains_only_safe_receipts(self):
+        os.environ['PIRTEN_PROJECT'] = 'equiv:2401.00007:v2'
+        ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', '2401.00007',
+                                  'v2', target='A12.claim_3')
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder, 'pirten', 'HANDOFF.md')
+            desk.write(folder, dict(results=[]))
+            self.assertFalse(target.exists())
+            failed = subprocess.CompletedProcess([], 1, '', 'HTTP 429 test-only diagnostic')
+            with patch.object(subprocess, 'run', return_value=failed), self.assertRaises(pirten.RateLimited):
+                ask('private instruction')
+            desk.write(folder, dict(results=[dict(kind='second', claim='A12.claim_3',
+                                                 equiv=dict(ok=False, errors=['another diagnostic']))]))
+            note = target.read_text()
+            self.assertEqual(note.count('## '), 5)
+            template = (Path(__file__).resolve().parents[1] / 'HANDOFF.md').read_text()
+            self.assertEqual([line for line in note.splitlines() if line.startswith('## ')],
+                             [line for line in template.splitlines() if line.startswith('## ')])
+            self.assertIn('2401.00007v2', note)
+            self.assertIn('lean/Audit/A12s3.lean', note)
+            self.assertIn('尚无成功回执', note)
+            self.assertIn('429', note)
+            for value in ('diagnostic', 'private instruction', 'test-only', THREAD, folder):
+                self.assertNotIn(value, note)
 
     def test_warmup_rechecks_admission_and_defers_without_consuming_a_project(self):
         os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v1', PIRTEN_SLOTS='2')
@@ -260,8 +371,14 @@ class PirtenTests(unittest.TestCase):
             self.assertNotIn('test-only', cmd)
             self.assertNotIn('GITHUB_TOKEN', kw['env'])
             self.assertNotIn('BACKUP_API_KEY', kw['env'])
-            self.assertEqual(list(kw['cwd'].iterdir()), [])
+            self.assertEqual(list(kw['cwd'].iterdir()), [kw['cwd'] / 'AGENTS.md'])
+            rules = (kw['cwd'] / 'AGENTS.md').read_text()
+            self.assertIn('equiv_check', rules)
+            self.assertNotIn('test-only', rules)
             cfg = (Path(kw['env']['CODEX_HOME']) / 'config.toml').read_text()
+            self.assertIn('approvals_reviewer = "user"', cfg)
+            self.assertIn('model_post_turn_compact_threshold_percent = 0', cfg)
+            self.assertIn('model_auto_compact_token_limit = 250000', cfg)
             self.assertIn('shell_tool = false', cfg)
             self.assertIn('stream_idle_timeout_ms = 900000', cfg)
             self.assertIn('stream_max_retries = 0', cfg)
@@ -373,15 +490,15 @@ class PirtenTests(unittest.TestCase):
             self.assertEqual(desk.llm('p'), 'other')
             self.assertNotEqual(call.call_args.args[0], 'pirten')
 
-    def test_two_429s_stop_new_calls_without_disabling_other_providers(self):
+    def test_first_429_stops_new_calls_without_disabling_other_providers(self):
         with patch.object(pirten, 'complete', side_effect=pirten.RateLimited('HTTP 429')) as cli:
-            for _ in range(2):
-                desk.COOLDOWN.clear()  # 假设上一轮冷却已过
-                with self.assertRaisesRegex(RuntimeError, 'HTTP 429'):
-                    desk.call('pirten', 'p')
+            with self.assertRaisesRegex(RuntimeError, 'HTTP 429'):
+                desk.call('pirten', 'p')
+            desk.COOLDOWN.clear()
             with self.assertRaisesRegex(RuntimeError, '没有可用'):
                 desk.call('pirten', 'p')
-            self.assertEqual(cli.call_count, 2)
+            self.assertEqual(cli.call_count, 1)
+            self.assertEqual(desk.CALLS['pirten_429_unknown'], 1)
             self.assertEqual(desk.DEAD, {'pirten'})
             self.assertGreater(desk.PIRTEN_BACKOFF.until, time.time())
         with patch.object(desk, 'call', return_value='ok') as other:
@@ -401,6 +518,33 @@ class PirtenTests(unittest.TestCase):
         guard.load([dict(at='2026-12-26T15:59:20Z', pirten_retry_at=midnight + 60)], midnight)
         self.assertEqual(guard.until, midnight + 60)  # 服务器要求的等待可跨北京时间零点
 
+    def test_single_429_is_shared_without_guessing_a_daily_limit(self):
+        now = 1798300800 - 3600
+        guard = pirten.Backoff()
+        self.assertEqual(guard.limited(pirten.RateLimited('HTTP 429', now), now), now + 600)
+        rows = [dict(at='2026-12-26T15:00:00Z', fails={'pirten': {'HTTP 429 限流': 1}})]
+        other = pirten.Backoff()
+        for offset, expected in [(30, now + 600), (599, now + 600), (600, 0)]:
+            other.load(rows, now + offset)
+            self.assertEqual(other.until, expected)
+        other = pirten.Backoff()
+        other.load([dict(rows[0], pirten_retry_at=now + 30)], now + 1)
+        self.assertEqual(other.until, now + 30)
+        self.assertEqual(other.limited(pirten.RateLimited('HTTP 429', now + 31), now + 31), now + 1231)
+
+    def test_429_reasons_are_safe_and_only_explicit_daily_limits_wait_for_midnight(self):
+        now = 1798300800 - 3600
+        for reason, kind in [('daily_quota_exceeded', 'daily'), ('已达到当日上限', 'daily'),
+                             ('并发排队', 'concurrency'), ('too many concurrent requests', 'concurrency'),
+                             ('tokens per minute', 'minute'), ('RPM', 'minute'), ('too many requests', 'unknown')]:
+            with self.subTest(reason=reason):
+                err = pirten.RateLimited('HTTP 429 test-only ' + reason, now)
+                self.assertEqual(err.category, kind)
+                self.assertEqual(err.until, 1798300800 if kind == 'daily' else 0)
+                self.assertNotIn('test-only', repr(vars(err)) + str(err))
+        err = pirten.RateLimited('HTTP 429 Retry-After: 95', now)
+        self.assertEqual(pirten.Backoff().limited(err, now), now + 95)
+
     def test_cross_lane_backoff_expires_without_sliding_on_every_sweep(self):
         rows = [dict(at='2026-12-26T15:23:43Z', lane='slow', fails={'pirten': {'HTTP 429 限流': 41}}),
                 dict(at='2026-12-26T15:24:29Z', lane='fast', fails={'pirten': {'HTTP 429 限流': 32}})]
@@ -415,7 +559,8 @@ class PirtenTests(unittest.TestCase):
         self.assertEqual(guard.until, 0)
         guard.limited(pirten.RateLimited('HTTP 429'), midnight - 2500)
         guard.succeeded()
-        self.assertEqual(guard.streak, 0)
+        self.assertEqual(guard.until, midnight - 1900)
+        self.assertEqual(guard.delay, 600)
 
     def test_paused_provider_does_not_push_unattempted_screens_back(self):
         jobs = [dict(id=f'2601.0000{i}', issue=i) for i in range(5)]

@@ -321,12 +321,11 @@ def call(provider, prompt, effort='high'):
                     DEAD.add(provider)
                     AUTH_ERRORS[provider] = str(e)
                 elif 'HTTP 429' in str(e):
-                    now = time.time()
-                    until = PIRTEN_BACKOFF.limited(e, now)
-                    if PIRTEN_BACKOFF.streak >= 2 or until > now + 90:
-                        DEAD.add(provider)
-                    else:
-                        COOLDOWN[provider] = max(now + COOLDOWN_SECONDS, until)
+                    PIRTEN_BACKOFF.limited(e, time.time())
+                    DEAD.add(provider)  # 本轮不再开客户端，已在途的工作可以收尾
+                    category = e.category if isinstance(e, pirten.RateLimited) else 'unknown'
+                    key = 'pirten_429_' + category
+                    CALLS[key] = CALLS.get(key, 0) + 1
                 else:
                     COOLDOWN[provider] = time.time() + COOLDOWN_SECONDS
             raise
@@ -4334,6 +4333,14 @@ def _parallel_project(s, job, staged):
     return papers.pop() if len(papers) == 1 else None
 
 
+def _equiv_router(s, staged):
+    # 只点一篇也给它独立的工作线程，否则排在普通编译后面会挤掉编程和核验时间。
+    # 此时日常稿与接回的旧稿已经分批，不能让插队改变两批的先后。
+    if configured('pirten') and any(role == 'equiv' for role, _, _ in pirten.requested_projects()):
+        return lambda job: _parallel_project(s, job, staged)
+    return None
+
+
 def _run_jobs(jobs, runner, workers, expired, on_done=None, project_for=None):
     """普通工作沿用原并发。等价项目按论文串行派发，避免同一篇的任务同时排在会话锁前。"""
     ordinary, groups = deque(), {}
@@ -4466,9 +4473,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 partial_rs.extend(item if isinstance(item, list) else [item])
             write(out, payload(before, partial=True, results_override=partial_rs))
 
-        project_for = None
-        if name == 'second' and ask is None and configured('pirten') and pirten.slots() > 1:
-            project_for = lambda job: _parallel_project(s, job, staged_equivs)
+        project_for = _equiv_router(s, staged_equivs) if name == 'second' and ask is None else None
         rs_raw = _run_jobs(jobs, lambda j: one(*j), workers, expired, flush_partial, project_for)
         rs = [x for item in rs_raw for x in (item if isinstance(item, list) else [item])]
         if not rs:
@@ -4775,6 +4780,10 @@ def write(out, res):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'ai.json').write_text(json.dumps(res, ensure_ascii=False), encoding='utf-8')
+    if notes := pirten.handoff(res.get('results', [])):
+        root = out / 'pirten'
+        root.mkdir(exist_ok=True)
+        (root / 'HANDOFF.md').write_text(notes, encoding='utf-8')
     return res
 
 
