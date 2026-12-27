@@ -22,6 +22,7 @@ Pirten 使用 Codex CLI 的 Responses 接口，其余模型走 OpenAI 兼容的 
 Lean 和 Python 都用 LEAN_SANDBOX 前缀（单独的系统用户、断网、环境里没有密钥）运行。
 """
 import copy, gzip, io, json, os, random, re, shlex, shutil, subprocess, sys, tarfile, tempfile, threading, time, urllib.error, urllib.parse, urllib.request
+from collections import deque
 from collections.abc import Mapping
 from contextvars import copy_context
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -171,8 +172,7 @@ def reset_providers():
 
 def _provider_limit(provider):
     if provider == 'pirten':
-        slots = os.environ.get('PIRTEN_SLOTS', '')
-        return max(1, min(32, int(slots))) if slots.isdigit() else 1
+        return pirten.slots()
     env = os.environ.get('DESK_AI_PROVIDER_CONCURRENCY', '').replace(' ', '')
     for part in env.split(','):
         if '=' in part:
@@ -4196,6 +4196,58 @@ def equiv_audit(mods):
     return dict(kind='equiv_audit', results=results, unsure=unsure, deferred=deferred, seconds=round(time.time() - t0))
 
 
+def _parallel_project(s, job, staged):
+    """只有已分到本片、没有现成证明的指定项目可以占用独立的 Codex 名额。"""
+    if job[0] not in (second, equiv_batch):
+        return None
+    ids = [job[2]] if job[0] is second else job[2]
+    if not ids or not all(cid not in staged and _pirten_equiv_project(s, cid) and llm_equiv(s, cid)
+                          for cid in ids):
+        return None
+    papers = {s['claims'][cid]['paper'] for cid in ids}
+    return papers.pop() if len(papers) == 1 else None
+
+
+def _run_jobs(jobs, runner, workers, expired, on_done=None, project_for=None):
+    """普通工作沿用原并发。等价项目按论文串行派发，避免同一篇的任务同时排在会话锁前。"""
+    ordinary, groups = deque(), {}
+    for index, job in enumerate(jobs):
+        paper = project_for(job) if project_for else None
+        if paper is None:
+            ordinary.append(index)
+        else:
+            groups.setdefault(paper, deque()).append(index)
+    ready = deque(groups)
+    slots = min(len(groups), pirten.slots()) if groups else 0
+    workers = max(1, workers)
+    results, pending, active = {}, {}, 0
+    with ThreadPoolExecutor(workers + slots) as pool:
+        while ordinary or ready or pending:
+            while not expired():
+                if ready and active < slots:
+                    key = ready.popleft()
+                    index = groups[key].popleft()
+                    active += 1
+                elif ordinary and len(pending) - active < workers:
+                    key, index = None, ordinary.popleft()
+                else:
+                    break
+                pending[pool.submit(copy_context().run, runner, jobs[index])] = (index, key)
+            if not pending:
+                break
+            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in done:
+                index, key = pending.pop(future)
+                results[index] = future.result()
+                if key is not None:
+                    active -= 1
+                    if groups[key]:
+                        ready.append(key)
+            if on_done:
+                on_done(results)
+    return [results[k] for k in sorted(results)]
+
+
 @pirten.coding_batch()
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None, lane='all',
           shard=0, shards=1, budget=None):
@@ -4270,28 +4322,6 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         finally:
             _TLS.deadline = None
 
-    def run_pool(jobs, runner, on_done=None):
-        """受总时长上限控制的并发派发：只维持最多 workers 个在途任务，到点立刻停发新活，每完成 1 批立即触发增量落盘。"""
-        max_w = max(1, workers)
-        rs_by_idx, pending, idx, n_jobs = {}, {}, 0, len(jobs)
-        with ThreadPoolExecutor(max_w) as ex:
-            def feed():
-                nonlocal idx
-                while idx < n_jobs and len(pending) < max_w:
-                    if expired():
-                        break
-                    pending[ex.submit(copy_context().run, runner, jobs[idx])] = idx
-                    idx += 1
-            feed()
-            while pending:
-                done_set, _ = wait(pending.keys(), return_when=FIRST_COMPLETED)
-                for fut in done_set:
-                    rs_by_idx[pending.pop(fut)] = fut.result()
-                if on_done:
-                    on_done(rs_by_idx)
-                feed()
-        return [rs_by_idx[k] for k in sorted(rs_by_idx)]
-
     def batch(jobs, name=''):
         """同一类活并发做（等模型的时间占大头；Lean 编译在 lean_check 里限并发），每批完成即增量落盘，结束按原顺序记进状态。"""
         if not jobs:
@@ -4310,7 +4340,10 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 partial_rs.extend(item if isinstance(item, list) else [item])
             write(out, payload(before, partial=True, results_override=partial_rs))
 
-        rs_raw = run_pool(jobs, lambda j: one(*j), on_done=flush_partial)
+        project_for = None
+        if name == 'second' and ask is None and configured('pirten') and pirten.slots() > 1:
+            project_for = lambda job: _parallel_project(s, job, staged_equivs)
+        rs_raw = _run_jobs(jobs, lambda j: one(*j), workers, expired, flush_partial, project_for)
         rs = [x for item in rs_raw for x in (item if isinstance(item, list) else [item])]
         if not rs:
             return
@@ -4332,6 +4365,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                  timings=timings, usage_before=before, usage_after=after, calls=merged_calls,
                  tokens={k: dict(v) for k, v in TOKENS.items()})
         merged_auth = dict(AUTH_ERRORS)
+        if pirten.peak():
+            d['pirten_cli_peak'] = pirten.peak()
         if PIRTEN_BACKOFF.until > time.time():
             d['pirten_retry_at'] = int(PIRTEN_BACKOFF.until + 0.999)
         mcp_auth = maxlean_mcp.auth_error()
@@ -4386,7 +4421,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             if out is not None:
                 partial = results + [completed[i] for i in sorted(completed) if completed[i] is not None]
                 write(out, payload(before, partial=True, results_override=partial))
-        return [r for r in run_pool(jobs, screen_one, on_done=checkpoint) if r is not None]
+        return [r for r in _run_jobs(jobs, screen_one, workers, expired, checkpoint) if r is not None]
 
     init_forms, _, init_judges, *_ = todo(s)
     init_screens = screens() if fast else []

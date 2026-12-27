@@ -2700,6 +2700,9 @@ def ai_record(out):
         retry_at = max((v.get('pirten_retry_at') or 0 for v in batches), default=0)
         if retry_at:
             row['pirten_retry_at'] = retry_at
+        peak = max((v.get('pirten_cli_peak') or 0 for v in batches), default=0)
+        if peak:
+            row['pirten_cli_peak'] = peak
         if len(batches) > 1:
             row['shards'] = len(batches)
         ci.save('ai_usage.json', (ci.load('ai_usage.json', []) + [row])[-1000:])

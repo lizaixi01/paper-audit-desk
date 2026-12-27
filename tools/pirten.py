@@ -15,6 +15,7 @@ import pirten_lean
 
 URL = 'https://api.pirten.com/v1'
 MODEL = 'gpt-6.3-astra'
+MAX_PROJECTS = 8
 SHANGHAI = timezone(timedelta(hours=8))
 
 
@@ -114,21 +115,75 @@ class Project:
         self.failed = False
 
 
+def requested_projects():
+    """单项目兼容原输入。并行只接受不同论文已冻结的等价证明，整组有误就停。"""
+    raw = os.environ.get('PIRTEN_PROJECT', '')
+    if not raw or len(raw) > 2048:
+        return ()
+    keys, papers = [], set()
+    entries = raw.split(',')
+    if len(entries) > MAX_PROJECTS:
+        return ()
+    for entry in entries:
+        role, _, tail = entry.strip().partition(':')
+        paper, _, version = tail.rpartition(':')
+        if (role not in ('second', 'equiv', 'hunt') or not paper or not version or paper in papers
+                or re.search(r'[\s*]', paper + version)):
+            return ()
+        if len(entries) > 1 and (role != 'equiv' or not re.fullmatch(r'v[1-9][0-9]*', version)
+                                 or not re.fullmatch(r'(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+/[0-9]{7})', paper)):
+            return ()
+        keys.append((role, paper, version))
+        papers.add(paper)
+    return tuple(keys)
+
+
+def slots():
+    value = os.environ.get('PIRTEN_SLOTS', '').strip()
+    if not re.fullmatch(r'[0-9]{1,3}', value):
+        return 1
+    return max(1, min(MAX_PROJECTS, int(value), len(requested_projects())))
+
+
+class Batch:
+    def __init__(self, cleanup):
+        self.cleanup = cleanup
+        self.projects = {}
+        self.lock = threading.Lock()
+        self.active = self.peak = 0
+
+    def project(self, key):
+        with self.lock:
+            if key not in self.projects:
+                path = self.cleanup.enter_context(tempfile.TemporaryDirectory(prefix='pad-pirten-'))
+                self.projects[key] = Project(path)
+            return self.projects[key]
+
+    @contextmanager
+    def running(self):
+        # 只量官方客户端的重叠运行时间，不把等锁的任务或 MCP 请求算进去。
+        with self.lock:
+            self.active += 1
+            if self.active > self.peak:
+                self.peak = self.active
+                print(f'[pirten] 同时运行的编程客户端峰值 {self.peak}', flush=True)
+        try:
+            yield
+        finally:
+            with self.lock:
+                self.active -= 1
+
+
+def peak():
+    batch = _batch.get()
+    return batch.peak if batch else 0
+
+
 @contextmanager
 def coding_batch():
     """Temporary Codex histories for a single batch. Only the same paper, version and role share a project."""
     with ExitStack() as cleanup:
-        projects = {}
-        lock = threading.Lock()
-
-        def project(key):
-            with lock:
-                if key not in projects:
-                    path = cleanup.enter_context(tempfile.TemporaryDirectory(prefix='pad-pirten-'))
-                    projects[key] = Project(path)
-                return projects[key]
-
-        token = _batch.set(project)
+        token = _batch.set(Batch(cleanup))
         try:
             yield
         finally:
@@ -139,7 +194,7 @@ def requested(role, paper, version):
     """显式点名、确有密钥、而且位于本轮正式编程上下文内。"""
     return bool(_batch.get() and paper and version and os.environ.get('PIRTEN_API_KEY')
                 and os.environ.get('PIRTEN_LEAN_TOOLS') != '0'
-                and os.environ.get('PIRTEN_PROJECT') == f'{role}:{paper}:{version}')
+                and (role, paper, version) in requested_projects())
 
 
 def coding_asks(asks, role, paper, version, *, target=None):
@@ -167,7 +222,7 @@ def permitted():
 @contextmanager
 def _workspace(model, timeout):
     factory, key, _ = _task.get()
-    project = factory((*key, model))
+    project = factory.project((*key, model))
     if not project.lock.acquire(timeout=max(0, timeout)):
         raise TimeoutError('Pirten 等待同一篇论文的检查结果超时')
     try:
@@ -219,8 +274,9 @@ def complete(prompt, *, model, effort, timeout):
                 if not extra:
                     raise RuntimeError('没有可用的模型渠道：Pirten 未能连接 Lean 检查工具')
                 (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')
-                r = subprocess.run(argv + ['-'], cwd=work, env=env, input=prompt, text=True,
-                                   capture_output=True, timeout=timeout)
+                with _batch.get().running():
+                    r = subprocess.run(argv + ['-'], cwd=work, env=env, input=prompt, text=True,
+                                       capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             raise TimeoutError('Pirten timeout') from None
         except OSError:

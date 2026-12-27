@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import Mock, patch
@@ -44,6 +45,99 @@ class PirtenTests(unittest.TestCase):
 
     def ask(self, fn=None, role='second', paper='fixture', version='v1'):
         return pirten.coding_asks([fn or (lambda p: desk.call('pirten', p))], role, paper, version)[0]
+
+    def test_parallel_project_selection_rejects_invalid_groups(self):
+        a, b = 'equiv:2401.00001:v2', 'equiv:math/9206203:v1'
+        with patch.dict(os.environ, PIRTEN_PROJECT=a + ', ' + b, PIRTEN_SLOTS='32'):
+            self.assertEqual(desk._provider_limit('pirten'), 2)
+            self.assertTrue(pirten.requested('equiv', '2401.00001', 'v2'))
+            self.assertTrue(pirten.requested('equiv', 'math/9206203', 'v1'))
+            self.assertFalse(pirten.requested('equiv', '2401.00001', 'v1'))
+            self.assertFalse(pirten.requested('second', '2401.00001', 'v2'))
+            for item in ('', a, 'equiv:2401.00001:v3', 'second:2401.00002:v2', 'hunt:2401.00002:v2',
+                         'equiv:*:v1', 'equiv:2401.00002:v*', 'equiv:2401.00002:v2\nfoo'):
+                os.environ['PIRTEN_PROJECT'] = a + ',' + item
+                self.assertFalse(pirten.requested_projects())
+            os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(9))
+            self.assertFalse(pirten.requested_projects())
+
+    def test_eight_independent_clients_reuse_only_their_own_session(self):
+        papers = [f'2401.{n:05d}' for n in range(8)]
+        os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='8')
+        self.assertEqual(desk._provider_limit('pirten'), 8)
+        gates = [threading.Barrier(8, timeout=10) for _ in range(2)]
+        paths, active, lock = {}, set(), threading.Lock()
+
+        def cli(cmd, **kw):
+            paper, phase = kw['input'].split('/')
+            path = kw['env']['CODEX_HOME']
+            thread = f'aaaaaaaa-bbbb-cccc-dddd-{papers.index(paper):012d}'
+            with lock:
+                self.assertNotIn(paper, active)
+                active.add(paper)
+                if phase == '0':
+                    self.assertNotIn('resume', cmd)
+                    self.assertNotIn(path, paths.values())
+                    paths[paper] = path
+                else:
+                    self.assertIn('resume', cmd)
+                    self.assertIn(thread, cmd)
+                    self.assertEqual(path, paths[paper])
+            gates[int(phase)].wait()
+            Path(cmd[cmd.index('--output-last-message') + 1]).write_text(kw['input'])
+            with lock:
+                active.remove(paper)
+            return result(cmd, thread=thread)
+
+        def execute(item):
+            paper, _ = item.split('/')
+            return self.ask(desk.chain(None)[0], 'equiv', paper)(item)
+
+        jobs = [f'{paper}/{phase}' for paper in papers for phase in range(2)]
+        with patch.object(subprocess, 'run', side_effect=cli), pirten.coding_batch():
+            out = desk._run_jobs(jobs, execute, 3, lambda: False,
+                                 project_for=lambda item: item.split('/')[0])
+            self.assertEqual(out, jobs)
+            self.assertEqual(pirten.peak(), 8)
+            self.assertEqual(desk.CALLS['pirten_project'], 8)
+            self.assertEqual(desk.CALLS['pirten_resume'], 8)
+        self.assertTrue(all(not Path(path).exists() for path in paths.values()))
+        self.assertEqual(pirten.peak(), 0)
+
+    def test_project_pool_reserves_ordinary_capacity_and_stops_dispatch_on_deadline(self):
+        os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v1,equiv:2401.00003:v1',
+                          PIRTEN_SLOTS='2')
+        stop = threading.Event()
+        gate = threading.Barrier(3, action=stop.set, timeout=10)
+        checkpoints = []
+
+        def execute(name):
+            gate.wait()
+            return name
+
+        jobs = ['first', 'first', 'second', 'third', 'ordinary', 'ordinary']
+        results = desk._run_jobs(jobs, execute, 1, stop.is_set, lambda r: checkpoints.append(len(r)),
+                                 lambda key: None if key == 'ordinary' else key)
+        self.assertEqual(results, ['first', 'second', 'ordinary'])
+        self.assertEqual(checkpoints[-1], 3)
+
+    def test_only_matching_unstaged_existing_proofs_get_parallel_slots(self):
+        s = dict(claims={'A1.claim_1': dict(form='A1', paper='2401.00001')},
+                 forms={'A1': dict(version='v1'), 'A1s1': {}})
+        cid = 'A1.claim_1'
+        with patch.dict(os.environ, PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v1',
+                        PIRTEN_SLOTS='2'), patch.object(desk, 'llm_equiv', return_value=True) as allowed:
+            single = (desk.second, s, cid)
+            group = (desk.equiv_batch, s, [cid])
+            self.assertEqual(desk._parallel_project(s, single, {}), '2401.00001')
+            self.assertEqual(desk._parallel_project(s, group, {}), '2401.00001')
+            self.assertIsNone(desk._parallel_project(s, group, {cid: {}}))
+            self.assertIsNone(desk._parallel_project(s, (desk.second_batch, s, [cid]), {}))
+            allowed.return_value = False
+            self.assertIsNone(desk._parallel_project(s, single, {}))
+            allowed.return_value = True
+            s['forms'].pop('A1s1')
+            self.assertIsNone(desk._parallel_project(s, single, {}))
 
     def test_isolated_cli_and_accounting(self):
         def run(cmd, **kw):
