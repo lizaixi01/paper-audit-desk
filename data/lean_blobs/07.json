@@ -49537,6 +49537,78 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246.claim_3": {
+   "original": "\\begin{corollary} For any policies $\\pi', \\pi$, and any cost function $C_i$, with $\\epsilon^{\\pi'}_{C_i} \\doteq \\max_s | \\E_{a \\sim \\pi'} [A^{\\pi}_{C_i} (s,a) ] |$, the following bound holds: \\begin{equation} \\begin{aligned} &J_{C_i} (\\pi') - J_{C_i} (\\pi)\\\\ & \\leq \\frac{1}{1-\\gamma} \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi' \\end{subarray}}{\\E} \\left[ A^{\\pi}_{C_i} (s,a) + \\frac{2\\gamma \\epsilon^{\\pi'}_{C_i}}{1-\\gamma}  D_{TV} (\\pi'||\\pi)[s] \\right]. \\label{bound3} \\end{aligned} \\end{equation} \\label{safety-advantage-bound} \\end{corollary}",
+   "plain": "任意两平稳策略及任意单个成本函数 C。γ 可为零，有限状态与动作，也容许负成本。以 C 替换奖励构造旧值函数及优势，e 为逐状态新动作平均优势的最大绝对值。成本增量至多为归一化优势均值加 2γe 乘平均 TV 除以 (1−γ)²。直接由绝对误差上界推出，未预设可行或最优。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_6": {
+   "original": "\\begin{proposition}[CPO Update Worst-Case Constraint Violation] \\label{cpobound} Suppose $\\pi_k, \\pi_{k+1}$ are related by (\\ref{cpo}), and that $\\Pi_{\\theta}$ in (\\ref{cpo}) is any set of policies with $\\pi_k \\in \\Pi_{\\theta}$. An upper bound on the $C_i$-return of $\\pi_{k+1}$ is \\begin{equation*} J_{C_i} (\\pi_{k+1}) \\leq d_i + \\frac{\\sqrt{2\\delta} \\gamma \\epsilon^{\\pi_{k+1}}_{C_i}}{(1 -\\gamma)^2}, \\end{equation*} where $\\epsilon^{\\pi_{k+1}}_{C_i} = \\max_s \\left| \\E_{a \\sim \\pi_{k+1}} \\left[A^{\\pi_k}_{C_i} (s,a)\\right]\\right|$. \\end{proposition}",
+   "plain": "对任意含旧策略的类、有限多项成本及 (10) 的解逐项约束。δ>0，KL≤δ，每一归一化成本代理均受限。cStep 保留优化、所有约束与相应价值函数。最大残差按每条成本分开。每项新成本不超过 d_i+√(2δ)γe_i/(1−γ)²。不需假定旧策略已可行。此处证明违约上界，不声称每次均无违约。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_24": {
+   "original": "It allows us to express the expected discounted total reward  compactly as \\begin{equation} J(\\pi) = \\frac{1}{1-\\gamma} \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[ R(s,a,s') \\right], \\label{jpi} \\end{equation} where by $a \\sim \\pi$, we mean $a \\sim \\pi(\\cdot|s)$, and by $s' \\sim P$, we mean $s' \\sim P(\\cdot|s,a)$. We drop the explicit notation for the sake of reducing clutter, but it should be clear from context that $a$ and $s'$ depend on $s$.",
+   "plain": "任意平稳策略、奖励和该策略的值函数。折扣严格小于一，含 γ=0。左端初始状态下的值函数均值就是 J。右端先抽折扣状态，再抽动作及后继。J 等于占用下即时奖励均值除以 1−γ。通过逐状态 Bellman 方程与 flow 证明两个定义相等。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_42": {
+   "original": "If $c^2 /s - \\delta > 0$ and $c < 0$, then the quadratic trust region lies entirely within the linear constraint-satisfying halfspace, and we can remove the linear constraint without changing the optimization problem. If $c^2 / s - \\delta > 0$ and $c > 0$, the problem is infeasible (the intersection of the quadratic trust region and linear constraint-satisfying halfspace is empty). Otherwise, we follow the procedure below.",
+   "plain": "任意 s>0 的平面及正半径椭球。仅当 c²/s>δ，分 c<0 或 c>0。比较整个闭椭球与成本不等式半空间。负 c 时全椭球满足，正 c 时可行集为空。未在讨论不可行时额外假定严格可行。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_42",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

@@ -53199,6 +53199,114 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246.claim_8": {
+   "original": "\\begin{lemma}\\label{policybound0} For any function $f: S \\to \\Real{}$ and any policies $\\pi'$ and $\\pi$, define \\begin{equation} L_{\\pi,f} (\\pi') \\doteq \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[ \\left(\\frac{\\pi'(a|s)}{\\pi(a|s)} - 1 \\right) \\left(R(s,a,s') + \\gamma f(s') - f(s) \\right)\\right],\\label{surrogate} \\end{equation} and $\\epsilon_f^{\\pi'} \\doteq \\max_s \\left| \\E_{a \\sim \\pi', s'\\sim P} [R(s,a,s') + \\gamma f(s') - f(s)] \\right|$. Then the following bounds hold: \\begin{align} J(\\pi') - J(\\pi) \\geq \\frac{1}{1-\\gamma}\\left(L_{\\pi,f} (\\pi') - 2\\epsilon_f^{\\pi'} D_{TV} (d^{\\pi'} || d^{\\pi})\\right), \\label{bound0} \\\\ J(\\pi') - J(\\pi) \\leq \\frac{1}{1-\\gamma}\\left(L_{\\pi,f} (\\pi') + 2\\epsilon_f^{\\pi'} D_{TV} (d^{\\pi'} || d^{\\pi})\\right), \\label{bound0b} \\end{align} where $D_{TV}$ is the total variational divergence. Furthermore, the bounds are tight (when $\\pi' = \\pi$, the LHS and RHS are identically zero). \\end{lemma}",
+   "plain": "任意新旧策略、奖励及 f。0≤γ<1，按旧动作支撑计算期望，未额外要求完全支撑。L 是中心乘 1−γ。deltaD 为两占用律的 ℓ¹ 距离，等于两倍状态 TV。两侧误差均为 e 乘 deltaD 再除 1−γ，策略相同时三项均零。单状态占用相同，旧新动作互斥、奖励 0 与 1、γ=0、f=0，差值 1 而 L=0。覆盖情形另证。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_17": {
+   "original": "\\begin{equation}\\label{cpo} \\begin{aligned} \\pi_{k+1} = &\\arg \\max_{\\pi \\in \\Pi_{\\theta}} \\;   \\smallsurr{\\pi_k}{\\pi}{A^{\\pi_k}(s,a)}  \\\\ \\text{s.t. } & J_{C_i} (\\pi_k) + \\surrA{\\pi_k}{\\pi}{A^{\\pi_k}_{C_i} (s,a)} \\leq d_i \\;\\;\\; \\forall i\\\\ & \\bar{D}_{KL} (\\pi || \\pi_k) \\leq \\delta. \\end{aligned} \\end{equation} Because this is a trust region method, it inherits the performance guarantee of Proposition \\ref{trpoprop}. Furthermore, by corollaries \\ref{safety-advantage-bound} and \\ref{klbound}, we have a performance guarantee for approximate satisfaction of constraints:",
+   "plain": "按 (10) 及相邻 Proposition 2 的条件，仅要求旧策略在候选类中。δ>0，旧策略未必满足成本约束。同一 cStep 对全部成本优化，按 Proposition 1 使用奖励的 e。声称继承 Proposition 1 的性能下界。单状态 γ=0，成本与奖励均为选乙的指示，限额为 0，旧选乙概率一半，新为 0。两点类中只有新点可行，回报下降一半。旧可行时另用 feasibleInherits 证明。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_27": {
+   "original": "This identity is nice for two reasons. First: if we pick $f$ to be an approximator of the value function $V^{\\pi}$, then (\\ref{jpif}) relates the true discounted return of the policy ($J(\\pi)$) to the estimate of the policy return ($\\E_{s\\sim \\mu}[f(s)]$) and to the on-policy average TD-error of the approximator; this is aesthetically satisfying. Second: it shows that reward-shaping by $\\gamma f(s') - f(s)$ has the effect of translating the total discounted return by $\\E_{s\\sim \\mu} [f(s)]$, a fixed constant independent of policy; this illustrates the finding of Ng. et~al. \\yrcite{Ng1999} that reward shaping by $\\gamma f(s') + f(s)$ does not change the optimal policy.",
+   "plain": "任意策略、奖励和势函数。使用折扣模型的同一 γ，整形项为 γf′−f。平移方向按 (20) 计算，第一项为原回报。新回报等于原回报减初始 f 均值。常数与策略无关，未把紧接着的加号代入此项。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_27",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_28": {
+   "original": "This identity is nice for two reasons. First: if we pick $f$ to be an approximator of the value function $V^{\\pi}$, then (\\ref{jpif}) relates the true discounted return of the policy ($J(\\pi)$) to the estimate of the policy return ($\\E_{s\\sim \\mu}[f(s)]$) and to the on-policy average TD-error of the approximator; this is aesthetically satisfying. Second: it shows that reward-shaping by $\\gamma f(s') - f(s)$ has the effect of translating the total discounted return by $\\E_{s\\sim \\mu} [f(s)]$, a fixed constant independent of policy; this illustrates the finding of Ng. et~al. \\yrcite{Ng1999} that reward shaping by $\\gamma f(s') + f(s)$ does not change the optimal policy.",
+   "plain": "任意策略、奖励和势函数，按第 11 页末句的加号。每个策略是否全局最优，0≤γ<1。比较原奖励与 R+γf′+f 下的最优性，不把加号改写成减号。最优策略集合声称不变。原奖励恒零，γ=1/2，从状态 0 出发，两动作各直接转到对应状态，f(0)=0、f(1)=1。总去 0 原本最优，整形后不如总去 1。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_28",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_39": {
+   "original": "\\item We are guaranteed to have $r^2/s - q \\leq 0$ by the Cauchy-Schwarz inequality. Recall that $q = g^T H^{-1} g$, $r = g^T H^{-1} b$, $s = b^T H^{-1} b$. The Cauchy-Scwarz inequality gives: \\begin{align*} & \\| H^{-1/2} b\\|_2^2  \\| H^{-1/2} g\\|_2^2  \\geq \\left( \\left( H^{-1/2} b\\right)^T \\left(H^{-1/2} g \\right) \\right)^2 \\\\ \\implies & \\left( b^T H^{-1} b \\right) \\left(g^T H^{-1} g \\right) \\geq \\left(b^T H^{-1} g\\right)^2 \\\\ \\therefore \\;\\;\\;& q s \\geq r^2. \\end{align*}",
+   "plain": "任意有限维正定 H，方向 u=H⁻¹g、v=H⁻¹b。s>0 是商的定义域，允许 g=0 或共线。q、r、s 分别为 u、v 关于 H 的平方范数和交叉内积。r²/s−q≤0。用 H 对 u−(r/s)v 的非负性证明，保留等号。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_39",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_41": {
+   "original": "\\item The coefficient $c^2/s - \\delta$ relates to whether or not the plane of the linear constraint intersects the quadratic trust region. An intersection occurs if there exists an $x$ such that $c + b^T x = 0$ with $x^T H x \\leq \\delta$. To check whether this is the case, we solve \\begin{equation} x^* = \\arg \\min_x x^T H x \\;\\;\\; : \\;\\;\\; c + b^T x = 0 \\end{equation} and see if $x^{*T} H x^* \\leq \\delta$. The solution to this optimization problem is $x^* = c H^{-1} b / s$, thus $x^{*T} H x^* = c^2 /s$. If $c^2 /s - \\delta \\leq 0$, then the plane intersects the trust region; otherwise, it does not.",
+   "plain": "任意正定 H、非零法向量和正半径。s>0，边界含等号。平面 c+bᵀx=0，椭球 xᵀHx≤δ。两者有交点当且仅当 c²/s−δ≤0。必要性用 Cauchy，充分性取 −cH⁻¹b/s，不以错误的正号点作前提。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_41",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

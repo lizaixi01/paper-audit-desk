@@ -54028,6 +54028,60 @@
   "A10236.claim_66": {
    "original": "We aim to show that if $\\delta  \\to 0$ in such a way that $\\delta n^{1-2\\kappa-\\tau}\\rightarrow\\infty$ as $n\\rightarrow\\infty$, we have for some $C>0$, \\begin{equation} \\label{123} P\\left(\\mathcal{M}_{ *}\\subset\\widetilde{\\mathcal{M}}^1_{ \\delta }\\right)= 1-O(\\exp(-Cn^{1-2\\kappa}/\\log n)). \\end{equation}",
    "plain": "定理 1 的全部模型条件及 2κ+τ<1。0<δ<1，δ→0 且 δn^(1−2κ−τ)→∞。从原始 p 列按 (17) 取一次 ⌊δp⌋ 个绝对内积最大者。覆盖真支撑的概率为 1−O(exp(−C n^(1−2κ)/log n))。该步不用有限岭参数，也不是把阈值误取为 δn。"
+  },
+  "A10246.claim_13": {
+   "original": "\\begin{equation} \\label{polopt} \\begin{aligned} \\pi_{k+1} = \\arg \\max_{\\pi \\in \\Pi_{\\theta}} \\; & J(\\pi) \\\\ \\text{s.t. } & D (\\pi, \\pi_k) \\leq \\delta, \\end{aligned} \\end{equation} where $D$ is some distance measure, and $\\delta > 0$ is a step size. When the objective is estimated by linearizing around $\\pi_k$ as $J(\\pi_k) + g^T (\\theta - \\theta_k)$, $g$ is the policy gradient, and the standard policy gradient update is obtained by choosing $D(\\pi, \\pi_k)= \\|\\theta - \\theta_k\\|_2$ \\cite{Schulman2006}. In local policy search for CMDPs, we additionally require policy iterates to be feasible for the CMDP, so instead of optimizing over $\\Pi_{\\theta}$, we optimize over $\\Pi_{\\theta} \\cap \\Pi_C$:",
+   "plain": "任意有限维梯度 g 和欧氏球半径 δ。δ>0，取相对旧参数的位移，全空间球，容许梯度为零。energy 为平方长度，linObj 为线性化的变动量，常数基线不影响极值。存在正步长 r 使 rg 可行且最优，非零时 r=δ/‖g‖。零梯度可取零位移。结论是归一化方向，未固定学习率。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_15": {
+   "original": "Before proceeding, we connect this result to prior work. By bounding the expectation $\\E_{s \\sim d^{\\pi}}\\left[D_{TV} (\\pi' || \\pi)[s]\\right]$ with $\\max_s D_{TV} (\\pi'||\\pi)[s]$, picking $f = V^{\\pi}$, and bounding $\\epsilon_{V^{\\pi}}^{\\pi'}$ to get a second factor of $\\max_s D_{TV} (\\pi'||\\pi)[s]$, we recover (up to assumption-dependent factors) the bounds given by Pirotta et~al. \\yrcite{Pirotta2013} as Corollary 3.6, and by Schulman et~al. \\yrcite{Schulman2006} as Theorem 1a.",
+   "plain": "任意两策略和旧值函数，优势绝对值以 b 为上界。t 为全状态最大 TV，γ∈[0,1)，有限状态动作。逐状态比较新旧优势均值，按 (4) 的量纲组合两次 TV。平均 TV≤t，e≤2bt，代理误差绝对值≤4γbt²/(1−γ)²。此处核对文内给出的降至最大散度的方法，外引两文的另外假设不作本篇定理。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_54": {
+   "original": "Our method has similar policy updates to primal-dual methods like those proposed by Chow et al. \\yrcite{Chow2015}, but crucially, we differ in computing the dual variables (the Lagrange multipliers for the constraints). In primal-dual optimization (PDO), dual variables are stateful and learned concurrently with the primal variables \\cite{Boyd2003}. In a  PDO algorithm for solving (\\ref{cpolopt}), dual variables would be updated according to \\begin{equation} \\nu_{k+1} = \\left(\\nu_k + \\alpha_k \\left(J_C (\\pi_k) - d\\right)\\right)_+, \\label{pdodual} \\end{equation} where $\\alpha_k$ is a learning rate. In this approach, intermediary policies are not guaranteed to satisfy constraints---only the policy at convergence is. By contrast, CPO computes new dual variables from scratch at each update to exactly enforce constraints. … Our primal-dual implementation is intended to be as close as possible to our CPO implementation. The key difference is that the dual variables for the constraints are stateful, learnable parameters, unlike in CPO where they are solved from scratch at each update. The update equations for our PDO implementation are \\begin{align*} \\theta_{k+1} &= \\theta_k + s^j  \\sqrt{\\frac{2\\delta}{ (g - \\nu_k b)^T H^{-1} (g - \\nu_k b)}} H^{-1} \\left(g - \\nu_k b\\right) \\\\ \\nu_{k+1} &= \\left( \\nu_k + \\alpha \\left( J_C (\\pi_k) - d \\right) \\right)_+, \\end{align*} where $s^j$ is from the backtracking line search ($s \\in (0,1)$ and $j \\in \\{0,1,...,J\\}$, where $J$ is the backtrack budget; this is the same line search as is used in CPO and TRPO), and $\\alpha$ is a learning rate for the dual parameters. $\\alpha$ is an important hyperparameter of the algorithm: if it is set to be too small, the dual variable won't update quickly enough to meaningfully enforce the constraint; if it is too high, the algorithm will overcorrect in response to constraint violations and behave too conservatively. We experimented with a relaxed learning rate, $\\alpha = 0.001$, and an aggressive learning rate, $\\alpha = 0.01$. The aggressive learning rate performed better in our experiments, so all of our reported results are for $\\alpha = 0.01$.",
+   "plain": "任意累计成本及对偶乘子序列，学习率为同一常数。从 k=0 起逐轮投影到非负半轴。把第 7 节的 α_k 按实验固定为 α，保留 J_C 减 d 的方向。附录 PDO 的乘子递推与 (16) 在此设定下等价。只比较乘子式，未把含回溯的参数更新当成单调保证。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_54",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

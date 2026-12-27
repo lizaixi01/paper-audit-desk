@@ -50176,6 +50176,60 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246.claim_4": {
+   "original": "\\begin{corollary} \\label{klbound} In bounds (\\ref{bound}), (\\ref{bound2}), and (\\ref{bound3}), make the substitution \\begin{equation*} \\underset{s \\sim d^{\\pi}}{\\E}\\left[D_{TV}(\\pi'||\\pi)[s]\\right] \\to \\sqrt{\\frac{1}{2}  \\underset{s \\sim d^{\\pi}}{\\E}\\left[D_{KL}(\\pi'||\\pi)[s]\\right]}. \\end{equation*} The resulting bounds hold. \\end{corollary}",
+   "plain": "任意两策略，按平均 KL 有限的实数定义域，任意奖励、成本和 f。在旧占用为正处新动作律绝对连续，允许共同零质量，KL 方向为新对旧。rad 为平均 KL 除以二后的平方根。三界各自使用对应的最大残差。替换后三个界同时成立，首界保留新旧相同的紧性。零占用处不要求覆盖。无限散度的比较单列在 (7)，未把 0 乘无穷当作有定义的实数。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_35": {
+   "original": "To conclude the lemma, we bound $\\|\\Delta d^{\\pi}\\|_1$. \\begin{eqnarray*} \\|\\Delta d^{\\pi}\\|_1 &=& \\sum_{s'} \\left| \\sum_s \\Delta(s'|s) d^{\\pi}(s) \\right| \\\\ &\\leq& \\sum_{s,s'} \\left| \\Delta(s'|s)\\right| d^{\\pi}(s) \\\\ &=& \\sum_{s,s'} \\left| \\sum_a P(s'|s,a) \\left(\\pi'(a|s) - \\pi(a|s) \\right)\\right| d^{\\pi}(s) \\\\ &\\leq& \\sum_{s,a,s'} P(s'|s,a) \\left|\\pi'(a|s) - \\pi(a|s) \\right| d^{\\pi}(s) \\\\ &=& \\sum_{s,a} \\left|\\pi'(a|s) - \\pi(a|s) \\right| d^{\\pi}(s) \\\\ &=& 2 \\underset{s \\sim d^{\\pi}}{\\E} \\left[ D_{TV} (\\pi'||\\pi)[s] \\right]. \\end{eqnarray*}",
+   "plain": "任意两策略、同一转移和旧占用。有限状态动作，γ 可为零。move 为混合转移矩阵作用于列向量，Δ 方向新减旧。Δd 的 ℓ¹ 范数最多为旧占用平均动作 TV 的二倍。逐层三角不等式与每个转移总质量一给出上界。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_35",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_37": {
+   "original": "& \\;\\;\\; \\implies x^* = -\\frac{1}{\\lambda} H^{-1} \\left(g + \\nu b \\right) && \\nabla_x \\calL(x,\\lambda, \\nu) = 0 \\\\ &= \\underset{\\begin{subarray}{c} \\lambda \\geq 0 \\\\ \\nu \\geq 0\\end{subarray}}{\\max}  \\; -\\frac{1}{2\\lambda} \\left(g + \\nu b \\right)^T H^{-1} \\left(g + \\nu b \\right) + \\left( \\nu c - \\frac{1}{2} \\lambda \\delta \\right) && \\text{Plug in } x^*\\\\ &= \\underset{\\begin{subarray}{c} \\lambda \\geq 0 \\\\ \\nu \\geq 0\\end{subarray}}{\\max}  \\; -\\frac{1}{2\\lambda} \\left(q + 2 \\nu r + \\nu^2 s\\right) + \\left( \\nu c - \\frac{1}{2} \\lambda \\delta \\right) && \\text{Notation: } q \\doteq g^T H^{-1} g, \\;\\; r \\doteq g^T H^{-1} b, \\;\\; s \\doteq b^T H^{-1} b.\\\\ & \\;\\;\\; \\implies \\diffp{\\calL}{\\nu} = -\\frac{1}{2\\lambda}\\left( 2r + 2 \\nu s \\right) + c \\\\ & \\;\\;\\; \\implies \\nu = \\left(\\frac{\\lambda c - r}{s} \\right)_+ && \\text{Optimizing single-variable convex quadratic function over } \\Realp{}\\\\ &= \\max_{\\lambda \\geq 0} \\;  \\left\\{ \\begin{array}{ll} \\frac{1}{2\\lambda} \\left(\\frac{r^2}{s} -q\\right) + \\frac{\\lambda}{2}\\left(\\frac{c^2}{s} - \\delta\\right) - \\frac{rc}{s}  & \\text{if } \\lambda \\in \\Lambda_a  \\\\ -\\frac{1}{2} \\left(\\frac{q}{\\lambda}  + \\lambda \\delta\\right) & \\text{if } \\lambda \\in \\Lambda_b \\end{array}\\right. && \\text{Notation: } \\begin{array}{ll} \\Lambda_a \\doteq \\{\\lambda | \\lambda c - r  > 0, \\;\\; \\lambda \\geq 0\\}, \\\\ \\Lambda_b \\doteq \\{\\lambda | \\lambda c - r \\leq 0, \\;\\; \\lambda \\geq 0\\} \\end{array} \\end{align*}",
+   "plain": "固定比例项有定义的 λ、s，任意 q,r,c,δ。λ>0，s>0，ν 在非负半轴含零。dualAt 展开 q+2νr+ν²s 及线性常数。ν=max((λc−r)/s,0) 在非负域最优。正分支配方，零分支用导数符号的等价不等式。未假定两支都非空。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_37",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

@@ -51561,6 +51561,96 @@
   "A10236.claim_61": {
    "original": "matrix theory (RMT) to derive the deviation inequality in (\\ref{086}). In particular, Property C holds when $\\bx$ has a $p $-variate Gaussian distribution (see Appendix A.7). We conjecture",
    "plain": "存在 c,a>1 和 C>0 统一适用于任意 p>n>0 的标准高斯独立元素矩阵。任意列集 J，cn<其基数≤p。用两个单位向量上的 Rayleigh 商表达最大根超 a 且最小根低于 1/a。该交事件的概率不超过 exp(−Cn)。保留原文 and，未改成并事件或要求所有子矩阵同时成立。"
+  },
+  "A10246.claim_19": {
+   "original": "For policies with high-dimensional parameter spaces like neural networks, (\\ref{cpo}) can be impractical to solve directly because of the computational cost. However, for small step sizes $\\delta$, the objective and cost constraints are well-approximated by linearizing around $\\pi_k$, and the KL-divergence constraint is well-approximated by second order expansion (at $\\pi_k = \\pi$, the KL-divergence and its gradient are both zero). Denoting the gradient of the objective as $g$, the gradient of constraint $i$ as $b_i$, the Hessian of the KL-divergence as $H$,  and defining $c_i \\doteq J_{C_i}(\\pi_k) - d_i$, the approximation to (\\ref{cpo}) is: \\begin{equation} \\begin{aligned} \\theta_{k+1} =\\arg\\max_{\\theta} \\;\\;\\;&  g^T (\\theta - \\theta_k)  \\\\ \\text{s.t. } \\;\\;\\;& c_i + b_i^T (\\theta - \\theta_k) \\leq 0 \\;\\;\\;  i=1,...,m \\\\ & \\frac{1}{2} (\\theta - \\theta_k)^T H (\\theta - \\theta_k) \\leq \\delta. \\end{aligned} \\label{cpoapprox} \\end{equation} Because the Fisher information matrix (FIM) $H$ is always positive semi-definite (and we will assume it to be positive-definite in what follows), this optimization problem is convex and, when feasible, can be solved efficiently using duality. (We reserve the case where it is not feasible for the next subsection.) With $B \\doteq [b_1 , ..., b_m]$ and $c \\doteq [c_1, ..., c_m]^T$, a dual to (\\ref{cpoapprox}) can be expressed as",
+   "plain": "任意得分向量、保持非负的期望，对 (11) 按下文正定假定给任意 H。正半径，任意有限个线性不等式，含可行集为空的情形。Fisher 二次型为得分投影平方的期望，MetricH 表示对称正定双线性型。Fisher 半正定，(11) 可行集凸且目标线性。核对凸性论断。关于实际计算较快的描述未误作有复杂度常数的定理。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_20": {
+   "original": "\\begin{equation} \\begin{aligned} \\theta_{k+1} =\\arg\\max_{\\theta} \\;\\;\\;&  g^T (\\theta - \\theta_k)  \\\\ \\text{s.t. } \\;\\;\\;& c_i + b_i^T (\\theta - \\theta_k) \\leq 0 \\;\\;\\;  i=1,...,m \\\\ & \\frac{1}{2} (\\theta - \\theta_k)^T H (\\theta - \\theta_k) \\leq \\delta. \\end{aligned} \\label{cpoapprox} \\end{equation} Because the Fisher information matrix (FIM) $H$ is always positive semi-definite (and we will assume it to be positive-definite in what follows), this optimization problem is convex and, when feasible, can be solved efficiently using duality. (We reserve the case where it is not feasible for the next subsection.) With $B \\doteq [b_1 , ..., b_m]$ and $c \\doteq [c_1, ..., c_m]^T$, a dual to (\\ref{cpoapprox}) can be expressed as \\begin{equation} \\begin{aligned} \\max_{\\begin{subarray}{c} \\lambda \\geq 0 \\\\ \\nu \\succeq 0\\end{subarray}} \\frac{-1}{2\\lambda} \\left( g^T H^{-1} g - 2 r^T \\nu + \\nu^T S \\nu\\right) + \\nu^T c - \\frac{\\lambda \\delta}{2}, \\end{aligned} \\label{cpodual} \\end{equation} where $r\\doteq g^T H^{-1} B$, $S\\doteq B^T H^{-1} B$. This is a convex program in $m+1$ variables; when the number of constraints is small by comparison to the dimension of $\\theta$, this is much easier to solve than (\\ref{cpoapprox}). If $\\lambda^*, \\nu^*$ are a solution to the dual, the solution to the primal is",
+   "plain": "任意正定 H、可行 (11) 与正 λ、非负向量 ν。保持 (11) 的 xᵀHx/2≤δ 和 (12) 的 −λδ/2 同一个 δ。用相对参数位移。对负目标的拉格朗日函数取下确界，u=H⁻¹g，各 B_i 表示 H⁻¹b_i，合并二次项。照印 (12) 是 (11) 的对偶函数。一维 H=g=1，b=0，c=−1，δ=λ=1，ν=0。印值 −1，但位移 1 的拉格朗日值 −3/2，前者连下界都不是。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_43": {
+   "original": "Solving the dual for $\\lambda$: for any $A>0$, $B>0$, the problem \\begin{equation*} \\max_{\\lambda \\geq 0}  f(\\lambda) \\doteq -\\frac{1}{2} \\left(\\frac{A}{\\lambda} + B\\lambda\\right) \\end{equation*} has optimal point $\\lambda^* = \\sqrt{A / B}$ and optimal value $f(\\lambda^*) = -\\sqrt{AB}$.",
+   "plain": "任意 A>0、B>0。λ≥0 上的实数定义域 λ>0，零端发散。recLinear=−(A/λ+Bλ)/2。√(A/B) 取到最优，最优值 −√(AB)。正平方根代回并用非负平方比较所有正 λ。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_43",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_44": {
+   "original": "We can use this solution form to obtain the optimal point on each segment of the piecewise continuous dual function for $\\lambda$: \\begin{align*} & \\text{objective} && \\text{optimal point (before projection)} && \\text{optimal point (after projection)}\\\\ \\cline{1-6} & f_a(\\lambda) \\doteq \\frac{1}{2\\lambda} \\left(\\frac{r^2}{s} -q\\right) + \\frac{\\lambda}{2}\\left(\\frac{c^2}{s} - \\delta\\right) - \\frac{rc}{s}  && \\lambda_a \\doteq \\sqrt{\\frac{q - r^2 /s}{\\delta - c^2 /s}} && \\lambda_a^* = \\text{Proj}(\\lambda_a, \\Lambda_a)\\\\ & f_b(\\lambda) \\doteq -\\frac{1}{2} \\left(\\frac{q}{\\lambda}  +\\lambda \\delta\\right) && \\lambda_b \\doteq \\sqrt{\\frac{q}{\\delta}}  && \\lambda_b^* = \\text{Proj}(\\lambda_b, \\Lambda_b) \\end{align*} The optimization is completed by comparing $f_a(\\lambda_a^*)$ and $f_b(\\lambda_b^*)$: \\begin{equation*} \\lambda^* = \\left\\{ \\begin{array}{ll} \\lambda_a^* & f_a (\\lambda_a^*) \\geq f_b (\\lambda_b^*) \\\\ \\lambda_b^* & \\text{otherwise}. \\end{array}\\right. \\end{equation*}",
+   "plain": "严格可行的单约束问题，在平面相交且 s>0 的分支。保留投影所在集合，按证明段的大于等于择优，区别定理中的严格大于。先算两平方根再各自作最近点投影，按印刷规则选取 λ。所列两个投影存在且选得分段对偶最优点。二维 H=I，g=(1,1)，b=(1,0)，c=−1，δ=4，原点严格可行，两根式均正常，但 Λa 为空，无最近点。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_44",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_53": {
+   "original": "Experiment-specific parameters are as follows: \\begin{center} \\begin{tabular}{c|ccccc} Parameter & Point-Circle & Ant-Circle & Humanoid-Circle & Point-Gather & Ant-Gather\\\\ \\hline Batch size & 50,000 & 100,000 & 50,000  & 50,000 & 100,000\\\\ Rollout length & 50-65 & 500 & 1000 & 15  & 500 \\\\ Maximum constraint value $d$ & 5 & 10 & 10 & 0.1 & 0.2 \\\\ Failure prediction horizon $T$ & 5 & 20 & 20 & (N/A) & 20\\\\ Failure predictor SGD steps per itr & 25 & 25 & 25 & (N/A) & 10 \\\\ Predictor coeff $\\alpha$ & 1 & 1 & 1 & (N/A) & 0.01 \\\\ $\\lambda_C^{GAE}$ & 1 & 0.5 & 0.5 & 1 & 0.5 \\end{tabular} \\end{center} Note that these same parameters were used for all algorithms.",
+   "plain": "逐列检查五项环境设置的完整七行参数。rollout 范围用两个端点，三个 N/A 联合标为 none。比较正文奖金系数、Point 对应的 λ、长时域列和表中数值。短 Point Gather 列不用奖金，余列 α 如正文，约束 λ 在两列 Point 为 1、三列其他为 0.5。仅核实表中参数与文字分组，效果和各次实际运行另外说明。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_53",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

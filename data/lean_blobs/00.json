@@ -52733,6 +52733,60 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246.claim_11": {
+   "original": "Also of interest is the discounted future state distribution, $d^{\\pi}$, defined by $d^{\\pi} (s) = (1-\\gamma) \\sum_{t=0}^{\\infty} \\gamma^t P(s_t = s | \\pi)$. It allows us to compactly express the difference in performance between two policies $\\pi', \\pi$ as \\begin{equation} J(\\pi') - J(\\pi) = \\frac{1}{1-\\gamma} \\underset{\\begin{subarray}{c} s \\sim d^{\\pi'} \\\\ a \\sim \\pi' \\end{subarray}}{\\E} \\left[ A^{\\pi} (s,a) \\right], \\label{connection} \\end{equation} where by $a \\sim \\pi'$, we mean $a \\sim \\pi'(\\cdot |s)$, with explicit notation dropped to reduce clutter. For proof of (\\ref{connection}), see \\cite{Kakade2002} or Section \\ref{appendix} in the supplementary material.",
+   "plain": "任意两策略与旧策略值函数。γ∈[0,1)，按新占用、新动作。用新策略对旧值函数的平均单步残差表示优势均值。回报差等于该均值除以 1−γ。由 Bellman 方程和 (20) 相减，未替换为旧状态分布。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_12": {
+   "original": "The bounds we have given so far are in terms of the TV-divergence between policies, but trust region methods constrain the KL-divergence between policies, so bounds that connect performance to the KL-divergence are desirable. We make the connection through Pinsker's inequality \\cite{Csiszar1981}: for arbitrary distributions $p,q$, the TV-divergence and KL-divergence are related by $D_{TV} (p||q) \\leq \\sqrt{D_{KL} (p||q) /2}$. Combining this with Jensen's inequality, we obtain \\begin{align} \\underset{s \\sim d^{\\pi}}{\\E}\\left[D_{TV}(\\pi'||\\pi)[s]\\right] &\\leq \\underset{s \\sim d^{\\pi}}{\\E}\\left[\\sqrt{\\frac{1}{2} D_{KL}(\\pi'||\\pi)[s]}\\right] \\nonumber \\\\ &\\leq \\sqrt{\\frac{1}{2}  \\underset{s \\sim d^{\\pi}}{\\E}\\left[D_{KL}(\\pi'||\\pi)[s]\\right]} \\label{tvkl} \\end{align}",
+   "plain": "任意两策略，逐状态 KL 及平均值均允许正无穷。正占用状态出现新正旧零时两项 KL 比较值为顶元。0 log 0 取 0。用自然对数，先对每状态比较 TV 与 √(KL/2)，再比较平方根均值和均值平方根。平均 TV≤平均 √(KL/2)≤√(平均 KL/2)。以对数余项的二阶导非负证明标量界，再求和及用均方不等式。未将 Pinsker 作为假设。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_23": {
+   "original": "\\subsection{Tightening Constraints via Cost Shaping} Because of the various approximations between (\\ref{cpolopt}) and our practical algorithm, it is important to build a factor of safety into the algorithm to minimize the chance of constraint violations. To this end, we choose to constrain upper bounds on the original constraints, $C_i^+$, instead of the original constraints themselves. We do this by cost shaping: \\begin{equation} C_i^+ (s,a,s') = C_i (s,a,s') + \\Delta_i (s,a,s'), \\label{safetyfactor} \\end{equation} where $\\Delta_i : S \\times A \\times S \\to \\Realp{}$ correlates in some useful way with $C_i$. In our experiments, where we have only one constraint, we partition states into \\textit{safe states} and \\textit{unsafe states}, and the agent suffers a safety cost of $1$ for being in an unsafe state. We choose $\\Delta$ to be the probability of entering an unsafe state within a fixed time horizon, according to a learned model that is updated at each iteration. This choice confers the additional benefit of smoothing out sparse constraints. … For the Circle task, the exact geometry is illustrated in Figure \\ref{geom} in the supplementary material. Note that there are no physical walls: the agent only interacts with boundaries through the constraint costs. The reward and constraint cost functions are described in supplementary material (Section \\ref{envirosec}). In each of these tasks, we have only one constraint; we refer to it as $C$ and its upper bound from (\\ref{safetyfactor}) as $C^+$.",
+   "plain": "任意成本、逐点非负安全增量及平稳策略。折扣在 [0,1)，增量可以为零。按 (15) 直接相加，原成本和整形成本使用相同轨迹律。逐点及累计期望均为上界。此推论只依赖增量非负，不声称任意模型都能正确预测失败。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
