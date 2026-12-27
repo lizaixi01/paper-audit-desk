@@ -52437,6 +52437,38 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem D.1 (Appendix D.1, the linear-function-approximation extension) is false: in the Lean counterexample with one state, three actions, uniform behavior, target policy (1/8,3/4,1/8), feature (1,1,-1), and alpha_0=1/10, the printed numerator/denominator give threshold 0 so the stated condition holds, yet the CQL value is 7/32 while the true one-step value is 1/8. This is not merely a typo in the printed ratio, since the proof's claim that the projection penalty f(pi) is always nonnegative is itself false (the projection is oblique), so the intended linear-FA bound does not hold generally. However, D.1 is an appendix side result and does not feed into the tabular main Theorem 3.2, whose proof and main contribution are unaffected.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "venue": "neural information processing systems",
+      "year": 2020
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "gram 1 num 0 den 5/36 CQL 7/32 tabular 1/8\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\n# One state, deterministic self-loop, discount 1/2, Q^0=0. The normalized\n# discounted occupancy of this state is 1 and the first target is reward.\nbeta = [F(1,3)] * 3\npi = [F(1,8),F(3,4),F(1,8)]\nphi = [1,1,-1]\nreward = [1,0,0]\nalpha = F(1,10)\nassert sum(beta)==sum(pi)==1 and min(beta)>0 and min(pi)>=0\ndef dot(x,y):\n    return sum(a*b for a,b in zip(x,y))\ndef weight(x):\n    return [b*z for b,z in zip(beta,x)]\ndef minus(x,y):\n    return [a-b for a,b in zip(x,y)]\ngram = dot(phi,weight(phi))\nassert gram==1\ndef A(x):\n    return [f*dot(phi,x)/gram for f in phi]\ndelta = [(p-b)/b for p,b in zip(pi,beta)]\nnum = dot(beta,minus(A(reward),reward))\nden = dot(beta,A(weight(delta)))\nassert den!=0 and alpha>=max(0,num/den)\ntarget = minus(reward,[alpha*x for x in delta])\nhat = dot(pi,A(weight(target)))\ntrue = dot(pi,reward)\nprint('gram',gram,'num',num,'den',den,'CQL',hat,'tabular',true)\nprint('CONFIRMED' if hat>true else 'NOT CONFIRMED')\n"
+    },
+    "fact": "对附录 D 的线性近似定理，取单状态、三动作、均匀行为策略、目标策略 (1/8,3/4,1/8)、特征 (1,1,−1)、奖励 (1,0,0)、初值为零和 α₀ = 1/10，按分量求和得到阈值 0，第一步估计值 7/32 大于表格值 1/8。",
+    "at": "2026-12-27T05:54:19Z",
+    "passed": true,
+    "publish_at": "2026-12-27T05:54:19Z"
    }
   },
   "A9083.claim_2": {
