@@ -11622,13 +11622,26 @@
   "title": "Asynchronous Parallel Stochastic Gradient for Nonconvex Optimization",
   "year": 2015,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "Asynchronous parallel implementations of stochastic gradient (SG) have been broadly used in solving deep neural network and received many successes in practice recently. However, existing theories cannot explain their convergence and speedup properties, mainly due to the nonconvexity of most deep learning formulations and the asynchronous parallel mechanism. To fill the gaps in theory and provide theoretical supports, this paper studies two asynchronous parallel implementations of SG: one is on the computer network and the other is on the shared memory system. We establish an ergodic convergence rate $O(1/\\sqrt{K})$ for both algorithms and prove that the linear speedup is achievable if the number of workers is bounded by $\\sqrt{K}$ ($K$ is the total number of iterations). Our results generalize and improve existing analysis for convex minimization.",
   "note": "建议核查 v5 的 thm:conread。对一致读算法，在原文假设和带延迟的步长条件下，核对用 γ 加权的期望梯度范数平方平均界，尤其是含前 T 个步长平方和的噪声项及首尾下标约定。",
   "user": "lizaixi01",
   "issue": 10214,
-  "at": "2026-12-27T10:48:28Z"
+  "at": "2026-12-27T10:48:28Z",
+  "tries": 1,
+  "why": "这是有限维光滑非凸优化中的显式概率收敛界，所用欧氏空间、梯度、可测可积与独立性均可由 Mathlib 表达；常数步长推论避开原定理负下标步长约定，候选把算法 x₀ 对应推论 x₁。疑点：若延迟可依赖当前样本，原文未明示独立性或适应性时条件无偏性需另核。",
+  "claim": "在光滑非凸目标、无偏有界方差独立随机梯度及有界延迟下，取常数步长 γ=√(Δ/(MLKσ²)) 且 K≥4MLΔ(T+1)²/σ² 时，一致读异步并行 SGD 满足 min_{1≤k≤K}E‖∇f(x_k)‖² ≤ (1/K)∑_{k=1}^K E‖∇f(x_k)‖² ≤ 4√(ΔL/(MK))σ，其中 Δ=f(x_1)-f(x*)。",
+  "mathlib": [
+   "EuclideanSpace",
+   "Differentiable",
+   "IsMinOn",
+   "Real.sqrt",
+   "MeasureTheory.Measure",
+   "MeasureTheory.Integrable",
+   "ProbabilityTheory.iIndepFun",
+   "ProbabilityTheory.IdentDistrib"
+  ],
+  "decided_at": "2026-12-27T11:18:57Z"
  },
  {
   "id": "1705.07176",
@@ -11701,12 +11714,27 @@
   "title": "Distributed Constrained Optimization by Consensus-Based Primal-Dual Perturbation Method",
   "year": 2013,
   "field": "eess.SY",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "Various distributed optimization methods have been developed for solving problems which have simple local constraint sets and whose objective function is the sum of local cost functions of distributed agents in a network. Motivated by emerging applications in smart grid and distributed sparse regression, this paper studies distributed optimization methods for solving general problems which have a coupled global cost function and have inequality constraints. We consider a network scenario where each agent has no global knowledge and can access only its local mapping and constraint functions. To solve this problem in a distributed manner, we propose a consensus-based distributed primal-dual perturbation (PDP) algorithm. In the algorithm, agents employ the average consensus technique to estimate the global cost and constraint functions via exchanging messages with neighbors, and meanwhile use a local primal-dual perturbed subgradient method to approach a global optimum. The proposed PDP method not only can handle smooth inequality constraints but also non-smooth constraints such as some sparsity promoting constraints arising in sparse optimization. We prove that the proposed PDP algorithm converges to an optimal primal-dual solution of the original problem, under standard problem and network assumptions. Numerical results illustrating the performance of the proposed algorithm for a distributed demand response control problem in smart grid are also presented.",
   "note": "建议核查 v2 的 thm convergence。保留网络与函数假设、ρ₁ 上界以及正步长不增、和发散而平方和收敛的条件。核对算法 1 用梯度扰动点时，原变量的平均序列及各节点对偶序列分别收敛到原问题和对偶问题的最优解。",
   "user": "lizaixi01",
   "issue": 10218,
-  "at": "2026-12-27T10:49:16Z"
+  "at": "2026-12-27T10:49:16Z",
+  "tries": 1,
+  "why": "候选命题逐项保留了论文定理的函数、网络、步长与 ρ₁ 上界条件，并把结论写成加权平均原变量与各节点对偶变量收敛到同一原-对偶最优鞍点；所需有限维凸分析、梯度、投影、极限、可和性与有限图可达性均可在 Mathlib 中自包含表述，无缺失大块理论。",
+  "claim": "在凸性、Slater 条件、紧局部集、光滑/Lipschitz 梯度、时变双随机强连通网络及 ρ₁ 上界下，若正步长非增、和发散且平方和收敛，则算法 1 的加权平均原变量序列与各节点对偶序列分别收敛到原问题与对偶问题的最优解，并构成鞍点。",
+  "mathlib": [
+   "EuclideanSpace",
+   "ContDiff",
+   "ConvexOn",
+   "IsCompact",
+   "Summable",
+   "Antitone",
+   "Finset.range",
+   "Relation.ReflTransGen",
+   "Real.sqrt",
+   "Filter.Tendsto"
+  ],
+  "decided_at": "2026-12-27T11:18:57Z"
  }
 ]
