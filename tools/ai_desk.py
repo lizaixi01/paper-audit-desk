@@ -4334,6 +4334,14 @@ def _parallel_project(s, job, staged):
     return papers.pop() if len(papers) == 1 else None
 
 
+def _equiv_router(s, staged):
+    # 只点一篇也给它独立的工作线程，否则排在普通编译后面会挤掉编程和核验时间。
+    # 此时日常稿与接回的旧稿已经分批，不能让插队改变两批的先后。
+    if configured('pirten') and any(role == 'equiv' for role, _, _ in pirten.requested_projects()):
+        return lambda job: _parallel_project(s, job, staged)
+    return None
+
+
 def _run_jobs(jobs, runner, workers, expired, on_done=None, project_for=None):
     """普通工作沿用原并发。等价项目按论文串行派发，避免同一篇的任务同时排在会话锁前。"""
     ordinary, groups = deque(), {}
@@ -4466,9 +4474,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 partial_rs.extend(item if isinstance(item, list) else [item])
             write(out, payload(before, partial=True, results_override=partial_rs))
 
-        project_for = None
-        if name == 'second' and ask is None and configured('pirten') and pirten.slots() > 1:
-            project_for = lambda job: _parallel_project(s, job, staged_equivs)
+        project_for = _equiv_router(s, staged_equivs) if name == 'second' and ask is None else None
         rs_raw = _run_jobs(jobs, lambda j: one(*j), workers, expired, flush_partial, project_for)
         rs = [x for item in rs_raw for x in (item if isinstance(item, list) else [item])]
         if not rs:

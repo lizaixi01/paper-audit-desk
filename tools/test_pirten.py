@@ -58,14 +58,14 @@ class PirtenTests(unittest.TestCase):
                          'equiv:*:v1', 'equiv:2401.00002:v*', 'equiv:2401.00002:v2\nfoo'):
                 os.environ['PIRTEN_PROJECT'] = a + ',' + item
                 self.assertFalse(pirten.requested_projects())
-            os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(17))
+            os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(33))
             self.assertFalse(pirten.requested_projects())
             self.assertFalse(pirten.requested('equiv', '2401.00001', 'v1'))
 
     def test_project_ceiling_keeps_lower_limits_and_fails_closed_on_bad_values(self):
-        os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(16))
+        os.environ['PIRTEN_PROJECT'] = ','.join(f'equiv:2401.{n:05d}:v1' for n in range(32))
         for value, want in (('', 1), ('0', 1), ('-1', 1), ('invalid', 1), ('4', 4), ('8', 8),
-                            ('12', 12), ('16', 16), ('32', 16)):
+                            ('12', 12), ('16', 16), ('32', 32), ('33', 32), ('999', 32)):
             with self.subTest(value=value), patch.dict(os.environ, PIRTEN_SLOTS=value):
                 self.assertEqual(desk._provider_limit('pirten'), want)
 
@@ -83,12 +83,36 @@ class PirtenTests(unittest.TestCase):
         self.assertEqual(check(), (True, cid))
         self.assertFalse(pirten.permitted())
 
-    def test_sixteen_independent_clients_reuse_only_their_own_session(self):
-        papers = [f'2401.{n:05d}' for n in range(16)]
-        os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='16')
-        self.assertEqual(desk._provider_limit('pirten'), 16)
+    def test_single_named_equiv_can_start_beside_ordinary_work(self):
+        cid = 'A1.claim_1'
+        s = dict(claims={cid: dict(form='A1', paper='2401.00001')},
+                 forms={'A1': dict(version='v1'), 'A1s1': {}})
+        self.assertIsNone(desk._equiv_router(s, {}))  # 普通的 second 项目
+        os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1', PIRTEN_SLOTS='1')
+        jobs = [(desk.second_batch, s, ['other']), (desk.second, s, cid)]
+        gate = threading.Barrier(2, timeout=5)
+
+        def execute(job):
+            gate.wait()
+            return job[2]
+
+        with patch.object(desk, 'llm_equiv', return_value=True):
+            route = desk._equiv_router(s, {})
+            self.assertIsNotNone(route)
+            self.assertIsNone(route(jobs[0]))
+            self.assertEqual(route(jobs[1]), '2401.00001')
+            self.assertIsNone(desk._equiv_router(s, {cid: {}})(jobs[1]))
+            self.assertEqual(desk._run_jobs(jobs, execute, 1, lambda: False, project_for=route),
+                             [['other'], cid])
+        with patch.dict(os.environ, PIRTEN_API_KEY=''):
+            self.assertIsNone(desk._equiv_router(s, {}))
+
+    def test_thirty_two_independent_clients_reuse_only_their_own_session(self):
+        papers = [f'2401.{n:05d}' for n in range(32)]
+        os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='32')
+        self.assertEqual(desk._provider_limit('pirten'), 32)
         # 第一轮逐步放量。所有首轮完整返回后，续做仍可达到配置上限。
-        gate = threading.Barrier(16, timeout=10)
+        gate = threading.Barrier(32, timeout=10)
         paths, active, lock = {}, set(), threading.Lock()
 
         def cli(cmd, **kw):
@@ -125,9 +149,9 @@ class PirtenTests(unittest.TestCase):
             out = desk._run_jobs(jobs, execute, 3, lambda: False,
                                  project_for=lambda item: item.split('/')[0])
             self.assertEqual(out, jobs)
-            self.assertEqual(pirten.peak(), 16)
-            self.assertEqual(desk.CALLS['pirten_project'], 16)
-            self.assertEqual(desk.CALLS['pirten_resume'], 16)
+            self.assertEqual(pirten.peak(), 32)
+            self.assertEqual(desk.CALLS['pirten_project'], 32)
+            self.assertEqual(desk.CALLS['pirten_resume'], 32)
         self.assertTrue(all(not Path(path).exists() for path in paths.values()))
         self.assertEqual(pirten.peak(), 0)
 

@@ -15,7 +15,7 @@ import pirten_lean
 
 URL = 'https://api.pirten.com/v1'
 MODEL = 'gpt-6.3-astra'
-MAX_PROJECTS = 16
+MAX_PROJECTS = 32  # 只定义客户端支持的上限。账号可用并发仍由平台决定。
 SHANGHAI = timezone(timedelta(hours=8))
 
 
