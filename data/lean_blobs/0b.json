@@ -51798,6 +51798,39 @@
   "A9827.claim_1": {
    "original": "Completely monotonic functions on the infinite interval $(0,\\infty)$ have a characterization~\\cite[p.~161, Theorem~12b]{widder}: a function $f(t)$ defined on the infinite interval $(0,\\infty)$ is completely monotonic if and only if the integral\n\\begin{equation}\\label{berstein-1}\nf(t)=\\int_0^\\infty e^{-ts}\\td\\sigma(s)\n\\end{equation}\nconverges for $0<t<\\infty$, where $\\sigma(s)$ is nondecreasing.\nIn other words, a function $f(t)$ is completely monotonic on $(0,\\infty)$ if and only if it is a Laplace transform of a nondecreasing measure $\\sigma(s)$ on $(0,\\infty)$.",
    "plain": "第 6.1 节式 (6.1)。从 0 起积分时允许零点原子，完全单调等价于存在这样的非负测度，使每个正参数的拉普拉斯积分收敛且等于函数。对随后文字的严格开半轴解释，另证明充要条件是完全单调且在正无穷趋零。两种情形均保留，给出原点质量与极限的关系及常数 1 的检验。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9827,
+     "verdict": "problem",
+     "note": "In §6.1 around (6.1), the paper says a function on (0,∞) is completely monotonic iff it is a Laplace transform of a nondecreasing measure 'σ(s) on (0,∞)'. The Lean first branch instead allows a.e. s≥0, including an atom at 0, and then adds a second unprinted equivalence requiring Tendsto f atTop 0 for support a.e. s>0. This splits and corrects the printed condition rather than preserving it; for example constant f=1 exposes the endpoint discrepancy.",
+     "readback": "For every real function f, f is completely monotone on (0,∞)—all iterated derivatives exist there and (-1)^k f^(k)(t) ≥ 0 for every k and t>0—if and only if there is a positive measure σ supported a.e. on [0,∞) whose Laplace integral is integrable for every t>0 and equals f(t). Moreover, f is completely monotone and tends to 0 at +∞ if and only if such a measure can be chosen supported a.e. on (0,∞).",
+     "at": "2026-12-27T06:56:30Z",
+     "pair": {
+      "issue": 9877,
+      "at": "2026-12-26T16:27:58Z",
+      "verdict": "problem",
+      "readback": "For every real function f, f is completely monotone on (0,∞), meaning C^k there for every k and (-1)^k f^(k)(t) ≥ 0 for every k and t>0, if and only if there is a positive measure μ on ℝ such that for every t>0 the function s ↦ exp(-t s) is integrable over [0,∞) and f(t) equals its integral over [0,∞).",
+      "note": "In §6.1 around (6.1), the paper's paraphrase says 'a nondecreasing measure σ(s) on (0,∞)'. The Lean uses Set.Ici 0, so it integrates over [0,∞) and permits an atom at s=0; constant f=1 is thereby represented although it is not a Laplace transform supported on (0,∞). Thus it silently changes the printed open support to closed support, while the quantifiers, positivity of the measure, and integrability for every t>0 otherwise match.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "a74e9dc076dfff5ea880e171cf66058d98bc0b8b25ac311d2836b374c98f7cc3",
+      "binding": "7324fb21ecfce00f1be01a8efa368d9a39b3f9f22b1068a4cb4ea898b3a94696"
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -51818,48 +51851,6 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
-   },
-   "ai_pair": {
-    "key": "33125fa25700ec5116572f4c83003ec337155a978331e53996128d759f3ed813",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": false,
-      "hypotheses": false,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 9877,
-      "at": "2026-12-26T16:27:58Z",
-      "verdict": "problem",
-      "readback": "For every real function f, f is completely monotone on (0,∞), meaning C^k there for every k and (-1)^k f^(k)(t) ≥ 0 for every k and t>0, if and only if there is a positive measure μ on ℝ such that for every t>0 the function s ↦ exp(-t s) is integrable over [0,∞) and f(t) equals its integral over [0,∞).",
-      "note": "In §6.1 around (6.1), the paper's paraphrase says 'a nondecreasing measure σ(s) on (0,∞)'. The Lean uses Set.Ici 0, so it integrates over [0,∞) and permits an atom at s=0; constant f=1 is thereby represented although it is not a Laplace transform supported on (0,∞). Thus it silently changes the printed open support to closed support, while the quantifiers, positivity of the measure, and integrability for every t>0 otherwise match.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": false,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "note": "In §6.1 around (6.1), the paper says a function on (0,∞) is completely monotonic iff it is a Laplace transform of a nondecreasing measure 'σ(s) on (0,∞)'. The Lean first branch instead allows a.e. s≥0, including an atom at 0, and then adds a second unprinted equivalence requiring Tendsto f atTop 0 for support a.e. s>0. This splits and corrects the printed condition rather than preserving it; for example constant f=1 exposes the endpoint discrepancy.",
-     "readback": "For every real function f, f is completely monotone on (0,∞)—all iterated derivatives exist there and (-1)^k f^(k)(t) ≥ 0 for every k and t>0—if and only if there is a positive measure σ supported a.e. on [0,∞) whose Laplace integral is integrable for every t>0 and equals f(t). Moreover, f is completely monotone and tends to 0 at +∞ if and only if such a measure can be chosen supported a.e. on (0,∞).",
-     "pair_key": "33125fa25700ec5116572f4c83003ec337155a978331e53996128d759f3ed813",
-     "local_review": {
-      "provider": "codebuddy",
-      "model": "deepseek-v4.1-flash",
-      "key": "a74e9dc076dfff5ea880e171cf66058d98bc0b8b25ac311d2836b374c98f7cc3",
-      "binding": "7324fb21ecfce00f1be01a8efa368d9a39b3f9f22b1068a4cb4ea898b3a94696"
-     }
-    }
    }
   },
   "A2947s8.claim_1": {
