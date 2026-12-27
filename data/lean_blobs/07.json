@@ -48063,6 +48063,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 4.2 omits a finiteness/boundedness hypothesis: for n=2, X={e1,e2}, p_LP=1 and d_1=0, G^2_1(0)=0, so every a_1≥0 is feasible and 1+a_1 is unbounded, meaning the asserted maximum does not exist. This is a degenerate LP case in a preliminary Delsarte LP restatement; adding 'provided the maximum is finite' repairs it. The paper's main results on weight-9 mutually unbiased weighing matrices, including W_max(16,9)=15 and the smallest order 13, do not rely on this unbounded case and survive.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-025-01676-y",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "constraints [(Fraction(0, 1), Fraction(1, 1)), (Fraction(1, 1), Fraction(0, 1))] objective (Fraction(1, 1), Fraction(1, 1))\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\nfrom itertools import permutations\n\n# Lemma 4.2, n=2 and exactly one distance with p_LP=1.\nX = [(1,0), (0,1)]\ndef ip(x,y):\n    return sum(i*j for i,j in zip(x,y))\nassert all(ip(x,x)==1 for x in X)\nA = {ip(x,y) for x,y in permutations(X, 2)}\nassert A=={0}\n# G_1^2(x)=x. Along a=t, t>=0, check intercepts and slopes\n# to certify a ray for all t, not merely a large sample.\nd, = A\na = (F(0), F(1))\nconstraints = [a, (1+a[0]*d, a[1]*d)]  # a >= 0, 1+a*G_1^2(d) >= 0\nobjective = (1+a[0], a[1])\nray = all(intercept>=0 and slope>=0 for intercept,slope in constraints)\nprint('constraints',constraints,'objective',objective)\nprint('CONFIRMED' if ray and objective[1]>0 else 'NOT CONFIRMED')\n"
+    },
+    "fact": "按引理 4.2 取二维的两个标准基向量和 p_LP = 1，唯一的内积是 0。任意 a₁ ≥ 0 都可行，目标 1 + a₁ 没有有限最大值。",
+    "at": "2026-12-27T05:49:28Z",
+    "passed": true,
+    "publish_at": "2026-12-27T05:49:28Z"
    }
   },
   "A9181.claim_4": {
