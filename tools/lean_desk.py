@@ -1847,6 +1847,12 @@ def apply_ai(s, v, write=False):
             auto_miss = eq_obj.get('auto_only') and not eq_obj.get('ok') and not v.get('error')
             if auto_miss and info.get('auto_key') == auto_equiv_key(s, c):
                 return notes
+            # 只记录公共端点对原样请求的短期缓存命中。它不算尝试，不参与裁决。
+            miss = v.get('mcp_stuck')
+            if eq_obj.get('ok'):
+                info.pop('mcp_stuck', None)
+            elif v.get('existing') and v.get('input_key') and not auto_miss and not v.get('error') and recent_mcp_stuck(miss):
+                info['mcp_stuck'] = dict(key=miss['key'], at=miss['at'])
             eq_errs = [str(x)[:300] for x in ([v['error']] if v.get('error') else eq_obj.get('errors') or [])[:3]]
             eq_n = 0 if (transient(v.get('error')) or (not eq_obj.get('ok') and transient_errors(eq_errs))) else 1
             info['tries'] += eq_n
@@ -2476,6 +2482,13 @@ AUTO_EQUIV_VERSION = '1'
 
 def auto_equiv_key(s, c):
     return digest(AUTO_EQUIV_VERSION, review_key(s, c, 'auto_equiv'))
+
+
+def recent_mcp_stuck(miss):
+    """MaxLean 明确命中未解缓存后，最多四小时不重复发相同的 solve 请求。"""
+    return (isinstance(miss, dict) and isinstance(miss.get('key'), str)
+            and re.fullmatch('[0-9a-f]{64}', miss['key']) is not None
+            and 0 <= _hours_since(miss.get('at')) < 4)
 
 
 def equiv_retryable(s, c):

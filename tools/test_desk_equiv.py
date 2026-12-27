@@ -42,6 +42,99 @@ class EquivDrafts(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
+    @contextlib.contextmanager
+    def public_solver(self):
+        client = Mock(public_inline=True, concurrency=2)
+        client.try_tactic.return_value = dict(status='stuck', committed=False, cache_hit=True, neg_cache_hit=True)
+        failure = dict(ok=False, attempts=0, errors=['模型出错：没有可用的模型渠道'])
+        stamp = '2026-01-01T00:00:00Z'
+        with (patch.dict(os.environ, {drafts.VARIABLE: '[]'}),
+              patch.dict(desk.CALLS, {}, clear=True), ld.review_at(stamp),
+              patch.object(desk.ci, 'now', return_value=stamp),
+              patch.object(desk.maxlean_mcp, 'available', return_value=True),
+              patch.object(desk.maxlean_mcp, 'default_client', return_value=client),
+              patch.object(desk, '_try_auto_equiv', return_value=None),
+              patch.object(desk, '_build_solution_workspace', return_value=('theorem t : True := by sorry', ())),
+              patch.object(desk, 'equiv_chain', return_value=[]),
+              patch.object(desk, 'retry_chain', return_value=failure) as fallback):
+            yield client, fallback
+
+    def test_cached_miss_skips_only_unchanged_probe_and_never_slides(self):
+        with self.public_solver() as (client, fallback):
+            row = desk.second(self.s, self.cid)
+            self.assertFalse(row['equiv']['ok'])
+            ld.apply_ai(self.s, row)
+            info = self.c['ai_equiv']
+            self.assertEqual(info['tries'], 0)
+            self.assertEqual(info['mcp_stuck'], row['mcp_stuck'])
+            self.assertTrue(ld.equiv_retryable(self.s, self.c))
+            with ld.review_at('2026-01-01T03:59:59Z'):
+                repeated = desk.second(self.s, self.cid)
+                self.assertNotIn('mcp_stuck', repeated)
+                ld.apply_ai(self.s, repeated)
+            self.assertEqual(info['mcp_stuck']['at'], '2026-01-01T00:00:00Z')
+            self.assertEqual((client.try_tactic.call_count, fallback.call_count), (1, 2))
+            self.assertEqual((desk.CALLS['mcp_stuck_hit'], desk.CALLS['mcp_stuck_skip']), (1, 1))
+            with ld.review_at('2026-01-01T04:00:00Z'):
+                desk.second(self.s, self.cid)
+            with patch.object(desk, '_build_solution_workspace', return_value=('new stub by sorry', ())):
+                desk.second(self.s, self.cid)
+            with patch.dict(self.s['forms'][self.sid], version='v2'):
+                desk.second(self.s, self.cid)
+            self.assertEqual(client.try_tactic.call_count, 4)
+            with patch.dict(os.environ, {drafts.VARIABLE: json.dumps([self.row])}):
+                solved = desk.second(self.s, self.cid, check_sol=Mock(return_value=dict(ok=True)))
+            self.assertTrue(solved['equiv']['ok'])
+            ld.apply_ai(self.s, solved)
+            self.assertNotIn('mcp_stuck', info)
+            self.assertTrue(self.c['equiv'])
+
+    def test_only_explicit_clean_negative_cache_hit_can_defer_probe(self):
+        with self.public_solver() as (client, _):
+            tr = client.try_tactic.return_value
+            for change in [dict(status='timeout'), dict(neg_cache_hit=False), dict(cache_hit=False),
+                           dict(is_error=True), dict(fault=True), dict(errors=['network']), dict(code='partial')]:
+                with self.subTest(change), patch.dict(tr, change):
+                    self.assertNotIn('mcp_stuck', desk.second(self.s, self.cid))
+            client.try_tactic.side_effect = TimeoutError()
+            self.assertNotIn('mcp_stuck', desk.second(self.s, self.cid))
+            client.try_tactic.side_effect = None
+            for ctx in (patch.object(client, 'public_inline', False), patch.object(desk, 'llm_equiv', return_value=False)):
+                with ctx:
+                    misses = {}
+                    desk._mcp_try_solve_equiv_oneshot(self.s, self.cid, self.sid, '', None, misses)
+                    self.assertFalse(misses)
+            del self.s['forms'][self.sid]
+            misses = {}
+            desk._mcp_try_solve_equiv_oneshot(self.s, self.cid, self.sid, 'new', None, misses)
+            self.assertFalse(misses)
+
+    def test_batch_probe_keeps_misses_separate_and_ignores_stale_inputs(self):
+        with self.public_solver() as (client, _):
+            cid2, sid2 = 'A10.claim_2', 'A10s2'
+            self.s['claims'][cid2] = dict(self.c, id=cid2, equiv=[])
+            self.s['forms'][sid2] = dict(self.s['forms'][self.sid], id=sid2, second_of=cid2)
+            lean_check.module_path('Audit.' + sid2).write_text('def claim_1 : Prop := True')
+            rows = desk.equiv_batch(self.s, [self.cid, cid2])
+            self.assertNotEqual(rows[0]['mcp_stuck']['key'], rows[1]['mcp_stuck']['key'])
+            ld.apply_ai(self.s, rows[0])
+            self.s['forms'][sid2]['version'] = 'v2'
+            ld.apply_ai(self.s, rows[1])
+            self.assertNotIn('ai_equiv', self.s['claims'][cid2])
+            again = desk.equiv_batch(self.s, [self.cid, cid2])
+            self.assertEqual([r['claim'] for r in again if 'mcp_stuck' in r], [cid2])
+            self.assertEqual(client.try_tactic.call_count, 3)
+
+    def test_bad_or_future_miss_does_not_block(self):
+        with self.public_solver() as (client, _):
+            row = desk.second(self.s, self.cid)
+            for bad in [None, 'bad', {}, dict(key=3), dict(row['mcp_stuck'], at='2026-01-01T00:00:01Z'),
+                        dict(row['mcp_stuck'], at='?'), dict(row['mcp_stuck'], key='bad')]:
+                self.assertFalse(ld.recent_mcp_stuck(bad))
+                ld.apply_ai(self.s, dict(row, mcp_stuck=bad))
+                self.assertNotIn('mcp_stuck', self.c['ai_equiv'])
+            self.assertEqual(client.try_tactic.call_count, 1)
+
     def test_recheck_exact_goal_then_use_existing_recording(self):
         check = Mock(return_value=dict(ok=True))
         with patch.object(desk, '_run_equiv', side_effect=AssertionError('unexpected fallback')):
