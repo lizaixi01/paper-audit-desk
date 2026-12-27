@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import agents  # noqa: E402
 import judge_votes
 import desk_screen
+import desk_scope
 import ci  # noqa: E402
 from ci import equiv_module  # noqa: E402
 import desk  # noqa: E402
@@ -1135,7 +1136,7 @@ def open_gate_reviews(s):
     返回要发的评论。维护者 /freeze、AI 审过的老命题不动。"""
     notes = []
     for c in s['claims'].values():
-        if not gate_pending(c) or not confirmed(c, s):
+        if not (gate_pending(c) or desk_scope.pending(c)) or not confirmed(c, s):
             continue
         auto = [r for r in c.get('reports') or [] if r.get('auto')]
         if not auto:
@@ -1551,6 +1552,8 @@ def equiv_draft_key(s, c, source):
 
 
 def stale_peer_reply(s, v):
+    if v.get('kind') == 'judge' and desk_scope.pending(s['claims'].get(v.get('claim')) or {}):
+        return True   # 旧巡检的迟到定性不能越过刚打开的独立写法复核。
     if v.get('kind') == 'review' and 'pair_receipt' in v:
         import desk_pair
         return desk_pair.stale(s, v)
@@ -2309,6 +2312,11 @@ def apply_misformal(s, c, v, write=False):
     模型没给出明确结论的，下一轮再试（最多 ai_desk.TRIES 轮，之后留给维护者 /retire）。"""
     notes = []
     reviews = v.get('reviews') or []
+    if desk_scope.pending(c):
+        if v.get('review_key') != review_key(s, c, 'misformal'):
+            return notes
+        if not v.get('error') and not desk_scope.valid_reviews(reviews):
+            return notes
     # 取票后慢车道可能刚证完等价。写回时已确认的命题不能凭旧的一票作废，
     # 保留报告并让下一轮按最新状态取两票，这次不消耗重试次数。
     if not v.get('error') and len(reviews) == 1 and reviews[0].get('verdict') == 'problem' and confirmed(c, s):
@@ -2624,6 +2632,7 @@ def ai_record(out):
     all_results = [r for v in batches for r in v.get('results', [v])]
     had_results = bool(all_results)
     s, notes = state(), []
+    desk_scope.apply(s)  # 只接受快车道主分支管理端核对过的信号，先拦迟到的定性。
     all_results = [r for r in all_results if not stale_peer_reply(s, r)]
     released = legacy_claims(limits or {})
     if released:
@@ -3293,7 +3302,7 @@ def credits(s, mult=lambda paper: 1, recs=None):
         if c['status'] == 'retired':
             for r in c['reports']:
                 # 旧分：截止前被采纳的报告（没有时间的是更早的记录）；报自己的命题不加分
-                if (r['status'] == 'accepted' and r['user'].lower() != str(c.get('user', '')).lower()
+                if (r['status'] == 'accepted' and not r.get('scope_key') and r['user'].lower() != str(c.get('user', '')).lower()
                         and (r.get('at') or '') < ci.CORRECT_UNTIL):
                     once(once_rows, tagged(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
                                                 points=round(ci.CORRECT_POINTS * mult(c['paper']))), r))

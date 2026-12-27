@@ -35,6 +35,7 @@ import desk_peer
 import desk_pair
 import desk_screen
 import desk_judge
+import desk_scope
 import desk_draft
 import desk_equiv
 import second_reuse
@@ -4067,7 +4068,7 @@ def todo(s, limits=None):
     hunts = _cap_hunts(s, [c for c in claims if c['status'] == 'frozen' and not c.get('result') and not c.get('attached')
                            and c.get('user') != lean_desk.AI_USER and c['id'] not in sup and not (c.get('ai_hunt') or {}).get('holds')
                            and _retryable(c.get('ai_hunt'), HUNT_TRIES)]) if AI_HUNT else []
-    judges = [c for c in claims if lean_desk.confirmed(c, s) and not c.get('judge')
+    judges = [c for c in claims if lean_desk.confirmed(c, s) and not c.get('judge') and not desk_scope.pending(c)
               and (c.get('judge_tries', 0) < TRIES or lean_desk.transient(c.get('judge_error')))]
     judges += lean_desk.rejudge_todo(s, TRIES)   # 两档时代定的实质性问题、以前不一致按较轻记的：重新定性一次
     judges += lean_desk.recompute_todo(s, TRIES)   # 定性和版本已通过、上次重算没确认的：补跑重算，不再永久卡住
