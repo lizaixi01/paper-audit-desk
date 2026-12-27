@@ -3449,6 +3449,40 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 3 asserts that for every connected G and α ∈ [0,1], ρ(Aα(G)) ≥ ρ(Aα(P_n)) with equality iff G = P_n. At the boundary α = 1, A1(G) = D(G), so the spectral radius is the maximum degree; every cycle C_n (for example K3 when n = 3) has maximum degree 2 like P_n but is not a path, so the equality clause is false. The failure is confined to the endpoint α = 1 and does not affect the inequality or Theorem 1's Bethe-tree bound; restricting the equality statement to α < 1 repairs it.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2017.01.029",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "alpha = 1 K3 spectrum [2, 2, 2] P3 spectrum [1, 1, 2] isomorphic False\nCONFIRMED\n",
+     "script": "from itertools import permutations\n\nn = 3\nalpha = 1\npath = {(0, 1), (1, 2)}\ntriangle = path | {(0, 2)}\n\ndef adjacent(E, i, j):\n    return int((min(i, j), max(i, j)) in E)\n\ndef connected(E):\n    seen = {0}\n    for _ in range(n):\n        seen |= {j for i in seen for j in range(n) if adjacent(E, i, j)}\n    return len(seen) == n\n\ndef spectrum(E):\n    A = [[adjacent(E, i, j) for j in range(n)] for i in range(n)]\n    B = [[alpha * (i == j) * sum(A[i]) + (1-alpha) * A[i][j]\n          for j in range(n)] for i in range(n)]\n    assert all(B[i][j] == 0 for i in range(n) for j in range(n) if i != j)\n    return sorted(B[i][i] for i in range(n))\n\ndef iso(E, F):\n    return any(all(adjacent(E, i, j) == adjacent(F, p[i], p[j])\n                   for i in range(n) for j in range(n))\n               for p in permutations(range(n)))\n\nassert 0 <= alpha <= 1 and connected(triangle) and connected(path)\na, b = spectrum(triangle), spectrum(path)\nsame = iso(triangle, path)\nrho_a, rho_b = max(map(abs, a)), max(map(abs, b))\nprint(\"alpha =\", alpha, \"K3 spectrum\", a, \"P3 spectrum\", b, \"isomorphic\", same)\nprint(\"CONFIRMED\" if rho_a == rho_b and not same else \"NOT CONFIRMED\")\n"
+    },
+    "fact": "按论文定理 3，α=1 时三角形 K₃ 与路径 P₃ 的矩阵都退化为度对角矩阵，谱分别为 (2,2,2) 和 (1,1,2)，谱半径均为 2，但两图不同构。",
+    "at": "2026-12-27T17:01:26Z",
+    "passed": true,
+    "publish_at": "2026-12-27T17:01:26Z"
    }
   },
   "A2192.claim_8": {
@@ -6973,7 +7007,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, peer, strong, backup 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "45322b95cf2c9584ba10fae4eae64c9198c78a04e16eef3d5bea825be5dc41d3",
@@ -8163,7 +8197,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, strong 已熔断或冷却）"
     ]
    }
   },
@@ -9431,7 +9465,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, peer, strong, backup 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "707709cd5c6cd685e0766bcad2739c670593611bfadba30b5ce58e292e87782a",
@@ -10994,15 +11028,15 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong, peer, backup 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "4c09053f8bc7c481097c1795e7fa9f1f081154f798ef0a53ba6f0f92d459e157",
      "at": "2026-12-27T16:05:05Z"
     },
     "lsp_stuck": {
-     "key": "a04cdffa29fb3a317ab79fa1bbbdc799458b975afff6525435c98cdc573b310c",
-     "at": "2026-12-27T16:35:13Z"
+     "key": "f5ca982f843bedac79eb529745c4d400f3f7eb082009d9661c230d62fa767cab",
+     "at": "2026-12-27T16:52:13Z"
     }
    }
   },
@@ -21689,15 +21723,15 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong, peer, backup 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "58ebd899634f246d67201a7ba2cb733d20e33d964511dd2fae0a6f1166bb12b8",
      "at": "2026-12-27T15:52:31Z"
     },
     "lsp_stuck": {
-     "key": "3280dd1496496f57a7f4d63f2a17824d29990ca65e39dd4593186a89ede2b788",
-     "at": "2026-12-27T15:45:31Z"
+     "key": "11c26ab2d84eca9e0aea51e397d4409b548234e894f221c681f6d7241441f02c",
+     "at": "2026-12-27T16:50:02Z"
     }
    }
   },
@@ -24822,15 +24856,15 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong, peer, backup 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "d1843ae23e06a5d0eb113e407faf721118fdab9ec4477c1f035760c6009a0412",
      "at": "2026-12-27T16:03:21Z"
     },
     "lsp_stuck": {
-     "key": "f737a78fc577beb344ff9191111d5741d0425aa5112e7575cba437d63adfb33f",
-     "at": "2026-12-27T15:33:43Z"
+     "key": "aa70904f4c5d1872a7c5415df75048b1efeb895da457ca2190fe7bb2cc6524b1",
+     "at": "2026-12-27T16:50:53Z"
     }
    }
   },
@@ -32021,7 +32055,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, strong 已熔断或冷却）"
     ]
    }
   },
@@ -49043,15 +49077,15 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong, peer, backup 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "211134e22c3d2ab0b5f3939613cb3dd83c669760cf62890dd51f887ca2f78175",
      "at": "2026-12-27T15:53:12Z"
     },
     "lsp_stuck": {
-     "key": "10861553fd0c615d431d920998cf992d1e19bd9a4909aec6a576c792dd7c3aa9",
-     "at": "2026-12-27T15:33:02Z"
+     "key": "3d07556d3f2aaf0442d7bcf70e179ccfae07860c796e15248fa0edfbb28a6a4b",
+     "at": "2026-12-27T16:50:05Z"
     }
    }
   },
