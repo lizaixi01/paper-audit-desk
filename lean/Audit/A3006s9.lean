@@ -4,16 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3006s9
 
-def CactusValue (n k : ℕ) (v : ℕ) : Prop :=
-  ∃ s r : ℕ, s ≥ 1 ∧ 2 ≤ r ∧ r ≤ 2 * k ∧
-    n = (s - 1) * (2 * k - 1) + r ∧
-    v = (s - 1) * Nat.choose (2 * k) 2 + Nat.choose r 2
+def chooseTwo (m : ℕ) : ℕ :=
+  m * (m - 1) / 2
 
-def TuranTwoValue (n : ℕ) : ℕ :=
-  (n / 2) * (n - n / 2)
+def cactusFullBlocks (n k : ℕ) : ℕ :=
+  (n - 2) / (2 * k - 1)
+
+def cactusLastBlockSize (n k : ℕ) : ℕ :=
+  2 + (n - 2) % (2 * k - 1)
+
+def g (n k : ℕ) : ℕ :=
+  cactusFullBlocks n k * chooseTwo (2 * k) +
+    chooseTwo (cactusLastBlockSize n k)
+
+def turanTwoEdges (n : ℕ) : ℕ :=
+  n ^ 2 / 4
 
 def claim_1 : Prop :=
-  ∀ n k v : ℕ, 2 ≤ k → n > 4 * k - 1 →
-    CactusValue n k v → v < TuranTwoValue n
+  ∀ n k : ℕ, 5 ≤ 2 * k + 1 → 4 * k ≤ n →
+    g n k < turanTwoEdges n
 
 end Audit.A3006s9
