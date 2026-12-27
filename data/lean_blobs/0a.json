@@ -49592,6 +49592,52 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "9b665582e40155adb7291e33b0f8ebef0e45d9b661a1375d40a7fe8aff670048",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9864,
+      "at": "2026-12-26T16:15:48Z",
+      "verdict": "problem",
+      "readback": "There exists one real C>1 such that, for every natural n and k with 0<k and 2k<n and every intersecting family F of k-element subsets of Fin n, Δ(F)+C(|F|-Δ(F))≤binom(n-1,k-1), where Δ is the maximum degree over all n elements; moreover every real c>1 with this same universal property satisfies c≤C.",
+      "note": "Problem 1 in the Conclusion says 'Given an intersecting family ... for n > 2k' and asks for 'the largest possible C>1', so n and k are fixed when C is optimized. The Lean instead demands one C valid simultaneously for all n,k. That is impossible: the paper's own family F_1 (sets with |F∩[3]|≥2) at n=2k+1 gives threshold (binom(n-1,k-1)-Δ)/γ=k/(k-1), which tends to 1; hence no single C>1 satisfies all n,k.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "note": "第二版与原文有出入，需复查两版。Problem 1 in the Conclusion says 'Given an intersecting family ... for n > 2k' and asks for 'the largest possible C>1', so n and k are fixed when C is optimized. The Lean instead demands one C valid simultaneously for all n,k. That is impossible: the paper's own family F_1 (sets with |F∩[3]|≥2) at n=2k+1 gives threshold (binom(n-1,k-1)-Δ)/γ=k/(k-1), which tends to 1; hence no single C>1 satisfies all n,k.",
+     "readback": "For every natural n and k with 0<k and 2k<n, if k≥2 then there exists an inclusion-maximal intersecting family F of k-subsets of [n] whose diversity |F|-max_{i≤n}|F(i)| is positive, and for this F the real number (binom(n-1,k-1)-Δ(F))/γ(F) is the greatest C>1 for which Δ(G)+Cγ(G)≤binom(n-1,k-1) holds for every intersecting k-uniform family G on [n]; if k=1, the inequality holds for every real C.",
+     "pair_key": "9b665582e40155adb7291e33b0f8ebef0e45d9b661a1375d40a7fe8aff670048",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "c1320dc4d1cdf19c79a96006b50416e0c4f711575b6cac7030da81852b26c21f",
+      "binding": "8e6e06322851bd3c9304ecc0e627d05c366143b358cb7b5f786db7de62668edc",
+      "primary": {
+       "verdict": "ok",
+       "note": "In the Conclusion's Problem 1, the paper fixes 'k-sets of [n] for n > 2k' and asks for 'the largest possible C>1'. The Lean quantifies n,k first and captures the greatest admissible C separately for each fixed pair, using exactly Δ=max degree and γ=|F|-Δ. Requiring the maximizing family to be inclusion-maximal with positive diversity is equivalent: extending F cannot decrease γ and cannot increase (binom-Δ)/γ, while γ=0 imposes no condition on C. The k=1 clause handles the degenerate case where every intersecting family has γ=0 and all C work."
+      }
+     }
+    }
    }
   },
   "A3350s6.claim_1": {
