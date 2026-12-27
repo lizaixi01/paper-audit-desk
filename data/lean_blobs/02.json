@@ -52194,6 +52194,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample is the degenerate n=1 digraph with a self-loop: its outdegree is 1, forcing |U| ≥ 1, while every nonempty induced subgraph contains a loop and is not acyclic. The appendix proof of Theorem turan assumes a loopless/simple digraph when it uses P(i ∈ U)=1/(1+d_i^out), and its application in the proof of Theorem 2.1 has no self-loops because recovering sets exclude the vertex itself. Adding that hypothesis repairs the result for every use in the paper, so the main theorem (Theorem 3.1) is unaffected.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2014.2321280",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2014,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "largest induced acyclic subgraph 0 lower bound 1/2\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\nfrom itertools import permutations, combinations\n\nV = (0,)\nE = {(0,0)}\n# A finite directed graph is acyclic iff it admits a strict topological order.\ndef acyclic(U):\n    return any(all(order.index(x)<order.index(y) for x,y in E if x in U and y in U)\n               for order in permutations(U))\nn = len(V)\ntotal_outdegree = sum(sum((i,j) in E for j in V) for i in V)\nbound = F(n*n,n+total_outdegree)\nmaximum = max(k for k in range(n+1) for U in combinations(V,k) if acyclic(U))\nprint('largest induced acyclic subgraph',maximum,'lower bound',bound)\nprint('CONFIRMED' if maximum<bound else 'NOT CONFIRMED')\n"
+    },
+    "fact": "按附录的有向图定理，若允许单顶点带自环，代入的下界是 1/2，最大无环诱导子图只有 0 个顶点。",
+    "at": "2026-12-27T05:49:28Z",
+    "passed": true,
+    "publish_at": "2026-12-27T05:49:28Z"
    }
   },
   "A8969.claim_1": {
