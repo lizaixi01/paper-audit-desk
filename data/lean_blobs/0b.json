@@ -2795,6 +2795,30 @@
      "why": "该定理给出 D--NC 关于 K 与 k 的两种 O 渐近率，含任意 ξ、μ(W)、N 和算法迭代；准确表述需形式化通信预算、网络参数范围及多变量渐近量词，Mathlib 没有这些 D--NC 专用定义。另原文定理后证明文字称其为 Theorem 9，与该环境在连续编号下的 Theorem 8 不一致；按印刷环境编号记录为 Theorem 8，未擅自修正该交叉引用。"
     }
    ]
+  },
+  "A10234": {
+   "skipped": [
+    {
+     "label": "Table 1",
+     "why": "第 20 页四组各六行已逐格录入原文包。表中是特定 10000 次试验的经验拒绝率，未给各次随机样本、排列序列及判决日志。按印数重算人数不能证明当时的试验结果，能核实的 B 与 W 比较见第 47 项。"
+    },
+    {
+     "label": "Example 1",
+     "why": "例 1 的图 2–5 只给曲线和实验说明。t 边际没有唯一确定联合生成机制，ν=1,2 时不能直接用有限协方差指定 ρ。缺原始模拟数据及曲线接近、最优的定量准则，无法确定四条功效曲线的精确比较。"
+    },
+    {
+     "label": "Example 2",
+     "why": "例 2 第 21–23 页给出乘性噪声模型。图 6 未给各样本量四种检验的原始拒绝次数和随机输入，“明显优于”和“没有随样本量增加的功效”不能唯一解读为逐点严格不等式或总体单调性。"
+    },
+    {
+     "label": "Example 3",
+     "why": "例 3 第 22–24 页给出对数平方变换与样本量网格。图 7 没有提供精确拒绝次数或此次随机实现，也没有给出功效很好与表现不佳的数值边界。将图形趋势改写为全称功效差会超出印版。"
+    },
+    {
+     "label": "§3.2 scope of transfer",
+     "why": "第 17 页笼统指向第 2 节各性质。有限样本恒等式、总体独立判别和随机归一化后的弱极限所需对象不同，未指定总体目标、是否条件于样本协方差或极限如何缩放。明确的仿射不变性与权重替换分别按第 40、41 项处理。"
+    }
+   ]
   }
  },
  "claims": {
@@ -52150,6 +52174,46 @@
     "at": "2026-12-27T12:21:40Z",
     "module": "Audit.A10232",
     "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10234.claim_1": {
+   "original": "If 0 < α < 2, then for all x in ℝᵈ ∫_{ℝᵈ} (1 − cos⟨t,x⟩)/|t|_d^{d+α} dt = C(d,α)|x|^α, where C(d,α) = 2π^{d/2}Γ(1−α/2)/(α2^α Γ((d+α)/2)) and Γ(·) is the complete gamma function. The integrals at 0 and ∞ are meant in the principal value sense.",
+   "plain": "每个正整数 d、每个实 α、每一个 d 维向量 x。0<α<2，ε 从正侧趋零，ε≤‖t‖≤1/ε，包括 x=0。sing 的分母为 ‖t‖^(d+α)，dalpha 以完整 Gamma、二的 α 次方与 π 的 d/2 次方定义。环带上积分的极限等于 C(d,α)‖x‖^α。用高斯积分与 Gamma 积分证明全空间可积再取主值，原点取零不改积分。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10234.claim_16": {
+   "original": "If the weight function w(t,s) is integrable, and both X and Y have finite variance, then … lim_{ε→0} V²(εX,εY;w)/√(V²(εX;w)V²(εY;w)) = ρ²(X,Y). Thus for integrable w, if ρ = 0, then R_w can be arbitrarily close to zero even if X and Y are dependent.",
+   "plain": "任意一对有有限方差且 Pearson 有定义的实变量，任意正可测可积权。ε>0 从右趋零，两方差乘积为正，不补加频率矩条件。epsV 对同一 w 积分联合差的模平方，D 是自配对两积分之积，cprod 取中心乘积。缩放后分母为正，平方相关趋于 Pearson 平方，零相关而不独立时可任意接近零。原页 ρ 的标量定义域，不将某个有快速衰减的权当成一般权。"
+  },
+  "A10234.claim_19": {
+   "original": "If E(|X|_p + |Y|_q) = ∞ but E(|X|_p^α + |Y|_q^α) < ∞ for some 0 < α < 1, then one can apply V^(α) and R^(α) (see Section 3.1); otherwise one can apply a suitable transformation of (X,Y) into bounded random variables (X̃,Ỹ) such that X̃ and Ỹ are independent if and only if X and Y are independent.",
+   "plain": "全部可测向量，任一 0<α<1 有限 α 阶矩时及一般无矩条件时。包含一阶矩无限情形，无需假设一阶矩存在。powA 取 α 次频率权，boundedMap 为 x/(1+‖x‖)，expandMap 在像上逆回。分数阶交叉及自配对积分均存在，且存在保持独立性充要条件的有界变换。给出范数严格小于 1 的显式可测变换，正分母时取归一化，否则第 16 页令零。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-27T14:50:50Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_19",
     "agent": {
      "model": "unknown",
      "harness": "unknown",
