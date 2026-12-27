@@ -52,6 +52,16 @@ class AddScreened(unittest.TestCase):
         p.write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows) + extra, encoding='utf-8')
         return str(p)
 
+    def test_mathlib_hints_use_exact_known_names_only(self):
+        raw = ['Polynomial.coeff', 'Submodule.finrank', 'Function.iterate', 'Finset.insert', 'Finset.union']
+        canonical = ['AddMonoidAlgebra.coeff', 'Module.finrank', 'Nat.iterate', 'Insert.insert', 'Max.max']
+        names = set(raw + canonical)
+        self.assertEqual(add_screened.mathlib_hints(raw + canonical, names), canonical)
+        self.assertEqual(add_screened.mathlib_hints(raw, set(raw)), raw)
+        self.assertEqual(add_screened.mathlib_hints(raw, None), raw)
+        other = ['Other.Polynomial.coeff', 'Polynomial.coeff_zero', 'Finset.union_val_nd']
+        self.assertEqual(add_screened.mathlib_hints(other, names), other)
+
     def test_mathlib_index(self):
         names = add_screened.mathlib_names(self.root / 'ml' / 'Mathlib')
         for n in ('SimpleGraph.chromaticNumber', 'SimpleGraph.foo', 'Nat.bar', 'Nat.Prime', 'SimpleGraph'):

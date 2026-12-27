@@ -4070,6 +4070,9 @@ def screen(p, ask=None, names=None, *, saved=None):
     claim, why = str(v.get('claim') or '').strip()[:limit], str(v.get('why') or '').strip()[:limit]
     model = str(v.get('model') or '').strip()[:limit]
     ok = v.get('formalisable') is True and bool(ml) and bool(claim) and not missing
+    if ok and names:
+        import add_screened  # noqa: PLC0415
+        ml = add_screened.mathlib_hints(ml, names)
     if missing:
         why = 'Mathlib 里查不到：' + '、'.join(missing[:5]) + (f'。{why}' if why else '')
     tp = str(v.get('topic') or '').strip()

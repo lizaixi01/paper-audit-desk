@@ -31,6 +31,29 @@ DECL = re.compile(r'^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable
 NS = re.compile(r'^\s*(namespace|section|end)(?:\s+([^\s]+))?\s*$')
 
 
+# 锁定版 Mathlib 中有些旧名称只在注释或旧示例里出现，索引命中并不意味着 #check 能用。
+# 对应声明已经用 Lean 核过。仅更正通过初筛后的使用提示，不给查不到的名字放行。
+_HINT_NAMES = {
+    'Polynomial.coeff': 'AddMonoidAlgebra.coeff',  # Polynomial 是 AddMonoidAlgebra 的缩写
+    'Submodule.finrank': 'Module.finrank',
+    'Function.iterate': 'Nat.iterate',
+    'Finset.insert': 'Insert.insert',
+    'Finset.union': 'Max.max',  # Finset.sup_eq_union
+}
+
+
+def mathlib_hints(items, names):
+    """保留原答和原有审核条件，只显示当前索引中存在的精确替代名。"""
+    hints = []
+    for name in items:
+        replacement = _HINT_NAMES.get(name)
+        if replacement and names and replacement in names:
+            name = replacement
+        if name not in hints:
+            hints.append(name)
+    return hints
+
+
 def read_jsonl(path):
     rows, bad = [], 0
     for line in Path(path).read_text(encoding='utf-8').splitlines():
@@ -173,7 +196,8 @@ def add(a):
         row = dict(id=r['arxiv'], title=r.get('title') or '', year=s.get('year') or r.get('year'), field=s['primary'],
                    topic=s['topic'], citations=r.get('citations') or 0, citations_checked=bool(r.get('citations')),
                    why=str(j['claim']).strip()[:200], source='screened', added_by=a.by, added_at=ci.now(),
-                   lean_ready=dict(mathlib=[x.strip() for x in j['mathlib']], why=str(j['why']).strip()[:200]))
+                   lean_ready=dict(mathlib=mathlib_hints([x.strip() for x in j['mathlib']], names),
+                                   why=str(j['why']).strip()[:200]))
         spot = str(j.get('spotlight') or r.get('spotlight') or '').strip()[:80]
         if spot:
             row['spotlight'] = spot

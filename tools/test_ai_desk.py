@@ -1370,6 +1370,19 @@ class Screen(unittest.TestCase):
     def answer(self, **v):
         return lambda prompt: '```json\n' + json.dumps(v, ensure_ascii=False) + '\n```'
 
+    def test_canonical_hints_do_not_change_screen_decisions_or_receipts(self):
+        p = ci.load('proposals.json', [])[0]
+        raw = dict(formalisable=True, mathlib=['Polynomial.coeff'], claim='系数有界', why='多项式有系数', model='m')
+        known = {'Polynomial.coeff', 'AddMonoidAlgebra.coeff'}
+        r = ai_desk.screen(p, saved=raw, names=known)
+        self.assertTrue(r['ok'])
+        self.assertEqual(r['mathlib'], ['AddMonoidAlgebra.coeff'])
+        self.assertEqual(raw['mathlib'], ['Polynomial.coeff'])
+        absent = ai_desk.screen(p, saved=raw, names={'AddMonoidAlgebra.coeff'})
+        self.assertFalse(absent['ok'])
+        self.assertIn('Polynomial.coeff', absent['why'])
+        self.assertFalse(ai_desk.screen(p, saved=dict(raw, formalisable=False), names=known)['ok'])
+
     def test_formalisable_paper_goes_to_pool_with_note(self):
         p = ci.load('proposals.json', [])[0]
         r = ai_desk.screen(p, self.answer(formalisable=True, mathlib=['SimpleGraph', 'SimpleGraph.CliqueFree'],
