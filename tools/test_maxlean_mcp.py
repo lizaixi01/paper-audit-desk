@@ -150,6 +150,97 @@ class TestMaxLeanClient(unittest.TestCase):
         with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
             client.search(query='sq_nonneg', max_wait=0.1)
 
+    def test_public_startup_timeouts_back_off_once_per_burst_then_recover(self):
+        server = FakeMaxLeanServer(lambda *_: {'status': 'ok'})
+        send = mock.Mock(side_effect=urllib.error.URLError(TimeoutError('connect')))
+        c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', transport=send)
+        with mock.patch.object(maxlean_mcp.time, 'time', return_value=1000.) as now:
+            for _ in range(2):
+                with self.assertRaises(maxlean_mcp.MaxLeanError):
+                    c.call_tool('lean_try')
+                self.assertTrue(c.is_available())
+            for wait in (120, 240, 480, 480):
+                with self.assertRaisesRegex(maxlean_mcp.MaxLeanError, '超时'):
+                    c.call_tool('lean_try')
+                self.assertFalse(c.is_available())
+                # 已在途的另一条超时，不能把等待期翻倍。
+                c._startup_result('direct', 'timeout', False)
+                with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError) as err:
+                    c.call_tool('lean_check', max_wait=0)
+                self.assertEqual(err.exception.skip, 'cooldown')
+                now.return_value += wait - 1
+                self.assertFalse(c.is_available())
+                now.return_value += 1
+                self.assertTrue(c.is_available())
+            self.assertEqual(send.call_count, 6)
+            self.assertEqual(c.stats()['mcp_post_direct_timeout'], 6)
+            self.assertEqual(c.stats()['mcp_rpc_skip_cooldown'], 4)
+            send.side_effect = server
+            self.assertEqual(c.call_tool('lean_check')['status'], 'ok')
+            send.side_effect = TimeoutError()
+            for _ in range(3):
+                with self.assertRaises(maxlean_mcp.MaxLeanError):
+                    c.call_tool('lean_try')
+            self.assertTrue(c.is_available())
+
+    def test_startup_backoff_rechecks_waiters_before_sending(self):
+        send = mock.Mock()
+        c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='',
+                                       transport=send, concurrency=1)
+        acquire = c._sem.acquire
+
+        def delayed(**kwargs):
+            for _ in range(3):
+                c._startup_result('direct', 'timeout', False)
+            return acquire(**kwargs)
+
+        with mock.patch.object(c._sem, 'acquire', side_effect=delayed):
+            with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError) as err:
+                c.call_tool('lean_try')
+        self.assertEqual(err.exception.skip, 'cooldown')
+        send.assert_not_called()
+        self.assertTrue(c._sem.acquire(blocking=False))
+        c._sem.release()
+
+    def test_public_late_reply_clears_only_startup_backoff(self):
+        c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='',
+                                       transport=mock.Mock(side_effect=TimeoutError()))
+        for _ in range(3):
+            with self.assertRaises(maxlean_mcp.MaxLeanError):
+                c.call_tool('lean_search')
+        self.assertFalse(c.is_available())
+        c._startup_result('direct', 'reply', True)
+        self.assertTrue(c.is_available())
+        c.reset()
+        for _ in range(3):
+            c._startup_result('direct', 'timeout', False)
+        self.assertFalse(c.is_available())
+        with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
+            c._handle_http_error(_http_err(429, 'slow down'))
+        c._startup_result('direct', 'reply', True)
+        self.assertFalse(c.is_available())
+
+    def test_startup_backoff_excludes_deadlines_private_sessions_and_body_timeouts(self):
+        c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='')
+        for _ in range(3):
+            with self.assertRaises(TimeoutError):
+                c._raw_post({}, phase='direct', deadline=1)
+            c._startup_result('init', 'timeout', False)
+        self.assertTrue(c.is_available())
+        resp = mock.MagicMock()
+        resp.__enter__.return_value.read.side_effect = TimeoutError()
+        with mock.patch.object(c, '_opener') as op:
+            op.return_value.open.return_value = resp
+            for _ in range(3):
+                with self.assertRaises(maxlean_mcp.MaxLeanError):
+                    c.call_tool('lean_check')
+            self.assertEqual(c.stats()['mcp_post_direct_timeout'], 3)
+            self.assertTrue(c.is_available())
+        private = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='test')
+        for _ in range(3):
+            private._startup_result('direct', 'timeout', False)
+        self.assertTrue(private.is_available())
+
     def test_public_inline_preserves_identity_rate_limits_and_workspace_sessions(self):
         server = FakeMaxLeanServer(lambda name, args, headers: {'status': 'ok'}, sse=True)
         c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', user='desk-ai',

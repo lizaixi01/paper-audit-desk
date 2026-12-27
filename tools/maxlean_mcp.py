@@ -515,6 +515,8 @@ class MaxLeanClient:
         self._dead = False
         self._auth_error = ''
         self._cooldown_until = 0.0
+        self._startup_until = 0.0
+        self._startup_timeouts = 0
         self._consec_errors = 0
         self._stats = {}
 
@@ -538,6 +540,8 @@ class MaxLeanClient:
             self._dead = False
             self._auth_error = ''
             self._cooldown_until = 0.0
+            self._startup_until = 0.0
+            self._startup_timeouts = 0
             self._consec_errors = 0
             self._req_times.clear()
             self._stats.clear()
@@ -565,9 +569,28 @@ class MaxLeanClient:
         with self._lock:
             if self._dead:
                 return False
-            if self._cooldown_until > time.time():
+            if max(self._cooldown_until, self._startup_until) > time.time():
                 return False
         return True
+
+    def _startup_result(self, phase, outcome, reached):
+        """公共端点从未回过 HTTP 时，避免整轮检查都耗在连不上网的 runner 上。"""
+        if not self.public_inline:
+            return
+        with self._lock:
+            if self._startup_timeouts is None:
+                return
+            if reached:
+                # 并发中的迟到回复也能证明网络可用。不能清掉 429 等独立的退避时间。
+                self._startup_timeouts = None
+                self._startup_until = 0.0
+            elif phase == 'direct' and outcome == 'timeout':
+                now = time.time()
+                if now < self._startup_until:
+                    return  # 同一波在途请求不叠加冷却
+                self._startup_timeouts += 1
+                if self._startup_timeouts >= 3:
+                    self._startup_until = now + 120 * 2 ** min(self._startup_timeouts - 3, 2)
 
     @property
     def public_inline(self):
@@ -605,8 +628,9 @@ class MaxLeanClient:
             with self._lock:
                 if self._dead:
                     raise MaxLeanAuthError(self._auth_error or 'MaxLean MCP 已熔断', skip='disabled')
-                if self._cooldown_until > now:
-                    wait_s = self._cooldown_until - now
+                until = max(self._cooldown_until, self._startup_until)
+                if until > now:
+                    wait_s = until - now
                     if max_wait is not None and wait_s > max_wait:
                         raise MaxLeanRateLimitError(f'MaxLean MCP 冷却中（剩余 {wait_s:.1f}s）', skip='cooldown')
                 else:
@@ -638,9 +662,11 @@ class MaxLeanClient:
         if type(phase) is not str or phase not in _PHASES:
             raise ValueError('未知的 MaxLean 请求阶段')
         outcome = 'transport'
+        reached = False
         try:
             if self._transport is not None:
                 status, resp_hdrs, text = self._transport(url, raw, hdrs, req_timeout)
+                reached = True
                 if 400 <= _http_code(status) <= 599:
                     # 注入的离线传输与 urllib 采用相同的非成功响应处理。
                     raise urllib.error.HTTPError(url, status, '', resp_hdrs, io.BytesIO(text.encode()))
@@ -649,6 +675,7 @@ class MaxLeanClient:
             else:
                 req = urllib.request.Request(url, data=raw, headers=hdrs, method='POST')
                 with self._opener().open(req, timeout=req_timeout) as resp:
+                    reached = True
                     status = resp.status
                     out_sid = resp.headers.get('Mcp-Session-Id') or resp.headers.get('mcp-session-id')
                     text = resp.read().decode('utf-8', errors='replace')
@@ -660,6 +687,7 @@ class MaxLeanClient:
             return reply, out_sid, body
         except urllib.error.HTTPError as e:
             # 正文留给重试和熔断逻辑读，禁止把正文、地址和调用名带入统计。
+            reached = True
             code = _http_code(e.code)
             outcome = str(code) if code in _HTTP_CODES else 'http_other'
             raise
@@ -670,6 +698,7 @@ class MaxLeanClient:
             outcome = 'invalid'
             raise
         finally:
+            self._startup_result(phase, outcome, reached)
             self._outcome('mcp_post', f'mcp_post_{phase}_{outcome}')
 
     def _next_id(self):
@@ -781,6 +810,10 @@ class MaxLeanClient:
         if not self._sem.acquire(timeout=max(0.05, sem_wait)):
             raise MaxLeanRateLimitError('MaxLean 并发槽已满', skip='busy')
         try:
+            # 等并发槽时前一批可能刚刚超时。尚未发出的不再占用整段网络超时。
+            with self._lock:
+                if self._startup_until and self._startup_until > time.time():
+                    raise MaxLeanRateLimitError('MaxLean 连接超时冷却中', skip='cooldown')
             # 默认公共端点支持独立请求。工作区、已有会话、私有端点和带令牌的调用保留 MCP 握手。
             args = params.get('arguments', {}) if method == 'tools/call' else {}
             direct = (self.public_inline and method == 'tools/call'
