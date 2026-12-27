@@ -29,7 +29,7 @@ class PirtenTests(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         os.environ['PIRTEN_PROJECT'] = 'second:fixture:v1'
-        bridge = patch.object(pirten_lean, 'session', side_effect=lambda *_: nullcontext(('# local test', {})))
+        bridge = patch.object(pirten_lean, 'session', side_effect=lambda *_, **kw: nullcontext(('# local test', {})))
         bridge.start()
         self.addCleanup(bridge.stop)
         batch = pirten.coding_batch()
@@ -117,6 +117,7 @@ class PirtenTests(unittest.TestCase):
             self.assertEqual(homes[0], homes[1])
             self.assertEqual((desk.TOKENS['pirten']['prompt'], desk.TOKENS['pirten']['completion']), (22, 6))
             self.assertEqual((desk.CALLS['pirten_project'], desk.CALLS['pirten_resume']), (1, 1))
+            self.assertEqual([c.kwargs['resume'] for c in pirten_lean.session.call_args_list], [False, True])
         self.assertFalse(homes[0].exists())
         self.assertFalse(pirten.permitted())
         with self.assertRaisesRegex(RuntimeError, '指定的 Lean 编程项目'):

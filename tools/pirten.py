@@ -215,7 +215,7 @@ def complete(prompt, *, model, effort, timeout):
         if previous:
             argv.append(previous)
         try:
-            with pirten_lean.session(env, timeout, _task.get()[2]) as (extra, tools):
+            with pirten_lean.session(env, timeout, _task.get()[2], resume=bool(previous)) as (extra, tools):
                 if not extra:
                     raise RuntimeError('没有可用的模型渠道：Pirten 未能连接 Lean 检查工具')
                 (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')
