@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-27T02:11:52Z",
+  "last_checked": "2026-12-27T02:29:24Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-27T02:11:53Z",
+  "last_checked": "2026-12-27T02:29:25Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-27T02:11:53Z",
+  "last_checked": "2026-12-27T02:29:25Z",
   "pdf_failures": [
    403
   ]
@@ -9809,12 +9809,38 @@
   "title": "Tropical polyhedra are equivalent to mean payoff games",
   "year": 2009,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "We show that several decision problems originating from max-plus or tropical convexity are equivalent to zero-sum two player game problems. In particular, we set up an equivalence between the external representation of tropical convex sets and zero-sum stochastic games, in which tropical polyhedra correspond to deterministic games with finite action spaces. Then, we show that the winning initial positions can be determined from the associated tropical polyhedron. We obtain as a corollary a game theoretical proof of the fact that the tropical rank of a matrix, defined as the maximal size of a submatrix for which the optimal assignment problem has a unique solution, coincides with the maximal number of rows (or columns) of the matrix which are linearly independent in the tropical sense. Our proofs rely on techniques from non-linear Perron-Frobenius theory.",
   "note": "上次初筛遇到服务故障。建议核对 v3 中标签为 theo-reduce 的定理。若 A 的每一列至少有一个元素不是负无穷，则热带线性不等式组 Ax≤Bx 有不全为负无穷的解，当且仅当相应平均收益博弈中 Max 有至少一个获胜初始状态。获胜阈值是非负，允许零。原文这里不要求不等式的条数有限。",
   "user": "lizaixi01",
   "issue": 9914,
-  "at": "2026-12-26T18:30:31Z"
+  "at": "2026-12-26T18:30:31Z",
+  "tries": 1,
+  "why": "论文 theo-reduce 的证明正是该等价：系统可行对应 Collatz–Wielandt 值非负，引理保证某固定坐标的归一化迭代极限存在且等于该值，反向由非负坐标极限推出值非负；新写法保留固定坐标与零阈值，未把 max 与极限交换。",
+  "claim": "设 n>0，I 任意（可无限），A,B:I×Fin n→R∪{−∞}，且 A 每列有非 −∞ 元。则存在不全为 −∞ 的 x∈(R∪{−∞})^n 使 ∀i, max_j(A_ij+x_j)≤max_j(B_ij+x_j)，当且仅当存在固定坐标 j，使从零向量出发迭代 f(x)=A\\res(Bx) 有 lim_{k→∞} f^k(0)_j/k 存在且≥0。",
+  "mathlib": [
+   "EReal",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "Function.iterate",
+   "iSup",
+   "iInf",
+   "Real"
+  ],
+  "decided_at": "2026-12-27T02:27:58Z"
+ },
+ {
+  "id": "1105.4593",
+  "title": "Submodular Function Maximization via the Multilinear Relaxation and Contention Resolution Schemes",
+  "year": 2011,
+  "field": "cs.DM",
+  "status": "pending",
+  "topic": "graph",
+  "abstract": "We consider the problem of maximizing a non-negative submodular set function $f:2^N \\rightarrow \\mathbb{R}_+$ over a ground set $N$ subject to a variety of packing type constraints including (multiple) matroid constraints, knapsack constraints, and their intersections. In this paper we develop a general framework that allows us to derive a number of new results, in particular when $f$ may be a non-monotone function. Our algorithms are based on (approximately) maximizing the multilinear extension $F$ of $f$ over a polytope $P$ that represents the constraints, and then effectively rounding the fractional solution. Although this approach has been used quite successfully, it has been limited in some important ways. We overcome these limitations as follows. First, we give constant factor approximation algorithms to maximize $F$ over a down-closed polytope $P$ described by an efficient separation oracle. Previously this was known only for monotone functions. For non-monotone functions, a constant factor was known only when the polytope was either the intersection of a fixed number of knapsack constraints or a matroid polytope. Second, we show that contention resolution schemes are an effective way to round a fractional solution, even when $f$ is non-monotone. In particular, contention resolution schemes for different polytopes can be combined to handle the intersection of different constraints. Via LP duality we show that a contention resolution scheme for a constraint is related to the correlation gap of weighted rank functions of the constraint. This leads to an optimal contention resolution scheme for the matroid polytope. Our results provide a broadly applicable framework for maximizing linear and submodular functions subject to independence constraints. We give several illustrative examples. Contention resolution schemes may find other applications.",
+  "note": "v5 定理 thm:upperBoundCRSs。n≥1 个元素上的秩一均匀拟阵，0<b≤1，任一 (b,c) 平衡冲突消解方案都满足 c≤(1−(1−b/n)^n)/b。有限子集的独立抽样权重和条件输出分布可用 Finset 求和表示。在各坐标 b/n 处，输出期望大小至少 bc，至多为抽样非空概率。我已在本机用 Lean 验证此上界。",
+  "user": "lizaixi01",
+  "issue": 9930,
+  "at": "2026-12-27T02:29:51Z"
  }
 ]
