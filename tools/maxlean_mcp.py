@@ -23,12 +23,14 @@ import io
 import json
 import os
 import re
+import socket
 import sys
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from http import HTTPStatus
 from pathlib import Path
 
 DEFAULT_MCP_URL = 'https://www.u4249854.nyat.app:11392/mcp'
@@ -74,8 +76,53 @@ class _PostDeadline(TimeoutError):
     """拿到本地槽位后、真正发请求前，本轮时间已用完。"""
 
 
+_PHASES = ('init', 'direct', 'session')
+_SKIPS = ('disabled', 'cooldown', 'deadline', 'rpm', 'busy', 'session_full')
+_HTTP_CODES = (401, 403, 404, 429, 503)
+_RPC_OUTCOMES = {'reply', 'error_reply', 'invalid', 'failed', *('skip_' + reason for reason in _SKIPS)}
+_POST_OUTCOMES = {
+    phase + '_' + result
+    for phase in _PHASES
+    for result in ('reply', 'invalid', *map(str, _HTTP_CODES), 'http_other', 'timeout', 'transport')
+}
+
+
 def _timed_out(exc):
-    return isinstance(exc, TimeoutError) or isinstance(getattr(exc, 'reason', None), TimeoutError)
+    # Python 3.9 上 socket.timeout 还不是 TimeoutError 的别名。
+    timeouts = (TimeoutError, socket.timeout)
+    return isinstance(exc, timeouts) or isinstance(getattr(exc, 'reason', None), timeouts)
+
+
+def _http_code(status):
+    """urllib 可返回 HTTPStatus。只将合法的数字状态码写入诊断。"""
+    if type(status) in (int, HTTPStatus) and 100 <= status <= 599:
+        return int(status)
+    return 0
+
+
+def _reply_outcome(payload, status, sid, body):
+    """只分类，原样交还响应。错误回复算收到 POST 回复，不能算 RPC 成功。"""
+    if not 200 <= _http_code(status) < 300 or (sid is not None and not isinstance(sid, str)):
+        return 'invalid'
+    if not isinstance(body, dict) or body.get('jsonrpc', '2.0') != '2.0':
+        return 'invalid'
+    # 兼容不带信封的旧响应。带 JSON-RPC 信封时必须能对应本次请求。
+    if 'jsonrpc' in body or 'id' in body:
+        if type(body.get('id')) is not int or body['id'] != payload['id']:
+            return 'invalid'
+    if 'error' in body:
+        return 'error_reply' if 'result' not in body and isinstance(body['error'], dict) else 'invalid'
+    if 'result' not in body:
+        return 'invalid'
+    result = body['result']
+    if payload['method'] in ('initialize', 'tools/call', 'resources/read') and not isinstance(result, dict):
+        return 'invalid'
+    if isinstance(result, dict) and 'isError' in result:
+        if type(result['isError']) is not bool:
+            return 'invalid'
+        if result['isError']:
+            return 'error_reply'
+    return 'reply'
 
 
 class MaxLeanAuthError(MaxLeanError):
@@ -576,27 +623,6 @@ class MaxLeanClient:
                 raise MaxLeanRateLimitError(f'MaxLean 本地 RPM 配额已满（需等 {wait_s:.1f}s）', skip='rpm')
             time.sleep(min(wait_s, 1.0))
 
-    @contextlib.contextmanager
-    def _observe_post(self, phase):
-        # 已进入传输层的请求，包括首次失败后重试的每一次。这里不消费 HTTPError 的响应体。
-        if phase not in ('init', 'direct', 'session'):
-            raise ValueError('未知的 MaxLean 请求阶段')
-        outcome = 'transport'
-        try:
-            yield
-            outcome = 'reply'
-        except urllib.error.HTTPError as e:
-            outcome = str(e.code) if type(e.code) is int and e.code in (401, 403, 404, 429, 503) else 'http_other'
-            raise
-        except (TimeoutError, urllib.error.URLError) as e:
-            outcome = 'timeout' if _timed_out(e) else 'transport'
-            raise
-        except ValueError:
-            outcome = 'invalid'
-            raise
-        finally:
-            self._outcome('mcp_post', f'mcp_post_{phase}_{outcome}')
-
     def _raw_post(self, payload, sid=None, timeout=None, deadline=None, *, phase='session'):
         raw = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         if self.remote and len(raw) > MAX_PAYLOAD_BYTES:
@@ -609,19 +635,42 @@ class MaxLeanClient:
             req_timeout = min(req_timeout, max(5.0, left))
         url = self._request_url()
         hdrs = self._headers(sid)
-        with self._observe_post(phase):
+        if type(phase) is not str or phase not in _PHASES:
+            raise ValueError('未知的 MaxLean 请求阶段')
+        outcome = 'transport'
+        try:
             if self._transport is not None:
                 status, resp_hdrs, text = self._transport(url, raw, hdrs, req_timeout)
-                if 400 <= status <= 599:
+                if 400 <= _http_code(status) <= 599:
                     # 注入的离线传输与 urllib 采用相同的非成功响应处理。
                     raise urllib.error.HTTPError(url, status, '', resp_hdrs, io.BytesIO(text.encode()))
                 low = {str(k).lower(): v for k, v in (resp_hdrs or {}).items()}
-                return status, low.get('mcp-session-id'), parse_mcp_body(text)
-            req = urllib.request.Request(url, data=raw, headers=hdrs, method='POST')
-            with self._opener().open(req, timeout=req_timeout) as resp:
-                out_sid = resp.headers.get('Mcp-Session-Id') or resp.headers.get('mcp-session-id')
-                text = resp.read().decode('utf-8', errors='replace')
-                return resp.status, out_sid, parse_mcp_body(text)
+                out_sid = low.get('mcp-session-id')
+            else:
+                req = urllib.request.Request(url, data=raw, headers=hdrs, method='POST')
+                with self._opener().open(req, timeout=req_timeout) as resp:
+                    status = resp.status
+                    out_sid = resp.headers.get('Mcp-Session-Id') or resp.headers.get('mcp-session-id')
+                    text = resp.read().decode('utf-8', errors='replace')
+            outcome = 'invalid'
+            body = parse_mcp_body(text)
+            reply = _reply_outcome(payload, status, out_sid, body)
+            if reply != 'invalid':
+                outcome = 'reply'
+            return reply, out_sid, body
+        except urllib.error.HTTPError as e:
+            # 正文留给重试和熔断逻辑读，禁止把正文、地址和调用名带入统计。
+            code = _http_code(e.code)
+            outcome = str(code) if code in _HTTP_CODES else 'http_other'
+            raise
+        except (TimeoutError, socket.timeout, urllib.error.URLError) as e:
+            outcome = 'timeout' if _timed_out(e) else 'transport'
+            raise
+        except ValueError:
+            outcome = 'invalid'
+            raise
+        finally:
+            self._outcome('mcp_post', f'mcp_post_{phase}_{outcome}')
 
     def _next_id(self):
         with self._lock:
@@ -673,14 +722,15 @@ class MaxLeanClient:
                 retry_after = int(str(ra).strip())
         except Exception:  # noqa: BLE001
             pass
-        if e.code in (401, 403):
-            msg = f'HTTP {e.code}'
+        code = _http_code(e.code)
+        if code in (401, 403):
+            msg = f'HTTP {code}'
             with self._lock:
                 self._dead = True
                 self._auth_error = msg
             self._bump('mcp_failed')
             raise MaxLeanAuthError(msg) from None
-        if e.code == 429:
+        if code == 429:
             cool = max(5, retry_after or 30)
             full = session_request and 'sub_principal_limit_exceeded' in body
             with self._lock:
@@ -691,26 +741,23 @@ class MaxLeanClient:
                 self._bump('mcp_session_full')
             self._bump('mcp_failed')
             raise MaxLeanRateLimitError(f'HTTP 429 (cooldown {cool}s)' + (' 会话名额已满' if full else '')) from None
-        if e.code == 503:
+        if code == 503:
             cool = min(15, max(2, retry_after or 2))
             with self._lock:
                 self._cooldown_until = max(self._cooldown_until, time.time() + cool)
             self._bump('mcp_failed')
             raise MaxLeanRateLimitError(f'HTTP 503 (cooldown {cool}s)') from None
         self._bump('mcp_failed')
-        raise MaxLeanError(f'HTTP {e.code}') from None
+        raise MaxLeanError(f'HTTP {code}' if code else 'HTTP 响应状态码无效') from None
 
     def rpc(self, method, params, timeout=None, deadline=None, max_wait=2.0):
         """一次逻辑调用只记最终结局。reply 只说明拿到回复，不代表证明成立。"""
         outcome = 'failed'
         try:
-            body = self._rpc(method, params, timeout, deadline, max_wait)
-            result = body.get('result') if isinstance(body, dict) else None
-            error = (isinstance(body, dict) and 'error' in body) or (isinstance(result, dict) and result.get('isError'))
-            outcome = 'error_reply' if error else 'reply'
+            outcome, body = self._rpc(method, params, timeout, deadline, max_wait)
             return body
         except MaxLeanError as e:
-            if e.skip in ('disabled', 'cooldown', 'deadline', 'rpm', 'busy', 'session_full'):
+            if type(e.skip) is str and e.skip in _SKIPS:
                 outcome = 'skip_' + e.skip
             raise
         except TimeoutError:
@@ -741,13 +788,14 @@ class MaxLeanClient:
                     sid = None if direct else self._ensure_sid(
                         timeout=timeout or self.timeout, deadline=deadline, force=(attempt > 0 and self._sid is None))
                     payload = {'jsonrpc': '2.0', 'id': self._next_id(), 'method': method, 'params': params}
-                    _, out_sid, body = self._raw_post(payload, sid=sid or None, timeout=timeout, deadline=deadline,
-                                                       phase='direct' if direct else 'session')
+                    reply, out_sid, body = self._raw_post(
+                        payload, sid=sid or None, timeout=timeout, deadline=deadline,
+                        phase='direct' if direct else 'session')
                     with self._lock:
                         if out_sid and not direct:
                             self._sid = out_sid
                         self._consec_errors = 0
-                    return body
+                    return reply, body
                 except urllib.error.HTTPError as e:
                     if e.code == 404 and not direct and attempt == 0:
                         try:
@@ -1180,29 +1228,100 @@ def lookup_error_hints(errors, goals=None, client=None, session_id=None, file=No
     return hints
 
 
+def _is_count(value):
+    return type(value) is int and value >= 0
+
+
+def _merge_counts(calls, name, allowed, counts, issues):
+    """先核对单行的一个分母，避免不同分片的多报与漏报相抵。"""
+    key = 'mcp_' + name
+    prefix = key + '_'
+    fields = {k[len(prefix):]: v for k, v in calls.items() if k.startswith(prefix)}
+    if key not in calls and not fields:
+        return 0  # 稀疏快照，例如本地跳过时没有 post。
+
+    detail = {}
+    problems = set()
+    for label, value in fields.items():
+        if label not in allowed:
+            problems.add(name + '_unknown_outcome_rows')
+        elif not _is_count(value):
+            problems.add(name + '_invalid_outcome_rows')
+        elif value:
+            detail[label] = value
+    issues.update(sorted(problems))
+
+    total = calls.get(key)
+    known = sum(detail.values())
+    if not _is_count(total):
+        issues[name + ('_invalid_total_rows' if key in calls else '_missing_total_rows')] += 1
+        if known:
+            issues[name + '_unverified'] += known
+        return 0
+    if known > total:
+        # 无法判断哪个明细多报，整行这一组都不能归类。
+        issues[name + '_excess_rows'] += 1
+        issues[name + '_excess'] += known - total
+        if total:
+            issues[name + '_conflicting'] += total
+            counts['unknown'] += total
+    else:
+        counts.update(detail)
+        if known < total:
+            issues[name + '_short_rows'] += 1
+            issues[name + '_missing'] += total - known
+            counts['unknown'] += total - known
+    return total
+
+
 def outcomes(rows):
-    """只汇总已知计数。升级前只有工具名和 mcp_failed，无法倒推出失败原因。"""
-    rpc, posts = collections.Counter(), collections.Counter()
-    legacy = legacy_failed = full = observed = 0
-    for row in rows:
-        calls = row.get('calls') or {}
-        if not any(k in calls for k in ('mcp_rpc', 'mcp_post')):
-            legacy += int(any(k.startswith('mcp_') for k in calls))
-            legacy_failed += calls.get('mcp_failed', 0)
+    """合并互不重叠的快照或增量。total 只来自有效分母，含 unknown。
+
+    observed 统计至少有一个可信分母的行。issues 中 *_rows 按原因数行，可重叠。
+    unknown = *_missing（少报差额）+ *_conflicting（超报行的全部分母）。
+    *_unverified 是缺少可信分母的已知明细数，*_excess 是超出分母的明细数，
+    两者均不增加 total。重复的累计快照需上游先按分片取差量。
+    旧 mcp_failed 仅单列，不用它或工具次数推断结局。
+    """
+    rpc, posts, issues = collections.Counter(), collections.Counter(), collections.Counter()
+    rpc_total = post_total = legacy = legacy_failed = full = observed = 0
+    size = 0
+    for size, row in enumerate(rows, 1):
+        if not isinstance(row, dict) or not isinstance(row.get('calls'), dict):
+            issues['invalid_calls_rows'] += 1
             continue
-        observed += 1
-        full += calls.get('mcp_session_full', 0)
-        for key, n in calls.items():
-            if type(n) is not int or n <= 0:
-                continue
-            if re.fullmatch(r'mcp_rpc_(?:reply|error_reply|failed|skip_(?:disabled|cooldown|deadline|rpm|busy|session_full))', key):
-                rpc[key[8:]] += n
-            elif re.fullmatch(r'mcp_post_(?:init|direct|session)_(?:reply|401|403|404|429|503|http_other|timeout|transport|invalid)', key):
-                posts[key[9:]] += n
-    return dict(status='ok' if observed else 'no_details', rows=len(rows), observed=observed,
-                older_rows=legacy, older_failures=legacy_failed, session_full=full,
-                rpc=dict(total=sum(rpc.values()), outcomes=dict(rpc)),
-                posts=dict(total=sum(posts.values()), outcomes=dict(posts)))
+        calls = {k: v for k, v in row['calls'].items() if type(k) is str}
+        if len(calls) != len(row['calls']):
+            issues['invalid_key_rows'] += 1
+        failed = calls.get('mcp_failed', 0)
+        if not _is_count(failed):
+            issues['invalid_failed_rows'] += 1
+            failed = 0
+        if not any(k in ('mcp_rpc', 'mcp_post', 'mcp_session_full') or
+                   k.startswith(('mcp_rpc_', 'mcp_post_')) for k in calls):
+            legacy += int(any(k.startswith('mcp_') for k in calls))
+            legacy_failed += failed
+            continue
+
+        if any(_is_count(calls.get(key)) for key in ('mcp_rpc', 'mcp_post')):
+            observed += 1
+        session_full = calls.get('mcp_session_full', 0)
+        if _is_count(session_full):
+            full += session_full
+        else:
+            issues['invalid_session_full_rows'] += 1
+        rpc_total += _merge_counts(calls, 'rpc', _RPC_OUTCOMES, rpc, issues)
+        post_total += _merge_counts(calls, 'post', _POST_OUTCOMES, posts, issues)
+
+    result = dict(status='ok' if observed else 'no_details', rows=size, observed=observed,
+                  older_rows=legacy, older_failures=legacy_failed, session_full=full,
+                  rpc=dict(total=rpc_total, outcomes=dict(rpc)),
+                  posts=dict(total=post_total, outcomes=dict(posts)))
+    if issues:
+        result['issues'] = dict(issues)
+        if observed:
+            result['status'] = 'partial'
+    return result
 
 
 def main():
