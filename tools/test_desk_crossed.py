@@ -233,3 +233,99 @@ class ReplaceCopiedDraft(unittest.TestCase):
             self.assertFalse(repair.apply(self.s, bad))
         self.assertEqual(self.old, self.current.read_bytes())
         self.assertNotIn('second_corrected', self.c)
+
+    def mismatch(self):
+        self.c['result'].update(module='Sub.S17', kind='prove')
+        self.proof = lc.module_path('Sub.S17')
+        self.proof.write_text('theorem solution : True := trivial')
+        self.entry = dict(previous=repair._mismatch_key(self.s, self.c, self.f, self.b),
+                          location='Only the displayed upper bound', approved='')
+        for target, data in ((repair._PAPER_SHA, {self.c['paper']: desk_draft.sha(self.paper)}),
+                             (repair._REVIEWED_MISMATCHES, {self.cid: self.entry})):
+            p = patch.dict(target, data)
+            p.start()
+            self.addCleanup(p.stop)
+        self.row = repair.encode(self.s, self.cid, None, self.paper, self.text)
+        self.entry['approved'] = repair.digest(self.row)
+        self.configure([self.row])
+
+    def test_confirmed_mismatch_only_updates_the_reviewed_second(self):
+        self.mismatch()
+        # 没有可用于证明串稿的来源条目，两条路径的凭据不能混用。
+        self.twin.update(status='retired', equiv=[])
+        with self.assertRaises(ValueError):
+            repair.evidence(self.s, self.cid, self.other)
+        old = copy.deepcopy(self.s)
+        result = self.checked()
+        desk.apply_ai(self.s, result, write=False)
+        self.assertEqual(self.s, old)
+        self.assertEqual(self.current.read_bytes(), self.old)
+        desk.apply_ai(self.s, result, write=True)
+        self.assertIn('n ≤ n + 1', self.current.read_text())
+        self.assertEqual(self.c['second_corrected'], dict(at=self.f['at'], twin=None,
+                         previous=self.entry['previous'], verified_draft=self.entry['approved']))
+        self.assertNotIn('ai_equiv', self.c)
+        self.assertEqual(self.c['result'], old['claims'][self.cid]['result'])
+        self.assertEqual(self.c['status'], 'proved')
+        self.assertEqual(self.c['equiv'], [])
+        self.assertEqual(self.c['reviews'], [])
+        self.assertEqual(self.s['claims'][self.other], old['claims'][self.other])
+        self.assertFalse(repair.apply(self.s, result))
+
+    def test_mismatch_cannot_be_extended_to_another_paper_or_proof(self):
+        with self.assertRaises(ValueError):
+            repair.evidence(self.s, self.cid, None)
+        self.mismatch()
+        result = self.checked()
+        with self.assertRaises(ValueError):
+            repair.encode(self.s, self.cid, None, self.paper + ' changed', self.text)
+        with self.assertRaises(ValueError):
+            repair.encode(self.s, self.cid, None, self.paper, self.text.replace('bounded', 'invented'))
+        for item, change in [(self.c, dict(reviews=[dict(user='r')])), (self.c, dict(status='retired')),
+                             (self.c, dict(judge_held={'votes': [{}]})), (self.c, dict(ai_equiv={'held': {'vote': 1}})),
+                             (self.b, dict(original='other')), (self.b, dict(reviews=[{}])),
+                             (self.entry, dict(approved='stale')), (self.c['result'], dict(kind='refute'))]:
+            with self.subTest(change=change), patch.dict(item, change):
+                self.assertFalse(repair.apply(self.s, result))
+        for key in (self.cid, 'A10', 'A10s1', 'A10s1.claim_1'):
+            with patch.object(desk, 'load_duties', return_value={key: {}}):
+                self.assertFalse(repair.apply(self.s, result))
+        self.proof.write_text('changed proof')
+        self.assertFalse(repair.apply(self.s, result))
+        self.assertEqual(self.current.read_bytes(), self.old)
+
+    def test_different_valid_candidate_cannot_use_the_mismatch_approval(self):
+        self.mismatch()
+        result = self.checked()
+        altered = repair.encode(self.s, self.cid, None, self.paper, self.text.replace('n ≤ n + 1', 'n < n + 1'))
+        self.configure([altered])
+        with patch.object(lc, 'check_formalisation') as run:
+            self.assertFalse(ai.second(self.s, self.cid)['ok'])
+            run.assert_not_called()
+        self.assertFalse(repair.apply(self.s, dict(result, repair=repair.digest(altered))))
+        self.assertEqual(self.current.read_bytes(), self.old)
+
+    def test_verified_mismatch_cli_is_read_only_and_requires_the_reviewed_draft(self):
+        self.mismatch()
+        draft, out = self.root / 'draft', self.root / 'out'
+        args = [self.cid, '--verified-mismatch', '--draft', str(draft), '--out', str(out)]
+        with patch.object(desk, 'state', return_value=self.s), contextlib.redirect_stdout(io.StringIO()), \
+                patch.object(repair.desk_peer, 'request_codebuddy') as ask:
+            self.assertEqual(repair.main(args + ['--write']), 2)
+            self.assertFalse(out.exists())
+            draft.write_text(json.dumps({k: v for k, v in self.row.items() if k != 'repair'}))
+            self.assertEqual(repair.main(args), 0)
+            self.assertEqual(json.loads(out.read_text()), self.row)
+            self.assertEqual(repair.main(args), 2)
+            ask.assert_not_called()
+
+    def test_only_located_prompts_retain_the_printed_proof_steps(self):
+        paper = 'a' * 31000 + '\n' + r'\begin{proof}the requested step\end{proof}'
+        provider = repair.desk_peer.PROVIDER
+        standard = desk_draft.prompt(self.s, self.c, paper, provider)
+        located = desk_draft.prompt(self.s, self.c, paper, provider, location='Only the displayed upper bound')
+        self.assertNotIn('the requested step', standard)
+        self.assertIn('the requested step', located)
+        self.assertIn('Only the displayed upper bound', located)
+        for private in ('∀ a : ℕ, a ≤ a+1', '∀ k : ℕ, k ≠ k+1', 'equality case'):
+            self.assertNotIn(private, located)
