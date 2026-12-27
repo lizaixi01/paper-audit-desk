@@ -249,7 +249,8 @@ function launchBrowser(browserPath, debugPort, dir) {
   return child;
 }
 
-async function waitDebugger(port, timeout = 25000) {
+// 共享 runner 冷启动时 Chrome 可能还在初始化。只放宽启动探测，页面性能断言保持原值。
+async function waitDebugger(port, timeout = 60000) {
   const started = Date.now();
   let last = '无响应';
   while (Date.now() - started < timeout) {
@@ -258,7 +259,7 @@ async function waitDebugger(port, timeout = 25000) {
       throw new Error('浏览器提前退出，exitCode=' + browser.exitCode + '\n' + browserStderr.trim().slice(-2000));
     }
     try {
-      const res = await fetch('http://' + HOST + ':' + port + '/json/version', { signal: AbortSignal.timeout(1500) });
+      const res = await fetch('http://' + HOST + ':' + port + '/json/version', { signal: AbortSignal.timeout(5000) });
       if (res.ok) return await res.json();
       last = 'HTTP ' + res.status;
     } catch (e) {
@@ -410,6 +411,14 @@ async function waitFor(label, fn, timeout = NAV_TIMEOUT) {
 
 async function goUrl(url) {
   await cdp.send('Page.navigate', { url });
+}
+
+async function clearPreviewData(storageTypes) {
+  // Page.navigate 返回时，旧页面可能仍在写入 IndexedDB。离开页面后再清理本次临时预览站，
+  // 避免在即将销毁的执行环境里等待 Promise，也不要把 deleteDatabase 的 blocked 当成功。
+  await goUrl('about:blank');
+  await waitFor('退出预览页', () => evaluate("location.href === 'about:blank' && document.readyState === 'complete'"));
+  await cdp.send('Storage.clearDataForOrigin', { origin: new URL(appUrl).origin, storageTypes });
 }
 
 async function goPath(path, readyExpression, label) {
@@ -2983,13 +2992,7 @@ async function suiteInline() {
     });
     check('正文前的压缩内容不超过 16 KiB，镜像预加载与动态模块共用网址',
       prefixes.every(row => row.bytes <= 16 * 1024 && row.mapped), prefixes);
-    await goUrl(appUrl + 'results');
-    await evaluate(`(async () => {
-      for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
-      for (const k of await caches.keys()) await caches.delete(k);
-      await new Promise(resolve => { const q = indexedDB.deleteDatabase('paper-audit-desk-data'); q.onsuccess = q.onerror = q.onblocked = () => resolve(true); });
-      return true;
-    })()`);
+    await clearPreviewData('service_workers,cache_storage,indexeddb');
     await cdp.send('Network.setBlockedURLs', { urls: [...BLOCK_EXTERNAL, '*/data/*'] });
     for (const [path, ready, name] of [
       ['', READY_HOME, '首页'],
@@ -3675,7 +3678,7 @@ async function suiteBulletin() {
     })()`;
     try {
       // 本机存的旧数据也清掉，等于第一次来。
-      await evaluate("new Promise(ok => { const q = indexedDB.deleteDatabase('paper-audit-desk-data'); q.onsuccess = q.onerror = q.onblocked = () => ok(true); })");
+      await clearPreviewData('indexeddb');
       await goUrl(appUrl + 'join');
       await waitFor('加入页顶栏就绪', () => evaluate("!!document.querySelector('header [data-open-bulletin]') && !!window.__net"), NAV_TIMEOUT);
       const ms = await evaluate(CLICK_TIMED);
