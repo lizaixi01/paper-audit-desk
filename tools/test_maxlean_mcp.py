@@ -804,6 +804,12 @@ class TestLeanCheckMaxLeanBackend(unittest.TestCase):
         seen_codes = []
 
         def handler(name, args, hdrs):
+            if name == 'lean_check':
+                self.assertTrue(args['code'].startswith(seen_codes[-1]))
+                self.assertNotIn('checkNonVacuousEquiv', seen_codes[-1])
+                seen_codes.append(args['code'])
+                return dict(status='ok', error_count=0, sorry_count=0, errors=[],
+                            info_messages=[dict(message=args['code'].split('Lean.logInfo "')[-1].split('"')[0])])
             self.assertEqual(name, 'lean_verify')
             self.assertEqual(args['mode'], 'certify')
             self.assertFalse(args['allow_native_decide'])
@@ -826,7 +832,7 @@ class TestLeanCheckMaxLeanBackend(unittest.TestCase):
             r_form = lean_check.check_formalisation('10', 'import Mathlib\ndef claim_1 : Prop := True\n', ['claim_1'])
             self.assertTrue(r_form['ok'])
             self.assertTrue(lean_check.module_path('Audit.A10').exists())
-            self.assertIn('_desk_prop_', seen_codes[-1])
+            self.assertIn('#check (Audit.A10.claim_1 : Prop)', seen_codes[-1])
 
             # 3. 证明校验自动内联 Audit.A10 并用 _desk_goal_check 核对目标类型
             sol_src = 'import Mathlib\nimport Audit.A10\ntheorem solution : Audit.A10.claim_1 := by trivial\n'
@@ -841,6 +847,8 @@ class TestLeanCheckMaxLeanBackend(unittest.TestCase):
                 ('10s2', 'import Mathlib\ndef claim_1 : Prop := True\n', ['claim_1']),
             ])
             self.assertTrue(r_fb['ok'])
+            self.assertIn('#check (Audit.A10s1.claim_1 : Prop)', seen_codes[-1])
+            self.assertIn('#check (Audit.A10s2.claim_1 : Prop)', seen_codes[-1])
             self.assertTrue(lean_check.module_path('Audit.A10s1').exists())
             r_sb = lean_check.check_solutions_batch([
                 ('10s1', 'Audit.A10.claim_1 ↔ Audit.A10s1.claim_1',
@@ -860,6 +868,43 @@ class TestLeanCheckMaxLeanBackend(unittest.TestCase):
             )
             self.assertFalse(r_leak['ok'])
             self.assertEqual(len(seen_codes), before_n)
+
+    def test_strict_proof_and_nonvacuity_receipts_are_both_required(self):
+        client = mock.Mock()
+        client.verify.return_value = dict(status='VERIFIED', axioms=['propext'])
+        meta = dict(status='ok', error_count=0, sorry_count=0, errors=[])
+        markers = []
+        def receipt(**kwargs):
+            text = kwargs['code']
+            self.assertIn('\n  Lean.logInfo "', text)
+            tag = text.split('Lean.logInfo "')[-1].split('"')[0]
+            markers.append(tag)
+            return dict(dict(meta, info_messages=[dict(message=tag)]), **extra)
+        target = [('Sub.S27s1', 'Sub.S27s1.solution')]
+        with mock.patch.object(maxlean_mcp, 'default_client', return_value=client):
+            for extra, expected_ok, expected_fault in [
+                ({}, True, False), (dict(info_messages=[]), False, True),
+                (dict(status='timeout'), False, True), (dict(sorry_count=1), False, True),
+                (dict(error_count=1, errors=[dict(message='空洞等价（未使用前提）')]), False, False),
+            ]:
+                client.check.side_effect = receipt
+                result = lean_check._mcp_verify_code('import Mathlib', equiv_targets=target, deadline=42)
+                self.assertEqual((result[0], result[2]), (expected_ok, expected_fault))
+                self.assertEqual(client.verify.call_args.kwargs['deadline'], 42)
+                self.assertEqual(client.check.call_args.kwargs['deadline'], 42)
+                self.assertIn(lean_check.EQUIV_AUDIT_DONE, client.check.call_args.kwargs['code'])
+            first = client.check.call_args.kwargs['code'].splitlines()[1]
+            self.assertTrue(first.startswith('section DeskEq'))
+            extra = dict(info_messages=[dict(message=markers[0])])
+            stale = lean_check._mcp_verify_code('import Mathlib\n-- new proof', equiv_targets=target)
+            self.assertFalse(stale[0])
+            self.assertTrue(stale[2])
+            self.assertNotEqual(first, client.check.call_args.kwargs['code'].splitlines()[1])
+            self.assertNotEqual(markers[0], markers[-1])
+            client.check.reset_mock()
+            client.verify.return_value = dict(status='INVALID', error_count=1)
+            self.assertFalse(lean_check._mcp_verify_code('import Mathlib\n-- invalid', equiv_targets=target)[0])
+            client.check.assert_not_called()
 
     def test_maxlean_backend_rejects_custom_axioms_and_marks_fault_on_network_error(self):
         def bad_axiom_handler(name, args, hdrs):
