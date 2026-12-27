@@ -19183,7 +19183,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "069bfaba8d5a1353d7a88c878f721c7a26244144279cd7e5723e807eb1c74030",
@@ -53123,6 +53123,82 @@
   "A10234.claim_4": {
    "original": "If E(|X|_p + |Y|_q) < ∞, then almost surely, lim_{n→∞} R²_n(𝐗,𝐘) = R²(X,Y).",
    "plain": "任意有限一阶矩向量及其任意独立同分布成对样本序列。n 趋于无穷，总体和样本的距离方差乘积为零时均取零。scaled 和 popR2 均用平方协方差除以两个平方方差乘积的平方根。样本 Rₙ² 几乎必然趋于 R²。常向量合法，需单独处理零分母，不能直接用正分母连续性。"
+  },
+  "A10236.claim_8": {
+   "original": "{\\em (Moderate deviation).} Let $\\xi_1,\\cdots,\\xi_n$ be i.i.d. $\\chi_1^2$-distributed random variables. Then, \\begin{itemize} \\item[(i)] for any $\\varepsilon>0$, we have \\begin{equation} \\label{004} P\\left(n^{-1} ({\\xi_1+\\cdots+\\xi_n})>1+\\varepsilon\\right)\\leq e^{-A_\\varepsilon n}, \\end{equation} where $A_\\varepsilon=\\left[\\varepsilon - \\log ( 1 + \\varepsilon) \\right]/2>0$. \\item[(ii)] for any $\\varepsilon\\in\\left(0,1\\right)$, we have \\begin{equation} \\label{005} P\\left(n^{-1} ({\\xi_1+\\cdots+\\xi_n}) <1-\\varepsilon\\right)\\leq e^{-B_\\varepsilon n}, \\end{equation} where $B_\\varepsilon=\\left[-\\varepsilon  - \\log (1 - \\varepsilon) \\right]/2>0$. \\end{itemize}",
+   "plain": "任意 n>0 及 n 个独立 χ²₁ 变量。上尾 ε>0，下尾 0<ε<1，两个事件均为严格不等。变量由独立标准正态平方表示，统计量为算术平均。上、下尾分别至多 exp(−An)、exp(−Bn)，A=(ε−log(1+ε))/2、B=(−ε−log(1−ε))/2 且均正。没有将下尾扩大到 ε≥1，也没有用极限正态近似。"
+  },
+  "A10236.claim_29": {
+   "original": "The computational cost of correlation learning or SIS is that of multiplying a $p\\times n$ matrix with an $n$-vector plus getting the largest $d$ components of a $p$-vector, so SIS has computational complexity $O(np)$.",
+   "plain": "任意 n≥1、p>n 且保留 d≤n。常数和阈值独立于三个维数。按每列 n 次乘和 n−1 次加、一次取绝对值，逐次扫描未选项取最大值。存在统一上界 Cnp，C=4 可行。计数针对正文缩到 n 以下的选择过程，非全排序开销。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-27T15:42:08Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_29",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10236.claim_52": {
+   "original": "could directly use $w_1,\\ w_2$ and $w_3$ as the input variables in a linear regression model, but a better way of model selection in this case is to use less correlated predictors such as $(w_1, w_2-w_1, w_3-w_2)^T$, which is a linear transformation of $(w_1, w_2, w_3)^T$ that specifies the changes of the weights instead of the weights",
+   "plain": "任意三次实值测量组成的向量。保留第一次测量，随后取相邻差。用实线性同构表达，逆为累积和。变换等于 (w₁,w₂−w₁,w₃−w₂) 且可逆。不将例子里建议的较低相关性写成对所有联合律成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-27T15:42:08Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_52",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10236.claim_62": {
+   "original": "As seen later, $\\kappa$ controls the rate of probability error in recovering the true sparse model. Although $b =\\min_{i\\in\\mathcal{M}_{*}}|\\cov(\\beta_{i}^{-1}Y,X_i)|$ is assumed here to be bounded away from zero, our asymptotic study applies as well to the case where $b $ tends to zero as $n\\rightarrow\\infty$. In particular, when the variables in ${\\cal M}_*$ are uncorrelated, $b = 1$. This condition rules out the situation in which an",
+   "plain": "任意总体协方差及非空支撑的系数向量。对角线为一，活跃列之间两两不相关，误差与列独立。协方差 Cβ 的第 i 项除 βᵢ 后取绝对值，以 IsLeast 表示最小值。活跃指标上的最小值恰为一。允许非活跃变量相关，不在零系数上取倒数。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-27T15:42:08Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_62",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10236.claim_64": {
+   "original": "The above theorem reveals that when the tuning parameters are chosen appropriately, with an overwhelming probability the submodel $\\mathcal{M}^{1}_{\\delta, \\lambda}$ will contain the true model $\\mathcal{M}_{*}$ and its size is an order $n^\\theta$ (for some $\\theta > 0$) lower than the original one. This property stimulated",
+   "plain": "任意最终 p>n 的维数列及 q=1−2κ−τ∈(0,1]。存在 0<θ<q 及最终取值在零一之间的 δ，满足 δn^q→∞。按 appropriately 取可行调参示例 δ=n^(−θ) 并保留取整。首轮 d≤p/n^θ<d+1，给出正文所称的幂次降维。保留概率另由 T2 陈述，未把恰当选参的存在改为全称。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-27T15:42:08Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_64",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
