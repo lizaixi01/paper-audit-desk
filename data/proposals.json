@@ -12619,26 +12619,55 @@
   "title": "Weak convergence on Douglas-Rachford method",
   "year": 2010,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We prove that the sequences generate by the Douglas-Rachford method converge weakly to a solution of the inclusion problem",
   "note": "建议核对 v1 的 Douglas–Rachford 弱收敛定理。实 Hilbert 空间中 A、B 极大单调，零点包含问题有解，步长固定为正，两个子步的误差上界各自可求和。算法生成的 (xₖ,bₖ)、(yₖ,aₖ) 分别弱收敛到 (x̄,b̄)、(x̄,−b̄)，其中 b̄∈B(x̄)、−b̄∈A(x̄)。",
   "user": "lizaixi01",
   "issue": 10268,
-  "at": "2026-12-27T17:51:14Z"
+  "at": "2026-12-27T17:51:14Z",
+  "tries": 1,
+  "why": "论文给出严格收敛定理，实 Hilbert 空间、极大单调关系、弱收敛与可和误差均可直接形式化，候选命题忠实保留量词、误差递推与收敛结论。",
+  "claim": "在实 Hilbert 空间中，若 A、B 为极大单调算子且 0∈A(x)+B(x) 有解，则对任意固定正步长与正的可和误差界，带误差的 Douglas–Rachford 迭代生成的 (x_k,b_k) 与 (y_k,a_k) 分别弱收敛到某个 (x̄,b̄) 和 (x̄,-b̄)，且 b̄∈B(x̄)、-b̄∈A(x̄)。",
+  "mathlib": [
+   "NormedAddCommGroup",
+   "InnerProductSpace",
+   "CompleteSpace",
+   "Summable",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds"
+  ],
+  "decided_at": "2026-12-27T19:12:06Z"
  },
  {
   "id": "1608.08883",
   "title": "A first-order primal-dual algorithm with linesearch",
   "year": 2016,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "The paper proposes a linesearch for a primal-dual method. Each iteration of the linesearch requires to update only the dual (or primal) variable. For many problems, in particular for regularized least squares, the linesearch does not require any additional matrix-vector multiplications. We prove convergence of the proposed method under standard assumptions. We also show an ergodic $O(1/N)$ rate of convergence for our method. In case one or both of the prox-functions are strongly convex, we modify our basic method to get a better convergence rate. Finally, we propose a linesearch for a saddle point problem with an additional smooth term. Several numerical experiments confirm the efficiency of our proposed methods.",
   "note": "核对 v2 的 PDAL 主定理。有限维实内积空间上 K 为有界线性算子，g 与 f* 为正常下半连续凸函数且存在鞍点。由文中的原始对偶线搜索算法生成的序列有界，每个聚点都是鞍点。若 g 在其有效域上连续且原始步长序列有上界，整个序列收敛到一个鞍点。",
   "user": "lizaixi01",
   "issue": 10267,
-  "at": "2026-12-27T17:51:21Z"
+  "at": "2026-12-27T17:51:21Z",
+  "tries": 1,
+  "why": "这是有限维凸优化中的确定收敛定理，核心对象可在 Mathlib 的内积空间、凸函数、闭图、邻近算子与滤子收敛框架中自包含表述，不依赖缺失的大块理论。",
+  "claim": "在有限维实内积空间中，若K为有界线性算子、g与f*为正常下半连续凸函数且鞍点存在，则由原始-对偶线搜索算法生成的序列有界且每个聚点均为鞍点；若g在有效域上连续且步长序列有上界，则整个序列收敛到某个鞍点。",
+  "mathlib": [
+   "FiniteDimensional",
+   "InnerProductSpace",
+   "ContinuousLinearMap",
+   "ConvexOn",
+   "IsClosed",
+   "ContinuousOn",
+   "Tendsto",
+   "nhds",
+   "Set.Icc",
+   "Real.sqrt",
+   "BddAbove",
+   "Set.range"
+  ],
+  "decided_at": "2026-12-27T19:12:06Z"
  },
  {
   "id": "1707.04926",
@@ -12684,13 +12713,21 @@
   "title": "Global rates of convergence for nonconvex optimization on manifolds",
   "year": 2016,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We consider the minimization of a cost function $f$ on a manifold $M$ using Riemannian gradient descent and Riemannian trust regions (RTR). We focus on satisfying necessary optimality conditions within a tolerance $\\varepsilon$. Specifically, we show that, under Lipschitz-type assumptions on the pullbacks of $f$ to the tangent spaces of $M$, both of these algorithms produce points with Riemannian gradient smaller than $\\varepsilon$ in $O(1/\\varepsilon^2)$ iterations. Furthermore, RTR returns a point where also the Riemannian Hessian's least eigenvalue is larger than $-\\varepsilon$ in $O(1/\\varepsilon^3)$ iterations. There are no assumptions on initialization. The rates match their (sharp) unconstrained counterparts as a function of the accuracy $\\varepsilon$ (up to constants) and hence are sharp in that sense. These are the first deterministic results for global rates of convergence to approximate first- and second-order Karush-Kuhn-Tucker points on manifolds. They apply in particular for optimization constrained to compact submanifolds of $\\mathbb{R}^n$, under simpler assumptions.",
   "note": "核对 v2 的主下降定理 masterdescent。若 f 有有限下界 f*，每步下降量至少为 min{c‖grad f(xₖ)‖,c′}‖grad f(xₖ)‖，其中 c,c′>0，算法以 ‖grad f‖≤ε 为停止条件。令 Δ=f(x₀)−f*，当 0<ε≤c′/c 时至多 ⌈Δ/(cε²)⌉ 步，否则至多 ⌈Δ/(c′ε)⌉ 步。可用实数列表示函数值与黎曼梯度范数，但须保留对应关系。",
   "user": "lizaixi01",
   "issue": 10272,
-  "at": "2026-12-27T18:10:41Z"
+  "at": "2026-12-27T18:10:41Z",
+  "tries": 1,
+  "why": "主下降定理只依赖实数列、范数及下界与充分下降假设，不需要流形或黎曼几何结构；候选以一般类型保留函数值、梯度范数、停止条件及两种迭代界，与原文一致。",
+  "claim": "在 f 有下界 lo、每步满足 f(x_k)-f(x_{k+1}) ≥ min(c‖grad f(x_k)‖, c′)‖grad f(x_k)‖ 时，以 ‖grad f‖≤ε 停止的通用下降算法在 ε≤c′/c 时至多 ⌈(f(x0)-lo)/(cε²)⌉ 步，否则至多 ⌈(f(x0)-lo)/(c′ε)⌉ 步，并返回 f(x)≤f(x0) 的点。",
+  "mathlib": [
+   "Norm",
+   "Real",
+   "Nat.ceil"
+  ],
+  "decided_at": "2026-12-27T19:12:06Z"
  },
  {
   "id": "1408.3595",
