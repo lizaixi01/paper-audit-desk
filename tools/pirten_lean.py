@@ -82,7 +82,13 @@ class LeanTools:
                 query = self.client.search(queries=list(dict.fromkeys(names)), mode='api_card', compact=True, limit=1,
                                            deadline=self.deadline)
                 fields = ('query', 'found', 'name', 'signature', 'type', 'resolved_from', 'nearest')
-                answer = [select_fields(v, fields) for v in query.get('batch', [])[:20]]
+                answer = []
+                for row in query.get('batch', [])[:20]:
+                    item = select_fields(row, fields)
+                    # compact 的 API 卡片使用 sig。保留模糊匹配的来源，不能把相似声明当成原名。
+                    if isinstance(row, dict) and not item.get('signature') and isinstance(row.get('sig'), str):
+                        item['signature'] = row['sig']
+                    answer.append(item)
             elif name == 'equiv_check' and self.target and set(args) == {'code'}:
                 code = args['code']
                 if not isinstance(code, str) or not 0 < len(code) <= 40000:
