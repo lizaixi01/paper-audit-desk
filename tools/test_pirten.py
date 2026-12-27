@@ -176,10 +176,10 @@ class PirtenTests(unittest.TestCase):
         papers = [f'2401.{i:05d}' for i in range(3)]
         os.environ.update(PIRTEN_PROJECT=','.join(f'equiv:{p}:v1' for p in papers), PIRTEN_SLOTS='3')
 
-        def turn(i):
+        def turn(i, prompt='proof'):
             ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', papers[i],
                                       'v1', target=f'A{i+1}.claim_1')
-            return ask('proof')
+            return ask(prompt)
 
         def run(cmd, **kw):
             if 'resume' not in cmd and pirten.starts() > 1:
@@ -199,7 +199,9 @@ class PirtenTests(unittest.TestCase):
                 turn(2)
             with self.assertRaisesRegex(pirten.Deferred, '已中断'):
                 turn(1)
-            self.assertEqual(turn(0), 'done')
+            with self.assertRaisesRegex(pirten.Deferred, '相同任务'):
+                turn(0)
+            self.assertEqual(turn(0, 'fix the missing import'), 'done')
             self.assertIn('resume', cli.call_args.args[0])
             with self.assertRaisesRegex(pirten.Deferred, '暂缓开启新会话'):
                 turn(2)
@@ -208,6 +210,91 @@ class PirtenTests(unittest.TestCase):
             self.assertEqual(pirten.dispatch_slots(3), 1)
             with patch.object(subprocess, 'run', side_effect=run):
                 self.assertEqual(turn(2), 'done')
+
+    def test_one_slot_cannot_cycle_through_a_batch_before_grading(self):
+        os.environ['PIRTEN_PROJECT'] = 'equiv:2401.00001:v1,equiv:2401.00002:v1'
+
+        def run(cmd, **kw):
+            Path(kw['env']['CODEX_HOME'], 'reply').write_text('answer')
+            return result(cmd)
+
+        def turn(n, text):
+            ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', f'2401.0000{n}',
+                                      'v1', target=f'A{n}.claim_1')
+            return ask(text)
+
+        with patch.object(subprocess, 'run', side_effect=run) as cli:
+            self.assertEqual(turn(1, 'proof'), 'answer')
+            with self.assertRaisesRegex(pirten.Deferred, '等待平台判卷'):
+                turn(2, 'another proof')
+            self.assertEqual(turn(1, 'fix type mismatch'), 'answer')
+            self.assertIn('resume', cli.call_args.args[0])
+            self.assertEqual((pirten.peak(), pirten.starts()), (1, 2))
+            self.assertEqual(cli.call_count, 2)
+            self.assertNotIn('2401.00002', pirten.handoff([]))
+
+    def test_no_model_switch_inside_one_project(self):
+        def run(cmd, **kw):
+            Path(kw['env']['CODEX_HOME'], 'reply').write_text('answer')
+            return result(cmd)
+
+        with patch.object(subprocess, 'run', side_effect=run) as cli:
+            self.ask()('first part')
+            with patch.dict(os.environ, PIRTEN_MODEL='gpt-alternate'), self.assertRaisesRegex(pirten.Deferred, '禁止切换'):
+                self.ask()('second part')
+        cli.assert_called_once()
+
+    def test_context_and_activity_handoff_keep_last_answer_without_opening_more_calls(self):
+        def run(cmd, **kw):
+            home = Path(kw['env']['CODEX_HOME'])
+            (home / 'reply').write_text('finished work')
+            d = home / 'sessions'
+            d.mkdir(exist_ok=True)
+            usage = dict(last_token_usage=dict(total_tokens=active), total_token_usage=dict(total_tokens=900000))
+            event = dict(type='event_msg', payload=dict(type='token_count', info=usage))
+            (d / 'rollout-fixture.jsonl').write_text(json.dumps(event) + '\n{"token_count"')
+            r = result(cmd, prompt=900000)
+            item = json.dumps(dict(type='item.completed', item=dict(type='mcp_tool_call')))
+            r.stdout += ('\n' + item) * steps
+            return r
+
+        for active, steps, stop in [(180000, 2, True), (3500, 78, True), (179999, 77, False)]:
+            with self.subTest(active=active, steps=steps), pirten.coding_batch(), \
+                    patch.object(subprocess, 'run', side_effect=run) as cli:
+                self.assertEqual(self.ask()('draft'), 'finished work')
+                if stop:
+                    with self.assertRaisesRegex(pirten.Deferred, '交接点'):
+                        self.ask()('next target')
+                    cli.assert_called_once()
+                    self.assertIn('到达交接点', pirten.handoff([]))
+                else:
+                    self.assertEqual(self.ask()('next target'), 'finished work')
+                    self.assertEqual(cli.call_count, 2)
+
+    def test_handoff_contains_only_safe_receipts(self):
+        os.environ['PIRTEN_PROJECT'] = 'equiv:2401.00007:v2'
+        ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', '2401.00007',
+                                  'v2', target='A12.claim_3')
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder, 'pirten', 'HANDOFF.md')
+            desk.write(folder, dict(results=[]))
+            self.assertFalse(target.exists())
+            failed = subprocess.CompletedProcess([], 1, '', 'HTTP 429 test-only diagnostic')
+            with patch.object(subprocess, 'run', return_value=failed), self.assertRaises(pirten.RateLimited):
+                ask('private instruction')
+            desk.write(folder, dict(results=[dict(kind='second', claim='A12.claim_3',
+                                                 equiv=dict(ok=False, errors=['another diagnostic']))]))
+            note = target.read_text()
+            self.assertEqual(note.count('## '), 5)
+            template = (Path(__file__).resolve().parents[1] / 'HANDOFF.md').read_text()
+            self.assertEqual([line for line in note.splitlines() if line.startswith('## ')],
+                             [line for line in template.splitlines() if line.startswith('## ')])
+            self.assertIn('2401.00007v2', note)
+            self.assertIn('lean/Audit/A12s3.lean', note)
+            self.assertIn('尚无成功回执', note)
+            self.assertIn('429', note)
+            for value in ('diagnostic', 'private instruction', 'test-only', THREAD, folder):
+                self.assertNotIn(value, note)
 
     def test_warmup_rechecks_admission_and_defers_without_consuming_a_project(self):
         os.environ.update(PIRTEN_PROJECT='equiv:2401.00001:v1,equiv:2401.00002:v1', PIRTEN_SLOTS='2')
@@ -284,8 +371,14 @@ class PirtenTests(unittest.TestCase):
             self.assertNotIn('test-only', cmd)
             self.assertNotIn('GITHUB_TOKEN', kw['env'])
             self.assertNotIn('BACKUP_API_KEY', kw['env'])
-            self.assertEqual(list(kw['cwd'].iterdir()), [])
+            self.assertEqual(list(kw['cwd'].iterdir()), [kw['cwd'] / 'AGENTS.md'])
+            rules = (kw['cwd'] / 'AGENTS.md').read_text()
+            self.assertIn('equiv_check', rules)
+            self.assertNotIn('test-only', rules)
             cfg = (Path(kw['env']['CODEX_HOME']) / 'config.toml').read_text()
+            self.assertIn('approvals_reviewer = "user"', cfg)
+            self.assertIn('model_post_turn_compact_threshold_percent = 0', cfg)
+            self.assertIn('model_auto_compact_token_limit = 250000', cfg)
             self.assertIn('shell_tool = false', cfg)
             self.assertIn('stream_idle_timeout_ms = 900000', cfg)
             self.assertIn('stream_max_retries = 0', cfg)
