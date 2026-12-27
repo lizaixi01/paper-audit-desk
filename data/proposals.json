@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-27T20:54:40Z",
+  "last_checked": "2026-12-27T20:58:33Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-27T20:54:41Z",
+  "last_checked": "2026-12-27T20:58:34Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-27T20:54:42Z",
+  "last_checked": "2026-12-27T20:58:35Z",
   "pdf_failures": [
    403
   ]
@@ -13851,13 +13851,24 @@
   "title": "Spurious Valleys in Two-layer Neural Network Optimization Landscapes",
   "year": 2018,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "Neural networks provide a rich class of high-dimensional, non-convex optimization problems. Despite their non-convexity, gradient-descent methods often successfully optimize these models. This has motivated a recent spur in research attempting to characterize properties of their loss surface that may explain such success. In this paper, we address this phenomenon by studying a key topological property of the loss: the presence or absence of spurious valleys, defined as connected components of sub-level sets that do not include a global minimum. Focusing on a class of two-layer neural networks defined by smooth (but generally non-linear) activation functions, we identify a notion of intrinsic dimension and show that it provides necessary and sufficient conditions for the absence of spurious valleys. More concretely, finite intrinsic dimension guarantees that for sufficiently overparametrised models no spurious valleys exist, independently of the data distribution. Conversely, infinite intrinsic dimension implies that spurious valleys do exist for certain data distributions, independently of model overparametrisation. Besides these positive and negative results, we show that, although spurious valleys may exist in general, they are confined to low risk levels and avoided with high probability on overparametrised models.",
   "note": "请审 v4 线性网络定理。任意 K≥1，隐层宽度和输入输出维数均为正整数，网络是 K+1 个矩阵的乘积。平方损失 E‖Φ(X;θ)−Y‖² 的每个子水平集的每个道路连通分支都含有全局极小点。请对照第 2098 行定义，区分道路连通与连通，核对样本分布和矩条件。",
   "user": "lizaixi01",
   "issue": 10353,
-  "at": "2026-12-27T20:35:55Z"
+  "at": "2026-12-27T20:35:55Z",
+  "tries": 1,
+  "why": "候选用 JoinedIn 表示道路连通，用概率测度及输入输出平方可积对应期望损失；量词、任意深度层宽与结论强度均与定理一致，所需有限维矩阵和测度积分可在 Mathlib 表达。",
+  "claim": "任意深度 K≥1、任意正整数层宽及输入输出维数的线性网络，在输入输出二阶矩有限时，平方损失的每个子水平集的每个道路连通分支都含有全局极小点。",
+  "mathlib": [
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Integrable",
+   "MeasureTheory.integral",
+   "Matrix.mulVec",
+   "JoinedIn"
+  ],
+  "decided_at": "2026-12-27T20:57:08Z"
  },
  {
   "id": "2002.03329",
@@ -13969,25 +13980,49 @@
   "title": "Measuring Sample Quality with Kernels",
   "year": 2017,
   "field": "stat.ML",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "Approximate Markov chain Monte Carlo (MCMC) offers the promise of more rapid sampling at the cost of more biased inference. Since standard MCMC diagnostics fail to detect these biases, researchers have developed computable Stein discrepancy measures that provably determine the convergence of a sample to its target distribution. This approach was recently combined with the theory of reproducing kernels to define a closed-form kernel Stein discrepancy (KSD) computable by summing kernel evaluations across pairs of sample points. We develop a theory of weak convergence for KSDs based on Stein's method, demonstrate that commonly used KSDs fail to detect non-convergence even for Gaussian targets, and show that kernels with slowly decaying tails provably determine convergence for a large class of target distributions. The resulting convergence-determining KSDs are suitable for comparing biased, exact, and deterministic sample sequences and simpler to compute and parallelize than alternative Stein discrepancies. We use our tools to compare biased samplers, select sampler hyperparameters, and improve upon existing KSD approaches to one-sample hypothesis testing and sample quality improvement.",
   "note": "请审 v9 中关于得分有界的否定性定理。若目标分布得分 ∇log p 有界且核 k 属于 C₀^(1,1)，则 Langevin 核 Stein 差异趋于零并不推出弱收敛到 P。请按原文写出存在反例序列的量词、核及其导数在无穷远的条件，并核对采样测度类。",
   "user": "lizaixi01",
   "issue": 10359,
-  "at": "2026-12-27T20:36:46Z"
+  "at": "2026-12-27T20:36:46Z",
+  "tries": 1,
+  "why": "该否定性存在定理可在有限维欧氏空间用测度、fderiv 与闭式 KSD 表达，弱收敛失败用有界连续检验函数积分不收敛刻画；所需测度与微积分对象均在 Mathlib，无需 RKHS 前置理论。",
+  "claim": "对任意 d≥1、任意得分有界的正 C¹ 概率密度 p 及任意对称半正定且 k 与混合导数 ∂x∂y k 连续并在无穷远趋零的核 k，存在概率加权离散样本序列 Q_n，使 KSD_k(Q_n)→0 但 Q_n 不弱收敛于 P。",
+  "mathlib": [
+   "EuclideanSpace",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.volume",
+   "MeasureTheory.integral",
+   "ENNReal.ofReal",
+   "ContDiff",
+   "fderiv",
+   "Differentiable",
+   "Continuous",
+   "Function.uncurry",
+   "Filter.Tendsto",
+   "Filter.cocompact",
+   "nhds",
+   "Real.sqrt"
+  ],
+  "decided_at": "2026-12-27T20:57:08Z"
  },
  {
   "id": "1902.04779",
   "title": "Sample-Optimal Parametric Q-Learning Using Linearly Additive Features",
   "year": 2019,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "Consider a Markov decision process (MDP) that admits a set of state-action features, which can linearly express the process's probabilistic transition model. We propose a parametric Q-learning algorithm that finds an approximate-optimal policy using a sample size proportional to the feature dimension $K$ and invariant with respect to the size of the state space. To further improve its sample efficiency, we exploit the monotonicity property and intrinsic noise structure of the Bellman operator, provided the existence of anchor state-actions that imply implicit non-negativity in the feature space. We augment the algorithm using techniques of variance reduction, monotonicity preservation, and confidence bounds. It is proved to find a policy which is $ε$-optimal from any initial state with high probability using $\\widetilde{O}(K/ε^2(1-γ)^3)$ sample transitions for arbitrarily large-scale MDP with a discount factor $γ\\in(0,1)$. A matching information-theoretical lower bound is proved, confirming the sample optimality of the proposed method with respect to all parameters (up to polylog factors).",
   "note": "请审 v2 算法收敛定理。折扣马尔可夫决策过程满足文中正则假设，存在具线性特征表示的近似转移模型，逐状态动作总变差误差至多 ξ。取 N 个样本后以至少 1−δ 的概率有 ‖v^{π_w}−v*‖∞≤L(√(K/(N(1−γ)))+ξ)polylog(NK/δ)/(1−γ)³。请按原文核对算法适用的特征条件与隐藏的对数项。",
   "user": "lizaixi01",
   "issue": 10360,
-  "at": "2026-12-27T20:36:55Z"
+  "at": "2026-12-27T20:36:55Z",
+  "tries": 1,
+  "why": "论文主结论是特定参数化Q学习算法的高概率样本复杂度及匹配下界，需完整定义算法、方差缩减、置信界、正则与锚点条件及集中不等式；Mathlib无MDP/Q学习理论，远超5–30行自包含范围。候选仅形式化零Bellman误差等价性的辅助命题，非主定理；且按引文F=Span(r,φ)取m=1、φ=0、P=I时左真右假，疑点待核。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-27T20:57:08Z"
  }
 ]
