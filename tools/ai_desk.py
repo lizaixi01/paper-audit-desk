@@ -133,6 +133,10 @@ EQUIV_BATCH = 2             # 复试证等价（tries>=1）走强模型时每批
 HUNT_PAUSE = 50             # second/equiv 积压达到该阈值时，慢车道暂停 hunt、全力优先清 second 和 differ（DESK_AI_HUNT_PAUSE 可改）
 BUDGET_FAST = 900           # 快车道每轮总时长上限（15 分钟）；到点停止开新活，保留已完成结果
 BUDGET_SLOW = 1200          # 慢车道每片总时长上限（20 分钟）；8 分钟时等价证明常常轮不到就到点，开工固定开销（装沙箱约 2 分钟）也摊得更薄
+PIRTEN_TURN_SECONDS = 900
+PIRTEN_VERIFY_SECONDS = 60
+# 仅手动点名的等价项目。给首次作答和一次有编译反馈的修正各留一整轮，另留预检与验收。
+BUDGET_PIRTEN_EQUIV = 2 * PIRTEN_TURN_SECONDS + 300
 CALLS = {}                  # 这一轮每个模型调用了几次（记进用量）
 CALLS_LOCK = threading.Lock()
 TOKENS = {}                 # {渠道: {model, host, calls, prompt, completion, no_usage}}：按渠道记 token，给维护者按账单算钱
@@ -301,10 +305,10 @@ def call(provider, prompt, effort='high'):
         if deadline:
             left = deadline - time.time()
             if pirten.proof_target():
-                # 等价证明的末尾留给独立核验与落盘。最后两分钟不再开一轮编程。
-                if left < 120:
-                    raise pirten.Deferred('已到本轮时长上限，剩余时间留给证明核验')
-                left -= 45
+                # 在真正取得名额后再算一次，避免只剩几分钟却启动一次 15 分钟的修正。
+                left -= PIRTEN_VERIFY_SECONDS
+                if left < timeout:
+                    raise pirten.Deferred('已到本轮时长上限，不够完整编程和独立核验')
             timeout = min(timeout, left)
             if timeout <= 0:
                 raise TimeoutError('已到本轮时长上限')
@@ -482,7 +486,7 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
         nonlocal last_err
         _TLS.fast_fail = fast_fail_all or (idx < len(plan) - 1)
         # 允许 Codex 在返回整份 Lean 文件前完成编译和修正。call 仍会按本轮剩余时间截短。
-        _TLS.timeout = 900 if p == 'pirten' and profile in ('trial', 'equiv') else prof['timeout']
+        _TLS.timeout = PIRTEN_TURN_SECONDS if p == 'pirten' and profile in ('trial', 'equiv') else prof['timeout']
         try:
             with CALLS_LOCK:
                 if p in DEAD:
@@ -4437,6 +4441,22 @@ def _run_jobs(jobs, runner, workers, expired, on_done=None, project_for=None):
     return [results[k] for k in sorted(results)]
 
 
+def _sweep_budget(lane, ask, budget):
+    if budget is not None:
+        return budget
+    env_budget = os.environ.get('DESK_AI_BUDGET', '').strip()
+    if env_budget:
+        return float(env_budget)
+    if ask is not None:
+        return 0
+    if lane == 'slow':
+        projects = pirten.requested_projects()
+        if projects and all(role == 'equiv' for role, _, _ in projects) and pirten.requested(*projects[0]):
+            return BUDGET_PIRTEN_EQUIV
+        return BUDGET_SLOW
+    return BUDGET_FAST if lane == 'fast' else 0
+
+
 @pirten.coding_batch()
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None, lane='all',
           shard=0, shards=1, budget=None):
@@ -4444,7 +4464,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     每一步的结果先记进内存里的状态，同一轮接着做下一步。每做完一类活就把已有结果写进 out/ai.json，超时也不丢。
 
     lane 把活分成两条车道（LANES）：fast 是等着回复的人在等的活（默认总时长上限 BUDGET_FAST=15 分钟）；
-    slow 是要编译 Lean 的活（默认拆成最多 SHARDS_MAX=8 片并行，每片总时长上限 BUDGET_SLOW=20 分钟）。
+    slow 是要编译 Lean 的活（每片默认 20 分钟，手动指定且已启用的 Pirten 等价项目默认 35 分钟）。
     到总时长上限后停止开新活，等在跑的收尾并把已完成部分写进 ai.json 交给 record，剩下的下轮再做。"""
     fast, slow = lane in ('all', 'fast'), lane in ('all', 'slow')
     if lane not in LANES:
@@ -4454,14 +4474,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     s = copy.deepcopy(lean_desk.state())
     limits = resolve_limits(limits, s=s)
     workers = workers or int(os.environ.get('DESK_AI_WORKERS') or WORKERS)
-    if budget is None:
-        env_budget = os.environ.get('DESK_AI_BUDGET', '').strip()
-        if env_budget:
-            budget = float(env_budget)
-        elif ask is None:
-            budget = BUDGET_FAST if lane == 'fast' else (BUDGET_SLOW if lane == 'slow' else 0)
-        else:
-            budget = 0
+    budget = _sweep_budget(lane, ask, budget)
     before, started = usage(), time.time()
     deadline = started + budget if budget and budget > 0 else None
     CALLS.clear()
