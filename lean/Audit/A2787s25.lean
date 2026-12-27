@@ -4,16 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2787s25
 
-def denum (a b n : ℕ) : ℕ :=
-  (Finset.filter (fun xy : ℕ × ℕ => xy.1 * a + xy.2 * b = n)
-    (Finset.range (n + 1) ×ˢ Finset.range (n + 1))).card
+def sixCoeff (i : Fin 6) : ℕ :=
+  14 + 3 * (i : ℕ)
 
-noncomputable def weighted (z : ℂ) (p a b : ℕ) : ℂ :=
-  ∑' n : ℕ, if denum a b n ≤ p then z ^ n * (n : ℂ) else 0
+def denumerant (n : ℕ) : ℕ :=
+  Fintype.card {x : Fin 6 → Fin (n + 1) //
+    (Finset.univ : Finset (Fin 6)).sum
+      (fun i => sixCoeff i * (x i : ℕ)) = n}
+
+noncomputable def weightedSum (mu p : ℕ) (z : ℂ) : ℂ :=
+  tsum (fun n : ℕ =>
+    if denumerant n ≤ p then z ^ n * (n : ℂ) ^ mu else (0 : ℂ))
 
 def claim_1 : Prop :=
-  ∀ z : ℂ, IsPrimitiveRoot z 5 →
-    weighted z 2 7 5 =
-      784 * z + 555 * z ^ 2 + 912 * z ^ 3 + 664 * z ^ 4 + 455
+  weightedSum 5 0 ((4 : ℂ) + (3 : ℂ) * Complex.I) =
+    (58604955584641578954030966530484875253297329000101560480 : ℂ) -
+      (69984733631939902694215153740002368436325991046609895240 : ℂ) * Complex.I
 
 end Audit.A2787s25
