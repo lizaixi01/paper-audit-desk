@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import judge_votes
 import desk_peer
+import desk_pair
 import desk_screen
 import desk_draft
 import desk_equiv
@@ -933,7 +934,7 @@ def _merged_form_labels_and_skipped(st, f, own_claims):
     return labels, skips
 
 
-def review_prompt(f, claims, fetch=None, prefix='', s=None):
+def review_prompt(f, claims, fetch=None, prefix='', s=None, *, local_source=None):
     names = [c['id'].split('.')[1] for c in claims]
     lean = _lean_statements(f'Audit.{f["id"]}', target_claims=set(names))
     st = s or lean_desk.state()
@@ -955,13 +956,15 @@ def review_prompt(f, claims, fetch=None, prefix='', s=None):
         prefix += (f'This paper rests on a physical model ({m}); Lean checks only the mathematics. A claim that merely restates a '
                    'number the paper obtained from simulation, experiment or tables is not a faithful formalisation of a result: '
                    'mark it unfaithful and say so in the note. Only derived formulas and relations count.\n\n')
+    # 本机复核的凭据绑定完整原文。不附上随远程工具可用性变化的 lint 输出。
+    local = local_source is not None
     return review_prompt_text(
         f['paper'], f['version'],
         # 审写法要看陈述、定义和正文里的常设条件（「本节总假设 p 是奇素数」），不看证明：只折叠证明，正文叙述全留
-        _prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True),
+        local_source if local else _prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True),
         lean, names, [c['label'] for c in claims] * (2 if len(names) > len(claims) else 1), all_labels=all_labels,
         skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in all_skipped),
-        prefix=prefix) + _mcp_review_lint_section(lean)
+        prefix=prefix) + ('' if local else _mcp_review_lint_section(lean))
 
 
 COVER_PROMPT = """You count the results of an arXiv paper for a paper-audit desk. Someone formalised some results of this paper in
@@ -1336,6 +1339,11 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
         if len(res['reviews']) == len(claims):
             return write(out, res)
     refute_names = _attached_refutes(fid)
+    if (f.get('review_first') and ask is None and peer_ask is None and not refute_names
+            and not res['reviews'] and not _past_deadline()):
+        saved = desk_pair.lookup(s, fid, fetch)
+        if saved is not None:
+            return write(out, saved)
     # 老记录只存了“待双审”，没有首票正文。没有独立渠道时不花钱重取首票。
     # 仅暂停已明确待双审的命题，其他命题（包括首次送审）照常处理。
     waiting = set(((f.get('ai_review') or {}).get('deferred') or {}).get('claims') or [])
