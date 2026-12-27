@@ -10250,26 +10250,45 @@
   "title": "Exact solutions to the nonlinear dynamics of learning in deep linear neural networks",
   "year": 2013,
   "field": "cs.NE",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "Despite the widespread practical success of deep learning methods, our theoretical understanding of the dynamics of learning in deep neural networks remains quite sparse. We attempt to bridge the gap between the theory and practice of deep learning by systematically analyzing learning dynamics for the restricted case of deep linear neural networks. Despite the linearity of their input-output map, such networks have nonlinear gradient descent dynamics on weights that change with the addition of each new hidden layer. We show that deep linear networks exhibit nonlinear learning phenomena similar to those seen in simulations of nonlinear networks, including long plateaus followed by rapid transitions to lower error solutions, and faster convergence from greedy unsupervised pretraining initial conditions than from random initial conditions. We provide an analytical description of these phenomena by finding new exact solutions to the nonlinear dynamics of deep learning. Our theoretical analysis also reveals the surprising finding that as the depth of a network approaches infinity, learning speed can nevertheless remain finite: for a special class of initial conditions on the weights, very deep networks incur only a finite, depth independent, delay in learning speed relative to shallow networks. We show that, under certain conditions on the training data, unsupervised pretraining can find this special class of initial conditions, while scaled random Gaussian initializations cannot. We further exhibit a new class of random orthogonal initial conditions on weights that, like unsupervised pre-training, enjoys depth independent learning times. We further show that these initial conditions also lead to faithful propagation of gradients even in deep nonlinear networks, as long as they operate in a special regime known as the edge of chaos.",
+  "status": "accepted",
+  "topic": "ai",
   "note": "v3 公式 sigmoidal_dyn 及其显式解。三层线性网络的解耦模式取 a=b，令 u=ab，τ>0、s>0、0<u₀<s，则 τu′=2u(s−u)、u(0)=u₀ 的解为 u(t)=s·exp(2st/τ)/(exp(2st/τ)−1+s/u₀)，t≥0。可核对初值、导数和极限，并区分不等初值的情形。",
   "user": "lizaixi01",
   "issue": 10064,
-  "at": "2026-12-27T07:07:19Z"
+  "at": "2026-12-27T07:07:19Z",
+  "tries": 1,
+  "why": "论文的平衡解耦模式可化为该标量初值问题，其显式解由指数函数给出；Mathlib 已有实指数函数与导数定义，初值和求导恒等式可直接自包含验证，不依赖大块前置理论。",
+  "claim": "三层线性网络解耦模式取初始 a=b，令 u=ab：对 τ>0、s>0、0<u₀<s，u(t)=s·exp(2st/τ)/(exp(2st/τ)−1+s/u₀)（t≥0）满足 u(0)=u₀、τu′=2u(s−u)，且 t→∞ 时 u→s。",
+  "mathlib": [
+   "Real.exp",
+   "HasDerivAt",
+   "Real.exp_pos"
+  ],
+  "decided_at": "2026-12-27T07:25:34Z"
  },
  {
   "id": "1705.10528",
   "title": "Constrained Policy Optimization",
   "year": 2017,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "For many applications of reinforcement learning it can be more convenient to specify both a reward function and constraints, rather than trying to design behavior through the reward function. For example, systems that physically interact with or around humans should satisfy safety constraints. Recent advances in policy search algorithms (Mnih et al., 2016, Schulman et al., 2015, Lillicrap et al., 2016, Levine et al., 2016) have enabled new capabilities in high-dimensional control, but do not consider the constrained setting. We propose Constrained Policy Optimization (CPO), the first general-purpose policy search algorithm for constrained reinforcement learning with guarantees for near-constraint satisfaction at each iteration. Our method allows us to train neural network policies for high-dimensional control while making guarantees about policy behavior all throughout training. Our guarantees are based on a new theoretical result, which is of independent interest: we prove a bound relating the expected returns of two policies to an average divergence between them. We demonstrate the effectiveness of our approach on simulated robot locomotion tasks where the agent must satisfy constraints motivated by safety.",
   "note": "v1 推论 bound2。折扣 MDP 中，用 π 的归一化折扣状态分布 dπ 和 π′ 的动作取期望，ε=max_s |E_{a∼π′} Aπ(s,a)|。论文断言 J(π′)−J(π) ≥ E[Aπ(s,a)−2γε·TV(π′,π)(s)/(1−γ)]/(1−γ)。可按有限状态、动作写成求和，核对用的是平均总变差。",
   "user": "lizaixi01",
   "issue": 10065,
-  "at": "2026-12-27T07:07:28Z"
+  "at": "2026-12-27T07:07:28Z",
+  "tries": 1,
+  "why": "核心对象是有限 MDP 的回报、折扣占用、优势函数与动作分布总变差，均可用有限和与几何级数自包含定义；该界是论文严格证明的确定性不等式，不依赖实验或大块缺失理论。",
+  "claim": "有限状态动作的折扣 MDP 中，令 dπ 为归一化折扣状态占用分布，ε=max_s|E_{a∼π′}Aπ(s,a)|，则对任意策略 π、π′：J(π′)−J(π) ≥ (1/(1−γ)) E_{s∼dπ,a∼π′}[Aπ(s,a) − (2γε/(1−γ))·TV(π′,π)(s)]。",
+  "mathlib": [
+   "Finset.sum",
+   "Finset.univ",
+   "Finset.card",
+   "Real",
+   "NNReal",
+   "Function.comp"
+  ],
+  "decided_at": "2026-12-27T07:25:34Z"
  },
  {
   "id": "1606.00709",
@@ -10315,13 +10334,28 @@
   "title": "On the Theory of Policy Gradient Methods: Optimality, Approximation, and Distribution Shift",
   "year": 2019,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "Policy gradient methods are among the most effective methods in challenging reinforcement learning problems with large state and/or action spaces. However, little is known about even their most basic theoretical convergence properties, including: if and how fast they converge to a globally optimal solution or how they cope with approximation error due to using a restricted class of parametric policies. This work provides provable characterizations of the computational, approximation, and sample size properties of policy gradient methods in the context of discounted Markov Decision Processes (MDPs). We focus on both: \"tabular\" policy parameterizations, where the optimal policy is contained in the class and where we show global convergence to the optimal policy; and parametric policy classes (considering both log-linear and neural policy classes), which may not contain the optimal policy and where we provide agnostic learning results. One central contribution of this work is in providing approximation guarantees that are average case -- which avoid explicit worst-case dependencies on the size of state space -- by making a formal connection to supervised learning under distribution shift. This characterization shows an important interplay between estimation error, approximation error, and exploration (as characterized through a precisely defined condition number).",
   "note": "v5 定理 thm:proj-gd。有限折扣 MDP，奖励在 [0,1]，直接策略参数化，在各状态的概率单纯形上对 Vπ(μ) 作投影梯度上升。步长 (1−γ)³/(2γ|A|)。论文断言对任意 ρ，当 T>64γ|S||A|‖dρ^{π*}/μ‖∞²/((1−γ)⁶ε²) 时，前 T 步最小的 V*(ρ)−Vᵗ(ρ)≤ε。需保留分布比的支持条件。",
   "user": "lizaixi01",
   "issue": 10069,
-  "at": "2026-12-27T07:08:13Z"
+  "at": "2026-12-27T07:08:13Z",
+  "tries": 1,
+  "why": "这是有限状态动作空间上的显式迭代收敛界，只需有限和、实数列极限、凸单纯形与初等梯度定义；精确梯度设定下可自包含表述，不依赖 Mathlib 缺失的大块理论。",
+  "claim": "有限折扣 MDP（奖励∈[0,1]）中，对直接策略参数化在各状态概率单纯形上对 V^π(μ) 做投影梯度上升，步长 (1−γ)^3/(2γ|A|)；当分布比 d_ρ^{π*}/μ 有定义时，若 T>64γ|S||A|‖d_ρ^{π*}/μ‖∞²/((1−γ)^6ε²)，则前 T 步最小的 V*(ρ)−V^{π_t}(ρ)≤ε。",
+  "mathlib": [
+   "Finset.sum",
+   "Finset.univ",
+   "Finset.card",
+   "Finset.prod",
+   "Fintype",
+   "Real",
+   "NNReal",
+   "ConvexOn",
+   "HasDerivAt",
+   "Filter.Tendsto"
+  ],
+  "decided_at": "2026-12-27T07:25:35Z"
  },
  {
   "id": "1702.03849",
@@ -10354,13 +10388,23 @@
   "title": "Breaking the Curse of Dimensionality with Convex Neural Networks",
   "year": 2014,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "We consider neural networks with a single hidden layer and non-decreasing homogeneous activa-tion functions like the rectified linear units. By letting the number of hidden units grow unbounded and using classical non-Euclidean regularization tools on the output weights, we provide a detailed theoretical analysis of their generalization performance, with a study of both the approximation and the estimation errors. We show in particular that they are adaptive to unknown underlying linear structures, such as the dependence on the projection of the input variables onto a low-dimensional subspace. Moreover, when using sparsity-inducing norms on the input weights, we show that high-dimensional non-linear variable selection may be achieved, without any strong assumption regarding the data and with a total number of variables potentially exponential in the number of ob-servations. In addition, we provide a simple geometric interpretation to the non-convex problem of addition of a new unit, which is the core potentially hard computational element in the framework of learning from continuously many basis functions. We provide simple conditions for convex relaxations to achieve the same generalization error bounds, even when constant-factor approxi-mations cannot be found (e.g., because it is NP-hard such as for the zero-homogeneous activation function). We were not able to find strong enough convex relaxations and leave open the existence or non-existence of polynomial-time algorithms.",
   "note": "v2 命题 prop:linear-sphere 中 α=1 的变差范数上界。球面 Sᵈ 上取单位向量 v，g(x)=vᵀx，论文给出 γ₁(g)≤2。用原文球面上 ReLU 特征的有符号测度表示定义 γ₁，检验两点支撑表示与总变差上界。这是球面函数的表示能力结论，不涉及训练实验。",
   "user": "lizaixi01",
   "issue": 10074,
-  "at": "2026-12-27T07:08:51Z"
+  "at": "2026-12-27T07:08:51Z",
+  "tries": 1,
+  "why": "该结论是确定的表示能力上界：取 μ=δ_v−δ_{−v} 有 ReLU 表示且总变差为 2，故 γ₁(g)≤2；球面、有限测度与积分均可在 Mathlib 中自包含定义，不依赖训练或大块缺失理论。",
+  "claim": "在单位球面 S^d 上，对任意单位向量 v，线性函数 g(x)=vᵀx 用 ReLU 特征的有符号测度表示时，其变差范数满足 γ₁(g)≤2。",
+  "mathlib": [
+   "Real",
+   "EuclideanSpace",
+   "Metric.sphere",
+   "MeasureTheory.Measure",
+   "MeasureTheory.integral"
+  ],
+  "decided_at": "2026-12-27T07:25:35Z"
  },
  {
   "id": "2003.10422",
