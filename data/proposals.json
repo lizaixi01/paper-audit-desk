@@ -13553,13 +13553,23 @@
   "title": "Singularity analysis via the iterated kernel method",
   "year": 2013,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "In the quarter plane, five lattice path models with unit steps have resisted the otherwise general approach of Fayolle, Rachel, and Kurkova. Here we consider these five models, called the singular models, and prove that the generating functions marking the number of walks of a given length are not D-finite -- thus finishing the proof of a conjecture of Bousquet-Mélou and Mishna. Furthermore, we provide exact and asymptotic enumerative formulas for the number of such walks.",
   "note": "请审 v3 的非 D 有限性定理。从原点出发留在第一象限及其边界的格路，三组允许步分别为 {西北,东北,东南}、{西北,北,东,东南}、{西北,北,东北,东,东南}。按长度计数的三个普通生成函数均不满足非零多项式系数齐次线性微分方程。步集见第 383–385 行。",
   "user": "lizaixi01",
   "issue": 10328,
-  "at": "2026-12-27T20:00:32Z"
+  "at": "2026-12-27T20:00:32Z",
+  "tries": 1,
+  "why": "这是论文严格证明的非 D-有限性定理；格路计数、形式幂级数、导数及多项式系数线性微分方程均可用 Mathlib 的 PowerSeries、Polynomial 等自包含定义，候选命题与原文三组步集、起点和象限条件一致。",
+  "claim": "对步集 A={NW,NE,SE}、B={NW,N,E,SE}、C={NW,N,NE,E,SE}，从原点出发且始终留在第一象限（含坐标轴）的格路数普通生成函数 A(t)、B(t)、C(t) 均不是 D-有限的，即均不满足非零多项式系数的齐次线性微分方程。",
+  "mathlib": [
+   "PowerSeries",
+   "Polynomial",
+   "Finset",
+   "Nat.card",
+   "Nat.ascFactorial"
+  ],
+  "decided_at": "2026-12-27T20:29:22Z"
  },
  {
   "id": "2002.04926",
@@ -13634,13 +13644,27 @@
   "title": "Distributionally Robust Stochastic Optimization with Wasserstein Distance",
   "year": 2016,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "Distributionally robust stochastic optimization (DRSO) is an approach to optimization under uncertainty in which, instead of assuming that there is a known true underlying probability distribution, one hedges against a chosen set of distributions. In this paper we first point out that the set of distributions should be chosen to be appropriate for the application at hand, and that some of the choices that have been popular until recently are, for many applications, not good choices. We next consider sets of distributions that are within a chosen Wasserstein distance from a nominal distribution. Such a choice of sets has two advantages: (1) The resulting distributions hedged against are more reasonable than those resulting from other popular choices of sets. (2) The problem of determining the worst-case expectation over the resulting set of distributions has desirable tractability properties. We derive a strong duality reformulation of the corresponding DRSO problem and construct approximate worst-case distributions explicitly via the first-order optimality conditions of the dual problem. Our contributions are four-fold. (i) We identify necessary and sufficient conditions for the existence of a worst-case distribution, which are naturally related to the growth rate of the objective function. (ii) We show that the worst-case distributions resulting from an appropriate Wasserstein distance have a concise structure and a clear interpretation. (iii) Using this structure, we show that data-driven DRSO problems can be approximated to any accuracy by robust optimization problems, and thereby many DRSO problems become tractable by using tools from robust optimization. (iv) Our strong duality result holds in a very general setting. As examples, we show that it can be applied to infinite-dimensional process control and intensity estimation for point processes.",
   "note": "请审 v3 的有限最优值强对偶定理。文中 Polish 度量空间上，1≤p<∞，θ>0，ν 是给定概率分布，Ψ 对 ν 可积且文中增长率 κ 有限。Wasserstein 球内期望的上确界等于 λ≥0 时惩罚对偶目标的下确界，且值有限。请保留文中的增长率定义和可测性条件。",
   "user": "lizaixi01",
   "issue": 10332,
-  "at": "2026-12-27T20:01:14Z"
+  "at": "2026-12-27T20:01:14Z",
+  "tries": 1,
+  "why": "这是纯数学的强对偶定理；Polish 空间上的概率测度、积分与上下确界均在 Mathlib 测度论中，W_p 球按论文原式改写为耦合约束，增长率 κ 也用惩罚积分显式定义，不依赖缺失的大型前置理论。",
+  "claim": "在 Polish 度量空间上，对任意 p∈[1,∞)、θ>0、概率测度 ν 及 ν-可积的 Ψ，若增长率 κ<∞，则 Wasserstein 球内期望的上确界与对偶下确界相等且有限。",
+  "mathlib": [
+   "MetricSpace",
+   "CompleteSpace",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Integrable",
+   "MeasureTheory.lintegral",
+   "EReal",
+   "ENNReal.ofReal",
+   "dist"
+  ],
+  "decided_at": "2026-12-27T20:29:23Z"
  },
  {
   "id": "1402.6065",
@@ -13689,13 +13713,30 @@
   "title": "Convergence of a Multi-Agent Projected Stochastic Gradient Algorithm for Non-Convex Optimization",
   "year": 2011,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We introduce a new framework for the convergence analysis of a class of distributed constrained non-convex optimization algorithms in multi-agent systems. The aim is to search for local minimizers of a non-convex objective function which is supposed to be a sum of local utility functions of the agents. The algorithm under study consists of two steps: a local stochastic gradient descent at each agent and a gossip step that drives the network of agents to a consensus. Under the assumption of decreasing stepsize, it is proved that consensus is asymptotically achieved in the network and that the algorithm converges to the set of Karush-Kuhn-Tucker points. As an important feature, the algorithm does not require the double-stochasticity of the gossip matrices. It is in particular suitable for use in a natural broadcast scenario for which no feedback messages between agents are required. It is proved that our result also holds if the number of communications in the network per unit of time vanishes at moderate speed as time increases, allowing for potential savings of the network's energy. Applications to power allocation in wireless ad-hoc networks are discussed. Finally, we provide numerical results which sustain our claims.",
   "note": "请审 v3 投影随机梯度算法的收敛定理。满足文中模型、步长及约束正规性假设且 f(ℒ) 内部为空时，节点状态几乎必然趋向由约束驻点集 ℒ 构成的一致集合，平均状态几乎必然趋向 ℒ 的一个连通分支。请区分到集合的距离趋零和收敛到单点。",
   "user": "lizaixi01",
   "issue": 10334,
-  "at": "2026-12-27T20:01:34Z"
+  "at": "2026-12-27T20:01:34Z",
+  "tries": 1,
+  "why": "论文给出严格的几乎必然收敛定理；其随机过程、条件分布、凸投影、KKT 法锥、距离和连通分支均可用 Mathlib 的测度、微积分、凸分析与拓扑定义自包含表达，不依赖缺失的大块前置理论。",
+  "claim": "在模型、步长及约束正规性假设且 f(ℒ) 内部为空时，投影随机梯度-流言迭代的堆叠状态 θ_n 几乎必然在距离意义下趋于 {1⊗θ:θ∈ℒ}，平均状态 θ̄_n 几乎必然趋于 ℒ 的某个连通分支（不保证收敛到单点）。",
+  "mathlib": [
+   "MeasureTheory.Measure",
+   "MeasureTheory.Integrable",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "Real.rpow",
+   "fderiv",
+   "ContDiffOn",
+   "ConvexOn",
+   "LinearIndependent",
+   "IsCompact",
+   "connectedComponentIn",
+   "Finset.Icc"
+  ],
+  "decided_at": "2026-12-27T20:29:23Z"
  },
  {
   "id": "1802.02246",
