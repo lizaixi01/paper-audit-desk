@@ -50240,6 +50240,96 @@
   "A10219.claim_62": {
    "original": "\\label{sec:bernoulli}\n\n\nInstead of showing that the theorem holds when $\\Omega$ is a set of\nsize $m$ sampled uniformly at random, we prove the theorem for a\nsubset $\\Omega'$ sampled according to the {\\em Bernoulli model}. Here\nand below, $\\{\\delta_{ij}\\}_{1\\le i \\le n_1, 1\\le j \\le n_2}$ is a\nsequence of independent identically distributed $0/1$ Bernoulli random\nvariables with\n\\begin{equation}\n\\label{eq:delta}\n\\P(\\delta_{ij} = 1) = p \\equiv \\frac{m}{n_1n_2},\n\\end{equation}\nand define\n\\begin{equation}\n\\label{eq:Omega}\n  \\Omega' = \\{ (i,j) : \\delta_{ij} = 1\\}.\n\\end{equation}\nNote that $\\E |\\Omega'| = m$, so that the average cardinality of\n$\\Omega'$ is that of $\\Omega$.  Then following the same reasoning as\nthe argument developed in Section II.C of~\\cite{CRT06} shows that\nthe probability of `failure' under the uniform model is bounded by 2\ntimes the probability of failure under the Bernoulli model; the\nfailure event is the event on which the solution to \\eqref{eq:sdp}\nis not exact.  Hence, we can restrict our attention to the Bernoulli\nmodel and from now on, we will assume that $\\Omega$ is given by\n\\eqref{eq:Omega}.  This is advantageous because the Bernoulli model\nadmits a simpler analysis than uniform sampling thanks to the\nindependence between the $\\delta_{ij}$'s.",
    "plain": "任意真矩阵及固定大小 m 和同均值的 Bernoulli 样本。0≤m≤ab，两个失败概率之比按不等式书写。asEdges 把逐行子集转为掩码，失败指不能唯一精确核范数恢复。均匀失败概率至多独立采样失败概率的两倍。"
+  },
+  "A10232.claim_19": {
+   "original": "‖β̂_I−β‖²_{ℓ₂}=‖β̂_I−β_I‖²_{ℓ₂}+‖β_I−β‖²_{ℓ₂}. The first term is equal to β̂_I−β_I=(X_I^T X_I)⁻¹X_I^T Xβ_{Iᶜ}+(X_I^T X_I)⁻¹X_I^T z, and its expected mean squared error is given by the formula E‖β̂_I−β_I‖²_{ℓ₂}=‖(X_I^T X_I)⁻¹X_I^T Xβ_{Iᶜ}‖²_{ℓ₂}+σ²Tr((X_I^T X_I)⁻¹).",
+   "plain": "任意可逆子模型 T 和任意 β，逐点及对高斯噪声分别断言。未要求真支撑包含于 T，允许有遗漏变量。gramInv 给定 T 上真实逆，预测与截断都按零扩张解释。平方偏差按正交坐标相加，选中部分误差等于遗漏变量偏差加线性噪声，其均方是偏差平方加 σ²Tr G。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_37": {
+   "original": "and from (3.11) and (3.20), we conclude that (3.22) ‖X*X(β′−h)‖_{ℓ∞}≤2(1+(1−δ²)/(1−δ−θ))λ.",
+   "plain": "按绝对值有序的 S 稀疏真值、全部符合分解条件的向量和估计解。t>0，δ+θ<1−t，λ=√(2 log p)，逐一保留 (3.11)、(3.14)、(3.17)–(3.20)。effSize 是满足代理和限制的最小非负整数，f 为前 S₀ 项，h=w−f。照印检验 XᵀX(β′−h) 的 2(1+(1−δ²)/(1−δ−θ))λ 界。三维单位阵、t=1/6、首个真分量为 6λ，其余和噪声皆为零。零估计可行，左端 6λ 大于 4λ，未判定理 1.2 为假。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "refute_claim_37",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_41": {
+   "original": "We now consider the case where the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm). This simply amounts to measuring differences among randomly selected subsets of coordinates.",
+   "plain": "对任意符号数组实现及任意信号逐次验证。n>0，每项除以 √n。binaryArray 使每个 Xᵢⱼ 是对应正负号除以 √n。所有列长为一，每次测量是正负两组坐标和之差再除以 √n。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_41",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_52": {
+   "original": "Δλ=−diag(1/f(β))(diag(λ)FΔβ−r_cent), −[F*diag(λ/f(β))F]Δβ=−(r_dual+F*diag(1/f(β))r_cent).",
+   "plain": "任意实残差、原始和对偶增量，给定一般约束矩阵 F。各个 fᵢ 非零才作逐项除法。timesV 和 byV 按分量表示对角乘除，newtonEquations 是原块矩阵两行。牛顿系统等价于第 31 页两个消元方程，保留中心残差的符号。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_52",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10232.claim_55": {
+   "original": "Indeed, write U*(D₃+D₄)U=X*B, where B=X(D₃+D₄)X*X and put D₁₂=4(D₁+D₂)⁻¹D₁D₂. Then (D₁₂+X^T B)⁻¹=D₁₂⁻¹−D₁₂⁻¹X*(I+BD₁₂⁻¹X*)⁻¹BD₁₂⁻¹.",
+   "plain": "每个 0<n<p 的设计和对角权，在印刷式出现的逆均存在时。D₁+D₂ 各项非零，要求 D₁₂、原系统和小系统非奇异。D、B、U 分别按第 32 页 D₁₂、X(D₃+D₄)XᵀX、XᵀX 解释。核对 Uᵀ(D₃+D₄)U=XᵀB 及小系统求逆恒等式。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-27T12:21:40Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_55",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
