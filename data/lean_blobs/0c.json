@@ -37090,6 +37090,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The failure occurs at the saturation boundary where the maximized positive correlation reaches 0 before any new coordinate catches it: the modification in (3.18)–(3.19) still takes the later hit time, so the Lean example yields (4/3,0) at norm 4/3 even though (1,0) is feasible with lower loss. Adding a cap/termination when the budget ceases to bind (at the positive NNLS fit) repairs the path. Positive Lasso is only one of the paper's “other LARS modifications” in Section 3.3 and is not used for Theorem 1 or the Lasso–Stagewise main results, so the main theorem is unaffected.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1214/009053604000000067",
+      "venue": "The Annals of Statistics",
+      "year": 2004,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "First positive ratio 4/3 RSS 4/9 vs 1/3 at (1,0). Stopping when max correlation reaches 0 would stop at 1.\nCONFIRMED\n",
+     "script": "# The positive path in Section 3, using exact rationals.\nfrom fractions import Fraction as Q\ndef dot(x,y):\n    return sum(a*b for a,b in zip(x,y))\ndef scale(a,x):\n    return tuple(a*z for z in x)\ndef sub(x,y):\n    return tuple(a-b for a,b in zip(x,y))\nx=scale(Q(1,2),(1,1,-1,-1,0,0))\nz=scale(Q(1,2),(-1,-1,0,0,1,1))\ny=scale(Q(2,3),sub(x,z))\nassert sum(y) == sum(x) == sum(z) == 0\nassert dot(x,x) == dot(z,z) == 1\nassert dot(x,z) == -Q(1,2)\nassert 1-dot(x,z)**2 > 0\nc=(dot(x,y),dot(z,y))\nassert c == (1,-1)\n# Unique active column x, positive sign. Thus u = x and A = 1.\nC = max(c)\nstep = (C-c[1])/(1-dot(x,z))\nassert step==Q(4,3) and step>0\n# The first coefficient grows strictly, so it never drops out.\n# At step the remaining column ties, both correlations are negative.\nr=sub(y,scale(step,x))\nassert dot(r,x)==dot(r,z)==-Q(1,3)\n# A nonnegative competitor under the same upper budget.\nalt=Q(1)\nassert 0<=alt<=step\nr2=sub(y,scale(alt,x))\nassert dot(x,r2)==0 and dot(z,r2)<0\na,b=dot(r,r),dot(r2,r2)\nassert (a,b)==(Q(4,9),Q(1,3)) and a>b\nprint(\"First positive ratio\",step,\"RSS\",a,\"vs\",b,\"at (1,0). \"\n      \"Stopping when max correlation reaches 0 would stop at 1.\")\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "按正 Lasso 的式 (3.19) 只取最小正比值时，两列内积为 −1/2、初始相关为 (1,−1) 的例子会走到 (4/3,0)。在同一预算 4/3 下，该点残差平方和为 4/9，改取 (1,0) 仅为 1/3。若在最大相关降至 0 时先停，就不会走过头。",
+    "at": "2026-12-27T11:31:56Z",
+    "passed": true,
+    "publish_at": "2026-12-27T11:31:56Z"
    }
   },
   "A4038.claim_62": {
