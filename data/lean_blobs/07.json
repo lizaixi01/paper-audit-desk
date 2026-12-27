@@ -3449,7 +3449,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong, peer, backup 已熔断或冷却）"
     ]
    }
   },
@@ -8155,7 +8155,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, strong 已熔断或冷却）"
     ]
    }
   },
@@ -9409,7 +9409,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong, peer, backup 已熔断或冷却）"
     ]
    }
   },
@@ -15443,6 +15443,40 @@
     "errors": [
      "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 5.3 (the group Hilbert/Følner statement) is refuted on the one-point group: a non-principal ultrafilter cannot exist on a finite group, although the constant singleton window is a two-sided Følner sequence with density 1. This is only the degenerate finite-group boundary case; adding the tacit requirement that G be infinite repairs the statement without affecting the paper's actual applications or its main Theorem 1.2 over N. Theorem 5.3 belongs to the amenable-group extension rather than the proof of Theorem 1.2, so the main theorem survives.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v6",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2019.189.2.4",
+      "venue": "Annals of Mathematics",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Constant singleton window, density 1. Proper ultrafilters: 1 non-principal: 0\nCONFIRMED\n",
+     "script": "# The only element acts on the constant window by the identity on both sides.\nG = frozenset([0])\nA = G\nwindow = G\nassert len(window) == 1\nfor g in G:\n    left = frozenset((g+x)%1 for x in window)\n    right = frozenset((x+g)%1 for x in window)\n    assert not (left ^ window) and not (right ^ window)\nassert len(A & window) == len(window)\n# Enumerate every family of subsets and test the proper ultrafilter axioms.\nsets = [frozenset(), G]\nultras = []\nfor bits in range(4):\n    family = [s for i,s in enumerate(sets) if (bits >> i) & 1]\n    if G not in family or frozenset() in family:\n        continue\n    if any((x & y) not in family for x in family for y in family):\n        continue\n    if any(x<=y and y not in family for x in family for y in sets):\n        continue\n    if any((x in family)==((G-x) in family) for x in sets):\n        continue\n    ultras.append(family)\nfree = [u for u in ultras if not any(frozenset([x]) in u for x in G)]\nprint(\"Constant singleton window, density 1. Proper ultrafilters:\",len(ultras),\"non-principal:\",len(free))\nprint(\"CONFIRMED\" if ultras == [[G]] and not free else \"NOT CONFIRMED\")\n"
+    },
+    "fact": "定理 5.3 的可数群若包括有限群，取单元素群，常值全群窗口满足双侧 Følner 条件，全群的密度为 1。枚举所有子集族，唯一的超滤是主超滤，故不存在所要求的非主超滤。若约定可数群为可数无限群，此例不适用，不影响自然数上的主定理。",
+    "at": "2026-12-27T06:27:18Z",
+    "passed": true,
+    "publish_at": "2026-12-27T06:27:18Z"
    }
   },
   "A3307.claim_57": {
@@ -21611,7 +21645,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 402 backup: {\"error\":{\"message\":\"Insufficient balance. Need ~$0.000430, grant $0.000000 + wallet $0.000000.\",\"type\":\"billing_error\",\"code\":\"PAYMENT_REQUIRED\"}}"
+     "模型出错：没有可用的模型渠道（free, strong, peer, backup 已熔断或冷却）"
     ]
    }
   },
@@ -24716,7 +24750,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, strong 已熔断或冷却）"
     ]
    }
   },
@@ -31907,7 +31941,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, strong 已熔断或冷却）"
     ]
    }
   },
@@ -48929,7 +48963,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong, peer, backup 已熔断或冷却）"
     ]
    }
   },
@@ -48971,7 +49005,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "MaxLean 服务失败，下轮再证等价"
+     "Lean 探测中断，下轮再证等价"
     ]
    }
   },
@@ -49099,6 +49133,9 @@
   },
   "A3465s4.claim_1": {
    "original": "Let $(U,W)$ be an $\\epsilon$-regular pair in graph $G$. If $X\\subseteq U$, $Y\\subseteq W$ with $|X|\\geq \\gamma|U|$ and $|Y|\\geq \\gamma|W|$ for some $\\gamma>\\epsilon$, then $(X,Y)$ is $\\epsilon'$-regular such that $|d_G(U,W)-d_G(X,Y)|\\le\\epsilon$, where $\\epsilon'=\\max\\{\\epsilon/\\gamma, 2\\epsilon\\}$."
+  },
+  "A3330s16.claim_1": {
+   "original": "For $Z \\in \\mathcal{Z}$, $b \\in \\mathbb R$, and $v \\in V(H) \\backslash Z$, define $\\omega_Z(v,b)$ to be the minimum of $b$ and the number of $r$-sets $e \\subset Z$ such that $e \\cup \\{v\\} \\in H$. Then define $h(Z,b) = \\sum_{v \\in V(H) \\backslash Z} \\omega_Z(v,b)$. The counting bound is $\\sum_{v \\in V(H) \\backslash Z} \\omega_Z(v,b) \\le d\\binom{|Z|}{r}$."
   }
  }
 }
