@@ -546,10 +546,10 @@ class MaxLeanClient:
         with self._lock:
             self._stats[key] = self._stats.get(key, 0) + n
 
-    def _outcome(self, total, outcome):
+    def _outcome(self, total, outcome, *extra):
         # 每次完成同时更新分母和唯一结局。统计快照可能在其他线程发请求时读取。
         with self._lock:
-            for key in (total, outcome):
+            for key in (total, outcome, *extra):
                 self._stats[key] = self._stats.get(key, 0) + 1
 
     def stats(self):
@@ -753,8 +753,11 @@ class MaxLeanClient:
     def rpc(self, method, params, timeout=None, deadline=None, max_wait=2.0):
         """一次逻辑调用只记最终结局。reply 只说明拿到回复，不代表证明成立。"""
         outcome = 'failed'
+        extra = ()
         try:
-            outcome, body = self._rpc(method, params, timeout, deadline, max_wait)
+            outcome, body, retried = self._rpc(method, params, timeout, deadline, max_wait)
+            if retried and outcome == 'reply':
+                extra = ('mcp_retry_recovered',)
             return body
         except MaxLeanError as e:
             if type(e.skip) is str and e.skip in _SKIPS:
@@ -764,7 +767,7 @@ class MaxLeanClient:
             outcome = 'skip_deadline'
             raise
         finally:
-            self._outcome('mcp_rpc', 'mcp_rpc_' + outcome)
+            self._outcome('mcp_rpc', 'mcp_rpc_' + outcome, *extra)
 
     def _rpc(self, method, params, timeout, deadline, max_wait):
         """发一条 JSON-RPC 请求：自动初始化/重建 404 会话、限并发与 RPM、503 短退避重试一次。"""
@@ -795,7 +798,7 @@ class MaxLeanClient:
                         if out_sid and not direct:
                             self._sid = out_sid
                         self._consec_errors = 0
-                    return reply, body
+                    return reply, body, attempt > 0
                 except urllib.error.HTTPError as e:
                     if e.code == 404 and not direct and attempt == 0:
                         try:
@@ -1232,6 +1235,14 @@ def _is_count(value):
     return type(value) is int and value >= 0
 
 
+def _extra_count(calls, name, issues):
+    value = calls.get('mcp_' + name, 0)
+    if _is_count(value):
+        return value
+    issues['invalid_' + name + '_rows'] += 1
+    return 0
+
+
 def _merge_counts(calls, name, allowed, counts, issues):
     """先核对单行的一个分母，避免不同分片的多报与漏报相抵。"""
     key = 'mcp_' + name
@@ -1281,10 +1292,12 @@ def outcomes(rows):
     unknown = *_missing（少报差额）+ *_conflicting（超报行的全部分母）。
     *_unverified 是缺少可信分母的已知明细数，*_excess 是超出分母的明细数，
     两者均不增加 total。重复的累计快照需上游先按分片取差量。
-    旧 mcp_failed 仅单列，不用它或工具次数推断结局。
+    旧 mcp_failed 仅单列，不用它或工具次数推断结局。retry_recovered 仅计入同一行
+    reply 中明确标为重试后恢复的次数，不从 503、404 等 HTTP 计数推测。
     """
     rpc, posts, issues = collections.Counter(), collections.Counter(), collections.Counter()
-    rpc_total = post_total = legacy = legacy_failed = full = observed = 0
+    rpc_total = post_total = full = recovered = 0
+    legacy = legacy_failed = observed = 0
     size = 0
     for size, row in enumerate(rows, 1):
         if not isinstance(row, dict) or not isinstance(row.get('calls'), dict):
@@ -1293,11 +1306,8 @@ def outcomes(rows):
         calls = {k: v for k, v in row['calls'].items() if type(k) is str}
         if len(calls) != len(row['calls']):
             issues['invalid_key_rows'] += 1
-        failed = calls.get('mcp_failed', 0)
-        if not _is_count(failed):
-            issues['invalid_failed_rows'] += 1
-            failed = 0
-        if not any(k in ('mcp_rpc', 'mcp_post', 'mcp_session_full') or
+        failed = _extra_count(calls, 'failed', issues)
+        if not any(k in ('mcp_rpc', 'mcp_post', 'mcp_session_full', 'mcp_retry_recovered') or
                    k.startswith(('mcp_rpc_', 'mcp_post_')) for k in calls):
             legacy += int(any(k.startswith('mcp_') for k in calls))
             legacy_failed += failed
@@ -1305,18 +1315,22 @@ def outcomes(rows):
 
         if any(_is_count(calls.get(key)) for key in ('mcp_rpc', 'mcp_post')):
             observed += 1
-        session_full = calls.get('mcp_session_full', 0)
-        if _is_count(session_full):
-            full += session_full
-        else:
-            issues['invalid_session_full_rows'] += 1
+        full += _extra_count(calls, 'session_full', issues)
+        replies_before = rpc['reply']
         rpc_total += _merge_counts(calls, 'rpc', _RPC_OUTCOMES, rpc, issues)
         post_total += _merge_counts(calls, 'post', _POST_OUTCOMES, posts, issues)
+        retries = _extra_count(calls, 'retry_recovered', issues)
+        if retries <= rpc['reply'] - replies_before:
+            recovered += retries
+        else:
+            issues['invalid_retry_recovered_rows'] += 1
 
     result = dict(status='ok' if observed else 'no_details', rows=size, observed=observed,
                   older_rows=legacy, older_failures=legacy_failed, session_full=full,
                   rpc=dict(total=rpc_total, outcomes=dict(rpc)),
                   posts=dict(total=post_total, outcomes=dict(posts)))
+    if recovered:
+        result['retry_recovered'] = recovered
     if issues:
         result['issues'] = dict(issues)
         if observed:

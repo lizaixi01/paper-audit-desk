@@ -66,15 +66,39 @@ class Outcomes(unittest.TestCase):
         expired = FakeMaxLeanServer(lambda *a: {'status': 'ok'}, expire_once=True)
         c = self.client(expired)
         c.call_tool('lean_workspace')
-        self.check_counts(c, mcp_post=4, mcp_post_init_reply=2, mcp_post_session_404=1,
+        self.check_counts(c, mcp_post=4, mcp_post_init_reply=2, mcp_post_session_404=1, mcp_retry_recovered=1,
                           mcp_post_session_reply=1, mcp_rpc=1, mcp_rpc_reply=1, mcp_failed=0)
         send = Mock(side_effect=[_http_err(503, PRIVATE), OK])
         c = self.client(send)
         with patch.object(mcp.time, 'sleep') as pause:
             c.call_tool('lean_search')
         pause.assert_called_once_with(2.0)
-        self.check_counts(c, mcp_post=2, mcp_post_direct_503=1, mcp_post_direct_reply=1,
+        self.check_counts(c, mcp_post=2, mcp_post_direct_503=1, mcp_post_direct_reply=1, mcp_retry_recovered=1,
                           mcp_rpc=1, mcp_rpc_reply=1, mcp_failed=0)
+
+    def test_identical_http_totals_do_not_imply_recovery(self):
+        for second, third, recovered in ((OK, _http_err(500), 1), (_http_err(500), OK, 0)):
+            c = self.client(Mock(side_effect=[_http_err(503), second, third]))
+            with patch.object(mcp.time, 'sleep') as pause:
+                for _ in range(2):
+                    try:
+                        c.call_tool('lean_search')
+                    except mcp.MaxLeanError:
+                        pass
+            pause.assert_called_once()
+            counts = self.check_counts(c, mcp_rpc=2, mcp_rpc_failed=1, mcp_rpc_reply=1, mcp_post=3,
+                                       mcp_post_direct_503=1, mcp_post_direct_http_other=1,
+                                       mcp_post_direct_reply=1, mcp_retry_recovered=recovered)
+            self.assertEqual(summary(counts).get('retry_recovered', 0), recovered)
+
+    def test_stale_or_error_reply_is_not_a_recovery(self):
+        for text, result in (('{"jsonrpc":"2.0","id":1,"result":{}}', 'invalid'),
+                             ('{"jsonrpc":"2.0","id":2,"result":{"isError":true}}', 'error_reply')):
+            c = self.client(Mock(side_effect=[_http_err(503), (200, {}, text)]))
+            with patch.object(mcp.time, 'sleep'):
+                self.assertEqual(c.rpc('tools/call', {'name': 'lean_check'}), json.loads(text))
+            stats = self.check_counts(c, mcp_rpc=1, mcp_post=2, mcp_retry_recovered=0)
+            self.assertEqual(stats['mcp_rpc_' + result], 1)
 
     def test_auth_errors_and_transport_failures_do_not_echo_text(self):
         for code, suffix in ((401, '401'), (403, '403'), (503, '503'), (409, 'http_other')):
@@ -229,6 +253,14 @@ class OutcomesTests(unittest.TestCase):
         self.assertEqual(result['status'], 'partial')
         self.assertEqual(result['rpc'], dict(total=3, outcomes={'reply': 1, 'unknown': 2}))
         self.assertEqual(result['issues'], {'rpc_short_rows': 1, 'rpc_missing': 2})
+
+    def test_recovery_is_a_subset_of_replies_in_same_row(self):
+        result = summary({'mcp_rpc': 2, 'mcp_rpc_reply': 2},
+                         {'mcp_rpc': 1, 'mcp_retry_recovered': 1},
+                         {'mcp_rpc': 1, 'mcp_rpc_reply': 1, 'mcp_retry_recovered': True})
+        self.assertNotIn('retry_recovered', result)
+        self.assertEqual(result['issues']['invalid_retry_recovered_rows'], 2)
+        self.assertEqual(result['rpc']['outcomes'], {'reply': 3, 'unknown': 1})
 
     def test_mismatches_do_not_cancel_or_taint_other_family(self):
         result = summary({'mcp_rpc': 3, 'mcp_rpc_reply': 1, 'mcp_post': 1, 'mcp_post_init_reply': 1},
