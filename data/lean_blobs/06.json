@@ -54278,6 +54278,100 @@
   },
   "A3895s2.claim_1": {
    "original": "Suppose $B\\in\\bin$ and $\\spec(B)<1$. Then $B$ is a DAG if and only if $\\tr (I - B)^{-1} = d$."
+  },
+  "A10219.claim_18": {
+   "original": "\\begin{theorem}\n  \\label{teo:PO} Let $\\mtx{X}$ be a fixed $n\\times n$ matrix. There is\n  a constant $C_0$ such that for each $\\beta > 2$\n\\begin{equation}\n  \\label{eq:PObound} p^{-1} \\|(\\PO - p\\OpId)(\\mtx{X})\\|\n\\le C_0\\, \\left(\\frac{\\beta n \\log n}{p}\\right)^{1/2} \\,\n\\|\\mtx{X}\\|_\\infty\n\\end{equation}\nwith probability at least $1 - n^{-\\beta}$ provided that\n$np \\ge \\beta \\log n$.\n\\end{theorem}",
+   "plain": "每个抽样之前固定的实方阵 X。β>2，np≥β log n，谱范数除以 p。sampled S X−pX 为中心化掩码作用。上界 C₀√(β n log n/p)‖X‖∞，成功率至少 1−n^(-β)。"
+  },
+  "A10219.claim_24": {
+   "original": "\\begin{lemma}\\cite{HJ2}\n  \\label{teo:HJ} Let $\\mtx{A}$ and $\\mtx{B}$ be two $n_1 \\times n_2$\n  matrices. Then\n\\begin{equation}\n\\label{eq:HJ} \\|\\mtx{A} \\circ \\mtx{B}\\| \\le \\|\\mtx{A}\\| \\,\n\\nu(\\mtx{B}),\n\\end{equation}\nwhere $\\nu$ is the function\n\\[\n\\nu(\\mtx{B}) = \\inf \\{c(\\mtx{X}) c(\\mtx{Y}) : \\mtx{X}\\mtx{Y}^* =\n\\mtx{B}\\},\n\\]\nand $c(\\mtx{X})$ is the maximum Euclidean norm of the rows\n\\[\nc(\\mtx{X})^2 = \\max_{1 \\le i \\le n} \\sum_{j} X_{ij}^2.\n\\]\n\\end{lemma}",
+   "plain": "任意同型矩形实矩阵及任意有限内维分解。ν 对全部分解代价取下确界，系数 1。rowSize 为最大欧氏行长，fNorm 与 factorCosts 对应。Schur 乘积谱范数至多第一因子的谱范数乘 ν(B)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2026-12-27T11:01:00Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10219.claim_33": {
+   "original": "Clearly, one cannot hope to reconstruct any low-rank matrix\n$\\mtx{M}$---even of rank $1$---if the sampling set avoids any column\nor row of $\\mtx{M}$. Suppose that $\\mtx{M}$ is of rank 1 and of the\nform $\\vct{x} \\vct{y}^*$, $\\vct{x}, \\vct{y} \\in \\R^n$ so that the\n$(i,j)$th entry is given by\n\\[\nM_{ij} = x_i y_j.\n\\]\nThen if we do not have samples from the first row for example, one\ncould never guess the value of the first component $x_1$, by any\nmethod whatsoever; no information about $x_1$ is observed. There is of\ncourse nothing special about the first row and this argument extends\nto any row or column. To have any hope of recovering an unknown\nmatrix, one needs at least one observation per row and one observation\nper column.",
+   "plain": "每个非零秩一外积，缺整行或整列。需存在不同的非零秩一补全。ambiguousOne 维持两因子均非零且已知条目相同。遗漏任一行列时不能唯一恢复。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2026-12-27T11:01:00Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10219.claim_46": {
+   "original": "From this perspective, we additionally remark that our results likely\nextend to the case where one observes a small number of arbitrary\nlinear functionals of a hidden matrix $\\mtx{M}$. Set $N= n^2$ and\n$\\mtx{A}_1,\\ldots, \\mtx{A}_{N}$ be an orthonormal basis for the linear\nspace of $n \\times n$ matrices with the usual inner product\n$\\<\\mtx{X}, \\mtx{Y}\\> = \\trace(\\mtx{X}^* \\mtx{Y})$.  Then we expect\nour results should also apply to the rank minimization problem\n\\begin{equation}\n\\label{eq:generalrank}\n  \\begin{array}{ll}\n    \\textrm{minimize}   & \\quad \\textrm{rank}(\\mtx{X})\\\\\n    \\textrm{subject to} & \\quad \\<\\mtx{A}_k, \\mtx{X}\\> =\n\\<\\mtx{A}_k, \\mtx{M}\\> \\quad k \\in \\Omega,\n \\end{array}\n\\end{equation}\nwhere $\\Omega \\subset\\{1,\\ldots, N\\}$ is selected uniformly at\nrandom. % The Euclidean inner product between two matrices is\n% $\\<\\mtx{X}, \\mtx{Y}\\> = \\trace(\\mtx{X}^* \\mtx{Y})$.\nIn fact, \\eqref{eq:generalrank} is \\eqref{eq:l0} when the orthobasis\nis the canonical basis $(\\vct{e}_i \\vct{e}_j^*)_{1 \\le i, j \\le\n  n}$. Here, those low-rank matrices which have small inner product",
+   "plain": "任意方阵 M,X 与索引集合。所有观测位置均要满足。unitEntry 在一个坐标取 1，pairing 为 Frobenius 配对。标准基张量测量约束恰好是已知坐标约束。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2026-12-27T11:01:00Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_46",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10219.claim_54": {
+   "original": "We note that an argument similar to the following proof would give\nthat if $C$ of the form $K \\beta$ where $K$ is a fixed numerical\nconstant, we can achieve a probability at least $1 - c n^{-\\beta}$\nprovided that $n$ is sufficiently large. To establish these facts,\nwe make use of the standard result below \\cite{LaurentMassart}.",
+   "plain": "固定数值常数 K,c，对每个正 β 在充分大 n 上。C=Kβ，余量 c n^(-β)，起始维度可依 β。orthBounds 保留引理 2.2 的两条估计。改进后的联合界具有所写概率。β=1 及相同 Haar 标架已否定任意起始维度的论断。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2026-12-27T11:01:00Z",
+    "module": "Audit.A10219",
+    "name": "refute_claim_54",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10219.claim_70": {
+   "original": "\\begin{equation}\n  \\label{eq:Cauchy}\n  \\max_a \\sum_{b} |E_{ab}|^2 \\le \\mu_0r/\\min(n_1,n_2),\n\\end{equation}\nand the same is true by exchanging the role of $a$ and $b$. To see this, write\n\\[\n\\sum_{b} |E_{ab}|^2 = \\|\\vct{e}_a^* \\mtx{E}\\|^2 = \\|\\sum_{j \\le r}\n\\vct{v}_j \\<\\vct{u}_j, e_a\\>\\|^2 = \\sum_{j\\le r} |\\<\\vct{u}_j,\ne_a\\>|^2 = \\|\\mtx{P}_U \\vct{e}_a\\|^2,\n\\]\nand the conclusion follows from the coherence property.",
+   "plain": "任意 A0 标架及 E=UVᵀ 的每行与每列。两条平方和同时控制，分母为 min(m,n)。左、右能量分别归结为各自标架的行能量。两侧至多 μ₀r/min(m,n)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2026-12-27T11:01:00Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_70",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
