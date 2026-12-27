@@ -182,6 +182,55 @@ class PreparedScreens(unittest.TestCase):
             run.assert_called_once()
             verify.assert_called_once()
 
+    def test_source_rejection_needs_an_explicit_paper_decision(self):
+        prompt = desk.screen_prompt(self.p)
+        _, support = screen.source_input(self.p, prompt, self.row, '2601.00005v2', 'Source theorem',
+                                         ['Source theorem'], 'import Mathlib\ndef claim_1 : Prop := 1 < 2')
+        no = dict(formalisable=False, why='Needs a large theory not present in Mathlib')
+
+        def ready(reply):
+            row = screen.encode(self.p, prompt, reply, support=support)
+            os.environ[screen.VARIABLE] = json.dumps([row])
+            return screen.ready(self.jobs, desk.screen_prompt)
+
+        for reply in (no, dict(no, rejection_scope='candidate'), dict(no, rejection_scope='uncertain'),
+                      dict(no, rejection_scope=['paper']), dict(no, rejection_scope='typo'),
+                      dict(self.reply, rejection_scope='paper')):
+            with self.subTest(reply=reply):
+                self.assertFalse(ready(reply))
+        paper = dict(no, rejection_scope='paper')
+        self.assertEqual(ready(paper), {5: paper})
+        self.assertEqual(ready(self.reply), {5: self.reply})
+        os.environ[screen.VARIABLE] = json.dumps([screen.encode(self.p, prompt, no)])
+        self.assertEqual(screen.ready(self.jobs, desk.screen_prompt), {5: no})
+
+    def test_candidate_mismatch_keeps_receipt_and_never_rejects_the_paper(self):
+        no = dict(formalisable=False, rejection_scope='candidate', why='Candidate dropped a hypothesis')
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print') as output, \
+                patch.object(screen.desk_peer, 'request_codebuddy', return_value=no) as run, \
+                patch.object(screen, 'check_statement') as verify:
+            first, text, quotes, lean, out = (Path(tmp) / n for n in ('first', 'text', 'quotes', 'lean', 'out'))
+            first.write_text(json.dumps(self.row))
+            text.write_text('A strict bound.')
+            quotes.write_text('["A strict bound."]')
+            lean.write_text('import Mathlib\ndef claim_1 : Prop := 1 ≤ 2')
+            args = ['5', '--out', str(out), '--previous', str(first), '--source-id', '2601.00005v1',
+                    '--source', str(text), '--quotes', str(quotes), '--statement', str(lean)]
+            for action in ('review', 'check', 'review'):
+                self.assertEqual(screen.main([action, *args]), 2)
+                self.assertEqual(json.loads(output.call_args.args[0])['status'], 'needs_review')
+            run.assert_called_once()
+            verify.assert_called_once()
+            self.assertIn('rejection_scope', run.call_args.args[0])
+            self.assertEqual(json.loads(first.read_text()), self.row)
+            row = json.loads(out.read_text())
+            self.assertEqual(row['reply'], no)
+            os.environ[screen.VARIABLE] = json.dumps([row])
+            self.assertFalse(desk.sweep(None, lane='fast')['results'])
+            row['reply']['rejection_scope'] = 'paper'
+            os.environ[screen.VARIABLE] = json.dumps([row])
+            self.assertFalse(screen.ready(self.jobs, desk.screen_prompt))
+
     def test_bad_source_never_reaches_model(self):
         prompt = desk.screen_prompt(self.p)
         code = 'import Mathlib\ndef claim_1 : Prop := 1 < 2'
