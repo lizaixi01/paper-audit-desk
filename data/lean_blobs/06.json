@@ -53208,6 +53208,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Section 6 Proposition fails at the boundary (p,h)=(23,7), i=3, k=10: F_3=2, F_5=5, F_13=233, and (p+1)F_3F_5-F_3-F_5=233=F_{2i+h}, so the proof's strict inequality is only an equality and adding 233 changes g_23 from 233 to 231. This is an isolated boundary exception in a secondary large-k proposition (repairable by requiring strict inequality or taking h=8 for p=23), and the main Theorem 5 (the general-p formula for r≥p) does not depend on it and is unaffected.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.3934/mbe.2023162",
+      "venue": "Mathematical Biosciences & Engineering",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "(2, 5) g_p = 233 counts at m through m+2 [23, 24, 24]\n(2, 5, 233) g_p = 231 counts at m through m+2 [23, 24, 24]\nCONFIRMED\n",
+     "script": "# Count nonnegative representations by a generating-function recurrence.\np, h, i, k = 23, 7, 3, 10\nassert i >= 3 and k >= i+h\nF = [0, 1]\nwhile len(F) <= i+k:\n    F.append(F[-2]+F[-1])\ncoins = (F[i], F[i+2], F[i+k])\ndef gp(values):\n    a = values[0]\n    assert a == 2\n    ways = [1] + [0]*300\n    for v in values:\n        for x in range(v, len(ways)):\n            ways[x] += ways[x-v]\n    # Adding a single copy of 2 injects representations of x into those\n    # of x+2. The last two entries therefore certify the infinite tail.\n    assert min(ways[-a:]) > p\n    m = max(x for x,w in enumerate(ways) if w <= p)\n    print(values, 'g_p =', m, 'counts at m through m+2', ways[m:m+3])\n    return m\ntwo, three = gp(coins[:2]), gp(coins)\nprint('CONFIRMED' if two != three else 'NOT CONFIRMED')\n"
+    },
+    "fact": "按第 6 节命题取 p = 23、h = 7、i = 3、k = 10，计算得 g₂₃(2,5) = 233，加入 233 后 g₂₃(2,5,233) = 231。",
+    "at": "2026-12-27T05:41:25Z",
+    "passed": true,
+    "publish_at": "2026-12-27T05:41:25Z"
    }
   },
   "A2495s13.claim_1": {

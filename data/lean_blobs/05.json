@@ -48864,6 +48864,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample takes ℓ=2, A=I, M=1, r=0, n=0: the left side is 1 (the zero vector), while the printed right side is 0. This is a boundary failure of the Blomer-type estimate R_{Q,r,M}(n) when n is allowed to be 0; in the paper the estimate is used only for positive Fourier indices n≥1 in the proof of the cuspidal bound, where it holds. Adding n≥1 repairs the lemma without changing any application, so the main Theorem 1.1 is unaffected.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.jnt.2023.02.003",
+      "venue": "Journal of Number Theory",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 0 points [(0, 0)] bound 0\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\nfrom itertools import product\n\n# Q(x,y)=x^2+y^2 has positive definite identity matrix and determinant 1.\nM, n, ell = 1, 0, 2\nr = (0, 0)\ndef Q(x):\n    return sum(v*v for v in x)\n# If any coordinate is outside [-n,n]=[0,0] its square is >=1>n.\npoints = [x for x in product(range(-n, n+1), repeat=ell)\n          if Q(x) <= n and all((v-u) % M == 0 for v, u in zip(x,r))]\n# For ell=2, the positive exponents are 1 and 1/2, and sqrt(0)=0.\nfactor = F(2,M) + 1\nbound = factor**2 * (2*n) + ell * factor * 0\nprint('n =', n, 'points', points, 'bound', bound)\nprint('CONFIRMED' if len(points) > bound else 'NOT CONFIRMED')\n"
+    },
+    "fact": "在引理 4.1 的公式中取 Q(x,y) = x² + y²、M = 1、r = (0,0)，若允许 n = 0，左边计入原点为 1，右边为 0。",
+    "at": "2026-12-27T05:41:25Z",
+    "passed": true,
+    "publish_at": "2026-12-27T05:41:25Z"
    }
   },
   "A9073.claim_2": {

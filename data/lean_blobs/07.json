@@ -48433,6 +48433,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 5 fails only at the boundary d=1: then d log d=0, so the hypothesis n≥C d log d imposes no largeness condition, and for n=0 (the Lean counterexample) or n=1–3 the right-hand side is negative or below the size of the empty/singleton family. For n≥4, the paper's own Theorem 6 gives |A|≤2n-4=2(n-2), matching the intended bound, and for d≥2 the asymptotic condition works. Adding d≥2 or n≥4 repairs the statement without affecting the paper's asymptotic improvement over Vu or its main contributions.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1137/16m1100666",
+      "venue": "SIAM Journal on Discrete Mathematics",
+      "year": 2018,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n 0 family 0 bound -4\nn 1 family 1 bound -2\nn 2 family 2 bound 0\nn 3 family 3 bound 2\nCONFIRMED\n",
+     "script": "# At d=1 the threshold C*d*log(d) vanishes for every C>0.\nell, d = 3, 1\nclog = (d + 2 - 1).bit_length()\ndef test(n):\n    family = [frozenset([v]) for v in range(1, n + 1)]\n    assert all(len(B) % ell != 0 for B in family)\n    assert all(sum(len(B & C) % ell != 0 for C in family if B != C) <= d for B in family)\n    bound = (d + 1) * (n - 2 * (clog - 1))\n    print('n', n, 'family', len(family), 'bound', bound)\n    return len(family) > bound\ncounterexamples = [test(n) for n in (0, 1, 2, 3)]\nprint('CONFIRMED' if all(counterexamples) else 'NOT CONFIRMED')\n"
+    },
+    "fact": "按定理 5，取 ℓ = 3、d = 1、n = 3，三个单点集满足条件，数量为 3，式中上界为 2。",
+    "at": "2026-12-27T05:41:25Z",
+    "passed": true,
+    "publish_at": "2026-12-27T05:41:25Z"
    }
   },
   "A9224.claim_3": {
