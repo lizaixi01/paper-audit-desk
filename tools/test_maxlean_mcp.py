@@ -150,6 +150,26 @@ class TestMaxLeanClient(unittest.TestCase):
         with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
             client.search(query='sq_nonneg', max_wait=0.1)
 
+    def test_transport_error_only_for_initial_direct_network_failure(self):
+        def request(*responses, url=maxlean_mcp.DEFAULT_MCP_URL):
+            send = mock.Mock(side_effect=responses)
+            c = maxlean_mcp.MaxLeanClient(url=url, api_key='', transport=send)
+            with mock.patch.object(maxlean_mcp.time, 'sleep'):
+                c.check(code='import Mathlib', strict_ci=True)
+
+        for failure in (ConnectionResetError(), urllib.error.URLError(TimeoutError())):
+            with self.assertRaises(maxlean_mcp.MaxLeanTransportError):
+                request(failure)
+        for replies in [(_http_err(401),), (_http_err(429),), (ValueError('invalid payload'),),
+                        (_http_err(503, headers={'Retry-After': '1'}), ConnectionResetError()),
+                        (maxlean_mcp._PostDeadline(),)]:
+            with self.assertRaises(maxlean_mcp.MaxLeanError) as caught:
+                request(*replies)
+            self.assertNotIsInstance(caught.exception, maxlean_mcp.MaxLeanTransportError)
+        with self.assertRaises(maxlean_mcp.MaxLeanError) as handshake:
+            request(ConnectionResetError(), url='https://example.invalid/mcp')
+        self.assertNotIsInstance(handshake.exception, maxlean_mcp.MaxLeanTransportError)
+
     def test_public_startup_timeouts_back_off_once_per_burst_then_recover(self):
         server = FakeMaxLeanServer(lambda *_: {'status': 'ok'})
         send = mock.Mock(side_effect=urllib.error.URLError(TimeoutError('connect')))

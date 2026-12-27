@@ -125,6 +125,10 @@ def _reply_outcome(payload, status, sid, body):
     return 'reply'
 
 
+class MaxLeanTransportError(MaxLeanError):
+    """首次独立请求发生网络异常。HTTP、配额和无效回复仍走原有错误分支。"""
+
+
 class MaxLeanAuthError(MaxLeanError):
     """401/403 认证或权限错误（整轮熔断并记进 auth_errors）。"""
 
@@ -873,6 +877,8 @@ class MaxLeanClient:
                     self._bump('mcp_failed')
                     if isinstance(e, _PostDeadline):
                         raise MaxLeanError('已到本轮时长上限', skip='deadline') from None
+                    if direct and attempt == 0 and isinstance(e, OSError):
+                        raise MaxLeanTransportError('MaxLean 请求超时' if _timed_out(e) else 'MaxLean 连接中断') from None
                     raise MaxLeanError('MaxLean 请求超时' if _timed_out(e) else 'MaxLean 传输或响应格式错误') from None
             raise MaxLeanError('MaxLean RPC 重试耗尽')
         finally:
