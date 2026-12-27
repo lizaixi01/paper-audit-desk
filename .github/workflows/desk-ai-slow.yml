@@ -85,7 +85,7 @@ jobs:
       # 未设置工具开关时按默认启用处理。先转成带前缀的字符串，避免缺失值与 0 比较时被当成同值。
       - name: Install Codex for Pirten
         id: pirten
-        if: github.event_name == 'workflow_dispatch' && vars.PIRTEN_ENABLED == 'project' && inputs.pirten_project != '' && format('x{0}', vars.PIRTEN_LEAN_TOOLS) != 'x0' && github.ref == 'refs/heads/main' && matrix.shard == 0
+        if: github.event_name == 'workflow_dispatch' && vars.PIRTEN_ENABLED == 'project' && inputs.pirten_project != '' && format('x{0}', vars.PIRTEN_LEAN_TOOLS) != 'x0' && github.ref == 'refs/heads/main' && matrix.shard == 0 && github.run_attempt == '1'
         continue-on-error: true
         timeout-minutes: 3
         uses: ./.github/actions/pirten
@@ -135,7 +135,12 @@ jobs:
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
-        with: { name: 'ai-${{ matrix.shard }}', path: out/ai.json, if-no-files-found: ignore }
+        with:
+          name: ai-${{ matrix.shard }}
+          path: |
+            out/ai.json
+            out/pirten/HANDOFF.md
+          if-no-files-found: ignore
 
   record:
     needs: [plan, sweep]

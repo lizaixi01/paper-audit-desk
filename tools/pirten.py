@@ -1,6 +1,7 @@
 """Pirten via the official Codex CLI. Isolate papers, roles, versions and independent reviews."""
 from contextlib import contextmanager, ExitStack
 from contextvars import ContextVar
+import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -12,6 +13,7 @@ import tempfile
 import threading
 import time
 import pirten_lean
+import pirten_session
 
 URL = 'https://api.pirten.com/v1'
 MODEL = 'gpt-6.3-astra'
@@ -132,9 +134,13 @@ class Backoff:
 
 
 CONFIG = f'''model_provider = "pirten"
+approvals_reviewer = "user"
 approval_policy = "never"
 sandbox_mode = "read-only"
 web_search = "disabled"
+model_context_window = 250000
+model_auto_compact_token_limit = 250000
+model_post_turn_compact_threshold_percent = 0
 [features]
 shell_tool = false
 unified_exec = false
@@ -161,6 +167,8 @@ class Project:
         self.thread_id = None
         self.total_usage = {}
         self.failed = False
+        self.progress = pirten_session.Progress()
+        self.sent = set()
 
 
 def requested_projects():
@@ -198,7 +206,7 @@ class Batch:
         self.cleanup = cleanup
         self.projects = {}
         self.lock = threading.Lock()
-        self.active = self.peak = self.starts = 0
+        self.active = self.peak = self.starts = self.new_sessions = 0
         self.completed = self.admitted = 0
         self.pause_new = False
 
@@ -230,17 +238,25 @@ class Batch:
     def project(self, key):
         with self.lock:
             if key not in self.projects:
+                if any(old[:3] == key[:3] for old in self.projects):
+                    raise Deferred('没有可用的模型渠道：本项目已有其他模型的会话，禁止切换')
                 path = self.cleanup.enter_context(tempfile.TemporaryDirectory(prefix='pad-pirten-'))
                 self.projects[key] = Project(path)
             return self.projects[key]
 
     @contextmanager
-    def running(self, *, resume):
+    def running(self, project, target):
         # 只量官方客户端的重叠运行时间，不把等锁的任务或 MCP 请求算进去。
         with self.lock:
             # 准备检查工具期间，另一条客户端也可能刚断流。
-            if not resume and self.pause_new:
-                raise Deferred('没有可用的模型渠道：本批有编程中断，暂缓开启新会话')
+            if not project.thread_id:
+                if self.pause_new:
+                    raise Deferred('没有可用的模型渠道：本批有编程中断，暂缓开启新会话')
+                # 名额只能用一次。一个客户端正常退出不代表平台已经判它合格。
+                if self.new_sessions >= slots():
+                    raise Deferred('没有可用的模型渠道：本批新会话名额已用完，等待平台判卷')
+                self.new_sessions += 1
+            project.progress.begin(target)
             self.starts += 1
             self.active += 1
             if self.active > self.peak:
@@ -261,6 +277,14 @@ def peak():
 def starts():
     batch = _batch.get()
     return batch.starts if batch else 0
+
+
+def handoff(results):
+    batch = _batch.get()
+    if not batch:
+        return ''
+    with batch.lock:
+        return pirten_session.handoff(batch.projects.items(), results)
 
 
 def dispatch_slots(limit):
@@ -328,6 +352,8 @@ def _workspace(model, timeout):
     try:
         if project.failed:
             raise Deferred('没有可用的模型渠道：Pirten 编程会话已中断')
+        if project.progress.at_boundary():
+            raise Deferred('没有可用的模型渠道：会话到达交接点，请先核对 HANDOFF.md')
         if len(requested_projects()) > 1:
             with factory.admit(project):
                 yield project.path, project
@@ -335,9 +361,11 @@ def _workspace(model, timeout):
             yield project.path, project
     except Deferred:
         raise
-    except BaseException:
+    except BaseException as exc:
         # 不重放可能已执行一半的操作，也不自动另开短会话。
         project.failed = True
+        project.progress.status = ('收到 429，已停发' if isinstance(exc, RateLimited)
+                                   else '客户端超时' if isinstance(exc, TimeoutError) else '客户端中断')
         raise
     finally:
         project.lock.release()
@@ -359,6 +387,7 @@ def complete(prompt, *, model, effort, timeout):
         home = Path(tmp)
         work = home / 'work'
         work.mkdir(exist_ok=True)
+        (work / 'AGENTS.md').write_text(pirten_session.INSTRUCTIONS, encoding='utf-8')
         env = {k: os.environ[k] for k in ('PATH', 'LANG', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY',
                                           'PIRTEN_API_KEY') if k in os.environ}
         env.update(HOME=tmp, CODEX_HOME=tmp)
@@ -376,6 +405,10 @@ def complete(prompt, *, model, effort, timeout):
         if previous:
             argv.append(previous)
         target, checked = proof_target(), []
+        # 必须先于加时间提示做比较。只有同一目标、相同正文才拦截，不影响真实诊断后的修复。
+        signature = (target, hashlib.sha256(prompt.encode()).digest())
+        if signature in project.sent:
+            raise Deferred('没有可用的模型渠道：本项目已发过相同任务，请核对已有结果')
         if target:
             prompt = ('This turn is limited to %d seconds. Prioritize a compact complete solution. '
                       'Use equiv_check on this exact pair while time remains. Once it passes, return '
@@ -386,7 +419,8 @@ def complete(prompt, *, model, effort, timeout):
                 if not extra:
                     raise Deferred('没有可用的模型渠道：Pirten 未能连接 Lean 检查工具')
                 (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')
-                with _batch.get().running(resume=bool(previous)):
+                with _batch.get().running(project, target):
+                    project.sent.add(signature)
                     r = subprocess.run(argv + ['-'], cwd=work, env=env, input=prompt, text=True,
                                        capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -398,6 +432,7 @@ def complete(prompt, *, model, effort, timeout):
         usage = None
         thread = None
         conflicting_thread = False
+        steps = 0
         errors = [r.stderr]
         for line in r.stdout.splitlines():
             try:
@@ -412,6 +447,10 @@ def complete(prompt, *, model, effort, timeout):
                 thread = event.get('thread_id')
             elif event.get('type') == 'turn.completed':
                 usage = event.get('usage') or {}
+            elif event.get('type') == 'item.completed' and isinstance(event.get('item'), dict):
+                if event['item'].get('type') in ('agent_message', 'mcp_tool_call', 'command_execution',
+                                                 'file_change', 'dynamic_tool_call'):
+                    steps += 1
             elif event.get('type') in ('error', 'turn.failed'):
                 errors.append(line)
         same_thread = (isinstance(thread, str) and not conflicting_thread
@@ -439,6 +478,7 @@ def complete(prompt, *, model, effort, timeout):
                 raise CheckedBeforeDisconnect('空回复', target, checked[-1])
             raise ValueError('Pirten 空回复')
         totals = dict(prompt_tokens=usage.get('input_tokens'), completion_tokens=usage.get('output_tokens'))
+        project.progress.finish(home, steps, usage)
         project.thread_id = thread
         # Codex 的 turn.completed 在 resume 后返回会话累计用量。这里只计本轮增加的部分。
         for key, value in totals.items():

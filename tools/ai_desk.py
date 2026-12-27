@@ -4780,6 +4780,10 @@ def write(out, res):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'ai.json').write_text(json.dumps(res, ensure_ascii=False), encoding='utf-8')
+    if notes := pirten.handoff(res.get('results', [])):
+        root = out / 'pirten'
+        root.mkdir(exist_ok=True)
+        (root / 'HANDOFF.md').write_text(notes, encoding='utf-8')
     return res
 
 

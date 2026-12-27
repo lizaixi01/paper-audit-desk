@@ -16,7 +16,8 @@ DESK = ast.parse((ROOT / 'tools/desk.py').read_text(encoding='utf-8'))
 TOOLS = [p for p in sorted((ROOT / 'tools').glob('*.py')) if not p.name.startswith('test_')]
 WEB = sorted([*(ROOT / 'web/src').rglob('*.ts'), *(ROOT / 'web/src').rglob('*.tsx')])
 PROMPTS = [*sorted((ROOT / 'prompt').glob('*.md')), ROOT / 'join-zh.txt']
-DOCS = [ROOT / 'README.md', *(p for p in (ROOT / 'AGENTS.md', ROOT / 'CLAUDE.md', ROOT / 'AUDIT_STANDARD.md') if p.is_file()),
+DOCS = [ROOT / 'README.md', ROOT / 'HANDOFF.md',
+        *(p for p in (ROOT / 'AGENTS.md', ROOT / 'CLAUDE.md', ROOT / 'AUDIT_STANDARD.md') if p.is_file()),
         *sorted((ROOT / 'docs').glob('*.md'))]
 
 
