@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-27T20:50:45Z",
+  "last_checked": "2026-12-27T20:54:40Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-27T20:50:46Z",
+  "last_checked": "2026-12-27T20:54:41Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-27T20:50:47Z",
+  "last_checked": "2026-12-27T20:54:42Z",
   "pdf_failures": [
    403
   ]
@@ -13787,26 +13787,51 @@
   "title": "Adaptive Online Learning in Dynamic Environments",
   "year": 2018,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "In this paper, we study online convex optimization in dynamic environments, and aim to bound the dynamic regret with respect to any sequence of comparators. Existing work have shown that online gradient descent enjoys an $O(\\sqrt{T}(1+P_T))$ dynamic regret, where $T$ is the number of iterations and $P_T$ is the path-length of the comparator sequence. However, this result is unsatisfactory, as there exists a large gap from the $Ω(\\sqrt{T(1+P_T)})$ lower bound established in our paper. To address this limitation, we develop a novel online method, namely adaptive learning for dynamic environment (Ader), which achieves an optimal $O(\\sqrt{T(1+P_T)})$ dynamic regret. The basic idea is to maintain a set of experts, each attaining an optimal dynamic regret for a specific path-length, and combines them with an expert-tracking algorithm. Furthermore, we propose an improved Ader based on the surrogate loss, and in this way the number of gradient evaluations per round is reduced from $O(\\log T)$ to $1$. Finally, we extend Ader to the setting that a sequence of dynamical models is available to characterize the comparators.",
   "note": "请审 v1 的 Ader 动态遗憾上界。在原文的在线凸优化设定下，各轮函数值在同一区间 [a,a+c]，梯度范数至多 G，定义域含原点、直径至多 D。按定理给出的专家步长集合和 α，对任意比较序列，遗憾至多为 (3G/4)√(2T(7D²+4DP_T))+(c√(2T)/4)(1+2ln(k+1))，其中 k=⌊log₂(1+4P_T/(7D))/2⌋+1。保留 P_T 的路径长度定义。",
   "user": "lizaixi01",
   "issue": 10350,
-  "at": "2026-12-27T20:35:15Z"
+  "at": "2026-12-27T20:35:15Z",
+  "tries": 1,
+  "why": "按 thm:ader，用投影梯度更新各专家，以 1/(i(i+1)) 为初始权重比例，按专家损失的负指数更新权重，输出加权平均。有限和、梯度和距离可直接写出。",
+  "claim": "在线凸优化中，X 含原点且直径≤D，fₜ 在共同区间 [a,a+c] 取值，梯度范数≤G。Ader 取 ηᵢ=2ⁱ⁻¹(D/G)√(7/(2T))，i=1,…,⌈½log₂(1+4T/7)⌉+1，α=√(8/(Tc²))。任意比较序列的路径长 P=Σₜ₌₂ᵀ‖uₜ−uₜ₋₁‖₂，k=⌊½log₂(1+4P/(7D))⌋+1，则动态遗憾≤(3G/4)√(2T(7D²+4DP))+(c√(2T)/4)(1+2ln(k+1))。",
+  "mathlib": [
+   "NormedAddCommGroup",
+   "InnerProductSpace",
+   "FiniteDimensional",
+   "Convex",
+   "ConvexOn",
+   "IsClosed",
+   "Finset.sum",
+   "Real.sqrt",
+   "Real.log",
+   "Real.exp",
+   "Fin"
+  ],
+  "decided_at": "2026-12-27T20:53:19Z"
  },
  {
   "id": "1503.02101",
   "title": "Escaping From Saddle Points --- Online Stochastic Gradient for Tensor Decomposition",
   "year": 2015,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "We analyze stochastic gradient descent for optimizing non-convex functions. In many cases for non-convex functions the goal is to find a reasonable local minimum, and the main concern is that gradient updates are trapped in saddle points. In this paper we identify strict saddle property for non-convex problem that allows for efficient optimization. Using this property we show that stochastic gradient descent converges to a local minimum in a polynomial number of iterations. To the best of our knowledge this is the first work that gives global convergence guarantees for stochastic gradient descent on non-convex functions with exponentially many local minima and saddle points. Our analysis can be applied to orthogonal tensor decomposition, which is widely used in learning a rich class of latent variable models. We propose a new optimization formulation for the tensor decomposition problem that has strict saddle property. As a result we get the first online algorithm for orthogonal tensor decomposition with global convergence guarantee.",
   "note": "请审 v1 正交四阶张量分解定理中的全部局部极小点刻画。T=∑ aᵢ^⊗4，aᵢ 为正交归一基。在每个 uᵢ 范数为 1 的约束下最小化 ∑_{i≠j}T(uᵢ,uᵢ,uⱼ,uⱼ)，每个局部极小点都满足 uᵢ=κᵢa_{π(i)}，其中 π 是排列，κᵢ 各为 ±1。请保留约束集合上的局部极小性。",
   "user": "lizaixi01",
   "issue": 10351,
-  "at": "2026-12-27T20:35:28Z"
+  "at": "2026-12-27T20:35:28Z",
+  "tries": 1,
+  "why": "这是定理对全部局部极小点的刻画。可在单位球面的乘积上使用 IsLocalMinOn，不能预设 uᵢ 互相正交。",
+  "claim": "设 a₁,…,a_d 是 ℝᵈ 的正交归一基，T=∑ₖaₖ^⊗4。约束每个 ‖uᵢ‖₂=1，令 F(u)=∑_{i≠j}T(uᵢ,uᵢ,uⱼ,uⱼ)。对 F 在这个约束集上的每个局部极小点，都存在同一个排列 π 和各自的符号 κᵢ∈{±1}，使所有 uᵢ=κᵢa_{π(i)}。",
+  "mathlib": [
+   "EuclideanSpace",
+   "OrthonormalBasis",
+   "IsLocalMinOn",
+   "Equiv.Perm"
+  ],
+  "decided_at": "2026-12-27T20:53:19Z"
  },
  {
   "id": "1306.0160",
@@ -13839,52 +13864,105 @@
   "title": "Better Theory for SGD in the Nonconvex World",
   "year": 2020,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "Large-scale nonconvex optimization problems are ubiquitous in modern machine learning, and among practitioners interested in solving them, Stochastic Gradient Descent (SGD) reigns supreme. We revisit the analysis of SGD in the nonconvex setting and propose a new variant of the recently introduced expected smoothness assumption which governs the behaviour of the second moment of the stochastic gradient. We show that our assumption is both more general and more reasonable than assumptions made in all prior work. Moreover, our results yield the optimal $\\mathcal{O}(\\varepsilon^{-4})$ rate for finding a stationary point of nonconvex smooth functions, and recover the optimal $\\mathcal{O}(\\varepsilon^{-1})$ rate for finding a global solution if the Polyak-Łojasiewicz condition is satisfied. We compare against convergence rates under convexity and prove a theorem on the convergence of SGD under Quadratic Functional Growth and convexity, which might be of independent interest. Moreover, we perform our analysis in a framework which allows for a detailed study of the effects of a wide array of sampling strategies and minibatch sizes for finite-sum optimization problems. We corroborate our theoretical results with experiments on real and synthetic data.",
   "note": "请审 v3 非凸 SGD 定理。f 下有界且梯度 L-Lipschitz，无偏随机梯度满足 ES 二阶矩条件 E‖g(x)‖²≤2A(f(x)−f_inf)+B‖∇f(x)‖²+C。0<γ≤1/(LB) 时，min_{0≤k<K}E‖∇f(x_k)‖²≤LCγ+2(1+Lγ²A)^K(f(x₀)−f_inf)/(γK)。请保留原文对 B=0 的处理及条件期望含义。",
   "user": "lizaixi01",
   "issue": 10354,
-  "at": "2026-12-27T20:36:02Z"
+  "at": "2026-12-27T20:36:02Z",
+  "tries": 1,
+  "why": "可用条件期望表达给定 xₖ 时的无偏性与二阶矩界。定理 thm:gen-nonconvex 写了除式，证明用到 LBγ≤1。LB=0 时需单列讨论，不能把实数除零的默认值直接当作步长上限。",
+  "claim": "设可微 f 的下确界 f_inf 有限，∇f 是 L-Lipschitz 的。无偏随机梯度满足 E‖g(x)‖²≤2A(f(x)−f_inf)+B‖∇f(x)‖²+C，其中 A,B,C≥0。按原文随机模型迭代 xₖ₊₁=xₖ−γg(xₖ)，常数步长 0<γ≤1/(LB)。对 K≥1，min_{0≤k<K}E‖∇f(xₖ)‖²≤LCγ+2(1+Lγ²A)^K(f(x₀)−f_inf)/(γK)。",
+  "mathlib": [
+   "Real",
+   "MeasureTheory.Measure",
+   "MeasureTheory.Integrable",
+   "InnerProductSpace",
+   "LipschitzWith",
+   "HasFDerivAt",
+   "Finset"
+  ],
+  "decided_at": "2026-12-27T20:53:20Z"
  },
  {
   "id": "0803.1202",
   "title": "Distributed Subgradient Methods and Quantization Effects",
   "year": 2008,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We consider a convex unconstrained optimization problem that arises in a network of agents whose goal is to cooperatively optimize the sum of the individual agent objective functions through local computations and communications. For this problem, we use averaging algorithms to develop distributed subgradient methods that can operate over a time-varying topology. Our focus is on the convergence rate of these methods and the degradation in performance when only quantized information is available. Based on our recent results on the convergence time of distributed averaging algorithms, we derive improved upper bounds on the convergence rate of the unquantized subgradient method. We then propose a distributed subgradient method under the additional constraint that agents can only store and communicate quantized information, and we provide bounds on its convergence rate that highlight the dependence on the number of quantization levels.",
   "note": "请审 v1 分布式次梯度方法的平均迭代界。满足权重与连通假设、最优解存在、次梯度有界和 maxᵢ‖xᵢ(0)‖≤αL 时，f(x̂ᵢ(k))≤f*+n dist²(y(0),X*)/(2αk)+αL²C/2+2αnL²C₁，其中 y(0) 是初值平均。保留文中 C、C₁、β 与平均迭代的索引。",
   "user": "lizaixi01",
   "issue": 10356,
-  "at": "2026-12-27T20:36:24Z"
+  "at": "2026-12-27T20:36:24Z",
+  "tries": 1,
+  "why": "按 gensyncrel 在 xᵢ(k) 取局部凸函数的次梯度，从邻居加权平均减去 α 倍该次梯度。可用有限矩阵、凸性、图的强连通性和集合距离核查。",
+  "claim": "分布式次梯度法中，原文的双随机权重有正对角且正元素≥η，每个对齐的 B 步窗口并图强连通。若 X* 非空，次梯度范数≤L，maxᵢ‖xᵢ(0)‖≤αL，则对每个 i、k≥1，令 x̂ᵢ(k)=k⁻¹∑_{h=0}^{k−1}xᵢ(h)，有 f(x̂ᵢ(k))≤f*+n dist²(y(0),X*)/(2αk)+αL²C/2+2αnL²C₁。y(0) 是初值平均，C=1+8nC₁，C₁=1+nB/[β(1−β)]，β=1−η/(4n²)。",
+  "mathlib": [
+   "Real",
+   "Finset.sum",
+   "Finset.card",
+   "ConvexOn",
+   "IsMinOn",
+   "InnerProductSpace",
+   "NormedAddCommGroup"
+  ],
+  "decided_at": "2026-12-27T20:53:20Z"
  },
  {
   "id": "1803.06523",
   "title": "Stochastic model-based minimization of weakly convex functions",
   "year": 2018,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We consider a family of algorithms that successively sample and minimize simple stochastic models of the objective function. We show that under reasonable conditions on approximation quality and regularity of the models, any such algorithm drives a natural stationarity measure to zero at the rate $O(k^{-1/4})$. As a consequence, we obtain the first complexity guarantees for the stochastic proximal point, proximal subgradient, and regularized Gauss-Newton methods for minimizing compositions of convex functions with smooth maps. The guiding principle, underlying the complexity guarantees, is that all algorithms under consideration can be interpreted as approximate descent methods on an implicit smoothing of the problem, given by the Moreau envelope. Specializing to classical circumstances, we obtain the long-sought convergence rate of the stochastic projected gradient method, without batching, for minimizing a smooth function on a closed convex set.",
   "note": "请审 v3 随机投影次梯度定理。按算法以步长为权重抽取 t*，ρ̄>ρ 时，Moreau 包络在输出点处梯度平方范数期望至多为 ρ̄/(ρ̄−ρ) 乘以 [φ_{1/ρ̄}(x₀)−min φ+(ρ̄ L²/2)∑α_t²]/∑α_t，两和均从 0 到 T。请核对弱凸性、投影集合和随机预言机的二阶矩假设。",
   "user": "lizaixi01",
   "issue": 10355,
-  "at": "2026-12-27T20:36:31Z"
+  "at": "2026-12-27T20:36:31Z",
+  "tries": 1,
+  "why": "对应投影次梯度定理的加权随机输出界。可用欧氏投影和二次正则化的下确界定义 Moreau 包络，保留两条预言机假设各自的适用域。",
+  "claim": "f 在 ℝᵈ 上 ρ-弱凸，φ=f+闭凸集 C 的指示函数，x₀∈C。ξₜ 独立同分布，可测 G 在 C 的开邻域满足 EG(x,ξ)∈∂f(x)，在 C 上满足 E‖G(x,ξ)‖²≤L²。迭代 xₜ₊₁=proj_C(xₜ−αₜG(xₜ,ξₜ))。令 S=∑ₜ₌₀ᵀαₜ>0，αₜ≥0，以 αₜ/S 抽取 t*。若 ρ̄>ρ，则 E‖∇φ_{1/ρ̄}(x_{t*})‖²≤ρ̄[φ_{1/ρ̄}(x₀)−minφ+(ρ̄L²/2)∑ₜ₌₀ᵀαₜ²]/[(ρ̄−ρ)S]。",
+  "mathlib": [
+   "Convex",
+   "ConvexOn",
+   "IsClosed",
+   "EuclideanSpace",
+   "InnerProductSpace",
+   "MeasureTheory.Measure",
+   "MeasureTheory.integral",
+   "MeasureTheory.Integrable",
+   "MeasureTheory.condExp",
+   "fderiv",
+   "HasFDerivAt"
+  ],
+  "decided_at": "2026-12-27T20:53:20Z"
  },
  {
   "id": "1704.07807",
   "title": "A decentralized proximal-gradient method with network independent step-sizes and separated convergence rates",
   "year": 2017,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "This paper proposes a novel proximal-gradient algorithm for a decentralized optimization problem with a composite objective containing smooth and non-smooth terms. Specifically, the smooth and nonsmooth terms are dealt with by gradient and proximal updates, respectively. The proposed algorithm is closely related to a previous algorithm, PG-EXTRA \\cite{shi2015proximal}, but has a few advantages. First of all, agents use uncoordinated step-sizes, and the stable upper bounds on step-sizes are independent of network topologies. The step-sizes depend on local objective functions, and they can be as large as those of the gradient descent. Secondly, for the special case without non-smooth terms, linear convergence can be achieved under the strong convexity assumption. The dependence of the convergence rate on the objective functions and the network are separated, and the convergence rate of the new algorithm is as good as one of the two convergence rates that match the typical rates for the general gradient descent and the consensus averaging. We provide numerical experiments to demonstrate the efficacy of the introduced algorithm and validate our theoretical discoveries.",
   "note": "请审 v2 NIDS 次线性收敛定理。各步长 αᵢ<2/Lᵢ，I≽cΛ^{1/2}(I−W)Λ^{1/2} 时，相邻 z、d 两项差的加权平方范数之和满足式 conv:sublinear_sm 的显式 1/k 界，且为 o(1/(k+1))。严格矩阵不等式下才有文中所述的固定点收敛。请核对权矩阵 M 的定义和下标。",
   "user": "lizaixi01",
   "issue": 10358,
-  "at": "2026-12-27T20:36:40Z"
+  "at": "2026-12-27T20:36:40Z",
+  "tries": 1,
+  "why": "用 for:alg2 定义迭代，Λ 为步长对角矩阵，M 由伪逆定义。可在有限维空间中用两个权重不同的二次型和序列极限核对。",
+  "claim": "在原文的混合矩阵与凸函数假设下，NIDS 取 0<αᵢ<2/Lᵢ，A=cΛ^{1/2}(I−W)Λ^{1/2}≼I，M=c⁻¹(I−W)†−Λ。给定固定点 (d*,z*) 且 d*∈range(I−W)，记 Δz=zᵏ−zᵏ⁺¹，Δd=dᵏ−dᵏ⁺¹。对 k≥1，‖Δz‖²_{Λ⁻¹}+‖Δd‖²_M≤(‖z¹−z*‖²_{Λ⁻¹}+‖d¹−d*‖²_M)/[k(1−maxᵢ αᵢLᵢ/2)]，左端为 o(1/(k+1))。若 A≺I，迭代收敛到固定点 (d̄,z̄)，d̄∈range(I−W)。",
+  "mathlib": [
+   "Matrix",
+   "EuclideanSpace",
+   "ConvexOn",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "Asymptotics.IsBigO",
+   "Finset.sum",
+   "Real"
+  ],
+  "decided_at": "2026-12-27T20:53:20Z"
  },
  {
   "id": "1703.01717",
