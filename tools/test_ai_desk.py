@@ -1298,9 +1298,11 @@ class OneShot(base.FlowBase):
     def test_usage_is_recorded_per_sweep(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
         spent = iter([dict(total=1000, used=10.0, cost_currency='CNY'), dict(total=1000, used=12.5, cost_currency='CNY')])
-        with mock.patch.object(ai_desk, 'usage', lambda: next(spent)):
+        with mock.patch.object(ai_desk, 'usage', lambda: next(spent)), \
+                mock.patch.object(ai_desk.pirten, 'peak', return_value=4):
             self.sweep(Model(review={'claim_2': REVIEW_OK}))
         row = ci.load('ai_usage.json', [])[-1]
+        self.assertEqual(row['pirten_cli_peak'], 4)
         self.assertEqual((row['cost'], row['used'], row['done']['review'], row['done']['judge']), (2.5, 12.5, 1, 1))
 
     def test_formalise_points_follow_coverage(self):
