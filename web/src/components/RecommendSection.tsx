@@ -133,7 +133,7 @@ export default function RecommendSection() {
                   </button>
                 </div>
                 <p className="text-sm leading-6 text-dim">
-                  {lookup ? '已经有记录，提示词只让 AI 查询进度。' : '复制后不会自动发布。每人每天最多推荐 100 篇。'}
+                  {lookup ? '已经有记录，提示词只让 AI 查询进度。' : '复制后不会自动发布。每人每天最多推荐 100 篇，仓库所有者除外。'}
                 </p>
               </form>
               <details className="mt-8 max-w-3xl border border-line bg-surface">

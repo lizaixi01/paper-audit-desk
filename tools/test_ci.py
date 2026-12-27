@@ -377,6 +377,26 @@ class Add(unittest.TestCase):
             self.assertIn('"reason": "limit"', self.add('add 2501.00011'))
             self.assertIn('"status": "ok"', self.add('add 2501.00011', user='v'))
 
+    def test_owner_bypasses_only_daily_limit(self):
+        with mock.patch.object(ci, 'MAX_ADDS_PER_DAY', 1), mock.patch.dict(
+                os.environ, ISSUE_USER_ID='12345', REPO_OWNER_ID='12345'):
+            self.assertIn('"status": "ok"', self.add('add 2501.00009'))
+            self.assertIn('"status": "ok"', self.add('add 2501.00010'))
+            self.assertIn('"reason": "duplicate"', self.add('add 2501.00009'))
+            self.assertIn('"reason": "audited"', self.add('add 2501.00002'))
+            with mock.patch.object(ci, 'in_deepmind', return_value=True):
+                self.assertIn('"reason": "deepmind"', self.add('add 2501.00011'))
+        self.assertEqual([(p['id'], p['status']) for p in ci.load('proposals.json', [])],
+                         [('2501.00009', 'pending'), ('2501.00010', 'pending')])
+
+    def test_daily_limit_needs_both_github_ids(self):
+        self.add('add 2501.00009')
+        for author, owner in [('123', '456'), ('', ''), ('123', ''), ('', '123'),
+                              ('0', '0'), ('null', 'null'), ('1e2', '1e2')]:
+            with self.subTest(author=author, owner=owner), mock.patch.object(ci, 'MAX_ADDS_PER_DAY', 1), \
+                    mock.patch.dict(os.environ, ISSUE_USER_ID=author, REPO_OWNER_ID=owner, GITHUB_ACTOR='u'):
+                self.assertIn('"reason": "limit"', self.add('add 2501.00010', body='REPO_OWNER_ID=123'))
+
 
 class Hollow(unittest.TestCase):
     def test_template_and_literal_compare_are_hollow(self):
