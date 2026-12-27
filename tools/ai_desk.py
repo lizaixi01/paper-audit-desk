@@ -2699,10 +2699,17 @@ def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto
         if candidate and candidate.get('ok'):
             return candidate
     unfold_line = f'try unfold {ma}.{cname} {mb}.claim_1'
-    sess, base_opens = _open_mcp_solution_session(
-        sub_mod, [ma, mb], goal, _mcp_equiv_stub(ma, cname, mb, goal),
-        fallback_sources={mb: second_src},
-    )
+
+    def open_workspace():
+        return _open_mcp_solution_session(
+            sub_mod, [ma, mb], goal, _mcp_equiv_stub(ma, cname, mb, goal),
+            fallback_sources={mb: second_src},
+        )
+
+    # 已走独立请求或未启用自动探测时，只有拿到未能通过本机检查的代码才需要工作区。
+    # 其余端点仍先尝试会话内求解。每条命题至多申请一次，失败后也不重复占名额。
+    deferred_open = inline or not auto_equiv
+    sess, base_opens = (None, ()) if deferred_open else open_workspace()
     try:
         if sess is not None and auto_equiv and not inline and not _past_deadline():
             solved_src, disprove_hint = _mcp_try_solve_target(
@@ -2718,12 +2725,18 @@ def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto
                                 errors=[f'MaxLean 反例探测 + 结构不等价早停转 differ：{why}'])
 
         def check_equiv(text):
+            nonlocal sess, base_opens, deferred_open
             src = lean_block(text)
             if not src:
                 return dict(ok=False, errors=['回复里没有 Lean 代码块'])
             srcs['src'] = src
             vr = check_sol(sid[1:], goal, src, [ma, mb])
-            if vr.get('ok') or vr.get('fault') or sess is None:
+            if vr.get('ok') or vr.get('fault'):
+                return vr
+            if deferred_open:
+                deferred_open = False
+                sess, base_opens = open_workspace()
+            if sess is None:
                 return vr
             healed, healed_src, extra = _mcp_heal_and_diagnose_solution(
                 sess, sub_mod, base_opens, [ma, mb], goal, src, check_sol, sid[1:], vr.get('errors') or [],

@@ -347,6 +347,74 @@ class TestAiDeskMaxLeanIntegration(unittest.TestCase):
         local.assert_called_once()
         self.assertIn('constructor', local.call_args.args[2])
 
+    def _public_unsolved(self, ask, check, *, auto=True, attempts=1, server=None):
+        self._write_audit('Audit.A10', 'def claim_1 : Prop := True')
+        self._write_audit('Audit.A10s1', 'def claim_1 : Prop := True')
+        s = {'claims': {'A10.claim_1': {'id': 'A10.claim_1', 'form': 'A10'}},
+             'forms': {'A10': {'id': 'A10', 'at': '2026-12-10T00:00:00Z'}}}
+        server = server or FakeMaxLeanServer(lambda *args: {'status': 'failed', 'solved': False})
+        client = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', transport=server)
+        with mock.patch.object(maxlean_mcp, 'available', side_effect=client.is_available), \
+                mock.patch.object(maxlean_mcp, 'default_client', return_value=client), \
+                mock.patch.object(ai_desk, 'llm_equiv', return_value=True), \
+                mock.patch.object(ai_desk, '_try_auto_equiv', return_value=None):
+            result = ai_desk._run_equiv(s, 'A10.claim_1', 'A10s1', [ask], '', check,
+                                        auto_equiv=auto, attempts=attempts)
+        return result, client.stats()
+
+    def test_no_workspace_when_inline_misses_and_model_is_unavailable(self):
+        for auto in (True, False):
+            with self.subTest(auto=auto):
+                ask = mock.Mock(side_effect=RuntimeError('没有可用的模型渠道'))
+                result, stats = self._public_unsolved(ask, self.fail, auto=auto)
+                self.assertFalse(result['ok'])
+                self.assertIn('没有可用的模型渠道', result['errors'][0])
+                self.assertEqual(stats.get('mcp_post_direct_reply', 0), int(auto))
+                self.assertEqual(stats.get('mcp_post', 0), int(auto))
+                ask.assert_called_once()
+
+    def test_no_workspace_for_missing_code_accepted_proof_or_local_fault(self):
+        for reply, verdict in [('no code', None),
+                               ('```lean\nexample : True := by trivial\n```', {'ok': True}),
+                               ('```lean\nexample : True := by trivial\n```', {'ok': False, 'fault': True})]:
+            with self.subTest(reply=reply, verdict=verdict):
+                check = mock.Mock(return_value=verdict)
+                result, stats = self._public_unsolved(lambda _: reply, check)
+                self.assertEqual(check.call_count, int(verdict is not None))
+                self.assertEqual(result['ok'], bool(verdict and verdict.get('ok')))
+                self.assertEqual(stats.get('mcp_post_direct_reply'), 1)
+                self.assertEqual(stats['mcp_post'], 1)
+
+    def test_open_on_first_repair_only_and_close_once(self):
+        order = []
+
+        def handler(name, args, headers):
+            order.append(args.get('action', name))
+            if name == 'lean_workspace':
+                return {'session_id': 'session'} if args['action'] == 'open' else {'closed': True}
+            return {'solved': False}
+
+        def check(*args):
+            order.append('check')
+            return {'ok': False, 'errors': ['type mismatch']}
+
+        ask = lambda _: '```lean\nexample : False := by trivial\n```'
+        with mock.patch.object(ai_desk, '_mcp_heal_and_diagnose_solution', return_value=(False, None, [])) as heal:
+            result, stats = self._public_unsolved(ask, check, attempts=2, server=FakeMaxLeanServer(handler))
+        self.assertFalse(result['ok'])
+        self.assertEqual(order, ['lean_try', 'check', 'open', 'check', 'close'])
+        self.assertEqual(heal.call_count, 2)
+        self.assertEqual(stats['mcp_post_init_reply'], 1)
+
+    def test_failed_workspace_open_is_not_repeated_on_later_repair(self):
+        ask = lambda _: '```lean\nexample : False := by trivial\n```'
+        with mock.patch.object(ai_desk, '_open_mcp_solution_session', return_value=(None, ())) as opening:
+            result, stats = self._public_unsolved(ask, lambda *a: {'ok': False, 'errors': ['bad']}, attempts=2)
+        self.assertFalse(result['ok'])
+        self.assertEqual(result['attempts'], 2)
+        opening.assert_called_once()
+        self.assertEqual(stats['mcp_post'], 1)
+
     def test_equiv_zero_llm_solved_by_maxlean_and_checked_by_guard(self):
         self._write_audit('Audit.A10', 'def claim_1 : Prop := True')
         self._write_audit('Audit.A10s1', 'def claim_1 : Prop := True')
