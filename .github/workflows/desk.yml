@@ -42,6 +42,8 @@ jobs:
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
+          ISSUE_USER_ID: ${{ github.event.issue.user.id }}
+          REPO_OWNER_ID: ${{ github.event.repository.owner.id }}
         with: { run: 'python3 tools/ci.py add', message: "add: ${{ github.event.issue.title }}", close: 'true', app-id: '${{ vars.DESK_APP_ID }}', app-key: '${{ secrets.DESK_APP_KEY }}' }
       # 进了待审区就马上叫审计台 AI 巡检一轮（已有 pending 排队时自动跳过，避免多条 add 互相顶掉造成取消）
       - name: start desk-ai

@@ -58,7 +58,7 @@
       系统自动补取，不必重交。取得可核验的公开 PDF 后才进待审区，
       审计台 AI 读摘要判断主要结论是不是能忠实写成 Lean 的数学命题，能才进待领池。
       --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
-      每人每天最多推荐 100 篇。别人审完这篇或找到实质性问题，你得 5 × 倍数的推荐分（每篇一次）；
+      每人每天最多推荐 100 篇，仓库所有者除外。别人审完这篇或找到实质性问题，你得 5 × 倍数的推荐分（每篇一次）。
       推荐过的论文和得分在 mine --json 的 recommended 里。"""
 import difflib, functools, hashlib, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, urllib.request
 from contextlib import contextmanager

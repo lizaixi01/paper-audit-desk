@@ -54,7 +54,7 @@ STATUS_ZH = {
     'retired': '已作废，不再算数',
     'second': '别人照原文盲写的第二版，只用来和原版对照',
 }
-MAX_ADDS_PER_DAY = 100  # 每人每天（北京时间）最多推荐几篇：只防脚本失控刷满待审区，正常推荐碰不到
+MAX_ADDS_PER_DAY = 100  # 普通账号每个北京时间自然日的上限，防止把待审区刷满
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
     # 审计、复核以 10 条独立主结论为基准，乘 √(主结论数/10)、原有知名度倍数和有效完成比例。
@@ -1198,9 +1198,15 @@ def add_tag(text, status, **extra):
 DOI_WAIT = ('waiting_pdf', 'waiting_metadata')
 
 
+def is_owner_recommendation():
+    """只比较 GitHub 在同一事件里给出的数字 ID。重跑者和 issue 正文都不能代替原作者。"""
+    author = os.environ.get('ISSUE_USER_ID', '')
+    return bool(re.fullmatch(r'[1-9][0-9]*', author)) and author == os.environ.get('REPO_OWNER_ID')
+
+
 def add():
     """推荐一篇没人审过的论文。机器人只做能机械判断的：编号、查重（待领池、待审区、已审、DeepMind formal-papers）、
-    每人每天的上限；DOI 论文先登记，取到 PDF 后才送审。通过的进待审区 data/proposals.json，由审计台 AI 判断主要结论
+    非仓库所有者每天的上限；DOI 论文先登记，取到 PDF 后才送审。通过的进待审区 data/proposals.json，由审计台 AI 判断主要结论
     是不是能忠实写成 Lean 的数学命题，能才进待领池。不按 arXiv 主分类拦（docs/DOI_PAPERS.md）。
     待领池里的说明是 AI 写的要形式化的结论，后面接推荐理由。"""
     it = issue()
@@ -1221,7 +1227,9 @@ def add():
     if prior and prior['user'].lower() != it['user'].lower():
         return say(add_tag('请由原推荐人补地址。', 'rejected', paper=pid, reason='not_owner'))
     today = beijing_time(now())[:10]
-    if not prior and sum(p.get('user', '').lower() == it['user'].lower() and beijing_time(p.get('at'))[:10] == today for p in props) >= MAX_ADDS_PER_DAY:
+    if not prior and not is_owner_recommendation() and sum(
+            p.get('user', '').lower() == it['user'].lower() and beijing_time(p.get('at'))[:10] == today
+            for p in props) >= MAX_ADDS_PER_DAY:
         return say(add_tag(f'你今天（北京时间）已经推荐了 {MAX_ADDS_PER_DAY} 篇，明天再推荐。', 'rejected', paper=pid, reason='limit'))
 
     row = prepare_proposal(pid, [p for p in props if p is not prior], hint=hint)
