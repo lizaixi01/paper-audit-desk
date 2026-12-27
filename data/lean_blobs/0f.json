@@ -53758,6 +53758,39 @@
   "A9843.claim_1": {
    "original": "They gave a recursive formula for $p_S(x)$ involving an alternating sum.",
    "plain": "摘要称峰多项式有交错和递推，未写出展开式。原条目所指 BBS 递推在 arXiv:1209.0693 的第 4 页推论 2.3 式 (2)。这里从排列计数导出一个显式的交错和。删最大峰 m 得 T，令空集最大元为 0。从 m−1 递减到 max(T)+1，各项按正负交替，整项为 p_T(k) 乘二项式多项式再减 2p_T，且递归只需少一个峰的 T。给出空集及不合法峰集的初始值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9843,
+     "verdict": "problem",
+     "note": "The only relevant printed location is the Abstract: “They gave a recursive formula for p_S(x) involving an alternating sum.” The paper prints neither the coefficients nor the endpoint max T nor the normalisations p_∅=1 and p_S=0 for non-good S, so the Lean proposition commits to a specific expanded equality not stated there. It is a plausible reconstruction of the cited BBS recurrence, but the printed abstract alone does not determine or assert this formula.",
+     "readback": "For the peak-polynomial family encoded by polyP, with polyP(∅)=1 and polyP(S)=0 whenever S is not good, every nonempty n-admissible set S has m=max S, T=S\\{m}, |T|+1=|S|, 0<m-1-max T, and p_S(x) equals the alternating sum over j=0,...,m-2-max T of (-1)^j [p_T(m-1-j) binom(x,m-1-j) - 2p_T(x)] as a polynomial over Q.",
+     "at": "2026-12-27T09:35:36Z",
+     "pair": {
+      "issue": 9856,
+      "at": "2026-12-26T16:13:48Z",
+      "verdict": "problem",
+      "readback": "For every nonempty finite set S of natural numbers that occurs as the peak set of some permutation, let m=max S, A=S\\{m}, and B=A∪{m-1}. Whenever rational polynomials p, p1, p2 satisfy the peak-polynomial counting formula for S, A, and B respectively for all t above the relevant maximum, then for every natural n, p(n)=p1(m-1) binom(n,m-1)-2p1(n)-p2(n).",
+      "note": "The Abstract only states “They gave a recursive formula for p_S(x) involving an alternating sum”; it does not print this one-step identity or the auxiliary set B=(S\\{m})∪{m-1}. The Lean statement is a concrete recursion in p_A and p_B (with p_B forced to be 0 when B is inadmissible), and only after iterating does an alternating sum appear. Thus it is a reasonable reconstruction of the cited BBS13 result, not an exact rendering of the printed text.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "34d7ab2646d538b3726d4e89936e95a620ab1aa83e1f96b3d5667f6c3cb15369",
+      "binding": "a1071857aeee16ae9c0c665f23e34b9c0406c709bb2222af4ea3cda7d84cb3f2"
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53778,48 +53811,6 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
-   },
-   "ai_pair": {
-    "key": "5b8c745b8594d57dd2e6efa7b4f0012d2b1a6050074574ae4dadd3b0e142e9c5",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 9856,
-      "at": "2026-12-26T16:13:48Z",
-      "verdict": "problem",
-      "readback": "For every nonempty finite set S of natural numbers that occurs as the peak set of some permutation, let m=max S, A=S\\{m}, and B=A∪{m-1}. Whenever rational polynomials p, p1, p2 satisfy the peak-polynomial counting formula for S, A, and B respectively for all t above the relevant maximum, then for every natural n, p(n)=p1(m-1) binom(n,m-1)-2p1(n)-p2(n).",
-      "note": "The Abstract only states “They gave a recursive formula for p_S(x) involving an alternating sum”; it does not print this one-step identity or the auxiliary set B=(S\\{m})∪{m-1}. The Lean statement is a concrete recursion in p_A and p_B (with p_B forced to be 0 when B is inadmissible), and only after iterating does an alternating sum appear. Thus it is a reasonable reconstruction of the cited BBS13 result, not an exact rendering of the printed text.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "note": "The only relevant printed location is the Abstract: “They gave a recursive formula for p_S(x) involving an alternating sum.” The paper prints neither the coefficients nor the endpoint max T nor the normalisations p_∅=1 and p_S=0 for non-good S, so the Lean proposition commits to a specific expanded equality not stated there. It is a plausible reconstruction of the cited BBS recurrence, but the printed abstract alone does not determine or assert this formula.",
-     "readback": "For the peak-polynomial family encoded by polyP, with polyP(∅)=1 and polyP(S)=0 whenever S is not good, every nonempty n-admissible set S has m=max S, T=S\\{m}, |T|+1=|S|, 0<m-1-max T, and p_S(x) equals the alternating sum over j=0,...,m-2-max T of (-1)^j [p_T(m-1-j) binom(x,m-1-j) - 2p_T(x)] as a polynomial over Q.",
-     "pair_key": "5b8c745b8594d57dd2e6efa7b4f0012d2b1a6050074574ae4dadd3b0e142e9c5",
-     "local_review": {
-      "provider": "codebuddy",
-      "model": "deepseek-v4.1-flash",
-      "key": "34d7ab2646d538b3726d4e89936e95a620ab1aa83e1f96b3d5667f6c3cb15369",
-      "binding": "a1071857aeee16ae9c0c665f23e34b9c0406c709bb2222af4ea3cda7d84cb3f2"
-     }
-    }
    }
   },
   "A9860.claim_1": {
