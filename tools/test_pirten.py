@@ -438,7 +438,48 @@ class PirtenTests(unittest.TestCase):
             self.assertEqual(ask('p'), 'ok')
             self.assertLessEqual(cli.call_args.kwargs['timeout'], 155)
 
-    def test_proof_checkpoint_requires_new_check_and_is_not_a_cli_success(self):
+    def test_interrupted_cli_only_exposes_safe_error_categories(self):
+        for rc, msg, reason in ((-9, '', '客户端被终止'), (1, 'stream disconnected', '连接中断'),
+                                (1, 'context_length_exceeded', '上下文超限'), (1, 'turn.failed', '编程轮次失败'),
+                                (1, '', '客户端异常退出'), (0, '', '缺少完成事件')):
+            with self.subTest(rc=rc, msg=msg), pirten.coding_batch():
+                desk.COOLDOWN.clear()
+                failed = subprocess.CompletedProcess([], rc, 'null\n', msg + ' test-only')
+                with patch.object(subprocess, 'run', return_value=failed), self.assertRaises(pirten.ClientFailure) as err:
+                    self.ask()('hostname')
+                self.assertEqual(desk.fail_reason(err.exception), '编程客户端：' + reason)
+                self.assertNotIn('test-only', str(err.exception))
+                self.assertNotIsInstance(err.exception, pirten.CheckedBeforeDisconnect)
+
+    def test_client_error_never_recovers_blocked_or_unidentified_projects(self):
+        cid = 'A12.claim_2'
+        os.environ['PIRTEN_PROJECT'] = 'equiv:fixture:v1'
+        started = json.dumps(dict(type='thread.started', thread_id=THREAD))
+        conflict = json.dumps(dict(type='thread.started', thread_id=THREAD.replace('a', '1')))
+
+        def bridge(env, timeout, target, **kw):
+            kw['on_verified']('private-candidate')
+            return nullcontext(('# test', {}))
+
+        for events, error in [('', 'stream disconnected'), (started + '\n' + conflict, 'stream disconnected'),
+                              (started, 'HTTP 401'), (started, '500 HTTP 402'), (started, '403'),
+                              (started, 'HTTP 400'), (started, 'HTTP 429 daily quota')]:
+            with self.subTest(error=error), pirten.coding_batch(), patch.object(pirten_lean, 'session', side_effect=bridge):
+                desk.reset_providers()
+                ask, = pirten.coding_asks([lambda p: desk.call('pirten', p)], 'equiv', 'fixture', 'v1', target=cid)
+                failed = subprocess.CompletedProcess([], 1, events, error + ' test-only')
+                with patch.object(subprocess, 'run', return_value=failed), self.assertRaises(RuntimeError) as err:
+                    ask('p')
+                self.assertNotIsInstance(err.exception, pirten.CheckedBeforeDisconnect)
+                self.assertNotIn('test-only', str(err.exception))
+                self.assertNotIn('private-candidate', str(err.exception))
+                if '429' in error:
+                    self.assertIsInstance(err.exception, pirten.RateLimited)
+                    self.assertGreater(desk.PIRTEN_BACKOFF.until, time.time())
+                if any(code in error for code in ('401', '402', '403')):
+                    self.assertIn('pirten', desk.DEAD)
+
+    def _checkpoint_case(self):
         cid = 'A12.claim_2'
         s = dict(claims={cid: dict(paper='fixture', form='A12')},
                  forms={'A12': dict(version='v1'), 'A12s2': {}})
@@ -456,6 +497,31 @@ class PirtenTests(unittest.TestCase):
                     patch.object(desk.lean_check, 'module_path', return_value=Path('absent')), \
                     patch.object(pirten_lean, 'session', side_effect=bridge):
                 return desk._run_equiv(s, cid, 'A12s2', desk.equiv_chain(None), '', check)
+
+        return cid, proof, attempt
+
+    def test_disconnect_with_verified_code_rechecks_the_same_pair_once(self):
+        _, proof, attempt = self._checkpoint_case()
+        started = json.dumps(dict(type='thread.started', thread_id=THREAD))
+        lost = subprocess.CompletedProcess([], 1, started, 'stream disconnected test-only')
+
+        for final in (dict(ok=True), dict(ok=True, fault=True), dict(ok=True, errors=['bad']), dict(ok=False)):
+            with self.subTest(final=final), pirten.coding_batch(), patch.object(subprocess, 'run', return_value=lost) as cli:
+                desk.reset_providers()
+                check = Mock(return_value=final)
+                out = attempt(check)
+                cli.assert_called_once()
+                check.assert_called_once_with('12s2', 'Audit.A12.claim_2 ↔ Audit.A12s2.claim_1', proof,
+                                              ['Audit.A12', 'Audit.A12s2'])
+                self.assertEqual(bool(out.get('recovered')), final == dict(ok=True))
+                self.assertEqual(out['ok'], final == dict(ok=True))
+                self.assertNotIn('test-only', str(out))
+        self.assertEqual(desk.CALLS['pirten_failed'], 4)
+        self.assertEqual(desk.CALLS['pirten_recovered'], 1)
+        self.assertNotIn('pirten', desk.CALLS)
+
+    def test_proof_checkpoint_requires_new_check_and_is_not_a_cli_success(self):
+        cid, proof, attempt = self._checkpoint_case()
 
         check = Mock(return_value=dict(ok=True))
         with patch.object(subprocess, 'run', side_effect=subprocess.TimeoutExpired('codex', 900)) as cli:

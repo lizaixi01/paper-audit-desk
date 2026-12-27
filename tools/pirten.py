@@ -35,6 +35,34 @@ class CheckedBeforeTimeout(TimeoutError):
         self.target, self.source = target, source
 
 
+class ClientFailure(RuntimeError):
+    """只保留错误类别，丢弃客户端日志、提示词和模型输出。"""
+    def __init__(self, reason):
+        super().__init__('没有可用的模型渠道：Pirten ' + reason)
+        self.reason = reason
+
+
+class CheckedBeforeDisconnect(ClientFailure):
+    def __init__(self, reason, target, source):
+        super().__init__(reason)
+        self.target, self.source = target, source
+
+
+CHECKPOINT_ERRORS = (CheckedBeforeTimeout, CheckedBeforeDisconnect)
+
+
+def _failure_reason(returncode, diagnostic):
+    if returncode < 0:
+        return '客户端被终止'
+    if re.search(r'stream (?:disconnected|closed)|connection reset|unexpected eof|broken pipe', diagnostic, re.I):
+        return '连接中断'
+    if re.search(r'context (?:window|length)|context_length_exceeded', diagnostic, re.I):
+        return '上下文超限'
+    if 'turn.failed' in diagnostic:
+        return '编程轮次失败'
+    return '客户端异常退出' if returncode else '缺少完成事件'
+
+
 class RateLimited(RuntimeError):
     """Only keep a retry timestamp, never server text or authentication details."""
     def __init__(self, diagnostic, now=None):
@@ -315,31 +343,48 @@ def complete(prompt, *, model, effort, timeout):
             raise RuntimeError('没有可用的模型渠道：Codex CLI 启动失败') from None
         usage = None
         thread = None
+        conflicting_thread = False
         errors = [r.stderr]
         for line in r.stdout.splitlines():
             try:
                 event = json.loads(line)
             except ValueError:
                 continue
+            if not isinstance(event, dict):
+                continue
             if event.get('type') == 'thread.started':
+                if thread is not None and event.get('thread_id') != thread:
+                    conflicting_thread = True
                 thread = event.get('thread_id')
             elif event.get('type') == 'turn.completed':
                 usage = event.get('usage') or {}
             elif event.get('type') in ('error', 'turn.failed'):
                 errors.append(line)
+        same_thread = (isinstance(thread, str) and not conflicting_thread
+                       and re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', thread)
+                       and (not previous or thread == previous))
         if r.returncode or usage is None:
             # Never echo prompts, keys or raw CLI diagnostics into public results.
-            status = re.search(r'\b(401|402|403|408|429|5\d\d)\b', '\n'.join(errors))
-            if status and status[1] == '429':
-                raise RateLimited('\n'.join(errors))
-            reason = 'HTTP ' + status[1] if status else '调用失败'
-            raise RuntimeError('没有可用的模型渠道：Pirten ' + reason)
+            diagnostic = '\n'.join(errors)
+            codes = re.findall(r'\b([45]\d\d)\b', diagnostic)
+            blocked = next((code for code in ('401', '402', '403', '429') if code in codes), None)
+            if blocked == '429':
+                raise RateLimited(diagnostic)
+            blocked = blocked or next((c for c in codes if c.startswith('4') and c != '408'), None)
+            if blocked:
+                raise ClientFailure('HTTP ' + blocked)
+            reason = 'HTTP ' + codes[0] if codes else _failure_reason(r.returncode, diagnostic)
+            if target and checked and same_thread:
+                raise CheckedBeforeDisconnect(reason, target, checked[-1])
+            raise ClientFailure(reason)
+        if not same_thread:
+            raise RuntimeError('没有可用的模型渠道：无法确认本次编程会话')
         text = reply.read_text(encoding='utf-8').strip() if reply.exists() else ''
         if not text:
+            if target and checked:
+                raise CheckedBeforeDisconnect('空回复', target, checked[-1])
             raise ValueError('Pirten 空回复')
         totals = dict(prompt_tokens=usage.get('input_tokens'), completion_tokens=usage.get('output_tokens'))
-        if not isinstance(thread, str) or not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', thread) or (previous and thread != previous):
-            raise RuntimeError('没有可用的模型渠道：无法确认本次编程会话')
         project.thread_id = thread
         # Codex 的 turn.completed 在 resume 后返回会话累计用量。这里只计本轮增加的部分。
         for key, value in totals.items():

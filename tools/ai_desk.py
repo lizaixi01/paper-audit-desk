@@ -519,8 +519,8 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
                 why = FAILS.setdefault(p, {})
                 k = fail_reason(e, profile)
                 why[k] = why.get(k, 0) + 1
-            if isinstance(e, pirten.CheckedBeforeTimeout):
-                raise  # 计入超时，检查同一目标的存稿前禁止重发
+            if isinstance(e, pirten.CHECKPOINT_ERRORS):
+                raise  # 计入调用失败，检查同一目标的存稿前禁止重发
             return None, False
         finally:
             sem.release()
@@ -582,6 +582,8 @@ def fail_reason(e, profile=None):
         return f'超时（{profile}）' if profile else '超时'
     if '空回复' in msg:
         return '空回复'
+    if isinstance(e, pirten.ClientFailure):
+        return '编程客户端：' + e.reason
     if re.search(r'urlopen error|Connection|Remote end closed|IncompleteRead', msg):
         return '网络'
     return '其他：' + type(e).__name__
@@ -2219,7 +2221,7 @@ def retry_chain(asks, make, check, attempts=ATTEMPTS, feedback=''):
             break
         try:
             last = retry(lambda fb: ask(make(fb)), check, attempts=attempts, feedback=feedback)
-        except pirten.CheckedBeforeTimeout:
+        except pirten.CHECKPOINT_ERRORS:
             raise
         except Exception as e:  # noqa: BLE001
             last = dict(ok=False, errors=[f'模型出错：{str(e)[:200]}'])
@@ -2805,13 +2807,13 @@ def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto
 
         try:
             e = retry_chain(asks, lambda fb: EQUIV_PROMPT.format(ma=ma, mb=mb, goal=goal, a=a, b=b, feedback=fb), check_equiv, attempts=attempts)
-        except pirten.CheckedBeforeTimeout as saved:
+        except pirten.CHECKPOINT_ERRORS as saved:
             # 只救回同目标的完整候选。永远不从模型文字、终端输出或未完成的文件推断成功。
             if saved.target != cid or _past_deadline() or not _pirten_equiv_project(s, cid):
-                return dict(ok=False, errors=['Pirten timeout'])
+                return dict(ok=False, errors=[str(saved)])
             result = check_sol(sid[1:], goal, saved.source, [ma, mb])
             if result.get('ok') is not True or result.get('fault') or result.get('errors'):
-                return dict(ok=False, errors=['Pirten timeout，已检查候选未通过独立核验'])
+                return dict(ok=False, errors=[str(saved) + '，已检查候选未通过独立核验'])
             with CALLS_LOCK:
                 CALLS['pirten_recovered'] = CALLS.get('pirten_recovered', 0) + 1
             return dict(ok=True, attempts=1, errors=[], source=saved.source, recovered=True)
