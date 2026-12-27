@@ -1,11 +1,14 @@
 """本机只按论文原文起草盲写第二版。草稿没有投票权，仍由审计台沙箱编译和核对。"""
 import argparse
+import base64
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
+import zlib
 
 import desk_peer
 import lean_check
@@ -13,6 +16,9 @@ import lean_desk
 import pirten
 
 VARIABLE = 'DESK_AI_SECOND_DRAFTS'
+PACKED = 'z1:'
+MAX_BATCH_BYTES = 512 * 1024
+MAX_VARIABLE_BYTES = 47_000
 WRITERS = {desk_peer.PROVIDER: desk_peer.MODEL, 'pirten': pirten.MODEL}
 LEAN_GUIDE = ('Check your draft with MaxLean lean_check and resolve any diagnostics before returning the final file. '
               'Look up uncertain Mathlib names with mathlib_search. Use the printed source as the sole reference.')
@@ -52,12 +58,52 @@ def encode(s, c, paper, provider, text):
                 key=sha(json.dumps(identity, ensure_ascii=False)), peer_input_key=state)
 
 
+def pack(entries):
+    """只压缩已核对的同类草稿。线上仍须逐条重算 key 和检查源码。"""
+    if not isinstance(entries, list) or not entries:
+        raise ValueError('请提供非空的草稿数组')
+    seen, kind = set(), None
+    for row in entries:
+        cid = row.get('claim') if isinstance(row, dict) else None
+        if not isinstance(cid, str) or not re.fullmatch(r'A[0-9]+\.claim_[0-9]+', cid) or cid in seen:
+            raise ValueError('命题编号无效或重复')
+        seen.add(cid)
+        kind = kind or row.get('kind')
+        if kind not in ('second', 'equiv') or row.get('kind') != kind:
+            raise ValueError('请把第二版和等价证明分开打包')
+    raw = json.dumps(entries, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
+    if len(raw) > MAX_BATCH_BYTES:
+        raise ValueError('草稿过多，请分批')
+    value = PACKED + base64.b64encode(zlib.compress(raw, 9)).decode('ascii')
+    if len(value) > MAX_VARIABLE_BYTES:
+        raise ValueError('压缩后仍超过变量容量，请分批')
+    return value
+
+
+def unpack(value):
+    """兼容原来的 JSON 数组。最多解压 512 KiB，只接受单个完整数据流。"""
+    if value.startswith(PACKED):
+        if len(value) > MAX_VARIABLE_BYTES:
+            raise ValueError('压缩包过大')
+        stream = zlib.decompressobj()
+        try:
+            value = stream.decompress(base64.b64decode(value[len(PACKED):], validate=True),
+                                      MAX_BATCH_BYTES + 1)
+        except zlib.error as exc:
+            raise ValueError('压缩包损坏') from exc
+        if len(value) > MAX_BATCH_BYTES or not stream.eof or stream.unused_data or stream.unconsumed_tail:
+            raise ValueError('压缩包超限、不完整或有多余内容')
+        value = value.decode('utf-8')
+    raw = json.loads(value or '[]')
+    if not isinstance(raw, list):
+        raise ValueError('需要草稿数组')
+    return raw
+
+
 def rows(variable=VARIABLE):
     try:
-        raw = json.loads(os.environ.get(variable) or '[]')
+        raw = unpack(os.environ.get(variable, ''))
     except (ValueError, RecursionError):
-        return {}
-    if not isinstance(raw, list):
         return {}
     unique = {}
     for entry in raw:
@@ -89,10 +135,29 @@ def candidates(s):
 def main(argv=None):
     import ai_desk as desk
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('list', 'write', 'check'))
+    parser.add_argument('action', choices=('list', 'write', 'check', 'pack'),
+                        help='pack 从标准输入读取同类草稿数组，压缩到新文件，不上传')
     parser.add_argument('claim', nargs='?')
-    parser.add_argument('--out', type=Path, help='单条草稿文件，保存在仓库外')
+    parser.add_argument('--out', type=Path, help='草稿或压缩包文件，保存在仓库外')
     args = parser.parse_args(argv)
+    if args.action == 'pack':
+        if not args.out or args.claim:
+            parser.error('请给出 --out，从标准输入读取 JSON 数组')
+        try:
+            data = sys.stdin.buffer.read(MAX_BATCH_BYTES + 1)
+            if len(data) > MAX_BATCH_BYTES:
+                raise ValueError('草稿过多，请分批')
+            entries = json.loads(data.decode('utf-8'))
+            value = pack(entries)
+            with args.out.open('x', encoding='ascii') as output:
+                output.write(value)
+        except (OSError, ValueError, RecursionError) as exc:
+            print(json.dumps(dict(status='blocked', reason=str(exc) if type(exc) is ValueError else type(exc).__name__,
+                                  next='检查数组、数量和输出路径'), ensure_ascii=False))
+            return 2
+        print(json.dumps(dict(status='packed', kind=entries[0]['kind'], count=len(entries), bytes=len(value),
+                              next='核对后写入对应的仓库变量'), ensure_ascii=False))
+        return 0
     s = lean_desk.state()
     todo = candidates(s)
     if args.action == 'list':

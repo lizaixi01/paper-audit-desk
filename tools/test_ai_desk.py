@@ -3131,10 +3131,13 @@ class SecondFidelity(unittest.TestCase):
         row = desk_draft.encode(self.s, c, 'paper', 'codebuddy', self.GOOD)
         with mock.patch.object(lean_desk, 'load_duties', return_value={}), mock.patch.dict(os.environ, {}):
             for value in ('invalid', '{}', '[1]', json.dumps([row, row]), json.dumps([dict(row, text=self.BAD)]),
+                          desk_draft.pack([dict(row, text=self.BAD)]),
                           json.dumps([dict(row, provider='other')]), json.dumps([dict(row, model='unknown')])):
                 os.environ[desk_draft.VARIABLE] = value
                 self.assertIsNone(desk_draft.lookup(self.s, c, 'paper'))
             os.environ[desk_draft.VARIABLE] = json.dumps([row])
+            self.assertEqual(desk_draft.lookup(self.s, c, 'paper'), row)
+            os.environ[desk_draft.VARIABLE] = desk_draft.pack([row])
             self.assertEqual(desk_draft.lookup(self.s, c, 'paper'), row)
             self.assertIsNone(desk_draft.lookup(self.s, c, 'another edition'))
             for field in ('label', 'original', 'second_hint'):

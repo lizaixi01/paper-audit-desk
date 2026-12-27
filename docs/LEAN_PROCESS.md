@@ -184,6 +184,8 @@ CI 判定：
 
 本机输出的 `compiled: false` 表示尚待沙箱核验。管理员检查公开证明后，把候选对象组成数组放入 `DESK_AI_EQUIV_DRAFTS`。主分支慢车道按原名额检查两份源码、解答和接手状态，再用 Lean 核验目标、允许的公理和证明是否空洞。过期候选失效，证明未通过就回到原流程。写回时仍归审计台 AI，不给本机账号加分。处理完请移除已用候选。
 
+**一批草稿太大时**，可执行 `python3 tools/desk_draft.py pack --out /tmp/desk-batch.txt < /tmp/desk-batch.json`。输入是同类草稿组成的 JSON 数组，最多 512 KiB。命令只在本机新建文件。核对后把文件内容放入对应变量，第二版用 `DESK_AI_SECOND_DRAFTS`，等价证明用 `DESK_AI_EQUIV_DRAFTS`。压缩包超过 47,000 字节时请分批。小批次仍可直接用原来的 JSON 数组。压缩不能保密，只放核对过的公开草稿。
+
 **在本机分担推荐初筛。** 管理员用 `python3 tools/desk_screen.py list` 查看已到重试时间的推荐。用 `python3 tools/desk_screen.py review 123 --out /tmp/desk-123.json` 对单篇调用本机已登录的 CodeBuddy，改用 `check` 可复查且不会再次调用模型。结果为 `ready` 后，把核实过的单篇 JSON 对象组成数组，连同还没处理的条目一起保存到仓库变量 `DESK_AI_SCREEN_REVIEWS`。不要放账号、密钥、论文全文或会话日志。只有主分支的快车道读取这个变量。它会核对推荐编号、内容、重试状态、模型、提示词和 Mathlib 名称，写回时再次检查推荐是否变化。原有方向限制、每轮上限和入池条件照常生效。处理完可移除对应条目。
 
 如果线上渠道故障，给 `list`、`review` 或 `check` 加 `--prepare` 可以提前核对。状态 `prepared` 表示要等原排期，线上仍只从到期队列读取。保留当时的完整 Git 提交编号和原答文件。如果审核期间仅因渠道故障再次顺延，可执行 `python3 tools/desk_screen.py recheck 123 --prepare --previous /tmp/desk-123.json --at <原提交的40位编号> --out /tmp/desk-123-new.json`。它会比对两份推荐和原答，再核实 Mathlib。不会重新抽答案。资料、模型、提示词或实质重试次数有变化就不能沿用原答。确认内容符合原文后，再由管理员更新变量。
