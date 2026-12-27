@@ -17,6 +17,20 @@ import second_reuse
 
 ID = re.compile(r'A[1-9][0-9]*\.claim_[1-9][0-9]*')
 
+# #6057 复制旧 AI 二稿时重新包了 Lean 文件头。已逐条对照原题、摘录和源码。
+# 只绑定这八对旧记录。指纹包括两边的原始文件、版本、摘录和等价凭据。
+# 这里只认定旧稿串题，新盲稿仍须另行审批、编译和重新证明。
+_REVIEWED_REWRAPS = {
+    ('A2787.claim_19', 'A2787.claim_14'): 'cc50bf160a61fd6d51afa07e72fd6cda280b0906af245a1d4d193b7c9adab958',
+    ('A2787.claim_20', 'A2787.claim_14'): '2f5f5ffc0de13cf0e30ca6a909934e09b572f61e41679e9c130d5ebacd57d79d',
+    ('A2787.claim_25', 'A2787.claim_14'): 'e57b0ea05dfe6af5795601d33738e78c4e5520afc8b901dbb1181a3eceb57947',
+    ('A2924.claim_2', 'A2924.claim_3'): '07da876adfac3503be4b96f8d0879c688647c8d63c38dbe46a41257a3717ee7a',
+    ('A2924.claim_4', 'A2924.claim_6'): 'b44f4635f57a2fd7cdab0fad35c7130b16616a2b22e32aebb45098bb1ea8be58',
+    ('A2924.claim_5', 'A2924.claim_6'): '18cf8797e7a45745332e8e0d009ff83be0ddb8b733390153e3a7f8eb3630c86b',
+    ('A2924.claim_7', 'A2924.claim_6'): 'ce71b923a13e279eeb59509a1e9689787566a36cd3173fc84b350f08a79a36b4',
+    ('A2924.claim_9', 'A2924.claim_3'): '067e60123c4be0cf6efc6c49ab1f773b3b50bac513921a2349c7beafbb85d18f',
+}
+
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
@@ -50,6 +64,21 @@ def _source(f):
     return re.sub(r'(?m)^((?:namespace|end) Audit\.)' + re.escape(f['id']) + r'$', r'\1CURRENT', text)
 
 
+def _evidence_key(s, c, f, b, other, g, copied):
+    return digest([desk.review_key(s, c, 'pair'), desk.review_key(s, other, 'pair'), c.get('result'),
+                   c['original'], other['original'], f, b, g, copied, other['equiv'], desk.draft_context_key(s, c)])
+
+
+def _rewrapped_copy(body, old):
+    # 仅允许两种固定文件头，声明、导入和注释仍须逐字一致。
+    header = 'import Mathlib\n\nset_option autoImplicit false\n'
+    wrapper = 'namespace Audit.CURRENT\n\n'
+    new_start = header + 'set_option maxHeartbeats 1000000\n' + wrapper
+    old_start = header + '\n' + wrapper
+    return (body.startswith(new_start) and old.startswith(old_start)
+            and body[len(new_start):] == old[len(old_start):])
+
+
 def evidence(s, cid, twin):
     c, f, b = _linked(s, cid)
     other, g, copied = _linked(s, twin)
@@ -58,7 +87,7 @@ def evidence(s, cid, twin):
             or not ci.same(c['label'], other['label'])
             or second_reuse.label_key(c['label']) == second_reuse.label_key(other['label'])
             or other['status'] not in ('proved', 'refuted') or c['status'] != 'proved'
-            or b['original'] != copied['original'] or b['original'] != other['original']
+            or b['original'] != copied['original']
             or b['original'] == c['original'] or not target_def or not source_def or target_def == source_def):
         raise ValueError('不是同稿内可确定来源的串题')
     # 保留所有有下游证据、已分派、有人处理或不再属于活动队列的记录。
@@ -73,11 +102,13 @@ def evidence(s, cid, twin):
     if (not desk.blind_equivalent(s, other)
             or not any(e.get('nv') and e.get('other') == copied['id'] for e in other.get('equiv', []))):
         raise ValueError('来源条目没有通过非空洞检查的独立等价证明')
-    body = _source(f)
-    if not body.strip() or body != _source(g):
-        raise ValueError('两份第二版源码并不相同')
-    return digest([desk.review_key(s, c, 'pair'), desk.review_key(s, other, 'pair'), c.get('result'),
-                   c['original'], other['original'], f, b, g, copied, other['equiv'], desk.draft_context_key(s, c)])
+    body, old = _source(f), _source(g)
+    key = _evidence_key(s, c, f, b, other, g, copied)
+    if body.strip() and body == old and b['original'] == other['original']:
+        return key
+    if _REVIEWED_REWRAPS.get((cid, twin)) == key and _rewrapped_copy(body, old):
+        return key
+    raise ValueError('两份第二版源码或对应摘录不一致，保留旧稿')
 
 
 def encode(s, cid, twin, paper, text):
@@ -94,7 +125,8 @@ def encode(s, cid, twin, paper, text):
     source = ai_desk.lean_block(text)
     quote = ai_desk.json_block(text).get('original')
     if (not isinstance(quote, str) or not quote.strip() or len(quote) > 4000
-            or quote == s['claims'][twin]['original'] or desk.copied_original(s['claims'][cid], source)
+            or quote in (s['claims'][twin]['original'], s['claims'][sid + '.claim_1']['original'])
+            or desk.copied_original(s['claims'][cid], source)
             or desk._second_text(source) == desk._second_text(_source(s['forms'][sid]))):
         raise ValueError('需要独立盲写且针对正确小问的稿件')
     return dict(row, repair=dict(twin=twin, key=old))
