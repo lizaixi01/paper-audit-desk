@@ -50218,6 +50218,53 @@
   "A9820.claim_3": {
    "original": "However, $T$ is not a t-norm since $T(T(f, g), h)=T(f,h)=a\\neq 0=T(f,e)=T(f,T(g,h))$.",
    "plain": "证明表 1 满足 T(f,g)=f，T(f,h)=a，T(g,h)=e，T(f,e)=0，a≠0，因而两种结合顺序分别为 a 和 0，该运算不是三角模。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9820,
+     "verdict": "ok",
+     "note": "Example 5.1 states: 'T is not a t-norm since T(T(f, g), h)=T(f,h)=a≠0=T(f,e)=T(f,T(g,h))'. The Lean chain reproduces these intermediate values and the non-associativity conclusion using the printed Table 1; the definition of tnorm is Definition 2.2.",
+     "readback": "For f=6, g=7, h=8, e=5 and a=1, tableT satisfies T(f,g)=f, T(f,h)=a, T(g,h)=e and T(f,e)=0 with a≠0; hence T(T(f,g),h)=a while T(f,T(g,h))=0, so tableT is not associative and is not a t-norm.",
+     "at": "2026-12-27T06:48:06Z",
+     "pair": {
+      "issue": 9916,
+      "at": "2026-12-26T18:36:16Z",
+      "verdict": "ok",
+      "readback": "The table satisfies T(T(f,g),h)=T(f,h)=a with a≠0 and 0=T(f,e)=T(f,T(g,h)), and there exist x,y,z with T(T(x,y),z)≠T(x,T(y,z)); thus associativity fails and the operation is not a t-norm.",
+      "note": "The printed sentence in Example 5.1 is exactly 'T(T(f, g), h)=T(f,h)=a≠0=T(f,e)=T(f,T(g,h))'. The table values reproduce every intermediate equality and then negate the universal associative law required by Definition 2.2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "661a5278e561b03b98ff8a390d5e986511ba80ed501a5e02c92d8292d78ac9f8",
+      "binding": "6e53a9f3f173da4673fef7110a61c86519012945f798e2f709907b47b01fcd21"
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9820,
+    "at": "2026-12-27T06:48:06Z",
+    "module": "Audit.A9820",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -50238,48 +50285,6 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "0612dbf02a85f1a2f1e306f643a017c748b804148fc95614f0a59eee2a7397a1"
-   },
-   "ai_pair": {
-    "key": "f2aac666a1108c23e52a6e2c3229d5e8627dc4a81bf211f2b152ca17fc066008",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 9916,
-      "at": "2026-12-26T18:36:16Z",
-      "verdict": "ok",
-      "readback": "The table satisfies T(T(f,g),h)=T(f,h)=a with a≠0 and 0=T(f,e)=T(f,T(g,h)), and there exist x,y,z with T(T(x,y),z)≠T(x,T(y,z)); thus associativity fails and the operation is not a t-norm.",
-      "note": "The printed sentence in Example 5.1 is exactly 'T(T(f, g), h)=T(f,h)=a≠0=T(f,e)=T(f,T(g,h))'. The table values reproduce every intermediate equality and then negate the universal associative law required by Definition 2.2.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "note": "Example 5.1 states: 'T is not a t-norm since T(T(f, g), h)=T(f,h)=a≠0=T(f,e)=T(f,T(g,h))'. The Lean chain reproduces these intermediate values and the non-associativity conclusion using the printed Table 1; the definition of tnorm is Definition 2.2.",
-     "readback": "For f=6, g=7, h=8, e=5 and a=1, tableT satisfies T(f,g)=f, T(f,h)=a, T(g,h)=e and T(f,e)=0 with a≠0; hence T(T(f,g),h)=a while T(f,T(g,h))=0, so tableT is not associative and is not a t-norm.",
-     "pair_key": "f2aac666a1108c23e52a6e2c3229d5e8627dc4a81bf211f2b152ca17fc066008",
-     "local_review": {
-      "provider": "codebuddy",
-      "model": "deepseek-v4.1-flash",
-      "key": "661a5278e561b03b98ff8a390d5e986511ba80ed501a5e02c92d8292d78ac9f8",
-      "binding": "6e53a9f3f173da4673fef7110a61c86519012945f798e2f709907b47b01fcd21"
-     }
-    }
    }
   },
   "A9821.claim_1": {
