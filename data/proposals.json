@@ -13392,13 +13392,24 @@
   "title": "Random matrices: Universality of ESDs and the circular law",
   "year": 2008,
   "field": "math.PR",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "Given an $n \\times n$ complex matrix $A$, let $$μ_{A}(x,y):= \\frac{1}{n} |\\{1\\le i \\le n, \\Re λ_i \\le x, \\Im λ_i \\le y\\}|$$ be the empirical spectral distribution (ESD) of its eigenvalues $λ_i \\in \\BBC, i=1, ... n$. We consider the limiting distribution (both in probability and in the almost sure convergence sense) of the normalized ESD $μ_{\\frac{1}{\\sqrt{n}} A_n}$ of a random matrix $A_n = (a_{ij})_{1 \\leq i,j \\leq n}$ where the random variables $a_{ij} - \\E(a_{ij})$ are iid copies of a fixed random variable $x$ with unit variance. We prove a \\emph{universality principle} for such ensembles, namely that the limit distribution in question is {\\it independent} of the actual choice of $x$. In particular, in order to compute this distribution, one can assume that $x$ is real of complex gaussian. As a related result, we show how laws for this ESD follow from laws for the \\emph{singular} value distribution of $\\frac{1}{\\sqrt{n}} A_n - zI$ for complex $z$. As a corollary we establish the Circular Law conjecture (in both strong and weak forms), that asserts that $μ_{\\frac{1}{\\sqrt{n}} A_n}$ converges to the uniform measure on the unit disk when the $a_{ij}$ have zero mean.",
   "note": "请审 v5 普适性定理的依概率收敛部分。Xₙ、Yₙ 的元素分别是各自均值零、方差一的复随机变量的独立同分布副本。若确定的 Mₙ 满足 supₙ‖Mₙ‖²_HS/n² 有限，则 (Mₙ+Xₙ)/√n 和 (Mₙ+Yₙ)/√n 两个经验谱分布的差依概率弱收敛到零。几乎处处收敛另需文中附加谱假设。",
   "user": "lizaixi01",
   "issue": 10311,
-  "at": "2026-12-27T19:43:26Z"
+  "at": "2026-12-27T19:43:26Z",
+  "tries": 1,
+  "why": "候选以 charpoly 根多重集定义 ESD，并以连续紧支撑检验函数的积分差趋于 0 的概率刻画依概率弱收敛；其量词、M_n 条件与摘录定理的依概率部分一致，所需对象可在 Mathlib 的矩阵、测度和拓扑接口内表达。",
+  "claim": "设 X_n、Y_n 的条目分别为零均值、单位方差的复随机变量 α、β 的独立同分布副本，且确定性 M_n 满足 sup_n‖M_n‖_HS²/n²<∞；则 (M_n+X_n)/√n 与 (M_n+Y_n)/√n 的经验谱分布之差依概率弱收敛到 0。",
+  "mathlib": [
+   "Matrix.charpoly",
+   "Polynomial.roots",
+   "Filter.Tendsto",
+   "MeasureTheory.Integrable",
+   "MeasureTheory.IsProbabilityMeasure",
+   "HasCompactSupport"
+  ],
+  "decided_at": "2026-12-27T19:58:26Z"
  },
  {
   "id": "1007.4330",
@@ -13515,12 +13526,26 @@
   "title": "Asymptotic enumeration of constellations and related families of maps on orientable surfaces",
   "year": 2008,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "We perform the asymptotic enumeration of two classes of rooted maps on orientable surfaces of genus g: m-hypermaps and m-constellations. For m=2, they correspond respectively to maps with even face degrees and bipartite maps. We obtain explicit asymptotic formulas for the number of such maps with any finite set of allowed face degrees. Our proofs rely on the generalisation to orientable surfaces of the Bouttier-Di Francesco-Guitter bijection, and on generating series methods. We show that each of the 2g fondamental cycles of the surface contributes a factor m between the numbers of m-hypermaps and m-constellations -- for example, large maps of genus g with even face degrees are bipartite with probability tending to 1/2^{2g}. A special case of our results implies former conjectures of Gao.",
   "note": "请审 v1 的有根 m-hypermap 与 m-constellation 计数之比。固定可定向曲面的亏格 g、m≥2 和有限非空正整数集 D，m=2 时排除 D={1}。白面度数属于 mD，以黑面数 n 计大小。n 沿 gcd(D) 的倍数趋于无穷时，均匀有根 m-hypermap 是 m-constellation 的概率趋于 m^{−2g}。请按原文核对计数记号的下标顺序。",
   "user": "lizaixi01",
   "issue": 10319,
-  "at": "2026-12-27T19:44:41Z"
+  "at": "2026-12-27T19:44:41Z",
+  "tries": 1,
+  "why": "论文由严格渐近枚举定理给出该比值极限；候选用置换三元组编码有根胞腔地图，欧拉公式、面染色与顶点模 m 标号均可在有限组合对象上自包含定义，不依赖缺失的大块前置理论。",
+  "claim": "对固定亏格 g、m≥2 及有限非空正整数集 D（m=2 时 D≠{1}），当 n 沿 gcd(D) 的倍数趋于无穷时，有根 m-hypermap 数与有根 m-constellation 数满足 h_{g,D,m}(n)∼m^{2g}c_{g,D,m}(n)，即二者之比趋于 m^{2g}。",
+  "mathlib": [
+   "Equiv.Perm",
+   "Nat.card",
+   "Function.minimalPeriod",
+   "Relation.ReflTransGen",
+   "ZMod",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "Finset"
+  ],
+  "decided_at": "2026-12-27T19:58:26Z"
  }
 ]
