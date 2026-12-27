@@ -133,9 +133,11 @@ EQUIV_BATCH = 2             # 复试证等价（tries>=1）走强模型时每批
 HUNT_PAUSE = 50             # second/equiv 积压达到该阈值时，慢车道暂停 hunt、全力优先清 second 和 differ（DESK_AI_HUNT_PAUSE 可改）
 BUDGET_FAST = 900           # 快车道每轮总时长上限（15 分钟）；到点停止开新活，保留已完成结果
 BUDGET_SLOW = 1200          # 慢车道每片总时长上限（20 分钟）；8 分钟时等价证明常常轮不到就到点，开工固定开销（装沙箱约 2 分钟）也摊得更薄
-PIRTEN_TURN_SECONDS = 900
+PIRTEN_TURN_SECONDS = pirten.WORK_SECONDS
 PIRTEN_VERIFY_SECONDS = 60
-# 仅手动点名的等价项目。给首次作答和一次有编译反馈的修正各留一整轮，另留预检与验收。
+# 仅手动点名的等价项目。按两次正常作答和预检、验收安排总时间。
+# 长回复可用剩余时间收尾，不能再给下一次调用预支同一段时间。
+PIRTEN_PROOF_MAX_SECONDS = 2 * PIRTEN_TURN_SECONDS
 BUDGET_PIRTEN_EQUIV = 2 * PIRTEN_TURN_SECONDS + 300
 CALLS = {}                  # 这一轮每个模型调用了几次（记进用量）
 CALLS_LOCK = threading.Lock()
@@ -309,6 +311,8 @@ def call(provider, prompt, effort='high'):
                 left -= PIRTEN_VERIFY_SECONDS
                 if left < timeout:
                     raise pirten.Deferred('已到本轮时长上限，不够完整编程和独立核验')
+                if timeout == PIRTEN_TURN_SECONDS:
+                    timeout = PIRTEN_PROOF_MAX_SECONDS
             timeout = min(timeout, left)
             if timeout <= 0:
                 raise TimeoutError('已到本轮时长上限')
@@ -4416,6 +4420,9 @@ def _run_jobs(jobs, runner, workers, expired, on_done=None, project_for=None):
     results, pending, active = {}, {}, 0
     with ThreadPoolExecutor(workers + slots) as pool:
         while ordinary or ready or pending:
+            # 一篇论文可能连续处理几条。首条回复已核对时就能重新查询名额，
+            # 不用等整篇结束，也不依赖碰巧有普通任务完成。
+            signal = pirten.next_reply() if ready and active < slots and slots > 1 else None
             while not expired():
                 if ready and active < pirten.dispatch_slots(slots):
                     key = ready.popleft()
@@ -4428,7 +4435,11 @@ def _run_jobs(jobs, runner, workers, expired, on_done=None, project_for=None):
                 pending[pool.submit(copy_context().run, runner, jobs[index])] = (index, key)
             if not pending:
                 break
-            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            waiting = [*pending, signal] if signal is not None and ready and active < slots else pending
+            done, _ = wait(waiting, return_when=FIRST_COMPLETED)
+            done.discard(signal)
+            if not done:
+                continue
             for future in done:
                 index, key = pending.pop(future)
                 results[index] = future.result()
