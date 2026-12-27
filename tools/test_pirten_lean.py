@@ -43,6 +43,38 @@ class SessionTools(unittest.TestCase):
         with self.opener.open(req, timeout=3) as reply:
             return json.load(reply) if reply.status == 200 else reply.status
 
+    def test_proof_check_is_read_only_and_bound_to_the_current_pair(self):
+        args = dict(code='import Mathlib\ntheorem solution : Audit.A12.claim_7 ↔ Audit.A12s7.claim_1 := by rfl')
+        with self.assertRaises(ValueError):
+            self.tools.invoke('equiv_check', args)
+        with patch.dict(os.environ, LEAN_LSP='1'):
+            with self.assertRaises(ValueError):
+                bridge.LeanTools(self.client, time.time() + 40, 'A12.claim_7/../A14')
+            tools = bridge.LeanTools(self.client, time.time() + 40, 'A12.claim_7')
+            self.assertEqual(tools.tools[-1]['name'], 'equiv_check')
+            with self.assertRaises(ValueError):
+                tools.invoke('equiv_check', dict(args, module='Audit.A14'))
+            with patch.object(bridge.lean_check, 'check_solution', return_value=dict(
+                    ok=False, fault=False, errors=['bad proof'], source='private')) as check:
+                for _ in range(2):
+                    reply = json.loads(tools.invoke('equiv_check', args))
+                    self.assertEqual(reply, dict(ok=False, errors=['bad proof']))
+                check.assert_called_once_with('12s7', 'Audit.A12.claim_7 ↔ Audit.A12s7.claim_1',
+                                              args['code'], ('Audit.A12', 'Audit.A12s7'),
+                                              lsp_only=True, lsp_timeout=22)
+            self.assertEqual(tools.calls, {'equiv_check': 1})
+            for code in ['import Audit.A14', '#eval IO.println "disallowed"', 'axiom cheat : False']:
+                reply = json.loads(tools.invoke('equiv_check', dict(code='import Mathlib\n' + code)))
+                self.assertFalse(reply['ok'])
+                self.assertTrue(reply['errors'])
+
+    def test_missing_lsp_never_enables_file_builds(self):
+        with patch.dict(os.environ, LEAN_LSP='0'):
+            tools = bridge.LeanTools(self.client, time.time() + 40, 'A12.claim_7')
+            self.assertEqual(tools.tools, bridge.TOOLS)
+            with self.assertRaises(ValueError):
+                tools.invoke('equiv_check', dict(code='theorem solution : True := trivial'))
+
     def test_codex_uses_isolated_tools_and_reports_only_completed_calls(self):
         def run(cmd, **kw):
             env = kw['env']

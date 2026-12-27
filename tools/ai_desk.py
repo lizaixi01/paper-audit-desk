@@ -460,8 +460,8 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
     def _invoke(p, idx, sem):
         nonlocal last_err
         _TLS.fast_fail = fast_fail_all or (idx < len(plan) - 1)
-        # Codex CLI 需要生成整份 Lean 文件，90 秒常在代码返回前截断。仍遵守本轮总时长。
-        _TLS.timeout = 300 if p == 'pirten' and profile in ('trial', 'equiv') else prof['timeout']
+        # 允许 Codex 在返回整份 Lean 文件前完成编译和修正。call 仍会按本轮剩余时间截短。
+        _TLS.timeout = 900 if p == 'pirten' and profile in ('trial', 'equiv') else prof['timeout']
         try:
             with CALLS_LOCK:
                 if p in DEAD:
@@ -478,7 +478,9 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
                     time.sleep(delay)
             if _past_deadline():
                 return None, False
-            text, skipped = _call_one_provider(p, prompt, eff)
+            # 同一编程会话需要完成推导、实测和修正，其他渠道仍用对应档位。
+            coding = p == 'pirten' and profile in ('trial', 'equiv')
+            text, skipped = _call_one_provider(p, prompt, 'high' if coding and eff == 'low' else eff)
             if skipped:
                 return None, False
             _TLS.last_call = dict(provider=p, model=provider_model(p))
@@ -2492,7 +2494,12 @@ def _code_asks(s, ids, role, asks):
         c = s['claims'][cid]
         f = s['forms'].get(c.get('form'), {})
         scope.add((c.get('paper'), f.get('version')))
-    return pirten.coding_asks(asks, role, *scope.pop()) if len(scope) == 1 else asks
+    if len(scope) != 1:
+        return asks
+    target = None
+    if role == 'equiv' and len(ids) == 1 and lean_desk.second_id(ids[0]) in s['forms']:
+        target = ids[0]
+    return pirten.coding_asks(asks, role, *scope.pop(), target=target)
 
 
 def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_equiv=False):
@@ -3244,6 +3251,13 @@ def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
     批量未解条目直接升级到下一档模型并发回退，不再重复重跑首档。"""
     if len(cids) == 1:
         return [second(s, cids[0], ask=ask, check_sol=check_sol)]
+    # 指定的编程项目一次只开放一对冻结模块，逐条实测。同一篇的后续证明沿用原会话。
+    # 普通巡检、无模型的等价任务和独立审稿仍走原来的批量路径。
+    if ask is None and configured('pirten') and all(
+            pirten.requested('equiv', s['claims'][cid].get('paper'),
+                             s['forms'][s['claims'][cid]['form']].get('version'))
+            and llm_equiv(s, cid) and lean_desk.second_id(cid) in s['forms'] for cid in cids):
+        return [second(s, cid, check_sol=check_sol) for cid in cids if not _past_deadline()]
     check_sol = check_sol or lean_check.check_solution
     k = max(((s['claims'][cid].get('ai_equiv') or {}).get('tries', 0) for cid in cids), default=0)
     asks = equiv_chain(ask, retry_round=k)
