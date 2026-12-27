@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-27T08:00:01Z",
+  "last_checked": "2026-12-27T08:07:51Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-27T08:00:02Z",
+  "last_checked": "2026-12-27T08:07:52Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-27T08:00:03Z",
+  "last_checked": "2026-12-27T08:07:52Z",
   "pdf_failures": [
    403
   ]
@@ -10648,26 +10648,62 @@
   "title": "Agnostic Estimation of Mean and Covariance",
   "year": 2016,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "accepted",
   "topic": "alg",
-  "abstract": "We consider the problem of estimating the mean and covariance of a distribution from iid samples in $\\mathbb{R}^n$, in the presence of an $η$ fraction of malicious noise; this is in contrast to much recent work where the noise itself is assumed to be from a distribution of known type. The agnostic problem includes many interesting special cases, e.g., learning the parameters of a single Gaussian (or finding the best-fit Gaussian) when $η$ fraction of data is adversarially corrupted, agnostically learning a mixture of Gaussians, agnostic ICA, etc. We present polynomial-time algorithms to estimate the mean and covariance with error guarantees in terms of information-theoretic lower bounds. As a corollary, we also obtain an agnostic algorithm for Singular Value Decomposition.",
   "note": "v2 命题 prp:mainCovariance。沿用本节四阶矩界以及四重独立分布的仿射变换条件，x 取两个独立样本之差除以 √2，协方差为 Σ。把 xxᵀ 当矩阵空间的随机向量，核对其协方差算子范数为 O(C₄‖Σ‖₂²) 的证明，特别是四指标求和中的交叉项。",
   "user": "lizaixi01",
   "issue": 10119,
-  "at": "2026-12-27T07:44:08Z"
+  "at": "2026-12-27T07:44:08Z",
+  "tries": 1,
+  "why": "该命题是论文高斯情形下界证明的有限常数形式：以总变差 η/(1−η) 构造两个不可区分的 η-混合分布，相同样本律迫使任一马尔可夫核估计器至少在一种情形误差不小于 ησ；所需有限维高斯测度、乘积测度与马尔可夫核均可在 Mathlib 表达。",
+  "claim": "对任意 n≥1、0<η<1/2、σ>0，存在均值距离至少 2ησ/(1−η) 的两个各向同性高斯分布及各自 η 比例的污染分布，使两者混合后的样本分布相同；故任意取 m 个样本的随机估计器至少在其中一种情形以概率≥1/2产生≥ησ 的均值误差。",
+  "mathlib": [
+   "EuclideanSpace",
+   "ENNReal.ofReal",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Measure.pi",
+   "MeasureTheory.Measure.bind",
+   "ProbabilityTheory.Kernel",
+   "ProbabilityTheory.IsMarkovKernel",
+   "ProbabilityTheory.gaussianReal"
+  ],
+  "decided_at": "2026-12-27T08:02:14Z"
  },
  {
   "id": "math/0501269",
   "title": "Asymptotic enumeration and limit laws of planar graphs",
   "year": 2005,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "We show an asymptotic estimate for the number of labelled planar graphs on $n$ vertices. We also find limit laws for the number of edges, the number of connected components, and other parameters in random planar graphs.",
   "note": "v2 主定理 th:main，式 eq:est。gₙ 为 n 个有标号顶点上的平面可画图总数。核对 gₙ ∼ g n^(−7/2) γⁿ n!，即比值趋于 1。g、γ 用定理后及证明里的精确定义，保留一般图与连通图计数的区别，不能拿小数近似代替常数。",
   "user": "lizaixi01",
   "issue": 10120,
-  "at": "2026-12-27T07:44:16Z"
+  "at": "2026-12-27T07:44:16Z",
+  "tries": 1,
+  "why": "论文严格证明该奇性展开及主渐近式；候选以曲线嵌入定义平面图，用连通图指数生成函数精确确定 g 与 γ=ρ⁻¹，保留了连通图与全体图的区别且未用小数近似，量词与结论强度忠实。",
+  "claim": "设 c_n 为 n 个有标号顶点上的连通平面图数，C(x)=∑ c_n x^n/n!，ρ 为其收敛半径；若 C(ρ(1−t²))=C(ρ)+b₂t²+b₄t⁴+b₅t⁵+o(t⁵)，令 g=e^{C(ρ)}b₅/Γ(−5/2)，则 g_n∼g n^{−7/2}ρ^{−n}n!，其中 g_n 为全部有标号平面图数。",
+  "mathlib": [
+   "SimpleGraph",
+   "SimpleGraph.Connected",
+   "Set.ncard",
+   "Summable",
+   "Real.exp",
+   "Real.Gamma",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "Nat.factorial",
+   "Function.Injective",
+   "ContinuousOn",
+   "Set.InjOn",
+   "Disjoint",
+   "sSup",
+   "Set.Icc",
+   "Set.Ioo",
+   "Set.range"
+  ],
+  "decided_at": "2026-12-27T08:02:14Z"
  },
  {
   "id": "0806.2074",
@@ -10699,12 +10735,16 @@
   "title": "Asymptotics of Plancherel measures for symmetric groups",
   "year": 1999,
   "field": "math.CO",
-  "status": "pending",
+  "status": "rejected",
   "topic": "graph",
-  "abstract": "We consider the asymptotics of the Plancherel measures on partitions of $n$ as $n$ goes to infinity. We prove that the local structure of a Plancherel typical partition (which we identify with a Young diagram) in the middle of the limit shape converges to a determinantal point process with the discrete sine kernel. On the edges of the limit shape, we prove that the joint distribution of suitably scaled 1st, 2nd, and so on rows of a Plancherel typical diagram converges to the corresponding distribution for eigenvalues of random Hermitian matrices (given by the Airy kernel). This proves a conjecture due to Baik, Deift, and Johansson by methods different from the Riemann-Hilbert techniques used in their original papers math.CO/9810105 and math.CO/9901118 and from the combinatorial approach proposed by Okounkov in math.CO/9903176. Our approach is based on an exact determinantal formula for the correlation functions of the poissonized Plancherel measures involving a new kernel on the 1-dimensional lattice. This kernel is expressed in terms of Bessel functions and we obtain it as a degeneration of the hypergeometric kernel from the paper math.RT/9904010 by Borodin and Olshanski. Our asymptotic analysis relies on the classical asymptotic formulas for the Bessel functions and depoissonization techniques.",
   "note": "v2 引理 l45，式 e43。核对 r→∞ 时 |r^(1/3) J_{2r+x r^(1/3)}(2r)−A(x)| = O(r^(−1/3))。J 取文中的 Bessel 函数，A 取式 e17 的 Airy 函数。误差常数需在每个固定实紧集上对 x 一致，不能退化成逐点极限。",
   "user": "lizaixi01",
   "issue": 10122,
-  "at": "2026-12-27T07:44:38Z"
+  "at": "2026-12-27T07:44:38Z",
+  "tries": 1,
+  "why": "候选仅形式化辅助性的分裂因子化定理（Theorem 2），未涵盖摘要的主要结论：中区相关核收敛到离散正弦核、边缘缩放行分布收敛到Airy核；也省略了决定性公式及Bessel/Airy渐近，故不忠实于主要结论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-27T08:02:14Z"
  }
 ]
