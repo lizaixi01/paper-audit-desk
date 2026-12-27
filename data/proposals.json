@@ -11214,39 +11214,69 @@
   "title": "On-line Ramsey numbers",
   "year": 2009,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "Consider the following game between two players, Builder and Painter. Builder draws edges one at a time and Painter colours them, in either red or blue, as each appears. Builder's aim is to force Painter to draw a monochromatic copy of a fixed graph G. The minimum number of edges which Builder must draw, regardless of Painter's strategy, in order to guarantee that this happens is known as the on-line Ramsey number \\tilde{r}(G) of G. Our main result, relating to the conjecture that \\tilde{r}(K_t) = o(\\binom{r(t)}{2}), is that there exists a constant c &gt; 1 such that \\tilde{r}(K_t) \\leq c^{-t} \\binom{r(t)}{2} for infinitely many values of t. We also prove a more specific upper bound for this number, showing that there exists a constant c such that \\tilde{r}(K_t) \\leq t^{-c \\frac{\\log t}{\\log \\log t}} 4^t. Finally, we prove a new upper bound for the on-line Ramsey number of the complete bipartite graph K_{t,t}.",
   "note": "建议核查 v1 标为 IntroMain 的定理。文中在线二色 Ramsey 游戏中存在常数 c>1，使无穷多个 t 满足在线 Ramsey 数至多为 c 的负 t 次方乘以从对角 Ramsey 数 r(t) 中选两个的组合数。注意这里是无穷多次成立。",
   "user": "lizaixi01",
   "issue": 10200,
-  "at": "2026-12-27T10:18:18Z"
+  "at": "2026-12-27T10:18:18Z",
+  "tries": 1,
+  "why": "用有限图上的二色边染色和指定步数内的制胜策略定义两个 Ramsey 数。IntroMain 要求满足不等式的 t 有无穷多个。",
+  "claim": "存在常数 c>1，使得对无穷多个正整数 t，在线二色 Ramsey 数 r̃(K_t) ≤ c^(-t) * C(r(t), 2)，其中 r(t) 为对角二色 Ramsey 数。",
+  "mathlib": [
+   "SimpleGraph",
+   "Finset",
+   "Nat.choose",
+   "Set.Infinite",
+   "Real"
+  ],
+  "decided_at": "2026-12-27T10:30:22Z"
  },
  {
   "id": "0707.2259",
   "title": "A spectral Erdos-Stone-Bollobas theorem",
   "year": 2007,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "We give a bound on the spectral radius of a graph implying a quantitative version of the Erdos-Stone theorem.",
   "note": "建议核查 v3 标为 ErSi 的极限公式。固定色数 r≥3 的图 F，取所有 n 阶且不含 F 作为子图的图中最大的邻接矩阵最大特征值，除以 n 后趋于 1−1/(r−1)。注意没有要求诱导子图。",
   "user": "lizaixi01",
   "issue": 10199,
-  "at": "2026-12-27T10:18:21Z"
+  "at": "2026-12-27T10:18:21Z",
+  "tries": 1,
+  "why": "原文 ErSi 固定 F，仅要求不含 F 作为子图。可用有限简单图的嵌入、邻接矩阵的最大特征值、有限最大值和序列极限来陈述。",
+  "claim": "对任意固定的有限简单图 F，设其色数为 r≥3。令 μ_n 为所有 n 阶且不含 F 作为子图（不要求诱导）的简单图 G 的邻接矩阵最大特征值的最大值，则 lim_{n→∞} μ_n/n = 1−1/(r−1)。",
+  "mathlib": [
+   "SimpleGraph",
+   "SimpleGraph.Adj",
+   "Matrix",
+   "Filter.Tendsto",
+   "Filter.atTop"
+  ],
+  "decided_at": "2026-12-27T10:30:23Z"
  },
  {
   "id": "1002.4908",
   "title": "Adaptive Bound Optimization for Online Convex Optimization",
   "year": 2010,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "We introduce a new online convex optimization algorithm that adaptively chooses its regularization function based on the loss functions observed so far. This is in contrast to previous algorithms that use a fixed regularization function such as L2-squared, and modify it only via a single time-dependent parameter. Our algorithm's regret bounds are worst-case optimal, and for certain realistic classes of loss functions they are much better than existing bounds. These bounds are problem-dependent, which means they can exploit the structure of the actual problem instance. Critically, however, our algorithm does not need to know this structure in advance. Rather, we prove competitive guarantees that show the algorithm provides a bound within a constant factor of the best possible bound (of a certain functional form) in hindsight.",
   "note": "建议核查 v2 自适应范数定理 thm:adaptive_norms。在含 0 的闭有界凸域上，首个正则化矩阵正定、后续矩阵半正定。按文中更新的 FTPRL 遗憾至多为事后最优点的累计正则项加上各步 ‖Aₜ⁻¹gₜ‖² 之和。",
   "user": "lizaixi01",
   "issue": 10201,
-  "at": "2026-12-27T10:18:30Z"
+  "at": "2026-12-27T10:18:30Z",
+  "tries": 1,
+  "why": "原文 adaptive_norms 用各轮决策为中心的二次正则项。可在有限维空间中用半正定矩阵、次梯度不等式、有限和与最小值来表述。",
+  "claim": "设闭有界凸集 F⊆ℝⁿ 含 0，Q₁ 正定、Q₂,…,Q_T 半正定。令 rₜ(x)=½‖Qₜ^{1/2}(x−xₜ)‖₂²，Aₜ=(∑_{s≤t}Qₛ)^{1/2}。对损失 fₜ 及 gₜ∈∂fₜ(xₜ)，从 x₁=0 起按原文 linearquadopt 更新的 FTPRL 满足 Regret≤∑ₜrₜ(x★)+∑ₜ‖Aₜ⁻¹gₜ‖₂²，其中 x★ 为累计损失最小的可行点。",
+  "mathlib": [
+   "EuclideanSpace",
+   "ConvexOn",
+   "Matrix.PosDef",
+   "Matrix.PosSemidef",
+   "Finset.sum"
+  ],
+  "decided_at": "2026-12-27T10:30:23Z"
  },
  {
   "id": "1201.0425",
@@ -11292,26 +11322,53 @@
   "title": "On the resilience of Hamiltonicity and optimal packing of Hamilton cycles in random graphs",
   "year": 2011,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "Let $\\bk=(k_1,...,k_n)$ be a sequence of $n$ integers. For an increasing monotone graph property $\\mP$ we say that a base graph $G=([n],E)$ is \\emph{$\\bk$-resilient} with respect to $\\mP$ if for every subgraph $H\\subseteq G$ such that $d_H(i)\\leq k_i$ for every $1\\leq i\\leq n$ the graph $G-H$ possesses $\\mP$. This notion naturally extends the idea of the \\emph{local resilience} of graphs recently initiated by Sudakov and Vu. In this paper we study the $\\bk$-resilience of a typical graph from $\\GNP$ with respect to the Hamiltonicity property where we let $p$ range over all values for which the base graph is expected to be Hamiltonian. In particular, we prove that for every $ε&gt;0$ and $p\\geq\\frac{\\ln n+\\ln\\ln n +ω(1)}{n}$ if a graph is sampled from $\\GNP$ then with high probability removing from each vertex of \"small\" degree all incident edges but two and from any other vertex at most a $(\\frac{1}{3}-ε)$-fraction of the incident edges will result in a Hamiltonian graph. Considering this generalized approach to the notion of resilience allows to establish several corollaries which improve on the best known bounds of Hamiltonicity related questions. It implies that for every positive $ε&gt;0$ and large enough values of $K$, if $p&gt;\\frac{K\\ln n}{n}$ then with high probability the local resilience of $\\GNP$ with respect to being Hamiltonian is at least $(1-ε)np/3$, improving on the previous bound for this range of $p$. Another implication is a result on optimal packing of edge disjoint Hamilton cycles in a random graph. We prove that if $p\\leq\\frac{1.02\\ln n}{n}$ then with high probability a graph $G$ sampled from $\\GNP$ contains $\\lfloor\\frac{δ(G)}{2}\\rfloor$ edge disjoint Hamilton cycles, extending the previous range of $p$ for which this was known to hold.",
   "note": "建议核查 v1 主定理 t:HamResGnp。在给定的随机图密度下界上，以高概率保留 Hamilton 圈。按顶点度数是否小于 np/100 区分两种允许的删边量，低度点须至少留下两个相邻点，高度点最多删去度数的 (1/3−ε) 倍。",
   "user": "lizaixi01",
   "issue": 10205,
-  "at": "2026-12-27T10:19:12Z"
+  "at": "2026-12-27T10:19:12Z",
+  "tries": 1,
+  "why": "用有限简单图上的独立选边分布、各顶点的度和哈密顿圈来定义事件。t:HamResGnp 的低度条件保证每个低度点至少保留两条边。",
+  "claim": "任取 ε>0，若 p≥(ln n+ln ln n+ω(1))/n，则当 n→∞ 时，以高概率 G∼G(n,p) 对所有满足下列度数限制的删边子图 H⊆G 都有 G−H 含哈密顿圈。记 dᵥ=d_G(v)，当 dᵥ<np/100 时要求 d_H(v)≤dᵥ−2，其余顶点要求 d_H(v)≤(1/3−ε)dᵥ。",
+  "mathlib": [
+   "SimpleGraph",
+   "Fintype",
+   "Finset",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "MeasureTheory.Measure"
+  ],
+  "decided_at": "2026-12-27T10:30:23Z"
  },
  {
   "id": "1910.14425",
   "title": "On the Convergence of Local Descent Methods in Federated Learning",
   "year": 2019,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "In federated distributed learning, the goal is to optimize a global training objective defined over distributed devices, where the data shard at each device is sampled from a possibly different distribution (a.k.a., heterogeneous or non i.i.d. data samples). In this paper, we generalize the local stochastic and full gradient descent with periodic averaging-- originally designed for homogeneous distributed optimization, to solve nonconvex optimization problems in federated learning. Although scant research is available on the effectiveness of local SGD in reducing the number of communication rounds in homogeneous setting, its convergence and communication complexity in heterogeneous setting is mostly demonstrated empirically and lacks through theoretical understating. To bridge this gap, we demonstrate that by properly analyzing the effect of unbiased gradients and sampling schema in federated setting, under mild assumptions, the implicit variance reduction feature of local distributed methods generalize to heterogeneous data shards and exhibits the best known convergence rates of homogeneous setting both in general nonconvex and under {\\pl}~ condition (generalization of strong-convexity). Our theoretical results complement the recent empirical studies that demonstrate the applicability of local GD/SGD to federated learning. We also specialize the proposed local method for networked distributed optimization. To the best of our knowledge, the obtained convergence rates are the sharpest known to date on the convergence of local decant methods with periodic averaging for solving nonconvex federated optimization in both centralized and networked distributed optimization.",
   "note": "建议核查 v2 标为 thm:gd 的定理。在假设 1 至 3、共同初始化以及步长和本地更新次数满足原文约束时，LFGD 在第 T 步的期望目标差不超过初始期望目标差的 exp(−μηT) 倍。期望取自设备抽样。",
   "user": "lizaixi01",
   "issue": 10207,
-  "at": "2026-12-27T10:19:33Z"
+  "at": "2026-12-27T10:19:33Z",
+  "tries": 1,
+  "why": "按正式定理 thm:gd 的步长与局部步数条件，有限维梯度和按设备抽样的期望可用微分、有限和与指数函数陈述。",
+  "claim": "当假设1–3（光滑性与下界、有界局部方差、μ-PL）成立，且各设备在同一点 w̄⁽⁰⁾ 初始化、加权梯度多样性满足 Λ(w,q)≤λ 时，若 η(L+4κLE/[μ(1−μη)^{E−1}])≤1/λ，则 LFGD(E,K,q) 经 T 轮有 𝔼[f(w̄⁽ᵀ⁾)−f*]≤e^{−μηT}𝔼[f(w̄⁽⁰⁾)−f*]（f* 为全局最小值）。期望对设备抽样取。",
+  "mathlib": [
+   "Real",
+   "Real.exp",
+   "Finset",
+   "Finset.univ",
+   "Finset.sum",
+   "Finset.card",
+   "InnerProductSpace",
+   "NormedAddCommGroup",
+   "NormedSpace",
+   "fderiv",
+   "ContinuousLinearMap"
+  ],
+  "decided_at": "2026-12-27T10:30:23Z"
  },
  {
   "id": "1702.08373",
