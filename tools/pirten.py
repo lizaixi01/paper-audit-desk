@@ -409,15 +409,19 @@ def complete(prompt, *, model, effort, timeout):
         signature = (target, hashlib.sha256(prompt.encode()).digest())
         if signature in project.sent:
             raise Deferred('没有可用的模型渠道：本项目已发过相同任务，请核对已有结果')
-        if target:
-            prompt = ('This turn is limited to %d seconds. Prioritize a compact complete solution. '
-                      'Use equiv_check on this exact pair while time remains. Once it passes, return '
-                      'the same code immediately. Do not weaken either statement.\n\n' % int(timeout)) + prompt
+        setup = time.monotonic()
         try:
             with pirten_lean.session(env, timeout, target, resume=bool(previous),
                                      on_verified=checked.append) as (extra, tools):
                 if not extra:
                     raise Deferred('没有可用的模型渠道：Pirten 未能连接 Lean 检查工具')
+                timeout -= time.monotonic() - setup
+                if timeout <= 0:
+                    raise Deferred('没有可用的模型渠道：检查准备期间本轮时间已到')
+                if target:
+                    prompt = ('This turn is limited to %d seconds. Prioritize a compact complete solution. '
+                              'Use equiv_check on this exact pair while time remains. Once it passes, return '
+                              'the same code immediately. Do not weaken either statement.\n\n' % int(timeout)) + prompt
                 (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')
                 with _batch.get().running(project, target):
                     project.sent.add(signature)

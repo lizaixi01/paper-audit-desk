@@ -65,6 +65,28 @@ class LeanTools:
         self.remaining = 6
         self.cache = {}
 
+    def assigned_pair_ready(self):
+        """只读加载这两条公开命题，不写文件，不编译第三份稿，也不产生证明回执。"""
+        if not (self.target and lean_check._lsp_enabled() and os.environ.get('LEAN_SANDBOX', '').strip()):
+            return False
+        _, goal, modules = self.target
+        try:
+            inline = lean_check._inline_audit_blocks(
+                modules, extra_refs=goal, target_by_mod=lean_check._target_claims_by_module(modules, goal))
+            budget = min(15, self.deadline - time.time() - 35)
+            if not inline or budget <= 0:
+                return False
+            # #check 保留原文的宇宙参数。额外声明 def 会让多态命题出现未定的宇宙层级。
+            probe = f'{inline}\n\n#check (({goal}) : Prop)\n'
+            result = lean_check._lsp_check_body(probe, timeout=budget)
+            if result is None:
+                return False
+            ok, errors, text, slow = result
+            return (ok and not errors and not slow and ': Prop' in text
+                    and all(name in text for name in goal.split(' ↔ ')))
+        except (OSError, ValueError, RuntimeError):
+            return False
+
     def invoke(self, name, args):
         # 本次会话最多做六次真实查询。并发的相同请求只向 MaxLean 发一次。
         if not any(tool['name'] == name for tool in self.tools):
@@ -208,15 +230,21 @@ def session(env, timeout, target=None, *, resume=False, on_verified=None):
     if os.environ.get('PIRTEN_LEAN_TOOLS') == '0':
         yield '', {}
         return
-    # 云端冷却期间不开新项目。已开始的等价证明可以继续使用只读、限时的常驻 Lean。
-    # equiv_check 自己会在实际检查前再看一次 MaxLean，恢复后优先用云端。
+    # 只允许首次连接故障时用已验过目标的隔离 Lean 开工。额度、认证、未知故障仍停发。
+    # 已开始的证明保留原来的续做路径。equiv_check 在云端恢复后优先用 MaxLean。
     proof_only = not maxlean_mcp.available()
-    if proof_only and not (resume and target and maxlean_mcp.configured() and lean_check._lsp_enabled()):
+    if proof_only and not (target and maxlean_mcp.configured() and lean_check._lsp_enabled()):
         yield '', {}
         return
+    client = maxlean_mcp.default_client()
+    tools = LeanTools(client, time.time() + timeout, target, proof_only=proof_only, on_verified=on_verified)
+    if proof_only and not resume:
+        if (client.public_network_backoff() is not True or not tools.assigned_pair_ready()
+                or not client.public_network_backoff() or time.time() + 35 >= tools.deadline):
+            yield '', {}
+            return
+        tools.calls['lsp_preflight'] = 1
     token = secrets.token_urlsafe(32)
-    tools = LeanTools(maxlean_mcp.default_client(), time.time() + timeout, target, proof_only=proof_only,
-                      on_verified=on_verified)
     try:
         server = ThreadingHTTPServer(('127.0.0.1', 0), handler(tools, token))
     except OSError:

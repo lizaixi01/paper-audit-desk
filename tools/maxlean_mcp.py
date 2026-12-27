@@ -516,7 +516,7 @@ class MaxLeanClient:
         self._auth_error = ''
         self._cooldown_until = 0.0
         self._startup_until = 0.0
-        self._startup_timeouts = 0
+        self._startup_failures = 0
         self._consec_errors = 0
         self._stats = {}
 
@@ -541,7 +541,7 @@ class MaxLeanClient:
             self._auth_error = ''
             self._cooldown_until = 0.0
             self._startup_until = 0.0
-            self._startup_timeouts = 0
+            self._startup_failures = 0
             self._consec_errors = 0
             self._req_times.clear()
             self._stats.clear()
@@ -573,24 +573,30 @@ class MaxLeanClient:
                 return False
         return True
 
+    def public_network_backoff(self):
+        """只识别公共连接从未收到 HTTP 响应的启动退避，排除额度和认证问题。"""
+        with self._lock:
+            return (self.public_inline and not self._dead and self._startup_failures is not None
+                    and self._cooldown_until <= time.time() < self._startup_until)
+
     def _startup_result(self, phase, outcome, reached):
         """公共端点从未回过 HTTP 时，避免整轮检查都耗在连不上网的 runner 上。"""
         if not self.public_inline:
             return
         with self._lock:
-            if self._startup_timeouts is None:
+            if self._startup_failures is None:
                 return
             if reached:
                 # 并发中的迟到回复也能证明网络可用。不能清掉 429 等独立的退避时间。
-                self._startup_timeouts = None
+                self._startup_failures = None
                 self._startup_until = 0.0
-            elif phase == 'direct' and outcome == 'timeout':
+            elif phase == 'direct' and outcome in ('timeout', 'transport'):
                 now = time.time()
                 if now < self._startup_until:
                     return  # 同一波在途请求不叠加冷却
-                self._startup_timeouts += 1
-                if self._startup_timeouts >= 3:
-                    self._startup_until = now + 120 * 2 ** min(self._startup_timeouts - 3, 2)
+                self._startup_failures += 1
+                if self._startup_failures >= 3:
+                    self._startup_until = now + 120 * 2 ** min(self._startup_failures - 3, 2)
 
     @property
     def public_inline(self):
@@ -661,7 +667,7 @@ class MaxLeanClient:
         hdrs = self._headers(sid)
         if type(phase) is not str or phase not in _PHASES:
             raise ValueError('未知的 MaxLean 请求阶段')
-        outcome = 'transport'
+        outcome = 'invalid'
         reached = False
         try:
             if self._transport is not None:
@@ -691,7 +697,7 @@ class MaxLeanClient:
             code = _http_code(e.code)
             outcome = str(code) if code in _HTTP_CODES else 'http_other'
             raise
-        except (TimeoutError, socket.timeout, urllib.error.URLError) as e:
+        except OSError as e:
             outcome = 'timeout' if _timed_out(e) else 'transport'
             raise
         except ValueError:

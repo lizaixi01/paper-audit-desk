@@ -183,6 +183,40 @@ class TestMaxLeanClient(unittest.TestCase):
                     c.call_tool('lean_try')
             self.assertTrue(c.is_available())
 
+    def test_connection_failures_and_timeouts_share_public_startup_backoff(self):
+        send = mock.Mock(side_effect=[ConnectionResetError(), TimeoutError(), urllib.error.URLError('EOF')])
+        c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', transport=send)
+        self.assertFalse(c.public_network_backoff())
+        for i in range(3):
+            with self.assertRaises(maxlean_mcp.MaxLeanError):
+                c.call_tool('lean_try')
+            self.assertEqual(c.public_network_backoff(), i == 2)
+        self.assertEqual(c.stats()['mcp_post_direct_transport'], 2)
+        self.assertEqual(c.stats()['mcp_post_direct_timeout'], 1)
+        with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
+            c.call_tool('lean_verify', max_wait=0)
+        self.assertEqual(send.call_count, 3)
+        c._startup_result('direct', 'reply', True)
+        self.assertTrue(c.is_available())
+        self.assertFalse(c.public_network_backoff())
+        # 已收到过服务端响应，之后的短暂断流不能再触发启动保护。
+        for _ in range(3):
+            c._startup_result('direct', 'transport', False)
+        self.assertFalse(c.public_network_backoff())
+        c.reset()
+        self.assertFalse(c.public_network_backoff())
+
+    def test_http_errors_never_permit_new_offline_projects(self):
+        for code in (401, 403, 429, 503):
+            with self.subTest(code=code):
+                send = mock.Mock(return_value=(code, {}, ''))
+                c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', transport=send)
+                with mock.patch.object(maxlean_mcp.time, 'sleep'), self.assertRaises(maxlean_mcp.MaxLeanError):
+                    c.call_tool('lean_try')
+                for _ in range(3):
+                    c._startup_result('direct', 'transport', False)
+                self.assertFalse(c.public_network_backoff())
+
     def test_startup_backoff_rechecks_waiters_before_sending(self):
         send = mock.Mock()
         c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='',
