@@ -53459,6 +53459,52 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "e7c09d5ff63921ce92eba7d57b987326764982c7e6b22a5845ece24e1dd408b0",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9906,
+      "at": "2026-12-26T18:24:50Z",
+      "verdict": "problem",
+      "readback": "For every pair of finite complete lattices K and E with an extension embedding e and inserted atoms w(p) for non-atomic join-irreducibles, and for all condition-C atom sets A and B, the restriction associated with A union B is the least upper bound of those associated with A and B among the family of allowed restrictions. There also exist such finite data and allowed A,B for which the restriction associated with A intersection B is not in that family.",
+      "note": "Remark 6.3 (Section 6) says that S is a join-sublattice of 𝔗(tilde L) and may not be a sublattice of that ambient family. Here `joinOf (family e w)` only checks least-upper-bound status within the restricted family itself, and the counterexample only asserts `restricted e (A ∩ B) ∉ family e w`, without asserting an ambient GLB or non-sublattice failure in the generated t-norm family on E. Thus the Lean silently replaces the printed ambient claim by an intrinsic closure statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "note": "第二版与原文有出入，需复查两版。Remark 6.3 (Section 6) says that S is a join-sublattice of 𝔗(tilde L) and may not be a sublattice of that ambient family. Here `joinOf (family e w)` only checks least-upper-bound status within the restricted family itself, and the counterexample only asserts `restricted e (A ∩ B) ∉ family e w`, without asserting an ambient GLB or non-sublattice failure in the generated t-norm family on E. Thus the Lean silently replaces the printed ambient claim by an intrinsic closure statement.",
+     "readback": "For every finite complete lattice P with a strict intermediate element, every complete lattice X equipped with an order embedding f and new atoms v(p) modelling the extension, there exists an order embedding i from the restrictions satisfying condition C into the generated t-norms on X, compatible with restriction, whose range is a lattice and whose binary joins are ambient joins in the generated family. Moreover, there are such data and two restrictions r,t whose ambient greatest lower bound W is outside the range, is not closed on f(P), and is the assembled operation from the intersection of the two atom sets.",
+     "pair_key": "e7c09d5ff63921ce92eba7d57b987326764982c7e6b22a5845ece24e1dd408b0",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "1c42e4bb9cf4fc97ae42d67be843a1d9346451252d626bb03a364fecf098f00f",
+      "binding": "b0da307988115c005748f4d0c26ce91dc804e160c6a475edb267bf13ecdfa982",
+      "primary": {
+       "verdict": "ok",
+       "note": "Remark 6.3 (Section 6) says that S is a join-sublattice of the generated t-norm family and may fail to be a sublattice because the intersection restriction is generally outside S. The Lean proposition captures both claims: an order embedding into `Family X` preserves ambient joins, while the existential gives an ambient GLB outside the range and a concrete non-closed intersection operation. The added intrinsic lattice requirement is already Theorem 6.5's conclusion."
+      }
+     }
+    }
    }
   },
   "A9826.claim_3": {
