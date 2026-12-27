@@ -48870,6 +48870,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 3.2 (generallemma) is stated for an arbitrary f with f(ρ,0)=1, but then α_h can exceed 1: the Lean counterexample uses h=2, ρ=0, f(1)=100 and f(3)=1 to get α_h=625, so the claimed universality already fails on a one-vertex graph. The proof and the Section 3 application silently require the density threshold to be at most 1 (the paper uses f(ρ,d)=2^{-5n}ρ^d≤1 with small positive ρ), and imposing that condition repairs the lemma without reducing the main theorem's scope. Thus the defect is in an auxiliary parameter range, not in the induced Ramsey main theorem.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00493-012-2710-3",
+      "venue": "COMBINATORICA",
+      "year": 2012,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "rho 0 alpha*N 625 largest subset 1 D+1 4\nrho 1/4 alpha*N 625 largest subset 1 D+1 4\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\nfrom math import prod\n\nh, n = 2, 1\n# f is independent of rho. Test both the witness and a positive rho.\ndef f(rho, d):\n    return F(100 if d == 1 else 1)\ndef test(rho):\n    D = 2**h - 1\n    assert f(rho, 0) == 1 and f(rho, D) > 0\n    alpha = F(1, 2**(2*h)) / f(rho, 0) / f(rho, D)\n    alpha *= prod(f(rho, 2**i - 1)**2 for i in range(h+1))\n    # The one-vertex graph has a unique empty edge coloring. In either\n    # color sum(d_i)+t=D+1>0 precludes t=0. No nonempty list of sets can\n    # work if even the largest subset has size strictly below alpha*n.\n    print('rho', rho, 'alpha*N', alpha*n, 'largest subset', n, 'D+1', D+1)\n    return D+1 > 0 and alpha*n > n\nok = [test(F(0)), test(F(1,4))]\nprint('CONFIRMED' if all(ok) else 'NOT CONFIRMED')\n"
+    },
+    "fact": "按引理 3.2，取 h = 2、N = 1，令 f(ρ,1) = 100 且其余取 1，代入得 α₂N = 625，而一个顶点的图中子集至多有 1 个顶点。",
+    "at": "2026-12-27T05:41:25Z",
+    "passed": true,
+    "publish_at": "2026-12-27T05:41:25Z"
    }
   },
   "A8991.claim_3": {

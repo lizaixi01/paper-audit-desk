@@ -50596,6 +50596,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Lemma 5.1's equality/uniqueness clause omits that G must be an extremal connected P5∪P5-free graph, whereas its proof immediately takes such a G with e(G) ≥ max{[n,10,5],3n−5} and derives G = K3+(K2∪I_{n−5}). The Lean refutation exploits only this missing extremal quantifier: its auxiliary graph shows ex_con(18,P5∪P5)=49=3·18−5, and the literal formal statement would then force the non-extremal path graph on 18 vertices to be isomorphic to K3+(K2∪I_13). Restoring the implicit extremal condition gives the intended lemma, a Section 5 side result; the main Theorem 1.7 concerns at most one odd path length and does not depend on it.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1002/jgt.22710",
+      "venue": "Journal of Graph Theory",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "5-path vertex sets 1470 lower bound 49 upper bound claimed 49\nedges in P18 17 edges in W 49\nCONFIRMED\n",
+     "script": "from itertools import combinations\nfrom math import comb\n\nn = 18\n# W is K3 joined to a single edge and 13 isolated vertices.\nV = set(range(n))\nW = {v:set() for v in V}\nfor u, v in combinations(range(n), 2):\n    if u < 3 or (u,v) == (3,4):\n        W[u].add(v)\n        W[v].add(u)\nm = sum(map(len,W.values()))//2\nassert W[0] == V-{0}\ndef extend(u, path):\n    if len(path)==5:\n        yield frozenset(path)\n    else:\n        for v in W[u]-path:\n            yield from extend(v,path|{v})\n# Every pair of disjoint 5-vertex paths would require at least\n# four of the three vertices 0,1,2. Check all actual paths.\npaths = set().union(*(set(extend(v,{v})) for v in V))\nassert paths and min(len(S & {0,1,2}) for S in paths) >= 2\n# Therefore ex_con >= e(W). Compare it to the first part of Lemma 5.1.\nt, r = divmod(n-9,4)\nbracket = comb(9,2) + t*comb(4,2) + comb(r,2)\nB = max(bracket,3*n-5)\n# If ex_con>B the first part already fails. Otherwise ex_con=m=B,\n# so the printed second part applies to every connected G on n vertices.\n# Take G=P_18, a connected graph with only n-1 edges. It cannot be W.\npath_edges = {(v,v+1) for v in range(n-1)}\nprint('5-path vertex sets', len(paths), 'lower bound', m, 'upper bound claimed', B)\nprint('edges in P18',len(path_edges),'edges in W',m)\nprint('CONFIRMED' if m == B == 3*n-5 and len(path_edges) != m else 'NOT CONFIRMED')\n"
+    },
+    "fact": "按引理 5.1 取 n = 18，所给构造无两条不交的五顶点路径且有 49 条边，已达所列上界，而连通路径图 P₁₈ 只有 17 条边。",
+    "at": "2026-12-27T05:41:25Z",
+    "passed": true,
+    "publish_at": "2026-12-27T05:41:25Z"
    }
   },
   "A8979.claim_1": {

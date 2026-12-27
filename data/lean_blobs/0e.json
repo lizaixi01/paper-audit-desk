@@ -6889,6 +6889,40 @@
     "errors": [
      "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Lemma 5.3 the zero indicator when M(q,r)<gcd(q,r) omits a factor 2: overlap requires rψ(q)+qψ(r)≥gcd(q,r), so the indicator must allow 2M(q,r)≥gcd(q,r). Indeed ψ≡1/4, q=2, r=3 gives M=3/4<1 while A_2∩A_3 has positive measure. Inserting this constant restores the Pollington–Vaughan bound, and the extra pairs are already absorbed by the E_t reduction and Proposition 5.4, so the main theorem (Theorem 1) is unaffected.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2020.192.1.5",
+      "venue": "Annals of Mathematics",
+      "year": 2020,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "M 3/4 gcd 1 intersection 1/12 ratio 1\nCONFIRMED\n",
+     "script": "from math import gcd\nfrom fractions import Fraction as F\n\nq, r = 2, 3\npsi = F(1,4)\ndef intervals(n):\n    return [(max(0,(a-psi)/n), min(1,(a+psi)/n))\n            for a in range(1,n+1) if gcd(a,n)==1]\ndef length(intervals):\n    assert all(b<=c for (_,b),(c,_) in zip(intervals,intervals[1:]))\n    return sum(b-a for a,b in intervals)\nx, y = intervals(q), intervals(r)\ndenom = length(x)*length(y)\noverlap = sum(max(0,min(b,d)-max(a,c)) for a,b in x for c,d in y)\nM = max(q*psi,r*psi)\n# The finite Euler product is multiplied by a zero indicator for every constant.\nprint('M', M, 'gcd', gcd(q,r), 'intersection', overlap, 'ratio', overlap/denom)\nprint('CONFIRMED' if M < gcd(q,r) and denom > 0 and overlap > 0 else 'NOT CONFIRMED')\n"
+    },
+    "fact": "按引理 5.3 取 ψ 恒为 1/4，q = 2、r = 3，M = 3/4 小于最大公约数 1，右边为 0，交集长度为 1/12，左边比值为 1。",
+    "at": "2026-12-27T05:41:25Z",
+    "passed": true,
+    "publish_at": "2026-12-27T05:41:25Z"
    }
   },
   "A2687.claim_11": {
