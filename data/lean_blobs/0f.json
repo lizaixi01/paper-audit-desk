@@ -16642,6 +16642,40 @@
      "key": "0665f625810ea5d665c11179c66f29da4a43c72f067ae19c0b01f90f52cdf54a",
      "at": "2026-12-27T07:49:28Z"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 4.8 is false as printed: the refutation constructs a non-empty Bohr set B and a Følner sequence of intervals whose B-density is 1 at even stages but at most 1/8 at stages of the form 4^(n+2)-1, so no density exists. The defect is that the homomorphism may have non-dense image: the boundary is Haar-null in the ambient compact group but has positive Haar measure in the closure, invalidating the paper's step replacing K by the closure of its image. The proof of Theorem 1.2 only needs Bohr sets from the compact-return and trigonometric constructions, where this closure/relative-boundary condition can be imposed (or boundary values avoided), so adding that hypothesis repairs Lemma 4.8 and the main theorem's proof without changing the claimed scope.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v6",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2019.189.2.4",
+      "venue": "Annals of Mathematics",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Even windows have proportion 1. Prefix windows of length 4^(n+2) have proportion <= 1/9. The density does not exist.\nCONFIRMED\n",
+     "script": "# Lemma 4.8. Let H be the countable product of cyclic groups of orders\n# p(k)=4^(k+2). In H x H take rho(n)=((n mod p(k))_k,0). The set U is\n# the union of {second != 0} and the open cylinders specified below.\n# U is open. Its boundary is in H x {0}. For every k the latter is in\n# {second_k=0}, which has Haar mass 1/p(k) by equal mass of cosets.\n# Hence the boundary has measure zero. rho need not have dense image.\nfrom fractions import Fraction as Q\n\ndef p(k):\n    return 4**(k+2)\ndef base(k):\n    return 4**(k+1)\ndef hit(n,k):\n    return base(k)<n%p(k)<=base(k)+k+1\n\n# Windows i=0,1,... are intervals of length i+1. Start at base(i)+1\n# when i is even and 1 otherwise. For fixed shift h, symmetric difference\n# divided by length is <= 2|h|/(i+1) -> 0. B is nonempty since 5 is in it.\nassert hit(5,0)\n# For all i, (i+1)<=base(i) by induction. The slack at the next index\n# equals old slack + 3*base(i) - 1. Thus the whole even window is in\n# the i-th cylinder (last residue <=2*base(i)<p(i)).\nassert base(0)-1>=0 and 3*base(0)-1>0\nassert p(0)==4*base(0) and 2<4\n# At odd i=p(n)-1 the window is [1,p(n)]. Larger k do not enter it\n# since base(n+1)=p(n). For k<=n, p(k) divides p(n), so the fraction\n# hit by cylinder k is exactly (k+1)/p(k). Apply the union bound.\n# R(k)=(3*k+4)/(36*4^k) is positive. Prove R(k)-R(k+1)=(k+1)/p(k)\n# for ALL k by matching both affine coefficients after multiplying\n# by 144*4^k. The partial sum is at most R(0), uniformly in n.\nassert (4*3-3,4*4-(3+4))==(144//16,144//16)\nassert 144%16==0\ncap=Q(4,36)\nassert cap==Q(1,9)<1\n# Sanity checks of the residue convention, not the argument for the limit.\nfor n in range(5):\n    assert p(n)%2==0 and p(n)==base(n+1)\n    assert all(hit(base(2*n)+j,2*n) for j in range(1,2*n+2))\n    count=sum(any(hit(x,k) for k in range(n+1)) for x in range(1,p(n)+1))\n    assert Q(count,p(n)) <= cap\nprint(\"Even windows have proportion 1. Prefix windows of length 4^(n+2)\"\n      \" have proportion <= 1/9. The density does not exist.\")\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "按定义 4.5，开集边界在整个群中为零测不保证在同态像的闭包内也为零测。取周期 4^(k+2) 的第 4^(k+1)+1 至 4^(k+1)+k+1 个余数的并集，交替取长区间和前缀，一列密度恒为 1，另一列至多 1/9，故引理 4.8 要求的密度不存在。",
+    "at": "2026-12-27T11:31:56Z",
+    "passed": true,
+    "publish_at": "2026-12-27T11:31:56Z"
    }
   },
   "A3307.claim_52": {

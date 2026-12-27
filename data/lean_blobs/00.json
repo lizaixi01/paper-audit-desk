@@ -51416,6 +51416,38 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Theorem 5, condition (1) is printed with 1/alpha_T, but the proof's lemma bounds alpha_t ||V_t^{-1/4}m_t||^2 for every t and therefore needs the condition with 1/alpha_t at each t. With alpha_T the hypothesis is too weak, which is exactly what the Lean counterexample exploits; replacing T by t is a one-subscript correction and makes the claimed AdamNC regret bound valid. The paper's main non-convergence results and the AMSGrad convergence theorem are unaffected; Theorem 5 is the AdamNC extension.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "venue": "International Conference on Learning Representations",
+      "year": 2019
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "All 16384 steps satisfy both printed conditions. Regret = 32 bound = sqrt(257/8) + 16 <= 24. With alpha_t, step 1 fails.\nCONFIRMED\n",
+     "script": "# Algorithm 3 and Theorem 5, single coordinate and horizon as printed.\nfrom fractions import Fraction as F\nfrom math import isqrt\n\nT, alpha, zeta = 128**2, 8, 1\naT = F(alpha, isqrt(T))\nassert isqrt(T)**2 == T and aT == F(1, 16)\n# diameter, gradient bound = 1. m_t = g_t because beta_1t = 0.\nx, v, s, regret, metric2, total = 1, F(0), 0, 0, F(0), 0\nfor t in range(1, T+1):\n    g = (1 if t%2 else -1) if t <= 64 else 0\n    assert abs(g) <= 1 and 0 <= x <= 1\n    target = F(1) if t <= 64 else F(1,2) + F(32,t)\n    b = F(0) if t <= 64 else target/v\n    assert 0 <= b < 1\n    # Recursively evaluate the printed product-sum. Multiplication by b\n    # extends each earlier product and the last empty product is one.\n    v = b*v + (1-b)*g*g\n    s += g*g\n    assert v == target and v > 0\n    assert v/(aT*aT) >= F(s, zeta*zeta)\n    assert t*v >= metric2\n    metric2 = t*v\n    if t == 1:\n        assert v/(alpha*alpha) < F(s, zeta*zeta)\n    regret += g*x\n    total += g\n    # The positive scalar weighted projection is ordinary clipping.\n    if g:\n        assert t*v <= alpha**2  # alpha/sqrt(t*v) >= 1\n        x = 0 if g > 0 else 1\n# Every fixed comparator incurs total loss 0. The middle term is zero.\nassert total == 0 and s == 64 and v == F(257,512)\ntail = 2*zeta*isqrt(s)\nassert isqrt(s)**2 == s\nfirst_sq = F(T,4*alpha**2)*v\nassert first_sq == F(257,8)\nassert first_sq <= 8**2 and regret == 32\nassert regret-tail > 0 and (regret-tail)**2 > first_sq\nprint(\"All 16384 steps satisfy both printed conditions. Regret =\",regret,\n      \"bound = sqrt(257/8) +\",tail,\"<= 24. With alpha_t, step 1 fails.\")\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "按第 8 页定理 5 将条件 (1) 的步长读作 α_T，取 T=16384、α=8、ζ=1、β₁=0，在 [0,1] 上前 64 步交替使用斜率 ±1，其后为 0，两项条件均成立，遗憾为 32，右侧至多为 24。若改成 α_t，第一步已不满足条件。",
+    "at": "2026-12-27T11:31:56Z",
+    "passed": true,
+    "publish_at": "2026-12-27T11:31:56Z"
    }
   },
   "A9084.claim_3": {

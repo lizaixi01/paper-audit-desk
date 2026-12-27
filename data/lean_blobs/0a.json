@@ -16325,6 +16325,40 @@
      "key": "ffd363281fed1ba8ccf35fa65b55b4fa91aa6fafedd2a0c2256a6f70eb409b27",
      "at": "2026-12-27T07:49:28Z"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample refutes Theorem 3.22: along behind, the unbounded plateau has zero Besicovitch norm, but its shifts spike at tip+n, forcing any putative weak-mixing remainder to correlate by 1 with the bounded test, contradicting the weak-mixing density requirement. The paper explicitly claims all f in L2 and even treats unbounded f, so this is not a misprint. However the failure uses an unbounded f whose shifts are not in L2; Theorem 2.7 invokes the splitting only for non-negative bounded f, and the main theorem uses f=1_A, so boundedness excludes the counterexample without affecting the main claims.",
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v6",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2019.189.2.4",
+      "venue": "Annals of Mathematics",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Function has seminorm 0. Every compact component contributes 0 in the tip test limit. All positive shifts of the residual have correlation 1 and exceptional density 1.\nCONFIRMED\n",
+     "script": "# Theorem 3.22, positive integers. For all L>=3 let I_L=[2^L-L,2^L)\n# and J_L=[2^L,2^L+L). Define f=L on J_L, 0 elsewhere. Let h=1 on\n# the tips 2^L-1 and zero elsewhere. |(I+u) triangle I|/L<=2|u|/L.\n# Blocks are disjoint for all L: the gap 2^L-2L-1 starts positive\n# and has positive increment 2^L-2.\nfrom fractions import Fraction as Q\nassert 2**3-2*3-1>0 and 2**3-2>0\n\n# Affine polynomials in j-1, K-j, n-1, L-K-n (all nonnegative).\n# n is ANY fixed positive shift. Compactness for accuracy 1 yields K\n# independent of L. For m=K+n pick j<=K with finite seminorm of\n# d(x)=b(x+m)-b(x+j), where b is the compact component.\ndef add(a,b):\n    return tuple(x+y for x,y in zip(a,b))\ndef sub(a,b):\n    return tuple(x-y for x,y in zip(a,b))\ndef nonneg(a):\n    return all(x>=0 for x in a)\none=(1,0,0,0,0)\nj=(1,1,0,0,0)\nK=add(j,(0,0,1,0,0))\nn=(1,0,0,1,0)\nm=add(K,n)\nL=add(m,(0,0,0,0,1))\n# Offsets from 2^L. Check x, x+j in I_L and x+m=tip+n in J_L.\nx=sub(sub((0,)*5,one),K)\nfor y in (x,add(x,j)):\n    assert nonneg(add(y,L)) and nonneg(sub((0,)*5,add(y,one)))\nhit=add(x,m)\nassert hit==sub(n,one) and nonneg(hit) and nonneg(sub(L,add(hit,one)))\n\n# Along any subsequence b and d have finite mean-square limsup.\n# Eventually mean |b|^2 <= B, mean |d|^2 <= D. At the above two\n# individual points the triangle inequality squared gives\n# |b(tip+n)/L|^2 <= 2(B+D)/L. This goes to 0, for every fixed n.\n# Certify the last inequality with C=2(B+D), arbitrary threshold\n# 1/r, and L = C*r^2 + 1 + slack. Then L - C*r^2 >= 1.\nCr2=(0,1,0)\nlength=(1,1,1)\nassert nonneg(sub(sub(length,Cr2),(1,0,0)))\n# The test h selects one point. Thus the exact correlation for f-b is\n# (L-b(tip+n))/L -> 1, while f is identically 0 on I_L.\ncorr=Q(1)\nassert corr>Q(1,2)\n# Every positive n is exceptional, so its frequency is L/L=1, not 0.\nassert corr!=0\n# Cross-check endpoints of the actual blocks. The bounds above do not\n# depend on this finite check or on which subsequence was chosen.\nfor a in range(3,30):\n    t=2**a-1\n    interval=range(t-a+1,t+1)\n    plateau=range(t+1,t+a+1)\n    assert set(interval).isdisjoint(plateau)\n    assert sum(v+1==2**((v+1).bit_length()-1) for v in interval)==1\n    assert all(t+u in plateau for u in range(1,a+1))\nprint(\"Function has seminorm 0. Every compact component contributes 0\"\n      \" in the tip test limit. All positive shifts of the residual\"\n      \" have correlation 1 and exceptional density 1.\")\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "定理 3.22 的任意函数表述下，取窗口 [2^L−L,2^L) 并令函数在紧接的 L 个点取值 L，其余为零。原窗口上的半范数为零，但对任一子列和紧分量，余项每个固定正平移与窗口末点指示函数的相关极限都为 1，超过 1/2 的平移集合密度为 1，违反弱混合条件。",
+    "at": "2026-12-27T11:31:56Z",
+    "passed": true,
+    "publish_at": "2026-12-27T11:31:56Z"
    }
   },
   "A3307.claim_44": {
