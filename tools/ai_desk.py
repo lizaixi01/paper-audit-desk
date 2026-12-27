@@ -310,7 +310,7 @@ def call(provider, prompt, effort='high'):
                 raise TimeoutError('已到本轮时长上限')
         with CALLS_LOCK:
             if provider in DEAD or COOLDOWN.get(provider, 0) > time.time():
-                raise RuntimeError('没有可用的模型渠道：Pirten 冷却中')
+                raise pirten.Deferred('没有可用的模型渠道：Pirten 冷却中')
         try:
             text, usage = pirten.complete(prompt, model=provider_model(provider), effort=effort, timeout=timeout)
         except pirten.Deferred:
@@ -4304,7 +4304,7 @@ def _run_jobs(jobs, runner, workers, expired, on_done=None, project_for=None):
     with ThreadPoolExecutor(workers + slots) as pool:
         while ordinary or ready or pending:
             while not expired():
-                if ready and active < slots:
+                if ready and active < pirten.dispatch_slots(slots):
                     key = ready.popleft()
                     index = groups[key].popleft()
                     active += 1

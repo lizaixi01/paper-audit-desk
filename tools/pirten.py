@@ -190,6 +190,33 @@ class Batch:
         self.projects = {}
         self.lock = threading.Lock()
         self.active = self.peak = self.starts = 0
+        self.completed = self.admitted = 0
+        self.pause_new = False
+
+    @contextmanager
+    def admit(self, project):
+        """多论文批次先跑一条。只在会话、完成事件和正文都核对后增加名额。"""
+        with self.lock:
+            if self.pause_new and not project.thread_id:
+                raise Deferred('没有可用的模型渠道：本批有编程中断，暂缓开启新会话')
+            if self.admitted >= min(slots(), 1 + self.completed):
+                raise Deferred('没有可用的模型渠道：Pirten 正等待前一轮完整回复')
+            self.admitted += 1
+        complete = False
+        try:
+            yield
+            complete = True
+        except Deferred:
+            raise
+        except BaseException:
+            with self.lock:
+                self.pause_new = True
+            raise
+        finally:
+            with self.lock:
+                if complete:
+                    self.completed += 1
+                self.admitted -= 1
 
     def project(self, key):
         with self.lock:
@@ -199,9 +226,12 @@ class Batch:
             return self.projects[key]
 
     @contextmanager
-    def running(self):
+    def running(self, *, resume):
         # 只量官方客户端的重叠运行时间，不把等锁的任务或 MCP 请求算进去。
         with self.lock:
+            # 准备检查工具期间，另一条客户端也可能刚断流。
+            if not resume and self.pause_new:
+                raise Deferred('没有可用的模型渠道：本批有编程中断，暂缓开启新会话')
             self.starts += 1
             self.active += 1
             if self.active > self.peak:
@@ -222,6 +252,15 @@ def peak():
 def starts():
     batch = _batch.get()
     return batch.starts if batch else 0
+
+
+def dispatch_slots(limit):
+    """先在派发时限速，避免大量任务挤在客户端前。真正启动时还会再查。"""
+    batch = _batch.get()
+    if not batch or limit <= 1:
+        return limit
+    with batch.lock:
+        return min(limit, 1 + batch.completed)
 
 
 @contextmanager
@@ -280,7 +319,13 @@ def _workspace(model, timeout):
     try:
         if project.failed:
             raise Deferred('没有可用的模型渠道：Pirten 编程会话已中断')
-        yield project.path, project
+        if len(requested_projects()) > 1:
+            with factory.admit(project):
+                yield project.path, project
+        else:
+            yield project.path, project
+    except Deferred:
+        raise
     except BaseException:
         # 不重放可能已执行一半的操作，也不自动另开短会话。
         project.failed = True
@@ -332,7 +377,7 @@ def complete(prompt, *, model, effort, timeout):
                 if not extra:
                     raise Deferred('没有可用的模型渠道：Pirten 未能连接 Lean 检查工具')
                 (home / 'config.toml').write_text(CONFIG + extra, encoding='utf-8')
-                with _batch.get().running():
+                with _batch.get().running(resume=bool(previous)):
                     r = subprocess.run(argv + ['-'], cwd=work, env=env, input=prompt, text=True,
                                        capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
