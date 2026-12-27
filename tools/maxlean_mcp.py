@@ -11,6 +11,7 @@
   整个任务结束后统一 close 一次。
 
 命令行快速自检：
+  python3 tools/maxlean_mcp.py stats 20    # 只读最近 20 轮巡检，无需连接服务
   python3 tools/maxlean_mcp.py health
   python3 tools/maxlean_mcp.py smoke
   python3 tools/maxlean_mcp.py search Real.exp_add
@@ -18,6 +19,7 @@
 """
 import collections
 import contextlib
+import io
 import json
 import os
 import re
@@ -27,6 +29,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 DEFAULT_MCP_URL = 'https://www.u4249854.nyat.app:11392/mcp'
 DEFAULT_USER = 'desk-ai'
@@ -61,6 +64,18 @@ _SYNTH_INST_RE = re.compile(
 
 class MaxLeanError(RuntimeError):
     """MaxLean MCP 调用异常基类。"""
+
+    def __init__(self, *args, skip=None):
+        super().__init__(*args)
+        self.skip = skip
+
+
+class _PostDeadline(TimeoutError):
+    """拿到本地槽位后、真正发请求前，本轮时间已用完。"""
+
+
+def _timed_out(exc):
+    return isinstance(exc, TimeoutError) or isinstance(getattr(exc, 'reason', None), TimeoutError)
 
 
 class MaxLeanAuthError(MaxLeanError):
@@ -163,9 +178,8 @@ def unwrap_tool_result(body):
         return {'raw': body}
     if 'error' in body:
         err = body['error']
-        msg = err.get('message', str(err)) if isinstance(err, dict) else str(err)
         code = err.get('code') if isinstance(err, dict) else None
-        raise MaxLeanError(f'JSON-RPC {code}: {msg}' if code is not None else msg)
+        raise MaxLeanError(f'JSON-RPC {code}' if type(code) is int else 'MaxLean JSON-RPC 错误')
     res = body.get('result') or {}
     if not isinstance(res, dict):
         return {'raw': res}
@@ -485,6 +499,12 @@ class MaxLeanClient:
         with self._lock:
             self._stats[key] = self._stats.get(key, 0) + n
 
+    def _outcome(self, total, outcome):
+        # 每次完成同时更新分母和唯一结局。统计快照可能在其他线程发请求时读取。
+        with self._lock:
+            for key in (total, outcome):
+                self._stats[key] = self._stats.get(key, 0) + 1
+
     def stats(self):
         with self._lock:
             return dict(self._stats)
@@ -537,11 +557,11 @@ class MaxLeanClient:
             now = time.time()
             with self._lock:
                 if self._dead:
-                    raise MaxLeanAuthError(self._auth_error or 'MaxLean MCP 已熔断')
+                    raise MaxLeanAuthError(self._auth_error or 'MaxLean MCP 已熔断', skip='disabled')
                 if self._cooldown_until > now:
                     wait_s = self._cooldown_until - now
                     if max_wait is not None and wait_s > max_wait:
-                        raise MaxLeanRateLimitError(f'MaxLean MCP 冷却中（剩余 {wait_s:.1f}s）')
+                        raise MaxLeanRateLimitError(f'MaxLean MCP 冷却中（剩余 {wait_s:.1f}s）', skip='cooldown')
                 else:
                     cutoff = now - 60.0
                     while self._req_times and self._req_times[0] <= cutoff:
@@ -551,12 +571,33 @@ class MaxLeanClient:
                         return
                     wait_s = max(0.05, self._req_times[0] + 60.0 - now)
             if deadline is not None and now + wait_s >= deadline:
-                raise MaxLeanRateLimitError('超过本轮时长上限，跳过 MaxLean 等待')
+                raise MaxLeanRateLimitError('超过本轮时长上限，跳过 MaxLean 等待', skip='deadline')
             if max_wait is not None and wait_s > max_wait:
-                raise MaxLeanRateLimitError(f'MaxLean 本地 RPM 配额已满（需等 {wait_s:.1f}s）')
+                raise MaxLeanRateLimitError(f'MaxLean 本地 RPM 配额已满（需等 {wait_s:.1f}s）', skip='rpm')
             time.sleep(min(wait_s, 1.0))
 
-    def _raw_post(self, payload, sid=None, timeout=None, deadline=None):
+    @contextlib.contextmanager
+    def _observe_post(self, phase):
+        # 已进入传输层的请求，包括首次失败后重试的每一次。这里不消费 HTTPError 的响应体。
+        if phase not in ('init', 'direct', 'session'):
+            raise ValueError('未知的 MaxLean 请求阶段')
+        outcome = 'transport'
+        try:
+            yield
+            outcome = 'reply'
+        except urllib.error.HTTPError as e:
+            outcome = str(e.code) if type(e.code) is int and e.code in (401, 403, 404, 429, 503) else 'http_other'
+            raise
+        except (TimeoutError, urllib.error.URLError) as e:
+            outcome = 'timeout' if _timed_out(e) else 'transport'
+            raise
+        except ValueError:
+            outcome = 'invalid'
+            raise
+        finally:
+            self._outcome('mcp_post', f'mcp_post_{phase}_{outcome}')
+
+    def _raw_post(self, payload, sid=None, timeout=None, deadline=None, *, phase='session'):
         raw = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         if self.remote and len(raw) > MAX_PAYLOAD_BYTES:
             raise ValueError(f'MaxLean 请求体超过公网限制（{len(raw)} > {MAX_PAYLOAD_BYTES} 字节）')
@@ -564,19 +605,23 @@ class MaxLeanClient:
         if deadline is not None:
             left = deadline - time.time()
             if left <= 0:
-                raise TimeoutError('已到本轮时长上限')
+                raise _PostDeadline('已到本轮时长上限')
             req_timeout = min(req_timeout, max(5.0, left))
         url = self._request_url()
         hdrs = self._headers(sid)
-        if self._transport is not None:
-            status, resp_hdrs, text = self._transport(url, raw, hdrs, req_timeout)
-            low = {str(k).lower(): v for k, v in (resp_hdrs or {}).items()}
-            return status, low.get('mcp-session-id'), parse_mcp_body(text)
-        req = urllib.request.Request(url, data=raw, headers=hdrs, method='POST')
-        with self._opener().open(req, timeout=req_timeout) as resp:
-            out_sid = resp.headers.get('Mcp-Session-Id') or resp.headers.get('mcp-session-id')
-            text = resp.read().decode('utf-8', errors='replace')
-            return resp.status, out_sid, parse_mcp_body(text)
+        with self._observe_post(phase):
+            if self._transport is not None:
+                status, resp_hdrs, text = self._transport(url, raw, hdrs, req_timeout)
+                if 400 <= status <= 599:
+                    # 注入的离线传输与 urllib 采用相同的非成功响应处理。
+                    raise urllib.error.HTTPError(url, status, '', resp_hdrs, io.BytesIO(text.encode()))
+                low = {str(k).lower(): v for k, v in (resp_hdrs or {}).items()}
+                return status, low.get('mcp-session-id'), parse_mcp_body(text)
+            req = urllib.request.Request(url, data=raw, headers=hdrs, method='POST')
+            with self._opener().open(req, timeout=req_timeout) as resp:
+                out_sid = resp.headers.get('Mcp-Session-Id') or resp.headers.get('mcp-session-id')
+                text = resp.read().decode('utf-8', errors='replace')
+                return resp.status, out_sid, parse_mcp_body(text)
 
     def _next_id(self):
         with self._lock:
@@ -591,7 +636,7 @@ class MaxLeanClient:
         with self._init_lock:
             with self._lock:
                 if self._session_full:
-                    raise MaxLeanRateLimitError('MaxLean 会话名额已满，下轮重试')
+                    raise MaxLeanRateLimitError('MaxLean 会话名额已满，下轮重试', skip='session_full')
             if not force:
                 with self._lock:
                     if self._sid:
@@ -606,7 +651,7 @@ class MaxLeanClient:
                     'clientInfo': CLIENT_INFO,
                 },
             }
-            _, sid, _ = self._raw_post(payload, sid=None, timeout=min(timeout, 30.0), deadline=deadline)
+            _, sid, _ = self._raw_post(payload, sid=None, timeout=min(timeout, 30.0), deadline=deadline, phase='init')
             with self._lock:
                 self._sid = sid or ''
                 return self._sid
@@ -621,7 +666,6 @@ class MaxLeanClient:
                 e.close()
             except Exception:  # noqa: BLE001
                 pass
-        snippet = ' '.join(body.split())[:250]
         retry_after = None
         try:
             ra = e.headers.get('Retry-After') if getattr(e, 'headers', None) else None
@@ -630,7 +674,7 @@ class MaxLeanClient:
         except Exception:  # noqa: BLE001
             pass
         if e.code in (401, 403):
-            msg = f'HTTP {e.code}: {snippet}' if snippet else f'HTTP {e.code}'
+            msg = f'HTTP {e.code}'
             with self._lock:
                 self._dead = True
                 self._auth_error = msg
@@ -638,22 +682,44 @@ class MaxLeanClient:
             raise MaxLeanAuthError(msg) from None
         if e.code == 429:
             cool = max(5, retry_after or 30)
+            full = session_request and 'sub_principal_limit_exceeded' in body
             with self._lock:
-                if session_request and 'sub_principal_limit_exceeded' in snippet:
+                if full:
                     self._session_full = True
                 self._cooldown_until = max(self._cooldown_until, time.time() + cool)
+            if full:
+                self._bump('mcp_session_full')
             self._bump('mcp_failed')
-            raise MaxLeanRateLimitError(f'HTTP 429 (cooldown {cool}s): {snippet}') from None
+            raise MaxLeanRateLimitError(f'HTTP 429 (cooldown {cool}s)' + (' 会话名额已满' if full else '')) from None
         if e.code == 503:
             cool = min(15, max(2, retry_after or 2))
             with self._lock:
                 self._cooldown_until = max(self._cooldown_until, time.time() + cool)
             self._bump('mcp_failed')
-            raise MaxLeanRateLimitError(f'HTTP 503 (cooldown {cool}s): {snippet}') from None
+            raise MaxLeanRateLimitError(f'HTTP 503 (cooldown {cool}s)') from None
         self._bump('mcp_failed')
-        raise MaxLeanError(f'HTTP {e.code}: {snippet}') from None
+        raise MaxLeanError(f'HTTP {e.code}') from None
 
     def rpc(self, method, params, timeout=None, deadline=None, max_wait=2.0):
+        """一次逻辑调用只记最终结局。reply 只说明拿到回复，不代表证明成立。"""
+        outcome = 'failed'
+        try:
+            body = self._rpc(method, params, timeout, deadline, max_wait)
+            result = body.get('result') if isinstance(body, dict) else None
+            error = (isinstance(body, dict) and 'error' in body) or (isinstance(result, dict) and result.get('isError'))
+            outcome = 'error_reply' if error else 'reply'
+            return body
+        except MaxLeanError as e:
+            if e.skip in ('disabled', 'cooldown', 'deadline', 'rpm', 'busy', 'session_full'):
+                outcome = 'skip_' + e.skip
+            raise
+        except TimeoutError:
+            outcome = 'skip_deadline'
+            raise
+        finally:
+            self._outcome('mcp_rpc', 'mcp_rpc_' + outcome)
+
+    def _rpc(self, method, params, timeout, deadline, max_wait):
         """发一条 JSON-RPC 请求：自动初始化/重建 404 会话、限并发与 RPM、503 短退避重试一次。"""
         self._acquire_rate_slot(max_wait=max_wait, deadline=deadline)
         sem_wait = max_wait if max_wait is not None else self.timeout
@@ -663,7 +729,7 @@ class MaxLeanClient:
                 raise TimeoutError('已到本轮时长上限')
             sem_wait = min(sem_wait, left)
         if not self._sem.acquire(timeout=max(0.05, sem_wait)):
-            raise MaxLeanRateLimitError('MaxLean 并发槽已满')
+            raise MaxLeanRateLimitError('MaxLean 并发槽已满', skip='busy')
         try:
             # 默认公共端点支持独立请求。工作区、已有会话、私有端点和带令牌的调用保留 MCP 握手。
             args = params.get('arguments', {}) if method == 'tools/call' else {}
@@ -675,7 +741,8 @@ class MaxLeanClient:
                     sid = None if direct else self._ensure_sid(
                         timeout=timeout or self.timeout, deadline=deadline, force=(attempt > 0 and self._sid is None))
                     payload = {'jsonrpc': '2.0', 'id': self._next_id(), 'method': method, 'params': params}
-                    _, out_sid, body = self._raw_post(payload, sid=sid or None, timeout=timeout, deadline=deadline)
+                    _, out_sid, body = self._raw_post(payload, sid=sid or None, timeout=timeout, deadline=deadline,
+                                                       phase='direct' if direct else 'session')
                     with self._lock:
                         if out_sid and not direct:
                             self._sid = out_sid
@@ -714,7 +781,9 @@ class MaxLeanClient:
                         if self._consec_errors >= 5:
                             self._cooldown_until = max(self._cooldown_until, time.time() + 60.0)
                     self._bump('mcp_failed')
-                    raise MaxLeanError(str(e)[:250]) from None
+                    if isinstance(e, _PostDeadline):
+                        raise MaxLeanError('已到本轮时长上限', skip='deadline') from None
+                    raise MaxLeanError('MaxLean 请求超时' if _timed_out(e) else 'MaxLean 传输或响应格式错误') from None
             raise MaxLeanError('MaxLean RPC 重试耗尽')
         finally:
             self._sem.release()
@@ -747,7 +816,7 @@ class MaxLeanClient:
         body = self.rpc('resources/read', {'uri': uri}, timeout=timeout, deadline=deadline, max_wait=max_wait)
         self._bump('mcp_resource')
         if 'error' in body:
-            raise MaxLeanError(str(body['error']))
+            raise MaxLeanError('MaxLean 读取资源失败')
         contents = (body.get('result') or {}).get('contents') or []
         if contents and isinstance(contents[0], dict) and 'text' in contents[0]:
             return contents[0]['text']
@@ -873,7 +942,7 @@ class MaxLeanClient:
                              timeout=25.0, deadline=deadline, max_wait=max_wait)
         sid = extract_session_id(res)
         if not sid:
-            raise MaxLeanError(f'lean_workspace(open) 未返回 session_id：{str(res)[:200]}')
+            raise MaxLeanError('lean_workspace(open) 未返回 session_id')
         return sid
 
     def workspace_read(self, session_id, file='Main.lean', start_line=None, end_line=None, deadline=None, max_wait=2.0):
@@ -1111,10 +1180,42 @@ def lookup_error_hints(errors, goals=None, client=None, session_id=None, file=No
     return hints
 
 
+def outcomes(rows):
+    """只汇总已知计数。升级前只有工具名和 mcp_failed，无法倒推出失败原因。"""
+    rpc, posts = collections.Counter(), collections.Counter()
+    legacy = legacy_failed = full = observed = 0
+    for row in rows:
+        calls = row.get('calls') or {}
+        if not any(k in calls for k in ('mcp_rpc', 'mcp_post')):
+            legacy += int(any(k.startswith('mcp_') for k in calls))
+            legacy_failed += calls.get('mcp_failed', 0)
+            continue
+        observed += 1
+        full += calls.get('mcp_session_full', 0)
+        for key, n in calls.items():
+            if type(n) is not int or n <= 0:
+                continue
+            if re.fullmatch(r'mcp_rpc_(?:reply|error_reply|failed|skip_(?:disabled|cooldown|deadline|rpm|busy|session_full))', key):
+                rpc[key[8:]] += n
+            elif re.fullmatch(r'mcp_post_(?:init|direct|session)_(?:reply|401|403|404|429|503|http_other|timeout|transport|invalid)', key):
+                posts[key[9:]] += n
+    return dict(status='ok' if observed else 'no_details', rows=len(rows), observed=observed,
+                older_rows=legacy, older_failures=legacy_failed, session_full=full,
+                rpc=dict(total=sum(rpc.values()), outcomes=dict(rpc)),
+                posts=dict(total=sum(posts.values()), outcomes=dict(posts)))
+
+
 def main():
     a = sys.argv[1:]
     if not a or a[0] in ('-h', '--help'):
         print(__doc__.strip())
+        return
+    if a[0] == 'stats':
+        if len(a) > 2 or (len(a) == 2 and not re.fullmatch(r'[1-9][0-9]{0,5}', a[1])):
+            sys.exit('Usage: maxlean_mcp.py stats [positive number of recent rows]')
+        limit = int(a[1]) if len(a) == 2 else 20
+        path = Path(__file__).resolve().parents[1] / 'data' / 'ai_usage.json'
+        print(json.dumps(outcomes(json.loads(path.read_text(encoding='utf-8'))[-limit:]), ensure_ascii=False))
         return
     c = default_client()
     cmd = a[0]
