@@ -50509,6 +50509,52 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "0cbb988ccf1d70ccf13b8ae5a48845effe762bced689a4f31e78964b840e27d5"
+   },
+   "ai_pair": {
+    "key": "bf6e9f7d769982c21ace3842fd043abc640e0804fc1fb834c11c09b8e6d7887f",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9889,
+      "at": "2026-12-26T18:11:58Z",
+      "verdict": "problem",
+      "readback": "For every real a in (0,1) and every positive integer k, it asserts that d=∏_{j=0}^{k−1}(1−(j+2)a) is nonzero, and also gives the one-step difference formula for Γ_λ(k+1), the two-step formula when k≥2, and the final formula Γ_λ(k+1)=k!/d·Γ_λ(1).",
+      "note": "Equation (2.5) does not assert that its denominator product is always nonzero. For a=1/2 and k=1 the Lean's d=1−2a=0, so the universal assertion d≠0 is false; the paper's chain is only obtained from Theorem 2.2 on its regular domain (or as a meromorphic identity). The extra universal nonzero assertion is not printed.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "note": "第二版与原文有出入，需复查两版。Equation (2.5) does not assert that its denominator product is always nonzero. For a=1/2 and k=1 the Lean's d=1−2a=0, so the universal assertion d≠0 is false; the paper's chain is only obtained from Theorem 2.2 on its regular domain (or as a meromorphic identity). The extra universal nonzero assertion is not printed.",
+     "readback": "For every real λ in (0,1) and every positive integer k, regularity of Γ_λ at k together with 1−λ(k+1)≠0 is equivalent to: for every 0≤j≤k, Γ_λ(k−j+1) is regular, the product ∏_{i=0}^{j−1}(1−λ(k−j+2+i)) is nonzero, and Γ_λ(k+1) equals k(k−1)⋯(k−j+1) divided by that product times Γ_λ(k−j+1), together with the final factorial formula down to Γ_λ(1).",
+     "pair_key": "bf6e9f7d769982c21ace3842fd043abc640e0804fc1fb834c11c09b8e6d7887f",
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "271ffd91af6e618798122e6e6615714c974a3e86c20639662b3fc555ad1bd1cb",
+      "binding": "8ef55182367929b5b8885997e69cfc48fcac0af9c2f3d34b836537b55ffe3c5a",
+      "primary": {
+       "verdict": "ok",
+       "note": "Equation (2.5) follows the sentence 'Let s=k be a positive integer. Then, by Theorem 2.2, we get' and ends with denominator (1−(k+1)λ)⋯(1−2λ). The Lean's diffDomain guards exactly the poles and the vanishing first denominator, while its j-range expands the displayed iteration down to Γ_λ(1). The final product is 1−2λ through 1−(k+1)λ and the factorial is k!; no printed misprint is altered."
+      }
+     }
+    }
    }
   },
   "A9839.claim_2": {
