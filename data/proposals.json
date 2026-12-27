@@ -1576,9 +1576,9 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-27T18:20:20Z",
+  "last_checked": "2026-12-27T18:27:31Z",
   "pdf_failures": [
-   418,
+   404,
    202
   ]
  },
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-27T18:20:20Z",
+  "last_checked": "2026-12-27T18:27:33Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-27T18:20:21Z",
+  "last_checked": "2026-12-27T18:27:33Z",
   "pdf_failures": [
    403
   ]
@@ -12645,13 +12645,26 @@
   "title": "Theoretical insights into the optimization landscape of over-parameterized shallow neural networks",
   "year": 2017,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "In this paper we study the problem of learning a shallow artificial neural network that best fits a training data set. We study this problem in the over-parameterized regime where the number of observations are fewer than the number of parameters in the model. We show that with quadratic activations the optimization landscape of training such shallow neural networks has certain favorable characteristics that allow globally optimal models to be found efficiently using a variety of local search heuristics. This result holds for an arbitrary training data of input/output pairs. For differentiable activation functions we also show that gradient descent, when suitably initialized, converges at a linear rate to a globally optimal model. This result focuses on a realizable model where the inputs are chosen i.i.d. from a Gaussian distribution and the labels are generated according to planted weight coefficients.",
   "note": "建议复查 v3 的 globthm 前两项。对任意 n 组实输入和标签，二次激活浅层网络 x↦vᵀ(Wx)² 按分量平方，仅训练 W∈ℝᵏˣᵈ。k≥2d，固定 v 至少有 d 个正和 d 个负分量。平方训练损失除以 2n，所有局部极小点都是全局极小点，每个鞍点均有严格负曲率方向。不要把后面的几乎处处零损失结论用于任意数据。",
   "user": "lizaixi01",
   "issue": 10270,
-  "at": "2026-12-27T18:10:16Z"
+  "at": "2026-12-27T18:10:16Z",
+  "tries": 1,
+  "why": "固定 v 后，损失是实矩阵元素的多项式。用有限和、欧氏空间、局部极小和二阶导数可以表达 globthm 的这两项，另有的几乎处处零损失结论未包含在内。",
+  "claim": "对任意 n 组输入 xᵢ∈ℝᵈ 和实标签 yᵢ，设 k≥2d，固定 v∈ℝᵏ 至少有 d 个正分量和 d 个负分量。以 wⱼ 表示 W 的第 j 行，令 f_W(x)=∑ⱼvⱼ(wⱼ·x)²，L(W)=(1/(2n))∑ᵢ(yᵢ−f_W(xᵢ))²。则 L 的每个局部极小点都是全局极小点，每个鞍点都存在二阶方向导数严格为负的方向。",
+  "mathlib": [
+   "Matrix",
+   "Finset.sum",
+   "EuclideanSpace",
+   "InnerProductSpace",
+   "IsLocalMin",
+   "fderiv",
+   "ContDiff",
+   "Real"
+  ],
+  "decided_at": "2026-12-27T18:26:15Z"
  },
  {
   "id": "0807.4423",
@@ -12697,13 +12710,27 @@
   "title": "A Unified Framework for High-Dimensional Analysis of M-Estimators with Decomposable Regularizers",
   "year": 2010,
   "field": "math.ST",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "High-dimensional statistical inference deals with models in which the the number of parameters p is comparable to or larger than the sample size n. Since it is usually impossible to obtain consistent procedures unless $p/n\\rightarrow0$, a line of recent work has studied models with various types of low-dimensional structure, including sparse vectors, sparse and structured matrices, low-rank matrices and combinations thereof. In such settings, a general approach to estimation is to solve a regularized optimization problem, which combines a loss function measuring how well the model fits the data with some regularization function that encourages the assumed structure. This paper provides a unified framework for establishing consistency and convergence rates for such regularized M-estimators under high-dimensional scaling. We state one main theorem and show how it can be used to re-derive some existing results, and also to obtain a number of new results on consistency and convergence rates, in both $\\ell_2$-error and related norms. Our analysis also identifies two key properties of loss and regularization functions, referred to as restricted strong convexity and decomposability, that ensure corresponding regularized M-estimators have fast convergence rates and which are optimal in many well-studied cases.",
+  "status": "accepted",
+  "topic": "ai",
   "note": "核对 v3 Theorem ThmMain 的确定性误差界。G1 的正则范数 R 对指定子空间对可分解，G2 的凸可微损失满足曲率 κ、容差 τ 的限制强凸性。λ>0 且 λ≥2R*(∇L(θ*)) 时，任一最优解的平方估计误差至多 9λ²Ψ²(M̄)/κ²+(λ/κ){2τ²(θ*)+4R(θ*在 M⊥ 的投影)}。保留原印刷式的系数和括号。",
   "user": "lizaixi01",
   "issue": 10274,
-  "at": "2026-12-27T18:10:53Z"
+  "at": "2026-12-27T18:10:53Z",
+  "tries": 1,
+  "why": "用有限维内积空间、子空间与可微凸函数表示参数和损失。可直接定义对偶范数和限制强凸性。相容常数 Ψ 在 M̄ 上取上确界，最后一项使用 M 的正交补。",
+  "claim": "设范数 R 关于子空间对 (M,M̄⊥) 可分解，M⊆M̄。损失 L 凸且可微，满足曲率 κ、容差 τ 的限制强凸性。若 λ>0 且 λ≥2R*(∇L(θ*))，则 L+λR 的任一最优解 θ̂ 满足 ‖θ̂−θ*‖²≤9λ²Ψ²(M̄)/κ²+(λ/κ){2τ²(θ*)+4R(θ*在 M⊥ 上的投影)}。",
+  "mathlib": [
+   "Real",
+   "EuclideanSpace",
+   "InnerProductSpace",
+   "ConvexOn",
+   "HasFDerivAt",
+   "Submodule",
+   "ContinuousLinearMap",
+   "NormedAddCommGroup",
+   "NormedSpace"
+  ],
+  "decided_at": "2026-12-27T18:26:15Z"
  },
  {
   "id": "1412.5154",
@@ -12723,13 +12750,26 @@
   "title": "A new coefficient of correlation",
   "year": 2019,
   "field": "math.ST",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "Is it possible to define a coefficient of correlation which is (a) as simple as the classical coefficients like Pearson's correlation or Spearman's correlation, and yet (b) consistently estimates some simple and interpretable measure of the degree of dependence between the variables, which is 0 if and only if the variables are independent and 1 if and only if one is a measurable function of the other, and (c) has a simple asymptotic theory under the hypothesis of independence, like the classical coefficients? This article answers this question in the affirmative, by producing such a coefficient. No assumptions are needed on the distributions of the variables. There are several coefficients in the literature that converge to 0 if and only if the variables are independent, but none that satisfy any of the other properties mentioned above.",
   "note": "核对 v4 主定理，独立同分布抽取 (X,Y)，Y 非几乎处处常量。按 X 排序，同值随机打破平局，按文中含并列秩的定义计算 ξₙ。它几乎处处收敛到 ∫Var(E[1{Y≥t}|X])dμ(t)/∫Var(1{Y≥t})dμ(t)，μ 是 Y 的分布。极限在 [0,1] 内，等于 0 当且仅当独立，等于 1 当且仅当 Y 几乎处处是 X 的可测函数。",
   "user": "lizaixi01",
   "issue": 10276,
-  "at": "2026-12-27T18:11:16Z"
+  "at": "2026-12-27T18:11:16Z",
+  "tries": 1,
+  "why": "用有限样本的排列、均匀打破平局和秩计数定义统计量。极限及端点刻画可用概率测度、条件期望、方差、积分与几乎处处收敛来表述。",
+  "claim": "设样本对独立同分布于 (X,Y)，Y 非几乎处处常量。按 X 升序，平局均匀随机打破。Y 的两种秩分别按不大于和不小于计数。由文中含并列秩公式定义的 ξₙ 几乎处处收敛到 ∫Var(E[1{Y≥t}|X])dμ(t)/∫Var(1{Y≥t})dμ(t)，μ 为 Y 的分布。极限属于 [0,1]，为 0 当且仅当 X、Y 独立，为 1 当且仅当存在可测 f 使 Y=f(X) 几乎处处成立。",
+  "mathlib": [
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.condExp",
+   "MeasureTheory.integral",
+   "MeasureTheory.Measure.map",
+   "ProbabilityTheory.IndepFun",
+   "Filter.Tendsto",
+   "Set.indicator"
+  ],
+  "decided_at": "2026-12-27T18:26:15Z"
  },
  {
   "id": "1810.08278",
