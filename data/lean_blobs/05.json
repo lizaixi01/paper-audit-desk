@@ -50278,6 +50278,114 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246.claim_16": {
+   "original": "By corollaries \\ref{advantage-bound}, \\ref{safety-advantage-bound}, and \\ref{klbound}, for appropriate coefficients $\\alpha_k$, $\\beta_k^i$ the update \\begin{equation*}\\label{cpo_ancestor} \\begin{aligned} & \\pi_{k+1} = \\arg \\max_{\\pi \\in \\Pi_{\\theta}} \\;   \\smallsurr{\\pi_k}{\\pi}{A^{\\pi_k}(s,a)} - \\alpha_k \\sqrt{\\bar{D}_{KL}(\\pi || \\pi_k)}  \\\\ & \\text{s.t. } J_{C_i} (\\pi_k) + \\smallsurr{\\pi_k}{\\pi}{\\frac{A^{\\pi_k}_{C_i} (s,a)}{1-\\gamma}} + \\beta_k^i \\sqrt{\\bar{D}_{KL}(\\pi || \\pi_k)} \\leq d_i \\end{aligned} \\end{equation*} is guaranteed to produce policies with monotonically nondecreasing returns that satisfy the original constraints. (Observe that the constraint here is on an upper bound for $J_{C_i}(\\pi)$ by (\\ref{bound3}).) The off-policy evaluation issue is alleviated, because both the objective and constraints involve expectations over state distributions $d^{\\pi_k}$, which we presume to have samples from. Because the bounds are tight, the problem is always feasible (as long as $\\pi_0$ is feasible). However, the penalties on policy divergence are quite steep for discount factors close to 1, so steps taken with this update might be small.",
+   "plain": "任意含旧可行策略的类和有限多条成本，系数先于候选策略选定。有限平均 KL，保持 α 只罚未归一化目标，β_i 罚归一化成本约束。用全状态动作的残差绝对值总和作统一上界，给出 α 与各 β_i 的存在见证。旧点可行，任意精确最优更新不减回报且满足原成本限制，故可逐步迭代。不要求任意非闭策略类必有最大点，论及实际取得的解。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_18": {
+   "original": "For policies with high-dimensional parameter spaces like neural networks, (\\ref{cpo}) can be impractical to solve directly because of the computational cost. However, for small step sizes $\\delta$, the objective and cost constraints are well-approximated by linearizing around $\\pi_k$, and the KL-divergence constraint is well-approximated by second order expansion (at $\\pi_k = \\pi$, the KL-divergence and its gradient are both zero). Denoting the gradient of the objective as $g$, the gradient of constraint $i$ as $b_i$, the Hessian of the KL-divergence as $H$,  and defining $c_i \\doteq J_{C_i}(\\pi_k) - d_i$, the approximation to (\\ref{cpo}) is:",
+   "plain": "任意参数化和基点，在有限 KL 邻域内且该 KL 有导数 L。实数有限维参数的内点，平均 KL 以基点为旧策略。按存在 Fréchet 导数表述原文梯度语境。基点处 KL 值和梯度均为零。由非负性与内点局部最小推出。没有将不可导边界算成可导。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_21": {
+   "original": "where $r\\doteq g^T H^{-1} B$, $S\\doteq B^T H^{-1} B$. This is a convex program in $m+1$ variables; when the number of constraints is small by comparison to the dimension of $\\theta$, this is much easier to solve than (\\ref{cpoapprox}). If $\\lambda^*, \\nu^*$ are a solution to the dual, the solution to the primal is \\begin{equation} \\theta^* = \\theta_k + \\frac{1}{\\lambda^*} H^{-1} \\left( g - B \\nu^*\\right). \\label{proposed} \\end{equation} Our algorithm solves the dual for $\\lambda^*, \\nu^*$ and uses it to propose the policy update (\\ref{proposed}). For the special case where there is only one constraint, we give an analytical solution in the supplementary material (Theorem \\ref{thmlqclp}) which removes the need for an inner-loop optimization. Our experiments have only  a single constraint, and make use of the analytical solution.",
+   "plain": "任意正定 H、可行 (11)，取 (12) 任一有定义的极大解。λ>0，ν 各分量非负，保留 (11) 的半系数。更新位移为 H⁻¹(g−Bν)/λ，按原问题最大化，等价最小化负目标。该位移应当可行且最优。一维 g=H=1，b=0，c=−1，δ=1，Lean 证明 λ=1、ν=0 是印版对偶极大点。位移 5/4 可行且优于公式所得 1。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_29": {
+   "original": "It is also helpful to introduce an identity for the vector difference of the discounted future state visitation distributions on two different policies, $\\pi'$ and $\\pi$. Define the matrices $G \\doteq (I - \\gamma P_{\\pi})^{-1}$, $\\bar{G} \\doteq (I - \\gamma P_{\\pi'})^{-1}$, and $\\Delta = P_{\\pi'} - P_{\\pi}$. Then: \\begin{eqnarray*} G^{-1} - \\bar{G}^{-1} &=& (I - \\gamma P_{\\pi}) - (I - \\gamma P_{\\pi'}) \\\\ &=& \\gamma \\Delta; \\end{eqnarray*} left-multiplying by $G$ and right-multiplying by $\\bar{G}$, we obtain \\begin{equation*} \\bar{G}  - G = \\gamma \\bar{G} \\Delta G. \\end{equation*}",
+   "plain": "任意两策略和同一有限 MDP。0≤γ<1，矩阵按后继为行。G、G′ 取各自折扣转移的逆，Δ=P′−P。G′−G=γG′ΔG。从两侧逆消去推得，保持非交换次序。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_29",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_30": {
+   "original": "Thus \\begin{eqnarray} d^{\\pi'} - d^{\\pi} &=& (1-\\gamma) \\left(\\bar{G} - G\\right) \\mu \\nonumber \\\\ &=& \\gamma (1-\\gamma) \\bar{G} \\Delta G \\mu \\nonumber \\\\ &=& \\gamma \\bar{G} \\Delta d^{\\pi}. \\label{dpidiff} \\end{eqnarray}",
+   "plain": "任意两策略和同一初始分布。0≤γ<1，含 γ=0。将变化矩阵作用到旧占用列，再作用新逆矩阵。d′−d=γG′Δd。从 (18) 与逆矩阵之差推得，无需假定转移矩阵对易。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_30",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_34": {
+   "original": "$\\|\\bar{G}\\|_1$ is bounded by: \\begin{equation*} \\|\\bar{G}\\|_1 = \\|(I - \\gamma P_{\\pi'})^{-1}\\|_1 \\leq \\sum_{t=0}^{\\infty} \\gamma^t \\left\\|P_{\\pi'}\\right\\|_1^t = (1-\\gamma)^{-1} \\end{equation*}",
+   "plain": "任意策略，逐一量化全部实列向量。0≤γ<1，ℓ¹ 诱导范数。用所有向量的范数伸缩界等价表示矩阵范数界，随机列和为一。逆矩阵算子界为 1/(1−γ)，几何级数和同值。由随机核收缩与逆的两侧恒等式证明。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_34",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

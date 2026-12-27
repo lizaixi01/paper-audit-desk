@@ -52820,6 +52820,42 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246.claim_7": {
+   "original": "\\begin{lemma} For any function $f : S \\to \\Real{}$ and any policy $\\pi$, \\begin{equation} (1-\\gamma) \\underset{s \\sim \\mu}{\\E}\\left[f(s)\\right] + \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[ \\gamma f(s') \\right] - \\underset{s \\sim d^{\\pi}}{\\E}\\left[f(s)\\right] = 0. \\end{equation} \\end{lemma}",
+   "plain": "任意平稳策略和任意状态函数 f。有限状态动作，0≤γ<1，转移每行质量为一。ker 混合动作转移，flow 为折扣占用递推，级数见 (18)。初始 f 均值乘 1−γ 加折扣下一状态均值减当前占用均值等于零。换序有限求和，γ=0 仍成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_33": {
+   "original": "It is reasonable to ask if there is a choice of $f$ which maximizes the lower bound here. This turns out to trivially be $f = V^{\\pi'}$. Observe that $\\E_{s' \\sim P} \\left[\\delta_{V^{\\pi'}}(s,a,s') | s,a\\right] = A^{\\pi'} (s,a)$. For all states, $\\E_{a \\sim \\pi'} [A^{\\pi'} (s,a)] = 0$ (by the definition of $A^{\\pi'}$), thus $\\bar{\\delta}^{\\pi'}_{V^{\\pi'}} = 0$ and $\\epsilon_{V^{\\pi'}}^{\\pi'} = 0$. Also, $L_{\\pi, V^{\\pi'}} (\\pi') = -\\E_{s \\sim d^{\\pi}, a \\sim \\pi} \\left[A^{\\pi'}(s,a)\\right]$; from (\\ref{jpif}) with $f = V^{\\pi'}$, we can see that this exactly equals $J(\\pi') - J(\\pi)$. Thus, for $f = V^{\\pi'}$, we recover an exact equality. While this is not practically useful to us (because, when we want to optimize a lower bound with respect to $\\pi'$, it is too expensive to evaluate $V^{\\pi'}$ for each candidate to be practical), it provides insight: the penalty coefficient on the divergence captures information about the mismatch between $f$ and $V^{\\pi'}$.",
+   "plain": "任意两策略和新策略值函数。照第 13 页 Remark 单独检查未除 1−γ 的 L。先与旧状态旧动作下的新优势均值之负比较，再与实际回报增量比较。两处均写作相等。一状态 γ=1/2，旧策略两动作各半，新策略必选奖励 1 的动作，另一奖励 0。新值 2，L=1/2 而增量 1。此例支撑完整。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

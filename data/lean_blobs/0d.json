@@ -50928,6 +50928,60 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246.claim_2": {
+   "original": "\\begin{corollary} For any policies $\\pi', \\pi$, with $\\epsilon^{\\pi'} \\doteq \\max_s | \\E_{a \\sim \\pi'} [A^{\\pi} (s,a) ] |$, the following bound holds: \\begin{equation} \\begin{aligned} &J(\\pi') - J(\\pi)\\\\ & \\geq \\frac{1}{1-\\gamma} \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi' \\end{subarray}}{\\E} \\left[ A^{\\pi} (s,a) - \\frac{2\\gamma \\epsilon^{\\pi'}}{1-\\gamma}  D_{TV} (\\pi'||\\pi)[s] \\right]. \\label{bound2} %uh huh hunny \\end{aligned} \\end{equation} \\label{advantage-bound} \\end{corollary}",
+   "plain": "任意两策略、奖励及旧策略值函数。全体有限状态动作，γ∈[0,1)，无需动作支撑包含。以零 Bellman 残差刻画值函数。adv 是旧状态、新动作下的优势均值，e 为逐状态新动作平均优势的最大绝对值。回报增量至少是 adv/(1−γ) 减 2γe 乘平均 TV 再除以 (1−γ)²。对原式括号内与动作无关的 TV 项先求和。直接从流量恒等式证明，无须概率比。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_14": {
+   "original": "The bound (\\ref{bound2}) should be compared with equation (\\ref{connection}). The term $(1-\\gamma)^{-1} \\E_{s\\sim d^{\\pi}, a\\sim \\pi'}[A^{\\pi}(s,a)]$ in (\\ref{bound2}) is an approximation to $J(\\pi') - J(\\pi)$, using the state distribution $d^{\\pi}$ instead of $d^{\\pi'}$, which is known to equal $J(\\pi') - J(\\pi)$ to first order in the parameters of $\\pi'$ on a neighborhood around $\\pi$ \\cite{Kakade2002}. The bound can therefore be viewed as describing the worst-case approximation error, and it justifies using the approximation as a \\textit{surrogate} for $J(\\pi') - J(\\pi)$.",
+   "plain": "任意有限维策略参数化，旧参数处各动作概率坐标可微。对趋于旧参数的所有方向，γ∈[0,1)。按一阶相等的通常可微语境，使用实际回报差减旧状态代理值。误差是参数位移范数的小 o。不假定二阶可微，不把有限差分当作导数。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_38": {
+   "original": "Observe that when $c < 0$, $\\Lambda_a = [0, r/c)$ and $\\Lambda_b = [r/c, \\infty)$; when $c > 0$, $\\Lambda_a = [r/c, \\infty)$ and $\\Lambda_b = [0, r/c)$.",
+   "plain": "任意严格可行且 s>0 的单约束数据。λ≥0，分别按 c<0 与 c>0 的左右开闭端点。原集合 Λa 用 λc−r>0，Λb 用≤0。照印区间包含各自端点。正 c 时声称 Λa=[r/c,∞)，Λb=[0,r/c)，负 c 时亦按所印比较。一维 H=g=b=c=1，δ=4，−3/2 严格可行。λ=1 满足所印的 Λa 区间，却违反其严格定义。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_38",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

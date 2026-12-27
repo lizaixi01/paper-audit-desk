@@ -2256,6 +2256,34 @@
      "why": "第 2 页只说每个节点观察少数距离即可重建位置。未指定传感器图的一般位置、刚性或锚点条件、每节点数量随规模的量词、噪声容差及是否只要求在刚体变换下唯一。已查定位文献的不同约定，它们给出不同的重建问题，不能按任选一种补齐。"
     }
    ]
+  },
+  "A10246": {
+   "skipped": [
+    {
+     "label": "Figure 1 and comparative learning curves",
+     "why": "图 1 给出了五组跨种子的均值曲线和部分迭代位置，未给逐次训练的回报、成本及判断近乎贴限、整体无损的容差。仅凭曲线无法同时检验 PDO 不同初值、TRPO 违规和 CPO 全程比较，面板及种子另核。"
+    },
+    {
+     "label": "Figure 3 and cost shaping ablation",
+     "why": "图 3 区分有无整形并以原成本衡量，但未给每种子值、近乎消除误差的定量标准及相应误差基线。把蓝绿曲线的相对位置写成全程逐点不等式会改变所说的一般改善。"
+    },
+    {
+     "label": "Figure 4 and fixed penalty sensitivity",
+     "why": "图 4 的固定系数为 1、5、50，正文写 R+λC⁺，文字又称罚项。曲线未给原轨迹、训练容差和‘学不到奖励’的数值定义，不能擅改正负号并虚构可判定的回报阈值。"
+    },
+    {
+     "label": "Figure 5 and optimal constrained paths",
+     "why": "图 5 可确定绿色目标圆、蓝色禁区和 AD、BC 两条边界线段。未给速度与控制的可行集合、完整转移动力学和该图采用的起终条件。即时奖励含速度，单凭几何不能唯一确定所称最优受限路径。"
+    },
+    {
+     "label": "Constraint GAE sensitivity",
+     "why": "附录报告约束 GAE 的 0.5、0.92、1 比较和与通常 GAE 分开选择的优势，但无对应梯度及误差记录或‘近似一样好’阈值。同参运行也缺逐次日志。已核对所列五列设置，不能用表值代替效果或实际运行。"
+    },
+    {
+     "label": "Dual learning-rate comparison",
+     "why": "附录称学习率 0.01 表现优于 0.001，明言展示结果都取前者。缺后一组实验结果、比较指标和聚合规则。递推可写，无法据此重建经验优劣关系。"
+    }
+   ]
   }
  },
  "claims": {
@@ -51118,6 +51146,42 @@
     "at": "2026-12-27T15:42:08Z",
     "module": "Audit.A10236",
     "name": "prove_claim_68",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_10": {
+   "original": "\\begin{theorem}[Optimizing Linear Objective with Linear and Quadratic Constraints] \\label{thmlqclp} Consider the problem \\begin{align} p^* = \\min_x &\\; g^T x \\nonumber \\\\ \\text{s.t.} &\\; b^T x + c \\leq 0 \\label{lqclp} \\\\ &\\; x^T H x \\leq \\delta, \\nonumber \\end{align} where $g, b, x \\in \\Real{n}$, $c, \\delta \\in \\Real{}$, $\\delta > 0$, $H \\in \\Sym{n}$, and $H \\succ 0$. When there is at least one strictly feasible point, the optimal point $x^*$ satisfies \\begin{align*} x^* &= - \\frac{1}{\\lambda^*} H^{-1} \\left(g + \\nu^* b\\right), \\end{align*} where $\\lambda^*$ and $\\nu^*$ are defined by \\begin{align*} \\nu^* &= \\left( \\dfrac{\\lambda^* c -  r}{s} \\right)_+, \\\\ \\lambda^* &= \\arg \\max_{\\lambda \\geq 0} \\; \\left\\{ \\begin{array}{ll} f_a(\\lambda) \\doteq \\frac{1}{2\\lambda} \\left(\\frac{r^2}{s} -q\\right) + \\frac{\\lambda}{2}\\left(\\frac{c^2}{s} - \\delta\\right) - \\frac{rc}{s}  & \\text{\\textnormal{if} } \\lambda c - r > 0 \\\\ f_b(\\lambda) \\doteq -\\frac{1}{2} \\left(\\frac{q}{\\lambda}  + \\lambda \\delta\\right) & \\text{\\textnormal{otherwise}}, \\end{array}\\right. \\end{align*} with $q = g^T H^{-1} g$, $r = g^T H^{-1} b$, and $s = b^T H^{-1} b$. Furthermore, let $\\Lambda_a \\doteq \\{\\lambda | \\lambda c - r > 0, \\lambda \\geq 0\\}$, and $\\Lambda_b \\doteq \\{\\lambda | \\lambda c - r \\leq 0, \\lambda \\geq 0\\}$. The value of $\\lambda^*$ satisfies \\begin{equation*} \\lambda^* \\in \\left\\{ \\lambda_a^* \\doteq \\text{\\textnormal{Proj}}\\left(\\sqrt{\\frac{q - r^2 /s}{\\delta - c^2 /s}}, \\Lambda_a\\right), \\lambda_b^* \\doteq \\text{\\textnormal{Proj}}\\left(\\sqrt{\\frac{q}{\\delta}}, \\Lambda_b \\right)\\right\\}, \\end{equation*} with $\\lambda^* = \\lambda_a^*$ if $f_a (\\lambda_a^*) > f_b (\\lambda_b^*)$ and $\\lambda^* = \\lambda_b^*$ otherwise, and $\\text{Proj}(a,S)$ is the projection of a point $x$ on to a set $S$. Note: the projection of a point $x \\in \\Real{}$ onto a convex segment of $\\Real{}$, $[a,b]$, has value $\\text{Proj}(x,[a,b]) = \\max(a,\\min(b,x))$. \\end{theorem}",
+   "plain": "任意实维度、对称正定 H、正半径和至少一严格可行点，按 (26) 最小化。λ≥0 的有定义候选中 1/λ 要求 λ>0。两分支严格与非严格按原文，比较用严格大于。MetricH.b 是 xᵀHy，u=H⁻¹g，v=H⁻¹b。以此表示任意线性泛函与 q,r,s。投影要求落在原集合并取最近距离。存在按给定 λ、ν 和两段投影公式恢复的原问题最优点。一维 H=1，g=−1，b=1，c=1/2，δ=1，−3/4 严格可行。任意正 λ 换 λ/2 对偶值更大，零乘子无法代入 1/λ。未以零除法造反例。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_36": {
+   "original": "with $\\lambda^* = \\lambda_a^*$ if $f_a (\\lambda_a^*) > f_b (\\lambda_b^*)$ and $\\lambda^* = \\lambda_b^*$ otherwise, and $\\text{Proj}(a,S)$ is the projection of a point $x$ on to a set $S$. Note: the projection of a point $x \\in \\Real{}$ onto a convex segment of $\\Real{}$, $[a,b]$, has value $\\text{Proj}(x,[a,b]) = \\max(a,\\min(b,x))$.",
+   "plain": "任意实 x 及闭线段端点 a≤b。含退化线段和外部点。nearest 同时要求属于集合和距离最小。投影为 max(a,min(b,x))。按左右两侧及区间内部证明，未套用到开端点。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_36",
     "agent": {
      "model": "unknown",
      "harness": "unknown",

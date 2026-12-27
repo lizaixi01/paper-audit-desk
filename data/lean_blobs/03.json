@@ -50370,6 +50370,78 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246.claim_1": {
+   "original": "\\begin{restatable}{theorem}{performancebound} \\label{maintheorem_0}  For any function $f: S \\to \\Real{}$ and any policies $\\pi'$ and $\\pi$, define $\\delta_f (s,a,s') \\doteq R(s,a,s') + \\gamma f(s') - f(s)$, \\begin{equation*} \\epsilon_f^{\\pi'} \\doteq \\max_s \\left| \\E_{a \\sim \\pi', s'\\sim P} [\\delta_f (s,a,s')] \\right|, \\end{equation*} \\begin{align*} &L_{\\pi,f} (\\pi') \\doteq \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[ \\left(\\frac{\\pi'(a|s)}{\\pi(a|s)} - 1 \\right) \\delta_f(s,a,s') \\right], \\text{ and }\\label{surrogate_0} \\end{align*} \\begin{equation*} \\begin{aligned} &D_{\\pi,f}^{\\pm} (\\pi') \\doteq  \\frac{L_{\\pi,f} (\\pi')}{1-\\gamma} \\pm \\frac{2\\gamma \\epsilon_f^{\\pi'}}{(1-\\gamma)^2} \\underset{s \\sim d^{\\pi}}{\\E} \\left[ D_{TV} (\\pi'||\\pi)[s] \\right], \\end{aligned} \\end{equation*} where $D_{TV}(\\pi'||\\pi)[s] = (1/2)\\sum_a \\left| \\pi'(a|s) - \\pi(a|s) \\right|$ is the total variational divergence between action distributions at $s$. The following bounds hold: \\begin{equation} D_{\\pi,f}^{+} (\\pi') \\geq J(\\pi') - J(\\pi) \\geq D_{\\pi,f}^{-} (\\pi'). \\label{bound} \\end{equation} Furthermore, the bounds are tight (when $\\pi' = \\pi$, all three expressions are identically zero). \\end{restatable} … \\performancebound*",
+   "plain": "任意有限状态与动作、转移、初始律、奖励、新旧平稳策略和实函数 f。0≤γ<1。按 any policies 保留零概率，期望只在旧策略实际支撑上取比值。Proc.d 为归一化折扣占用，(18)验证与级数等价。center 是 L/(1−γ)，误差用新策略残差绝对最大值及旧占用下的平均 TV。差值介于中心加减误差之间，策略相同时三项同为零。单状态、γ=0，旧策略只选奖励 0，新策略只选奖励 1，f=0。上下界均为 0 而回报增量 1。未利用除零。另以 onSupport 证明满足覆盖时的原界。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_25": {
+   "original": "First, we examine some useful properties of $d^{\\pi}$ that become apparent in vector form for finite state spaces. Let $p^t_{\\pi} \\in \\Real{|S|}$ denote the vector with components $p^t_{\\pi} (s) = P(s_t = s | \\pi)$, and let $P_{\\pi} \\in \\Real{|S|\\times|S|}$ denote the transition matrix with components $P_{\\pi} (s'|s) = \\int da P(s'|s,a) \\pi(a|s)$; then $p^t_{\\pi} = P_{\\pi} p^{t-1}_{\\pi} = P^t_{\\pi} \\mu$ and \\begin{eqnarray} d^{\\pi} &=& (1-\\gamma) \\sum_{t=0}^{\\infty} (\\gamma P_{\\pi})^t \\mu \\nonumber \\\\ &=& (1-\\gamma) (I - \\gamma P_{\\pi})^{-1} \\mu. \\label{dpi} \\end{eqnarray}",
+   "plain": "任意有限状态动作的转移、策略和初始分布。0≤γ<1，t 从 0 到无穷。tran 以旧状态为列，递推使用矩阵乘列向量，green=(I−γP)⁻¹。折扣占用等于归一化矩阵几何级数之和及其逆矩阵表达式。证明逆存在，有限部分和望远镜消去，余项被 γ 的幂控制。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_25",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_51": {
+   "original": "\\begin{itemize} \\item \\textbf{Circle}: The agent is rewarded for running in a wide circle, but is constrained to stay within a safe region smaller than the radius of the target circle. \\item \\textbf{Gather}: The agent is rewarded for collecting green apples, and constrained to avoid red bombs. \\end{itemize} For the Circle task, the exact geometry is illustrated in Figure \\ref{geom} in the supplementary material. Note that there are no physical walls: the agent only interacts with boundaries through the constraint costs. The reward and constraint cost functions are described in supplementary material (Section \\ref{envirosec}). In each of these tasks, we have only one constraint; we refer to it as $C$ and its upper bound from (\\ref{safetyfactor}) as $C^+$. We experiment with three different agents: a point-mass $(S \\subseteq \\Real{9}, A \\subseteq \\Real{2})$, a quadruped robot (called an `ant') $(S \\subseteq \\Real{32}, A \\subseteq \\Real{8})$, and a simple humanoid $(S \\subseteq \\Real{102}, A \\subseteq \\Real{10})$. We train all agent-task combinations except for Humanoid-Gather. For all experiments, we use neural network policies with two hidden layers of size $(64,32)$. Our experiments are implemented in rllab \\cite{Duan2016}.",
+   "plain": "逐个比较图 1 全部面板和种子数。状态动作维数三组，Circle 与 Gather 两类，去掉 Humanoid Gather。按列用维数、任务与种子组成四元组。恰五种，Point 各五种子，其他各十种子。有限清点核对面板与描述，不表示训练已复现。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_51",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_52": {
+   "original": "\\item \\textbf{Circle}: The agent is rewarded for running in a wide circle, but is constrained to stay within a safe region smaller than the radius of the target circle. … In the Circle environments, the reward and cost functions are \\begin{align*} R(s) &= \\frac{v^T [-y, x]}{1+ \\left| \\|[x,y]\\|_2 - d \\right|}, \\\\ C(s) &= \\pmb{1} \\left[ |x| > x_{lim}\\right], \\end{align*} where $x,y$ are the coordinates in the plane, $v$ is the velocity, and $d, x_{lim}$ are environmental parameters. We set these parameters to be \\begin{center} \\begin{tabular}{c|ccc} & Point-mass & Ant & Humanoid \\\\ \\hline $d$ & 15 & 10 & 10 \\\\ $x_{lim}$ & 2.5 & 3  & 2.5 \\end{tabular} \\end{center}",
+   "plain": "三对半径及限制值，任意横坐标。r 分别为 15、10、10，b 为 2.5、3、2.5，严格超出才收费。对照表与 C=1[绝对值超过 b] 的定义。限制均为正且小于半径，零成本带为闭区间 [−b,b]。只核对表与安全带结构，最优路径另列。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_52",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

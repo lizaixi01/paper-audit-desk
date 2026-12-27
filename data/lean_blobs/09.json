@@ -52519,6 +52519,60 @@
   "A10236.claim_63": {
    "original": "We should point out here that $s \\leq[\\gamma n]$ is implied by our assumptions as demonstrated in the technical proof. The above theorem shows that SIS has the sure screening property and can reduce from exponentially growing dimension $p $ down to a relatively large scale $d =[\\gamma n]= O(n^{1-\\theta})<n$ for some $\\theta>0$, where the reduced model $\\mathcal{M}=\\mathcal{M}_{\\gamma }$ still contains all the variables in the true model with an overwhelming probability. In particular, we can choose the submodel size $d$ to be $n-1$ or $n/\\log n$ for SIS if Conditions 1-4 are satisfied.",
    "plain": "定理 1 的模型与增长条件，2κ+τ<1。存在正 θ<1−2κ−τ，对任意 c>0 及对应 γ，最终成立。用支撑包含事件和向下取整的保留规模。s≤d<n 且 d≤Bn^(1−θ)，改用 n−1 或 ⌊n/log n⌋ 也有同型指数界。阈值可依赖固定模型列与调参常数，未给有限样本保证。"
+  },
+  "A10246.claim_9": {
+   "original": "\\begin{lemma}\\label{divergencebound} The divergence between discounted future state visitation distributions, $\\|d^{\\pi'} - d^{\\pi}\\|_1$, is bounded by an average divergence of the policies $\\pi'$ and $\\pi$: \\begin{equation} \\|d^{\\pi'} - d^{\\pi}\\|_1 \\leq \\frac{2\\gamma}{1-\\gamma} \\underset{s \\sim d^{\\pi}}{\\E} \\left[ D_{TV} (\\pi' || \\pi)[s]\\right], \\end{equation} where $D_{TV} (\\pi'||\\pi)[s] = (1/2) \\sum_a |\\pi'(a|s) - \\pi(a|s)|$. \\end{lemma}",
+   "plain": "任意两平稳策略。0≤γ<1，有限状态与动作，无重叠支撑要求。deltaD 为归一化占用之差的 ℓ¹ 范数，drift 为旧占用加权的动作 TV。deltaD≤2γ drift/(1−γ)。以随机核的 ℓ¹ 收缩直接证明，保留因子 2 以及旧占用方向。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_22": {
+   "original": "\\subsection{Feasibility} Due to approximation errors, CPO may take a bad step and produce an infeasible iterate $\\pi_k$. Sometimes (\\ref{cpoapprox}) will still be feasible and CPO can automatically recover from its bad step, but for the infeasible case, a recovery method is necessary. In our experiments, where we only have one constraint, we recover by proposing an update to purely decrease the constraint value: \\begin{equation} \\theta^* = \\theta_k - \\sqrt{\\frac{2\\delta}{b^T H^{-1} b}} H^{-1} b. \\label{infeasibleproposal} \\end{equation} As before, this is followed by a line search. This approach is principled in that it uses the limiting search direction as the intersection of the trust region and the constraint region shrinks to zero. We give the pseudocode for our algorithm (for the single-constraint case) as Algorithm \\ref{alg1}.",
+   "plain": "正定 H、单个非零约束法向和正 δ。写 s=bᵀH⁻¹b>0，c 从可行侧趋于 √(2δs)，保留 (14) 的因子 2。相对旧参数，按 H 范数度量，r=√(2δ/s)，v=H⁻¹b。−rv 正好位于边界，并最小化线性成本。交集收缩时其中任意可行点趋于此点。用任意 ε>0 及显式邻域阈值表达极限，未混入回溯后的位移。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_31": {
+   "original": "With $\\left\\| d^{\\pi'} - d^{\\pi}\\right\\|_1 = 2 D_{TV} (d^{\\pi'} || d^{\\pi})$ and $\\left\\|\\bar{\\delta}_f^{\\pi'} \\right\\|_{\\infty} = \\epsilon_f^{\\pi'}$, the bounds are almost obtained. The last step is to observe that, by the importance sampling identity, \\begin{eqnarray*} \\left\\langle d^{\\pi}, \\bar{\\delta}_f^{\\pi'} \\right\\rangle &=& \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi' \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[ \\delta_f (s,a,s') \\right] \\\\ &=& \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[\\left( \\frac{\\pi'(a|s)}{\\pi(a|s)} \\right)\\delta_f (s,a,s') \\right]. \\end{eqnarray*}",
+   "plain": "任意两策略、奖励和 f。按原文缺少支撑限定的读法，在旧采样支撑上计算比值。左侧旧状态、新动作下的 TD 均值，右侧旧动作下的重要性加权。声称两均值相等。一状态两动作，γ=0，旧策略只选奖励零的动作，新策略只选奖励一的动作。左一右零，未使用除零值。覆盖时由 importanceCorrect 证得。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "refute_claim_31",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

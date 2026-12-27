@@ -54516,6 +54516,42 @@
   "A10236.claim_70": {
    "original": "By the assumption that $\\bz$ has a continuous distribution, we can easily see that with probability one, the $n\\times p $ matrix $\\bZ$ has full rank $n$.  Let $\\sqrt{\\mu_1},\\cdots,\\sqrt{\\mu_n }$ be its $n$ singular values.  Then, $\\bZ$ admits a singular value",
    "plain": "任意 p>n>0 的白化独立同分布行。沿用附录连续球对称条件，连续按有 Lebesgue 密度读。行矩阵的秩用列空间维数表示。几乎必然秩等于 n。不把球对称本身当作绝对连续，也不借用结论作假设。"
+  },
+  "A10246.claim_5": {
+   "original": "\\begin{proposition}[Trust Region Update Performance] \\label{trpoprop} Suppose $\\pi_k$, $\\pi_{k+1}$ are related by (\\ref{trpo}), and that $\\pi_k \\in \\Pi_{\\theta}$. A lower bound on the policy performance difference between $\\pi_k$ and $\\pi_{k+1}$ is \\begin{equation} J(\\pi_{k+1}) - J(\\pi_k) \\geq \\frac{ -\\sqrt{2\\delta} \\gamma \\epsilon^{\\pi_{k+1}}}{(1 -\\gamma)^2}, \\label{trpobound} \\end{equation} where $\\epsilon^{\\pi_{k+1}} = \\max_s \\left| \\E_{a \\sim \\pi_{k+1}} \\left[A^{\\pi_k}(s,a)\\right]\\right|$. \\end{proposition} \\begin{proof} $\\pi_k$ is a feasible point of (\\ref{trpo}) with objective value 0, so $\\E_{s \\sim d^{\\pi_k}, a \\sim \\pi_{k+1}} \\left[A^{\\pi_k}(s,a)\\right] \\geq 0$. The rest follows by (\\ref{bound2}) and Corollary \\ref{klbound}, noting that (\\ref{trpo}) bounds the average KL-divergence by $\\delta$.",
+   "plain": "任意含旧策略的策略类，精确求解 (8)，取任意最优点。δ>0，平均 KL≤δ，γ∈[0,1)，保留所有等值解。按 (8) 的目标用旧占用和新动作。状态抽样 s∼π_k 由目标和证明按 d 的约定读。回报增量至少为 −√(2δ)γe/(1−γ)²。旧策略本身可行，目标为零。只论确实取得最优解的一步。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10246.claim_26": {
+   "original": "Combining this with (\\ref{jpi}), we obtain the following, for any function $f$ and any policy $\\pi$: \\begin{equation} J(\\pi) = \\underset{s \\sim \\mu}{\\E}[f(s)] + \\frac{1}{1-\\gamma} \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[R(s,a,s') + \\gamma f(s') - f(s)\\right]. \\label{jpif} \\end{equation}",
+   "plain": "任意策略、奖励与状态函数 f。0≤γ<1，所有状态均定义。res 为逐状态动作与下一状态平均的 R+γf′−f。J 等于初始 f 均值加上平均残差除以 1−γ。保留初始分布项与归一化，不要求 f 是值函数。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-27T16:33:20Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
