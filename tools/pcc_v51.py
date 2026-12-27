@@ -717,7 +717,12 @@ def _find_label_refs_and_appendix_proofs(tex_lines: list[str], ts: int, te: int,
 
 
 def _static_risk_scan_base(stmt_code: str) -> list[str]:
+    import desk_scope
     warnings = []
+    if desk_scope.ambiguous(stmt_code):
+        warnings.append('[IFF_PRECEDENCE] Lean reads H → P ↔ Q as (H → P) ↔ Q. '
+                        'Check the intended scope of all assumptions. If H guards both directions, '
+                        'the intended statement is H → (P ↔ Q). Check every witness against H.')
     nat_vars = set(re.findall(r"(?<![\w'])([A-Za-z_][\w']*)\s*:\s*(?:ℕ|Nat)(?!\w)", stmt_code))
     for m in re.finditer(r"\(\s*([A-Za-z_][\w'\s]*)\s*:\s*(?:ℕ|Nat)\s*\)", stmt_code):
         nat_vars.update(m.group(1).split())
