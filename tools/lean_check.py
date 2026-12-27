@@ -340,6 +340,10 @@ _NAMED_DECL_RE = re.compile(
 _CLAIM_DEF_RE = re.compile(
     r'^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*def\s+(claim_\d+)\b'
 )
+# 仅匹配独占一块的局部选项。全局选项、行内带命令的写法和有歧义的块原样保留。
+_SCOPED_OPTION_RE = re.compile(
+    r'set_option[ \t]+[\w.]+[ \t]+(?:\w+|"(?:[^"\\\n]|\\.)*")[ \t]+in'
+)
 
 
 _DEF_DECL_RE = re.compile(r'^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|unsafe|partial|local|scoped)\s+)*(?:def|abbrev)\b')
@@ -458,6 +462,11 @@ def strip_unused_proofs(text, extra_refs='', target_claims=None, prune_defs=Fals
                 ref_words.update(word_re.findall(blocks[i]))
                 del candidates[i]
                 changed = True
+    # set_option … in 只作用于紧随其后的命令。若删除该声明却留下前缀，
+    # 选项就会串到下一声明，或使 end 被当作局部命令。倒序处理连续的前缀。
+    for i in range(len(blocks) - 2, -1, -1):
+        if not kept[i + 1] and _SCOPED_OPTION_RE.fullmatch(blocks[i].strip()):
+            kept[i] = False
     return '\n'.join(blocks[i] for i, ok in enumerate(kept) if ok)
 
 
