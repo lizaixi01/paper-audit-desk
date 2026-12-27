@@ -700,9 +700,17 @@ class _LeanLspPool:
             self.q.put(w)
 
     def check_body(self, body, timeout=_LSP_TIMEOUT, min_err_line=0):
-        w = self.q.get()
+        # 等待空闲进程也计入本次工具超时，避免排队挤占会话收尾时间。
+        end = time.monotonic() + timeout
         try:
-            return w.check_body(body, timeout=timeout, min_err_line=min_err_line)
+            w = self.q.get(timeout=max(0, timeout))
+        except queue.Empty:
+            return None
+        try:
+            left = end - time.monotonic()
+            if left <= 0:
+                return None
+            return w.check_body(body, timeout=left, min_err_line=min_err_line)
         finally:
             self.q.put(w)
 
