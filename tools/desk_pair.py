@@ -134,9 +134,14 @@ def _result(s, req, raw):
         if (not desk.valid_pair_review(s, c, r) or len(r['note']) > 1000
                 or not all(ai._second_review_valid(reply['claims'][key], c) for key in (name, 'peer_' + name))):
             return None
+        provenance = dict(meta, binding=_binding(item))
+        first = reply['claims'][name]
+        if first['verdict'] != r['verdict']:
+            # 第二稿被否决时，合并意见以第二稿为准。另存第一稿原判和理由，方便回查。
+            provenance['primary'] = dict(verdict=first['verdict'], note=first['note'])
         reviews[name] = dict(verdict=r['verdict'], checklist=r['checklist'], pair=r['pair'],
                              note=r['note'], readback=r['readback'], pair_key=item['key'],
-                             local_review=dict(meta, binding=_binding(item)))
+                             local_review=provenance)
     return dict(kind='review', form=fid, reviews=reviews,
                 pair_receipt=dict(source_sha256=req['source_sha256'], prompt_sha256=req['prompt_sha256']))
 

@@ -90,6 +90,7 @@ PROVIDERS = dict(
     backup_alt=('BACKUP_API_KEY', 'BACKUP_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'BACKUP_FALLBACK_MODEL', 'qwen3.8-flash'),
 )
 FREE_PROVIDERS = ('pirten', 'free')
+JUDGE_PROVIDERS = ('step', 'strong', 'peer')
 # 按活的类型分档：判断类高推理、长超时；试错类有内核/沙箱兜底，低推理、短超时、快切提吞吐
 PROFILES = dict(
     judge=dict(effort='high', timeout=480),
@@ -557,7 +558,7 @@ def fail_reason(e, profile=None):
 
 def llm(prompt, effort=None, profile='judge'):
     """判断类主模型：优先 Step（可用时），否则百炼强模型（qwen4-max），再不行用免费池；不用 flash。"""
-    order = ([p for p in ('step', 'strong', 'peer') if configured(p)] + _free_rotation()) or ['step']
+    order = ([p for p in JUDGE_PROVIDERS if configured(p)] + _free_rotation()) or ['step']
     return _call_order(order, prompt, effort=effort, profile=profile)
 
 
@@ -934,7 +935,16 @@ def _merged_form_labels_and_skipped(st, f, own_claims):
     return labels, skips
 
 
-def review_prompt(f, claims, fetch=None, prefix='', s=None, *, local_source=None):
+def _review_can_use_lint(providers):
+    """不轮转、不探活。短暂冷却的渠道仍可能在本轮回复，只有确定用不上提示时才省掉静检。"""
+    if providers is None:  # 直接生成提示或由调用方提供审核函数
+        return True
+    with CALLS_LOCK:
+        live = [p for p in providers if p not in DEAD]
+    return any(configured(p) and (p != 'pirten' or pirten.permitted()) for p in live)
+
+
+def review_prompt(f, claims, fetch=None, prefix='', s=None, *, local_source=None, lint_providers=None):
     names = [c['id'].split('.')[1] for c in claims]
     lean = _lean_statements(f'Audit.{f["id"]}', target_claims=set(names))
     st = s or lean_desk.state()
@@ -958,13 +968,16 @@ def review_prompt(f, claims, fetch=None, prefix='', s=None, *, local_source=None
                    'mark it unfaithful and say so in the note. Only derived formulas and relations count.\n\n')
     # 本机复核的凭据绑定完整原文。不附上随远程工具可用性变化的 lint 输出。
     local = local_source is not None
-    return review_prompt_text(
+    prompt = review_prompt_text(
         f['paper'], f['version'],
         # 审写法要看陈述、定义和正文里的常设条件（「本节总假设 p 是奇素数」），不看证明：只折叠证明，正文叙述全留
         local_source if local else _prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True),
         lean, names, [c['label'] for c in claims] * (2 if len(names) > len(claims) else 1), all_labels=all_labels,
         skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in all_skipped),
-        prefix=prefix) + ('' if local else _mcp_review_lint_section(lean))
+        prefix=prefix)
+    if local or not _review_can_use_lint(lint_providers):
+        return prompt
+    return prompt + _mcp_review_lint_section(lean)
 
 
 COVER_PROMPT = """You count the results of an arXiv paper for a paper-audit desk. Someone formalised some results of this paper in
@@ -1394,7 +1407,9 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
         if _past_deadline():
             return sub, {}, {}
         try:
-            reply, meta = ask_json_meta(ask or review_llm, review_prompt(f, sub, fetch, s=s))
+            providers = JUDGE_PROVIDERS + FREE_PROVIDERS if ask is None else None
+            prompt = review_prompt(f, sub, fetch, s=s, lint_providers=providers)
+            reply, meta = ask_json_meta(ask or review_llm, prompt)
             return sub, reply, meta
         except Exception as e:  # noqa: BLE001
             errors.append(str(e)[:300])
@@ -1457,12 +1472,14 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
             # 同一批里各条的初审可能出自不同模型：全部排除
             ex = list({(m.get('provider'), m.get('model')): m for c in sub
                        if (m := first_meta.get(c['id'].split('.')[1]) or {}).get('provider')}.values())
-            if peer_ask is None and not _second_candidates(ex)[1]:
+            candidates = _second_candidates(ex)[1] if peer_ask is None else None
+            if candidates == []:
                 defer(sub, '缺少第二家独立模型渠道，附反例的命题等双审，留到下一轮重试')
                 continue
             who2 = peer_ask if peer_ask is not None else (lambda p, e=ex: second_opinion(p, e, profile='review'))
             try:
-                reply2, meta2 = ask_json_meta(who2, review_prompt(f, sub, fetch, s=s))
+                prompt = review_prompt(f, sub, fetch, s=s, lint_providers=candidates)
+                reply2, meta2 = ask_json_meta(who2, prompt)
             except Exception as e:  # noqa: BLE001
                 msg = str(e)[:300]
                 defer(sub, msg if lean_desk.transient(msg) else f'缺少第二家独立模型渠道：{msg}')

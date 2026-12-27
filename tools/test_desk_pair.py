@@ -84,6 +84,7 @@ class LocalPair(unittest.TestCase):
         entry, = self.c['reviews']
         self.assertEqual(entry['pair']['issue'], 21)
         self.assertEqual(entry['local_review']['model'], desk_peer.MODEL)
+        self.assertNotIn('primary', entry['local_review'])
         ld.apply_ai(self.s, held)
         self.assertEqual(len(self.c['reviews']), 1)
 
@@ -94,6 +95,37 @@ class LocalPair(unittest.TestCase):
         self.assertEqual(v['reviews']['claim_1']['verdict'], 'problem')
         ld.apply_ai(self.s, v)
         self.assertEqual(self.c['status'], 'disputed')
+        entry, = self.c['reviews']
+        self.assertEqual(entry['local_review']['primary'], dict(verdict='ok', note='第 1 页，Lemma 1。'))
+        self.assertEqual(entry['pair']['note'], '第二版漏掉了假设。')
+        self.assertIn('第二版漏掉了假设。', entry['note'])
+
+    def test_no_unused_lint_after_billing_failures(self):
+        with patch.object(ai, 'configured', side_effect=lambda p: p in ('strong', 'peer', 'pirten')), \
+                patch.object(ai.pirten, 'permitted', return_value=False), \
+                patch.object(ai, 'DEAD', {'strong', 'peer'}), \
+                patch.object(ai, 'review_llm', side_effect=RuntimeError('没有可用的模型渠道')) as review:
+            with self.assertRaisesRegex(RuntimeError, '没有可用的模型渠道'):
+                ai.review('A20', None, s=self.s)
+            ai._mcp_review_lint_section.assert_not_called()
+            self.assertIn(self.source, review.call_args.args[0])
+            self.assertNotIn('DYNAMIC LINT', review.call_args.args[0])
+            ai.DEAD.remove('peer')
+            with patch.dict(ai.COOLDOWN, {'peer': 1e12}):
+                with self.assertRaisesRegex(RuntimeError, '没有可用的模型渠道'):
+                    ai.review('A20', None, s=self.s)
+            ai._mcp_review_lint_section.assert_called_once()
+            self.assertIn('DYNAMIC LINT', review.call_args.args[0])
+
+    def test_review_lint_only_for_matching_candidates_or_explicit_callback(self):
+        with patch.object(ai, 'configured', side_effect=lambda p: p == 'step'), patch.object(ai, 'DEAD', set()):
+            self.assertFalse(ai._review_can_use_lint(['free', 'peer']))
+            self.assertTrue(ai._review_can_use_lint(['step']))
+        with patch.object(ai, 'configured', return_value=False):
+            self.assertFalse(ai._review_can_use_lint(ai.JUDGE_PROVIDERS + ai.FREE_PROVIDERS))
+            prompts = []
+            ai.review('A20', None, s=self.s, ask=lambda p: prompts.append(p) or json.dumps(self.reply))
+            self.assertIn('DYNAMIC LINT', prompts[0])
 
     def test_late_changes_do_not_use_a_try_or_store_a_vote(self):
         self.equivalent()
