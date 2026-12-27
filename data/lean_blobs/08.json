@@ -51337,6 +51337,54 @@
   },
   "A9790s1.claim_1": {
    "original": "Since $G$ is subregular, it has either a single vertex of degree $\\Delta$ or a single vertex of degree $\\delta.$ Clearly, $\\delta\\geq1$, and so $m>n/2.$"
+  },
+  "A10219.claim_2": {
+   "original": "\\begin{theorem}\n  \\label{teo:main2} Let $\\mtx{M}$ be an $n_1 \\times n_2$ matrix of\n  rank $r$ obeying {\\bf A0} and {\\bf A1} and put $n = \\max(n_1,n_2)$.\n  Suppose we observe $m$ entries of $\\mtx{M}$ with locations sampled\n  uniformly at random. Then there exist constants $C$, $c$ such that\n  if\n\\begin{equation}\\label{eq:main3}\n  m \\ge  \\, C\n  \\max(\\mu_1^2, \\mu_0^{1/2} \\mu_1, \\mu_0 n^{1/4}) \\, n r (\\beta \\log n)\n\\end{equation}\nfor some $\\beta>2$, then the minimizer to the problem \\eqref{eq:sdp}\nis unique and equal to $\\mtx{M}$ with probability at least $1 - c\nn^{-\\beta}$.  For $r \\le \\mu_0^{-1} n^{1/5}$ this estimate can be\nimproved to\n\\begin{equation}\n  \\label{eq:main4} m \\ge   C \\, \\mu_0\n  \\, n^{6/5} r (\\beta \\log n)\n\\end{equation}\nwith the same probability of success.\n\\end{theorem}",
+   "plain": "任意矩形秩 r 的薄 SVD，A0 和 A1 同时成立。β>2，低秩分支 r≤μ₀⁻¹ n^(1/5)，一般分支取三项最大值。incohBudget 和 subsetPr 中 n 为较大边长。均匀无放回抽样下核范数问题唯一解为原矩阵，余量 c n^(-β)。"
+  },
+  "A10219.claim_9": {
+   "original": "\\begin{theorem}\\cite{CR07}\n\\label{teo:rudelson2}\nLet $\\{\\delta_{ab}\\}$ be independent 0/1 Bernoulli variables with\n$\\P(\\delta_{ab} = 1) = p = \\frac{m}{n_1 n_2}$ and put $n = \\max(n_1,\nn_2)$. Suppose that $\\|\\PT(\\eab)\\|^2_F \\le 2\\mu_0 r/n$.\nSet\n\\[\nZ \\equiv p^{-1} \\|\\sum_{ab}\n(\\delta_{ab} -p)\\, \\PT(\\eab) \\otimes  \\PT(\\eab)\\| =\np^{-1} \\|\\PT \\PO \\PT - p \\PT\\|.\n\\]\n\\begin{enumerate}\n\\item There exists a constant $C'_R$ such that\n  \\begin{equation}\n    \\label{eq:ERudel}\n    \\E Z \\le C'_R \\, \\sqrt{\\frac{\\mu_0 \\, nr \\, \\log n}{m}}\n  \\end{equation}\nprovided that the right-hand side is smaller than 1.\n\\item Suppose $\\E Z \\le 1$. Then for each $\\lambda > 0$, we have\n  \\begin{equation}\n    \\label{eq:largeRudel}\n    \\P\\left(|Z - \\E Z| > \\lambda \\, \\sqrt{\\frac{\\mu_0 \\, nr \\,\\log n}{m}}\\right)\n    \\le 3 \\exp\\left(-\\gamma'_0 \\, \\min \\left\\{\\lambda^2 \\log n, \\lambda \\sqrt{\\frac{m \\log n}{\\mu_0\\, nr}}\\right\\}\\right)\n  \\end{equation}\nfor some positive constant $\\gamma'_0$.\n\\end{enumerate}\n\\end{theorem}",
+   "plain": "任意满足逐坐标投影平方界的矩形标架。这里分母为最大边，期望条件分别为阈值<1 与期望≤1，λ>0。tensorDev 为中心化投影向量的张量和，Z 和期望按同一分布计算。两种算子范数逐样本相同，附均值界和含两支最小值的偏差尾界。"
+  },
+  "A10219.claim_45": {
+   "original": "To see that our theorem provides conditions under which\n\\eqref{eq:rank-min-prob-general} can be solved via nuclear norm\nminimization, note that there exist unitary transformations\n$\\mtx{F}$ and $\\mtx{G}$ such that $\\vct{e}_j = \\mtx{F} \\vct{f}_j$\nand $\\vct{e}_j = \\mtx{G} \\vct{g}_j$ for each $j = 1,\\ldots, n$.\nHence,\n\\begin{equation*}\n  \\vct{f}_i^* \\mtx{X} \\vct{g}_j = \\vct{e}_i^* (\\mtx{F} \\mtx{X} \\mtx{G}^*) \\vct{e}_j.\n\\end{equation*}\n% Write the SVD of $\\mtx{M}$ as $\\mtx{U} \\Sigma \\mtx{V}^*$.\nThen if the conditions of Theorem~\\ref{teo:main2} hold for the\nmatrix $\\mtx{F} \\mtx{X} \\mtx{G}^*$, it is immediate that nuclear\nnorm minimization finds the unique optimal solution of\n\\eqref{eq:rank-min-prob-general} when we are provided a large enough\nrandom collection of the inner products $\\vct{f}_i^* \\mtx{M}\n\\vct{g}_j$. In other words, all that is needed is that the column\nand row spaces of $\\mtx{M}$ be respectively incoherent with the\nbasis $(\\vct{f}_i)$ and $(\\vct{g}_i)$.",
+   "plain": "任意两组实正交基、坐标变换后的矩阵满足定理 1.3。长边为 n，保留 β>2、A0、A1 与两种样本门槛。F,G 的行是原测量向量，basisValue 明写双和。坐标恒等式与在同一采样下取得唯一最小秩和核范数解。"
+  },
+  "A10219.claim_49": {
+   "original": "Our notion of incoherence generalizes the concept of the same name\nin compressive sampling.  Notably, in~\\cite{CR07}, the authors\nintroduce the notion of the incoherence of a unitary transformation.\nLetting $\\mtx{U}$ be an $n \\times n$ unitary matrix, the\n\\emph{coherence} of $\\mtx{U}$ is given by\n\\[\n\\mu(\\mtx{U}) = n\\max_{j,k} |U_{jk}|^2.\n\\]\nThis quantity ranges in values from $1$ for a unitary transformation\nwhose entries all have the same magnitude to $n$ for the identity\nmatrix.  Using this notion, \\cite{CR07} showed that with high",
+   "plain": "任意正阶复酉矩阵。指标为 n 倍模平方的最大值，范围 [1,n]。unitaryIndex 给出上界和达到最大值的坐标。所有模相等时取 1，恒等矩阵取 n。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2026-12-27T11:01:00Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_49",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10219.claim_66": {
+   "original": "\\subsection{The injectivity property and the connectivity problem}\n\nTo recover a matrix of rank 1, one needs much more than at\nleast one observation per row and column. Let $R$ be the set of row\nindices, $1 \\le i \\le n$, and $C$ be the set of column indices, $1 \\le\nj \\le n$, and consider the bipartite graph connecting vertices $i \\in\nR$ to vertices $j \\in C$ if and only if $(i,j) \\in \\Omega$, i.e.~the\n$(i,j)$th entry is observed. We claim that if this graph is not fully\nconnected, then one cannot hope to recover a matrix of rank 1.\n\nTo see this, we let $I$ be the set of row indices and $J$ be the set\nof column indices in any connected component. We will assume that $I$\nand $J$ are nonempty as otherwise, one is in the previously discussed\nsituation where some rows or columns are not sampled.  Consider a\nrank 1 matrix equal to $\\vct{x} \\vct{y}^*$ as before with singular\nvectors $\\vct{u} = \\vct{x}/\\|\\vct{x}\\|$ and $\\vct{v} =\n\\vct{y}/\\|\\vct{y}\\|$. Then all the information about the values of the\n$x_i$'s with $i \\in I$ and of the $y_j$'s with $j \\in J$ are given by\nthe sampled entries connecting $I$ to $J$ since all the other observed\nentries connect vertices in $I^c$ to those in $J^c$.  Now even if one\nobserves all the entries $x_i y_j$ with $i \\in I$ and $j \\in J$, then\nat least the signs of $x_i$, $i \\in I$, and of $y_j$, $j \\in J$, would\nremain undetermined. Indeed, if the values $(x_i)_{i \\in I}$,\n$(y_j)_{j \\in J}$ are consistent with the observed entries, so are the\nvalues $(-x_i)_{i \\in I}$, $(-y_j)_{j \\in J}$. However, since the same\nanalysis holds for the sets $I^c$ and $J^c$, there are at least two\nmatrices consistent with the observed entries and exact matrix\ncompletion is impossible.",
+   "plain": "任意非零左右因子与有非平凡割的观测二分图。非空行列，割两侧有不同颜色，无观测边跨割。cutExists 按分量二染色，ambiguousOne 要求两个外积真不同。不连通使同一观测至少有两个秩一补全。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2026-12-27T11:01:00Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_66",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
