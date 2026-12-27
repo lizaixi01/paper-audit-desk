@@ -13246,26 +13246,53 @@
   "title": "Asymptotic study of subcritical graph classes",
   "year": 2010,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "We present a unified general method for the asymptotic study of graphs from the so-called \"subcritical\"$ $ graph classes, which include the classes of cacti graphs, outerplanar graphs, and series-parallel graphs. This general method works both in the labelled and unlabelled framework. The main results concern the asymptotic enumeration and the limit laws of properties of random graphs chosen from subcritical classes. We show that the number $g_n/n!$ (resp. $g_n$) of labelled (resp. unlabelled) graphs on $n$ vertices from a subcritical graph class ${G}=\\cup_n {G_n}$ satisfies asymptotically the universal behaviour $$ g_n = c n^{-5/2} γ^n (1+o(1)) $$ for computable constants $c,γ$, e.g. $γ\\approx 9.38527$ for unlabelled series-parallel graphs, and that the number of vertices of degree $k$ ($k$ fixed) in a graph chosen uniformly at random from $G_n$, converges (after rescaling) to a normal law as $n\\to\\infty$.",
   "note": "请核对 v2 有标号图的渐近计数定理。图类包含单边图，图属于该类当且仅当各块均属于，满足文中次临界条件且有根连通类的生成函数系数最终严格正。则存在 γ≥e、c>0，使 [zⁿ]G(z)∼c n^(−5/2)γⁿ。注意这里取指数生成函数的系数，不能漏掉标号计数中的 n! 归一化。",
   "user": "lizaixi01",
   "issue": 10298,
-  "at": "2026-12-27T19:22:42Z"
+  "at": "2026-12-27T19:22:42Z",
+  "tries": 1,
+  "why": "候选以非负 EGF 系数序列、收敛半径、次临界级数收敛和两个函数方程自包含地编码标号情形；对象仅为实幂级数，Mathlib 已有定义，结论以 [z^n]G(z) 的 EGF 系数表述，与定理一致。",
+  "claim": "对标号块稳定图类，若指数生成函数满足 G(z)=exp(C(z))、C^•(z)=z exp(B'(C^•(z)))，C^• 的系数最终为正且满足次临界条件 f(ρ)<η（f=C^•），则存在 c>0、γ≥e 使 [z^n]G(z)∼c n^(-5/2)γ^n。",
+  "mathlib": [
+   "Real.exp",
+   "Real.rpow",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "Summable",
+   "HasSum"
+  ],
+  "decided_at": "2026-12-27T19:42:01Z"
  },
  {
   "id": "1806.03736",
   "title": "The distribution of sandpile groups of random regular graphs",
   "year": 2018,
   "field": "math.CO",
-  "status": "pending",
+  "status": "accepted",
   "topic": "graph",
-  "abstract": "We study the distribution of the sandpile group of random d-regular graphs. For the directed model, we prove that it follows the Cohen-Lenstra heuristics, that is, the limiting probability that the $p$-Sylow subgroup of the sandpile group is a given $p$-group $P$, is proportional to $|Aut(P)|^{-1}$. For finitely many primes, these events get independent in the limit. Similar results hold for undirected random regular graphs, where for odd primes the limiting distributions are the ones given by Clancy, Leake and Payne. This answers an open question of Frieze and Vu whether the adjacency matrix of a random regular graph is invertible with high probability. Note that for directed graphs this was recently proved by Huang. It also gives an alternate proof of a theorem of Backhausz and Szegedy.",
   "note": "请核对 v4 有向图定理 CohenlenstraD。固定 d≥3，Dₙ 由 d 个独立均匀随机置换的有向边合成，按删去末行末列的 Aₙ−dI 的行格定义沙堆群。给定互异素数 pᵢ 及有限阿贝尔 pᵢ 群 Gᵢ，相应 Sylow 子群直和同构于 ⊕Gᵢ 的概率趋于 ∏ᵢ(|Aut(Gᵢ)|⁻¹∏_{j≥1}(1−pᵢ^(−j)))。不要混入无向模型的奇偶条件。",
   "user": "lizaixi01",
   "issue": 10300,
-  "at": "2026-12-27T19:22:56Z"
+  "at": "2026-12-27T19:22:56Z",
+  "tries": 1,
+  "why": "该结论是严格证明的渐近概率恒等式，随机置换、行格商群、有限阿贝尔群、自同构基数和无穷乘积收敛均可在 Mathlib 中自包含定义，不依赖缺失的大块前置理论。",
+  "claim": "固定 d≥3，D_n 由 d 个独立均匀随机置换生成，Γ_n 为按 A_n−dI 删去末行末列的行格定义的沙堆群；对互异素数 p_i 与有限阿贝尔 p_i-群 G_i，当 n→∞ 时 ⊕_i Γ_{n,i}≅⊕_i G_i 的概率趋于 ∏_i(|Aut(G_i)|^{-1}∏_{j≥1}(1−p_i^{-j}))，其中 Γ_{n,i} 为 Γ_n 的 p_i-Sylow 子群。",
+  "mathlib": [
+   "Nat.Prime",
+   "Equiv.Perm",
+   "AddSubgroup.closure",
+   "Nat.card",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "Function.Injective",
+   "Set.range",
+   "Finite",
+   "AddCommGroup"
+  ],
+  "decided_at": "2026-12-27T19:42:02Z"
  },
  {
   "id": "2410.12758",
@@ -13304,12 +13331,16 @@
   "title": "Littlewood-Richardson semigroups",
   "year": 1997,
   "field": "math.CO",
-  "status": "pending",
+  "status": "rejected",
   "topic": "graph",
-  "abstract": "This note is an extended abstract of my talk at the workshop on Representation Theory and Symmetric Functions, MSRI, April 14, 1997. We discuss the problem of finding an explicit description of the semigroup $LR_r$ of triples of partitions of length $\\leq r$ such that the corresponding Littlewood-Richardson coefficient is non-zero. After discussing the history of the problem and previously known results, we suggest a new approach based on the ``polyhedral'' combinatorial expressions for the Littlewood-Richardson coefficients.",
   "note": "请核对 v1 定理 5 及式 (2)、(4)、(5)。对式 (2) 规定的三元组，系数 c 等于 Yᵣ 上满足三族尾和均非负、且三方向完整线和分别等于 lₛ、mₛ、nₛ 的整数族数目，其中 1≤s≤r−1。保留 Yᵣ 不含三个角点与尾和的方向。非负约束是对尾和，不能直接要求各坐标非负。",
   "user": "lizaixi01",
   "issue": 10301,
-  "at": "2026-12-27T19:23:10Z"
+  "at": "2026-12-27T19:23:10Z",
+  "tries": 1,
+  "why": "该文自述为1997年报告的扩展摘要，主要在综述历史后提出新研究思路，未给出严格证明的新主定理；定理5只是转引[BZ]的已知组合公式，候选命题仅形式化该转引结果，故不符合严格证明的确定主结论要求。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-27T19:42:02Z"
  }
 ]
