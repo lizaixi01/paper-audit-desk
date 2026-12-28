@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-28T09:28:13Z",
+  "last_checked": "2026-12-28T09:32:54Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-28T09:28:13Z",
+  "last_checked": "2026-12-28T09:32:54Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-28T09:28:14Z",
+  "last_checked": "2026-12-28T09:32:55Z",
   "pdf_failures": [
    403
   ]
@@ -16458,13 +16458,27 @@
   "title": "Activity Identification and Local Linear Convergence of Forward--Backward-type methods",
   "year": 2015,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "In this paper, we consider a class of Forward--Backward (FB) splitting methods that includes several variants (e.g. inertial schemes, FISTA) for minimizing the sum of two proper convex and lower semi-continuous functions, one of which has a Lipschitz continuous gradient, and the other is partly smooth relatively to a smooth active manifold $\\mathcal{M}$. We propose a unified framework, under which we show that, this class of FB-type algorithms (i) correctly identifies the active manifolds in a finite number of iterations (finite activity identification), and (ii) then enters a local linear convergence regime, which we characterize precisely in terms of the structure of the underlying active manifolds. For simpler problems involving polyhedral functions, we show finite termination. We also establish and explain why FISTA (with convergent sequences) locally oscillates and can be slower than FB. These results may have numerous applications including in signal/image processing, sparse recovery and machine learning. Indeed, the obtained results explain the typical behaviour that has been observed numerically for many problems in these fields such as the Lasso, the group Lasso, the fused Lasso and the nuclear norm regularization to name only a few.",
   "note": "请核对 v8 的定理 2.3。针对算法 1 及式 (2.4) 的分支条件，核对两步惯性参数、正的统一余量和步长。结论包括相邻迭代差的平方可和以及迭代点收敛到某个最小点。",
   "user": "lizaixi01",
   "issue": 10553,
-  "at": "2026-12-28T09:13:25Z"
+  "at": "2026-12-28T09:13:25Z",
+  "tries": 1,
+  "why": "定理2.3是严格确定性收敛结论；候选忠实给出算法1、近端算子、式(2.4)与结论，所需对象均可在Mathlib中自包含定义，不依赖缺失的大块理论。",
+  "claim": "在 F 凸且 ∇F 为 1/β-Lipschitz、R 为真凸下半连续、argmin(F+R) 非空、γ_k∈[ε,2β−ε] 下，若算法1的 a_k,b_k 满足式(2.4)且存在统一 τ>0，则 ∑‖x_k−x_{k−1}‖² 可和，且 x_k 收敛到某最小点。",
+  "mathlib": [
+   "EuclideanSpace",
+   "EReal",
+   "HasFDerivAt",
+   "innerSL",
+   "ConvexOn",
+   "Summable",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds"
+  ],
+  "decided_at": "2026-12-28T09:30:37Z"
  },
  {
   "id": "1802.04367",
@@ -16484,25 +16498,54 @@
   "title": "Modeling and Performance Analysis for Movable Antenna Enabled Wireless Communications",
   "year": 2022,
   "field": "cs.IT",
-  "status": "pending",
-  "topic": "code",
-  "abstract": "In this paper, we propose a novel antenna architecture called movable antenna (MA) to improve the performance of wireless communication systems. Different from conventional fixed-position antennas (FPAs) that undergo random wireless channel variation, the MAs with the capability of flexible movement can be deployed at positions with more favorable channel conditions to achieve higher spatial diversity gains. To characterize the general multi-path channel in a given region or field where the MAs are deployed, a field-response model is developed by leveraging the amplitude, phase, and angle of arrival/angle of departure (AoA/AoD) information on each of the multiple channel paths under the far-field condition. Based on this model, we then analyze the maximum channel gain achieved by a single receive MA as compared to its FPA counterpart in both deterministic and stochastic channels. First, in the deterministic channel case, we show the periodic behavior of the multi-path channel gain in a given spatial field, which can be exploited for analyzing the maximum channel gain of the MA. Next, in the case of stochastic channels, the expected value of an upper bound on the maximum channel gain of the MA in an infinitely large receive region is derived for different numbers of channel paths. The approximate cumulative distribution function (CDF) for the maximum channel gain is also obtained in closed form, which is useful to evaluate the outage probability of the MA system. Moreover, our results reveal that higher performance gains by the MA over the FPA can be acquired when the number of channel paths increases due to more pronounced small-scale fading effects in the spatial domain. Numerical examples are presented which validate our analytical results and demonstrate that the MA system can reap considerable performance gains over the conventional FPA systems with/without antenna selection (AS).",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对 v2 式 eq_channel_stamaxInfLB。针对文中的高斯信道和方形接收区域，核对最大信道增益期望的调和和下界，保留网格点数量的取整。明确距离大于半波长时的独立性是额外建模假设。",
   "user": "lizaixi01",
   "issue": 10555,
-  "at": "2026-12-28T09:13:43Z"
+  "at": "2026-12-28T09:13:43Z",
+  "tries": 1,
+  "why": "这是顺序统计量表示与区域最大值支配网格最大值的严格概率结论；指数增益与半波长外独立属建模前提，已列入 model，不涉及缺失数学理论。",
+  "claim": "方形区域内最大功率增益的期望不小于间距 λ/2 的 N_LB=⌊2A/λ+1⌋² 个独立 Exp(1/σ²) 网格增益最大值的期望，且后者等于 σ²∑_{k=1}^{N_LB}1/k。",
+  "mathlib": [
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Integrable",
+   "MeasureTheory.Measure.map",
+   "MeasureTheory.integral",
+   "Measurable",
+   "IsGreatest",
+   "Set.Icc",
+   "Finset.Icc",
+   "Nat.floor",
+   "Real.exp",
+   "ENNReal.ofReal"
+  ],
+  "model": "远场多径场响应模型；CSCG 信道使功率增益为指数分布，半波长网格信道独立，并将间距大于半波长视为独立是额外近似建模假设。",
+  "decided_at": "2026-12-28T09:30:38Z"
  },
  {
   "id": "1907.10864",
   "title": "Multicell MIMO Communications Relying on Intelligent Reflecting Surface",
   "year": 2019,
   "field": "eess.SP",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "Intelligent reflecting surfaces (IRSs) constitute a disruptive wireless communication technique capable of creating a controllable propagation environment. In this paper, we propose to invoke an IRS at the cell boundary of multiple cells to assist the downlink transmission to cell-edge users, whilst mitigating the inter-cell interference, which is a crucial issue in multicell communication systems. We aim for maximizing the weighted sum rate (WSR) of all users through jointly optimizing the active precoding matrices at the base stations (BSs) and the phase shifts at the IRS subject to each BS's power constraint and unit modulus constraint. Both the BSs and the users are equipped with multiple antennas, which enhances the spectral efficiency by exploiting the spatial multiplexing gain. Due to the non-convexity of the problem, we first reformulate it into an equivalent one, which is solved by using the block coordinate descent (BCD) algorithm, where the precoding matrices and phase shifts are alternately optimized. The optimal precoding matrices can be obtained in closed form, when fixing the phase shifts. A pair of efficient algorithms are proposed for solving the phase shift optimization problem, namely the Majorization-Minimization (MM) Algorithm and the Complex Circle Manifold (CCM) Method. Both algorithms are guaranteed to converge to at least locally optimal solutions. We also extend the proposed algorithms to the more general multiple-IRS and network MIMO scenarios. Finally, our simulation results confirm the advantages of introducing IRSs in enhancing the cell-edge user performance.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对 v4 的式 dwfohu、aswdewf 及其之前的优化问题。固定相移和接收、权重矩阵时，核对发射矩阵的伪逆表达式、功率可行性及互补松弛，区分矩阵奇异和正定的情形。",
   "user": "lizaixi01",
   "issue": 10556,
-  "at": "2026-12-28T09:14:05Z"
+  "at": "2026-12-28T09:14:05Z",
+  "tries": 1,
+  "why": "该结论是摘要明列的固定相移闭式最优预编码结果；有限维凸二次矩阵优化可由 PSD 谱分解、伪逆与 KKT/强对偶严格推出，候选覆盖 A_l+λ_l I 奇异与正定两种情形。",
+  "claim": "固定 IRS 相移及辅助矩阵 U、W 时，原加权 MSE 发射预编码凸问题存在 λ_l≥0 与 (A_l+λ_l I) 的 Moore–Penrose 伪逆 B_l，使 F_{l,k}=ω_{l,k}B_l H_{l,l,k}^H U_{l,k}W_{l,k} 满足功率约束、互补松弛且为全局最优。",
+  "mathlib": [
+   "Matrix.PosSemidef",
+   "Matrix.conjTranspose",
+   "Matrix.trace",
+   "Complex.normSq",
+   "Complex.re"
+  ],
+  "model": "多小区 MIMO 下行 IRS 信道模型；固定 IRS 相移及辅助接收/权重矩阵后，在各基站总发射功率约束下最小化加权 MSE。",
+  "decided_at": "2026-12-28T09:30:38Z"
  }
 ]
