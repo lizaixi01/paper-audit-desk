@@ -3191,6 +3191,84 @@ class SecondFidelity(unittest.TestCase):
         return ai_desk.second(self.s, 'A10.claim_1', fetch=lambda url: PAPER, ask=self.writer(replies), check=self.check,
                               check_sol=lambda *a: dict(ok=True), judge=judge or self.judge, **kw)
 
+    def test_cited_proof_survives_trimming_without_copying_locator_text(self):
+        text = 'a' * 31000 + '\n' + r"""The stated bound.
+\begin{proof}[Calculation]
+  Keep this 90\% statement % inline comment
+  and the next line.
+\end{proof}
+\begin{proof}An unrelated argument.\end{proof}
+\begin{proof}One more identity.\end{proof}"""
+        cite = r'The stated bound. \begin{proof}[Calculation] Keep this 90\% statement and the next line.'
+        trimmed = ai_desk._prune_paper(text, True, locators=[cite + '…One more identity.', 'invented line'])
+        self.assertIn(r'Keep this 90\% statement', trimmed)
+        self.assertIn('One more identity.', trimmed)
+        self.assertNotIn('An unrelated argument.', trimmed)
+        self.assertNotIn('invented line', trimmed)
+        self.assertEqual(trimmed.count('% [proof omitted]'), 1)
+        self.assertNotIn('Keep this', ai_desk._prune_paper(text, True))
+        self.assertEqual(text, ai_desk._prune_paper(text, False, locators=[cite]))
+
+    def test_ambiguous_or_missing_locator_does_not_choose_a_proof(self):
+        text = 'x' * 31000 + '\n' + r'\begin{proof}Repeated result here.\end{proof}' * 2
+        standard = ai_desk._prune_paper(text, True)
+        self.assertEqual(standard.count('% [proof omitted]'), 2)
+        self.assertEqual(ai_desk._prune_paper(text, True, locators=[None, '…', 'Repeated result here.', 'missing']), standard)
+
+    def test_single_and_staged_writers_and_fidelity_see_the_same_cited_proof(self):
+        import desk_draft
+        c = self.s['claims']['A10.claim_1']
+        c['original'] = 'This particular printed bound.'
+        text = 'x' * 31000 + '\n' + r"""\begin{proof}
+Context for just the target.
+This particular printed bound.
+\end{proof}
+\begin{proof}Unrelated text.\end{proof}"""
+        staged = desk_draft.prompt(self.s, c, text, 'codebuddy')
+        with mock.patch.object(ai_desk, 'paper_source', return_value=text):
+            r = self.second([self.GOOD])
+        self.assertTrue(r['ok'])
+        for prompt in (self.writes[0], self.checks[0], staged):
+            self.assertIn('Context for just the target.', prompt)
+            self.assertNotIn('Unrelated text.', prompt)
+            self.assertNotIn('SECRET_ORIGINAL', prompt)
+        self.assertIn('Unrelated text.', desk_draft.prompt(self.s, c, text, 'codebuddy', location='see page 2'))
+
+    def test_old_draft_key_cannot_claim_the_restored_context(self):
+        import desk_draft
+        c = self.s['claims']['A10.claim_1']
+        c['original'] = 'printed part inside proof'
+        text = 'x' * 31000 + r'\begin{proof}printed part inside proof\end{proof}'
+        with mock.patch.object(ai_desk, '_fold_proofs', return_value=ai_desk._prune_paper(text, True)):
+            old = desk_draft.encode(self.s, c, text, 'codebuddy', self.GOOD)
+        new = desk_draft.encode(self.s, c, text, 'codebuddy', self.GOOD)
+        self.assertNotEqual(old['key'], new['key'])
+        with mock.patch.object(lean_desk, 'load_duties', return_value={}):
+            with mock.patch.dict(os.environ, {desk_draft.VARIABLE: json.dumps([old])}):
+                self.assertIsNone(desk_draft.lookup(self.s, c, text))
+            with mock.patch.dict(os.environ, {desk_draft.VARIABLE: json.dumps([new])}):
+                self.assertEqual(desk_draft.lookup(self.s, c, text), new)
+
+    def test_batch_uses_the_union_of_its_cited_proofs(self):
+        self.s['claims']['A10.claim_1']['original'] = 'First result.'
+        self.s['claims']['A10.claim_2']['original'] = 'Second result.'
+        text = 'x' * 31000 + '\n' + r"""\begin{proof}First context. First result.\end{proof}
+\begin{proof}Second context. Second result.\end{proof}
+\begin{proof}Third context.\end{proof}"""
+        item = lambda k: self.GOOD.split('```json')[0].replace('```lean', f'```lean item_{k}')
+        batch = item(1) + item(2) + '```json\n{"originals":{"item_1":"First result.","item_2":"Second result."}}\n```'
+        with mock.patch.object(ai_desk, 'paper_source', return_value=text):
+            rows = ai_desk.second_batch(self.s, ['A10.claim_1', 'A10.claim_2'], ask=self.writer([batch]),
+                                        check=self.check, check_batch=self.check_batch,
+                                        check_sol=lambda *a: dict(ok=True), judge=self.judge)
+        self.assertEqual([r['ok'] for r in rows], [True, True])
+        self.assertEqual((len(self.writes), len(self.checks)), (1, 2))
+        for prompt in self.writes + self.checks:
+            self.assertIn('First context.', prompt)
+            self.assertIn('Second context.', prompt)
+            self.assertNotIn('Third context.', prompt)
+            self.assertNotIn('SECRET_ORIGINAL', prompt)
+
     def test_outage_still_verifies_one_staged_blind_draft_in_mixed_batch(self):
         import desk_draft
         c = self.s['claims']['A10.claim_1']

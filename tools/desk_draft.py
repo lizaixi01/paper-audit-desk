@@ -37,7 +37,7 @@ def prompt(s, c, paper, provider, *, location=''):
         label=c['label'], pid=c['paper'], version=f['version'],
         locator=str(c.get('original') or '')[:1500], feedback='',
         model=desk.model_hint(s, c['paper']) + desk.second_hint(str(c.get('second_hint') or '')),
-        paper=desk._prune_paper(paper, drop_proofs=not location))
+        paper=desk._prune_paper(paper, drop_proofs=not location, locators=[c.get('original')]))
     if location:
         base += '\n' + location
     return base + '\n' + (LEAN_GUIDE if provider == 'pirten' else OFFLINE_GUIDE)
