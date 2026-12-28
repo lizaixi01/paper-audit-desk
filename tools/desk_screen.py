@@ -101,7 +101,8 @@ def source_input(p, prompt, first, source_id, source, quotes, statement):
     import screen_evidence
     if not isinstance(first, dict) or first.get('kind') != 'screen' or not matches_review(p, prompt, first):
         raise ValueError('只可复查同一条待审推荐的初次原答')
-    if (not 1 <= len(statement.splitlines()) <= 30 or len(statement) > 12000
+    line_count = len(statement.splitlines())
+    if (not 1 <= line_count <= 30 or len(statement) > 12000
             or not re.search(r'(?m)^\s*(?:noncomputable\s+)?def\s+claim_1\s*:\s*Prop\s*:=', statement)
             or lean_check.guard(statement) or lean_check.attached(statement)):
         raise ValueError('请提供不超过 30 行且含 claim_1 命题的独立 Lean 陈述')
@@ -110,7 +111,10 @@ def source_input(p, prompt, first, source_id, source, quotes, statement):
     body = json.dumps(dict(source_id=source_id, quotes=quotes, statement=statement), ensure_ascii=False)
     if len(body) > 32000:
         raise ValueError('原文复查材料过长，请只保留必要的定义和结论')
-    return prompt + '\n\n' + SOURCE_RULES + '\n' + body, support
+    size_note = (f'候选文件实测 {line_count} 行，含导入和空行。请勿按显示折行估算。'
+                 '行数合规不代表定义完整。若认为补全后会超出 30 行，请在 why 指出缺少的具体定义或条件，'
+                 '区分候选稿的缺漏和论文本身的限制。')
+    return prompt + '\n\n' + SOURCE_RULES + size_note + '\n' + body, support
 
 
 def _sandbox_statement(statement):
@@ -141,6 +145,8 @@ def check_statement(statement, *, sandbox_on_transport_error=False):
             raise
         _sandbox_statement(statement)
         return 'lean_sandbox'
+    if isinstance(result, dict) and result.get('status') == 'timeout':
+        raise ValueError('MaxLean 检查候选陈述超时，未请求初筛')
     if (not isinstance(result, dict) or result.get('status') != 'ok' or result.get('fault')
             or result.get('errors') or any(type(result.get(k)) is not int or result[k] != 0
                                           for k in ('error_count', 'sorry_count'))):
