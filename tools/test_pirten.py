@@ -46,6 +46,45 @@ class PirtenTests(unittest.TestCase):
     def ask(self, fn=None, role='second', paper='fixture', version='v1'):
         return pirten.coding_asks([fn or (lambda p: desk.call('pirten', p))], role, paper, version)[0]
 
+    def test_observation_is_bound_to_one_authorized_dispatch(self):
+        project = 'equiv:2401.00001:v2'
+        sha = 'a' * 40
+        env = dict(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/main',
+                   GITHUB_ACTOR='owner', GITHUB_REPOSITORY_OWNER='owner', GITHUB_SHA=sha,
+                   GITHUB_RUN_NUMBER='65', GITHUB_RUN_ATTEMPT='1', PIRTEN_SHARD='0', PIRTEN_CHECKOUT=sha,
+                   PIRTEN_ENABLED=f'observe:65:{sha}:{project}', PIRTEN_PROJECT=project)
+        with patch.dict(os.environ, env, clear=True):
+            self.assertEqual(pirten.dispatch_mode(), 'observe')
+            with patch.dict(os.environ, PIRTEN_SLOTS='32'):
+                self.assertEqual(pirten.slots(), 1)
+            for key, value in dict(GITHUB_EVENT_NAME='schedule', GITHUB_ACTOR='collaborator',
+                                   GITHUB_REPOSITORY_OWNER='', GITHUB_RUN_ATTEMPT='2',
+                                   GITHUB_SHA='b' * 40, GITHUB_RUN_NUMBER='66', PIRTEN_CHECKOUT='b' * 40,
+                                   GITHUB_REF='refs/heads/feature', PIRTEN_LEAN_TOOLS='0',
+                                   PIRTEN_SHARD='1', PIRTEN_PROJECT=project[:-1]+'3').items():
+                with self.subTest(key=key), patch.dict(os.environ, {key: value}):
+                    self.assertEqual(pirten.dispatch_mode(), '')
+            for raw in ('', project + ',equiv:2401.00002:v2', 'second:2401.00001:v2',
+                        'hunt:2401.00001:v2', 'equiv:fixture:v2', project + ' ', project + ':x',
+                        'equiv:2401.00001:v0', 'equiv:2401.00001:*', project + '\nmode=project'):
+                with self.subTest(raw=raw), patch.dict(os.environ, PIRTEN_PROJECT=raw,
+                                                      PIRTEN_ENABLED=f'observe:65:{sha}:{raw}'):
+                    self.assertEqual(pirten.dispatch_mode(), '')
+
+    def test_manual_project_does_not_select_observation_credentials(self):
+        with patch.dict(os.environ, GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/main',
+                        GITHUB_RUN_ATTEMPT='1', PIRTEN_SHARD='0'):
+            for value in ('', '0', '1', 'observe', 'observe:65', 'PROJECT'):
+                with patch.dict(os.environ, PIRTEN_ENABLED=value):
+                    self.assertEqual(pirten.dispatch_mode(), '')
+            with patch.dict(os.environ, PIRTEN_ENABLED='project'):
+                self.assertEqual(pirten.dispatch_mode(), 'project')
+                for key, value in [('PIRTEN_LEAN_TOOLS', '0'), ('PIRTEN_PROJECT', ''),
+                                   ('PIRTEN_SHARD', '1'), ('GITHUB_EVENT_NAME', 'schedule'),
+                                   ('GITHUB_RUN_ATTEMPT', '2'), ('GITHUB_REF', 'refs/tags/main')]:
+                    with self.subTest(key=key), patch.dict(os.environ, {key: value}):
+                        self.assertEqual(pirten.dispatch_mode(), '')
+
     def test_parallel_project_selection_rejects_invalid_groups(self):
         a, b = 'equiv:2401.00001:v2', 'equiv:math/9206203:v1'
         with patch.dict(os.environ, PIRTEN_PROJECT=a + ', ' + b, PIRTEN_SLOTS='32'):

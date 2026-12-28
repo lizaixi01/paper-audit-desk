@@ -197,6 +197,29 @@ def requested_projects():
     return tuple(keys)
 
 
+def dispatch_mode():
+    """在安装客户端、提供凭据前检查 GitHub 本次手动派发。只返回固定名称。"""
+    env = os.environ
+    if (env.get('GITHUB_EVENT_NAME') != 'workflow_dispatch' or env.get('GITHUB_REF') != 'refs/heads/main'
+            or env.get('GITHUB_RUN_ATTEMPT') != '1' or env.get('PIRTEN_SHARD') != '0'
+            or env.get('PIRTEN_LEAN_TOOLS') == '0' or not requested_projects()):
+        return ''
+    enabled = env.get('PIRTEN_ENABLED')
+    if enabled == 'project':
+        return 'project'
+    # 单路观察需仓库所有者点名一个已冻结的等价项目。即使忘记关开关，下一轮和重跑也用不了。
+    project = env['PIRTEN_PROJECT']
+    run = env.get('GITHUB_RUN_NUMBER', '')
+    sha = env.get('GITHUB_SHA', '')
+    if (env.get('GITHUB_ACTOR') and env['GITHUB_ACTOR'] == env.get('GITHUB_REPOSITORY_OWNER')
+            and re.fullmatch(r'[1-9][0-9]*', run) and re.fullmatch(r'[0-9a-f]{40}', sha)
+            and env.get('PIRTEN_CHECKOUT') == sha
+            and re.fullmatch(r'equiv:(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+/[0-9]{7}):v[1-9][0-9]*', project)
+            and enabled == f'observe:{run}:{sha}:{project}'):
+        return 'observe'
+    return ''
+
+
 def slots():
     value = os.environ.get('PIRTEN_SLOTS', '').strip()
     if not re.fullmatch(r'[0-9]{1,3}', value):
