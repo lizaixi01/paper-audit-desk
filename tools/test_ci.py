@@ -234,6 +234,83 @@ class Add(unittest.TestCase):
             ci.correct_pending_note()
             save.assert_not_called()
 
+    @staticmethod
+    def atom(*ids):
+        entries = ''.join(f'''<entry><id>http://arxiv.org/abs/{i}v2</id>
+             <title>Study &amp; {i}</title><published>2017-03-04T08:00:00Z</published>
+             <summary>Full text of abstract {i}</summary>
+             <arxiv:primary_category term="math.CO"/></entry>''' for i in ids)
+        return (200, '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">'
+                     f'<totalResults>{len(ids)}</totalResults>{entries}</feed>')
+
+    def test_arxiv_busy_keeps_ticket_and_batches_by_id(self):
+        self.meta.stop()
+        with mock.patch.object(ci, '_get', return_value=(429, '')) as get:
+            self.assertIn('"screen": "waiting_metadata"', self.add('add 2501.00009', body='check claim 2'))
+            self.assertIn('"reason": "duplicate"', self.add('add 2501.00009'))
+            with mock.patch.dict(os.environ, ISSUE_TITLE='add 2501.00010', ISSUE_USER='v',
+                                 ISSUE_BODY='second', ISSUE_NUMBER='10'):
+                ci.add()
+            ci.retry_arxiv()
+            ci.retry_dois()
+            self.assertEqual(get.call_count, 1)
+        before = ci.load('proposals.json', [])
+        self.assertEqual([p['issue'] for p in before], [9, 10])
+        self.assertEqual(before[0]['metadata_retry_at'], before[1]['metadata_retry_at'])
+        with mock.patch.object(ci, 'now', return_value=before[0]['metadata_retry_at']), \
+                mock.patch.object(ci, '_get', return_value=self.atom('2501.00010', '2501.00009')) as get:
+            ci.retry_arxiv()
+            ci.retry_arxiv()
+            get.assert_called_once_with(ci.ARXIV_API + '2501.00009,2501.00010&max_results=2')
+        rows = ci.load('proposals.json', [])
+        for old, new in zip(before, rows, strict=True):
+            for key in ('issue', 'id', 'user', 'at', 'note'):
+                self.assertEqual(old[key], new[key])
+            self.assertEqual(new['title'], 'Study & ' + old['id'])
+            self.assertEqual((new['field'], new['year'], new['status']), ('math.CO', 2017, 'pending'))
+            self.assertNotIn('metadata_retry_at', new)
+        self.assertEqual(len(ci.load('tasks.json', [])), 1)
+
+    def test_arxiv_partial_batch_rechecks_missing_and_keeps_doi_separate(self):
+        def stub(i):
+            return dict(id=i, title='', status='waiting_metadata', at=ci.now(), metadata_retry_at=ci.now())
+        doi = dict(id='doi:10.1234/example', status='waiting_metadata', at=ci.now())
+        ci.save('proposals.json', [stub('2501.00009'), doi, stub('2501.00010')])
+        with mock.patch.object(ci, '_get', return_value=self.atom('2501.00010')), \
+                mock.patch.object(ci, 'in_deepmind', return_value=True):
+            ci.retry_arxiv()
+        left, untouched, rejected = ci.load('proposals.json', [])
+        self.assertEqual(untouched, doi)
+        self.assertEqual((rejected['status'], rejected['reason']), ('rejected', 'deepmind'))
+        self.assertEqual(left['status'], 'waiting_metadata')
+        with mock.patch.object(ci, 'now', return_value=left['metadata_retry_at']), \
+                mock.patch.object(ci, '_get', return_value=self.atom()) as get:
+            ci.retry_arxiv()
+            get.assert_called_once_with(ci.ARXIV_API + '2501.00009&max_results=1')
+        self.assertEqual(ci.load('proposals.json', [])[0]['reason'], 'not_found')
+
+    def test_arxiv_outage_retries_without_approving_or_replacing_rows(self):
+        self.meta.stop()
+        with mock.patch.object(ci, '_get', return_value=(0, 'timeout')):
+            self.assertIn('合批补取', self.add('add 2501.00009'))
+        for answer in ((429, ''), (503, ''), (200, '<html>oops</html>'), (200, '<feed>'), self.atom('2501.00012')):
+            with self.subTest(answer=answer[0]):
+                p, = ci.load('proposals.json', [])
+                p['metadata_retry_at'] = '2000-01-01T00:00:00Z'
+                ci.save('proposals.json', [p])
+                with mock.patch.object(ci, '_get', return_value=answer) as get:
+                    ci.retry_arxiv()
+                    ci.retry_arxiv()
+                    self.assertEqual(get.call_count, 1)
+                fresh, = ci.load('proposals.json', [])
+                self.assertGreater(fresh['metadata_retry_at'], ci.now())
+                self.assertEqual(fresh['status'], 'waiting_metadata')
+        ci.save('tasks.json', [dict(id='2501.00009', topic='nt')])
+        with mock.patch.object(ci, 'now', return_value=fresh['metadata_retry_at']), \
+                mock.patch.object(ci, '_get', return_value=self.atom('2501.00009')):
+            ci.retry_arxiv()
+        self.assertEqual(ci.load('proposals.json', [])[0]['reason'], 'duplicate')
+
     def test_new_paper_waits_in_proposals_not_in_pool(self):
         msg = self.add('add 2501.00009', body='高照省老师的论文，表 2 可疑')
         self.assertEqual(len(ci.load('tasks.json', [])), 1)          # 没进待领池

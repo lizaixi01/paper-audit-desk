@@ -924,22 +924,47 @@ def paper_version(pid, user, given=None):
     return latest_version(pid) or given
 
 
-def arxiv_meta(pid):
-    """arXiv 上的标题、主分类、年份；论文不存在返回 None。"""
-    code, text = _get(ARXIV_API + pid)
+class ArxivBusy(RuntimeError):
+    """可重试的接口故障，不能据此认定论文不存在。"""
+
+
+def arxiv_batch(ids):
+    """一次取一批题录。只按返回的论文编号匹配，不能依赖顺序或条数。"""
+    import xml.etree.ElementTree as ET
+    code, text = _get(ARXIV_API + ','.join(ids) + f'&max_results={len(ids)}')
     if code != 200:
-        raise RuntimeError(f'arXiv 暂时连不上（{code}）')
-    entries = re.findall(r'<entry>(.*?)</entry>', text, re.S)
-    if not entries or '<title>Error</title>' in entries[0]:
-        return None
-    e = entries[0]
-    title = re.sub(r'\s+', ' ', (re.search(r'<title>(.*?)</title>', e, re.S) or [None, ''])[1]).strip()
-    cat = (re.search(r'arxiv:primary_category[^>]*term="([^"]+)"', e) or [None, ''])[1]
-    year = (re.search(r'<published>(\d{4})', e) or [None, None])[1]
-    abstract = re.sub(r'\s+', ' ', (re.search(r'<summary>(.*?)</summary>', e, re.S) or [None, ''])[1]).strip()
-    doi = (re.search(r'<arxiv:doi[^>]*>\s*([^<\s]+)\s*</arxiv:doi>', e) or [None, None])[1]   # 作者在 arXiv 上填的正式版 DOI
-    return dict(title=title, field=cat, year=int(year) if year else None, abstract=abstract,
-                doi=norm_id(doi) if doi and _doi(doi) else None) if title else None
+        error = ArxivBusy if code in (0, 408, 429) or code >= 500 else RuntimeError
+        raise error(f'arXiv 暂时连不上（{code}）')
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as exc:
+        raise ArxivBusy('arXiv 题录不完整') from exc
+    if root.tag not in ('feed', '{http://www.w3.org/2005/Atom}feed'):
+        raise ArxivBusy('arXiv 没有返回题录')
+    found = {}
+    for entry in root.findall('{*}entry'):
+        def field(key):
+            return ' '.join(entry.findtext('{*}' + key, '').split())
+
+        link = re.fullmatch(r'https?://arxiv\.org/abs/(' + ARXIV_ID + r')(?:v[1-9]\d*)?', field('id'))
+        if not link or (pid := norm_id(link[1])) not in ids:
+            continue
+        title, abstract, published = field('title'), field('summary'), field('published')
+        category = entry.find('{*}primary_category')
+        cat = category.get('term') if category is not None else None
+        if not (title and abstract and cat and re.match(r'\d{4}-', published)):
+            continue
+        doi = field('doi')
+        found[pid] = dict(title=title, field=cat, year=int(published[:4]), abstract=abstract,
+                          doi=norm_id(doi) if _doi(doi) else None)
+    if not found and (root.findall('{*}entry') or root.findtext('{*}totalResults', '').strip() != '0'):
+        raise ArxivBusy('arXiv 返回的题录无法匹配')
+    return found
+
+
+def arxiv_meta(pid):
+    """只在有效的空查询结果下返回 None。"""
+    return arxiv_batch([pid]).get(pid)
 
 
 OPENALEX_WORK = ('https://api.openalex.org/works/doi:{doi}?select=doi,title,publication_year,type,primary_topic,'
@@ -1196,6 +1221,7 @@ def add_tag(text, status, **extra):
 
 
 DOI_WAIT = ('waiting_pdf', 'waiting_metadata')
+ARXIV_BACKOFF_DAYS = 15 / (24 * 60)  # 接口繁忙后，至少等 15 分钟再合批请求
 
 
 def is_owner_recommendation():
@@ -1261,7 +1287,8 @@ def add():
     props.append(row)
     save('proposals.json', props)
     if row['status'] in DOI_WAIT:
-        message = 'DOI 已登记，系统会自动补取题录和公开全文，暂不可领取。无需重复推荐。'
+        message = ('arXiv 题录暂时未取到。已登记，系统会合批补取，不用重复推荐。' if waiting_arxiv(row) else
+                   'DOI 已登记，系统会自动补取题录和公开全文，暂不可领取。无需重复推荐。')
         return say(add_tag(message, 'ok', paper=row['id'], screen=row['status'], message=message,
                            next=f'python3 desk.py status {row["issue"]} --json'), quiet=True)
     moved = f'这篇论文在 arXiv 上有版本，按 arXiv 编号 `{row["id"]}` 登记。\n\n' if is_doi(pid) and not is_doi(row['id']) else ''
@@ -1289,7 +1316,7 @@ def update_doi(p, row):
             p.pop(key, None)
 
 
-def prepare_proposal(pid, props, retry=False, hint=None, preferred=None, deadline=None):
+def prepare_proposal(pid, props, retry=False, hint=None, preferred=None, deadline=None, *, arxiv_rows=None):
     """初次推荐和补取全文走相同的来源、查重、arXiv 和 DeepMind 检查。只返回结果，不写入或回复。"""
     import screen
 
@@ -1305,7 +1332,7 @@ def prepare_proposal(pid, props, retry=False, hint=None, preferred=None, deadlin
             return reject(f'`{pid}` 已在论文池。用 `{check}` 查看当前可领取或可接力的任务。',
                            'rejected', paper=pid, reason='duplicate', next=check)
         waiting = next((p for p in props if p['id'] == pid and p.get('status') in DOI_WAIT), None)
-        if waiting and is_doi(asked):
+        if waiting and (is_doi(asked) or waiting_arxiv(waiting)):
             return reject(f'这篇已登记，原推荐 #{waiting["issue"]} 会自动重试。', 'rejected', paper=pid,
                           reason='duplicate', next=f'python3 desk.py status {waiting["issue"]} --json')
         if any(p['id'] == pid and p.get('status') == 'pending' for p in props):
@@ -1378,8 +1405,17 @@ def prepare_proposal(pid, props, retry=False, hint=None, preferred=None, deadlin
                 if state == 'waiting_pdf':
                     extra['pdf_failures'] = failures
     if not is_doi(pid):
+        # 同一轮限流后的新推荐跟随已有队列，不能逐篇再打接口，也不能推迟旧稿。
+        if not is_doi(asked) and arxiv_rows is None:
+            retry_at = min((p.get('metadata_retry_at') or now() for p in props if waiting_arxiv(p)), default=None)
+            if retry_at:
+                return dict(id=pid, title='', status='waiting_metadata', metadata_retry_at=retry_at)
         try:
-            meta = arxiv_meta(pid)
+            meta = arxiv_meta(pid) if arxiv_rows is None else arxiv_rows.get(pid)
+        except ArxivBusy as e:
+            if not is_doi(asked):
+                return dict(id=pid, title='', status='waiting_metadata', metadata_retry_at=later(ARXIV_BACKOFF_DAYS))
+            return reject(f'{e}，暂时不能确认对应的 arXiv 论文。', 'fault', paper=asked)
         except RuntimeError as e:
             return reject(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。', 'fault', paper=pid)
         if not meta:
@@ -1402,10 +1438,52 @@ def prepare_proposal(pid, props, retry=False, hint=None, preferred=None, deadlin
                 abstract=(meta.get('abstract') or '')[:3000], **extra)
 
 
+def waiting_arxiv(p):
+    return p.get('status') == 'waiting_metadata' and not is_doi(p['id'])
+
+
+def retry_arxiv():
+    """每轮只请求一批。整批故障统一退避，部分缺项下次单独确认。"""
+    props = load('proposals.json', [])
+    waiting = [p for p in props if waiting_arxiv(p)]
+    current = now()
+    due = sorted((p for p in waiting if p.get('metadata_retry_at', '') <= current),
+                 key=lambda p: (p.get('last_checked', ''), p['at']))
+    if not due:
+        return
+    batch = [due[0]] if due[0].get('check_alone') else [p for p in due if not p.get('check_alone')][:10]
+    try:
+        found = arxiv_batch([p['id'] for p in batch])
+    except RuntimeError:
+        retry_at = later(ARXIV_BACKOFF_DAYS)
+        for p in waiting:
+            p['metadata_retry_at'] = max(p.get('metadata_retry_at', ''), retry_at)
+        save('proposals.json', props)
+        return
+    deadline = time.monotonic() + 90
+    for p in batch:
+        if time.monotonic() >= deadline:
+            break
+        p['last_checked'] = now()
+        if p['id'] not in found and len(batch) > 1:
+            p.update(check_alone=True, metadata_retry_at=later(ARXIV_BACKOFF_DAYS))
+            continue
+        row = prepare_proposal(p['id'], [x for x in props if x is not p], arxiv_rows=found)
+        if row['status'] == 'rejected':
+            p.update(status='rejected', reason=row['reason'], why=row['why'], decided_at=now())
+        elif row['status'] == 'pending':
+            p.update(row)
+        else:
+            continue
+        p.pop('metadata_retry_at', None)
+        p.pop('check_alone', None)
+    save('proposals.json', props)
+
+
 def retry_dois(limit=3, budget=120):
     """每轮从最久没试的记录开始。保留原作者、时间和 issue，不重复消耗推荐额度。"""
     props = load('proposals.json', [])
-    waiting = sorted((p for p in props if p.get('status') in DOI_WAIT),
+    waiting = sorted((p for p in props if p.get('status') in DOI_WAIT and is_doi(p['id'])),
                      key=lambda p: p.get('last_checked', p['at']))
     deadline = time.monotonic() + budget
     for p in waiting[:limit]:
@@ -1895,6 +1973,7 @@ def expire():
         print('revived', revived)
     lean_desk.sync(st)
     print('released', gone)
+    retry_arxiv()
     retry_dois()
 
 
