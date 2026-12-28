@@ -326,7 +326,7 @@ def _mcp_verify_code(code, *, equiv_targets=(), frozen_modules=(), deadline=None
 
 _TOP_DECL_RE = re.compile(
     r'^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|unsafe|partial|local|scoped)\s+)*'
-    r'(?:import|open|variable|universe|set_option|def|abbrev|structure|class|inductive|theorem|lemma|'
+    r'(?:import|open|variable|universe|include|omit|set_option|def|abbrev|structure|class|inductive|theorem|lemma|'
     r'instance|axiom|opaque|example|namespace|end|section|mutual|notation|infix|infixl|infixr|prefix|'
     r'postfix|macro|syntax|attribute|deriving)\b'
 )
@@ -340,9 +340,10 @@ _NAMED_DECL_RE = re.compile(
 _CLAIM_DEF_RE = re.compile(
     r'^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*def\s+(claim_\d+)\b'
 )
-# 仅匹配独占一块的局部选项。全局选项、行内带命令的写法和有歧义的块原样保留。
-_SCOPED_OPTION_RE = re.compile(
+# 只移除独占一块的局部前缀。全局指令、行内带命令的写法和有歧义的块原样保留。
+_SCOPED_PREFIX_RE = re.compile(
     r'set_option[ \t]+[\w.]+[ \t]+(?:\w+|"(?:[^"\\\n]|\\.)*")[ \t]+in'
+    r"|(?:include|omit)(?:[ \t]+(?:[\w'.]+|\[[^\[\]\n]+\]))+[ \t]+in"
 )
 # 独占一行的派生列表属于前一个类型声明。独立命令 deriving instance ... for ... 仍须单独保留。
 _DERIVING_CLAUSE_RE = re.compile(r"deriving[ \t]+(?!instance\b)[\w.']+(?:[ \t]*,[ \t]*[\w.']+)*[ \t]*")
@@ -468,10 +469,10 @@ def strip_unused_proofs(text, extra_refs='', target_claims=None, prune_defs=Fals
                 ref_words.update(word_re.findall(blocks[i]))
                 del candidates[i]
                 changed = True
-    # set_option … in 只作用于紧随其后的命令。若删除该声明却留下前缀，
-    # 选项就会串到下一声明，或使 end 被当作局部命令。倒序处理连续的前缀。
+    # set_option、omit、include 末尾带 in 时只作用于下一条命令。若删除该声明却留下前缀，
+    # 指令就会影响下一声明，甚至把 variable 限制到局部作用域。倒序处理连续的前缀。
     for i in range(len(blocks) - 2, -1, -1):
-        if not kept[i + 1] and _SCOPED_OPTION_RE.fullmatch(blocks[i].strip()):
+        if not kept[i + 1] and _SCOPED_PREFIX_RE.fullmatch(blocks[i].strip()):
             kept[i] = False
     return '\n'.join(blocks[i] for i, ok in enumerate(kept) if ok)
 
