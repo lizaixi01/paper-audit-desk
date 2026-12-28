@@ -335,7 +335,7 @@ _PROOF_DECL_RE = re.compile(
 )
 _NAMED_DECL_RE = re.compile(
     r'^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|unsafe|partial|local|scoped)\s+)*'
-    r'(?:def|abbrev|structure|class|inductive|theorem|lemma)\s+([A-Za-z_][\w\'\.]*)'
+    r'(?P<kind>def|abbrev|structure|class|inductive|theorem|lemma)\s+(?P<name>[A-Za-z_][\w\'\.]*)'
 )
 _CLAIM_DEF_RE = re.compile(
     r'^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*def\s+(claim_\d+)\b'
@@ -344,6 +344,8 @@ _CLAIM_DEF_RE = re.compile(
 _SCOPED_OPTION_RE = re.compile(
     r'set_option[ \t]+[\w.]+[ \t]+(?:\w+|"(?:[^"\\\n]|\\.)*")[ \t]+in'
 )
+# 独占一行的派生列表属于前一个类型声明。独立命令 deriving instance ... for ... 仍须单独保留。
+_DERIVING_CLAUSE_RE = re.compile(r"deriving[ \t]+(?!instance\b)[\w.']+(?:[ \t]*,[ \t]*[\w.']+)*[ \t]*")
 
 
 _DEF_DECL_RE = re.compile(r'^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|unsafe|partial|local|scoped)\s+)*(?:def|abbrev)\b')
@@ -407,6 +409,10 @@ def strip_unused_proofs(text, extra_refs='', target_claims=None, prune_defs=Fals
     blocks, cur = [], []
     for line in lines:
         if line and not line[0].isspace() and _TOP_DECL_RE.match(line):
+            if (cur and _DERIVING_CLAUSE_RE.fullmatch(line) and (owner := _NAMED_DECL_RE.match(cur[0]))
+                    and owner['kind'] in ('structure', 'class', 'inductive')):
+                cur.append(line)
+                continue
             if cur:
                 blocks.append('\n'.join(cur))
             cur = [line]
@@ -425,7 +431,7 @@ def strip_unused_proofs(text, extra_refs='', target_claims=None, prune_defs=Fals
         if prune_defs and target_claims:
             nm_m = _NAMED_DECL_RE.match(s)
             if nm_m and not re.match(r'^@\[[^\]]*simp\b', s):
-                short = nm_m.group(1).split('.')[-1]
+                short = nm_m['name'].split('.')[-1]
                 if short in target_claims:
                     kept[i] = True
                 else:
