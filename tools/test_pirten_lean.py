@@ -161,6 +161,91 @@ class SessionTools(unittest.TestCase):
             check.assert_called_once()
             self.assertTrue(check.call_args.kwargs['maxlean'])
 
+    def test_cloud_timeout_still_leaves_time_to_check_the_same_proof(self):
+        src = 'import Mathlib\ntheorem solution : True := trivial'
+        recovery = dict(ok=True, fault=False, errors=[])
+        request = dict(method='tools/call', params=dict(name='equiv_check', arguments=dict(code=src)))
+        for turn, expected in [(900, 30), (40, 17.5)]:
+            with self.subTest(turn=turn), patch.dict(os.environ, LEAN_LSP='1'), \
+                    patch.object(time, 'time', return_value=1000) as clock:
+                verified = []
+                tools = bridge.LeanTools(self.client, 1000 + turn, 'A12.claim_7', on_verified=verified.append)
+
+                def check(*args, **kw):
+                    self.assertEqual(args, ('12s7', 'Audit.A12.claim_7 ↔ Audit.A12s7.claim_1',
+                                            src, ('Audit.A12', 'Audit.A12s7')))
+                    if kw.get('maxlean'):
+                        self.assertEqual(kw['deadline'], 1000 + expected)
+                        clock.return_value = kw['deadline']
+                        return dict(ok=False, fault=True, errors=['connection timeout'])
+                    self.assertTrue(kw['lsp_only'])
+                    self.assertEqual(kw['lsp_timeout'], min(22, 1000 + turn - 5 - clock.return_value))
+                    clock.return_value += kw['lsp_timeout']
+                    return recovery
+
+                with patch.object(bridge.lean_check, 'check_solution', side_effect=check) as run:
+                    result = tools.rpc(request)['result']
+                    self.assertEqual(json.loads(result['content'][0]['text'])['verdict'], 'passed')
+                    self.assertLessEqual(clock.return_value, min(tools.deadline - 5, 1052))
+                    self.assertEqual(tools.rpc(request)['result'], result)
+                    self.assertEqual(run.call_count, 2)
+                self.assertEqual(verified, [src])
+                self.assertEqual(tools.remaining, 5)
+                self.assertEqual(tools.calls['equiv_fallback'], 1)
+                self.assertEqual(tools.calls['equiv_fallback_checked'], 1)
+
+    def test_late_or_missing_backend_never_confirms_a_proof(self):
+        with patch.dict(os.environ, LEAN_LSP='1'), patch.object(time, 'time', return_value=1000) as clock:
+            verified = []
+            tools = bridge.LeanTools(self.client, 1020, 'A12.claim_7', on_verified=verified.append)
+            request = dict(method='tools/call', params=dict(name='equiv_check', arguments=dict(code='candidate')))
+
+            def late(*args, **kwargs):
+                clock.return_value = 1014
+                return dict(ok=False, fault=True, errors=['private upstream detail'])
+
+            with patch.object(bridge.lean_check, 'check_solution', side_effect=late) as run:
+                result = tools.rpc(request)['result']
+                self.assertEqual(json.loads(result['content'][0]['text'])['verdict'], 'unavailable')
+                self.assertNotIn('private', str(result))
+                run.assert_called_once()
+                request['params']['arguments']['code'] = 'different'
+                self.assertTrue(tools.rpc(request)['result']['isError'])
+                run.assert_called_once()
+            self.assertFalse(verified)
+            self.assertEqual(tools.remaining, 5)
+            self.assertNotIn('equiv_fallback', tools.calls)
+
+    def test_session_timeout_includes_the_local_backup_only_for_assigned_proofs(self):
+        for target, lsp, seconds in [('A12.claim_7', '1', 60), ('A12.claim_7', '0', 35), (None, '1', 35)]:
+            with patch.dict(os.environ, LEAN_LSP=lsp), bridge.session({}, 900, target) as (config, _):
+                self.assertIn(f'tool_timeout_sec = {seconds}\n', config)
+
+    def test_local_timeout_and_rejection_are_distinct(self):
+        unavailable = dict(ok=False, fault=True, errors=['private'])
+        for local, expected in [(unavailable, 'unavailable'),
+                                (dict(ok=False, fault=False, errors=['bad proof']), 'rejected')]:
+            with self.subTest(verdict=expected), patch.dict(os.environ, LEAN_LSP='1'), \
+                    patch.object(bridge.lean_check, 'check_solution', side_effect=[unavailable, local]):
+                tools = bridge.LeanTools(self.client, time.time() + 900, 'A12.claim_7')
+                req = dict(method='tools/call', params=dict(name='equiv_check', arguments=dict(code=CODE)))
+                result = tools.rpc(req)['result']
+                self.assertEqual(json.loads(result['content'][0]['text'])['verdict'], expected)
+                self.assertNotIn('private', str(result))
+                self.assertEqual(tools.calls['equiv_fallback'], 1)
+                self.assertEqual(tools.calls.get('equiv_fallback_checked', 0), int(expected == 'rejected'))
+
+    def test_queued_proof_cannot_restart_the_tool_clock(self):
+        with patch.dict(os.environ, LEAN_LSP='1'), patch.object(time, 'time', return_value=1000) as clock, \
+                patch.object(bridge.lean_check, 'check_solution') as check:
+            tools = bridge.LeanTools(self.client, 1900, 'A12.claim_7')
+            with patch.object(tools, 'lock') as lock:
+                lock.__enter__.side_effect = lambda: setattr(clock, 'return_value', 1054)
+                with self.assertRaises(ValueError):
+                    tools.invoke('equiv_check', dict(code=CODE))
+            check.assert_not_called()
+            self.assertEqual(tools.remaining, 6)
+
     def test_missing_lsp_never_enables_file_builds(self):
         with patch.dict(os.environ, LEAN_LSP='0'), patch.object(maxlean_mcp, 'available', return_value=False):
             tools = bridge.LeanTools(self.client, time.time() + 40, 'A12.claim_7')
