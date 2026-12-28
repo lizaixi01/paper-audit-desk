@@ -1093,6 +1093,35 @@ class Guard(unittest.TestCase):
         inline = 'set_option pp.all true in #check Nat\n'
         self.assertEqual(lean_check.strip_unused_proofs(start + inline + drop + end), start + inline + end)
 
+    def test_qualified_claim_does_not_pull_in_other_modules_namesake(self):
+        mods = ['Audit.A81', 'Audit.A81s17']
+        first = ('import Mathlib\nnamespace Audit.A81\n'
+                 'def helper (n : Nat) := n + 1\n'
+                 'def claim_1 : Prop := helper 0 = 1\n'
+                 'def claim_17 : Prop := True\nend Audit.A81\n')
+        other = ('import Mathlib\nnamespace Audit.A81s17\n'
+                 'def claim_1 : Prop := True\nend Audit.A81s17\n')
+        goal = 'Audit.A81.claim_17 ↔ Audit.A81s17.claim_1'
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = {m: Path(tmp) / (m + '.lean') for m in mods}
+            for name, src in zip(mods, [first, other]):
+                paths[name].write_text(src, encoding='utf-8')
+
+            def inline(extra=''):
+                return lean_check._inline_audit_blocks(
+                    mods, extra_refs=goal + '\n' + extra,
+                    target_by_mod=lean_check._target_claims_by_module(mods, goal))
+
+            with mock.patch.object(lean_check, 'module_path', side_effect=paths.__getitem__):
+                body = inline()
+                self.assertEqual(body.count('def claim_1 :'), 1)
+                self.assertIn('def claim_17 : Prop := True', body)
+                self.assertNotIn('def helper', body)
+                for ref in ('claim_1', 'Audit.A81.claim_1'):
+                    self.assertIn('def helper', inline(ref))
+                paths[mods[0]].write_text(first.replace(':= True', ':= claim_1'), encoding='utf-8')
+                self.assertIn('def helper', inline())
+
     def test_pruning_deriving_follows_its_type(self):
         start = 'namespace Audit.A80\n'
         keep = ('inductive Choice where\n| x | y\nderiving DecidableEq\n'
