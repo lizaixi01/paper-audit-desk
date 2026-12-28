@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-28T01:08:16Z",
+  "last_checked": "2026-12-28T01:12:14Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-28T01:08:18Z",
+  "last_checked": "2026-12-28T01:12:15Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-28T01:08:18Z",
+  "last_checked": "2026-12-28T01:12:15Z",
   "pdf_failures": [
    403
   ]
@@ -14587,13 +14587,34 @@
   "title": "Inverse Optimization with Noisy Data",
   "year": 2015,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "Inverse optimization refers to the inference of unknown parameters of an optimization problem based on knowledge of its optimal solutions. This paper considers inverse optimization in the setting where measurements of the optimal solutions of a convex optimization problem are corrupted by noise. We first provide a formulation for inverse optimization and prove it to be NP-hard. In contrast to existing methods, we show that the parameter estimates produced by our formulation are statistically consistent. Our approach involves combining a new duality-based reformulation for bilevel programs with a regularization scheme that smooths discontinuities in the formulation. Using epi-convergence theory, we show the regularization parameter can be adjusted to approximate the original inverse optimization problem to arbitrary accuracy, which we use to prove our consistency results. Next, we propose two solution algorithms based on our duality-based formulation. The first is an enumeration algorithm that is applicable to settings where the dimensionality of the parameter space is modest, and the second is a semiparametric approach that combines nonparametric statistics with a modified version of our formulation. These numerical algorithms are shown to maintain the statistical consistency of the underlying formulation. Lastly, using both synthetic and real data, we demonstrate that our approach performs competitively when compared with existing heuristics.",
   "note": "请审 v4 的 theorem:wrc。在 A1、A2、R1、R2 下固定 ε>0，若估计量依概率近似最优于 R-IOP-SAA，则 Q(θ̂ₙ; ε) 依概率趋向 Θ 上 Q(·; ε) 的最小值。请分清目标值收敛与参数一致性。",
   "user": "lizaixi01",
   "issue": 10445,
-  "at": "2026-12-28T00:48:03Z"
+  "at": "2026-12-28T00:48:03Z",
+  "tries": 1,
+  "why": "该定理是确定性的概率与优化收敛结论，核心对象均可用Mathlib的测度、积分、凸性、闭集与依概率收敛定义忠实表达；候选命题保留全部假设，只断言目标值收敛而非参数一致性。",
+  "claim": "在A1、A2、R1、R2下，对固定ε>0，若θ̂ₙ依概率近于最小化正则化样本平均风险Qₙ(·;ε)，则Q(θ̂ₙ;ε)依概率收敛到min_{θ∈Θ}Q(θ;ε)。",
+  "mathlib": [
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Measure.map",
+   "MeasureTheory.Measure.pi",
+   "MeasureTheory.integral",
+   "Measurable",
+   "Continuous",
+   "ConvexOn",
+   "Convex",
+   "IsClosed",
+   "interior",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "Finset.sum",
+   "Finset.univ"
+  ],
+  "decided_at": "2026-12-28T01:10:56Z"
  },
  {
   "id": "1408.4266",
@@ -14629,13 +14650,29 @@
   "title": "A primal-dual hybrid gradient method for non-linear operators with applications to MRI",
   "year": 2013,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We study the solution of minimax problems $\\min_x \\max_y G(x) + \\langle K(x),y\\rangle - F^*(y)$ in finite-dimensional Hilbert spaces. The functionals $G$ and $F^*$ we assume to be convex, but the operator $K$ we allow to be non-linear. We formulate a natural extension of the modified primal-dual hybrid gradient method (PDHGM), originally for linear $K$, due to Chambolle and Pock. We prove the local convergence of the method, provided various technical conditions are satisfied. These include in particular the Aubin property of the inverse a monotone operator at the solution. Of particular interest to us is the case arising from reformulation of regularisation problems $\\min_x \\|f-T(x)\\|^2/2 + αR(x)$ with the operator $T$ non-linear. For such problems, we show that our general local convergence result holds when the noise level of the data $f$ is low, and the regularisation parameter $α$ is correspondingly small. We verify the numerical performance of the method by applying it to problems from magnetic resonance imaging (MRI) in chemical engineering and medicine. The specific applications are in diffusion tensor imaging (DTI) and MR velocity imaging. These numerical studies show very promising performance.",
   "note": "请审 v2 的 thm:conv-idea。K 连续可微，M 有一致正上下界，迭代满足带扰动的近端更新，扰动趋零，且对一列参考点有文中 ζ>0 的下降估计。作者据此推出迭代收敛至满足 nl-oc 的解。请核对参考点是否可随步数改变，以及两侧度量的下标。",
   "user": "lizaixi01",
   "issue": 10447,
-  "at": "2026-12-28T00:48:24Z"
+  "at": "2026-12-28T00:48:24Z",
+  "tries": 1,
+  "why": "候选命题保留了论文 thm:conv-idea 的有限维 Hilbert 空间、凸真下半连续、K∈C¹、τ,σ>0、一致度量界、ν^i→0、可变参考点及 M_i 与 M_{i+1} 下标，结论为收敛到 nl-oc 解；所需定义均可由 Mathlib 基础对象自包含写出。",
+  "claim": "设 X,Y 为有限维实 Hilbert 空间，G、F* 凸真下半连续，K∈C¹；若 τ,σ>0、各迭代点处线性化矩阵 M_i 一致正定有界、扰动 ν^i→0，且带扰动近端更新序列存在参考点 û^i 满足 ||u^i-û^i||_{M_i} ≥ ζ||u^{i+1}-u^i||_{M_i}+||u^{i+1}-û^{i+1}||_{M_{i+1}}（ζ>0），则 u^i 收敛到满足 -K'(x)^*y∈∂G(x)、K(x)∈∂F*(y) 的解。",
+  "mathlib": [
+   "InnerProductSpace",
+   "FiniteDimensional",
+   "Convex",
+   "IsClosed",
+   "ContDiff",
+   "fderiv",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "WithTop",
+   "Real.sqrt",
+   "ContinuousLinearMap"
+  ],
+  "decided_at": "2026-12-28T01:10:56Z"
  },
  {
   "id": "1803.01401",
@@ -14668,25 +14705,53 @@
   "title": "Joint Spatial Division and Multiplexing",
   "year": 2012,
   "field": "cs.IT",
-  "status": "pending",
-  "topic": "code",
-  "abstract": "We propose Joint Spatial Division and Multiplexing (JSDM), an approach to multiuser MIMO downlink that exploits the structure of the correlation of the channel vectors in order to allow for a large number of antennas at the base station while requiring reduced-dimensional Channel State Information at the Transmitter (CSIT). This allows for significant savings both in the downlink training and in the CSIT feedback from the user terminals to the base station, thus making the use of a large number of base station antennas potentially suitable also for Frequency Division Duplexing (FDD) systems, for which uplink/downlink channel reciprocity cannot be exploited. JSDM forms the multiuser MIMO downlink precoder by concatenating a pre-beamforming matrix, which depends only on the channel second-order statistics, with a classical multiuser precoder, based on the instantaneous knowledge of the resulting reduced dimensional effective channels. We prove a simple condition under which JSDM incurs no loss of optimality with respect to the full CSIT case. For linear uniformly spaced arrays, we show that such condition is closely approached when the number of antennas is large. For this case, we use Szego asymptotic theory of large Toeplitz matrices to design a DFT-based pre-beamforming scheme requiring only coarse information about the users angles of arrival and angular spread. Finally, we extend these ideas to the case of a two-dimensional base station antenna array, with 3-dimensional beamforming, including multiple beams in the elevation angle direction. We provide guidelines for the pre-beamforming optimization and calculate the system spectral efficiency under proportional fairness and maxmin fairness criteria, showing extremely attractive performance. Our numerical results are obtained via an asymptotic random matrix theory tool known as deterministic equivalent approximation.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请审 v2 的 simple-opt。各组协方差特征子空间按文中方式拼接后列正交归一时，采用分组处理 PGP 的 JSDM 与对应全 CSIT 下行 MU-MIMO 在相同总功率约束下有相同和容量。请核对 tall unitary 的方向、信道分块和优化域。",
   "user": "lizaixi01",
   "issue": 10450,
-  "at": "2026-12-28T00:48:55Z"
+  "at": "2026-12-28T00:48:55Z",
+  "tries": 1,
+  "why": "simple-opt 的证明归结为列空间两两正交时的行列式恒等式 det(I_M+ΣU_gB_gU_gᴴ)=∏det(I_{r_g}+B_g)，取 B_g=A_gS_gA_gᴴ；候选把 Λ^{1/2}W 一般化为任意 A_g，tall unitary 方向、信道分块和总功率约束均与原文一致。",
+  "claim": "当各群 U_g 列正交归一并两两正交时，对任意 A_g，在 S_g 对角半正定且 Σ_g tr(S_g)≤P 下，sup log det(I_M+Σ_g U_gA_gS_gA_gᴴU_gᴴ)=sup Σ_g log det(I_{r_g}+A_gS_gA_gᴴ)。",
+  "mathlib": [
+   "Matrix.det",
+   "Matrix.trace",
+   "Matrix.conjTranspose",
+   "Complex.re",
+   "Real.log"
+  ],
+  "model": "复基带高斯多用户MIMO下行信道；单天线用户，信道按 h_{g_k}=U_gΛ_g^{1/2}w_{g_k} 分解且 w∼CN(0,I)，理想CSIT、总功率约束，并以MAC-BC对偶给出和容量。",
+  "decided_at": "2026-12-28T01:10:56Z"
  },
  {
   "id": "2005.11561",
   "title": "Fluid Antenna Systems",
   "year": 2020,
   "field": "cs.IT",
-  "status": "pending",
-  "topic": "code",
-  "abstract": "Over the past decades, multiple antenna technologies have appeared in many different forms, most notably as multiple-input multiple-output (MIMO), to transform wireless communications for extraordinary diversity and multiplexing gains. The variety of technologies has been based on placing a number of antennas at fixed locations which dictates the fundamental limit on the achievable performance. By contrast, this paper envisages the scenario where the physical position of an antenna can be switched freely to one of the N positions over a fixed-length line space to pick up the strongest signal in the manner of traditional selection combining. We refer to this system as a fluid antenna system (FAS) for tremendous flexibility in its possible shape and position. The aim of this paper is to study the achievable performance of a single-antenna FAS system with a fixed length and N in arbitrarily correlated Rayleigh fading channels. Our contributions include exact and approximate closed-form expressions for the outage probability of FAS. We also derive an upper bound for the outage probability, from which it is shown that a single-antenna FAS given any arbitrarily small space can outperform an L-antenna maximum ratio combining (MRC) system if N is large enough. Our analysis also reveals the minimum required size of the FAS, and how large N is considered enough for the FAS to surpass MRC.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请审 v1 的 th:fas-mrc。固定门限和平均信噪比、阵列物理尺寸固定，作者称各 |μₖ|≠1 时 N 趋于无穷可使中断概率任意小。请核对原文端口位置与相关系数模型是否足以使乘积上界趋零，区分逐项小于 1 和整体极限。",
   "user": "lizaixi01",
   "issue": 10451,
-  "at": "2026-12-28T00:49:14Z"
+  "at": "2026-12-28T00:49:14Z",
+  "tries": 1,
+  "why": "候选与 th:fas-mrc 的固定 γ、Γ、W 及 N→∞ 量词一致；Bessel/Marcum Q 可在30行内用级数和区间积分定义。原证明只说逐项<1并不充分，但 k≈N 的 O(N) 个端口有统一 |μ|<1 间隙，故乘积上界指数趋零。",
+  "claim": "对任意 γ_th≥0、Γ>0、W>0，若所有端口均有 |μ_k|≠1，则当 N→∞ 时 FAS 的中断概率 p_out(γ_th) 收敛到 0（即 ∀ε>0，充分大 N 时 |p_out|<ε）。",
+  "mathlib": [
+   "Real.pi",
+   "Real.exp",
+   "Real.sqrt",
+   "Nat.factorial",
+   "MeasureTheory.integral",
+   "MeasureTheory.Measure.restrict",
+   "MeasureTheory.volume",
+   "Set.Ioi",
+   "Set.Ioo",
+   "Finset.Icc",
+   "Finset.prod"
+  ],
+  "model": "固定孔径 Wλ 上 N 个等距理想点端口；按原文简化瑞利信道模型取 μ_k=J_0(2π(k−1)W/(N−1))，中断概率由 Marcum Q_1 条件积分给出。",
+  "decided_at": "2026-12-28T01:10:57Z"
  }
 ]
