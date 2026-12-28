@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-28T02:29:21Z",
+  "last_checked": "2026-12-28T02:33:36Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-28T02:29:22Z",
+  "last_checked": "2026-12-28T02:33:37Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-28T02:29:22Z",
+  "last_checked": "2026-12-28T02:33:38Z",
   "pdf_failures": [
    403
   ]
@@ -15290,13 +15290,28 @@
   "title": "An Optimal Design for Universal Multiport Interferometers",
   "year": 2016,
   "field": "physics.optics",
-  "status": "pending",
-  "topic": "phys",
-  "abstract": "Universal multiport interferometers, which can be programmed to implement any linear transformation between multiple channels, are emerging as a powerful tool for both classical and quantum photonics. These interferometers are typically composed of a regular mesh of beam splitters and phase shifters, allowing for straightforward fabrication using integrated photonic architectures and ready scalability. The current, standard design for universal multiport interferometers is based on work by Reck et al (Phys. Rev. Lett. 73, 58, 1994). We demonstrate a new design for universal multiport interferometers based on an alternative arrangement of beam splitters and phase shifters, which outperforms that by Reck et al. Our design occupies half the physical footprint of the Reck design and is significantly more robust to optical losses.",
+  "status": "accepted",
+  "topic": "nt",
   "note": "请审 v2 的酉矩阵分解公式 generaldecompose。给定 N 阶酉矩阵，核对文中矩形干涉网络按指定次序相乘的两模变换能否与左侧对角相位矩阵组合得到原矩阵。注意形如 T 的相位、层次顺序和对角元模长。",
   "user": "lizaixi01",
   "issue": 10474,
-  "at": "2026-12-28T02:12:53Z"
+  "at": "2026-12-28T02:12:53Z",
+  "tries": 1,
+  "why": "核对相邻模式上的二阶复矩阵、乘积顺序和左侧对角相位矩阵即可。该等式只讨论酉矩阵的分解，器件损耗的实验结论另行考察。",
+  "claim": "对任意 N 阶酉矩阵 U（N≥1），存在对角元模长为 1 的对角矩阵 D 及 N(N−1)/2 个相邻两模酉变换 T，使 U=D∏T。各变换的角度 θ∈[0,π/2]，相位 φ∈[0,2π]。乘积按文中矩形网络分解算法确定的次序排列。",
+  "mathlib": [
+   "Matrix",
+   "Matrix.diagonal",
+   "Matrix.conjTranspose",
+   "Matrix.det",
+   "Complex",
+   "Complex.exp",
+   "Complex.normSq",
+   "Real.cos",
+   "Real.sin",
+   "Finset.prod"
+  ],
+  "decided_at": "2026-12-28T02:31:58Z"
  },
  {
   "id": "1201.0175",
@@ -15329,39 +15344,90 @@
   "title": "The dynamics of message passing on dense graphs, with applications to compressed sensing",
   "year": 2010,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "code",
-  "abstract": "Approximate message passing algorithms proved to be extremely effective in reconstructing sparse signals from a small number of incoherent linear measurements. Extensive numerical experiments further showed that their dynamics is accurately tracked by a simple one-dimensional iteration termed state evolution. In this paper we provide the first rigorous foundation to state evolution. We prove that indeed it holds asymptotically in the large system limit for sensing matrices with independent and identically distributed gaussian entries. While our focus is on message passing algorithms for compressed sensing, the analysis extends beyond this setting, to a general class of algorithms on dense graphs. In this context, state evolution plays the role that density evolution has for sparse graphs. The proof technique is fundamentally different from the standard approach to density evolution, in that it copes with large number of short loops in the underlying factor graph. It relies instead on a conditioning technique recently developed by Erwin Bolthausen in the context of spin glass theory.",
   "note": "请审 v4 的 thm:main。测量矩阵独立高斯、n/N→δ>0，信号经验分布弱收敛且给定矩收敛，噪声满足文中独立同分布与矩条件。请按状态演化递推核对固定迭代步 t 时 k 阶伪 Lipschitz 测试函数的经验平均几乎必然趋于指定标量高斯模型期望。",
   "user": "lizaixi01",
   "issue": 10477,
-  "at": "2026-12-28T02:13:14Z"
+  "at": "2026-12-28T02:13:14Z",
+  "tries": 1,
+  "why": "这是严格的概率极限定理；AMP 递推、状态演化与伪 Lipschitz 条件可用 Mathlib 的测度、独立性、高斯分布、积分和导数等基础定义自包含写出，不依赖缺失的大块理论。",
+  "claim": "在 A 为 i.i.d. N(0,1/n) 且 n/N→δ>0、信号与噪声满足 2k-2 阶矩条件时，AMP 的固定步迭代对任意 k 阶伪 Lipschitz ψ 满足 (1/N)∑ψ(x_i^{t+1},x_{0,i}) 几乎必然趋于 Eψ(η_t(X0+τ_tZ),X0)，其中 τ_0²=σ²+E X0²/δ、τ_{t+1}²=σ²+δ^{-1}E(η_t(X0+τ_tZ)-X0)²。",
+  "mathlib": [
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Integrable",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "BoundedContinuousFunction",
+   "ProbabilityTheory.gaussianReal",
+   "ProbabilityTheory.iIndepFun",
+   "MeasureTheory.Measure.map",
+   "EuclideanSpace",
+   "deriv",
+   "Real.sqrt",
+   "Real.toNNReal"
+  ],
+  "decided_at": "2026-12-28T02:31:58Z"
  },
  {
   "id": "1312.2139",
   "title": "Optimal rates for zero-order convex optimization: the power of two function evaluations",
   "year": 2013,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We consider derivative-free algorithms for stochastic and non-stochastic convex optimization problems that use only function values rather than gradients. Focusing on non-asymptotic bounds on convergence rates, we show that if pairs of function values are available, algorithms for $d$-dimensional optimization that use gradient estimates based on random perturbations suffer a factor of at most $\\sqrt{d}$ in convergence rate over traditional stochastic gradient methods. We establish such results for both smooth and non-smooth cases, sharpening previous analyses that suggested a worse dimension dependence, and extend our results to the case of multiple ($m \\ge 2$) evaluations. We complement our algorithmic development with information-theoretic lower bounds on the minimax convergence rate of such problems, establishing the sharpness of our achievable results up to constant (sometimes logarithmic) factors.",
   "note": "请审 v2 的 theorem:main-convergence。按正文五组假设、梯度估计器、镜像下降步长及扰动大小，核实迭代平均点的期望次优值上界，区分主项、1/T 项和 log(2T)/T 项，保留维度函数和两种参数的系数。",
   "user": "lizaixi01",
   "issue": 10478,
-  "at": "2026-12-28T02:13:27Z"
+  "at": "2026-12-28T02:13:27Z",
+  "tries": 1,
+  "why": "该非渐近收敛上界是有限维凸优化的严格数学定理，候选命题保留了五组假设、独立性、镜像下降更新、步长与扰动大小以及三项界，所用对象均可由 Mathlib 的测度积分、凸性和梯度定义表达。",
+  "claim": "在五组假设下，采用两点随机梯度估计和 α_t=αR/(2G√(M(d)t))、ε_t=εG√M(d)/(L(ρ)Zt) 的镜像下降，其平均迭代满足 E[f(θ̄_T)-f(θ*)] ≤ 2RG√M(d)max(α,α⁻¹)/√T + αε²RG√M(d)/T + εRG√M(d)log(2T)/T。",
+  "mathlib": [
+   "EuclideanSpace",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Integrable",
+   "ProbabilityTheory.iIndepFun",
+   "HasGradientAt",
+   "IsCompact",
+   "Convex",
+   "Real.sqrt",
+   "Real.log",
+   "Finset.Icc",
+   "inner",
+   "sSup"
+  ],
+  "decided_at": "2026-12-28T02:31:58Z"
  },
  {
   "id": "1802.05242",
   "title": "Interference Cancellation and Iterative Detection for Orthogonal Time Frequency Space Modulation",
   "year": 2018,
   "field": "cs.IT",
-  "status": "pending",
-  "topic": "code",
-  "abstract": "The recently proposed orthogonal time frequency space (OTFS) modulation technique was shown to provide significant error performance advantages over orthogonal frequency division multiplexing (OFDM) in Doppler channels. In this paper, we derive the explicit input-output relation describing OTFS modulation and demodulation (mod/demod) for delay-Doppler channels. We analyze the interferences and develop a novel low-complexity yet efficient message passing (MP) algorithm for joint interference cancellation (IC) and symbol detection. The proposed MP algorithm can effectively compensate for a wide range of channel Doppler spreads.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请审 v2 的 Theorem1。按 OTFS 发射、接收脉冲及信道模型，核对时频域输出的双重有限和以及系数 H 的延迟和多普勒双重积分，特别是交叉模糊函数两个平移参数及指数相位中的 n′ 和 m′。",
   "user": "lizaixi01",
   "issue": 10479,
-  "at": "2026-12-28T02:13:45Z"
+  "at": "2026-12-28T02:13:45Z",
+  "tries": 1,
+  "why": "在给定可积性假设下，将 r(t) 与 Y[n,m] 展开为有限和并作平移换元，利用 A 定义中的 e^{−j2πf(t′−t)} 吸收相位即得 H 的每一项；求和次序、下标与相位均与 Theorem 1 一致。候选按论文的 P 径 δ 信道将 H 的双重积分化为有限和，属原模型特化。",
+  "claim": "对无噪 P 径 OTFS 信道，匹配滤波时频采样满足 Y[n,m]=Σ_{n',m'}H_{n,m}[n',m']X[n',m']，其中 H_{n,m}[n',m']=Σ_i h_i A_{g_rx,g_tx}((n−n')T−τ_i,(m−m')Δf−ν_i)e^{j2π(ν_i+m'Δf)((n−n')T−τ_i)}e^{j2πν_i n'T}。",
+  "mathlib": [
+   "MeasureTheory.Integrable",
+   "MeasureTheory.integral",
+   "MeasureTheory.volume",
+   "MeasureTheory.Measure",
+   "Complex.exp",
+   "Complex.I",
+   "Real.pi",
+   "Finset.univ",
+   "Finset.sum",
+   "Star.star"
+  ],
+  "model": "OTFS 发射/接收脉冲成形与匹配滤波时频采样；无噪 P 径延迟-多普勒信道 h(τ,ν)=Σ_i h_iδ(τ−τ_i)δ(ν−ν_i)，Δf=1/T。",
+  "decided_at": "2026-12-28T02:31:58Z"
  },
  {
   "id": "1111.5280",
