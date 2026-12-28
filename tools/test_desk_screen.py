@@ -182,6 +182,13 @@ class PreparedScreens(unittest.TestCase):
             run.assert_called_once()
             verify.assert_called_once()
 
+    def test_source_input_rejects_hidden_theorem_in_tex(self):
+        for source in (r'\begin{comment} Source theorem \end{comment}',
+                       r'\end{document} Source theorem', r'\iffalse Source theorem \fi'):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, '正文'):
+                screen.source_input(self.p, desk.screen_prompt(self.p), self.row, '2601.00005v2',
+                                    source, ['Source theorem'], 'import Mathlib\ndef claim_1 : Prop := 1 < 2')
+
     def test_source_rejection_needs_an_explicit_paper_decision(self):
         prompt = desk.screen_prompt(self.p)
         _, support = screen.source_input(self.p, prompt, self.row, '2601.00005v2', 'Source theorem',

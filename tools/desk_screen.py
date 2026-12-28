@@ -105,7 +105,7 @@ def source_input(p, prompt, first, source_id, source, quotes, statement):
             or not re.search(r'(?m)^\s*(?:noncomputable\s+)?def\s+claim_1\s*:\s*Prop\s*:=', statement)
             or lean_check.guard(statement) or lean_check.attached(statement)):
         raise ValueError('请提供不超过 30 行且含 claim_1 命题的独立 Lean 陈述')
-    support = screen_evidence.locate(p['id'], source_id, source, quotes)
+    support = screen_evidence.locate(p['id'], source_id, source, quotes, check_body=True)
     support.update(first_sha256=digest(first), statement_sha256=hashlib.sha256(statement.encode()).hexdigest())
     body = json.dumps(dict(source_id=source_id, quotes=quotes, statement=statement), ensure_ascii=False)
     if len(body) > 32000:

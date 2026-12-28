@@ -218,6 +218,22 @@ class Add(unittest.TestCase):
             ci.add()
         return (ci.ROOT / 'comment.md').read_text(encoding='utf-8')
 
+    def test_correct_only_original_pending_note_once(self):
+        original = dict(issue=10481, id='1310.0425', user='lizaixi01', status='pending', at='2026-12-28T02:13:57Z',
+                        note='请审 v2 的 thm:int_manifold。按文中完备无边界子流形的维数、体积、截面曲率与单射半径限制定义候选类。核实独立样本量达到含 U_int 和四次对数的指定阈值时，经验风险极小化解的总体风险与该类最优下确界之差小于 ε 的概率大于 1−δ。')
+        other = [dict(original, **change) for change in
+                 (dict(issue=10480), dict(user='someone'), dict(status='accepted'), dict(status='rejected'),
+                  dict(id='1310.0426'), dict(note='updated by author'))]
+        ci.save('proposals.json', other + [original])
+        ci.correct_pending_note()
+        rows = ci.load('proposals.json', [])
+        self.assertEqual(rows[:-1], other)
+        self.assertIn('thm:ext_manifold', rows[-1]['note'])
+        self.assertEqual(dict(rows[-1], note=original['note']), original)
+        with mock.patch.object(ci, 'save') as save:
+            ci.correct_pending_note()
+            save.assert_not_called()
+
     def test_new_paper_waits_in_proposals_not_in_pool(self):
         msg = self.add('add 2501.00009', body='高照省老师的论文，表 2 可疑')
         self.assertEqual(len(ci.load('tasks.json', [])), 1)          # 没进待领池

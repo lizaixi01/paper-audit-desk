@@ -1855,7 +1855,20 @@ def release_formalised(claims, lean):
     return gone
 
 
+def correct_pending_note():
+    """#10481 的推荐误指未排版的草稿。只同步已在原 issue 更正的文字，已裁决或另有修改则跳过。"""
+    old = '请审 v2 的 thm:int_manifold。按文中完备无边界子流形的维数、体积、截面曲率与单射半径限制定义候选类。核实独立样本量达到含 U_int 和四次对数的指定阈值时，经验风险极小化解的总体风险与该类最优下确界之差小于 ε 的概率大于 1−δ。'
+    props = load('proposals.json', [])
+    for p in props:
+        if (p.get('issue') == 10481 and p.get('id') == '1310.0425' and p.get('user') == 'lizaixi01'
+                and p.get('status') == 'pending' and p.get('note') == old):
+            p['note'] = '更正原推荐。请审 [v2 第 7 页定理 1](https://arxiv.org/pdf/1310.0425v2#page=7)（thm:ext_manifold）。在论文规定的 G(d,V,τ) 类和样本量下，若流形的经验风险比同类下确界高不到 ε/2，核对其总体风险比同类下确界高不到 ε 的概率是否大于 1−δ。原推荐误引了未排入正文的 thm:int_manifold，请忽略该段。'
+            save('proposals.json', props)
+            return
+
+
 def expire():
+    correct_pending_note()
     claims = load('claims.json', {})
     t = time.time()
     gone = [k for k, v in claims.items() if v['status'] == 'claimed'
