@@ -1558,9 +1558,20 @@ def stale_peer_reply(s, v):
         import desk_pair
         return desk_pair.stale(s, v)
     eq = v.get('equiv') or {}
+    if v.get('kind') == 'second' and 'supplement' in v:
+        import desk_equiv
+        c = s['claims'].get(v.get('claim'))
+        row = desk_equiv.supplement(s, c, legacy_claims()) if c else None
+        # 写回前再次核准名单、二稿、租约和候选原文。失效的结果不记失败，也不影响重试次数。
+        if (not row or v['supplement'] is not True or v.get('error') or v.get('ok') is not True
+                or v.get('existing') is not True or not isinstance(eq, dict)
+                or not isinstance(eq.get('ok'), bool) or eq.get('fault') or eq.get('errors')
+                or row['key'] != eq.get('draft_key') or row['source'] != eq.get('source')):
+            return True
     if v.get('kind') == 'second' and 'draft_key' in eq:
         c = s['claims'].get(v.get('claim'))
         return (not c or not v.get('existing') or c['id'] in load_duties(s)
+                or (not v.get('supplement') and not equiv_retryable(s, c))
                 or not isinstance(eq.get('source'), str)
                 or v.get('input_key') != auto_equiv_key(s, c)
                 or eq['draft_key'] != equiv_draft_key(s, c, eq['source']))
@@ -1844,6 +1855,11 @@ def apply_ai(s, v, write=False):
                 return notes  # 运行中第二版已替换，迟到的结果不能套用
             info = c.setdefault('ai_equiv', dict(tries=0))
             eq_obj = v.get('equiv') or {}
+            if v.get('supplement'):
+                if not eq_obj['ok']:
+                    info['rejected_draft_key'] = eq_obj['draft_key']
+                    return notes
+                return notes + add_ai_equiv(s, c, sid, eq_obj, write, last=False)
             auto_miss = eq_obj.get('auto_only') and not eq_obj.get('ok') and not v.get('error')
             if auto_miss and info.get('auto_key') == auto_equiv_key(s, c):
                 return notes

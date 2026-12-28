@@ -33,6 +33,7 @@ jobs:
         with: { ref: main, persist-credentials: false }
       - id: plan
         env:
+          DESK_AI_EQUIV_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_EQUIV_DRAFTS || '' }}
           DESK_AI_LIMITS: ${{ vars.DESK_AI_LIMITS }}
           DESK_AI_SHARDS: ${{ vars.DESK_AI_SHARDS }}
           DESK_AI_HUNT_PAUSE: ${{ vars.DESK_AI_HUNT_PAUSE }}
@@ -69,6 +70,7 @@ jobs:
         # 常驻 Lean LSP 模式默认内联 Audit.*，补查按需单独编译。
         if: ${{ format('x{0}', vars.LEAN_LSP) == 'x0' }}
         env:
+          DESK_AI_EQUIV_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_EQUIV_DRAFTS || '' }}
           DESK_AI_LIMITS: ${{ vars.DESK_AI_LIMITS }}
           DESK_AI_SECOND_BATCH: ${{ vars.DESK_AI_SECOND_BATCH }}
           DESK_AI_HUNT_PAUSE: ${{ vars.DESK_AI_HUNT_PAUSE }}
@@ -172,6 +174,7 @@ jobs:
         with: { pattern: 'ai-*', path: out, merge-multiple: false }
       - uses: ./.github/actions/commit-and-reply
         env:
+          DESK_AI_EQUIV_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_EQUIV_DRAFTS || '' }}
           DESK_AI_SECOND_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_SECOND_DRAFTS || '' }}
           DESK_AI_LIMITS: ${{ vars.DESK_AI_LIMITS }}
         with: { run: 'python3 tools/lean_desk.py ai_record out && (python3 tools/activity.py || true)', message: 'lean: desk-ai sweep', app-id: '${{ vars.DESK_APP_ID }}', app-key: '${{ secrets.DESK_APP_KEY }}' }

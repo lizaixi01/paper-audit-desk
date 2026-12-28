@@ -15,7 +15,8 @@ def eligible(s, c, leases):
     cid = c['id']
     sid = lean_desk.second_id(cid)
     a, b = s['forms'].get(c['form']), s['forms'].get(sid)
-    return (cid not in leases and bool(a and b) and b.get('second_of') == cid
+    return (cid not in leases and cid not in lean_desk._superseded_claims_cached(s)
+            and bool(a and b) and b.get('second_of') == cid
             and a.get('paper') == b.get('paper') == c['paper']
             and a.get('version') == b.get('version') and f'{sid}.claim_1' in s['claims']
             and lean_desk.needs_second(c, s) and not lean_desk.second_done(s, c)
@@ -35,14 +36,32 @@ def encode(s, c, source):
     return dict(kind='equiv', claim=c['id'], source=source, key=lean_desk.equiv_draft_key(s, c, source))
 
 
-def lookup(s, c):
-    row = desk_draft.rows(VARIABLE).get(c['id'])
+def lookup(s, c, rows=None):
+    row = (desk_draft.rows(VARIABLE) if rows is None else rows).get(c['id'])
     if row:
         try:
             if row == encode(s, c, row['source']):
                 return row
         except (ValueError, KeyError, TypeError, RecursionError):
             pass
+    return None
+
+
+def can_supplement(s, c, released):
+    """只给已逐条接回、没有明确裁决的旧 AI 二稿验新证明，模型重试次数照旧。"""
+    return (c['id'] in released and lean_desk.handed_off(s, c)
+            and not lean_desk.equiv_retryable(s, c) and lean_desk.replaceable_second(s, c)
+            and lean_desk.independent_second(s, c)
+            and (c.get('appeal') or {}).get('status') != 'open'
+            and not any(r.get('status') == 'open' for r in c.get('reports', ())))
+
+
+def supplement(s, c, released, rows=None):
+    if not can_supplement(s, c, released):
+        return None
+    row = lookup(s, c, rows)
+    if row and row['key'] != (c.get('ai_equiv') or {}).get('rejected_draft_key'):
+        return row
     return None
 
 
@@ -56,7 +75,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     s = lean_desk.state()
     leases = lean_desk.load_duties(s)
-    todo = {c['id']: c for c in desk.todo(s, desk.resolve_limits())[1] if eligible(s, c, leases)}
+    limits = desk.resolve_limits(s=s)
+    todo = {c['id']: c for c in desk.todo(s, limits)[1] if eligible(s, c, leases)}
+    released = lean_desk.legacy_claims(limits)
+    for cid in sorted(released):
+        c = s['claims'].get(cid)
+        if c and can_supplement(s, c, released) and eligible(s, c, leases):
+            todo[cid] = c
     if args.action == 'list':
         print(json.dumps(dict(status='ok', claims=list(todo), next='prepare')))
         return 0

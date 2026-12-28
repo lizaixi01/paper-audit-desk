@@ -3088,6 +3088,44 @@ def _map_deadline(items, fn, max_workers=8):
         return [f.result() for f in futures]
 
 
+def _check_equiv_draft(s, c, local, check_sol):
+    """核对指定的两份稿件。确定性失败和沙箱故障分开记录。"""
+    cid = c['id']
+    sid = lean_desk.second_id(cid)
+    ma, mb = f'Audit.{c["form"]}', f'Audit.{sid}'
+    goal = f'{ma}.{cid.split(".")[1]} ↔ {mb}.claim_1'
+    try:
+        result = check_sol(sid[1:], goal, local['source'], [ma, mb])
+    except OSError:
+        result = None
+    errors = result.get('errors', []) if isinstance(result, dict) else []
+    if (not isinstance(result, dict) or result.get('fault') or not isinstance(result.get('ok'), bool)
+            or not isinstance(errors, list) or (result.get('ok') and errors)
+            or any(lean_desk.transient(e) for e in errors)):
+        outcome = 'fault'
+    else:
+        outcome = 'ok' if result['ok'] else 'invalid'
+    with CALLS_LOCK:
+        tag = 'equiv_draft_' + outcome
+        CALLS[tag] = CALLS.get(tag, 0) + 1
+    return outcome
+
+
+def _supplement_equiv(s, cid, check_sol, released):
+    """已试满的旧稿只验新送来的证明。失效、超时、编译失败均不转交模型。"""
+    c = s['claims'][cid]
+    res = dict(kind='second', claim=cid, existing=True, supplement=True, attempts=0, errors=[],
+               input_key=lean_desk.auto_equiv_key(s, c))
+    row = desk_equiv.supplement(s, c, released)
+    if not row or _past_deadline():
+        return dict(res, error='本轮未核验补证')
+    outcome = _check_equiv_draft(s, c, row, check_sol or lean_check.check_solution)
+    if outcome == 'fault':
+        return dict(res, error='Lean 沙箱暂时不可用，下轮再核验补证')
+    return dict(res, ok=True, equiv=dict(ok=outcome == 'ok', attempts=1, errors=[],
+                                        source=row['source'], draft_key=row['key']))
+
+
 def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=ATTEMPTS, judge=None, hint='', draft=None):
     """给已证伪的 A<n>.claim_k 盲写第二版 A<n>s<k>.claim_1：给论文原文、结论编号和形式化者引的原文
     （只用来定位是哪一条，LaTeX 里没有编号），不给原来的 Lean。若同论文同结论已有独立盲写第二版则直接复用。
@@ -3196,16 +3234,10 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
                    input_key=lean_desk.auto_equiv_key(s, c))
         local = desk_equiv.lookup(s, c) if ask is None and not _past_deadline() else None
         if local:
-            ma, mb = f'Audit.{c["form"]}', f'Audit.{sid}'
-            goal = f'{ma}.{cid.split(".")[1]} ↔ {mb}.claim_1'
-            result = check_sol(sid[1:], goal, local['source'], [ma, mb])
-            outcome = 'fault' if result.get('fault') else 'ok' if result.get('ok') else 'invalid'
-            with CALLS_LOCK:
-                tag = 'equiv_draft_' + outcome
-                CALLS[tag] = CALLS.get(tag, 0) + 1
-            if result.get('fault'):
+            outcome = _check_equiv_draft(s, c, local, check_sol)
+            if outcome == 'fault':
                 return dict(res, error='Lean 沙箱暂时不可用，下轮再证等价')
-            if result.get('ok'):
+            if outcome == 'ok':
                 return dict(res, equiv=dict(ok=True, attempts=1, errors=[], source=local['source'],
                                             draft_key=local['key']))
         k = (c.get('ai_equiv') or {}).get('tries', 0)
@@ -4404,9 +4436,16 @@ def todo(s, limits=None):
     pending = lean_desk.review_due_forms(s, duties)
     forms = [f for f in s['forms'].values() if f.get('user') != lean_desk.AI_USER
              and _retryable(f.get('ai_review')) and f['id'] in pending]
-    seconds = [c for c in active_sec if c['id'] not in duties and (
-        lean_desk.equiv_retryable(s, c) if lean_desk.second_id(c['id']) in s['forms']   # 第二版有了，重试等价
-        else (llm_equiv(s, c['id']) and _retryable(c.get('ai_second'))))]
+    released = lean_desk.legacy_claims(limits)
+    staged = desk_draft.rows(desk_equiv.VARIABLE) if released else {}
+
+    def ready(c):
+        if lean_desk.second_id(c['id']) not in s['forms']:
+            return llm_equiv(s, c['id']) and _retryable(c.get('ai_second'))
+        return lean_desk.equiv_retryable(s, c) or (
+            c['id'] in staged and desk_equiv.supplement(s, c, released, staged) is not None)
+
+    seconds = [c for c in active_sec if c['id'] not in duties and ready(c)]
     # 交一份审一份：新的第二版等参与者交；清仓批次由 AI 写，但已经派出去、还在租期里的复核不抢
     alive = {c['form'] for c in claims if c['status'] in ('frozen', 'proved', 'refuted')}
     covers = [f for f in s['forms'].values() if f.get('user') != lean_desk.AI_USER and not f.get('second_of')
@@ -4430,7 +4469,6 @@ def todo(s, limits=None):
                and _retryable(c.get('ai_differ')) and peer_grace_over(s, c)]
     differs = (newest([c for c in differs if c['status'] == 'refuted']) + newest([c for c in differs if c['status'] == 'pending'])
                + newest([c for c in differs if c['status'] == 'proved']))
-    released = lean_desk.legacy_claims(limits)
     if released:
         for queue in (seconds, differs):
             queue.sort(key=lambda c: c['id'] in released)
@@ -4920,6 +4958,14 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         def make_second_jobs(sec_chunks):
             jobs = []
             for grp in sec_chunks:
+                # 新补证独立核验，不能和普通等价批次一起重试。
+                supplements = [c['id'] for c in grp if c['id'] in released
+                               and lean_desk.second_id(c['id']) in s['forms'] and not lean_desk.equiv_retryable(s, c)]
+                if supplements:
+                    jobs.extend((_supplement_equiv, s, cid, check_sol, released) for cid in supplements)
+                    grp = [c for c in grp if c['id'] not in supplements]
+                    if not grp:
+                        continue
                 if staged_drafts or staged_equivs:
                     staged_ids = [c['id'] for c in grp if 'repair' in staged_drafts.get(c['id'], {})
                                   or c['id'] in (staged_equivs if lean_desk.second_id(c['id']) in s['forms']
