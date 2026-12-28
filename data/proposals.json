@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-28T11:31:54Z",
+  "last_checked": "2026-12-28T11:56:15Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-28T11:31:55Z",
+  "last_checked": "2026-12-28T11:56:16Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-28T11:31:55Z",
+  "last_checked": "2026-12-28T11:56:16Z",
   "pdf_failures": [
    403
   ]
@@ -17240,26 +17240,59 @@
   "title": "Value and Policy Iteration in Optimal Control and Adaptive Dynamic Programming",
   "year": 2015,
   "field": "eess.SY",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "In this paper, we consider discrete-time infinite horizon problems of optimal control to a terminal set of states. These are the problems that are often taken as the starting point for adaptive dynamic programming. Under very general assumptions, we establish the uniqueness of solution of Bellman's equation, and we provide convergence results for value and policy iteration.",
   "note": "请核对 v2 的 propdetoc1。保留确定性最优控制的状态与控制约束、吸收目标集、费用、策略和函数类，核对最优代价在指定函数类内唯一满足 Bellman 方程的结论。",
   "user": "lizaixi01",
   "issue": 10595,
-  "at": "2026-12-28T11:36:08Z"
+  "at": "2026-12-28T11:36:08Z",
+  "tries": 1,
+  "why": "候选完整保留摘录 Assumption 的非负费用、吸收目标集、零集刻画及 ε-近似终止策略，并用 ENNReal 与 iInf/iSup 定义策略代价、J* 和 Bellman 方程；命题与 propdetoc1 的“J* 在 cal J 中唯一解”一致。",
+  "claim": "在费用非负、目标集吸收且零费用、目标集等于 J* 的零集，并且对每个 J*(x)<∞ 的状态和任意 ε>0 存在有限步到达目标集且代价不超过 J*(x)+ε 的策略的假设下，最优代价函数 J* 满足 Bellman 方程，且在所有于目标集上为零的 [0,∞] 值函数中是 Bellman 方程的唯一解。",
+  "mathlib": [
+   "ENNReal",
+   "ENNReal.ofReal",
+   "Finset.range",
+   "Finset.sum",
+   "iSup",
+   "iInf",
+   "Set.Nonempty"
+  ],
+  "decided_at": "2026-12-28T11:54:19Z"
  },
  {
   "id": "1301.0875",
   "title": "On Event Triggered Tracking for Nonlinear Systems",
   "year": 2013,
   "field": "eess.SY",
-  "status": "pending",
-  "topic": "econ",
-  "abstract": "In this paper we study an event based control algorithm for trajectory tracking in nonlinear systems. The desired trajectory is modelled as the solution of a reference system with an exogenous input and it is assumed that the desired trajectory and the exogenous input to the reference system are uniformly bounded. Given a continuous-time control law that guarantees global uniform asymptotic tracking of the desired trajectory, our algorithm provides an event based controller that not only guarantees uniform ultimate boundedness of the tracking error, but also ensures non-accumulation of inter-execution times. In the case that the derivative of the exogenous input to the reference system is also uniformly bounded, an arbitrarily small ultimate bound can be designed. If the exogenous input to the reference system is piecewise continuous and not differentiable everywhere then the achievable ultimate bound is constrained and the result is local, though with a known region of attraction. The main ideas in the paper are illustrated through simulations of trajectory tracking by a nonlinear system.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对 v1 的 thm:vdot_bound。在原文的跟踪系统、触发规则及四项假设下，分别检查跟踪误差最终界中的反函数次序和触发间隔的一致正下界，注意初始误差的影响。",
   "user": "lizaixi01",
   "issue": 10596,
-  "at": "2026-12-28T11:36:17Z"
+  "at": "2026-12-28T11:36:17Z",
+  "tries": 1,
+  "why": "原文给出严格的Lyapunov事件触发定理，最终界、统一正下界及对初始误差界的依赖均已量化；所需对象可用EuclideanSpace、导数、Lipschitz与sInf等Mathlib概念自包含表达。",
+  "claim": "在四项假设下，事件触发跟踪误差最终进入半径 α1^{-1}(α2(r)) 的闭球，且对任意初始误差界存在统一正下界约束所有相邻触发间隔。",
+  "mathlib": [
+   "EuclideanSpace",
+   "ContinuousOn",
+   "StrictMonoOn",
+   "Filter.Tendsto",
+   "HasDerivWithinAt",
+   "HasDerivAt",
+   "ContDiff",
+   "fderiv",
+   "LipschitzOnWith",
+   "IsCompact",
+   "Set.Ici",
+   "Function.uncurry",
+   "NNReal",
+   "Real.sqrt",
+   "sInf"
+  ],
+  "model": "连续时间非线性参考跟踪系统与零阶保持事件触发采样控制模型。",
+  "decided_at": "2026-12-28T11:54:19Z"
  },
  {
   "id": "1411.6973",
@@ -17344,13 +17377,34 @@
   "title": "Massive MIMO has Unlimited Capacity",
   "year": 2017,
   "field": "cs.IT",
-  "status": "pending",
-  "topic": "code",
-  "abstract": "The capacity of cellular networks can be improved by the unprecedented array gain and spatial multiplexing offered by Massive MIMO. Since its inception, the coherent interference caused by pilot contamination has been believed to create a finite capacity limit, as the number of antennas goes to infinity. In this paper, we prove that this is incorrect and an artifact from using simplistic channel models and suboptimal precoding/combining schemes. We show that with multicell MMSE precoding/combining and a tiny amount of spatial channel correlation or large-scale fading variations over the array, the capacity increases without bound as the number of antennas increases, even under pilot contamination. More precisely, the result holds when the channel covariance matrices of the contaminating users are asymptotically linearly independent, which is generally the case. If also the diagonals of the covariance matrices are linearly independent, it is sufficient to know these diagonals (and not the full covariance matrices) to achieve an unlimited asymptotic capacity.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对 v4 的 theorem:MMSE。按原文信道模型、导频共享及协方差条件，核对天线数增加时上行有效信干噪比几乎必然趋于无穷及谱效率结论，保留随机性与矩阵条件。",
   "user": "lizaixi01",
   "issue": 10603,
-  "at": "2026-12-28T11:37:36Z"
+  "at": "2026-12-28T11:37:36Z",
+  "tries": 1,
+  "why": "原文为带明确协方差假设的严格概率渐近定理；候选以 C C^H=Q^{-1} 的高斯因子生成联合 MMSE 估计（协方差 R_k Q^{-1}R_k），用 Mathlib 的复矩阵、测度概率和极限定义即可自包含表达几乎必然发散与谱效率发散。",
+  "claim": "在 Assumption 1、2 下，对两用户共享导频的上行 Massive MIMO MMSE 合并，随天线数 M→∞，有效 SINR 几乎必然趋于 +∞，且可达谱效率 (1-τp/τc)E[log2(1+γ_M)] 趋于 +∞。",
+  "mathlib": [
+   "ProbabilityTheory.stdGaussian",
+   "ProbabilityTheory.iIndepFun",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.ae",
+   "MeasureTheory.lintegral",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "Filter.Eventually",
+   "Matrix.conjTranspose",
+   "Matrix.trace",
+   "Matrix.mulVec",
+   "Complex.normSq",
+   "Complex.re",
+   "ENNReal.ofReal",
+   "Real.log"
+  ],
+  "model": "两用户上行 Massive MIMO 共享导频与 MMSE 接收模型：h_k∼CN(0,R_k)，γ 为有效 SINR、log2(1+γ) 为可达谱效率；Lean 只核对协方差、高斯与渐近条件，不核对无线信道物理解释。",
+  "decided_at": "2026-12-28T11:54:19Z"
  },
  {
   "id": "1806.04167",
