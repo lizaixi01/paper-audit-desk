@@ -27,8 +27,9 @@ MATHLIB = ROOT / 'lean' / '.lake' / 'packages' / 'mathlib' / 'Mathlib'
 PRIORITY = ['ai', 'econ', 'graph', 'code', 'nt', 'alg', 'other']   # 优先 AI 理论与博弈经济，再按 Mathlib 覆盖从好到差
 TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?₀-₉]*(?:\.[A-Za-z_][A-Za-z0-9_'!?₀-₉]*)*")
 DECL = re.compile(r'^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec|partial|unsafe)\s+)*'
-                  r'(?:def|abbrev|structure|class|inductive|theorem|lemma|instance|opaque|axiom)\s+([^\s:({\[]+)')
+                  r'(?P<kind>def|abbrev|structure|class|inductive|theorem|lemma|instance|opaque|axiom)\s+(?P<name>[^\s:({\[]+)')
 NS = re.compile(r'^\s*(namespace|section|end)(?:\s+([^\s]+))?\s*$')
+EXPORT = re.compile(r"^\s*export\s+([A-Za-z_][A-Za-z0-9_']*)\s+\(([^()]+)\)\s*$")
 
 
 # 锁定版 Mathlib 中有些旧名称只在注释或旧示例里出现，索引命中并不意味着 #check 能用。
@@ -39,6 +40,7 @@ _HINT_NAMES = {
     'Function.iterate': 'Nat.iterate',
     'Finset.insert': 'Insert.insert',
     'Finset.union': 'Max.max',  # Finset.sup_eq_union
+    'Matrix.mul': 'Matrix.mul_apply',  # 乘法由 HMul 实例给出，逐项计算公式见该定理
 }
 
 
@@ -66,7 +68,7 @@ def read_jsonl(path):
 
 
 def mathlib_names(root):
-    """Mathlib 里出现过的名字：源码中所有带点或不带点的标识符，加上按 namespace 拼出的声明全名。"""
+    """收集 Mathlib 源码标识符、声明全名和显式导出的字段全名。"""
     root = Path(root)
     if not root.is_dir():
         sys.exit(f'找不到 Mathlib 源码：{root}（先在 lean/ 下 lake exe cache get，或用 --mathlib 指定）')
@@ -75,6 +77,7 @@ def mathlib_names(root):
         text = f.read_text(encoding='utf-8', errors='ignore')
         names.update(TOKEN.findall(text))
         stack = []
+        records = set()
         for line in text.splitlines():
             m = NS.match(line)
             if m:
@@ -105,9 +108,19 @@ def mathlib_names(root):
                 continue
             m = DECL.match(line)
             if m:
-                name = m.group(1).removeprefix('_root_.')
+                name = m['name'].removeprefix('_root_.')
                 prefix = [part for kind, frame in stack if kind == 'namespace' for part in frame]
-                names.add('.'.join(prefix + [name]) if prefix and not m.group(1).startswith('_root_.') else name)
+                full = '.'.join(prefix + [name]) if not m['name'].startswith('_root_.') else name
+                names.add(full)
+                if m['kind'] in ('class', 'structure'):
+                    records.add(full)
+            elif 'export' in line and (m := EXPORT.match(line)):
+                # 只补同文件、同命名空间显式导出的字段，如 export Inner (inner)。
+                prefix = [part for kind, frame in stack if kind == 'namespace' for part in frame]
+                owner = '.'.join(prefix + [m[1]])
+                fields = m[2].split()
+                if owner in records and all(TOKEN.fullmatch(f) and '.' not in f for f in fields):
+                    names.update(f'{owner}.{f}' for f in fields)
     return names
 
 

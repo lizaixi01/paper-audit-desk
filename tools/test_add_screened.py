@@ -53,13 +53,13 @@ class AddScreened(unittest.TestCase):
         return str(p)
 
     def test_mathlib_hints_use_exact_known_names_only(self):
-        raw = ['Polynomial.coeff', 'Submodule.finrank', 'Function.iterate', 'Finset.insert', 'Finset.union']
-        canonical = ['AddMonoidAlgebra.coeff', 'Module.finrank', 'Nat.iterate', 'Insert.insert', 'Max.max']
+        raw = ['Polynomial.coeff', 'Submodule.finrank', 'Function.iterate', 'Finset.insert', 'Finset.union', 'Matrix.mul']
+        canonical = ['AddMonoidAlgebra.coeff', 'Module.finrank', 'Nat.iterate', 'Insert.insert', 'Max.max', 'Matrix.mul_apply']
         names = set(raw + canonical)
         self.assertEqual(add_screened.mathlib_hints(raw + canonical, names), canonical)
         self.assertEqual(add_screened.mathlib_hints(raw, set(raw)), raw)
         self.assertEqual(add_screened.mathlib_hints(raw, None), raw)
-        other = ['Other.Polynomial.coeff', 'Polynomial.coeff_zero', 'Finset.union_val_nd']
+        other = ['Other.Polynomial.coeff', 'Polynomial.coeff_zero', 'Finset.union_val_nd', 'Matrix.mulVec']
         self.assertEqual(add_screened.mathlib_hints(other, names), other)
 
     def test_mathlib_index(self):
@@ -77,6 +77,30 @@ class AddScreened(unittest.TestCase):
         self.assertIn('Third.three', names)
         self.assertIn('Third.four', names)
         self.assertNotIn('First.Second.two', names)
+
+    def test_mathlib_index_exported_fields(self):
+        ml = self.root / 'ml' / 'Mathlib'
+        (ml / 'defs.lean').write_text('''class Inner (K E : Type*) where
+  inner (K) : E → E → K
+export Inner (inner)
+namespace Test.Sub
+section
+structure Pair where
+  fst : Nat
+  snd : Nat
+  extra : Nat
+export Pair (fst snd)
+end
+export Inner (inner)
+end Test.Sub
+-- export Inner (invented)
+export Undeclared (madeUp)
+''', encoding='utf-8')
+        (ml / 'other.lean').write_text('export Inner (foreign)\n', encoding='utf-8')
+        names = add_screened.mathlib_names(ml)
+        self.assertTrue({'Inner.inner', 'Test.Sub.Pair.fst', 'Test.Sub.Pair.snd'} <= names)
+        self.assertTrue({'Inner.foreign', 'Inner.invented', 'Test.Sub.Inner.inner', 'Test.Sub.Pair.extra',
+                         'Undeclared.madeUp', 'Pair.fst'}.isdisjoint(names))
 
     def test_add_checks_and_limits(self):
         sc = self.jsonl('screened.jsonl', [row('2101.00001', cites=5), row('2101.00002', cites=50), row('2101.00003'),
