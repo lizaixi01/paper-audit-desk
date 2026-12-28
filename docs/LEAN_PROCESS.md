@@ -178,6 +178,8 @@ GitHub Actions 的临时机器运行官方 Codex CLI。每篇论文有独立目�
 
 绑定的等价检查在一份 JSON 里返回 `verdict`、诊断和剩余预算。通过为 `passed`，有明确错误为 `rejected`，无法核验为 `unavailable`。检查不可用时保留候选交给主流程复验，不根据文字说明推定成功。用量里的 `pirten_equiv_passed`、`pirten_equiv_rejected` 只统计实际检查，缓存命中不重复算。`pirten_equiv_unavailable` 统计没拿到裁定的工具请求。正式证明看独立验收和主库，平台判卷看质量页。
 
+有隔离备用检查的等价项目，客户端每次等工具最多 60 秒。MaxLean 最多 30 秒，服务不可用时，常驻 Lean 最多 22 秒。剩余时间紧张时优先给两边分配检查时间，并给客户端留 5 秒接收结果。工具排队也计时，整轮截止时间不变。用量中的 `pirten_equiv_fallback` 统计从云端转到常驻 Lean 的次数，`pirten_equiv_fallback_checked` 统计其中拿到明确通过或驳回的次数。
+
 如果 MaxLean 公共端点在本轮启动时连续 3 次超时或断线，且从未收到 HTTP 响应，审计台会暂缓连接。此时只有已指定的等价证明项目可尝试用隔离的常驻 Lean 开工。它必须先在限时内加载两版原稿并检查目标，成功后只提供 `equiv_check`。用量里的 `pirten_lsp_preflight` 记录这项准备工作，证明是否通过仍看实际验收结果。收到限流或认证错误时不会通过这条路径新开会话。云端恢复后仍优先使用 MaxLean。
 
 **在本机补独立票。** 当线上还有第一票、缺另一家模型时，管理员可以用已登录的 CodeBuddy CLI 补一票。先在与主分支相同的代码、数据和 `DESK_AI_LIMITS` 下执行 `python3 tools/desk_peer.py list differ`。选定一条后执行 `python3 tools/desk_peer.py review differ A10.claim_2 --out /tmp/desk-vote.json`，把 `review` 换成 `check` 即可只核对本地结果。每条使用单独的文件，已有文件不会被覆盖或重抽。支持两版分歧 `differ`、已确认问题的形式化纠错 `misformal`、定性第二票或第三票 `judge`。新会话只收到对应提示词，第二票看不到第一票的意见。第三票沿用线上裁决规则。

@@ -12,6 +12,12 @@ import lean_check
 import maxlean_mcp
 
 
+# MaxLean 和隔离检查各用原来的上限。只有能回退的证明工具需要两段时间。
+_CLOUD_SECONDS = 30
+_LOCAL_SECONDS = 22
+_RETURN_SECONDS = 5
+
+
 def tool(name, description, arg, schema):
     return dict(name=name, description=description,
                 inputSchema=dict(type='object', properties={arg: schema}, required=[arg], additionalProperties=False),
@@ -68,6 +74,7 @@ class LeanTools:
         self.tools = ([] if proof_only else TOOLS) + ([PROOF_TOOL] if self.target else [])
         self.client = client
         self.deadline = deadline
+        self.tool_timeout = 60 if self.target and lean_check._lsp_enabled() else 35
         self.lock = threading.Lock()
         self.calls = {}
         self.remaining = 6
@@ -97,6 +104,7 @@ class LeanTools:
 
     def invoke(self, name, args):
         # 本次会话最多做六次真实查询。并发的相同请求只向 MaxLean 发一次。
+        started = time.time()
         if not any(tool['name'] == name for tool in self.tools):
             raise ValueError('Unavailable tool')
         if not isinstance(args, dict):
@@ -105,7 +113,9 @@ class LeanTools:
         with self.lock:
             if key in self.cache:
                 return self.cache[key]
-            if self.remaining <= 0 or self.deadline - time.time() < 3:
+            # 等锁的时间也计入本次调用，给客户端留出接收结果和收尾的时间。
+            end = min(self.deadline, started + self.tool_timeout) - _RETURN_SECONDS
+            if self.remaining <= 0 or end - time.time() < 3:
                 raise ValueError('No check budget left. Finish using the available evidence.')
             self.remaining -= 1
             if name == 'mathlib_search' and set(args) == {'names'}:
@@ -114,7 +124,7 @@ class LeanTools:
                         or not all(isinstance(n, str) and re.fullmatch(r"[\w'.!?₀-₉]{1,140}", n) for n in names)):
                     raise ValueError('Expected 1 to 20 Mathlib declaration names.')
                 query = self.client.search(queries=list(dict.fromkeys(names)), mode='api_card', compact=True, limit=1,
-                                           deadline=self.deadline)
+                                           deadline=min(end, started + _CLOUD_SECONDS))
                 fields = ('query', 'found', 'name', 'signature', 'type', 'resolved_from', 'nearest')
                 answer = []
                 for row in query.get('batch', [])[:20]:
@@ -129,18 +139,30 @@ class LeanTools:
                     raise ValueError('Expected a Lean proof for the assigned pair.')
                 # 只有云端不可用时才回退常驻 Lean。真实编译错误直接交还，不重跑，不写文件。
                 sid, goal, modules = self.target
-                end = min(self.deadline, time.time() + 30)
                 report = None
-                if maxlean_mcp.available():
-                    report = lean_check.check_solution(sid, goal, code, modules, maxlean=True, deadline=end)
-                if (not report or report.get('fault')) and lean_check._lsp_enabled() and end - time.time() >= 3:
+                cloud = maxlean_mcp.available()
+                local = lean_check._lsp_enabled()
+                if cloud:
+                    now = time.time()
+                    # 临近本轮结束时两边平分剩余时间。没有备用检查时不预留。
+                    reserve = min(_LOCAL_SECONDS, (end - now) / 2) if local and end - now >= 6 else 0
+                    report = lean_check.check_solution(sid, goal, code, modules, maxlean=True,
+                                                       deadline=min(now + _CLOUD_SECONDS, end - reserve))
+                left = end - time.time()
+                fallback = False
+                if local and (not report or report.get('fault')) and left >= 3:
+                    fallback = cloud
+                    if fallback:
+                        self.calls['equiv_fallback'] = self.calls.get('equiv_fallback', 0) + 1
                     report = lean_check.check_solution(sid, goal, code, modules, lsp_only=True,
-                                                       lsp_timeout=min(22, end - time.time()))
-                if (not report or report.get('fault') or type(report.get('ok')) is not bool
+                                                       lsp_timeout=min(_LOCAL_SECONDS, left))
+                if (time.time() > end or not report or report.get('fault') or type(report.get('ok')) is not bool
                         or '跳过非 LSP 探测' in (report.get('errors') or ())
                         or (report['ok'] and report.get('errors'))
                         or (not report['ok'] and not _proof_errors(report.get('errors')))):
                     raise ValueError('Compiler unavailable')
+                if fallback:
+                    self.calls['equiv_fallback_checked'] = self.calls.get('equiv_fallback_checked', 0) + 1
                 verdict = 'passed' if report['ok'] else 'rejected'
                 answer = dict(verdict=verdict, ok=report['ok'], errors=_proof_errors(report.get('errors')))
                 counter = 'equiv_' + verdict
@@ -155,7 +177,8 @@ class LeanTools:
                 if lean_check.guard(code):
                     raise ValueError('Use Mathlib only. Remove commands and forbidden syntax, or check a smaller example.')
                 report = self.client.check(code=code, include_goals=True, max_errors=5, max_goals=3,
-                                           max_heartbeats=lean_check.MAX_HEARTBEATS, timeout_ms=25000, deadline=self.deadline)
+                                           max_heartbeats=lean_check.MAX_HEARTBEATS, timeout_ms=25000,
+                                           deadline=min(end, started + _CLOUD_SECONDS))
                 answer = select_fields(report, ('status', 'error_count', 'sorry_count', 'errors', 'diagnostics',
                                                 'messages', 'goals', 'warnings'))
             else:
@@ -291,7 +314,7 @@ url = "http://127.0.0.1:{server.server_port}/mcp"
 bearer_token_env_var = "PAD_LEAN_LOCAL_TOKEN"
 enabled_tools = {json.dumps([item["name"] for item in tools.tools])}
 startup_timeout_sec = 5
-tool_timeout_sec = 35
+tool_timeout_sec = {tools.tool_timeout}
 ''', tools.calls
         finally:
             server.shutdown()
