@@ -16972,13 +16972,29 @@
   "title": "Distributed Observers for LTI Systems",
   "year": 2016,
   "field": "eess.SY",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We consider the problem of distributed state estimation of a linear time-invariant (LTI) system by a network of sensors. We develop a distributed observer that guarantees asymptotic reconstruction of the state for the most general class of LTI systems, sensor network topologies and sensor measurement structures. Our analysis builds upon the following key observation - a given node can reconstruct a portion of the state solely by using its own measurements and constructing appropriate Luenberger observers; hence it only needs to exchange information with neighbors (via consensus dynamics) for estimating the portion of the state that is not locally detectable. This intuitive approach leads to a new class of distributed observers with several appealing features. Furthermore, by imposing additional constraints on the system dynamics and network topology, we show that it is possible to construct a simpler version of the proposed distributed observer that achieves the same objective while admitting a fully distributed design phase. Our general framework allows extensions to time-varying networks that result from communication losses, and scenarios including faults or attacks at the nodes.",
   "note": "请核对 v2 的 GEPthm。保留条件 1、图假设及原文三个更新式，核对是否存在每个节点的增益矩阵和共识权重，使全部节点的估计误差收敛到零。",
   "user": "lizaixi01",
   "issue": 10580,
-  "at": "2026-12-28T10:24:13Z"
+  "at": "2026-12-28T10:24:13Z",
+  "tries": 1,
+  "why": "这是严格的存在性与渐近收敛定理；强连通下图只有一个源分量，条件1即(A,C)可检测，候选用有限维矩阵、复特征向量和Filter.Tendsto直接表达了三个更新式及全部节点误差趋零。",
+  "claim": "在强连通有向通信图且(A,C)可检测时，存在各节点增益L_i和非负行随机共识权重w，使原文三个更新式从任意初值出发都满足每个节点的估计误差渐近收敛到零。",
+  "mathlib": [
+   "Matrix",
+   "Fin",
+   "Complex",
+   "Real",
+   "Matrix.mulVec",
+   "Matrix.map",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "Relation.ReflTransGen",
+   "Finset.sum"
+  ],
+  "decided_at": "2026-12-28T10:55:49Z"
  },
  {
   "id": "0903.0297",
