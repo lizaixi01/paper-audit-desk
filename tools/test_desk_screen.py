@@ -238,6 +238,20 @@ class PreparedScreens(unittest.TestCase):
             os.environ[screen.VARIABLE] = json.dumps([row])
             self.assertFalse(screen.ready(self.jobs, desk.screen_prompt))
 
+    def test_source_prompt_counts_lean_lines_independently_of_wrapping(self):
+        prompt = desk.screen_prompt(self.p)
+        for count, eol in ((2, '\n'), (29, '\r\n'), (30, '\n')):
+            with self.subTest(count=count):
+                code = eol.join(['import Mathlib'] + [''] * (count - 2) +
+                                ['def claim_1 : Prop := ' + ' ' * 400 + '1 < 2']) + eol
+                text, support = screen.source_input(
+                    self.p, prompt, self.row, '2601.00005v2', 'Source theorem',
+                    ['Source theorem'], code)
+                header, body = text.rsplit('\n', 1)
+                self.assertIn(f'候选文件实测 {count} 行', header)
+                self.assertEqual(json.loads(body)['statement'], code)
+                self.assertNotIn('line_count', support)
+
     def test_bad_source_never_reaches_model(self):
         prompt = desk.screen_prompt(self.p)
         code = 'import Mathlib\ndef claim_1 : Prop := 1 < 2'
@@ -253,6 +267,17 @@ class PreparedScreens(unittest.TestCase):
                                     (self.row, 'Source theorem', code + '\n' * 32)):
             with self.assertRaises(ValueError):
                 make(row, raw, statement)
+
+    def test_statement_timeout_remains_a_stop_before_review(self):
+        import maxlean_mcp
+        with patch.object(maxlean_mcp, 'available', return_value=True), \
+                patch.object(maxlean_mcp, 'default_client') as client, \
+                patch.object(screen, '_sandbox_statement') as fallback:
+            client().check.return_value = dict(status='timeout', error_count=0, sorry_count=0)
+            with self.assertRaisesRegex(ValueError, 'MaxLean.*超时.*未请求初筛'):
+                screen.check_statement('test', sandbox_on_transport_error=True)
+            client().check.assert_called_once()
+            fallback.assert_not_called()
 
     def test_statement_check_requires_clean_maxlean_reply(self):
         import maxlean_mcp
