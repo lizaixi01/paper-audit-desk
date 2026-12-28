@@ -74,6 +74,68 @@ class EquivDrafts(unittest.TestCase):
               patch.object(desk, 'retry_chain', return_value=failure) as fallback):
             yield check, fallback
 
+    def test_local_probe_statistics_go_to_artifact_without_changing_model_usage(self):
+        def run(s, cid, *args):
+            desk._record_lsp_probe(0, dict(ok=False, fault=False, errors=['private diagnostic']))
+            return dict(kind='second', claim=cid, error='timeout')
+
+        with (patch.dict(desk.LSP_PROBES, clear=True), patch.dict(os.environ, {drafts.VARIABLE: '[]'}),
+              patch.object(ld, 'state', return_value=self.s), patch.object(ld, 'apply_ai'),
+              patch.object(desk, 'todo', return_value=([], [self.c], [], [], [], [])),
+              patch.object(desk, 'main_todo', return_value=[]), patch.object(desk, 'usage', return_value=None),
+              patch.object(desk, 'second', side_effect=run), patch.object(desk.ci, 'load', return_value=[])):
+            result = desk.sweep(self.root, lane='slow', fetch=Mock(), check_sol=Mock(), workers=1, limits=dict(second=1))
+            saved = json.loads((self.root / 'ai.json').read_text())
+            self.assertEqual(result['lsp_probes'], saved['lsp_probes'])
+            self.assertEqual(saved['lsp_probes']['uncached']['count'], 1)
+            self.assertNotIn('private diagnostic', json.dumps(saved))
+            self.assertNotIn('uncached', saved['calls'])
+            self.assertEqual(saved['tokens'], {})
+            desk.LSP_PROBES['uncached']['count'] = 999
+            self.assertEqual(result['lsp_probes']['uncached']['count'], 1)
+
+    def test_probe_timing_counts_real_checks_not_cached_or_injected_results(self):
+        with self.local_solver() as (check, _), patch.dict(desk.LSP_PROBES, clear=True):
+            row = desk.second(self.s, self.cid)
+            ld.apply_ai(self.s, row)
+            self.assertEqual(desk.LSP_PROBES['miss']['count'], 1)
+            desk.second(self.s, self.cid)
+            self.assertEqual(check.call_count, 1)
+            self.assertEqual(desk.CALLS['lsp_stuck_skip'], 1)
+            desk._try_auto_equiv(self.s, self.cid, self.sid, '', Mock(return_value=dict(ok=True)))
+            self.assertEqual(sum(v['count'] for v in desk.LSP_PROBES.values()), 1)
+            self.assertNotIn('miss', desk.CALLS)
+
+    def test_probe_diagnostics_distinguish_timeouts_without_caching_them(self):
+        outcomes = [
+            ('timeout', dict(ok=False, fault=True, errors=['LSP 检查超时'])),
+            ('unavailable', dict(ok=False, fault=False, errors=['跳过非 LSP 探测'])),
+            ('fault', dict(ok=False, fault=True, errors=['private infrastructure text'])),
+            ('uncached', dict(ok=False, fault=False, errors=['personal input'])),
+            ('exception', OSError('private path')),
+            ('solved', dict(ok=True, fault=False, errors=[])),
+        ]
+        with self.local_solver() as (check, _), patch.dict(desk.LSP_PROBES, clear=True):
+            check.side_effect = [obj for _, obj in outcomes]
+            misses = {}
+            for status, _ in outcomes:
+                r = desk._try_auto_equiv(self.s, self.cid, self.sid, '', check, misses)
+                self.assertEqual(bool(r and r['ok']), status == 'solved')
+                self.assertEqual(desk.LSP_PROBES[status]['count'], 1)
+                self.assertFalse(misses)
+            self.assertNotIn('private', json.dumps(desk.LSP_PROBES))
+            self.assertNotIn('personal', json.dumps(desk.LSP_PROBES))
+            self.assertEqual(check.call_count, len(outcomes))
+
+    def test_probe_measurements_are_reset_and_milliseconds_are_aggregated(self):
+        with patch.dict(desk.LSP_PROBES, clear=True):
+            with patch.object(desk.time, 'monotonic', return_value=3.0):
+                desk._record_lsp_probe(2.500, None)
+                desk._record_lsp_probe(2.750, None)
+            self.assertEqual(desk.LSP_PROBES, {'exception': dict(count=2, total_ms=750, max_ms=500)})
+            desk.reset_providers()
+            self.assertFalse(desk.LSP_PROBES)
+
     def test_local_probe_defers_only_the_same_tactic_and_not_other_routes(self):
         with self.local_solver() as (check, fallback):
             row = desk.second(self.s, self.cid)

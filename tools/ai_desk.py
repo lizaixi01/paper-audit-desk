@@ -140,6 +140,7 @@ PIRTEN_PROOF_MAX_SECONDS = 2 * PIRTEN_TURN_SECONDS
 BUDGET_PIRTEN_EQUIV = PIRTEN_PROOF_MAX_SECONDS + PIRTEN_TURN_SECONDS + 300
 CALLS = {}                  # 这一轮每个模型调用了几次（记进用量）
 CALLS_LOCK = threading.Lock()
+LSP_PROBES = {}             # 只存等价快速探测的分类和用时，留在本轮产物，不计作模型用量
 TOKENS = {}                 # {渠道: {model, host, calls, prompt, completion, no_usage}}：按渠道记 token，给维护者按账单算钱
                             # （渠道名只是代号：peer、backup 可能被仓库变量改成别的模型，以 model、host 为准）
 DEAD = set()                # 本轮已熔断的渠道（401/402/403 或明确余额不足/欠费）
@@ -163,6 +164,7 @@ def reset_providers():
     global _RR, _TRIAL_RR, _REVIEW_RR, _EQUIV_RR, _STEP_OK, PIRTEN_BACKOFF
     with CALLS_LOCK:
         DEAD.clear()
+        LSP_PROBES.clear()
         _PAPER_UNAVAILABLE.clear()
         AUTH_ERRORS.clear()
         FAILS.clear()
@@ -2617,6 +2619,28 @@ def _lsp_tactic_miss(vr, sid):
                for e in errors)
 
 
+def _record_lsp_probe(started, result, *, retained=False):
+    """只统计真正交给 Lean 的速通请求。合计耗时含排队和并发重叠，不能当成整轮耗时。"""
+    elapsed = max(0, round((time.monotonic() - started) * 1000))
+    if not isinstance(result, dict):
+        status = 'exception'
+    elif result.get('errors') == ['跳过非 LSP 探测']:
+        status = 'unavailable'
+    elif result.get('fault'):
+        status = 'timeout' if result.get('errors') == ['LSP 检查超时'] else 'fault'
+    elif result.get('ok'):
+        status = 'solved'
+    elif retained:
+        status = 'miss'
+    else:
+        status = 'uncached'
+    with CALLS_LOCK:
+        stats = LSP_PROBES.setdefault(status, dict(count=0, total_ms=0, max_ms=0))
+        stats['count'] += 1
+        stats['total_ms'] += elapsed
+        stats['max_ms'] = max(stats['max_ms'], elapsed)
+
+
 def _try_auto_equiv(s, cid, sid, second_src, check_sol, lsp_misses=None):
     """零 LLM 确定性 Lean tactic 证等价：仅在常驻 LSP 内联路径下快速探测（lsp_only=True, timeout=8s），
     绝不触发耗时的 lake build；通过即记入 CALLS['auto_equiv'] 并省掉全部大模型请求。"""
@@ -2646,20 +2670,27 @@ def _try_auto_equiv(s, cid, sid, second_src, check_sol, lsp_misses=None):
             with CALLS_LOCK:
                 CALLS['lsp_stuck_skip'] = CALLS.get('lsp_stuck_skip', 0) + 1
             return None  # 外来证明已优先验过，MaxLean 和后续模型仍照常尝试。
+    local = check_sol is lean_check.check_solution
+    started = time.monotonic()
     try:
-        if check_sol is lean_check.check_solution:
+        if local:
             vr = check_sol(sid[1:], goal, src, [ma, mb], lsp_only=True, lsp_timeout=8)
         else:
             vr = check_sol(sid[1:], goal, src, [ma, mb])
     except Exception:  # noqa: BLE001
+        if local:
+            _record_lsp_probe(started, None)
         return dict(ok=False, attempts=0, errors=['Lean 探测出错，下轮再证等价'])
+    retained = bool(key and _lsp_tactic_miss(vr, sid))
+    if local:
+        _record_lsp_probe(started, vr, retained=retained)
     if vr and vr.get('fault'):
         return dict(ok=False, attempts=0, errors=['Lean 探测中断，下轮再证等价'])
     if vr and vr.get('ok'):
         with CALLS_LOCK:
             CALLS['auto_equiv'] = CALLS.get('auto_equiv', 0) + 1
         return dict(ok=True, attempts=0, errors=[], source=src, auto=True)
-    if key and _lsp_tactic_miss(vr, sid):
+    if retained:
         lsp_misses[cid] = dict(key=key, at=ci.now())
     return None
 
@@ -4712,6 +4743,9 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         d = dict(kind='batch', lane=lane, results=res_list, limits=limits, seconds=round(time.time() - started),
                  timings=timings, usage_before=before, usage_after=after, calls=merged_calls,
                  tokens={k: dict(v) for k, v in TOKENS.items()})
+        with CALLS_LOCK:
+            if LSP_PROBES:
+                d['lsp_probes'] = {k: dict(v) for k, v in LSP_PROBES.items()}
         merged_auth = dict(AUTH_ERRORS)
         if pirten.peak():
             d['pirten_cli_peak'] = pirten.peak()
