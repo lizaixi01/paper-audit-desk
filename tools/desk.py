@@ -1166,6 +1166,11 @@ def doi_receipt(p):
     r = dict(paper=pid, issue=p['issue'], screen=state, status='ok',
              next=f'python3 desk.py status {p["issue"]} --json')
     if state in DOI_WAIT:
+        if arxiv_id(pid):
+            r['message'] = 'arXiv 题录暂时未取到。已登记，系统会合批补取，不用重复推荐。'
+            if p.get('metadata_retry_at'):
+                r['retry_at'] = p['metadata_retry_at']
+            return r
         r['message'] = 'DOI 已登记，系统会自动补取题录和全文，暂不可领取。无需重复推荐。'
         if state == 'waiting_pdf' and 'pdf_failures' in p:
             r['pdf_failures'] = p['pdf_failures']
@@ -1532,7 +1537,8 @@ def status(ref, wait=False, timeout=3600, then=None):
             r.pop('text', None)
             r.update(arxiv_switch(r['paper']))
     if r.get('kind') == 'add' and r.get('screen') in DOI_WAIT:
-        p = next((p for p in soft_get('proposals.json', []) if p.get('issue') == n and p.get('requested_doi')), None)
+        p = next((p for p in soft_get('proposals.json', []) if p.get('issue') == n
+                  and (p.get('requested_doi') or p.get('id') == r.get('paper'))), None)
         if p:
             r.pop('text', None)
             r.update(doi_receipt(p))

@@ -1271,6 +1271,24 @@ if __name__ == '__main__':
 
 
 class Add(unittest.TestCase):
+    def test_delayed_arxiv_receipt_uses_same_recommendation(self):
+        item = dict(id='2501.00009', user='me', issue=42, status='waiting_metadata',
+                    metadata_retry_at='2026-12-28T12:15:00Z')
+        ack = dict(kind='add', issue=42, status='ok', paper=item['id'], screen=item['status'])
+        self.assertIn('arXiv', desk.recommended_rows([item], [], 'me')[0]['message'])
+
+        def status():
+            with mock.patch.object(desk, 'result', return_value=dict(ack)), \
+                    mock.patch.object(desk, 'soft_get', return_value=[item]), \
+                    mock.patch.object(desk, 'JSON', True), redirect_stdout(io.StringIO()) as buf:
+                desk.status('42', timeout=0)
+                return json.loads(buf.getvalue())
+        r = status()
+        self.assertEqual(r['retry_at'], item['metadata_retry_at'])
+        self.assertIn('合批', r['message'])
+        item.update(status='accepted', claim='result')
+        self.assertEqual(status()['screen'], 'ok')
+
     def test_doi_deferred_receipt_tracks_original_issue_in_mine_and_status(self):
         p = dict(id='doi:10.5277/oa160312', requested_doi='doi:10.5277/oa160312', user='ME', issue=42,
                  status='waiting_pdf')

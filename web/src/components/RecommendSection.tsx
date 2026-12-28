@@ -21,7 +21,7 @@ const CHECK_TEXT: Record<string, string> = {
   bad: '看不出 arXiv 编号或 DOI：写成 2501.01234、10.3390/photonics13010070，或粘贴 arXiv、doi.org 链接。',
   task: '这篇已经在论文池里了。让 AI 查一下谁在审、审到哪一步了。',
   audited: '这篇已经审过，结果在「论文」页。',
-  waiting_metadata: '这个 DOI 已登记。系统会自动查标题、作者和公开全文，不用重复推荐。',
+  waiting_metadata: '这篇已登记。系统会自动补取论文资料，不用重复推荐。',
   waiting_pdf: '这篇已登记。系统会自动补取公开 PDF，拿到全文后再送审，不用重复推荐。',
   pending: '这篇已经有人推荐，正在等审计台 AI 判断。',
 }
