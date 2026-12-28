@@ -16862,13 +16862,28 @@
   "title": "Multi-Antenna Wireless Powered Communication with Energy Beamforming",
   "year": 2013,
   "field": "cs.IT",
-  "status": "pending",
-  "topic": "code",
-  "abstract": "The newly emerging wireless powered communication networks (WPCNs) have recently drawn significant attention, where radio signals are used to power wireless terminals for information transmission. In this paper, we study a WPCN where one multi-antenna access point (AP) coordinates energy transfer and information transfer to/from a set of single-antenna users. A harvest-then-transmit protocol is assumed where the AP first broadcasts wireless power to all users via energy beamforming in the downlink (DL), and then the users send their independent information to the AP simultaneously in the uplink (UL) using their harvested energy. To optimize the users' throughput and yet guarantee their rate fairness, we maximize the minimum throughput among all users by a joint design of the DL-UL time allocation, the DL energy beamforming, and the UL transmit power allocation plus receive beamforming. We solve this non-convex problem optimally by two steps. First, we fix the DL-UL time allocation and obtain the optimal DL energy beamforming, UL power allocation and receive beamforming to maximize the minimum signal-to-interference-plus-noise ratio (SINR) of all users. This problem is shown to be in general non-convex; however, we convert it equivalently to a spectral radius minimization problem, which can be solved efficiently by applying the alternating optimization based on the non-negative matrix theory. Then, the optimal time allocation is found by a one-dimension search to maximize the minimum rate of all users. Furthermore, two suboptimal designs of lower complexity are proposed, and their throughput performance is compared against that of the optimal solution.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对 v3 的定理 1。给定可行的 W、V，检查最大化最小 SINR 的值是否为各增广矩阵谱半径最大值的倒数，并按文中归一化方式核对主特征向量给出的最优功率，保留时间与能量限制。",
   "user": "lizaixi01",
   "issue": 10575,
-  "at": "2026-12-28T10:22:56Z"
+  "at": "2026-12-28T10:22:56Z",
+  "tries": 1,
+  "why": "候选忠实编码定理1的固定 W,V 最优值公式与 (p;1) 主特征向量结论，保留时间、能量与功率约束；疑点：摘录 σ(W) 含 1−τ 而 SINR 噪声项不含，K=1 时 1/ρ 似差 1/(1−τ)，但候选未改原文。",
+  "claim": "固定可行的 W,V 与时间 τ 时，最大最小 SINR 等于各增广非负矩阵 A_k 谱半径最大值的倒数，且取最大谱半径矩阵的归一化主特征向量 (p;1) 所得 p 为最优功率。",
+  "mathlib": [
+   "Matrix",
+   "Matrix.det",
+   "Finset.sum",
+   "Finset.univ",
+   "Finset.filter",
+   "IsGreatest",
+   "sSup",
+   "Complex",
+   "Real"
+  ],
+  "model": "多天线 AP 与单天线用户的块衰落复数基带信道；线性射频能量收集 E=ετΣ|g_k^Hv_i|²、电路能耗为零；先收集后发送、上行同步且噪声为加性高斯白噪声。",
+  "decided_at": "2026-12-28T10:47:46Z"
  },
  {
   "id": "1401.7739",
@@ -16918,13 +16933,26 @@
   "title": "A Passivity-Based Approach to Nash Equilibrium Seeking over Networks",
   "year": 2017,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "In this paper we consider the problem of distributed Nash equilibrium (NE) seeking over networks, a setting in which players have limited local information. We start from a continuous-time gradient-play dynamics that converges to an NE under strict monotonicity of the pseudo-gradient and assumes perfect information, i.e., instantaneous all-to-all player communication. We consider how to modify this gradient-play dynamics in the case of partial, or networked information between players. We propose an augmented gradient-play dynamics with correction in which players communicate locally only with their neighbours to compute an estimate of the other players' actions. We derive the new dynamics based on the reformulation as a multi-agent coordination problem over an undirected graph. We exploit incremental passivity properties and show that a synchronizing, distributed Laplacian feedback can be designed using relative estimates of the neighbours. Under a strict monotonicity property of the pseudo-gradient, we show that the augmented gradient-play dynamics converges to consensus on the NE of the game. We further discuss two cases that highlight the tradeoff between properties of the game and the communication graph.",
   "note": "请核对 v1 的 thm:LipPseudoComm。按给定通信图、光滑性、单调性和动力学条件，对照图拉普拉斯第二特征值的两个门槛。第一个对应渐近收敛到纳什均衡，另一个对应指数收敛。",
   "user": "lizaixi01",
   "issue": 10579,
-  "at": "2026-12-28T10:23:59Z"
+  "at": "2026-12-28T10:23:59Z",
+  "tries": 1,
+  "why": "结论是带明确图谱门槛的有限维ODE收敛定理，所用欧氏空间、图拉普拉斯、强单调与Lipschitz映射及微分方程解均可在Mathlib中直接定义，不依赖缺失的大块理论。",
+  "claim": "在有限无向通信图、F强单调且Lipschitz、扩展Fext为θ-Lipschitz并给定分布式动力学时，存在x*使F(x*)=0；若λ2(L)>θ²/μ+θ则任意解渐近收敛到1_N⊗x*，若λ2(L)>Nθ²/μ+θ则指数收敛。",
+  "mathlib": [
+   "EuclideanSpace",
+   "HasDerivWithinAt",
+   "Filter.Tendsto",
+   "nhds",
+   "Real.exp",
+   "inner",
+   "Set.Ici",
+   "Function.Surjective"
+  ],
+  "decided_at": "2026-12-28T10:47:46Z"
  },
  {
   "id": "1503.03144",
