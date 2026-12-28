@@ -214,7 +214,7 @@ def module_path(module):
 
 # 持久化 Lean 4 LSP 校验池（LEAN_LSP=1 时启用，跑在同样的 LEAN_SANDBOX 断网用户下）：
 # Mathlib 只冷加载一次常驻内存，之后每次 second/equiv/hunt 校验通过 didChange 增量更新正文，
-# 实测从 ~25 秒降到 ~0.2 秒（提速 ~100×），且无需预编 Audit.*.olean。异常或含 private 时自动回退子进程。
+# 直接向同一 Lean FileWorker 发送内存文档，沿用 lake env 的搜索路径。异常时仍可回退原校验。
 LSP_HEADER = f'import Mathlib\n\n{HEADER}\n'
 _LSP_POOL_LOCK = threading.Lock()
 _LSP_POOL = None
@@ -567,14 +567,14 @@ def _ensure_oleans(modules):
 
 
 class _LeanLspWorker:
-    """单个常驻 `lake env lean --server` 进程（运行在 LEAN_SANDBOX 断网沙箱内）。"""
+    """一个常驻 Lean FileWorker。仍由 LEAN_SANDBOX 在断网用户下启动。"""
 
     def __init__(self, wid):
         self.wid = wid
         self.proc = None
         self.ver = 0
         self.req_id = 10
-        self.uri = f'file://{(LEAN / ".check" / f"_lsp_worker_{os.getpid()}_{wid}.lean").resolve()}'
+        self.uri = f'untitled:DeskCheck{os.getpid()}_{wid}.lean'
 
     def alive(self):
         proc = self.proc
@@ -627,22 +627,18 @@ class _LeanLspWorker:
     def start(self):
         self.close()
         prefix = shlex.split(os.environ.get('LEAN_SANDBOX', ''))
-        (LEAN / '.check').mkdir(parents=True, exist_ok=True)
+        # Lean 4.36 的 FileWorker 对 untitled 文档沿用 LEAN_PATH，无需再为临时文件
+        # 启动 watchdog 和 lake setup-file。一个槽只负责一个文档，池子负责回收。
         self.proc = subprocess.Popen(
-            prefix + ['lake', 'env', 'lean', '--server'],
+            prefix + ['lake', 'env', 'lean', '-j2', '--worker', self.uri],
             cwd=LEAN, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         )
         self.ver = 1
         self.req_id = 10
+        # 与 Lean.Server.FileWorker.initAndRunWorker 对齐。它连续读取这两帧，
+        # 不会像 watchdog 那样先给客户端返回 initialize 的应答。
         self._send({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize',
-                    'params': {'processId': None, 'rootUri': f'file://{LEAN.resolve()}', 'capabilities': {}}})
-        while True:
-            m = self._recv()
-            if not m:
-                raise RuntimeError('LSP initialize EOF')
-            if 'method' not in m and m.get('id') == 1:
-                break
-        self._send({'jsonrpc': '2.0', 'method': 'initialized', 'params': {}})
+                    'params': {'processId': None, 'rootUri': None, 'capabilities': {}}})
         self._send({'jsonrpc': '2.0', 'method': 'textDocument/didOpen',
                     'params': {'textDocument': {'uri': self.uri, 'languageId': 'lean4', 'version': 1,
                                                 'text': LSP_HEADER + 'def _lsp_warm : Prop := True\n'}}})
@@ -784,7 +780,8 @@ class _LeanLspPool:
         """等待也计入本次工具超时。短探测不能反复用剩下的几秒去加载 Mathlib。"""
         if timeout <= 0 or self._closed.is_set():
             return None
-        end = time.monotonic() + timeout
+        started = time.monotonic()
+        end = started + timeout
         try:
             w = self.q.get(timeout=timeout)
         except queue.Empty:
@@ -794,11 +791,19 @@ class _LeanLspPool:
             self.q.put(None)
             return None
         try:
-            left = end - time.monotonic()
-            if left <= 0 or (self._prewarmed and left < min(1.0, timeout / 4)):
+            admitted = time.monotonic()
+            left = end - admitted
+            # 8 秒快速探测至少留下 4 秒给 Lean。排队太久时交还热进程，
+            # 避免因剩余时间过短被定时器杀掉，其他任务也跟着等冷启动。
+            if left <= 0 or (self._prewarmed and left < min(4.0, timeout / 2)):
                 self._count('queue_short')
                 return None
-            return w.check_body(body, timeout=left, min_err_line=min_err_line, warm_only=self._prewarmed)
+            self._count('admitted')
+            self._count('wait_ms', round((admitted - started) * 1000))
+            try:
+                return w.check_body(body, timeout=left, min_err_line=min_err_line, warm_only=self._prewarmed)
+            finally:
+                self._count('check_ms', round((time.monotonic() - admitted) * 1000))
         finally:
             self._release(w)
 
