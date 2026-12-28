@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-28T01:39:00Z",
+  "last_checked": "2026-12-28T01:43:51Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-28T01:39:01Z",
+  "last_checked": "2026-12-28T01:43:53Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-28T01:39:01Z",
+  "last_checked": "2026-12-28T01:43:53Z",
   "pdf_failures": [
    403
   ]
@@ -14968,13 +14968,30 @@
   "title": "Proximally Guided Stochastic Subgradient Method for Nonsmooth, Nonconvex Problems",
   "year": 2017,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "In this paper, we introduce a stochastic projected subgradient method for weakly convex (i.e., uniformly prox-regular) nonsmooth, nonconvex functions---a wide class of functions which includes the additive and convex composite classes. At a high-level, the method is an inexact proximal point iteration in which the strongly convex proximal subproblems are quickly solved with a specialized stochastic projected subgradient method. The primary contribution of this paper is a simple proof that the proposed algorithm converges at the same rate as the stochastic gradient method for smooth nonconvex problems. This result appears to be the first convergence rate analysis of a stochastic (or even deterministic) subgradient method for the class of weakly convex functions.",
   "note": "请审 v5 的 Convergence of PGSG 定理。以可行 x₀ 和文中规定的参数运行 T 步。请核实随机输出与其近端点的期望平方距离上界 4/(Tμ) 乘以初始函数差距加上各步 72L²/(μ(jₜ+1)) 之和，留意抽样规则和内层迭代条件。",
   "user": "lizaixi01",
   "issue": 10460,
-  "at": "2026-12-28T01:16:21Z"
+  "at": "2026-12-28T01:16:21Z",
+  "tries": 1,
+  "why": "有限维欧氏空间上的随机优化收敛界，核心对象为闭弱凸函数、Fréchet次微分、投影/近端算子及概率积分；Mathlib 已有测度、积分、凸性、闭集与有限维内积空间基础，其余定义可自包含写出，无需缺失的大块理论。",
+  "claim": "设 f 闭且 ρ-弱凸，F=f+指示函数_X，γ∈(0,1/ρ)，μ=γ⁻¹−ρ，j_t≥11/(γ²μ²)。按 v5 PGSG 运行 T 步并均匀随机取 R，则 E‖x_R−x̂_R‖²≤B，且 E[dist(x_R,{x:dist(0,∂F(x))²≤γ⁻²B})²]≤B，其中 B=4/(Tμ)(F(x₀)−inf F+Σ_{t=0}^{T−1}72L²/(μ(j_t+1)))。",
+  "mathlib": [
+   "EuclideanSpace",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Measure.map",
+   "ProbabilityTheory.iIndepFun",
+   "MeasureTheory.integral",
+   "MeasureTheory.lintegral",
+   "ConvexOn",
+   "IsClosed",
+   "BddBelow",
+   "ENNReal.ofReal",
+   "Finset.sum",
+   "Set.image"
+  ],
+  "decided_at": "2026-12-28T01:42:46Z"
  },
  {
   "id": "1405.6952",
@@ -15012,5 +15029,31 @@
   ],
   "model": "单小区上行大规模MIMO Ricean快衰落信道：LOS确定性分量与独立同分布复高斯散射分量叠加，大尺度衰落β_n在阵列上恒定，噪声方差归一化为1，接收端完美CSI并采用MRC；阵列相位按半波长天线间距归一化。",
   "decided_at": "2026-12-28T01:37:43Z"
+ },
+ {
+  "id": "1412.0233",
+  "title": "The Loss Surfaces of Multilayer Networks",
+  "year": 2014,
+  "field": "cs.LG",
+  "status": "pending",
+  "topic": "ai",
+  "abstract": "We study the connection between the highly non-convex loss function of a simple model of the fully-connected feed-forward neural network and the Hamiltonian of the spherical spin-glass model under the assumptions of: i) variable independence, ii) redundancy in network parametrization, and iii) uniformity. These assumptions enable us to explain the complexity of the fully decoupled neural network through the prism of the results from random matrix theory. We show that for large-size decoupled networks the lowest critical values of the random loss function form a layered structure and they are located in a well-defined band lower-bounded by the global minimum. The number of local minima outside that band diminishes exponentially with the size of the network. We empirically verify that the mathematical model exhibits similar behavior as the computer simulations, despite the presence of high dependencies in real networks. We conjecture that both simulated annealing and SGD converge to the band of low critical points, and that all critical points found there are local minima of high quality measured by the test error. This emphasizes a major difference between large- and small-size networks where for the latter poor quality local minima have non-zero probability of being recovered. Finally, we prove that recovering the global minimum becomes harder as the network size increases and that it is in practice irrelevant as global minimum often leads to overfitting.",
+  "note": "请审 v3 的 thm:redun。约简网络与原网络连接图相同，使用 s≤N 个不同权值，ε∈[0,1/2]。请按原文约简定义和期望输出公式核实两者输出取符号后的相关系数至少为 (1−2ε)/(1+2ε)，逐项对照预测准确率、分类分歧比例和标准差的条件。",
+  "user": "lizaixi01",
+  "issue": 10463,
+  "at": "2026-12-28T01:44:03Z"
+ },
+ {
+  "id": "1610.03425",
+  "title": "Statistics of Robust Optimization: A Generalized Empirical Likelihood Approach",
+  "year": 2016,
+  "field": "stat.ML",
+  "status": "pending",
+  "topic": "ai",
+  "abstract": "We study statistical inference and distributionally robust solution methods for stochastic optimization problems, focusing on confidence intervals for optimal values and solutions that achieve exact coverage asymptotically. We develop a generalized empirical likelihood framework---based on distributional uncertainty sets constructed from nonparametric $f$-divergence balls---for Hadamard differentiable functionals, and in particular, stochastic optimization problems. As consequences of this theory, we provide a principled method for choosing the size of distributional uncertainty regions to provide one- and two-sided confidence intervals that achieve exact coverage. We also give an asymptotic expansion for our distributionally robust formulation, showing how robustification regularizes problems by their variance. Finally, we show that optimizers of the distributionally robust formulations we study enjoy (essentially) the same consistency properties as those in classical sample average approximations. Our general approach applies to quickly mixing stationary sequences, including geometrically ergodic Harris recurrent Markov chains.",
+  "note": "请审 v3 的 theorem:uniform-convergence。在 f 散度、矩条件及损失类为 Glivenko–Cantelli 类的假设下，核实对决策 x 和所有绝对连续于经验分布、散度不超过 ρ/n 的分布 P 取上确界时，P 与真实分布下期望损失之差的绝对值按原文方式趋零。",
+  "user": "lizaixi01",
+  "issue": 10464,
+  "at": "2026-12-28T01:44:17Z"
  }
 ]
