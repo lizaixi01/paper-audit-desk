@@ -575,6 +575,10 @@ class _LeanLspWorker:
         self.req_id = 10
         self.uri = f'file://{(LEAN / ".check" / f"_lsp_worker_{os.getpid()}_{wid}.lean").resolve()}'
 
+    def alive(self):
+        proc = self.proc
+        return proc is not None and proc.poll() is None
+
     def _send(self, msg):
         raw = json.dumps(msg).encode('utf-8')
         self.proc.stdin.write(f'Content-Length: {len(raw)}\r\n\r\n'.encode('ascii') + raw)
@@ -615,6 +619,8 @@ class _LeanLspWorker:
             elif meth and 'id' in m:
                 self._send({'jsonrpc': '2.0', 'id': m['id'], 'result': None})
             elif not meth and m.get('id') == rid:
+                if m.get('error') is not None:
+                    raise RuntimeError('LSP diagnostics request failed')
                 return diags
 
     def start(self):
@@ -641,7 +647,7 @@ class _LeanLspWorker:
                                                 'text': LSP_HEADER + 'def _lsp_warm : Prop := True\n'}}})
         self._wait_diag(1)
 
-    def check_body(self, body, timeout=_LSP_TIMEOUT, min_err_line=0):
+    def check_body(self, body, timeout=_LSP_TIMEOUT, min_err_line=0, *, warm_only=False):
         """在已加载 Mathlib 的常驻进程里增量检查 body，返回 (ok, errors, diag_text, timed_out) 或 None（需回退子进程）。"""
         timed_out = [False]
 
@@ -653,7 +659,9 @@ class _LeanLspWorker:
         timer.daemon = True
         timer.start()
         try:
-            if not self.proc or self.proc.poll() is not None:
+            if not self.alive():
+                if warm_only:
+                    return None
                 self.start()
             self.ver += 1
             self._send({'jsonrpc': '2.0', 'method': 'textDocument/didChange',
@@ -667,6 +675,8 @@ class _LeanLspWorker:
             return None
         finally:
             timer.cancel()
+        if timed_out[0]:
+            return False, ['LSP 检查超时'], '', True
         err_diags = [d for d in diags if d.get('severity') == 1]
         # 若报错落在已内联的既有 Audit.* 前缀内（例如 Mathlib.* 拓宽为 Mathlib 引起名字冲突），返回 None 触发精确子进程回退
         if min_err_line and any(((d.get('range') or {}).get('start') or {}).get('line', min_err_line) < min_err_line for d in err_diags):
@@ -717,41 +727,106 @@ class _LeanLspPool:
     def __init__(self, size):
         self.q = queue.Queue()
         self.workers = [_LeanLspWorker(i) for i in range(max(1, size))]
+        self._lock = threading.Lock()
+        self._closed = threading.Event()
+        self._prewarmed = False
+        self._stats = {}
         for w in self.workers:
+            self.q.put(w)
+
+    def _count(self, key, amount=1):
+        with self._lock:
+            self._stats[key] = self._stats.get(key, 0) + amount
+            return self._stats[key]
+
+    def stats(self):
+        with self._lock:
+            return dict(self._stats)
+
+    def _warm(self, w):
+        """冷加载只占本进程的槽位，用正常校验时限。实际请求仍按各自的截止时间等待。"""
+        for _ in range(2):
+            if self._closed.is_set():
+                return
+            self._count('warm_started')
+            started = time.monotonic()
+            try:
+                # 沿用进程原有的启动、断网沙箱和超时回收，确认读到了当前版本的诊断。
+                result = w.check_body('#check Real.sqrt\n', timeout=_LSP_TIMEOUT)
+                if result and result[0] and 'Real.sqrt' in result[2] and w.alive():
+                    self._count('warm_ok')
+                    if self._closed.is_set():
+                        w.close()
+                    else:
+                        self.q.put(w)
+                    return
+                self._count('warm_timeout' if result and result[3] else 'warm_failed')
+            except Exception:  # noqa: BLE001
+                self._count('warm_failed')
+            finally:
+                self._count('warm_ms', round((time.monotonic() - started) * 1000))
+            w.close()
+        # 启动连续失败就停用这个槽位。全部失败时唤醒等待者，调用方走原有回退。
+        if self._count('retired') == len(self.workers):
+            self.q.put(None)
+
+    def _release(self, w):
+        if self._closed.is_set():
+            w.close()
+        elif self._prewarmed and not w.alive():
+            # 仍由这一条线程独占 w，等它真正就绪再交给下一个请求。
+            threading.Thread(target=self._warm, args=(w,), daemon=True).start()
+        else:
             self.q.put(w)
 
     def check_body(self, body, timeout=_LSP_TIMEOUT, min_err_line=0):
-        # 等待空闲进程也计入本次工具超时，避免排队挤占会话收尾时间。
+        """等待也计入本次工具超时。短探测不能反复用剩下的几秒去加载 Mathlib。"""
+        if timeout <= 0 or self._closed.is_set():
+            return None
         end = time.monotonic() + timeout
         try:
-            w = self.q.get(timeout=max(0, timeout))
+            w = self.q.get(timeout=timeout)
         except queue.Empty:
+            self._count('queue_expired')
+            return None
+        if w is None:
+            self.q.put(None)
             return None
         try:
             left = end - time.monotonic()
-            if left <= 0:
+            if left <= 0 or (self._prewarmed and left < min(1.0, timeout / 4)):
+                self._count('queue_short')
                 return None
-            return w.check_body(body, timeout=left, min_err_line=min_err_line)
+            return w.check_body(body, timeout=left, min_err_line=min_err_line, warm_only=self._prewarmed)
         finally:
-            self.q.put(w)
+            self._release(w)
 
     def prewarm(self):
-        """后台并行预热全部常驻 LSP 进程，把 35s Mathlib 冷加载与首轮论文拉取/LLM 推理完全重叠。"""
-        def _warm_one():
-            w = self.q.get()
-            try:
-                if not w.proc or w.proc.poll() is not None:
-                    w.start()
-            except Exception:  # noqa: BLE001
-                w.close()
-            finally:
-                self.q.put(w)
-        for _ in self.workers:
-            threading.Thread(target=_warm_one, daemon=True).start()
+        """预先取出空闲进程，再启动线程。不会让短探测抢到尚未加载的进程。"""
+        with self._lock:
+            if self._prewarmed or self._closed.is_set():
+                return
+            self._prewarmed = True
+            idle = []
+            for _ in self.workers:
+                try:
+                    idle.append(self.q.get_nowait())
+                except queue.Empty:
+                    break
+        for w in idle:
+            self._release(w)
 
     def close(self):
+        self._closed.set()
+        self.q.put(None)
         for w in self.workers:
             w.close()
+
+
+def lsp_pool_stats():
+    """只读本轮已创建的进程池。没有用 Lean 时不启动它。"""
+    pool = _LSP_POOL
+    return pool.stats() if pool is not None else {}
 
 
 def _lsp_pool():
