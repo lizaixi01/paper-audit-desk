@@ -2637,6 +2637,25 @@ def _try_auto_equiv(s, cid, sid, second_src, check_sol, lsp_misses=None):
     return None
 
 
+def _writers_paused():
+    """只有已配置的渠道本轮全部熔断才暂停。限流冷却、并发满和轮转不算。"""
+    with CALLS_LOCK:
+        dead = DEAD.copy()
+    if not dead:
+        return False
+    channels = {p for p in PROVIDERS if configured(p)}
+    if provider_model('backup_alt') == provider_model('backup'):
+        channels.discard('backup_alt')  # 和 _paid_trial_rotation 一样，同一模型只走主入口
+    return bool(channels) and channels <= dead
+
+
+def _defer_writer(role):
+    with CALLS_LOCK:
+        key = role + '_deferred'
+        CALLS[key] = CALLS.get(key, 0) + 1
+    return dict(ok=False, attempts=0, errors=['没有可用的模型渠道（本轮已全部熔断，保留重试次数）'])
+
+
 def _code_asks(s, ids, role, asks):
     """只共享同一篇、同一版本和同一角色的编码上下文。盲写看不到第一版或等价证明。"""
     scope = set()
@@ -2699,6 +2718,7 @@ def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_
     check_sol = check_sol or lean_check.check_solution
     solved = {}
     pending = list(items)
+    builtin = auto_equiv  # 调用方传了 ask 时不能按线上渠道状态跳过
     auto_equiv = auto_equiv or not all(llm_equiv(s, it[0]) for it in pending)
     if auto_equiv and pending and not _past_deadline():
         solved, pending = _precheck_equivs(s, pending, check_sol, mcp_misses, lsp_misses)
@@ -2707,6 +2727,11 @@ def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_
     pending = [it for it in pending if llm_equiv(s, it[0])]   # 交一份审一份的不调模型；清仓批次照老办法
     if not pending:
         return solved   # 剩下的由调用方逐条 _run_equiv，同样不调模型
+
+    if builtin and _writers_paused():
+        # Lean 和 MaxLean 仍然先跑。剩下的逐条保留，避免拼完批量提示又拆回单条空试。
+        solved.update((cid, _defer_writer('equiv')) for cid, _, _ in pending)
+        return solved
 
     def build_pairs(cur_items):
         # 收集每个 Audit.A<n> 用到的目标命题，去重且只放精简后的声明
@@ -2862,6 +2887,14 @@ def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto
         if _past_deadline():
             return dict(ok=False, attempts=0, errors=['已到本轮时长上限'])
         return dict(ok=False, attempts=0, errors=['不调模型的自动等价没证出，等参与者交 equiv'], auto_only=True)
+    # 公共端点可以直接验等价候选，成功时不分配工作区，也不重复请求模型。
+    inline = auto_equiv and maxlean_mcp.available() and maxlean_mcp.default_client().public_inline
+    if inline:
+        candidate = _mcp_try_solve_equiv_oneshot(s, cid, sid, second_src, check_sol, mcp_misses)
+        if candidate and candidate.get('ok'):
+            return candidate
+    if auto_equiv and (inline or not maxlean_mcp.available()) and _writers_paused():
+        return _defer_writer('equiv')
     ma, mb = f'Audit.{s["claims"][cid]["form"]}', f'Audit.{sid}'
     cname = cid.split('.')[1]
     goal = f'{ma}.{cname} ↔ {mb}.claim_1'
@@ -2871,12 +2904,6 @@ def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto
     srcs = {}
     disprove_hint = ''
 
-    # 公共端点可以直接验等价候选，成功时不分配工作区，也不重复请求模型。
-    inline = auto_equiv and maxlean_mcp.available() and maxlean_mcp.default_client().public_inline
-    if inline:
-        candidate = _mcp_try_solve_equiv_oneshot(s, cid, sid, second_src, check_sol, mcp_misses)
-        if candidate and candidate.get('ok'):
-            return candidate
     unfold_line = f'try unfold {ma}.{cname} {mb}.claim_1'
 
     def open_workspace():
@@ -3124,6 +3151,8 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
                     got['src'], got['original'] = src_r, orig_r
                     v = dict(ok=True, attempts=0, errors=[])
         if v is None:
+            if ask is None and not draft and _writers_paused() and cid not in desk_draft.rows():
+                return dict(kind='second', claim=cid, **_defer_writer('second'))
             raw_paper = paper_source(c['paper'], f['version'], fetch)
             paper_fast = _prune_paper(raw_paper, drop_proofs=True)
             paper_full = _prune_paper(raw_paper, drop_proofs=False)
@@ -3256,6 +3285,17 @@ def second_batch(s, cids, fetch=None, ask=None, check=None, check_sol=None, chec
                     verified[cid] = (reused_map[cid][0], reused_map[cid][1], 0)
         else:
             need_cids = list(rem_cids)
+
+    if need_cids and ask is None and _writers_paused():
+        staged = desk_draft.rows()
+        for cid in need_cids:
+            # 批量编译失败后，现成稿里仍可能有单独能通过的，保留逐条复查。
+            if cid in staged or cid in reused_map:
+                done_map[cid] = second(s, cid, fetch, ask, check, check_sol, judge=judge)
+            else:
+                done_map[cid] = dict(kind='second', claim=cid, **_defer_writer('second'))
+        rem_cids = [cid for cid in rem_cids if cid in verified]
+        need_cids = []
 
     if len(need_cids) == 1:
         # 只剩 1 条要新盲写：直接走单条 second()，复用条下面一起跑 equiv
@@ -4762,7 +4802,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             audit_thread.start()
 
         def prefetch_papers(sec_chunks):
-            if fetch is not None:
+            if fetch is not None or (ask is None and _writers_paused()):
                 return
             keys = sorted({(c['paper'], (s['forms'].get(c['form']) or {}).get('version', ''))
                            for grp in sec_chunks for c in grp

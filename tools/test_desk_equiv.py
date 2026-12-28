@@ -171,6 +171,105 @@ class EquivDrafts(unittest.TestCase):
             self.assertEqual([r['claim'] for r in fresh if 'lsp_stuck' in r], [other])
             self.assertEqual(check.call_count, 3)
 
+    @contextlib.contextmanager
+    def outage(self):
+        with (patch.dict(os.environ, {'BACKUP_API_KEY': 'test', 'BACKUP_MODEL': 'same',
+                                      'BACKUP_FALLBACK_MODEL': 'same'}, clear=True),
+              patch.object(desk, 'DEAD', {'strong', 'backup', 'peer'}),
+              patch.dict(desk.CALLS, {}, clear=True),
+              patch.object(desk, 'call', side_effect=AssertionError('不应发请求')) as call):
+            yield
+            call.assert_not_called()
+
+    def test_pause_requires_all_configured_writers_including_alternates(self):
+        with self.outage():
+            self.assertTrue(desk._writers_paused())
+            for name in ('PIRTEN_API_KEY', 'FREE_API_KEY', 'STEP_API_KEY', 'BACKUP_FALLBACK_MODEL'):
+                with self.subTest(name=name), patch.dict(os.environ, {name: 'another'}):
+                    self.assertFalse(desk._writers_paused())
+            desk.DEAD.remove('strong')
+            with patch.dict(desk.COOLDOWN, {'strong': float('inf')}):
+                self.assertFalse(desk._writers_paused())
+
+    def test_paused_writer_still_checks_staged_proof_and_maxlean(self):
+        with self.outage(), self.public_solver() as (client, fallback):
+            check = Mock(return_value=dict(ok=True))
+            with patch.dict(os.environ, {drafts.VARIABLE: json.dumps([self.row])}):
+                ready = desk.second(self.s, self.cid, check_sol=check)
+            self.assertEqual(ready['equiv']['draft_key'], self.row['key'])
+            check.assert_called_once()
+            client.try_tactic.assert_not_called()
+            row = desk.second(self.s, self.cid)
+            client.try_tactic.assert_called_once()
+            fallback.assert_not_called()
+            self.assertTrue(ld.transient_errors(row['equiv']['errors']))
+            self.assertEqual(desk.CALLS['equiv_deferred'], 1)
+            ld.apply_ai(self.s, row)
+            self.assertEqual(self.c['ai_equiv']['tries'], 0)
+            self.assertEqual(self.c['ai_equiv']['mcp_stuck'], row['mcp_stuck'])
+
+    def test_outage_keeps_solved_batch_items_without_rebuilding_prompts(self):
+        other, sid = 'A10.claim_2', 'A10s2'
+        self.s['claims'][other] = dict(self.c, id=other, equiv=[])
+        self.s['forms'][sid] = dict(self.s['forms'][self.sid], id=sid, second_of=other)
+        solved = dict(ok=True, source=self.source, attempts=0, errors=[])
+        pending = [(other, sid, '')]
+        with (self.outage(), patch.object(desk, '_precheck_equivs', return_value=({self.cid: solved}, pending)),
+              patch.object(desk, '_lean_statements') as prompt, patch.object(desk, '_run_equiv') as single):
+            rows = desk.equiv_batch(self.s, [self.cid, other])
+            self.assertEqual([r['claim'] for r in rows], [self.cid, other])
+            self.assertEqual(rows[0]['equiv'], solved)
+            self.assertTrue(ld.transient_errors(rows[1]['equiv']['errors']))
+            self.assertEqual(desk.CALLS['equiv_deferred'], 1)
+            prompt.assert_not_called()
+            single.assert_not_called()
+
+    def test_paused_blind_write_preserves_reuse_and_skips_unneeded_download(self):
+        self.s['forms'].pop(self.sid)
+        ids = [self.cid, 'A10.claim_2', 'A10.claim_3']
+        for cid in ids[1:]:
+            self.s['claims'][cid] = dict(self.c, id=cid, equiv=[])
+        source = 'def claim_1 : Prop := True'
+        with (self.outage(), patch.object(desk, 'paper_source') as fetch,
+              patch.object(desk, '_reusable_equiv', return_value=None),
+              patch.object(desk, '_reusable_second', side_effect=[None, (source, 'Lemma 2'), None, None]),
+              patch.object(desk, '_try_auto_equiv', return_value=dict(ok=True))):
+            rows = desk.second_batch(self.s, ids, check_batch=Mock(return_value=dict(ok=True)))
+            self.assertEqual([r['claim'] for r in rows], ids)
+            self.assertEqual(rows[1]['source'], source)
+            self.assertTrue(rows[1]['equiv']['ok'])
+            for r in (rows[0], rows[2], desk.second(self.s, self.cid)):
+                self.assertTrue(ld.transient_errors(r['errors']))
+                ld.apply_ai(self.s, r)
+                self.assertEqual(self.s['claims'][r['claim']]['ai_second']['tries'], 0)
+            self.assertEqual(desk.CALLS['second_deferred'], 3)
+            fetch.assert_not_called()
+
+    def test_outage_rechecks_reusable_items_if_the_batch_compile_failed(self):
+        self.s['forms'].pop(self.sid)
+        other = 'A10.claim_2'
+        self.s['claims'][other] = dict(self.c, id=other, equiv=[])
+        source = 'def claim_1 : Prop := True'
+        check = Mock(return_value=dict(ok=True))
+        with (self.outage(), patch.object(desk, 'paper_source') as fetch,
+              patch.object(desk, '_reusable_equiv', return_value=None),
+              patch.object(desk, '_reusable_second', side_effect=[(source, 'Lemma 1'), None, (source, 'Lemma 1')]),
+              patch.object(desk, '_try_auto_equiv', return_value=dict(ok=True))):
+            rows = desk.second_batch(self.s, [self.cid, other], check=check,
+                                     check_batch=Mock(return_value=dict(ok=False)))
+            self.assertEqual(rows[0]['source'], source)
+            self.assertTrue(rows[0]['equiv']['ok'])
+            self.assertTrue(ld.transient_errors(rows[1]['errors']))
+            check.assert_called_once()
+            fetch.assert_not_called()
+
+    def test_outage_does_not_block_injected_ask(self):
+        with self.outage():
+            ask = Mock(return_value='```lean\n' + self.source + '```')
+            r = desk.second(self.s, self.cid, ask=ask, check_sol=Mock(return_value=dict(ok=True)))
+            ask.assert_called_once()
+            self.assertTrue(r['equiv']['ok'])
+
     def test_cached_miss_skips_only_unchanged_probe_and_never_slides(self):
         with self.public_solver() as (client, fallback):
             row = desk.second(self.s, self.cid)
