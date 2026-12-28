@@ -140,6 +140,8 @@ PIRTEN_PROOF_MAX_SECONDS = 2 * PIRTEN_TURN_SECONDS
 BUDGET_PIRTEN_EQUIV = PIRTEN_PROOF_MAX_SECONDS + PIRTEN_TURN_SECONDS + 300
 CALLS = {}                  # 这一轮每个模型调用了几次（记进用量）
 CALLS_LOCK = threading.Lock()
+_LSP_PROBE_SLOTS = None     # 同一轮内所有批次共用，按实际 Lean 进程数初始化
+_LSP_PROBE_SECONDS = 8
 LSP_PROBES = {}             # 只存等价快速探测的分类和用时，留在本轮产物，不计作模型用量
 TOKENS = {}                 # {渠道: {model, host, calls, prompt, completion, no_usage}}：按渠道记 token，给维护者按账单算钱
                             # （渠道名只是代号：peer、backup 可能被仓库变量改成别的模型，以 model、host 为准）
@@ -161,10 +163,11 @@ _TLS = threading.local()    # fast_fail / timeout / deadline / last_call
 
 def reset_providers():
     """清空本轮渠道熔断 / 冷却 / 鉴权报错 / 参数适配状态（每轮 sweep 开头和测试用）。"""
-    global _RR, _TRIAL_RR, _REVIEW_RR, _EQUIV_RR, _STEP_OK, PIRTEN_BACKOFF
+    global _RR, _TRIAL_RR, _REVIEW_RR, _EQUIV_RR, _STEP_OK, PIRTEN_BACKOFF, _LSP_PROBE_SLOTS
     with CALLS_LOCK:
         DEAD.clear()
         LSP_PROBES.clear()
+        _LSP_PROBE_SLOTS = None
         _PAPER_UNAVAILABLE.clear()
         AUTH_ERRORS.clear()
         FAILS.clear()
@@ -2619,10 +2622,21 @@ def _lsp_tactic_miss(vr, sid):
                for e in errors)
 
 
-def _record_lsp_probe(started, result, *, retained=False):
-    """只统计真正交给 Lean 的速通请求。合计耗时含排队和并发重叠，不能当成整轮耗时。"""
+def _lsp_probe_slots():
+    """每个外层批次都能再开三个线程。先在这里排队，避免把 8 秒检查时间耗在争抢进程上。"""
+    global _LSP_PROBE_SLOTS
+    with CALLS_LOCK:
+        if _LSP_PROBE_SLOTS is None:
+            _LSP_PROBE_SLOTS = threading.BoundedSemaphore(len(lean_check._lsp_pool().workers))
+        return _LSP_PROBE_SLOTS
+
+
+def _record_lsp_probe(started, result, *, retained=False, deferred=False):
+    """deferred 表示没有发给 Lean，单独统计。其余耗时含排队和并发重叠，不能当成整轮耗时。"""
     elapsed = max(0, round((time.monotonic() - started) * 1000))
-    if not isinstance(result, dict):
+    if deferred:
+        status = 'deferred'
+    elif not isinstance(result, dict):
         status = 'exception'
     elif result.get('errors') == ['跳过非 LSP 探测']:
         status = 'unavailable'
@@ -2674,7 +2688,22 @@ def _try_auto_equiv(s, cid, sid, second_src, check_sol, lsp_misses=None):
     started = time.monotonic()
     try:
         if local:
-            vr = check_sol(sid[1:], goal, src, [ma, mb], lsp_only=True, lsp_timeout=8)
+            slots = _lsp_probe_slots()
+            deadline = getattr(_TLS, 'deadline', None)
+            # 最多等前两轮。批次即将到期时，不用残余的几秒启动检查、再杀掉热进程。
+            wait = 2 * _LSP_PROBE_SECONDS
+            if deadline:
+                wait = min(wait, deadline - time.time() - _LSP_PROBE_SECONDS)
+            if wait < 0 or not slots.acquire(timeout=wait):
+                _record_lsp_probe(started, None, deferred=True)
+                return None
+            try:
+                if deadline and deadline - time.time() < _LSP_PROBE_SECONDS:
+                    _record_lsp_probe(started, None, deferred=True)
+                    return None
+                vr = check_sol(sid[1:], goal, src, [ma, mb], lsp_only=True, lsp_timeout=_LSP_PROBE_SECONDS)
+            finally:
+                slots.release()
         else:
             vr = check_sol(sid[1:], goal, src, [ma, mb])
     except Exception:  # noqa: BLE001

@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 from unittest.mock import Mock, patch
 
@@ -126,6 +127,83 @@ class EquivDrafts(unittest.TestCase):
             self.assertNotIn('private', json.dumps(desk.LSP_PROBES))
             self.assertNotIn('personal', json.dumps(desk.LSP_PROBES))
             self.assertEqual(check.call_count, len(outcomes))
+
+    def test_three_nested_batches_share_actual_lean_capacity(self):
+        lock = threading.Lock()
+        barrier = threading.Barrier(3, timeout=4)
+        peak = active = 0
+
+        def probe(*args, **kwargs):
+            nonlocal peak, active
+            self.assertEqual(kwargs, dict(lsp_only=True, lsp_timeout=8))
+            with lock:
+                active += 1
+                peak = max(peak, active)
+            try:
+                barrier.wait()
+                return dict(ok=False, fault=False, errors=['unsolved goals'])
+            finally:
+                with lock:
+                    active -= 1
+
+        def run(_):
+            return desk._try_auto_equiv(self.s, self.cid, self.sid, '', check, {})
+
+        with (self.local_solver() as (check, fallback), patch.dict(desk.LSP_PROBES, clear=True),
+              patch.object(desk, '_LSP_PROBE_SLOTS', None),
+              patch.object(lean_check, '_lsp_pool', return_value=Mock(workers=[1, 2, 3])) as pool):
+            check.side_effect = probe
+            rows = desk._map_deadline(range(3), lambda _: desk._map_deadline(range(3), run, 3), 3)
+            self.assertEqual(rows, [[None] * 3] * 3)
+            self.assertEqual((peak, active, check.call_count), (3, 0, 9))
+            self.assertEqual(desk.LSP_PROBES['miss']['count'], 9)
+            pool.assert_called_once()
+            fallback.assert_not_called()
+
+    def test_probe_wait_is_bounded_and_never_caches_a_deferred_request(self):
+        misses = {}
+        slots = Mock()
+        with (self.local_solver() as (check, _), patch.dict(desk.LSP_PROBES, clear=True),
+              patch.object(desk, '_LSP_PROBE_SLOTS', slots),
+              patch.object(desk._TLS, 'deadline', 120, create=True),
+              patch.object(desk.time, 'time', return_value=100) as clock):
+            def run():
+                return desk._try_auto_equiv(self.s, self.cid, self.sid, '', check, misses)
+
+            slots.acquire.return_value = False
+            self.assertIsNone(run())
+            slots.acquire.assert_called_once_with(timeout=12)
+            slots.release.assert_not_called()
+            clock.return_value = 114
+            self.assertIsNone(run())
+            self.assertEqual(slots.acquire.call_count, 1)
+            clock.return_value = 80
+
+            def late(**kw):
+                self.assertEqual(kw, dict(timeout=16))
+                clock.return_value = 121
+                return True
+
+            slots.acquire.side_effect = late
+            self.assertIsNone(run())
+            slots.release.assert_called_once()
+            check.assert_not_called()
+            self.assertFalse(misses)
+            self.assertEqual(desk.LSP_PROBES['deferred']['count'], 3)
+
+    def test_probe_error_returns_slot_and_cached_miss_never_queues(self):
+        slots = threading.BoundedSemaphore(1)
+        with (self.local_solver() as (check, _), patch.object(desk, '_LSP_PROBE_SLOTS', slots)):
+            check.side_effect = OSError('broken worker')
+            row = desk._try_auto_equiv(self.s, self.cid, self.sid, '', check, {})
+            self.assertFalse(row['ok'])
+            self.assertTrue(slots.acquire(blocking=False))
+            slots.release()
+            check.side_effect = None
+            ld.apply_ai(self.s, desk.second(self.s, self.cid))
+            with patch.object(desk, '_lsp_probe_slots') as get:
+                desk.second(self.s, self.cid)
+                get.assert_not_called()
 
     def test_probe_measurements_are_reset_and_milliseconds_are_aggregated(self):
         with patch.dict(desk.LSP_PROBES, clear=True):
