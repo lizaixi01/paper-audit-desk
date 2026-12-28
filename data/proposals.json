@@ -1576,9 +1576,9 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-28T13:47:01Z",
+  "last_checked": "2026-12-28T14:02:14Z",
   "pdf_failures": [
-   418,
+   404,
    202
   ]
  },
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-28T13:47:02Z",
+  "last_checked": "2026-12-28T14:02:15Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-28T13:47:02Z",
+  "last_checked": "2026-12-28T14:02:16Z",
   "pdf_failures": [
    403
   ]
@@ -17857,13 +17857,31 @@
   "title": "Boosting with early stopping: Convergence and consistency",
   "year": 2005,
   "field": "math.ST",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "Boosting is one of the most significant advances in machine learning for classification and regression. In its original and computationally flexible version, boosting seeks to minimize empirically a loss function in a greedy fashion. The resulting estimator takes an additive function form and is built iteratively by applying a base estimator (or learner) to updated samples depending on the previous iterations. An unusual regularization technique, early stopping, is employed based on CV or a test set. This paper studies numerical convergence, consistency and statistical rates of convergence of boosting with early stopping, when it is carried out over the linear span of a family of basis functions. For general loss functions, we prove the convergence of boosting's greedy optimization to the infinimum of the loss function over the linear span. Using the numerical convergence result, we find early-stopping strategies under which boosting is shown to be consistent based on i.i.d. samples, and we obtain bounds on the rates of convergence for boosting estimators. Simulation studies are also presented to illustrate the relevance of our theoretical results for providing insights to practical aspects of boosting. As a side product, these results also reveal the importance of restricting the greedy search step-sizes, as known in practice through the work of Friedman and others. Moreover, our results lead to a rigorous proof that for a linearly separable problem, AdaBoost with ε\\to0 step-size becomes an L^1-margin maximizer when left to run to convergence.",
+  "status": "accepted",
+  "topic": "ai",
   "note": "请核对第 13 页定理 4.1 的贪心提升算法、误差和步长条件、目标风险极限及取下确界的完整函数空间，注意下确界可能无下界。",
   "user": "lizaixi01",
   "issue": 10627,
-  "at": "2026-12-28T13:30:25Z"
+  "at": "2026-12-28T13:30:25Z",
+  "tries": 1,
+  "why": "定理4.1是严格的优化收敛结论；候选在29行内定义了1-范数、Assumption 3.1和贪心算法，以span(S)为下确界域并用EReal容纳−∞，条件与结论均与摘录一致。",
+  "claim": "在Assumption 3.1、f0∈span(S)、Σ ε̄_j<∞且Σ h_j=∞下，贪心提升的损失满足 lim_{k→∞} A(f_k)=inf_{f∈span(S)} A(f)，下确界在扩展实数中取值（可为−∞）。",
+  "mathlib": [
+   "ConvexOn",
+   "HasDerivAt",
+   "DifferentiableAt",
+   "deriv",
+   "Monotone",
+   "IsClosed",
+   "Submodule.span",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "Summable",
+   "EReal",
+   "sInf"
+  ],
+  "decided_at": "2026-12-28T14:01:01Z"
  },
  {
   "id": "0708.2197",
@@ -17896,26 +17914,56 @@
   "title": "Asymptotic properties of bridge estimators in sparse high-dimensional regression models",
   "year": 2008,
   "field": "math.ST",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "We study the asymptotic properties of bridge estimators in sparse, high-dimensional, linear regression models when the number of covariates may increase to infinity with the sample size. We are particularly interested in the use of bridge estimators to distinguish between covariates whose coefficients are zero and covariates whose coefficients are nonzero. We show that under appropriate conditions, bridge estimators correctly select covariates with nonzero coefficients with probability converging to one and that the estimators of nonzero coefficients have the same asymptotic distribution that they would have if the zero coefficients were known in advance. Thus, bridge estimators have an oracle property in the sense of Fan and Li [J. Amer. Statist. Assoc. 96 (2001) 1348--1360] and Fan and Peng [Ann. Statist. 32 (2004) 928--961]. In general, the oracle property holds only if the number of covariates is smaller than the sample size. However, under a partial orthogonality condition in which the covariates of the zero coefficients are uncorrelated or weakly correlated with the covariates of nonzero coefficients, we show that marginal bridge estimators can correctly distinguish between covariates with nonzero and zero coefficients with probability converging to one even when the number of covariates is greater than the sample size.",
   "note": "请核对第 6 页定理 1 的桥估计量一致性，保留原文对误差、设计、惩罚和非零系数的条件，以及两种收敛尺度中较小者的概率阶。",
   "user": "lizaixi01",
   "issue": 10630,
-  "at": "2026-12-28T13:31:28Z"
+  "at": "2026-12-28T13:31:28Z",
+  "tries": 1,
+  "why": "候选在30行内用 Mathlib 的有限维欧氏空间、测度概率与 Filter 收敛重述定理1，保留 iid 误差、设计标准化与谱条件、惩罚及非零系数假设，并准确写出较小尺度的 Op 界。",
+  "claim": "在 γ>0 及 (A1)、(A2)、(A3)(a)、(A4) 下，桥估计量与真系数的欧氏距离依概率为 O_p(min{ρ_{1n}^{-1}√(p_n/n), √[(p_n+λ_n k_n)/(nρ_{1n})]})。",
+  "mathlib": [
+   "EuclideanSpace",
+   "ProbabilityTheory.iIndepFun",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Integrable",
+   "MeasureTheory.Measure.map",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "Real.rpow",
+   "Real.sqrt"
+  ],
+  "decided_at": "2026-12-28T14:01:02Z"
  },
  {
   "id": "math/0703377",
   "title": "Nonlinear optimal control via occupation measures and LMI-relaxations",
   "year": 2007,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We consider the class of nonlinear optimal control problems (OCP) with polynomial data, i.e., the differential equation, state and control con- straints and cost are all described by polynomials, and more generally for OCPs with smooth data. In addition, state constraints as well as state and/or action constraints are allowed. We provide a simple hierarchy of LMI (lin- ear matrix inequality)-relaxations whose optimal values form a nondecreasing sequence of lower bounds on the optimal value. Under some convexity assump- tions, the sequence converges to the optimal value of the OCP. Preliminary results show that good approximations are obtained with few moments.",
   "note": "请核对原文 thlp。占用测度规划的可行性给出最优解及无对偶间隙。在速度集和代价满足附加凸性条件时，需保留控制问题取到最优值的结论。",
   "user": "lizaixi01",
   "issue": 10631,
-  "at": "2026-12-28T13:31:41Z"
+  "at": "2026-12-28T13:31:41Z",
+  "tries": 1,
+  "why": "候选的 pfeas/pvals/dvals/jstar/adm/convHyp 逐项覆盖摘录定理的可行性、可达性、无对偶间隙、凸性条件及最优控制存在性；所用测度、积分、fderiv、ContDiff、EReal、ConvexOn 均为 Mathlib 现有对象，C_1(Σ) 以全局 C^1 代替可由紧集延拓等价。",
+  "claim": "在光滑数据、紧致 X,K,U 且 T>0 下，占用测度规划 P 可行则其下确界可达、无对偶间隙且 min P ≤ J*；若 f(t,x,U) 与 g_{t,x} 均凸，则控制问题存在最优解且 sup P* = min P = J*。",
+  "mathlib": [
+   "EuclideanSpace",
+   "ContDiff",
+   "fderiv",
+   "MeasureTheory.Measure",
+   "MeasureTheory.volume",
+   "EReal",
+   "ConvexOn",
+   "IsCompact",
+   "Measurable",
+   "ContinuousOn",
+   "Set.Icc"
+  ],
+  "decided_at": "2026-12-28T14:01:02Z"
  },
  {
   "id": "0711.2642",
@@ -17929,5 +17977,15 @@
   "user": "lizaixi01",
   "issue": 10632,
   "at": "2026-12-28T13:31:47Z"
+ },
+ {
+  "id": "math/0302278",
+  "title": "",
+  "status": "waiting_metadata",
+  "metadata_retry_at": "2026-12-28T14:21:33Z",
+  "note": "请核对命题 P:Btopeaks-D 和紧接着的计数等式。对固定普通排列 u，下降集恰为 J 的带符号原像数由峰集与 J、J+1 的对称差决定。注意首项峰和第 0 个下降位。",
+  "user": "lizaixi01",
+  "issue": 10635,
+  "at": "2026-12-28T14:06:33Z"
  }
 ]
