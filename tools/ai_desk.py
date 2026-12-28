@@ -4746,6 +4746,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         with CALLS_LOCK:
             if LSP_PROBES:
                 d['lsp_probes'] = {k: dict(v) for k, v in LSP_PROBES.items()}
+        if pool_stats := lean_check.lsp_pool_stats():
+            d['lsp_pool'] = pool_stats
         merged_auth = dict(AUTH_ERRORS)
         if pirten.peak():
             d['pirten_cli_peak'] = pirten.peak()
