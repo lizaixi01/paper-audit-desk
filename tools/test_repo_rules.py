@@ -219,6 +219,13 @@ class References(unittest.TestCase):
 
 
 class Workflows(unittest.TestCase):
+    def test_sandbox_probes_lean_in_the_toolchain_directory(self):
+        """elan 没有默认版本。从仓库根探测，会把找不到版本误判成工具链不可读。"""
+        action = read(ROOT / '.github/actions/lean-sandbox/action.yml')
+        self.assertTrue((ROOT / 'lean/lean-toolchain').is_file())
+        self.assertRegex(action, r'if ! \(cd lean && sudo -u outsider [^\n]* lean --version[^\n]*\); then')
+        self.assertIn('sudo chmod -R a+rX /opt/elan', action)
+
     def test_data_sync_is_not_triggered_by_push(self):
         """GITHUB_TOKEN 推的提交不触发 push，写了也等不到：数据同步只能用 workflow_run + schedule。"""
         for name in ('sync-pages', 'cn-mirror'):
