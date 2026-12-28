@@ -29,7 +29,8 @@ TOOLS = [
 PROOF_TOOL = tool(
     'equiv_check', 'Test a complete Lean theorem solution for the CURRENT equivalence only, including its two '
     'local Audit imports. The desk fixes both modules and the target type. Successful candidates stay in '
-    'memory for independent rechecking on timeout. Correct concrete errors and return passing code promptly.',
+    'memory for independent rechecking on timeout. Read verdict: passed, rejected or unavailable. '
+    'Correct concrete errors and return passing code promptly.',
     'code', dict(type='string', minLength=1, maxLength=40000),
 )
 
@@ -41,6 +42,13 @@ GUIDANCE = ('Use the tools when a Lean or Mathlib question needs verification. B
 
 def select_fields(row, keys):
     return {k: row[k] for k in keys if k in row} if isinstance(row, dict) else {}
+
+
+def _proof_errors(errors):
+    """按单条诊断裁剪。即使全是转义字符，也为 JSON 的状态和预算保留空间。"""
+    if not isinstance(errors, (list, tuple)):
+        return []
+    return [msg if len(msg) <= 450 else msg[:447] + '...' for msg in errors[:5] if isinstance(msg, str)]
 
 
 class LeanTools:
@@ -128,9 +136,15 @@ class LeanTools:
                 if (not report or report.get('fault')) and lean_check._lsp_enabled() and end - time.time() >= 3:
                     report = lean_check.check_solution(sid, goal, code, modules, lsp_only=True,
                                                        lsp_timeout=min(22, end - time.time()))
-                if not report or report.get('fault') or '跳过非 LSP 探测' in (report.get('errors') or ()):
+                if (not report or report.get('fault') or type(report.get('ok')) is not bool
+                        or '跳过非 LSP 探测' in (report.get('errors') or ())
+                        or (report['ok'] and report.get('errors'))
+                        or (not report['ok'] and not _proof_errors(report.get('errors')))):
                     raise ValueError('Compiler unavailable')
-                answer = select_fields(report, ('ok', 'errors'))
+                verdict = 'passed' if report['ok'] else 'rejected'
+                answer = dict(verdict=verdict, ok=report['ok'], errors=_proof_errors(report.get('errors')))
+                counter = 'equiv_' + verdict
+                self.calls[counter] = self.calls.get(counter, 0) + 1
                 if (self.on_verified and report.get('ok') is True and not report.get('errors')
                         and '```' not in code and time.time() < self.deadline):
                     self.on_verified(code)
@@ -182,7 +196,17 @@ class LeanTools:
             if self.target:
                 # 计时与缓存的诊断分开。重复查询也要看到当前剩余时间。
                 budget = dict(seconds_left=max(0, int(self.deadline - time.time())), checks_left=self.remaining)
-                result['content'].append(dict(type='text', text=json.dumps(budget)))
+                if params.get('name') == 'equiv_check':
+                    # 独立的预算块可能被误读成没有裁定。真实诊断须保留为可解析的 JSON。
+                    if result.get('isError'):
+                        data = dict(verdict='unavailable', message=result['content'][0]['text'])
+                        with self.lock:
+                            self.calls['equiv_unavailable'] = self.calls.get('equiv_unavailable', 0) + 1
+                    else:
+                        data = json.loads(text)
+                    result['content'][0]['text'] = json.dumps({**data, **budget}, ensure_ascii=False)
+                else:
+                    result['content'].append(dict(type='text', text=json.dumps(budget)))
         else:
             return dict(error=dict(code=-32601, message='Method not found'))
         return dict(result=result)

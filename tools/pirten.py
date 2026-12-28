@@ -160,6 +160,7 @@ stream_idle_timeout_ms = 900000
 
 _batch = ContextVar('pirten_batch', default=None)
 _task = ContextVar('pirten_task', default=None)
+_series = ContextVar('pirten_proof_series', default=None)
 
 
 class Project:
@@ -346,10 +347,38 @@ def coding_asks(asks, role, paper, version, *, target=None):
     return [bind(ask) for ask in asks]
 
 
+@contextmanager
+def proof_series(key=None, targets=()):
+    """巡检默认不为单条等价题新开会话。只授权当前工作线程刚预检过的同篇未解目标。"""
+    token = _series.set((key, frozenset(targets)))
+    try:
+        yield
+    finally:
+        _series.reset(token)
+
+
+def _has_history(active):
+    batch, key, _ = active
+    with batch.lock:
+        return any(p.thread_id for k, p in batch.projects.items() if k[:3] == key)
+
+
+def needs_followup_time():
+    active = _task.get()
+    return (active is not None and active[1][0] == 'equiv' and _series.get() is not None
+            and not _has_history(active))
+
+
 def permitted():
     active = _task.get()
     if not active or active[0] is not _batch.get() or not requested(*active[1]):
         return False
+    series = _series.get()
+    if series is not None and active[1][0] == 'equiv':
+        # 同一版本后续即使只剩一条也能接续。没有两份冻结稿的任务永远不能借用会话。
+        key, targets = series
+        eligible = key == active[1] and len(targets) >= 2 and active[2] in targets
+        return bool(active[2] and (eligible or _has_history(active)))
     # 同一篇可能还有本轮刚生成的草稿。并行项目只给能逐条核验的已入库双稿开会话。
     return bool(active[2]) or len(requested_projects()) == 1
 
@@ -436,7 +465,9 @@ def complete(prompt, *, model, effort, timeout):
                 if target:
                     prompt = ('Aim to finish in the first %d seconds. The hard stop is %d seconds from now. '
                               'Use equiv_check on this exact pair early. Check the remaining seconds and checks '
-                              'after each tool result. Once it passes, return the same code immediately. '
+                              'after each tool result. The verdict and budget are in the same JSON object. '
+                              'If verdict is passed, return the same code immediately. If unavailable, '
+                              'return the best complete candidate for independent verification. '
                               'When time is short, finish the current reply without attempting a new approach. '
                               'Never claim unverified success or weaken either statement.\n\n'
                               % (min(WORK_SECONDS, int(timeout * 0.8)), int(timeout))) + prompt
