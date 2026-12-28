@@ -17707,38 +17707,77 @@
   "title": "Event-Triggered $H_\\infty$ Control: a Switching Approach",
   "year": 2015,
   "field": "math.OC",
-  "status": "pending",
-  "topic": "econ",
-  "abstract": "Event-triggered approach to networked control systems is used to reduce the workload of the communication network. For the static output-feedback continuous event-trigger may generate an infinite number of sampling instants in finite time (Zeno phenomenon) what makes it inapplicable to the real-world systems. Periodic event-trigger avoids this behavior but does not use all the available information. In the present paper we aim to exploit the advantage of the continuous-time measurements and guarantee a positive lower bound on the inter-event times by introducing a switching approach for finding a waiting time in the event-triggered mechanism. Namely, our idea is to present the closed-loop system as a switching between the system under periodic sampling and the one under continuous event-trigger and take the maximum sampling preserving the stability as the waiting time. We extend this idea to the $L_2$-gain and ISS analysis of perturbed networked control systems with network-induced delays. By examples we demonstrate that the switching approach to event-triggered control can essentially reduce the amount of measurements to be sent through a communication network compared to the existing methods.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对定理 th:1 的矩阵不等式、采样阈值规则与闭环系统指数稳定的衰减率。请保留参数的取值范围及严格与半正定的区别。",
   "user": "lizaixi01",
   "issue": 10620,
-  "at": "2026-12-28T12:51:25Z"
+  "at": "2026-12-28T12:51:25Z",
+  "tries": 1,
+  "why": "定理1给出显式LMI充分条件；候选逐项保留Ξ严格正定与Ψ0、Ψ1、Φ半负定，触发规则、矩阵维度及衰减率均对应，且所需有限维矩阵、欧氏空间与HasDerivAt等均可由Mathlib陈述。",
+  "claim": "对给定 h>0、ε,δ≥0，若存在 P,U>0、Ω≥0 及 X,X1,P2,P3,Y1,Y2,Y3 使 Ξ>0、Ψ0≤0、Ψ1≤0、Φ≤0，则等待时间 h 与阈值 (y(s)-y(s_k))ᵀΩ(y(s)-y(s_k))≥εy(s)ᵀΩy(s) 下闭环系统 x'(t)=Ax(t)-BKCx(s_k) 以衰减率 δ 指数稳定。",
+  "mathlib": [
+   "Matrix",
+   "Matrix.mulVec",
+   "Matrix.transpose",
+   "EuclideanSpace",
+   "WithLp.ofLp",
+   "WithLp.toLp",
+   "Continuous",
+   "HasDerivAt",
+   "Real.exp"
+  ],
+  "model": "线性时不变被控对象与理想连续事件触发采样网络：输出精确可测，无网络时延、丢包和量化。",
+  "decided_at": "2026-12-28T13:07:34Z"
  },
  {
   "id": "0905.2485",
   "title": "Minimizing Communication in Linear Algebra",
   "year": 2009,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "alg",
-  "abstract": "In 1981 Hong and Kung proved a lower bound on the amount of communication needed to perform dense, matrix-multiplication using the conventional $O(n^3)$ algorithm, where the input matrices were too large to fit in the small, fast memory. In 2004 Irony, Toledo and Tiskin gave a new proof of this result and extended it to the parallel case. In both cases the lower bound may be expressed as $Ω$(#arithmetic operations / $\\sqrt{M}$), where M is the size of the fast memory (or local memory in the parallel case). Here we generalize these results to a much wider variety of algorithms, including LU factorization, Cholesky factorization, $LDL^T$ factorization, QR factorization, algorithms for eigenvalues and singular values, i.e., essentially all direct methods of linear algebra. The proof works for dense or sparse matrices, and for sequential or parallel algorithms. In addition to lower bounds on the amount of data moved (bandwidth) we get lower bounds on the number of messages required to move it (latency). We illustrate how to extend our lower bound technique to compositions of linear algebra operations (like computing powers of a matrix), to decide whether it is enough to call a sequence of simpler optimal algorithms (like matrix multiplication) to minimize communication, or if we can do better. We give examples of both. We also show how to extend our lower bounds to certain graph theoretic problems. We point out recently designed algorithms for dense LU, Cholesky, QR, eigenvalue and the SVD problems that attain these lower bounds; implementations of LU and QR show large speedups over conventional linear algebra algorithms in standard libraries like LAPACK and ScaLAPACK. Many open problems remain.",
   "note": "请核对主定理中的模型、存储容量、计算次数，以及排除 S2/D2 情形后读写次数的下界，不能把推导下界的分段估计当作假设。",
   "user": "lizaixi01",
   "issue": 10622,
-  "at": "2026-12-28T12:51:33Z"
+  "at": "2026-12-28T12:51:33Z",
+  "tries": 1,
+  "why": "论文主定理是严格证明的通信下界；候选以分段执行和 Finset 计数编码无 S2/D2 情形，量词、下标及边界与原文一致，且所需对象均属 Mathlib 基础有限集与实数，无需大块缺失理论。",
+  "claim": "在 M>0、每段段首与段尾地址数均≤M且段内读写总数≤M（除末段外=M）、每次 g 求值涉及的 a、b 与累加地址均属于该段 start∪reads∪ends∪writes 且三类地址在段内分别单射时，总读写数 N ≥ G/(8√M)−M，G 为各段 g 求值数之和。",
+  "mathlib": [
+   "Finset.card",
+   "Finset.sum",
+   "Finset.univ",
+   "Max.max",
+   "List.length",
+   "List.toFinset",
+   "Real.sqrt"
+  ],
+  "decided_at": "2026-12-28T13:07:34Z"
  },
  {
   "id": "2007.13544",
   "title": "Combining Deep Reinforcement Learning and Search for Imperfect-Information Games",
   "year": 2020,
   "field": "cs.GT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "The combination of deep reinforcement learning and search at both training and test time is a powerful paradigm that has led to a number of successes in single-agent settings and perfect-information games, best exemplified by AlphaZero. However, prior algorithms of this form cannot cope with imperfect-information games. This paper presents ReBeL, a general framework for self-play reinforcement learning and search that provably converges to a Nash equilibrium in any two-player zero-sum game. In the simpler setting of perfect-information games, ReBeL reduces to an algorithm similar to AlphaZero. Results in two different imperfect-information games show ReBeL converges to an approximate Nash equilibrium. We also show ReBeL achieves superhuman performance in heads-up no-limit Texas hold'em poker, while using far less domain knowledge than any prior poker AI.",
   "note": "请核对定理 th:cfv 如何从任意给定公共信念与对应子博弈的纳什均衡得到每个信息状态的值，注意非归一化信念的延拓和同一个超梯度。",
   "user": "lizaixi01",
   "issue": 10621,
-  "at": "2026-12-28T12:51:39Z"
+  "at": "2026-12-28T12:51:39Z",
+  "tries": 1,
+  "why": "候选忠实抽象 th:cfv，有限信念与超梯度均可自包含写出且不足30行；但按原文对归一化延拓取全局超梯度，疑有反例（两类单边信息博弈），此疑点不改变其可形式化性。",
+  "claim": "对任意归一化信念 b 与使加权最优响应值最小的对手策略 y0，存在同一超梯度 g，使归一化值函数 F 在非归一化信念锥上满足 F(z)-F(b)≤g·(z-b)，且每个信息状态值 r_i(y0)=V(b)+g_i。",
+  "mathlib": [
+   "EuclideanSpace",
+   "Fintype",
+   "IsGreatest",
+   "BddBelow",
+   "Set.range",
+   "Finset.sum",
+   "inner"
+  ],
+  "decided_at": "2026-12-28T13:07:35Z"
  }
 ]
