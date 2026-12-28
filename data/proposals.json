@@ -17424,26 +17424,50 @@
   "title": "Design of Optimal Sparse Feedback Gains via the Alternating Direction Method of Multipliers",
   "year": 2011,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We design sparse and block sparse feedback gains that minimize the variance amplification (i.e., the $H_2$ norm) of distributed systems. Our approach consists of two steps. First, we identify sparsity patterns of feedback gains by incorporating sparsity-promoting penalty functions into the optimal control problem, where the added terms penalize the number of communication links in the distributed controller. Second, we optimize feedback gains subject to structural constraints determined by the identified sparsity patterns. In the first step, the sparsity structure of feedback gains is identified using the alternating direction method of multipliers, which is a powerful algorithm well-suited to large optimization problems. This method alternates between promoting the sparsity of the controller and optimizing the closed-loop performance, which allows us to exploit the structure of the corresponding objective functions. In particular, we take advantage of the separability of the sparsity-promoting penalty functions to decompose the minimization problem into sub-problems that can be solved analytically. Several examples are provided to illustrate the effectiveness of the developed approach.",
   "note": "请核对 v3 命题中闭环代价 J 对反馈矩阵 F 的梯度公式。保留稳定性假设、可控和可观 Gramian 的定义，注意转置和常数 2。",
   "user": "lizaixi01",
   "issue": 10606,
-  "at": "2026-12-28T11:59:01Z"
+  "at": "2026-12-28T11:59:01Z",
+  "tries": 1,
+  "why": "候选保留F稳定、Q半正定、R正定及两条Gramian方程，以唯一Lyapunov解定义P(F)，在稳定点与原文积分定义一致；Fréchet导数逐项式与原文梯度公式的转置、符号和系数2一致，且所需仅为有限维矩阵、特征多项式与fderiv。",
+  "claim": "设Q=Qᵀ≥0、R=Rᵀ>0，F使A−B₂F为Hurwitz矩阵，P、L分别满足观测与可控Lyapunov方程；则J(F)=tr(B₁ᵀPB₁)在F处可微，且对任意Δ，fderiv J(F)(Δ)=∑_{i,j}2[(RF−B₂ᵀP)L]_{ij}Δ_{ij}。",
+  "mathlib": [
+   "Matrix.charpoly",
+   "Polynomial.IsRoot",
+   "Matrix.trace",
+   "Matrix.transpose",
+   "DifferentiableAt",
+   "fderiv"
+  ],
+  "decided_at": "2026-12-28T12:15:08Z"
  },
  {
   "id": "1209.1695",
   "title": "Decentralized Stochastic Control with Partial History Sharing: A Common Information Approach",
   "year": 2012,
   "field": "eess.SY",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "A general model of decentralized stochastic control called partial history sharing information structure is presented. In this model, at each step the controllers share part of their observation and control history with each other. This general model subsumes several existing models of information sharing as special cases. Based on the information commonly known to all the controllers, the decentralized problem is reformulated as an equivalent centralized problem from the perspective of a coordinator. The coordinator knows the common information and select prescriptions that map each controller's local information to its control actions. The optimal control problem at the coordinator is shown to be a partially observable Markov decision process (POMDP) which is solved using techniques from Markov decision theory. This approach provides (a) structural results for optimal strategies, and (b) a dynamic program for obtaining optimal strategies for all controllers in the original decentralized problem. Thus, this approach unifies the various ad-hoc approaches taken in the literature. In addition, the structural results on optimal control strategies obtained by the proposed approach cannot be obtained by the existing generic approach (the person-by-person approach) for obtaining structural results in decentralized problems; and the dynamic program obtained by the proposed approach is simpler than that obtained by the existing generic approach (the designer's approach) for obtaining dynamic programs in decentralized problems.",
   "note": "请核对 v1 的 prop:structure。按协调者问题中的信息结构和条件分布定义，检查把协调规则限制为只依赖当前信念状态时，最优代价是否保持不变。",
   "user": "lizaixi01",
   "issue": 10608,
-  "at": "2026-12-28T11:59:13Z"
+  "at": "2026-12-28T11:59:13Z",
+  "tries": 1,
+  "why": "候选在30行内以有限和自包含定义后验、信念依赖策略与期望代价；结论正是有限时域有限状态POMDP的信念状态充分性，不依赖缺失的大块理论。",
+  "claim": "有限时域、有限状态/观测/控制的协调者POMDP中，存在仅依赖当前联合状态后验信念的确定性协调策略，其期望总代价不大于任意其他策略。",
+  "mathlib": [
+   "Fintype",
+   "Finset.sum",
+   "Finset.prod",
+   "Fin",
+   "Real",
+   "Subsingleton",
+   "Nonempty",
+   "DecidableEq"
+  ],
+  "decided_at": "2026-12-28T12:15:08Z"
  },
  {
   "id": "1208.2943",
@@ -17463,13 +17487,24 @@
   "title": "Electric Vehicle Charging Station Placement: Formulation, Complexity, and Solutions",
   "year": 2013,
   "field": "eess.SY",
-  "status": "pending",
-  "topic": "econ",
-  "abstract": "To enhance environmental sustainability, many countries will electrify their transportation systems in their future smart city plans. So the number of electric vehicles (EVs) running in a city will grow significantly. There are many ways to re-charge EVs' batteries and charging stations will be considered as the main source of energy. The locations of charging stations are critical; they should not only be pervasive enough such that an EV anywhere can easily access a charging station within its driving range, but also widely spread so that EVs can cruise around the whole city upon being re-charged. Based on these new perspectives, we formulate the Electric Vehicle Charging Station Placement Problem (EVCSPP) in this paper. We prove that the problem is non-deterministic polynomial-time hard. We also propose four solution methods to tackle EVCSPP and evaluate their performance on various artificial and practical cases. As verified by the simulation results, the methods have their own characteristics and they are suitable for different situations depending on the requirements for solution quality, algorithmic efficiency, problem size, nature of the algorithm, and existence of system prerequisite.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对 v3 的 thm:method3。保留原选址问题、正需求和改造后的图的定义，检查每个节点在含自身的一跳邻域内至少有一个最优解所选节点的断言。",
   "user": "lizaixi01",
   "issue": 10609,
-  "at": "2026-12-28T11:59:25Z"
+  "at": "2026-12-28T11:59:25Z",
+  "tries": 1,
+  "why": "thm:method3是严格证明的有限0-1规划必要条件。候选保留二元变量、C2覆盖约束与最优性；由∑_{N_i^{αD}}f_jx_j≥F_i>0立得邻域内存在x_j=1，且不依赖连通性。定义均为有限集与实函数，27行可自包含。",
+  "claim": "对有限节点集上的EVCSPP，当所有需求F_i>0且0<α≤1时，任一最优0-1选址解x都满足：每个节点i的邻域N_i^{αD}={j|d(i,j)≤αD}中至少有一个j使x_j=1。",
+  "mathlib": [
+   "Relation.ReflTransGen",
+   "Finset.univ",
+   "Finset.filter",
+   "Finset.sum",
+   "Real"
+  ],
+  "model": "城市离散为节点并以路网最短路定义距离；D取典型电动车满电平均续航，α为绕行容忍度，f_i、F_i为平均充电能力与需求，c_i为建站成本，忽略交通与需求随机波动。",
+  "decided_at": "2026-12-28T12:15:08Z"
  },
  {
   "id": "1401.1767",
@@ -17489,12 +17524,28 @@
   "title": "Minimal Actuator Placement with Bounds on Control Effort",
   "year": 2014,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We address the problem of minimal actuator placement in linear systems so that the volume of the set of states reachable with one unit or less of input energy is lower bounded by a desired value. First, following the recent work of Olshevsky, we prove that this is NP-hard. Then, we provide an efficient algorithm which, for a given range of problem parameters, approximates up to a multiplicative factor of O(logn), n being the network size, any optimal actuator set that meets the same energy criteria; this is the best approximation factor one can achieve in polynomial time, in the worst case. Moreover, the algorithm uses a perturbed version of the involved control energy metric, which we prove to be supermodular. Next, we focus on the related problem of cardinality-constrained actuator placement for minimum control effort, where the optimal actuator set is selected to maximize the volume of the set of states reachable with one unit or less of input energy. While this is also an NP-hard problem, we use our proposed algorithm to efficiently approximate its solutions as well.",
   "note": "请核对 v5 的 prop:subm。按归一化可控 Gramian 及正则化参数的定义，核对逆矩阵行列式的对数关于执行器集合的超模性和单调方向。",
   "user": "lizaixi01",
   "issue": 10611,
-  "at": "2026-12-28T11:59:53Z"
+  "at": "2026-12-28T11:59:53Z",
+  "tries": 1,
+  "why": "命题给出严格矩阵不等式；e^{At}满秩保证各 W_i 半正定且总和正定，故逆矩阵行列式为正、对数有定义。所需矩阵指数、积分、行列式与实对称矩阵谱理论均为 Mathlib 已有内容，定义自包含且不依赖缺失的大块理论。",
+  "claim": "对任意 n>0、实矩阵 A、t0<t1 和 ε>0，令 W_i=∫_{t0}^{t1} e^{At}I^{(i)}e^{A^Tt}dt，c=2λmax(Σ_iW_i)，f(Δ)=log det(c^{-1}Σ_{i∈Δ}W_i+εI)^{-1}；则 f 关于执行器集合 Δ 非增且超模：Δ⊆Δ' 时 f(Δ)≥f(Δ')，且 a∉Δ' 时 f(Δ∪{a})-f(Δ)≤f(Δ'∪{a})-f(Δ')。",
+  "mathlib": [
+   "Matrix.det",
+   "Matrix.of",
+   "NormedSpace.exp",
+   "MeasureTheory.integral",
+   "MeasureTheory.Measure.restrict",
+   "MeasureTheory.volume",
+   "Finset.univ",
+   "Finset.sum",
+   "Real.log",
+   "Set.Icc",
+   "sSup"
+  ],
+  "decided_at": "2026-12-28T12:15:09Z"
  }
 ]
