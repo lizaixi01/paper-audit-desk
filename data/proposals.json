@@ -15543,7 +15543,7 @@
  {
   "id": "1803.06567",
   "title": "A Dual Approach to Scalable Verification of Deep Networks",
-  "status": "pending",
+  "status": "accepted",
   "note": "请审 v2 的 thm:Main。按文中网络层约束和输入集合，对任意乘子 λ、μ 核对 DualOpt 的目标值上界 RobustVerify 的最优值，进而核对最优上界及该对偶目标关于两组乘子的凸性。保留文中各层优化域。",
   "user": "lizaixi01",
   "issue": 10495,
@@ -15552,12 +15552,25 @@
   "year": 2018,
   "field": "cs.LG",
   "topic": "ai",
-  "abstract": "This paper addresses the problem of formally verifying desirable properties of neural networks, i.e., obtaining provable guarantees that neural networks satisfy specifications relating their inputs and outputs (robustness to bounded norm adversarial perturbations, for example). Most previous work on this topic was limited in its applicability by the size of the network, network architecture and the complexity of properties to be verified. In contrast, our framework applies to a general class of activation functions and specifications on neural network inputs and outputs. We formulate verification as an optimization problem (seeking to find the largest violation of the specification) and solve a Lagrangian relaxation of the optimization problem to obtain an upper bound on the worst case violation of the specification being verified. Our approach is anytime i.e. it can be stopped at any time and a valid bound on the maximum violation can be obtained. We develop specialized verification algorithms with provable tightness guarantees under special assumptions and demonstrate the practical significance of our general verification approach on a variety of verification tasks."
+  "tries": 1,
+  "why": "主要结论是有限维拉格朗日弱对偶及仿射函数上确界的凸性，可用有限和与sSup/sInf直接形式化；候选显式加入可行点满足盒约束和上确界有界，是忠实条件化。",
+  "claim": "对任意乘子λ,μ（末层λ=-c），松弛目标关于可行点的上确界是原验证问题最优值的上界，故乘子优化下确界仍为上界；且该上确界关于(λ,μ)为凸函数。",
+  "mathlib": [
+   "Finset.range",
+   "Finset.sum",
+   "BddAbove",
+   "sSup",
+   "sInf",
+   "Bornology.IsBounded",
+   "Set.Icc",
+   "Set.Nonempty"
+  ],
+  "decided_at": "2026-12-28T05:50:01Z"
  },
  {
   "id": "0801.2179",
   "title": "On the testability and repair of hereditary hypergraph properties",
-  "status": "pending",
+  "status": "accepted",
   "note": "请核查 v2 的 rs-thm-dir。对任意有限调色板 K 和遗传的 K-性质，按文中有向超图、编辑距离和随机抽取诱导子结构的定义，核对该性质可作单侧错误检验。保留每个误差容限对应的统一抽样规模与概率要求。",
   "user": "lizaixi01",
   "issue": 10496,
@@ -15566,7 +15579,19 @@
   "year": 2008,
   "field": "math.CO",
   "topic": "graph",
-  "abstract": "Recent works of Alon-Shapira and Rödl-Schacht have demonstrated that every hereditary property of undirected graphs or hypergraphs is testable with one-sided error; informally, this means that if a graph or hypergraph satisfies that property \"locally\" with sufficiently high probability, then it can be perturbed (or \"repaired\") into a graph or hypergraph which satisfies that property \"globally\". In this paper we make some refinements to these results, some of which may be surprising. In the positive direction, we strengthen the results to cover hereditary properties of multiple directed polychromatic graphs and hypergraphs. In the case of undirected graphs, we extend the result to continuous graphs on probability spaces, and show that the repair algorithm is \"local\" in the sense that it only depends on a bounded amount of data; in particular, the graph can be repaired in a time linear in the number of edges. We also show that local repairability also holds for monotone or partite hypergraph properties (this latter result is also implicitly in work of Ishigami). In the negative direction, we show that local repairability breaks down for directed graphs, or for undirected 3-uniform hypergraphs. The reason for this contrast in behavior stems from (the limitations of) Ramsey theory."
+  "tries": 1,
+  "why": "命题仅需有限调色板、单射拉回、诱导限制与基数比例，可用Fin、Function.Embedding和Nat.card自包含表达；虽证明依赖深层超图正则性/移除理论，但陈述本身不依赖Mathlib缺失的大块前置理论。",
+  "claim": "对任意有限调色板K（阶k≥0）及任意遗传K-性质P，P可作单侧错误检验：对每个ε>0存在统一N≥1与δ>0，使任意n≥N的K-染色有向超图若至少1−δ比例的N点诱导限制属于P，就能修复为P中图且至多ε比例的k点限制发生变化。",
+  "mathlib": [
+   "Fin",
+   "Function.Embedding",
+   "Nat.card",
+   "Set",
+   "Finite",
+   "Nonempty",
+   "Real"
+  ],
+  "decided_at": "2026-12-28T05:50:01Z"
  },
  {
   "id": "1008.3266",
@@ -15655,7 +15680,7 @@
  {
   "id": "1403.6015",
   "title": "Fast Direct Methods for Gaussian Processes",
-  "status": "pending",
+  "status": "accepted",
   "note": "请核对 v2 中 HODLR 矩阵行列式计算步骤。以文中的分层块对角乘积分解为前提，核查 det K 为各层块行列式之积。对单位矩阵加低秩更新的块，再用 det(I+UV)=det(I+VU) 把计算降到更新秩的维度。",
   "user": "lizaixi01",
   "issue": 10503,
@@ -15663,13 +15688,22 @@
   "last_checked": "2026-12-28T05:36:01Z",
   "year": 2014,
   "field": "math.NA",
-  "topic": "other",
-  "abstract": "A number of problems in probability and statistics can be addressed using the multivariate normal (Gaussian) distribution. In the one-dimensional case, computing the probability for a given mean and variance simply requires the evaluation of the corresponding Gaussian density. In the $n$-dimensional setting, however, it requires the inversion of an $n \\times n$ covariance matrix, $C$, as well as the evaluation of its determinant, $\\det(C)$. In many cases, such as regression using Gaussian processes, the covariance matrix is of the form $C = σ^2 I + K$, where $K$ is computed using a specified covariance kernel which depends on the data and additional parameters (hyperparameters). The matrix $C$ is typically dense, causing standard direct methods for inversion and determinant evaluation to require $\\mathcal O(n^3)$ work. This cost is prohibitive for large-scale modeling. Here, we show that for the most commonly used covariance functions, the matrix $C$ can be hierarchically factored into a product of block low-rank updates of the identity matrix, yielding an $\\mathcal O (n\\log^2 n) $ algorithm for inversion. More importantly, we show that this factorization enables the evaluation of the determinant $\\det(C)$, permitting the direct calculation of probabilities in high dimensions under fairly broad assumptions on the kernel defining $K$. Our fast algorithm brings many problems in marginalization and the adaptation of hyperparameters within practical reach using a single CPU core. The combination of nearly optimal scaling in terms of problem size with high-performance computing resources will permit the modeling of previously intractable problems. We illustrate the performance of the scheme on standard covariance kernels."
+  "topic": "alg",
+  "tries": 1,
+  "why": "这是精确的有限维代数恒等式：det 的乘法性、块对角行列式乘积和 Sylvester 行列式定理直接推出，同时重排行列不改变行列式；Mathlib 已有有限矩阵、块对角与行列式 API，无需数值低秩近似。",
+  "claim": "对任意 n×n 实矩阵 K，若 K = D·K_{κ-1}···K_0，且每个 K_i 经重排后由 2^i 个块 I+U_{ij}V_{ij} 块对角组成，则 det K = det D · ∏_{i<κ}∏_{j<2^i} det(I+V_{ij}U_{ij})。",
+  "mathlib": [
+   "Matrix.det",
+   "Matrix.det_mul",
+   "Matrix.blockDiagonal",
+   "Matrix.reindex"
+  ],
+  "decided_at": "2026-12-28T05:50:02Z"
  },
  {
   "id": "1503.05432",
   "title": "Discrete Signal Processing on Graphs: Sampling Theory",
-  "status": "pending",
+  "status": "accepted",
   "note": "请审 v2 的 thm:GPR。对文中带限图信号 x，采样矩阵 Ψ 满足 rank(ΨV₍K₎)=K。核对存在左逆 U，且任取满足 UΨV₍K₎=I 的 U，以 Φ=V₍K₎U 插值即可对所有这些信号精确重建 x=ΦΨx。",
   "user": "lizaixi01",
   "issue": 10504,
@@ -15678,6 +15712,16 @@
   "year": 2015,
   "field": "cs.IT",
   "topic": "code",
-  "abstract": "We propose a sampling theory for signals that are supported on either directed or undirected graphs. The theory follows the same paradigm as classical sampling theory. We show that perfect recovery is possible for graph signals bandlimited under the graph Fourier transform. The sampled signal coefficients form a new graph signal, whose corresponding graph structure preserves the first-order difference of the original graph signal. For general graphs, an optimal sampling operator based on experimentally designed sampling is proposed to guarantee perfect recovery and robustness to noise; for graphs whose graph Fourier transforms are frames with maximal robustness to erasures as well as for Erdős-Rényi graphs, random sampling leads to perfect recovery with high probability. We further establish the connection to the sampling theory of finite discrete-time signal processing and previous work on signal recovery on graphs. To handle full-band graph signals, we propose a graph filter bank based on sampling theory on graphs. Finally, we apply the proposed sampling theory to semi-supervised classification on online blogs and digit images, where we achieve similar or better performance with fewer labeled samples compared to previous work."
+  "tries": 1,
+  "why": "该定理只涉及有限维复矩阵、列空间、左逆和乘法，rank(ΨV₍K₎)=K 等价于候选中的列映射单射；存在性与任意左逆下的插值恒等式均为标准线性代数，Mathlib 现有定义足以直接表达。",
+  "claim": "对可逆复矩阵 V 和选样矩阵 Ψ，若 ΨV₍K₎ 列满秩，则存在 U 使 UΨV₍K₎=I，且对任意这样的 U 及任意 x∈col(V₍K₎)，有 x=V₍K₎UΨx。",
+  "mathlib": [
+   "Matrix",
+   "Matrix.mulVec",
+   "Function.Injective",
+   "Fin.castLE",
+   "Complex"
+  ],
+  "decided_at": "2026-12-28T05:50:02Z"
  }
 ]
