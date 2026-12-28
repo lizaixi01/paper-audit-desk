@@ -1093,6 +1093,26 @@ class Guard(unittest.TestCase):
         inline = 'set_option pp.all true in #check Nat\n'
         self.assertEqual(lean_check.strip_unused_proofs(start + inline + drop + end), start + inline + end)
 
+    def test_pruning_deriving_follows_its_type(self):
+        start = 'namespace Audit.A80\n'
+        keep = ('inductive Choice where\n| x | y\nderiving DecidableEq\n'
+                'def claim_1 : Prop := Choice.x ≠ Choice.y\n')
+        drop = ('set_option maxRecDepth 512 in\n'
+                'structure MetaInfo where\n  count : Nat\n\nderiving DecidableEq, Repr\n')
+        end = 'end Audit.A80'
+        for src in (start + drop + keep + end, start + keep + drop + end):
+            self.assertEqual(lean_check.strip_unused_proofs(src, '', {'claim_1'}, prune_defs=True),
+                             start + keep + end)
+            self.assertEqual(lean_check.strip_unused_proofs(src, 'MetaInfo', {'claim_1'}, prune_defs=True), src)
+            self.assertEqual(lean_check.strip_unused_proofs(src, '', {'claim_1'}), src)
+
+    def test_pruning_standalone_deriving_instance_is_independent(self):
+        keep = 'inductive Choice where\n| x | y\n'
+        unused = 'structure Other where\n  n : Nat\nderiving Repr\n'
+        command = 'deriving instance DecidableEq for Choice\ndef claim_1 : Prop := True'
+        self.assertEqual(lean_check.strip_unused_proofs(keep + unused + command, '', {'claim_1'}, prune_defs=True),
+                         keep + command)
+
     def test_strip_unused_proofs_keeps_def_deps_and_drops_attached_theorems(self):
         src = (
             'namespace Audit.A80\n'
