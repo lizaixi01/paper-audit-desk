@@ -523,11 +523,26 @@ def _unwrap_audit_for_inline(module, extra_refs='', target_claims=None, proof_bo
     return _sanitize_private_for_inline(pruned, proof_body=proof_body)
 
 
+_QUALIFIED_CLAIM_RE = re.compile(r"(?<![\w'.])(Audit\.A\d+(?:s\d+)?)\.(claim_\d+)(?![\w'])")
+
+
 def _inline_audit_blocks(audit_modules, extra_refs='', target_by_mod=None, proof_body=''):
     blocks = []
     target_by_mod = target_by_mod or {}
-    for m in dict.fromkeys(audit_modules):
-        b = _unwrap_audit_for_inline(m, extra_refs=extra_refs, target_claims=target_by_mod.get(m), proof_body=proof_body)
+    modules = dict.fromkeys(audit_modules)
+    for m in modules:
+        # 只过滤裁剪用的引用词。二稿的完整名称不应带入原稿同名的 claim_1。
+        # 裸名、本模块的引用和声明之间的依赖仍按原规则保留。
+        def local_ref(match):
+            owner, name = match.groups()
+            if owner != m and owner in modules and name in target_by_mod.get(owner, ()):
+                return owner
+            return match[0]
+
+        refs = extra_refs
+        if len(modules) > 1 and target_by_mod and refs:
+            refs = _QUALIFIED_CLAIM_RE.sub(local_ref, refs)
+        b = _unwrap_audit_for_inline(m, extra_refs=refs, target_claims=target_by_mod.get(m), proof_body=proof_body)
         if b is None:
             return None
         blocks.append(b)
