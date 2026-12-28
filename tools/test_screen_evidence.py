@@ -47,6 +47,38 @@ class EvidenceTests(unittest.TestCase):
         self.quotes = [PREMISE, CONCLUSION]
         self.inputs = (self.row, VERSION, SOURCE, self.quotes)
 
+    def test_tex_only_active_text_enters_new_reviews(self):
+        text = (r'\begin{document}' '\r\n'
+                r'Cost 12\% so good % old claim' '\r\n'
+                r'\begin{comment} hidden statement' '\r'
+                r'\end{comment} active result' '\n'
+                r'\iffalse wrong \iftrue still wrong\fi \else visible result\fi' '\n'
+                r'\iftrue correct text\else inactive alternative\fi' '\n'
+                r'\end{document} discarded appendix' '\n'
+                r'%%%%% file: part.tex' '\n'
+                r'current lemma \endinput ignored material')
+        for quote in ('old claim', 'hidden statement', 'still wrong', 'inactive alternative',
+                      'discarded appendix', 'ignored material', 'good % old claim'):
+            with self.subTest(quote=quote):
+                # 旧凭据原样复验，新送审才要求位于有效正文。
+                receipt = evidence.build(self.row, VERSION, text, [quote])
+                evidence.verify(receipt, self.row, VERSION, text, [quote])
+                with self.assertRaisesRegex(ValueError, '正文'):
+                    evidence.locate(PAPER, VERSION, text, [quote], check_body=True)
+        for quote in (r'Cost 12\% so good', 'active result', 'visible result', 'correct text', 'current lemma'):
+            with self.subTest(quote=quote):
+                self.assertEqual(evidence.locate(PAPER, VERSION, text, [quote], check_body=True),
+                                 evidence.locate(PAPER, VERSION, text, [quote]))
+
+    def test_tex_check_preserves_plain_text_and_does_not_hide_duplicates(self):
+        source = 'A discount of 20% always applies.'
+        evidence.locate(PAPER, VERSION, source, ['always applies'], check_body=True)
+        source = '\\begin{document} A \\iff B %\nnext line'
+        evidence.locate(PAPER, VERSION, source, ['A \\iff B % next line'], check_body=True)
+        source = r'\begin{document} repeated \begin{comment} repeated \end{comment}'
+        with self.assertRaisesRegex(ValueError, '多处匹配'):
+            evidence.locate(PAPER, VERSION, source, ['repeated'], check_body=True)
+
     def test_round_trip_no_text_or_vote_and_no_mutation(self):
         original = deepcopy(self.inputs)
         receipt = evidence.build(*self.inputs)

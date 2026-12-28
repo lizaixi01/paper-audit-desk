@@ -139,10 +139,63 @@ def _unique_start(body, needle, label):
     return found
 
 
-def _locate(source, quotes):
+# 仅用于新送审的摘录，不改变历史凭据的摘要或坐标。
+_TEX_MARKER = re.compile(r'\\(?:begin|end)\s*\{(?:document|comment)\}|\\(?:iffalse|iftrue|endinput)\b'
+                         r'|^%%%%% file: ', re.M)
+_TEX_TOKEN = re.compile(r'^%%%%% file: [^\n]*|\\(?:begin|end)[ \t]*\{(?:document|comment)\}'
+                        r'|\\(?:if[a-zA-Z@]*|else|fi|endinput)\b|\\[%\\]|%[^\n]*|[^%\\\n]+|.', re.M)
+
+
+def _tex_body(source):
+    """只识别明确的隐藏区间，保留空白和坐标。宏、条件与实际排版仍需对照成稿。"""
+    if not _TEX_MARKER.search(source):
+        return source
+    comment = ended = False
+    branches = []
+    skipped = 0
+
+    def mask(m):
+        nonlocal comment, ended, skipped
+        token = m[0]
+        if token.startswith('%%%%% file: '):
+            # 每个归档成员单独处理。通过 input 引入的章节可能没有 document 环境。
+            comment = ended = False
+            branches.clear()
+            skipped = 0
+        elif comment:
+            if token.startswith(r'\end') and token.endswith('{comment}'):
+                comment = False
+        elif token.startswith(r'\if') and token not in (r'\iff', r'\ifthenelse'):
+            condition = {r'\iffalse': False, r'\iftrue': True}.get(token)
+            branches.append(condition)
+            skipped += condition is False
+            if condition is None and not skipped and not ended:
+                return token
+        elif token == r'\fi' and branches:
+            condition = branches.pop()
+            skipped -= condition is False
+            if condition is None and not skipped and not ended:
+                return token
+        elif token == r'\else' and branches and branches[-1] is not None:
+            skipped += 1 if branches[-1] else -1
+            branches[-1] = not branches[-1]
+        elif not skipped and not ended and (not token.startswith('%') or token == '%'):
+            if token.startswith(r'\begin') and token.endswith('{comment}'):
+                comment = True
+            elif token == r'\endinput' or (token.startswith(r'\end') and token.endswith('{document}')):
+                ended = True
+            else:
+                return token
+        return re.sub(r'\S', '\x00', token)
+
+    return _TEX_TOKEN.sub(mask, _NEWLINE.sub('\n', source))
+
+
+def _locate(source, quotes, *, check_body=False):
     if type(quotes) is not list or not quotes:
         raise ValueError('需要非空的原文片段列表')
     body, starts = _layout(source)
+    active = _layout(_tex_body(source))[0] if check_body else None
     seen = set()
     spans = []
     for index, quote in enumerate(quotes, 1):
@@ -155,16 +208,18 @@ def _locate(source, quotes):
             raise ValueError(f'{label}重复')
         seen.add(needle)
         pos = _unique_start(body, needle, label)
+        if active is not None and not active.startswith(needle, pos):
+            raise ValueError(f'{label}含 TeX 注释或非正文内容，请核对成稿后重新摘录')
         spans.append(dict(quote_sha256=digest, start_line=bisect_right(starts, pos),
                           end_line=bisect_right(starts, pos + len(needle) - 1)))
     return spans
 
 
-def locate(paper, source_id, source, quotes):
-    """仅核对论文编号、原文版本和摘录位置。没有初筛意见也可使用。"""
+def locate(paper, source_id, source, quotes, *, check_body=False):
+    """核对编号、版本和摘录。新复查可额外排除常见 TeX 非正文区间。"""
     _check_version(paper, source_id)
     return dict(source_id=source_id, source_sha256=_text_hash(source, '原文', allow_pages=True),
-                spans=_locate(source, quotes))
+                spans=_locate(source, quotes, check_body=check_body))
 
 
 def build(row: dict, source_id: str, source: str, quotes: list[str]) -> dict:
