@@ -125,6 +125,74 @@ class Helpers(unittest.TestCase):
             self.assertEqual(ai_desk.paper_source('math/0408165', 'v1', lambda u: urls.append(u) or src.encode()), src)
             self.assertEqual(urls, ['https://arxiv.org/e-print/math/0408165v1'])
 
+    def test_unavailable_eprint_uses_only_the_pinned_public_pdf(self):
+        from urllib.error import HTTPError
+        for pid, version, code in [('0803.4101', 'v1', 403), ('math/0506081', 'v3', 404)]:
+            error = HTTPError('https://example.org/unused', code, 'unavailable', {}, None)
+            fetch = mock.Mock(side_effect=[error, b'%PDF-1.7'])
+            with mock.patch.object(ai_desk, 'pdf_text', return_value='text') as extract:
+                self.assertEqual(ai_desk.paper_source(pid, version, fetch), 'text')
+            extract.assert_called_once_with(b'%PDF-1.7')
+            self.assertEqual(fetch.call_args_list, [mock.call(f'https://arxiv.org/{route}/{pid}{version}')
+                                                    for route in ('e-print', 'pdf')])
+        for pid, version in [('0803.4101', ''), ('0803.4101', 'v1?x'), ('../x', 'v1')]:
+            fetch = mock.Mock(side_effect=error)
+            with self.assertRaises(ValueError):
+                ai_desk.paper_source(pid, version, fetch)
+            self.assertEqual(fetch.call_count, 1)
+        for code in (401, 429, 503):
+            error = HTTPError('', code, '', {}, io.BytesIO())
+            self.addCleanup(error.close)
+            fetch = mock.Mock(side_effect=error)
+            with self.assertRaises(HTTPError):
+                ai_desk.paper_source('0803.4101', 'v1', fetch)
+            self.assertEqual(fetch.call_count, 1)
+        with self.assertRaisesRegex(ValueError, '不是 PDF'):
+            ai_desk.paper_source('0803.4101', 'v1',
+                                 mock.Mock(side_effect=[HTTPError('', 403, '', {}, io.BytesIO()), b'<html>']))
+
+    def test_failed_source_is_shared_only_this_sweep_and_never_spends_draft_tries(self):
+        from urllib.error import HTTPError
+        error = HTTPError('https://example.org', 403, 'private error details', {}, None)
+        with mock.patch.dict(ai_desk._PAPER_CACHE, {}, clear=True), \
+                mock.patch.dict(ai_desk._PAPER_UNAVAILABLE, {}, clear=True), \
+                mock.patch.object(ai_desk.urllib.request, 'urlopen', side_effect=error) as get:
+            for _ in range(43):
+                with self.assertRaisesRegex(RuntimeError, '原文下载失败') as raised:
+                    ai_desk.paper_source('0803.4101', 'v1')
+            self.assertEqual(get.call_count, 2)
+            message = str(raised.exception)
+            self.assertNotIn('private', message)
+            self.assertTrue(lean_desk.transient(message))
+            self.assertFalse(lean_desk.transient('HTTP 403 strong: forbidden'))
+            c = dict(id='A1.claim_1', form='A1', status='refuted', ai_second=dict(tries=2))
+            s = dict(forms={'A1': dict(id='A1', issue=1)}, claims={c['id']: c})
+            self.assertEqual(lean_desk.apply_ai(s, dict(kind='second', claim=c['id'], error=message)), [])
+            self.assertEqual(c['ai_second'], dict(tries=2, errors=[message]))
+            get.side_effect = lambda *args, **kwargs: io.BytesIO(PAPER)
+            self.assertIn('lemma', ai_desk.paper_source('0803.4101', 'v2'))
+            ai_desk.reset_providers()
+            self.assertIn('lemma', ai_desk.paper_source('0803.4101', 'v1'))
+            self.assertEqual(get.call_count, 4)
+
+    def test_only_verified_download_debits_are_recovered_once(self):
+        f = dict(paper='0803.4101', version='v1', at='2026-12-27T14:50:50Z')
+        forms = {'A10234': f}
+        c = dict(id='A10234.claim_1', form='A10234', paper=f['paper'], status='pending',
+                 ai_second=dict(tries=3, errors=[]))
+        recover = lean_desk._restore_download_tries
+        self.assertFalse(recover(forms, c, {c['id']}))
+        self.assertFalse(recover(dict(forms, A10234s1={}), c, {}))
+        self.assertFalse(recover({'A10234': dict(f, version='v2')}, c, {}))
+        self.assertFalse(recover({'A10234': dict(f, at='2027-01-01')}, c, {}))
+        for change in (dict(status='proved'), dict(second_draft='other'), dict(form='A3'),
+                       dict(ai_second=dict(tries=3, errors=['type mismatch'])), dict(ai_second=dict(tries=2))):
+            self.assertFalse(recover(forms, dict(c, **change), {}))
+        self.assertTrue(recover(forms, c, {}))
+        self.assertEqual(c['ai_second']['tries'], 0)
+        c['ai_second']['tries'] = 3
+        self.assertFalse(recover(forms, c, {}))
+
     def test_pdf_wrapper_cannot_stand_in_for_unreadable_paper(self):
         wrapper = rb'\begin{document}\includepdf{main}\end{document}'
         for version in ('', 'v2'):

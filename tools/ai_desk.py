@@ -163,6 +163,7 @@ def reset_providers():
     global _RR, _TRIAL_RR, _REVIEW_RR, _EQUIV_RR, _STEP_OK, PIRTEN_BACKOFF
     with CALLS_LOCK:
         DEAD.clear()
+        _PAPER_UNAVAILABLE.clear()
         AUTH_ERRORS.clear()
         FAILS.clear()
         COOLDOWN.clear()
@@ -702,6 +703,7 @@ def lean_block(text):
 
 # ---- 论文原文 ----
 _PAPER_CACHE = {}           # {(pid, version): text}，同一轮多条命题共用一篇论文，免得反复从 arXiv 重复下载
+_PAPER_UNAVAILABLE = {}     # 同版原文下载失败只记到本轮结束。不能让几十个命题轮流再请求一遍。
 _PAPER_LOCKS = {}           # {(pid, version): threading.Lock()}
 _PAPER_META_LOCK = threading.Lock()
 
@@ -718,7 +720,21 @@ def paper_source(pid, version, fetch=None):
         with lock:
             if key in _PAPER_CACHE:
                 return _PAPER_CACHE[key]
-            text = _fetch_paper_source(pid, version, None)
+            if key in _PAPER_UNAVAILABLE:
+                raise RuntimeError(_PAPER_UNAVAILABLE[key])
+            try:
+                text = _fetch_paper_source(pid, version, None)
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+                # 只在下载论文的边界分类，不把模型密钥的 401 / 403 当作原文故障。
+                if (isinstance(exc, urllib.error.HTTPError)
+                        and exc.code not in (403, 404, 408, 429) and not 500 <= exc.code < 600):
+                    raise
+                reason = f'HTTP {exc.code}' if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+                if isinstance(exc, urllib.error.HTTPError):
+                    exc.close()
+                msg = f'论文原文下载失败（{reason}），下轮再取'
+                _PAPER_UNAVAILABLE[key] = msg
+                raise RuntimeError(msg) from None
             _PAPER_CACHE[key] = text
             return text
     return _fetch_paper_source(pid, version, fetch)
@@ -744,7 +760,20 @@ def _fetch_paper_source(pid, version, fetch):
         if not url:
             raise ValueError(f'{pid} 没有登记公开 PDF')
         return pdf_text(fetch(url))
-    data = fetch(f'https://arxiv.org/e-print/{pid}{version}')
+
+    def version_pdf():
+        # 限定官网同版公开成稿，绝不使用错误页、论文内网址或不带版本的最新版。
+        if not re.fullmatch(ci.ARXIV_ID, pid) or not re.fullmatch(r'v[1-9]\d*', version or ''):
+            raise ValueError('读取 PDF 需要确定的 arXiv 版本')
+        return pdf_text(fetch(f'https://arxiv.org/pdf/{pid}{version}'))
+
+    try:
+        data = fetch(f'https://arxiv.org/e-print/{pid}{version}')
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (403, 404):
+            raise
+        exc.close()
+        return version_pdf()
     try:
         data = gzip.decompress(data)
     except OSError:
@@ -763,10 +792,7 @@ def _fetch_paper_source(pid, version, fetch):
     if '\\' not in text:
         raise ValueError('源文件里没有 LaTeX')
     if _pdf_only_tex(text):
-        # 只取 arXiv 公开的同版成稿。忽略 TeX 里的路径和网址，沿用 PDF 沙箱。
-        if not re.fullmatch(ci.ARXIV_ID, pid) or not re.fullmatch(r'v[1-9]\d*', version or ''):
-            raise ValueError('源文件只有 PDF 引用，需要确定的 arXiv 版本')
-        return pdf_text(fetch(f'https://arxiv.org/pdf/{pid}{version}'))
+        return version_pdf()
     return text[:SOURCE_LIMIT]
 
 
