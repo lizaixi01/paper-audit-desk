@@ -3191,6 +3191,28 @@ class SecondFidelity(unittest.TestCase):
         return ai_desk.second(self.s, 'A10.claim_1', fetch=lambda url: PAPER, ask=self.writer(replies), check=self.check,
                               check_sol=lambda *a: dict(ok=True), judge=judge or self.judge, **kw)
 
+    def test_outage_still_verifies_one_staged_blind_draft_in_mixed_batch(self):
+        import desk_draft
+        c = self.s['claims']['A10.claim_1']
+        paper = ai_desk.paper_source(c['paper'], 'v1', lambda url: PAPER)
+        row = desk_draft.encode(self.s, c, paper, 'codebuddy', self.GOOD)
+        with (mock.patch.dict(os.environ, {desk_draft.VARIABLE: json.dumps([row]), 'FREE_API_KEY': 'test'}, clear=True),
+              mock.patch.object(ai_desk, 'DEAD', {'free'}), mock.patch.dict(ai_desk.CALLS, {}, clear=True),
+              mock.patch.object(lean_desk, 'load_duties', return_value={}),
+              mock.patch.object(ai_desk, 'fidelity', return_value='') as fidelity,
+              mock.patch.object(ai_desk, '_try_auto_equiv', return_value=None),
+              mock.patch.object(ai_desk.maxlean_mcp, 'available', return_value=False),
+              mock.patch.object(ai_desk, 'retry_chain', side_effect=AssertionError('duplicate'))):
+            check = mock.Mock(side_effect=self.check)
+            rows = ai_desk.second_batch(self.s, ['A10.claim_2', c['id']], fetch=lambda url: PAPER, check=check)
+            self.assertEqual([r['claim'] for r in rows], ['A10.claim_2', c['id']])
+            self.assertTrue(lean_desk.transient_errors(rows[0]['errors']))
+            self.assertTrue(rows[1]['ok'])
+            self.assertTrue(lean_desk.transient_errors(rows[1]['equiv']['errors']))
+            self.assertEqual(rows[1]['peer_input_key'], row['peer_input_key'])
+            check.assert_called_once()
+            fidelity.assert_called_once()
+
     def test_local_draft_is_not_a_vote_and_needs_real_checks(self):
         import desk_draft
         c = self.s['claims']['A10.claim_1']
