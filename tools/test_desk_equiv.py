@@ -486,6 +486,95 @@ class EquivDrafts(unittest.TestCase):
                 self.assertNotIn('mcp_stuck', self.c['ai_equiv'])
             self.assertEqual(client.try_tactic.call_count, 1)
 
+    def old_pair(self):
+        self.s['forms']['A10']['at'] = '2026-12-14T00:00:00Z'
+        self.s['claims'][self.sid + '.claim_1']['status'] = 'second'
+        self.c.update(ai_equiv=dict(tries=3, errors=['unsolved goals']), differ=dict(outcome='unclear'))
+        self.row = drafts.encode(self.s, self.c, self.source)
+        os.environ['DESK_AI_LIMITS'] = 'legacy=0,legacy_claims=' + self.cid
+        os.environ[drafts.VARIABLE] = json.dumps([self.row])
+
+    def test_exhausted_pair_needs_explicit_release_and_a_new_bound_proof(self):
+        self.old_pair()
+        self.assertFalse(ld.equiv_retryable(self.s, self.c))
+        self.assertEqual(desk.plan(s=self.s)['counts']['second'], 1)
+        for env in [{'DESK_AI_LIMITS': 'legacy=0'}, {'DESK_AI_LIMITS': 'legacy=1'},
+                    {drafts.VARIABLE: ''}, {drafts.VARIABLE: json.dumps([self.row] * 2)},
+                    {drafts.VARIABLE: json.dumps([dict(self.row, key='stale')])}]:
+            with patch.dict(os.environ, env):
+                self.assertFalse(desk.todo(self.s)[1])
+        with patch.dict(os.environ, {drafts.VARIABLE: ''}), patch.object(ld, 'state', return_value=self.s), \
+                contextlib.redirect_stdout(io.StringIO()) as stdout:
+            self.assertEqual(drafts.main(['list']), 0)
+            self.assertIn(self.cid, json.loads(stdout.getvalue())['claims'])
+
+    def test_supplement_uses_only_the_sandbox_and_preserves_history(self):
+        self.old_pair()
+        check = Mock(return_value=dict(ok=True))
+        with patch.object(ld, 'state', return_value=self.s), patch.object(desk, 'usage', return_value=None), \
+                patch.object(desk, 'second', side_effect=AssertionError('unexpected model retry')), \
+                patch.object(desk, 'equiv_batch', side_effect=AssertionError('unexpected batch')):
+            result = desk.sweep(None, lane='slow', workers=1, check_sol=check, ask=Mock(),
+                                limits=dict(cover=0, main=0, hunt=0, differ=0, equiv_audit=0))
+        check.assert_called_once_with('10s1', 'Audit.A10.claim_1 ↔ Audit.A10s1.claim_1',
+                                      self.source, ['Audit.A10', 'Audit.A10s1'])
+        row, = result['results']
+        self.assertTrue(row['supplement'])
+        self.assertTrue(row['equiv']['ok'])
+        for _ in range(2):
+            ld.apply_ai(self.s, row, write=True)
+        self.assertEqual(self.c['ai_equiv'], dict(tries=3, errors=['unsolved goals']))
+        self.assertEqual(self.c['differ'], dict(outcome='unclear'))
+        self.assertTrue(ld.blind_equivalent(self.s, self.c))
+        self.assertEqual(len(self.c['equiv']), 1)
+        self.assertNotIn('nv', self.c['equiv'][0])
+        self.assertFalse(desk.todo(self.s)[1])
+
+    def test_only_reject_a_definitive_failure_of_this_exact_proof(self):
+        self.old_pair()
+        timeout = desk._supplement_equiv(self.s, self.cid, Mock(side_effect=TimeoutError), ld.legacy_claims())
+        self.assertFalse(ld.apply_ai(self.s, timeout))
+        self.assertEqual(desk.todo(self.s)[1], [self.c])
+        for r in (dict(ok=False, fault=True), dict(ok=False, errors=['unsolved goals', 'LSP timeout']),
+                  dict(ok=True, errors=['error']), dict(ok='true'), None, {}):
+            v = desk._supplement_equiv(self.s, self.cid, Mock(return_value=r), ld.legacy_claims())
+            self.assertFalse(ld.apply_ai(self.s, v))
+            self.assertEqual(desk.todo(self.s)[1], [self.c])
+        check = Mock(return_value=dict(ok=False, errors=['unsolved goals']))
+        v = desk._supplement_equiv(self.s, self.cid, check, ld.legacy_claims())
+        self.assertFalse(ld.apply_ai(self.s, v))
+        self.assertEqual(self.c['ai_equiv']['tries'], 3)
+        self.assertFalse(desk.todo(self.s)[1])
+        self.assertFalse(self.c['equiv'])
+        new = drafts.encode(self.s, self.c, self.source.replace('Iff.rfl', 'by rfl'))
+        with patch.dict(os.environ, {drafts.VARIABLE: json.dumps([new])}):
+            self.assertEqual(desk.todo(self.s)[1], [self.c])
+
+    def test_supplement_stops_on_new_verdict_lease_or_changed_inputs(self):
+        self.old_pair()
+        v = desk._supplement_equiv(self.s, self.cid, Mock(return_value=dict(ok=True)), ld.legacy_claims())
+        self.assertFalse(ld.stale_peer_reply(self.s, v))
+        self.assertTrue(ld.stale_peer_reply(self.s, {k: x for k, x in v.items() if k != 'supplement'}))
+        self.assertTrue(ld.stale_peer_reply(self.s, dict(v, supplement='yes')))
+        for p in [patch.dict(self.c, differ=dict(outcome='original')), patch.dict(self.c, differ={}),
+                  patch.dict(self.c, reports=[dict(status='open')]), patch.dict(self.c, appeal=dict(status='open')),
+                  patch.dict(os.environ, {drafts.VARIABLE: ''}), patch.dict(os.environ, {'DESK_AI_LIMITS': 'legacy=0'}),
+                  patch.object(ld, 'load_duties', return_value={self.cid: {}}),
+                  patch.object(ld, '_superseded_claims_cached', return_value={self.cid}),
+                  patch.dict(self.s['claims'][self.sid + '.claim_1'], status='retired'),
+                  patch.dict(self.s['claims'][self.sid + '.claim_1'], user='first')]:
+            with p:
+                self.assertTrue(ld.stale_peer_reply(self.s, v))
+                self.assertFalse(ld.apply_ai(self.s, v))
+                self.assertFalse(self.c['equiv'])
+        for eq in [None, dict(v['equiv'], draft_key='old'), dict(v['equiv'], source='fake'),
+                   dict(v['equiv'], ok='yes'), dict(v['equiv'], fault=True)]:
+            self.assertTrue(ld.stale_peer_reply(self.s, dict(v, equiv=eq)))
+        lean_check.module_path('Audit.A10s1').write_text('def claim_1 : Prop := False')
+        self.assertFalse(desk.todo(self.s)[1])
+        self.assertFalse(ld.apply_ai(self.s, v))
+        self.assertEqual(self.c['ai_equiv'], dict(tries=3, errors=['unsolved goals']))
+
     def test_recheck_exact_goal_then_use_existing_recording(self):
         check = Mock(return_value=dict(ok=True))
         with patch.object(desk, '_run_equiv', side_effect=AssertionError('unexpected fallback')):
