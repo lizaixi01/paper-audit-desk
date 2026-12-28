@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-28T10:49:30Z",
+  "last_checked": "2026-12-28T10:57:00Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-28T10:49:31Z",
+  "last_checked": "2026-12-28T10:57:01Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-28T10:49:32Z",
+  "last_checked": "2026-12-28T10:57:02Z",
   "pdf_failures": [
    403
   ]
@@ -16972,13 +16972,29 @@
   "title": "Distributed Observers for LTI Systems",
   "year": 2016,
   "field": "eess.SY",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We consider the problem of distributed state estimation of a linear time-invariant (LTI) system by a network of sensors. We develop a distributed observer that guarantees asymptotic reconstruction of the state for the most general class of LTI systems, sensor network topologies and sensor measurement structures. Our analysis builds upon the following key observation - a given node can reconstruct a portion of the state solely by using its own measurements and constructing appropriate Luenberger observers; hence it only needs to exchange information with neighbors (via consensus dynamics) for estimating the portion of the state that is not locally detectable. This intuitive approach leads to a new class of distributed observers with several appealing features. Furthermore, by imposing additional constraints on the system dynamics and network topology, we show that it is possible to construct a simpler version of the proposed distributed observer that achieves the same objective while admitting a fully distributed design phase. Our general framework allows extensions to time-varying networks that result from communication losses, and scenarios including faults or attacks at the nodes.",
   "note": "请核对 v2 的 GEPthm。保留条件 1、图假设及原文三个更新式，核对是否存在每个节点的增益矩阵和共识权重，使全部节点的估计误差收敛到零。",
   "user": "lizaixi01",
   "issue": 10580,
-  "at": "2026-12-28T10:24:13Z"
+  "at": "2026-12-28T10:24:13Z",
+  "tries": 1,
+  "why": "这是严格的存在性与渐近收敛定理；强连通下图只有一个源分量，条件1即(A,C)可检测，候选用有限维矩阵、复特征向量和Filter.Tendsto直接表达了三个更新式及全部节点误差趋零。",
+  "claim": "在强连通有向通信图且(A,C)可检测时，存在各节点增益L_i和非负行随机共识权重w，使原文三个更新式从任意初值出发都满足每个节点的估计误差渐近收敛到零。",
+  "mathlib": [
+   "Matrix",
+   "Fin",
+   "Complex",
+   "Real",
+   "Matrix.mulVec",
+   "Matrix.map",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "Relation.ReflTransGen",
+   "Finset.sum"
+  ],
+  "decided_at": "2026-12-28T10:55:49Z"
  },
  {
   "id": "0903.0297",
@@ -16992,5 +17008,18 @@
   "user": "lizaixi01",
   "issue": 10582,
   "at": "2026-12-28T10:24:20Z"
+ },
+ {
+  "id": "1204.1069",
+  "title": "Convergence and Equivalence results for the Jensen's inequality - Application to time-delay and sampled-data systems",
+  "year": 2012,
+  "field": "eess.SY",
+  "status": "pending",
+  "topic": "econ",
+  "abstract": "The Jensen's inequality plays a crucial role in the analysis of time-delay and sampled-data systems. Its conservatism is studied through the use of the Grüss Inequality. It has been reported in the literature that fragmentation (or partitioning) schemes allow to empirically improve the results. We prove here that the Jensen's gap can be made arbitrarily small provided that the order of uniform fragmentation is chosen sufficiently large. Non-uniform fragmentation schemes are also shown to speed up the convergence in certain cases. Finally, a family of bounds is characterized and a comparison with other bounds of the literature is provided. It is shown that the other bounds are equivalent to Jensen's and that they exhibit interesting well-posedness and linearity properties which can be exploited to obtain better numerical results.",
+  "note": "请核对 v1 定理 th:th1。按原文的有界可测向量函数和有限测度条件，对照 Jensen 差距的上界，保留分量的上下界和 1/4 常数。注意取等例依赖区间与测度。",
+  "user": "lizaixi01",
+  "issue": 10583,
+  "at": "2026-12-28T10:59:08Z"
  }
 ]
