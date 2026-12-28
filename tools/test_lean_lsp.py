@@ -159,6 +159,57 @@ class LeanPoolTests(unittest.TestCase):
         with self.assertRaises(queue.Empty):
             pool.q.get_nowait()
 
+    def test_direct_worker_runs_in_sandbox_and_uses_in_memory_doc(self):
+        worker = lc._LeanLspWorker(5)
+        with (patch.dict(lc.os.environ, LEAN_SANDBOX='sudo -u outsider env HOME=/home/outsider'),
+              patch.object(lc.subprocess, 'Popen') as proc, patch.object(worker, '_send') as send,
+              patch.object(worker, '_recv', return_value=None) as recv,
+              patch.object(worker, '_wait_diag', return_value=[]) as wait):
+            worker.start()
+        self.assertEqual(proc.call_args.args[0], [
+            'sudo', '-u', 'outsider', 'env', 'HOME=/home/outsider', 'lake', 'env',
+            'lean', '-j2', '--worker', worker.uri,
+        ])
+        self.assertEqual(proc.call_args.kwargs['cwd'], lc.LEAN)
+        self.assertTrue(worker.uri.startswith('untitled:'))
+        self.assertNotEqual(worker.uri, lc._LeanLspWorker(6).uri)
+        msgs = [call.args[0] for call in send.call_args_list]
+        self.assertEqual([m['method'] for m in msgs], ['initialize', 'textDocument/didOpen'])
+        self.assertIsNone(msgs[0]['params']['rootUri'])
+        doc = msgs[1]['params']['textDocument']
+        self.assertEqual((doc['uri'], doc['version']), (worker.uri, 1))
+        self.assertTrue(doc['text'].startswith(lc.LSP_HEADER))
+        recv.assert_not_called()
+        wait.assert_called_once_with(1)
+
+    def test_stale_and_unrelated_diagnostics_cannot_fill_in_for_current_version(self):
+        worker = lc._LeanLspWorker(0)
+        def notice(uri, ver, note):
+            return dict(method='textDocument/publishDiagnostics',
+                        params=dict(uri=uri, version=ver, diagnostics=[dict(message=note)]))
+        stream = [notice(worker.uri, 1, 'old'), notice('untitled:other', 2, 'other'),
+                  notice(worker.uri, 2, 'current'), notice(worker.uri, 1, 'late'),
+                  dict(id=worker.req_id, result=None)]
+        with patch.object(worker, '_send'), patch.object(worker, '_recv', side_effect=stream):
+            self.assertEqual(worker._wait_diag(2), [dict(message='current')])
+
+    def test_short_probe_does_not_consume_a_new_worker_with_two_seconds_left(self):
+        pool = self.setup_pool()
+        w, = pool.workers
+        w.alive.return_value = True
+        pool.prewarm()
+        with patch.object(lc.time, 'monotonic', side_effect=[10., 16.]):
+            self.assertIsNone(pool.check_body('late', timeout=8))
+        w.check_body.assert_not_called()
+        self.assertEqual(pool.stats()['queue_short'], 1)
+        w.check_body.return_value = self.READY
+        with patch.object(lc.time, 'monotonic', side_effect=[20., 21., 21.25]):
+            self.assertEqual(pool.check_body('on time', timeout=8), self.READY)
+        w.check_body.assert_called_once_with('on time', timeout=7., min_err_line=0, warm_only=True)
+        stats = pool.stats()
+        self.assertEqual((stats['admitted'], stats['wait_ms'], stats['check_ms']), (1, 1000, 250))
+        self.assertIs(pool.q.get_nowait(), w)
+
     def test_worker_does_not_cold_start_after_unexpected_exit_in_preheated_pool(self):
         worker = lc._LeanLspWorker(0)
         with patch.object(worker, 'start') as start:
