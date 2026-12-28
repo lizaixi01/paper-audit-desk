@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-28T06:43:07Z",
+  "last_checked": "2026-12-28T06:50:27Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-28T06:43:08Z",
+  "last_checked": "2026-12-28T06:50:28Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-28T06:43:08Z",
+  "last_checked": "2026-12-28T06:50:28Z",
   "pdf_failures": [
    403
   ]
@@ -15886,13 +15886,26 @@
   "title": "Faster convergence rates of relaxed Peaceman-Rachford and ADMM under regularity assumptions",
   "year": 2014,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "Splitting schemes are a class of powerful algorithms that solve complicated monotone inclusion and convex optimization problems that are built from many simpler pieces. They give rise to algorithms in which the simple pieces of the decomposition are processed individually. This leads to easily implementable and highly parallelizable algorithms, which often obtain nearly state-of-the-art performance. In this paper, we provide a comprehensive convergence rate analysis of the Douglas-Rachford splitting (DRS), Peaceman-Rachford splitting (PRS), and alternating direction method of multipliers (ADMM) algorithms under various regularity assumptions including strong convexity, Lipschitz differentiability, and bounded linear regularity. The main consequence of this work is that relaxed PRS and ADMM automatically adapt to the regularity of the problem and achieve convergence rates that improve upon the (tight) worst-case rates that hold in the absence of such regularity. All of the results are obtained using simple techniques.",
   "note": "请核对 v3 的 thm:linearfeasibility 中单步距离界。按指定的两集合可行性迭代，轨迹在给定球内，集合在该球上线性正则时，检验到交集的距离从第 k 步到第 k+1 步是否满足文中给出的因子 C 的上界。保留参数范围和 min、max 中的不对称项。",
   "user": "lizaixi01",
   "issue": 10509,
-  "at": "2026-12-28T06:07:19Z"
+  "at": "2026-12-28T06:07:19Z",
+  "tries": 1,
+  "why": "该结论是凸可行性分裂迭代的确定性单步距离压缩界；实 Hilbert 空间、闭凸集、开球及点到集合距离均可在 Mathlib 基础上用约 20 行自包含定义，邻近点也可用极小化不等式表示，不依赖 Mathlib 缺失的大块理论。",
+  "claim": "设 Cf、Cg 为实 Hilbert 空间中闭凸集且交集非空，并在包含迭代轨迹的球 B(0,ρ) 上满足 d(Cf∩Cg,x)≤μ·max(d(Cf,x),d(Cg,x))；对 γ_f、γ_g>0 和 λ∈(0,1]，相应邻近点可行性迭代满足 d(Cf∩Cg,z(k+1))≤C·d(Cf∩Cg,z(k))，其中 C=sqrt(1-[4λ·min{γ_g/(2γ_g+1)^2,γ_f/(2γ_f+1)^2}]/[μ^2·max{16γ_g^2/(2γ_g+1)^2,1}])。",
+  "mathlib": [
+   "Real.sqrt",
+   "Metric.ball",
+   "InnerProductSpace",
+   "NormedAddCommGroup",
+   "CompleteSpace",
+   "IsClosed",
+   "Convex",
+   "Set.Nonempty"
+  ],
+  "decided_at": "2026-12-28T06:49:19Z"
  },
  {
   "id": "1606.09155",
@@ -15923,13 +15936,33 @@
   "title": "The proximal alternating direction method of multipliers in the nonconvex setting: convergence analysis and rates",
   "year": 2018,
   "field": "math.OC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "econ",
-  "abstract": "We propose two numerical algorithms in the fully nonconvex setting for the minimization of the sum of a smooth function and the composition of a nonsmooth function with a linear operator. The iterative schemes are formulated in the spirit of the proximal alternating direction method of multipliers and its linearized variant, respectively. The proximal terms are introduced via variable metrics, a fact which allows us to derive new proximal splitting algorithms for nonconvex structured optimization problems, as particular instances of the general schemes. Under mild conditions on the sequence of variable metrics and by assuming that a regularization of the associated augmented Lagrangian has the Kurdyka-Lojasiewicz property, we prove that the iterates converge to a KKT point of the objective function. By assuming that the augmented Lagrangian has the Lojasiewicz property, we also derive convergence rates for both the augmented Lagrangian and the iterates.",
   "note": "请核对 v2 的 thm:limit。假设 ass 成立，由文中两种算法之一产生的序列有界时，核查三个变量的相邻差都趋于零，以及文中能量、增广拉格朗日函数和目标值三列具有同一个有限极限。不要把相邻差趋零直接写成点列收敛。",
   "user": "lizaixi01",
   "issue": 10511,
-  "at": "2026-12-28T06:07:39Z"
+  "at": "2026-12-28T06:07:39Z",
+  "tries": 1,
+  "why": "这是有限维非凸优化的严格收敛定理；EuclideanSpace、EReal、下半连续性、Fréchet 导数与滤子极限等核心对象 Mathlib 已有定义，命题可自包含写出，且该定理本身不依赖 KL 或大块缺失理论。",
+  "claim": "在假设 ass 成立且算法生成的 (x^k,z^k,y^k) 有界时，三个变量的相邻差均趋于 0，能量 F_k 有下界且收敛，并且 F_k、增广拉格朗日函数与 h(x^k)+g(z^k) 趋于同一有限极限 F_*。",
+  "mathlib": [
+   "EuclideanSpace",
+   "EReal",
+   "LowerSemicontinuous",
+   "DifferentiableAt",
+   "fderiv",
+   "ContinuousLinearMap",
+   "Function.Surjective",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "inner",
+   "BddAbove",
+   "sSup",
+   "sInf",
+   "Set.range"
+  ],
+  "decided_at": "2026-12-28T06:49:19Z"
  },
  {
   "id": "1212.2027",
