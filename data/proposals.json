@@ -15055,5 +15055,57 @@
   "user": "lizaixi01",
   "issue": 10464,
   "at": "2026-12-28T01:44:17Z"
+ },
+ {
+  "id": "2209.11215",
+  "title": "Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions",
+  "year": 2022,
+  "field": "cs.LG",
+  "status": "pending",
+  "topic": "ai",
+  "abstract": "We provide theoretical convergence guarantees for score-based generative models (SGMs) such as denoising diffusion probabilistic models (DDPMs), which constitute the backbone of large-scale real-world generative models such as DALL$\\cdot$E 2. Our main result is that, assuming accurate score estimates, such SGMs can efficiently sample from essentially any realistic data distribution. In contrast to prior works, our results (1) hold for an $L^2$-accurate score estimate (rather than $L^\\infty$-accurate); (2) do not require restrictive functional inequality conditions that preclude substantial non-log-concavity; (3) scale polynomially in all relevant problem parameters; and (4) match state-of-the-art complexity guarantees for discretization of the Langevin diffusion, provided that the score error is sufficiently small. We view this as strong theoretical justification for the empirical success of SGMs. We also examine SGMs based on the critically damped Langevin diffusion (CLD). Contrary to conventional wisdom, we provide evidence that the use of the CLD does not reduce the complexity of SGMs.",
+  "note": "请审 v3 的 DDPM 定理。保留分数函数的 Lipschitz 条件、二阶矩及分数估计误差条件，步长 h=T/N 且 h≲1/L。请核实输出与目标分布的全变差界，分别检查前向收敛项、离散化项 (L√(dh)+L m₂h)√T 和分数误差项 ε√T。",
+  "user": "lizaixi01",
+  "issue": 10465,
+  "at": "2026-12-28T01:44:22Z"
+ },
+ {
+  "id": "2308.03686",
+  "title": "Nearly $d$-Linear Convergence Bounds for Diffusion Models via Stochastic Localization",
+  "year": 2023,
+  "field": "stat.ML",
+  "status": "pending",
+  "topic": "ai",
+  "abstract": "Denoising diffusions are a powerful method to generate approximate samples from high-dimensional data distributions. Recent results provide polynomial bounds on their convergence rate, assuming $L^2$-accurate scores. Until now, the tightest bounds were either superlinear in the data dimension or required strong smoothness assumptions. We provide the first convergence bounds which are linear in the data dimension (up to logarithmic factors) assuming only finite second moments of the data distribution. We show that diffusion models require at most $\\tilde O(\\frac{d \\log^2(1/δ)}{\\varepsilon^2})$ steps to approximate an arbitrary distribution on $\\mathbb{R}^d$ corrupted with Gaussian noise of variance $δ$ to within $\\varepsilon^2$ in KL divergence. Our proof extends the Girsanov-based methods of previous works. We introduce a refined treatment of the error from discretizing the reverse SDE inspired by stochastic localization.",
+  "note": "请审 v3 的 thm:generalbound。给定分数近似和一般协方差假设，T≥1，γₖ≤κ min{1,T−tₖ₊₁}。请核实 KL(qδ‖p_{t_N}) 的上界量级 ε_score²+κ²dN+κdT+κM₂+(d+M₂)exp(−2T)，留意相对熵的方向及截断时刻。",
+  "user": "lizaixi01",
+  "issue": 10466,
+  "at": "2026-12-28T01:44:42Z"
+ },
+ {
+  "id": "1411.8003",
+  "title": "Guaranteed Matrix Completion via Non-convex Factorization",
+  "year": 2014,
+  "field": "cs.LG",
+  "status": "pending",
+  "topic": "ai",
+  "abstract": "Matrix factorization is a popular approach for large-scale matrix completion. The optimization formulation based on matrix factorization can be solved very efficiently by standard algorithms in practice. However, due to the non-convexity caused by the factorization model, there is a limited theoretical understanding of this formulation. In this paper, we establish a theoretical guarantee for the factorization formulation to correctly recover the underlying low-rank matrix. In particular, we show that under similar conditions to those in previous works, many standard optimization algorithms converge to the global optima of a factorization formulation, and recover the true low-rank matrix. We study the local geometry of a properly regularized factorization formulation and prove that any stationary point in a certain local region is globally optimal. A major difference of our work from the existing results is that we do not need resampling in either the algorithm or its analysis. Compared to other works on nonconvex optimization, one extra difficulty lies in analyzing nonconvex constrained optimization when the constraint (or the corresponding regularizer) is not \"consistent\" with the gradient direction. One technical contribution is the perturbation analysis for non-symmetric matrix factorization.",
+  "note": "请审 v3 的 Exact Recovery 主定理。秩 r、μ 不相干、条件数 κ、α=m/n≥1。若均匀抽样条目数至少为 C₀αnrκ² max{μ log n,√α μ²r⁶κ⁴}，请核实以至少 1−2/n⁴ 的概率算法 1 至 4 各自每个极限点均有 X*Y*ᵀ=M。",
+  "user": "lizaixi01",
+  "issue": 10467,
+  "at": "2026-12-28T01:44:46Z"
+ },
+ {
+  "id": "1706.03175",
+  "title": "Recovery Guarantees for One-hidden-layer Neural Networks",
+  "year": 2017,
+  "field": "cs.LG",
+  "status": "pending",
+  "topic": "ai",
+  "abstract": "In this paper, we consider regression problems with one-hidden-layer neural networks (1NNs). We distill some properties of activation functions that lead to $\\mathit{local~strong~convexity}$ in the neighborhood of the ground-truth parameters for the 1NN squared-loss objective. Most popular nonlinear activation functions satisfy the distilled properties, including rectified linear units (ReLUs), leaky ReLUs, squared ReLUs and sigmoids. For activation functions that are also smooth, we show $\\mathit{local~linear~convergence}$ guarantees of gradient descent under a resampling rule. For homogeneous activations, we show tensor methods are able to initialize the parameters to fall into the local strong convexity region. As a result, tensor initialization followed by gradient descent is guaranteed to recover the ground truth with sample complexity $ d \\cdot \\log(1/ε) \\cdot \\mathrm{poly}(k,λ)$ and computational complexity $n\\cdot d \\cdot \\mathrm{poly}(k,λ) $ for smooth homogeneous activations with high probability, where $d$ is the dimension of the input, $k$ ($k\\leq d$) is the number of hidden nodes, $λ$ is a conditioning property of the ground-truth parameter matrix between the input layer and the hidden layer, $ε$ is the targeted precision and $n$ is the number of samples. To the best of our knowledge, this is the first work that provides recovery guarantees for 1NNs with both sample complexity and computational complexity $\\mathit{linear}$ in the input dimension and $\\mathit{logarithmic}$ in the precision.",
+  "note": "请审 v1 的 thm:lc_gd。按原文给定的真值邻域、激活条件和独立同分布样本量下界，步长取 1/M₀。请核实一步梯度下降后的 Frobenius 误差平方以至少 1−d^(−Ω(t)) 的概率至多为原来的 1−m₀/M₀ 倍，留意 t≥1 及使用的范数。",
+  "user": "lizaixi01",
+  "issue": 10468,
+  "at": "2026-12-28T01:44:55Z"
  }
 ]
