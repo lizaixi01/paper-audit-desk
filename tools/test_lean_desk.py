@@ -1093,6 +1093,36 @@ class Guard(unittest.TestCase):
         inline = 'set_option pp.all true in #check Nat\n'
         self.assertEqual(lean_check.strip_unused_proofs(start + inline + drop + end), start + inline + end)
 
+    def test_pruning_scoped_omit_include_stay_with_command(self):
+        start = ('namespace Audit.A80\nvariable {V : Type} [DecidableEq V] [Fintype V]\n'
+                 'variable (p q : Prop) (hp : p) (hq : q)\ninclude hp\n')
+        # A3805 的 omit 原来挂在前一块上，删掉定理时会套到 variable，使 X、Y 离开作用域。
+        nxt = 'variable {X Y : Type}\ndef claim_1 : Prop := ∀ _ : X, True\nend Audit.A80'
+        for prefix in ('omit [DecidableEq V] in\n',
+                       'omit [Fintype V] [DecidableEq V] in\n\n',
+                       'omit hp in\nset_option maxRecDepth 400 in\n',
+                       'set_option maxRecDepth 400 in\ninclude hq in\n'):
+            kept = 'lemma kept : True := trivial\n'
+            other = prefix + 'theorem helper : True := trivial\n'
+            for prune in (False, True):
+                def trim(src, refs):
+                    return lean_check.strip_unused_proofs(src, refs, {'claim_1'}, prune_defs=prune)
+                with self.subTest(prefix=prefix, prune=prune):
+                    both = start + kept + other + nxt
+                    self.assertEqual(trim(both, 'kept'), start + kept + nxt)
+                    self.assertEqual(trim(both, 'helper'), start + other + nxt)
+                    self.assertEqual(trim(both, ''), start + nxt)
+                    self.assertEqual(trim(both, 'helper kept'), both)
+
+    def test_pruning_preserves_global_and_inline_omit_include(self):
+        start = 'namespace Audit.A80\nvariable (p q : Prop) (hp : p) (hq : q)\n'
+        cmds = ('include hp hq\nomit hp\n'
+                'include hp in theorem first : p := hp\n'
+                'omit hq in theorem second : True := trivial\n')
+        end = 'def claim_1 : Prop := True\nend Audit.A80'
+        src = start + 'lemma ignored : True := trivial\n' + cmds + 'lemma unused : True := trivial\n' + end
+        self.assertEqual(lean_check.strip_unused_proofs(src), start + cmds + end)
+
     def test_qualified_claim_does_not_pull_in_other_modules_namesake(self):
         mods = ['Audit.A81', 'Audit.A81s17']
         first = ('import Mathlib\nnamespace Audit.A81\n'
