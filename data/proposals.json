@@ -16632,13 +16632,22 @@
   "title": "Transmission with Energy Harvesting Nodes in Fading Wireless Channels: Optimal Policies",
   "year": 2011,
   "field": "cs.IT",
-  "status": "pending",
-  "topic": "code",
-  "abstract": "Wireless systems comprised of rechargeable nodes have a significantly prolonged lifetime and are sustainable. A distinct characteristic of these systems is the fact that the nodes can harvest energy throughout the duration in which communication takes place. As such, transmission policies of the nodes need to adapt to these harvested energy arrivals. In this paper, we consider optimization of point-to-point data transmission with an energy harvesting transmitter which has a limited battery capacity, communicating in a wireless fading channel. We consider two objectives: maximizing the throughput by a deadline, and minimizing the transmission completion time of the communication session. We optimize these objectives by controlling the time sequence of transmit powers subject to energy storage capacity and causality constraints. We, first, study optimal offline policies. We introduce a directional water-filling algorithm which provides a simple and concise interpretation of the necessary optimality conditions. We show the optimality of an adaptive directional water-filling algorithm for the throughput maximization problem. We solve the transmission completion time minimization problem by utilizing its equivalence to its throughput maximization counterpart. Next, we consider online policies. We use stochastic dynamic programming to solve for the optimal online policy that maximizes the average number of bits delivered by a deadline under stochastic fading and energy arrival processes with causal channel state feedback. We also propose near-optimal policies with reduced complexity, and numerically study their performances along with the performances of the offline and online optimal policies under various different configurations.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对 v1 标签 first 的定理。对应恒定信道、无限储能上限，保留各时段的长度、能量到达顺序、累积因果约束与吞吐量目标。结论包括最优功率不下降和能量结余时相邻两段功率相等。",
   "user": "lizaixi01",
   "issue": 10558,
-  "at": "2026-12-28T09:44:59Z"
+  "at": "2026-12-28T09:44:59Z",
+  "tries": 1,
+  "why": "这是有限时隙凹优化的确定最优性结论，候选命题保留了目标函数、非负性、累积因果约束、E_0>0 及严格松弛条件，可在 Mathlib 中用有限和与 Real.log 自包含表述；只取 Emax=∞ 的恒定信道特例，结论范围与原定理一致。",
+  "claim": "在 N+1 个时隙、恒定信道、无限电池容量且 E_0>0、各时隙能量非负的离散模型中，任意满足累积因果约束的吞吐量最优功率序列 p* 满足 p*_{i+1}≥p*_i；若第 ℓ 个累积能量约束严格不取等，则 p*_ℓ=p*_{ℓ+1}。",
+  "mathlib": [
+   "Real.log",
+   "Finset.Icc",
+   "Finset.sum"
+  ],
+  "model": "离散时隙的恒定信道香农吞吐量模型：时隙长度 L_i、可达速率 (L_i/2)log(1+p_i)、能量 E_j 按序到达且电池容量无上限，功率满足累积因果约束。",
+  "decided_at": "2026-12-28T09:54:09Z"
  },
  {
   "id": "1403.6150",
@@ -16658,26 +16667,45 @@
   "title": "Intelligent Reflecting Surface: Practical Phase Shift Model and Beamforming Optimization",
   "year": 2019,
   "field": "eess.SP",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "Intelligent reflecting surface (IRS) that enables the control of the wireless propagation environment has been looked upon as a promising technology for boosting the spectrum and energy efficiency in future wireless communication systems. Prior works on IRS are mainly based on the ideal phase shift model assuming the full signal reflection by each of the elements regardless of its phase shift, which, however, is practically difficult to realize. In contrast, we propose in this paper a practical phase shift model that captures the phase-dependent amplitude variation in the element-wise reflection coefficient. Applying this new model to an IRS-aided wireless system, we formulate a problem to maximize its achievable rate by jointly optimizing the transmit beamforming and the IRS reflect beamforming. The formulated problem is non-convex and difficult to be optimally solved in general, for which we propose a low-complexity suboptimal solution based on the alternating optimization (AO) technique. Simulation results unveil a substantial performance gain achieved by the joint beamforming optimization based on the proposed phase shift model as compared to the conventional ideal model.",
   "note": "请核对 v4 的命题 sub_allocation_pro。针对文中指定的三个相位和取值，核对二次插值给出的相位公式，区分拟合曲线的最优点和原问题的真最优点。核对分母为零、顶点在区间外的情况是否已排除。",
   "user": "lizaixi01",
   "issue": 10560,
-  "at": "2026-12-28T09:45:19Z"
+  "at": "2026-12-28T09:45:19Z",
+  "tries": 1,
+  "why": "论文主结论是相位相关幅度模型、AO 次优算法及仿真性能增益，并非严格证明的主定理；该插值式只给出拟合曲线的驻点，未证明其为信任区间内的最大点或 (P2) 的最优解，原文亦未排除 D=0 及顶点落在区间外。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-28T09:54:09Z"
  },
  {
   "id": "2010.09649",
   "title": "Hutch++: Optimal Stochastic Trace Estimation",
   "year": 2020,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "accepted",
   "topic": "alg",
-  "abstract": "We study the problem of estimating the trace of a matrix $A$ that can only be accessed through matrix-vector multiplication. We introduce a new randomized algorithm, Hutch++, which computes a $(1 \\pm ε)$ approximation to $tr(A)$ for any positive semidefinite (PSD) $A$ using just $O(1/ε)$ matrix-vector products. This improves on the ubiquitous Hutchinson's estimator, which requires $O(1/ε^2)$ matrix-vector products. Our approach is based on a simple technique for reducing the variance of Hutchinson's estimator using a low-rank approximation step, and is easy to implement and analyze. Moreover, we prove that, up to a logarithmic factor, the complexity of Hutch++ is optimal amongst all matrix-vector query algorithms, even when queries can be chosen adaptively. We show that it significantly outperforms Hutchinson's method in experiments. While our theory mainly requires $A$ to be positive semidefinite, we provide generalized guarantees for general square matrices, and show empirical gains in such applications.",
   "note": "请以 v5 主文实际引用的 hutch-plus-plus.tex 中 thm:hutchpp 为准。核对半正定输入、迹分解、Frobenius 范数界及随机迹估计的高概率误差，保留 k、ℓ 和 δ 的关系。不要采用没有被主文件引用的旧草稿。",
   "user": "lizaixi01",
   "issue": 10561,
-  "at": "2026-12-28T09:45:28Z"
+  "at": "2026-12-28T09:45:28Z",
+  "tries": 1,
+  "why": "这是有限维PSD矩阵的随机迹估计高概率误差界，矩阵、次高斯分布、积分与有限乘积概率测度均可在Mathlib中自包含表达，无需缺失的大块理论。",
+  "claim": "对任意零均值单位方差次高斯分布ρ，存在c,C>0，使对任意PSD矩阵A、k≥1、δ∈(0,1/2)及满足tr(A)=tr(tildeA)+tr(Δ)、‖Δ‖_F≤2‖A−A_k‖_F的矩阵（A_k为最佳秩k逼近），当ℓ>c log(1/δ)时，以至少1−δ概率有|tr(tildeA)+Hutch_ℓ(Δ)−tr(A)|≤2C√(log(1/δ)/(kℓ))·tr(A)。",
+  "mathlib": [
+   "Matrix",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.integral",
+   "MeasureTheory.Integrable",
+   "MeasureTheory.Measure.pi",
+   "ENNReal.ofReal",
+   "Real.log",
+   "Real.sqrt",
+   "Real.exp"
+  ],
+  "decided_at": "2026-12-28T09:54:09Z"
  },
  {
   "id": "0707.1714",
@@ -16710,13 +16738,25 @@
   "title": "On the Total Energy Efficiency of Cell-Free Massive MIMO",
   "year": 2017,
   "field": "cs.IT",
-  "status": "pending",
-  "topic": "code",
-  "abstract": "We consider the cell-free massive multiple-input multiple-output (MIMO) downlink, where a very large number of distributed multiple-antenna access points (APs) serve many single-antenna users in the same time-frequency resource. A simple (distributed) conjugate beamforming scheme is applied at each AP via the use of local channel state information (CSI). This CSI is acquired through time-division duplex operation and the reception of uplink training signals transmitted by the users. We derive a closed-form expression for the spectral efficiency taking into account the effects of channel estimation errors and power control. This closed-form result enables us to analyze the effects of backhaul power consumption, the number of APs, and the number of antennas per AP on the total energy efficiency, as well as, to design an optimal power allocation algorithm. The optimal power allocation algorithm aims at maximizing the total energy efficiency, subject to a per-user spectral efficiency constraint and a per-AP power constraint. Compared with the equal power control, our proposed power allocation scheme can double the total energy efficiency. Furthermore, we propose AP selections schemes, in which each user chooses a subset of APs, to reduce the power consumption caused by the backhaul links. With our proposed AP selection schemes, the total energy efficiency increases significantly, especially for large numbers of APs. Moreover, under a requirement of good quality-of-service for all users, cell-free massive MIMO outperforms the colocated counterpart in terms of energy efficiency.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对 v2 的命题 prop1 以及式 eq:Theo_rateexpr1。核对第 k 个用户的下行谱效率闭式表达式，包括导频相关项、干扰、噪声、天线数和导频时长，保留文中的衰落与估计条件。",
   "user": "lizaixi01",
   "issue": 10564,
-  "at": "2026-12-28T09:46:00Z"
+  "at": "2026-12-28T09:46:00Z",
+  "tries": 1,
+  "why": "Prop.1是明确随机信道模型下的精确期望恒等式；候选逐项写出了复高斯信道/噪声、MMSE估计、DS/BU/UI、γ、D、γ̄及功率约束，量词与下标和摘录一致。所需仅有限维高斯积分与Bochner积分，Mathlib已有基础定义，无大块缺失理论。",
+  "claim": "在瑞利衰落、TDD上行导频MMSE估计与共轭波束成形模型下，式(eq:rateexpr1)定义的第k用户下行谱效率等于式(Theo_rateexpr1)的闭式表达式，含导频相关项、N²/N项、估计误差、干扰与噪声。",
+  "mathlib": [
+   "ProbabilityTheory.gaussianReal",
+   "MeasureTheory.Measure.pi",
+   "MeasureTheory.integral",
+   "Complex.mk",
+   "Real.sqrt",
+   "Real.log"
+  ],
+  "model": "瑞利小尺度衰落（各AP天线独立CN(0,1)）、TDD上下行互易、用户导频可非正交、各AP独立CN(0,1)噪声、MMSE信道估计与共轭波束成形。",
+  "decided_at": "2026-12-28T09:54:09Z"
  },
  {
   "id": "1509.01149",
