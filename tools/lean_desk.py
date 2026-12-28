@@ -1667,7 +1667,7 @@ TRANSIENT = re.compile(r'HTTP (402|408|429|5\d\d)|HTTP Error (402|408|429|5\d\d)
                        r'urlopen error|timed out|[Tt]imeout|Remote end closed|'
                        r'Connection (reset|refused|aborted)|IncompleteRead|空回复|'
                        r'已到本轮时长上限|下轮再证等价|'
-                       r'缺少第二家独立模型渠道|没有可用的模型渠道|没装 pdftotext', re.I)
+                       r'缺少第二家独立模型渠道|没有可用的模型渠道|没装 pdftotext|论文原文下载失败（', re.I)
 
 
 def transient(err):
@@ -1875,7 +1875,8 @@ def apply_ai(s, v, write=False):
         if not needs_second(c, s) or sid in s['forms']:
             return notes
         if not v.get('ok'):
-            info['errors'] = (v.get('errors') or [])[:5]
+            # 取原文时抛出的异常走单数 error，保留原因，避免出现错误列表为空却耗尽重试的记录。
+            info['errors'] = (v.get('errors') or ([str(v['error'])[:300]] if v.get('error') else []))[:5]
             if info['tries'] >= 3:
                 notes.append(progress((c.get('result') or {}).get('issue') or s['forms'][c['form']]['issue'], c['id'], f'审计台 AI 试了 3 轮也没写出 `{c["id"]}` 的第二版。'
                                       + ('这条的证明暂不计分。' if c['status'] == 'proved' else '这条停在「未确认」，不进问题页，也不计分。')))
@@ -2522,6 +2523,24 @@ _INPUT_LENGTH_ERR = re.compile(
 )
 
 
+def _restore_download_tries(forms, c, duties):
+    """一次性纠正两份冻结稿的下载次数。旧版把 error 丢成 []，无法据此推断其他稿件。"""
+    # 每份稿件各三轮的全部 second 记录均为 HTTP Error 403，没有进入写稿。
+    # 52293256608 / 52295337201 / 52297417066 和 52318706746 / 52320599281 / 52322949477。
+    if (c.get('ai_second') != {'tries': 3, 'errors': []} or c['status'] != 'pending'
+            or c.get('result') or c.get('second_draft') or c['id'] in duties
+            or second_id(c['id']) in forms):
+        return False
+    f = forms.get(c['form']) or {}
+    if f.get('paper') != c['paper'] or (c['form'], c['paper'], f.get('version'), f.get('at')) not in {
+        ('A10232', 'math/0506081', 'v3', '2026-12-27T12:21:40Z'),
+        ('A10234', '0803.4101', 'v1', '2026-12-27T14:50:50Z'),
+    }:
+        return False
+    c['ai_second'].update(tries=0, source_recovered=True)
+    return True
+
+
 def revive_stale(s, limit=3, mcp_enabled=None):
     """自动复活存量里「试满没做完」的旧账（在 ci.expire 里自动跑，有上限绝不死循环）：
     1. 因临时故障/本轮时长上限/已退场 Step 报错/早期未记 judge_error 误扣满次数的：清零 tries 立即重跑；
@@ -2577,10 +2596,13 @@ def revive_stale(s, limit=3, mcp_enabled=None):
             _revive_rec(f.get('ai_review'), 'review', allow_escalate=True, allow_input_len=True)
 
     # 2. second 与 equiv（有效第二版队列）
+    duties = load_duties(s)
     for c in active_sec:
         sid = second_id(c['id'])
         if sid not in forms:
-            if not PEER_SECOND or legacy(s, c):   # 交一份审一份：第二版由参与者交，不复活 AI 写第二版（清仓批次除外）
+            if _restore_download_tries(forms, c, duties):
+                _bump('second')
+            elif not PEER_SECOND or legacy(s, c):   # 交一份审一份：第二版由参与者交，不复活 AI 写第二版（清仓批次除外）
                 _revive_rec(c.get('ai_second'), 'second', allow_escalate=True, allow_mcp_gen2=True)
         else:
             # equiv 只复活误扣满次数的临时/时长上限项；真实证不出的保留进 differ
