@@ -15473,13 +15473,17 @@
   "title": "On Convergence and Stability of GANs",
   "year": 2017,
   "field": "cs.AI",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "We propose studying GAN training dynamics as regret minimization, which is in contrast to the popular view that there is consistent minimization of a divergence between real and generated distributions. We analyze the convergence of GAN training from this new point of view to understand why mode collapse happens. We hypothesize the existence of undesirable local equilibria in this non-convex game to be responsible for mode collapse. We observe that these local equilibria often exhibit sharp gradients of the discriminator function around some real data points. We demonstrate that these degenerate local equilibria can be avoided with a gradient penalty scheme called DRAGAN. We show that DRAGAN enables faster training, achieves improved stability with fewer mode collapses, and leads to generator networks with better modeling performance across a variety of architectures and objective functions.",
   "note": "请审 v5 凸凹博弈部分的平均迭代界。按文中双方损失和外部遗憾定义，在策略平均仍可行、值和极值存在时，核对平均策略的最大最小间隙不超过 (R₁(T)+R₂(T))/T，保留生成方取小、判别方取大的方向。",
   "user": "lizaixi01",
   "issue": 10484,
-  "at": "2026-12-28T04:34:05Z"
+  "at": "2026-12-28T04:34:05Z",
+  "tries": 1,
+  "why": "该平均迭代界只是论文在凸凹假设下用标准遗憾论证得到的辅助不等式，文中的 GAN 博弈为非凸；论文主要结论是 DRAGAN 避免退化局部均衡的经验性改进（更快、更稳、更少模式崩溃），属实验性论文，非严格数学定理。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-28T04:53:36Z"
  },
  {
   "id": "1412.8765",
@@ -15499,13 +15503,29 @@
   "title": "Optimal Approximation with Sparsely Connected Deep Neural Networks",
   "year": 2017,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "We derive fundamental lower bounds on the connectivity and the memory requirements of deep neural networks guaranteeing uniform approximation rates for arbitrary function classes in $L^2(\\mathbb R^d)$. In other words, we establish a connection between the complexity of a function class and the complexity of deep neural networks approximating functions from this class to within a prescribed accuracy. Additionally, we prove that our lower bounds are achievable for a broad family of function classes. Specifically, all function classes that are optimally approximated by a general class of representation systems---so-called \\emph{affine systems}---can be approximated by deep neural networks with minimal connectivity and memory requirements. Affine systems encompass a wealth of representation systems from applied harmonic analysis such as wavelets, ridgelets, curvelets, shearlets, $α$-shearlets, and more generally $α$-molecules. Our central result elucidates a remarkable universality property of neural networks and shows that they achieve the optimum approximation properties of all affine systems combined. As a specific example, we consider the class of $α^{-1}$-cartoon-like functions, which is approximated optimally by $α$-shearlets. We also explain how our results can be extended to the case of functions on low-dimensional immersed manifolds. Finally, we present numerical experiments demonstrating that the standard stochastic gradient descent algorithm generates deep neural networks providing close-to-optimal approximation rates. Moreover, these results indicate that stochastic gradient descent can actually learn approximations that are sparse in the representation systems optimally sparsifying the function class the network is trained on.",
   "note": "请审 v4 的 thm:EffRepNN。对有界 Ω、L²(Ω) 中的函数类和满足文中两类条件之一的激活函数，核对有效神经网络逼近指数不超过类的最优编码指数。使用原文关于连接数、权值和有效性的定义。",
   "user": "lizaixi01",
   "issue": 10492,
-  "at": "2026-12-28T04:35:26Z"
+  "at": "2026-12-28T04:35:26Z",
+  "tries": 1,
+  "why": "该定理是严格证明的确定下界；候选命题用 L² 范数、有限层稀疏网络、二进制编解码长度和多项式权重界自包含地表达了 γ_NN^{*,eff}(C,ρ)≤γ*(C)，不依赖 Mathlib 缺失的大块理论。",
+  "claim": "对任意 d≥1、有界 Ω⊂R^d、C⊂L²(Ω) 及 Lipschitz 连续或导数被多项式控制的激活函数 ρ，有效神经网络 M-边逼近指数 γ_NN^{*,eff}(C,ρ) 不超过 C 的最优编码指数 γ*(C)。",
+  "mathlib": [
+   "EuclideanSpace",
+   "MeasureTheory.MemLp",
+   "MeasureTheory.eLpNorm",
+   "MeasureTheory.volume",
+   "Real.rpow",
+   "Polynomial",
+   "Polynomial.eval",
+   "Differentiable",
+   "deriv",
+   "ENNReal.ofReal",
+   "Finset.univ"
+  ],
+  "decided_at": "2026-12-28T04:53:36Z"
  },
  {
   "id": "2306.04637",
