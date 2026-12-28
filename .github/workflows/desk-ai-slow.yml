@@ -82,10 +82,23 @@ jobs:
       - name: pdftotext（DOI 论文的原文是 PDF，docs/DOI_PAPERS.md）
         continue-on-error: true
         run: command -v pdftotext || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; }
-      # 未设置工具开关时按默认启用处理。先转成带前缀的字符串，避免缺失值与 0 比较时被当成同值。
+      # 先无密钥核对手动输入、分片和授权范围。只输出固定模式，不能从输入指定 Secret。
+      - name: Check Pirten dispatch
+        id: pirten_gate
+        if: github.event_name == 'workflow_dispatch' && inputs.pirten_project != '' && github.ref == 'refs/heads/main' && matrix.shard == 0 && github.run_attempt == '1'
+        env:
+          PIRTEN_ENABLED: ${{ vars.PIRTEN_ENABLED }}
+          PIRTEN_LEAN_TOOLS: ${{ vars.PIRTEN_LEAN_TOOLS }}
+          PIRTEN_PROJECT: ${{ inputs.pirten_project }}
+          PIRTEN_SHARD: ${{ matrix.shard }}
+        run: |
+          PIRTEN_CHECKOUT=$(git rev-parse HEAD)
+          export PIRTEN_CHECKOUT
+          mode=$(PYTHONPATH=tools python3 -c 'import pirten; print(pirten.dispatch_mode())')
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - name: Install Codex for Pirten
         id: pirten
-        if: github.event_name == 'workflow_dispatch' && vars.PIRTEN_ENABLED == 'project' && inputs.pirten_project != '' && format('x{0}', vars.PIRTEN_LEAN_TOOLS) != 'x0' && github.ref == 'refs/heads/main' && matrix.shard == 0 && github.run_attempt == '1'
+        if: steps.pirten_gate.outputs.mode == 'project' || steps.pirten_gate.outputs.mode == 'observe'
         continue-on-error: true
         timeout-minutes: 3
         uses: ./.github/actions/pirten
@@ -94,11 +107,15 @@ jobs:
           DESK_AI_PEER_REVIEWS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_PEER_REVIEWS || '' }}
           DESK_AI_SECOND_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_SECOND_DRAFTS || '' }}
           DESK_AI_EQUIV_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_EQUIV_DRAFTS || '' }}
-          PIRTEN_API_KEY: ${{ steps.pirten.outcome == 'success' && secrets.PIRTEN_CODING_KEY || '' }}
+          # 两个条件互斥。对应密钥未设置时保持为空，绝不切到另一份密钥。
+          PIRTEN_API_KEY: >-
+            ${{ steps.pirten.outcome == 'success' &&
+                ((steps.pirten_gate.outputs.mode == 'project' && secrets.PIRTEN_CODING_KEY) ||
+                 (steps.pirten_gate.outputs.mode == 'observe' && secrets.PIRTEN_API_KEY)) || '' }}
           PIRTEN_MODEL: ${{ vars.PIRTEN_MODEL }}
           PIRTEN_LEAN_TOOLS: ${{ vars.PIRTEN_LEAN_TOOLS }}
           PIRTEN_PROJECT: ${{ inputs.pirten_project }}
-          PIRTEN_SLOTS: ${{ vars.PIRTEN_SLOTS || '1' }}
+          PIRTEN_SLOTS: ${{ steps.pirten_gate.outputs.mode == 'project' && vars.PIRTEN_SLOTS || '1' }}
           STEP_API_KEY: ${{ secrets.STEP_API_KEY }}
           STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
           STEP_MODEL: ${{ vars.STEP_MODEL }}
