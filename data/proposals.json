@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-28T12:30:14Z",
+  "last_checked": "2026-12-28T12:50:08Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-28T12:30:14Z",
+  "last_checked": "2026-12-28T12:50:08Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-28T12:30:15Z",
+  "last_checked": "2026-12-28T12:50:09Z",
   "pdf_failures": [
    403
   ]
@@ -17661,25 +17661,84 @@
   "title": "Approaching the Capacity of Wireless Networks through Distributed Interference Alignment",
   "year": 2008,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "code",
-  "abstract": "Recent results establish the optimality of interference alignment to approach the Shannon capacity of interference networks at high SNR. However, the extent to which interference can be aligned over a finite number of signalling dimensions remains unknown. Another important concern for interference alignment schemes is the requirement of global channel knowledge. In this work we provide examples of iterative algorithms that utilize the reciprocity of wireless networks to achieve interference alignment with only local channel knowledge at each node. These algorithms also provide numerical insights into the feasibility of interference alignment that are not yet available in theory.",
   "note": "请核对 Reciprocity of Alignment，保留通道共轭转置、收发滤波器互换、所有干扰项为零以及期望信号满秩。要求给定自由度分配在原网络与互易网络之间双向可行。",
   "user": "lizaixi01",
   "issue": 10618,
-  "at": "2026-12-28T12:31:40Z"
+  "at": "2026-12-28T12:31:40Z",
+  "tries": 1,
+  "why": "该互易性结论是有限维复矩阵可行性条件的等价性；候选逐项保留共轭转置、收发互换、干扰置零和直连秩条件，只依赖 Mathlib 的有限维矩阵、共轭转置与秩。",
+  "claim": "对任意有限用户集和复信道矩阵，原干扰网络中自由度分配可行（存在收发矩阵满足正交归一、全部跨用户干扰为零且直连项满秩）当且仅当把信道共轭转置并互换收发端后得到的互易网络可行。",
+  "mathlib": [
+   "Matrix",
+   "Fin",
+   "Matrix.conjTranspose",
+   "Matrix.rank"
+  ],
+  "decided_at": "2026-12-28T12:48:46Z"
  },
  {
   "id": "1609.06807",
   "title": "Correctness Guarantees for the Composition of Lane Keeping and Adaptive Cruise Control",
   "year": 2016,
   "field": "math.OC",
-  "status": "pending",
-  "topic": "econ",
-  "abstract": "This paper develops a control approach with correctness guarantees for the simultaneous operation of lane keeping and adaptive cruise control. The safety specifications for these driver assistance modules are expressed in terms of set invariance. Control barrier functions are used to design a family of control solutions that guarantee the forward invariance of a set, which implies satisfaction of the safety specifications. The control barrier functions are synthesized through a combination of sum-of-squares program and physics-based modeling and optimization. A real-time quadratic program is posed to combine the control barrier functions with the performance-based controllers, which can be either expressed as control Lyapunov function conditions or as black-box legacy controllers. In both cases, the resulting feedback control guarantees the safety of the composed driver assistance modules in a formally correct manner. Importantly, the quadratic program admits a closed-form solution that can be easily implemented. The effectiveness of the control approach is demonstrated by simulations in the industry-standard vehicle simulator Carsim.",
+  "status": "accepted",
+  "topic": "phys",
   "note": "请核对 thmLK 中给出的多项式条件是否推出 LK-P1 至 LK-P3，尤其核对第 1282 行 r 的上下标、取上确界的区间和模型定义。",
   "user": "lizaixi01",
   "issue": 10619,
-  "at": "2026-12-28T12:31:54Z"
+  "at": "2026-12-28T12:31:54Z",
+  "tries": 1,
+  "why": "thmLK 是有限维实代数蕴含：SOS 非负性与四个边界严格不等式推出 LK-P1–P2，thmcon6 在 C_lk×D_vf×D_d 上推出 LK-P3；对象可由 MvPolynomial、fderiv、sSup 自包含表达，无缺失大理论。候选采用 r_m²、正确的 U_lk 区间和 LK 矩阵，v_f>0 属原模型的工程域条件。",
+  "claim": "若存在 γ,ρ>0、正定多项式 p、多项式 h 及 SOS 多项式 s0…s10 满足 thmcon1–6，则 C_lk={x:h(x)≥0} 非空、包含于 X_LK 的内部，且对所有 x∈C_lk、v_f∈D_vf、d∈D_d，有 sup_{u∈[-δ̂,δ̂]}(L_{f1+Δf1}h+L_{g1}h·u+γh)≥0。",
+  "mathlib": [
+   "MvPolynomial",
+   "MvPolynomial.eval",
+   "MvPolynomial.totalDegree",
+   "fderiv",
+   "sSup"
+  ],
+  "model": "车辆横向动力学采用摘录给出的线性化四状态模型（纵向速度 v_f 为正参数、扰动 d 进入模型）；Lean 只核对该模型下多项式证书到集合包含及 CBF 上确界条件的蕴含，不核对模型对真实车辆的适用性。",
+  "decided_at": "2026-12-28T12:48:46Z"
+ },
+ {
+  "id": "1506.01587",
+  "title": "Event-Triggered $H_\\infty$ Control: a Switching Approach",
+  "year": 2015,
+  "field": "math.OC",
+  "status": "pending",
+  "topic": "econ",
+  "abstract": "Event-triggered approach to networked control systems is used to reduce the workload of the communication network. For the static output-feedback continuous event-trigger may generate an infinite number of sampling instants in finite time (Zeno phenomenon) what makes it inapplicable to the real-world systems. Periodic event-trigger avoids this behavior but does not use all the available information. In the present paper we aim to exploit the advantage of the continuous-time measurements and guarantee a positive lower bound on the inter-event times by introducing a switching approach for finding a waiting time in the event-triggered mechanism. Namely, our idea is to present the closed-loop system as a switching between the system under periodic sampling and the one under continuous event-trigger and take the maximum sampling preserving the stability as the waiting time. We extend this idea to the $L_2$-gain and ISS analysis of perturbed networked control systems with network-induced delays. By examples we demonstrate that the switching approach to event-triggered control can essentially reduce the amount of measurements to be sent through a communication network compared to the existing methods.",
+  "note": "请核对定理 th:1 的矩阵不等式、采样阈值规则与闭环系统指数稳定的衰减率。请保留参数的取值范围及严格与半正定的区别。",
+  "user": "lizaixi01",
+  "issue": 10620,
+  "at": "2026-12-28T12:51:25Z"
+ },
+ {
+  "id": "0905.2485",
+  "title": "Minimizing Communication in Linear Algebra",
+  "year": 2009,
+  "field": "cs.CC",
+  "status": "pending",
+  "topic": "alg",
+  "abstract": "In 1981 Hong and Kung proved a lower bound on the amount of communication needed to perform dense, matrix-multiplication using the conventional $O(n^3)$ algorithm, where the input matrices were too large to fit in the small, fast memory. In 2004 Irony, Toledo and Tiskin gave a new proof of this result and extended it to the parallel case. In both cases the lower bound may be expressed as $Ω$(#arithmetic operations / $\\sqrt{M}$), where M is the size of the fast memory (or local memory in the parallel case). Here we generalize these results to a much wider variety of algorithms, including LU factorization, Cholesky factorization, $LDL^T$ factorization, QR factorization, algorithms for eigenvalues and singular values, i.e., essentially all direct methods of linear algebra. The proof works for dense or sparse matrices, and for sequential or parallel algorithms. In addition to lower bounds on the amount of data moved (bandwidth) we get lower bounds on the number of messages required to move it (latency). We illustrate how to extend our lower bound technique to compositions of linear algebra operations (like computing powers of a matrix), to decide whether it is enough to call a sequence of simpler optimal algorithms (like matrix multiplication) to minimize communication, or if we can do better. We give examples of both. We also show how to extend our lower bounds to certain graph theoretic problems. We point out recently designed algorithms for dense LU, Cholesky, QR, eigenvalue and the SVD problems that attain these lower bounds; implementations of LU and QR show large speedups over conventional linear algebra algorithms in standard libraries like LAPACK and ScaLAPACK. Many open problems remain.",
+  "note": "请核对主定理中的模型、存储容量、计算次数，以及排除 S2/D2 情形后读写次数的下界，不能把推导下界的分段估计当作假设。",
+  "user": "lizaixi01",
+  "issue": 10622,
+  "at": "2026-12-28T12:51:33Z"
+ },
+ {
+  "id": "2007.13544",
+  "title": "Combining Deep Reinforcement Learning and Search for Imperfect-Information Games",
+  "year": 2020,
+  "field": "cs.GT",
+  "status": "pending",
+  "topic": "econ",
+  "abstract": "The combination of deep reinforcement learning and search at both training and test time is a powerful paradigm that has led to a number of successes in single-agent settings and perfect-information games, best exemplified by AlphaZero. However, prior algorithms of this form cannot cope with imperfect-information games. This paper presents ReBeL, a general framework for self-play reinforcement learning and search that provably converges to a Nash equilibrium in any two-player zero-sum game. In the simpler setting of perfect-information games, ReBeL reduces to an algorithm similar to AlphaZero. Results in two different imperfect-information games show ReBeL converges to an approximate Nash equilibrium. We also show ReBeL achieves superhuman performance in heads-up no-limit Texas hold'em poker, while using far less domain knowledge than any prior poker AI.",
+  "note": "请核对定理 th:cfv 如何从任意给定公共信念与对应子博弈的纳什均衡得到每个信息状态的值，注意非归一化信念的延拓和同一个超梯度。",
+  "user": "lizaixi01",
+  "issue": 10621,
+  "at": "2026-12-28T12:51:39Z"
  }
 ]
