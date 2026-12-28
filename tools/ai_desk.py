@@ -135,10 +135,9 @@ BUDGET_FAST = 900           # 快车道每轮总时长上限（15 分钟）；�
 BUDGET_SLOW = 1200          # 慢车道每片总时长上限（20 分钟）；8 分钟时等价证明常常轮不到就到点，开工固定开销（装沙箱约 2 分钟）也摊得更薄
 PIRTEN_TURN_SECONDS = pirten.WORK_SECONDS
 PIRTEN_VERIFY_SECONDS = 60
-# 仅手动点名的等价项目。按两次正常作答和预检、验收安排总时间。
-# 长回复可用剩余时间收尾，不能再给下一次调用预支同一段时间。
+# 仅手动点名的等价项目。为首次长回复、下一条正常作答、预检及验收留出时间。
 PIRTEN_PROOF_MAX_SECONDS = 2 * PIRTEN_TURN_SECONDS
-BUDGET_PIRTEN_EQUIV = 2 * PIRTEN_TURN_SECONDS + 300
+BUDGET_PIRTEN_EQUIV = PIRTEN_PROOF_MAX_SECONDS + PIRTEN_TURN_SECONDS + 300
 CALLS = {}                  # 这一轮每个模型调用了几次（记进用量）
 CALLS_LOCK = threading.Lock()
 TOKENS = {}                 # {渠道: {model, host, calls, prompt, completion, no_usage}}：按渠道记 token，给维护者按账单算钱
@@ -309,6 +308,9 @@ def call(provider, prompt, effort='high'):
             if pirten.proof_target():
                 # 在真正取得名额后再算一次，避免只剩几分钟却启动一次 15 分钟的修正。
                 left -= PIRTEN_VERIFY_SECONDS
+                if pirten.needs_followup_time():
+                    # 首条再长也必须给同项目的下一次正常编程和验收留出时间。
+                    left -= PIRTEN_TURN_SECONDS + PIRTEN_VERIFY_SECONDS
                 if left < timeout:
                     raise pirten.Deferred('已到本轮时长上限，不够完整编程和独立核验')
                 if timeout == PIRTEN_TURN_SECONDS:
@@ -2624,6 +2626,43 @@ def _code_asks(s, ids, role, asks):
     return pirten.coding_asks(asks, role, *scope.pop(), target=target)
 
 
+def _precheck_equivs(s, pending, check_sol, mcp_misses, lsp_misses):
+    """同一批 Lean 速通和 MaxLean 探测只做一次。未解目标保持原顺序。"""
+    solved = {}
+    if not pending or _past_deadline():
+        return solved, pending
+    auto_rs = _map_deadline(
+        pending,
+        lambda it: (it[0], _try_auto_equiv(s, it[0], it[1], it[2], check_sol, lsp_misses)),
+        max_workers=min(len(pending), 3),
+    )
+    faults = {cid: r for cid, r in auto_rs if r and not r.get('ok') and not llm_equiv(s, cid)}
+    next_pending = []
+    for it, (cid, res) in zip(pending, auto_rs):
+        if res and res.get('ok'):
+            solved[cid] = res
+        else:
+            next_pending.append(it)
+    pending = next_pending
+    if pending and maxlean_mcp.available() and not _past_deadline():
+        mcp_w = max(1, min(len(pending), maxlean_mcp.default_client().concurrency))
+        mcp_rs = _map_deadline(
+            pending,
+            lambda it: (it[0], _mcp_try_solve_equiv_oneshot(s, it[0], it[1], it[2], check_sol, mcp_misses)),
+            max_workers=mcp_w,
+        )
+        next_pending = []
+        for it, (cid, res) in zip(pending, mcp_rs):
+            if res and (res.get('ok') or not llm_equiv(s, cid)):
+                solved[cid] = res
+            else:
+                next_pending.append(it)
+        pending = next_pending
+    for cid, fault in faults.items():
+        solved.setdefault(cid, fault)
+    return solved, pending
+
+
 def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_equiv=False, mcp_misses=None, lsp_misses=None):
     """把同论文一批 (cid, sid, second_src) 的等价证明先过零 LLM 确定性 Lean tactic 速通，
     剩余未解条目再打包成 1 次 LLM + 1 次合并 Lean 校验（支持部分成功樱桃采摘）；
@@ -2636,35 +2675,7 @@ def _run_equiv_batch(s, items, asks, check_sol_batch=None, check_sol=None, auto_
     pending = list(items)
     auto_equiv = auto_equiv or not all(llm_equiv(s, it[0]) for it in pending)
     if auto_equiv and pending and not _past_deadline():
-        auto_rs = _map_deadline(
-            pending,
-            lambda it: (it[0], _try_auto_equiv(s, it[0], it[1], it[2], check_sol, lsp_misses)),
-            max_workers=min(len(pending), 3),
-        )
-        faults = {cid: r for cid, r in auto_rs if r and not r.get('ok') and not llm_equiv(s, cid)}
-        next_pending = []
-        for it, (cid, res) in zip(pending, auto_rs):
-            if res and res.get('ok'):
-                solved[cid] = res
-            else:
-                next_pending.append(it)
-        pending = next_pending
-        if pending and maxlean_mcp.available() and not _past_deadline():
-            mcp_w = max(1, min(len(pending), maxlean_mcp.default_client().concurrency))
-            mcp_rs = _map_deadline(
-                pending,
-                lambda it: (it[0], _mcp_try_solve_equiv_oneshot(s, it[0], it[1], it[2], check_sol, mcp_misses)),
-                max_workers=mcp_w,
-            )
-            next_pending = []
-            for it, (cid, res) in zip(pending, mcp_rs):
-                if res and (res.get('ok') or not llm_equiv(s, cid)):
-                    solved[cid] = res
-                else:
-                    next_pending.append(it)
-            pending = next_pending
-        for cid, fault in faults.items():
-            solved.setdefault(cid, fault)
+        solved, pending = _precheck_equivs(s, pending, check_sol, mcp_misses, lsp_misses)
         if not pending:
             return solved
     pending = [it for it in pending if llm_equiv(s, it[0])]   # 交一份审一份的不调模型；清仓批次照老办法
@@ -3398,6 +3409,31 @@ def second_batch(s, cids, fetch=None, ask=None, check=None, check_sol=None, chec
     return [by_cid[cid] for cid in cids if cid in by_cid]
 
 
+def _project_equivs(s, cids, check_sol):
+    """同一篇先排掉确定性检查已解的目标，剩余目标逐一绑定工具、校验和记录。"""
+    cids = list(dict.fromkeys(cids))
+    items = [(cid, lean_desk.second_id(cid), '') for cid in cids]
+    misses, lsp_misses = {}, {}
+    solved, pending = _precheck_equivs(s, items, check_sol, misses, lsp_misses)
+    ids = [cid for cid, _, _ in pending]
+    c = s['claims'][cids[0]]
+    key = ('equiv', c['paper'], s['forms'][c['form']]['version'])
+    for i, (cid, sid, _) in enumerate(pending):
+        if _past_deadline():
+            break
+        claim = s['claims'][cid]
+        tries = (claim.get('ai_equiv') or {}).get('tries', 0)
+        # 前一个目标可能由其他渠道完成。只按此刻尚未派出的目标判断能否新开。
+        with pirten.proof_series(key, ids[i:]):
+            try:
+                solved[cid] = _run_equiv(s, cid, sid, equiv_chain(None, retry_round=tries), '', check_sol,
+                                         early_stop=_may_stop_early(claim))
+            except Exception:
+                # 不能因为后一条失败，就丢掉本组前面通过的证明。
+                solved[cid] = dict(ok=False, errors=['Lean 探测出错，下轮再证等价'])
+    return _equiv_rows(s, cids, solved, {}, misses, lsp_misses)
+
+
 def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
     """同论文多条已有第二版的命题（equiv_retry）先过零 LLM 确定性 Lean tactic 速通，再打包成 1 次 LLM + 1 次合并 Lean 校验（支持部分成功樱桃采摘）；
     tries==0 首次证等价走高速多模型速通（每批最多 4 条），tries>=1 复试走强模型 1:1 分摊（每批最多 2 条）；
@@ -3406,10 +3442,12 @@ def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
         return [second(s, cids[0], ask=ask, check_sol=check_sol)]
     # 指定的编程项目一次只开放一对冻结模块，逐条实测。同一篇的后续证明沿用原会话。
     # 普通巡检、无模型的等价任务和独立审稿仍走原来的批量路径。
-    if ask is None and configured('pirten') and all(
-            _pirten_equiv_project(s, cid) and llm_equiv(s, cid) for cid in cids):
-        return [second(s, cid, check_sol=check_sol) for cid in cids if not _past_deadline()]
     check_sol = check_sol or lean_check.check_solution
+    if ask is None and configured('pirten') and cids and all(
+            _pirten_equiv_project(s, cid) and llm_equiv(s, cid) for cid in cids):
+        keys = {(s['claims'][cid]['paper'], s['forms'][s['claims'][cid]['form']]['version']) for cid in cids}
+        if len(keys) == 1:
+            return _project_equivs(s, cids, check_sol)
     k = max(((s['claims'][cid].get('ai_equiv') or {}).get('tries', 0) for cid in cids), default=0)
     asks = equiv_chain(ask, retry_round=k)
     eq_items = [(cid, lean_desk.second_id(cid), '') for cid in cids]
@@ -3432,6 +3470,10 @@ def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
             ),
         )
         fb_map = {r['claim']: r for r in fb_rs}
+    return _equiv_rows(s, cids, eq_map, fb_map, misses, lsp_misses)
+
+
+def _equiv_rows(s, cids, eq_map, fb_map, misses, lsp_misses):
     out = []
     for cid in cids:
         if eq_map and cid in eq_map:
@@ -4469,13 +4511,14 @@ def _sweep_budget(lane, ask, budget):
 
 
 @pirten.coding_batch()
+@pirten.proof_series()
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None, lane='all',
           shard=0, shards=1, budget=None):
     """巡检一轮：审核 → 积压的自动关卡 → 补清点覆盖率 → 找反例 → 第二版和等价 → 本轮新确认的自动关卡，
     每一步的结果先记进内存里的状态，同一轮接着做下一步。每做完一类活就把已有结果写进 out/ai.json，超时也不丢。
 
     lane 把活分成两条车道（LANES）：fast 是等着回复的人在等的活（默认总时长上限 BUDGET_FAST=15 分钟）；
-    slow 是要编译 Lean 的活（每片默认 20 分钟，手动指定且已启用的 Pirten 等价项目默认 35 分钟）。
+    slow 是要编译 Lean 的活（每片默认 20 分钟，手动指定且已启用的 Pirten 等价项目默认 50 分钟）。
     到总时长上限后停止开新活，等在跑的收尾并把已完成部分写进 ai.json 交给 record，剩下的下轮再做。"""
     fast, slow = lane in ('all', 'fast'), lane in ('all', 'slow')
     if lane not in LANES:

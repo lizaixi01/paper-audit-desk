@@ -51,7 +51,7 @@ jobs:
     if: ${{ needs.plan.outputs.shards != '0' }}
     runs-on: ubuntu-latest
     permissions: {}
-    timeout-minutes: ${{ inputs.pirten_project != '' && matrix.shard == 0 && 51 || 36 }}
+    timeout-minutes: ${{ inputs.pirten_project != '' && matrix.shard == 0 && 66 || 36 }}
     strategy:
       fail-fast: false
       matrix:
@@ -130,8 +130,8 @@ jobs:
           LEAN_BACKEND: local  # MaxLean 辅助求解，最终由断网沙箱里的 Lean 验收
           LEAN_SANDBOX: sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider
         run: python3 tools/ai_desk.py sweep out slow "${{ matrix.shard }}/${{ needs.plan.outputs.shards }}"
-        # 在 sweep 的 20/35 分钟默认预算外另留 8 分钟收尾。仍需上传产物供 record 独立复验。
-        timeout-minutes: ${{ steps.pirten.outcome == 'success' && 43 || 28 }}
+        # 在 sweep 的 20/50 分钟默认预算外另留 8 分钟收尾。仍需上传产物供 record 独立复验。
+        timeout-minutes: ${{ steps.pirten.outcome == 'success' && 58 || 28 }}
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

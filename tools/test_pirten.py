@@ -648,21 +648,124 @@ class PirtenTests(unittest.TestCase):
         ids = ['A12.claim_1', 'A12.claim_2']
         s = dict(claims={cid: dict(form='A12', paper='fixture') for cid in ids},
                  forms={'A12': dict(version='v1'), 'A12s1': {}, 'A12s2': {}})
+        calls = []
+
+        def one(state, cid, *args, **kw):
+            ask, = desk._code_asks(state, [cid], 'equiv', [lambda _: pirten.proof_target()])
+            calls.append(ask('test'))
+            return dict(ok=True)
+
         with patch.object(desk, 'llm_equiv', return_value=True) as allowed, \
-                patch.object(desk, 'second', side_effect=lambda s, cid, **kw: cid) as one, \
+                patch.object(desk, '_try_auto_equiv', return_value=None) as auto, \
+                patch.object(desk.maxlean_mcp, 'available', return_value=False), \
+                patch.object(desk, '_run_equiv', side_effect=one), \
                 patch.object(desk, '_run_equiv_batch', return_value=dict.fromkeys(ids, {})) as group, \
-                patch.object(desk.lean_desk, 'auto_equiv_key', return_value='test'):
-            desk.equiv_batch(s, ids)  # second is a different role
+                patch.object(desk.lean_desk, 'auto_equiv_key', return_value='test'), pirten.proof_series():
+            desk.equiv_batch(s, ids)
             group.assert_called_once()
-            one.assert_not_called()
+            self.assertEqual(calls, [])
             with patch.dict(os.environ, PIRTEN_PROJECT='equiv:fixture:v1'):
-                self.assertEqual(desk.equiv_batch(s, ids), ids)
-                self.assertEqual(one.call_count, 2)
+                self.assertEqual([r['claim'] for r in desk.equiv_batch(s, ids)], ids)
+                # 模拟普通渠道先做完首条，最后一条不能再单独开新客户端。
+                self.assertEqual(calls, [ids[0], None])
+                self.assertEqual(auto.call_count, 2)
                 group.assert_called_once()
+                # 速通解决第一条后，剩下一条照旧交给普通渠道，不开启单题会话。
+                auto.side_effect = lambda state, cid, *a: dict(ok=True, auto=True) if cid == ids[0] else None
+                rows = desk.equiv_batch(s, ids)
+                self.assertEqual([r['claim'] for r in rows], ids)
+                self.assertTrue(rows[0]['equiv']['auto'])
+                self.assertEqual(calls, [ids[0], None, None])
+                # 两条重复记录不能触发开工。
+                self.assertEqual(len(desk.equiv_batch(s, [ids[1], ids[1]])), 1)
+                self.assertEqual(calls, [ids[0], None, None, None])
                 allowed.return_value = False
                 desk.equiv_batch(s, ids)
                 self.assertEqual(group.call_count, 2)
-                self.assertEqual(one.call_count, 2)
+                self.assertEqual(len(calls), 4)
+
+    def test_project_preflight_keeps_maxlean_success_and_other_results_on_error(self):
+        ids = ['A12.claim_1', 'A12.claim_2', 'A12.claim_3']
+        s = dict(claims={cid: dict(form='A12', paper='fixture') for cid in ids},
+                 forms={'A12': dict(version='v1'), 'A12s1': {}, 'A12s2': {}, 'A12s3': {}})
+        mcp = lambda state, cid, *a: dict(ok=True, mcp=True) if cid == ids[0] else None
+        with patch.dict(os.environ, PIRTEN_PROJECT='equiv:fixture:v1'), \
+                patch.object(desk, 'llm_equiv', return_value=True), \
+                patch.object(desk, '_try_auto_equiv', return_value=None), \
+                patch.object(desk.maxlean_mcp, 'available', return_value=True), \
+                patch.object(desk.maxlean_mcp, 'default_client', return_value=Mock(concurrency=2)), \
+                patch.object(desk, '_mcp_try_solve_equiv_oneshot', side_effect=mcp) as check, \
+                patch.object(desk, '_run_equiv', side_effect=[dict(ok=True), RuntimeError('failed')]) as writer, \
+                patch.object(desk.lean_desk, 'auto_equiv_key', return_value='test'), pirten.proof_series():
+            rows = desk.equiv_batch(s, ids)
+        self.assertEqual(check.call_count, 3)
+        self.assertEqual(writer.call_count, 2)
+        self.assertTrue(rows[0]['equiv']['mcp'])
+        self.assertTrue(rows[1]['equiv']['ok'])
+        self.assertFalse(rows[2]['equiv']['ok'])
+
+    def test_series_gate_is_bound_to_the_pair_project_and_reserved_time(self):
+        key = ('equiv', 'fixture', 'v1')
+        first, second = 'A12.claim_1', 'A12.claim_2'
+        os.environ['PIRTEN_PROJECT'] = ':'.join(key)
+        def run(cid, fn):
+            ask, = pirten.coding_asks([fn], *key, target=cid)
+            return ask(cid)
+        with pirten.proof_series():
+            self.assertFalse(run(first, lambda _: pirten.permitted()))
+            with pirten.proof_series(('equiv', 'other', 'v1'), [first, second]):
+                self.assertFalse(run(first, lambda _: pirten.permitted()))
+            with pirten.proof_series(key, [first, second]), \
+                    patch.object(desk._TLS, 'timeout', 900, create=True), \
+                    patch.object(time, 'time', return_value=1000), \
+                    patch.object(desk._TLS, 'deadline', 2919, create=True), \
+                    patch.object(pirten, 'complete', return_value=('candidate', {})) as cli:
+                self.assertFalse(run('A12.claim_3', lambda _: pirten.permitted()))
+                self.assertFalse(run(None, lambda _: pirten.permitted()))
+                with self.assertRaises(pirten.Deferred):
+                    run(first, lambda p: desk.call('pirten', p))
+                cli.assert_not_called()
+                desk._TLS.deadline = 3100
+                self.assertEqual(run(first, lambda p: desk.call('pirten', p)), 'candidate')
+                self.assertEqual(cli.call_args.kwargs['timeout'], 1080)
+            self.assertFalse(run(first, lambda _: pirten.permitted()))
+            # 已完成首轮的同篇会话允许续做剩余单条，仍须为冻结目标。
+            pirten._batch.get().project((*key, 'gpt-test')).thread_id = THREAD
+            self.assertTrue(run(second, lambda _: pirten.permitted()))
+            self.assertFalse(run(second, lambda _: pirten.needs_followup_time()))
+            self.assertFalse(run(None, lambda _: pirten.permitted()))
+
+    def test_two_real_targets_reuse_one_client_history_after_precheck(self):
+        ids = ['A12.claim_1', 'A12.claim_2']
+        s = dict(claims={cid: dict(form='A12', paper='fixture') for cid in ids},
+                 forms={'A12': dict(version='v1'), 'A12s1': {}, 'A12s2': {}})
+        runs = []
+
+        def cli(cmd, **kw):
+            runs.append((pirten.proof_target(), cmd, kw['env']['CODEX_HOME']))
+            Path(cmd[cmd.index('--output-last-message') + 1]).write_text('candidate')
+            return result(cmd)
+
+        def one(state, cid, *args, **kw):
+            ask, = desk._code_asks(state, [cid], 'equiv', [lambda p: desk.call('pirten', p)])
+            return dict(ok=ask(cid) == 'candidate')
+
+        with patch.dict(os.environ, PIRTEN_PROJECT='equiv:fixture:v1'), pirten.proof_series(), \
+                patch.object(desk, 'llm_equiv', return_value=True), \
+                patch.object(desk, '_try_auto_equiv', return_value=None), \
+                patch.object(desk.maxlean_mcp, 'available', return_value=False), \
+                patch.object(desk, '_run_equiv', side_effect=one), \
+                patch.object(desk.lean_desk, 'auto_equiv_key', return_value='test'), \
+                patch.object(subprocess, 'run', side_effect=cli):
+            rows = desk.equiv_batch(s, ids)
+        self.assertEqual([row['equiv']['ok'] for row in rows], [True, True])
+        self.assertEqual([r[0] for r in runs], ids)
+        self.assertNotIn('resume', runs[0][1])
+        self.assertIn('resume', runs[1][1])
+        self.assertIn(THREAD, runs[1][1])
+        self.assertEqual(runs[0][2], runs[1][2])
+        self.assertEqual(desk.CALLS['pirten_project'], 1)
+        self.assertEqual(desk.CALLS['pirten_resume'], 1)
 
     def test_only_existing_equivalence_exposes_a_target(self):
         s = dict(claims={'A12.claim_2': dict(paper='fixture', form='A12')},
@@ -694,8 +797,9 @@ class PirtenTests(unittest.TestCase):
         budget = desk._sweep_budget
         self.assertEqual(budget('slow', None, None), desk.BUDGET_SLOW)
         os.environ['PIRTEN_PROJECT'] = 'equiv:fixture:v1'
-        self.assertEqual(budget('slow', None, None), 2100)
-        self.assertGreaterEqual(2100, 2 * desk.PIRTEN_TURN_SECONDS + desk.PIRTEN_VERIFY_SECONDS)
+        self.assertEqual(budget('slow', None, None), 3000)
+        self.assertGreaterEqual(3000, desk.PIRTEN_PROOF_MAX_SECONDS + desk.PIRTEN_TURN_SECONDS
+                                + 2 * desk.PIRTEN_VERIFY_SECONDS)
         self.assertEqual(budget('fast', None, None), desk.BUDGET_FAST)
         self.assertEqual(budget('all', None, None), 0)
         self.assertEqual(budget('slow', Mock(), None), 0)

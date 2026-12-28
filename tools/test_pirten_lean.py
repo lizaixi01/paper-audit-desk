@@ -74,12 +74,12 @@ class SessionTools(unittest.TestCase):
                     ok=False, fault=False, errors=['bad proof'], source='private')) as check:
                 for _ in range(2):
                     reply = json.loads(tools.invoke('equiv_check', args))
-                    self.assertEqual(reply, dict(ok=False, errors=['bad proof']))
+                    self.assertEqual(reply, dict(ok=False, errors=['bad proof'], verdict='rejected'))
                 check.assert_called_once_with('12s7', 'Audit.A12.claim_7 ↔ Audit.A12s7.claim_1',
                                               args['code'], ('Audit.A12', 'Audit.A12s7'),
                                               maxlean=True, deadline=check.call_args.kwargs['deadline'])
                 self.assertLessEqual(check.call_args.kwargs['deadline'], tools.deadline)
-            self.assertEqual(tools.calls, {'equiv_check': 1})
+            self.assertEqual(tools.calls, {'equiv_check': 1, 'equiv_rejected': 1})
             for code in ['import Audit.A14', '#eval IO.println "disallowed"', 'axiom cheat : False']:
                 reply = json.loads(tools.invoke('equiv_check', dict(code='import Mathlib\n' + code)))
                 self.assertFalse(reply['ok'])
@@ -101,6 +101,39 @@ class SessionTools(unittest.TestCase):
             self.assertEqual(json.loads(error['content'][1]['text']), dict(seconds_left=0, checks_left=5))
         self.client.search.assert_called_once()
         self.assertEqual(len(self.tools.rpc(query)['result']['content']), 1)
+
+    def test_proof_verdict_and_live_budget_survive_long_errors_and_cache(self):
+        tools = bridge.LeanTools(self.client, 2000, 'A12.claim_7')
+        def request(code):
+            result = tools.rpc(dict(method='tools/call', params=dict(
+                name='equiv_check', arguments=dict(code=code))))['result']
+            self.assertEqual(len(result['content']), 1)
+            return result, json.loads(result['content'][0]['text'])
+
+        with patch.dict(os.environ, LEAN_LSP='0'), patch.object(time, 'time', return_value=1100) as now, \
+                patch.object(bridge.lean_check, 'check_solution', side_effect=[
+                    dict(ok=False, errors=['\x01' * 10000] * 10, source='hidden'),
+                    dict(ok=True, errors=[]), dict(ok=False, fault=True, errors=['private']),
+                    dict(ok=True, errors=['contradiction']), dict(errors=[]), dict(ok=False, errors=[])]) as check:
+            result, rejected = request('bad')
+            self.assertEqual(rejected['verdict'], 'rejected')
+            self.assertEqual(rejected['seconds_left'], 900)
+            self.assertNotIn('hidden', str(result))
+            self.assertEqual(len(rejected['errors']), 5)
+            now.return_value = 1200
+            _, cached = request('bad')
+            self.assertEqual(cached['seconds_left'], 800)
+            self.assertEqual(cached['checks_left'], 5)
+            self.assertEqual(check.call_count, 1)
+            _, good = request('good')
+            self.assertEqual(good, dict(ok=True, errors=[], verdict='passed', seconds_left=800, checks_left=4))
+            for code in ('offline', 'ambiguous', 'missing', 'empty'):
+                result, unknown = request(code)
+                self.assertTrue(result['isError'])
+                self.assertEqual(unknown['verdict'], 'unavailable')
+                self.assertNotIn('ok', unknown)
+                self.assertNotIn('private', str(result))
+        self.assertEqual(tools.calls, dict(equiv_check=2, equiv_passed=1, equiv_rejected=1, equiv_unavailable=4))
 
     def test_only_completed_valid_assigned_proofs_are_kept(self):
         seen = []
@@ -212,7 +245,7 @@ class SessionTools(unittest.TestCase):
                     with patch.object(maxlean_mcp, 'available', return_value=True):
                         call('equiv_check', dict(code=CODE + '\n'))
                     self.assertTrue(check.call_args.kwargs['maxlean'])
-                self.assertEqual(calls, {'equiv_check': 2})
+                self.assertEqual(calls, {'equiv_check': 2, 'equiv_rejected': 2})
 
     def test_codex_uses_isolated_tools_and_reports_only_completed_calls(self):
         def run(cmd, **kw):
