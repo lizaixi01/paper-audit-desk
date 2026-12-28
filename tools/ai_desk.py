@@ -821,10 +821,37 @@ def pdf_text(data):
 
 
 _TEX_ENV_DROP = re.compile(r'\\begin\{(thebibliography|tikzpicture|pgfpicture)\*?\}.*?\\end\{\1\*?\}', re.S)
-_TEX_PROOF_DROP = re.compile(r'\\begin\{proof\}(?:\[[^\]]*\])?.*?\\end\{proof\}', re.S)
+_TEX_PROOF_DROP = re.compile(r'(\\begin\{proof\}(?:\[[^\]]*\])?.*?\\end\{proof\})', re.S)
 
 
-def _prune_paper(text, drop_proofs=False):
+def _fold_proofs(text, locators):
+    """盲写也会抽到证明中的结论。只按论文里的唯一引文保留相交的证明块。"""
+    if not locators or r'\begin{proof}' not in text:
+        return _TEX_PROOF_DROP.sub('% [proof omitted]', text)
+
+    def compact(s):
+        # 仅用于定位，输出仍取原文。保留 \% 等转义，不能把定位文字补进论文。
+        return ''.join(re.sub(r'(?m)(?<!\\)%[^\n]*', '', s).split())
+
+    parts = _TEX_PROOF_DROP.split(text)  # 偶数段为正文，奇数段为完整证明
+    keys = [compact(part) for part in parts]
+    joined = ''.join(keys)
+    spans = []
+    for locator in locators:
+        for piece in str(locator or '').split('…'):
+            key = compact(piece)
+            if key and (start := joined.find(key)) >= 0 and joined.find(key, start + 1) < 0:
+                spans.append((start, start + len(key)))
+    left = 0
+    for i, key in enumerate(keys):
+        right = left + len(key)
+        if i % 2 and not any(a < right and left < b for a, b in spans):
+            parts[i] = '% [proof omitted]'
+        left = right
+    return ''.join(parts)
+
+
+def _prune_paper(text, drop_proofs=False, *, locators=()):
     """精简 LaTeX 论文上下文：去掉 .bbl 文献表、纯 % 注释行、bibliography/tikzpicture 块；
     drop_proofs=True（盲写命题陈述且原论文 > 30KB 时）额外折叠 \\begin{proof}...\\end{proof}，
     保留全部定理/引理/定义/假设与正文叙述，输入 token 缩 3–5×、显著加快 LLM 首字与生成速度。"""
@@ -834,7 +861,7 @@ def _prune_paper(text, drop_proofs=False):
     out = re.sub(r'(?m)^[ \t]*%(?!%%%% file:).*$\n?', '', out)
     out = _TEX_ENV_DROP.sub('% [omitted]', out)
     if drop_proofs and len(out) > 30_000:
-        out = _TEX_PROOF_DROP.sub('% [proof omitted]', out)
+        out = _fold_proofs(out, locators)
     out = re.sub(r'\n{3,}', '\n\n', out).strip()
     return out or text
 
@@ -3154,7 +3181,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
             if ask is None and not draft and _writers_paused() and cid not in desk_draft.rows():
                 return dict(kind='second', claim=cid, **_defer_writer('second'))
             raw_paper = paper_source(c['paper'], f['version'], fetch)
-            paper_fast = _prune_paper(raw_paper, drop_proofs=True)
+            paper_fast = _prune_paper(raw_paper, drop_proofs=True, locators=[c.get('original')])
             paper_full = _prune_paper(raw_paper, drop_proofs=False)
             got['paper'], got['draft'], got['rejects'], got['hint'] = paper_fast, draft, 1 if draft else 0, hint
 
@@ -3321,7 +3348,8 @@ def second_batch(s, cids, fetch=None, ask=None, check=None, check_sol=None, chec
 
     if need_cids:
         raw_paper = paper_source(pid, version, fetch)
-        paper_fast = _prune_paper(raw_paper, drop_proofs=True)
+        paper_fast = _prune_paper(raw_paper, drop_proofs=True,
+                                  locators=[s['claims'][cid].get('original') for cid in need_cids])
         paper_full = _prune_paper(raw_paper, drop_proofs=False)
         chk_one = check or lean_check.check_formalisation
         pending_need = list(need_cids)
