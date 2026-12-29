@@ -1199,6 +1199,28 @@ class Guard(unittest.TestCase):
         self.assertEqual(lean_check.strip_unused_proofs(keep + unused + command, '', {'claim_1'}, prune_defs=True),
                          keep + command)
 
+    def test_pruning_follows_qualified_unicode_fields(self):
+        header = 'namespace Audit.A81\n'
+        unused = 'def Tensor.nat := True\ndef Tensor.γ_nat := True\n'
+        used = ('def Tensor.η_nat := True\n'
+                'def Tensor.step := Tensor.η_nat\n'
+                'def claim_1 : Prop := Tensor.step\n')
+        end = 'end Audit.A81'
+        self.assertEqual(lean_check.strip_unused_proofs(
+            header + unused + used + end, '', {'claim_1'}, True), header + used + end)
+
+    def test_extra_refs_preserve_unicode_projections_and_primes(self):
+        header = 'namespace Audit.A81\n'
+        body = 'def claim_1 : Prop := True\nend Audit.A81'
+        names = ('η_nat', "η_nat'", '非空', 'nat')
+        helpers = [f'lemma Tensor.{name} : True := trivial\n' for name in names]
+        src = header + ''.join(helpers) + body
+        for prune in (False, True):
+            for name, helper in zip(names, helpers):
+                with self.subTest(prune=prune, name=name):
+                    self.assertEqual(lean_check.strip_unused_proofs(
+                        src, f'exact T.{name}', {'claim_1'}, prune), header + helper + body)
+
     def test_pruning_follows_primed_types_and_projections(self):
         header = 'namespace Audit.A80\n'
         unused = 'def Box := Nat\ndef Box.val := 0\n'
