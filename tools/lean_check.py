@@ -252,16 +252,20 @@ def _frozen_ctor_index(code, module, type_name):
 def _mcp_verify_code(code, *, equiv_targets=(), frozen_modules=(), deadline=None):
     """通过 MaxLean MCP lean_verify(mode='certify') 做官方 Lean 4.36.0 内核认证。
     返回 (ok, errors, fault, axioms_list)。"""
-    if equiv_targets:
-        # 不同证明可能只改动中间一行。给每份证明和审计程序单独的 section，
-        # 避免云端增量编译沿用上一次的证明；回执也必须来自同一份输入。
-        audit = '\n'.join(_equiv_meta_queries(equiv_targets))
-        tag = hashlib.sha256((code + '\n' + audit).encode()).hexdigest()
-        marker = f'{EQUIV_AUDIT_DONE}_{tag}'
-        first, _, body = code.partition('\n')
-        if first != 'import Mathlib':
-            return False, ['MaxLean 等价检查缺少 Mathlib 导入'], True, []
-        code = f'{first}\nsection DeskEq{tag}\n{body}\nend DeskEq{tag}\n'
+    # 同一请求编号也可能返回上一次编译的内容。每次先按完整输入区分 Lean
+    # 的编译上下文，再要求第二次检查在执行到末尾时回传对应的标记。
+    audit = '\n'.join(_equiv_meta_queries(equiv_targets)) if equiv_targets else 'run_meta do'
+    tag = hashlib.sha256((code + '\n' + audit).encode()).hexdigest()
+    prefix = 'DeskEq' if equiv_targets else 'DeskSrc'
+    marker = f'{EQUIV_AUDIT_DONE}_{tag}' if equiv_targets else f'DESK_SOURCE_DONE_{tag}'
+    if equiv_targets and code.partition('\n')[0] != 'import Mathlib':
+        return False, ['MaxLean 等价检查缺少 Mathlib 导入'], True, []
+    # import 必须位于 section 之前。单稿和批处理都可能有多个导入。
+    imports = re.match(r'(?:import [^\n]+(?:\n|$))+', code)
+    split = imports.end() if imports else 0
+    head, body = code[:split].rstrip('\n'), code[split:]
+    section = f'{prefix}{tag}'
+    code = f'{head}\nsection {section}\n{body}\nend {section}\n'
     try:
         res = maxlean_mcp.default_client().verify(
             code=code, mode='certify', kernel='fast', strict_ci=False, audit_ci_lint=False,
@@ -274,8 +278,22 @@ def _mcp_verify_code(code, *, equiv_targets=(), frozen_modules=(), deadline=None
         msg = res.get('text') or res.get('message') or str(res)[:250] if isinstance(res, dict) else str(res)[:250]
         return False, [f'MaxLean 内核认证报错：{msg}'], True, []
     status = str(res.get('status') or '').upper()
-    err_cnt = int(res.get('error_count') or 0)
-    sorry_cnt = int(res.get('sorry_count') or 0)
+    # certify 的成功回执可以不带计数字段。字段有值时必须是非负整数，
+    # 不能让损坏的回执冒充证明成功，或因类型转换异常中断整批任务。
+    err_cnt, sorry_cnt = res.get('error_count', 0), res.get('sorry_count', 0)
+    if (not status or any(type(n) is not int or n < 0 for n in (err_cnt, sorry_cnt))
+            or not isinstance(res.get('errors', []), list)):
+        return False, ['MaxLean 内核认证回执格式无效'], True, []
+    if status == 'VERIFIED':
+        axioms = res.get('axioms')
+        if (err_cnt or sorry_cnt or res.get('errors') or not isinstance(axioms, (list, dict))
+                or isinstance(axioms, dict) and not all(isinstance(v, list) for v in axioms.values())
+                or not isinstance(res.get('custom_axioms', []), list)):
+            return False, ['MaxLean 内核认证回执不完整或自相矛盾'], True, []
+    if (status == 'INVALID' and not err_cnt and not sorry_cnt and not res.get('errors')
+            and not res.get('custom_axioms')
+            and str(res.get('reason') or '').startswith('Lean compilation timed out during verification:')):
+        return False, ['MaxLean 编译超时，需复验'], True, []
     if status != 'VERIFIED' or err_cnt > 0 or sorry_cnt > 0:
         # 普通递归及枚举也会生成云端不支持的辅助声明。只对冻结模块中的特定
         # 编译器产物报告故障，留给调用方复验。这里始终返回未通过。
@@ -322,27 +340,32 @@ def _mcp_verify_code(code, *, equiv_targets=(), frozen_modules=(), deadline=None
     bad = sorted(set(used) - ALLOWED_AXIOMS)
     if bad:
         return False, [f'用到了不允许的公理：{", ".join(bad)}'], False, used
-    if equiv_targets:
-        # certify 只接受待认证的 Lean 声明。审计器本身有递归的元程序，须在同一份源码上另跑。
-        # 只有内核认证和所有方向的非空洞检查都成功才放行，缺回执时不能算证明有错。
-        # 成功标记放在同一 run_meta do 的最后。单独一条命令在上一条报错后仍可能执行。
-        checked = code + '\n' + audit + f'\n  Lean.logInfo "{marker}"\n'
-        try:
-            meta = maxlean_mcp.default_client().check(
-                code=checked, include_goals=False, max_errors=8, max_heartbeats=MAX_HEARTBEATS,
-                timeout_ms=55_000, max_wait=30.0, deadline=deadline,
-            )
-        except Exception:
-            return False, ['MaxLean 非空洞检查服务暂不可用'], True, []
-        if not isinstance(meta, dict) or meta.get('is_error'):
-            return False, ['MaxLean 非空洞检查没有有效回执'], True, []
-        marked = any(isinstance(row, dict) and row.get('message') == marker
-                     for row in (meta.get('info_messages') or []))
-        if (meta.get('status') != 'ok' or meta.get('error_count') != 0 or meta.get('errors')
-                or meta.get('sorry_count') != 0 or not marked):
-            errors = maxlean_mcp.format_diagnostics(meta, max_errors=8, max_goals=0)
+    # certify 只接受被认证的声明。普通输入和等价输入都要拿到相同源码的
+    # 完成标记。等价输入复用非空洞检查的请求，不额外增加调用。
+    checked = code + '\n' + audit + f'\n  Lean.logInfo "{marker}"\n'
+    label = '非空洞检查' if equiv_targets else '源码检查'
+    try:
+        meta = maxlean_mcp.default_client().check(
+            code=checked, include_goals=False, max_errors=8, max_heartbeats=MAX_HEARTBEATS,
+            timeout_ms=55_000, max_wait=30.0, deadline=deadline,
+        )
+    except Exception:
+        return False, [f'MaxLean {label}服务暂不可用'], True, []
+    if not isinstance(meta, dict) or meta.get('is_error'):
+        return False, [f'MaxLean {label}没有有效回执'], True, []
+    info = meta.get('info_messages')
+    marked = isinstance(info, list) and any(isinstance(row, dict) and row.get('message') == marker
+                                            for row in info)
+    counts = (meta.get('error_count'), meta.get('sorry_count'))
+    if (meta.get('status') != 'ok' or any(type(n) is not int or n != 0 for n in counts)
+            or meta.get('errors', []) != [] or not marked):
+        if equiv_targets:
+            diagnostics = meta.get('errors')
+            errors = maxlean_mcp.format_diagnostics(
+                {'errors': diagnostics if isinstance(diagnostics, list) else []}, max_errors=8, max_goals=0)
             vacuous = [err for err in errors if any(msg in err for msg in VACUOUS_ERRORS)]
             return False, vacuous or ['MaxLean 未确认所有非空洞检查均已执行'], not vacuous, []
+        return False, ['MaxLean 未确认本次源码检查完成'], True, []
     return True, [], False, used
 
 
