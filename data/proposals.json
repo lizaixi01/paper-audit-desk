@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-29T05:00:56Z",
+  "last_checked": "2026-12-29T05:31:48Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-29T05:00:57Z",
+  "last_checked": "2026-12-29T05:31:49Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-29T05:00:58Z",
+  "last_checked": "2026-12-29T05:31:50Z",
   "pdf_failures": [
    403
   ]
@@ -18179,38 +18179,80 @@
   "title": "Sharp conditional bounds for moments of the Riemann zeta function",
   "year": 2013,
   "field": "math.NT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "nt",
-  "abstract": "We prove, assuming the Riemann Hypothesis, that \\int_{T}^{2T} |ζ(1/2+it)|^{2k} dt \\ll_{k} T log^{k^{2}} T for any fixed k \\geq 0 and all large T. This is sharp up to the value of the implicit constant. Our proof builds on well known work of Soundararajan, who showed, assuming the Riemann Hypothesis, that \\int_{T}^{2T} |ζ(1/2+it)|^{2k} dt \\ll_{k,ε} T log^{k^{2}+ε} T for any fixed k \\geq 0 and ε> 0. Whereas Soundararajan bounded \\log|ζ(1/2+it)| by a single Dirichlet polynomial, and investigated how often it attains large values, we bound \\log|ζ(1/2+it)| by a sum of many Dirichlet polynomials and investigate the joint behaviour of all of them. We also work directly with moments throughout, rather than passing through estimates for large values.",
   "note": "建议审计 [arXiv 1305.4618v1 第 1 页定理 1](https://arxiv.org/pdf/1305.4618v1#page=1)。假设黎曼猜想成立，对每个固定实数 $k\\ge 0$，存在只依赖 $k$ 的正常数 $C_k$，使所有充分大的 $T$ 都满足 $\\int_T^{2T}|\\zeta(1/2+it)|^{2k}\\,dt\\le C_k T(\\log T)^{k^2}$。请保留 $k=0$ 和准确的对数指数。",
   "user": "lizaixi01",
   "issue": 10686,
-  "at": "2026-12-29T05:01:19Z"
+  "at": "2026-12-29T05:01:19Z",
+  "tries": 1,
+  "why": "这是论文定理1的RH条件矩界，量词、k=0及对数指数k²均忠实；ζ、RH、区间积分与实幂可在Mathlib中直接表述，无需大块缺失前置定义。",
+  "claim": "若黎曼猜想成立，则对任意固定实数 k≥0，存在仅依赖 k 的常数 C>0 与 T₀>1，使所有 T≥T₀ 满足 ∫_T^{2T}|ζ(1/2+it)|^{2k}dt ≤ C T (log T)^{k²}。",
+  "mathlib": [
+   "RiemannHypothesis",
+   "riemannZeta",
+   "Complex.I",
+   "Real.log"
+  ],
+  "decided_at": "2026-12-29T05:13:38Z"
  },
  {
   "id": "math/0612106",
   "title": "Moments of the Riemann zeta-function",
   "year": 2006,
   "field": "math.NT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "nt",
-  "abstract": "Assuming the Riemann Hypothesis we obtain an upper bound for the moments of the Riemann zeta-function on the critical line. Our bound is nearly as sharp as the conjectured asymptotic formulae for these moments. The method extends to moments in families of $L$-functions.",
   "note": "建议审计 [arXiv math/0612106v2 第 1 页的矩定义和第 2 页推论 A](https://arxiv.org/pdf/math/0612106v2#page=2)。设 $M_k(T)=\\int_0^T|\\zeta(1/2+it)|^{2k}\\,dt$。在黎曼猜想成立的前提下，对每个实数 $k>0$ 及任意 $\\varepsilon>0$，充分大的 $T$ 满足 $c_k T(\\log T)^{k^2}\\le M_k(T)\\le C_{k,\\varepsilon}T(\\log T)^{k^2+\\varepsilon}$。两常数均为正，下界常数与 $\\varepsilon$ 无关。",
   "user": "lizaixi01",
   "issue": 10687,
-  "at": "2026-12-29T05:01:31Z"
+  "at": "2026-12-29T05:01:31Z",
+  "tries": 1,
+  "why": "推论 A 是严格的条件上下界定理；ζ 函数、实对数、复单位和区间积分在 Mathlib 中均有定义，RH 仅为假设且是简单谓词，候选的量词顺序及常数对 k、ε 的依赖与原文一致，无需大块缺失前置理论。",
+  "claim": "在黎曼猜想下，对任意实数 k>0 和 ε>0，存在仅依赖 k 的 c>0 以及依赖 k、ε 的 C>0 和 T0>1，使所有 T≥T0 满足 c·T·(log T)^(k²) ≤ M_k(T) ≤ C·T·(log T)^(k²+ε)，其中 M_k(T)=∫_0^T |ζ(1/2+it)|^(2k) dt。",
+  "mathlib": [
+   "riemannZeta",
+   "Real.log",
+   "Complex.I"
+  ],
+  "decided_at": "2026-12-29T05:13:39Z"
  },
  {
   "id": "1902.07321",
   "title": "Jensen polynomials for the Riemann zeta function and other sequences",
   "year": 2019,
   "field": "math.NT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "nt",
-  "abstract": "In 1927 Pólya proved that the Riemann Hypothesis is equivalent to the hyperbolicity of Jensen polynomials for the Riemann zeta function $ζ(s)$ at its point of symmetry. This hyperbolicity has been proved for degrees $d\\leq 3$. We obtain an asymptotic formula for the central derivatives $ζ^{(2n)}(1/2)$ that is accurate to all orders, which allows us to prove the hyperbolicity of a density $1$ subset of the Jensen polynomials of each degree. Moreover, we establish hyperbolicity for all $d\\leq 8$. These results follow from a general theorem which models such polynomials by Hermite polynomials. In the case of the Riemann zeta function, this proves the GUE random matrix model prediction in derivative aspect. The general theorem also allows us to prove a conjecture of Chen, Jia, and Wang on the partition function.",
   "note": "建议审计 [arXiv 1902.07321v2 第 1 页式 (1)、(2) 和第 2 页定理 1](https://arxiv.org/pdf/1902.07321v2#page=2)。按 $(-1+4z^2)\\Lambda(1/2+z)$ 的偶次展开定义 $\\gamma(n)$，其中 $z^{2n}$ 项的系数为 $\\gamma(n)/n!$。对每个固定整数 $d\\ge1$，存在 $N(d)$，使所有 $n\\ge N(d)$ 时，$\\sum_{j=0}^d\\binom{d}{j}\\gamma(n+j)X^j$ 的复零点全为实数。请保留阈值对次数的依赖。",
   "user": "lizaixi01",
   "issue": 10688,
-  "at": "2026-12-29T05:01:40Z"
+  "at": "2026-12-29T05:01:40Z",
+  "tries": 1,
+  "why": "定理1是严格的存在性结论；γ(n)可由完成黎曼ζ函数的偶次泰勒系数直接定义，Jensen多项式与全实零点均可直接编码，不依赖证明黎曼猜想等缺失理论。",
+  "claim": "对每个整数 d≥1，存在 N(d)，使所有 n≥N(d) 时，Jensen 多项式 J_γ^{d,n}(X)=Σ_{j=0}^d C(d,j)γ(n+j)X^j 的复零点全为实数；其中 γ(n) 由 (-1+4z²)Λ(1/2+z)=Σ γ(n)z^{2n}/n! 定义。",
+  "mathlib": [
+   "completedRiemannZeta",
+   "iteratedDeriv",
+   "Nat.factorial",
+   "Nat.choose",
+   "Finset.range",
+   "Finset.sum",
+   "Complex"
+  ],
+  "decided_at": "2026-12-29T05:13:39Z"
+ },
+ {
+  "id": "2003.02218",
+  "title": "The large learning rate phase of deep learning: the catapult mechanism",
+  "year": 2020,
+  "field": "stat.ML",
+  "status": "pending",
+  "topic": "ai",
+  "abstract": "The choice of initial learning rate can have a profound effect on the performance of deep networks. We present a class of neural networks with solvable training dynamics, and confirm their predictions empirically in practical deep learning settings. The networks exhibit sharply distinct behaviors at small and large learning rates. The two regimes are separated by a phase transition. In the small learning rate phase, training can be understood using the existing theory of infinitely wide neural networks. At large learning rates the model captures qualitatively distinct phenomena, including the convergence of gradient descent dynamics to flatter minima. One key prediction of our model is a narrow range of large, stable learning rates. We find good agreement between our model's predictions and training dynamics in realistic deep learning settings. Furthermore, we find that the optimal performance in such settings is often found in the large learning rate phase. We believe our results shed light on characteristics of models trained at different learning rates. In particular, they fill a gap between existing wide neural network theory, and the nonlinear, large learning rate, training dynamics relevant to practice.",
+  "note": "原登记 #10490 因 arXiv 429 未成功。建议核对 [arXiv 2003.02218v1 第 4 页第 2.1 节](https://arxiv.org/pdf/2003.02218v1#page=4)中支撑学习率分区的有限宽度精确动力学。单样本 $x=1,y=0$，宽度 $n>0$，$f=v^\\top u/\\sqrt n$，$\\lambda=(\\|v\\|_2^2+\\|u\\|_2^2)/n$。从式 (4) 的梯度更新推导式 (6)(7) 的两个恒等式，保留 $\\eta^2 f_t^2/n$ 修正项和 $\\eta\\lambda_t-4$。只审计可解模型的数学结论，经验曲线和忽略高阶项的近似请分开判断。",
+  "user": "lizaixi01",
+  "issue": 10690,
+  "at": "2026-12-29T05:33:14Z"
  }
 ]
