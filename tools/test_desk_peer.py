@@ -55,10 +55,45 @@ class PeerReviews(unittest.TestCase):
         for reply in ({'severity': 'bogus', 'reason': 'x'}, {'severity': 'minor', 'reason': ''}):
             self.assertFalse(peer.valid_reply('judge', self.cid, reply))
 
+    def test_billing_pause_precedes_paper_download_and_preserves_retries(self):
+        # 写证明的备用模型仍可用，但不能给审核投票。
+        self.s['forms']['A123'].update(id='A123', paper=self.c['paper'], user='first')
+        with patch.object(desk, 'configured', side_effect=lambda p: p in ('peer', 'strong', 'backup')), \
+                patch.object(desk, 'DEAD', {'peer', 'strong'}), \
+                patch.object(desk, 'differ_prompt', return_value=(self.prompt, 'lean', self.source)) as prompt, \
+                patch.object(desk, 'paper_source', return_value=self.source) as paper, \
+                patch.object(desk, '_lean_statements', return_value='lean') as lean, \
+                patch.object(desk, 'llm', side_effect=RuntimeError('没有可用的模型渠道')) as llm:
+            self.assertFalse(desk._writers_paused())
+            for fn, key in ((desk.cover, 'A123'), (desk.main_theorem, 'A123'), (desk.differ, self.cid)):
+                with self.subTest(fn=fn.__name__):
+                    with self.assertRaisesRegex(RuntimeError, '没有可用的模型渠道') as exc:
+                        fn(self.s, key)
+                    self.assertTrue(lean_desk.transient(exc.exception))
+            for spy in (prompt, paper, lean, llm):
+                spy.assert_not_called()
+            self.assertEqual(desk.CALLS, dict(cover_deferred=1, main_deferred=1, differ_deferred=1))
+
+    def test_reader_cooldown_recovery_and_custom_reader_still_get_the_source(self):
+        self.s['forms']['A123'].update(paper=self.c['paper'], coverage=dict(results=['T1']))
+        with patch.object(desk, 'configured', side_effect=lambda p: p == 'peer'), \
+                patch.object(desk, 'DEAD', {'peer'}), patch.object(desk, 'COOLDOWN', {'peer': 1e12}), \
+                patch.object(desk, 'paper_source', return_value=self.source) as paper, \
+                patch.object(desk, 'llm', return_value='{"main":"T1"}') as llm:
+            cb = Mock(return_value='{"main":"T1"}')
+            self.assertEqual(desk.main_theorem(self.s, 'A123', ask=cb)['main'], 'T1')
+            llm.assert_not_called()
+            desk.DEAD.remove('peer')
+            self.assertEqual(desk.main_theorem(self.s, 'A123')['main'], 'T1')
+            llm.assert_called_once()
+            self.assertEqual(paper.call_count, 2)
+
     def test_differ_no_resampling_and_late_result_rejected(self):
         key = lean_desk.review_key(self.s, self.c, 'differ')
         self.c['ai_differ'] = dict(held=dict(key=lean_desk.digest(key, self.prompt), vote=self.first))
         with patch.object(desk, 'differ_prompt', return_value=(self.prompt, 'lean', self.source)), \
+                patch.object(desk, 'configured', side_effect=lambda p: p == 'peer'), \
+                patch.object(desk, 'DEAD', {'peer'}), \
                 patch.object(desk, 'second_opinion', side_effect=AssertionError('must use matching vote')), \
                 patch.object(desk, 'llm', side_effect=AssertionError('no first vote redraw')), \
                 patch.object(desk, 'llm_equiv', return_value=False):
