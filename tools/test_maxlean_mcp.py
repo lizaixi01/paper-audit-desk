@@ -1,5 +1,6 @@
 """MaxLean Cloud MCP 客户端、审计台 AI 接入与可选云端校验后端的单元测试（全部通过 mock HTTP 传输离线运行）。"""
 import email.message
+import http.client
 import io
 import json
 import os
@@ -170,6 +171,57 @@ class TestMaxLeanClient(unittest.TestCase):
             request(ConnectionResetError(), url='https://example.invalid/mcp')
         self.assertNotIsInstance(handshake.exception, maxlean_mcp.MaxLeanTransportError)
 
+    def test_public_connect_budget_ends_before_the_lean_request(self):
+        # 经过真实 urllib 和 http.client，只把 TCP/TLS 换成内存中的套接字。
+        c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='')
+        for timeout in (65.0, 3.0):
+            sock = mock.Mock()
+            body = _mcp_tool_resp({'status': 'ok'}, req_id=1).encode()
+            sock.makefile.return_value = io.BytesIO(b'HTTP/1.1 200 OK\r\n\r\n' + body)
+            seen = []
+
+            def connect(conn):
+                seen.append(conn.timeout)
+                conn.sock = sock
+
+            with mock.patch('urllib.request.getproxies', return_value={}), \
+                    mock.patch.object(http.client.HTTPSConnection, 'connect', connect):
+                payload = {'id': 1, 'method': 'tools/call'}
+                reply, _, _ = c._raw_post(payload, timeout=timeout, phase='direct')
+            self.assertEqual(reply, 'reply')
+            self.assertEqual(seen, [min(timeout, 10.0)])
+            sock.settimeout.assert_called_once_with(timeout)
+            self.assertTrue(sock.sendall.called)
+        self.assertEqual(c.stats()['mcp_post_direct_reply'], 2)
+
+    def test_public_connect_timeout_is_counted_once_without_resending(self):
+        c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', timeout=65)
+        with mock.patch('urllib.request.getproxies', return_value={}), \
+                mock.patch.object(http.client.HTTPSConnection, 'connect',
+                                  side_effect=TimeoutError('private endpoint')) as connect:
+            for _ in range(3):
+                with self.assertRaises(maxlean_mcp.MaxLeanError):
+                    c.call_tool('lean_try')
+            self.assertEqual(connect.call_count, 3)
+        self.assertTrue(c.public_network_backoff())
+        self.assertEqual(c.stats()['mcp_connect_timeout'], 3)
+        self.assertEqual(c.stats()['mcp_post_direct_timeout'], 3)
+        self.assertEqual(c.stats()['mcp_post'], 3)
+        self.assertNotIn('private endpoint', str(c.stats()))
+
+    def test_short_connect_budget_excludes_sessions_and_custom_endpoints(self):
+        default = maxlean_mcp.DEFAULT_MCP_URL
+        for url, key, phase in [(default, '', 'init'), (default, '', 'session'),
+                                (default, 'test', 'direct'), ('https://example.org/mcp', '', 'direct')]:
+            c = maxlean_mcp.MaxLeanClient(url=url, api_key=key)
+            with mock.patch('urllib.request.getproxies', return_value={}), \
+                    mock.patch.object(http.client.HTTPSConnection, 'connect', autospec=True,
+                                      side_effect=TimeoutError()) as connect:
+                with self.assertRaises(urllib.error.URLError):
+                    c._raw_post({}, timeout=45.0, phase=phase)
+            self.assertEqual(connect.call_args.args[0].timeout, 45.0)
+            self.assertNotIn('mcp_connect_timeout', c.stats())
+
     def test_public_startup_timeouts_back_off_once_per_burst_then_recover(self):
         server = FakeMaxLeanServer(lambda *_: {'status': 'ok'})
         send = mock.Mock(side_effect=urllib.error.URLError(TimeoutError('connect')))
@@ -290,6 +342,7 @@ class TestMaxLeanClient(unittest.TestCase):
                     c.call_tool('lean_check')
             self.assertEqual(c.stats()['mcp_post_direct_timeout'], 3)
             self.assertTrue(c.is_available())
+            self.assertNotIn('mcp_connect_timeout', c.stats())
         private = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='test')
         for _ in range(3):
             private._startup_result('direct', 'timeout', False)
