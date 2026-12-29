@@ -53445,6 +53445,96 @@
   "A10889.claim_6": {
    "original": "\\label{prop:continuous_dualcert}\nLet $v \\in \\C^{|T|}$ be an arbitrary vector obeying $|v_j| = 1$.  Then\nunder the hypotheses of Theorem \\ref{theorem:noiseless}, there exists\na low-frequency trigonometric polynomial \\eqref{eq:trig} obeying\n\\eqref{eq:cond_q}.",
    "plain": "在第 2 节的复数情形，截止频率至少 128、环形间隔至少 2/f 时，任意单位复相位都可用低频三角多项式插值，支撑外模严格小于 1。"
+  },
+  "A10903.claim_34": {
+   "original": "Fix $\\lambda= \\sqrt{mn}/2\\Mmax\\sqrt{\\eps}$ so that $|\\lambda a_{i,j}|\\leq 1/2$, whence  \n$e^{\\lambda a_{ij}}-1 \\leq \\lambda a_{ij}+2(\\lambda a_{ij})^2$.",
+   "plain": "λ=√(mn)/(2Mmax√ε) 由紧接的截断条件固定分母范围。逐对证明 |λaᵢⱼ|≤1/2 和指数余项不超过两倍平方，允许系数为负。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_34",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_70": {
+   "original": "By grouping the summation into $A_i$'s and $B_j$'s, we get\n%\n\\begin{eqnarray*}\n%\n\\sum_{\\substack{(u,v):\\\\ |x_uy_v|\\ge \\frac{C\\sqrt{\\eps}}{\\sqrt{mn}}}}Q_{uv}|x_uy_v| &\\leq& \\sum_{(i,j):2^{i+j}\\geq \\frac{4C\\sqrt{\\eps}}{\\Delta^2}}{e_{i,j}\\frac{\\Delta 2^i}{\\sqrt{m}}\\frac{\\Delta 2^j}{\\sqrt{n}}} \\\\\n&=& \\Delta^2\\sum{a_ib_j\\frac{\\eps}{\\sqrt{mn}}\\frac{e_{i,j}}{\\mu_{i,j}}\\frac{2^i}{\\sqrt{m}}\\frac{2^j}{\\sqrt{n}}} \\\\\n&=& \\Delta^2\\sqrt{\\eps}\\sum{\\underbrace{a_i\\frac{2^{2i}}{{m}}}_{\\alpha_i} \\underbrace{b_j\\frac{2^{2j}}{{n}}}_{\\beta_j} \\underbrace{\\frac{e_{i,j}\\sqrt{\\eps}}{\\mu_{i,j}2^{i+j}}}_{\\sigma_{i,j}} } .\\\\\n%\n\\end{eqnarray*}",
+   "plain": "保留重对阈值、分桶门槛的因子 4 和两次求和等号，零计数桶贡献置零。1×1 全观测、Δ=1/2、C=1、两个坐标均为 1 时，重对和为 1 而右侧空和为零。这里使用附录的实际保留图。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_70",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_79": {
+   "original": "Take $A = S^TX^TU\\Sigma^{-1}/m$. Then \n%\n\\begin{eqnarray}\n%\n||V-YA||_F &= &\\sup_{B, ||B||_F\\le 1}\\<B,(V-YA)\\>\\\\ \n&=& \\sup_{B, ||B||_F\\le 1}\\<B^T,\\frac{1}{m}\\Sigma^{-1}U^T(U\\Sigma V^T-XSY^T)\\>\\\\\n&=& \\frac{1}{m} \\sup_{B, ||B||_F\\le 1}\\<U\\Sigma^{-1}B^T,(M-\\hM)\\>\\\\\n&\\le& \\frac{1}{m} \\sup_{B, ||B||_F\\le 1} ||U\\Sigma^{-1}B^T||_F\\, ||M-\\hM||_F\\, .\\label{eq:IneqNorm2}\n%\n\\end{eqnarray}",
+   "plain": "按式 (85)–(88) 取 A=SᵀXᵀUΣ⁻¹/m，逐项复原三个上确界的等式和第四个上界。Frobenius 单位闭球含零矩阵，非零时用归一化残差达到上确界，最后的上界保留 1/m。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_79",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_80": {
+   "original": "On the other hand\n%\n\\begin{eqnarray*}\n%\n ||U\\Sigma^{-1}B^T||_F^2 = \\Trace(B\\Sigma^{-1}U^TU\\Sigma^{-1}B^T)\n= m\\Trace(B^TB\\Sigma^{-2})\\le m\\Sigma_{\\rm min}^{-2}||B||_F^2\\, ,\n%\n\\end{eqnarray*}\n% \nwhereby the last inequality follows from the fact that $\\Sigma$ is diagonal.",
+   "plain": "按列正交尺度 m 和谱正下界 b，保留从平方范数到两次迹的所有等号。对角逆矩阵每个对角元至多 1/b，最后的平方乘子为 m/b²。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_80",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_86": {
+   "original": "It is therefore sufficient to show that if\n$||X^{(i)}||^2>3\\mu_0r$, then $\\<X^{(i)},\\hW^{(i)}\\> > 0$,\nand if\n$||Y^{(j)}||^2>3\\mu_0r$, then $\\<Y^{(j)},\\hZ^{(j)}\\> > 0$.\nWe will just consider the first statement, the second being \ncompletely symmetrical.",
+   "plain": "存在统一正邻域阈值，双因子总主角平方和至多 δ²。终点某行平方范数严格越过 3μ₀r 时，与终速度该行内积严格为正。证明可取 δ₀=1/2，直接比较各角分量，避免依赖下一个有疑问的平方行估计。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_86",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

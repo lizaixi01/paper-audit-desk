@@ -50430,6 +50430,86 @@
   "A10897.claim_3": {
    "original": "{\\proposition\\label{pro2}{For ideal pulses, the following input-output relation holds:  \n\\begin{align}\ny[k,l] & =  \\frac{1}{NM}\\! \\sum_{k'=0}^{N-1} \\sum_{l'=0}^{M-1} x[k',l'] h_w[k-k', l-l'],\n\\label{rx_symbol}\n\\end{align}\nwhere  $h_w[\\cdot,\\cdot]$ is a sampled version of the impulse response function: \n\\beqn\nh_w[k-k', l-l'] = h_w(\\nu,\\tau)|_{\\nu=\\frac{k-k'}{NT},\\tau=\\frac{l-l'}{M\\Delta f}} \n\\label{h_w}\n\\eeqn \nfor $h_w(\\nu,\\tau)$ being the circular convolution of the channel response with the SFFT of a rectangular windowing function in the time-frequency domain: \n\\begin{align}\nh_w(\\nu,\\tau) &= \\int \\int h(\\tau',\\nu') w(\\nu - \\nu', \\tau -\\tau') e^{-j2\\pi\\nu\\tau}d\\tau' d\\nu', \\label{h_w_time}\\\\\nw(\\nu,\\tau) &= \\sum_{n=0}^{N-1} \\sum_{m=0}^{M-1} 1\\cdot e^{-j 2\\pi (\\nu nT - \\tau m\\Delta f)}. \\label{window}\n\\end{align}\n}}",
    "plain": "用定理 1 和双正交模型，保持开邻域与路径端点。保留正反变换的归一化和全部样本。原文 L297 相位缺撇号，依 L307 及附录 L1003–1005 使用每条路径的多普勒与延迟乘积。"
+  },
+  "A10903.claim_5": {
+   "original": "\\begin{remark} \\label{remark:discrete} \nLet $R\\in\\reals^{m\\times n}$ be a matrix.\nIf $|x^T R y|\\leq B$ for all $x\\in T_m$ and $y\\in T_n$, \nthen $|x'^T R y'|\\leq (1-\\Delta)^{-2}B$ for all $x'\\in S_m$ \nand $y'\\in S_n$.\n\\end{remark}",
+   "plain": "在 0<Δ<1 的完整网格参数范围，逐坐标向零取整，单位球中任意向量分解为网格点加 Δ 倍另一个单位球向量。按线性泛函上确界分别延拓两次，得到 (1−Δ)⁻²B。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_14": {
+   "original": "\\begin{lemma}\\label{lemma:Gradient}\nThere exists numerical constants $C_0, C$\nsuch that the following happens.\nAssume $\\eps\\ge C_0  \\mu_0 r\\sqrt{\\alpha} (\\Sigma_{\\rm max}/\\Sigma_{\\rm min})^2 \\max \\{\\log n ; \\mu_0 r \\sqrt{\\alpha} (\\Smax/\\Smin)^4\\} $ and \n$\\delta\\le \\Sigma_{min}/C_0\\Sigma_{\\rm max}$.\nThen \n%\n\\begin{eqnarray*}\n%\n||\\grad \\tF(\\Xm)||^2 \\ge C\\, n\\eps^2 \\Sigma_{\\rm min}^4\\, d(\\Xm,\\Um)^2\n%\n\\end{eqnarray*}\n%\nfor all $\\Xm\\in\\Manif(m,n)\\cap \\Co(4\\mu_0)$ such that $d(\\Xm,\\Um)\\le \\delta$,\nwith probability at least $1-1/n^4$.\n\\end{lemma}",
+   "plain": "按 (26) 的光滑曲线和存在余项常数定义梯度，乘积度量取两矩阵 Frobenius 平方和。第 13 页 ρ=nε，阈值相对引理 6.4 多谱比平方，保留 μ₀、δ、全邻域同一事件和概率下界。"
+  },
+  "A10903.claim_20": {
+   "original": "\\noindent{\\bf Projection.} Compute the singular value decomposition (SVD)\nof $M^E$ (with $\\sigma_1\\ge\\sigma_2\\ge\\cdots\\ge 0$) \n%\n\\begin{equation}\nM^E = \\sum_{i=1}^{\\min(m,n)}\\sigma_i  x_iy_i^T\\, ,\\label{eq:WrongSVD}\n\\end{equation}\n%\nand return the matrix $\\T_r(M^E) =  \n(mn/|E|)\\sum_{i=1}^{r}\\sigma_i  x_iy_i^T$\nobtained by setting to $0$ all but the $r$ largest singular values.\nNotice that, apart from the rescaling factor\n$(mn/|E|)$, $\\T_{r}(M^E)$ is the orthogonal projection of $M^E$\nonto the set of rank-$r$ matrices. The rescaling factor compensates",
+   "plain": "对每一非空观察集及观测矩阵任意有序奇异分解，截至前 r 项。验证对象为缩放前的矩阵，其秩至多 r，Frobenius 平方误差不超过任何同秩上限的候选。允许奇异值并列。"
+  },
+  "A10903.claim_21": {
+   "original": "Notice that, apart from the rescaling factor\n$(mn/|E|)$, $\\T_{r}(M^E)$ is the orthogonal projection of $M^E$\nonto the set of rank-$r$ matrices. The rescaling factor compensates  \nthe smaller average size of the entries of $M^E$ with respect to $M$.",
+   "plain": "任取正基数 k≤mn 的均匀子集。对每个坐标求样本矩阵在全部 k 元子集上的算术平均，乘 mn/k 后还原原元素。每个位置出现次数为 (mn−1 选 k−1)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_74": {
+   "original": "Now we need to show that the desired property is satisfied for $Q_0$.\nThis is proved for the case of non-bipartite graph in Section 2.2.5 of \\cite{FeO05},\nand analogous analysis for bipartite graph shows that \nfor all subsets $A\\subseteq[m]$ and $B\\subseteq[n]$, \nwith probability at least $1-1/2(mn)^p$, the discrepancy condition holds \nwith $\\xi_1=2e$ and $\\xi_2=(3p+12)(\\alpha^{1/2}+\\alpha^{-1/2})$.",
+   "plain": "对每个正实 p，按作者给出的两个常数和 1−1/(2(mn)^p) 检验未修剪的原图。取方阵边长大于 2e，只抽一条边，选全部行和该边所在列。比值为 n，第二分支右边含 log 1，全部样本都失败。此条未额外假设最低样本数。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_74",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_93": {
+   "original": "\\begin{eqnarray}\n%\n\\prob\\left\\{\\cH(E,\\cA)\\right\\} &=& \\sum_{A} \\prob\\left\\{\\cH(E,A),\\,\\cA=A\\right\\} \\nonumber\\\\\n&\\le & \\sum_{\\substack{|A_l|\\ge m(1-\\delta),\\\\|A_r|\\ge n(1-\\delta)}}\n\\prob\\left\\{\\cH(E,A),\\,\\cA=A\\right\\} + \\frac{1}{n^4} \\nonumber\\\\",
+   "plain": "在备注 4.2 给出的同一概率估计下，H 按 (13) 取网格上的存在事件。对所有固定集合对按真实修剪集合分划，再取尺寸符合条件的部分。δ 保留印出的 C₂α，这一步尚不使用熵函数。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_93",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

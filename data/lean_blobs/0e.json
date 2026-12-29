@@ -51314,6 +51314,82 @@
   "A10885.claim_18": {
    "original": "Consider a finite sequence $\\{ \\mtx{X}_k \\}$ of independent, random, self-adjoint matrices that satisfy\n$$\n\\mtx{X}_k \\psdge \\mtx{0}\n\\quad\\text{and}\\quad\n\\lambda_{\\max}(\\mtx{X}_k) \\leq R\n\\quad\\text{almost surely}.\n$$\nCompute the minimum and maximum eigenvalues of the sum of expectations,\n$$\n\\mu_{\\min} := \\lambda_{\\min}\\left( \\sum\\nolimits_{k} \\Expect \\mtx{X}_k \\right)\n\\quad\\text{and}\\quad\n\\mu_{\\max} := \\lambda_{\\max}\\left( \\sum\\nolimits_{k} \\Expect \\mtx{X}_k \\right).\n$$\nThen\n\\begin{align*}\n\\Prob{ \\lambda_{\\min}\\left(\\sum\\nolimits_k \\mtx{X}_k \\right) \\leq (1 - \\delta) \\mu_{\\min} }\n\t&\\leq d \\cdot \\left[ \\frac{\\econst^{-\\delta}}{(1 - \\delta)^{1-\\delta}} \\right]^{\\mu_{\\min}/R}\n\t\\quad\\text{for $\\delta \\in [0, 1]$, and} \\\\\n\\Prob{ \\lambda_{\\max}\\left( \\sum\\nolimits_k \\mtx{X}_k \\right) \\geq (1 + \\delta) \\mu_{\\max} }\n\t&\\leq d \\cdot \\left[ \\frac{\\econst^{\\delta}}{(1 + \\delta)^{1+\\delta}} \\right]^{\\mu_{\\max} / R}\n\t\\quad\\text{for $\\delta \\geq 0$.}\n\\end{align*}",
    "plain": "独立半正定矩阵有共同谱上界时，用期望和的最小、最大特征值分别控制两端概率。端点延拓：R 为零时所有项几乎处处为零，右侧保留维数因子。δ 为一时零的零次幂取连续值一。"
+  },
+  "A10903.claim_11": {
+   "original": "\\begin{remark}\\label{rem:rescaling}\nLet $U, X \\in \\reals^{n \\times r}$ with $U^TU = X^TX = n\\id$ and $U \\in \\Co(\\mu_0)$ and $d(X,U) \\le \\delta \\le \\frac{1}{16}$. Then there exists $X'' \\in \\reals^{n \\times r}$ such that $X''^TX'' = n\\id$, $X'' \\in \\Co(3\\mu_0)$ and $d(X'',U) \\le 4 \\delta$. Further, such an $X''$ can be computed in a time of $O(nr^2)$.\n\\end{remark}",
+   "plain": "未知 U 只在正确性条件中出现，输出算法仅取 X、μ₀。逐项保留列归一化、行界 3μ₀、角距离 4δ 和 δ≤1/16。以实标量算术、比较和平方根计步，显式存在常数和阈值给出 O(nr²)。"
+  },
+  "A10903.claim_37": {
+   "original": "A simple volume calculation shows that $|T_m|\\leq (10/\\Delta)^m$.",
+   "plain": "Tₘ 是单位闭球与步长 Δ/√m 的全整数格交集。命题同时写出有限性和基数上界 (10/Δ)^m，不替换成某个采样网格。 对每个格点选符号与整数绝对值，以一范数限制编码。指数权重求和上界为 (10/Δ)^m，零点多计只放大上界。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_37",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_50": {
+   "original": "Write $x_i = x_0+x'_i$ where\n$\\sum_ix_i'=0$. Then\nThe thesis follows because $||x'||_2\\le||x||_2$.",
+   "plain": "任意正维实向量的中心化部分与常量正交，中心化后欧氏范数不增加。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_50",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_68": {
+   "original": "where we used the inequality $(\\sin\\omega-\\omega\\cos\\omega)\\le \\omega^2\n\\sin\\omega$ valid for $\\omega\\in[0,\\pi/2]$. For $\\delta$",
+   "plain": "对整个闭区间 [0,π/2] 证明 sin w−w cos w≤w² sin w，结合正弦上下界和余弦二次下界。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_68",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_96": {
+   "original": "Note that $|(M^A - M)_{ij}|$ is non-zero only if \n$i \\notin A_l$ or $j \\notin A_r$, in which case $|(M^A - M)_{ij}| \\leq \\Mmax$.\nAlso, by Remark \\ref{remark:sizetrim}, there exists \n$\\delta = \\max\\{e^{-C_1\\eps},C_2/n\\}$ such that $|{i:i\\notin A_l}| \\le \\delta m$ and $|{j:j\\notin A_r}| \\le \\delta n$. Denoting by $\\ind(\\,\\cdot\\,)$ the indicator function, we have\n%\n\\begin{eqnarray*}\n\\left| x^T\\Big(M^A - M\\Big)y \\right| &\\le& \\sum_{ij} \\big|x_i\\big| \\big|y_j\\big| \\Big( \\ind({i \\notin A_l}) + \\ind({j \\notin A_r}) \\Big) \\Mmax \\nonumber\\\\\n &=& \\left( \\sum_{i}\\big|x_i\\big|\\ind({i \\notin A_l})\\sum_j\\big|y_j\\big| + \\sum_{j}\\big|y_j\\big|\\ind({j \\notin A_r})\\sum_i\\big|x_i\\big| \\right) \\Mmax \\nonumber\\\\\n& \\le & \\left( \\sqrt{\\delta m}\\sqrt{n} + \\sqrt{\\delta n}\\sqrt{m} \\right) \\Mmax \\\\\n& \\le& \\Mmax\\sqrt\\frac{mn}{\\eps} \\;.\n\\end{eqnarray*}\n%\nfor $\\delta \\le \\frac{1}{4\\eps}$.",
+   "plain": "按附录 B 分别计算失去的行、列绝对值和，保留两项指示函数相加和等号。以 Cauchy 不等式和 δ≤1/(4ε) 导出 Mmax√(mn/ε)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_96",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

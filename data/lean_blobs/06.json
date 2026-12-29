@@ -55484,6 +55484,62 @@
   "A10897.claim_2": {
    "original": "{\\proposition{For ideal pulses,  the following result can be obtained:    \n\\beqn \\label{eq:receivedsig_Y}\nY[n,m] = H_{n,m}[n,m]X[n,m] \n\\eeqn \n%\\todo{Should it be $H_{n,m}[n,m]$?}\nwhere\n\\beqn\nH_{n,m}[n,m] = \\int \\int h(\\tau,\\nu) {e^{j 2\\pi \\nu nT}} e^{-j 2\\pi(\\nu + m\\Delta f)\\tau} d\\tau d\\nu. \\nonumber\n\\eeqn \n} \\label{ideal_case}}",
    "plain": "以定理 1 的完整时频和为输入输出模型，不要求理想脉冲能物理实现。保留双正交的开邻域，路径可达最大值。对任意输入明确给出对角系数和接收样本两个等式。"
+  },
+  "A10903.claim_6": {
+   "original": "\\begin{remark}\\label{remark:sizetrim}\n There exists $C_1$ and $C_2$ depending only on $\\alpha$ such that, \n with probability larger than $1-1/n^4$, $|\\cA_l|\\ge m-\\max\\{e^{-C_1\\eps}m,C_2\\alpha\\}$,\nand $|\\cA_r|\\ge n-\\max\\{e^{-C_1\\eps}n,C_2\\}$.\n\\end{remark}",
+   "plain": "固定纵横比 α≥1，常数仅在该参数之后选取，所有匹配的 m、n 与正样本量同时适用。两侧保留数界分别用 m、n 和 C₂α、C₂，联合概率严格大于 1−n⁻⁴。"
+  },
+  "A10903.claim_42": {
+   "original": "An important remark is that geodesics with respect to the canonical\nRiemann metric admit an explicit and efficiently computable form.\nGiven $\\Um\\in\\Manif(m,n)$, $\\Wm\\in\\Tang_{\\Um}$\nthe corresponding geodesic is a curve $t\\mapsto \\Xm(t)$,\nwith $\\Xm(t) = \\Um+\\Wm t+O(t^2)$ which minimizes arc-length. \nIf $\\Um = (U,V)$ and $\\Wm = (W,Z)$ then $\\Xm(t) = (X(t),Y(t))$ where\n$X(t)$ can be expressed in terms of the singular value \ndecomposition $W=L\\Theta R^T$ \\cite{Edelman}:\n%\n\\begin{eqnarray} \n%\nX(t) = UR\\cos(\\Theta t) R^T + L\\sin(\\Theta t) R^T\\, ,\\label{eq:Geodesic}\n%\n\\end{eqnarray} \n%\nwhich can be evaluated in time of order $O(n r)$. An analogous \nexpression holds for $Y(t)$.",
+   "plain": "保留印出的 U R cos 与 L sin 以及右乘 Rᵀ，给出起点、初速、局部最短弧长和任意时刻的列约束。取输入为已给奇异分解与时间，按比较、实数初等算术和三角函数单位成本，用存在常数和起点刻画每侧环境维数乘 r 的预算，输出完整代表矩阵。"
+  },
+  "A10903.claim_43": {
+   "original": "The two components of the gradient are then\n%\n\\begin{eqnarray}\n%\n\\grad F(\\Xm)_{X} &=& \\cP_E(XSY^T-M)YS^T-XQ_X\\, ,\\label{eq:gradX}\\\\\n\\grad F(\\Xm)_{Y} &=& \\cP_E(XSY^T-M)^TXS-YQ_Y\\, ,\\label{eq:gradY}\n%\n\\end{eqnarray}\n%\nwhere $Q_X,Q_Y\\in\\reals^{r\\times r}$ are determined by the \ncondition $\\grad F(\\Xm)\\in \\Tang_{\\Xm}$. This yields\n%\n\\begin{eqnarray}\n%\nQ_X & = & \\frac{1}{m} X^T\\cP_E(M-XSY^T)YS^T\\, ,\\\\\nQ_Y & = &  \\frac{1}{n} Y^T\\cP_E(M-XSY^T)^TXS\\, .\n%\n\\end{eqnarray}",
+   "plain": "保留式 (28)–(31) 的残差符号，以前一页光滑曲线、切向量和存在常数的 O(t²) 定义检验。2 行 1 列全一真矩阵，只观察首元。X(0) 首行为零，最小代价 1/2。沿零初速的光滑有理曲线，首元非零后最小代价为零。局部秩变化使公式不能无条件适用，未反驳正则点的表达。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_43",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_44": {
+   "original": "We will take $\\rho= n\\eps$. Notice that $G(X,Y)$ is\nagain naturally defined on the Grassmann manifold, i.e.\n$G(X,Y) = G(XQ,YQ')$ for any $Q,Q'\\in\\Orth(r)$.",
+   "plain": "G₁ 依原文在 z≤1 取零，在 z>1 取 exp((z−1)²)−1，交界同值。独立正交换基保留每行平方和，因而 G 不变。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_44",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_46": {
+   "original": "As a consequence of this remark and Theorem \\ref{thm:Main},\nwe can assume that $d(\\Um,\\Xm_0)\\le C (\\frac{\\Smax}{\\Smin})\\,\\frac{\\mu_1 r\\sqrt{\\alpha}}{\\sqrt{\\eps}}$.",
+   "plain": "对固定样本量，保留定理 1.1 的严格成功概率和两侧距离，初点由修剪后的任一截断奇异分解和放大因子给出。保留 Σmax/Σmin、μ₁ r、√α 和 √ε 分母。"
+  },
+  "A10903.claim_49": {
+   "original": "For $\\eps \\geq C_1\\log n$, with probability larger than $1-1/2n^5$,\nthe maximum degree is bounded by $(9/C_1)\\sqrt\\alpha\\eps$ \nwhich is of same order as the average degree.",
+   "plain": "按式 (39) 后的最大列度，保留 (9/C₁)√α ε、同一个 C₁ log n 起点和严格高于 1−1/(2n⁵) 的概率。"
+  },
+  "A10903.claim_83": {
+   "original": "Denote by $S\\in\\reals^{r\\times r}$ the matrix realizing the\nminimum in Eq.~(\\ref{eq:MinimizeS}). We will start by proving a lower bound\non $F(\\Xm)$ of the form \n%\n\\begin{eqnarray}\n%\n\\frac{1}{n\\eps} F(\\Xm) \\ge \nC_1\\sqrt{\\alpha}\\,\\Sigma_{\\rm min}^2\\, d(\\Xm,\\Um)^2 + C_1\\sqrt{\\alpha}\\,||S-\\Sigma||_{F}^2 -\nC_1'\\sqrt{\\alpha} \\Sigma_{\\rm max}d(\\Xm,\\Um)^2||S-\\Sigma||_{F}\\, ,\n\\label{eq:SloppyBound}\n%\n\\end{eqnarray}\n%\nand an upper bound as in Eq.~(\\ref{eq:Quadratic}).\nTogether, for $d(\\Xm,\\Um)\\le \\delta\\le 1$, these imply  \n$||S-\\Sigma||_{F}^2\\le C\\Sigma_{\\rm max}^2d(\\Xm,\\Um)^2$, whence the \nlower bound in Eq.~(\\ref{eq:Quadratic}) follows for $\\delta \\leq \\Sigma_{\\rm min}/C_0\\Sigma_{\\rm max}$.",
+   "plain": "(44) 的误差项是负的一次 Frobenius 范数乘距离平方，保留系数 C₁′，再列出相同邻域上界、δ≤1 的 S 偏差推论及 (37) 双边结果，允许最后的正常数缩小。"
   }
  }
 }

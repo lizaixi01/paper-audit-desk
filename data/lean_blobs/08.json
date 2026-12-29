@@ -52547,6 +52547,90 @@
   "A10893.claim_4": {
    "original": "Let $p>0$ and $d\\geq 1$. There is a constant $C$, depending only on $p,d$, such that\nfor all $\\mu,\\nu \\in \\cP(\\rd)$, \n$$\n\\cD_p(\\mu,\\nu) \\leq C \\sum_{n\\geq 0} 2^{pn} \\sum_{\\ell\\geq 0} 2^{-p\\ell} \\sum_{F\\in\\cP_\\ell} |\\mu(2^nF\\cap B_n)\n-\\nu(2^n F \\cap B_n)|\n$$\nwith the notation $2^n F = \\{2^n x\\;:\\; x\\in F\\}$.",
    "plain": "分层距离由各层各尺度上两分布质量差的加权和控制，右边从第零级开始。空层的公共质量为零，对应局部项按零处理。"
+  },
+  "A10903.claim_2": {
+   "original": "\\begin{thm}\\label{thm:Main2}\nAssume $M$ to be a rank $r$ \nmatrix that satisfies the incoherence conditions A1 and A2 with $(\\mu_0,\\mu_1)$.\nLet $\\mu = \\max\\{\\mu_0 , \\mu_1\\}$.\nFurther, assume $\\Sigma_{\\rm min}\\le \\Sigma_1,\\dots,\\Sigma_{r}\\le \n\\Sigma_{\\rm max}$ with $\\Sigma_{\\rm min}, \\Sigma_{\\rm max}$ bounded \naway from $0$ and $\\infty$.\nThen there exists a numerical constant \n$C'$ such that, if \n%\n\\begin{eqnarray}\n%\n|E|\\ge  C' n r \\sqrt{\\alpha}\\, \\Big(\\frac{\\Smax}{\\Smin}\\Big)^2 \n\\max\\Big\\{\\mu_0 \\log n \\, , \\, \\mu^2 r \\sqrt{\\alpha} \\Big(\\frac{\\Sigma_{\\rm max}}{\\Sigma_{\\rm min}}\\Big)^4\\Big\\}\\, ,\n%\n\\end{eqnarray}\n%\nthen the cleaning procedure in\n{\\sc Spectral Matrix Completion} converges, with high probability,\nto the matrix $M$.\n\\end{thm}",
+   "plain": "定理 1.2 取绝对样本常数和半径常数，按第 6 页在给定纵横比、正的谱与相干参数上下界下统一令失败概率趋零。按第 3 页的谱因子和第 13 页的行约束准备初点，已有行界则沿用，否则按附录 D 截断并正交化。保留正梯度、t≥0 的约束全线搜索、ρ=nε、半径的谱比尺度。要求路径存在且所有合法路径的最优重构趋于原矩阵。第 14 页另选 ρ 的证明单独核对。"
+  },
+  "A10903.claim_4": {
+   "original": "\\begin{lemma}\\label{lem:spectralnorm}\nThere exists a numerical constant $C>0$ such that, \nwith probability larger than $1-1/n^3$\n%\n\\begin{eqnarray}\n \\left|\\left|\\frac{\\eps}{\\sqrt{mn}}M-\\tM^E\\right|\\right|_2 \n \\le C\\Mmax\\sqrt{\\alpha\\eps} \\, .\\label{eq:spectralnormbound}\n\\end{eqnarray}\n%\n\\end{lemma}",
+   "plain": "观测指标在固定大小的集合间均匀，修剪零化行或列。算子范数取欧氏诱导，保留 ε/√(mn) 的缩放与严格大于 1−n⁻³ 的概率。k=0 时两侧均为零。"
+  },
+  "A10903.claim_22": {
+   "original": "It turns out that, if $|E|=\\Theta(n)$, this algorithm performs\nvery poorly. The reason is that the matrix $M^E$ \ncontains columns and rows with $\\Theta(\\log n/\\log\\log n)$ non-zero\n(revealed) entries.\nThis motivates the definition of\nthe following operation (hereafter the \\emph{degree} of a\ncolumn or of a row is the number of its revealed entries).",
+   "plain": "先固定纵横比和线性样本量的正上下常数，用统一的两个正系数和任意小失败概率刻画两侧最大度为 Θ(log n/log log n)。按下文度定义统计揭示位置，保留真实值恰为零的位置。"
+  },
+  "A10903.claim_32": {
+   "original": "Note that \n$\\tM^E = M^{E,\\cA}$, and hence we want to bound $\\prob\\{\\cH(E,\\cA)\\}$.",
+   "plain": "逐项核对观测后修剪等于两个保留集上的遮罩。阈值处保留，越界任一边即置零。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_32",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_78": {
+   "original": "We start by observing that\n%\n\\begin{eqnarray}\n%\nd_{\\rm p}(V,Y) = \\frac{1}{\\sqrt{n}}\\min_{A\\in \\reals^{r\\times r}}\n||V-YA||_F\\, .\\label{eq:IneqNorm1}\n%\n\\end{eqnarray}\n%\nIndeed the minimization on the right hand side can be performed explicitly\n(as $||V-YA||_F^2$ is a quadratic function of $A$) and the minimum is\nachieved at $A= Y^TV/n$. The inequality follows by simple \nalgebraic manipulations.",
+   "plain": "矩阵 A 不限为正交。以 YᵀV/n 达到最小值，逐个与所有 r 阶实矩阵的残差比较。按 √n 缩放的最小 Frobenius 范数等于投影距离。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_78",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_87": {
+   "original": "From the first expression it follows that \n%\n\\begin{eqnarray*}\n%\n||\\sin\\Theta\\, L^{(i)}||^2\\le ||X^{(i)}||^2 + ||\\cos\\Theta\\, R^TU^{(i)}||^2 \\le 5\\,\\mu_0r\\, .\n%\n\\end{eqnarray*}",
+   "plain": "直接核对 (68) 后的平方和估计。任意小邻域内取 m=k+1，U 全一，L 首坐标 −√k、其余为 1/√k。用连续性使首行终点等于 −2，满足终点行界且平方超过 3。此时 (2+cos θ)²>4+cos² θ，仅推翻该中间估计。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_87",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_89": {
+   "original": "\\noindent We next prove that $d(X',X'') \\le 3\\delta$ which implies the thesis by triangular inequality. \n\\begin{eqnarray*}\nd(X',X'')^2 & = & \\frac{1}{n} \\min_{Q \\in \\Orth(r)} ||X' - X''Q||_F^2 \\\\\n& \\le & \\frac{1}{n} ||X''A^{-1} - X''||_F^2 \\\\\n& = & ||A^{-1} - \\id||_F^2\\\\\n&\\le& ||(A^{-1} - \\id)(A^{-1} + \\id)||_F^2\\\\\n& \\le & ||A^{-T}A^{-1} - \\id||_F^2 \\\\\n&\\le& 9 \\delta^2\n\\end{eqnarray*}\nwhere the last inequality is from (\\ref{eq:rescalingmain1}).",
+   "plain": "按页首显示的最小配准平方范数定义本段 d，逐项保留不等式。第 28 页只写 A 可取对称，取 U=X、A=A⁻¹=−I、δ=0 的合法对称选择，中间一步要求 4≤0。若另指定正定平方根则需分别分析，未反驳备注 6.2 的存在结论。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_89",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

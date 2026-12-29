@@ -51917,6 +51917,194 @@
   "A10885.claim_14": {
    "original": "Consider a finite sequence $\\{ \\mtx{A}_k \\}$ of fixed self-adjoint~matrices with dimension $d$, and let $\\{\\gamma_k\\}$ be a finite sequence of independent standard normal variables.  Compute the variance parameter\n\\begin{equation} \\label{eqn:matrix-gauss-sd}\n\\sigma^2 := \\norm{ \\sum\\nolimits_k \\mtx{A}_k^2 }.\n\\end{equation}\nThen, for all $t \\geq 0$,\n\\begin{equation} \\label{eqn:matrix-gauss}\n\\Prob{ \\lambda_{\\max}\\left( \\sum\\nolimits_k \\gamma_k \\mtx{A}_k \\right) \\geq t}\n\t\\leq d \\cdot \\econst^{- t^2 / 2\\sigma^2}.\n\\end{equation}\nIn particular,\n\\begin{equation} \\label{eqn:twosided-matrix-gauss}\n\\Prob{ \\norm{ \\sum\\nolimits_k \\gamma_k \\mtx{A}_k } \\geq t}\n\t\\leq 2d \\cdot \\econst^{- t^2 / 2\\sigma^2}.\n\\end{equation}\nThe same bounds hold when we replace $\\{\\gamma_k\\}$ by a finite sequence of independent Rademacher random variables.",
    "plain": "独立标准正态或独立等概率正负号作系数。自伴矩阵和的最大特征值有高斯型上界。谱范数的界多一倍。零分母按正侧极限延拓，分子为零时因子为一，否则为零，保留零方差和零阈值。"
+  },
+  "A10903.claim_7": {
+   "original": "\\begin{lemma}\nLet $x\\in S_m$, $y\\in S_n$, \n$Z = \\sum_{(i,j)\\in L}x_i M^{E,A}_{ij}y_j - \\frac{\\eps}{\\sqrt{mn}}x^TMy$, and assume \n$|A_l|\\ge m(1-\\delta)$, $|A_r|\\ge n(1-\\delta)$ with $\\delta$ small enough. \nThen \n%\n\\begin{eqnarray*}\n%\n\\P\\left(Z > L\\Mmax\\sqrt{\\eps}\\right) \\le \n\\exp\\Big\\{-\\frac{\\sqrt{\\alpha}(L-3)n}{2}\\Big\\}\\;.\n%\n\\end{eqnarray*}\n%\n\\end{lemma}",
+   "plain": "L 为实阈值，轻对使用不严格截断，偏差事件用严格大于。按原始独立 Bernoulli 模型和附录 B 对 δ 的具体限制，全范围证明指数上界。使用指数矩上界，未依赖式中不成立的等号。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_8": {
+   "original": "\\begin{remark}\\label{rem:lightexpectation}\n$\\left|\\E\\left[Z\\right]\\right| \\le 2\\Mmax \\sqrt{\\eps}$.\n\\end{remark}",
+   "plain": "按独立抽样概率、两个单位闭球和附录 B 的 δ≤1/(4ε)，从删除行列偏差与重对偏差推得 E[Z] 的绝对值上界 2Mmax√ε。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_9": {
+   "original": "\\begin{remark}\\label{remark:HeavyPart}\nGiven vectors $x$, $y$, let $\\bL' = \\{(i,j): |x_iy_j|\\ge C\\sqrt{\\eps/mn}\\}$.\nThen there exist a constant $C'$ such that,\n$\\sum_{(i,j)\\in \\bL'}Q_{ij}|x_iy_j|\\le \nC'(\\sqrt\\alpha+\\frac{1}{\\sqrt\\alpha})\\sqrt{\\eps}$, for all $x\\in T_m$, $y\\in T_n$\n with probability larger than $1-1/2n^3$.\n\\end{remark}",
+   "plain": "给定固定网格尺度与正阈值系数。按第 10 页 Q 的照印整数索引，所有网格向量共用同一抽样事件。保留弱重对门槛和严格概率下界，常数独立于规模。"
+  },
+  "A10903.claim_12": {
+   "original": "\\begin{remark}\\label{remark:Near}\nLet $U,X\\in\\reals^{m\\times r}$ with $U^TU=X^TX=m\\id$,\n$V,Y\\in\\reals^{n\\times r}$ with $V^TV=Y^TY=n\\id$,\nand $M= U\\Sigma V^T$, $\\hM=XSY^T$ for $\\Sigma \n= \\diag(\\Sigma_1,\\dots,\\Sigma_r)$ and $S\\in\\reals^{r\\times r}$.\nIf $\\Sigma_1,\\dots,\\Sigma_r\\ge \\Sigma_{\\rm min}$, then\n%\n\\begin{eqnarray}\n%\nd_{\\rm p}(U,X)\\le \\frac{1}{\\sqrt{2\\alpha}n\\Sigma_{\\rm min}}\\, ||M-\\hM||_F\\, \\;\\;\\; ,\\;\\;\\;\\;\\;\nd_{\\rm p}(V,Y)\\le  \\frac{1}{\\sqrt{2\\alpha}n\\Sigma_{\\rm min}}\\, ||M-\\hM||_F\n%\n\\end{eqnarray}\n\\end{remark}",
+   "plain": "U、X 与 V、Y 的列分别按 √m、√n 归一，S 为任意实方阵。两项投影距离均按印版除以 √(2α)·n·Σmin 比较。m=n=2，Σmin=Σ₁=1，U=V=Y=(1,1)ᵀ，X=(1,−1)ᵀ，S=0 时首项为 1，右侧为 1/√2。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_18": {
+   "original": "\\begin{remark}\nWith the above definitions,\n$\\Whm\\in \\Co((11/2)\\pi^2\\mu_0)$. \n\\end{remark}",
+   "plain": "沿同一局部测地线，按终点速度表达式和初速度行界，保留每一侧的平方行界 (11/2)π²μ₀r。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_25": {
+   "original": "Theorem \\ref{thm:Main} is optimal: the number of degrees of\nfreedom in $M$ is of order $nr$, without the same number\nof observations is impossible to fix them.",
+   "plain": "秩 r 的实矩阵参数维数按 r(m+n−r) 表示。固定纵横比上界后取遍所有充分大尺寸、观察集和正秩，给出 nr 的双侧常数和测量映射在秩 r 类上可唯一识别所必需的同阶观测数。"
+  },
+  "A10903.claim_27": {
+   "original": "Notice that the second incoherence assumption A2 \nimplies the bounded entry condition in Theorem \n\\ref{thm:Main} with $\\Mmax=\\mu_1r^{1/2}$.",
+   "plain": "A2 按原印带 Σk/Σ₁，条目界按紧随的 μ₁√r。4 阶全一列因子、秩一、μ₀=μ₁=1、Σ₁=2 满足 A1 与 A2，每个条目却为 2。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_27",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_31": {
+   "original": "We have\n%\n\\begin{eqnarray}\n\\left| x^T \\left( \\tM^E - \\frac{\\eps}{\\sqrt{mn}}M\\right) y \\right| \\le \n\\left| \\sum_{(i,j)\\in L}x_i \\tM_{ij}^E y_j - \\frac{\\eps}{\\sqrt{mn}}x^TMy\\right|\n+\\left| \\sum_{(i,j)\\in \\bL}x_i \\tMij y_j \\right|\n\\end{eqnarray}",
+   "plain": "按 |xᵢMᵢⱼyⱼ|≤Mmax√(ε/mn) 划入轻对，其余划入重对。式 (12) 只从轻对和扣去全矩阵的期望项，再用三角不等式。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_31",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_39": {
+   "original": "Notice that $Q$ is the adjacency matrix of a random bipartite graph\nwith vertex sets $[m]$ and $[n]$ and maximum degree bounded \nby $2\\eps\\max(\\alpha^{1/2},\\alpha^{-1/2})$.\n\\item \\emph{Bounded degree.}\n The graph $\\cG$ has maximum degree bounded by\na constant times the average degree:  \n\\begin{eqnarray}\n\\deg(i) &\\leq& \\frac{2\\eps}{\\sqrt{\\alpha}}\\;,\\\\\n\\deg(j) &\\leq& 2\\eps\\sqrt{\\alpha}\\;, \\label{eq:boundeddegree}\n\\end{eqnarray}\nfor all $i\\in[m]$ and $j\\in[n]$.",
+   "plain": "照印在右保留集外测试 i，在左保留集外测试 j，按自然数索引比较两侧。4×4 仅 (1,1) 时照印 Q 包含这条边，行度 1 超过 1/2。此结果限于印刷的补集公式。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_39",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_54": {
+   "original": "Let us call the absolute value of the six terms on the right hand side\n$E_1$, \\dots $E_6$.\nA simple calculation yields\n%\n\\begin{eqnarray}\n%\nE_1 &= &n\\eps\\sqrt{\\alpha} ||S-\\Sigma||_F^2\\, ,\\\\",
+   "plain": "按 (45) 取六项中第一项的绝对值，先从独立抽样边际概率算出平方和期望，再以 UᵀU=mI、VᵀV=nI 化简。对任意固定矩阵 S 的这一项成立，未假设样本依赖的最优解独立。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_54",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_55": {
+   "original": "In order proceed, \nconsider Eq.~(\\ref{eq:FiniteDiff}).\nSince by tangency condition $U^TL=0$, we have $U^T\\oW = mR(\\cos\\Theta-1)R^T$\nwhence \n%\n\\begin{eqnarray}\n%\n||U^T\\oW||_F = m ||\\cos\\theta-1|| = \n\\frac{m}{2}\\, ||4\\sin^2(\\theta/2)||\\le \\frac{m}{2}\\, ||2\\sin(\\theta/2)||^2\n%\n\\end{eqnarray}\n%\n(here $\\theta = (\\theta_1,\\dots,\\theta_r)$ is the vector containing \nthe diagonal elements of $\\Theta$). A similar calculation reveals that \n$||\\oW||_F^2 = m||2\\sin(\\theta/2)||^2$ thus proving \n$||U^T\\oW||_F^2\\le ||\\oW||_F^4/4\\le Cm\\delta^2||\\oW||_F^2$.\nThe bound $||V^T\\oZ||_F^2\\le Cn\\delta^2 ||\\oZ||_F^2$ is proved in \nthe same way, thus yielding",
+   "plain": "显式算出 Uᵀ 乘位移的旋转对角矩阵，保留半角系数 4、1/2 和平方链。对另一侧同样处理，统一可取 C=1/4，δ² 控制两侧主角平方和。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_55",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_75": {
+   "original": "\\begin{eqnarray}\n%\n\\frac{1}{\\pi}\\alpha\\le\\sqrt{2}\\,\\sin(\\alpha/2)\\le\\sin\\alpha\\le 2\\sin(\\alpha/2)\n%\n\\end{eqnarray}\n%\nvalid for $\\alpha\\in [0,\\pi/2]$.",
+   "plain": "对主角的非负值到 π/2，逐项验证 (1/π)θ、√2 sin(θ/2)、sin θ、2 sin(θ/2) 的次序，包含端点。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_75",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
