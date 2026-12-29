@@ -175,10 +175,21 @@ runs:
       shell: bash
       run: |
         sudo useradd --system --create-home --shell /usr/sbin/nologin outsider
+        echo "Sandbox user ready after ${SECONDS}s"
         sudo iptables -A OUTPUT -m owner --uid-owner outsider -j REJECT
         sudo ip6tables -A OUTPUT -m owner --uid-owner outsider -j REJECT
-        # 沙箱用户要能进到工作目录（/home/runner 默认 750）并读 elan。
-        d="$GITHUB_WORKSPACE"; while [ "$d" != / ]; do sudo chmod o+x "$d"; d=$(dirname "$d"); done
+        echo "Sandbox network blocked after ${SECONDS}s"
+        # 沙箱用户要能进到工作目录（/home/runner 默认 750）。
+        dirs=()
+        d="${GITHUB_WORKSPACE:?}"
+        while [[ "$d" == /* && "$d" != / ]]; do dirs+=("$d"); d=${d%/*}; done
+        sudo chmod o+x -- "${dirs[@]}"
+        mkdir -p out
+    # 快车道只在临时目录里跑 Python 和 pdftotext，不必把上万份 Lean 文件改成可写。
+    - name: prepare writable Lean directories
+      if: ${{ inputs.lean == 'true' && inputs.cache-only != 'true' }}
+      shell: bash
+      run: |
         if [ -d /opt/elan ]; then
           sudo chmod a+rX /opt/elan /opt/elan/bin 2>/dev/null || true
           # elan 安装时没有设默认版本。在 lean/ 里探测才能找到 lean-toolchain，避免每轮误跑递归 chmod。
@@ -188,7 +199,7 @@ runs:
           fi
         fi
         # 只给可写工作区加写权限（跳过 5 万+ 文件的只读 .lake/packages，把 45 秒压到 <0.5 秒）
-        mkdir -p lean/.check lean/Audit lean/Sub lean/.lake/build out
+        mkdir -p lean/.check lean/Audit lean/Sub lean/.lake/build
         chmod a+rwX lean lean/.lake
         chmod a+r lean/* 2>/dev/null || true
         chmod -R a+rwX lean/.check lean/Audit lean/Sub lean/.lake/build

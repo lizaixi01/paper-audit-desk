@@ -219,6 +219,21 @@ class References(unittest.TestCase):
 
 
 class Workflows(unittest.TestCase):
+    def test_python_sandbox_does_not_need_writable_lean_files(self):
+        """快车道保留断网、自检和输出目录。只有编译 Lean 才开放 Lean 目录的写权限。"""
+        action = read(ROOT / '.github/actions/lean-sandbox/action.yml')
+        setup, writable, probe = action.split('    - name: sandbox user, no network\n', 1)[1].split('    - name: ', 2)
+        for step in (setup, probe):
+            self.assertIn("if: ${{ inputs.cache-only != 'true' }}", step)
+            self.assertNotIn('chmod -R', step)
+        for tool in ('iptables', 'ip6tables'):
+            self.assertIn(f'sudo {tool} -A OUTPUT -m owner --uid-owner outsider -j REJECT', setup)
+        self.assertIn('mkdir -p out', setup)
+        self.assertIn("if: ${{ inputs.lean == 'true' && inputs.cache-only != 'true' }}", writable)
+        self.assertIn('chmod -R a+rwX lean/.check lean/Audit lean/Sub lean/.lake/build', writable)
+        self.assertIn('sandbox python ok', probe)
+        self.assertIn('if sudo -u outsider curl', probe)
+
     def test_sandbox_probes_lean_in_the_toolchain_directory(self):
         """elan 没有默认版本。从仓库根探测，会把找不到版本误判成工具链不可读。"""
         action = read(ROOT / '.github/actions/lean-sandbox/action.yml')
