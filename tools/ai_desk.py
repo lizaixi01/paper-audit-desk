@@ -898,24 +898,31 @@ def _lean_statements(module, target_claims=None):
     return _compact_lean_for_prompt(pruned)
 
 
+_LEAN_COMMENT_START = re.compile(r'/-|--')
+_LEAN_BLOCK_MARK = re.compile(r'/-|-/')
+
+
 def strip_comments(src):
-    """去掉 Lean 注释（含文档注释）：审核只看命题本身，形式化者写在注释里的话（包括“请判 ok”之类）不给模型看。
-    文本守卫禁止字符串，所以不用处理引号里的注释符。块注释可以嵌套。"""
-    out, i, depth = [], 0, 0
-    while i < len(src):
-        if src.startswith('/-', i):
-            depth, i = depth + 1, i + 2
-        elif depth and src.startswith('-/', i):
-            depth, i = depth - 1, i + 2
-        elif depth:
-            i += 1
-        elif src.startswith('--', i):
-            j = src.find('\n', i)
-            i = len(src) if j < 0 else j
+    """为审核和等价探测去掉 Lean 注释，保留原有拼接和空行规则。源码守卫仍读原件。"""
+    out, pos, depth = [], 0, 0
+    while match := (_LEAN_BLOCK_MARK if depth else _LEAN_COMMENT_START).search(src, pos):
+        if not depth:
+            out.append(src[pos:match.start()])
+        pos = match.end()
+        if match[0] == '--':
+            # 行注释吞掉本行的所有标记，换行仍留在正文中。
+            end = src.find('\n', pos)
+            pos = len(src) if end < 0 else end
+        elif match[0] == '/-':
+            depth += 1
         else:
-            out.append(src[i])
-            i += 1
-    return re.sub(r'\n{3,}', '\n\n', ''.join(out)).strip()
+            depth -= 1
+    if not depth:
+        out.append(src[pos:])
+    text = ''.join(out)
+    if '\n\n\n' in text:
+        text = re.sub(r'\n{3,}', '\n\n', text)
+    return text.strip()
 
 
 # ---- 审核 ----
