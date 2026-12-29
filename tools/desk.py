@@ -409,7 +409,12 @@ def _label_atoms(label):
 
 
 def _norm_label(label):
-    return re.sub(r'\s+', ' ', str(label or '')).strip().lower()
+    return _norm_text(str(label or ''))
+
+
+@functools.lru_cache(maxsize=16384)
+def _norm_text(text):
+    return re.sub(r'\s+', ' ', text).strip().lower()
 
 
 @functools.lru_cache(maxsize=65536)
@@ -1115,10 +1120,11 @@ def review_tasks(lean, duties, user, batch):
     return [r for r in rows if r['kind'] == 'second'] or rows
 
 
-def duty_rows(lean, duties, user):
+def duty_rows(lean, duties, user, *, replaced=None):
     """派给 user 的复核（还没交的）和交了第二版、还没证出等价的。过期的复核不列（机器人每小时收回）。"""
     u, claims, forms, rows = user.lower(), lean.get('claims', {}), lean.get('forms', {}), []
-    replaced = replaced_claims(forms, claims)
+    if replaced is None:
+        replaced = replaced_claims(forms, claims)
 
     for cid, d in sorted(duties.items()):
         orig = claims.get(cid)
