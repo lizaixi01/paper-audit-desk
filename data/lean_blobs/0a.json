@@ -2412,6 +2412,18 @@
      "why": "仅补交定理 2。该条已有独立条目，本构造不引用该条作为前提。"
     }
    ]
+  },
+  "A10893": {
+   "skipped": [
+    {
+     "label": "Theorem 14",
+     "why": "原文 L1603 写 p>q，证明 L1635 直接调用要求 q>p 的定理 1。两种方向对应不同的可积性，无法在 Lean 中同时按印刷假设和引用证明确定混合序列的矩阶域。"
+    },
+    {
+     "label": "Theorem 15",
+     "why": "L1662–1664 的分界分别写 d_r/2r 和 d_r/2，低阶段仍写 N^{-p/d}，证明 L1683–1684 又要求将 d 全部替换为 d_r。无法唯一确定马尔可夫链估计各分支的重叠区间和衰减指数。"
+    }
+   ]
   }
  },
  "claims": {
@@ -51096,6 +51108,10 @@
   "A10885.claim_20": {
    "original": "Consider a finite sequence $\\{ \\mtx{X}_k \\}$ of independent, random, self-adjoint matrices with dimension $d$.  Assume that\n$$\n\\Expect \\mtx{X}_k = \\mtx{0}\n\\quad\\text{and}\\quad\n\\lambda_{\\max}(\\mtx{X}_k) \\leq R\n\\quad\\text{almost surely.}\n$$\nCompute the norm of the total variance,\n$$\n\\sigma^2 := \\norm{ \\sum\\nolimits_k \\Expect \\left(\\mtx{X}_k^2 \\right) }.\n$$\nThen the following chain of inequalities holds for all $t \\geq 0$.\n\\begin{align*}\n\\Prob{ \\lambda_{\\max}\\left( \\sum\\nolimits_k \\mtx{X}_k \\right) \\geq t }\n\t&\\leq d \\cdot \\exp\\left( - \\frac{\\sigma^2}{R^2} \\cdot h\\!\\left( \\frac{Rt}{\\sigma^2} \\right) \\right)\n\t\\tag{i} \\\\\n\t&\\leq d \\cdot \\exp\\left( \\frac{-t^2/2}{\\sigma^2 + Rt/3} \\right)\n\t\\tag{ii} \\\\\n\t&\\leq \\begin{cases} d \\cdot \\exp( - 3t^2/8\\sigma^2 ) &\n\t\\quad\\text{for $t \\leq \\sigma^2 / R$;} \\\\\n\td \\cdot \\exp( -3t/8R ) &\n\t\\quad\\text{for $t \\geq \\sigma^2 / R$}.\n\t\\end{cases} \\tag{iii}\n\\end{align*}\nThe function $h(u) := (1+u)\\log(1+u) - u$ for $u \\geq 0$.",
    "plain": "先给出 Bennett 界，再比较 Bernstein 界，最后分别比较分界点两侧的指数式。分界处两式都保留。按第2.2节，出现的均值和二阶矩均按存在理解，显式标明可积，避免未定义积分取零。上界尺度按非负数读取，零尺度保留。零分母按正侧极限延拓，分子为零时因子为一，否则为零，保留零方差和零阈值。Bennett 项零方差按极限取值，零尺度用高斯极限。分界用 Rt 与方差比较，避免除以零。"
+  },
+  "A10893.claim_6": {
+   "original": "For $\\lambda>0$ and $X$ a Poisson$(\\lambda)$-distributed random variable, we have\n\n(a) $E(\\exp(\\theta X)) = \\exp(\\lambda (e^\\theta -1))$ for all $\\theta \\in \\rr$;\n\n(b) $E(\\exp(\\theta|X-\\lambda|)) \\leq 2 \\exp(\\lambda(e^\\theta-1-\\theta) )$ for all $\\theta>0$;\n\n(c) $\\P(X>\\lambda x) \\leq \\exp(-\\lambda g(x))$ for all $x>0$;\n\n(d) $\\P(|X-\\lambda|>\\lambda x) \\leq 2 \\exp(-\\lambda f(x))$ for all $x>0$;\n\n(e) $\\P(X>\\lambda x) \\leq \\lambda$ for all $x>0$.",
+   "plain": "直接在泊松分布上写出两条指数矩关系和三条严格尾事件的概率上界。第一条允许任意实数参数。"
   }
  }
 }
