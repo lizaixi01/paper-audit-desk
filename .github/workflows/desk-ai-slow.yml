@@ -168,7 +168,9 @@ jobs:
     timeout-minutes: 20
     permissions: { contents: write, issues: write, actions: write }
     steps:
+      # 写入基于最新 main，直接拉取主分支。提交前仍会再同步并核对。
       - uses: actions/checkout@v4
+        with: { ref: refs/heads/main }
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with: { pattern: 'ai-*', path: out, merge-multiple: false }
