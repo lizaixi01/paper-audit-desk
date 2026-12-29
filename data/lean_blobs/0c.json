@@ -2890,6 +2890,50 @@
      "why": "与本稿 claim_1 的原文定位完全相同。此旧标签涉及的归一化定义、上界和等号条件均已合并证明，仅去除重复计数，不另列为第二项。"
     }
    ]
+  },
+  "A10889": {
+   "skipped": [
+    {
+     "label": "Lemma 2.2",
+     "why": "式 (2.3) 的核按 f/2+1 给出，正文只在偶数截止频率说明其为周期三角多项式。奇数情形的周期延拓在零点与给定核值不相容，无法无歧义地写出全频率插值矩阵的一、二阶导数条件。"
+    },
+    {
+     "label": "Lemma 2.3",
+     "why": "近场严格模界针对指定核与导数构造的 q。Lean 对不可微点会给导数默认值，奇数截止频率时在周期拼接点不能据此定义原插值解。"
+    },
+    {
+     "label": "Lemma 2.4",
+     "why": "结论还要求向左右最近尖峰的半间距扩展。单点支撑无下一点时原文的最小值为空，未确定绕回约定和核在奇数截止频率下的插值定义。"
+    },
+    {
+     "label": "Lemma 2.5",
+     "why": "二次严格界沿用该节的指定 q，奇数截止频率的周期核导数尚无统一定义。不能把任意存在的对偶多项式替代原构造。"
+    },
+    {
+     "label": "Lemma 2.6",
+     "why": "B 的两段在 √2/π 处都含等号，右段又不含 1/2，而结论覆盖 1/2。选哪一段会影响整段单调性，不能擅改端点。"
+    },
+    {
+     "label": "Lemma 2.7",
+     "why": "当实际最小间隔 Δ 大于 3Δmin 时，F 的内层最大值在空区间上取值。原文未规定空集处理，且全域的单调性依赖这一点，不能套用实数 sSup 空集默认值。"
+    },
+    {
+     "label": "Lemma C.2",
+     "why": "二维插值系统用同一个一维核张量化。未能在全部 f≥512 上同时定义周期拼接处两坐标的一阶导数及混合二阶导数，不能只取偶数 f。"
+    },
+    {
+     "label": "Lemma C.3",
+     "why": "近场模界用到 C.2 中指定的插值解及核偏导，奇数 f 的周期延拓未确定，不能只用 C.1 的存在性替代这个 q。"
+    },
+    {
+     "label": "Lemma C.4",
+     "why": "最近点区域按字面会包括原点，和该点模为 1 的插值条件需要区分。还需确定 C.2 的具体 q，不能自行删点或仅保留环带结论。"
+    },
+    {
+     "label": "Lemma C.5",
+     "why": "原文只写两个因子单调不增，未给符号或级数收敛约定。证明用到乘积保序，直接取非负函数会限制量词，取实数 tsum 又会在发散时静默返回零。"
+    }
+   ]
   }
  },
  "claims": {
@@ -53602,6 +53646,10 @@
   "A10893.claim_5": {
    "original": "Assume that $\\mu$ is supported in $(-1,1]^d$. Let \n$\\Pi_N$ be a Poisson measure on $\\rd$ with intensity measure $N\\mu$ and introduce\nthe associated empirical measure $\\Psi_N=(\\Pi_N(\\rd))^{-1}\\Pi_N$. Let \n$p\\geq 1$ and $d\\geq 1$.\nThere are some positive constants $C,c$ (depending only on $d,p$) \nsuch that for all $N\\geq 1$, all $x\\in (0,\\infty)$,\n$$\n\\P\\left(\\Pi_N(\\rd)\\cD_p(\\Psi_N,\\mu)\\geq N x\\right)\n\\leq C \\left\\{\\begin{array}{ll}\n\\exp(-N f(c x))&\\hbox{if $p>d/2$,}\\\\[+3pt]\n\\exp\\left(- N f(c x/\\log(2+1/x))\\right) &\\hbox{if $p=d/2$,}\\\\[+3pt]\n\\exp\\left(- Nf(c x)\\right) + \\exp\\left(-c N x^{d/p}\\right)&\\hbox{if $p\\in[1,d/2)$.}\n\\end{array}\\right.\n$$",
    "plain": "给定泊松点数后用独立同分布样本展开概率。点数为零时加权偏差为零，达不到正阈值。按强度参数把 N 写成任意不小于 1 的实数。"
+  },
+  "A10889.claim_9": {
+   "original": "\\label{theorem:2D}\nLet $T = \\{t_j\\} \\subset [0,1]^2$ identified with $\\mathbb{T}^2$ be\nthe support of $x$ obeying the separation condition\\footnote{Recall\n  that distance is measured in $\\ell_\\infty$.}\n\\begin{equation}\n  \\Delta(T) \\geq {\\optvaluetwoD}\\, /{\\fc} = {\\optvaluetwoD}\\, \\lambda_c.  \\label{min_dist_condition_2D}\n\\end{equation}\nThen if $x$ is real valued, it is the unique minimum total-variation\nsolution among all real objects obeying the data constraints\n\\eqref{eq:2DFT}. Hence, the recovery is exact. For complex measures,\nthe same statement holds but with a slightly different constant.",
+   "plain": "二维实信号在间距至少 2.38/f 时于全部可行实测度中唯一最小化总变差。复测度版有另一个统一正常数，原文未给数值。截止频率取正，按定理正文保留范围，附录命题 C.1 的 512 下界未写入本定理。"
   }
  }
 }
