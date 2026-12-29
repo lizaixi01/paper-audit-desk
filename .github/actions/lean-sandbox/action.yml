@@ -14,6 +14,32 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: sandbox user, no network
+      id: sandbox_user
+      if: ${{ inputs.cache-only != 'true' }}
+      shell: bash
+      env: { WITH_LEAN: '${{ inputs.lean }}' }
+      run: |
+        set -eu
+        prepare_user() {
+          sudo useradd --system --create-home --shell /usr/sbin/nologin outsider
+          echo "Sandbox user ready after ${SECONDS}s"
+          sudo iptables -A OUTPUT -m owner --uid-owner outsider -j REJECT
+          sudo ip6tables -A OUTPUT -m owner --uid-owner outsider -j REJECT
+          echo "Sandbox network blocked after ${SECONDS}s"
+        }
+        # 创建用户约 40 秒。有 Lean 缓存要恢复时并行做，快车道仍在前台执行。
+        if [ "$WITH_LEAN" = true ]; then
+          state=$(mktemp -d "${RUNNER_TEMP:?}/lean-user.XXXXXXXX")
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          (
+            trap '' HUP
+            trap 'echo "$?" > "$state/result.tmp" && mv "$state/result.tmp" "$state/result"' EXIT
+            prepare_user
+          ) </dev/null >"$state/log" 2>&1 &
+        else
+          prepare_user
+        fi
     - name: free disk (in the background)
       if: ${{ inputs.lean == 'true' }}
       shell: bash
@@ -170,15 +196,28 @@ runs:
       with:
         path: lean/.lake/build
         key: lean-audit-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
-    - name: sandbox user, no network
+    - name: check sandbox before granting access
       if: ${{ inputs.cache-only != 'true' }}
       shell: bash
+      env:
+        WITH_LEAN: '${{ inputs.lean }}'
+        USER_STATE: '${{ steps.sandbox_user.outputs.state }}'
       run: |
-        sudo useradd --system --create-home --shell /usr/sbin/nologin outsider
-        echo "Sandbox user ready after ${SECONDS}s"
-        sudo iptables -A OUTPUT -m owner --uid-owner outsider -j REJECT
-        sudo ip6tables -A OUTPUT -m owner --uid-owner outsider -j REJECT
-        echo "Sandbox network blocked after ${SECONDS}s"
+        set -eu
+        if [ "$WITH_LEAN" = true ]; then
+          : "${USER_STATE:?missing sandbox state}"
+          # 后台进程中断或执行失败都必须停止，不能提前放开目录或运行不可信的代码。
+          for ((i=0; i<120; i++)); do
+            if [ -f "$USER_STATE/result" ]; then break; fi
+            sleep 1
+          done
+          echo "Sandbox setup waited ${SECONDS}s"
+          cat "$USER_STATE/log"
+          if [ ! -f "$USER_STATE/result" ]; then echo "Sandbox setup timed out"; exit 1; fi
+          if [ "$(<"$USER_STATE/result")" != 0 ]; then echo "Sandbox setup failed"; exit 1; fi
+          sudo iptables -C OUTPUT -m owner --uid-owner outsider -j REJECT
+          sudo ip6tables -C OUTPUT -m owner --uid-owner outsider -j REJECT
+        fi
         # 沙箱用户要能进到工作目录（/home/runner 默认 750）。
         dirs=()
         d="${GITHUB_WORKSPACE:?}"

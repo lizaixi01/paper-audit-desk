@@ -222,17 +222,65 @@ class Workflows(unittest.TestCase):
     def test_python_sandbox_does_not_need_writable_lean_files(self):
         """快车道保留断网、自检和输出目录。只有编译 Lean 才开放 Lean 目录的写权限。"""
         action = read(ROOT / '.github/actions/lean-sandbox/action.yml')
-        setup, writable, probe = action.split('    - name: sandbox user, no network\n', 1)[1].split('    - name: ', 2)
-        for step in (setup, probe):
+        setup = action.split('    - name: sandbox user, no network\n', 1)[1].split('    - name: ', 1)[0]
+        check, writable, probe = action.split('    - name: check sandbox before granting access\n', 1)[1].split('    - name: ', 2)
+        for step in (setup, check, probe):
             self.assertIn("if: ${{ inputs.cache-only != 'true' }}", step)
             self.assertNotIn('chmod -R', step)
         for tool in ('iptables', 'ip6tables'):
             self.assertIn(f'sudo {tool} -A OUTPUT -m owner --uid-owner outsider -j REJECT', setup)
-        self.assertIn('mkdir -p out', setup)
+            self.assertIn(f'sudo {tool} -C OUTPUT -m owner --uid-owner outsider -j REJECT', check)
+        self.assertIn('mkdir -p out', check)
         self.assertIn("if: ${{ inputs.lean == 'true' && inputs.cache-only != 'true' }}", writable)
         self.assertIn('chmod -R a+rwX lean/.check lean/Audit lean/Sub lean/.lake/build', writable)
         self.assertIn('sandbox python ok', probe)
         self.assertIn('if sudo -u outsider curl', probe)
+
+    def test_sandbox_setup_overlaps_only_the_cache_and_fails_closed(self):
+        action = read(ROOT / '.github/actions/lean-sandbox/action.yml')
+        self.assertLess(action.index('id: sandbox_user'), action.index('id: elan'))
+        self.assertLess(action.index('id: packages'), action.index('check sandbox before granting access'))
+        self.assertLess(action.index('check sandbox before granting access'), action.index('sudo -u outsider'))
+        self.assertIn("USER_STATE: '${{ steps.sandbox_user.outputs.state }}'", action)
+
+        def script(name):
+            block = action.split(f'    - name: {name}\n', 1)[1].split('\n    - ', 1)[0]
+            return block.split('      run: |\n', 1)[1]
+
+        start = script('sandbox user, no network')
+        check = script('check sandbox before granting access')
+        # 使用假命令，包含空格的目录。测试不调用真实 sudo，也不改动系统用户或防火墙。
+        stub = """
+sleep() { command sleep 0.05; }
+sudo() {
+  echo "$*" >> calls
+  [ "$1 $2" != "$FAIL" ]
+}
+"""
+        for failure in ('', 'useradd --system', 'iptables -A', 'ip6tables -A',
+                        'iptables -C', 'ip6tables -C', 'timeout'):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory(prefix='lean user ') as d:
+                work = Path(d)
+                env = dict(PATH='/usr/bin:/bin', GITHUB_WORKSPACE=d, GITHUB_OUTPUT=str(work / 'output'),
+                           RUNNER_TEMP=d, WITH_LEAN='true', FAIL=failure)
+                if failure == 'timeout':
+                    env['USER_STATE'] = d
+                    (work / 'log').touch()
+                    # 只模拟计时，缺少结果文件时必须阻止访问。
+                    run = 'sleep() { :; }\n' + check
+                else:
+                    subprocess.run(['bash', '-ec', stub + start], env=env, cwd=d, check=True, timeout=5)
+                    env['USER_STATE'] = (work / 'output').read_text().strip().split('=', 1)[1]
+                    run = check
+                result = subprocess.run(['bash', '-ec', stub + run], env=env, cwd=d,
+                                        capture_output=True, timeout=6)
+                self.assertEqual(result.returncode == 0, not failure, result.stderr)
+                self.assertEqual((work / 'out').is_dir(), not failure)
+                calls = (work / 'calls').read_text() if (work / 'calls').exists() else ''
+                self.assertEqual('chmod o+x' in calls, not failure)
+                if not failure:
+                    self.assertEqual([r.split()[0] for r in calls.splitlines()],
+                                     ['useradd', 'iptables', 'ip6tables', 'iptables', 'ip6tables', 'chmod'])
 
     def test_sandbox_probes_lean_in_the_toolchain_directory(self):
         """elan 没有默认版本。从仓库根探测，会把找不到版本误判成工具链不可读。"""
