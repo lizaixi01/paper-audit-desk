@@ -1123,6 +1123,33 @@ class Guard(unittest.TestCase):
         src = start + 'lemma ignored : True := trivial\n' + cmds + 'lemma unused : True := trivial\n' + end
         self.assertEqual(lean_check.strip_unused_proofs(src), start + cmds + end)
 
+    def test_pruning_scoped_open_follows_its_declaration(self):
+        header = 'namespace Audit.A80\nopen Finset\nopen scoped Classical\n'
+        claim = 'def claim_1 : Prop := True\n'
+        end = 'end Audit.A80'
+        for prefix in ('open Polynomial in\n', 'open scoped BigOperators Matrix in\n\n',
+                       'open Foo.Bar Baz in\n', 'open ProbabilityTheory hiding moment in\n',
+                       'open A.B (first second) in\n', 'open Finset in\nopen scoped BigOperators in\n',
+                       'set_option maxRecDepth 400 in\nopen MvPolynomial in\n'):
+            aux = prefix + 'theorem helper : True := trivial\n'
+            for prune in (False, True):
+                for left, right in ((header, claim + end), (header + claim, end)):
+                    with self.subTest(prefix=prefix, prune=prune, end=right == end):
+                        src = left + aux + right
+                        self.assertEqual(lean_check.strip_unused_proofs(src, '', {'claim_1'}, prune), left + right)
+                        self.assertEqual(lean_check.strip_unused_proofs(src, 'helper', {'claim_1'}, prune), src)
+
+    def test_pruning_open_keeps_inline_commands_and_dependencies(self):
+        header = ('namespace Audit.A80\nopen Classical\n'
+                  'open Finset in def foo : Nat := 0\n'
+                  'open Finset in\n  def bar : Nat := 0\n')
+        used = 'open Nat in\ndef base : Nat := succ 0\n'
+        end = 'def claim_1 : Prop := base = 1\nend Audit.A80'
+        other = 'open Nat in\ndef unused := succ 1\n'
+        src = header + used + other + end
+        self.assertEqual(lean_check.strip_unused_proofs(src, '', {'claim_1'}, True), header + used + end)
+        self.assertEqual(lean_check.strip_unused_proofs(src, '', {'claim_1'}, False), src)
+
     def test_qualified_claim_does_not_pull_in_other_modules_namesake(self):
         mods = ['Audit.A81', 'Audit.A81s17']
         first = ('import Mathlib\nnamespace Audit.A81\n'
