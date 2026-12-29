@@ -3,34 +3,61 @@ import Audit.A2670
 import Audit.A2670s1
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2670s1
 
+open Audit.A2670
+open Audit.A2670s1 hiding Tensor3
+
+variable {a b c d m n : ℕ}
+
+private theorem size (U : Matrix (Fin a) (Fin d) ℝ) (h : U.transpose * U = 1) : d ≤ a := by
+  have p := (Matrix.rank_mul_le_right U.transpose U).trans U.rank_le_card_height
+  simpa only [h, Matrix.rank_one, Fintype.card_fin] using p
+
+private theorem frob (X : Tensor3 a b c) : frobNorm3 X ^ 2 = frobSq X := by
+  have p : inner3 X X = frobSq X := by simp only [inner3, frobSq, pow_two]
+  rw [frobNorm3,p,Real.sq_sqrt]
+  exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+    Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+private theorem unpack (C : Tensor3 d m n)
+    (U : Matrix (Fin a) (Fin d) ℝ) (V : Matrix (Fin b) (Fin m) ℝ)
+    (W : Matrix (Fin c) (Fin n) ℝ) :
+    tuckerProd C U V W = tucker3 C U V W := by
+  funext i j k
+  simp only [tuckerProd, mode3Prod, mode2Prod, mode1Prod, tucker3, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  conv_lhs =>
+    enter [2, q]
+    rw [Finset.sum_comm]
+  rw [Finset.sum_comm]
+
 theorem solution : Audit.A2670.claim_1 ↔ Audit.A2670s1.claim_1 := by
-  refine ⟨fun _ => ?_, fun _ => Audit.A2670.prove_claim_1⟩
-  intro a b c r1 r2 r3 Y S N Z G1 G2 mu hmu X C U1 U2 U3 hU1 hU2 hU3 hX
-  have hmune : mu ≠ 0 := ne_of_gt hmu
-  have hdiff : ∀ T1 T2 : Audit.A2670s1.Tensor3 a b c,
-      Audit.A2670s1.objective1 Y T1 S N Z G1 G2 mu - Audit.A2670s1.objective1 Y T2 S N Z G1 G2 mu =
-      mu * Audit.A2670s1.frobSq (fun i j k => T1 i j k - (1 / 2 : ℝ) * (Y i j k - S i j k - N i j k + Z i j k + (G1 i j k - G2 i j k) / mu)) - mu * Audit.A2670s1.frobSq (fun i j k => T2 i j k - (1 / 2 : ℝ) * (Y i j k - S i j k - N i j k + Z i j k + (G1 i j k - G2 i j k) / mu)) := by
-    intro T1 T2
-    unfold Audit.A2670s1.objective1 Audit.A2670s1.innerTensor Audit.A2670s1.frobSq
-    simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
-    field_simp [hmune]
-    ring
+  unfold Audit.A2670.claim_1
+  simp only [frob,unpack]
   constructor
-  · intro h C' U1' U2' U3' hU1' hU2' hU3'
-    have hle := h (Audit.A2670s1.tucker3 C' U1' U2' U3') C' U1' U2' U3' hU1' hU2' hU3' rfl
-    rw [hX] at hle
-    have hd := hdiff (Audit.A2670s1.tucker3 C U1 U2 U3) (Audit.A2670s1.tucker3 C' U1' U2' U3')
-    unfold Audit.A2670s1.objective2
-    linarith
-  · intro h X' C' U1' U2' U3' hU1' hU2' hU3' hXeq
-    have hle := h C' U1' U2' U3' hU1' hU2' hU3'
-    unfold Audit.A2670s1.objective2 at hle
-    have hd := hdiff (Audit.A2670s1.tucker3 C U1 U2 U3) (Audit.A2670s1.tucker3 C' U1' U2' U3')
-    rw [hX, hXeq]
-    linarith
+  · intro h i j k r s t Y S N Z G H μ hm X C U V W hu hv hw eq
+    subst X
+    have p := h i j k r s t (size U hu) (size V hv) (size W hw)
+      μ hm Y S N Z G H C U V W hu hv hw
+    constructor
+    · intro q
+      apply p.mp
+      intro D A B F f g l
+      exact q _ D A B F f g l rfl
+    · intro q X D A B F f g l x
+      subst X
+      exact p.mpr q D A B F f g l
+  · intro h i j k r s t _ _ _ μ hm Y S N Z G H C U V W hu hv hw
+    have p := h i j k r s t Y S N Z G H μ hm _ C U V W hu hv hw rfl
+    constructor
+    · intro q
+      apply p.mp
+      intro X D A B F f g l x
+      subst X
+      exact q D A B F f g l
+    · intro q D A B F f g l
+      exact p.mpr q _ D A B F f g l rfl
 
 end Sub.S2670s1
