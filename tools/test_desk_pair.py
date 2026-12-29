@@ -100,6 +100,18 @@ class LocalPair(unittest.TestCase):
         self.assertEqual(entry['pair']['note'], '第二版漏掉了假设。')
         self.assertIn('第二版漏掉了假设。', entry['note'])
 
+    def test_unavailable_reviewers_skip_download_but_accept_local_pair(self):
+        with patch.object(ai, 'configured', side_effect=lambda p: p in ('strong', 'peer')), \
+                patch.object(ai, 'DEAD', {'strong', 'peer'}), patch.dict(ai.CALLS, clear=True):
+            with self.assertRaisesRegex(RuntimeError, '没有可用的模型渠道'):
+                ai.review('A20', None, s=self.s)
+            ai.paper_source.assert_not_called()
+            ai._mcp_review_lint_section.assert_not_called()
+            self.assertEqual(ai.CALLS['review_deferred'], 1)
+            v = self.stage()
+            self.assertEqual(v['reviews']['claim_1']['verdict'], 'ok')
+            self.assertFalse(ld.stale_peer_reply(self.s, v))
+
     def test_no_unused_lint_after_billing_failures(self):
         with patch.object(ai, 'configured', side_effect=lambda p: p in ('strong', 'peer', 'pirten')), \
                 patch.object(ai.pirten, 'permitted', return_value=False), \

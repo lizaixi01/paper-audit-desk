@@ -1056,6 +1056,16 @@ def _review_providers(ask):
     return JUDGE_PROVIDERS + FREE_PROVIDERS if ask is None else None
 
 
+def _require_paper_reader(kind, ask):
+    """确定所有审核渠道整轮停用时，不为没有接收方的提示下载原文。"""
+    if ask is not None or not _all_paused(JUDGE_PROVIDERS + FREE_PROVIDERS):
+        return
+    with CALLS_LOCK:
+        key = kind + '_deferred'
+        CALLS[key] = CALLS.get(key, 0) + 1
+    raise RuntimeError('没有可用的模型渠道（本轮审核渠道已全部熔断，保留重试次数）')
+
+
 def _review_can_use_lint(providers):
     """不轮转、不探活。短暂冷却的渠道仍可能在本轮回复，只有确定用不上提示时才省掉静检。"""
     if providers is None:  # 直接生成提示或由调用方提供审核函数
@@ -1137,6 +1147,7 @@ Skipped by the translator, with reasons: {skipped}
 def cover(s, fid, fetch=None, ask=None):
     """补清点：审核时还没有覆盖率清点的形式化（2026-12 早期的），补数论文有几条结论、这份缺哪几条。"""
     f = s['forms'][fid]
+    _require_paper_reader('cover', ask)
     claims = sorted((c for c in s['claims'].values() if c['form'] == fid), key=lambda c: c['id'])
     all_labels, all_skipped = _merged_form_labels_and_skipped(s, f, claims)
     lean = _lean_statements(f'Audit.{fid}')
@@ -1177,6 +1188,7 @@ Numbered results: {results}
 def main_theorem(s, fid, fetch=None, ask=None):
     """补标主定理：统一积分（2026-12-12）以前清点的覆盖率没有 main，证出主定理的加分要靠它。"""
     f = s['forms'][fid]
+    _require_paper_reader('main', ask)
     results = (f.get('coverage') or {}).get('results') or []
     reply = ask_json(ask or llm, MAIN_PROMPT.format(results='; '.join(results), pid=f['paper'], version=f['version'],
                                                     paper=_prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True)))
@@ -1520,6 +1532,9 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                 first_meta[name] = {k: first.get(k, '') for k in ('provider', 'model')}
                 res['reviews'][name] = dict(first['held'])
     fresh = [c for c in remaining if c['id'].split('.')[1] not in first_meta]
+    # 先接收本机复核和旧票。部分已有结果、等待第二票或使用指定审核函数的任务仍走原流程。
+    if not first_meta and not res['reviews'] and peer_ask is None:
+        _require_paper_reader('review', ask)
     chunks = [fresh[i:i + chunk_size] for i in range(0, len(fresh), chunk_size)]
     if len(chunks) > 1 and fetch is None:
         paper_source(f['paper'], f['version'], None)   # 预热论文缓存，避免多批同时下载同一篇
@@ -2724,16 +2739,20 @@ def _try_auto_equiv(s, cid, sid, second_src, check_sol, lsp_misses=None):
     return None
 
 
-def _writers_paused():
+def _all_paused(providers):
     """只有已配置的渠道本轮全部熔断才暂停。限流冷却、并发满和轮转不算。"""
     with CALLS_LOCK:
         dead = DEAD.copy()
     if not dead:
         return False
-    channels = {p for p in PROVIDERS if configured(p)}
-    if provider_model('backup_alt') == provider_model('backup'):
+    channels = {p for p in providers if configured(p)}
+    if 'backup_alt' in channels and provider_model('backup_alt') == provider_model('backup'):
         channels.discard('backup_alt')  # 和 _paid_trial_rotation 一样，同一模型只走主入口
     return bool(channels) and channels <= dead
+
+
+def _writers_paused():
+    return _all_paused(PROVIDERS)
 
 
 def _defer_writer(role):
@@ -3734,6 +3753,9 @@ def differ(s, cid, fetch=None, ask=None, judge=None):
     没说是原版读错的，第二版多半要重写：再单独拿第二版对照原文（fidelity），把错在哪记成 second_hint 留给重写的模型。
     不直接用两家的 difference：里面引了原版的 Lean，给出去就不是盲写了。"""
     c = s['claims'][cid]
+    # 有首票时还要按原文和提示的指纹查本机独立复核，线上渠道停用也不能跳过。
+    if not (c.get('ai_differ') or {}).get('held'):
+        _require_paper_reader('differ', ask)
     prompt, b, paper = differ_prompt(s, cid, fetch)
 
     def parse(r):
