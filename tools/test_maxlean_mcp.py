@@ -1096,6 +1096,54 @@ class TestLeanCheckMaxLeanBackend(unittest.TestCase):
                     self.assertFalse(lean_check._mcp_verify_code('import Mathlib')[2])
         client.check.assert_not_called()
 
+    def test_compiler_ctor_index_needs_the_enum_in_the_frozen_input(self):
+        prefix = 'Verification rejected (unsafe_decl): Unsafe or partial declaration rejected in certify mode: '
+        enum = 'inductive Point\n  | a | b | c\n  deriving DecidableEq\n'
+        pair = ['Audit.A12', 'Audit.A12s3']
+        name = 'Audit.A12.Point.ctorIdx._impl'
+        client = mock.Mock()
+        path = lean_check.module_path(pair[0])
+        with mock.patch.object(maxlean_mcp, 'default_client', return_value=client):
+            for source, code, rejected, extra, fault in [
+                (enum, enum, name, {}, True),
+                (enum, enum, name, {'errors': ['bad goal']}, False),
+                (enum, enum, name, {'error_count': 1}, False),
+                (enum, enum, name, {'sorry_count': 1}, False),
+                (enum, enum, name, {'custom_axioms': ['bad']}, False),
+                (enum, enum, name, {'status': 'ERROR'}, False),
+                (enum, enum, 'Sub.S12s3.Point.ctorIdx._impl', {}, False),
+                (enum, enum, 'Audit.A13.Point.ctorIdx._impl', {}, False),
+                (enum, enum, 'Audit.A12.Other.ctorIdx._impl', {}, False),
+                (enum, enum, 'Audit.A12.Point._impl', {}, False),
+                (enum, enum, name + '.another', {}, False),
+                (enum, '', name, {}, False),
+                (enum, 'end Audit.A12\nnamespace Sub.S12s3\n' + enum, name, {}, False),
+                (enum, enum + 'partial def f := f', name, {}, False),
+                ('/-\n' + enum + '-/', enum, name, {}, False),
+                ('unsafe ' + enum, enum, name, {}, False),
+                (enum + 'unsafe def Point.ctorIdx._impl := 1', enum, name, {}, False),
+                (None, enum, name, {}, False),
+            ]:
+                with self.subTest(source=source, code=code, rejected=rejected, extra=extra):
+                    if source is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.write_text(lean_check.wrap(pair[0], ['Mathlib'], source), encoding='utf-8')
+                    client.verify.return_value = {'status': 'INVALID', 'reason': prefix + rejected, **extra}
+                    full = lean_check.wrap(pair[0], ['Mathlib'], code)
+                    ok, errors, retry, used = lean_check._mcp_verify_code(full, frozen_modules=pair)
+                    self.assertFalse(ok)
+                    self.assertTrue(errors)
+                    self.assertEqual(retry, fault)
+                    self.assertEqual(used, [])
+                    self.assertFalse(lean_check._mcp_verify_code(full)[2])
+            lean_check.module_path(pair[1]).write_text(lean_check.wrap(pair[1], ['Mathlib'], enum), encoding='utf-8')
+            client.verify.return_value = dict(status='INVALID', reason=prefix + 'Audit.A12s3.Point.ctorIdx._impl')
+            result = lean_check._mcp_verify_code(lean_check.wrap(pair[1], ['Mathlib'], enum), frozen_modules=pair)
+            self.assertTrue(result[2])
+            self.assertFalse(result[0])
+        client.check.assert_not_called()
+
     def test_maxlean_backend_rejects_custom_axioms_and_marks_fault_on_network_error(self):
         def bad_axiom_handler(name, args, hdrs):
             return {'status': 'VERIFIED', 'error_count': 0, 'sorry_count': 0, 'axioms': ['propext', 'Lean.ofReduceBool']}

@@ -231,6 +231,24 @@ def _lsp_enabled():
     return not _mcp_checker_enabled() and os.environ.get('LEAN_LSP') == '1'
 
 
+def _frozen_ctor_index(code, module, type_name):
+    """仅识别已存档、实际参与本次校验的普通枚举生成的构造子编号。"""
+    try:
+        original = module_path(module).read_text(encoding='utf-8')
+    except (OSError, UnicodeError):
+        return False
+    decl = re.compile(rf'(?m)^inductive[ \t]+{re.escape(type_name)}[ \t]*\n[ \t]+\|')
+    for text in (original, code):
+        src = _without_comments(text, strict=True)
+        if not src or 'ctorIdx' in src or re.search(r'\b(?:unsafe|partial)\b', src):
+            return False
+        _, found, rest = src.partition(f'\nnamespace {module}\n')
+        body, closed, _ = (rest + '\n').partition(f'\nend {module}\n')
+        if not found or not closed or not decl.search(body):
+            return False
+    return True
+
+
 def _mcp_verify_code(code, *, equiv_targets=(), frozen_modules=(), deadline=None):
     """通过 MaxLean MCP lean_verify(mode='certify') 做官方 Lean 4.36.0 内核认证。
     返回 (ok, errors, fault, axioms_list)。"""
@@ -259,15 +277,19 @@ def _mcp_verify_code(code, *, equiv_targets=(), frozen_modules=(), deadline=None
     err_cnt = int(res.get('error_count') or 0)
     sorry_cnt = int(res.get('sorry_count') or 0)
     if status != 'VERIFIED' or err_cnt > 0 or sorry_cnt > 0:
-        # 普通递归 def 也会生成 _unsafe_rec。只在已冻结的 Audit 模块碰到这个
-        # 特定认证限制时交回原有备用校验。不能当成候选证明有错，更不能当作通过。
+        # 普通递归及枚举也会生成云端不支持的辅助声明。只对冻结模块中的特定
+        # 编译器产物报告故障，留给调用方复验。这里始终返回未通过。
         if (status == 'INVALID' and not err_cnt and not sorry_cnt and not res.get('errors')
                 and not res.get('custom_axioms') and frozen_modules):
             rejected = re.fullmatch(
                 r'Verification rejected \(unsafe_decl\): Unsafe or partial declaration rejected in certify mode: '
-                r'(Audit\.A\d+(?:s\d+)?)\.[\w.\']+\._unsafe_rec', str(res.get('reason') or ''))
+                r'(Audit\.A\d+(?:s\d+)?)\.(?:[\w.\']+\._unsafe_rec|([A-Za-z_]\w*)\.ctorIdx\._impl)',
+                str(res.get('reason') or ''))
             if rejected and rejected[1] in frozen_modules:
-                return False, ['MaxLean 无法认证原命题的递归辅助声明，需用原稿复验'], True, []
+                if not rejected[2]:
+                    return False, ['MaxLean 无法认证原命题的递归辅助声明，需用原稿复验'], True, []
+                if _frozen_ctor_index(code, rejected[1], rejected[2]):
+                    return False, ['MaxLean 无法认证原命题的构造子编号，需用原稿复验'], True, []
         errs = maxlean_mcp.format_diagnostics(res, max_errors=8, max_goals=0)
         if not errs:
             raw_errs = res.get('errors')
