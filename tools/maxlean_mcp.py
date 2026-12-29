@@ -19,6 +19,7 @@
 """
 import collections
 import contextlib
+import http.client
 import io
 import json
 import os
@@ -51,6 +52,7 @@ MIN_TIMEOUT_MS = 100
 MAX_PUBLIC_CONCURRENCY = 10
 MAX_PUBLIC_RPM = 120
 MAX_SEARCH_BATCH = 20
+PUBLIC_CONNECT_TIMEOUT = 10.0  # 公共独立请求的建连超时，单位秒
 
 _UNKNOWN_IDENT_RE = re.compile(
     r"(?:unknown identifier|unknown constant|unknown declaration|unknown tactic|invalid field)\s+['`‘]([^'`’\s]+)['`’]|"
@@ -491,6 +493,29 @@ def format_search_hints(search_res, limit=8):
     return lines[:limit]
 
 
+class _ConnectTimeout(TimeoutError):
+    """HTTPS 建连阶段超时，尚未发送 Lean 请求。"""
+
+
+class _PublicHTTPSConnection(http.client.HTTPSConnection):
+    def connect(self):
+        # urllib 共用一个超时值。只在 TCP、代理隧道和 TLS 握手期间缩短它。
+        request_timeout = self.timeout
+        self.timeout = min(request_timeout, PUBLIC_CONNECT_TIMEOUT)
+        try:
+            super().connect()
+        except (TimeoutError, socket.timeout) as exc:
+            raise _ConnectTimeout('MaxLean 建立连接超时') from exc
+        finally:
+            self.timeout = request_timeout
+        self.sock.settimeout(request_timeout)
+
+
+class _PublicHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_PublicHTTPSConnection, req, context=self._context)
+
+
 class MaxLeanClient:
     """线程安全的 MaxLean Cloud MCP 客户端（含 Mcp-Session-Id 复用、并发闸门、RPM 限速与熔断）。"""
 
@@ -626,9 +651,11 @@ class MaxLeanClient:
             hdrs['Mcp-Session-Id'] = sid
         return hdrs
 
-    def _opener(self):
+    def _opener(self, *, direct=False):
         if not self.remote:
             return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        if direct and self.public_inline:
+            return urllib.request.build_opener(_PublicHTTPSHandler())
         return urllib.request.build_opener()
 
     def _acquire_rate_slot(self, max_wait=None, deadline=None):
@@ -673,6 +700,7 @@ class MaxLeanClient:
             raise ValueError('未知的 MaxLean 请求阶段')
         outcome = 'invalid'
         reached = False
+        extra = ()
         try:
             if self._transport is not None:
                 status, resp_hdrs, text = self._transport(url, raw, hdrs, req_timeout)
@@ -684,7 +712,7 @@ class MaxLeanClient:
                 out_sid = low.get('mcp-session-id')
             else:
                 req = urllib.request.Request(url, data=raw, headers=hdrs, method='POST')
-                with self._opener().open(req, timeout=req_timeout) as resp:
+                with self._opener(direct=phase == 'direct').open(req, timeout=req_timeout) as resp:
                     reached = True
                     status = resp.status
                     out_sid = resp.headers.get('Mcp-Session-Id') or resp.headers.get('mcp-session-id')
@@ -703,13 +731,15 @@ class MaxLeanClient:
             raise
         except OSError as e:
             outcome = 'timeout' if _timed_out(e) else 'transport'
+            if isinstance(getattr(e, 'reason', e), _ConnectTimeout):
+                extra = ('mcp_connect_timeout',)
             raise
         except ValueError:
             outcome = 'invalid'
             raise
         finally:
             self._startup_result(phase, outcome, reached)
-            self._outcome('mcp_post', f'mcp_post_{phase}_{outcome}')
+            self._outcome('mcp_post', f'mcp_post_{phase}_{outcome}', *extra)
 
     def _next_id(self):
         with self._lock:
