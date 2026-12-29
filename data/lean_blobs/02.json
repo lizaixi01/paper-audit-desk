@@ -55066,6 +55066,68 @@
   "A10897.claim_1": {
    "original": "\\begin{theorem} \\label{Theorem1}\n{\\it OTFS time--frequency domain analysis.} The following input--output relation of OTFS in time--frequency domain  is given by:\n\\begin{equation}\nY[n,m] = \\sum_{n'=0}^{N-1} \\sum_{m'=0}^{M-1} H_{n,m}[n',m'] X[n',m'],\n\\label{eq_freq_time}\n\\end{equation}\nwhere \n\\begin{align}\n H_{n,m}[n',m'] & = \\int\\int h(\\tau,\\nu) A_{g_{rx},g_{tx}}((n-n')T-\\tau,(m-m')\\Delta f-\\nu) \\nonumber \\\\\n& \\qquad \\quad e^{j 2\\pi (\\nu+m'\\Delta f) ((n-n')T-\\tau)} e^{j 2\\pi \\nu n' T}d\\tau d\\nu.\n\\label{eq_h_freq}\n\\end{align}\n\\label{thr_freq_time}\n\\end{theorem}",
    "plain": "无噪声 P 径模型，Δf=1/T。左侧从发送波形、信道和匹配滤波积分得到采样值，右侧按原式双重求和。要求所用积分存在，允许任意输入数组和实路径偏移，覆盖文中的网格。"
+  },
+  "A10903.claim_1": {
+   "original": "\\begin{thm}\\label{thm:Main}\nAssume $M$ to be a rank $r$ \n matrix of dimension $n\\alpha\\times n$ that satisfies \n$|M_{i,j}| \\le \\Mmax $ for all $i,j$. \nThen with probability larger than $1-1/n^3$\n%\n\\begin{eqnarray}\n%\n\\frac{1}{mn\\Mmax^2}||M-\\T_r(\\tM^E)||_{\\rm F}^2\\le  C\\,\\frac{\\alpha^{3/2}rn}{|E|}\\, ,\n\\label{eq:Main}\n%\n\\end{eqnarray}\nfor some numerical constant $C$.\n\\end{thm}",
+   "plain": "固定基数 k 在 m×n 中均匀抽样。m≥n>0、1≤r≤n，按双倍行列阈值修剪。取任一降序奇异分解按 mn/k 放大前 r 项，误差平方除以 mn·Mmax²。保留正分母、绝对常数、α 的 3/2 次幂及严格高概率。"
+  },
+  "A10903.claim_23": {
+   "original": "Notice that $F(X,Y)$ is easy to evaluate since it is defined \nby minimizing the quadratic function $S\\mapsto \\cF(X,Y,S)$ over \nthe low-dimensional matrix $S$. Further \nit depends on $X$ and $Y$ only through their column spaces.\nIn geometric terms, $F$ is a function defined over the \ncartesian product of two Grassmann manifolds \n(we refer to Section \\ref{sec:result2} for background\nIt is easy to see that $F(X,Y)$ depends on the matrices\n$X$, $Y$ only through their equivalence classes $[X]$,  $[Y]$.\nWe will therefore interpret it as a function defined on\nthe manifold $\\Manif(m,n) \\equiv \\Grass(m,r)\\times \n\\Grass (n,r)$:\n%\n\\begin{eqnarray}\n%\nF: \\Manif(m,n) &\\to & \\reals\\, ,\\\\\n([X],[Y])&\\mapsto & F(X,Y)\\, .\n%\n\\end{eqnarray}",
+   "plain": "对所有观测集合，F 取 S 遍历 r 阶实方阵时观测残差平方和的一半的下确界。独立右乘任意正交矩阵，变量 S 由左右正交换基双向变换，全部可取损失值相同。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_24": {
+   "original": "Each iteration requires $O(|E|r)$ operations. As proved in Section\n\\ref{sec:result}, the $(r+1)$-th singular value is smaller than \none half of the  $r$-th one. As a consequence, subspace iteration converges",
+   "plain": "在所引第 3 节界的样本范围，r<n 时考察修剪后严格谱隙 σᵣ₊₁<σᵣ/2。4 阶全一矩阵只揭示 1 项时必删去该项，严格不等式失败。未把大样本及谱分离等新增假设加入原断言。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_77": {
+   "original": "\\noindent Therefore, using (\\ref{eq:rescalingmain1})\n\\begin{eqnarray}\n\\sigma_1^2  & \\le &  1 + 2\\delta  + \\delta^2 \\label{eq:rescaling:1},\\\\\n\\sigma_r^2  & \\ge &  1 - 2\\delta  - \\delta^2  \\label{eq:rescaling:2}.\n\\end{eqnarray}\nFrom (\\ref{eq:rescaling:1}), (\\ref{eq:rescaling:2}) and $\\delta \\le 1/16$, we get $\\sigma_1 \\le \\sqrt{3}$ and $\\sigma_r \\ge 1/\\sqrt{3}$. Since $||X''^{(i)}||^2 = ||X'^{(i)}A||^2 \\le 3 \\mu_0 r$ for all $i \\in [n]$, we have that $X'' \\in \\Co(3 \\mu_0)$.",
+   "plain": "以 X′ 记已截断矩阵，A 对称且 A⁻¹=R，按式 (80) 的正交对齐误差和行上界出发。σ₁、σᵣ 是 R 的极值。直接证所有向量的伸缩在 1±δ 内，得到两条平方估计、√3 和 1/√3、归一化矩阵的逐行界，无需依赖式 (81) 的符号。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_77",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_82": {
+   "original": "The last remark implies that for all $x\\in T_m$, $y\\in T_n$, and $\\alpha\\geq 1$, \nthe contribution of heavy couples is\nbounded by $C\\Mmax\\sqrt{\\alpha\\eps}$ for some numerical constant $C$ \nwith probability larger than $1-1/2n^3$.",
+   "plain": "固定网格尺度。对所有有界矩阵、所有网格向量，在同一保留图下按原重对规则求和，取绝对值界 C Mmax√(αε)。严格概率下界为 1−1/(2n³)。"
   }
  }
 }

@@ -51825,6 +51825,68 @@
   "A10885.claim_9": {
    "original": "Let $\\mtx{H}$ be a fixed self-adjoint matrix, and let $\\mtx{X}$ be a random self-adjoint matrix.  Then\n$$\n\\Expect \\trace \\exp( \\mtx{H} + \\mtx{X} )\n\t\\leq \\trace \\exp( \\mtx{H} + \\log( \\Expect \\econst^{\\mtx{X}} ) ).\n$$",
    "plain": "把随机自伴矩阵的指数取期望再取矩阵对数，可给出平移后迹指数期望的上界。按第2.2节和第3.1节，仅在右侧矩阵期望存在时使用其对数，并在结论中保证左侧可积。"
+  },
+  "A10903.claim_53": {
+   "original": "In order to prove the bound (\\ref{eq:SloppyBound})\nwe write $X=U+\\oW$, $Y=V+\\oZ$, and\n%\n\\begin{eqnarray*}\n%\nF(X,Y) & = &\\frac{1}{2}\\sum_{(i,j)\\in E}(U(S-\\Sigma)V^T\n+US\\oZ^T+\\oW S V^T+\\oW S\\oZ^T)_{ij}^2\\\\\n&\\ge & \\frac{1}{4}A^2 - \\frac{1}{2}B^2\\, \n%\n\\end{eqnarray*}\n%\nwhere we used the inequality \n$(1/2)(a+b)^2\\ge (a^2/4)-(b^2/2)$, and defined\n%\n\\begin{eqnarray*}\n%\nA^2 & \\equiv &\\sum_{(i,j)\\in E}(U(S-\\Sigma)V^T\n+US\\oZ^T+\\oW S V^T)_{ij}^2\\, ,\\\\\nB^2 &\\equiv &  \\sum_{(i,j)\\in E}(\\oW S\\oZ^T)_{ij}^2\\, .\n%\n\\end{eqnarray*}",
+   "plain": "按 (44) 下方的 A² 和 B² 逐项展开最小值，位移分别为 X−U、Y−V。保留交叉余项的系数 −1/2 和首项的系数 1/4。证明对任何取到最小值的 S 成立。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_53",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_69": {
+   "original": "for $i\\in\\{1,2,\\dots,\\lceil{\\ln{(\\sqrt{m}/\\Delta)}/\\ln{2}}\\rceil\\}$, and \n$j\\in\\{1,2,\\dots,\\lceil{\\ln{(\\sqrt{n}/\\Delta)}/\\ln{2}}\\rceil\\}$, and\nwe denote the size of subsets $A_i$ and $B_j$ by $a_i$ and $b_j$ respectively. \nFurthermore, we define $e_{i,j}$ to be the number of edges between \ntwo subsets $A_i$ and $B_j$, and we let $\\mu_{i,j}=a_i b_j(\\eps/\\sqrt{mn})$.\nNotice that all indices $u$ of non zero $x_u$ fall into one of the \nsubsets $A_i$'s defined above, since, by discretization, the smallest non-zero element \nof $x\\in T_m$ in absolute value is at least $\\Delta/\\sqrt{m}$. \nThe same applies for the entries of $y\\in T_n$.",
+   "plain": "分桶上端点按原印严格小于。取 n=1、Δ=1/2 和唯一坐标为 1 的向量，只有 [1/2,1) 一桶，无法包含该坐标。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_69",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_81": {
+   "original": "\\item[$(i)$] The appropriate choice of $\\gamma$ might seem to pose a difficulty.\nIn reality, this parameter is introduced only to simplify the proof.\nWe will see that the constraint $d(\\Xm_k(t),\\Xm_0)\\le \\gamma$ is, with high \nprobability, never saturated.\nNotice that, by the last observation, the constraint \n$d(\\Xm_k(t),\\Xm_0)\\le \\gamma$ is never saturated, and therefore our \nprocedure is just gradient descent with exact line search.",
+   "plain": "采用与定理 1.2 相同的充分样本范围和高概率量词。对满足初点约束的每条印版轨迹逐步要求选中的极小点到初点的距离严格小于 γ，未将任意试探 t 一律纳入。"
+  },
+  "A10903.claim_85": {
+   "original": "In order to prove the thesis, it is therefore sufficient to \nlower bound $\\<\\grad \\tF(\\Xm),\\Whm\\>$.\nIn the following we will indeed show that \n%\n\\begin{eqnarray*}\n%\n\\<\\grad F(\\Xm),\\Whm\\> \\ge C\\sqrt{\\alpha}\\,n\\eps\\Sigma_{\\rm min}^2\\, d(\\Xm,\\Um)^2\\, , \n%\n\\end{eqnarray*}\n%\nand $\\<\\grad G(\\Xm),\\Whm\\>\\ge 0$, which together imply the thesis \nby Cauchy-Schwarz inequality.",
+   "plain": "按第 19 页两条方向下界，在引理 6.5 的邻域、样本阈值和概率条件下，分别给出 F 与 G 的梯度及其与测地终速度的原始内积。"
+  },
+  "A10903.claim_88": {
+   "original": "For the terms in $\\cC_2$ the bound is more complicated.\nWe assume $a_i\\leq\\alpha b_j$ for simplicity and the other \ncase can be treated in the same manner.\nBy change of notation the second discrepancy condition becomes\n\\begin{eqnarray}\ne_{i,j}\\log\\left(\\frac{e_{i,j}}{\\mu_{i,j}}\\right) \\leq \\xi_2\\max\\{a_i/\\sqrt\\alpha,b_j\\sqrt\\alpha\\}\\log\\left(\\frac{\\sqrt{mn}}{\\max\\{a_i/\\sqrt\\alpha,b_j\\sqrt\\alpha \\}}\\right)\\; .\\label{eq:discrepancy2} \n\\end{eqnarray}\nWe start by changing variables on both sides of Eq.~(\\ref{eq:discrepancy2}).\n   \\begin{eqnarray*}\n    \\frac{e_{i,j}a_ib_j\\eps}{\\mu_{i,j}\\sqrt{mn}}\\log\\left(\\frac{e_{i,j}}{\\mu_{i,j}}\\right) &\\leq& \\xi_2 b_j\\sqrt\\alpha \\log\\left(\\frac{2^{2j}}{ \\beta_j}\\right) \\;.\\\\\n   \\end{eqnarray*}\n   Now, multiply each side by $2^i/b_j\\sqrt{\\eps}2^j$ to get\n   \\begin{eqnarray}\n    \\sigma_{i,j}\\alpha_i\\log\\left(\\frac{e_{i,j}}{\\mu_{i,j}}\\right) \n    \\leq \\frac{\\xi_2 2^i}{\\sqrt{\\eps}2^j}\\left[\\log(2^{2j})-\\log\\beta_j\\right]\\;.\\label{eq:heavy_part}\n   \\end{eqnarray}",
+   "plain": "对正桶、正边数，令 a≤αb。基准 a b ε/√(mn) 和两侧权重均保留，重写最大项、对数比并乘正因子 2^i/(b√α√ε 2^j)，得到 (78)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_88",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

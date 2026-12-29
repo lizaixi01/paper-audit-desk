@@ -51150,6 +51150,126 @@
   "A10889.claim_7": {
    "original": "\\label{prop:noiseless_recovery_proof}\nSuppose that for any vector $v \\in \\C^{\\abs{T}}$ with unit-magnitude\nentries, there exists a low-frequency polynomial $q$ \\eqref{eq:trig}\nobeying \\eqref{eq:cond_q}.  Then $x$ is the unique solution to\n\\eqref{TVnormMin}.",
    "plain": "若支撑上任意单位复相位都有低频插值多项式且支撑外模严格小于 1，则原信号是所有符合观测的有限复测度中唯一总变差最小者。此充分条件本身不假设最小间隔。"
+  },
+  "A10903.claim_15": {
+   "original": "\\begin{lemma}\\label{lemma:xAy}\nThere exist two numerical constants $C_1, C_2$ suct that \nthe following happens.\nIf $\\eps \\ge C_1\\log n$ then, with probability larger than $1-1/n^5$, \n%\n\\begin{eqnarray}\n%\n\\sum_{(i,j)\\in E}x_iy_j \\le \\frac{C_2\\eps}{n\\sqrt{\\alpha}}\\; ||x||_1||y||_1\n+ C_2\\sqrt{\\alpha \\eps} ||x||_2\\, ||y||_2\\, .\n%\n\\end{eqnarray}\n%\nfor all $x\\in\\reals^m$, $y\\in\\reals^n$.\n%\n\\end{lemma}",
+   "plain": "固定基数的均匀抽样，存在两个绝对正常数。ε≥C₁ log n 时，严格高于 1−n⁻⁵ 的同一事件控制任意两个实向量边和。左边照印不加绝对值。"
+  },
+  "A10903.claim_17": {
+   "original": "\\begin{remark}\\label{rem:AprioriBound}\nThere exist numerical constants $C_1, C_2$ such that the following holds\nwith probability larger than $1-1/n^5$. \nIf $\\eps\\ge C_1\\log n$, then \nfor any $(X,Y)\\in \\Co(\\mu)$ and $S\\in\\reals^{r\\times r}$,\n%\n\\begin{eqnarray}\n%\n%\\sum_{(i,j)\\in E}(XSY^T)_{ij}^2 \\le C_2||S||_2^2 {\\alpha n\\eps}(\\frac{1}{m}||X||_F^2+\\frac{1}{n}||Y||_F^2)^2\n%+ C_2||S||_2^2 \\, \\alpha\\mu r \\,n\\sqrt{\\eps} (\\frac{1}{m}||X||_F^2+\\frac{1}{n}||Y||_F^2)\\, .\n\\sum_{(i,j)\\in E}(XSY^T)_{ij}^2 \\le \nC_2||S||_2^2 {\\sqrt{\\alpha}\\,n\\eps}\\left(\\frac{1}{m}||X||_F^2+\\frac{1}{n}||Y||_F^2\\right) \n\\left(\\frac{1}{m}||X||_F^2+\\frac{1}{n}||Y||_F^2+\\frac{\\mu r \\sqrt{\\alpha} }{\\sqrt{\\eps}}\\right)\\, .\n%\n\\end{eqnarray}\n\\end{remark}",
+   "plain": "两个因子只要求其行平方和在 μr 之内，不额外加列正交。S 为任意实方阵，保留欧氏算子范数、双侧归一化平方和、采样门槛与严格概率。"
+  },
+  "A10903.claim_28": {
+   "original": "Define $\\eps\\equiv|E|/\\sqrt{mn}$. In the case when $m=n$, \n$\\eps$ corresponds to the average number of revealed entries per row or column.",
+   "plain": "在 m=n>0 时，任一揭示集的 ε 等于所有行的平均度，亦等于所有列的平均度。每个索引对各算一次。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_28",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_38": {
+   "original": "Let $Q$ be an $m\\times n$ matrix with $Q_{ij}=1$ if \n$(i,j)\\in E$ and $i\\not\\in\\cA_r$, $j\\not\\in\\cA_l$ \n(i.e. entry $(i,j)$ is not trimmed by our algorithm), and \n$Q_{ij} =0 $ otherwise.\nSince $|M_{ij}|\\le \\Mmax$, the heavy couples satisfy \n$|x_iy_j|\\ge \\sqrt{\\eps/mn}$. We then have\n%\n\\begin{eqnarray*}\n%\n\\left|\\sum_{(i,j)\\in \\overline{L}}{x_i\\tMij y_j}\\right| \n&\\leq& \\Mmax \\!\\! \\sum_{(i,j)\\in \\bL}Q_{ij}|x_iy_j|\\\\\n&\\leq& \\Mmax \\!\\! \\sum_{\\substack{(i,j)\\in E:\\\\ |x_iy_j|\\ge \\sqrt{\\eps/mn}}} Q_{ij}|x_iy_j|\\, .\n%\n\\end{eqnarray*}",
+   "plain": "Q 照第 10 页的互换补集写法。4 阶全一全观测、Δ=1/2、两向量取首基向量，均在指定格中。修剪保留全部，照印 Q 为空，重项和 1 不能被零控制。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_38",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_52": {
+   "original": "The last step follows from the inequalities $2ab \\leq \\alpha(a/\\alpha+b)^2$ \nand $2ab\\le \\sqrt\\alpha(a^2/\\alpha+b^2)$.",
+   "plain": "对 α≥1 与两项非负量分别保留 α(a/α+b)² 以及 √α(a²/α+b²) 两个上界，各自用平方非负。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_52",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_71": {
+   "original": "Note that, by definition, we have\n\\begin{eqnarray}\n \\sum_i{\\alpha_i} \\leq  4||x||^2/\\Delta^2 \\;,\\label{eq:sumalpha}\\\\\n \\sum_i{\\beta_i} \\leq   4||y||^2/\\Delta^2 \\; \\label{eq:sumbeta}.\n\\end{eqnarray}",
+   "plain": "对两侧独立验证桶权重和上界 4∥x∥²/Δ²、4∥y∥²/Δ²。证明只用下端点和桶间互斥，不依赖所有坐标均入桶。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_71",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_73": {
+   "original": "The stronger statement quoted here is a result of the observation\nthat, when we trim the graph the number of edges between any two \nsubsets does not increase. \nDefine $Q_0$ to be the adjacency matrix corresponding to \noriginal random matrix $M^E$ before trimming.\nIf the discrepancy assumption holds for $Q_0$,\nthen it also holds for $Q$, since $e^{Q}(A,B) \\leq e^{Q_0}(A,B)$, \nfor $A\\subseteq[m]$ and $B\\subseteq[n]$.",
+   "plain": "固定原边数决定所有子图的基准均值。在任意删边中，边数不增。若对数非负则直接比较乘积，否则用偏差上界右边非负。",
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_73",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_76": {
+   "original": "\\noindent Let $A$ be a matrix for extracting the ortho-normal basis of the columns of $X'$. That is $A \\in \\reals^{r \\times r}$ such that $X'' = X'A$ and $X''^TX'' = n\\id$. Without loss of generality, $A$ can be taken to be a symmetric matrix. In the following, let $\\sigma_i = \\sigma_i(A^{-1})$ for all $i \\in [n]$. Note that by construction $d(U,X') \\le d(U,X) \\le \\delta$. Hence there is a $Q_1 \\in \\Orth(r)$ such that, \n\\begin{eqnarray}\n||U - X'Q_1||_F^2 & \\le & n \\delta^2 \\label{eq:rescalingmain}\n\\end{eqnarray}\n\n\\noindent We start by writing\n\\begin{eqnarray}\nn A^{-T}A^{-1} =  X'^TX' = Q_1 (n\\id - (U-X'Q_1)^TU + U^T(U-X'Q_1) + (U-X'Q_1)^T(U-X'Q_1) ) Q_1^T. \\label{eq:rescalingmain1}\n\\end{eqnarray}",
+   "plain": "保留 (80) 的存在量词、(81) 中一负一正的两个一次项和二次项。取小角秩一例，μ₀=4 使每行都未裁去，A=I。任一标量正交配准若满足 (81)，都会令非零测地位移的配准误差为零。",
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2026-12-29T18:41:16Z",
+    "module": "Audit.A10903",
+    "name": "refute_claim_76",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10903.claim_94": {
+   "original": "First, we apply Chernoff bound to the event \n$\\Big\\{|\\overline{\\cA}_l| > \\max\\{e^{-C_1\\eps} m,C_2\\alpha\\}\\Big\\}$. \nIn the case of large $\\eps$, when $\\eps>3\\sqrt\\alpha\\log n$, \nwe have  $\\prob \\left\\{|\\overline{\\cA}_l| > C_2\\alpha \\right\\} \\leq 1/2n^4$,\nfor $C_2\\geq\\max\\{e,26/\\alpha\\}$.\nIn the case of small $\\eps$, when $\\eps\\leq3\\sqrt\\alpha\\log n$,\nwe have $\\prob \\left\\{|\\overline{\\cA}_l| > \\max\\{e^{-C_1\\eps} m,C_2\\alpha\\}\\right\\} \\leq 1/2n^4$,\nfor $C_1\\leq1/600\\sqrt\\alpha$ and $C_2\\geq130$. \nHere we made a moderate assumption of $\\eps \\geq 3\\sqrt\\alpha$,\nwhich is typically in the region of interest. \n\nAnalogously, we can prove that \n$\\prob\\left\\{|\\overline{\\cA}_r| > \\max\\{e^{-C_1\\eps} n,C_2\\}\\right\\}\\leq 1/2n^4$ \n, which finishes the proof of Remark~\\ref{remark:sizetrim}.",
+   "plain": "附录 A 按 ε=3√α log n 分区，较小分支保留 ε≥3√α。行、列分别以 1/(2n⁴) 控制。C₁ 采用同段 1/2n⁴ 的连写规则及行度均值 ε/√α，读为 1/(600√α)，不把这个取法当成正文前提。"
   }
  }
 }
