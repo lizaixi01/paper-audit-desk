@@ -36,6 +36,11 @@ class NormalizeTests(unittest.TestCase):
     def test_harness_known_alias_or_other(self):
         self.assertEqual(agents.harness('Claude Code'), 'claude-code')
         self.assertEqual(agents.harness('codex-cli'), 'codex')
+        self.assertEqual(agents.harness('Grok Build'), 'grok')
+        self.assertEqual(agents.harness('Open Interpreter'), 'open-interpreter')
+        self.assertEqual(agents.harness('openinterpreter'), 'open-interpreter')
+        self.assertEqual(agents.harness('omp'), 'oh-my-pi')
+        self.assertEqual(agents.harness('WorkBuddy'), 'workbuddy')
         self.assertEqual(agents.harness('my-own-loop'), 'other')
         self.assertEqual(agents.harness(''), U)
 
@@ -87,10 +92,22 @@ class CatalogTests(unittest.TestCase):
             'Gemini Helium': 'gemini-4-helium',
             'Gemini 4 Helium': 'gemini-4-helium',
             'google/gemini-4-helium-high': 'gemini-4-helium',
+            'anthropic/claude-opus-5-6': 'claude-opus-5.6',
+            'openrouter/meta/muse-spark-1.3:free': 'muse-spark-1.3',
+            'tencent/hy4.1-flash': 'hy4.1-flash',
+            'baidu/ernie-5.5-flash-preview': 'ernie-5.5-flash',
+            'xiaomi/mimo-v2.6-pro': 'mimo-v2.6-pro',
+            'bytedance-seed/seed-2-1-turbo': 'seed-2-1-turbo',
         }.items():
             with self.subTest(raw=raw):
                 self.assertEqual(agents.model(raw)[0], want)
                 self.assertEqual(desk.check_model(raw, catalog), want)
+
+    def test_muse_provider_before_catalog_sync(self):
+        with mock.patch.object(agents, 'CATALOG', {}):
+            for name in ('muse-ember', 'muse-glimmer-1.5', 'muse-spark-1.3', 'muse-wonder'):
+                self.assertEqual(agents.provider(name), 'Meta')
+            self.assertIsNone(agents.provider('muse-unknown'))
 
 
 class ClaimedModelUpgradeTests(unittest.TestCase):
