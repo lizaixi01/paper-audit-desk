@@ -27,6 +27,13 @@ class Rules(unittest.TestCase):
         ci.save('claims.json', {})
         return ci.refresh()
 
+    def test_cached_label_parsing_uses_text_only(self):
+        self.assertEqual(ci.norm(['Test']), "['test']")
+        self.assertIsNone(ci._head({}))
+        self.assertEqual(ci.norm(None), '')
+        self.assertTrue(ci.states_result('Theorem 4.1(i)', 'PDF p. 8, Theorem 4.1(i)'))
+        self.assertFalse(ci.states_result('Theorem 4.1(i)', 'PDF p. 8, Theorem 4.1(ii)'))
+
     def test_labels_match_across_spellings(self):
         self.assertTrue(ci.same('Theorem 5.2', 'Thm 5.2 (proof)'))
         self.assertTrue(ci.same('Theorems 3.1 and 3.2', 'Theorem 3.2'))

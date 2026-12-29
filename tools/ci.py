@@ -312,7 +312,12 @@ def issue():
 
 
 def norm(label):
-    return re.sub(r'\s+', ' ', str(label or '')).strip().lower()
+    return _norm_text(str(label or ''))
+
+
+@lru_cache(maxsize=16384)
+def _norm_text(text):
+    return re.sub(r'\s+', ' ', text).strip().lower()
 
 
 ROMAN = {'i': 1, 'v': 5, 'x': 10, 'l': 50, 'c': 100, 'd': 500, 'm': 1000}
@@ -415,7 +420,12 @@ PAGE = re.compile(r'^\W*(?:pdf\s+)?pp?\.\s*\d+(?:\s*[-–—]\s*\d+)?\s*[,，:�
 
 def _head(label):
     """标签打头的那条主结论：(类型, 编号, 子项)。认 Theorem 2.1、Lemma B.0.2、Theorem A；没有编号的返回 None。"""
-    label = PAGE.sub('', str(label or ''))   # 「PDF p. 8, Theorem 4.1」先去掉页码
+    return _head_text(str(label or ''))
+
+
+@lru_cache(maxsize=16384)
+def _head_text(text):
+    label = PAGE.sub('', text)   # 「PDF p. 8, Theorem 4.1」先去掉页码
     m = re.match(r"\W*(?:main\s+)?([a-zéè]+)\.?\s*([ivxl]+(?:\.\d+)+|(?:[a-z]\.?)?\d+(?:[.-]\d+)*|[a-z](?![a-z]))(['’*]*)", str(label or '').lower())
     if not m or KINDS.get(m[1]) not in CORE_KINDS:
         return None

@@ -164,6 +164,25 @@ class DutiesAndOwners(unittest.TestCase):
         }
         return dict(forms=forms, claims=claims), {'A1.claim_1': dict(user='Bob', at=now, paper='2401.00001', issue=9)}
 
+    def test_progress_shares_replacements_only_within_one_snapshot(self):
+        s, duties = self.state()
+        duties['A1.claim_2'] = dict(duties['A1.claim_1'], user='Dana')
+
+        def check():
+            with mock.patch.object(desk, 'replaced_claims', wraps=desk.replaced_claims) as calls:
+                users = lean_desk.user_progress(s, {}, {}, [], duties)['users']
+            # mine_rows 另按提交者查历史，只有复核用的全量对照表应共享。空表也要复用。
+            self.assertEqual(sum(not c.kwargs.get('user') for c in calls.call_args_list), 1)
+            for reviewer in ('Bob', 'Dana'):
+                expected = [r['claim'] for r in desk.duty_rows(s, duties, reviewer)]
+                self.assertEqual([r['id'] for r in users[reviewer.lower()]['duties']], expected)
+            return [r['id'] for r in users['bob']['duties']]
+
+        self.assertIn('A1.claim_1', check())
+        s['forms']['A3'] = dict(s['forms']['A1'], id='A3', issue=3)
+        s['claims']['A3.claim_1'] = claim('A3.claim_1', '2401.00001', 'A3', 'Alice', 'pending')
+        self.assertNotIn('A1.claim_1', check())
+
     def test_duties_listed_for_reviewer_and_owners_say_who(self):
         s, duties = self.state()
         d = lean_desk.user_progress(s, {}, {'2401.00001': '第一篇'}, [], duties)
