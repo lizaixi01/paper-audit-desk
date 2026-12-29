@@ -7,8 +7,9 @@
 
 策略（幂等、防活锁）：
 - 先按本地 data/ 跑 ai_desk.plan(lane)：没有待办（shards == 0）直接跳过，不占 runner；
-- 再查该 workflow 最近 10 条 run。已有排队任务就跳过。只有主分支机器人首次触发后
-  长期停在 queued、没有任何 job 且两次核查都没有其他任务时，才允许正常唤醒。
+- 检查该 workflow 最近 10 条运行。若仍有其他未完成的运行，只有在它们全是主分支机器人
+  首次触发、排队至少 20 分钟、没有任何作业且两次核对结果一致时，才允许唤醒一次。
+  有多条时，还要确认最近两次排队之间有同类请求成功运行。
 - 否则调用 GitHub REST API 触发一次 workflow_dispatch（ref=main）。
 
 任何网络或权限错误只打告警、返回 0，绝不拖垮上游的 record / expire job。
@@ -34,38 +35,60 @@ PENDING_STATUSES = {'queued', 'pending', 'waiting', 'requested'}
 EMPTY_QUEUE_GRACE = timedelta(minutes=20)
 
 
-def _empty_dispatch(call, repo, wf, ref, cur_id, runs, path):
-    """只核查唯一未启动的机器人请求。保留原 run，不发取消或重跑请求。"""
-    def outstanding(rows):
-        return [r for r in rows if str(r.get('id')) != cur_id and r.get('status') != 'completed']
+def _bot_request(r, wf):
+    return (r.get('event') == 'workflow_dispatch' and r.get('head_branch') == 'main'
+            and r.get('path') == f'.github/workflows/{wf}'
+            and type(r.get('run_attempt')) is int and r['run_attempt'] == 1
+            and all(isinstance(r.get(k), dict) and r[k].get('login') == 'github-actions[bot]'
+                    for k in ('actor', 'triggering_actor')))
 
-    other = outstanding(runs)
-    if len(other) != 1 or ref != 'main':
-        return None
-    r = other[0]
-    rid = r.get('id')
-    if (type(rid) is not int or rid < 1 or r.get('status') != 'queued'
-            or r.get('event') != 'workflow_dispatch' or r.get('run_attempt') != 1
-            or r.get('head_branch') != ref or r.get('path') != f'.github/workflows/{wf}'
-            or any((r.get(k) or {}).get('login') != 'github-actions[bot]'
-                   for k in ('actor', 'triggering_actor'))
-            or r.get('created_at') != r.get('updated_at')):
-        return None
-    try:
-        created = datetime.strptime(r['created_at'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-    except (KeyError, TypeError, ValueError):
-        return None
-    if datetime.now(timezone.utc) - created < EMPTY_QUEUE_GRACE:
-        return None
-    jobs = call('GET', f'/repos/{repo}/actions/runs/{rid}/jobs?filter=all&per_page=1')
-    if jobs.get('total_count') != 0 or jobs.get('jobs') != []:
-        return None
-    # 查 job 期间可能已开始执行，或有人手动提交了新的任务。
-    again = outstanding(call('GET', path)['workflow_runs'])
-    if len(again) != 1 or any(again[0].get(k) != r.get(k) for k in
-                              ('id', 'run_attempt', 'status', 'updated_at', 'head_sha')):
-        return None
-    return rid
+
+def _empty_dispatches(call, repo, wf, ref, cur_id, runs, path):
+    """所有未完成项都须是超时的空请求。任一项无法核实就保留队列。"""
+    if ref != 'main':
+        return ()
+    cutoff = datetime.now(timezone.utc) - EMPTY_QUEUE_GRACE
+
+    def snapshot(rows):
+        pending = {}
+        for r in rows:
+            rid = r.get('id')
+            if str(rid) == cur_id or r.get('status') == 'completed':
+                continue
+            if (type(rid) is not int or rid < 1 or rid in pending or r.get('status') != 'queued'
+                    or not _bot_request(r, wf) or not isinstance(r.get('head_sha'), str)
+                    or not r['head_sha'] or r.get('created_at') != r.get('updated_at')):
+                return {}
+            try:
+                created = datetime.strptime(r['created_at'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+            except (KeyError, TypeError, ValueError):
+                return {}
+            if created > cutoff:
+                return {}
+            pending[rid] = (created, r['head_sha'], r.get('run_number'))
+        if len(pending) > 1:
+            # 排队的请求可能很晚才启动。最近两次空排队之间须有成功的同类运行，
+            # 否则上次补发也可能仍在等，继续补发只会累积更多请求。
+            numbers = [v[2] for v in pending.values()]
+            if any(type(n) is not int or n < 1 for n in numbers) or len(set(numbers)) != len(numbers):
+                return {}
+            low, high = sorted(numbers)[-2:]
+            if not any(type(r.get('run_number')) is int and low < r['run_number'] < high
+                       and r.get('status') == 'completed' and r.get('conclusion') == 'success'
+                       and _bot_request(r, wf) for r in rows):
+                return {}
+        return pending
+
+    before = snapshot(runs)
+    if not before:
+        return ()
+    for rid in before:
+        jobs = call('GET', f'/repos/{repo}/actions/runs/{rid}/jobs?filter=all&per_page=1')
+        if type(jobs.get('total_count')) is not int or jobs['total_count'] != 0 or jobs.get('jobs') != []:
+            return ()
+    if snapshot(call('GET', path)['workflow_runs']) != before:
+        return ()
+    return tuple(before)
 
 
 def github_api(method, path, payload=None, token=None, timeout=15):
@@ -108,21 +131,22 @@ def maybe_dispatch(lane, repo=None, token=None, ref=None, current_run_id=None, a
     try:
         path = f'/repos/{repo}/actions/workflows/{wf}/runs?per_page=10'
         runs = call('GET', path)['workflow_runs']
-        empty_id = None
+        empty_ids = ()
         for r in runs:
             rid = str(r.get('id') or '')
             if cur_id and rid == cur_id:
                 continue
             if r.get('status') in PENDING_STATUSES:
-                empty_id = _empty_dispatch(call, repo, wf, ref, cur_id, runs, path)
-                if empty_id is not None:
+                empty_ids = _empty_dispatches(call, repo, wf, ref, cur_id, runs, path)
+                if empty_ids:
                     break
                 return {'lane': lane, 'workflow': wf, 'action': 'skip', 'reason': 'already_pending',
                         'pending_id': r.get('id'), 'pending_status': r.get('status'),
                         'total': p.get('total', 0), 'shards': p.get('shards', 0)}
         call('POST', f'/repos/{repo}/actions/workflows/{wf}/dispatches', {'ref': ref})
         return {'lane': lane, 'workflow': wf, 'action': 'dispatched',
-                **({'reason': 'empty_queue_timeout', 'empty_run_id': empty_id} if empty_id else {}),
+                **({'reason': 'empty_queue_timeout', 'empty_run_id': empty_ids[0],
+                   'empty_run_ids': list(empty_ids)} if empty_ids else {}),
                 'total': p.get('total', 0), 'shards': p.get('shards', 0)}
     except urllib.error.HTTPError as e:
         body = ''
