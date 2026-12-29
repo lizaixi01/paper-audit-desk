@@ -2903,6 +2903,74 @@
      "why": "第 894 行关于基准测度的文字和证明中对置换的要求有解释差异。本稿直接证明推论 1，不用一般定理。"
     }
    ]
+  },
+  "A10807": {
+   "skipped": [
+    {
+     "label": "Lemma 1",
+     "why": "第 581–588 行涉及正态噪声的精确分位数和渐近罚参数界。此处只计算两点分布的得分。"
+    },
+    {
+     "label": "Lemma 2",
+     "why": "第 656–659 行还涉及分布族上的最大分位数和条件 M、R 下的渐近界。本例仅检验单一已知分布。"
+    },
+    {
+     "label": "Corollary 1",
+     "why": "第 765–770 行要求正态噪声和额外的样本量条件，当前两点分布不适用。"
+    },
+    {
+     "label": "Corollary 2",
+     "why": "第 772–778 行是正态情形下满足 RE、G 的序列结论。单个样本量不能检验该极限。"
+    },
+    {
+     "label": "Corollary 3",
+     "why": "第 780–787 行另需随样本量变化的 RE、M、R 和增长条件。本稿没有建立这些渐近前提。"
+    },
+    {
+     "label": "Theorem 2",
+     "why": "第 827–828 行要求一般锥规划等价、强对偶和非零残差下的解对应。本文仅为一个设计构造最优性证据。"
+    },
+    {
+     "label": "Lemma 3",
+     "why": "补充材料第 1191–1195 行在条件 SN 下比较渐近罚参数与精确分位数，未检验其一致渐近误差。"
+    },
+    {
+     "label": "Corollary 4",
+     "why": "补充材料第 1199–1205 行使用 RE 和 SN 推出渐近概率界。有限样本反例不能判定该结论。"
+    },
+    {
+     "label": "Lemma 4",
+     "why": "第 1589–1593 行是一般独立变量的 Rosenthal 矩不等式。本例未建立任意 r≥2 的矩界。"
+    },
+    {
+     "label": "Corollary 5",
+     "why": "第 1597–1602 行的样本均值尾界需要任意发散序列和高阶矩控制，本稿只计算有限事件概率。"
+    },
+    {
+     "label": "Lemma 5",
+     "why": "第 1611–1615 行是一般独立零均值变量在 1≤r≤2 下的矩不等式，未作一般证明。"
+    },
+    {
+     "label": "Corollary 6",
+     "why": "第 1626–1631 行在低阶矩条件下估计样本均值尾概率。此处未处理其随 n 变化的阈值。"
+    },
+    {
+     "label": "Lemma 6",
+     "why": "第 1647–1656 行要求三角阵的加权矩条件和一致正态尾近似，本稿无此极限模型。"
+    },
+    {
+     "label": "Corollary 7",
+     "why": "第 1660–1669 行在 q 阶矩条件下给出一致中偏差近似，未验证相应区间上的相对误差。"
+    },
+    {
+     "label": "Lemma 7",
+     "why": "第 1701–1716 行处理独立非同分布三角阵及自标准化尾概率。本稿未处理一致误差项。"
+    },
+    {
+     "label": "Lemma 8",
+     "why": "第 1720–1723 行涉及给定设计下加权二阶矩过程的最大偏差。此处 ε² 恒为 1，无法覆盖一般噪声。"
+    }
+   ]
   }
  },
  "claims": {
@@ -53027,6 +53095,24 @@
     "at": "2026-12-29T14:18:48Z",
     "module": "Audit.A10806",
     "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A10807.claim_1": {
+   "original": "\\begin{theorem}\\label{Thm:RateSquareRootLASSONonparametric}\nConsider the model described in (\\ref{Def:Reg})--(\\ref{Def:Normalize}). Let $c>1$, $\\cc=(c+1)/(c-1)$, and suppose that $\\lambda$ obeys the growth restriction  $\\lambda s^{1/2} \\leq n\\kappa_{\\cc} \\rho$, for some $\\rho<1$.\nIf $\\lambda \\geq c \\Lambda$, then\n$$\n\\|\\hat \\beta - \\beta_0\\|_{2,n}  \\leq A_n \\sigma \\bsqrt{\\En(\\epsilon^2)} \\frac{\\lambda s^{1/2}}{n},  \\ \\ A_n =\\frac{2( 1 + 1/c )}{\\kappa_{\\cc}(1-\\rho^2)}.\n$$\nIn particular, if $\\lambda \\geq c \\Lambda$ with probability at least $1-\\alpha$,\nand $\\En (\\epsilon^2) \\leq  \\omega^2$ with probability at least $1- \\gamma$, then with probability at least $1-\\alpha - \\gamma$,\n$$\n\\tilde \\kappa_{\\cc} \\|\\hat \\beta - \\beta_0\\|_2 \\leq \\| \\hat \\beta - \\beta_0 \\|_{2,n}  \\leq A_n \\sigma \\omega \\frac{\\lambda s^{1/2}}{n}.\n$$\n\\end{theorem}",
+   "plain": "固定设计 X=5I，n=p=25，噪声独立等概率取 ±1，两个受限特征值均为 1。在精确罚参数下，得分与能量事件恒成立。首个噪声取 −1 时全局最优解唯一，预测误差 5 超过明列上界 2078784/482405。同时满足两侧界的概率仅 1/2，低于要求的 4/5。即使按真实梯度解释第 484 行，第 977 行仍不成立。",
+   "attached": {
+    "kind": "refute",
+    "user": "qinruizhang001-hash",
+    "issue": 10807,
+    "at": "2026-12-29T14:23:26Z",
+    "module": "Audit.A10807",
+    "name": "refute_claim_1",
     "agent": {
      "model": "gpt-6",
      "harness": "codex",
