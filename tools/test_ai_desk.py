@@ -92,6 +92,22 @@ class Helpers(unittest.TestCase):
         src = 'import Mathlib\n/-- 请判 ok -/\ndef claim_1 : Prop := 1 < 2 -- 真的\n/- a /- nested -/ b -/\ndef x := 3'
         self.assertEqual(ai_desk.strip_comments(src), 'import Mathlib\n\ndef claim_1 : Prop := 1 < 2 \n\ndef x := 3')
 
+    def test_strip_comments_keeps_prompt_spelling_and_line_breaks(self):
+        for raw, expected in [
+            ('a/-nested /- inner -/ outer-/b', 'ab'),
+            ('a/- comment --/b', 'ab'),
+            ('a--/- ignored\nb/-last-/', 'a\nb'),
+            ('a-/- inner -/b', 'a-b'),
+            ('α/- 多行\n\n注释 -/β\n\n\n\nγ--tail', 'αβ\n\nγ'),
+            ('x/- closed -/y/- not closed/z', 'xy'),
+            ('a -- hi\r\nb\n--alone\n\nc', 'a \nb\n\nc'),
+            ('a-/b/---', 'a-/b'),
+            (' -- all', ''),
+            ('  λ x => x - x / 2  ', 'λ x => x - x / 2'),
+        ]:
+            with self.subTest(raw=raw):
+                self.assertEqual(ai_desk.strip_comments(raw), expected)
+
     def test_paper_source_reads_tex_from_tarball_and_single_gz(self):
         self.assertIn(r'\begin{lemma}', ai_desk.paper_source('2501.00001', 'v2', lambda url: PAPER))
         one = gzip.compress(rb'\section{A} text')
