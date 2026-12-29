@@ -478,7 +478,8 @@ def strip_unused_proofs(text, extra_refs='', target_claims=None, prune_defs=Fals
         return text
 
     # 仅计算被已保留块或 extra_refs 引用的候选块（传递闭包，通常 1-2 轮收敛）
-    word_re = re.compile(r'\b[A-Za-z_][\w\']*\b')
+    # Lean 标识符能以一个或多个撇号结尾。右侧用 \b 会把 v' 截成 v，漏掉原声明。
+    word_re = re.compile(r"\b[A-Za-z_][\w']*")
     ref_words = set(word_re.findall(extra_refs or ''))
     for i, is_kept in enumerate(kept):
         if is_kept:
@@ -502,7 +503,7 @@ def strip_unused_proofs(text, extra_refs='', target_claims=None, prune_defs=Fals
 
 _PRIV_INST = re.compile(r'(?m)^([ \t]*)private\s+((?:noncomputable\s+)?instance\b)')
 _PRIV_DECL = re.compile(
-    r'(?m)^([ \t]*)private\s+((?:noncomputable\s+)?(?:def|abbrev|structure|inductive|class|lemma|theorem)\s+([A-Za-z_][A-Za-z0-9_\']*)\b)'
+    r"(?m)^([ \t]*)private\s+((?:noncomputable\s+)?(?:def|abbrev|structure|inductive|class|lemma|theorem)\s+([A-Za-z_][A-Za-z0-9_']*)(?![\w']))"
 )
 
 

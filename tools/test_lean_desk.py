@@ -1199,6 +1199,34 @@ class Guard(unittest.TestCase):
         self.assertEqual(lean_check.strip_unused_proofs(keep + unused + command, '', {'claim_1'}, prune_defs=True),
                          keep + command)
 
+    def test_pruning_follows_primed_types_and_projections(self):
+        header = 'namespace Audit.A80\n'
+        unused = 'def Box := Nat\ndef Box.val := 0\n'
+        used = ("structure Box' where\n  x : Nat\n"
+                "def Box'.val' (b : Box') := b.x\n"
+                "def measure (b : Box') := b.val'\n"
+                "def claim_1 : Prop := ∀ b : Box', measure b = b.x\n")
+        end = 'end Audit.A80'
+        got = lean_check.strip_unused_proofs(header + unused + used + end, '', {'claim_1'}, True)
+        self.assertEqual(got, header + used + end)
+
+    def test_extra_refs_preserve_distinct_trailing_primes(self):
+        header = 'namespace Audit.A80\n'
+        body = 'def claim_1 : Prop := True\nend Audit.A80'
+        helpers = [f'lemma {s} : True := trivial\n' for s in ('step', "step'", "step''")]
+        src = header + ''.join(helpers) + body
+        for prune in (False, True):
+            for name, helper in zip(('step', "step'", "step''"), helpers):
+                with self.subTest(prune=prune, name=name):
+                    self.assertEqual(lean_check.strip_unused_proofs(
+                        src, f'exact Audit.A80.{name}', {'claim_1'}, prune), header + helper + body)
+
+    def test_private_primed_names_use_the_original_module_when_referenced(self):
+        src = "private def helper' := 1\ndef claim_1 : Prop := helper' = 1"
+        self.assertIsNone(lean_check._sanitize_private_for_inline(src, "exact Audit.A80.helper'"))
+        self.assertEqual(lean_check._sanitize_private_for_inline(src, "exact helper''"),
+                         src.removeprefix('private '))
+
     def test_strip_unused_proofs_keeps_def_deps_and_drops_attached_theorems(self):
         src = (
             'namespace Audit.A80\n'
