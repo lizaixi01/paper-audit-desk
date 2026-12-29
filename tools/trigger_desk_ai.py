@@ -7,8 +7,8 @@
 
 策略（幂等、防活锁）：
 - 先按本地 data/ 跑 ai_desk.plan(lane)：没有待办（shards == 0）直接跳过，不占 runner；
-- 再查该 workflow 最近 10 条 run：只要除当前 run（GITHUB_RUN_ID）之外已经有一条处于
-  queued / pending / waiting / requested 状态，就跳过（绝不顶掉已排队的下一轮）；
+- 再查该 workflow 最近 10 条 run。已有排队任务就跳过。只有主分支机器人首次触发后
+  长期停在 queued、没有任何 job 且两次核查都没有其他任务时，才允许正常唤醒。
 - 否则调用 GitHub REST API 触发一次 workflow_dispatch（ref=main）。
 
 任何网络或权限错误只打告警、返回 0，绝不拖垮上游的 record / expire job。
@@ -20,6 +20,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -30,6 +31,41 @@ WORKFLOWS = {
     'slow': 'desk-ai-slow.yml',
 }
 PENDING_STATUSES = {'queued', 'pending', 'waiting', 'requested'}
+EMPTY_QUEUE_GRACE = timedelta(minutes=20)
+
+
+def _empty_dispatch(call, repo, wf, ref, cur_id, runs, path):
+    """只核查唯一未启动的机器人请求。保留原 run，不发取消或重跑请求。"""
+    def outstanding(rows):
+        return [r for r in rows if str(r.get('id')) != cur_id and r.get('status') != 'completed']
+
+    other = outstanding(runs)
+    if len(other) != 1 or ref != 'main':
+        return None
+    r = other[0]
+    rid = r.get('id')
+    if (type(rid) is not int or rid < 1 or r.get('status') != 'queued'
+            or r.get('event') != 'workflow_dispatch' or r.get('run_attempt') != 1
+            or r.get('head_branch') != ref or r.get('path') != f'.github/workflows/{wf}'
+            or any((r.get(k) or {}).get('login') != 'github-actions[bot]'
+                   for k in ('actor', 'triggering_actor'))
+            or r.get('created_at') != r.get('updated_at')):
+        return None
+    try:
+        created = datetime.strptime(r['created_at'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        return None
+    if datetime.now(timezone.utc) - created < EMPTY_QUEUE_GRACE:
+        return None
+    jobs = call('GET', f'/repos/{repo}/actions/runs/{rid}/jobs?filter=all&per_page=1')
+    if jobs.get('total_count') != 0 or jobs.get('jobs') != []:
+        return None
+    # 查 job 期间可能已开始执行，或有人手动提交了新的任务。
+    again = outstanding(call('GET', path)['workflow_runs'])
+    if len(again) != 1 or any(again[0].get(k) != r.get(k) for k in
+                              ('id', 'run_attempt', 'status', 'updated_at', 'head_sha')):
+        return None
+    return rid
 
 
 def github_api(method, path, payload=None, token=None, timeout=15):
@@ -70,18 +106,23 @@ def maybe_dispatch(lane, repo=None, token=None, ref=None, current_run_id=None, a
                 'total': p.get('total', 0), 'shards': p.get('shards', 0)}
     call = api or (lambda method, path, payload=None: github_api(method, path, payload=payload, token=token))
     try:
-        res = call('GET', f'/repos/{repo}/actions/workflows/{wf}/runs?per_page=10')
-        runs = (res or {}).get('workflow_runs') or []
+        path = f'/repos/{repo}/actions/workflows/{wf}/runs?per_page=10'
+        runs = call('GET', path)['workflow_runs']
+        empty_id = None
         for r in runs:
             rid = str(r.get('id') or '')
             if cur_id and rid == cur_id:
                 continue
             if r.get('status') in PENDING_STATUSES:
+                empty_id = _empty_dispatch(call, repo, wf, ref, cur_id, runs, path)
+                if empty_id is not None:
+                    break
                 return {'lane': lane, 'workflow': wf, 'action': 'skip', 'reason': 'already_pending',
                         'pending_id': r.get('id'), 'pending_status': r.get('status'),
                         'total': p.get('total', 0), 'shards': p.get('shards', 0)}
         call('POST', f'/repos/{repo}/actions/workflows/{wf}/dispatches', {'ref': ref})
         return {'lane': lane, 'workflow': wf, 'action': 'dispatched',
+                **({'reason': 'empty_queue_timeout', 'empty_run_id': empty_id} if empty_id else {}),
                 'total': p.get('total', 0), 'shards': p.get('shards', 0)}
     except urllib.error.HTTPError as e:
         body = ''
