@@ -24,6 +24,7 @@ import io
 import json
 import os
 import re
+import secrets
 import socket
 import sys
 import threading
@@ -540,7 +541,8 @@ class MaxLeanClient:
         self._req_times = collections.deque()
         self._sid = None
         self._session_full = False
-        self._req_id = 0
+        # 多个独立进程共用公开端点。每个客户端从不同编号起步，保留 JSON 安全整数精度。
+        self._req_id = secrets.randbits(50) + (1 << 50)
         self._dead = False
         self._auth_error = ''
         self._cooldown_until = 0.0
@@ -769,7 +771,9 @@ class MaxLeanClient:
                     'clientInfo': CLIENT_INFO,
                 },
             }
-            _, sid, _ = self._raw_post(payload, sid=None, timeout=min(timeout, 30.0), deadline=deadline, phase='init')
+            reply, sid, _ = self._raw_post(payload, sid=None, timeout=min(timeout, 30.0), deadline=deadline, phase='init')
+            if reply != 'reply':
+                raise MaxLeanError('MaxLean 初始化回执无效')
             with self._lock:
                 self._sid = sid or ''
                 return self._sid
@@ -825,6 +829,8 @@ class MaxLeanClient:
         extra = ()
         try:
             outcome, body, retried = self._rpc(method, params, timeout, deadline, max_wait)
+            if outcome == 'invalid':
+                raise MaxLeanError('MaxLean 回执与请求不符或格式无效')
             if retried and outcome == 'reply':
                 extra = ('mcp_retry_recovered',)
             return body
@@ -868,7 +874,7 @@ class MaxLeanClient:
                         payload, sid=sid or None, timeout=timeout, deadline=deadline,
                         phase='direct' if direct else 'session')
                     with self._lock:
-                        if out_sid and not direct:
+                        if reply == 'reply' and out_sid and not direct:
                             self._sid = out_sid
                         self._consec_errors = 0
                     return reply, body, attempt > 0

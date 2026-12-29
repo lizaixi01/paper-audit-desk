@@ -92,13 +92,56 @@ class Outcomes(unittest.TestCase):
             self.assertEqual(summary(counts).get('retry_recovered', 0), recovered)
 
     def test_stale_or_error_reply_is_not_a_recovery(self):
-        for text, result in (('{"jsonrpc":"2.0","id":1,"result":{}}', 'invalid'),
-                             ('{"jsonrpc":"2.0","id":2,"result":{"isError":true}}', 'error_reply')):
-            c = self.client(Mock(side_effect=[_http_err(503), (200, {}, text)]))
+        for outcome in ('invalid', 'error_reply'):
+            ids = []
+            def send(url, data, headers, timeout):
+                ids.append(json.loads(data)['id'])
+                if len(ids) == 1:
+                    raise _http_err(503)
+                rid = ids[0] if outcome == 'invalid' else ids[1]
+                return 200, {}, json.dumps(dict(jsonrpc='2.0', id=rid, result=dict(isError=True)))
+            c = self.client(send)
             with patch.object(mcp.time, 'sleep'):
-                self.assertEqual(c.rpc('tools/call', {'name': 'lean_check'}), json.loads(text))
+                if outcome == 'invalid':
+                    with self.assertRaises(mcp.MaxLeanError):
+                        c.call_tool('lean_check')
+                else:
+                    self.assertTrue(c.call_tool('lean_check')['is_error'])
+            self.assertNotEqual(*ids)
             stats = self.check_counts(c, mcp_rpc=1, mcp_post=2, mcp_retry_recovered=0)
-            self.assertEqual(stats['mcp_rpc_' + result], 1)
+            self.assertEqual(stats['mcp_rpc_' + outcome], 1)
+
+    def test_stale_verified_reply_is_never_unwrapped_or_reused(self):
+        calls = []
+        def send(url, raw, headers, timeout):
+            req = json.loads(raw)
+            calls.append(req['id'])
+            body = dict(jsonrpc='2.0', id=calls[0],
+                        result=dict(structuredContent=dict(status='VERIFIED', text=PRIVATE)))
+            return 200, {}, json.dumps(body)
+        with patch.object(mcp.secrets, 'randbits', side_effect=[31, 43]):
+            a, b = self.client(send), self.client(send)
+        self.assertEqual(a.verify(code='import Mathlib')['status'], 'VERIFIED')
+        with self.assertRaises(mcp.MaxLeanError) as exc:
+            b.verify(code='import Mathlib')
+        self.assertNotIn(PRIVATE, str(exc.exception))
+        self.assertNotEqual(*calls)
+        self.assertTrue(all(0 < x < 2**53 for x in calls))
+        self.check_counts(b, mcp_rpc_invalid=1, mcp_post_direct_invalid=1, mcp_verify=0)
+
+    def test_invalid_session_replies_cannot_install_a_session_id(self):
+        for where in ('initialize', 'tools/call'):
+            def send(url, raw, headers, timeout):
+                req = json.loads(raw)
+                bad = req['method'] == where
+                rid = req['id'] + int(bad)
+                return 200, {'Mcp-Session-Id': PRIVATE if bad else 'valid'}, json.dumps(
+                    dict(jsonrpc='2.0', id=rid, result={}))
+            c = self.client(send)
+            with self.assertRaises(mcp.MaxLeanError):
+                c.workspace_open({'Main.lean': 'import Mathlib'})
+            self.assertEqual(c._sid, None if where == 'initialize' else 'valid')
+            self.check_counts(c, mcp_rpc_reply=0, mcp_workspace=0)
 
     def test_auth_errors_and_transport_failures_do_not_echo_text(self):
         for code, suffix in ((401, '401'), (403, '403'), (503, '503'), (409, 'http_other')):
@@ -175,7 +218,8 @@ class Outcomes(unittest.TestCase):
                      'data: {"jsonrpc":"2.0","method":"notifications/progress"}\n\n'):
             with self.subTest(text=text):
                 c = self.client(Mock(return_value=(200, {}, text)))
-                self.assertEqual(c.rpc('tools/call', {'name': 'lean_check'}), mcp.parse_mcp_body(text))
+                with self.assertRaises(mcp.MaxLeanError):
+                    c.rpc('tools/call', {'name': 'lean_check'})
                 counts = self.check_counts(c, mcp_rpc_invalid=1, mcp_post_direct_invalid=1,
                                            mcp_rpc_reply=0, mcp_post_direct_reply=0)
                 self.assertEqual(mcp.outcomes([{'calls': counts}])['status'], 'ok')

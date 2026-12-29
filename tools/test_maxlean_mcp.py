@@ -376,7 +376,7 @@ class TestMaxLeanClient(unittest.TestCase):
             seen.append(req['method'])
             if req['method'] == 'initialize':
                 raise _http_err(429, 'sub_principal_limit_exceeded', {'Retry-After': '120'})
-            return 200, {}, _mcp_tool_resp({'status': 'ok'})
+            return 200, {}, _mcp_tool_resp({'status': 'ok'}, req_id=req['id'])
         c = maxlean_mcp.MaxLeanClient(url=maxlean_mcp.DEFAULT_MCP_URL, api_key='', transport=send)
         with mock.patch.object(maxlean_mcp.time, 'time', return_value=1000):
             with self.assertRaises(maxlean_mcp.MaxLeanRateLimitError):
@@ -1088,6 +1088,72 @@ class TestLeanCheckMaxLeanBackend(unittest.TestCase):
             self.assertFalse(r_leak['ok'])
             self.assertEqual(len(seen_codes), before_n)
 
+    def test_plain_verification_needs_the_current_source_receipt(self):
+        client = mock.Mock()
+        client.verify.return_value = dict(status='VERIFIED', axioms=['propext'])
+        markers = []
+        sent = []
+        def respond(**kwargs):
+            source = client.verify.call_args.kwargs['code']
+            self.assertTrue(kwargs['code'].startswith(source))
+            self.assertEqual(kwargs['deadline'], 42)
+            self.assertIn('\nsection DeskSrc', source)
+            self.assertNotIn('checkNonVacuousEquiv', kwargs['code'])
+            sent.append(source)
+            markers.append(kwargs['code'].split('Lean.logInfo "')[-1].split('"')[0])
+            return dict(status='ok', error_count=0, errors=[], sorry_count=0,
+                        info_messages=[dict(message=markers[0])])
+        client.check.side_effect = respond
+        before = 'import Mathlib.Data.Nat.Basic\nimport Mathlib.Tactic\ndef n := 1\n'
+        after = before.replace(':= 1', ':= 2')
+        with mock.patch.object(maxlean_mcp, 'default_client', return_value=client):
+            self.assertTrue(lean_check._mcp_verify_code(before, deadline=42)[0])
+            ok, errors, fault, axioms = lean_check._mcp_verify_code(after, deadline=42)
+            self.assertFalse(ok)
+            self.assertTrue(fault)
+            self.assertEqual(axioms, [])
+            self.assertIn('源码', errors[0])
+            self.assertTrue(sent[0].startswith('import Mathlib.Data.Nat.Basic\nimport Mathlib.Tactic\nsection DeskSrc'))
+            self.assertNotEqual(markers[0], markers[1])
+            self.assertNotEqual(sent[0].splitlines()[2], sent[1].splitlines()[2])
+            self.assertEqual((client.verify.call_count, client.check.call_count), (2, 2))
+
+    def test_corrupt_or_contradictory_certification_never_starts_a_check(self):
+        client = mock.Mock()
+        timeout = 'Lean compilation timed out during verification:\ntimed out after 55093ms'
+        with mock.patch.object(maxlean_mcp, 'default_client', return_value=client):
+            for row in [
+                {}, dict(status='VERIFIED'), dict(status='VERIFIED', axioms={'thm': 'bad'}),
+                dict(status='VERIFIED', axioms=[], custom_axioms='bad'),
+                dict(status='VERIFIED', axioms=[], errors=['compiler error']),
+                dict(status='VERIFIED', axioms=[], error_count='invalid'),
+                dict(status='VERIFIED', axioms=[], sorry_count=-1),
+                dict(status='VERIFIED', axioms=[], error_count=False),
+                dict(status='INVALID', reason=timeout),
+            ]:
+                with self.subTest(row=row):
+                    client.verify.return_value = row
+                    ok, errors, fault, used = lean_check._mcp_verify_code('import Mathlib')
+                    self.assertEqual((ok, bool(errors), fault, used), (False, True, True, []))
+            client.verify.return_value = dict(status='INVALID', reason=timeout, error_count=1,
+                                              errors=[dict(message='unknown identifier')])
+            ok, errors, fault, used = lean_check._mcp_verify_code('import Mathlib')
+            self.assertEqual((ok, fault), (False, False))
+            self.assertIn('unknown identifier', errors[0])
+            client.check.assert_not_called()
+
+    def test_stale_receipt_does_not_write_a_formalisation(self):
+        client = mock.Mock()
+        client.verify.return_value = dict(status='VERIFIED', axioms=[])
+        client.check.return_value = dict(status='ok', error_count=0, sorry_count=0,
+                                         info_messages=[dict(message='DESK_SOURCE_DONE_earlier')])
+        with mock.patch.object(lean_check, '_mcp_checker_enabled', return_value=True), \
+                mock.patch.object(maxlean_mcp, 'default_client', return_value=client):
+            result = lean_check.check_formalisation('17', 'import Mathlib\ndef claim_1 : Prop := True\n', ['claim_1'])
+        self.assertFalse(result['ok'])
+        self.assertTrue(result['fault'])
+        self.assertFalse(lean_check.module_path('Audit.A17').exists())
+
     def test_strict_proof_and_nonvacuity_receipts_are_both_required(self):
         client = mock.Mock()
         client.verify.return_value = dict(status='VERIFIED', axioms=['propext'])
@@ -1104,6 +1170,8 @@ class TestLeanCheckMaxLeanBackend(unittest.TestCase):
             for extra, expected_ok, expected_fault in [
                 ({}, True, False), (dict(info_messages=[]), False, True),
                 (dict(status='timeout'), False, True), (dict(sorry_count=1), False, True),
+                (dict(error_count=False), False, True), (dict(errors={'message': 'bad'}), False, True),
+                (dict(info_messages=None), False, True), (dict(sorry_count=None), False, True),
                 (dict(error_count=1, errors=[dict(message='空洞等价（未使用前提）')]), False, False),
             ]:
                 client.check.side_effect = receipt
