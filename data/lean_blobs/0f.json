@@ -1707,6 +1707,30 @@
      "why": "尚未形式化末节的组合恒等式。"
     }
    ]
+  },
+  "A10800": {
+   "skipped": [
+    {
+     "label": "Theorem 2",
+     "why": "第 799–810 行另需在 M = K 时以 U 为采样图的傅里叶变换，定义对应图移位及截取的特征值矩阵。本稿只建模基与采样，未定义这项谱对应关系。"
+    },
+    {
+     "label": "Theorem 3",
+     "why": "第 833–838 行的一阶差分恒等式同时使用原图移位和采样图移位。当前 Lean 模型没有这两个算子与同一频谱的相容条件，不能只用恢复等式替代。"
+    },
+    {
+     "label": "Lemma 1",
+     "why": "第 1098–1110 行需要随机图、特征基选择与采样的概率模型。本稿未构造这些随机变量，且第 1107 行的概率上界与第 1126 行使用的概率方向需要单独核对。"
+    },
+    {
+     "label": "Theorem 4",
+     "why": "第 1120–1123 行要求随机图下复向量空间的高概率框架界。本稿未建模该概率事件及框架不等式，确定性的满列秩条件本身不给出这两个数值界。"
+    },
+    {
+     "label": "Corollary 1",
+     "why": "第 1212–1221 行仅以 M ≥ K 为条件。第 669 行允许序列重复取样，第 1210 行的 Vandermonde 论证需要足够多的互异行，不能在 Lean 中擅加互异条件或沿用满秩前提。"
+    }
+   ]
   }
  },
  "claims": {
@@ -4439,7 +4463,7 @@
     ],
     "mcp_stuck": {
      "key": "7cc8090d105ad6e1f594c630dbc23093f99ff7da1aef29288f9f6e136507d6f7",
-     "at": "2026-12-29T10:00:25Z"
+     "at": "2026-12-29T14:04:03Z"
     },
     "lsp_stuck": {
      "key": "c49f0121e07a2b44769677b3a18d11f295fb152a59bab9d5c77b435b3b991f98",
@@ -4495,7 +4519,7 @@
     ],
     "mcp_stuck": {
      "key": "97d71771eeff5167404078cf8dbb45b23a802386d654be7f672fe3946be5fce1",
-     "at": "2026-12-29T10:00:26Z"
+     "at": "2026-12-29T14:04:02Z"
     }
    }
   },
@@ -54879,6 +54903,24 @@
   },
   "A10265s21.claim_1": {
    "original": "Here $t$ is the time it takes for $u$ to travel from $u_0$ to $u_f$. If we assume a small initial condition $u_0=\\epsilon$, and ask when $u_f$ is within $\\epsilon$ of the fixed point $s$, i.e.~$u_f=s-\\epsilon$, then the learning timescale in the limit $\\epsilon\\rightarrow 0$ is $t = \\tau/s\\ln\\left(s/\\epsilon\\right)=O(\\tau/s)$ (with a weak logarithmic dependence on the cutoff). This yields a key result: the timescale of learning of each input-output mode $\\alpha$ of the correlation matrix $\\sio$ is inversely proportional to the correlation strength $s_\\alpha$ of the mode. Thus the stronger an input-output relationship, the quicker it is learned."
+  },
+  "A10800.claim_1": {
+   "original": "\\begin{myThm}\n  \\label{thm:GPR}\n  Let $\\Psi$ satisfy\n  \\begin{equation}\n  \\nonumber\n  \\label{eq:Assumption}\n    {\\rm rank}( \\Psi \\Vm_{(K)}) = K,\n  \\end{equation}\n  where $\\Vm_{(K)} \\in \\R^{N \\times K}$ denotes the first $K$ columns of $\\Vm$. For all $\\x \\in \\BL_K(\\Vm^{-1})$, perfect recovery, $\\x = \\Phi \\Psi \\x$, is achieved by choosing \n  \\begin{equation}\n  \\nonumber\n  \\label{eq:interpolation}\n  \\Phi = \\Vm_{(K)} \\Um,\n  \\end{equation}\nwith $\\Um \\Psi\n  \\Vm_{(K)}$ a $K \\times K$ identity matrix.\n\\end{myThm}",
+   "plain": "对任意有序可逆复基 V 和长度 M 的采样序列，若采样矩阵 Ψ 作用于前 K 列所得矩阵满列秩，则它有左逆。任取这样的左逆 U，令 Φ = V_(K)U，即可对所有带宽至多 K 的图信号精确恢复 x = ΦΨx。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10800,
+    "at": "2026-12-29T14:06:07Z",
+    "module": "Audit.A10800",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
