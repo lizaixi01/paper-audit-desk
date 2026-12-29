@@ -3550,6 +3550,8 @@ def user_progress(s, leases, titles, credit_rows, duties=None):
             continue
         k = str(r.get('user', '')).lower()
         points[k] = points.get(k, 0) + (r.get('points') or 0)
+    # 同一轮进度使用同一份命题快照。复核要看原作者的新版，不能按复核人过滤。
+    replaced = superseded_claims(s) if users else {}
     out = {}
     for key, user in sorted(users.items()):
         try:
@@ -3585,7 +3587,7 @@ def user_progress(s, leases, titles, credit_rows, duties=None):
                 p['rows'].append(row)
         plist = []
         mine_duties = []   # 派给他的复核（还没交）和交了第二版、等他证等价的：网页「我的进度」最上面单列
-        for r in desk.duty_rows(s, duties, user):
+        for r in desk.duty_rows(s, duties, user, replaced=replaced):
             orig = s['claims'].get(r.get('of') or r['claim']) or {}
             row = dict(id=r['claim'], k=r['status'], paper=r.get('paper') or orig.get('paper') or '',
                        title=str(titles.get(r.get('paper') or orig.get('paper')) or '')[:160], next=r['next'], say=r['message'])
