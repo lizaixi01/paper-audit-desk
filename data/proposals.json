@@ -18247,12 +18247,23 @@
   "title": "The large learning rate phase of deep learning: the catapult mechanism",
   "year": 2020,
   "field": "stat.ML",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "The choice of initial learning rate can have a profound effect on the performance of deep networks. We present a class of neural networks with solvable training dynamics, and confirm their predictions empirically in practical deep learning settings. The networks exhibit sharply distinct behaviors at small and large learning rates. The two regimes are separated by a phase transition. In the small learning rate phase, training can be understood using the existing theory of infinitely wide neural networks. At large learning rates the model captures qualitatively distinct phenomena, including the convergence of gradient descent dynamics to flatter minima. One key prediction of our model is a narrow range of large, stable learning rates. We find good agreement between our model's predictions and training dynamics in realistic deep learning settings. Furthermore, we find that the optimal performance in such settings is often found in the large learning rate phase. We believe our results shed light on characteristics of models trained at different learning rates. In particular, they fill a gap between existing wide neural network theory, and the nonlinear, large learning rate, training dynamics relevant to practice.",
   "note": "原登记 #10490 因 arXiv 429 未成功。建议核对 [arXiv 2003.02218v1 第 4 页第 2.1 节](https://arxiv.org/pdf/2003.02218v1#page=4)中支撑学习率分区的有限宽度精确动力学。单样本 $x=1,y=0$，宽度 $n>0$，$f=v^\\top u/\\sqrt n$，$\\lambda=(\\|v\\|_2^2+\\|u\\|_2^2)/n$。从式 (4) 的梯度更新推导式 (6)(7) 的两个恒等式，保留 $\\eta^2 f_t^2/n$ 修正项和 $\\eta\\lambda_t-4$。只审计可解模型的数学结论，经验曲线和忽略高阶项的近似请分开判断。",
   "user": "lizaixi01",
   "issue": 10690,
-  "at": "2026-12-29T05:33:14Z"
+  "at": "2026-12-29T05:33:14Z",
+  "tries": 1,
+  "why": "命题仅用有限和、实平方根与序列收敛；两个递推由梯度更新直接展开得到，且 ηλ_0<4 使 λ_t 单调不增、其下降量可求和，从而 f_t²→0，可在 Mathlib 自包含表达。",
+  "claim": "对任意有限宽度 n>0 和满足梯度更新的参数序列，f、λ 精确满足 f_{t+1}=(1−ηλ_t+η²f_t²/n)f_t 与 λ_{t+1}=λ_t+(ηf_t²/n)(ηλ_t−4)；当 2<ηλ_0<4 时 λ_t 单调不增且 f_t²/2→0。",
+  "mathlib": [
+   "Real.sqrt",
+   "Finset.sum",
+   "Antitone",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds"
+  ],
+  "decided_at": "2026-12-29T05:49:34Z"
  }
 ]
