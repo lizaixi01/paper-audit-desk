@@ -30,7 +30,9 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       mathlib: ${{ steps.plan.outputs.mathlib }}
     steps:
+      # 拉取仓库连续 60 秒不足 1 KiB/s 时，让 checkout 在 5 分钟内有时间重试。
       - uses: actions/checkout@v4
+        env: { GIT_HTTP_LOW_SPEED_LIMIT: '1024', GIT_HTTP_LOW_SPEED_TIME: '60' }
         with: { ref: main, persist-credentials: false }
       - id: plan
         env:
@@ -62,6 +64,7 @@ jobs:
         shard: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
+        env: { GIT_HTTP_LOW_SPEED_LIMIT: '1024', GIT_HTTP_LOW_SPEED_TIME: '60' }
         with: { ref: main, persist-credentials: false }
       - uses: ./.github/actions/lean-sandbox
         with: { lean: 'false' }
@@ -124,6 +127,7 @@ jobs:
     steps:
       # 写入基于最新 main，直接拉取主分支。提交前仍会再同步并核对。
       - uses: actions/checkout@v4
+        env: { GIT_HTTP_LOW_SPEED_LIMIT: '1024', GIT_HTTP_LOW_SPEED_TIME: '60' }
         with: { ref: refs/heads/main }
       - uses: actions/download-artifact@v4
         continue-on-error: true
@@ -150,6 +154,7 @@ jobs:
     steps:
       # 写入基于最新 main，直接拉取主分支。提交前仍会再同步并核对。
       - uses: actions/checkout@v4
+        env: { GIT_HTTP_LOW_SPEED_LIMIT: '1024', GIT_HTTP_LOW_SPEED_TIME: '60' }
         with: { ref: refs/heads/main }
       - uses: ./.github/actions/commit-and-reply
         env:
