@@ -1576,10 +1576,9 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2026-12-29T06:53:31Z",
+  "last_checked": "2026-12-29T06:58:57Z",
   "pdf_failures": [
-   404,
-   202
+   502
   ]
  },
  {
@@ -1598,7 +1597,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2026-12-29T06:53:32Z",
+  "last_checked": "2026-12-29T06:58:58Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1619,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2026-12-29T06:53:32Z",
+  "last_checked": "2026-12-29T06:58:59Z",
   "pdf_failures": [
    403
   ]
@@ -18269,7 +18268,7 @@
  {
   "id": "1501.04585",
   "title": "Multiplicative functions in short intervals",
-  "status": "pending",
+  "status": "accepted",
   "note": "建议审计 [arXiv 1501.04585v4 第 1–2 页定理 1](https://arxiv.org/pdf/1501.04585v4#page=1)。对取值在 $[-1,1]$ 的积性函数，短区间与长区间的平均之差有显式界。请按原文保留闭区间、$2\\le h\\le X$、$\\delta>0$、常数 $C'=20000$ 和例外整数个数上界中的三个指数。",
   "user": "lizaixi01",
   "issue": 10693,
@@ -18278,7 +18277,19 @@
   "year": 2015,
   "field": "math.NT",
   "topic": "nt",
-  "abstract": "We introduce a general result relating \"short averages\" of a multiplicative function to \"long averages\" which are well understood. This result has several consequences. First, for the Möbius function we show that there are cancellations in the sum of $μ(n)$ in almost all intervals of the form $[x, x + ψ(x)]$ with $ψ(x) \\rightarrow \\infty$ arbitrarily slowly. This goes beyond what was previously known conditionally on the Density Hypothesis or the stronger Riemann Hypothesis. Second, we settle the long-standing conjecture on the existence of $x^ε$-smooth numbers in intervals of the form $[x, x + c(\\varepsilon) \\sqrt{x}]$, recovering unconditionally a conditional (on the Riemann Hypothesis) result of Soundararajan. Third, we show that the mean-value of $λ(n)λ(n+1)$, with $λ(n)$ Liouville's function, is non-trivially bounded in absolute value by $1 - δ$ for some $δ> 0$. This settles an old folklore conjecture and constitutes progress towards Chowla's conjecture. Fourth, we show that a (general) real-valued multiplicative function $f$ has a positive proportion of sign changes if and only if $f$ is negative on at least one integer and non-zero on a positive proportion of the integers. This improves on many previous works, and is new already in the case of the Möbius function. We also obtain some additional results on smooth numbers in almost all intervals, and sign changes of multiplicative functions in all intervals of square-root length."
+  "tries": 1,
+  "why": "这是严格证明的显式例外集计数不等式；对象仅为积性函数、有限区间和、实对数与实幂，Mathlib已有足够定义，候选固定C'=20000并保留闭区间、2≤h≤X、δ>0及三个指数，f(0)不影响正区间求和。",
+  "claim": "对任意取值于[-1,1]的积性函数f及2≤h≤X、δ>0，除至多 C X((log h)^{1/3}/(δ^2 h^{δ/25})+1/(δ^2(log X)^{1/50})) 个整数x∈[X,2X]外，短区间均值与长区间均值之差的绝对值不超过δ+20000·log log h/log h，其中C>1为绝对常数。",
+  "mathlib": [
+   "Nat.Coprime",
+   "Real.log",
+   "Real.rpow",
+   "Finset.Icc",
+   "Finset.card",
+   "Finset.filter",
+   "Nat.ceil"
+  ],
+  "decided_at": "2026-12-29T06:56:19Z"
  },
  {
   "id": "1603.06518",
@@ -18297,7 +18308,7 @@
  {
   "id": "0706.3707",
   "title": "Comparing powers and symbolic powers of ideals",
-  "status": "pending",
+  "status": "accepted",
   "note": "建议审计 [arXiv 0706.3707v2 第 4 页定理 1.2.1(a)](https://arxiv.org/pdf/0706.3707v2#page=4)。在代数闭域上的齐次坐标环中，非零真齐次理想满足 $\\alpha(I)/\\gamma(I)\\le\\rho(I)$。请按原文用避开所有关联素理想的乘法集定义符号幂，保留极限、正性和不包含时的比值上确界。此项无需零维假设。",
   "user": "lizaixi01",
   "issue": 10695,
@@ -18306,7 +18317,22 @@
   "year": 2007,
   "field": "math.AG",
   "topic": "nt",
-  "abstract": "We develop tools to study the problem of containment of symbolic powers $I^{(m)}$ in powers $I^r$ for a homogeneous ideal $I$ in a polynomial ring $k[{\\bf P}^N]$ in $N+1$ variables over an algebraically closed field $k$. We obtain results on the structure of the set of pairs $(r,m)$ such that $I^{(m)}\\subseteq I^r$. As corollaries, we show that $I^2$ contains $I^{(3)}$ whenever $S$ is a finite generic set of points in ${\\bf P}^2$ (thereby giving a partial answer to a question of Huneke), and we show that the containment theorems of Ein-Lazarsfeld-Smith and Hochster-Huneke are optimal for every fixed dimension and codimension."
+  "tries": 1,
+  "why": "多项式环、齐次分量、关联素理想、序列极限与上确界均为 Mathlib 已有对象；符号幂可用避开所有关联素理想的元素局部化在数行内写出，候选框架与原文定理一致，无需概形、上同调或零维假设。",
+  "claim": "设 k 为代数闭域，I 为 k[x_0,…,x_N] 的非零真齐次理想；以避开所有关联素理想的乘法集局部化定义符号幂 I^(m)，令 α(I) 为 I 中非零元的最小总次数、γ=lim_{m→∞}α(I^(m))/m、ρ=sup{m/r:I^(m)⊄I^r}，则 γ>0 且 α(I)/γ≤ρ。",
+  "mathlib": [
+   "MvPolynomial",
+   "MvPolynomial.totalDegree",
+   "MvPolynomial.homogeneousComponent",
+   "Ideal",
+   "associatedPrimes",
+   "IsAlgClosed",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "IsLUB"
+  ],
+  "decided_at": "2026-12-29T06:56:19Z"
  },
  {
   "id": "1207.0149",
@@ -18321,5 +18347,35 @@
   "field": "math.AT",
   "topic": "other",
   "abstract": "For every $k \\ge 1$, the $k$th cohomology group $H^k(X, \\Q)$ of the random flag complex $X \\sim X(n,p)$ passes through two phase transitions: one where it appears, and one where it vanishes. We describe the vanishing threshold and show that it is sharp. Using the same spectral methods, we also find a sharp threshold for the fundamental group $π_1(X)$ to have Kazhdan's property (T). Combining with earlier results, we obtain as a corollary that for every $k \\ge 3$ there is a regime in which the random flag complex is rationally homotopy equivalent to a bouquet of $k$-dimensional spheres."
+ },
+ {
+  "id": "0808.3189",
+  "title": "",
+  "status": "waiting_metadata",
+  "metadata_retry_at": "2026-12-29T07:20:51Z",
+  "note": "建议审计 [arXiv 0808.3189v2 第 14 页定理 2.10](https://arxiv.org/pdf/0808.3189v2#page=14)。对约化含幺交换环，核对湮灭理想图可有限着色、团大小有统一有限界、不存在无限团、极小素理想只有有限多个这四项等价。顶点必须非零，两不同顶点相邻当且仅当理想乘积为零。",
+  "user": "lizaixi01",
+  "issue": 10699,
+  "at": "2026-12-29T07:05:51Z"
+ },
+ {
+  "id": "0808.3187",
+  "title": "",
+  "status": "waiting_metadata",
+  "metadata_retry_at": "2026-12-29T07:20:51Z",
+  "note": "建议审计 [arXiv 0808.3187v2 第 3 页定理 1.1](https://arxiv.org/pdf/0808.3187v2#page=3)。在非整环的含幺交换环上，以有非零湮灭理想的非零理想为顶点。核对顶点的升链条件与环的 Noether 性等价、降链条件与 Artin 性等价。链按理想包含关系排序，不按图中的邻接关系排序。",
+  "user": "lizaixi01",
+  "issue": 10698,
+  "at": "2026-12-29T07:05:56Z"
+ },
+ {
+  "id": "math/0411514",
+  "title": "",
+  "status": "waiting_metadata",
+  "metadata_retry_at": "2026-12-29T07:20:51Z",
+  "note": "建议审计 [arXiv math/0411514v3 第 1–2 页定理 1.1](https://arxiv.org/pdf/math/0411514v3#page=2)。系数环是交换 Noether 环，变量集可为任意无限集。请核对置换不变理想能否由有限个多项式的全部变量置换像生成。注意有限的是轨道代表个数，理想本身未必能由有限个多项式直接生成。",
+  "user": "lizaixi01",
+  "issue": 10700,
+  "at": "2026-12-29T07:06:05Z"
  }
 ]
