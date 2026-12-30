@@ -3307,6 +3307,52 @@ This particular printed bound.
             check.assert_called_once()
             fidelity.assert_called_once()
 
+    def test_agy_draft_binds_source_and_writer_without_adding_a_voter(self):
+        import desk_draft
+        c = self.s['claims']['A10.claim_1']
+        paper = ai_desk.paper_source(c['paper'], 'v1', lambda url: PAPER)
+        prompt = desk_draft.prompt(self.s, c, paper, 'agy')
+        self.assertNotIn('SECRET_ORIGINAL', prompt)
+        self.assertIn(desk_draft.OFFLINE_GUIDE, prompt)
+        self.assertNotIn('agy', ai_desk.PROVIDERS)
+        row = desk_draft.encode(self.s, c, paper, 'agy', self.GOOD)
+        self.assertEqual(row['model'], 'gemini-4-hydrogen-xhigh')
+        with mock.patch.object(lean_desk, 'load_duties', return_value={}):
+            with mock.patch.dict(os.environ, {desk_draft.VARIABLE: desk_draft.pack([row])}):
+                self.assertEqual(desk_draft.lookup(self.s, c, paper), row)
+                self.assertIsNone(desk_draft.lookup(self.s, c, paper + 'changed'))
+            for change in (dict(model='other'), dict(provider='codebuddy'), dict(text=self.BAD)):
+                with self.subTest(fields=list(change)), mock.patch.dict(
+                        os.environ, {desk_draft.VARIABLE: desk_draft.pack([dict(row, **change)])}):
+                    self.assertIsNone(desk_draft.lookup(self.s, c, paper))
+
+    def test_agy_second_rechecks_lean_and_excludes_google_from_fidelity(self):
+        import desk_draft
+        c = self.s['claims']['A10.claim_1']
+        paper = ai_desk.paper_source(c['paper'], 'v1', lambda url: PAPER)
+        row = desk_draft.encode(self.s, c, paper, 'agy', self.GOOD)
+        with (mock.patch.dict(os.environ, {desk_draft.VARIABLE: desk_draft.pack([row])}),
+              mock.patch.object(lean_desk, 'load_duties', return_value={}),
+              mock.patch.object(ai_desk, 'retry_chain', side_effect=AssertionError('duplicate')),
+              mock.patch.object(ai_desk, 'fidelity', return_value='') as fidelity,
+              mock.patch.object(ai_desk, '_run_equiv', return_value={'ok': False}) as equiv,
+              mock.patch.dict(ai_desk.CALLS, {}, clear=True)):
+            check = mock.Mock(side_effect=self.check)
+            result = ai_desk.second(self.s, c['id'], fetch=lambda url: PAPER, check=check)
+        check.assert_called_once()
+        equiv.assert_called_once()
+        self.assertTrue(result['ok'])
+        self.assertFalse(result['equiv']['ok'])
+        writer = dict(provider='agy', model=row['model'])
+        self.assertEqual(result['draft_writer'], writer)
+        fidelity.assert_called_once()
+        self.assertEqual(fidelity.call_args.args[-1], writer)
+        with (mock.patch.object(ai_desk, '_free_rotation', return_value=['other_google', 'other']),
+              mock.patch.object(ai_desk, 'configured', return_value=False),
+              mock.patch.object(ai_desk, 'provider_model',
+                                side_effect={'other_google': 'google/gemini-3', 'other': 'qwen3'}.get)):
+            self.assertEqual(ai_desk._second_candidates(writer)[1], ['other'])
+
     def test_local_draft_is_not_a_vote_and_needs_real_checks(self):
         import desk_draft
         c = self.s['claims']['A10.claim_1']
