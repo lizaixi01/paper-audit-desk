@@ -21,7 +21,6 @@ import sys
 if __name__ == '__main__' and sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import desk_peer
 import desk_screen
 
 
@@ -82,7 +81,8 @@ def _check_screen(row):
         raise ValueError('初筛 issue 必须是正整数')
     if not _nonempty(row['key']) or not re.fullmatch('[0-9a-f]{64}', row['key']):
         raise ValueError('初筛 key 格式错误')
-    if row['provider'] != desk_peer.PROVIDER or row['model'] != desk_peer.MODEL:
+    if (not _nonempty(row['provider']) or row['provider'] not in desk_screen.SCREENERS
+            or row['model'] != desk_screen.SCREENERS[row['provider']]):
         raise ValueError('初筛渠道或模型与当前格式不符')
     reply = row['reply']
     if type(reply) is not dict or reply.get('formalisable') is not True:

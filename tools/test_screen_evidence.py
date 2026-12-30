@@ -42,6 +42,16 @@ def screen(issue=1, paper=PAPER, prompt='核对结论'):
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_agy_evidence_requires_an_exact_provider_and_model_pair(self):
+        p = dict(issue=1, id=PAPER, status='pending')
+        row = desk_screen.encode(p, '核对结论', self.row['reply'], provider='agy')
+        receipt = evidence.build(row, VERSION, SOURCE, self.quotes)
+        self.assertEqual(receipt['screen_sha256'], desk_screen.digest(row))
+        for invalid in (dict(row, provider='codebuddy'), dict(row, model=self.row['model']),
+                        dict(row, provider=[]), dict(row, provider='other', model=None)):
+            with self.assertRaises(ValueError):
+                evidence.build(invalid, VERSION, SOURCE, self.quotes)
+
     def setUp(self):
         self.row = screen()
         self.quotes = [PREMISE, CONCLUSION]

@@ -233,6 +233,8 @@ GitHub Actions 的临时机器运行官方 Codex CLI。每篇论文有独立目�
 
 **在本机分担推荐初筛。** 管理员用 `python3 tools/desk_screen.py list` 查看已到重试时间的推荐。用 `python3 tools/desk_screen.py review 123 --out /tmp/desk-123.json` 对单篇调用本机已登录的 CodeBuddy，改用 `check` 可复查且不会再次调用模型。结果为 `ready` 后，把核实过的单篇 JSON 对象组成数组，连同还没处理的条目一起保存到仓库变量 `DESK_AI_SCREEN_REVIEWS`。不要放账号、密钥、论文全文或会话日志。只有主分支的快车道读取这个变量。它会核对推荐编号、内容、重试状态、模型、提示词和 Mathlib 名称，写回时再次检查推荐是否变化。原有方向限制、每轮上限和入池条件照常生效。处理完可移除对应条目。
 
+**用 Gemini 初筛。** 明确选择时，在上述 `review` 命令中加 `--provider agy`。它会在本机临时目录调用已登录的 agy，使用 `gemini-4-hydrogen-xhigh`。只给公开材料使用。先核对原文、适用条件和 Mathlib 声明，再按上面的办法提交。会话里有额外输入、工具调用、模型变化、断流或结束回复与流式内容不一致时，程序会停止。输出旁的 `.agy-stream` 只供在本机核查，请留在仓库外。遇到中断，不要换模型、换路径或删除记录重抽。已有答复用 `check` 核对，故障顺延用 `recheck`，两者都沿用原渠道。线上分别记录 `agy_screen` 和 `codebuddy_screen`，都不提供裁判票。
+
 如果线上渠道故障，给 `list`、`review` 或 `check` 加 `--prepare` 可以提前核对。状态 `prepared` 表示要等原排期，线上仍只从到期队列读取。保留当时的完整 Git 提交编号和原答文件。如果审核期间仅因渠道故障再次顺延，可执行 `python3 tools/desk_screen.py recheck 123 --prepare --previous /tmp/desk-123.json --at <原提交的40位编号> --out /tmp/desk-123-new.json`。它会比对两份推荐和原答，再核实 Mathlib。不会重新抽答案。资料、模型、提示词或实质重试次数有变化就不能沿用原答。确认内容符合原文后，再由管理员更新变量。
 
 **摘要说不清时补原文。** 推荐仍在排队、初次回复尚未采用时，可以补充有版本的公开原文摘录和不超过 30 行的 Lean 陈述。只补能澄清具体疑点的新材料。保留原答，先核对前提、量词、边界和原文版本。候选包含 `def claim_1 : Prop := …`，不得含私密内容。
@@ -243,7 +245,7 @@ python3 tools/desk_screen.py review 123 --previous /tmp/desk-123.json \
   --statement /tmp/claim.lean --out /tmp/desk-123-source.json
 ```
 
-工具先在本机逐段定位，再用 MaxLean 检查公开陈述。编译成功只说明命题能写出来。CodeBuddy 收到原推荐、摘录和陈述，看不到初次意见。同一原答旁的 `.source-request` 文件记录请求和输出位置，遇到中断先查原结果。改用 `check` 并保留材料参数可离线复查。按原流程提交一份经核对的结果，原答和复查同时提交时两份都不采用。线上核对输入和摘要，原文真实性仍须管理员确认。复查不提供裁判票或证明分。
+工具先在本机逐段定位，再用 MaxLean 检查公开陈述。编译成功只说明命题能写出来。所选的初筛模型收到原推荐、摘录和陈述，看不到初次意见。同一原答旁的 `.source-request` 文件记录请求和输出位置，遇到中断先查原结果。改用 `check` 并保留材料参数可离线复查。按原流程提交一份经核对的结果，原答和复查同时提交时两份都不采用。线上核对输入和摘要，原文真实性仍须管理员确认。复查不提供裁判票或证明分。
 
 **MaxLean 连接中断时**，默认暂停这条复查。管理员已按仓库要求配置断网、隔离且不含密钥的 `LEAN_SANDBOX` 和对应版本的 Lean、Mathlib 时，可在上面的 `review` 命令中加 `--sandbox-on-transport-error`。请勿将普通命令当作沙箱。工具仍先请求 MaxLean。仅当首次独立直连出现网络错误时，才在沙箱里编译这份陈述，检查 `claim_1` 的类型和公理。缺少配置、限流、认证失败、回复无效或编译未通过都会停在模型调用之前。新请求的本机回执与命令输出用 `statement_checker` 标明本次使用的 `maxlean` 或 `lean_sandbox`。两种路径共用同一份防重复记录。
 

@@ -4903,10 +4903,11 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     def screen_one(p):
         _TLS.deadline = deadline
         try:
-            saved = staged_screens.get(p.get('issue'))
-            if saved is not None:
+            staged = staged_screens.get(p.get('issue'))
+            if staged is not None:
+                saved, counter = staged
                 with CALLS_LOCK:
-                    CALLS['codebuddy_screen'] = CALLS.get('codebuddy_screen', 0) + 1
+                    CALLS[counter] = CALLS.get(counter, 0) + 1
                 return dict(saved, issue=p['issue'], screen_input_key=desk_screen.digest(p))
             if ask is None and not any(
                     configured(k) and k not in DEAD for k in ('free', 'strong', 'peer', 'step')):
@@ -4942,14 +4943,15 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     init_forms, _, init_judges, *_ = todo(s)
     init_screens = screens() if fast else []
     staged_screens = {}
-    cached = desk_screen.ready(init_screens, screen_prompt) if ask is None else {}
+    cached = desk_screen.ready_rows(init_screens, screen_prompt) if ask is None else {}
     if cached and (names := mathlib_names()):
         for p in init_screens:
-            reply = cached.get(p.get('issue'))
-            if reply is not None:
+            row = cached.get(p.get('issue'))
+            if row is not None:
+                reply = row['reply']
                 checked = screen(p, names=names, saved=reply)
                 if checked['ok'] == reply['formalisable']:
-                    staged_screens[p['issue']] = checked
+                    staged_screens[p['issue']] = (checked, row['provider'] + '_screen')
     # 仅预审通过本地核对的推荐可以提前。至少一半位置按原顺序选取，分片前统一排好。
     ready = [p for p in init_screens if p.get('issue') in staged_screens][:limits['screen'] // 2]
     selected = {p['issue'] for p in ready}
