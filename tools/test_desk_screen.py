@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import time
 import unittest
@@ -246,6 +247,143 @@ class PreparedScreens(unittest.TestCase):
             self.assertFalse(interrupted.exists())
             self.assertEqual(run.call_count, 2)
             other.assert_not_called()
+
+    def preflight(self):
+        return dict(event='result', result=dict(
+            conversation_id='', status='ERROR', response='', duration_seconds=21.2, num_turns=0,
+            usage=dict(input_tokens=0, output_tokens=0, thinking_tokens=0, cache_read_tokens=0, total_tokens=0),
+            error='Eligibility check failed: Get "https://www.googleapis.com/oauth2/v2/userinfo": EOF',
+            finished_reason='error'))
+
+    def fail_preflight(self, args, **kwargs):
+        kwargs['stdout'].write(json.dumps(self.preflight()).encode())
+        raise subprocess.CalledProcessError(1, args)
+
+    def test_preflight_only_accepts_single_unambiguous_zero_usage_error(self):
+        event = self.preflight()
+        result = event['result']
+        raw = json.dumps(event)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'stream'
+            path.write_text(raw)
+            key = screen._preflight_key(path, ['original'])
+            self.assertNotEqual(key, screen._preflight_key(path, ['changed']))
+            other = 'Eligibility check failed: Post "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist": EOF'
+            path.write_text(json.dumps(dict(event, result=dict(result, error=other))))
+            self.assertNotEqual(key, screen._preflight_key(path, ['original']))
+            bad = ['', 'null', '{}', raw + '\n' + raw, raw[:-1], '{"event":"init"}\n' + raw,
+                   raw.replace('"num_turns": 0', '"num_turns": 1, "num_turns": 0'),
+                   json.dumps(dict(event, extra=1))]
+            for change in (dict(num_turns=False), dict(num_turns=1), dict(duration_seconds=-1),
+                           dict(status='SUCCESS'), dict(conversation_id='one'), dict(finished_reason='timeout'),
+                           dict(response='partial'), dict(denied_actions=['shell']), dict(usage={}),
+                           dict(error='Eligibility check failed: HTTP 429'), dict(error='EOF'),
+                           dict(error=other + ' quota exceeded'), dict(error='User location is not supported')):
+                bad.append(json.dumps(dict(event, result=dict(result, **change))))
+            for k in result['usage']:
+                for n in (1, False, 0.0):
+                    usage = dict(result['usage'], **{k: n})
+                    bad.append(json.dumps(dict(event, result=dict(result, usage=usage))))
+            for data in bad:
+                path.write_text(data)
+                with self.subTest(stream=data), self.assertRaises(ValueError):
+                    screen._preflight_key(path, ['original'])
+
+    def test_preflight_retry_is_explicit_bound_and_exclusive_even_if_it_also_fails(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print'), \
+                patch.object(screen.desk_peer, 'request_codebuddy') as other, \
+                patch.object(screen.subprocess, 'run', side_effect=self.fail_preflight) as send:
+            out = Path(tmp) / 'first'
+            args = ['review', '5', '--out', str(out), '--provider', 'agy']
+            retry = [*args, '--retry-preflight']
+            self.assertEqual(screen.main(retry), 2)
+            send.assert_not_called()
+            self.assertEqual(screen.main(args), 2)
+            record = Path(tmp) / 'first.agy-stream'
+            receipt = Path(tmp) / 'first.agy-preflight'
+            self.assertEqual(receipt.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(record.stat().st_mode & 0o777, 0o600)
+            raw = record.read_bytes()
+            self.assertEqual(screen.main(args), 2)
+            self.assertEqual(screen.main(args[:-2]), 2)
+            self.assertEqual(screen.main(['check', *args[1:-2]]), 2)
+            self.assertEqual(screen.main(['review', '4', *retry[2:]]), 2)
+            with patch.dict(self.p, {'outages': 1}), self.subTest('proposal'):
+                self.assertEqual(screen.main(retry), 2)
+            with patch.dict(screen.SCREENERS, {'agy': 'changed'}), self.subTest('model'):
+                self.assertEqual(screen.main(retry), 2)
+            with patch.object(screen, 'FORMAT', 'new instruction'):
+                self.assertEqual(screen.main(retry), 2)
+            record.write_bytes(raw + b'\n')
+            self.assertEqual(screen.main(retry), 2)
+            record.write_bytes(raw)
+            link = Path(tmp) / 'hard-link'
+            os.link(record, link)
+            self.assertEqual(screen.main(retry), 2)
+            link.unlink()
+            out.symlink_to(link)
+            self.assertEqual(screen.main(retry), 2)
+            out.unlink()
+            send.assert_called_once()
+            self.assertEqual(screen.main(retry), 2)
+            self.assertEqual(screen.main(retry), 2)
+            self.assertEqual(send.call_count, 2)
+            self.assertEqual(record.read_bytes(), raw)
+            self.assertEqual((Path(tmp) / 'first.agy-retry-stream').read_bytes(), raw)
+            other.assert_not_called()
+
+    def test_ambiguous_exit_and_legacy_stream_do_not_authorize_retry(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print'), \
+                patch.object(screen.subprocess, 'run') as send:
+            for i, exc in enumerate((subprocess.TimeoutExpired('agy', 930), subprocess.CalledProcessError(-15, 'agy'),
+                                     None)):
+                def attempt(args, **kwargs):
+                    kwargs['stdout'].write(json.dumps(self.preflight()).encode())
+                    if exc:
+                        raise exc
+                send.side_effect = attempt
+                args = ['review', '5', '--out', str(Path(tmp) / str(i)), '--provider', 'agy']
+                self.assertEqual(screen.main(args), 2)
+                self.assertEqual(screen.main([*args, '--retry-preflight']), 2)
+                self.assertEqual(send.call_count, i + 1)
+            self.assertFalse(list(Path(tmp).glob('*.agy-preflight')))
+
+    def test_preflight_source_retry_keeps_original_material_and_checker(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print'), \
+                patch.object(screen, 'check_statement', return_value='maxlean') as verify, \
+                patch.object(screen.subprocess, 'run', side_effect=self.fail_preflight) as send:
+            first, text, quotes, lean, out = (Path(tmp) / n for n in ('first', 'text', 'quotes', 'lean', 'out'))
+            first.write_text(json.dumps(self.row))
+            text.write_text('Introduction\nA strict bound.\n')
+            quotes.write_text('["A strict bound."]')
+            statement = 'import Mathlib\ndef claim_1 : Prop := 1 < 2'
+            lean.write_text(statement)
+            args = ['review', '5', '--out', str(out), '--previous', str(first), '--source-id', '2601.00005v1',
+                    '--source', str(text), '--quotes', str(quotes), '--statement', str(lean), '--provider', 'agy']
+            retry = [*args, '--retry-preflight']
+            self.assertEqual(screen.main(args), 2)
+            lock = Path(tmp) / 'first.source-request'
+            original = lock.read_bytes()
+            self.assertEqual(screen.main(args), 2)
+            self.assertEqual(screen.main([*retry[:3], str(out) + '2', *retry[4:]]), 2)
+            lean.write_text(statement + '0')
+            self.assertEqual(screen.main(retry), 2)
+            lean.write_text(statement)
+            lock.write_text(json.dumps(dict(json.loads(original), statement_checker='lean_sandbox')))
+            self.assertEqual(screen.main(retry), 2)
+            lock.write_bytes(original)
+            send.assert_called_once()
+            def success(args, **kwargs):
+                kwargs['stdout'].write('\n'.join(map(json.dumps, self.agy_events())).encode())
+            send.side_effect = success
+            self.assertEqual(screen.main(retry), 0)
+            self.assertEqual(screen.main(retry), 2)
+            self.assertEqual(screen.main(['check', *args[1:-2]]), 0)
+            self.assertEqual(send.call_count, 2)
+            self.assertEqual(send.call_args_list[0].args, send.call_args_list[1].args)
+            self.assertEqual(json.loads(out.read_text())['support'], json.loads(original)['support'])
+            self.assertEqual(lock.read_bytes(), original)
+            verify.assert_called_once()
 
     def test_source_review_requires_new_evidence_and_keeps_both_answers(self):
         old = screen.encode(self.p, desk.screen_prompt(self.p), dict(formalisable=False, why='earlier opinion'))
