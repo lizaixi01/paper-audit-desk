@@ -3,33 +3,52 @@ import Audit.A2400
 import Audit.A2400s1
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2400s1
 
+open Audit.A2400 Audit.A2400s1
+
+private theorem relation (a b : ℕ) (x y : SubdivisionVertex (a+1) (b+1)) :
+    (subdividedCompleteBipartite a b).Adj x y ↔ subdivisionAdj x y = true := by
+  have z {n : ℕ} (k : Fin (n+1)) : k.val = 0 ↔ k = 0 := by simp
+  rcases x with (_ | i | j) <;> rcases y with (_ | k | l) <;>
+    simp [subdividedCompleteBipartite,SimpleGraph.fromRel_adj,subdivisionAdj,
+      z,and_comm] <;> tauto
+
+private theorem sameMatrix (a b : ℕ) :
+    adjacencyMatrixReal (subdividedCompleteBipartite a b) =
+      subdivisionMatrix (a+1) (b+1) := by
+  ext i j
+  unfold adjacencyMatrixReal subdivisionMatrix
+  simp only [relation]
+
+private theorem sameRadius (a b : ℕ) :
+    lambda1 (subdividedCompleteBipartite a b) = radius (a+1) (b+1) := by
+  unfold lambda1 radius
+  rw [sameMatrix]
+  apply congrArg sSup
+  ext z
+  simp only [spectrum.mem_iff,Algebra.algebraMap_eq_smul_one,
+    Matrix.isUnit_iff_isUnit_det,isUnit_iff_ne_zero,not_not,Set.mem_ofPred_eq]
+
+private theorem bound (s t n : ℕ) (hn : 7 ≤ n) :
+    (let a := (n-1)/2
+     let b := n/2
+     radius (s+2) (t+2) ≤ radius a b ∧
+       (radius a b = radius (s+2) (t+2) ↔ (s,t) = (a,b))) ↔
+    (lambda1 (subdividedCompleteBipartite ((n - 1) / 2 - 1) (n / 2 - 1)) ≥
+      lambda1 (subdividedCompleteBipartite (s + 1) (t + 1)) ∧
+      (lambda1 (subdividedCompleteBipartite ((n - 1) / 2 - 1) (n / 2 - 1)) =
+        lambda1 (subdividedCompleteBipartite (s + 1) (t + 1)) ↔
+        s = (n - 1) / 2 ∧ t = n / 2)) := by
+  simp only [sameRadius,Prod.mk.injEq,
+    Nat.sub_add_cancel (show 1 ≤ (n-1)/2 by omega),
+    Nat.sub_add_cancel (show 1 ≤ n/2 by omega)]
 theorem solution : Audit.A2400.claim_1 ↔ Audit.A2400s1.claim_1 := by
-  have hfloor : ⌊(((7 : ℤ) : ℚ) - 1) / 2⌋ = 3 := by
-    rw [Int.floor_eq_iff]
-    constructor <;> norm_num
-  have hceil : ⌈(((7 : ℤ) : ℚ) - 1) / 2⌉ = 3 := by
-    rw [Int.ceil_eq_iff]
-    constructor <;> norm_num
-  have h1 : Audit.A2400s1.halfFloorNat 7 = 3 := congrArg Int.toNat hfloor
-  have h2 : Audit.A2400s1.halfCeilNat 7 = 3 := congrArg Int.toNat hceil
-  have h3 : Int.toNat ((1 : ℤ) + 2) = 3 := rfl
-  have hbad : ¬ Audit.A2400s1.claim_1 := by
-    intro h
-    have hspec := h 7 1 1 (by decide) (by decide) (by decide)
-    have hlam : Audit.A2400s1.lamSub (Audit.A2400s1.halfFloorNat 7) (Audit.A2400s1.halfCeilNat 7) = Audit.A2400s1.lamSub (Int.toNat ((1 : ℤ) + 2)) (Int.toNat ((1 : ℤ) + 2)) := by
-      rw [h1, h2, h3]
-    have hpair := hspec.2.mp hlam
-    have hfirst : (1 : ℤ) = ⌊(((7 : ℤ) : ℚ) - 1) / 2⌋ := congrArg Prod.fst hpair
-    rw [hfloor] at hfirst
-    have hne : (1 : ℤ) ≠ 3 := by norm_num
-    exact hne hfirst
   constructor
-  · intro h
-    exact absurd h Audit.A2400.refute_claim_1
-  · intro h
-    exact absurd h hbad
+  · intro h s t n hs hst hsum
+    exact (bound s t n (by omega)).mp (h s t n hs hst (by omega))
+  · intro h s t n hs hst hsum
+    exact (bound s t n (by omega)).mpr (h s t n hs hst (by omega))
 
 end Sub.S2400s1
