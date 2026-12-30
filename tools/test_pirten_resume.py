@@ -153,12 +153,14 @@ class ResumeTest(unittest.TestCase):
                 self.assertEqual(len(self.cmds), 2)
 
     def test_no_fresh_session_or_cli_replay(self):
-        for label in ('disabled', 'short', 'first', 'mixed', 'missing tool', 'error', 'quota', 'timeout', 'bad id'):
+        for label in ('disabled', 'trial', 'short', 'first', 'mixed', 'missing tool', 'error', 'quota', 'timeout', 'bad id'):
             with self.subTest(label=label), pirten.coding_batch(), patch.dict(os.environ):
                 self.cmds.clear()
                 self.disconnect = {1 if label == 'first' else 2}
                 if label == 'disabled':
                     del os.environ['PIRTEN_RESUME_ON_DISCONNECT']
+                if label == 'trial':
+                    os.environ['PIRTEN_TRIAL'] = '1'
                 if label == 'mixed':
                     os.environ['PIRTEN_PROJECT'] += ',equiv:2401.00002:v1'
                 self.err = {'error': 'HTTP 503', 'quota': 'HTTP 401 / HTTP 429 daily quota',

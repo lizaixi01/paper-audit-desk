@@ -209,6 +209,11 @@ def dispatch_mode():
             or env.get('PIRTEN_LEAN_TOOLS') == '0' or not projects):
         return ''
     enabled = env.get('PIRTEN_ENABLED')
+    trial = env.get('PIRTEN_TRIAL', '0')
+    if trial not in ('0', '1') or (trial == '1' and (
+            env.get('PIRTEN_OBSERVE_ONLY') != '1' or env.get('PIRTEN_SLOTS') != '1'
+            or len(projects) != 1 or not enabled)):
+        return ''
     if enabled == 'project' and env.get('PIRTEN_OBSERVE_ONLY') != '1':
         return 'project'
     # 名单、运行序号、提交和判卷同时有效才能观察。重复论文由 requested_projects 排除。
@@ -216,16 +221,16 @@ def dispatch_mode():
     run = env.get('GITHUB_RUN_NUMBER', '')
     sha = env.get('GITHUB_SHA', '')
     count = len(projects)
+    budget = pirten_quality.plan(env.get('PIRTEN_QUALITY'), run, trial=enabled if trial == '1' else None)
     if (count not in pirten_quality.STAGES or count != slots()
             or env.get('PIRTEN_SLOTS', '1') not in {str(n) for n in pirten_quality.STAGES}
-            or count > pirten_quality.plan(env.get('PIRTEN_QUALITY'), run)['limit']):
+            or count > budget['limit']):
         return ''
     if (env.get('PIRTEN_OBSERVE_ONLY') == '1' and env.get('PIRTEN_LEAN_TOOLS') == '1'
             and env.get('GITHUB_ACTOR') and env['GITHUB_ACTOR'] == env.get('GITHUB_REPOSITORY_OWNER')
             and re.fullmatch(r'[1-9][0-9]*', run) and re.fullmatch(r'[0-9a-f]{40}', sha)
             and env.get('PIRTEN_CHECKOUT') == sha
-            and all(re.fullmatch(r'equiv:(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+/[0-9]{7}):v[1-9][0-9]*', item)
-                    for item in project.split(','))
+            and all(re.fullmatch(pirten_quality.PROJECT, item) for item in project.split(','))
             and enabled == f'observe-coding:{run}:{sha}:{project}'):
         return 'observe'
     return ''
@@ -455,7 +460,8 @@ def _workspace(model, timeout):
 def _continue_input(project, target, prompt, result, reply, deadline):
     """只给仍在本轮运行的同一份冻结稿续做。先前必须已有一次完整、确认过身份的回复。"""
     progress = project.progress
-    if (os.environ.get('PIRTEN_RESUME_ON_DISCONNECT') != '1' or len(requested_projects()) != 1
+    if (os.environ.get('PIRTEN_TRIAL', '0') != '0'
+            or os.environ.get('PIRTEN_RESUME_ON_DISCONNECT') != '1' or len(requested_projects()) != 1
             or not target or not project.thread_id or progress.continued or not progress.completed
             or (reply.exists() and reply.stat().st_size)):
         return None

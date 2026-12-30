@@ -1,6 +1,7 @@
 """只用仓库所有者刚核对的判卷汇总，保守计算一个批次最多能开几条会话。"""
 import argparse
 import json
+import re
 import sys
 import time
 
@@ -8,6 +9,7 @@ import time
 STAGES = (1, 2, 4, 8, 16, 32)
 MAX_AGE = 15 * 60
 FIELDS = {'run', 'checked', 'passed', 'judged', 'pending', 'cap', 'previous', 'clean', 'window'}
+PROJECT = r'equiv:(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+/[0-9]{7}):v[1-9][0-9]*'
 
 
 def _unique(pairs):
@@ -21,15 +23,16 @@ def _stop(reason):
     return dict(ok=False, limit=0, reason=reason, next='保留断点，核对账号、额度和平台判卷后再算。')
 
 
-def plan(raw, run, *, now=None):
-    """不打平台请求。即使本批全未通过，仍须保住 90%。"""
+def plan(raw, run, *, now=None, trial=None):
+    """默认要求本批全未通过仍保住 90%。单篇试跑须另行点名授权。"""
     if not isinstance(raw, str) or len(raw) > 512:
         return _stop('缺少有效的判卷记录')
     try:
         q = json.loads(raw, object_pairs_hook=_unique)
     except (ValueError, RecursionError):
         return _stop('判卷记录格式不对')
-    if (not isinstance(q, dict) or q.keys() != FIELDS
+    expected = FIELDS if trial is None else FIELDS | {'trial'}
+    if (not isinstance(q, dict) or q.keys() != expected
             or any(type(q[k]) is not int or not 0 <= q[k] < 2**53 for k in FIELDS - {'clean'})):
         return _stop('判卷记录字段不对')
     if not q['run'] or str(q['run']) != run:
@@ -43,6 +46,17 @@ def plan(raw, run, *, now=None):
     if (not 0 < p <= j or window not in (0, 50) or (window and j > window)
             or previous not in (0, *STAGES) or previous > p or not q['cap']):
         return _stop('判卷数、统计范围或并发档位不对')
+    if trial is not None:
+        if (not isinstance(trial, str) or trial != q['trial']
+                or not re.fullmatch(rf'observe-coding:{run}:[0-9a-f]{{40}}:{PROJECT}', trial)):
+            return _stop('单篇授权与本次运行、提交或论文不匹配')
+        if previous != 1 or 10 * p < 9 * j:
+            return _stop('仅限上次单路合格且当前通过率至少 90% 时试跑')
+        lost = int(window != 0 and j == window)
+        if 10 * (p - lost) >= 9 * (j + 1 - lost):
+            return _stop('已有保底名额，请移除试跑授权并按常规观察')
+        return dict(ok=True, limit=1, trial=True, reason='单篇试跑，未通过会跌破 90%',
+                    next='本次只准开一个会话，遇到异常立即停，等平台判卷后重新核对。')
     cap = min(q['cap'], max(1, 2 * previous), 32 if 20 * p >= 19 * j else 16)
     for size in reversed(STAGES):
         # 滚动统计按最坏情况计算，假定被挤掉的每条都是合格会话。
@@ -56,7 +70,8 @@ def plan(raw, run, *, now=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', required=True, help='本次工作流运行序号，从标准输入读取 JSON')
+    parser.add_argument('--trial', help='仅单篇试跑时填对应的 observe-coding 授权全文')
     args = parser.parse_args()
-    result = plan(sys.stdin.read(513), args.run)
+    result = plan(sys.stdin.read(513), args.run, trial=args.trial)
     print(json.dumps(result, ensure_ascii=False))
     sys.exit(0 if result['ok'] else 1)

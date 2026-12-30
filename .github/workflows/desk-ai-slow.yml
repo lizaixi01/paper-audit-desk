@@ -18,6 +18,10 @@ on:
         description: '分档观察。仅限仓库所有者核对判卷、锁定名单和运行序号后使用。先核对编程密钥掩码，跳过日常巡检。'
         type: boolean
         default: false
+      pirten_trial:
+        description: '单篇试跑，未通过会跌破 90%。须同时勾选分档观察，并在判卷记录里单独授权这篇论文。断流即停。'
+        type: boolean
+        default: false
 
 concurrency:
   # 分档观察只做指定论文，不能挤掉日常巡检，也不用在它写入新提交后再核对旧版本。
@@ -27,7 +31,7 @@ concurrency:
 jobs:
   # 几秒看清本轮有多少慢车道待办：没活时 shards=0，直接跳过所有 Lean runner；活多时拆到最多 8 片并行跑（DESK_AI_SHARDS 可改）。
   plan:
-    if: ${{ !inputs.pirten_observe }}
+    if: ${{ !inputs.pirten_observe && !inputs.pirten_trial }}
     runs-on: ubuntu-latest
     permissions: {}
     timeout-minutes: 5
@@ -64,6 +68,7 @@ jobs:
            (inputs.pirten_observe && github.event_name == 'workflow_dispatch' &&
             github.ref == 'refs/heads/main' && github.actor == github.repository_owner &&
             github.run_attempt == '1' && inputs.pirten_project != '' &&
+            (!inputs.pirten_trial || vars.PIRTEN_SLOTS == '1') &&
             vars.PIRTEN_ENABLED == format('observe-coding:{0}:{1}:{2}', github.run_number, github.sha, inputs.pirten_project))) }}
     outputs:
       observed: ${{ steps.pirten_gate.outputs.mode == 'observe' && steps.pirten.outcome == 'success' }}
@@ -85,6 +90,7 @@ jobs:
         env:
           PIRTEN_ENABLED: ${{ vars.PIRTEN_ENABLED }}
           PIRTEN_OBSERVE_ONLY: ${{ inputs.pirten_observe && '1' || '0' }}
+          PIRTEN_TRIAL: ${{ inputs.pirten_trial && '1' || '0' }}
           PIRTEN_QUALITY: ${{ inputs.pirten_observe && vars.PIRTEN_QUALITY || '' }}
           PIRTEN_SLOTS: ${{ vars.PIRTEN_SLOTS || '1' }}
           PIRTEN_LEAN_TOOLS: ${{ vars.PIRTEN_LEAN_TOOLS }}
@@ -151,6 +157,7 @@ jobs:
                  (steps.pirten_gate.outputs.mode == 'observe' && steps.pirten_binding.outcome == 'success'))
                 && secrets.PIRTEN_CODING_KEY || '' }}
           PIRTEN_OBSERVE_ONLY: ${{ inputs.pirten_observe && '1' || '0' }}
+          PIRTEN_TRIAL: ${{ inputs.pirten_trial && '1' || '0' }}
           PIRTEN_ENABLED: ${{ inputs.pirten_observe && vars.PIRTEN_ENABLED || '' }}
           PIRTEN_CHECKOUT: ${{ steps.pirten_gate.outputs.checkout }}
           PIRTEN_SHARD: ${{ matrix.shard }}
@@ -159,7 +166,7 @@ jobs:
           PIRTEN_PROJECT: ${{ inputs.pirten_project }}
           PIRTEN_QUALITY: ${{ inputs.pirten_observe && vars.PIRTEN_QUALITY || '' }}
           PIRTEN_SLOTS: ${{ vars.PIRTEN_SLOTS || '1' }}
-          PIRTEN_RESUME_ON_DISCONNECT: ${{ steps.pirten_gate.outputs.mode == 'observe' && '1' || '0' }}
+          PIRTEN_RESUME_ON_DISCONNECT: ${{ !inputs.pirten_trial && steps.pirten_gate.outputs.mode == 'observe' && '1' || '0' }}
           STEP_API_KEY: ${{ !inputs.pirten_observe && secrets.STEP_API_KEY || '' }}
           STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
           STEP_MODEL: ${{ vars.STEP_MODEL }}
