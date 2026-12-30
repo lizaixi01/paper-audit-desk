@@ -1678,7 +1678,7 @@ TRANSIENT = re.compile(r'HTTP (402|408|429|5\d\d)|HTTP Error (402|408|429|5\d\d)
                        r'urlopen error|timed out|[Tt]imeout|Remote end closed|'
                        r'Connection (reset|refused|aborted)|IncompleteRead|空回复|'
                        r'已到本轮时长上限|下轮再证等价|'
-                       r'缺少第二家独立模型渠道|没有可用的模型渠道|没装 pdftotext|论文原文下载失败（', re.I)
+                       r'缺少第二家独立模型渠道|没有可用的模型渠道|没装 pdftotext|论文原文下载失败（|^盲稿输入未复现，', re.I)
 
 
 def transient(err):

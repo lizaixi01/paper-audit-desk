@@ -11,6 +11,7 @@ import sys
 import zlib
 
 import desk_peer
+import desk_pdf_input
 import lean_check
 import lean_desk
 import pirten
@@ -120,12 +121,32 @@ def rows(variable=VARIABLE):
     return {cid: row for cid, row in unique.items() if row}
 
 
+def matches(s, c, paper, row):
+    """不改旧稿的 key。只允许由同一版原文重现写稿时的完整输入。"""
+    if not isinstance(row, dict):
+        return False
+    expected = row.copy()
+    if 'input_reader' in expected:
+        spec = expected.pop('input_reader')
+        if expected.get('provider') != 'agy' or not isinstance(spec, dict) or not isinstance(paper, str):
+            return False
+        if isinstance(paper, desk_pdf_input.PDFText) and spec == dict(
+                format=desk_pdf_input.READER, sha256=paper.digest):
+            paper = paper.alternate
+        elif ('\r' in paper and not paper.startswith('%%%%% file: paper.pdf (pdftotext)')
+              and spec == dict(format='lf', sha256=sha(paper))):
+            paper = paper.replace('\r\n', '\n').replace('\r', '\n')
+        else:
+            return False
+    return expected == encode(s, c, paper, expected['provider'], expected['text'])
+
+
 def lookup(s, c, paper):
     row = rows().get(c['id'])
     if not row or c['id'] in lean_desk.load_duties(s):
         return None
     try:
-        if row == encode(s, c, paper, row['provider'], row['text']):
+        if matches(s, c, paper, row):
             return row
     except (ValueError, KeyError, TypeError, RecursionError):
         pass
@@ -176,12 +197,14 @@ def main(argv=None):
         c = todo.get(args.claim)
         if not c:
             raise ValueError('不在待盲写队列或已有参与者接手')
-        paper = desk.paper_source(c['paper'], s['forms'][c['form']]['version'])
         if args.out.exists():
             row = json.loads(args.out.read_text(encoding='utf-8'))
-            if not isinstance(row, dict) or row != encode(s, c, paper, row['provider'], row['text']):
+            options = {'pdf_drafts': [row]} if isinstance(row, dict) and 'input_reader' in row else {}
+            paper = desk.paper_source(c['paper'], s['forms'][c['form']]['version'], **options)
+            if not matches(s, c, paper, row):
                 raise ValueError('原文或命题已变，保留原草稿，不覆盖')
         elif args.action == 'write':
+            paper = desk.paper_source(c['paper'], s['forms'][c['form']]['version'])
             if not isinstance(paper, str) or not paper.strip():
                 raise ValueError('未取得原文')
             text = desk_peer.request_codebuddy(prompt(s, c, paper, desk_peer.PROVIDER), raw=True)

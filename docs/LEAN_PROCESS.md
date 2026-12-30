@@ -233,6 +233,15 @@ GitHub Actions 的临时机器运行官方 Codex CLI。每篇论文有独立目�
 
 本机输出的 `compiled: false` 表示尚待沙箱核验。管理员检查公开证明后，把候选对象组成数组放入 `DESK_AI_EQUIV_DRAFTS`。主分支慢车道按原名额检查两份源码、解答和接手状态，再用 Lean 核验目标、允许的公理和证明是否空洞。过期候选失效，证明未通过就回到原流程。写回时仍归审计台 AI，不给本机账号加分。处理完请移除已用候选。
 
+**复验旧 Gemini 盲稿**。如果同版原文换了提取工具，先保留原始请求、回复和 `key`。确认当时用的工具后，只给队列副本加 `input_reader`。用 `python3 tools/desk_draft.py check A123.claim_4 --out /tmp/draft.json` 重算并比对。普通盲稿不用加这个字段。
+
+| 当时的处理 | `input_reader.format` | `input_reader.sha256` |
+|---|---|---|
+| 文本模式读取，回车或回车加换行转成换行 | `lf` | 审计台读出的原文文本按 UTF-8 编码的 SHA-256，保留原始换行 |
+| 每页用 pypdf 6.21.4 提取，用 `\n\f\n` 连接 | `pypdf-6.21.4` | 该版本 PDF 原始字节的 SHA-256 |
+
+只有 PDF 摘要匹配时才从 PyPI 下载固定版本的阅读器，校验包的 SHA-256 后在原 PDF 沙箱内运行。对照原文仍然用 pdftotext。只要原文、完整提示词、回复、命题上下文或署名没能匹配原来的 `key`，就保留草稿和重试次数。复验失败不另找模型重写。已编译的草稿仍走原有的核对和证明流程。
+
 **一批草稿太大时**，可执行 `python3 tools/desk_draft.py pack --out /tmp/desk-batch.txt < /tmp/desk-batch.json`。输入是同类草稿组成的 JSON 数组，最多 512 KiB。命令只在本机新建文件。核对后把文件内容放入对应变量，第二版用 `DESK_AI_SECOND_DRAFTS`，等价证明用 `DESK_AI_EQUIV_DRAFTS`。压缩包超过 47,000 字节时请分批。小批次仍可直接用原来的 JSON 数组。压缩不能保密，只放核对过的公开草稿。
 
 **在本机分担推荐初筛。** 管理员用 `python3 tools/desk_screen.py list` 查看已到重试时间的推荐。用 `python3 tools/desk_screen.py review 123 --out /tmp/desk-123.json` 对单篇调用本机已登录的 CodeBuddy，改用 `check` 可复查且不会再次调用模型。结果为 `ready` 后，把核实过的单篇 JSON 对象组成数组，连同还没处理的条目一起保存到仓库变量 `DESK_AI_SCREEN_REVIEWS`。不要放账号、密钥、论文全文或会话日志。只有主分支的快车道读取这个变量。它会核对推荐编号、内容、重试状态、模型、提示词和 Mathlib 名称，写回时再次检查推荐是否变化。原有方向限制、每轮上限和入池条件照常生效。处理完可移除对应条目。
