@@ -1,6 +1,9 @@
 """单篇观察的派单边界。所有检查均使用本地记录和替身，禁止联网。"""
 import os
+import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -12,7 +15,7 @@ class ObserveQueue(unittest.TestCase):
     def setUp(self):
         sha = 'a' * 40
         scope = 'equiv:2401.00001:v2'
-        env = dict(PIRTEN_OBSERVE_ONLY='1', PIRTEN_ENABLED=f'observe:123:{sha}:{scope}',
+        env = dict(PIRTEN_OBSERVE_ONLY='1', PIRTEN_ENABLED=f'observe-coding:123:{sha}:{scope}',
                    PIRTEN_API_KEY='fixture', PIRTEN_PROJECT=scope, PIRTEN_SHARD='0',
                    PIRTEN_CHECKOUT=sha, PIRTEN_LEAN_TOOLS='1', PIRTEN_SLOTS='1',
                    GITHUB_REPOSITORY_OWNER='owner', GITHUB_ACTOR='owner', GITHUB_SHA=sha,
@@ -94,14 +97,50 @@ class ObserveQueue(unittest.TestCase):
             self.assertEqual(desk.sweep(None, lane='slow')['results'], [])
         self.assertEqual(eq.call_count, 1)
 
-    def test_workflow_keeps_credentials_separate(self):
+    def test_workflow_verifies_the_same_coding_key_before_observing(self):
         raw = (Path(__file__).resolve().parents[1] / '.github/workflows/desk-ai-slow.yml').read_text()
         self.assertIn('PIRTEN_OBSERVE_ONLY:', raw)
         self.assertIn('desk-ai-slow-observe', raw)
         self.assertIn("github.actor == github.repository_owner", raw)
         self.assertIn("PIRTEN_CHECKOUT=$(git rev-parse HEAD)", raw)
-        self.assertIn("steps.pirten_gate.outputs.mode == 'observe' && secrets.PIRTEN_API_KEY", raw)
+        self.assertNotIn('secrets.PIRTEN_API_KEY', raw)
+        self.assertIn("format('observe-coding:{0}:{1}:{2}'", raw)
+        gate = raw.split('id: pirten_binding', 1)[1].split('      - ', 1)[0]
+        self.assertIn("if: steps.pirten_gate.outputs.mode == 'observe'", gate)
+        self.assertIn('PIRTEN_CODING_KEY: ${{ secrets.PIRTEN_CODING_KEY }}', gate)
+        self.assertIn('PIRTEN_CODING_CHECK: ${{ secrets.PIRTEN_CODING_CHECK }}', gate)
+        self.assertIn('python3 -I tools/pirten_binding.py', gate)
+        self.assertNotIn('continue-on-error', gate)
+        self.assertLess(raw.index('id: pirten_binding'), raw.index('Install Codex for Pirten'))
+        sweep = raw.split('PIRTEN_API_KEY: >-', 1)[1].split('PIRTEN_OBSERVE_ONLY:', 1)[0]
+        self.assertIn("steps.pirten_gate.outputs.mode == 'observe' && steps.pirten_binding.outcome == 'success'", sweep)
+        self.assertIn("&& secrets.PIRTEN_CODING_KEY || ''", sweep)
+        self.assertNotIn('PIRTEN_CODING_CHECK', raw.split('      - name: sweep', 1)[1])
         for key in ('STEP_API_KEY','FREE_API_KEY','BACKUP_API_KEY'):
             self.assertIn('!inputs.pirten_observe && secrets.'+key, raw)
         self.assertIn("!inputs.pirten_observe && steps.pirten_gate.outputs.mode == 'project'", raw)
         self.assertIn("steps.pirten.outcome == 'success'", raw)
+
+
+class CodingKeyBinding(unittest.TestCase):
+    def test_binding_never_calls_the_provider_or_prints_key_material(self):
+        script = Path(__file__).with_name('pirten_binding.py')
+        key = 'sample' + 'only-a-local-fixture' + 'unit'
+        mask = 'sample...unit'
+        for actual, expected, ok in [
+            (key, mask, True), ('', mask, False), (key, '', False),
+            (key, key, False), (mask, mask, False), (key + '\n', mask, False),
+            (key, mask.upper(), False), (key, 'sample***unit', False),
+            ('wrong-' + key[6:], mask, False), (key[:-4] + 'test', mask, False),
+        ]:
+            with self.subTest(ok=ok):
+                env = dict(PIRTEN_CODING_KEY=actual, PIRTEN_CODING_CHECK=expected,
+                           PIRTEN_API_KEY=key)
+                r = subprocess.run([sys.executable, '-I', str(script)], env=env,
+                                   text=True, capture_output=True, timeout=10)
+                self.assertEqual(r.stderr, '')
+                self.assertEqual(r.returncode, 0 if ok else 1)
+                self.assertIs(json.loads(r.stdout)['ok'], ok)
+                self.assertNotIn('sample', r.stdout)
+                self.assertNotIn('unit', r.stdout)
+                self.assertNotIn('fixture', r.stdout)

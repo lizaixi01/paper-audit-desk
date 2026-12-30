@@ -217,7 +217,7 @@ def dispatch_mode():
             and re.fullmatch(r'[1-9][0-9]*', run) and re.fullmatch(r'[0-9a-f]{40}', sha)
             and env.get('PIRTEN_CHECKOUT') == sha
             and re.fullmatch(r'equiv:(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+/[0-9]{7}):v[1-9][0-9]*', project)
-            and enabled == f'observe:{run}:{sha}:{project}'):
+            and enabled == f'observe-coding:{run}:{sha}:{project}'):
         return 'observe'
     return ''
 
