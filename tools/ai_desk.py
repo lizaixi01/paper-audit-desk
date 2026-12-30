@@ -4662,6 +4662,27 @@ def _parallel_project(s, job, staged):
     return papers.pop() if len(papers) == 1 else None
 
 
+def _observation_ids(s, seconds, limits):
+    """单篇观察只缩小本轮清单。旧版、待交稿、有人接手和不许用模型的命题均不打开会话。"""
+    projects = pirten.requested_projects()
+    if (pirten.dispatch_mode() != 'observe' or len(projects) != 1 or not pirten.requested(*projects[0])
+            or 'pirten' in DEAD or pirten.slots() != 1):
+        return []
+    duties = lean_desk.load_duties(s)
+    drafts = desk_draft.rows(desk_equiv.VARIABLE)
+    pending = []
+    for group in second_groups(s, seconds, limits):
+        for c in group:
+            cid = c['id']
+            if (cid not in drafts and _pirten_equiv_project(s, cid) and llm_equiv(s, cid)
+                    and lean_desk.equiv_retryable(s, c) and lean_desk.independent_second(s, c)
+                    and desk_equiv.eligible(s, c, duties)):
+                pending.append(cid)
+    # 一篇只开一个项目。确定性检查后还会按真正未解的目标数复查一次。
+    ids = list(dict.fromkeys(pending))
+    return ids if len(ids) >= 2 else []
+
+
 def _equiv_router(s, staged):
     # 只点一篇也给它独立的工作线程，否则排在普通编译后面会挤掉编程和核验时间。
     # 此时日常稿与接回的旧稿已经分批，不能让插队改变两批的先后。
@@ -4905,6 +4926,19 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 partial = results + [completed[i] for i in sorted(completed) if completed[i] is not None]
                 write(out, payload(before, partial=True, results_override=partial))
         return [r for r in _run_jobs(jobs, screen_one, workers, expired, checkpoint) if r is not None]
+
+    if os.environ.get('PIRTEN_OBSERVE_ONLY') == '1':
+        if lane != 'slow' or shards != 1 or ask is not None:
+            raise ValueError('单篇观察只能用慢车道的一个分片和指定客户端')
+        ids = _observation_ids(s, todo(s, limits)[1], limits)
+        if ids:
+            staged_equivs = {}  # 本批已排除存稿，只使用指定的冻结模块。
+            if check_sol is None:
+                lean_check.prewarm_lsp_pool()
+            batch([(equiv_batch, s, ids, None, check_sol)], 'second')
+        else:
+            print(f'[{tag}] 单篇观察没有符合条件的一组目标，跳过本轮。', flush=True)
+        return write(out, payload(before))
 
     init_forms, _, init_judges, *_ = todo(s)
     init_screens = screens() if fast else []
