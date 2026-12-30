@@ -14,11 +14,13 @@ import tempfile
 import threading
 import time
 import pirten_lean
+import pirten_resume
 import pirten_session
 
 URL = 'https://api.pirten.com/v1'
 MODEL = 'gpt-6.3-astra'
 WORK_SECONDS = 900
+MIN_RESUME_SECONDS = 180
 MAX_PROJECTS = 32  # 只定义客户端支持的上限。账号可用并发仍由平台决定。
 SHANGHAI = timezone(timedelta(hours=8))
 
@@ -438,6 +440,28 @@ def _workspace(model, timeout):
         project.lock.release()
 
 
+def _continue_input(project, target, prompt, result, reply, deadline):
+    """只给仍在本轮运行的同一份冻结稿续做。先前必须已有一次完整、确认过身份的回复。"""
+    progress = project.progress
+    if (os.environ.get('PIRTEN_RESUME_ON_DISCONNECT') != '1' or len(requested_projects()) != 1
+            or not target or not project.thread_id or progress.continued or not progress.completed
+            or (reply.exists() and reply.stat().st_size)):
+        return None
+    point = pirten_resume.resume_point(project.path, project.thread_id, prompt, result)
+    if not point:
+        return None
+    steps, used = point
+    progress.steps += steps
+    progress.context = max(progress.context, used)
+    left = int(deadline - time.monotonic())
+    if progress.at_boundary() or left < MIN_RESUME_SECONDS:
+        return None
+    return (f'The connection broke during the unfinished proof for {target}. Continue that exact task '
+            f'in this thread from its recorded tool results. At most {left} seconds remain. '
+            'Do not repeat completed work or start another task. If the state is incomplete, stop '
+            'and report what is missing. Otherwise finish in the original format.')
+
+
 # No repository checkout, personal Codex profile, other provider keys or GitHub tokens.
 def complete(prompt, *, model, effort, timeout):
     if not re.fullmatch(r'gpt-[a-zA-Z0-9._-]+', model):
@@ -447,6 +471,8 @@ def complete(prompt, *, model, effort, timeout):
     if not permitted():
         raise RuntimeError('没有可用的模型渠道：Pirten 仅处理指定的 Lean 编程项目')
     started = time.monotonic()
+    deadline = started + timeout
+    continued = False
     with _workspace(model, timeout) as (tmp, project):
         timeout -= time.monotonic() - started
         if timeout <= 0:
@@ -499,6 +525,16 @@ def complete(prompt, *, model, effort, timeout):
                     project.sent.add(signature)
                     r = subprocess.run(argv + ['-'], cwd=work, env=env, input=prompt, text=True,
                                        capture_output=True, timeout=timeout)
+                if r.returncode and not checked:
+                    follow = _continue_input(project, target, prompt, r, reply, deadline)
+                    remaining = deadline - time.monotonic()
+                    if follow and not checked and remaining >= MIN_RESUME_SECONDS:
+                        # argv 已含 resume 和核对过的 UUID。沿用工具连接、缓存和剩余预算。
+                        reply.unlink(missing_ok=True)
+                        with _batch.get().running(project, target):
+                            project.progress.continued = continued = True
+                            r = subprocess.run(argv + ['-'], cwd=work, env=env, input=follow, text=True,
+                                               capture_output=True, timeout=remaining)
         except subprocess.TimeoutExpired:
             if target and checked:
                 raise CheckedBeforeTimeout(target, checked[-1]) from None
@@ -532,13 +568,14 @@ def complete(prompt, *, model, effort, timeout):
         same_thread = (isinstance(thread, str) and not conflicting_thread
                        and re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', thread)
                        and (not previous or thread == previous))
-        if r.returncode or usage is None:
+        if r.returncode or usage is None or len(errors) > 1 or re.search(
+                r'\b(?:HTTP(?:/\d(?:\.\d)?)?\s+429|status[:= ]+429|429 Too Many Requests)\b', r.stderr, re.I):
             # Never echo prompts, keys or raw CLI diagnostics into public results.
             diagnostic = '\n'.join(errors)
             codes = re.findall(r'\b([45]\d\d)\b', diagnostic)
-            blocked = next((code for code in ('401', '402', '403', '429') if code in codes), None)
-            if blocked == '429':
+            if '429' in codes:
                 raise RateLimited(diagnostic)
+            blocked = next((code for code in ('401', '402', '403') if code in codes), None)
             blocked = blocked or next((c for c in codes if c.startswith('4') and c != '408'), None)
             if blocked:
                 raise ClientFailure('HTTP ' + blocked)
@@ -563,6 +600,8 @@ def complete(prompt, *, model, effort, timeout):
                 totals[key] = value - before if value >= before else value
                 project.total_usage[key] = value
         totals['resumed'] = bool(previous)
+        if continued:
+            totals['continued'] = True
         if tools:
             totals['maxlean_tools'] = dict(tools)
         return text, totals

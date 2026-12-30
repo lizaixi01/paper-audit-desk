@@ -355,6 +355,8 @@ def call(provider, prompt, effort='high'):
             if 'resumed' in usage:
                 key = 'pirten_resume' if usage['resumed'] else 'pirten_project'
                 CALLS[key] = CALLS.get(key, 0) + 1
+            if usage.get('continued'):
+                CALLS['pirten_continued'] = CALLS.get('pirten_continued', 0) + 1
         return text
     tries = 2 if fast_fail else 3
     cur_prompt = _fit_prompt(prompt)
