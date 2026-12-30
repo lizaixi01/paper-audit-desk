@@ -15,7 +15,7 @@ on:
         required: false
         type: string
       pirten_observe:
-        description: '单篇观察。仅仓库所有者在核实账号并锁定本次运行后使用。跳过日常巡检。'
+        description: '单篇观察。使用专用编程密钥，先核对掩码。仅限仓库所有者锁定本次运行后使用。跳过日常巡检。'
         type: boolean
         default: false
 
@@ -64,7 +64,7 @@ jobs:
            (inputs.pirten_observe && github.event_name == 'workflow_dispatch' &&
             github.ref == 'refs/heads/main' && github.actor == github.repository_owner &&
             github.run_attempt == '1' && inputs.pirten_project != '' &&
-            vars.PIRTEN_ENABLED == format('observe:{0}:{1}:{2}', github.run_number, github.sha, inputs.pirten_project))) }}
+            vars.PIRTEN_ENABLED == format('observe-coding:{0}:{1}:{2}', github.run_number, github.sha, inputs.pirten_project))) }}
     outputs:
       observed: ${{ steps.pirten_gate.outputs.mode == 'observe' && steps.pirten.outcome == 'success' }}
     runs-on: ubuntu-latest
@@ -93,6 +93,13 @@ jobs:
           mode=$(PYTHONPATH=tools python3 -c 'import pirten; print(pirten.dispatch_mode())')
           echo "checkout=$PIRTEN_CHECKOUT" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      - name: Verify Pirten coding key
+        id: pirten_binding
+        if: steps.pirten_gate.outputs.mode == 'observe'
+        env:
+          PIRTEN_CODING_KEY: ${{ secrets.PIRTEN_CODING_KEY }}
+          PIRTEN_CODING_CHECK: ${{ secrets.PIRTEN_CODING_CHECK }}
+        run: python3 -I tools/pirten_binding.py
       - uses: ./.github/actions/lean-sandbox
         if: ${{ !inputs.pirten_observe || steps.pirten_gate.outputs.mode == 'observe' }}
         with:
@@ -131,11 +138,12 @@ jobs:
           DESK_AI_PEER_REVIEWS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_PEER_REVIEWS || '' }}
           DESK_AI_SECOND_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_SECOND_DRAFTS || '' }}
           DESK_AI_EQUIV_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_EQUIV_DRAFTS || '' }}
-          # 两个条件互斥。对应密钥未设置时保持为空，绝不切到另一份密钥。
+          # 两种模式都只用编程密钥。观察必须先通过独立掩码检查，禁止回退到旧账号。
           PIRTEN_API_KEY: >-
             ${{ steps.pirten.outcome == 'success' &&
-                ((steps.pirten_gate.outputs.mode == 'project' && secrets.PIRTEN_CODING_KEY) ||
-                 (steps.pirten_gate.outputs.mode == 'observe' && secrets.PIRTEN_API_KEY)) || '' }}
+                ((!inputs.pirten_observe && steps.pirten_gate.outputs.mode == 'project') ||
+                 (steps.pirten_gate.outputs.mode == 'observe' && steps.pirten_binding.outcome == 'success'))
+                && secrets.PIRTEN_CODING_KEY || '' }}
           PIRTEN_OBSERVE_ONLY: ${{ inputs.pirten_observe && '1' || '0' }}
           PIRTEN_ENABLED: ${{ inputs.pirten_observe && vars.PIRTEN_ENABLED || '' }}
           PIRTEN_CHECKOUT: ${{ steps.pirten_gate.outputs.checkout }}

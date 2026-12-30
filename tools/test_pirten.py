@@ -52,9 +52,11 @@ class PirtenTests(unittest.TestCase):
         env = dict(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/main',
                    GITHUB_ACTOR='owner', GITHUB_REPOSITORY_OWNER='owner', GITHUB_SHA=sha,
                    GITHUB_RUN_NUMBER='65', GITHUB_RUN_ATTEMPT='1', PIRTEN_SHARD='0', PIRTEN_CHECKOUT=sha,
-                   PIRTEN_ENABLED=f'observe:65:{sha}:{project}', PIRTEN_PROJECT=project)
+                   PIRTEN_ENABLED=f'observe-coding:65:{sha}:{project}', PIRTEN_PROJECT=project)
         with patch.dict(os.environ, env, clear=True):
             self.assertEqual(pirten.dispatch_mode(), 'observe')
+            with patch.dict(os.environ, PIRTEN_ENABLED=f'observe:65:{sha}:{project}'):
+                self.assertEqual(pirten.dispatch_mode(), '')
             with patch.dict(os.environ, PIRTEN_SLOTS='32'):
                 self.assertEqual(pirten.slots(), 1)
             for key, value in dict(GITHUB_EVENT_NAME='schedule', GITHUB_ACTOR='collaborator',
@@ -68,7 +70,7 @@ class PirtenTests(unittest.TestCase):
                         'hunt:2401.00001:v2', 'equiv:fixture:v2', project + ' ', project + ':x',
                         'equiv:2401.00001:v0', 'equiv:2401.00001:*', project + '\nmode=project'):
                 with self.subTest(raw=raw), patch.dict(os.environ, PIRTEN_PROJECT=raw,
-                                                      PIRTEN_ENABLED=f'observe:65:{sha}:{raw}'):
+                                                      PIRTEN_ENABLED=f'observe-coding:65:{sha}:{raw}'):
                     self.assertEqual(pirten.dispatch_mode(), '')
 
     def test_manual_project_does_not_select_observation_credentials(self):
