@@ -50,6 +50,27 @@ class QualityBudget(unittest.TestCase):
                     history = (history + [False])[-50:]
                     self.assertGreaterEqual(sum(history)*10, len(history)*9)
 
+    def test_trial_requires_both_fresh_receipt_and_matching_single_authorization(self):
+        auth = 'observe-coding:42:' + 'a' * 40 + ':equiv:math/0506081:v3'
+        good = dict(passed=19, judged=21, trial=auth)
+        raw = snapshot(**good)
+        self.assertEqual(quality.plan(raw, '42')['limit'], 0)
+        self.assertEqual(quality.plan(snapshot(passed=19, judged=21), '42', trial=auth)['limit'], 0)
+        self.assertEqual(quality.plan(raw, '42', trial=auth)['limit'], 1)
+        self.assertEqual(quality.plan(snapshot(passed=45, judged=50, window=50, trial=auth),
+                                      '42', trial=auth)['limit'], 1)
+        self.assertEqual(quality.plan('{"trial":"x",' + raw[1:], '42', trial=auth)['limit'], 0)
+        for invalid in [dict(passed=18), dict(checked=int(time.time()) - 901), dict(trial=True),
+                        dict(trial=auth[:-1] + '2'), dict(cap=0), dict(previous=0), dict(previous=2),
+                        dict(clean=False), dict(pending=1), dict(window=25), dict(passed=27, judged=29)]:
+            with self.subTest(invalid=invalid):
+                self.assertEqual(quality.plan(snapshot(**{**good, **invalid}), '42', trial=auth)['limit'], 0)
+        for invalid in [auth + ',equiv:2401.00001:v1', auth.replace('42:', '43:'),
+                        auth.replace('equiv:', 'hunt:'), auth.replace('a'*40, 'a'*7), auth+' ', '', True]:
+            with self.subTest(invalid=invalid):
+                self.assertEqual(quality.plan(snapshot(passed=19, judged=21, trial=invalid),
+                                              '42', trial=invalid)['limit'], 0)
+
     def test_never_jump_or_exceed_current_cap(self):
         for previous, want in [(0, 1), (1, 2), (2, 4), (4, 8), (8, 16), (16, 32), (32, 32)]:
             self.assertEqual(self.limit(passed=9500, judged=10000, previous=previous), want)
@@ -107,6 +128,29 @@ class ProtectedDispatch(unittest.TestCase):
             self.assertEqual(batch.starts, 0)
             self.assertEqual(batch.new_sessions, 0)
 
+    def test_trial_never_opens_a_second_session_or_falls_back(self):
+        scope = self.scope.split(',')[0]
+        auth = f'observe-coding:42:{self.sha}:{scope}'
+        receipt = snapshot(passed=19, judged=21, trial=auth)
+        with patch.dict(os.environ, PIRTEN_TRIAL='1', PIRTEN_PROJECT=scope, PIRTEN_SLOTS='1',
+                        PIRTEN_ENABLED=auth, PIRTEN_QUALITY=receipt), pirten.coding_batch():
+            self.assertEqual(pirten.dispatch_mode(), 'observe')
+            for change in [dict(PIRTEN_TRIAL='0'), dict(PIRTEN_TRIAL='yes'), dict(PIRTEN_SLOTS='2'),
+                           dict(PIRTEN_OBSERVE_ONLY='0', PIRTEN_ENABLED='project'),
+                           dict(PIRTEN_QUALITY=snapshot()), dict(PIRTEN_ENABLED=auth[:-1]+'3'),
+                           dict(GITHUB_ACTOR='other'), dict(GITHUB_RUN_ATTEMPT='2'), dict(GITHUB_RUN_NUMBER='43'),
+                           dict(PIRTEN_CHECKOUT='b'*40), dict(PIRTEN_PROJECT=self.scope),
+                           dict(PIRTEN_SHARD='1'), dict(PIRTEN_LEAN_TOOLS='0'), dict(GITHUB_EVENT_NAME='schedule')]:
+                with self.subTest(change=change), patch.dict(os.environ, change):
+                    self.assertEqual(pirten.dispatch_mode(), '')
+            batch = pirten._batch.get()
+            project = batch.project(('equiv', '2401.00001', 'v2', pirten.MODEL))
+            with batch.running(project, None):
+                pass
+            with self.assertRaises(pirten.Deferred), batch.running(project, None):
+                self.fail('会话丢失后不能补开')
+            self.assertEqual(batch.new_sessions, 1)
+
     def test_every_stage_has_a_hard_session_limit_and_allows_original_threads(self):
         for size in quality.STAGES:
             papers = [f'2401.{i:05d}' for i in range(size)]
@@ -159,6 +203,9 @@ class ProtectedDispatch(unittest.TestCase):
     def test_preflight_and_sweep_use_same_receipt(self):
         raw = (Path(__file__).resolve().parents[1]/'.github/workflows/desk-ai-slow.yml').read_text()
         self.assertEqual(raw.count('PIRTEN_QUALITY:'), 2)
+        self.assertEqual(raw.count("PIRTEN_TRIAL: ${{ inputs.pirten_trial && '1' || '0' }}"), 2)
+        self.assertIn("!inputs.pirten_observe && !inputs.pirten_trial", raw)
+        self.assertIn("PIRTEN_RESUME_ON_DISCONNECT: ${{ !inputs.pirten_trial &&", raw)
         self.assertIn('vars.PIRTEN_QUALITY', raw)
         self.assertIn('vars.PIRTEN_SLOTS', raw.split('id: pirten_gate', 1)[1].split('id: pirten_binding', 1)[0])
         self.assertNotIn('secrets.PIRTEN_API_KEY', raw)
