@@ -72,24 +72,74 @@ def _agy_reply(stream):
     return screen_evidence.loads(result.get('response'))
 
 
-def _request(provider, prompt, instruction, out):
+def _private_read(path):
+    if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
+        raise ValueError('缺少独立的本机请求记录，请先核对原结果')
+    return path.read_bytes().decode('utf-8')
+
+
+def _preflight_key(record, request):
+    """只接受已退出客户端唯一的、零用量的登录预检 EOF。未知格式一律停。"""
+    import screen_evidence
+
+    if record.stat().st_size > 4096:
+        raise ValueError('无法确认 agy 尚未开工')
+    raw = _private_read(record)
+    event = screen_evidence.loads(raw)
+    result = event.get('result') if isinstance(event, dict) else None
+    if not isinstance(result, dict):
+        raise ValueError('缺少 agy 预检结果')
+    duration = result.get('duration_seconds')
+    error = result.get('error')
+    usage = dict(input_tokens=0, output_tokens=0, thinking_tokens=0, cache_read_tokens=0, total_tokens=0)
+    expected = dict(event='result', result=dict(conversation_id='', status='ERROR', response='', error=error,
+                    duration_seconds=duration, num_turns=0, usage=usage, finished_reason='error'))
+    if (error not in ('Eligibility check failed: Get "https://www.googleapis.com/oauth2/v2/userinfo": EOF',
+                      'Eligibility check failed: Post "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist": EOF')
+            or type(duration) not in (int, float) or not 0 <= duration <= 930
+            or digest(event) != digest(expected)):
+        raise ValueError('无法确认 agy 尚未开工')
+    return digest(['agy-preflight-v1', str(record.absolute()), request, raw])
+
+
+def _private_create(path):
+    return open(path, 'xb', opener=lambda name, flags: os.open(name, flags, 0o600))
+
+
+def _request(provider, prompt, instruction, out, *, proposal, retry=False, source_request=None):
     record = out.with_name(out.name + '.agy-stream')
-    if record.exists():
+    receipt = out.with_name(out.name + '.agy-preflight')
+    second = out.with_name(out.name + '.agy-retry-stream')
+    if retry and (provider != 'agy' or os.path.lexists(out)):
+        raise ValueError('只能恢复尚无答复的 agy 预检')
+    if os.path.lexists(second) or (not retry and (os.path.lexists(record) or os.path.lexists(receipt))):
         raise ValueError('已记录 agy 请求，请核对原结果，不要重发')
     if provider == desk_peer.PROVIDER:
         return desk_peer.request_codebuddy(prompt, instruction=instruction)
     if provider != 'agy':
         raise ValueError('未知的初筛渠道')
+    request = [proposal, provider, SCREENERS[provider], instruction, prompt, source_request]
+    if retry:
+        if _private_read(receipt) != _preflight_key(record, request):
+            raise ValueError('预检记录与原请求不符，不能重发')
+        record = second
     # 只在管理员本机运行。空工作目录、默认权限，不传递审计台或 GitHub 密钥。
     env = {k: os.environ[k] for k in ('HOME', 'PATH', 'LANG', 'USER', 'TMPDIR', 'SHELL', 'SSL_CERT_FILE',
                                       'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY') if k in os.environ}
     args = ['agy', '--sandbox', '--disable-slash-commands', '--model', SCREENERS['agy'],
             '--output-format', 'stream-json', '--print-timeout', '900s', '-p',
             instruction + '\n\n' + prompt + '\n\n' + instruction]
-    with tempfile.TemporaryDirectory(prefix='desk-screen-') as tmp, \
-            open(record, 'xb', opener=lambda path, flags: os.open(path, flags, 0o600)) as output:
-        subprocess.run(args, cwd=tmp, env=env, stdin=subprocess.DEVNULL, stdout=output,
-                       stderr=subprocess.DEVNULL, timeout=930, check=True)
+    try:
+        with tempfile.TemporaryDirectory(prefix='desk-screen-') as tmp, _private_create(record) as output:
+            subprocess.run(args, cwd=tmp, env=env, stdin=subprocess.DEVNULL, stdout=output,
+                           stderr=subprocess.DEVNULL, timeout=930, check=True)
+    except subprocess.CalledProcessError as exc:
+        if retry or exc.returncode <= 0:
+            raise
+        key = _preflight_key(record, request)
+        with _private_create(receipt) as f:
+            f.write(key.encode())
+        raise ValueError('agy 登录预检断开，确认网络恢复后可用原命令加 --retry-preflight 重试一次') from None
     return _agy_reply(record.read_text(encoding='utf-8'))
 
 
@@ -302,6 +352,8 @@ def main(argv=None):
     parser.add_argument('issue', type=int, nargs='?')
     parser.add_argument('--out', type=Path, help='单篇回复文件，保存在仓库外')
     parser.add_argument('--provider', choices=tuple(SCREENERS), help='仅 review 可选，默认 codebuddy')
+    parser.add_argument('--retry-preflight', action='store_true',
+                        help='仅 agy 登录预检断开且未开工时，按原命令重试一次')
     parser.add_argument('--prepare', action='store_true', help='包含因平台故障顺延的推荐，仅提前准备，不提前入池')
     parser.add_argument('--previous', type=Path, help='故障顺延或补原文复查时的原始回复文件')
     parser.add_argument('--at', help='recheck 时指定生成原答的完整 Git 提交编号')
@@ -315,6 +367,8 @@ def main(argv=None):
     if args.provider and args.action != 'review':
         parser.error('--provider 仅用于 review；check 和 recheck 沿用原渠道')
     provider = args.provider or desk_peer.PROVIDER
+    if args.retry_preflight and (args.action != 'review' or provider != 'agy'):
+        parser.error('--retry-preflight 仅用于 review --provider agy')
     if args.sandbox_on_transport_error and (args.action != 'review' or not args.statement or not args.previous):
         parser.error('--sandbox-on-transport-error 仅用于补原文复查')
     pending = ai_desk.screens()
@@ -336,6 +390,8 @@ def main(argv=None):
         p, = matches
         prompt = ai_desk.screen_prompt(p)
         new = not args.out.exists()
+        if args.retry_preflight and os.path.lexists(args.out):
+            raise ValueError('已有输出文件，请用 check 核对原答')
         verification = {}
         source_args = (args.source_id, args.source, args.quotes, args.statement)
         if any(x is not None for x in source_args) or (args.previous and args.action != 'recheck'):
@@ -352,18 +408,28 @@ def main(argv=None):
                 if not matches_review(p, prompt, row) or row.get('support') != support:
                     raise ValueError('补充材料与已有复查结果不符，保留原答')
             elif args.action == 'review':
-                # 同一原答只发一次。即使网络中断，也先查已有调用，不能靠换输出路径重抽。
+                # 同一原答只允许一份复查。恢复预检时仍须匹配原来的材料、检查和输出路径。
                 lock = args.previous.with_name(args.previous.name + '.source-request')
-                if lock.exists():
+                request = dict(support=support, out=str(args.out))
+                if args.retry_preflight:
+                    previous = screen_evidence.loads(_private_read(lock))
+                    checker = previous.get('statement_checker') if isinstance(previous, dict) else None
+                    if previous != dict(request, statement_checker=checker):
+                        raise ValueError('原文复查请求与记录不符')
+                elif os.path.lexists(lock):
                     raise ValueError('已发过原文复查请求，请按 .source-request 中的路径查原结果')
-                checker = check_statement(statement, sandbox_on_transport_error=args.sandbox_on_transport_error)
+                else:
+                    checker = check_statement(statement, sandbox_on_transport_error=args.sandbox_on_transport_error)
                 if checker not in ('lean_sandbox', 'maxlean'):
                     raise ValueError('未收到可确认的检查结果，未请求初筛')
                 verification['statement_checker'] = checker
-                with lock.open('x', encoding='utf-8') as f:
-                    json.dump(dict(support=support, out=str(args.out), **verification), f)
-                row = encode(p, prompt, _request(provider, full_prompt, SOURCE_FORMAT, args.out),
-                             support=support, provider=provider)
+                request.update(verification)
+                if not args.retry_preflight:
+                    with _private_create(lock) as f:
+                        f.write(json.dumps(request).encode())
+                reply = _request(provider, full_prompt, SOURCE_FORMAT, args.out, proposal=p,
+                                 retry=args.retry_preflight, source_request=request)
+                row = encode(p, prompt, reply, support=support, provider=provider)
             else:
                 raise ValueError('还没有原文复查回复')
         elif args.action == 'recheck':
@@ -376,7 +442,8 @@ def main(argv=None):
             if not matches_review(p, prompt, row) or row.get('support') is not None:
                 raise ValueError('已有回复与推荐不符，不覆盖也不重抽')
         elif args.action == 'review':
-            row = encode(p, prompt, _request(provider, prompt, FORMAT, args.out), provider=provider)
+            reply = _request(provider, prompt, FORMAT, args.out, proposal=p, retry=args.retry_preflight)
+            row = encode(p, prompt, reply, provider=provider)
         else:
             raise ValueError('还没有初筛回复')
         if args.provider and row['provider'] != args.provider:
