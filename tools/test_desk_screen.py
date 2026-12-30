@@ -53,6 +53,52 @@ class PreparedScreens(unittest.TestCase):
             os.environ[screen.VARIABLE] = invalid
             self.assertFalse(screen.ready([self.p], desk.screen_prompt))
 
+    def test_agy_pins_origin_reply_and_prompt_and_counts_only_screens(self):
+        prompt = desk.screen_prompt(self.p)
+        agy = screen.encode(self.p, prompt, self.reply, provider='agy')
+        self.assertEqual(agy['model'], 'gemini-4-hydrogen-xhigh')
+        self.assertNotIn('agy', desk.PROVIDERS)
+        self.assertNotEqual(agy['key'], self.row['key'])
+        self.assertEqual(self.row['key'], screen.digest(['screen', self.p, prompt, 'codebuddy',
+                                                         screen.desk_peer.MODEL]))
+        self.assertFalse(screen.matches_review(self.p, prompt + '2', agy))
+        for invalid in ([dict(agy, provider='other')], [dict(agy, provider=[])],
+                        [dict(agy, model='other')], [dict(agy, key=self.row['key'])],
+                        [dict(agy, reply=dict(self.reply, claim='a different result'))], [self.row, agy]):
+            os.environ[screen.VARIABLE] = json.dumps(invalid)
+            self.assertFalse(screen.ready(self.jobs, desk.screen_prompt))
+        os.environ[screen.VARIABLE] = json.dumps([agy])
+        with patch.object(desk, 'mathlib_names', return_value={'Other'}):
+            self.assertFalse(desk.sweep(None, lane='fast')['results'])
+        batch = desk.sweep(None, lane='fast', limits={'screen': 2})
+        self.assertEqual(batch['calls'].get('agy_screen'), 1)
+        self.assertNotIn('codebuddy_screen', batch['calls'])
+        result, = batch['results']
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['screen_input_key'], screen.digest(self.p))
+        self.assertEqual(result['model'], '')  # 物理模型字段与客户端模型互不混用。
+
+    def test_agy_source_review_is_blind_and_keeps_candidate_disputes_offline(self):
+        prompt = desk.screen_prompt(self.p)
+        text = 'A strict bound.'
+        full, support = screen.source_input(self.p, prompt, self.row, '2601.00005v1', text,
+                                            [text], 'import Mathlib\ndef claim_1 : Prop := 1 < 2')
+        self.assertNotIn(self.reply['claim'], full)
+        for scope in ('paper', 'candidate', 'uncertain', None):
+            answer = dict(formalisable=False, why='review', rejection_scope=scope)
+            row = screen.encode(self.p, prompt, answer, support=support, provider='agy')
+            os.environ[screen.VARIABLE] = json.dumps([row])
+            self.assertEqual(bool(screen.ready(self.jobs, desk.screen_prompt)), scope == 'paper')
+            changed = dict(support, statement_sha256='0' * 64)
+            self.assertFalse(screen.matches_review(self.p, prompt, dict(row, support=changed)))
+        before = dict(self.p, tries=0, outages=4, error='HTTP 429', retry_at='2026-12-20T01:00:00Z')
+        after = dict(before, outages=5, retry_at='2026-12-20T02:00:00Z')
+        saved = screen.encode(before, desk.screen_prompt(before), self.reply, provider='agy')
+        reused = screen.revalidate(before, after, saved, desk.screen_prompt)
+        self.assertEqual(reused['provider'], 'agy')
+        self.assertEqual(reused['reply'], saved['reply'])
+        self.assertTrue(screen.matches_review(after, desk.screen_prompt(after), reused))
+
     def test_prepared_when_paused_no_duplicates_across_shards(self):
         results = []
         for shard in range(2):
@@ -134,6 +180,72 @@ class PreparedScreens(unittest.TestCase):
             self.assertEqual(json.loads(out.read_text()), self.row)
             self.assertEqual(screen.main(['review', '12', '--out', str(out)]), 2)
             run.assert_called_once()
+
+    def agy_events(self):
+        return [
+            dict(event='init', conversation_id='one', init=dict(model='gemini-4-hydrogen-xhigh')),
+            dict(event='step_update', step_update=dict(conversation_id='one', step_index=0,
+                                                       step_type='user_input', state='DONE')),
+            dict(event='step_update', step_update=dict(conversation_id='one', step_index=1, state='DONE',
+                                                       step_type='agent_response', text_delta=json.dumps(self.reply))),
+            dict(event='result', result=dict(conversation_id='one', status='SUCCESS', num_turns=1,
+                                             response=json.dumps(self.reply)))]
+
+    def test_agy_requires_complete_one_turn_and_no_tool_or_model_switch(self):
+        def parse(events):
+            return screen._agy_reply('\n'.join(map(json.dumps, events)))
+        init, question, answer, end = self.agy_events()
+        self.assertEqual(parse([init, question, answer, end]), self.reply)
+        partial = dict(answer, step_update=dict(answer['step_update'], state='ACTIVE', text_delta=' '))
+        self.assertEqual(parse([init, question, partial, answer, end]), self.reply)
+        for bad in ([init, question, answer], [init, question, end, end],
+                    [init, question, partial, end], [init, question, answer, answer, end],
+                    [init, question, answer, init, end], [init, question, answer, end, end],
+                    [dict(init, init=dict(model='wrong')), question, answer, end],
+                    [init, question, answer, dict(event='tool_result'), end]):
+            with self.assertRaises(ValueError):
+                parse(bad)
+        for update in (dict(step_type='tool_call'), dict(model='wrong'), dict(conversation_id='two'),
+                       dict(step_index=3), dict(step_type='user_input'), dict(text_delta='extra')):
+            added = dict(partial, step_update=dict(partial['step_update'], **update))
+            with self.assertRaises(ValueError):
+                parse([init, question, added, answer, end])
+        for change in (dict(status='ERROR'), dict(num_turns=True), dict(num_turns=2), dict(model='other'),
+                       dict(conversation_id='two'), dict(denied_actions=['shell']), dict(error='limit'),
+                       dict(response='{"claim":"one","claim":"two"}'), dict(response='not JSON')):
+            with self.assertRaises(ValueError):
+                parse([init, question, answer, dict(end, result=dict(end['result'], **change))])
+
+    def test_agy_cli_is_explicit_local_and_does_not_resend_after_failure(self):
+        def send(args, **kwargs):
+            self.assertIn('--sandbox', args)
+            self.assertIn('--disable-slash-commands', args)
+            self.assertEqual(args[args.index('--model') + 1], 'gemini-4-hydrogen-xhigh')
+            self.assertNotIn('PIRTEN_API_KEY', kwargs['env'])
+            self.assertNotIn('GITHUB_TOKEN', kwargs['env'])
+            self.assertEqual(list(Path(kwargs['cwd']).iterdir()), [])
+            kwargs['stdout'].write('\n'.join(map(json.dumps, events)).encode())
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print'), \
+                patch.dict(os.environ, {'GITHUB_TOKEN': 'placeholder'}), \
+                patch.object(screen.desk_peer, 'request_codebuddy') as other, \
+                patch.object(screen.subprocess, 'run', side_effect=send) as run:
+            out = Path(tmp) / 'review.json'
+            args = ['5', '--out', str(out)]
+            events = self.agy_events()
+            self.assertEqual(screen.main(['review', *args, '--provider', 'agy']), 0)
+            self.assertEqual(screen.main(['review', *args, '--provider', 'codebuddy']), 2)
+            self.assertEqual(screen.main(['check', *args]), 0)
+            self.assertEqual(json.loads(out.read_text())['provider'], 'agy')
+            run.assert_called_once()
+            events.pop()
+            interrupted = Path(tmp) / 'interrupted.json'
+            args = ['review', '4', '--out', str(interrupted)]
+            self.assertEqual(screen.main([*args, '--provider', 'agy']), 2)
+            self.assertEqual(screen.main([*args, '--provider', 'agy']), 2)
+            self.assertEqual(screen.main(args), 2)
+            self.assertFalse(interrupted.exists())
+            self.assertEqual(run.call_count, 2)
+            other.assert_not_called()
 
     def test_source_review_requires_new_evidence_and_keeps_both_answers(self):
         old = screen.encode(self.p, desk.screen_prompt(self.p), dict(formalisable=False, why='earlier opinion'))
