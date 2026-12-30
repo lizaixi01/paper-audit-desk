@@ -53,6 +53,7 @@ def last_context(home):
 class Progress:
     def __init__(self):
         self.started = self.completed = self.steps = self.context = 0
+        self.continued = False
         self.targets = ()
         self.status = '未启动'
 
@@ -91,7 +92,8 @@ def handoff(projects, results):
         if (re.fullmatch(r'(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]{1,16}/[0-9]{7})', paper)
                 and re.fullmatch(r'v[1-9][0-9]{0,4}', version)):
             label += ' ' + paper + version
-        lines.append(f'- {label}，启动 {state.started} 次，完整回复 {state.completed} 次。{state.status}。')
+        resumed = '，断流后原会话续做 1 次' if state.continued else ''
+        lines.append(f'- {label}，启动 {state.started} 次，完整回复 {state.completed} 次{resumed}。{state.status}。')
         for cid in state.targets:
             form, symbol = cid.split('.')
             sid = form + 's' + symbol.split('_')[1]
