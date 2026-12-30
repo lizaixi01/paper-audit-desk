@@ -52,6 +52,9 @@ class PirtenTests(unittest.TestCase):
         env = dict(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/main',
                    GITHUB_ACTOR='owner', GITHUB_REPOSITORY_OWNER='owner', GITHUB_SHA=sha,
                    GITHUB_RUN_NUMBER='65', GITHUB_RUN_ATTEMPT='1', PIRTEN_SHARD='0', PIRTEN_CHECKOUT=sha,
+                   PIRTEN_OBSERVE_ONLY='1', PIRTEN_LEAN_TOOLS='1',
+                   PIRTEN_QUALITY=json.dumps(dict(run=65, checked=int(time.time()), passed=19, judged=20,
+                                                  pending=0, cap=32, previous=0, clean=True, window=0)),
                    PIRTEN_ENABLED=f'observe-coding:65:{sha}:{project}', PIRTEN_PROJECT=project)
         with patch.dict(os.environ, env, clear=True):
             self.assertEqual(pirten.dispatch_mode(), 'observe')

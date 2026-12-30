@@ -4662,25 +4662,24 @@ def _parallel_project(s, job, staged):
     return papers.pop() if len(papers) == 1 else None
 
 
-def _observation_ids(s, seconds, limits):
-    """单篇观察只缩小本轮清单。旧版、待交稿、有人接手和不许用模型的命题均不打开会话。"""
+def _observation_groups(s, seconds, limits):
+    """观察只缩小本轮清单。每篇单独核对版本、租约、存稿和独立复核条件。"""
     projects = pirten.requested_projects()
-    if (pirten.dispatch_mode() != 'observe' or len(projects) != 1 or not pirten.requested(*projects[0])
-            or 'pirten' in DEAD or pirten.slots() != 1):
+    if (pirten.dispatch_mode() != 'observe' or 'pirten' in DEAD
+            or not all(pirten.requested(*key) for key in projects)):
         return []
     duties = lean_desk.load_duties(s)
     drafts = desk_draft.rows(desk_equiv.VARIABLE)
-    pending = []
+    pending = {paper: {} for _, paper, _ in projects}
     for group in second_groups(s, seconds, limits):
         for c in group:
             cid = c['id']
             if (cid not in drafts and _pirten_equiv_project(s, cid) and llm_equiv(s, cid)
                     and lean_desk.equiv_retryable(s, c) and lean_desk.independent_second(s, c)
                     and desk_equiv.eligible(s, c, duties)):
-                pending.append(cid)
-    # 一篇只开一个项目。确定性检查后还会按真正未解的目标数复查一次。
-    ids = list(dict.fromkeys(pending))
-    return ids if len(ids) >= 2 else []
+                pending[s['claims'][cid]['paper']][cid] = None
+    # 任一篇不足两条就退回整批。确定性检查后还会按真正未解的目标数复查。
+    return [list(ids) for ids in pending.values()] if all(len(ids) >= 2 for ids in pending.values()) else []
 
 
 def _equiv_router(s, staged):
@@ -4929,15 +4928,15 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
 
     if os.environ.get('PIRTEN_OBSERVE_ONLY') == '1':
         if lane != 'slow' or shards != 1 or ask is not None:
-            raise ValueError('单篇观察只能用慢车道的一个分片和指定客户端')
-        ids = _observation_ids(s, todo(s, limits)[1], limits)
-        if ids:
+            raise ValueError('分档观察只能用慢车道的一个分片和指定客户端')
+        groups = _observation_groups(s, todo(s, limits)[1], limits)
+        if groups:
             staged_equivs = {}  # 本批已排除存稿，只使用指定的冻结模块。
             if check_sol is None:
                 lean_check.prewarm_lsp_pool()
-            batch([(equiv_batch, s, ids, None, check_sol)], 'second')
+            batch([(equiv_batch, s, ids, None, check_sol) for ids in groups], 'second')
         else:
-            print(f'[{tag}] 单篇观察没有符合条件的一组目标，跳过本轮。', flush=True)
+            print(f'[{tag}] 观察授权、判卷或指定目标不满足条件，跳过本轮。', flush=True)
         return write(out, payload(before))
 
     init_forms, _, init_judges, *_ = todo(s)

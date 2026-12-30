@@ -1,4 +1,4 @@
-"""单篇观察前离线比对官网的掩码，避免选错编程密钥。全程只输出检查结果。"""
+"""分档观察前离线比对官网的掩码，避免选错编程密钥。全程只输出检查结果。"""
 import hmac
 import json
 import os
@@ -18,6 +18,6 @@ if __name__ == '__main__':
     ok = matches(os.environ.get('PIRTEN_CODING_KEY', ''), os.environ.get('PIRTEN_CODING_CHECK', ''))
     print(json.dumps(dict(ok=ok,
                           reason='编程密钥掩码一致' if ok else '编程密钥或掩码缺失、格式错误或不匹配',
-                          next='继续单篇观察' if ok else '已停止。请核对授权账号的密钥页和仓库设置。'),
+                          next='继续分档观察' if ok else '已停止。请核对授权账号的密钥页和仓库设置。'),
                      ensure_ascii=False))
     raise SystemExit(0 if ok else 1)

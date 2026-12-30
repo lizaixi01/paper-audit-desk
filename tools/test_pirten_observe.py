@@ -1,9 +1,10 @@
-"""单篇观察的派单边界。所有检查均使用本地记录和替身，禁止联网。"""
+"""分档观察的派单边界。所有检查均使用本地记录和替身，禁止联网。"""
 import os
 import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 import unittest
 from unittest.mock import patch
 
@@ -18,6 +19,8 @@ class ObserveQueue(unittest.TestCase):
         env = dict(PIRTEN_OBSERVE_ONLY='1', PIRTEN_ENABLED=f'observe-coding:123:{sha}:{scope}',
                    PIRTEN_API_KEY='fixture', PIRTEN_PROJECT=scope, PIRTEN_SHARD='0',
                    PIRTEN_CHECKOUT=sha, PIRTEN_LEAN_TOOLS='1', PIRTEN_SLOTS='1',
+                   PIRTEN_QUALITY=json.dumps(dict(run=123, checked=int(time.time()), passed=40, judged=42,
+                                                  pending=0, cap=32, previous=1, clean=True, window=0)),
                    GITHUB_REPOSITORY_OWNER='owner', GITHUB_ACTOR='owner', GITHUB_SHA=sha,
                    GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_RUN_ATTEMPT='1',
                    GITHUB_RUN_NUMBER='123', GITHUB_REF='refs/heads/main')
@@ -53,10 +56,10 @@ class ObserveQueue(unittest.TestCase):
 
     def selected(self):
         with pirten.coding_batch():
-            return desk._observation_ids(self.s, self.claims, {})
+            return desk._observation_groups(self.s, self.claims, {})
 
     def test_only_same_paper_and_version_without_duties_or_drafts(self):
-        self.assertEqual(self.selected(), self.ids[:2])
+        self.assertEqual(self.selected(), [self.ids[:2]])
         with patch.object(desk.lean_desk, 'independent_second', return_value=False):
             self.assertEqual(self.selected(), [])
         with patch.object(desk, 'llm_equiv', return_value=False):
@@ -76,7 +79,7 @@ class ObserveQueue(unittest.TestCase):
         desk.DEAD.add('pirten')
         self.assertEqual(self.selected(), [])
 
-    def test_one_paper_no_daily_work(self):
+    def setup_sweep(self):
         self.enter(patch.object(desk.lean_desk, 'state', return_value=self.s))
         self.enter(patch.object(desk.ci, 'load', return_value=[]))
         self.enter(patch.object(desk, 'resolve_limits', return_value=dict(second=8)))
@@ -85,7 +88,27 @@ class ObserveQueue(unittest.TestCase):
         self.enter(patch.object(desk.lean_desk, 'unvetted_equivs', side_effect=AssertionError('重复补查')))
         self.enter(patch.object(desk, 'screens', side_effect=AssertionError('重复初筛')))
         self.enter(patch.object(desk, 'hunt', side_effect=AssertionError('重复找反例')))
-        eq = self.enter(patch.object(desk, 'equiv_batch', return_value=[]))
+        return self.enter(patch.object(desk, 'equiv_batch', return_value=[]))
+
+    def test_two_papers_keep_targets_separate_and_reject_incomplete_groups(self):
+        eq = self.setup_sweep()
+        extra = ',equiv:2401.00002:v2'
+        os.environ['PIRTEN_SLOTS'] = '2'
+        os.environ['PIRTEN_PROJECT'] += extra
+        os.environ['PIRTEN_ENABLED'] += extra
+        self.assertEqual(self.selected(), [])
+        desk.sweep(None, lane='slow')
+        eq.assert_not_called()
+        self.claims[3]['paper'] = '2401.00002'
+        for fid in ('A4', 'A4s1'):
+            self.s['forms'][fid].update(paper='2401.00002', version='v2')
+        groups = [self.ids[:2], self.ids[2:4]]
+        self.assertEqual(self.selected(), groups)
+        desk.sweep(None, lane='slow')
+        self.assertCountEqual([call.args[1] for call in eq.call_args_list], groups)
+
+    def test_one_paper_no_daily_work(self):
+        eq = self.setup_sweep()
         data = desk.sweep(None, lane='slow')
         self.assertEqual(eq.call_count, 1)
         self.assertEqual(eq.call_args.args[1], self.ids[:2])
