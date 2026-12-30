@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 import pirten_lean
+import pirten_quality
 import pirten_resume
 import pirten_session
 
@@ -202,21 +203,29 @@ def requested_projects():
 def dispatch_mode():
     """在安装客户端、提供凭据前检查 GitHub 本次手动派发。只返回固定名称。"""
     env = os.environ
+    projects = requested_projects()
     if (env.get('GITHUB_EVENT_NAME') != 'workflow_dispatch' or env.get('GITHUB_REF') != 'refs/heads/main'
             or env.get('GITHUB_RUN_ATTEMPT') != '1' or env.get('PIRTEN_SHARD') != '0'
-            or env.get('PIRTEN_LEAN_TOOLS') == '0' or not requested_projects()):
+            or env.get('PIRTEN_LEAN_TOOLS') == '0' or not projects):
         return ''
     enabled = env.get('PIRTEN_ENABLED')
-    if enabled == 'project':
+    if enabled == 'project' and env.get('PIRTEN_OBSERVE_ONLY') != '1':
         return 'project'
-    # 单路观察需仓库所有者点名一个已冻结的等价项目。即使忘记关开关，下一轮和重跑也用不了。
+    # 名单、运行序号、提交和判卷同时有效才能观察。重复论文由 requested_projects 排除。
     project = env['PIRTEN_PROJECT']
     run = env.get('GITHUB_RUN_NUMBER', '')
     sha = env.get('GITHUB_SHA', '')
-    if (env.get('GITHUB_ACTOR') and env['GITHUB_ACTOR'] == env.get('GITHUB_REPOSITORY_OWNER')
+    count = len(projects)
+    if (count not in pirten_quality.STAGES or count != slots()
+            or env.get('PIRTEN_SLOTS', '1') not in {str(n) for n in pirten_quality.STAGES}
+            or count > pirten_quality.plan(env.get('PIRTEN_QUALITY'), run)['limit']):
+        return ''
+    if (env.get('PIRTEN_OBSERVE_ONLY') == '1' and env.get('PIRTEN_LEAN_TOOLS') == '1'
+            and env.get('GITHUB_ACTOR') and env['GITHUB_ACTOR'] == env.get('GITHUB_REPOSITORY_OWNER')
             and re.fullmatch(r'[1-9][0-9]*', run) and re.fullmatch(r'[0-9a-f]{40}', sha)
             and env.get('PIRTEN_CHECKOUT') == sha
-            and re.fullmatch(r'equiv:(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+/[0-9]{7}):v[1-9][0-9]*', project)
+            and all(re.fullmatch(r'equiv:(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+/[0-9]{7}):v[1-9][0-9]*', item)
+                    for item in project.split(','))
             and enabled == f'observe-coding:{run}:{sha}:{project}'):
         return 'observe'
     return ''
@@ -282,6 +291,9 @@ class Batch:
         with self.lock:
             # 准备检查工具期间，另一条客户端也可能刚断流。
             if not project.thread_id:
+                if os.environ.get('PIRTEN_OBSERVE_ONLY') == '1' and dispatch_mode() != 'observe':
+                    self.pause_new = True
+                    raise Deferred('没有可用的模型渠道：观察授权或判卷记录已失效，暂停新会话')
                 if self.pause_new:
                     raise Deferred('没有可用的模型渠道：本批有编程中断，暂缓开启新会话')
                 # 名额只能用一次。一个客户端正常退出不代表平台已经判它合格。

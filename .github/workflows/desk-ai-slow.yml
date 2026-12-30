@@ -15,12 +15,12 @@ on:
         required: false
         type: string
       pirten_observe:
-        description: '单篇观察。使用专用编程密钥，先核对掩码。仅限仓库所有者锁定本次运行后使用。跳过日常巡检。'
+        description: '分档观察。仅限仓库所有者核对判卷、锁定名单和运行序号后使用。先核对编程密钥掩码，跳过日常巡检。'
         type: boolean
         default: false
 
 concurrency:
-  # 单篇观察只做指定论文，不能挤掉日常巡检，也不用在它写入新提交后再核对旧版本。
+  # 分档观察只做指定论文，不能挤掉日常巡检，也不用在它写入新提交后再核对旧版本。
   group: ${{ inputs.pirten_observe && github.actor == github.repository_owner && github.ref == 'refs/heads/main' && 'desk-ai-slow-observe' || 'desk-ai-slow' }}
   cancel-in-progress: false
 
@@ -84,6 +84,9 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.pirten_project != '' && github.ref == 'refs/heads/main' && matrix.shard == 0 && github.run_attempt == '1'
         env:
           PIRTEN_ENABLED: ${{ vars.PIRTEN_ENABLED }}
+          PIRTEN_OBSERVE_ONLY: ${{ inputs.pirten_observe && '1' || '0' }}
+          PIRTEN_QUALITY: ${{ inputs.pirten_observe && vars.PIRTEN_QUALITY || '' }}
+          PIRTEN_SLOTS: ${{ vars.PIRTEN_SLOTS || '1' }}
           PIRTEN_LEAN_TOOLS: ${{ vars.PIRTEN_LEAN_TOOLS }}
           PIRTEN_PROJECT: ${{ inputs.pirten_project }}
           PIRTEN_SHARD: ${{ matrix.shard }}
@@ -91,6 +94,9 @@ jobs:
           PIRTEN_CHECKOUT=$(git rev-parse HEAD)
           export PIRTEN_CHECKOUT
           mode=$(PYTHONPATH=tools python3 -c 'import pirten; print(pirten.dispatch_mode())')
+          if [[ "$PIRTEN_OBSERVE_ONLY" == 1 && "$mode" != observe ]]; then
+            echo "::notice::分档观察未放行，未提供密钥。请核对判卷、名额和本次授权。"
+          fi
           echo "checkout=$PIRTEN_CHECKOUT" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - name: Verify Pirten coding key
@@ -151,7 +157,8 @@ jobs:
           PIRTEN_MODEL: ${{ vars.PIRTEN_MODEL }}
           PIRTEN_LEAN_TOOLS: ${{ vars.PIRTEN_LEAN_TOOLS }}
           PIRTEN_PROJECT: ${{ inputs.pirten_project }}
-          PIRTEN_SLOTS: ${{ steps.pirten_gate.outputs.mode == 'project' && vars.PIRTEN_SLOTS || '1' }}
+          PIRTEN_QUALITY: ${{ inputs.pirten_observe && vars.PIRTEN_QUALITY || '' }}
+          PIRTEN_SLOTS: ${{ vars.PIRTEN_SLOTS || '1' }}
           PIRTEN_RESUME_ON_DISCONNECT: ${{ steps.pirten_gate.outputs.mode == 'observe' && '1' || '0' }}
           STEP_API_KEY: ${{ !inputs.pirten_observe && secrets.STEP_API_KEY || '' }}
           STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}

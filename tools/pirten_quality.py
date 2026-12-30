@@ -1,0 +1,62 @@
+"""只用仓库所有者刚核对的判卷汇总，保守计算一个批次最多能开几条会话。"""
+import argparse
+import json
+import sys
+import time
+
+
+STAGES = (1, 2, 4, 8, 16, 32)
+MAX_AGE = 15 * 60
+FIELDS = {'run', 'checked', 'passed', 'judged', 'pending', 'cap', 'previous', 'clean', 'window'}
+
+
+def _unique(pairs):
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise ValueError('重复字段')
+    return record
+
+
+def _stop(reason):
+    return dict(ok=False, limit=0, reason=reason, next='保留断点，核对账号、额度和平台判卷后再算。')
+
+
+def plan(raw, run, *, now=None):
+    """不打平台请求。即使本批全未通过，仍须保住 90%。"""
+    if not isinstance(raw, str) or len(raw) > 512:
+        return _stop('缺少有效的判卷记录')
+    try:
+        q = json.loads(raw, object_pairs_hook=_unique)
+    except (ValueError, RecursionError):
+        return _stop('判卷记录格式不对')
+    if (not isinstance(q, dict) or q.keys() != FIELDS
+            or any(type(q[k]) is not int or not 0 <= q[k] < 2**53 for k in FIELDS - {'clean'})):
+        return _stop('判卷记录字段不对')
+    if not q['run'] or str(q['run']) != run:
+        return _stop('判卷记录不属于本次运行')
+    now = int(time.time()) if now is None else now
+    if not 0 <= now - q['checked'] <= MAX_AGE:
+        return _stop('核对时间不对或已超过 15 分钟')
+    if q['pending'] or q['clean'] is not True:
+        return _stop('上一批未全部判合格、质量下滑或出现过异常')
+    p, j, window, previous = q['passed'], q['judged'], q['window'], q['previous']
+    if (not 0 < p <= j or window not in (0, 50) or (window and j > window)
+            or previous not in (0, *STAGES) or previous > p or not q['cap']):
+        return _stop('判卷数、统计范围或并发档位不对')
+    cap = min(q['cap'], max(1, 2 * previous), 32 if 20 * p >= 19 * j else 16)
+    for size in reversed(STAGES):
+        # 滚动统计按最坏情况计算，假定被挤掉的每条都是合格会话。
+        lost = max(0, j + size - window) if window else 0
+        if size <= cap and 10 * (p - lost) >= 9 * (j + size - lost):
+            return dict(ok=True, limit=size, reason='本批全未通过仍可保住 90%',
+                        next='只做指定项目，逐条核对实际判卷后再决定下一批。')
+    return _stop('再有一条未通过就无法保住 90%')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--run', required=True, help='本次工作流运行序号，从标准输入读取 JSON')
+    args = parser.parse_args()
+    result = plan(sys.stdin.read(513), args.run)
+    print(json.dumps(result, ensure_ascii=False))
+    sys.exit(0 if result['ok'] else 1)
