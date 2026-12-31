@@ -53524,7 +53524,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53535,7 +53535,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53545,7 +53545,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53611,7 +53611,7 @@
      "at": "2026-12-31T17:00:37Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53926,6 +53926,21 @@
      "readback": "The Lean proposition says that for every finite number K of arms, every family of probability distributions supported on [0,1], and every arm b whose mean is strictly larger than every other arm's mean, there exist a positive constant C and a natural threshold T0 such that for every T at least T0, the expected regret after T plays of the beta-posterior Thompson algorithm—using Bernoulli thinning of the observed reward when updating the posterior—is at most C times the square of the sum, over all arms other than b, of the reciprocal squared mean gaps, times the natural logarithm of T.",
      "note": "第二版与原文有出入，需复查两版。The printed result is “For the $N$-armed stochastic bandit problem” with rewards having support in [0,1], whereas this Lean statement models only Bernoulli arms, taking each μ_i as a Bernoulli success probability and using Bernoulli TS. It also hoists `∃ C` outside `∀ n μ`, demanding a single constant uniform over all numbers of arms and all mean vectors, and fixes T≥2 instead of following the paper's per-instance eventual big-O convention with an instance-dependent threshold. Thus the mean-gap expression and strict unique optimality match, but the model and quantifier order do not match the printed theorem.",
      "pair_key": "dcf2997d3b0a4ec34c6cd8553e01cfddb3dead9ff925d21736a9c282744d1765"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "38b6e532a6b598bc35bdabac89834c84611768129727f144dfaa4bb34c7a1a08",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The quantifier order and time hypothesis differ: the first says `∀ K ν b, ... → ∃ C, 0 < C ∧ ∃ T₀, ∀ T, T₀ ≤ T → ...`, while the second says `∃ C, 0 < C ∧ ∀ n μ, ... → ∀ T, 2 ≤ T → ...`. Thus the second requires one constant C uniformly for all n and μ and an inequality already from T=2, whereas the first lets C and T₀ depend on K, ν and b.",
+      "why": "The theorem is stated for the N-armed problem and the printed big-Oh definition says “there exist two constants n_0 and c such that for all n≥n_0”; hence the constant and threshold may depend on the fixed bandit instance. The first places `∃ C` and `∃ T₀` after K, ν and b, matching that reading, while the second places C before n and μ.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
