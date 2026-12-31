@@ -54120,6 +54120,47 @@
   "A10684.claim_4": {
    "original": "\\begin{corollary}\\label{Corollary_SumThroughputMax_tau0}\n   In the optimal time allocation solution of ($\\rm{P1}$), $\\tau_0^*$ is a monotonically decreasing function of $A > 0$.\n\\end{corollary}",
    "plain": "推论 3.1 断言 P1 的最优下行时长随有效信噪比总和严格递减。任取 0<A<B，令 x、y 分别是 f(x)=A、f(y)=B 的大于 1 的根。由 f 在该区间严格递增可得 x<y。由严格凸性，从 (1,0) 到这两点的割线斜率满足 A/(x−1)<B/(y−1)，故 (y−1)/(B+y−1)<(x−1)/(A+x−1)。只比较正总和，不涉及附录另谈的零点和无穷远极限。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10684,
+     "verdict": "ok",
+     "note": "Paper Corollary 3.1 says that in the optimal solution of (P1), τ0* is a monotonically decreasing function of A>0, and the appendix explicitly argues that τ0* decreases as A increases. The Lean strict inequality formalises that decreasing dependence using the displayed τ0* expression; its denominators are positive under A,B>0 and z>1.",
+     "readback": "If 0<A<B, x>1 and y>1 satisfy f(x)=A and f(y)=B, then (y-1)/(B+y-1)<(x-1)/(A+x-1), expressing strict decrease of the DL allocation as A increases.",
+     "at": "2026-12-31T13:44:56Z",
+     "pair": {
+      "issue": 10709,
+      "at": "2026-12-29T08:43:46Z",
+      "verdict": "ok",
+      "readback": "Whenever 0<A<B, z>1 and w>1 satisfy f(z)=A and f(w)=B, one has (w-1)/(B+w-1)<(z-1)/(A+z-1), so the optimal τ0 decreases strictly with A.",
+      "note": "Paper Corollary 3.1 states that τ0* decreases monotonically as A>0 grows, and its proof shows the strict decreasing behavior. The reordered quantifiers in the Lean proposition implement the same implication and all denominators remain positive.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10684,
+    "at": "2026-12-31T13:44:56Z",
+    "module": "Audit.A10684",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

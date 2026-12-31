@@ -51577,6 +51577,33 @@
   "A10715.claim_1": {
    "original": "\\begin{theorem}\n\\label{thm:convex}\nAssume that the loss function $f(\\cdot\\,;z)$ is $\\beta$-smooth, convex\nand $L$-Lipschitz for every~$z.$\nSuppose that we run SGM with step\nsizes $\\alpha_t\\le 2/\\beta$ for $T$ steps.\nThen, SGM satisfies uniform stability with\n\\submit{\n$\\epsilon_{\\mathrm{stab}} \\le \\frac{2L^2}{n}\\sum_{t=1}^T\\alpha_t\\,.$\n}{\n\\[\n\\epsilon_{\\mathrm{stab}} \\le \\frac{2L^2}{n}\\sum_{t=1}^T\\alpha_t\\,.\n\\]\n} % end submit\n\\end{theorem}",
    "plain": "定理 3.8。对每个样本点，损失可微、凸、梯度范数不超过 L，且梯度为 β-Lipschitz。任意共同初值、逐步均匀边际的共享抽样路径和至多 2/β 的非负步长下，T 步 SGM 对任意至多一处不同的训练集和任意测试点，绝对损失差的期望不超过 (2L²/n)∑αₜ。带符号期望的测试点上确界和一致稳定性常数也满足同一上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10715,
+     "verdict": "problem",
+     "note": "Source location: Section 3, Theorem 3.8 (`thm:convex` in `sgd.tex`): “Assume that the loss function f(·;z) is β-smooth, convex and L-Lipschitz for every z. Suppose that we run SGM with step sizes α_t≤2/β for T steps. Then, SGM satisfies uniform stability with ε_stab ≤ 2L²/n ∑_{t=1}^T α_t.” The Lean additionally asserts an average of the absolute loss difference, which is stronger than the paper’s signed uniform-stability definition, and quantifies over every index-sequence distribution having uniform one-coordinate marginals rather than only the two SGM sampling schemes promised by the paper. Thus it states a strictly stronger result with the same bound rather than exactly the printed one.",
+     "readback": "The Lean proposition says that for every real Hilbert space E, nonempty type Z, n and T, family of losses f_z, initial point w, parameters β and L, and step sizes a_t, if n>0, β>0, every f_z is differentiable, convex, β-smooth and has gradient norm at most L, every 0≤a_t≤2/β, and μ is any probability distribution on T-tuples of indices with every coordinate marginally uniform on Fin n, then with B=(2L²/n)∑a_t: for every pair of datasets differing at one index and every test point z, the μ-average of the absolute loss difference is at most B; the supremum over z of the signed average difference is at most B; and the infimum stability parameter is at most B.",
+     "at": "2026-12-31T13:44:56Z",
+     "pair": {
+      "issue": 10730,
+      "at": "2026-12-29T10:06:19Z",
+      "verdict": "ok",
+      "readback": "The Lean proposition says that for every real inner-product space W, type Z, family f(·,z), gradient map G, and L,β, if L≥0, β>0, and for every z the map f(·,z) has derivative G at every point, convexity holds, ‖G‖≤L and G is β-smooth, then for every n>0, T, initial point and nonnegative step sizes at most 2/β, for all datasets differing at at most one index and every z, both the uniform average of the signed loss difference over all n^T index sequences and the uniform average over all n! permutations cycled modulo n are at most (2L²/n)∑a_t.",
+      "note": "Source location: Section 3, Theorem 3.8 (`thm:convex`), together with the earlier statement “Our results hold for both variants” for random per-step selection and repeated cyclic traversal of a random permutation. The Lean checks exactly those two sampling rules, the ordered signed expectation used by the paper’s uniform-stability definition, and the printed constant 2L²/n ∑a_t with the non-strict bound. All averages have positive finite denominators because n>0, and the hypotheses are satisfiable, for example by a zero loss.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

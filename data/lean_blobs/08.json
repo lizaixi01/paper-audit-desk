@@ -53271,6 +53271,47 @@
   "A10684.claim_1": {
    "original": "\\begin{proposition}\\label{Proposition_SumRateOptimalTime}\n   The optimal time allocation solution for $(\\rm{P1})$, denoted by ${{\\boldsymbol{\\tau }}^*} = {\\left[ {\\tau _0^*\\,\\,\\,\\tau _1^*\\,\\,\\, \\cdots \\,\\,\\,\\tau _{K}^*} \\right]}$, is given by\n   \\begin{equation}\\label{Eq_Proposition_OptTimeAlloc}\n      {\\tau _i^* = \\left\\{ {\\begin{array}{*{20}{c}}\n      {\\frac{{{z^* - 1}}}{{A + z^* - 1}}}  \\\\\n      {\\frac{{\\gamma_i}}{{A + z^* - 1}}}  \\\\\n      \\end{array}\\begin{array}{*{20}{c}}\n      {,\\,\\,\\,\\,\\,\\,\\,\\,\\,\\,\\,\\,\\, i = 0 \\,\\,\\,\\,\\,\\,\\,\\,\\,\\,}  \\\\\n      {,\\,\\,\\, i = 1, \\cdots, K}  \\\\\n      \\end{array}} \\right.}\n   \\end{equation}\n   where ${A \\buildrel \\Delta \\over = \\sum\\limits_{i = 1}^K {{\\gamma_i}}} > 0$ and $z^* > 1$ is the corresponding solution of $f \\left( z \\right) = A$ as given by Lemma \\ref{Lemma_ExistenceOfSolution}.\n\\end{proposition}",
    "plain": "命题 3.1 给出问题 P1 的唯一最优时长分配。对任意有限个用户，设有效信噪比 γᵢ 非负且总和 A 为正。取满足 z ln z − z + 1 = A 的大于 1 的根 z。下行时长为 (z−1)/(A+z−1)，各用户上行时长为 γᵢ/(A+z−1)。该分配可行，总吞吐量不低于任何可行分配，且只有它能取到最大值。零上行时长的吞吐量按原文第 152 行取零。证明将各用户的对数切线不等式相加，并由取等条件推出唯一性，允许个别 γᵢ 为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10684,
+     "verdict": "ok",
+     "note": "Paper Proposition 3.1 states that the optimal allocation for (P1) is given by τ0*=(z*-1)/(A+z*-1) and τi*=γ_i/(A+z*-1), where A=sum γ_i>0 and f(z*)=A with z*>1; the following paragraph also calls this solution unique when the γ_i are positive. The Lean statement reproduces those formulas and the z*>1 equation, and its equality clause captures the stated uniqueness; the 1/log 2 factor is the paper's base-2 logarithm.",
+     "readback": "For every finite number K of users and every nonnegative vector g with positive sum, there exists a real z>1 satisfying f(z)=sum_i g_i, and the allocation with τ0=(z-1)/(sum g+z-1) and τi=g_i/(sum g+z-1) is feasible, maximizes the sum of rates over all feasible time allocations, and is the unique maximizing allocation.",
+     "at": "2026-12-31T13:44:56Z",
+     "pair": {
+      "issue": 10702,
+      "at": "2026-12-29T08:11:34Z",
+      "verdict": "ok",
+      "readback": "For every K>0 and nonnegative vector g with A=sum g>0, for every z>1 satisfying z log z-z+1=A, the allocation τ0=(z-1)/(A+z-1) and τi=g_i/(A+z-1) is feasible and achieves at least as large a total throughput as every other feasible allocation.",
+      "note": "This is the optimality assertion in paper Proposition 3.1, using the z*>1 condition of Lemma 3.2 and the same formulas for τ0* and τi*. Requiring K>0 matches the paper's user model, and quantifying over every z satisfying the unique defining equation is equivalent here to selecting z*.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10684,
+    "at": "2026-12-31T13:44:56Z",
+    "module": "Audit.A10684",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

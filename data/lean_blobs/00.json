@@ -53835,6 +53835,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "63a47228bb704745ce5e772520da086392cdbfd12a5682bcff6f0ac67bd2eea4",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10307,
+      "at": "2026-12-31T12:48:41Z",
+      "verdict": "ok",
+      "readback": "For every ℓ, color count m, coloring χ : ℚ^ℓ → Fin m, size bound M, and natural number k, for every k-tuple of integer-valued functions p_i : ℤ → ℤ that are restrictions of rational polynomials and satisfy p_i(0)=0, and for every k-tuple of vectors v_i in ℚ^ℓ, there exist an arbitrary integer n and a point u in ℚ^ℓ such that any two k-tuples of rational coefficients c and d, each coordinate having rational size at most M, produce the same χ-color at u + Σ c_i p_i(n)v_i and u + Σ d_i p_i(n)v_i.",
+      "note": "Theorem 2.4 states that for integer-valued polynomials with p_i(0)=0 and arbitrary vectors v_i, “there exist n ∈ ℤ and u ∈ ℚ^ℓ” such that all displayed sums with coefficients of size at most M have the same color. Requiring equality of colors between every pair of coefficient vectors c,d is exactly the pairwise form of “all the same color,” and n is correctly allowed to be any integer. The rational-size predicate matches Definition 2.1 using reduced numerator and denominator, and there are no division or truncation traps.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every natural number ℓ, k, r and size bound m, every finite coloring f of ℚ^ℓ by Fin r, every k-tuple of integer-valued rational polynomials P_i with P_i(0)=0, and every k-tuple of vectors v_i in ℚ^ℓ, there exist a positive integer n, a point u in ℚ^ℓ, and a color c such that, for every k-tuple of rational coefficients a_i whose rational sizes are each at most m, the point u + Σ a_i P_i(n) v_i has color c.",
+     "note": "Theorem 2.4 says: “there exist n ∈ ℤ and u ∈ ℚ^ℓ so that u + Σ c_i p_i(n)v_i ... are all the same color, as the c_i's range over all rational numbers with size at most M.” The Lean proposition adds the extra restriction 0 < n, while the printed result merely requires n ∈ ℤ and allows zero or negative integers. The other quantifiers, integer-valued-polynomial condition, p_i(0)=0, vector variables, and size bounds are faithfully represented, but the added positivity changes the existential range and is not printed.",
+     "pair_key": "63a47228bb704745ce5e772520da086392cdbfd12a5682bcff6f0ac67bd2eea4"
+    }
    }
   },
   "A3006s9.claim_1": {

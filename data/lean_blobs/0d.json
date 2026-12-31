@@ -52350,6 +52350,47 @@
   "A10684.claim_3": {
    "original": "\\begin{lemma}\\label{Lemma_ExistenceOfSolution}\n   Given $A > 0$, there exists a unique $z^* > 1$ that is the solution of $f\\left( z \\right) =  A$, where\n   \\begin{equation}\\label{Eq_Lemma_Existence}\n      {f\\left( z \\right) \\buildrel \\Delta \\over =  z\\ln z - z + 1, \\,\\,\\, z \\ge 0.}\n   \\end{equation}\n\\end{lemma}",
    "plain": "引理 3.2 说明，对每个正实数 A，方程 z ln z − z + 1 = A 在 z > 1 内恰有一解。存在性来自连续性、函数在 1 处取零且向右趋于无穷，唯一性来自该区间的严格递增性。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10684,
+     "verdict": "ok",
+     "note": "Paper Lemma 3.2 states: “Given A>0, there exists a unique z*>1 that is the solution of f(z)=A.” The Lean uniqueness quantifier, strict bound 1<z, and definition z log z-z+1 exactly match it.",
+     "readback": "For every real A>0, there exists a unique real z>1 satisfying z log z-z+1=A.",
+     "at": "2026-12-31T13:44:56Z",
+     "pair": {
+      "issue": 10708,
+      "at": "2026-12-29T08:44:19Z",
+      "verdict": "ok",
+      "readback": "For every real A>0, there is exactly one real z>1 for which z log z-z+1=A.",
+      "note": "This is a direct readback of paper Lemma 3.2's sentence “Given A>0, there exists a unique z*>1 that is the solution of f(z)=A”; the formula f(z)=z log z-z+1 and the strict z>1 condition are unchanged.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10684,
+    "at": "2026-12-31T13:44:56Z",
+    "module": "Audit.A10684",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -52406,6 +52447,42 @@
       "provider": "strong",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "e88fd7a4258a4fb0e9cbe2310c985b5c96e8696cc80efc72b77f1f9a1278d7ca",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10714,
+      "at": "2026-12-29T09:10:13Z",
+      "verdict": "problem",
+      "readback": "For every K>0, g_i≥0 and w_i≥0, there exist μ>0 and z_i>0 such that every w_i is nonzero and satisfies log(1+z_i)-z_i/(1+z_i)=(μ/w_i)log 2, the weighted equation sum_i w_i g_i/(1+z_i)=μ log 2 holds, and the allocation defined from these z_i is feasible and maximizes the weighted sum throughput.",
+      "note": "Paper Proposition 4.1 begins “Given λ≥0”, so zero multipliers are allowed, and printed division by λ_i creates a degenerate case there. The Lean statement instead requires w_i≠0 for every i inside the existential conclusion, so whenever even one coordinate of a nonnegative weight vector is zero no witness can exist; this silently changes the universally quantified domain and is not the printed statement. It also requires z_i>0 for every coordinate rather than treating zero-weight coordinates as unconstrained.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every K>0, positive g vector and nonnegative weight vector l, there exist μ>0, z and a feasible allocation s such that 1+z_i>0 for all i, sum_i l_i g_i/(1+z_i)=μ log 2, and for every nonzero weight l_i one has log(1+z_i)-z_i/(1+z_i)=(μ/l_i)log 2; when all z_i and the displayed denominator are nonzero, s has the printed τ0 and τi formulas; finally s maximizes the weighted sum throughput over all feasible allocations.",
+     "note": "第二版与原文有出入，需复查两版。Paper Proposition 4.1 begins “Given λ≥0”, so zero multipliers are allowed, and printed division by λ_i creates a degenerate case there. The Lean statement instead requires w_i≠0 for every i inside the existential conclusion, so whenever even one coordinate of a nonnegative weight vector is zero no witness can exist; this silently changes the universally quantified domain and is not the printed statement. It also requires z_i>0 for every coordinate rather than treating zero-weight coordinates as unconstrained.",
+     "pair_key": "e88fd7a4258a4fb0e9cbe2310c985b5c96e8696cc80efc72b77f1f9a1278d7ca"
     }
    }
   },
