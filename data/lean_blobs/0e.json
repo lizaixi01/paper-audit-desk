@@ -51734,6 +51734,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "f0747a309414afb9715c17c179727464c5d5b4380a3a08b2fd7f0f60d3f79433",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10885,
+      "at": "2026-12-31T13:58:32Z",
+      "verdict": "problem",
+      "readback": "This proposition is the conjunction of two universal bounds for positive finite dimensions d1 and d2: for every finite n and every probability space, independent standard-normal variables satisfy the stated event-probability bound, and independently the same holds when the variables are all Rademacher. The operator norm is defined as the supremum of Euclidean output norm over Euclidean unit input vectors, the variance is the maximum of the operator norms of Σ B_k B_k* and Σ B_k* B_k, and the bound is (d1+d2)·exp(-t²/(2σ²)) for every t ≥ 0.",
+      "note": "Source: Corollary 4.2 says to compute σ² as the maximum of the two operator norms and concludes Prob{‖Σ γ_k B_k‖ ≥ t} ≤ (d1+d2)·exp(-t²/2σ²), with the same bound for Rademacher variables. The Lean definitions of normality, Rademacher variables, independence, operator norm, and the two variance terms otherwise match the paper. However, tailBound divides by sigmaSq without a zero case; Lean evaluates division by zero to 0, so when σ² = 0 and t > 0 it produces exp(0) = 1 instead of the limiting value 0. This is a genuine Lean junk-value issue: for example, take n = 1 and B_1 = 0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For positive finite dimensions d and e and any finite n, on every probability space, given fixed d-by-e complex matrices B_k and an independent sequence of real random variables which is either all standard normal or all Rademacher, define σ² = max(‖Σ_k B_k B_k*‖, ‖Σ_k B_k* B_k‖). Then for every real t ≥ 0, the probability that ‖Σ_k ξ_k B_k‖ ≥ t is at most (d+e)·exp(-t²/(2σ²)), with an explicit convention when σ² = 0.",
+     "note": "第二版与原文有出入，需复查两版。Source: Corollary 4.2 says to compute σ² as the maximum of the two operator norms and concludes Prob{‖Σ γ_k B_k‖ ≥ t} ≤ (d1+d2)·exp(-t²/2σ²), with the same bound for Rademacher variables. The Lean definitions of normality, Rademacher variables, independence, operator norm, and the two variance terms otherwise match the paper. However, tailBound divides by sigmaSq without a zero case; Lean evaluates division by zero to 0, so when σ² = 0 and t > 0 it produces exp(0) = 1 instead of the limiting value 0. This is a genuine Lean junk-value issue: for example, take n = 1 and B_1 = 0.",
+     "pair_key": "f0747a309414afb9715c17c179727464c5d5b4380a3a08b2fd7f0f60d3f79433"
+    }
    }
   },
   "A10885.claim_18": {

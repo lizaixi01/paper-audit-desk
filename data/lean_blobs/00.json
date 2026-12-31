@@ -53598,6 +53598,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "422f365593fac218471154957782ff0cebff48b8e0096f0507641de2cb1b6383",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T13:11:38Z",
+      "verdict": "ok",
+      "readback": "Under the paper's Conditions 1 and the parameter restrictions, for any natural-valued sequence k_n that is eventually the first positive integer satisfying floor(δ_n^{k_n} p_n)<n while all earlier powers retain at least n columns, and under the stated divergence, step-error bound, and union-bound accumulation hypotheses, the Lean claim concludes that k_n is O(log p_n/log n) and O(n^ξ), and that the accumulated error is bounded by O(exp(−C n^{1−2κ}/log n)) for some positive C.",
+      "note": "The printed discussion specifies \"k is the first integer such that [δ^k p] < n,\" then states \"k = O(log p / log n) = O(n^ξ)\" and that the accumulated error is exponentially small \nwith a different constant. The Lean definitions implement the integer part by floor and encode the preceding condition [δ^{k−1}p]≥n (indeed all earlier powers), while the final existential constant C matches the paper's allowance for a different exponential constant. The union-bound error is represented abstractly by nonnegative errors satisfying accumulatedError≤k·stepError rather than tying them to named events.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "On an arbitrary sequence of probability spaces, if ξ>0, κ≥0, ξ<1−2κ, and for all sufficiently large n the integer k_n is at most A·n^ξ while every one of the first k_n events has probability at most B·exp(−C·n^{1−2κ}/log n), then there exist D>0 and K>0 such that, eventually, the probability of the union of those first k_n events is at most K·exp(−D·n^{1−2κ}/log n).",
+     "note": "The paper says: \"Therefore, the accumulated error probability, from the union bound, is still of exponentially small with a possibility of a different constant C.\" The Lean claim isolates precisely that union-bound step: k_n=O(n^ξ), each summand is exponentially small, and since ξ<1−2κ the polynomial factor k_n can be absorbed by reducing C to some D>0. The possible multiplicative Big-O constant is retained as K, and only eventual behavior at infinity matters.",
+     "pair_key": "422f365593fac218471154957782ff0cebff48b8e0096f0507641de2cb1b6383"
+    }
    }
   },
   "A10246.claim_11": {
