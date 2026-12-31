@@ -7374,7 +7374,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "7a3ec35b55e914d74a69a021168347fea948843fd630b8def810b886c349aa7a",
@@ -54764,6 +54764,47 @@
   "A9797.claim_7": {
    "original": "Let $L_1$ and $L_2$ be two disjoint complete lattices. Then $L_1 \\dotplus L_2$ is $1$-distributive if and only if \n$L_2$ is $1$-distributive.",
    "plain": "两个非平凡完备格的粘接和满足 1-分配律，当且仅当上部格满足。非平凡性来自第 2 节全文约定。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9797,
+     "verdict": "ok",
+     "note": "The source states in Section 4, Proposition 4.1 (\\label{pr001}): “Let L_1 and L_2 be two disjoint complete lattices. Then L_1 \\dotplus L_2 is 1-distributive if and only if L_2 is 1-distributive.” The Lean representation sumModel false identifies i(⊤) with j(⊥) and forbids every other overlap, so it realizes precisely the glued sum. It also retains the paper's standing nontriviality convention and states 1-distributivity in the equivalent form obtained after substituting a ⊔ b = ⊤.",
+     "readback": "For every three nontrivial complete lattices X, Y and W, and every pair of maps i : X → W and j : Y → W whose images cover W and whose ordering is the glued-sum ordering—every i(x) is below every j(y), and j(y) ≤ i(x) holds only when y is the bottom of Y and x is the top of X—W is 1-distributive if and only if Y is 1-distributive, where 1-distributive means that whenever a ⊔ b = ⊤ and c ∈ W, one has c = (c ⊓ a) ⊔ (c ⊓ b).",
+     "at": "2026-12-31T18:08:01Z",
+     "pair": {
+      "issue": 10081,
+      "at": "2026-12-27T07:20:30Z",
+      "verdict": "ok",
+      "readback": "For every pair of nontrivial complete lattices A and B, every complete lattice L, and every pair of order embeddings i : A → L and j : B → L whose ranges cover L and which satisfy i(⊤) = j(⊥), L satisfies the one-distributivity law c ⊓ (a ⊔ b) = (c ⊓ a) ⊔ (c ⊓ b) whenever a ⊔ b = ⊤ if and only if B satisfies the same law.",
+      "note": "The source sentence is Section 4, Proposition 4.1 (\\label{pr001}): “Let L_1 and L_2 be two disjoint complete lattices. Then L_1 \\dotplus L_2 is 1-distributive if and only if L_2 is 1-distributive.” The order-embedding and range-covering clauses plus i(⊤) = j(⊥) force every i(a) ≤ j(b) and force every reverse comparison j(b) ≤ i(a) to occur only at the identified boundary, so isGlued faithfully represents the glued sum. Nontriviality of L is not written separately here but follows from nontriviality of A and B together with the gluing, and oneLaw is equivalent to the paper's condition under a ⊔ b = ⊤.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9797,
+    "at": "2026-12-31T18:08:01Z",
+    "module": "Audit.A9797",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -55277,7 +55318,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55342,7 +55383,7 @@
      "at": "2026-12-31T16:32:25Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "18bcae7987065fd556c9251aa52a001c2a8f4587348605d45b0996aba2f62e0a",
@@ -55370,7 +55411,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55403,6 +55444,33 @@
   "A10234.claim_26": {
    "original": "∫_{|t|_p>1/δ} |u_k|² dt/(c_p|t|_p^{1+p}) ≤ 16∫_{|t|_p>1/δ} dt/(c_p|t|_p^{1+p}) ∫_{ℝᑫ} (1/n ∑_k |v_k|²) ds/(c_q|s|_q^{1+q}) ≤ 16δ (2/n) ∑_k (|Y_k| + E|Y|).",
    "plain": "正 p,q,n 和可积 X,Y，任一正 δ，独立同分布样本几乎处处的每个 k。尾域严格大于 1/δ，按印版保留 16、δ 和 2/n。dev 表示单个中心相位的模平方乘单边权，首项只含 X，中项乘 Y 的经验平均积分。首项被中项控制，中项至多 16δ 乘 Y 样本范数均值与总体均值之和的两倍。n=1，δ=1，X 在 0、1 等概率，Y 恒零。抽到 0 有正概率，π 附近左项为正但右项为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "problem",
+     "note": "The source derives the displayed estimate pointwise from “Inequalities (2.23) imply that |u_k|²≤4 and (1/n)Σ|u_k|²≤4, hence … ≤16δ(2/n)Σ(|Y_k|+E|Y|).” The Lean instead asserts it only almost surely in the sample, allowing an exceptional null set where the printed pointwise inequalities hold nowhere or differently. The constants and strict tail boundary 1/δ are otherwise preserved.",
+     "readback": "For every positive p,q,n, probability space, measurable integrable X and Y, every δ>0, almost every iid sample of pairs and every index k, the tail integral over |t|>1/δ of |u_k(t)|²/(c_p|t|^{p+1}) is at most 16 times the corresponding tail weight integral times the all-s integral of the average |v_j(s)|²/(c_q|s|^{q+1}), and that product is at most 32δ times the sample average of |Y_j|+E|Y|.",
+     "at": "2026-12-31T18:08:00Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:28Z",
+      "verdict": "ok",
+      "readback": "For positive p,q,n, probability measures on the X and Y spaces with finite first moments, every sample x_1,…,x_n and y_1,…,y_n, every k and every δ>0, the tail integral over |t|>1/δ of |u_k(t)|²/(c_p|t|^{p+1}) is at most 16 times ∫_{tail} dt/(c_p|t|^{p+1}) times the s-integral of the averaged |v_j(s)|² weight, and that bound is at most 32δ times the average of |y_j|+E|Y|.",
+      "note": "This formalizes the displayed chain on p. 10 directly, without weakening it to an almost-sure statement: |t|>1/δ is strict, the factor 16 and the tail volume are present, and the final bound is 16δ·(2/n)Σ(|y_j|+E|Y|). The first-moment integrability hypotheses ensure the expectation terms and the singular integrals near the origin are controlled.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -55445,7 +55513,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55456,7 +55524,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55466,7 +55534,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55541,7 +55609,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55565,7 +55633,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55724,7 +55792,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55748,7 +55816,7 @@
      "at": "2026-12-31T15:00:07Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 524 strong: error code: 524"
     ]
    }
   },
@@ -55758,7 +55826,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55796,7 +55864,7 @@
      "at": "2026-12-31T17:05:29Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55806,7 +55874,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },

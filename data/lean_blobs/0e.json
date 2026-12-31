@@ -7086,7 +7086,7 @@
      "at": "2026-12-31T16:04:11Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50853,11 +50853,74 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "5a0c5740c5f0de1e81d1c0baffeb35be81633b2094e74f2a29966966c51d1e01",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10003,
+      "at": "2026-12-27T06:17:43Z",
+      "verdict": "ok",
+      "readback": "For every bounded lattice L with e different from bottom and top and every t-conorm S on the subtype [e,⊤], the correctly defined eqFiveTwo operation is a uninorm with neutral e if and only if P={x:⊥<x<e and some element incomparable with e lies above x} is empty, and P being empty is equivalent to every element incomparable with e being incomparable with every element of (0,e].",
+      "note": "Theorem 12 asserts the equivalence of (i) U_{S_e} being a uninorm with neutral e, (ii) 𝒫=∅ for 𝒫={x∈(0,e):∃y∈I_e, x≤y}, and (iii) I_e∥(0,e]. The Lean statement pairs the three alternatives via equivalent iff conjuncts, uses strict 0<x<e bounds exactly as printed, and retains “x∨y otherwise” in the operation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every bounded lattice X, every element e strictly between bottom and top, and every S that is a t-conorm on [e,⊤], the operation rows52 (again using infimum as its final otherwise value) is a uninorm with neutral e if and only if the set of x with ⊥<x<e and some z incomparable with e above x is empty, and that emptiness condition is equivalent to I_e being incomparable with every element of (0,e].",
+     "note": "Theorem 12 states that (i) U_{S_e} defined by the displayed U(Se)-operation is a uninorm, (ii) the displayed set 𝒫 is empty, and (iii) I_e∥(0,e] are equivalent. The Lean equivalence is structurally faithful, but rows52 uses x⊓y instead of the printed “x∨y, otherwise” on [0,e)². Consequently it analyzes a different operation from the one named in Theorem 12.",
+     "pair_key": "5a0c5740c5f0de1e81d1c0baffeb35be81633b2094e74f2a29966966c51d1e01"
+    }
    }
   },
   "A9805.claim_1": {
    "original": "For any intersecting family $\\ff\\subset{[n]\\choose k}$ and  any $i,j$, satisfying $|\\ff(i)|\\ge |\\ff(j)|$, we have $\\gamma(\\ff)-\\gamma(S_{i,j}(\\ff))\\le {n-3\\choose k-2}$.",
    "plain": "引理 2。相交 k 元族按原文从 j 向 i 移位。若 i 的截面不小于 j 的截面，多样性的下降量至多为 C(n−3,k−2)。直接写出原文的集合替换、并集和删点截面。先转整数再减，越界二项式取零。证明覆盖任意指标次序和外围定理参数范围以外的情形。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9805,
+     "verdict": "problem",
+     "note": "The source is Section 3, Lemma 2 (inside the proof of Theorem 2): “For any intersecting family F ⊂ {[n] choose k} and any i,j, satisfying |F(i)| ≥ |F(j)|, we have γ(F)-γ(S_{i,j}(F)) ≤ binom(n-3,k-2).” This lemma is used under the standing hypothesis n > 2k > 0 of Theorem 2, and the global definition of S_{i,j} is given only for 1 ≤ i < j ≤ n. The Lean claim omits n > 2k > 0 and quantifies over all i,j ∈ {1,...,n}, including i ≥ j, so it is broader than the paper's statement.",
+     "readback": "For every natural n,k and every finite family F of k-element subsets of {1,...,n} that is pairwise intersecting, for all i,j in {1,...,n} whose degrees satisfy |F(j)| ≤ |F(i)|, the diversity of F minus the diversity of the (i,j)-shifted family F is at most the integer binomial coefficient binom(n-3,k-2), interpreted as 0 when either integer parameter is outside the usual binomial range.",
+     "at": "2026-12-31T18:26:30Z",
+     "pair": {
+      "issue": 9955,
+      "at": "2026-12-27T05:09:51Z",
+      "verdict": "ok",
+      "readback": "For every natural n,k satisfying 0 < k and 2k < n, every finite pairwise-intersecting family F of k-element subsets of an n-point ordered ground set, and every pair i < j of ground-set elements with deg_F(j) ≤ deg_F(i), the integer diversity of F minus that of the (i,j)-shifted family is at most binom(n-3,k-2), taking the value 0 when k < 2.",
+      "note": "The source is Section 3, Lemma 2: “For any intersecting family F ⊂ {[n] choose k} and any i,j, satisfying |F(i)| ≥ |F(j)|, we have γ(F)-γ(S_{i,j}(F)) ≤ binom(n-3,k-2).” This translation retains the surrounding standing hypothesis n > 2k > 0 and respects the global restriction that S_{i,j} is defined for 1 ≤ i < j ≤ n. Using Fin n instead of {1,...,n} is only an order-preserving relabelling, and the k < 2 case uses the standard zero convention without introducing truncation artifacts.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -51078,10 +51141,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "9361e644b587f75ea8a8e13e113df2e114c3f39f32c342787af7f5af534e1d3d",
-     "at": "2026-12-31T13:14:55Z"
+     "at": "2026-12-31T17:16:47Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51165,7 +51228,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51234,7 +51297,7 @@
      "at": "2026-12-31T15:16:58Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51530,7 +51593,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 23s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51554,7 +51617,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51562,9 +51625,23 @@
    "original": "During the pretraining phase, the input-output correlation matrix $\\sio_{\\textrm{pre}}$ is simply the input correlation matrix $\\si$. Hence the SVD of $\\sio_{\\textrm{pre}}$ is PCA on the input correlation matrix, since $\\sio_{\\textrm{pre}}=\\si = Q\\Lambda Q^T$, where $Q$ are eigenvectors of $\\si$ and $\\Lambda$ is a diagonal matrix of variances. Our analysis of the learning dynamics in Section \\ref{learn_dyn_orthog_sec} does not directly apply, because here the input correlation matrix is not white. In Supplementary Appendix \\ref{supp_learn_corr} we generalize our results to handle this case. During pretraining, the weights approach $\\wb \\wa = \\sio(\\sio)^{-1},$ but since they do not reach the fixed point in finite time, they will end at $\\wb\\wa=Q M Q^T$ where $M$ is a diagonal matrix that is approaching the identity matrix during learning. Hence in general, $\\wb=QM^{1/2}C^{-1}$ and $\\wa=CM^{1/2}Q^T$ where $C$ is any invertible matrix. When starting from small random weights, though, each weight matrix will end up with a roughly balanced contribution to the overall map. This corresponds to having $C\\approx R_2$ where $R_2$ is orthogonal. Hence at the end of the pretraining phase, the input-to-hidden mapping will be $\\wa = R_2M^{1/2}Q^T$ where $R_2$ is an arbitrary orthogonal matrix.",
    "plain": "正定相关 D 和同宽预训练流，逐元素满足式 (46)。τ>0，初态同向对齐，模式乘积在 (0,1)，所有 t≥0。D=Q diag(d)Qᵀ，初态用同一隐藏正交基。任何有限时刻 BA=Q diag(v)Qᵀ 且 v 各项小于 1，积趋于 DD⁻¹。沿用解耦分支。一般小随机权重仅有经验近似，见另列跳过项。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "2dda650cfa43a3d2bc613408ea19eef58441e726411eaca0e7a3abe5b6fc7aa5",
+     "at": "2026-12-31T18:08:25Z"
+    },
+    "lsp_stuck": {
+     "key": "c78eb8be203b7b7f923121a83a17bba9feb8426a527670df351ceac352c5a9e9",
+     "at": "2026-12-31T18:08:23Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51588,7 +51665,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51619,11 +51696,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "1be90d61b733ca9057708196929957dd60f41be89ef4c1e52d285338a12c82b2",
-     "at": "2026-12-31T13:44:44Z"
+     "at": "2026-12-31T18:13:22Z"
     },
     "lsp_stuck": {
      "key": "ad657ec505124ccfef1ad1a1cd77cecb11c879b02d0d326fcd58d1593eb683c3",
-     "at": "2026-12-31T13:44:42Z"
+     "at": "2026-12-31T18:13:20Z"
     },
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -51650,7 +51727,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51672,9 +51749,9 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51698,7 +51775,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51715,14 +51792,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "a5d344353bde3571df935895456ade33530e65a7cbcfbfc6e0aa860286976670",
-     "at": "2026-12-31T14:14:35Z"
+     "at": "2026-12-31T18:14:36Z"
     },
     "lsp_stuck": {
      "key": "a7f366e2b3adaad284c0a4edc2fcd253ae6514c50f56599e7458398d8176df63",
-     "at": "2026-12-31T14:14:30Z"
+     "at": "2026-12-31T18:14:35Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },

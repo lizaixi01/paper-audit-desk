@@ -17343,11 +17343,11 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
-     "at": "2026-12-31T13:14:49Z"
+     "at": "2026-12-31T17:16:45Z"
     },
     "lsp_stuck": {
      "key": "ca19a25e66985d7d744a0ec79d5ce75ab496ef354978cf767e533e76ae631f2f",
@@ -54338,6 +54338,42 @@
      "key": "5d6355470af8e26f4505fa733f2df2285dbfb937a7cd637e2cc7aacbde369c68",
      "at": "2026-12-31T06:41:06Z"
     }
+   },
+   "ai_pair": {
+    "key": "cce51ff14ce650cdca09ce97b864ec18951e3b301322476a1b8cd278d5b7201a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9438,
+      "at": "2026-12-27T20:38:25Z",
+      "verdict": "problem",
+      "readback": "For every sequence of probability spaces carrying, in dimension N≥1, a random state consisting of an indicator vector and an N×N real measurement matrix, and for fixed positive λ and ρ, assume almost surely that the indicator has entries 0 or 1, at least one 1, and no more than N ones, and assume the Exact Reconstruction Principle with expected support size and oversampling factor λ. Then there are α₀>0 and, for every 0<α≤α₀, a constant C>0 such that whenever |T|≤α·E|Ω|/λ, f=f₀+h, and f₀ is supported on T, with probability at least 1−C·N^(−ρ/α) every ℓ₁-minimizer g of the row-selected measurement constraint satisfies ∑_{t∉T}|g(t)|≤4∑_t|h(t)|.",
+      "note": "The printed Lemma 2.1 applies to a measurement matrix obeying ERP with its oversampling factor, without requiring that the same real number λ serve every dimension. Here the Lean statement binds a single λ:N-independent real across all N, although the paper's ERP oversampling factor may depend on N—indeed Lemma 4.1 uses λ=log N. Thus the peer translation gives the conclusion only for the narrower subclass of processes having one uniform λ. The inequality constant 4 and the probability form otherwise match Lemma 2.1 and its equation (2.1).",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For a probability space carrying, for each dimension N≥2, an N×N random measurement matrix with nonempty marked row set, zero entries outside the marked rows, and positive parameters λ(N), assume that the measurement process obeys the Exact Reconstruction Principle with expected number of marked rows and oversampling factors λ(N). Then there are positive α₀ and ρ such that for every 0<α≤α₀ there is C>0 for which, whenever N≥2 and |T|≤α·E|Ω|/λ(N), every fixed f₀ supported on T and every h have the following property with probability at least 1−C·N^(−ρ/α): every ℓ₁-minimizer g of ||g||₁ subject to Fg=F(f₀+h) satisfies ∑_{t∉T}|g(t)|≤4∑_t|h(t)|.",
+     "note": "Lemma 2.1 says: “Then with probability at least 1 - O(N^{-rho/alpha}), any ℓ1-minimizer (P1) obeys ||f^♯ · 1_{T^c}||_{\\ell_1} ≤ 4 ||h||_{\\ell_1}.” The Lean proposition preserves the 4, the non-strict bound, the support hypothesis on f₀, and the expected-row normalization, but it asserts the result only for N≥2. The printed lemma does not exclude the valid one-dimensional case N=1, so the quantified range is not exact.",
+     "pair_key": "cce51ff14ce650cdca09ce97b864ec18951e3b301322476a1b8cd278d5b7201a"
+    }
    }
   },
   "A2687s30.claim_1": {
@@ -54426,6 +54462,47 @@
   "A9800.claim_2": {
    "original": "Let $L$ be a finite modular lattice with the top element $1$. If there exists a $\\vee$-distributive pseudo-t-norm (resp. t-norm) on $L$, then $L$ \ndoes not contain $1$-sublattices $M_3, M_{3,2}$ and $M_{3,4}$.",
    "plain": "若有限非平凡带顶模格有保二元并的伪三角范数或三角范数，则不存在图 2 任一个含顶子格。有限格的底元用于书写伪三角范数的零元律。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9800,
+     "verdict": "ok",
+     "note": "Lemma 4.1 states: “If there exists a ∨-distributive pseudo-t-norm (resp. t-norm) on L, then L does not contain 1-sublattices M3, M3,2 and M3,4.” The Lean pseudo-t-norm includes commutativity, as required by the paper's standing assumption after Definition 2.1, and its tnorm predicate is the printed t-norm definition together with join-distributivity. Finiteness makes the use of a bounded-order structure harmless because the paper's finite top-containing lattice automatically has a bottom.",
+     "readback": "For every finite nontrivial bounded modular lattice L, if L carries either a commutative bottom-absorbing and top-neutral monotone operation that is join-distributive in its second argument, or a commutative associative top-neutral monotone join-distributive operation, then none of the three 5-, 7-, and 10-element forbidden figures embeds in L as a sublattice containing the ambient top.",
+     "at": "2026-12-31T18:26:31Z",
+     "pair": {
+      "issue": 10023,
+      "at": "2026-12-27T06:34:12Z",
+      "verdict": "ok",
+      "readback": "For every finite nontrivial bounded modular lattice L, the existence of a commutative associative monotone top-neutral join-distributive operation implies exclusion of all three figures, and separately the existence of a commutative monotone top-neutral bottom-absorbing join-distributive operation also implies their exclusion. The two existence conditions are stated as two implications joined conjunctively.",
+      "note": "Lemma 4.1 reads: “Let L be a finite modular lattice with the top element 1. If there exists a ∨-distributive pseudo-t-norm (resp. t-norm) on L, then L does not contain 1-sublattices M3, M3,2 and M3,4.” The conjunctive pair of implications is logically the same as an implication from either existence condition to the common conclusion. Commutativity and monotonicity follow the paper's standing convention and Definition 2.1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9800,
+    "at": "2026-12-31T18:26:31Z",
+    "module": "Audit.A9800",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -55031,7 +55108,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55070,7 +55147,7 @@
      "at": "2026-12-31T14:27:08Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 32s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55144,7 +55221,7 @@
      "at": "2026-12-31T15:46:07Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55182,7 +55259,7 @@
      "at": "2026-12-31T14:56:17Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55242,7 +55319,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55360,7 +55437,7 @@
      "at": "2026-12-31T15:26:17Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55387,7 +55464,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55435,6 +55512,20 @@
      "note": "Theorem 1 in the Introduction says: “if δ⁻¹ is a tower of twos of height 5h⁴ log ε⁻¹, then every graph G on n vertices with at most δ n^h copies of H can be made H-free by removing ε n² edges.” `towerAt` only forces δ⁻¹ to lie between the baseball towers at floor(x) and ceil(x); when x is nonintegral it even admits values such as 3 for x ∈ (1,2) that are not themselves towers, and for x < 0 it gives only an upper bound. The unlabeled copy encoding by the pair (vertex image, edge image) is the appropriate reading of “copies of H”, but the tower-height condition does not match the printed statement.",
      "pair_key": "f87763a59cf1a0d8448cadb294b0db726175741ac549913af33a3e8b5ac885e3"
     }
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "bfadf9cf934b301eb5525fc076150001fb2aa7bb0929ff403f008a77399917c3",
+     "at": "2026-12-31T18:15:38Z"
+    },
+    "lsp_stuck": {
+     "key": "568c9d202aedd40d9479d0dad0438d8da3b435c9a0ef3e6aef883b2daf27964d",
+     "at": "2026-12-31T18:15:37Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A3521s11.claim_1": {
@@ -55620,6 +55711,21 @@
      "readback": "For an exchangeable joint law on a proper-training block and a calibration-plus-test block, with a designated test index i, at least one other calibration point, 0 < α < 1, and measurable fitted lower and upper functions, the Lean statement forms the score max(q_lo(X)-Y, Y-q_hi(X)) on every calibration point, takes the leave-i-out lower empirical quantile using threshold n(1-α), and defines the interval from the fitted values at the designated point and that quantile. It asserts that the designated response lies in this interval with probability at least 1-α, and at most 1-α+1/n when all n scores, including the designated one, are almost surely distinct.",
      "note": "第二版与原文有出入，需复查两版。Theorem 1 uses fitted conditional quantile functions evaluated at the calibration and test predictors: the interval is [q̂_lo(X_{n+1})−Q, q̂_hi(X_{n+1})+Q]. In this translation qlo and qhi take only the proper-training data and return a scalar, so they cannot depend on X_i or X_{n+1}, reducing conditional quantile regression to constant forecasting. Moreover, when α<1/(|I₂|+1) the requested inflating factor exceeds one, the defining set in empiricalQuantile is empty, and Lean's sInf ∅ = 0 silently replaces an out-of-range empirical quantile by zero.",
      "pair_key": "6df6c6e106da68f59a0bc886d782a1954fbe22f1266640a4e0ddd30f168c38e9"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "0473547601d31dfe542c1a6fbe562eec6a234db6d4b04572a08330366aa9baf6",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The first evaluates the fitted bounds at the query feature: `L (pair58 w i)` and `score58 ... j` use `pair58 w j = ((fun k => w (.inl k)), (w (.inr j)).1)`. The second defines `qlo qhi : (I₁ → ℝ × ℝ) → ℝ` and uses `qlo (train z)` and `qhi (train z)` with no query-feature argument for the calibration point or the test point `(z (Fin.last n)).1`.",
+      "why": "The paper's conformity score is `E_i := max{ qhat_lo(X_i) - Y_i, Y_i - qhat_hi(X_i)}` and its interval uses `qhat_lo(X_{n+1})` and `qhat_hi(X_{n+1})`; only the first Lean version supplies those query features. The apparent constant difference is not decisive: after erasing `i`, the calibration cardinality is `n-1`, so first's `n` is exactly `|I₂|+1`, matching both `(1-α)(1+1/|I₂|)` and `1/(|I₂|+1)`.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },

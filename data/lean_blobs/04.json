@@ -53851,7 +53851,7 @@
      "at": "2026-12-31T16:04:51Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53873,9 +53873,9 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53895,11 +53895,25 @@
    "original": "If E(|X|_p + |Y|_q) < ∞, then almost surely, lim_{n→∞} R²_n(𝐗,𝐘) = R²(X,Y).",
    "plain": "任意有限一阶矩向量及其任意独立同分布成对样本序列。n 趋于无穷，总体和样本的距离方差乘积为零时均取零。scaled 和 popR2 均用平方协方差除以两个平方方差乘积的平方根。样本 Rₙ² 几乎必然趋于 R²。常向量合法，需单独处理零分母，不能直接用正分母连续性。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "30c24894ddd6e34a962e89dfb2b584613cf8f1495067f313c7e97ff606ac9f0f",
+     "at": "2026-12-31T17:44:07Z"
+    },
+    "lsp_stuck": {
+     "key": "f70083b925db8e174d758c779fd6c411937c1ffc616be71ce1dd6858eb26e725",
+     "at": "2026-12-31T17:44:05Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10236.claim_8": {
@@ -54046,7 +54060,7 @@
      "at": "2026-12-31T15:46:06Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54125,15 +54139,52 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "63f1126f284b5297788d976a618bcd49a6922193170de89202d08c52fe0788fc",
-     "at": "2026-12-31T13:43:34Z"
+     "at": "2026-12-31T17:51:04Z"
     },
     "lsp_stuck": {
      "key": "26841ffa27212458449ecb4a77275e9e2900995b3153a8359dc77b6610e13625",
-     "at": "2026-12-31T13:43:33Z"
+     "at": "2026-12-31T17:51:01Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_first": {
+    "key": "08eff017fae1f6962fc8a338b32c0d0244916909b9f526c711ecbbaaef8eec14",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T13:35:09Z",
+      "verdict": "ok",
+      "readback": "For finite nonempty state space and finite action space, any proper transition kernel, initial distribution and discount 0≤γ<1, any stochastic policies π and π′, and any state function f, the discounted-return difference J(π′)−J(π) is bounded below by (L−2εD)/(1−γ) and above by (L+2εD)/(1−γ), where L uses the ratio π′/π under d^π, ε is the maximum absolute expected residual under π′, and D is total variation between d^{π′} and d^π; if π′=π all three quantities are zero.",
+      "note": "The source Lemma 2 (performance_bounds.tex, PDF p. 12) says “Then the following bounds hold” with the two expected-return inequalities and adds the tightness assertion for π′=π. This peer translation uses total variation as (1/2)∑|d−e|, keeps the printed factor 2, defines ε by a finite supremum that is the maximum on the nonempty finite state space, and preserves both the non-strict inequalities and the zero-tightness clause.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For any finite MDP with γ in [0,1), any reward, policies π and π′, and state function f, let J be the discounted return, L the occupancy-weighted importance-sampling surrogate, and ε the maximum absolute one-step Bellman residual under π′. If e is that maximum and Δ = ∑_s |d^{π′}(s)−d^π(s)|, then J(π′)−J(π) lies between (L−eΔ)/(1−γ) and (L+eΔ)/(1−γ); when π′=π, both bounds and the return difference are zero.",
+     "note": "Appendix Lemma 2 (performance_bounds.tex, PDF p. 12) states the two bounds with “2 ε_f^{π′} D_TV(d^{π′} || d^π)” and says the bounds are tight when π′=π. Since the Lean Δ is the full L1 distance, equal to 2 D_TV, using e·Δ reproduces the printed factor exactly; the residual maximum and tightness clause are also retained."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10246.claim_17": {
@@ -54156,7 +54207,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54218,7 +54269,7 @@
      "at": "2026-12-31T14:29:52Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54284,7 +54335,7 @@
      "at": "2026-12-31T14:58:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54308,7 +54359,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55079,6 +55130,12 @@
   },
   "A10246s22.claim_1": {
    "original": "In our experiments, where we only have one constraint, we recover by proposing an update to purely decrease the constraint value: \\begin{equation} \\theta^* = \\theta_k - \\sqrt{\\frac{2\\delta}{b^T H^{-1} b}} H^{-1} b. \\label{infeasibleproposal} \\end{equation}"
+  },
+  "A10236s49.claim_1": {
+   "original": "There are 7129 genes and 72 samples from two classes: 47 in class ALL (acute lymphocytic leukemia) and 25 in class AML (acute mylogenous leukemia). Among those 72 samples, 38 (27 in class ALL and 11 in class AML) of them were set as the training sample and the remaining 34 (20 in class ALL and 14 in class AML) of them were set to be the test sample. ... The SIS-SCAD-LD and SIS-SCAD-NB both chose 16 genes and made 1 test error with training errors 0 and 4, respectively, while the nearest shrunken centroids method picked up 21 genes and made 1 training error and 2 test errors."
+  },
+  "A10232s20.claim_1": {
+   "original": "Thus, this term obeys\n\\[E\\|\\hat{\\beta}_I-\\beta_I\\|_{\\ell_2}^2 \\ge \\frac{1}{1+\\delta_{|I|}}\\cdot |I|\\cdot \\sigma^2\\]\nfor the same reasons as before. In short, for all sets $I$, $|I|\\le S$, with $\\delta_S<1$, say,\n\\[E\\|\\hat{\\beta}_I-\\beta\\|_{\\ell_2}^2 \\ge \\frac12\\cdot\\left(\\sum_{i\\in I^c}\\beta_i^2+|I|\\cdot\\sigma^2\\right),\\]\nwhich gives that the ideal mean squared error is bounded below by\n\\[E\\|\\beta^\\star-\\beta\\|_{\\ell_2}^2 \\ge \\frac12\\cdot\\min_I\\left(\\sum_{i\\in I^c}\\beta_i^2+|I|\\cdot\\sigma^2\\right)=\\frac12\\cdot\\sum_i\\min(\\beta_i^2,\\sigma^2).\\]"
   }
  }
 }

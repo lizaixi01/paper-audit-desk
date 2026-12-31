@@ -6050,7 +6050,7 @@
      "at": "2026-12-31T16:04:10Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -39665,8 +39665,31 @@
      "note": "The printed statement of Theorem 4.1 is completely omitted inside the ellipsis between Remark 4.3 and the proof fragment of Theorem 4.2 in the provided paper excerpt (the Section 4 introduction only summarizes generally: \"In this section we characterize a complete atomistic lattice on which there is a left-continuous pseudo-t-norm by terms of $1$-distributive lattices.\"). Because the actual statement, list of equivalent conditions, and exact hypotheses of Theorem 4.1 are not present in the provided paper source, we cannot verify that claim_20 matches what is printed.",
      "readback": "For every nontrivial complete atomistic lattice X, the following five properties are equivalent: X is 1-distributive, X is order-isomorphic to the power set of its atoms, X admits a continuous t-norm, X admits a left-continuous t-norm, and X admits a left-continuous commutative pseudo-t-norm.",
      "at": "2026-12-17T13:14:57Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 10847,
+     "verdict": "ok",
+     "appeal": true,
+     "note": "The paper states: “Let L be a complete atomistic lattice with the top element 1. Then the following are equivalent,” followed by clauses (a)–(e). Lean quantifies over every nontrivial complete atomistic lattice, matching the global convention that every lattice has cardinality at least 2, and its adjacent equivalences give exactly the same five-way equivalence. The pseudo-t-norm includes commutativity as required by the paper’s global convention, while the t-norm and left/right continuity definitions preserve the printed nonempty-subset domains. No discrepancy was found.",
+     "readback": "For every nontrivial complete lattice X in which every element is a supremum of atoms, the following five assertions are equivalent: X is 1-distributive; X is order-isomorphic to the powerset lattice of its set of atoms; X admits a commutative associative t-norm which preserves suprema and infima of every nonempty subset in its second argument; X admits a commutative associative t-norm which preserves suprema of every nonempty subset; and X admits a commutative pseudo-t-norm which preserves suprema of every nonempty subset. The Lean statement expresses these as the conjunction of the four adjacent equivalences.",
+     "at": "2026-12-31T18:26:31Z"
     }
    ],
+   "result": {
+    "kind": "refute",
+    "user": "tianhao2316-beep",
+    "issue": 4693,
+    "at": "2026-12-31T18:26:31Z",
+    "module": "Audit.A4693",
+    "name": "refute_claim_20",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -50117,6 +50140,42 @@
      "key": "584f46c05574a822a1ab25669f2ffb1c551319678397aa56bd02ccac5fe505b5",
      "at": "2026-12-31T13:05:11Z"
     }
+   },
+   "ai_pair": {
+    "key": "18dbdc2a098a469870d2fa9f8509909b5d2b013a5e24c54cabba0f505f16662c",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9515,
+      "at": "2026-12-26T18:23:40Z",
+      "verdict": "ok",
+      "readback": "There exist local functions selecting both inputs to a first perfect nonlocal box, inputs to a second perfect nonlocal box that may depend on the corresponding first output, and final local outputs, such that for every six-bit pair of inputs and every pair of box outputs satisfying the two perfect nonlocal-box relations, the exclusive-or of the final outputs equals the Boolean value indicating that x1⊕y1, x2⊕y2, and x3⊕y3 are all equal.",
+      "note": "This independently encodes the existence assertion in Lemma 4, Section 2: \"Nonlocal equality can be computed using only two (perfect) nonlocal boxes.\" Each box is constrained by the stated perfect relation a⊕b=u∧v, and the target exactly matches the paper's three-distributed-bit equality predicate. The Lean proposition is named claim_1 inside its own module, but its paper label Lemma 4 is counted only once here.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every non-signalling conditional distribution R for a Boolean input-output box, if its two outputs always have exclusive-or equal to the logical AND of its inputs, then for every pair of three-bit inputs s and t, two invocations of R using the specified crossed inputs x', y'' and x'', y', followed by the specified local XOR post-processing, produce a distributed bit equal to the Boolean value testing equality of all three distributed input bits with probability 1.",
+     "note": "Lemma 4 of Section 2 states: \"Nonlocal equality can be computed using only two (perfect) nonlocal boxes.\" The Lean claim encodes the proof's crossed inputs x' and y'', x'' and y', and final local terms x'∧x'' and y'∧y'', and requires exact success for every input and every perfect-box output consistent with a⊕b=u∧v. No printed hypothesis or convention is changed.",
+     "pair_key": "18dbdc2a098a469870d2fa9f8509909b5d2b013a5e24c54cabba0f505f16662c"
+    }
    }
   },
   "A9799.claim_1": {
@@ -50207,6 +50266,42 @@
       "provider": "peer",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "9edf4b1e3cee8ef7c05c052001a57e65ee873d8192c69efa033e362f382eeef5",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9959,
+      "at": "2026-12-27T05:13:38Z",
+      "verdict": "ok",
+      "readback": "For every bounded atom-join-dense lattice of length at least two and every disjoint atom sets partitioning all atoms, the corresponding basic core t-norms form a complementary pair with the intersection and union tables as meet and join; moreover generated extensions of all four tables exist and form corresponding global bounded meet/join-complementary elements in pointwise order.",
+      "note": "Section 5, Remark 5.1 gives precisely the complementary pairs T_α,T_β and \\overline{T_α},\\overline{T_β}, together with the join and meet indexed by α∪β and α∩β. The Lean statement verifies the same meet/join positions both among triangular operations on the core and among generated extensions. Its explicit existence of the intermediate suprema avoids any reliance on an undefined default value.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every complete atomistic lattice of length at least two and every partition of its atoms into disjoint subsets s and t, the associated basic core t-norms are complementary in T(C(L)); their generated extensions exist and are complementary in the generated t-norm family; and their join and meet are generated by the union and intersection of the atom sets, respectively.",
+     "note": "Section 5, Remark 5.1 states that, for α and β partitioning A(L), \"both the complement elements of T_β and of \\overline{T_\\beta} are T_α and \\overline{T_α}\" and that the joins and meets of the generated extensions are indexed by α∪β and α∩β. The Lean proposition checks both the core complement equations and the existence and extremal/join-meet properties of the generated extensions. No hypothesis or formula from the remark is omitted.",
+     "pair_key": "9edf4b1e3cee8ef7c05c052001a57e65ee873d8192c69efa033e362f382eeef5"
     }
    }
   },
@@ -50454,14 +50549,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "a913c4c654244b06f578dbddc410ae0d193ac80b45a5589b78331751ce05eea8",
-     "at": "2026-12-31T13:14:56Z"
+     "at": "2026-12-31T17:16:47Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
-     "at": "2026-12-31T13:14:53Z"
+     "at": "2026-12-31T17:16:43Z"
     }
    }
   },
@@ -50471,7 +50566,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50622,6 +50717,47 @@
   "A10234.claim_24": {
    "original": "For z = (z₁,z₂,…,z_p) in ℝᵖ define the function G(y) = ∫_{|z|<y} (1−cos z₁)/|z|^{1+p} dz. Clearly G(y) is bounded by c_p and lim_{y→0} G(y) = 0.",
    "plain": "所有正维 d 和实截断半径 y。取开球，y 趋零。smallG 使用第一坐标的余弦与 ‖z‖^(1+d) 权。G 非负且不超过 c_d，极限为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "The paper says that “G(y) is bounded by cp and lim_{y→0} G(y)=0,” where G integrates (1−cos z_1)/|z|^{1+p} over |z|<y. The Lean uses the first coordinate via the proof hd:0<d, and for y≤0 the ball is empty so extending the bound to all real y is harmless; the integrand at z=0 is assigned 0 but that single point has measure zero.",
+     "readback": "For every dimension d>0 and every real y, the integral over |z|<y of (1−cos z_1)/|z|^{d+1} is nonnegative and at most c_d; moreover this integral tends to 0 as y tends to 0 over all real y.",
+     "at": "2026-12-31T18:08:00Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-29T08:36:17Z",
+      "verdict": "ok",
+      "readback": "For every positive dimension p and every y>0, the absolute value of the ball integral of (1−cos z_1)/|z|^{1+p} is at most c_p, and its limit as y→0+ is 0.",
+      "note": "This states the same p-page estimate “G(y) is bounded by cp and lim_{y→0}G(y)=0” on the natural positive-radius domain. Since 1−cos z_1≥0, the absolute-value bound is equivalent to 0≤G(y)≤c_p, and the constant c_p matches π^{(1+p)/2}/Γ((1+p)/2).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-31T18:08:00Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -50668,7 +50804,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50704,11 +50840,47 @@
      "at": "2026-12-31T16:05:34Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
      "at": "2026-12-31T16:53:02Z"
+    }
+   },
+   "ai_pair": {
+    "key": "596c1ff7e69876e9a1020a0d987273a31dd077ab9fc579e9a6509f5c12a8403d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T15:55:50Z",
+      "verdict": "problem",
+      "readback": "For every probability space, positive p,q,n and measurable random samples X(ω) in Rp and Y(ω) in Rq, the set of ω where R_n(X(ω),Y(ω))=1 but the dimensions of the sampled X and Y linear spans differ has measure zero, where the Lean defines R_n² as the square root of V_n²(X,Y)/(V_n²(X)V_n²(Y)).",
+      "note": "Definition 5 and (2.10) give R_n²(X,Y)=V_n²(X,Y)/√(V_n²(X)V_n²(Y)), not √(V_n²(X,Y)/(V_n²(X)V_n²(Y))). The peer Lean uses the latter, so R_n=1 becomes V_n²(X,Y)=V_n²(X)V_n²(Y) rather than V_n²(X,Y)=√(V_n²(X)V_n²(Y)); this changes the antecedent of the span statement. It also permits arbitrary dependent sample arrays rather than only a random sample from one joint distribution.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For positive p,q,n, any probability law on pairs in Rp×Rq and almost every iid sample drawn from it, if the empirical distance correlation R_n of the X and Y samples equals 1, then the real linear span of the sampled X rows and the real linear span of the sampled Y rows have the same finite dimension.",
+     "note": "第二版与原文有出入，需复查两版。Definition 5 and (2.10) give R_n²(X,Y)=V_n²(X,Y)/√(V_n²(X)V_n²(Y)), not √(V_n²(X,Y)/(V_n²(X)V_n²(Y))). The peer Lean uses the latter, so R_n=1 becomes V_n²(X,Y)=V_n²(X)V_n²(Y) rather than V_n²(X,Y)=√(V_n²(X)V_n²(Y)); this changes the antecedent of the span statement. It also permits arbitrary dependent sample arrays rather than only a random sample from one joint distribution.",
+     "pair_key": "596c1ff7e69876e9a1020a0d987273a31dd077ab9fc579e9a6509f5c12a8403d"
     }
    }
   },
@@ -50732,7 +50904,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50772,7 +50944,7 @@
      "at": "2026-12-31T16:07:18Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50806,7 +50978,7 @@
      "at": "2026-12-31T14:56:01Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a49376d1f6b6a9d000b98d00b50316be7332b02978b4330027fa73d88b4616fc",
@@ -51006,9 +51178,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "208e488435c50f63e2522ee2f7e76c82bcff792feeec4b3d345da6b668221471",
+     "at": "2026-12-31T17:44:54Z"
+    },
+    "lsp_stuck": {
+     "key": "23c6855023df5bcbc341286243dcc311441d21ba47a9acb3b5655449ee2b9da5",
+     "at": "2026-12-31T17:44:53Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51030,9 +51216,19 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "087b8942beffdad5e01cbf89f46c9b1117ee6c8ee308839a35db69b91bddafb4",
+     "at": "2026-12-31T17:44:54Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51054,9 +51250,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "0cc07c5a521d559747a8f475d24b72ce886b9ba5c77b4d7fbe1100536f0c9a4c",
+     "at": "2026-12-31T17:49:49Z"
+    },
+    "lsp_stuck": {
+     "key": "4d9eccabb7c8f83fc28b5031a6ebe2a868ee58c22bc551533babbc03a9bf6fed",
+     "at": "2026-12-31T17:49:48Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51118,7 +51328,7 @@
      "at": "2026-12-31T14:59:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51149,14 +51359,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8b1ba29f4a091a470e3c0228916d46d9b11c80a407180a6070c10ea1b6c240b9",
-     "at": "2026-12-31T13:21:37Z"
+     "at": "2026-12-31T17:23:03Z"
     },
     "lsp_stuck": {
      "key": "dd14a8bd73281798658c3f04ca88248ebb5383b2190301dc1e4362b71f17bf11",
-     "at": "2026-12-31T13:21:35Z"
+     "at": "2026-12-31T17:23:02Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51209,7 +51419,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
@@ -51238,7 +51448,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },

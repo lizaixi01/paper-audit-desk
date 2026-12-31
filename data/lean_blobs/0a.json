@@ -12660,7 +12660,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 37s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "12bad5ecada6d7302ff8bf8b21b64c16504e7a496b5d5d08a351549629605ef2",
@@ -22971,7 +22971,7 @@
      "at": "2026-12-31T16:04:11Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -28488,7 +28488,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -28537,7 +28537,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50355,6 +50355,47 @@
   "A9430.claim_1": {
    "original": "Let U_1 and U_2 be d-dimensional subspaces of R^D. Suppose that for all X in U_1, (1-delta)||X||_F <= ||A(X)|| <= (1+delta)||X||_F for some constant 0<delta<1. Then for all Y in U_2, (1-delta')||Y||_F <= ||A(Y)|| <= (1+delta')||Y||_F with delta'=delta+(1+||A||)rho(U_1,U_2).",
    "plain": "修订 A8715.claim_8：两子空间都明确具有相同维数 d，rho 严格定义为真实正交投影之差的欧氏算子范数。所有有限维实线性映射自动连续，故采用连续线性映射不增加前提。欧氏向量范数对应原文展平后的 Frobenius 范数。保留两侧界、全部量词和精确 delta'，附完整 Lean 证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9430,
+     "verdict": "ok",
+     "note": "The source in Section 4, immediately before the covering-number lemma, says: “Let U₁ and U₂ be d-dimensional subspaces of R^D. Suppose that for all X∈U₁, (1−δ)‖X‖_F ≤ ‖A(X)‖ ≤ (1+δ)‖X‖_F ... Then for all Y∈U₂ ... with δ' = δ + (1+‖A‖) · ρ(U₁,U₂).” The Lean statement preserves equal dimensions, 0 < δ < 1, both sides of the hypotheses and conclusion, the operator norm ‖A‖, and ρ as the projection operator-norm difference. EuclideanSpace norm is the finite-coordinate Euclidean norm on R^D, matching the Frobenius norm after the paper's vector identification; no printed misprint is altered.",
+     "readback": "For every ambient dimension D, integer d, output dimension p, real-linear map A from Euclidean D-space to Euclidean p-space, subspaces U₁ and U₂ each of real dimension d, and δ with 0 < δ < 1, if A obeys both (1−δ)‖x‖ ≤ ‖A x‖ and ‖A x‖ ≤ (1+δ)‖x‖ for every x in U₁, then with δ' defined as δ + (1 + ‖A‖)‖P_{U₁}−P_{U₂}‖, A obeys (1−δ')‖y‖ ≤ ‖A y‖ ≤ (1+δ')‖y‖ for every y in U₂.",
+     "at": "2026-12-31T18:26:31Z",
+     "pair": {
+      "issue": 9430,
+      "at": "2026-12-26T18:16:25Z",
+      "verdict": "ok",
+      "readback": "In its own module, this proposition quantifies over D, d, p, subspaces U₁ and U₂ of Euclidean D-space of finrank d, a linear map A into Euclidean p-space, and δ∈(0,1); assuming A has the two-sided (1±δ) bound on U₁, it concludes for every Y∈U₂ that A satisfies the two-sided bound with δ' = δ + (1+‖A‖)‖P_{U₁}−P_{U₂}‖, where frobNorm is Euclidean norm, opNormMap is operator norm, and projDist is the norm of the difference of orthogonal projections.",
+      "note": "Against the lemma in Section 4 following Lemma 4.3, the sentence “Suppose that for all X∈U₁, (1−δ)‖X‖_F ≤ ‖A(X)‖ ≤ (1+δ)‖X‖_F ... Then for all Y∈U₂ ...” is represented faithfully. The helper definitions frobNorm, opNormMap, projOn, and projDist unfold respectively to norm, operator norm, Submodule.starProjection, and the operator-norm distance between projections. Placing the let-binding for δ' inside the final universal quantifier changes no dependence or range, and all strict and non-strict inequalities match the printed statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 9430,
+    "at": "2026-12-31T18:26:31Z",
+    "module": "Audit.A9430",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6-astra",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",
@@ -50752,10 +50793,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "38d4b10e98dbd6ea93b945878202012fb68488f8ad2f9cc8ef56b7f883411ec8",
-     "at": "2026-12-31T13:14:55Z"
+     "at": "2026-12-31T17:16:46Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5180475b568e66abe02cea5ef14206967b74ac8174cf48ba269a486095867b91",
@@ -50776,14 +50817,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "29fd4e3b181a00dbf6be03e41e558ac970a655833574068c98fded2703055a82",
-     "at": "2026-12-31T13:38:09Z"
+     "at": "2026-12-31T17:42:06Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "19244118ebbfd893a29f53f15f7f205f79986167f8dc21692dbadcab0183a649",
-     "at": "2026-12-31T13:14:51Z"
+     "at": "2026-12-31T17:16:46Z"
     }
    }
   },
@@ -50817,7 +50858,7 @@
      "at": "2026-12-31T16:31:44Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "ab209f7742e9a7ca9ea435c7b89e0d0102222c354350468d217205405d37455c",
@@ -50939,7 +50980,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50979,7 +51020,7 @@
      "at": "2026-12-31T16:32:40Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 33s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -51039,7 +51080,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51065,7 +51106,7 @@
      "at": "2026-12-31T16:33:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51089,7 +51130,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51108,14 +51149,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "e4ef216e88895a667e0e0f6f1f8432afa3a1023026924f1dfaf72f55ac7b431e",
-     "at": "2026-12-31T13:39:24Z"
+     "at": "2026-12-31T17:44:06Z"
     },
     "lsp_stuck": {
      "key": "9fc185f60071775778ccffe90bf858a7c72030b4bea437fcc04b0818d0bb0bb3",
-     "at": "2026-12-31T13:39:23Z"
+     "at": "2026-12-31T17:44:05Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51370,7 +51411,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51442,7 +51483,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51560,7 +51601,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52150,6 +52191,12 @@
   },
   "A10246s34.claim_1": {
    "original": "\\|\\bar{G}\\|_1 = \\|(I - \\gamma P_{\\pi'})^{-1}\\|_1 \\leq \\sum_{t=0}^{\\infty} \\gamma^t \\left\\|P_{\\pi'}\\right\\|_1^t = (1-\\gamma)^{-1}"
+  },
+  "A10236s48.claim_1": {
+   "original": "It is interesting to observe that in the first setting here, the Lasso gives large models and its estimation errors are noticeable compare to the norm of the true coefficient vector $\\bbeta$."
+  },
+  "A10236s71.claim_1": {
+   "original": "In Table 4, we report the percentages of SIS, Lasso and ISIS that include the true model.  All of these three methods select $n-1$-variables, in order to make fair comparisons. It is clear that the collinearity (large value of $\\rho$) and high-dimensionality deteriorate the performance of SIS and Lasso, and Lasso outperforms SIS somewhat. However, when the sample size is 50 or more, the difference in performance is very small, but SIS has much less computational cost. On the other hand, ISIS improves dramatically the performance of this simple SIS and Lasso. Indeed, in this simulation, ISIS always picks all true variables. It can even have much less computational cost than Lasso when Lasso is used in the implementation of ISIS."
   }
  }
 }

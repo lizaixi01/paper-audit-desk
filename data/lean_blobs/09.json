@@ -28895,7 +28895,7 @@
    "ai_second": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -53012,6 +53012,42 @@
      "key": "00bff05549898f2cb2e9daef70876d5586e2d38716decf139e806adffa4a8a87",
      "at": "2026-12-31T06:25:09Z"
     }
+   },
+   "ai_pair": {
+    "key": "b2d432351b40b19123cdf6501bcc20494d8058b3538c79f06423bd0cd48e7955",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9492,
+      "at": "2026-12-27T20:38:25Z",
+      "verdict": "ok",
+      "readback": "For every positive n, real tau_low and tau_high, natural K, update-time sequences, receive relation, delays, topology weights and increasing global time sequence, assuming A1–A3, nonself neighbor sets, an asynchronous schedule, nonnegative bounded weights, and that the global sequence has first term 0 and exactly enumerates all nonnegative update and delayed-update times, every interval [t_i(k),t_i(k+1)) contains finitely many global times and no more than (((floor(tau_high/tau_low)+1)(n-1)+1) * n * (K(n-1)+1)) of them.",
+      "note": "The printed Lemma 2 in the time-delay subsection bounds \\{t_j : t_j in [t_k^i,t_{k+1}^i)\\} by \\mmm=\\mml n(K(n-1)+1). This translation uses the correctly merged nonnegative set of update and delayed times, excludes self-neighbors, retains assumptions A1–A3 and the asynchronous case, excludes n=0 before using n-1, and keeps the exact closed-open interval and non-strict bound.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every natural n and K, real taul and tauu, update-time sequences t_i(k), delays tau_i(k,j), and neighbor sets N_i(k), if taul>0, t_i(0)=0, every consecutive update interval is at least taul and at most tauu, delays to members of N_i(k) lie in [0, K*taul], and N_i(k) has cardinality at most n-1, then for every i,k the union of all update times and delayed update times that lies in [t_i(k),t_i(k+1)) has cardinality at most ((floor(tauu/taul)+1)(n-1)+1) * n * (K(n-1)+1).",
+     "note": "Printed Lemma 2 says: \"Consider the asynchronous case of system \\eqref{xtdelay}. For any i,k, the number of elements in set ... is not greater than \\mml n (K(n-1)+1).\" The Lean statement omits the asynchronous-case requirement and the standing topology/weight/global-sequence setup, and replaces the paper's neighbor set N(t_k^i,i)—which excludes i by definition—with an arbitrary set only subjected to a cardinality cap, so it can include self-delays and is not the printed object. The numerical bound and half-open interval themselves are preserved.",
+     "pair_key": "b2d432351b40b19123cdf6501bcc20494d8058b3538c79f06423bd0cd48e7955"
+    }
    }
   },
   "A9498.claim_1": {
@@ -53035,6 +53071,42 @@
     "lsp_stuck": {
      "key": "b2c4690abcdd53724d425bca09f880470c83269a646c894b8b4ba4d6820317f2",
      "at": "2026-12-31T13:05:10Z"
+    }
+   },
+   "ai_pair": {
+    "key": "3f3a6adb01f931c1e03bbcdd0cd721d2b0cc927315a90196d41871169f410c78",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9498,
+      "at": "2026-12-26T18:16:26Z",
+      "verdict": "ok",
+      "readback": "For every Boolean function on finite Boolean lists and every fixed pair of input lengths m,n, there exists a shared-random outcome set Ω with nonnegative real weights summing to 1, together with Alice and Bob output functions depending only on their respective inputs and the shared outcome, such that for every m-bit x and n-bit y the total weight of outcomes satisfying a(x,ω)⊕b(y,ω)=f(x,y) is strictly greater than 1/2.",
+      "note": "Lemma 1 says “Provided Alice and Bob are allowed to share random variables, all Boolean functions are biased,” and bias is defined as distributive computation “with probability strictly greater than 1/2.” The Lean statement fixes m and n, provides one weighted shared-randomness protocol working for every x,y of those lengths, and requires strict success probability above 1/2, matching both the lemma and its proof strategy. It does not strengthen the statement to the proof's optional exact probability formula.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every choice of resource input types U and V and every response kernel R, every natural pair m,n and every Boolean function on m-bit and n-bit inputs, there exists a protocol built from deterministic local outputs, finite shared-random mixtures, and optional uses of R, such that for every x and y the two outputs a,b satisfy a⊕b=f(x,y) with probability exactly 1/2+2^{-(n+1)}.",
+     "note": "Lemma 1 states: “Provided Alice and Bob are allowed to share random variables, all Boolean functions are biased,” with biased defined as computable with probability strictly greater than 1/2. The Lean proposition instead requires the exact equality 1/2+2^{-(n+1)} from the proof's displayed calculation and also universally introduces an arbitrary nonlocal-box kernel R. Although the proof derives that exact formula for its particular strategy, the numbered lemma only asserts strict bias, so requiring exact equality as the claim strengthens the printed result; the extra resource model is also not part of Lemma 1.",
+     "pair_key": "3f3a6adb01f931c1e03bbcdd0cd721d2b0cc927315a90196d41871169f410c78"
     }
    }
   },
@@ -53193,6 +53265,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "bdd9836b750d91ce255d5d8ab4ba9c0f38f7631da824dba095acf52671df0ca2",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9861,
+      "at": "2026-12-26T16:17:08Z",
+      "verdict": "ok",
+      "readback": "For every finite connected bipartite graph on Fin n, every maximum-degree vertex w in the designated bipartition side with degree at least 2, and every neighbor v of w, writing Δ for degree(w), d for degree(v), and S for the neighbors of v other than w, the Lean asserts without any exception that 1/(Δ d) equals the sum over u in S of 1/(Δ d(d-1)).",
+      "note": "The printed p. 10 sentence states the displayed exponent equality \"for each v in V_1\", and this translation keeps precisely that literal assertion, including vertices with d_v=1. For such a vertex S is empty, so no division by d-1 is actually evaluated in the sum, even though the resulting equality is false as printed. Thus this peer translation preserves rather than repairs the printed issue.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite connected bipartite graph with specified parts A and B, every maximum-degree vertex w in A with degree at least 2, and every neighbor v of w, writing D for w's degree, d for v's degree and S for the distance-two vertices adjacent to v, the Lean asserts positivity of the relevant degrees and denominators, and says that 1/(D d) equals the sum over u in S of 1/(D d(d-1)) exactly when v is not a degree-one leaf, while also describing the leaf contribution as 1/D.",
+     "note": "The printed sentence says the exponents add up as 1/(Δ d_v) = sum_{u:(u,v) in E_2} 1/(Δ d_v(d_v-1)) \"for each v in V_1\". Literally this equality fails when v is in I_1, since then d_v=1 and there is no incident E_2 edge. The Lean statement instead asserts the equality iff v is not a leaf and separately handles leaves, silently correcting the printed universal assertion.",
+     "pair_key": "bdd9836b750d91ce255d5d8ab4ba9c0f38f7631da824dba095acf52671df0ca2"
+    }
    }
   },
   "A3307s36.claim_1": {
@@ -53346,6 +53454,20 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "27c791471bf6f4e02925722b70eb565b7d3cc76870141a8f7246e4646c1e59a6",
+     "at": "2026-12-31T17:17:15Z"
+    },
+    "lsp_stuck": {
+     "key": "337439a52650a2bc89edb990dd9d027aada43239d1b361bc886e4b903bcf85c3",
+     "at": "2026-12-31T17:17:15Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10219.claim_7": {
@@ -53462,7 +53584,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53571,7 +53693,7 @@
      "at": "2026-12-31T15:41:24Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53610,7 +53732,7 @@
      "at": "2026-12-31T16:05:07Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53649,7 +53771,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53708,14 +53830,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "65ec187720f4452d59546bef9e76bcb2c50baa9defc53fbeee28074ae3316c5c",
-     "at": "2026-12-31T13:40:40Z"
+     "at": "2026-12-31T17:44:37Z"
     },
     "lsp_stuck": {
      "key": "f55bee12c7290340a5eb44f5a4568ced5080045ad683be822853ce4a05573543",
-     "at": "2026-12-31T13:40:33Z"
+     "at": "2026-12-31T17:44:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53775,7 +53897,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53797,9 +53919,19 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "lsp_stuck": {
+     "key": "4feefa6676d9d04694c5723f43693016c3fc4ce5b27f5d002b72731a0e16767b",
+     "at": "2026-12-31T18:02:48Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53823,7 +53955,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53847,7 +53979,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53960,7 +54092,7 @@
      "at": "2026-12-31T16:59:53Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53994,7 +54126,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：The read operation timed out"
     ]
    }
   },
@@ -54018,7 +54150,7 @@
      "at": "2026-12-31T15:00:07Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54108,7 +54240,7 @@
      "at": "2026-12-31T17:06:03Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54146,7 +54278,7 @@
      "at": "2026-12-31T17:06:03Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54214,7 +54346,7 @@
      "at": "2026-12-31T15:03:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "ai_pair": {
@@ -54260,7 +54392,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },

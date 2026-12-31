@@ -53366,6 +53366,47 @@
   "A9800.claim_1": {
    "original": "A finite modular lattice $L$ with the top element $1$ is $1$-distributive if and only if it does not contain $1$-sublattices $M_3, M_{3,2}$ and $M_{3,4}$\nwhose Hasse diagrams are presented in Figure 2.",
    "plain": "有限非平凡带顶模格满足 1-分配律，当且仅当不存在图 2 三格中任一个到该格的保顶、保交、保并单射。不要求保底或保持环境格的覆盖关系。逐项验证三个图的交并表和禁形子格的对应。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9800,
+     "verdict": "ok",
+     "note": "Theorem 4.2 says: “A finite modular lattice L with the top element 1 is 1-distributive if and only if it does not contain 1-sublattices M3, M3,2 and M3,4 whose Hasse diagrams are presented in Figure 2.” The Lean quantifies over all finite nontrivial modular lattices and treats any one of the three top-containing sublattice copies as forbidden, matching that sentence. The rewriting of c∧(a∨b)=(c∧a)∨(c∧b) as c=(c∧a)∨(c∧b) under a∨b=⊤ is exactly equivalent.",
+     "readback": "For every finite nontrivial lattice L with a designated top element, if L satisfies the modular law, then L is 1-distributive exactly when L admits no injective map from any of the three specified finite charts—having 5, 7, and 10 elements—that preserves top, meet, and join; these copies model the three forbidden 1-sublattices.",
+     "at": "2026-12-31T18:26:31Z",
+     "pair": {
+      "issue": 10022,
+      "at": "2026-12-27T06:39:37Z",
+      "verdict": "ok",
+      "readback": "For every finite nontrivial lattice L with a designated top element, modularity implies that L is 1-distributive if and only if it contains no injective top-preserving meet-and-join copy of any of the three explicit finite tables on Fin 5, Fin 7, and Fin 10 whose top entries are respectively 4, 6, and 9. A second translation is encoded here with direct operation tables rather than an extracted Chart structure.",
+      "note": "This translation also formalises the Theorem 4.2 sentence “A finite modular lattice L with the top element 1 is 1-distributive if and only if it does not contain 1-sublattices M3, M3,2 and M3,4.” The tables for the middle and large diagrams use different numerical labelings from the first translation, but they are isomorphic labelings preserving the same top element; therefore the top-preserving copy condition expresses the same forbidden 1-sublattices. The label Theorem 4.2 is counted only once for coverage.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9800,
+    "at": "2026-12-31T18:26:31Z",
+    "module": "Audit.A9800",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53384,6 +53425,47 @@
   "A9800.claim_3": {
    "original": "\\put(110,-5){\\emph{Figure 2 Three non-$1$-distributive modular lattices}}",
    "plain": "按图 2 实现三个格的全部次序和交并表，分别验证模律，并由其含顶结构否定 1-分配律。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9800,
+     "verdict": "ok",
+     "note": "The caption of Figure 2 is “Three non-1-distributive modular lattices,” and the theorem text identifies their Hasse diagrams as M3, M3,2, and M3,4. The three chart lattices have the corresponding 5, 7, and 10 elements, and the Lean conjunction asserts exactly modularity and failure of 1-distributivity for each. No arithmetic default-value issue arises.",
+     "readback": "The three explicitly constructed finite lattices of sizes 5, 7, and 10 corresponding to the diagrams in Figure 2 each satisfy the modular law and each fail to be 1-distributive, meaning that for each there is a triple a, b, c with a∨b equal to the top and c different from (c∧a)∨(c∧b).",
+     "at": "2026-12-31T18:26:31Z",
+     "pair": {
+      "issue": 10024,
+      "at": "2026-12-27T06:36:37Z",
+      "verdict": "ok",
+      "readback": "For each of the three explicit operation tables on 5, 7, and 10 elements, the operations satisfy the commutative lattice identities, absorption, the modular law, and top has the top-element property, and there exists a triple a, b, c with a∨b equal to the top while c∧(a∨b) differs from (c∧a)∨(c∧b), so none of the three lattices is 1-distributive.",
+      "note": "The printed Figure 2 is captioned “Three non-1-distributive modular lattices.” The Lean modular law is stated in order-equivalent form via b∧a=b, and the final existential is exactly the negation of the condition in Definition 4.1 after imposing a∨b=1. The meet-with-top identity needed to simplify c∧(a∨b) follows from the checked absorption and top laws.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9800,
+    "at": "2026-12-31T18:26:31Z",
+    "module": "Audit.A9800",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53402,6 +53484,47 @@
   "A9802.claim_2": {
    "original": "Obviously, both $S_{7,2}$ and $S_{7,2}^{*}$ shown in Figure 1 are two $1$-distributive lattices that are non-distributive, in which \nthe top element $1$ is not a join-irreducible element.",
    "plain": "单独核查图 1 右格 S_{7,2}^* 的 1-分配性，按右侧哈斯图逐项验证所有三元组。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9802,
+     "verdict": "ok",
+     "note": "The source says in the paragraph following Definition 4.1 that both Figure 1 lattices, including S_{7,2}^{*}, are 1-distributive. The Lean proposition uses the same top-element hypothesis as that definition, and c∧(a∨b)=c on that hypothesis. The fig1star tables match the right-hand diagram.",
+     "readback": "For every a and b and then every c in the nine-element lattice encoded as fig1star, if the join of a and b is the top element, then c equals (c meet a) join (c meet b).",
+     "at": "2026-12-31T18:08:01Z",
+     "pair": {
+      "issue": 9978,
+      "at": "2026-12-27T05:44:40Z",
+      "verdict": "ok",
+      "readback": "For every c, a, and b among Fin 9, if the right-hand tabled join of a and b is index 8 (the depicted top), then the right-hand meet of c with that join equals the join of the right-hand meets of c with a and c with b.",
+      "note": "The source's Figure 1 sentence states that S_{7,2}^{*} is also 1-distributive, and this is exactly the printed Definition 4.1 condition instantiated on the right-hand table. Index 8 correctly codes its top element. The fallback in getD is immaterial because all indices are Fin 9.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9802,
+    "at": "2026-12-31T18:08:01Z",
+    "module": "Audit.A9802",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53650,7 +53773,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "7e878e6993a9830601271ae70ea10f54c13008f216954c9f37671dcff3181d3c",
-     "at": "2026-12-31T12:52:53Z"
+     "at": "2026-12-31T17:16:49Z"
     },
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -53682,7 +53805,7 @@
      "at": "2026-12-31T16:04:51Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53692,7 +53815,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53732,7 +53855,7 @@
      "at": "2026-12-31T15:15:47Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53781,7 +53904,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53822,7 +53945,7 @@
      "at": "2026-12-31T15:16:34Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53830,9 +53953,19 @@
    "original": "Let $\\bZ\\sim\\mathcal{N}(\\bzero,I_{n\\times p })$. If $p /n\\rightarrow\\gamma>1$ as $n\\rightarrow\\infty$, then we have \\[ \\lim_{n\\rightarrow\\infty}\\text{median}\\left(\\sqrt{\\lambda_{\\text{max}}(p ^{-1}\\bZ\\bZ\\t)}\\right)= 1+\\gamma^{-1/2} \\] and \\[ \\liminf_{n\\rightarrow\\infty}E\\left(\\sqrt{\\lambda_{\\text{min}}(p ^{-1}\\bZ\\bZ\\t)}\\right)\\geq 1-\\gamma^{-1/2}. \\]",
    "plain": "任意 p/n→γ>1 的标准高斯矩阵序列。n→∞，γ 固定为有限实数且大于一。按升序选最大根的中位数和最小根的期望，规范样本空间为矩阵行数组。前者趋 1+γ^(−1/2)，后者下极限至少 1−γ^(−1/2)。下极限用对每个正 ε 最终不低于目标减 ε 表示，未改成双侧极限。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "lsp_stuck": {
+     "key": "333a415c2422147027eff38fbed4c582b0497e9be753bfd15918f57baffa28e5",
+     "at": "2026-12-31T18:02:33Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 32s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53866,7 +53999,7 @@
      "at": "2026-12-31T14:56:07Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 24s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "e7741cdc2f9195ab31b0fd3bd0d7ecd46127063c1091c536a1c19a7a6ad7ccf7",
@@ -53894,7 +54027,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53932,8 +54065,44 @@
      "at": "2026-12-31T14:30:56Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "fb1832534262e0974aa5dfc6d7aa494e21f08b43baaebb6725ff5c8a780fbe73",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T14:21:23Z",
+      "verdict": "ok",
+      "readback": "For any finite-state and finite-action MDP whose transition kernels and policy action laws are probability distributions, any initial distribution μ, any γ satisfying 0≤γ<1, and any f, the discounted state occupancy d defined by the infinite discounted series satisfies (1−γ)∑_s μ(s)f(s) + ∑_s d(s)∑_a π(a|s)∑_{s′}P(s′|s,a)γf(s′) − ∑_s d(s)f(s) = 0.",
+      "note": "This is the alternative module's internal claim_1 for Lemma 1; the source sentence is “For any function f : S → R and any policy π” followed by the displayed identity (Appendix, PDF p. 11). The Lean version independently defines d^π via its infinite discounted state series, explicitly retains probability-normalization hypotheses, and matches every term of the printed identity.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite-state, finite-action discounted MDP, every associated fixed discounted state law satisfying d = (1−γ)μ + γ dP, every policy, and every real function f on states, the quantity (1−γ) E_{s∼μ}[f(s)] + E_{s∼d,a∼π,s′∼P}[γ f(s′)] − E_{s∼d}[f(s)] equals zero.",
+     "note": "The appendix lemma (performance_bounds.tex, PDF p. 11, Lemma 1) states: “For any function f : S → R and any policy π” and then gives exactly this expectation identity. The Lean encoding understands d^π through the discounted occupancy-flow equation and keeps the factor (1−γ), the γ multiplying f(s′), and the subtraction of E_{s∼d^π}[f(s)].",
+     "pair_key": "fb1832534262e0974aa5dfc6d7aa494e21f08b43baaebb6725ff5c8a780fbe73"
+    }
    }
   },
   "A10246.claim_33": {
@@ -54046,7 +54215,7 @@
      "at": "2026-12-31T15:51:05Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "6fade84f7227bdb8ed74fcbdb9e73044babef9a783c5e039452b7189a2bbbc27",
@@ -54084,7 +54253,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54303,6 +54472,21 @@
      "readback": "Lean says that whenever a systematic code formed from the identity information columns and g+1 parity functionals has exact distance g+2, and the p₀ parity functional is divided over ceil(k/r) chunks of size at most r, the resulting pyramid code also has exact distance g+2 and each of its g final parity coordinates has a minimal recovery cost c satisfying c ≤ k. It also says that for every positive k,r there exist a finite field, such an MDS mother code, a chunking, and at least one final parity coordinate whose minimal recovery cost is exactly k.",
      "note": "第二版与原文有出入，需复查两版。The source sentence at p. 5 is 'The last $d-2$ parity symbols of $\\mc{C}$ may have locality as large as $k$.' The paper states the possible maximum k, not that all d−2 final parity symbols must attain k simultaneously in one construction. The peer translation strengthens the existential clause to 'for every j, locality is exactly k', which is not what is printed.",
      "pair_key": "f21f474161f7a935ce8f4daf830a88b2fa25028e5f1f0cd4dfd1be043ea85257"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "ce7933e248e9afb03fad03a10ba22e9140ca8ec2c0f19f001297e9d7b0cfff80",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The existential clause differs: the first has `∃ ... (j : Fin g), ... ∧ atCost ... (.inr (.inr j)) k`, so one last-parity index suffices, whereas the second is under `∀ k r d, ... 3 ≤ d →` and requires `∀ j : Fin (d - 2), IsLeast (...) k`, simultaneously for every last parity and every d≥3. The first also explicitly asserts `exactDist (sysGen (splitCheck p H β)) (g+2)` and allows g=0 (distance 2), while the second omits that distance conclusion and excludes d=2 by `3 ≤ d`.",
+      "why": "The paper says `The last d-2 parity symbols of C may have locality as large as k`, after `Note that loc(c_i) ≤ k, provided d ≥ 2`; “may” supports an existentially attained extreme for a last parity, not all of them simultaneously for every distance, and the printed proviso is d≥2 rather than d≥3. The first follows those words; the second adds `3 ≤ d` and strengthens `∃ j` to `∀ j`.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
@@ -54609,6 +54793,9 @@
   },
   "A10246s2.claim_1": {
    "original": "\\begin{corollary} For any policies $\\pi', \\pi$, with $\\epsilon^{\\pi'} \\doteq \\max_s | \\E_{a \\sim \\pi'} [A^{\\pi} (s,a) ] |$, the following bound holds: \\begin{equation} \\begin{aligned} &J(\\pi') - J(\\pi)\\\\ & \\geq \\frac{1}{1-\\gamma} \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi' \\end{subarray}}{\\E} \\left[ A^{\\pi} (s,a) - \\frac{2\\gamma \\epsilon^{\\pi'}}{1-\\gamma}  D_{TV} (\\pi'||\\pi)[s] \\right]. \\end{aligned} \\end{equation} \\end{corollary}"
+  },
+  "A10236s54.claim_1": {
+   "original": "For the first simulated example, we used a linear model \\[ Y=5X_1+5X_2+5X_3+\\varepsilon, \\] where $X_1,\\cdots,X_p$ are $p$ predictors and $\\varepsilon\\sim N(0,1)$ is a noise that is independent of the predictors. In the simulation, a sample of $(X_1,\\cdots,X_p)$ with size $n$ was drawn from a multivariate normal distribution $N(0,\\Sigma)$ whose covariance matrix $\\Sigma=(\\sigma_{ij})_{p\\times p}$ has entries $\\sigma_{ii}=1$, $i=1,\\cdots,p$ and $\\sigma_{ij}=\\rho$, $i\\neq j$. We considered 20 such models characterized by $(p,n,\\rho)$ with $p=100$, $1000$, $n=20$, $50$, $70$, and $\\rho=0$, $0.1$, $0.5$, $0.9$, respectively, and for each model we simulated 200 data sets. For each model, we applied SIS and the ISIS to select $n$ variables and tested their accuracy of including the true model $\\{X_1,X_2,X_3\\}$. For the ISIS, the SIS-SCAD with $d=[n/\\log n]$ was used at each step and we kept on collecting variables in those disjoint $\\mathcal{A}_j$'s until we got $n$ variables (if there were more variables than needed in the final step, we only included those with the largest absolute coefficients). In Table 4, we report the percentages of SIS, Lasso and ISIS that include the true model. All of these three methods select $n-1$-variables, in order to make fair comparisons. Table 4: Results of simulated example I: Accuracy of SIS, Lasso and ISIS in including the true model $\\{X_1,X_2,X_3\\}$ \\begin{tabular}[c]{c|cccccc} \\hline $p$ & $n$ & & \\quad$\\rho=0$\\quad & $\\rho=0.1$ & $\\rho=0.5$ & $\\rho=0.9$ \\\\ \\hline & & \\SIS & .755 & .855 & .690 & .670 \\\\ & 20 & \\Lasso & .970 & .990 & .985 & .870 \\\\ 100 & & \\ISIS & 1 & 1 & 1 & 1 \\\\ \\cline{2-7} & & \\SIS & 1 & 1 & 1 & 1 \\\\ & 50 & \\Lasso & 1 & 1 & 1 & 1 \\\\ & & \\ISIS & 1 & 1 & 1 & 1 \\\\ \\hline & & \\SIS & .205 & .255 & .145 & .085 \\\\ & 20 & \\Lasso & .340 & .555 & .556 & .220 \\\\ & & \\ISIS & 1 & 1 & 1 & 1 \\\\ \\cline{2-7} & & \\SIS & .990 & .960 & .870 & .860 \\\\ 1000 & 50 & \\Lasso & 1 & 1 & 1 & 1 \\\\ & & \\ISIS & 1 & 1 & 1 & 1 \\\\ \\cline{2-7} & & \\SIS & 1 & .995 & .97 & .97 \\\\ & 70 & \\Lasso & 1 & 1 & 1 & 1 \\\\ & & \\ISIS & 1 & 1 & 1 & 1 \\\\ \\hline \\end{tabular}"
   }
  }
 }

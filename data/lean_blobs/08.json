@@ -51883,6 +51883,43 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "ai_first": {
+    "key": "a9ed239499793decc8d2b1e7da55677751c1bf588cb3ca17ac8b6126005290eb",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9964,
+      "at": "2026-12-27T05:20:26Z",
+      "verdict": "ok",
+      "readback": "For every c, a, and b among Fin 9, if the tabled join of a and b is index 8 (the depicted top), then the meet of c with that join equals the join of the meets of c with a and c with b.",
+      "note": "This directly reproduces Definition 4.1 for S_{7,2} from the Figure 1 sentence after it: whenever a∨b is top, c∧(a∨b)=(c∧a)∨(c∧b). Index 8 is a harmless encoding of the diagram's top element. All list accesses use valid Fin 9 indices, so the getD fallback 0 is never invoked.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every a and b and then every c in the nine-element lattice encoded as fig1, if the join of a and b is the top element, then c equals (c meet a) join (c meet b).",
+     "note": "The source says after Definition 4.1: “Obviously, both S_{7,2} and S_{7,2}^{*} shown in Figure 1 are two 1-distributive lattices that are non-distributive”. Under the hypothesis a∨b=1, the printed left side c∧(a∨b) is exactly c, so the Lean formulation is equivalent. The fig1 join and meet tables also match the depicted S_{7,2} covers."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A9806.claim_3": {
@@ -51994,6 +52031,42 @@
       "provider": "peer",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "4ae07a8fa15b226dc7e843ad138550fb71f0fc85c4f98f37f18520aca02467ef",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9863,
+      "at": "2026-12-26T16:15:12Z",
+      "verdict": "ok",
+      "readback": "For every finite connected bipartite graph, maximum-degree vertex w of degree at least 2, neighbor v of w, and positive real weights x and y, the Lean asserts both the literal exponent-count equality for S=N(v)\\{w} and that the base factor ((1+y)^degree(w)+(1+x)^degree(v)-1) to the power 1/(Δ d) equals the root factor ((1+y)^Δ+x) to the power 1/Δ when S is empty, and otherwise equals the product over the d-1 vertices of S of the same base factor raised to 1/(Δ d(d-1)).",
+      "note": "The paper obtains (15) by \"distributing each ... factor on the left-hand side evenly over all edges of E_2 containing v\" and noting the displayed sum of exponents. This translation expresses that per-vertex redistribution, with the empty-S case matching the root factor already present in (15), and it retains the literal printed exponent equality as its first conjunct. Positive x and y ensure all real powers have positive bases, and the d-1 denominator only appears for nonempty S, where d≥2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite connected bipartite graph with parts A and B, every maximum-degree vertex w in A of degree at least 2, and all positive real weights lambda and mu, the Lean asserts that the product of the E1 and E2 base factors over the first two layers equals the root-factor contribution for the number of leaves to the power 1/Δ times the product in which, for every distance-two edge, the E1 factor belonging to its distance-one endpoint is redistributed with exponent 1/(Δ d_v(d_v-1)), while each E2 base factor keeps its original exponent 1/(d_u d_v); it also asserts the corresponding positivity of degrees and denominators.",
+     "note": "Equation (15) on p. 10 is the equality between the product over E1 together with E2 and ((1+mu)^Delta + lambda)^{|I_1|/Delta} times the E2 product carrying the redistributed factors. The Lean product identity matches that displayed expression with Δ=degree(w), I_1 represented by the leaf set, and the E2 edge orientations preserved. Its positivity clauses are valid consequences of connectedness, bipartiteness, and Δ≥2.",
+     "pair_key": "4ae07a8fa15b226dc7e843ad138550fb71f0fc85c4f98f37f18520aca02467ef"
     }
    }
   },
@@ -52292,7 +52365,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 37s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52326,7 +52399,7 @@
      "at": "2026-12-31T16:31:44Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
@@ -52548,7 +52621,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 37s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52573,7 +52646,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52598,7 +52671,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52609,7 +52682,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52643,7 +52716,7 @@
      "at": "2026-12-31T14:55:59Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 32s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "2bdd317144029040bea3dc988f45eb53b843e3eaf3ada8624f4b18692bb78894",
@@ -52719,6 +52792,20 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "8ed3e6eb6ee7a364216f49d0f5af5f726f47299d1856934b313171d6c7081ec5",
+     "at": "2026-12-31T17:21:31Z"
+    },
+    "lsp_stuck": {
+     "key": "56bd3e400e7f928eac3dec7449af4c073bea544b01661e6b7941046594e65663",
+     "at": "2026-12-31T17:21:30Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10246.claim_19": {
@@ -52748,10 +52835,10 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "3f427d6d29f593f65d6a36372b07a805cf3bb2addd591442cbd0c5201ba4f464",
-     "at": "2026-12-31T13:43:16Z"
+     "at": "2026-12-31T17:50:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "ff00b19e7de7b8305591e232157f9a60907516497910187cff9e0ed224f6e6f2",
@@ -52793,7 +52880,7 @@
      "at": "2026-12-31T15:19:21Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52924,7 +53011,7 @@
      "at": "2026-12-31T17:01:23Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53031,7 +53118,7 @@
      "at": "2026-12-31T15:52:06Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53055,7 +53142,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：The read operation timed out"
     ]
    }
   },
@@ -53093,7 +53180,7 @@
      "at": "2026-12-31T15:51:04Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53145,7 +53232,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53267,7 +53354,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },

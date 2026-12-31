@@ -5920,7 +5920,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "759e4e9697aa1c94cc8cdb3bb535ddd5d382fcfacfda0fb9ae53d1893217d394",
@@ -51459,6 +51459,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "e82bf2e68fa02c424b75cdda7d035bcc8891f47b12d160d0199381104664ffa0",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10184,
+      "at": "2026-12-27T09:47:57Z",
+      "verdict": "ok",
+      "readback": "For every linear map A, matrix X0, and natural number r with rank(X0) ≤ r, there exist matrices L of size m×r and R of size n×r such that A(LR^T) = A X0 and whose half sum of squared Frobenius norms is no greater than that of every feasible factorization P Q^T of any width d with A(PQ^T) = A X0.",
+      "note": "Lemma 5.1 in Section 5.3 states, “Assume r ≥ rank{X0}. The nonconvex quadratic optimization problem (nucnorm-nc) is equivalent to the minimum nuclear norm relaxation (nucnorm-prob).” This translation retains the printed rank(X0) ≤ r assumption and encodes equivalence by requiring a width-r factorization to attain the global minimum over every possible factorization width, which is the standard variational characterization of nuclear-norm minimization. It therefore follows the printed text, including its reference to X0, rather than replacing X0 by the nuclear-norm optimizer.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all dimensions m, n, p, factorization width r, linear map A, vector b, and matrix X0, if AX0 = b, X0 minimizes the nuclear norm among all matrices X with AX = b, and rank(X0) ≤ r, then every feasible width-r factorization L R^T has (1/2)(||L||_F^2 + ||R||_F^2) at least ||X0||_*, and some feasible width-r factorization attains equality with ||X0||_*.",
+     "note": "Lemma 5.1 in Section 5.3 says only, “Assume r ≥ rank{X0}. The nonconvex quadratic optimization problem (nucnorm-nc) is equivalent to the minimum nuclear norm relaxation (nucnorm-prob).” The paper elsewhere denotes the nuclear-norm optimum by X*, while X0 is the originally given feasible matrix, so this Lean claim adds the hypothesis that X0 itself is a nuclear-norm minimizer and then only compares width-r factorizations. That silently resolves the printed reference to rank(X0) rather than merely reproducing the printed statement.",
+     "pair_key": "e82bf2e68fa02c424b75cdda7d035bcc8891f47b12d160d0199381104664ffa0"
+    }
    }
   },
   "A9630.claim_6": {
@@ -51601,6 +51637,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "1fb107926e8ffde367ee02497f1e34efa271ee27bb5fb03238a4878833377a9b",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9956,
+      "at": "2026-12-27T05:08:27Z",
+      "verdict": "ok",
+      "readback": "For every bounded lattice having an element strictly between bottom and top and in which every element is a least upper bound of a set of atoms, the operations obtained by iterated suprema over the nonzero core elements below the two arguments, starting from a t-norm on the core, ordered pointwise, are order-isomorphic to the power set of the atoms.",
+      "note": "Theorem 5.1 of Section 5 asserts \"\\mathfrak{T}(L)\\cong \\mathbf{2}^{A(L)}\" for an atomistic lattice. The peer formulation spells out both inner and outer suprema via IsLUB and characterizes atom density and \\ell(L)\\geq 2 explicitly. Although it omits a separate whole-lattice t-norm predicate, Theorem 3.2 already proves that every operation obtained from a core t-norm is a t-norm, so the characterized set is the same.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every complete atomistic lattice of length at least two, the generated operations that are t-norms on the whole lattice, ordered pointwise, are order-isomorphic to the power set of the set of atoms.",
+     "note": "Section 5, Theorem 5.1 says: \"Let L be an atomistic lattice. Then \\mathfrak{T}(L)\\cong \\mathbf{2}^{A(L)}.\" The Lean version represents generated t-norms by the least-upper-bound property over the core C(L) and takes a pointwise order isomorphism to Set (Atoms L). The Size2 hypothesis corresponds to the standing Section 3 convention that \\ell(L)\\geq 2; empty joins are characterized by IsLUB rather than an unsafe default.",
+     "pair_key": "1fb107926e8ffde367ee02497f1e34efa271ee27bb5fb03238a4878833377a9b"
+    }
    }
   },
   "A9812.claim_1": {
@@ -51640,6 +51712,42 @@
       "provider": "strong",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "1718436cdae17e90b7b21f957caae73dc1723834b01629ff3cdb677b2926f5ca",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9904,
+      "at": "2026-12-26T18:25:56Z",
+      "verdict": "ok",
+      "readback": "For every bounded lattice K possessing a proper three-element chain bottom < x < top, the set consisting of bottom, top, and ambient atoms is internally closed under binary joins and meets, is atomistic within itself, contains bottom < top, has no four-element chain, has an ambient atom whenever it has a three-element chain, and satisfies κ(x)=A(x) for every x different from top; in addition, there is such a bounded lattice in which this core set is not closed under at least one ambient join or meet.",
+      "note": "This agrees with the source's assertions that 'C(L) is an atomistic lattice and 1 ≤ ℓ(C(L)) ≤ 2', that 'if ℓ(C(L))=2 then A(L)≠∅', that 'κ(x)=A(x) for any x ∈ L\\setminus 1', and that C(L) 'may not be a sublattice of L'. The restriction to lattices with bottom < x < top preserves the section's standing assumption ℓ(L)≥2, and internal atoms are correctly distinguished from ambient atoms.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every bounded lattice D, the subtype consisting of the bottom, the top, and all atoms inherits the ambient order and is internally a lattice and atomistic (each core element is the least core upper bound of some set of atoms internal to the core); moreover there are two strictly comparable core elements, no four-element chain in the core, and the existence of a three-element core chain implies that D has an atom.",
+     "note": "The source says 'For any bounded lattice L, ... In particular, C(L) is an atomistic lattice and 1 ≤ ℓ(C(L)) ≤ 2' and 'κ(x)=A(x) for any x ∈ L\\setminus 1'. The Lean statement omits the κ(x)=A(x) assertion and the standing restriction 'in the following we always suppose that L is a lattice of ℓ(L)≥ 2', while requiring every bounded lattice (including a one-element bounded lattice) to have two strictly comparable core elements. It also does not capture that C(L) need not be a sublattice of L.",
+     "pair_key": "1718436cdae17e90b7b21f957caae73dc1723834b01629ff3cdb677b2926f5ca"
     }
    }
   },
@@ -51898,7 +52006,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 44s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52091,7 +52199,7 @@
      "at": "2026-12-31T16:32:16Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52144,7 +52252,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 37s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52169,7 +52277,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52202,6 +52310,47 @@
   "A10234.claim_23": {
    "original": "To complete the proof we need to verify the algebraic identity V²_n(𝐗,𝐘) = S₁ + S₂ − 2S₃.",
    "plain": "所有正维、正样本量和任意配对观测。双和分母 n²，边际均值的乘积各除 n²，三重和分母 n³。双中心阵逐项相乘取总平均，三个 S 从原距离阵取值。Vₙ²=S₁+S₂−2S₃。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "The Appendix concludes exactly that “n²V_n² = n²(S1+S2−2S3)” after expanding the double-centered products. The Lean definitions of row, column, total mean, double centering, S1, S2 and S3 match (2.8), (2.15), (2.16) and (2.17), with n>0 avoiding division by zero.",
+     "readback": "For all positive p,q,n and every sample X_1,…,X_n in R^p and Y_1,…,Y_n in R^q, the empirical distance covariance computed from the double-centered distance matrices equals S1+S2−2S3, where S1 averages |Xi−Xj||Yi−Yj|, S2 is the product of the two mean distance matrices, and S3 averages |Xi−Xj||Yi−Yk| over i,j,k.",
+     "at": "2026-12-31T18:08:00Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "For every positive p,q,n and every pair of real samples X:Fin n→R^p and Y:Fin n→R^q, the double-centered empirical covariance Vn² equals S1+S2−2S3, where the last term sums |X_k−X_l||Y_k−Y_m| over all ordered triples k,l,m and divides by n³.",
+      "note": "The Lean reproduces the Appendix identity “Vn²=S1+S2−2S3” with the printed indices k,l,m and factor 1/n³. Euclidean distance in Fin p→ℝ is the same as the paper's |·|_p, and positivity of n,p,q excludes degenerate dimensions and denominators.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-31T18:08:00Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52234,7 +52383,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52327,7 +52476,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52451,7 +52600,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52684,6 +52833,21 @@
      "readback": "For every finite sequence length n, every exchangeable probability law on R^n, every index i, and every b in (0,1), the Lean statement defines the event that z_i is at most the lower empirical b-quantile of all n coordinates, equivalently z_i ≤ z_(ceil(bn)). It asserts that this event has probability at least b and, under almost-sure distinctness of all coordinates, at most b+1/n.",
      "note": "Lemma 1 states: “Suppose Z_1,...,Z_n are exchangeable ... P{Z_n≤Q̂_n(α)}≥α” and, when almost surely distinct, “P{Z_n≤Q̂_n(α)}≤α+1/n”. The Lean threshold n·b and the implication defining inQuant58 give exactly the lower empirical quantile Q̂_n(b); using an arbitrary designated index instead of the last coordinate is justified by exchangeability.",
      "pair_key": "ac95fd05bcdff45218532c670600f7c0d7e122d61fef08c7361ef4277573b2cc"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "9254ed1a33a6f911d984eaaecb85fd31a87099a743cf72d69f631e8ad1115e4b",
+     "vote": {
+      "equivalent": true,
+      "matches": "both",
+      "difference": "",
+      "why": "The printed lemma states “Z_n ≤ Q̂_n(α)” using the empirical CDF based on ≤, and gives the sharpened bound “α + 1/n” when the variables are “almost surely distinct”. For finite real samples, Z_i ≤ Q̂_N(α) is exactly equivalent to #{j : Z_j < Z_i} < αN, so both Lean events agree; the second merely writes N = n+1 and counts strict inequalities, while Lean's 0-based Fin.last n is the distinguished coordinate.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
@@ -53666,6 +53830,15 @@
   },
   "A10234s48.claim_1": {
    "original": "|V_{n,\\delta}^{2}-V_{n}^{2}| \\le \\int_{|t|_{p}<\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega + \\int_{|t|_{p}>1/\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega + \\int_{|s|_{q}<\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega + \\int_{|s|_{q}>1/\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega."
+  },
+  "A10234s4.claim_1": {
+   "original": "Corollary 1. If $E(|X|_p + |Y|_q) < \\infty$, then almost surely, $\\lim_{n\\to\\infty} R_n^2(\\mathbf{X}, \\mathbf{Y}) = R^2(X, Y)$."
+  },
+  "A10236s60.claim_1": {
+   "original": "For each of them, we applied the technique of ISIS with SCAD and $d=[n/\\log n]$ to select $q=[n/\\log n]$ variables. After that, we estimated the $q$-vector $\\bbeta$ by using SCAD. This method is referred to as ISIS-SCAD. We report in Table 7 the median of the selected model sizes and median of the estimation errors $\\|\\hbbeta -\\bbeta \\|$ in $\\ell_2$-norm. We can see clearly that ISIS improves over the simple SIS.  The improvements are more drastic for simulation II in which covariates are more correlated and the variable selections are more challenging."
+  },
+  "A10307s1.claim_1": {
+   "original": "\\begin{theorem}[Polynomial van der Waerden] Given a finite coloring of $\\mathbb{Z}^{\\ell}$, and some integer valued polynomials $p_1, \\cdots, p_k$ with $p_i(0)=0$, for any vectors $v_1, \\cdots, v_k$ there exist $n \\in \\mathbb{Z}$ and $u \\in \\mathbb{Z}^{\\ell}$ so that $u+p_i(n)v_i$ for $i \\le k$ are all the same color.  \n\\end{theorem}"
   }
  }
 }
