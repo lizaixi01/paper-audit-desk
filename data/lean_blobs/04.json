@@ -54195,6 +54195,33 @@
   "A10339.claim_3": {
    "original": "p. 12, Intersection version.",
    "plain": "依证明以 n 表示环境维数，m 为集合大小的二进制对数下整。前 m 维交集下界的绝对常数可取 1/3200。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10339,
+     "verdict": "problem",
+     "note": "The printed statement says “Suppose that A ⊆ F_2^m is a SMD” and then “Set m := floor(log_2 |A|)”, reusing the symbol m. Both translations introduce a separate ambient dimension n and reserve m for floor(log_2 |A|), silently correcting the printed repeated index. The remaining inequality, SMD assumption, nonemptiness, and coordinate-subspace intersection match the intended statement.",
+     "readback": "There is an absolute real constant c > 0 such that for every real K, every n, and every nonempty SMD family A in F_2^n, if its doubling constant is at most K, then |A ∩ F_2^{⌊log_2 |A|⌋}| is at least c K^{-29}|A|; the Lean states the equivalent form c|A| ≤ K^29 |A ∩ F_2^{⌊log_2 |A|⌋}|.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 10568,
+      "at": "2026-12-28T09:57:01Z",
+      "verdict": "problem",
+      "readback": "There exists an absolute c > 0 such that for every n, every nonempty SMD A in F_2^n, and every real K with σ[A] ≤ K, the part of A supported on the first ⌊log_2 |A|⌋ coordinates has cardinality at least c K^{-29}|A|.",
+      "note": "The source literally states “Suppose that A ⊆ F_2^m is a SMD” and then reuses m in “Set m := floor(log_2 |A|)”. The Lean translation separates the ambient dimension n from the coordinate cutoff m, correcting that printed repetition. Its SMD definitions, nonemptiness hypothesis, doubling bound, and intersection inequality otherwise match.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -54438,6 +54465,33 @@
   "A10905.claim_4": {
    "original": "\\begin{theorem}[Second-Order Sufficient Conditions] \\label{thm::second_sufficient}\nIn equality constraint problem Eq.(\\ref{eq_constraint_problem}), suppose that for some feasible point $w^\\dagger \\in \\mathbb{R}^d$, and there's  Lagrange multiplier vector\n$\\lambda^\\dagger$  for which the KKT conditions are satisfied. Suppose also that:\n\\begin{align}\nv^T\\nabla^2_{xx} \\mathcal{L}(w^\\dagger, \\lambda^\\dagger)v > 0 \\quad \\quad \n\\text{for all~} v\\in \\mathcal{T}(w^\\dagger), v\\neq 0\n\\end{align}\nThen $w^\\dagger$ is a strict local solution.\n\\end{theorem}",
    "plain": "可行点满足一阶条件，若拉格朗日二阶型在所有非零切向量上严格为正，就是严格局部最优点。按二阶充分条件，要求候选点附近一阶可微且在该点有二阶导数，不另加梯度线性无关条件。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "The Second-Order Sufficient Conditions theorem asserts that a KKT point whose Lagrangian second variation is strictly positive on all nonzero tangent vectors is a strict local solution. The Lean form quantifies over multipliers with the implication “stationary and positive curvature implies strict local minimum,” which is logically equivalent to the paper's existential multiplier antecedent because the conclusion does not depend on the multiplier. Tangency is correctly expressed as orthogonality to the span of the constraint gradients, and the local minimum conclusion is strict and constrained to feasible points.",
+     "readback": "For every feasible equality-constrained point x at which the data are twice differentiable, if some multiplier satisfies stationarity, equivalently if every multiplier satisfying stationarity gives the stated positive curvature, and the Hessian of the Lagrangian is strictly positive in every nonzero tangent direction, then x is a strict local feasible minimizer: there is a ball around x on which every other feasible point has strictly larger f-value.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 11245,
+      "at": "2026-12-30T09:06:55Z",
+      "verdict": "ok",
+      "readback": "For a feasible point w whose functions are twice continuously differentiable in a neighborhood, if there is a multiplier making the Lagrangian stationary at w and the Lagrangian Hessian is strictly positive on every nonzero direction tangent to the constraints, then there is a radius r > 0 such that every other feasible point within distance r has strictly larger objective value than w.",
+      "note": "The Second-Order Sufficient Conditions theorem says that if a multiplier satisfies KKT and v^T ∇² L v > 0 for every nonzero tangent v, then the feasible point is a strict local solution. Peer translation keeps the existential multiplier, feasibility, strict positivity, and strict constrained local-minimum conclusion. The radius formulation matches “strict local solution” and imposes no unstated monotonicity beyond feasibility.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "7aad0fbb85303ee0b83e332ca1a857362365e1d24b06b4f4eccd1439ea8836c6",

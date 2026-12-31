@@ -53758,6 +53758,47 @@
   "A10803.claim_1": {
    "original": "\\begin{thm}\n\\label{Thm:Main}\nLet $\\Sigma,\\hat{\\Sigma} \\in \\mathbb{R}^{p \\times p}$ be symmetric, with eigenvalues $\\lambda_1 \\geq \\ldots \\geq \\lambda_p$ and $\\hat{\\lambda}_1 \\geq \\ldots \\geq \\hat{\\lambda}_p$ respectively.  Fix $1 \\leq r \\leq s \\leq p$ and assume that $\\min(\\lambda_{r-1} - \\lambda_r,\\lambda_s - \\lambda_{s+1}) > 0$, where $\\lambda_0 := \\infty$ and $\\lambda_{p+1} := -\\infty$.  Let $d := s - r + 1$, and let $V = (v_r,v_{r+1},\\ldots,v_s) \\in \\mathbb{R}^{p \\times d}$ and $\\hat{V} = (\\hat{v}_r,\\hat{v}_{r+1},\\ldots,\\hat{v}_s) \\in \\mathbb{R}^{p \\times d}$ have orthonormal columns satisfying $\\Sigma v_j = \\lambda_j v_j$ and $\\hat{\\Sigma}\\hat{v}_j = \\hat{\\lambda}_j \\hat{v}_j$ for $j= r,r+1,\\ldots,s$.  Then\n\\begin{equation}\n\\label{Eq:OurSinTheta}\n\\|\\sin \\Theta(\\hat{V},V)\\|_{\\mathrm{F}} \\leq \\frac{2\\min(d^{1/2}\\|\\hat{\\Sigma} - \\Sigma\\|_{\\mathrm{op}},\\|\\hat{\\Sigma} - \\Sigma\\|_\\mathrm{F})}{\\min(\\lambda_{r-1} - \\lambda_r,\\lambda_s - \\lambda_{s+1})}. \n\\end{equation}\nMoreover, there exists an orthogonal matrix $\\hat{O} \\in \\mathbb{R}^{d \\times d}$ such that \n\\begin{equation}\n\\label{Eq:OurDifference}\n\\|\\hat{V}\\hat{O} - V\\|_{\\mathrm{F}} \\leq \\frac{2^{3/2}\\min(d^{1/2}\\|\\hat{\\Sigma} - \\Sigma\\|_{\\mathrm{op}},\\|\\hat{\\Sigma} - \\Sigma\\|_\\mathrm{F})}{\\min(\\lambda_{r-1} - \\lambda_r,\\lambda_s - \\lambda_{s+1})}.\n\\end{equation}\n\\end{thm}",
    "plain": "对两个实对称矩阵及其任意给定的对应正交归一特征列，若总体谱的所选连续区间与相邻外侧特征值有正间隔，则主角正弦的 Frobenius 范数至多为扰动的算子范数乘 √d 与 Frobenius 范数二者较小值的两倍除以该间隔。存在正交矩阵使样本列右乘它后与总体列的 Frobenius 距离至多为前述上界的 √2 倍。全谱时两界均为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10803,
+     "verdict": "ok",
+     "note": "The source's Theorem 2 says to fix 1 ≤ r ≤ s ≤ p, assumes the displayed positive population eigen-gap, and concludes the two bounds using the operator/Frobenius minimum and an orthogonal matrix. The Lean proposition keeps the ordered symmetric eigenvalues, orthonormality, eigenvector equations, strict positive gap away from the boundary, both constants, and both non-strict inequalities. Its full-spectrum branch avoids dividing by the extended-real infinities of λ_0 and λ_{p+1} by setting the bound to zero, which is logically equivalent because every pair of full orthonormal eigenbases then has sin Θ = 0 and can be aligned exactly.",
+     "readback": "For every natural p, every pair of real symmetric p-by-p matrices M and N with nonincreasingly ordered eigenvalues, and every index interval r..s with r ≤ s, if the relevant population eigenvalue gap is strictly positive whenever a neighboring eigenvalue lies outside the interval, then for any orthonormal families U and V of M- and N-eigenvectors indexed by that interval, of size d, the Lean conclusion bounds the Frobenius norm of the sine of the principal-angle diagonal by 2 times min(sqrt(d) times the operator norm of N-M, the Frobenius norm of N-M), divided by that population gap. It also asserts the existence of an orthogonal d-by-d matrix O such that the Frobenius distance between the aligned sample eigenvectors and U is at most 2*sqrt(2) times the same numerator divided by the gap. If r..s is the entire spectrum, the Lean proposition sets the effective bound to zero, which forces exact agreement of the two full orthonormal eigenbases.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 10833,
+      "at": "2026-12-29T15:00:03Z",
+      "verdict": "ok",
+      "readback": "For every p, every pair of real symmetric p-by-p matrices whose eigenvalues are given by nonincreasing sequences λ and λ-hat on the p indices, and every 1 ≤ r ≤ s ≤ p, there exist full orthonormal eigenbases for the two matrices; then for every pair of orthonormal p-by-(s-r+1) matrices V and V-hat whose columns are the population and sample eigenvectors indexed from r through s, and assuming the extended-real population gap min(λ_{r-1}-λ_r, λ_s-λ_{s+1}) is strictly positive with λ_0 = +∞ and λ_{p+1} = -∞, the Frobenius norm of the projection of V-hat onto the orthogonal complement of V is at most 2 min(sqrt(d)||Σ-hat-Σ||_op, ||Σ-hat-Σ||_F) divided by that gap. It further asserts an orthogonal d-by-d matrix O and bounds the Frobenius distance from an orthogonally re-signed population eigenbasis to the sample eigenvectors by 2*sqrt(2) times the same minimum divided by the gap.",
+      "note": "The source's Theorem 2 states the same positive condition on min(λ_{r-1}-λ_r, λ_s - λ_{s+1}) with λ_0 := ∞ and λ_{p+1} := -∞ and then gives the operator/Frobenius-minimum bounds. The second Lean formulation encodes the extended boundary values with EReal, uses the projection formula for ||sin Θ||_F, and retains the strict gap hypothesis and both constants 2 and 2*sqrt(2). Writing the alignment as V*O - V-hat rather than V-hat*O' - V is equivalent because transposing O and right-multiplying by an orthogonal matrix preserves Frobenius norm.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10803,
+    "at": "2026-12-31T11:36:38Z",
+    "module": "Audit.A10803",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -53783,6 +53824,33 @@
   "A10806.claim_1": {
    "original": "\\begin{theorem}\\label{thm:knockoffplus}\nFor any $q\\in[0,1]$, the knockoff$+$ method satisfies\n%\n\\[\n\\mathsf{FDR}=\\mathbb{E}\\biggl[{\\frac{\\#\\{j:\\beta_j=0\\mbox{ and }j\\in\n\\hat{S}\\} }{\\#\\{j:j\\in\\hat{S}\\}\\vee1}}\\biggr] \\leq q,\n\\]\n%\nwhere the expectation is taken over the Gaussian noise $\\e$ in model\n\\eqref{eqn:model},\nwhile treating $\\X$ and $\\Xproxy$ as fixed.\n\\end{theorem}",
    "plain": "固定一对满足式（1.3）的设计矩阵，令响应等于 Xβ 加上协方差为 σ²I 的中心高斯噪声。对任意满足充分性、交换反对称性且对响应可测的统计量，按定义 2 选择变量。对所有 q∈[0,1]，入选的零系数变量个数除以入选总数与 1 的较大值，其期望不超过 q。式（1.4）构造的矩阵均满足所用的 Gram 条件。证明允许任意维数、任意实数 σ，无需归一或满秩。只对精确高斯模型作此断言，不包含以估计噪声补样的近似情形。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10806,
+     "verdict": "problem",
+     "note": "The source's Section 1.2, Theorem 2 says: 'For any q in [0,1], the knockoff+ method satisfies FDR ... <= q', with the threshold given by (eqn:threshplus). Its Step 1 construction and Section 2.1 standing conventions assume the Gram matrix Sigma = X^T X is invertible, the columns are normalized so Sigma_jj = 1, and the natural construction assumes n >= 2p. The Lean statement only imposes the correlation identities in knockGram and quantifies over all n,p, so it omits the invertibility and normalization conventions and also asserts the result for designs outside the stated setting.",
+     "readback": "For all natural numbers n and p, all feature families X and X-prime, coefficients beta and sigma, all s, statistic F and q in [0,1], if s is nonnegative, X-prime has the same Gram matrix as X, the cross-inner-products equal those of X except for the diagonal subtraction s, F depends only on the Gram matrix and feature-response inner products, F changes sign on every swapped subset, and F(X,X-prime) is measurable, then integrating over a standard Gaussian vector z the fraction of selected coordinates with beta_j = 0, divided by max(number selected, 1), is at most q; selection uses the smallest positive absolute statistic t with (1 + number of W_j <= -t) / max(number of W_j >= t, 1) <= q, if such a t exists, and otherwise selects nothing.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 10825,
+      "at": "2026-12-29T14:47:01Z",
+      "verdict": "ok",
+      "readback": "For every n and p with p < n and 2p <= n, every fixed pair of matrices X and K satisfying invertibility of G = X^T X, G_jj = 1, nonnegative s, 2G - diag(s) positive semidefinite, an orthonormal U orthogonal to X, and the stated C and K construction, and every statistic W that depends only on A^T A and A^T y and flips sign on swapped subsets, for every beta, nonnegative sigma and q in [0,1], if the resulting false-discovery fraction under independent N(0,sigma^2) errors is integrable, then its expectation is at most q; selected indices are those W_j at least the smallest nonzero attainable |W| satisfying (1 + #{W_j <= -t}) / max(#{W_j >= t}, 1) <= q, or none if no such t exists.",
+      "note": "Section 1.2, Definition knockoff+ and (eqn:threshplus) define the +1 numerator and denominator #selected vee 1, and Theorem 2 states the FDR bound for every q in [0,1]. The Lean formulation faithfully includes the standing invertibility and column-normalization requirements, the Section 2.1 knockoff construction with n >= 2p, sufficiency and antisymmetry of the statistic, Gaussian errors, and the exact Kn-ockoff+ threshold. The integrability assumption is only a technical condition ensuring the displayed Bochner integral is well-defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -54084,6 +54152,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "98f0053e28ba205d2936a5683f9a1c4ae72e554b9e7010ee0392d98db68a098d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 11114,
+      "at": "2026-12-30T02:41:25Z",
+      "verdict": "ok",
+      "readback": "For every positive d and every U whose d rows have Euclidean norm one, if the Euclidean norm of chi(U) is at most 2*cutoff(d)^6 and some rows i and j, not assumed distinct, share a coordinate k with |U(i,k)| and |U(j,k)| both greater than cutoff(d), then there exists a unit vector V orthogonal row-wise to U with Hessian quadratic form at most -cutoff(d)^4/4.",
+      "note": "This version follows the literal printed quantifier “there exists (i,j) in [d]^2” in Lemma 44’s overlap hypothesis, allowing i = j. Its hessEntry reproduces the printed Hessian cases 2*psi on the diagonal block and 4*U(j,k)*U(i,k) for distinct row indices with the same column, and the gradient and Hessian thresholds preserve Eq. (choice_2). Thus it retains the printed statement even where a distinct-index condition might have been intended.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive integer d, every row matrix u with each row of Euclidean norm one, if the vector chi with entries 2*u(i,k)*psi(u,i,k) has norm at most 2*cut(d)^6, and if two distinct row indices i and j share a coordinate k at which both |u(i,k)| and |u(j,k)| exceed cut(d), then there is a unit vector v tangent to the row norm constraints for which the specified Hessian quadratic form is at most -cut(d)^4/4.",
+     "note": "Lemma 44 of the tensor appendix says: “suppose ... there exists (i,j) in [d]^2 so that S(u^(i)) intersect S(u^(j)) is nonempty.” Printed text does not require i != j, whereas this Lean proposition adds i ≠ j, silently correcting an apparent misprint. The threshold 2*cut^6, the -cut^4/4 Hessian bound, unit tangent condition, and overlap strictness otherwise match the source.",
+     "pair_key": "98f0053e28ba205d2936a5683f9a1c4ae72e554b9e7010ee0392d98db68a098d"
+    }
    }
   },
   "A11132.claim_2": {

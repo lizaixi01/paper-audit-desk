@@ -51554,6 +51554,47 @@
   "A10801.claim_1": {
    "original": "\\begin{theorem}\\label{prop:data-driven-design}\nLet condition \\eqref{Ud} hold.\nThen, any matrix $Q$ satisfying \n\\begin{eqnarray}\n\\label{lmi.state.feedback}\n\\begin{bmatrix}\nX_{0,T} \\,Q &  X_{1,T} Q\\\\\nQ^\\top X_{1,T}^\\top & X_{0,T} \\,Q\n\\end{bmatrix}\n\\succ 0\n\\end{eqnarray}\nis such that\n\\begin{eqnarray}\n\\label{data-control-explicit}\nK = U_{0,1,T}Q (X_{0,T} Q )^{-1}\n\\end{eqnarray}\nstabilizes system \\eqref{lin.sys.1}.\n{Conversely, if $K$ is a stabilizing state-feedback gain\nfor system \\eqref{lin.sys.1}\nthen \nit can be written as in\n\\eqref{data-control-explicit}, with $Q$ solution of \\eqref{lmi.state.feedback}.}\n\\smallskip\n\\end{theorem}",
    "plain": "在离散线性状态方程和输入、状态堆叠矩阵满行秩的条件下，给定状态反馈增益 K 使闭环渐近稳定，当且仅当存在同一个 Q 满足原文严格分块矩阵不等式和 K = UQ(X₀Q)⁻¹。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10801,
+     "verdict": "ok",
+     "note": "Theorem 3 states: “any matrix Q satisfying [the LMI] is such that K = U_{0,1,T}Q (X_{0,T} Q )^{-1} stabilizes system,” and conversely any stabilizing state-feedback gain admits such a Q. The Lean statement preserves both directions via the biconditional for every K, includes the rank condition and the standing noiseless-trajectory identity X1 = A X0 + B U, and uses the printed unsigned block matrix and controller formula. Its definition of stability, requiring Lyapunov stability and convergence for every initial vector, is equivalent for finite-dimensional real linear systems to the paper's asymptotic stability requirement; positive definiteness also ensures X0Q is nonsingular.",
+     "readback": "For all natural n, m, T, all real matrices A (n×n), B (n×m), U (m×T), X0 and X1 (n×T), if X1 = A X0 + B U and the stacked matrix [U; X0] has rank n+m, then for every real K (m×n), the closed-loop matrix A+B K is stable in the sense of Lyapunov plus global convergence of all trajectories to zero if and only if there exists a real T×n matrix Q such that the block matrix with blocks X0Q, X1Q, QᵀX1ᵀ and X0Q is positive definite and K = UQ(X0Q)⁻¹.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 10830,
+      "at": "2026-12-29T14:55:16Z",
+      "verdict": "ok",
+      "readback": "For all natural m, n, T, all real matrices A (n×n), B (n×m), U0 (m×T), X0 and X1 (n×T), if X1 = A X0 + B U0 and the stacked matrix with rows U0 followed by X0 has rank m+n, then every T×n real Q for which the block matrix [X0Q, X1Q; QᵀX1ᵀ, X0Q] is positive definite yields a controller U0Q(X0Q)⁻¹ whose closed-loop powers tend to the zero matrix, and conversely every K for which the powers of A+B K tend to zero is represented as U0Q(X0Q)⁻¹ for some such positive-definite Q.",
+      "note": "This translation splits Theorem 3's two directions explicitly, matching the printed statement that every feasible Q gives K = U_{0,1,T}Q (X_{0,T}Q)⁻¹ and that every stabilizing K admits such Q. It retains the full-row-rank hypothesis, the noiseless trajectory relation, the exact block entries and the controller formula. Requiring the matrix powers (A+BK)^k to tend to zero is equivalent, in finite dimension, to the paper's asymptotic stability assertion; positive definiteness guarantees invertibility of X0Q, so the matrix inverse is not taken at a singular default.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10801,
+    "at": "2026-12-31T11:36:38Z",
+    "module": "Audit.A10801",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -51746,6 +51787,33 @@
   "A10905.claim_13": {
    "original": "\\begin{lemma}\nThe objective function (\\ref{eq:hardprob}) and  $p$-th order derivative are all bounded by $\\mbox{poly}(d)$ for $p = 1,2,3$. Each constraint's $p$-th order derivative is bounded by $2$, for $p=1,2,3$. \n\\end{lemma}",
    "plain": "目标和一至三阶导数均有关于维数的一致多项式界，每个约束对应导数的范数至多为 2。在正交张量基中逐行施加单位范数约束，对正文完整有序对和取界，采用诱导多线性算子范数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Appendix 9.2, Lemma 42, states: “The objective function (eq:hardprob) and p-th order derivative are all bounded by poly(d) for p = 1,2,3. Each constraint's p-th order derivative is bounded by 2.” The Lean objective is the ordered double sum in Eq. `hardprob`, exactly as referenced by the lemma, and the feasible-point restriction gives the norm 2 bound on each constraint's first and second derivatives and zero for its third. The extra d=0 case is harmless and satisfies the same polynomial bound.",
+     "readback": "There exist a positive constant C and a natural exponent n such that, for every dimension d and every feasible array of d unit rows, the ordered pair-sum objective is bounded in absolute value by C(1+d)^n; for p=1,2,3 its p-th derivative operator norm is also so bounded; and every individual row constraint has p-th derivative norm at most 2 for p=1,2,3.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 11104,
+      "at": "2026-12-30T02:19:58Z",
+      "verdict": "ok",
+      "readback": "There exist a positive constant C and natural exponent q such that for every positive d and every feasible d-by-d array, the ordered pair-sum objective and its derivatives of orders one through three have operator norm at most C d^q, while each row constraint has derivative operator norm at most 2 in those orders.",
+      "note": "The source Lemma 42 says the objective and its first three derivatives are “bounded by poly(d)” and each constraint's p-th derivative is “bounded by 2.” For d≥1, boundedness by C d^q is equivalent to boundedness by some C′(1+d)^n, so this does not change the result. The constraints are evaluated at feasible points, where their first and second derivative norms are 2 and their third is zero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "1ce0bbfae8c5cd90327fb4643b4a2ea3ee7ef5df5628704cdf1535bc498fc3d1",

@@ -51450,6 +51450,42 @@
      "key": "959968f82b2477a56947552ce4529c5c69dc365d36519ba8b99957b690b27555",
      "at": "2026-12-31T08:03:45Z"
     }
+   },
+   "ai_pair": {
+    "key": "564007b9628741cd45c1770845e32f19351e6d2a6975565d5319402dce469dc3",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10324,
+      "at": "2026-12-30T19:49:10Z",
+      "verdict": "problem",
+      "readback": "There is a real constant c3 such that, for every natural number n and every connected graph G on n vertices maximizing spectral radius minus average degree among connected graphs on the same vertex set, every positive adjacency-eigenvector v for the largest eigenvalue, normalized so that v_x = 1 and all entries are at most 1, satisfies 0 ≤ (1/|N(x)|) ∑ over neighbors y of x of (deg(y) - λ(G)·v_y) ≤ c3√n.",
+      "note": "The paper states: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' As in the other translation, peer_claim_2 puts deg(y) - λ(G)v_y inside the sum and under the average, silently correcting the printed summation scope. Because it quantifies over all n, the case n = 1 with x having no neighbors enters; Lean's 1/0 = 0 then evaluates the average as 0, although the paper's displayed quotient by |N(x)| is undefined there. The internal name claim_1 was counted only as this single translation of Lemma 17.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "There is a positive real constant C and a threshold such that, for all sufficiently large n, every connected n-vertex graph G maximizing spectral radius minus average degree among connected graphs on the same vertex set, together with every positive principal eigenvector v normalized to have maximum entry 1 at a vertex x, satisfies 0 ≤ (∑ over neighbors y of x of (deg(y) - λ(G)·v_y)) / deg(x) ≤ C√n.",
+     "note": "Lemma 17 is printed as: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' The printed TeX leaves the final -λ_1 v_y outside the summation and its index y unbound, whereas this Lean formulation silently places the subtraction inside the summed average. It also adds a positive C and replaces the printed n-range by an eventual-at-top quantifier, although finite exceptional n could in principle be absorbed into the constant. Thus it silently regularizes the displayed expression and changes the quantified form.",
+     "pair_key": "564007b9628741cd45c1770845e32f19351e6d2a6975565d5319402dce469dc3"
+    }
    }
   },
   "A3805s3.claim_1": {
@@ -51866,6 +51902,33 @@
   "A10907.claim_7": {
    "original": "The exact reduction in outage probability (\\ref{eqn:op}) due to the $N$-th port for an $(N-1)$-port FAS can be determined by\n\\begin{multline}\\label{eqn:op-delta}\n\\Delta p_{\\rm out}(\\gamma_{\\rm th})=\\\\\n\\int_0^{\\frac{\\gamma_{\\rm th}}{\\Gamma}}e^{-t}Q_1\\left(\\sqrt{\\frac{2\\mu_N^2}{1-\\mu_N^2}}\\sqrt{t},\\sqrt{\\frac{2}{1-\\mu_N^2}}\\sqrt{\\frac{\\gamma_{\\rm th}}{\\Gamma}}\\right)\\prod_{k=2}^{N-1}\\left[1-Q_1\\left(\\sqrt{\\frac{2\\mu_k^2}{1-\\mu_k^2}}\\sqrt{t},\\sqrt{\\frac{2}{1-\\mu_k^2}}\\sqrt{\\frac{\\gamma_{\\rm th}}{\\Gamma}}\\right)\\right]dt.\n\\end{multline}",
    "plain": "新增最后一个端口时，前面端口位置保持不变。用新增端口的条件成功率乘以前面端口的条件中断概率，按参考功率积分。按信噪比定义取正 σ 和正 Θ，非负阈值，保留零阈值。完全相关端口按给定参考幅度后的确定事件计算，以保留退化情形并避开除零。孔径非负，按证明展开最后因子的读法，比较时原有端口不重新等距铺设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "problem",
+     "note": "Theorem 6 states the exact reduction in outage probability due to the N-th port as the printed integral over the product from k=2 to N−1. The Lean subtraction order agrees with the proof and Appendix F, and the product is correct. However, the Lean proposition again admits W=0 and uses an unprinted piecewise rule for μ^2=1, whereas the physical statement is for W>0 and the theorem itself prints denominators 1−μ^2.",
+     "readback": "For every natural n (N=n+2 total ports), W≥0, σ>0, Θ>0 and γ≥0, the difference between the outage probability with the first N−1 ports and that with all N ports equals the integral from 0 to q=γ/(σ^2Θ) of e^(−t) times Q1 for the last port times the product of 1−Q1 over the preceding ports; the Lean Q-factor has a special indicator convention when μ^2=1.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 11043,
+      "at": "2026-12-29T23:43:58Z",
+      "verdict": "ok",
+      "readback": "For every n≥0, W>0 and q≥0, using μ_k=J0(2π(k−1)W/(N−1)) for N=n+2, the outage probability with N−1 ports minus the outage probability with N ports equals ∫_0^q e^(−t) Q1(last-port arguments) times the product of 1−Q1 over the preceding N−2 ports.",
+      "note": "Theorem 6 states that the exact reduction Δp_out due to the N-th port is the integral of the N-th Q1 factor times the product over earlier ports. The Lean difference risk(prev)−risk(all) and the placement of portTail in the integrand exactly match the printed expansion, with W>0 ensuring nondegenerate correlations.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "errors": [

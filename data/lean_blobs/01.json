@@ -52275,6 +52275,33 @@
   "A10339.claim_1": {
    "original": "p. 5, (i)–(iv).",
    "plain": "零压缩恒等。一、二压缩分别刻画下闭和左移稳定下闭。全压缩固定点为有端点的初始段或空族，空纤维压缩保持为空。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10339,
+     "verdict": "problem",
+     "note": "The source states: “A is |I|-compressed if and only if it is an initial segment of F_2^I”, where an initial segment was defined as {x : x ≼ y} for some y. The Lean translation explicitly adds the alternative A = ∅, which silently repairs the empty-set edge case not allowed by the printed definition. The other three parts of Lemma 2.6 match the source.",
+     "readback": "For every finite set I of natural numbers and every family A of subsets of I, viewed as a subset of F_2^I, A is 0-compressed; it is 1-compressed exactly when it is a downset; it is 2-compressed exactly when it is a shift-minimal downset with respect to the natural order on I; and A is |I|-compressed exactly when A is empty or is a nonempty initial segment of the colex/lex ordering on F_2^I.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 10543,
+      "at": "2026-12-28T08:35:16Z",
+      "verdict": "problem",
+      "readback": "For every n and every subset A of Boolean vectors in dimension n, A is 0-compressed; it is 1-compressed exactly when it is a downset; it is 2-compressed exactly when it is a downset and shift-minimal; and it is n-compressed exactly when A is empty or a nonempty initial segment of the coordinatewise lex ordering. The definition of initial segment here explicitly includes the empty alternative.",
+      "note": "The paper’s Lemma 2.6(iv) says “A is |I|-compressed if and only if it is an initial segment of F_2^I”, and its preceding definition only permits segments {x : x ≼ y} for some y. The peer translation instead defines `initial` as A = ∅ or a segment, thereby correcting the empty-set case. Its compressions, downsets, shift-minimality, and the first three clauses otherwise agree.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -52776,6 +52803,33 @@
   "A10905.claim_1": {
    "original": "\\begin{lemma}\\label{lm:constructTensorZ}\nThe expectation $\\E[\\frac{1}{2}(Z - y^{\\otimes 4})] = \\sum_{i=1}^d a_i^{\\otimes 4}=T$, where $a_i$'s are columns of the unknown orthonormal matrix $A$.\n\\end{lemma}",
    "plain": "任意正交混合矩阵下，均匀独立符号样本给出的四阶张量估计的期望等于各列四阶张量幂之和。用三种配对的指标函数表示 Z。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Section 4.2, Lemma `lm:constructTensorZ`, states: “The expectation E[1/2(Z - y^{⊗4})] = ∑ a_i^{⊗4}=T, where a_i's are columns of the unknown orthonormal matrix A.” The pairing tensor correctly gives 3 when all four indices coincide, 1 for the three listed repeated-index arrangements when two indices are distinct, and 0 otherwise. The Lean average and the right-hand tensor entry match this statement; allowing d = 0 only creates a harmless empty-index instance.",
+     "readback": "For every dimension d and every real d-by-d matrix A satisfying A Aᵀ = I, and for every four indices, the average over all sign vectors s of half the quantity Z_{ijkl} minus the four products of the corresponding coordinates of As equals the sum over r of A_{ir}A_{jr}A_{kr}A_{lr}.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 11076,
+      "at": "2026-12-30T01:17:38Z",
+      "verdict": "ok",
+      "readback": "For every positive dimension d and every real matrix A whose rows are orthonormal, for all four indices, the uniform average over all Boolean sign vectors of half the auxiliary pairing entry minus the product of four coordinates of Ax equals the corresponding entry of the tensor with orthogonal decomposition formed by the columns of A.",
+      "note": "This is the same Section 4.2 result `lm:constructTensorZ`: “The expectation E[1/2(Z - y^{⊗4})] = ∑ a_i^{⊗4}=T.” Entrywise orthogonality ∑_a A_{ia}A_{ja}=δ_{ij} is equivalent to the paper's A Aᵀ = I, and division by the cardinality of the Boolean cube is precisely the uniform expectation. No material difference from the printed lemma was found.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "errors": [
@@ -52787,6 +52841,33 @@
   "A10905.claim_12": {
    "original": "\\begin{lemma}\\label{lem:Problem1_case1}\nUnder the choice of parameters in Eq.(\\ref{choice_1}),\nsuppose $\\|\\chi(x)\\| \\le \\epsilon$, and $|\\BigC(x)| = 1$. Then,\nthere is a local minimum $x^\\star$ such that $\\|x-x^\\star\\| \\le \\delta$, and for all $x'$ in the $2\\delta$ neighborhood of $x^\\star$, we have $\\hat{v}^T  \\mathfrak{M}(x') \\hat{v}  \\ge 3$ for all $\\hat{v} \\in \\mathcal{T}(x')$, $\\|\\hat{v}\\| = 1$\n\\end{lemma}",
    "plain": "小梯度且恰有一个大坐标时，存在附近的局部极小点，其两倍邻域内所有单位切向量上的二阶型至少为 3。取正维、单位球面上的可行点。按原文显示公式取斜率，符号不影响其范数。邻域取可行闭球，包含边界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Appendix 9.1, Lemma 41 (`lem:Problem1_case1`), states: “suppose ‖χ(x)‖ ≤ ε, and |S(x)| = 1. Then, there is a local minimum x★ such that ‖x-x★‖ ≤ δ, and for all x′ in the 2δ neighborhood ... v̂ᵀM(x′)v̂ ≥ 3.” The Lean `nearMinimum` unpacks exactly this condition, including the local minimum, the δ distance, and the 2δ strong-convexity neighborhood.",
+     "readback": "For every positive d and unit vector x, if its constrained gradient norm is at most 4ε₀² and exactly one coordinate has absolute value greater than ε₀=(10d)⁻⁴, then there exists a local minimum z within distance 2dε₀ of x such that every unit tangent vector at every sphere point within 2δ of z has Hessian quadratic form at least 3.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 11103,
+      "at": "2026-12-30T02:16:50Z",
+      "verdict": "ok",
+      "readback": "For every positive d and feasible unit vector x whose constrained gradient norm is at most 4ε₀², if exactly one coordinate exceeds ε₀=(10d)⁻⁴ in absolute value, then a local minimum z exists with distance at most δ=2dε₀ from x, and every feasible y within 2δ of z and every unit tangent v at y satisfy vᵀM(y)v ≥ 3.",
+      "note": "The printed Appendix 9.1 Lemma 41 says: “there is a local minimum x★ such that ‖x-x★‖ ≤ δ, and for all x′ in the 2δ neighborhood ... ≥ 3.” This peer version retains the feasible-sphere restriction, non-strict distance bounds, tangent condition, and the lower bound 3. It is equivalent to the first translation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 0,
     "errors": [
@@ -52803,11 +52884,74 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "91bdaaae284d4e25e164a1021a598f05cb144268a324481e580769a35fe0b9bc"
+   },
+   "ai_pair": {
+    "key": "edc014dd3379ef6cf7223939b69e1cd26d160aa5f800c0d199a14c95b5705b1a",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 11195,
+      "at": "2026-12-30T06:10:21Z",
+      "verdict": "ok",
+      "readback": "There exist real polynomials p, q, r positive at every positive integer d such that for every d > 0 and every orthonormal ordered frame a, the tensor-decomposition objective in a-coordinates satisfies the strict-saddle trichotomy with gamma = 1/p(d), epsilon = 1/q(d), delta = 1/r(d) and alpha = 1, and every local feasible minimum is obtained from a by a permutation and sign flips of its rows.",
+      "note": "Theorem 11 states the (alpha,gamma,epsilon,delta)-strict-saddle property with alpha = 1 and gamma, epsilon, delta = 1/poly(d), together with the classification of all local minima up to permutation and sign flips. This translation states the polynomial inverse bounds existentially, allows every orthonormal frame a, and uses the undivided objective's gradient and Hessian in the three alternatives. The signedPermutation condition matches u_i = kappa_i a_{pi(i)}.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive d, every feasible row matrix satisfies the strict-saddle trichotomy in the scaling of the undivided objective: either the tangent gradient has norm at least 2*cut(d)^6, or there is a unit tangent direction whose Hessian quadratic form is at most -cut(d)^4/4, or there is a local minimum within distance 2*d*cut(d) whose 2*delta neighborhood has Hessian quadratic form at least 1 in every unit tangent direction; moreover every local minimum is a signed permutation of the standard basis rows.",
+     "note": "Theorem 11 states that problem (eq:hardprob) is (alpha,gamma,epsilon,delta)-strict saddle with alpha = 1 and gamma, epsilon, delta = 1/poly(d), and that all local minima have the form u_i = kappa_i a_{pi(i)}. The Lean statement works in the orthogonal coordinate normalization used in the tensor appendix and instantiates the polynomial bounds by the explicit cut values from Eq. (choice_2), while retaining the undivided objective scaling. It also preserves the printed requirement that all local minima, not just global minima, have signed-permutation form.",
+     "pair_key": "edc014dd3379ef6cf7223939b69e1cd26d160aa5f800c0d199a14c95b5705b1a"
+    }
    }
   },
   "A10907.claim_4": {
    "original": "The outage probability of the FAS is given by\n\\begin{equation}\\label{eqn:op}\np_{\\rm out}(\\gamma_{\\rm th})=\\int_0^{\\frac{\\gamma_{\\rm th}}{\\Gamma}}e^{-t}\\prod_{k=2}^N\\left[1-Q_1\\left(\\sqrt{\\frac{2\\mu_k^2}{1-\\mu_k^2}}\\sqrt{t},\\sqrt{\\frac{2}{1-\\mu_k^2}}\\sqrt{\\frac{\\gamma_{\\rm th}}{\\Gamma}}\\right)\\right]dt.\n\\end{equation}",
    "plain": "n 为除参考端口外的端口数，等距阵列使用文中 J₀ 相关系数。最佳端口中断当且仅当所有端口的瞬时信噪比严格小于阈值。以 Γ=σ²Θ 归一化。按信噪比定义取正 σ 和正 Θ，非负阈值，保留零阈值。完全相关端口按给定参考幅度后的确定事件计算，以保留退化情形并避开除零。孔径为长度，允许为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "problem",
+     "note": "Theorem 3 states that the FAS outage probability is the displayed integral up to γ_th/Γ. As in claim_3, the Lean proposition permits N=1 and W=0, and condBelow supplies a piecewise value at μ^2=1 instead of retaining the printed expression with denominator 1−μ^2. Thus the strict outage inequality and main integrand are correct, but the domain and degenerate convention go beyond what is printed.",
+     "readback": "For every natural n (N=n+1), W≥0, σ>0, Θ>0 and γ≥0, the probability that every port amplitude satisfies |g_k|^2 Θ<γ equals the integral from 0 to γ/(σ^2Θ) of e^(-t) times the product over k=2,...,N of 1−Q1(sqrt(2μ_k^2/(1−μ_k^2))√t, sqrt(2/(1−μ_k^2))√(γ/(σ^2Θ))).",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 11013,
+      "at": "2026-12-29T22:21:23Z",
+      "verdict": "ok",
+      "readback": "For every n≥0 (N=n+2), σ>0, W>0, Θ>0 and γ≥0, setting Γ=σ^2Θ, the probability that every port envelope is below sqrt(γ/Θ) equals the integral from 0 to γ/Γ of e^(−t)∏_{k=2}^N[1−Q1(sqrt(2μ_k^2/(1−μ_k^2))√t, sqrt(2/(1−μ_k^2))√(γ/Γ))]dt.",
+      "note": "Theorem 3 states the outage probability as this integral after substituting r_k=sqrt(γ_th/Θ) and Γ=σ^2Θ. The Lean event ∀i, envelope_i<sqrt(γ/Θ) is exactly the printed strict outage event, and the W>0 condition avoids any singular 1−μ_k^2 case.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "c9c2e96c57a9e28c32e86dd08754f95a9df39a29da786406c86b663486b0fea0",

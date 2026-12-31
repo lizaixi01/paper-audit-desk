@@ -52680,6 +52680,47 @@
   "A10246.claim_43": {
    "original": "Solving the dual for $\\lambda$: for any $A>0$, $B>0$, the problem \\begin{equation*} \\max_{\\lambda \\geq 0}  f(\\lambda) \\doteq -\\frac{1}{2} \\left(\\frac{A}{\\lambda} + B\\lambda\\right) \\end{equation*} has optimal point $\\lambda^* = \\sqrt{A / B}$ and optimal value $f(\\lambda^*) = -\\sqrt{AB}$.",
    "plain": "任意 A>0、B>0。λ≥0 上的实数定义域 λ>0，零端发散。recLinear=−(A/λ+Bλ)/2。√(A/B) 取到最优，最优值 −√(AB)。正平方根代回并用非负平方比较所有正 λ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "ok",
+     "note": "Printed Theorem 2 defines the otherwise branch as f_b(λ) ≐ -(1/2)(q/λ + λδ), and the auxiliary optimization on PDF p. 16 is the maximization of this reciprocal-linear expression. For positive a and b, its unique stationary point is sqrt(a/b) and its value there is -sqrt(a*b). The Lean statement restricts x to x > 0, so it does not invoke the unprinted Real division convention at zero.",
+     "readback": "For all real a and b with a > 0 and b > 0, if z = sqrt(a/b), then z > 0, the function r(x) = -(a/x + b*x)/2 satisfies r(z) = -sqrt(a*b), and r(x) ≤ r(z) for every real x > 0.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T14:10:07Z",
+      "verdict": "ok",
+      "readback": "For all positive real A and B, writing λ* = sqrt(A/B), λ* is nonnegative and the extended-real function equal to -(1/2)(A/λ + B*λ) for λ ≠ 0 and to negative infinity for λ = 0 attains its maximum over all λ ≥ 0 at λ*, with maximum value -sqrt(A*B).",
+      "note": "The printed reciprocal-linear expression is f_b(λ) ≐ -(1/2)(q/λ + λδ) in Theorem 2, considered for λ ≥ 0, with the PDF p. 16 optimization giving λ = sqrt(q/δ) and value -sqrt(qδ). The Lean version assigns λ = 0 the value ⊥ in EReal rather than letting Lean compute A/0 as zero; since A > 0, the expression tends to negative infinity there, so this is consistent with the printed maximization and does not alter the optimum.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-31T11:17:56Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_43",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53044,6 +53085,42 @@
       "provider": "peer",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "bbea26596769df1868919565a5207109c77c97fd0698b8718625fe0761dee6fe",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10541,
+      "at": "2026-12-28T08:34:47Z",
+      "verdict": "problem",
+      "readback": "There are c > 0 and N such that for every n ≥ N, every real ε with 0 < ε < 1, and every finitely represented oriented graph on Fin n with at most εn² edges, there is a subset S containing no directed cycle whose cardinality is at least c log₂ n / (ε log₂(1/ε)).",
+      "note": "The printed sentence is “Every oriented graph G with n vertices and at most εn² edges contains an acyclic set of size c log n / (ε log(1/ε)).” The peer translation allows every 0 < ε < 1, including ε arbitrarily close to 1, whereas the proof only treats ε < 1/4 as the generic case using Corollary 3.2. As ε approaches 1, log₂(1/ε) approaches 0 and the required set size can exceed n even for the empty graph; the denominator itself is nonzero because ε is strictly less than 1.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "There is a positive real c such that eventually, for every n, every real ε with 0 < ε ≤ 1/2 and 1 ≤ εn², and every finite vertex set V of cardinality n carrying an oriented directed relation G whose arcs inside V number at most εn², there is a subset U of V containing no directed cycle and having size at least c log₂ n / (ε log₂(1/ε)).",
+     "note": "The paper states: “Every oriented graph G with n vertices and at most εn² edges contains an acyclic set of size c log n / (ε log(1/ε)).” The Lean version adds the restrictions ε ≤ 1/2 and 1 ≤ εn², neither of which appears in the printed statement; in particular, the latter excludes small ε that can depend on n and are allowed by the paper. The base-2 logarithm and eventual-large-n convention are correct, and the denominator is safe because ε is constrained away from 0 and 1.",
+     "pair_key": "bbea26596769df1868919565a5207109c77c97fd0698b8718625fe0761dee6fe"
     }
    }
   },

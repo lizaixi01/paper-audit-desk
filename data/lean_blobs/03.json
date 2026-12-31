@@ -51428,6 +51428,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "b77727e676b8f653c1af95b8360df85e4ea10014ded2917762e1a4a5c6333aea",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10542,
+      "at": "2026-12-28T08:36:19Z",
+      "verdict": "problem",
+      "readback": "There is N such that for every n ≥ N, every natural k, and every oriented k-pseudorandom directed relation E on Fin n, letting m be the natural-number expression (n + 1) − 2k with truncation at zero, there is an injective sequence of m + 1 vertices of Fin n with every consecutive pair joined by E.",
+      "note": "The printed conclusion is a directed path of length n − 2k + 1. The Lean definition m := n + 1 - 2*k uses natural-number subtraction, so whenever 2k > n + 1 it truncates the negative printed value to 0 and asks only for a one-vertex path. Because k is unrestricted, the eventual lower bound on n does not prevent this, even though for large k pseudorandomness is vacuous. The positive-length case otherwise matches the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every nonempty finite vertex set V and every directed relation G on it, if G is oriented and k-pseudorandom in the sense that every two disjoint vertex subsets of size at least k have an edge from the first to the second, then there is a simple directed path in G of length at least |V| − 2k + 1 using integer subtraction; moreover, whenever |V| − 2k + 1 is nonnegative, there is a simple directed path whose length is exactly that value.",
+     "note": "The paper says: “Let G be a k-pseudorandom oriented graph on n vertices. Then G contains a directed path of length n − 2k + 1.” The translation correctly reads path length as the number of edges, preserves distinctness of path vertices, and uses integer arithmetic when the printed expression is negative. However, it omits the paper’s standing assumption that the underlying n is sufficiently large, quantifying over every nonempty finite vertex set instead; the added nonemptiness condition only partly replaces that convention.",
+     "pair_key": "b77727e676b8f653c1af95b8360df85e4ea10014ded2917762e1a4a5c6333aea"
+    }
    }
   },
   "A3006s11.claim_1": {
@@ -51791,6 +51827,33 @@
   "A10907.claim_5": {
    "original": "For $N=2$, the outage probability is expressed as\n\\begin{equation}\\label{eqn:op2}\np_{\\rm out}^{N=2}(\\gamma_{\\rm th})=1-e^{-\\frac{\\gamma_{\\rm th}}{\\Gamma}}-e^{-\\frac{\\gamma_{\\rm th}}{\\Gamma}}\\Delta Q_1\\left(\\sqrt{\\frac{2}{1-\\mu_2^2}}\\sqrt{\\frac{\\gamma_{\\rm th}}{\\Gamma}},\\sqrt{\\frac{2\\mu_2^2}{1-\\mu_2^2}}\\sqrt{\\frac{\\gamma_{\\rm th}}{\\Gamma}}\\right),\n\\end{equation}\nwhere $\\Delta Q_1(\\alpha,\\beta)\\triangleq Q_1(\\alpha,\\beta)-Q_1(\\beta,\\alpha)$. Note that the last term quantifies the exact benefit of the second antenna port for reduction of the outage probability which depends on the autocorrelation $\\mu_2$.",
    "plain": "两个端口时，中断概率等于单端口中断概率减去两项 Marcum 函数之差乘指数因子。完全相关端口按正文退化公式处理。按信噪比定义取正 σ 和正 Θ，非负阈值，保留零阈值。孔径非负，完全相关时按正文第260行的单端口公式延拓。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "problem",
+     "note": "Corollary 3 prints the N=2 outage expression using ΔQ1 with a and b defined through 1−μ_2^2 and states no piecewise rule. The Lean claim allows W=0 (μ_2=1) and inserts the special branch 1−e^(−q); the paper derives that value only in the following unnumbered discussion using Lemma 1, not as part of the printed corollary. The extra W=0 case and branch therefore differ from the printed statement.",
+     "readback": "For all W≥0, σ>0, Θ>0 and γ≥0, with q=γ/(σ^2Θ) and m=J0(2πW), the two-port outage probability equals 1−e^(−q)−e^(−q)(Q1(a,b)−Q1(b,a)) with a=sqrt(2/(1−m^2))√q and b=sqrt(2m^2/(1−m^2))√q; if m^2=1 the Lean claim instead returns 1−e^(−q).",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 11022,
+      "at": "2026-12-29T22:47:34Z",
+      "verdict": "ok",
+      "readback": "For every σ>0, W>0, Θ>0 and γ≥0, with Γ=σ^2Θ, q=γ/Γ and m=J0(2πW), the two-port outage probability equals 1−e^(−q)−e^(−q)[Q1(a,b)−Q1(b,a)], where a=sqrt(2/(1−m^2))√q and b=sqrt(2m^2/(1−m^2))√q.",
+      "note": "Corollary 3 prints the N=2 outage probability in terms of ΔQ1(a,b)=Q1(a,b)−Q1(b,a) with exactly these two arguments. The Lean claim evaluates the two-port outage event directly, and W>0 ensures that the denominator 1−m^2 is nonzero without adding a separate piecewise convention.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "1680c29dcbe381a3d34b6549bc0ce537bdcf77547d9b0c4c63bef1d25edb52ee",

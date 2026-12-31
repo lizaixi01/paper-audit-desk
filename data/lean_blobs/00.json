@@ -53946,6 +53946,33 @@
   "A10905.claim_11": {
    "original": "\\begin{lemma}\\label{lem:Problem1_case2}\nUnder the choice of parameters in Eq.(\\ref{choice_1}),\nsuppose $\\|\\chi(x)\\| \\le \\epsilon$, and $|\\BigC(x)| \\ge 2$. Then,\nthere exists $\\hat{v} \\in \\mathcal{T}(x)$ and $\\|\\hat{v}\\| = 1$, so that\n$\\hat{v}^T  \\mathfrak{M}(x) \\hat{v}  \\le -7/d$.\n\\end{lemma}",
    "plain": "小梯度且至少有两个大坐标时，存在单位切向量使二阶型至多为 −7/d。取正维、单位球面上的可行点。按原文显示公式取斜率，符号不影响其范数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Appendix 9.1, Lemma 40 (`lem:Problem1_case2`), says: “suppose ‖χ(x)‖ ≤ ε, and |S(x)| ≥ 2. Then, there exists v̂ ∈ T(x) ... so that v̂ᵀ M(x) v̂ ≤ -7/d.” The Lean cardinality condition strictly counts coordinates with |x_i| > ε₀, exactly as defined in Eq. `choice_1`, and uses ε=4ε₀² and -7/d without reversing either inequality.",
+     "readback": "For every positive d and every unit vector x, if its constrained gradient norm is at most 4ε₀² and at least two coordinates satisfy |x_i| > ε₀, where ε₀=(10d)⁻⁴, then there is a unit tangent vector v with Hessian quadratic form at most -7/d.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 11093,
+      "at": "2026-12-30T02:00:06Z",
+      "verdict": "ok",
+      "readback": "For every positive d and unit vector x, if the Euclidean norm of the constrained gradient is at most 4ε₀² and at least two coordinates have absolute value exceeding ε₀=(10d)⁻⁴, then some unit vector orthogonal to x has Hessian quadratic form at most -7/d.",
+      "note": "The source sentence in Appendix 9.1, Lemma 40, is: “suppose ‖χ(x)‖ ≤ ε, and |S(x)| ≥ 2 ... v̂ᵀ M(x) v̂ ≤ -7/d.” The peer translation writes the same Euclidean norm as a square root of a sum of squares, the same strict threshold ε₀<|x_i|, and the same tangent-unit and curvature conditions. No discrepancy was found.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "767ed173d071b6fcfda78c0a9409bffafe702ffac2f807afdbe858fbec540f9b",
@@ -53957,6 +53984,33 @@
   "A10907.claim_6": {
    "original": "\\begin{equation}\n\\lim_{\\alpha\\to\\infty}Q_1(\\alpha,\\alpha)=\\frac{1}{2}.\n\\end{equation}",
    "plain": "一阶 Marcum 函数的两个参数取相同实数并共同趋于正无穷时，极限为二分之一。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "ok",
+     "note": "Lemma 1 states exactly that the limit as α→∞ of Q1(α,α) is 1/2. The Lean Marcum function equals the paper's first-order Marcum Q-function on the nonnegative arguments used here, so the limit statement matches without any added or dropped condition.",
+     "readback": "As the real parameter α tends to positive infinity, Q1(α,α) tends to 1/2, where the Lean Marcum function is defined as 1 minus the zero-to-α integral of the Rician density.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 11031,
+      "at": "2026-12-29T23:17:18Z",
+      "verdict": "ok",
+      "readback": "As α tends to positive infinity, the Lean first-order Marcum Q-function evaluated at (α,α) tends to 1/2.",
+      "note": "Lemma 1 states lim_{α→∞}Q1(α,α)=1/2. The Lean marcumOne is the standard Marcum-Q integral ∫_β^∞, so the limit proposition is identical to the printed lemma.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "a77424bf6b337395a68ebdbb855d3e361b058e7a3afbfaaf2432e1e5b2218380",

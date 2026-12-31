@@ -51257,6 +51257,33 @@
   "A10907.claim_8": {
    "original": "The outage probability for the $L$-antenna MRC system is given by\n\\begin{equation}\\label{eqn:op-mrc}\np_{\\rm out}^{{\\rm MRC}, L}(\\gamma_{\\rm th})=1-e^{-\\frac{\\gamma_{\\rm th}}{\\Gamma}}\\sum_{k=0}^{L-1}\\frac{1}{k!}\n\\left(\\frac{\\gamma_{\\rm th}}{\\Gamma}\\right)^k.\n\\end{equation}",
    "plain": "独立瑞利衰落下最大比合并的总信噪比，是各支路信噪比之和。归一化后每支路功率为两个独立方差二分之一的正态分量的平方和。天线数为正整数，平均信噪比为正，信噪比门限非负。按独立瑞利衰落的最大比合并定义取各路信噪比之和。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "ok",
+     "note": "Lemma 2 gives exactly p_out^{MRC,L}(γ_th)=1−e^(−γ_th/Γ)∑_{k=0}^{L−1}(γ_th/Γ)^k/k!. The Lean NeZero hypothesis enforces the paper's positive antenna count L, and its normalization gives the same exponential sum distribution as the printed formula.",
+     "readback": "For every positive integer L, every Γ>0 and γ≥0, writing q=γ/Γ, the probability that the sum of L independent normalized squared Rayleigh envelopes is below q equals 1−e^(−q) times the sum from k=0 to L−1 of q^k/k!.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 11055,
+      "at": "2026-12-30T00:20:53Z",
+      "verdict": "ok",
+      "readback": "For every positive integer L, Γ>0 and γ≥0, the probability that Γ times the sum of L independent normalized squared Rayleigh amplitudes is below γ equals 1−e^(−γ/Γ)∑_{k=0}^{L−1}(γ/Γ)^k/k!.",
+      "note": "Lemma 2 gives the L-antenna MRC outage probability 1−e^(−γ_th/Γ)∑_{k=0}^{L−1}(γ_th/Γ)^k/k!. The Lean condition Γ∑|z_i|^2<γ is equivalent, after normalizing each branch's squared amplitude by σ^2, to the paper's outage event, and 0<L supplies the required positive antenna count.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "a7445da0cffd8aadf7662b95db8d0bb79127753e721077069d48dd793e45584c",
