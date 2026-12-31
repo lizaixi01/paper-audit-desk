@@ -1,5 +1,57 @@
 [
  {
+  "id": "1412.6980",
+  "title": "Adam: A Method for Stochastic Optimization",
+  "year": 2014,
+  "field": "cs.LG",
+  "topic": "ai",
+  "citations": 178967,
+  "citations_checked": true,
+  "why": "在有限维实数向量上对凸函数序列施加原文第4节的有界梯度与步长、矩衰减条件，并令 x_t 按 Adam 更新时，累计遗憾 R_T=∑(f_t(x_t)−f_t(x⋆)) 满足原文给出的显式确定性上界，从而具有 O(√T) 级收敛保证（常数依赖维数、G∞、D、α、β1、β2）。。推荐理由：建议审计论文第 4 节的收敛/遗憾界结论：在在线凸优化框架下，Adam 用一阶/二阶矩的指数滑动平均自适应调整步长，原文声称其累计遗憾 R_T 具有与当时最优在线凸优化结果同阶的显式界（O(√T) 级），并在标准有界梯度假设下成立。该结论只涉及实数序列、凸函数、梯度、ℓ2 范数与求和不等式，Mathlib 的 Real/Finset.sum/ConvexOn/概率论可自包含表达；值得用 Lean 审查其证明中关于二阶矩估计和步长的隐含假设是否足以推出所述界。",
+  "source": "user",
+  "added_by": "wzhyhxn",
+  "added_at": "2026-12-31T19:04:29Z"
+ },
+ {
+  "id": "0805.0510",
+  "title": "Iterative Hard Thresholding for Compressed Sensing",
+  "year": 2008,
+  "field": "cs.IT",
+  "topic": "code",
+  "citations": 2596,
+  "citations_checked": true,
+  "why": "若测量矩阵 A 满足足够阶 restricted isometry property，则对任意 s-稀疏向量 x 与观测 y=Ax+η，迭代硬阈值序列 x^{n+1}=H_s(x^n+Aᵀ(y−Ax^n)) 以几何速率收敛，存在常数 C>0 和收缩率 ρ∈(0,1) 使误差界形式为某种 ‖x^n−x‖₂ ≤ Cρⁿ‖x‖₂ + C'‖η‖₂，并在 O(s log(‖x‖₂/‖η‖₂)) 次迭代内达到 near-optimal 误差保证。。推荐理由：建议审计主定理：对 s-稀疏信号 x 和观测 y=Ax+η，若测量矩阵 A 满足足够阶的 restricted isometry property，则迭代硬阈值算法 x^{n+1}=H_s(x^n + A^T(y−Ax^n)) 有显式几何收敛速率和 near-optimal 误差保证，对观测噪声鲁棒并在 O(s log(‖x‖₂/‖η‖₂)) 次迭代内收敛。只涉及有限矩阵/向量、s-sparse 集合、RIP 常数、ℓ2 范数与压缩算子，Mathlib 的 Matrix/NormedSpace/Finset/Real 可自包含定义。",
+  "source": "user",
+  "added_by": "wzhyhxn",
+  "added_at": "2026-12-31T19:04:29Z"
+ },
+ {
+  "id": "1011.6256",
+  "title": "Nuclear norm penalization and optimal rates for noisy low rank matrix completion",
+  "year": 2010,
+  "field": "math.ST",
+  "topic": "ai",
+  "citations": 710,
+  "citations_checked": true,
+  "why": "在论文的有限维迹回归、期望等距与噪声假设下，核范数惩罚最小二乘估计满足实际风险不超过候选矩阵逼近误差与核范数/噪声复杂度项之和的 sharp oracle inequality；用于矩阵补全时达到至多对数因子的极小极大最优收敛率，固定 A0 的非极小极大下界与上界至多差常数，且 P(rank(Â)=rank(A0))→1。。推荐理由：建议审计主定理：在迹回归模型中，核范数惩罚最小二乘估计在期望等距条件下满足 sharp oracle inequality；用于噪声低秩矩阵补全时给出显式收敛速率，达到极小极大最优（至多对数因子），并以趋于 1 的概率精确恢复秩。只涉及有限矩阵、核范数/ℓ2 范数、期望与概率界，Mathlib 的 Matrix/Real/概率论可自包含表达。",
+  "source": "user",
+  "added_by": "wzhyhxn",
+  "added_at": "2026-12-31T19:04:29Z"
+ },
+ {
+  "id": "1902.02918",
+  "title": "Certified Adversarial Robustness via Randomized Smoothing",
+  "year": 2019,
+  "field": "cs.LG",
+  "topic": "ai",
+  "citations": 2881,
+  "citations_checked": true,
+  "why": "对有限标签的平滑分类器，若在 x 处最大类概率为 p_A、第二大概率 p_B，则对所有满足 ‖δ‖₂ < (σ/2)(Φ⁻¹(p_A)−Φ⁻¹(p_B)) 的扰动 δ，x+δ 处的平滑预测仍为 A 类。。推荐理由：建议审计主要定理（tight ℓ2 robustness guarantee）：对平滑分类器 g(x)=argmax_c P(f(x+ε)=c)（ε~N(0,σ²I)），若最大类概率 p_A ≥ p_B（p_B 为第二大概率），则对所有 ‖δ‖₂ ≤ (σ/2)(Φ^{-1}(p_A) − Φ^{-1}(p_B)) 都有 g(x+δ)=g(x)。核心对象是有限类概率、高斯分布、正态 CDF 与 ℓ2 范数，可用 Mathlib 的概率分布、Real 和 Finset 自包含定义；该界是严格证明的确定结论而非经验结果。",
+  "source": "user",
+  "added_by": "wzhyhxn",
+  "added_at": "2026-12-31T19:04:28Z"
+ },
+ {
   "id": "0801.4837",
   "title": "Sparse permutation invariant covariance estimation",
   "year": 2008,

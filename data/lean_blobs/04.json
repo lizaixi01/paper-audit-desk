@@ -52621,6 +52621,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 1.9 prints the first extremal family as K_9 ∪ Ex(n,P_5), which has n+9 vertices; its own proof instead leaves n-n_1 vertices after taking n_1=9, showing that Ex(n-9,P_5) was intended. The Lean witness K_9 plus an isolated vertex fits that corrected expression but refutes the printed/formalised characterization. The paper's main Theorem 1.7 is not affected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1002/jgt.22710",
+      "venue": "Journal of Graph Theory",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 10\n[10,10,5] = 36; 3n-5 = 25; printed maximum = 36\nK9 union K1 has 36 edges and contains two disjoint P5: False\nEvery non-traceable graph on 5 vertices has at most 6 edges.\nComplement averaging proves ex(10, P5 union P5) <= 36, so ex = 36.\nLiteral first printed family has 19 vertices.\nSecond printed family K3+(K2 union 5 isolated vertices) has 25 edges.\nThus the extremal graph K9 union K1 matches neither printed family.\nCONFIRMED\n",
+     "script": "from itertools import combinations\nfrom fractions import Fraction\n\n\n# ---------- Small graph helpers ----------\n\ndef has_hamilton_path_on_five(edge_mask):\n    \"\"\"Whether the 5-vertex graph encoded by edge_mask contains a P5.\"\"\"\n    edges5 = [(i, j) for i in range(5) for j in range(i + 1, 5)]\n    adj = [0] * 5\n    for k, (u, v) in enumerate(edges5):\n        if (edge_mask >> k) & 1:\n            adj[u] |= 1 << v\n            adj[v] |= 1 << u\n\n    full = (1 << 5) - 1\n\n    def dfs(v, used):\n        if used == full:\n            return True\n        candidates = adj[v] & ~used\n        while candidates:\n            bit = candidates & -candidates\n            w = bit.bit_length() - 1\n            if dfs(w, used | bit):\n                return True\n            candidates ^= bit\n        return False\n\n    return any(dfs(v, 1 << v) for v in range(5))\n\n\ndef has_p5_on_set(adj10, vertices):\n    \"\"\"Whether the graph induced by these five vertices contains a P5.\"\"\"\n    target = 0\n    for v in vertices:\n        target |= 1 << v\n\n    def dfs(v, used, length):\n        if length == 5:\n            return True\n        candidates = adj10[v] & target & ~used\n        while candidates:\n            bit = candidates & -candidates\n            w = bit.bit_length() - 1\n            if dfs(w, used | bit, length + 1):\n                return True\n            candidates ^= bit\n        return False\n\n    return any(dfs(v, 1 << v, 1) for v in vertices)\n\n\ndef contains_two_disjoint_p5(adj10):\n    \"\"\"On 10 vertices, check for a 5+5 partition with a P5 on both sides.\"\"\"\n    all_vertices = set(range(10))\n    for chosen in combinations(range(1, 10), 4):\n        side1 = (0,) + chosen\n        side2 = tuple(sorted(all_vertices - set(side1)))\n        if has_p5_on_set(adj10, side1) and has_p5_on_set(adj10, side2):\n            return True\n    return False\n\n\ndef edge_count(adj10):\n    return sum(x.bit_count() for x in adj10) // 2\n\n\n# ---------- Exact finite fact about graphs on five vertices ----------\n\n# Every non-traceable graph on 5 vertices has at most 6 edges;\n# equivalently, every 5-vertex graph missing at most 3 edges has a P5.\nmax_edges_without_p5 = -1\nfor mask in range(1 << 10):\n    if not has_hamilton_path_on_five(mask):\n        max_edges_without_p5 = max(max_edges_without_p5, mask.bit_count())\n\nassert max_edges_without_p5 == 6\n\n\n# ---------- Counterexample witness on 10 vertices ----------\n\n# K9 union K1: vertex 0 is isolated, vertices 1,...,9 form K9.\nk9_vertices = sum(1 << i for i in range(1, 10))\nadj_witness = [0] * 10\nfor i in range(1, 10):\n    adj_witness[i] = k9_vertices & ~(1 << i)\n\nwitness_edges = edge_count(adj_witness)\nwitness_has_two_p5 = contains_two_disjoint_p5(adj_witness)\n\nassert witness_edges == 36\nassert not witness_has_two_p5\n\n\n# ---------- Turan expression from Theorem 1.9 ----------\n\ndef bracket(n, m, l):\n    # Definition of [n,m,l] from the paper.\n    if n <= m - 1:\n        return n * (n - 1) // 2\n    q, r = divmod(n - (m - 1), l - 1)\n    c2 = lambda x: x * (x - 1) // 2\n    return c2(m - 1) + q * c2(l - 1) + c2(r)\n\n\nn = 10\nterm1 = bracket(n, 10, 5)\nterm2 = 3 * n - 5\nprinted_rhs = max(term1, term2)\n\nassert term1 == 36\nassert term2 == 25\nassert printed_rhs == 36\n\n\n# Exact upper bound ex(10, P5 union P5) <= 36:\n# a graph with at least 37 edges has a complement H with at most 8 edges.\n# Under a uniformly random 5+5 partition, each edge of H lies in one side\n# with probability 4/9, so some partition has at most 3 internal missing\n# edges in total. Each side then misses at most 3 edges of K5 and hence\n# contains a P5.\nfor m in range(9):\n    assert Fraction(4 * m, 9) < 4\n\nassert witness_edges == printed_rhs  # witness is extremal with 36 edges\n\n\n# ---------- Check the printed extremal-graph characterization ----------\n\n# Literal first family: K9 union Ex(n,P5), where Ex(n,P5) has n vertices.\nfirst_family_order = 9 + n\n\n# Second family: K3 joined with (K2 union empty graph on n-5 vertices).\n# Its right-hand part has 2 + (n-5) = n-3 vertices, all joined to K3.\nright_order = 2 + (n - 5)\nsecond_family_edges = 3 + 1 + 3 * right_order\n\nassert first_family_order == 19\nassert second_family_edges == 25  # 3n-5 at n=10\n\n# The 36-edge witness has order 10, so it cannot match the first family\n# as literally printed (order 19), and it has more edges than the second\n# printed family (25 edges).\nassert first_family_order != 10\nassert second_family_edges != witness_edges\n\n\nprint(\"n = 10\")\nprint(f\"[10,10,5] = {term1}; 3n-5 = {term2}; printed maximum = {printed_rhs}\")\nprint(f\"K9 union K1 has {witness_edges} edges and contains two disjoint P5: {witness_has_two_p5}\")\nprint(\"Every non-traceable graph on 5 vertices has at most 6 edges.\")\nprint(\"Complement averaging proves ex(10, P5 union P5) <= 36, so ex = 36.\")\nprint(f\"Literal first printed family has {first_family_order} vertices.\")\nprint(f\"Second printed family K3+(K2 union 5 isolated vertices) has {second_family_edges} edges.\")\nprint(\"Thus the extremal graph K9 union K1 matches neither printed family.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 1 节的定理 1.9，在 n=10 时，具有 36 条边的极值图应属于 K9∪Ex(10,P5) 或 K3+(K2∪5 个孤立点)，实际是 K9∪K1。",
+    "at": "2026-12-31T18:45:26Z",
+    "passed": true,
+    "publish_at": "2026-12-31T18:45:26Z"
    }
   },
   "A9039.claim_1": {
@@ -53851,7 +53885,7 @@
      "at": "2026-12-31T16:04:51Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 33s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53890,7 +53924,7 @@
      "at": "2026-12-31T18:32:45Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53900,7 +53934,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53926,7 +53960,7 @@
      "at": "2026-12-31T17:44:05Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54074,7 +54108,7 @@
      "at": "2026-12-31T15:46:06Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54098,7 +54132,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54122,7 +54156,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54160,7 +54194,7 @@
      "at": "2026-12-31T17:51:01Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    },
    "ai_first": {
@@ -54219,7 +54253,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
@@ -54245,7 +54279,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54276,14 +54310,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "aea4d33236854092a6a64119aec42fe1e0d01b24690426be363c34809d5e8da0",
-     "at": "2026-12-31T14:29:53Z"
+     "at": "2026-12-31T19:01:28Z"
     },
     "lsp_stuck": {
      "key": "2a17f90b13c66ce826b44cb6e99ebfee01eec43ee0fa79fe3573d732411d12f9",
-     "at": "2026-12-31T14:29:52Z"
+     "at": "2026-12-31T19:01:26Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54342,14 +54376,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f8f204d55921661c7b7e0f9c6a7f5778f3ad70097ff51be847b41b3cca05d945",
-     "at": "2026-12-31T14:58:33Z"
+     "at": "2026-12-31T19:01:45Z"
     },
     "lsp_stuck": {
      "key": "255b23c4d8debfa3d33088ffd7cdbba86b679dc75ccfa62f958093ffb94004d8",
-     "at": "2026-12-31T14:58:31Z"
+     "at": "2026-12-31T19:01:44Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54373,7 +54407,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 23s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54960,6 +54994,50 @@
   "A11130.claim_2": {
    "original": "\\begin{lemma}\\label{allsum0} Let $G$ be a finite abelian group. We have $\\sum_{g\\in G}g=0$ if and only if $|G|$ is odd or $G\\cong C_{n_1}\\oplus\\cdots\\oplus C_{n_r}$ with $r\\ge2$ and $2|n_{r-1}$. \\end{lemma}",
    "plain": "有限阿贝尔群的全部元素之和为零，当且仅当群阶为奇数，或在不变因子分解中至少有两个因子且倒数第二个的阶为偶数。各阶都大于一且依次整除。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11130,
+     "verdict": "ok",
+     "note": "Lemma 4.3 states 'We have \\sum_{g\\in G}g=0 if and only if |G| is odd or G\\cong C_{n_1}\\oplus\\cdots\\oplus C_{n_r} with r\\ge2 and 2|n_{r-1}.' The Lean index condition i.val+2=r selects exactly the 1-based index n_{r-1}, and the assumptions n_i>1 and n_i|n_j correctly encode the invariant-factor chain. The statement therefore matches the printed lemma.",
+     "readback": "For every finite additive abelian group G and every tuple n_i indexed by Fin r with each n_i > 1 and n_i dividing n_j when i ≤ j, if G is additively isomorphic to the product of the ZMod(n_i), then the sum of all elements of G is zero if and only if the cardinality of G is odd, or r ≥ 2 and the second-to-last n_i is even.",
+     "at": "2026-12-31T18:45:26Z",
+     "pair": {
+      "issue": 11162,
+      "at": "2026-12-30T05:17:34Z",
+      "verdict": "ok",
+      "readback": "For every finite additive abelian group G and every tuple d_i indexed by Fin r with d_i > 1 and d_i dividing d_j whenever i ≤ j, if G is additively isomorphic to the product of the ZMod(d_i), then the sum of all elements of G is zero if and only if |G| is odd or some index i with i.val+2=r has d_i even.",
+      "note": "Lemma 4.3 gives the criterion '|G| is odd' or 'r\\ge2 and 2|n_{r-1}'. The helper `lastTwo` existentially selects the second-to-last index via i.val+2=r, and such an index can exist only when r≥2. Thus omitting a separate 2≤r conjunct is logically equivalent and the statement matches the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 11130,
+    "at": "2026-12-31T18:45:26Z",
+    "module": "Audit.A11130",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

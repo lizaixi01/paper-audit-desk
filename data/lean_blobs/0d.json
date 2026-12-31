@@ -50924,6 +50924,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Section 14's “Expansion with Error” (PDF p. 111) states a nonnegative-power expansion for occurrence graphs H without restricting the order |E|-|V|. For the two-vertex, one-edge paired segment, which has order -1, the odd near-perfect-matching model cjnd has expected labelled inclusions n-1, so taking r=k=1 leaves a constant term required to be within O(1/n) of a linear function, impossible. This is a degenerate negative-order/tree case; adding order(H)≥0 repairs it, and the paper's selective-trace applications use nonnegative-order closed forms and pruned tangles. Theorem 1.1 for cgnd is unaffected—the paper explicitly says its proof need not read Section 14—and the remaining main contributions survive.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/memo/0910",
+      "venue": "Memoirs of the American Mathematical Society",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: Section 14 Expansion with Error for cjnd (near matchings).\nParameters: r=1, d=3, q=-1, k=1, v=2, F=one ordinary matching edge; n odd.\nThe unit edge has 1 undirected edge and 2 vertices, so order(F) = 1 - 2 = -1.\nFor every odd n, the paper's exact definition gives E_symm(H)_n = n - 1.\nWith r=1 the printed expansion reduces to |(n-1) - b| <= C/n for a fixed constant b.\nTaking sufficiently large odd n and n+2 would require\n  2 <= C/n + C/(n+2), while n > max(C,c1) makes the right side < 2.\nThus no fixed polynomial value b and constant C can satisfy the printed bound.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import permutations\n\n# ------------------------------------------------------------\n# Counterexample to Section 14, \"Expansion with Error\", for\n# the near-perfect-matching model (cjnd in the paper).\n#\n# Parameters used by the refutation:\n#   r = 1, d = 3, q = -1, F = one ordinary matching edge,\n#   k = 1, v = 2, and n any sufficiently large odd integer.\n# ------------------------------------------------------------\n\ndef is_near_perfect_permutation(p):\n    \"\"\"Involution on an odd number of points with exactly one fixed point.\"\"\"\n    n = len(p)\n    return (\n        all(p[p[i]] == i for i in range(n))\n        and sum(p[i] == i for i in range(n)) == 1\n    )\n\n\ndef near_perfect_permutations(n):\n    assert n % 2 == 1\n    return [p for p in permutations(range(n)) if is_near_perfect_permutation(p)]\n\n\ndef count_unit_edge_inclusions(p0):\n    \"\"\"\n    Number of labelled inclusions of the two-vertex unit matching edge\n    (label sigma_0) into the random matching represented by p0.\n\n    The directed edge 0 must go from x to p0[x], with p0[x] != x.\n    Once x is chosen, the second vertex and the opposite directed edge\n    are forced. Thus the count is the number of non-fixed points of p0.\n    \"\"\"\n    return sum(1 for x in p0 if p0[x] != x)\n\n\ndef odd_double_factorial(m):\n    \"\"\"m!! for odd m; also sets (-1)!! = 1.\"\"\"\n    if m <= 0:\n        return 1\n    out = 1\n    for j in range(1, m + 1, 2):\n        out *= j\n    return out\n\n\n# ------------------------------------------------------------\n# 1. Verify the exact value E_symm(H)_n = n - 1.\n#\n# There are n(n-1) ordered injections of the two vertices.\n# For two specified distinct vertices, in a uniformly random\n# near-perfect matching on n points, the probability that they are\n# paired is exactly 1/n:\n#\n#   total matchings        = n * (n-2)!!\n#   matchings containing xy = (n-2) * (n-4)!!\n#\n# Hence the probability is 1/n and\n#\n#   E_symm(H)_n = n(n-1) * (1/n) = n - 1.\n# ------------------------------------------------------------\n\nfor n in range(3, 20, 2):\n    total = n * odd_double_factorial(n - 2)\n    containing = (n - 2) * odd_double_factorial(n - 4)\n    prob = Fraction(containing, total)\n    assert prob == Fraction(1, n)\n\n    injections = n * (n - 1)\n    expected = Fraction(injections, n)\n    assert expected == Fraction(n - 1, 1)\n\n\n# Independent finite verification for n = 3 and n = 5, including all\n# three independent near-perfect matchings of the d=3 model.\nfor n in (3, 5):\n    ps = near_perfect_permutations(n)\n    total_inclusions = 0\n    tuple_count = 0\n\n    for p0 in ps:\n        inc = count_unit_edge_inclusions(p0)\n        assert inc == n - 1\n\n        # The other two matchings do not affect this unit edge,\n        # but include them so that the average is over the full\n        # d=3 product space.\n        for _p1 in ps:\n            for _p2 in ps:\n                total_inclusions += inc\n                tuple_count += 1\n\n    averaged = Fraction(total_inclusions, tuple_count)\n    assert averaged == Fraction(n - 1, 1)\n\n\n# ------------------------------------------------------------\n# 2. Paper parameters for the unit-edge tangle F.\n#\n# The paper's graph has two directed arcs paired as one undirected\n# edge. Thus |E| = 1, |V| = 2 and\n#\n#       order(F) = |E| - |V| = -1.\n#\n# The quotient by the opposite-arc pairing has one edge, so the\n# condition \"number of edge pairs <= k\" is met with k = 1.\n# The near-perfect model requires n odd. With r = 1, the alleged\n# expansion has only the i=0 term, hence it says\n#\n#       |E_symm(H)_n - b| <= C * 1^(r') / n = C/n\n#\n# for all sufficiently large odd n, where\n# b = P_0(evaluated at the fixed edge multiplicities) and C,c1 are\n# constants independent of n.\n# ------------------------------------------------------------\n\nedge_pairs = 1\nvertices = 2\norder = edge_pairs - vertices\nk = 1\nr = 1\n\nassert edge_pairs == 1\nassert vertices == 2\nassert order == -1\nassert edge_pairs <= k\nassert r == 1\n\n\n# ------------------------------------------------------------\n# 3. Exact contradiction for the alleged bound.\n#\n# If |(n-1) - b| <= C/n for arbitrarily large odd n, take two\n# sufficiently large consecutive odd integers n and n+2. Then\n#\n#   2 = |(n+1) - (n-1)|\n#     <= C/n + C/(n+2).\n#\n# But choosing n > max(C, c1) makes both C/n and C/(n+2) < 1,\n# so their sum is strictly less than 2, a contradiction.\n#\n# The routine below checks this for sample rational constants; the\n# same strict inequality holds for every real C,c1 > 0 by the\n# Archimedean property.\n# ------------------------------------------------------------\n\ndef choose_witness_pair(C, c1):\n    assert C > 0 and c1 > 0\n    n = 3\n    threshold = max(C, c1)\n    while Fraction(n, 1) <= threshold:\n        n += 2\n    # n and n+2 are odd, at least 3, and satisfy n >= c1.\n    assert n % 2 == 1\n    return n\n\n\nfor C, c1 in (\n    (Fraction(1, 2), Fraction(1, 1)),\n    (Fraction(10, 1), Fraction(3, 1)),\n    (Fraction(1000, 1), Fraction(25, 1)),\n):\n    n1 = choose_witness_pair(C, c1)\n    n2 = n1 + 2\n\n    L1 = Fraction(n1 - 1, 1)\n    L2 = Fraction(n2 - 1, 1)\n\n    # Exact difference of the left-hand side at n1 and n2.\n    assert L2 - L1 == Fraction(2, 1)\n\n    # Exact total error budget from the two alleged bounds.\n    budget = C / Fraction(n1, 1) + C / Fraction(n2, 1)\n    assert budget < Fraction(2, 1)\n\n\n# Print the checked facts.\nprint(\"Counterexample: Section 14 Expansion with Error for cjnd (near matchings).\")\nprint(\"Parameters: r=1, d=3, q=-1, k=1, v=2, F=one ordinary matching edge; n odd.\")\nprint(\"The unit edge has 1 undirected edge and 2 vertices, so order(F) = 1 - 2 = -1.\")\nprint(\"For every odd n, the paper's exact definition gives E_symm(H)_n = n - 1.\")\nprint(\"With r=1 the printed expansion reduces to |(n-1) - b| <= C/n for a fixed constant b.\")\nprint(\"Taking sufficiently large odd n and n+2 would require\")\nprint(\"  2 <= C/n + C/(n+2), while n > max(C,c1) makes the right side < 2.\")\nprint(\"Thus no fixed polynomial value b and constant C can satisfy the printed bound.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 14 节的 Expansion with Error，在 r=1、d=3、F 为单条普通匹配边且 n 为充分大的奇数时，E_symm(H)_n 应写为固定常数 b 加绝对值不超过 C/n 的误差，实际精确值是 n-1。",
+    "at": "2026-12-31T18:45:26Z",
+    "passed": true,
+    "publish_at": "2026-12-31T18:45:26Z"
    }
   },
   "A9797.claim_1": {
@@ -51551,7 +51585,7 @@
      "at": "2026-12-31T17:42:05Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "b7decccad3615d9131e3aff87738c77b70233c66b52ba91662466e0276de942a",
@@ -51607,7 +51641,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51617,7 +51651,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51670,7 +51704,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51742,7 +51776,7 @@
      "at": "2026-12-31T14:54:21Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "1179c40d01a7d8de22507ac9a35b420580a78b5904bd4a9d20f557e3216a9810",
@@ -51767,7 +51801,7 @@
      "at": "2026-12-31T14:54:23Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a090f076670a5e50e7dfb0701e1c79d5c6a601e033d5308f4550c88a613b378e",
@@ -51870,7 +51904,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51895,7 +51929,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51935,7 +51969,7 @@
      "at": "2026-12-31T17:44:19Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52026,7 +52060,7 @@
      "at": "2026-12-31T15:48:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52064,7 +52098,7 @@
      "at": "2026-12-31T17:22:55Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52168,7 +52202,7 @@
      "at": "2026-12-31T18:08:22Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
