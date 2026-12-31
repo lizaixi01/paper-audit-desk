@@ -55472,6 +55472,24 @@
      "effort": "unknown"
     }
    }
+  },
+  "A11388.claim_1": {
+   "original": "\\begin{thm}[AdaGrad-Norm: convergence in deterministic setting]\n\\label{thm:converge}\nSuppose that $F \\in \\mathbb{C}_L^1$ and  that $F^{*}= \\inf_{x} F(x) > -\\infty.$  Consider AdaGrad-Norm in deterministic setting with following update,\n\\begin{align*}\nx_{j} = x_{j-1} -  \\frac{\\eta}{ {b}_{j}}\\nabla F(x_{j-1}) \\quad  \\text{ with } \\quad {b}_{j}^2 = {b}_{j-1} ^2+ { \\| \\nabla F(x_{j-1}) \\|^2} \n\\end{align*}\nThen \n$\n\\min_{j\\in[N]} \\| \\nabla F(x_j) \\|^2 \\leq \\varepsilon\n$ after\n\\begin{itemize}\n\\item[(1)]$N = 1+\\lceil { \\frac{1}{\\varepsilon} \\left( \\frac{4 \\left(F(x_0)- F^* \\right)^2}{\\eta^2} +\\frac{2 b_0\\left(F(x_0)- F^* \\right)}{\\eta} \\right) \\rceil}$  if $ {b_0}\\geq \\eta L,$ \n\\item[(2)]$N =1+\\lceil {\\frac{1}{\\varepsilon}  \\left(2L \\left( F(x_{0})- F^* \\right) + \\left( \\frac{2 \\left( F(x_{0})- F^* \\right)}{\\eta}+ \\eta L C_{b_0} \\right)^2+ (\\eta L)^2 ( 1+C_{b_0} ) -b_0^2\\right)\n\\rceil}$ \\\\ $\\quad \\quad \\text{if }{b_0} <  \\eta L.$ Here $C_{b_0} =  1+ 2\\log \\left(\\frac{ \\eta L}{b_0} \\right)$.\n\\end{itemize}\n \n\\end{thm}",
+   "plain": "设有限维欧氏空间上可微函数 F 有有限下确界 F*，梯度具有正 Lipschitz 上界 L。确定性 AdaGrad-Norm 从任意 x₀ 和正 b₀、η 出发，按平方递推的正根更新标量，再按真梯度更新位置。记 D=F(x₀)−F*，T=ηL。若 b₀≥T，取 B=4D²/η²+2b₀D/η。若 b₀<T，令 C=1+2log(T/b₀)，取 B=2LD+(2D/η+TC)²+T²(1+C)−b₀²。对任意 ε>0，N=1+⌈B/ε⌉，存在 0≤j≤N 使 ‖∇F(xⱼ)‖²≤ε。特别地在 0<ε≤1 时 N≤(B+2)/ε。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11388,
+    "at": "2026-12-31T05:58:41Z",
+    "module": "Audit.A11388",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
