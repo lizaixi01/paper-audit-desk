@@ -51348,6 +51348,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "0929d57c41d51755080b536509df45875e49c669917ecbcc232708f91255e29a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T11:15:30Z",
+      "verdict": "problem",
+      "readback": "For n<p, a unit-column matrix X, arbitrary y, delta, beta-tilde and u, and four vectors of dual variables, the proposition defines f1,...,f4 and diagonal matrices D1,...,D4 with entries dual_i/f_i, assumes all f_i are nonzero and all four displayed determinants are nonzero, defines D12=4(D1+D2)^{-1}D1D2 and B=X(D3+D4)X^T X, and asserts the Woodbury inverse formula for D12+X^T B.",
+      "note": "The printed passage first asserts 'write U^*(D3+D4)U = X^* B, where B = X(D3+D4)X^* X', and then gives the inverse identity. This Lean proposition defines B and states the inverse identity, but omits the equality U^*(D3+D4)U = X^* B itself. The other algebra, including f1,...,f4 and the unit-column convention, matches the source.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For n>0 and n<p, arbitrary X and four vectors of diagonal entries d0,d1,d2,d3, assuming d0+d1 is nonzero wherever needed and the indicated determinants are nonzero, the proposition defines U=X^T X, C=diag(d2+d3), B=X C X^T X, and D=diag(4 d0 d1/(d0+d1)); it asserts both U^T C U = X^T B and the stated Woodbury inverse identity for D+X^T B.",
+     "note": "Section 4.4 gives 'U^*(D3+D4)U = X^* B' and the inverse formula, under the paper-wide convention stated on p. 4 that 'in this paper we will always assume they are unit-normed'. The Lean statement reproduces both algebraic identities and the needed invertibility, but it never assumes that the columns of X have unit norm. Thus it quantifies over strictly more matrices than the printed setup does.",
+     "pair_key": "0929d57c41d51755080b536509df45875e49c669917ecbcc232708f91255e29a"
+    }
    }
   },
   "A10234.claim_46": {

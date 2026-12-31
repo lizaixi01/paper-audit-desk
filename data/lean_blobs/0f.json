@@ -54721,6 +54721,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "69b91b474e3d6da56869b94d26770f508e6f8fdeb6cd5b51cf0860add7d47861",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9953,
+      "at": "2026-12-27T05:10:32Z",
+      "verdict": "problem",
+      "readback": "For every natural number n, including n = 0, the number of permutations of Fin n having no indices a < b < c < d with p(a) < p(d) < p(b) < p(c) is strictly less than 8 raised to n.",
+      "note": "Corollary 3 in Section 3 states: \"For all n, we have $S_n(1342)<8^n$.\" In its context, the listed values 1,2,6,23,... start at n=1 and count permutations of positive length, so the statement ranges over positive n. This Lean version also quantifies over n=0: there the empty permutation is counted, so count1342 0 = 1, while 8^0 = 1, and the strict inequality 1 < 1 fails. Thus the Lean proposition is strictly broader than the paper's Corollary 3.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every natural number n with n at least 1, the number of permutations of Fin n that avoid the pattern 1342—meaning that no strictly increasing choice of four positions has values in relative order 1,3,4,2—is strictly less than 8 raised to n.",
+     "note": "第二版与原文有出入，需复查两版。Corollary 3 in Section 3 states: \"For all n, we have $S_n(1342)<8^n$.\" In its context, the listed values 1,2,6,23,... start at n=1 and count permutations of positive length, so the statement ranges over positive n. This Lean version also quantifies over n=0: there the empty permutation is counted, so count1342 0 = 1, while 8^0 = 1, and the strict inequality 1 < 1 fails. Thus the Lean proposition is strictly broader than the paper's Corollary 3.",
+     "pair_key": "69b91b474e3d6da56869b94d26770f508e6f8fdeb6cd5b51cf0860add7d47861"
+    }
    }
   },
   "A3104s3.claim_1": {
@@ -54908,6 +54944,47 @@
   "A10232.claim_6": {
    "original": "Let S s.t. δ+θ<1, and let c_T be supported on T for some |T|≤2S. Then there exist β supported on T, and an exceptional set E disjoint from T with (6.1) |E|≤S, such that (6.2) ⟨Xβ,X^j⟩=c_j for all j∈T and (6.3) |⟨Xβ,X^j⟩|≤θ/((1−δ)√S) ‖c_T‖_{ℓ₂} for all j∉(T∪E) and (6.4) (∑_{j∈E}|⟨Xβ,X^j⟩|²)^{1/2} ≤ θ/(1−δ) ‖c_T‖_{ℓ₂}. Also we have (6.5) ‖β‖_{ℓ₂} ≤ 1/(1−δ) ‖c_T‖_{ℓ₂} and (6.6) ‖β‖_{ℓ₁} ≤ √(2S)/(1−δ) ‖c_T‖_{ℓ₂}.",
    "plain": "任意合格 S、至多 2S 元的 T 和支撑在 T 的 c，存在 β 和例外集 E。δ+θ<1，E 与 T 不交且大小至多 S，β 仍支撑在 T。agreesDual 表示在 T 上 XᵀXβ 逐项等于 c，例外部分用 cut。保留 (6.1)–(6.6) 的六项，包括并集外逐项界、E 上二范数界以及 β 的两个范数界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Lemma A.1 states the existence of 'beta supported on T, and an exceptional set E disjoint from T with |E| <= S', followed by (6.2)-(6.6). The Lean proposition preserves every support condition, all non-strict bounds, the exceptional-set l2 bound, and both l1 and l2 bounds on the reconstructed vector.",
+     "readback": "Under the design assumptions for X with d=delta_{2S} and q=theta_{S,2S}, d+q<1, and any vector c supported on a set T with |T|<=2S, there exist a vector v supported on T and a set E disjoint from T with |E|<=S such that X^T X v agrees with c on T, the dual coefficients are bounded by q/((1-d)sqrt S)||c||_2 off T union E, the l2 size on E is at most q/(1-d)||c||_2, and ||v||_2 and ||v||_1 satisfy the two stated bounds.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:54:49Z",
+      "verdict": "ok",
+      "readback": "With unit columns, d=delta_{2S}, q=theta_{S,2S}, and d+q<1, for any c supported on T with |T|<=2S there exist beta supported on T and E disjoint from T with |E|<=S so that X^T X beta equals c on T, the dual values off T union E are bounded by q/((1-d)sqrt S)||c||_2, the l2 aggregate on E is bounded by q/(1-d)||c||_2, and the l2 and l1 norms of beta obey (6.5)-(6.6).",
+      "note": "The readback matches Lemma A.1's statement that there exist 'beta supported on T, and an exceptional set E disjoint from T with |E| <= S', together with (6.2)-(6.6). The subtype/full-vector definitions differ only notationally, and the square-root form of the aggregate on E is the same as (6.4).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-31T16:15:18Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55322,6 +55399,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "f87763a59cf1a0d8448cadb294b0db726175741ac549913af33a3e8b5ac885e3",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10317,
+      "at": "2026-12-31T15:32:23Z",
+      "verdict": "problem",
+      "readback": "For every natural number h, every simple finite graph H on h vertices, and every pair of positive reals ε and δ such that δ⁻¹ equals the integer-height tower of twos of height ceil(5 h⁴ log(ε⁻¹)), every graph G on n vertices with at most δ n^h injective adjacency-preserving maps from H into G has an edge subset F of G of cardinality at most ε n² whose deletion leaves no injective adjacency-preserving map from H into the remaining graph.",
+      "note": "The printed Theorem 1 speaks of “at most δ n^h copies of H”; in the concluding remarks the paper separately speaks of “labeled copies”, showing that ordinary copies are subgraphs rather than embeddings. `copyCount`, however, counts every injective adjacency-preserving map, so it counts every labeling/automorphism of a copy separately and makes the hypothesis stricter. Moreover, `Int.ceil` silently rounds the real tower height upward without a convention stated in the paper, and `Int.toNat` truncates negative heights to check, which can occur when ε > 1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every natural number h, every simple graph H on h vertices, and every pair of positive reals ε and δ such that δ⁻¹ is bracketed by consecutive integer-height towers of twos according to the real value 5 h⁴ log(ε⁻¹), every simple graph G on n vertices having at most δ n^h distinct unlabeled copies of H has a set R of edges of G with |R| ≤ ε n² whose deletion makes G contain no copy of H.",
+     "note": "Theorem 1 in the Introduction says: “if δ⁻¹ is a tower of twos of height 5h⁴ log ε⁻¹, then every graph G on n vertices with at most δ n^h copies of H can be made H-free by removing ε n² edges.” `towerAt` only forces δ⁻¹ to lie between the baseball towers at floor(x) and ceil(x); when x is nonintegral it even admits values such as 3 for x ∈ (1,2) that are not themselves towers, and for x < 0 it gives only an upper bound. The unlabeled copy encoding by the pair (vertex image, edge image) is the appropriate reading of “copies of H”, but the tower-height condition does not match the printed statement.",
+     "pair_key": "f87763a59cf1a0d8448cadb294b0db726175741ac549913af33a3e8b5ac885e3"
+    }
    }
   },
   "A3521s11.claim_1": {
@@ -55472,6 +55585,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "6df6c6e106da68f59a0bc886d782a1954fbe22f1266640a4e0ddd30f168c38e9",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10869,
+      "at": "2026-12-29T17:04:47Z",
+      "verdict": "problem",
+      "readback": "For exchangeable R×R data on n+1 coordinates, a disjoint union partition of the first n coordinates into a proper-training set I₁ and a nonempty calibration set I₂, and two scalar functions of the proper-training data only, the Lean statement forms scores using those scalar bounds without evaluating them at any predictor value. It takes an empirical quantile of the calibration scores by sInf, forms [q_lo−Q, q_hi+Q] for the last response, asserts coverage at least 1−α, and asserts the upper bound 1−α+1/(|I₂|+1) when the calibration and test scores are almost surely distinct.",
+      "note": "Theorem 1 uses fitted conditional quantile functions evaluated at the calibration and test predictors: the interval is [q̂_lo(X_{n+1})−Q, q̂_hi(X_{n+1})+Q]. In this translation qlo and qhi take only the proper-training data and return a scalar, so they cannot depend on X_i or X_{n+1}, reducing conditional quantile regression to constant forecasting. Moreover, when α<1/(|I₂|+1) the requested inflating factor exceeds one, the defining set in empiricalQuantile is empty, and Lean's sInf ∅ = 0 silently replaces an out-of-range empirical quantile by zero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For an exchangeable joint law on a proper-training block and a calibration-plus-test block, with a designated test index i, at least one other calibration point, 0 < α < 1, and measurable fitted lower and upper functions, the Lean statement forms the score max(q_lo(X)-Y, Y-q_hi(X)) on every calibration point, takes the leave-i-out lower empirical quantile using threshold n(1-α), and defines the interval from the fitted values at the designated point and that quantile. It asserts that the designated response lies in this interval with probability at least 1-α, and at most 1-α+1/n when all n scores, including the designated one, are almost surely distinct.",
+     "note": "第二版与原文有出入，需复查两版。Theorem 1 uses fitted conditional quantile functions evaluated at the calibration and test predictors: the interval is [q̂_lo(X_{n+1})−Q, q̂_hi(X_{n+1})+Q]. In this translation qlo and qhi take only the proper-training data and return a scalar, so they cannot depend on X_i or X_{n+1}, reducing conditional quantile regression to constant forecasting. Moreover, when α<1/(|I₂|+1) the requested inflating factor exceeds one, the defining set in empiricalQuantile is empty, and Lean's sInf ∅ = 0 silently replaces an out-of-range empirical quantile by zero.",
+     "pair_key": "6df6c6e106da68f59a0bc886d782a1954fbe22f1266640a4e0ddd30f168c38e9"
+    }
    }
   },
   "A10684.claim_5": {

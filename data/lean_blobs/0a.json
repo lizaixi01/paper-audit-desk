@@ -50397,6 +50397,47 @@
   "A9788.claim_1": {
    "original": "\\begin{proposition}\\label{rema158}\nLet $U $ be a uninorm in  Theorem \\ref{th31}. If $]e ,1 [\\subseteq\\{x \\}$ for some $x\\in L$, or $x \\parallel y $ for all $x ,y \\in ]e ,1 [$, then $U \\in \\mathcal{U}_{max}^{*}$.\n\\end{proposition}",
    "plain": "依定理 3.2 以两个内算子构造 U，保留 U 是一致模的条件。开区间包含于某个单点集，或其中任意 x、y 均不可比。原文未排除 x=y，因此后一个条件要求该区间为空。结论为 U 属于带星的最大类。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9788,
+     "verdict": "ok",
+     "note": "Proposition 3.3 in the printed source says, “Let U be a uninorm in Theorem 3.2. If ]e,1[⊆{x} for some x∈L, or x∥y for x,y∈]e,1[, then U∈U_max^*.” The Lean construction is the displayed operation of Theorem 3.2 with int₁/int₂ represented as c/d, and its conclusion expands U_max^* as uninormhood plus U(x,y)=y on [0,e[×]e,1]. The singleton-or-pairwise-incomparability alternative and strict interval endpoints match the printed proposition; no misprint is altered.",
+     "readback": "The Lean proposition says: for every bounded lattice L and element e strictly between its bottom and top, for every operation T that is commutative, associative, monotone and closed on [0,e] with neutral element e, for every pair of dual-closure definitions c,d (hence interior operators on L) with d(x)≤c(x) whenever x is not ≤e, if the explicitly formed dual merge operation U is a uninorm, and if the strict upper interval ]e,1[ either has at most one element or every pair of its elements is incomparable, then U is a uninorm and U(x,y)=y for every x<e<y.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 9788,
+      "at": "2026-12-27T10:10:19Z",
+      "verdict": "ok",
+      "readback": "The peer Lean proposition says: for every bounded lattice L and e different from both bottom and top, for every t-norm T on [0,e], every two interior operators int1,int2 satisfying int2(x)≤int1(x) outside [0,e], if the displayed piecewise operation of Theorem 3.2 with these operators is a uninorm, and if ]e,1[ is contained in a singleton or every pair of elements of ]e,1[ is incomparable, then that operation is a uninorm and satisfies U(x,y)=y for all x∈[0,e[ and y∈]e,1].",
+      "note": "This translation refers to the same printed statement in Proposition 3.3: “Let U be a uninorm in Theorem 3.2. If ]e,1[⊆{x} for some x∈L, or x∥y for x,y∈]e,1[, then U∈U_max^*.” Its explicit piecewise function matches the intervals and values in Theorem 3.2, including excluding top from ]e,1[ in the singleton/incomparability condition. The conclusion uses [0,e[×]e,1] exactly as specified in the paper’s definition of U_max^*.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9788,
+    "at": "2026-12-31T16:15:18Z",
+    "module": "Audit.A9788",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -50940,6 +50981,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "888bb3bd9e507a877e2c70932b319edfb2bcbac69ecaa4e22cc89c1be49d777b",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T12:02:25Z",
+      "verdict": "ok",
+      "readback": "For positive n,p and sigma, any unit-column X and any beta, the squared residual energy in y=X beta+z under the product N(0,sigma^2) Gaussian noise law has the same distribution as sigma^2 times the sum of squares of n independent standard Gaussians; that is, sigma^2 chi-square with n degrees of freedom.",
+      "note": "The paper states that under (1.1), 'D ~ sigma^2 chi_n'. The Lean construction first subtracts the known signal X beta, leaving exactly the noise coordinates, and proves equality of the resulting squared-energy law with sigma^2 times the standard chi-square law; the expected size n sigma^2 follows from this distributional identity.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every n>0 and sigma>0, with independent N(0,sigma^2) coordinates, the Lean statement says that the law of the sum of squares of the noise vector equals the law of sigma^2 times the Euclidean norm (not the squared Euclidean norm) of a standard Gaussian vector, and also that the integral of the squared Euclidean norm is n sigma^2.",
+     "note": "The paper says that 'with the linear model (1.1), D ~ sigma^2 chi_n and, therefore, D has size about n sigma^2'. In the Lean file e2 is the squared Euclidean norm while len is its square root, so the first equality compares the law of ||sigma Z||_2^2 with the law of sigma^2 ||Z||_2 instead of sigma^2 ||Z||_2^2. The accompanying integral equality n sigma^2 is correct, but the distributional conjunct is wrong.",
+     "pair_key": "888bb3bd9e507a877e2c70932b319edfb2bcbac69ecaa4e22cc89c1be49d777b"
+    }
    }
   },
   "A10234.claim_29": {

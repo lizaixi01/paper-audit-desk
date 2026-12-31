@@ -50108,6 +50108,33 @@
   "A9799.claim_1": {
    "original": "\\begin{prop}{\\rm(\\cite{Galatos2007,Rosenthal1990})} \\label{prop of impli} Let $(\\sQ,\\with,k)$ be a unital quantale. \\begin{enumerate}[label={\\rm(\\roman*)}] \\setlength{\\itemsep}{0pt}\n\\item $k\\leq y\\ldd x\\iff x\\leq y\\iff k\\leq x\\rdd y$.\n\\item $x\\ldd k=x=k\\rdd x$.\n\\item $(y\\rdd z)\\ldd x=y\\rdd (z\\ldd x)$.\n\\item $(y\\ldd  x)\\with x\\leq y, \\ x\\with (x\\rdd  y)\\leq y$.\n\\item $(z\\ldd y)\\ldd x=z\\ldd (x\\with y)$,\n$x\\rdd (y\\rdd z)=(y\\with x)\\rdd z$.\n\\item $(z\\ldd y)\\with (y\\ldd x)\\leq z\\ldd x$, $(x\\rdd y)\\with (y\\rdd z)\\leq x\\rdd z$.\n\\end{enumerate}\\end{prop}",
    "plain": "在任意宇宙层级量化完备格和幺半群。乘法左右保持任意上确界，以原文的上确界定义左右剩余运算，从分配性推导伴随律，证明全部六组结论。1 是乘法单位元 k，不要求为顶元，不假设交换。第 3 页的非单点约定可在这六组式子中放宽，单点情形也成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9799,
+     "verdict": "problem",
+     "note": "Proposition 2.1 begins \"Let (Q,&,k) be a unital quantale\" and its six clauses are represented faithfully, including the precise residuals and all non-strict inequalities. However, the standing sentence says \"Throughout this paper, Q=(Q,&,k) always denotes a unital quantale with at least two elements, unless otherwise specified.\" This translation silently drops that global nontriviality requirement and therefore also admits the one-element quantale.",
+     "readback": "The Lean proposition considers every type equipped with a complete lattice and a monoid structure whose multiplication distributes over arbitrary suprema on both sides, and then asserts for all x, y, z the six families of residual identities and inequalities from Proposition 2.1, where the left residual of y by x is sSup {z | z*x ≤ y} and the right residual of y by x is sSup {z | x*z ≤ y}; it does not require the lattice or monoid to have at least two elements.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 10018,
+      "at": "2026-12-27T06:29:19Z",
+      "verdict": "ok",
+      "readback": "The Lean proposition quantifies over a nontrivial complete lattice Q, an arbitrary binary operation op, and an element k, assumes that op is associative with two-sided unit k and distributes over arbitrary suprema on both sides, and then states for all x, y, z the six residual identities and inequalities using the supremal left and right implications; this is the complete set of clauses of Proposition 2.1 under the paper's standing nontriviality assumption.",
+      "note": "This translation keeps the paper's requirement that the quantale have at least two elements and spells out associativity, both unit laws, and distribution over arbitrary suprema via an explicit operation and unit. Its six clauses match Proposition 2.1, including the order in clause (v) where (y & x) appears on the right of the second equality. No printed expression is altered.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",

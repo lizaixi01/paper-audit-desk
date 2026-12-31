@@ -52007,6 +52007,33 @@
   "A10232.claim_7": {
    "original": "Let c_T be supported on T for some |T|≤S. Then there exists β obeying (6.2) such that (6.8) |⟨Xβ,X^j⟩|≤θ/((1−δ−θ)√S) ‖c_T‖_{ℓ₂} for all j∉T. Furthermore, we have (6.9) ‖β‖_{ℓ₂}≤1/(1−δ−θ) ‖c_T‖_{ℓ₂} and (6.10) ‖β‖_{ℓ₁}≤√(2S)/(1−δ−θ) ‖c_T‖_{ℓ₂}.",
    "plain": "对支撑在至多 S 个位置上的每个 c，存在一个 β，不强制它仍支撑在 T。沿用附录 δ+θ<1，T 外逐坐标含 √S 的分母。agreesDual 取 (6.2)，len 和 mass 分别为二范数和一范数。保留 (6.8)–(6.10) 包括 √(2S) 及共同分母 1−δ−θ。第 37 页级数要求收缩，来自引理 A.1 的严格条件，未加入证明用的归一化。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Corollary A.2 asserts the dual interpolation equality on T, the l-infinity estimate (6.8), and the norm bounds (6.9)-(6.10). The Lean statement keeps the same denominator 1-d-q, the same square-root factor, and the same non-strict inequalities; no conclusion is strengthened or weakened.",
+     "readback": "For a unit-column matrix X with d=delta_{2S}, q=theta_{S,2S}, d+q<1, and c supported on T with |T|<=S, there exists v such that X^T X v equals c on T, all coordinates outside T have absolute dual value at most q/((1-d-q)sqrt S)||c||_2, and v has l2 and l1 norms bounded respectively by ||c||_2/(1-d-q) and sqrt(2S)||c||_2/(1-d-q).",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:30:48Z",
+      "verdict": "ok",
+      "readback": "For unit-column X, d=delta_{2S}, q=theta_{S,2S} with d+q<1, and c_T supported on T with |T|<=S, there exists beta agreeing with c_T on T through X^T X beta, with all off-T dual coordinates at most q/((1-d-q)sqrt S)||c_T||_2, and with l2 norm at most ||c_T||_2/(1-d-q) and l1 norm at most sqrt(2S)||c_T||_2/(1-d-q).",
+      "note": "Corollary A.2 is stated as (6.8)-(6.10) following the interpolation equality on T. The Lean proposition preserves the restriction |T|<=S, the denominator 1-d-q, the sqrt(S) factor, and all non-strict inequalities.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -52557,6 +52584,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "ac95fd05bcdff45218532c670600f7c0d7e122d61fef08c7361ef4277573b2cc",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10867,
+      "at": "2026-12-29T17:00:39Z",
+      "verdict": "ok",
+      "readback": "For every measurable exchangeable sequence Z taking values in R^(n+1) and every α in (0,1), let p be the probability that fewer than α(n+1) coordinates are strictly below the final coordinate. The Lean statement asserts p ≥ α and, if the coordinates are almost surely pairwise distinct, p ≤ α+1/(n+1).",
+      "note": "Lemma 1 is: “Suppose Z_1,...,Z_n are exchangeable ... P{Z_n≤Q̂_n(α)}≥α”, with upper bound α+1/n under almost-sure distinctness. Here the total number of coordinates is n+1, and for an integer count c one has c<α(n+1) exactly when Z_{n+1} is at most the lower α-quantile of all n+1 coordinates, so the denominator n+1 is the paper's corresponding n.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite sequence length n, every exchangeable probability law on R^n, every index i, and every b in (0,1), the Lean statement defines the event that z_i is at most the lower empirical b-quantile of all n coordinates, equivalently z_i ≤ z_(ceil(bn)). It asserts that this event has probability at least b and, under almost-sure distinctness of all coordinates, at most b+1/n.",
+     "note": "Lemma 1 states: “Suppose Z_1,...,Z_n are exchangeable ... P{Z_n≤Q̂_n(α)}≥α” and, when almost surely distinct, “P{Z_n≤Q̂_n(α)}≤α+1/n”. The Lean threshold n·b and the implication defining inQuant58 give exactly the lower empirical quantile Q̂_n(b); using an arbitrary designated index instead of the last coordinate is justified by exchangeability.",
+     "pair_key": "ac95fd05bcdff45218532c670600f7c0d7e122d61fef08c7361ef4277573b2cc"
+    }
    }
   },
   "A10265s9.claim_1": {

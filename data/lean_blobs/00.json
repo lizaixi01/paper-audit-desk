@@ -53000,6 +53000,47 @@
   "A9788.claim_3": {
    "original": "\\begin{proposition}\nLet $U $ be a uninorm in  Theorem \\ref{th36}.\nIf $]e ,1 [\\subseteq\\{x \\}$ and $I_{e }\\subseteq\\{y \\}$, or if $x \\parallel y $ for $x ,y \\in ]e ,1 [$  and $x \\parallel y $ for $x ,y \\in I_{e } $, then $U \\in \\mathcal{U}_{max}^{0}$.\n\\end{proposition}",
    "plain": "定理 3.4 的对偶构造。严格上区间和不可比集分别满足单点包含，或各自任意两元均不可比，均未加相异限制。结论同时保留混合区的取值和底元边界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9788,
+     "verdict": "ok",
+     "note": "Proposition 3.9 in the source says, “Let U be a uninorm in Theorem 3.4. If ]e,1[⊆{x} and I_e⊆{y}, or if x∥y for x,y∈]e,1[ and x∥y for x,y∈I_e, then U∈U_max^0.” The Lean construction imposes 0 whenever a coordinate is bottom, uses T on ]0,e]², applies int₁/int₂ to the appropriate strict intervals, and returns 1 otherwise, exactly reproducing Theorem 3.4. Its definition of U_max^0 uses ]0,e[ rather than [0,e[ and requires U(0,y)=0 outside [0,e], as printed.",
+     "readback": "The Lean proposition says: for every bounded lattice L and e between bottom and top, for every t-norm T on [0,e], every pair of interior operators c,d satisfying d(x)≤c(x) outside [0,e], if the explicitly constructed capped dual merge U is a uninorm, and if either ]e,1[ and I_e are each contained in a singleton or both sets are internally pairwise incomparable, then U is a uninorm, U(x,y)=y for every 0<x<e and y not ≤e, and U(0,y)=0 for every y not ≤e.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 9788,
+      "at": "2026-12-27T10:10:19Z",
+      "verdict": "ok",
+      "readback": "The peer Lean proposition says: for every bounded lattice L, e strictly between bottom and top, every t-norm T on [0,e], two interior operators int1,int2 with int2≤int1 outside [0,e], and every operation U satisfying all branch equations of the Theorem 3.4 construction, if U is a uninorm and either ]e,1[ and I_e are each singleton-contained or both are internally pairwise incomparable, then U satisfies the full U_max^0 conditions, namely U(x,y)=y for all x∈]0,e[ outside and y∉[0,e], and U(0,y)=0 for every y∉[0,e].",
+      "note": "The relevant printed sentence is Proposition 3.9: “Let U be a uninorm in Theorem 3.4. If ]e,1[⊆{x} and I_e⊆{y}, or if x∥y for x,y∈]e,1[ and x∥y for x,y∈I_e, then U∈U_max^0.” The Lean branch conditions match Theorem 3.4, notably ]0,e]² for T, ]e,1] when paired with e, strict ]e,1[ in the interior-operator regions, and 0 whenever one coordinate is bottom. The singleton conjunction and the pairwise-incomparability conjunction are both preserved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9788,
+    "at": "2026-12-31T16:15:18Z",
+    "module": "Audit.A9788",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",

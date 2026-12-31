@@ -51065,6 +51065,33 @@
   "A10232.claim_8": {
    "original": "Let β be S-sparse such that ‖β‖_{ℓ₂}<λ·S^{1/2} for some λ>0. Then there exists a decomposition β=β′+β′′ such that ‖β′‖_{ℓ₂}≤(1+δ)/(1−δ−θ) ‖β‖_{ℓ₂}, ‖β′‖_{ℓ₁}≤(1+δ)/(1−δ−θ) ‖β‖²_{ℓ₂}/λ and ‖X*Xβ′′‖_{ℓ∞}<(1−δ²)/(1−δ−θ) λ.",
    "plain": "对所有 S 稀疏 β 及满足严格范数条件的 λ>0，存在 β′、β′′。沿用 δ+θ<1，二范数严格小于 λ√S。u 和 v 之和等于 b，e2 b 是原向量二范数平方。两条非严格范数界和逐项严格相关界，最后的系数是 (1−δ²)/(1−δ−θ)。没有把证明末尾重赋值的实数 S 当成整数支持数，λ 为正。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Corollary A.3 states the decomposition bounds and, crucially, the strict inequality '||X^* X beta''||_{linfty} < (1-delta^2)/(1-delta-theta) lambda'. The Lean proposition retains the strict hypothesis ||beta||_2 < lambda sqrt(S), both non-strict bounds on the first summand, and the pointwise strict bound equivalent to the l-infinity bound.",
+     "readback": "For a unit-column matrix X with d=delta_{2S}, q=theta_{S,2S}, d+q<1, an S-sparse beta with ||beta||_2 < lambda sqrt(S), and lambda>0, there is a decomposition beta=u+v such that ||u||_2 <= (1+d)/(1-d-q)||beta||_2, ||u||_1 <= (1+d)/(1-d-q)||beta||_2^2/lambda, and every coordinate of X^T X v is strictly less than (1-d^2)lambda/(1-d-q) in absolute value.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:20:19Z",
+      "verdict": "ok",
+      "readback": "For unit-column X, d=delta_{2S}, q=theta_{S,2S} with d+q<1, S-sparse beta, lambda>0, and ||beta||_2 < lambda sqrt(S), there are beta' and beta'' summing to beta such that ||beta'||_2 <= (1+d)/(1-d-q)||beta||_2, ||beta'||_1 <= (1+d)/(1-d-q)||beta||_2^2/lambda, and ||X^T X beta''||_infinity < (1-d^2)lambda/(1-d-q).",
+      "note": "Corollary A.3 requires an S-sparse beta satisfying the strict inequality ||beta||_2 < lambda S^{1/2} and concludes the displayed decomposition bounds with a strict l-infinity inequality. The Lean statement preserves every strictness condition and the factor (1-d^2)/(1-d-q).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
