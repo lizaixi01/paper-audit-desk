@@ -52380,6 +52380,33 @@
   "A10219.claim_9": {
    "original": "\\begin{theorem}\\cite{CR07}\n\\label{teo:rudelson2}\nLet $\\{\\delta_{ab}\\}$ be independent 0/1 Bernoulli variables with\n$\\P(\\delta_{ab} = 1) = p = \\frac{m}{n_1 n_2}$ and put $n = \\max(n_1,\nn_2)$. Suppose that $\\|\\PT(\\eab)\\|^2_F \\le 2\\mu_0 r/n$.\nSet\n\\[\nZ \\equiv p^{-1} \\|\\sum_{ab}\n(\\delta_{ab} -p)\\, \\PT(\\eab) \\otimes  \\PT(\\eab)\\| =\np^{-1} \\|\\PT \\PO \\PT - p \\PT\\|.\n\\]\n\\begin{enumerate}\n\\item There exists a constant $C'_R$ such that\n  \\begin{equation}\n    \\label{eq:ERudel}\n    \\E Z \\le C'_R \\, \\sqrt{\\frac{\\mu_0 \\, nr \\, \\log n}{m}}\n  \\end{equation}\nprovided that the right-hand side is smaller than 1.\n\\item Suppose $\\E Z \\le 1$. Then for each $\\lambda > 0$, we have\n  \\begin{equation}\n    \\label{eq:largeRudel}\n    \\P\\left(|Z - \\E Z| > \\lambda \\, \\sqrt{\\frac{\\mu_0 \\, nr \\,\\log n}{m}}\\right)\n    \\le 3 \\exp\\left(-\\gamma'_0 \\, \\min \\left\\{\\lambda^2 \\log n, \\lambda \\sqrt{\\frac{m \\log n}{\\mu_0\\, nr}}\\right\\}\\right)\n  \\end{equation}\nfor some positive constant $\\gamma'_0$.\n\\end{enumerate}\n\\end{theorem}",
    "plain": "任意满足逐坐标投影平方界的矩形标架。这里分母为最大边，期望条件分别为阈值<1 与期望≤1，λ>0。tensorDev 为中心化投影向量的张量和，Z 和期望按同一分布计算。两种算子范数逐样本相同，附均值界和含两支最小值的偏差尾界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "The source location is Theorem 4.2 and its proof in the Appendix (PDF p.46), together with the tangent-energy estimate used there. The Appendix says: “|…| ≤ p^{-1}‖P_T(e_ab)‖_F² ≤ 2 μ_0 r/(min(n_1,n_2) p) = 2 μ_0 n r/m (recall that n = max(n_1,n_2)).” The Lean proposition instead requires energy(P_T(e_ab)) ≤ 2ur/max(a,b), which is strictly stronger on rectangular matrices than the printed 2μ_0r/min(n_1,n_2) bound; the scale and tail formula otherwise have the right shape.",
+     "readback": "There exist positive constants C and γ such that for every rectangular dimension pair, rank, sample count, pair of orthonormal frames U and V defining rank-r subspaces, and positive u, if r is positive and at most both dimensions, the frames are orthonormal, 0 < m ≤ a·b, and every tangent-space projection of a coordinate matrix has squared Frobenius norm at most 2ur/max(a,b), then under Bernoulli sampling with p=m/(ab): (i) the normalized operator norm Z is equivalently given by the tensor expansion; (ii) when C·sqrt(u·max(a,b)·r·log(max(a,b))/m) < 1, its mean is bounded by C times that square root; and (iii) when its mean is at most 1, for every t>0 the probability that |Z−EZ| exceeds t times that square root is at most 3 exp(−γ·min(t² log n, t sqrt(m log n/(u n r)))).",
+     "at": "2026-12-31T23:44:31Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:44Z",
+      "verdict": "problem",
+      "readback": "There exist positive constants C_R′ and γ0′ such that for every positive rectangular dimension pair, rank r, sample count m, mu0>0, and rank-r symmetric idempotent projections PU and PV, with 0<m≤n1·n2, Bernoulli sampling probability p=m/(n1n2), and every coordinate tangent projection having squared Frobenius norm at most 2·mu0·r/max(n1,n2), the normalized residual operator Z has mean at most C_R′ times sqrt(mu0·max(n1,n2)·r·log n/m) whenever that square root times C_R′ is below 1; and whenever EZ≤1, for every λ>0 the probability of |Z−EZ|>λ times that square root is at most 3 exp(−γ0′·min(λ² log n, λ sqrt(m log n/(mu0 n r)))).",
+      "note": "This module is named claim_1, but its paper label is again Theorem 4.2 and is counted only once. Its Boolean-array Bernoulli model and rank-r projection-matrix formulation are otherwise equivalent readings of the Appendix proof, where the paper states “Since E Z ≤ 1” and uses “2 μ_0 r/(min(n_1,n_2) p) = 2 μ_0 n r/m”. However, it too imposes the coordinate energy bound with denominator max(n1,n2) rather than the printed min(n1,n2), excluding rectangular cases allowed by Theorem 4.2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
