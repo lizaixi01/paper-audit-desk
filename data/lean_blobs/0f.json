@@ -17343,7 +17343,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 502 peer: error code: 502"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -17351,7 +17351,7 @@
     },
     "lsp_stuck": {
      "key": "ca19a25e66985d7d744a0ec79d5ce75ab496ef354978cf767e533e76ae631f2f",
-     "at": "2026-12-31T14:50:52Z"
+     "at": "2026-12-31T20:18:32Z"
     }
    }
   },
@@ -55108,7 +55108,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55147,7 +55147,7 @@
      "at": "2026-12-31T18:37:41Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55321,6 +55321,20 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f4af92782f2c666dd294e35ca108af61434a917543c1bd846529963c506651fb",
+     "at": "2026-12-31T20:24:03Z"
+    },
+    "lsp_stuck": {
+     "key": "092ccb652c8742b6ff20d82cd48ac924153dc32ed3d1e2154e8b9b807b580cae",
+     "at": "2026-12-31T20:24:02Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10246.claim_32": {
@@ -55437,7 +55451,7 @@
      "at": "2026-12-31T19:40:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55524,7 +55538,7 @@
      "at": "2026-12-31T18:15:37Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56230,6 +56244,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "db1670a8d669de45dc2d523f4c5df538ef35cf6bc79387b848ca5b4eb5e31daf",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The second statement imposes an extra spatial-correlation constraint on the sequence μ and an extra parameter W: `∀ (n L : ℕ) (W x κ : ℝ), ... 0 < W → ... ∀ μ : Fin n → ℝ, (∀ i, μ i = besselJ0 (2 * π * ((i.val : ℝ) + 1) / (n : ℝ) * W)) → ...`; the first instead quantifies an unrestricted sequence, `(μ : Fin n → ℝ)`, and requires only `∀ i, 0 < |μ i| ∧ |μ i| < 1 ∧ 0 < upperFactor κ (μ i) q`. (First's γ/Γ versus second's x is immaterial under positivity.)",
+      "why": "Corollary 5 says only “For given $\\{\\mu_k\\}$, the FAS outperforms MRC if $N$ satisfies” the product inequality with $k=2,\\ldots,N$; it does not require each $\\mu_i$ to equal $J_0(2\\pi((i+1)/n)W)$ for a new parameter $W>0$. That Bessel choice is the later specialised spatial model, so the first version's arbitrary given sequence follows the printed corollary, while the second adds a hypothesis and excludes many allowed sequences.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11188.claim_3": {
