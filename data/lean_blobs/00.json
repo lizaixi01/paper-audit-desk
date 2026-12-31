@@ -53822,6 +53822,33 @@
   "A10858.claim_1": {
    "original": "\\begin{theorem}\nSuppose that $\\bX$ is $N\\times p$, with $N \\geq p$, and of full rank. \nIf\n\\begin{equation}\n\\label{eq:dd}\n(\\bX^T\\bX)^{-1}\\;\\mathrm{is}\\;\\mathrm{diagonally}\\;\\mathrm{dominant},\n\\end{equation}\nthen the slope bound \\eqref{eq:slopebound} holds at all points\nwhere $c_j(\\lambda)$ is differentiable, for $j=1,\\ldots p$, and hence\nthe strong rules \\eqref{eq:strong}, \\eqref{eq:seqstrong} never produce \nviolations. \n\\end{theorem}",
    "plain": "设计矩阵列满秩、样本数不少于预测变量数，且整个 Gram 矩阵的逆按行弱对角占优时，Lasso 每个残差内积沿非负惩罚参数具有全局单位 Lipschitz 界，因而可微处导数绝对值至多为一。基本强规则与顺序强规则按原文的严格阈值筛除的系数必为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10858,
+     "verdict": "problem",
+     "note": "Section 1 states, \"We assume that the predictors and outcome are centered, so we can omit an intercept term from the model,\" but the Lean claim omits both centering conditions. Section 4.2, Theorem 1, begins, \"Suppose that X is N×p, with N ≥ p, and of full rank. If (XᵀX)⁻¹ is diagonally dominant, then ...\"; the Lean also adds an existence assertion and an integrated global Lipschitz inequality that are not explicitly in the printed conclusion. The derivative bound, strict strong-rule inequalities, and diagonal-dominance convention themselves match.",
+     "readback": "For every real N-by-P matrix X and vector y, if P ≤ N, the map v ↦ Xv is injective, and the inverse Gram matrix (XᵀX)⁻¹ is row diagonally dominant, then a lasso minimizer exists at every λ ≥ 0, and for every choice B of a lasso minimizer path on [0,∞), every coordinate j and every t ≥ 0, the residual-correlation path c_j(λ) = x_jᵀ(y − X B(λ)) is globally 1-Lipschitz on [0,∞), every derivative within [0,∞) at t has absolute value at most 1, the global strong-rule condition |x_jᵀy| < 2t − max_k|x_kᵀy| forces B(t)_j = 0, and the sequential condition |x_jᵀ(y − X B(s))| < 2t − s for any source s > t also forces B(t)_j = 0.",
+     "at": "2026-12-31T10:41:27Z",
+     "pair": {
+      "issue": 10879,
+      "at": "2026-12-29T18:08:04Z",
+      "verdict": "ok",
+      "readback": "For every natural N and positive p with p ≤ N, every real N-by-p matrix X and vector y whose columns and y are centered, and provided X has rank p and (XᵀX)⁻¹ is row diagonally dominant, every lasso minimizer path B on λ ≥ 0 satisfies, for every coordinate j and every t ≥ 0: any derivative of c_j(λ) = x_jᵀ(y − X B(λ)) at t within [0,∞) has absolute value at most 1; if |x_jᵀy| < 2t − M for a maximum M of the values |x_kᵀy|, then B(t)_j = 0; and if, for some source s > t, |x_jᵀ(y − X B(s))| < 2t − s, then B(t)_j = 0.",
+      "note": "Theorem 1 in Section 4.2 says that under N ≥ p, full rank, and diagonal dominance of (XᵀX)⁻¹, \"the slope bound ... holds at all points where c_j(λ) is differentiable ... and hence the strong rules ... never produce violations.\" The Lean claim reproduces the unit slope bound, the global rule |x_jᵀy| < 2λ − λmax, and the sequential rule |x_jᵀr| < 2λ − λ0 with the source's strict inequalities. It also includes the standing centered-predictors and centered-outcome convention and excludes degenerate p = 0; these hypotheses are satisfiable, for example with two centered observations and one centered predictor.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -53893,6 +53920,50 @@
   "A11121.claim_1": {
    "original": "\\begin{theorem}[The Kahn-Kalai Conjecture]\\label{thm:KKC} There is a universal constant $K$ such that for every finite set $X$ and nontrivial increasing property $\\cF \\sub 2^X$, \\[p_c(\\cF) \\le K q(\\cF) \\log \\ell(\\cF).\\] \\end{theorem}",
    "plain": "Kahn–Kalai 猜想。任意有限底集上的非平凡递增族，其临界概率至多为普通覆盖期望阈值、最大极小集大小（至少取 2）的二进制对数和一个通用常数之积。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11121,
+     "verdict": "ok",
+     "note": "Section 1, Theorem 1.1 states: “There is a universal constant K such that for every finite set X and nontrivial increasing property F ... p_c(F) ≤ K q(F) log ell(F).” The Lean proposition reproduces the nontrivial increasing hypotheses, the defining mass equation for p_c, the maximal-cover characterization of q, and ell(F) as max(2, largest minimal-member size). Its base-2 logarithm, bounds, and non-strict ≤ agree with the paper's stated conventions. The natural-number subtraction in the exponent is safe because every S is a subset of X and hence |S| ≤ |X|.",
+     "readback": "There is a positive real constant K such that for every finite set X and every nonempty, proper, upward-closed finite collection F of subsets of X, there exist real numbers pc and q such that pc lies in [0,1] and the product measure of F at pc equals 1/2, q is the greatest r in [0,1] for which some finite cover C of F satisfies the sum of r raised to the cardinalities of its members at most 1/2, and pc is at most K times q times the base-2 logarithm of the maximum of 2 and the largest cardinality of an inclusion-minimal member of F.",
+     "at": "2026-12-31T10:41:26Z",
+     "pair": {
+      "issue": 11170,
+      "at": "2026-12-30T05:29:59Z",
+      "verdict": "ok",
+      "readback": "There is a positive real constant K such that for every finite set X and every nonempty, proper, upward-closed finite family F of subsets of X, whenever pc is in [0,1] and the product measure of F at pc is 1/2 and q is the greatest p in [0,1] for which F admits a finite cover with total p-power cost at most 1/2, then pc is at most K times q times the base-2 logarithm of the maximum of 2 and the largest cardinality of an inclusion-minimal member of F.",
+      "note": "This is the second translation of Section 1, Theorem 1.1, quoted above. It is phrased by universally quantifying pc and q under their characterizing predicates, which is equivalent here because for every nontrivial increasing family the threshold satisfying the mass equation is unique and the maximum defining q exists. The complement-cardinality expression for the mass equals |X| minus |S|, and the greatest-element set explicitly restricts p to [0,1]. Width, base-2 logarithms, and the non-strict inequality match Theorem 1.1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 11121,
+    "at": "2026-12-31T10:41:26Z",
+    "module": "Audit.A11121",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

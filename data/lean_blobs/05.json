@@ -51877,6 +51877,33 @@
   "A10907.claim_9": {
    "original": "For given SNR threshold, $\\gamma_{\\rm th}$, and the average SNR, $\\Gamma$, the FAS with any given dimension, $W\\lambda$, can achieve any arbitrarily small outage probability, if $N\\to\\infty$ as long as $|\\mu_k|\\ne 1$.",
    "plain": "固定孔径和信噪比参数，随端口数增加重新等距布置，若所有非参考端口与参考端口都不完全相关，则中断概率趋于零。按信噪比定义取正 σ 和正 Θ，非负阈值，保留零阈值。孔径按长度非负，随端口数重新计算第145行的相关系数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "ok",
+     "note": "Section III-B, Theorem 8 states: “For given SNR threshold, γ_th, and the average SNR, Γ, the FAS with any given dimension, Wλ, can achieve any arbitrarily small outage probability, if N→∞ as long as |μ_k|≠1.” Here n+1 plays the role of N, so portCorr gives J₀(2π(k−1)W/(N−1)), and the strict squared-amplitude outage event is equivalent to the paper's event. The integral definition of J₀ is equivalent to the standard Bessel function, and allowing W=0 adds no substantive case because then J₀(0)=1 violates the stated non-unit-correlation hypothesis.",
+     "readback": "Using an integral representation of the zero-order Bessel function J₀ to generate the port correlations, this Lean proposition says that for all real W, σ, Θ and γ with W ≥ 0, σ > 0, Θ > 0 and γ ≥ 0, provided every correlation coefficient generated for every finite port count n+1 is not ±1, the probability under the paper's Gaussian common-component model that every port satisfies |g_k|²Θ < γ tends to 0 as n tends to infinity.",
+     "at": "2026-12-31T10:41:26Z",
+     "pair": {
+      "issue": 11065,
+      "at": "2026-12-30T00:46:42Z",
+      "verdict": "ok",
+      "readback": "This second translation, named claim_1 inside its own module, uses the power-series definition of J₀ and a product Gaussian law on pairs of real components; it says that for all real σ, W, Θ and γ with σ > 0, W > 0, Θ > 0 and γ ≥ 0, provided every non-reference port coefficient at every finite port count n+2 is not ±1, the probability that all n+2 port envelope amplitudes are less than √(γ/Θ) tends to 0 as n tends to infinity.",
+      "note": "The same sentence in Section III-B, Theorem 8 is faithfully represented here with n+2 as N and with portCoeff producing J₀(2π(k−1)W/(N−1)) for k=2,…,N. The envelope inequality |g_k| < √(γ_th/Θ) is exactly equivalent, for Θ>0 and γ_th≥0, to the paper's |g_k|²Θ < γ_th event. The series J₀ definition, the treatment of the first port as having coefficient 0, and the index shift relative to claim_9 do not change the asserted limiting statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "6771d83f02271dc4b8f156031fc3f6f3681db19bf29de126fe64ed1d54255a53",
