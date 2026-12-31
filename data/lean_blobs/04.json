@@ -54195,6 +54195,33 @@
   "A10339.claim_3": {
    "original": "p. 12, Intersection version.",
    "plain": "依证明以 n 表示环境维数，m 为集合大小的二进制对数下整。前 m 维交集下界的绝对常数可取 1/3200。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10339,
+     "verdict": "problem",
+     "note": "The printed statement says “Suppose that A ⊆ F_2^m is a SMD” and then “Set m := floor(log_2 |A|)”, reusing the symbol m. Both translations introduce a separate ambient dimension n and reserve m for floor(log_2 |A|), silently correcting the printed repeated index. The remaining inequality, SMD assumption, nonemptiness, and coordinate-subspace intersection match the intended statement.",
+     "readback": "There is an absolute real constant c > 0 such that for every real K, every n, and every nonempty SMD family A in F_2^n, if its doubling constant is at most K, then |A ∩ F_2^{⌊log_2 |A|⌋}| is at least c K^{-29}|A|; the Lean states the equivalent form c|A| ≤ K^29 |A ∩ F_2^{⌊log_2 |A|⌋}|.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 10568,
+      "at": "2026-12-28T09:57:01Z",
+      "verdict": "problem",
+      "readback": "There exists an absolute c > 0 such that for every n, every nonempty SMD A in F_2^n, and every real K with σ[A] ≤ K, the part of A supported on the first ⌊log_2 |A|⌋ coordinates has cardinality at least c K^{-29}|A|.",
+      "note": "The source literally states “Suppose that A ⊆ F_2^m is a SMD” and then reuses m in “Set m := floor(log_2 |A|)”. The Lean translation separates the ambient dimension n from the coordinate cutoff m, correcting that printed repetition. Its SMD definitions, nonemptiness hypothesis, doubling bound, and intersection inequality otherwise match.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

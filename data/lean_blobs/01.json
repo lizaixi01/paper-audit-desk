@@ -52275,6 +52275,33 @@
   "A10339.claim_1": {
    "original": "p. 5, (i)–(iv).",
    "plain": "零压缩恒等。一、二压缩分别刻画下闭和左移稳定下闭。全压缩固定点为有端点的初始段或空族，空纤维压缩保持为空。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10339,
+     "verdict": "problem",
+     "note": "The source states: “A is |I|-compressed if and only if it is an initial segment of F_2^I”, where an initial segment was defined as {x : x ≼ y} for some y. The Lean translation explicitly adds the alternative A = ∅, which silently repairs the empty-set edge case not allowed by the printed definition. The other three parts of Lemma 2.6 match the source.",
+     "readback": "For every finite set I of natural numbers and every family A of subsets of I, viewed as a subset of F_2^I, A is 0-compressed; it is 1-compressed exactly when it is a downset; it is 2-compressed exactly when it is a shift-minimal downset with respect to the natural order on I; and A is |I|-compressed exactly when A is empty or is a nonempty initial segment of the colex/lex ordering on F_2^I.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 10543,
+      "at": "2026-12-28T08:35:16Z",
+      "verdict": "problem",
+      "readback": "For every n and every subset A of Boolean vectors in dimension n, A is 0-compressed; it is 1-compressed exactly when it is a downset; it is 2-compressed exactly when it is a downset and shift-minimal; and it is n-compressed exactly when A is empty or a nonempty initial segment of the coordinatewise lex ordering. The definition of initial segment here explicitly includes the empty alternative.",
+      "note": "The paper’s Lemma 2.6(iv) says “A is |I|-compressed if and only if it is an initial segment of F_2^I”, and its preceding definition only permits segments {x : x ≼ y} for some y. The peer translation instead defines `initial` as A = ∅ or a segment, thereby correcting the empty-set case. Its compressions, downsets, shift-minimality, and the first three clauses otherwise agree.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -52808,6 +52835,33 @@
   "A10907.claim_4": {
    "original": "The outage probability of the FAS is given by\n\\begin{equation}\\label{eqn:op}\np_{\\rm out}(\\gamma_{\\rm th})=\\int_0^{\\frac{\\gamma_{\\rm th}}{\\Gamma}}e^{-t}\\prod_{k=2}^N\\left[1-Q_1\\left(\\sqrt{\\frac{2\\mu_k^2}{1-\\mu_k^2}}\\sqrt{t},\\sqrt{\\frac{2}{1-\\mu_k^2}}\\sqrt{\\frac{\\gamma_{\\rm th}}{\\Gamma}}\\right)\\right]dt.\n\\end{equation}",
    "plain": "n 为除参考端口外的端口数，等距阵列使用文中 J₀ 相关系数。最佳端口中断当且仅当所有端口的瞬时信噪比严格小于阈值。以 Γ=σ²Θ 归一化。按信噪比定义取正 σ 和正 Θ，非负阈值，保留零阈值。完全相关端口按给定参考幅度后的确定事件计算，以保留退化情形并避开除零。孔径为长度，允许为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "problem",
+     "note": "Theorem 3 states that the FAS outage probability is the displayed integral up to γ_th/Γ. As in claim_3, the Lean proposition permits N=1 and W=0, and condBelow supplies a piecewise value at μ^2=1 instead of retaining the printed expression with denominator 1−μ^2. Thus the strict outage inequality and main integrand are correct, but the domain and degenerate convention go beyond what is printed.",
+     "readback": "For every natural n (N=n+1), W≥0, σ>0, Θ>0 and γ≥0, the probability that every port amplitude satisfies |g_k|^2 Θ<γ equals the integral from 0 to γ/(σ^2Θ) of e^(-t) times the product over k=2,...,N of 1−Q1(sqrt(2μ_k^2/(1−μ_k^2))√t, sqrt(2/(1−μ_k^2))√(γ/(σ^2Θ))).",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 11013,
+      "at": "2026-12-29T22:21:23Z",
+      "verdict": "ok",
+      "readback": "For every n≥0 (N=n+2), σ>0, W>0, Θ>0 and γ≥0, setting Γ=σ^2Θ, the probability that every port envelope is below sqrt(γ/Θ) equals the integral from 0 to γ/Γ of e^(−t)∏_{k=2}^N[1−Q1(sqrt(2μ_k^2/(1−μ_k^2))√t, sqrt(2/(1−μ_k^2))√(γ/Γ))]dt.",
+      "note": "Theorem 3 states the outage probability as this integral after substituting r_k=sqrt(γ_th/Θ) and Γ=σ^2Θ. The Lean event ∀i, envelope_i<sqrt(γ/Θ) is exactly the printed strict outage event, and the W>0 condition avoids any singular 1−μ_k^2 case.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "c9c2e96c57a9e28c32e86dd08754f95a9df39a29da786406c86b663486b0fea0",

@@ -55713,6 +55713,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "8f307d3af5fce47e02d587f2ab4669982ecf5b6da588f015836eb9df4889c509",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10569,
+      "at": "2026-12-28T10:04:01Z",
+      "verdict": "problem",
+      "readback": "For every natural n and natural r, and every three finite subsets A, B, C of F_2^n, if |A||B||C| ≥ (2+√5)^{-r} 2^{3n}, then there exist a ∈ A, b ∈ B, c ∈ C such that the sum a+b+c has strictly more than n-r coordinates equal to 1. This preserves the strict threshold, including at r = 0.",
+      "note": "The printed proposition uses a radius r with only the condition r ≥ 0; the surrounding Hamming-ball and defect discussion permits real r, whereas the Lean translation quantifies r only over natural numbers. The strict conclusion n < |x|+r faithfully matches non-membership in H_{n-r}, including the impossible r = 0 case, and the sumset and cardinality hypotheses match. Thus the restriction to integer r changes the quantifier range even though the boundary convention is preserved.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite coordinate set I, every real r ≥ 0, and all subsets A, B, C of F_2^I, if |A||B||C| ≥ (2+√5)^{-r} 2^{3|I|}, then A+B+C contains a vector x with |x| + r ≥ |I|, and when r > 0 this inequality is strict. Thus the strict requirement is weakened specifically at r = 0.",
+     "note": "The printed conclusion is “A+A'+A'' ⊈ H_{|I|-r}(I)”, equivalently a vector with more than |I|-r ones, also at r = 0. Evaluation of the Lean conclusion at r = 0 uses the non-strict inequality |I| ≤ |x|, whereas non-membership in H_{|I|} would require |x| > |I|, which is impossible. This silently weakens the printed boundary case so that the proposition can hold at r = 0.",
+     "pair_key": "8f307d3af5fce47e02d587f2ab4669982ecf5b6da588f015836eb9df4889c509"
+    }
    }
   },
   "A3006s13.claim_1": {
@@ -56105,6 +56141,33 @@
   "A10907.claim_3": {
    "original": "The joint cdf of $|g_1|,|g_2|,\\dots,|g_N|$ is given by\n\\begin{align}\nF_{|g_1|,|g_2|,\\dots,|g_N|}(r_1,r_2,\\dots,r_N)&={\\rm Prob}(|g_1|<r_1,|g_2|<r_2,\\dots,|g_N|<r_N)\\notag\\\\\n&=\\int_0^{\\frac{r_1^2}{\\sigma^2}}e^{-t}\\prod_{k=2}^N\\left[1-Q_1\\left(\\sqrt{\\frac{2\\mu_k^2}{1-\\mu_k^2}}\\sqrt{t},\\sqrt{\\frac{2}{\\sigma^2(1-\\mu_k^2)}}r_k\\right)\\right]dt,\\label{eqn:jcdf}\n\\end{align}\nwhere $Q_1(a,b)$ denotes the first-order Marcum $Q$-function \\cite{Simon-2002}.",
    "plain": "n 为除参考端口外的端口数，等距阵列使用文中 J₀ 相关系数。联合分布函数取所有幅度严格低于给定门限的概率。以首端口归一化功率为积分变量。按物理量定义取正信道尺度、非负孔径和非负幅度门限。完全相关端口按给定参考幅度后的确定事件计算，以保留退化情形并避开除零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "problem",
+     "note": "Theorem 2 prints the integral with the Rician/Marcum factor containing 1−μ_k^2, and the paper treats W>0 (the conclusion explicitly says W(>0)). The Lean claim allows W=0 and even N=1, and at μ_k^2=1 silently supplies a piecewise indicator that is not present in the printed theorem. This avoids the printed formula's zero denominator but changes the quantifier range and adds an unprinted boundary convention.",
+     "readback": "For every natural number n (so the number of ports is N=n+1), every W≥0, σ>0 and every vector of nonnegative thresholds r, the joint probability that all N channel amplitudes are below the corresponding r_k equals the integral from 0 to r_1^2/σ^2 of e^(-t) times a product over k=2,...,N of 1−Q1(sqrt(2μ_k^2/(1−μ_k^2))√t, sqrt(2/(σ^2(1−μ_k^2)))r_k), with μ_k=J0(2π(k−1)W/(N−1)); when μ_k^2=1 the Lean definition replaces this factor by an indicator.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 11001,
+      "at": "2026-12-29T21:50:46Z",
+      "verdict": "ok",
+      "readback": "For every n≥0 (N=n+2 ports), σ>0, W>0 and nonnegative thresholds r_1,...,r_N, the joint probability that all port envelopes are below r_k equals ∫_0^{r_1^2/σ^2} e^(−t)∏_{k=2}^N[1−Q1(sqrt(2μ_k^2/(1−μ_k^2))√t, sqrt(2/(σ^2(1−μ_k^2)))r_k)]dt, with μ_k=J0(2π(k−1)W/(N−1)).",
+      "note": "Theorem 2 prints precisely this joint-cdf integral with the same first and second Marcum arguments and the same upper integration limit r_1^2/σ^2. The second Lean translation fixes W>0, so the J0 correlations satisfy |μ_k|<1 and no unprinted zero-denominator convention is introduced; N=n+2 also respects the N−1 denominator in the model.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "97f10b549d6a734ba6d49ab15b1783105745f13c73f608bf4915ab502bec30f2",

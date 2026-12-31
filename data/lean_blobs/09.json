@@ -53653,6 +53653,47 @@
   "A10246.claim_9": {
    "original": "\\begin{lemma}\\label{divergencebound} The divergence between discounted future state visitation distributions, $\\|d^{\\pi'} - d^{\\pi}\\|_1$, is bounded by an average divergence of the policies $\\pi'$ and $\\pi$: \\begin{equation} \\|d^{\\pi'} - d^{\\pi}\\|_1 \\leq \\frac{2\\gamma}{1-\\gamma} \\underset{s \\sim d^{\\pi}}{\\E} \\left[ D_{TV} (\\pi' || \\pi)[s]\\right], \\end{equation} where $D_{TV} (\\pi'||\\pi)[s] = (1/2) \\sum_a |\\pi'(a|s) - \\pi(a|s)|$. \\end{lemma}",
    "plain": "任意两平稳策略。0≤γ<1，有限状态与动作，无重叠支撑要求。deltaD 为归一化占用之差的 ℓ¹ 范数，drift 为旧占用加权的动作 TV。deltaD≤2γ drift/(1−γ)。以随机核的 ℓ¹ 收缩直接证明，保留因子 2 以及旧占用方向。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "ok",
+     "note": "The paper states: “The divergence between discounted future state visitation distributions, ||d^{π′} − d^π||_1, is bounded by an average divergence of the policies π′ and π” (Lemma 3, PDF p. 13), followed by the factor 2γ/(1−γ). The Lean fixed-point equation is equivalent to the printed discounted occupancy definition, and the denominator is nonzero because γ < 1.",
+     "readback": "For every finite state and action space, every finite-state transition kernel and starting distribution with discount factor γ satisfying 0 ≤ γ < 1, and every pair of stationary policies π and π′ whose discounted state distributions satisfy d = (1-γ)μ + γP d, the L1 distance between the two discounted state distributions is at most (2γ/(1-γ)) times the expectation under d^π of the per-state total-variation distance between π′ and π.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T14:30:48Z",
+      "verdict": "ok",
+      "readback": "For every finite state and action space, every MDP with nonnegative normalized transition probabilities and starting distribution, every γ in [0,1), and every pair of normalized stationary policies, the L1 norm of the difference between the two discounted state-visit distributions defined by the infinite discounted sum is at most (2γ/(1-γ)) times the sum over states of d^π(s) times the total-variation divergence between the two policies at s.",
+      "note": "Lemma 3 on PDF p. 13 gives ||d^{π′} − d^π||_1 ≤ (2γ/(1−γ)) E_{s∼d^π}[D_TV(π′||π)[s]] for finite MDPs. The recursive state-visit probabilities and infinite discounted sum in Lean reproduce the paper’s definition of d^π, and γ < 1 makes the series summable while keeping 1−γ positive. The action-divergence factor 1/2 and the non-strict inequality are preserved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2026-12-31T11:17:56Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

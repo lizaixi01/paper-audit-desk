@@ -53783,6 +53783,33 @@
   "A10806.claim_1": {
    "original": "\\begin{theorem}\\label{thm:knockoffplus}\nFor any $q\\in[0,1]$, the knockoff$+$ method satisfies\n%\n\\[\n\\mathsf{FDR}=\\mathbb{E}\\biggl[{\\frac{\\#\\{j:\\beta_j=0\\mbox{ and }j\\in\n\\hat{S}\\} }{\\#\\{j:j\\in\\hat{S}\\}\\vee1}}\\biggr] \\leq q,\n\\]\n%\nwhere the expectation is taken over the Gaussian noise $\\e$ in model\n\\eqref{eqn:model},\nwhile treating $\\X$ and $\\Xproxy$ as fixed.\n\\end{theorem}",
    "plain": "固定一对满足式（1.3）的设计矩阵，令响应等于 Xβ 加上协方差为 σ²I 的中心高斯噪声。对任意满足充分性、交换反对称性且对响应可测的统计量，按定义 2 选择变量。对所有 q∈[0,1]，入选的零系数变量个数除以入选总数与 1 的较大值，其期望不超过 q。式（1.4）构造的矩阵均满足所用的 Gram 条件。证明允许任意维数、任意实数 σ，无需归一或满秩。只对精确高斯模型作此断言，不包含以估计噪声补样的近似情形。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10806,
+     "verdict": "problem",
+     "note": "The source's Section 1.2, Theorem 2 says: 'For any q in [0,1], the knockoff+ method satisfies FDR ... <= q', with the threshold given by (eqn:threshplus). Its Step 1 construction and Section 2.1 standing conventions assume the Gram matrix Sigma = X^T X is invertible, the columns are normalized so Sigma_jj = 1, and the natural construction assumes n >= 2p. The Lean statement only imposes the correlation identities in knockGram and quantifies over all n,p, so it omits the invertibility and normalization conventions and also asserts the result for designs outside the stated setting.",
+     "readback": "For all natural numbers n and p, all feature families X and X-prime, coefficients beta and sigma, all s, statistic F and q in [0,1], if s is nonnegative, X-prime has the same Gram matrix as X, the cross-inner-products equal those of X except for the diagonal subtraction s, F depends only on the Gram matrix and feature-response inner products, F changes sign on every swapped subset, and F(X,X-prime) is measurable, then integrating over a standard Gaussian vector z the fraction of selected coordinates with beta_j = 0, divided by max(number selected, 1), is at most q; selection uses the smallest positive absolute statistic t with (1 + number of W_j <= -t) / max(number of W_j >= t, 1) <= q, if such a t exists, and otherwise selects nothing.",
+     "at": "2026-12-31T11:17:56Z",
+     "pair": {
+      "issue": 10825,
+      "at": "2026-12-29T14:47:01Z",
+      "verdict": "ok",
+      "readback": "For every n and p with p < n and 2p <= n, every fixed pair of matrices X and K satisfying invertibility of G = X^T X, G_jj = 1, nonnegative s, 2G - diag(s) positive semidefinite, an orthonormal U orthogonal to X, and the stated C and K construction, and every statistic W that depends only on A^T A and A^T y and flips sign on swapped subsets, for every beta, nonnegative sigma and q in [0,1], if the resulting false-discovery fraction under independent N(0,sigma^2) errors is integrable, then its expectation is at most q; selected indices are those W_j at least the smallest nonzero attainable |W| satisfying (1 + #{W_j <= -t}) / max(#{W_j >= t}, 1) <= q, or none if no such t exists.",
+      "note": "Section 1.2, Definition knockoff+ and (eqn:threshplus) define the +1 numerator and denominator #selected vee 1, and Theorem 2 states the FDR bound for every q in [0,1]. The Lean formulation faithfully includes the standing invertibility and column-normalization requirements, the Section 2.1 knockoff construction with n >= 2p, sufficiency and antisymmetry of the statistic, Gaussian errors, and the exact Kn-ockoff+ threshold. The integrability assumption is only a technical condition ensuring the displayed Bochner integral is well-defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
