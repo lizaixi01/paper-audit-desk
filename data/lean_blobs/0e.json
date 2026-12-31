@@ -7072,7 +7072,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -29220,7 +29220,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50945,6 +50945,21 @@
       }
      }
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "c316a8fec40981e8256e989c6f1f206b0ce1a7b762af2e004f1a5641a8584e88",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "First has `stieltjesR f → (logCompletelyR f ↔ ∃ x : ℝ, 0 < x ∧ f x ≠ 0)` where second has `stieltjesFn f → logCM f`; first also requires `(∀ t, 0 < t → 0 < f t)` in its strict CM-not-logCM witness, while second uses `cmPos f ∧ ¬ logCM f`, and first adds a further `∀ I, IsOpen I → ... logCompleteOnR I f → completeOnR I f` conjunct.",
+      "why": "The paper says `A positive function ... is ... logarithmically completely monotonic` and `A real-valued function ... is ... completely monotonic ... (-1)^k f^(k)(x) >= 0 ... for all k in {0} ∪ N`, while claiming without qualification that logarithmic complete monotonicity `is weaker than the Stieltjes function, but stronger than the complete monotonicity`. Thus it does not add the nonvanishing/positivity exclusions introduced by first; second keeps the unqualified Stieltjes implication and permits the zero function as a complete-monotonic counterexample, even though the resulting printed claims are false or trivial.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A3111s5.claim_1": {
@@ -50995,7 +51010,7 @@
      "at": "2026-12-31T09:11:18Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51052,7 +51067,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51106,7 +51121,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51253,7 +51268,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -51277,7 +51292,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },

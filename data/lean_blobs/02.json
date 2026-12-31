@@ -24140,7 +24140,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55001,6 +55001,21 @@
       }
      }
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "a1512d3380f1a1326499f225a9ac207f3356f5af50bcb69184856f7048b345b9",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A9841.claim_1 concludes `... ∧ Tendsto (deriv (fun t => log (ratioG L a b t))) atTop atTop ∧ (∀ᶠ t in atTop, 0 < t ∧ 0 < deriv ...) ∧ ¬ logCompletelyR (ratioG L a b)`, whereas Audit.A9841s1.claim_1 concludes simply `logCM (fun t => ...)`.",
+      "why": "The printed §2 says the ratio g(t) “is logarithmically completely monotonic function on (0,∞)”, and the printed definition requires `(-1)^k[\\ln f(x)]^{(k)}≥0` for every `k∈ℕ`; the second statement asserts this. The criticism says only that “the proof ... is fatally wrong”, not that the assertion is false, so the first statement’s `¬ logCompletelyR` and extra limit/eventual-positivity assertions exceed what is printed.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A3350s2.claim_1": {
@@ -55077,6 +55092,21 @@
       "model": "deepseek-v4.1-flash",
       "key": "f6f10a41e76253ef8f9a167a60c3627bc98bf106db0e6da5a22d780d139b0a3b",
       "binding": "a0c94dc6ebf2abd0f0e60d1c513af2ff95f89526b8dafa097f346d6bf8575cb3"
+     }
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "386de9aef0d31b596774c5f0b156eb03529190911de51e7da65d6524fcabad8d",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A10082.claim_4 requires `f1.Monic → g1.Monic → g1 ∣ f1 → ...`, while Audit.A10082s4.claim_1 requires only `g ∣ f → f * h = cycle4 r → ...`; the first adds monicity assumptions on f1 and g1 that the second omits.",
+      "why": "The printed Corollary says only `g_1(x)|f_1(x)|(x^r-1)` with `deg(f_1(x))=t_1`, `deg(g_1(x))=t_2`, and defines `h_1=(x^r-1)/f_1`; it does not say that f1 or g1 is monic (the monic convention is imposed only later in Section 4 for F1 and F2). Thus the second statement follows the printed text, while the first adds hypotheses.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
      }
     }
    }
@@ -55171,7 +55201,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55225,7 +55255,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55250,7 +55280,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55269,10 +55299,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "0fe611be1541fe9bab4aad4ec26a12718cb07c45cde0cf62930f505fb6a1cb10",
-     "at": "2026-12-31T06:14:10Z"
+     "at": "2026-12-31T10:47:40Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "d12fc0038d0f3904e14e085c7700300adfca82340ecf5ef639a4e062865142da",
@@ -55325,7 +55355,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55336,7 +55366,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55346,7 +55376,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55370,7 +55400,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55394,7 +55424,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55418,7 +55448,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55442,7 +55472,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55522,7 +55552,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
