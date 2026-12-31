@@ -53732,6 +53732,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "dcf2997d3b0a4ec34c6cd8553e01cfddb3dead9ff925d21736a9c282744d1765",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10874,
+      "at": "2026-12-29T17:30:31Z",
+      "verdict": "problem",
+      "readback": "The Lean proposition says that there exists one positive real constant C, independent of the bandit instance, such that for every n and every vector of n+1 Bernoulli means in [0,1] whose zeroth mean is strictly greater than every other mean, and for every integer T at least 2, the expected cumulative regret of Bernoulli Thompson Sampling after T plays is at most C times the square of the sum of reciprocal squared mean gaps times the natural logarithm of T.",
+      "note": "The printed result is “For the $N$-armed stochastic bandit problem” with rewards having support in [0,1], whereas this Lean statement models only Bernoulli arms, taking each μ_i as a Bernoulli success probability and using Bernoulli TS. It also hoists `∃ C` outside `∀ n μ`, demanding a single constant uniform over all numbers of arms and all mean vectors, and fixes T≥2 instead of following the paper's per-instance eventual big-O convention with an instance-dependent threshold. Thus the mean-gap expression and strict unique optimality match, but the model and quantifier order do not match the printed theorem.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "The Lean proposition says that for every finite number K of arms, every family of probability distributions supported on [0,1], and every arm b whose mean is strictly larger than every other arm's mean, there exist a positive constant C and a natural threshold T0 such that for every T at least T0, the expected regret after T plays of the beta-posterior Thompson algorithm—using Bernoulli thinning of the observed reward when updating the posterior—is at most C times the square of the sum, over all arms other than b, of the reciprocal squared mean gaps, times the natural logarithm of T.",
+     "note": "第二版与原文有出入，需复查两版。The printed result is “For the $N$-armed stochastic bandit problem” with rewards having support in [0,1], whereas this Lean statement models only Bernoulli arms, taking each μ_i as a Bernoulli success probability and using Bernoulli TS. It also hoists `∃ C` outside `∀ n μ`, demanding a single constant uniform over all numbers of arms and all mean vectors, and fixes T≥2 instead of following the paper's per-instance eventual big-O convention with an instance-dependent threshold. Thus the mean-gap expression and strict unique optimality match, but the model and quantifier order do not match the printed theorem.",
+     "pair_key": "dcf2997d3b0a4ec34c6cd8553e01cfddb3dead9ff925d21736a9c282744d1765"
+    }
    }
   },
   "A10684.claim_2": {

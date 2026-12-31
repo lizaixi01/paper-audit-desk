@@ -50650,6 +50650,47 @@
   "A10236.claim_42": {
    "original": "\\begin{equation} \\label{jf1} \\frac{1}{2n}\\sum_{i=1}^n\\left(Y_i-\\bx_i\\t\\bbeta\\right)^2+ \\sum_{j=1}^{d }  w_j^{(k)} |\\beta_j|, \\end{equation} which after adding the constant term $\\sum_{j=1}^{d }p_{\\lambda_j}(|\\hat{\\beta}_j^{(k)} |)$ is a local linear approximation to $\\ell(\\bbeta)$ in (\\ref{111}), where $w_j^{(k)} = |p_{\\lambda_j}'(|\\hat{\\beta}_j^{(k)} |) |$. Problem (\\ref{jf1}) is a convex problem and can be solved by LARS and other algorithm such as those in Friedman {\\em et al.} (2007) and Meier, van der Geer and B\\\"uhlmann (2008). In this sense, the penalized least-squares",
    "plain": "任意实设计和响应、非负坐标权重及任意两个参数向量。n>0，凸组合权重非负且和为一。平方误差除 2n 加权绝对值和。式 (12) 对任意两点满足凸函数不等式。包含零权重，不断言极小点唯一。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The printed source says, immediately after equation (12), that \"Problem (\\ref{jf1}) is a convex problem\". Equation (12) is exactly one half over n times the residual sum of squares plus the weighted L1 term, and absolute values have nonnegative weights. The Lean statement is the standard convex-combination inequality for that objective.",
+     "readback": "For every positive sample size n, design matrix X, response y, and nonnegative coordinate weights w, the weighted least-squares-plus-L1 objective is convex: its value at any convex combination of two coefficient vectors is at most the corresponding convex combination of its two values.",
+     "at": "2026-12-31T13:07:52Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:31Z",
+      "verdict": "ok",
+      "readback": "For every positive n and arbitrary coordinate penalties and previous coefficient vector, the function assigning to β the least-squares loss plus ∑_j |p_j'(|​betaHat_j|)| |β_j| is convex, as expressed by the full convex-combination inequality for parameters t∈[0,1].",
+      "note": "The source defines the LLA weights in (12) as w_j^{(k)}=|p'_{\\lambda_j}(|\\hat β_j^{(k)}|)| and states that the resulting problem is convex. Taking the absolute value of the derivative automatically makes every L1 weight nonnegative. The Lean convex-combination inequality is exactly for this objective.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T13:07:52Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_42",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -50678,6 +50719,47 @@
   "A10236.claim_43": {
    "original": "$p'_\\lambda(\\cdot)$ for some commonly used penalty functions. When the initial value $\\bbeta = 0$, the first step estimator is indeed LASSO so the implementation of SCAD can be regarded as an iteratively reweighted penalized $L_1$-estimator with LASSO as an initial estimator. See Section 6 for further discussion of the",
    "plain": "所有 a>2、逐列正 λ、设计及响应。从全零向量起步，导数按惩罚的非负自变量在零点取右值。逐项代入 (13) 给出的分段表达。第一次 (12) 的整个目标等于以 λ 为权重的 Lasso。允许各列惩罚不同。后续权重按迭代更新。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The printed source states: \"When the initial value β=0, the first step estimator is indeed LASSO\". At zero, the printed SCAD derivative formula (112) gives p'_{λ_i}(0)=λ_i, so the two objective functions in Lean are identical for every coefficient vector. This entails that the first-step minimization problem is precisely the Lasso problem.",
+     "readback": "For positive n, any design and response, any SCAD parameter a>2 and positive coordinate parameters λ_i, the LLA objective obtained by evaluating the SCAD derivative weights at the all-zero coefficient vector equals the Lasso objective whose weights are those λ_i, uniformly over the coefficient vector being optimized.",
+     "at": "2026-12-31T13:07:52Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:32Z",
+      "verdict": "ok",
+      "readback": "For positive n and d, a>2 and λ>0, evaluating the SCAD LLA weights at the zero coefficient vector makes the SCAD LLA objective identical to the Lasso objective with parameter λ for every β, and consequently the sets of minimizers of the two objectives coincide.",
+      "note": "The paper states that at initial value β=0 \"the first step estimator is indeed LASSO\", and in its implementation it uses a common parameter λ_j=λ. The Lean SCAD derivative at zero equals λ, so the weighted objective is λ∑|β_j| plus the same least-squares loss as the Lasso objective. It also explicitly records that minimizers coincide.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T13:07:52Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_43",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

@@ -51359,6 +51359,33 @@
   "A10645.claim_1": {
    "original": "\\begin{theo}\nLet $(r+1)|n$ and {\\color{black}$r\\le n-d$}. \nThen, there exist $(n,r,d,M,\\alpha)$-LRCs with minimum distance \n$$d=n-\\left\\lceil\\frac{M}{\\alpha}\\right\\rceil-\\left\\lceil\\frac{M}{ra}\\right\\rceil+2,$$\nover a sufficiently large finite field.\n\\label{theo:achieve}\n\\end{theo}",
    "plain": "在正整数码参数域，存在达到精确码距的全符号局部修复码。第 801、1321 行 ra 对照第 812 行和定理 1 第 536 行读作 rα。将两项上取整移到等号左侧，避免自然数减法截断。给出充分阈值 |K| > 2^n，采用分组零和构造和有限域上的线性选择。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10645,
+     "verdict": "problem",
+     "note": "The paper states: \"Let (r+1)|n and r≤n-d. Then, there exist (n,r,d,M,α)-LRCs with minimum code distance d=n-⌈M/α⌉-⌈M/ra⌉+2, over a sufficiently large finite field.\" The Lean proposition quietly changes the printed denominator `ra` into α·r, thereby correcting an evident misprint instead of preserving it. It also requires the result for every finite field with cardinality greater than 2^n regardless of α or the other parameters, whereas the paper only calls for a sufficiently large field, whose threshold need not be independent of those parameters.",
+     "readback": "For all natural numbers n, r, α, M, d with n,r,α,M,d positive, r+d≤n, (r+1) dividing n, and d+ceil(M/α)+ceil(M/(αr))=n+2, every finite field K with |K|>2^n admits an encoding of an M-tuple over K into n symbols, each an α-tuple over K, such that the encoding is injective; every output symbol is recoverable from exactly r other output symbols; every subset of more than n−d symbols determines the source; and some subset of exactly n−d symbols does not determine it.",
+     "at": "2026-12-31T13:07:52Z",
+     "pair": {
+      "issue": 10663,
+      "at": "2026-12-28T20:15:32Z",
+      "verdict": "problem",
+      "readback": "For all positive natural n,r,d,M,α satisfying d≥1, d≤n, (r+1) dividing n, r≤n−d, and the integer equality d=n−ceil(M/α)−ceil(M/(rα))+2, there is a natural threshold q₀ such that every finite field F with |F|≥q₀ admits an encoding of an M-tuple over F into n symbols consisting of α field elements each, where every output symbol can be reconstructed from at most r other symbols, every subset of exactly n−d+1 output symbols determines the source, and some subset of exactly n−d output symbols does not.",
+      "note": "The source sentence is: \"Let (r+1)|n and r≤n-d. Then, there exist (n,r,d,M,α)-LRCs with minimum code distance d=n-⌈M/α⌉-⌈M/ra⌉+2, over a sufficiently large finite field.\" This translation correctly handles locality as \"at most r\", the exact n−d+1 and n−d reconstruction conditions, and a parameter-dependent large-field threshold. However, it writes the second denominator as r·α rather than the printed `ra`, so it silently repairs the apparent misprint and fails the as-printed requirement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
