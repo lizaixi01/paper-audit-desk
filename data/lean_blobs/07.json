@@ -51301,6 +51301,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "54d6743ce707a351a22ff38d8726b3504c16263b48422180f7714b4797a1d96a",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 11111,
+      "at": "2026-12-30T02:42:00Z",
+      "verdict": "ok",
+      "readback": "There exist real polynomials p_gamma, p_epsilon and p_delta that are positive at every positive integer d such that, for every d > 0 and every orthonormal d-tuple a in R^d, the feasible ordered objective F_a(U) = sum_i sum_{j != i} sum_k (U(i) dot a_k)^2 (U(j) dot a_k)^2 has exactly 2^d*d! constrained local minima, those minima are precisely all row permutations and sign flips of the family a, and the constrained strict-saddle alternative holds with alpha = 1 and epsilon, gamma, delta equal to the reciprocals of the three positive polynomial values.",
+      "note": "The same printed sentence in Appendix 9.2 says there are exactly 2^d*d! local minima corresponding to permutations and sign flips and that the problem is strict saddle with alpha = 1 and polynomial reciprocal parameters. This translation keeps an arbitrary orthonormal family a and therefore writes the tensor objective directly as T(U_i,U_i,U_j,U_j); the Lagrangian multipliers are twice the row sums because it uses the undivided ordered objective. The positive-polynomial inverses express '1/poly(d)' uniformly in d and in the orthonormal tensor components, so no quantifier or convention is lost.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive integer d, on the feasible set where every row of a d-by-d matrix u has squared norm 1 and whose objective is sum_{i != j} sum_k (u(i,k) u(j,k))^2, every feasible point satisfies at least one of: the scaled constrained-slope bound 2*(10d)^(-6) <= 2*||rowSlope(u)||, existence of a unit tangent vector v with 2*rowForm(u,v) <= -((10d)^(-6))^4/4, or closeness within 2*d*(10d)^(-6) to a constrained local minimum such that every feasible point within twice that radius has 2*rowForm(y,v) >= 1 on every unit tangent vector; moreover the constrained local minima are exactly the signed permutation matrices, and there are 2^d*d! of them.",
+     "note": "Appendix 9.2, Theorem 43 (thm:problem_2_strict_saddle), states: 'Optimization problem (\\ref{eq:hardprob}) has exactly 2^d \\cdot d! local minimum that corresponds to permutation and sign flips of a_i's. Further, it satisfy (\\alpha,\\gamma,\\epsilon,\\delta)-strict saddle for \\alpha = 1 and \\gamma,\\epsilon,\\delta = 1/\\mbox{poly}(d).' The Lean uses the coordinate normalization a_i = e_i described in the same appendix; multiplication by two in the strict-saddle alternatives accounts for the paper's undivided ordered objective versus the half-scaled objective used during the proof. The fixed thresholds are valid polynomial witnesses and match the choices in Appendix 9.2, so the coordinate-normalized statement has the same content.",
+     "pair_key": "54d6743ce707a351a22ff38d8726b3504c16263b48422180f7714b4797a1d96a"
+    }
    }
   },
   "A10907.claim_8": {

@@ -53004,6 +53004,43 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "ai_first": {
+    "key": "58a997776d0775c4decadcf147f74a7897f0c832599788e8618d1146a43b6a76",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10305,
+      "at": "2026-12-30T13:49:07Z",
+      "verdict": "ok",
+      "readback": "For all positive integers k, d, n with d ≥ 2, and every function f from {1, ..., n} into {-1, 1}, if there exist subsets S and T of {1, ..., n}, each consisting of exactly d strictly increasing, pairwise distinct integers whose consecutive differences are at most k, with negative and positive f-weights respectively, then there exists a subset B of {1, ..., n} with the same cardinality d and gap bound k whose f-weight is zero.",
+      "note": "Section 3, Lemma 3.6 reads: “Let $k$, $d$ and $n$ be positive integers such that $d \\ge 2$ … If there are $(k,d)$-blocks $S, T \\subseteq [n]$ … then there is a $(k,d)$-block $B$ with $f(B) = 0$.” This translation uses integer positions [n] and calls `isBoundedGapBlock k d`, so, as in the printed wording, k is the gap bound and d is the block cardinality. The finite-set weight witness also enforces B ⊆ [n], as required for f(B) to be defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all natural numbers k, d, n with k ≥ 1, d ≥ 2 and n ≥ 1, and every integer sequence f on ℕ that takes only the values ±1 at positions 0, ..., n−1, if there exist finite subsets S and T of {0, ..., n−1}, each of cardinality d and with successive selected positions at distance at most k, such that the sum of f over S is negative and the sum over T is positive, then there is such a subset B of cardinality d with gaps at most k and sum zero.",
+     "note": "Section 3, Lemma 3.6 says exactly: “If there are $(k,d)$-blocks $S, T \\subseteq [n]$ such that $f(S) < 0$ and $f(T) > 0$, then there is a $(k,d)$-block $B$ with $f(B) = 0$.” The preceding definition denotes a gap bound d and cardinality k by $(d,k)$, so the printed $(k,d)$ is an apparent transposition; the Lean call `gBlock n k d` therefore treats the variable k as the gap bound and d as the cardinality, preserving that printed order. The use of 0-based positions rather than [n] is only an index translation, and the conclusion is likewise confined to the interval."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10322.claim_1": {
