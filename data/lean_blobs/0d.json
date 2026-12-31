@@ -51240,6 +51240,33 @@
   "A9837.claim_3": {
    "original": "\\le \\frac{\\prod_{k=1}^{\\ell}\\Bigl[\\prod_{i=1}^{m}\\binom{\\sum_{j=1}^{n}\\lambda_{ij}y_k} {\\lambda_{i1}y_k,\\lambda_{i2}y_k,\\dotsc,\\lambda_{im}y_k}\\Bigr]^{\\theta_k}} {\\prod_{i=1}^{m}\\binom{\\sum_{j=1}^{n}\\lambda_{ij}\\sum_{k=1}^{\\ell}\\theta_ky_k} {\\lambda_{i1}\\sum_{k=1}^{\\ell}\\theta_ky_k, \\lambda_{i2}\\sum_{k=1}^{\\ell}\\theta_ky_k\\,\\dotsc, \\lambda_{im}\\sum_{k=1}^{\\ell}\\theta_ky_k}}",
    "plain": "印刷行项按 Gamma 商解释。证明原下标可用恰当且仅当 m≤n，取前 min(m,n) 列作分母。这样 m≤n 时保留原行名单，m>n 时用所有现有列，分子一律使用 n 列。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9837,
+     "verdict": "problem",
+     "note": "The paper's §5 row coefficient explicitly lists λ_{i1},...,λ_{im} while summing over all n columns. The Lean definition printedRows uses firstCols, hence only min(m,n) columns: when m > n it silently truncates the nonexistent λ_{i,m} terms, and it also conjoins an unrelated existence biconditional absent from the paper. For m ≤ n the Gamma-quotient interpretation matches the printed row list.",
+     "readback": "For all positive m, n and p, positive m-by-n matrices L, admissible weights w and positive y, the Lean proposition asserts both that a value-preserving map from Fin m to Fin n exists exactly when m ≤ n, and that the first multinomial inequality holds when each printed row Gamma denominator uses only the first min(m,n) columns, while the column factors use all m entries.",
+     "at": "2026-12-31T16:34:17Z",
+     "pair": {
+      "issue": 9875,
+      "at": "2026-12-26T16:27:03Z",
+      "verdict": "problem",
+      "readback": "For all positive m, n and ell, positive grid entries, admissible weights and positive y, and additionally under the hypothesis m ≤ n, let z be the weighted mean. Then the column Gamma-quotient ratio is at most the weighted geometric mean of the row products whose Gamma denominators use the first m columns, divided by that row product at z.",
+      "note": "Under m ≤ n, the row denominator uses λ_{i1},...,λ_{im} exactly as printed in §5, so its index interpretation is correct. However, the printed setup gives no hypothesis m ≤ n; this translation adds one and therefore omits all cases m > n rather than retaining the printed statement. That restriction is an unannounced change to the statement's range.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",

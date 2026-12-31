@@ -54953,6 +54953,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "ed5a99d2203808f6bc1819fe7ffd0435f454143da496f9788867a638bab59287",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10090,
+      "at": "2026-12-27T07:31:49Z",
+      "verdict": "ok",
+      "readback": "For all natural m,e with m>0 and 1≤e≤3^m−1, if e modulo 3^m−1 is outside the orbit of 1 and the displayed first-m-iterate orbit of e has cardinality m, then for every field K of cardinality 3^m with the induced F_3-algebra and every nonzero primitive (3^m−1)-st root a, the cyclic code whose codewords are divisible by minpoly(a)·minpoly(a^e) has parameters [3^m−1,3^m−1−2m,4] if and only if e is even and the two printed equations have unique solutions x=1 and x=0 respectively.",
+      "note": "Source: Section 2, paragraph and Lemma 2.5 (l13), in particular “for any integer e with 1≤e≤3^m−1” and “Let e∉C_1 and |C_e|=m”. This translation retains the printed endpoint and interprets it modulo 3^m−1, while also preserving Q1, Q2 and Q3.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all natural numbers m and e with m>0, 1≤e≤3^m−2, if e is not congruent modulo 3^m−1 to any 3-power multiple of 1 and its 3-cyclotomic orbit has exact size m, then for every field F of cardinality 3^m and every generator α of F^×, the ternary linear code defined by vanishing at α and α^e has parameters [3^m−1,3^m−1−2m,4] if and only if e is even, (x+1)^e+x^e+1=0 has x=1 as its unique solution, and (x+1)^e−x^e−1=0 has x=0 as its unique solution.",
+     "note": "Source: Section 2, paragraph immediately before Lemma 2.5 (label l13), which says: “And for any integer e with 1≤e≤3^m−1, Ding and Helleseth gave…” The Lean statement silently narrows this to e≤3^m−2, excluding the printed endpoint 3^m−1, although the subsequent hypothesis e∉C_1 and |C_e|=m is stated with that printed range.",
+     "pair_key": "ed5a99d2203808f6bc1819fe7ffd0435f454143da496f9788867a638bab59287"
+    }
    }
   },
   "A3837s19.claim_1": {
@@ -55691,6 +55727,47 @@
   "A10265.claim_20": {
    "original": "This equation is separable and can be integrated to yield \\beq t = \\tau \\int_{u_0}^{u_f} \\frac{du}{2u(s-u)}=\\frac{\\tau}{2s}\\ln \\frac{u_f(s-u_0)}{u_0(s-u_f)}. \\label{u_int} \\eeq Here $t$ is the time it takes for $u$ to travel from $u_0$ to $u_f$. If we assume a small initial condition $u_0=\\epsilon$, and ask when $u_f$ is within $\\epsilon$ of the fixed point $s$, i.e.~$u_f=s-\\epsilon$, then the learning timescale in the limit $\\epsilon\\rightarrow 0$ is $t = \\tau/s\\ln\\left(s/\\epsilon\\right)=O(\\tau/s)$ (with a weak logarithmic dependence on the cutoff). This yields a key result: the timescale of learning of each input-output mode $\\alpha$ of the correlation matrix $\\sio$ is inversely proportional to the correlation strength $s_\\alpha$ of the mode. Thus the stronger an input-output relationship, the quicker it is learned.",
    "plain": "任意正 τ 和初末值 x、y。0<x<y<s。对 1/(2u(s−u)) 从 x 积至 y 并乘 τ。积分等于 τ/(2s) 乘 log(y(s−x)/(x(s−y))) 且式 (12) 在此时取 y。分母、对数真数在积分区间严格为正。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "The integral and logarithmic expression are exactly the printed integrated learning-time formula (11) on PDF p. 6. The additional assertion that the explicit trajectory reaches y at this time is a direct inverse of the same integrated relation and introduces no discrepancy.",
+     "readback": "For τ>0 and 0<x<y<s, τ times the oriented integral of 1/[2u(s−u)] from x to y equals τ/(2s) times the stated logarithm, and the explicit trajectory starting from x reaches the value y at exactly that time.",
+     "at": "2026-12-31T16:34:16Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T05:32:25Z",
+      "verdict": "ok",
+      "readback": "For a positive learning rate, let τ be its reciprocal; then for any positive s and any u0,uf strictly between 0 and s, τ times the oriented integral of 1/[2u(s−u)] from u0 to uf equals τ/(2s) log[uf(s−u0)/(u0(s−uf))].",
+      "note": "This states equation (11) of PDF p. 6 with τ expressed as the reciprocal of the learning rate. All endpoints stay strictly inside (0,s), so the integral avoids the poles at 0 and s; the omission of an ordering constraint is harmless because the oriented-integral identity also holds when uf≤u0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T16:34:16Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55719,6 +55796,47 @@
   "A10265.claim_22": {
    "original": "We can also find the entire time course of learning by inverting \\req{u_int} to obtain \\beq u_f(t)=\\frac{se^{2st/\\tau}}{e^{2st/\\tau}-1+s/u_0}. \\label{u_soln} \\eeq This time course describes the temporal evolution of the product of the magnitudes of all weights from an input mode (with correlation strength $s$) into the hidden layers, and from the hidden layers to the same output mode. If this product starts at a small value $u_0 < s$, then it displays a sigmoidal rise which asymptotes to $s$ as $t\\rightarrow\\infty$. This sigmoid can exhibit sharp transitions from a state of no learning to full learning.   This analytical sigmoid learning curve is shown in Fig. \\ref{mode_streng_traj} to yield a reasonable approximation to learning curves in linear networks that start from random initial conditions that are not on the orthogonal, decoupled invariant manifold--and that therefore exhibit competitive dynamics between connectivity modes--as well as in nonlinear networks solving the same task. We note that though the nonlinear networks behaved similarly to the linear case for this particular task, this is likely to be problem dependent.",
    "plain": "任意 τ>0，初值 x 在 (0,s)。所有 t≥0 及 t 趋正无穷。式 (12) 为 s exp(2st/τ)/(exp(2st/τ)−1+s/x)。初始为 x，满足式 (10)，严格递增保持在 (0,s) 且趋于 s。分母恒正，极限不代表有限时间达到。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "The formula is equation (12) of PDF p. 6, and the paper immediately states that for u0<s it rises sigmoidally and asymptotes to s as t→∞. Positivity and the denominator cause no division-by-zero problem for t≥0 because exp(2st/τ)≥1 and s/x>0.",
+     "readback": "For τ>0 and 0<x<s, the function U(t)=s exp(2st/τ)/(exp(2st/τ)−1+s/x) starts at x, remains strictly between 0 and s for all t≥0, solves dU/dt=2U(s−U)/τ, is strictly increasing on [0,∞), and tends to s as t→∞.",
+     "at": "2026-12-31T16:34:16Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T05:32:25Z",
+      "verdict": "ok",
+      "readback": "In the whitened-input setting and for a positive singular strength s, positive learning rate, and 0<u0<s, letting τ be the reciprocal learning rate, the printed trajectory formula starts at u0, solves the product ODE for t≥0, lies in (0,s), is strictly increasing, and converges to s as t→∞.",
+      "note": "This again writes equation (12) and the accompanying saturation statement from PDF p. 6, with τ represented through the positive learning rate. The structural matrix hypotheses are satisfiable and simply situate s as a positive singular-mode strength of the whitened task.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T16:34:16Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

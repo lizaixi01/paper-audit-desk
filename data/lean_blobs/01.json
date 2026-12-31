@@ -52344,6 +52344,47 @@
   "A10265.claim_21": {
    "original": "Here $t$ is the time it takes for $u$ to travel from $u_0$ to $u_f$. If we assume a small initial condition $u_0=\\epsilon$, and ask when $u_f$ is within $\\epsilon$ of the fixed point $s$, i.e.~$u_f=s-\\epsilon$, then the learning timescale in the limit $\\epsilon\\rightarrow 0$ is $t = \\tau/s\\ln\\left(s/\\epsilon\\right)=O(\\tau/s)$ (with a weak logarithmic dependence on the cutoff). This yields a key result: the timescale of learning of each input-output mode $\\alpha$ of the correlation matrix $\\sio$ is inversely proportional to the correlation strength $s_\\alpha$ of the mode. Thus the stronger an input-output relationship, the quicker it is learned.",
    "plain": "任意 τ、s>0，对每个更强模式 r>s。ε 从右趋零，比较时两模式取同一 ε。取始末 ε 与 s−ε 代入式 (11)。与 (τ/s)log(s/ε) 之比趋 1，较强模式最终更快，且存在 C、正阈值给出含对数的上界。保留原段说明的弱对数依赖，未声称有独立于截止的常数界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "The paper states on PDF p. 6 that with u0=ε and uf=s−ε the small-ε learning time is τ/s log(s/ε), with weak logarithmic dependence on the cutoff, and that stronger modes are learned faster. The ratio limit, eventual strict ordering for r>s, and small-ε bound faithfully express those printed conclusions.",
+     "readback": "For τ>0 and s>0, the learning time T_s(ε) from ε to s−ε satisfies T_s(ε)/[(τ/s)log(s/ε)]→1 as ε→0+; for any r>s, T_r(ε)<T_s(ε) eventually; and T_s(ε) is bounded for sufficiently small ε by a constant times (τ/s)log(s/ε).",
+     "at": "2026-12-31T16:34:16Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T06:56:53Z",
+      "verdict": "ok",
+      "readback": "In the whitened-input three-layer setting with ordered singular values, every active positive singular strength satisfies the same small-cutoff ratio limit to 1; moreover, whenever 0<sβ<sα, for all sufficiently small ε the cutoff learning time for sα is strictly less than that for sβ, and their ratio tends to sβ/sα.",
+      "note": "The paper's PDF p. 6 statement gives the small-cutoff scaling τ/s log(s/ε) and says the learning timescale is inversely proportional to singular-mode strength. The Lean version supplies the paper's whitened-input and ordered-SVD context, excludes zero strengths, and the ratio limit sβ/sα is the direct expression of inverse proportionality.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T16:34:16Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
