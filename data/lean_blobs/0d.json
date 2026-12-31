@@ -52216,6 +52216,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "433b730d69eb9380061928c805cfb489e9854eece309703eeb7d55510db03c88",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "They differ in several quantifiers and clauses: claim_6 has `(∀ i, 0 < g i)`, `(∀ i, l i ≠ 0 → Real.log (1 + z i) - z i / (1 + z i) = (μ / l i) * Real.log 2)`, `0 < 1 + z i`, and makes the displayed allocation formula conditional via `((∀ i, z i ≠ 0) → (1 + ∑ i, g i / z i) ≠ 0 → s.1 = ...)`; claim_1 instead has `(∀ i, 0 ≤ g i)`, `(∀ i, w i ≠ 0 ∧ Real.log (1 + z i) - z i / (1 + z i) = μ / w i * Real.log 2)`, `(∀ i, 0 < z i)`, and unconditionally uses `let D := 1 + ∑ j, g j / z j; let d := 1 / D; let u := fun i => (g i / z i) / D`.",
+      "why": "The paper states “Given λ ≥ 0” and then gives the unconditional equation for every i, “ln(1+z_i) − z_i/(1+z_i) = μ*/λ_i ln 2”, with τ_i* = (γ_i/z_i*)/(...) and defines z_i = γ_i τ0*/τ_i*, so the λ_i denominator requires λ_i ≠ 0 rather than a vacuous implication, z_i is positive, and the allocation formula is not conditional; also γ_i is not assumed strictly positive. The second Lean statement preserves those printed features, while the first silently makes the equation and formula conditional and adds strict positivity of g.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10265s41.claim_1": {
