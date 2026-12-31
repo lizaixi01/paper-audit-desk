@@ -17343,7 +17343,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 524 peer: error code: 524"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -55108,7 +55108,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55140,14 +55140,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "197499fc02d5989ee059e606d9f71edc20df3ff7fd1df9b8b3b872862e25ab3f",
-     "at": "2026-12-31T14:27:09Z"
+     "at": "2026-12-31T18:37:43Z"
     },
     "lsp_stuck": {
      "key": "3d47136a7a8197dfd30e6bfc67bc687a61f0a0c0ebf31328cfff81d66b1cae60",
-     "at": "2026-12-31T14:27:08Z"
+     "at": "2026-12-31T18:37:41Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 32s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55221,7 +55221,7 @@
      "at": "2026-12-31T15:46:07Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55259,7 +55259,7 @@
      "at": "2026-12-31T14:56:17Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -55319,7 +55319,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55918,6 +55918,21 @@
      "readback": "For every K, antenna-count functions M,N, stream allocation d, and complex channel family H whose (k,j) block is N k by M j, assuming d k ≤ min(M k,N k), Lean says both that for all filter families V of size M k by d k and U of size N k by d k, alignment with V,U on H is equivalent to alignment with U,V on the reciprocal channel with blocks H†, and that an aligned pair exists for H iff one exists for H†; alignment includes orthonormal columns of both filters, zero effective cross channels for j≠k, and full rank d k on each direct effective channel.",
      "note": "In Section 4.2, 'Reciprocity of Alignment', the paper says: 'if the degrees of freedom allocation ... is feasible on the original interference network then it is also feasible on the reciprocal network (and vice versa)' and that reciprocal alignment is achieved by swapping the transmit and receive filters. Lean encodes both the feasibility equivalence and the pointwise swapped-filter equivalence, with the standing bound d ≤ min(M,N). However, the immediately preceding printed reciprocal feasibility display repeats Ubar†Ubar = I twice and imposes no orthonormality condition on Vbar; Lean silently supplies Vbar†Vbar = I, so it corrects an evident misprint rather than preserving it.",
      "pair_key": "d73dc33d35f56740d7b17cf400cc7eba7325da9988f006d4dc3a96e534e10eea"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "71435de4c9c1a1c2f75949a97cbbcd004271b3e9273240d3e9fe92c604790600",
+     "vote": {
+      "equivalent": true,
+      "matches": "neither",
+      "difference": "",
+      "why": "The printed reciprocal conditions repeat \\overleftarrow{\\mathbf U}^{[k]\\dagger}\\overleftarrow{\\mathbf U}^{[k]}=\\mathbf I_{d^{[k]}} on both lines, omitting orthonormality of the reciprocal transmit filter; both Lean versions instead apply their symmetric aligned/alignmentFeasible predicate to the reciprocal channel, requiring both V†V=I and U†U=I, so both silently repair the misprint. They are nevertheless equivalent because swapped alignment differs only by conjugate transpose and rank invariance, with the first statement's extra pointwise biconditional holding automatically.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },

@@ -53527,7 +53527,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53606,7 +53606,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 24s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53617,7 +53617,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：The read operation timed out"
     ]
    }
   },
@@ -53627,7 +53627,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -54313,6 +54313,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "7addb23d68a2ef5ddbdce823b17edca20b49a05532b3af316e83baf06efa3aaf"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "7d04a73ea30341f43d63da55f8555cfd9de9c9438414a5be619258c2e77667df",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "First requires `0 < T.card → T.card < n` and `0 < lam`; second has only `(active b).card < n` (no positivity requirement on the support size) and `0 ≤ pen`.",
+      "why": "The printed definition says only that `T = supp(\\beta_0)` `has s<n elements`, and the paper explicitly allows `\\beta_0=0`; it never adds `s>0`. The theorem likewise states only that `\\lambda` obeys the growth restriction and that `\\lambda \\geq c\\Lambda`, without `0<\\lambda`, so the second version's weaker conditions follow the printed text whereas the first adds degenerate-case exclusions.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    },
    "ai_first": {
     "key": "7e3aeda2f84fabf1f9ef51c897d7ade49a5359fb2c20bfee83134811c793234d",
