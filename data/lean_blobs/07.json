@@ -5381,6 +5381,39 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In ksconclusion.tex (PDF p. 17), the prose equating the constant coefficient with the mixed discriminant omits the sign: the paper's own displayed expansion gives (-1)^d D(A_1,...,A_d), and the Lean counterexample d=1, A_1=1 gives -1 rather than 1. Adding the factor (-1)^d repairs the printed claim exactly. This is a sign slip and does not affect the main theorem (Theorem 1.4).",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2015.182.1.8",
+      "venue": "Annals of Mathematics",
+      "year": 2015,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T20:19:00Z",
+    "passed": false
    }
   },
   "A2573.claim_4": {
@@ -51330,6 +51363,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "5bd37d0104051c6d4f219e3dc4455d35fca3dd1ca364fd9e5961be32c246320e",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T14:45:00Z",
+      "verdict": "problem",
+      "readback": "For every finite CMDP, policy set, positive δ, old and new stationary policies, if the old policy is in the policy set and the new policy maximizes the surrogate reward over policies in that set satisfying the surrogate cost constraints and average KL bound δ, then every true constraint return of the new policy is at most its limit plus sqrt(2δ) γ ε/(1-γ)^2, where ε is the supremum over states of the absolute expected old-policy cost advantage under the new policy.",
+      "note": "The bound and ε match Proposition 2 on PDF p. 5, including the squared denominator and the maximization defining (cpo). The difficulty is `actionKL`: Mathlib evaluates `x / 0 = 0` and `Real.log 0 = 0`, so if the old policy assigns probability zero to an action and the new policy assigns it positive probability, the Lean KL contribution is 0 instead of +∞. Thus `relatedByCPO` can admit policies that the paper's finite KL constraint excludes, and the standard support convention for KL has been lost.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite-state, finite-action discounted MDP, whenever the old policy P has an exact reward value function v and exact cost value functions u_i, the old policy belongs to the allowed set, and the new policy Q maximizes the on-distribution advantage over every allowed policy satisfying the surrogate cost bounds and average KL bound z, then for every constraint i and every real e that is the maximum over states of the absolute value of Q's expected Bellman residual for C_i against u_i, the true C_i-return of Q is at most d_i plus sqrt(2z) times gamma times e divided by (1 - gamma)^2.",
+     "note": "第二版与原文有出入，需复查两版。The bound and ε match Proposition 2 on PDF p. 5, including the squared denominator and the maximization defining (cpo). The difficulty is `actionKL`: Mathlib evaluates `x / 0 = 0` and `Real.log 0 = 0`, so if the old policy assigns probability zero to an action and the new policy assigns it positive probability, the Lean KL contribution is 0 instead of +∞. Thus `relatedByCPO` can admit policies that the paper's finite KL constraint excludes, and the standard support convention for KL has been lost.",
+     "pair_key": "5bd37d0104051c6d4f219e3dc4455d35fca3dd1ca364fd9e5961be32c246320e"
+    }
    }
   },
   "A10246.claim_24": {

@@ -55673,6 +55673,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "be9c0d31921a38fc5e73bec885cfeaffa82ef98eb27aa60d05ef8c9076aa55a9",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T15:32:23Z",
+      "verdict": "problem",
+      "readback": "For every object consisting of a policy type, a constraint-return function J_C, and a limit d, and for every sequence of dual values ν, learning rates α, and policies π, every natural number k, the Lean proposition asserts that ν(k+1) equals max(ν(k) + α(k) * (J_C(π(k)) - d), 0).",
+      "note": "The copied formula matches equation (pdodual)/(16), located in Connections to Prior Work and repeated in the PDO implementation appendix, including the projection onto [0,∞). However, the printed equation is a recursive specification of ν, whereas the Lean claim universally quantifies over an arbitrary already-given sequence ν without assuming it obeys the recurrence. Consequently it wrongly asserts that every dual sequence satisfies the update.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every real number d and a, and every sequence of real numbers rate, cost, and t, if rate(k) = a for all natural numbers k, then the recurrence t(k+1) = max(t(k) + rate(k) * (cost(k) - d), 0) holds for every k if and only if the corresponding recurrence with constant coefficient a holds for every k.",
+     "note": "The source at Connections to Prior Work, equation (pdodual)/(16), states the update `ν_{k+1} = (ν_k + α_k (J_C(π_k) - d))_+`. The Lean proposition does not assert this update at all; it only states the tautological equivalence between two recurrences after assuming that the learning rate is pointwise constant. It thereby silently specializes the printed α_k to a constant and replaces the defining equation by an iff statement.",
+     "pair_key": "be9c0d31921a38fc5e73bec885cfeaffa82ef98eb27aa60d05ef8c9076aa55a9"
+    }
    }
   },
   "A10265.claim_2": {
