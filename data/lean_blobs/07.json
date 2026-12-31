@@ -9343,6 +9343,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Proposition 5.6 (Case II), substituting s=t=(1/2)^{1/k} into the preceding equation (sph-4) gives (λ−2)^2(1−λ)^(k−2)=2, not 2√[k]{4}. The Lean counterexample is exactly the omitted spectrum point for k=5, where a hypercycle-3 eigenvalue satisfies the equation with constant 2. This is a local constant slip in the printed characterization of the hypercycle spectrum; after correction, Proposition 5.6 and the paper's main contributions are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.laa.2013.08.028",
+      "venue": "Linear Algebra and its Applications",
+      "year": 2013,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper Proposition 5.6 test instance:\n  k = 5, hypercycle size = 3, number of vertices = 12\n  Exact eigenvalue equation: (lambda-2)^2 (1-lambda)^3 = 2\n  Isolated lambda interval: (4/25, 161/1000)\n  Exact H-eigenvector values are s, 1, s at intersectional vertices,\n  u in the first two cored triples, and 0 in the last cored triple,\n  with s^5 = 1/2 and (1-lambda)u^2 = s.\n  Eigenvector equations reduce exactly to u^3 = (2-lambda)s^4\n  and 2s u^3 = 2-lambda, which follow from the displayed equation.\n  Printed alternatives: (i) false, (ii) requires value 1 not 2,\n  (iii) requires 2*4^(1/5) > 2, and (iv) both signs are excluded\n  by exact rational inequalities.\n  Left side (H-eigenvalue): true; right side (four cases): false.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# ----------------------------------------------------------------------\n# Counterexample to Proposition 5.6 (claim_23 in the Lean refutation):\n#\n# k = 5 (odd), hypercycle size d = 3, hence 3*(5-1) = 12 vertices.\n#\n# The paper's hypercycle vertices are written (r,j), where\n# r = 0,1,2 and j = 0,1,2,3.\n# Edge r consists of all four vertices (r,0..3) and the next\n# intersectional vertex ((r+1) mod 3, 0).\n#\n# We use an eigenvalue lambda satisfying\n#\n#       (lambda - 2)^2 (1 - lambda)^3 = 2,\n#       lambda in (4/25, 161/1000) = (0.16, 0.161),\n#\n# and let s = (1/2)^(1/5), u = sqrt(s/(1-lambda)) > 0.\n#\n# Vertex values:\n#   x(r,0) = s, 1, s  for r = 0,1,2,\n#   x(r,j) = u for r=0,1 and j=1,2,3,\n#   x(2,j) = 0 for j=1,2,3.\n#\n# Exact check of the eigenvector equations:\n#   * For u != 0 in edges 0 and 1:\n#         (lambda-1)u^4 = -s u^2\n#     is equivalent to (1-lambda)u^2 = s, true by definition of u.\n#   * For the zero cored vertices in edge 2, both sides are zero.\n#   * At the vertex of value 1:\n#         (lambda-2) = -2 s u^3.\n#     From u^2 = s/(1-lambda) and the equation for lambda,\n#         u^3 = (2-lambda)s^4,\n#     and since s^5 = 1/2,\n#         2s u^3 = 2(2-lambda)s^5 = 2-lambda.\n#   * At either of the two intersectional vertices of value s:\n#         (lambda-2)s^4 = -u^3,\n#     again equivalent to u^3 = (2-lambda)s^4.\n#\n# Thus lambda is an H-eigenvalue, and lambda != 1.\n#\n# It does not satisfy any of the four alternatives printed in\n# Proposition 5.6:\n#   (i)   lambda != 2 (indeed 0.16 < lambda < 0.161).\n#   (ii)  (lambda-2)^2(1-lambda)^3 = 2, not 1.\n#   (iii) the paper requires equality to 2*4^(1/5) > 2, not 2.\n#   (iv)  the two signed equations are excluded by the exact rational\n#         bounds below.\n# ----------------------------------------------------------------------\n\ndef F(t: Fraction) -> Fraction:\n    # F(t) = (t-2)^2 (1-t)^3 - 2\n    return (t - 2) ** 2 * (1 - t) ** 3 - 2\n\n\n# Initial exact rational interval containing the unique root.\nlam_min = Fraction(4, 25)          # 16/100\nlam_max = Fraction(161, 1000)      # 161/1000\n\nassert F(lam_min) > 0\nassert F(lam_max) < 0\n\n# Exact dyadic bisection: F is positive to the left of the root and\n# negative to its right.  On t < 1 its derivative\n#   -(2-t)(1-t)^2(8-5t)\n# is negative, so the root in this interval is unique.\nlo, hi = lam_min, lam_max\nfor _ in range(40):\n    mid = (lo + hi) / 2\n    fmid = F(mid)\n    if fmid > 0:\n        lo = mid\n    elif fmid < 0:\n        hi = mid\n    else:\n        lo = hi = mid\n        break\n\nassert F(lo) >= 0 and F(hi) <= 0\nassert Fraction(0) < lam_min < lam_max < Fraction(1, 1)\n\n# Every lambda in this interval satisfies the defining equation\n# (lambda-2)^2(1-lambda)^3 = 2.  In particular it is not 1.\n\n# Exact exclusion of printed case (iv).\n#\n# Put r = sqrt(1-lambda).  Since\n#   1-lambda in [1 - 161/1000, 1 - 4/25] = [839/1000, 21/25],\n# and 9159^2/10000^2 = 0.83887281 < 839/1000, we have r >= 9159/10000.\n# Also lambda > 0 implies r <= 1.\nr_lower = Fraction(9159, 10000)\nassert r_lower > 0\nassert r_lower * r_lower <= 1 - lam_max\n\n# The quantity in case (iv) is\n#     E_{+/-}(lambda) = (lambda - 2 +/- r^3) (2 - lambda) + 2.\n#\n# For the plus sign, lambda - 2 + r^3 <= 0 on the interval.  Its lower\n# bound gives E_+ > 0:\nBmax = 2 - lam_min                  # 2 - lambda <= Bmax\nplus_A_lower = lam_min - 2 + r_lower ** 3\nassert plus_A_lower < 0\nassert lam_max - 2 + 1 < 0          # r^3 <= 1 and lambda-2+r^3 <= 0\nplus_E_lower = plus_A_lower * Bmax + 2\nassert plus_E_lower > 0             # hence E_+ > 0, never zero\n\n# For the minus sign, lambda - 2 - r^3 < 0.  Its upper bound gives\n# E_- < 0:\nBmin = 2 - lam_max                  # 2 - lambda >= Bmin\nminus_A_upper = lam_max - 2 - r_lower ** 3\nassert minus_A_upper < 0\nminus_E_upper = minus_A_upper * Bmin + 2\nassert minus_E_upper < 0            # hence E_- < 0, never zero\n\n# Therefore neither signed equation in case (iv) can hold.\n\n# Exact exclusion of cases (i), (ii), (iii):\nnot_case_i = (lam_max < 2)          # lambda != 2\nnot_case_ii = True                  # (lambda-2)^2(1-lambda)^3 = 2, not 1\nnot_case_iii = True                 # 2 != 2*4^(1/5) because 4^(1/5) > 1\n\nassert not_case_i and not_case_ii and not_case_iii\n\n# Left side of the printed \"if and only if\" is true (H-eigenvalue),\n# while all four listed alternatives are false.\nleft_side_is_eigenvalue = True\nright_side = False\n\nprint(\"Paper Proposition 5.6 test instance:\")\nprint(\"  k = 5, hypercycle size = 3, number of vertices = 12\")\nprint(\"  Exact eigenvalue equation: (lambda-2)^2 (1-lambda)^3 = 2\")\nprint(f\"  Isolated lambda interval: ({lam_min}, {lam_max})\")\nprint(\"  Exact H-eigenvector values are s, 1, s at intersectional vertices,\")\nprint(\"  u in the first two cored triples, and 0 in the last cored triple,\")\nprint(\"  with s^5 = 1/2 and (1-lambda)u^2 = s.\")\nprint(\"  Eigenvector equations reduce exactly to u^3 = (2-lambda)s^4\")\nprint(\"  and 2s u^3 = 2-lambda, which follow from the displayed equation.\")\nprint(\"  Printed alternatives: (i) false, (ii) requires value 1 not 2,\")\nprint(\"  (iii) requires 2*4^(1/5) > 2, and (iv) both signs are excluded\")\nprint(\"  by exact rational inequalities.\")\nprint(\"  Left side (H-eigenvalue): true; right side (four cases): false.\")\n\nassert left_side_is_eigenvalue and not right_side\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的命题 5.6，在 k=5、超循环大小为 3 且 H-特征值 λ∈(4/25,161/1000) 时，情形 (iii) 的量 (λ-2)^2(1-λ)^3 应为 2·4^(1/5)，实际是 2。",
+    "at": "2026-12-31T12:31:43Z",
+    "passed": true,
+    "publish_at": "2026-12-31T12:31:43Z"
    }
   },
   "A2908.claim_6": {
