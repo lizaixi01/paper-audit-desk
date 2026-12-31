@@ -53603,6 +53603,47 @@
   "A11238.claim_2": {
    "original": "\\begin{corollary} \\label{cor:upper_bound}\nThe downlink upper capacity bound in  \\eqref{eq:downlink_capacity_upper2} has the following asymptotic properties:\n\\begin{align}\n\\lim_{p^{\\mathrm{BS}} \\rightarrow \\infty} {\\tt C}^{\\mathrm{DL}}_{\\mathrm{upper}} &= \\frac{  T^{\\mathrm{DL}}_{\\mathrm{data}}   }{ T_{\\mathrm{coher}} } \\log_2\\left( 1 + \\frac{N}{\\kappa_t^{\\mathrm{BS}} +\\kappa_r^{\\mathrm{UE}} N} \\right) \\label{eq:upper-asymptotics-q}\\\\\n\\lim_{N \\rightarrow \\infty } {\\tt C}^{\\mathrm{DL}}_{\\mathrm{upper}} &= \\frac{  T^{\\mathrm{DL}}_{\\mathrm{data}}   }{ T_{\\mathrm{coher}} } \\log_2\\left( 1 + \\frac{1}{\\kappa_r^{\\mathrm{UE}}} \\right) \\label{eq:upper-asymptotics-N}.\n\\end{align}\n\\end{corollary}",
    "plain": "下行显式容量上界的两个极限。固定阵列令功率趋于无穷，另在固定正功率下令天线数趋于无穷。使用原文的谱范数与迹假设所蕴含的对角条件，另列理想硬件和零时隙边界。未把上界当作实际容量。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11238,
+     "verdict": "ok",
+     "note": "Section V, Corollary 2 states that the downlink upper bound has limits T_data^DL/T_coher · log₂(1+N/(κ_t^BS+κ_r^UE N)) as p^BS→∞ and T_data^DL/T_coher · log₂(1+1/κ_r^UE) as N→∞. The Lean E1 expression is exactly the printed G^DL, including the exponential factor and denominator. The additional endpoint divisions are handled by zero or atTop conventions rather than by silently replacing +∞ with Lean's 1/0=0.",
+     "readback": "For every nonnegative κ_t^BS, κ_r^UE, σ_UE² and time fraction τ, provided κ_t^BS>0 or σ_UE²>0, the downlink upper-bound expression τ log₂(1 + G/(1+κ_r^UE G)) has, first, for every N>0 and positive diagonal gains r_i, a p→∞ limit equal to τ log₂(1+N/(κ_t^BS+κ_r^UE N)) (with the zero-parameter treatments 0 or +∞), and second, for every sequence of positive uniformly bounded diagonal gains whose trace grows at least linearly, an N→∞ limit equal to τ log₂(1+1/κ_r^UE), with κ_r^UE=0 interpreted as unbounded growth.",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 11253,
+      "at": "2026-12-30T09:58:27Z",
+      "verdict": "ok",
+      "readback": "For any positive coherence period T partitioned into nonnegative integer uplink/downlink pilot and data counts, and any κ_t^BS>0, κ_r^UE≥0, and σ_UE²>0, the downlink rate τ log₂(1+G/(1+κ_r^UE G)) with τ=T_data^DL/T tends as p→∞, for every positive N and every positive diagonal profile, to τ log₂(1+N/(κ_t^BS+κ_r^UE N)); when κ_r^UE>0, it tends as N→∞, for every positive uniformly bounded profile with trace at least cN eventually, to τ log₂(1+1/κ_r^UE).",
+      "note": "This second translation directly expresses the two limits in Section V, Corollary 2, using the printed T_data^DL/T_coher factor and the printed E1 formula for G^DL. The positivity conditions on κ_t^BS and σ_UE² ensure that the displayed integral and denominator are well-defined, while the second limit is stated only where 1/κ_r^UE is finite. The asymptotic growth profile matches the paper's positive diagonals, uniformly bounded covariance norm, and linear trace assumptions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11238,
+    "at": "2026-12-31T11:54:49Z",
+    "module": "Audit.A11238",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

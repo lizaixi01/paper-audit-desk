@@ -52516,6 +52516,33 @@
   "A10732.claim_1": {
    "original": "\\begin{corollary}\n\\label{cor:weight_conf_cs}\nAssume data from the model \\eqref{eq:cov_shift}.  Assume that\n\\smash{$\\widetilde{P}_X$} is absolutely continuous with respect to $P_X$, and \ndenote \\smash{$w=\\d \\widetilde{P}_X/\\d P_X$}.  For any score function $\\score$, \nand any $\\alpha \\in (0,1)$, define for $x \\in \\R^d$,\n\\begin{equation}\n\\label{eq:weight_conf_cs}\n\\widehat{C}_n(x) = \\bigg\\{ y \\in \\R: V_{n+1}^{(x,y)} \\leq \\quant\\bigg(1-\\alpha;\n\\, \\sum_{i=1}^n p^w_i(x) \\delta_{V_i^{(x,y)}} + p^w_{n+1}(x) \\delta_\\infty\n\\bigg) \\bigg\\}, \n\\end{equation}\nwhere \\smash{$V_i^{(x,y)}$}, $i=1,\\ldots,n+1$ are as in \\eqref{eq:scores}, \nand $p_i^w(x)$, $i=1,\\ldots,n+1$ are as in \\eqref{eq:weight_prob_cs}. \nThen \\smash{$\\widehat{C}_n$} satisfies \n$$\n\\P\\Big\\{ Y_{n+1} \\in \\widehat{C}_n(X_{n+1}) \\Big\\} \\geq 1-\\alpha. \n$$\n\\end{corollary}",
    "plain": "训练与测试使用同一响应核，训练样本独立同分布，独立测试协变量分布绝对连续。在真实似然比加权、将测试质量放在正无穷时，任意满足可测性的多重集评分给出的预测集覆盖率至少为 1−α。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10732,
+     "verdict": "problem",
+     "note": "Corollary 1 says, ‘Assume that \\widetilde{P}_X is absolutely continuous with respect to P_X, and denote w=d\\widetilde{P}_X/d P_X’, within the model where the covariate is in R^d. The Lean statement instead quantifies over every measurable type X and every Markov kernel X→R, so it is strictly stronger in its covariate space and does not reproduce the printed range of types. Its weighted-quantile and boundary handling are otherwise faithful, including treating the test weight as an atom at ∞ and reindexing the n+1 printed observations as Fin n with a distinguished test index.",
+     "readback": "For every measurable covariate space X, every total sample size n with a distinguished index t, probability measures P and Q on X with Q absolutely continuous with respect to P, a Markov kernel K from X to R, a measurable score function S, and α in (0,1), the independent product law draws coordinate t from Q and the other coordinates from P, with responses conditionally sampled through K; the probability that the response at coordinate t lies in the leave-one-out conformal set whose normalized weights are based on the real Radon–Nikodym derivative of Q with respect to P is at least 1−α.",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 10738,
+      "at": "2026-12-29T10:27:59Z",
+      "verdict": "ok",
+      "readback": "For every n and d, every probability measure P on (R^d×R), every measurable nonnegative weight w on R^d such that Q = P.withDensity(w(X)) is a probability measure, every score S and α∈(0,1), under the product law with the first n observations drawn from P and the final observation from Q, and assuming the band-failure set is null-measurable, the probability is at least 1−α that the total weight W is positive and the weighted sum of training scores strictly below the test score, divided by W, is less than 1−α.",
+      "note": "Corollary 1 states that for ‘w=d\\widetilde{P}_X/d P_X’ the weighted conformal band satisfies P{Y_{n+1} ∈ \\widehat{C}_n(X_{n+1})} ≥ 1−α. Reweighting the joint law P by w(X) preserves the conditional law of Y given X and is therefore equivalent to the printed covariate-shift model. With W>0, the event ∑_{V_i<V_test} w_i/W < 1−α is exactly the condition that V_test be at most the weighted (1−α)-quantile, including the equality boundary, so the event encodes membership in the printed band rather than its negation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -53004,6 +53031,50 @@
   "A11132.claim_1": {
    "original": "\\begin{lemma}\\label{lem:by} If $y \\geq B$,  the robustness constraints between $\\mathcal{C}(B)$ and $\\mathcal{C}(y)$ are redundant. \\end{lemma}",
    "plain": "若预测天数 y 至少为买价 B，满足一致性约束的买入日分布自动满足第 B 至 y 天的稳健性约束。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11132,
+     "verdict": "ok",
+     "note": "Appendix A, Lemma A.1 says: “If y ≥ B, the robustness constraints between C(B) and C(y) are redundant.” The Lean statement uses the paper’s day indexing p_1,p_2,… and the correct expected-cost formula; because the distribution is nonnegative and B ≥ 1, cost is nondecreasing in the horizon, so consistency alone already implies the intermediate robustness constraints.",
+     "readback": "For positive integer B, integers y ≥ B, reals β < γ, and any nonnegative probability distribution p over purchase days 1,2,…, if the consistency cost at prediction y is at most β·min(B,y), then for every integer x with B ≤ x ≤ y the robustness cost at horizon x is at most γ·min(B,x).",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 11146,
+      "at": "2026-12-30T04:17:36Z",
+      "verdict": "ok",
+      "readback": "With day 1 indexed by p_0, assume B > 0, B ≤ y, β < γ, p is a probability distribution, consistency at y holds, and robustness holds at every positive horizon x with x < B or x > y; then robustness holds for every integer x from B through y inclusive.",
+      "note": "Appendix A, Lemma A.1 says: “If y ≥ B, the robustness constraints between C(B) and C(y) are redundant.” The module consistently shifts day i to index i−1, including the tail sum and the C(x)<B or x>y retained-constraint hypothesis, so it faithfully expresses that redundancy.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 11132,
+    "at": "2026-12-31T11:54:49Z",
+    "module": "Audit.A11132",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -53032,6 +53103,50 @@
   "A11132.claim_4": {
    "original": "\\begin{lemma}[Tight constraints]\\label{lemma:tight} If $\\mathcal{P}$ is feasible, there exists a solution such that for all $1 < k < y$, if $p_k > 0$, then the preceding robustness constraints $\\mathcal{C}(k')$ for $1\\le k' < k$ are all tight. \\end{lemma}",
    "plain": "若原规划可行，则存在一个可行分布，使每个买入概率为正且满足 1<k<y 的第 k 天之前的所有稳健性约束都取等号。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11132,
+     "verdict": "ok",
+     "note": "Appendix A, Lemma A.4 states: “If P is feasible, there exists a solution such that for all 1 < k < y, if p_k > 0, then the preceding robustness constraints C(k') for 1 ≤ k' < k are all tight.” The Lean statement uses p_k for paper day k, includes the full feasibility condition, and requires equality for every 1 ≤ x < k.",
+     "readback": "For B ≥ 1, y ≥ 2B−1, and β < γ, if the LP has a feasible probability distribution, then it has a feasible distribution such that whenever 1 < k < y and p_k > 0, every preceding robustness constraint C(x), for 1 ≤ x < k, holds with equality against γ·min(B,x).",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 11155,
+      "at": "2026-12-30T04:49:19Z",
+      "verdict": "ok",
+      "readback": "With q_0 representing day 1, whenever the LP is feasible there is another feasible distribution q such that if 1 < k < y and the paper-day-k probability q_{k−1} is positive, then every robustness constraint C(j) for 1 ≤ j < k is tight at γ·min(B,j).",
+      "note": "Appendix A, Lemma A.4 says that if P is feasible, some solution has every preceding C(k') tight whenever p_k > 0 and 1 < k < y. The Lean use of q(k−1) correctly translates paper day k, and the equality is imposed for every integer j with 1 ≤ j < k.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 11132,
+    "at": "2026-12-31T11:54:49Z",
+    "module": "Audit.A11132",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

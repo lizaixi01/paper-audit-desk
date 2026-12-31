@@ -51894,6 +51894,33 @@
   "A11133.claim_1": {
    "original": "\\noindent {\\bf Lemma A.} {\\em Let $u = (u_i) ,v=(v_i) ,w=(w_i) \\in \\Bbb R^3 $ be a $\\mathcal F$-triple and let  $x = (x_i) =2(u+v)-w$, $y =(y_i) =2(w+v)-u$, $z =(z_i) =2(w+u)-v$. Then  the following hold.} \\begin{enumerate} \\item[(i)] $\\{u,v, x \\}$, $ \\{u,w, z\\}$ and $\\{v,w, y\\}$ are $\\mathcal F$-triples, \\item[(ii)] $N(x)^2 = (2N(u) + 2N(v)-N(w))^2$, $N(y)^2 = (2N(w) + 2N(v)-N(u))^2$, $N(z)^2 = (2N(w) + 2N(u)-N(v))^2$. \\end{enumerate}",
    "plain": "附录 A 的标准基本身是 F 三元组，但替换后的向量 (2,2,−1) 的欧氏范数为 3，不是自然数的平方，因此第 (i) 项不成立。另对全部输入证明第 (ii) 项，并证明标准基经置换和替换生成的三元组始终满足范数等于坐标和。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11133,
+     "verdict": "problem",
+     "note": "Appendix A defines F-triples after saying \"Let $u=(u_i),v=(v_i),w=(w_i)\\in \\Bbb Z^3$ be vectors\", whereas Lemma A says \"Let $u=(u_i),v=(v_i),w=(w_i)\\in \\Bbb R^3$ be a $\\mathcal F$-triple\". This translation represents the real ambient space but drops the integrality required by the printed definition of an F-triple, making the hypothesis strictly weaker. The canonical basic vectors satisfy the strengthened definition, so neither version is vacuous.",
+     "readback": "For every three real vectors u, v, w in R^3, if each has Euclidean norm equal to the sum of its coordinates and to the square of a positive natural number, and all three F-triple dot-product equations hold, then with x = 2(u+v)-w, y = 2(w+v)-u and z = 2(w+u)-v, the triples (u,v,x), (u,w,z), and (v,w,y) satisfy those same conditions, and the squared norms of x, y, z equal respectively (2N(u)+2N(v)-N(w))^2, (2N(w)+2N(v)-N(u))^2, and (2N(w)+2N(u)-N(v))^2. This Lean proposition imposes no integrality condition on the coordinates.",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 11143,
+      "at": "2026-12-30T04:04:27Z",
+      "verdict": "ok",
+      "readback": "For every three vectors u, v, w in R^3 whose coordinates are all integers, and each of which has Euclidean norm equal to its coordinate sum and to the square of a positive natural number, if all three F-triple dot-product equations hold, then with x = 2(u+v)-w, y = 2(w+v)-u and z = 2(w+u)-v, the triples (u,v,x), (u,w,z), and (v,w,y) are again F-triples and the squared norms of x, y, z have the three stated squares.",
+      "note": "The source says \"Let $u=(u_i),v=(v_i),w=(w_i)\\in \\Bbb Z^3$ be vectors. We say $\\{u,v,w\\}$ is a $\\mathcal F$-triple if...\", while Lemma A states the variables in $\\Bbb R^3$ are an $\\mathcal F$-triple. This translation preserves both statements by using real vectors and requiring every coordinate to be an integer inside the F-triple predicate, and it retains all three dot-product equations and both conclusions of Lemma A. The basic vectors (1,0,0), (0,1,0), (0,0,1) satisfy the hypotheses, so the proposition is not vacuous.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "ysuny1172",

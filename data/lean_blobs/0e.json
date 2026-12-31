@@ -51888,6 +51888,47 @@
   "A11238.claim_1": {
    "original": "\\begin{corollary} \\label{cor:asymptotic-estimation-performance}\nConsider the special case of $\\vect{R} = \\lambda \\vect{I}$ and $\\vect{S} = \\vect{0}$. The error covariance matrix in \\eqref{eq:LMMSE-error-covariance} becomes\n\\begin{equation} \\label{eq:LMMSE-error-covariance-iid}\n\\vect{C} =  \\lambda \\left( 1  - \\frac{ p^{\\mathrm{UE}} \\lambda }{  p^{\\mathrm{UE}} \\lambda (1 + \\kappa_t^{\\mathrm{UE}}  +\\kappa_r^{\\mathrm{BS}}  ) + \\sigma_{\\mathrm{BS}}^2 }  \\right) \\vect{I}.\n\\end{equation}\nIn the high UL power regime, we have\n\\begin{equation} \\label{eq:LMMSE-error-covariance-iid-asympt}\n\\lim_{p^{\\mathrm{UE}} \\rightarrow \\infty } \\vect{C} = \\lambda \\left( 1 - \\frac{1}{1 + \\kappa_t^{\\mathrm{UE}}  +\\kappa_r^{\\mathrm{BS}}} \\right) \\vect{I}.\n\\end{equation}\n\\end{corollary}",
    "plain": "就原文所指的误差矩阵公式，将协方差取作正标量乘单位阵、干扰协方差取零，求出有限功率下的矩阵等式及高功率极限。此处不从信道模型重新推导定理 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11238,
+     "verdict": "ok",
+     "note": "Section III, Corollary 1 says: ‘Consider the special case of R = λI and S = 0’ and gives exactly C = λ(1 - p^UE λ/(p^UE λ(1+κ_t^UE+κ_r^BS)+σ_BS²)) I and its high-power limit. The Lean statement reproduces both formulae with the same coefficient order. Its guard against a singular covariance matrix at p=0 and σ_BS²=0 does not change the printed formula on its meaningful domain.",
+     "readback": "For every positive matrix dimension n, every λ>0, and every nonnegative κ_t^UE, κ_r^BS, and σ_BS², setting R=λI and S=0, whenever p≥0 and either p>0 or σ_BS²>0, the LMMSE error covariance matrix equals λ(1 - pλ/(pλ(1+κ_t^UE+κ_r^BS)+σ_BS²)) I; moreover, as the uplink pilot power p tends to positive infinity, this covariance matrix tends to λ(1 - 1/(1+κ_t^UE+κ_r^BS)) I.",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 11248,
+      "at": "2026-12-30T09:28:04Z",
+      "verdict": "ok",
+      "readback": "For every positive n, positive λ, and nonnegative κ_t^UE, κ_r^BS, σ_BS², with R=λI and S=0, for every p≥0 for which pλ(1+κ_t^UE+κ_r^BS)+σ_BS² is positive, the error covariance is λ(1 - pλ/(pλ(1+κ_t^UE+κ_r^BS)+σ_BS²)) I, and as p tends to infinity it tends to λ(1 - 1/(1+κ_t^UE+κ_r^BS)) I.",
+      "note": "This is the second translation of Section III, Corollary 1, whose printed formula is C = λ(1 - p^UE λ/(p^UE λ(1+κ_t^UE+κ_r^BS)+σ_BS²)) I. The scalar-matrix simplification used here is algebraically identical under R=λI. The explicit denominator-positivity condition is equivalent to non-singularity under the nonnegative parameters and does not omit or reverse any printed implication.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11238,
+    "at": "2026-12-31T11:54:49Z",
+    "module": "Audit.A11238",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

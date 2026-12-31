@@ -53733,6 +53733,47 @@
   "A10731.claim_4": {
    "original": "\\theorem\nA $\\Pi_{k=1}^K(M^{[k]}\\times N^{[k]},d^{[k]})$ system is improper if $N_v<N_e$, i.e.,\n\\begin{eqnarray}\n\\sum_{k=1}^Kd^{[k]}\\left(M^{[k]}+N^{[k]}-2d^{[k]}\\right)<\\sum_{{\\substack{ k,j\\in\\mathcal{K} \\\\\nk\\neq j}}}^Kd^{[k]}d^{[j]}.\\label{eq:generalcondition}\n\\end{eqnarray}",
    "plain": "在允许逐用户取不同维数的一般系统中，若总变量数严格小于总方程数，则系统 improper。原文未另列证明，Lean 对定义中的方程全集使用变量总数上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10731,
+     "verdict": "ok",
+     "note": "Theorem 1 states: “A ... system is improper if N_v<N_e,” followed by the general strict inequality. The Lean uses the full asymmetric beam-indexed properness definition, ordered pairs k ≠ j in N_e, and strict <; the individual d_k ≤ min(M_k,N_k) assumptions keep every natural subtraction exact.",
+     "readback": "For every positive K and every asymmetric array satisfying d_k ≤ min(M_k,N_k), if the total reduced variable count ∑ d_k(M_k+N_k−2d_k) is strictly less than the ordered interfering-equation count ∑_{k≠j} d_k d_j, then the system is not proper.",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 10759,
+      "at": "2026-12-29T11:45:02Z",
+      "verdict": "ok",
+      "readback": "For every positive K and asymmetric arrays satisfying d_i ≤ min(M_i,N_i), if ∑_i d_i(M_i+N_i−2d_i) < ∑_{i≠j} d_i d_j, then it is not true that every subset of distinct-user equation pairs has size at most the number of distinct reduced receiver and transmitter coordinates it involves.",
+      "note": "This is the same strict N_v < N_e implication of Theorem 1 quoted for the main translation. The compact properness predicate sums, over the distinct first and second beam indices in each subset, N_i−d_i and M_i−d_i respectively, exactly matching the paper's union-of-variables count; all subtractions are guarded by the stated inequalities.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10731,
+    "at": "2026-12-31T11:54:49Z",
+    "module": "Audit.A10731",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -54193,6 +54234,50 @@
   "A11132.claim_2": {
    "original": "\\begin{lemma}[Redundant variables] \\label{lemma:y+1} If $y\\ge 2B-1$ and $\\mathcal{P}$ is feasible, then there exists a feasible solution to $\\mathcal{P}$ such that $p_{i}= 0$ for all $i\\geq y+1$. \\end{lemma}",
    "plain": "若 y 至少为 2B−1 且原线性规划可行，则存在一个可行的买入日分布，其在第 y 天之后的概率都为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11132,
+     "verdict": "ok",
+     "note": "Appendix A, Lemma A.2 says: “If y ≥ 2B−1 and P is feasible, then there exists a feasible solution to P such that p_i = 0 for all i ≥ y+1.” The Lean statement preserves the feasibility hypothesis, the bound 2B−1 ≤ y, and the exact cutoff y+1 with the paper’s day indexing.",
+     "readback": "For B ≥ 1, y ≥ 2B−1, β < γ, if the infinite ski-rental LP has any feasible probability distribution satisfying consistency and all positive-horizon robustness constraints, then it has a feasible distribution for which p_i = 0 for every purchase day i ≥ y+1.",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 11149,
+      "at": "2026-12-30T04:23:07Z",
+      "verdict": "ok",
+      "readback": "With p_0 denoting day 1, for B > 0, y ≥ 2B−1, β < γ, any feasible probability distribution satisfying consistency and all positive-horizon robustness constraints can be replaced by another feasible distribution having q_i = 0 for every shifted index i ≥ y, i.e. for every paper day beyond y.",
+      "note": "Appendix A, Lemma A.2 requires p_i = 0 for every paper day i ≥ y+1. Because this translation uses q_0 for day 1, q_i corresponds to paper day i+1, so the stated condition y ≤ i is exactly the printed cutoff; all feasibility and parameter hypotheses are retained.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 11132,
+    "at": "2026-12-31T11:54:49Z",
+    "module": "Audit.A11132",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -54246,6 +54331,47 @@
   "A11238.claim_3": {
    "original": "\\begin{corollary} \\label{cor:upper_bound-uplink}\nThe uplink upper capacity bound in  \\eqref{eq:uplink_capacity_upper2} has the following asymptotic properties:\n\\begin{align}\n\\lim_{p^{\\mathrm{UE}} \\rightarrow \\infty} {\\tt C}^{\\mathrm{UL}}_{\\mathrm{upper}} &= \\frac{  T^{\\mathrm{UL}}_{\\mathrm{data}}   }{ T_{\\mathrm{coher}} } \\log_2\\left( 1 + \\frac{N}{\\kappa_r^{\\mathrm{BS}} +\\kappa_t^{\\mathrm{UE}} N} \\right) \\label{eq:upper-asymptotics-q-uplink}\\\\\n\\lim_{N \\rightarrow \\infty } {\\tt C}^{\\mathrm{UL}}_{\\mathrm{upper}} &= \\frac{  T^{\\mathrm{UL}}_{\\mathrm{data}}   }{ T_{\\mathrm{coher}} } \\log_2\\left( 1 + \\frac{1}{\\kappa_t^{\\mathrm{UE}}} \\right) \\label{eq:upper-asymptotics-N-uplink}.\n\\end{align}\n\\end{corollary}",
    "plain": "上行显式容量上界的两个极限。固定阵列令功率趋于无穷，另在固定正功率下令天线数趋于无穷。使用原文的谱范数与迹假设所蕴含的对角条件，另列理想硬件和零时隙边界。未把上界当作实际容量。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11238,
+     "verdict": "ok",
+     "note": "Section V, Corollary 3 gives exactly the uplink limits T_data^UL/T_coher · log₂(1+N/(κ_r^BS+κ_t^UE N)) as p^UE→∞ and T_data^UL/T_coher · log₂(1+1/κ_t^UE) as N→∞. The Lean arguments place κ_r^BS in the E1 coefficient position and κ_t^UE in the distortion-denominator position, as printed. Its treatment of zero denominators is explicit and does not alter the intended asymptotic divergence.",
+     "readback": "For every nonnegative κ_t^UE, κ_r^BS, σ_BS² and time fraction τ, provided κ_r^BS>0 or σ_BS²>0, the uplink upper-bound expression τ log₂(1 + G/(1+κ_t^UE G)) has, first, for every N>0 and positive diagonal gains, a p→∞ limit equal to τ log₂(1+N/(κ_r^BS+κ_t^UE N)), and second, for every positive uniformly bounded diagonal profile with at least linear trace, an N→∞ limit equal to τ log₂(1+1/κ_t^UE), with zero-parameter cases handled by 0 or +∞.",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 11261,
+      "at": "2026-12-30T10:30:28Z",
+      "verdict": "ok",
+      "readback": "For any positive T partitioned into nonnegative uplink/downlink pilot and data counts, and any κ_r^BS>0, κ_t^UE≥0, and σ_BS²>0, the uplink rate with time factor T_data^UL/T tends as p→∞ to T_data^UL/T · log₂(1+N/(κ_r^BS+κ_t^UE N)) for every positive N and positive diagonal profile; when κ_t^UE>0 it tends as N→∞ to T_data^UL/T · log₂(1+1/κ_t^UE) along every profile with positive uniformly bounded diagonals and at least linear trace.",
+      "note": "This second translation is the uplink analogue of Section V, Corollary 3, and it uses T_data^UL/T_coher rather than the downlink time fraction. Its G expression is the printed κ_r^BS-normalized E1 expression with κ_t^UE appearing only in the outer distortion denominator. The strict positivity restrictions keep the exponential integral and 1/κ_t^UE well-defined and do not change the printed asymptotic identities.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11238,
+    "at": "2026-12-31T11:54:49Z",
+    "module": "Audit.A11238",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

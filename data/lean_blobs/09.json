@@ -54098,6 +54098,47 @@
   "A10731.claim_1": {
    "original": "\\begin{theorem}\\label{theorem:symmetric}\nA symmetric system $(M\\times N,d)^K$, is proper if and only if $N_v\\geq N_e$. Equivalently, the system is proper iff\n\\begin{eqnarray}\nM+N-(K+1)d\\geq 0\n\\end{eqnarray}\n\\end{theorem}",
    "plain": "对称系统中，任意方程子集涉及的不同变量数均不少于该子集的方程数，当且仅当总变量数至少为总方程数，也当且仅当 M+N ≥ (K+1)d。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10731,
+     "verdict": "ok",
+     "note": "In the symmetric-systems subsection, Theorem 2 states: “A symmetric system (M×N,d)^K, is proper if and only if N_v ≥ N_e. Equivalently, the system is proper iff M+N-(K+1)d ≥ 0.” The Lean definition correctly counts ordered equation pairs between distinct users and deduplicates the reduced variables belonging to each transmitter or receiver beam; the standing d ≤ min(M,N) condition also prevents the natural-number subtraction in N_v from truncating.",
+     "readback": "For every positive number K of users and all natural antenna and DoF parameters M, N, d satisfying d ≤ min(M,N), the symmetric system is proper exactly when the number of ordered interfering beam equations does not exceed the number of reduced beamforming coordinates, and this is also equivalent to (K+1)d ≤ M+N.",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 10739,
+      "at": "2026-12-29T10:31:03Z",
+      "verdict": "ok",
+      "readback": "For K > 0 and positive integers M, N, d with d ≤ M and d ≤ N, properness of the symmetric K-user system, formulated as every subset of distinct-user equation pairs having size at most the sum of distinct first-beam coordinates and distinct second-beam coordinates, is equivalent both to K(K−1)d² ≤ Kd[(M−d)+(N−d)] and to (K+1)d ≤ M+N.",
+      "note": "This is the same Theorem 2 sentence: “proper if and only if N_v ≥ N_e. Equivalently ... M+N-(K+1)d ≥ 0.” Its compact properness predicate counts exactly the distinct first and second beam vectors used by a subset of equations, multiplied by N−d and M−d respectively. The explicit d > 0 assumption only excludes d = 0, where both displayed equivalences are trivially true anyway.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10731,
+    "at": "2026-12-31T11:54:49Z",
+    "module": "Audit.A10731",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
