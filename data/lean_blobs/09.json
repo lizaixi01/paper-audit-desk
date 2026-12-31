@@ -55086,6 +55086,47 @@
   "A11188.claim_4": {
    "original": "\\begin{lemma}\n\\label{lemma:bound}\nAssume that the nonnegative sequence $\\{u_k\\}$ satisfies the following recursion for all $k \\geqslant 1$:\n$$\nu_k^2 \\leqslant S_k + \\sum_{i=1}^k \\lambda_i u_i,\n$$\nwith $\\{S_k\\}$ an increasing sequence, $S_0 \\geqslant u_0^2$ and $\\lambda_i \\geqslant 0$ for all $i$. Then, for all $k \\geqslant 1$, then\n$$\nu_k \\leqslant \\frac{1}{2} \\sum_{i=1}^k \\lambda_i + \\left(\nS_k + \\left( \\frac{1}{2} \\sum_{i=1}^k \\lambda_i \\right)^2\n\\right)^{1/2}\n$$\n\\end{lemma}",
    "plain": "对满足附录二次递推的非负序列，在 S 非降、初值与系数满足原文假设时，证明由 Sₖ 和系数部分和给出的显式上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11188,
+     "verdict": "ok",
+     "note": "Appendix Lemma 1 assumes a nonnegative sequence satisfying 'u_k^2 ≤ S_k + sum_{i=1}^k λ_i u_i', with increasing S, S_0≥u_0^2 and λ_i≥0, and concludes the displayed square-root bound. The Lean shifts λ_i to w(i+1), sums over range k, and reproduces the bound exactly.",
+     "readback": "For any nonnegative sequence u, any nondecreasing sequence S with S_0≥u_0^2, and any nonnegative sequence w, if u_k^2 ≤ S_k + sum_{i=1}^k w_i u_i for every k≥1, then for every k≥1, u_k ≤ (1/2)sum_{i=1}^k w_i + sqrt(S_k + ((1/2)sum_{i=1}^k w_i)^2).",
+     "at": "2026-12-31T19:23:14Z",
+     "pair": {
+      "issue": 11236,
+      "at": "2026-12-30T08:31:44Z",
+      "verdict": "ok",
+      "readback": "For any nonnegative sequence u, nondecreasing S with S_0≥u_0^2, and nonnegative λ, if u_k^2≤S_k+sum_{i=1}^k λ_i u_i for all k≥1, then for all k≥1, u_k≤(1/2)sum_{i=1}^k λ_i+sqrt(S_k+((1/2)sum_{i=1}^k λ_i)^2).",
+      "note": "Appendix Lemma 1 prints the same recursion and conclusion for all k≥1. The Finset interval Icc 1 k is exactly the paper's sum over i=1 through k, and all nonnegativity, monotonicity and initial-square hypotheses are present.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11188,
+    "at": "2026-12-31T19:23:14Z",
+    "module": "Audit.A11188",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

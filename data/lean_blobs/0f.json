@@ -56235,6 +56235,33 @@
   "A11188.claim_3": {
    "original": "\\begin{proposition}[Accelerated proximal-gradient method - Strong convexity]\n\\label{prop:accelerated_strongly_convex}\nAssume (\\textbf{H}), that $g$ is $\\mu$-strongly convex, and that we iterate recursion~\\eqref{eq:2} with $y_k = x_k + \\frac{1-\\sqrt{\\gamma}}{1+\\sqrt{\\gamma}}(x_k - x_{k-1})$. Then, for all $k \\geqslant 1$, we have\n\\BEQ\n\\label{eq:strongly_convex_accelerated_bound}\nf(x_k)-f(x^*) \\leqslant \\left(1 - \\sqrt{\\gamma}\\right)^k\\left(\\sqrt{2(f(x_0) - f(x^*))} + \\widehat{A}_k\\sqrt{\\frac{2}{\\mu}} + \\sqrt{\\widehat{B}_k}\\right)^2,\n\\EEQ\nwith \n\\[\n\\widehat{A}_k = \\sum_{i=1}^k \\left(\\|  e_i \\| + \\sqrt{2L\\varepsilon_i}\\right)\\left(1 - \\sqrt{\\gamma}\\right)^{-i/2} \\; , \\quad\n   \\widehat{B}_k =\\sum_{i=1}^k \\varepsilon_i\\left(1 - \\sqrt{\\gamma}\\right)^{-i} \\; .\n   \\]\n\\end{proposition}",
    "plain": "在 H 与 g 的 μ 强凸性下，以固定动量加速。μ<L 时证明正文的末次目标差界，采用正文未缩放的误差和。初始目标可为正无穷，μ=L 时另证只含末步误差的有限界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11188,
+     "verdict": "problem",
+     "note": "Appendix-level paper Proposition 4 says: 'Assume (H), that g is μ-strongly convex, and that we iterate recursion (2) with y_k = x_k + (1-sqrt(γ))/(1+sqrt(γ))(x_k-x_{k-1}). Then, for all k ≥ 1, we have' one bound involving A-hat and B-hat, with no equality case. Lean adds the unprinted hypothesis μ≤L, replaces the printed expression at γ=1 by a new μ=L bound, and uses WithTop for the initial value; this silently resolves the printed zero-negative-power degeneracy rather than preserving the statement as printed.",
+     "readback": "For every admissible strongly convex instance with 0<μ≤L and y_i=x_i+((1-sqrt(μ/L))/(1+sqrt(μ/L)))(x_i-x_{i-1}), every k≥1 gives: when μ<L and x_0 lies in C, the real-valued last-iterate gap bound with q=1-sqrt(μ/L), weighted error sum with q^{-(i+1)/2} and weighted ε sum with q^{-(i+1)} holds; when μ=L, Lean separately asserts gap(x_k) ≤ ε_k + (||e_k||+sqrt(2Lε_k))^2/(2L). If x_0 is outside C in the μ<L branch, Lean uses a top value rather than an extended-real f(x_0).",
+     "at": "2026-12-31T19:23:14Z",
+     "pair": {
+      "issue": 11224,
+      "at": "2026-12-30T07:27:02Z",
+      "verdict": "problem",
+      "readback": "For every positive dimension and strongly convex instance with 0<μ<L, using y_i=u_i+((1-sqrt(μ/L))/(1+sqrt(μ/L)))(u_i-u_{i-1}), every u_k for k≥1 belongs to S, and if u_0 also belongs to S then the last-iterate objective gap satisfies q^k times the square of sqrt(2 gap(u_0)) + sqrt(2/μ) sum_{i=1}^k (||e_i||+sqrt(2Lε_i))/sqrt(q^i) + sqrt(sum_{i=1}^k ε_i/q^i), where q=1-sqrt(μ/L).",
+      "note": "Appendix-level Proposition 4 states one bound for μ-strongly convex g using (1-sqrt(γ))^{-i/2} and (1-sqrt(γ))^{-i}, without stating μ<L. The Lean version strengthens the hypotheses to 0<μ<L, thereby omitting the μ=L boundary, and guards the conclusion by u_0∈S rather than using the extended value of f(x_0); consequently it does not state exactly what is printed.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
