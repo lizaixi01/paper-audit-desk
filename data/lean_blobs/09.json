@@ -54294,6 +54294,33 @@
   "A10905.claim_2": {
    "original": "\\begin{theorem}[First-Order Necessary Conditions] \\label{thm::first_necessary}\nIn equality constraint problem Eq.(\\ref{eq_constraint_problem}), suppose that $w^\\dagger$ is a local solution,\nand that the functions $f$ and $c_i$ are continuously differentiable, and that the LICQ holds at $w^\\dagger$.\nThen there is a Lagrange multiplier vector $\\lambda^\\dagger$, such that:\n\\begin{align}\n\\nabla_w \\mathcal{L}(w^\\dagger, \\lambda^\\dagger) &= 0 \\\\\nc_i(w^\\dagger) &= 0, \\quad \\quad \\text{for~} i=1, \\cdots, m\n\\end{align}\nThese conditions are also usually referred as Karush-Kuhn-Tucker (KKT) conditions.\n\\end{theorem}",
    "plain": "目标函数和等式约束连续可微，约束梯度在局部最优点线性无关时，存在满足驻点条件和全部等式的乘子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "The First-Order Necessary Conditions theorem in Appendix 8 says that under LICQ there is a Lagrange multiplier vector with grad_w L = 0 and c_i(w†) = 0 for every i. The Lean proposition includes feasibility and local optimality through eqMin, ContDiff order 1, linear independence of the constraint gradients as LICQ, and the stated conclusion. No extra or dropped assumption affects the formal meaning.",
+     "readback": "For every d and m, every feasible local minimizer x of f under equality constraints c_i = 0, if f and all constraints are continuously differentiable and the constraint gradients at x are linearly independent, then there is a multiplier vector a such that the gradient of the Lagrangian f - sum a_i c_i is zero at x and all constraints vanish at x.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 11189,
+      "at": "2026-12-30T05:59:18Z",
+      "verdict": "ok",
+      "readback": "For every d, m, every function f and equality constraints c_i, every w in the common zero set that is a local minimizer of f on that set, if f and all c_i are C^1 and the constraint gradients at w are linearly independent, then a multiplier vector exists such that the Lagrangian f - sum lambda_i c_i has zero gradient at w and all constraints vanish there.",
+      "note": "This is the Appendix 8 First-Order Necessary Conditions theorem: a local constrained solution satisfying LICQ has a Lagrange multiplier making ∇_w L zero, with c_i(w) = 0. The use of IsLocalMinOn on the explicitly defined constraint-zero set exactly expresses constrained local minimality. ContDiff order 1 and LinearIndependent of the c_i gradients provide the printed differentiability and LICQ hypotheses.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "a462c01265788fd105673d982fa228d249a2b523903c54bd7014cbdcb7da6774",
@@ -54305,6 +54332,33 @@
   "A10905.claim_3": {
    "original": "\\begin{theorem}[Second-Order Necessary Conditions] \\label{thm::second_necessary}\nIn equality constraint problem Eq.(\\ref{eq_constraint_problem}), suppose that $w^\\dagger$ is a local solution,\nand that the LICQ holds at $w^\\dagger$.\nLet $\\lambda^\\dagger$ Lagrange multiplier vector for which the KKT conditions are satisfied. Then:\n\\begin{align}\nv^T\\nabla^2_{xx} \\mathcal{L}(w^\\dagger, \\lambda^\\dagger)v \\ge 0 \\quad \\quad \n\\text{for all~} v\\in \\mathcal{T}(w^\\dagger)\n\\end{align}\n\\end{theorem}",
    "plain": "局部最优点满足约束梯度独立条件时，任意满足一阶条件的乘子给出的拉格朗日二阶型在切空间非负。二阶条件按候选点存在二阶导数、邻域内可微理解，不要求邻域内导数连续。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "The Second-Order Necessary Conditions theorem says that for a Lagrange multiplier satisfying KKT, v^T Hess_xx L(w†,lambda†) v >= 0 for every v in the tangent space. The Lean statement uses the tangent condition fderiv(c_i)(x)(v) = 0 and the non-strict inequality 0 <= second derivative on that subspace, with LICQ included. The additional differentiability assumptions merely make the displayed Hessian well-defined.",
+     "readback": "For every twice-differentiable equality-constrained local feasible minimizer x whose constraint gradients are linearly independent, for every Lagrange multiplier a satisfying stationarity of L = f - sum a_i c_i at x, the second Frechet derivative of L at x is positive semidefinite on every direction v that is orthogonal to all constraint gradients.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 11244,
+      "at": "2026-12-30T09:08:22Z",
+      "verdict": "ok",
+      "readback": "If f and all equality constraints are C^2 near a feasible local minimizer w, the constraint gradients at w are independent, and a multiplier mu makes the Lagrangian stationary at w, then the second Frechet derivative of that Lagrangian at w is nonnegative in every direction annihilating all constraint differentials.",
+      "note": "The Second-Order Necessary Conditions theorem states v^T ∇²_xx L(w†,lambda†)v >= 0 for all v in the tangent space when LICQ holds at a local solution. Peer formulation retains feasibility, local minimality, LICQ, stationarity, and the non-strict 0 <= second derivative on the tangent subspace. Requiring C^2 on a neighborhood ensures the Hessian used in the statement exists without changing its mathematical content.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "a6b486c9bcd8f24a52394f2902f9f99d14d52a7540ad6f2154376f819d4915a1",

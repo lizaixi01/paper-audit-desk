@@ -51497,6 +51497,33 @@
   "A10905.claim_5": {
    "original": "\\begin{lemma} \\label{lem::normal_by_tangent}\nSuppose the constraints $\\{c_i\\}_{i=1}^m$ are $\\beta_i$-smooth, \nand \\nameCQ holds for all $w\\in \\mathcal{W}$.\nThen, let $\\sum_{i=1}^m\\frac{\\beta_i^2}{ \\alpha^2_c} = \\frac{1}{R^2}$,\nfor any $w, w_0 \\in \\mathcal{W}$, let $\\mathcal{T}_0 = \\mathcal{T}(w_0)$, then\n\\begin{equation}\n\\|P_{\\mathcal{T}^c_0} (w-w_0)\\| \\le \\frac{1}{2R} \\|w-w_0\\|^2\n\\end{equation}\nFurthermore, if $\\|w-w_0\\| < R$ holds, \nwe additionally have:\n\\begin{equation}\n\\|P_{\\mathcal{T}^c_0} (w-w_0)\\| \\le \\frac{\\|P_{\\mathcal{T}_0} (w-w_0)\\|^2}{R}\n\\end{equation}\n\\end{lemma}",
    "plain": "两可行点位移的法向分量有二次上界，距离严格小于 R 时还有切向分量的二次上界。将稳健线性无关的下界 α 取正，直接用非负曲率上界 k=1/R，包含曲率上界为零的极限情形。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Lemma 25 (lem::normal_by_tangent) states ||P_{T0^c}(w - w0)|| <= ||w - w0||^2/(2R), and, when ||w-w0|| < R, also <= ||P_{T0}(w-w0)||^2/R, where sum beta_i^2/alpha_c^2 = 1/R^2. The Lean definition of eqGeometry captures beta_i-smoothness and the uniform RLICQ inequality, and k = 1/R; the projection onto the orthogonal complement of eqNormal is exactly the tangent projection. Strict inequalities are in the correct place and alpha > 0 prevents problematic normalization.",
+     "readback": "For every globally smooth constraint family with nonnegative Lipschitz constants b_i for its gradients, uniform robust LICQ constant alpha > 0 on the feasible set, and k equal to sqrt(sum_i b_i^2/alpha^2), every two feasible points x and y satisfy a normal-projection bound of k/2 times the squared distance between them; when k times that distance is less than 1, the squared projection onto the normal at y is bounded by k times the squared projection onto the tangent at y.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 11197,
+      "at": "2026-12-30T06:17:54Z",
+      "verdict": "ok",
+      "readback": "Given constraints with a chosen gradient field g, nonnegative gradient-Lipschitz constants beta_i, robust LICQ constant alpha > 0 on the feasible set, and R > 0 satisfying sum_i beta_i^2/alpha^2 = 1/R^2, for every two feasible points w and w0 the projection of w - w0 onto the normal space at w0 is at most ||w - w0||^2/(2R), and if ||w - w0|| < R it is also at most the square of the tangent projection divided by R.",
+      "note": "Lemma 25 states the two estimates ||P_{T0^c}(w-w0)|| <= ||w-w0||^2/(2R) and ||P_{T0^c}(w-w0)|| <= ||P_{T0}(w-w0)||^2/R when ||w-w0|| < R. The peer statement explicitly requires R > 0 and the exact relation sum beta_i^2/alpha^2 = 1/R^2, uses the span of the constraint gradients as the normal space, and writes the tangent projection as v minus its normal projection. The strictness of the second case’s radius condition matches the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "9562250616f10f85adc227dacc95f5b38d8cbd7c50cc5485640e91348f172fcf",
@@ -51508,6 +51535,33 @@
   "A10905.claim_10": {
    "original": "\\begin{theorem} \\label{thm:problem_1_strict_saddle}\nThe only local minima of \noptimization problem (\\ref{eq:findone}) are $\\pm a_i ~(i\\in[d])$. Further it satisfy $(\\alpha,\\gamma, \\epsilon,\\delta)$-\\name~for $\\gamma = 7/d$, $\\alpha = 3$ and $\\epsilon,\\delta = 1/\\mbox{poly}(d)$.\n\\end{theorem}",
    "plain": "局部极小点恰为带符号的基向量，并满足参数为 3、7/d 和式（160）阈值的严格鞍点条件。按证明将最大化改写为最小化负四次式，±aᵢ 对应坐标轴的两个方向。取正维、单位球面上的可行点。按原文显示公式取斜率，符号不影响其范数。邻域取可行闭球，包含边界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Appendix 9.1, Theorem 39 (`thm:problem_1_strict_saddle`), says: “The only local minima ... are ± a_i ... Further it satisfy ... for γ = 7/d, α = 3 and ε,δ = 1/poly(d).” The explicit constants match Eq. `choice_1`: ε₀=(10d)⁻⁴, ε=4ε₀², and δ=2dε₀. The Lean gradient, Hessian form, and curved-neighborhood condition reproduce the constrained strict-saddle alternatives and local-minimum characterization.",
+     "readback": "For every positive d, the local minima of -∑ x_i⁴ on the unit sphere are exactly the vectors with one coordinate equal to ±1 and all others zero; moreover every unit vector either has constrained gradient norm at least 4 ε₀², or admits a unit tangent direction of curvature at most -7/d, or lies within δ of a local minimum where all tangent curvatures throughout its 2δ neighborhood are at least 3, with ε₀=(10d)⁻⁴ and δ=2dε₀.",
+     "at": "2026-12-31T11:36:38Z",
+     "pair": {
+      "issue": 11087,
+      "at": "2026-12-30T01:51:01Z",
+      "verdict": "ok",
+      "readback": "For every positive d, the constrained local minima of -∑ x_i⁴ on the unit sphere are exactly the unit vectors supported on one coordinate with value ±1; and every sphere point satisfies one of the three strict-saddle alternatives with α=3, γ=7/d, ε=4ε₀², δ=2dε₀, where ε₀=(10d)⁻⁴.",
+      "note": "The paper's Appendix 9.1 statement is: “The only local minima ... are ± a_i ... Further it satisfy ... for γ = 7/d, α = 3 and ε,δ = 1/poly(d).” This translation uses coordinates in which a_i become coordinate basis vectors and spells out the parameters from Eq. `choice_1`. Its `saddle` definition has the same three alternatives, inequalities, tangent-unit restriction, and 2δ neighborhood as the printed definition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "errors": [
