@@ -53905,6 +53905,47 @@
   "A10236.claim_29": {
    "original": "The computational cost of correlation learning or SIS is that of multiplying a $p\\times n$ matrix with an $n$-vector plus getting the largest $d$ components of a $p$-vector, so SIS has computational complexity $O(np)$.",
    "plain": "任意 n≥1、p>n 且保留 d≤n。常数和阈值独立于三个维数。按每列 n 次乘和 n−1 次加、一次取绝对值，逐次扫描未选项取最大值。存在统一上界 Cnp，C=4 可行。计数针对正文缩到 n 以下的选择过程，非全排序开销。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper says the cost is “multiplying a p×n matrix with an n-vector plus getting the largest d components … so SIS has computational complexity O(np).” The Lean operation count includes the matrix-vector multiplications/additions and at most d linear selections; because d ≤ n < p, its total is O(np) and no natural-number subtraction is truncated.",
+     "readback": "The counted work for multiplying a p×n design by an n-vector, forming p outputs, and selecting the largest d entries is eventually at most a constant times np whenever n < p and d ≤ n.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:29Z",
+      "verdict": "ok",
+      "readback": "For every γ in (0,1), setting d = floor(γn), the cost pn + pd is eventually bounded by a constant multiple of np for all sufficiently large n and p satisfying d ≤ p.",
+      "note": "This expresses the printed O(np) bound while retaining d = floor(γn) with γ < 1. Since d ≤ n, the pn + pd count is automatically bounded by a constant times pn, so the condition d ≤ p introduces no junk boundary issue.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T14:40:36Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_29",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -54222,6 +54263,33 @@
   "A10338.claim_3": {
    "original": "If $f$ is a nonnegative function on $J(n,k)$ of degree $d$ then $f$ can be written as a nonnegative combination of degree-$d$ monomials in the variables $x_1,\\ldots,x_n,1-x_1,\\ldots,1-x_n$. Moreover, if $f$ is a Boolean function on $J(n,k)$ of degree $d$ then $f$ can be written as a sum of degree-$d$ monomials (in the same variables), which are necessarily ``disjoint'' in the sense that no two can evluate to~1 at the same time.",
    "plain": "Filmus 在第 5 节由定理 27 引出这条断言，紧接着就给出反例。这里只记录被反驳的断言。对恰有 k 个 1 的 n 位向量，函数的次数 d 是所有表示它的多项式的最低总次数。断言说，非负函数可由恰好 d 个坐标或补坐标的乘积非负加权相加得到。布尔函数还可直接相加，每个输入至多让一项取 1。按形式乘积数因子，允许重复，空乘积为 1。保留空切片，零函数取零次。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10338,
+     "verdict": "ok",
+     "note": "Theorem 27J in the final section says that a nonnegative degree-d function on J(n,k) can be written as a nonnegative combination of degree-d monomials in x_1,...,x_n,1−x_1,...,1−x_n and that a Boolean degree-d function can be written as a sum of such monomials no two of which can evaluate to 1 simultaneously. The Lean definition of degree is exact minimal total degree, and Factors of length d implement homogeneous products choosing either x_i or 1−x_i, including repeated factors when indices are repeated. On the slice, factors are values in {0,1}, so the simultaneous-value formulation faithfully expresses the intended orthogonality.",
+     "readback": "For every n, k and d and every real-valued function f on the 0/1 slice with total weight k, if f has exact polynomial degree d, then every nonnegative such f is a nonnegative linear combination of products of exactly d factors each chosen from x_i or (1−x_i), and every Boolean-valued such f is a sum of such degree-d monomials whose values never equal 1 simultaneously at any point of the slice.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10338,
+      "at": "2026-12-30T18:18:32Z",
+      "verdict": "ok",
+      "readback": "For every n, k, d and real f on the slice J(n,k), if d is its exact minimum defining polynomial degree, then nonnegative f admits a nonnegative finite combination of products of total degree exactly d in variables x_i and (1−x_i), while Boolean f admits a finite sum of such degree-d products such that no two distinct summands both evaluate to 1 at any slice point.",
+      "note": "This translation likewise follows the statement of Theorem 27J in Section 5, allowing arbitrary exponents a_i,b_i with total sum d, which is equivalent to products of total degree d in x_i and 1−x_i. It keeps the exact-degree condition both for existence and minimality and does not silently repair the theorem, even though the paper later gives a counterexample to it.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [

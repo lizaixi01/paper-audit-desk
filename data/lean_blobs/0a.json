@@ -51045,6 +51045,47 @@
   "A10236.claim_26": {
    "original": "$n$ comes from four facts. First, the design matrix $\\bX$ is rectangular, having more columns than rows. In this case, the matrix $\\bX^T\\bX$ is huge and singular. The maximum spurious correlation … their correlations with the response. To implement SIS, we note that linear models with more than $n$ parameters are not identifiable with only $n$ data points.  Hence, we may choose $d=[\\gamma n]$ to",
    "plain": "任意 n 行 p 列实矩阵，p>n。不要求满行秩。参数可识别性写成系数到无噪声响应向量的单射性。Gram 行列式为零且线性预测映射不单射。未将结论延伸到限制支撑的参数空间。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper says “the design matrix X is rectangular, having more columns than rows. In this case, the matrix XᵀX is huge and singular,” and “linear models with more than n parameters are not identifiable with only n data points.” The Lean states exactly n < p, singularity of XᵀX, and noninjectivity of X, all of which are universally true and nonvacuous.",
+     "readback": "For any n < p and every real n×p design matrix X, the p×p matrix XᵀX has determinant zero and the linear map β ↦ Xβ from ℝ^p to ℝ^n is not injective.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:29Z",
+      "verdict": "ok",
+      "readback": "Whenever n < p, every real n×p matrix X has singular XᵀX and defines a noninjective linear map from ℝ^p to ℝ^n.",
+      "note": "The Lean uses the same strict condition n < p and concludes both det(XᵀX) = 0 and noninjectivity of β ↦ Xβ, directly matching the paper's two statements about singularity and identifiability.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T14:40:36Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51069,6 +51110,47 @@
   "A10236.claim_28": {
    "original": "\\begin{equation} \\label{120} \\bomega=\\bX\\t\\by, \\end{equation} where the $n\\times p$ data matrix $\\bX$ is first standardized columnwise as mentioned before.  Hence, $\\bomega$ is really a vector of marginal correlations of predictors with the response variable, rescaled by the standard deviation of the response.",
    "plain": "任意中心化且样本标准差为一的列 x 和非恒定响应 y。n≥2，两种除数 b=n 或 n−1。用中心积除 b 和两标准差算 Pearson，按 (2) 使用未除 b 的原内积。内积等于 b 乘响应标准差乘相关系数。正文 rescaled 按共同尺度理解。原 (2) 没有除 b，故明确列出其因子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper defines ω = Xᵀy after columnwise centering and scaling and says “ω is really a vector of marginal correlations … rescaled by the standard deviation of the response.” The Lean verifies this componentwise for either common sample-standard-deviation divisor; n ≥ 2 and 0 < sd(y) keep every denominator nonzero.",
+     "readback": "For n ≥ 2, if a sample vector x has zero sample mean and sample standard deviation 1 under either divisor n or n−1, and y has positive sample standard deviation under the same divisor, then xᵀy equals that divisor times sd(y) times the Pearson sample correlation of x and y.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:29Z",
+      "verdict": "ok",
+      "readback": "If n > 1 and every column of X has zero sample mean and sample standard deviation one using divisor n−1, then for every response vector y the component Xⱼᵀy equals (n−1) times the sample standard deviation of y times the Pearson sample correlation between column j and y.",
+      "note": "This directly formalizes equation (2) with column-standardized X and the usual divisor-(n−1) sample standard deviation, yielding Xᵀy = (n−1) sd(y) corr(X_j,y). Zero column means remove the response-centering term, and constants such as a zero-variance response still give the correct zero identity.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T14:40:36Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_28",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

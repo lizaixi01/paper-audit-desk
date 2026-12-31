@@ -55432,6 +55432,33 @@
   "A10236.claim_11": {
    "original": "Let $p \\geq n$ and $\\bZ\\sim\\mathcal{N}(\\bzero,I_{n\\times p })$. Then, there exists some $C>0$ such that for any eigenvalue $\\lambda$ of $p ^{-1}\\bZ\\bZ\\t$ and any $r>0$, \\[ P\\left(\\left|\\sqrt{\\lambda}-E(\\sqrt{\\lambda})\\right|>r\\right)\\leq Ce^{-p r^2/C}. \\] Moreover, for each $\\lambda$, the same inequality holds for a median of $\\sqrt{\\lambda}$ instead of the mean.",
    "plain": "存在 C>0 对所有 p≥n>0、每个按序的特征值和所有 r>0 成立。包括 p=n，两个中心用同一 C。Z 各项为独立标准正态，s 是 (ZZᵀ/p) 特征值的非负平方根，依次非降排列。偏离均值或任一中位数超过 r 的概率≤C exp(−pr²/C)。中位数两侧闭区间各至少一半概率。没有仅取最大特征值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states: “Let p ≥ n and Z ∼ N(0,I_{n×p}). Then, there exists some C>0 such that for any eigenvalue λ of p⁻¹ZZᵀ and any r>0, P(|√λ−E(√λ)|>r) ≤ C e^{-pr²/C}.” The Lean also includes the printed median replacement and uses nonnegative square roots of the ordered eigenvalues; Gaussian integrability prevents any undefined-integral issue.",
+     "readback": "For every positive n and p with n ≤ p, every probability space and random n×p matrix whose entries are independent standard normals, and every measurable ordering of the nonnegative square roots of the eigenvalues of p⁻¹ZZᵀ, there is a constant C > 0 such that, for every ordered eigenvalue and every r > 0, the probability that its square root differs from its integral by more than r, and the probability that it differs from any median by more than r, are both at most C exp(-p r²/C).",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-30T19:28:02Z",
+      "verdict": "ok",
+      "readback": "For every n > 0 and p ≥ n, every probability measure on a space carrying an n×p matrix of independent standard Gaussian entries, and every ordered eigenvalue index, there is C > 0 such that for every r > 0 the square root of that eigenvalue deviates from its integral by more than r with probability at most C exp(-p r²/C), and the same bound holds around every median of that square root.",
+      "note": "This is the same printed Lemma 6: p ≥ n, independent standard-normal entries of Z, all eigenvalues of p⁻¹ZZᵀ, and both mean and median versions of the bound. The sInf definition of the ordered eigenvalue is always taken over a nonempty singleton for the symmetric matrix ZZᵀ, and Gaussian integrability makes the integral well behaved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [

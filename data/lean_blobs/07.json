@@ -51099,6 +51099,33 @@
   "A10338.claim_2": {
    "original": "An $n(n-1) \\times n(n-1)$ matrix $M$ is 2-bistochastic if and only if it is a convex combination of $n(n-1) \\times n(n-1)$ matrices induced by permutations of $[n]$.",
    "plain": "Filmus 在第 4 节引述 EFP 定理 29 的二维情形，随后给出了 n = 4 的反例。这里仅记录被反驳的断言。以不同元素组成的有序对为行列下标，矩阵满足两种双随机分块条件，当且仅当它是置换诱导矩阵的凸组合。S1、S2 的 vertices 按列读。S2 末式的块矩阵漏了撇号，按该条件自己引入的一组矩阵读。n 为零或一时保留空矩阵。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10338,
+     "verdict": "ok",
+     "note": "The paper states in Theorem 29 that an n(n−1) by n(n−1) matrix M is 2-bistochastic if and only if it is a convex combination of matrices induced by permutations, with 2-bistochasticity defined by conditions (S1) and (S2). The Lean formalization represents ordered pairs (i,i') with i'≠i, encodes (S1) via hasBlocks and (S2) by applying hasBlocks after swapPair, and uses a genuinely convex coefficient function over permutations. The paper's displayed matrix has a repeated row-label typo, but Theorem 29 itself contains no such misprint.",
+     "readback": "For every natural number n and every real matrix indexed by ordered pairs of distinct elements of Fin n, the matrix satisfies the first block-decomposition condition together with the corresponding condition after exchanging the two coordinates in every row and column pair if and only if it lies in the convex hull of the matrices induced by permutations of Fin n, with permutation probabilities equal to the matrix entries.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10338,
+      "at": "2026-12-30T18:18:32Z",
+      "verdict": "ok",
+      "readback": "For every n and every real matrix whose rows and columns are indexed by ordered pairs of distinct elements of {1,...,n}, being 2-bistochastic—that is, admitting both the row-first and column-first block decompositions—is equivalent to belonging to the real convex hull of the matrices induced by permutations.",
+      "note": "This also matches Theorem 29 in Section 4, where (S1) and (S2) are precisely the two existential decompositions included in IsTwoBistochastic. The use of convexHull ℝ (Set.range (permTwoMatrix n)) is equivalent to a finite convex combination because S_n is finite, so there is no missing normalization condition or junk value.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [

@@ -51159,6 +51159,47 @@
   "A10236.claim_27": {
    "original": "maximum absolute sample correlation. The multiple canonical correlation between two groups of predictors (e.g., 2 in one group and 3 in another) can even be much larger, as there are already ${p \\choose 2} {p-2 \\choose 3}=O(p^5)$ choices of the two groups in our example. Hence, sure screening when $p$ is large is very",
    "plain": "任意自然数 p，在 p 个指标中先取两元组再从余集取三元组。每组不计顺序，组间不交，p<5 时计数为零。用两级定基数子集计数，逐组求和。精确等于二项式系数乘积，存在 C、N 使 p≥N 时至多 Cp⁵。取 C=1，N=0，未把最大相关值本身当成确定数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states that “there are already binom(p,2) binom(p−2,3)=O(p⁵) choices of the two groups.” The Lean counts exactly those disjoint group choices and records both the exact combinatorial identity and the eventual O(p⁵) upper bound; truncated natural subtraction for small p still gives the correct zero count.",
+     "readback": "For every p, the number of ways to choose a 2-element first subset and then a disjoint 3-element second subset equals binom(p,2) times binom(p−2,3); moreover, eventually this count is bounded by a constant multiple of p⁵.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:29Z",
+      "verdict": "ok",
+      "readback": "For every p, the number of ordered disjoint pairs consisting of a 2-element subset and a 3-element subset is binom(p,2) binom(p−2,3), and this count is O(p⁵) along p → ∞.",
+      "note": "Because the two required cardinalities differ, counting ordered pairs of disjoint subsets of sizes 2 and 3 gives the paper's binom(p,2) binom(p−2,3). The standard IsBigO formulation against p⁵ matches the printed O(p⁵).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T14:40:36Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_27",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
