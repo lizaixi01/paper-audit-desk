@@ -28722,7 +28722,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52188,6 +52188,36 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample takes n=3, k=2, eta=0 and a constant (hence non-injective) alpha; vacuity of the injectivity antecedent makes the NMDS side hold, while eta^{-1}=0 cannot equal the singleton reciprocal sum 1. This exploits the degenerate eta=0 case (where 1/eta is undefined in the paper) and parameters outside Definition 3.1's distinct alpha_i requirement, so it is a boundary/domain defect rather than a failure of the general NMDS criterion. The paper's highlighted necessary-and-sufficient NMDS contribution and its applications use nonzero eta and valid distinct nonzero evaluation points and otherwise survive; the main theorem is affected only at this boundary.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": false
    }
   },
   "A9129.claim_1": {
@@ -52970,6 +53000,47 @@
   "A9788.claim_3": {
    "original": "\\begin{proposition}\nLet $U $ be a uninorm in  Theorem \\ref{th36}.\nIf $]e ,1 [\\subseteq\\{x \\}$ and $I_{e }\\subseteq\\{y \\}$, or if $x \\parallel y $ for $x ,y \\in ]e ,1 [$  and $x \\parallel y $ for $x ,y \\in I_{e } $, then $U \\in \\mathcal{U}_{max}^{0}$.\n\\end{proposition}",
    "plain": "定理 3.4 的对偶构造。严格上区间和不可比集分别满足单点包含，或各自任意两元均不可比，均未加相异限制。结论同时保留混合区的取值和底元边界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9788,
+     "verdict": "ok",
+     "note": "Proposition 3.9 in the source says, “Let U be a uninorm in Theorem 3.4. If ]e,1[⊆{x} and I_e⊆{y}, or if x∥y for x,y∈]e,1[ and x∥y for x,y∈I_e, then U∈U_max^0.” The Lean construction imposes 0 whenever a coordinate is bottom, uses T on ]0,e]², applies int₁/int₂ to the appropriate strict intervals, and returns 1 otherwise, exactly reproducing Theorem 3.4. Its definition of U_max^0 uses ]0,e[ rather than [0,e[ and requires U(0,y)=0 outside [0,e], as printed.",
+     "readback": "The Lean proposition says: for every bounded lattice L and e between bottom and top, for every t-norm T on [0,e], every pair of interior operators c,d satisfying d(x)≤c(x) outside [0,e], if the explicitly constructed capped dual merge U is a uninorm, and if either ]e,1[ and I_e are each contained in a singleton or both sets are internally pairwise incomparable, then U is a uninorm, U(x,y)=y for every 0<x<e and y not ≤e, and U(0,y)=0 for every y not ≤e.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 9788,
+      "at": "2026-12-27T10:10:19Z",
+      "verdict": "ok",
+      "readback": "The peer Lean proposition says: for every bounded lattice L, e strictly between bottom and top, every t-norm T on [0,e], two interior operators int1,int2 with int2≤int1 outside [0,e], and every operation U satisfying all branch equations of the Theorem 3.4 construction, if U is a uninorm and either ]e,1[ and I_e are each singleton-contained or both are internally pairwise incomparable, then U satisfies the full U_max^0 conditions, namely U(x,y)=y for all x∈]0,e[ outside and y∉[0,e], and U(0,y)=0 for every y∉[0,e].",
+      "note": "The relevant printed sentence is Proposition 3.9: “Let U be a uninorm in Theorem 3.4. If ]e,1[⊆{x} and I_e⊆{y}, or if x∥y for x,y∈]e,1[ and x∥y for x,y∈I_e, then U∈U_max^0.” The Lean branch conditions match Theorem 3.4, notably ]0,e]² for T, ]e,1] when paired with e, strict ]e,1[ in the interior-operator regions, and 0 whenever one coordinate is bottom. The singleton conjunction and the pairwise-incomparability conjunction are both preserved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9788,
+    "at": "2026-12-31T16:15:18Z",
+    "module": "Audit.A9788",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53127,6 +53198,33 @@
   "A9831.claim_1": {
    "original": "Let $G(M,s)$ be the graph on the vertex set $\\binom{M}{s}$ having edge $AB$ (for any $A, B\\in \\binom{M}{s}$) whenever $|A\\triangle B|=2$.\nFor $0\\le s\\le |M|$ we have that $G(M,s)$ is connected.\nThe standard revolving door algorithm (Gray code for uniform subsets; see Algorithm R in Section 7.2.1.3 of \\cite{Knuth}) shows that $G(M,s)$ is hamiltonian.",
    "plain": "事实 7 证明中的循环 Gray 枚举。每个 s 元子集恰出现一次，除单点无需移动外，闭合回到起点也只交换一项，包括两个顶点时原边往返。另完整分类按 Mathlib 简单图约定的哈密顿性，唯一例外是 |M|=2 且 s=1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9831,
+     "verdict": "problem",
+     "note": "The paper says: “The standard revolving door algorithm ... shows that G(M,s) is hamiltonian,” for “For 0≤s≤|M|”. The Lean statement instead adds the biconditional excluding the case |M|=2 and s=1 from Hamiltonicity. Even if that is a repair of the degenerate two-vertex graph under Mathlib’s convention, it is a silent correction rather than the printed assertion.",
+     "readback": "For every finite set M of natural numbers and every s ≤ |M|, there exists a duplicate-free list containing exactly the s-element subsets of M whose successive entries—and whose last and first entries—differ by symmetric difference of size 2 (with the singleton list allowed); moreover, the Johnson-type subset graph on the s-subsets of M is Hamiltonian if and only if (|M|,s) is not (2,1).",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 9897,
+      "at": "2026-12-26T18:19:10Z",
+      "verdict": "ok",
+      "readback": "For every n and s with s ≤ n, there is an injective enumeration indexed by Fin(binomial(n,s)) of all s-element subsets of Fin n; when there is more than one such subset, every cyclically consecutive pair differs in exactly two elements in symmetric difference.",
+      "note": "The paper states that “the standard revolving door algorithm (Gray code for uniform subsets ...) shows that G(M,s) is hamiltonian” throughout 0≤s≤|M|. Relabelling an arbitrary finite M by Fin n preserves the graph up to isomorphism, and the Lean statement precisely asserts a cyclic enumeration of all s-subsets with consecutive Johnson edges; the single-vertex case needs no wrap edge, while binomial(n,s)>0 ensures that the modulo operation is well defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53256,11 +53354,11 @@
      "at": "2026-12-31T13:14:55Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "70350e56ac1ef45872f1b0bca25e2918ff6119aa5aab19a423d1f9cdb8b1d755",
-     "at": "2026-12-31T10:45:29Z"
+     "at": "2026-12-31T14:50:52Z"
     }
    }
   },
@@ -53280,7 +53378,7 @@
      "at": "2026-12-31T13:14:54Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "62d51867bc4cebbe368671e897652fcf264eb54ee0b3b293d1b770fc6dd09f57",
@@ -53346,7 +53444,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53408,11 +53506,11 @@
      "at": "2026-12-31T12:53:15Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "3049a1d2bf1f5e55e80ef18ea77cb413c91b539c1110530934c484ef15331635",
-     "at": "2026-12-31T11:09:59Z"
+     "at": "2026-12-31T15:15:39Z"
     }
    }
   },
@@ -53443,14 +53541,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "35bcfe1a5f5d151b2423f5c8acd4c6d7415fafa4e2f4cd8d3b1cc00c3c909a17",
-     "at": "2026-12-31T09:22:26Z"
+     "at": "2026-12-31T13:38:33Z"
     },
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "42e950bcd351048fc170fa6af0c897d35c7ff3f53c6ea8787c0fe383342b0c72",
-     "at": "2026-12-31T11:10:32Z"
+     "at": "2026-12-31T15:15:39Z"
     }
    }
   },
@@ -53503,7 +53601,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53556,7 +53654,7 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "mcp_stuck": {
      "key": "fb8d0b6e843817f86322f15af0ccbc900beb3678730fec6f5903f4dfbcc2e53d",
      "at": "2026-12-31T13:20:34Z"
@@ -53566,8 +53664,44 @@
      "at": "2026-12-31T13:20:33Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "禁止使用 opaque（第 5、8 行，首处第 5 行第 1 列：opaque auditForward :）"
     ]
+   },
+   "ai_pair": {
+    "key": "422f365593fac218471154957782ff0cebff48b8e0096f0507641de2cb1b6383",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T13:11:38Z",
+      "verdict": "ok",
+      "readback": "Under the paper's Conditions 1 and the parameter restrictions, for any natural-valued sequence k_n that is eventually the first positive integer satisfying floor(δ_n^{k_n} p_n)<n while all earlier powers retain at least n columns, and under the stated divergence, step-error bound, and union-bound accumulation hypotheses, the Lean claim concludes that k_n is O(log p_n/log n) and O(n^ξ), and that the accumulated error is bounded by O(exp(−C n^{1−2κ}/log n)) for some positive C.",
+      "note": "The printed discussion specifies \"k is the first integer such that [δ^k p] < n,\" then states \"k = O(log p / log n) = O(n^ξ)\" and that the accumulated error is exponentially small \nwith a different constant. The Lean definitions implement the integer part by floor and encode the preceding condition [δ^{k−1}p]≥n (indeed all earlier powers), while the final existential constant C matches the paper's allowance for a different exponential constant. The union-bound error is represented abstractly by nonnegative errors satisfying accumulatedError≤k·stepError rather than tying them to named events.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "On an arbitrary sequence of probability spaces, if ξ>0, κ≥0, ξ<1−2κ, and for all sufficiently large n the integer k_n is at most A·n^ξ while every one of the first k_n events has probability at most B·exp(−C·n^{1−2κ}/log n), then there exist D>0 and K>0 such that, eventually, the probability of the union of those first k_n events is at most K·exp(−D·n^{1−2κ}/log n).",
+     "note": "The paper says: \"Therefore, the accumulated error probability, from the union bound, is still of exponentially small with a possibility of a different constant C.\" The Lean claim isolates precisely that union-bound step: k_n=O(n^ξ), each summand is exponentially small, and since ξ<1−2κ the polynomial factor k_n can be absorbed by reducing C to some D>0. The possible multiplicative Big-O constant is retained as K, and only eventual behavior at infinity matters.",
+     "pair_key": "422f365593fac218471154957782ff0cebff48b8e0096f0507641de2cb1b6383"
+    }
    }
   },
   "A10246.claim_11": {
@@ -53604,7 +53738,7 @@
      "at": "2026-12-31T12:17:30Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -53736,7 +53870,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53833,8 +53967,44 @@
      "at": "2026-12-31T13:03:37Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "63a47228bb704745ce5e772520da086392cdbfd12a5682bcff6f0ac67bd2eea4",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10307,
+      "at": "2026-12-31T12:48:41Z",
+      "verdict": "ok",
+      "readback": "For every ℓ, color count m, coloring χ : ℚ^ℓ → Fin m, size bound M, and natural number k, for every k-tuple of integer-valued functions p_i : ℤ → ℤ that are restrictions of rational polynomials and satisfy p_i(0)=0, and for every k-tuple of vectors v_i in ℚ^ℓ, there exist an arbitrary integer n and a point u in ℚ^ℓ such that any two k-tuples of rational coefficients c and d, each coordinate having rational size at most M, produce the same χ-color at u + Σ c_i p_i(n)v_i and u + Σ d_i p_i(n)v_i.",
+      "note": "Theorem 2.4 states that for integer-valued polynomials with p_i(0)=0 and arbitrary vectors v_i, “there exist n ∈ ℤ and u ∈ ℚ^ℓ” such that all displayed sums with coefficients of size at most M have the same color. Requiring equality of colors between every pair of coefficient vectors c,d is exactly the pairwise form of “all the same color,” and n is correctly allowed to be any integer. The rational-size predicate matches Definition 2.1 using reduced numerator and denominator, and there are no division or truncation traps.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every natural number ℓ, k, r and size bound m, every finite coloring f of ℚ^ℓ by Fin r, every k-tuple of integer-valued rational polynomials P_i with P_i(0)=0, and every k-tuple of vectors v_i in ℚ^ℓ, there exist a positive integer n, a point u in ℚ^ℓ, and a color c such that, for every k-tuple of rational coefficients a_i whose rational sizes are each at most m, the point u + Σ a_i P_i(n) v_i has color c.",
+     "note": "Theorem 2.4 says: “there exist n ∈ ℤ and u ∈ ℚ^ℓ so that u + Σ c_i p_i(n)v_i ... are all the same color, as the c_i's range over all rational numbers with size at most M.” The Lean proposition adds the extra restriction 0 < n, while the printed result merely requires n ∈ ℤ and allows zero or negative integers. The other quantifiers, integer-valued-polynomial condition, p_i(0)=0, vector variables, and size bounds are faithfully represented, but the added positivity changes the existential range and is not printed.",
+     "pair_key": "63a47228bb704745ce5e772520da086392cdbfd12a5682bcff6f0ac67bd2eea4"
+    }
    }
   },
   "A3006s9.claim_1": {
@@ -53894,6 +54064,33 @@
   "A10776.claim_1": {
    "original": "So far the only known proofs of Theorem \\ref{thm:main} and Corollary \\ref{cor:main} in the bipartite case use entropy methods. The entropy approach was first applied to this problem by Kahn \\cite{Kahn}, and was subsequently applied to several variations of the problem. For instance, Kahn \\cite{Kahn2} later showed that for an $N$-vertex, $d$-regular bipartite graph $G$ with vertex bipartition $\\c O \\cup \\c E$, we have \\begin{equation} \\label{eq:biweighted} \\sum_{I \\in \\c I(G)} \\mu^{\\abs{I \\cap \\c O}} \\lambda^{\\abs{I \\cap \\c E}} \\leq \\( (1 + \\mu)^d + (1 + \\lambda)^d - 1\\)^{N/2d} \\end{equation} for all $\\lambda, \\mu \\geq 1$. This was later relaxed to $\\lambda, \\mu \\geq 0$ by Galvin and Tetali \\cite{GT}, who studied the general problem of counting weighted graph homomorphisms, again using entropy methods. We will say more about this in a moment. See \\cite{MT} for more applications of entropy to counting independent sets and graph homomorphisms. Galvin and Tetali \\cite{GT} generalized Kahn's result and showed that for any $d$-regular, $N$-vertex bipartite graph $G$, and any graph $H$ (possibly with self-loops), \\begin{equation} \\label{eq:hom} \\abs{\\Hom(G, H)} \\leq \\abs{\\Hom(K_{d,d}, H)}^{N/2d}, \\end{equation} where $\\Hom(G, H)$ denotes the set of graph homomorphism from $G$ to $H$, i.e., maps $f : V(G) \\to V(H)$ where $f(u)f(v)$ is an edge of $H$ whenever $uv$ is an edge of $G$. Graph homomorphisms generalize the notion of independent sets, since we can take $H$ to be the graph $K_2$ with a self-loop adjoined to one vertex. In fact \\cite{GT} gives a more general weighted version of \\eqref{eq:hom}. Here each $i \\in V(H)$ is assigned some ``activity'' $\\lambda_i$. Write $\\Lambda$ for the vector of activities. For each $f \\in \\Hom(G, H)$, let \\[ w^\\Lambda(f) = \\prod_{v \\in V(G)} \\lambda_{f(v)}, \\] the \\emph{weight} of $f$, and set \\[ Z^\\Lambda(G, H) = \\sum_{f \\in \\Hom(G, H)} w^\\Lambda(f). \\] (The motivation for this setup comes from statistical mechanics.) It was shown in \\cite{GT} that for any $d$-regular, $N$-vertex bipartite $G$, any graph $H$, and any system $\\Lambda$ of positive activities on $V(H)$, we have, generalizing \\eqref{eq:hom} \\begin{equation} \\label{eq:hom-weighted} Z^\\Lambda(G, H) \\leq \\(Z^\\Lambda(K_{d,d}, H)\\)^{N/2d}. \\end{equation} A biweighted version generalizing \\eqref{eq:biweighted} was also given in \\cite{GT}. It was conjectured that \\eqref{eq:hom-weighted} holds also when $G$ is non-bipartite.",
    "plain": "Zhao 第 293 行只说 [GT] 给出了推广式（7）的双权版本。按 Galvin–Tetali 第 4 页式（1）和命题 1.8，E 侧取 λ 向量、O 侧取 μ 向量，证明 K_{d,d} 的双权同态上界。证明允许权重分量为零，并核验换向、两向量相同及硬核模型时的式（7）。仅 N/(2d) 形式取 d>0，任意 d 均证明自然数次幂比较，d=0 时另给出精确值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10776,
+     "verdict": "problem",
+     "note": "The only relevant printed sentence in Section 3, p. 4, is “A biweighted version generalizing (7) was also given in [GT].” It gives no formula or domain for the two weight systems, whereas the Lean selects one formulation and bundles many additional assertions, including swapped-colouring identities, a d=0 formula, an integer-power reformulation, and hard-core specializations. It also allows nonnegative target activities, while equation (10) speaks of positive activities and equation (7) was relaxed to scalar nonnegativity, so the printed source does not justify this exact conjunction.",
+     "readback": "For every finite vertex type V, simple graph G, Boolean colouring c and natural d, if every edge joins different colours and G is d-regular, then for every finite symmetric target relation H and every pair of nonnegative activities a,b, the Lean lets X and Y be the corresponding biweighted homomorphism sums for G and K_{d,d}. It asserts a conjunction of symmetry identities, the inequality X^(2d) ≤ Y^|V|, an explicit formula when d=0, and, when d>0, both the integer-power/real-power equivalence and X ≤ Y^(|V|/(2d)); it additionally asserts for all nonnegative z,μ the hard-core identifications and the independent-set bound with exponent |V|/(2d).",
+     "at": "2026-12-31T14:58:48Z",
+     "pair": {
+      "issue": 10838,
+      "at": "2026-12-29T15:05:04Z",
+      "verdict": "problem",
+      "readback": "For every N,d,m, every symmetric Boolean adjacency relation G on Fin N with a Boolean colouring side, if d>0, every edge joins different colours, every vertex has exactly d neighbours, and H on Fin m is symmetric, then for every pair of strictly positive activity vectors μ and λ on the target, the weighted homomorphism partition sum on G is at most the corresponding sum on the complete bipartite graph with d vertices on each side, raised to the real power N/(2d).",
+      "note": "Again the sole source sentence is “A biweighted version generalizing (7) was also given in [GT].”, so the paper does not print the selected formula, the target symmetry requirement, or the domains of the two activity systems. The Lean restricts every target activity to be strictly positive, which need not match a generalization of (7) whose scalar activities were explicitly relaxed to be nonnegative. Thus this is a plausible reconstruction of an external result, but it is not exactly a proposition printed in the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53974,6 +54171,21 @@
      "readback": "For every nontrivial Lattice L that is planar and satisfies the modular law, the Lean proposition asserts both that, when L is finite, there are a straight real-valued diagram p, a finite nontrivial distributive sublattice B, and n such that B equals the set of points not classified as interior eyes by the auxiliary bracket/trail construction, all points are reached by n successive eye insertions, and moreover every finite enlargement, every one-element sublattice extension, directed unions, and complement finiteness satisfy a long list of extra closure conditions, and that, when every interval of L is finite, every straight diagram p admits such a B with all those extra eyeConstruction properties.",
      "note": "The source says, in Section 5 immediately after Lemma 5.1: “It is well known that a planar modular lattice S^+ can be derived from a planar distributive lattice S by adding ‘eyes’ to covering squares—making covering squares into covering M_n-s.” The Lean claim adds a very strong auxiliary construction, including that every one-element extension of every S≥B is an eye insertion, a cardinality characterization of all stages, directed-union and complement-finiteness clauses, and a separate finite-interval branch; none of this is in the printed sentence. It also uses `branch ... else 0`, so the classification defining `retained` can depend on a sentinel value when `twoStep` is false.",
      "pair_key": "f25b94cd923b20b2d25c2afe1502eeff1ceaa8e165c31ab8d9343f155b362359"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "29570133d134a9b676e2d8ebe525e559c9d4f3ae5aa3094c19a51cfc03c28154",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first claim asserts an extra conjunct: `(finiteIntervals L → ∀ p : Positions L, straight p → ∃ B : Sublattice L, eyeConstruction p B)` alongside `(Finite L → ∃ p B n, eyeConstruction p B ∧ Finite B ∧ buildEyes p B n ⊤)`, whereas the second assumes `[Finite L]` and concludes only `∃ S : Set L, eyeDistributiveBase S ∧ ∀ x : L, x ∉ S → eyeInsertion S x`. The first also requires the much stronger `eyeConstruction` object rather than just the distributive base and eye insertions.",
+      "why": "Section 5 concerns `finite planar modular lattices`, and the printed statement says that `a planar modular lattice S⁺ can be derived from a planar distributive lattice S by adding “eyes” to covering squares—making covering squares into covering M_n-s`; the second claim states exactly such a finite base plus insertion of every remaining element into a covering square. The first adds a locally finite/`finiteIntervals` clause and a universal requirement over every straight drawing `p`, neither of which the paper states.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
@@ -54337,6 +54549,12 @@
   },
   "A10246s19.claim_1": {
    "original": "Because the Fisher information matrix (FIM) $H$ is always positive semi-definite (and we will assume it to be positive-definite in what follows), this optimization problem is convex and, when feasible, can be solved efficiently using duality."
+  },
+  "A10889s3.claim_1": {
+   "original": "Assume that $x$ obeys the separation condition\n\\eqref{eq:min-dist}. Then with the noise model\n\\eqref{eq:model-time}, the solution $\\hat{x}$ to\n\\eqref{l1problem_relaxed} obeys\n\\begin{equation}\n\\label{eq:discrete-noisy}\n\\normOne{\\hat x- x} \\leq C_0 \\, \\text{\\em SRF}^2 \\, \\delta,  \n\\end{equation}\nfor some positive constant $C_0$."
+  },
+  "A10232s2.claim_1": {
+   "original": "Theorem 1.2. Choose \\(t>0\\) and set \\(\\lambda_p := (1+t^{-1})\\sqrt{2\\log p}\\) in (1.7). Then if \\(\\beta\\) is \\(S\\)-sparse with \\(\\delta_{2S}+\\theta_{S,2S}<1-t\\), our estimator obeys\n\\[\n\\|\\widehat{\\beta}-\\beta\\|_{\\ell_2}^2 \\leq C_2^2\\cdot \\lambda_p^2\\cdot\\left(\\sigma^2+\\sum_{i=1}^{p}\\min(\\beta_i^2,\\sigma^2)\\right)\n\\]\nwith large probability [the probability is as before for \\(\\lambda_p := (\\sqrt{1+a}+t^{-1})\\times\\sqrt{2\\log p}\\)]. Here, \\(C_2\\) may only depend on \\(\\delta_{2S}\\) and \\(\\theta_{S,2S}\\); see below."
   }
  }
 }

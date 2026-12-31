@@ -12660,15 +12660,15 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "12bad5ecada6d7302ff8bf8b21b64c16504e7a496b5d5d08a351549629605ef2",
-     "at": "2026-12-31T10:02:52Z"
+     "at": "2026-12-31T14:05:13Z"
     },
     "lsp_stuck": {
      "key": "68215db4ce4063766514f00ebb91f8fb7dd2e7cb9d3a7cfa5230948b735c3c0d",
-     "at": "2026-12-31T10:45:30Z"
+     "at": "2026-12-31T14:50:51Z"
     }
    }
   },
@@ -22964,14 +22964,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "defa93b8086be27ca90dd92864dd362673ea4b59945cd5367e3756c4bce124d8",
-     "at": "2026-12-31T11:42:04Z"
+     "at": "2026-12-31T16:04:13Z"
     },
     "lsp_stuck": {
      "key": "7f897190c423ab7b044ae2637816d0d39b8f3987bb145b5fc0d7da0e471cc684",
-     "at": "2026-12-31T11:42:03Z"
+     "at": "2026-12-31T16:04:11Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -28488,7 +28488,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -28537,7 +28537,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50266,6 +50266,39 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 4.12 is the paper's general tangles-count extension to arbitrary renumbering-invariant d-regular models, assuming only first-moment bounds; the Lean refutation builds such a model where the order-1 petal occurs with probability O(n^-2) rather than the asserted ~1/n, so the intended statement itself is false. However, Theorem 1.1 for the paper's specific cgnd model uses the stronger direct Theorem 4.7 and does not depend on this broad generalization. Thus the failure is in a side generalisation used at most for other models, not in the paper's stated main theorem.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/memo/0910",
+      "venue": "Memoirs of the American Mathematical Society",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": false
    }
   },
   "A9224.claim_79": {
@@ -50364,6 +50397,47 @@
   "A9788.claim_1": {
    "original": "\\begin{proposition}\\label{rema158}\nLet $U $ be a uninorm in  Theorem \\ref{th31}. If $]e ,1 [\\subseteq\\{x \\}$ for some $x\\in L$, or $x \\parallel y $ for all $x ,y \\in ]e ,1 [$, then $U \\in \\mathcal{U}_{max}^{*}$.\n\\end{proposition}",
    "plain": "依定理 3.2 以两个内算子构造 U，保留 U 是一致模的条件。开区间包含于某个单点集，或其中任意 x、y 均不可比。原文未排除 x=y，因此后一个条件要求该区间为空。结论为 U 属于带星的最大类。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9788,
+     "verdict": "ok",
+     "note": "Proposition 3.3 in the printed source says, “Let U be a uninorm in Theorem 3.2. If ]e,1[⊆{x} for some x∈L, or x∥y for x,y∈]e,1[, then U∈U_max^*.” The Lean construction is the displayed operation of Theorem 3.2 with int₁/int₂ represented as c/d, and its conclusion expands U_max^* as uninormhood plus U(x,y)=y on [0,e[×]e,1]. The singleton-or-pairwise-incomparability alternative and strict interval endpoints match the printed proposition; no misprint is altered.",
+     "readback": "The Lean proposition says: for every bounded lattice L and element e strictly between its bottom and top, for every operation T that is commutative, associative, monotone and closed on [0,e] with neutral element e, for every pair of dual-closure definitions c,d (hence interior operators on L) with d(x)≤c(x) whenever x is not ≤e, if the explicitly formed dual merge operation U is a uninorm, and if the strict upper interval ]e,1[ either has at most one element or every pair of its elements is incomparable, then U is a uninorm and U(x,y)=y for every x<e<y.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 9788,
+      "at": "2026-12-27T10:10:19Z",
+      "verdict": "ok",
+      "readback": "The peer Lean proposition says: for every bounded lattice L and e different from both bottom and top, for every t-norm T on [0,e], every two interior operators int1,int2 satisfying int2(x)≤int1(x) outside [0,e], if the displayed piecewise operation of Theorem 3.2 with these operators is a uninorm, and if ]e,1[ is contained in a singleton or every pair of elements of ]e,1[ is incomparable, then that operation is a uninorm and satisfies U(x,y)=y for all x∈[0,e[ and y∈]e,1].",
+      "note": "This translation refers to the same printed statement in Proposition 3.3: “Let U be a uninorm in Theorem 3.2. If ]e,1[⊆{x} for some x∈L, or x∥y for x,y∈]e,1[, then U∈U_max^*.” Its explicit piecewise function matches the intervals and values in Theorem 3.2, including excluding top from ]e,1[ in the singleton/incomparability condition. The conclusion uses [0,e[×]e,1] exactly as specified in the paper’s definition of U_max^*.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9788,
+    "at": "2026-12-31T16:15:18Z",
+    "module": "Audit.A9788",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -50469,6 +50543,42 @@
       "provider": "peer",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "36a82471407063c8bf9a6d7cd90f8dfad3ceb05f1a28507e5a9da7deea3adc5d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9890,
+      "at": "2026-12-26T18:12:20Z",
+      "verdict": "problem",
+      "readback": "它声称：对任意 λ∈(0,1)、任意满足 0<Re(s)<1/λ 的 s，以及任意 δ,R 满足 0<δ<1、δ<R、R≠1，半径 δ 和半径 R 的圆弧被积函数 i·radius^s·exp(isθ)/(1-radius·exp(iθ))^{1/λ} 均在 [-π,π] 上可区间积分，并且这两个不同半径的弧积分彼此相等；命题没有提及两条负实轴积分、轮廓 C 上的积分或 (3.3) 的三项和等式。",
+      "note": "原文的断言是“Then the integral in (3.2) is equal to”后面 (3.3) 的两条射线积分与印刷半径 R 的弧积分之和，而不是两个不同半径的弧积分相等。该 Lean 命题虽然正确写出了印刷的中间项形式并加入 R≠1 以避免分母为零，却把整条轮廓等式替换成了 arcPart(δ)=arcPart(R)，这不是论文所断言的关系。",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "它声称：对任意 λ∈(0,1)、任意满足 0<Re(s)<1/λ 的复数 s，以及任意 r,R>0 且 r<1（但不要求 r<R），负实轴两段和半径 r 的圆弧上的被积函数均可区间积分；沿由两条负实轴线段和半径 r 的圆组成的轮廓所取的积分，等于两条带 e^{∓iπs} 的射线积分加半径 r 的弧积分；若半径 R 的弧函数也可区间积分，则用半径 R 的弧积分替换三项和中的弧项后，轮廓积分与三项和之差等于半径 r 与半径 R 两弧积分之差。",
+     "note": "原文说：“Here C is the integration of path that moves along the negative real axis from -R to -δ, along the circle of radius δ (<1) ... Then the integral in (3.2) is equal to”其后 (3.3) 的中间项却印刷为 \\int_{-π}^{π} iR^s e^{isθ}/(1-Re^{iθ})^{1/λ}dθ。Lean 的主等式实际使用半径 r（小半径）的弧积分，只把印刷半径 R 放进一个条件性的“差”公式，并未断言 (3.3) 所印的轮廓积分等于含半径 R 中间项的三项和；它还漏掉 δ<R 和保证印刷被积函数有定义的 R≠1。",
+     "pair_key": "36a82471407063c8bf9a6d7cd90f8dfad3ceb05f1a28507e5a9da7deea3adc5d"
     }
    }
   },
@@ -50645,11 +50755,11 @@
      "at": "2026-12-31T13:14:55Z"
     },
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5180475b568e66abe02cea5ef14206967b74ac8174cf48ba269a486095867b91",
-     "at": "2026-12-31T09:54:30Z"
+     "at": "2026-12-31T14:05:16Z"
     }
    }
   },
@@ -50666,10 +50776,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "29fd4e3b181a00dbf6be03e41e558ac970a655833574068c98fded2703055a82",
-     "at": "2026-12-31T09:22:26Z"
+     "at": "2026-12-31T13:38:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "19244118ebbfd893a29f53f15f7f205f79986167f8dc21692dbadcab0183a649",
@@ -50707,7 +50817,7 @@
      "at": "2026-12-31T12:28:55Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "ab209f7742e9a7ca9ea435c7b89e0d0102222c354350468d217205405d37455c",
@@ -50829,7 +50939,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50869,8 +50979,44 @@
      "at": "2026-12-31T12:11:33Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "888bb3bd9e507a877e2c70932b319edfb2bcbac69ecaa4e22cc89c1be49d777b",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T12:02:25Z",
+      "verdict": "ok",
+      "readback": "For positive n,p and sigma, any unit-column X and any beta, the squared residual energy in y=X beta+z under the product N(0,sigma^2) Gaussian noise law has the same distribution as sigma^2 times the sum of squares of n independent standard Gaussians; that is, sigma^2 chi-square with n degrees of freedom.",
+      "note": "The paper states that under (1.1), 'D ~ sigma^2 chi_n'. The Lean construction first subtracts the known signal X beta, leaving exactly the noise coordinates, and proves equality of the resulting squared-energy law with sigma^2 times the standard chi-square law; the expected size n sigma^2 follows from this distributional identity.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every n>0 and sigma>0, with independent N(0,sigma^2) coordinates, the Lean statement says that the law of the sum of squares of the noise vector equals the law of sigma^2 times the Euclidean norm (not the squared Euclidean norm) of a standard Gaussian vector, and also that the integral of the squared Euclidean norm is n sigma^2.",
+     "note": "The paper says that 'with the linear model (1.1), D ~ sigma^2 chi_n and, therefore, D has size about n sigma^2'. In the Lean file e2 is the squared Euclidean norm while len is its square root, so the first equality compares the law of ||sigma Z||_2^2 with the law of sigma^2 ||Z||_2 instead of sigma^2 ||Z||_2^2. The accompanying integral equality n sigma^2 is correct, but the distributional conjunct is wrong.",
+     "pair_key": "888bb3bd9e507a877e2c70932b319edfb2bcbac69ecaa4e22cc89c1be49d777b"
+    }
    }
   },
   "A10234.claim_29": {
@@ -50893,7 +51039,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50919,7 +51065,7 @@
      "at": "2026-12-31T12:12:30Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50943,7 +51089,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50957,11 +51103,66 @@
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "e4ef216e88895a667e0e0f6f1f8432afa3a1023026924f1dfaf72f55ac7b431e",
+     "at": "2026-12-31T13:39:24Z"
+    },
+    "lsp_stuck": {
+     "key": "9fc185f60071775778ccffe90bf858a7c72030b4bea437fcc04b0818d0bb0bb3",
+     "at": "2026-12-31T13:39:23Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10236.claim_26": {
    "original": "$n$ comes from four facts. First, the design matrix $\\bX$ is rectangular, having more columns than rows. In this case, the matrix $\\bX^T\\bX$ is huge and singular. The maximum spurious correlation … their correlations with the response. To implement SIS, we note that linear models with more than $n$ parameters are not identifiable with only $n$ data points.  Hence, we may choose $d=[\\gamma n]$ to",
    "plain": "任意 n 行 p 列实矩阵，p>n。不要求满行秩。参数可识别性写成系数到无噪声响应向量的单射性。Gram 行列式为零且线性预测映射不单射。未将结论延伸到限制支撑的参数空间。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper says “the design matrix X is rectangular, having more columns than rows. In this case, the matrix XᵀX is huge and singular,” and “linear models with more than n parameters are not identifiable with only n data points.” The Lean states exactly n < p, singularity of XᵀX, and noninjectivity of X, all of which are universally true and nonvacuous.",
+     "readback": "For any n < p and every real n×p design matrix X, the p×p matrix XᵀX has determinant zero and the linear map β ↦ Xβ from ℝ^p to ℝ^n is not injective.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:29Z",
+      "verdict": "ok",
+      "readback": "Whenever n < p, every real n×p matrix X has singular XᵀX and defines a noninjective linear map from ℝ^p to ℝ^n.",
+      "note": "The Lean uses the same strict condition n < p and concludes both det(XᵀX) = 0 and noninjectivity of β ↦ Xβ, directly matching the paper's two statements about singularity and identifiability.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T14:40:36Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -50986,6 +51187,47 @@
   "A10236.claim_28": {
    "original": "\\begin{equation} \\label{120} \\bomega=\\bX\\t\\by, \\end{equation} where the $n\\times p$ data matrix $\\bX$ is first standardized columnwise as mentioned before.  Hence, $\\bomega$ is really a vector of marginal correlations of predictors with the response variable, rescaled by the standard deviation of the response.",
    "plain": "任意中心化且样本标准差为一的列 x 和非恒定响应 y。n≥2，两种除数 b=n 或 n−1。用中心积除 b 和两标准差算 Pearson，按 (2) 使用未除 b 的原内积。内积等于 b 乘响应标准差乘相关系数。正文 rescaled 按共同尺度理解。原 (2) 没有除 b，故明确列出其因子。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper defines ω = Xᵀy after columnwise centering and scaling and says “ω is really a vector of marginal correlations … rescaled by the standard deviation of the response.” The Lean verifies this componentwise for either common sample-standard-deviation divisor; n ≥ 2 and 0 < sd(y) keep every denominator nonzero.",
+     "readback": "For n ≥ 2, if a sample vector x has zero sample mean and sample standard deviation 1 under either divisor n or n−1, and y has positive sample standard deviation under the same divisor, then xᵀy equals that divisor times sd(y) times the Pearson sample correlation of x and y.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:29Z",
+      "verdict": "ok",
+      "readback": "If n > 1 and every column of X has zero sample mean and sample standard deviation one using divisor n−1, then for every response vector y the component Xⱼᵀy equals (n−1) times the sample standard deviation of y times the Pearson sample correlation between column j and y.",
+      "note": "This directly formalizes equation (2) with column-standardized X and the usual divisor-(n−1) sample standard deviation, yielding Xᵀy = (n−1) sd(y) corr(X_j,y). Zero column means remove the response-centering term, and constants such as a zero-variance response still give the correct zero identity.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T14:40:36Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_28",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51014,6 +51256,47 @@
   "A10236.claim_32": {
    "original": "When there are more predictors than observations, it is well known that the least squares estimator $\\hbbeta_{\\text{LS}}=\\left(\\bX\\t\\bX\\right)^{+}\\bX\\t\\by$ is noisy, where $\\left(\\bX\\t\\bX\\right)^{+}$ denotes the Moore-Penrose generalized inverse of $\\bX\\t\\bX$. We therefore consider the ridge … \\end{equation} where $\\lambda >0$ is a regularization parameter. It is obvious that \\begin{equation} \\label{118} \\bomega^{\\lambda }\\rightarrow\\hbbeta_{\\text{LS}}\\quad \\text{as } \\lambda \\rightarrow0, \\end{equation}",
    "plain": "任意 p>n 的实设计与响应，任意满足四个 Penrose 等式的 B。岭参数从正侧趋零，不要求 Gram 可逆。取 (XᵀX+tI)⁻¹Xᵀy，B 对应 Gram 的广义逆。极限为 BXᵀy。保留秩亏情形，不能将 t=0 直接代入普通逆。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "Equation (6) says “ω^λ → β̂_LS as λ → 0” with λ > 0 and β̂_LS defined using the Moore–Penrose inverse of XᵀX. The Lean statement uses one-sided convergence from positive parameters and the standard four Moore–Penrose identities, so it matches the printed claim.",
+     "readback": "Whenever n < p, for any n-by-p design matrix X and response y, and for any matrix B satisfying all four Moore–Penrose equations for XᵀX, the ridge coefficient vector converges as the positive regularization parameter tends to zero to B times Xᵀy.",
+     "at": "2026-12-31T15:17:05Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "For positive n and n < p, every Lebesgue/regression design matrix X and response y satisfy that the ridge coefficient vector converges from positive regularization values toward zero to the vector obtained by applying a Moore–Penrose inverse of XᵀX to Xᵀy.",
+      "note": "Equation (6) is “ω^λ → β̂_LS as λ → 0,” with β̂_LS defined by the Moore–Penrose inverse (PDF p. 7). The Lean translation additionally retains 0 < n and uses one-sided positive convergence, both consistent with the paper's sample-size and λ > 0 setup.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T15:17:05Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_32",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51087,7 +51370,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51111,7 +51394,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51135,7 +51418,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51277,7 +51560,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51440,6 +51723,43 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_first": {
+    "key": "4aecc387ad2df4ae944eb0644db599d43aec6da82c067db548bdcba039fe51ec",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10829,
+      "at": "2026-12-29T14:53:11Z",
+      "verdict": "ok",
+      "readback": "For every positive n and m, every strictly positive rate matrix R, every function D that is pointwise the sum of the attained maxima of the two dual subproblems, and every trajectory satisfying the maximizing-user condition, 0≤K_j(t)≤n, K_j(t+1)=min(n,exp(μ_j(t)−1)), the multiplier descent update using K_j(t) and the selected one-hot demand, γ bounds 0<lo≤γ(t)≤hi<2, positive stepsize, target equal to the minimum past D minus ε(t), squared-gradient formula using K(μ(t))−demand, and the printed ε-update rule, if the global range of D has a real greatest lower bound D*, then the trajectory's range also has a greatest lower bound v with v≤D*+ε.",
+      "note": "The printed Theorem 1 in Section IV-C assumes the dynamic stepsize and update procedure and D* > −∞, then concludes inf_t D(μ(t)) ≤ D*+ε. This version expresses D via attained pointwise maxima, expresses D* and the trajectory infimum via IsGLB, and keeps both the printed K_j(t) in the multiplier update and the current maximizer K(μ(t)) in the denominator. These formulations are mathematically equivalent on the paper's positive-rate domain, and the stated IsGLB form precisely encodes the printed finite-lower-bound assumption and conclusion.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive number of users n and base stations b, every strictly positive rate matrix c, every multiplier trajectory μ, load sequence K, user choice sequence s, positive fixed ε, β and ρ with β<1 and 1<ρ, and dynamic-step parameters, if each user selects an index maximizing log(c_ij)−μ_j(t), K_j(t+1)=min(n, exp(μ_j(t)−1)), the target D(t) is the minimum of D(μ(r)) over r≤t minus ε(t), ε(t) follows the printed increase/decrease rule, γ(t) stays between positive lo and hi<2, the gradient norm is nonzero, δ(t) equals γ(t)(D(μ(t))−D(t))/||K(μ(t))−demand(t)||², and μ_j(t+1)=μ_j(t)−δ(t)(K_j(t)−demand_j(t)), and if the dual function is bounded below, then inf over all t of D(μ(t)) is at most the global infimum of D plus the fixed positive ε.",
+     "note": "Theorem 1 in Section IV-C states: “If D* > −∞ where D* denotes the optimal value, then inf_t D(μ(t)) ≤ D*+ε.” The Lean statement reproduces the printed dynamics, including the printed K_j(t) in the multiplier update and the current dual gradient K_j(t+1)−demand in the squared denominator, as well as the printed adjustment of ε(t) and the non-strict bound. Its sSup definition of f and g agrees with the maxima in equations (joint-dual subproblems), with K restricted to [0,N_U] as inherited from the primal constraint."
+    },
+    "provider": "strong",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10731.claim_2": {
@@ -51507,7 +51827,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51518,6 +51838,20 @@
     "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "e78369c683eb810912cfa41a36336accc8b8d0eeff911c83812e9f5f87569356",
+     "at": "2026-12-31T13:54:48Z"
+    },
+    "lsp_stuck": {
+     "key": "25ca3d46f28698a5148902d048460c49fbf0d7976c0a11ac72354d600440d6e3",
+     "at": "2026-12-31T13:54:47Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51576,7 +51910,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -51765,6 +52099,21 @@
   },
   "A10232s59.claim_1": {
    "original": "Indeed, with the linear model (1.1), $D\\sim \\sigma^2\\chi_n$ and, therefore, $D$ has size about $n\\sigma^2$."
+  },
+  "A10265s52.claim_1": {
+   "original": "\\par These solutions are distinctly different from solutions for learning dynamics in three layer networks found in \\cite{Fukumizu1998}.  In our notation, in \\cite{Fukumizu1998}, it was shown that if the initial vectors $a^\\alpha$ and $b^\\alpha$ satisfy the matrix identity $\\sum_\\alpha a^\\alpha a^{\\alpha^T} = \\sum_\\alpha b^\\alpha b^{\\alpha^T}$ then the dynamics of learning becomes equivalent to a matrix Riccatti equation.  However, the hyperbolic dynamics derived here arises from a set of initial conditions that do not satisfy the restrictions of \\cite{Fukumizu1998} and therefore do not arise through a solution to a matrix Ricatti equation.  Moreover, in going beyond a statement of the matrix Riccatti solution, our analysis provides intuition about the time-scales over which the learning dynamics unfolds, and crucially, our methods extend beyond the three layer case to the arbitrary $N_l$ layer case, not studied in \\cite{Fukumizu1998}."
+  },
+  "A10232s17.claim_1": {
+   "original": "As an aside, it is interesting to note that, for S obeying the condition of the theorem, the reconstruction from noiseless data (σ = 0) is exact and that our condition is slightly better than (1.6)."
+  },
+  "A10232s42.claim_1": {
+   "original": "In all these experiments, the nonzero coordinates of the parameter vector are sampled as in Section 4.1 and the noise level is adjusted to σ = 1/3 √(S/n), so that with y = Xβ + z, the variance E‖z‖² = nσ² is proportional to E‖β‖² with the same constant of proportionality (fixed signal-to-noise ratio)."
+  },
+  "A10232s38.claim_1": {
+   "original": "However, we observe that in the limiting case $\\delta=\\theta=0$, then $X$ is an orthogonal matrix, and as we have seen earlier, $\\hat{\\beta}_j = \\max(|(X^*y)_j|-\\lambda,0)\\,\\operatorname{sgn}((X^*y)_j)$. In this case one easily verifies that \\[ \\|\\beta-\\hat{\\beta}\\|_{\\ell_2}^2 \\le \\sum_{i=1}^p \\min(\\beta_i^2,4\\lambda^2). \\]"
+  },
+  "A10246s34.claim_1": {
+   "original": "\\|\\bar{G}\\|_1 = \\|(I - \\gamma P_{\\pi'})^{-1}\\|_1 \\leq \\sum_{t=0}^{\\infty} \\gamma^t \\left\\|P_{\\pi'}\\right\\|_1^t = (1-\\gamma)^{-1}"
   }
  }
 }

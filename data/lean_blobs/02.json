@@ -7374,15 +7374,15 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "7a3ec35b55e914d74a69a021168347fea948843fd630b8def810b886c349aa7a",
-     "at": "2026-12-31T06:30:52Z"
+     "at": "2026-12-31T16:04:14Z"
     },
     "lsp_stuck": {
      "key": "00acc2deecec8960e010dec37336c0d9d222a3a87162aa46aeb1cc0043e51285",
-     "at": "2026-12-31T06:25:12Z"
+     "at": "2026-12-31T16:04:13Z"
     }
    }
   },
@@ -55250,7 +55250,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55302,9 +55302,9 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55329,7 +55329,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55348,14 +55348,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "0fe611be1541fe9bab4aad4ec26a12718cb07c45cde0cf62930f505fb6a1cb10",
-     "at": "2026-12-31T10:47:40Z"
+     "at": "2026-12-31T14:54:23Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "d12fc0038d0f3904e14e085c7700300adfca82340ecf5ef639a4e062865142da",
-     "at": "2026-12-31T11:13:18Z"
+     "at": "2026-12-31T15:17:17Z"
     }
    }
   },
@@ -55404,7 +55404,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55415,7 +55415,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55432,6 +55432,33 @@
   "A10236.claim_11": {
    "original": "Let $p \\geq n$ and $\\bZ\\sim\\mathcal{N}(\\bzero,I_{n\\times p })$. Then, there exists some $C>0$ such that for any eigenvalue $\\lambda$ of $p ^{-1}\\bZ\\bZ\\t$ and any $r>0$, \\[ P\\left(\\left|\\sqrt{\\lambda}-E(\\sqrt{\\lambda})\\right|>r\\right)\\leq Ce^{-p r^2/C}. \\] Moreover, for each $\\lambda$, the same inequality holds for a median of $\\sqrt{\\lambda}$ instead of the mean.",
    "plain": "存在 C>0 对所有 p≥n>0、每个按序的特征值和所有 r>0 成立。包括 p=n，两个中心用同一 C。Z 各项为独立标准正态，s 是 (ZZᵀ/p) 特征值的非负平方根，依次非降排列。偏离均值或任一中位数超过 r 的概率≤C exp(−pr²/C)。中位数两侧闭区间各至少一半概率。没有仅取最大特征值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states: “Let p ≥ n and Z ∼ N(0,I_{n×p}). Then, there exists some C>0 such that for any eigenvalue λ of p⁻¹ZZᵀ and any r>0, P(|√λ−E(√λ)|>r) ≤ C e^{-pr²/C}.” The Lean also includes the printed median replacement and uses nonnegative square roots of the ordered eigenvalues; Gaussian integrability prevents any undefined-integral issue.",
+     "readback": "For every positive n and p with n ≤ p, every probability space and random n×p matrix whose entries are independent standard normals, and every measurable ordering of the nonnegative square roots of the eigenvalues of p⁻¹ZZᵀ, there is a constant C > 0 such that, for every ordered eigenvalue and every r > 0, the probability that its square root differs from its integral by more than r, and the probability that it differs from any median by more than r, are both at most C exp(-p r²/C).",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-30T19:28:02Z",
+      "verdict": "ok",
+      "readback": "For every n > 0 and p ≥ n, every probability measure on a space carrying an n×p matrix of independent standard Gaussian entries, and every ordered eigenvalue index, there is C > 0 such that for every r > 0 the square root of that eigenvalue deviates from its integral by more than r with probability at most C exp(-p r²/C), and the same bound holds around every median of that square root.",
+      "note": "This is the same printed Lemma 6: p ≥ n, independent standard-normal entries of Z, all eigenvalues of p⁻¹ZZᵀ, and both mean and median versions of the bound. The sInf definition of the ordered eigenvalue is always taken over a nonempty singleton for the symmetric matrix ZZᵀ, and Gaussian integrability makes the integral well behaved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -55473,7 +55500,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55497,7 +55524,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55519,9 +55546,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "726553cbf47a71289f9229c40ef5d8e12873f7d781aff32a2a943d74add73565",
+     "at": "2026-12-31T15:49:46Z"
+    },
+    "lsp_stuck": {
+     "key": "5115abf61bf3a58895403894beecf49b6fd76c98911064aaee734ab0eda09ccc",
+     "at": "2026-12-31T15:49:46Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55609,9 +55650,23 @@
    "original": "The answer lies in the eigenvalue and singular value spectra of products of Gaussian versus orthgonal random matrices. While a single random orthogonal matrix has eigenvalue spectra lying exactly on the unit circle in the complex plane (Fig. \\ref{dynamic_crit}A right), the eigenvalue spectra of random Gaussian matrices, whose elements have variance $1/N$, form a uniform distribution on a solid disk of radius 1 the complex plane (Fig. \\ref{dynamic_crit}C left).  Moreover the singular values of an orthogonal matrix are all exactly $1$, while the squared singular values of a scaled Gaussian random matrix have the well known Marcenko-Pasteur distribution, with a nontrivial spread even as $N \\rightarrow \\infty$,  (Fig. \\ref{dynamic_crit}B left shows the distribution of singular values themselves).  Now consider a product of these matrices across all $N_l$ layers, representing the total end to end propagation of activity across a deep linear network:",
    "plain": "任意独立中心高斯方阵律列，方差 1/n。任意有界连续实值测试函数，所有正偏差阈值，n 趋无穷。以复特征多项式根多重集的平均定义经验谱。W 的经验谱依概率趋向单位圆盘均匀律，WᵀW 趋向 (0,4) 上密度 √((4−t)/t)/(2π) 的律。后者针对平方奇异值，未把图中的有限样本当极限定理。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "2f86a9a1f1927d2edd939ff60a4b7f2843f498b56800f0adc72121e2adcc76ff",
+     "at": "2026-12-31T15:00:08Z"
+    },
+    "lsp_stuck": {
+     "key": "4829dcf1ec55553c7e80fa7ac52f829b5719527787115f1aaeead89571f70255",
+     "at": "2026-12-31T15:00:07Z"
+    },
+    "errors": [
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55621,7 +55676,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55659,7 +55714,7 @@
      "at": "2026-12-31T13:01:03Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55669,7 +55724,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55821,7 +55876,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56042,7 +56097,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56062,7 +56117,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56162,7 +56217,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -56409,6 +56464,18 @@
   },
   "A10234s30.claim_1": {
    "original": "Let \\Delta = f_{X+Y,X+Y}(t, s)-f_X(t+s)f_Y(t+s), \\Delta_1 = f_X(t, s)-f_X(t)f_X(s) and \\Delta_2 = f_Y(t, s) - f_Y(t)f_Y(s). If X and Y are independent, then\n\\begin{aligned}\n\\Delta &= f_{X+Y,X+Y}(t, s) - f_{X+Y}(t)f_{X+Y}(s) \\\\\n&= f_X(t + s)f_Y(t + s) - f_X(t)f_X(s)f_Y(t)f_Y(s) \\\\\n&= [f_X(t + s) - f_X(t)f_X(s)]f_Y(t + s) + f_X(t)f_X(s)[f_Y(t + s) - f_Y(t)f_Y(s)] \\\\\n&= \\Delta_1 f_Y(t + s) + f_X(t)f_X(s)\\Delta_2,\n\\end{aligned}"
+  },
+  "A10246s6.claim_1": {
+   "original": "\\begin{proposition}[CPO Update Worst-Case Constraint Violation] \\label{cpobound} Suppose $\\pi_k, \\pi_{k+1}$ are related by (\\ref{cpo}), and that $\\Pi_{\\theta}$ in (\\ref{cpo}) is any set of policies with $\\pi_k \\in \\Pi_{\\theta}$. An upper bound on the $C_i$-return of $\\pi_{k+1}$ is \\begin{equation*} J_{C_i} (\\pi_{k+1}) \\leq d_i + \\frac{\\sqrt{2\\delta} \\gamma \\epsilon^{\\pi_{k+1}}_{C_i}}{(1 -\\gamma)^2}, \\end{equation*} where $\\epsilon^{\\pi_{k+1}}_{C_i} = \\max_s \\left| \\E_{a \\sim \\pi_{k+1}} \\left[A^{\\pi_k}_{C_i} (s,a)\\right]\\right|$. \\end{proposition}"
+  },
+  "A10234s36.claim_1": {
+   "original": "Theorem 2 can be generalized for $\\|\\cdot\\|_\\alpha$-norms, so that almost sure convergence of $V_n^{(\\alpha)} \\to V^{(\\alpha)}$ follows if the $\\alpha$-moments are finite. Similarly one can prove the weak convergence and statistical consistency for $\\alpha$ exponents, $0 < \\alpha < 2$, provided that $\\alpha$ moments are finite."
+  },
+  "A10265s71.claim_1": {
+   "original": "\\begin{equation}\n\\tq^{l+1} = g^2 \\, \\int \\mathcal{D}z \\,\\phi \\big(\\sqrt{q^l} z \\big)^2, \\label{eq:qrec}\n\\end{equation}\nwhere $ \\mathcal{D}z \\equiv \\frac{1}{\\sqrt{2 \\pi}}e^{-\\frac{1}{2} z^2} \\, dz$ is the standard Gaussian measure."
+  },
+  "A10232s16.claim_1": {
+   "original": "note that for 2S > n, δ_{2S} ≥ 1 since any submatrix with more than n columns must be singular, which implies that in any event S must be less than n/2"
   }
  }
 }

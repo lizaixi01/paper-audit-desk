@@ -5916,6 +5916,12 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A2694.claim_19": {
@@ -51888,7 +51894,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 31s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52007,6 +52013,33 @@
   "A10232.claim_7": {
    "original": "Let c_T be supported on T for some |T|≤S. Then there exists β obeying (6.2) such that (6.8) |⟨Xβ,X^j⟩|≤θ/((1−δ−θ)√S) ‖c_T‖_{ℓ₂} for all j∉T. Furthermore, we have (6.9) ‖β‖_{ℓ₂}≤1/(1−δ−θ) ‖c_T‖_{ℓ₂} and (6.10) ‖β‖_{ℓ₁}≤√(2S)/(1−δ−θ) ‖c_T‖_{ℓ₂}.",
    "plain": "对支撑在至多 S 个位置上的每个 c，存在一个 β，不强制它仍支撑在 T。沿用附录 δ+θ<1，T 外逐坐标含 √S 的分母。agreesDual 取 (6.2)，len 和 mass 分别为二范数和一范数。保留 (6.8)–(6.10) 包括 √(2S) 及共同分母 1−δ−θ。第 37 页级数要求收缩，来自引理 A.1 的严格条件，未加入证明用的归一化。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Corollary A.2 asserts the dual interpolation equality on T, the l-infinity estimate (6.8), and the norm bounds (6.9)-(6.10). The Lean statement keeps the same denominator 1-d-q, the same square-root factor, and the same non-strict inequalities; no conclusion is strengthened or weakened.",
+     "readback": "For a unit-column matrix X with d=delta_{2S}, q=theta_{S,2S}, d+q<1, and c supported on T with |T|<=S, there exists v such that X^T X v equals c on T, all coordinates outside T have absolute dual value at most q/((1-d-q)sqrt S)||c||_2, and v has l2 and l1 norms bounded respectively by ||c||_2/(1-d-q) and sqrt(2S)||c||_2/(1-d-q).",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:30:48Z",
+      "verdict": "ok",
+      "readback": "For unit-column X, d=delta_{2S}, q=theta_{S,2S} with d+q<1, and c_T supported on T with |T|<=S, there exists beta agreeing with c_T on T through X^T X beta, with all off-T dual coordinates at most q/((1-d-q)sqrt S)||c_T||_2, and with l2 norm at most ||c_T||_2/(1-d-q) and l1 norm at most sqrt(2S)||c_T||_2/(1-d-q).",
+      "note": "Corollary A.2 is stated as (6.8)-(6.10) following the interpolation equality on T. The Lean proposition preserves the restriction |T|<=S, the denominator 1-d-q, the sqrt(S) factor, and all non-strict inequalities.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -52037,9 +52070,9 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52118,7 +52151,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52276,7 +52309,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52366,6 +52399,33 @@
   "A10338.claim_1": {
    "original": "Let $f \\in V_k$ be nonnegative. Then there exist nonnegative coefficients $(b_{\\alpha,\\beta})_{\\alpha,\\beta \\in \\mathcal{A}_k}$ such that $f = \\sum b_{\\alpha,\\beta} 1_{T_{\\alpha \\mapsto \\beta}}$. Furthermore, if $f$ is Boolean, then $f$ is the characteristic function of a disjoint union of $k$-cosets.",
    "plain": "Filmus 在第 2 节引述 EFP 的定理 27，第 3 节已给出反例。这里仅记录被反驳的断言。它说，Vₖ 中的非负函数都能用非负系数把 k 陪集的示性函数加起来得到。若只取 0 和 1，还能用互不重叠的 k 陪集表示取 1 的集合。保留所有自然数 n、k，空元组对应整个置换群，k 超过 n 时 Vₖ 仅含零函数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10338,
+     "verdict": "ok",
+     "note": "The paper states in Section 3's Theorem 27: “Let f ∈ V_k be nonnegative. Then there exist nonnegative coefficients ... such that f = sum b 1_T. Furthermore, if f is Boolean, then f is the characteristic function of a disjoint union of k-cosets.” The Lean uses ordered embeddings Fin k ↪ Fin n for the distinct tuples in A_k, represents Boolean values by 0 or 1, and expresses the disjoint union by pairwise disjoint supports. Empty tuples and empty finite index sets do not create a junk-value issue.",
+     "readback": "For every natural number n and k, every real-valued function f on S_n that belongs to the real span of the indicators of k-cosets and is everywhere nonnegative is a nonnegative linear combination, indexed by ordered injective k-tuples from [n], of indicators of k-cosets; moreover, if f takes only the values 0 and 1, then f is the sum of the indicators of a finite set of k-cosets whose supports are pairwise disjoint.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10338,
+      "at": "2026-12-30T18:18:31Z",
+      "verdict": "ok",
+      "readback": "For all n and k and every real-valued f on S_([1,n]) belonging to the span of indicators of k-cosets and nonnegative everywhere, f is a nonnegative combination of coset indicators indexed by injective k-tuples; if f is 0/1-valued, then it is the characteristic function of the union of a pairwise-disjoint family of k-cosets.",
+      "note": "This matches the paper's Theorem 27 at the same location, with A_k implemented as injective maps from Fin k into [n] and T_coset defined by π(α i)=β i. Requiring every member of the family to be a k-coset and using Set.Pairwise Disjoint faithfully captures “disjoint union of k-cosets”; the potentially infinite type of family cannot change the result because the permutation set is finite.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -52530,6 +52590,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "ac95fd05bcdff45218532c670600f7c0d7e122d61fef08c7361ef4277573b2cc",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10867,
+      "at": "2026-12-29T17:00:39Z",
+      "verdict": "ok",
+      "readback": "For every measurable exchangeable sequence Z taking values in R^(n+1) and every α in (0,1), let p be the probability that fewer than α(n+1) coordinates are strictly below the final coordinate. The Lean statement asserts p ≥ α and, if the coordinates are almost surely pairwise distinct, p ≤ α+1/(n+1).",
+      "note": "Lemma 1 is: “Suppose Z_1,...,Z_n are exchangeable ... P{Z_n≤Q̂_n(α)}≥α”, with upper bound α+1/n under almost-sure distinctness. Here the total number of coordinates is n+1, and for an integer count c one has c<α(n+1) exactly when Z_{n+1} is at most the lower α-quantile of all n+1 coordinates, so the denominator n+1 is the paper's corresponding n.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite sequence length n, every exchangeable probability law on R^n, every index i, and every b in (0,1), the Lean statement defines the event that z_i is at most the lower empirical b-quantile of all n coordinates, equivalently z_i ≤ z_(ceil(bn)). It asserts that this event has probability at least b and, under almost-sure distinctness of all coordinates, at most b+1/n.",
+     "note": "Lemma 1 states: “Suppose Z_1,...,Z_n are exchangeable ... P{Z_n≤Q̂_n(α)}≥α” and, when almost surely distinct, “P{Z_n≤Q̂_n(α)}≤α+1/n”. The Lean threshold n·b and the implication defining inQuant58 give exactly the lower empirical quantile Q̂_n(b); using an arbitrary designated index instead of the last coordinate is justified by exchangeability.",
+     "pair_key": "ac95fd05bcdff45218532c670600f7c0d7e122d61fef08c7361ef4277573b2cc"
+    }
    }
   },
   "A10265s9.claim_1": {
@@ -52561,11 +52657,103 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "18ff8af9ece39ef575c41cfca6df29b9cf9cd0caad11054cd15ae1d045e4e912",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10832,
+      "at": "2026-12-29T14:57:37Z",
+      "verdict": "problem",
+      "readback": "For every measurable space and measure P (not required to be a probability measure), dimension d>0, K>0, objective f, function grad, nonnegative vectors L and σ, constants fstar and f0, and arbitrary random processes x_k and stoch_k, if f is bounded below, obeys only the displayed coordinate quadratic inequality using grad, starts at f-value f0, every step uses batch size K, the stated decreasing-sign update with Real.sign and step size 1/sqrt((sum L_i)K), N=K², and the sole stochastic-gradient conditions are the unconditional integral equalities E[stoch_k,i]=E[grad(x_k)_i] and E[(stoch_k,i-grad(x_k)_i)²]≤σ_i²/K, then the square of the P-integral of the K-step average coordinate ℓ₁ gradient norm is bounded by the squared printed right-hand side divided by sqrt(N).",
+      "note": "The printed theorem in Section 3, theorem/signSGD.tex, assumes the oracle is conditionally unbiased and independent at every queried point, that g(x) is the gradient of f, and uses an expectation under a probability law. The peer statement omits probability-measure normalization, does not require x_k or stoch_k to be measurable, only imposes unconditional mean and variance identities rather than conditional unbiasedness and independence of oracle calls, and does not identify grad as the derivative of f. Consequently it neither faithfully models Assumption 3 nor states the same hypotheses as the printed theorem.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every dimension d, iteration count K, objective f, gradient field g, oracle distributions P x, coordinate curvature vector L, coordinate standard-deviation vector σ, starting point x₀, lower-bound constant m, and tie value c, if m is a lower bound for f, f is differentiable with gradient g and satisfies the coordinate smoothness inequality with nonnegative L, each P x is a probability measure giving unbiased coordinate estimates with second moments bounded by σ_i², K>0, ||L||₁>0, and |c|≤1, then running K iterations with batch size K, step size δ=1/sqrt(||L||₁K), and sign updates—using c only when a batch-average coordinate is exactly zero—gives the squared expectation of the average ||g||₁ bounded above by K^{-1} times the square of sqrt(||L||₁)(f(x₀)-m+1/2)+2||σ||₁, since N=K².",
+     "note": "In Section 3, theorem/signSGD.tex, the printed result says to “Run algorithm signSGD for K iterations under Assumptions 1 to 3” and use sign of the stochastic gradient. The Lean statement is otherwise a detailed and faithful encoding of Assumptions 1–3, the batch size, step size and bound, but it replaces sign(0) by an extra universally quantified c∈[-1,1] in decode58. Thus events where a batch-average coordinate is exactly zero are treated differently from the standard real sign convention sign(0)=0, making the Lean proposition a nontrivial strengthening rather than exactly the printed algorithm.",
+     "pair_key": "18ff8af9ece39ef575c41cfca6df29b9cf9cd0caad11054cd15ae1d045e4e912"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "9fdab9e88ed0be6dbca4addfb01411e936601aa0d80faa6f9d5dbe514748648d",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "In the oracle quantifier: Audit.A10716 requires `oracle58 P g σ := ... ∧ ∀ x, IsProbabilityMeasure (P x) ∧ ... (∫ z, z i ∂P x) = g x i ∧ (∫ z, (z i - g x i) ^ 2 ∂P x) ≤ σ i ^ 2`, and its expectation integrates over the independent product law `law58 K (P x)`. Audit.A10716s1 instead only requires, for one fixed `P`, `∀ k : Fin K, ∀ i : Fin d, (∫ ω, stoch k.val ω i ∂P) = (∫ ω, grad (x k.val ω) i ∂P) ∧ (∫ ω, (stoch k.val ω i - grad (x k.val ω) i) ^ 2 ∂P) ≤ (σ i) ^ 2 / (K : ℝ)`, without requiring `P` to be a probability measure, without conditioning the moments on the queried point, and without an independent K-call product average.",
+      "why": "The paper says 'Upon receiving query x ... the stochastic gradient oracle gives us an independent unbiased estimate' with E[(tilde g(x)_i-g(x)_i)^2] ≤ σ_i^2, and then says the mini-batch gradient is 'the average of n_k calls to the above oracle at x_k', squashing the variance bound to σ_i^2/n_k. Audit.A10716 encodes that conditional oracle and the product of K independent calls, whereas Audit.A10716s1 imposes only unconditional integrated moment constraints.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10728.claim_1": {
    "original": "\\begin{thm} \\label{simple-opt}\nFor $\\underline{\\pU}$ tall unitary, JSDM with PGP achieves the same sum capacity of the corresponding MU-MIMO\ndownlink channel (\\ref{eq:SM-3}) with full CSIT.\n\\end{thm}",
    "plain": "在定理采用的固定信道 MAC–BC 容量公式下，各组预波束构成列正交归一矩阵时，PGP 精确解耦，与全 CSIT 具有相同和容量，且在同一总功率预算下有共同最优解。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10728,
+     "verdict": "ok",
+     "note": "In Section IV-A, just before eq. (SM-5), the paper states: 'For underline U tall unitary, JSDM with PGP achieves the same sum capacity of the corresponding MU-MIMO downlink channel (3) with full CSIT.' The Lean statement captures this using the MAC-BC determinant formula with single-antenna diagonal power allocations and total power constraint ≤P; once U is block-orthonormal, the full determinant factors into the product of the per-group determinants, so the rates coincide pointwise and compactness supplies a common maximizer. The additional assertions U_g^H(U_g A_g)=A_g and U_g^H(U_h A_h)=0 are consequences of the tall-unitary hypothesis and do not alter the theorem.",
+     "readback": "For arbitrary finite M, G, group ranks r_g, user counts K_g, block channel matrices A_g, P≥0, and a block family U whose combined columns are tall unitary, the Lean proposition says that U separates the group channels, the supremum of log det(I+Σ U_g A_g S_g A_g^H U_g^H) over diagonal positive-semidefinite group covariances with total real trace at most P equals the supremum of Σ_g log det(I+A_g S_g A_g^H) over the same power allocations, and the two objective functions have a common maximizing allocation.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10837,
+      "at": "2026-12-29T15:05:48Z",
+      "verdict": "ok",
+      "readback": "For positive M and G, positive user counts K_g, nonnegative total power P, positive eigenvalues eig_{g,i}, and block matrices U_g and W_g satisfying combined tall-unitarity, the Lean proposition forms H_g=diag(sqrt(eig_{g,i})) W_g and compares the supremum over nonnegative per-user powers with total sum ≤P of log|det(I+Σ_g U_g H_g diag(p_g) H_g^H U_g^H)| with the supremum of Σ_g log|det(I+H_g diag(p_g) H_g^H)| under the same power constraint.",
+      "note": "Theorem 1 in Section IV-A states verbatim: 'For underline U tall unitary, JSDM with PGP achieves the same sum capacity of the corresponding MU-MIMO downlink channel (SM-3) with full CSIT.' The Lean construction H_g=Λ_g^{1/2}W_g and the maximization over per-user powers faithfully model the standing single-antenna channel h_{g_k}=U_gΛ_g^{1/2}w_{g_k} and the total-power MAC-BC sum-capacity formula. Since every matrix being determinant-tested is I plus a positive-semidefinite Hermitian matrix, its determinant is positive real, so using the complex norm before Real.log introduces no change or zero-log issue.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10728,
+    "at": "2026-12-31T14:40:36Z",
+    "module": "Audit.A10728",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -52646,7 +52834,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52666,7 +52854,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52808,7 +52996,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52832,7 +53020,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -53410,6 +53598,15 @@
   },
   "A10236s45.claim_1": {
    "original": "They pointed out that the above convex optimization problem can easily be recast as a linear program:\n\\[ \\min\\sum_{i=1}^{d }u_i\\quad\\text{subject to }-\\bu\\leq\\bzeta\\leq\\bu\\text{ and }-\\lambda_{d }\\sigma\\bone\\leq (\\bX_\\mathcal{M})\\t\\left(\\by-\\bX_\\mathcal{M}\\bzeta\\right)\\leq\\lambda_{d }\\sigma\\bone, \\]\nwhere the optimization variables are $\\bu=\\left(u_1,\\cdots,u_{d }\\right)\\t$ and $\\bzeta\\in\\mathbf{R}^{d }$, and $\\bone$ is a $d $-vector of ones."
+  },
+  "A10265s62.claim_1": {
+   "original": "Note that the basin of attraction does not include small initial conditions, because for small $a$ the Hessian is not positive definite."
+  },
+  "A10323s3.claim_1": {
+   "original": "$|M(g, h)| = |M(2g - 2h + 1, g - h + 1)|$ whenever $g < 2h$."
+  },
+  "A10234s48.claim_1": {
+   "original": "|V_{n,\\delta}^{2}-V_{n}^{2}| \\le \\int_{|t|_{p}<\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega + \\int_{|t|_{p}>1/\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega + \\int_{|s|_{q}<\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega + \\int_{|s|_{q}>1/\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega."
   }
  }
 }

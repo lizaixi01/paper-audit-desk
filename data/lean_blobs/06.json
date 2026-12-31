@@ -4500,7 +4500,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55339,7 +55339,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55375,7 +55375,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55411,8 +55411,12 @@
      "at": "2026-12-31T13:17:25Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
-    ]
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ],
+    "mcp_stuck": {
+     "key": "ef04c99230a0cadc4c8e348dc24003a1eb24a99afafc6813030617746fd3b7ca",
+     "at": "2026-12-31T13:39:25Z"
+    }
    }
   },
   "A10234.claim_31": {
@@ -55429,6 +55433,47 @@
   "A10236.claim_33": {
    "original": "and the scaled ridge regression estimator tends to the componentwise regression estimator: \\begin{equation} \\label{096} \\lambda \\bomega^{\\lambda }\\rightarrow\\bomega\\quad \\text{as } \\lambda \\rightarrow\\infty.",
    "plain": "任意 p>n 的实设计、响应和趋正无穷的参数。不取未缩放估计的极限。将 t 倍岭解写成 (I+t⁻¹XᵀX)⁻¹Xᵀy。极限为 (2) 的分数向量。用单位矩阵处逆的连续性，对大 t 检验可逆。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "Equation (7) is “λω^λ → ω as λ → ∞” (PDF p. 7), where ω = Xᵀy. The Lean version uses atTop convergence and hence only behavior for sufficiently large positive λ matters, exactly as in the paper.",
+     "readback": "Whenever n < p, for every design matrix X and response y, multiplying the ridge coefficient vector by the regularization parameter and letting that parameter tend to positive infinity converges to the componentwise regression vector Xᵀy.",
+     "at": "2026-12-31T15:17:05Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "For every design matrix and response, as positive regularization parameters tend to infinity, the parameter times the ridge coefficient vector converges to the componentwise score vector Xᵀy.",
+      "note": "The printed equation is “λω^λ → ω as λ → ∞,” with ω = Xᵀy (PDF p. 7). The Lean filter explicitly combines λ → +∞ with λ > 0, matching the domain of the ridge estimator; omitting the contextual n < p restriction does not change this algebraic limit.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T15:17:05Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55457,6 +55502,47 @@
   "A10236.claim_34": {
    "original": "the variance in the estimation.  Note that the ranking of the absolute components of $\\bomega^{\\lambda }$ is the same as that of $\\lambda \\bomega^{\\lambda }$.  In light of (\\ref{096}) the componentwise regression estimator is a specific case of the ridge regression",
    "plain": "任意设计、响应及有限正参数 t。允许并列。比较岭系数绝对值与 t 倍系数绝对值。二者全序比较相同。没有主张两种不同 t 的岭解同序。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states: “the ranking of the absolute components of ω^λ is the same as that of λω^λ” (PDF p. 7). The Lean `sameRanking` relation captures ties as well as strict order, and positivity of λ is retained.",
+     "readback": "For every design matrix, response, and positive regularization parameter, the weak order of the absolute coordinates of the ridge coefficient vector is identical to that of the same vector multiplied by the positive parameter.",
+     "at": "2026-12-31T15:17:05Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "For every positive ridge parameter and every design and response, the weak absolute-coordinate ranking of the ridge coefficient vector is the same as that of the vector after multiplying all coordinates by the parameter.",
+      "note": "The paper says “the ranking of the absolute components of ω^λ is the same as that of λω^λ” (PDF p. 7). This translation keeps λ > 0 and compares all pairs by non-strict absolute-value order, so ties and strict rankings are both preserved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T15:17:05Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_34",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55508,7 +55594,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55530,9 +55616,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "a67da1dda629ec25bb306d3f544806569512fc2cf3ee83ffd29a620aa5d61f0f",
+     "at": "2026-12-31T16:10:37Z"
+    },
+    "lsp_stuck": {
+     "key": "b89117f268706bad17ab38c6e7bed1a446e6500e0175025b5c50a626c66d34e2",
+     "at": "2026-12-31T16:10:36Z"
+    },
+    "errors": [
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55664,7 +55764,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55674,7 +55774,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55696,9 +55796,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "b0098a8441837bbfb71e6108a383263192dc1be26b7ad594bc631a5184cead1e",
+     "at": "2026-12-31T14:14:33Z"
+    },
+    "lsp_stuck": {
+     "key": "aed801cf0f51faa1a2a5615d646e0def173a0eeffbbd7f9689848b4aa08a23b7",
+     "at": "2026-12-31T14:14:31Z"
+    },
+    "errors": [
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55744,9 +55858,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "b56945e72b1a9c90898651705b041825eeae66488ef4792d057298bc79b6a671",
+     "at": "2026-12-31T15:01:37Z"
+    },
+    "lsp_stuck": {
+     "key": "c2afb231547227dbcf9e7644ef7ebfa41610f7874a4ba6cde391c40a711da632",
+     "at": "2026-12-31T15:01:34Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55923,6 +56051,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "98db0a11f0299bacf7ab8f2eb2d929c8739941032996242aeb8e9c7242439b2b",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10872,
+      "at": "2026-12-29T17:24:26Z",
+      "verdict": "ok",
+      "readback": "For n > 0, a measurable exchangeable sequence Z in R^(n+1), and α in (0,1), let k=ceil(α(n+1)) and let p be the probability that fewer than k of the first n coordinates are strictly below the final coordinate. The Lean statement asserts p ≥ α and, if all coordinates are almost surely distinct, p ≤ α+1/n.",
+      "note": "Lemma 2 states: “Suppose Z_1,...,Z_{n+1} are exchangeable ... P{Z_{n+1}≤Q̂_n((1+1/n)α)}≥α”, with upper bound α+1/n under almost-sure distinctness. The count of first-n coordinates below Z_{n+1} being less than ceil(α(n+1)) is exactly the condition Z_{n+1}≤Z_(ceil((n+1)α)) among those n coordinates, so the translation follows the printed inflated-quantile lemma, including its denominator.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every m > 0, every exchangeable law on R^(m+1), a designated index i, and b in (0,1), the Lean statement compares z_i with the lower empirical quantile of the other m coordinates at threshold (m+1)b, which is the inflated level (1+1/m)b on those m coordinates. It asserts probability at least b, and probability at most b+1/m when all m+1 coordinates are almost surely distinct.",
+     "note": "Lemma 2 states: “Suppose Z_1,...,Z_{n+1} are exchangeable ... P{Z_{n+1}≤Q̂_n((1+1/n)α)}≥α”, with upper bound α+1/n under almost-sure distinctness. Lean's m corresponds to the paper's n, and threshold (m+1)b on the m non-designated coordinates is precisely the inflated level n·(1+1/n)·b. Excluding the designated test index is equivalent to the paper's construction up to exchangeable relabeling.",
+     "pair_key": "98db0a11f0299bacf7ab8f2eb2d929c8739941032996242aeb8e9c7242439b2b"
+    }
    }
   },
   "A10265s15.claim_1": {
@@ -55972,6 +56136,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "3d04076b548984a85cbe47aea3c780c5f60341bf13551335844d972d1c55e1bb",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10782,
+      "at": "2026-12-29T12:40:04Z",
+      "verdict": "problem",
+      "readback": "There exists a total function F from finitely supported rational profiles to real-valued functions such that, for every pointwise-nonnegative profile ρ and every λ>0, if the full support of ρ is nonempty one lets δ and Δ be its minimum and maximum (including index zero), uses the smaller non-strict mass inequality if available, and applies the corresponding recursive product; if the full support is empty, F equals 2^(ρ₀). Nothing is asserted about F being the maximum over graphs realizing ρ.",
+      "note": "The paper's Section 5.1 recursion uses the extremal positive degree indices and leaves ρ₀ for the base value 2^(ρ₀), as indicated by the printed base itself. This version instead takes the minimum and maximum of the full support, including index zero, so a profile supported at zero is processed by the recursion rather than reaching the printed base; for δ=Δ=0, Lean's division-by-zero conventions turn 0/0 and ρ₀/0 into 0. It also only asserts existence of some function satisfying the equations and omits that this function is f_max, and it allows recursive calls with negative profiles to take arbitrary values.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every positive real fugacity p, there exists a partial function F on finitely supported nonnegative rational profiles such that F is defined exactly on all nonnegative profiles; when a profile has no positive nonzero degree it takes the value 2^(ρ₀); and when the smallest and largest positive support degrees a≤b are chosen, F satisfies either displayed recursion branch whenever the corresponding non-strict mass inequality holds. Moreover, for every probability distribution profile ρ, the value of F is the greatest attainable value of P_G(p)^(1/|V(G)|) among finite simple graphs realizing the degree distribution ρ.",
+     "note": "第二版与原文有出入，需复查两版。The paper's Section 5.1 recursion uses the extremal positive degree indices and leaves ρ₀ for the base value 2^(ρ₀), as indicated by the printed base itself. This version instead takes the minimum and maximum of the full support, including index zero, so a profile supported at zero is processed by the recursion rather than reaching the printed base; for δ=Δ=0, Lean's division-by-zero conventions turn 0/0 and ρ₀/0 into 0. It also only asserts existence of some function satisfying the equations and omits that this function is f_max, and it allows recursive calls with negative profiles to take arbitrary values.",
+     "pair_key": "3d04076b548984a85cbe47aea3c780c5f60341bf13551335844d972d1c55e1bb"
+    }
    }
   },
   "A10881.claim_5": {
@@ -55980,7 +56180,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55990,7 +56190,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56010,7 +56210,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56040,7 +56240,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56061,7 +56261,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -56246,6 +56446,21 @@
   },
   "A10232s55.claim_1": {
    "original": "Indeed, write U^*(D_3 + D_4)U = X^*B, where B = X(D_3 + D_4)X^*X and put D_{12} = 4(D_1 + D_2)^{-1}D_1D_2. Then (D_{12} + X^T B)^{-1} = D_{12}^{-1} - D_{12}^{-1}X^*(I + BD_{12}^{-1}X^*)^{-1}BD_{12}^{-1}."
+  },
+  "A10246s7.claim_1": {
+   "original": "\\begin{lemma} For any function $f : S \\to \\Real{}$ and any policy $\\pi$,\n\\begin{equation}\n(1-\\gamma) \\underset{s \\sim \\mu}{\\E}\\left[f(s)\\right] + \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[ \\gamma f(s') \\right] - \\underset{s \\sim d^{\\pi}}{\\E}\\left[f(s)\\right] = 0. \n\\end{equation}\n\\end{lemma}"
+  },
+  "A10889s4.claim_1": {
+   "original": "\\label{lemma:nullspace_prop}\nUnder the assumptions of Theorem \\ref{theorem:discrete_noisy}, any\nvector $h$ such that $F_n h = 0$ obeys \n\\begin{equation}\n  \\normOne{P_T h} \\leq \\rho \\normOne{P_{T^c} h}, \n\\label{nullspace_strict}\n\\end{equation}\nfor some numerical constant $\\rho$ obeying $0 < \\rho < 1$. This\nconstant is of the form $1 - \\rho = \\alpha/\\text{\\em SRF}^2$ for some\npositive $\\alpha > 0$. If $\\srf \\ge 3.03$, we can take $\\alpha =\n0.0883$."
+  },
+  "A10893s9.claim_1": {
+   "original": "Let $X$ be Binomial$(N,p)$-distributed. Recall that $f$ was defined in Notation \\ref{fg}.\n\n(a) $\\P[|X-Np|\\geq N p z]\\leq (\\indiq_{\\{p(1+z) \\leq 1\\}}+\\indiq_{\\{z \\leq 1\\}}) \\exp(-Npf(z))$ \nfor all $z>0$.\n\n(b) $\\P[|X-Np|\\geq N p z]\\leq Np$ for all $z>1$.\n\n(c) $\\E(\\exp(-\\theta X))=(1-p+pe^{-\\theta})^N \\leq \\exp(-N p (1-e^{-\\theta}))$ for $\\theta>0$."
+  },
+  "A10265s64.claim_1": {
+   "original": "The optimal learning rate $\\alpha$ is proportional to $1/\\lambda_1(a_{opt})$, and hence scales as \\beq \\alpha \\sim O\\left(\\frac{1}{N_ls^2}\\right) \\eeq for large $N_l$."
+  },
+  "A2694s3.claim_1": {
+   "original": "For all integers $d \\ge 1$, there does not exist a faceshare-free tiling of $\\mathbb R^d$ ."
   }
  }
 }

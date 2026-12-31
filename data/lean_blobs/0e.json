@@ -7074,6 +7074,20 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "d149bbdf4e4811b188766c6c28bd0101f6989b11e7897cafcaf34f54810be3f0",
+     "at": "2026-12-31T16:04:14Z"
+    },
+    "lsp_stuck": {
+     "key": "511b4f823c928aa745b3c119ce8742cf05e0ae53be11fb4042cb57eae14a9c1b",
+     "at": "2026-12-31T16:04:11Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A2694.claim_27": {
@@ -51040,11 +51054,11 @@
      "at": "2026-12-31T13:14:55Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
-     "at": "2026-12-31T09:54:26Z"
+     "at": "2026-12-31T14:05:16Z"
     }
    }
   },
@@ -51065,6 +51079,33 @@
   "A10232.claim_8": {
    "original": "Let β be S-sparse such that ‖β‖_{ℓ₂}<λ·S^{1/2} for some λ>0. Then there exists a decomposition β=β′+β′′ such that ‖β′‖_{ℓ₂}≤(1+δ)/(1−δ−θ) ‖β‖_{ℓ₂}, ‖β′‖_{ℓ₁}≤(1+δ)/(1−δ−θ) ‖β‖²_{ℓ₂}/λ and ‖X*Xβ′′‖_{ℓ∞}<(1−δ²)/(1−δ−θ) λ.",
    "plain": "对所有 S 稀疏 β 及满足严格范数条件的 λ>0，存在 β′、β′′。沿用 δ+θ<1，二范数严格小于 λ√S。u 和 v 之和等于 b，e2 b 是原向量二范数平方。两条非严格范数界和逐项严格相关界，最后的系数是 (1−δ²)/(1−δ−θ)。没有把证明末尾重赋值的实数 S 当成整数支持数，λ 为正。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Corollary A.3 states the decomposition bounds and, crucially, the strict inequality '||X^* X beta''||_{linfty} < (1-delta^2)/(1-delta-theta) lambda'. The Lean proposition retains the strict hypothesis ||beta||_2 < lambda sqrt(S), both non-strict bounds on the first summand, and the pointwise strict bound equivalent to the l-infinity bound.",
+     "readback": "For a unit-column matrix X with d=delta_{2S}, q=theta_{S,2S}, d+q<1, an S-sparse beta with ||beta||_2 < lambda sqrt(S), and lambda>0, there is a decomposition beta=u+v such that ||u||_2 <= (1+d)/(1-d-q)||beta||_2, ||u||_1 <= (1+d)/(1-d-q)||beta||_2^2/lambda, and every coordinate of X^T X v is strictly less than (1-d^2)lambda/(1-d-q) in absolute value.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:20:19Z",
+      "verdict": "ok",
+      "readback": "For unit-column X, d=delta_{2S}, q=theta_{S,2S} with d+q<1, S-sparse beta, lambda>0, and ||beta||_2 < lambda sqrt(S), there are beta' and beta'' summing to beta such that ||beta'||_2 <= (1+d)/(1-d-q)||beta||_2, ||beta'||_1 <= (1+d)/(1-d-q)||beta||_2^2/lambda, and ||X^T X beta''||_infinity < (1-d^2)lambda/(1-d-q).",
+      "note": "Corollary A.3 requires an S-sparse beta satisfying the strict inequality ||beta||_2 < lambda S^{1/2} and concludes the displayed decomposition bounds with a strict l-infinity inequality. The Lean statement preserves every strictness condition and the factor (1-d^2)/(1-d-q).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -51097,7 +51138,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51149,16 +51190,71 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "22086a44f797fd18872f1531af08532636e16c90149083d0b177e08989f6dcd4",
+     "at": "2026-12-31T15:16:59Z"
+    },
+    "lsp_stuck": {
+     "key": "488def108a383bf565d1ccb3ed878bbe9281ca55b214dc8f37eda2d832dcf4ea",
+     "at": "2026-12-31T15:16:58Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10236.claim_27": {
    "original": "maximum absolute sample correlation. The multiple canonical correlation between two groups of predictors (e.g., 2 in one group and 3 in another) can even be much larger, as there are already ${p \\choose 2} {p-2 \\choose 3}=O(p^5)$ choices of the two groups in our example. Hence, sure screening when $p$ is large is very",
    "plain": "任意自然数 p，在 p 个指标中先取两元组再从余集取三元组。每组不计顺序，组间不交，p<5 时计数为零。用两级定基数子集计数，逐组求和。精确等于二项式系数乘积，存在 C、N 使 p≥N 时至多 Cp⁵。取 C=1，N=0，未把最大相关值本身当成确定数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states that “there are already binom(p,2) binom(p−2,3)=O(p⁵) choices of the two groups.” The Lean counts exactly those disjoint group choices and records both the exact combinatorial identity and the eventual O(p⁵) upper bound; truncated natural subtraction for small p still gives the correct zero count.",
+     "readback": "For every p, the number of ways to choose a 2-element first subset and then a disjoint 3-element second subset equals binom(p,2) times binom(p−2,3); moreover, eventually this count is bounded by a constant multiple of p⁵.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:29Z",
+      "verdict": "ok",
+      "readback": "For every p, the number of ordered disjoint pairs consisting of a 2-element subset and a 3-element subset is binom(p,2) binom(p−2,3), and this count is O(p⁵) along p → ∞.",
+      "note": "Because the two required cardinalities differ, counting ordered pairs of disjoint subsets of sizes 2 and 3 gives the paper's binom(p,2) binom(p−2,3). The standard IsBigO formulation against p⁵ matches the printed O(p⁵).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T14:40:36Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_27",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51187,6 +51283,47 @@
   "A10236.claim_30": {
    "original": "It is worth to mention that SIS uses only the order of componentwise magnitudes of $\\bomega$, so it is indeed invariant under scaling. Thus the idea of SIS is identical to selecting predictors using their correlations with the response. To implement SIS, we note that",
    "plain": "任意长度分数及任意非零实数比例。允许负数、零分量和并列。按绝对值两两弱比较。缩放前后排序关系完全相同。全零缩放会抹掉原次序，故限非零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states: “SIS uses only the order of componentwise magnitudes of ω, so it is indeed invariant under scaling” (PDF p. 6). The Lean proposition formalizes this as preservation of absolute-value preorder under any nonzero scalar, including negative scalars, which is faithful. Zero is correctly excluded.",
+     "readback": "For every finite index set and every real score vector, multiplying all scores by any nonzero real scalar leaves unchanged the weak ordering of their absolute values.",
+     "at": "2026-12-31T15:17:05Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:29Z",
+      "verdict": "ok",
+      "readback": "Under the paper's standardized-column conditions and γ in (0,1), multiplying the componentwise-regression score vector by any positive scalar gives exactly the same family of top-[γn] submodels.",
+      "note": "The source says SIS “uses only the order of componentwise magnitudes of ω, so it is indeed invariant under scaling” (PDF p. 6). This translation packages the claim as equality of the possible top-[γn] submodel families under positive rescaling; the extra standardized-column and γ assumptions are consistent with the SIS context and do not change the statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T15:17:05Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_30",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51215,6 +51352,47 @@
   "A10236.claim_31": {
    "original": "$\\gamma\\geq1$. It is obvious that larger $d$ means larger probability to include the true model $\\mathcal{M}_*$ in the final model $\\mathcal{M}_\\gamma$.",
    "plain": "任意概率空间、给定真支撑与同一次排名，任意 a≤b。从 0 计名次，前 a 名为序号小于 a 的指标。覆盖事件为每个真变量名次都低于阈值。增大保留数，包含真支撑的概率不减。larger 按不减读取。已有概率一时不能再严格变大。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The source sentence is: “It is obvious that larger d means larger probability to include the true model M* in the final model Mγ” (PDF p. 7). The Lean statement abstracts the rank cutoff and proves the corresponding measure-monotonicity, with the correct non-strict direction P(cover a) ≤ P(cover b).",
+     "readback": "On any probability space, for any natural-valued objects' ranks and any finite set of important indices, enlarging a natural cutoff from a to b ≥ a can only increase the probability that every important index has rank strictly below the cutoff.",
+     "at": "2026-12-31T15:17:05Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "In the SIS setting with n < p and γ ≥ 1, if the floored model size associated with γ₁ is no larger than that for γ₂, then on any probability space the probability that the SIS-selected indices contain the true support at the first size is at most the corresponding probability at the second size.",
+      "note": "The paper states: “larger d means larger probability to include the true model M* in the final model Mγ” (PDF p. 7). The Lean translation uses the paper's floor [γn], true support, SIS score Xᵀy, and the correct non-strict probability inequality; its deterministic ordering of exact ties is an immaterial implementation convention because inclusion is monotone in d regardless.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T15:17:05Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_31",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51325,7 +51503,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51359,7 +51537,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51383,7 +51561,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51408,6 +51586,20 @@
     "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "1be90d61b733ca9057708196929957dd60f41be89ef4c1e52d285338a12c82b2",
+     "at": "2026-12-31T13:44:44Z"
+    },
+    "lsp_stuck": {
+     "key": "ad657ec505124ccfef1ad1a1cd77cecb11c879b02d0d326fcd58d1593eb683c3",
+     "at": "2026-12-31T13:44:42Z"
+    },
+    "errors": [
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -51455,7 +51647,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51479,7 +51671,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51487,9 +51679,23 @@
    "original": "Graphically, solving this equation corresponds to scaling the curve in Fig. \\ref{nonlin_dyn} left by $g^2$ and looking for intersections with the line of unity.  For $g<1$, the only solution is $q^{\\infty}=0$.  For $g>1$, this solution remains, but it is unstable under the recurrence \\eqref{eq:qrec}.  Instead, for $g>1$, a new stable solution appears for some nonzero value of $q^\\infty$. The entire set of stable solutions as a function of $g$ is shown as the red curve in Fig. \\ref{nonlin_dyn} right.  It constitutes a theoretical prediction of the population variance at the deepest layers of a nonlinear network as the depth goes to infinity.  It matches well for example, the empirical population variance obtained from numerical simulations of nonlinear networks of depth $30$ (blue points in Fig. \\ref{nonlin_dyn} right). Overall, these results indicate a dynamical phase transition in neural activity propagation through the nonlinear network as $g$ crosses the critical value $g_c = 1$.  When $g > 1$, activity propagates in a chaotic manner, and so $g=1$ constitutes the edge of chaos.",
    "plain": "对 tanh 的高斯递推，正初始二阶矩和非负增益。低于和高于 1 分开，未断言等号处。吸引以非负邻域迭代收敛表示，零点失稳要求任意小正初值可逃离固定邻域。临界值为 1，低侧零是唯一不动点并吸引，高侧零不稳并有吸引的正不动点且正初值趋向它。只讨论均场递推，不等同于有限深度图上读数。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "a5d344353bde3571df935895456ade33530e65a7cbcfbfc6e0aa860286976670",
+     "at": "2026-12-31T14:14:35Z"
+    },
+    "lsp_stuck": {
+     "key": "a7f366e2b3adaad284c0a4edc2fcd253ae6514c50f56599e7458398d8176df63",
+     "at": "2026-12-31T14:14:30Z"
+    },
+    "errors": [
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -51650,7 +51856,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51660,7 +51866,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51680,7 +51886,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51688,10 +51894,60 @@
    "original": "Consider a finite sequence $\\{ \\mtx{B}_k \\}$ of fixed matrices with dimension $d_1 \\times d_2$, and let $\\{\\gamma_k\\}$ be a finite sequence of independent standard normal variables.  Compute the variance parameter\n\\begin{equation*}\n\\sigma^2 := \\max\\left\\{ \\norm{ \\sum\\nolimits_k \\mtx{B}_k \\mtx{B}_k^\\adj }, \\\n\t\\norm{ \\sum\\nolimits_k \\mtx{B}_k^\\adj \\mtx{B}_k } \\right\\}.\n\\end{equation*}\nThen, for all $t \\geq 0$,\n\\begin{equation*}\n\\Prob{ \\norm{ \\sum\\nolimits_k \\gamma_k \\mtx{B}_k } \\geq t}\n\t\\leq (d_1 + d_2) \\cdot \\econst^{- t^2 / 2\\sigma^2}.\n\\end{equation*}\nThe same bound holds when we replace $\\{\\gamma_k\\}$ by a finite sequence of independent Rademacher random variables.",
    "plain": "独立标准正态或独立等概率正负号作系数。矩形矩阵和的谱范数由两个方向中较大的方差控制。零分母按正侧极限延拓，分子为零时因子为一，否则为零，保留零方差和零阈值。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "155f6fe9e94bcbc93a309f320065ac14b88e6079d1bf531007c19cf9be2d0cbd",
+     "at": "2026-12-31T14:18:14Z"
+    },
+    "lsp_stuck": {
+     "key": "b6f466b3b8441ee5c0a8d913f10efe022ac0717abde3eb29b94b60beac18da86",
+     "at": "2026-12-31T14:18:13Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_pair": {
+    "key": "f0747a309414afb9715c17c179727464c5d5b4380a3a08b2fd7f0f60d3f79433",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10885,
+      "at": "2026-12-31T13:58:32Z",
+      "verdict": "problem",
+      "readback": "This proposition is the conjunction of two universal bounds for positive finite dimensions d1 and d2: for every finite n and every probability space, independent standard-normal variables satisfy the stated event-probability bound, and independently the same holds when the variables are all Rademacher. The operator norm is defined as the supremum of Euclidean output norm over Euclidean unit input vectors, the variance is the maximum of the operator norms of Σ B_k B_k* and Σ B_k* B_k, and the bound is (d1+d2)·exp(-t²/(2σ²)) for every t ≥ 0.",
+      "note": "Source: Corollary 4.2 says to compute σ² as the maximum of the two operator norms and concludes Prob{‖Σ γ_k B_k‖ ≥ t} ≤ (d1+d2)·exp(-t²/2σ²), with the same bound for Rademacher variables. The Lean definitions of normality, Rademacher variables, independence, operator norm, and the two variance terms otherwise match the paper. However, tailBound divides by sigmaSq without a zero case; Lean evaluates division by zero to 0, so when σ² = 0 and t > 0 it produces exp(0) = 1 instead of the limiting value 0. This is a genuine Lean junk-value issue: for example, take n = 1 and B_1 = 0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For positive finite dimensions d and e and any finite n, on every probability space, given fixed d-by-e complex matrices B_k and an independent sequence of real random variables which is either all standard normal or all Rademacher, define σ² = max(‖Σ_k B_k B_k*‖, ‖Σ_k B_k* B_k‖). Then for every real t ≥ 0, the probability that ‖Σ_k ξ_k B_k‖ ≥ t is at most (d+e)·exp(-t²/(2σ²)), with an explicit convention when σ² = 0.",
+     "note": "第二版与原文有出入，需复查两版。Source: Corollary 4.2 says to compute σ² as the maximum of the two operator norms and concludes Prob{‖Σ γ_k B_k‖ ≥ t} ≤ (d1+d2)·exp(-t²/2σ²), with the same bound for Rademacher variables. The Lean definitions of normality, Rademacher variables, independence, operator norm, and the two variance terms otherwise match the paper. However, tailBound divides by sigmaSq without a zero case; Lean evaluates division by zero to 0, so when σ² = 0 and t > 0 it produces exp(0) = 1 instead of the limiting value 0. This is a genuine Lean junk-value issue: for example, take n = 1 and B_1 = 0.",
+     "pair_key": "f0747a309414afb9715c17c179727464c5d5b4380a3a08b2fd7f0f60d3f79433"
+    }
    }
   },
   "A10885.claim_18": {
@@ -52109,6 +52365,9 @@
   },
   "A2694s11.claim_1": {
    "original": "\\begin{thm}\\label{thm:break}\n    If there is a clique of size $128$ in $G_{7,s}$, then there is a clique of size $128$ in $G_{7,s}$ containing the vertices $(0, 0, 0, 0, 0, 0, 0)$, $(s, 1, 0, 0, 0, 0, 0)$, and $(s, s+1, \\star_2, \\star_2, 1, 1, 1)$.\n\\end{thm}"
+  },
+  "A10265s39.claim_1": {
+   "original": "The answer lies in the eigenvalue and singular value spectra of products of Gaussian versus orthgonal random matrices. While a single random orthogonal matrix has eigenvalue spectra lying exactly on the unit circle in the complex plane (Fig. \\ref{dynamic_crit}A right), the eigenvalue spectra of random Gaussian matrices, whose elements have variance $1/N$, form a uniform distribution on a solid disk of radius 1 the complex plane (Fig. \\ref{dynamic_crit}C left).  Moreover the singular values of an orthogonal matrix are all exactly $1$, while the squared singular values of a scaled Gaussian random matrix have the well known Marcenko-Pasteur distribution, with a nontrivial spread even as $N \\rightarrow \\infty$,  (Fig. \\ref{dynamic_crit}B left shows the distribution of singular values themselves)."
   }
  }
 }

@@ -21582,6 +21582,39 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Corollary 3.7 (Pwelldef) is refuted by the singleton word w = [2]: the period integral becomes ∫_{R^4} (||x||² ||x−e₁||²)⁻¹, which diverges logarithmically at infinity, despite beginning and ending in 2. This is only a boundary case; requiring |w| ≥ 2 repairs it, and the paper's applications, including G_{2w2} in the main Theorem 4.3, use words of length at least two. Hence Theorem 4.3 and the main contributions survive.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.4310/cntp.2014.v8.n4.a1",
+      "venue": "Communications in Number Theory and Physics",
+      "year": 2014,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": false
    }
   },
   "A3410.claim_13": {
@@ -31791,6 +31824,39 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The triangle-free irregular homomorphism conjecture in Section 5.3 (p. 12) says 'for all triangle-free G' but omits the no-isolated-vertices condition familiar from Theorem 1.2. A one-vertex edgeless G and a 3-element symmetric target refute it degenerately: homN is 3 while the edge product is empty and equals 1. This is a forward-looking conjecture in the concluding remarks, not used in Theorem 1.2, and adding the no-isolated-vertices hypothesis repairs the degenerate case without affecting the paper's main theorem.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.jctb.2019.01.007",
+      "venue": "Journal of Combinatorial Theory Series B",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": false
    }
   },
   "A3770s13.claim_1": {
@@ -52847,6 +52913,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 1.3 prints the joints bound as L^{(n+1)/n}, but the intended standard KSS/Quilodrán bound is L^{n/(n-1)} (L^{3/2} for n=3). The Lean counterexample—m^2 coordinate-axis lines with m^3 orthogonal joints—exceeds L^{4/3} but meets the sharp L^{3/2} bound, so this is an exponent-formula slip. Theorem 1.3 is contextual and not used in the proof of main Theorem 1.1, so the main theorem is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2015.181.1.2",
+      "venue": "Annals of Mathematics",
+      "year": 2015,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper: Theorem 1.3 in Section 1 (joints theorem in R^n).\nCounterexample parameter: n = 3.\nFor each integer m >= 1, take the axis-parallel grid with m values per coordinate; concrete check uses m = 6.\nExact number of lines: L = 108 = 3*m^2.\nExact number of joints: J = 216 = m^3.\nEvery joint lies on one line in each coordinate direction, and e_1, e_2, e_3 are linearly independent.\n\nThe printed asserted bound is J <= C_3 * L^(4/3).\nCubing both positive sides gives J^3 <= C_3^3 * L^4.\nFor m = 6: J^3 = 10077696, L^4 = 136048896, and J^3/L^4 = 2/27 exactly.\n\nFor general m, L = 3*m^2 and J = m^3, so exactly\n    J^3 / L^4 = m^9 / (3*m^2)^4 = m / 81.\nThus any constant C_3 satisfying the printed statement for all m would have to satisfy C_3^3 >= m/81 for every m >= 1.\nEquivalently, every m would have to satisfy m <= 81*C_3^3, which is impossible for a fixed finite C_3.\nTherefore the printed estimate fails for this family.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import product\n\n\ndef build_grid(m: int):\n    \"\"\"\n    Construct the counterexample family for n = 3.\n\n    A line is represented by (axis, fixed_1, fixed_2):\n      axis 0: direction e_0, fixes coordinates (y, z)\n      axis 1: direction e_1, fixes coordinates (x, z)\n      axis 2: direction e_2, fixes coordinates (x, y)\n\n    All fixed coordinates range over {0, ..., m-1}.\n    \"\"\"\n    values = range(m)\n    lines = set()\n\n    # Lines parallel to the first coordinate axis.\n    for y, z in product(values, repeat=2):\n        lines.add((0, y, z))\n\n    # Lines parallel to the second coordinate axis.\n    for x, z in product(values, repeat=2):\n        lines.add((1, x, z))\n\n    # Lines parallel to the third coordinate axis.\n    for x, y in product(values, repeat=2):\n        lines.add((2, x, y))\n\n    return lines\n\n\ndef find_joints(m: int, lines):\n    \"\"\"\n    With these axis-parallel lines, a joint must consist of one line in\n    each of the three coordinate directions. Hence its three coordinates\n    must all lie in {0, ..., m-1}.  We nevertheless check incidences\n    explicitly for every such point.\n    \"\"\"\n    joints = []\n\n    for x, y, z in product(range(m), repeat=3):\n        line_x = (0, y, z)   # direction e_0\n        line_y = (1, x, z)   # direction e_1\n        line_z = (2, x, y)   # direction e_2\n\n        if line_x in lines and line_y in lines and line_z in lines:\n            # Their directions e_0, e_1, e_2 are linearly independent.\n            joints.append((x, y, z))\n\n    return joints\n\n\ndef main():\n    # A concrete finite instance used for an independent brute-force check.\n    m = 6\n\n    lines = build_grid(m)\n    joints = find_joints(m, lines)\n\n    L = len(lines)\n    J = len(joints)\n\n    assert L == 3 * m * m\n    assert J == m ** 3\n\n    # The printed inequality is\n    #     J <= C_3 * L^(4/3).\n    # Because all quantities except the unknown C_3 are positive, this is\n    # equivalent to\n    #     J^3 <= C_3^3 * L^4.\n    # Here J^3 / L^4 is computed exactly as a Fraction.\n    ratio_cubed = Fraction(J ** 3, L ** 4)\n\n    print(\"Paper: Theorem 1.3 in Section 1 (joints theorem in R^n).\")\n    print(\"Counterexample parameter: n = 3.\")\n    print(f\"For each integer m >= 1, take the axis-parallel grid with m values \"\n          f\"per coordinate; concrete check uses m = {m}.\")\n    print(f\"Exact number of lines: L = {L} = 3*m^2.\")\n    print(f\"Exact number of joints: J = {J} = m^3.\")\n    print(\"Every joint lies on one line in each coordinate direction, and \"\n          \"e_1, e_2, e_3 are linearly independent.\")\n    print()\n    print(\"The printed asserted bound is J <= C_3 * L^(4/3).\")\n    print(\"Cubing both positive sides gives J^3 <= C_3^3 * L^4.\")\n    print(f\"For m = {m}: J^3 = {J ** 3}, L^4 = {L ** 4}, \"\n          f\"and J^3/L^4 = {ratio_cubed} exactly.\")\n    print()\n    print(\"For general m, L = 3*m^2 and J = m^3, so exactly\")\n    print(\"    J^3 / L^4 = m^9 / (3*m^2)^4 = m / 81.\")\n    print(\"Thus any constant C_3 satisfying the printed statement for all m \"\n          \"would have to satisfy C_3^3 >= m/81 for every m >= 1.\")\n    print(\"Equivalently, every m would have to satisfy m <= 81*C_3^3, \"\n          \"which is impossible for a fixed finite C_3.\")\n    print(\"Therefore the printed estimate fails for this family.\")\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 1 节的定理 1.3，在 n=3、m>81C_3^3 且取 3m^2 条网格轴平行线时，joints 数应至多为 C_3(3m^2)^{4/3}，实际为 m^3，且 m^3>C_3(3m^2)^{4/3}。",
+    "at": "2026-12-31T15:53:41Z",
+    "passed": true,
+    "publish_at": "2026-12-31T15:53:41Z"
    }
   },
   "A9139.claim_1": {
@@ -53553,7 +53653,7 @@
      "at": "2026-12-31T12:52:53Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5275bc8d1979f4ecbe7d1d8cfb094d2154389d2fb8046cc523ff4f1db667a574",
@@ -53565,11 +53665,25 @@
    "original": "Choose t>0 and set λ_p := (1+t⁻¹)√(2 log p) in (1.7). Then if β is S-sparse with δ_{2S}+θ_{S,2S}<1−t, our estimator obeys (1.13) ‖β̂−β‖²_{ℓ₂} ≤ C₂²·λ_p²·(σ²+∑_{i=1}^p min(β_i²,σ²)) with large probability [the probability is as before for λ_p:=(√(1+a)+t⁻¹)×√(2 log p)]. Here, C₂ may only depend on δ_{2S} and θ_{S,2S}; see below.",
    "plain": "所有设计、至多 S 稀疏的 β、σ≥0、t>0 和每个 a≥0。δ₂ₛ+θ<1−t，概率沿用第 5 页严格界，λₚ=(√(1+a)+1/t)√(2 log p)。Czero 和 Ctwo 逐项录入第 9 页显式常数，proxy 是逐坐标取小后的和。误差平方至多 C₂² λₚ² 乘以 σ² 加 proxy 的和，a=0 给出正文式。单位阵和 t=1/2 可行，未把证明中较小的阈值用于此结论。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "5bfd193f915b465da84ebfc6a995ff5054dae1abcd1f4209c31debe620c6bf15",
+     "at": "2026-12-31T16:04:52Z"
+    },
+    "lsp_stuck": {
+     "key": "45db7d0bb01caa633863e854faaeaf0a8afde5c42e912aebe680cf1a678ff8dc",
+     "at": "2026-12-31T16:04:51Z"
+    },
+    "errors": [
+     "模型出错：HTTP 524 strong: error code: 524"
+    ]
    }
   },
   "A10232.claim_3": {
@@ -53578,7 +53692,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53601,11 +53715,25 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "7964a3a140f38a44b25f94b5cc615700e599317e64b261a1252b60f35594236c",
+     "at": "2026-12-31T15:15:49Z"
+    },
+    "lsp_stuck": {
+     "key": "b86516a6975f05a322579550e3514ac168d15ca87a6fea9fdf53a2cf155626e0",
+     "at": "2026-12-31T15:15:47Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10232.claim_49": {
@@ -53653,7 +53781,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53677,11 +53805,25 @@
    "original": "Theorem 2 can be generalized for ‖·‖_α-norms, so that almost sure convergence of V^(α)_n → V^(α) follows if the α-moments are finite. Similarly one can prove the weak convergence and statistical consistency for α exponents, 0 < α < 2, provided that α moments are finite.",
    "plain": "每个实数 0<α<2，所有有 α 阶矩的向量及任意成对独立同分布序列。不另加一阶矩，标准化的零假设极限要求两边非退化。用 α 次距离双中心和 dalpha 频域权，S₂ 也换为 α 距离边际均值之积。Vₙ^(α) 几乎必然收敛，独立时有高斯范数平方弱极限及标准化二次型，备择下两统计量依概率趋无穷。单列 α=2 的代数版本，未在本条代入奇异端点。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f6358c310e7c24e29fbc3430efa5c0e7472c16db1aabe105f2d0ce92354599ed",
+     "at": "2026-12-31T15:16:35Z"
+    },
+    "lsp_stuck": {
+     "key": "f9e49910119d52ac08966b20bb8cfe99a455b7d75444288e6fd2e0d56886a067",
+     "at": "2026-12-31T15:16:34Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10236.claim_12": {
@@ -53690,7 +53832,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53721,16 +53863,14 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "1979b53a8a541c2c9dc6b395bebc5a97870702e5fcdb839ea8f5c39ec77366c3",
-     "at": "2026-12-31T10:48:13Z"
+     "at": "2026-12-31T14:56:07Z"
     },
     "errors": [
-     "Type mismatch\n  X n r j * β n j\nhas type\n  ℝ\nbut is expected to have type\n  Fin d",
-     "failed to synthesize instance of type class\n  AddCommMonoid (Fin (pseq n))\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Type mismatch: After simplification, term\n  Eq.symm hcardA\n has type\n  @Eq ℕ {x | ¬β n (e x) = 0}.card {x | ¬β n x = 0}.card\nbut is expected to have type\n  @Eq ℕ {j | ¬β n (e j) = 0}.card {x | ¬β n x = 0}.card"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "e7741cdc2f9195ab31b0fd3bd0d7ecd46127063c1091c536a1c19a7a6ad7ccf7",
-     "at": "2026-12-31T11:13:47Z"
+     "at": "2026-12-31T15:17:31Z"
     }
    }
   },
@@ -53754,7 +53894,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53776,9 +53916,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "8bfa3d74c1ef2decaefb440a78758491d97504eb138e784e852dab1598209af2",
+     "at": "2026-12-31T14:30:59Z"
+    },
+    "lsp_stuck": {
+     "key": "a59e837964d03f299769f5cea9e3066d2b9a2e3327eb4a66de291e3d4b6d3f2b",
+     "at": "2026-12-31T14:30:56Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53889,14 +54043,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "96dde2dac660a78d2384e4fe2a1b212094a41e1b9a4b43e93f0452de8a9eb9c3",
-     "at": "2026-12-31T11:50:25Z"
+     "at": "2026-12-31T15:51:05Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限"
     ],
     "lsp_stuck": {
      "key": "6fade84f7227bdb8ed74fcbdb9e73044babef9a783c5e039452b7189a2bbbc27",
-     "at": "2026-12-31T11:50:24Z"
+     "at": "2026-12-31T15:51:04Z"
     }
    }
   },
@@ -53906,7 +54060,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53930,7 +54084,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54074,6 +54228,21 @@
      "note": "The relevant paper sentence is “noting that the exponents add up as 1/(Δ d_v) = sum ... for each v∈V_1.” Lean again treats leaves separately and makes the weighted identity include a g(v)/D term, so it does not literally preserve the printed equation for every v∈V_1. Its final normalized edge sum, |leaves|/D + sum_{E_2} 1/(D(d_v-1)) = 1, is a valid global exponent identity, but packaging it together with the corrected pointwise identity still changes the printed assertion at degree one.",
      "pair_key": "76c928694892914c1bce1c7776d1dc96af33a76750e5129361c647b716b3ad07"
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "e253015dfbeaddb1bc855864d134cba5b31c9735493bb68606a6d0158a4acbce",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first separates degree-1 vertices (leaves) before using the denominator: `(∑ v ∈ layer G w 1, g v / (D * degree G v)) = (∑ v ∈ leaves G w, g v / D) + ∑ e ∈ edges₂ G w, g e.2 / denom G w e.2`, where `denom ... = D * degree v * (degree v - 1)`. The second has no leaf exception and states for every `v ∈ V1` that `(1 : ℝ) / ((Delta : ℝ) * (degree v : ℝ)) = Finset.sum (neighbors2 v) (fun _ => (1 : ℝ) / ((Delta : ℝ) * (degree v : ℝ) * ((degree v : ℝ) - 1)))`, even when `degree v = 1` and `(neighbors2 v).card = 0`.",
+      "why": "The printed sentence says the exponents add up as `1/(Δ d_v) = ∑_{u:(u,v)∈E₂} 1/(Δ d_v(d_v−1))` for each `v ∈ V₁`, with no exception for leaves. The second copies that universal claim and is false when `d_v = 1` because the sum is empty, whereas the first silently inserts a separate `leaves` term and thereby repairs the printed misprint.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10775.claim_1": {
@@ -54099,6 +54268,42 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "8f6929d88631d33fe1b031a9d1ada5bd08f4755493be5b4e7db8420ee2727cb4"
+   },
+   "ai_pair": {
+    "key": "f21f474161f7a935ce8f4daf830a88b2fa25028e5f1f0cd4dfd1be043ea85257",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10836,
+      "at": "2026-12-29T15:01:44Z",
+      "verdict": "problem",
+      "readback": "Lean says that for every positive k,r and every d ≥ 3, for every finite field, genuine partition of [k] into ceil(k/r) nonempty blocks of size at most r, and MDS mother code of distance d, each of the d−2 final parity columns has some minimal recovery cost m ≤ k. It additionally asserts that for every such k,r,d there exist a finite field, partition and MDS mother code for which every one of the d−2 final parity columns simultaneously has minimal recovery cost exactly k.",
+      "note": "The source sentence at p. 5 is 'The last $d-2$ parity symbols of $\\mc{C}$ may have locality as large as $k$.' The paper states the possible maximum k, not that all d−2 final parity symbols must attain k simultaneously in one construction. The peer translation strengthens the existential clause to 'for every j, locality is exactly k', which is not what is printed.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "Lean says that whenever a systematic code formed from the identity information columns and g+1 parity functionals has exact distance g+2, and the p₀ parity functional is divided over ceil(k/r) chunks of size at most r, the resulting pyramid code also has exact distance g+2 and each of its g final parity coordinates has a minimal recovery cost c satisfying c ≤ k. It also says that for every positive k,r there exist a finite field, such an MDS mother code, a chunking, and at least one final parity coordinate whose minimal recovery cost is exactly k.",
+     "note": "第二版与原文有出入，需复查两版。The source sentence at p. 5 is 'The last $d-2$ parity symbols of $\\mc{C}$ may have locality as large as $k$.' The paper states the possible maximum k, not that all d−2 final parity symbols must attain k simultaneously in one construction. The peer translation strengthens the existential clause to 'for every j, locality is exactly k', which is not what is printed.",
+     "pair_key": "f21f474161f7a935ce8f4daf830a88b2fa25028e5f1f0cd4dfd1be043ea85257"
+    }
    }
   },
   "A10881.claim_6": {
@@ -54117,7 +54322,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54125,9 +54330,23 @@
    "original": "Let $\\{ Z_k : k = 1, 2, \\dots, n \\}$ be an independent family of random variables, and let $\\mtx{H}$ be a function that maps $n$ variables to a self-adjoint matrix of dimension $d$.  Consider a sequence $\\{\\mtx{A}_k\\}$ of fixed self-adjoint matrices that satisfy\n$$\n\\left( \\mtx{H}(z_1, \\dots, z_k, \\dots, z_n) - \\mtx{H}(z_1, \\dots, z_k', \\dots, z_n ) \\right)^2 \\psdle \\mtx{A}_k^2,\n$$\nwhere $z_i$ and $z_i'$ range over all possible values of $Z_i$ for each index $i$.  Compute the variance parameter\n$$\n\\sigma^2 := \\norm{ \\sum\\nolimits_k \\mtx{A}_k^2 }.\n$$\nThen, for all $t \\geq 0$,\n$$\n\\Prob{ \\lambda_{\\max}( \\mtx{H}(\\vct{z}) - \\Expect \\mtx{H}(\\vct{z}) ) \\geq t }\n\t\\leq d \\cdot \\econst^{-t^2/8\\sigma^2}\n$$\nwhere $\\vct{z} = (Z_1, \\dots, Z_n)$.",
    "plain": "允许各坐标取值空间不同。对各自可能取值组成的任意两组输入，只改变一个坐标就有平方上界，从而得到中心化矩阵的尾界。有限次替换可知矩阵有界。零分母按正侧极限延拓，分子为零时因子为一，否则为零，保留零方差和零阈值。按第2.2节随机量的正则性约定，明确 H 是乘积空间上的可测函数，以便对独立坐标进行替换。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "1a964b67ed2935ecf3c525984bdad3c7aac650987ee3fe7ce7ab371879907729",
+     "at": "2026-12-31T15:04:25Z"
+    },
+    "lsp_stuck": {
+     "key": "8c95ed55ad347e2325f8211d446db2b9512732b747d5310ceef996da173a22dc",
+     "at": "2026-12-31T15:04:24Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54195,7 +54414,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -54348,6 +54567,12 @@
   },
   "A10246s8.claim_1": {
    "original": "\\begin{lemma}\\label{policybound0} For any function $f: S \\to \\Real{}$ and any policies $\\pi'$ and $\\pi$, define\n\\begin{equation}\nL_{\\pi,f} (\\pi') \\doteq \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[ \\left(\\frac{\\pi'(a|s)}{\\pi(a|s)} - 1 \\right) \\left(R(s,a,s') + \\gamma f(s') - f(s) \\right)\\right],\\label{surrogate}\n\\end{equation}\nand $\\epsilon_f^{\\pi'} \\doteq \\max_s \\left| \\E_{a \\sim \\pi', s'\\sim P} [R(s,a,s') + \\gamma f(s') - f(s)] \\right|$. Then the following bounds hold:\n\\begin{align}\nJ(\\pi') - J(\\pi) \\geq \\frac{1}{1-\\gamma}\\left(L_{\\pi,f} (\\pi') - 2\\epsilon_f^{\\pi'} D_{TV} (d^{\\pi'} || d^{\\pi})\\right), \\label{bound0} \\\\\nJ(\\pi') - J(\\pi) \\leq \\frac{1}{1-\\gamma}\\left(L_{\\pi,f} (\\pi') + 2\\epsilon_f^{\\pi'} D_{TV} (d^{\\pi'} || d^{\\pi})\\right), \n\\label{bound0b}\n\\end{align}\nwhere $D_{TV}$ is the total variational divergence. Furthermore, the bounds are tight (when $\\pi' = \\pi$, the LHS and RHS are identically zero). \\end{lemma}"
+  },
+  "A10236s47.claim_1": {
+   "original": "Among all methods, SIS-SCAD performs the best and generates much smaller and more accurate models. It is clear to see that SCAD gives more accurate estimates than the adaptive Lasso in view of the estimation errors. Also, SIS followed by the Dantzig selector improves the estimation accuracy over using the Dantzig selector alone, which is in line with our theoretical result."
+  },
+  "A10246s2.claim_1": {
+   "original": "\\begin{corollary} For any policies $\\pi', \\pi$, with $\\epsilon^{\\pi'} \\doteq \\max_s | \\E_{a \\sim \\pi'} [A^{\\pi} (s,a) ] |$, the following bound holds: \\begin{equation} \\begin{aligned} &J(\\pi') - J(\\pi)\\\\ & \\geq \\frac{1}{1-\\gamma} \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi' \\end{subarray}}{\\E} \\left[ A^{\\pi} (s,a) - \\frac{2\\gamma \\epsilon^{\\pi'}}{1-\\gamma}  D_{TV} (\\pi'||\\pi)[s] \\right]. \\end{aligned} \\end{equation} \\end{corollary}"
   }
  }
 }

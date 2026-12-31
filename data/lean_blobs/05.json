@@ -31113,6 +31113,39 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The paper's Lemma 1 in Section II.B prints lim (1/n) dim T_n = H(rho), but the referenced typical-subspace bounds give dim T_n ≈ 2^{nH(rho)} and the surrounding text uses (1/n) log dim T_n = H(rho); the Lean refutation matches the literal card/n formalisation and even-pair balanced words force the ratio above 2. Thus the intended lemma is true after restoring the missing logarithm, and Theorem 1 is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/tit.2002.802612",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 2002,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": false
    }
   },
   "A3828.claim_7": {
@@ -50732,6 +50765,43 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "ai_first": {
+    "key": "7d0f4319fb1c50de907cb1d776469de867713e091452b7c3a27c28a365ea4671",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9789,
+      "at": "2026-12-27T10:10:19Z",
+      "verdict": "ok",
+      "readback": "For every real-valued F in Z_k that is continuous on the unit square, every U that is a proper uninorm with continuous underlying t-norm and t-conorm and equals maximum outside the two closed squares around e, and every CDr pair, each fuzzy and convex h and all fuzzy f,g give equality at each z∈[0,1] between the convolutions conv_U(conv_F(f,g),h) and conv_U(conv_F(f,h),conv_F(g,h)).",
+      "note": "This is the second formalisation of Section 4, Theorem 4.5, whose printed conclusion is “(f⊙_F g)⊙_U h=(f⊙_F h)⊙_U(g⊙_F h).” The real-valued encoding explicitly requires f,g,h to map [0,1] into [0,1], restricts convolution pairs to [0,1]^2, imposes properness of e in WCU so the divisions defining the underlying operations are not by zero, and checks equality for every z∈[0,1].",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every continuous operator F on [0,1]^2 associated with an absorbing point k in Z_k, every proper uninorm U with neutral element e in (0,1) that equals maximum on E and has continuous underlying t-norm and t-conorm, and every conditionally-right-distributive pair (F,U), every convex fuzzy truth value h and all fuzzy truth values f,g satisfy (f⊙_F g)⊙_U h = (f⊙_F h)⊙_U (g⊙_F h) at every point of [0,1].",
+     "note": "Section 4, Theorem 4.5 states: “Let F∈Z_k be a continuous operator and U∈U_max∩WCU ... satisfying (CDr). If h∈F is convex, then ... (f⊙_F g)⊙_U h=(f⊙_F h)⊙_U(g⊙_F h).” The Lean statement keeps continuity of F, the Z_k assumptions, the U_max and WCU conditions with proper e, CDr’s strict condition U(x,y)<1, convexity of h, and universal f,g; the subtype Pt handles the [0,1] domain."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A9789.claim_3": {
@@ -50760,6 +50830,43 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "ai_first": {
+    "key": "47044fd97fd1f094c3d0808bd9b15bd324876ff8300eda4e843636e1815c4dd8",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9789,
+      "at": "2026-12-27T10:10:20Z",
+      "verdict": "ok",
+      "readback": "For every continuous F∈Z_k and every proper U that is both in U_max and WCU with neutral element e, CDl is equivalent to e<k together with exactly one of: U equals the upper uninorm and F is piecewise A1,A2,A3,max,B,k as in (4.27), or there is a∈[k,1) for which U has form (4.7), F has form (4.27), S is a continuous nilpotent t-conorm, B maps [a,1]^2 into [a,1], and B is ordinary multiplication on [a,1]^2.",
+      "note": "The printed Lemma 4.2 says the two operators satisfy CDl “if and only if e<k and exactly one of the following cases is fulfilled,” with the piecewise (4.27) blocks and the a∈[k,1) case. This encoding retains the orientations of the neutral elements of A2 and A3, the closed boundary regions, strict a<1, the B([a,1]^2)⊆[a,1] and B=T_P clauses, and counts the overlapping boundary prescriptions simultaneously.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every continuous F associated with an absorbing k in Z_k and every proper U in U_max∩WCU with neutral e, CDl holds if and only if e<k and exactly one of two cases applies: either U is the upper Yager form and F has the six-part form of (4.27), with continuous increasing blocks and the specified one-sided neutral elements, or there is a∈[k,1) such that U has form (4.7), F has form (4.27), B maps [a,1]^2 into [a,1] and equals multiplication on [a,1]^2, with S also satisfying the nilpotent-conorm/generator condition used in the Lean encoding.",
+     "note": "Section 4, Lemma 4.2 states the equivalence with e<k and “exactly one” of the U=\\overline U/(4.27) case and the case with a∈[k,1), U as in (4.7), F as in (4.27), B([a,1]^2)⊆[a,1], and B=T_P on [a,1]^2. The Lean maxCases preserves the strict e<k and a<1 bounds, the XOR, the neutral-element sides on A1,A2,A3,B, and even the printed combination B([a,1]^2)⊆[a,1] with B equal to the ordinary product."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A9810.claim_2": {
@@ -50862,7 +50969,7 @@
      "at": "2026-12-31T13:14:57Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "3117475b51645b8b2889228c5d344000a972460f5e58c3638f6d3f676e922d1c",
@@ -51034,7 +51141,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51088,7 +51195,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51113,7 +51220,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51138,7 +51245,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51149,7 +51256,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51249,7 +51356,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51273,7 +51380,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51297,7 +51404,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51359,7 +51466,7 @@
      "at": "2026-12-31T13:21:34Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -51383,7 +51490,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51405,9 +51512,9 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51577,6 +51684,33 @@
   "A10715.claim_1": {
    "original": "\\begin{theorem}\n\\label{thm:convex}\nAssume that the loss function $f(\\cdot\\,;z)$ is $\\beta$-smooth, convex\nand $L$-Lipschitz for every~$z.$\nSuppose that we run SGM with step\nsizes $\\alpha_t\\le 2/\\beta$ for $T$ steps.\nThen, SGM satisfies uniform stability with\n\\submit{\n$\\epsilon_{\\mathrm{stab}} \\le \\frac{2L^2}{n}\\sum_{t=1}^T\\alpha_t\\,.$\n}{\n\\[\n\\epsilon_{\\mathrm{stab}} \\le \\frac{2L^2}{n}\\sum_{t=1}^T\\alpha_t\\,.\n\\]\n} % end submit\n\\end{theorem}",
    "plain": "定理 3.8。对每个样本点，损失可微、凸、梯度范数不超过 L，且梯度为 β-Lipschitz。任意共同初值、逐步均匀边际的共享抽样路径和至多 2/β 的非负步长下，T 步 SGM 对任意至多一处不同的训练集和任意测试点，绝对损失差的期望不超过 (2L²/n)∑αₜ。带符号期望的测试点上确界和一致稳定性常数也满足同一上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10715,
+     "verdict": "problem",
+     "note": "Source location: Section 3, Theorem 3.8 (`thm:convex` in `sgd.tex`): “Assume that the loss function f(·;z) is β-smooth, convex and L-Lipschitz for every z. Suppose that we run SGM with step sizes α_t≤2/β for T steps. Then, SGM satisfies uniform stability with ε_stab ≤ 2L²/n ∑_{t=1}^T α_t.” The Lean additionally asserts an average of the absolute loss difference, which is stronger than the paper’s signed uniform-stability definition, and quantifies over every index-sequence distribution having uniform one-coordinate marginals rather than only the two SGM sampling schemes promised by the paper. Thus it states a strictly stronger result with the same bound rather than exactly the printed one.",
+     "readback": "The Lean proposition says that for every real Hilbert space E, nonempty type Z, n and T, family of losses f_z, initial point w, parameters β and L, and step sizes a_t, if n>0, β>0, every f_z is differentiable, convex, β-smooth and has gradient norm at most L, every 0≤a_t≤2/β, and μ is any probability distribution on T-tuples of indices with every coordinate marginally uniform on Fin n, then with B=(2L²/n)∑a_t: for every pair of datasets differing at one index and every test point z, the μ-average of the absolute loss difference is at most B; the supremum over z of the signed average difference is at most B; and the infimum stability parameter is at most B.",
+     "at": "2026-12-31T13:44:56Z",
+     "pair": {
+      "issue": 10730,
+      "at": "2026-12-29T10:06:19Z",
+      "verdict": "ok",
+      "readback": "The Lean proposition says that for every real inner-product space W, type Z, family f(·,z), gradient map G, and L,β, if L≥0, β>0, and for every z the map f(·,z) has derivative G at every point, convexity holds, ‖G‖≤L and G is β-smooth, then for every n>0, T, initial point and nonnegative step sizes at most 2/β, for all datasets differing at at most one index and every z, both the uniform average of the signed loss difference over all n^T index sequences and the uniform average over all n! permutations cycled modulo n are at most (2L²/n)∑a_t.",
+      "note": "Source location: Section 3, Theorem 3.8 (`thm:convex`), together with the earlier statement “Our results hold for both variants” for random per-step selection and repeated cyclic traversal of a random permutation. The Lean checks exactly those two sampling rules, the ordered signed expectation used by the paper’s uniform-stability definition, and the printed constant 2L²/n ∑a_t with the non-strict bound. All averages have positive finite denominators because n>0, and the hypotheses are satisfiable, for example by a zero loss.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -51625,7 +51759,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51635,7 +51769,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51645,7 +51779,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51675,7 +51809,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51685,7 +51819,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -51741,7 +51875,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52133,6 +52267,12 @@
   },
   "A10234s32.claim_1": {
    "original": "Under the independence hypothesis, $E[\\zeta_n(u)]=0$ and $E[\\zeta_n(u)\\overline{\\zeta_n(u_0)}]=\\frac{n-1}{n}\\times R(u,u_0)$. In particular, $E|\\zeta_n(u)|^2=\\frac{n-1}{n}(1-|f_X(t)|^2)(1-|f_Y(s)|^2)\\le 1$."
+  },
+  "A10885s15.claim_1": {
+   "original": "\\begin{cor}[Rectangular Matrix Gaussian and Rademacher Series] \\label{cor:rect-rad-gauss-series}\nConsider a finite sequence $\\{ \\mtx{B}_k \\}$ of fixed matrices with dimension $d_1 \\times d_2$, and let $\\{\\gamma_k\\}$ be a finite sequence of independent standard normal variables.  Compute the variance parameter\n\\begin{equation*} %\\label{eqn:matrix-sd}\n\\sigma^2 := \\max\\left\\{ \\norm{ \\sum\\nolimits_k \\mtx{B}_k \\mtx{B}_k^\\adj }, \\\n\t\\norm{ \\sum\\nolimits_k \\mtx{B}_k^\\adj \\mtx{B}_k } \\right\\}.\n\\end{equation*}\nThen, for all $t \\geq 0$,\n\\begin{equation*}\n\\Prob{ \\norm{ \\sum\\nolimits_k \\gamma_k \\mtx{B}_k } \\geq t}\n\t\\leq (d_1 + d_2) \\cdot \\econst^{- t^2 / 2\\sigma^2}.\n\\end{equation*}\nThe same bound holds when we replace $\\{\\gamma_k\\}$ by a finite sequence of independent Rademacher random variables.\n\\end{cor}"
+  },
+  "A10265s33.claim_1": {
+   "original": "During pretraining, the weights approach $\\wb \\wa = \\sio(\\sio)^{-1},$ but since they do not reach the fixed point in finite time, they will end at $\\wb\\wa=Q M Q^T$ where $M$ is a diagonal matrix that is approaching the identity matrix during learning. Hence in general, $\\wb=QM^{1/2}C^{-1}$ and $\\wa=CM^{1/2}Q^T$ where $C$ is any invertible matrix."
   }
  }
 }

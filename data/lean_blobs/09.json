@@ -28895,7 +28895,7 @@
    "ai_second": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -53026,11 +53026,11 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "8e73c7d832a23156f3ca6bf6da03b5cf120998dfa44589f2fd4d6b77a656194a",
-     "at": "2026-12-31T09:22:34Z"
+     "at": "2026-12-31T13:50:20Z"
     },
     "lsp_stuck": {
      "key": "b2c4690abcdd53724d425bca09f880470c83269a646c894b8b4ba4d6820317f2",
@@ -53064,11 +53064,75 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "ai_first": {
+    "key": "16307e16661ec4034590b871f44b0719741ebf9a49267bfff283462c2915b02e",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9789,
+      "at": "2026-12-27T10:10:19Z",
+      "verdict": "ok",
+      "readback": "For every continuous real-valued F∈Z_k and every U that is a proper minimax uninorm in U_min∩WCU with neutral element e and satisfies CDr, every fuzzy convex h and all fuzzy f,g produce equal convolution functions on the whole unit interval under the right-distributive formula of Theorem 4.6.",
+      "note": "Section 4, Theorem 4.6 gives “(f⊙_F g)⊙_U h=(f⊙_F h)⊙_U(g⊙_F h)” under U∈U_min∩WCU and CDr. The peer encoding uses the complement-of-the-two-squares definition of E, requires V to equal minimum on E, keeps the strict condition U(x,y)<1 in CDr, and uses function equality on [0,1] rather than checking only isolated points.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every continuous F in Z_k, every proper uninorm U with neutral element e in (0,1) that belongs to U_min∩WCU, and every pair satisfying CDr, every convex fuzzy truth value h and all fuzzy truth values f,g satisfy (f⊙_F g)⊙_U h = (f⊙_F h)⊙_U (g⊙_F h) pointwise on [0,1].",
+     "note": "Section 4, Theorem 4.6 states: “Let F∈Z_k be a continuous operator and U∈U_min∩WCU ... satisfying (CDr). If h∈F is convex, then ... (f⊙_F g)⊙_U h=(f⊙_F h)⊙_U(g⊙_F h).” The Lean version uses the minimum-on-E predicate isMin, proper e, CDr and the same right-distributive convolution equality for all fuzzy f,g."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A9807.claim_1": {
    "original": "Recall that\n$$\\mathbb{F}_q^{\\times}=\\mathbb{F}_q\\setminus\\{0\\}=\\left\\{a_1,a_2,\\cdots,a_{q-1}\\right\\}.$$\nThe map $a_j\\mapsto a_j^{-1}$ $(j=1,2,\\cdots,q-1)$ induces a permutation $\\sigma_{-1}$ on $\\mathbb{F}_q^{\\times}$. We also need the following lemma.\n\\begin{lemma}\\label{Lemma Inv of the inverse permutation}\nLet notations be as above. Then\n$$\\sgn(\\sigma_{-1})=\\sgn(\\pi_{-1}(q-1))=(-1)^{\\frac{q+1}{2}}.$$",
    "plain": "有限域非零元取逆与模 q−1 取负两种置换的符号相同，第一步适用于任意有限域。按原式的整数指数，对奇数 q 再证明共同的符号为 (−1)^((q+1)/2)。不需要 q 模 3 的限制。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9807,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。Section 2, Lemma 2.4 states only: “Let notations be as above. Then sgn(σ_{-1}) = sgn(π_{-1}(q-1)) = (-1)^{(q+1)/2}.” The extra hypothesis q % 3 = 2 restricts the lemma to a proper subset of its printed range; congruence modulo 3 belongs to Theorem 1.1, not to this lemma. The two equality assertions themselves match the source on the restricted domain, but the restriction changes what is claimed.",
+     "readback": "The Lean proposition says that for every finite field K and natural number q with q−1 nonzero, if K has q elements, then the sign of inversion on K^× equals the sign of negation on Z/(q−1)Z, and whenever q is odd that common sign also equals (−1)^((q+1)/2).",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 9869,
+      "at": "2026-12-26T16:18:04Z",
+      "verdict": "problem",
+      "readback": "The Lean proposition says that for every finite field K and natural number q with q−1 nonzero, if K has q elements, q is odd, and q is congruent to 2 modulo 3, then the sign of inversion on K^× equals the sign of negation on Z/(q−1)Z and this sign also equals (−1)^((q+1)/2).",
+      "note": "Section 2, Lemma 2.4 states only: “Let notations be as above. Then sgn(σ_{-1}) = sgn(π_{-1}(q-1)) = (-1)^{(q+1)/2}.” The extra hypothesis q % 3 = 2 restricts the lemma to a proper subset of its printed range; congruence modulo 3 belongs to Theorem 1.1, not to this lemma. The two equality assertions themselves match the source on the restricted domain, but the restriction changes what is claimed.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53253,7 +53317,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53371,7 +53435,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 23s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53473,14 +53537,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "4cce6531300f4d7d349302bfe4846cece751260ea83874415d562aadbb0c2b20",
-     "at": "2026-12-31T11:36:45Z"
+     "at": "2026-12-31T15:41:25Z"
     },
     "lsp_stuck": {
      "key": "47e89787fe2683326d9b9e6d01f60121d72da742b86ddf120733a37c625e5387",
-     "at": "2026-12-31T11:36:43Z"
+     "at": "2026-12-31T15:41:24Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53502,11 +53566,25 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "c69130f5dbfc8362d6dbd6ecda7081517689fcb0fda01855abcb431ab5e10327",
+     "at": "2026-12-31T16:05:08Z"
+    },
+    "lsp_stuck": {
+     "key": "94306df7f98e27fff2fd54365bda89ab53feeb6944ab7104d6f8844176f07ba2",
+     "at": "2026-12-31T16:05:07Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10234.claim_18": {
@@ -53598,6 +53676,56 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "65ec187720f4452d59546bef9e76bcb2c50baa9defc53fbeee28074ae3316c5c",
+     "at": "2026-12-31T13:40:40Z"
+    },
+    "lsp_stuck": {
+     "key": "f55bee12c7290340a5eb44f5a4568ced5080045ad683be822853ce4a05573543",
+     "at": "2026-12-31T13:40:33Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_pair": {
+    "key": "b2eb17553a71c15f061cb2e906b8637d436c90566a74d2c9a268278ef92613e4",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T13:35:09Z",
+      "verdict": "ok",
+      "readback": "For every finite screened column set M, design matrix, response vector, and strictly positive l and s, every coefficient vector ζ satisfying the Dantzig coordinate constraints is feasible for the linear program with u_j=|ζ_j|, and conversely every linear-program-feasible pair (u,ζ) satisfies the Dantzig constraints and has ∑|ζ_j| ≤ ∑u_j.",
+      "note": "This is the same paper assertion that the Dantzig program \"can easily be recast as a linear program.\" The screened-column and residual definitions reproduce X_M and y−X_Mζ, and the two implications show exactly that minimizing ∑u_j subject to −u≤ζ≤u is equivalent to minimizing ‖ζ‖_1 under the common residual constraint. As in the printed LP, positivity of each u_j is not stated separately but follows from −u_j≤ζ_j≤u_j.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every real design matrix X with n rows and d columns, response vector y, strictly positive numbers l and s, coefficient vector z, and real t, the Dantzig constraint |Xᵀ(y−Xz)|_i ≤ l·s for every coordinate together with ∑|z_i| ≤ t holds if and only if there exists a vector u such that −u_i ≤ z_i ≤ u_i, the same coordinatewise residual constraints hold, and ∑u_i ≤ t.",
+     "note": "The paper states that the convex Dantzig optimization \"can easily be recast as a linear program\" with objective ∑u_i and constraints −u ≤ ζ ≤ u and the two-sided coordinatewise residual bound. The universal threshold t gives an exact sublevel-set characterization of that LP: u_i must be at least |ζ_i|, and taking u_i=|ζ_i| attains the ℓ1 objective. All inequalities are non-strict as printed, and no sign or constant has been altered.",
+     "pair_key": "b2eb17553a71c15f061cb2e906b8637d436c90566a74d2c9a268278ef92613e4"
+    }
    }
   },
   "A10236.claim_46": {
@@ -53644,7 +53772,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53668,7 +53796,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53692,7 +53820,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53702,7 +53830,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53793,7 +53921,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
@@ -53819,7 +53947,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53837,9 +53965,23 @@
    "original": "Thus remarkably, the dynamics in \\eqref{a_dyn} has only saddle points and no non-global local minima \\cite{Baldi1989}.   In terms of the original synaptic variables $\\wa$ and $\\wb$, all globally stable fixed points satisfy \\beq \\wb \\wa = \\textstyle \\sum_{\\alpha=1}^{N_2} s_\\alpha u_\\alpha v_\\alpha^T. \\eeq … Hence when learning has converged, the network will represent the closest rank $N_2$ approximation to the true input-output correlation matrix.  In this work, we are interested in understanding the dynamical weight trajectories and learning time scales that lead to this final fixed point.",
    "plain": "任意正交分解和局部极小因子。隐藏宽度正且小于两端，降序非负谱在 h 处严格分开，超出输出维补零。白化后的目标 U S Vᵀ，损失是平方 Frobenius 距离。端到端积等于保留前 h 个模式的重构且误差不大于任何同宽度竞争积。截断处并列时指定基的唯一性无保证，单列这一解释条件。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "fa3e3de1975e1d7d1a26ae21fdac7e3d4ac948763a25e0e8532ec6092b67983d",
+     "at": "2026-12-31T15:00:08Z"
+    },
+    "lsp_stuck": {
+     "key": "13136fdf7847bead3ba55891ed2fec27b0afa1a1bc2420cb79731d837293fabb",
+     "at": "2026-12-31T15:00:07Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53891,7 +54033,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53913,7 +54055,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
@@ -53953,7 +54095,7 @@
      "at": "2026-12-31T13:01:04Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53980,7 +54122,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54005,10 +54147,60 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "c6d7007d6edaa9bcd255042fe93c30065e667c5397c765197e0c6d7ce9730730",
+     "at": "2026-12-31T15:03:32Z"
+    },
+    "lsp_stuck": {
+     "key": "a7194efa9877b6ea70335c1281cac9f7890226a4a23a77505628f3a1bd12c24f",
+     "at": "2026-12-31T15:03:31Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_pair": {
+    "key": "879c28bbac635178d1ad18651614ce247cd4b17607a5f16671c3a5f178157031",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10323,
+      "at": "2026-12-31T14:45:01Z",
+      "verdict": "problem",
+      "readback": "For all natural numbers g and h satisfying g < 2h, the Lean asserts equality between the number M(g,h) of strongly descended numerical semigroups of genus g and efficacy h and the number with genus 2g−2h+1 and efficacy g−h+1, where M is declared to be zero whenever either integer argument is negative and otherwise counts numerical semigroups using the direct set-theoretic definitions.",
+      "note": "The printed statement is “|M(g, h)| = |M(2g - 2h + 1, g - h + 1)| whenever g < 2h.” The Lean retains all natural g,h with g < 2h, but unlike the paper it assigns M(a,b)=0 for negative a or b; the paper states no such extension and writes expressions such as M(-1,0). This is substantive: for g=1, h=2, the semigroup with sole gap {1} is strongly descended and has two effective generators, whereas the Lean sends the right-hand side to MZ(−1,0)=0. The paper itself gives no domain condition handling the negative indices, so this zero convention changes rather than preserves the printed assertion.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "Within the gap-set encoding of numerical semigroups, for all natural numbers g and e such that g < 2e and both integers 2g−2e+1 and g−e+1 are nonnegative, the number of nonempty finite valid gap sets of genus g that are strongly descended and have exactly e effective generators equals the number of such sets having genus 2g−2e+1 and exactly g−e+1 effective generators.",
+     "note": "The paper says: “Let M(g,h) denote the set of strongly descended numerical semigroups of genus g having h effective generators. Then, the following lemma holds: |M(g, h)| = |M(2g - 2h + 1, g - h + 1)| whenever g < 2h.” The Lean adds the unprinted requirements 0 ≤ 2g−2e+1 and 0 ≤ g−e+1, which together practically require e ≤ g and therefore remove cases such as g=1, e=2 even though the paper's sole stated hypothesis g < 2h admits them. Thus the Lean silently restricts the domain rather than reproducing the printed statement. On the restricted positive-genus domain, its gap-set, strong-descent, and efficacy definitions appear faithful.",
+     "pair_key": "879c28bbac635178d1ad18651614ce247cd4b17607a5f16671c3a5f178157031"
+    }
    }
   },
   "A10325.claim_1": {
@@ -54065,7 +54257,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54120,6 +54312,47 @@
   "A10684.claim_4": {
    "original": "\\begin{corollary}\\label{Corollary_SumThroughputMax_tau0}\n   In the optimal time allocation solution of ($\\rm{P1}$), $\\tau_0^*$ is a monotonically decreasing function of $A > 0$.\n\\end{corollary}",
    "plain": "推论 3.1 断言 P1 的最优下行时长随有效信噪比总和严格递减。任取 0<A<B，令 x、y 分别是 f(x)=A、f(y)=B 的大于 1 的根。由 f 在该区间严格递增可得 x<y。由严格凸性，从 (1,0) 到这两点的割线斜率满足 A/(x−1)<B/(y−1)，故 (y−1)/(B+y−1)<(x−1)/(A+x−1)。只比较正总和，不涉及附录另谈的零点和无穷远极限。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10684,
+     "verdict": "ok",
+     "note": "Paper Corollary 3.1 says that in the optimal solution of (P1), τ0* is a monotonically decreasing function of A>0, and the appendix explicitly argues that τ0* decreases as A increases. The Lean strict inequality formalises that decreasing dependence using the displayed τ0* expression; its denominators are positive under A,B>0 and z>1.",
+     "readback": "If 0<A<B, x>1 and y>1 satisfy f(x)=A and f(y)=B, then (y-1)/(B+y-1)<(x-1)/(A+x-1), expressing strict decrease of the DL allocation as A increases.",
+     "at": "2026-12-31T13:44:56Z",
+     "pair": {
+      "issue": 10709,
+      "at": "2026-12-29T08:43:46Z",
+      "verdict": "ok",
+      "readback": "Whenever 0<A<B, z>1 and w>1 satisfy f(z)=A and f(w)=B, one has (w-1)/(B+w-1)<(z-1)/(A+z-1), so the optimal τ0 decreases strictly with A.",
+      "note": "Paper Corollary 3.1 states that τ0* decreases monotonically as A>0 grows, and its proof shows the strict decreasing behavior. The reordered quantifiers in the Lean proposition implement the same implication and all denominators remain positive.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10684,
+    "at": "2026-12-31T13:44:56Z",
+    "module": "Audit.A10684",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -54302,9 +54535,23 @@
    "original": "Let $X$ be Binomial$(N,p)$-distributed. Recall that $f$ was defined in Notation \\ref{fg}.\n\n(a) $\\P[|X-Np|\\geq N p z]\\leq (\\indiq_{\\{p(1+z) \\leq 1\\}}+\\indiq_{\\{z \\leq 1\\}}) \\exp(-Npf(z))$ \nfor all $z>0$.\n\n(b) $\\P[|X-Np|\\geq N p z]\\leq Np$ for all $z>1$.\n\n(c) $\\E(\\exp(-\\theta X))=(1-p+pe^{-\\theta})^N \\leq \\exp(-N p (1-e^{-\\theta}))$ for $\\theta>0$.",
    "plain": "二项分布的两条偏差界和一条指数矩等式及上界。按全文 N 为正整数，按二项分布的参数域保留 p 的两个端点和原文非严格事件。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f376d9b792633e9fa41e95889f57ebcc9b5f9f0537eb4c8a06d426e519ced093",
+     "at": "2026-12-31T15:29:57Z"
+    },
+    "lsp_stuck": {
+     "key": "31b9611348fc96b5808ad3fee9a04957826a3764feedc8019a5b0f5a4c3e6138",
+     "at": "2026-12-31T15:29:56Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54312,9 +54559,23 @@
    "original": "\\label{prop:continuous_dualcert}\nLet $v \\in \\C^{|T|}$ be an arbitrary vector obeying $|v_j| = 1$.  Then\nunder the hypotheses of Theorem \\ref{theorem:noiseless}, there exists\na low-frequency trigonometric polynomial \\eqref{eq:trig} obeying\n\\eqref{eq:cond_q}.",
    "plain": "在第 2 节的复数情形，截止频率至少 128、环形间隔至少 2/f 时，任意单位复相位都可用低频三角多项式插值，支撑外模严格小于 1。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f130c4087a57180aa00e63f9638b533680efee6033c35ff6d0897cf6959a2131",
+     "at": "2026-12-31T15:05:39Z"
+    },
+    "lsp_stuck": {
+     "key": "e464a8127ec927b9fc98d2c87a2b209785ecffc3ede4fa03066f877332c255c1",
+     "at": "2026-12-31T15:05:36Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54704,6 +54965,12 @@
   },
   "A10236s75.claim_1": {
    "original": "Theorem 3 follows from iterative application of Theorem 2 $k$ times, where $k$ is the first integer such that $[\\delta^k p] < n$.  This implies that $k = O(\\log p / \\log n) = O(n^\\xi)$.  Therefore, the accumulated error probability, from the union bound, is still of exponentially small with a possibility of a different constant $C$."
+  },
+  "A10885s26.claim_1": {
+   "original": "Let $\\{ Z_k : k = 1, 2, \\dots, n \\}$ be an independent family of random variables, and let $\\mtx{H}$ be a function that maps $n$ variables to a self-adjoint matrix of dimension $d$.  Consider a sequence $\\{\\mtx{A}_k\\}$ of fixed self-adjoint matrices that satisfy\n$$\n\\left( \\mtx{H}(z_1, \\dots, z_k, \\dots, z_n) - \\mtx{H}(z_1, \\dots, z_k', \\dots, z_n ) \\right)^2 \\psdle \\mtx{A}_k^2,\n$$\nwhere $z_i$ and $z_i'$ range over all possible values of $Z_i$ for each index $i$.  Compute the variance parameter\n$$\n\\sigma^2 := \\norm{ \\sum\\nolimits_k \\mtx{A}_k^2 }.\n$$\nThen, for all $t \\geq 0$,\n$$\n\\Prob{ \\lambda_{\\max}( \\mtx{H}(\\vct{z}) - \\Expect \\mtx{H}(\\vct{z}) ) \\geq t }\n\t\\leq d \\cdot \\econst^{-t^2/8\\sigma^2}\n$$\nwhere $\\vct{z} = (Z_1, \\dots, Z_n)$."
+  },
+  "A10246s51.claim_1": {
+   "original": "Circle: The agent is rewarded for running in a wide circle, but is constrained to stay within a safe region smaller than the radius of the target circle. Gather: The agent is rewarded for collecting green apples, and constrained to avoid red bombs. In each of these tasks, we have only one constraint; we refer to it as C and its upper bound from (safetyfactor) as C+. We experiment with three different agents: a point-mass (S ⊆ ℝ^9, A ⊆ ℝ^2), a quadruped robot (called an `ant') (S ⊆ ℝ^32, A ⊆ ℝ^8), and a simple humanoid (S ⊆ ℝ^102, A ⊆ ℝ^10). We train all agent-task combinations except for Humanoid-Gather."
   }
  }
 }

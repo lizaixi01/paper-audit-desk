@@ -53807,11 +53807,25 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "cda7ffb20ff842d697f69af1098e5508bdfd4e23a1841c2ef1922588873e4b37",
+     "at": "2026-12-31T16:04:51Z"
+    },
+    "lsp_stuck": {
+     "key": "d375ad5cfbdc4f69e28739ac0ebb8e1919ecd7a63e68752d77b78b18238a1ea8",
+     "at": "2026-12-31T16:04:51Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10232.claim_20": {
@@ -53834,7 +53848,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53845,7 +53859,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53905,6 +53919,47 @@
   "A10236.claim_29": {
    "original": "The computational cost of correlation learning or SIS is that of multiplying a $p\\times n$ matrix with an $n$-vector plus getting the largest $d$ components of a $p$-vector, so SIS has computational complexity $O(np)$.",
    "plain": "任意 n≥1、p>n 且保留 d≤n。常数和阈值独立于三个维数。按每列 n 次乘和 n−1 次加、一次取绝对值，逐次扫描未选项取最大值。存在统一上界 Cnp，C=4 可行。计数针对正文缩到 n 以下的选择过程，非全排序开销。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper says the cost is “multiplying a p×n matrix with an n-vector plus getting the largest d components … so SIS has computational complexity O(np).” The Lean operation count includes the matrix-vector multiplications/additions and at most d linear selections; because d ≤ n < p, its total is O(np) and no natural-number subtraction is truncated.",
+     "readback": "The counted work for multiplying a p×n design by an n-vector, forming p outputs, and selecting the largest d entries is eventually at most a constant times np whenever n < p and d ≤ n.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:29Z",
+      "verdict": "ok",
+      "readback": "For every γ in (0,1), setting d = floor(γn), the cost pn + pd is eventually bounded by a constant multiple of np for all sufficiently large n and p satisfying d ≤ p.",
+      "note": "This expresses the printed O(np) bound while retaining d = floor(γn) with γ < 1. Since d ≤ n, the pn + pd count is automatically bounded by a constant times pn, so the condition d ≤ p introduces no junk boundary issue.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T14:40:36Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_29",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53948,9 +54003,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "2a90df097172fc57e6bf30639c084cd4dce0863739440025fe8d22d97fbc00e8",
+     "at": "2026-12-31T15:46:08Z"
+    },
+    "lsp_stuck": {
+     "key": "43e41476cc1a85d05e1c0df2a8e3f21f4ad6c20e0f9ae82e38d922a899929323",
+     "at": "2026-12-31T15:46:06Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53974,7 +54043,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53998,7 +54067,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54024,6 +54093,20 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "63f1126f284b5297788d976a618bcd49a6922193170de89202d08c52fe0788fc",
+     "at": "2026-12-31T13:43:34Z"
+    },
+    "lsp_stuck": {
+     "key": "26841ffa27212458449ecb4a77275e9e2900995b3153a8359dc77b6610e13625",
+     "at": "2026-12-31T13:43:33Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10246.claim_17": {
@@ -54046,7 +54129,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54092,9 +54175,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "aea4d33236854092a6a64119aec42fe1e0d01b24690426be363c34809d5e8da0",
+     "at": "2026-12-31T14:29:53Z"
+    },
+    "lsp_stuck": {
+     "key": "2a17f90b13c66ce826b44cb6e99ebfee01eec43ee0fa79fe3573d732411d12f9",
+     "at": "2026-12-31T14:29:52Z"
+    },
+    "errors": [
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -54144,9 +54241,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f8f204d55921661c7b7e0f9c6a7f5778f3ad70097ff51be847b41b3cca05d945",
+     "at": "2026-12-31T14:58:33Z"
+    },
+    "lsp_stuck": {
+     "key": "255b23c4d8debfa3d33088ffd7cdbba86b679dc75ccfa62f958093ffb94004d8",
+     "at": "2026-12-31T14:58:31Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54208,6 +54319,33 @@
   "A10338.claim_3": {
    "original": "If $f$ is a nonnegative function on $J(n,k)$ of degree $d$ then $f$ can be written as a nonnegative combination of degree-$d$ monomials in the variables $x_1,\\ldots,x_n,1-x_1,\\ldots,1-x_n$. Moreover, if $f$ is a Boolean function on $J(n,k)$ of degree $d$ then $f$ can be written as a sum of degree-$d$ monomials (in the same variables), which are necessarily ``disjoint'' in the sense that no two can evluate to~1 at the same time.",
    "plain": "Filmus 在第 5 节由定理 27 引出这条断言，紧接着就给出反例。这里只记录被反驳的断言。对恰有 k 个 1 的 n 位向量，函数的次数 d 是所有表示它的多项式的最低总次数。断言说，非负函数可由恰好 d 个坐标或补坐标的乘积非负加权相加得到。布尔函数还可直接相加，每个输入至多让一项取 1。按形式乘积数因子，允许重复，空乘积为 1。保留空切片，零函数取零次。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10338,
+     "verdict": "ok",
+     "note": "Theorem 27J in the final section says that a nonnegative degree-d function on J(n,k) can be written as a nonnegative combination of degree-d monomials in x_1,...,x_n,1−x_1,...,1−x_n and that a Boolean degree-d function can be written as a sum of such monomials no two of which can evaluate to 1 simultaneously. The Lean definition of degree is exact minimal total degree, and Factors of length d implement homogeneous products choosing either x_i or 1−x_i, including repeated factors when indices are repeated. On the slice, factors are values in {0,1}, so the simultaneous-value formulation faithfully expresses the intended orthogonality.",
+     "readback": "For every n, k and d and every real-valued function f on the 0/1 slice with total weight k, if f has exact polynomial degree d, then every nonnegative such f is a nonnegative linear combination of products of exactly d factors each chosen from x_i or (1−x_i), and every Boolean-valued such f is a sum of such degree-d monomials whose values never equal 1 simultaneously at any point of the slice.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10338,
+      "at": "2026-12-30T18:18:32Z",
+      "verdict": "ok",
+      "readback": "For every n, k, d and real f on the slice J(n,k), if d is its exact minimum defining polynomial degree, then nonnegative f admits a nonnegative finite combination of products of total degree exactly d in variables x_i and (1−x_i), while Boolean f admits a finite sum of such degree-d products such that no two distinct summands both evaluate to 1 at any slice point.",
+      "note": "This translation likewise follows the statement of Theorem 27J in Section 5, allowing arbitrary exponents a_i,b_i with total sum d, which is equivalent to products of total degree d in x_i and 1−x_i. It keeps the exact-degree condition both for existence and minimality and does not silently repair the theorem, even though the paper later gives a counterexample to it.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -54380,7 +54518,7 @@
      "at": "2026-12-31T13:05:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54413,6 +54551,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "b02365f07ab60f876676f3961e290c9dfb9dd27db1ab4eb040d651ae7b08f954"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "03a5410da1349e77115cb0e251b804c9716a6db9672caf935022a966494582ef",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A10780.claim_1 concludes `(forced n k r d ↔ d < r + 3 ∨ r = 1) ∧ (2 ≤ r → r + 3 ≤ d → badExample n k r d)`, while Audit.A10780s1.claim_1 concludes `r < d + 3` from its universal canonicality implication. The first therefore uses the reversed inequality `d < r+3` (whose failure is `r+3 ≤ d`) and also adds an `r = 1` exception and a badExample clause; the second uses `r < d+3` and states only the necessity implication.",
+      "why": "The printed sentence says “We also show that the condition $r < d+3$ is in fact necessary for such a strong statement to hold.” The second statement concludes exactly `r < d + 3`; the first silently replaces it by the nearby `d < r+3` and an unprinted `r = 1` exception, so it repairs rather than preserves the printed condition.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10883.claim_5": {
@@ -54421,7 +54574,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54431,7 +54584,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54791,6 +54944,15 @@
   },
   "A10265s68.claim_1": {
    "original": "The final fixed points of the weights are given by the best rank $N_2$ approximation to $\\sio(\\si)^{-1}$."
+  },
+  "A10265s13.claim_1": {
+   "original": "In terms of the original synaptic variables $\\wa$ and $\\wb$, all globally stable fixed points satisfy \\begin{equation}\n\\wb \\wa = \\textstyle \\sum_{\\alpha=1}^{N_2} s_\\alpha u_\\alpha v_\\alpha^T.\n\\end{equation}\nHence when learning has converged, the network will represent the closest rank $N_2$ approximation to the true input-output correlation matrix."
+  },
+  "A10236s52.claim_1": {
+   "original": "We could directly use $w_1,\\ w_2$ and $w_3$ as the input variables in a linear regression model, but a better way of model selection in this case is to use less correlated predictors such as $(w_1, w_2-w_1, w_3-w_2)^T$, which is a linear transformation of $(w_1, w_2, w_3)^T$ that specifies the changes of the weights instead of the weights themselves."
+  },
+  "A10246s22.claim_1": {
+   "original": "In our experiments, where we only have one constraint, we recover by proposing an update to purely decrease the constraint value: \\begin{equation} \\theta^* = \\theta_k - \\sqrt{\\frac{2\\delta}{b^T H^{-1} b}} H^{-1} b. \\label{infeasibleproposal} \\end{equation}"
   }
  }
 }

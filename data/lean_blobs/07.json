@@ -6034,9 +6034,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "dd61a29b050123db4bb51c506aed0f76b8223d30cf2542ca9028fc1a9de0e154",
+     "at": "2026-12-31T16:04:15Z"
+    },
+    "lsp_stuck": {
+     "key": "7559366b6915da90da822941133861b187897fc3202ac128503d1c29381c99b2",
+     "at": "2026-12-31T16:04:10Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -6073,7 +6087,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -22365,6 +22379,40 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false statement is Conjecture 2 (Erdős–Szemerédi): the Lean counterexample takes n=0 and the singleton family {∅}, which is vacuously 3-sunflower-free, yet 1 < c^0 is impossible. Thus it fails only in the degenerate n=0 case; requiring n≥1 repairs it without affecting any paper application. The paper's main Theorem 3 is proved directly and does not depend on this formulation of Conjecture 2.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1017/fms.2017.12",
+      "venue": "Forum of Mathematics Sigma",
+      "year": 2017,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "k = 3, n = 0\nGround set = {}, so the only subset is the empty set.\nS = {empty set}, |S| = 1\n3-sunflower-free under the paper's definition: True\nRight-hand side c_3^0 = 1 for every c_3 (including c_3 < 2)\nStrict inequality |S| < c_3^0: False\nThus the printed statement fails on this instance.\nCONFIRMED\n",
+     "script": "from itertools import combinations\nfrom fractions import Fraction\n\n\ndef power_set_size(n: int) -> int:\n    \"\"\"Number of subsets of {1, ..., n}; for n = 0 this is 1.\"\"\"\n    return 1 << n\n\n\ndef is_sunflower(sets) -> bool:\n    \"\"\"\n    Paper definition: a collection of k sets is a k-sunflower when the\n    intersection of any two sets in the collection is the same set.\n    \"\"\"\n    sets = list(sets)\n    if len(sets) < 2:\n        return True\n\n    common = sets[0] & sets[1]\n    for i in range(len(sets)):\n        for j in range(i + 1, len(sets)):\n            if (sets[i] & sets[j]) != common:\n                return False\n    return True\n\n\ndef is_k_sunflower_free(family, k: int) -> bool:\n    \"\"\"No k distinct members of family form a k-sunflower.\"\"\"\n    return all(not is_sunflower(block)\n               for block in combinations(family, k))\n\n\n# The instance suggested by the refutation: k = 3, n = 0.\nk = 3\nn = 0\n\n# For n = 0, the ground set {1, ..., n} is empty, so the only subset is ∅.\nempty_set = frozenset()\nassert power_set_size(n) == 1\n\n# The singleton family containing the empty set.\nS = frozenset([empty_set])\n\n# Under the paper's definition S is 3-sunflower-free: it has only one member,\n# whereas a 3-sunflower requires three distinct members.\nfree = is_k_sunflower_free(S, k)\nassert free\n\n# Exact left-hand side: |S|.\nleft = Fraction(len(S), 1)\n\n# Exact right-hand side: for n = 0, c_k^n = c_k^0 = 1 for every real c_k,\n# in particular for every allowed c_k < 2.  This also covers the usual\n# positive-constant convention.\nright = Fraction(1, 1)\n\n# The printed conjecture requires the strict inequality |S| < c_k^n.\nstrict_inequality_holds = left < right\n\nprint(f\"k = {k}, n = {n}\")\nprint(\"Ground set = {}, so the only subset is the empty set.\".format(\n    \"{\" + \",\".join(str(i) for i in range(1, n + 1)) + \"}\"\n))\nprint(f\"S = {{empty set}}, |S| = {left}\")\nprint(f\"3-sunflower-free under the paper's definition: {free}\")\nprint(f\"Right-hand side c_3^0 = {right} for every c_3 (including c_3 < 2)\")\nprint(f\"Strict inequality |S| < c_3^0: {strict_inequality_holds}\")\nprint(\"Thus the printed statement fails on this instance.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第1节的 Erdős–Szemerédi 向日葵猜想（Conjecture 2），在 k=3、n=0、S={∅} 时，|S| 的严格上界 c_3^0 应为 1，实际 |S| 为 1。",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": true,
+    "publish_at": "2026-12-31T14:03:35Z"
    }
   },
   "A3521.claim_5": {
@@ -50063,7 +50111,7 @@
     ],
     "mcp_stuck": {
      "key": "211134e22c3d2ab0b5f3939613cb3dd83c669760cf62890dd51f887ca2f78175",
-     "at": "2026-12-31T09:22:35Z"
+     "at": "2026-12-31T13:50:20Z"
     },
     "lsp_stuck": {
      "key": "584f46c05574a822a1ab25669f2ffb1c551319678397aa56bd02ccac5fe505b5",
@@ -50074,6 +50122,33 @@
   "A9799.claim_1": {
    "original": "\\begin{prop}{\\rm(\\cite{Galatos2007,Rosenthal1990})} \\label{prop of impli} Let $(\\sQ,\\with,k)$ be a unital quantale. \\begin{enumerate}[label={\\rm(\\roman*)}] \\setlength{\\itemsep}{0pt}\n\\item $k\\leq y\\ldd x\\iff x\\leq y\\iff k\\leq x\\rdd y$.\n\\item $x\\ldd k=x=k\\rdd x$.\n\\item $(y\\rdd z)\\ldd x=y\\rdd (z\\ldd x)$.\n\\item $(y\\ldd  x)\\with x\\leq y, \\ x\\with (x\\rdd  y)\\leq y$.\n\\item $(z\\ldd y)\\ldd x=z\\ldd (x\\with y)$,\n$x\\rdd (y\\rdd z)=(y\\with x)\\rdd z$.\n\\item $(z\\ldd y)\\with (y\\ldd x)\\leq z\\ldd x$, $(x\\rdd y)\\with (y\\rdd z)\\leq x\\rdd z$.\n\\end{enumerate}\\end{prop}",
    "plain": "在任意宇宙层级量化完备格和幺半群。乘法左右保持任意上确界，以原文的上确界定义左右剩余运算，从分配性推导伴随律，证明全部六组结论。1 是乘法单位元 k，不要求为顶元，不假设交换。第 3 页的非单点约定可在这六组式子中放宽，单点情形也成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9799,
+     "verdict": "problem",
+     "note": "Proposition 2.1 begins \"Let (Q,&,k) be a unital quantale\" and its six clauses are represented faithfully, including the precise residuals and all non-strict inequalities. However, the standing sentence says \"Throughout this paper, Q=(Q,&,k) always denotes a unital quantale with at least two elements, unless otherwise specified.\" This translation silently drops that global nontriviality requirement and therefore also admits the one-element quantale.",
+     "readback": "The Lean proposition considers every type equipped with a complete lattice and a monoid structure whose multiplication distributes over arbitrary suprema on both sides, and then asserts for all x, y, z the six families of residual identities and inequalities from Proposition 2.1, where the left residual of y by x is sSup {z | z*x ≤ y} and the right residual of y by x is sSup {z | x*z ≤ y}; it does not require the lattice or monoid to have at least two elements.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 10018,
+      "at": "2026-12-27T06:29:19Z",
+      "verdict": "ok",
+      "readback": "The Lean proposition quantifies over a nontrivial complete lattice Q, an arbitrary binary operation op, and an element k, assumes that op is associative with two-sided unit k and distributes over arbitrary suprema on both sides, and then states for all x, y, z the six residual identities and inequalities using the supremal left and right implications; this is the complete set of clauses of Proposition 2.1 under the paper's standing nontriviality assumption.",
+      "note": "This translation keeps the paper's requirement that the quantale have at least two elements and spells out associativity, both unit laws, and distribution over arbitrary suprema via an explicit operation and unit. Its six clauses match Proposition 2.1, including the order in clause (v) where (y & x) appears on the right of the second equality. No printed expression is altered.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -50355,7 +50430,7 @@
      "at": "2026-12-31T13:14:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
@@ -50369,7 +50444,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50473,7 +50548,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50566,7 +50641,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50589,11 +50664,21 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 32s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "lsp_stuck": {
+     "key": "d384e1a88066c30df6957fa895d0c0e305624ce755216c1d4f962439c826ff37",
+     "at": "2026-12-31T16:05:34Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10234.claim_41": {
@@ -50616,7 +50701,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50639,11 +50724,25 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "9ed28932f740bd0499937245f56eee41ba380b77d863010aa6246b3682fe48cf",
+     "at": "2026-12-31T16:07:19Z"
+    },
+    "lsp_stuck": {
+     "key": "6d8b87dc786c407d6ea9aa40cc486b5d970349a73ffbd7fe159141dacaa4a7de",
+     "at": "2026-12-31T16:07:18Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10236.claim_35": {
@@ -50673,14 +50772,50 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "6124cce88d64c176f92063134987e0870df8e44ca9f3ae0a1e11365dcebe307e",
-     "at": "2026-12-31T10:48:13Z"
+     "at": "2026-12-31T14:56:01Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 524 peer: error code: 524"
     ],
     "lsp_stuck": {
      "key": "a49376d1f6b6a9d000b98d00b50316be7332b02978b4330027fa73d88b4616fc",
-     "at": "2026-12-31T11:13:47Z"
+     "at": "2026-12-31T15:17:20Z"
+    }
+   },
+   "ai_pair": {
+    "key": "eb9913a27e42a3c1df2f040379db3101723ed0a9149bcd6931d7c2ef57712e6e",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "For standardized columns and n < p, any sequence of infinite-ridge ITRRS reductions retains the original absolute score ordering among variables still present, and every SIS submodel of size [γn] with γ in (0,1) can be realized as the final submodel of some valid infinite-ridge ITRRS run whose preceding size is at least n.",
+      "note": "The paper's supporting sentences are “the case that λ = ∞, in which the rank of variables do not vary with iterations” and “the correlation learning ... is a specific case of ITRRS” (PDF p. 8). The Lean translation retains the integer-part sizes [δ^k p], the first-below-n stopping condition, and the SIS size [γn], so it faithfully states both the rank stability and the embedding of SIS into infinite-ridge ITRRS.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For a marginal-correlation score vector Xᵀy on any subset, restricting to its top k coordinates preserves each retained coordinate's rank within that set, and selecting the top d coordinates from that top-k set for d ≤ k gives exactly the top d coordinates of the original set.",
+     "note": "The paper says that for λ = ∞ “the rank of variables do not vary with iterations,” and that SIS is a specific case of ITRRS through infinite ridge regularization (PDF p. 8). The Lean top-k refinement identities formalize precisely the rank stability and reduction to direct SIS top-d selection under the infinite-ridge score Xᵀy.",
+     "pair_key": "eb9913a27e42a3c1df2f040379db3101723ed0a9149bcd6931d7c2ef57712e6e"
     }
    }
   },
@@ -50866,7 +51001,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50890,7 +51025,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50914,7 +51049,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50936,9 +51071,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "7139dbfd9a94b09dc56bd6be8565ca0d5a91faf3678afb5b8cc42a58599b24ad",
+     "at": "2026-12-31T14:59:32Z"
+    },
+    "lsp_stuck": {
+     "key": "9199e49a6f425d4d2b5697c99e3d499675bae0a8baf7ac044060ac0811544f2a",
+     "at": "2026-12-31T14:59:31Z"
+    },
+    "errors": [
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -50976,7 +51125,7 @@
      "at": "2026-12-31T13:21:35Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -51031,7 +51180,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51058,13 +51207,40 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
   "A10338.claim_2": {
    "original": "An $n(n-1) \\times n(n-1)$ matrix $M$ is 2-bistochastic if and only if it is a convex combination of $n(n-1) \\times n(n-1)$ matrices induced by permutations of $[n]$.",
    "plain": "Filmus 在第 4 节引述 EFP 定理 29 的二维情形，随后给出了 n = 4 的反例。这里仅记录被反驳的断言。以不同元素组成的有序对为行列下标，矩阵满足两种双随机分块条件，当且仅当它是置换诱导矩阵的凸组合。S1、S2 的 vertices 按列读。S2 末式的块矩阵漏了撇号，按该条件自己引入的一组矩阵读。n 为零或一时保留空矩阵。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10338,
+     "verdict": "ok",
+     "note": "The paper states in Theorem 29 that an n(n−1) by n(n−1) matrix M is 2-bistochastic if and only if it is a convex combination of matrices induced by permutations, with 2-bistochasticity defined by conditions (S1) and (S2). The Lean formalization represents ordered pairs (i,i') with i'≠i, encodes (S1) via hasBlocks and (S2) by applying hasBlocks after swapPair, and uses a genuinely convex coefficient function over permutations. The paper's displayed matrix has a repeated row-label typo, but Theorem 29 itself contains no such misprint.",
+     "readback": "For every natural number n and every real matrix indexed by ordered pairs of distinct elements of Fin n, the matrix satisfies the first block-decomposition condition together with the corresponding condition after exchanging the two coordinates in every row and column pair if and only if it lies in the convex hull of the matrices induced by permutations of Fin n, with permutation probabilities equal to the matrix entries.",
+     "at": "2026-12-31T14:40:36Z",
+     "pair": {
+      "issue": 10338,
+      "at": "2026-12-30T18:18:32Z",
+      "verdict": "ok",
+      "readback": "For every n and every real matrix whose rows and columns are indexed by ordered pairs of distinct elements of {1,...,n}, being 2-bistochastic—that is, admitting both the row-first and column-first block decompositions—is equivalent to belonging to the real convex hull of the matrices induced by permutations.",
+      "note": "This also matches Theorem 29 in Section 4, where (S1) and (S2) are precisely the two existential decompositions included in IsTwoBistochastic. The use of convexHull ℝ (Set.range (permTwoMatrix n)) is equivalent to a finite convex combination because S_n is finite, so there is no missing normalization condition or junk value.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -51231,6 +51407,43 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "c84dd9f5fcfbe996833d6b07e28980cb7ae27f7df590808bdbb1f08a93032cf3"
+   },
+   "ai_first": {
+    "key": "c6214112b0e0585ea8a4180a38460da047c53079f706f006719e26ccae59ac61",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10841,
+      "at": "2026-12-29T15:04:27Z",
+      "verdict": "ok",
+      "readback": "For every positive activity parameter and every finitely supported pointwise-nonnegative rational profile ρ, any greedy call using the least and greatest positive nonzero degrees and one of the two displayed non-strict mass-balance updates yields a strictly smaller Finsupp support; furthermore there is some finite sequence of such calls whose intermediate profiles remain nonnegative and whose final profile has no positive nonzero degree.",
+      "note": "This is equivalent to the printed Section 5.1 assertion that the recursion terminates because the support strictly shrinks at every step. The least and greatest elements are taken only from positive nonzero degrees, which correctly leaves degree zero aside for the printed base case. The extra universally quantified positive activity does not change the statement and both denominators are positive.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finitely supported pointwise-nonnegative rational profile ρ, every transition obtained from its smallest and largest positive support degrees by one of the two displayed non-strict mass-balance branches strictly decreases the Finsupp support, and there exists a finite sequence of transitions that remain nonnegative and end at a profile with no positive degree present.",
+     "note": "The paper says in Section 5.1, p. 11, that 'This recursion terminates after a finite number of steps, since the support of ρ becomes strictly smaller at each step.' The Lean claim states both the strict support decrease and finite reachability of the printed base condition. It faithfully retains the printed expression when the two extremal indices coincide, even though the literal double subtraction then prevents strict decrease."
+    },
+    "provider": "strong",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10769.claim_1": {
@@ -51263,7 +51476,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51291,9 +51504,23 @@
    "original": "\\label{theorem:discrete_noisy}\nAssume that $x$ obeys the separation condition\n\\eqref{eq:min-dist}. Then with the noise model\n\\eqref{eq:model-time}, the solution $\\hat{x}$ to\n\\eqref{l1problem_relaxed} obeys\n\\begin{equation}\n\\label{eq:discrete-noisy}\n\\normOne{\\hat x- x} \\leq C_0 \\, \\text{\\em SRF}^2 \\, \\delta,\n\\end{equation}\nfor some positive constant $C_0$.",
    "plain": "对每个满足环形间隔条件的离散信号及任意允许的噪声，所有约束一范数极小解的误差均不超过统一正常数乘 SRF 的平方再乘噪声界。按正交投影取 n≤N。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f3db2353e253cf8f101fc7186884ffdc12be5586a1bda3d2de9fd58a150de772",
+     "at": "2026-12-31T15:05:38Z"
+    },
+    "lsp_stuck": {
+     "key": "a690163f0b7ecd37c32418d208ad97c5434503f82794364d6fe726a2306bcd86",
+     "at": "2026-12-31T15:05:37Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51349,7 +51576,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -51373,7 +51600,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -51658,6 +51885,12 @@
   },
   "A10234s47.claim_1": {
    "original": "for this study we used ⌊200 + 5000/n⌋ replicates."
+  },
+  "A10246s20.claim_1": {
+   "original": "\\max_{\\begin{subarray}{c} \\lambda \\geq 0 \\\\ \\nu \\succeq 0\\end{subarray}} \\frac{-1}{2\\lambda} \\left( g^T H^{-1} g - 2 r^T \\nu + \\nu^T S \\nu\\right) + \\nu^T c - \\frac{\\lambda \\delta}{2}, \\quad \\text{where } r\\doteq g^T H^{-1} B,\\; S\\doteq B^T H^{-1} B."
+  },
+  "A10234s28.claim_1": {
+   "original": "If $R_n(X, Y) = 1$, then the arguments below show that $X$ and $Y$ are similar almost surely, thus the dimensions of the linear subspaces spanned by $X$ and $Y$ respectively are almost surely equal."
   }
  }
 }

@@ -6021,7 +6021,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -17343,7 +17343,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -17351,7 +17351,7 @@
     },
     "lsp_stuck": {
      "key": "ca19a25e66985d7d744a0ec79d5ce75ab496ef354978cf767e533e76ae631f2f",
-     "at": "2026-12-31T10:45:29Z"
+     "at": "2026-12-31T14:50:52Z"
     }
    }
   },
@@ -54721,6 +54721,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "69b91b474e3d6da56869b94d26770f508e6f8fdeb6cd5b51cf0860add7d47861",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9953,
+      "at": "2026-12-27T05:10:32Z",
+      "verdict": "problem",
+      "readback": "For every natural number n, including n = 0, the number of permutations of Fin n having no indices a < b < c < d with p(a) < p(d) < p(b) < p(c) is strictly less than 8 raised to n.",
+      "note": "Corollary 3 in Section 3 states: \"For all n, we have $S_n(1342)<8^n$.\" In its context, the listed values 1,2,6,23,... start at n=1 and count permutations of positive length, so the statement ranges over positive n. This Lean version also quantifies over n=0: there the empty permutation is counted, so count1342 0 = 1, while 8^0 = 1, and the strict inequality 1 < 1 fails. Thus the Lean proposition is strictly broader than the paper's Corollary 3.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every natural number n with n at least 1, the number of permutations of Fin n that avoid the pattern 1342—meaning that no strictly increasing choice of four positions has values in relative order 1,3,4,2—is strictly less than 8 raised to n.",
+     "note": "第二版与原文有出入，需复查两版。Corollary 3 in Section 3 states: \"For all n, we have $S_n(1342)<8^n$.\" In its context, the listed values 1,2,6,23,... start at n=1 and count permutations of positive length, so the statement ranges over positive n. This Lean version also quantifies over n=0: there the empty permutation is counted, so count1342 0 = 1, while 8^0 = 1, and the strict inequality 1 < 1 fails. Thus the Lean proposition is strictly broader than the paper's Corollary 3.",
+     "pair_key": "69b91b474e3d6da56869b94d26770f508e6f8fdeb6cd5b51cf0860add7d47861"
+    }
    }
   },
   "A3104s3.claim_1": {
@@ -54908,6 +54944,47 @@
   "A10232.claim_6": {
    "original": "Let S s.t. δ+θ<1, and let c_T be supported on T for some |T|≤2S. Then there exist β supported on T, and an exceptional set E disjoint from T with (6.1) |E|≤S, such that (6.2) ⟨Xβ,X^j⟩=c_j for all j∈T and (6.3) |⟨Xβ,X^j⟩|≤θ/((1−δ)√S) ‖c_T‖_{ℓ₂} for all j∉(T∪E) and (6.4) (∑_{j∈E}|⟨Xβ,X^j⟩|²)^{1/2} ≤ θ/(1−δ) ‖c_T‖_{ℓ₂}. Also we have (6.5) ‖β‖_{ℓ₂} ≤ 1/(1−δ) ‖c_T‖_{ℓ₂} and (6.6) ‖β‖_{ℓ₁} ≤ √(2S)/(1−δ) ‖c_T‖_{ℓ₂}.",
    "plain": "任意合格 S、至多 2S 元的 T 和支撑在 T 的 c，存在 β 和例外集 E。δ+θ<1，E 与 T 不交且大小至多 S，β 仍支撑在 T。agreesDual 表示在 T 上 XᵀXβ 逐项等于 c，例外部分用 cut。保留 (6.1)–(6.6) 的六项，包括并集外逐项界、E 上二范数界以及 β 的两个范数界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Lemma A.1 states the existence of 'beta supported on T, and an exceptional set E disjoint from T with |E| <= S', followed by (6.2)-(6.6). The Lean proposition preserves every support condition, all non-strict bounds, the exceptional-set l2 bound, and both l1 and l2 bounds on the reconstructed vector.",
+     "readback": "Under the design assumptions for X with d=delta_{2S} and q=theta_{S,2S}, d+q<1, and any vector c supported on a set T with |T|<=2S, there exist a vector v supported on T and a set E disjoint from T with |E|<=S such that X^T X v agrees with c on T, the dual coefficients are bounded by q/((1-d)sqrt S)||c||_2 off T union E, the l2 size on E is at most q/(1-d)||c||_2, and ||v||_2 and ||v||_1 satisfy the two stated bounds.",
+     "at": "2026-12-31T16:15:18Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:54:49Z",
+      "verdict": "ok",
+      "readback": "With unit columns, d=delta_{2S}, q=theta_{S,2S}, and d+q<1, for any c supported on T with |T|<=2S there exist beta supported on T and E disjoint from T with |E|<=S so that X^T X beta equals c on T, the dual values off T union E are bounded by q/((1-d)sqrt S)||c||_2, the l2 aggregate on E is bounded by q/(1-d)||c||_2, and the l2 and l1 norms of beta obey (6.5)-(6.6).",
+      "note": "The readback matches Lemma A.1's statement that there exist 'beta supported on T, and an exceptional set E disjoint from T with |E| <= S', together with (6.2)-(6.6). The subtype/full-vector definitions differ only notationally, and the square-root form of the aggregate on E is the same as (6.4).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2026-12-31T16:15:18Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -54977,10 +55054,60 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "197499fc02d5989ee059e606d9f71edc20df3ff7fd1df9b8b3b872862e25ab3f",
+     "at": "2026-12-31T14:27:09Z"
+    },
+    "lsp_stuck": {
+     "key": "3d47136a7a8197dfd30e6bfc67bc687a61f0a0c0ebf31328cfff81d66b1cae60",
+     "at": "2026-12-31T14:27:08Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_pair": {
+    "key": "cf0265d593e952f7256942149647257b9a1ee9aa06caef2e44f2303783ba9829",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T14:21:22Z",
+      "verdict": "ok",
+      "readback": "Using the exact reported rational medians from Table 1 for both p = 1000 and p = 20000, this proposition says that SIS-SCAD has strictly smaller reported selected-model size and estimation error than every other reported method, that SIS-DS-SCAD has strictly smaller error than SIS-DS-AdaLasso in both reported rows, and that SIS-DS has strictly smaller error than direct DS wherever both are reported. Unreported DS and Lasso entries at p = 20000 are treated as unavailable.",
+      "note": "The claim faithfully represents the PDF p. 16 sentence “Among all methods, SIS-SCAD performs the best and generates much smaller and more accurate models,” together with the stated superiority of SCAD estimates over adaptive Lasso and the improvement of SIS-DS over DS. The exact Table 1 values are retained, including 62.5, 60.5, and the missing entries marked “---”. The conditional `none` branches merely ensure that no comparison is invented for unreported values.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "This proposition compares the Table 1 medians for Simulation I at both p = 1000 and p = 20000: the reported median size and error of SIS-SCAD must be strictly smaller than those of every reported competing method, SIS-DS-SCAD's error must be smaller than SIS-DS-AdaLasso's error, and, where direct DS is reported for p = 1000, SIS-DS's error must be smaller than DS's. Missing DS and Lasso entries at p = 20000 are ignored. The stored sizes are all doubled, but only strict ordering is asserted.",
+     "note": "The source sentence at PDF p. 16 says, “Among all methods, SIS-SCAD performs the best and generates much smaller and more accurate models,” and also says that SCAD gives more accurate estimates than adaptive Lasso and that SIS followed by DS improves on DS alone. All strict comparisons encoded here agree with Table 1, including the unavailable p = 20000 DS and Lasso entries. Doubling the selected-size numbers preserves every asserted inequality and introduces no additional numerical equality.",
+     "pair_key": "cf0265d593e952f7256942149647257b9a1ee9aa06caef2e44f2303783ba9829"
+    }
    }
   },
   "A10236.claim_57": {
@@ -55001,9 +55128,24 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "mcp_stuck": {
+     "key": "e437491a0c892d70f779b791cbc5c63e9f65f6bf458f14a97bffb0c110523be9",
+     "at": "2026-12-31T15:46:08Z"
+    },
+    "lsp_stuck": {
+     "key": "f1bb42c9eb26271a5e2186f014fc1ae64f799527062724b8affb70e83a31eed6",
+     "at": "2026-12-31T15:46:07Z"
+    },
+    "errors": [
+     "unexpected identifier; expected command",
+     "Unknown identifier `solutionProof`"
     ]
    }
   },
@@ -55025,10 +55167,60 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "4e34d12548628467ee29c0846ffe029dcd46af5554e6f2aa0a8355c0d09c3ecf",
+     "at": "2026-12-31T14:56:18Z"
+    },
+    "lsp_stuck": {
+     "key": "6a2a23c28953819625e911342a13dced3e6516502ed28f3a0901ee5149913203",
+     "at": "2026-12-31T14:56:17Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_pair": {
+    "key": "3bf19e0ff2dd9c65b47632995e834fbb7bfb7af83fae5bd19fe28f0574998582",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T14:45:00Z",
+      "verdict": "problem",
+      "readback": "For every sequence n_i tending to infinity, sequences p_i and k_i, and δ_i ∈ (0,1) satisfying n_i < p_i, log p_i = O(n_i^ξ) for 0 < ξ < 1 - 2κ, and with k_i the first integer such that floor(δ_i^{k_i} p_i) < n_i, there must eventually be positive constants C1 and C2 such that k_i ≤ C1 log(p_i)/log n_i and k_i ≤ C2 n_i^ξ.",
+      "note": "The printed sentence “This implies that k = O(log p / log n) = O(n^ξ)” is made after imposing the Theorem 3 context, including the conditions on δ and θ, notably δ n^θ → ∞ for some θ < 1 - 2κ - τ and the Theorem 2 condition δ n^{1-2κ-τ} → ∞. This translation omits every requirement on the rate of δ (and omits τ and θ entirely), so it asserts the iteration bound for arbitrary shrinking factors δ_i ∈ (0,1). That is a strictly stronger statement than the printed consequence in its stated asymptotic setting.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every sequence p_n, shrinking factors δ_n and real parameters ξ, κ, τ, θ satisfying, eventually, p_n > n and 0 < δ_n < 1, together with κ, τ ≥ 0, 2κ + τ < 1, 0 < ξ < 1 - 2κ, θ < 1 - 2κ - τ, logarithmic growth log p_n = O(n^ξ), and both δ_n n^{1-2κ-τ} → ∞ and δ_n n^θ → ∞, there are positive constants C and D such that eventually there is a positive integer k which is the first index for which floor(δ_n^k p_n) < n, while floor(δ_n^{k-1} p_n) ≥ n, and k ≤ C log(p_n)/log n; moreover log(p_n)/log n ≤ D n^ξ.",
+     "note": "第二版与原文有出入，需复查两版。The printed sentence “This implies that k = O(log p / log n) = O(n^ξ)” is made after imposing the Theorem 3 context, including the conditions on δ and θ, notably δ n^θ → ∞ for some θ < 1 - 2κ - τ and the Theorem 2 condition δ n^{1-2κ-τ} → ∞. This translation omits every requirement on the rate of δ (and omits τ and θ entirely), so it asserts the iteration bound for arbitrary shrinking factors δ_i ∈ (0,1). That is a strictly stronger statement than the printed consequence in its stated asymptotic setting.",
+     "pair_key": "3bf19e0ff2dd9c65b47632995e834fbb7bfb7af83fae5bd19fe28f0574998582"
+    }
    }
   },
   "A10236.claim_74": {
@@ -55051,7 +55243,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55075,7 +55267,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55153,9 +55345,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f07b40a0022f5015a82d514df2e7b6d2d5f225d88cae3b1cbb29bbe7763c4e47",
+     "at": "2026-12-31T15:26:18Z"
+    },
+    "lsp_stuck": {
+     "key": "7f25f1585238befafa0a2ba266ae2c1cbe9f6f8758b27b2fba80df72a4e6cd2c",
+     "at": "2026-12-31T15:26:17Z"
+    },
+    "errors": [
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55190,10 +55396,46 @@
    "original": "For each graph $H$ on $h$ vertices, if $\\delta^{-1}$ is a tower of twos of height $5h^4\\log \\epsilon^{-1}$,\nthen every graph $G$ on $n$ vertices with at most $\\delta n^h$ copies of $H$ can be made $H$-free by removing $\\epsilon n^2$ edges.",
    "plain": "若图中 H 的副本至多有 δnʰ 个，删至多 εn² 条边就能去掉全部副本。按顶点集和边集共同去重，保留孤立点。原文取 ε、δ 为正数，没要求 ε 小于 1，也没排除无边 H。塔高照原式计算。整数高度取准确塔值，非整数高度允许相邻两层之间的所有值，覆盖向上和向下取整，负高度也允许沿用零层值 1。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "f87763a59cf1a0d8448cadb294b0db726175741ac549913af33a3e8b5ac885e3",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10317,
+      "at": "2026-12-31T15:32:23Z",
+      "verdict": "problem",
+      "readback": "For every natural number h, every simple finite graph H on h vertices, and every pair of positive reals ε and δ such that δ⁻¹ equals the integer-height tower of twos of height ceil(5 h⁴ log(ε⁻¹)), every graph G on n vertices with at most δ n^h injective adjacency-preserving maps from H into G has an edge subset F of G of cardinality at most ε n² whose deletion leaves no injective adjacency-preserving map from H into the remaining graph.",
+      "note": "The printed Theorem 1 speaks of “at most δ n^h copies of H”; in the concluding remarks the paper separately speaks of “labeled copies”, showing that ordinary copies are subgraphs rather than embeddings. `copyCount`, however, counts every injective adjacency-preserving map, so it counts every labeling/automorphism of a copy separately and makes the hypothesis stricter. Moreover, `Int.ceil` silently rounds the real tower height upward without a convention stated in the paper, and `Int.toNat` truncates negative heights to check, which can occur when ε > 1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every natural number h, every simple graph H on h vertices, and every pair of positive reals ε and δ such that δ⁻¹ is bracketed by consecutive integer-height towers of twos according to the real value 5 h⁴ log(ε⁻¹), every simple graph G on n vertices having at most δ n^h distinct unlabeled copies of H has a set R of edges of G with |R| ≤ ε n² whose deletion makes G contain no copy of H.",
+     "note": "Theorem 1 in the Introduction says: “if δ⁻¹ is a tower of twos of height 5h⁴ log ε⁻¹, then every graph G on n vertices with at most δ n^h copies of H can be made H-free by removing ε n² edges.” `towerAt` only forces δ⁻¹ to lie between the baseball towers at floor(x) and ceil(x); when x is nonintegral it even admits values such as 3 for x ∈ (1,2) that are not themselves towers, and for x < 0 it gives only an upper bound. The unlabeled copy encoding by the pair (vertex image, edge image) is the appropriate reading of “copies of H”, but the tower-height condition does not match the printed statement.",
+     "pair_key": "f87763a59cf1a0d8448cadb294b0db726175741ac549913af33a3e8b5ac885e3"
+    }
    }
   },
   "A3521s11.claim_1": {
@@ -55255,6 +55497,43 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_first": {
+    "key": "67f58bc3aa99dc72c638f1575b2ae519a39e965e46073df397a7c60bcc27558d",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10854,
+      "at": "2026-12-29T15:47:45Z",
+      "verdict": "ok",
+      "readback": "Using the same one-based OGD setup as the preceding theorem, if in addition G>0 and ‖g_j(x)‖≤G for every j=1,…,T and x∈X, then ∑_{j=1}^T f_j(x_j)−∑_{j=1}^T f_j(u_j) is no greater than G times the K₁ coefficient times the variation ∑_{j=2}^T ‖u_j−u_{j−1}‖, plus G K₂ where K₂=1/(1−ρ).",
+      "note": "Although the Lean declaration in this module is internally named claim_1, its mathematical content corresponds to Section 2, Corollary 1 (final_result), and equation (col_claim). It retains the theorem hypotheses, adds the positive uniform gradient bound G exactly as in Assumption 3, and states the printed dynamic-regret bound G K₁∑_{t=2}^T‖u_t−u_{t−1}‖+G K₂. Its one-based indices and explicit ρ conditions agree with the paper’s definitions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Under all the hypotheses of the preceding OGD theorem, together with a positive constant G and the pointwise bound ‖g_t(x)‖≤G for every time step and every x in X, the difference between the sum of losses f_t(x_t) over t=1,…,T and the sum of the optimal losses f_t(u_t) is at most G times the K₁ coefficient times the total variation of u, plus G times the K₂ coefficient 1/(1−ρ).",
+     "note": "Section 2, Corollary 1 (final_result), states: “Adopt the same definitions and hypothesis of Theorem 1 and further assume that the gradient norms … are upper bounded by the constant G … Then, the dynamic regret … is bounded above by” equation (col_claim), namely G K₁∑_{t=2}^T ‖x_t*−x_{t−1}*‖+G K₂. The Lean statement keeps the positive bound G, applies it at every x∈X and every time, identifies u_t as the minimizer of f_t, and uses the same dynamic-regret difference and coefficients. No strictness, range, or constant differs from the printed corollary."
+    },
+    "provider": "strong",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10219s54.claim_1": {
@@ -55307,6 +55586,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "6df6c6e106da68f59a0bc886d782a1954fbe22f1266640a4e0ddd30f168c38e9",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10869,
+      "at": "2026-12-29T17:04:47Z",
+      "verdict": "problem",
+      "readback": "For exchangeable R×R data on n+1 coordinates, a disjoint union partition of the first n coordinates into a proper-training set I₁ and a nonempty calibration set I₂, and two scalar functions of the proper-training data only, the Lean statement forms scores using those scalar bounds without evaluating them at any predictor value. It takes an empirical quantile of the calibration scores by sInf, forms [q_lo−Q, q_hi+Q] for the last response, asserts coverage at least 1−α, and asserts the upper bound 1−α+1/(|I₂|+1) when the calibration and test scores are almost surely distinct.",
+      "note": "Theorem 1 uses fitted conditional quantile functions evaluated at the calibration and test predictors: the interval is [q̂_lo(X_{n+1})−Q, q̂_hi(X_{n+1})+Q]. In this translation qlo and qhi take only the proper-training data and return a scalar, so they cannot depend on X_i or X_{n+1}, reducing conditional quantile regression to constant forecasting. Moreover, when α<1/(|I₂|+1) the requested inflating factor exceeds one, the defining set in empiricalQuantile is empty, and Lean's sInf ∅ = 0 silently replaces an out-of-range empirical quantile by zero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For an exchangeable joint law on a proper-training block and a calibration-plus-test block, with a designated test index i, at least one other calibration point, 0 < α < 1, and measurable fitted lower and upper functions, the Lean statement forms the score max(q_lo(X)-Y, Y-q_hi(X)) on every calibration point, takes the leave-i-out lower empirical quantile using threshold n(1-α), and defines the interval from the fitted values at the designated point and that quantile. It asserts that the designated response lies in this interval with probability at least 1-α, and at most 1-α+1/n when all n scores, including the designated one, are almost surely distinct.",
+     "note": "第二版与原文有出入，需复查两版。Theorem 1 uses fitted conditional quantile functions evaluated at the calibration and test predictors: the interval is [q̂_lo(X_{n+1})−Q, q̂_hi(X_{n+1})+Q]. In this translation qlo and qhi take only the proper-training data and return a scalar, so they cannot depend on X_i or X_{n+1}, reducing conditional quantile regression to constant forecasting. Moreover, when α<1/(|I₂|+1) the requested inflating factor exceeds one, the defining set in empiricalQuantile is empty, and Lean's sInf ∅ = 0 silently replaces an out-of-range empirical quantile by zero.",
+     "pair_key": "6df6c6e106da68f59a0bc886d782a1954fbe22f1266640a4e0ddd30f168c38e9"
+    }
    }
   },
   "A10684.claim_5": {
@@ -55346,6 +55661,42 @@
       "provider": "peer",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "86a74e449de8279e092fe37bc3225ade34ee5e3018826c32d4e2c023fe7cfe44",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10713,
+      "at": "2026-12-29T09:09:16Z",
+      "verdict": "ok",
+      "readback": "For K>0, g≥0 and R>0, infeasibility of finding a feasible allocation whose rates all reach R is equivalent to the existence of λ≥0 and a feasible minimizer of L(τ,λ) whose minimum value is strictly positive.",
+      "note": "Paper Lemma 4.1 is exactly the stated infeasibility iff existence of λ≥0 with G(λ)>0, where G is the minimum over D of -sum_i λ_i(R_i-R). The Lean proposition adds only K>0, which is part of the paper's K-user model, and otherwise preserves the quantifiers and strict positivity of the minimum.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite user count K, nonnegative vector g and R>0, the feasibility problem requiring some feasible allocation with R≤R_i for every user is infeasible if and only if there is a nonnegative multiplier vector λ and a feasible allocation minimizing L(τ,λ)=-sum_i λ_i(R_i(τ)-R) whose minimum value is strictly positive.",
+     "note": "Paper Lemma 4.1 states that, for a given bar R>0, the feasibility problem is infeasible if and only if there exists λ≥0 such that G(λ)>0, where G(λ)=min over the feasible set of the Lagrangian L. The Lean witness condition expresses both G(λ)>0 and attainment of that minimum by a feasible τ, with the same sign convention for L.",
+     "pair_key": "86a74e449de8279e092fe37bc3225ade34ee5e3018826c32d4e2c023fe7cfe44"
     }
    }
   },
@@ -55524,6 +55875,21 @@
      "note": "第二版与原文有出入，需复查两版。Theorem 1 (`thm:master-multiple-testing`) says: “Suppose p_j has a distribution stochastically dominating the uniform distribution for all j under H_j. Let A be an FWER-controlling algorithm at level δ.” Although the strict α<R_j null and R_j≤α rejection direction are right, `Pr` is an unconstrained set function with no probability or measurability requirements, and p and q may take arbitrary real values rather than values in [0,1]. Moreover, the assumption on A is strengthened from controlling the actual p-vector law to controlling every q on the same Ω that has valid null tails, so the quantifier range is not that of the printed theorem. The finite-index `∀ j` formulation does correctly represent the supremum bound, including the empty selection case.",
      "pair_key": "1e211735cda4e9ad65be05b6ee12710bc61bbc6dcf570b932bc6666b7671ffb5"
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "0fced2687ad42ef79269a76d7179e4bfede9dcfe11f229882ff0fc0a8318b435",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The first assumes `(StrongFWER A δ ∨ FWERAtLaw ((Measure.pi fun _ : Fin n => μ).map p) A {j | α < risk μ (T j)} δ)` for the actual law of `p` and concludes `RiskControl ...`, including `worstRisk ... ≤ α` and the arbitrary measurable/optional selection clauses. The second instead hypothesises `forall q : Omega -> Fin N -> Real, (forall j, alpha < risk j -> forall u, ... Pr {omega | q omega j <= u} <= u) -> Pr {omega | A (q omega) ⊆ {j | risk j <= alpha}} >= 1 - delta` and concludes only `Pr {omega | forall j, j ∈ A (p omega) -> risk j <= alpha} >= 1 - delta`; it also lets `p`, `q`, and `A` range over all `Real` vectors rather than the printed `[0,1]^N`, and uses an arbitrary `Pr : Set Omega -> Real` instead of the i.i.d. probability-measure law.",
+      "why": "The printed theorem acts on the stated `p_j` under `H_j` and says `Let A be an FWER-controlling algorithm at level δ`, then `P (sup_{λ∈Λhat}{R(λ)} ≤ α) ≥ 1−δ`, with `A : [0,1]^N → 2^{...}` and calibration data described as i.i.d.; the first keeps those p-value bounds, the actual probability law, the strict `R>α` null set, and the empty-supremum convention, whereas the second silently adds a universal quantification over every real-valued `q` under an arbitrary `Pr` and does not constrain `A` to `[0,1]^N`.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10885.claim_25": {
@@ -55532,7 +55898,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55542,7 +55908,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55601,7 +55967,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55625,7 +55991,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55854,6 +56220,15 @@
   },
   "A3722s7.claim_1": {
    "original": "Suppose $\\delta_{1}=\\frac{n}{3}$, $\\delta_{2}=\\frac{n-3}{6}$, $\\delta_{3}=\\delta_{2}-2$, $\\delta_{4}=\\delta_{2}-8$, $\\delta_{5}=\\delta_{2}-10$. Then $\\delta_{1}, \\delta_{2}, \\delta_{3}$, $\\delta_{4}$ and $\\delta_{5}$  are all coset leaders."
+  },
+  "A10265s69.claim_1": {
+   "original": "In the main text we focused on orthogonal input correlations ($\\si=I$) for simplicity, and to draw out the main intuitions. However our analysis can be extended to input correlations with a very particular structure. Recall that we decompose the input output correlations using the SVD as $\\sio=\\ls \\sv \\rs^T$. We can generalize our solutions to allow input correlations of the form $\\si=\\rs D\\rs^T$. Intuitively, this condition requires the axes of variation in the input to coincide with the axes of variation in the input-output task, though the variances may differ. If we take $D=I$ then we recover the whitened case $\\si=I$, and if we take $D=\\Lambda$, then we can treat the autoencoding case. The final fixed points of the weights are given by the best rank $N_2$ approximation to $\\sio(\\si)^{-1}$. Making the same change of variables as in Eqn.~\\eqref{wbo_dyn} we now obtain\n\\beq\n\t\\tau \\ddt \\wao =  \\wbo^T(\\sv - \\wbo \\wao D), \\qquad\n\t\\tau \\ddt \\wbo =  (\\sv - \\wbo \\wao D) \\wao^T. \\label{wbo_dyn_input_corr}\n\\eeq\nwhich, again, is decoupled if $\\wbo$ and $\\wao$ begin diagonal. Based on this it is straightforward to generalize our results for the learning dynamics."
+  },
+  "A10889s6.claim_1": {
+   "original": "Let $v \\in \\C^{|T|}$ be an arbitrary vector obeying $|v_j| = 1$.  Then under the hypotheses of Theorem \\ref{theorem:noiseless}, there exists a low-frequency trigonometric polynomial \\eqref{eq:trig} obeying \\eqref{eq:cond_q}."
+  },
+  "A10246s26.claim_1": {
+   "original": "Combining this with (\\ref{jpi}), we obtain the following, for any function $f$ and any policy $\\pi$:\n\\begin{equation}\nJ(\\pi) = \\underset{s \\sim \\mu}{\\E}[f(s)] + \\frac{1}{1-\\gamma} \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[R(s,a,s') + \\gamma f(s') - f(s)\\right]. \\label{jpif}\n\\end{equation}"
   }
  }
 }
