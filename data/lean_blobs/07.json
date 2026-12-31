@@ -5381,6 +5381,39 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In ksconclusion.tex (PDF p. 17), the prose equating the constant coefficient with the mixed discriminant omits the sign: the paper's own displayed expansion gives (-1)^d D(A_1,...,A_d), and the Lean counterexample d=1, A_1=1 gives -1 rather than 1. Adding the factor (-1)^d repairs the printed claim exactly. This is a sign slip and does not affect the main theorem (Theorem 1.4).",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2015.182.1.8",
+      "venue": "Annals of Mathematics",
+      "year": 2015,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T20:19:00Z",
+    "passed": false
    }
   },
   "A2573.claim_4": {
@@ -6043,14 +6076,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "dd61a29b050123db4bb51c506aed0f76b8223d30cf2542ca9028fc1a9de0e154",
-     "at": "2026-12-31T16:04:15Z"
+     "at": "2026-12-31T20:18:33Z"
     },
     "lsp_stuck": {
      "key": "7559366b6915da90da822941133861b187897fc3202ac128503d1c29381c99b2",
-     "at": "2026-12-31T16:04:10Z"
+     "at": "2026-12-31T20:18:26Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50130,15 +50163,15 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "211134e22c3d2ab0b5f3939613cb3dd83c669760cf62890dd51f887ca2f78175",
-     "at": "2026-12-31T13:50:20Z"
+     "at": "2026-12-31T19:47:32Z"
     },
     "lsp_stuck": {
      "key": "584f46c05574a822a1ab25669f2ffb1c551319678397aa56bd02ccac5fe505b5",
-     "at": "2026-12-31T13:05:11Z"
+     "at": "2026-12-31T19:47:31Z"
     }
    },
    "ai_pair": {
@@ -50328,6 +50361,43 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_first": {
+    "key": "1d2d4d0da9425380ffde295e8376b1c44e3d60c3767e74ecde5a1bda96165410",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9868,
+      "at": "2026-12-26T16:18:31Z",
+      "verdict": "ok",
+      "readback": "The Lean proposition says that for all natural numbers N, a, b, j with a+b≤N and j≥1, for all finite cross-intersecting families F and H of subsets of an N-element type whose members have cardinalities a and b respectively, if any of the three printed restrictions on |F| holds, then, as an inequality between integers, |F|+|H|≤binom(N,b)+binom(N−j,a−j)−binom(N−j,b), with binomial coefficients defined as zero when either parameter is negative and otherwise by the usual natural binomial coefficient.",
+      "note": "The source at Theorem 1 (\\label{lem2}), inequality (1) and Points 1–3 states the same quantified cross-intersecting-family result; using subsets of Fin N rather than {1,...,N} is only a relabelling of the ground set. The integer-valued subtraction reproduces the paper's expression directly, and its binomial zero convention agrees with the valid-range convention used in the first translation. All bounds, including a<b versus a≥b and the b−3 and b−1 lower indices, are preserved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The Lean proposition says that for all natural numbers n, a, b with a+b≤n, for all finite families F and G whose members are respectively a-subsets and b-subsets of {1,...,n} and which are cross-intersecting, and for every natural number j≥1, if at least one of the three printed size conditions on |F| holds, then |F|+|G|+binom(n−j,b)≤binom(n,b)+binom(n−j,a−j), with the binomial coefficients taken as zero outside the nonnegative valid range.",
+     "note": "The source at Theorem 1 (\\label{lem2}), equation (1) and its Points 1–3 says: “Let n ≥ a+b ... Fix an integer j ≥ 1” and gives the three cases exactly as encoded. The addition of binom(n−j,b) to both sides is equivalent to the printed subtraction and avoids natural-number truncation. The expressions, weak/strict comparisons, and order of the three cases all match the printed text without correcting any misprint."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A9810.claim_1": {
@@ -50552,7 +50622,7 @@
      "at": "2026-12-31T17:16:47Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
@@ -50566,7 +50636,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50670,7 +50740,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50804,7 +50874,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 39s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50837,10 +50907,10 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "d384e1a88066c30df6957fa895d0c0e305624ce755216c1d4f962439c826ff37",
-     "at": "2026-12-31T16:05:34Z"
+     "at": "2026-12-31T20:21:21Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
@@ -50937,14 +51007,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "9ed28932f740bd0499937245f56eee41ba380b77d863010aa6246b3682fe48cf",
-     "at": "2026-12-31T16:07:19Z"
+     "at": "2026-12-31T20:21:50Z"
     },
     "lsp_stuck": {
      "key": "6d8b87dc786c407d6ea9aa40cc486b5d970349a73ffbd7fe159141dacaa4a7de",
-     "at": "2026-12-31T16:07:18Z"
+     "at": "2026-12-31T20:21:49Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50975,14 +51045,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "6124cce88d64c176f92063134987e0870df8e44ca9f3ae0a1e11365dcebe307e",
-     "at": "2026-12-31T14:56:01Z"
+     "at": "2026-12-31T19:10:46Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a49376d1f6b6a9d000b98d00b50316be7332b02978b4330027fa73d88b4616fc",
-     "at": "2026-12-31T15:17:20Z"
+     "at": "2026-12-31T19:35:16Z"
     }
    },
    "ai_pair": {
@@ -51194,7 +51264,7 @@
      "at": "2026-12-31T17:44:53Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51228,7 +51298,7 @@
      "at": "2026-12-31T17:44:54Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51256,7 +51326,7 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "mcp_stuck": {
      "key": "0cc07c5a521d559747a8f475d24b72ce886b9ba5c77b4d7fbe1100536f0c9a4c",
      "at": "2026-12-31T17:49:49Z"
@@ -51266,7 +51336,7 @@
      "at": "2026-12-31T17:49:48Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51290,7 +51360,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51330,6 +51400,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "5bd37d0104051c6d4f219e3dc4455d35fca3dd1ca364fd9e5961be32c246320e",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T14:45:00Z",
+      "verdict": "problem",
+      "readback": "For every finite CMDP, policy set, positive δ, old and new stationary policies, if the old policy is in the policy set and the new policy maximizes the surrogate reward over policies in that set satisfying the surrogate cost constraints and average KL bound δ, then every true constraint return of the new policy is at most its limit plus sqrt(2δ) γ ε/(1-γ)^2, where ε is the supremum over states of the absolute expected old-policy cost advantage under the new policy.",
+      "note": "The bound and ε match Proposition 2 on PDF p. 5, including the squared denominator and the maximization defining (cpo). The difficulty is `actionKL`: Mathlib evaluates `x / 0 = 0` and `Real.log 0 = 0`, so if the old policy assigns probability zero to an action and the new policy assigns it positive probability, the Lean KL contribution is 0 instead of +∞. Thus `relatedByCPO` can admit policies that the paper's finite KL constraint excludes, and the standard support convention for KL has been lost.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite-state, finite-action discounted MDP, whenever the old policy P has an exact reward value function v and exact cost value functions u_i, the old policy belongs to the allowed set, and the new policy Q maximizes the on-distribution advantage over every allowed policy satisfying the surrogate cost bounds and average KL bound z, then for every constraint i and every real e that is the maximum over states of the absolute value of Q's expected Bellman residual for C_i against u_i, the true C_i-return of Q is at most d_i plus sqrt(2z) times gamma times e divided by (1 - gamma)^2.",
+     "note": "第二版与原文有出入，需复查两版。The bound and ε match Proposition 2 on PDF p. 5, including the squared denominator and the maximization defining (cpo). The difficulty is `actionKL`: Mathlib evaluates `x / 0 = 0` and `Real.log 0 = 0`, so if the old policy assigns probability zero to an action and the new policy assigns it positive probability, the Lean KL contribution is 0 instead of +∞. Thus `relatedByCPO` can admit policies that the paper's finite KL constraint excludes, and the standard support convention for KL has been lost.",
+     "pair_key": "5bd37d0104051c6d4f219e3dc4455d35fca3dd1ca364fd9e5961be32c246320e"
+    }
    }
   },
   "A10246.claim_24": {
@@ -51366,7 +51472,7 @@
      "at": "2026-12-31T17:23:02Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51459,6 +51565,20 @@
      "note": "Section 2, Theorem 2.3 states: “for any vectors v_1, ..., v_k there exist n ∈ ℤ and u ∈ ℤ^ℓ so that u+p_i(n)v_i ... are all the same color.” The Lean proposition instead requires 0 < n. This silently excludes n = 0, even though p_i(0) = 0 makes the printed theorem trivially satisfiable with n = 0; preserving the printed statement would therefore require allowing every integer n.",
      "pair_key": "bfa24286b9137e5ffe8b7e58a1a94475797d9b38d5be551eb4fb78d5f7008daf"
     }
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f4d917d34243ee749680bf8429f72c5f581faf6980fd294a19fbc822807d9057",
+     "at": "2026-12-31T19:42:06Z"
+    },
+    "lsp_stuck": {
+     "key": "b3c81a07d03e2e98888fa88500a86382e534e1772f5fff8ba7bca24e934642ac",
+     "at": "2026-12-31T19:42:05Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10323.claim_2": {
@@ -51484,7 +51604,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51753,7 +51873,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51790,14 +51910,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f3db2353e253cf8f101fc7186884ffdc12be5586a1bda3d2de9fd58a150de772",
-     "at": "2026-12-31T15:05:38Z"
+     "at": "2026-12-31T20:11:54Z"
     },
     "lsp_stuck": {
      "key": "a690163f0b7ecd37c32418d208ad97c5434503f82794364d6fe726a2306bcd86",
-     "at": "2026-12-31T15:05:37Z"
+     "at": "2026-12-31T20:11:53Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -51925,7 +52045,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51949,7 +52069,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },

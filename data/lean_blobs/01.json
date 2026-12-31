@@ -5920,7 +5920,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "759e4e9697aa1c94cc8cdb3bb535ddd5d382fcfacfda0fb9ae53d1893217d394",
@@ -17167,6 +17167,40 @@
     ],
     "at": "2026-12-17T13:14:57Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 2.3 of the paper asserts g(k,l)=f(k,l)=binom(k+l-4,k-2)+1, but the faithful Lean statement already fails at the boundary case (k,l)=(2,2): a vertical general-position pair is neither a formal 2-cup nor a 2-cap, so fVal 2 2 ≠ 2, whereas the printed formula gives 2. This is a degenerate boundary defect, not a symbol-level misprint; adding k,l≥3 repairs it. The proof of the paper's main Theorem 1.1 only applies the cups-caps/combinatorial result with large parameters, so the main theorem and contributions are unaffected and the scope claimed there is preserved.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/jams/869",
+      "venue": "Journal of the American Mathematical Society",
+      "year": 2016,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Using the paper's cup/cap definition through supporting lines:\nCounterexample at N=2: {(0,0), (0,1)}, in general position.\nThe upper point cannot have all others above a supporting line, so\nthe pair is neither a 2-cup; dually it is not a 2-cap.\nEvery general-position 3-point set has a nonvertical pair, which\nsatisfies both inequalities using its chord slope.\nExact values: g(2,2) = 2, f(2,2) = 3, binomial RHS = 2.\nThe printed equality g(2,2) = f(2,2) = RHS fails because f(2,2) = 3 != 2.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations, product\nfrom math import comb\n\n\ndef P(x, y):\n    \"\"\"Exact rational point in the Euclidean plane.\"\"\"\n    return (Fraction(x), Fraction(y))\n\n\ndef cross(a, b, c):\n    \"\"\"Twice the signed area of triangle abc, computed exactly.\"\"\"\n    return ((b[0] - a[0]) * (c[1] - a[1])\n            - (b[1] - a[1]) * (c[0] - a[0]))\n\n\ndef general_position(points):\n    \"\"\"No three distinct points are collinear.\"\"\"\n    pts = list(points)\n    for a, b, c in combinations(pts, 3):\n        if cross(a, b, c) == 0:\n            return False\n    return True\n\n\ndef on_segment(p, a, b):\n    \"\"\"Whether p lies on the closed segment ab.\"\"\"\n    if cross(a, b, p) != 0:\n        return False\n    return (min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and\n            min(a[1], b[1]) <= p[1] <= max(a[1], b[1]))\n\n\ndef in_triangle(p, a, b, c):\n    \"\"\"Closed-triangle membership by exact orientation tests.\"\"\"\n    s1 = cross(a, b, p)\n    s2 = cross(b, c, p)\n    s3 = cross(c, a, p)\n    return ((s1 >= 0 and s2 >= 0 and s3 >= 0) or\n            (s1 <= 0 and s2 <= 0 and s3 <= 0))\n\n\ndef in_convex_hull(p, others):\n    \"\"\"\n    Carathéodory test in R^2: membership in the convex hull of finitely\n    many points is already witnessed by at most three of them.\n    \"\"\"\n    pts = list(others)\n    if any(p == q for q in pts):\n        return True\n    for a, b in combinations(pts, 2):\n        if on_segment(p, a, b):\n            return True\n    for a, b, c in combinations(pts, 3):\n        if in_triangle(p, a, b, c):\n            return True\n    return False\n\n\ndef convex_position(points):\n    \"\"\"Every point is a vertex of the convex hull.\"\"\"\n    pts = list(points)\n    for i, p in enumerate(pts):\n        rest = pts[:i] + pts[i + 1:]\n        if in_convex_hull(p, rest):\n            return False\n    return True\n\n\ndef support_exists(points, p, minimum):\n    \"\"\"\n    Paper's line condition, with exact arithmetic.\n\n    Write a nonvertical line through p as y = m*x + (p_y - m*p_x).\n    For a cup, p must minimize y - m*x; for a cap, it must maximize it.\n    The condition for each other q is a linear inequality in the real\n    parameter m.  We keep its exact lower and upper bounds.\n\n    minimum=True  : p_y - m*p_x <= q_y - m*q_x\n    minimum=False : p_y - m*p_x >= q_y - m*q_x\n    \"\"\"\n    lo = None   # lower bound on m\n    hi = None   # upper bound on m\n\n    for q in points:\n        if q == p:\n            continue\n\n        dx = q[0] - p[0]\n        dy = q[1] - p[1]\n\n        if minimum:\n            # m*dx <= dy\n            if dx == 0:\n                if not (dy >= 0):\n                    return False\n            else:\n                bound = dy / dx\n                if dx > 0:\n                    hi = bound if hi is None else min(hi, bound)\n                else:\n                    lo = bound if lo is None else max(lo, bound)\n        else:\n            # m*dx >= dy\n            if dx == 0:\n                if not (dy <= 0):\n                    return False\n            else:\n                bound = dy / dx\n                if dx > 0:\n                    lo = bound if lo is None else max(lo, bound)\n                else:\n                    hi = bound if hi is None else min(hi, bound)\n\n        if lo is not None and hi is not None and lo > hi:\n            return False\n\n    return True\n\n\ndef is_cup(points):\n    pts = list(points)\n    return (convex_position(pts) and\n            all(support_exists(pts, p, minimum=True) for p in pts))\n\n\ndef is_cap(points):\n    pts = list(points)\n    return (convex_position(pts) and\n            all(support_exists(pts, p, minimum=False) for p in pts))\n\n\ndef contains_two_cup_or_cap(points):\n    pts = list(points)\n    for subset in combinations(pts, 2):\n        pair = list(subset)\n        if is_cup(pair) or is_cap(pair):\n            return True\n    return False\n\n\n# ----------------------------------------------------------------------\n# Geometric side f(2,2)\n# ----------------------------------------------------------------------\n\n# A concrete counterexample to universal success at N=2.\nvertical_pair = [P(0, 0), P(0, 1)]\n\nassert general_position(vertical_pair)\nassert convex_position(vertical_pair)\nassert not is_cup(vertical_pair)\nassert not is_cap(vertical_pair)\nassert not contains_two_cup_or_cap(vertical_pair)\n\n# N=1 cannot contain a 2-point subset.\nassert not contains_two_cup_or_cap([P(0, 0)])\n\n# For N=3, any general-position triple has some pair with different\n# x-coordinates (otherwise the three points are all on one vertical\n# line).  For such a pair, choosing m equal to the slope of its chord\n# makes y - m*x equal at both points, so the pair satisfies both the\n# cup and the cap inequalities.  Thus every 3-point general-position\n# set contains a 2-cup (indeed also a 2-cap).\n#\n# Consequently f(2,2) = 3:\n#   N=2 fails on vertical_pair, while N=3 always succeeds.\nf_value = 3\n\n\n# ----------------------------------------------------------------------\n# Combinatorial side g(2,2)\n# ----------------------------------------------------------------------\n\ndef transitive_coloring(N, colors):\n    for i, j, k, l in combinations(range(N), 4):\n        c123 = colors[(i, j, k)]\n        c234 = colors[(j, k, l)]\n        if c123 == c234:\n            if colors[(i, j, l)] != c123 or colors[(i, k, l)] != c123:\n                return False\n    return True\n\n\ndef has_clique(N, colors, size, color):\n    for chosen in combinations(range(N), size):\n        ok = True\n        for triple in combinations(chosen, 3):\n            if colors[triple] != color:\n                ok = False\n                break\n        if ok:\n            return True\n    return False\n\n\ndef GProp(N, red_size, blue_size):\n    triples = list(combinations(range(N), 3))\n    for bits in product((False, True), repeat=len(triples)):\n        colors = dict(zip(triples, bits))\n        if not transitive_coloring(N, colors):\n            continue\n        if not (has_clique(N, colors, red_size, True) or\n                has_clique(N, colors, blue_size, False)):\n            return False\n    return True\n\n\ndef g_value_computed(red_size, blue_size):\n    # Smallest N for which GProp holds.  Only N=1 and N=2 are needed.\n    for N in range(1, 7):\n        if GProp(N, red_size, blue_size):\n            return N\n    raise RuntimeError(\"No g value found in search range\")\n\n\ng_value = g_value_computed(2, 2)\n\n# At N=2 every putative 3-element clique condition is vacuous, so every\n# coloring contains both a red and a blue clique of size 2.  N=1 cannot.\nassert g_value == 2\n\n# ----------------------------------------------------------------------\n# Comparison\n# ----------------------------------------------------------------------\n\nrhs = comb(2 + 2 - 4, 2 - 2) + 1  # binom(0,0) + 1 = 2\n\nprint(\"Using the paper's cup/cap definition through supporting lines:\")\nprint(\"Counterexample at N=2: {(0,0), (0,1)}, in general position.\")\nprint(\"The upper point cannot have all others above a supporting line, so\")\nprint(\"the pair is neither a 2-cup; dually it is not a 2-cap.\")\nprint(\"Every general-position 3-point set has a nonvertical pair, which\")\nprint(\"satisfies both inequalities using its chord slope.\")\nprint(f\"Exact values: g(2,2) = {g_value}, f(2,2) = {f_value}, \"\n      f\"binomial RHS = {rhs}.\")\nprint(\"The printed equality g(2,2) = f(2,2) = RHS fails because \"\n      \"f(2,2) = 3 != 2.\")\n\nfailed = not (g_value == f_value == rhs)\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的定理 2.3，在 k=l=2 时，f(2,2) 应为 2，实际是 3。",
+    "at": "2026-12-31T20:19:00Z",
+    "passed": true,
+    "publish_at": "2026-12-31T20:19:00Z"
    }
   },
   "A3322.claim_2": {
@@ -50683,6 +50717,37 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample refutes Lemma 3.5 for n=7 with (c,v,s)=(4,4,1) and complement parameters (4,1,7), so the intended lemma itself is false. However its φ-sum is below ρ0 for n=7, whereas the paper only invokes Lemma 3.5 in the proof of Proposition 6.1 under the supposition φ(A)+φ(Ā)≥ρ0; adding that extremality threshold, which all actual applications satisfy, avoids the counterexample. The abstract's main theorem, the extremal characterization resolving Stevanović's conjecture, is therefore not undermined.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2025
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 7\nA is in S*(7): True\nA parameters (c, v, s) = (4, 4, 1)\nComplement parameters (cbar, vbar, sbar) = (4, 1, 7)\nn - cbar < v: True (3 < 4)\nvbar = 2*cbar - sbar: True (1 = 8 - 7)\nphi(A) = (3+sqrt(13))/2\nphi(bar A) = 4\nNecessary union-count inequality for any candidate A2:\n  prefix(A2,5) + prefix(bar(A2),4) + 7 + (7-5)*(7-4) <= 49\nAfter substituting the preserved parameters, this gives s2 + v2 <= 5.\nBut v2 = max(8-s2,3) gives s2 + v2 >= 8.\nThus no A2 can satisfy even the required parameter conditions;\nthe phi inequalities therefore cannot rescue the existentially claimed A2.\nFor reference, the source matrix attains equality in the count bound: 49 = 49 ; fixed bar-prefix = 19\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import isqrt\n\nN = 7\n\n\ndef cutoff(i):\n    # Same matrix as exampleR5 in the Lean refutation (0-based indices).\n    return 5 if i == 0 else min(4, 8 - i)\n\n\ndef build_example():\n    return [\n        [0 if i == j else (1 if j < cutoff(i) else 0) for j in range(N)]\n        for i in range(N)\n    ]\n\n\ndef in_S_star(A):\n    n = len(A)\n\n    if n < 3:\n        return False\n    if any(A[i][j] not in (0, 1) for i in range(n) for j in range(n)):\n        return False\n    if any(A[i][i] != 0 for i in range(n)):\n        return False\n\n    # Paper uses 1-based indices: a_{12}=a_{21}=1.\n    if not (A[0][1] == 1 and A[1][0] == 1):\n        return False\n\n    # Paper: a_{n-1,n}=a_{n,n-1}=0.\n    if not (A[n - 2][n - 1] == 0 and A[n - 1][n - 2] == 0):\n        return False\n\n    # If a_{ij}=1, then a_{hk}=1 for h <= i, k <= j and h != k.\n    for i in range(n):\n        for j in range(n):\n            if A[i][j] == 1:\n                for h in range(i + 1):\n                    for k in range(j + 1):\n                        if h != k and A[h][k] != 1:\n                            return False\n    return True\n\n\ndef row_sums(A):\n    return [sum(row) for row in A]\n\n\ndef prefix_row_sum(A, k):\n    # Sum of the first k rows, with k interpreted as a 1-based prefix length.\n    return sum(row_sums(A)[:k])\n\n\ndef parameters(A):\n    n = len(A)\n    rs = row_sums(A)\n\n    prefix = 0\n    valid = []\n    for i in range(1, n + 1):\n        prefix += rs[i - 1]\n        if prefix > i * (i - 1):\n            valid.append(i)\n\n    c = max(valid)\n    v = rs[c]  # Row c+1 in 1-based indexing.\n    s = prefix_row_sum(A, c) - c * (c - 1)\n    return c, v, s\n\n\ndef rev_comp(A):\n    # Paper's definition:\n    # bar a_{ij} = 1 - a_{n-j+1, n-i+1} for i != j, and 0 on the diagonal.\n    n = len(A)\n    return [\n        [\n            0 if i == j else 1 - A[n - 1 - j][n - 1 - i]\n            for j in range(n)\n        ]\n        for i in range(n)\n    ]\n\n\ndef format_phi(c, v, s):\n    # phi = (v - 1 + sqrt((2c-v-1)^2 + 4s)) / 2\n    numerator_integer = v - 1\n    radicand = (2 * c - v - 1) ** 2 + 4 * s\n    root = isqrt(radicand)\n    if root * root == radicand:\n        return str(Fraction(numerator_integer + root, 2))\n    if numerator_integer == 0:\n        return f\"sqrt({radicand})/2\"\n    return f\"({numerator_integer}+sqrt({radicand}))/2\"\n\n\nA = build_example()\nB = rev_comp(A)\n\nassert in_S_star(A)\nassert in_S_star(B)\n\nc, v, s = parameters(A)\ncbar, vbar, sbar = parameters(B)\n\nprint(\"n =\", N)\nprint(\"A is in S*(7):\", in_S_star(A))\nprint(\"A parameters (c, v, s) =\", (c, v, s))\nprint(\"Complement parameters (cbar, vbar, sbar) =\", (cbar, vbar, sbar))\nprint(\"n - cbar < v:\", N - cbar < v, f\"({N-cbar} < {v})\")\nprint(\"vbar = 2*cbar - sbar:\", vbar == 2 * cbar - sbar,\n      f\"({vbar} = {2*cbar} - {sbar})\")\n\nprint(\"phi(A) =\", format_phi(c, v, s))\nprint(\"phi(bar A) =\", format_phi(cbar, vbar, sbar))\n\n# Suppose an A2 existed as in Lemma 3.5. Then:\n#   c2 = 4, cbar2 = 4, vbar2 = 1, sbar2 = 7,\n#   v2 = max(2*c2 - s2, n - cbar2) = max(8 - s2, 3).\n# Consequently s2 + v2 = max(8, s2 + 3) >= 8.\n\n# For every D in S*(7) and k+l >= 7, counting the cells in the union\n# of the first k rows of D and the first l rows of bar(D) gives\n#\n# prefix(D,k) + prefix(bar(D),l) + n + (n-k)(n-l) <= n^2.\n#\n# Apply this to any candidate D=A2 with k=c2+1=5 and l=cbar2=4.\n# Since c2=4 and s2+v2 is the fifth-row increment,\n# prefix(A2,5) = 4*3 + s2 + v2 = 12 + s2 + v2.\n# Since cbar2=4 and sbar2=7,\n# prefix(bar(A2),4) = 4*3 + 7 = 19.\n#\n# Therefore:\n#   (12 + s2 + v2) + 19 + 7 + (7-5)*(7-4) <= 49,\n# hence s2+v2 <= 5.\n\nk = c + 1                 # 5, using c2 = c = 4\nl = cbar                  # 4, preserved complement parameter\nfixed_bar_prefix = cbar * (cbar - 1) + sbar   # 19\nsource_prefix_5 = prefix_row_sum(A, k)        # 17\nsource_count = source_prefix_5 + prefix_row_sum(B, l) + N + (N - k) * (N - l)\n\nprint(\"Necessary union-count inequality for any candidate A2:\")\nprint(f\"  prefix(A2,{k}) + prefix(bar(A2),{l}) + {N} + \"\n      f\"({N}-{k})*({N}-{l}) <= {N*N}\")\nprint(\"After substituting the preserved parameters, this gives s2 + v2 <= 5.\")\nprint(\"But v2 = max(8-s2,3) gives s2 + v2 >= 8.\")\nprint(\"Thus no A2 can satisfy even the required parameter conditions;\")\nprint(\"the phi inequalities therefore cannot rescue the existentially claimed A2.\")\nprint(\"For reference, the source matrix attains equality in the count bound:\",\n      source_count, \"=\", N * N, \"; fixed bar-prefix =\", fixed_bar_prefix)\n\n# Exact contradiction:\nupper = N * N - N - (N - k) * (N - l) - c * (c - 1) - fixed_bar_prefix\nassert upper == 5\nassert max(8, 0 + 3) >= 8\nassert upper < 8\n\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第3节的引理3.5，在 n=7 且参数 (c,v,s,\\bar c,\\bar v,\\bar s)=(4,4,1,4,1,7) 时，候选 A_2 的 s_2+v_2 因 v_2=max{8-s_2,3} 应至少为 8，而由 S^*(7) 的计数不等式对任意候选 A_2 实际至多为 5。",
+    "at": "2026-12-31T20:19:00Z",
+    "passed": true,
+    "publish_at": "2026-12-31T20:19:00Z"
    }
   },
   "A9084.claim_1": {
@@ -52006,7 +52071,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52277,7 +52342,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52383,7 +52448,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52476,7 +52541,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52600,7 +52665,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53055,9 +53120,9 @@
    "original": "Consider a finite sequence $\\{ \\mtx{B}_k \\}$ of fixed matrices with dimension $d_1 \\times d_2$, and let $\\{ \\xi_k \\}$ be a finite sequence of independent standard normal or independent Rademacher random variables.  Define the variance parameter\n$$\n\\sigma^2 := \\max\\left\\{\n\t\\norm{ \\sum\\nolimits_k \\mtx{B}_k \\mtx{B}_k^\\adj }, \\\n\t\\norm{ \\sum\\nolimits_k \\mtx{B}_k^\\adj \\mtx{B}_k }\n\\right\\}.\n$$\nThen, for all $t \\geq 0$,\n$$\n\\Prob{ \\norm{ \\sum\\nolimits_k \\xi_k \\mtx{B}_k } \\geq t }\n\t\\leq (d_1 + d_2) \\cdot \\econst^{-t^2/2\\sigma^2}.\n$$",
    "plain": "独立标准正态或独立等概率正负号作系数。矩形矩阵和的谱范数由两个方向中较大的方差控制。零分母按正侧极限延拓，分子为零时因子为一，否则为零，保留零方差和零阈值。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "expected token"
     ]
    }
   },
@@ -53077,7 +53142,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53195,7 +53260,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53267,7 +53332,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },

@@ -17343,7 +17343,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -17351,7 +17351,7 @@
     },
     "lsp_stuck": {
      "key": "ca19a25e66985d7d744a0ec79d5ce75ab496ef354978cf767e533e76ae631f2f",
-     "at": "2026-12-31T14:50:52Z"
+     "at": "2026-12-31T20:18:32Z"
     }
    }
   },
@@ -54399,6 +54399,43 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "ai_first": {
+    "key": "a55306bae282bf90a9e93cb2a3028005edfb5da9f105e879131d3bf514e20997",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9790,
+      "at": "2026-12-27T09:37:56Z",
+      "verdict": "ok",
+      "readback": "For every finite nonempty vertex set of at least four vertices and every simple graph G on it, if not all vertices have equal degree and G is subregular—meaning its custom-defined maximum and minimum degrees differ by one and all vertices except one have a common degree—then G has either a unique custom-maximum-degree vertex or a unique custom-minimum-degree vertex, its custom minimum degree is at least one, and the number of edges is strictly greater than half the vertex count as a real inequality.",
+      "note": "The source sentence in the subregular case of the proof of Theorem 2, p. 5, is: “Since G is subregular, it has either a single vertex of degree Δ or a single vertex of degree δ. Clearly, δ≥1, and so m>n/2.” The peer translation uses explicit finite suprema and infima for maximum and minimum degree; these agree with the paper’s Δ(G) and δ(G). Although it does not separately require the exceptional vertex’s degree to differ from the common degree, the simultaneous irregularity and degree-gap-one hypotheses force that difference, so the two formulations are equivalent.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite nonempty vertex set of at least four vertices and every simple graph G on it, if the graph is irregular and subregular (its maximum and minimum degrees differ by one, and exactly one vertex differs from the common degree of all the other vertices), then G has either a unique maximum-degree vertex or a unique minimum-degree vertex, its minimum degree is at least one, and its number of edges is strictly greater than half the number of vertices.",
+     "note": "In the proof of Theorem 2 on p. 5 the paper states: “Since G is subregular, it has either a single vertex of degree Δ or a single vertex of degree δ. Clearly, δ≥1, and so m>n/2.” The Lean proposition keeps the Theorem 2 hypotheses n≥4 and irregularity, defines subregularity with degree gap one and a unique exceptional vertex, and concludes the unique maximum-or-minimum vertex, δ≥1, and |E(G)|>n/2. The strict inequality and natural-number bounds are faithfully represented, and the uniqueness of the exceptional vertex prevents any ambiguity."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A9796.claim_2": {
@@ -55108,7 +55145,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 39s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55147,7 +55184,7 @@
      "at": "2026-12-31T18:37:41Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55214,11 +55251,11 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "e437491a0c892d70f779b791cbc5c63e9f65f6bf458f14a97bffb0c110523be9",
-     "at": "2026-12-31T15:46:08Z"
+     "at": "2026-12-31T20:01:39Z"
     },
     "lsp_stuck": {
      "key": "f1bb42c9eb26271a5e2186f014fc1ae64f799527062724b8affb70e83a31eed6",
-     "at": "2026-12-31T15:46:07Z"
+     "at": "2026-12-31T20:01:38Z"
     },
     "errors": [
      "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -55317,9 +55354,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f4af92782f2c666dd294e35ca108af61434a917543c1bd846529963c506651fb",
+     "at": "2026-12-31T20:24:03Z"
+    },
+    "lsp_stuck": {
+     "key": "092ccb652c8742b6ff20d82cd48ac924153dc32ed3d1e2154e8b9b807b580cae",
+     "at": "2026-12-31T20:24:02Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55343,7 +55394,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55401,6 +55452,43 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "ai_first": {
+    "key": "2255e231dbb68757fa68b241340b4f13fbb89b7ed4e391c3a15a60c5785a8a28",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T07:19:51Z",
+      "verdict": "ok",
+      "readback": "For real a,b and nonnegative c₀, if either printed strict hyperbolic branch holds with parameter θ, then ab=c₀ sinh θ and a²+b²=c₀ cosh θ.",
+      "note": "The proposition reproduces the printed page 16 identities ab=c₀ sinh θ and a²+b²=c₀ cosh θ for both coordinate branches. As in the other translation, it retains the apparent factor-two product misprint arising from the printed half-angles rather than replacing sinh θ by sinh(2θ) or sinh θ/2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive c and real z, any pair (a,b) lying on either half-angle hyperbolic branch is asserted to satisfy ab=c sinh z and a²+b²=c cosh z.",
+     "note": "Page 16 explicitly says “using the relations ab=c₀ sinh θ and a²+b²=c₀ cosh θ” after the half-angle parametrizations. With the printed half-angle coordinates the product is actually c₀·sinh(θ)/2, so the factor-two mismatch is an apparent paper misprint; the Lean proposition preserves the printed c₀ sinh θ rather than silently correcting it."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10265.claim_71": {
@@ -55430,11 +55518,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f07b40a0022f5015a82d514df2e7b6d2d5f225d88cae3b1cbb29bbe7763c4e47",
-     "at": "2026-12-31T15:26:18Z"
+     "at": "2026-12-31T19:40:10Z"
     },
     "lsp_stuck": {
      "key": "7f25f1585238befafa0a2ba266ae2c1cbe9f6f8758b27b2fba80df72a4e6cd2c",
-     "at": "2026-12-31T15:26:17Z"
+     "at": "2026-12-31T19:40:09Z"
     },
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -55464,7 +55552,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55524,7 +55612,7 @@
      "at": "2026-12-31T18:15:37Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56018,7 +56106,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56028,7 +56116,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56230,11 +56318,53 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "db1670a8d669de45dc2d523f4c5df538ef35cf6bc79387b848ca5b4eb5e31daf",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The second statement imposes an extra spatial-correlation constraint on the sequence μ and an extra parameter W: `∀ (n L : ℕ) (W x κ : ℝ), ... 0 < W → ... ∀ μ : Fin n → ℝ, (∀ i, μ i = besselJ0 (2 * π * ((i.val : ℝ) + 1) / (n : ℝ) * W)) → ...`; the first instead quantifies an unrestricted sequence, `(μ : Fin n → ℝ)`, and requires only `∀ i, 0 < |μ i| ∧ |μ i| < 1 ∧ 0 < upperFactor κ (μ i) q`. (First's γ/Γ versus second's x is immaterial under positivity.)",
+      "why": "Corollary 5 says only “For given $\\{\\mu_k\\}$, the FAS outperforms MRC if $N$ satisfies” the product inequality with $k=2,\\ldots,N$; it does not require each $\\mu_i$ to equal $J_0(2\\pi((i+1)/n)W)$ for a new parameter $W>0$. That Bessel choice is the later specialised spatial model, so the first version's arbitrary given sequence follows the printed corollary, while the second adds a hypothesis and excludes many allowed sequences.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11188.claim_3": {
    "original": "\\begin{proposition}[Accelerated proximal-gradient method - Strong convexity]\n\\label{prop:accelerated_strongly_convex}\nAssume (\\textbf{H}), that $g$ is $\\mu$-strongly convex, and that we iterate recursion~\\eqref{eq:2} with $y_k = x_k + \\frac{1-\\sqrt{\\gamma}}{1+\\sqrt{\\gamma}}(x_k - x_{k-1})$. Then, for all $k \\geqslant 1$, we have\n\\BEQ\n\\label{eq:strongly_convex_accelerated_bound}\nf(x_k)-f(x^*) \\leqslant \\left(1 - \\sqrt{\\gamma}\\right)^k\\left(\\sqrt{2(f(x_0) - f(x^*))} + \\widehat{A}_k\\sqrt{\\frac{2}{\\mu}} + \\sqrt{\\widehat{B}_k}\\right)^2,\n\\EEQ\nwith \n\\[\n\\widehat{A}_k = \\sum_{i=1}^k \\left(\\|  e_i \\| + \\sqrt{2L\\varepsilon_i}\\right)\\left(1 - \\sqrt{\\gamma}\\right)^{-i/2} \\; , \\quad\n   \\widehat{B}_k =\\sum_{i=1}^k \\varepsilon_i\\left(1 - \\sqrt{\\gamma}\\right)^{-i} \\; .\n   \\]\n\\end{proposition}",
    "plain": "在 H 与 g 的 μ 强凸性下，以固定动量加速。μ<L 时证明正文的末次目标差界，采用正文未缩放的误差和。初始目标可为正无穷，μ=L 时另证只含末步误差的有限界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11188,
+     "verdict": "problem",
+     "note": "Appendix-level paper Proposition 4 says: 'Assume (H), that g is μ-strongly convex, and that we iterate recursion (2) with y_k = x_k + (1-sqrt(γ))/(1+sqrt(γ))(x_k-x_{k-1}). Then, for all k ≥ 1, we have' one bound involving A-hat and B-hat, with no equality case. Lean adds the unprinted hypothesis μ≤L, replaces the printed expression at γ=1 by a new μ=L bound, and uses WithTop for the initial value; this silently resolves the printed zero-negative-power degeneracy rather than preserving the statement as printed.",
+     "readback": "For every admissible strongly convex instance with 0<μ≤L and y_i=x_i+((1-sqrt(μ/L))/(1+sqrt(μ/L)))(x_i-x_{i-1}), every k≥1 gives: when μ<L and x_0 lies in C, the real-valued last-iterate gap bound with q=1-sqrt(μ/L), weighted error sum with q^{-(i+1)/2} and weighted ε sum with q^{-(i+1)} holds; when μ=L, Lean separately asserts gap(x_k) ≤ ε_k + (||e_k||+sqrt(2Lε_k))^2/(2L). If x_0 is outside C in the μ<L branch, Lean uses a top value rather than an extended-real f(x_0).",
+     "at": "2026-12-31T19:23:14Z",
+     "pair": {
+      "issue": 11224,
+      "at": "2026-12-30T07:27:02Z",
+      "verdict": "problem",
+      "readback": "For every positive dimension and strongly convex instance with 0<μ<L, using y_i=u_i+((1-sqrt(μ/L))/(1+sqrt(μ/L)))(u_i-u_{i-1}), every u_k for k≥1 belongs to S, and if u_0 also belongs to S then the last-iterate objective gap satisfies q^k times the square of sqrt(2 gap(u_0)) + sqrt(2/μ) sum_{i=1}^k (||e_i||+sqrt(2Lε_i))/sqrt(q^i) + sqrt(sum_{i=1}^k ε_i/q^i), where q=1-sqrt(μ/L).",
+      "note": "Appendix-level Proposition 4 states one bound for μ-strongly convex g using (1-sqrt(γ))^{-i/2} and (1-sqrt(γ))^{-i}, without stating μ<L. The Lean version strengthens the hypotheses to 0<μ<L, thereby omitting the μ=L boundary, and guards the conclusion by u_0∈S rather than using the extended value of f(x_0); consequently it does not state exactly what is printed.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
