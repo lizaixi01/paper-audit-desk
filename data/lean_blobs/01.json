@@ -51898,7 +51898,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52091,7 +52091,7 @@
      "at": "2026-12-31T16:32:16Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52144,7 +52144,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 37s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52169,7 +52169,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52234,7 +52234,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52327,7 +52327,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52451,7 +52451,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -52684,6 +52684,21 @@
      "readback": "For every finite sequence length n, every exchangeable probability law on R^n, every index i, and every b in (0,1), the Lean statement defines the event that z_i is at most the lower empirical b-quantile of all n coordinates, equivalently z_i ≤ z_(ceil(bn)). It asserts that this event has probability at least b and, under almost-sure distinctness of all coordinates, at most b+1/n.",
      "note": "Lemma 1 states: “Suppose Z_1,...,Z_n are exchangeable ... P{Z_n≤Q̂_n(α)}≥α” and, when almost surely distinct, “P{Z_n≤Q̂_n(α)}≤α+1/n”. The Lean threshold n·b and the implication defining inQuant58 give exactly the lower empirical quantile Q̂_n(b); using an arbitrary designated index instead of the last coordinate is justified by exchangeability.",
      "pair_key": "ac95fd05bcdff45218532c670600f7c0d7e122d61fef08c7361ef4277573b2cc"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "9254ed1a33a6f911d984eaaecb85fd31a87099a743cf72d69f631e8ad1115e4b",
+     "vote": {
+      "equivalent": true,
+      "matches": "both",
+      "difference": "",
+      "why": "The printed lemma states “Z_n ≤ Q̂_n(α)” using the empirical CDF based on ≤, and gives the sharpened bound “α + 1/n” when the variables are “almost surely distinct”. For finite real samples, Z_i ≤ Q̂_N(α) is exactly equivalent to #{j : Z_j < Z_i} < αN, so both Lean events agree; the second merely writes N = n+1 and counts strict inequalities, while Lean's 0-based Fin.last n is the distinguished coordinate.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
@@ -53666,6 +53681,12 @@
   },
   "A10234s48.claim_1": {
    "original": "|V_{n,\\delta}^{2}-V_{n}^{2}| \\le \\int_{|t|_{p}<\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega + \\int_{|t|_{p}>1/\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega + \\int_{|s|_{q}<\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega + \\int_{|s|_{q}>1/\\delta} |\\xi_{n}(t,s)|^{2}\\,d\\omega."
+  },
+  "A10234s4.claim_1": {
+   "original": "Corollary 1. If $E(|X|_p + |Y|_q) < \\infty$, then almost surely, $\\lim_{n\\to\\infty} R_n^2(\\mathbf{X}, \\mathbf{Y}) = R^2(X, Y)$."
+  },
+  "A10236s60.claim_1": {
+   "original": "For each of them, we applied the technique of ISIS with SCAD and $d=[n/\\log n]$ to select $q=[n/\\log n]$ variables. After that, we estimated the $q$-vector $\\bbeta$ by using SCAD. This method is referred to as ISIS-SCAD. We report in Table 7 the median of the selected model sizes and median of the estimation errors $\\|\\hbbeta -\\bbeta \\|$ in $\\ell_2$-norm. We can see clearly that ISIS improves over the simple SIS.  The improvements are more drastic for simulation II in which covariates are more correlated and the variable selections are more challenging."
   }
  }
 }
