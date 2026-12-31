@@ -55457,7 +55457,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55482,7 +55482,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55493,7 +55493,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55529,7 +55529,7 @@
      "at": "2026-12-31T17:18:52Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "ef04c99230a0cadc4c8e348dc24003a1eb24a99afafc6813030617746fd3b7ca",
@@ -55543,7 +55543,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55689,6 +55689,20 @@
     "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "bab14e219c5c64dc7dc1e345d64f428b4347ac2ca0d38f10ccaa8c463d80d504",
+     "at": "2026-12-31T18:39:20Z"
+    },
+    "lsp_stuck": {
+     "key": "d3947780f199f83970f325aa83e68ab086eec19eb2ea0736ef01fa8d2657e954",
+     "at": "2026-12-31T18:39:19Z"
+    },
+    "errors": [
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -56364,6 +56378,21 @@
      "readback": "For every m > 0, every exchangeable law on R^(m+1), a designated index i, and b in (0,1), the Lean statement compares z_i with the lower empirical quantile of the other m coordinates at threshold (m+1)b, which is the inflated level (1+1/m)b on those m coordinates. It asserts probability at least b, and probability at most b+1/m when all m+1 coordinates are almost surely distinct.",
      "note": "Lemma 2 states: “Suppose Z_1,...,Z_{n+1} are exchangeable ... P{Z_{n+1}≤Q̂_n((1+1/n)α)}≥α”, with upper bound α+1/n under almost-sure distinctness. Lean's m corresponds to the paper's n, and threshold (m+1)b on the m non-designated coordinates is precisely the inflated level n·(1+1/n)·b. Excluding the designated test index is equivalent to the paper's construction up to exchangeable relabeling.",
      "pair_key": "98db0a11f0299bacf7ab8f2eb2d929c8739941032996242aeb8e9c7242439b2b"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "55dbd5472951814ab0f0a050db49428e5b7c39d40da7e61b2f16b067bc104534",
+     "vote": {
+      "equivalent": true,
+      "matches": "both",
+      "difference": "",
+      "why": "Lemma 2 prints `\\PP{Z_{n+1} \\le \\hat Q_n((1+1/n)\\alpha)} \\ge \\alpha` and, under almost-sure distinctness, `\\le \\alpha + 1/n`. Since `\\hat Q_n((1+1/n)\\alpha)` is the `\\lceil(n+1)\\alpha\\rceil`-th order statistic, both Lean versions encode exactly `Z_i` being at most that order statistic of the other `n` coordinates; the first by its universal-q characterization and the second by the equivalent strict-count characterization, and exchangeability makes the chosen coordinate immaterial.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
