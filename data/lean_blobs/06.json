@@ -4500,7 +4500,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54643,7 +54643,7 @@
    "ai_second": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -54784,6 +54784,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "b60c9c98cc511ef5dd86ef9bdeba1daf6664fa4e2ccb0c47512a2afe11d1e942",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A9825.claim_2 concludes `F = hilton n r i corrected` with `corrected := insert j (X.erase i)`, and also asserts `F ≠ hilton n r i written`, where `written := insert i (X.erase j)`. Audit.A9825s2.claim_1 instead concludes `P = hm r X' i` with `X' := insert i (X.erase j)`, with no inequality against `hm r X' i`. Since `i ∈ X` and `j ∉ X`, these use swapped r-sets: `X - {i} ∪ {j}` versus `X - {j} ∪ {i} = X`.",
+      "why": "The printed proof defines `X' = X - {j} ∪ {i}` and in Case 4 (`i ∈ X`, `j = z`) concludes `G' = {X'} ∪ {G ∈ binom([n],r)_i : G ∩ X' ≠ ∅} ≅ H`; this is `insert i (X.erase j)`, so the second version keeps the printed X′, while the first silently replaces it by `insert j (X.erase i)`.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9830.claim_1": {
@@ -54965,6 +54980,21 @@
       "binding": "046de961ea4891a5634bdb170288eb81578b27798168814c6ac4ec38a37d01ae"
      }
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "769931527b0fda9132c6ebc8d85cd052fb172285dfb362d739138d2eaa3b722a",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "They differ in all three clauses. The first adds monic hypotheses, e.g. `f1.Monic → g1.Monic → g1 ∣ f1`, where the second has only `g ∣ f → f*h = cycle4 r`; and the first uses strict upper bounds such as `a.degree < ((r - f1.natDegree : ℕ) : WithBot ℕ)` and `b.degree < ((f1.natDegree - g1.natDegree : ℕ) : WithBot ℕ)`, whereas the second requires exact degrees, `exactDeg4 a ((r:ℤ)-f1.natDegree-1)` and `binary4 b ((f1.natDegree:ℤ)-g1.natDegree-1)`, throughout (with the analogous s/f2/g2 constraints).",
+      "why": "Corollary 3 states only `g_1(x)|f_1(x)|(x^r-1)` and the analogous divisibility conditions, with no monic hypothesis, and says that `a(x)` and `b(x)` are polynomials with degrees `r-t_1-1` and `t_1-t_2-1` respectively; the second keeps exact degrees and omits monicness, while the first adds monicness and silently relaxes equality to a strict upper bound.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10089.claim_1": {
@@ -55044,6 +55074,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "10e1cbb2babed6ede557226dd6a4ad01a50fb8511540362cb2ae6fc080272c10"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "26e965a2e7919c18359711ecc259c31d4cff24ae65a855c2a45e673c5f61bc55",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "In `Audit.A10098.claim_5`, `claim_3` adds `F2.natDegree < Nat.lcm r s` and concludes only `M ∣ (mod2Poly nu * polyRecip A - X^(...))` (and the free branch likewise only `M ∣ (nu * polyRecip A - ...)`); it never assumes `genFour`. In `Audit.A10098s5.claim_1`, both `genFour r a` and `genFour s b` are hypotheses, and the residue and free conclusions require an actual inverse: `∃ inv, Q ∣ A.reverse * inv - 1 ∧ Q ∣ (...)`.",
+      "why": "The standing text has `g_1(x)|f_1(x)|(x^r-1)` and `g_2(x)|f_2(x)|(x^s-1)`, which is `genFour`, and Proposition 8 uses `(A^*(x))^{-1} mod (F_1^*/gcd^*)`; it states no `deg(F_2)<lcm(r,s)`. The second statement keeps the `genFour` hypotheses and the modular inverse, whereas the first omits them and adds an unprinted strict degree bound.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A3895s2.claim_1": {
@@ -55287,7 +55332,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55298,7 +55343,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55334,7 +55379,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55397,7 +55442,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55421,7 +55466,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55445,7 +55490,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55497,7 +55542,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55577,7 +55622,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55587,7 +55632,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55611,7 +55656,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55659,7 +55704,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55851,7 +55896,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55861,7 +55906,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55871,7 +55916,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55881,7 +55926,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -55891,7 +55936,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55901,7 +55946,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55911,7 +55956,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },

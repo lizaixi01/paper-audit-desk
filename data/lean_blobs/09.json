@@ -28895,7 +28895,7 @@
    "ai_second": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -53114,6 +53114,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "cb189535f0b23825f804b2b8055fa1726fc815bed337e7afc1d7ff83753b231d",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "At a leaf neighbor v (d=1), the first concludes `1/(D*d) = (if v ∈ leaves G w then 1/D else 0) + ∑ _u ∈ S, 1/(D*d*(d-1))` and also `(1/(D*d) = (∑ _u ∈ S, 1/(D*d*(d-1))) ↔ v ∉ leaves G w)`, with positivity conjuncts; the second concludes only `1/(Δ*d) = ∑ _u ∈ S, 1/(Δ*d*(d-1))`. For a leaf, the first gives 1/D = 1/D + 0, while the second gives 1/D = 0.",
+      "why": "The paper says that the exponents add up as `1/(Δ d_v) = ∑_{u : (u,v)∈E_2} 1/(Δ d_v(d_v-1))` `for each v ∈ V_1`; it adds no exception for leaves or isolated V1 vertices, even though this is false when d_v=1 because the sum is empty. The second keeps that unconditional printed assertion, whereas the first silently repairs it with the extra leaf term and biconditional.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A3307s36.claim_1": {
@@ -53142,7 +53157,34 @@
   },
   "A10056.claim_1": {
    "original": "A linear code $\\mathcal{C}$ over $\\mathbb{F}_q$ is minimal if $\\frac{w_{\\min}}{w_{\\max}} > \\frac{q-1}{q}$, where $w_{\\min}$ and $w_{\\max}$ denote the minimum and maximum nonzero Hamming weights in the code $\\mathcal{C}$, respectively.",
-   "plain": "修复原 disputed 项（明确 wmin、wmax 为码 C 中非零码字汉明重量的真正最小值和最大值，从而保证非零码字存在且 wmax > 0）：若 wmin 和 wmax 分别是 F_q 上线性码 C 的最小和最大非零汉明重量，且 (q-1)*wmax < q*wmin，则 C 是极小线性码。"
+   "plain": "修复原 disputed 项（明确 wmin、wmax 为码 C 中非零码字汉明重量的真正最小值和最大值，从而保证非零码字存在且 wmax > 0）：若 wmin 和 wmax 分别是 F_q 上线性码 C 的最小和最大非零汉明重量，且 (q-1)*wmax < q*wmin，则 C 是极小线性码。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10056,
+     "verdict": "ok",
+     "note": "Section 1, Lemma 1 states: “A linear code C over GF(q) is minimal if w_min/w_max > (q-1)/q”. The Lean formulation preserves this strict inequality as the cross-multiplied inequality and explicitly requires that w_min and w_max are attained by nonzero codewords. Its support-containment definition of minimality agrees with the paper’s coverage definition.",
+     "readback": "For every finite field F of cardinality q, every length n, and every F-linear code C, if nonzero codewords attain both w_min and w_max, every nonzero codeword has weight between w_min and w_max, and (q-1)·w_max < q·w_min, then C is minimal: whenever u,v ∈ C and the support of v is contained in the support of u, v is an F-scalar multiple of u.",
+     "at": "2026-12-31T12:13:18Z",
+     "pair": {
+      "issue": 10096,
+      "at": "2026-12-27T07:33:42Z",
+      "verdict": "ok",
+      "readback": "For every finite field F of cardinality q, every code subspace C of F^n and every pair a,b, if a and b are attained weights of nonzero codewords, every nonzero codeword has weight between a and b, and (q-1)·b < q·a, then every covered codeword v∈C is a scalar multiple of the covering codeword u∈C.",
+      "note": "This module expresses the same Section 1, Lemma 1 using the names a and b and an auxiliary attained predicate. It still enforces both existence of extremal nonzero words and the universal weight bounds, and its minimalCode predicate has the correct support-containment direction. No mathematical condition from the printed lemma is dropped.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ]
   },
   "A10055.claim_4": {
    "original": "For any positive integer $e$ with $1\\leq e\\leq3^m-2$, any odd integer $m\\geqslant7$ with $m\\not\\equiv0\\pmod{9}$ and $m\\not\\equiv0\\pmod{5}$, the ternary cyclic code $\\mathcal{C}_{(1, e)}$ has parameters $[3^m-1,3^m-1-2 m, 4]$ when $11e\\equiv2\\pmod{3^{m}-1}$.",
@@ -53211,7 +53253,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 32s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53329,7 +53371,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53426,6 +53468,20 @@
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "4cce6531300f4d7d349302bfe4846cece751260ea83874415d562aadbb0c2b20",
+     "at": "2026-12-31T11:36:45Z"
+    },
+    "lsp_stuck": {
+     "key": "47e89787fe2683326d9b9e6d01f60121d72da742b86ddf120733a37c625e5387",
+     "at": "2026-12-31T11:36:43Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 23s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10232.claim_42": {
@@ -53448,7 +53504,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53488,7 +53544,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53540,7 +53596,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53564,7 +53620,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53588,7 +53644,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53612,7 +53668,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53636,7 +53692,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53646,7 +53702,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53739,7 +53795,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53763,7 +53819,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53773,7 +53829,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53783,7 +53839,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53835,7 +53891,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53859,7 +53915,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53883,7 +53939,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53910,7 +53966,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53937,7 +53993,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53947,7 +54003,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53995,7 +54051,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54084,6 +54140,47 @@
   "A10731.claim_1": {
    "original": "\\begin{theorem}\\label{theorem:symmetric}\nA symmetric system $(M\\times N,d)^K$, is proper if and only if $N_v\\geq N_e$. Equivalently, the system is proper iff\n\\begin{eqnarray}\nM+N-(K+1)d\\geq 0\n\\end{eqnarray}\n\\end{theorem}",
    "plain": "对称系统中，任意方程子集涉及的不同变量数均不少于该子集的方程数，当且仅当总变量数至少为总方程数，也当且仅当 M+N ≥ (K+1)d。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10731,
+     "verdict": "ok",
+     "note": "In the symmetric-systems subsection, Theorem 2 states: “A symmetric system (M×N,d)^K, is proper if and only if N_v ≥ N_e. Equivalently, the system is proper iff M+N-(K+1)d ≥ 0.” The Lean definition correctly counts ordered equation pairs between distinct users and deduplicates the reduced variables belonging to each transmitter or receiver beam; the standing d ≤ min(M,N) condition also prevents the natural-number subtraction in N_v from truncating.",
+     "readback": "For every positive number K of users and all natural antenna and DoF parameters M, N, d satisfying d ≤ min(M,N), the symmetric system is proper exactly when the number of ordered interfering beam equations does not exceed the number of reduced beamforming coordinates, and this is also equivalent to (K+1)d ≤ M+N.",
+     "at": "2026-12-31T11:54:49Z",
+     "pair": {
+      "issue": 10739,
+      "at": "2026-12-29T10:31:03Z",
+      "verdict": "ok",
+      "readback": "For K > 0 and positive integers M, N, d with d ≤ M and d ≤ N, properness of the symmetric K-user system, formulated as every subset of distinct-user equation pairs having size at most the sum of distinct first-beam coordinates and distinct second-beam coordinates, is equivalent both to K(K−1)d² ≤ Kd[(M−d)+(N−d)] and to (K+1)d ≤ M+N.",
+      "note": "This is the same Theorem 2 sentence: “proper if and only if N_v ≥ N_e. Equivalently ... M+N-(K+1)d ≥ 0.” Its compact properness predicate counts exactly the distinct first and second beam vectors used by a subset of equations, multiplied by N−d and M−d respectively. The explicit d > 0 assumption only excludes d = 0, where both displayed equivalences are trivially true anyway.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10731,
+    "at": "2026-12-31T11:54:49Z",
+    "module": "Audit.A10731",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -54137,7 +54234,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54147,7 +54244,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -54157,7 +54254,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -54167,7 +54264,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54545,6 +54642,9 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246s40.claim_1": {
+   "original": "To check whether this is the case, we solve \\begin{equation} x^* = \\arg \\min_x x^T H x \\;\\;\\; : \\;\\;\\; c + b^T x = 0 \\end{equation} and see if $x^{*T} H x^* \\leq \\delta$. The solution to this optimization problem is $x^* = c H^{-1} b / s$, thus $x^{*T} H x^* = c^2 /s$."
   }
  }
 }
