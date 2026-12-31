@@ -54724,7 +54724,34 @@
   },
   "A10056.claim_3": {
    "original": "Let $\\mathcal{C}\\subseteq \\mathbb{F}_q^{n}$ be a two-weight $q$-ary linear code with nonzero weights $w_1$ and $w_2$, where $0<w_1<w_2< n$. Then $\\mathcal{C}$ is minimal, provided that $jw_1\\neq (j-1)w_2$ for any integer $j$ with $2\\leq j\\leq q$.",
-   "plain": "修复原 disputed 项（补全双重量码前提：码 C 中确实分别存在重量为 w1 和 w2 的非零码字，排除单重量码与零码）：设 C 是 F_q^n 中恰有两种非零重量 w1、w2（0 < w1 < w2 < n）的线性码，若对所有 2 ≤ j ≤ q 有 j*w1 ≠ (j-1)*w2，则 C 是极小线性码。"
+   "plain": "修复原 disputed 项（补全双重量码前提：码 C 中确实分别存在重量为 w1 和 w2 的非零码字，排除单重量码与零码）：设 C 是 F_q^n 中恰有两种非零重量 w1、w2（0 < w1 < w2 < n）的线性码，若对所有 2 ≤ j ≤ q 有 j*w1 ≠ (j-1)*w2，则 C 是极小线性码。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10056,
+     "verdict": "ok",
+     "note": "Section 3, Corollary 12 states the two-weight minimality criterion with “0<w1<w2<n” and requires “jw1≠(j-1)w2 for any integer j with 2≤j≤q”. The Lean property explicitly enforces that the two weights are attained and that there are no other nonzero weights, and it uses the cardinality of the finite field for q. The hypotheses are satisfiable, so the result is not vacuous.",
+     "readback": "For every finite field F of size q and every F-linear code C, if 0<w1<w2<n, both w1 and w2 are attained by nonzero codewords, every nonzero codeword has weight w1 or w2, and j·w1 ≠ (j-1)·w2 for every integer j with 2≤j≤q, then C is minimal.",
+     "at": "2026-12-31T12:13:18Z",
+     "pair": {
+      "issue": 10160,
+      "at": "2026-12-27T09:14:40Z",
+      "verdict": "ok",
+      "readback": "For every finite field F of size q and every linear code C over F, if 0<a<b<n, nonzero words of weights a and b exist, every nonzero codeword has weight a or b, and j·a ≠ (j-1)·b for every integer j from 2 through q, then C is minimal.",
+      "note": "This translation matches Section 3, Corollary 12 with a and b in place of w1 and w2. It retains both attainment conditions, the requirement that every nonzero codeword have one of the two weights, and the full range 2≤j≤q. The support-based conclusion is precisely the paper’s assertion that C is minimal.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ]
   },
   "A3636s10.claim_1": {
    "original": "\\begin{thm}\\mylabel{tadj} \\quad \nLet \\ $\\Sigma = \\NEPS(\\Sigma_1,\\ldots,\\Sigma_\\nu; \\cB)$.  \\ The adjacency matrix is given by \n$$\nA(\\Sigma) = \\sum_{\\beta\\in \\cB}  A_1^{\\beta_1} \\otimes \\cdots \\otimes A_\\nu^{\\beta_\\nu} .\n$$\n\nThe eigenvalues are \n$$\n\\lambda_{j_1\\cdots j_\\nu} = \\sum_{\\beta\\in \\cB}  \\lambda_{1j_1}^{\\beta_1} \\cdots \\lambda_{\\nu j_\\nu}^{\\beta_\\nu} \n$$\nfor \\ $1 \\leq j_1 \\leq n_1, \\ \\ldots, \\ 1 \\leq j_\\nu \\leq n_\\nu$.\n\nThe energy \n$$\nE(\\Sigma) = \\sum_{j_1=1}^{n_1} \\cdots \\sum_{j_\\nu=1}^{n_\\nu}  \\big| \\sum_{\\beta\\in \\cB}  \\lambda_{1j_1}^{\\beta_1} \\cdots \\lambda_{\\nu j_\\nu}^{\\beta_\\nu} \\big|\n$$\nsatisfies the inequality\n$$\n\\frac{1}{n} E(\\Sigma) \\leq \\sum_{\\beta\\in\\cB}  \\prod_{i: \\beta_i=1} \\frac{1}{n_i} E(\\Sigma_i).\n$$\nEquality holds for $\\cB=\\{(1,1,\\ldots,1)\\}$ (the strong product) but, assuming no $\\Sigma_i$ is without edges, in no other case.\n\\end{thm}"

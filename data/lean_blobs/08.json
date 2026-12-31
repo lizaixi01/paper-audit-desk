@@ -53337,6 +53337,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "bac86f8695dcfd1bb572f8cbb83e3ddf646913147f58cce48ac109ec1286755e",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10770,
+      "at": "2026-12-29T12:12:00Z",
+      "verdict": "ok",
+      "readback": "For every finite graph on Fin n with a specified bipartition A,B, a connected graph, a vertex w in A satisfying 2≤maxDegree and deg(w)=maxDegree, and every neighbor v of w, Lean states literally that 1/(maxDegree · deg(v)) equals the sum over neighbors u of v satisfying dist(w,u)=2 of 1/(maxDegree · deg(v) · (deg(v)-1)).",
+      "note": "This matches the paper's literal sentence “for each v∈V_1,” with Δ represented by maxDegree=deg(w) and E_2 incident edges represented by neighbors of v at distance two from w. No leaf exception is inserted. Consequently, when v is a leaf the left side is 1/Δ while the empty sum is zero; that reproduces the printed misprint rather than correcting it.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite connected graph G with a bipartition A,B, a vertex w in A of maximum degree at least two, and every neighbor v of w, the Lean statement asserts that v has exactly deg(v)-1 neighbors at distance two from w; that v becomes isolated after deleting w exactly when deg(v)=1; and that 1/(deg(w) deg(v)) equals the sum over those distance-two neighbors of 1/(deg(w) deg(v)(deg(v)-1)) precisely when deg(v)≥2. For a degree-one vertex it instead equates 1/deg(w) to a leaf term of 1/deg(w) plus the empty sum, and it concludes that the vertices for which the unmodified equality fails are exactly the leaves.",
+     "note": "The paper says: “noting that the exponents add up as 1/(Δ d_v) = sum_{u : (u,v)∈E_2} 1/(Δ d_v(d_v-1)) for each v∈V_1.” As printed, this includes degree-one vertices, for which E_2 has no incident edge and the displayed equation reads 1/Δ = 0. The Lean statement adds a leaf contribution and explicitly asserts that the unmodified equality holds only when deg(v)≥2, thereby silently correcting that printed defect; it also bundles several extra row-count and leaf consequences.",
+     "pair_key": "bac86f8695dcfd1bb572f8cbb83e3ddf646913147f58cce48ac109ec1286755e"
+    }
    }
   },
   "A10758.claim_2": {
@@ -53362,6 +53398,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "3b13df823c146c7ae26c36faf9572bd7f928a647bac5526dd680e76c45655a8e",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10840,
+      "at": "2026-12-29T15:06:24Z",
+      "verdict": "ok",
+      "readback": "With an explicit two-part vertex partition, connectedness, w∈A of maximum degree at least two, Lean asserts for every neighbor v of w that 1/(deg(w) deg(v)) equals the sum over neighbors of v at distance two from w of 1/(deg(w) deg(v)(deg(v)-1)), without separately treating degree-one v.",
+      "note": "The formula is exactly the printed per-vertex identity, with the V_1 endpoint degree written as d and Δ as deg(w). The hypotheses give the connected bipartite maximum-degree setting used before (15). Because degree-one neighbors are included and no leaf term is added, the Lean proposition preserves the printed equation even though that equation is false for a leaf.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Under the same finite connected maximum-degree bipartite-graph hypotheses, every neighbor v of w has a unique real-valued function on the E_2 edges incident to v whose values are all equal and whose sum, together with 1/deg(w) when v is a leaf, equals 1/(deg(w) deg(v)). Moreover, any such function is the constant assignment 1/(deg(w) deg(v)(deg(v)-1)) on every incident edge, with the empty-row degree-one case handled vacuously.",
+     "note": "The source sentence reads “for each v∈V_1” with no exception for isolated vertices of V_1. Lean's evenSplit definition inserts the extra leaf term, so it states a corrected decomposition rather than the literal printed equality when deg(v)=1. The uniqueness assertion over row edges is a mathematically equivalent repackaging of the corrected per-vertex identity, but the correction itself is not as printed.",
+     "pair_key": "3b13df823c146c7ae26c36faf9572bd7f928a647bac5526dd680e76c45655a8e"
+    }
    }
   },
   "A10859.claim_1": {

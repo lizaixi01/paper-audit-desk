@@ -53142,7 +53142,34 @@
   },
   "A10056.claim_1": {
    "original": "A linear code $\\mathcal{C}$ over $\\mathbb{F}_q$ is minimal if $\\frac{w_{\\min}}{w_{\\max}} > \\frac{q-1}{q}$, where $w_{\\min}$ and $w_{\\max}$ denote the minimum and maximum nonzero Hamming weights in the code $\\mathcal{C}$, respectively.",
-   "plain": "修复原 disputed 项（明确 wmin、wmax 为码 C 中非零码字汉明重量的真正最小值和最大值，从而保证非零码字存在且 wmax > 0）：若 wmin 和 wmax 分别是 F_q 上线性码 C 的最小和最大非零汉明重量，且 (q-1)*wmax < q*wmin，则 C 是极小线性码。"
+   "plain": "修复原 disputed 项（明确 wmin、wmax 为码 C 中非零码字汉明重量的真正最小值和最大值，从而保证非零码字存在且 wmax > 0）：若 wmin 和 wmax 分别是 F_q 上线性码 C 的最小和最大非零汉明重量，且 (q-1)*wmax < q*wmin，则 C 是极小线性码。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10056,
+     "verdict": "ok",
+     "note": "Section 1, Lemma 1 states: “A linear code C over GF(q) is minimal if w_min/w_max > (q-1)/q”. The Lean formulation preserves this strict inequality as the cross-multiplied inequality and explicitly requires that w_min and w_max are attained by nonzero codewords. Its support-containment definition of minimality agrees with the paper’s coverage definition.",
+     "readback": "For every finite field F of cardinality q, every length n, and every F-linear code C, if nonzero codewords attain both w_min and w_max, every nonzero codeword has weight between w_min and w_max, and (q-1)·w_max < q·w_min, then C is minimal: whenever u,v ∈ C and the support of v is contained in the support of u, v is an F-scalar multiple of u.",
+     "at": "2026-12-31T12:13:18Z",
+     "pair": {
+      "issue": 10096,
+      "at": "2026-12-27T07:33:42Z",
+      "verdict": "ok",
+      "readback": "For every finite field F of cardinality q, every code subspace C of F^n and every pair a,b, if a and b are attained weights of nonzero codewords, every nonzero codeword has weight between a and b, and (q-1)·b < q·a, then every covered codeword v∈C is a scalar multiple of the covering codeword u∈C.",
+      "note": "This module expresses the same Section 1, Lemma 1 using the names a and b and an auxiliary attained predicate. It still enforces both existence of extremal nonzero words and the universal weight bounds, and its minimalCode predicate has the correct support-containment direction. No mathematical condition from the printed lemma is dropped.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ]
   },
   "A10055.claim_4": {
    "original": "For any positive integer $e$ with $1\\leq e\\leq3^m-2$, any odd integer $m\\geqslant7$ with $m\\not\\equiv0\\pmod{9}$ and $m\\not\\equiv0\\pmod{5}$, the ternary cyclic code $\\mathcal{C}_{(1, e)}$ has parameters $[3^m-1,3^m-1-2 m, 4]$ when $11e\\equiv2\\pmod{3^{m}-1}$.",

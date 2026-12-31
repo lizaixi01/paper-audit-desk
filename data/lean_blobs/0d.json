@@ -51316,7 +51316,34 @@
   },
   "A10056.claim_2": {
    "original": "(1) $K_t(0,m)=(q-1)^{t}\\binom{m}{t}$. (2) $K_t(1,m)=(q-1)^{t}\\binom{m-1}{t}-(q-1)^{t-1}\\binom{m-1}{t-1}$. (3) $K_t(m,m)=(-1)^{t}\\binom{m}{t}$. (4) For any integers $0\\leq x,t\\leq m$, $(q-1)(m-x)K_t(x+1,m)-(x+(q-1)(m-x)-qt)K_t(x,m)+xK_t(x-1,m)=0$. (5) For any integers $0\\leq x,t\\leq m$, $(q-1)^{x}\\binom{m}{x}K_t(x,m)=(q-1)^{t}\\binom{m}{t}K_x(t,m)$.",
-   "plain": "修复原 disputed 项（保留第 (2) 项对所有自然数 t ≥ 0 无限制的全称量化，使用标准整数二项式约定 intChoose（负下指标取 0）与 ℚ 中整数幂 zpow 避免 t=0 时自然数减法截断为 0；并在 Lean 注释中显式标注 [REPAIR]）：Krawtchouk 多项式的五条恒等式。"
+   "plain": "修复原 disputed 项（保留第 (2) 项对所有自然数 t ≥ 0 无限制的全称量化，使用标准整数二项式约定 intChoose（负下指标取 0）与 ℚ 中整数幂 zpow 避免 t=0 时自然数减法截断为 0；并在 Lean 注释中显式标注 [REPAIR]）：Krawtchouk 多项式的五条恒等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10056,
+     "verdict": "ok",
+     "note": "Section 2, Lemma 3 lists exactly these five claims, including “For any integers 0≤ x,t≤ m” for the recurrence and duality formula. The rational cast in item (2) avoids any loss of the printed expression; at t=0 the negative-index binomial coefficient is defined as zero, so even the negative exponent is multiplied by zero. At x=0 or x=m in the recurrence, the potentially truncated neighbor index is multiplied by a zero coefficient, so natural-number subtraction causes no change.",
+     "readback": "For all positive integers q and m, the Lean asserts all five printed Krawtchouk identities: K_t(0,m)=(q-1)^t C(m,t) for every nonnegative t; K_t(1,m)=(q-1)^t C(m-1,t)-(q-1)^(t-1) C(m-1,t-1), evaluated in the rationals with negative binomial indices taken as zero; K_t(m,m)=(-1)^t C(m,t); the stated three-term recurrence for every 0≤x,t≤m; and the duality identity (q-1)^x C(m,x)K_t(x,m)=(q-1)^t C(m,t)K_x(t,m) for every 0≤x,t≤m.",
+     "at": "2026-12-31T12:13:18Z",
+     "pair": {
+      "issue": 10097,
+      "at": "2026-12-27T07:35:01Z",
+      "verdict": "ok",
+      "readback": "For all positive integers q and m, the Lean asserts the five printed Krawtchouk formulas: the value at 0, at 1, and at m; the three-term recurrence for 0≤x,t≤m; and Krawtchouk duality for 0≤x,t≤m. In the value-at-1 formula, the subtracted term is explicitly taken to be zero when t=0 and otherwise is (q-1)^(t-1) C(m-1,t-1).",
+      "note": "Section 2, Lemma 3 states K_t(1,m)=(q-1)^t C(m-1,t)−(q-1)^(t-1)C(m-1,t-1) together with the other four identities. The explicit t=0 case merely realizes the usual zero value of a binomial coefficient with negative lower index and avoids an undefined negative exponent; for t≥1 it is literally the printed expression. The recurrence and duality have exactly the printed 0≤x,t≤m hypotheses.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ]
   },
   "A10089.claim_2": {
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a double cyclic code of length $(r,s)$ over $R$. Let $\\mathscr{C}^\\perp=((\\widehat{F}_1(x)|0), (\\widehat{l}(x)|\\widehat{F}_2(x)))$ be its dual code, then we have $\\widehat{l}^*(x)F_1(x)=\\nu(x)(x^r-1)$ for some $\\nu(x) \\in R[x]$.",
@@ -52451,6 +52478,50 @@
   "A11128.claim_1": {
    "original": "\\begin{lemma} \\label{lemma:upperbound} For $k\\ge 2$, if $\\mathcal A\\subseteq 2^{[n]}$ is a strong $k$-wise eventown but not a $(k+1)$-wise eventown then: \\[|\\mathcal A|\\le 2^{\\left\\lfloor n/2\\right\\rfloor-\\left(2^{k}-k-2\\right)}\\] \\end{lemma}",
    "plain": "若集合族中任意 1 至 k 个不同成员的交集大小都为偶数，却有 k+1 个不同成员的交集大小为奇数，则族大小至多是 2 的 ⌊n/2⌋−(2^k−k−2) 次幂。按证明中的等价乘积形式保留整个指数损失。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11128,
+     "verdict": "ok",
+     "note": "The source is Lemma 14, which states: “For k≥2, if A⊆2^[n] is a strong k-wise eventown but not a (k+1)-wise eventown then |A|≤2^{floor(n/2)-(2^k-k-2)}.” Multiplication by 2^{2^k-k-2} expresses the same inequality without using a potentially negative exponent, and n/2 in Lean is floor(n/2). The hypotheses for intersections of sizes 1 through k and failure at size k+1 match the definition of a strong k-wise eventown.",
+     "readback": "For every natural n and k with k at least 2, and every finite family A of subsets of an n-element universe, if every intersection of exactly j members of A has even size for all j from 1 through k, but not every intersection of exactly k+1 members has even size, then |A| multiplied by 2 raised to (2^k - k - 2) is at most 2 raised to floor(n/2).",
+     "at": "2026-12-31T12:13:18Z",
+     "pair": {
+      "issue": 11168,
+      "at": "2026-12-30T05:25:17Z",
+      "verdict": "ok",
+      "readback": "For every natural n and k with k at least 2, and every finite family A of subsets of an n-element universe, if each nonempty intersection of exactly j members of A is even for every j from 1 through k, while some intersection of exactly k+1 members is odd, then |A| multiplied by 2 raised to 2^k is at most 2 raised to floor(n/2) + k + 2.",
+      "note": "This translates the same source Lemma 14: “For k≥2, if A⊆2^[n] is a strong k-wise eventown but not a (k+1)-wise eventown then |A|≤2^{floor(n/2)-(2^k-k-2)}.” Multiplying the printed inequality by 2^{2^k} gives |A|·2^{2^k}≤2^{floor(n/2)+k+2}, exactly as written here. The explicit non-emptiness condition in evenAt is redundant at all queried sizes, which are positive, and causes no change at sizes 1 through k+1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 11128,
+    "at": "2026-12-31T12:13:18Z",
+    "module": "Audit.A11128",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

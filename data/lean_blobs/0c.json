@@ -54009,6 +54009,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "76c928694892914c1bce1c7776d1dc96af33a76750e5129361c647b716b3ad07",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10828,
+      "at": "2026-12-29T14:50:26Z",
+      "verdict": "ok",
+      "readback": "For arbitrary finite vertex data V_1, Δ≥2, degrees, and designated distance-two neighbor sets, assuming every v in V_1 has 1≤deg(v)≤Δ and exactly deg(v)-1 designated neighbors, Lean asserts for every such v the literal identity 1/(Δ deg(v)) = sum over its designated neighbors of 1/(Δ deg(v)(deg(v)-1)).",
+      "note": "This is an abstract form of the printed sentence: the count deg(v)-1 is precisely the paper's assertion that v occurs in d_v-1 edges of E_2. The degree bound 1≤deg(v) allows degree-one vertices, so a singleton of degree one is an allowed instance and makes the displayed identity read 1/Δ=0, faithfully retaining the source's evident oversight. No additional leaf contribution has been introduced.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For the same graph and D=deg(w), the Lean proposition says that for every real function g, the weighted sum over V_1 of g(v)/(D deg(v)) equals the sum over leaves of g(v)/D plus the sum over E_2 edges of g(v)/(D deg(v)(deg(v)-1)), where v is the V_1 endpoint. It also asserts that every E_2 edge joins A to B, its V_1 endpoint has degree at least two, and the corresponding denominators are positive, and finally that |leaves|/D plus the unweighted E_2 edge sum of 1/(D(deg(v)-1)) equals one.",
+     "note": "The relevant paper sentence is “noting that the exponents add up as 1/(Δ d_v) = sum ... for each v∈V_1.” Lean again treats leaves separately and makes the weighted identity include a g(v)/D term, so it does not literally preserve the printed equation for every v∈V_1. Its final normalized edge sum, |leaves|/D + sum_{E_2} 1/(D(d_v-1)) = 1, is a valid global exponent identity, but packaging it together with the corrected pointwise identity still changes the printed assertion at degree one.",
+     "pair_key": "76c928694892914c1bce1c7776d1dc96af33a76750e5129361c647b716b3ad07"
+    }
    }
   },
   "A10775.claim_1": {
