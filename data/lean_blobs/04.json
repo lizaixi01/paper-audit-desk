@@ -54490,6 +54490,47 @@
   "A11176.claim_1": {
    "original": "\\begin{Theorem}\n  \\label{thm:sk}\nIf $X^{\\max}_i - X^{\\min}_i \\le s_i \\leq \\sqrt{2} \\norm{X_i}_2 \\,\\,\\forall i$, then for any $X^n$, the $\\pi_{sk}$ protocol satisfies,\n   \\[\n\\cE(\\pi_{sk}, X^n) \\leq \\frac{d}{2n(k-1)^2}  \\cdot \\frac{1}{n} \\sum^n_{i=1}\n\\norm{X_i}^2_2.\n\\]\n\\end{Theorem}",
    "plain": "对任意正整数 n、d 和整数 k > 2，若每个客户端的跨度介于坐标极差与欧氏范数的 √2 倍之间，则独立随机 k 级均匀量化后的均值估计，其均方误差不超过 d/[2n(k−1)²] 乘以各输入向量欧氏范数平方的平均值。最后一格包含右端点，零跨度时直接输出原值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11176,
+     "verdict": "ok",
+     "note": "Paper Theorem 2 (label thm:sk, in the stochastic k-level quantization section) states: “If X_i^max - X_i^min ≤ s_i ≤ sqrt(2) norm(X_i)_2 for all i, then for any X^n, the pi_sk protocol satisfies” the displayed bound d/(2n(k-1)^2) * (1/n) * sum norm(X_i)_2^2. The Lean min/max via finite infimum/supremum, the stochastic grid, and the expectation over all quantization coins match that statement. Degenerate zero-width cells are explicitly prevented from producing division-by-zero artifacts.",
+     "readback": "The Lean proposition says that for every positive n, positive d, natural k>2, every array X of n real d-vectors and every real array s_i, if max_j X_i(j) - min_j X_i(j) ≤ s_i ≤ sqrt(2) * sqrt(sum_j X_i(j)^2) for every i, then the expected sum, over all coordinates j, of the squared error between the client-average quantized output and the client-average input under the coordinate-wise stochastic k-level grid is at most d/(2*n*(k-1)^2) times (1/n) times the sum of the squared Euclidean norms of the X_i.",
+     "at": "2026-12-31T10:22:46Z",
+     "pair": {
+      "issue": 11187,
+      "at": "2026-12-30T05:56:24Z",
+      "verdict": "ok",
+      "readback": "The second Lean proposition says that for every positive n, positive d, natural k>2, every array X of real d-vectors, and every arrays m_i, M_i, s_i such that m_i and M_i are respectively the attained minimum and maximum of the coordinates of X_i and satisfy M_i - m_i ≤ s_i ≤ sqrt(2)*sqrt(sum_j X_i(j)^2), the expected squared error of the average floor-bin quantizer, with the provided s=0 and top-boundary branches, is at most d/(2*n*(k-1)^2) times (1/n) times the sum over i,j of X_i(j)^2.",
+      "note": "The printed source is again Theorem 2 (thm:sk): “X_i^max - X_i^min ≤ s_i ≤ sqrt(2) norm(X_i)_2 for all i” followed by the stated MSE bound for pi_sk. Requiring IsLeast and IsGreatest makes m_i and M_i the actual coordinate minimum and maximum, and the floor construction realizes the paper's half-open [B(r), B(r+1)) randomization, with the terminal endpoint and s_i=0 handled deterministically. This is mathematically the same quantizer and bound as printed.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11176,
+    "at": "2026-12-31T10:22:46Z",
+    "module": "Audit.A11176",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
