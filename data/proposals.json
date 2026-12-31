@@ -7897,17 +7897,24 @@
   "title": "Certified Adversarial Robustness via Randomized Smoothing",
   "year": 2019,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "We show how to turn any classifier that classifies well under Gaussian noise into a new classifier that is certifiably robust to adversarial perturbations under the $\\ell_2$ norm. This \"randomized smoothing\" technique has been proposed recently in the literature, but existing guarantees are loose. We prove a tight robustness guarantee in $\\ell_2$ norm for smoothing with Gaussian noise. We use randomized smoothing to obtain an ImageNet classifier with e.g. a certified top-1 accuracy of 49% under adversarial perturbations with $\\ell_2$ norm less than 0.5 (=127/255). No certified defense has been shown feasible on ImageNet except for smoothing. On smaller-scale datasets where competing approaches to certified $\\ell_2$ robustness are viable, smoothing delivers higher certified accuracies. Our strong empirical results suggest that randomized smoothing is a promising direction for future research into adversarially robust classification. Code and models are available at http://github.com/locuslab/smoothing.",
   "note": "建议审计主要定理（tight ℓ2 robustness guarantee）：对平滑分类器 g(x)=argmax_c P(f(x+ε)=c)（ε~N(0,σ²I)），若最大类概率 p_A ≥ p_B（p_B 为第二大概率），则对所有 ‖δ‖₂ ≤ (σ/2)(Φ^{-1}(p_A) − Φ^{-1}(p_B)) 都有 g(x+δ)=g(x)。核心对象是有限类概率、高斯分布、正态 CDF 与 ℓ2 范数，可用 Mathlib 的概率分布、Real 和 Finset 自包含定义；该界是严格证明的确定结论而非经验结果。",
   "user": "wzhyhxn",
   "issue": 9519,
   "at": "2026-12-23T21:11:54Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T16:53:41Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "这是由高斯等周/集中不等式严格证明的确定性鲁棒半径界；有限标签概率、有限维高斯测度、正态 CDF 的逆和 ℓ2 范数均可用 Mathlib 中的实分析、测度与有限和对象自包含表达。",
+  "claim": "对有限标签的平滑分类器，若在 x 处最大类概率为 p_A、第二大概率 p_B，则对所有满足 ‖δ‖₂ < (σ/2)(Φ⁻¹(p_A)−Φ⁻¹(p_B)) 的扰动 δ，x+δ 处的平滑预测仍为 A 类。",
+  "mathlib": [
+   "Real.exp",
+   "Real.sqrt",
+   "Finset.sum",
+   "MeasureTheory.Measure",
+   "MeasureTheory.Measure.pi",
+   "ProbabilityTheory.gaussianReal"
+  ],
+  "decided_at": "2026-12-31T19:04:28Z"
  },
  {
   "id": "math/0506081",
@@ -7948,7 +7955,7 @@
   "at": "2026-12-23T21:12:15Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T16:53:41Z",
+  "retry_at": "2026-12-31T20:04:28Z",
   "error": "HTTP 429"
  },
  {
@@ -7965,7 +7972,7 @@
   "at": "2026-12-23T21:12:34Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T16:53:41Z",
+  "retry_at": "2026-12-31T20:04:28Z",
   "error": "HTTP 429"
  },
  {
@@ -8008,7 +8015,7 @@
   "at": "2026-12-23T21:12:55Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T16:53:41Z",
+  "retry_at": "2026-12-31T20:04:28Z",
   "error": "HTTP 429"
  },
  {
@@ -8107,8 +8114,8 @@
   "at": "2026-12-23T21:13:46Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1209.1688",
@@ -8282,17 +8289,27 @@
   "title": "Nuclear norm penalization and optimal rates for noisy low rank matrix completion",
   "year": 2010,
   "field": "math.ST",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "This paper deals with the trace regression model where $n$ entries or linear combinations of entries of an unknown $m_1\\times m_2$ matrix $A_0$ corrupted by noise are observed. We propose a new nuclear norm penalized estimator of $A_0$ and establish a general sharp oracle inequality for this estimator for arbitrary values of $n,m_1,m_2$ under the condition of isometry in expectation. Then this method is applied to the matrix completion problem. In this case, the estimator admits a simple explicit form and we prove that it satisfies oracle inequalities with faster rates of convergence than in the previous works. They are valid, in particular, in the high-dimensional setting $m_1m_2\\gg n$. We show that the obtained rates are optimal up to logarithmic factors in a minimax sense and also derive, for any fixed matrix $A_0$, a non-minimax lower bound on the rate of convergence of our estimator, which coincides with the upper bound up to a constant factor. Finally, we show that our procedure provides an exact recovery of the rank of $A_0$ with probability close to 1. We also discuss the statistical learning setting where there is no underlying model determined by $A_0$ and the aim is to find the best trace regression model approximating the data.",
+  "status": "accepted",
+  "topic": "ai",
   "note": "建议审计主定理：在迹回归模型中，核范数惩罚最小二乘估计在期望等距条件下满足 sharp oracle inequality；用于噪声低秩矩阵补全时给出显式收敛速率，达到极小极大最优（至多对数因子），并以趋于 1 的概率精确恢复秩。只涉及有限矩阵、核范数/ℓ2 范数、期望与概率界，Mathlib 的 Matrix/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9535,
   "at": "2026-12-23T21:15:07Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T16:53:41Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "核心均为有限实矩阵上的核范数凸估计、有限维概率测度下的期望与概率界以及渐近量词，可由 Mathlib 的矩阵、范数和测度论自包含表达，不涉及缺失的大型前置理论。",
+  "claim": "在论文的有限维迹回归、期望等距与噪声假设下，核范数惩罚最小二乘估计满足实际风险不超过候选矩阵逼近误差与核范数/噪声复杂度项之和的 sharp oracle inequality；用于矩阵补全时达到至多对数因子的极小极大最优收敛率，固定 A0 的非极小极大下界与上界至多差常数，且 P(rank(Â)=rank(A0))→1。",
+  "mathlib": [
+   "Matrix",
+   "Matrix.trace",
+   "Real",
+   "Real.log",
+   "Finset.sum",
+   "Norm.norm",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "Filter.Tendsto"
+  ],
+  "decided_at": "2026-12-31T19:04:29Z"
  },
  {
   "id": "math/0307152",
@@ -8308,7 +8325,7 @@
   "at": "2026-12-23T21:28:57Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T16:53:41Z",
+  "retry_at": "2026-12-31T20:04:29Z",
   "error": "HTTP 429"
  },
  {
@@ -8316,17 +8333,23 @@
   "title": "Iterative Hard Thresholding for Compressed Sensing",
   "year": 2008,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "code",
-  "abstract": "Compressed sensing is a technique to sample compressible signals below the Nyquist rate, whilst still allowing near optimal reconstruction of the signal. In this paper we present a theoretical analysis of the iterative hard thresholding algorithm when applied to the compressed sensing recovery problem. We show that the algorithm has the following properties (made more precise in the main text of the paper) - It gives near-optimal error guarantees. - It is robust to observation noise. - It succeeds with a minimum number of observations. - It can be used with any sampling operator for which the operator and its adjoint can be computed. - The memory requirement is linear in the problem size. - Its computational complexity per iteration is of the same order as the application of the measurement operator or its adjoint. - It requires a fixed number of iterations depending only on the logarithm of a form of signal to noise ratio of the signal. - Its performance guarantees are uniform in that they only depend on properties of the sampling operator and signal sparsity.",
   "note": "建议审计主定理：对 s-稀疏信号 x 和观测 y=Ax+η，若测量矩阵 A 满足足够阶的 restricted isometry property，则迭代硬阈值算法 x^{n+1}=H_s(x^n + A^T(y−Ax^n)) 有显式几何收敛速率和 near-optimal 误差保证，对观测噪声鲁棒并在 O(s log(‖x‖₂/‖η‖₂)) 次迭代内收敛。只涉及有限矩阵/向量、s-sparse 集合、RIP 常数、ℓ2 范数与压缩算子，Mathlib 的 Matrix/NormedSpace/Finset/Real 可自包含定义。",
   "user": "wzhyhxn",
   "issue": 9539,
   "at": "2026-12-23T21:29:02Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T16:53:41Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "主定理是有限维实矩阵、s-稀疏向量、ℓ2 范数与 RIP 常数下的确定不等式和收敛界，所需对象均可在 Mathlib 的有限维矩阵与欧氏空间框架中自包含定义，不依赖缺失的大块理论。",
+  "claim": "若测量矩阵 A 满足足够阶 restricted isometry property，则对任意 s-稀疏向量 x 与观测 y=Ax+η，迭代硬阈值序列 x^{n+1}=H_s(x^n+Aᵀ(y−Ax^n)) 以几何速率收敛，存在常数 C>0 和收缩率 ρ∈(0,1) 使误差界形式为某种 ‖x^n−x‖₂ ≤ Cρⁿ‖x‖₂ + C'‖η‖₂，并在 O(s log(‖x‖₂/‖η‖₂)) 次迭代内达到 near-optimal 误差保证。",
+  "mathlib": [
+   "Real",
+   "Matrix",
+   "EuclideanSpace",
+   "Finset.card",
+   "Filter.Tendsto"
+  ],
+  "decided_at": "2026-12-31T19:04:29Z"
  },
  {
   "id": "1312.2128",
@@ -8371,8 +8394,8 @@
   "at": "2026-12-23T21:29:10Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "0803.1909",
@@ -8388,8 +8411,8 @@
   "at": "2026-12-23T21:29:25Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1904.06019",
@@ -8457,8 +8480,8 @@
   "at": "2026-12-23T21:30:19Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1610.02351",
@@ -8527,8 +8550,8 @@
   "at": "2026-12-23T21:30:39Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1909.03562",
@@ -8595,8 +8618,8 @@
   "at": "2026-12-23T21:31:16Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "math/0612682",
@@ -8668,8 +8691,8 @@
   "at": "2026-12-23T21:31:57Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1310.7063",
@@ -8714,8 +8737,8 @@
   "at": "2026-12-23T21:32:14Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:29:03Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1306.2872",
@@ -8802,17 +8825,22 @@
   "title": "Adam: A Method for Stochastic Optimization",
   "year": 2014,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "We introduce Adam, an algorithm for first-order gradient-based optimization of stochastic objective functions, based on adaptive estimates of lower-order moments. The method is straightforward to implement, is computationally efficient, has little memory requirements, is invariant to diagonal rescaling of the gradients, and is well suited for problems that are large in terms of data and/or parameters. The method is also appropriate for non-stationary objectives and problems with very noisy and/or sparse gradients. The hyper-parameters have intuitive interpretations and typically require little tuning. Some connections to related algorithms, on which Adam was inspired, are discussed. We also analyze the theoretical convergence properties of the algorithm and provide a regret bound on the convergence rate that is comparable to the best known results under the online convex optimization framework. Empirical results demonstrate that Adam works well in practice and compares favorably to other stochastic optimization methods. Finally, we discuss AdaMax, a variant of Adam based on the infinity norm.",
   "note": "建议审计论文第 4 节的收敛/遗憾界结论：在在线凸优化框架下，Adam 用一阶/二阶矩的指数滑动平均自适应调整步长，原文声称其累计遗憾 R_T 具有与当时最优在线凸优化结果同阶的显式界（O(√T) 级），并在标准有界梯度假设下成立。该结论只涉及实数序列、凸函数、梯度、ℓ2 范数与求和不等式，Mathlib 的 Real/Finset.sum/ConvexOn/概率论可自包含表达；值得用 Lean 审查其证明中关于二阶矩估计和步长的隐含假设是否足以推出所述界。",
   "user": "wzhyhxn",
   "issue": 9561,
   "at": "2026-12-23T21:39:18Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "tries": 1,
+  "why": "该结论可化为有限和、平方根、有限维内积与凸性不等式组成的确定性命题，无需随机过程；Mathlib 的实数平方根、有限求和和凸函数定义足够自包含表达。",
+  "claim": "在有限维实数向量上对凸函数序列施加原文第4节的有界梯度与步长、矩衰减条件，并令 x_t 按 Adam 更新时，累计遗憾 R_T=∑(f_t(x_t)−f_t(x⋆)) 满足原文给出的显式确定性上界，从而具有 O(√T) 级收敛保证（常数依赖维数、G∞、D、α、β1、β2）。",
+  "mathlib": [
+   "Real.sqrt",
+   "Finset.sum",
+   "Finset.univ",
+   "ConvexOn"
+  ],
+  "decided_at": "2026-12-31T19:04:29Z"
  },
  {
   "id": "1002.4734",
@@ -8828,8 +8856,8 @@
   "at": "2026-12-23T21:39:26Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1303.0518",
@@ -8845,8 +8873,8 @@
   "at": "2026-12-23T21:39:36Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1110.2563",
@@ -8862,8 +8890,8 @@
   "at": "2026-12-23T21:39:47Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1903.06842",
@@ -9001,8 +9029,8 @@
   "at": "2026-12-23T21:40:58Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "math/0701131",
@@ -9018,8 +9046,8 @@
   "at": "2026-12-23T21:41:12Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "math/0702301",
@@ -9035,8 +9063,8 @@
   "at": "2026-12-23T21:41:27Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "0707.3390",
@@ -9052,8 +9080,8 @@
   "at": "2026-12-23T21:41:35Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1105.5578",
@@ -9069,8 +9097,8 @@
   "at": "2026-12-23T21:41:46Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1903.07571",
@@ -9115,8 +9143,8 @@
   "at": "2026-12-23T21:42:14Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "0902.0353",
@@ -9132,8 +9160,8 @@
   "at": "2026-12-23T21:42:20Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "0804.1839",
@@ -9149,8 +9177,8 @@
   "at": "2026-12-23T21:42:48Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1309.6024",
@@ -9272,8 +9300,8 @@
   "at": "2026-12-23T21:43:41Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "0808.1012",
@@ -9289,8 +9317,8 @@
   "at": "2026-12-23T21:52:03Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "quant-ph/0307130",
@@ -9404,8 +9432,8 @@
   "at": "2026-12-23T21:52:44Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "0809.0853",
@@ -9438,8 +9466,8 @@
   "at": "2026-12-23T21:53:07Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "0801.4837",
@@ -9556,8 +9584,8 @@
   "at": "2026-12-23T21:54:13Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:32Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1810.08240",
@@ -9598,8 +9626,8 @@
   "at": "2026-12-23T21:54:32Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:44:33Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "math/0408165",
@@ -9697,8 +9725,8 @@
   "at": "2026-12-23T21:55:51Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-26T17:48:02Z",
-  "error": "平台暂时不可用"
+  "retry_at": "2026-12-31T20:04:29Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1401.4432",
