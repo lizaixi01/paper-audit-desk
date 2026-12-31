@@ -53144,6 +53144,47 @@
   "A10717.claim_2": {
    "original": "\\begin{theorem}\\label{thm:overcover}\nFor any algorithm $\\alg$ \nas in~\\eqref{eqn:general-alg},  \nif\n\\smash{$R^{Y_{n+1},K}_1,\\dots,R^{Y_{n+1},K}_n,R^{Y_{n+1},K}_{n+1}$} are distinct\nwith probability 1, then the nonexchangeable full conformal\nmethod~\\eqref{eqn:def_fullCP_general} satisfies \n\\[\n\\PP{Y_{n+1}\\in\\Ch_n(X_{n+1})} <  1 -  \\alpha + \\tilde{w}_{n+1} +\n\\sum_{i=1}^n\\tilde{w}_i \\cdot \\dtv\\big(R(Z), \nR(Z^i)\\big).\n\\] \n The same result holds true for nonexchangeable split conformal.\n\\end{theorem}\n\\noindent (In the split conformal context, since \\smash{$R^{Y_{n+1},K}_i\n= |Y_i -\\muh(X_i)|$} for the pre-fitted function \\smash{$\\muh$}, the statement\nbecomes simpler---we simply require that the residuals \\smash{$|Y_i\n-\\muh(X_i)|$} are distinct with probability 1.)",
    "plain": "当独立抽取 K 后的实际残差几乎必然互异，全保形覆盖率严格小于 1−α 加测试点权重及各交换残差向量分布的加权总变差。分割保形中只需预拟合残差几乎必然互异，保持相同的严格上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10717,
+     "verdict": "ok",
+     "note": "Source: Theorem 3 in Section 4.2, which states the strict bound “P{Y_{n+1} in C_n(X_{n+1})} < 1−α + w̃_{n+1} + ∑_{i=1}^n w̃_i · d_TV(R(Z),R(Z^i))” assuming the true-response residual coordinates “are distinct with probability 1.” Requiring almost-sure injectivity separately for every K with positive probability is equivalent to the paper's probability-one condition for the independently sampled K. The split case also retains the paper's requirement that the |Y_i−μ̂(X_i)| values be distinct with probability 1.",
+     "readback": "Under the same probability-space, weight, and α hypotheses as Theorem 2, for every measurable tagged fitting algorithm for which the residual vector obtained at the true test response after each swap with positive probability is almost surely injective, the coverage probability of the full nonexchangeable conformal procedure is strictly less than 1−α plus the normalized test weight plus the weighted sum, over training positions, of the residual-vector total-variation distances between the original and swapped samples. The analogous strict upper bound holds for split conformal whenever the pre-fitted residual vector is almost surely injective.",
+     "at": "2026-12-31T11:00:10Z",
+     "pair": {
+      "issue": 10726,
+      "at": "2026-12-29T09:54:55Z",
+      "verdict": "ok",
+      "readback": "For n training samples plus a final test sample, normalized weights with final weight 1/(1+∑ w_i), and 0 < α < 1, if for the random independently selected swap K the true-response residual vector is injective with total probability one, and if the algorithm and residual functions satisfy the stated measurability conditions, then the resulting full nonexchangeable conformal coverage probability is strictly below 1−α plus the normalized test weight plus the weighted sum of residual-vector total-variation distances for swaps of training indices with the test index. The same strict upper bound holds for split conformal when the pre-fitted residuals are injective with probability one.",
+      "note": "Source: Theorem 3 in Section 4.2, which gives the strict upper bound and requires the true-response residual coordinates to be distinct with probability 1. The Lean condition that the K-weighted mixture of injectivity events equals 1 is equivalent to the paper's probability-one condition because K has a finite normalized distribution and all positive-weight swaps must consequently be almost surely injective. The strict `<` in the mass criterion defining covered points and in the final bound matches the printed quantile and strict inequality.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10717,
+    "at": "2026-12-31T11:00:10Z",
+    "module": "Audit.A10717",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

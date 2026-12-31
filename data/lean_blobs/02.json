@@ -3685,6 +3685,40 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 1 (Section 3, linear forests) overstates the first lower bound for forests containing a P2 component: for order (2,3) and n=5 it predicts 4 colors, while the Lean refutation shows no 4-color symmetric coloring of K5 avoids a rainbow P2∪P3. This is a small/boundary-case defect in the auxiliary clique-coloring bound, while the second lower bound and the sufficiently-large-n uses survive. In particular, Theorem 8 (the paper's main theorem, for star forests) does not rely on Proposition 1; the affected linear-forest applications such as 2P4 also have no P2 component or use the asymptotic bound.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.dam.2020.08.027",
+      "venue": "Discrete Applied Mathematics",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n=5, k=2, component orders p=(2,3), F=P_2 disjoint union P_3.\nFirst term  = C(5-2,2)+1 = 4.\nepsilon=2, s=0, r=2.\nSecond term = s*n-C(s+1,2)+r = 2.\nPrinted right-hand side = max(4, 2) = 4.\nExhaustively checked all 115975 set partitions/colorings of K_5 up to color renaming.\nExact anti-Ramsey value ar(K_5, P_2 disjoint union P_3) = 2.\nThe printed inequality would require ar >= 4, but the exact value is 2.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Standard library only. Independently checks the instance n=5, p=(2,3)\n# against Proposition 1 in Section 3 of arXiv:1908.04129v1.\n\nfrom math import comb\n\ndef main():\n    # Instance from the counterexample:\n    # F = P_2 disjoint union P_3, so k=2, p_1=2, p_2=3, and n=5.\n    n = 5\n    orders = [2, 3]\n    k = len(orders)\n\n    assert k >= 2\n    assert all(p >= 2 for p in orders)\n    assert n >= sum(orders)\n\n    # Right side of the printed inequality in Proposition 1.\n    sum_p = sum(orders)\n    first_lower_bound = comb(sum_p - 2, 2) + 1\n\n    sum_floors = sum(p // 2 for p in orders)\n    even_count = sum(1 for p in orders if p % 2 == 0)\n    odd_count = sum(1 for p in orders if p % 2 == 1)\n\n    # epsilon = 1 if all p_i are odd, otherwise 2.\n    epsilon = 1 if odd_count == k else 2\n    s = sum_floors - epsilon\n\n    # r = 2 if exactly one p_i is even, otherwise 1.\n    r = 2 if even_count == 1 else 1\n\n    second_lower_bound = s * n - comb(s + 1, 2) + r\n    printed_rhs = max(first_lower_bound, second_lower_bound)\n\n    # Build all 10 edges of K_5.\n    edges = []\n    edge_id = {}\n    for u in range(n):\n        for v in range(u + 1, n):\n            edge_id[(u, v)] = len(edges)\n            edges.append((u, v))\n    m = len(edges)  # 10\n\n    def eid(u, v):\n        if u > v:\n            u, v = v, u\n        return edge_id[(u, v)]\n\n    # F = P_2 union P_3 uses all five vertices.\n    # A copy is determined by the center c of P_3, its two endpoints a,b,\n    # and the remaining pair {d,e} forming P_2.\n    def has_rainbow_copy(edge_colors):\n        for c in range(n):\n            others = [x for x in range(n) if x != c]\n            for i in range(len(others)):\n                for j in range(i + 1, len(others)):\n                    a = others[i]\n                    b = others[j]\n                    remaining = [x for x in range(n) if x not in (c, a, b)]\n                    d, e = remaining[0], remaining[1]\n\n                    col_ca = edge_colors[eid(c, a)]\n                    col_cb = edge_colors[eid(c, b)]\n                    col_de = edge_colors[eid(d, e)]\n\n                    if (col_ca != col_cb and\n                            col_ca != col_de and\n                            col_cb != col_de):\n                        return True\n        return False\n\n    # Exhaustively enumerate every coloring up to renaming of colors.\n    # These are precisely the set partitions of the 10 edges of K_5.\n    assignment = [0] * m\n    best_colors = 0\n    best_witness = None\n    checked = 0\n\n    def dfs(pos, number_of_blocks):\n        nonlocal best_colors, best_witness, checked\n\n        if pos == m:\n            checked += 1\n            if not has_rainbow_copy(assignment):\n                if number_of_blocks > best_colors:\n                    best_colors = number_of_blocks\n                    best_witness = assignment.copy()\n            return\n\n        # Put this edge into any existing color class, or into a new one.\n        for color in range(number_of_blocks + 1):\n            assignment[pos] = color\n            if color == number_of_blocks:\n                dfs(pos + 1, number_of_blocks + 1)\n            else:\n                dfs(pos + 1, number_of_blocks)\n\n    # Fix the first edge in color class 0 to remove color-label symmetry.\n    assignment[0] = 0\n    dfs(1, 1)\n\n    ar_value = best_colors\n\n    # A simple explicit 2-color witness is also valid: one edge gets color 1,\n    # every other edge gets color 0. It cannot contain a rainbow 3-edge copy.\n    explicit_witness = [0] * m\n    explicit_witness[0] = 1\n    assert not has_rainbow_copy(explicit_witness)\n\n    print(\"Instance: n=5, k=2, component orders p=(2,3), F=P_2 disjoint union P_3.\")\n    print(f\"First term  = C({sum_p}-2,2)+1 = {first_lower_bound}.\")\n    print(f\"epsilon={epsilon}, s={s}, r={r}.\")\n    print(f\"Second term = s*n-C(s+1,2)+r = {second_lower_bound}.\")\n    print(f\"Printed right-hand side = max({first_lower_bound}, {second_lower_bound}) = {printed_rhs}.\")\n    print(f\"Exhaustively checked all {checked} set partitions/colorings of K_5 up to color renaming.\")\n    print(f\"Exact anti-Ramsey value ar(K_5, P_2 disjoint union P_3) = {ar_value}.\")\n    print(\"The printed inequality would require ar >= 4, but the exact value is 2.\")\n    print(\"CONFIRMED\" if ar_value < printed_rhs else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "按论文第 3 节的命题 1，在 n=5、p_1=2、p_2=3 时，ar(K_5, P_2∪P_3) 的命题下界应为 4，实际是 2。",
+    "at": "2026-12-31T11:00:10Z",
+    "passed": true,
+    "publish_at": "2026-12-31T11:00:10Z"
    }
   },
   "A1730.claim_1": {
