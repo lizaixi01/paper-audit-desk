@@ -51205,6 +51205,50 @@
   "A11125.claim_1": {
    "original": "\\begin{lemma}\\label{basiclemma} If $H$ has maximum degree $\\Delta$ and $d_1,\\ldots,d_t$ are nonnegative integers satisfying $d_1+\\cdots+d_t=\\Delta-t+1$, then there is a partition $V(H)=V_1 \\cup \\ldots \\cup V_t$ such that for $1 \\leq i \\leq t$, the induced subgraph of $H$ with vertex set $V_i$ has maximum degree at most $d_i$. \\end{lemma}",
    "plain": "Lovász 的分部引理。若非负整数之和加上部数恰为最大度加一，可将顶点分到这些部中，使各部诱导子图的最大度不超过相应整数。用颜色的原像表示各部，允许空部。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11125,
+     "verdict": "ok",
+     "note": "Section 2, Lemma 2.3 states: \"If H has maximum degree Delta and d_1,...,d_t are nonnegative integers satisfying d_1+...+d_t=Delta-t+1, then there is a partition V(H)=V_1 union ... union V_t such that ... the induced subgraph ... has maximum degree at most d_i.\" The Lean condition sum d_i + t = Delta + 1 is the same integer equation without relying on natural-number subtraction, and the coloring c describes exactly the disjoint partition. Counting same-colored neighbors of each vertex is exactly the maximum-degree bound on each induced part; reindexing 1,...,t as Fin t changes nothing.",
+     "readback": "For all natural numbers n, t, and Delta, and every simple graph H on n vertices whose maximum degree is exactly Delta, and every assignment d of a natural number to each index below t, if the sum of the d-values plus t equals Delta + 1, then there is a function c from the vertices to {0, ..., t-1} such that every vertex v has at most d(c(v)) neighbors w with c(w) = c(v). Equivalently, the preimages of c partition the vertex set, and each induced subgraph on a part has maximum degree bounded by the assigned d-index.",
+     "at": "2026-12-31T10:41:26Z",
+     "pair": {
+      "issue": 11178,
+      "at": "2026-12-30T05:41:09Z",
+      "verdict": "ok",
+      "readback": "For every finite vertex type V, every simple graph H on V with decidable adjacency, every natural number t, and every function d from the t indices to natural numbers, if the sum of the d-values plus t equals the maximum degree of H plus 1, then there is an assignment c of vertices to {0, ..., t-1} such that every vertex v has at most d(c(v)) neighbors w satisfying c(w) = c(v). Thus each color class induces a subgraph whose maximum degree is bounded by the corresponding d-value.",
+      "note": "Section 2, Lemma 2.3 quantifies over a graph H of maximum degree Delta and nonnegative integers d_1,...,d_t with d_1+...+d_t=Delta-t+1, and concludes that a partition exists with induced maximum degree at most d_i. This translation uses H.maxDegree directly instead of introducing a separate equal variable Delta, which is equivalent, and it permits arbitrary finite vertex types rather than only Fin n. The conclusion is again the same partition property, with Fin t merely replacing the paper's indexing i=1,...,t.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 11125,
+    "at": "2026-12-31T10:41:26Z",
+    "module": "Audit.A11125",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

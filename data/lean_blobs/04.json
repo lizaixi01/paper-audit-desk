@@ -54434,6 +54434,50 @@
   "A11121.claim_2": {
    "original": "\\begin{theorem}\\label{thm:KK} Let $\\ell\\ge 2$. There is a universal constant $L$ such that for any nonempty $\\ell$-bounded hypergraph $\\cH$ on $X$ that is \\textbf{not} $p$-small, \\beq{conclusion} \\mbox{a uniformly random $((Lp\\log \\ell)|X|)$-element subset of $X$ belongs to $\\langle \\cH\\rangle$ with probability $1-o_{\\ell\\to \\infty}(1)$.} \\enq \\end{theorem}",
    "plain": "非空、边大小至多为 ℓ 的超图若无法以 p 为参数廉价覆盖，按 Lp log₂ℓ 的比例均匀抽取定长子集，则包含某条边的概率随 ℓ 趋于无穷一致趋于 1。抽取数向上取整，超过底集大小时取全体。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11121,
+     "verdict": "ok",
+     "note": "Section 1, Theorem 1.4 states that for a nonempty ell-bounded hypergraph H that is not p-small, “a uniformly random ((L p log ell)|X|)-element subset of X belongs to ⟨H⟩ with probability 1-o_{ell→∞}(1).” The Lean version expands the 1-o(1) assertion into an epsilon–ell0 quantifier, retains non-emptiness, ell-boundedness, p ∈ [0,1], and not being p-small, and uses the paper's stated omission of ceiling signs. The ceiling and truncation at |X| only formalize integral sample size and the trivial case where the requested size would exceed X; the latter always hits because H is nonempty. The logarithm argument ell is at least 2, and the sample space remains nonempty because m ≤ |X|.",
+     "readback": "There is a positive real constant L such that for every epsilon > 0 there is a real cutoff l0 such that for every real ell at least both 2 and l0, every finite set X, every nonempty Finset hypergraph H all whose edges have cardinality at most ell, and every p in [0,1], if H is not p-small, then for m equal to the minimum of |X| and the ceiling of L times p times log_2(ell) times |X|, a uniformly random m-subset of X contains some edge of H with probability at least 1 minus epsilon.",
+     "at": "2026-12-31T10:41:26Z",
+     "pair": {
+      "issue": 11278,
+      "at": "2026-12-30T12:30:01Z",
+      "verdict": "ok",
+      "readback": "There is a positive real constant L such that for every epsilon > 0 there is a real M at least 2 such that for every real ell at least M, every finite set X, every nonempty ell-bounded hypergraph H, and every p in [0,1], if H is not p-small, then every integer m with m at most |X| and within distance strictly less than 1 of L times p times log_2(ell) times |X| gives a uniformly random m-subset of X that contains some edge of H with probability at least 1 minus epsilon.",
+      "note": "This is the second translation of Section 1, Theorem 1.4, whose printed sentence is quoted above. Its universal quantification over integer m within distance 1 of the real expression implements the paper's convention that floor and ceiling signs are omitted when inessential, while the restriction m ≤ |X| excludes nonexistent subset sizes. The probability is expressed as a ratio over the finite collection of m-subsets; that denominator is positive under m ≤ |X|. As in the printed theorem, the hypotheses include H being nonempty and ell-bounded, p ∈ [0,1], and H not being p-small.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 11121,
+    "at": "2026-12-31T10:41:26Z",
+    "module": "Audit.A11121",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

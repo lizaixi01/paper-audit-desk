@@ -51337,6 +51337,33 @@
   "A10337.claim_1": {
    "original": "For any $\\varepsilon>0$, we have\n$$\n\\mathfrak{S}_{\\delta}^{\\mu_2}(x, D)\n\\ll_{\\varepsilon} \\big((xD^3)^{1/7} + (xD^2)^{1/6}\\big)x^{\\varepsilon}\n$$\nuniformly for $x\\ge 3$, $1\\le D\\le x^{8/11}$ and $0\\le \\delta\\le \\varepsilon^{-1}$,\nwhere the implied constant depends on $\\varepsilon$ only.",
    "plain": "按文中 def:Smu2 对满足 D < d²ℓ ≤ 2D 的全部正整数对逐项求和，权重为莫比乌斯函数 μ(d)。每对中的 d、ℓ 都不超过 d²ℓ，所以先枚举到 ⌊2D⌋ 再筛选不会漏项。对每个正 ε 取同一个常数，覆盖规定范围内所有实数 x、D、δ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10337,
+     "verdict": "ok",
+     "note": "Section 3, Proposition 3.4 states: “For any ε>0, we have ... uniformly for x≥3, 1≤D≤x^{8/11} and 0≤δ≤ε^{-1}.” The paper's definition of the relevant sum is over D<d²ℓ≤2D with summand μ(d)ψ(x/(d²ℓ+δ)); the Lean version preserves the quantifier order, bounds, coefficient, fractional-part convention, and both displayed exponents without changing anything printed.",
+     "readback": "The Lean proposition says that for every real ε > 0 there exists a real C > 0 such that, for all real x, D, δ satisfying x ≥ 3, 1 ≤ D ≤ x^(8/11), and 0 ≤ δ ≤ 1/ε, the absolute value of the finite sum over positive integer pairs (d, ℓ) satisfying D < d²ℓ ≤ 2D of μ(d) multiplied by ψ(x/(d²ℓ + δ)), where ψ(t) = Int.fract(t) − 1/2, is at most C times the sum of (xD³)^(1/7) and (xD²)^(1/6), multiplied by x^ε.",
+     "at": "2026-12-31T10:41:27Z",
+     "pair": {
+      "issue": 10566,
+      "at": "2026-12-28T09:53:38Z",
+      "verdict": "ok",
+      "readback": "The second Lean proposition says, using an inner nested sum over d and ℓ from 1 through floor(2D) with an if-condition retaining exactly the pairs satisfying D < d²ℓ ≤ 2D, that for every real ε > 0 there is a real C > 0 such that for all real x, D, δ with x ≥ 3, 1 ≤ D ≤ x^(8/11), and 0 ≤ δ ≤ 1/ε, the absolute value of the resulting μ(d)ψ(x/(d²ℓ + δ)) sum is bounded by C times ((xD³)^(1/7) + (xD²)^(1/6)) times x^ε.",
+      "note": "Against Section 3, Proposition 3.4 and the definition of S_δ^{μ₂} stated earlier in the paper, this nested-sum formulation is equivalent to the filtered finite sum because all retained d and ℓ are positive and at most 2D. It keeps x≥3, 1≤D≤x^(8/11), 0≤δ≤ε^{-1}, the absolute-value bound, and the exact 1/7 and 1/6 powers; no printed expression is silently repaired.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "ce5425bfdcf8cbade70d8de28a2d48b3d28d47f23d1c0c0a31842d5e93332e6d",
