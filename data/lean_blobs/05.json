@@ -2520,6 +2520,50 @@
      "why": "PDF 第 20 页，HTML 5.5，TeX L1471–L1474。未证明验证 EJR 属于 coNP 或给出相应的困难性归约。"
     }
    ]
+  },
+  "A11393": {
+   "skipped": [
+    {
+     "label": "Theorem 1.1",
+     "why": "v1 PDF 第 2 页，TeX L198–L202。Eckart–Young 给出矩阵到奇异矩阵集的距离。它是引言中的背景结果。"
+    },
+    {
+     "label": "Theorem 3.6",
+     "why": "v1 PDF 第 9 页，TeX L484–L504。非零矩形矩阵的最小二乘法另用算法 3.5、列范数抽样与残差递推，未证明这一推广。"
+    },
+    {
+     "label": "Theorem 4.2",
+     "why": "v1 PDF 第 11 页，TeX L559–L567。引用 Strohmer–Vershynin 对相容满列秩系统的按行投影收敛率，更新和误差均不同。"
+    },
+    {
+     "label": "Theorem 4.4",
+     "why": "v1 PDF 第 12 页，TeX L583–L598。Hoffman 界要求对所有可行右端项共用常数，未处理混合等式与不等式系统。"
+    },
+    {
+     "label": "Theorem 4.7",
+     "why": "v1 PDF 第 13 页，TeX L634–L642。算法 4.6 的投影距离界依赖 Hoffman 常数。L720–742 从零起点用不可行距离得到的无编号界也未申报。"
+    },
+    {
+     "label": "Theorem 4.8",
+     "why": "v1 PDF 第 15 页，TeX L711–L718。引用 Renegar 在不可行距离 μ>0 下的有界可行点与误差估计，未引入该距离。"
+    },
+    {
+     "label": "Theorem 5.4",
+     "why": "v1 PDF 第 17 页，TeX L832–L843。L814–829 的闭凸集交非空。Φ 在 x̄ 对 0 度量正则，γ̄ 大于正则模 γ，起点充分靠近 x̄，每步等概率投影。未证明此局部界。"
+    },
+    {
+     "label": "Corollary 5.5",
+     "why": "v1 PDF 第 18 页，TeX L893–L900。相同局部正则性和邻近初值下的两集合确定性交替投影，未处理此算法。"
+    },
+    {
+     "label": "Corollary 5.6",
+     "why": "v1 PDF 第 19 页，TeX L908–L917。局部正则性下精化多集合算法排除上一集合，条件期望还给定上一个索引。未处理该相依抽样。"
+    },
+    {
+     "label": "Theorem 5.8",
+     "why": "v1 PDF 第 20 页，TeX L969–L973。非空交下由随机投影速率推到平均投影算法 5.7，涉及另一种迭代及 Jensen 不等式。"
+    }
+   ]
   }
  },
  "claims": {
@@ -51702,6 +51746,24 @@
   },
   "A10338s3.claim_1": {
    "original": "If $f$ is a nonnegative function on $J(n,k)$ of degree $d$ then $f$ can be written as a nonnegative combination of degree-$d$ monomials in the variables $x_1,\\ldots,x_n,1-x_1,\\ldots,1-x_n$. Moreover, if $f$ is a Boolean function on $J(n,k)$ of degree $d$ then $f$ can be written as a sum of degree-$d$ monomials (in the same variables), which are necessarily ``disjoint'' in the sense that no two can evluate to~1 at the same time."
+  },
+  "A11393.claim_1": {
+   "original": "\\begin{thm}\\label{LC1}\nConsider a consistent positive-semidefinite system $Ax=b$, and define the corresponding objective and error by\n\\begin{eqnarray*}\nf(x) & = & \\frac{1}{2}x^TAx - b^Tx \\\\\n\\delta(x) & = & f(x) - \\min f.\n\\end{eqnarray*}\nThen Algorithm \\ref{CDPD} is linearly convergent in expectation:  indeed,\nfor each iteration $j=0,1,2,\\ldots$,\n\\[\nE[\\delta(x_{j+1}) \\:|\\: x_j] ~\\leq~\n\\Big(1-\\frac{\\underline{\\lambda}(A)}{\\tra A} \\Big) \\delta(x_j).\n\\]\nIn particular, if $A$ is positive-definite and $x^* = A^{-1}b$, we have the equivalent property\n\\[\nE[\\|x_{j+1}-x^*\\|^2_{A} \\:|\\: x_j] ~\\leq~\n\\Big( 1-\\frac{1}{\\|A^{-1}\\|_2 \\tra A} \\Big) \\|x_j-x^*\\|^2_{A}.\n\\]\nHence the expected reduction in the squared error\n$\\|x_j - x^*\\|_A^2$ is at least a factor\n\\[\n1-\\frac{1}{\\sqrt{n}\\kappa(A)} ~\\le~ 1-\\frac{1}{n k(A)}\n\\]\nat each iteration.\n\\end{thm}",
+   "plain": "实对称半正定方程 Ax=b 有解，显式要求 tr A>0。设 λ 为最小正特征值，f(x)=xᵀAx/2−bᵀx，δ=f−min f。从任意 x₀ 出发，每步独立按 pᵢ=aᵢᵢ/tr A 抽取 i，沿 eᵢ 加上 (bᵢ−(Axⱼ)ᵢ)/aᵢᵢ 倍的位移。证明概率归一且抽到正对角元的概率为一。令 r=1−λ/tr A，则 0≤r<1，每个 j≥0 均有 E[δ(xⱼ₊₁)|xⱼ]≤rδ(xⱼ)，E[δ(xⱼ)]≤rʲδ(x₀)。若 A 正定，x*=A⁻¹b，能量误差 ‖x−x*‖²_A=2δ(x) 满足同样两界。此时 ‖A⁻¹‖₂=1/λ，r=1−1/(‖A⁻¹‖₂ tr A)≤1−1/(√n κ(A))≤1−1/(n k(A))。κ=‖A‖_F‖A⁻¹‖₂，k=‖A‖₂‖A⁻¹‖₂。按 (2.1)、(2.4) 及算法 3.5 的归一化给 L292 的平方和补根号。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11393,
+    "at": "2026-12-31T06:36:25Z",
+    "module": "Audit.A11393",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
