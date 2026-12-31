@@ -52769,6 +52769,24 @@
   },
   "A3522s2.claim_1": {
    "original": "For every fixed integer $k \\ge 2$, one has $N_{1/(2k-1)}(d) = \\lfloor k(d-1)/(k-1) \\rfloor$ for all sufficiently large $d > d_0(k)$."
+  },
+  "A11404.claim_1": {
+   "original": "\\begin{thm}[Stochastic projected subgradient method]\\label{thm:stochastic_sub}\n\tLet $x_{t^*}$ be the point returned by Algorithm~\\ref{alg:subgradient}. \n\tThen in terms of any constant  $\\bar \\rho>\\rho$, the estimate holds:\n\t\\begin{equation}\\label{eqn:desc_1}\n\t\\EE \\left[\\varphi_{1/\\bar\\rho}(x_{t+1})\\right]\\leq \\EE[\\varphi_{1/\\bar\\rho}(x_{t})]-\\frac{\\alpha_t(\\bar \\rho-\\rho)}{\\bar \\rho} \\EE\\left[\\|\\nabla \\varphi_{1/\\bar \\rho}(x_{t})\\|^2\\right]+ \\frac{\\alpha_t^2\\bar\\rho L^2}{2},\n\t\\end{equation}\n\tand therefore we have\n\t\\begin{equation}\\label{eqn:recurse_tower_1}\n\t%\\EE\\min_{t=0,\\ldots, T} \\left\\{ g(x_t) - g(\\hat x_t) - \\frac{\\rho}{2}\\|x_t - \\hat x_t\\|^2\\right\\} \n\t%&= \n\t\\EE \\left[\\|\\nabla \\varphi_{1/\\bar \\rho}(x_{t^*})\\|^2\\right]\\leq \\frac{\\bar{\\rho}}{\\bar \\rho-\\rho}\\cdot\\frac{(\\varphi_{1/\\bar \\rho}(x_0) - \\min \\varphi )+ \\frac{\\bar\\rho L^2}{2}\\sum_{t=0}^T \\alpha_t^2}{\\sum_{t=0}^T \\alpha_t}.\n\t\t\\end{equation} \n\tIn particular, if Algorithm~\\ref{alg:subgradient}  uses the constant parameter $\\alpha_t=\\frac{\\gamma}{\\sqrt{T+1}}$, for some real $\\gamma>0$, then the point $x_{t^*}$ satisfies:\n\t\\begin{equation}\\label{eqn:compl_proj}\n\t%\\EE\\min_{t=0,\\ldots, T} \\left\\{ g(x_t) - g(\\hat x_t) - \\frac{\\rho}{2}\\|x_t - \\hat x_t\\|^2\\right\\} \n\t%&= \n\t\\EE\\left[\\|\\nabla \\varphi_{1/2\\rho }(x_{t^*})\\|^2\\right]\n\t\\leq 2\\cdot\\frac{\\left(\\varphi_{1/2\\rho}(x_0) - \\min \\varphi\\right)+ \\rho L^2\\gamma^2}{\\gamma\\sqrt{T+1}}.\n\t\\end{equation} \n\n\\end{thm}",
+   "plain": "在任意有限维实欧氏空间取非空闭凸集 C、x₀∈C。令 ρ 为任意实数，使全空间上的实函数 f 满足 f+ρ‖·‖²/2 凸。φ=f+δ_C。联合可测的随机预言机定义在含 C 的开集 U 上，均值处处为 f 的次梯度；仅在 C 上要求二阶矩≤L²。每轮从同一分布独立抽样，按确定性非负步长沿负预言机值走一步再投影到 C。任意 T≥0，S=Σ₀ᵀαₜ>0；最后独立按 αₜ/S 抽取 t*。写 M_q=φ_{1/q}，H_q=‖∇M_q‖²。对任意 q>0 且 q>ρ，一步有 E M_q(xₜ₊₁)≤E M_q(xₜ)−αₜ(q−ρ)E H_q(xₜ)/q+qαₜ²L²/2。第 909 行要求包络参数为正。若 m=inf_C f 有限，则 E H_q(x_{t*})≤q[(M_q(x₀)−m)+(qL²/2)Σ₀ᵀαₜ²]/[(q−ρ)S]。特别当 ρ>0、γ>0 及 αₜ=γ/√(T+1) 时，E H_{2ρ}(x_{t*})≤2[M_{2ρ}(x₀)−m+ρL²γ²]/[γ√(T+1)]。原文用 min φ，达到时等于 m。证明 L1061 较 L1056 移项多印一个 q 分母，定理 L1017 的系数照录。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11404,
+    "at": "2026-12-31T08:31:31Z",
+    "module": "Audit.A11404",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
