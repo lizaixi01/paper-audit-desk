@@ -53934,6 +53934,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "fb1832534262e0974aa5dfc6d7aa494e21f08b43baaebb6725ff5c8a780fbe73",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T14:21:23Z",
+      "verdict": "ok",
+      "readback": "For any finite-state and finite-action MDP whose transition kernels and policy action laws are probability distributions, any initial distribution μ, any γ satisfying 0≤γ<1, and any f, the discounted state occupancy d defined by the infinite discounted series satisfies (1−γ)∑_s μ(s)f(s) + ∑_s d(s)∑_a π(a|s)∑_{s′}P(s′|s,a)γf(s′) − ∑_s d(s)f(s) = 0.",
+      "note": "This is the alternative module's internal claim_1 for Lemma 1; the source sentence is “For any function f : S → R and any policy π” followed by the displayed identity (Appendix, PDF p. 11). The Lean version independently defines d^π via its infinite discounted state series, explicitly retains probability-normalization hypotheses, and matches every term of the printed identity.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite-state, finite-action discounted MDP, every associated fixed discounted state law satisfying d = (1−γ)μ + γ dP, every policy, and every real function f on states, the quantity (1−γ) E_{s∼μ}[f(s)] + E_{s∼d,a∼π,s′∼P}[γ f(s′)] − E_{s∼d}[f(s)] equals zero.",
+     "note": "The appendix lemma (performance_bounds.tex, PDF p. 11, Lemma 1) states: “For any function f : S → R and any policy π” and then gives exactly this expectation identity. The Lean encoding understands d^π through the discounted occupancy-flow equation and keeps the factor (1−γ), the γ multiplying f(s′), and the subtraction of E_{s∼d^π}[f(s)].",
+     "pair_key": "fb1832534262e0974aa5dfc6d7aa494e21f08b43baaebb6725ff5c8a780fbe73"
+    }
    }
   },
   "A10246.claim_33": {

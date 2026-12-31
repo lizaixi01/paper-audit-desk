@@ -54134,6 +54134,43 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_first": {
+    "key": "08eff017fae1f6962fc8a338b32c0d0244916909b9f526c711ecbbaaef8eec14",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T13:35:09Z",
+      "verdict": "ok",
+      "readback": "For finite nonempty state space and finite action space, any proper transition kernel, initial distribution and discount 0≤γ<1, any stochastic policies π and π′, and any state function f, the discounted-return difference J(π′)−J(π) is bounded below by (L−2εD)/(1−γ) and above by (L+2εD)/(1−γ), where L uses the ratio π′/π under d^π, ε is the maximum absolute expected residual under π′, and D is total variation between d^{π′} and d^π; if π′=π all three quantities are zero.",
+      "note": "The source Lemma 2 (performance_bounds.tex, PDF p. 12) says “Then the following bounds hold” with the two expected-return inequalities and adds the tightness assertion for π′=π. This peer translation uses total variation as (1/2)∑|d−e|, keeps the printed factor 2, defines ε by a finite supremum that is the maximum on the nonempty finite state space, and preserves both the non-strict inequalities and the zero-tightness clause.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For any finite MDP with γ in [0,1), any reward, policies π and π′, and state function f, let J be the discounted return, L the occupancy-weighted importance-sampling surrogate, and ε the maximum absolute one-step Bellman residual under π′. If e is that maximum and Δ = ∑_s |d^{π′}(s)−d^π(s)|, then J(π′)−J(π) lies between (L−eΔ)/(1−γ) and (L+eΔ)/(1−γ); when π′=π, both bounds and the return difference are zero.",
+     "note": "Appendix Lemma 2 (performance_bounds.tex, PDF p. 12) states the two bounds with “2 ε_f^{π′} D_TV(d^{π′} || d^π)” and says the bounds are tight when π′=π. Since the Lean Δ is the full L1 distance, equal to 2 D_TV, using e·Δ reproduces the printed factor exactly; the residual maximum and tightness clause are also retained."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10246.claim_17": {
