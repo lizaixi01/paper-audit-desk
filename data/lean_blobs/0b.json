@@ -52869,6 +52869,21 @@
      "note": "Section 2, Lemma 2.2 (Improved Branching Lemma), states, “For any strongly proper witness tree T with root labeled A₀, the probability p′_T that the modified branching process described above produces exactly the tree T is” followed by a product indexed by v whose numerator is printed as μ_{A_u}. Lean silently replaces that unbound u with v, using μ (lab v). The subsequent proof supports this correction, but the requested as-printed comparison requires preserving the printed index. A singleton tree satisfies the hypotheses, and the empty independent set guarantees positive normalizing denominators.",
      "pair_key": "90e36f8e53b78dac04a7ec63ac451418b133dbf6d545cb25feb0c7fdf2e00861"
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "998207e4d8bac0cb3b500c5e9ec83e3c0c5f2a98cbbe9fba8ed6a313928cd9f9",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A9699.claim_1 requires actual overlap with the parent: `∀ u ∈ childrenOf root parent v, lab u = lab v ∨ ¬ Disjoint (uses (lab u)) (uses (lab v))` (and assumes `isDependency G uses`), whereas Audit.A9699s1.claim_1's `StronglyProper` requires only `∀ c ∈ cs, wtLabel c = a ∨ G.Adj a (wtLabel c)` and has no `uses` or disjointness condition; graph adjacency need not imply overlapping variables.",
+      "why": "The paper says a proper witness tree has that “children always overlap their parents”, and its dependency graph only guarantees that “if events A and B are nonadjacent, then vbl(A) is disjoint from vbl(B)”—a one-way implication, so adjacency alone does not imply overlap. The first statement keeps the required `¬ Disjoint (uses …)` overlap condition; the second silently replaces it by mere graph adjacency.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9798.claim_2": {
@@ -53367,7 +53382,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53457,7 +53472,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53467,7 +53482,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53520,6 +53535,20 @@
     "tries": 1,
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "e5803a138ed27fe6813a06f1f81fdbf4aa790f51b9db4741e6d9e1864c2f2b21",
+     "at": "2026-12-31T12:17:31Z"
+    },
+    "lsp_stuck": {
+     "key": "15f359980625faba994ecd333d79e4a67461083c63d9585bbc981b9742232f9e",
+     "at": "2026-12-31T12:17:30Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53609,7 +53638,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53619,7 +53648,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53945,7 +53974,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -53955,7 +53984,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -53985,7 +54014,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
