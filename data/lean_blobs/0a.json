@@ -50266,6 +50266,39 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 4.12 is the paper's general tangles-count extension to arbitrary renumbering-invariant d-regular models, assuming only first-moment bounds; the Lean refutation builds such a model where the order-1 petal occurs with probability O(n^-2) rather than the asserted ~1/n, so the intended statement itself is false. However, Theorem 1.1 for the paper's specific cgnd model uses the stronger direct Theorem 4.7 and does not depend on this broad generalization. Thus the failure is in a side generalisation used at most for other models, not in the paper's stated main theorem.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/memo/0910",
+      "venue": "Memoirs of the American Mathematical Society",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": false
    }
   },
   "A9224.claim_79": {
@@ -50469,6 +50502,42 @@
       "provider": "peer",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "36a82471407063c8bf9a6d7cd90f8dfad3ceb05f1a28507e5a9da7deea3adc5d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9890,
+      "at": "2026-12-26T18:12:20Z",
+      "verdict": "problem",
+      "readback": "它声称：对任意 λ∈(0,1)、任意满足 0<Re(s)<1/λ 的 s，以及任意 δ,R 满足 0<δ<1、δ<R、R≠1，半径 δ 和半径 R 的圆弧被积函数 i·radius^s·exp(isθ)/(1-radius·exp(iθ))^{1/λ} 均在 [-π,π] 上可区间积分，并且这两个不同半径的弧积分彼此相等；命题没有提及两条负实轴积分、轮廓 C 上的积分或 (3.3) 的三项和等式。",
+      "note": "原文的断言是“Then the integral in (3.2) is equal to”后面 (3.3) 的两条射线积分与印刷半径 R 的弧积分之和，而不是两个不同半径的弧积分相等。该 Lean 命题虽然正确写出了印刷的中间项形式并加入 R≠1 以避免分母为零，却把整条轮廓等式替换成了 arcPart(δ)=arcPart(R)，这不是论文所断言的关系。",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "它声称：对任意 λ∈(0,1)、任意满足 0<Re(s)<1/λ 的复数 s，以及任意 r,R>0 且 r<1（但不要求 r<R），负实轴两段和半径 r 的圆弧上的被积函数均可区间积分；沿由两条负实轴线段和半径 r 的圆组成的轮廓所取的积分，等于两条带 e^{∓iπs} 的射线积分加半径 r 的弧积分；若半径 R 的弧函数也可区间积分，则用半径 R 的弧积分替换三项和中的弧项后，轮廓积分与三项和之差等于半径 r 与半径 R 两弧积分之差。",
+     "note": "原文说：“Here C is the integration of path that moves along the negative real axis from -R to -δ, along the circle of radius δ (<1) ... Then the integral in (3.2) is equal to”其后 (3.3) 的中间项却印刷为 \\int_{-π}^{π} iR^s e^{isθ}/(1-Re^{iθ})^{1/λ}dθ。Lean 的主等式实际使用半径 r（小半径）的弧积分，只把印刷半径 R 放进一个条件性的“差”公式，并未断言 (3.3) 所印的轮廓积分等于含半径 R 中间项的三项和；它还漏掉 δ<R 和保证印刷被积函数有定义的 R≠1。",
+     "pair_key": "36a82471407063c8bf9a6d7cd90f8dfad3ceb05f1a28507e5a9da7deea3adc5d"
     }
    }
   },

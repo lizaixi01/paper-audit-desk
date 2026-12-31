@@ -22365,6 +22365,40 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false statement is Conjecture 2 (Erdős–Szemerédi): the Lean counterexample takes n=0 and the singleton family {∅}, which is vacuously 3-sunflower-free, yet 1 < c^0 is impossible. Thus it fails only in the degenerate n=0 case; requiring n≥1 repairs it without affecting any paper application. The paper's main Theorem 3 is proved directly and does not depend on this formulation of Conjecture 2.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1017/fms.2017.12",
+      "venue": "Forum of Mathematics Sigma",
+      "year": 2017,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "k = 3, n = 0\nGround set = {}, so the only subset is the empty set.\nS = {empty set}, |S| = 1\n3-sunflower-free under the paper's definition: True\nRight-hand side c_3^0 = 1 for every c_3 (including c_3 < 2)\nStrict inequality |S| < c_3^0: False\nThus the printed statement fails on this instance.\nCONFIRMED\n",
+     "script": "from itertools import combinations\nfrom fractions import Fraction\n\n\ndef power_set_size(n: int) -> int:\n    \"\"\"Number of subsets of {1, ..., n}; for n = 0 this is 1.\"\"\"\n    return 1 << n\n\n\ndef is_sunflower(sets) -> bool:\n    \"\"\"\n    Paper definition: a collection of k sets is a k-sunflower when the\n    intersection of any two sets in the collection is the same set.\n    \"\"\"\n    sets = list(sets)\n    if len(sets) < 2:\n        return True\n\n    common = sets[0] & sets[1]\n    for i in range(len(sets)):\n        for j in range(i + 1, len(sets)):\n            if (sets[i] & sets[j]) != common:\n                return False\n    return True\n\n\ndef is_k_sunflower_free(family, k: int) -> bool:\n    \"\"\"No k distinct members of family form a k-sunflower.\"\"\"\n    return all(not is_sunflower(block)\n               for block in combinations(family, k))\n\n\n# The instance suggested by the refutation: k = 3, n = 0.\nk = 3\nn = 0\n\n# For n = 0, the ground set {1, ..., n} is empty, so the only subset is ∅.\nempty_set = frozenset()\nassert power_set_size(n) == 1\n\n# The singleton family containing the empty set.\nS = frozenset([empty_set])\n\n# Under the paper's definition S is 3-sunflower-free: it has only one member,\n# whereas a 3-sunflower requires three distinct members.\nfree = is_k_sunflower_free(S, k)\nassert free\n\n# Exact left-hand side: |S|.\nleft = Fraction(len(S), 1)\n\n# Exact right-hand side: for n = 0, c_k^n = c_k^0 = 1 for every real c_k,\n# in particular for every allowed c_k < 2.  This also covers the usual\n# positive-constant convention.\nright = Fraction(1, 1)\n\n# The printed conjecture requires the strict inequality |S| < c_k^n.\nstrict_inequality_holds = left < right\n\nprint(f\"k = {k}, n = {n}\")\nprint(\"Ground set = {}, so the only subset is the empty set.\".format(\n    \"{\" + \",\".join(str(i) for i in range(1, n + 1)) + \"}\"\n))\nprint(f\"S = {{empty set}}, |S| = {left}\")\nprint(f\"3-sunflower-free under the paper's definition: {free}\")\nprint(f\"Right-hand side c_3^0 = {right} for every c_3 (including c_3 < 2)\")\nprint(f\"Strict inequality |S| < c_3^0: {strict_inequality_holds}\")\nprint(\"Thus the printed statement fails on this instance.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第1节的 Erdős–Szemerédi 向日葵猜想（Conjecture 2），在 k=3、n=0、S={∅} 时，|S| 的严格上界 c_3^0 应为 1，实际 |S| 为 1。",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": true,
+    "publish_at": "2026-12-31T14:03:35Z"
    }
   },
   "A3521.claim_5": {

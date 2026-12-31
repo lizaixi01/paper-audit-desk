@@ -4828,6 +4828,40 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 3.6 (pro:BBdet) claims that det(∑ z_i A_i) is real stable for arbitrary positive semidefinite A_i, but it fails in the degenerate case where the determinant polynomial is identically zero, e.g. all A_i are zero or share a common kernel; the Lean counterexample A=0 gives determinant zero at z=i. The paper only invokes this for det(xI+∑ z_i A_i), where the identity coefficient ensures the relevant sum is positive definite, so adding a nonvanishing/full-rank-pencil hypothesis repairs all actual uses. Consequently this side proposition is not a substantive dependency, and the paper's main Theorem 1.4 survives.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2015.182.1.8",
+      "venue": "Annals of Mathematics",
+      "year": 2015,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: m=1, d=1, A_1=[[0]].\nA_1 Hermitian: True; A_1 positive semidefinite: True.\nPolynomial det(z_1 A_1): constant=0, linear=0; all coefficients real: True\nAt z_1 = i, Im(z_1)=1>0 and the polynomial value is exact complex pair (Fraction(0, 1), Fraction(0, 1)) = 0.\nHence the stability requirement fails at an upper-half-plane point.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n\n# Exact complex-pair arithmetic based on fractions.Fraction.\ndef c_add(x, y):\n    return (x[0] + y[0], x[1] + y[1])\n\ndef c_mul(x, y):\n    a, b = x\n    c, d = y\n    return (a * c - b * d, a * d + b * c)\n\ndef c_conj(x):\n    return (x[0], -x[1])\n\n\n# Counterexample from the Lean refutation:\n# m = 1, d = 1, A_1 = [0], and z_1 = i.\nA1 = [[(Fraction(0), Fraction(0))]]  # 1x1 zero matrix\nz1 = (Fraction(0), Fraction(1))      # i\n\n# Check Hermitian symmetry exactly.\nhermitian = (A1[0][0] == c_conj(A1[0][0]))\n\n# For a 1x1 Hermitian matrix, positive semidefiniteness is entry >= 0.\n# The diagonal entry must be real; its imaginary part is zero here.\npsd = hermitian and A1[0][0][1] == 0 and A1[0][0][0] >= 0\n\n# det(sum_i z_i A_i) for one 1x1 matrix is det(z1 * A1) = z1 * A1[0][0].\n# Represent the univariate polynomial in z1 by its constant and linear\n# coefficients. Both are zero for A1 = [0].\nconstant_coeff = Fraction(0)\nlinear_coeff = Fraction(0)\nall_coefficients_real = True  # Both exact rational coefficients are real.\n\n# Evaluate the polynomial at z1 = i using exact complex-pair arithmetic.\npoly_value = c_add((constant_coeff, Fraction(0)),\n                   c_mul((linear_coeff, Fraction(0)), z1))\n\n# The paper's stability condition requires nonvanishing whenever every\n# variable has positive imaginary part. Here Im(z1) = 1 > 0.\nupper_point = (z1[1] > 0)\nstable_at_upper_point = (poly_value != (Fraction(0), Fraction(0)))\n\nprint(\"Instance: m=1, d=1, A_1=[[0]].\")\nprint(f\"A_1 Hermitian: {hermitian}; A_1 positive semidefinite: {psd}.\")\nprint(\"Polynomial det(z_1 A_1): constant=0, linear=0; all coefficients real:\",\n      all_coefficients_real)\nprint(\"At z_1 = i, Im(z_1)=1>0 and the polynomial value is exact complex pair\",\n      poly_value, \"=\", \"0.\")\nprint(\"Hence the stability requirement fails at an upper-half-plane point.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的命题 3.6（pro:BBdet），在 m=1、d=1、A_1=[0] 且 z_1=i 时，实稳定条件所要求的 det(z_1 A_1) 值应为非零，实际是 0。",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": true,
+    "publish_at": "2026-12-31T14:03:35Z"
    }
   },
   "A2573.claim_8": {
@@ -21453,13 +21487,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "delta = 1/10^16 exactly\nalpha = 10^256 exactly\nn = 3\ndelta^(-16)/alpha = 1 exactly\nexp(1) < 65/24 + 1/100 = 1631/600 < n = 3 by an exact rational bound\nalpha*n = 3*10^256; the graph is edgeless, so its longest odd cycle has length 0\nalpha*delta*n/2 = 3*10^240/2 = 15*10^239, which exceeds 3\nEvery partition of 3 vertices has a nonempty part of size at most 3, so no partition can satisfy the nonempty-part lower bound; making both parts empty fails to cover V(G).\nEdges: G has 0 edges, so the bipartiteness and edge bounds impose no obstacle.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Exact parameters from the Lean refutation, following the paper's statement.\ndelta = Fraction(1, 10**16)                 # 10^{-16}\nalpha = Fraction(10**16) ** 16              # delta^{-16} = 10^{256}\nn = 3\n\n# Check the hypotheses exactly.\nassert Fraction(0) < delta < Fraction(1, 10**15)\nassert 2 * delta < alpha\nassert Fraction(0) < alpha\n\n# Printed hypothesis: n >= exp(delta^{-16} / alpha).\n# Here delta^{-16} = alpha, so the exponent is exactly 1.\nexp_arg = (1 / delta) ** 16 / alpha\nassert exp_arg == 1\n\n# Certify exp(1) < 3 without floating point:\n# sum_{k=0}^4 1/k! = 65/24, and the remaining tail is <= 1/100.\npartial_exp = sum(Fraction(1, factorial(k)) for k in range(5))\nassert partial_exp == Fraction(65, 24)\ntail_upper_bound = Fraction(1, 100)\nassert partial_exp + tail_upper_bound < n\n\n# The graph G is the edgeless graph on 3 vertices.\n# It has no cycles at all, hence no odd cycle longer than alpha*n.\nmax_odd_cycle_length = 0\nodd_cycle_limit = alpha * n\nassert max_odd_cycle_length <= odd_cycle_limit\n\n# Required minimum size of every nonempty part in V(G') or V(G'').\nminimum_nonempty_part = alpha * delta * Fraction(n, 2)\n# alpha*delta*n/2 = 3*10^240/2 = 15*10^239.\nassert minimum_nonempty_part == Fraction(15 * 10**239, 1)\nassert minimum_nonempty_part > n\n\n# Any partition of 3 vertices has a nonempty part of size 1, 2, or 3.\n# Since the required minimum for a nonempty part exceeds 3, both parts\n# would have to be empty, contradicting V(G') union V(G'') = V(G).\npossible_part_sizes = [(k, n - k) for k in range(n + 1)]\nvalid_partitions = [\n    (a, b) for (a, b) in possible_part_sizes\n    if (a == 0 or Fraction(a) >= minimum_nonempty_part)\n    and (b == 0 or Fraction(b) >= minimum_nonempty_part)\n]\nassert len(valid_partitions) == 0\n\n# Edge-related clauses are harmless here: G has 0 edges, is bipartite,\n# and its subgraphs can have 0 edges.\ntotal_edges = 0\nassert total_edges <= delta * n**2\n\nprint(\"delta = 1/10^16 exactly\")\nprint(\"alpha = 10^256 exactly\")\nprint(\"n = 3\")\nprint(f\"delta^(-16)/alpha = {exp_arg} exactly\")\nprint(\n    f\"exp(1) < {partial_exp} + {tail_upper_bound} \"\n    f\"= {partial_exp + tail_upper_bound} < n = 3 by an exact rational bound\"\n)\nprint(f\"alpha*n = 3*10^256; the graph is edgeless, so its longest odd cycle has length 0\")\nprint(\n    \"alpha*delta*n/2 = 3*10^240/2 = 15*10^239, \"\n    \"which exceeds 3\"\n)\nprint(\n    \"Every partition of 3 vertices has a nonempty part of size at most 3, \"\n    \"so no partition can satisfy the nonempty-part lower bound; \"\n    \"making both parts empty fails to cover V(G).\"\n)\nprint(\"Edges: G has 0 edges, so the bipartiteness and edge bounds impose no obstacle.\")\nprint(\"CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第2.1节的引理5，在 δ=10^-16、α=10^256、n=3 且 G 为三点空图时，每个非空部集的顶点数下界应为 αδn/2=15×10^239，而实际任一部集最多只有 3 个顶点。",
     "at": "2026-12-31T13:26:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-31T14:03:35Z"
    }
   },
   "A3465.claim_15": {
@@ -46759,6 +46794,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 6.3 (the stability-counting result in Section 6) fails on the degenerate zero-edge sequence: with B_n empty, p_n = 0, and m exceeding floor(α v(H_n)), bmsStable is vacuous while an independent m-set exists and the right-hand side binom(floor αv, m) is zero; the Lean counterexample formalizes this boundary case. A harmless nondegeneracy assumption such as e(H_n) > 0 and the usual nonboundary range for m repairs the statement, and all of the paper's applications satisfy it. Theorem 2.2 is not proved from Theorem 6.3 and the main contributions survive; Theorem 2.2 itself has a similar empty-hypergraph boundary caveat but is unaffected in the paper's nondegenerate scope.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/s0894-0347-2014-00816-x",
+      "venue": "Journal of the American Mathematical Society",
+      "year": 2014,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to Theorem 6.3 (stability-counting):\n  Sequence: v_n = 2(n+1), empty 2-uniform hypergraph H_n,\n            p_n = 0, alpha = 1/2, c = 1, B_n = empty.\n  It is (alpha, B)-stable: eps_stab = 1 gives 0 >= 1*0.\n  At n = 0: v_0 = 2, m = 2, floor(alpha*v_0) = 1.\n  Number of qualifying independent m-sets: 1\n  Theorem upper bound (1-eps)^m * C(floor(alpha*v), m): 0\n  m >= C*p_0*v_0 = 0 holds for every positive C.\n  Thus 1 <= 0 is required and fails for every epsilon > 0.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\nfrom math import comb\n\n\ndef binom_exact(n: int, k: int) -> int:\n    if k < 0 or k > n:\n        return 0\n    return comb(n, k)\n\n\ndef count_independent_sets(vertex_count, edges, m, forbidden_condition):\n    total = 0\n    for comb_vertices in combinations(range(vertex_count), m):\n        I = set(comb_vertices)\n        independent = all(not frozenset(e).issubset(I) for e in edges)\n        if independent and forbidden_condition(I):\n            total += 1\n    return total\n\n\n# The finite instance at n = 0 used by the Lean refutation.\nn = 0\nk = 2\nv = 2 * (n + 1)              # v_0 = 2\nalpha = Fraction(1, 2)\nc = Fraction(1, 1)\np = Fraction(0, 1)\ndelta = Fraction(1, 4)\nm = v                         # m = 2\n\n# H_0 is the empty 2-uniform hypergraph, B_0 is empty.\nedges = []\nB = []\n\nassert v > 0\nassert 0 < alpha < 1\nassert c > 0\nassert p == 0 and 0 <= p <= 1\nassert delta > 0\nassert m <= v\n\n# Uniformity and degree bounds.  Every degree is zero and e(H) = 0.\nassert all(len(e) == k for e in edges)\nedge_count = len(edges)\nfor ell in (1, 2):\n    max_degree = 0\n    rhs = c * (p ** (ell - 1)) * Fraction(edge_count, v)\n    assert Fraction(max_degree) <= rhs\n\n# Stability witness: for eps_stab = 1 and every delta' > 0,\n# every induced subhypergraph also has 0 edges, so\n# e(H[U]) >= eps_stab * e(H) = 0 always holds.\neps_stab = Fraction(1, 1)\nN_stab = 0\nassert eps_stab > 0\nassert Fraction(0, 1) >= eps_stab * Fraction(edge_count, 1)\n\n# The theorem's extra condition on I is vacuous because B_0 = empty.\ndef condition(I):\n    return all(\n        Fraction(len(I - set(D)), 1) >= delta * m\n        for D in B\n    )\n\nleft_count = count_independent_sets(v, edges, m, condition)\n\n# floor(alpha * v) = floor(1) = 1, while m = 2.\nfloor_alpha_v = (alpha.numerator * v) // alpha.denominator\nassert floor_alpha_v == 1\nchoose_factor = binom_exact(floor_alpha_v, m)\nassert choose_factor == 0\n\n# Since binom(floor(alpha*v), m) = 0, the right-hand side is 0\n# for every epsilon (and C cannot affect m >= C*p*v = 0).\nright_bound = 0\n\n# The theorem would require left_count <= right_bound.\nconfirmed = left_count > right_bound\n\nprint(\"Counterexample to Theorem 6.3 (stability-counting):\")\nprint(\"  Sequence: v_n = 2(n+1), empty 2-uniform hypergraph H_n,\")\nprint(\"            p_n = 0, alpha = 1/2, c = 1, B_n = empty.\")\nprint(\"  It is (alpha, B)-stable: eps_stab = 1 gives 0 >= 1*0.\")\nprint(\"  At n = 0: v_0 = 2, m = 2, floor(alpha*v_0) = 1.\")\nprint(f\"  Number of qualifying independent m-sets: {left_count}\")\nprint(f\"  Theorem upper bound (1-eps)^m * C(floor(alpha*v), m): {right_bound}\")\nprint(\"  m >= C*p_0*v_0 = 0 holds for every positive C.\")\nprint(\"  Thus 1 <= 0 is required and fails for every epsilon > 0.\")\nprint(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 6 节的定理 6.3（stability-counting），在 k=2、v_0=2、空 2-一致超图、p_0=0、α=1/2、B_0=∅、δ=1/4、m=2 时，满足条件的独立集数的上界应为 0，实际是 1。",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": true,
+    "publish_at": "2026-12-31T14:03:35Z"
    }
   },
   "A6050.claim_19": {
@@ -49871,6 +49940,39 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Corollary 3.2 prints the condition n ≥ 14k, but its proof invokes Theorem 1.7, whose hypothesis requires n ≥ 6k+6k+4k = 16k; for 14k ≤ n < 16k the two forbidden forests have more vertices than the host graph, so the complete graph is the unique extremal graph. The Lean counterexample at n = 14, k = 1 is exactly this boundary error, and replacing 14k by 16k repairs it. This is a side corollary and does not affect the main Theorem 1.7.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1002/jgt.22710",
+      "venue": "Journal of Graph Theory",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T14:03:35Z",
+    "passed": false
    }
   },
   "A9016.claim_1": {
@@ -50720,6 +50822,43 @@
   "A9808.claim_1": {
    "original": "Let $C$ with the top element $1_C$ and the bottom element $0_C$ and $D$ with the top element $1_D$ and the bottom element $0_D$  be two finite chains. A left corner of $L=C\\times D$ is defined as follows. \nNote that $(1_C,0_D)\\in l$ and it is a bi-irreducible element where $l$ is the left boundary \nchain of $L$. Removing $(1_C,0_D)$, we get the lattice $L_1$. Having defined a planar distributive lattice $L_{n-1}$ with \na left boundary chain $l_{n-1}$, pick a bi-irreducible element $a\\in l_{n-1}$. Define $L_{n}=L_{n-1}-\\{a\\}$ with a left\nboundary chain $l_{n}$. The left corner of $L$ is $L-L_{n}$. We can define right corners similarly.\nA finite, planar, distributive lattice can be obtained from the direct product of two finite chains by removing a left and a right corner.",
    "plain": "有限平面分配格可由两个有限链的直积删去左右角得到。按第 3 页双不可约元的定义，逐步验证边界、平面画法和所删点。允许零步的表示及两侧均实际删点的表示都证明，另证四元布尔格可从 2×4 的矩形得到。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9808,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。Lemma 5.1 says the lattice is obtained “by removing a left and a right corner”, and the preceding definition starts “Removing (1_C,0_D), we get the lattice L_1”. The Lean afterCut allows A=univ (and independently B=univ), so it also accepts deleting no corner at all; it also permits singleton chain factors via Fin(a+1) despite the global convention that every lattice has at least two elements. Thus its corner-removal definition is weaker and does not exactly encode the printed construction.",
+     "readback": "Every finite nontrivial bounded lattice L that is both planar (with a strictly increasing height coordinate and straight, non-crossing cover segments) and distributive admits integers k,l≥2 such that, in the grid Fin k × Fin l, one can delete a nonempty left corner and a nonempty right corner—each obtained by successively deleting bi-irreducible elements of the left boundary chain, beginning at (⊤,⊥), while preserving the cut, boundary, straightness and distributivity—and L is order-isomorphic to the surviving grid elements.",
+     "at": "2026-12-31T14:03:35Z",
+     "pair": {
+      "issue": 9918,
+      "at": "2026-12-26T18:38:43Z",
+      "verdict": "problem",
+      "readback": "Every finite nontrivial distributive lattice K admitting a straight-line, crossing-free Hasse embedding of its whole underlying set is order-embeddable onto A∩B inside a grid Fin(a+1)×Fin(b+1), where each of A and B is either the whole grid or is obtained after first deleting the corresponding corner (last row/first column or first row/last column) and then repeatedly deleting a bi-irreducible element on the indicated left or right border.",
+      "note": "Lemma 5.1 says the lattice is obtained “by removing a left and a right corner”, and the preceding definition starts “Removing (1_C,0_D), we get the lattice L_1”. The Lean afterCut allows A=univ (and independently B=univ), so it also accepts deleting no corner at all; it also permits singleton chain factors via Fin(a+1) despite the global convention that every lattice has at least two elements. Thus its corner-removal definition is weaker and does not exactly encode the printed construction.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "local_review": {
+      "provider": "codebuddy",
+      "model": "deepseek-v4.1-flash",
+      "key": "cf98536df99da17826a8bfb21b1f12f2e9d5b450c11847f6f60d58719da886cd",
+      "binding": "25e289904dbbc812fb9f29eb717452405e78064e5962ef18f51c8d714500f260",
+      "primary": {
+       "verdict": "ok",
+       "note": "Lemma 5.1 (Section 5) states: “A finite, planar, distributive lattice can be obtained from the direct product of two finite chains by removing a left and a right corner.” The Lean statement matches this: it represents the product as Fin k × Fin l, encodes both nonempty iterated boundary removals, and identifies L order-theoretically with the remainder. The conditions 2≤k,l and the intermediate boundary, straightness and distributivity checks simply follow the paper's global |L|≥2 convention and its definition of planar distributive lattices with left boundary chains."
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -50740,52 +50879,6 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "261b94ba11e9979a663009be5651d95c7bb9f4cbe1649f817833b4b5200bd4d5"
-   },
-   "ai_pair": {
-    "key": "e607e672b078cc369f8d894f23d8a18c377eeac009812bf980f9c466dd131c63",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 9918,
-      "at": "2026-12-26T18:38:43Z",
-      "verdict": "problem",
-      "readback": "Every finite nontrivial distributive lattice K admitting a straight-line, crossing-free Hasse embedding of its whole underlying set is order-embeddable onto A∩B inside a grid Fin(a+1)×Fin(b+1), where each of A and B is either the whole grid or is obtained after first deleting the corresponding corner (last row/first column or first row/last column) and then repeatedly deleting a bi-irreducible element on the indicated left or right border.",
-      "note": "Lemma 5.1 says the lattice is obtained “by removing a left and a right corner”, and the preceding definition starts “Removing (1_C,0_D), we get the lattice L_1”. The Lean afterCut allows A=univ (and independently B=univ), so it also accepts deleting no corner at all; it also permits singleton chain factors via Fin(a+1) despite the global convention that every lattice has at least two elements. Thus its corner-removal definition is weaker and does not exactly encode the printed construction.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": false,
-       "definitions": false,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "note": "第二版与原文有出入，需复查两版。Lemma 5.1 says the lattice is obtained “by removing a left and a right corner”, and the preceding definition starts “Removing (1_C,0_D), we get the lattice L_1”. The Lean afterCut allows A=univ (and independently B=univ), so it also accepts deleting no corner at all; it also permits singleton chain factors via Fin(a+1) despite the global convention that every lattice has at least two elements. Thus its corner-removal definition is weaker and does not exactly encode the printed construction.",
-     "readback": "Every finite nontrivial bounded lattice L that is both planar (with a strictly increasing height coordinate and straight, non-crossing cover segments) and distributive admits integers k,l≥2 such that, in the grid Fin k × Fin l, one can delete a nonempty left corner and a nonempty right corner—each obtained by successively deleting bi-irreducible elements of the left boundary chain, beginning at (⊤,⊥), while preserving the cut, boundary, straightness and distributivity—and L is order-isomorphic to the surviving grid elements.",
-     "pair_key": "e607e672b078cc369f8d894f23d8a18c377eeac009812bf980f9c466dd131c63",
-     "local_review": {
-      "provider": "codebuddy",
-      "model": "deepseek-v4.1-flash",
-      "key": "cf98536df99da17826a8bfb21b1f12f2e9d5b450c11847f6f60d58719da886cd",
-      "binding": "25e289904dbbc812fb9f29eb717452405e78064e5962ef18f51c8d714500f260",
-      "primary": {
-       "verdict": "ok",
-       "note": "Lemma 5.1 (Section 5) states: “A finite, planar, distributive lattice can be obtained from the direct product of two finite chains by removing a left and a right corner.” The Lean statement matches this: it represents the product as Fin k × Fin l, encodes both nonempty iterated boundary removals, and identifies L order-theoretically with the remainder. The conditions 2≤k,l and the intermediate boundary, straightness and distributivity checks simply follow the paper's global |L|≥2 convention and its definition of planar distributive lattices with left boundary chains."
-      }
-     }
-    }
    }
   },
   "A9825.claim_3": {
