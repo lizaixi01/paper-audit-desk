@@ -6021,7 +6021,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -17309,7 +17309,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -54354,6 +54354,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "a7ab02346a017e2a5a8bb7ec9040fc0ade0c712c293b40e93f8dcc6107dc49e4",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The first has a separate top case `∀ (e q : L) (U : Bin L), Neutral (Low ⊤) e U → formula e ⊤ q U = U`, and its other branch requires `remote e r q → jump e r q`. The second instead puts `(r = ⊤ → U = V)` inside the consequence of `(apart q r ∧ (q ≤ e ∨ e ≤ q))` and has no `jump` hypothesis at all.",
+      "why": "Remark 3.8(1) says `If ρ=1, then U^2=U*` without a q-incomparability condition; `apart q ⊤` is impossible, so only the first can state this case. The printed supposition `ι∨q=1 for all ι ∈ I_{e,ρ} ∩ I_q` is exactly the first version's `jump` condition.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9797.claim_6": {
@@ -54533,6 +54548,21 @@
       }
      }
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "3aad34f371a84baba10399056d737c8e8e767ccb6e5215b24e3cce10e2b327e4",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A9811.claim_1 requires `∃ i : ↥(Restricted f v) ↪o Family X` and `IsLUB {i r,i t} (i w)` in the ambient `Family X`, plus an ambient `IsGLB {i r,i t} W` with `W ∉ range i`; Audit.A9811s1.claim_1 instead states only `joinOf (family e w) (restricted e A) (restricted e B) (restricted e (A ∪ B))`, i.e. an internal least upper bound in the restricted family, and `restricted e (A ∩ B) ∉ family e w`, with no ambient join, ambient meet, or order embedding into the ambient t-norm family.",
+      "why": "The printed remark says “S is a ∨-sublattice of 𝔗(L̃), but it may not be a sublattice … since overline(T_{α∩β})|_L ∉ S”, which concerns joins and the failing meet in the ambient 𝔗(L̃). The first statement models this with `Family X` and ambient `IsLUB`/`IsGLB`; the second silently weakens it to an internal `joinOf` together with mere nonmembership of the intersection restriction.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9826.claim_3": {
@@ -54558,6 +54588,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "3cef558d7f3e0348a5f9112b4c9edbcf77bd079d1f486aa8b689c1df2f56d75d",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The witness is existential in Audit.A9826.claim_3: `∃ (Z : Finset ℕ) (k l y : ℕ), ... Z ∈ F \\ G ... Z = {i,k,y} ... exchangesK18 ...`. In Audit.A9826s3.claim_1, `k`, `l`, and `y` are universal parameters and `Z := {i,k,y}` is merely assumed as an antecedent to satisfy `Z ∈ P` and `Z ∉ G`; the W/V exchange conditions are therefore required for every such Z, not merely for one chosen witness.",
+      "why": "The printed proof says “Then there is some set Z∈G'\\G” and then fixes that Z, writing “Z={i,k,y} for some y∈Y” before considering W and V relative to that chosen Z. Thus the printed words are existential, as in the first statement; the second's universal quantifier over k,l,y adds a requirement not printed.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9843.claim_1": {

@@ -4500,7 +4500,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54784,6 +54784,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "b60c9c98cc511ef5dd86ef9bdeba1daf6664fa4e2ccb0c47512a2afe11d1e942",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A9825.claim_2 concludes `F = hilton n r i corrected` with `corrected := insert j (X.erase i)`, and also asserts `F ≠ hilton n r i written`, where `written := insert i (X.erase j)`. Audit.A9825s2.claim_1 instead concludes `P = hm r X' i` with `X' := insert i (X.erase j)`, with no inequality against `hm r X' i`. Since `i ∈ X` and `j ∉ X`, these use swapped r-sets: `X - {i} ∪ {j}` versus `X - {j} ∪ {i} = X`.",
+      "why": "The printed proof defines `X' = X - {j} ∪ {i}` and in Case 4 (`i ∈ X`, `j = z`) concludes `G' = {X'} ∪ {G ∈ binom([n],r)_i : G ∩ X' ≠ ∅} ≅ H`; this is `insert i (X.erase j)`, so the second version keeps the printed X′, while the first silently replaces it by `insert j (X.erase i)`.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9830.claim_1": {
@@ -55044,6 +55059,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "10e1cbb2babed6ede557226dd6a4ad01a50fb8511540362cb2ae6fc080272c10"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "26e965a2e7919c18359711ecc259c31d4cff24ae65a855c2a45e673c5f61bc55",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "In `Audit.A10098.claim_5`, `claim_3` adds `F2.natDegree < Nat.lcm r s` and concludes only `M ∣ (mod2Poly nu * polyRecip A - X^(...))` (and the free branch likewise only `M ∣ (nu * polyRecip A - ...)`); it never assumes `genFour`. In `Audit.A10098s5.claim_1`, both `genFour r a` and `genFour s b` are hypotheses, and the residue and free conclusions require an actual inverse: `∃ inv, Q ∣ A.reverse * inv - 1 ∧ Q ∣ (...)`.",
+      "why": "The standing text has `g_1(x)|f_1(x)|(x^r-1)` and `g_2(x)|f_2(x)|(x^s-1)`, which is `genFour`, and Proposition 8 uses `(A^*(x))^{-1} mod (F_1^*/gcd^*)`; it states no `deg(F_2)<lcm(r,s)`. The second statement keeps the `genFour` hypotheses and the modular inverse, whereas the first omits them and adds an unprinted strict degree bound.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A3895s2.claim_1": {
@@ -55262,7 +55292,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ],
     "source_recovered": true
    }
@@ -55287,7 +55317,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }

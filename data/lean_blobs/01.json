@@ -5914,7 +5914,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51502,6 +51502,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "1c21eefc01e5478089d5a954ab020418da0af37eb832261981a1a950b59432c8"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "555dbc155b1f143ae66a67e631ac7a9afc1d8bb958e6043b8dc3c442286d5c86",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A9796.claim_1 imposes `firstRegion e r q → pairTop e r → jump e r q →` before the `Ub`/`classMax` conclusions, i.e. it requires `pairTop e r` and `jump e r q`; Audit.A9796s1.claim_1 has only `((⊥ < q ∧ q < e) ∨ (apart q e ∧ (q ≤ r ∨ r ≤ q))) →` and omits `pairTop` and `jump` (it also allows `r = ⊤` in the same implication while imposing `r ≠ ⊥`).",
+      "why": "Theorem 3.1 introduces `U^1_[0,ϱ]` under `Suppose that \\xiota \\vee \\kappa = 1 for all \\xiota,\\kappa ∈ I_{\\mathfrak e,\\varrho} with \\xiota \ne \\kappa`, and `\\xiota \\vee q = 1 ...`, which are exactly `pairTop` and `jump`, while `I_e^ϱ` and `(0,e)` give `firstRegion`; the second statement drops two of those stated conditions. The first also separates the printed `If \\varrho=1` case as `formula e ⊤ q U = U` and keeps the standing `\\varrho ∈ L_B \\setminus{0,1}` for the other clauses.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9804.claim_1": {
@@ -51567,6 +51582,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "cb01a589e684d95c989bdb823e505a560b632545749f6bec80c0ae16fa4ea427",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first is unguarded: `claim_1 := ∀ (D : Type) [Lattice D] [BoundedOrder D], ...`, with no requirement that the lattice be `longEnough`, and it omits any assertion that `C(K)` fails to be a sublattice. The second has `(∀ (K : Type) [Lattice K] [BoundedOrder K], longEnough K → properties K) ∧ ∃ (K : Type) (_ : Lattice K) (_ : BoundedOrder K), longEnough K ∧ ∃ x y : K, core x ∧ core y ∧ (¬ core (x ⊔ y) ∨ ¬ core (x ⊓ y))`, where `longEnough K := ∃ x : K, ⊥ < x ∧ x < ⊤`; it also includes the κ equality `∀ x : K, x ≠ ⊤ → {u : K | core u ∧ u ≠ ⊥ ∧ u ≤ x} = {u : K | pointAtom u ∧ u ≤ x}`.",
+      "why": "The printed text says `in the following we always suppose that L is a lattice of ℓ(L)≥2`—formalized by `longEnough`—and `Note that the lattice C(L) may not be a sublattice of L, generally`, which is the second's existential non-closure under `⊔` or `⊓`. The first drops both; its unguarded `∀ D` also forces `∃ a b : core D, a < b` on degenerate lattices that the paper's standing hypothesis excludes.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9833.claim_2": {
@@ -51824,7 +51854,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 43s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51975,7 +52005,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52029,7 +52059,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ],
     "source_recovered": true
    }

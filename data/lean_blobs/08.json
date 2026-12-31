@@ -6194,7 +6194,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51980,6 +51980,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "289145d2e7f57f3490241467760f0cce0f1f9a07e30f4c43d5666fa19ffab1cb",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A9818.claim_2 only asserts the global equation with `rootFactor l m D ^ ((leaves G w).card / (D:ℝ))` and products over `second G w v`; it never states an exponent-sum condition for a leaf neighbor. Audit.A9818s2.claim_1 instead conjoins, for every `v` with `G.Adj w v`, `1 / (Δ * d) = ∑ _u ∈ S, 1 / (Δ * d * (d - 1))`, where `S := (G.neighborFinset v).erase w` and `d := G.degree v`, and also the per-v equality beginning `(if S = ∅ then ((1+y)^G.degree w + x) ^ (1/Δ) else 1)`. When `v` is a leaf neighbor, `S = ∅` and `d = 1`, so the exponent-sum equality says `1 / Δ = 0`.",
+      "why": "After (15) the printed paper says “distributing each … factor … evenly over all edges of E2 containing v, noting that the exponents add up as 1/(Δ d_v) = ∑_{u : (u,v)∈E2} 1/(Δ d_v(d_v−1)) for each v∈V1.” The phrase “for each v∈V1” includes vertices of I1, where d_v=1 and there is no edge of E2, so the printed text itself contains the empty-sum equality 1/Δ=0. Audit.A9818s2.claim_1 retains that equality and separately handles S=∅ via the root factor, whereas Audit.A9818.claim_2 silently drops it by keeping only the global (15) grouping.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9820.claim_2": {
@@ -52277,7 +52292,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52311,7 +52326,7 @@
      "at": "2026-12-31T08:21:17Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
@@ -52492,7 +52507,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ],
     "source_recovered": true
    }
