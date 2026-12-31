@@ -54677,6 +54677,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "5dcb046a3fddd41b87bba7ab6a8f050c387a204a5b73857fe926f338c7b08f38",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9496,
+      "at": "2026-12-31T12:48:41Z",
+      "verdict": "problem",
+      "readback": "The Lean proposition says that for every real q with 5/6 < q ≤ 1, if there is a finite probability distribution over pairs of deterministic local response functions that computes the distributed majority of three XORed inputs with probability at least q on every three-bit input pair, then for every family of Boolean functions on all finite Alice and Bob input lengths there is one fixed p > 1/2 such that every finite instance can be computed without communication with success at least p using such a finite convex combination of local strategies.",
+      "note": "The finite sum of products of Alice-only and Bob-only Boolean response functions represents only classical shared-randomness correlations, whereas Section 2 and the proof of the main theorem allow non-signaling nonlocal boxes; the target `nonlocalMajorityTarget` can be computed exactly using two NLBs but not by this classical model at q > 5/6. Indeed, for this target the sign matrix has spectral norm 1/2, so any such local mixture has average success at most 3/4 and cannot attain q > 5/6 on every input. Consequently the hypothesis `NonlocalMajorityComputableAtLeast q` is impossible in the stated range, making `claim_1` vacuously true and missing the intended use of non-signaling resources.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": false,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The Lean proposition says that for every real q in (5/6,1] and every non-signaling box M taking two three-bit inputs and producing two output bits, if M itself computes the distributed majority of the three bitwise XOR inputs with probability at least q on every input pair, then for every pair of input lengths (m,n) and every Boolean function on those finite domains there exist a threshold t > 1/2 and a finite communication-free protocol using M that succeeds with probability at least t for every input pair. The chosen t may depend on m, n, and the particular finite-domain function.",
+     "note": "Lemma 3 states: 'if Alice and Bob can compute nonlocal majority with probability at least q, every Boolean function has bounded bias.' The definition of bounded bias in Section 2 requires 'some fixed p>1/2 ... no matter how large the inputs are', and the proof concludes 'independently of the size of the inputs.' The Lean statement instead has `∀ m n f, ∃ t`, so the success threshold may vary with the input lengths and therefore does not ascribe bounded bias as defined.",
+     "pair_key": "5dcb046a3fddd41b87bba7ab6a8f050c387a204a5b73857fe926f338c7b08f38"
+    }
    }
   },
   "A9788.claim_4": {
