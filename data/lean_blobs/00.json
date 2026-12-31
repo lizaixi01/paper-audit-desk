@@ -52992,6 +52992,40 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In Section 14's “Expansion with Error” (p. 110), the displayed expansion uses only nonnegative powers p_i/n^i with p_i=0 for i<ord(H), which fails when ord(H)<0. The Lean counterexample takes a single-edge segment of order −1 in the d=3 perfect-matching model: its expected number of embeddings is Θ(n), while for r=1 the printed expansion is only a constant plus O(1/n). This is a negative-order boundary case; restricting to order ≥0, which holds for the irreducible closed-walk forms used in the paper’s applications, repairs it, and Theorem 1.1 itself is explicitly independent of Section 14.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/memo/0910",
+      "venue": "Memoirs of the American Mathematical Society",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample form H: two vertices joined by one matching edge, d=3.\nIts order is |E|-|V| = 1-2 = -1; its edge-pair count is 1 <= k=1.\nFor every even n>=2, exact Esymm(H)_n = n(n-1) * ((n-2)odd / n odd) = n.\nAt r=1 the nonnegative-power truncation is just a constant b=P_0(...), independent of n.\nThus the required inequality would be |n-b| <= C/n for all sufficiently large even n,\nwhich forces every such n <= |b|+C, an impossibility.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Paper's cind model: n even, each sigma_j is a uniformly random\n# fixed-point-free involution (perfect matching) on n vertices.\n#\n# H is the single-edge form: 2 vertices joined by one matching edge\n# labelled sigma_0.  It has one undirected edge, so its order is\n# |E| - |V| = 1 - 2 = -1.\n\ndef perfect_matching_count(m: int) -> int:\n    \"\"\"(m-1)(m-3)...1 for even m, i.e. number of perfect matchings.\"\"\"\n    assert m >= 0 and m % 2 == 0\n    ans = 1\n    for t in range(m - 1, 0, -2):\n        ans *= t\n    return ans\n\n\ndef exact_esymm_cind_single_edge(n: int) -> Fraction:\n    assert n >= 2 and n % 2 == 0\n    total = perfect_matching_count(n)\n    with_pair_fixed = perfect_matching_count(n - 2)\n\n    # Probability that a specified pair is a matching edge of sigma_0.\n    prob = Fraction(with_pair_fixed, total)\n    assert prob == Fraction(1, n - 1)\n\n    # Ordered injections of H's two numbered vertices into {1,...,n}.\n    ordered_injections = n * (n - 1)\n\n    # Paper definition: Esymm(H)_n = ordered injections * probability.\n    value = Fraction(ordered_injections, 1) * prob\n    assert value == Fraction(n, 1)\n    return value\n\n\n# Exact checks over a range of admissible even n (no floating point).\nfor n in range(2, 42, 2):\n    exact_esymm_cind_single_edge(n)\n\n# The counterexample parameters used by the refutation:\n# r = 1, d = 3, k = 1, H has v = 2 and one edge pair.\nr = 1\nd = 3\nk = 1\nvertices = 2\nedge_pairs = 1\norder_q = edge_pairs - vertices  # -1\n\nassert d >= 3\nassert k > 0\nassert edge_pairs <= k\nassert order_q == -1\n\n# For r = 1 the printed truncation has only index i = 0.\n# P_0 evaluated at H's label multiplicities is one real number b,\n# independent of n.  Since q = -1, the restriction i < q is vacuous.\n#\n# For every sufficiently large even n:\n#   k <= n / c1 is satisfied because k = 1;\n#   v = 2 <= n;\n#   the parity condition is Even n;\n#   the expected value is n > 0.\n#\n# The printed statement would therefore require, for all such n,\n#       |n - b| <= C * 1**r' / n = C / n.\n# This is impossible: it forces n <= |b| + C for unbounded even n.\n\nchecks = {\n    \"single_edge_order_is_minus_one\": order_q == -1,\n    \"edge_pair_count_leq_k\": edge_pairs <= k,\n    \"exact_value_equals_n\": all(\n        exact_esymm_cind_single_edge(n) == Fraction(n, 1)\n        for n in range(2, 42, 2)\n    ),\n    \"truncation_is_n_independent_constant\": r == 1,\n    \"error_budget_is_C_over_n\": k == 1,  # 1**r' = 1 for every r'\n}\n\nprint(\"Counterexample form H: two vertices joined by one matching edge, d=3.\")\nprint(\"Its order is |E|-|V| = 1-2 = -1; its edge-pair count is 1 <= k=1.\")\nprint(\"For every even n>=2, exact Esymm(H)_n = n(n-1) * ((n-2)odd / n odd) = n.\")\nprint(\"At r=1 the nonnegative-power truncation is just a constant b=P_0(...), independent of n.\")\nprint(\"Thus the required inequality would be |n-b| <= C/n for all sufficiently large even n,\")\nprint(\"which forces every such n <= |b|+C, an impossibility.\")\nconfirmed = all(checks.values())\nprint(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 14 节的匹配展开与误差（Expansion with Error），在 r=1、d=3、q=-1、k=1 且 n 为任意充分大偶数时，单边形式 H 的 Esymm(H)_n 应精确等于 n，而仅含非负 1/n 次项的打印展开一阶截断实际是常数 P_0(2,0,0)，因而两者差为 |n-b|、打印误差界为 C/n。",
+    "at": "2026-12-31T18:45:26Z",
+    "passed": true,
+    "publish_at": "2026-12-31T18:45:26Z"
    }
   },
   "A9044s2.claim_1": {

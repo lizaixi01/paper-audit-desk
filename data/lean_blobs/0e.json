@@ -50774,6 +50774,39 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Section 14's “Expansion with Error” states the sum from i=0 with p_i=0 for i<ord(H), silently assuming ord(H)≥0; its own derivation via n^{v-e}g(1/n) shows that the expansion actually starts at i=ord(H), so the lower index should be ord(H), not 0. For a one-edge tree (order -1), the cyclic expected inclusion count is n, which the printed constant/low-power sum cannot approximate at O(n^{-r}), confirming the indexing slip. This affects only tree/negative-order forms; closed-walk applications use nonnegative order, and Theorem 1.1 itself is the cgnd result proved in Section 13, so it is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/memo/0910",
+      "venue": "Memoirs of the American Mathematical Society",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T18:45:26Z",
+    "passed": false
    }
   },
   "A9266.claim_1": {
@@ -51900,6 +51933,42 @@
       "provider": "peer",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "3c08f0804ddb0bda629fd934d4bd64dcfbc58f203beff131eb3b3548055f8fb9",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10834,
+      "at": "2026-12-29T15:04:06Z",
+      "verdict": "ok",
+      "readback": "For every finite field F of size at least k+h, every k×h column family c, and every row subset I and column subset J for which every nonempty subset of I has strictly more neighbors in J than its size and every column of J has a nonzero entry somewhere in I, deleting any chosen column j0 preserves Hall's non-strict inequality on I. It then asserts the existence of a subset B of the remaining columns of size |I| with a perfect support matching and an invertible I×B submatrix, together with a coefficient vector μ supported nontrivially on B that reproduces column j0 on every row of I. The residual c_j0−Σ μ_j c_j vanishes on I and its support is contained in the union of supports of B∪{j0} outside I; if every coordinate of I actually lies in the eliminated set, then |I|+1 is at most the number of active columns, every coefficient on B is nonzero, the eliminated set is exactly I, and the residual support is exactly the union of the supports of B∪{j0} outside I.",
+      "note": "The printed standing assumptions say “h = n-k,” and Appendix Theorem 28 assumes “q ≥ n”; Lean's k+h ≤ |F| retains this codeword-length bound. The strict Hall hypothesis is used exactly to obtain the Hall inequality after removing j0 and hence a matched subset B, whose submatrix is invertible by “supports matching G in general position.” The conditional consequence reproduces the counting step from “The set I can be eliminated ... only if |Γ_J(I′)| > |I′|” together with “|I| ≤ |J|-1,” while the unconditional support inclusion is the corresponding pre-counting consequence.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite field K, finite column index set, and matrix C whose columns lie in K^n with n≤|K|, the Lean statement first asserts equivalence between algebraic general position for all perfect matchings and invertibility of the corresponding square submatrices. It then requires that, under algebraic general position and strict Hall inequalities for every nonempty subset of I, the strict Hall condition is equivalent to being nonempty, every nonempty strict-Hall pair yields a vector in the column span with support equal to the union of the chosen columns minus I, and if every column of J meets I, then for each j∈J the strict Hall inequalities survive after deleting j. For every perfect subset T⊆J\\{j}, not merely one choice, it requires invertibility, existence and uniqueness of a coefficient vector representing column j on I, a nonzero coefficient, a zero residual on I, and the full eliminated-set identities, including equality of residual support with the active-column union minus I",
+     "note": "In the paper's Beyond Worst-Case Distance section, “They will have k information symbols and h = n-k parity check symbols,” while Appendix Theorem 28 says “Let q ≥ n.” Thus the printed field-size condition concerns the codeword length k+h, but this Lean statement only assumes the number of rows is at most |K|, silently weakening the printed hypothesis. It also bundles the Definition 19/20 equivalence and the support-sufficiency conclusion and universalizes over every perfect T and every representing μ, whereas the cited proof passage before (21) only needs a selected matching and coefficient representation. The remaining matching, invertibility and counting consequences themselves agree with the argument based on “If the set I can be eliminated ... then |I| ≤ |J|-1.”",
+     "pair_key": "3c08f0804ddb0bda629fd934d4bd64dcfbc58f203beff131eb3b3548055f8fb9"
     }
    }
   },

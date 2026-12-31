@@ -51423,6 +51423,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "bfa24286b9137e5ffe8b7e58a1a94475797d9b38d5be551eb4fb78d5f7008daf",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10307,
+      "at": "2026-12-31T18:16:55Z",
+      "verdict": "ok",
+      "readback": "For every natural number ℓ, k, and m, every m-coloring χ of ℤ^ℓ, every list of functions p_i : ℤ → ℤ that each agree on all integer arguments with a rational polynomial and satisfy p_i(0) = 0, and every list of lattice vectors v_i, there exist an unrestricted integer n, a vector u ∈ ℤ^ℓ, and a color c such that χ(u + p_i(n)v_i) = c for every i.",
+      "note": "Section 2, Theorem 2.3 says “there exist n ∈ ℤ and u ∈ ℤ^ℓ”, without any positivity or nonvanishing condition. This translation keeps n arbitrary and represents integer-valued polynomials exactly by agreement with a rational polynomial on every integer. Consequently n = 0 is admitted and makes the assertion trivial in view of p_i(0) = 0, but that triviality is present in the printed wording and is faithfully preserved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every natural number ℓ, k, and r, every r-coloring f of the integer lattice ℤ^ℓ (coded as functions Fin ℓ → ℤ into Fin r), every finite list of rational polynomials that are integer-valued on ℤ and vanish at 0, and every finite list of lattice vectors v_i, there exist a positive integer n, a vector u ∈ ℤ^ℓ, and a color c such that f(u + p_i(n)v_i) = c for every i.",
+     "note": "Section 2, Theorem 2.3 states: “for any vectors v_1, ..., v_k there exist n ∈ ℤ and u ∈ ℤ^ℓ so that u+p_i(n)v_i ... are all the same color.” The Lean proposition instead requires 0 < n. This silently excludes n = 0, even though p_i(0) = 0 makes the printed theorem trivially satisfiable with n = 0; preserving the printed statement would therefore require allowing every integer n.",
+     "pair_key": "bfa24286b9137e5ffe8b7e58a1a94475797d9b38d5be551eb4fb78d5f7008daf"
+    }
    }
   },
   "A10323.claim_2": {
