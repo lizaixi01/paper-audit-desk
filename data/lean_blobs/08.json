@@ -31900,7 +31900,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -52373,13 +52373,40 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
   "A10219.claim_9": {
    "original": "\\begin{theorem}\\cite{CR07}\n\\label{teo:rudelson2}\nLet $\\{\\delta_{ab}\\}$ be independent 0/1 Bernoulli variables with\n$\\P(\\delta_{ab} = 1) = p = \\frac{m}{n_1 n_2}$ and put $n = \\max(n_1,\nn_2)$. Suppose that $\\|\\PT(\\eab)\\|^2_F \\le 2\\mu_0 r/n$.\nSet\n\\[\nZ \\equiv p^{-1} \\|\\sum_{ab}\n(\\delta_{ab} -p)\\, \\PT(\\eab) \\otimes  \\PT(\\eab)\\| =\np^{-1} \\|\\PT \\PO \\PT - p \\PT\\|.\n\\]\n\\begin{enumerate}\n\\item There exists a constant $C'_R$ such that\n  \\begin{equation}\n    \\label{eq:ERudel}\n    \\E Z \\le C'_R \\, \\sqrt{\\frac{\\mu_0 \\, nr \\, \\log n}{m}}\n  \\end{equation}\nprovided that the right-hand side is smaller than 1.\n\\item Suppose $\\E Z \\le 1$. Then for each $\\lambda > 0$, we have\n  \\begin{equation}\n    \\label{eq:largeRudel}\n    \\P\\left(|Z - \\E Z| > \\lambda \\, \\sqrt{\\frac{\\mu_0 \\, nr \\,\\log n}{m}}\\right)\n    \\le 3 \\exp\\left(-\\gamma'_0 \\, \\min \\left\\{\\lambda^2 \\log n, \\lambda \\sqrt{\\frac{m \\log n}{\\mu_0\\, nr}}\\right\\}\\right)\n  \\end{equation}\nfor some positive constant $\\gamma'_0$.\n\\end{enumerate}\n\\end{theorem}",
    "plain": "任意满足逐坐标投影平方界的矩形标架。这里分母为最大边，期望条件分别为阈值<1 与期望≤1，λ>0。tensorDev 为中心化投影向量的张量和，Z 和期望按同一分布计算。两种算子范数逐样本相同，附均值界和含两支最小值的偏差尾界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "The source location is Theorem 4.2 and its proof in the Appendix (PDF p.46), together with the tangent-energy estimate used there. The Appendix says: “|…| ≤ p^{-1}‖P_T(e_ab)‖_F² ≤ 2 μ_0 r/(min(n_1,n_2) p) = 2 μ_0 n r/m (recall that n = max(n_1,n_2)).” The Lean proposition instead requires energy(P_T(e_ab)) ≤ 2ur/max(a,b), which is strictly stronger on rectangular matrices than the printed 2μ_0r/min(n_1,n_2) bound; the scale and tail formula otherwise have the right shape.",
+     "readback": "There exist positive constants C and γ such that for every rectangular dimension pair, rank, sample count, pair of orthonormal frames U and V defining rank-r subspaces, and positive u, if r is positive and at most both dimensions, the frames are orthonormal, 0 < m ≤ a·b, and every tangent-space projection of a coordinate matrix has squared Frobenius norm at most 2ur/max(a,b), then under Bernoulli sampling with p=m/(ab): (i) the normalized operator norm Z is equivalently given by the tensor expansion; (ii) when C·sqrt(u·max(a,b)·r·log(max(a,b))/m) < 1, its mean is bounded by C times that square root; and (iii) when its mean is at most 1, for every t>0 the probability that |Z−EZ| exceeds t times that square root is at most 3 exp(−γ·min(t² log n, t sqrt(m log n/(u n r)))).",
+     "at": "2026-12-31T23:44:31Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:44Z",
+      "verdict": "problem",
+      "readback": "There exist positive constants C_R′ and γ0′ such that for every positive rectangular dimension pair, rank r, sample count m, mu0>0, and rank-r symmetric idempotent projections PU and PV, with 0<m≤n1·n2, Bernoulli sampling probability p=m/(n1n2), and every coordinate tangent projection having squared Frobenius norm at most 2·mu0·r/max(n1,n2), the normalized residual operator Z has mean at most C_R′ times sqrt(mu0·max(n1,n2)·r·log n/m) whenever that square root times C_R′ is below 1; and whenever EZ≤1, for every λ>0 the probability of |Z−EZ|>λ times that square root is at most 3 exp(−γ0′·min(λ² log n, λ sqrt(m log n/(mu0 n r)))).",
+      "note": "This module is named claim_1, but its paper label is again Theorem 4.2 and is counted only once. Its Boolean-array Bernoulli model and rank-r projection-matrix formulation are otherwise equivalent readings of the Appendix proof, where the paper states “Since E Z ≤ 1” and uses “2 μ_0 r/(min(n_1,n_2) p) = 2 μ_0 n r/m”. However, it too imposes the coordinate energy bound with denominator max(n1,n2) rather than the printed min(n1,n2), excluding rectangular cases allowed by Theorem 4.2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -52407,7 +52434,7 @@
      "at": "2026-12-31T20:40:58Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
@@ -52629,7 +52656,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 23s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52665,7 +52692,7 @@
      "at": "2026-12-31T20:20:16Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "9562c56458eff0cd7d6a74acc5f75e29464cd0baaa600d0fa5e69bcbd0febab0",
@@ -52693,7 +52720,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 502 strong: error code: 502"
     ],
     "source_recovered": true
    }
@@ -52704,7 +52731,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52735,7 +52762,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "5604e0febb3784ded5b77b49f563d3588149d1b1ac22d1f55240704c5ad00485",
-     "at": "2026-12-31T19:10:46Z"
+     "at": "2026-12-31T23:11:18Z"
     },
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -52802,7 +52829,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52826,7 +52853,7 @@
      "at": "2026-12-31T21:32:19Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52860,11 +52887,11 @@
      "at": "2026-12-31T21:59:59Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "ff00b19e7de7b8305591e232157f9a60907516497910187cff9e0ed224f6e6f2",
-     "at": "2026-12-31T18:58:29Z"
+     "at": "2026-12-31T23:14:47Z"
     }
    }
   },
@@ -52902,7 +52929,7 @@
      "at": "2026-12-31T19:36:58Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52995,7 +53022,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53033,8 +53060,44 @@
      "at": "2026-12-31T21:17:13Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "3a7aae0a3eb3404d129fc4867d1c608efc2c3e468d20676d6a613b5e1a0baab1",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T12:48:41Z",
+      "verdict": "ok",
+      "readback": "Lean names the five experimental environments—Point-Circle, Ant-Circle, Humanoid-Circle, Point-Gather, and Ant-Gather—and defines their exact batch sizes, rollout specifications (including the range 50–65 for Point-Circle), maximum constraint values, optional failure-prediction horizons, optional predictor step counts and coefficients, and λ_C^GAE values. The proposition then asserts that there exists a parameter assignment to every listed algorithm/environment pair that equals this expected environment-specific row, so that the same row is assigned regardless of the algorithm.",
+      "note": "This matches the experiment-specific table on p. 17: every numerical entry, the 50–65 rollout interval, the three N/A entries for Point-Gather, and the λ_C^GAE values are preserved. It also records the immediately following printed sentence, “Note that these same parameters were used for all algorithms,” by requiring a single uniform assignment across all named algorithms and environments.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Lean hard-codes an ordered five-entry list of six-tuples consisting of a batch size, two rollout-length natural numbers, a real maximum constraint value, an optional triple (failure-prediction horizon, predictor SGD steps, predictor coefficient), and a real λ_C^GAE. It asserts that every tuple in that list satisfies an equivalence between the optional triple being absent and d = 0.1, biconditionals linking λ_C^GAE = 1 to z ≤ 65 and λ_C^GAE = 0.5 to 500 ≤ z, and, whenever the optional triple is present, that its coefficient is 0.01 for d = 0.2 and 1 otherwise.",
+     "note": "The printed table on p. 17 is followed by “Note that these same parameters were used for all algorithms.” The Lean list reproduces the five rows and their numerical values, including the 50–65 rollout range and the N/A entries, and the stated predicates hold on those rows; however, the proposition quantifies only over tuples in that list and never represents the claim that the values apply uniformly to every algorithm. Thus it omits part of the printed parameter statement.",
+     "pair_key": "3a7aae0a3eb3404d129fc4867d1c608efc2c3e468d20676d6a613b5e1a0baab1"
+    }
    }
   },
   "A10265.claim_1": {
@@ -53140,7 +53203,7 @@
      "at": "2026-12-31T20:06:19Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53164,7 +53227,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53209,6 +53272,47 @@
   "A10265.claim_66": {
    "original": "Hence the difference is \\beq t_\\infty-t_3 = \\frac{cs}{u_0}-\\frac{cs}{u_f} \\approx \\frac{cs}{\\epsilon} \\eeq where the final approximation is for $u_0=\\epsilon,u_f=s-\\epsilon$, and $\\epsilon$ small. Thus very deep networks incur only a finite delay relative to shallow networks.",
    "plain": "所有正 c、s 及合法截止区间。0<x<y<s，另取 x=ε、y=s−ε，ε 从右趋零。深层极限时间减三层时间。差为 cs/x−cs/y，与 cs/ε 的比值趋 1。固定截止的有限延迟不等于令截止趋零后保持有界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "The paper gives 't∞ − t₃ = cs/u₀ − cs/u_f ≈ cs/ε' for u₀ = ε and u_f = s−ε. The Lean identity and the ratio-to-one limit rigorously represent the printed equality and small-ε approximation, with all logarithms applied to positive ratios.",
+     "readback": "For every positive c and s, whenever 0 < x < y < s the difference between the displayed infinite-depth expression and three-layer expression equals c s/x − c s/y; moreover, substituting x = ε and y = s−ε makes the difference divided by c s/ε tend to 1 as ε tends to 0 from above.",
+     "at": "2026-12-31T23:07:24Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-30T09:04:16Z",
+      "verdict": "ok",
+      "readback": "For all positive c, s, u₀, u_f with u₀ < u_f < s, t_inf − t_3 = c s/u₀ − c s/u_f; and for every positive c and s, the ratio of that difference at (ε, s−ε) to c s/ε converges to 1 as ε approaches zero from the right.",
+      "note": "This is the same printed delay identity and small-cutoff expansion as translated in claim_66. The parameter names u₀ and u_f match the paper, positivity prevents logarithm and division-at-zero issues, and the limiting statement matches the paper's approximation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T23:07:24Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_66",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53374,9 +53478,23 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "e2c8c593e968c22c49a55e3e4637d8910e24cee40ecb1bfa5ad97756b0d6bdd5",
+     "at": "2026-12-31T23:31:47Z"
+    },
+    "lsp_stuck": {
+     "key": "b358bffb7f81e3ff81b65d88052c2f80bf908bf99fe467319ae1146e178ec107",
+     "at": "2026-12-31T23:31:47Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53899,7 +54017,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53909,7 +54027,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53919,7 +54037,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53929,7 +54047,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53939,7 +54057,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53979,7 +54097,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54027,7 +54145,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54051,7 +54169,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54075,7 +54193,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
