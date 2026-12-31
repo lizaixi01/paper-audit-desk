@@ -17343,7 +17343,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -55134,7 +55134,7 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "mcp_stuck": {
      "key": "e437491a0c892d70f779b791cbc5c63e9f65f6bf458f14a97bffb0c110523be9",
      "at": "2026-12-31T15:46:08Z"
@@ -55144,7 +55144,8 @@
      "at": "2026-12-31T15:46:07Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "unexpected identifier; expected command",
+     "Unknown identifier `solutionProof`"
     ]
    }
   },
@@ -55182,7 +55183,7 @@
      "at": "2026-12-31T14:56:17Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55242,7 +55243,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55266,7 +55267,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55873,6 +55874,21 @@
      "readback": "The Lean proposition quantifies over measurable feature and response spaces, a probability measure μ on X×Y, sample size n, a finite index set of size N, predictors T_j, real-valued risks R_μ(T_j), a level α, a parameter δ∈[0,1], a measurable map p from n i.i.d. calibration samples to [0,1]^N, and a test rule A. It assumes that for every index j whose risk is strictly greater than α, P(p_j≤u)≤u for all u∈[0,1], and that A is either strongly FWER-controlling for every probability law or FWER-controlling at the actual law of p. It concludes that A(p) contains only indices of risk at most α with probability at least 1−δ, with the supremum over an empty selected set equal to −∞, equivalently that the probability of selecting a bad index is at most δ, and additionally that every measurable, possibly partial, data-dependent selector from the selected set yields an (α,δ)-risk-controlling prediction.",
      "note": "第二版与原文有出入，需复查两版。Theorem 1 (`thm:master-multiple-testing`) says: “Suppose p_j has a distribution stochastically dominating the uniform distribution for all j under H_j. Let A be an FWER-controlling algorithm at level δ.” Although the strict α<R_j null and R_j≤α rejection direction are right, `Pr` is an unconstrained set function with no probability or measurability requirements, and p and q may take arbitrary real values rather than values in [0,1]. Moreover, the assumption on A is strengthened from controlling the actual p-vector law to controlling every q on the same Ω that has valid null tails, so the quantifier range is not that of the printed theorem. The finite-index `∀ j` formulation does correctly represent the supremum bound, including the empty selection case.",
      "pair_key": "1e211735cda4e9ad65be05b6ee12710bc61bbc6dcf570b932bc6666b7671ffb5"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "0fced2687ad42ef79269a76d7179e4bfede9dcfe11f229882ff0fc0a8318b435",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The first assumes `(StrongFWER A δ ∨ FWERAtLaw ((Measure.pi fun _ : Fin n => μ).map p) A {j | α < risk μ (T j)} δ)` for the actual law of `p` and concludes `RiskControl ...`, including `worstRisk ... ≤ α` and the arbitrary measurable/optional selection clauses. The second instead hypothesises `forall q : Omega -> Fin N -> Real, (forall j, alpha < risk j -> forall u, ... Pr {omega | q omega j <= u} <= u) -> Pr {omega | A (q omega) ⊆ {j | risk j <= alpha}} >= 1 - delta` and concludes only `Pr {omega | forall j, j ∈ A (p omega) -> risk j <= alpha} >= 1 - delta`; it also lets `p`, `q`, and `A` range over all `Real` vectors rather than the printed `[0,1]^N`, and uses an arbitrary `Pr : Set Omega -> Real` instead of the i.i.d. probability-measure law.",
+      "why": "The printed theorem acts on the stated `p_j` under `H_j` and says `Let A be an FWER-controlling algorithm at level δ`, then `P (sup_{λ∈Λhat}{R(λ)} ≤ α) ≥ 1−δ`, with `A : [0,1]^N → 2^{...}` and calibration data described as i.i.d.; the first keeps those p-value bounds, the actual probability law, the strict `R>α` null set, and the empty-supremum convention, whereas the second silently adds a universal quantification over every real-valued `q` under an arbitrary `Pr` and does not constrain `A` to `[0,1]^N`.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },

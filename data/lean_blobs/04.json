@@ -53812,6 +53812,20 @@
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "cda7ffb20ff842d697f69af1098e5508bdfd4e23a1841c2ef1922588873e4b37",
+     "at": "2026-12-31T16:04:51Z"
+    },
+    "lsp_stuck": {
+     "key": "d375ad5cfbdc4f69e28739ac0ebb8e1919ecd7a63e68752d77b78b18238a1ea8",
+     "at": "2026-12-31T16:04:51Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10232.claim_20": {
@@ -53834,7 +53848,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -54005,7 +54019,7 @@
      "at": "2026-12-31T15:46:06Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54029,7 +54043,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54053,7 +54067,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54115,7 +54129,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54177,7 +54191,7 @@
      "at": "2026-12-31T14:29:52Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -54243,7 +54257,7 @@
      "at": "2026-12-31T14:58:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54537,6 +54551,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "b02365f07ab60f876676f3961e290c9dfb9dd27db1ab4eb040d651ae7b08f954"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "03a5410da1349e77115cb0e251b804c9716a6db9672caf935022a966494582ef",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A10780.claim_1 concludes `(forced n k r d ↔ d < r + 3 ∨ r = 1) ∧ (2 ≤ r → r + 3 ≤ d → badExample n k r d)`, while Audit.A10780s1.claim_1 concludes `r < d + 3` from its universal canonicality implication. The first therefore uses the reversed inequality `d < r+3` (whose failure is `r+3 ≤ d`) and also adds an `r = 1` exception and a badExample clause; the second uses `r < d+3` and states only the necessity implication.",
+      "why": "The printed sentence says “We also show that the condition $r < d+3$ is in fact necessary for such a strong statement to hold.” The second statement concludes exactly `r < d + 3`; the first silently replaces it by the nearby `d < r+3` and an unprinted `r = 1` exception, so it repairs rather than preserves the printed condition.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10883.claim_5": {
@@ -54921,6 +54950,9 @@
   },
   "A10236s52.claim_1": {
    "original": "We could directly use $w_1,\\ w_2$ and $w_3$ as the input variables in a linear regression model, but a better way of model selection in this case is to use less correlated predictors such as $(w_1, w_2-w_1, w_3-w_2)^T$, which is a linear transformation of $(w_1, w_2, w_3)^T$ that specifies the changes of the weights instead of the weights themselves."
+  },
+  "A10246s22.claim_1": {
+   "original": "In our experiments, where we only have one constraint, we recover by proposing an update to purely decrease the constraint value: \\begin{equation} \\theta^* = \\theta_k - \\sqrt{\\frac{2\\delta}{b^T H^{-1} b}} H^{-1} b. \\label{infeasibleproposal} \\end{equation}"
   }
  }
 }
