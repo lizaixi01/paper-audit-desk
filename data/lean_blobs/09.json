@@ -22869,7 +22869,7 @@
      "at": "2026-12-31T06:21:50Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "lsp_stuck": {
      "key": "3c61002a34b14c996e01d06289007846f9542a6377907143ebfe0003f09db1f1",
@@ -22983,7 +22983,7 @@
      "at": "2026-12-31T09:45:31Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -23093,7 +23093,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "61068f7ba128a5d5eea1fb320a14ad449aa191c97ed172767829c5796ff718bd",
@@ -34429,7 +34429,7 @@
      "at": "2026-12-31T09:45:24Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ],
     "lsp_stuck": {
      "key": "1c47b977675ea7fb23827d00c0225213899761d42aa428da156c7f07995f5e45",
@@ -52986,7 +52986,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ],
     "mcp_stuck": {
      "key": "8e73c7d832a23156f3ca6bf6da03b5cf120998dfa44589f2fd4d6b77a656194a",
@@ -54384,6 +54384,24 @@
     "issue": 11400,
     "at": "2026-12-31T07:45:06Z",
     "module": "Audit.A11400",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A11415.claim_1": {
+   "original": "\\begin{theorem}\\label{thm:adaptive_norms}\nLet $\\Fs \\subseteq \\R^n$ be a closed, bounded convex set with $0 \\in\n\\Fs$.  Let $Q_1 \\in \\Snpp$, and $Q_2, \\dots, Q_T \\in \\Snp$.  Define $r_t(x) = \\frac 1 2\n\\norm {Q^{\\frac 1 2}_t (x -\n\\xt)}^2_2$, and $A_t = (Q_{1:t})^{\\frac 1 2}$.  Let $f_t$ be a sequence\nof loss functions, with $g_t \\in \\partial f_t(x_t)$ a sub-gradient of\n$f_t$ at $x_t$.  Then, the \\FTPRL algorithm that that faces loss\nfunctions $f$, plays $x_1 = 0$, and uses the update of\nEquation~\\eqref{eq:linearquadopt} thereafter, has a regret bound\n\\[ \\Regret \\leq r_{1:T}(\\xs) + \\sum_{t=1}^T \\norm{A_t^{-1} g_t}^2\\]\nwhere\n$\\xs = \\argmin_{x \\in \\Fs} f_{1:T}(x)$ is the post-hoc optimal feasible point.\n\\end{theorem}",
+   "plain": "给定正轮数 T、含 0 的闭有界凸集 F⊆ℝⁿ、首轮正定与其后半正定的实对称矩阵 Qₜ。每轮有凸损失 fₜ 和 gₜ∈∂fₜ(xₜ)。从 x₁=0 开始，按第 353–356 行在 F 上极小化累计线性损失与近端二次项之和。设 rₜ(u)=½‖Qₜ^{1/2}(u−xₜ)‖₂²，Aₜ=(∑ₛ≤ₜ Qₛ)^{1/2}。对每个实际达到累计原损失最小值的 u，有 ∑ₜfₜ(xₜ)−∑ₜfₜ(u)≤∑ₜrₜ(u)+∑ₜ‖Aₜ⁻¹gₜ‖₂²。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11415,
+    "at": "2026-12-31T09:52:03Z",
+    "module": "Audit.A11415",
     "name": "prove_claim_1",
     "agent": {
      "model": "gpt-6",
