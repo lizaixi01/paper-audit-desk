@@ -51179,6 +51179,47 @@
   "A10236.claim_32": {
    "original": "When there are more predictors than observations, it is well known that the least squares estimator $\\hbbeta_{\\text{LS}}=\\left(\\bX\\t\\bX\\right)^{+}\\bX\\t\\by$ is noisy, where $\\left(\\bX\\t\\bX\\right)^{+}$ denotes the Moore-Penrose generalized inverse of $\\bX\\t\\bX$. We therefore consider the ridge … \\end{equation} where $\\lambda >0$ is a regularization parameter. It is obvious that \\begin{equation} \\label{118} \\bomega^{\\lambda }\\rightarrow\\hbbeta_{\\text{LS}}\\quad \\text{as } \\lambda \\rightarrow0, \\end{equation}",
    "plain": "任意 p>n 的实设计与响应，任意满足四个 Penrose 等式的 B。岭参数从正侧趋零，不要求 Gram 可逆。取 (XᵀX+tI)⁻¹Xᵀy，B 对应 Gram 的广义逆。极限为 BXᵀy。保留秩亏情形，不能将 t=0 直接代入普通逆。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "Equation (6) says “ω^λ → β̂_LS as λ → 0” with λ > 0 and β̂_LS defined using the Moore–Penrose inverse of XᵀX. The Lean statement uses one-sided convergence from positive parameters and the standard four Moore–Penrose identities, so it matches the printed claim.",
+     "readback": "Whenever n < p, for any n-by-p design matrix X and response y, and for any matrix B satisfying all four Moore–Penrose equations for XᵀX, the ridge coefficient vector converges as the positive regularization parameter tends to zero to B times Xᵀy.",
+     "at": "2026-12-31T15:17:05Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "For positive n and n < p, every Lebesgue/regression design matrix X and response y satisfy that the ridge coefficient vector converges from positive regularization values toward zero to the vector obtained by applying a Moore–Penrose inverse of XᵀX to Xᵀy.",
+      "note": "Equation (6) is “ω^λ → β̂_LS as λ → 0,” with β̂_LS defined by the Moore–Penrose inverse (PDF p. 7). The Lean translation additionally retains 0 < n and uses one-sided positive convergence, both consistent with the paper's sample-size and λ > 0 setup.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T15:17:05Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_32",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

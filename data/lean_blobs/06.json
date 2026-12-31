@@ -55433,6 +55433,47 @@
   "A10236.claim_33": {
    "original": "and the scaled ridge regression estimator tends to the componentwise regression estimator: \\begin{equation} \\label{096} \\lambda \\bomega^{\\lambda }\\rightarrow\\bomega\\quad \\text{as } \\lambda \\rightarrow\\infty.",
    "plain": "任意 p>n 的实设计、响应和趋正无穷的参数。不取未缩放估计的极限。将 t 倍岭解写成 (I+t⁻¹XᵀX)⁻¹Xᵀy。极限为 (2) 的分数向量。用单位矩阵处逆的连续性，对大 t 检验可逆。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "Equation (7) is “λω^λ → ω as λ → ∞” (PDF p. 7), where ω = Xᵀy. The Lean version uses atTop convergence and hence only behavior for sufficiently large positive λ matters, exactly as in the paper.",
+     "readback": "Whenever n < p, for every design matrix X and response y, multiplying the ridge coefficient vector by the regularization parameter and letting that parameter tend to positive infinity converges to the componentwise regression vector Xᵀy.",
+     "at": "2026-12-31T15:17:05Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "For every design matrix and response, as positive regularization parameters tend to infinity, the parameter times the ridge coefficient vector converges to the componentwise score vector Xᵀy.",
+      "note": "The printed equation is “λω^λ → ω as λ → ∞,” with ω = Xᵀy (PDF p. 7). The Lean filter explicitly combines λ → +∞ with λ > 0, matching the domain of the ridge estimator; omitting the contextual n < p restriction does not change this algebraic limit.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T15:17:05Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55461,6 +55502,47 @@
   "A10236.claim_34": {
    "original": "the variance in the estimation.  Note that the ranking of the absolute components of $\\bomega^{\\lambda }$ is the same as that of $\\lambda \\bomega^{\\lambda }$.  In light of (\\ref{096}) the componentwise regression estimator is a specific case of the ridge regression",
    "plain": "任意设计、响应及有限正参数 t。允许并列。比较岭系数绝对值与 t 倍系数绝对值。二者全序比较相同。没有主张两种不同 t 的岭解同序。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states: “the ranking of the absolute components of ω^λ is the same as that of λω^λ” (PDF p. 7). The Lean `sameRanking` relation captures ties as well as strict order, and positivity of λ is retained.",
+     "readback": "For every design matrix, response, and positive regularization parameter, the weak order of the absolute coordinates of the ridge coefficient vector is identical to that of the same vector multiplied by the positive parameter.",
+     "at": "2026-12-31T15:17:05Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "For every positive ridge parameter and every design and response, the weak absolute-coordinate ranking of the ridge coefficient vector is the same as that of the vector after multiplying all coordinates by the parameter.",
+      "note": "The paper says “the ranking of the absolute components of ω^λ is the same as that of λω^λ” (PDF p. 7). This translation keeps λ > 0 and compares all pairs by non-strict absolute-value order, so ties and strict rankings are both preserved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2026-12-31T15:17:05Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_34",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
