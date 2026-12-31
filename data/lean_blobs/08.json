@@ -53610,6 +53610,47 @@
   "A10859.claim_1": {
    "original": "\\begin{theorem}[Explicit upper and lower bounds]\\label{thm:approach_1}\n\\label{thm:cvx_bnd}\nGiven an $m$-layer {\\rm ReLU} neural network function $f : \\R^{n_0} \\rightarrow \\R^{n_m}$, there exists two explicit functions $f^L : \\R^{n_0} \\rightarrow \\R^{n_m}$ and $f^U :\\R^{n_0} \\rightarrow \\R^{n_m}$ (see Definition~\\ref{def:f_L_f_U}) such that $\\forall j \\in [n_m], \\; f_{j}^{L}(\\x) \\leq f_{j}(\\x) \\leq f_{j}^{U}(\\x), \\; \\forall \\x \\in B_p(\\xo,\\epsilon)$. \n\\end{theorem}",
    "plain": "对任意有限层 ReLU 网络和给定闭 ℓₚ 球，先证明各隐藏层有预激活区间，再对每一组有效区间证明定义 3.4 的两个显式函数同时逐坐标夹住球内输出。第 1787 行在两端皆为零时有两个稳定分类，定义 3.3 的两种对角取值均允许。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10859,
+     "verdict": "ok",
+     "note": "Theorem 3.5 in `_theory_part1cvxbnd.tex` states: `Given an m-layer ReLU neural network function ... there exists two explicit functions ... such that ∀ j ∈ [n_m], f_j^L(x) ≤ f_j(x) ≤ f_j^U(x), ∀ x ∈ B_p(x_0,ε).` The Lean variables h and n(h+1) correspond to the paper's m-1 hidden layers and m-th output layer, while `rlValid` supplies exactly the pre-ReLU bounds on which Definition 3.3 depends. The uncertain, positive, and negative intervals use the prescribed slope u/(u-l), 1, and 0; at the overlapping l=u=0 boundary the extra Boolean leaves both printed possibilities open rather than silently correcting the paper. No substantive difference from Theorem 3.5 was found.",
+     "readback": "For every sequence of layer widths, every finite ReLU network with affine output layer, every natural number h representing the number of hidden layers (so the output is at index h+1), every extended-real exponent p with p≥1, every centre c and every ε≥0, there exists a box of valid layerwise preactivation bounds on the ℓp ball, and for every such valid bound box the Lean construction backpropagates diagonal activation slopes and lower/upper shift terms to obtain explicit lower and upper output functions; these sandwich every output coordinate of the network at every point of the ℓp ball.",
+     "at": "2026-12-31T15:35:12Z",
+     "pair": {
+      "issue": 10863,
+      "at": "2026-12-29T16:25:51Z",
+      "verdict": "ok",
+      "readback": "For every h, every layer-width sequence with all dimensions through the output positive, every network weights and biases, every pair of hidden-layer lower/upper preactivation-bound functions, every finite exponent p≥1 or p=infinity, centre x0 and ε≥0, if those bounds contain every hidden preactivation throughout the corresponding ℓp ball, then there exist diagonal coefficients D (D at the input is 1, and each hidden coefficient is either u/(u-l), 1, or 0 according to the interval), matrices A defined from the output layer backwards as A^(m)=W^(m)D^(m) and recursively, and explicit fL and fU of the paper's affine-plus-bias form; these functions coordinatewise sandwich the network output over the whole ball.",
+      "note": "The source is again Theorem 3.5 together with Definitions 3.3 and 3.4 in `_theory_part1cvxbnd.tex`. The finite-p ball condition `∑ |x_a-x0_a|^p ≤ ε^p` is equivalent to the paper's norm-ball condition because p≥1 and ε≥0, and `none` represents the p=infinity coordinatewise ball. The recurrence for A, the identity on D^(0), the three interval cases, and the shifts l only when the relevant A entry has the required strict sign match Definition 3.3. Requiring positive layer dimensions and treating the l=u=0 overlap nondeterministically do not alter the printed theorem.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10859,
+    "at": "2026-12-31T15:35:12Z",
+    "module": "Audit.A10859",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

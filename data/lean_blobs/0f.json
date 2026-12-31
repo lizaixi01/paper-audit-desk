@@ -54995,6 +54995,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "cf0265d593e952f7256942149647257b9a1ee9aa06caef2e44f2303783ba9829",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T14:21:22Z",
+      "verdict": "ok",
+      "readback": "Using the exact reported rational medians from Table 1 for both p = 1000 and p = 20000, this proposition says that SIS-SCAD has strictly smaller reported selected-model size and estimation error than every other reported method, that SIS-DS-SCAD has strictly smaller error than SIS-DS-AdaLasso in both reported rows, and that SIS-DS has strictly smaller error than direct DS wherever both are reported. Unreported DS and Lasso entries at p = 20000 are treated as unavailable.",
+      "note": "The claim faithfully represents the PDF p. 16 sentence “Among all methods, SIS-SCAD performs the best and generates much smaller and more accurate models,” together with the stated superiority of SCAD estimates over adaptive Lasso and the improvement of SIS-DS over DS. The exact Table 1 values are retained, including 62.5, 60.5, and the missing entries marked “---”. The conditional `none` branches merely ensure that no comparison is invented for unreported values.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "This proposition compares the Table 1 medians for Simulation I at both p = 1000 and p = 20000: the reported median size and error of SIS-SCAD must be strictly smaller than those of every reported competing method, SIS-DS-SCAD's error must be smaller than SIS-DS-AdaLasso's error, and, where direct DS is reported for p = 1000, SIS-DS's error must be smaller than DS's. Missing DS and Lasso entries at p = 20000 are ignored. The stored sizes are all doubled, but only strict ordering is asserted.",
+     "note": "The source sentence at PDF p. 16 says, “Among all methods, SIS-SCAD performs the best and generates much smaller and more accurate models,” and also says that SCAD gives more accurate estimates than adaptive Lasso and that SIS followed by DS improves on DS alone. All strict comparisons encoded here agree with Table 1, including the unavailable p = 20000 DS and Lasso entries. Doubling the selected-size numbers preserves every asserted inequality and introduces no additional numerical equality.",
+     "pair_key": "cf0265d593e952f7256942149647257b9a1ee9aa06caef2e44f2303783ba9829"
+    }
    }
   },
   "A10236.claim_57": {
@@ -55057,6 +55093,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "3bf19e0ff2dd9c65b47632995e834fbb7bfb7af83fae5bd19fe28f0574998582",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T14:45:00Z",
+      "verdict": "problem",
+      "readback": "For every sequence n_i tending to infinity, sequences p_i and k_i, and δ_i ∈ (0,1) satisfying n_i < p_i, log p_i = O(n_i^ξ) for 0 < ξ < 1 - 2κ, and with k_i the first integer such that floor(δ_i^{k_i} p_i) < n_i, there must eventually be positive constants C1 and C2 such that k_i ≤ C1 log(p_i)/log n_i and k_i ≤ C2 n_i^ξ.",
+      "note": "The printed sentence “This implies that k = O(log p / log n) = O(n^ξ)” is made after imposing the Theorem 3 context, including the conditions on δ and θ, notably δ n^θ → ∞ for some θ < 1 - 2κ - τ and the Theorem 2 condition δ n^{1-2κ-τ} → ∞. This translation omits every requirement on the rate of δ (and omits τ and θ entirely), so it asserts the iteration bound for arbitrary shrinking factors δ_i ∈ (0,1). That is a strictly stronger statement than the printed consequence in its stated asymptotic setting.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every sequence p_n, shrinking factors δ_n and real parameters ξ, κ, τ, θ satisfying, eventually, p_n > n and 0 < δ_n < 1, together with κ, τ ≥ 0, 2κ + τ < 1, 0 < ξ < 1 - 2κ, θ < 1 - 2κ - τ, logarithmic growth log p_n = O(n^ξ), and both δ_n n^{1-2κ-τ} → ∞ and δ_n n^θ → ∞, there are positive constants C and D such that eventually there is a positive integer k which is the first index for which floor(δ_n^k p_n) < n, while floor(δ_n^{k-1} p_n) ≥ n, and k ≤ C log(p_n)/log n; moreover log(p_n)/log n ≤ D n^ξ.",
+     "note": "第二版与原文有出入，需复查两版。The printed sentence “This implies that k = O(log p / log n) = O(n^ξ)” is made after imposing the Theorem 3 context, including the conditions on δ and θ, notably δ n^θ → ∞ for some θ < 1 - 2κ - τ and the Theorem 2 condition δ n^{1-2κ-τ} → ∞. This translation omits every requirement on the rate of δ (and omits τ and θ entirely), so it asserts the iteration bound for arbitrary shrinking factors δ_i ∈ (0,1). That is a strictly stronger statement than the printed consequence in its stated asymptotic setting.",
+     "pair_key": "3bf19e0ff2dd9c65b47632995e834fbb7bfb7af83fae5bd19fe28f0574998582"
+    }
    }
   },
   "A10236.claim_74": {
@@ -55297,6 +55369,43 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_first": {
+    "key": "67f58bc3aa99dc72c638f1575b2ae519a39e965e46073df397a7c60bcc27558d",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10854,
+      "at": "2026-12-29T15:47:45Z",
+      "verdict": "ok",
+      "readback": "Using the same one-based OGD setup as the preceding theorem, if in addition G>0 and ‖g_j(x)‖≤G for every j=1,…,T and x∈X, then ∑_{j=1}^T f_j(x_j)−∑_{j=1}^T f_j(u_j) is no greater than G times the K₁ coefficient times the variation ∑_{j=2}^T ‖u_j−u_{j−1}‖, plus G K₂ where K₂=1/(1−ρ).",
+      "note": "Although the Lean declaration in this module is internally named claim_1, its mathematical content corresponds to Section 2, Corollary 1 (final_result), and equation (col_claim). It retains the theorem hypotheses, adds the positive uniform gradient bound G exactly as in Assumption 3, and states the printed dynamic-regret bound G K₁∑_{t=2}^T‖u_t−u_{t−1}‖+G K₂. Its one-based indices and explicit ρ conditions agree with the paper’s definitions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Under all the hypotheses of the preceding OGD theorem, together with a positive constant G and the pointwise bound ‖g_t(x)‖≤G for every time step and every x in X, the difference between the sum of losses f_t(x_t) over t=1,…,T and the sum of the optimal losses f_t(u_t) is at most G times the K₁ coefficient times the total variation of u, plus G times the K₂ coefficient 1/(1−ρ).",
+     "note": "Section 2, Corollary 1 (final_result), states: “Adopt the same definitions and hypothesis of Theorem 1 and further assume that the gradient norms … are upper bounded by the constant G … Then, the dynamic regret … is bounded above by” equation (col_claim), namely G K₁∑_{t=2}^T ‖x_t*−x_{t−1}*‖+G K₂. The Lean statement keeps the positive bound G, applies it at every x∈X and every time, identifies u_t as the minimizer of f_t, and uses the same dynamic-regret difference and coefficients. No strictness, range, or constant differs from the printed corollary."
+    },
+    "provider": "strong",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10219s54.claim_1": {

@@ -52347,6 +52347,43 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_first": {
+    "key": "4e2f5ea6905aba0433da5477ff4fb398ed4132090fb6281656d1b3512d56fb42",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10852,
+      "at": "2026-12-29T15:41:42Z",
+      "verdict": "ok",
+      "readback": "For a positive horizon T and one-based sequence indices, if X is convex, x_1∈X, μ>0, 0≤L≤γ, 0<h≤1, and at every j=1,…,T the functions f_j are strongly convex with parameter μ and gradients g_j are L-Lipschitz on X, u_j minimizes f_j, aux_j is the nearest point projection of x_j−(1/γ)g_j(x_j), and x_{j+1}=x_j+h(aux_j−x_j), then for any nonnegative ρ<1 satisfying ρ²=1−hμ/γ, the cumulative error ∑_{j=1}^T ‖x_j−u_j‖ is bounded by ((‖x_1−u_1‖−ρ‖x_T−u_T‖)/(1−ρ))∑_{j=2}^T ‖u_j−u_{j−1}‖ + 1/(1−ρ).",
+      "note": "This independently indexed translation targets the same sentence in Section 2, Theorem 1 (thm_OGD), and equation (lin_convg_claim2)/(C_defs). Its explicit assumptions 0≤ρ<1 and ρ²=1−hμ/γ determine exactly the paper’s nonnegative square-root definition of ρ, and its one-based sums over {1,…,T} and {2,…,T} align directly with the printed indices. It also keeps the OGD projection, step-size bounds, γ≥L, strong convexity and Lipschitz hypotheses.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every real finite-dimensional inner-product space E, positive horizon T, convex set X, functions f_t with gradients g_t, OGD sequences x, optimal sequence u and auxiliary projection sequence z, if x is initialized in X; μ>0, 0≤L≤γ, 0<h≤1, and 1−hμ/γ≥0; and for each time step the functions are μ-strongly convex on X, their gradients are L-Lipschitz on X, u_t minimizes f_t on X, z_t is the nearest point projection of x_t−(1/γ)g_t(x_t), and x_{t+1}=x_t+h(z_t−x_t), then with ρ=sqrt(1−hμ/γ), the sum over t=1,…,T of ‖x_t−u_t‖ is at most ((‖x_1−u_1‖−ρ‖x_T−u_T‖)/(1−ρ)) times the variation of u from t=2 to T, plus 1/(1−ρ).",
+     "note": "Section 2, Theorem 1 (thm_OGD), states: “If Assumptions 1 and 2 hold, then … ∑_{t=1}^T ‖x_t−x_t*‖ ≤ K₁ ∑_{t=2}^T ‖x_t*−x_{t−1}*‖ + K₂,” with K₁ and K₂ in equation (C_defs). The Lean zero-based indices map x 0 and u 0 to paper x₁ and x₁*, while x (T−1) and u (T−1) map to x_T and x_T*; its variation sum and both constants match the printed formulas. The hypotheses h∈(0,1], γ≥L, strong convexity and gradient Lipschitz continuity are all present, and the denominator cannot vanish because h, μ, γ>0 and 1−hμ/γ≥0 imply 0≤ρ<1."
+    },
+    "provider": "strong",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A3728s36.claim_1": {
@@ -52778,6 +52815,33 @@
   "A11129.claim_1": {
    "original": "\\begin{lemma}\\label{lemma:holecount} For every positive $\\alpha_0$ and $\\beta$, there exists a positive constant $\\eps$ such that the following holds. Let $\\Gt \\subseteq K_{n,n}$ be such that there exist subsets $A \\subseteq V_1(\\Gt)$ and $B \\subseteq V_2(\\Gt)$ with \\[ \\min\\{ |A|,|B|\\} \\ge \\alpha n \\quad \\text{and} \\quad d_G(A,B) < \\delta(\\alpha) \\] for some $\\alpha \\in [\\alpha_0,1]$, and let $S \\subseteq \\Gt$. Then, for every $m$ with $|S|/\\eps \\le m \\le n^2$, there are at most \\[ \\beta^{m} \\binom{n^2}{m - |S|} \\] subgraphs of $\\Gt$ that belong to $\\G(K_2,n,m,m/n^2,\\eps)$ and contain $S$. \\end{lemma}",
    "plain": "若一个二分图中存在两侧均足够大却密度很小的一对点集，则包含指定边集的 m 边稀疏正则子图很少。计数按固定顶点标号，抽取点集大小不要求 αn 为整数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11129,
+     "verdict": "problem",
+     "note": "Section 9, Lemma 9.2 says: “Then, for every m with |S|/ε ≤ m ≤ n², there are at most β^m binom(n², m−|S|) subgraphs of G̃ that belong to G(K₂,n,m,m/n²,ε) and contain S.” The first Lean translation uses natural-number subtraction in m − S.card, so when |S| > m it evaluates the lower binomial index as 0 instead of preserving the paper's binomial expression; it also allows n = 0, where the hole density and regularity comparisons divide 0 by 0 and Lean returns the junk value 0. These edge cases do not create a counterexample to the extremal inequality, but they are Lean default-value artifacts rather than faithful evaluations, so junk_values fails.",
+     "readback": "For all positive reals α₀ and β there is a positive real ε such that, for every natural n, every bipartite graph T on two copies of Fin n, and every α ∈ [α₀,1] and subsets A,B with |A|,|B| ≥ αn and d_T(A,B) < (4e)^{-1}(β/2)^{2/α²}, every S ⊆ T and every natural m satisfying |S|/ε ≤ m and m ≤ n² satisfy that the number of m-edge subgraphs G ⊆ T containing S and satisfying the ε,p-regularity condition with p = m/n² is at most β^m times Nat.choose(n², m−|S|), where natural subtraction truncates negative results to zero.",
+     "at": "2026-12-31T15:35:12Z",
+     "pair": {
+      "issue": 11174,
+      "at": "2026-12-30T05:36:40Z",
+      "verdict": "ok",
+      "readback": "For all positive reals α₀ and β there is a positive real ε such that for every n > 0, every bipartite host graph on two copies of Fin n having some α ∈ [α₀,1] and nonempty subsets A,B of size at least αn with d_host(A,B) below (4e)^{-1}(β/2)^{2/α²}, every S contained in the host and every natural m with |S|/ε ≤ m ≤ n², the number of m-edge subgraphs G of the host that contain S and are (ε, m/n²)-regular—meaning every sufficiently large bipartite subgraph differs from the host's global density by at most ε times m/n²—is at most β^m binom(n², m−|S|), with the binomial taken as zero when |S| > m.",
+      "note": "This matches Section 9, Lemma 9.2, including the hole condition d_G(A,B) < δ(α), the requirement that the counted subgraphs contain S, and the bound β^m binom(n²,m−|S|). Its regularity predicate compares a subrectangle density with the graph's actual global density as in the paper's definition of (ε,p)-regularity; on graphs with m edges this global density is m/n². Restricting to n > 0 and guarding the binomial when |S| > m avoid Lean's division-by-zero and truncated-subtraction junk values.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",

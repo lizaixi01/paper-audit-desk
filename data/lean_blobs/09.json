@@ -54114,6 +54114,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "879c28bbac635178d1ad18651614ce247cd4b17607a5f16671c3a5f178157031",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10323,
+      "at": "2026-12-31T14:45:01Z",
+      "verdict": "problem",
+      "readback": "For all natural numbers g and h satisfying g < 2h, the Lean asserts equality between the number M(g,h) of strongly descended numerical semigroups of genus g and efficacy h and the number with genus 2g−2h+1 and efficacy g−h+1, where M is declared to be zero whenever either integer argument is negative and otherwise counts numerical semigroups using the direct set-theoretic definitions.",
+      "note": "The printed statement is “|M(g, h)| = |M(2g - 2h + 1, g - h + 1)| whenever g < 2h.” The Lean retains all natural g,h with g < 2h, but unlike the paper it assigns M(a,b)=0 for negative a or b; the paper states no such extension and writes expressions such as M(-1,0). This is substantive: for g=1, h=2, the semigroup with sole gap {1} is strongly descended and has two effective generators, whereas the Lean sends the right-hand side to MZ(−1,0)=0. The paper itself gives no domain condition handling the negative indices, so this zero convention changes rather than preserves the printed assertion.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "Within the gap-set encoding of numerical semigroups, for all natural numbers g and e such that g < 2e and both integers 2g−2e+1 and g−e+1 are nonnegative, the number of nonempty finite valid gap sets of genus g that are strongly descended and have exactly e effective generators equals the number of such sets having genus 2g−2e+1 and exactly g−e+1 effective generators.",
+     "note": "The paper says: “Let M(g,h) denote the set of strongly descended numerical semigroups of genus g having h effective generators. Then, the following lemma holds: |M(g, h)| = |M(2g - 2h + 1, g - h + 1)| whenever g < 2h.” The Lean adds the unprinted requirements 0 ≤ 2g−2e+1 and 0 ≤ g−e+1, which together practically require e ≤ g and therefore remove cases such as g=1, e=2 even though the paper's sole stated hypothesis g < 2h admits them. Thus the Lean silently restricts the domain rather than reproducing the printed statement. On the restricted positive-genus domain, its gap-set, strong-descent, and efficacy definitions appear faithful.",
+     "pair_key": "879c28bbac635178d1ad18651614ce247cd4b17607a5f16671c3a5f178157031"
+    }
    }
   },
   "A10325.claim_1": {
