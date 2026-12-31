@@ -55675,6 +55675,33 @@
   "A10265.claim_8": {
    "original": "Note that $s_\\alpha = 0$ for $\\alpha > N_1$. These dynamics arise from gradient descent on the energy function \\beq E = \\frac{1}{2\\tau} \\sum_\\alpha  (s_\\alpha - a^\\alpha \\cdot b^\\alpha)^2 + \\frac{1}{2\\tau} \\sum_{\\alpha \\neq \\beta} (a^\\alpha \\cdot b^\\beta)^2 \\label{ab_en}, \\eeq and display an interesting combination of cooperative and competitive interactions. Consider the first terms in each equation. In these terms, the connectivity modes from the two layers, $a^\\alpha$ and $b^\\alpha$ associated with the same input-output mode of strength $s^\\alpha$,  cooperate with each other to drive each other to larger magnitudes as well as point in similar directions in the space of hidden units;  in this fashion these terms drive the product of connectivity modes $a^\\alpha\\cdot b^\\alpha$ to reflect the input-output mode strength $s^\\alpha$.  The second terms describe competition between the connectivity modes in the first ($a^\\alpha$) and second ($b^\\beta$) layers associated with different input modes $\\alpha$ and $\\beta$.  This yields a symmetric, pairwise repulsive force between all distinct pairs of first and second layer connectivity modes, driving the network to a decoupled regime in which the different connectivity modes become orthogonal.",
    "plain": "任意矩形对角目标，两组权重和方向。τ>0，扰动参数在零求导。式 (6) 的主对角误差与非对角平方和合为总平方差除 2τ。两导数分别为负场与相应方向的内积除 τ。包含所有非对角交叉项。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "The paper states “These dynamics arise from gradient descent on the energy function” and then prints Eq. (6). The derivative formulas correctly characterize differentiating the Frobenius form of that energy in arbitrary whole-matrix directions, but the Lean statement quantifies over every rectangular diagonal Z and dimension triple, omitting the printed positive-dimension setting and the requirement that the diagonal entries be nonnegative singular strengths in descending order. It is therefore a strict generalization rather than the exact printed statement.",
+     "readback": "For every triple of matrix dimensions, every pair of matrices A and B, perturbations D and F, and positive τ, if Z has zero entries whenever its row and column indices differ, then the derivative at t=0 of ‖Z−B(A+tD)‖²/(2τ) is −⟨Bᵀ(Z−BA),D⟩/τ, and the derivative at t=0 of ‖Z−(B+tF)A‖²/(2τ) is −⟨(Z−BA)Aᵀ,F⟩/τ.",
+     "at": "2026-12-31T17:12:45Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T06:42:10Z",
+      "verdict": "ok",
+      "readback": "For positive N1, N2 and N3, positive λ, and nonnegative nonincreasing mode strengths s of length N1 that vanish from index N3 onward, take arbitrary hidden-vector families a_α for α<N1 and b_β for β<N3, padding missing α or β modes by zero. The partial derivative of the mode energy—one half over τ times the sum of diagonal residuals squared plus the sum over unequal numeric indices of the squared pairwise products—with respect to each coordinate of a_α or b_β equals minus one over τ times the corresponding printed mode field.",
+      "note": "The paper states that the dynamics “arise from gradient descent on the energy function” in Eq. (6). The Lean energy, with explicit zero padding for rectangular dimensions, is the Frobenius square of the diagonally padded target minus BA, and differentiating each a_α or b_β coordinate gives exactly −1/τ times the corresponding field displayed in Eq. (5). The ordering, nonnegativity, τ=1/λ convention, and zero extradiagonal modes are all retained.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -56144,6 +56171,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "5ca1e7b7fcc335ea29077fe016c217de0889229f31f56bfb5468c043d76a4932",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10839,
+      "at": "2026-12-29T15:06:41Z",
+      "verdict": "ok",
+      "readback": "The second Lean proposition quantifies over a finite nonempty arm set Fin k, a probability space, mutually independent reward variables X_{a,r}, bounded almost surely in [0,1], with the stated means μ_a, and a measurable adaptive policy A driven by a seed independent of all rewards. Almost surely the first k rounds play every arm once, and subsequently the policy chooses an arm with maximal KL-UCB index using the budget log(t+1)+3 log(log(t+1)). If arm a is optimal, then for every ε>0 the expected regret defined against always playing arm a over the first n draws, divided by log n, is eventually at most the sum over μ_b<μ_a of (μ_a-μ_b)/d(μ_b,μ_a) plus ε.",
+      "note": "This also formalises the sentence in Section 3, Theorem 3.1 (th:borneRegret): “Choosing c=3, the regret of the KL-UCB algorithm satisfies” the stated limsup bound. The zero-based time index shifts the algorithm budget to log(t+1), which matches the paper's round number t, and the endpoint restrictions on indexSet reproduce the paper's extended-real KL convention. The eventual rate+ε formulation is equivalent to the printed limsup inequality, with no change to the printed summation or hypotheses.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The Lean proposition quantifies over a finite nonempty arm set indexed by Fin K, a probability space, measurable reward variables X_{a,i} taking values in [0,1] with arm means μ_a, and an external randomization seed U independent of all rewards. It considers a horizon-indexed family of policies A_n that are causal with respect to U and past observed rewards, play each arm once initially, and thereafter select an arm whose KL-UCB confidence maximum with budget log(t)+3 log(log t) is maximal. Assuming arm b has maximal mean, it states that for every real d strictly greater than the sum over μ_a<μ_b of (μ_b-μ_a)/d(μ_a,μ_b), the expected sample regret divided by log n is eventually at most d.",
+     "note": "The source is Section 3, Theorem 3.1 (th:borneRegret), which states: “Choosing c=3, the regret of the KL-UCB algorithm satisfies” the displayed limsup bound. The Lean formulation replaces the limsup inequality by the equivalent eventual bound for every d strictly above the sum and uses the paper's Bernoulli KL convention, including the μ*=1 boundary. No printed assumption or convention is materially altered.",
+     "pair_key": "5ca1e7b7fcc335ea29077fe016c217de0889229f31f56bfb5468c043d76a4932"
+    }
    }
   },
   "A10683.claim_3": {

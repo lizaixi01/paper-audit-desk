@@ -53797,6 +53797,33 @@
   "A10265.claim_9": {
    "original": "The fixed point structure of gradient descent learning in linear networks was worked out in \\cite{Baldi1989}.  In the language of the connectivity modes, a necessary condition for a fixed point is $a^\\alpha \\cdot b^\\beta = s_\\alpha \\delta_{\\alpha\\beta}$, while $a^\\alpha$ and $b^\\alpha$ are zero whenever $s_\\alpha=0$. To satisfy these relations for undercomplete hidden layers ($N_2 < N_1, N_2 < N_3$), $a^\\alpha$ and $b^\\alpha$ can be nonzero for at most $N_2$ values of $\\alpha$. Since there are $\\textrm{rank}(\\sio)\\equiv r$ nonzero values of $s_\\alpha$, there are $\\begin{pmatrix} r \\\\ N_2\\end{pmatrix}$ families of fixed points. However, all of these fixed points are unstable, except for the one in which only the first $N_2$ strongest modes, i.e. $a^\\alpha$ and $b^\\alpha$ for $\\alpha=1,\\ldots,N_2$ are active.",
    "plain": "正隐藏宽度、非负降序 s 和任一驻点。按原句对全部 i、j 取值。驻点指式 (4) 的两场都为零。要求 (BA)ⱼᵢ=sᵢδᵢⱼ。s=(2,1)、A=(2,0)、B=(1,0)ᵀ 是驻点，第二模式未激活。若仅指活动模式，本反例不适用。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "The paper says “a necessary condition for a fixed point is a^α · b^β = s_α δ_{αβ}, while a^α and b^α are zero whenever s_α=0.” The Lean proposition gives only the first part for square input and output index sets, whereas the printed condition also requires the individual mode vectors to vanish wherever the corresponding singular strength vanishes. It also collapses the rectangular N1 and N3 mode ranges to a single n.",
+     "readback": "For every n and h with h>0, every nonnegative nonincreasing vector s of length n, and matrices A of size h×n and B of size n×h, if Bᵀ(diag(s)−BA)=0 and (diag(s)−BA)Aᵀ=0, then BA has entry s_i on the diagonal and zero elsewhere.",
+     "at": "2026-12-31T17:12:45Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T06:42:10Z",
+      "verdict": "problem",
+      "readback": "For positive N1, N2 and N3, orthogonal U and V, and a diagonal singular-strength array S built from a nonnegative nonincreasing s vanishing outside the valid N3 range, specialize Σ11 to the identity and Σ31 to UΣVᵀ. If the transformed matrices A=W21 V and B=UᵀW32 satisfy both stationary-point equations relative to S, then for every output index β and input index α, the corresponding entry of BA equals s_α when the two indices coincide and zero otherwise.",
+      "note": "The printed sentence requires both “a^α · b^β = s_α δ_{αβ}” and that “a^α and b^α are zero whenever s_α=0.” The Lean proposition faithfully handles the rectangular coordinates, SVD transforms, and product identity, but it finishes at the product identity and never asserts the required vanishing of the individual mode vectors for zero-strength modes. Hence an explicit conjunct of the printed necessary condition is missing.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -53825,6 +53852,33 @@
   "A10265.claim_10": {
    "original": "The fixed point structure of gradient descent learning in linear networks was worked out in \\cite{Baldi1989}.  In the language of the connectivity modes, a necessary condition for a fixed point is $a^\\alpha \\cdot b^\\beta = s_\\alpha \\delta_{\\alpha\\beta}$, while $a^\\alpha$ and $b^\\alpha$ are zero whenever $s_\\alpha=0$. To satisfy these relations for undercomplete hidden layers ($N_2 < N_1, N_2 < N_3$), $a^\\alpha$ and $b^\\alpha$ can be nonzero for at most $N_2$ values of $\\alpha$. Since there are $\\textrm{rank}(\\sio)\\equiv r$ nonzero values of $s_\\alpha$, there are $\\begin{pmatrix} r \\\\ N_2\\end{pmatrix}$ families of fixed points. However, all of these fixed points are unstable, except for the one in which only the first $N_2$ strongest modes, i.e. $a^\\alpha$ and $b^\\alpha$ for $\\alpha=1,\\ldots,N_2$ are active.",
    "plain": "任意非负降序 s 和两场为零的权重。隐藏宽度为正，任一 sᵢ=0。模式由 A 的列与 B 的行组成。二者每一坐标都必须为零。一维 s=0、A=1、B=0 已全局拟合但输入列非零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "On p. 4 the paper says that a^alpha and b^alpha are zero whenever s_alpha=0, in a rectangular N_3-by-N_1 SVD mode system whose mode index runs over the larger of the input and output dimensions. The Lean claim restricts the model to a square diagonal system and supplies neither the modes beyond N_1 nor the structural vanishing of vectors beyond the input or output dimensions.",
+     "readback": "For a square mode system with a positive number of hidden units, nonnegative descending diagonal strengths, and a stationary pair A,B, every zero diagonal strength forces the corresponding column of A and row of B to vanish.",
+     "at": "2026-12-31T17:12:45Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T06:42:10Z",
+      "verdict": "ok",
+      "readback": "For positive input, hidden, and output sizes, positive time constant, nonnegative nonincreasing mode strengths extended by zeros beyond the input or output dimensions, and a fixed point of the full coupled mode dynamics, every mode with zero strength has both its a-vector and b-vector zero.",
+      "note": "The paper states on p. 4 that a^alpha and b^alpha are zero whenever s_alpha=0 and earlier notes that zero singular values are appended beyond the available input modes. The Lean dynamics and the max(N_1,N_3) mode indexing match the coupled equations, and all divisions are protected by tau>0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
