@@ -51562,6 +51562,47 @@
   "A10265.claim_41": {
    "original": "Due to the random choice of weights in each layer, $W_{\\text{Tot}}$ is itself a random matrix. On average, it preserves the norm of a typical vector $v$ no matter whether the matrices in each layer are Gaussian or orthogonal.  However, the singular value spectra of $W_{\\text{Tot}}$ differ markedly in the two cases.  Under random orthogonal initilization in each layer, $W_{\\text{Tot}}$ is itself an orthogonal matrix and therefore has {\\it all} singular values equal to $1$.  However, under random Gaussian initialization in each layer, there is as of yet no complete theoretical characterization of the singular value distribution of $W_{\\text{Tot}}$. We have computed it numerically as a function of different depths in Fig. \\ref{dynamic_crit}B, and we find that it develops a highly kurtotic nature as the depth increases. Most of the singular values become vanishingly small, while a long tail of very large singular values remain. Thus $W_{\\text{Tot}}$ preserves the norm of a typical, randomly chosen vector $v$, but in a highly anisotropic manner, by strongly amplifying the projection of $v$ onto a very small subset of singular vectors and attenuating $v$ in all other directions.  Intuitively $W_{\\text{Tot}}$, as well as the linear operator $W_{\\text{Tot}}^T$ that would be closely related to backpropagation of gradients to early layers, act as amplifying projection operators at large depth $N_l$. In contrast, all of the eigenvalues of $W_{\\text{Tot}}$ in the scaled Gaussian case concentrate closer to the origin as depth increases.  This discrepancy between the behavior of the eigenvalues and singular values of $W_{\\text{Tot}}$, a phenomenon that could occur only if the eigenvectors of $W_{\\text{Tot}}$ are highly non-orthogonal, reflects the highly non-normal nature of products of random Gaussian matrices (a non-normal matrix is by definition a matrix whose eigenvectors are non-orthogonal). While the combination of amplification and projection in $W_{\\text{Tot}}$ can preserve norm, it is clear that it is not a good way to backpropagate errors; the projection of error vectors onto a high dimensional subspace corresponding to small singular values would be strongly attenuated, yielding vanishingly small gradient signals corresponding to these directions in the early layers. This effect, which is not present for random orthogonal initializations or greedy pretraining, would naturally explain the long learning times starting from scaled random Gaussian initial conditions relative to the other initilizations in Fig. \\ref{dynamic_crit}A left. For both linear and nonlinear networks, a more likely appropriate condition on weights for generating fast learning times would be that of {\\it dynamical isometry}. By this we mean that the product of Jacobians associated with error signal backpropagation should act as a near isometry, up to some overall global $O(1)$ scaling, on a subspace of as high a dimension as possible.  This is equivalent to having as many singular values of the product of Jacobians as possible within a small range around an $O(1)$ constant, and is closely related to the notion of restricted isometry in compressed sensing and random projections.  Preserving norms is a necessary but not sufficient condition for achieving dynamical isometry at large depths, as demonstrated in Fig. \\ref{dynamic_crit}B, and we have shown that for linear networks, orthogonal initializations achieve exact dynamical isometry with all singular values at $1$, while greedy pre-training achieves it approximately. … We have shown above that deep random orthogonal linear networks achieve perfect dynamical isometry. Here we show that nonlinear versions of these networks can also achieve good dynamical isometry properties.  Consider the nonlinear feedforward dynamics",
    "plain": "任意有限正交方阵列和任意向量。同宽，乘积按列出的次序。奇异值取 WᵀW 特征值的非负平方根。乘积正交、所有奇异值为 1、正向与反向都保持平方长度。结论对每个实现精确成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "Page 11 states: “Under random orthogonal initilization in each layer, W_Tot is itself an orthogonal matrix and therefore has all singular values equal to 1.” The norm-preservation clauses are equivalent consequences of orthogonality and do not alter that claim.",
+     "readback": "For every finite list of real square orthogonal matrices, the product is orthogonal, its only nonnegative singular-value candidate is 1, and multiplication by the product or its transpose preserves the squared Euclidean norm of every vector.",
+     "at": "2026-12-31T20:37:56Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T07:47:19Z",
+      "verdict": "ok",
+      "readback": "For every positive depth and positive matrix dimension, if each of the N_l−1 weight matrices is real orthogonal, then their ordered matrix product is orthogonal and all of its nonnegative singular values equal 1.",
+      "note": "This matches the page 11 assertion that a product of random orthogonal layer matrices is itself orthogonal and therefore has all singular values equal to 1. The reversed product order is the usual end-to-end matrix product and does not affect orthogonality or the singular values.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T20:37:56Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_41",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

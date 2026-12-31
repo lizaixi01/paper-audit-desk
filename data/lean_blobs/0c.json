@@ -54164,6 +54164,33 @@
   "A10265.claim_4": {
    "original": "where $\\lambda$ is a small learning rate. As long as $\\lambda$ is sufficiently small, we can take a continuous time limit to obtain the dynamics, \\beq \\tau \\ddt \\wa  =  \\wb^T \\left( \\sio - \\wb \\wa \\si \\right), \\qquad \\tau \\ddt \\wb  =    \\left( \\sio - \\wb \\wa \\si \\right) \\wa^T,\\label{wb_avg} \\eeq where  $ \\si \\equiv  \\sum_{\\mu=1}^P x^\\mu x^{\\mu T}$ is an $N_1 \\times N_1$ input correlation matrix, $\\sio \\equiv  \\sum_{\\mu=1}^P y^\\mu x^{\\mu T}$  is an $N_3 \\times N_1$ input-output correlation matrix, and $\\tau \\equiv \\frac{1}{\\lambda}.$ Here $t$ measures time in units of iterations; as $t$ varies from 0 to 1, the network has seen $P$ examples corresponding to one iteration. Despite the linearity of the network's input-output map, the gradient descent learning dynamics given in Eqn \\req{wb_avg} constitutes a complex set of coupled nonlinear differential equations with up to cubic interactions in the weights.",
    "plain": "任意样本和两层权重。时钟 τ=1/r，r>0。R=(Y−BAX)Xᵀ，分解为相关矩阵之差。两次更新乘 τ 后分别为 BᵀJ 与 JAᵀ。核对连续方程的右端，未把离散迭代等同于精确流。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "Equation (2) on page 3 asserts the time-dependent equations “τ d/dt W^{21} = W^{32T}(Σ^{31}−W^{32}W^{21}Σ^{11})” and “τ d/dt W^{32} = (Σ^{31}−W^{32}W^{21}Σ^{11})W^{21T},” with Σ^{31}, Σ^{11} defined as sums and τ=1/λ. The Lean proposition merely proves an algebraic equality between the residual form and its covariance-form expansion after cancelling scalar multiplication by r; it contains no time-dependent weights, no derivative, and no τ=1/λ convention.",
+     "readback": "For arbitrary finite real matrices X,Y,A,B and a positive real r, if R=(Y−BAX)Xᵀ, then multiplying BᵀR and RAᵀ by r and then by 1/r gives Bᵀ(YXᵀ−BAXXᵀ) and (YXᵀ−BAXXᵀ)Aᵀ respectively.",
+     "at": "2026-12-31T20:37:56Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T05:52:17Z",
+      "verdict": "ok",
+      "readback": "For arbitrary finite datasets, positive rate λ and τ=λ⁻¹, whenever time-dependent weight matrices have componentwise derivatives equal to λ times the batch-gradient sums from equation (1) for every t≥0, those same derivatives equal τ⁻¹ times the aggregated input/output-correlation expression from equation (2).",
+      "note": "Page 3 derives equation (2) from equation (1) using Σ^{11}=∑ x^μ x^{μT}, Σ^{31}=∑ y^μ x^{μT}, and τ=1/λ. The proposition keeps the batch sums, the componentwise time derivatives, and the reciprocal relation between λ and τ.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
