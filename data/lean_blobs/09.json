@@ -52894,7 +52894,7 @@
     ],
     "mcp_stuck": {
      "key": "57da32e44142c2095b3a724a6fbb47a0fbcce0c53b7ac672e844d0342a953208",
-     "at": "2026-12-31T02:08:56Z"
+     "at": "2026-12-31T06:10:54Z"
     },
     "lsp_stuck": {
      "key": "00bff05549898f2cb2e9daef70876d5586e2d38716decf139e806adffa4a8a87",
@@ -54272,6 +54272,24 @@
   },
   "A10246s1.claim_1": {
    "original": "\\begin{restatable}{theorem}{performancebound}\n\\label{maintheorem_0}  For any function $f: S \\to \\Real{}$ and any policies $\\pi'$ and $\\pi$, define $\\delta_f (s,a,s') \\doteq R(s,a,s') + \\gamma f(s') - f(s)$,\n\\begin{equation*}\n\\epsilon_f^{\\pi'} \\doteq \\max_s \\left| \\E_{a \\sim \\pi', s'\\sim P} [\\delta_f (s,a,s')] \\right|, \n\\end{equation*}\n\\begin{align*}\n&L_{\\pi,f} (\\pi') \\doteq \\underset{\\begin{subarray}{c} s \\sim d^{\\pi} \\\\ a \\sim \\pi \\\\ s' \\sim P\\end{subarray}}{\\E} \\left[ \\left(\\frac{\\pi'(a|s)}{\\pi(a|s)} - 1 \\right) \\delta_f(s,a,s') \\right], \\text{ and }\\label{surrogate_0}\n\\end{align*}\n\\begin{equation*}\n\\begin{aligned}\n&D_{\\pi,f}^{\\pm} (\\pi') \\doteq  \\frac{L_{\\pi,f} (\\pi')}{1-\\gamma} \\pm \\frac{2\\gamma \\epsilon_f^{\\pi'}}{(1-\\gamma)^2} \\underset{s \\sim d^{\\pi}}{\\E} \\left[ D_{TV} (\\pi'||\\pi)[s] \\right],\n\\end{aligned} \n\\end{equation*}\nwhere $D_{TV}(\\pi'||\\pi)[s] = (1/2)\\sum_a \\left| \\pi'(a|s) - \\pi(a|s) \\right|$ is the total variational divergence between action distributions at $s$. The following bounds hold:\n\\begin{equation}\nD_{\\pi,f}^{+} (\\pi') \\geq J(\\pi') - J(\\pi) \\geq D_{\\pi,f}^{-} (\\pi'). \\label{bound}\n\\end{equation} \nFurthermore, the bounds are tight (when $\\pi' = \\pi$, all three expressions are identically zero). \n\\end{restatable}"
+  },
+  "A11390.claim_1": {
+   "original": "\\begin{theorem}\n \\label{cor:expected-mse}\n\nSuppose we observe the signal $y = x^\\star + w$ where $x^\\star \\in \\C^n$ is a\nsparse nonnegative combination of points in $\\A$. The estimate $\\hat{x}$ of\n$x^\\star$ given by the solution of the atomic soft thresholding problem\n\\eqref{AST} with $\\tau \\geq \\E \\vnorm{w}_\\A^*$ has the expected (per-element)\nMSE\n\\[ \n\\frac{1}{n}\\E \\vnorm{\\hat{x} - x^\\star}_2^2 \\leq \\frac{\\tau}{n}\\vnorm{x^\\star}_\\A\n\\]\n\n\\end{theorem}",
+   "plain": "反证 v2 第 3 页 Theorem 1 的逐元素期望 MSE 界。字典为全部复单位一稀疏向量，信号为一个基向量，噪声沿该轴等概率八个状态取 8、−8 及六个 0。零均值，期望对偶范数 2 小于 τ=3，全空间最优解在该轴上的系数为 6、−4、0。误差为 7/n，大于 3/n。取 n=100，实际只用一个原子。正文未给该定理单独证明。第 690 行余项期望为 25/4，不能由期望阈值删去。不涉及第 681 行逐样本命题或另加高斯假设的结论。",
+   "attached": {
+    "kind": "refute",
+    "user": "qinruizhang001-hash",
+    "issue": 11390,
+    "at": "2026-12-31T06:12:14Z",
+    "module": "Audit.A11390",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
