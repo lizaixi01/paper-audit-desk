@@ -55355,6 +55355,33 @@
   "A10800.claim_1": {
    "original": "\\begin{myThm}\n  \\label{thm:GPR}\n  Let $\\Psi$ satisfy\n  \\begin{equation}\n  \\nonumber\n  \\label{eq:Assumption}\n    {\\rm rank}( \\Psi \\Vm_{(K)}) = K,\n  \\end{equation}\n  where $\\Vm_{(K)} \\in \\R^{N \\times K}$ denotes the first $K$ columns of $\\Vm$. For all $\\x \\in \\BL_K(\\Vm^{-1})$, perfect recovery, $\\x = \\Phi \\Psi \\x$, is achieved by choosing \n  \\begin{equation}\n  \\nonumber\n  \\label{eq:interpolation}\n  \\Phi = \\Vm_{(K)} \\Um,\n  \\end{equation}\nwith $\\Um \\Psi\n  \\Vm_{(K)}$ a $K \\times K$ identity matrix.\n\\end{myThm}",
    "plain": "对任意有序可逆复基 V 和长度 M 的采样序列，若采样矩阵 Ψ 作用于前 K 列所得矩阵满列秩，则它有左逆。任取这样的左逆 U，令 Φ = V_(K)U，即可对所有带宽至多 K 的图信号精确恢复 x = ΦΨx。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10800,
+     "verdict": "problem",
+     "note": "The paper's Theorem 1 states “where V_(K) ∈ R^{N×K} denotes the first K columns of V” and “For all x ∈ BL_K(V^{-1}), perfect recovery, x = Φ Ψ x, is achieved by choosing Φ = V_(K) U”. The Lean translation uses complex V and complex first K columns rather than preserving the printed real-matrix specification; this may silently correct an evident typo, but the instructions require the printed wording to be preserved. The remaining rank, inverse-Fourier, recovery and sampling-index structure is faithfully represented, and the extra universal quantification over every admissible U is mathematically equivalent here.",
+     "readback": "Lean asserts that for every N, every M<N and K<N, every invertible complex N×N matrix V and every length-M sample-index map s, if the selector matrix Ψ has rank(Ψ V_K)=K, where V_K is formed by the first K columns of V, then there exists a complex K×M matrix U with U Ψ V_K = I, and every such U recovers every complex signal x whose Fourier transform V⁻¹x vanishes at all indices at least K, through x = V_K U Ψ x.",
+     "at": "2026-12-31T13:26:48Z",
+     "pair": {
+      "issue": 10819,
+      "at": "2026-12-29T14:45:10Z",
+      "verdict": "problem",
+      "readback": "Lean asserts that for all natural n, m, k with m<n and k<n, every real invertible n×n matrix V and every arbitrary real m×n matrix Ψ, if rank(Ψ V_k)=k, where V_k consists of the first k columns, then there exists a real k×m matrix U with U Ψ V_k=I such that V_k U Ψ fixes every real vector x expressible as V_k c for some real c.",
+      "note": "The printed theorem says “where V_(K) ∈ R^{N×K} denotes the first K columns of V” and applies to “all x ∈ BL_K(V^{-1})”, while Definition 2 defines these signals as vectors in C^N. Lean instead makes the entire matrix V and every signal x real, although the printed real assertion concerns only V_(K); it also allows an arbitrary matrix Ψ rather than the row-selector sampling operator defined by Ψ_{i,j}=1 iff j=M_i. The column-span formulation of bandlimitedness is equivalent to vanishing beyond K when V is invertible, but the real restriction and broadened operator class prevent an exact translation.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -55400,6 +55427,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "d73dc33d35f56740d7b17cf400cc7eba7325da9988f006d4dc3a96e534e10eea",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10826,
+      "at": "2026-12-29T14:51:18Z",
+      "verdict": "problem",
+      "readback": "For every K, M,N,d,H with d k ≤ min(M k,N k), this Lean proposition says only that there exist families V_k of size M k by d k and U_k of size N k by d k with orthonormal columns, zero cross-channel products, and direct-channel rank d k for H if and only if such families exist for the transpose-conjugate reciprocal channel; it does not assert that the reciprocal witnesses are obtained by swapping U and V.",
+      "note": "The paper's Section 4.2 observation includes both the feasibility equivalence and the explicit assertion that 'Interference alignment on the reciprocal interference network is simply achieved by choosing the transmit filters and the receive filters ... as the receive filters and the transmit filters ... of the original channel.' This translation states only the existential feasibility iff, so it omits the universal witness-swapping relation and is weaker than the printed claim. It also silently repairs the printed reciprocal-feasibility typo where Ubar†Ubar = I is repeated while no constraint is printed for Vbar, replacing it by symmetric orthonormality of both filters.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every K, antenna-count functions M,N, stream allocation d, and complex channel family H whose (k,j) block is N k by M j, assuming d k ≤ min(M k,N k), Lean says both that for all filter families V of size M k by d k and U of size N k by d k, alignment with V,U on H is equivalent to alignment with U,V on the reciprocal channel with blocks H†, and that an aligned pair exists for H iff one exists for H†; alignment includes orthonormal columns of both filters, zero effective cross channels for j≠k, and full rank d k on each direct effective channel.",
+     "note": "In Section 4.2, 'Reciprocity of Alignment', the paper says: 'if the degrees of freedom allocation ... is feasible on the original interference network then it is also feasible on the reciprocal network (and vice versa)' and that reciprocal alignment is achieved by swapping the transmit and receive filters. Lean encodes both the feasibility equivalence and the pointwise swapped-filter equivalence, with the standing bound d ≤ min(M,N). However, the immediately preceding printed reciprocal feasibility display repeats Ubar†Ubar = I twice and imposes no orthonormality condition on Vbar; Lean silently supplies Vbar†Vbar = I, so it corrects an evident misprint rather than preserving it.",
+     "pair_key": "d73dc33d35f56740d7b17cf400cc7eba7325da9988f006d4dc3a96e534e10eea"
+    }
    }
   },
   "A10811.claim_1": {

@@ -55963,6 +55963,47 @@
   "A10862.claim_1": {
    "original": "Suppose that $A \\subset \\{1,\\dots,N\\}$ contains no non-trivial three-term arithmetic progressions.  Then\n\\begin{equation*}\n|A| = O\\left(\\frac{N (\\log \\log N)^5 }{\\log N}\\right).\n\\end{equation*}",
    "plain": "存在统一的正实常数 C 和整数起点 N₀≥2。对所有 N≥N₀ 及 {1,…,N} 中不含非平凡三项等差数列的子集 A，都有 |A| ≤ C N (log log N)^5 / log N。空集也包括在内。本稿从后来的较强估计推出此界，仅验证定理 1.1 的结论，未复现第六节的群上证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10862,
+     "verdict": "ok",
+     "note": "The paper's Introduction, Theorem 1.1, states: “Suppose that A ⊂ {1,…,N} contains no non-trivial three-term arithmetic progressions. Then |A| = O(N (log log N)^5 / log N).” The Lean condition excluding a, a+d, a+2d with d > 0 exactly expresses the absence of a non-trivial three-term progression, and the eventual bound matches the big-O statement. Using 0 < C rather than C > 1 and allowing N₀ ≥ 2 are immaterial to the existential big-O claim; a larger constant and threshold can always be taken.",
+     "readback": "There exist a positive real constant C and a natural threshold N₀ ≥ 2 such that for every natural N ≥ N₀ and every finite set A of natural numbers with A ⊆ {1,…,N}, if A contains no triple a, a+d, a+2d with d > 0 all belonging to A, then |A| ≤ C · N · (log(log N))⁵ / log N.",
+     "at": "2026-12-31T13:26:48Z",
+     "pair": {
+      "issue": 10870,
+      "at": "2026-12-29T17:02:26Z",
+      "verdict": "ok",
+      "readback": "There exist natural numbers C > 1 and N₀ ≥ 3 such that for every natural N ≥ N₀ and every finite set A ⊆ {1,…,N}, if every x, y, z in A satisfying x + z = 2y must satisfy x = z, then |A| ≤ C · N · (log(log N))⁵ / log N.",
+      "note": "The source is the Introduction's Theorem 1.1: “Suppose that A ⊂ {1,…,N} contains no non-trivial three-term arithmetic progressions. Then |A| = O(N (log log N)^5 / log N).” In the integers, the condition x+z=2y implies x=z exactly when every three-term progression in A is trivial (all three entries equal), so this reproduces the paper's progression-free hypothesis. Taking C and N₀ to be natural, with N₀ ≥ 3, does not alter the eventual O bound and keeps both logarithms and their quotient well-defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10862,
+    "at": "2026-12-31T13:26:48Z",
+    "module": "Audit.A10862",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

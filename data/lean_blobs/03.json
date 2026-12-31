@@ -12262,13 +12262,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Counterexample: V={0,1}, H has the single edge {0,1}.\nTake A1={0}, A2={1}, so A1∪A2={0,1} and A1∩A2={}.\nExact integer values of both sides for every subset T of V:\n  T={}     : LHS= 0, RHS= 0\n  T={0}    : LHS= 0, RHS= 1\n  T={1}    : LHS= 0, RHS= 1\n  T={0,1}  : LHS= 0, RHS=-1\nAt T={0,1}: LHS h_H(A1∪A2)(T) = 0, RHS = -1.\nThe printed equality therefore fails at 3 subset(s): {0}, {1}, {0,1}.\nCONFIRMED\n",
+     "script": "# Self-contained check of Lemma 6.1 of arXiv:1406.6738v3\n# using the definitions in the paper (sets represented by bit masks).\n\nV = (0, 1)\nEDGES = [(0, 1)]  # The single-edge graph on {0, 1}.\n\n\ndef contains(S, v):\n    \"\"\"Whether vertex v belongs to the subset represented by mask S.\"\"\"\n    return (S >> v) & 1\n\n\ndef elements(S):\n    return [v for v in V if contains(S, v)]\n\n\ndef singleton(v):\n    return 1 << v\n\n\ndef ind(S, T):\n    \"\"\"The paper's 1_S evaluated at the subset T.\"\"\"\n    return 1 if S == T else 0\n\n\ndef induced_edges(X):\n    \"\"\"Edges of H whose two endpoints lie in X.\"\"\"\n    return [\n        (u, v, singleton(u) | singleton(v))\n        for (u, v) in EDGES\n        if contains(X, u) and contains(X, v)\n    ]\n\n\ndef induced_degree(X, v):\n    \"\"\"Degree of v in the graph induced by X.\"\"\"\n    if not contains(X, v):\n        return 0\n    d = 0\n    for u, w in EDGES:\n        if u == v and contains(X, w):\n            d += 1\n        elif w == v and contains(X, u):\n            d += 1\n    return d\n\n\ndef h_H(X, T):\n    \"\"\"\n    Paper's set function h_H(X), evaluated at subset T:\n      h_H(X) = -1_X\n               + sum_{e in E(H[X])} 1_e\n               - sum_{v in X} (deg_{H[X]}(v) - 1) 1_{ {v} }.\n    All values here are integers.\n    \"\"\"\n    value = -ind(X, T)\n\n    for _, _, edge_set in induced_edges(X):\n        value += ind(edge_set, T)\n\n    for v in elements(X):\n        value -= (induced_degree(X, v) - 1) * ind(singleton(v), T)\n\n    return value\n\n\ndef tVec(A, B, T):\n    \"\"\"t_{A,B} = 1_{A∪B} - 1_A - 1_B + 1_{A∩B}, evaluated at T.\"\"\"\n    return (\n        ind(A | B, T)\n        - ind(A, T)\n        - ind(B, T)\n        + ind(A & B, T)\n    )\n\n\ndef subset_name(S):\n    xs = elements(S)\n    if not xs:\n        return \"{}\"\n    return \"{\" + \",\".join(map(str, xs)) + \"}\"\n\n\n# The instance from the Lean refutation:\n# V = {0,1}, H is the two-vertex graph with one edge,\n# A1 = {0}, A2 = {1}.\nA1 = singleton(0)\nA2 = singleton(1)\nA_union = A1 | A2\nA_intersection = A1 & A2\n\nlhs_values = {}\nrhs_values = {}\nfailures = []\n\nfor T in range(1 << len(V)):\n    lhs = h_H(A_union, T)\n    rhs = (\n        h_H(A1, T)\n        + h_H(A2, T)\n        - h_H(A_intersection, T)\n        - tVec(A1, A2, T)\n    )\n    lhs_values[T] = lhs\n    rhs_values[T] = rhs\n    if lhs != rhs:\n        failures.append(T)\n\nprint(\"Counterexample: V={0,1}, H has the single edge {0,1}.\")\nprint(\"Take A1={0}, A2={1}, so A1∪A2={0,1} and A1∩A2={}.\")\nprint(\"Exact integer values of both sides for every subset T of V:\")\nfor T in range(1 << len(V)):\n    print(\n        f\"  T={subset_name(T):7s}: \"\n        f\"LHS={lhs_values[T]:2d}, RHS={rhs_values[T]:2d}\"\n    )\n\nT_bad = A_union  # subset {0,1}\nprint(\n    f\"At T={{{0},{1}}}: LHS h_H(A1∪A2)(T) = \"\n    f\"{lhs_values[T_bad]}, RHS = {rhs_values[T_bad]}.\"\n)\nprint(\n    \"The printed equality therefore fails at \"\n    f\"{len(failures)} subset(s): \"\n    + \", \".join(subset_name(T) for T in failures)\n    + \".\"\n)\n\nif failures:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第 6 节的引理 6.1，在 V={0,1}、H 为两顶点单边图、A1={0}、A2={1} 时，h_H(A1∪A2) 在子集 {0,1} 处按等式右侧应为 -1，实际为 0。",
     "at": "2026-12-31T12:31:43Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-31T13:26:49Z"
    }
   },
   "A3076.claim_21": {
@@ -21426,6 +21427,39 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 5 omits any upper bound preventing αδ>2: taking δ=10^-16, α=δ^-16 and n=3 satisfies the printed lower bound on n, but for the empty graph every nonempty part would need at least αδn/2>3 vertices, which is impossible. This is a degenerate-parameter failure that can be repaired by adding α<1 (or αδ≤2). Theorem 2's applications set α=1/(k+2)-β-√ε and choose δ sufficiently small, so all of them satisfy this repair and the main theorem is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1137/21m1390566",
+      "venue": "SIAM Journal on Discrete Mathematics",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T13:26:49Z",
+    "passed": false
    }
   },
   "A3465.claim_15": {
@@ -51649,6 +51683,33 @@
   "A10794.claim_1": {
    "original": "Let $\\F_q$ be the finite field with $q$ elements and let $\\PP_q(n)$ be the\nprojective space of all subspaces of $\\F_q^n$. Equipped with the \\emph{subspace\ndistance}\n\\[\n \\dist(X,Y)=\\dim X+\\dim Y-2\\dim(X\\cap Y),\n\\]\n$\\PP_q(n)$ becomes a metric space, and a \\emph{subspace code} is a subset of\n$\\PP_q(n)$. Such codes were introduced by K\\\"otter and\nClassical error correcting codes can be studied as an algebraic theory primarily because classical block codes are \\emph{linear} and the Hamming distance is translation invariant with respect to this linear structure. Seeking an analogue in projective space, Braun, Etzion and Vardy~\\cite{Braun} called a subspace code $\\C$ containing $0$ a \\emph{linear subspace code} if it carries a binary operation $\\boxsum$ making $(\\C,\\boxsum)$ an elementary abelian $2$-group with identity $0$, under which the subspace distance is translation invariant. Such a code is an\nBasu~\\cite{Basu} studied equidistant linear subspace codes, which attain the largest normalized minimum distance in his sense.\n\\bibitem{Basu}\nP.~Basu,\nEquidistant linear codes in projective spaces,\narXiv:2107.10820, 2021.",
    "plain": "引言第 2 页 in his sense 明指所引 Basu。按文献 [1] arXiv:2107.10820v1 第 2 页，以不同码字的最小距离除以最大码字维数的两倍。固定同一域、同一环境维数，等距线性子空间码达到最大值。上界 1/2 及逆向见该文第 6 页推论 17。另证何时有定义，含零码字的两字码可达到上界，单点码无不同码字对，不能为它虚设一个比值。两份争议旧标签仅涉及这一句。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10794,
+     "verdict": "problem",
+     "note": "The only relevant paper sentence, in the Introduction paragraph beginning “In a different direction,” is: “Basu studied equidistant linear subspace codes, which attain the largest normalized minimum distance in his sense.” The Lean proposition adds a complete classification of all linear codes, exact maximum 1/2, uniqueness, m=0 and singleton cases, and an explicit d/(2l) definition that the paper does not state. Thus it goes well beyond the printed claim even though the formal construction is internally satisfiable and guarded against zero denominators.",
+     "readback": "The Lean proposition says that for every finite field F and every natural m, if m>0 then 1/2 is the greatest value of Basu-style normalized distance over linear subspace codes in F^m, while for m=0 there are no such values. It also asserts for every linear code C that having a normalized distance is equivalent to being nontrivial; a trivial linear code is exactly {0} and has no normalized distance; and every existing normalized distance is unique, lies in (0,1/2], and is maximal among all linear codes precisely when C is equidistant, with maximum value equivalent to 1/2.",
+     "at": "2026-12-31T13:26:48Z",
+     "pair": {
+      "issue": 10842,
+      "at": "2026-12-29T15:07:17Z",
+      "verdict": "problem",
+      "readback": "Within its own module, the proposition says that for every finite field K, every positive n, and every nontrivial equidistant linear subspace code C in K^n, the normalized distance defined as the least distance between distinct codewords divided by twice the greatest codeword dimension must equal 1/2. It additionally says that every other nontrivial linear subspace code D in the same K^n has normalized distance at most that of C.",
+      "note": "The source sentence is: “In a different direction, Basu studied equidistant linear subspace codes, which attain the largest normalized minimum distance in his sense.” It does not define the normalized quantity, specify that the largest value is numerically 1/2, or explicitly restrict the comparison to nontrivial codes in the same finite ambient space. Those additions may be mathematically natural and are not vacuous or affected by empty minima, but they cannot be recovered uniquely from the printed sentence alone, which merely defers to “his sense.”",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -51674,6 +51735,47 @@
   "A10861.claim_1": {
    "original": "\\begin{theoremenv}\\label{mainthm} Every subset of $\\mathcal{P}$ of positive upper density contains a \\emph{3AP}. \n\\end{theoremenv}",
    "plain": "对任意素数子集 A，若有固定实数 α > 0，使无穷多个整数 n ≥ 2 满足 |A ∩ [1,n]| ≥ αn/log n，则 A 含有公差为正的三项等差数列。式 (6.1) 左侧的 A 按上下文指原集合 A₀，取 n ≥ 2 避开对数和分母无定义的初项。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10861,
+     "verdict": "ok",
+     "note": "The Introduction's Theorem 1.4 states: “Every subset of the primes of positive upper density contains a 3AP”, while §6 explains positive relative upper density by the existence of α>0 and infinitely many n with |A ∩ P_n| ≥ α n/log n. The Lean form faithfully encodes “infinitely many n” as ∀M ∃n≥M and restricts the count to primes in [1,n]; n≥2 avoids the undefined/intended-zero logarithm issue at 1. The conclusion uses d>0, matching the paper's non-trivial 3-term progressions.",
+     "readback": "For every set A of natural numbers all of whose elements are prime, if there exists a real α>0 such that for every bound M there exists n≥M with n≥2 and the number of primes p≤n belonging to A is at least α n / log n, then there exist natural numbers a and d with d>0 and a, a+d, a+2d all in A.",
+     "at": "2026-12-31T13:26:48Z",
+     "pair": {
+      "issue": 10875,
+      "at": "2026-12-29T17:40:09Z",
+      "verdict": "ok",
+      "readback": "For every set A of natural numbers consisting entirely of primes, if there exists a real α>0 such that for every bound B there exists n>B with n≥2 and at least α n / log n elements of A lie in [1,n], then there exist natural numbers x and d with d>0 such that x, x+d, and x+2d all belong to A.",
+      "note": "This also translates the Introduction's Theorem 1.4 together with the §6 definition of positive relative upper density: “|A ∩ P_n| ≥ α_0 n/log n” for infinitely many n. Here B<n rather than M≤n is just an equivalent way to require unboundedly many n, and filtering Finset.Icc 1 n by membership in A gives the same prime count because A consists entirely of primes. The strict condition d>0 again preserves non-triviality.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 10861,
+    "at": "2026-12-31T13:26:48Z",
+    "module": "Audit.A10861",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
