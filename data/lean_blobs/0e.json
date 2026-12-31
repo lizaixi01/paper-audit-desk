@@ -50883,6 +50883,33 @@
   "A9837.claim_2": {
    "original": "\\frac{\\prod_{i=1}^{m}\\bell(\\lambda_{i1}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\lambda_{i2}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\dotsc, \\lambda_{im}\\sum_{k=1}^{\\ell}\\theta_ky_k)} {\\prod_{k=1}^{\\ell}\\bigl[\\prod_{i=1}^{m} \\bell(\\lambda_{i1}y_k,\\lambda_{i2}y_k,\\dotsc,\\lambda_{im}y_k)\\bigr]^{\\theta_k}}\\\\ \\times\\frac{\\prod_{j=1}^{n}\\bell(\\lambda_{1j}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\lambda_{2j}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\dotsc, \\lambda_{mj}\\sum_{k=1}^{\\ell}\\theta_ky_k)} {\\prod_{k=1}^{\\ell}\\bigl[\\prod_{j=1}^{n} \\bell(\\lambda_{1j}y_k,\\lambda_{2j}y_k,\\dotsc,\\lambda_{mj}y_k)\\bigr]^{\\theta_k}}\\\\\n\\ge\\frac{\\prod_{k=1}^{\\ell}y_k^{(2mn-m-n)\\theta_k}}{\\sum_{k=1}^{\\ell}(\\theta_ky_k)^{2mn-m-n}} \\prod_{i=1}^{m}\\frac{\\sum_{j=1}^{n}\\lambda_{ij}} {\\prod_{j=1}^{n}\\lambda_{ij}} \\prod_{j=1}^{n}\\frac{\\sum_{i=1}^{m}\\lambda_{ij}}{\\prod_{i=1}^{m}\\lambda_{ij}}\n\\prod_{k=1}^{\\ell}\\Biggl[\\prod_{i=1}^{m}\\frac{\\prod_{j=1}^{n}\\lambda_{ij}} {\\sum_{j=1}^{n}\\lambda_{ij}} \\prod_{j=1}^{n}\\frac{\\prod_{i=1}^{m}\\lambda_{ij}}{\\sum_{i=1}^{m}\\lambda_{ij}}\\Biggr]^{\\theta_k}.",
    "plain": "行取全部 n 项，按前式 f 在加权均值处的值取均值的幂，原式的两组常数乘积保留。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9837,
+     "verdict": "problem",
+     "note": "The printed §5 final beta inequality has denominator \"sum_{k=1}^{ell}(theta_k y_k)^{2mn-m-n}\" and row beta lists ending at λ_{im}. The Lean proposition instead uses z^{2mn-m-n} and all n entries in every row beta function. Both are silent corrections of the printed formula, although they agree with the intended derivation.",
+     "readback": "For all positive m, n and p, every positive m-by-n matrix L, every weight vector w with 0 < w_k < 1 and sum w_k = 1, and every positive y, with z = sum w_k y_k and D = 2mn-m-n, the product of the row and column multivariate-beta ratios at z versus their weighted geometric means at y is at least the product of y_k^{D w_k}, divided by z^D, multiplied by the printed lambda-dependent constants and the weighted products of their inverses.",
+     "at": "2026-12-31T16:34:17Z",
+     "pair": {
+      "issue": 9874,
+      "at": "2026-12-26T16:23:59Z",
+      "verdict": "problem",
+      "readback": "For all positive m, n and ell, positive matrices and admissible weights and y, with z the weighted mean and D = 2mn-m-n, the row-beta and column-beta cross-ratio is at least [product y_k^{D w_k}]/z^D times the row and column factor products and the weighted product of their reciprocal factors.",
+      "note": "The Lean statement uses rows built from all n matrix entries and divides by z^D. The printed §5 beta inequality instead ends the row beta arguments at λ_{im} and has denominator sum_k (theta_k y_k)^D. The translation therefore gives the intended corrected inequality, not the printed text.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -51054,7 +51081,7 @@
      "at": "2026-12-31T13:14:55Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51207,7 +51234,7 @@
      "at": "2026-12-31T15:16:58Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51503,7 +51530,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51537,7 +51564,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51561,7 +51588,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51599,7 +51626,7 @@
      "at": "2026-12-31T13:44:42Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51647,7 +51674,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51671,7 +51698,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51695,7 +51722,7 @@
      "at": "2026-12-31T14:14:30Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },

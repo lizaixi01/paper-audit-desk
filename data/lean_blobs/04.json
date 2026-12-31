@@ -53717,6 +53717,33 @@
   "A9837.claim_1": {
    "original": "\\frac{\\prod_{j=1}^{n}\\binom{\\sum_{i=1}^{m}\\lambda_{ij}\\sum_{k=1}^{\\ell}\\theta_ky_k} {\\lambda_{1j}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\lambda_{2j}\\sum_{k=1}^{\\ell}\\theta_ky_k,\\dotsc, \\lambda_{mj}\\sum_{k=1}^{\\ell}\\theta_ky_k}}\n{\\prod_{k=1}^{\\ell}\\Bigl[\\prod_{j=1}^{n}\\binom{\\sum_{i=1}^{m}\\lambda_{ij}y_k} {\\lambda_{1j}y_k,\\lambda_{2j}y_k,\\dotsc,\\lambda_{mj}y_k}\\Bigr]^{\\theta_k}}\\\\\n\\le \\frac{\\prod_{k=1}^{\\ell}\\Bigl[\\prod_{i=1}^{m}\\binom{\\sum_{j=1}^{n}\\lambda_{ij}y_k} {\\lambda_{i1}y_k,\\lambda_{i2}y_k,\\dotsc,\\lambda_{im}y_k}\\Bigr]^{\\theta_k}} {\\prod_{i=1}^{m}\\binom{\\sum_{j=1}^{n}\\lambda_{ij}\\sum_{k=1}^{\\ell}\\theta_ky_k} {\\lambda_{i1}\\sum_{k=1}^{\\ell}\\theta_ky_k, \\lambda_{i2}\\sum_{k=1}^{\\ell}\\theta_ky_k\\,\\dotsc, \\lambda_{im}\\sum_{k=1}^{\\ell}\\theta_ky_k}}",
    "plain": "依同节 Gamma 展开式，行下标终点按 n 取，列按 m 取。对全部正矩阵和正参数证明第一式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9837,
+     "verdict": "problem",
+     "note": "In §5 the printed right-hand denominator writes \"binom{sum_{j=1}^{n} lambda_{ij} z}{lambda_{i1} z, lambda_{i2} z, dotsc, lambda_{im} z}\", so its row list ends at index m rather than n. The Lean proposition silently uses all n row entries through multiRows L. This silently regularizes an evident printed index error, especially since the subscript λ_{i,m} is undefined when m > n.",
+     "readback": "For all positive integers m, n and p, every positive m-by-n matrix L, every weight vector w with 0 < w_k < 1 and sum w_k = 1, and every positive vector y, let z be the weighted mean of y. Then the ratio of the product of generalized multinomial coefficients formed from all m entries of each column at z to its weighted geometric mean at y is at most the ratio of the weighted geometric mean of the products of generalized multinomial coefficients formed from all n entries of each row at y to that row product evaluated at z.",
+     "at": "2026-12-31T16:34:17Z",
+     "pair": {
+      "issue": 9873,
+      "at": "2026-12-26T16:25:40Z",
+      "verdict": "problem",
+      "readback": "For every positive m, n and ell, every positive m-by-n matrix A, weights w in (0,1) summing to one, and positive y, the column multinomial ratio at the weighted mean z divided by its weighted geometric mean at y is no greater than the weighted geometric mean of the full-n-entry row multinomial products at y divided by the row product at z.",
+      "note": "This second translation is mathematically equivalent to the intended all-row-entry version: its rows function takes a product over every j : Fin n. However, the §5 printed row multinomial ends with λ_{im}, not λ_{in}. Thus it is a faithful version of the corrected formula rather than the formula as printed.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53824,7 +53851,7 @@
      "at": "2026-12-31T16:04:51Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53848,7 +53875,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -54019,7 +54046,7 @@
      "at": "2026-12-31T15:46:06Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54043,7 +54070,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54067,7 +54094,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54105,7 +54132,7 @@
      "at": "2026-12-31T13:43:33Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -54129,7 +54156,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54191,7 +54218,7 @@
      "at": "2026-12-31T14:29:52Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54257,7 +54284,7 @@
      "at": "2026-12-31T14:58:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54288,6 +54315,33 @@
   "A10321.claim_1": {
    "original": "\\begin{lemma} \\label{BasicRamseyLemma} Let $m,k \\in \\mathbb{N}$, then there exists a positive integer $N = N(k,m)$ so that every $k$-colouring of $\\mathcal{P}\\left( [N] \\right)$ admits $A_1,\\ldots,A_m \\subseteq [N]$ such that $FU(A_1,\\ldots,A_m)$ is monochromatic and $\\max{A_i} < \\min{A_{i+1}}$, for each $i \\in [m-1]$. \n\\end{lemma}",
    "plain": "给定颜色数和集合个数，总能取足够大的正整数 N，使 [N] 的幂集无论如何着色，都能找到依次分开的 m 个非空集合，任取若干个作并都得到同一颜色。并集的下标按原证明取自 [m]，单个集合时也证了非空。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10321,
+     "verdict": "problem",
+     "note": "The paper says: \"Let m,k \\in \\mathbb{N} ... every k-colouring of \\mathcal{P}([N]) admits A_1,...,A_m ... such that FU(A_1,...,A_m) is monochromatic\"; the paper explicitly reserves \\mathbb{N}_0 for the nonnegative integers, so m and k should be positive, whereas this Lean claim ranges over all natural numbers including 0. It also colours all finite subsets rather than only subsets of [N], and requires every A_i to be nonempty even when m=1; these extra constraints are mostly harmless because a nonempty A_1 can always be chosen, but they are not an exact transcription. Finally, the printed definition of FU says \"\\emptyset \\not= I \\subseteq [n]\", not [m], while both translations silently use the m indices; that evident misprint should have been preserved.",
+     "readback": "For every natural number k and m (with no positivity restrictions), there exists a positive N such that for every map from finite subsets of the naturals to Fin k, there are m finite sets A_i contained in {1,...,N}, all nonempty and pairwise strictly ordered by index, whose nonempty index-unions all receive one common colour.",
+     "at": "2026-12-31T16:34:16Z",
+     "pair": {
+      "issue": 10321,
+      "at": "2026-12-30T14:54:49Z",
+      "verdict": "problem",
+      "readback": "For all positive m and k, there is a positive N such that every colouring of the power set of {1,...,N} by {1,...,k} admits sets A_1,...,A_m contained in {1,...,N} whose nonempty unions are all monochromatic and such that, for every 1≤i<m, max(A_i) exists and is strictly less than min(A_{i+1}), which also exists.",
+      "note": "This translation correctly retains positive m and k, restricts the colouring to subsets of {1,...,N}, and enforces max(A_i) < min(A_{i+1}) for adjacent indices; natural subtraction in m-1 is protected by 0<m. The sole mismatch is the same printed misprint in the definition: the paper writes \"\\emptyset \\not= I \\subseteq [n]\" for FU(A_1,...,A_m), whereas this Lean definition unions only over nonempty subsets of the m indices. The Lean follows the evident intended definition rather than the printed text, so as_printed must be false.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -54520,6 +54574,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "a535f4d2e5e9f138de5c8563f08c531b1791d3050d34923a99cef3ea09820e37",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10673,
+      "at": "2026-12-31T12:48:41Z",
+      "verdict": "ok",
+      "readback": "If there exists a box of probabilities on the four NLB input pairs and two output bits that is nonnegative and normalized, has both Alices' and Bob's output marginals equal to 1/2 for every input pair, and correctly realizes a XOR b = x and y with probability strictly greater than (3+√6)/6 for every input pair, then every family of Boolean functions on n-bit and m-bit inputs has trivial probabilistic communication complexity: there is one fixed p > 1/2 such that for every n and m there is a finite probability distribution over deterministic one-bit protocols, where Bob maps his input to one bit and Alice maps her input and that received bit to her guess, succeeding with probability at least p on every input pair.",
+      "note": "Theorem 1 in Section 1 says that if an NLB approximation succeeds with probability strictly greater than (3+√6)/6 without communication, every Boolean function has trivial probabilistic communication complexity. The Lean statement retains the strict threshold, the fair local outputs specified in the Section 1 definition of an NLB, and the requirement of one fixed success bound p > 1/2 across all input lengths and pairs. Its single-bit protocol distribution faithfully expresses the probabilistic one-bit model introduced in the introduction and used in Lemma 2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every nonnegative and normalized four-input/two-output probability table K that satisfies the two no-signalling marginal equalities and has XOR correctness strictly greater than (3+√6)/6 on every input pair, every family f of Boolean functions on inputs of sizes m and n has a single p > 1/2 (and p ≤ 1), such that for every m and n there exist a no-communication protocol obtainable from K using local deterministic outputs, finite shared randomness, and sequential or adaptive uses of the box, together with a decoder depending on Alice's input and the two Boolean outputs, whose probability of producing f(m,n,x,y) is at least p for every x and y.",
+     "note": "Section 1 defines an NLB as having Alice's output uniformly random and locally uncorrelated with everything else, including her own input, and says the same for Bob. Valid52 only enforces normalization, nonnegativity, and no-signalling across the other party's input; it does not require either output marginal to be 1/2 or independent of the party's own input, so biased local outputs with correctness above the threshold are admitted as supposed NLB approximations. This makes the Lean premise broader than the printed definition, even though it keeps the strict threshold of Theorem 1 in Section 1.",
+     "pair_key": "a535f4d2e5e9f138de5c8563f08c531b1791d3050d34923a99cef3ea09820e37"
+    }
    }
   },
   "A10265s29.claim_1": {

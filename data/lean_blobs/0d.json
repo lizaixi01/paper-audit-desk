@@ -51240,6 +51240,33 @@
   "A9837.claim_3": {
    "original": "\\le \\frac{\\prod_{k=1}^{\\ell}\\Bigl[\\prod_{i=1}^{m}\\binom{\\sum_{j=1}^{n}\\lambda_{ij}y_k} {\\lambda_{i1}y_k,\\lambda_{i2}y_k,\\dotsc,\\lambda_{im}y_k}\\Bigr]^{\\theta_k}} {\\prod_{i=1}^{m}\\binom{\\sum_{j=1}^{n}\\lambda_{ij}\\sum_{k=1}^{\\ell}\\theta_ky_k} {\\lambda_{i1}\\sum_{k=1}^{\\ell}\\theta_ky_k, \\lambda_{i2}\\sum_{k=1}^{\\ell}\\theta_ky_k\\,\\dotsc, \\lambda_{im}\\sum_{k=1}^{\\ell}\\theta_ky_k}}",
    "plain": "印刷行项按 Gamma 商解释。证明原下标可用恰当且仅当 m≤n，取前 min(m,n) 列作分母。这样 m≤n 时保留原行名单，m>n 时用所有现有列，分子一律使用 n 列。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9837,
+     "verdict": "problem",
+     "note": "The paper's §5 row coefficient explicitly lists λ_{i1},...,λ_{im} while summing over all n columns. The Lean definition printedRows uses firstCols, hence only min(m,n) columns: when m > n it silently truncates the nonexistent λ_{i,m} terms, and it also conjoins an unrelated existence biconditional absent from the paper. For m ≤ n the Gamma-quotient interpretation matches the printed row list.",
+     "readback": "For all positive m, n and p, positive m-by-n matrices L, admissible weights w and positive y, the Lean proposition asserts both that a value-preserving map from Fin m to Fin n exists exactly when m ≤ n, and that the first multinomial inequality holds when each printed row Gamma denominator uses only the first min(m,n) columns, while the column factors use all m entries.",
+     "at": "2026-12-31T16:34:17Z",
+     "pair": {
+      "issue": 9875,
+      "at": "2026-12-26T16:27:03Z",
+      "verdict": "problem",
+      "readback": "For all positive m, n and ell, positive grid entries, admissible weights and positive y, and additionally under the hypothesis m ≤ n, let z be the weighted mean. Then the column Gamma-quotient ratio is at most the weighted geometric mean of the row products whose Gamma denominators use the first m columns, divided by that row product at z.",
+      "note": "Under m ≤ n, the row denominator uses λ_{i1},...,λ_{im} exactly as printed in §5, so its index interpretation is correct. However, the printed setup gives no hypothesis m ≤ n; this translation adds one and therefore omits all cases m > n rather than retaining the printed statement. That restriction is an unannounced change to the statement's range.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -51488,11 +51515,11 @@
      "at": "2026-12-31T13:38:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "b7decccad3615d9131e3aff87738c77b70233c66b52ba91662466e0276de942a",
-     "at": "2026-12-31T12:28:47Z"
+     "at": "2026-12-31T16:31:31Z"
     }
    }
   },
@@ -51544,7 +51571,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51554,7 +51581,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51607,7 +51634,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51640,14 +51667,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "3d6bad4851d9f127433a9162b8ccdfc86ca01d952d5bde1fe61636b8239dc28e",
-     "at": "2026-12-31T12:11:36Z"
+     "at": "2026-12-31T16:32:28Z"
     },
     "lsp_stuck": {
      "key": "e00ae3e01b7fae20a4723f83555c8d4fd811ca3e2838dbd00156d900c3ff64f6",
-     "at": "2026-12-31T12:11:34Z"
+     "at": "2026-12-31T16:32:25Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51657,7 +51684,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：The read operation timed out"
     ],
     "source_recovered": true
    }
@@ -51679,7 +51706,7 @@
      "at": "2026-12-31T14:54:21Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "1179c40d01a7d8de22507ac9a35b420580a78b5904bd4a9d20f557e3216a9810",
@@ -51740,14 +51767,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "d9788a79e8099d4b75fb6fe66d18e77cac219c8830504d94682a0b5d8fe2fdac",
-     "at": "2026-12-31T12:32:23Z"
+     "at": "2026-12-31T16:33:34Z"
     },
     "lsp_stuck": {
      "key": "0799d8bc4bc2f5f0766925d9b53039e3630cc9b84903384713e22d8c5b0f889e",
-     "at": "2026-12-31T12:32:21Z"
+     "at": "2026-12-31T16:33:32Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51771,7 +51798,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51796,7 +51823,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51836,7 +51863,7 @@
      "at": "2026-12-31T13:39:47Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51889,7 +51916,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51927,7 +51954,7 @@
      "at": "2026-12-31T15:48:09Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51965,7 +51992,7 @@
      "at": "2026-12-31T13:21:35Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52145,7 +52172,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52193,7 +52220,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52574,6 +52601,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "41aa3ba9fede7cf96824c1b10737f5c8e66a93b3a8d05f3d5b1ecda3a6a035c4",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10844,
+      "at": "2026-12-29T15:07:34Z",
+      "verdict": "problem",
+      "readback": "For all real λ and complex s and all real R and δ satisfying 0 < λ < 1, 0 < Re(s) < 1/λ, 0 < δ < 1 and δ < R, the contour integral traversed from -R to -δ on the negative real axis, counter-clockwise around the circle of radius δ from angle -π to π, and back along the negative real axis to -R equals the sum of the three explicit integrals: the initial negative-axis integral carrying e^{-iπs}, the circular integral of radius δ carrying iδ^s e^{isθ}/(1-δe^{iθ})^{1/λ}, and the final negative-axis integral carrying e^{iπs}.",
+      "note": "Section 3 states that the path goes “along the circle of radius δ (<1)” and then asserts that the integral in (3.2) is equal to (3.3). However, the printed displayed formula (3.3) actually writes iR^s and (1-R e^{iθ})^{1/λ} in its middle integral. This Lean translation silently replaces both occurrences of R by δ, matching the geometric description but correcting the evident printed misprint; under the required as-printed convention, that correction is a mismatch.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every real λ with 0 < λ < 1 and every complex s with 0 < Re(s) < 1/λ, and for every real r, R with 0 < r < 1 and r < R, the Lean proposition asserts that: the contour integral along the negative axis from -R to -r, the counter-clockwise circle of radius r, and the negative axis back to -R equals the three-piece expression whose circular term has radius r, and also equals 2i sin(πs) times the integral from 0 to R of u^(s-1)/(1+u)^(1/λ); the relevant ray and circular pieces are interval-integrable; the circular integrand of radius R is interval-integrable exactly when R ≠ 1; separate identities hold for the discrepancy from the printed R-circle expression when R < 1 and when R > 1, the latter using a tail integral and a branch-cut kernel; and, finally, as r tends to 0 from above and R tends to infinity, the difference between the actual contour and the printed R-circle expression tends to zero.",
+     "note": "In Section 3, immediately after (3.1), the paper says: “Then the integral in (3.2) is equal to (3.3),” while the displayed middle term of (3.3) contains R^s and R e^{iθ}, although the preceding path description specifies a circle of radius δ < 1. This Lean proposition retains an R-circle object called `printed`, but its asserted contour equality uses the corrected radius r; for R < 1 it explicitly says that the printed expression differs from the contour by 2i sin(πs) times an integral over [r,R], and it never asserts the printed pointwise equality itself. It also adds R = 1 integrability, cut-kernel and tail assertions not present in (3.2)–(3.3), so it is a corrected and expanded statement rather than the statement as printed.",
+     "pair_key": "41aa3ba9fede7cf96824c1b10737f5c8e66a93b3a8d05f3d5b1ecda3a6a035c4"
+    }
    }
   },
   "A10885.claim_9": {

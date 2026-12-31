@@ -7374,7 +7374,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "7a3ec35b55e914d74a69a021168347fea948843fd630b8def810b886c349aa7a",
@@ -55075,7 +55075,34 @@
   },
   "A10055.claim_3": {
    "original": "For any odd integer $m$ and $e=\\frac{3^{m}-1}{2}-3$, the ternary cyclic code $\\mathcal{C}_{(1, e)}$ has parameters $[3^m-1,3^m-1-2 m, 4]$.",
-   "plain": "修复原 disputed 项（改用真正整数减法、补全维数 3^m - 1 - 2m，并依据节首/全局约定显式标注 [REPAIR]）：按 L48（1 ≤ e ≤ 3^m - 1）、L466（even e > 0）以及证明 L480 引用的 Lemma 2.3（0 ≤ e ≤ 3^m - 2），补充 3 ≤ m 并在 Lean 注释与 pcc_cert.disclosed_repairs 中显式披露（排除退化的域外情形 m=1，此时 e = -2 < 0 且码长 n = 2 < 4）。对任意奇数 m ≥ 3 及 e = (3^m - 1)/2 - 3 ∈ ℤ，三元循环码 C_(1,e) 具有完整参数 [3^m - 1, 3^m - 1 - 2m, 4]。"
+   "plain": "修复原 disputed 项（改用真正整数减法、补全维数 3^m - 1 - 2m，并依据节首/全局约定显式标注 [REPAIR]）：按 L48（1 ≤ e ≤ 3^m - 1）、L466（even e > 0）以及证明 L480 引用的 Lemma 2.3（0 ≤ e ≤ 3^m - 2），补充 3 ≤ m 并在 Lean 注释与 pcc_cert.disclosed_repairs 中显式披露（排除退化的域外情形 m=1，此时 e = -2 < 0 且码长 n = 2 < 4）。对任意奇数 m ≥ 3 及 e = (3^m - 1)/2 - 3 ∈ ℤ，三元循环码 C_(1,e) 具有完整参数 [3^m - 1, 3^m - 1 - 2m, 4]。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10055,
+     "verdict": "ok",
+     "note": "Source: Section 4, Theorem 4.1 (label A7): “For any odd integer m and e=(3^m−1)/2−3, the ternary cyclic code C_(1,e) has parameters [3^m−1,3^m−1−2m,4].” The implicit positive-parameter context gives odd m≥3, and the integer subtraction is retained rather than truncated.",
+     "readback": "For every odd natural m≥3, let e=((3^m−1)/2)−3 as an integer; then for every field F of cardinality 3^m and every generator α of F^×, the ternary cyclic code determined by vanishing at α and α^e has parameters [3^m−1,3^m−1−2m,4].",
+     "at": "2026-12-31T16:34:17Z",
+     "pair": {
+      "issue": 10092,
+      "at": "2026-12-27T07:32:49Z",
+      "verdict": "ok",
+      "readback": "For every positive odd natural m and every positive natural e satisfying e+3=(3^m−1)/2, every field K of cardinality 3^m and primitive (3^m−1)-st root a define a cyclic code divisible by minpoly(a)·minpoly(a^e) with parameters [3^m−1,3^m−1−2m,4].",
+      "note": "Source: Section 4, Theorem 4.1 (A7), stating the formula e=(3^m−1)/2−3 for odd m. Replacing the subtraction by the equivalent positive-natural equation e+3=(3^m−1)/2 avoids natural-number truncation and enforces the positive exponent used by the surrounding argument.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ]
   },
   "A10082.claim_4": {
    "original": "Let $\\mathscr{C}=((f_1(x)+2g_1(x)|0))$ ... then $S_1\\cup S_2$ forms a minimal generating set for $\\mathscr{C}$ as an $R$-submodule of $R_{r,s}$. Moreover, $\\mathscr{C}$ is equivalent to a cyclic code $(f_1(x)+2g_1(x))$ of length $r$ over $R$, and $\\mathscr{C}$ has $4^{r-t_1}2^{t_1-t_2}$ codewords.",
@@ -55250,7 +55277,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55307,6 +55334,20 @@
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "lsp_stuck": {
+     "key": "acf51efc1debbf5e52173e2b2cdda420bf2bd309bf50e0b24fc2f83162cd020a",
+     "at": "2026-12-31T16:32:25Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ],
+    "mcp_stuck": {
+     "key": "18bcae7987065fd556c9251aa52a001c2a8f4587348605d45b0996aba2f62e0a",
+     "at": "2026-12-31T16:52:37Z"
+    }
    }
   },
   "A10232.claim_46": {
@@ -55329,7 +55370,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55351,7 +55392,7 @@
      "at": "2026-12-31T14:54:23Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "d12fc0038d0f3904e14e085c7700300adfca82340ecf5ef639a4e062865142da",
@@ -55415,7 +55456,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55425,7 +55466,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55500,7 +55541,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55524,7 +55565,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55562,13 +55603,54 @@
      "at": "2026-12-31T15:49:46Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
   "A10265.claim_2": {
    "original": "Here we provide an exact analytical theory of learning in deep linear neural networks that quantitatively answers these questions for this restricted setting. Because of its linearity, the input-output map of a deep linear network can always be rewritten as a shallow network. In this sense, a linear network does not gain expressive power from depth, and hence will underfit and perform poorly on complex real world problems. But while it lacks this important aspect of practical deep learning systems, a deep linear network can nonetheless exhibit highly nonlinear learning dynamics, and these dynamics change with increasing depth. Indeed, the training error, as a function of the network weights, is non-convex, and gradient descent dynamics on this non-convex error surface exhibits a subtle interplay between different weights across multiple layers of the network.  Hence deep linear networks provide an important starting point for understanding deep learning dynamics. … We begin by analyzing learning in a three layer network (input, hidden, and output) with linear activation functions (Fig \\ref{network_fig}).  We let $N_i$ be the number of neurons in layer $i$.  The input-output map of the network is $y=\\wb \\wa x$. We wish to train the network to learn a particular input-output map from a set of $P$ training examples $\\left\\{x^\\mu,y^\\mu\\right\\}, \\mu=1,\\ldots, P$.  Training is accomplished via gradient descent on the squared error $\\sum_{\\mu=1}^P\\left\\| y^\\mu - \\wb \\wa x^\\mu\\right\\|^2$ between the desired feature output, and the network's feature output. This gradient descent procedure yields the batch learning rule",
    "plain": "任意非零数据矩阵 X、输出 Y 及非空隐藏层和输出层。在两因子的整个实向量空间上。损失是 Y 与 BAX 之差的平方和。对 A、B 联合不凸。排除所有输入为零所致的常数函数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "The paper states on PDF p. 2 that the training error as a function of network weights is non-convex. The Lean loss is the same sum of squared output errors written in matrix form, and the nondegenerate-input condition excludes only the case where all inputs vanish and the objective becomes a constant with respect to the weights.",
+     "readback": "For every matrix-valued data set with nonzero input entries and positive hidden and output dimensions, the squared Frobenius training loss ||Y−BAX||², considered as a function of the pair of weight matrices (A,B), is not convex on its full real weight space.",
+     "at": "2026-12-31T16:34:16Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T05:52:16Z",
+      "verdict": "ok",
+      "readback": "For positive input dimension, hidden width, output dimension, and number of examples, and for any finite data set in which at least one input vector is nonzero, the sum over examples and output coordinates of squared prediction error is not convex as a function of the two weight matrices.",
+      "note": "This is the componentwise version of the squared-error training objective that the paper calls non-convex on PDF p. 2. Requiring a nonzero input example is the same nondegeneracy condition as in the matrix translation and permits nontrivial networks to be instantiated.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T16:34:16Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55666,7 +55748,7 @@
      "at": "2026-12-31T15:00:07Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -55707,14 +55789,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "731bbe5319ce4f4de9ab33eb1dc88d2bfcc636f8ccf3c531a6af37df63341d97",
-     "at": "2026-12-31T13:01:06Z"
+     "at": "2026-12-31T17:05:30Z"
     },
     "lsp_stuck": {
      "key": "a3aa08e43512986b1b797c7edbae5b6ecab8f1569e03d41e9030a94d58ccb8bf",
-     "at": "2026-12-31T13:01:03Z"
+     "at": "2026-12-31T17:05:29Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55724,7 +55806,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56154,6 +56236,33 @@
   "A10897.claim_1": {
    "original": "\\begin{theorem} \\label{Theorem1}\n{\\it OTFS time--frequency domain analysis.} The following input--output relation of OTFS in time--frequency domain  is given by:\n\\begin{equation}\nY[n,m] = \\sum_{n'=0}^{N-1} \\sum_{m'=0}^{M-1} H_{n,m}[n',m'] X[n',m'],\n\\label{eq_freq_time}\n\\end{equation}\nwhere \n\\begin{align}\n H_{n,m}[n',m'] & = \\int\\int h(\\tau,\\nu) A_{g_{rx},g_{tx}}((n-n')T-\\tau,(m-m')\\Delta f-\\nu) \\nonumber \\\\\n& \\qquad \\quad e^{j 2\\pi (\\nu+m'\\Delta f) ((n-n')T-\\tau)} e^{j 2\\pi \\nu n' T}d\\tau d\\nu.\n\\label{eq_h_freq}\n\\end{align}\n\\label{thr_freq_time}\n\\end{theorem}",
    "plain": "无噪声 P 径模型，Δf=1/T。左侧从发送波形、信道和匹配滤波积分得到采样值，右侧按原式双重求和。要求所用积分存在，允许任意输入数组和实路径偏移，覆盖文中的网格。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10897,
+     "verdict": "ok",
+     "note": "Theorem 1 states the input-output relation Y[n,m]=Σ_{n',m'}H_{n,m}[n',m']X[n',m'] with the double integral defining H. The Lean coefficient agrees with the printed formula, after substituting the globally assumed sparse channel h(τ,ν)=Σ_i h_iδ(τ−τ_i)δ(ν−ν_i) and using Δf=1/T. The integrability assumptions only justify exchanging the finite sums with the Bochner integral.",
+     "readback": "For positive N, M and T, the Lean statement says that for every finite sparse P-path delay-Doppler channel, transmit pulse, receive pulse and delay-Doppler symbol array, under the stated integrability conditions, the sampled matched-filter output at (nT, m/T) equals the double finite sum over the delay-Doppler samples of the channel coefficient formed by summing over paths h_i times the cross-ambiguity at ((n-a)T-τ_i, (m-b)/T-ν_i) and the two printed phase factors.",
+     "at": "2026-12-31T16:54:32Z",
+     "pair": {
+      "issue": 10918,
+      "at": "2026-12-29T18:59:19Z",
+      "verdict": "ok",
+      "readback": "With Δf formally introduced and assumed equal to 1/T, the Lean statement says that for positive N, M and T, every sparse P-path channel and every delay-Doppler symbol array, if the sampled matched-filter integrand and every corresponding transmit-pulse ambiguity integrand are integrable, then the integral giving Y[n,m] equals the double sum over symbols of X[a,b] times the path-summed H coefficient at lag ((n-a)T−τ_i) and shift ((m-b)Δf−ν_i).",
+      "note": "The Lean equation is exactly Theorem 1 after expanding the sparse channel, with df constrained by df=1/T as in the paper's standing assumption. Both the sampled matched-filter output and the two phase factors in H match equations (eq_freq_time) and (eq_h_freq). The added df variable is harmless because the proposition explicitly sets df=1/T.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "79367ba47873cc2eda446a2b199b4d5dd75433df27810fb07f257ccd0b13409e",

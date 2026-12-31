@@ -53535,7 +53535,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53545,7 +53545,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53604,20 +53604,61 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "e5803a138ed27fe6813a06f1f81fdbf4aa790f51b9db4741e6d9e1864c2f2b21",
-     "at": "2026-12-31T12:17:31Z"
+     "at": "2026-12-31T17:00:38Z"
     },
     "lsp_stuck": {
      "key": "15f359980625faba994ecd333d79e4a67461083c63d9585bbc981b9742232f9e",
-     "at": "2026-12-31T12:17:30Z"
+     "at": "2026-12-31T17:00:37Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
   "A10265.claim_17": {
    "original": "This implies that the product $ab$ monotonically approaches the fixed point $s$ from its initial value. Moreover, $E(a,b)$ satisfies a symmetry under the one parameter family of scaling transformations $a \\rightarrow \\lambda a$, $b \\rightarrow \\frac{b}{\\lambda}$.  This symmetry implies, through Noether's theorem, the existence of a conserved quantity, namely $a^2-b^2$, which is a constant of motion.  Thus the dynamics simply follows hyperbolas of constant $a^2-b^2$ in the $(a,b)$ plane until it approaches the hyperbolic manifold of fixed points, $ab=s$. The origin $a=0,b=0$ is also a fixed point, but is unstable. Fig.~\\ref{vector_field} shows a typical phase portrait for these dynamics.",
    "plain": "任意 s、正 τ、任意实 a、b 和任意解轨迹。缩放因子非零，所有 t≥0。固定 s、τ，作用为 (λa,b/λ)。能量在缩放下不变且沿流 a²−b² 恒为初值。守恒由求导独立检验，未假定流本身在缩放下等变。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "The paper states that E(a,b) has the scaling symmetry a→λa, b→b/λ and that a^2−b^2 is a conserved quantity on PDF p. 5. The Lean energy, nonzero scaling parameter, and ODE conservation conclusion agree; allowing arbitrary real s rather than only nonnegative singular strengths does not change this algebraic identity.",
+     "readback": "For every positive τ and every real s, the energy (s−ab)^2/(2τ) is unchanged by the scaling (a,b)↦(λa,b/λ) for every nonzero λ, and along every differentiable trajectory satisfying τȧ=b(s−ab) and τḃ=a(s−ab) for t≥0, the quantity a(t)^2−b(t)^2 equals its value at t=0.",
+     "at": "2026-12-31T16:34:16Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T05:02:49Z",
+      "verdict": "ok",
+      "readback": "For τ>0 and s≥0, (s−ab)^2/(2τ) is invariant under every nonzero scaling of a and inverse scaling of b, and for functions of t≥0 whose right/within-interval derivatives satisfy the two scalar ODEs, the within-interval derivative of a(t)^2−b(t)^2 is zero and its value is the same at every two nonnegative times.",
+      "note": "The source on PDF p. 5 says that the scaling symmetry implies the conserved quantity a^2−b^2. The derivative-within formulation and equality between arbitrary nonnegative times are equivalent formulations of conservation along the printed dynamics, and the nonnegative restriction on s matches the singular-value convention.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T16:34:16Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53646,6 +53687,47 @@
   "A10265.claim_19": {
    "original": "As a measure of the timescale of learning, we are interested in how long it takes for $ab$ to approach $s$ from any given initial condition. The case of unequal $a$ and $b$ is treated in the Supplementary Appendix \\ref{hyper_dyn} due to space constraints. Here we pursue an explicit solution with the assumption that $a=b$, a reasonable limit when starting with small random initial conditions.  We can then track the dynamics of $u\\equiv ab$, which from (\\ref{ab_dyn}) obeys \\beq \\tau \\ddt u =2u(s-u). \\label{sigmoidal_dyn} \\eeq",
    "plain": "任意正 τ 及式 (8) 轨迹。任意 t≥0 满足 a(t)=b(t)。在对称子空间取 u=ab。此时乘积导数为 2u(s−u)/τ。未把不等权重的轨迹也代入。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "The paper introduces u=ab under the symmetric assumption a=b and states τ d u/dt=2u(s−u) on PDF p. 6. Lean writes the actual derivative rather than τ times it, and its pointwise equality hypothesis is enough to obtain the same formula at every symmetric time.",
+     "readback": "For τ>0 and any trajectory satisfying the two scalar ODEs for t≥0, at every nonnegative t at which a(t)=b(t), the product t↦a(t)b(t) has derivative 2(a(t)b(t))(s−a(t)b(t))/τ.",
+     "at": "2026-12-31T16:34:16Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T05:02:49Z",
+      "verdict": "ok",
+      "readback": "For τ>0 and s≥0, if a and b are differentiable on [0,∞), satisfy the two scalar ODEs there, and satisfy a(t)=b(t) for every t≥0, then τ times the within-interval derivative of a(t)b(t) equals 2(a(t)b(t))(s−a(t)b(t)) at every t≥0.",
+      "note": "This reproduces the printed equation τ d u/dt=2u(s−u) from PDF p. 6 under the paper's a=b assumption. The use of derivWithin on [0,∞) correctly handles the initial time, and no singular or junk-value case arises from the proposition itself.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T16:34:16Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53691,7 +53773,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53715,7 +53797,7 @@
      "at": "2026-12-31T14:14:32Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -54231,6 +54313,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "b7e5c522abcccf75825b85879bf7f0029a5e60c8dcca3e2e08e308d9c902af4b",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10889,
+      "at": "2026-12-31T14:45:01Z",
+      "verdict": "problem",
+      "readback": "For every tuple (N, fc, x, T) with N>0, fc>0, T exactly the support of x, and the toroidal separation condition, there exist ρ and α, allowed to depend on that tuple, such that 0<ρ<1, α>0, 1-ρ=α/SRF², and the nullspace inequality holds; independently, if SRF≥3.03 there exists some ρ with 1-ρ=0.0883/SRF² satisfying the inequality.",
+      "note": "Lemma 3.1 in stability.tex is phrased in terms of \"some numerical constant ρ\" and \"some positive α\", and the proof of Theorem 1.5 uses this to obtain a single constant C0. Here ∃ρ ∃α occurs inside the quantifiers over N, fc, x and T, so α may depend on the signal and grid and may approach zero. That weakens the paper's uniform numerical-constant assertion, even though all individual inequalities and the fixed 0.0883 case are present.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "There is a single positive α, independent of N, f, x and the support, such that for all N and f with f>0 and 2f+1≤N and every vector x whose nonzero coordinates are separated by at least 2/f, every h with vanishing lowest 2f+1 Fourier coefficients satisfies ||P_T h||1 ≤ (1-α/SRF²)||P_Tc h||1, where 0<1-α/SRF²<1; moreover, whenever SRF≥3.03, the same conclusion holds with α=0.0883.",
+     "note": "第二版与原文有出入，需复查两版。Lemma 3.1 in stability.tex is phrased in terms of \"some numerical constant ρ\" and \"some positive α\", and the proof of Theorem 1.5 uses this to obtain a single constant C0. Here ∃ρ ∃α occurs inside the quantifiers over N, fc, x and T, so α may depend on the signal and grid and may approach zero. That weakens the paper's uniform numerical-constant assertion, even though all individual inequalities and the fixed 0.0883 case are present.",
+     "pair_key": "b7e5c522abcccf75825b85879bf7f0029a5e60c8dcca3e2e08e308d9c902af4b"
+    }
    }
   },
   "A10903.claim_3": {
@@ -54697,6 +54815,12 @@
   },
   "A10246s54.claim_1": {
    "original": "In a PDO algorithm for solving (cpolopt), dual variables would be updated according to ν_{k+1} = (ν_k + α_k (J_C(π_k) - d))_+, where α_k is a learning rate."
+  },
+  "A10219s6.claim_1": {
+   "original": "\\begin{lemma}\n  \\label{teo:unicity} Consider a matrix $\\mtx{X}_0 = \\sum_{k = 1}^r \\sigma_k\n  \\, \\vct{u}_k \\vct{v}_k^*$ of rank $r$ which is feasible for the problem\n  \\eqref{eq:sdp}, and suppose that the following two conditions hold:\n  \\begin{enumerate}\n  \\item there exists a dual point $\\lambda$ such that $\\mtx{Y} = {\\cal\n      R}^*_\\Omega \\lambda$ obeys\n\\begin{equation}\n\\label{eq:key-decomp} {\\cal P}_T(\\mtx{Y}) = \\sum_{k = 1}^r \\vct{u}_k\n\\vct{v}_k^*,\n    \\qquad \\|{\\cal P}_{T^\\perp}(\\mtx{Y})\\| < 1;\n\\end{equation}\n\\item the sampling operator ${\\cal R}_\\Omega$ restricted to elements\n  in $T$ is injective.\n  \\end{enumerate}\nThen $\\mtx{X}_0$ is the unique minimizer.\n\\end{lemma}"
+  },
+  "A10236s61.claim_1": {
+   "original": "The random matrix $\\bZ$ is said to have the concentration property if there exist some $c,c_1>1$ and $C_1>0$ such that the following deviation inequality \\begin{equation} \\label{086} P\\left(\\lambda_{\\text{max}}(\\widetilde{p} ^{-1}\\widetilde{\\bZ}\\widetilde{\\bZ}\\t)>c_1\\text{ and }\\lambda_{\\text{min}}(\\widetilde{p} ^{-1}\\widetilde{\\bZ}\\widetilde{\\bZ}\\t)<1/c_1\\right)\\leq e^{-C_1n} \\end{equation} holds for any $n\\times \\widetilde{p} $ submatrix $\\widetilde{\\bZ}$ of $\\bZ$ with $cn<\\widetilde{p} \\leq p $. We will call it Property C for short. ... In particular, Property C holds when $\\bx$ has a $p $-variate Gaussian distribution (see Appendix A.7)."
   }
  }
 }

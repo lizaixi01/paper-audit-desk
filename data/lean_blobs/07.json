@@ -6050,7 +6050,7 @@
      "at": "2026-12-31T16:04:10Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50377,7 +50377,34 @@
   },
   "A10055.claim_2": {
    "original": "For $e=\\frac{3^{m-1}-1}{2}+3^{h}+1$, the ternary cyclic code $\\mathcal{C}_{(1, e)}$ is an optimal ternary cyclic code with parameters $[3^m-1,3^m-1-2 m, 4]$.",
-   "plain": "修复原 disputed 项（补全维数 3^m - 1 - 2m 与距离最优性）：在节首 L149-L159 约定下（素数 m ≥ 5，0 ≤ h ≤ m - 1，且满足 (I) m ≠ 5, 2h = m + 3；(II) 2h = m - 3；或 (III) m ≡ 2 (mod 3), 3h = m + 1），令 e = (3^(m-1) - 1)/2 + 3^h + 1，则三元循环码 C_(1,e) 具有完整参数 [3^m - 1, 3^m - 1 - 2m, 4] 且在固定码长与维数下达到球堆积界距离最优（不存在最小距离 ≥ 5 的同长同维三元线性码）。"
+   "plain": "修复原 disputed 项（补全维数 3^m - 1 - 2m 与距离最优性）：在节首 L149-L159 约定下（素数 m ≥ 5，0 ≤ h ≤ m - 1，且满足 (I) m ≠ 5, 2h = m + 3；(II) 2h = m - 3；或 (III) m ≡ 2 (mod 3), 3h = m + 1），令 e = (3^(m-1) - 1)/2 + 3^h + 1，则三元循环码 C_(1,e) 具有完整参数 [3^m - 1, 3^m - 1 - 2m, 4] 且在固定码长与维数下达到球堆积界距离最优（不存在最小距离 ≥ 5 的同长同维三元线性码）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10055,
+     "verdict": "ok",
+     "note": "Source: Section 3, standing hypotheses before Lemma 3.1 and Theorem 3.1 (label A3), whose conclusion is that “the ternary cyclic code C_(1,e) is an optimal ternary cyclic code with parameters [3^m−1,3^m−1−2m,4].” The prime-m, h-range and three alternative hypotheses are all retained, and the sphere-packing exclusion is expressed as the absence of a code of the same length and dimension with minimum weight at least 5.",
+     "readback": "For every prime m≥5 and every h≤m−1 satisfying one of 2h=m+3 with m≠5, 2h=m−3, or m≡2 mod 3 and 3h=m+1, with e=(3^(m−1)−1)/2+3^h+1, every field F of cardinality 3^m and every generator α of F^× yield the cyclic code of parameters [3^m−1,3^m−1−2m,4], and every ternary linear code of length 3^m−1 and dimension 3^m−1−2m has a nonzero word of weight at most 4.",
+     "at": "2026-12-31T16:34:17Z",
+     "pair": {
+      "issue": 10091,
+      "at": "2026-12-27T07:33:16Z",
+      "verdict": "ok",
+      "readback": "Under the same prime m≥5, h≤m−1 and three alternative conditions, with e=(3^(m−1)−1)/2+3^h+1, every field K of cardinality 3^m and primitive (3^m−1)-st root a define a code divisible by minpoly(a)·minpoly(a^e) of parameters [3^m−1,3^m−1−2m,4], and the number of ternary radius-two ball points times 3^(n−2m) exceeds 3^n, where n=3^m−1.",
+      "note": "Source: Section 3, hypotheses before Lemma 3.1 and conclusion of Theorem 3.1 (A3). The final inequality uses the ternary radius-two ball size 1+2n+4·C(n,2) and states exactly the failure of the sphere-packing inequality that excludes minimum distance 5, matching the paper's claim of sphere-packing optimality.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ]
   },
   "A3636s14.claim_1": {
    "original": "\\begin{cor}\\mylabel{cbalancedcomp} \\quad \nLet \\ $\\Sigma = \\Sigma_{1} \\times \\cdots \\times \\Sigma_\\nu$.  \\ Then \\ $b(\\Sigma) = b(\\Sigma_1)\\cdots b(\\Sigma_\\nu)$.\n\\end{cor}"
@@ -50430,7 +50457,7 @@
      "at": "2026-12-31T13:14:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
@@ -50444,7 +50471,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50548,7 +50575,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50641,7 +50668,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50677,8 +50704,12 @@
      "at": "2026-12-31T16:05:34Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
-    ]
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ],
+    "mcp_stuck": {
+     "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
+     "at": "2026-12-31T16:53:02Z"
+    }
    }
   },
   "A10234.claim_41": {
@@ -50701,7 +50732,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50741,7 +50772,7 @@
      "at": "2026-12-31T16:07:18Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50775,7 +50806,7 @@
      "at": "2026-12-31T14:56:01Z"
     },
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a49376d1f6b6a9d000b98d00b50316be7332b02978b4330027fa73d88b4616fc",
@@ -50977,7 +51008,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51001,7 +51032,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51025,7 +51056,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51049,7 +51080,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51087,7 +51118,7 @@
      "at": "2026-12-31T14:59:31Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51125,7 +51156,7 @@
      "at": "2026-12-31T13:21:35Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51522,6 +51553,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "78afcc689393a903c735119de34512666addc059efc2147e30f13dc354df2d03",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10889,
+      "at": "2026-12-31T14:45:01Z",
+      "verdict": "ok",
+      "readback": "There exists one positive constant C0 such that for all positive N and fc with fc>0 and 2fc+1≤N, and all complex vectors x, s, δ, if the nonzero entries of x satisfy circular grid separation at least 2/fc, s=P_n x+P_n z for some projected noise z of ℓ1 norm at most δ with δ≥0, and hatx minimizes ℓ1 norm among projection-feasible vectors, then ||hatx-x||1≤C0·(N/(2fc+1))²·δ.",
+      "note": "The source is Theorem 1.5 in introduction.tex, including \"||hat x - x||_1 ≤ C_0 SRF² δ\" and the noise model s=P_n x+P_n z, ||P_n z||_1≤δ. This translation explicitly writes the DFT with the opposite exponential sign from the printed formula, but the sum over frequencies is symmetric, so the projection P_n and the nullspace condition are identical. The extra 0<N condition follows from 2fc+1≤N and changes no case.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "There exists one positive real constant C such that for every N and f with f>0 and 2f+1≤N, every complex vectors x, z, s and real δ≥0, if the nonzero coordinates of x are separated on the circle by at least 2/f, s equals the low-frequency projection of x plus that of z, the projected noise has ℓ1 norm at most δ, and u minimizes the ℓ1 norm among all vectors whose projected difference from s has ℓ1 norm at most δ, then the ℓ1 norm of u-x is at most C·(N/(2f+1))²·δ.",
+     "note": "Theorem 1.5 in introduction.tex states that under the separation condition and noise model (eq:model-time), the relaxed solution obeys ||hat x - x||_1 ≤ C_0 SRF² δ for some positive C_0. The Lean proposition keeps the same universal constant, non-strict error bound, separation threshold 2/f, projection normalization 1/N, and relaxed feasibility bound δ. No printed misprint is being silently corrected.",
+     "pair_key": "78afcc689393a903c735119de34512666addc059efc2147e30f13dc354df2d03"
+    }
    }
   },
   "A10897.claim_3": {
@@ -51533,6 +51600,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "c45723f1f724d42df0cea6ad901174b28c1420dc54b2509638705ce3acffcf8f",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 11305,
+      "at": "2026-12-30T15:07:06Z",
+      "verdict": "ok",
+      "readback": "Under Δf=1/T and the paper's integer delay-tap and fractional-Doppler parameterization with |τ_i|<1/Δf and |ν_i|<1/T, the Lean statement starts from the ideal diagonal coefficient, applies ISFFT and SFFT with normalization 1/(NM), and asserts that the result equals a sum over x[a,b] of the sampled kernel where each path contributes h_i times w(ν−ν_i,τ−τ_i) and the factor exp(-j2πντ) evaluated at the sampled ν and τ.",
+      "note": "The Lean kernel `hw16` uses `ph (-(u * v))`, so after sampling at u=ν=(k-a)/(NT) and v=τ=(l-b)/(MΔf) it preserves the paper's printed unprimed factor e^{-j2πντ} in equation (h_w_time). The window, sampling denominators, 1/(NM) factor and fractional-Doppler range match Proposition 2 and the channel-tap definition. This translation therefore follows the printed expression rather than correcting it to the primed factor used in the Appendix.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For positive N, M, T and ideal pulses satisfying the stated bi-orthogonality condition, the Lean statement says that applying the inverse-sign SFFT to the sampled output gives 1/(NM) times a double sum over x[a,b] of a sparse kernel evaluated at ν=(k-a)/(NT), τ=(l-b)/(M/T), where each path contributes h_i times the shifted rectangular Fourier window and a factor exp(-j2πν_iτ_i).",
+     "note": "Proposition 2 prints h_w(ν,τ)=∫∫h(τ',ν')w(ν−ν',τ−τ')e^{-j2πντ}dτ'dν', with ντ unprimed. The Lean kernel instead uses exp(-j2πν_iτ_i), i.e. the primed factor found in the Appendix proof of this proposition and in the subsequent substituted expression. This silently corrects a printed misprint, which the instructions say must be preserved.",
+     "pair_key": "c45723f1f724d42df0cea6ad901174b28c1420dc54b2509638705ce3acffcf8f"
+    }
    }
   },
   "A10903.claim_5": {
