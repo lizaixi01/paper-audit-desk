@@ -51271,6 +51271,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "13f9f86c6eb9df825ac0cce60ed6594a3e332d6e11d15f2ed1903cf38243f6c1",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "First adds the hypothesis `(∀ X : Matrix (Fin m) (Fin n) ℝ, 𝒜 X = b → nuclearNorm X₀ ≤ nuclearNorm X)` and concludes, only for factors of width `r`, that `nuclearNorm X₀ ≤ (1 / 2 : ℝ) * ((frobNorm L) ^ 2 + (frobNorm R) ^ 2)` plus existence of equality. Second has only `X₀.rank ≤ r` and concludes `∃ (L : RealMat m r) (R : RealMat n r), A (L * R.transpose) = A X₀ ∧ ∀ (d : ℕ) (P : RealMat m d) (Q : RealMat n d), A (P * Q.transpose) = A X₀ → gramCost L R ≤ gramCost P Q`.",
+      "why": "The printed lemma assumes only `r >= rank(X_0)` and says the fixed-width factor problem is equivalent to `the minimum nuclear norm relaxation`. It does not state that X₀ itself minimizes the nuclear norm; elsewhere X₀ is merely a feasible matrix with `b = A(X_0)` and the minimizer is denoted `X^*`. The second statement keeps that printed assumption and asserts global minimization by width-r factors, while the first silently strengthens the hypothesis by requiring nuclear-norm optimality of X₀.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9630.claim_6": {
