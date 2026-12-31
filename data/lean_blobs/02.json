@@ -56696,6 +56696,47 @@
   "A11234.claim_1": {
    "original": "\\begin{theorem}\n\\label{teo:main}\nSuppose $L_0$ is $n \\times n$, obeys \\eqref{eq:PU}--\\eqref{eq:UV}, and\nthat the support set of $S_0$ is uniformly distributed among all sets\nof cardinality $m$. Then there is a numerical constant $c$ such that\nwith probability at least $1 - c n^{-10}$ (over the choice of support\nof $S_0$), \\name\\, \\eqref{eq:sdp} with $\\lambda = 1/\\sqrt{n}$ is {\\em\n  exact}, i.e.~$\\hat L = L_0$ and $\\hat S = S_0$, provided that\n\\begin{equation}\n\\label{eq:main}\n\\rank(L_0) \\le \\rho_r  n\\, \\mu^{-1} (\\log n)^{-2} \\quad \\text{ and } \n\\quad m \\le \\rho_s\\, n^2.\n\\end{equation}\nAbove, $\\rho_r$ and $\\rho_s$ are positive numerical constants. In the\ngeneral rectangular case where $L_0$ is $n_1 \\times n_2$, PCP with\n$\\lambda = 1/\\sqrt{n_{(1)}}$ succeeds with probability at least $1 - c\nn_{(1)}^{-10}$, provided that $\\rank(L_0) \\le \\rho_r n_{(2)} \\,\n\\mu^{-1} (\\log n_{(1)})^{-2}$ and $m \\le \\rho_s\\, n_1 n_2$.\n\\end{theorem}",
    "plain": "正维实矩阵，固定低秩分量和任意误差模板，均匀抽取 m 个位置。满足三项非相干界、秩和稀疏度门槛时，核范数加权逐项一范数最小化唯一恢复原分解，失败概率至多为统一常数除以长边的十次方。含方阵与长方形。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11234,
+     "verdict": "ok",
+     "note": "Section 1.4, Theorem 1.1, states the rectangular case: 'PCP with λ = 1/√n_(1) succeeds with probability at least 1 − c n_(1)^(−10), provided that rank(L_0) ≤ ρ_r n_(2) μ^(−1) (log n_(1))^(−2) and m ≤ ρ_s n_1 n_2.' The Lean proposition uses n_(1)=max, n_(2)=min, the equations (1.2)–(1.3) incoherence conditions, uniform sampling without replacement of m entries, and the same failure-probability bound; its strict optimality formulation expresses exact unique recovery of the masked pair.",
+     "readback": "There exist positive constants c, rho_r, rho_s with rho_s ≤ 1 such that for every positive n1, n2, every U and V with orthonormal columns, positive coefficients sigma, μ > 0, and arbitrary matrix S, if U and V satisfy the two row-incoherence bounds, UV^T satisfies the entrywise bound sqrt(μ r/(n1 n2)), the rank bound μ r (log max(n1,n2))^2 ≤ rho_r min(n1,n2) holds, and m ≤ rho_s n1 n2, then for a uniformly chosen subset of m entries, PCP with regularization lambda = 1/sqrt(max(n1,n2)) fails to make the masked pair (U diag(sigma) V^T, S) the unique minimizer with probability at most c / max(n1,n2)^10.",
+     "at": "2026-12-31T21:33:37Z",
+     "pair": {
+      "issue": 11240,
+      "at": "2026-12-30T08:53:15Z",
+      "verdict": "ok",
+      "readback": "There exist positive constants c, rho_r, rho_s such that for every positive a and b with max(a,b) ≥ 2, every μ > 0, m ≤ ab, and matrices L and S, if L has rank r with an orthonormal singular-vector decomposition U diag(sigma) V^T, positive sigma, the row-incoherence bounds, the weak entrywise bound on UV^T, and rank(L) ≤ rho_r min(a,b) μ^(-1) (log max(a,b))^(-2), while m ≤ rho_s ab, then with lambda = 1/sqrt(max(a,b)), the probability over uniformly sampled supports of size m that PCP uniquely recovers L and the masked S is at least 1 − c / max(a,b)^10.",
+      "note": "The same printed sentence in Section 1.4, Theorem 1.1, prescribes exactly this rectangular probability, λ = 1/√max(a,b), rank bound, and uniform support model. The explicit max(a,b) ≥ 2 condition merely keeps log max(a,b) nonzero in the written inverse-power expression, while the nuclear norm via eigenvalues of LᴴL, the entrywise ℓ1 norm, and strict comparison against every nonzero perturbation correctly formalize the printed PCP objective and exact recovery.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11234,
+    "at": "2026-12-31T21:33:37Z",
+    "module": "Audit.A11234",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
