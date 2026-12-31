@@ -7374,7 +7374,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "7a3ec35b55e914d74a69a021168347fea948843fd630b8def810b886c349aa7a",
@@ -54985,6 +54985,33 @@
   "A9836.claim_1": {
    "original": "\\indent Let $R \\rightarrow \\infty$, and let $ \\delta \\rightarrow 0$. Then the second integral in \\eqref{27} tends to zero and hence we get\n\\begin{equation}\\label{29}\n\\lambda^s\\Gamma_{\\lambda}(s)=\\int_{0}^{\\infty}t^{s-1}(1+t)^{-\\frac{1}{\\lambda}}dt\n=\\frac{1}{2 i \\sin \\pi s}\\int_{-\\infty}^{+0} \\frac{z^{s-1}}{(1-z)^{\\frac{1}{\\lambda}}} dz.\n\\end{equation}",
    "plain": "式 (3.4)。保留整个开带的积分与等式。正弦不为零时使用原除式，零点处以分子、分母的导数之比取可去值。证明路径极限和实积分存在，分母为单零点，分子为零且穿孔极限等于同一值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9836,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。The Section 3 hypothesis is only 0<λ<1 and 0<Re(s)<1/λ; the added condition sin(πs)≠0 narrows the stated domain. The paper explicitly adds: “the rightmost integral in (3.4) vanishes at s=1,2,3,...”, and uses this to obtain an analytic continuation, whereas this translation omits all sine-zero values in the strip and gives no removable-value statement.",
+     "readback": "For every real λ with 0<λ<1 and every complex s with 0<Re(s)<1/λ, the kernel u^(s-1)/(1+u)^(1/λ) is integrable on (0,∞); the negative-real-axis Hankel contour with a shrinking circle and expanding outer radius converges to h_λ(s); λ^s Γ_λ(s) equals both the positive-real integral and h_λ(s)/(2 i sin πs) away from the zeros of sine; at a zero inside the strip the Hankel integral is zero and its removable quotient value is the ratio of derivatives; and the quotient extends continuously near s to λ^s Γ_λ(s).",
+     "at": "2026-12-31T22:31:05Z",
+     "pair": {
+      "issue": 9886,
+      "at": "2026-12-26T18:10:08Z",
+      "verdict": "problem",
+      "readback": "For every λ∈(0,1), every s with 0<Re(s)<1/λ, and additionally every s satisfying sin(πs)≠0, the positive-real kernel is integrable; the negative-axis contour tends to some limit w; λ^s Γ_λ(s) equals the positive-real integral and also equals w/(2 i sin πs). It states nothing at all when sin(πs)=0.",
+      "note": "The Section 3 hypothesis is only 0<λ<1 and 0<Re(s)<1/λ; the added condition sin(πs)≠0 narrows the stated domain. The paper explicitly adds: “the rightmost integral in (3.4) vanishes at s=1,2,3,...”, and uses this to obtain an analytic continuation, whereas this translation omits all sine-zero values in the strip and gives no removable-value statement.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -55321,6 +55348,20 @@
      "模型出错：HTTP 502 strong: error code: 502"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "0abb62aeb074beb1c9f2a14f2c10862f2cc4cc0caa03e7135618ab7177fdd56f",
+     "at": "2026-12-31T20:41:20Z"
+    },
+    "lsp_stuck": {
+     "key": "eea9f1f594b2b75c3f4a8d13c2e63c44be88e2a28c12c1c612bfc66c4fdbd77b",
+     "at": "2026-12-31T20:41:19Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10232.claim_9": {
@@ -55380,14 +55421,14 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "acf51efc1debbf5e52173e2b2cdda420bf2bd309bf50e0b24fc2f83162cd020a",
-     "at": "2026-12-31T16:32:25Z"
+     "at": "2026-12-31T20:41:42Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "18bcae7987065fd556c9251aa52a001c2a8f4587348605d45b0996aba2f62e0a",
-     "at": "2026-12-31T16:52:37Z"
+     "at": "2026-12-31T21:05:40Z"
     }
    }
   },
@@ -55411,7 +55452,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55433,7 +55474,7 @@
      "at": "2026-12-31T19:10:18Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "d12fc0038d0f3904e14e085c7700300adfca82340ecf5ef639a4e062865142da",
@@ -55511,11 +55552,21 @@
    "original": "If E|X|²_p < ∞ and E|Y|²_q < ∞, then E[|X|_p|Y|_q] < ∞, so by Lemma 1 and by Fubini’s theorem we can evaluate V²(X,Y) = E[|X₁−X₂|_p|Y₁−Y₂|_q] + E|X₁−X₂|_p E|Y₁−Y₂|_q − 2E[|X₁−X₂|_p|Y₁−Y₃|_q].",
    "plain": "所有正维、两边二阶矩有限的联合随机向量。编号不同的副本独立，同一编号保留原联合律。L 共享两个副本，M 只共享第一个副本，meanD 为边际独立副本距离均值。范数乘积与所需距离乘积可积，V² 等于 L 的均值加两边均距之积再减两倍 M 的均值。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "lsp_stuck": {
+     "key": "91cfb7812207009cd99ab74b51c092552601f0292343e16f61cb08f6e316bc80",
+     "at": "2026-12-31T21:31:14Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10236.claim_2": {
@@ -55585,7 +55636,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55609,7 +55660,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55633,7 +55684,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55661,7 +55712,7 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "mcp_stuck": {
      "key": "726553cbf47a71289f9229c40ef5d8e12873f7d781aff32a2a943d74add73565",
      "at": "2026-12-31T20:04:34Z"
@@ -55671,7 +55722,7 @@
      "at": "2026-12-31T20:04:33Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55828,7 +55879,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55852,7 +55903,7 @@
      "at": "2026-12-31T19:02:42Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55929,14 +55980,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "731bbe5319ce4f4de9ab33eb1dc88d2bfcc636f8ccf3c531a6af37df63341d97",
-     "at": "2026-12-31T17:05:30Z"
+     "at": "2026-12-31T21:20:45Z"
     },
     "lsp_stuck": {
      "key": "a3aa08e43512986b1b797c7edbae5b6ecab8f1569e03d41e9030a94d58ccb8bf",
-     "at": "2026-12-31T17:05:29Z"
+     "at": "2026-12-31T21:20:44Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55982,7 +56033,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56134,7 +56185,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56345,7 +56396,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56365,7 +56416,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56393,7 +56444,7 @@
    "original": "Suppose that $\\mtx{X}$ is a random s.a.~matrix that satisfies\n$$\n\\Expect \\mtx{X} = \\mtx{0}\n\\quad\\text{and}\\quad\n\\lambda_{\\max}(\\mtx{X}) \\leq 1.\n$$\nThen\n$$\n\\Expect \\econst^{\\theta \\mtx{X}}\n\t\\psdle \\exp\\left( (\\econst^{\\theta} - \\theta - 1)\n\t\\cdot \\Expect(\\mtx{X}^2) \\right)\n\\quad\\text{for $\\theta > 0$.}\n$$",
    "plain": "当最大特征值不超过一且均值为零时，正参数的矩母函数受二阶矩控制。单侧谱界保证正参数下指数有界。按第2.2节，出现的均值和二阶矩均按存在理解，显式标明可积，避免未定义积分取零。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
@@ -56478,7 +56529,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56526,7 +56577,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -56682,6 +56733,47 @@
   "A11234.claim_1": {
    "original": "\\begin{theorem}\n\\label{teo:main}\nSuppose $L_0$ is $n \\times n$, obeys \\eqref{eq:PU}--\\eqref{eq:UV}, and\nthat the support set of $S_0$ is uniformly distributed among all sets\nof cardinality $m$. Then there is a numerical constant $c$ such that\nwith probability at least $1 - c n^{-10}$ (over the choice of support\nof $S_0$), \\name\\, \\eqref{eq:sdp} with $\\lambda = 1/\\sqrt{n}$ is {\\em\n  exact}, i.e.~$\\hat L = L_0$ and $\\hat S = S_0$, provided that\n\\begin{equation}\n\\label{eq:main}\n\\rank(L_0) \\le \\rho_r  n\\, \\mu^{-1} (\\log n)^{-2} \\quad \\text{ and } \n\\quad m \\le \\rho_s\\, n^2.\n\\end{equation}\nAbove, $\\rho_r$ and $\\rho_s$ are positive numerical constants. In the\ngeneral rectangular case where $L_0$ is $n_1 \\times n_2$, PCP with\n$\\lambda = 1/\\sqrt{n_{(1)}}$ succeeds with probability at least $1 - c\nn_{(1)}^{-10}$, provided that $\\rank(L_0) \\le \\rho_r n_{(2)} \\,\n\\mu^{-1} (\\log n_{(1)})^{-2}$ and $m \\le \\rho_s\\, n_1 n_2$.\n\\end{theorem}",
    "plain": "正维实矩阵，固定低秩分量和任意误差模板，均匀抽取 m 个位置。满足三项非相干界、秩和稀疏度门槛时，核范数加权逐项一范数最小化唯一恢复原分解，失败概率至多为统一常数除以长边的十次方。含方阵与长方形。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11234,
+     "verdict": "ok",
+     "note": "Section 1.4, Theorem 1.1, states the rectangular case: 'PCP with λ = 1/√n_(1) succeeds with probability at least 1 − c n_(1)^(−10), provided that rank(L_0) ≤ ρ_r n_(2) μ^(−1) (log n_(1))^(−2) and m ≤ ρ_s n_1 n_2.' The Lean proposition uses n_(1)=max, n_(2)=min, the equations (1.2)–(1.3) incoherence conditions, uniform sampling without replacement of m entries, and the same failure-probability bound; its strict optimality formulation expresses exact unique recovery of the masked pair.",
+     "readback": "There exist positive constants c, rho_r, rho_s with rho_s ≤ 1 such that for every positive n1, n2, every U and V with orthonormal columns, positive coefficients sigma, μ > 0, and arbitrary matrix S, if U and V satisfy the two row-incoherence bounds, UV^T satisfies the entrywise bound sqrt(μ r/(n1 n2)), the rank bound μ r (log max(n1,n2))^2 ≤ rho_r min(n1,n2) holds, and m ≤ rho_s n1 n2, then for a uniformly chosen subset of m entries, PCP with regularization lambda = 1/sqrt(max(n1,n2)) fails to make the masked pair (U diag(sigma) V^T, S) the unique minimizer with probability at most c / max(n1,n2)^10.",
+     "at": "2026-12-31T21:33:37Z",
+     "pair": {
+      "issue": 11240,
+      "at": "2026-12-30T08:53:15Z",
+      "verdict": "ok",
+      "readback": "There exist positive constants c, rho_r, rho_s such that for every positive a and b with max(a,b) ≥ 2, every μ > 0, m ≤ ab, and matrices L and S, if L has rank r with an orthonormal singular-vector decomposition U diag(sigma) V^T, positive sigma, the row-incoherence bounds, the weak entrywise bound on UV^T, and rank(L) ≤ rho_r min(a,b) μ^(-1) (log max(a,b))^(-2), while m ≤ rho_s ab, then with lambda = 1/sqrt(max(a,b)), the probability over uniformly sampled supports of size m that PCP uniquely recovers L and the masked S is at least 1 − c / max(a,b)^10.",
+      "note": "The same printed sentence in Section 1.4, Theorem 1.1, prescribes exactly this rectangular probability, λ = 1/√max(a,b), rank bound, and uniform support model. The explicit max(a,b) ≥ 2 condition merely keeps log max(a,b) nonzero in the written inverse-power expression, while the nuclear norm via eigenvalues of LᴴL, the entrywise ℓ1 norm, and strict comparison against every nonzero perturbation correctly formalize the printed PCP objective and exact recovery.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11234,
+    "at": "2026-12-31T21:33:37Z",
+    "module": "Audit.A11234",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

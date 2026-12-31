@@ -54675,7 +54675,7 @@
      "at": "2026-12-31T19:47:29Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54980,6 +54980,33 @@
   "A9836.claim_2": {
    "original": "\\indent Finally, by replacing $z$ by $-z$ in \\eqref{29} we also have the expression given by\n\\begin{equation}\n\\lambda^s\\Gamma_{\\lambda}(s)\n=\\frac{i}{2  \\sin \\pi s}\\int_{\\infty}^{+0} \\frac{(-z)^{s-1}}{(1+z)^{\\frac{1}{\\lambda}}} dz.\n\\end{equation}",
    "plain": "式 (3.5)。旋转到正轴后保留原除式，正弦为零时按旋转后的分子导数及负号取值。证明路径极限、分子的零值、分母的单零点以及穿孔极限。全程不从开带中删点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9836,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。Taking the negative of the contour representing (3.4) correctly gives the positive-infinity contour of (3.5) when sin(πs)≠0. However, Section 3 imposes only the strip condition, and the paper’s immediately preceding discussion explicitly treats the positive-integer zeros of sin(πs) and the resulting analytic continuation; the extra sin(πs)≠0 restriction drops those cases.",
+     "readback": "For every λ with 0<λ<1 and every s in the open vertical strip 0<Re(s)<1/λ, the rotated contour integral of (-z)^(s-1)/(1+z)^(1/λ), taken around the positive-real branch and a shrinking circle, converges to p_λ(s); λ^s Γ_λ(s) equals i/(2 sin πs) times p_λ(s) away from sine zeros; at sine zeros p_λ(s) is zero and the removable value is -p'_λ(s)/(2 i sin πs)'; and the quotient extends continuously to λ^s Γ_λ(s).",
+     "at": "2026-12-31T22:31:05Z",
+     "pair": {
+      "issue": 9887,
+      "at": "2026-12-26T18:11:37Z",
+      "verdict": "problem",
+      "readback": "For every λ∈(0,1), every s in 0<Re(s)<1/λ, and additionally sin(πs)≠0, the negative of the negative-axis contour has a limit w, and λ^s Γ_λ(s) equals i/(2 sin πs) times w. The case sin(πs)=0 is not covered.",
+      "note": "Taking the negative of the contour representing (3.4) correctly gives the positive-infinity contour of (3.5) when sin(πs)≠0. However, Section 3 imposes only the strip condition, and the paper’s immediately preceding discussion explicitly treats the positive-integer zeros of sin(πs) and the resulting analytic continuation; the extra sin(πs)≠0 restriction drops those cases.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -55493,7 +55520,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55526,14 +55553,14 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "0a71464276a2c1a61cf029710009d666520aff1e839a395a6c01c672b475f2aa",
-     "at": "2026-12-31T17:18:52Z"
+     "at": "2026-12-31T21:30:57Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "ef04c99230a0cadc4c8e348dc24003a1eb24a99afafc6813030617746fd3b7ca",
-     "at": "2026-12-31T17:43:46Z"
+     "at": "2026-12-31T21:52:31Z"
     }
    }
   },
@@ -55543,7 +55570,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55702,7 +55729,7 @@
      "at": "2026-12-31T18:39:19Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55724,10 +55751,24 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "lsp_stuck": {
+     "key": "c2f245bfb47ab33652941f41c336e1a86b6234e967c071f5866951c5c7e26ffb",
+     "at": "2026-12-31T22:00:58Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ],
+    "mcp_stuck": {
+     "key": "3ba4c75ebb3f5293aee7c55f35b060c21f8774095239265d186cd98161960cc7",
+     "at": "2026-12-31T22:18:09Z"
+    }
    }
   },
   "A10246.claim_26": {
@@ -55757,14 +55798,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "a67da1dda629ec25bb306d3f544806569512fc2cf3ee83ffd29a620aa5d61f0f",
-     "at": "2026-12-31T16:10:37Z"
+     "at": "2026-12-31T20:48:25Z"
     },
     "lsp_stuck": {
      "key": "b89117f268706bad17ab38c6e7bed1a446e6500e0175025b5c50a626c66d34e2",
      "at": "2026-12-31T20:25:22Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55843,7 +55884,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56005,7 +56046,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56015,7 +56056,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56487,7 +56528,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：The read operation timed out"
     ]
    }
   },
@@ -56507,7 +56548,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56547,7 +56588,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56614,7 +56655,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56638,7 +56679,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56662,7 +56703,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56672,7 +56713,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56682,7 +56723,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56851,6 +56892,12 @@
   },
   "A10246s17.claim_1": {
    "original": "\\begin{equation}\\label{cpo}\n\\begin{aligned}\n\\pi_{k+1} = &\\arg \\max_{\\pi \\in \\Pi_{\\theta}} \\;   \\smallsurr{\\pi_k}{\\pi}{A^{\\pi_k}(s,a)}  \\\\\n\\text{s.t. } & J_{C_i} (\\pi_k) + \\surrA{\\pi_k}{\\pi}{A^{\\pi_k}_{C_i} (s,a)} \\leq d_i \\;\\;\\; \\forall i\\\\\n& \\bar{D}_{KL} (\\pi || \\pi_k) \\leq \\delta.\n\\end{aligned}\n\\end{equation}\nBecause this is a trust region method, it inherits the performance guarantee of Proposition \\ref{trpoprop}."
+  },
+  "A10265s59.claim_1": {
+   "original": "\\begin{equation}\n\\tH(a) = \\begin{bmatrix} \n\t\\th & g & \\cdots &g& g \\\\ \n\t\\tg & h  & \\cdots & g&g \\\\\n\t\t\\vdots & & \\ddots && \\vdots \\\\\n\t\\tg & g &\\cdots& h & g \\\\\n\t\\tg & g& \\cdots & g & h\n\t\t\t\\end{bmatrix}.\n\\end{equation}"
+  },
+  "A10885s22.claim_1": {
+   "original": "Suppose that $\\mtx{X}$ is a random s.a.~matrix that satisfies\n$$\n\\Expect \\mtx{X} = \\mtx{0}\n\\quad\\text{and}\\quad\n\\lambda_{\\max}(\\mtx{X}) \\leq 1.\n$$\nThen\n$$\n\\Expect \\econst^{\\theta \\mtx{X}}\n\t\\psdle \\exp\\left( (\\econst^{\\theta} - \\theta - 1)\n\t\\cdot \\Expect(\\mtx{X}^2) \\right)\n\\quad\\text{for $\\theta > 0$.}\n$$"
   }
  }
 }
