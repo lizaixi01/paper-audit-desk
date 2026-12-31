@@ -12660,7 +12660,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "12bad5ecada6d7302ff8bf8b21b64c16504e7a496b5d5d08a351549629605ef2",
@@ -12668,7 +12668,7 @@
     },
     "lsp_stuck": {
      "key": "68215db4ce4063766514f00ebb91f8fb7dd2e7cb9d3a7cfa5230948b735c3c0d",
-     "at": "2026-12-31T05:52:36Z"
+     "at": "2026-12-31T10:45:30Z"
     }
    }
   },
@@ -22957,7 +22957,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -28474,7 +28474,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -28523,7 +28523,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50441,6 +50441,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "c40850c0dc61f93bd7be1c9f4d353a9c115a6d89719b1e16e551192e49893c66"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "432c4e0ad3ac07e2aa0187a210723c40c110df1e009c8065901bd74a303b4758",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "First quantifies `∀ r R : ℝ, 0 < r → r < 1 → 0 < R` (without `r < R` or `R ≠ 1`) and concludes `contourH l s r R = threePieces l s r R r`, placing `smallArc l s r` in the middle, followed by `(IntervalIntegrable (arcIntegrand l s R) volume (-π) π → contourH l s r R - threePieces l s r R R = smallArc l s r - smallArc l s R)`. Second instead requires `0 < δ → δ < 1 → δ < R → R ≠ 1` and concludes `arcPart a δ s = arcPart a R s`, i.e. equality of the two arc integrals.",
+      "why": "The printed (3.3) has the middle integral at radius R: `\\int_{-\\pi}^{\\pi}\\frac{iR^se^{is\\theta}}{(1-Re^{i\\theta})^{1/\\lambda}}d\\theta`, while the contour C uses the circle of radius `\\delta(<1)`; hence printing kept as-is makes the contour value equal the ray terms plus the R-arc, forcing `smallArc δ = smallArc R`, as in the second statement. The first instead makes its main equality use `threePieces ... r`, silently replacing the printed radius R by the small radius r; its subsequent difference equation is automatic from that replacement and does not assert the arc equality.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9840.claim_1": {
@@ -50510,6 +50525,21 @@
        "verdict": "ok",
        "note": "In the Conclusion's Problem 1, the paper fixes 'k-sets of [n] for n > 2k' and asks for 'the largest possible C>1'. The Lean quantifies n,k first and captures the greatest admissible C separately for each fixed pair, using exactly Δ=max degree and γ=|F|-Δ. Requiring the maximizing family to be inclusion-maximal with positive diversity is equivalent: extending F cannot decrease γ and cannot increase (binom-Δ)/γ, while γ=0 imposes no condition on C. The k=1 clause handles the degenerate case where every intersecting family has γ=0 and all C work."
       }
+     }
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "683c84159d243f89f170fca420840fd5f715e501c84d39c987fb1086fc56c57c",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first asserts, separately for every fixed n,k, a local greatest admissible coefficient attained by a saturated extremal family: `∀ n k : ℕ, 0 < k → 2*k < n → (2 ≤ k → ∃ F ∈ saturatedX n k, IsGreatest {c : ℝ | 1 < c ∧ degree_boundX n k c} (ratioX n k F)) ∧ ...`. The second instead asserts one coefficient C that works uniformly over all n,k and all families: `∃ C : ℝ, admissibleFactor C ∧ ∀ c : ℝ, admissibleFactor c → c ≤ C`, where `admissibleFactor c` contains `∀ n k : ℕ, 0 < k → 2 * k < n → ∀ F ...`.",
+      "why": "The printed Problem says `Given an intersecting family ... of k-sets of [n] for n > 2k` and asks for the inequality `for the largest possible C>1`, using one C across the whole statement; this is the second's global quantifier. The first instead takes separate n,k-local extrema and also adds an unprinted `saturated` requirement.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
      }
     }
    }
@@ -50601,7 +50631,7 @@
      "at": "2026-12-31T09:11:18Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5180475b568e66abe02cea5ef14206967b74ac8174cf48ba269a486095867b91",
@@ -50625,7 +50655,7 @@
      "at": "2026-12-31T09:22:26Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "19244118ebbfd893a29f53f15f7f205f79986167f8dc21692dbadcab0183a649",
@@ -50663,7 +50693,7 @@
      "at": "2026-12-31T08:21:17Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "ab209f7742e9a7ca9ea435c7b89e0d0102222c354350468d217205405d37455c",
@@ -50785,7 +50815,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50810,7 +50840,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50835,7 +50865,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50846,7 +50876,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50871,7 +50901,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -50882,7 +50912,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51015,7 +51045,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -51039,7 +51069,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -51063,7 +51093,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -51087,7 +51117,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },

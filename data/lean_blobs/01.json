@@ -2673,6 +2673,39 @@
     ],
     "at": "2026-12-17T13:14:58Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Corollary 4.3 should have denominator n(n(a+b)-1)! rather than n(2n-1)!; this is the leading term obtained from Corollary 4.2 and the uniform hypersimplex volume. For n=1, a=1, b=2 the printed formula gives 1 while the stated projection volume is 1/2, whereas the corrected formula gives 1/2. This is a factorial-argument slip and does not affect the main Theorem 1.2.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1090/proc/17525",
+      "venue": "Proceedings of the American Mathematical Society",
+      "year": 2026,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-31T11:00:10Z",
+    "passed": false
    }
   },
   "A1652.claim_1": {
@@ -5881,7 +5914,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51494,6 +51527,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "f931ff4853bc1e7bce0fc3f79bcec115e8de67a5138457e47cd182a0128490b5"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "f79977490ed3a87e096de0a8e3cd784e3dd190207876ebbffc30e665e6afe218",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A9804.claim_1 quantifies `∀ (D : Type) [CompleteLattice D] [IsAtomistic D], Size2 D → ...` over `{U : Op D // Generated U ∧ TriNorm U}`, using `ExtendsBy T U := ∀ x y z, U x y ≤ z ↔ ∀ u, Kappa x u → ∀ v, Kappa y v → T u v ≤ z`. Audit.A9804s1.claim_1 instead quantifies `∀ (K : Type) [Lattice K] [BoundedOrder K], (∃ a : K, ⊥ < a ∧ a < ⊤) → (∀ x : K, ∃ A : Set K, (∀ u ∈ A, IsAtom u) ∧ IsLUB A x) → ...` over `{S : K → K → K // fromCore S}` with no `TriNorm S`, and replaces the direct LUB condition by `∃ f, (∀ u, kappa x u → IsLUB (T u '' {v | kappa y v}) (f u)) ∧ IsLUB (f '' {u | kappa x u}) (S x y)`.",
+      "why": "The printed theorem says `Let L be an atomistic lattice. Then \\mathfrak{T}(L)\\cong \\mathbf{2}^{A(L)}`, and the preliminaries explicitly say `Obviously, an atomistic lattice L is complete`; `\\mathfrak{T}(L)` is also defined as the generated norms. Hence the first version, requiring `CompleteLattice`/`IsAtomistic` and retaining `TriNorm`, follows the printed statement, whereas the second's merely bounded-lattice hypothesis admits incomplete atom-generated lattices and extra/omitted operations.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9812.claim_1": {
@@ -51588,6 +51636,21 @@
        "verdict": "ok",
        "note": "Equation (2.5) follows the sentence 'Let s=k be a positive integer. Then, by Theorem 2.2, we get' and ends with denominator (1−(k+1)λ)⋯(1−2λ). The Lean's diffDomain guards exactly the poles and the vanishing first denominator, while its j-range expands the displayed iteration down to Γ_λ(1). The final product is 1−2λ through 1−(k+1)λ and the factorial is k!; no printed misprint is altered."
       }
+     }
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "801894214199b2df320878f70a210377436682f573ef0be857d8800faca1a275",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The first wraps the identities in `diffDomain l k ↔ (∀ j : ℕ, j ≤ k → regD l (((k-j:ℕ):ℂ)+1) ∧ (∏ i ∈ Finset.range j, (1-(((k-j:ℕ):ℂ)+2+i)*l)) ≠ 0 ∧ dgamma l ((k:ℂ)+1) = descent k j / (∏ i ∈ Finset.range j, (1-(((k-j:ℕ):ℂ)+2+i)*l)) * dgamma l (((k-j:ℕ):ℂ)+1)) ∧ ...`, whereas the second is a conjunction beginning `d ≠ 0 ∧ dg a ((k:ℂ)+1) = ((k:ℂ)/(1-(a:ℂ)*(k+1))) * dg a k ∧ (2 ≤ k → dg a ((k:ℂ)+1) = ... * dg a (k - 1)) ∧ ...`: the second asserts `d ≠ 0` for every `a,k`, has no `diffDomain`/`regD` domain condition, and has no `∀ j ≤ k` quantifier over all intermediate stages.",
+      "why": "The printed words say “Let s=k be a positive integer. Then, by Theorem 2.2, we get” the displayed chain; Theorem 2.2 restricts s by excluding `0,-1,-2,..., 1/λ-1, 1/λ,...`, and the printed `=\\cdots=` represents every intermediate descent, as encoded by `diffDomain`/`regD` and `∀ j, j ≤ k` in the first. The second instead makes `d ≠ 0` an unconditional conjunct and adds the unstated `2 ≤ k` guard while omitting intermediate stages.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
      }
     }
    }
@@ -51761,7 +51824,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51912,7 +51975,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51966,7 +52029,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51991,7 +52054,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52056,7 +52119,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52108,7 +52171,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52823,6 +52886,33 @@
   "A11137.claim_1": {
    "original": "\\begin{corollary} Given that  the sequences $\\left\\{\\mm{B}(m) \\right\\}_{m \\in N_{0}}$ and $\\left\\{\\mathit{\\beta}(m) \\right\\}_{m \\in N_{0}}$ satisfy the same recurrence relation and as they agree for $m=0$ and  $m=1$, we conclude that \\begin{equation}\\label{jednakost} \\mm{B}(m) =\\mathit{\\beta}(m),~~~ \\mbox{for} ~\\, m\\!\\in\\!N_{0}. \\end{equation} \\end{corollary}",
    "plain": "反正切不等式一文推论 1。对所有非负整数 m，包含 m=0 和 1，论文中的有限和 B(m) 与无穷级数 β(m) 相等。先证明 Catalan 加权级数收敛且和为 4/3，再将两式化为同一尾项。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11137,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。Corollary 1 states: 'Given that the sequences ... satisfy the same recurrence relation and as they agree for m=0 and m=1, we conclude that B(m)=β(m), for m∈N0.' The coefficient definitions and universal equality match the paper, but this translation additionally conjoins the assertion that the series is summable whenever m≥2. That convergence is indeed true (the ratio of successive terms tends to 3/4), but summability is not an extra conjunct in the printed corollary, so the Lean proposition is strictly stronger than the printed statement.",
+     "readback": "For every natural number m, the real coefficient B(m)—defined to be 1 at m=0, -1/3 at m=1, and for m≥2 by (-1)^m 4^(m-1)/3^m times one minus eight times the finite sum over i=2,...,m of (2i-2)!/((i-1)! i! 2^(2i-1)) (3/4)^i—is equal to β(m), defined to be 1 at m=0, -1/3 at m=1, and for m≥2 by 3(-1)^m/2^(2m+1) times the infinite series whose k-th term is given by the printed factorial expression times (3/16)^k.",
+     "at": "2026-12-31T11:00:09Z",
+     "pair": {
+      "issue": 11140,
+      "at": "2026-12-30T03:49:19Z",
+      "verdict": "problem",
+      "readback": "For every natural number m, this Lean proposition asserts two things: if m≥2 then the real series with k-th term (2k+2m-1)!/((k+m-1)!(k+m+1)!) times (3/16)^k is summable, and B(m) as defined by the printed finite-sum formula equals β(m) as defined using that series with prefactor 3(-1)^m/2^(2m+1), with the special values 1 and -1/3 at m=0 and m=1.",
+      "note": "Corollary 1 states: 'Given that the sequences ... satisfy the same recurrence relation and as they agree for m=0 and m=1, we conclude that B(m)=β(m), for m∈N0.' The coefficient definitions and universal equality match the paper, but this translation additionally conjoins the assertion that the series is summable whenever m≥2. That convergence is indeed true (the ratio of successive terms tends to 3/4), but summability is not an extra conjunct in the printed corollary, so the Lean proposition is strictly stronger than the printed statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
