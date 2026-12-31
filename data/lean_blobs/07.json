@@ -5407,13 +5407,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Counterexample: d = m = 1, A_1 = [[1]].\nFollowing the paper's definition, for this instance:\n  det(x I + z A_1) = x + z.\n  Applying (1 - d/dz) gives x + z - 1; setting z = 0 gives x - 1.\n  Constant coefficient of the mixed characteristic polynomial = -1.\n  Mixed discriminant D(A_1) = (d/dz) det(z A_1) = 1.\nComparison: -1 versus 1.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nExact check of the printed statement on p. 17 of arXiv:1306.3969v4,\nksconclusion.tex lines 4-11, for m = d.\n\nOnly the standard library is used.  All coefficients are Fractions.\n\"\"\"\n\nfrom fractions import Fraction\nfrom itertools import permutations\n\n\nclass MPoly:\n    \"\"\"Sparse multivariate polynomial over Q.\n\n    A monomial is represented by a tuple of nonnegative integer exponents.\n    \"\"\"\n\n    __slots__ = (\"n\", \"terms\")\n\n    def __init__(self, n, terms=None):\n        self.n = n\n        self.terms = {}\n        if terms is not None:\n            for exp, coef in terms.items():\n                coef = Fraction(coef)\n                if coef != 0:\n                    self.terms[tuple(exp)] = coef\n\n    @classmethod\n    def const(cls, n, value):\n        return cls(n, {(0,) * n: Fraction(value)})\n\n    @classmethod\n    def variable(cls, n, index):\n        exp = [0] * n\n        exp[index] = 1\n        return cls(n, {tuple(exp): Fraction(1)})\n\n    def __add__(self, other):\n        if not isinstance(other, MPoly):\n            return NotImplemented\n        assert self.n == other.n\n        out = dict(self.terms)\n        for exp, coef in other.terms.items():\n            v = out.get(exp, Fraction(0)) + coef\n            if v:\n                out[exp] = v\n            elif exp in out:\n                del out[exp]\n        return MPoly(self.n, out)\n\n    def __neg__(self):\n        return MPoly(self.n, {exp: -coef for exp, coef in self.terms.items()})\n\n    def __sub__(self, other):\n        if not isinstance(other, MPoly):\n            return NotImplemented\n        return self + (-other)\n\n    def scale(self, c):\n        c = Fraction(c)\n        if c == 0:\n            return MPoly(self.n)\n        return MPoly(self.n, {exp: coef * c for exp, coef in self.terms.items()})\n\n    def __mul__(self, other):\n        if not isinstance(other, MPoly):\n            return NotImplemented\n        assert self.n == other.n\n        out = {}\n        for e1, c1 in self.terms.items():\n            for e2, c2 in other.terms.items():\n                e = tuple(a + b for a, b in zip(e1, e2))\n                out[e] = out.get(e, Fraction(0)) + c1 * c2\n        return MPoly(self.n, out)\n\n    def deriv(self, index):\n        \"\"\"Partial derivative with respect to variable `index`.\"\"\"\n        out = {}\n        for exp, coef in self.terms.items():\n            power = exp[index]\n            if power:\n                new_exp = list(exp)\n                new_exp[index] -= 1\n                out[tuple(new_exp)] = (\n                    out.get(tuple(new_exp), Fraction(0))\n                    + coef * power\n                )\n        return MPoly(self.n, out)\n\n    def constant_term(self):\n        \"\"\"Coefficient of 1, i.e. evaluation at all variables = 0.\"\"\"\n        return self.terms.get((0,) * self.n, Fraction(0))\n\n\ndef determinant_of_polynomial_matrix(matrix, nvars):\n    \"\"\"Exact determinant by the Leibniz formula.\"\"\"\n    d = len(matrix)\n    if d == 0:\n        return MPoly.const(nvars, 1)\n\n    result = MPoly.const(nvars, 0)\n    for perm in permutations(range(d)):\n        inversions = sum(\n            1\n            for i in range(d)\n            for j in range(i + 1, d)\n            if perm[i] > perm[j]\n        )\n        term = MPoly.const(nvars, 1)\n        for row in range(d):\n            term = term * matrix[row][perm[row]]\n        if inversions % 2:\n            result = result - term\n        else:\n            result = result + term\n    return result\n\n\ndef zero_matrix_polys(size, nvars):\n    return [\n        [MPoly.const(nvars, 0) for _ in range(size)]\n        for _ in range(size)\n    ]\n\n\ndef mixed_constant_coefficient(matrices):\n    \"\"\"\n    Constant coefficient in x of\n\n      (prod_i (1 - d/dz_i)) det(x I + sum_i z_i A_i) |_{z_i=0},\n\n    following the paper's definition in Section 4.\n    \"\"\"\n    d = len(matrices[0])\n    m = len(matrices)\n    nvars = 1 + m              # variable 0 is x; variable 1+i is z_i\n\n    matrix = zero_matrix_polys(d, nvars)\n\n    # Add x I.\n    x_poly = MPoly.variable(nvars, 0)\n    for i in range(d):\n        matrix[i][i] = matrix[i][i] + x_poly\n\n    # Add sum_i z_i A_i.\n    for t, A in enumerate(matrices):\n        z_poly = MPoly.variable(nvars, 1 + t)\n        for i in range(d):\n            for j in range(d):\n                entry = Fraction(A[i][j])\n                if entry:\n                    matrix[i][j] = matrix[i][j] + z_poly.scale(entry)\n\n    p = determinant_of_polynomial_matrix(matrix, nvars)\n\n    # Apply each operator (1 - d/dz_i).\n    for t in range(m):\n        zi_index = 1 + t\n        p = p - p.deriv(zi_index)\n\n    # After setting every z_i to zero, the constant coefficient in x\n    # is the coefficient of the all-zero monomial.\n    return p.constant_term()\n\n\ndef mixed_discriminant(matrices):\n    \"\"\"\n    D(A_1,...,A_d) = (prod_i d/dz_i) det(sum_i z_i A_i),\n    the definition displayed in the printed conclusion.\n    \"\"\"\n    d = len(matrices[0])\n    m = len(matrices)\n    assert m == d\n\n    nvars = m\n    matrix = zero_matrix_polys(d, nvars)\n\n    for t, A in enumerate(matrices):\n        z_poly = MPoly.variable(nvars, t)\n        for i in range(d):\n            for j in range(d):\n                entry = Fraction(A[i][j])\n                if entry:\n                    matrix[i][j] = matrix[i][j] + z_poly.scale(entry)\n\n    p = determinant_of_polynomial_matrix(matrix, nvars)\n    for t in range(m):\n        p = p.deriv(t)\n\n    # In degree d = m this is already constant; taking the constant\n    # coefficient also makes the evaluation at z=0 explicit.\n    return p.constant_term()\n\n\ndef format_fraction(q):\n    q = Fraction(q)\n    if q.denominator == 1:\n        return str(q.numerator)\n    return f\"{q.numerator}/{q.denominator}\"\n\n\ndef main():\n    # The counterexample used in the Lean refutation:\n    # d = m = 1 and A_1 = [1].\n    A1 = [[Fraction(1)]]\n    matrices = [A1]\n\n    constant_coefficient = mixed_constant_coefficient(matrices)\n    discriminant = mixed_discriminant(matrices)\n\n    print(\"Counterexample: d = m = 1, A_1 = [[1]].\")\n    print(\"Following the paper's definition, for this instance:\")\n    print(\"  det(x I + z A_1) = x + z.\")\n    print(\"  Applying (1 - d/dz) gives x + z - 1; setting z = 0 gives x - 1.\")\n    print(\n        \"  Constant coefficient of the mixed characteristic polynomial = \"\n        + format_fraction(constant_coefficient)\n        + \".\"\n    )\n    print(\n        \"  Mixed discriminant D(A_1) = (d/dz) det(z A_1) = \"\n        + format_fraction(discriminant)\n        + \".\"\n    )\n    print(\n        \"Comparison: \"\n        + format_fraction(constant_coefficient)\n        + \" versus \"\n        + format_fraction(discriminant)\n        + \".\"\n    )\n\n    # The printed statement fails exactly when the two quantities differ.\n    if constant_coefficient != discriminant:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
     },
-    "fact": "",
+    "fact": "按论文第7节 Conclusion 中 m=d 时的陈述，在 d=m=1、A_1=[1] 时，混合特征多项式的常数项应为混合判别式 D(A_1)=1，实际计算为 -1。",
     "at": "2026-12-31T20:19:00Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-31T21:14:34Z"
    }
   },
   "A2573.claim_4": {
@@ -51016,6 +51017,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "5841ce78634d254c9a00392adf215fe91bf53da41947cd58c93be232f8476d3f",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T15:55:50Z",
+      "verdict": "ok",
+      "readback": "For positive p, q, n and positive δ, the absolute difference between the weighted norm-squared integral of the empirical characteristic gap over the closed coordinate shells and the empirical V_n² is at most the sum of the four integrals over the strict outside regions in t and s.",
+      "note": "The peer formulation reproduces displayed inequality (2.22) on p. 9, including the closed condition δ≤|t|,|s|≤1/δ for V_{n,δ}² and the strict <δ and >1/δ complements. Its `Vn2` is based on the centered distance matrices exactly as in (2.8).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For positive p, q, n and positive δ, the difference between the weighted empirical-characteristic integral over the shell δ ≤ |t| ≤ 1/δ and δ ≤ |s| ≤ 1/δ and the empirical V_n² is bounded by the sum of four weighted integrals over the strict complement regions |t| < δ, |t| > 1/δ, |s| < δ, and |s| > 1/δ.",
+     "note": "Equation (2.22) on p. 9 gives exactly this four-term bound with strict inequalities only in the complement regions and a closed shell defining V_{n,δ}². The Lean `shell` uses δ ≤ norm ≤ 1/δ, the right-hand regions use the matching strict bounds, and `emp` is the paper's V_n².",
+     "pair_key": "5841ce78634d254c9a00392adf215fe91bf53da41947cd58c93be232f8476d3f"
+    }
    }
   },
   "A10236.claim_35": {

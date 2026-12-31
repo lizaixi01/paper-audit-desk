@@ -51971,11 +51971,75 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_first": {
+    "key": "451a2d6618adbe471547024d02abfa7b62627d322fe3721c129feb19096c575b",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T13:35:09Z",
+      "verdict": "ok",
+      "readback": "For every correlation rho with |rho| ≤ 1, the Gaussian double integral F(rho) equals rho² times the series G(rho), every term of that series is nonnegative, G is nondecreasing across all ordered pairs in [-1,1], and G(rho) ≤ G(1).",
+      "note": "The peer proposition includes both the printed identity F(ρ)=ρ²G(ρ) and the assertions that the terms are nonnegative, G is nondecreasing, and G(ρ)≤G(1), from p. 18. As in the first translation, the monotonicity is imposed on the full interval [-1,1], preserving the printed wording instead of correcting it to monotonicity in |ρ|.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "There exists a real function G on [-1,1] such that, for every r in [-1,1], the indicated reindexed sequence of nonnegative Gaussian-moment terms sums to G(r), G is nondecreasing on the whole interval [-1,1], and G(r) ≤ G(1) for every r in that interval.",
+     "note": "On p. 18 the paper says “F(ρ)=ρ²G(ρ), where G(ρ) is a sum with all nonnegative terms. The function G(ρ) is clearly nondecreasing in ρ and G(ρ)≤G(1).” The Lean series is the paper's series reindexed by k−1, and it follows the printed assertion literally over the full correlation range rather than silently weakening it to |ρ|."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10234.claim_47": {
    "original": "… for this study we used ⌊200 + 5000/n⌋ replicates. … The Wilks LRT has inflated Type-I error for ν = 1,2,3, so a power comparison with W is not meaningful, particularly for ν = 1,2.",
    "plain": "表 1 给出的全部六种样本量和三种 t 边际。原表每格 10000 次，名义水平 0.1，取 W 栏，不推及未印数据。repData 逐行录 n、B 与表 (b)(c)(d) 的 W，四位小数乘 10000。B 等于 200+5000/n 向下取整，十八个印刷 W 拒绝率都严格超过 0.1。只对给定单元作有限比较，不宣称重复了随机模拟。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。Page 20 says that in this study the number of replicates was ⌊200+5000/n⌋ and Table 1 records the resulting B values, while p. 21 states that the Wilks statistic has inflated Type-I error for ν=1,2,3. The peer statement checks a floor identity for every positive n but drops both the Table 1 B entries and the inflation assertion, so it does not formalize the full quoted claim.",
+     "readback": "For each of the six tabulated sample sizes in Table 1, the listed replication count equals 200 plus 5000 divided by n using integer floor division, and each of the three listed inflated Wilks-statistic rejection counts for the t(1), t(2), and t(3) panels exceeds 1000 out of 10000 trials.",
+     "at": "2026-12-31T21:14:34Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T12:25:17Z",
+      "verdict": "problem",
+      "readback": "For every positive natural number n, the floor of 200 + 5000/n as a real expression equals the natural-number calculation 200 + 5000/n.",
+      "note": "Page 20 says that in this study the number of replicates was ⌊200+5000/n⌋ and Table 1 records the resulting B values, while p. 21 states that the Wilks statistic has inflated Type-I error for ν=1,2,3. The peer statement checks a floor identity for every positive n but drops both the Table 1 B entries and the inflation assertion, so it does not formalize the full quoted claim.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

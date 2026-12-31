@@ -31523,6 +31523,14 @@
      "note": "The printed theorem states: \"J(\\policy^*(\\ba|\\bs), M) \\geq J(\\hatbehavior, M) - 2\\left({\\frac{C_{r, \\delta}}{1 - \\gamma} + \\frac{\\gamma R_{\\max} C_{T, \\delta}}{(1 - \\gamma)^2}} \\right)\\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[ \\frac{\\sqrt{|\\mathcal{A}|}}{\\sqrt{|\\mathcal{D}(\\bs)|}} \\sqrt{ D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) + 1} \\right] + \\alpha \\frac{1}{1 - \\gamma} \\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) \\right].\" The Lean statement reproduces the strict/non-strict bounds, the square-root count denominator, the factor 2, and the penalized-objective maximization defining pi-star. Its empirical-policy, concentration, bounded-reward and positivity assumptions are the paper's stated context for this appendix theorem.",
      "readback": "For all finite state and action types, MDPs M and Mhat, policies beta and pi-star, initial distribution rho, discount gamma in (0,1), alpha>0, nonnegative constants Cr, CT and Rmax, and positive state-action counts, if beta is a strictly positive policy agreeing with the empirical counts, Mhat is the empirical MDP from those counts, the rewards and transitions of Mhat satisfy the stated concentration bounds, and pi-star maximizes the CQL-penalized return in Mhat, then the return of pi-star in M is at least the return of beta in M minus twice the sampling-error term plus alpha/(1-gamma) times the discounted-occupancy-weighted CQL penalty.",
      "at": "2026-12-14T17:06:13Z"
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-31T21:14:34Z",
+     "issue": 3938
     }
    ],
    "result": {
@@ -53962,6 +53970,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "5af9a88d15905f7b009c4f9ba74fe7f447a2c53d47cb623247f393063fdd82a5",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T17:30:28Z",
+      "verdict": "ok",
+      "readback": "For every positive-dimensional model and every measurable independent identically distributed sequence of joint samples whose first coordinate and second coordinate have finite first moments, the empirical squared distance correlation computed from the first n pairs converges almost surely to the population squared distance correlation.",
+      "note": "This matches Corollary 1 on p. 11, “lim R_n²(X,Y) = R²(X,Y)” almost surely under E(|X|_p+|Y|_q)<∞. The peer formulation uses one probability space carrying i.i.d. pairs, finite first moments through `Integrable (‖Xs 1‖+‖Ys 1‖)`, and compares the squared empirical and population quantities.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive-dimensional model with measurable X and Y having finite first moments, and for any independent identically distributed sequence of joint copies of (X,Y), the squared empirical distance correlation R_n² converges almost surely to the population R².",
+     "note": "Corollary 1 on p. 11 states: “If E(|X|_p + |Y|_q) < ∞, then almost surely, lim R_n²(X,Y) = R²(X,Y)”. The Lean definitions `scaled` and `popR2` are respectively R_n² and R², and the i.i.d. joint-sample requirement is retained.",
+     "pair_key": "5af9a88d15905f7b009c4f9ba74fe7f447a2c53d47cb623247f393063fdd82a5"
+    }
    }
   },
   "A10236.claim_8": {
