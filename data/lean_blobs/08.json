@@ -52931,6 +52931,47 @@
   "A10265.claim_1": {
    "original": "Here we provide an exact analytical theory of learning in deep linear neural networks that quantitatively answers these questions for this restricted setting. Because of its linearity, the input-output map of a deep linear network can always be rewritten as a shallow network. In this sense, a linear network does not gain expressive power from depth, and hence will underfit and perform poorly on complex real world problems. But while it lacks this important aspect of practical deep learning systems, a deep linear network can nonetheless exhibit highly nonlinear learning dynamics, and these dynamics change with increasing depth. Indeed, the training error, as a function of the network weights, is non-convex, and gradient descent dynamics on this non-convex error surface exhibits a subtle interplay between different weights across multiple layers of the network.  Hence deep linear networks provide an important starting point for understanding deep learning dynamics. … We begin by analyzing learning in a three layer network (input, hidden, and output) with linear activation functions (Fig \\ref{network_fig}).  We let $N_i$ be the number of neurons in layer $i$.  The input-output map of the network is $y=\\wb \\wa x$.",
    "plain": "任意有限输入输出宽度及其间实线性映射。存在一个矩阵对所有输入同时有效。无偏置线性层的复合仍为线性，取标准基矩阵。整个映射可写成单个矩阵乘向量。未主张有瓶颈的结构能实现任意秩。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "The paper states on p. 2 that because of linearity, the input-output map of a deep linear network can always be rewritten as a shallow network. The Lean statement is the standard finite-dimensional matrix representation of every such linear map; zero-dimensional cases are harmless, and no degenerate expression is used.",
+     "readback": "For every real linear map F from R^n to R^m there exists an m-by-n real matrix W such that F(x)=Wx for every vector x.",
+     "at": "2026-12-31T17:12:45Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T05:02:49Z",
+      "verdict": "ok",
+      "readback": "For every positive depth N_l, every choice of layer dimensions, and every sequence of N_l-1 real weight matrices, there is one matrix M such that every input has an evaluated network output and every evaluated output y equals Mx.",
+      "note": "The paper says on p. 2 that the input-output map of a deep linear network can always be rewritten as a shallow network. The Lean evaluation predicate correctly follows the chain of N_l-1 matrix multiplications, and the final matrix M represents that entire chain; N_l=1 is also handled consistently.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T17:12:45Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
