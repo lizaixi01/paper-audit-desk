@@ -5914,7 +5914,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -23784,6 +23784,40 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 5.2 in the paper asserts a bijection between equivalence classes of recollements of Mod-A, TTF-triples, and idempotent ideals. The Lean counterexample A = Z/2 × Z/2 has four idempotent ideals/TTF-triples but only three recollement classes, because recollement equivalence allows an autoequivalence of Mod-A that swaps the two nontrivial idempotents, so the recollement-to-TTF bijection fails; the TTF-to-idempotent-ideal correspondence still holds. The main theorem, Theorem 5.3, is unaffected: its proof uses the weaker existence/representation via an idempotent ideal (Proposition 5.1), not the injectivity of this classification.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10485-013-9323-x",
+      "venue": "Applied Categorical Structures",
+      "year": 2014,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample ring: A = F_2 x F_2 (four elements).\nExact finite counts:\n  idempotent ideals of A: 4\n  TTF-triples in Mod-A: 4\n  equivalence classes of recollements of Mod-A: 3\nThe two proper nonzero idempotent ideals are exchanged by the\ncoordinate-swapping automorphism of A, hence their recollements\nare equivalent; the four idempotent ideals therefore give only\nthree recollement classes.\nSince 3 != 4, no bijection can exist on this instance.\nCONFIRMED\n",
+     "script": "import itertools\n\n# Ring A = F_2 × F_2, represented by pairs (a, b) in {0,1}^2.\nZERO = (0, 0)\nONE = (1, 1)\nELEMENTS = [(0, 0), (1, 0), (0, 1), (1, 1)]\n\n\ndef add(x, y):\n    return ((x[0] + y[0]) % 2, (x[1] + y[1]) % 2)\n\n\ndef mul(x, y):\n    return ((x[0] * y[0]) % 2, (x[1] * y[1]) % 2)\n\n\n# Every element is idempotent, so the ring is semisimple.\nassert all(mul(x, x) == x for x in ELEMENTS)\n\n# Enumerate all two-sided ideals (the ring is commutative).\nideals = []\nfor mask in range(1 << len(ELEMENTS)):\n    S = frozenset(ELEMENTS[i] for i in range(len(ELEMENTS)) if (mask >> i) & 1)\n    if ZERO not in S:\n        continue\n    add_closed = all(add(x, y) in S for x in S for y in S)\n    ideal_closed = all(mul(r, x) in S for r in ELEMENTS for x in S)\n    if add_closed and ideal_closed:\n        ideals.append(S)\n\n\ndef generated_ideal(generators):\n    \"\"\"Smallest ideal containing the given generators, computed by closure.\"\"\"\n    S = {ZERO}\n    generators = list(generators)\n    while True:\n        T = set(S)\n        T.update(generators)\n\n        current = list(T)\n        for x in current:\n            for y in current:\n                T.add(add(x, y))\n\n        current = list(T)\n        for r in ELEMENTS:\n            for x in current:\n                T.add(mul(r, x))\n\n        if T == S:\n            return frozenset(S)\n        S = T\n\n\ndef ideal_product(I, J):\n    return generated_ideal(mul(x, y) for x in I for y in J)\n\n\n# Idempotent ideals according to I*I = I.\nidempotent_ideals = [I for I in ideals if ideal_product(I, I) == I]\n\n# Since A = F_2 × F_2 is semisimple, Mod-A is the product of two copies\n# of Vect_{F_2}.  A torsion class is determined by the subset of the two\n# simple components which it contains.\nCOMPONENTS = frozenset({0, 1})\nall_supports = [\n    frozenset(c for c in COMPONENTS if (mask >> c) & 1)\n    for mask in range(1 << len(COMPONENTS))\n]\n\ntorsion_pairs = [(S, COMPONENTS - S) for S in all_supports]\n\n# A TTF-triple (X,Y,Z) means that (X,Y) and (Y,Z) are torsion pairs.\nttf_triples = []\nfor X, Y in torsion_pairs:\n    for Y2, Z in torsion_pairs:\n        if Y == Y2:\n            ttf_triples.append((X, Y, Z))\n\n# Serre subcategories of Mod-A are likewise determined by a subset of\n# the two simple components.  All four are also bilocalising here, so\n# they are precisely the possible kernels of the quotient functor of a\n# recollement, up to equivalence of the ambient module category.\nserre_subcategories = all_supports[:]\n\n# Enumerate ring automorphisms of A.  For the basic ring F_2 × F_2,\n# these induce (up to natural isomorphism) all additive autoequivalences\n# of Mod-A.\nring_automorphisms = []\nfor images in itertools.permutations(ELEMENTS):\n    sigma = dict(zip(ELEMENTS, images))\n    if sigma[ZERO] != ZERO or sigma[ONE] != ONE:\n        continue\n    ok_add = all(sigma[add(x, y)] == add(sigma[x], sigma[y])\n                 for x in ELEMENTS for y in ELEMENTS)\n    ok_mul = all(sigma[mul(x, y)] == mul(sigma[x], sigma[y])\n                 for x in ELEMENTS for y in ELEMENTS)\n    if ok_add and ok_mul:\n        ring_automorphisms.append(sigma)\n\n# The two simple components correspond to the two maximal ideals\n# ker(a,b -> a) and ker(a,b -> b).\nkernels = [\n    frozenset(x for x in ELEMENTS if x[0] == 0),\n    frozenset(x for x in ELEMENTS if x[1] == 0),\n]\n\ncomponent_permutations = []\nfor sigma in ring_automorphisms:\n    perm = []\n    for K in kernels:\n        image = frozenset(sigma[x] for x in K)\n        perm.append(kernels.index(image))\n    perm = tuple(perm)\n    if perm not in component_permutations:\n        component_permutations.append(perm)\n\n# Equivalence of recollements permits an autoequivalence of Mod-A, so\n# recollement classes correspond to orbits of the Serre subcategories\n# under the induced permutations of the two simple components.\nunseen = set(serre_subcategories)\nrecollement_class_count = 0\nwhile unseen:\n    S = next(iter(unseen))\n    orbit = {\n        frozenset(perm[i] for i in S)\n        for perm in component_permutations\n    }\n    unseen -= orbit\n    recollement_class_count += 1\n\nn_ideals = len(idempotent_ideals)\nn_ttf = len(ttf_triples)\nn_recollements = recollement_class_count\n\nprint(\"Counterexample ring: A = F_2 x F_2 (four elements).\")\nprint(\"Exact finite counts:\")\nprint(\"  idempotent ideals of A:\", n_ideals)\nprint(\"  TTF-triples in Mod-A:\", n_ttf)\nprint(\"  equivalence classes of recollements of Mod-A:\", n_recollements)\nprint(\"The two proper nonzero idempotent ideals are exchanged by the\")\nprint(\"coordinate-swapping automorphism of A, hence their recollements\")\nprint(\"are equivalent; the four idempotent ideals therefore give only\")\nprint(\"three recollement classes.\")\nprint(\"Since\", n_recollements, \"!= 4, no bijection can exist on this instance.\")\n\nfailed = not (n_ideals == n_ttf == n_recollements)\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的命题 5.2，在 A=F₂×F₂ 时，recollement 等价类的数目应为 4，实际是 3（该情形下 TTF-triples 与幂等理想均为 4）。",
+    "at": "2026-12-31T12:31:43Z",
+    "passed": true,
+    "publish_at": "2026-12-31T12:31:43Z"
    }
   },
   "A3549.claim_17": {
@@ -51854,7 +51888,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52005,7 +52039,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52059,7 +52093,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52149,7 +52183,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52201,7 +52235,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52571,7 +52605,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52591,7 +52625,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53323,6 +53357,9 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10673s1.claim_1": {
+   "original": "In any world in which it is possible, without communication, to implement an approximation to the NLB that works correctly with probability greater than (3+√6)/6 ≈ 90.8%, every Boolean function has trivial probabilistic communication complexity."
   }
  }
 }

@@ -53587,6 +53587,24 @@
      "confidence": "HIGH"
     }
    ],
+   "result": {
+    "kind": "prove",
+    "user": "fei-ranran",
+    "issue": 11426,
+    "at": "2026-12-31T12:56:54Z",
+    "module": "Sub.S11426",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "effort_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   },
    "ai_second": {
     "tries": 0,
     "errors": [
@@ -54641,7 +54659,7 @@
    "original": "For any q such that 5/6 < q <= 1, if Alice and Bob can compute nonlocal majority with probability at least q, every Boolean function has bounded bias.",
    "plain": "Lemma 3: if a reusable no-signaling nonlocal-majority box has success probability at least q for every three-bit input pair, where 5/6<q≤1, then every Boolean function has bounded bias. This uses independent input lengths m,n and a per-function success threshold t>1/2, as in Definitions 4–5; the proof may choose t uniformly from q, which is stronger than required. The protocol uses fresh independent instances of the effective majority box.",
    "ai_second": {
-    "tries": 1,
+    "tries": 2,
     "errors": [
      "模型出错：已到本轮时长上限（TimeoutError）"
     ]
@@ -55332,7 +55350,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55466,7 +55484,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55542,7 +55560,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55704,13 +55722,40 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
   "A10317.claim_2": {
    "original": "Let $H$ be a graph on $h$ vertices. Suppose $G=(V,E)$ is a graph on $n$ vertices, whose edge set can be partitioned into $\\epsilon_0 n^2$ copies of $H$.\nLet  $n_0 \\leq \\frac{\\epsilon_0}{4}n$ be a positive integer and $\\mathcal{P}$ be a partition of $V$\ninto at most $T$ parts with all parts of size at most $n_0$, and all but at most $\\frac{\\epsilon_0}{8} n$ vertices in parts of size $n_0$.\nSuppose further that $G$ has at most $2^{-(40/\\epsilon_0)^{h^2}}T^{-h}n^h$ copies of $H$. Let $f(x)=x\\log x$ for $x>0$ and $f(0)=0$.\nThen there is a refinement $\\mathcal{P}'$ of $\\mathcal{P}$ with at most $s^T$ parts with $s=2^{2^{\\left( 50/\\epsilon_0 \\right)^{h^2}}}$,\nsuch that $f(\\mathcal{P}') \\geq f(\\mathcal{P})+\\frac{\\epsilon_0}{4h^2}$ and all but at most $\\frac{\\epsilon_0}{8} n$ vertices are in parts of equal size,\nand all other parts are of smaller size.",
    "plain": "把图的边恰好分成 ε₀n² 个 H 副本，每份至少有一条边，顶点可以重叠。若总副本数与原分块满足上界，就能进一步分块，使加权平均至少增加 ε₀/(4h²)，同时控制块数和小块中的顶点数。T 可以是实数上界，两处公式都沿用同一个 T。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10317,
+     "verdict": "problem",
+     "note": "The paper says: “Let ... P be a partition of V into at most T parts ... Then there is a refinement P' of P with at most s^T parts.” In this lemma T serves as an integer bound on the number of parts, as also indicated by T^{-h} and s^T. The Lean statement instead quantifies `T : ℝ`, allowing nonintegral part bounds and using real exponentiation for s^T; all the remaining inequalities and partition requirements match Lemma 10.",
+     "readback": "For all natural h and n, graphs H on h labeled vertices and G on n labeled vertices, and real e, if the edges of G are partitioned into e n² nonempty edge-disjoint copies of H, if m is a positive natural number with m ≤ (e/4)n, and if P is a partition with at most T members, where T is a real number, such that every part has size at most m and at most (e/8)n vertices lie outside parts of size m, and if G has at most 2^{-(40/e)^(h²)} T^{-h} n^h copies of H, then there is a refinement Q of P with at most s^T parts, where s = 2^{2^{(50/e)^(h²)}}, whose entropy value is at least that of P plus e/(4h²), and whose vertices outside parts of some common size r number at most (e/8)n, with all other parts smaller than r.",
+     "at": "2026-12-31T12:49:35Z",
+     "pair": {
+      "issue": 10317,
+      "at": "2026-12-30T12:22:04Z",
+      "verdict": "ok",
+      "readback": "For every finite graph H having h vertices and every finite graph G having n vertices, and real e, if there is a natural number m equal to e n² such that all edges of G are partitioned into m nonempty edge-disjoint copies of H, then for every positive natural n0 with n0 ≤ (e/4)n and every partition P of V(G) into at most the natural number T of nonempty parts, all of size at most n0 and with at most (e/8)n vertices outside parts of size n0, if G contains at most 2^{-(40/e)^(h²)} T^{-h} n^h copies of H, there exists a refinement P' of P with at most s^T parts, where s = 2^{2^{(50/e)^(h²)}}, whose entropy is at least that of P plus e/(4h²), and such that all but at most (e/8)n vertices lie in parts of one common size r while every other part has size strictly less than r.",
+      "note": "The paper states: “Suppose further that G has at most 2^{-(40/ε_0)^{h^2}} T^{-h} n^h copies of H. ... Then there is a refinement P' of P with at most s^T parts ... and all other parts are of smaller size.” The Lean version retains T as a natural number, keeps n0 positive and the exact copy and partition bounds, and explicitly expresses the final small-part condition by requiring every part not of size r to have size strictly less than r. Its definitions of edge density, entropy with f(0)=0, and the base-e logarithm match the paper's conventions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -55896,7 +55941,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55906,7 +55951,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55916,7 +55961,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55926,7 +55971,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55936,7 +55981,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },

@@ -53345,6 +53345,33 @@
   "A9838.claim_1": {
    "original": "That is, we introduced new Boolean variables $a_1, \\ldots, a_n$ and defined a set of constraints that force $a_1+a_2+\\ldots+a_n=b_1+b_2+\\ldots+b_n$ and $a_1 \\geq a_2 \\geq \\ldots \\geq a_n$, essentially sorting the $b_i$'s.\nThe set of $a_i$'s was built incrementally using a dynamic programming table $\\{ c_{i,j} \\}$ ($0 \\leq i, j \\leq n$), where $c_{i,j} = 1$ iff at least $j$ of $b_1, \\ldots, b_i$ are $1$. Following the semantic meaning of $c_{i,j}$ we have the base conditions of $c_{i,0} = 1$ and $c_{i, j} = 0$ ($i < j$). Furthermore, the following recurrence holds: $c_{i,j} = (c_{i-1, j-1} \\wedge b_i) \\vee c_{i-1,j}$ ($1 \\leq j \\leq i \\leq n$). This can be proved by considering two cases: if $b_i = 1$ then $c_{i,j} = c_{i-1,j-1} \\vee c_{i-1, j} = c_{i-1,j-1}$, because $c_{i-1,j} \\to c_{i-1,j-1}$, if $b_i = 0$ then $c_{i,j} = c_{i-1,j}$; both of these equalities agree with the definition of $c_{i,j}$. The set of $a_i$'s is exactly the last row of the matrix: $a_i = c_{i,n}$.",
    "plain": "第 3.2 节的计数矩阵。递推唯一确定有序且保留 1 的个数的输出，恰为最后一行。末句印刷下标取到最后一列，另证明它逐位给出同一输出当且仅当 n≤1 或输入全为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9838,
+     "verdict": "problem",
+     "note": "Section 3.2 states 'The set of a_i's is exactly the last row of the matrix: a_i = c_{i,n}.' The Lean uses c(n,i+1), i.e. c_{n,i+1}, for the asserted last-row identity, silently replacing the printed indices. It also bundles in uniqueness of the sorted vector and an extra equivalence using the printed index with the unstated degenerate boundary n ≤ 1 or no true entries, so it does not follow the printed sentence alone.",
+     "readback": "For every natural n, Boolean vector w on Fin n, and Prop-valued table c satisfying the base, upper-triangle, and recurrence rules, there is a unique Boolean vector a whose true entries form an initial segment and whose number of true entries equals that of w; a vector is such a sorted rearrangement exactly when its i-th entry is true iff c(n,i+1) holds; and for every sorted rearrangement, equality of its i-th entry with c(i+1,n) for every i holds iff n ≤ 1 or w has no true entries.",
+     "at": "2026-12-31T12:31:43Z",
+     "pair": {
+      "issue": 9859,
+      "at": "2026-12-26T16:12:42Z",
+      "verdict": "problem",
+      "readback": "For all n, Boolean vectors a and b on Fin n, and Boolean table c, if a is antitone so that true entries form an initial segment, a and b have the same number of true entries, and c(i,j) is true exactly when j is at most the number of true entries among the first i entries of b, then for every index i the entry a_i equals c(n,i+1).",
+      "note": "Section 3.2 defines c_{i,j} as saying that at least j of b_1,...,b_i are true and then states 'The set of a_i's is exactly the last row of the matrix: a_i = c_{i,n}.' This translation faithfully captures sorting and the semantic definition of c, but its conclusion uses c(n,i+1), namely the intended last-row entry c_{n,i+1}, rather than the printed c_{i,n}. Thus it corrects the printed index rather than preserving it.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53526,7 +53553,7 @@
      "at": "2026-12-31T08:42:16Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5275bc8d1979f4ecbe7d1d8cfb094d2154389d2fb8046cc523ff4f1db667a574",
@@ -53540,7 +53567,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53576,7 +53603,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53626,7 +53653,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：The read operation timed out"
     ],
     "source_recovered": true
    }
@@ -53663,7 +53690,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53697,7 +53724,7 @@
      "at": "2026-12-31T10:48:13Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "e7741cdc2f9195ab31b0fd3bd0d7ecd46127063c1091c536a1c19a7a6ad7ccf7",
@@ -53725,7 +53752,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53749,7 +53776,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53773,7 +53800,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53863,7 +53890,7 @@
      "at": "2026-12-31T11:50:25Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "6fade84f7227bdb8ed74fcbdb9e73044babef9a783c5e039452b7189a2bbbc27",
@@ -53877,7 +53904,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53901,7 +53928,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54078,7 +54105,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54088,7 +54115,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54098,7 +54125,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
