@@ -51828,6 +51828,33 @@
   "A10905.claim_9": {
    "original": "\\begin{lemma}\nThe objective function (\\ref{eq:findone}) is bounded by $1$, its $p$-th order derivative is bounded by $O(\\sqrt{d})$ for $p = 1,2,3$.\nThe constraint's $p$-th order derivative is bounded by $2$, for $p=1,2,3$. \n\\end{lemma}",
    "plain": "正交基坐标中负四次目标的绝对值至多为 1，一至三阶导数统一受常数乘根号 d 控制，约束的相应导数范数至多为 2。只在原文的可行单位球面上取界，导数范数用欧氏诱导的多线性算子范数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Lemma 38 states: “The objective function ... is bounded by 1, its p-th order derivative is bounded by O(√d) for p = 1,2,3. The constraint's p-th order derivative is bounded by 2, for p=1,2,3.” Lean's existential C is placed outside the universal d, correctly expressing a dimension-independent constant. The additional d = 0 case is vacuous because EuclideanSpace over Fin 0 has no vector of norm 1, so it does not alter the assertion.",
+     "readback": "There is a single positive constant C such that for every d and every vector x of Euclidean norm 1, the quartic function −Σx_i⁴ is bounded in absolute value by 1, its p-th derivative norm is at most C√d for p = 1,2,3, and the p-th derivative norm of the constraint ‖x‖² − 1 is at most 2 for p = 1,2,3.",
+     "at": "2026-12-31T10:22:46Z",
+     "pair": {
+      "issue": 11211,
+      "at": "2026-12-30T07:00:57Z",
+      "verdict": "ok",
+      "readback": "There is a positive universal constant C such that for every positive dimension d and every norm-one vector x, the function −Σx_i⁴ has absolute value at most 1 and p-th derivative norm at most C√d for p = 1,2,3, while the constraint Σx_i² − 1 has p-th derivative norm at most 2 for p = 1,2,3.",
+      "note": "The source Lemma 38 says the objective is bounded by 1, its derivatives of orders 1,2,3 are O(√d), and the constraint derivatives are bounded by 2. The separate sum-of-squares form of the constraint equals ‖x‖²−1 in Euclidean space, and the explicit d > 0 restriction follows the paper's use of [d] = {1,...,d}.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "b70ccde786c532161a75bd43ffce4e091313d52fd58e856f4e089146c3361914",
@@ -51870,6 +51897,47 @@
   "A11306.claim_1": {
    "original": "\\begin{theorem}\nLet $\\HH_k(\\eta,h)$ denote the set of linearized polynomials of $q$-degree at most $k\\leq n-1$ satisfying $f_k = \\eta f_0^{q^h}$, with $\\eta$ such that $N(\\eta) \\ne (-1)^{nk}$, i.e.\n\\[\n\\HH_k(\\eta,h) := \\{ f_0 x + f_1 x^q + \\ldots + f_{k-1}x^{q^{k-1}} + \\eta f_0^{q^h}x^{q^k} : f_i \\in \\Fqn\\}.\n\\]\nThen each $\\HH_k(\\eta,h)$ is an MRD-code with the same parameters as $\\G_k$. \n\\end{theorem}",
    "plain": "对任意有限基域及 n 维扩域，显式采用 1 ≤ k < n。若 η 满足定理中的范数条件，则扭曲族和通常的 Gk 都是基域上线性空间，维数 nk，最小秩距离恰为 n−k+1，并且达到文中的 Singleton 型界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11306,
+     "verdict": "ok",
+     "note": "Section 3, Theorem 5 defines HH_k(η,h) by the displayed formula and states: “Then each HH_k(η,h) is an MRD-code with the same parameters as G_k,” under N(η) ≠ (-1)^{nk}. The Lean field norm and q-power Frobenius reproduce this condition and formula, while the additional G_k assertion is the allowed η = 0 case (noted after Theorem 6 as HH_k(0,h) = G_k). No printed qualification or misprint has been altered.",
+     "readback": "For every finite field extension K ⊆ F of degree n = [F:K], every positive integer k < n, every h ∈ ℕ, and every η ∈ F whose field norm N_{F/K}(η) is not (-1)^{nk}, the set of K-linear endomorphisms of F of the form x ↦ Σ_{i=0}^{k-1} a_i x^{q^i} + η a_0^{q^h} x^{q^k} is a K-subspace of End_K(F) of dimension nk, with minimum nonzero rank n-k+1 and cardinality |K|^{nk}; the same parameter assertions also hold when η = 0 and h = 0.",
+     "at": "2026-12-31T10:22:46Z",
+     "pair": {
+      "issue": 11316,
+      "at": "2026-12-30T16:24:58Z",
+      "verdict": "ok",
+      "readback": "For all finite fields F ⊆ E, all natural numbers n, positive k < n and h, with [E:F] = n, and every η ∈ E satisfying η^{(q^n-1)/(q-1)} ≠ (-1)^{nk} where q = |F|, there exists an F-submodule S of the F-linear endomorphisms of E whose elements are exactly the maps x ↦ Σ_{i=0}^{k-1} a_i x^{q^i} + η a_0^{q^h} x^{q^k}; moreover dim_F(S) = nk, |S| = q^{nk}, and the least nonzero rank of a difference of two distinct elements of S is n-k+1.",
+      "note": "Section 3, Theorem 5 states that each HH_k(η,h) is an MRD-code with the parameters of G_k, where HH_k(η,h) is displayed immediately above and N is defined as x ↦ x^{(q^n-1)/(q-1)}. The explicit power in Lean is exactly that norm in the finite extension E/F, and the two-sided existential description of S matches the displayed set of linearized polynomials. The dimension, cardinality and minimum-rank clauses faithfully express the parameter conclusion.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11306,
+    "at": "2026-12-31T10:22:46Z",
+    "module": "Audit.A11306",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",

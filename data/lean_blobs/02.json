@@ -55910,6 +55910,33 @@
   "A10905.claim_7": {
    "original": "\\begin{lemma} \\label{lem::tangent}\nSuppose the constraints $\\{c_i\\}_{i=1}^m$ are $\\beta_i$-smooth, \nand \\nameCQ holds for all $w\\in \\mathcal{W}$.\nLet $\\sum_{i=1}^m\\frac{\\beta_i^2}{ \\alpha^2_c} = \\frac{1}{R^2}$,\nfor any $w, w_0 \\in \\mathcal{W}$, let $\\mathcal{T}_0 = \\mathcal{T}(w_0)$.\nThen for all $\\hat{v} \\in \\mathcal{T}^c(w)$ so that $\\|\\hat{v}\\| = 1$, we have \n\\begin{equation}\n\\|P_{\\mathcal{T}_0} \\cdot \\hat{v}\\| \\le \\frac{\\|w-w_0\\|}{R}\n\\end{equation}\n\\end{lemma}",
    "plain": "单位法向量在另一可行点切空间的投影范数不超过两点距离除以 R。将稳健线性无关的下界 α 取正，直接用非负曲率上界 k=1/R，包含曲率上界为零的极限情形。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Lemma 27 (`lem::tangent`) states: “for all \\hat{v} ∈ \\mathcal{T}^c(w) so that \\|\\hat{v}\\|=1, we have \\|P_{\\mathcal{T}_0}\\cdot\\hat{v}\\| ≤ \\|w-w_0\\|/R.” Lean takes v in the span of constraint gradients at x, which is the normal space, and projects it to the orthogonal complement of the span of gradients at y, which is the tangent space; the factor k is again 1/R.",
+     "readback": "Under the same smoothness and uniform constraint-independence assumptions, for feasible x and y, any unit vector v lying in the normal space at x has its orthogonal projection onto the tangent space at y bounded in norm by k times the distance between x and y.",
+     "at": "2026-12-31T10:22:46Z",
+     "pair": {
+      "issue": 11199,
+      "at": "2026-12-30T06:19:31Z",
+      "verdict": "ok",
+      "readback": "Under positive α,R and the same smoothness and uniform independence assumptions with ∑β_i²/α² = 1/R², for feasible w and w₀, any unit vector in the span of gradients at w has its orthogonal projection onto the tangent space at w₀—defined as the orthogonal complement of the gradient span there—bounded by ‖w−w₀‖/R.",
+      "note": "Lemma 27 requires unit v ∈ T(w)ᶜ and gives ‖P_{T(w₀)}v‖ ≤ ‖w−w₀‖/R. The Lean statement uses the gradient span for the normal space at w and projects onto its orthogonal complement at w₀, which is the paper's tangent space, with the same bound.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "a4e4c314fc674491242dc20c07cc9c655ad46ee13848b28c69995dfb12597a72",

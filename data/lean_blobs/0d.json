@@ -52354,6 +52354,33 @@
   "A10905.claim_6": {
    "original": "\\begin{lemma} \\label{lem::normal}\nSuppose the constraints $\\{c_i\\}_{i=1}^m$ are $\\beta_i$-smooth, \nand \\nameCQ holds for all $w\\in \\mathcal{W}$.\nLet $\\sum_{i=1}^m\\frac{\\beta_i^2}{ \\alpha^2_c} = \\frac{1}{R^2}$,\nfor any $w, w_0 \\in \\mathcal{W}$, let $\\mathcal{T}_0 = \\mathcal{T}(w_0)$.\nThen for all $\\hat{v} \\in \\mathcal{T}(w)$ so that $\\|\\hat{v}\\| = 1$, we have \n\\begin{equation}\n\\|P_{\\mathcal{T}^c_0} \\cdot \\hat{v}\\|  \\le \\frac{\\|w-w_0\\|}{R}\n\\end{equation}\n\\end{lemma}",
    "plain": "单位切向量在另一可行点法空间的投影范数不超过两点距离除以 R。将稳健线性无关的下界 α 取正，直接用非负曲率上界 k=1/R，包含曲率上界为零的极限情形。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Lemma 26 (`lem::normal`) states: “for all \\hat{v} ∈ \\mathcal{T}(w) so that \\|\\hat{v}\\|=1, we have \\|P_{\\mathcal{T}^c_0}\\cdot\\hat{v}\\| ≤ \\|w-w_0\\|/R.” The Lean statement uses the orthogonal complement of the span of the gradients at x for T(x), projects onto the gradient span at y for T(y)ᗮ, and introduces k = sqrt(∑β_i²/α²), which is exactly 1/R under the paper's relation ∑β_i²/α² = 1/R².",
+     "readback": "For any finite-dimensional Euclidean space and any family of constraints whose gradients are individually Lipschitz, which satisfy the uniform α lower bound at every feasible point, and with k defined as the square root of the sum of β_i²/α², given feasible points x and y and any unit vector v tangent at x, the orthogonal projection of v onto the normal space at y has norm at most k times the distance between x and y.",
+     "at": "2026-12-31T10:22:46Z",
+     "pair": {
+      "issue": 11198,
+      "at": "2026-12-30T06:29:29Z",
+      "verdict": "ok",
+      "readback": "For positive α and R, constraints with nonnegative β_i and β_i-Lipschitz gradients that satisfy the uniform α gradient-independence bound at all feasible points and ∑β_i²/α² = 1/R², any feasible w and w₀ and any unit vector orthogonal to every constraint gradient at w have their projection onto the normal space at w₀ bounded by ‖w−w₀‖/R.",
+      "note": "This matches the sentence in Lemma 26 bounding ‖P_{T₀ᶜ}v‖ by ‖w−w₀‖/R for unit v ∈ T(w). It writes tangency directly as orthogonality to each gradient and uses the equivalent reciprocal-curvature relation ∑β_i²/α² = 1/R², so no printed hypothesis or bound is changed.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "8d5c3f6f265e3bf68a43aabdf3a6472bda414f8fa9c782d6e55e83581e19c81e",
@@ -52365,6 +52392,33 @@
   "A10905.claim_8": {
    "original": "\\begin{lemma} \\label{lem::projection_distance}\nSuppose the constraints $\\{c_i\\}_{i=1}^m$ are $\\beta_i$-smooth, \nand \\nameCQ holds for all $w\\in \\mathcal{W}$.\nLet $\\sum_{i=1}^m\\frac{\\beta_i^2}{ \\alpha^2_c} = \\frac{1}{R^2}$,\nfor any $w_0 \\in \\mathcal{W}$, let $\\mathcal{T}_0 = \\mathcal{T}(w_0)$.\nThen let $w_1 = w_0 + \\eta \\hat{v}$, and \n$w_2  = w_0 + \\eta P_{\\mathcal{T}_0}\\cdot \\hat{v}$, \nwhere $\\hat{v} \\in \\mathbb{S}^{d-1}$ is a unit vector.\nThen, we have:\n\\begin{equation}\n%\\|\\Pi_{\\mathcal{W}}(w_2) - w_2\\| \\le O(\\eta^2) \\quad \\quad \n\\|\\Pi_{\\mathcal{W}}(w_1) - w_2\\| \\le \\frac{4\\eta^2}{R}\n\\end{equation}\nWhere projection $\\Pi_{\\mathcal{W}}(w)$ is defined as the closet point to $w$ on feasible set $\\mathcal{W}$.\n\\end{lemma}",
    "plain": "沿单位方向移动再投影，和沿切向投影移动的偏差至多为 4η²/R。将稳健线性无关的下界 α 取正，直接用非负曲率上界 k=1/R，包含曲率上界为零的极限情形。投影按任一最近点理解，反转单位方向即可允许带符号的步长。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10905,
+     "verdict": "ok",
+     "note": "Lemma 28 (`lem::projection_distance`) says: “let w_1 = w_0 + η\\hat{v}, and w_2 = w_0 + ηP_{\\mathcal{T}_0}\\cdot\\hat{v} ... Then \\|\\Pi_{\\mathcal{W}}(w_1)-w_2\\| ≤ 4η²/R.” Lean characterizes Π_W(w₁) as any vector satisfying the closest-point inequality over feasible points, which is equivalent to the paper's global projection definition, and uses k = 1/R. Allowing arbitrary real η is harmless because replacing η by −η also replaces v by −v, which remains unit.",
+     "readback": "For constraints satisfying the same β_i-smoothness and α-uniform independence hypotheses, let y be feasible, v a unit vector, and η any real number. If u is any closest feasible point to y + ηv, then u is at distance at most 4η²k from y + η times the orthogonal projection of v onto the tangent space at y.",
+     "at": "2026-12-31T10:22:46Z",
+     "pair": {
+      "issue": 11200,
+      "at": "2026-12-30T06:30:29Z",
+      "verdict": "ok",
+      "readback": "For nonnegative step η and constraints whose derivatives are given everywhere by g_i, with Lipschitz g_i, uniform α independence on the feasible set, and invR = sqrt(∑β_i²/α²), let w₀ be feasible and T(w₀) the tangent space defined by orthogonality to all g_i(w₀). If v is unit and p is the closest point of T(w₀) to v, then for any closest feasible point u to w₀ + ηv, the distance from u to w₀ + ηp is at most 4η² times invR.",
+      "note": "Lemma 28 sets w₂ = w₀ + ηP_{T(w₀)}v and bounds ‖Π_W(w₁)−w₂‖ by 4η²/R. Lean characterizes p by the unique nearest-point property in the closed tangent subspace, which is equivalent to orthogonal projection, and restricts η ≥ 0 as appropriate for a step size; invR is 1/R under the printed relation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "ef480d4cbf5b44705a8dd198f626015f1086ff46a0bb0d55e72fdaad6d5a17fd",
