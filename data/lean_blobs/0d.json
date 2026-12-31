@@ -52601,6 +52601,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "41aa3ba9fede7cf96824c1b10737f5c8e66a93b3a8d05f3d5b1ecda3a6a035c4",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10844,
+      "at": "2026-12-29T15:07:34Z",
+      "verdict": "problem",
+      "readback": "For all real λ and complex s and all real R and δ satisfying 0 < λ < 1, 0 < Re(s) < 1/λ, 0 < δ < 1 and δ < R, the contour integral traversed from -R to -δ on the negative real axis, counter-clockwise around the circle of radius δ from angle -π to π, and back along the negative real axis to -R equals the sum of the three explicit integrals: the initial negative-axis integral carrying e^{-iπs}, the circular integral of radius δ carrying iδ^s e^{isθ}/(1-δe^{iθ})^{1/λ}, and the final negative-axis integral carrying e^{iπs}.",
+      "note": "Section 3 states that the path goes “along the circle of radius δ (<1)” and then asserts that the integral in (3.2) is equal to (3.3). However, the printed displayed formula (3.3) actually writes iR^s and (1-R e^{iθ})^{1/λ} in its middle integral. This Lean translation silently replaces both occurrences of R by δ, matching the geometric description but correcting the evident printed misprint; under the required as-printed convention, that correction is a mismatch.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every real λ with 0 < λ < 1 and every complex s with 0 < Re(s) < 1/λ, and for every real r, R with 0 < r < 1 and r < R, the Lean proposition asserts that: the contour integral along the negative axis from -R to -r, the counter-clockwise circle of radius r, and the negative axis back to -R equals the three-piece expression whose circular term has radius r, and also equals 2i sin(πs) times the integral from 0 to R of u^(s-1)/(1+u)^(1/λ); the relevant ray and circular pieces are interval-integrable; the circular integrand of radius R is interval-integrable exactly when R ≠ 1; separate identities hold for the discrepancy from the printed R-circle expression when R < 1 and when R > 1, the latter using a tail integral and a branch-cut kernel; and, finally, as r tends to 0 from above and R tends to infinity, the difference between the actual contour and the printed R-circle expression tends to zero.",
+     "note": "In Section 3, immediately after (3.1), the paper says: “Then the integral in (3.2) is equal to (3.3),” while the displayed middle term of (3.3) contains R^s and R e^{iθ}, although the preceding path description specifies a circle of radius δ < 1. This Lean proposition retains an R-circle object called `printed`, but its asserted contour equality uses the corrected radius r; for R < 1 it explicitly says that the printed expression differs from the contour by 2i sin(πs) times an integral over [r,R], and it never asserts the printed pointwise equality itself. It also adds R = 1 integrability, cut-kernel and tail assertions not present in (3.2)–(3.3), so it is a corrected and expanded statement rather than the statement as printed.",
+     "pair_key": "41aa3ba9fede7cf96824c1b10737f5c8e66a93b3a8d05f3d5b1ecda3a6a035c4"
+    }
    }
   },
   "A10885.claim_9": {

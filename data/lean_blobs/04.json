@@ -54574,6 +54574,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "a535f4d2e5e9f138de5c8563f08c531b1791d3050d34923a99cef3ea09820e37",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10673,
+      "at": "2026-12-31T12:48:41Z",
+      "verdict": "ok",
+      "readback": "If there exists a box of probabilities on the four NLB input pairs and two output bits that is nonnegative and normalized, has both Alices' and Bob's output marginals equal to 1/2 for every input pair, and correctly realizes a XOR b = x and y with probability strictly greater than (3+√6)/6 for every input pair, then every family of Boolean functions on n-bit and m-bit inputs has trivial probabilistic communication complexity: there is one fixed p > 1/2 such that for every n and m there is a finite probability distribution over deterministic one-bit protocols, where Bob maps his input to one bit and Alice maps her input and that received bit to her guess, succeeding with probability at least p on every input pair.",
+      "note": "Theorem 1 in Section 1 says that if an NLB approximation succeeds with probability strictly greater than (3+√6)/6 without communication, every Boolean function has trivial probabilistic communication complexity. The Lean statement retains the strict threshold, the fair local outputs specified in the Section 1 definition of an NLB, and the requirement of one fixed success bound p > 1/2 across all input lengths and pairs. Its single-bit protocol distribution faithfully expresses the probabilistic one-bit model introduced in the introduction and used in Lemma 2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every nonnegative and normalized four-input/two-output probability table K that satisfies the two no-signalling marginal equalities and has XOR correctness strictly greater than (3+√6)/6 on every input pair, every family f of Boolean functions on inputs of sizes m and n has a single p > 1/2 (and p ≤ 1), such that for every m and n there exist a no-communication protocol obtainable from K using local deterministic outputs, finite shared randomness, and sequential or adaptive uses of the box, together with a decoder depending on Alice's input and the two Boolean outputs, whose probability of producing f(m,n,x,y) is at least p for every x and y.",
+     "note": "Section 1 defines an NLB as having Alice's output uniformly random and locally uncorrelated with everything else, including her own input, and says the same for Bob. Valid52 only enforces normalization, nonnegativity, and no-signalling across the other party's input; it does not require either output marginal to be 1/2 or independent of the party's own input, so biased local outputs with correctness above the threshold are admitted as supposed NLB approximations. This makes the Lean premise broader than the printed definition, even though it keeps the strict threshold of Theorem 1 in Section 1.",
+     "pair_key": "a535f4d2e5e9f138de5c8563f08c531b1791d3050d34923a99cef3ea09820e37"
+    }
    }
   },
   "A10265s29.claim_1": {

@@ -54580,6 +54580,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "b3ec3f0e5110d53a8aceff712e64d1b36187a2652df7bf406183478b52253229",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10893,
+      "at": "2026-12-31T15:09:08Z",
+      "verdict": "problem",
+      "readback": "For every integer N≥1 and every real binomial parameter p satisfying 0<p≤1, if X has Binomial(N,p) masses choose(N,k)p^k(1−p)^{N−k} and m=Np, then: for all z>0, P(|X−m|≥mz) ≤ (1_{p(1+z)≤1}+1_{z≤1})exp(−m f(z)); for all z>1, P(|X−m|≥mz)≤m; and for all θ>0, E[e^{−θX}]=(1−p+p e^{−θ})^N≤exp(−m(1−e^{−θ})), with f(t)=(1+t)log(1+t)−t.",
+      "note": "The printed Lemma 12 merely says “Let X be Binomial(N,p)-distributed” and does not state p>0; a binomial parameter is conventionally allowed in the closed interval [0,1]. This translation requires 0<p, thereby omitting p=0, the degenerate endpoint at which printed part (b) actually fails because the event has probability 1 while Np=0. Thus it silently excludes rather than preserves that edge case, although the inequalities and definitions for p>0 otherwise match.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every integer N≥1 and every binomial parameter p in [0,1], writing X for a Binomial(N,p)-distributed variable and m=Np, the following hold: for every z>0, P(|X−m|≥mz) ≤ (1_{p(1+z)≤1}+1_{z≤1})exp(−m f(z)), where f(t)=(1+t)log(1+t)−t; for every z>1, P(|X−m|≥mz)≤m; and for every θ>0, E[e^{−θX}] = (1−p+p e^{−θ})^N ≤ exp(−m(1−e^{−θ})).",
+     "note": "第二版与原文有出入，需复查两版。The printed Lemma 12 merely says “Let X be Binomial(N,p)-distributed” and does not state p>0; a binomial parameter is conventionally allowed in the closed interval [0,1]. This translation requires 0<p, thereby omitting p=0, the degenerate endpoint at which printed part (b) actually fails because the event has probability 1 while Np=0. Thus it silently excludes rather than preserves that edge case, although the inequalities and definitions for p>0 otherwise match.",
+     "pair_key": "b3ec3f0e5110d53a8aceff712e64d1b36187a2652df7bf406183478b52253229"
+    }
    }
   },
   "A10889.claim_6": {
@@ -54604,6 +54640,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "769439ae396f20a17f10410249704ceaff99d5bb488204bdf3ddb601b5f2d541",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10889,
+      "at": "2026-12-31T14:45:01Z",
+      "verdict": "ok",
+      "readback": "For every fc≥128 and every finite real set T⊂[0,1) that can be the support of a finitely atomic complex measure with nonzero masses on T, and for every unit-modulus assignment v on T satisfying pairwise toroidal distance at least 2/fc, there exists a band-limited coefficient sequence c such that its trigonometric polynomial interpolates v at every T-point and has modulus strictly below one at every t∈[0,1)\\T.",
+      "note": "The source is Proposition 2.1 together with the hypotheses of Theorem 1.2 in introduction.tex and main_v4.tex. Restricting to representatives t∈[0,1) is equivalent to checking the circle minus T, because the polynomial has integer frequencies and is 1-periodic. The atomic-support predicate merely identifies the printed support T and does not add a condition beyond finiteness and nonzero masses.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every integer f≥128 and every finite set T on the unit circle whose distinct points have circular distance at least 2/f, and for every complex-valued phase assignment v of modulus one on T, there exists a complex sequence c supported in the finite frequency band -f≤k≤f such that q(t)=Σ c_k exp(2πikt) equals v(t) on T and satisfies |q(t)|<1 at every point of the circle outside T.",
+     "note": "Proposition 2.1 in main_v4.tex states that for arbitrary |v_j|=1, under the hypotheses of Theorem 1.2, there exists a low-frequency trigonometric polynomial of the displayed form interpolating v on T and strictly less than one in modulus off T. The Lean statement retains f_c≥128, the non-strict separation bound 2/f_c, the exact band -f_c,…,f_c, and the strict off-support inequality. Empty or finite support causes no convention or junk-value issue.",
+     "pair_key": "769439ae396f20a17f10410249704ceaff99d5bb488204bdf3ddb601b5f2d541"
+    }
    }
   },
   "A10903.claim_34": {

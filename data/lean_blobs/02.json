@@ -56232,6 +56232,33 @@
   "A10897.claim_1": {
    "original": "\\begin{theorem} \\label{Theorem1}\n{\\it OTFS time--frequency domain analysis.} The following input--output relation of OTFS in time--frequency domain  is given by:\n\\begin{equation}\nY[n,m] = \\sum_{n'=0}^{N-1} \\sum_{m'=0}^{M-1} H_{n,m}[n',m'] X[n',m'],\n\\label{eq_freq_time}\n\\end{equation}\nwhere \n\\begin{align}\n H_{n,m}[n',m'] & = \\int\\int h(\\tau,\\nu) A_{g_{rx},g_{tx}}((n-n')T-\\tau,(m-m')\\Delta f-\\nu) \\nonumber \\\\\n& \\qquad \\quad e^{j 2\\pi (\\nu+m'\\Delta f) ((n-n')T-\\tau)} e^{j 2\\pi \\nu n' T}d\\tau d\\nu.\n\\label{eq_h_freq}\n\\end{align}\n\\label{thr_freq_time}\n\\end{theorem}",
    "plain": "无噪声 P 径模型，Δf=1/T。左侧从发送波形、信道和匹配滤波积分得到采样值，右侧按原式双重求和。要求所用积分存在，允许任意输入数组和实路径偏移，覆盖文中的网格。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10897,
+     "verdict": "ok",
+     "note": "Theorem 1 states the input-output relation Y[n,m]=Σ_{n',m'}H_{n,m}[n',m']X[n',m'] with the double integral defining H. The Lean coefficient agrees with the printed formula, after substituting the globally assumed sparse channel h(τ,ν)=Σ_i h_iδ(τ−τ_i)δ(ν−ν_i) and using Δf=1/T. The integrability assumptions only justify exchanging the finite sums with the Bochner integral.",
+     "readback": "For positive N, M and T, the Lean statement says that for every finite sparse P-path delay-Doppler channel, transmit pulse, receive pulse and delay-Doppler symbol array, under the stated integrability conditions, the sampled matched-filter output at (nT, m/T) equals the double finite sum over the delay-Doppler samples of the channel coefficient formed by summing over paths h_i times the cross-ambiguity at ((n-a)T-τ_i, (m-b)/T-ν_i) and the two printed phase factors.",
+     "at": "2026-12-31T16:54:32Z",
+     "pair": {
+      "issue": 10918,
+      "at": "2026-12-29T18:59:19Z",
+      "verdict": "ok",
+      "readback": "With Δf formally introduced and assumed equal to 1/T, the Lean statement says that for positive N, M and T, every sparse P-path channel and every delay-Doppler symbol array, if the sampled matched-filter integrand and every corresponding transmit-pulse ambiguity integrand are integrable, then the integral giving Y[n,m] equals the double sum over symbols of X[a,b] times the path-summed H coefficient at lag ((n-a)T−τ_i) and shift ((m-b)Δf−ν_i).",
+      "note": "The Lean equation is exactly Theorem 1 after expanding the sparse channel, with df constrained by df=1/T as in the paper's standing assumption. Both the sampled matched-filter output and the two phase factors in H match equations (eq_freq_time) and (eq_h_freq). The added df variable is harmless because the proposition explicitly sets df=1/T.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "79367ba47873cc2eda446a2b199b4d5dd75433df27810fb07f257ccd0b13409e",
