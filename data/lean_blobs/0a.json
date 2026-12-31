@@ -50355,6 +50355,47 @@
   "A9430.claim_1": {
    "original": "Let U_1 and U_2 be d-dimensional subspaces of R^D. Suppose that for all X in U_1, (1-delta)||X||_F <= ||A(X)|| <= (1+delta)||X||_F for some constant 0<delta<1. Then for all Y in U_2, (1-delta')||Y||_F <= ||A(Y)|| <= (1+delta')||Y||_F with delta'=delta+(1+||A||)rho(U_1,U_2).",
    "plain": "修订 A8715.claim_8：两子空间都明确具有相同维数 d，rho 严格定义为真实正交投影之差的欧氏算子范数。所有有限维实线性映射自动连续，故采用连续线性映射不增加前提。欧氏向量范数对应原文展平后的 Frobenius 范数。保留两侧界、全部量词和精确 delta'，附完整 Lean 证明。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9430,
+     "verdict": "ok",
+     "note": "The source in Section 4, immediately before the covering-number lemma, says: “Let U₁ and U₂ be d-dimensional subspaces of R^D. Suppose that for all X∈U₁, (1−δ)‖X‖_F ≤ ‖A(X)‖ ≤ (1+δ)‖X‖_F ... Then for all Y∈U₂ ... with δ' = δ + (1+‖A‖) · ρ(U₁,U₂).” The Lean statement preserves equal dimensions, 0 < δ < 1, both sides of the hypotheses and conclusion, the operator norm ‖A‖, and ρ as the projection operator-norm difference. EuclideanSpace norm is the finite-coordinate Euclidean norm on R^D, matching the Frobenius norm after the paper's vector identification; no printed misprint is altered.",
+     "readback": "For every ambient dimension D, integer d, output dimension p, real-linear map A from Euclidean D-space to Euclidean p-space, subspaces U₁ and U₂ each of real dimension d, and δ with 0 < δ < 1, if A obeys both (1−δ)‖x‖ ≤ ‖A x‖ and ‖A x‖ ≤ (1+δ)‖x‖ for every x in U₁, then with δ' defined as δ + (1 + ‖A‖)‖P_{U₁}−P_{U₂}‖, A obeys (1−δ')‖y‖ ≤ ‖A y‖ ≤ (1+δ')‖y‖ for every y in U₂.",
+     "at": "2026-12-31T18:26:31Z",
+     "pair": {
+      "issue": 9430,
+      "at": "2026-12-26T18:16:25Z",
+      "verdict": "ok",
+      "readback": "In its own module, this proposition quantifies over D, d, p, subspaces U₁ and U₂ of Euclidean D-space of finrank d, a linear map A into Euclidean p-space, and δ∈(0,1); assuming A has the two-sided (1±δ) bound on U₁, it concludes for every Y∈U₂ that A satisfies the two-sided bound with δ' = δ + (1+‖A‖)‖P_{U₁}−P_{U₂}‖, where frobNorm is Euclidean norm, opNormMap is operator norm, and projDist is the norm of the difference of orthogonal projections.",
+      "note": "Against the lemma in Section 4 following Lemma 4.3, the sentence “Suppose that for all X∈U₁, (1−δ)‖X‖_F ≤ ‖A(X)‖ ≤ (1+δ)‖X‖_F ... Then for all Y∈U₂ ...” is represented faithfully. The helper definitions frobNorm, opNormMap, projOn, and projDist unfold respectively to norm, operator norm, Submodule.starProjection, and the operator-norm distance between projections. Placing the let-binding for δ' inside the final universal quantifier changes no dependence or range, and all strict and non-strict inequalities match the printed statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 9430,
+    "at": "2026-12-31T18:26:31Z",
+    "module": "Audit.A9430",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6-astra",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wzhyhxn",

@@ -53265,6 +53265,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "bdd9836b750d91ce255d5d8ab4ba9c0f38f7631da824dba095acf52671df0ca2",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9861,
+      "at": "2026-12-26T16:17:08Z",
+      "verdict": "ok",
+      "readback": "For every finite connected bipartite graph on Fin n, every maximum-degree vertex w in the designated bipartition side with degree at least 2, and every neighbor v of w, writing Δ for degree(w), d for degree(v), and S for the neighbors of v other than w, the Lean asserts without any exception that 1/(Δ d) equals the sum over u in S of 1/(Δ d(d-1)).",
+      "note": "The printed p. 10 sentence states the displayed exponent equality \"for each v in V_1\", and this translation keeps precisely that literal assertion, including vertices with d_v=1. For such a vertex S is empty, so no division by d-1 is actually evaluated in the sum, even though the resulting equality is false as printed. Thus this peer translation preserves rather than repairs the printed issue.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite connected bipartite graph with specified parts A and B, every maximum-degree vertex w in A with degree at least 2, and every neighbor v of w, writing D for w's degree, d for v's degree and S for the distance-two vertices adjacent to v, the Lean asserts positivity of the relevant degrees and denominators, and says that 1/(D d) equals the sum over u in S of 1/(D d(d-1)) exactly when v is not a degree-one leaf, while also describing the leaf contribution as 1/D.",
+     "note": "The printed sentence says the exponents add up as 1/(Δ d_v) = sum_{u:(u,v) in E_2} 1/(Δ d_v(d_v-1)) \"for each v in V_1\". Literally this equality fails when v is in I_1, since then d_v=1 and there is no incident E_2 edge. The Lean statement instead asserts the equality iff v is not a leaf and separately handles leaves, silently correcting the printed universal assertion.",
+     "pair_key": "bdd9836b750d91ce255d5d8ab4ba9c0f38f7631da824dba095acf52671df0ca2"
+    }
    }
   },
   "A3307s36.claim_1": {

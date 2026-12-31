@@ -51459,6 +51459,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "e82bf2e68fa02c424b75cdda7d035bcc8891f47b12d160d0199381104664ffa0",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10184,
+      "at": "2026-12-27T09:47:57Z",
+      "verdict": "ok",
+      "readback": "For every linear map A, matrix X0, and natural number r with rank(X0) ≤ r, there exist matrices L of size m×r and R of size n×r such that A(LR^T) = A X0 and whose half sum of squared Frobenius norms is no greater than that of every feasible factorization P Q^T of any width d with A(PQ^T) = A X0.",
+      "note": "Lemma 5.1 in Section 5.3 states, “Assume r ≥ rank{X0}. The nonconvex quadratic optimization problem (nucnorm-nc) is equivalent to the minimum nuclear norm relaxation (nucnorm-prob).” This translation retains the printed rank(X0) ≤ r assumption and encodes equivalence by requiring a width-r factorization to attain the global minimum over every possible factorization width, which is the standard variational characterization of nuclear-norm minimization. It therefore follows the printed text, including its reference to X0, rather than replacing X0 by the nuclear-norm optimizer.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all dimensions m, n, p, factorization width r, linear map A, vector b, and matrix X0, if AX0 = b, X0 minimizes the nuclear norm among all matrices X with AX = b, and rank(X0) ≤ r, then every feasible width-r factorization L R^T has (1/2)(||L||_F^2 + ||R||_F^2) at least ||X0||_*, and some feasible width-r factorization attains equality with ||X0||_*.",
+     "note": "Lemma 5.1 in Section 5.3 says only, “Assume r ≥ rank{X0}. The nonconvex quadratic optimization problem (nucnorm-nc) is equivalent to the minimum nuclear norm relaxation (nucnorm-prob).” The paper elsewhere denotes the nuclear-norm optimum by X*, while X0 is the originally given feasible matrix, so this Lean claim adds the hypothesis that X0 itself is a nuclear-norm minimizer and then only compares width-r factorizations. That silently resolves the printed reference to rank(X0) rather than merely reproducing the printed statement.",
+     "pair_key": "e82bf2e68fa02c424b75cdda7d035bcc8891f47b12d160d0199381104664ffa0"
+    }
    }
   },
   "A9630.claim_6": {
@@ -51600,6 +51636,42 @@
       "provider": "strong",
       "model": "deepseek-v4.1-flash-1214"
      }
+    }
+   },
+   "ai_pair": {
+    "key": "1fb107926e8ffde367ee02497f1e34efa271ee27bb5fb03238a4878833377a9b",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9956,
+      "at": "2026-12-27T05:08:27Z",
+      "verdict": "ok",
+      "readback": "For every bounded lattice having an element strictly between bottom and top and in which every element is a least upper bound of a set of atoms, the operations obtained by iterated suprema over the nonzero core elements below the two arguments, starting from a t-norm on the core, ordered pointwise, are order-isomorphic to the power set of the atoms.",
+      "note": "Theorem 5.1 of Section 5 asserts \"\\mathfrak{T}(L)\\cong \\mathbf{2}^{A(L)}\" for an atomistic lattice. The peer formulation spells out both inner and outer suprema via IsLUB and characterizes atom density and \\ell(L)\\geq 2 explicitly. Although it omits a separate whole-lattice t-norm predicate, Theorem 3.2 already proves that every operation obtained from a core t-norm is a t-norm, so the characterized set is the same.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every complete atomistic lattice of length at least two, the generated operations that are t-norms on the whole lattice, ordered pointwise, are order-isomorphic to the power set of the set of atoms.",
+     "note": "Section 5, Theorem 5.1 says: \"Let L be an atomistic lattice. Then \\mathfrak{T}(L)\\cong \\mathbf{2}^{A(L)}.\" The Lean version represents generated t-norms by the least-upper-bound property over the core C(L) and takes a pointwise order isomorphism to Set (Atoms L). The Size2 hypothesis corresponds to the standing Section 3 convention that \\ell(L)\\geq 2; empty joins are characterized by IsLUB rather than an unsafe default.",
+     "pair_key": "1fb107926e8ffde367ee02497f1e34efa271ee27bb5fb03238a4878833377a9b"
     }
    }
   },

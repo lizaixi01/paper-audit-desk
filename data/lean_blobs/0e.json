@@ -50894,6 +50894,33 @@
   "A9805.claim_1": {
    "original": "For any intersecting family $\\ff\\subset{[n]\\choose k}$ and  any $i,j$, satisfying $|\\ff(i)|\\ge |\\ff(j)|$, we have $\\gamma(\\ff)-\\gamma(S_{i,j}(\\ff))\\le {n-3\\choose k-2}$.",
    "plain": "引理 2。相交 k 元族按原文从 j 向 i 移位。若 i 的截面不小于 j 的截面，多样性的下降量至多为 C(n−3,k−2)。直接写出原文的集合替换、并集和删点截面。先转整数再减，越界二项式取零。证明覆盖任意指标次序和外围定理参数范围以外的情形。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9805,
+     "verdict": "problem",
+     "note": "The source is Section 3, Lemma 2 (inside the proof of Theorem 2): “For any intersecting family F ⊂ {[n] choose k} and any i,j, satisfying |F(i)| ≥ |F(j)|, we have γ(F)-γ(S_{i,j}(F)) ≤ binom(n-3,k-2).” This lemma is used under the standing hypothesis n > 2k > 0 of Theorem 2, and the global definition of S_{i,j} is given only for 1 ≤ i < j ≤ n. The Lean claim omits n > 2k > 0 and quantifies over all i,j ∈ {1,...,n}, including i ≥ j, so it is broader than the paper's statement.",
+     "readback": "For every natural n,k and every finite family F of k-element subsets of {1,...,n} that is pairwise intersecting, for all i,j in {1,...,n} whose degrees satisfy |F(j)| ≤ |F(i)|, the diversity of F minus the diversity of the (i,j)-shifted family F is at most the integer binomial coefficient binom(n-3,k-2), interpreted as 0 when either integer parameter is outside the usual binomial range.",
+     "at": "2026-12-31T18:26:30Z",
+     "pair": {
+      "issue": 9955,
+      "at": "2026-12-27T05:09:51Z",
+      "verdict": "ok",
+      "readback": "For every natural n,k satisfying 0 < k and 2k < n, every finite pairwise-intersecting family F of k-element subsets of an n-point ordered ground set, and every pair i < j of ground-set elements with deg_F(j) ≤ deg_F(i), the integer diversity of F minus that of the (i,j)-shifted family is at most binom(n-3,k-2), taking the value 0 when k < 2.",
+      "note": "The source is Section 3, Lemma 2: “For any intersecting family F ⊂ {[n] choose k} and any i,j, satisfying |F(i)| ≥ |F(j)|, we have γ(F)-γ(S_{i,j}(F)) ≤ binom(n-3,k-2).” This translation retains the surrounding standing hypothesis n > 2k > 0 and respects the global restriction that S_{i,j} is defined for 1 ≤ i < j ≤ n. Using Fin n instead of {1,...,n} is only an order-preserving relabelling, and the k < 2 case uses the standard zero convention without introducing truncation artifacts.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",

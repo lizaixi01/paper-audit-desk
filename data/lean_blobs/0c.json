@@ -53366,6 +53366,47 @@
   "A9800.claim_1": {
    "original": "A finite modular lattice $L$ with the top element $1$ is $1$-distributive if and only if it does not contain $1$-sublattices $M_3, M_{3,2}$ and $M_{3,4}$\nwhose Hasse diagrams are presented in Figure 2.",
    "plain": "有限非平凡带顶模格满足 1-分配律，当且仅当不存在图 2 三格中任一个到该格的保顶、保交、保并单射。不要求保底或保持环境格的覆盖关系。逐项验证三个图的交并表和禁形子格的对应。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9800,
+     "verdict": "ok",
+     "note": "Theorem 4.2 says: “A finite modular lattice L with the top element 1 is 1-distributive if and only if it does not contain 1-sublattices M3, M3,2 and M3,4 whose Hasse diagrams are presented in Figure 2.” The Lean quantifies over all finite nontrivial modular lattices and treats any one of the three top-containing sublattice copies as forbidden, matching that sentence. The rewriting of c∧(a∨b)=(c∧a)∨(c∧b) as c=(c∧a)∨(c∧b) under a∨b=⊤ is exactly equivalent.",
+     "readback": "For every finite nontrivial lattice L with a designated top element, if L satisfies the modular law, then L is 1-distributive exactly when L admits no injective map from any of the three specified finite charts—having 5, 7, and 10 elements—that preserves top, meet, and join; these copies model the three forbidden 1-sublattices.",
+     "at": "2026-12-31T18:26:31Z",
+     "pair": {
+      "issue": 10022,
+      "at": "2026-12-27T06:39:37Z",
+      "verdict": "ok",
+      "readback": "For every finite nontrivial lattice L with a designated top element, modularity implies that L is 1-distributive if and only if it contains no injective top-preserving meet-and-join copy of any of the three explicit finite tables on Fin 5, Fin 7, and Fin 10 whose top entries are respectively 4, 6, and 9. A second translation is encoded here with direct operation tables rather than an extracted Chart structure.",
+      "note": "This translation also formalises the Theorem 4.2 sentence “A finite modular lattice L with the top element 1 is 1-distributive if and only if it does not contain 1-sublattices M3, M3,2 and M3,4.” The tables for the middle and large diagrams use different numerical labelings from the first translation, but they are isomorphic labelings preserving the same top element; therefore the top-preserving copy condition expresses the same forbidden 1-sublattices. The label Theorem 4.2 is counted only once for coverage.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9800,
+    "at": "2026-12-31T18:26:31Z",
+    "module": "Audit.A9800",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53384,6 +53425,47 @@
   "A9800.claim_3": {
    "original": "\\put(110,-5){\\emph{Figure 2 Three non-$1$-distributive modular lattices}}",
    "plain": "按图 2 实现三个格的全部次序和交并表，分别验证模律，并由其含顶结构否定 1-分配律。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9800,
+     "verdict": "ok",
+     "note": "The caption of Figure 2 is “Three non-1-distributive modular lattices,” and the theorem text identifies their Hasse diagrams as M3, M3,2, and M3,4. The three chart lattices have the corresponding 5, 7, and 10 elements, and the Lean conjunction asserts exactly modularity and failure of 1-distributivity for each. No arithmetic default-value issue arises.",
+     "readback": "The three explicitly constructed finite lattices of sizes 5, 7, and 10 corresponding to the diagrams in Figure 2 each satisfy the modular law and each fail to be 1-distributive, meaning that for each there is a triple a, b, c with a∨b equal to the top and c different from (c∧a)∨(c∧b).",
+     "at": "2026-12-31T18:26:31Z",
+     "pair": {
+      "issue": 10024,
+      "at": "2026-12-27T06:36:37Z",
+      "verdict": "ok",
+      "readback": "For each of the three explicit operation tables on 5, 7, and 10 elements, the operations satisfy the commutative lattice identities, absorption, the modular law, and top has the top-element property, and there exists a triple a, b, c with a∨b equal to the top while c∧(a∨b) differs from (c∧a)∨(c∧b), so none of the three lattices is 1-distributive.",
+      "note": "The printed Figure 2 is captioned “Three non-1-distributive modular lattices.” The Lean modular law is stated in order-equivalent form via b∧a=b, and the final existential is exactly the negation of the condition in Definition 4.1 after imposing a∨b=1. The meet-with-top identity needed to simplify c∧(a∨b) follows from the checked absorption and top laws.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9800,
+    "at": "2026-12-31T18:26:31Z",
+    "module": "Audit.A9800",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
