@@ -53082,6 +53082,47 @@
   "A9802.claim_3": {
    "original": "Obviously, both $S_{7,2}$ and $S_{7,2}^{*}$ shown in Figure 1 are two $1$-distributive lattices that are non-distributive, in which \nthe top element $1$ is not a join-irreducible element.",
    "plain": "图 1 两格各自都不分配，且各自顶元都不是并不可约元。两格的 1-分配性分列在前两条。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9802,
+     "verdict": "ok",
+     "note": "The source sentence after Definition 4.1 says both S_{7,2} and S_{7,2}^{*} are non-distributive and that “the top element 1 is not a join-irreducible element”. The Lean J predicate is exactly the printed definition of join-irreducibility, so ¬J(⊤) is the asserted failure. The conjunction applies both assertions to both lattices, as printed.",
+     "readback": "For each of the two nine-element lattices, the lattice is not distributive, and its top element is not join-irreducible, meaning that distributivity fails somewhere and the top can be written as the join of two elements neither of which is the top.",
+     "at": "2026-12-31T18:08:01Z",
+     "pair": {
+      "issue": 9983,
+      "at": "2026-12-27T05:49:52Z",
+      "verdict": "ok",
+      "readback": "For each of the two tabled lattices there exists a triple violating the meet-over-join distributive identity, and there exist two elements other than index 8 whose join is index 8, so the depicted top is not join-irreducible.",
+      "note": "This expresses the two claims in the source sentence after Definition 4.1: both Figure 1 lattices are non-distributive and their top element is not join-irreducible. An existential failure of distributivity is equivalent to non-distributivity, and two proper joinands witnessing that their join is top are equivalent to failure of the printed join-irreducibility definition. Index 8 represents the printed top element 1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9802,
+    "at": "2026-12-31T18:08:01Z",
+    "module": "Audit.A9802",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -53100,6 +53141,47 @@
   "A9812.claim_2": {
    "original": "$A(L)\\subseteq J(L)$ for any lattice $L$.   $\\vee A(x)=x$ for any $x\\in L$ when\n$L$ is atomistic.",
    "plain": "只要求有最小元的格。原子是非零并不可约元，若每个元素可由原子作上确界得到，则它正是全部在其下方的原子的最小上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9812,
+     "verdict": "ok",
+     "note": "The source states 'Note that A(L)⊆J(L) for any lattice L' and '∨A(x)=x for any x∈L when L is atomistic'. The Lean formulation uses the standard atom and join-irreducible predicates and correctly expresses the second assertion as a least-upper-bound statement; the atomistic hypothesis is satisfiable, for example by a Boolean lattice.",
+     "readback": "For every lattice U with a least element, each atom is join-irreducible in the sense that if it equals a binary join then it equals one of the two summands; and if U is atomistic, so every element is a least upper bound of some set of atoms, then for every x the set of atoms below x has x as its least upper bound.",
+     "at": "2026-12-31T18:08:01Z",
+     "pair": {
+      "issue": 9905,
+      "at": "2026-12-26T18:25:32Z",
+      "verdict": "ok",
+      "readback": "For every lattice L with a least element, every element that covers the bottom is nonzero and, whenever it equals x ⊔ y, equals x or y; furthermore, if every element is a least upper bound of some set of such atoms, then for every x the set of atoms at or below x has x as its least upper bound.",
+      "note": "The custom definition of atom is exactly 'covers the least element 0', and the first conjunct faithfully states 'A(L)⊆J(L) for any lattice L'. The explicit antecedent that every element is a least upper bound of atoms matches the paper's definition of an atomistic lattice, and the conclusion matches '∨A(x)=x for any x∈L when L is atomistic'.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9812,
+    "at": "2026-12-31T18:08:01Z",
+    "module": "Audit.A9812",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",

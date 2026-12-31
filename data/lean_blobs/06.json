@@ -54755,6 +54755,43 @@
     "errors": [
      "Lean 探测中断，下轮再证等价"
     ]
+   },
+   "ai_first": {
+    "key": "3b1980a3e411227842971f614cd6648b0e0f631cf75e5884c6f17349dfa0404f",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9963,
+      "at": "2026-12-27T05:19:56Z",
+      "verdict": "ok",
+      "readback": "For every bounded lattice L and every element a, for each of the six recorded finite diagrams (n, edges), if there exists f : ℕ → L such that f(2) = a, f is injective on {0,…,n−1}, f(i) ≤ f(j) holds exactly when (i,j) lies in the reflexive-transitive closure of the recorded directed edges, and every pair of selected elements has its meet and join represented among the selected elements, then no binary operation V on L is commutative, associative, monotone in both variables, idempotent, and has a as zero element with V(x, ⊥) = x for x ≤ a and V(x, ⊤) = x for a ≤ x.",
+      "note": "The source statement in Section 3, Corollary 1 on p. 9 is: “If a bounded lattice L contains a sublattice which is isomorphic to a sublattice characterized by Hasse diagram in Fig. 1, then there is no idempotent nullnorm on L with the zero element a.” Encoding each diagram by directed edges and comparing order with Relation.ReflTransGen gives the same Hasse order, while the meet/join witnesses enforce being a genuine sublattice. The nullLaw predicate separately records commutativity, associativity, monotonicity in both arguments, the two zero-element identities, and idempotence, with no added or dropped condition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every bounded lattice X, every element a satisfying a ≠ ⊥ and a ≠ ⊤, and every embedding of one of the six finite Hasse diagrams given by diagramAt—where the embedding is injective on the selected vertices, preserves and reflects order, is closed under finite infima and suprema, and sends selected vertex 4 to a—there is no binary operation V : X × X → X that is commutative, associative, monotone in each variable, idempotent, and has a as zero element in the sense that V(x, ⊥) = x for x ≤ a and V(x, ⊤) = x for a ≤ x.",
+     "note": "Section 3, Corollary 1 on p. 9 says: “If a bounded lattice L contains a sublattice which is isomorphic to a sublattice characterized by Hasse diagram in Fig. 1, then there is no idempotent nullnorm on L with the zero element a.” The Lean statement faithfully encodes one of the six displayed diagrams as an order- and inf/sup-preserving embedding with the distinguished diagram element equal to a, and its IdNull structure states exactly the paper's definition of an idempotent nullnorm. The restriction a ≠ ⊥, a ≠ ⊤ is consistent with the definition of idempotent nullnorm with zero element a."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A9820.claim_1": {

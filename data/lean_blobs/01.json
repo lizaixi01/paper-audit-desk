@@ -51641,6 +51641,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "1718436cdae17e90b7b21f957caae73dc1723834b01629ff3cdb677b2926f5ca",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9904,
+      "at": "2026-12-26T18:25:56Z",
+      "verdict": "ok",
+      "readback": "For every bounded lattice K possessing a proper three-element chain bottom < x < top, the set consisting of bottom, top, and ambient atoms is internally closed under binary joins and meets, is atomistic within itself, contains bottom < top, has no four-element chain, has an ambient atom whenever it has a three-element chain, and satisfies κ(x)=A(x) for every x different from top; in addition, there is such a bounded lattice in which this core set is not closed under at least one ambient join or meet.",
+      "note": "This agrees with the source's assertions that 'C(L) is an atomistic lattice and 1 ≤ ℓ(C(L)) ≤ 2', that 'if ℓ(C(L))=2 then A(L)≠∅', that 'κ(x)=A(x) for any x ∈ L\\setminus 1', and that C(L) 'may not be a sublattice of L'. The restriction to lattices with bottom < x < top preserves the section's standing assumption ℓ(L)≥2, and internal atoms are correctly distinguished from ambient atoms.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every bounded lattice D, the subtype consisting of the bottom, the top, and all atoms inherits the ambient order and is internally a lattice and atomistic (each core element is the least core upper bound of some set of atoms internal to the core); moreover there are two strictly comparable core elements, no four-element chain in the core, and the existence of a three-element core chain implies that D has an atom.",
+     "note": "The source says 'For any bounded lattice L, ... In particular, C(L) is an atomistic lattice and 1 ≤ ℓ(C(L)) ≤ 2' and 'κ(x)=A(x) for any x ∈ L\\setminus 1'. The Lean statement omits the κ(x)=A(x) assertion and the standing restriction 'in the following we always suppose that L is a lattice of ℓ(L)≥ 2', while requiring every bounded lattice (including a one-element bounded lattice) to have two strictly comparable core elements. It also does not capture that C(L) need not be a sublattice of L.",
+     "pair_key": "1718436cdae17e90b7b21f957caae73dc1723834b01629ff3cdb677b2926f5ca"
+    }
    }
   },
   "A9833.claim_2": {
@@ -52202,6 +52238,47 @@
   "A10234.claim_23": {
    "original": "To complete the proof we need to verify the algebraic identity V²_n(𝐗,𝐘) = S₁ + S₂ − 2S₃.",
    "plain": "所有正维、正样本量和任意配对观测。双和分母 n²，边际均值的乘积各除 n²，三重和分母 n³。双中心阵逐项相乘取总平均，三个 S 从原距离阵取值。Vₙ²=S₁+S₂−2S₃。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "The Appendix concludes exactly that “n²V_n² = n²(S1+S2−2S3)” after expanding the double-centered products. The Lean definitions of row, column, total mean, double centering, S1, S2 and S3 match (2.8), (2.15), (2.16) and (2.17), with n>0 avoiding division by zero.",
+     "readback": "For all positive p,q,n and every sample X_1,…,X_n in R^p and Y_1,…,Y_n in R^q, the empirical distance covariance computed from the double-centered distance matrices equals S1+S2−2S3, where S1 averages |Xi−Xj||Yi−Yj|, S2 is the product of the two mean distance matrices, and S3 averages |Xi−Xj||Yi−Yk| over i,j,k.",
+     "at": "2026-12-31T18:08:00Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "For every positive p,q,n and every pair of real samples X:Fin n→R^p and Y:Fin n→R^q, the double-centered empirical covariance Vn² equals S1+S2−2S3, where the last term sums |X_k−X_l||Y_k−Y_m| over all ordered triples k,l,m and divides by n³.",
+      "note": "The Lean reproduces the Appendix identity “Vn²=S1+S2−2S3” with the printed indices k,l,m and factor 1/n³. Euclidean distance in Fin p→ℝ is the same as the paper's |·|_p, and positivity of n,p,q excludes degenerate dimensions and denominators.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-31T18:08:00Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

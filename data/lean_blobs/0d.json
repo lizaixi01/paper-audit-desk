@@ -51776,6 +51776,42 @@
     "errors": [
      "模型出错：HTTP 524 peer: error code: 524"
     ]
+   },
+   "ai_pair": {
+    "key": "f34be379476f246ded5d90f9f110d50246b0c37626f75ded0f260b85e9dff38a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T12:25:17Z",
+      "verdict": "problem",
+      "readback": "For every positive p,q and every X∈R^p, Y∈R^q, the integral over the single Euclidean shell ε≤√(|t|²+|s|²)≤1/ε of 1−exp(i(⟨t,X⟩+⟨s,Y⟩)) divided by |t|^{1+p}|s|^{1+q} tends as ε→0+ to c_p c_q |X||Y|.",
+      "note": "The paper's (2.13) is a twofold integral in the separate R^p and R^q variables with the principal-value convention stated before it. The Lean instead truncates only the combined radius in R^{p+q}, so axes such as t=0 with s≠0 remain in every shell; the integrand then fails to be integrable along those axes, exposing Mathlib's default Bochner-integral value. This is not the same truncation as separate shells in t and s.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For all positive dimensions p and q and all vectors X in R^p and Y in R^q, the double integral of 1−exp(i(⟨X,t⟩+⟨Y,s⟩)) divided by |t|^{p+1}|s|^{q+1}, truncated in t and s separately by ε≤|t|,|s|≤1/ε, tends as ε→0+ to the complex number c_p c_q |X||Y|.",
+     "note": "第二版与原文有出入，需复查两版。The paper's (2.13) is a twofold integral in the separate R^p and R^q variables with the principal-value convention stated before it. The Lean instead truncates only the combined radius in R^{p+q}, so axes such as t=0 with s≠0 remain in every shell; the integrand then fails to be integrable along those axes, exposing Mathlib's default Bochner-integral value. This is not the same truncation as separate shells in t and s.",
+     "pair_key": "f34be379476f246ded5d90f9f110d50246b0c37626f75ded0f260b85e9dff38a"
+    }
    }
   },
   "A10234.claim_35": {

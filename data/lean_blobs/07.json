@@ -50658,6 +50658,47 @@
   "A10234.claim_24": {
    "original": "For z = (z₁,z₂,…,z_p) in ℝᵖ define the function G(y) = ∫_{|z|<y} (1−cos z₁)/|z|^{1+p} dz. Clearly G(y) is bounded by c_p and lim_{y→0} G(y) = 0.",
    "plain": "所有正维 d 和实截断半径 y。取开球，y 趋零。smallG 使用第一坐标的余弦与 ‖z‖^(1+d) 权。G 非负且不超过 c_d，极限为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "The paper says that “G(y) is bounded by cp and lim_{y→0} G(y)=0,” where G integrates (1−cos z_1)/|z|^{1+p} over |z|<y. The Lean uses the first coordinate via the proof hd:0<d, and for y≤0 the ball is empty so extending the bound to all real y is harmless; the integrand at z=0 is assigned 0 but that single point has measure zero.",
+     "readback": "For every dimension d>0 and every real y, the integral over |z|<y of (1−cos z_1)/|z|^{d+1} is nonnegative and at most c_d; moreover this integral tends to 0 as y tends to 0 over all real y.",
+     "at": "2026-12-31T18:08:00Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-29T08:36:17Z",
+      "verdict": "ok",
+      "readback": "For every positive dimension p and every y>0, the absolute value of the ball integral of (1−cos z_1)/|z|^{1+p} is at most c_p, and its limit as y→0+ is 0.",
+      "note": "This states the same p-page estimate “G(y) is bounded by cp and lim_{y→0}G(y)=0” on the natural positive-radius domain. Since 1−cos z_1≥0, the absolute-value bound is equivalent to 0≤G(y)≤c_p, and the constant c_p matches π^{(1+p)/2}/Γ((1+p)/2).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2026-12-31T18:08:00Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -50745,6 +50786,42 @@
     "mcp_stuck": {
      "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
      "at": "2026-12-31T16:53:02Z"
+    }
+   },
+   "ai_pair": {
+    "key": "596c1ff7e69876e9a1020a0d987273a31dd077ab9fc579e9a6509f5c12a8403d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T15:55:50Z",
+      "verdict": "problem",
+      "readback": "For every probability space, positive p,q,n and measurable random samples X(ω) in Rp and Y(ω) in Rq, the set of ω where R_n(X(ω),Y(ω))=1 but the dimensions of the sampled X and Y linear spans differ has measure zero, where the Lean defines R_n² as the square root of V_n²(X,Y)/(V_n²(X)V_n²(Y)).",
+      "note": "Definition 5 and (2.10) give R_n²(X,Y)=V_n²(X,Y)/√(V_n²(X)V_n²(Y)), not √(V_n²(X,Y)/(V_n²(X)V_n²(Y))). The peer Lean uses the latter, so R_n=1 becomes V_n²(X,Y)=V_n²(X)V_n²(Y) rather than V_n²(X,Y)=√(V_n²(X)V_n²(Y)); this changes the antecedent of the span statement. It also permits arbitrary dependent sample arrays rather than only a random sample from one joint distribution.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For positive p,q,n, any probability law on pairs in Rp×Rq and almost every iid sample drawn from it, if the empirical distance correlation R_n of the X and Y samples equals 1, then the real linear span of the sampled X rows and the real linear span of the sampled Y rows have the same finite dimension.",
+     "note": "第二版与原文有出入，需复查两版。Definition 5 and (2.10) give R_n²(X,Y)=V_n²(X,Y)/√(V_n²(X)V_n²(Y)), not √(V_n²(X,Y)/(V_n²(X)V_n²(Y))). The peer Lean uses the latter, so R_n=1 becomes V_n²(X,Y)=V_n²(X)V_n²(Y) rather than V_n²(X,Y)=√(V_n²(X)V_n²(Y)); this changes the antecedent of the span statement. It also permits arbitrary dependent sample arrays rather than only a random sample from one joint distribution.",
+     "pair_key": "596c1ff7e69876e9a1020a0d987273a31dd077ab9fc579e9a6509f5c12a8403d"
     }
    }
   },
