@@ -53035,6 +53035,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "3a7aae0a3eb3404d129fc4867d1c608efc2c3e468d20676d6a613b5e1a0baab1",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T12:48:41Z",
+      "verdict": "ok",
+      "readback": "Lean names the five experimental environments—Point-Circle, Ant-Circle, Humanoid-Circle, Point-Gather, and Ant-Gather—and defines their exact batch sizes, rollout specifications (including the range 50–65 for Point-Circle), maximum constraint values, optional failure-prediction horizons, optional predictor step counts and coefficients, and λ_C^GAE values. The proposition then asserts that there exists a parameter assignment to every listed algorithm/environment pair that equals this expected environment-specific row, so that the same row is assigned regardless of the algorithm.",
+      "note": "This matches the experiment-specific table on p. 17: every numerical entry, the 50–65 rollout interval, the three N/A entries for Point-Gather, and the λ_C^GAE values are preserved. It also records the immediately following printed sentence, “Note that these same parameters were used for all algorithms,” by requiring a single uniform assignment across all named algorithms and environments.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Lean hard-codes an ordered five-entry list of six-tuples consisting of a batch size, two rollout-length natural numbers, a real maximum constraint value, an optional triple (failure-prediction horizon, predictor SGD steps, predictor coefficient), and a real λ_C^GAE. It asserts that every tuple in that list satisfies an equivalence between the optional triple being absent and d = 0.1, biconditionals linking λ_C^GAE = 1 to z ≤ 65 and λ_C^GAE = 0.5 to 500 ≤ z, and, whenever the optional triple is present, that its coefficient is 0.01 for d = 0.2 and 1 otherwise.",
+     "note": "The printed table on p. 17 is followed by “Note that these same parameters were used for all algorithms.” The Lean list reproduces the five rows and their numerical values, including the 50–65 rollout range and the N/A entries, and the stated predicates hold on those rows; however, the proposition quantifies only over tuples in that list and never represents the claim that the values apply uniformly to every algorithm. Thus it omits part of the printed parameter statement.",
+     "pair_key": "3a7aae0a3eb3404d129fc4867d1c608efc2c3e468d20676d6a613b5e1a0baab1"
+    }
    }
   },
   "A10265.claim_1": {
@@ -53209,6 +53245,47 @@
   "A10265.claim_66": {
    "original": "Hence the difference is \\beq t_\\infty-t_3 = \\frac{cs}{u_0}-\\frac{cs}{u_f} \\approx \\frac{cs}{\\epsilon} \\eeq where the final approximation is for $u_0=\\epsilon,u_f=s-\\epsilon$, and $\\epsilon$ small. Thus very deep networks incur only a finite delay relative to shallow networks.",
    "plain": "所有正 c、s 及合法截止区间。0<x<y<s，另取 x=ε、y=s−ε，ε 从右趋零。深层极限时间减三层时间。差为 cs/x−cs/y，与 cs/ε 的比值趋 1。固定截止的有限延迟不等于令截止趋零后保持有界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "The paper gives 't∞ − t₃ = cs/u₀ − cs/u_f ≈ cs/ε' for u₀ = ε and u_f = s−ε. The Lean identity and the ratio-to-one limit rigorously represent the printed equality and small-ε approximation, with all logarithms applied to positive ratios.",
+     "readback": "For every positive c and s, whenever 0 < x < y < s the difference between the displayed infinite-depth expression and three-layer expression equals c s/x − c s/y; moreover, substituting x = ε and y = s−ε makes the difference divided by c s/ε tend to 1 as ε tends to 0 from above.",
+     "at": "2026-12-31T23:07:24Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-30T09:04:16Z",
+      "verdict": "ok",
+      "readback": "For all positive c, s, u₀, u_f with u₀ < u_f < s, t_inf − t_3 = c s/u₀ − c s/u_f; and for every positive c and s, the ratio of that difference at (ε, s−ε) to c s/ε converges to 1 as ε approaches zero from the right.",
+      "note": "This is the same printed delay identity and small-cutoff expansion as translated in claim_66. The parameter names u₀ and u_f match the paper, positivity prevents logarithm and division-at-zero issues, and the limiting statement matches the paper's approximation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2026-12-31T23:07:24Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_66",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

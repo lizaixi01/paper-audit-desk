@@ -52197,6 +52197,33 @@
   "A10265.claim_7": {
    "original": "To gain intuition for these equations, note that while the matrix elements of $\\wa$ and $\\wb$ connected neurons in one layer to neurons in the next layer, we can think of the matrix element $\\wao_{i\\alpha}$ as connecting input mode $v_\\alpha$ to hidden neuron $i$, and the matrix element $\\wbo_{\\alpha i}$ as connecting hidden neuron $i$ to output mode $u_\\alpha$. Let $a^\\alpha$ be the $\\alpha^{\\textrm{th}}$ column of $\\wao$, and let $b^{\\alpha T}$ be the $\\alpha^{\\textrm{th}}$ row of $\\wbo$. Intuitively, $a^\\alpha$ is a column vector of $N_2$ synaptic weights presynaptic to the hidden layer coming from input mode $\\alpha$, and $b^\\alpha$ is a column vector of $N_2$ synaptic weights postsynaptic to the hidden layer going to output mode $\\alpha$. In terms of these variables, or connectivity modes, the learning dynamics in (\\ref{wbo_dyn}) become \\beq \\tau \\ddt a^\\alpha  =  (s_\\alpha - a^\\alpha \\cdot b^\\alpha) \\, b^\\alpha - \\sum_{\\gamma \\neq \\alpha} b^\\gamma \\, (a^\\alpha \\cdot b^\\gamma), \\label{a_dyn} \\qquad \\tau \\ddt b^\\alpha  = ( s_\\alpha - a^\\alpha \\cdot b^\\alpha) \\, a^\\alpha - \\sum_{\\gamma \\neq \\alpha} a^\\gamma \\, (b^\\alpha \\cdot a^\\gamma). %\\label{b_dyn} \\eeq Note that $s_\\alpha = 0$ for $\\alpha > N_1$. These dynamics arise from gradient descent on the energy function",
    "plain": "每个模式 i、隐藏坐标 j 和任意模式权重。共同模式索引，矩形情形以零行或列补齐。BA 的元素是输出行与输入列点积。两场各为本模式残差乘对侧权重减其余模式交叉和。求和明确删去 i，零模式未删。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "The printed equation is 'τ d/dt a^α = ...' and 'τ d/dt b^α = ...', for general network dimensions and after setting the input correlation to identity and diagonalizing the input-output correlation. The Lean claim gives the correct square-matrix component rearrangement of the right-hand sides, but it drops the derivatives and τ and restricts the output and input mode counts to be equal, so it is not the full printed mode equation.",
+     "readback": "For every n, h, every length-n diagonal vector s, every A with h rows and n columns and B with n rows and h columns, and all mode and hidden indices, the (hidden,mode) entry of Bᵀ(diag(s) − BA) and the (mode,hidden) entry of (diag(s) − BA)Aᵀ equal the displayed single-mode term minus the sum over all other indices. This is only an algebraic component identity and assumes N₃ = N₁ = n; it says nothing about τ-scaled time derivatives.",
+     "at": "2026-12-31T23:07:24Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T06:09:16Z",
+      "verdict": "ok",
+      "readback": "For positive layer and example counts, whitened inputs, orthogonal U and V, a diagonal nonnegative ordered singular-value matrix S, and any differentiable trajectory satisfying the rotated matrix dynamics, at every nonnegative time the τ-scaled derivative of each input-mode column equals (sα − aα·bα)bα minus the sum of bγ(aα·bγ) over all other modes, and the corresponding τ-scaled derivative of each output-mode row equals (sα − aα·bα)aα minus the sum of aγ(bα·aγ); out-of-range paired modes use zero as appropriate.",
+      "note": "The paper's equation (5) gives precisely these two τ-scaled component dynamics for aα and bα and notes that sα is zero where the paired output mode is absent. The Lean translation supplies the input-whitening and SVD assumptions, handles rectangular N₁ × N₃ dimensions without out-of-range indexing, and preserves τ and the derivatives.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

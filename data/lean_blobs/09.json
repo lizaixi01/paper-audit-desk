@@ -54280,6 +54280,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "8630a14defd3f58150f30b10706454a8a1f2f8057e06d0f815595d8099b23f5d",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-31T15:32:23Z",
+      "verdict": "ok",
+      "readback": "For every positive τ, s, and c and every sequence α with α(n) = c / [((n−1)/τ) s^((2n−4)/(n−1))] for all n ≥ 2, there exist C > 0 and N₀ ≥ 2 such that |α(n)| ≤ C/(n s²) for every n ≥ N₀.",
+      "note": "The paper says that the optimal rate is proportional to 1/λ₁(a_opt) and 'hence scales as O(1/(N_l s^2))' for large N_l. This translation uses N_l directly, keeps the positive parameters, and correctly expresses the asymptotic bound.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every c, s, and τ greater than zero, there exist K > 0 and N such that for all n ≥ N, the absolute value of c divided by the defined λ₁ formula evaluated at a = s^(1/n) is at most K / ((n+1) s²); because the Lean λ₁ formula uses n = N_l − 1, the denominator n+1 is exactly N_l.",
+     "note": "The paper states that the optimal learning rate scales as 'O(1/(N_l s^2))' for large N_l. The Lean expression uses the equivalent reindexing n = N_l−1 and an eventually valid non-strict bound, so no bound, sign, or domain condition is altered.",
+     "pair_key": "8630a14defd3f58150f30b10706454a8a1f2f8057e06d0f815595d8099b23f5d"
+    }
    }
   },
   "A10265.claim_68": {
@@ -54318,6 +54354,43 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_first": {
+    "key": "763e98348eef02bf41ebe9fee197964bc2d3867c8fb8a64839ac22c402c1c791",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-31T12:48:41Z",
+      "verdict": "ok",
+      "readback": "For positive example and layer counts with h < N₁,N₃, aligned SVD of the input and input-output correlations with positive diagonal D and ordered nonnegative singular values, any global training-loss minimizer BA that also is a gradient fixed point is a rank-at-most-h Frobenius best approximation to Σ³¹(Σ¹¹)⁻¹.",
+      "note": "The paper's appendix describes the final fixed points as the best rank-N₂ approximation to Σ³¹(Σ)⁻¹ under the aligned-correlation assumption. The Lean statement spells out orthogonality, ordered singular values, positivity of the input spectrum, fixed-point conditions, global minimality, invertibility, and the best-rank comparison.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Under positive hidden size and undercomplete h < m,n, if U and V are orthogonal, s is nonnegative and nonincreasing, D is positive diagonal, X Xᵀ = V D Vᵀ and Y Xᵀ = U diag_rect(s) Vᵀ, then whenever BA globally minimizes the training least-squares loss among all h-hidden-layer factorizations, BA is no farther in unweighted squared Frobenius error from Z = Y Xᵀ (X Xᵀ)⁻¹ than any other product FC.",
+     "note": "The appendix states that with Σ = VDVᵀ and aligned SVD of the input-output correlations, the final fixed points are the best rank-N₂ approximation to Σ³¹(Σ)⁻¹. The positivity of D and orthogonality of V make the matrix inverse well-defined, and the universal competitor comparison is exactly the Frobenius best-rank condition."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10322.claim_2": {
