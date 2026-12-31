@@ -51888,7 +51888,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52093,7 +52093,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52118,7 +52118,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52183,7 +52183,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52624,6 +52624,21 @@
      "note": "In Section 3, theorem/signSGD.tex, the printed result says to “Run algorithm signSGD for K iterations under Assumptions 1 to 3” and use sign of the stochastic gradient. The Lean statement is otherwise a detailed and faithful encoding of Assumptions 1–3, the batch size, step size and bound, but it replaces sign(0) by an extra universally quantified c∈[-1,1] in decode58. Thus events where a batch-average coordinate is exactly zero are treated differently from the standard real sign convention sign(0)=0, making the Lean proposition a nontrivial strengthening rather than exactly the printed algorithm.",
      "pair_key": "18ff8af9ece39ef575c41cfca6df29b9cf9cd0caad11054cd15ae1d045e4e912"
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "9fdab9e88ed0be6dbca4addfb01411e936601aa0d80faa6f9d5dbe514748648d",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "In the oracle quantifier: Audit.A10716 requires `oracle58 P g σ := ... ∧ ∀ x, IsProbabilityMeasure (P x) ∧ ... (∫ z, z i ∂P x) = g x i ∧ (∫ z, (z i - g x i) ^ 2 ∂P x) ≤ σ i ^ 2`, and its expectation integrates over the independent product law `law58 K (P x)`. Audit.A10716s1 instead only requires, for one fixed `P`, `∀ k : Fin K, ∀ i : Fin d, (∫ ω, stoch k.val ω i ∂P) = (∫ ω, grad (x k.val ω) i ∂P) ∧ (∫ ω, (stoch k.val ω i - grad (x k.val ω) i) ^ 2 ∂P) ≤ (σ i) ^ 2 / (K : ℝ)`, without requiring `P` to be a probability measure, without conditioning the moments on the queried point, and without an independent K-call product average.",
+      "why": "The paper says 'Upon receiving query x ... the stochastic gradient oracle gives us an independent unbiased estimate' with E[(tilde g(x)_i-g(x)_i)^2] ≤ σ_i^2, and then says the mini-batch gradient is 'the average of n_k calls to the above oracle at x_k', squashing the variance bound to σ_i^2/n_k. Audit.A10716 encodes that conditional oracle and the product of K independent calls, whereas Audit.A10716s1 imposes only unconditional integrated moment constraints.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10728.claim_1": {
@@ -52750,7 +52765,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52760,7 +52775,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52770,7 +52785,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52912,7 +52927,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52936,7 +52951,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
