@@ -7072,7 +7072,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -29220,7 +29220,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50824,6 +50824,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "ed32e8eb4cc988cf0a301952231e747a67f78eb9d0585a92dd44f8834c30edc0"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "04e56a18e2242d63f70e9a5e7316b1507277f1b509cbb1a2d17c5e846c6265d3",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The final fallback differs: `Audit.A9801.rows52` ends `else B x y`, and `claim_2` supplies `B = (· ⊓ ·)`, so in the only remaining case (both x,y<e) it returns `x ⊓ y`; `Audit.A9801s2.eqFiveTwo` instead ends `else x ⊔ y`.",
+      "why": "The printed operation has the final branch `x∨y` for the `otherwise` case, which is exactly the second version’s `x ⊔ y`; the first version silently replaces it by `x ⊓ y`. Both otherwise preserve the hypotheses and the printed definition of the exceptional set.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9805.claim_1": {
@@ -50989,6 +51004,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "8e58bd11aec1bf43732bfd8802c2b7309f54045917f325ff58d887208410358b"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "d37027248bc19bc8d3119e67a9db4c93eeaaece365c7c7c260dadd2d93c627ee",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A10098.claim_4 assumes `F1 ∣ (Polynomial.X ^ r - 1) → F2 ∣ (Polynomial.X ^ s - 1) → F2 * q2 = Polynomial.X ^ s - 1 → F1 ∣ (l * q2)` and has no `genFour` hypothesis, whereas Audit.A10098s4.claim_1 assumes `genFour r a → genFour s b → a.Monic → b.Monic → freeAt r s a l b` with no `q2` or `F1 ∣ l * q2` hypothesis; the extra `0 < r → 0 < s` is redundant given `Odd r` and `Odd s`.",
+      "why": "The printed standing hypothesis is `C=((f_1(x)+2g_1(x)|0),(l(x)|f_2(x)+2g_2(x)))` with `g_1(x)|f_1(x)|(x^r-1)` and `g_2(x)|f_2(x)|(x^s-1)`, and the lemma assumes this is a `free double cyclic code`. The second statement's `genFour` captures the two `g|f|(x^n-1)` forms and `freeAt` captures freeness, without the unprinted `F2*q2 = X^s-1` and `F1 | l*q2` hypotheses; the first omits the `genFour` structure and adds those hypotheses.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A3304s7.claim_1": {
@@ -51010,7 +51040,7 @@
      "at": "2026-12-31T09:11:18Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51067,7 +51097,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 24s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51121,7 +51151,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ],
     "source_recovered": true
    }

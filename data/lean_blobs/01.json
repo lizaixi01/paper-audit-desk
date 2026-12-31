@@ -5914,7 +5914,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51527,6 +51527,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "f931ff4853bc1e7bce0fc3f79bcec115e8de67a5138457e47cd182a0128490b5"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "f79977490ed3a87e096de0a8e3cd784e3dd190207876ebbffc30e665e6afe218",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A9804.claim_1 quantifies `∀ (D : Type) [CompleteLattice D] [IsAtomistic D], Size2 D → ...` over `{U : Op D // Generated U ∧ TriNorm U}`, using `ExtendsBy T U := ∀ x y z, U x y ≤ z ↔ ∀ u, Kappa x u → ∀ v, Kappa y v → T u v ≤ z`. Audit.A9804s1.claim_1 instead quantifies `∀ (K : Type) [Lattice K] [BoundedOrder K], (∃ a : K, ⊥ < a ∧ a < ⊤) → (∀ x : K, ∃ A : Set K, (∀ u ∈ A, IsAtom u) ∧ IsLUB A x) → ...` over `{S : K → K → K // fromCore S}` with no `TriNorm S`, and replaces the direct LUB condition by `∃ f, (∀ u, kappa x u → IsLUB (T u '' {v | kappa y v}) (f u)) ∧ IsLUB (f '' {u | kappa x u}) (S x y)`.",
+      "why": "The printed theorem says `Let L be an atomistic lattice. Then \\mathfrak{T}(L)\\cong \\mathbf{2}^{A(L)}`, and the preliminaries explicitly say `Obviously, an atomistic lattice L is complete`; `\\mathfrak{T}(L)` is also defined as the generated norms. Hence the first version, requiring `CompleteLattice`/`IsAtomistic` and retaining `TriNorm`, follows the printed statement, whereas the second's merely bounded-lattice hypothesis admits incomplete atom-generated lattices and extra/omitted operations.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A9812.claim_1": {
@@ -51809,7 +51824,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51960,7 +51975,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52014,7 +52029,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52104,7 +52119,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
