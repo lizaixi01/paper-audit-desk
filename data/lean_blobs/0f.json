@@ -55129,6 +55129,47 @@
   "A10219.claim_19": {
    "original": "\\begin{lemma}\n  \\label{teo:lemma0p}\n  Let $\\mtx{X}$ be a fixed matrix and set $\\mtx{Z} \\equiv \\sum_{ab}\n  X_{ab} \\<\\PT(\\eab), \\eab\\> \\eab$. Then\n\\[\n\\|\\mtx{Z}\\| \\le \\frac{2\\mu_0 r}{n} \\|\\mtx{X}\\|.\n\\]\n\\end{lemma}",
    "plain": "任意满足 A0 的方阵框架及固定 X。算子常数 2μ₀r/n。weightedLeverage 用坐标投影内积的展开，projUnit 和 rowDiag 核对。逐元加权矩阵的谱范数受原谱范数控制。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 6.2, Lemma 6.4 (teo:lemma0p) says: “Let X be a fixed matrix and set Z ≡ Σ X_ab <P_T(e_ab), e_ab> e_ab. Then ||Z|| ≤ (2 μ0 r/n)||X||.” The Lean definition of weightedLeverage computes exactly the displayed entries of Z, and the orthonormal-frame and coherence hypotheses are preserved.",
+     "readback": "For a square matrix with orthonormal n×r matrices U,V and a positive bound u on both families of row leverage scores, the matrix obtained by multiplying each entry X_ij by the projected diagonal coefficient <P_T(e_ij),e_ij> = rowE_U(i) + rowE_V(j) - rowE_U(i)rowE_V(j) has spectral norm at most (2ur/n) times the spectral norm of X.",
+     "at": "2027-01-01T10:58:09Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:41Z",
+      "verdict": "ok",
+      "readback": "For symmetric idempotent projection matrices P_U,P_V of trace r whose column leverage scores are bounded so that each coherence is at most μ0, applying the projection P_U X + X P_V - P_U X P_V to each basis entry weighted by X_ab yields a matrix whose spectral norm is at most (2 μ0 r/n) times the spectral norm of X.",
+      "note": "The source statement is Lemma 6.4 on PDF p. 27: “||Z|| ≤ 2 μ0 r/n ||X||.” Passing from orthonormal frames to their symmetric idempotent projections is equivalent, and column-norm leverage equals the diagonal leverage used in the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T10:58:09Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

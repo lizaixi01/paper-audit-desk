@@ -51889,6 +51889,33 @@
   "A10219.claim_21": {
    "original": "\\begin{lemma}\n  \\label{teo:bernstein}\n  Let $\\mtx{X}$ be a fixed matrix and define $\\mathcal{Q}(\\mtx{X})$ as\n  the matrix whose $(a,b)$th entry is\n\\[\n[\\mathcal{Q}(\\mtx{X})]_{ab} = p^{-1} \\sum_{a'b' : (a',b') \\neq\n  (a,b)} (\\delta_{a'b'} - p) \\, X_{a'b'} \\<\\PT\\eabp, \\eab\\>,\n  \\]\n  where $\\{\\delta_{ab}\\}$ is an independent Bernoulli sequence obeying\n  $\\P(\\delta_{ab} = 1) = p$. Then\n      \\begin{equation}\n  \\label{eq:Hinf}\n  \\P\\left(\\|\\mathcal{Q}(\\mtx{X})\\|_\\infty > \\lambda \\, \\sqrt{\\frac{\\mu_0 r}{np}} \\, \\|\\mtx{X}\\|_\\infty\\right) \\le\n  2 n^2\\, \\exp\\left(-\\frac{\\lambda^2}{2 + \\frac{2}{3}  \\sqrt{\\frac{\\mu_0 r}{np}} \\lambda}\\right).\n\\end{equation}\nWith $\\lambda = \\sqrt{3\\beta \\log n}$, the right-hand side is bounded\nby $2n^{2-\\beta}$ provided that $np \\ge \\frac{4\\beta}{3} \\mu_0 r\\log\nn$. In particular, for $\\lambda = \\sqrt{6\\beta \\log n}$ with $\\beta >\n2$, the bound is less than $2n^{-\\beta}$ provided that $np \\ge\n\\frac{8\\beta}{3} \\mu_0 r\\log n$.\n\\end{lemma}",
    "plain": "任意固定 X，排除完全相同的坐标对。λ>0；另核 √(3β log n) 和 √(6β log n) 两个代入及 4/3、8/3 条件。qMatrix 使用内侧 X_a′b′，qBound 明列分母 2+2Dλ/3。尾部用严格大于，第一项为 ≤2n^(2−β)，末项小于 2n^(−β)。n=1 时代入值为零，实际尾事件为空，严格数值比较只对正阈值使用。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 6.2, Lemma 6.6 (teo:bernstein) gives exactly the displayed Bernstein tail and then the substitutions λ=sqrt(3β log n) and λ=sqrt(6β log n). The Lean version preserves the strict exceedance event and both sample-size thresholds np≥(4β/3)μ0r log n and np≥(8β/3)μ0r log n.",
+     "readback": "For orthonormal frames of rank r with coherence bounded by u, positive sampling probability p=m/n², and fixed X, the maximum-entry norm of the off-diagonal matrix Q(X) exceeds t sqrt(ur/(np)) times max|X_ij| with probability at most 2n² exp(-t²/(2+(2/3)t sqrt(ur/(np)))). Under the two specified sample-size inequalities, substituting t=sqrt(3β log n) or t=sqrt(6β log n) yields the printed bounds 2n^{2-β} and, for β>2, less than 2n^{-β}.",
+     "at": "2027-01-01T10:58:09Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:41Z",
+      "verdict": "ok",
+      "readback": "For orthonormal U,V satisfying the row-leverage coherence bounds, the Boolean Bernoulli sum over Ω⊆[n]×[n] of matrices whose max entry exceeds a multiple of sqrt(μ0 r/(np)) is bounded by the same exponential Bernstein expression, together with the two printed consequences under the stated β thresholds.",
+      "note": "The source is the Bernstein lemma on PDF p. 28: “P(||Q(X)||∞ > λ sqrt(μ0 r/(np)) ||X||∞) ≤ 2n² exp(...).” The finite sum over Boolean matrices with product Bernoulli weights faithfully represents the Bernoulli model, and the exact thresholds and strict inequalities are retained.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [

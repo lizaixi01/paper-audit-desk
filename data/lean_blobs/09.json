@@ -53560,6 +53560,47 @@
   "A10219.claim_23": {
    "original": "\\begin{lemma}\n\\label{teo:Hp} The matrix $\\mtx{H}$ obeys\n\\begin{equation}\n  \\label{eq:Hp}\n  \\|\\mtx{H}\\|_\\infty \\le\n  \\frac{\\mu_0 r}{np}\\left(3\\|\\mtx{E}\\|_\\infty + 2\\frac{\\mu_0 r}{n}\\right).\n\\end{equation}\n\\end{lemma}",
    "plain": "任意方阵标架及 A0 参数，H 取本段定义。0<p≤1，系数保留 3 和 2。offAsSum 证明 offMatrix 等于排除对角项的投影和。最大元受 μ₀r/(np) 乘以 3‖E‖∞+2μ₀r/n 控制。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 6.3, Lemma 6.8 (teo:Hp) says “||H||∞ ≤ μ0r/(np)(3||E||∞ + 2μ0r/n).” The subtraction of E_ij L_ij² in offMatrix removes precisely the diagonal ω'=ω term, so the Lean matrix is the printed H.",
+     "readback": "For orthonormal U,V of rank r with coherence bounded by u and 0<p≤1, the matrix H with entries p^{-1} Σ_{(a',b')≠(a,b)} E_{a'b'} L_{a'b'} P_{(a'b'),(a,b)}, equivalently p^{-1}(P_T(E∘L) − E∘L²), has maximum absolute entry at most (ur/(np))(3 max|E| + 2ur/n).",
+     "at": "2027-01-01T10:58:09Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:41Z",
+      "verdict": "ok",
+      "readback": "Under orthonormal U,V with coherence at most μ0—and hence with some μ1 bounding the entries of UVᵀ as in A1—the matrix whose (a,b) entry is p^{-1} times the sum over all (a',b')≠(a,b) of E_{a'b'} P_{(a'b'),(a'b')} P_{(a'b'),(a,b)} has max absolute entry at most (μ0r/(np))(3 max|E| + 2μ0r/n).",
+      "note": "The source is Lemma 6.8 on PDF p. 31, defining H as the off-diagonal sum before stating the displayed max-entry bound. The additional μ1 hypothesis is already implied by the coherence bound, as noted in the paper's discussion of A1, so it does not change the statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T10:58:09Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

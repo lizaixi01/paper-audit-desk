@@ -55375,6 +55375,47 @@
   "A10219.claim_24": {
    "original": "\\begin{lemma}\\cite{HJ2}\n  \\label{teo:HJ} Let $\\mtx{A}$ and $\\mtx{B}$ be two $n_1 \\times n_2$\n  matrices. Then\n\\begin{equation}\n\\label{eq:HJ} \\|\\mtx{A} \\circ \\mtx{B}\\| \\le \\|\\mtx{A}\\| \\,\n\\nu(\\mtx{B}),\n\\end{equation}\nwhere $\\nu$ is the function\n\\[\n\\nu(\\mtx{B}) = \\inf \\{c(\\mtx{X}) c(\\mtx{Y}) : \\mtx{X}\\mtx{Y}^* =\n\\mtx{B}\\},\n\\]\nand $c(\\mtx{X})$ is the maximum Euclidean norm of the rows\n\\[\nc(\\mtx{X})^2 = \\max_{1 \\le i \\le n} \\sum_{j} X_{ij}^2.\n\\]\n\\end{lemma}",
    "plain": "任意同型矩形实矩阵及任意有限内维分解。ν 对全部分解代价取下确界，系数 1。rowSize 为最大欧氏行长，fNorm 与 factorCosts 对应。Schur 乘积谱范数至多第一因子的谱范数乘 ν(B)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 6.4, Lemma 6.9 states “||A ∘ B|| ≤ ||A|| ν(B),” with ν(B)=inf c(X)c(Y) over XY*=B. The Lean factorization set and rowSize definition reproduce c(X)c(Y) and the infimum.",
+     "readback": "For positive rectangular dimensions and real matrices A,B of the same shape, the spectral norm of their entrywise product is at most the spectral norm of A times the infimum over all factorizations B=XYᵀ of the product of the maximum row norm of X and the maximum row norm of Y.",
+     "at": "2027-01-01T10:58:09Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "ok",
+      "readback": "For every pair of positive rectangular dimensions and every A,B of that shape, the operator norm of the Hadamard product A∘B is bounded by the operator norm of A times the infimum of c(X)c(Y) over finite-dimensional factorizations B=Σ_l X_{il}Y_{jl}.",
+      "note": "The source is the Ando–Horn–Johnson inequality stated as Lemma 6.9 on PDF p. 35. The explicit `nu` infimum and maximum row norm `cNorm` are definitionally equivalent to ν and c in the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T10:58:09Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
