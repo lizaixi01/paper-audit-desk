@@ -57102,6 +57102,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "8b5bac3cabc9b4438e2d490641ffb6686fc2efcb232d96d3a27d6c716619b48d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10903,
+      "at": "2027-01-01T01:15:40Z",
+      "verdict": "ok",
+      "readback": "There is a universal positive constant C such that, for any n ≤ m, r < n, k ≤ mn, bounded-entry rank-r matrix M and entry bound Mmax, whenever 3C·Mmax·√((m/n)/ε) is strictly below the r-th singular value of M, a uniformly random k-entry sample has probability greater than 1 − 1/n³ that the trimmed sampled matrix has σ_{r+1} < σ_r/2.",
+      "note": "Section 1.3 states: “As proved in Section 4, the (r+1)-th singular value is smaller than one half of the r-th one.” The displayed threshold is exactly the sufficient condition obtained from §4’s bound |σ_q/ε − Σ_q| ≤ C Mmax√(α/ε), since with rank r we have Σ_{r+1}=0; it therefore yields the printed strict half-gap with the stated high probability.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every rank-r rectangular SVD factorisation of a bounded-entry matrix with n ≤ m, every positive k, and every r < n, a uniformly random k-entry sample has, with probability greater than 1 − 1/n³, the property that every ordered SVD of the trimmed sampled matrix has its (r+1)-st singular value strictly less than half of its r-th singular value.",
+     "note": "Section 1.3 says: “As proved in Section 4, the (r+1)-th singular value is smaller than one half of the r-th one.” The Lean proposition omits any condition ensuring that the Section 4 perturbation term is below the r-th singular value. For example, with k = 1 and m,n > 2, trimming can remove the single observed entry, giving σ_r = σ_{r+1} = 0 and making the asserted strict inequality impossible.",
+     "pair_key": "8b5bac3cabc9b4438e2d490641ffb6686fc2efcb232d96d3a27d6c716619b48d"
+    }
    }
   },
   "A10903.claim_77": {

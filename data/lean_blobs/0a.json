@@ -52514,6 +52514,43 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_first": {
+    "key": "1d46739f2f26aa2940defe8903073a7c668e1edd7cadefbf66ae41dbbfee00ed",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2027-01-01T15:36:17Z",
+      "verdict": "ok",
+      "readback": "For every positive number of layers N_l, positive τ, nonnegative s, and every coordinate i among the N_l-1 weights, the direct second partial derivative of Appendix B’s printed energy (s-∏a_k)/(2τ) in coordinate i equals (1/τ) times the product of all coordinates except i squared.",
+      "note": "This translation also retains Appendix B’s printed energy without the square and states equation (31), “∂²E/∂a_i² = (1/τ)(∏_{k≠i}a_k)²”. The direct `secondDerivXi` agrees with the diagonal second derivative, N_l>0 avoids truncated subtraction at N_l=0, and allowing s≥0 matches the nonnegative singular-value convention while leaving the identity independent of s.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite coordinate family with at least two entries, every positive τ and s, and every coordinate i, taking the second derivative of the printed function (s-∏a_k)/(2τ) in coordinate i gives (1/τ) times the square of the product of all other coordinates.",
+     "note": "Equation (31) states “∂²E/∂a_i² = (1/τ)(∏_{k≠i}a_k)² ≡ h(a_i)”. The Lean definition of printed energy deliberately uses Appendix B’s printed “(1/(2τ))(s-∏a_k)” without a square, so the derivative assertion reproduces the inconsistency in the printed source rather than silently repairing the missing square; τ>0 and n≥2 also avoid degenerate division and empty-coordinate cases."
+    },
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10265.claim_58": {
