@@ -28895,7 +28895,7 @@
    "ai_second": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 37s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -53518,14 +53518,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "27c791471bf6f4e02925722b70eb565b7d3cc76870141a8f7246e4646c1e59a6",
-     "at": "2027-01-01T06:24:08Z"
+     "at": "2027-01-01T10:38:24Z"
     },
     "lsp_stuck": {
      "key": "337439a52650a2bc89edb990dd9d027aada43239d1b361bc886e4b903bcf85c3",
      "at": "2027-01-01T10:16:59Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53560,6 +53560,47 @@
   "A10219.claim_23": {
    "original": "\\begin{lemma}\n\\label{teo:Hp} The matrix $\\mtx{H}$ obeys\n\\begin{equation}\n  \\label{eq:Hp}\n  \\|\\mtx{H}\\|_\\infty \\le\n  \\frac{\\mu_0 r}{np}\\left(3\\|\\mtx{E}\\|_\\infty + 2\\frac{\\mu_0 r}{n}\\right).\n\\end{equation}\n\\end{lemma}",
    "plain": "任意方阵标架及 A0 参数，H 取本段定义。0<p≤1，系数保留 3 和 2。offAsSum 证明 offMatrix 等于排除对角项的投影和。最大元受 μ₀r/(np) 乘以 3‖E‖∞+2μ₀r/n 控制。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 6.3, Lemma 6.8 (teo:Hp) says “||H||∞ ≤ μ0r/(np)(3||E||∞ + 2μ0r/n).” The subtraction of E_ij L_ij² in offMatrix removes precisely the diagonal ω'=ω term, so the Lean matrix is the printed H.",
+     "readback": "For orthonormal U,V of rank r with coherence bounded by u and 0<p≤1, the matrix H with entries p^{-1} Σ_{(a',b')≠(a,b)} E_{a'b'} L_{a'b'} P_{(a'b'),(a,b)}, equivalently p^{-1}(P_T(E∘L) − E∘L²), has maximum absolute entry at most (ur/(np))(3 max|E| + 2ur/n).",
+     "at": "2027-01-01T10:58:09Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:41Z",
+      "verdict": "ok",
+      "readback": "Under orthonormal U,V with coherence at most μ0—and hence with some μ1 bounding the entries of UVᵀ as in A1—the matrix whose (a,b) entry is p^{-1} times the sum over all (a',b')≠(a,b) of E_{a'b'} P_{(a'b'),(a'b')} P_{(a'b'),(a,b)} has max absolute entry at most (μ0r/(np))(3 max|E| + 2μ0r/n).",
+      "note": "The source is Lemma 6.8 on PDF p. 31, defining H as the off-diagonal sum before stating the displayed max-entry bound. The additional μ1 hypothesis is already implied by the coherence bound, as noted in the paper's discussion of A1, so it does not change the statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T10:58:09Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53653,7 +53694,7 @@
      "at": "2027-01-01T08:21:10Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "f5ac7326a65c2a7eee3665ea6506c336f884291a18f89fd12f04c96e6ea88281",
@@ -53775,6 +53816,33 @@
   "A10232.claim_23": {
    "original": "Consider a rank deficient submatrix X_{T∪T′} with 2S columns (lowest eigenvalue is 0=1−δ_{2S}), and with indices in T and T′, each of size S. Then there is a vector h obeying Xh=0 and which can be decomposed as h=β−β′, where β is supported on T and likewise for β′; that is, Xβ=Xβ′. In short, this says that the model is not identifiable since both β and β′ are S-sparse.",
    "plain": "任意两个互不相交的 S 元列集，其并上的子矩阵秩亏。秩亏按存在非零核向量表述，2S≤p。cut 在两个支撑上分解，第二个向量带负号。存在不同的稀疏参数、观测相同且差在核内。只验证由秩亏到不可辨识的推论，括号中的 δ 等式单独留证，不用它加强前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "note": "PDF p. 9 says: 'Consider a rank deficient submatrix X_{T∪T′} with 2S columns (lowest eigenvalue is 0 = 1−δ_{2S}) ... Then there is a vector h obeying Xh=0'. The Lean proposition assumes only the existence of a nonzero kernel vector and omits the printed assertion δ_{2S}=1, so it is a strictly weaker and less exact rendering of the stated case.",
+     "readback": "For disjoint S-element index sets T and U, if X has a nonzero kernel vector supported on T∪U, then there are distinct vectors b and b′ supported respectively on T and U with Xb=Xb′ and hence a nonzero kernel vector b−b′ supported on T∪U.",
+     "at": "2027-01-01T11:28:07Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T11:15:30Z",
+      "verdict": "ok",
+      "readback": "For disjoint S-element T,T′ with δ_{2S}=1, if X has a nonzero kernel vector supported on T∪T′, then that vector can be written h=β−β′ with β supported on T and β′ supported on T′, and Xβ=Xβ′.",
+      "note": "The source sentence on PDF p. 9 explicitly specifies a rank-deficient 2S-column submatrix and writes 'lowest eigenvalue is 0 = 1−δ_{2S}', followed by h=β−β′ and Xβ=Xβ′. The Lean statement retains δ_{2S}=1, disjoint size-S supports, and the required decomposition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53836,7 +53904,7 @@
      "at": "2027-01-01T09:07:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53934,14 +54002,14 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "65ec187720f4452d59546bef9e76bcb2c50baa9defc53fbeee28074ae3316c5c",
-     "at": "2027-01-01T07:26:41Z"
+     "at": "2027-01-01T11:36:37Z"
     },
     "lsp_stuck": {
      "key": "f55bee12c7290340a5eb44f5a4568ced5080045ad683be822853ce4a05573543",
-     "at": "2027-01-01T06:52:18Z"
+     "at": "2027-01-01T11:11:04Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, backup, peer, strong 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -54125,7 +54193,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 39s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54159,7 +54227,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54262,7 +54330,7 @@
      "at": "2027-01-01T09:41:42Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54320,7 +54388,7 @@
      "at": "2027-01-01T08:56:28Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54403,14 +54471,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "29c30500d4b21d603a595a8e89140fc125e5b21f60c8f18ebf7b68db6f70ca19",
-     "at": "2027-01-01T06:56:04Z"
+     "at": "2027-01-01T11:20:59Z"
     },
     "lsp_stuck": {
      "key": "5be566c1ea0c2e039eef829ed924e7f93d9929fa7d47da1be52026d72bdde92e",
-     "at": "2027-01-01T06:56:02Z"
+     "at": "2027-01-01T11:20:57Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54477,14 +54545,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "07f4f134b3f03c536fb40edf355e7857de272b873b2e84fc86b5538e140d1b16",
-     "at": "2027-01-01T06:56:12Z"
+     "at": "2027-01-01T11:20:58Z"
     },
     "lsp_stuck": {
      "key": "f597dab8c861457b0db13a1e115f9b5995cf21c9dfa62ff6138735688af7e4d3",
-     "at": "2027-01-01T06:56:11Z"
+     "at": "2027-01-01T11:20:58Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_first": {

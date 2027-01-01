@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2027-01-01T10:43:01Z",
+  "last_checked": "2027-01-01T12:01:38Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2027-01-01T10:43:02Z",
+  "last_checked": "2027-01-01T12:01:39Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2027-01-01T10:43:03Z",
+  "last_checked": "2027-01-01T12:01:40Z",
   "pdf_failures": [
    403
   ]
@@ -7955,7 +7955,7 @@
   "at": "2026-12-23T21:12:15Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2027-01-01T11:42:00Z",
+  "retry_at": "2027-01-01T12:55:47Z",
   "error": "HTTP 429"
  },
  {
@@ -7963,17 +7963,22 @@
   "title": "Stability Selection",
   "year": 2008,
   "field": "stat.ME",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "Estimation of structure, such as in variable selection, graphical modelling or cluster analysis is notoriously difficult, especially for high-dimensional data. We introduce stability selection. It is based on subsampling in combination with (high-dimensional) selection algorithms. As such, the method is extremely general and has a very wide range of applicability. Stability selection provides finite sample control for some error rates of false discoveries and hence a transparent principle to choose a proper amount of regularisation for structure estimation. Variable selection and structure estimation improve markedly for a range of selection methods if stability selection is applied. We prove for randomised Lasso that stability selection will be variable selection consistent even if the necessary conditions needed for consistency of the original Lasso method are violated. We demonstrate stability selection for variable selection and Gaussian graphical modelling, using real and simulated data.",
   "note": "建议审计主要定理：稳定性选择（对子样本反复运行选取算法并按选择频率阈值 θ 筛选）给出错误发现变量数期望的有限样本上界（由平均选取变量数与阈值 θ 显式控制），并证明随机化 Lasso 的变量选择一致性在弱于原 Lasso 的条件下成立。只涉及有限样本子采样、选取集合与概率计数，可用 Mathlib 的 Finset/Real/概率有限和自包含定义。",
   "user": "wzhyhxn",
   "issue": 9522,
   "at": "2026-12-23T21:12:34Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2027-01-01T11:42:00Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "该核心有限样本上界可编码为有限子样本空间上的概率分布、指示函数及 Finset 基数/求和不等式，不依赖 Mathlib 缺失的大块理论。",
+  "claim": "在交换性条件下，阈值为 θ∈(1/2,1) 的稳定性选择所选出假发现变量数的期望满足 E|Ŝ^stable∩S^c| ≤ q_Λ^2 / ((2θ-1)p)，其中 p 为变量数、q_Λ 为平均选取变量数界。",
+  "mathlib": [
+   "Finset.card",
+   "Finset.sum",
+   "Finset.univ",
+   "Real"
+  ],
+  "decided_at": "2027-01-01T11:55:47Z"
  },
  {
   "id": "0803.4101",
@@ -8593,17 +8598,17 @@
   "title": "Feature Screening via Distance Correlation Learning",
   "year": 2012,
   "field": "stat.ME",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "This paper is concerned with screening features in ultrahigh dimensional data analysis, which has become increasingly important in diverse scientific fields. We develop a sure independence screening procedure based on the distance correlation (DC-SIS, for short). The DC-SIS can be implemented as easily as the sure independence screening procedure based on the Pearson correlation (SIS, for short) proposed by Fan and Lv (2008). However, the DC-SIS can significantly improve the SIS. Fan and Lv (2008) established the sure screening property for the SIS based on linear models, but the sure screening property is valid for the DC-SIS under more general settings including linear models. Furthermore, the implementation of the DC-SIS does not require model specification (e.g., linear model or generalized linear model) for responses or predictors. This is a very appealing property in ultrahigh dimensional data analysis. Moreover, the DC-SIS can be used directly to screen grouped predictor variables and for multivariate response variables. We establish the sure screening property for the DC-SIS, and conduct simulations to examine its finite sample performance. Numerical comparison indicates that the DC-SIS performs much better than the SIS in various models. We also illustrate the DC-SIS through a real data example.",
   "note": "建议审计主要定理：提出基于距离相关的超高维特征筛选 DC-SIS；在相当一般的模型条件下（不要求线性模型），当特征维数 p 随样本量指数增长时，DC-SIS 以趋于 1 的概率保留所有真实重要特征（sure screening property），并可处理分组预测变量与多元响应。只涉及有限样本距离相关、排序筛选、Finset 与概率不等式，Mathlib 的 Finset/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9548,
   "at": "2026-12-23T21:30:39Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2027-01-01T11:42:00Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "该渐近定理需对随 n 变化的分布序列定义总体距离协方差、条件活跃集及随机 top-d 排序，并依赖退化 U-统计量在 p_n 个坐标上的一致集中界；这些并非有限样本 Finset 求和即可自包含，超出 5–30 行核心定义且 Mathlib 缺少相应的一致 U-统计量概率集中框架。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T11:55:48Z"
  },
  {
   "id": "1909.03562",
@@ -8670,7 +8675,7 @@
   "at": "2026-12-23T21:31:16Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2027-01-01T11:42:00Z",
+  "retry_at": "2027-01-01T12:55:48Z",
   "error": "HTTP 429"
  },
  {
@@ -10096,7 +10101,7 @@
   "at": "2026-12-23T21:59:22Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2027-01-01T11:42:00Z",
+  "retry_at": "2027-01-01T12:55:48Z",
   "error": "HTTP 429"
  },
  {
@@ -19170,13 +19175,17 @@
   "title": "Grothendieck duality via homotopy theory",
   "year": 1994,
   "field": "math.AG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "nt",
-  "abstract": "Grothendieck proved that if $f:X\\longrightarrow Y$ is a proper morphism of nice schemes, then $Rf_*$ has a right adjoint, which is given as tensor product with the relative canonical bundle. The original proof was by patching local data. Deligne proved the existence of the adjoint by a global argument, and Verdier showed that this global adjoint may be computed locally. In this article we show that the existence of the adjoint is an immediate consequence of Brown's representability theorem. It follows almost as immediately, by ``smashing'' arguments, that the adjoint is given by tensor product with a dualising complex. Verdier's base change theorem is an immediate consequence.",
   "note": "数论与代数方向，被引 695 次（1996）。主结论：In this article we show that the existence of the adjoint is an immediate consequence of Brown's representability theorem. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11467,
-  "at": "2027-01-01T10:43:45Z"
+  "at": "2027-01-01T10:43:45Z",
+  "tries": 1,
+  "why": "主结论依赖导出拟凝聚层范畴、三角范畴、Brown 可表示性、概形上同调与对偶复形等大块前置理论，Mathlib 尚缺这些结构，无法用 5–30 行自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T10:58:09Z"
  },
  {
   "id": "1903.08008",
@@ -19189,7 +19198,11 @@
   "note": "分析、概率与几何方向，被引 3109 次（2020）。主结论：In this paper we show that the convergence diagnostic $\\widehat{R}$ of Gelman and Rubin (1992) has serious flaws. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11468,
-  "at": "2027-01-01T10:43:56Z"
+  "at": "2027-01-01T10:43:56Z",
+  "tries": 0,
+  "outages": 3,
+  "retry_at": "2027-01-01T12:15:48Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1211.1287",
@@ -19202,7 +19215,11 @@
   "note": "数论与代数方向，被引 660 次（2019）。主结论：Using a geometric R-matrix formalism, we construct a Hopf algebra Y_Q, the Yangian of Q, acting on the cohomology of these varieties, and show several results about their basic structure theory. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11469,
-  "at": "2027-01-01T10:44:09Z"
+  "at": "2027-01-01T10:44:09Z",
+  "tries": 0,
+  "outages": 2,
+  "retry_at": "2027-01-01T12:05:48Z",
+  "error": "HTTP 429"
  },
  {
   "id": "math/0303109",
@@ -19215,7 +19232,11 @@
   "note": "分析、概率与几何方向，被引 1944 次（2003）。主结论：Here we construct Ricci flow with surgeries and verify most of the assertions, made in section 13 of that e-print; the exceptions are (1) the statement that manifolds that can collapse with local lower bound on sectional… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11470,
-  "at": "2027-01-01T10:44:18Z"
+  "at": "2027-01-01T10:44:18Z",
+  "tries": 0,
+  "outages": 2,
+  "retry_at": "2027-01-01T12:05:48Z",
+  "error": "HTTP 429"
  },
  {
   "id": "math/0405285",
@@ -19228,71 +19249,95 @@
   "note": "数论与代数方向，被引 636 次（2012）。主结论：We prove that a holomorphic line bundle on a projective manifold is pseudo-effective if and only if its degree on any member of a covering family of curves is non-negative. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11471,
-  "at": "2027-01-01T10:44:29Z"
+  "at": "2027-01-01T10:44:29Z",
+  "tries": 0,
+  "outages": 2,
+  "retry_at": "2027-01-01T12:05:48Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1703.03021",
   "title": "A dichotomy theorem for nonuniform CSPs",
   "year": 2017,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "In this paper we prove the Dichotomy Conjecture on the complexity of nonuniform constraint satisfaction problems posed by Feder and Vardi.",
   "note": "算法、复杂度与逻辑方向，被引 628 次（2017）。主结论：In this paper we prove the Dichotomy Conjecture on the complexity of nonuniform constraint satisfaction problems posed by Feder and Vardi. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11472,
-  "at": "2027-01-01T10:44:40Z"
+  "at": "2027-01-01T10:44:40Z",
+  "tries": 1,
+  "why": "论文确实给出严格分类定理，但忠实形式化需先定义约束满足问题、多项式时间可计算性、NP 完全性及多态性代数刻画等大块理论，Mathlib 尚缺这些基础且远超 5–30 行自包含定义。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T11:55:48Z"
  },
  {
   "id": "math/0010246",
   "title": "Hilbert schemes, polygraphs, and the Macdonald positivity conjecture",
   "year": 2000,
   "field": "math.AG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "nt",
-  "abstract": "We study the isospectral Hilbert scheme X_n, defined as the reduced fiber product of C^2n with the Hilbert scheme H_n of points in the plane, over the symmetric power S^n C^2. We prove that X_n is normal, Cohen-Macaulay, and Gorenstein, and hence flat over H_n. We derive two important consequences. (1) We prove the strong form of the \"n! conjecture\" of Garsia and the author, giving a representation-theoretic interpretation of the Kostka-Macdonald coefficients K_{lambda,mu}(q,t). This establishes the Macdonald positivity conjecture, that K_{lambda,mu}(q,t) is always a polynomial with non-negative integer coefficients. (2) We show that the Hilbert scheme H_n is isomorphic to the Hilbert scheme of orbits C^2n//S_n, in such a way that X_n is identified with the universal family over C^2n//S_n.",
   "note": "数论与代数方向，被引 559 次（2001）。主结论：We prove that X_n is normal, Cohen-Macaulay, and Gorenstein, and hence flat over H_n. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11473,
-  "at": "2027-01-01T10:44:50Z"
+  "at": "2027-01-01T10:44:50Z",
+  "tries": 1,
+  "why": "Mathlib 缺少 Hilbert 概形、约化纤维积、X_n 的构造，以及概形的 Cohen–Macaulay/Gorenstein 性质与相应平坦性判定等大块代数几何前置理论，无法在可信的少量自包含代码内忠实表达该主结论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T11:55:48Z"
  },
  {
   "id": "1009.3998",
   "title": "An inverse theorem for the Gowers U^{s+1}[N]-norm",
   "year": 2010,
   "field": "math.CO",
-  "status": "pending",
+  "status": "rejected",
   "topic": "graph",
-  "abstract": "We prove the inverse conjecture for the Gowers U^{s+1}[N]-norm for all s >= 3; this is new for s > 3, and the cases s<3 have also been previously established. More precisely, we establish that if f : [N] -> [-1,1] is a function with || f ||_{U^{s+1}[N]} > δthen there is a bounded-complexity s-step nilsequence F(g(n)Γ) which correlates with f, where the bounds on the complexity and correlation depend only on s and δ. From previous results, this conjecture implies the Hardy-Littlewood prime tuples conjecture for any linear system of finite complexity. A 6-page erratum to the original paper was provided in April 2024 and is available as a separate PDF on the webpages of the first and second authors.",
   "note": "图论与组合方向，被引 310 次（2012）。主结论：We prove the inverse conjecture for the Gowers U^{s+1}[N]-norm for all s >= 3; this is new for s > 3, and the cases s<3 have also been previously established. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11474,
-  "at": "2027-01-01T10:45:00Z"
+  "at": "2027-01-01T10:45:00Z",
+  "tries": 1,
+  "why": "Mathlib 缺少 Gowers 范数、幂零序列/幂零流形、多项式序列、有界复杂度以及逆定理所需的整套加法组合与遍历理论机制，无法在少量自包含定义内忠实形式化该结论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T11:55:48Z"
  },
  {
   "id": "1111.3209",
   "title": "Shifted Symplectic Structures",
   "year": 2011,
   "field": "math.AG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "nt",
-  "abstract": "This is the first of a series of papers about \\emph{quantization} in the context of \\emph{derived algebraic geometry}. In this first part, we introduce the notion of \\emph{$n$-shifted symplectic structures}, a generalization of the notion of symplectic structures on smooth varieties and schemes, meaningful in the setting of derived Artin n-stacks. We prove that classifying stacks of reductive groups, as well as the derived stack of perfect complexes, carry canonical 2-shifted symplectic structures. Our main existence theorem states that for any derived Artin stack $F$ equipped with an $n$-shifted symplectic structure, the derived mapping stack $\\textbf{Map}(X,F)$ is equipped with a canonical $(n-d)$-shifted symplectic structure as soon a $X$ satisfies a Calabi-Yau condition in dimension $d$. These two results imply the existence of many examples of derived moduli stacks equipped with $n$-shifted symplectic structures, such as the derived moduli of perfect complexes on Calabi-Yau varieties, or the derived moduli stack of perfect complexes of local systems on a compact and oriented topological manifold. We also show that Lagrangian intersections carry canonical (-1)-shifted symplectic structures.",
   "note": "数论与代数方向，被引 549 次（2013）。主结论：In this first part, we introduce the notion of \\emph{$n$-shifted symplectic structures}, a generalization of the notion of symplectic structures on smooth varieties and schemes, meaningful in the setting of derived Artin n-stacks. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11475,
-  "at": "2027-01-01T10:45:14Z"
+  "at": "2027-01-01T10:45:14Z",
+  "tries": 1,
+  "why": "核心概念 derived Artin stack、cotangent complex、shifted symplectic form 及 Calabi-Yau 条件依赖整套导出代数几何与上同调理论，Mathlib 缺失，需数百行以上前置定义，无法用 5–30 行自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T11:55:48Z"
  },
  {
   "id": "1707.01799",
   "title": "On topological cyclic homology",
   "year": 2017,
   "field": "math.AT",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "Topological cyclic homology is a refinement of Connes--Tsygan's cyclic homology which was introduced by Bökstedt--Hsiang--Madsen in 1993 as an approximation to algebraic $K$-theory. There is a trace map from algebraic $K$-theory to topological cyclic homology, and a theorem of Dundas--Goodwillie--McCarthy asserts that this induces an equivalence of relative theories for nilpotent immersions, which gives a way for computing $K$-theory in various situations. The construction of topological cyclic homology is based on genuine equivariant homotopy theory, the use of explicit point-set models, and the elaborate notion of a cyclotomic spectrum. The goal of this paper is to revisit this theory using only homotopy-invariant notions. In particular, we give a new construction of topological cyclic homology. This is based on a new definition of the $\\infty$-category of cyclotomic spectra: We define a cyclotomic spectrum to be a spectrum $X$ with $S^1$-action (in the most naive sense) together with $S^1$-equivariant maps $\\varphi_p: X\\to X^{tC_p}$ for all primes $p$. Here $X^{tC_p}=\\mathrm{cofib}(\\mathrm{Nm}: X_{hC_p}\\to X^{hC_p})$ is the Tate construction. On bounded below spectra, we prove that this agrees with previous definitions. As a consequence, we obtain a new and simple formula for topological cyclic homology. In order to construct the maps $\\varphi_p: X\\to X^{tC_p}$ in the example of topological Hochschild homology we introduce and study Tate diagonals for spectra and Frobenius homomorphisms of commutative ring spectra. In particular we prove a version of the Segal conjecture for the Tate diagonals and relate these Frobenius homomorphisms to power operations.",
+  "status": "rejected",
+  "topic": "nt",
   "note": "数论与代数方向，被引 498 次（2018）。主结论：In particular, we give a new construction of topological cyclic homology. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11476,
-  "at": "2027-01-01T10:45:25Z"
+  "at": "2027-01-01T10:45:25Z",
+  "tries": 1,
+  "why": "核心依赖谱的稳定同伦论、S^1 等变同伦论、Tate 构造及 ∞-范畴循环谱；Mathlib 尚无这些大块前置理论，无法用少量自包含定义忠实写出主定理。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T11:55:48Z"
  }
 ]

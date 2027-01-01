@@ -50771,14 +50771,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "a913c4c654244b06f578dbddc410ae0d193ac80b45a5589b78331751ce05eea8",
-     "at": "2027-01-01T06:23:56Z"
+     "at": "2027-01-01T10:38:04Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
-     "at": "2027-01-01T07:08:59Z"
+     "at": "2027-01-01T11:24:54Z"
     }
    }
   },
@@ -50788,7 +50788,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50975,7 +50975,7 @@
      "at": "2027-01-01T07:59:00Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51147,11 +51147,25 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "mcp_stuck": {
+     "key": "141616cf4dd5fb01dae388483a6a1f28841b12cfa2c72d60ac82d74c855c713d",
+     "at": "2027-01-01T11:02:56Z"
+    },
+    "lsp_stuck": {
+     "key": "7cb39721c073a86c3208e12f3bef5b24e3a48d72258b9b8e8a3ed6cb7a972df2",
+     "at": "2027-01-01T11:02:55Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10234.claim_28": {
@@ -51185,11 +51199,11 @@
      "at": "2027-01-01T08:47:31Z"
     },
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
-     "at": "2027-01-01T06:47:58Z"
+     "at": "2027-01-01T11:03:16Z"
     }
    },
    "ai_pair": {
@@ -51356,7 +51370,7 @@
      "at": "2027-01-01T08:48:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "ai_pair": {
@@ -51423,10 +51437,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "6124cce88d64c176f92063134987e0870df8e44ca9f3ae0a1e11365dcebe307e",
-     "at": "2027-01-01T07:20:41Z"
+     "at": "2027-01-01T11:36:07Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "a49376d1f6b6a9d000b98d00b50316be7332b02978b4330027fa73d88b4616fc",
@@ -51694,6 +51708,33 @@
   "A10236.claim_71": {
    "original": "percentages of SIS, Lasso and ISIS that include the true model.  All of these three methods select $n-1$-variables, in order to make fair comparisons. It is clear that the collinearity (large value of $\\rho$) and high-dimensionality deteriorate the performance of SIS and Lasso, and Lasso outperforms SIS somewhat. However, when the sample size is 50 or more, the difference in performance is very small, but SIS has much less computational cost. On the other hand, ISIS improves dramatically the performance of this simple SIS and Lasso. Indeed, in this simulation, ISIS always picks all true variables. It can even have much less computational cost than Lasso",
    "plain": "按表 4 的二十个模型逐格比较，按同 n、ρ 配对 p。小数转为千分位，n≥50 子集单独核查。比较三法的包含频率及增大维数后的顺序。ISIS 全为一，Lasso 各格不低于 SIS，有严格差；n≥50 差最多 0.14，同参数高维不改善这两法。大 ρ 是总体趋势措辞。ρ 从 0 到 0.1 有上升，未强化为全程单调。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "problem",
+     "note": "The paper says, “It is clear that the collinearity (large value of ρ) and high-dimensionality deteriorate the performance of SIS and Lasso” (PDF p. 21), but this Lean proposition contains no ρ=0 versus large-ρ comparison, so the collinearity deterioration clause is absent. Conversely, the paper only says that for sample size 50 or more “the difference in performance is very small”; the Lean replaces that qualitative statement with a precise threshold of 140 thousandths, which is not printed. It also omits the printed setup sentence “All of these three methods select n−1-variables.”",
+     "readback": "The Lean records twenty configurations indexed by p, n and a code for ρ=0,0.1,0.5,0.9. For every recorded row it requires SIS accuracy ≤ Lasso accuracy ≤ ISIS accuracy, ISIS accuracy to equal 1000/1000, and when n≥50, Lasso minus SIS to be at most 140/1000; it also asserts that some row has strict inequalities SIS<Lasso<ISIS, and that every p=100 row has a p=1000 row with the same n and ρ in which both SIS and Lasso accuracies are no larger. It states no comparison between the large-ρ row and the ρ=0 row and says nothing about the number of variables selected.",
+     "at": "2027-01-01T11:28:07Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T17:30:28Z",
+      "verdict": "ok",
+      "readback": "For all twenty configurations in the table, the Lean requires ISIS accuracy to be 100%, SIS accuracy ≤ Lasso accuracy ≤ ISIS accuracy, and also SIS ≤ ISIS. It requires that at n=20 or 50 the p=1000 SIS and Lasso accuracies be no greater than the corresponding p=100 accuracies, and that at ρ=0.9 both SIS and Lasso accuracies be no greater than at ρ=0 for every tabulated p,n pair. Finally, it states that all three methods select n−1 variables in every tabulated configuration. The numerical fractions use the printed decimal entries, including the p=1000,n=20 Lasso entry .556.",
+      "note": "This matches the printed comparison that “large value of ρ and high-dimensionality deteriorate the performance of SIS and Lasso, and Lasso outperforms SIS somewhat” and “ISIS always picks all true variables” (PDF p. 21). Non-strict inequalities correctly allow the several table ties, while the exact table entries make the other comparisons strict where the printed values are strict. It also preserves, rather than correcting, the printed statement “All of these three methods select n−1-variables.”",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51739,7 +51780,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51777,7 +51818,7 @@
      "at": "2027-01-01T08:55:40Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -51844,14 +51885,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8b1ba29f4a091a470e3c0228916d46d9b11c80a407180a6070c10ea1b6c240b9",
-     "at": "2027-01-01T06:53:54Z"
+     "at": "2027-01-01T10:56:05Z"
     },
     "lsp_stuck": {
      "key": "dd14a8bd73281798658c3f04ca88248ebb5383b2190301dc1e4362b71f17bf11",
-     "at": "2027-01-01T06:53:52Z"
+     "at": "2027-01-01T10:56:03Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
