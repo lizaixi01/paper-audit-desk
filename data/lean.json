@@ -110775,7 +110775,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9797": {
@@ -111459,7 +111459,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限"
    }
   },
   "A9818": {
@@ -111650,7 +111650,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9826": {
@@ -114759,7 +114759,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限"
    }
   },
   "A10056s2": {
@@ -115393,8 +115393,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -115635,7 +115634,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -123474,8 +123473,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -124031,7 +124029,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127417,7 +127415,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -858915,8 +858913,32 @@
    "label": "Lemma 6.1 (PDF p. 25)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T04:26:17Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:40Z",
+      "verdict": "ok",
+      "readback": "The peer proposition states the same Rademacher Khintchine bound for arbitrary m, n, r, every real q ≥ 2, and every sequence of r real m-by-n matrices, computing matrix Schatten norms from singular-value squared eigenvalues and comparing the 1/q-powered average against C_K sqrt(q) times the maximum of the two Gram Schatten norms.",
+      "note": "This is the same Section 6.1 statement: '[E_ε ||Σ_i ε_i X_i||_{S_q}^q]^{1/q} ≤ C_K sqrt(q) max(...)'. The peer version even handles zero-sized matrix dimensions safely because only positive powers of nonnegative eigenvalues are used, and it uses the printed C_K exactly.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s16.claim_1",
@@ -858941,7 +858963,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T04:26:17Z"
   },
   "A10219.claim_17": {
    "id": "A10219.claim_17",
@@ -858951,8 +858974,32 @@
    "label": "Lemma 6.2 (PDF p. 25)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "at": "2027-01-01T04:26:17Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:41Z",
+      "verdict": "ok",
+      "readback": "The peer proposition says that for every positive integer n, every m with m ≤ n², every arbitrary real n-by-n matrix E, and every natural q satisfying 1 ≤ q ≤ n p and 2 log n ≤ n p with p = m/n², the expectation over independent Bernoulli entries of the q-th power of the largest row sum Σ δ_{ab} E_{ab}² is at most 2(2 n p ||E||_max²)^q.",
+      "note": "This matches Section 6.1, Lemma 6.2, including that q is an integer and that E may be any fixed n-by-n matrix. The Bool-grid weighting is the product Bernoulli law, and the finite supremum is the printed max over rows; the needed conditions imply p > 0 under the displayed hypotheses.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s17.claim_1",
@@ -858985,7 +859032,8 @@
      "key": "800ba37de7e1fd2b87afed272f1d7e34fc57edef6c8c73a46145289e9100c735",
      "at": "2026-12-29T08:56:24Z"
     }
-   }
+   },
+   "notified": "2027-01-01T04:26:17Z"
   },
   "A10219.claim_18": {
    "id": "A10219.claim_18",
@@ -858995,8 +859043,32 @@
    "label": "Theorem 6.3 (PDF p. 26)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T04:26:17Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:41Z",
+      "verdict": "ok",
+      "readback": "The peer proposition asserts the existence of C_0 > 0 such that for every n ≥ 1, every real n-by-n X, every β > 2, if p = m/n² with 0 < m ≤ n² and np ≥ β log n, then under Bernoulli sampling with probability p the event p^{-1} ||P_Ω(X) − p X|| ≤ C_0 sqrt(β n log n / p) ||X||∞ has probability at least 1 − n^{-β}.",
+      "note": "This matches Section 6.1, Theorem 6.3, with the same constant existence, β > 2 condition, Bernoulli sampling law, error estimate, and failure probability bound.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s18.claim_1",
@@ -859021,7 +859093,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T04:26:17Z"
   },
   "A10219.claim_19": {
    "id": "A10219.claim_19",
@@ -880975,7 +881048,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -881033,7 +881106,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -886898,6 +886971,9 @@
    },
    "ai_second": {
     "tries": 1
+   },
+   "ai_pair": {
+    "key": "9637489ebad9006d128d12550696ee8227cd14899e3095f473b81f9ffdb6de09"
    }
   },
   "A10881.claim_6": {
@@ -903904,15 +903980,15 @@
    "lean_blobs/03.json": "7d434f0d2bbe50d9b98ae09cfb4c4e80316a11f740d615b609b0e4ea6c52d935",
    "lean_blobs/04.json": "5bbb58d0124d452ae91e9157f81b1f594a329b04f25b971a8ddd8f2e093158bc",
    "lean_blobs/05.json": "400626936e5e0d7bf1133eae41a40ec65f26d159d62ba1905de7dee8e680f1e8",
-   "lean_blobs/06.json": "311e4cd4cb5630cefe5e4724c14aa75ba6b2753f4858240427c0f2848a9cb99e",
+   "lean_blobs/06.json": "dda9142e3518142f403e198b776b4631acf352d388d6fdd9070fcb177c9b504d",
    "lean_blobs/07.json": "76062e2807bcaea2932d9a8477c4b26e5a49c466c9767be1115d9de930892617",
    "lean_blobs/08.json": "ebaed1e9d00af8f50bdd04f1ad350a480bc1d21c459a27b989baa3b63b96abab",
    "lean_blobs/09.json": "6cb02d76910ec14d7824bbc241f1bca0b8257e30fe86933eda29b6187013d687",
    "lean_blobs/0a.json": "3db89e18c36cc01abd82c67ce0e92565dabe8854f36b1e512e54ebc95006322c",
    "lean_blobs/0b.json": "19f97a07fff1b84ff7d6fcb9ad2f76f1e519982c86bf8fbc945b27c750d7b6d4",
-   "lean_blobs/0c.json": "fbb28b7574b874377217e522e24ad3caf246bb42ec910ace00039923f97685c6",
+   "lean_blobs/0c.json": "0e6db35e88cc0aa0fba75b5c78c1619b30ea1a0a66c55f2f20a6f90a417221b7",
    "lean_blobs/0d.json": "9d8d11d3bc5f5c75bbbc1954ea7fb6e3d6c3bf26c35e5614f2128c2155e997a7",
-   "lean_blobs/0e.json": "0b50413c31f37693bd8ba7989cba0fca5f3876f18137ec1a4c453f01cb04d205",
+   "lean_blobs/0e.json": "9befaf71b2ba97cc34d8564e093bfbef4e407976d0e85fe58db9dd6aae45d9d2",
    "lean_blobs/0f.json": "96648980d14d3271148b1ce2505614305ad2b0e44ca1bdf87d6e21103ba9a63e"
   }
  }
