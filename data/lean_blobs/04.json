@@ -54622,6 +54622,33 @@
   "A10246.claim_39": {
    "original": "\\item We are guaranteed to have $r^2/s - q \\leq 0$ by the Cauchy-Schwarz inequality. Recall that $q = g^T H^{-1} g$, $r = g^T H^{-1} b$, $s = b^T H^{-1} b$. The Cauchy-Scwarz inequality gives: \\begin{align*} & \\| H^{-1/2} b\\|_2^2  \\| H^{-1/2} g\\|_2^2  \\geq \\left( \\left( H^{-1/2} b\\right)^T \\left(H^{-1/2} g \\right) \\right)^2 \\\\ \\implies & \\left( b^T H^{-1} b \\right) \\left(g^T H^{-1} g \\right) \\geq \\left(b^T H^{-1} g\\right)^2 \\\\ \\therefore \\;\\;\\;& q s \\geq r^2. \\end{align*}",
    "plain": "任意有限维正定 H，方向 u=H⁻¹g、v=H⁻¹b。s>0 是商的定义域，允许 g=0 或共线。q、r、s 分别为 u、v 关于 H 的平方范数和交叉内积。r²/s−q≤0。用 H 对 u−(r/s)v 的非负性证明，保留等号。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。The second conjunct q s ≥ r² is the usual homogeneous Cauchy–Schwarz inequality, but the first printed-style quotient uses Lean's total division at s = 0. Neither the printed assumptions nor this Lean proposition excludes b = 0 (s = 0), so r²/s silently becomes 0/0 evaluated as 0, exactly the junk-value convention flagged for real division.",
+     "readback": "For every finite-dimensional positive-definite inner-product space and vectors u and v with ⟨v,v⟩ > 0, the Lean asserts ⟨u,v⟩²/⟨v,v⟩ − ⟨u,u⟩ ≤ 0.",
+     "at": "2027-01-01T09:57:05Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T14:10:07Z",
+      "verdict": "problem",
+      "readback": "For every n, vectors g,b, and symmetric positive-definite matrix H, the Lean defines q = gᵀH⁻¹g, r = gᵀH⁻¹b, and s = bᵀH⁻¹b, and asserts both r²/s − q ≤ 0 and q s ≥ r².",
+      "note": "The second conjunct q s ≥ r² is the usual homogeneous Cauchy–Schwarz inequality, but the first printed-style quotient uses Lean's total division at s = 0. Neither the printed assumptions nor this Lean proposition excludes b = 0 (s = 0), so r²/s silently becomes 0/0 evaluated as 0, exactly the junk-value convention flagged for real division.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

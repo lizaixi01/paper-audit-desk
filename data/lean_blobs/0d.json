@@ -52700,6 +52700,33 @@
   "A10246.claim_38": {
    "original": "Observe that when $c < 0$, $\\Lambda_a = [0, r/c)$ and $\\Lambda_b = [r/c, \\infty)$; when $c > 0$, $\\Lambda_a = [r/c, \\infty)$ and $\\Lambda_b = [0, r/c)$.",
    "plain": "任意严格可行且 s>0 的单约束数据。λ≥0，分别按 c<0 与 c>0 的左右开闭端点。原集合 Λa 用 λc−r>0，Λb 用≤0。照印区间包含各自端点。正 c 时声称 Λa=[r/c,∞)，Λb=[0,r/c)，负 c 时亦按所印比较。一维 H=g=b=c=1，δ=4，−3/2 严格可行。λ=1 满足所印的 Λa 区间，却违反其严格定义。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "problem",
+     "note": "The Lean preserves the printed branch intervals from PDF p. 15, including their stated open/closed endpoints. However, it adds 0 < ⟨v,v⟩, i.e. s > 0, although the printed LQCLP assumptions on p. 14 state only δ > 0, H ≻ 0, and existence of a strictly feasible point; b = 0 is not excluded there. That extra hypothesis narrows the quantified statement even though the branch conclusion itself does not divide by s.",
+     "readback": "For a finite-dimensional positive-definite inner-product space, parameters u,v,c,d with d > 0, strict primal feasibility, and v of positive squared norm, setting r = ⟨u,v⟩, if c < 0 then the strict branch is [0,r/c) and the weak branch is [r/c,∞), while if c > 0 the Lean asserts the printed reversed interval list [r/c,∞) and [0,r/c).",
+     "at": "2027-01-01T09:57:05Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T13:24:44Z",
+      "verdict": "ok",
+      "readback": "For any symmetric positive-definite real matrix H, vectors g,b, nonzero c, δ > 0, and a strictly feasible point for bᵀx + c < 0 and xᵀHx < δ, with r = gᵀH⁻¹b, the Lean states that when c < 0 the strict and weak sets are [0,r/c) and [r/c,∞), and when c > 0 they are the printed [r/c,∞) and [0,r/c).",
+      "note": "The definitions lqclp_Lambda_a and lqclp_Lambda_b match the printed set-builder definitions on PDF p. 14, and the conclusion reproduces the printed interval table on PDF p. 15. The hypotheses match the LQCLP theorem's δ > 0, H ≻ 0, and strict-feasibility assumptions; division by c is safe inside the c < 0 and c > 0 cases.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",

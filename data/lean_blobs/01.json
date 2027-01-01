@@ -52836,6 +52836,47 @@
   "A10246.claim_36": {
    "original": "with $\\lambda^* = \\lambda_a^*$ if $f_a (\\lambda_a^*) > f_b (\\lambda_b^*)$ and $\\lambda^* = \\lambda_b^*$ otherwise, and $\\text{Proj}(a,S)$ is the projection of a point $x$ on to a set $S$. Note: the projection of a point $x \\in \\Real{}$ onto a convex segment of $\\Real{}$, $[a,b]$, has value $\\text{Proj}(x,[a,b]) = \\max(a,\\min(b,x))$.",
    "plain": "任意实 x 及闭线段端点 a≤b。含退化线段和外部点。nearest 同时要求属于集合和距离最小。投影为 max(a,min(b,x))。按左右两侧及区间内部证明，未套用到开端点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "ok",
+     "note": "The LQCLP theorem's note on PDF p. 15 says: “the projection of a point x ∈ R onto a convex segment of R, [a,b], has value Proj(x,[a,b]) = max(a,min(b,x)).” The Lean's nearest-point characterization is equivalent, since a ≤ b makes the interval nonempty and has a unique nearest point.",
+     "readback": "For every real x and every closed interval [a,b] with a ≤ b, the point max(a, min(b,x)) belongs to the interval and is at least as close to x as every other point of the interval.",
+     "at": "2027-01-01T09:57:05Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T13:49:07Z",
+      "verdict": "ok",
+      "readback": "The Lean defines the projection onto a real set by classical choice among distance-minimizing points, falling back to 0 if none exists, and claims that for every a ≤ b the projection of x onto Set.Icc a b equals max(a,min(b,x)).",
+      "note": "This formalizes the same printed projection note on PDF p. 15 using an explicit existence-based definition. Because [a,b] is nonempty and closed for a ≤ b, the choice branch is always available and the fallback to zero is never used.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2027-01-01T09:57:05Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_36",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
