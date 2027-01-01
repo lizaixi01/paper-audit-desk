@@ -51789,6 +51789,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "5a0b02e3c232f284b4c9b67e5f21b498fe6142e086ea2996a9a839ce9c3ea9da",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10881,
+      "at": "2027-01-01T01:15:40Z",
+      "verdict": "problem",
+      "readback": "For every real α ≥ 1 and real λ > 0, the Lean density-based Rényi divergence between Laplace(0, λ) and Laplace(1, λ), with the α = 1 branch defined as the Kullback–Leibler integral, equals (1/(α−1)) times the natural logarithm of α/(2α−1)·exp((α−1)/λ) + (α−1)/(2α−1)·exp(-α/λ).",
+      "note": "Section 6, Proposition 6, says “For any α ≥ 1 and λ > 0” and prints a factor 1/(α−1), so the statement includes α = 1 even though its displayed formula is singular there. The Lean file preserves this on the right but supplies the KL branch on the left; under Lean's real division convention 1/(1−1) = 0, while the inside of the logarithm equals 1, so the right-hand side evaluates to 0. The actual D₁ value is 1/λ + exp(-1/λ) - 1 > 0, so the universal claim fails at α = 1 through a junk division-by-zero value.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For every extended-real Rényi order a ≥ 1 and every real scale b > 0, the Rényi divergence of the Laplace distribution with center 0 and scale b from the Laplace distribution with center 1 and scale b equals a piecewise-defined cost: 1/b when a = ∞, 1/b + exp(-1/b) - 1 when a = 1, and (1/(a-1)) log(a/(2a-1)·exp((a-1)/b) + (a-1)/(2a-1)·exp(-a/b)) for finite a > 1.",
+     "note": "Section 6, Proposition 6, states: “For any α ≥ 1 and λ > 0” with the displayed right-hand side containing the factor 1/(α−1). That printed expression is undefined at α = 1, an evident endpoint issue, while the Lean statement silently replaces it by the continuous-limit value 1/b + exp(-1/b) - 1 and also handles a = ∞ by 1/b. It thus corrects the displayed typo/endpoint omission and expands the quantifier domain to extended reals instead of reproducing the printed formula exactly.",
+     "pair_key": "5a0b02e3c232f284b4c9b67e5f21b498fe6142e086ea2996a9a839ce9c3ea9da"
+    }
    }
   },
   "A10881.claim_13": {

@@ -55438,6 +55438,47 @@
   "A10232.claim_21": {
    "original": "∑_i min(β_i²,σ²)=min_{I⊂{1,…,p}} ‖β−β_I‖²_{ℓ₂}+|I|·σ².",
    "plain": "任意 b 与非负 σ，遍历全体子集包括空集与全集。逐项 min 不要求设计矩阵有逆。cut 是按给定集合截断，IsLeast 同时给达到性和下界。proxy 等于截断偏差平方加子集大小乘 σ² 的最小值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Page 8 writes ∑ min(β_i², σ²) = min_I(‖β − β_I‖² + |I| · σ²). The Lean statement says that the left quantity is the minimum, and attained, in the range of the subset proxy.",
+     "readback": "For every real vector b and every σ ≥ 0, the quantity ∑_i min(b_i², σ²) is the least value, over all subsets I of coordinates, of ‖b − b_I‖² + |I|σ².",
+     "at": "2027-01-01T02:09:05Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:54:49Z",
+      "verdict": "ok",
+      "readback": "For every positive p, every β ∈ R^p and every σ ≥ 0, the sum ∑_i min(β_i², σ²) equals the minimum over all coordinate subsets I of ‖β − β_I‖² + |I|σ².",
+      "note": "This is the same displayed identity from page 8, expressed using infimum over the finite family of all Finsets. It does not alter the coefficient |I| or σ² and only adds the harmless paper convention p > 0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-01T02:09:05Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
