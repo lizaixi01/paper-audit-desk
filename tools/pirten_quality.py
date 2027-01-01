@@ -23,7 +23,7 @@ def _stop(reason):
     return dict(ok=False, limit=0, reason=reason, next='保留断点，核对账号、额度和平台判卷后再算。')
 
 
-def plan(raw, run, *, now=None, trial=None):
+def plan(raw, run, *, now=None, trial=None, recovery=False):
     """默认要求本批全未通过仍保住 90%。单篇试跑须另行点名授权。"""
     if not isinstance(raw, str) or len(raw) > 512:
         return _stop('缺少有效的判卷记录')
@@ -46,6 +46,14 @@ def plan(raw, run, *, now=None, trial=None):
     if (not 0 < p <= j or window not in (0, 50) or (window and j > window)
             or previous not in (0, *STAGES) or previous > p or not q['cap']):
         return _stop('判卷数、统计范围或并发档位不对')
+    if recovery:
+        # 平台已明确恢复单路的独立账号。固定单篇，不能用作主账号的替补或升档依据。
+        if (not isinstance(trial, str) or trial != q.get('trial')
+                or not re.fullmatch(rf'observe-recovery:{run}:[0-9a-f]{{40}}:{PROJECT}', trial)
+                or q['cap'] != 1 or previous != 1 or window != 0 or 10 * p >= 9 * j):
+            return _stop('恢复观察需要单路账号、累计判卷和独立的单篇授权')
+        return dict(ok=True, limit=1, trial=True, recovery=True, reason='独立账号单篇恢复观察',
+                    next='核对恢复账号的独立掩码，遇到异常停止。不可切换账号续跑。')
     if trial is not None:
         if (not isinstance(trial, str) or trial != q['trial']
                 or not re.fullmatch(rf'observe-coding:{run}:[0-9a-f]{{40}}:{PROJECT}', trial)):
@@ -71,7 +79,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', required=True, help='本次工作流运行序号，从标准输入读取 JSON')
     parser.add_argument('--trial', help='仅单篇试跑时填对应的 observe-coding 授权全文')
+    parser.add_argument('--recovery', action='store_true', help='仅用于官方确认已恢复单路的独立账号，须同时提供 --trial')
     args = parser.parse_args()
-    result = plan(sys.stdin.read(513), args.run, trial=args.trial)
+    result = plan(sys.stdin.read(513), args.run, trial=args.trial, recovery=args.recovery)
     print(json.dumps(result, ensure_ascii=False))
     sys.exit(0 if result['ok'] else 1)

@@ -22,6 +22,10 @@ on:
         description: '单篇试跑，未通过会跌破 90%。须同时勾选分档观察，并在判卷记录里单独授权这篇论文。断流即停。'
         type: boolean
         default: false
+      pirten_recovery:
+        description: '已获平台恢复许可的独立账号。仅限勾选观察和单篇试跑，须单独核对密钥。'
+        type: boolean
+        default: false
 
 concurrency:
   # 分档观察只做指定论文，不能挤掉日常巡检，也不用在它写入新提交后再核对旧版本。
@@ -31,7 +35,7 @@ concurrency:
 jobs:
   # 几秒看清本轮有多少慢车道待办：没活时 shards=0，直接跳过所有 Lean runner；活多时拆到最多 8 片并行跑（DESK_AI_SHARDS 可改）。
   plan:
-    if: ${{ !inputs.pirten_observe && !inputs.pirten_trial }}
+    if: ${{ !inputs.pirten_observe && !inputs.pirten_trial && !inputs.pirten_recovery }}
     runs-on: ubuntu-latest
     permissions: {}
     timeout-minutes: 5
@@ -69,7 +73,8 @@ jobs:
             github.ref == 'refs/heads/main' && github.actor == github.repository_owner &&
             github.run_attempt == '1' && inputs.pirten_project != '' &&
             (!inputs.pirten_trial || vars.PIRTEN_SLOTS == '1') &&
-            vars.PIRTEN_ENABLED == format('observe-coding:{0}:{1}:{2}', github.run_number, github.sha, inputs.pirten_project))) }}
+            ((!inputs.pirten_recovery && vars.PIRTEN_ENABLED == format('observe-coding:{0}:{1}:{2}', github.run_number, github.sha, inputs.pirten_project)) ||
+             (inputs.pirten_recovery && inputs.pirten_trial && vars.PIRTEN_ENABLED == format('observe-recovery:{0}:{1}:{2}', github.run_number, github.sha, inputs.pirten_project))))) }}
     outputs:
       observed: ${{ steps.pirten_gate.outputs.mode == 'observe' && steps.pirten.outcome == 'success' }}
     runs-on: ubuntu-latest
@@ -90,6 +95,7 @@ jobs:
         env:
           PIRTEN_ENABLED: ${{ vars.PIRTEN_ENABLED }}
           PIRTEN_OBSERVE_ONLY: ${{ inputs.pirten_observe && '1' || '0' }}
+          PIRTEN_RECOVERY: ${{ inputs.pirten_recovery && '1' || '0' }}
           PIRTEN_TRIAL: ${{ inputs.pirten_trial && '1' || '0' }}
           PIRTEN_QUALITY: ${{ inputs.pirten_observe && vars.PIRTEN_QUALITY || '' }}
           PIRTEN_SLOTS: ${{ vars.PIRTEN_SLOTS || '1' }}
@@ -109,8 +115,8 @@ jobs:
         id: pirten_binding
         if: steps.pirten_gate.outputs.mode == 'observe'
         env:
-          PIRTEN_CODING_KEY: ${{ secrets.PIRTEN_CODING_KEY }}
-          PIRTEN_CODING_CHECK: ${{ secrets.PIRTEN_CODING_CHECK }}
+          PIRTEN_CODING_KEY: ${{ secrets[inputs.pirten_recovery && 'PIRTEN_API_KEY' || 'PIRTEN_CODING_KEY'] }}
+          PIRTEN_CODING_CHECK: ${{ secrets[inputs.pirten_recovery && 'PIRTEN_RECOVERY_CHECK' || 'PIRTEN_CODING_CHECK'] }}
         run: python3 -I tools/pirten_binding.py
       - uses: ./.github/actions/lean-sandbox
         if: ${{ !inputs.pirten_observe || steps.pirten_gate.outputs.mode == 'observe' }}
@@ -150,13 +156,14 @@ jobs:
           DESK_AI_PEER_REVIEWS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_PEER_REVIEWS || '' }}
           DESK_AI_SECOND_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_SECOND_DRAFTS || '' }}
           DESK_AI_EQUIV_DRAFTS: ${{ github.ref == 'refs/heads/main' && vars.DESK_AI_EQUIV_DRAFTS || '' }}
-          # 两种模式都只用编程密钥。观察必须先通过独立掩码检查，禁止回退到旧账号。
+          # 先选固定的 Secret 名再取值。缺失时必须为空，不能回退到另一把密钥。
           PIRTEN_API_KEY: >-
             ${{ steps.pirten.outcome == 'success' &&
                 ((!inputs.pirten_observe && steps.pirten_gate.outputs.mode == 'project') ||
                  (steps.pirten_gate.outputs.mode == 'observe' && steps.pirten_binding.outcome == 'success'))
-                && secrets.PIRTEN_CODING_KEY || '' }}
+                && secrets[inputs.pirten_recovery && 'PIRTEN_API_KEY' || 'PIRTEN_CODING_KEY'] || '' }}
           PIRTEN_OBSERVE_ONLY: ${{ inputs.pirten_observe && '1' || '0' }}
+          PIRTEN_RECOVERY: ${{ inputs.pirten_recovery && '1' || '0' }}
           PIRTEN_TRIAL: ${{ inputs.pirten_trial && '1' || '0' }}
           PIRTEN_ENABLED: ${{ inputs.pirten_observe && vars.PIRTEN_ENABLED || '' }}
           PIRTEN_CHECKOUT: ${{ steps.pirten_gate.outputs.checkout }}
