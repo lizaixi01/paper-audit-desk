@@ -53516,6 +53516,33 @@
   "A10219.claim_74": {
    "original": "Figure~\\ref{fig:phase-trans-full} shows the results of these\nexperiments for $n=40$ and $50$.  The $x$-axis corresponds to the\nfraction of the entries of the matrix that are revealed to the SDP\nsolver.  The $y$-axis corresponds to the ratio between the dimension\nof the set of rank $r$ matrices, $d_r=r(2n-r)$, and the number of\nmeasurements $m$. Note that both of these axes range from zero to\none as a value greater than one on the $x$-axis corresponds to an\noverdetermined linear system where the semidefinite program always\nsucceeds,  and a value of greater than one on the $y$-axis\ncorresponds to a situation where there is always an infinite number\nof matrices with rank $r$ with the given entries.  The color of each",
    "plain": "每个秩恰为 r 的真矩阵和观测集。观测数严格小于 r(2n−r)，1≤r≤n。Set.Infinite 直接使用相同观测且秩等于 r 的实矩阵集合。存在无穷多个相符的秩 r 矩阵。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "The paper says that “a value of greater than one on the y-axis corresponds to a situation where there is always an infinite number of matrices with rank r with the given entries”, where the y-axis is the ratio d_r/m with d_r=r(2n−r). Thus the condition is d_r/m>1 for an actual positive number m of measurements. The Lean statement weakens this to |S|<d_r without requiring |S|>0, thereby adding the unprinted degenerate zero-measurement case; the remaining strict bound and rank-r conclusion agree.",
+     "readback": "For every n,r with 0<r≤n, every real n-by-n matrix X of rank r, and every observed-entry set S whose cardinality is strictly less than r(2n−r), there are infinitely many real n-by-n matrices of rank r agreeing with X on S; this includes the case in which S is empty.",
+     "at": "2027-01-01T13:13:12Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-30T10:09:16Z",
+      "verdict": "ok",
+      "readback": "For every n,r,m with n,r,m>0 and d_r/m>1, where d_r=r(2n−r), every real n-by-n matrix M of rank r and every set Ω of exactly m observed positions admit infinitely many real n-by-n rank-r matrices agreeing with M on Ω; the existence of M and Ω implicitly enforces r≤n and m≤n².",
+      "note": "The source’s y-axis is “the ratio between the dimension of the set of rank r matrices, d_r=r(2n-r), and the number of measurements m”, and a value greater than one means d_r/m>1. The Lean statement explicitly requires m>0 before using the real-valued ratio and quantifies over a rank-r matrix and an observed set of that cardinality. Although the natural-number subtraction in d_r truncates if r>2n, any nonvacuous case already has a rank-r n-by-n matrix and hence r≤n.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -53618,7 +53645,7 @@
      "at": "2027-01-01T10:17:22Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53743,7 +53770,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 31s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53819,7 +53846,7 @@
      "at": "2027-01-01T09:44:17Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 39s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {

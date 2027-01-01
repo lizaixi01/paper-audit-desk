@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9818": {
@@ -111701,7 +111701,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -114789,7 +114789,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115423,8 +115423,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -115666,7 +115665,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -123869,7 +123868,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127095,7 +127094,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -132540,6 +132539,16 @@
    },
    "package": true,
    "review_first": true
+  },
+  "A10246s15": {
+   "id": "A10246s15",
+   "paper": "1705.10528",
+   "user": "desk-ai",
+   "issue": 10246,
+   "at": "2027-01-01T13:18:07Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A10246.claim_15"
   }
  },
  "claims": {
@@ -861324,7 +861333,7 @@
     },
     "mcp_stuck": {
      "key": "f5ac7326a65c2a7eee3665ea6506c336f884291a18f89fd12f04c96e6ea88281",
-     "at": "2027-01-01T08:45:52Z"
+     "at": "2027-01-01T12:58:02Z"
     }
    }
   },
@@ -862155,7 +862164,7 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "mcp_stuck": {
      "key": "2c26d725727090a6082b7c660e5f80267c3f2940f6f7f26463d61ecc28fefea0",
      "at": "2027-01-01T10:38:32Z"
@@ -862420,8 +862429,32 @@
    "label": "§6.4 (6.28) Companion row-norm estimates (PDF p. 36)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T13:13:12Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:43Z",
+      "verdict": "ok",
+      "readback": "There exist universal positive constants C and c such that for every β>2 there is a positive failure constant for which, for every positive u and every collection of n-dimensional orthonormal vectors u_j and v_j (j=1,...,r) with both coherences at most u, n,r,m>0, r≤n, m≤n², and m ≥ c u^(4/3) n r^(5/3) β log n, any i.i.d. Bernoulli(p=m/n²) entry sampler satisfies with probability at least 1−const n^(−β) both that the maximum row norm of the β_j columns and that the maximum row norm of the projected α_j columns are at most C sqrt(u r/n).",
+      "note": "The printed companion statement is “a minor modification of the argument gives” c([P_{U⊥}α_1,...,P_{U⊥}α_r]) ≤ C sqrt(μ0 r/n), alongside the analogous β_j estimate, with probability 1−O(n^{-β}) under m ≥ c μ0^{4/3} n r^{5/3} β log n. Here α_j=S v_j and β_j is encoded by u_jᵀS, so the two rowNorm expressions are exactly the two companion estimates. The measure-theoretic independent-Bernoulli formulation is distributionally equivalent to the paper’s Bernoulli model.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s73.claim_1",
@@ -862446,7 +862479,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T13:13:12Z"
   },
   "A10219.claim_74": {
    "id": "A10219.claim_74",
@@ -862456,8 +862490,32 @@
    "label": "§7 Underdetermined measurements and infinitely many rank-r completions (PDF p. 42)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "at": "2027-01-01T13:13:12Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-30T10:09:16Z",
+      "verdict": "ok",
+      "readback": "For every n,r,m with n,r,m>0 and d_r/m>1, where d_r=r(2n−r), every real n-by-n matrix M of rank r and every set Ω of exactly m observed positions admit infinitely many real n-by-n rank-r matrices agreeing with M on Ω; the existence of M and Ω implicitly enforces r≤n and m≤n².",
+      "note": "The source’s y-axis is “the ratio between the dimension of the set of rank r matrices, d_r=r(2n-r), and the number of measurements m”, and a value greater than one means d_r/m>1. The Lean statement explicitly requires m>0 before using the real-valued ratio and quantifies over a rank-r matrix and an observed set of that cardinality. Although the natural-number subtraction in d_r truncates if r>2n, any nonvacuous case already has a rank-r n-by-n matrix and hence r≤n.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s74.claim_1",
@@ -862482,7 +862540,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "notified": "2027-01-01T13:13:12Z"
   },
   "A10219.claim_75": {
    "id": "A10219.claim_75",
@@ -862703,11 +862762,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "5bfd193f915b465da84ebfc6a995ff5054dae1abcd1f4209c31debe620c6bf15",
-     "at": "2027-01-01T08:46:43Z"
+     "at": "2027-01-01T12:58:37Z"
     },
     "lsp_stuck": {
      "key": "45db7d0bb01caa633863e854faaeaf0a8afde5c42e912aebe680cf1a678ff8dc",
-     "at": "2027-01-01T08:46:42Z"
+     "at": "2027-01-01T12:58:36Z"
     }
    },
    "ai_pair": {
@@ -863259,6 +863318,10 @@
    },
    "ai_pair": {
     "key": "bb42f09416ce2c96a96c573c609de8c4236016c3264181bd042fda9e1eb3768b"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10232.claim_14": {
@@ -864482,7 +864545,7 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "9483f2b11dcee7a4abef032762595512777df82e509e8984278c9f2193585fef",
-     "at": "2027-01-01T08:47:08Z"
+     "at": "2027-01-01T13:05:14Z"
     },
     "mcp_stuck": {
      "key": "9562c56458eff0cd7d6a74acc5f75e29464cd0baaa600d0fa5e69bcbd0febab0",
@@ -864523,11 +864586,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "467583e5f640b4b2404c8d01eb1099b3e80368ae8b4c7f9737d7ad9160f6b414",
-     "at": "2027-01-01T08:47:09Z"
+     "at": "2027-01-01T13:05:16Z"
     },
     "lsp_stuck": {
      "key": "d262ff69deb95fd3e24804290e5539dbd009470279e5dc57ef0c8391d14669e1",
-     "at": "2027-01-01T08:47:07Z"
+     "at": "2027-01-01T13:05:14Z"
     }
    },
    "ai_pair": {
@@ -864587,11 +864650,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8c4e65524bd7a8cbd9232aa01aa71d247064575b74676e62d44264253f6db734",
-     "at": "2027-01-01T08:47:10Z"
+     "at": "2027-01-01T13:05:16Z"
     },
     "lsp_stuck": {
      "key": "ec6f6336cc26f4a7ad41530498de00b3932942fc661c180533de0f9f061c6a07",
-     "at": "2027-01-01T08:47:07Z"
+     "at": "2027-01-01T13:05:14Z"
     }
    },
    "ai_pair": {
@@ -864970,7 +865033,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "9de74dd078c8f1b7824631131b590963d586eb755bb589aaec733e0c3c540a7d",
-     "at": "2027-01-01T08:33:56Z"
+     "at": "2027-01-01T13:11:07Z"
     },
     "lsp_stuck": {
      "key": "1179c40d01a7d8de22507ac9a35b420580a78b5904bd4a9d20f557e3216a9810",
@@ -865009,7 +865072,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "9ff47f03a7761c2680014f51fda58d1ba2df5eb4e53dc1e765c1d64b248abb2d",
-     "at": "2027-01-01T08:33:53Z"
+     "at": "2027-01-01T13:11:07Z"
     },
     "lsp_stuck": {
      "key": "a090f076670a5e50e7dfb0701e1c79d5c6a601e033d5308f4550c88a613b378e",
@@ -865048,7 +865111,7 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "0fe611be1541fe9bab4aad4ec26a12718cb07c45cde0cf62930f505fb6a1cb10",
-     "at": "2027-01-01T08:34:02Z"
+     "at": "2027-01-01T13:10:58Z"
     },
     "lsp_stuck": {
      "key": "d12fc0038d0f3904e14e085c7700300adfca82340ecf5ef639a4e062865142da",
@@ -865720,7 +865783,7 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "d384e1a88066c30df6957fa895d0c0e305624ce755216c1d4f962439c826ff37",
-     "at": "2027-01-01T08:47:31Z"
+     "at": "2027-01-01T13:07:13Z"
     },
     "mcp_stuck": {
      "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
@@ -865964,7 +866027,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "10b57e85909e16c57882a589c8fd4540f00c24dd9575886f48fb11c6ca995c9d",
-     "at": "2027-01-01T08:31:16Z"
+     "at": "2027-01-01T13:10:21Z"
     },
     "lsp_stuck": {
      "key": "c3d500b0a56e1bb4f207ca0600559fb87c837fd782443c3f52db3978ca1086f1",
@@ -866000,7 +866063,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f6358c310e7c24e29fbc3430efa5c0e7472c16db1aabe105f2d0ce92354599ed",
-     "at": "2027-01-01T08:31:16Z"
+     "at": "2027-01-01T13:10:21Z"
     },
     "lsp_stuck": {
      "key": "f9e49910119d52ac08966b20bb8cfe99a455b7d75444288e6fd2e0d56886a067",
@@ -866075,7 +866138,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "22086a44f797fd18872f1531af08532636e16c90149083d0b177e08989f6dcd4",
-     "at": "2027-01-01T08:31:16Z"
+     "at": "2027-01-01T13:10:21Z"
     },
     "lsp_stuck": {
      "key": "488def108a383bf565d1ccb3ed878bbe9281ca55b214dc8f37eda2d832dcf4ea",
@@ -866150,11 +866213,11 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "46a09096e60d9f24863f6ce2f9d3c3df398f1704e2ef70292772cd9378891542",
-     "at": "2027-01-01T08:48:13Z"
+     "at": "2027-01-01T13:10:43Z"
     },
     "mcp_stuck": {
      "key": "2b48594fbdc120316d103de0234e242668eaad7cc93dd5ee34c6eba437f9ca3b",
-     "at": "2027-01-01T09:10:20Z"
+     "at": "2027-01-01T13:10:44Z"
     }
    }
   },
@@ -866479,11 +866542,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "9ed28932f740bd0499937245f56eee41ba380b77d863010aa6246b3682fe48cf",
-     "at": "2027-01-01T08:48:15Z"
+     "at": "2027-01-01T13:10:46Z"
     },
     "lsp_stuck": {
      "key": "6d8b87dc786c407d6ea9aa40cc486b5d970349a73ffbd7fe159141dacaa4a7de",
-     "at": "2027-01-01T08:48:14Z"
+     "at": "2027-01-01T13:10:43Z"
     }
    },
    "ai_pair": {
@@ -868353,7 +868416,7 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "mcp_stuck": {
      "key": "ccf270e6329988fc1ae75dfca36c1c380515eba745c035095caf09c79c90ab8e",
      "at": "2027-01-01T09:40:01Z"
@@ -868859,6 +868922,13 @@
    },
    "ai_second": {
     "tries": 1
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "lsp_stuck": {
+     "key": "740e71fd4581004f748052e97c291c25d14527d614b0cf049720976699b121b9",
+     "at": "2027-01-01T13:12:11Z"
+    }
    }
   },
   "A10236.claim_70": {
@@ -869226,11 +869296,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "7139dbfd9a94b09dc56bd6be8565ca0d5a91faf3678afb5b8cc42a58599b24ad",
-     "at": "2027-01-01T08:55:42Z"
+     "at": "2027-01-01T13:16:52Z"
     },
     "lsp_stuck": {
      "key": "9199e49a6f425d4d2b5697c99e3d499675bae0a8baf7ac044060ac0811544f2a",
-     "at": "2027-01-01T08:55:40Z"
+     "at": "2027-01-01T13:16:52Z"
     }
    },
    "ai_pair": {
@@ -869264,11 +869334,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8bfa3d74c1ef2decaefb440a78758491d97504eb138e784e852dab1598209af2",
-     "at": "2027-01-01T08:55:41Z"
+     "at": "2027-01-01T13:16:53Z"
     },
     "lsp_stuck": {
      "key": "a59e837964d03f299769f5cea9e3066d2b9a2e3327eb4a66de291e3d4b6d3f2b",
-     "at": "2027-01-01T08:55:39Z"
+     "at": "2027-01-01T13:16:51Z"
     }
    },
    "ai_pair": {
@@ -869610,7 +869680,7 @@
     "step": ""
    },
    "ai_second": {
-    "tries": 0
+    "tries": 1
    }
   },
   "A10246.claim_16": {
@@ -869664,7 +869734,7 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "35cfd4e7db2da58781a21888fc3c3c6613e2c53067d4d9ccff94e560ff40dc04",
-     "at": "2027-01-01T08:54:28Z"
+     "at": "2027-01-01T13:12:55Z"
     },
     "mcp_stuck": {
      "key": "37c45c57d755130a9233a31c62e15eba83d26614b26349a4a0b752363fa5ba77",
@@ -869730,7 +869800,7 @@
     },
     "mcp_stuck": {
      "key": "ff00b19e7de7b8305591e232157f9a60907516497910187cff9e0ed224f6e6f2",
-     "at": "2027-01-01T08:54:37Z"
+     "at": "2027-01-01T13:12:58Z"
     }
    }
   },
@@ -870035,11 +870105,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "aea4d33236854092a6a64119aec42fe1e0d01b24690426be363c34809d5e8da0",
-     "at": "2027-01-01T08:54:51Z"
+     "at": "2027-01-01T13:13:50Z"
     },
     "lsp_stuck": {
      "key": "2a17f90b13c66ce826b44cb6e99ebfee01eec43ee0fa79fe3573d732411d12f9",
-     "at": "2027-01-01T08:54:50Z"
+     "at": "2027-01-01T13:13:49Z"
     }
    },
    "ai_first": {
@@ -870261,11 +870331,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "5d6b5b97d453e993112ecef4e79824bbc7aad005aa2775b64ebd3d936d34dcfc",
-     "at": "2027-01-01T08:55:02Z"
+     "at": "2027-01-01T13:16:26Z"
     },
     "lsp_stuck": {
      "key": "2ea47edc4774024086ca2e4c3f04c57dadb9a804da8a96cde1e68e2347997717",
-     "at": "2027-01-01T08:55:00Z"
+     "at": "2027-01-01T13:16:25Z"
     }
    },
    "ai_pair": {
@@ -870551,11 +870621,11 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "f8f204d55921661c7b7e0f9c6a7f5778f3ad70097ff51be847b41b3cca05d945",
-     "at": "2027-01-01T08:55:09Z"
+     "at": "2027-01-01T13:16:36Z"
     },
     "lsp_stuck": {
      "key": "255b23c4d8debfa3d33088ffd7cdbba86b679dc75ccfa62f958093ffb94004d8",
-     "at": "2027-01-01T08:55:08Z"
+     "at": "2027-01-01T13:16:34Z"
     }
    },
    "ai_pair": {
@@ -883833,7 +883903,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -906828,6 +906898,26 @@
     "public": false,
     "step": ""
    }
+  },
+  "A10246s15.claim_1": {
+   "id": "A10246s15.claim_1",
+   "form": "A10246s15",
+   "paper": "1705.10528",
+   "user": "desk-ai",
+   "label": "Max-divergence reduction after Theorem 1 (PDF p. 3)",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
   }
  },
  "models": {
@@ -906862,23 +906952,23 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "4ed924331bc7be013796666030096755caae6a66231e0fd5b9558acff65298e1",
-   "lean_blobs/00.json": "0ded2aaac9e6c76e9d180d1dcfe42c6a141d438ebc6824d1a4a6698cdcd262d5",
-   "lean_blobs/01.json": "5b7208c2946e5582fbfc30a8bf22c635251124e6fefa797c2bc04665e8e19fd0",
-   "lean_blobs/02.json": "f722247a267cdc09457778ecd477b00a9bc6ade6a63f2fa885e29aed1d2f9df8",
-   "lean_blobs/03.json": "d2f680328282259cffcbcbd1d66f763f3a1faa3fd93eac55b88b67b666787d8c",
-   "lean_blobs/04.json": "10de8040842d5a0ed1425da3fb417b00e8f46366bd23e893a2c79443bdac3ccf",
-   "lean_blobs/05.json": "f501aa278dcd1762e77813144a883f1b25d25a71926ccb2c9518a52b41b458e9",
-   "lean_blobs/06.json": "fd56d446c470642220c3bdc600d1a44c356a871abd1eee1f357f86f3bedbec05",
-   "lean_blobs/07.json": "5410e53fd44b63a4f49da807ee5147fd5d212a5d027e5a34efcaece024050aba",
-   "lean_blobs/08.json": "893002f27b09683ffc2eec0580672fc02ae2bfc5e318323b5ea0e55f19f4a8b4",
-   "lean_blobs/09.json": "12480395d983849ce3929b956e0610f400c40f83d351b5496fe905e5231a8750",
-   "lean_blobs/0a.json": "65aa59cab756e5e31d11b018d2fc03f08cad9b9f59fb364c3e4ff066c84f76a9",
-   "lean_blobs/0b.json": "36cf1d3e91abe96c2845e8fa9d2de3d0e4fde9e6b0c4da30c7ea5b659122dc30",
-   "lean_blobs/0c.json": "a571b87f44af3cd0a2bdc2d4e8975482da3e5be0f200a8feb9759b933563e755",
-   "lean_blobs/0d.json": "78f2f8882a2ce826c3aa35dc3f1c90c72625aef8002c4f85f5d01a54230fd2d4",
-   "lean_blobs/0e.json": "56b57eb1f24a28f6de469394a74fb0bfbe4066f0bd4f1796c962d70e7ce5c948",
-   "lean_blobs/0f.json": "a0a9f0fab823e56bea739abccb0e1bf866a8d605d01edff34618b59236ec51b3"
+   "lean_archive.json": "975e588d934fd81f3cd62c82b153dd2483e79ede4de876e282127ce0839bfc3a",
+   "lean_blobs/00.json": "2ec8e55d849f6e958a4cd0f32136b558111a19e4d7411e99f94e4f6c70a21cdd",
+   "lean_blobs/01.json": "56eace217ebe022c237f06cce0ab961009d547a46b9e4b5a53190731f9b7bf21",
+   "lean_blobs/02.json": "9f3ca075d1fc1f1a0022a4e1f3bb1595cb14427c75688539e592d1482bae0861",
+   "lean_blobs/03.json": "0b6e52f1a5926d5ac95de469e8323c977f35b70ef0e6010d42809d2180a5bc94",
+   "lean_blobs/04.json": "57fe9fb117a8f35bf091e7a3f6b40cdb1d31e81030f5ea8d653b621fdabc3cd5",
+   "lean_blobs/05.json": "840ced6f37db9f7e97804c255b6bdcae80d527348ecba6c379e1b4210e5850d9",
+   "lean_blobs/06.json": "bbf9d49c9a5aa5bd3d100c26d8650610307529509b2733ddeaf6f624d8da4dad",
+   "lean_blobs/07.json": "ba80a85d6ef05d423429a6198497547a042b9547d6bd5bc8090b484098e33552",
+   "lean_blobs/08.json": "eaf7d6275e534e9879184c42ee34969e255c893c5b37949b19e3a15967d8cd19",
+   "lean_blobs/09.json": "f935144d63304936ae4cc4253a49bd2fb22fcc39ddd4517bde616a9d7ba91f83",
+   "lean_blobs/0a.json": "95a3cfb6bb505901d73422eb15810715e0e62e40534252961ad79bcc0e234e5e",
+   "lean_blobs/0b.json": "16235ed52c08ce5fe6e4bb1c53701d52de3bf40b674cdc65d873f84b12a4c524",
+   "lean_blobs/0c.json": "8bfaec1d1f01f45852734330293db543c88e3bb0b3e09f1b2ec4e339c7f563e1",
+   "lean_blobs/0d.json": "1116f48d61e94173b375ac6109b48d6203b21a8e109035ae610176490e673b77",
+   "lean_blobs/0e.json": "fadccb94aea602f5a1f388e56d12f4ffec498427ac58add909cd218d111237fa",
+   "lean_blobs/0f.json": "ea76d31e3cff92065d747bd8e3eb416aba207493bf07f9c33eb9e9139044a5a4"
   }
  }
 }
