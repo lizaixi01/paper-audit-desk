@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "HTTP 524 peer: error code: 524"
    }
   },
   "A9818": {
@@ -114789,7 +114789,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115424,7 +115424,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115666,7 +115666,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -123952,7 +123952,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127178,7 +127178,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 23s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -725183,7 +725183,7 @@
    "frozen_at": "2026-12-18T03:26:34Z",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A5825.claim_2": {
@@ -829774,7 +829774,7 @@
    "frozen_at": "2026-12-22T12:23:00Z",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A8996.claim_1": {
@@ -870392,8 +870392,32 @@
    "label": "Whitened rotation of the dynamics (4) (PDF p. 3)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "at": "2027-01-01T09:44:53Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T05:52:17Z",
+      "verdict": "ok",
+      "readback": "For positive dimensions N1, N2, N3, positive learning rate lr with τ = lr⁻¹, orthogonal square matrices U and V, a nonnegative nonincreasing singular-value vector s giving diagonal S31, and matrices satisfying Σ11=I and Σ31=US31Vᵀ, if time-dependent W21 and W32 satisfy the original gradient-flow derivative equations at t and W21=overlineW21 Vᵀ and W32=U overlineW32, then the Lean proposition asserts that overlineW21 and overlineW32 satisfy the simplified whitened derivative equations at t.",
+      "note": "Equation (3) and the change of variables leading to equation (4) on pp. 2–3 state that τW^{21}' = W^{32T}(Σ^{31}-W^{32}W^{21}Σ^{11}) and τW^{32}' = (Σ^{31}-W^{32}W^{21}Σ^{11})W^{21T} reduce in whitened singular coordinates to the two equations shown in (4). The Lean claim formalizes exactly this implication using HasDerivAt, orthogonality, Σ11=I, and the SVD relation Σ31=US31Vᵀ.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10265s6.claim_1",
@@ -870405,7 +870429,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2027-01-01T09:44:53Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_6"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -870418,7 +870449,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T09:44:53Z"
   },
   "A10265.claim_7": {
    "id": "A10265.claim_7",
@@ -872328,6 +872360,9 @@
      "key": "24cf36fee1322739e626f17f5fd1728491ba1ee7e8371e04dbb50551c8d8f57e",
      "at": "2027-01-01T08:57:26Z"
     }
+   },
+   "ai_pair": {
+    "key": "7f8e458c9936e938efba12218a5911eed562301bbb17aaddb968cd55a06ac69e"
    }
   },
   "A10265.claim_58": {
@@ -872338,8 +872373,32 @@
    "label": "Equal-coordinate gradient and Hessian entries (33)–(35) (PDF p. 17)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "at": "2027-01-01T09:44:53Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T07:19:51Z",
+      "verdict": "ok",
+      "readback": "For every N_l ≥ 3 and real τ, s, a with τ > 0 and s ≥ 0, taking N_l-1 coordinates all equal to a, the Lean proposition says each coordinate gradient is -(1/τ)(s-a^(N_l-1))a^(N_l-2), each off-diagonal entry with distinct indices is 2a^(2N_l-4)/τ - sa^(N_l-3)/τ, and each diagonal entry is a^(2N_l-4)/τ.",
+      "note": "The printed equations (33)–(35) on p. 17 are f(a)=-(1/τ)(s-a^{N_l-1})a^{N_l-2}, g(a)=2a^{2N_l-4}/τ - sa^{N_l-3}/τ, and h(a)=a^{2N_l-4}/τ. The Lean entry uses N_l directly and reproduces all these equal-coordinate evaluations for N_l ≥ 3.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10265s58.claim_1",
@@ -872351,7 +872410,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2027-01-01T09:44:53Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_58"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -872364,7 +872430,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T09:44:53Z"
   },
   "A10265.claim_59": {
    "id": "A10265.claim_59",
@@ -872399,6 +872466,9 @@
      "key": "9fa05fc48d5b2ceda9a35f6c0e72d084b5d1c63648c8918b35f0e74906acc013",
      "at": "2027-01-01T08:57:25Z"
     }
+   },
+   "ai_pair": {
+    "key": "80d8ca602fe08342a9d331a4959357e0116e9f249ac26f6b4880f2f9dd6b6e37"
    }
   },
   "A10265.claim_60": {
@@ -872409,8 +872479,32 @@
    "label": "Ones eigenvector (37) (PDF p. 17)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "at": "2027-01-01T09:44:53Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T07:19:52Z",
+      "verdict": "ok",
+      "readback": "For every N_l ≥ 3 and real τ, s, a with τ > 0 and s ≥ 0, the Lean proposition asserts that the all-ones vector is nonzero, that the equal-coordinate Hessian of size N_l-1 sends it to λ1 times itself with λ1=(2N_l-3)a^(2N_l-4)/τ - (N_l-2)sa^(N_l-3)/τ, and that λ1=h+(N_l-2)g.",
+      "note": "Equation (37) and its surrounding sentence on p. 17 say 'One eigenvector is v_1=[1 1 ... 1]^T with eigenvalue λ_1=h+(N_l-2)g', followed by the expanded formula. The Lean claim reproduces this directly for N_l ≥ 3, where the all-ones vector has positive dimension.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10265s60.claim_1",
@@ -872422,7 +872516,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2027-01-01T09:44:53Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_60"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -872435,7 +872536,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T09:44:53Z"
   },
   "A10265.claim_61": {
    "id": "A10265.claim_61",
@@ -872470,6 +872572,9 @@
      "key": "d889d7415c3320afc911ef49284b37670d6577897cbbd165fff530d9b09e2b20",
      "at": "2027-01-01T08:57:38Z"
     }
+   },
+   "ai_pair": {
+    "key": "49fc95e27ce443148542303a7d3e9003eae80096425f1fb1e2f55bac29922368"
    }
   },
   "A10265.claim_62": {
@@ -884634,7 +884739,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -884993,7 +885098,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -885022,7 +885127,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -905644,7 +905749,7 @@
   "version": 1,
   "parts": {
    "lean_archive.json": "e9e4f600b7b04a063ef57efb569630cc0da48e1857704dfb4aabed7b978bc489",
-   "lean_blobs/00.json": "0bad6184855310226c1c67d0f85086b1dda1f5b59c04f56aab7918c38d54d219",
+   "lean_blobs/00.json": "92e88df35a7a116cf34c3d85cd947264b7b62f5dbd4ae992b7a55bafa64b4e2e",
    "lean_blobs/01.json": "2e9098eabfa2bcdd408b2628bf316eb5321152625923eb76e86377a330ff102a",
    "lean_blobs/02.json": "548d5aed9a4ffa91eb16293796efd30906a373a9e23f552b3f6452483fbcf826",
    "lean_blobs/03.json": "ae0b5d74714941fcaeb95f1ba8893a43f5acfaf62f09bf74dddba51ac3a32818",
@@ -905654,12 +905759,12 @@
    "lean_blobs/07.json": "3ce8bb0c0c107c7605886457dc574b7c27f989779029ce99dad5fe4637f97064",
    "lean_blobs/08.json": "ad646931a7194b3dfc6b6bc5f873b541e1f6d86f19bb5c7ccdf65f482cf5a58d",
    "lean_blobs/09.json": "451e7325f2fb4e3881998e973c607605bcc21937e8762d284745b43f69d0369c",
-   "lean_blobs/0a.json": "f2a6d6b7cc363ef68b40833d90e2305d7716d8d39a5c21703a5fd35789391f2f",
-   "lean_blobs/0b.json": "25a98aff7e8c8221501be98c10a32724077f1f910480937ca3820093a5f9e2d2",
+   "lean_blobs/0a.json": "8f5c1ded885c3b297d36e819bc35d165c4f10938d6d2242f57174b6cd0de0634",
+   "lean_blobs/0b.json": "fb071bf49e433d8916e9b2e0f49ec70e8fa01ad48632fda89ae77018210e58cf",
    "lean_blobs/0c.json": "3a3706af5b4840db2b0584772f040d72bbf497d380c010f398349a10c234551f",
-   "lean_blobs/0d.json": "7fff7bdfd8536636717f007adfbe1052c354e8a6e76ce9de694affb2717fd63f",
+   "lean_blobs/0d.json": "75b4ce3ae67fba94317eaa11fd4ce95d67c2759cda68722e0c9e328a24267d09",
    "lean_blobs/0e.json": "ee7582461afe33897de4d90fe42991cdbe8ee66147c7fa322c697bb69dd63db3",
-   "lean_blobs/0f.json": "cfb444552ca65b6323fc01a512297ecc1fc03694f67c93acb0cca4d73a792234"
+   "lean_blobs/0f.json": "b41d65be494c5b188e9eb6036a90d8309f56f3393220b4db7a18cfe6f9e5df00"
   }
  }
 }
