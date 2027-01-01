@@ -50774,7 +50774,7 @@
      "at": "2027-01-01T06:23:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
@@ -50788,7 +50788,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -50968,14 +50968,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "4eb7a47eb5da4cd75d0e61b1d9255bc593b914d03163535cdeec9ec93abffbc4",
-     "at": "2027-01-01T03:41:39Z"
+     "at": "2027-01-01T07:59:01Z"
     },
     "lsp_stuck": {
      "key": "9e55547243b87da46d5cb62fdf89a1ec16c09e992998bb4ff9743a3f20df0263",
-     "at": "2027-01-01T03:41:35Z"
+     "at": "2027-01-01T07:59:00Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51144,7 +51144,7 @@
      "at": "2027-01-01T04:38:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
@@ -51213,7 +51213,7 @@
     "source_recovered": true
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "mcp_stuck": {
      "key": "a76b51d98d26a6a228261d89ebf389e772958141f6d1fc55fb05d6bbfa54ba3a",
      "at": "2027-01-01T04:05:45Z"
@@ -51223,7 +51223,9 @@
      "at": "2027-01-01T04:05:44Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "unexpected identifier; expected command",
+     "Unknown identifier `bridge`",
+     "空洞等价：证明里有一段不依赖前提、单独定出某一版真假的子证明（Audit.A10234s41.claim_1），请改为两版之间的结构性等价证明"
     ]
    },
    "ai_pair": {
@@ -51298,7 +51300,7 @@
      "at": "2027-01-01T04:42:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    },
    "ai_pair": {
@@ -51368,7 +51370,7 @@
      "at": "2027-01-01T07:20:41Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a49376d1f6b6a9d000b98d00b50316be7332b02978b4330027fa73d88b4616fc",
@@ -51800,6 +51802,47 @@
   "A10246.claim_42": {
    "original": "If $c^2 /s - \\delta > 0$ and $c < 0$, then the quadratic trust region lies entirely within the linear constraint-satisfying halfspace, and we can remove the linear constraint without changing the optimization problem. If $c^2 / s - \\delta > 0$ and $c > 0$, the problem is infeasible (the intersection of the quadratic trust region and linear constraint-satisfying halfspace is empty). Otherwise, we follow the procedure below.",
    "plain": "任意 s>0 的平面及正半径椭球。仅当 c²/s>δ，分 c<0 或 c>0。比较整个闭椭球与成本不等式半空间。负 c 时全椭球满足，正 c 时可行集为空。未在讨论不可行时额外假定严格可行。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "ok",
+     "note": "The p. 16 proof passage for the strict condition \"c^2/s - δ > 0\" separates \"c < 0\", where the whole ellipsoid lies in \"b^T x + c ≤ 0\", from \"c > 0\", where the ellipsoid contains no point satisfying that constraint. The Lean bilinear-form model is equivalent to H≻0 by taking v=H^{-1}b, and its explicit hypothesis B(v,v)>0 keeps the displayed division well defined. The strict threshold and the two sign cases match the printed geometry.",
+     "readback": "For every finite dimension n, every symmetric positive-definite bilinear form B on R^n, every vector v and real numbers c and d, if d>0, B(v,v)>0, and c^2/B(v,v)-d>0, then: when c<0 every x with B(x,x)≤d satisfies B(v,x)+c≤0; when c>0 there is no x satisfying both B(x,x)≤d and B(v,x)+c≤0.",
+     "at": "2027-01-01T08:08:31Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T13:24:44Z",
+      "verdict": "ok",
+      "readback": "For every finite dimension n, symmetric positive-definite real matrix H, real δ>0, vectors g and b, and real c, put s=b^T H^{-1}b. If c^2/s-δ>0, then: for c<0 the full quadratic set {x : x^T H x≤δ} is contained in the half-space {x : b^T x+c≤0}, so their intersection, the infimum of g^T x, and the set of minimizers are unchanged; for c>0 the quadratic set and half-space have empty intersection.",
+      "note": "The same p. 16 strict nonintersection passage is represented faithfully: the strict test is \"c^2/s - δ > 0\", with the complete-trust-region containment for c<0 and disjointness for c>0. The added value and minimizer equalities follow immediately from the asserted set equality and therefore introduce no stronger claim. If b=0, Lean's division by zero makes c^2/s zero, and since δ>0 the strict antecedent is simply false, so no spurious branch is activated.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2027-01-01T08:08:31Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_42",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
