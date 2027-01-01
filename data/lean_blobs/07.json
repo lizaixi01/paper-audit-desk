@@ -51512,6 +51512,33 @@
   "A10236.claim_48": {
    "original": "and $d' =[\\frac{3}{2}n/\\log n]$, $[\\frac{3}{2}n/\\log n]$, and $[n/\\log n]$, respectively. The simulation results are similarly summarized in Figure 6 (based on 500 simulations) and Table 2. Similar conclusions as those from simulation I can be drawn. As in simulation I, we did not include the Gauss-Dantzig selector for simplicity. It is interesting to observe that in the first setting here, the Lasso gives large models and its estimation errors are noticeable compare to the norm of the true coefficient vector $\\bbeta$.",
    "plain": "表 2 的 (1000,5)、(1000,8)、(20000,14) 三组。规模乘二，误差乘千，未报告原始 DS 时不作跨列比较。对所有报告格沿用表 1 的比较，首组另对照真支撑 5 及真系数范数 3.304。三组 SIS-SCAD 两项中位数均最小，原始 Lasso 首组规模大于 5 且误差超过真范数三分之一。三分之一是由 1.257 与 3.304 算出的可核下界，论文没有给形容词的通用阈值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "problem",
+     "note": "The paper reports Table 2 and says “Similar conclusions as those from simulation I can be drawn”, adding that in the first setting the Lasso gives large models and noticeable errors relative to the norm of β. The Lean proposition adds the unprinted numerical thresholds s<Lasso_size/2 and Lasso_error>‖β‖/3 and encodes the qualitative comparisons as a particular collection of strict pairwise inequalities. These extra quantitative assertions are not stated in the paper.",
+     "readback": "For the three Simulation II rows, SIS-SCAD must have both smaller median selected size and smaller median error than SIS-DS, SIS-DS-SCAD and SIS-DS-AdaLasso, SIS-DS-SCAD must have smaller error than SIS-DS-AdaLasso, and for the two p=1000 rows SIS-SCAD must beat DS and Lasso while SIS-DS must improve on DS. In addition, for the first row the true model size must be less than half the Lasso size and the Lasso error must exceed one third of the printed coefficient L2 norm.",
+     "at": "2027-01-01T06:44:06Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T17:30:28Z",
+      "verdict": "problem",
+      "readback": "The proposition records the first Simulation II setting as n=200, p=1000, s=5, ‖β‖=3.304, Lasso median size 91 and Lasso median error 1.257, and asserts assertions including s<91, 91<200, and 3.304/3<1.257<3.304.",
+      "note": "The printed text gives 3.304, Lasso size 91 and error 1.257 for this first setting, and says only that the errors are “noticeable compare to the norm” of β. The inequalities replacing “noticeable” by an exact one-third threshold, together with 91<200, are translator-added bounds; the proposition also covers only the first of the three Simulation II settings.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

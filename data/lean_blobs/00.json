@@ -53763,6 +53763,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "4e75d67b6daa69d0ebe81c1ea2d2b2cd89dd61b8b486b91b1b9c95a5e2a577b7",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2027-01-01T04:23:12Z",
+      "verdict": "problem",
+      "readback": "For every p∈{100,1000}, n∈{20,50,70} and ρ∈{0,0.1,0.5,0.9}, there exist three arbitrary subsets of the p predictors, one for each method, all of cardinality n−1.",
+      "note": "Although the paper says “All of these three methods select n−1-variables”, it says “We considered 20 such models”, whereas Table 4 has only five (p,n) pairs and omits (100,70); the Lean quantifier includes all Cartesian products and hence that absent setting. Moreover, an arbitrary ThreeModelSelections structure only asserts that three subsets of size n−1 exist, without representing any actual SIS, Lasso or ISIS selection. Choosing n−1 also silently selects the later printed sentence rather than addressing the preceding “select n variables” inconsistency.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For each allowed pair p∈{100,1000} and n∈{20,50,70}, excluding p=100,n=70, there exists a Finset of Fin p whose cardinality is simultaneously n and n−1.",
+     "note": "The paper first says SIS and ISIS were used “to select n variables” and later says “All of these three methods select n−1-variables”. The Lean proposition joins these into a single Finset with card=n and card=n−1, which is impossible because n≥20 and natural-number subtraction gives n−1≠n. It also omits the four ρ levels and the three distinct methods.",
+     "pair_key": "4e75d67b6daa69d0ebe81c1ea2d2b2cd89dd61b8b486b91b1b9c95a5e2a577b7"
+    }
    }
   },
   "A10236.claim_75": {

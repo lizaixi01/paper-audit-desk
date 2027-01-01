@@ -51778,6 +51778,42 @@
      "key": "597744a5ecf676e3e613afdd4160c16870a38def4d3eadc958c8756bef0d9268",
      "at": "2027-01-01T03:12:26Z"
     }
+   },
+   "ai_pair": {
+    "key": "7f2e4dc32a670fd333e6c76d7e9d28c2ae05fac1b085dea1fb146605d2e78c2f",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:31Z",
+      "verdict": "ok",
+      "readback": "For all nonempty sample size n, dimensions, design and response, penalty-parameter vectors, iteration indices and previous estimates, whenever each scalar penalty is differentiable from the right at |βhat_j|, the penalized least-squares objective is asserted to be locally approximated at βhat by the quadratic loss plus ∑|p'_{λ_j}(|βhat_j|)||β_j| plus the constant ∑p_{λ_j}(|βhat_j|), in the usual little-o sense with equality at the expansion point.",
+      "note": "The source states: “which after adding the constant term ∑_{j=1}^{d}p_{λ_j}(|\\hatβ_j^{(k)}|) is a local linear approximation to ℓ(β)”, with w_j^{(k)}=|p'_{λ_j}(|\\hatβ_j^{(k)}|)|. This translation uses exactly that weighted-L1 objective plus the printed constant, without silently inserting the usual extra −w_j|\\hatβ_j^{(k)}| normalization. The restriction of differentiability to the nonnegative argument matches |β| and p_{λ_j}(|β|).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive n and d, design matrix X, response y, coordinate penalties, derivative weights w and vectors b,a, if each penalty has derivative w_i at |b_i| and w_i≥0, then the penalized weighted-L1 value at a plus the constant ∑p_i(|b_i|) equals the quadratic loss at a plus ∑(p_i(|b_i|)+w_i(|a_i|-|b_i|)).",
+     "note": "The paper says that (12), after adding the constant term ∑p_{λ_j}(|\\hatβ_j^{(k)}|), is a local linear approximation. The Lean equality also inserts the Taylor term −w_i|b_i| on one side while retaining +w_i|a_i| on the other, so it asserts the exact identity ∑w_i|b_i|=0 for arbitrary a and b, although no such condition is imposed. It is therefore not the printed weighted-L1 expression.",
+     "pair_key": "7f2e4dc32a670fd333e6c76d7e9d28c2ae05fac1b085dea1fb146605d2e78c2f"
+    }
    }
   },
   "A10246.claim_1": {
