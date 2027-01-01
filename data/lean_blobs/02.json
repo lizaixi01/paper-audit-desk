@@ -55516,7 +55516,7 @@
     },
     "lsp_stuck": {
      "key": "eea9f1f594b2b75c3f4a8d13c2e63c44be88e2a28c12c1c612bfc66c4fdbd77b",
-     "at": "2027-01-01T09:29:19Z"
+     "at": "2027-01-01T13:46:23Z"
     },
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -55657,10 +55657,10 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "acf51efc1debbf5e52173e2b2cdda420bf2bd309bf50e0b24fc2f83162cd020a",
-     "at": "2027-01-01T09:29:58Z"
+     "at": "2027-01-01T13:46:59Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "18bcae7987065fd556c9251aa52a001c2a8f4587348605d45b0996aba2f62e0a",
@@ -55688,7 +55688,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 39s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55710,7 +55710,7 @@
      "at": "2027-01-01T13:10:58Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "d12fc0038d0f3904e14e085c7700300adfca82340ecf5ef639a4e062865142da",
@@ -55899,6 +55899,20 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "17b7dc5fae57a17fde07a81326cab0a0eef98884fecda069697bff97e26508a0",
+     "at": "2027-01-01T14:01:10Z"
+    },
+    "lsp_stuck": {
+     "key": "4f0909e21be1d24dd5980e4344e03f3214f6af84dae444c691b0f324bd14e523",
+     "at": "2027-01-01T14:01:02Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
    }
   },
   "A10236.claim_11": {
@@ -56025,6 +56039,21 @@
      "note": "第二版与原文有出入，需复查两版。PDF p. 3 says that after estimating the objective by J(π_k)+g^T(θ-θ_k), choosing D=‖θ-θ_k‖_2 gives the standard policy-gradient update; Lean instead asserts existence of a maximizer of the nonlinear return for arbitrary infinite-dimensional parametrizations. No compactness, continuity, measurability or integrability assumptions are supplied, so an eligible attained maximum need not exist, and Bochner integrals of arbitrary rewards can silently take the default zero value. It therefore neither states the printed linearized update nor supplies enough hypotheses for its own nonlinear argmax.",
      "pair_key": "6aa9d92debd4ff6d2b24d223f9061703ea33285e5e210f5627dadbaa4946db97"
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "0db306e0918572407cba2713b14dd014ae88838d2d1abec746dc2b7ad873450a",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "They optimize different objectives: `Audit.A10246.claim_13` requires maximization of `linObj g x` over the finite-dimensional Euclidean ball (`∀ x, energy x ≤ d^2 → linObj g x ≤ linObj g (r • g)`), whereas `Audit.A10246s13.claim_1` requires maximization of the actual expected return (`∀ π, EuclideanFeasible πOf θk δ π → J m γ π ≤ J m γ πnext`) over policies reachable within the parameter ball.",
+      "why": "The printed paper says “When the objective is estimated by linearizing around π_k as J(π_k)+g^T(θ−θ_k) ... the standard policy gradient update is obtained by choosing D(π,π_k)=‖θ−θ_k‖₂”; maximizing the linearized term over that Euclidean radius is exactly the first statement. The second instead maximizes the unlinearized J, conflating the earlier local-search display with the separate linearized Euclidean-radius update.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10246.claim_15": {
@@ -56092,14 +56121,14 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "726553cbf47a71289f9229c40ef5d8e12873f7d781aff32a2a943d74add73565",
-     "at": "2027-01-01T09:44:17Z"
+     "at": "2027-01-01T14:02:52Z"
     },
     "lsp_stuck": {
      "key": "5115abf61bf3a58895403894beecf49b6fd76c98911064aaee734ab0eda09ccc",
-     "at": "2027-01-01T09:44:16Z"
+     "at": "2027-01-01T14:02:51Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -56256,7 +56285,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56364,7 +56393,7 @@
      "at": "2027-01-01T11:20:15Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "ai_pair": {
