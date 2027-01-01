@@ -55502,7 +55502,7 @@
      "at": "2027-01-01T00:57:50Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55545,6 +55545,47 @@
   "A10232.claim_9": {
    "original": "δ_{S+S′}−δ_{S′} ≤ θ_{S,S′} ≤ δ_{S+S′} for S′≥S ([13], Lemma 1.1).",
    "plain": "任意实矩阵及 0<S≤S′ 的两阶常数。S+S′≤p，取定义中的最小常数。rip 作用于全部给定支撑上限的向量，ro 作用于不相交支撑，delta 与 theta 取最小值。δ_{S+S′}−δ_{S′}≤θ_{S,S′}≤δ_{S+S′}。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "The paper says: “δ_{S+S′} − δ_{S′} ≤ θ_{S,S′} ≤ δ_{S+S′} for S′ ≥ S ([13], Lemma 1.1)” (PDF p. 3, after (1.6)). The Lean statement uses s = S and t = S′, preserves the same non-strict inequalities, and encodes δ and θ as least constants satisfying the printed restricted-isometry and restricted-orthogonality conditions. The restriction s > 0 merely keeps the cardinality parameters in the nonzero case used by the paper.",
+     "readback": "For any real n-by-p matrix X and positive integers s, t satisfying s ≤ t and s + t ≤ p, if d, a, and q are respectively the least restricted-isometry constants δ_{s+t}, δ_t and the least restricted-orthogonality constant θ_{s,t}, then d − a ≤ q ≤ d; that is, δ_{s+t} − δ_t ≤ θ_{s,t} ≤ δ_{s+t}.",
+     "at": "2027-01-01T04:42:43Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:10:06Z",
+      "verdict": "ok",
+      "readback": "For every real n-by-p matrix X and natural numbers S and S′ with S ≤ S′ and S + S′ ≤ p, the restricted-isometry constants defined as the infima of all nonnegative reals satisfying the printed inequalities and the restricted-orthogonality constant defined as the corresponding infimum satisfy δ_{S+S′} − δ_{S′} ≤ θ_{S,S′} ≤ δ_{S+S′}.",
+      "note": "The same printed sentence gives “δ_{S+S′} − δ_{S′} ≤ θ_{S,S′} ≤ δ_{S+S′} for S′ ≥ S” (PDF p. 3). This translation defines δ and θ through real infima of nonempty sets bounded below by zero, so the sInf construction does not invoke the empty-set convention; for the positive-cardinality cases these are precisely the paper’s smallest constants. The indexing and both non-strict bounds match the printed statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-01T04:42:43Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55602,7 +55643,7 @@
      "at": "2027-01-01T00:58:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "18bcae7987065fd556c9251aa52a001c2a8f4587348605d45b0996aba2f62e0a",
@@ -55630,7 +55671,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55779,7 +55820,7 @@
      "at": "2027-01-01T01:44:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "2bd0e3beed9d3d19894da97a4fa936d761e20c57aa699341560135da90ef964d",
