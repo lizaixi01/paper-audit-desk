@@ -51177,7 +51177,7 @@
      "at": "2027-01-01T02:05:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51288,7 +51288,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52693,6 +52693,21 @@
      "readback": "The Lean proposition quantifies over every finite-dimensional real Euclidean space of dimension n+1, a symmetric positive-definite self-adjoint operator Q, a vector q, and a positive regularization parameter d. It asserts the existence of a unique minimizer w of the constrained objective on the diagonal x = z, and then, for every positive step-size r, constructs the ADMM sequence for every initial x0, z0, and dual m0, proves that x and z converge to w, bounds the dual-error ratios from z^(k+2) to z^(k+1) by the spectral convergence factor for every k, additionally bounds the first ratio only when m0 = d z0, and asserts that the spectral factor is attained after an admissible initialization. Finally, it asserts that rho* given by the three strict eigenvalue cases is positive, produces the displayed convergence factor, and minimizes the spectral factor over all positive step-sizes.",
      "note": "Section 3.1, Theorem 1 states: “For all values of the step-size ρ>0 and regularization parameter δ>0, both x^k and z^k ... converge ... Moreover, z^{k+1}-z^⋆ converges at linear rate ζ∈(0,1) for all k≥0.” The Lean claim only gives the general error bound from z^(k+2) versus z^(k+1), i.e. from the second step onward, and gives the first-step bound only under the extra condition m0 = d z0; thus it silently narrows the printed “all k≥0” assertion for arbitrary initial dual variables. It also adds an unprinted sharpness/equality assertion.",
      "pair_key": "7225a4c0681a6d96031c76dbde54ae161596c288068657496d9e812fc485692b"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "d251bc5ba5abe69205ec24202ba244ec19d33888a7a43eb08f7d12adb1996f25",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "For the trajectory bound, the first says `∀ k, ‖z (k+2) - w‖ ≤ adFactor hQ d r * ‖z (k+1) - w‖` and only `(m 0 = d • z 0 → ‖z 1 - w‖ ≤ adFactor hQ d r * ‖z 0 - w‖)`, whereas the second says `∀ k : ℕ, z k ≠ v → err1 (z (k+1) - v) ≤ f * err1 (z k - v)`. Thus the second requires the z0→z1 estimate at k=0 even when the initial dual variable m₀ is not d•z₀; the first exempts that case (and also explicitly requires an attaining path).",
+      "why": "The printed theorem says that `z^{k+1}-z^{\\star}` converges at linear rate `\\zeta\\in(0,1)` `for all k\\geqq 0`, while the algorithm allows `some arbitrary x^0, z^0,` and `\\mu^0`; this includes the k=0 estimate without a condition on μ⁰. The second version keeps that printed claim—even though it can fail for an uncompensated initial μ⁰—whereas the first silently repairs it by restricting the z0→z1 bound to `m 0 = d • z 0`.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
