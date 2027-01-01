@@ -196,13 +196,55 @@ def _provider_limit(provider):
     return max(1, int(PROVIDER_CONCURRENCY.get(provider, 6)))
 
 
+def _backup_slots(provider):
+    # 只按配置名分组，不读取或记录密钥内容。未指定时沿用原来的独立并发。
+    if PROVIDERS[provider][0] != 'BACKUP_API_KEY':
+        return 0
+    raw = os.environ.get('DESK_AI_BACKUP_KEY_SLOTS', '').strip()
+    if not raw:
+        return 0
+    if not re.fullmatch(r'[1-9][0-9]{0,2}', raw):
+        raise ValueError('DESK_AI_BACKUP_KEY_SLOTS 应为 1 到 999 的整数')
+    return int(raw)
+
+
+class _SharedSlots:
+    """同时遵守渠道和共享密钥两个上限，两次排队共用原来的超时。"""
+
+    def __init__(self, channel, shared):
+        self.channel = channel
+        self.shared = shared
+
+    def acquire(self, blocking=True, timeout=None):
+        end = None if timeout is None else time.monotonic() + timeout
+        if not self.channel.acquire(blocking, timeout):
+            return False
+        acquired = False
+        try:
+            remaining = None if end is None else max(0, end - time.monotonic())
+            acquired = self.shared.acquire(blocking, remaining)
+            return acquired
+        finally:
+            if not acquired:
+                self.channel.release()
+
+    def release(self):
+        self.shared.release()
+        self.channel.release()
+
+
 def _provider_sem(provider):
     with CALLS_LOCK:
         sem = _PROVIDER_SEMS.get(provider)
         if sem is None:
             sem = threading.BoundedSemaphore(_provider_limit(provider))
+            slots = _backup_slots(provider)
+            if slots:
+                if 'BACKUP_API_KEY' not in _PROVIDER_SEMS:
+                    _PROVIDER_SEMS['BACKUP_API_KEY'] = threading.BoundedSemaphore(slots)
+                sem = _SharedSlots(sem, _PROVIDER_SEMS['BACKUP_API_KEY'])
             _PROVIDER_SEMS[provider] = sem
-        return sem
+    return sem
 
 
 def _provider_auth(provider):
@@ -420,8 +462,14 @@ def call(provider, prompt, effort='high'):
                 raise err from None
             if e.code == 429:
                 with CALLS_LOCK:
-                    COOLDOWN[provider] = time.time() + COOLDOWN_SECONDS
-                if fast_fail or i == tries - 1 or _past_deadline():
+                    until = time.time() + COOLDOWN_SECONDS
+                    COOLDOWN[provider] = until
+                    if _backup_slots(provider):
+                        # 同一把密钥已被限流。换一个渠道名字或在 HTTP 层重试都会继续碰壁。
+                        for alias in PROVIDERS:
+                            if _backup_slots(alias):
+                                COOLDOWN[alias] = until
+                if _backup_slots(provider) or fast_fail or i == tries - 1 or _past_deadline():
                     raise err from None
                 time.sleep(min(8.0, 2.0 * (i + 1)) + random.uniform(0.2, 1.5))
                 i += 1
@@ -490,6 +538,17 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
     plan = healthy + (cooled if allow_cooled and not healthy else [])
     if 'pirten' in cooled and 'pirten' not in plan and allow_cooled:
         plan.append('pirten')  # 其他渠道也失败时，才等冷却
+    # 只在同一请求里去掉同一密钥、同一模型的重复候选。独立票源的筛选仍由上游完成。
+    unique = []
+    seen_models = set()
+    for p in plan:
+        if _backup_slots(p):
+            model = provider_model(p)
+            if model in seen_models:
+                continue
+            seen_models.add(model)
+        unique.append(p)
+    plan = unique
     if not plan:
         raise RuntimeError(empty_msg or f'没有可用的模型渠道（{", ".join(order)} 已熔断或冷却）')
     last_err = None
@@ -506,6 +565,22 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
             with CALLS_LOCK:
                 if p in DEAD:
                     return None, False  # 等并发名额期间已经熔断，不能重复算成一次失败
+            if _backup_slots(p):
+                # 排队期间其他线程可能刚触发限流。可快切时让给其他密钥，否则在截止前等待。
+                while True:
+                    with CALLS_LOCK:
+                        if p in DEAD:
+                            return None, False
+                        until = COOLDOWN.get(p, 0)
+                    delay = until - time.time()
+                    if delay <= 0:
+                        break
+                    if not allow_cooled or _TLS.fast_fail:
+                        return None, False
+                    deadline = getattr(_TLS, 'deadline', None)
+                    if deadline and until >= deadline:
+                        raise TimeoutError('已到本轮时长上限，共享渠道仍在冷却')
+                    time.sleep(delay)
             if p == 'pirten' and allow_cooled:
                 # 拿到名额后再检查，排在前面的请求可能刚触发冷却。等一次，不让整条队列瞬间空跑。
                 with CALLS_LOCK:
