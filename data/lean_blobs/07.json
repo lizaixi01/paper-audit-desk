@@ -6074,18 +6074,8 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "dd61a29b050123db4bb51c506aed0f76b8223d30cf2542ca9028fc1a9de0e154",
-     "at": "2027-01-01T00:35:32Z"
-    },
-    "lsp_stuck": {
-     "key": "7559366b6915da90da822941133861b187897fc3202ac128503d1c29381c99b2",
-     "at": "2027-01-01T00:35:26Z"
-    },
-    "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
-    ]
+    "tries": 1,
+    "errors": []
    }
   },
   "A2694.claim_9": {
@@ -50623,7 +50613,7 @@
      "at": "2027-01-01T02:05:11Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
@@ -51645,6 +51635,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "391ef0d7966e5c22ff1fc96695393ebbb2fb1dec60c4eb67a3acb4ef90c67440",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10323,
+      "at": "2026-12-31T22:57:05Z",
+      "verdict": "problem",
+      "readback": "For every numerical semigroup Λ of nonnegative integers and integer Δ such that τ(Λ,Δ) is numerical, if f(Λ) < 2m(Λ) and f(τ(Λ,Δ)) < 2m(τ(Λ,Δ)), then Λ is strongly descended exactly when τ(Λ,Δ) is strongly descended, and m(Λ)-h(Λ)=m(τ(Λ,Δ))-h(τ(Λ,Δ)), where strong descent and effective generators are defined using minimal generators above the Frobenius number.",
+      "note": "The strong-descent, minimal-generator, effective-generator, and efficacy definitions agree with the paper's definitions, and the strict f < 2m bounds and integer subtraction match Corollary 4. However, the translation again quantifies over the genus-zero semigroup N with an empty gap set, so `frobenius` is Lean's empty-set supremum default rather than the paper's undefined max(N \\ Λ); that default is then used in IsEffectiveGenerator and in the f < 2m hypotheses. Even if the conclusion happens to hold for the resulting shifts of N, this is not the domain specified by the printed definition of f.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For valid numerical semigroups encoded by nonempty finite gap sets A and B and an integer d such that B is obtained from A by the τ-shift, if F(A) < 2m(A) and F(B) < 2m(B), then A is strongly descended if and only if B is strongly descended, and m(A) + h(B) = m(B) + h(A), equivalently m(A) - h(A) = m(B) - h(B).",
+     "note": "第二版与原文有出入，需复查两版。The strong-descent, minimal-generator, effective-generator, and efficacy definitions agree with the paper's definitions, and the strict f < 2m bounds and integer subtraction match Corollary 4. However, the translation again quantifies over the genus-zero semigroup N with an empty gap set, so `frobenius` is Lean's empty-set supremum default rather than the paper's undefined max(N \\ Λ); that default is then used in IsEffectiveGenerator and in the f < 2m hypotheses. Even if the conclusion happens to hold for the resulting shifts of N, this is not the domain specified by the printed definition of f.",
+     "pair_key": "391ef0d7966e5c22ff1fc96695393ebbb2fb1dec60c4eb67a3acb4ef90c67440"
+    }
    }
   },
   "A10338.claim_2": {

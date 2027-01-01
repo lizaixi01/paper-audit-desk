@@ -53801,7 +53801,7 @@
      "at": "2027-01-01T02:05:25Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5275bc8d1979f4ecbe7d1d8cfb094d2154389d2fb8046cc523ff4f1db667a574",
@@ -53916,8 +53916,44 @@
      "at": "2026-12-31T23:46:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
+   },
+   "ai_pair": {
+    "key": "bb42f09416ce2c96a96c573c609de8c4236016c3264181bd042fda9e1eb3768b",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T15:09:07Z",
+      "verdict": "problem",
+      "readback": "It asserts that there are positive-dimensional unit-column X, orthogonal U, strict threshold ε>0, and coefficient vectors b and c such that b minimizes the ℓ1 norm under the strict sup-residual bound for y, c minimizes under the strict transformed bound for Uy, and at least one of b or c fails to minimize in the other problem.",
+      "note": "Paper p. 4 says that using sup_i |r_i| below a fixed threshold would make the estimation procedure non-invariant. However, the peer translation uses the strict feasible set |y-Xβ|_∞<ε, which is open; any nonzero ℓ1-minimizer could be moved slightly toward zero while remaining strictly feasible, so a strict-constraint minimizer must be zero. Thus both b and c must be zero, which forces zero to be feasible and minimizing in both problems, contradicting the final disjunction.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": false,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "There exist positive-dimensional unit-column X, an orthogonal U, a positive threshold a, and a coefficient vector b such that the U-transformed residual is strictly below a and b minimizes the ℓ1 objective under the transformed sup-residual bound, while at b the untransformed residual already violates the bound and therefore b is not a raw-residual minimizer in the original coordinates.",
+     "note": "第二版与原文有出入，需复查两版。Paper p. 4 says that using sup_i |r_i| below a fixed threshold would make the estimation procedure non-invariant. However, the peer translation uses the strict feasible set |y-Xβ|_∞<ε, which is open; any nonzero ℓ1-minimizer could be moved slightly toward zero while remaining strictly feasible, so a strict-constraint minimizer must be zero. Thus both b and c must be zero, which forces zero to be feasible and minimizing in both problems, contradicting the final disjunction.",
+     "pair_key": "bb42f09416ce2c96a96c573c609de8c4236016c3264181bd042fda9e1eb3768b"
+    }
    }
   },
   "A10232.claim_49": {
@@ -54965,6 +55001,9 @@
      "effort": "unknown"
     }
    }
+  },
+  "A3722s15.claim_1": {
+   "original": "Example 2: When $t=8$, then $J_{s}$ can be given as follows: if $s=8=(00010)_{2}$, then $i=3$ and $\\lambda=0$, $J_{s}=J_{2^3}=J_{2^3}+2^{18} \\cdot0$. if $s=10=(01010)_{2}$, then $i=1$ and $\\lambda=2^{4}$, $J_{s}=J_{2^1}+2^{14}=J_{2^1}+2^{10}\\cdot 2^{4}$. if $s=15=(11110)_{2}$, then $i=0$ and $\\lambda=273$, $J_{s}=J_{2^0}+2^6+2^{10}+2^{14}=J_{2^0}+2^6\\cdot273$."
   }
  }
 }

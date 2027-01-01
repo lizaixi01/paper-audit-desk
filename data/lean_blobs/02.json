@@ -7374,7 +7374,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ],
     "mcp_stuck": {
      "key": "7a3ec35b55e914d74a69a021168347fea948843fd630b8def810b886c349aa7a",
@@ -55467,8 +55467,44 @@
      "at": "2027-01-01T00:57:50Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 32s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "fef588bef81004bbf645b4a140168f452e72cc67a924fb6a6dabedfc95a0a423",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T20:37:28Z",
+      "verdict": "problem",
+      "readback": "This version quantifies over n,p,S without requiring n,S>0; under 3S≤p, unit columns, σ≥0, S-sparsity, and δ_{2S}+θ_{S,2S}<1, it requires the Gaussian probability that every Dantzig selector satisfies the stated squared-error bound with λ=sqrt(2(1+a)log p) to exceed the same printed confidence expression.",
+      "note": "The theorem on paper p. 5 concerns a positive sparsity level S and the stated probability bound; this translation also allows S=0 and p=1. Taking n=1, p=1, S=0, X=[1], β=0, σ=1, and any a≥0 makes log 1=0 and λ=0, so the only Dantzig selector is β̂=z and the zero error bound holds only at z=0, which has Gaussian probability zero. Meanwhile 1/sqrt(π log 1) uses Lean's division by zero, making the required probability bound equal to 1.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every positive row and column count, unit-column matrix X, S-sparse coefficient vector β, S>0 with 3S≤p, δ_{2S}=d and θ_{S,2S}=q satisfying d+q<1, δ_S=dS, and σ≥0, if λ=sqrt(2(1+a)log p) for a≥0, then with probability exceeding 1−1/(sqrt(π log p)·p^a), every Dantzig selector for y=Xβ+z has squared error at most (4/(1−dS−q))²·λ²·S·σ².",
+     "note": "第二版与原文有出入，需复查两版。The theorem on paper p. 5 concerns a positive sparsity level S and the stated probability bound; this translation also allows S=0 and p=1. Taking n=1, p=1, S=0, X=[1], β=0, σ=1, and any a≥0 makes log 1=0 and λ=0, so the only Dantzig selector is β̂=z and the zero error bound holds only at z=0, which has Gaussian probability zero. Meanwhile 1/sqrt(π log 1) uses Lean's division by zero, making the required probability bound equal to 1.",
+     "pair_key": "fef588bef81004bbf645b4a140168f452e72cc67a924fb6a6dabedfc95a0a423"
+    }
    }
   },
   "A10232.claim_9": {
