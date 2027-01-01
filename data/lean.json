@@ -111591,7 +111591,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    }
   },
   "A9827": {
@@ -114679,7 +114679,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    }
   },
   "A10056s2": {
@@ -115314,7 +115314,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 524 peer: error code: 524"
    },
    "coverage": {
     "results": [
@@ -115556,7 +115556,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -126985,7 +126985,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -874816,8 +874816,32 @@
    "label": "Lemma 4",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10323,
+     "verdict": "problem",
+     "at": "2027-01-01T16:45:37Z",
+     "pair": {
+      "issue": 10323,
+      "at": "2026-12-31T22:57:05Z",
+      "verdict": "problem",
+      "readback": "For every numerical semigroup Λ of nonnegative integers and every integer Δ, if τ(Λ,Δ) is also a numerical semigroup, then its Frobenius number equals that of Λ plus Δ, its multiplicity equals that of Λ plus Δ, and its genus equals that of Λ plus Δ, where Frobenius is represented by the supremum of the gap set, including the empty gap set.",
+      "note": "Lemma 4 concerns a numerical semigroup Λ and τ(Λ,Δ) both numerical, but the paper defines f as max(N \\ Λ), so f is not defined when the gap set is empty. This translation allows Λ = N and relies on Lean's default value of sSup for the empty set; for example, τ(N,-1)=N is a valid numerical semigroup, yet the translated genus equation requires 0 = 0 + (-1) and the Frobenius/multiplicity equations also fail. Thus empty-gap degenerate cases introduce default-value behavior not specified by the printed paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10323s1.claim_1",
@@ -874842,9 +874866,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "e30116bd92a4b96cdc211e10b3a6891bd1963dc3deb0ca63a20baa61e987ca84"
-   }
+   "notified": "2027-01-01T16:45:37Z"
   },
   "A10323.claim_2": {
    "id": "A10323.claim_2",
@@ -874854,8 +874876,32 @@
    "label": "Corollary 4",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10323,
+     "verdict": "problem",
+     "at": "2027-01-01T16:45:37Z",
+     "pair": {
+      "issue": 10323,
+      "at": "2026-12-31T22:57:05Z",
+      "verdict": "problem",
+      "readback": "For every numerical semigroup Λ of nonnegative integers and integer Δ such that τ(Λ,Δ) is numerical, if f(Λ) < 2m(Λ) and f(τ(Λ,Δ)) < 2m(τ(Λ,Δ)), then Λ is strongly descended exactly when τ(Λ,Δ) is strongly descended, and m(Λ)-h(Λ)=m(τ(Λ,Δ))-h(τ(Λ,Δ)), where strong descent and effective generators are defined using minimal generators above the Frobenius number.",
+      "note": "The strong-descent, minimal-generator, effective-generator, and efficacy definitions agree with the paper's definitions, and the strict f < 2m bounds and integer subtraction match Corollary 4. However, the translation again quantifies over the genus-zero semigroup N with an empty gap set, so `frobenius` is Lean's empty-set supremum default rather than the paper's undefined max(N \\ Λ); that default is then used in IsEffectiveGenerator and in the f < 2m hypotheses. Even if the conclusion happens to hold for the resulting shifts of N, this is not the domain specified by the printed definition of f.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10323s2.claim_1",
@@ -874880,9 +874926,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "391ef0d7966e5c22ff1fc96695393ebbb2fb1dec60c4eb67a3acb4ef90c67440"
-   }
+   "notified": "2027-01-01T16:45:37Z"
   },
   "A10323.claim_3": {
    "id": "A10323.claim_3",
@@ -875033,7 +875077,7 @@
     "key": "df24501e6ea75ae7b0383f1002136f3fec891e0e06fc36e359f06508f599fdb4"
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "mcp_stuck": {
      "key": "7fb5c1d175b7ada956bf283e1df169f6baabfbb73926bfcc112bf20c62b1f3d0",
      "at": "2027-01-01T15:35:27Z"
@@ -907965,14 +908009,14 @@
    "lean_blobs/04.json": "f54b77e90ee6f28d12e3b7e1e03c58dfa485f84c1ca107ed1a4a18816e68c3b0",
    "lean_blobs/05.json": "452d020306d05b358d55b37fcd35ddc1680fc288eca0dea33411e7b261e2c482",
    "lean_blobs/06.json": "f9b02bc515cca8e676641dd4b505e480b314590e16b41f6611a49db9012c3b7c",
-   "lean_blobs/07.json": "8d1f0dcb937b84f7f70aa9fde777d64abe063711b2dbd57d05aa51812c74b4cf",
-   "lean_blobs/08.json": "d85998217ba34182d1227faa273144748dfe3bfd6068db0c21cd4c38c0331b62",
+   "lean_blobs/07.json": "aadf5347ecfef1fac3f6c5cacbfe57ae04cccbde5ad6942df4d18b52fcf44fa1",
+   "lean_blobs/08.json": "ebb60471f66fcd9f0c0411194276e34e005997dcf3c2a70b198f7cac34a1ded6",
    "lean_blobs/09.json": "9727b72da6254284318f480e942d60d7f11a8bcc8edc1b6a06e0148274f34ed8",
    "lean_blobs/0a.json": "e48a84568ec679505aa003026e77e3528cb7ada2777db4bba4bfabe7acc77c2a",
    "lean_blobs/0b.json": "099aeb818b3f3c7e8c88f0d6efc46d5d1e76e573e3bfc7de8e578008e5793500",
    "lean_blobs/0c.json": "2b9c9de7dc472d6e21a7589025d184223175b40b031a057135278b16f257e297",
-   "lean_blobs/0d.json": "5e0d19e2bd398ee96e2a49ffc5144ff59dac2f7a2c8c9e4d0f88c0cd5c7924a6",
-   "lean_blobs/0e.json": "8f03e7024f6238a9a3ff85f902c4d85defb9c362a9a9adb30ccff03270e94b46",
+   "lean_blobs/0d.json": "13779bf24c02d4962b2a608af84d50c50d1a44f323007267f9b6153bf7c3cad6",
+   "lean_blobs/0e.json": "d0e731bb929919eb126a30ff23d0d31cb785ef2970846e19fc07f71543d7531f",
    "lean_blobs/0f.json": "d9efe94383e71ad68b8bb2e76b6794a6b3c44d64fc4cf5ce259d50b8b7287470"
   }
  }
