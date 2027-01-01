@@ -55913,6 +55913,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "3875da0bcc7e67dda736ec07141091a78fbae4735776c86f461f17a211797dda",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2027-01-01T13:40:55Z",
+      "verdict": "problem",
+      "readback": "For each n,p with 0<n<p, each probability law on ℝ^p that is non-atomic, orthogonally invariant and has zero means and identity second moments, and each C>0, there exist constants c1,c2 with 0<c1<1<c2 such that the product-measure probability of the S₁₁ threshold violation is at most 4 exp(-Cn); the constants may depend on n,p and the law.",
+      "note": "Lemma 4 states “For any C>0, there exist constants c1 and c2 …” before applying the bound across n and p, so c1 and c2 can depend only on C. In this translation the existential over c1,c2 occurs after n, p and the probability law, allowing the constants to depend on them and thereby weakening the printed uniform moderate-deviation statement.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every C>0 there exist universal constants a,b with 0<a<1<1<b such that, for every probability space, every 0<n<p, every i.i.d. spherical sample matrix Z and every a.e. Moore–Penrose projection G=(ZᵀZ)⁺(ZᵀZ), the probability that G_{11}<a·n/p or G_{11}>b·n/p is at most 4 exp(-Cn).",
+     "note": "The printed lemma states: “For any C>0, there exist constants c1 and c2 with 0<c1<1<c2 such that P(⟨S e1,e1⟩<c1 n/p or >c2 n/p)≤4e^{-Cn}.” The quantifier order and the strict bounds are preserved, but the Lean assumptions again require ν ≪ Lebesgue measure rather than the paper’s continuous spherically symmetric distribution, excluding continuous singular spherical distributions to which the lemma also applies.",
+     "pair_key": "3875da0bcc7e67dda736ec07141091a78fbae4735776c86f461f17a211797dda"
+    }
    }
   },
   "A10236.claim_11": {
