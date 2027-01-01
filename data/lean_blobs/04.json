@@ -54432,6 +54432,42 @@
      "key": "37c45c57d755130a9233a31c62e15eba83d26614b26349a4a0b752363fa5ba77",
      "at": "2027-01-01T05:27:43Z"
     }
+   },
+   "ai_pair": {
+    "key": "0ffd919bf8c5e7a350de679140ae59d92e9b490b8e06baa8b75a2e789a305ffe",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T19:04:55Z",
+      "verdict": "problem",
+      "readback": "For a finite discounted MDP, if π_k is an admissible feasible stationary policy for all cost limits and π_{k+1} maximizes the reward surrogate among policies satisfying the CPO surrogate cost inequalities and KL average at most δ, then J(π_{k+1})-J(π_k) is at least -sqrt(2δ)γ times the maximum absolute statewise candidate advantage over (1-γ)^2.",
+      "note": "PDF p. 5 says CPO inherits Proposition 1's bound through its KL trust-region constraint. However, the Lean `actionKL` uses real division and `Real.log 0 = 0`; when the base policy gives probability zero to an action used by the candidate, it records log 0 as 0 rather than infinite KL. Thus a far-off-support candidate can pass `averageKL ≤ δ` even when the actual KL is infinite, breaking the Pinsker step that proves the stated lower bound.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For a finite discounted MDP, if the current policy P lies in the admissible policy set, value functions solve the Bellman equations for the reward and all costs, and Q maximizes the surrogate reward over admissible policies within KL radius z and satisfying the surrogate cost constraints, then whenever e is the maximum absolute reward advantage under Q, J(Q)-J(P) is at least -sqrt(2z)γe/(1-γ)^2.",
+     "note": "PDF p. 5 says, after (10), that CPO inherits the performance guarantee of Proposition 1; the feasibility discussion also says the update is guaranteed feasible as long as the current policy is feasible. The Lean hypothesis omits J_{C_i}(π_k)≤d_i, so the current policy need not belong to the feasible optimization region; then the maximizing surrogate advantage can be negative and the claimed absolute bound -sqrt(2z)γe/(1-γ)^2 does not follow. Proposition 1 and its CPO inheritance require a feasible comparison point with nonnegative surrogate value.",
+     "pair_key": "0ffd919bf8c5e7a350de679140ae59d92e9b490b8e06baa8b75a2e789a305ffe"
+    }
    }
   },
   "A10246.claim_27": {

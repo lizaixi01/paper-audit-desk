@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9818": {
@@ -111701,7 +111701,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -114789,7 +114789,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115424,7 +115424,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115666,7 +115666,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115727,6 +115727,7 @@
     "tries": 0,
     "deferred": {
      "claims": [
+      "A10246.claim_1",
       "A10246.claim_8"
      ],
      "why": "缺少第二家独立模型渠道，附反例的命题等双审，留到下一轮重试"
@@ -123950,7 +123951,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127176,7 +127177,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -725039,7 +725040,7 @@
    "frozen_at": "2026-12-18T03:26:34Z",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A5825.claim_2": {
@@ -829630,7 +829631,7 @@
    "frozen_at": "2026-12-22T12:23:00Z",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A8996.claim_1": {
@@ -868237,6 +868238,11 @@
    },
    "ai_equiv": {
     "tries": 1
+   },
+   "ai_first": {
+    "key": "1360bcedcdf665007245c5efcb9048597537104e7634c9123953ea18d532e88a",
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10246.claim_2": {
@@ -868601,6 +868607,9 @@
      "key": "c12182cb3b9c77cc93607c5f6c1c546f0d31bcfe5cf45d71aa5ed007f3014d03",
      "at": "2027-01-01T05:27:40Z"
     }
+   },
+   "ai_pair": {
+    "key": "54d20070a672f94eed907b195f1bbcd17a63b96ff97371eb0ebe4dd397c5a099"
    }
   },
   "A10246.claim_12": {
@@ -868611,8 +868620,32 @@
    "label": "Pinsker–Jensen chain (7) (PDF p. 4)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "ok",
+     "at": "2027-01-01T08:57:13Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T14:54:49Z",
+      "verdict": "ok",
+      "readback": "In finite MDPs with valid distributions and 0≤γ<1, the expected TV divergence over d^π is no greater than the expectation over d^π of the square root of half the statewise KL divergence, and that expectation is no greater than the square root of half the expected KL divergence; all quantities live in extended nonnegative reals with infinite KL and infinite square roots represented by top.",
+      "note": "PDF p. 4, equation (7) gives the same TV-to-radical-KL and Jensen inequalities. The ENNReal formulation correctly preserves the case where KL is infinite and avoids the Lean Real.log-zero convention.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10246s12.claim_1",
@@ -868624,7 +868657,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2027-01-01T08:57:13Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_12"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -868637,7 +868677,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T08:57:13Z"
   },
   "A10246.claim_13": {
    "id": "A10246.claim_13",
@@ -868672,6 +868713,9 @@
      "key": "3a78497cd22418ff6f2d53e27014a2bf62b001b406bd78354fea031aba4eebf7",
      "at": "2027-01-01T05:27:41Z"
     }
+   },
+   "ai_pair": {
+    "key": "6aa9d92debd4ff6d2b24d223f9061703ea33285e5e210f5627dadbaa4946db97"
    }
   },
   "A10246.claim_14": {
@@ -868707,6 +868751,9 @@
      "key": "29b8c002a123c8f073b1e4771ec7b8d0e82ae5ad2a55957aecf3d3f6d653abe3",
      "at": "2027-01-01T06:53:35Z"
     }
+   },
+   "ai_pair": {
+    "key": "c90892527398e27d870a964762471dfe3f642cc35c9e680443fea8fc13b46f0d"
    }
   },
   "A10246.claim_15": {
@@ -868790,6 +868837,9 @@
      "key": "37c45c57d755130a9233a31c62e15eba83d26614b26349a4a0b752363fa5ba77",
      "at": "2027-01-01T05:27:43Z"
     }
+   },
+   "ai_pair": {
+    "key": "0ffd919bf8c5e7a350de679140ae59d92e9b490b8e06baa8b75a2e789a305ffe"
    }
   },
   "A10246.claim_18": {
@@ -898742,7 +898792,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -905284,11 +905334,11 @@
   "version": 1,
   "parts": {
    "lean_archive.json": "797fa289f0abd767e90c1834cf6b6aad40c9d354f77758b5f467ea0a737d357e",
-   "lean_blobs/00.json": "b0fe981fc1ad03066fc4dc9d4066c3d36e8931cb27f36b0cd03912e0395eebf5",
+   "lean_blobs/00.json": "0a9f71733ba3c4d4859e5865129989e933e81d5e3f38a9e7ba2518a69c60eebf",
    "lean_blobs/01.json": "ef1d93400375d21e099114666d49ad75626218889880f874e50cb9c901ab2d3c",
-   "lean_blobs/02.json": "f1dad99788c17003d59a2f00eb87b61ae2344c0212967c9d8d305cf3b6c9d01e",
-   "lean_blobs/03.json": "7bc333e35b66c64b2c85929e4e1ba3a6b4d4d556f02d8aac831784ea67115a12",
-   "lean_blobs/04.json": "bec19b4a4a0751f18aa6d59ba9fb991989b2690a5d30e9fab8b3cd368706eb3b",
+   "lean_blobs/02.json": "358bad70829eb29432960bfc2ee116af28c180350176285839662a4cac320eca",
+   "lean_blobs/03.json": "2f44c13530485096dfd02e51485e9cd66d719da34c8c654236443fce2469ba17",
+   "lean_blobs/04.json": "f84c8bad08bbddca36334531ad17a353d0867c764c55e608a800dc55c77ac53d",
    "lean_blobs/05.json": "5187257898d26dab0193535e985701408caa0778146237048b73081b6b128560",
    "lean_blobs/06.json": "3ba2d8d2e1745182c996615fafbd3f88df2167dfcf0b943ba56313124b006c4c",
    "lean_blobs/07.json": "e0b441acdf9c283244981c38a8e14a9f0dc8f9b3404b722248ea4ab326fe5ab4",
@@ -905297,7 +905347,7 @@
    "lean_blobs/0a.json": "0de9b2db4b03bda596b68bad70653b22110e438375c38dc221e8da676a4c6a5c",
    "lean_blobs/0b.json": "cd9fc057069688ca58124117bfdfddf265bdc6d4963fb23c2f64c47687698651",
    "lean_blobs/0c.json": "388c015bd2a46fc21ae0cf4eb847972bd3d79fd71988796f71878f48ef56fe30",
-   "lean_blobs/0d.json": "e6428387aa161e6731b4e26697e4760674d016a3304c29d5edfae99a7142a82b",
+   "lean_blobs/0d.json": "bb735166624e0433b94531e16cba45f9d481d05e46d0637aa800c8e0d9f4a6c6",
    "lean_blobs/0e.json": "3ce1e9ad6bd74dedd0f44490110b6d88e974fdaa07066b024629da640684dad2",
    "lean_blobs/0f.json": "099cd66e68e0016919c7c81f7aed2c9aecd67585994d667a28caab93b94541cc"
   }

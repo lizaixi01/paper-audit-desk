@@ -55971,6 +55971,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "6aa9d92debd4ff6d2b24d223f9061703ea33285e5e210f5627dadbaa4946db97",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2027-01-01T00:52:25Z",
+      "verdict": "problem",
+      "readback": "For every measurable MDP, every discount 0≤γ<1, every arbitrary inner-product-space parameter space and every parameter-to-policy map, if δ>0 and the current policy is represented at θ_k, Lean asserts that some policy in the parameter-radius-δ image maximizes the unlinearized discounted return J over all policies in that image.",
+      "note": "PDF p. 3 says that after estimating the objective by J(π_k)+g^T(θ-θ_k), choosing D=‖θ-θ_k‖_2 gives the standard policy-gradient update; Lean instead asserts existence of a maximizer of the nonlinear return for arbitrary infinite-dimensional parametrizations. No compactness, continuity, measurability or integrability assumptions are supplied, so an eligible attained maximum need not exist, and Bochner integrals of arbitrary rewards can silently take the default zero value. It therefore neither states the printed linearized update nor supplies enough hypotheses for its own nonlinear argmax.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite vector g and radius d>0, there is a positive scalar r such that when g is nonzero one has r=d divided by the Euclidean norm of g, the vector r·g lies in the closed Euclidean ball of radius d, and it maximizes the linear functional g·x over that ball; when g is zero its image is the zero maximizer.",
+     "note": "第二版与原文有出入，需复查两版。PDF p. 3 says that after estimating the objective by J(π_k)+g^T(θ-θ_k), choosing D=‖θ-θ_k‖_2 gives the standard policy-gradient update; Lean instead asserts existence of a maximizer of the nonlinear return for arbitrary infinite-dimensional parametrizations. No compactness, continuity, measurability or integrability assumptions are supplied, so an eligible attained maximum need not exist, and Bochner integrals of arbitrary rewards can silently take the default zero value. It therefore neither states the printed linearized update nor supplies enough hypotheses for its own nonlinear argmax.",
+     "pair_key": "6aa9d92debd4ff6d2b24d223f9061703ea33285e5e210f5627dadbaa4946db97"
+    }
    }
   },
   "A10246.claim_15": {
