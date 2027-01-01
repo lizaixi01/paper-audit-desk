@@ -50454,6 +50454,33 @@
   "A9478.claim_2": {
    "original": "Let x=(x_1,...,x_n), y=(y_1,...,y_n) in R^n_+ such that {x_i} and {y_i} are in non-increasing order. If y weakly-majorized-by x, then ||y||_p <= ||x||_p for every real number p>1, where equality holds if and only if x = y.",
    "plain": "弱尾随下的 ℓ_p 范数单调性：对任意 n、p>1，非负且按分量非增排列的实向量 x,y，若 y 弱尾随于 x（即对每个 k=1..n，y 的前 k 大分量之和 ≤ x 的前 k 大分量之和），则 ‖y‖_p ≤ ‖x‖_p，且等号成立当且仅当 x=y。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9478,
+     "verdict": "problem",
+     "note": "Theorem 2.6 in Section 2 states: “Let x=(x_1,\\ldots,x_n),y=(y_1,\\ldots,y_n)\\in\\mathbb{R}^n_+ such that … If y\\prec_w x, then \\|y\\|_p\\le\\|x\\|_p for every real number p>1, where equality holds if and only if x=y.” The inequalities, nonnegative hypotheses, non-increasing ordering, weak-majorization direction, and equality condition are all correctly represented. However, unlike the printed sequence x_1,…,x_n under the paper's n≥1 convention, the Lean statement has no `1 ≤ n` restriction and therefore also quantifies over n=0.",
+     "readback": "For all natural numbers n, every real p>1, and all real vectors x,y on Fin n, if x and y are nonnegative and non-increasing, and if for every k≤n the sum of the first k entries of y is at most the corresponding sum for x, then the p-norm of y is at most that of x, with equality exactly when x=y. The Lean statement also allows n=0, where all these conditions and the asserted equivalence hold trivially.",
+     "at": "2027-01-01T00:20:53Z",
+     "pair": {
+      "issue": 9478,
+      "at": "2026-12-27T18:29:23Z",
+      "verdict": "ok",
+      "readback": "For every n≥1, every two nonnegative non-increasing vectors x,y on Fin n, and every real p>1, weak majorization y≺_w x implies that the p-norm of y is at most the p-norm of x, and the norms are equal if and only if x=y.",
+      "note": "This translation matches the sentence of Theorem 2.6 in Section 2 beginning “Let x=(x_1,\\ldots,x_n),y=(y_1,\\ldots,y_n)\\in\\mathbb{R}^n_+ …”. It correctly requires 1≤n, preserves the non-increasing and nonnegative hypotheses, reads y≺_w x as prefix sums of y bounded by those of x, and states the equality case precisely for each p>1. The omission of the trivial k=0 prefix check from WeaklyMajorizedBy does not change the condition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [

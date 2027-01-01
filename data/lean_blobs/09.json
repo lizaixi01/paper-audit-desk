@@ -31060,9 +31060,29 @@
    "judge": {
     "severity": "实质性",
     "agree": false,
-    "tiebreak": false,
+    "tiebreak": true,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.4 is one of the paper's main theorems computing the c-differential spectrum of x ↦ x^((p^n+1)/2) for c^2 = -1 (highlighted in the abstract and introduction). Its part (ii)(1) (claim_8) is false—for instance at p=17, n=1, c=4 (and also p=41, n=1, c=9), where it predicts _cω_0 = _cω_2 = 3 and _cω_1 = 11 instead of the actual 2 and 13—and its proof relies directly on Theorem 2.3(i) (claim_4), which is also false.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "轻微",
+      "reason": "The introduction identifies c² = −1 as an additional special case, and no later proof uses Theorem 2.4(ii)(1). Its proof (Case 2) explicitly applies Theorem 2.3(i), whose derivation omits four elliptic-curve points and uses the opposite trace convention, so the error goes beyond a misprint. With t = q + 1 − #E, the correct formula is ω₀ = ω₂ = (q + 1 − t)/8, giving 2 instead of 3 for q = 17 and c = 4. The main spectrum results share the counting error but do not depend on Theorem 2.4, and correcting this error requires no restriction on their claimed scope.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     },
+     {
+      "severity": "实质性",
+      "reason": "The abstract presents the full c-differential spectrum for all c≠1 as the paper's contribution; although the introduction calls c²=−1 an “additional” case and no later proof uses Theorem 2.4, its proof directly invokes the central Theorem 2.3(i), whose elliptic-point count drops four points and uses the wrong trace sign. Thus the error is not restricted to a boundary case: Theorem 2.3(i) is already refuted (for example over F13 with c=2), and Theorem 2.4(ii)(1) fails for the whole p≡1 (mod 8), n=1 family such as p=17. Reviewer A's substantive conclusion is therefore supported, while Reviewer B is right only that Theorem 2.4 is not used later, which does not neutralize the false dependency and shared errors in the main spectrum results.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214",
+      "tiebreak": true
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -31075,9 +31095,14 @@
     },
     "fact": "在域 F_17 上取 c=4（满足 c^2=-1）与 f(x)=x^9，实测 c-差分谱为 ω_0=2, ω_1=13, ω_2=2，与定理 2.4(ii)(1) 预测的 ω_0=3, ω_1=11, ω_2=3 不符。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2027-01-01T00:20:53Z"
    },
    "publication_reviews": [
     {

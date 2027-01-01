@@ -30979,9 +30979,29 @@
    "judge": {
     "severity": "实质性",
     "agree": false,
-    "tiebreak": false,
+    "tiebreak": true,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.3 (i) is one of the main theorems of the paper (computing the c-differential spectrum for c ≠ 0, ±1 when η(-1) = 1). Its stated formulas are false (for example, at p = 13, n = 1, c = 2, ecTrace(2) = 2, giving (p^n + a_{p^n}^{(c)} + 5)/8 = 2.5, which is not even an integer, whereas _cω_0 = 2). The error stems from a mathematical mistake in the proof (lines 895–898), where 2#{a ≠ 0, 1, c^2 : a(a-1)(a-c^2) is a square} is erroneously equated to #E(F_{p^n}) instead of #E(F_{p^n}) - 4 (omitting the three 2-torsion points (0,0), (1,0), (c^2,0) and the point at infinity), shifting C by +4 and invalidating the constants in Theorem 2.3 (as well as Theorems 2.4 and 2.5).",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "轻微",
+      "reason": "The proof of Theorem 2.3 explicitly derives the erroneous identity C = a_q^(c) + 3 by overlooking the three points with y = 0 and the point at infinity. Correcting it to C = a_q^(c) − 1 gives ω₀ = ω₂ = #E/8 and ω₁ = q − #E/4 directly from Cases A1 and B1. This affects the main spectrum calculation advertised in the abstract and the explicit applications in Theorem 2.4(i) and (ii)(1), while Theorem 2.5 also reuses the faulty identity. The correction preserves the full parameter range and APcN conclusion of Theorem 2.3(i).",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     },
+     {
+      "severity": "实质性",
+      "reason": "The abstract and introduction make the detailed c-differential spectrum for all c≠1 the paper's main contribution, and Theorem 2.3(i) is a central part of it; its printed formulas fail on a non-boundary infinite class, e.g. p=13, n=1, c=2 yields ω0=2 while the stated formula gives 5/2. Reviewer A correctly identifies the mathematical mistake: the proof equates 2#{...} with #E although #E includes the three roots and the point at infinity, so C should be a_q−1 rather than a_q+3. Reviewer B correctly derives ω0=ω2=#E/8 and ω1=q−#E/4, but that saves only the APcN conclusion, not the advertised exact spectrum, and the faulty identity propagates into Theorems 2.4 and 2.5. Thus this is not a side result or merely boundary case.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214",
+      "tiebreak": true
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -30994,9 +31014,14 @@
     },
     "fact": "在 F_13 上取 c=2，满足 Theorem 2.3 (i) 全部条件且 a_13^(2)=2，但实际 _2ω_0=2、_2ω_1=9、_2ω_2=2，与公式给出的 5/2、8、5/2 矛盾。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2027-01-01T00:20:53Z"
    },
    "publication_reviews": [
     {
