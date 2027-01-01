@@ -7086,7 +7086,7 @@
      "at": "2026-12-31T20:18:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51177,7 +51177,7 @@
      "at": "2026-12-31T21:50:38Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51261,7 +51261,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 502 strong: error code: 502"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51269,6 +51269,47 @@
   "A10234.claim_25": {
    "original": "|ξ_n(t,s)|² ≤ 2|1/n ∑_k u_k v_k|² + 2|(1/n ∑_k u_k)(1/n ∑_k v_k)|² ≤ (4/n ∑_k |u_k|²)(1/n ∑_k |v_k|²).",
    "plain": "全部正样本量和任意复数数组 u,v，包含原文的中心相位。两端系数照印为 2 和 4。ca 取复平均，meanSq 取模平方平均，ξ 为乘积平均减两平均之积。ξ 模平方不超过两项模平方之和的两倍，继而不超过两边平均能量之积的四倍。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "This formalises the two consecutive inequalities displayed in (2.23) on PDF p. 9: |ξ_n(t,s)|^2 ≤ 2|n^{-1}Σu_kv_k|^2+2|n^{-1}Σu_k·n^{-1}Σv_k|^2 ≤ 4(n^{-1}Σ|u_k|^2)(n^{-1}Σ|v_k|^2). The statement abstracts the elementary estimate from the particular u_k and v_k, which is harmless because the displayed inequality is a general norm and Cauchy–Schwarz estimate. The positive-n condition avoids division by zero.",
+     "readback": "For every positive natural number n and every complex sequence u and v of length n, if a is the average of u_i v_i and b is the product of the averages of u and v, then |a-b|^2 is at most 2|a|^2+2|b|^2, and that latter quantity is at most 4 times the average of |u_i|^2 times the average of |v_i|^2.",
+     "at": "2027-01-01T00:02:06Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-29T08:36:17Z",
+      "verdict": "ok",
+      "readback": "For positive p, q, n, a probability law μ on R^p×R^q with integrable marginal first norms, any n-point sample z and any t,s, let u_k = exp(i<t,X_k>)-f_X(t) and v_k = exp(i<s,Y_k>)-f_Y(s), and let ξ be the empirical joint characteristic function minus the product of the empirical marginals. Then |ξ|^2 ≤ 2|n^{-1}Σu_kv_k|^2+2|(n^{-1}Σu_k)(n^{-1}Σv_k)|^2 ≤ 4(n^{-1}Σ|u_k|^2)(n^{-1}Σ|v_k|^2).",
+      "note": "On PDF p. 9 the proof defines u_k=exp(i<t,X_k>)-f_X(t) and v_k=exp(i<s,Y_k>)-f_Y(s) before stating (2.23). This peer translation retains that context, and the two displayed inequalities and the factor 4 agree exactly. The extra probability and first-moment assumptions are satisfiable and do not alter the estimate.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T00:02:06Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_25",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51323,14 +51364,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "22086a44f797fd18872f1531af08532636e16c90149083d0b177e08989f6dcd4",
-     "at": "2026-12-31T19:34:34Z"
+     "at": "2026-12-31T23:47:33Z"
     },
     "lsp_stuck": {
      "key": "488def108a383bf565d1ccb3ed878bbe9281ca55b214dc8f37eda2d832dcf4ea",
-     "at": "2026-12-31T19:34:32Z"
+     "at": "2026-12-31T23:47:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
