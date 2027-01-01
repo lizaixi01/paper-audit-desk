@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限"
    }
   },
   "A9818": {
@@ -111701,7 +111701,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -114789,7 +114789,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115423,8 +115423,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -115665,7 +115664,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -124004,7 +124003,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127390,7 +127389,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 524 peer: error code: 524"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -859165,8 +859164,32 @@
    "label": "Theorem 4.1 (PDF p. 18)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T07:40:18Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:43Z",
+      "verdict": "ok",
+      "readback": "There exists a positive constant C such that for every β>1, all positive dimensions n1,n2,r and sample count m≤n1 n2, every positive μ0, and every pair of orthonormal families u and v in dimensions n1 and n2 whose coherences are at most μ0, whenever C·sqrt(μ0·max(n1,n2)·r·β·log(max(n1,n2))/m)<1, the independent Bernoulli(p) mask on all n1×n2 positions with p=m/(n1 n2) has probability at least 1−3·max(n1,n2)^(−β) that p⁻¹ times the Frobenius operator norm of P_T P_Ω P_T−p P_T is at most that same square-root threshold.",
+      "note": "The Lean hypothesis max(coherence u, coherence v)≤μ0 is precisely the paper's condition max(μ(U),μ(V))≤μ0 from A0, and the sampled projected operator is P_T P_Ω P_T. The probability summation is over every Boolean Bernoulli mask, the radius is C_R sqrt(μ0 n r β log n / m), and the theorem's probability 1−3n^(−β) and strict radius<1 proviso are both retained.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s8.claim_1",
@@ -859191,7 +859214,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T07:40:18Z"
   },
   "A10219.claim_9": {
    "id": "A10219.claim_9",
@@ -861890,8 +861914,32 @@
    "label": "§7 Dimensions for the semidefinite experiment (PDF p. 43)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T07:40:18Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:17Z",
+      "verdict": "ok",
+      "readback": "For every n, the number of upper-triangular positions (i,j) with i≤j in an n×n matrix is n(n+1)/2; and for every n and r with r≤n and every full-column-rank n×r matrix A, the span of all symmetric tangent matrices A Hᵀ + H Aᵀ has dimension n·r − r(r−1)/2.",
+      "note": "This translation directly defines D_n as the cardinality of the set of unordered entry positions and proves D_n=n(n+1)/2; for the second formula it uses the rank-r PSD factor A and the span A Hᵀ + H Aᵀ. These are the two formulas printed in §7: “D_n = n(n+1)/2” and “d_r = nr − r(r−1)/2.” The natural-number subtraction r−1 causes no altered value at r=0 because it is multiplied by r.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s75.claim_1",
@@ -861903,7 +861951,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T07:40:18Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_75"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -861924,7 +861979,8 @@
      "key": "18870b29d22d4ff43a9837f6b4e268517c7821b88d89ffa760b4a2dbd98ad0bf",
      "at": "2026-12-29T08:56:37Z"
     }
-   }
+   },
+   "frozen_at": "2027-01-01T07:40:18Z"
   },
   "A10219.claim_76": {
    "id": "A10219.claim_76",
@@ -861934,8 +861990,32 @@
    "label": "§8.2 Exact completion of arbitrary full-rank matrices (PDF p. 45)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T07:40:18Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-30T09:31:44Z",
+      "verdict": "ok",
+      "readback": "For every positive n, every n×n real matrix M admitting a full-rank SVD with n nonnegative, nonzero, decreasing singular values and orthonormal singular-vector families, and every proper subset Ω of the matrix positions, there exists a different matrix M′ with a full-rank SVD whose entries coincide with those of M at every position in Ω.",
+      "note": "The source sentence in §8.2 concerns a matrix whose SVD has “none of the σ_k's” equal to zero and says that exact completion from “a partial subset of its entries” is in general impossible. The SVD formulation is equivalent over the reals to invertibility and correctly preserves the nonzero-singular-value hypothesis; agreement through the sampling operator records exactly the entries in Ω.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s76.claim_1",
@@ -861947,7 +862027,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T07:40:18Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_76"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -861968,7 +862055,8 @@
      "key": "45b2c89b9c7b3aff448c83b5d9f9a02639f01df0c02e203468b85cd1a6402333",
      "at": "2026-12-30T09:35:05Z"
     }
-   }
+   },
+   "frozen_at": "2027-01-01T07:40:18Z"
   },
   "A10232.claim_1": {
    "id": "A10232.claim_1",
@@ -881157,7 +881245,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -882565,7 +882653,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -897135,7 +897223,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -905265,13 +905353,13 @@
    "lean_blobs/04.json": "67ea417ca4a516dfe38131aaf28a240c3e926c51dba4abd78ea53ae067542255",
    "lean_blobs/05.json": "d0f212626703a2034f65dfe0ba067e855bb545c90ff02d7d89af8f7d7748bdbc",
    "lean_blobs/06.json": "28531727b2f280dfeeeb8269e8f41e2ef11cb318d01c99c26e8c9d296ab79243",
-   "lean_blobs/07.json": "486071ff8747e2384af6d7b2c17bacf8408fde9ee4f17213986390476a814a9a",
+   "lean_blobs/07.json": "cf1fd6d3e6f67a75869a06f888edccba01bcfc605bb2ce779a55065f3a7bcff8",
    "lean_blobs/08.json": "dfd8d0469f2b6e0c2a4f267acc67d79a2eaa959edd583ca3f21552d8238665eb",
    "lean_blobs/09.json": "6fb2a81b1a240c54d5f0c6efbd8034b540991636bbb957a1bdc7318fa187bdc3",
-   "lean_blobs/0a.json": "e9ed66715f526beb301aacacd0ea5060792e40c7e6f85024102fab89c8cfc99d",
+   "lean_blobs/0a.json": "32f4032ce9cb3eea84881a4665ee459ed706f4a631d42bcaafff1e296445cf25",
    "lean_blobs/0b.json": "dd60d4fe84edee24761fab93169f492a952db5ea1f3fa69ca004a389079eaa13",
    "lean_blobs/0c.json": "b80501c69f391b0699f820f6d0ad6e900384d88b9d7527df8a15279dd2c9d869",
-   "lean_blobs/0d.json": "2d1bc03cd19d9653e7da988646e343087326a94d71bc5c770b8fa37394295c81",
+   "lean_blobs/0d.json": "9daea6c8a16df981fb1d0b229151ef20a472751cd4c213685555f5e3e5f33893",
    "lean_blobs/0e.json": "e14c8c5c837e8012c3831ca0728e8bdeb7088d611c431c2b95f5c5efcf7eb940",
    "lean_blobs/0f.json": "ab7739a83b2463ab181bedcff0416d375bedf9ce7663339292eaf4a7f9f6cff6"
   }

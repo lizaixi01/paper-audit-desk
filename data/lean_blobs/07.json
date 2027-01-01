@@ -50878,6 +50878,47 @@
   "A10219.claim_76": {
    "original": "It would be of interest to extend our results to the case where the\nunknown matrix is approximately low-rank. Suppose we write the SVD\nof a matrix $\\mtx{M}$ as\n\\[\n\\mtx{M} = \\sum_{1 \\le k \\le n} \\sigma_k \\vct{u}_k \\vct{v}_k^*,\n\\]\nwhere $\\sigma_1 \\ge \\sigma_2 \\ge \\ldots \\ge \\sigma_n \\ge 0$ and assume for\nsimplicity that none of the $\\sigma_k$'s vanish. In general, it is\nimpossible to complete such a matrix exactly from a partial subset\nof its entries. However, one might hope to be able to recover a good",
    "plain": "任意非奇异方阵和非全观测集。任何至少漏一条的掩码。行列式非零等价于所有奇异值正，agrees 为坐标相等。存在不同的非奇异矩阵产生相同数据。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper's §8.2 says, after assuming that none of the singular values of an n×n matrix vanish, “In general, it is impossible to complete such a matrix exactly from a partial subset of its entries.” The Lean claim expresses the precise reason: any proper partial observation of a full-rank real matrix admits another distinct full-rank completion, so uniqueness cannot be guaranteed from full rank alone.",
+     "readback": "For every n, every n×n real matrix X with nonzero determinant, and every proper subset S of the matrix positions, there exists a different n×n real matrix Y that also has nonzero determinant and agrees with X on every position in S.",
+     "at": "2027-01-01T07:40:18Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-30T09:31:44Z",
+      "verdict": "ok",
+      "readback": "For every positive n, every n×n real matrix M admitting a full-rank SVD with n nonnegative, nonzero, decreasing singular values and orthonormal singular-vector families, and every proper subset Ω of the matrix positions, there exists a different matrix M′ with a full-rank SVD whose entries coincide with those of M at every position in Ω.",
+      "note": "The source sentence in §8.2 concerns a matrix whose SVD has “none of the σ_k's” equal to zero and says that exact completion from “a partial subset of its entries” is in general impossible. The SVD formulation is equivalent over the reals to invertibility and correctly preserves the nonzero-singular-value hypothesis; agreement through the sampling operator records exactly the entries in Ω.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T07:40:18Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_76",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

@@ -51776,6 +51776,33 @@
   "A10219.claim_8": {
    "original": "\\begin{theorem}\n  \\label{teo:rudelson}\n  Suppose $\\Omega$ is sampled according to the Bernoulli model\n  \\eqref{eq:delta}--\\eqref{eq:Omega} and put $n =\n  \\max(n_1,n_2)$. Suppose that the coherences obey\n  $\\max(\\mu(U),\\mu(V)) \\le \\mu_0$.  Then, there is a numerical\n  constants $C_R$ such that for all $\\beta>1$,\n  \\begin{equation}\n    \\label{eq:near-isometry}\n    p^{-1} \\, \\|\\PT \\PO \\PT - p \\PT\\| \\le C_R \\,\n\\sqrt{\\frac{\\mu_0 \\, nr (\\beta \\log n)}{m}}\n  \\end{equation}\n  with probability at least $1-3n^{-\\beta}$ provided that $C_R \\,\n  \\sqrt{\\frac{\\mu_0 \\, nr (\\beta \\log n)}{m}} < 1$.\n\\end{theorem}",
    "plain": "存在绝对常数，对任意满足 A0 的正交标架和独立 Bernoulli 坐标。β>1 且根号项乘 C_R 严格小于 1，m>0。devOp 为 P_T P_Ω P_T−pP_T，hsOp 取 Frobenius 单位球。除以 p 后的算子偏差不超过所给根号的概率至少 1−3 n^(-β)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Theorem 4.1 states that for Bernoulli sampling with p=m/(n1 n2), coherence bounded by μ0, and β>1, “p^{-1} ||P_T P_Ω P_T - p P_T|| ≤ C_R sqrt(μ0 n r (β log n)/m)” with probability at least 1−3n^(−β), provided the displayed constant-times-root is less than one. The Lean formulation preserves the maximum dimension n=max(a,b), the Bernoulli probability space, the p⁻¹ factor, the Frobenius operator norm, the strict condition <1, and the non-strict bound in the event.",
+     "readback": "There exists a positive constant C such that for all matrix dimensions a and b, rank r, sample count k, orthonormal-column matrices U and V, positive coherence bound μ, and real β>1, whenever U and V satisfy the coherence inequalities, 0<r≤a,b, 0<k≤ab, and C·sqrt(μ·max(a,b)·r·β·log(max(a,b))/k)<1, the Bernoulli entry-sampling distribution gives probability at least 1−3·max(a,b)^(−β) to the event that p⁻¹ times the Frobenius operator norm of P_T P_Ω P_T−pP_T is at most C·sqrt(μ·max(a,b)·r·β·log(max(a,b))/k), where p=k/(ab).",
+     "at": "2027-01-01T07:40:18Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:43Z",
+      "verdict": "ok",
+      "readback": "There exists a positive constant C such that for every β>1, all positive dimensions n1,n2,r and sample count m≤n1 n2, every positive μ0, and every pair of orthonormal families u and v in dimensions n1 and n2 whose coherences are at most μ0, whenever C·sqrt(μ0·max(n1,n2)·r·β·log(max(n1,n2))/m)<1, the independent Bernoulli(p) mask on all n1×n2 positions with p=m/(n1 n2) has probability at least 1−3·max(n1,n2)^(−β) that p⁻¹ times the Frobenius operator norm of P_T P_Ω P_T−p P_T is at most that same square-root threshold.",
+      "note": "The Lean hypothesis max(coherence u, coherence v)≤μ0 is precisely the paper's condition max(μ(U),μ(V))≤μ0 from A0, and the sampled projected operator is P_T P_Ω P_T. The probability summation is over every Boolean Bernoulli mask, the radius is C_R sqrt(μ0 n r β log n / m), and the theorem's probability 1−3n^(−β) and strict radius<1 proviso are both retained.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
